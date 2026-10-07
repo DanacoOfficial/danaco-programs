@@ -1,0 +1,95 @@
+---
+skill: freecad
+danaco-id: danaco-id-0015
+program: freecad
+plik: references/okno-ekran-i-nakladka.md
+temat: "Praca w oknie FreeCAD: ekran :99, xvfb-run, nakładka freecad i dołączone gmsh, ccx, python"
+---
+
+# Okno FreeCAD, ekran i nakładka `freecad`
+
+## Kiedy czytać ten plik
+
+Czytaj go, gdy zadanie wymaga okna FreeCAD (otwarcie projektu `.FCStd` w interfejsie graficznym),
+gdy polecenie `freecad` zawiesza się albo nic nie robi, gdy potrzebny jest solver CalculiX albo
+siatka gmsh z paczki FreeCAD, oraz gdy musisz zdecydować, czy użyć `freecad`, czy `freecadcmd`.
+Do skryptowania brył, pomiarów i eksportu czytaj `skrypty-part-i-partdesign.md`.
+
+## Czym jest polecenie `freecad`
+
+`/danaco/programy/bin/freecad` to nakładka na FreeCAD 1.1.3 w postaci AppImage z interfejsem
+Qt. Pierwszy argument nakładki może być plikiem projektu albo nazwą programu dołączonego do
+paczki. Z rejestru wynikają trzy zastosowania nakładki:
+
+- praca w oknie FreeCAD na ekranie `:99`;
+- otwarcie projektu `.FCStd` w interfejsie graficznym (`freecad projekt.FCStd`);
+- uruchomienie programów dołączonych do paczki: `gmsh` (siatki MES), `ccx` (solver CalculiX)
+  i `python`, np. `freecad gmsh --version`.
+
+Nakładka uruchamia też `freecadcmd` jako program dołączony: wiersz próby z rejestru to
+`timeout 30 xvfb-run -a freecad freecadcmd --version`, a poprawny wynik zaczyna się od
+słowa `FreeCAD`. Ta postać jest bezpieczna do sprawdzenia wersji, bo nie otwiera okna.
+
+## Wymagania okna
+
+Okno FreeCAD potrzebuje serwera ekranu. Są dwie drogi:
+
+| Droga | Kiedy | Uwaga |
+|---|---|---|
+| ekran `:99` z plikiem `/etc/danaco/ekran/ekran.xauth` | praca człowieka przy pulpicie | nakładka musi móc odczytać plik `ekran.xauth`; agent nie ma do ekranu `:99` dostępu |
+| `xvfb-run -a freecad ...` | uruchomienie bez prawdziwego pulpitu, np. w skrypcie albo na maszynie bez ekranu | `-a` wybiera wolny numer ekranu; okno istnieje tylko na czas polecenia |
+
+Wniosek praktyczny: agent nie otwiera okna do pracy interaktywnej. Zadanie z oknem zostaje dla
+człowieka, a agent przygotowuje pliki wejściowe (`.FCStd`, `.step`) i odbiera pliki wynikowe
+skryptem `freecadcmd`.
+
+## Dlaczego `freecad --version` jest zakazane w skryptach
+
+W trybie okna `freecad --version` pokazuje okno dialogowe i czeka na kliknięcie. W skrypcie
+albo w zadaniu w tle oznacza to polecenie, które nigdy się nie kończy. Do odczytu wersji użyj
+postaci `xvfb-run -a freecad freecadcmd --version` pod `timeout`, albo samego
+`freecadcmd --version`.
+
+## Wybór polecenia według zadania
+
+| Zadanie | Polecenie | Powód |
+|---|---|---|
+| model produktu z wymiarami do STEP albo STL | `freecadcmd skrypt.py` | bez okna, ułamki sekundy |
+| objętość, pole powierzchni, wymiary bryły ze STEP | `freecadcmd skrypt.py` | pomiar na obiekcie `Shape` |
+| konwersja STEP do STL | `freecadcmd skrypt.py` | `Part.export` i `Mesh.export` |
+| otwarcie projektu do ręcznej edycji | `freecad projekt.FCStd` | tylko z ekranem |
+| siatka MES | `freecad gmsh ...` | gmsh z paczki FreeCAD |
+| solver CalculiX | `freecad ccx ...` | ccx z paczki FreeCAD |
+| proste bryły z kodu bez FreeCAD | `openscad` albo `python-3d` (CadQuery) | lżejsze narzędzia |
+| organiczne kształty, rzeźbienie | `blender` | FreeCAD to modeler inżynierski |
+
+## Siatka MES i solver
+
+Paczka FreeCAD niesie gmsh i CalculiX, więc analiza wytrzymałościowa mieści się w jednym
+programie: geometria powstaje w FreeCAD (STEP), siatkę tworzy gmsh, obliczenia wykonuje `ccx`.
+Rejestr potwierdza tylko wywołanie `freecad gmsh --version`; opcje obu programów czytaj z ich
+własnej pomocy na maszynie z ekranem, nie z pamięci. Do zadań, w których wystarcza wymiar i
+objętość, MES jest zbędny: zacznij od `freecadcmd` i pomiarów (`skrypty-part-i-partdesign.md`).
+
+## Przekazywanie plików między oknem a agentem
+
+1. Agent buduje model skryptem `freecadcmd` i zapisuje `.FCStd` oraz `.step` w katalogu projektu.
+2. Człowiek otwiera plik poleceniem `freecad projekt.FCStd` na swoim ekranie, poprawia model.
+3. Agent odczytuje poprawiony `.FCStd` skryptem pomiarowym i ponownie eksportuje STEP albo STL.
+
+Dokument `.FCStd` jest wspólnym formatem obu poleceń, więc nic nie wymaga konwersji. Skrypt
+modelu zapisuje dokument funkcją `doc.saveAs(...)`; szczegóły szkieletu skryptu w pliku
+`skrypty-part-i-partdesign.md`.
+
+## Diagnoza typowych kłopotów
+
+| Objaw | Przyczyna | Co zrobić |
+|---|---|---|
+| polecenie wisi bez końca | okno dialogowe czeka na kliknięcie (np. po `--version`) | przerwij, użyj `freecadcmd` |
+| błąd połączenia z ekranem | brak ekranu `:99` albo brak odczytu `ekran.xauth` | uruchom pod `xvfb-run -a` albo użyj `freecadcmd` |
+| import `FreeCADGui` kończy się błędem w skrypcie | `freecadcmd` nie ma modułów interfejsu | zostań przy `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `freecad` · danaco-id-0015 · plik `references/okno-ekran-i-nakladka.md`
