@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/retransmisje-tcp.bt
+// Cel: które połączenia TCP mają retransmisje
+// Uruchom: sudo timeout -s INT 30 bpftrace retransmisje-tcp.bt
+// Wynik: wiersz na retransmisję (adres źródłowy, port, adres docelowy, port); pojedyncze są normalne, dziesiątki na sekundę do jednego celu to problem
+// Narzut: zdarzenia rzadkie w zdrowej sieci
+tracepoint:tcp:tcp_retransmit_skb {
+  printf("%s:%d -> %s:%d\n", ntop(args.saddr), args.sport, ntop(args.daddr), args.dport);
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/retransmisje-tcp.bt`

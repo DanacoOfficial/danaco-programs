@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/nowe-procesy.bt
+// Cel: jakie krótkotrwałe procesy powstają (niewidoczne w top)
+// Uruchom: sudo timeout -s INT 10 bpftrace nowe-procesy.bt
+// Wynik: wiersz na każde exec z nazwą procesu i ścieżką programu; ścieżka z args.filename jest pewna
+// Narzut: zdarzenia umiarkowanie częste, krótki czas obserwacji
+tracepoint:sched:sched_process_exec {
+  printf("%s uruchomił: %s\n", comm, str(args.filename));
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/nowe-procesy.bt`

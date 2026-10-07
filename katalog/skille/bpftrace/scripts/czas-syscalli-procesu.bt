@@ -1,0 +1,17 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/czas-syscalli-procesu.bt
+// Cel: ile trwają wywołania systemowe wskazanego procesu
+// Uruchom: sudo timeout -s INT 30 bpftrace czas-syscalli-procesu.bt PID
+// Wynik: histogram czasu w mikrosekundach według numeru syscalla; długie epoll_wait, futex i read z gniazda to oczekiwanie, nie praca
+// Narzut: filtr po PID na gorących sondach raw_syscalls, krótki czas obserwacji
+tracepoint:raw_syscalls:sys_enter /pid == $1/ { @s[tid] = nsecs; }
+tracepoint:raw_syscalls:sys_exit /pid == $1 && @s[tid]/ {
+  @us[args.id] = hist((nsecs - @s[tid]) / 1000);
+  $u = delete(@s, tid);
+}
+END { clear(@s); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/czas-syscalli-procesu.bt`

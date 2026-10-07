@@ -1,0 +1,17 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/opoznienia-dysku-ms.bt
+// Cel: ile trwają operacje blokowe na wolniejszym dysku (milisekundy, histogram liniowy 0-100 co 5)
+// Uruchom: sudo timeout -s INT 30 bpftrace opoznienia-dysku-ms.bt
+// Wynik: histogram na urządzenie [major, minor]; numer urządzenia zamień na nazwę przez lsblk -o NAME,MAJ:MIN
+// Narzut: tracepointy blokowe, agregacja w jądrze
+tracepoint:block:block_rq_issue { @start[args.dev, args.sector] = nsecs; }
+tracepoint:block:block_rq_complete /@start[args.dev, args.sector]/ {
+  @ms[args.dev >> 20, args.dev & 0xfffff] = lhist((nsecs - @start[args.dev, args.sector]) / 1000000, 0, 100, 5);
+  $u = delete(@start, (args.dev, args.sector));
+}
+END { clear(@start); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/opoznienia-dysku-ms.bt`

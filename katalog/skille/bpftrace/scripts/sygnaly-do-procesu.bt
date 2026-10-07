@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/sygnaly-do-procesu.bt
+// Cel: kto wysyła sygnały do wskazanego procesu
+// Uruchom: sudo timeout -s INT 120 bpftrace sygnaly-do-procesu.bt PID
+// Wynik: wiersz na sygnał; numery: 9 KILL, 15 TERM, 2 INT, 6 ABRT, 10 USR1; sygnał od OOM-killera to 9 od procesu alokującego
+// Narzut: filtr po PID, zdarzenia rzadkie
+tracepoint:signal:signal_generate /args.pid == $1/ {
+  printf("%s(%d) -> PID %d: sygnał %d, wynik %d\n", comm, pid, args.pid, args.sig, args.result);
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/sygnaly-do-procesu.bt`

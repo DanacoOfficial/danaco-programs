@@ -1,0 +1,13 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/bledy-connect.bt
+// Cel: jakie kody błędów zwraca connect()
+// Uruchom: sudo timeout -s INT 30 bpftrace bledy-connect.bt
+// Wynik: co 10 s liczba wywołań według kodu; 115 (EINPROGRESS) nie jest błędem, błędy sieci to 111, 110, 113
+// Narzut: sonda wyjściowa z filtrem na wartość ujemną
+tracepoint:syscalls:sys_exit_connect /args.ret < 0/ { @bledy[- args.ret] = count(); }
+interval:s:10 { print(@bledy); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/bledy-connect.bt`

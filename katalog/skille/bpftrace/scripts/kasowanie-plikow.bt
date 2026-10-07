@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/kasowanie-plikow.bt
+// Cel: który proces kasuje pliki
+// Uruchom: sudo timeout -s INT 300 bpftrace kasowanie-plikow.bt
+// Wynik: wiersz na każde unlinkat z nazwą procesu, PID i ścieżką; ścieżka może być względna; rm przenosi do kosza przez rename i nie jest tu widoczne
+// Narzut: zdarzenia rzadkie, ale na zajętym serwerze sprawdź liczbę wierszy
+tracepoint:syscalls:sys_enter_unlinkat {
+  printf("%s(%d) kasuje: %s\n", comm, pid, str(args.pathname));
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/kasowanie-plikow.bt`

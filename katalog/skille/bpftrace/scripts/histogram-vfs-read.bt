@@ -1,0 +1,17 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/histogram-vfs-read.bt
+// Cel: ile trwają odczyty VFS (pamięć podręczna czy dysk)
+// Uruchom: sudo timeout -s INT 10 bpftrace histogram-vfs-read.bt
+// Wynik: histogram czasu w ns; szczyt w setkach ns to pamięć podręczna, garb w milisekundach to dysk lub czekanie
+// Narzut: kprobe na gorącej funkcji; krótki czas obserwacji
+kprobe:vfs_read { @start[tid] = nsecs; }
+kretprobe:vfs_read /@start[tid]/ {
+  @czas_ns = hist(nsecs - @start[tid]);
+  $u = delete(@start, tid);
+}
+END { clear(@start); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/histogram-vfs-read.bt`

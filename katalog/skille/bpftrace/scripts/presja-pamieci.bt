@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/presja-pamieci.bt
+// Cel: czy procesy czekają na odzyskanie pamięci (direct reclaim) i czy OOM-killer wybrał ofiarę
+// Uruchom: sudo timeout -s INT 60 bpftrace presja-pamieci.bt
+// Wynik: co 10 s liczba wejść w direct reclaim według procesu; wiersz przy każdej ofierze OOM; puste mapy oznaczają zdrowy system
+// Narzut: dwa tracepointy, zdarzenia rzadkie
+tracepoint:vmscan:mm_vmscan_direct_reclaim_begin { @reclaim[comm] = count(); }
+tracepoint:oom:mark_victim { printf("OOM: ofiara PID %d\n", args.pid); }
+interval:s:10 { print(@reclaim, 10); clear(@reclaim); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/presja-pamieci.bt`

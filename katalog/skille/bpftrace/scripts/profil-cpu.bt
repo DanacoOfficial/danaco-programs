@@ -1,0 +1,13 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/profil-cpu.bt
+// Cel: które procesy zużywają procesor
+// Uruchom: sudo timeout -s INT 10 bpftrace profil-cpu.bt
+// Wynik: dziesięć procesów z największą liczbą próbek; liczba próbek podzielona przez 99 i czas w sekundach to zajęte rdzenie
+// Narzut: próbkowanie 99 razy na sekundę, filtr pomija wątki bezczynności
+profile:hz:99 /pid != 0/ { @[comm] = count(); }
+END { print(@, 10); clear(@); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/profil-cpu.bt`

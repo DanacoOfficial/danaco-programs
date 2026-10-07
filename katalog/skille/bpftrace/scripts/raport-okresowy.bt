@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/raport-okresowy.bt
+// Cel: które procesy najczęściej otwierają pliki i ile nowych procesów powstaje
+// Uruchom: sudo timeout -s INT 30 bpftrace raport-okresowy.bt
+// Wynik: co 5 s trzy procesy z największą liczbą otwarć i narastająca liczba nowych procesów
+// Narzut: agregacja w jądrze, bez wypisywania pojedynczych zdarzeń
+tracepoint:syscalls:sys_enter_openat { @pliki[comm] = count(); }
+tracepoint:sched:sched_process_exec { @nowe_procesy = count(); }
+interval:s:5 { print(@pliki, 3); print(@nowe_procesy); clear(@pliki); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/raport-okresowy.bt`

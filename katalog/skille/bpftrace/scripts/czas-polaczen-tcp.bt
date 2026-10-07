@@ -1,0 +1,26 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/czas-polaczen-tcp.bt
+// Cel: ile trwa nawiązanie połączeń TCP i który proces je nawiązuje
+// Uruchom: sudo timeout -s INT 60 bpftrace czas-polaczen-tcp.bt
+// Wynik: wiersz na połączenie: proces, adres, port, czas od SYN do ESTABLISHED w ms
+// Narzut: sondy tylko na zmiany stanu gniazda TCP
+// Stany TCP: 1 ESTABLISHED, 2 SYN_SENT; protokół 6 to TCP; rodzina 2 to IPv4, 10 to IPv6
+tracepoint:sock:inet_sock_set_state /args.protocol == 6 && args.newstate == 2/ {
+  @s[args.skaddr] = nsecs;
+  @kto[args.skaddr] = comm;
+}
+tracepoint:sock:inet_sock_set_state /args.newstate == 1 && @s[args.skaddr]/ {
+  if (args.family == 2) {
+    printf("%-16s -> %s:%d  %d ms\n", @kto[args.skaddr], ntop(args.daddr), args.dport, (nsecs - @s[args.skaddr]) / 1000000);
+  } else {
+    printf("%-16s -> [%s]:%d  %d ms\n", @kto[args.skaddr], ntop(args.daddr_v6), args.dport, (nsecs - @s[args.skaddr]) / 1000000);
+  }
+  $a = delete(@s, args.skaddr);
+  $b = delete(@kto, args.skaddr);
+}
+END { clear(@s); clear(@kto); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/czas-polaczen-tcp.bt`

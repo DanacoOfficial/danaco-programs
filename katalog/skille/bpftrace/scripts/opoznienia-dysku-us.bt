@@ -1,0 +1,17 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/opoznienia-dysku-us.bt
+// Cel: ile trwają operacje blokowe na każdym urządzeniu (mikrosekundy, histogram potęgowy)
+// Uruchom: sudo timeout -s INT 30 bpftrace opoznienia-dysku-us.bt
+// Wynik: histogram na urządzenie [major, minor]; NVMe: dziesiątki mikrosekund to norma, setki milisekund to problem
+// Narzut: tracepointy blokowe, agregacja w jądrze
+tracepoint:block:block_rq_issue { @start[args.dev, args.sector] = nsecs; }
+tracepoint:block:block_rq_complete /@start[args.dev, args.sector]/ {
+  @us[args.dev >> 20, args.dev & 0xfffff] = hist((nsecs - @start[args.dev, args.sector]) / 1000);
+  $u = delete(@start, (args.dev, args.sector));
+}
+END { clear(@start); }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/opoznienia-dysku-us.bt`

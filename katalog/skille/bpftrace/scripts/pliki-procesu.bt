@@ -1,0 +1,14 @@
+// skill: bpftrace
+// danaco-id: danaco-id-0252
+// program: bpftrace
+// plik: scripts/pliki-procesu.bt
+// Cel: jakie pliki otwiera wskazany proces
+// Uruchom: sudo timeout -s INT 30 bpftrace pliki-procesu.bt PID
+// Wynik: wiersz na każde otwarcie (nazwa procesu, PID, ścieżka); pierwsze wiersze to ładowane biblioteki
+// Narzut: filtr po PID, zdarzenia rzadkie
+tracepoint:syscalls:sys_enter_openat /pid == $1/ {
+  printf("%s(%d) otwiera: %s\n", comm, pid, str(args.filename));
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `bpftrace` · danaco-id-0252 · plik `scripts/pliki-procesu.bt`
