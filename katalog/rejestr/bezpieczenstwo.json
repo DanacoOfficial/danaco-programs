@@ -465,7 +465,7 @@
       "proba": "msodde --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "bezpieczenstwo-poczty-i-biura",
+      "skill": "msodde",
       "krotki_opis": "Wykrywa i wyciąga łącza DDE/DDEAUTO uruchamiające polecenia z plików Office bez makr.",
       "opis_szczegolowy": "Do czego: msodde (oletools 0.60.2): wykrywa i wyciąga łącza DDE/DDEAUTO, którymi dokument uruchamia polecenia bez makr, z plików Word, Excel (także XLSB i CSV), RTF i OpenXML; wynik tekstowy albo JSON (-j), hasło do zaszyfrowanych plików (-p).\nKiedy używać: czy dokument ma łącza DDE uruchamiające polecenia; podejrzany załącznik Word lub Excel bez makr; pola DDEAUTO w pliku RTF albo CSV.\nKiedy nie używać: Makra VBA: olevba/mraptor.\nWywołanie (przykład): msodde -j faktura.docx\nTest działania: `msodde --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pliki zaszyfrowane hasłem wymagają `-p hasło`.\n- Wynik JSON (`-j`) wygodniejszy do raportu niż tekst.\nPowiązane programy: oleid, olevba, mraptor.\nPełna instrukcja: skill „bezpieczenstwo-poczty-i-biura” — /danaco/programy/katalog/skille/bezpieczenstwo-poczty-i-biura/SKILL.md."
     },
