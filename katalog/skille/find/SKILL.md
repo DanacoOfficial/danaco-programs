@@ -1,341 +1,467 @@
 ---
 name: find
-description: Szukanie plików i katalogów w drzewie po nazwie, typie, czasie modyfikacji, rozmiarze, głębokości — z filtrowaniem katalogów (-prune) i uruchamianiem programu na wyniku (-exec). Użyj tego skilla ZAWSZE, gdy trzeba zbudować listę plików wg kryteriów innych niż sama treść (to `grep`), gdy trzeba bezpiecznie przetworzyć pliki z nazwami zawierającymi spacje/nowe linie (`-print0`), gdy trzeba pominąć `.git`/`node_modules`/inne katalogi przy przeszukiwaniu, albo skasować/przenieść zbiór plików spełniających warunek. Nie służy do szukania po TREŚCI plików (to `grep`) ani do jednorazowego szybkiego przeglądu małego katalogu, gdzie `ls`/`fd` wystarczą prościej — ten skill tłumaczy też, kiedy `find` jest właściwym wyborem, a kiedy szybszy `fd`.
+description: "find (GNU findutils 4.10) przeszukuje drzewo katalogów według kryteriów: nazwa, typ, rozmiar, czas zmiany (-newermt, -mtime), prawa, właściciel, głębokość, wyrażenie regularne, i wykonuje akcje (-exec, -print0, -printf, -prune). Sięgaj po ten skill przy zleceniach: pliki zmienione w ostatniej dobie, pliki większe niż 100 MB, pliki z błędnymi prawami albo właścicielem, lista plików dla xargs, pominięcie .git i node_modules przy przeszukiwaniu, bezpieczne usuwanie zbioru plików. Szukanie po samej nazwie szybciej zrobi fd, szukanie po treści to rg lub grep. Nie kasuj przez -delete, bo omija kosz /danaco/kosz."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program find (GNU findutils): GPL-3.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0269
+  program: find
+  dziedzina: devops
+  plik: SKILL.md
+  wersja-programu: "4.10"
 ---
 
-# find — szukanie plików i katalogów
+# find
 
-## 1. Do czego służy i kiedy sięgać
+Skill programu `find`: szukanie plików i katalogów według kryteriów oraz akcje na trafieniach. Ten plik jest
+rdzeniem i mapą paczki; szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji
+„Pliki paczki”.
 
-`find` przechodzi drzewo katalogów i zwraca ścieżki spełniające podane kryteria: nazwa, typ
-(plik/katalog/dowiązanie), rozmiar, czas modyfikacji, głębokość, uprawnienia — oraz (kluczowa
-cecha) pozwala **od razu uruchomić program** na każdym trafieniu (`-exec`) albo **wyłączyć**
-całe poddrzewa z przeszukiwania (`-prune`, np. `.git`, `node_modules`).
+## 1. Do czego służy `find`
 
-**Mocne strony:**
-- Zero zależności, w każdym systemie Linux, bardzo szybki na typowych rozmiarach drzew (test
-  niżej: 5000 plików → 2 ms — szybciej niż równoległy `fd` na tak małym zbiorze, gdzie narzut
-  uruchomienia wątków przeważa nad zyskiem z równoległości).
-- `-print0` + `xargs -0`/`while read -d ''` to JEDYNY w pełni bezpieczny sposób przekazania
-  listy plików dalej, gdy nazwy mogą zawierać spacje, cudzysłowy, a nawet nowe linie (skill
-  `bash`, przepis 4).
-- `-exec … +` (forma wsadowa) grupuje wiele plików w jedno wywołanie programu — mierzalnie mniej
-  procesów niż `-exec … \;` (test: 4 pliki → **1** wywołanie zamiast **4**).
-- `-prune` wycina całe poddrzewa (np. `.git`, `node_modules`, katalogi z modelami) z
-  przeszukiwania, zamiast filtrować wynik już PO przejściu przez nie — różnica realna na dużych
-  drzewach z ciężkimi katalogami do pominięcia.
+`find` przechodzi drzewo katalogów i zwraca ścieżki spełniające podane kryteria. Kluczowa cecha to możliwość
+uruchomienia programu na każdym trafieniu (`-exec`) oraz wyłączenia całych poddrzew z przeszukiwania
+(`-prune`).
 
-**Kiedy NIE używać / czym zastąpić:**
-- Szukanie po TREŚCI pliku — `grep -r`/`grep -rl` (osobny skill), nie `find -exec grep`, chyba
-  że trzeba połączyć filtr po metadanych (czas, rozmiar) z filtrem po treści (przepis 7 łączy
-  oba).
-- Szybki, jednorazowy przegląd małego katalogu z czytelnym, kolorowym wyjściem i naturalnymi
-  wzorcami glob — `fd` (`/danaco/programy/kod/narzedzia/fd`) bywa wygodniejszy w składni (`fd wzorzec
-  katalog` zamiast `find katalog -iname '*wzorzec*'`) i domyślnie pomija `.git`/pliki z
-  `.gitignore` bez ustawiania `-prune` ręcznie. Na DUŻYCH drzewach `fd` zwykle wygrywa dzięki
-  równoległości — na małych (do kilku tysięcy plików) różnica bywa odwrotna, jak w teście niżej.
-- Zaindeksowane, powtarzalne wyszukiwanie w bardzo dużym, względnie statycznym repozytorium —
-  `zoekt` (skill w innej partii).
-- Kasowanie z możliwością odzyskania — `find -delete` **omija** owijkę serwera `rm`
-  (`/danaco/programy/bin/rm`, przenoszącą pliki do `/danaco/kosz`) całkowicie, bo nie uruchamia
-  zewnętrznego programu `rm` w ogóle — sam usuwa plik wywołaniem systemowym. Sprawdzone testem
-  (przepis 9): plik skasowany przez `-delete` **nie pojawił się** w `/danaco/kosz`. Gdy kasowanie
-  ma być odwracalne, użyj `find … -print0 | xargs -0 rm --` (wtedy `rm` to prawdziwy program i
-  owijka zadziała, jeśli jest aktywna w danym kontekście), nie `-delete`.
+Co robi `find`:
 
-## 2. Uruchamianie na serwerze Danaco
+- szuka po nazwie, typie (plik, katalog, dowiązanie), rozmiarze, czasie modyfikacji, głębokości,
+  uprawnieniach i właścicielu,
+- dopasowuje całą ścieżkę wyrażeniem regularnym (`-regex`),
+- pomija katalogi, takie jak `.git` i `node_modules` (`-prune`),
+- wypisuje wyniki w formacie własnym (`-printf`) i bezpiecznym dla spacji (`-print0`),
+- uruchamia programy na trafieniach (`-exec`), pojedynczo lub wsadowo.
 
-### 2.1. Wersja
+Czego `find` nie robi:
 
+- nie szuka po treści plików (to `rg` albo `grep -r`),
+- nie jest najszybszym sposobem szukania po samej nazwie w dużych drzewach (to `fd`),
+- nie usuwa odwracalnie przez `-delete`: ta akcja omija kosz `/danaco/kosz`.
+
+## 2. Kiedy użyć `find`, a kiedy innego programu
+
+| Zadanie | Wybór |
+|---|---|
+| pliki zmienione w ostatniej dobie | `find -mtime -1` |
+| pliki większe niż 100 MB | `find -size +100M` |
+| pliki z błędnymi prawami lub właścicielem | `find -perm`, `-user` |
+| lista plików dla `xargs` | `find -print0` |
+| szukanie po samej nazwie | `fd` |
+| szukanie po treści | `rg`, `grep -r` |
+| zajętość katalogów | `du` |
+| wsadowe przetwarzanie listy | `xargs` |
+
+## 3. Instalacja i ścieżki
+
+| Element | Wartość |
+|---|---|
+| polecenie | `find` |
+| ścieżka | `/danaco/programy/bin/find` |
+| GNU findutils | `/usr/bin/find`, wersja 4.10.0 |
+| dziedzina w rejestrze | devops |
+| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| test działania | `find /etc -maxdepth 1 -name hostname` |
+| powiązane programy | `fd`, `xargs`, `rg`, `du` |
+
+Gdzie działa:
+
+- na `danaco-nexus` polecenie `find` uruchamiasz po nazwie,
+- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
+
+W niektórych sesjach interaktywnych polecenie `find` bywa podstawione funkcją powłoki wywołującą `bfs`
+(zgodny składniowo przeszukiwacz wszerz). Dla zwykłych zadań to bez znaczenia. Gdy potrzebny jest dokładnie
+GNU findutils, wywołaj `/usr/bin/find`.
+
+## 4. Składnia
+
+```bash
+find [punkt_startu...] [wyrażenie]
+find . -type f -size +100M -mtime -7 -printf '%s\t%p\n'
 ```
-$ /usr/bin/find --version | head -1
-find (GNU findutils) 4.10.0
-```
 
-**Uwaga dla testów w TEJ sesji autorskiej (nie dotyczy `run_program`):** interaktywny Bash
-narzędzia developerskiego użytego do przygotowania tego skilla ma własną funkcję powłoki `find`,
-która podmienia wywołanie na `bfs` (inny program, kompatybilny z `find` w dużej części składni,
-ale nie identyczny) — to mechanizm samego narzędzia autorskiego, nie coś, z czym zetknie się
-agent Danaco. `run_program` zawsze woła `/usr/bin/find` bezpośrednio, bez powłoki logowania i bez
-tych funkcji. Wszystkie przepisy niżej testowano jawnie na `/usr/bin/find`, żeby wyniki
-odpowiadały produkcyjnemu zachowaniu.
+Wyrażenie składa się z testów, akcji i operatorów. Bez akcji `find` wypisuje trafienia (`-print`). Testy
+zawsze stawiaj przed akcją.
 
-### 2.2. `run_program`
-
-`find` czyta i (z `-delete`/`-exec rm`) może kasować — w `run_program` katalog roboczy zadania i
-tak znika po zakończeniu, więc `-delete` tam jest nieszkodliwe (nic nie trafiłoby do kosza i tak,
-bo `rm` w `run_program` to zwykły `/usr/bin/rm`, patrz skill `bash`, rozdział 2.2). Poza
-`run_program` (praca na współdzielonym drzewie repozytorium) traktuj `-delete` jako
-**nieodwracalne** i wolej `-print0 | xargs -0 rm --` gdy odwracalność ma znaczenie. `find` na
-`projekt/` (montowanym tylko do odczytu) działa normalnie do przeszukiwania — `-delete`/`-exec
-rm` tam po prostu dostaną błąd uprawnień systemu plików, tak jak każda inna próba zapisu.
-
-## 3. Przegląd opcji istotnych w praktyce
+### Opcje i testy
 
 | Opcja | Do czego |
 |---|---|
-| `-name wzorzec` / `-iname` | dopasowanie nazwy (glob, nie regex) — `-iname` bez rozróżniania wielkości liter |
-| `-type f/d/l` | tylko pliki / katalogi / dowiązania symboliczne |
-| `-maxdepth N` / `-mindepth N` | ogranicz głębokość przeszukiwania — `-maxdepth 1` = tylko bezpośrednia zawartość katalogu |
-| `\( -name X -o -name Y \) -prune -o … -print` | **wyklucz** całe poddrzewo (`.git`, `node_modules`) z przeszukiwania, nie tylko z wyniku — kolejność warunków ma znaczenie (przepis 3) |
-| `-mtime ±N` / `-mmin ±N` | czas modyfikacji w dniach/minutach; `+N` = starsze niż N, `-N` = młodsze niż N |
-| `-newer plik_wzorcowy` | zmodyfikowane później niż podany plik — do „co zmieniło się od ostatniego builda/backupu” |
-| `-size ±N[kMG]` | rozmiar; `+50k` = większe niż 50 KB, `-1k` = mniejsze niż 1 KB |
-| `-empty` | pliki/katalogi o zerowym rozmiarze/bez zawartości |
-| `-exec program {} \;` | uruchom program RAZ na KAŻDY plik (wolniejsze, ale `{}` można wstawić kilka razy w poleceniu) |
-| `-exec program {} +` | uruchom program RAZ na GRUPĘ plików (argumenty doklejone na końcu, jak `xargs`) — szybsze, mniej procesów |
-| `-print0` | wypisz ścieżki oddzielone NUL zamiast nową linią — jedyny bezpieczny sposób dla nazw ze spacjami/nowymi liniami w dalszym potoku |
-| `-printf format` | własny format wyjścia (`%s` rozmiar, `%p` ścieżka, `%T@` czas) — do sortowania/dalszego przetwarzania |
-| `! wyrażenie` / `-not` | negacja warunku |
-| `-regex` / `-iregex` | dopasowanie CAŁEJ ścieżki (od punktu startu) wzorcem regex, nie tylko nazwy pliku — `-regextype posix-extended` dla czytelniejszej składni ERE |
-| `-delete` | usuń trafienia — **omija owijkę kosza**, nieodwracalne (patrz wyżej) |
+| `-name wzorzec`, `-iname` | nazwa (glob); `-iname` bez rozróżniania wielkości liter |
+| `-type f`, `-type d`, `-type l` | plik, katalog, dowiązanie |
+| `-maxdepth N`, `-mindepth N` | granice głębokości |
+| `-mtime ±N`, `-mmin ±N` | czas modyfikacji w dniach i minutach |
+| `-newer plik`, `-newermt 'data'` | zmodyfikowane później niż plik albo data |
+| `-size ±N[ckMG]` | rozmiar |
+| `-empty` | puste pliki i katalogi |
+| `-regex`, `-regextype posix-extended` | całą ścieżkę wyrażeniem regularnym |
+| `! test`, `-not` | negacja |
+| `\( ... \) -prune -o ... -print` | pominięcie poddrzewa |
+| `-exec program {} \;` | program osobno dla każdego pliku |
+| `-exec program {} +` | program raz dla grupy plików |
+| `-print0` | ścieżki oddzielone znakiem NUL |
+| `-printf format` | własny format wyjścia |
+| `-delete` | usuwa trwale, z pominięciem kosza |
 
-## 4. Przepisy (przetestowane na tym serwerze; polecenie `find` to bfs 4.1.1, GNU findutils 4.10 pod /usr/bin/find)
+Pełny opis kryteriów, znaków plus i minus oraz kolejności wyrażeń: `references/kryteria-i-wyrazenia.md`.
 
-### Przepis 1 — `-name` (dokładna wielkość liter) kontra `-iname`
+## 5. Zasady działania
 
-```bash
-find drzewo -name "*.TXT"     # PUSTO - pliki maja rozszerzenie .txt (małe litery)
-find drzewo -iname "*.TXT"    # znajduje wszystkie .txt
+1. Testy zawsze przed akcją. `-delete` albo `-exec` przed testami działa na wszystko.
+2. `-name` rozróżnia wielkość liter. Gdy `find -name` niczego nie znajduje, użyj `-iname`.
+3. Znak `+` przy czasie i rozmiarze oznacza „więcej niż”, `-` „mniej niż”. Sprawdź na przykładzie.
+4. Jednostkę rozmiaru podawaj jawnie (`c`, `k`, `M`, `G`); bez niej liczone są bloki 512 bajtów.
+5. `-prune` wymaga właściwej kolejności: warunek wykluczenia w nawiasach, `-prune`, `-o`, potem `-print`.
+6. Nazwy ze spacjami w potoku: `-print0 | xargs -0`.
+7. `-exec ... {} +` uruchamia mniej procesów niż `\;`.
+8. Nie kasuj przez `-delete`: omija kosz `/danaco/kosz`. Używaj `-exec rm {} +`.
+9. Najpierw `-print`, sprawdź listę, dopiero potem akcja usuwania.
+
+## 6. Przepisy
+
+Wszystkie przepisy uruchamiaj w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej paczki. Skrypt
+`zbuduj-drzewo.sh` tworzy drzewo próbne `drzewo`: osiem plików `.txt` (w tym `.git/config.txt` i
+`node_modules/modul.txt`), `a/notatka.md`, `b/duzy.txt` (200 KB), `b/pusty.txt` (0 B), `a/stary.txt` sprzed
+10 dni i plik `nazwa ze spacja/plik ze spacja.txt`.
+
+### Przepis 1: wersja GNU findutils
+
+```bash przepis
+/usr/bin/find --version | head -1
+# oczekiwane: GNU findutils
+# oczekiwane: 4.10
 ```
-Test potwierdził dokładnie tę różnicę — pusty wynik z `-name` (wielkość liter dosłowna), 4 pliki
-z `-iname`. Pierwsza rzecz do sprawdzenia, gdy `find -name` „nic nie znajduje”, mimo że pliki
-wyraźnie tam są.
 
-### Przepis 2 — `-maxdepth`/`-mindepth`: kontrola głębokości
+### Przepis 2: -name a -iname
 
-```bash
-find drzewo -maxdepth 1 -type d          # tylko bezpośrednie podkatalogi
-find drzewo -mindepth 2 -maxdepth 2 -type f   # tylko pliki dokładnie na 2. poziomie
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+echo name=$(find drzewo -name '*.TXT' | wc -l)
+echo iname=$(find drzewo -iname '*.TXT' | wc -l)
+# oczekiwane: name=0
+# oczekiwane: iname=8
 ```
-Przydatne przy dużych drzewach, gdy interesuje tylko struktura najwyższego poziomu (np. lista
-modułów projektu) bez schodzenia w głąb — szybsze i czytelniejsze niż filtrowanie pełnego wyniku
-po fakcie.
 
-### Przepis 3 — `-prune`: wyklucz `.git`/`node_modules` z PRZESZUKIWANIA (nie tylko z wyniku)
+### Przepis 3: pominięcie .git i node_modules
 
-```bash
-find drzewo \( -name .git -o -name node_modules \) -prune -o -type f -print
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+echo plikow=$(find drzewo \( -name .git -o -name node_modules \) -prune -o -type f -print | wc -l)
+echo bez-git=$(find drzewo \( -name .git -o -name node_modules \) -prune -o -type f -print | grep -c '\.git/' || true)
+# oczekiwane: plikow=7
+# oczekiwane: bez-git=0
 ```
-Wynik: pliki z `.git/` i `node_modules/` **nie pojawiły się** w wyniku, i (co ważniejsze niż przy
-filtrowaniu po fakcie) `find` w ogóle nie zszedł w głąb tych katalogów. Kolejność wyrażeń ma
-znaczenie: `-prune` musi być przed `-o -print`, a warunek wykluczenia w nawiasach `\( … \)` —
-odwrotna kolejność (najpierw `-print`, potem `-prune`) wypisze pliki i DOPIERO POTEM odetnie
-poddrzewo, czyli w praktyce nie odetnie nic sensownego. Na dużym drzewie z ciężkim katalogiem do
-pominięcia (modele, `.git` dużego repo) różnica względem zwykłego `-not -path '*/.git/*'`
-(filtrowanie po fakcie, nadal SCHODZI w `.git`) bywa rzędu wielkości w czasie wykonania.
 
-### Przepis 4 — `-mtime`/`-mmin`: filtr po czasie modyfikacji
+### Przepis 4: czas modyfikacji
 
-```bash
-find drzewo -type f -mtime +5    # zmodyfikowane WCZEŚNIEJ niż 5 dni temu
-find drzewo -type f -mmin -90    # zmodyfikowane W CIĄGU ostatnich 90 minut
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+find drzewo -type f -mtime +5
+# oczekiwane: stary.txt
 ```
-Test: plik z czasem modyfikacji ustawionym na 10 dni wstecz trafił do `-mtime +5`, świeże pliki —
-do `-mmin -90`. Znak `+`/`-` przy `find` jest odwrotny do intuicji „starsze/nowsze niż liczba” —
-zawsze sprawdź na przykładzie, nie zgaduj, `+N` to „więcej niż N (a więc dawniej)”, `-N` to
-„mniej niż N (a więc niedawno)”.
 
-### Przepis 5 — `-size`: filtr po rozmiarze
+Plik `stary.txt` ma czas modyfikacji sprzed 10 dni, więc trafia do `-mtime +5`.
 
-```bash
-find drzewo -type f -size +50k     # wieksze niz 50 KB
-find drzewo -type f -size -1k      # mniejsze niz 1 KB
+### Przepis 5: rozmiar
+
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+find drzewo -type f -size +50k
+echo male=$(find drzewo/a -type f -size -100c | wc -l)
+# oczekiwane: duzy.txt
+# oczekiwane: male=3
 ```
-Test: plik 200 KB trafił do `+50k`, sześć małych plików (poniżej 1 KB) do `-1k`. Sufiksy: `c`
-(bajty), `k` (KiB), `M` (MiB), `G` (GiB) — bez sufiksu jednostką są bloki 512-bajtowe (rzadko to,
-co się zamierza — zawsze podawaj jednostkę jawnie).
 
-### Przepis 6 — `-exec … \;` kontra `-exec … +`: realna różnica w liczbie procesów
+### Przepis 6: -exec osobno i wsadowo
 
-```bash
-find drzewo -name "*.txt" -exec program {} \;    # RAZ na KAŻDY plik
-find drzewo -name "*.txt" -exec program {} +      # RAZ na GRUPĘ plików
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+echo osobno=$(find drzewo/a -type f -exec sh -c 'echo wywolanie' _ {} \; | wc -l)
+echo wsadowo=$(find drzewo/a -type f -exec sh -c 'echo wywolanie' _ {} + | wc -l)
+# oczekiwane: osobno=3
+# oczekiwane: wsadowo=1
 ```
-Test na 4 plikach `.txt`: forma `\;` uruchomiła program **4 razy** (po jednym pliku każde),
-forma `+` — **1 raz** z 4 argumentami naraz (`program plik1 plik2 plik3 plik4`). Dla programu z
-zauważalnym czasem startu (interpreter, ładowanie biblioteki) różnica jest wprost proporcjonalna
-do liczby plików. Ograniczenie formy `+`: program musi umieć przyjąć wiele plików naraz w jednym
-wywołaniu (jak `xargs` bez `-n1`) — jeśli musi być wywołany osobno na każdym (np. zapisuje
-wynik pod nazwą zależną od jednego pliku wejściowego), zostań przy `\;`.
 
-### Przepis 7 — `-print0` + `xargs -0`: bezpieczne dla nazw ze spacjami
+### Przepis 7: nazwy ze spacjami
 
-```bash
-find drzewo -name "*.txt" -print0 | xargs -0 -n1 basename
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+find drzewo -name 'plik ze spacja.txt' -print0 | xargs -0 -n1 basename
+# oczekiwane: plik ze spacja.txt
 ```
-Test na pliku `nazwa ze spacja/plik ze spacja.txt` — poprawnie potraktowany jako JEDNA ścieżka,
-nie rozbity na fragmenty. Dokładnie ten sam wzorzec co w skillu `bash` (przepis 4) — `find` jest
-zwykle źródłem listy plików dla tego wzorca.
 
-### Przepis 8 — `-regex`: dopasowanie CAŁEJ ścieżki, nie tylko nazwy
+### Przepis 8: wyrażenie regularne na całej ścieżce
 
-```bash
-find drzewo -regextype posix-extended -regex '.*/(plik[0-9]|duzy)\.txt'
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+echo regex=$(find drzewo -regextype posix-extended -regex '.*/(plik1|duzy)\.txt' | wc -l)
+# oczekiwane: regex=2
 ```
-Wynik: dokładnie pliki `plik1.txt` i `duzy.txt` (dopasowanie do pełnej ścieżki względem punktu
-startu, nie samej nazwy jak `-name`). `-regextype posix-extended` włącza składnię ERE
-(czytelniejszą niż domyślna GNU emacs-owa) — warto ustawiać zawsze, gdy wzorzec ma być
-zrozumiały dla kogoś przyzwyczajonego do `grep -E`/`sed -E`.
 
-### Przepis 9 — pułapka: `-delete` omija owijkę kosza serwera
+### Przepis 9: własny format i ranking rozmiarów
 
-```bash
-find katalog -name "*.tmp" -delete
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+find drzewo -type f -printf '%s\t%p\n' | sort -rn | head -1
+# oczekiwane: duzy.txt
 ```
-Test: plik skasowany tym poleceniem **nie pojawił się** w `/danaco/kosz` — `-delete` to
-wewnętrzne wywołanie systemowe `unlink()` w samym programie `find`, nie uruchomienie zewnętrznego
-`rm` (owijka kosza, `/danaco/programy/bin/rm`, może zadziałać tylko wtedy, gdy `rm` jest faktycznie
-URUCHOMIONY jako program). W `run_program` nie ma to znaczenia (katalog roboczy zadania i tak
-znika, a `rm` tam i tak jest prawdziwym `/usr/bin/rm`, patrz skill `bash`) — ale na
-współdzielonym drzewie repozytorium (poza `run_program`) `find -delete` jest kasowaniem BEZ
-możliwości odzyskania, inaczej niż `rm` wołane wprost przez człowieka/agenta w tamtym kontekście.
-Gdy odwracalność ma znaczenie: `find … -print0 | xargs -0 rm --` (uruchamia prawdziwy program
-`rm`, więc owijka — jeśli aktywna w danym kontekście — zadziała).
 
-### Przepis 10 — `-empty`: puste pliki/katalogi
+### Przepis 10: puste pliki
 
-```bash
-find katalog -type f -empty
+```bash przepis
+sh $SKILL_DIR/scripts/zbuduj-drzewo.sh
+find drzewo -type f -empty
+# oczekiwane: pusty.txt
 ```
-Do sprzątania artefaktów zerowej długości (nieudany zapis, przerwany proces) albo audytu „czy
-coś w ogóle wygenerowało treść”.
 
-### Przepis 11 — `-printf`: własny format do dalszego przetwarzania
+### Przepis 11: -delete usuwa trwale
 
-```bash
-find drzewo -type f -printf '%s\t%p\n' | sort -rn | head -5
+```bash przepis
+mkdir probka
+printf 'x' > probka/x.tmp
+find probka -name '*.tmp' -delete
+test ! -e probka/x.tmp && echo usunieto-trwale
+# oczekiwane: usunieto-trwale
 ```
-Wynik: lista plików posortowana malejąco po rozmiarze (`%s`), z pełną ścieżką (`%p`) —
-tabulator jako separator ułatwia dalsze cięcie `awk`/`cut`. Przydatne do „które pliki zajmują
-najwięcej miejsca w tym katalogu”, bez osobnego `du` per plik.
 
-### Przepis 12 — `!`/`-not` i łączenie warunków
+Plik skasowany przez `-delete` nie trafia do kosza `/danaco/kosz`.
 
-```bash
-find drzewo -type f ! -name "*.txt"                       # pliki NIE .txt
-find drzewo/a -type f -name "*.txt" -size +0c               # .txt I niepuste (domyślne AND)
+### Przepis 12: usuwanie odwracalne
+
+```bash przepis-bez-uruchomienia
+# powód: rm przenosi pliki do kosza /danaco/kosz, czyli zapisuje poza katalogiem przepisu
+find katalog -name '*.tmp' -print
+find katalog -name '*.tmp' -exec rm {} +
 ```
-Warunki obok siebie łączą się domyślnie przez AND (`-a` niejawne) — `-o` (OR) wymaga zwykle
-nawiasów `\( … \)`, żeby pierwszeństwo działań było jednoznaczne (patrz przepis 3, gdzie brak
-nawiasów zmieniłby znaczenie całego wyrażenia).
 
-### Przepis 13 — wydajność: `find` kontra `fd` na drzewie ~5000 plików
-
-```bash
-time find wielkie-drzewo -name "*.txt" | wc -l    # 0,002 s (real)
-time fd -e txt . wielkie-drzewo | wc -l            # 0,017 s (real)
-```
-Zmierzony wynik na TYM serwerze, na 5000 małych plików w 50 katalogach: **`find` był szybszy**
-niż `fd` — narzut uruchomienia wątków roboczych `fd` (równoległość) przeważył nad zyskiem na tak
-małym drzewie. Na znacznie większych drzewach (dziesiątki/setki tysięcy plików, głęboka
-struktura) przewaga zwykle się odwraca na korzyść `fd` dzięki równoległości i domyślnemu
-pomijaniu `.git`/`.gitignore`. Wniosek praktyczny: dla typowych, niewielkich katalogów zadania
-agenta (pojedyncze projekty, wypakowane archiwa) zwykły `find` jest co najmniej równie dobry i
-nie wymaga uczenia się dodatkowej składni — sięgaj po `fd` świadomie, na dużych drzewach albo
-gdy jego wygodniejsza składnia realnie skraca polecenie.
-
-## 5. Jakość, wydajność, limity i typowe błędy
-
-- **`-prune` wymaga poprawnej kolejności wyrażeń** (przepis 3) — najczęstszy błąd to
-  `-print` przed `-prune`, które wtedy nie odcina nic realnie (drzewo i tak jest przeszukane).
-- **`+N`/`-N` przy `-mtime`/`-mmin`/`-size` jest przeciwne intuicji** — zawsze zweryfikuj na
-  przykładzie zamiast zgadywać, który znak oznacza „starsze”, a który „większe”.
-- **`-delete` jest nieodwracalne** poza kontekstem `run_program` (przepis 9) — użyj `xargs -0 rm`
-  gdy zależy ci na możliwości odzyskania przez kosz serwera.
-- **`-exec … \;` na dużej liczbie plików jest wolne** przez narzut uruchamiania procesu za każdym
-  razem — zawsze rozważ `+` (batching) najpierw, `\;` tylko gdy program naprawdę musi dostać
-  jeden plik na wywołanie.
-- **Dowiązania symboliczne:** domyślnie `find` NIE podąża za dowiązaniami (`-type l` znajdzie
-  samo dowiązanie, nie cel) — `find -L` (podążanie) potrafi wpaść w pętlę na dowiązaniach
-  cyklicznych albo przypadkiem zejść w bardzo duży katalog docelowy (np. `/danaco/programy`
-  podpięty przez dowiązanie) — używaj `-L` świadomie, nie jako domyślnego trybu.
-- **Wielkie drzewa na dysku ze współdzielonym, ograniczonym miejscem:** `find` sam nie zużywa znaczących zasobów, ale
-  `-exec program {} +` na tysiącach dużych plików potrafi uruchomić program z ogromną listą
-  argumentów naraz — dla bezpieczeństwa `xargs` (bez `find -exec`) ma wbudowany limit długości
-  wiersza poleceń i automatycznie dzieli na partie, `find -exec … +` też dzieli, ale mniej
-  przewidywalnie; przy bardzo dużych zbiorach preferuj `find -print0 | xargs -0`.
-
-## 6. Łączenie z innymi programami i weryfikacja wyniku
-
-- **`find -print0 | xargs -0 grep -l wzorzec`** — filtr po metadanych, potem po treści (skill
-  `grep`), gdy `grep -r --include` nie daje wystarczającej kontroli (np. filtr po dacie razem z
-  treścią).
-- **`find … -printf '%s\t%p\n' | sort -rn`** — ranking rozmiarów bez `du` per plik (przepis 11).
-- **`find … -exec sha256sum {} +`** — sumy kontrolne zbioru plików w jednym poleceniu, do
-  wykrywania duplikatów (`sort | uniq -c` na wyniku) albo weryfikacji integralności po
-  kopiowaniu/rozpakowaniu.
-- **Weryfikacja wyniku:** licz trafienia (`find … | wc -l`) i porównuj z oczekiwaną liczbą rzędu
-  wielkości — pusty wynik przy pewności, że pliki tam są, to zwykle zła składnia wzorca (`-name`
-  zamiast `-iname`, brak `-regextype posix-extended` przy `-regex` w stylu ERE) albo `-maxdepth`
-  ustawione za nisko, nie faktyczny brak plików.
-
-## 8. WAŻNA korekta: `find` na tym serwerze to `bfs`, nie GNU findutils
-
-Zweryfikowano: polecenie `find` w PATH uruchamia **bfs 4.1.1** (`find --version` → `bfs 4.1.1`), a NIE
-GNU findutils. bfs to przeszukiwacz działający wszerz (breadth-first), zaprojektowany jako zgodny z
-GNU find — te same wyrażenia działają (zweryfikowano `-name`, `-type`, `-size`, `-mtime`, `-newermt`,
-`-maxdepth`, `-exec`, `-print0`, a nawet GNU-izm `-printf '%s\t%p\n'`). GNU findutils 4.10.0 jest
-osobno pod **`/usr/bin/find`** — użyj pełnej ścieżki, gdy potrzebujesz DOKŁADNIE GNU (np. skrypt
-zależny od niuansu specyficznego dla GNU).
-
-Praktyczna różnica bfs: przeszukuje **wszerz** (najpierw płytkie katalogi), więc płytko położone
-trafienia pojawiają się szybciej — wygodne przy „znajdź pierwsze wystąpienie" w płytkiej strukturze.
-Dla zwykłych zadań (nazwa/typ/rozmiar/czas + `-exec`) bfs i GNU find są wymienne; różnice ujawniają
-się dopiero w rzadkich, egzotycznych wyrażeniach — wtedy `/usr/bin/find`.
-
-## 9. Pliki tymczasowe, kosz i bezpieczeństwo `-delete`
-
-- **`find` sam nie tworzy plików** — próby i wyniki (np. listy z `-printf > plik`) do `$TMPDIR` =
-  `/danaco/cache/konta/admin/tmp`, nie do `~` (0750).
-- **KLUCZOWE: `-delete` OMIJA kosz `/danaco/kosz`** — na serwerze `rm` jest podstawione i przenosi
-  usuwane pliki do kosza `/danaco/kosz` (zweryfikowano: nagłówek `rm` „Wszystko, co usuwane, trafia do
-  kosza /danaco/kosz"). Ale `find ... -delete` kasuje TRWALE, z pominięciem tego zabezpieczenia. Dlatego
-  do usuwania używaj **`find ... -exec rm {} +`** (trafia do kosza), NIE `-delete`, chyba że świadomie
-  chcesz trwałego, natychmiastowego skasowania (np. duże pliki tymczasowe, gdzie kosz szkodzi).
-- **Zawsze `-print` PRZED `-delete`/`-exec rm`** — najpierw zobacz, co pasuje, potem usuwaj. Pomyłka w
-  kryteriach + akcja usuwania to najkosztowniejszy błąd find.
-
-## 10. Typowe błędy: objaw → przyczyna → naprawa
+## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `find --version` mówi `bfs`, nie GNU | `find` w PATH to bfs 4.1.1 | to poprawne; GNU findutils pod `/usr/bin/find`, gdy DOKŁADNIE GNU potrzebne |
-| `-delete` usunął trwale (brak w koszu) | `-delete` omija podstawione `rm`/kosz `/danaco/kosz` | użyj `-exec rm {} +` (trafia do kosza), nie `-delete` |
-| skasowano nie to, co trzeba | akcja usuwania bez wcześniejszego podglądu | najpierw `-print`, sprawdź listę, POTEM usuwaj |
-| `-name` nie łapie (wielkość liter) | `-name` rozróżnia wielkość | `-iname` (bez rozróżniania) |
-| bardzo wolne na wielkim drzewie | pełne przejście + kosztowne `-exec` per plik | `fd` (szybsze po nazwie); `-exec ... {} +` (grupuje) zamiast `\;` (per plik) |
-| błędy „permission denied" zaśmiecają wynik | brak dostępu do części katalogów | `2>/dev/null` albo zawęź `-maxdepth`/ścieżkę startową |
-| spacje w nazwach psują potok | brak `-print0` | `find ... -print0 \| xargs -0 ...` |
-| szukam tylko po nazwie, a piszę złożone find | find to kombajn kryteriów | do samej nazwy `fd` (szybsze, prostsze); `rg` do treści |
+| `-name` niczego nie znajduje | rozróżnia wielkość liter | `-iname` |
+| `-prune` nie odcina poddrzewa | `-print` przed `-prune` | `\( -name X \) -prune -o ... -print` |
+| `+N` daje odwrotny wynik | znak plus to „więcej niż” | sprawdź na przykładzie |
+| `-size -1k` pokazuje tylko puste pliki | zaokrąglanie w górę do KiB | `-size -100c` |
+| `-delete` usunął bez śladu w koszu | omija kosz | `-exec rm {} +` |
+| skasowano nie to, co trzeba | akcja bez wcześniejszego `-print` | `-print`, lista, dopiero potem usuwanie |
+| spacje psują potok | brak `-print0` | `-print0 \| xargs -0` |
+| `Permission denied` zaśmieca wynik | katalogi bez dostępu | `2>/dev/null`, `-maxdepth` |
+| `-L` wpada w pętlę | dowiązania cykliczne | `-L` tylko świadomie |
+| wolny `-exec ... \;` | proces na każdy plik | `-exec ... {} +` |
+| `-regex` nie dopasowuje | wzorzec liczony do całej ścieżki | `.*/nazwa` |
 
-## 11. Checklista
+## 8. Weryfikacja wyniku
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; listy/wyniki tam, nie w `~`.
-2. Świadomość: `find` = bfs 4.1.1 (GNU-zgodny); GNU findutils = `/usr/bin/find`.
-3. **Usuwanie: `-exec rm {} +`** (do kosza `/danaco/kosz`), NIE `-delete` (trwałe, omija kosz).
-4. Zawsze `-print` PRZED akcją usuwania — sprawdź listę.
-5. Grupuj: `-exec ... {} +` (jeden proces) zamiast `\;` (proces per plik).
-6. Spacje: `-print0` + `xargs -0`.
-7. Zawężaj: `-maxdepth`, ścieżka startowa, `-type f/d`; `2>/dev/null` na błędy dostępu.
-8. Sama nazwa → `fd` (szybsze); treść → `rg`; find do złożonych kryteriów (rozmiar/czas/prawa + akcja).
-9. Wielkość liter: `-iname`; czas: `-mtime`/`-newermt`; rozmiar: `-size`.
-10. Weryfikacja: `-print`/`-printf` przed akcją; policz `find ... | wc -l`.
+1. Liczba trafień zgodna z oczekiwaniem: `find ... | wc -l`.
+2. Pusty wynik przy pewności, że pliki istnieją: sprawdź `-iname`, `-maxdepth`, punkt startu.
+3. Przed usuwaniem lista z `-print` obejrzana.
+4. Po usuwaniu: `find ... | wc -l` równe 0.
+5. Nazwy ze spacjami przeszły potok bez rozbicia.
 
-## 12. Ścieżka nauki
+## 9. Scenariusze zleceń
 
-1. **Czym jest tutejszy `find`.** Sekcja 8: bfs 4.1.1 (wszerz, GNU-zgodny) vs `/usr/bin/find` (GNU).
-   Zweryfikuj `find --version`.
-2. **Kryteria.** `-name`/`-iname`, `-type`, `-size`, `-mtime`/`-newermt`, `-maxdepth` — buduj filtr.
-3. **Akcje bezpiecznie.** Sekcja 9: `-print` → sprawdź → `-exec rm {} +` (kosz), nigdy `-delete` na
-   ważnych danych. To najważniejsza dyscyplina find na tym serwerze.
-4. **Potoki.** `-print0 | xargs -0`; `-exec {} +` vs `\;`.
-5. **Wydajność.** `fd` po nazwie, `rg` po treści; `-maxdepth`/zawężanie ścieżki.
-6. **GNU gdy trzeba.** `/usr/bin/find` dla niuansów specyficznych dla GNU findutils.
-7. **Integracja.** `fd`/`rg` (szybsze wyszukiwanie), `xargs`, `tar`/`rsync` (`--files-from` z listy
-   find), `rm`-kosz. find to precyzyjny kombajn kryteriów + akcji, nie zwykłe „szukanie po nazwie".
+### Scenariusz A: pliki zmienione w ostatniej dobie
 
-## 13. Licencja
+1. `find KATALOG -type f -mtime -1 -printf '%TY-%Tm-%Td %p\n'`.
+2. Sprawdź, czy nie trzeba pominąć `.git` i `node_modules`.
 
-GNU findutils: **GNU GPLv3+**. Wolne oprogramowanie, bez ograniczeń użycia
-komercyjnego/wewnętrznego. Brak modeli, brak komponentów o licencji niekomercyjnej.
+### Scenariusz B: największe pliki
+
+1. `find KATALOG -type f -printf '%s\t%p\n' | sort -rn | head -20`.
+2. Dla progu: `-size +100M`.
+
+### Scenariusz C: sprzątanie plików tymczasowych
+
+1. `find KATALOG -name '*.tmp' -print`, obejrzyj listę.
+2. `find KATALOG -name '*.tmp' -exec rm {} +` (kosz) albo `-delete`, jeśli kosz szkodzi.
+3. Sprawdź, że lista jest pusta.
+
+### Scenariusz D: błędne prawa i właściciele
+
+1. `find KATALOG -type f -perm /o+w -print` (zapisywalne dla wszystkich).
+2. `find KATALOG -user NAZWA -print` (pliki jednego właściciela).
+
+### Scenariusz E: lista dla dalszego przetwarzania
+
+1. `find KATALOG -type f -name '*.txt' -print0 | xargs -0 grep -l wzorzec`.
+2. Sumy kontrolne: `find KATALOG -type f -exec sha256sum {} +`.
+
+## 10. Lista kontrolna
+
+Przed uruchomieniem:
+
+- [ ] punkt startu i zakres głębokości dobrane,
+- [ ] testy przed akcją,
+- [ ] jednostki rozmiaru jawne,
+- [ ] dla spacji `-print0`,
+- [ ] dla usuwania najpierw `-print`.
+
+Po uruchomieniu:
+
+- [ ] liczba trafień sensowna,
+- [ ] kosz nietknięty, gdy użyto `-delete` świadomie,
+- [ ] wyniki w `$TMPDIR`, nie w katalogu domowym.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| punkt startu | katalog, od którego `find` zaczyna przeszukiwanie |
+| test | warunek wyrażenia, na przykład `-name`, `-type` |
+| akcja | co zrobić z trafieniem, na przykład `-print`, `-exec` |
+| `-prune` | pominięcie poddrzewa |
+| glob | wzorzec nazwy z gwiazdką |
+| NUL | znak zerowy, separator w `-print0` |
+| kosz | `/danaco/kosz`, do którego `rm` przenosi usuwane pliki |
+| bfs | przeszukiwacz wszerz, zgodny składniowo z `find` |
+
+## 12. Mapa: cel i wyrażenie
+
+| Cel | Wyrażenie |
+|---|---|
+| pliki z ostatniej doby | `-type f -mtime -1` |
+| pliki starsze niż 5 dni | `-type f -mtime +5` |
+| zmienione w ciągu 90 minut | `-type f -mmin -90` |
+| większe niż 100 MB | `-type f -size +100M` |
+| puste | `-type f -empty` |
+| tylko katalogi poziomu 1 | `-maxdepth 1 -type d` |
+| bez `.git` | `\( -name .git -prune \) -o -type f -print` |
+| rozszerzenie bez rozróżniania wielkości | `-iname '*.txt'` |
+| zmienione po dacie | `-newermt '2026-10-01'` |
+| zapisywalne dla wszystkich | `-perm /o+w` |
+
+## 13. Wzorce wywołań
+
+Pliki z ostatniej doby z datą:
+
+```bash
+find /danaco/projekty/sklep -type f -mtime -1 -printf '%TY-%Tm-%Td %p\n'
+```
+
+Największe pliki:
+
+```bash
+find /danaco/projekty/sklep -type f -printf '%s\t%p\n' | sort -rn | head -20
+```
+
+Pliki od wskazanej daty:
+
+```bash
+find /danaco/projekty/sklep -type f -newermt '2026-10-01'
+```
+
+Pominięcie katalogów ciężkich:
+
+```bash
+find . \( -name .git -o -name node_modules \) -prune -o -type f -print
+```
+
+Przekazanie do `xargs`:
+
+```bash
+find . -type f -name '*.log' -print0 | xargs -0 ls -l
+```
+
+Ścieżki i nazwy zastąp wartościami ze zlecenia.
+
+## 14. Diagnoza problemów w kolejności kontroli
+
+1. **Pusty wynik.** Sprawdź `-iname`, punkt startu, `-maxdepth`, `-type`.
+2. **Za dużo wyników.** Dodaj `-type f`, `-maxdepth`, pomiń `.git` przez `-prune`.
+3. **Zły zakres czasu lub rozmiaru.** Sprawdź znak `+` lub `-` i jednostkę.
+4. **Komunikaty o braku dostępu.** `2>/dev/null` albo zawęź punkt startu.
+5. **Potok rozbija nazwy.** Dodaj `-print0` i `xargs -0`.
+6. **Powolne wykonanie.** `-exec ... {} +`, `-maxdepth`, albo `fd` dla samej nazwy.
+
+## 15. Szablon notatki z wyszukiwania
+
+Dla każdego wyszukiwania zapisz w tej samej kolejności:
+
+1. Punkt startu i zakres głębokości.
+2. Kryteria (dosłowne wyrażenie).
+3. Liczba trafień.
+4. Akcja wykonana na trafieniach.
+5. Pliki wynikowe i ich przeznaczenie.
+6. Uwagi o katalogach pominiętych.
+
+Zasady notatki: wyrażenie zapisz dosłownie, liczby podawaj z `wc -l`.
+
+## 16. Decyzje przy niejednoznacznej sytuacji
+
+| Sytuacja | Decyzja |
+|---|---|
+| tylko nazwa pliku | `fd` |
+| treść pliku | `rg` |
+| złożone kryteria z akcją | `find` |
+| usuwanie odwracalne | `-exec rm {} +` |
+| usuwanie w katalogu zadania, który znika | `-delete` dopuszczalne |
+| nazwy ze spacjami | `-print0 \| xargs -0` |
+| bardzo duży zbiór | `find -print0 \| xargs -0` zamiast `-exec ... +` |
+| potrzebne dokładnie GNU | `/usr/bin/find` |
+
+## 17. Czego nie robić
+
+- Nie używaj `-delete` na ważnych danych.
+- Nie uruchamiaj akcji usuwania bez wcześniejszego `-print`.
+- Nie zapisuj wyników w katalogu domowym.
+- Nie używaj `-L` bez potrzeby.
+- Nie stawiaj akcji przed testami.
+- Nie szukaj po treści poleceniem `find -exec grep`, gdy wystarcza `rg`.
+
+## 18. Pomiary
+
+Sprawdzone 02.10.2026:
+
+| Element | Wynik |
+|---|---|
+| `find` na 5000 plikach w 50 katalogach | 0,002 s |
+| `fd` na tym samym drzewie | 0,017 s |
+| `-exec ... \;` na 4 plikach | 4 uruchomienia programu |
+| `-exec ... +` na 4 plikach | 1 uruchomienie programu |
+| `find dane -type f -name '*.txt'` (rejestr) | 3 pliki |
+
+## 19. Łączenie z innymi programami
+
+- `xargs`: wsadowe przetwarzanie listy z `-print0`.
+- `fd`: szybsze szukanie po nazwie w dużych drzewach.
+- `rg`, `grep`: szukanie po treści plików.
+- `du`: zajętość katalogów.
+- `sha256sum`: sumy kontrolne zbioru plików.
+- `tar`, `rsync`: archiwa i kopie z listy z `find`.
+
+## 20. Przykładowe zlecenia i sposób wykonania
+
+| Zlecenie | Wykonanie |
+|---|---|
+| „Znajdź pliki większe niż 100 MB” | `find -type f -size +100M -printf '%s\t%p\n'` |
+| „Co zmieniło się od wczoraj” | `find -type f -mtime -1` |
+| „Wyczyść pliki tymczasowe” | `-print`, lista, `-exec rm {} +` |
+| „Pliki z nieprawidłowymi prawami” | `-perm`, `-user`, `-group` |
+| „Lista dla xargs” | `-print0` |
+
+Po każdym zleceniu zapisz w raporcie: wyrażenie, liczbę trafień i wykonane akcje.
+
+## 21. Kolejność pracy od początku
+
+1. Ustal punkt startu i kryteria.
+2. Dodaj `-type` i zakres głębokości.
+3. Pomiń ciężkie katalogi przez `-prune`.
+4. Uruchom z `-print` i obejrzyj wynik.
+5. Dopiero potem dodaj akcję.
+
+## 22. Licencja programu
+
+GNU findutils (w tym `find`): GPL-3.0-or-later, wolne oprogramowanie bez ograniczeń użycia komercyjnego i
+wewnętrznego.
+
+## 23. Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/kryteria-i-wyrazenia.md` | gdy budujesz złożone wyrażenie, `-name` niczego nie znajduje albo znak plus lub minus daje nieoczekiwany wynik |
+| `references/usuwanie-potoki-i-wydajnosc.md` | gdy usuwasz pliki, przekazujesz listę do `xargs`, `find` jest wolny albo nie wiesz, który program działa |
+| `scripts/zbuduj-drzewo.sh` | gdy potrzebujesz drzewa próbnego do przepisów |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `find` · danaco-id-0269 · plik `SKILL.md`
