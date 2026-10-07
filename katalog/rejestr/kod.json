@@ -4158,7 +4158,7 @@
       "proba": "pmd --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "analiza-statyczna-java-kotlin",
+      "skill": "pmd",
       "wersja": "7.28.0",
       "krotki_opis": "Wykrywa usterki kodu Java, Kotlin i Apex regułami PMD oraz skopiowany kod (CPD) w wielu językach.",
       "opis_szczegolowy": "Do czego: Analiza statyczna Java/Kotlin/Apex/JS (PMD) i wykrywanie skopiowanego kodu w wielu jezykach (CPD).\nKiedy używać: przeglad jakosci kodu Java; znajdz skopiowany kod; reguly Apex Salesforce.\nKiedy nie używać: Błędy bajtkodu i podatności — spotbugs; styl Kotlin — detekt albo ktlint; automatyczne poprawki — openrewrite.\nWywołanie (przykład): pmd check -d src -R rulesets/java/quickstart.xml\nTest działania: `pmd --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pmd check -d A.java -R rulesets/java/quickstart.xml --no-cache` zgłosił NoPackage i UnusedLocalVariable („Found 2 violations”).\nPułapki:\n- Bez `--no-cache` albo `--cache plik` wypisuje ostrzeżenie o braku analizy przyrostowej; w CI podaj `--cache $TMPDIR/pmd.cache`.\n- Raport na stdout wyłącza pasek postępu z ostrzeżeniem — do pliku zapisuj `-r raport.txt`.\n- Zestaw reguł jest obowiązkowy (`-R rulesets/java/quickstart.xml`); bez `-R` kończy się błędem.\nPowiązane programy: spotbugs, checkstyle, detekt, openrewrite.\nWersja: 7.28.0.\nPełna instrukcja: skill „analiza-statyczna-java-kotlin” — /danaco/programy/katalog/skille/analiza-statyczna-java-kotlin/SKILL.md."
