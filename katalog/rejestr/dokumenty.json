@@ -1528,7 +1528,7 @@
       "proba": "typograf --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekstu-pl",
+      "skill": "typograf",
       "wersja": "6.2.1",
       "krotki_opis": "Poprawia typografię polskiego tekstu: twarde spacje po sierotkach, cudzysłowy „”, wielokropek.",
       "opis_szczegolowy": "Do czego: Polska typografia tekstu: twarde spacje po jednoliterowych słowach (sierotki), cudzysłowy „”, wielokropek, spacje przy liczbach i jednostkach.\nKiedy używać: sierotki i cudzysłowy w treści strony; końcowa obróbka tekstu przed składem.\nKiedy nie używać: Pisownia i gramatyka – languagetool albo hunspell; styl i terminologia – vale.\nWywołanie (przykład): typograf -l pl,en-US --no-color tekst.txt > gotowy.txt\nTest działania: `typograf --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: typograf -l pl,en-US --no-color ty.txt zamienił \"test\" na „test”, ... na … i wstawił twarde spacje po „i”, „z”, „w”; bez -l dał «test».\nPułapki:\n- Zawsze podaj `-l pl` (albo `pl,en-US`) — bez niego stosuje reguły rosyjskie i wstawia cudzysłowy «».\n- Czyta plik, nie stdin (`-` daje „no such file”); wynik nie kończy się znakiem nowego wiersza.\n- Twarde spacje wstawia jako znak U+00A0 — w HTML, gdzie potrzebna encja, dodaj `--html-entity-type name`.\nPowiązane programy: languagetool, hunspell, vale, tezaurus.\nWersja: 6.2.1.\nPełna instrukcja: skill „narzedzia-tekstu-pl” — /danaco/programy/katalog/skille/narzedzia-tekstu-pl/SKILL.md."
