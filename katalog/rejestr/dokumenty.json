@@ -461,7 +461,7 @@
       "proba": "echo 'Test zdania.' | fog-pl - >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekstu-pl",
+      "skill": "fog-pl",
       "wersja": "nlp-pl",
       "krotki_opis": "Oblicza wskaźnik mglistości FOG-PL tekstu polskiego z długości zdań i liczby trudnych słów.",
       "opis_szczegolowy": "Do czego: Wskaznik mglistosci tekstu polskiego FOG-PL (dlugosc zdan + odsetek slow 4+ sylabowych) - czy tekst jest zrozumialy.\nKiedy używać: ocena zrozumialosci tekstu strony lub reklamy; porownanie wersji tekstu przed i po redakcji.\nKiedy nie używać: Pełna ocena tekstu marketingowego (FOG, wypełniacze, CTA, SEO) — copy-analiza; poprawność językowa — languagetool.\nWywołanie (przykład): fog-pl tekst.txt --json\nTest działania: `echo 'Test zdania.' | fog-pl - >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `fog-pl -` dla dwóch zdań (8 słów, 75% trudnych) zwrócił „FOG-PL 31.6 (bardzo trudny)”.\nPułapki:\n- Na krótkich próbkach (kilka zdań) wynik skacze skrajnie (np. 31,6 dla dwóch zdań) — oceniaj teksty od ok. 100 słów.\n- Słowa trudne to 4+ sylaby liczone automatycznie; liczby, skróty i nazwy własne zawyżają lub zaniżają wynik — usuń je przed pomiarem.\nPowiązane programy: copy-analiza, languagetool.\nWersja: nlp-pl.\nPełna instrukcja: skill „narzedzia-tekstu-pl” — /danaco/programy/katalog/skille/narzedzia-tekstu-pl/SKILL.md."
