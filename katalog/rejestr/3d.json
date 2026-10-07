@@ -39,7 +39,7 @@
       "proba": "blender-launcher --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "blender",
+      "skill": "blender-launcher",
       "kiedy_NIE_uzywac": "Zwykła praca i render — polecenie blender (to samo, bez dodatkowej warstwy skryptu).",
       "krotki_opis": "Uruchamia Blendera z bibliotekami paczki — działa tak samo jak blender.",
       "opis_szczegolowy": "Do czego: Skrypt startowy z paczki Blendera 5.2.1: dopisuje własny katalog lib do LD_LIBRARY_PATH, ładuje systemową bibliotekę TBB, jeśli jest nowsza, i uruchamia blender z tymi samymi opcjami. Na serwerze działa tak samo jak blender.\nKiedy używać: uruchomienie Blendera jak ze skrótu w menu (launcher); konflikt biblioteki TBB przy starcie Blendera.\nKiedy nie używać: Zwykła praca i render — polecenie blender (to samo, bez dodatkowej warstwy skryptu).\nWywołanie (przykład): blender-launcher -b scena.blend -f 1\nTest działania: `blender-launcher --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Nie dodaje niczego ponad `blender`; używaj `blender`.\nPowiązane programy: blender.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (skrypt startowy z paczki Blendera) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „blender” — /danaco/programy/katalog/skille/blender/SKILL.md."
