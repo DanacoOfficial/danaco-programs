@@ -2454,7 +2454,7 @@
       "proba": "printf 'a\\na\\nb\\n' | uniq -d | grep -qx a",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "uniq",
       "krotki_opis": "Scala powtórzone sąsiednie wiersze; zlicza wystąpienia albo zostawia tylko duplikaty lub unikaty.",
       "opis_szczegolowy": "Do czego: uniq (uutils coreutils 0.10.0): scala powtórzone SĄSIEDNIE wiersze, dlatego zwykle stoi po sort; -c zlicza wystąpienia, -d zostawia tylko duplikaty, -u tylko unikaty, -i ignoruje wielkość liter.\nKiedy używać: ranking najczęstszych wartości (sort | uniq -c | sort -rn); znajdź zduplikowane wiersze (-d); usuń powtórzenia z posortowanej listy.\nKiedy nie używać: Do zliczeń w CSV po kolumnie użyj `qsv frequency` albo `duckdb` (GROUP BY); do usuwania duplikatów bez sortowania — `awk '!s[$0]++'`.\nWywołanie (przykład): cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -20\nTest działania: `printf 'a\\na\\nb\\n' | uniq -d | grep -qx a` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `printf 'a\\na\\nb\\n' | uniq -d` → a; `printf 'b\\na\\nb\\n' | uniq` → b a b (niesąsiednie zostają).\nPułapki:\n- Porównuje tylko SĄSIEDNIE wiersze — bez wcześniejszego `sort` duplikaty rozrzucone po pliku zostają (b, a, b → bez zmian).\n- `-i` zostawia pierwszą postać z grupy (B, b → B); sort i uniq muszą działać w tym samym locale, inaczej grupy się rozjadą.\n- Spacje na końcu wiersza i CR z plików Windows sprawiają, że identyczne z wyglądu wiersze są różne — najpierw `tr -d '\\r'`.\nPowiązane programy: sort, qsv, awk, duckdb.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
