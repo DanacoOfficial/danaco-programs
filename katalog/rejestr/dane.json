@@ -1904,7 +1904,7 @@
       "proba": "qgis_process --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geoprzestrzenne-dane-i-kafelki",
+      "skill": "qgis-process",
       "wersja": "3.40.15",
       "krotki_opis": "Wykonuje algorytmy QGIS bez okna: bufory, centroidy, przecięcia, reprojekcję, operacje na rastrach.",
       "opis_szczegolowy": "Do czego: Algorytmy QGIS, GDAL i GRASS bez okna: bufory, centroidy, przeciecia, reprojekcja, rastry.\nKiedy używać: analiza przestrzenna warstwy; bufor wokol obiektow; przetworz shapefile albo GeoJSON.\nKiedy nie używać: Do prostych konwersji formatów i reprojekcji wystarczy `ogr2ogr`; do analizy w kodzie z wieloma krokami — `python-geo`.\nWywołanie (przykład): qgis_process run native:buffer -- INPUT=a.geojson DISTANCE=100 OUTPUT=b.gpkg\nTest działania: `qgis_process --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `qgis_process run native:buffer -- INPUT=pkt.geojson DISTANCE=0.1 OUTPUT=b2.gpkg` zadziałał; jako agent bez DISPLAY padł, z QT_QPA_PLATFORM=offscreen przeszedł.\nPułapki:\n- Bez DISPLAY (np. w środowisku z env -i) kończy się SIGABRT „no Qt platform plugin” — zawsze poprzedzaj `QT_QPA_PLATFORM=offscreen`.\n- Algorytmy gdal: i grass: są niedostępne bez `PYTHONPATH=/usr/lib/python3/dist-packages`; do samych native: dodaj `--no-python` (krótszy start, brak szumu SIP).\n- Odległość w native:buffer jest w jednostkach CRS warstwy — dla GeoJSON (stopnie) DISTANCE=100 to 100°, przelicz najpierw do EPSG:2180.\nPowiązane programy: ogr2ogr, python-geo, tippecanoe.\nWersja: 3.40.15.\nPełna instrukcja: skill „geoprzestrzenne-dane-i-kafelki” — /danaco/programy/katalog/skille/geoprzestrzenne-dane-i-kafelki/SKILL.md."
