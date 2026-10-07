@@ -303,7 +303,7 @@
       "proba": "test -f /danaco/programy/web/open-screenshot-generator/program/strona/index.html >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "generatory-grafiki-web-marketingowej",
+      "skill": "open-screenshot-generator",
       "kiedy_NIE_uzywac": "Automatyczne kadry bez czlowieka - hyperframes albo playwright ze strona HTML.",
       "wersja": "0.1.33",
       "krotki_opis": "Serwuje lokalnie edytor zrzutów do App Store i Google Play z ramkami urządzeń i napisami.",
