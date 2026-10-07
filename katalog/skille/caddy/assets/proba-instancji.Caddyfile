@@ -1,0 +1,18 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/proba-instancji.Caddyfile
+#
+# Najmniejsza instancja próbna: bez API administracyjnego, bez automatycznego HTTPS,
+# odpowiada tekstem na porcie 21312.
+{
+	admin off
+	auto_https off
+}
+
+:21312 {
+	respond "dziala"
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/proba-instancji.Caddyfile`

@@ -1,0 +1,26 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/proba-naglowkow.Caddyfile
+#
+# Instancja próbna na 127.0.0.1:21313: nagłówek bezpieczeństwa, usunięty nagłówek Server,
+# zamknięta ścieżka /tajne (404) i odpowiedź "ok" na pozostałe żądania.
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:21313 {
+	bind 127.0.0.1
+	header X-Content-Type-Options nosniff
+	header -Server
+	handle /tajne* {
+		respond 404
+	}
+	handle {
+		respond "ok"
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/proba-naglowkow.Caddyfile`

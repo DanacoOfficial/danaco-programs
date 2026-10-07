@@ -1,4 +1,0 @@
-localhost:18443 {
-	tls internal
-	respond "https dziala"
-}
