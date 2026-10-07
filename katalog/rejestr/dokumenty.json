@@ -2310,7 +2310,7 @@
       "proba": "python-copy -c \"import morfeusz2, wordfreq, copylib.odmiana\"",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slowo",
+      "skill": "python-copy",
       "wersja": "Python 3.12.14, morfeusz2 1.99.15, wordfreq 3.1.1",
       "krotki_opis": "Python 3.12 warsztatu copywritera: Morfeusz 2, wordfreq, pyphen, textstat i biblioteka copylib.",
       "opis_szczegolowy": "Do czego: Python 3.12 warsztatu copywritera z morfeusz2, wordfreq, pronouncing, pyphen, textstat, trafilatura, fonttools, scipy i biblioteką copylib (fonetyka PL, odmiana fraz, zdania, frekwencje) do własnych skryptów.\nKiedy używać: własny skrypt: odmiana nazw w szablonie produktu; masowa analiza fonetyczna lub frekwencyjna słów; generator wariantów z odmianą i rymami; dostęp do danych warsztatu (rymy, kolokacje) z kodu.\nWywołanie (przykład): python-copy -c \"from copylib.odmiana import odmien_fraze; print(odmien_fraze('nowa kolekcja', 'loc')[0])\"\nTest działania: `python-copy -c \"import morfeusz2, wordfreq, copylib.odmiana\"` — wynik weryfikacji 2026-10-01: działa.\nWersja: Python 3.12.14, morfeusz2 1.99.15, wordfreq 3.1.1.\nPełna instrukcja: skill „copy-slowo” — /danaco/programy/katalog/skille/copy-slowo/SKILL.md.",
