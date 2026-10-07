@@ -1,111 +1,110 @@
-# Dodatkowe podpolecenia qsv (przetestowane)
+---
+skill: qsv
+danaco-id: danaco-id-0204
+program: qsv
+plik: references/podpolecenia-dodatkowe.md
+temat: "Dodatkowe podpolecenia qsv: apply, select z wykluczeniem, schema, stats --everything, index, raport jakości, porównanie z alternatywami, kolejność kroków potoku"
+---
 
-## apply — transformacje wartości kolumny bez pisania skryptu
+# Dodatkowe podpolecenia qsv
+
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz czyszczenia tekstu w kolumnie bez skryptu (`apply`), wykluczenia kolumn (`select '!kolumna'`), pełnej statystyki rozkładu (`stats --everything`), automatycznego schematu (`schema`), indeksu dla dużego pliku albo gdy decydujesz, czy zadanie pasuje do `qsv`, czy do innego narzędzia. Wyniki sprawdzono na tym serwerze (qsv 23.0.1).
+
+## `apply`: transformacje wartości kolumny
 
 ```
 qsv apply operations upper miasto klienci.csv
 ```
-**Wynik potwierdzony testem:** kolumna `miasto` zamieniona na wielkie litery (`WARSZAWA`,
-`KRAKOW`, `GDANSK`) we wszystkich wierszach. `apply operations` przyjmuje listę operacji do
-zastosowania po kolei (`upper`, `lower`, `trim`, `titlecase`, `replace`, `regex_replace`, `round` i
-inne) — do prostego czyszczenia/normalizacji tekstu w kolumnie bez pisania skryptu Python, jedno
-polecenie zamiast otwierania danych w edytorze/arkuszu.
 
-## select z wykluczeniem kolumn (`!`)
+- Wynik: kolumna `miasto` zamieniona na wielkie litery (`WARSZAWA`, `KRAKOW`, `GDANSK`) we wszystkich wierszach.
+- `apply operations` przyjmuje listę operacji stosowanych po kolei: `upper`, `lower`, `trim`, `titlecase`, `replace`, `regex_replace`, `round` i inne.
+- Służy do prostego czyszczenia i normalizacji tekstu w kolumnie bez pisania skryptu.
+
+## `select` z wykluczeniem kolumn (`!`)
 
 ```
 qsv select '!wartosc' klienci.csv
 ```
-**Wynik potwierdzony testem:** wszystkie kolumny **poza** `wartosc` (`id,imie,miasto`) — odwrotność
-zwykłego `select kolumna1,kolumna2` (wymienianie kolumn do zachowania); przydatne, gdy tabela ma
-wiele kolumn i wygodniej wskazać te **kilka**, które trzeba usunąć, niż wymieniać wszystkie
-pozostałe do zachowania.
 
-## schema — automatyczne wygenerowanie JSON Schema z rzeczywistych danych
+- Wynik: wszystkie kolumny poza `wartosc` (`id,imie,miasto`).
+- To odwrotność zwykłego `select kolumna1,kolumna2`.
+- Wygodne, gdy tabela ma wiele kolumn i łatwiej wskazać te kilka do usunięcia niż wymieniać wszystkie do zachowania.
+- Wykrzyknik ujmij w apostrofy, żeby powłoka go nie interpretowała.
+
+## `schema`: JSON Schema z rzeczywistych danych
 
 ```
 qsv schema klienci.csv
-cat klienci.csv.schema.json
 ```
-**Wynik potwierdzony testem:** plik `klienci.csv.schema.json` z pełnym schematem JSON Schema
-(draft 2020-12) — dla kolumny `id` (liczba całkowita, 6 unikalnych wartości) automatycznie
-wygenerowany `"enum": [1,2,3,4,5,6]` oraz `"minimum": 1, "maximum": 6`; analogicznie dla `imie`
-(5 unikalnych wartości) i `miasto` (3 unikalne). **Zawsze przejrzyj wygenerowany schemat przed
-użyciem produkcyjnym** — dla kolumn z małą liczbą unikalnych wartości `qsv` agresywnie generuje
-`enum` (co ma sens dla `miasto`, ale może być niepożądane dla kolumny, która **przypadkiem** ma
-mało unikalnych wartości w małej próbce, a w pełnym zbiorze danych będzie ich znacznie więcej).
-Wygenerowany schemat nadaje się bezpośrednio jako wejście do `qsv validate --schema
-klienci.csv.schema.json inny_plik.csv` — walidacja **struktury i wartości**, nie tylko liczby
-kolumn (mocniejsza forma niż podstawowe `validate` bez schematu, przepis 10 głównego pliku).
 
-## stats --everything — pełen zestaw miar statystycznych (kwartyle, skośność, moda)
+Powstaje plik `klienci.csv.schema.json` ze schematem JSON Schema (draft 2020-12).
+
+- Dla kolumny `id` (liczba całkowita, 6 unikalnych wartości) automatycznie powstaje `"enum": [1,2,3,4,5,6]` oraz `"minimum": 1, "maximum": 6`.
+- Analogicznie dla `imie` (5 unikalnych wartości) i `miasto` (3 unikalne).
+- Dla kolumn z małą liczbą unikalnych wartości `qsv` agresywnie generuje `enum`. To ma sens dla `miasto`, ale może być niepożądane dla kolumny, która przypadkiem ma mało wartości w małej próbce.
+- Zawsze przejrzyj wygenerowany schemat przed użyciem produkcyjnym.
+- Schemat nadaje się jako wejście do `qsv validate`, który sprawdza strukturę i wartości, a nie tylko liczbę kolumn.
+
+## `stats --everything`: pełen zestaw miar
 
 ```
 qsv stats --everything klienci.csv
 ```
-**Wynik potwierdzony testem:** dodatkowe kolumny wyniku względem zwykłego `stats` (przepis 2
-głównego pliku): `q1`/`q2_median`/`q3`/`iqr` (kwartyle i rozstęp międzykwartylowy), `skewness`
-(skośność rozkładu), `mode`/`mode_count`/`antimode` (wartość najczęstsza/najrzadsza),
-`percentiles` (rozkład procentylowy w jednym polu: `5: 1|10: 1|40: 3|...`), `cardinality`/
-`uniqueness_ratio`. Pełna analiza rozkładu danych jednym poleceniem — przydatna przy pierwszym,
-dogłębnym audycie nieznanego zbioru danych klienta, kiedy podstawowy `stats` nie wystarcza do
-oceny, czy dane mają wartości odstające (`skewness` wysokie, `iqr` wąskie względem `range`).
 
-## index — przyspieszenie kolejnych operacji na dużym pliku
+Dodatkowe kolumny względem zwykłego `stats`:
+
+| Miara | Znaczenie |
+|---|---|
+| `q1`, `q2_median`, `q3`, `iqr` | kwartyle i rozstęp międzykwartylowy |
+| `skewness` | skośność rozkładu |
+| `mode`, `mode_count`, `antimode` | wartość najczęstsza i najrzadsza |
+| `percentiles` | rozkład procentylowy w jednym polu |
+| `cardinality`, `uniqueness_ratio` | liczba i udział unikalnych wartości |
+
+Przydatne przy pierwszym, dogłębnym audycie nieznanego zbioru. Wysoka skośność i wąskie `iqr` względem `range` sygnalizują wartości odstające.
+
+## `index`: dostęp swobodny w dużym pliku
 
 ```
 qsv index klienci.csv
-ls klienci.csv.idx
-```
-**Wynik potwierdzony testem:** utworzony plik `klienci.csv.idx` obok oryginału. Indeks pozwala
-podpoleceniom takim jak `slice`/`sample`/`count` na **natychmiastowy** dostęp swobodny do dowolnego
-wiersza bez skanowania całego pliku od początku — bez znaczenia dla pliku 6-wierszowego z tego
-testu, ale istotne dla plików rzędu milionów wierszy, gdzie bez indeksu każde `qsv slice --start
-500000` musiałoby przeczytać wszystkie poprzedzające wiersze. Indeks trzeba **odświeżyć** ręcznie
-(`qsv index` ponownie) po każdej zmianie zawartości pliku źródłowego — `qsv` nie robi tego
-automatycznie i nie ostrzega, jeśli indeks jest nieaktualny względem zmienionego pliku.
-
-## Wzorzec: pełny raport jakości danych przed przekazaniem klientowi
-
-```bash
-#!/bin/sh
-PLIK="$1"
-echo "=== Struktura ==="
-qsv headers "$PLIK"
-qsv count "$PLIK"
-echo "=== Spojnosc ==="
-qsv validate "$PLIK"
-echo "=== Statystyki ==="
-qsv stats --everything "$PLIK"
-echo "=== Duplikaty ==="
-ORYG=$(qsv count "$PLIK")
-BEZ_DUP=$(qsv dedup "$PLIK" | qsv count -)
-echo "Wierszy oryginalnie: $ORYG, po deduplikacji: $BEZ_DUP"
 ```
 
-Prosty skrypt łączący kilka podpoleceń `qsv` w jeden raport diagnostyczny — przydatny jako
-standardowy pierwszy krok przy otrzymaniu nowego pliku CSV od klienta, zanim dane trafią do
-dalszego przetwarzania/importu.
+- Powstaje plik `klienci.csv.idx` obok oryginału.
+- `slice`, `sample` i `count` działają wtedy natychmiast na dowolnym wierszu, bez skanowania pliku od początku.
+- Dla pliku sześciowierszowego nie ma to znaczenia, dla milionów wierszy ma ogromne.
+- Po zmianie pliku źródłowego przebuduj indeks (`qsv index`) albo usuń go przez `qsv clean`.
 
-## Porównanie z alternatywami dostępnymi na serwerze Nexusa
+## Raport jakości danych przed przekazaniem klientowi
 
-| Potrzeba | qsv | Alternatywa na serwerze |
+Skrypt `scripts/raport-jakosci.sh` łączy kilka podpoleceń w jeden raport:
+
+1. nagłówki i liczba wierszy;
+2. zgodność z RFC4180 (`validate`);
+3. statystyki rozszerzone (`stats --everything`);
+4. liczba wierszy przed i po usunięciu duplikatów całych wierszy.
+
+Użycie: `sh scripts/raport-jakosci.sh plik.csv`. To standardowy pierwszy krok przy otrzymaniu nowego pliku CSV od klienta, zanim dane trafią do importu.
+
+## Porównanie z alternatywami na serwerze
+
+| Potrzeba | `qsv` | Alternatywa |
 |---|---|---|
-| Szybka statystyka/filtr/sort pojedynczego pliku CSV | **Tak, pierwszy wybór** | `python (dane)` + pandas — wolniejsze do uruchomienia, ale elastyczniejsze dla nietypowych przekształceń |
-| Trwała baza z wieloma powiązanymi tabelami, wielokrotne różnorodne zapytania | Nie (płaski plik za każdym razem) | `sqlite-utils`/`datasette` (skill `datasette`) — import raz, potem szybkie zapytania SQL na indeksowanej bazie |
-| Dane w formacie innym niż CSV/TSV (JSON, Parquet, Excel) | Częściowo (niektóre kompilacje mają `qsv excel`/`qsv json`) — sprawdź `qsv --list` na tej instalacji | `jq` (JSON), `python (dane)` z bibliotekami `openpyxl`/`pyarrow` dla Excel/Parquet |
-| Wizualizacja/wykres z danych | Ograniczone (`qsv viz`, jeśli wkompilowane — potwierdzone obecne we fladze wersji tej instalacji, ale nie testowane w tym skillu) | Skrypt Python z `matplotlib`, albo dataviz w artefakcie |
-| Dane przestrzenne (współrzędne, geokodowanie) | Częściowo (`qsv geocode`, potwierdzone obecne we fladze wersji) | `qgis_process`/narzędzia geoprzestrzenne dedykowane (poza zakresem tego skilla) |
+| szybka statystyka, filtr, sortowanie pojedynczego CSV | pierwszy wybór | `python-dane` z biblioteką do ramek danych: wolniejszy start, większa elastyczność |
+| trwała baza z wieloma powiązanymi tabelami | nie, plik płaski za każdym razem | `sqlite-utils`, `datasette`: import raz, potem zapytania SQL |
+| złożone złączenia i agregacje na wielu plikach | częściowo (`sqlp`, `joinp`) | `duckdb` |
+| przekształcenia rekordów w strumieniu | częściowo | `mlr` |
+| dane w JSON | konwersje `json`, `jsonl`, `tojsonl` | `jq` |
+| arkusze z formułami i stylami | tylko dane | narzędzia Excela |
+| wykres z danych | ograniczone | skrypt Pythona z biblioteką do wykresów |
 
-Ta tabela pomaga agentowi szybko zdecydować, czy zadanie w ogóle pasuje do `qsv`, zanim zacznie
-sprawdzać dokładną składnię konkretnego podpolecenia.
+## Kolejność kroków w potoku
 
-## Kolejność łączenia podpoleceń w typowym potoku analitycznym
+- Filtruj i zawężaj (`select`, `search`) najpierw, sortuj i agreguj (`sort`, `frequency`, `sqlp`) później, na zawężonym zbiorze.
+- Odwrotna kolejność marnuje czas na przetwarzanie danych, które i tak zostaną odrzucone.
+- To ta sama zasada co przy zapytaniach SQL i potokach powłoki (`grep` przed `sort`).
+- Każda podkomenda parsuje CSV od nowa, więc przy wielu krokach na dużym pliku rozważ `sqlp`, który robi to w jednym przebiegu.
 
-Sprawdzony w przepisie 12 głównego pliku wzorzec (`select` → `sort` → `slice`) uogólnia się na
-dłuższe łańcuchy — kolejność ma znaczenie dla wydajności: filtruj/zawężaj (`select`, `search`)
-**najpierw**, sortuj/agreguj (`sort`, `frequency`, `sqlp`) **później**, na już zawężonym zbiorze.
-Odwrotna kolejność (sortowanie całego, dużego pliku przed zawężeniem kolumn) marnuje czas na
-przetwarzanie danych, które i tak zostaną odrzucone w kolejnym kroku potoku — zasada ogólna, znana
-z optymalizacji zapytań SQL i potoków powłoki (`grep` przed `sort`), zastosowana identycznie do
-łańcuchów podpoleceń `qsv`.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `qsv` · danaco-id-0204 · plik `references/podpolecenia-dodatkowe.md`
