@@ -543,7 +543,7 @@
       "proba": "olevba --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "bezpieczenstwo-poczty-i-biura",
+      "skill": "olevba",
       "wersja": "0.60.2",
       "krotki_opis": "Wykrywa i dekoduje makra VBA w dokumentach Office (autostart, Shell, PowerShell, zaciemnienie).",
       "opis_szczegolowy": "Do czego: Wykrywa i dekoduje makra VBA w dokumentach Office (autostart, Shell, PowerShell, zaciemnienie).\nKiedy używać: czy zalacznik ma makra; podejrzany dokument Word lub Excel; analiza zlosliwego docm/xlsm.\nKiedy nie używać: Szybka ocena złośliwości: mraptor.\nWywołanie (przykład): olevba --decode -a plik.docm\nTest działania: `olevba --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Zaciemnione makra dekoduj `--decode`/`--deobf`; wynik może zawierać adresy złośliwych serwerów — nie odwiedzaj.\n- Kod wyjścia >0 przy wykryciu makr — sprawdzaj kod w skryptach.\nPowiązane programy: mraptor, oleid, msodde.\nWersja: 0.60.2.\nPełna instrukcja: skill „bezpieczenstwo-poczty-i-biura” — /danaco/programy/katalog/skille/bezpieczenstwo-poczty-i-biura/SKILL.md."
