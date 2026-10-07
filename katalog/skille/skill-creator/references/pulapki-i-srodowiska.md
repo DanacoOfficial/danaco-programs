@@ -56,7 +56,7 @@ Poza tym:
   a nie przeglądarki; zostaw ją na sam koniec, gdy skill jest gotowy i użytkownik się zgadza.
 
 W obu środowiskach do wyniku pętli ewaluacji nie należy stosować polecenia `/skill-test` ani innego skilla
-testującego; metoda prowadzi test sama, według kroków z `references/ewaluacja-i-przegladanie.md`.
+testującego; metoda prowadzi test sama, według kroków z sekcji 5 pliku `SKILL.md` i z `references/ewaluacja-i-przegladanie.md`.
 
 ## 3. Aktualizacja istniejącego skilla
 
@@ -108,7 +108,7 @@ zapisują w katalogu programu.
 | `name` odrzucony | małe litery z myślnikami, do 64 znaków, równe nazwie katalogu | popraw nazwę katalogu albo pola |
 | `description` odrzucony | do 1024 znaków, brak `<` i `>` | skróć, usuń nawiasy ostre (zapisuj opis jako tekst bez znaczników) |
 | opis w kilku wierszach | czytnik MCP czyta frontmatter wierszami | zapisz opis w jednym wierszu, w cudzysłowie |
-| skill nie wywołuje się | `description` nie wskazuje sytuacji | dopisz konteksty i zwroty zlecenia (`references/tworzenie-skilla.md`, sekcja 3) |
+| skill nie wywołuje się | `description` nie wskazuje sytuacji | dopisz konteksty i zwroty zlecenia (`SKILL.md`, sekcja 4.3) |
 | paczka za duża w jednym pliku | `SKILL.md` ponad 500 wierszy | rozdziel na `references/` z odnośnikami |
 
 ---
