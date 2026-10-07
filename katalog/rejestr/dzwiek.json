@@ -926,7 +926,7 @@
       "proba": "audiocpp-audiocpp_gguf --help 2>&1 | grep -q -- '--inspect'",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "audiocpp",
+      "skill": "audiocpp-audiocpp-gguf",
       "krotki_opis": "Zamienia wagi modeli dźwięku na GGUF z kwantyzacją albo wypisuje zawartość pliku GGUF.",
       "opis_szczegolowy": "Do czego: Konwerter i inspektor wag audio.cpp: zamienia wagi modeli dźwięku na GGUF z kwantyzacją (f16, bf16, q8_0, q4_k i inne) albo pokazuje zawartość pliku GGUF (--inspect).\nKiedy używać: przygotowanie modelu dźwięku do audio.cpp; zmniejszenie modelu kwantyzacją; sprawdzenie zawartości pliku GGUF.\nKiedy nie używać: Podgląd lub kwantyzacja modeli językowych GGUF (llama.cpp) — narzędzia llama.cpp; model dźwięku w innym formacie niż audio.cpp — nie dotyczy.\nWywołanie (przykład): audiocpp-audiocpp_gguf --inspect model.gguf\nTest działania: `audiocpp-audiocpp_gguf --help 2>&1 | grep -q -- '--inspect'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `audiocpp-audiocpp_gguf --inspect …/minimax-music3-gguf/vocoder.gguf` wypisał tensors=121, bez osadzonych plików pomocniczych.\nPułapki:\n- Konwersja wymaga oryginalnych wag i specyfikacji rodziny modelu (`src/model_specs`); na serwerze nie ma innych wag niż MiniMax-Music3.\n- Wynik konwersji zapisuj w katalogu projektu albo `$TMPDIR` — `/danaco/programy/modele` wymaga uprawnień grupy programy-zapis.\n- Duże modele przy konwersji zajmują tyle RAM co pełne wagi — sprawdź `free -g` przed uruchomieniem.\nPowiązane programy: audiocpp-audiocpp_cli, audiocpp-audiocpp_server.\nPełna instrukcja: skill „audiocpp” — /danaco/programy/katalog/skille/audiocpp/SKILL.md."
     },

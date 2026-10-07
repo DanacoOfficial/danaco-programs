@@ -1,0 +1,17 @@
+# skill: python-tlumacz
+# danaco-id: danaco-id-0443
+# program: python-tlumacz
+# plik: assets/glosariusz-umowa.tsv
+# Format: rdzeń polskiego słowa (bez końcówki), tabulator, termin docelowy. Wiersze z # są pomijane.
+Zamawiając	Ordering Party
+Wykonawc	Contractor
+umow	agreement
+zespół	team
+reklamac	complaint
+harmonogram	schedule
+kosztorys	cost estimate
+faktur	invoice
+gwarantuj	guarantee
+zwrot pieniędzy	refund
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-tlumacz` · danaco-id-0443 · plik `assets/glosariusz-umowa.tsv`

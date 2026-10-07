@@ -1,6 +1,0 @@
-argos-translate --from-lang pl --to-lang en "Dziekujemy za zlozenie zamowienia."
-# -> Thank you for ordering.
-echo "Prosimy o potwierdzenie odbioru przesylki." | argos-translate --from-lang pl --to-lang en
-# -> Please confirm receipt.
-argos-translate --from-lang pl --to-lang de "Dzien dobry"
-# -> argos-translate: error: 'de' is not an installed language. (kod wyjscia 2)
