@@ -2019,7 +2019,7 @@
       "proba": "copy-naglowki \"Oszczędź 10 godzin miesięcznie\" --json >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slogany-naglowki",
+      "skill": "copy-naglowki",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Ranking wariantów nagłówków, haseł hero i tematów e-maili PL/EN według 4U, długości i jasności.",
       "opis_szczegolowy": "Do czego: Ocena i ranking wariantów nagłówków, haseł hero, tematów e-maili i tytułów PL/EN: długość pod kanał, 4U, korzyść, konkret, perspektywa „Ty”, jasność, brzmienie, fraza kluczowa, ostrzeżenia prawne i podobieństwo wariantów.\nKiedy używać: wybór najlepszego nagłówka z kilkunastu wariantów; tematy e-maili przed testem A/B; nagłówki Google Ads i tytuły produktów; czy warianty testują różne kąty.\nWywołanie (przykład): copy-naglowki --plik warianty.txt --typ hero --fraza \"biuro rachunkowe\"; copy-naglowki --plik tematy.txt --typ email --json\nTest działania: `copy-naglowki \"Oszczędź 10 godzin miesięcznie\" --json >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slogany-naglowki” — /danaco/programy/katalog/skille/copy-slogany-naglowki/SKILL.md."
