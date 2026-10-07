@@ -380,7 +380,7 @@
       "proba": "mockup >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "blenderproc",
+      "skill": "mockup",
       "zaleznosci": [
         "blenderproc",
         "deepbump"
