@@ -968,7 +968,7 @@
       "proba": "observable --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "raporty-danych-statyczne",
+      "skill": "observable",
       "wersja": "1.13.4",
       "krotki_opis": "Buduje statyczne raporty i pulpity danych z Markdown i JavaScriptu (Observable Plot, D3, DuckDB).",
       "opis_szczegolowy": "Do czego: Statyczne raporty i pulpity danych z Markdown i JavaScript (Observable Plot, D3, DuckDB).\nKiedy używać: interaktywny raport danych jako strona; pulpit z wykresami bez backendu.\nKiedy nie używać: Raport oparty na zapytaniach SQL z gotowymi komponentami wykresów szybciej zrobi `evidence-nowy`; interaktywny BI z logowaniem — `metabase`.\nWywołanie (przykład): observable build\nTest działania: `observable --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `observable build` na projekcie z jedną stroną i wykresem Plot.barY zbudował dist/index.html z 576 kB importów pobranych z jsdelivr.\nPułapki:\n- Importy npm (d3, Plot, duckdb-wasm) pobiera przy budowie z cdn.jsdelivr.net do `src/.observablehq/cache` — bez sieci `build` padnie.\n- `observable create` jest interaktywny: bez terminala kończy się „TTY initialization failed” — projekt załóż ręcznie: `src/index.md` + `observablehq.config.js`.\n- `observable preview` uruchamia serwer (domyślnie port 3000) — tylko w tle z `--port` > 20000 i po pracy zatrzymaj; `deploy` i `login` wysyłają dane do chmury Observable.\nPowiązane programy: evidence-nowy, duckdb, metabase, quarto.\nWersja: 1.13.4.\nPełna instrukcja: skill „raporty-danych-statyczne” — /danaco/programy/katalog/skille/raporty-danych-statyczne/SKILL.md."
