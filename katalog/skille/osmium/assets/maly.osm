@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- skill: osmium · danaco-id: danaco-id-0159 · program: osmium · plik: assets/maly.osm -->
+<osm version="0.6" generator="danaco-skill">
+  <node id="1" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7300" lon="7.4200"/>
+  <node id="2" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7300" lon="7.4210"/>
+  <node id="3" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7310" lon="7.4210"/>
+  <node id="4" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7310" lon="7.4200"/>
+  <node id="5" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7450" lon="7.4400"/>
+  <node id="6" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7460" lon="7.4410"/>
+  <node id="7" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7470" lon="7.4420"/>
+  <node id="8" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1" lat="43.7305" lon="7.4220">
+    <tag k="amenity" v="cafe"/>
+    <tag k="name" v="Kawiarnia"/>
+  </node>
+  <way id="100" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <nd ref="3"/>
+    <nd ref="4"/>
+    <nd ref="1"/>
+    <tag k="building" v="yes"/>
+    <tag k="name" v="Dom"/>
+  </way>
+  <way id="101" version="1" timestamp="2026-01-01T00:00:00Z" uid="1" user="danaco" changeset="1">
+    <nd ref="5"/>
+    <nd ref="6"/>
+    <nd ref="7"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Ulica"/>
+  </way>
+</osm>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `osmium` · danaco-id-0159 · plik `assets/maly.osm` -->

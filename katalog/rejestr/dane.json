@@ -1027,7 +1027,7 @@
       "proba": "osmium --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geoprzestrzenne-dane-i-kafelki",
+      "skill": "osmium",
       "wersja": "1.19.0",
       "krotki_opis": "Obrabia dane OpenStreetMap: wycinki obszaru, filtry po tagach, łączenie i eksport do GeoJSON.",
       "opis_szczegolowy": "Do czego: osmium-tool 1.19: obróbka danych OpenStreetMap (.osm.pbf) — wycinki obszaru, filtry po tagach, łączenie plików i eksport do GeoJSON.\nKiedy używać: wytnij region z pliku OSM; wybierz budynki lub drogi z OSM; OSM do GeoJSON.\nKiedy nie używać: Trasowanie po wycinku robi `graphhopper`; konwersje danych już wyeksportowanych (GeoJSON, GPKG) i reprojekcję — `ogr2ogr`.\nWywołanie (przykład): osmium tags-filter -o b.osm.pbf in.osm.pbf w/building\nTest działania: `osmium --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `osmium tags-filter -O -o c.osm.pbf m.osm.pbf n/amenity=cafe` zostawił 1 węzeł kawiarni, a `osmium export -f geojson` zwrócił go z tagiem name „Kawiarnia”.\nPułapki:\n- Nie nadpisuje istniejącego pliku wynikowego — przy ponownym przebiegu dodaj `-O` (`--overwrite`).\n- `tags-filter` domyślnie dołącza obiekty, do których odwołują się wybrane (węzły dróg, członkowie relacji) — sam wybór daje `-R`.\n- Pliki .osm.pbf całej Polski mają ponad 1,5 GB — pobierz wycinek województwa z Geofabrik albo przytnij `osmium extract -b`.\nPowiązane programy: graphhopper, ogr2ogr, tippecanoe, qgis_process.\nWersja: 1.19.0.\nPełna instrukcja: skill „geoprzestrzenne-dane-i-kafelki” — /danaco/programy/katalog/skille/geoprzestrzenne-dane-i-kafelki/SKILL.md."
