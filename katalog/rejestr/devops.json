@@ -1685,7 +1685,7 @@
       "proba": "rabbitmq-upgrade help drain 2>&1 | grep -q drain",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "rabbitmq",
+      "skill": "rabbitmq-upgrade",
       "krotki_opis": "Przygotowuje węzeł RabbitMQ do aktualizacji: tryb serwisowy (drain), powrót (revive).",
       "opis_szczegolowy": "Do czego: RabbitMQ 4.3.6: bezpieczna aktualizacja węzła - tryb serwisowy (drain) i powrót do pracy (revive), czekanie na zapas kworum kolejek przed wyłączeniem, zadania po aktualizacji (post_upgrade); węzeł podaj przez -n projekt@localhost.\nKiedy używać: węzeł RabbitMQ w tryb serwisowy przed aktualizacją; powrót węzła do pracy po aktualizacji (revive); czy wyłączenie węzła nie zerwie kworum kolejek.\nKiedy nie używać: Węzeł projektu na tym serwerze zwykle po prostu zatrzymaj (rabbitmqctl shutdown) i uruchom ponownie; rabbitmq-upgrade ma sens przy klastrze.\nWywołanie (przykład): rabbitmq-upgrade -n projekt@localhost drain\nTest działania: `rabbitmq-upgrade help drain 2>&1 | grep -q drain` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: rabbitmq-upgrade -n opisy2@localhost await_online_quorum_plus_one -t 5 — „the command does not apply” dla klastra jednowęzłowego, kod 0.\nPułapki:\n- Domyślny węzeł rabbit@danaco-nexus nie istnieje — zawsze `-n projekt@localhost` (to samo, co RABBITMQ_NODENAME serwera).\n- `drain` odcina klientów od węzła — tylko na własnym węźle projektu, nigdy na cudzym brokerze.\n- Na pojedynczym węźle `await_online_quorum_plus_one` odpowiada „command does not apply” — przydatne wyłącznie w klastrze.\nPowiązane programy: rabbitmqctl, rabbitmq-diagnostics, rabbitmq-queues.\nPełna instrukcja: skill „rabbitmq” — /danaco/programy/katalog/skille/rabbitmq/SKILL.md."
     },
