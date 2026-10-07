@@ -77,7 +77,7 @@
       "proba": "test -x /danaco/programy/3d/blender/program/5.2/python/bin/python3.13 && test -f /danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "blender",
+      "skill": "blender-system-info-sh",
       "kiedy_NIE_uzywac": "Sama wersja Blendera — blender --version; praca z modelem 3D — blender.",
       "krotki_opis": "Zbiera informacje o systemie i Blenderze do zgłoszenia błędu.",
       "opis_szczegolowy": "Do czego: Pomocnik z paczki Blendera 5.2.1: zbiera wersję Blendera, systemu i Pythona, buduje adres formularza zgłoszenia błędu na blender.org i próbuje otworzyć go w przeglądarce; na serwerze bez przeglądarki nic się nie otwiera. Nie renderuje i nie tworzy grafiki.\nKiedy używać: zgłoszenie błędu Blendera do twórców; wersja Blendera i systemu do raportu błędu.\nKiedy nie używać: Sama wersja Blendera — blender --version; praca z modelem 3D — blender.\nWywołanie (przykład): blender-system-info.sh\nTest działania: `test -x /danaco/programy/3d/blender/program/5.2/python/bin/python3.13 && test -f /danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Próbuje otworzyć przeglądarkę — na serwerze bez skutku; wynik czytaj z wyjścia.\nPowiązane programy: blender.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (pomocnik z paczki Blendera, bez zastosowania w pracy agenta) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „blender” — /danaco/programy/katalog/skille/blender/SKILL.md."
