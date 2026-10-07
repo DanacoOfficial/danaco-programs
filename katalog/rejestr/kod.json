@@ -1454,7 +1454,7 @@
       "proba": "depcruise-baseline --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "depcruise",
+      "skill": "depcruise-baseline",
       "krotki_opis": "Zapisuje obecne naruszenia reguł dependency-cruiser jako znane, by zgłaszać tylko nowe.",
       "opis_szczegolowy": "Do czego: Wycofywany alias „dependency-cruiser --baseline” (18.3.1): zapisuje obecne naruszenia reguł z .dependency-cruiser.js do .dependency-cruiser-known-violations.json, żeby potem zgłaszać tylko nowe (--ignore-known).\nKiedy używać: zamroź istniejące naruszenia reguł zależności przed refaktoryzacją; bramka CI zgłaszająca tylko nowe naruszenia architektury.\nKiedy nie używać: Zwykłą kontrolę reguł bez linii bazowej robi depcruise; jeśli w projekcie nie ma naruszeń, linia bazowa jest zbędna.\nWywołanie (przykład): depcruise-baseline src --config .dependency-cruiser.js\nTest działania: `depcruise-baseline --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `depcruise-baseline src --config .dependency-cruiser.js` zapisał `.dependency-cruiser-known-violations.json` z wykrytym cyklem.\nPułapki:\n- To wycofywany alias; w nowych skryptach używaj `depcruise --baseline` z tym samym plikiem konfiguracji.\n- Plik `.dependency-cruiser-known-violations.json` powstaje w bieżącym katalogu — uruchamiaj w katalogu głównym projektu i dodaj go do repozytorium.\n- Potem trzeba jawnie użyć `depcruise --ignore-known`, inaczej znane naruszenia dalej są zgłaszane.\nPowiązane programy: depcruise, depcruise-fmt.\nPełna instrukcja: skill „depcruise” — /danaco/programy/katalog/skille/depcruise/SKILL.md."
     },
