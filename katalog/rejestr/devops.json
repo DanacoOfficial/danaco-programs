@@ -2159,7 +2159,7 @@
       "proba": "stat -c %s /etc/hostname >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-pliki-katalogi",
+      "skill": "stat",
       "krotki_opis": "Wypisuje metadane pliku: prawa, właściciela, rozmiar, i-węzeł i czasy; -c daje pojedyncze wartości.",
       "opis_szczegolowy": "Do czego: stat (uutils coreutils 0.10): metadane pliku - prawa, właściciel, rozmiar, i-węzeł, czasy dostępu i modyfikacji; -c z formatem (%a %U:%G %s %y) daje pojedyncze wartości do skryptu.\nKiedy używać: prawa i właściciel pliku; kiedy plik był ostatnio zmieniony; rozmiar pliku w bajtach w skrypcie (-c %s).\nKiedy nie używać: Rozmiar katalogów policzy du; listę plików z atrybutami — ls -l.\nWywołanie (przykład): stat -c '%a %U:%G %s %y %n' raport.pdf\nTest działania: `stat -c %s /etc/hostname >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: stat -c \"%a %U:%G %s\" a/sub/l.txt → „664 admin:admin 3893”; dla nieistniejącego pliku kod 1, pozostałe pliki wypisane.\nPułapki:\n- `-c` nie interpretuje `\\n` i wypisuje go dosłownie — do formatu z sekwencjami użyj `--printf`.\n- Dla dowiązania pokazuje samo dowiązanie — metadane celu daje `-L`.\n- Daty `%y` są w strefie lokalnej z nanosekundami — do porównań używaj `%Y` (sekundy od epoki).\nPowiązane programy: touch, ls, du, realpath.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco/programy/katalog/skille/narzedzia-pliki-katalogi/SKILL.md.",
       "opis_wykaz": "Pokazuje metadane pliku: prawa, właściciela, rozmiar, i-węzeł, czasy dostępu i modyfikacji; opcja c z formatem daje pojedyncze wartości do skryptu. Typowe użycie: prawa i właściciel pliku.",
