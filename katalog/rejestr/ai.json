@@ -145,7 +145,7 @@
       "proba": "gradio --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "uslugi-python-w-piaskownicy",
+      "skill": "gradio",
       "krotki_opis": "Uruchamia aplikację Gradio z interfejsem WWW do modelu lub funkcji Pythona.",
       "opis_szczegolowy": "Do czego: Uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu: interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio + rembg).\nKiedy używać: szybki interfejs WWW do modelu ML dla klienta; demo usuwania tła albo innego modelu w przeglądarce; podgląd aplikacji Gradio z przeładowaniem po zmianie.\nKiedy nie używać: Prosty interfejs danych: streamlit; jednorazowy wynik — zwykły skrypt bez serwera.\nWywołanie (przykład): gradio app.py\nTest działania: `gradio --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Domyślnie nasłuchuje na 127.0.0.1:7860 — nie zmieniaj na 0.0.0.0; zatrzymaj po pracy.\n- Interpreter środowiska rembg: inne biblioteki trzeba mieć w tym środowisku.\nPowiązane programy: streamlit, rembg.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco/programy/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
     },
