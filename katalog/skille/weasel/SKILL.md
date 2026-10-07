@@ -410,6 +410,21 @@ Przygotuj zasoby lokalnie i nie uruchamiaj `assets` ani `clone`.
 **Czy `weasel` działa bez `spacy`?**
 Tak, jest osobnym programem; spaCy jest typowym zastosowaniem.
 
+**Czy mogę dopisać kolejne kroki do istniejącego przepływu?**
+Tak, dopisz krok do `commands` i dodaj jego nazwę do przepływu w `workflows`.
+
+**Co się stanie po usunięciu pliku z `outputs`?**
+Krok nie będzie uznany za aktualny i wykona się przy następnym uruchomieniu.
+
+**Jak sprawdzić, które kroki są w projekcie?**
+Przeczytaj sekcję `commands` w `project.yml`; opis kroków zawiera pole `help`.
+
+**Czy komunikat o pominięciu jest błędem?**
+Nie. To normalne zachowanie przy braku zmian wejść.
+
+**Czy `weasel` wymaga uprawnień roota?**
+Nie. Pracuje w katalogu projektu na koncie użytkownika.
+
 ## 13. Lista kontrolna przed oddaniem
 
 - [ ] Polecenia uruchomiono w katalogu z `project.yml`.
