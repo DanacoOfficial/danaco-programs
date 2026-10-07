@@ -969,7 +969,7 @@
       "proba": "/usr/bin/kill -l TERM | grep -qx 15",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
+      "skill": "kill",
       "kiedy_NIE_uzywac": "Nie zatrzymuj procesow uslug produkcyjnych - to decyzja Operatora.",
       "krotki_opis": "Wysyła sygnał do procesu po PID: zakończenie, przeładowanie konfiguracji albo wymuszone zabicie.",
       "opis_szczegolowy": "Do czego: kill (procps-ng 4.0.4; w bashu zwykle polecenie wbudowane): wysyła sygnał do procesu po PID - TERM domyślnie, HUP przeładowanie konfiguracji, INT, KILL (-9) w ostateczności; -l wypisuje sygnały. Konto admin sygnalizuje tylko własne procesy.\nKiedy używać: zatrzymaj własny proces zawieszony w tle; przeładuj konfigurację własnej usługi (HUP); lista nazw i numerów sygnałów (-l).\nKiedy nie używać: Nie zatrzymuj procesow uslug produkcyjnych - to decyzja Operatora.\nWywołanie (przykład): kill -TERM 12345\nTest działania: `/usr/bin/kill -l TERM | grep -qx 15` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `sleep 100 & kill -TERM $!; wait $!` → kod 143 (zakończony sygnałem TERM), admin i agent.\nPułapki:\n- W bashu `kill` to polecenie wbudowane; /usr/bin/kill z procps działa tak samo, ale inaczej wypisuje `-l` — w skryptach podawaj sygnał nazwą (`-TERM`).\n- `kill -9` nie pozwala procesowi posprzątać (pliki blokad, gniazda); najpierw TERM i chwila czekania.\n- Nie zabijaj po wzorcu `pkill -f` z tekstem obecnym w Twoim poleceniu — dopasuje też własną powłokę; zapisuj PID (`$!`) i zabijaj po nim.\nPowiązane programy: ps, top, lsof.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco/programy/katalog/skille/narzedzia-system-procesy/SKILL.md."
