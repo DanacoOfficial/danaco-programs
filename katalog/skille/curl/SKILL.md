@@ -1,341 +1,452 @@
 ---
 name: curl
-description: Pobieranie i wysyłanie danych przez HTTP(S) — pojedyncze żądania, API JSON, pobieranie plików, sprawdzanie nagłówków/kodów odpowiedzi (`curl`); pobieranie wsadowe i rekurencyjne całych fragmentów witryny (`wget`). Użyj tego skilla ZAWSZE, gdy trzeba pobrać plik/stronę z internetu, odpytać API REST, sprawdzić czy adres odpowiada i jakim kodem, wysłać dane formularzem/JSON-em, albo skonfigurować dostęp do sieci przez pośrednika Danaco w `run_program`. Nie służy do klonowania repozytoriów git (to `git`, choć transport HTTPS gita korzysta z tego samego mechanizmu proxy) ani do synchronizacji katalogów (`rsync`) — to narzędzia do POJEDYNCZYCH transferów HTTP(S), nie do drzew plików.
+description: "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API, czyli nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie, pobieranie pod wybraną nazwą, ciasteczka, ponowienia i limity czasu; także FTP, SFTP, SMTP i file://. Sięgaj po ten skill zawsze, gdy trzeba pobrać plik lub stronę z internetu, odpytać API REST, sprawdzić czy adres odpowiada i jakim kodem, zmierzyć czas odpowiedzi, wysłać dane formularzem lub JSON-em albo ustalić, dlaczego curl w run_program nie łączy się z adresem (pośrednik sieci Danaco). Rekurencyjne pobieranie całych stron to wget, duże pliki wieloma połączeniami to aria2c, testy API z asercjami to hurl."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program curl: licencja curl (permisywna, typu MIT i ISC)"
+compatibility: "danaco-nexus: uruchamianie po nazwie curl; w run_program ruch HTTP(S) idzie przez pośrednika sieci na portach 80 i 443; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0261
+  program: curl
+  dziedzina: devops
+  plik: SKILL.md
+  wersja-programu: "8.18.0"
 ---
 
-# curl / wget — transfer HTTP(S)
+# curl — pojedyncze żądania HTTP(S) i do API
 
-## 1. Do czego służy i kiedy sięgać
+## 1. Do czego służy i kiedy go użyć
 
-`curl` wysyła pojedyncze żądanie HTTP(S) i pokazuje/zapisuje odpowiedź — podstawowe narzędzie do
-API (JSON, REST), pobierania pojedynczych plików, sprawdzania nagłówków/kodów, diagnostyki
-połączenia. `wget` robi podobne rzeczy, ale jego mocną stroną jest pobieranie **wsadowe i
-rekurencyjne** (całe drzewo linków, mirror fragmentu strony) oraz wznawianie/retry jako domyślne
-zachowanie, nie opcja do dopisania.
+`curl` wysyła pojedyncze żądanie i pokazuje albo zapisuje odpowiedź. To podstawowe narzędzie do:
 
-**Mocne strony:**
-- `curl`: pełna kontrola nad żądaniem (metoda, nagłówki, ciało, formularze), bogaty format
-  raportu czasu/rozmiaru (`-w`), naturalny do łączenia z `jq` w potoku API.
-- `wget`: `-r` (rekurencyjnie za linkami) i `--spider` (sprawdź istnienie bez pobierania) —
-  czego `curl` nie robi wprost (curl obsługuje jeden zasób na wywołanie).
-- Oba **natywnie honorują** `HTTP_PROXY`/`HTTPS_PROXY` (małe i wielkie litery) — w `run_program`
-  to jedyne, czego potrzeba, żeby działały przez pośrednika sieci Danaco, bez żadnej dodatkowej
-  flagi w poleceniu (sprawdzone testem, przepis 1–2).
-- Jasne kody błędów (`curl`: 6 = brak DNS, 7 = brak połączenia, 22 = HTTP ≥400 z `-f`, 28 =
-  timeout, 33 = serwer nie wspiera zakresów bajtów) — czytelna diagnostyka w skrypcie bez
-  parsowania tekstu komunikatu.
+- wywołań API (REST, JSON) z metodą, nagłówkami i ciałem;
+- pobierania pojedynczych plików pod wybraną nazwą;
+- sprawdzania nagłówków i kodów odpowiedzi;
+- pomiaru czasu odpowiedzi serwera;
+- diagnostyki połączenia (DNS, port, certyfikat, limit czasu).
 
-**Kiedy NIE używać / czym zastąpić:**
-- Klonowanie/aktualizacja repozytorium git po HTTPS — `git clone`/`git fetch` (skill `git`)
-  używają tego samego mechanizmu proxy (libcurl), ale mają własną logikę protokołu (obiekty,
-  historia) — nie odtwarzaj tego ręcznie przez `curl`.
-- Transfer/synchronizacja CAŁYCH drzew katalogów ze zdalnego hosta z zachowaniem metadanych —
-  `rsync` (osobny skill, wymaga jednak tunelowania SSH w `run_program`, patrz skill `ssh`).
-- Pobieranie z serwisów wideo/streamingowych (YouTube i podobne) — dedykowany `yt-dlp`
-  (program serwera, poza tym skillem), nie ręczne `curl`/`wget` na URL-ach strumienia.
-- Testy obciążeniowe/wydajnościowe API — `k6`/`autocannon` (programy serwera do tego
-  zaprojektowane), nie pętla `curl` w bashu.
+Mocne strony: pełna kontrola nad żądaniem (metoda, nagłówki, ciało, formularze), bogaty raport po transferze (`-w`),
+naturalne łączenie z `jq` w potoku API, czytelne kody wyjścia (6, 7, 22, 28, 33, 60). W `run_program` honoruje
+zmienne pośrednika sieci Danaco bez dodatkowych flag.
 
-## 2. Uruchamianie na serwerze Danaco
+`curl` obsługuje jeden zasób na wywołanie. Do pobrania wielu powiązanych linkami zasobów służy `wget -r`.
 
-### 2.1. Wersje
+## 2. Kiedy innego programu
 
-```
-$ curl --version | head -1
-curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 … brotli/1.2.0 zstd/1.5.7 …
-$ wget --version | head -1
-GNU Wget 1.25.0
-```
+| Sytuacja | Program |
+|---|---|
+| rekurencyjne pobieranie stron, mirror fragmentu witryny | `wget` |
+| duże pliki wieloma połączeniami | `aria2c` |
+| testy API z asercjami | `hurl` |
+| gotowe polskie API urzędowe zamiast ręcznego `curl` | `api-pl` |
+| gRPC | `buf curl` |
+| klonowanie repozytorium git po HTTPS | `git clone` (ten sam mechanizm pośrednika, własna logika protokołu) |
+| synchronizacja katalogów | `rsync` (skill `ssh` dla tunelu) |
+| pobieranie z serwisów wideo | `yt-dlp` |
+| testy obciążeniowe API | `k6`, `autocannon` |
+| sprawdzenie wielu linków naraz | `lychee` |
 
-`curl` ma wsparcie dla `brotli`/`zstd` (kompresja odpowiedzi, `--compressed`), HTTP/2 i HTTP/3 —
-nowoczesny build. Oba programy systemowe, w PATH.
+## 3. Instalacja, ścieżki i wersja
 
-### 2.2. Pośrednik sieci w `run_program` — to jest SEDNO tego skilla
+| Element | Wartość |
+|---|---|
+| polecenie | `/danaco/programy/bin/curl` |
+| wersja | curl 8.18.0, libcurl 8.18.0, OpenSSL 3.5.5, brotli 1.2.0, zstd 1.5.7 |
+| test działania | `curl -sf file:///etc/hostname >/dev/null` |
+| katalog roboczy | `$TMPDIR` (pobrania nie do `~`) |
 
-`run_program` uruchamia programy **bez bezpośredniej sieci** (`siec=False` w piaskownicy) — cały
-ruch HTTP(S) idzie przez pośrednika na `127.0.0.1:3128`, wystawiony przez zmienne środowiskowe
-`HTTP_PROXY`/`HTTPS_PROXY`/`http_proxy`/`https_proxy` (ustawiane automatycznie przez
-`run_program`, agent nie musi ich podawać ręcznie w `argumenty`). Pośrednik akceptuje `CONNECT`
-(HTTPS) i zwykłe żądania `http://`, i łączy się TYLKO z adresami **publicznymi** — usługi
-serwera (baza, Qdrant, Valkey, API Danaco) i sieci prywatne/localhost dostają **odmowę** (403), a
-DNS/połączenie do adresu prywatnego zwraca błąd zanim jakiekolwiek dane wyjdą poza piaskownicę.
+Build obsługuje HTTP/2, HTTP/3, `--compressed` (brotli, zstd) oraz FTP, SFTP, SMTP i `file://`. Pełne opcje i kody
+wyjścia: `references/opcje-i-kody-wyjscia.md`.
 
-Zweryfikowano to dwoma testami na tym serwerze:
-1. **Z proxy** (`HTTPS_PROXY=http://127.0.0.1:PORT`, pośrednik testowy imitujący mechanizm
-   Danaco): `curl -sS https://example.com` → `kod=200`, `wget` przez `https_proxy` → pełna
-   treść strony. Oba programy zadziałały BEZ żadnej dodatkowej flagi ponad zmienną środowiskową.
-2. **Bez proxy, bez sieci** (piaskownica `bwrap --unshare-all`, bez `--share-net`, bez zmiennych
-   proxy — dokładnie jak `run_program`): `curl -sS https://example.com` → `curl: (6) Could not
-   resolve host: example.com` — DNS w ogóle nie działa poza pośrednikiem, potwierdzając że w
-   `run_program` **jedyną** drogą do internetu jest ten mechanizm.
+## 4. Sieć na serwerze Danaco (sedno tego skilla)
 
-**Wniosek praktyczny:** w `run_program` `curl`/`wget` po prostu działają „normalnie” — nie trzeba
-ręcznie ustawiać `--proxy`, bo `run_program` już to zrobił przez zmienne środowiskowe. Jedyne, co
-NIE zadziała: adresy niepubliczne (localhost, sieci `10.x`/`192.168.x`, metadane chmury) —
-zawsze odmowa, świadomie, jako granica piaskownicy.
+`run_program` uruchamia programy bez bezpośredniej sieci. Cały ruch HTTP(S) idzie przez pośrednika na
+`127.0.0.1:3128`, wystawionego przez zmienne `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` i `https_proxy`. Zmienne
+ustawia `run_program` automatycznie, a `curl` czyta je natywnie, więc w `run_program` działa po prostu „normalnie”:
+nie trzeba podawać `--proxy`.
 
-## 3. Przegląd opcji istotnych w praktyce
+| Cel | Wynik |
+|---|---|
+| publiczny adres, port 80 lub 443 | działa |
+| localhost, sieci prywatne, usługi serwera, metadane chmury | odmowa 403, zamierzona granica piaskownicy |
+| porty niestandardowe, SSH | zablokowane |
+| bez pośrednika i bez sieci | `curl: (6) Could not resolve host` |
 
-### `curl`
+Zawsze ustawiaj `--max-time` i `--connect-timeout` mniejsze niż limit czasu zadania. Szczegóły, testy i zasady
+zapisu plików, poświadczeń oraz TLS: `references/siec-i-bezpieczenstwo.md`.
+
+## 5. Najważniejsze opcje
 
 | Opcja | Do czego |
 |---|---|
-| `-s` / `-S` | ciche (bez paska postępu) / ale pokaż błąd mimo `-s` — razem `-sS` to standardowy wybór w skryptach |
-| `-o plik` / `-O` | zapisz do podanej nazwy / zapisz pod nazwą z URL-a |
-| `-f` | traktuj kod HTTP ≥400 jako BŁĄD (kod wyjścia 22) — bez tego `curl` kończy się kodem 0 nawet przy 404/500! |
-| `-L` | podążaj za przekierowaniami (`3xx`) — bez tego `curl` zatrzymuje się na pierwszym |
-| `-I` | tylko nagłówki (żądanie HEAD), bez treści |
-| `-w format` | własny raport po transferze (`%{http_code}`, `%{time_total}`, `%{size_download}`…) |
-| `-X metoda` | metoda HTTP (`POST`, `PUT`, `DELETE`…) |
-| `-d dane` | ciało żądania (automatycznie ustawia `POST`, jeśli `-X` nie podano) |
-| `-H "Nagłówek: wartość"` | własny nagłówek |
-| `-C -` | wznów przerwane pobieranie (wymaga wsparcia serwera dla zakresów bajtów, przepis 10) |
-| `--retry N` / `--retry-delay S` | ponów przy błędach przejściowych (od curl 7.66: także HTTP 408/429/500/502/503/504) |
-| `--max-time S` / `--connect-timeout S` | twardy limit całego transferu / samego łączenia |
-| `-k` / `--insecure` | **wyłącza weryfikację TLS** — nigdy w normalnej pracy, tylko świadoma diagnostyka |
+| `-s` i `-S` | ciche (bez paska postępu) i mimo to pokaż błąd; `-sS` to standard w skryptach |
+| `-o plik`, `-O` | zapis pod podaną nazwą, zapis pod nazwą z URL |
+| `-f` | kod HTTP 400 i wyższy to błąd (kod wyjścia 22); bez niego `curl` kończy się kodem 0 także przy 404 i 500 |
+| `--fail-with-body` | jak `-f`, ale pokazuje treść błędu |
+| `-L` | podążaj za przekierowaniami; bez niego zatrzymuje się na pierwszym 30x |
+| `-I` | tylko nagłówki (żądanie HEAD) |
+| `-w format` | własny raport po transferze (`%{http_code}`, `%{time_total}`, `%{size_download}`, `%{num_redirects}`) |
+| `-X metoda` | metoda HTTP |
+| `-d dane`, `-d @plik` | ciało żądania (dane albo plik); `-d` bez `-X` ustawia POST |
+| `--json dokument` | ciało JSON z ustawionymi nagłówkami typu i akceptacji |
+| `-H 'Nagłówek: wartość'`, `-H @plik` | własny nagłówek, nagłówki z pliku |
+| `-u użytkownik:hasło` | uwierzytelnianie podstawowe |
+| `-C -` | wznów przerwane pobieranie (wymaga zakresów bajtów po stronie serwera) |
+| `--retry N`, `--retry-delay S` | ponów przy błędach przejściowych (także HTTP 408, 429, 500, 502, 503, 504) |
+| `--max-time S`, `--connect-timeout S` | twardy limit transferu i samego łączenia |
+| `-c plik`, `-b plik` | zapis i odczyt ciasteczek |
+| `-k` | wyłącza weryfikację TLS; tylko świadoma diagnostyka |
 
-### `wget`
+Wzorzec bramki w skrypcie: `curl -fsS -o wynik "$URL"` kończy się błędem, gdy serwer zwróci 4xx lub 5xx.
 
-| Opcja | Do czego |
-|---|---|
-| `-q` | ciche |
-| `-O plik` | zapisz pod podaną nazwą (`-` = stdout) |
-| `--spider` | sprawdź, czy zasób istnieje, BEZ pobierania — kod wyjścia jako wynik |
-| `-r` | rekurencyjnie za linkami (mirror) |
-| `-l N` | głębokość rekursji (`-l1` = tylko bezpośrednie linki) |
-| `-np` | nie wchodź WYŻEJ niż katalog startowy |
-| `-nH` | nie twórz katalogu o nazwie hosta w wyniku |
-| `--limit-rate=N` | ogranicz przepustowość |
-| `-c` | kontynuuj częściowo pobrany plik (odpowiednik `curl -C -`) |
+## 6. Przepisy
 
-## 4. Przepisy (przetestowane na tym serwerze, curl 8.18.0, wget 1.25.0)
+Przepisy uruchamiane używają lokalnego serwera testowego (`scripts/serwer-testowy.py`) wczytywanego jednym poleceniem
+`. "$SKILL_DIR/scripts/serwer-testowy.sh"`. Skrypt uruchamia serwer na wolnym porcie powyżej 20000, ustawia zmienną
+`URL`, wyłącza pośrednika dla `127.0.0.1` i zatrzymuje serwer przy wyjściu. Nie wymagają sieci zewnętrznej.
 
-### Przepis 1 — `curl` przez zmienną `HTTPS_PROXY` (dokładnie jak w `run_program`)
+Ścieżki serwera: `/liczby.txt` (200, trzy wiersze), `/json`, `/przekierowanie` (302), `/podwojne` (dwa
+przekierowania), `/blad` (500), `/niestabilny` (dwa razy 503, potem 200), `/wolny` (odpowiedź po 5 s), `/naglowki`
+(echo nagłówka Authorization), `/ciastko`, `/pokaz` (echo Cookie), `/echo` (echo typu i ciała POST lub PUT).
 
-```bash
-HTTPS_PROXY=http://127.0.0.1:3128 curl -sS -o /dev/null -w "kod=%{http_code}\n" https://przyklad.pl
+**Przepis 1. Test działania i wersja**
+
+```bash przepis
+curl -sf file:///etc/hostname >/dev/null && echo plik-lokalny
+curl --version | head -n 1
+# oczekiwane: plik-lokalny
+# oczekiwane: curl 8.18
 ```
-Test (z pośrednikiem imitującym mechanizm Danaco): `kod=200`, czas 0,14 s. Bez żadnej flagi
-`--proxy` — sam `curl` czyta zmienną środowiskową. W `run_program` zmienna jest ustawiona
-automatycznie, więc to polecenie w praktyce wygląda dokładnie jak `curl -sS -o /dev/null -w
-"kod=%{http_code}\n" https://przyklad.pl` bez niczego dodatkowego.
 
-### Przepis 2 — `wget` przez zmienną `https_proxy`
+**Przepis 2. Pułapka: bez -f kod 404 kończy się kodem 0**
 
-```bash
-https_proxy=http://127.0.0.1:3128 wget -q -O - https://przyklad.pl
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -o /dev/null -w "%{http_code}\n" "$URL/nie-istnieje"; echo kod=$?
+# oczekiwane: 404
+# oczekiwane: kod=0
 ```
-Test: pełna treść strony na stdout, potwierdzone też przez `--server-response` (nagłówek
-`HTTP/1.1 200 OK`). Tak samo jak `curl` — `wget` honoruje zmienną bez dodatkowej flagi.
 
-### Przepis 3 — pułapka: `curl` bez `-f` NIE traktuje 404/500 jako błędu
+W skrypcie z `set -e` taki `curl` „udaje się” nawet wtedy, gdy pobrał stronę błędu zamiast oczekiwanych danych.
 
-```bash
-curl -sS -o /dev/null -w "%{http_code}\n" https://host/nie-istnieje   # kod=404, ALE curl sam kończy się 0!
-curl -sS -f -o /dev/null https://host/nie-istnieje; echo $?           # z -f: kod wyjścia 22
+**Przepis 3. Z opcją -f kod 404 to błąd**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -f -o /dev/null "$URL/nie-istnieje" 2>&1; echo kod=$?
+# oczekiwane: returned error: 404
+# oczekiwane: kod=22
 ```
-Test potwierdził dokładnie to zachowanie. **Zawsze** `-f` w skryptach, gdzie błąd HTTP ma
-zatrzymać dalsze przetwarzanie (`set -e` w bashu, skill `bash`) — bez tego `curl` „się udaje”
-nawet gdy pobrał stronę błędu 404 zamiast oczekiwanych danych, i skrypt idzie dalej z gruzem.
 
-### Przepis 4 — `-w`: własny raport czasu/rozmiaru/kodu
+**Przepis 4. Treść błędu z --fail-with-body**
 
-```bash
-curl -sS -o /dev/null -w "kod=%{http_code} rozmiar=%{size_download}B czas=%{time_total}s\n" URL
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS --fail-with-body "$URL/blad" 2>&1; echo kod=$?
+# opcja-spoza-pomocy: --fail-with-body — opcja z rejestru programu (pułapka kodów 404 i 500)
+# oczekiwane: blad serwera
+# oczekiwane: kod=22
 ```
-Wynik testu: `kod=200 rozmiar=429B czas_calkowity=0.325s`. Zamiast parsować logi/verbose,
-`-w` daje dokładnie te liczby, których potrzebuje skrypt do decyzji/raportu, bez dodatkowego
-przetwarzania.
 
-### Przepis 5 — `-I`: same nagłówki, bez pobierania treści
+Opcja zachowuje kod 22, ale pozwala odczytać treść komunikatu serwera.
 
-```bash
-curl -sS -I URL
+**Przepis 5. Raport -w: kod i rozmiar**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -o /dev/null -w "kod=%{http_code} rozmiar=%{size_download}B\n" "$URL/liczby.txt"
+# oczekiwane: kod=200 rozmiar=6B
 ```
-Szybkie sprawdzenie `Content-Type`/`Content-Length`/`Last-Modified` bez ściągania całego pliku —
-przydatne przed pobraniem dużego zasobu (sprawdź rozmiar zanim `-O`).
 
-### Przepis 6 — `-L`: podążanie za przekierowaniami
+**Przepis 6. Same nagłówki**
 
-```bash
-curl -sS -o /dev/null -w "kod=%{http_code} przekierowan=%{num_redirects}\n" -L URL
-curl -sS -o /dev/null -w "kod=%{http_code}\n" URL     # bez -L: zatrzymuje się na 1. 30x
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -I "$URL/liczby.txt"
+# oczekiwane: 200 OK
+# oczekiwane: Content-Length: 6
 ```
-Test: z `-L` na URL-u z dwoma przekierowaniami — `kod=200 przekierowan=2`; bez `-L` — `kod=302`
-(sam nagłówek przekierowania, nie docelowa treść). Zawsze `-L`, chyba że interesuje cię
-SPRAWDZENIE przekierowania samego w sobie (wtedy raczej `-I` bez `-L`).
 
-### Przepis 7 — POST z JSON i nagłówkiem
+Szybkie sprawdzenie typu i rozmiaru przed pobraniem dużego zasobu.
 
-```bash
-curl -sS -X POST URL -H "Content-Type: application/json" -d '{"klucz":"wartosc"}'
+**Przepis 7. Przekierowania z -L i bez**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -o /dev/null -w "kod=%{http_code} przekierowan=%{num_redirects}\n" -L "$URL/podwojne"
+curl -sS -o /dev/null -w "kod=%{http_code}\n" "$URL/podwojne"
+# oczekiwane: kod=200 przekierowan=2
+# oczekiwane: kod=302
 ```
-Standardowy wzorzec wywołania API REST — `-d` z JSON-em jako tekstem (nie plikiem), `-H` do
-poprawnego typu zawartości (bez tego wiele API odrzuci ciało jako `application/x-www-form-
-urlencoded`, format domyślny `-d`).
 
-### Przepis 8 — `curl` + `jq`: wyciągnięcie wartości z odpowiedzi API
+**Przepis 8. POST z JSON i nagłówkiem**
 
-```bash
-curl -sS URL | jq -r '.pole.podpole'
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -X POST "$URL/echo" -H "Content-Type: application/json" -d '{"klucz":"wartosc"}'
+# oczekiwane: typ=application/json tresc={"klucz":"wartosc"}
 ```
-Test: odpowiedź JSON z API testowego → `jq -r` wyciągnął konkretną wartość tekstową bez
-cudzysłowów (`-r` = raw output). Naturalny łańcuch dla każdego wywołania REST API, którego wynik
-ma trafić dalej do skryptu/raportu.
 
-### Przepis 9 — `--retry`: automatyczne ponowienie przy błędzie przejściowym
+Bez nagłówka `Content-Type` wiele API odrzuci ciało jako `application/x-www-form-urlencoded`, czyli typ domyślny `-d`.
 
-```bash
-curl -sS --retry 2 --retry-delay 1 -o /dev/null -w "%{http_code}\n" URL
+**Przepis 9. POST z opcją --json**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS --json '{"a":1}' "$URL/echo"
+# opcja-spoza-pomocy: --json — opcja ustawiająca nagłówki JSON, opisana w dotychczasowym skillu curl
+# oczekiwane: typ=application/json tresc={"a":1}
 ```
-Test na endpoincie zwracającym stały `500`: `curl` ponowił próbę (czas wykonania ~2,75 s,
-zgodny z 2 próbami × 1 s opóźnienia), ale odpowiedź źródła była deterministycznie zła, więc
-finalny kod pozostał `500` — `--retry` pomaga przy błędach PRZEJŚCIOWYCH (chwilowa niedostępność
-serwera), nie naprawia trwale zepsutego endpointu. Od curl 7.66 retry obejmuje też kody HTTP
-408/429/500/502/503/504, nie tylko błędy połączenia.
 
-### Przepis 10 — `--max-time`: twardy limit czasu całego transferu
+**Przepis 10. Domyślny typ formularza i ciało z pliku**
 
-```bash
-curl -sS --max-time 2 -o /dev/null -w "%{http_code}\n" URL_WOLNY; echo "kod=$?"
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -d 'a=1&b=2' "$URL/echo"
+printf '{"x":1}' > dane.json
+curl -sS -d @dane.json -H 'Content-Type: application/json' "$URL/echo"
+# oczekiwane: typ=application/x-www-form-urlencoded tresc=a=1&b=2
+# oczekiwane: typ=application/json tresc={"x":1}
 ```
-Test na endpoincie z celowym opóźnieniem odpowiedzi 5 s, limicie 2 s: `curl: (28) Operation
-timed out after 2002 milliseconds`, kod wyjścia **28**. Zawsze ustawiaj `--max-time` w
-`run_program` na wartość WYRAŹNIE mniejszą niż `limit_s` całego zadania — inaczej pojedyncze
-zawieszone żądanie zjada cały budżet czasu zadania zamiast dać czytelny błąd po kilku sekundach.
 
-### Przepis 11 — `-C -`: wznowienie przerwanego pobierania (i jego ograniczenie)
+**Przepis 11. Wartość z odpowiedzi JSON przez jq**
 
-```bash
-curl -sS -C - -o czesciowy.bin URL
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS "$URL/json" | jq -r '.pole.podpole'
+# oczekiwane: wartosc
 ```
-Test: plik częściowo pobrany (pierwsze 2000 z 5000 bajtów), próba wznowienia od tego miejsca —
-serwer testowy (endpoint generujący losowe bajty przy każdym żądaniu) odpowiedział `curl: (33)
-HTTP server does not seem to support byte ranges. Cannot resume.` — **jasny, czytelny błąd**
-zamiast cichego uszkodzenia pliku. `-C -` działa tylko, gdy serwer wspiera nagłówek `Range`
-(większość serwerów statycznych plików/CDN wspiera, dynamicznie generowane odpowiedzi API
-zwykle nie) — zawsze sprawdzaj kod wyjścia po `-C -`, nie zakładaj sukcesu automatycznie.
 
-### Przepis 12 — `wget --spider`: sprawdzenie istnienia URL-a bez pobierania
+**Przepis 12. Token w nagłówku z pliku, nie w liście procesów**
 
-```bash
-wget -q --spider URL; echo $?    # 0 = istnieje, niezerowy = nie (8 = blad serwera/404)
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+printf '%s\n' 'Authorization: Bearer abc' > naglowki.txt
+chmod 600 naglowki.txt
+curl -sS -H @naglowki.txt "$URL/naglowki"
+# oczekiwane: Authorization=Bearer abc
 ```
-Test: URL zwracający 200 → kod 0; URL zwracający 404 → kod 8. Szybszy i czystszy sposób
-sprawdzić „czy ten link działa” niż `curl -I` + parsowanie kodu ręcznie — `wget --spider` daje
-gotowy kod wyjścia wprost do `if`/`&&` w skrypcie.
 
-### Przepis 13 — `wget -r`: pobranie fragmentu witryny (mirror ograniczony głębokością)
+**Przepis 13. Uwierzytelnianie podstawowe**
 
-```bash
-wget -q -r -l1 -np -nH --limit-rate=500k URL -P katalog_docelowy
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -u uzytkownik:haslo "$URL/naglowki"
+# oczekiwane: Authorization=Basic
 ```
-Test: pobrane `robots.txt`, `index.html` i kilka podstron o jeden poziom w głąb, ograniczone do
-katalogu startowego (`-np`), bez tworzenia katalogu o nazwie hosta (`-nH`), z limitem
-przepustowości. `curl` nie ma odpowiednika — obsługuje jeden zasób na wywołanie; do pobrania
-WIELU powiązanych linkami zasobów naraz `wget -r` jest właściwym narzędziem, `-l1`/`-np` chronią
-przed przypadkowym zejściem w całą resztę internetu.
 
-### Przepis 14 — bezpieczeństwo: nigdy `-k`/`--insecure` bez świadomego powodu
+**Przepis 14. Zapis pod wybraną nazwą i pod nazwą z URL**
 
-```bash
-curl -k https://host-z-samopodpisanym-certyfikatem/    # WYŁĄCZA weryfikację TLS
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -o pobrane.txt "$URL/liczby.txt"
+wc -l < pobrane.txt
+curl -sS -O "$URL/liczby.txt"
+test -s liczby.txt && echo zapisano-pod-nazwa-z-url
+# oczekiwane: 3
+# oczekiwane: zapisano-pod-nazwa-z-url
 ```
-`-k` wyłącza weryfikację certyfikatu — żądanie przechodzi nawet przy nieważnym/fałszywym
-certyfikacie (podatność na atak pośrednika, MITM). Używaj tylko do świadomej diagnostyki
-własnej infrastruktury testowej ze znanym, samopodpisanym certyfikatem — nigdy jako „szybkie
-obejście błędu certyfikatu” na zasobie, którego tożsamości nie możesz niezależnie zweryfikować.
 
-## 5. Jakość, wydajność, limity i typowe błędy
+**Przepis 15. Ponowienia przy błędzie przejściowym**
 
-- **`curl` bez `-f` nie zgłasza błędu HTTP** (przepis 3) — najczęstsza pułapka w skryptach z
-  `set -e`: `curl` „się udaje” (kod 0), mimo że pobrał treść strony błędu zamiast oczekiwanych
-  danych. Zawsze `-f` (albo sprawdzenie `%{http_code}` z `-w` jawnie), gdy kod HTTP ma wpływ na
-  dalszy przebieg skryptu.
-- **Adresy niepubliczne w `run_program` zawsze dostają odmowę** — to zamierzona granica
-  piaskownicy (rozdział 2.2), nie błąd do „naprawienia” zmianą adresu na `127.0.0.1`/nazwę
-  wewnętrzną serwera.
-- **`--max-time`/`--connect-timeout` zawsze ustawiaj świadomie** mniejsze niż `limit_s` zadania —
-  bez nich zawieszone żądanie sieciowe zjada cały budżet czasu przez timeout narzędzia
-  (`run_program`), nie curl-a, co daje mniej czytelny komunikat błędu.
-- **`-C -`/`wget -c` wymagają wsparcia serwera** dla zakresów bajtów (przepis 11) — sprawdzaj
-  kod wyjścia, nie zakładaj, że wznowienie zawsze się uda.
-- **`--retry` nie naprawia trwałych błędów** (przepis 9) — dobry na chwilową niedostępność
-  sieci/serwera, bezużyteczny (tylko marnuje czas) na deterministycznie złą odpowiedź.
-- **Rekurencyjny `wget -r` bez `-l`/`-np`** potrafi zejść w nieoczekiwanie duży fragment
-  internetu — zawsze ogranicz głębokość i zasięg przy pierwszym użyciu na nieznanej witrynie.
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS --retry 2 --retry-delay 1 -o /dev/null -w "%{http_code}\n" "$URL/niestabilny"
+# opcja-spoza-pomocy: --retry — opcja z dotychczasowego skilla curl
+# opcja-spoza-pomocy: --retry-delay — opcja z dotychczasowego skilla curl
+# oczekiwane: 200
+```
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+Serwer dwa razy zwraca 503, a potem 200. `--retry` pomaga przy błędach przejściowych; nie naprawi endpointu, który
+deterministycznie zwraca zły kod.
 
-- **`curl` → `jq`**: standardowy łańcuch API REST (przepis 8) — pobierz JSON, wyciągnij pole,
-  dalej do raportu/decyzji w skrypcie.
-- **`wget --spider` → raport `lychee`**: do sprawdzenia WIELU linków naraz (np. w dokumencie/
-  na stronie) lepszy jest dedykowany `lychee` (program serwera do właśnie tego) niż pętla
-  `wget --spider` w bashu po liście URL-i — `wget --spider` wystarcza do PUNKTOWEGO sprawdzenia
-  jednego adresu.
-- **`curl -o plik` → `file`/`magick identify`/`mediainfo`** (zależnie od typu): po pobraniu
-  zawsze sprawdź, że plik jest tym, czego się spodziewałeś (typ, rozmiar niezerowy), zwłaszcza
-  gdy URL pochodzi od użytkownika, nie z zaufanego źródła.
-- **Weryfikacja wyniku:** zawsze sprawdzaj PARĘ (kod wyjścia programu, kod HTTP z `-w`) — kod
-  wyjścia 0 przy `curl` bez `-f` NIE oznacza sukcesu transferu treści (przepis 3), tylko że samo
-  połączenie się udało.
+**Przepis 16. Limit czasu transferu**
 
-## 7. Pliki tymczasowe, cache i sieć
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS --max-time 1 -o /dev/null "$URL/wolny" 2>&1; echo kod=$?
+# opcja-spoza-pomocy: --max-time — opcja z dotychczasowego skilla curl
+# oczekiwane: Operation timed out
+# oczekiwane: kod=28
+```
 
-- **Pobrane pliki i zrzuty odpowiedzi do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp` (`-o "$TMPDIR/..."`)
-  albo do potoku (`| jq`); NIGDY do `~` (0750). `-O` zapisuje pod nazwą z URL do BIEŻĄCEGO katalogu —
-  uruchamiaj z `$TMPDIR`, nie z `~` ani `/danaco/programy`.
-- **Sieć przez pośrednika piaskownicy: HTTP(S) na portach 80/443 DZIAŁA** (zweryfikowano: `curl
-  https://example.com` → kod 200); porty niestandardowe/SSH (22) są zablokowane. Do zewnętrznych API
-  po HTTPS curl działa; do zdalnego shella/rsync przez SSH — nie (patrz skille `ssh`/`rsync`).
-- **Poświadczenia NIE w URL** — token/hasło w URL trafia do historii i logów; podawaj przez nagłówek
-  (`-H "Authorization: Bearer $TOKEN"`) ze zmiennej środowiska, albo `-u` (a najlepiej `--netrc`).
-- **Bezstanowy** — curl nie ma pamięci podręcznej; każde żądanie idzie do sieci. Ciasteczka utrzymasz
-  `-c`/`-b` (plik cookie jar) w `$TMPDIR`.
+**Przepis 17. Połączenie odrzucone**
 
-## 8. Typowe błędy: objaw → przyczyna → naprawa
+```bash przepis
+NO_PROXY='*' curl -sS http://127.0.0.1:1/ 2>&1; echo kod=$?
+# oczekiwane: Failed to connect
+# oczekiwane: kod=7
+```
+
+**Przepis 18. Brak nazwy w DNS**
+
+```bash przepis
+NO_PROXY='*' curl -sS http://nie-istnieje.invalid/ 2>&1; echo kod=$?
+# oczekiwane: kod=6
+```
+
+**Przepis 19. Wznawianie wobec serwera bez zakresów bajtów**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+printf '1\n' > czesciowy.bin
+curl -sS -C - -o czesciowy.bin "$URL/liczby.txt" 2>&1; echo kod=$?
+# oczekiwane: byte ranges
+# oczekiwane: kod=33
+```
+
+Zamiast cichego uszkodzenia pliku `curl` zgłasza czytelny błąd. Po `-C -` zawsze sprawdzaj kod wyjścia.
+
+**Przepis 20. Ciasteczka między żądaniami**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -c ciasteczka.txt -o /dev/null "$URL/ciastko"
+curl -sS -b ciasteczka.txt "$URL/pokaz"
+# oczekiwane: Cookie=sesja=abc
+```
+
+**Przepis 21. Metoda PUT z ciałem**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -X PUT -d 'dane' "$URL/echo"
+# oczekiwane: tresc=dane
+```
+
+**Przepis 22. Czas całkowity jako liczba**
+
+```bash przepis
+. "$SKILL_DIR/scripts/serwer-testowy.sh"
+curl -sS -o /dev/null -w "%{time_total}" "$URL/liczby.txt" | grep -Eq '^[0-9]+[.,][0-9]+$' && echo czas-liczbowy
+# oczekiwane: czas-liczbowy
+```
+
+Zmienna `%{time_total}` zwraca sekundy z częścią ułamkową, więc nadaje się do progów w skryptach monitorujących.
+
+**Przepis 23. Zewnętrzny adres HTTPS przez pośrednika**
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sieci zewnętrznej i pośrednika sieci Danaco (zmienne HTTPS_PROXY ustawia run_program)
+curl -sSL -o /dev/null -w '%{http_code} %{time_total}s\n' https://example.com
+```
+
+W `run_program` zmienne pośrednika są ustawione automatycznie, więc polecenie nie wymaga `--proxy`. Test z 1 października 2026
+zwrócił kod 200.
+
+**Przepis 24. Pobranie z ponowieniami i limitem**
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sieci zewnętrznej i adresu publicznego pliku
+curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https://przyklad.pl/plik.bin
+# opcja-spoza-pomocy: --retry — opcja z dotychczasowego skilla curl
+# opcja-spoza-pomocy: --retry-delay — opcja z dotychczasowego skilla curl
+# opcja-spoza-pomocy: --max-time — opcja z dotychczasowego skilla curl
+```
+
+## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| połączenie odrzucone na port ≠ 80/443 | pośrednik przepuszcza tylko 80/443 | użyj HTTPS; do SSH/innych portów — inne rozwiązanie (skille `ssh`) |
-| `curl: (60) SSL certificate problem` | zły/self-signed certyfikat | NIE używaj `-k` w produkcji; napraw certyfikat/CA; `-k` tylko do testu lokalnego |
-| token widoczny w historii/logach | poświadczenie w URL | `-H "Authorization: Bearer $TOKEN"` ze zmiennej; `--netrc` |
-| `-w '%{http_code}'` nie działa jak w skrypcie | mylony format/brak `-o /dev/null` | `curl -s -o /dev/null -w '%{http_code}\n' URL` |
-| $? = 0 mimo kodu HTTP 404/500 | curl domyślnie NIE traktuje 4xx/5xx jak błąd | `-f`/`--fail` (kod ≠ 0 dla 4xx/5xx); albo sprawdzaj `%{http_code}` |
-| przerwane pobieranie od zera | brak wznawiania | `-C -` (kontynuuj); `--retry N` dla przejściowych błędów |
-| POST wysyła złe dane | zły `Content-Type`/format | `--json '{...}'` (ustawia nagłówki) albo `-H 'Content-Type: application/json' -d @plik` |
-| `Permission denied`/`-O` w `~` | zapis do `~` (0750) | `-o "$TMPDIR/..."`; uruchamiaj z `$TMPDIR` |
+| kod wyjścia 0 mimo 404 lub 500 | brak `-f` | `-f` albo `--fail-with-body`; sprawdzaj `%{http_code}` |
+| w odpowiedzi tylko 301 lub 302 i pusta treść | brak `-L` | `-L` |
+| token widoczny w liście procesów | `-H 'Authorization: …'` w argumentach | `-H @plik` z prawami 0600 |
+| token w historii i logach | poświadczenie w URL | nagłówek ze zmiennej lub `--netrc` |
+| `curl: (60) SSL certificate problem` | zły lub samopodpisany certyfikat | napraw certyfikat; `-k` tylko do testu lokalnego |
+| `curl: (6) Could not resolve host` | brak pośrednika w sesji bez sieci | uruchom przez `run_program` |
+| odmowa 403 dla `127.0.0.1` lub sieci prywatnej | granica piaskownicy | zamierzone; użyj adresu publicznego |
+| wznowienie kończy się kodem 33 | serwer nie wspiera zakresów | pobierz od nowa |
+| zawieszone żądanie zjada budżet zadania | brak limitu czasu | `--max-time`, `--connect-timeout` |
+| POST wysyła złe dane | zły `Content-Type` | `--json` albo `-H 'Content-Type: …'` |
 
-## 9. Checklista
+### 7.1. Scenariusze zleceń
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; pobrania do `$TMPDIR`/potoku, nie do `~`.
-2. Sieć: HTTP(S) 80/443 działa przez pośrednika; inne porty/SSH — nie.
-3. Poświadczenia w nagłówku ze zmiennej (`-H "Authorization: Bearer $TOKEN"`), nie w URL.
-4. Diagnostyka: `-sS` (cicho + błędy), `-I` (nagłówki), `-w '%{http_code} %{time_total}s\n'`.
-5. Bramka w skrypcie: `-f`/`--fail` (kod ≠ 0 dla 4xx/5xx) — curl domyślnie tego nie robi.
-6. POST JSON: `--json '{...}'` (ustawia nagłówki) albo `-d @plik.json` + `Content-Type`.
-7. Duże/niepewne pobrania: `--retry`, `-C -` (wznawianie), `-m` (timeout).
-8. NIE `-k` w produkcji (obchodzi weryfikację certyfikatu); tylko test lokalny.
-9. Rekurencyjne pobieranie całej strony → `wget`, nie curl (jedno żądanie).
-10. Weryfikacja: `%{http_code}`, `jq` na odpowiedzi JSON, rozmiar pobranego pliku.
+| Zlecenie | Polecenie |
+|---|---|
+| „sprawdź, czy strona odpowiada i jak szybko” | `curl -sS -o /dev/null -w '%{http_code} %{time_total}s\n' URL` |
+| „pobierz plik i zapisz pod nazwą” | `curl -fsSL -o "$TMPDIR/nazwa" URL` |
+| „wywołaj API i wyciągnij pole” | `curl -fsS URL \| jq -r '.pole'` |
+| „wyślij JSON do API z tokenem” | `curl -fsS --json @ciało.json -H @naglowki.txt URL` |
+| „pokaż nagłówki odpowiedzi” | `curl -sSI URL` |
+| „dokąd prowadzi przekierowanie” | `curl -sS -o /dev/null -w '%{url_effective}\n' -L URL` |
+| „pobierz niestabilny plik” | `curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o plik URL` |
+| „zaloguj się i pobierz stronę” | `curl -c ciasteczka.txt …`, potem `curl -b ciasteczka.txt …` |
 
-## 10. Ścieżka nauki
+### 7.2. Procedura diagnozy błędu połączenia
 
-1. **Podstawa i metryki.** `curl -sS URL`, `-I` (nagłówki), `-w '%{http_code} %{time_total}s\n' -o
-   /dev/null` — zweryfikowane (lokalnie i external HTTPS 200). Poznaj, że curl to JEDNO żądanie.
-2. **Kody i błędy.** `-f`/`--fail`: curl domyślnie zwraca 0 mimo 404/500 — kluczowe dla bramki w skrypcie.
-3. **API i POST.** `--json`/`-d`, nagłówki `-H`, uwierzytelnianie `-u`/Bearer; `| jq` na odpowiedź.
-4. **Bezpieczeństwo.** Sekcja 7: poświadczenia w nagłówku ze zmiennej, nie w URL; `-k` tylko lokalnie.
-5. **Niezawodność.** `--retry`, `-C -`, `-m` — dla niestabilnych/dużych pobrań.
-6. **Granice sieci serwera.** Sekcja 7/8: 80/443 działa, SSH/inne porty nie; do zewnętrznych API po
-   HTTPS curl jest właściwy.
-7. **Integracja.** `jq` (JSON), `wget` (rekurencyjne pobieranie), `api-pl` (gotowe polskie API zamiast
-   ręcznego curl), `buf curl` (gRPC). curl to uniwersalny, niskopoziomowy klient jednego żądania.
+1. Odczytaj kod wyjścia `curl` i porównaj z tabelą w `references/opcje-i-kody-wyjscia.md`.
+2. Kod 6: brak rozwiązania nazwy. W `run_program` sprawdź, czy zmienne pośrednika są ustawione; poza nim nazwa jest
+   błędna albo DNS nie działa.
+3. Kod 7: zamknięty port lub nieosiągalny host. W `run_program` dozwolone są tylko porty 80 i 443.
+4. Kod 22: serwer zwrócił 4xx lub 5xx. Dodaj `--fail-with-body`, żeby zobaczyć treść błędu.
+5. Kod 28: limit czasu. Zwiększ `--max-time` albo sprawdź, czy serwer odpowiada (`-I`).
+6. Kod 33: serwer nie obsługuje wznawiania; pobierz od nowa bez `-C -`.
+7. Kod 60: problem z certyfikatem. Napraw certyfikat; `-k` wyłącznie do testu lokalnego.
+8. Odmowa 403 od pośrednika: adres jest niepubliczny; to granica piaskownicy, nie błąd do naprawienia.
 
-> Zweryfikowano na serwerze (curl 8.18.0): żądanie lokalne (`http://127.0.0.1:PORT` → kod 200, `time_total` ~0,0016 s), `-I` (nagłówki), oraz zewnętrzne `https://example.com` → kod 200 (sieć przez pośrednika na 443 działa). POST do prostego serwera testowego zwrócił 501 (serwer nie obsługuje metody) — dowód, że `-w "%{http_code}"` wiernie raportuje kod, także błędny.
+### 7.3. Czego nie robić
 
-## 11. Licencja
+- Nie używaj `-k` jako obejścia błędu certyfikatu na zasobie, którego tożsamości nie możesz zweryfikować.
+- Nie wpisuj tokenów ani haseł do URL.
+- Nie zostawiaj `curl` bez `--max-time` w skrypcie uruchamianym w `run_program`.
+- Nie zapisuj pobrań w katalogu domowym ani w `/danaco/programy`.
+- Nie polegaj na kodzie wyjścia 0 bez `-f` jako dowodzie, że pobrano właściwe dane.
+- Nie zastępuj `wget -r` pętlą `curl` do pobierania całych witryn.
+- Nie oczekuj, że `curl` połączy się z usługami serwera przez pośrednika: są niepubliczne.
+- Nie zostawiaj plików z odpowiedziami zawierającymi dane poufne poza `$TMPDIR`.
+- Nie ustawiaj `--retry` na deterministycznie błędnym endpoincie: marnuje czas bez poprawy wyniku.
+- Nie ukrywaj błędów opcją `-s` bez `-S` w skryptach, w których błąd ma być widoczny.
 
-curl: **licencja curl** (permisywna, styl MIT/ISC, bez ograniczeń komercyjnych). wget: **GNU
-GPLv3+**. Oba wolne od ograniczeń użycia wewnętrznego/komercyjnego, brak modeli, brak
-komponentów o licencji niekomercyjnej.
+### 7.4. Pytania, które padają najczęściej
+
+**Dlaczego `curl` w `run_program` nie widzi mojego localhosta?**
+Pośrednik odrzuca adresy niepubliczne (403). To zamierzona granica piaskownicy.
+
+**Czy muszę podawać `--proxy`?**
+Nie. `run_program` ustawia zmienne pośrednika, a `curl` czyta je sam.
+
+**Jak sprawdzić kod HTTP, a nie tylko kod wyjścia?**
+`-w '%{http_code}'` z `-o /dev/null`. Albo `-f`, który zamienia 4xx i 5xx w kod wyjścia 22.
+
+**Jak wysłać JSON?**
+`--json` ustawia nagłówki. Alternatywa: `-H 'Content-Type: application/json' -d '{…}'` albo `-d @plik.json`.
+
+**Jak pobrać plik, który ma w URL dziwną nazwę?**
+`-o nazwa` z własną nazwą; `-O` użyje nazwy z URL.
+
+**Czy `curl` zapamięta sesję?**
+Tylko z plikiem ciasteczek: `-c` zapisuje, `-b` odczytuje.
+
+## 8. Weryfikacja wyniku
+
+1. Sprawdzaj parę: kod wyjścia programu i kod HTTP z `-w '%{http_code}'`. Kod 0 bez `-f` oznacza tylko udane
+   połączenie.
+2. Po pobraniu sprawdź plik: rozmiar niezerowy, typ (`file`, `magick identify`, `mediainfo`).
+3. Odpowiedź JSON przepuść przez `jq`; błąd parsowania oznacza, że przyszła strona błędu.
+4. W skryptach używaj `-fsS`, `--max-time` i `--retry` świadomie.
+5. Nie zostawiaj tokenów w historii, plikach wynikowych ani logach.
+6. Pobrania kieruj do `$TMPDIR` lub potoku, nigdy do katalogu domowego.
+
+## 9. Łączenie z innymi programami
+
+- `jq`: standardowy łańcuch API REST (pobierz JSON, wyciągnij pole, dalej do raportu).
+- `wget`: rekurencyjne pobieranie i `--spider` do sprawdzenia istnienia adresu kodem wyjścia.
+- `lychee`: sprawdzanie wielu linków naraz zamiast pętli `curl`.
+- `file`, `magick identify`, `mediainfo`: kontrola pobranego pliku.
+- `api-pl`: gotowe polskie API urzędowe zamiast ręcznego `curl`.
+- `hurl`: testy API z asercjami.
+
+## 10. Licencja programu
+
+`curl`: licencja curl, permisywna (typu MIT i ISC), bez ograniczeń komercyjnych. Brak modeli i komponentów o licencji
+niekomercyjnej. Licencja nie obejmuje pobieranych danych, które mają własne warunki.
+
+## 11. Pliki paczki
+
+- `references/opcje-i-kody-wyjscia.md` — sięgnij przy doborze opcji do zadania, przygotowaniu raportu `-w` i rozpoznawaniu przyczyny po kodzie wyjścia.
+- `references/siec-i-bezpieczenstwo.md` — sięgnij, gdy `curl` w `run_program` nie łączy się z adresem, przy zapisie plików, poświadczeniach, TLS i ciasteczkach.
+- `scripts/serwer-testowy.py` — lokalny serwer HTTP z odpowiedziami do ćwiczeń z `curl`; używany w przepisach.
+- `scripts/serwer-testowy.sh` — wczytywany jednym poleceniem; uruchamia serwer w tle, ustawia `URL` i zatrzymuje serwer przy wyjściu.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `curl` · danaco-id-0261 · plik `SKILL.md`
