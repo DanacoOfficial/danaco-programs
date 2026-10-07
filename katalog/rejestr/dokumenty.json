@@ -1963,7 +1963,7 @@
       "proba": "synonimy szybki --json >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slowo",
+      "skill": "synonimy",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Synonimy polskie z trzech słowników, odmienione do formy słowa z tekstu, z częstością i rejestrem.",
       "opis_szczegolowy": "Do czego: Synonimy PL ze Słowosieci 4.2, Wikisłownika i tezaurusa OpenOffice naraz, odmienione do formy słowa z tekstu (szybkiego → błyskawicznego), z częstością, rejestrem (pot., książk.) i emocją.\nKiedy używać: zamiennik powtarzającego się słowa w tekście reklamowym; mocniejsze lub częstsze słowo zamiast ogólnika; konkretniejsze słowa (węższe) zamiast „oferta”, „rozwiązanie”; antonimy do kontrastu w haśle.\nWejście: słowo (dowolna forma) albo fraza. Wyjście: tekst albo JSON (--json).\nWywołanie (przykład): synonimy szybkiego --limit 8   # synonimy w formie D. lp.; synonimy oferta --wezsze; synonimy tani --bez-rejestru \"książk.,daw.\"\nTest działania: `synonimy szybki --json >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: Morfeusz 2, Słowosieć 4.2, Wikisłownik, mythes-pl, wordfreq.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slowo” — /danaco/programy/katalog/skille/copy-slowo/SKILL.md.",
