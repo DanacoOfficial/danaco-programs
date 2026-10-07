@@ -1,352 +1,456 @@
 ---
 name: aubio
-description: "Analiza dźwięku niskiego poziomu — wykrywanie początków dźwięków (onset), tempo i uderzenia (beat/tempo), wysokość dźwięku (pitch, z konwersją Hz/MIDI/cent), transkrypcja prostych melodii do nut MIDI (notes), wykrywanie cichych/głośnych fragmentów (quiet), współczynniki MFCC do dalszej klasyfikacji dźwięku oraz cięcie pliku audio dokładnie w wykrytych punktach (aubiocut). Sięgaj po ten skill przy montażu wideo/muzyki \"na rytm\" (cięcia zsynchronizowane z beatem), przy analizie tempa utworu przed doborem podkładu, przy prostej transkrypcji melodii monofonicznej, albo gdy inne narzędzie (np. `melt`/`ffmpeg9`) potrzebuje gotowej listy znaczników czasu wygenerowanej z analizy audio. Nie mylić z `demucs` (rozdzielanie na ścieżki: wokal/bas/perkusja — inny cel) ani z `librosa` w środowisku `python-dzwiek` (biblioteka programistyczna o szerszym zakresie, gdy potrzeba więcej niż gotowe polecenia CLI)."
+description: "aubio analizuje dźwięk na niskim poziomie: wykrywa początki dźwięków (onset), tempo w BPM i uderzenia (beat), wysokość dźwięku w Hz, MIDI lub centach, transkrybuje proste melodie jednogłosowe do nut, znajduje przejścia cisza-hałas i liczy współczynniki MFCC, a aubiocut tnie plik w wykrytych punktach. Sięgaj po ten skill przy zleceniach: tempo BPM utworu, momenty uderzeń do cięć montażu w rytm muzyki, dobór podkładu do tempa materiału, wysokość dźwięku, prosta transkrypcja melodii, lista znaczników czasu z analizy audio. Wszystko liczy lokalnie na procesorze w ułamku sekundy. Rozdzielanie na wokal, bas i perkusję to demucs, analiza w kodzie Pythona razem z miksem to python-dzwiek, opis stylu i tonacji utworu to acestep-ace-understand."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program aubio: GPL-3.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie aubio; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0482
+  program: aubio
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "0.4.9 (apt aubio-tools)"
 ---
 
-# aubio — analiza dźwięku: onset, tempo, pitch, notes, quiet, mfcc, cut
+# aubio — onset, tempo, uderzenia, wysokość dźwięku i cięcie w rytm
 
-## 1. Do czego to służy i kiedy sięgać
+## 1. Do czego służy i kiedy go użyć
 
-**Skala tego skilla**: `aubio` to celowo mały, gęsty skill — sam program ma wąski, dobrze
-zdefiniowany zakres (analiza sygnału, nie generowanie/edycja dźwięku), więc głębia tego dokumentu
-pochodzi z dokładnego przetestowania **każdej** z ośmiu analiz na materiale o znanych z góry
-właściwościach, nie z sztucznego mnożenia liczby przykładów na tej samej funkcji.
+`aubio` to zestaw małych analiz sygnału audio. Każda to osobny, szybki algorytm, a nie model uczenia maszynowego, więc
+działa na procesorze w ułamku sekundy i daje liczby gotowe do dalszego przetwarzania: znaczniki czasu, herce, numery MIDI.
+Program analizuje dźwięk, ale go nie generuje ani nie przetwarza. Wyjątkiem jest `aubiocut`, który fizycznie tnie plik.
 
-`aubio` to mały, wyspecjalizowany zestaw analiz sygnału audio, dostępny na dwa sposoby na tym
-serwerze: jako **jedno polecenie z podkomendami** (`aubio onset|pitch|beat|tempo|notes|mfcc|
-melbands|quiet|cut`, interfejs Python nad biblioteką `libaubio`) oraz jako **osobne, starsze
-binaria** (`aubioonset`, `aubiopitch`, `aubiotrack`, `aubioquiet`, `aubionotes`, `aubiocut`,
-`aubiomfcc`) z nieco inną, własną składnią flag — oba źródła tej samej analizy, ten skill koncentruje
-się na nowszym, ujednoliconym `aubio <podkomenda>`, z wyjątkiem cięcia plików (`aubiocut` — sekcja 3
-wyjaśnia dlaczego).
+Użyj `aubio`, gdy zlecenie brzmi:
 
-**Mocne strony**: każda z ośmiu analiz to osobny, mały, szybki algorytm (nie ciężki model AI) —
-działają w czasie rzeczywistym nawet na CPU, dają liczbowy, precyzyjny wynik (znaczniki czasu, Hz,
-numery MIDI) gotowy do dalszego przetwarzania programowego, bez potrzeby interpretacji wzrokowej
-wykresu. To narzędzie **analityczne**, nie generujące/przetwarzające dźwięk — wynik to zawsze liczby/
-znaczniki czasu (z wyjątkiem `aubiocut`, które fizycznie tnie plik).
+- jakie jest tempo (BPM) tego utworu;
+- gdzie wypadają uderzenia do cięć montażu wideo w rytm muzyki;
+- jaką tempo ma podkład, który pasuje do materiału klienta;
+- jaka jest wysokość dźwięku (Hz, nuta MIDI);
+- zapisz prostą melodię jednogłosową jako nuty;
+- znajdź moment przejścia z ciszy do dźwięku albo pociętą ścieżkę na wycinki w punktach wykrycia;
+- policz cechy MFCC do porównania barwy dźwięku.
 
-**Dwie rodziny poleceń, jeden silnik**: warto rozumieć, że `aubio <podkomenda>` (nowszy interfejs
-Python) i starsze binaria (`aubioonset`, `aubiopitch`, `aubiotrack`, `aubioquiet`, `aubionotes`,
-`aubiomfcc`, `aubiocut`) to **ten sam** silnik analizy `libaubio` w C, tylko z dwiema różnymi
-powłokami wiersza poleceń rozwijanymi w różnym czasie — dają identyczne wyniki liczbowe dla tych
-samych parametrów, różnią się wyłącznie składnią flag. Ten skill dokumentuje nowszy, spójniejszy
-interfejs `aubio <podkomenda>` jako główny, z wyjątkiem `aubiocut` (sekcja 3) — ale napotkanie
-starszej nazwy binarki w istniejącym skrypcie/dokumentacji zewnętrznej nie oznacza innego programu,
-tylko inny "dialekt" wywołania tego samego algorytmu.
+## 2. Kiedy inny program
 
-## 2. Kiedy NIE używać i czym zastąpić
+| Potrzeba | Program |
+|---|---|
+| rozdzielenie nagrania na wokal, bas, perkusję | `demucs` |
+| analiza w kodzie Pythona razem z miksem (librosa, beat_this) | `python-dzwiek` |
+| opis stylu i tonacji utworu | `acestep-ace-understand` |
+| automatyczne wycinanie ciszy z nagrania | `auto-editor` |
+| konwersja i obróbka plików audio | `sox`, `ffmpeg` |
+| transkrypcja muzyki wielogłosowej | poza zakresem `aubio` (`notes` działa tylko jednogłosowo) |
 
-- **Rozdzielenie nagrania na wokal/bas/perkusję/resztę** → `demucs` — zupełnie inny cel (separacja
-  źródeł, nie analiza cech pojedynczego sygnału).
-- **Transkrypcja melodii polifonicznej** (wiele nut naraz, akordy) → `aubio notes` obsługuje tylko
-  materiał **monofoniczny** (jedna nuta na raz, jak w przepisie 7); akordy/polifonia wymagają
-  poważniejszych modeli transkrypcji (poza zakresem tego narzędzia).
-- **Rozpoznawanie mowy/muzyki jako gatunku/treści** → to zadanie dla modeli klasyfikacji (np. przez
-  cechy MFCC z `aubio mfcc` jako **wejście** do własnego klasyfikatora w `python-dzwiek`, nie coś,
-  co `aubio` robi samo z siebie).
-- **Precyzyjne strojenie instrumentu w czasie rzeczywistym** → `aubio pitch` daje surowe dane, ale
-  nie ma trybu interaktywnego/wizualnego stroika — do tego dedykowane narzędzia poza tym rejestrem.
-- **Potrzebna biblioteka programistyczna z większą kontrolą** (własne okna analizy, łączenie z innymi
-  przekształceniami) → `librosa` w środowisku `python-dzwiek` (`/danaco/programy/dzwiek/python-dzwiek/srodowisko/
-  bin/python`) daje pełny dostęp programistyczny; `aubio` CLI to gotowe polecenia na typowe pytania,
-  nie framework.
+## 3. Instalacja, ścieżki i wersje
 
-## 3. Uruchamianie na serwerze Nexusa
+| Element | Wartość |
+|---|---|
+| polecenie | `/danaco/programy/bin/aubio` |
+| wersja | 0.4.9 (apt aubio-tools) |
+| polecenia pakietu | `aubiocut`, `aubiomfcc`, `aubionotes`, `aubioonset`, `aubiopitch`, `aubioquiet`, `aubiotrack` |
+| wejście | WAV zawsze; inne formaty najpierw zamień na WAV |
+| praca | lokalnie na procesorze, bez sieci i bez modeli AI |
 
-Wszystkie podkomendy `aubio` oraz `aubiocut` są zwykłymi poleceniami CLI w `PATH` przez pakiet
-systemowy (`/usr/bin`) — nie potrzeba żadnego środowiska Pythona domeny (`srodowiska/dzwiek` itp.) do
-samego wywołania, mimo że `aubio` jest wewnętrznie napisane w Pythonie z rozszerzeniem C.
+Pakiet ma dwa interfejsy tego samego silnika: nowszy `aubio PODKOMENDA` i starsze osobne programy z własną składnią flag.
+Ten skill opisuje nowszy. Wyjątek to cięcie plików: robi je wyłącznie `aubiocut`.
 
-| Polecenie | Ścieżka | Wersja potwierdzona |
+## 4. Podkomendy w skrócie
+
+| Podkomenda | Wynik |
+|---|---|
+| `aubio onset PLIK` | znaczniki początków dźwięków w sekundach, po jednym w wierszu |
+| `aubio tempo PLIK` | jedna liczba, na przykład `120.74 bpm (uncertain)` |
+| `aubio beat PLIK` | znaczniki uderzeń; pierwsze sekundy mogą ich nie mieć (rozruch) |
+| `aubio pitch PLIK` | czas i wysokość dźwięku w kolejnych ramkach |
+| `aubio notes PLIK` | nuty jednogłosowe: numer MIDI, początek, koniec |
+| `aubio quiet PLIK` | znacznik `NOISY: CZAS` przy przejściu z ciszy do dźwięku |
+| `aubio mfcc PLIK` | 13 współczynników MFCC na ramkę |
+| `aubio melbands PLIK` | 40 energii w pasmach melowych na ramkę |
+| `aubiocut -c -i PLIK -o KATALOG` | wycinki zapisane do plików |
+
+Plik można podać po `-i` albo jako argument pozycyjny, oba sposoby działają tak samo. Pełne opcje, metody i format wyjścia:
+`references/opcje-podkomend.md`.
+
+## 5. Najważniejsze opcje
+
+| Opcja | Podkomendy | Znaczenie |
 |---|---|---|
-| `aubio` | `/danaco/programy/bin/aubio` | 0.4.9 |
-| `aubiocut` | `/danaco/programy/bin/aubiocut` | ta sama biblioteka `libaubio` 0.4.9 |
+| `-m`, `--method` | onset, pitch | metoda algorytmu (domyślna na początek) |
+| `-t`, `--threshold` | onset, aubiocut | czułość; niższy próg daje więcej wykryć |
+| `-s`, `--silence` | onset, quiet | próg ciszy w dB |
+| `-u`, `--pitch-unit` | pitch | `Hz`, `midi`, `bin`, `cent` |
+| `-O` | aubiocut | metoda onsetu (odpowiednik `-m` w `aubio onset`) |
+| `-c`, `--cut` | aubiocut | zapisuje wycinki; bez niej tylko wypisuje znaczniki |
 
-**Dlaczego `aubiocut`, a nie `aubio cut`**: podkomenda `aubio cut` w tej wersji istnieje tylko do
-**wykrywania** punktów cięcia (te same dane co `aubio onset`) — **fizyczne cięcie pliku** na osobne
-pliki `.wav` robi wyłącznie starszy, osobny program `aubiocut`, z **własną** składnią flag (`-O`
-zamiast `-m` dla metody, `-c`/`--cut` jako przełącznik zapisu — sekcja 6, krytyczna pułapka
-potwierdzona testem). Traktuj `aubiocut` jako naturalne dopełnienie `aubio onset`/`aubio beat`, nie
-jako coś niezależnego.
+## 6. Procedura: tempo i uderzenia pod montaż w rytm
 
-Wszystko działa lokalnie na CPU, bez sieci, bez modeli AI (algorytmy sygnałowe, nie uczenie
-maszynowe) — każda analiza pliku kilkusekundowego zamyka się poniżej sekundy. Wejście: dowolny format
-odczytywany przez `libsndfile`/`ffmpeg` pod spodem (WAV bezpiecznie zawsze, dla innych formatów
-sprawdź, czy `aubio` sam poradzi sobie z dekodowaniem, czy najpierw potrzeba `ffmpeg9 -i wejscie.mp3
--ar 44100 wejscie.wav`).
+1. Zamień ścieżkę dźwiękową na WAV, jeśli jest w innym formacie.
+2. Zbierz uderzenia z pełnego utworu: `aubio beat utwor.wav > uderzenia.txt`. Krótki fragment daje niepewny wynik.
+3. Policz tempo z mediany odstępów: `python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt`. Sprawdź pomyłkę o czynnik 2.
+4. Zrób kontrolę odsłuchową: `python-dzwiek $SKILL_DIR/scripts/klik.py utwor.wav uderzenia.txt kontrola.wav`.
+5. Wyznacz odcinki cięć: `python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py uderzenia.txt`.
+6. Przekaż odcinki programowi do montażu wideo.
+7. W raporcie podaj tempo, liczbę uderzeń, rozrzut odstępów i wynik odsłuchu.
 
-## 4. Przegląd opcji istotnych w praktyce
+Do cięć montażowych bierz uderzenia (`beat`), nie onsety. Onsety reagują na każdy dźwięk, także na hi-hat.
 
-Wspólne dla większości podkomend `aubio <cmd>`: `-i`/`--input PLIK` (albo plik jako argument
-pozycyjny — oba działają identycznie), `-r`/`--samplerate CZĘSTOTLIWOŚĆ` (wymuszenie innej
-częstotliwości próbkowania niż natywna pliku), `-H`/`--hopsize`/`-B`/`--bufsize` (rozmiar okna
-analizy — mniejszy hopsize = więcej punktów danych, wolniej), `-T`/`--time-format
-samples|ms|seconds` (jednostka znaczników czasu na wyjściu, domyślnie sekundy).
+## 7. Przepisy
 
-**`onset`**: `-m`/`--method default|energy|hfc|complex|phase|specdiff|kl|mkl|specflux` (algorytm
-wykrywania nowości sygnału — różne metody lepiej pasują do różnych typów materiału: `hfc` dobre do
-perkusji/uderzeń, `complex`/`phase` do materiału tonalnego), `-t`/`--threshold` (czułość — niższy próg
-= więcej wykryć, także fałszywych), `-s`/`--silence` (próg ciszy w dB poniżej którego nic nie jest
-wykrywane), `-M`/`--minioi` (minimalny odstęp między kolejnymi wykryciami — filtr przeciw
-"drganiom").
+Przepisy uruchamiane tworzą materiał testowy skryptem `scripts/material-testowy.sh` (programem `sox`): osiem kliknięć co 0,5 s,
+ton 440 Hz, trzy nuty C4-E4-G4 i plik z sekundą ciszy oraz sekundą głośnego dźwięku. Wartości oczekiwane pochodzą z prób na serwerze
+z 28 września 2026 (aubio 0.4.9).
 
-**`pitch`**: `-m default|yinfft|yin|mcomb|fcomb|schmitt` (algorytm estymacji wysokości), `-u`/
-`--pitch-unit Hz|midi|bin|cent` (jednostka wyniku — `midi` wygodne do dalszej pracy nutowej, `Hz`
-do raportu dla człowieka).
+**Przepis 1. Wersja programu**
 
-**`notes`**: bez własnych flag metody — łączy wewnętrznie detekcję onsetów i wysokości, wynik to
-trójki `[numer_MIDI, czas_początku, czas_końca]` per wykryta nuta.
-
-**`quiet`**: `-s`/`--silence PRÓG_DB` — jedyny naprawdę istotny parametr; wynik to znacznik `NOISY:
-CZAS` przy pierwszym przejściu z ciszy do dźwięku powyżej progu (kalibracja progu — przepis 10).
-
-**`aubiocut`**: `-O`/`--onset-method` (jak `-m` w `aubio onset`, ale inna nazwa flagi!), `-t`/
-`--threshold`, `-o`/`--output KATALOG` (gdzie zapisać wycinki), **`-c`/`--cut`** (patrz krytyczna
-pułapka, sekcja 6 — bez tej flagi program tylko **wypisuje** znaczniki, nic nie zapisuje),
-`-b`/`--beat` (tnij wg lokalizacji uderzeń zamiast onsetów), `--cut-every-nslices`/
-`--cut-until-nslices` (grupowanie kilku wykryć w jeden większy wycinek zamiast ciąć na każdym).
-
-### 4.1 Dobór metody — krótki przewodnik decyzyjny
-
-Bez dostępu do dokumentacji akademickiej każdej metody, praktyczna reguła sprawdzona w tej partii:
-zacznij zawsze od metody **domyślnej** (`default` dla `onset`/`pitch`) — w testach (przepisy 6–7) dała
-czystszy, szybciej stabilizujący się wynik niż `yin` na prostym materiale tonalnym. Sięgaj po
-alternatywy dopiero gdy domyślna zawodzi na **konkretnym** materiale: `hfc` (high frequency content)
-dla materiału perkusyjnego/uderzeniowego o wyraźnych atakach (werble, klaśnięcia) — reaguje mocniej na
-nagłe zmiany energii w wysokich częstotliwościach; `complex`/`phase` dla materiału tonalnego/melodycznego,
-gdzie zmiany fazy sygnału niosą więcej informacji o nowym zdarzeniu niż sama energia; `specflux`/`kl`/
-`mkl` dla materiału o złożonym widmie (miks wielu instrumentów), gdzie liczy się zmiana **kształtu**
-widma, nie tylko jego głośności. Dla `pitch`: `yinfft` (wariant YIN liczony w dziedzinie
-częstotliwości) bywa szybszy obliczeniowo niż klasyczny `yin` przy zachowaniu podobnej dokładności —
-dobry pierwszy wybór **zamiast** `yin`, jeśli domyślna metoda nie satysfakcjonuje; `mcomb`/`fcomb`
-(grzebieniowe) i `schmitt` (prosty detektor przejść przez zero) to specjalizowane warianty dla
-konkretnych typów sygnału (niska częstotliwość podstawowa, sygnały o bardzo regularnym kształcie fali)
-— testuj je dopiero, gdy żadna z powyższych nie daje sensownego wyniku na Twoim materiale.
-
-## 5. Przepisy krok po kroku (przetestowane na ns341156, 2026-09-28)
-
-Materiał testowy w pełni syntetyczny (`sox`), odtwarzalny skryptem `proby/przygotowanie-materialu.sh`:
-`klikniecia.wav` (8 kliknięć co ~0,5 s = 120 BPM), `ton440.wav` (czysty ton 440 Hz/A4, 2 s),
-`melodia.wav` (C4-E4-G4, po 0,3 s każda), `cichy_glosny.wav` (1 s cicho + 1 s głośno). Pełny log w
-`proby/log-przebieg.txt`.
-
-**1. Wersja**
-```bash
+```bash przepis
 aubio --version
+# oczekiwane: aubio version 0.4.9
 ```
-Wynik: `aubio version 0.4.9`.
 
-**2. Wykrywanie początków dźwięków**
-```bash
+**Przepis 2. Materiał testowy powstaje skryptem**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh
+for plik in klikniecia ton440 melodia cichy_glosny; do test -s "$plik.wav" && echo "ok-$plik"; done
+# oczekiwane: ok-klikniecia
+# oczekiwane: ok-ton440
+# oczekiwane: ok-melodia
+# oczekiwane: ok-cichy_glosny
+```
+
+**Przepis 3. Początki dźwięków**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio onset klikniecia.wav
+# oczekiwane: 0.492336
+# oczekiwane: 3.493401
 ```
-Wynik: 8 znaczników czasu (`0.000000` … `3.493401`) — dokładnie tyle, ile kliknięć zaprojektowano w
-pliku, w odstępach bliskich 0,5 s.
 
-**3. Ta sama analiza, inna metoda i próg**
-```bash
+Plik ma osiem kliknięć, a wynik osiem znaczników w odstępach około 0,5 s.
+
+**Przepis 4. Ta sama analiza inną metodą i progiem**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio onset -m hfc -t 0.3 klikniecia.wav
+# oczekiwane: 0.492109
+# oczekiwane: 3.493175
 ```
-Wynik: te same 8 zdarzeń, znikomo inne znaczniki czasu (`0.492109` zamiast `0.492336`) — wybór metody
-wpływa na precyzję, nie tylko na liczbę wykryć.
 
-**4. Tempo**
-```bash
+**Przepis 5. Tempo**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio tempo klikniecia.wav
+aubio tempo -i klikniecia.wav
+# oczekiwane: 120.7
+# oczekiwane: bpm
 ```
-Wynik: `120.74 bpm (uncertain)` — zaprojektowane tempo to dokładnie 120 BPM (8 kliknięć / 4 s × 60),
-trafione niemal idealnie; etykieta `(uncertain)` to uczciwa informacja o pewności estymacji na
-krótkim materiale, nie błąd.
 
-**5. Lokalizacja uderzeń**
-```bash
+Zaprojektowane tempo to 120 BPM (osiem kliknięć w czterech sekundach). Napis `(uncertain)` oznacza niską pewność estymacji
+na krótkim materiale, a nie błąd.
+
+**Przepis 6. Uderzenia i faza rozruchu**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio beat klikniecia.wav
+# oczekiwane: 1.508458
+# oczekiwane: 3.496190
 ```
-Wynik: tylko 5 znaczników, zaczynając od `1.508458` — algorytm śledzenia potrzebuje "rozpędzenia się"
-na kilku pierwszych cyklach; na 4-sekundowym materiale pierwsza ok. 1,5 s to faza kalibracji, nie
-pominięcie danych.
 
-**6. Wysokość dźwięku — zbieżność metody domyślnej**
-```bash
+Pierwszy znacznik pojawia się po około 1,5 s: algorytm śledzenia potrzebuje kilku cykli na rozruch.
+
+**Przepis 7. Wysokość dźwięku, metoda domyślna**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio pitch ton440.wav
+# oczekiwane: 463.751678
+# oczekiwane: 440.760803
 ```
-Wynik: start `463.75 Hz` → stabilizacja `440.76 Hz` po ok. 40 ms (naturalny czas potrzebny
-algorytmowi na "zobaczenie" pełnego okresu fali od ataku dźwięku).
 
-**7. Wysokość dźwięku — metoda yin, porównanie**
-```bash
+**Przepis 8. Wysokość dźwięku, metoda yin i wartość odstająca**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio pitch -m yin ton440.wav
+# oczekiwane: 88200.000000
+# oczekiwane: 441.804871
 ```
-Wynik: znacznie mniej stabilny start — `57.46`, `86.22`, `172.60`, następnie **`88200.000000`**
-(dokładnie częstotliwość próbkowania pliku — klasyczny artefakt/sentinel YIN przy braku pewnego
-kandydata w danej ramce), dopiero od ~23 ms stabilne `441.80`→`440.02 Hz`. **Wniosek z bezpośredniego
-porównania**: na tym materiale metoda domyślna zbiegła szybciej i bez wartości odstających — zawsze
-testuj kilka metod na własnym materiale zamiast zakładać, która będzie najlepsza.
 
-**8. Wysokość w jednostkach MIDI**
-```bash
+Wartość 88200 w czwartej ramce to dwukrotność częstotliwości próbkowania pliku (44100 Hz), czyli artefakt metody `yin`
+przy braku pewnego kandydata. Odrzucaj kilka pierwszych ramek.
+
+**Przepis 9. Wysokość dźwięku w jednostkach MIDI**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio pitch -u midi ton440.wav
+# oczekiwane: 69.910187
 ```
-Wynik: stabilizacja ok. `69.07` — MIDI 69 to dokładnie A4/440 Hz, potwierdza poprawność konwersji
-jednostek.
 
-**9. Transkrypcja prostej melodii**
-```bash
+Ton ustabilizował się przy około 69,07, a numer MIDI 69 to A4, czyli 440 Hz.
+
+**Przepis 10. Transkrypcja melodii jednogłosowej**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio notes melodia.wav
+# oczekiwane: 60.000000
+# oczekiwane: 64.000000
+# oczekiwane: 67.000000
 ```
-Wynik: trzy nuty rozpoznane z **dokładnymi** numerami MIDI: `60.0` (C4), `64.0` (E4), `67.0` (G4),
-każda z przedziałem czasu (`0.029025`–`0.342494` itd.) zgodnym z zaprojektowanym plikiem (segmenty po
-0,3 s). Pełna zgodność z projektem materiału.
 
-**10. Wykrywanie przejścia cisza→hałas — kalibracja progu**
-```bash
-aubio quiet -s -20 cichy_glosny.wav   # -> NOISY: 0.998458 (trafione: granica zaprojektowana na 1.0s)
-aubio quiet -s -30 cichy_glosny.wav   # -> NOISY: 0.000000 (prog za lagodny - caly plik "głośny")
+Trzy nuty (C4, E4, G4) rozpoznane z dokładnymi numerami MIDI.
+
+**Przepis 11. Przejście z ciszy do dźwięku, kalibracja progu**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+aubio quiet -s -20 cichy_glosny.wav
+aubio quiet -s -30 cichy_glosny.wav
+# oczekiwane: NOISY: 0.998458
+# oczekiwane: NOISY: 0.000000
 ```
-Wynik: próg `-20` dB poprawnie zlokalizował granicę cichej/głośnej połowy pliku; próg `-30` dB
-(bardziej permisywny) uznał już pierwszą, "cichą" połowę za wystarczająco głośną. Zawsze kalibruj
-`-s` na próbce reprezentatywnej dla realnego materiału, nie ufaj wartości domyślnej bez sprawdzenia.
 
-**11. Współczynniki MFCC**
-```bash
+Próg -20 dB trafił w granicę zaprojektowaną na 1,0 s. Próg -30 dB uznał cały plik za głośny. Próg zawsze kalibruj na materiale
+reprezentatywnym dla zlecenia.
+
+**Przepis 12. Współczynniki MFCC**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio mfcc ton440.wav
+# oczekiwane: -11.94
 ```
-Wynik: 13 współczynników na ramkę (np. `-11.94, 5.40, 0.67, ...`) — wektor cech do dalszego
-przetwarzania (klasyfikacja/porównanie barwy dźwięku w innym narzędziu), nie do bezpośredniej
-interpretacji "na oko".
 
-**12. Cięcie pliku — krytyczna pułapka brakującej flagi `-c`**
-```bash
-aubiocut -i klikniecia.wav -o pociete          # BEZ -c
+**Przepis 13. Energie w pasmach melowych**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+aubio melbands ton440.wav > melbands.txt
+test -s melbands.txt && echo wynik-niepusty
+# oczekiwane: wynik-niepusty
 ```
-Wynik: `found 8 timestamps...` + lista znaczników — **ale katalog `pociete/` pozostaje pusty**, zero
-plików zapisanych, **bez żadnego błędu ani ostrzeżenia**.
-```bash
-aubiocut -c -i klikniecia.wav -o pociete       # Z -c/--cut
+
+**Przepis 14. Cięcie wymaga flagi -c**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+mkdir bez-c z-c
+aubiocut -i klikniecia.wav -o bez-c 2>&1
+echo bez-c=$(find bez-c -name '*.wav' | wc -l)
+aubiocut -c -i klikniecia.wav -o z-c 2>&1
+echo z-c=$(find z-c -name '*.wav' | wc -l)
+# oczekiwane: found 8 timestamps
+# oczekiwane: bez-c=0
+# oczekiwane: created 8 slices
+# oczekiwane: z-c=8
 ```
-Wynik: `found 8 timestamps...`, **`created 8 slices from klikniecia.wav`**, 8 plików
-`klikniecia_0000.000000.wav` … `klikniecia_0003.493175.wav` (nazwane wg oryginału + znacznika czasu)
-poprawnie zapisanych. **Flaga `-c`/`--cut` jest obowiązkowa do fizycznego zapisu** — bez niej program
-działa wyłącznie w trybie podglądu, mimo nazwy sugerującej, że tnie od razu.
 
-**13. Energie w pasmach melowych**
-```bash
-aubio melbands ton440.wav
+Bez `-c` program wypisuje znaczniki i kończy bez błędu, a katalog wyjściowy zostaje pusty. Po cięciu zawsze sprawdzaj pliki na dysku.
+
+**Przepis 15. Pomyłka flagi między interfejsami**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+aubio onset -O hfc klikniecia.wav 2>&1; echo kod=$?
+# oczekiwane: unrecognized arguments
+# oczekiwane: kod=2
 ```
-Wynik: 40 współczynników energii na ramkę, z wyraźnym **szczytem** w pasmach o indeksach 2–5
-(`0.66`, `0.82`, `0.81`, `0.59`) — dokładnie tam, gdzie na skali melowej mieści się energia czystego
-tonu 440 Hz, reszta pasm bliska zeru. `melbands` różni się od `mfcc` tym, że daje **energie surowe**
-per pasmo (łatwiejsze do intuicyjnej interpretacji "gdzie jest energia dźwięku"), podczas gdy `mfcc`
-stosuje dodatkowo transformatę kosinusową (kompresja informacji, mniej intuicyjna, ale standardowa
-jako wejście do klasyfikatorów uczenia maszynowego — obie wartości warto znać, żeby świadomie wybrać właściwą do
-konkretnego dalszego zastosowania, zamiast kopiować jedną z nich bez zastanowienia).
 
-## 5a. Na prawdziwej muzyce — porównanie i decyzje (sprawdzone 02.10.2026)
+Metodę wybiera `-m` w `aubio onset` i `aubio pitch`, a `-O` w `aubiocut`. Błąd obejmuje całą dalszą część polecenia, także nazwę pliku.
 
-Przepisy wyżej używają sygnałów syntetycznych. Na 60-sekundowych fragmentach pięciu utworów
-Kevina MacLeoda (CC BY) porównano tempo z `aubio tempo`, `aubio beat`, essentia
-(`RhythmExtractor2013`) i siecią `beat_this` (skill `python-dzwiek`, przepis 4); F = zgodność
-uderzeń aubio z uderzeniami beat_this (tolerancja 70 ms, 1 = identyczne).
+**Przepis 16. Tempo z mediany odstępów między uderzeniami**
 
-| Utwór (charakter) | beat_this | aubio tempo | aubio beat | essentia | F |
-|---|---|---|---|---|---|
-| Cloud Dancer (pop/elektronika 4/4) | 107,1 | 106,4 | 108,1 | 107,0 | 0,96 |
-| Werq (taneczny) | 125,0 | 125,1 | 126,7 | 125,0 | 0,99 |
-| Spy Groove (funk) | 115,4 | 114,4 | 116,6 | 114,9 | 0,96 |
-| Slow Jam (swing, synkopy) | 142,9 | 147,6 | 152,5 | 150,0 | 0,81 |
-| Feather Waltz (walc 3/4, rubato) | 48,8 | 132,8 | 134,0 | 117,6 | 0,18 |
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+aubio beat klikniecia.wav > uderzenia.txt
+python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt
+# oczekiwane: uderzenia: 5
+# oczekiwane: tempo: 120.6 BPM
+# oczekiwane: sprawdź pomyłkę o czynnik 2: 60.3 lub 241.3 BPM
+```
 
-Wnioski:
-- **Muzyka z wyraźnym rytmem 4/4** — aubio zgadza się z siecią neuronową (F 0,96–0,99, tempo ±1 BPM):
-  wystarczy do montażu na rytm i katalogowania BPM; jest najszybsze (bez modelu).
-- **Swing, synkopy** — rozbieżność 5–10 BPM między metodami; **metrum 3/4, rubato** — każda metoda
-  podała co innego (49, 118, 133). Tempo takiego utworu nie jest „faktem z jednej komendy”.
-- Tempo z mediany odstępów `aubio beat` jest stabilniejsze niż etykieta `aubio tempo` na krótkich
-  fragmentach; liczbę w okolicy 60–80 i 120–160 sprawdzaj pod kątem pomyłki ×2.
+**Przepis 17. Za mało uderzeń, żeby ocenić tempo**
 
-Kontrola odsłuchowa wykrytych uderzeń — nałóż kliknięcia na muzykę i posłuchaj (albo daj
-człowiekowi do odsłuchu):
+```bash przepis
+printf '%s\n' 1.0 2.0 > uderzenia.txt
+python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt 2>&1; echo kod=$?
+# oczekiwane: za mało uderzeń do oceny tempa: 2
+# oczekiwane: kod=1
+```
 
-```bash
+**Przepis 18. Odcinki co drugi znacznik z odcinkiem do końca materiału**
+
+```bash przepis
+printf '%s\n' 0.0 0.5 1.0 1.5 2.0 > znaczniki.txt
+python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py znaczniki.txt --co 2 --dlugosc 3
+# opcja-spoza-pomocy: --co — scripts/odcinki-z-znacznikow.py (argparse, co N-ty znacznik)
+# opcja-spoza-pomocy: --dlugosc — scripts/odcinki-z-znacznikow.py (argparse, długość materiału w sekundach)
+# oczekiwane: 0.000 1.000
+# oczekiwane: 1.000 2.000
+# oczekiwane: 2.000 3.000
+```
+
+**Przepis 19. Znaczniki czasu muszą rosnąć**
+
+```bash przepis
+printf '%s\n' 1.0 0.5 > znaczniki.txt
+python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py znaczniki.txt 2>&1; echo kod=$?
+# oczekiwane: znaczniki czasu muszą rosnąć
+# oczekiwane: kod=1
+```
+
+**Przepis 20. Kliknięcia nałożone na plik do kontroli odsłuchowej**
+
+```bash przepis
+sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
+aubio beat klikniecia.wav > uderzenia.txt
+python-dzwiek $SKILL_DIR/scripts/klik.py klikniecia.wav uderzenia.txt kontrola.wav
+test -s kontrola.wav && echo plik-kontrolny
+# oczekiwane: 5 kliknięć
+# oczekiwane: plik-kontrolny
+```
+
+**Przepis 21. Uderzenia w utworze klienta**
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga pliku utworu klienta, którego nie ma w katalogu przepisu
 aubio beat utwor.wav > uderzenia.txt
-python-dzwiek /danaco/programy/katalog/skille/aubio/references/klik.py utwor.wav uderzenia.txt kontrola.wav
-# 103 kliknięć — kliknięcia mają wypadać na stopie/werblu; „pływające” kliknięcia = złe tempo
+python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt
 ```
 
-Onsety do cięć: na tanecznym utworze `aubio onset` dał 308 zdarzeń/min (każdy dźwięk hi-hatu),
-`-t 0.6` — 259. Do cięć montażowych bierz uderzenia (`beat`) albo początki taktów (beat_this),
-nie onsety; onsety służą do efektów zsynchronizowanych z każdym dźwiękiem.
+## 8. Wzorzec: tempo wielu plików
 
-## 6. Jakość, wydajność, limity, typowe pułapki
+Ilustracja, nie przepis paczki. Każdy plik analizuje się osobno, a wynik zbiera do jednej tabeli:
 
-- **PUŁAPKA KRYTYCZNA POTWIERDZONA TESTEM (przepis 12)**: `aubiocut` bez `-c`/`--cut` **nie zapisuje
-  niczego**, mimo poprawnego raportu liczby wykrytych znaczników i braku komunikatu błędu — łatwa do
-  przeoczenia usterka **własnego** skryptu agenta, nie narzędzia. Zawsze sprawdzaj **zawartość
-  katalogu wyjściowego**, nie tylko kod wyjścia/log tekstowy.
-- **Pułapka niespójnych nazw flag między `aubio <cmd>` a `aubiocut`** (sekcja 4): metoda onsetu to
-  `-m` w `aubio onset`, ale `-O` (wielka litera) w `aubiocut` — łatwa pomyłka przy przełączaniu się
-  między nowszym a starszym interfejsem tego samego narzędzia.
-- **Pułapka artefaktów YIN na krótkich/czystych sygnałach** (przepis 7): wartości odstające takie
-  jak dokładna częstotliwość próbkowania mogą pojawić się w pierwszych ramkach — zawsze odrzucaj/
-  wygładzaj pierwsze kilka wartości pitch-trackingu w dalszym przetwarzaniu, nie bierz pierwszej
-  ramki jako reprezentatywnej.
-- **Pułapka fazy "rozruchu" `aubio beat`** (przepis 5): brak wykryć w pierwszej sekundzie-dwóch
-  krótkiego pliku to normalne zachowanie algorytmu śledzącego, nie błąd/pominięcie danych — na
-  dłuższym, realnym nagraniu ten efekt brzegowy ma proporcjonalnie mniejsze znaczenie.
-- **Wydajność potwierdzona**: każda analiza plików kilkusekundowych — poniżej 1 sekundy, w tym start
-  interpretera Pythona (`aubio` to nakładka Python na `libaubio` w C) — dla wsadowego przetworzenia
-  wielu plików liczy się głównie ten narzut startowy, nie sama analiza; rozważ jeden dłuższy proces
-  zamiast wielu osobnych wywołań przy masowym przetwarzaniu.
-- **Jakość na poziomie studia**: przy montażu "na rytm" (cięcia wideo zsynchronizowane z muzyką) —
-  `aubio beat` na **pełnym** utworze (nie fragmencie), z marginesem czasu na fazę rozruchu algorytmu
-  (przepis 5) uwzględnionym świadomie, a nie zignorowanym; przy wątpliwych wynikach `tempo`/`beat`
-  zawsze sprawdź etykietę `(uncertain)` i rozważ krótszy/dłuższy fragment analizy albo inną metodę.
-- **Limit**: `aubio notes` działa tylko na materiale **monofonicznym** — akordy/wielogłosowość dadzą
-  niewiarygodny wynik (miesza częstotliwości składowe w jedną estymację), nie zgłaszając tego jako
-  ograniczenie w samym wyniku.
+```bash
+for plik in utwory/*.wav; do
+    aubio beat "$plik" > uderzenia.txt
+    printf '%s\t' "$plik"
+    python3 "$SKILL_DIR/scripts/tempo-z-uderzen.py" uderzenia.txt | grep '^tempo:'
+done
+```
 
-- **`aubio tempo`/`beat` → dobór podkładu muzycznego**: przed dobraniem gotowego podkładu z biblioteki
-  `media-zasoby` do materiału klienta o znanym charakterze ruchu/tempa, zmierz tempo istniejącej
-  ścieżki referencyjnej `aubio tempo` zamiast zgadywać "na ucho" — szybkie, obiektywne kryterium
-  doboru.
+Przy masowym przetwarzaniu liczy się narzut startu interpretera Pythona na każde wywołanie, nie sama analiza. Plik poniżej
+kilkunastu sekund daje niepewne tempo, więc takie pliki oznacz w raporcie.
 
-## 7. Łączenie z innymi programami i weryfikacja wyniku
+## 9. Typowe błędy: objaw, przyczyna, naprawa
 
-- **`aubio beat`/`aubiocut -c` → `ffmpeg9`/`melt`**: znaczniki czasu z `aubio beat` jako punkty cięcia
-  w edycji wideo zsynchronizowanej z muzyką (`ffmpeg9 -ss CZAS -to CZAS -i wejscie.mp4 ...` per
-  segment, albo pełna lista do `melt`) — most między analizą audio a montażem wideo bez ręcznego
-  wyszukiwania uderzeń na oko na fali dźwiękowej.
-- **`aubio mfcc` → własny klasyfikator (`python-dzwiek`)**: cechy MFCC jako wejście do prostego
-  porównania podobieństwa brzmienia (odległość euklidesowa między wektorami cech dwóch nagrań) bez
-  trenowania pełnego modelu uczenia maszynowego.
-- **`aubio onset`/`quiet` → `auto-editor`**: `auto-editor` (osobne narzędzie w rejestrze Nexusa) tnie
-  ciszę automatycznie z własną logiką — `aubio quiet`/`aubio onset` dają **surowe** dane do własnej,
-  bardziej precyzyjnej logiki cięcia, gdy domyślne zachowanie `auto-editor` nie pasuje do materiału.
-- **Weryfikacja wyniku dla agenta**: dla `onset`/`beat`/`notes` — licz linie wyjścia i porównaj z
-  oczekiwaną liczbą zdarzeń (np. znana liczba uderzeń w znanym takcie) jako prostą kontrolę
-  sensowności; dla `aubiocut -c` — **zawsze** `ls KATALOG_WYJŚCIOWY` po wywołaniu, nigdy nie ufaj
-  samemu tekstowi `created N slices` bez potwierdzenia plików na dysku; dla `pitch`/`mfcc` — sprawdź,
-  czy wartości mieszczą się w sensownym zakresie dla typu materiału (np. głos ludzki 80–400 Hz), jako
-  szybki test "czy w ogóle to ma sens", zanim wynik trafi do dalszego przetwarzania.
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `aubiocut` kończy się bez błędu, katalog pusty | brak `-c` | dodaj `-c`, sprawdź zawartość katalogu |
+| `unrecognized arguments` | flaga z innego interfejsu (`-O` w `aubio onset`) | użyj `-m` w `aubio onset` i `aubio pitch` |
+| tempo z napisem `(uncertain)` | krótki materiał | analizuj cały utwór |
+| tempo dwa razy za duże lub za małe | pomyłka o czynnik 2 | sprawdź połowę i podwojenie, potwierdź odsłuchem |
+| brak uderzeń w pierwszych sekundach | rozruch algorytmu śledzenia | analizuj pełny utwór, uwzględnij rozruch |
+| w `pitch` wartość 88200 | artefakt `yin` na początku | odrzuć kilka pierwszych ramek |
+| za dużo wykryć w `onset` | zbyt niski próg lub hi-hat | podnieś `-t`, rozważ `beat` |
+| `notes` zwraca przypadkowe nuty | akord lub materiał wielogłosowy | użyj materiału jednogłosowego |
+| `quiet` zwraca 0.000000 | próg `-s` zbyt liberalny | skalibruj próg na próbce materiału |
+| utwór nie jest WAV | `aubio` czyta WAV bezpiecznie | zamień na WAV programem `sox` lub `ffmpeg` |
 
-- **Materiał testowy w pełni syntetyczny, dlaczego to ma znaczenie**: wszystkie przepisy w tej partii
-  użyły dźwięku wygenerowanego `sox`em (tony czyste, ciche piknięcia) — celowo, żeby mieć **znaną z
-  góry** poprawną odpowiedź do porównania z wynikiem `aubio` (np. "wiem, że to jest dokładnie 440 Hz,
-  więc widzę, jak szybko i dokładnie algorytm to potwierdza"). Na **prawdziwym** nagraniu (głos,
-  instrument akustyczny, nagranie z tłem) spodziewaj się więcej szumu w wynikach niż w tych czystych
-  próbach — potraktuj czasy stabilizacji i literalne wartości z tej sekcji jako **dolną granicę**
-  trudności, nie gwarancję identycznej precyzji na dowolnym materiale.
+## 10. Scenariusze zleceń
 
-Brak modeli AI (algorytmy sygnałowe klasyczne, nie uczenie maszynowe), brak zależności od sieci —
-cała praca w pełni lokalna i offline.
+| Zlecenie | Działanie |
+|---|---|
+| „jakie jest tempo tego utworu” | `aubio beat`, `tempo-z-uderzen.py`, sprawdzenie czynnika 2 |
+| „potnij wideo w rytm muzyki” | `aubio beat`, `odcinki-z-znacznikow.py`, kontrola odsłuchowa |
+| „dobierz podkład do tego materiału” | tempo ścieżki referencyjnej, potem wybór podkładu o zbliżonym tempie |
+| „jaka to wysokość dźwięku” | `aubio pitch -u Hz`, odrzucenie pierwszych ramek |
+| „zapisz melodię jako nuty” | `aubio notes` tylko dla materiału jednogłosowego |
+| „znajdź moment, gdy zaczyna się dźwięk po ciszy” | `aubio quiet -s PRÓG` z kalibracją |
+| „potnij nagranie na wycinki” | `aubiocut -c`, sprawdzenie plików |
+| „rozdziel wokal i perkusję” | `demucs` |
 
-## 8. Licencja
+## 11. Czego nie robić
 
-`aubio`/`libaubio` — GNU General Public License v3 (GPL-3.0), projekt społecznościowy rozwijany od
-ponad piętnastu lat, stabilny i szeroko używany w narzędziach analizy audio open source. Używanie jako zewnętrzny proces
-wiersza poleceń (wywoływany, nie linkowany z własnym kodem) nie nakłada GPL na projekt korzystający z
-jego wyniku — dotyczy to jednak wyłącznie **wywołania** narzędzia; ewentualne linkowanie
-`libaubio` bezpośrednio z własnym programem (np. przez bindingi Pythona) już podlega warunkom GPL-3.0
-i wymaga odrębnej analizy prawnej przed użyciem w zamkniętym, komercyjnym produkcie dystrybuowanym
-klientowi.
+- Nie ufaj samemu tekstowi `created N slices` po cięciu: sprawdź pliki w katalogu wyjściowym.
+- Nie przenoś flag między `aubio PODKOMENDA` a `aubiocut`: nazwy się różnią.
+- Nie bierz pierwszej ramki `pitch` za reprezentatywną.
+- Nie przyjmuj tempa z jednej komendy za fakt dla muzyki z rubato, w metrum trzy czwarte lub ze swingiem.
+- Nie używaj `aubio notes` do akordów i polifonii.
+- Nie tnij wideo w rytm na podstawie onsetów, jeśli utwór ma gęsty hi-hat: użyj uderzeń.
+- Nie analizuj krótkiego fragmentu zamiast całego utworu, gdy wynik ma być miarodajny.
+
+## 12. Weryfikacja wyniku
+
+1. Dla `onset`, `beat` i `notes` policz zdarzenia i porównaj z oczekiwaną liczbą (znana liczba uderzeń w znanym takcie).
+2. Dla `tempo` sprawdź napis `(uncertain)` i czynnik 2 (60–80 oraz 120–160 BPM).
+3. Dla `pitch` i `mfcc` sprawdź, czy wartości mieszczą się w sensownym zakresie dla materiału (głos ludzki: 80–400 Hz).
+4. Dla `aubiocut -c` wypisz zawartość katalogu wyjściowego i porównaj liczbę plików z `created N slices`.
+5. Dla montażu w rytm wykonaj kontrolę odsłuchową: kliknięcia powinny wypadać na stopie lub werblu.
+6. Raport zawiera polecenie, parametry (metoda, próg), wynik liczbowy i uwagi o pewności.
+
+## 13. Odczyt wyników skryptów paczki
+
+| Skrypt | Kod 0 | Kod różny od 0 |
+|---|---|---|
+| `material-testowy.sh` | pliki testowe zapisane w katalogu | 2: błędne argumenty; inny kod: błąd `sox` |
+| `tempo-z-uderzen.py` | wypisane uderzenia, mediana, tempo i alternatywy | 1: za mało uderzeń lub znaczniki nie rosną |
+| `odcinki-z-znacznikow.py` | wypisane pary początek koniec | 1: znaczniki nie rosną, zła długość lub za mało znaczników; 2: błędne argumenty |
+| `klik.py` | zapisany plik z kliknięciami, wypisana liczba kliknięć | 1: błędne argumenty; inny kod: błąd czytania pliku |
+
+## 14. Pytania, które padają najczęściej
+
+**Czy to model AI?**
+Nie. To klasyczne algorytmy sygnałowe: szybkie, deterministyczne, bez sieci.
+
+**Który format pliku?**
+WAV zawsze działa. Inne formaty zamień na WAV programem `sox` lub `ffmpeg`.
+
+**Dlaczego `aubio beat` nie zwraca uderzeń na początku?**
+Algorytm śledzenia potrzebuje kilku cykli na rozruch. W pliku czterosekundowym pierwszy znacznik pojawił się po 1,5 s.
+
+**Jak zmienić jednostkę czasu w wyniku?**
+Opcją `-T` (`samples`, `ms`, `seconds`), domyślnie sekundy.
+
+**Czy mogę wyciąć fragmenty na uderzeniach?**
+Tak: `aubiocut -c -b -i utwor.wav -o wycinki`. Po cięciu sprawdź pliki w katalogu.
+
+**Czym się różni `mfcc` od `melbands`?**
+`melbands` daje energie surowe, łatwe do interpretacji. `mfcc` dodaje transformatę kosinusową i służy jako wejście klasyfikatorów.
+
+## 15. Wzór raportu z analizy
+
+```text
+Plik: utwor.wav, długość 3:05
+Polecenie: aubio beat (metoda domyślna), aubio 0.4.9
+Uderzenia: 371, rozrzut odstępów od 0.490 s do 0.512 s
+Tempo: 120.6 BPM (mediana odstępów), alternatywy 60.3 i 241.3 BPM odrzucone odsłuchem
+Kontrola odsłuchowa: kliknięcia na stopie i werblu
+Uwagi: brak uderzeń w pierwszej sekundzie (rozruch algorytmu)
+```
+
+Liczby w przykładzie zastąp wartościami z analizy.
+
+## 16. Łączenie z innymi programami
+
+- `python-dzwiek`: analiza w kodzie Pythona (librosa, beat_this), kontrola odsłuchowa (`klik.py`), porównanie tempa.
+- `sox`: konwersja do WAV i generowanie materiału testowego.
+- `ffmpeg`: cięcie wideo w punktach wyznaczonych z uderzeń.
+- `auto-editor`: wycinanie ciszy; `aubio quiet` i `aubio onset` dają surowe dane do własnej, dokładniejszej logiki.
+- `demucs`: rozdzielenie ścieżek przed analizą, gdy tempo ma wynikać tylko z perkusji.
+- `acestep-ace-understand`: opis stylu i tonacji utworu.
+
+## 17. Licencja programu
+
+`aubio` i `libaubio` mają licencję GPL-3.0. Wywoływanie programu jako osobnego procesu wiersza poleceń nie nakłada GPL na projekt,
+który korzysta z jego wyniku. Linkowanie `libaubio` bezpośrednio z własnym programem, na przykład przez wiązania Pythona,
+podlega warunkom GPL-3.0 i wymaga odrębnej analizy przed użyciem w zamkniętym produkcie dystrybuowanym klientowi.
+
+## 18. Pliki paczki
+
+- `references/opcje-podkomend.md` — sięgnij, gdy trzeba dostroić analizę (próg, metoda onsetu lub wysokości, jednostki), zrozumieć format wyjścia podkomend albo uniknąć pomyłki flag między `aubio` a `aubiocut`.
+- `references/muzyka-i-montaz-na-rytm.md` — sięgnij przy analizie prawdziwej muzyki, ocenie wiarygodności tempa i przy montażu wideo w rytm; zawiera porównanie z innymi metodami i kontrolę odsłuchową.
+- `scripts/material-testowy.sh` — generuje pliki testowe `sox` (kliknięcia, ton 440 Hz, melodia, cisza i hałas) dla przepisów.
+- `scripts/tempo-z-uderzen.py` — liczy tempo z mediany odstępów między uderzeniami i podaje alternatywy o czynnik 2.
+- `scripts/odcinki-z-znacznikow.py` — zamienia znaczniki czasu na odcinki początek i koniec do cięć montażowych.
+- `scripts/klik.py` — nakłada kliknięcia na nagranie w miejscach uderzeń do kontroli odsłuchowej.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `aubio` · danaco-id-0482 · plik `SKILL.md`
