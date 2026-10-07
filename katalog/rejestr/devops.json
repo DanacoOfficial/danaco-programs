@@ -2206,7 +2206,7 @@
       "proba": "unar --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-plikow-uzupelniajace",
+      "skill": "unar",
       "wersja": "1.10.8",
       "aliasy": [
         "lsar"
