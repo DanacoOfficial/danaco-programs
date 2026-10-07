@@ -846,7 +846,7 @@
       "proba": "hostname >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
+      "skill": "hostname",
       "krotki_opis": "Pokazuje nazwę maszyny, pełną nazwę domenową i wszystkie adresy IP serwera.",
       "opis_szczegolowy": "Do czego: hostname 3.25: pokazuje nazwę maszyny (tu danaco-nexus), -f pełną nazwę domenową, -I wszystkie adresy IP (IPv4 i IPv6). Tylko odczyt - zmiana nazwy należy do Operatora.\nKiedy używać: na którym serwerze działa skrypt; adresy IP maszyny (-I); nazwa hosta do logu albo raportu.\nKiedy nie używać: Szczegóły interfejsów i tras sieciowych da `ip`; nazwy DNS z zewnątrz — `dig`.\nWywołanie (przykład): hostname -I\nTest działania: `hostname >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hostname; hostname -I` → danaco-nexus, 5.39.69.152 10.10.0.2 172.17.0.1 ….\nPułapki:\n- `hostname -I` wypisuje też adresy mostków Dockera (172.17–172.18.x) — publiczny adres to pierwszy z listy; do skryptów lepiej `ip -4 addr`.\n- Nie podawaj argumentu: `hostname NAZWA` próbuje zmienić nazwę systemu (bez roota błąd, a zmiana należy do Operatora).\nPowiązane programy: id, dig, ss.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco/programy/katalog/skille/narzedzia-system-procesy/SKILL.md.",
       "opis_wykaz": "Pokazuje nazwę maszyny (tu danaco-nexus), pełną nazwę domenową i wszystkie adresy IP, IPv4 i IPv6; tylko odczyt, zmiana nazwy należy do Operatora. Typowe użycie: na którym serwerze działa skrypt.",
