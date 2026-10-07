@@ -1530,7 +1530,7 @@
       "proba": "diff --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "diff",
       "krotki_opis": "Porównuje pliki lub całe katalogi wiersz po wierszu i tworzy łatki unified.",
       "opis_szczegolowy": "Do czego: GNU diff 3.12 (diffutils): porównuje pliki albo całe katalogi wiersz po wierszu; -u daje łatkę unified dla patch i git apply, -r porównuje katalogi, -q mówi tylko, czy się różnią. Zmianę kodu po składni pokazuje difft.\nKiedy używać: różnice między dwiema wersjami pliku (unified diff); łatka z dwóch katalogów projektu (diff -ruN); czy dwa pliki albo katalogi są identyczne (diff -q).\nKiedy nie używać: Zmianę w kodzie według składni pokazuje difft, czytelny podgląd diffu git — delta, a porównanie w repozytorium — git diff.\nWywołanie (przykład): diff -ruN projekt-stary/ projekt-nowy/ > zmiany.patch\nTest działania: `diff --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `diff -ruN d1 d2` wygenerował łatkę unified z nagłówkami `---`/`+++` i blokiem `@@ -1,2 +1,2 @@`.\nPułapki:\n- Kod wyjścia 1 oznacza różnice, nie błąd; w skryptach z `set -e` dopisz `|| true` albo sprawdzaj kod jawnie (2 to błąd).\n- Nowe pliki w łatce katalogów pojawią się tylko z `-N`; bez niego `diff -r` pisze „Only in …” i łatka jest niepełna.\n- Różnice w końcach wierszy (CRLF) i białych znakach pokazuje jako zmiany całych wierszy; użyj `--strip-trailing-cr` lub `-w`.\nPowiązane programy: difft, delta, git.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
