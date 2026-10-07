@@ -413,7 +413,7 @@
       "proba": "dropdb --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "postgresql",
+      "skill": "dropdb",
       "wersja": "18.6",
       "krotki_opis": "Nieodwracalnie usuwa bazę danych z klastra PostgreSQL (DROP DATABASE).",
       "opis_szczegolowy": "Do czego: dropdb (PostgreSQL 18.6): nieodwracalnie usuwa bazę z klastra (DROP DATABASE); --if-exists bez błędu, gdy jej nie ma, -f najpierw rozłącza aktywne sesje. Przed usunięciem zrób kopię pg_dump.\nKiedy używać: usunięcie zbędnej bazy testowej; odtworzenie bazy od zera przed pg_restore; sprzątanie baz tymczasowych w skrypcie.\nKiedy nie używać: Wyczyszczenie danych z zachowaniem bazy zrób `TRUNCATE` albo `DROP SCHEMA … CASCADE` w `psql`; usunięcie całego testowego klastra — `pg_ctl stop` i przeniesienie katalogu `rm` do kosza.\nWywołanie (przykład): dropdb -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test\nTest działania: `dropdb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dropdb --if-exists sklep_test` na testowym klastrze usunął świeżo założoną bazę z kodem 0.\nPułapki:\n- Odmawia, gdy do bazy są podłączone sesje — `-f` (`--force`) najpierw je rozłącza; upewnij się, że to nie produkcyjna baza projektu.\n- Bez `-h <katalog gniazda> -p <port>` trafia do domyślnego gniazda, a nie do klastra projektu — sprawdź cel przez `psql -l` z tymi samymi parametrami.\n- Nie ma kosza ani cofnięcia — przed usunięciem `pg_dump -Fc -d baza -f baza.dump`.\nPowiązane programy: pg_dump, createdb, psql, pg_ctl.\nWersja: 18.6.\nPełna instrukcja: skill „postgresql” — /danaco/programy/katalog/skille/postgresql/SKILL.md."
