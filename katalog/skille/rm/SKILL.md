@@ -1,320 +1,472 @@
 ---
 name: rm
-description: "Podstawienie systemowego rm na serwerach Danaco (/danaco/programy/bin/rm): zamiast bezpowrotnego kasowania przenosi plik lub katalog do kosza /danaco/kosz z odwzorowaniem oryginalnej ścieżki i znacznikiem czasu (natychmiast, niezależnie od rozmiaru), z wyjątkami, gdzie kasowanie jest prawdziwe: TMPDIR kont i ich tmp, /tmp, systemy pseudoplikowe, dane RODO Nexusa, sam kosz. Kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba – okno na odzyskanie 24–48 h. Skill opisuje przywracanie (mv), duże katalogi, nazwy zaczynające się od „-” (rm -- -plik, poprawione 01.10.2026), sudo rm = nieodwracalne /usr/bin/rm, kasowanie z innego dysku (kopia, zapas 10 GB), uprawnienia do kosza. Sięgaj po ten skill zawsze, gdy agent ma usunąć plik lub katalog na serwerze Nexusa, oraz gdy trzeba odzyskać przypadkiem skasowany plik."
-license: "Skrypt Danaco (wewnętrzny); korzysta z GNU coreutils (mv, rm – GPL v3)."
+description: "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco/kosz z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco/poczta, odmawia usunięcia punktu montowania; kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba. Sięgaj po ten skill zawsze, gdy trzeba usunąć plik lub katalog na serwerze Nexusa, posprzątać pliki tymczasowe, odzyskać skasowany plik z kosza (mv z powrotem), usunąć plik o nazwie zaczynającej się od myślnika. Nie omijaj nakładki przez /usr/bin/rm, sudo rm ani find -delete: kasują trwale."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rm (nakładka Danaco): własność Danaco; wywołuje GNU coreutils (GPL-3.0-or-later)"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0336
+  program: rm
+  dziedzina: devops
+  plik: SKILL.md
+  wersja-programu: "nakładka Danaco (skrypt bash)"
 ---
 
-# rm — kosz serwera zamiast bezpowrotnego kasowania
+# rm
 
-## 1. Do czego to służy
+Skill programu `rm`: bezpieczne usuwanie plików przez kosz serwera. Ten plik jest rdzeniem i mapą paczki;
+szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
 
-`/danaco/programy/bin/rm` to skrypt powłoki podstawiający się pod standardowe `rm` (ten sam plik na
-wszystkich czterech serwerach Danaco). Zamiast trwale usuwać dane, **przenosi** je do `/danaco/kosz`,
-odtwarzając w nim oryginalną ścieżkę pliku i doklejając znacznik `RRRR-MM-DDTgg-mm-ss-PID-LOSOWA_` przed
-nazwą — dzięki temu plik usunięty przypadkiem (przez agenta, przez błędną komendę, przez pomyłkę w
-skrypcie) da się odzyskać zwykłym `mv` z powrotem na miejsce. To jedyny sposób kasowania na tym serwerze
-— **nie ma** obok niego „prawdziwego” `rm` do świadomego użycia (poza jawnie wymienionymi wyjątkami, patrz
-sekcja 2) — agent zawsze woła to samo polecenie `rm`, mechanizm kosza jest przezroczysty.
+## 1. Do czego służy `rm`
 
-O tym, czy plik trafia do kosza, decyduje **położenie usuwanego pliku**, nie katalog roboczy ani konto,
-z którego wydano polecenie — dwa identyczne polecenia `rm plik.txt` z różnych katalogów mogą się zachować
-różnie (jedno trafi do kosza, drugie skasuje naprawdę), zależnie od tego, gdzie leży `plik.txt`.
+`/danaco/programy/bin/rm` to skrypt powłoki podstawiony pod standardowe `rm`. Zamiast bezpowrotnie usuwać dane,
+przenosi je do kosza `/danaco/kosz`, odtwarzając w nim ścieżkę pierwotną i dodając znacznik czasu przed nazwą.
+Dzięki temu plik usunięty przez pomyłkę (agenta, błędną komendę, skrypt) da się odzyskać zwykłym `mv`.
 
-## 2. Kiedy zachowanie jest INNE niż „zawsze do kosza” — wyjątki
+Co robi `rm`:
 
-Skrypt jawnie definiuje miejsca, gdzie kasowanie jest **prawdziwe** (kosz nie ma tam sensu albo by
-szkodził):
+- przenosi usuwane pliki i katalogi do `/danaco/kosz` (natychmiast, niezależnie od rozmiaru),
+- usuwa naprawdę w miejscach wyjątkowych: `/tmp`, `$TMPDIR`, katalogi `tmp` kont, `/danaco/poczta`,
+- odmawia usunięcia punktu montowania,
+- jest tym samym poleceniem `rm` dla agenta: mechanizm kosza jest przezroczysty.
 
-- **Systemy pseudoplikowe jądra**: `/proc`, `/sys`, `/dev`, `/run` — to nie są prawdziwe pliki na dysku.
-- **Pamięć ulotna**: `/tmp`, `/var/tmp` — znika przy restarcie i tak, kosz tylko zajmowałby miejsce.
-- **Katalogi tymczasowe kont**: `/danaco/uzytkownik/*/tmp` i `/home/*/tmp` (oraz ich podkatalogi) —
-  **potwierdzone testem** (przepis 6): to materiał jednorazowy (brudnopisy sesji, pamięci podręczne
-  budowania, pliki robocze) — „kosz chroni pracę, nie artefakty”. Scratchpad agenta leży właśnie tutaj.
-- **Katalog tymczasowy kont `TMPDIR`**: `/danaco/cache/konta/*/tmp` (od 29.09.2026 – tu piszą sesje Claude Code
-  i wszystkie pliki tymczasowe) – kasowanie prawdziwe, sprawdzone 01.10.2026.
-- **Dane wrażliwe Nexusa (RODO) i katalogi robocze**: `/danaco/nexus/aplikacja/produkcja/{uzytkownicy,dane/praca,dane/tmp,dane/run}`,
-  `/danaco/poczta`, `/danaco/nexus/repozytorium/.tmp` – kasowane od razu, bez kosza.
-- **Sam kosz**: `/danaco/kosz` — inaczej nie dałoby się go opróżnić.
-- **Katalogi podręczne systemu i dzienniki**: `/var/cache`, `/var/lib/apt`, `/var/log`.
-- **Kopie zapasowe**: `/srv/dane/kopie` — kosz dla kopii zapasowych nie ma sensu.
-- **Kosze na innych dyskach** (`*/.danaco-kosz/*`) — z tego samego powodu co sam `/danaco/kosz`.
-- **Punkty montowania** — `rm` **odmawia** usunięcia punktu montowania w całości (błąd „to punkt
-  montowania”, kod wyjścia `1`) — chroni to przed katastrofalnym `mv` całego zamontowanego dysku do kosza.
+Czego `rm` nie robi:
 
-Poza tymi wyjątkami — **całe drzewo systemu plików jest chronione**, łącznie z `/danaco/programy`,
-katalogami projektów, katalogiem domowym — wszystko, co tam usuniesz poleceniem `rm`, wyląduje w koszu.
+- nie jest archiwum: kosz czyści się codziennie i jest siatką bezpieczeństwa na 24 do 48 godzin,
+- nie zastępuje kopii zapasowej ani gita,
+- nie obsługuje opcji pytających `-i` i `-I` (są ignorowane poza wyjątkami),
+- nie chroni przed `sudo rm`, `/usr/bin/rm` ani `find -delete`, które kasują trwale.
 
-## 3. Uruchamianie na serwerze Nexusa
+O tym, czy plik trafia do kosza, decyduje położenie usuwanego pliku, a nie katalog roboczy ani konto.
 
-### 3.1 Polecenie
+## 2. Kiedy użyć `rm`, a kiedy innego programu
 
-W PATH jako `/danaco/programy/bin/rm` — **to samo polecenie `rm`**, żadnej specjalnej flagi ani innej
-nazwy do zapamiętania. Pełna treść skryptu (bash, ok. 100 linii) jest czytelna i przewidywalna — warto ją
-znać, bo tłumaczy każdy z poniższych przepisów.
+| Zadanie | Wybór |
+|---|---|
+| usuń plik albo katalog z projektu | `rm` (trafi do kosza) |
+| sprzątanie plików tymczasowych w `$TMPDIR` | `rm` (kasuje od razu) |
+| odzyskanie skasowanego pliku | `mv` z `/danaco/kosz` albo `scripts/przywroc-z-kosza.sh` |
+| usunięcie według kryteriów | `find ... -exec rm {} +` |
+| przeniesienie pliku | `mv` |
+| zerowanie pliku bez usuwania | `truncate` |
+| usunięcie trwałe na polecenie właściciela | `sudo /usr/bin/rm`, tylko na wyraźne polecenie |
 
-### 3.2 Katalog
+## 3. Instalacja i ścieżki
 
-Program leży pod `bin/rm` — jeden z podstawowych plików `bin/` w PATH. Powiązany, ale **osobny** program:
-`danaco-kosz-fuse` (źródło w `/danaco/uslugi/kosz-fuse`) — nakładka systemu plików FUSE, która
-przechwytuje kasowanie na poziomie punktu montowania zamiast przez podstawienie polecenia `rm`; gdy taka
-nakładka stoi nad katalogiem projektów, `rm` **wykrywa to automatycznie** (sprawdza
-`/proc/self/mounts`) i przekazuje sterowanie wprost do `/bin/rm`, bo warstwa FUSE już zajmuje się
-przechwytywaniem kasowania niżej. **Na tym serwerze w trakcie testów żadna taka nakładka nie była
-aktywna** dla `/danaco/projekty` (`/proc/self/mounts` bez wpisu `fuse.danaco-kosz`) — mechanizm kosza
-zadziałał więc przez sam skrypt `rm`, co pokazują przepisy niżej.
+| Element | Wartość |
+|---|---|
+| polecenie | `rm` |
+| ścieżka | `/danaco/programy/bin/rm` |
+| implementacja | skrypt bash, około 100 wierszy |
+| kosz | `/danaco/kosz` |
+| dziedzina w rejestrze | devops |
+| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| test działania | `test -w /danaco/kosz && bash -n /danaco/programy/bin/rm` |
+| powiązane programy | `mv`, `truncate`, `find` |
 
-### 3.3 Sam kosz: lokalizacja, zajętość i czyszczenie
+Gdzie działa:
 
-```
-KOSZ=/danaco/kosz
-```
-Stan 01.10.2026: `du -sh /danaco/kosz` → **885 MB**; `df -h /danaco` → 1,7 TB, użyte 1,3 TB (**81 %**),
-wolne 314 GB. Kosz **jest czyszczony automatycznie** (decyzja właściciela 29.09.2026):
+- na `danaco-nexus` polecenie `rm` uruchamiasz po nazwie; ten sam plik jest na pozostałych serwerach Danaco,
+- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
-| Jednostka systemd | Kiedy | Co robi |
-|---|---|---|
-| `danaco-kosz-czysc.timer` → `/usr/local/sbin/danaco-kosz-czysc` | codziennie 00:00 UTC | `find /danaco/kosz -ctime +0` → kasuje wpisy leżące w koszu **ponad dobę** (wiek od wrzucenia, `ctime`), potem puste katalogi; opis jednostki („po 30 dniach”) jest nieaktualny – skrypt ma `DNI=0` |
-| `danaco-kosze.timer` → `/usr/local/sbin/danaco-kosze` | co 15 min | uzgadnia kosze `.danaco-kosz` na innych dyskach z katalogami projektów (dowiązania w `/danaco/kosz`) |
-
-Wniosek praktyczny: **okno na odzyskanie pliku to od ok. 24 do 48 godzin** (plik usunięty tuż po
-północy UTC przetrwa prawie dwie doby, usunięty o 23:59 UTC – minimum dobę). Natychmiastowe opróżnienie
-wpisu na polecenie właściciela: `sudo /usr/bin/rm -rf /danaco/kosz/<wpis>` (tylko admin, tylko na wyraźne
-polecenie).
-
-## 4. Przegląd zachowania istotnego w praktyce
-
-- **Nazewnictwo w koszu**: `<KOSZ><ścieżka_katalogu_nadrzędnego>/<RRRR-MM-DDTgg-mm-ss>-<PID>-<LOSOWA>_<nazwa_pliku>`
-  — pełna ścieżka źródłowa jest odtworzona jako podkatalogi kosza, więc pliki o tej samej nazwie z różnych
-  miejsc **nie kolidują**, a znacznik czasu+PID+liczba losowa w nazwie samego pliku odróżnia wielokrotne
-  usunięcia tego samego pliku o tej samej nazwie w tym samym miejscu.
-- **`-f`/`--force`**: wycisza błąd o nieistniejącym pliku (kod wyjścia `0` zamiast `1`) — dokładnie jak w
-  standardowym `rm`, zachowanie w pełni kompatybilne.
-- **`-r`/`-rf` i inne flagi**: przekazywane bez zmian jako argumenty — skrypt sam **nie kopiuje** danych
-  rekurencyjnie plik po pliku, tylko przenosi (`mv`) cały wskazany katalog/plik jako jedną operację
-  atomową (szybko, niezależnie od rozmiaru — to przemianowanie w obrębie tego samego systemu plików, nie
-  kopiowanie bajtów).
-- **Linki symboliczne**: usuwany jest **sam link**, nie jego cel (`-L` sprawdzane obok `-e` przy
-  wykrywaniu istnienia argumentu, więc nawet **zerwany** link — wskazujący na nieistniejący plik — jest
-  poprawnie obsłużony i trafia do kosza, nie kończy się błędem „nie ma pliku”).
-- **Kasowanie z innego dysku niż `/danaco/kosz`**: plik trafia do kosza **na swoim dysku**
-  (`<punkt_montowania>/.danaco-kosz`), jeśli taki istnieje — przenosi się przez zwykłe przemianowanie, nie
-  kopiowanie danych na dysk systemowy. Dysk bez własnego kosza oddaje pliki do `/danaco/kosz` **kopią**
-  — ale tylko wtedy, gdy w koszu zostanie zapas co najmniej `ZAPAS_MB` (10 240 MB, czyli 10 GB) wolnego
-  miejsca po doliczeniu rozmiaru kasowanego pliku; inaczej `rm` **odmawia** operacji z jasnym komunikatem
-  o brakującym miejscu, zamiast zapełnić dysk systemowy do zera.
-- **Punkt montowania**: próba `rm` na samym punkcie montowania kończy się błędem „to punkt montowania”
-  (kod `1`) — celowe zabezpieczenie przed katastrofalnym przeniesieniem całego zamontowanego dysku.
-
-## 5. Przepisy krok po kroku (przetestowane na tym serwerze)
-
-Katalog prób: `.../skille/rm/proby/`.
-
-### Przepis 1 — usunięcie pojedynczego pliku
+## 4. Składnia
 
 ```bash
-echo "test1" > plik1.txt
+rm [opcje] [--] PLIK...
+rm -r stare-wyniki/
+rm -- -plik
+```
+
+### Opcje
+
+| Opcja | Zachowanie |
+|---|---|
+| `-f`, `--force` | wycisza błąd o nieistniejącym pliku (kod 0) |
+| `-r`, `-rf` | katalog przenoszony jako całość |
+| `-v` | tryb szczegółowy |
+| `-i`, `-I` | przyjmowane, ale ignorowane poza wyjątkami |
+| `--` | koniec opcji (nazwy zaczynające się od myślnika) |
+
+Opcje, kody wyjścia, `sudo` i skrypty: `references/skrypty-sudo-i-opcje.md`. Kosz, wyjątki i przywracanie:
+`references/kosz-wyjatki-i-przywracanie.md`.
+
+## 5. Zasady działania
+
+1. W `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco/poczta` `rm` kasuje od razu, bez
+   kosza: tam nie ma czego przywracać.
+2. W projektach i katalogu domowym wszystko trafia do kosza.
+3. Kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba: odzyskuj w ciągu 24 do 48 godzin.
+4. Nie omijaj nakładki: `/usr/bin/rm`, `sudo rm`, `find -delete` kasują trwale. Pliki roota z koszem:
+   `sudo /danaco/programy/bin/rm`.
+5. Nazwy zaczynające się od myślnika: `rm -- -plik` albo `rm ./-plik`.
+6. `rm` odmawia usunięcia punktu montowania.
+7. Plik z dysku bez własnego kosza jest kopiowany do `/danaco/kosz`, o ile zostanie co najmniej 10 GB wolnego
+   miejsca; w przeciwnym razie `rm` odmawia.
+8. Przy masowym usuwaniu sprawdź `du -sh` i `df -h /danaco`.
+
+## 6. Przepisy
+
+Wszystkie przepisy uruchamiaj w pustym katalogu. Katalog przepisu leży w `$TMPDIR`, gdzie `rm` kasuje od razu,
+bez kosza, więc przepisy nie zostawiają śladów w `/danaco/kosz`. Zachowanie z koszem pokazuje przepis 9.
+
+### Przepis 1: test działania nakładki
+
+```bash przepis
+test -w /danaco/kosz && bash -n /danaco/programy/bin/rm && echo nakladka-poprawna
+# oczekiwane: nakladka-poprawna
+```
+
+### Przepis 2: usunięcie pliku
+
+```bash przepis
+echo test1 > plik1.txt
 rm plik1.txt
+test ! -e plik1.txt && echo usunieto
+# oczekiwane: usunieto
 ```
-Wynik: kod wyjścia `0`, `plik1.txt` znika z katalogu roboczego, pojawia się jako
-`/danaco/kosz/<pełna_ścieżka_katalogu>/2026-09-28T08-39-57-812984-27442_plik1.txt`. Sprawdzenie:
-`find /danaco/kosz<ścieżka> -iname "*plik1.txt"` odnajduje plik z zachowaną treścią.
 
-### Przepis 2 — usunięcie katalogu rekurencyjnie
+### Przepis 3: usunięcie katalogu rekurencyjnie
 
-```bash
+```bash przepis
 mkdir -p katalog_testowy/podkatalog
+echo y > katalog_testowy/podkatalog/plik.txt
 rm -rf katalog_testowy
+test ! -e katalog_testowy && echo katalog-usuniety
+# oczekiwane: katalog-usuniety
 ```
-Wynik: kod `0`, cały katalog (z podkatalogiem) trafia do kosza jako jeden wpis
-`…_katalog_testowy/` — struktura wewnętrzna zachowana bez zmian, bo to przeniesienie (`mv`), nie
-kopiowanie plik po pliku.
 
-### Przepis 3 — nieistniejący plik bez `-f` (błąd) i z `-f` (cisza)
+### Przepis 4: nieistniejący plik bez -f i z -f
 
-```bash
-rm plik_nieistniejacy.txt        # → "rm: nie mozna usunac '…': Nie ma takiego pliku ani katalogu", kod 1
-rm -f plik_nieistniejacy.txt     # → brak komunikatu, kod 0
+```bash przepis
+rm plik_nieistniejacy.txt 2>/dev/null || echo kod-niezerowy
+rm -f plik_nieistniejacy.txt && echo cicho-kod-0
+# oczekiwane: kod-niezerowy
+# oczekiwane: cicho-kod-0
 ```
-Zachowanie identyczne jak standardowe GNU `rm` — bezpiecznie podstawiać to polecenie wszędzie tam, gdzie
-skrypty/agent oczekują standardowego `rm`.
 
-### Przepis 4 — usunięcie wielu plików jednym poleceniem
+### Przepis 5: kilka plików jednym poleceniem
 
-```bash
+```bash przepis
 touch a.txt b.txt c.txt
 rm a.txt b.txt c.txt
+test ! -e a.txt -a ! -e b.txt -a ! -e c.txt && echo trzy-usuniete
+# oczekiwane: trzy-usuniete
 ```
-Wynik: trzy osobne wpisy w koszu, każdy z własnym znacznikiem czasu (różniącym się na poziomie PID/liczby
-losowej, bo wszystkie trzy usunięcia dzieją się w tej samej sekundzie tego samego procesu) — każdy plik
-odzyskiwalny niezależnie.
 
-### Przepis 5 — przywrócenie pliku z kosza
+### Przepis 6: nazwa zaczynająca się od myślnika
 
-```bash
-SCIEZKA=$(find /danaco/kosz/<pełna_ścieżka_katalogu_źródłowego> -maxdepth 1 -name "*_a.txt")
-mv "$SCIEZKA" ./a.txt
+```bash przepis
+echo a > ./-dziwna.txt
+rm -- -dziwna.txt
+test ! -e ./-dziwna.txt && echo usunieto-po-dwoch-myslnikach
+# oczekiwane: usunieto-po-dwoch-myslnikach
 ```
-Wynik: plik wraca na miejsce z oryginalną treścią. **Nie ma dedykowanego polecenia „przywróć”** — to
-zwykły `mv` z kosza z powrotem, bo kosz to zwykły katalog na tym samym systemie plików (poza przypadkiem
-kopii międzydyskowej, gdzie i tak wystarczy `cp`/`mv`). Sprawdzenie: `ls -la a.txt` potwierdza rozmiar i
-zawartość zgodną ze sprzed usunięcia.
 
-### Przepis 6 — wyjątek: katalog tymczasowy konta (prawdziwe kasowanie)
+### Przepis 7: usunięcie linku symbolicznego
 
-```bash
-mkdir -p /danaco/uzytkownik/admin/tmp/test-rm-proba
-echo "y" > /danaco/uzytkownik/admin/tmp/test-rm-proba/plik.txt
-rm -rf /danaco/uzytkownik/admin/tmp/test-rm-proba
-```
-Wynik: katalog **znika bezpowrotnie** — `find /danaco/kosz -iname "*test-rm-proba*"` nie znajduje nic.
-Potwierdza regułę: scratchpad/`tmp` konta to jedyne miejsce w przestrzeni użytkownika, gdzie `rm`
-zachowuje się jak zwykłe, nieodwracalne kasowanie systemowe — **nie licz na kosz** dla plików tworzonych
-i kasowanych w katalogu `tmp` konta.
-
-### Przepis 7 — usunięcie linku symbolicznego (cel przetrwa)
-
-```bash
-echo "cel" > cel.txt
+```bash przepis
+echo cel > cel.txt
 ln -s cel.txt link.txt
 rm link.txt
+test ! -e link.txt -a -e cel.txt && echo cel-przetrwal
+# oczekiwane: cel-przetrwal
 ```
-Wynik: `link.txt` trafia do kosza jako link (nie jako skopiowana zawartość celu), `cel.txt` **zostaje
-nietknięty** w katalogu roboczym. Działa też na **zerwanym** linku (wskazującym na nieistniejący plik) —
-`rm` rozpoznaje go po `-L` (test istnienia samego linku), nie tylko po `-e` (istnienie celu), więc
-zerwany link nie kończy się błędem „nie ma pliku”.
 
-### Przepis 8 — pliki o nazwach zaczynających się od „-” (sprawdzone i naprawione 01.10.2026)
+### Przepis 8: katalog bez -r
+
+```bash przepis
+mkdir katalog_bez_r
+rm katalog_bez_r 2>/dev/null || echo katalog-wymaga-r
+rm -r katalog_bez_r && echo usunieto-z-r
+# oczekiwane: katalog-wymaga-r
+# oczekiwane: usunieto-z-r
+```
+
+### Przepis 9: usunięcie w projekcie i przywrócenie z kosza
+
+```bash przepis-bez-uruchomienia
+# powód: poza $TMPDIR rm zapisuje do /danaco/kosz, czyli poza katalogiem przepisu
+echo wazne > /danaco/projekty/sklep/notatka.txt
+rm /danaco/projekty/sklep/notatka.txt
+ls -d /danaco/kosz/danaco/projekty/sklep/*_notatka.txt
+sh scripts/przywroc-z-kosza.sh /danaco/projekty/sklep/notatka.txt
+```
+
+### Przepis 10: sudo rm kasuje trwale
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sudo i kasuje nieodwracalnie
+sudo rm plik-roota
+sudo /danaco/programy/bin/rm plik-roota
+```
+
+Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
+
+## 7. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| pliku nie ma w koszu | usunięty w `$TMPDIR`, `/tmp` lub katalogu `tmp` konta | tam kasowanie jest prawdziwe |
+| nie ma czego przywrócić po dwóch dobach | czyszczenie kosza o 00:00 UTC | odzyskuj w 24 do 48 godzin |
+| `rm -- -plik` zgłasza „brak argumentów” | stara wersja nakładki | od 01.10.2026 poprawione; `rm ./-plik` |
+| `-i` nie pyta | opcje pytające ignorowane | sprawdź listę przed `rm` |
+| `sudo rm` usunął trwale | `sudo` używa `/usr/bin/rm` | `sudo /danaco/programy/bin/rm` |
+| `find -delete` nie zostawił śladu w koszu | omija nakładkę | `-exec rm {} +` |
+| odmowa „to punkt montowania” | usuwanie całego punktu montowania | usuń zawartość, nie punkt |
+| odmowa z komunikatem o miejscu | plik z dysku bez kosza, zapas poniżej 10 GB | zwolnij miejsce w `/danaco/kosz` |
+| `mv` z kosza nadpisał nowy plik | w miejscu docelowym powstał nowy plik | `mv -n` albo inna nazwa |
+| dysk `/danaco` zapełniony | duże usunięcia leżą w koszu do czyszczenia | sprawdź `df -h /danaco` przed usunięciem |
+
+## 8. Weryfikacja wyniku
+
+1. Kod wyjścia 0 i brak pliku w pierwotnym miejscu (`ls` zwraca błąd).
+2. Dla usunięcia w projekcie: wpis w `/danaco/kosz<ścieżka>/..._nazwa`.
+3. Dla usunięcia w `$TMPDIR`: brak wpisu w koszu jest oczekiwany.
+4. Dla przywrócenia: plik wraca z oryginalną zawartością i rozmiarem.
+5. Przy masowym usuwaniu: `df -h /danaco` przed i po.
+
+## 9. Scenariusze zleceń
+
+### Scenariusz A: usunięcie plików z projektu
+
+1. Obejrzyj listę: `ls` lub `find ... -print`.
+2. `rm -- plik...` albo `rm -r katalog/`.
+3. Sprawdź wpis w koszu i zanotuj ścieżkę.
+
+### Scenariusz B: sprzątanie `$TMPDIR`
+
+1. `rm -rf $TMPDIR/stare-wyniki` kasuje od razu.
+2. Upewnij się, że nic ważnego nie leży w `$TMPDIR`.
+
+### Scenariusz C: odzyskanie skasowanego pliku
+
+1. `ls -d /danaco/kosz<katalog>/*_<nazwa>`.
+2. `sh scripts/przywroc-z-kosza.sh <ścieżka pierwotna>` albo `mv -n` ręcznie.
+3. Zrób to w ciągu 24 do 48 godzin.
+
+### Scenariusz D: usunięcie dużego katalogu
+
+1. `du -sh katalog` i `df -h /danaco`.
+2. `rm -r katalog`: czas nie zależy od rozmiaru.
+3. Pamiętaj, że miejsce zwolni się po czyszczeniu kosza.
+
+### Scenariusz E: usunięcie pliku roota
+
+1. `sudo /danaco/programy/bin/rm plik` (z koszem).
+2. `sudo rm` tylko na wyraźne polecenie właściciela.
+
+## 10. Lista kontrolna
+
+Przed usunięciem:
+
+- [ ] ścieżka sprawdzona pod kątem wyjątków (czy trafi do kosza),
+- [ ] dla dużych danych `du -sh` i `df -h /danaco`,
+- [ ] nazwy z myślnikiem z `--`,
+- [ ] lista plików obejrzana przed `rm`.
+
+Po usunięciu:
+
+- [ ] kod wyjścia 0,
+- [ ] wpis w koszu zanotowany, jeśli plik może być potrzebny,
+- [ ] w razie pomyłki przywrócenie w ciągu 24 do 48 godzin.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| kosz | `/danaco/kosz`, katalog z usuniętymi plikami |
+| nakładka | skrypt podstawiony pod standardowe `rm` |
+| wyjątek | miejsce, gdzie kasowanie jest prawdziwe |
+| punkt montowania | katalog, w którym zamontowany jest dysk |
+| `$TMPDIR` | katalog tymczasowy konta, `/danaco/cache/konta/<konto>/tmp` |
+| sticky bit | bit `T`, chroni przed usuwaniem cudzych wpisów |
+| `ZAPAS_MB` | zapas 10 240 MB wolnego miejsca wymagany przy kopii międzydyskowej |
+
+## 12. Mapa: cel i polecenie
+
+| Cel | Polecenie |
+|---|---|
+| usuń plik | `rm plik` |
+| usuń katalog | `rm -r katalog/` |
+| usuń bez komunikatu o braku | `rm -f plik` |
+| nazwa z myślnikiem | `rm -- -plik` |
+| usuń listę z `find` | `find ... -print0 \| xargs -0 rm --` |
+| zobacz wpisy w koszu | `ls -d /danaco/kosz<katalog>/*_<nazwa>` |
+| przywróć | `sh scripts/przywroc-z-kosza.sh <ścieżka>` |
+| usuń plik roota z koszem | `sudo /danaco/programy/bin/rm plik` |
+| sprawdź nakładkę | `bash -n /danaco/programy/bin/rm` |
+
+## 13. Wzorce wywołań
+
+Usunięcie katalogu z wynikami:
 
 ```bash
-echo a > ./-dziwna.txt
-rm -- -dziwna.txt          # od 01.10.2026: kod 0, plik w koszu
-rm ./-dziwna.txt           # zawsze działało – ścieżka nie zaczyna się od „-”
+rm -r stare-wyniki/
 ```
-Przed poprawką `rm -- -dziwna.txt` kończyło się `rm: brak argumentow` (kod 1): skrypt traktował każdy
-argument z „-” jako opcję, także po `--`, a samo `--` przekazywał dalej do `/bin/rm` jako nazwę pliku
-w gałęzi wyjątków. Poprawiona nakładka rozpoznaje `--` jako koniec opcji (kopia poprzedniej wersji w
-katalogu weryfikacji). Ten sam skrypt jest na pozostałych serwerach Danaco – tam poprawkę przenosi
-właściciel.
 
-### Przepis 9 — duży katalog: czas i przywrócenie
+Usunięcie listy plików z `find`:
 
 ```bash
-mkdir -p duzy && for i in $(seq 1 2000); do echo $i > duzy/p$i.txt; done; head -c 500M /dev/zero > duzy/blob.bin
-time rm -r duzy                               # 0,026 s – 2000 plików + 500 MB
-T=$(ls -d /danaco/kosz$PWD/*_duzy | tail -1)  # …/2026-10-01T21-59-27-2967245-21924_duzy (508 MB, 2001 wpisów)
-mv "$T" ./duzy                                # przywrócenie – 2001 plików wraca na miejsce
+find /danaco/projekty/sklep -name '*.tmp' -print0 | xargs -0 rm --
 ```
-Czas nie zależy od rozmiaru (przemianowanie w obrębie dysku `/danaco`). Przy przywracaniu sprawdź, czy
-w miejscu docelowym nie powstał w międzyczasie nowy plik o tej samej nazwie (`mv` by go nadpisał –
-użyj `mv -n` albo innej nazwy).
 
-### Przepis 10 — `sudo rm` to NIE nakładka
+Przywrócenie ostatniej wersji pliku:
 
 ```bash
-sudo sh -c 'command -v rm; echo $PATH'
-# /usr/bin/rm
-# /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+sh scripts/przywroc-z-kosza.sh /danaco/projekty/sklep/notatka.txt
 ```
-`sudo` używa bezpiecznej ścieżki bez `/danaco/programy/bin`, więc **`sudo rm` kasuje od razu i
-nieodwracalnie** (systemowe `/usr/bin/rm`). Do usuwania plików należących do roota z kopią w koszu:
-`sudo /danaco/programy/bin/rm plik` (nakładka jako root – sprawdzone: plik roota trafił do kosza jako
-`…_rootowy.txt`, właściciel root zachowany). Agent bez wyraźnego polecenia właściciela nie
-używa `sudo rm`.
 
-### Przepis 11 — czego nakładka nie obsługuje: `-i` i `-I`
+Sprawdzenie miejsca przed dużym usunięciem:
 
 ```bash
-echo x > p.txt && echo y | rm -i p.txt; echo $?     # 0 – plik w koszu bez pytania
+du -sh /danaco/projekty/sklep/duze-dane
+df -h /danaco
 ```
-Opcje pytające (`-i`, `-I`, `--interactive`) są przyjmowane, ale **ignorowane** poza katalogami wyjątków
-(tam działa `/bin/rm` z tymi opcjami). Nie polegaj na pytaniu o potwierdzenie – w skryptach sprawdzaj
-listę plików przed `rm` (`ls`, `find … -print`), a kosz traktuj jako zabezpieczenie.
 
-### Przepis 12 — kto widzi kosz i kasowanie z innego dysku
+Ścieżki zastąp wartościami ze zlecenia.
 
-```bash
-getfacl -p /danaco/kosz | grep -v '^#'     # user:agent:rwx, group (admin):rwx, other:---  (+ te same domyślne ACL)
-ls -la /danaco/kosz                        # drwxrws--T root admin … danaco/  usr/
-```
-Kosz należy do `root:admin` z ACL dla konta `agent` – konta `admin` i `agent` widzą i przywracają
-swoje pliki (sprawdzone: plik usunięty jako `agent` trafił do `/danaco/kosz/danaco/cache/konta/agent/…`
-i był widoczny dla tego konta); inne konta (np. usługi Nexusa) nie mają do niego dostępu – ich
-pomyłki odzyskuje admin. Bit `T` (sticky) chroni przed usuwaniem cudzych wpisów.
+## 14. Diagnoza problemów w kolejności kontroli
 
-Serwer ma dwa dyski danych w praktyce: `/` (`/dev/md3`, także `/usr`, `/etc`) i `/danaco` (`/dev/md5`, tu
-`/danaco/kosz`). Plik usunięty z `/` (np. przez `sudo /danaco/programy/bin/rm /usr/local/…`) jest
-**kopiowany** do `/danaco/kosz/usr/…` (katalog `usr/` w koszu to ślad takich operacji), bo `/` nie ma
-własnego `.danaco-kosz`; nakładka odmówi, gdy po kopii na `/danaco` zostałoby mniej niż 10 GB
-(`ZAPAS_MB=10240`). Czas takiego `rm` rośnie z rozmiarem (kopiowanie bajtów), w przeciwieństwie do
-przepisu 9. `/boot` i `/boot/efi` to osobne małe dyski – nie usuwa się tam nic bez właściciela.
+1. **Plik zniknął, a w koszu go nie ma.** Sprawdź, czy ścieżka była w wyjątku (`$TMPDIR`, `/tmp`, `tmp` konta).
+2. **Plik był w koszu, ale zniknął.** Minęła doba po czyszczeniu o 00:00 UTC; odzyskaj z kopii zapasowej lub gita.
+3. **`rm` odmawia.** Punkt montowania albo brak miejsca w koszu przy kopii międzydyskowej.
+4. **`mv` z kosza nadpisało plik.** Użyj `mv -n`.
+5. **Nazwa z myślnikiem nie działa.** `rm -- -plik` albo `rm ./-plik`.
+6. **Dysk pełny po usunięciu.** Dane leżą w koszu do czyszczenia.
 
-## 6. Jakość, wydajność, limity, pułapki
+## 15. Szablon notatki z usunięcia
 
-- **Wydajność**: usunięcie to `mv` w obrębie tego samego systemu plików — **natychmiastowe**, niezależnie
-  od rozmiaru kasowanych danych (przemianowanie i-węzła, nie kopiowanie bajtów) — bez mierzalnego kosztu
-  czasowego w naszych próbach (poniżej rozdzielczości `time` dla pojedynczych plików).
-  Wyjątek: kasowanie z **innego dysku** bez własnego `.danaco-kosz` — wtedy to prawdziwa kopia danych,
-  czas rośnie z rozmiarem pliku.
-- **Pułapka nr 1 — kosz to siatka na 1–2 doby, nie archiwum**: codzienne czyszczenie (sekcja 3.3) usuwa
-  wpisy starsze niż doba. Pomyłkę trzeba zauważyć szybko; ważne dane chroni kopia zapasowa i git, nie kosz.
-  Duże kasowania (wideo, modele) zajmują miejsce na dysku `/danaco` do najbliższego czyszczenia –
-  przy 81 % zajętości sprawdź `df -h /danaco` przed usunięciem setek GB.
-- **Pułapka nr 2 — `tmp` konta nie ma siatki bezpieczeństwa**: skoro to jedyny wyjątek w przestrzeni
-  użytkownika, **nie przechowuj tam niczego, czego nie da się łatwo odtworzyć** — traktuj `tmp`
-  wyłącznie jako materiał roboczy/jednorazowy, zgodnie z jego przeznaczeniem.
-- **Pułapka nr 3 — kopia międzydyskowa może się nie udać przy małym zapasie**: jeśli kasowany plik leży
-  na dysku bez własnego `.danaco-kosz`, a na `/danaco/kosz` zostałoby po doliczeniu pliku mniej niż
-  10 GB wolnego miejsca, `rm` **odmawia** operacji (kod `1`, czytelny komunikat) — to bezpieczny błąd, nie
-  zawieszenie ani cichy fail, ale trzeba go obsłużyć w skryptach automatyzacji (sprawdzać kod wyjścia).
-- **Pułapka nr 4 — położenie decyduje, nie zamiar**: dwa pozornie identyczne polecenia z różnych
-  katalogów roboczych mogą się zachować różnie (kosz vs prawdziwe kasowanie) — przy pisaniu skryptów
-  operujących na ścieżkach zmiennych (np. z argumentu) warto jawnie sprawdzić, czy ścieżka nie trafia w
-  jeden z wyjątków z sekcji 2, zanim założy się nieodwracalność albo odwracalność operacji.
-- **Nie dotyczy tego programu, ale sąsiaduje**: `danaco-kosz-fuse` realizuje ten sam cel na poziomie
-  systemu plików (przezroczyście dla dowolnego polecenia kasującego, nie tylko `rm`) — jeśli w przyszłym
-  układzie katalog projektów zostanie zamontowany przez tę nakładkę, skrypt `rm` **sam wykryje** ten fakt
-  i grzecznie odda sterowanie, bez podwójnego przenoszenia do kosza.
+Dla każdego usunięcia zapisz w tej samej kolejności:
 
-## 7. Łączenie z innymi programami i weryfikacja wyniku
+1. Ścieżka usuwanego pliku lub katalogu.
+2. Polecenie `rm` dosłownie.
+3. Czy ścieżka była w wyjątku (kasowanie prawdziwe).
+4. Ścieżka wpisu w koszu (jeśli dotyczy).
+5. Rozmiar usuniętych danych.
+6. Termin, do którego można przywrócić (24 do 48 godzin).
 
-- **Skrypty z listą plików**: `find … -print0 | xargs -0 rm --` – separator `--` chroni przed nazwami
-  zaczynającymi się od „-” (od poprawki 01.10.2026 obsługiwany także przez nakładkę).
-- **Git**: `git rm` usuwa plik z indeksu i katalogu bez kosza (historia gita jest kopią); `git clean -fd`
-  kasuje nieśledzone pliki **bez kosza** – przed nim `git clean -nd` (podgląd).
-- **Weryfikacja usunięcia**: kod wyjścia `0` + `ls <ścieżka>` (błąd „no such file”) potwierdza zniknięcie
-  z pierwotnego miejsca; `find /danaco/kosz<odpowiadająca_ścieżka> -maxdepth 1` potwierdza obecność w
-  koszu (poza wyjątkami z sekcji 2, gdzie **nie** należy się jej spodziewać).
-- **Przed masowym usuwaniem** (np. czyszczenie katalogu roboczego po zadaniu, sprzątanie dużych wyników
-  próbnych) — sprawdź `du -sh` usuwanego katalogu i `df -h /danaco/kosz`, żeby uniknąć zapełnienia kosza
-  przy dużych plikach binarnych (wideo, modele, archiwa) — sama operacja się powiedzie (albo jasno
-  odmówi), ale świadome sprawdzenie z góry oszczędza niespodzianek na współdzielonym serwerze.
-- **Z pracą nad plikami próbnymi tego zlecenia** (`skille/<id>/proby/`): zasada „usuń duże wyniki, zostaw
-  kilka KB” z tego zlecenia w praktyce oznacza zwykłe `rm` na dużych plikach pośrednich — trafiają do
-  kosza, nie znikają bezpowrotnie, więc w razie pomyłki (skasowanie czegoś, co miało zostać) da się
-  odzyskać przez przepis 5 – w ciągu ok. 24–48 godzin (codzienne czyszczenie kosza o 00:00 UTC).
+Zasady notatki: jedno usunięcie to jeden wpis, ścieżki podawaj w pełnej formie.
 
-## Checklista
+## 16. Decyzje przy niejednoznacznej sytuacji
 
-- [ ] Przed usunięciem: czy ścieżka trafia w wyjątek (sekcja 2)? Jeśli tak – kasowanie jest nieodwracalne.
-- [ ] Duże kasowanie: `du -sh` usuwanego i `df -h /danaco` (kosz trzyma dane do 48 godzin).
-- [ ] Nazwy z „-”: `rm -- -plik` albo `rm ./-plik`; listy plików ze zmiennych zawsze z `--`.
-- [ ] Nigdy `sudo rm` bez polecenia właściciela; pliki roota z koszem: `sudo /danaco/programy/bin/rm`.
-- [ ] Pomyłka: od razu `ls -d /danaco/kosz<katalog>/*_<nazwa>` i `mv` z powrotem (przepis 5, 9).
+| Sytuacja | Decyzja |
+|---|---|
+| pliki w `$TMPDIR` | usuń od razu, kosz niepotrzebny |
+| pliki w projekcie | `rm`; trafią do kosza |
+| ważne dane i wątpliwość | najpierw kopia lub commit, dopiero potem usuwanie |
+| duże wideo lub modele | sprawdź `df -h /danaco` |
+| plik roota | `sudo /danaco/programy/bin/rm` |
+| usunięcie trwałe | tylko na wyraźne polecenie właściciela |
 
-## Ścieżka nauki
+## 17. Czego nie robić
 
-1. Sekcje 1–2 i przepisy 1–4 – jak działa kosz i gdzie go nie ma.
-2. Przepisy 5, 9 – przywracanie, duże katalogi.
-3. Przepisy 6, 8, 10–12 – wyjątki, nazwy z „-”, `sudo`, opcje pytające, uprawnienia i inne dyski.
-4. Sekcja 3.3 – czyszczenie kosza i okno na odzyskanie.
+- Nie używaj `sudo rm`, `/usr/bin/rm` ani `find -delete` w projektach.
+- Nie licz na kosz w `$TMPDIR`, `/tmp` i katalogach `tmp` kont.
+- Nie traktuj kosza jako archiwum ani kopii zapasowej.
+- Nie przechowuj w `tmp` konta rzeczy trudnych do odtworzenia.
+- Nie przywracaj bez `mv -n`, jeśli w miejscu docelowym mógł powstać nowy plik.
+- Nie usuwaj punktów montowania.
 
-Zasada: kosz chroni przed pomyłką z ostatniej doby – nie zastępuje kopii zapasowej ani gita.
+## 18. Pomiary
 
-## 8. Licencja
+Sprawdzone 01.10.2026:
 
-To własny skrypt powłoki Danaco (`narzedzia-danaco`, nowy katalog `danaco/narzedzia`) — bez zewnętrznej
-licencji do zaznaczenia, bez zależności poza standardowymi narzędziami POSIX (`mv`, `stat`, `df`, `du`,
-`mountpoint`, `realpath`), które sam wywołuje wewnętrznie.
+| Element | Wynik |
+|---|---|
+| rozmiar kosza | 885 MB |
+| `/danaco` | 1,7 TB, użyte około 81 procent, wolne 314 GB |
+| `rm -r` katalogu z 2000 plikami i 500 MB | 0,026 s |
+| wpis w koszu po takim usunięciu | 508 MB, 2001 wpisów |
+| `rm -v doskasowania.txt` w `$TMPDIR` | usunięty od razu |
 
-Wywoływane programy (`mv`, `rm`, `stat`, `du`, `df`, `realpath` z GNU coreutils, `mountpoint` z util-linux)
-są na licencji GPL v3 / GPL v2 – nakładka ich nie rozpowszechnia, tylko wywołuje.
+## 19. Łączenie z innymi programami
+
+- `mv`: przywracanie z kosza.
+- `find`, `xargs`: usuwanie według kryteriów (`-exec rm {} +`).
+- `du`, `df`: kontrola miejsca przed dużym usunięciem.
+- `git`: `git rm` i `git clean` kasują bez kosza.
+- `truncate`: zerowanie pliku zamiast usuwania.
+
+## 20. Przykładowe zlecenia i sposób wykonania
+
+| Zlecenie | Wykonanie |
+|---|---|
+| „Usuń stare wyniki” | `rm -r katalog/`, notatka ze ścieżką wpisu w koszu |
+| „Posprzątaj $TMPDIR” | `rm -rf $TMPDIR/...`, kasowanie od razu |
+| „Odzyskaj skasowany plik” | `scripts/przywroc-z-kosza.sh` w ciągu 24 do 48 godzin |
+| „Usuń plik o dziwnej nazwie” | `rm -- -plik` |
+| „Usuń pliki według kryterium” | `find ... -print`, potem `-exec rm {} +` |
+
+Po każdym zleceniu zapisz w raporcie: co usunięto, czy trafiło do kosza i do kiedy można to odzyskać.
+
+## 21. Kolejność pracy od początku
+
+1. Ustal, co dokładnie ma być usunięte (lista).
+2. Sprawdź, czy ścieżka trafia do kosza.
+3. Dla dużych danych sprawdź miejsce.
+4. Usuń i zanotuj ścieżkę wpisu.
+5. W razie pomyłki przywróć od razu.
+
+## 21a. Gdzie `rm` kasuje od razu, a gdzie przenosi do kosza
+
+| Ścieżka | Zachowanie |
+|---|---|
+| `/danaco/projekty/...` | kosz |
+| `/danaco/programy/...` | kosz (tylko w czasie instalacji programu przez administratora) |
+| katalog domowy konta | kosz |
+| `/danaco/cache/konta/<konto>/tmp` (`$TMPDIR`) | kasowanie od razu |
+| `/tmp`, `/var/tmp` | kasowanie od razu |
+| `/danaco/uzytkownik/<konto>/tmp` | kasowanie od razu |
+| `/danaco/poczta` | kasowanie od razu |
+| `/danaco/kosz` | kasowanie od razu (opróżnianie kosza) |
+| punkt montowania | odmowa |
+
+W razie wątpliwości zakładaj, że ścieżka poza listą wyjątków trafia do kosza, ale nie licz na to przy danych,
+które muszą zniknąć (dane wrażliwe): tam użyj ścieżek, w których kasowanie jest prawdziwe, albo poproś
+właściciela o trwałe usunięcie.
+
+## 21b. Pytania do zleceniodawcy
+
+1. Czy usunięcie ma być odwracalne, czy trwałe?
+2. Czy pliki zawierają dane wrażliwe, które nie mogą leżeć w koszu?
+3. Jak duże są dane i ile jest wolnego miejsca na `/danaco`?
+4. Czy istnieje kopia zapasowa albo commit z tymi plikami?
+5. Czy nazwy plików zawierają spacje lub zaczynają się od myślnika?
+
+Odpowiedzi przesądzają o sposobie usunięcia (zwykłe `rm`, `--`, lista z `find`) i o tym, czy poprosić
+właściciela o trwałe usunięcie.
+
+## 21c. Typowe skutki pomyłek
+
+| Pomyłka | Skutek |
+|---|---|
+| `sudo rm` zamiast nakładki | usunięcie bez możliwości odzyskania |
+| `find -delete` w projekcie | usunięcie bez śladu w koszu |
+| oczekiwanie kosza w `$TMPDIR` | brak pliku do przywrócenia |
+| odkładanie przywrócenia na później | wpis usunięty przez czyszczenie kosza |
+| `mv` z kosza bez `-n` | nadpisanie nowszego pliku |
+| masowe usunięcie przy zapełnionym dysku | brak miejsca do czasu czyszczenia kosza |
+
+## 21d. Dane wrażliwe a kosz
+
+Kosz przechowuje usunięte dane do doby po wrzuceniu. Jeśli zlecenie dotyczy danych, które nie mogą pozostać na
+serwerze (dane osobowe, klucze), samo `rm` w projekcie nie wystarczy: dane leżą w koszu. Wskaż to w raporcie i
+poproś właściciela o trwałe usunięcie wpisu (`sudo /usr/bin/rm -rf /danaco/kosz/<wpis>` na jego wyraźne
+polecenie). Dane wrażliwe Nexusa w katalogach roboczych aplikacji są kasowane od razu, bez kosza.
+
+## 22. Licencja programu
+
+Nakładka `rm` jest własnością Danaco (skrypt wewnętrzny). Wywołuje programy GNU coreutils (`mv`, `rm`, `stat`,
+`du`, `df`, `realpath`) i `mountpoint` z util-linux; nakładka ich nie rozpowszechnia, tylko wywołuje.
+
+## 23. Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/kosz-wyjatki-i-przywracanie.md` | gdy trzeba odzyskać plik, ocenić czy ścieżka trafia do kosza albo usunąć duży katalog |
+| `references/skrypty-sudo-i-opcje.md` | gdy `rm` jest w skrypcie, nazwa zaczyna się od myślnika, ktoś chce `sudo rm` albo `find -delete` |
+| `scripts/przywroc-z-kosza.sh` | gdy trzeba przywrócić najnowszy wpis z kosza bez nadpisania istniejącego pliku |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `rm` · danaco-id-0336 · plik `SKILL.md`
