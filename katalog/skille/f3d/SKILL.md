@@ -1,187 +1,232 @@
 ---
 name: f3d
-description: "Renderuje modele 3D (glTF/GLB, OBJ, STL, FBX, DAE, 3MF, DXF i inne) do obrazu PNG bez okna — szybki podgląd, miniatura produktu z oświetleniem HDRI (biblioteka Poly Haven na serwerze), kontrola techniczna siatki (krawędzie, osie, grid, liczba punktów, wymiary), materiały PBR, kamera orbitalna/ortograficzna, test regresji obrazu. Program `f3d` (wersja 3.2.0, silnik VTK) na serwerze Danaco. Użyj, gdy trzeba wygenerować miniaturę/podgląd modelu 3D bez Blendera, zrobić serię klatek turntable do GIF/wideo, sprawdzić wynik eksportu z FreeCAD/Blendera/COLMAP albo automatycznie skontrolować geometrię. Nie do modelowania/edycji (Blender/FreeCAD), nie do fotorealizmu (Cycles w `blender-produkt`) i nie do modeli skompresowanych Draco/Meshopt/WebP — f3d ich nie otwiera."
+description: "Renderuje modele 3D (glTF/GLB, OBJ, STL, FBX, DAE, 3MF, DXF, STEP/IGES, PLY, 3DS i inne) do obrazu PNG bez okna: szybki podgląd, miniatura produktu z oświetleniem HDRI (mapy Poly Haven na serwerze), kontrola techniczna siatki (krawędzie, osie, grid, liczba punktów, wymiary), materiały PBR, kamera perspektywiczna i ortograficzna, serie klatek turntable, test regresji obrazu. Program f3d 3.2.0 (silnik VTK). OBOWIĄZKOWO użyj, gdy zlecenie dotyczy miniatury, podglądu albo kontroli pliku modelu 3D bez Blendera, sprawdzenia wyniku eksportu z FreeCAD, Blendera lub COLMAP albo automatycznej kontroli geometrii. Nie do modelowania i edycji (blender, freecad), nie do fotorealizmu (Cycles w blender) i nie do modeli skompresowanych Draco, Meshopt lub WebP, których f3d nie otwiera."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program f3d: BSD-3-Clause (VTK i assimp: BSD)"
+compatibility: "danaco-nexus: uruchamianie po nazwie f3d; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0014
+  program: f3d
+  dziedzina: 3d
+  plik: SKILL.md
+  wersja-programu: "3.2.0"
 ---
 
-# f3d — szybki podgląd, miniatury i kontrola modeli 3D
+# f3d: podgląd, miniatury i kontrola modeli 3D
 
-## 1. Kiedy f3d, a kiedy coś innego
+Polecenie `f3d` wczytuje model 3D i zapisuje jego obraz do pliku PNG bez otwierania okna. Używasz go
+tam, gdzie liczy się czas rzędu sekundy: miniatura do sklepu, podgląd po eksporcie, kontrola
+geometrii w potoku, test regresji wyglądu. Silnik to VTK, program działa na serwerze danaco-nexus
+po nazwie `f3d` (ścieżka `/danaco/programy/bin/f3d`).
+
+Ten plik jest rdzeniem paczki: mówi, kiedy sięgnąć po `f3d`, jak go wywołać, jakie opcje są
+najważniejsze i jak sprawdzić wynik. Szczegóły tematyczne leżą w plikach z sekcji „Pliki paczki”.
+
+## 1. Kiedy f3d, a kiedy inny program
 
 | Zadanie | Wybór |
 |---|---|
-| podgląd/miniatura modelu w < 1 s, kontrola po eksporcie | **f3d** |
-| test regresji: „czy model nadal wygląda jak zatwierdzony wzorzec” | **f3d `--reference`** |
-| liczba punktów, wymiary, oś „w górę” bez oglądania | **f3d `--verbose=debug`** |
-| packshot fotorealistyczny, cienie, kolor marki | `blender-produkt` (Cycles) |
-| model po kompresji Draco/Meshopt/WebP (WWW) | `model-viewer-kadr` (skill `generatory-grafiki-web-marketingowej`) |
-| edycja, naprawa siatki | `blender`, `python-3d`, `freecad` |
+| podgląd albo miniatura modelu w około sekundę, kontrola po eksporcie | `f3d` |
+| test regresji: czy model nadal wygląda jak zatwierdzony wzorzec | `f3d` z opcją `--reference` |
+| liczba punktów, wymiary i oś „w górę” bez oglądania modelu | `f3d` z opcją `--verbose=debug` |
+| packshot fotorealistyczny, cienie, kolor marki | `blender` (Cycles) albo `python-mitsuba` |
+| model po kompresji Draco, Meshopt lub WebP (WWW) | `model-viewer-kadr` |
+| edycja i naprawa siatki | `blender`, `freecad` |
+| kompresja i uproszczenie modelu glTF | `gltf-transform` |
 
-Wersja: **F3D 3.2.0**, VTK 9.5.2; moduły: ImGui ON, **OpenEXR OFF**, **Raytracing OFF**.
-Render programowy na CPU, bez okna (`--output`).
+Wersja: F3D 3.2.0, VTK 9.5.2. Moduły: ImGui włączony, OpenEXR wyłączony, Raytracing wyłączony.
+Konsekwencje: mapy HDRI muszą być w formacie `.hdr` (pliki `.exr` się nie wczytają), a w obrazie nie
+ma cieni rzucanych ani odbić między obiektami.
 
-## 2. Uruchamianie i szum w wyjściu
+## 2. Uruchamianie i kody wyjścia
+
+Minimalne wywołanie, które zapisuje obraz bez okna:
 
 ```bash
 f3d --output=podglad.png --resolution=800,800 model.glb
 ```
-- Komunikat `Configuration file for "config" could not be found` pojawia się zawsze i idzie na
-  **stdout** — nieszkodliwy. W skryptach `--verbose=quiet` (kod wyjścia bez zmian).
-- **Kody wyjścia** (sprawdzone 02.10.2026): 0 = sukces; 1 = plik nie wczytany
-  (`failed to load scene`) albo różnica z `--reference` powyżej progu. Zawsze sprawdzaj `$?`.
-- Ścieżki zawsze w cudzysłowie — w bibliotece Kenney katalogi mają spacje (`Models/STL format/`);
-  niecytowana ścieżka = `failed to load scene`, kod 1.
-- Lekki proces; dla wielu klatek i tak `nice -n 19`.
 
-## 3. Wiedza: co decyduje o jakości podglądu (zmierzone 02.10.2026 na DamagedHelmet.glb)
+Bez opcji `--output` program próbuje otworzyć okno, a na serwerze go nie ma. Opcja `--output` przełącza
+`f3d` w tryb bezokienny.
 
-### Oświetlenie — HDRI to podstawa dla modeli PBR
+- Komunikat `Configuration file for "config" could not be found` pojawia się zawsze i trafia na
+  standardowe wyjście. Jest nieszkodliwy. W skryptach dodawaj `--verbose=quiet`; kod wyjścia się
+  nie zmienia.
+- Kod wyjścia 0 oznacza sukces. Kod 1 oznacza, że plik nie został wczytany (`failed to load scene`)
+  albo że różnica z `--reference` przekroczyła próg. Po każdym wywołaniu w skrypcie sprawdzaj `$?`.
+- Ścieżki podawaj w cudzysłowie. W bibliotece Kenney katalogi mają spacje (`Models/STL format/`),
+  a ścieżka bez cudzysłowu kończy się komunikatem `failed to load scene` i kodem 1.
+- Proces jest lekki. Przy wielu klatkach z rzędu uruchamiaj go przez `nice -n 19`.
 
-Domyślne światło f3d (jedno źródło przy kamerze, szare tło #333333) robi z metalicznych modeli PBR
-**ciemną, płaską plamę** — metal nie ma czego odbijać. Średnia jasność kadru:
+## 3. Najważniejsze opcje
 
-| Wariant | Jasność (0–1) | Czas 800×800 |
-|---|---|---|
-| domyślny | 0,16 | 0,63 s |
-| `-q -t -a` (SSAO + tone mapping + FXAA) | 0,15 (ciemniej) | 1,11 s |
-| `--hdri-file=… --hdri-ambient -t -a` | 0,23, metal z odbiciami | 0,9–2,4 s |
-| to samo + `--hdri-skybox` | 0,40 (tło = zdjęcie otoczenia) | 0,87 s |
+Wszystkie poniższe opcje występują w źródłach paczki; pełne omówienie ich skutków jest w plikach
+tematycznych.
 
-Na serwerze jest **997 map HDRI Poly Haven 2K** (CC0):
-`/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr`. Do produktu — studyjne:
-```bash
-ls /danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne | /usr/bin/grep -iE "studio|softbox"
-# brown_photostudio_01…07_2k.hdr, blue_photo_studio_2k.hdr, blocky_photo_studio_2k.hdr, art_studio_2k.hdr …
+| Opcja | Działanie |
+|---|---|
+| `--output=plik.png` | zapis obrazu bez okna |
+| `--resolution=SZER,WYS` | rozdzielczość obrazu, na przykład `1200,800` |
+| `--verbose=quiet` albo `--verbose=debug` | brak komunikatów albo statystyki sceny |
+| `--hdri-file=plik.hdr` | oświetlenie mapą HDRI |
+| `--hdri-ambient` | HDRI oświetla scenę (odbicia na metalu), bez pokazywania otoczenia |
+| `--hdri-skybox` | otoczenie z HDRI widoczne jako tło |
+| `-t` | tone mapping; używaj razem z HDRI |
+| `-a`, `--anti-aliasing-mode=ssaa` | antyaliasing FXAA albo SSAA |
+| `-q` | SSAO, ambient occlusion, pokazuje wklęsłości |
+| `-e`, `-g`, `-x` | krawędzie siatki, siatka podłoża (grid), osie |
+| `--no-background`, `--background-color=#FFFFFF` | tło przezroczyste albo jednolite |
+| `--camera-azimuth-angle`, `--camera-elevation-angle` | kąty kamery orbitalnej |
+| `--camera-zoom-factor=1.3` | przybliżenie kadru |
+| `--camera-orthographic`, `--camera-direction=0,0,-1` | rzut ortograficzny z wybranego kierunku |
+| `--up=+Z` | oś „w górę” dla modeli z CAD i STL |
+| `--color=0.8,0.8,0.82`, `--roughness=0.5` | materiał dla modeli bez materiału |
+| `--texture-base-color`, `--texture-normal`, `--texture-material` | tekstury z plików |
+| `--animation-time=1.5` | stan animacji w podanej sekundzie |
+| `--reference=wzorzec.png`, `--reference-threshold=0.04` | porównanie z wzorcem i próg różnicy |
+
+## 4. Zasady jakości w skrócie
+
+1. Dla modeli PBR używaj HDRI. Domyślne światło f3d (jedno źródło przy kamerze, tło #333333) robi z
+   metalicznych modeli ciemną, płaską plamę. Szczegóły i pomiary: `references/oswietlenie-i-antyaliasing.md`.
+2. Miniaturę finalną renderuj w podwójnej rozdzielczości i pomniejszaj. Jest ostrzejsza niż render z
+   FXAA lub SSAA w tym samym czasie. FXAA wystarcza do podglądu roboczego.
+3. Do miniatury sklepowej wybieraj studyjne, neutralne HDRI i tło białe lub przezroczyste, nie
+   skybox z otoczeniem.
+4. Kąt kamery do pokazania bryły: azymut 30–45°, elewacja 15–25°. Kąty 0 i 0 spłaszczają model.
+5. Model „leży” na boku: dodaj `--up=+Z`.
+
+## 5. Przepisy
+
+Przepisy uruchamiane przez `danaco-skill-test` tworzą dane wejściowe same. Model testowy to
+`$SKILL_DIR/assets/prostopadloscian.obj` (bryła 2 × 1 × 3, osiem punktów, sześć ścian).
+
+**Podgląd roboczy: najszybszy obraz modelu**
+
+```bash przepis
+f3d --verbose=quiet --output=podglad.png --resolution=600,600 -a "$SKILL_DIR/assets/prostopadloscian.obj"
+test -s podglad.png && echo plik-utworzony
+# oczekiwane: plik-utworzony
 ```
-Tylko `.hdr` (OpenEXR wyłączony — `.exr` się nie wczyta). Plenerowe HDRI (`*_puresky`, parkingi)
-barwią produkt kolorem nieba/otoczenia — do miniatury sklepowej wybieraj studyjne, neutralne.
-`--hdri-skybox` pokazuje otoczenie jako tło — do sklepu raczej nie; zamiast tego `--no-background`
-albo `--background-color=#FFFFFF` (HDRI dalej oświetla, `--hdri-ambient`).
 
-### Antyaliasing — renderuj 2× i pomniejszaj
+**Miniatura z HDRI w podwójnej rozdzielczości i z pomniejszeniem**
 
-SSIMULACRA2 względem odniesienia (render 3200 px z SSAA pomniejszony do 800 px):
-
-| Metoda (800×800, HDRI) | Czas | SSIMULACRA2 |
-|---|---|---|
-| bez AA | 0,74 s | 51,5 |
-| `-a` (FXAA) | 0,78 s | 54,8 |
-| `-a --anti-aliasing-mode=ssaa` | 0,98 s | 55,7 |
-| **render 1600×1600 bez AA → `magick -resize 800x800`** | 1,01 s | **75,3** |
-
-Wniosek: miniatura finalna = render w 2× rozdzielczości i pomniejszenie (ostrzejsze detale tekstur,
-czystsze krawędzie) — przy tym samym czasie co SSAA. FXAA wystarczy do podglądu roboczego.
-
-### Kadr
-- f3d sam kadruje model (cały w kadrze, z marginesem). `--camera-zoom-factor=1.3` przybliża.
-- Kąt: **azymut 30–45°, elewacja 15–25°** pokazuje bryłę (front + bok + góra); 0/0 spłaszcza.
-  `--camera-azimuth-angle=35 --camera-elevation-angle=20`.
-- Model „leży” → oś w górę: `--up=+Z` (modele z CAD/STL często Z-up).
-- Miniatura sklepowa: kwadrat (`--resolution=2000,2000` → pomniejszenie do 1000), tło białe lub
-  przezroczyste (`--no-background`).
-
-## 4. Przepisy
-
-**1. Miniatura produktu (jakość finalna)**
-```bash
-H=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr
-f3d --verbose=quiet --output=duza.png --resolution=2000,2000 --hdri-file=$H --hdri-ambient -t \
-    --background-color=#FFFFFF --camera-azimuth-angle=35 --camera-elevation-angle=20 model.glb \
-  && magick duza.png -resize 1000x1000 -strip miniatura.png
+```bash przepis
+HDRI=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
+  bash "$SKILL_DIR/scripts/miniatura.sh" "$SKILL_DIR/assets/prostopadloscian.obj" miniatura.png 400
+magick identify -format "%wx%h\n" miniatura.png
+# oczekiwane: 400x400
 ```
 
-**2. Podgląd roboczy (najszybciej)**
-```bash
-f3d --verbose=quiet --output=podglad.png --resolution=600,600 -a model.stl
-```
-STL/OBJ bez materiału: `--color=0.8,0.8,0.82 --roughness=0.5` + `-q` (SSAO pokazuje wklęsłości).
+**Kontrola techniczna: punkty, wielokąty i obwiednia sceny**
 
-**3. Turntable 36 klatek → MP4/GIF**
-```bash
-H=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr
-mkdir -p tt
-for i in $(seq 0 35); do
-  f3d --verbose=quiet --output=$(printf 'tt/k_%03d.png' $i) --resolution=1000,1000 \
-      --hdri-file=$H --hdri-ambient -t --camera-azimuth-angle=$((i*10)) model.glb
-done
-ffmpeg9 -y -framerate 24 -i tt/k_%03d.png -vf scale=500:500 -c:v libx264 -pix_fmt yuv420p -crf 20 obrot.mp4
-gifski -o obrot.gif --fps 12 --width 400 tt/k_*.png
+```bash przepis
+bash "$SKILL_DIR/scripts/kontrola-modelu.sh" "$SKILL_DIR/assets/prostopadloscian.obj"
+# oczekiwane: Number of points
 ```
-Sprawdzone 02.10.2026: 36 klatek 1000 px w 40 s (~1,1 s/klatkę — każde wywołanie od nowa wczytuje
-HDRI), MP4 500×500 — 498 KB. Nazwy z zerami wiodącymi (`%03d`) — inaczej ffmpeg i sortowanie powłoki
-pomieszają kolejność. Kadr przesuwa się między klatkami (bbox obiektu w kadrze: 724×770 przy 0°,
-822×744 przy 180°) — f3d kadruje wg tej samej kuli otaczającej, więc obrót jest płynny, ale zostaw
-margines. Klatki 0 i 360° nie dubluj (`seq 0 35`).
 
-**4. Kontrola techniczna (wymiary, punkty, oś)**
-```bash
-f3d --output=/dev/null --resolution=10,10 --verbose=debug model.glb 2>&1 | \
-  /usr/bin/grep -E "Number of (points|polygons)|bounding box"
-# Number of points: 14556 / Number of polygons: 15452
-# Scene bounding box: -0.947,0.942,-0.901,0.901,-1.187,0.813   (xmin,xmax,ymin,ymax,zmin,zmax)
+**Krawędzie siatki, osie i grid**
+
+```bash przepis
+f3d --verbose=quiet --output=siatka.png --resolution=800,800 -e -g -x "$SKILL_DIR/assets/prostopadloscian.obj"
+test -s siatka.png && echo plik-utworzony
+# oczekiwane: plik-utworzony
 ```
-Reguły: 0 punktów = pusty eksport; wymiar ~1000× za duży = milimetry zamiast metrów (glTF jest
-w metrach); największy wymiar w Z przy modelu, który powinien stać = Z-up (podgląd z `--up=+Z`).
-Liczba wielokątów do WWW: miniatura/AR zwykle < 100 tys. trójkątów — więcej → uproszczenie
-(`gltf-transform simplify`, skill `python-3d`).
 
-**5. Krawędzie siatki i rzut techniczny**
-```bash
-f3d --verbose=quiet --output=siatka.png --resolution=1200,1200 -e -g -x model.stl     # topologia, osie, grid
-f3d --verbose=quiet --output=rzut.png --resolution=1200,800 --camera-orthographic \
-    --camera-direction=0,0,-1 model.stl                                              # widok z góry bez perspektywy
+**Test regresji wyglądu: wzorzec i porównanie tymi samymi opcjami**
+
+```bash przepis
+M="$SKILL_DIR/assets/prostopadloscian.obj"
+f3d --verbose=quiet --output=wzorzec.png --resolution=400,400 "$M"
+f3d --verbose=quiet --output=nowy.png --resolution=400,400 --reference=wzorzec.png --reference-threshold=0.04 "$M"
+echo kod=$?
+# oczekiwane: kod=0
 ```
-Na krawędziach widać: bardzo długie, cienkie trójkąty (zła triangulacja CAD), zagęszczenia w
-niewidocznych miejscach (marnowany budżet), dziury.
 
-**6. Test regresji wyglądu**
-```bash
-f3d --verbose=quiet --output=nowy.png --resolution=800,800 --hdri-file=$H --hdri-ambient -t \
-    --reference=wzorzec.png --reference-threshold=0.04 model.glb; echo $?
+**Turntable: sześć klatek i film MP4**
+
+```bash przepis
+bash "$SKILL_DIR/scripts/turntable.sh" "$SKILL_DIR/assets/prostopadloscian.obj" tt 6 400
+ls tt/k_*.png | wc -l
+test -s tt/obrot.mp4 && echo film-utworzony
+# oczekiwane: 6
+# oczekiwane: film-utworzony
 ```
-Sprawdzone: identyczne ustawienia → `Image comparison success with an error difference of: 0`, kod 0;
-inne ustawienia → `difference … 1 is higher than the threshold`, kod 1. Wzorzec renderuj tymi samymi
-opcjami i rozdzielczością.
 
-**7. Tekstury nadpisane z plików (model bez materiałów)**
-```bash
+**Tekstury nadpisane z plików (model bez materiałów)**
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga modelu OBJ z mapami UV i trzech plików tekstur, których paczka nie zawiera
 f3d --verbose=quiet --output=z_tekstura.png --texture-base-color=kolor.png \
     --texture-normal=normalna.png --texture-material=orm.png model.obj
 ```
-`orm.png` = kanały R occlusion, G roughness, B metallic (konwencja glTF).
 
-## 5. Ograniczenia i pułapki
+Plik `orm.png` ma kanały: R occlusion, G roughness, B metallic (konwencja glTF).
 
-- **Nie otwiera skompresowanych glTF**: Meshopt (`EXT_meshopt_compression`, `gltfpack -c`), Draco
-  (`KHR_draco_mesh_compression`) i tekstur WebP (`EXT_texture_webp`) — `failed to load scene`, kod 1
-  (sprawdzone 01.10.2026). Podgląd przed kompresją albo `model-viewer-kadr`.
-- **Brak ray tracingu** — cienie rzucane i odbicia między obiektami nie istnieją; packshot z cieniem
-  kontaktowym → `blender-produkt`.
-- `-t` (tone mapping) przyciemnia scenę z domyślnym światłem — używaj go z HDRI, nie samodzielnie.
-- Pierwszy render z danym HDRI bywa wolniejszy (2,4 s vs 0,9 s) — przetwarzanie mapy.
-- Animacje: `--animation-time=1.5` renderuje stan w danej sekundzie (sprawdzone na Fox.glb: klatki
-  0,5 s i 1,0 s różnią się w 9,8% pikseli); sekwencję
-  animacji renderuj pętlą jak w przepisie 3, zmieniając `--animation-time`.
+**Stan animacji w wybranej sekundzie**
 
-## 6. Kontrola wyniku
+```bash przepis-bez-uruchomienia
+# powód: wymaga modelu z animacją (Fox.glb z gltf-sample-assets), którego paczka nie zawiera
+f3d --verbose=quiet --output=klatka.png --animation-time=1.5 Fox.glb
+```
+
+## 6. Najczęstsze pułapki
+
+- `f3d` nie otwiera skompresowanych glTF: Meshopt (`EXT_meshopt_compression`, `gltfpack -c`), Draco
+  (`KHR_draco_mesh_compression`) i tekstur WebP (`EXT_texture_webp`). Wynik to `failed to load scene` i
+  kod 1. Rób podgląd przed kompresją albo użyj `model-viewer-kadr`.
+- Brak ray tracingu: nie ma cieni rzucanych ani odbić między obiektami. Packshot z cieniem
+  kontaktowym zrób w `blender`.
+- Opcja `-t` przyciemnia scenę z domyślnym światłem. Używaj jej z HDRI, nie samodzielnie.
+- Pierwszy render z danym HDRI bywa wolniejszy (2,4 s wobec 0,9 s), bo mapa jest przetwarzana.
+- Pliki `.exr` jako HDRI się nie wczytają (OpenEXR wyłączony); używaj `.hdr`.
+- Plenerowe HDRI (`*_puresky`, parkingi) barwią produkt kolorem nieba. Do miniatury sklepowej
+  wybieraj studyjne.
+- Każde wywołanie wczytuje HDRI od nowa, więc seria klatek kosztuje około 1,1 s na klatkę.
+
+## 7. Weryfikacja wyniku
 
 ```bash
-f3d … ; test $? -eq 0 || echo "BŁĄD wczytania/regresji"
+f3d --verbose=quiet --output=miniatura.png --resolution=1000,1000 model.glb; test $? -eq 0 || echo "BŁĄD wczytania"
 magick identify miniatura.png                                                # wymiary
-magick miniatura.png -colorspace gray -format "%[fx:mean]\n" info:           # < 0,1 = za ciemno (brak HDRI?)
+magick miniatura.png -colorspace gray -format "%[fx:mean]\n" info:           # poniżej 0,1: za ciemno (brak HDRI?)
 magick miniatura.png -alpha off -fuzz 2% -trim -format "%wx%h\n" info:       # wielkość produktu w kadrze
 ```
-Progi: produkt zajmuje 70–90% krótszego boku kadru; jasność średnia 0,2–0,6 na tle ciemnym,
-produkt bez czarnych plam metalu; krawędzie bez schodków przy 100% powiększenia.
 
-## 7. Łączenie z innymi programami
+Progi kontrolne: produkt zajmuje 70–90% krótszego boku kadru; średnia jasność 0,2–0,6 na tle
+ciemnym i brak czarnych plam na metalu; krawędzie bez schodków przy powiększeniu 100%.
 
-- Eksport: `blender`/`freecadcmd`/`colmap`+`openmvs` → **f3d** (kontrola) → `gltf-transform`/`gltfpack`
-  (kompresja; po niej f3d już nie otworzy).
-- Klatki → `ffmpeg9` (MP4/WebM), `gifski` (GIF).
-- Ocena: `ssimulacra2`, skill `jakosc-obrazu-metryki`.
-- Modele próbne: `/danaco/programy/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb`, `kenney`.
+## 8. Łączenie z innymi programami
 
-## 8. Licencja
+- Eksport z `blender`, `freecadcmd` albo `colmap` z `openmvs`, potem kontrola w `f3d`, potem
+  kompresja w `gltf-transform` lub `gltfpack`. Po kompresji `f3d` modelu już nie otworzy.
+- Klatki turntable: `ffmpeg9` (MP4, WebM) i `gifski` (GIF).
+- Ocena obrazu: `ssimulacra2`.
+- Modele próbne: `/danaco/programy/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb` oraz
+  zbiór Kenney.
 
-F3D: BSD-3-Clause; VTK i assimp: BSD. HDRI Poly Haven: CC0. Modele z `gltf-sample-assets` mają
-licencje per model (część CC-BY 4.0 — wymagany podpis autora; sprawdź `README.md` modelu).
+## 9. Licencja programu
+
+F3D: BSD-3-Clause. VTK i assimp: BSD. Mapy HDRI Poly Haven: CC0. Modele z `gltf-sample-assets` mają
+licencje per model, część to CC-BY 4.0 z wymaganym podpisem autora; sprawdź `README.md` modelu.
+
+## Pliki paczki
+
+- [references/oswietlenie-i-antyaliasing.md](references/oswietlenie-i-antyaliasing.md): sięgnij, gdy
+  miniatura wychodzi ciemna lub nieostra albo gdy dobierasz HDRI, tło, kadr i antyaliasing.
+- [references/kontrola-techniczna-i-regresja.md](references/kontrola-techniczna-i-regresja.md): sięgnij,
+  gdy sprawdzasz geometrię po eksporcie, czytasz statystyki sceny, robisz rzut techniczny albo test
+  regresji wyglądu.
+- [references/turntable-animacje-tekstury.md](references/turntable-animacje-tekstury.md): sięgnij, gdy
+  tworzysz serię klatek obrotu, renderujesz stan animacji albo nakładasz tekstury z plików.
+- [scripts/miniatura.sh](scripts/miniatura.sh): miniatura w podwójnej rozdzielczości z pomniejszeniem;
+  użyj do każdej miniatury finalnej.
+- [scripts/kontrola-modelu.sh](scripts/kontrola-modelu.sh): statystyki sceny i odrzucenie pustego
+  modelu; użyj po każdym eksporcie.
+- [scripts/turntable.sh](scripts/turntable.sh): klatki obrotu i film MP4; użyj, gdy potrzebny jest obrót.
+- [assets/prostopadloscian.obj](assets/prostopadloscian.obj): minimalny model testowy do przepisów
+  i prób opcji.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `f3d` · danaco-id-0014 · plik `SKILL.md`
