@@ -209,7 +209,7 @@
       "proba": "b3sum --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-plikow-uzupelniajace",
+      "skill": "b3sum",
       "wersja": "1.8.2",
       "krotki_opis": "Liczy i sprawdza sumy kontrolne BLAKE3 dużych plików, wielowątkowo i szybciej niż SHA-256.",
       "opis_szczegolowy": "Do czego: Liczy sumy kontrolne BLAKE3 dużych plików, wielowątkowo.\nKiedy używać: sprawdź integralność dużych plików; szybka suma kontrolna kopii.\nKiedy nie używać: Gdy dostawca podaje sumę SHA-256 albo trzeba zgodności z innymi systemami, użyj `sha256sum`; dla małych plików różnica szybkości nie ma znaczenia.\nWywołanie (przykład): b3sum plik.iso\nTest działania: `b3sum --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `b3sum dane/liczby.txt > s.b3 && b3sum -c s.b3` → „dane/liczby.txt: OK” (admin i agent).\nPułapki:\n- Sumy BLAKE3 nie są porównywalne z SHA-256 publikowanym przez dostawców — do weryfikacji pobrań użyj `sha256sum`.\n- Lista do `-c` musi pochodzić z b3sum (format „suma  ścieżka”); ścieżki są względne do katalogu, w którym liczono sumy.\nPowiązane programy: sha256sum, md5sum, rsync.\nWersja: 1.8.2.\nPełna instrukcja: skill „narzedzia-plikow-uzupelniajace” — /danaco/programy/katalog/skille/narzedzia-plikow-uzupelniajace/SKILL.md."
