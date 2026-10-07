@@ -2359,7 +2359,7 @@
       "proba": "touch --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-pliki-katalogi",
+      "skill": "touch",
       "krotki_opis": "Tworzy pusty plik albo ustawia czas modyfikacji istniejącego na bieżący lub wybrany.",
       "opis_szczegolowy": "Do czego: touch (uutils coreutils 0.10): tworzy pusty plik albo aktualizuje czas modyfikacji istniejącego; -d i -t ustawiają wybraną datę, -r kopiuje czas z innego pliku, -c nie tworzy nowych plików.\nKiedy używać: utwórz pusty plik znacznika (np. .gotowe); ustaw datę modyfikacji pliku (-d); wymuś ponowne przetworzenie pliku przez make.\nKiedy nie używać: Katalogi zakładaj mkdir -p; plik z treścią — przekierowaniem lub cat.\nWywołanie (przykład): touch -d '2026-09-01 12:00' raport.pdf\nTest działania: `touch --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: touch -d \"2026-09-01 12:00\" a/sub/l.txt; stat -c %y → „2026-09-01 12:00:00.000000000 +0000”.\nPułapki:\n- Bez `-c` tworzy plik przy literówce w nazwie — do samej zmiany czasu dodaj `-c`.\n- `-d` przyjmuje datę w strefie systemu (UTC na tym serwerze) — podawaj strefę jawnie, gdy liczy się godzina.\n- Zmienia też czas dostępu; tylko modyfikację zmienia `-m`.\nPowiązane programy: stat, mkdir, find.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco/programy/katalog/skille/narzedzia-pliki-katalogi/SKILL.md.",
       "opis_wykaz": "Tworzy pusty plik albo aktualizuje czas modyfikacji istniejącego; d i t ustawiają wybraną datę, r kopiuje czas z innego pliku, c nie tworzy nowych plików. Działa lokalnie.",
