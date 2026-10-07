@@ -423,6 +423,11 @@ Zasady notatki:
 - Nie zostawiaj procesu po pracy: zapisz PID i zatrzymaj go poleceniem `kill`.
 - Dla publikacji produkcyjnej użyj serwera plików statycznych (`caddy`), nie `pmtiles serve`.
 - Dziennik serwera przekieruj do pliku i usuń po zakończeniu zadania.
+- Sprawdź, że adres nasłuchu to loopback: `ss -ltn | grep ":20810 "` ma pokazać `127.0.0.1:20810`.
+- Zapytania do serwera wykonuj z tego samego komputera, na którym działa proces.
+- Gdy serwer ma być oglądany z innego komputera, użyj tunelu SSH do portu, nie zmieniaj adresu nasłuchu.
+- Po zatrzymaniu procesu sprawdź, że port jest wolny.
+- Nie serwuj katalogu domowego ani katalogów z innymi danymi niż archiwa przeznaczone do podglądu.
 
 ## 21. Licencja programu
 
