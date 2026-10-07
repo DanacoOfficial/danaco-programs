@@ -96,7 +96,7 @@
       "proba": "checkdmarc --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "bezpieczenstwo-poczty-i-biura",
+      "skill": "checkdmarc",
       "wersja": "6.0.3",
       "krotki_opis": "Sprawdza SPF, DMARC, MX, STARTTLS, DNSSEC i BIMI domeny i zwraca JSON.",
       "opis_szczegolowy": "Do czego: Kontrola SPF, DMARC, MX, STARTTLS, DNSSEC i BIMI domeny (wynik JSON).\nKiedy używać: czy SPF i DMARC domeny sa poprawne; dlaczego poczta trafia do spamu; audyt domeny pocztowej klienta.\nKiedy nie używać: Audyt TLS serwera WWW: testssl.sh.\nWywołanie (przykład): checkdmarc domena.pl --skip-tls\nTest działania: `checkdmarc --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Wymaga DNS i sieci; wyniki zależą od pamięci podręcznej resolvera — przy świeżych zmianach odczekaj TTL.\n- Brak DMARC p=reject nie jest błędem technicznym, ale ryzykiem podszywania — opisz to klientowi.\nPowiązane programy: dig, testssl.sh.\nWersja: 6.0.3.\nPełna instrukcja: skill „bezpieczenstwo-poczty-i-biura” — /danaco/programy/katalog/skille/bezpieczenstwo-poczty-i-biura/SKILL.md."
