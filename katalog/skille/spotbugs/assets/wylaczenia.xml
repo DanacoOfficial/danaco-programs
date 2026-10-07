@@ -1,0 +1,8 @@
+<!-- skill: spotbugs · danaco-id: danaco-id-0886 · program: spotbugs · plik: assets/wylaczenia.xml -->
+<FindBugsFilter>
+  <Match>
+    <Bug pattern="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE"/>
+  </Match>
+</FindBugsFilter>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `spotbugs` · danaco-id-0886 · plik `assets/wylaczenia.xml` -->
