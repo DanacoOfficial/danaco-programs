@@ -48,10 +48,7 @@ metadata:
   program: ffmpeg
   dziedzina: wideo
   plik: SKILL.md
-  wersja-skilla: 1.0.0
   wersja-programu: "7.1"
-  aktualizacja: 2026-10-07
-  autor: Danaco Group
 ---
 ```
 
@@ -71,15 +68,13 @@ danaco-id: danaco-id-0412
 program: ffmpeg
 plik: references/filtry.md
 temat: "Filtry wideo i audio: graf filtrów, skalowanie, nakładki, normalizacja"
-wersja-skilla: 1.0.0
-aktualizacja: 2026-10-07
 ---
 ```
 
 ### 3.3. Skrypty i pozostałe pliki tekstowe
 
 Komentarz na początku pliku (po wierszu `#!`, jeśli jest) z tymi samymi polami: `skill`,
-`danaco-id`, `program`, `plik`, `wersja-skilla`, `aktualizacja`.
+`danaco-id`, `program`, `plik`.
 
 ## 4. Stopka
 
@@ -89,7 +84,7 @@ Ostatnie wiersze każdego pliku `.md`:
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `ffmpeg` · danaco-id-0412 · plik `SKILL.md` · wersja 1.0.0
+Skill `ffmpeg` · danaco-id-0412 · plik `SKILL.md`
 ```
 
 Skrypty: te same dwa wiersze jako komentarz na końcu pliku. Licencja samego programu jest w polu
@@ -129,7 +124,8 @@ api-pl ceidg --nip 5250001009
 Wymagania na paczkę: **co najmniej 5 przepisów uruchamianych, wszystkie przechodzą**, co najmniej
 połowa z nich ma wiersz `# oczekiwane:` z konkretnym wynikiem, a przepisy uruchamiane stanowią co
 najmniej połowę wszystkich przepisów. Bloki `bash` bez znacznika są
-ilustracją i nie są uruchamiane, ale ich opcje (`--opcja`) muszą istnieć w pomocy programu.
+ilustracją i nie są uruchamiane; opcję (`--opcja`), której nie ma w pomocy programu, test zgłasza
+jako ostrzeżenie do sprawdzenia.
 
 ## 6. Treść
 
@@ -153,4 +149,4 @@ Wszystkie w jednym wierszu, po polsku, bez emoji i bez nazwy programu jako pierw
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Standard skilli katalogu programów · wersja 1.0.0
+Standard skilli katalogu programów
