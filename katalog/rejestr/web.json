@@ -176,7 +176,7 @@
       "proba": "dembrandt --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "tokeny-projektowe",
+      "skill": "dembrandt",
       "wersja": "0.37.0",
       "krotki_opis": "Wyciąga z działającej strony tokeny projektowe: kolory z rolami, typografię, odstępy, cienie i logo.",
       "opis_szczegolowy": "Do czego: Tokeny projektowe z działającej strony: kolory z rolami, typografia, odstępy, cienie, logo; eksport JSON, W3C DTCG, Tailwind v4, shadcn, DESIGN.md.\nKiedy używać: audyt identyfikacji strony klienta; motyw nowej strony z obecnej; porównanie z konkurencją.\nKiedy nie używać: Pełny audyt systemu projektowego z komponentami, ruchem i a11y — designlang; ten sam program dla agenta przez MCP — dembrandt-mcp.\nWywołanie (przykład): dembrandt https://klient.pl --json-only > tokeny.json\nTest działania: `dembrandt --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dembrandt http://127.0.0.1:20813/b.html --json-only` w 8 s zwrócił paletę z rolami (primary #6d5ce8, tło, tekst) i typografię.\nPułapki:\n- Strona z treścią krótszą niż ok. 100 znaków uznawana jest za pustą: dwie próby, ok. 2 minut czekania i błąd `EXTRACTION_FAILED` — testuj na pełnej stronie.\n- Dla wolnych stron i SPA dodaj `--slow`; dla wersji ciemnej i mobilnej osobne przebiegi `--dark-mode` / `--mobile`.\n- `--json-only` wypisuje JSON na stdout, komunikaty postępu idą na stderr — przekierowuj je osobno (`> tokeny.json 2>log`).\nPowiązane programy: dembrandt-mcp, designlang, motyw-shadcn, shot-scraper.\nWersja: 0.36.0.\nPełna instrukcja: skill „tokeny-projektowe” — /danaco/programy/katalog/skille/tokeny-projektowe/SKILL.md."
