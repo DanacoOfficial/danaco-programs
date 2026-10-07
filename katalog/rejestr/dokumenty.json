@@ -1748,7 +1748,7 @@
       "proba": "zbarimg --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "qrencode",
+      "skill": "zbarimg",
       "aliasy": [
         "zbarcam"
       ],
