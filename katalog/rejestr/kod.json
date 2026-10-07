@@ -1473,7 +1473,7 @@
       "proba": "depcruise-fmt --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "depcruise",
+      "skill": "depcruise-fmt",
       "krotki_opis": "Przerabia zapisany wynik JSON dependency-cruiser na raport, graf dot, mermaid lub HTML.",
       "opis_szczegolowy": "Do czego: depcruise-fmt (dependency-cruiser 18.3.1): przerabia zapisany wynik JSON (depcruise -T json) na raport err, err-html, dot, mermaid, archi albo d2 z filtrami --focus, --collapse, --exclude — bez ponownej analizy kodu; -e daje kod błędu przy naruszeniach.\nKiedy używać: raport HTML albo graf z zapisanego wyniku depcruise; różne widoki zależności (focus, collapse) bez ponownego skanu; kod wyjścia CI z gotowego pliku wyników.\nKiedy nie używać: Jeśli potrzebujesz tylko jednego formatu, podaj od razu `-T` w depcruise; filtry nad raz zebranym JSON-em opłacają się przy dużych projektach.\nWywołanie (przykład): depcruise-fmt wynik.json -T mermaid --collapse 2 -f zaleznosci.mmd\nTest działania: `depcruise-fmt --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `depcruise-fmt w.json -T mermaid` z wyniku `depcruise -T json` wygenerował `flowchart LR` z podgrafem src.\nPułapki:\n- Wejściem jest JSON z `depcruise -T json`, nie kod źródłowy; inny format wejścia kończy się błędem parsowania.\n- Bez `-f plik` wypisuje na stdout; przy dużych grafach dodaj `--collapse` albo `--focus`, inaczej mermaid i dot są nieczytelne.\n- Kod błędu przy naruszeniach daje dopiero `-e`; bez niego zawsze zwraca 0.\nPowiązane programy: depcruise, dot, depcruise-wrap-stream-in-html.\nPełna instrukcja: skill „depcruise” — /danaco/programy/katalog/skille/depcruise/SKILL.md."
     },
