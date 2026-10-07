@@ -1172,7 +1172,7 @@
       "proba": "python-brand-yml -c 'import brand_yml' >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "tokeny-projektowe",
+      "skill": "python-brand-yml",
       "wersja": "0.2.0",
       "krotki_opis": "Wczytuje i waliduje plik _brand.yml z paletą, rolami kolorów, krojami i logo marki.",
       "opis_szczegolowy": "Do czego: Posit brand.yml: jeden plik _brand.yml z identyfikacją marki (paleta, role kolorów, kroje, logo) — odczyt z walidacją, źródło tokenów CSS i motywów.\nKiedy używać: opis marki klienta w jednym pliku; kolory i kroje marki do tokenów CSS.\nKiedy nie używać: Zmienne CSS, Android i iOS z tokenów – style-dictionary; walidacja tokens.json w formacie DTCG – terrazzo.\nWywołanie (przykład): python-brand-yml -c \"from brand_yml import Brand; print(Brand.from_yaml('_brand.yml').color.palette)\"\nTest działania: `python-brand-yml -c 'import brand_yml' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `Brand.from_yaml('_brand.yml')` z paletą „fiolet” zwróciło {'fiolet': '#7C5CFF'} i primary #7C5CFF.\nPułapki:\n- To sam interpreter Pythona z pakietem brand_yml, bez polecenia CLI – zawsze `python-brand-yml -c …` albo skrypt .py.\n- Role kolorów (`primary`) mogą wskazywać nazwę z palety; odczyt `Brand.color.primary` zwraca już rozwiązany HEX.\nPowiązane programy: style-dictionary, terrazzo, pastel, python-kolor.\nWersja: 0.2.0.\nPełna instrukcja: skill „tokeny-projektowe” — /danaco/programy/katalog/skille/tokeny-projektowe/SKILL.md."

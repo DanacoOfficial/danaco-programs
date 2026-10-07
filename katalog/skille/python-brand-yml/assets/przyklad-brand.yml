@@ -1,0 +1,30 @@
+# skill: python-brand-yml
+# danaco-id: danaco-id-0599
+# program: python-brand-yml
+# plik: assets/przyklad-brand.yml
+meta:
+  name: Danaco
+color:
+  palette:
+    fiolet: "#7c5cff"
+    granat: "#0b0d14"
+    mgla: "#e8e6f0"
+    czerwien: "#e30613"
+  primary: fiolet
+  background: mgla
+  foreground: granat
+  danger: czerwien
+typography:
+  fonts:
+    - family: Inter
+      source: google
+  base:
+    family: Inter
+    size: 16px
+    line-height: 1.5
+  headings:
+    family: Inter
+    weight: 700
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-brand-yml` · danaco-id-0599 · plik `assets/przyklad-brand.yml`
