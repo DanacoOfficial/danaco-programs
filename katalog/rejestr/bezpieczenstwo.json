@@ -446,7 +446,7 @@
       "proba": "mraptor --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "bezpieczenstwo-poczty-i-biura",
+      "skill": "mraptor",
       "krotki_opis": "Ocenia, czy makra VBA w plikach Office są złośliwe (autostart, zapis, uruchamianie).",
       "opis_szczegolowy": "Do czego: mraptor (MacroRaptor, oletools 0.60): sprawdza, czy makra VBA w plikach Office są złośliwe - heurystyka flag A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 = podejrzany, 2 = makro bez oznak, 0 = brak makr. Szybkie sito dla wielu plików.\nKiedy używać: czy makra w załączniku Office są złośliwe; przesiew wielu dokumentów Office w katalogu; bramka w skrypcie: kod 20 oznacza podejrzany plik.\nKiedy nie używać: Treść i dekodowanie makr: olevba.\nWywołanie (przykład): mraptor -m -r 'zalaczniki/*'\nTest działania: `mraptor --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Kod wyjścia 20 = podejrzany — w skryptach sprawdzaj kod, nie tylko tekst.\n- Heurystyka: brak flag nie gwarantuje bezpieczeństwa — pełny kod makr pokaże olevba.\nPowiązane programy: olevba, oleid, msodde.\nPełna instrukcja: skill „bezpieczenstwo-poczty-i-biura” — /danaco/programy/katalog/skille/bezpieczenstwo-poczty-i-biura/SKILL.md."
     },
