@@ -183,7 +183,7 @@
       "proba": "llama-cli --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "llama-cpp",
+      "skill": "llama-cli",
       "krotki_opis": "Generuje tekst lokalnym modelem GGUF na CPU w llama.cpp, bez API.",
       "opis_szczegolowy": "Do czego: llama.cpp na CPU: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API (na dysku m.in. Bielik 11B i 7B, PLLuM 12B w /danaco/programy/modele); -st kończy po jednej odpowiedzi.\nKiedy używać: zapytaj lokalny model językowy bez wysyłania danych; test modelu GGUF przed wdrożeniem; krótka generacja tekstu w skrypcie bez sieci.\nKiedy nie używać: Wiele zapytań do tego samego modelu: llama-server (model ładowany raz).\nWywołanie (przykład): llama-cli -m /danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf -p 'Wymień trzy stolice Europy.' -n 200 -st -t 8\nTest działania: `llama-cli --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Bez `-st` (single-turn) wchodzi w tryb rozmowy i czeka na wejście — w skryptach zawsze `-st` lub `-no-cnv`.\n- Ogranicz `-n` i `-c`; duże modele (12B) generują kilka tokenów na sekundę.\nPowiązane programy: llama-server, bielik, pllum.\nPełna instrukcja: skill „llama-cpp” — /danaco/programy/katalog/skille/llama-cpp/SKILL.md."
     },
