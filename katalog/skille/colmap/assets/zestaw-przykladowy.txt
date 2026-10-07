@@ -1,0 +1,16 @@
+# skill: colmap
+# danaco-id: danaco-id-0012
+# program: colmap
+# plik: assets/zestaw-przykladowy.txt
+#
+# Opis zestawu przykładowego dołączonego do paczki.
+#
+# assets/zdjecia/widok_000.png, widok_030.png, widok_060.png
+#     Trzy widoki PNG wyrenderowane z modelu 3D, co 30 stopni azymutu. Wejście do feature_extractor,
+#     dopasowywacza i mappera w przepisach sprawdzających polecenia.
+#
+# Zestaw służy wyłącznie do sprawdzenia poleceń. Nie nadaje się do oceny jakości rekonstrukcji:
+# widoki są syntetyczne, jest ich tylko trzy, a model uzyskany z tak małej serii jest niewielki.
+#
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `colmap` · danaco-id-0012 · plik `assets/zestaw-przykladowy.txt`
