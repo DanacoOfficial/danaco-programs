@@ -798,7 +798,7 @@
       "proba": "kroje-szukaj --kategoria serif --pl -n 1 | grep wynikow >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "biblioteki-zasobow",
+      "skill": "kroje-szukaj",
       "kiedy_NIE_uzywac": "Do rozpoznania kroju z obrazu uzyj rozpoznaj-kroj; do zamiennika kroju komercyjnego kroj-zastepczy.",
       "wejscie": "fragment nazwy i filtry",
       "wyjscie": "lista rodzin lub plikow ze sciezkami",
