@@ -403,7 +403,7 @@
       "proba": "model-viewer-kadr --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "generatory-grafiki-web-marketingowej",
+      "skill": "model-viewer-kadr",
       "kiedy_NIE_uzywac": "Render fotorealistyczny z oswietleniem studyjnym i szklem - blender (Cycles).",
       "wersja": "4.3.1",
       "zaleznosci": [
