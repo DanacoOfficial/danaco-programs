@@ -606,7 +606,7 @@
       "proba": "graphhopper --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geografia-osm",
+      "skill": "graphhopper",
       "kiedy_NIE_uzywac": "Nie uruchamiać na stałe na serwerze — instancja per projekt.",
       "wersja": "11.0",
       "krotki_opis": "Wyznacza trasy, czasy przejazdu i polskie instrukcje na grafie drogowym z danych OSM.",

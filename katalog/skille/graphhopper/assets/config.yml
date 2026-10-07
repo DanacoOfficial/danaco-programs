@@ -1,0 +1,30 @@
+# skill: graphhopper
+# danaco-id: danaco-id-0138
+# program: graphhopper
+# plik: assets/config.yml
+# Szablon konfiguracji GraphHoppera 11 dla grafu car, foot i bike. Znaczniki @PBF@, @GRAF@, @PORT@ i @PORT_ADMIN@
+# podstawia scripts/przygotuj-konfiguracje.sh. Serwer słucha wyłącznie na 127.0.0.1.
+graphhopper:
+  datareader.file: @PBF@
+  graph.location: @GRAF@
+  import.osm.ignored_highways: proposed,construction
+  graph.encoded_values: road_class, road_class_link, road_environment, max_speed, foot_access, foot_priority, foot_average_speed, car_access, car_average_speed, hike_rating, country, foot_road_access, mtb_rating, bike_access, bike_priority, bike_average_speed, bike_road_access, roundabout, toll, surface, ferry_speed, max_weight, max_height, max_width
+  profiles:
+    - name: car
+      custom_model_files: [car.json]
+    - name: foot
+      custom_model_files: [foot.json]
+    - name: bike
+      custom_model_files: [bike.json]
+  profiles_ch:
+    - profile: car
+  profiles_lm:
+    - profile: car
+server:
+  application_connectors:
+    - {type: http, port: @PORT@, bind_host: 127.0.0.1}
+  admin_connectors:
+    - {type: http, port: @PORT_ADMIN@, bind_host: 127.0.0.1}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `graphhopper` · danaco-id-0138 · plik `assets/config.yml`
