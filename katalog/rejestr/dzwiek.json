@@ -907,7 +907,7 @@
       "proba": "audiocpp-audiocpp_server --help 2>&1 | grep -q -- '--port'",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "audiocpp",
+      "skill": "audiocpp-audiocpp-server",
       "krotki_opis": "Udostępnia zadania audio.cpp przez HTTP i opcjonalny interfejs w przeglądarce, z modelami w pamięci.",
       "opis_szczegolowy": "Do czego: Serwer HTTP audio.cpp (opcjonalnie z interfejsem --ui): trzyma modele GGUF w pamięci i obsługuje te same zadania co audiocpp-audiocpp_cli; limity pamięci i wyładowanie bezczynnych modeli.\nKiedy używać: usługa dźwiękowa AI dla aplikacji; wiele zadań pod rząd bez ponownego ładowania modelu; podgląd modeli audio.cpp w przeglądarce.\nKiedy nie używać: Jednorazowe zadanie — audiocpp-audiocpp_cli; usługa generowania muzyki z opisu w rozsądnym czasie — acestep-ace-server.\nWywołanie (przykład): audiocpp-audiocpp_server --host 127.0.0.1 --port 8090 --backend cpu --ui\nTest działania: `audiocpp-audiocpp_server --help 2>&1 | grep -q -- '--port'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Start `--port 20852 --backend cpu --ui`: `/` zwrócił 200, `/health` `{\"status\":\"ok\",\"backend\":\"cpu\",\"models\":0}`; bez `--ui` kończy się błędem.\nPułapki:\n- Bez `--config <server.json>` ani `--ui` kończy się od razu błędem „missing required --config argument”.\n- Domyślnie zakłada GPU — zawsze `--backend cpu`; port wybieraj wolny (>20000 na próby) i zatrzymuj serwer po pracy.\n- Zarządzanie modelami z interfejsu (`--ui-management`) nie jest wkompilowane — modele wskazuje plik konfiguracji.\nPowiązane programy: audiocpp-audiocpp_cli, acestep-ace-server, audiocpp-audiocpp_gguf.\nPełna instrukcja: skill „audiocpp” — /danaco/programy/katalog/skille/audiocpp/SKILL.md."
     },
