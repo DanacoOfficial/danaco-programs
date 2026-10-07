@@ -1,374 +1,453 @@
 ---
 name: faker
-description: Generator realistycznych danych testowych (Faker 40.39.0, Python) — imiona, adresy, firmy, NIP/PESEL/REGON, e-maile, numery telefonów, IBAN, daty, teksty — z pełną lokalizacją polską (`-l pl_PL` — WYMAGANE jawnie w piaskownicy agenta, gdzie domyślna lokalizacja to en_US, patrz sekcja 2) i 109 innymi lokalizacjami. Sięgaj po ten skill zawsze, gdy trzeba wypełnić makietę, formularz, bazę demo albo test jednostkowy/API realistycznymi, ale nieprawdziwymi danymi osobowymi lub firmowymi — zamiast wymyślać dane ręcznie albo używać prawdziwych danych klienta.
-
+description: "Generator realistycznych danych testowych (Faker 40.39, środowisko python-dokumenty): imiona, adresy, firmy, e-maile, telefony, IBAN, a z lokalizacją pl_PL także NIP, PESEL i REGON z poprawną sumą kontrolną; opcje -r (liczba rekordów), --seed (powtarzalność), -o (zapis do pliku), generator profile jako słownik Pythona. Sięgaj po faker zawsze, gdy trzeba wypełnić makietę, formularz, bazę demo albo test jednostkowy lub API realistycznymi, ale fikcyjnymi danymi osobowymi lub firmowymi, zamiast wymyślać dane ręcznie albo używać prawdziwych danych klienta. Lokalizację -l pl_PL podawaj jawnie."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program faker (biblioteka Faker): MIT"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0133
+  program: faker
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "40.39.0"
 ---
 
-# faker — generator danych testowych (imiona, adresy, NIP, PESEL, e-maile…)
+# faker — generator danych testowych (imiona, adresy, NIP, PESEL, e-maile)
 
-## 1. Do czego służy i kiedy sięgać
+## Spis treści
 
-`faker` to biblioteka Pythona (autor: joke2k, wersja **40.39.0**) generująca fikcyjne, ale
-**strukturalnie poprawne** dane — imiona i nazwiska, adresy, firmy, numery NIP/PESEL/REGON, e-maile,
-numery telefonów, IBAN, numery kart, daty, zdania i całe akapity tekstu. Instaluje **dwa** sposoby
-użycia: gotowe polecenie CLI (`faker pole`, jedna wartość na wywołanie) oraz bibliotekę importowaną z
-własnego skryptu Pythona (`from faker import Faker`) — do generowania wielu powiązanych rekordów naraz
-(np. cały obiekt „klient” z imieniem, NIP i adresem w jednym rekordzie JSON/CSV).
+1. Do czego służy i kiedy go użyć
+2. Kiedy inny program
+3. Instalacja i ścieżki na serwerze
+4. Wywołania i opcje
+5. Zasady pracy
+6. Przepisy
+7. Najczęstsze pułapki
+8. Weryfikacja wyniku
+9. Licencja programu
+10. Procedury krok po kroku
+11. Słownik pojęć
+12. Najczęstsze pytania
+13. Lista kontrolna przed oddaniem
+14. Pliki paczki
 
-**Mocne strony:**
-- **Pełna lokalizacja polska** (`pl_PL`) — nie tylko tłumaczenie etykiet, ale prawdziwie polskie wzorce:
-  imiona i nazwiska z odmianą, ulice z prefiksami `ul.`/`al.`/`pl.`, kody pocztowe w formacie `NN-NNN`,
-  miasta z prawdziwej listy polskich miast, numery telefonów w formacie `NNN NNN NNN` albo
-  `+48 NN NNN NN NN`.
-- **NIP, PESEL i REGON z poprawną sumą kontrolną** — zweryfikowane w tym skillu (przepis 10): wygenerowany
-  NIP przechodzi realny algorytm walidacji (wagi 6,5,7,2,3,4,5,6,7 mod 11) — to nie losowe cyfry, ale
-  dane, które **przejdą** walidację formatu w formularzu/teście, choć nigdy nie wskażą prawdziwego
-  podmiotu (nie sprawdzaj ich w białej liście VAT — nie istnieją).
-- **Reprodukowalność przez `--seed`/`Faker.seed()`** — te same dane przy każdym uruchomieniu, przydatne
-  do testów, które porównują wynik z zapisanym wzorcem (fixture).
-- **110 lokalizacji** — łatwe zbudowanie zestawu testowego dla klienta zagranicznego (np. `de_DE`, `en_GB`)
-  bez zmiany kodu, tylko flagą `-l`.
-- Zero sieci, zero modeli AI — czysto proceduralne generowanie z tabel/wzorców w pamięci, więc działa
-  natychmiastowo nawet dla tysięcy rekordów.
+## 1. Do czego służy i kiedy go użyć
 
-**Kiedy NIE używać i czym zastąpić:**
-- **Prawdziwe dane firmy/osoby do faktury, umowy czy wysyłki** — to zawsze `gus-regon`/`biala-lista-vat`/
-  `api-pl` (KRS, CEIDG) — `faker` generuje dane **fikcyjne**, nigdy nie używaj ich wyniku jako danych
-  rzeczywistego kontrahenta.
-- **Duże wolumeny danych analitycznych/testów obciążeniowych z realistyczną dystrybucją statystyczną**
-  (miliony wierszy, korelacje między kolumnami) — rozważ `qsv`/`duckdb` z własnym generatorem SQL albo
-  `mockaroo`-podobne podejście; `faker` generuje wiersz po wierszu, wystarcza do dziesiątek tysięcy
-  rekordów, ale nie jest zoptymalizowany pod miliardy.
-- **Dane biometryczne/obrazy/audio testowe** — to nie rola tego narzędzia (tylko dane tekstowe/liczbowe);
-  do obrazów testowych użyj `magick`/`gimp`, do audio `sox`.
-- **Walidacja poprawności formularza wg realnych reguł biznesowych** (np. czy PESEL odpowiada realnej
-  dacie urodzenia klienta) — `faker` generuje **format**, nie sprawdza sensu biznesowego poza samą
-  strukturą/sumą kontrolną.
+`faker` to polecenie z biblioteką Faker (autor: joke2k) w wersji 40.39.0.
+Generuje fikcyjne, ale strukturalnie poprawne dane.
 
-**Zamienniki/uzupełnienia na serwerze:** `duckdb`/`sqlite-utils` (dalsze przetwarzanie wygenerowanych
-danych), `qsv` (statystyki i walidacja CSV po wygenerowaniu), `python-analiza` (profile danych po
-zaimportowaniu do ramki danych).
+Co potrafi wygenerować:
 
-## 2. Uruchamianie na serwerze Nexusa
+- imiona i nazwiska, adresy, firmy;
+- numery NIP, PESEL i REGON;
+- e-maile, numery telefonów, IBAN, numery kart;
+- daty, zdania i akapity tekstu.
 
-Polecenie CLI: `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/faker` (nie ma symlinku w
-`/danaco/programy/bin`, więc na tym serwerze wywołuj pełną ścieżkę albo dodaj ją do `PATH` w skrypcie
-zadania). Ten sam interpreter Pythona środowiska ma zainstalowaną bibliotekę do importu w skryptach:
+Są dwa sposoby użycia:
 
-```
-/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
-```
+- polecenie `faker` w wierszu poleceń, jedna wartość na powtórzenie;
+- biblioteka importowana z własnego skryptu Pythona (`from faker import Faker`), do wielu powiązanych rekordów naraz.
 
-Wersja (sprawdzona na tym serwerze, 2026-09-28): **`faker --version` → `faker 40.39.0`**.
+### Mocne strony
 
-Lekka operacja czysto obliczeniowa (żadnego modelu AI, żadnej sieci) — `nice`/`ionice`/`timeout` z zasad
-dla ciężkich programów nie są potrzebne. Praca bez okna, katalog roboczy zadania jak zwykle, zapis do
-pliku przez `-o` albo przekierowanie stdout.
+- **Pełna lokalizacja polska (`pl_PL`).** Imiona i nazwiska z odmianą, ulice z prefiksami, kody pocztowe `NN-NNN`, polskie miasta, telefony w polskim formacie.
+- **NIP, PESEL i REGON z poprawną sumą kontrolną.** Dane przejdą walidację formatu w formularzu lub teście, ale nigdy nie wskażą prawdziwego podmiotu.
+- **Powtarzalność przez `--seed`.** Te same dane przy każdym uruchomieniu, przydatne do porównań z zapisanym wzorcem.
+- **110 lokalizacji.** Zestaw testowy dla klienta zagranicznego zmienia się samą flagą `-l`.
+- **Bez sieci i bez modeli AI.** Generowanie jest proceduralne i trwa ułamki sekundy.
 
-**Ważne dla agenta:** domyślna lokalizacja zależy od `$LANG`, a NIE jest taka sama na koncie admina i w
-`run_program`. Na koncie admina (`LANG=pl_PL.UTF-8` z sesji logowania) `faker name` bez `-l` zwraca
-polskie dane. **W piaskownicy `run_program` proces roboczy Nexusa startuje z `LANG=C.UTF-8`**
-(`Environment=LANG=C.UTF-8` w jednostce systemd `danaco-nexus-worker`, sprawdzone) — sprawdzone tam
-samo polecenie: `--help` mówi „for this user, the default locale is en_US”, a `faker name` bez `-l`
-daje angielskie dane („Peter Johnson”, „Joseph Leach”), nie polskie. **Zawsze podawaj `-l pl_PL`
-jawnie** — to jest wymagane, nie tylko zalecane dla czytelności, żeby dostać polskie dane w
-piaskownicy agenta.
+### Kiedy użyć `faker`
 
-## 3. Przegląd opcji istotnych w praktyce
+- dane przykładowe do testów i makiet po polsku;
+- lista fikcyjnych klientów z NIP i adresem;
+- powtarzalne dane testowe (`--seed`).
 
-| Flaga | Znaczenie |
+### Kiedy nie używać
+
+- Dane o zadanym schemacie z relacjami między tabelami: skrypt Pythona z biblioteką Faker.
+- Prawdziwe dane klienta: anonimizuj je, nie generuj.
+- Prawdziwe dane kontrahenta do faktury: `gus-regon`, `biala-lista-vat`, `api-pl`.
+- Miliony wierszy z realistycznym rozkładem statystycznym: generator SQL w `duckdb` albo `qsv`.
+- Obrazy i audio testowe: `magick`, `sox`.
+
+## 2. Kiedy inny program
+
+| Zadanie | Narzędzie | Uwaga |
+|---|---|---|
+| prawdziwe dane firmy (REGON, KRS, VAT) | `gus-regon`, `biala-lista-vat`, `api-pl` | `faker` generuje dane fikcyjne |
+| dalsze przetwarzanie danych | `duckdb`, `mlr`, `jq`, `sqlite-utils` | po wygenerowaniu pliku |
+| statystyki i walidacja CSV | `qsv` | kontrola zakresów po wygenerowaniu |
+| profil danych w ramce | `python-analiza` | po wczytaniu pliku |
+| obrazy testowe | `magick` | `faker` generuje tylko tekst i liczby |
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Co | Wartość |
 |---|---|
-| `fake` (pozycyjny) | nazwa generatora, np. `name`, `address`, `company`, `email`, `profile` — bez niego program interaktywnie prosi o wybór |
-| `-l`/`--lang LOCALE` | lokalizacja (np. `pl_PL`, `de_DE`, `en_US`) — lista pełna w `--help` |
-| `-r`/`--repeat N` | wygeneruj N wartości (każda w nowej linii, albo rozdzielona `-s`) |
-| `-s`/`--sep TEKST` | separator między powtórzeniami (przydaje się z `-r`) |
-| `--seed LICZBA` | reprodukowalność — te same „losowe” dane przy każdym uruchomieniu z tym samym seedem |
-| `-o PLIK` | zapis wyniku do pliku zamiast na stdout |
-| `-v`/`--verbose` | log INFO (widać, który provider/lokalizacja faktycznie obsłużył zapytanie) |
-| `-i`/`--include MODUŁ` | dołącza własny provider (klasa Pythona) — poza zakresem tego skilla (wymaga pisania kodu) |
+| Polecenie w `PATH` | `/danaco/programy/bin/faker` |
+| Środowisko Pythona | `/danaco/programy/dokumenty/python-dokumenty/srodowisko` |
+| Interpreter z biblioteką | `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3` |
+| Wersja | 40.39.0 (`faker --version`) |
+| Opis w rejestrze | `danaco-id-0133`, dział `dane` |
 
-**Najużywańsze generatory (`fake`) w kontekście polskim** (pełna lista provider'ów jest w dokumentacji
-biblioteki — CLI nie ma polecenia „lista wszystkich pól”, trzeba znać nazwę albo sprawdzić w Pythonie
-`dir(Faker('pl_PL'))`):
+### Gdzie działa
+
+- Program działa wyłącznie na danaco-nexus.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dane`.
+- Jest to lekka operacja obliczeniowa; `nice`, `ionice` i `timeout` nie są potrzebne.
+
+## 4. Wywołania i opcje
+
+```
+faker [-l LOKALIZACJA] [-r N] [-s SEPARATOR] [--seed LICZBA] [-o PLIK] GENERATOR [argumenty generatora]
+```
+
+### Najważniejsze opcje
+
+| Opcja | Znaczenie |
+|---|---|
+| `-l pl_PL` | lokalizacja; podawaj zawsze jawnie |
+| `-r N` | liczba powtórzeń |
+| `-s ''` | pusty separator; bez niego po każdym rekordzie pojawia się pusty wiersz |
+| `--seed N` | powtarzalność wyniku |
+| `-o PLIK` | zapis do pliku |
+| `--version` | wersja programu |
+
+Pełny opis flag, tabela generatorów i kody wyjścia: `references/generatory-i-lokalizacja.md`.
+
+### Wzorce wywołań
+
+Jedna wartość w lokalizacji polskiej:
+
+```
+faker -l pl_PL name
+```
+
+Dwadzieścia rekordów z kompletem pól osoby, powtarzalnie:
+
+```
+faker -l pl_PL -r 20 -s '' --seed 42 profile name,mail,address
+```
+
+Dziesięć numerów NIP, po jednym w wierszu:
+
+```
+faker -l pl_PL -r 10 -s '' nip
+```
+
+Trzy numery PESEL, powtarzalnie:
+
+```
+faker -l pl_PL -r 3 -s '' --seed 42 pesel
+```
+
+Lista pięciu nazwisk do pliku:
+
+```
+faker -l pl_PL -r 5 -s '' name -o nazwiska.txt
+```
+
+Wartości z wybranej lokalizacji obcej:
+
+```
+faker -l de_DE -r 3 -s '' name
+```
+
+### Generatory najczęściej używane po polsku
 
 | Generator | Przykładowy wynik (pl_PL) |
 |---|---|
 | `name` | `Justyna Długozima` |
-| `first_name` / `last_name` | osobno imię / nazwisko |
-| `address` | `al. Wyszyńskiego 75\n48-612 Dąbrowa Górnicza` |
+| `first_name`, `last_name` | osobno imię i nazwisko |
+| `address` | `al. Wyszyńskiego 75` i w nowej linii `48-612 Dąbrowa Górnicza` |
 | `street_address` | tylko ulica i numer |
 | `city` | `Oława` |
 | `postcode` | `29-646` |
 | `company` | `Engel S.A.` |
 | `phone_number` | `727 320 074` albo `+48 32 776 04 97` |
-| `email` / `company_email` | domena losowa / domena z nazwy firmy |
-| `nip` | 10-cyfrowy NIP z **poprawną sumą kontrolną** |
-| `pesel` | 11-cyfrowy PESEL (format poprawny) |
-| `regon` | 9-cyfrowy REGON |
-| `iban` | polski IBAN (`PL` + 26 cyfr) |
+| `email`, `company_email` | domena losowa, domena z nazwy firmy |
+| `nip` | 10 cyfr z poprawną sumą kontrolną |
+| `pesel` | 11 cyfr, format poprawny |
+| `regon` | 9 cyfr |
+| `iban` | polski IBAN (`PL` i 26 cyfr) |
 | `job` | nazwa zawodu po polsku |
-| `date_of_birth` / `date_this_year` | daty |
-| `text` / `sentence` / `word` | tekst wypełniający (pseudo-losowe polskie słowa/zdania) |
-| `profile` | słownik z kompletem pól naraz (imię, adres, PESEL, zawód, e-mail…) |
+| `date_of_birth`, `date_this_year` | daty |
+| `text`, `sentence`, `word` | tekst wypełniający |
+| `profile` | słownik z kompletem pól jednej osoby |
 
-CLI zwraca **jedną** wartość na wywołanie/powtórzenie — do rekordu z **wieloma powiązanymi** polami
-(np. „ta sama osoba” z imieniem + PESEL-em + adresem w jednym wierszu CSV) trzeba użyć biblioteki z
-własnego skryptu Pythona (przepisy 10–12), bo każde wywołanie CLI to niezależny, osobny obiekt `Faker`.
+Polecenie nie ma opcji „lista wszystkich pól”.
+Nazwę trzeba znać albo sprawdzić w Pythonie: `dir(Faker('pl_PL'))`.
 
-## 4. Przepisy krok po kroku (przetestowane na tym serwerze, ns341156, 2026-09-28)
+### Adres jest dwuliniowy
 
-Wszystkie przepisy uruchomione w `/danaco/nexus/skille-robocze/faker/proby/`.
+- Wynik `address` zawiera znak nowego wiersza między ulicą a kodem z miastem.
+- Przy zapisie do jednowierszowego CSV albo JSON zamień go na `, `.
+- Możesz też zachować pole wieloliniowe, zależnie od formatu docelowego.
 
-### Przepis 1 — jedna wartość, jawna lokalizacja polska (WYMAGANE w piaskownicy agenta)
+### Generator `profile`
 
-```bash
-faker -l pl_PL name
-```
-Wynik: `Cezary Kowalak` (polskie imię i nazwisko) — sprawdzone w piaskownicy `run_program`
-(`LANG=C.UTF-8` jak proces roboczy Nexusa). Czas: poniżej 0,1 s. **Bez `-l pl_PL`** to samo polecenie
-(`faker name`) w tej samej piaskownicy dało `Peter Johnson`/`Joseph Leach` — angielskie dane, bo
-domyślna lokalizacja bez jawnego `-l` zależy od `$LANG`, a w `run_program` to `en_US`, nie `pl_PL`
-(patrz sekcja 2).
+- Wypisuje słownik Pythona (pojedyncze cudzysłowy), a nie JSON.
+- Pole `ssn` w `profile` to PESEL; biblioteka nazywa je tak niezależnie od lokalizacji.
+- Dla JSON użyj biblioteki w Pythonie z `json.dumps`.
 
-### Przepis 2 — pojedyncze pola z jawnym `-l pl_PL`
+### Kody wyjścia
 
-```bash
-faker -l pl_PL name
-faker -l pl_PL address
-faker -l pl_PL company
-faker -l pl_PL phone_number
-faker -l pl_PL email
-```
-Wyniki (potwierdzone): `Justyna Długozima`; adres dwuliniowy `al. Wyszyńskiego 75\n48-612 Dąbrowa
-Górnicza`; `Engel S.A.`; `727 320 074`; `mariuszwolkowicz@example.net`. **Adres jest dwuliniowy** (ulica
-+ nowa linia + kod pocztowy i miasto) — przy wstawianiu do JSON/CSV jednowierszowego trzeba to
-uwzględnić (zamień `\n` na `, ` albo trzymaj jako pole wieloliniowe, zależnie od docelowego formatu).
-
-### Przepis 3 — reprodukowalność przez `--seed`
-
-```bash
-faker -l pl_PL --seed 42 name
-faker -l pl_PL --seed 42 name
-```
-Wynik (potwierdzone): **oba wywołania zwróciły identyczne** `Dorota Osojca` — ten sam seed = te same
-dane, przydatne w testach porównujących wynik ze zapisanym fixture'em (bez seeda każde wywołanie daje
-inną wartość).
-
-### Przepis 4 — wiele wartości z separatorem
-
-```bash
-faker -l pl_PL -r 3 -s ';' name
-```
-Wynik (potwierdzone):
-```
-pani Marianna Freitag;
-Stanisław Górkiewicz;
-pani Nicole Borysiewicz;
-```
-**Pułapka:** separator `-s` jest dodawany **po** każdej wartości (nie między), więc ostatnia wartość
-też ma go na końcu — jeśli budujesz CSV jedną linią, doklej `-s ','` i przycięć końcowy znak, albo
-lepiej użyj podejścia z biblioteki Pythona (przepisy 10–12) dla realnego CSV. Zwróć uwagę: `name`
-czasem dodaje tytuł (`pani`/`pan`) przed imieniem — jeśli potrzebne czyste imię i nazwisko bez tytułu,
-użyj `first_name`+`last_name` osobno.
-
-### Przepis 5 — `profile`: komplet pól jednej osoby naraz
-
-```bash
-faker -l pl_PL profile
-```
-Wynik (potwierdzone, jeden słownik Pythona na stdout):
-```
-{'job': 'Inżynier', 'company': 'Gabinety Arendarczyk', 'ssn': '15220258115',
- 'residence': 'aleja Mickiewicza 79\n80-574 Mikołów', 'blood_group': 'B+',
- 'website': ['http://www.spoldzielnia.net/'], 'username': 'glicastefan',
- 'name': 'Igor Myszor', 'sex': 'M', 'address': 'pl. Narutowicza 61/06\n90-834 Skierniewice',
- 'mail': 'yslebioda@onet.pl', 'birthdate': datetime.date(1916, 1, 3), ...}
-```
-Jedno polecenie zamiast wielu osobnych wywołań, gdy potrzebna jest cała, wewnętrznie spójna „osoba”
-naraz — zwróć uwagę, że pole `ssn` w `profile` to **PESEL** (biblioteka nazywa je uniwersalnie `ssn`
-niezależnie od lokalizacji), nie osobny amerykański numer.
-
-### Przepis 6 — zapis do pliku (`-o`)
-
-```bash
-faker -l pl_PL -r 5 name -o nazwiska.txt
-cat nazwiska.txt
-```
-Wynik (potwierdzone): plik `nazwiska.txt`, 86 B, pięć imion i nazwisk każde w osobnej linii. Prosty
-sposób na szybką listę bez przekierowania powłoki.
-
-### Przepis 7 — błędna nazwa generatora
-
-```bash
-faker nieistniejacyprovider
-```
-Wynik (potwierdzone): `ValueError: No faker found for "nieistniejacyprovider([])"`, kod wyjścia `1` —
-czytelny błąd wskazujący dosłownie podaną nazwę; sprawdź literówkę albo czy pole istnieje w danej
-lokalizacji (nie każdy provider jest dostępny dla każdego języka — część pól bez tłumaczenia lokalnego
-spada na domyślne `en_US`, patrz `--help`: „falls back to faker's default locale”).
-
-### Przepis 8 — błędna lokalizacja
-
-```bash
-faker -l xx_XX name
-```
-Wynik (potwierdzone): `faker: error: argument -l/--lang: invalid choice: 'xx_XX'` + pełna lista 110
-poprawnych kodów, kod wyjścia `2` — CLI **waliduje** kod lokalizacji przed próbą generowania (lepsze
-zachowanie niż ciche przełączenie na domyślną).
-
-### Przepis 9 — wydajność: 1000 powtórzeń
-
-```bash
-time (faker -l pl_PL -r 1000 name >/dev/null)
-```
-Wynik (potwierdzone): `real 0m0,320s` — ok. 3000 wartości/s dla prostego pola tekstowego z uruchomieniem
-CLI od zera (włącznie z importem biblioteki); dla dziesiątek tysięcy rekordów licz się z proporcjonalnym
-czasem (kilka–kilkanaście sekund), a przy takiej skali **zawsze** przejdź na skrypt Pythona (przepisy
-10–12) — jedno uruchomienie interpretera zamiast tysięcy niezależnych procesów CLI.
-
-### Przepis 10 — skrypt Pythona: pola specyficzne dla Polski z sumą kontrolną
-
-```python
-from faker import Faker
-f = Faker('pl_PL')
-Faker.seed(7)
-print("nip:", f.nip())
-print("pesel:", f.pesel())
-print("regon:", f.regon())
-print("iban:", f.iban())
-```
-Wynik (potwierdzone): `nip: 4872601818`, `pesel: 53022708300`, `regon: 116613187`,
-`iban: PL53099603082462819482199351`. **Zweryfikowano ręcznie sumę kontrolną NIP** (wagi 6,5,7,2,3,4,5,
-6,7 mod 11) dla wygenerowanego przykładu `5864106884` z przepisu 11 — suma wag daje `257`, `257 mod 11 =
-4`, ostatnia cyfra NIP-u to `4` — **zgodne**, czyli `faker` generuje NIP-y, które przejdą realny
-algorytm walidacji formatu (nie tylko wyglądają jak NIP), mimo że numer nie wskazuje istniejącego
-podmiotu.
-
-### Przepis 11 — skrypt Pythona: JSON z wieloma powiązanymi polami na rekord
-
-```python
-import json
-from faker import Faker
-
-f = Faker("pl_PL")
-Faker.seed(123)
-
-klienci = []
-for _ in range(5):
-    klienci.append({
-        "nazwa_firmy": f.company(),
-        "nip": f.nip(),
-        "regon": f.regon(),
-        "adres": f.address(),
-        "email": f.company_email(),
-        "telefon": f.phone_number(),
-        "osoba_kontaktowa": f.name(),
-    })
-
-with open("klienci.json", "w", encoding="utf-8") as fh:
-    json.dump(klienci, fh, ensure_ascii=False, indent=2)
-```
-Wynik (potwierdzone): plik `klienci.json`, 1372 B, 5 kompletnych, wewnętrznie spójnych rekordów firm
-(każdy z własnym, niepowtarzającym się NIP-em/REGON-em/adresem) — gotowy fixture do testów API/importu,
-np. panelu klientów albo modułu fakturowania w wersji demo.
-
-### Przepis 12 — skrypt Pythona: CSV z kwotami i datami + weryfikacja w `duckdb`
-
-```python
-import csv
-from faker import Faker
-
-f = Faker("pl_PL")
-Faker.seed(99)
-
-with open("zamowienia.csv", "w", newline="", encoding="utf-8") as fh:
-    w = csv.writer(fh)
-    w.writerow(["id", "klient", "nip", "produkt", "kwota", "data"])
-    for i in range(1, 8):
-        w.writerow([i, f.name(), f.nip(), f.word(),
-                     f.pydecimal(left_digits=3, right_digits=2, positive=True),
-                     f.date_this_year()])
-```
-```bash
-duckdb -c "SELECT count(*), sum(kwota) FROM read_csv_auto('zamowienia.csv');"
-```
-Wynik (potwierdzone): plik `zamowienia.csv` (427 B, 7 wierszy + nagłówek), `duckdb` odczytał go bez
-żadnej konfiguracji typów (`read_csv_auto` samo wykryło `kwota` jako `double`, `data` jako datę) i
-zwrócił `count_star()=7`, `sum(kwota)=4146.61` — **łańcuch generowanie→weryfikacja** potwierdza, że plik
-jest strukturalnie poprawny i gotowy do dalszej analizy/importu bez ręcznej korekty typów.
-
-## 4a. Jakość danych testowych (sprawdzone 02.10.2026, Faker 40.39.0)
-
-Skrypt z §4 (Python środowiska `faker`: `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python`),
-10 000 wartości każdego typu, `Faker.seed(7)`, czas generowania 40 tys. wartości: **0,3 s**.
-
-| Sprawdzenie | Wynik |
+| Kod | Znaczenie |
 |---|---|
-| suma kontrolna NIP (wagi 6,5,7,2,3,4,5,6,7, mod 11) | 10 000 / 10 000 poprawnych |
-| suma kontrolna PESEL (wagi 1,3,7,9…, cyfra kontrolna) | 10 000 / 10 000 |
-| suma kontrolna REGON 9-cyfrowy (wagi 8,9,2,3,4,5,6,7, mod 11 mod 10) | 10 000 / 10 000 |
-| IBAN PL (mod 97 = 1) | 10 000 / 10 000 |
-| unikalność `f.nip()` w 10 000 | **9 999** — duplikat już przy 10 tys. |
-| `f.unique.nip()` × 20 000 | 20 000 unikalnych |
-| `f.pesel(date_of_birth=date(2003,5,17), sex='F')` | `03251745823` — miesiąc 25 (rok 2000+), cyfra płci parzysta, suma poprawna |
-| `f.name()` | **1229 z 5000 z tytułem „pan”/„pani”** (np. „pani Marika Semenowicz”) |
-| powtarzalność `Faker.seed(7)` w tej samej wersji | identyczne wartości |
+| 0 | sukces |
+| 1 | nieznany generator: `ValueError: No faker found for "nazwa([])"`; sprawdź literówkę albo czy pole istnieje w tej lokalizacji |
+| 2 | błędny argument, np. nieznana lokalizacja |
 
-Wnioski:
-- Klucze i pola unikalne w bazie (NIP, e-mail, login) generuj przez `f.unique.<metoda>()` —
-  zwykłe wywołania kolidują i import kończy się błędem `UNIQUE`/`duplicate key`.
-- Do kolumn „imię” i „nazwisko” używaj `f.first_name()` / `f.last_name()` (płeć: `first_name_female`,
-  `last_name_female` — polskie nazwiska odmieniają się według płci); `f.name()` dokłada tytuły.
-- PESEL spójny z datą urodzenia i płcią rekordu: `f.pesel(date_of_birth=…, sex='F'/'M')`; wiek
-  i data urodzenia w rekordzie wyliczane z tej samej daty.
-- Ziarno daje powtarzalność tylko w tej samej wersji Faker — przy aktualizacji biblioteki dane
-  testowe mogą się zmienić; do testów z oczekiwanymi wartościami zapisuj wygenerowany zbiór do
-  pliku (JSON/CSV) zamiast generować go przy każdym uruchomieniu.
-- Dane wyglądają realistycznie i przechodzą walidację, ale są fikcyjne — nie wysyłaj ich do
-  zewnętrznych rejestrów (GUS, biała lista VAT) ani klientom jako przykładów „prawdziwych” osób.
+## 5. Zasady pracy
 
-## 5. Jakość, wydajność, limity, pułapki
+- **Lokalizacja jawnie.** W piaskownicy `run_program` domyślna lokalizacja to `en_US`; bez `-l pl_PL` dane są angielskie.
+- **Separator pusty.** W potokach i plikach zawsze `-s ''`.
+- **Powtarzalność.** W testach powtarzalnych podawaj `--seed`; bez niego każde uruchomienie daje inne dane.
+- **Rekordy powiązane.** Jedna osoba z imieniem, PESEL-em i adresem wymaga skryptu Pythona, bo każde wywołanie polecenia to osobny obiekt.
+- **Unikalność.** Klucze i pola unikalne generuj przez `f.unique.<metoda>()` w skrypcie.
+- **Dane fikcyjne.** Nie sprawdzaj ich w usługach zewnętrznych i nie przekazuj jako prawdziwych.
+- **Duże partie.** Powyżej tysiąca rekordów wybieraj skrypt, nie powtarzane wywołania polecenia.
+- **Wyniki w katalogu projektu lub `$TMPDIR`**, nigdy w katalogu domowym.
 
-- **Dane są fikcyjne z zasady** — nawet jeśli NIP/PESEL/REGON przechodzą sumę kontrolną (przepis 10),
-  **nigdy** nie sprawdzaj ich w usługach zewnętrznych (`gus-regon`, `biala-lista-vat`) jako realnego
-  podmiotu i nigdy nie umieszczaj wygenerowanych „danych osoby” w materiale wysyłanym do prawdziwego
-  klienta — to wyłącznie dane do testów/makiet.
-- **Adresy są dwuliniowe** (ulica \n kod+miasto) — pułapka przy budowie CSV/JSON jednowierszowego
-  (przepis 2) — obsłuż `\n` explicit przed zapisem.
-- **CLI generuje jeden, niezależny obiekt na wywołanie** — nie licz na to, że dwa kolejne wywołania
-  `faker name` i `faker nip` w jednej powłoce dotyczą „tej samej osoby”; do rekordów z powiązanymi polami
-  zawsze pisz mały skrypt Pythona (przepisy 10–12), nie łącz wielu wywołań CLI.
-- **Nie każde pole istnieje w każdej lokalizacji** — bez tłumaczenia lokalnego biblioteka **cicho spada**
-  na domyślną `en_US` (`--help`: „falls back to faker's default locale”) — dla krytycznych pól (np.
-  `nip`, `pesel` — istnieją tylko dla `pl_PL`) zawsze testuj wynik ręcznie przed użyciem w większej partii.
-- **Separator `-s` w CLI** dolepia się po każdej wartości, także ostatniej (przepis 4) — przy budowie
-  prawdziwego CSV/TSV lepszy jest skrypt z modułem `csv` (przepis 12) niż składanie wyniku CLI w powłoce.
-- **Wydajność:** ok. 3000 prostych wartości/s przez CLI (włącznie z narzutem startu procesu, przepis 9);
-  przez bibliotekę w jednym procesie Pythona narzut startu występuje raz, więc dla >1000 rekordów
-  jednoznacznie wybieraj skrypt, nie powtarzane wywołania CLI.
-- **Jakość na poziomie marki Nexusa:** przy generowaniu danych demo do prezentacji/makiety produktu
-  Danaco zawsze ustaw `Faker.seed()` na stałą wartość — powtarzalny wygląd makiety między kolejnymi
-  przebiegami budowy strony/dema, zamiast losowych, niekontrolowanych nazw firm przy każdym odświeżeniu.
+## 6. Przepisy
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+Przepisy tworzą własne pliki w bieżącym katalogu.
+Interpreter z biblioteką Faker oznaczono jako `PY`.
 
-- **`faker` → `duckdb`/`sqlite-utils`** — wygenerowany CSV/JSON wczytaj bezpośrednio (`read_csv_auto`,
-  `read_json_auto` w DuckDB; `sqlite-utils insert` dla SQLite) do szybkiej weryfikacji typów i agregacji
-  (przepis 12) zamiast ręcznego przeglądu pliku.
-- **`faker` → `qsv`** — `qsv stats zamowienia.csv` daje statystyki kolumn (min/max/rozkład) — szybka
-  kontrola, czy wygenerowany zestaw ma sensowny zakres wartości przed użyciem w teście.
-- **`faker` → `python-web`/backend testowy** — wygenerowany JSON jako ciało żądania POST (`httpx`/`curl`)
-  do testowania endpointu bez ręcznego wymyślania payloadu.
-- **`faker` → `datasette`** — szybkie postawienie przeglądarki danych nad wygenerowanym SQLite z danymi
-  testowymi, do wizualnej kontroli przed użyciem w demie klienta.
-- **Weryfikacja wyniku:** kod wyjścia `0` z CLI = sukces; `1` = nieznane pole (literówka albo brak w
-  danej lokalizacji, przepis 7); `2` = błędny argument (np. lokalizacja, przepis 8). Dla plików JSON/CSV
-  wygenerowanych skryptem: `python3 -m json.tool < plik.json >/dev/null` (poprawność JSON) albo
-  `duckdb -c "SELECT * FROM read_csv_auto('plik.csv') LIMIT 3"` (szybki podgląd + wykrycie typów, jak w
-  przepisie 12).
+### 6.1. NIP w poprawnym formacie
 
-## 7. Licencja
+```bash przepis
+faker -l pl_PL -r 2 -s '' nip | awk '/^[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/ {n++} END {print n}'
+# oczekiwane: 2
+```
 
-Pakiet `faker` (autor: joke2k i społeczność) — **licencja MIT**, wolne użycie, w tym komercyjne, bez
-ograniczeń. Brak modeli AI, brak danych chronionych prawem autorskim — wszystkie wzorce (imiona, nazwy
-ulic, formaty) to syntetycznie generowane kombinacje, nie kopie rzeczywistych rejestrów.
+To jest próba działania zapisana w rejestrze: dwa numery po dziesięć cyfr.
+
+### 6.2. Powtarzalność przez ziarno
+
+```bash przepis
+a=$(faker -l pl_PL --seed 42 name)
+b=$(faker -l pl_PL --seed 42 name)
+[ "$a" = "$b" ] && echo powtarzalne
+# oczekiwane: powtarzalne
+```
+
+### 6.3. PESEL w formacie 11 cyfr
+
+```bash przepis
+faker -l pl_PL -r 3 -s '' --seed 42 pesel | awk '/^[0-9]+$/ && length($0) == 11 {n++} END {print "pesele: " n}'
+# oczekiwane: pesele: 3
+```
+
+### 6.4. Suma kontrolna NIP
+
+```bash przepis
+faker -l pl_PL -r 20 -s '' --seed 1 nip | python3 "$SKILL_DIR/scripts/sprawdz-nip.py"
+# oczekiwane: poprawne: 20 z 20
+```
+
+### 6.5. Zapis do pliku
+
+```bash przepis
+faker -l pl_PL -r 5 -s '' name -o nazwiska.txt
+test -s nazwiska.txt && echo plik-utworzony
+# oczekiwane: plik-utworzony
+```
+
+### 6.6. Błędny generator daje kod 1
+
+```bash przepis
+faker nieistniejacyprovider > /dev/null 2>&1; echo "kod: $?"
+# oczekiwane: kod: 1
+```
+
+### 6.7. Błędna lokalizacja daje kod 2
+
+```bash przepis
+faker -l xx_XX name > /dev/null 2>&1; echo "kod: $?"
+# oczekiwane: kod: 2
+```
+
+### 6.8. Klienci jako JSON
+
+```bash przepis
+PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
+$PY "$SKILL_DIR/scripts/generuj-klientow.py"
+$PY -m json.tool < klienci.json > /dev/null && echo json-poprawny
+# oczekiwane: zapisano 5 klientow
+# oczekiwane: json-poprawny
+```
+
+Każdy z pięciu rekordów ma własny NIP, REGON i adres.
+
+### 6.9. Zamówienia jako CSV zweryfikowane w `duckdb`
+
+```bash przepis
+PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
+$PY "$SKILL_DIR/scripts/generuj-zamowienia.py"
+duckdb -csv -c "SELECT count(*) AS wiersze FROM read_csv_auto('zamowienia.csv');"
+# oczekiwane: zapisano zamowienia.csv
+# oczekiwane: 7
+```
+
+### 6.10. Rekord osoby jako słownik
+
+```bash przepis-bez-uruchomienia
+# powód: wynik zawiera losowe dane osoby i obiekty Pythona (daty), więc nie ma stałej wartości do porównania
+faker -l pl_PL -s '' profile name,mail,address
+```
+
+## 7. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| angielskie imiona w piaskownicy | brak `-l`, domyślna lokalizacja `en_US` | `-l pl_PL` zawsze jawnie |
+| pusty wiersz po każdym rekordzie | brak `-s ''` | dodaj `-s ''` |
+| inne dane przy każdym uruchomieniu | brak `--seed` | podaj `--seed` |
+| słownik z pojedynczymi cudzysłowami zamiast JSON | `profile` wypisuje słownik Pythona | w Pythonie użyj `json.dumps` |
+| adres zajmuje dwa wiersze | `address` zawiera znak nowej linii | zamień go na `, ` przed zapisem do CSV |
+| duplikaty NIP w dużej partii | zwykłe wywołania mogą się powtórzyć | `f.unique.nip()` w skrypcie |
+| tytuły „pan” i „pani” w nazwach | generator `name` dokłada tytuły | `first_name` i `last_name` osobno |
+| kod 1 | nieznany generator | sprawdź literówkę i dostępność pola w lokalizacji |
+| kod 2 | błędny argument, np. lokalizacja | wybierz kod z listy podanej przez polecenie |
+
+## 8. Weryfikacja wyniku
+
+- Kod wyjścia 0 oznacza sukces, 1 nieznany generator, 2 błędny argument.
+- NIP: `faker -l pl_PL -r 20 -s '' nip | python3 scripts/sprawdz-nip.py` daje `poprawne: 20 z 20`.
+- JSON: `python3 -m json.tool < plik.json > /dev/null`.
+- CSV: `duckdb -c "SELECT * FROM read_csv_auto('plik.csv') LIMIT 3"` pokazuje typy i pierwsze wiersze.
+- Powtarzalność: dwa uruchomienia z tym samym `--seed` dają to samo.
+- Wynik zawiera tylko dane fikcyjne.
+
+## 9. Licencja programu
+
+Biblioteka Faker (autor: joke2k i społeczność) jest udostępniana na licencji MIT.
+
+Licencja zezwala na:
+
+- dowolne użycie, w tym komercyjne;
+- modyfikację;
+- redystrybucję.
+
+Brak modeli AI i danych chronionych prawem autorskim: wszystkie wzorce to syntetycznie generowane kombinacje, nie kopie rzeczywistych rejestrów.
+
+## 10. Procedury krok po kroku
+
+### 10.1. Lista fikcyjnych klientów z NIP i adresem
+
+1. Uruchom `PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3`.
+2. Wykonaj `$PY "$SKILL_DIR/scripts/generuj-klientow.py"` w katalogu projektu.
+3. Sprawdź poprawność: `$PY -m json.tool < klienci.json > /dev/null`.
+4. Sprawdź sumy kontrolne NIP skryptem `sprawdz-nip.py`.
+5. Nie przekazuj wyniku jako prawdziwych kontrahentów.
+
+### 10.2. Dane do makiety lub demo
+
+1. Ustal lokalizację (`pl_PL`) i potrzebne pola.
+2. Ustaw stałe `--seed`, żeby makieta wyglądała tak samo przy kolejnych budowach.
+3. Wygeneruj dane poleceniem z `-s ''`.
+4. Zapisz wynik do pliku w projekcie, nie generuj go przy każdym odświeżeniu.
+
+### 10.3. Powtarzalne dane do testu jednostkowego
+
+1. Wygeneruj zbiór ze stałym ziarnem.
+2. Zapisz go do pliku (JSON lub CSV) w repozytorium testów.
+3. W teście wczytuj plik zamiast generować dane, bo ziarno gwarantuje powtarzalność tylko w tej samej wersji biblioteki.
+
+### 10.4. Zbiór z unikalnymi kluczami
+
+1. Użyj skryptu z biblioteką, nie polecenia.
+2. Dla pól unikalnych wywołuj `f.unique.nip()`, `f.unique.email()` i podobne.
+3. Zweryfikuj brak duplikatów (`sort | uniq -d`).
+
+### 10.5. PESEL spójny z datą urodzenia i płcią
+
+1. W skrypcie ustal datę urodzenia i płeć rekordu.
+2. Wywołaj `f.pesel(date_of_birth=data, sex='F')` albo `'M'`.
+3. Wiek wylicz z tej samej daty.
+
+### 10.6. CSV z kwotami i datami
+
+1. Wykonaj `$PY "$SKILL_DIR/scripts/generuj-zamowienia.py"`.
+2. Wczytaj plik w `duckdb`: `SELECT count(*) FROM read_csv_auto('zamowienia.csv')`.
+3. Dla statystyk kolumn użyj `qsv stats zamowienia.csv`.
+
+### 10.7. Dane w obcej lokalizacji
+
+1. Wybierz kod lokalizacji, na przykład `de_DE` albo `en_GB`.
+2. Uruchom `faker -l KOD -r N -s '' GENERATOR`.
+3. Pamiętaj, że pola `nip`, `pesel` i `regon` istnieją tylko dla `pl_PL`.
+4. Przy błędnym kodzie polecenie wypisze listę poprawnych i zakończy się kodem 2.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| generator | nazwa pola do wygenerowania, np. `name` |
+| lokalizacja | kod języka i kraju, np. `pl_PL` |
+| ziarno (`seed`) | liczba zapewniająca te same dane przy ponownym uruchomieniu |
+| suma kontrolna | cyfra weryfikująca poprawność numeru (NIP, PESEL, REGON) |
+| `profile` | generator zwracający słownik z kompletem pól osoby |
+| `ssn` | pole `profile`; w lokalizacji polskiej to PESEL |
+| provider | moduł biblioteki dostarczający zestaw generatorów |
+| fixture | zapisany zbiór danych testowych |
+
+## 12. Najczęstsze pytania
+
+**Dlaczego dostaję angielskie dane?**
+Brakuje `-l pl_PL`, a domyślna lokalizacja w piaskownicy to `en_US`.
+
+**Czy wygenerowany NIP jest prawdziwy?**
+Nie. Ma poprawną sumę kontrolną, ale nie wskazuje istniejącego podmiotu.
+
+**Jak dostać tę samą listę przy każdym uruchomieniu?**
+Podaj `--seed`.
+
+**Dlaczego pojawia się pusty wiersz po każdej wartości?**
+Brakuje `-s ''`.
+
+**Jak wygenerować rekord z kilkoma powiązanymi polami?**
+Skryptem Pythona z biblioteką; przykład w `scripts/generuj-klientow.py`.
+
+**Czy mogę sprawdzić wygenerowany NIP w białej liście VAT?**
+Nie. Dane są fikcyjne.
+
+**Jak uniknąć duplikatów?**
+`f.unique.<metoda>()` w skrypcie.
+
+**Czy ziarno daje te same dane po aktualizacji biblioteki?**
+Niekoniecznie. Zapisz zbiór do pliku.
+
+**Jak uzyskać JSON z `profile`?**
+W Pythonie z `json.dumps`; polecenie wypisuje słownik Pythona.
+
+## 13. Lista kontrolna przed oddaniem
+
+- [ ] Lokalizacja `-l pl_PL` podana jawnie.
+- [ ] Separator `-s ''` w potokach i plikach.
+- [ ] Ziarno ustawione tam, gdzie potrzebna jest powtarzalność.
+- [ ] Rekordy powiązane wygenerowane skryptem.
+- [ ] Pola unikalne przez `f.unique`.
+- [ ] Sumy kontrolne NIP sprawdzone.
+- [ ] Pliki JSON i CSV zweryfikowane.
+- [ ] Dane oznaczone jako fikcyjne.
+- [ ] Adresy dwuliniowe obsłużone przed zapisem do CSV lub JSON.
+- [ ] Wynik zapisano w pliku w projekcie, jeśli ma być powtarzalny po aktualizacji biblioteki.
+- [ ] Kody wyjścia polecenia sprawdzone w skryptach.
+- [ ] Wygenerowane dane nie trafiły do usług zewnętrznych ani do prawdziwych kontrahentów.
+- [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
+
+## 14. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/generatory-i-lokalizacja.md](references/generatory-i-lokalizacja.md) | gdy szukasz nazwy generatora, ustawiasz lokalizację i separator albo rozpoznajesz błąd po kodzie wyjścia |
+| [references/jakosc-danych-i-skrypty.md](references/jakosc-danych-i-skrypty.md) | gdy dane mają być spójne, unikalne i sprawdzone albo generujesz ponad kilkaset rekordów |
+| [scripts/generuj-klientow.py](scripts/generuj-klientow.py) | gdy potrzebny jest JSON z pięcioma spójnymi rekordami firm |
+| [scripts/generuj-zamowienia.py](scripts/generuj-zamowienia.py) | gdy potrzebny jest CSV z zamówieniami, kwotami i datami |
+| [scripts/sprawdz-nip.py](scripts/sprawdz-nip.py) | gdy trzeba potwierdzić sumę kontrolną numerów NIP czytanych ze standardowego wejścia |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `faker` · danaco-id-0133 · plik `SKILL.md`
