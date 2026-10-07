@@ -1,323 +1,452 @@
 ---
 name: rsync
-description: "Synchronizacja plików i katalogów (rsync 3.4.1) — kopiuje tylko różnice, zachowuje uprawnienia/czasy/dowiązania (`-a`), potrafi usuwać w celu to, czego nie ma w źródle (`--delete`), buduje kopie przyrostowe przez twarde dowiązania (`--link-dest`) i sprawdza na sucho (`--dry-run`). Użyj tego skilla, gdy trzeba zsynchronizować dwa katalogi (lokalnie), skopiować drzewo z zachowaniem metadanych (lepiej niż `cp -r`), zrobić kopię przyrostową bez duplikowania, albo bezpiecznie sprawdzić PRZED wykonaniem, co operacja zrobi. Wyzwalacze: „zsynchronizuj katalogi\", „skopiuj tylko zmiany\", „kopia przyrostowa\", „wdróż pliki na serwer\". UWAGA: SSH (port 22) jest w piaskownicy zablokowane — rsync działa tu lokalnie; chmura → `rclone`."
+description: "rsync 3.4.1: synchronizuje katalogi lokalnie i przez SSH, przesyłając tylko różnice; opcja a zachowuje prawa i czasy, delete usuwa w celu to, czego nie ma w źródle, n to próba na sucho, link-dest buduje kopie przyrostowe z twardych dowiązań. OBOWIĄZKOWO użyj do synchronizacji katalogu z serwerem, przyrostowej kopii zapasowej katalogu, wdrożenia zbudowanej strony i podglądu zmian przed synchronizacją. Zawsze zacznij od próby na sucho, pamiętaj o ukośniku na końcu źródła i nie używaj delete na pustym źródle. W piaskownicy agenta Nexusa SSH na porcie 22 jest zablokowane, więc tam rsync działa tylko lokalnie; chmury obsługuje rclone."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rsync: GPL-3.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0337
+  program: rsync
+  dziedzina: devops
+  plik: SKILL.md
+  wersja-programu: "3.4.1"
 ---
 
-# rsync — synchronizacja plików i katalogów
+# rsync
 
-## 1. Do czego służy i kiedy sięgać, a kiedy NIE
+Skill opisuje polecenie `rsync` w wersji 3.4.1 (protokół 32, `/usr/bin/rsync`), które synchronizuje zawartość katalogów
+lokalnie albo przez SSH, przesyłając tylko różnice.
 
-`rsync` (3.4.1) synchronizuje zawartość dwóch katalogów (lokalnie albo przez SSH/protokół rsync):
-transferuje tylko RÓŻNICE (nowe/zmienione pliki; przy transferze zdalnym algorytm rolling-checksum na
-poziomie bloków przesyła tylko zmienione fragmenty), zachowuje uprawnienia, właściciela, czasy,
-dowiązania (`-a`), i opcjonalnie usuwa w celu to, czego już nie ma w źródle (`--delete`).
+## Do czego służy
 
-**Mocne strony (zweryfikowane):**
-- **`-a` (archive)** = `-rlptgoD` (rekurencja, dowiązania, uprawnienia, czasy, grupa, właściciel, pliki
-  specjalne) — jedno polecenie zamiast siedmiu flag `cp`.
-- **Idempotentny** — powtórne uruchomienie na niezmienionych danych nic nie kopiuje (zweryfikowano:
-  0 plików przesłanych na drugim przebiegu) — bezpieczne do wielokrotnego wywołania w skrypcie.
-- **`--delete`** czyni cel LUSTREM źródła (zweryfikowano usunięcie nadmiarowego pliku).
-- **`--link-dest`** — migawki przyrostowe: niezmienione pliki to TWARDE dowiązania do poprzedniej
-  migawki (zweryfikowano: ten sam inode), więc N migawek zajmuje ~tyle co jedna + zmiany.
-- **`--dry-run` (`-n`)** — pokazuje, co operacja zrobi, bez robienia (kluczowe przed `--delete`).
+`rsync` porównuje źródło z celem i kopiuje wyłącznie to, co się zmieniło. Przy transferze zdalnym algorytm rolling checksum
+przesyła tylko zmienione bloki plików. Program zachowuje uprawnienia, właściciela, czasy i dowiązania (`-a`) oraz opcjonalnie
+usuwa w celu nadmiarowe pliki (`--delete`).
 
-**Kiedy NIE używać i czym zastąpić na tym serwerze:**
-- **Transfer na zdalny serwer przez SSH** — z sesji konta działa (przepis 9); w piaskownicy `run_program` port 22 jest ZABLOKOWANY (pośrednik przepuszcza
-  tylko 80/443); rsync przez SSH wymaga tego samego tunelowania co w skillu `ssh`. Lokalnie działa bez
-  ograniczeń.
-- **Chmura (S3, Drive, OneDrive)** — `rclone`, nie rsync.
-- **Spakowanie w jeden plik** — `tar` (rsync synchronizuje drzewa, nie tworzy archiwum).
-- **Kopia zapasowa z deduplikacją/szyfrowaniem i retencją** — `restic`/`borg`; `--link-dest` daje proste
-  migawki, ale bez deduplikacji na poziomie bloków między różnymi plikami.
+Najważniejsze cechy (zweryfikowane):
 
-## 2. Ścieżki na serwerze
+- **`-a`** (archiwum) to `-rlptgoD`: jedno polecenie zamiast siedmiu opcji `cp`, z zachowaniem metadanych.
+- **Idempotencja:** powtórne uruchomienie na niezmienionych danych niczego nie kopiuje (0 plików na drugim przebiegu).
+- **`--delete`** czyni cel lustrem źródła.
+- **`--link-dest`** buduje migawki przyrostowe: niezmienione pliki to twarde dowiązania (ten sam inode).
+- **`--dry-run` (`-n`)** pokazuje, co operacja zrobi, bez wykonania.
 
-| Element | Ścieżka |
+## Kiedy użyć, a kiedy innego programu
+
+| Zadanie | Program | Uwaga |
+|---|---|---|
+| zsynchronizuj katalog z serwerem przez SSH | `rsync` | z sesji konta; w piaskownicy port 22 zablokowany |
+| przyrostowa kopia katalogu | `rsync --link-dest` | migawki na jednym systemie plików |
+| wdrożenie zbudowanej strony | `rsync -a --delete` | po próbie na sucho |
+| podgląd zmian przed synchronizacją | `rsync -n -i` | zawsze przed `--delete` |
+| kopiowanie drzewa z metadanymi | `rsync -a` | lepiej niż `cp -r` |
+| synchronizacja z chmurą (S3, Drive, OneDrive) | `rclone` | `rsync` tego nie robi |
+| pakowanie w jeden plik | `tar` | `rsync` nie tworzy archiwów |
+| kopie z deduplikacją, szyfrowaniem i retencją | `restic`, `borg` | `--link-dest` tego nie daje |
+| prosta jednorazowa kopia pliku | `cp` | |
+| transport i tunele | `ssh` | skill `ssh` |
+
+Zasada rozstrzygania: jeśli trzeba zsynchronizować dwa drzewa katalogów (lokalnie albo przez SSH), użyj `rsync`. Jeśli cel to
+chmura lub archiwum, wybierz inne narzędzie.
+
+### Czego rsync nie robi
+
+- Nie synchronizuje z chmurą ani nie tworzy archiwów.
+- Nie deduplikuje na poziomie bloków między różnymi plikami ani nie szyfruje kopii.
+- Nie przywraca usuniętych plików bez opcji `-b` z `--backup-dir`.
+- Nie przejdzie przez zablokowany port 22 w piaskownicy agenta.
+
+## Instalacja i ścieżki na serwerze
+
+| Element | Wartość |
 |---|---|
-| `rsync` | `/usr/bin/rsync` (3.4.1, protokół 32; w PATH, bez nakładki) |
-| Alternatywy | `rclone` (chmura), `tar` (archiwum), `cp` (prosta kopia) |
-| Rejestr | `/danaco/programy/katalog/rejestr/devops.json`, dział `devops` |
+| Polecenie | `rsync` |
+| Ścieżka | `/usr/bin/rsync` (w PATH, bez nakładki) |
+| Wersja | 3.4.1, protokół 32 |
+| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
+| Test działania | `rsync -an /etc/hostname "$TMPDIR/"` |
+| Alternatywy | `rclone`, `tar`, `cp`, `restic`, `borg` |
 
-Praca bez okna, CPU + I/O. Sieć: lokalnie zbędna; zdalnie przez SSH — z sesji konta działa, w `run_program` zablokowane (sekcja 1).
+Praca bez okna, CPU i wejście-wyjście. Cel i próby umieszczaj w `$TMPDIR` albo w katalogu projektu, nigdy w katalogu domowym
+konta (prawa 0750) ani w `/danaco/programy`.
 
-## 3. Pliki tymczasowe i cache
+## Zasady uruchamiania
 
-- rsync jest bezstanowy — synchronizuje wskazane katalogi. Cel i próby w **`$TMPDIR`** =
-  `/danaco/cache/konta/admin/tmp` albo w katalogu projektu; NIGDY w `~` (0750) ani `/danaco/programy`.
-- **`--delete` jest nieodwracalne** — zawsze poprzedź je `--dry-run`, by zobaczyć, co zniknie. `--delete`
-  na złym celu (np. pusty katalog źródłowy → pusty cel) kasuje zawartość.
-- **`--link-dest` migawki** dziel z poprzednią wersją przez twarde dowiązania — świetne dla miejsca, ale
-  migawki MUSZĄ być na tym samym systemie plików (twarde dowiązania nie przekraczają FS).
-- **`--partial`** zachowuje częściowo przesłane pliki (do wznowienia); bez tego przerwany transfer
-  zostawia niekompletny plik, który rsync i tak dokończy przy kolejnym uruchomieniu.
-- Duże synchronizacje na dysku 91–92% — pilnuj miejsca; `--dry-run --stats` oszacuje transfer.
+1. **Ukośnik na końcu źródła ma znaczenie.** `src/` kopiuje zawartość, `src` kopiuje sam katalog do środka celu.
+2. **`--delete` tylko po `--dry-run`.** Opcja usuwa z pominięciem kosza i jest nieodwracalna.
+3. **Źródło nie może być puste przy `--delete`.** Pusty `src/` oraz `--delete` daje pusty cel.
+4. **`-a` dla metadanych.** Nie używaj `cp -r` tam, gdzie liczą się prawa i czasy.
+5. **Wykluczenia jawnie.** `--exclude` dla `node_modules`, `.git`, logów i cache.
+6. **Migawki na jednym systemie plików.** Twarde dowiązania nie przekraczają granicy systemu plików.
+7. **Duże transfery z `-P` i limitem pasma.** Na współdzielonym serwerze dodaj `--bwlimit`.
+8. **Zdalnie tylko z sesji konta.** W piaskownicy `run_program` port 22 jest zablokowany.
+9. **Kopia przed lustrem.** Dla ważnych celów dodaj `-b --backup-dir`.
+10. **Weryfikacja po transferze.** `rsync -aic --dry-run` ma dać pustą listę.
 
-## 4. Przegląd opcji
+## Najważniejsze opcje
 
-**Podstawa:** `-a` (archive = `-rlptgoD`), `-v`/`-vv` (verbose), `-n`/`--dry-run` (próba), `--stats`
-(podsumowanie), `--progress`/`-P` (postęp + `--partial`), `-h` (rozmiary czytelne). **Lustro:**
-`--delete` (usuń w celu nadmiarowe), `--delete-excluded`. **Filtry:** `--exclude=WZORZEC`,
-`--exclude-from=PLIK`, `--include`, `--files-from=PLIK`. **Wydajność:** `-z`/`--compress` (kompresja
-transferu — sens przy SSH, nie lokalnie), `--bwlimit=N` (limit pasma), `-c`/`--checksum` (porównuj sumą,
-nie czasem+rozmiarem — pewniejsze, wolniejsze). **Kopie:** `--link-dest=DIR` (twarde dowiązania do
-niezmienionych), `-b`/`--backup` + `--backup-dir`/`--suffix` (kopie nadpisywanych). **Zdalne:**
-`-e ssh` (transport), `user@host:/ścieżka` albo alias SSH (w `run_program` zablokowane, sekcja 1).
+| Opcja | Znaczenie |
+|---|---|
+| `-a` | archiwum: rekurencja i zachowanie metadanych |
+| `-n`, `--dry-run` | próba na sucho |
+| `-i` | lista zmian w kodach |
+| `--delete` | cel jako lustro źródła |
+| `--exclude=WZORZEC` | pomijanie plików |
+| `--link-dest=KAT` | twarde dowiązania do niezmienionych plików |
+| `-b --backup-dir=KAT` | kopie nadpisywanych i usuwanych plików |
+| `-c` | porównanie sumą kontrolną |
+| `-P` | postęp i wznawianie |
+| `-z` | kompresja (przy sieci) |
+| `--bwlimit=N` | limit pasma |
+| `--stats` | podsumowanie transferu |
 
-## 5. Przepisy krok po kroku (przetestowane)
+Pełny opis opcji, filtrów i kodów zmian: `references/opcje-i-filtry.md`.
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/rsync/`.
+## Wywołanie wzorcowe
 
-### Przepis 1 — synchronizacja katalogu z zachowaniem metadanych (`-a`) — ZWERYFIKOWANE
 ```bash
+rsync -az --delete dist/ wdrozenie@serwer.example.pl:/srv/www/strona/
+```
+
+Przed pierwszym użyciem na ważnym celu zawsze dodaj `--dry-run -i` i przeczytaj listę.
+
+## Przepisy
+
+Przepisy uruchamiane działają lokalnie w katalogu bieżącym i same tworzą dane. Nie używają SSH.
+
+### Przepis 1: wersja programu
+
+```bash przepis
+rsync --version | grep -o '3.4.1' | sort -u
+# oczekiwane: 3.4.1
+```
+
+### Przepis 2: synchronizacja katalogu z zachowaniem struktury
+
+```bash przepis
+mkdir -p src/sub
+echo A > src/a.txt
+echo B > src/sub/b.txt
 rsync -a src/ dst/
-```
-Zweryfikowano: skopiowało `a.txt`, `c.txt`, `sub/b.txt` z zachowaniem struktury. `-a` zachowuje
-uprawnienia, czasy, dowiązania — lepsze niż `cp -r` (który gubi część metadanych). UKOŚNIK MA ZNACZENIE
-(sekcja 5a): `src/` kopiuje ZAWARTOŚĆ, `src` kopiuje sam katalog.
-
-### Przepis 2 — próba na sucho PRZED wykonaniem (`--dry-run`) — ZWERYFIKOWANE
-```bash
-rsync -a --dry-run -v src/ dst/
-```
-Zweryfikowano: wypisało listę plików do przesłania bez ich kopiowania. ZAWSZE uruchom `--dry-run` przed
-operacją z `--delete` albo na nieznanym celu — zobaczysz dokładnie, co się stanie. To najtańsze
-zabezpieczenie przed przypadkowym skasowaniem/nadpisaniem.
-
-### Przepis 3 — cel jako lustro źródła (`--delete`) — ZWERYFIKOWANE
-```bash
-rsync -a --delete --dry-run src/ dst/     # NAJPIERW sprawdź, co zniknie
-rsync -a --delete src/ dst/                # potem wykonaj
-```
-Zweryfikowano: `--delete` usunął z `dst/` plik, którego nie ma w `src/`. Czyni cel DOKŁADNYM lustrem
-źródła — do wdrożeń (`dist/` → katalog serwowany) i kopii lustrzanych. **Nieodwracalne** — bezwzględnie
-poprzedź `--dry-run` (przepis 2). Pusty `src/` + `--delete` = pusty `dst/`.
-
-### Przepis 4 — wykluczanie plików (`--exclude`) — ZWERYFIKOWANE
-```bash
-rsync -a --delete --exclude=node_modules --exclude='*.log' src/ dst/
-```
-Zweryfikowano: `node_modules` wykluczone z synchronizacji. Do wdrożeń pomija zależności/logi/cache
-(`node_modules`, `.git`, `*.log`, `target`). `--exclude-from=PLIK` czyta wzorce z pliku (jak
-`.gitignore`). Uwaga z `--delete`: wykluczone pliki w celu ZOSTAJĄ (chyba że `--delete-excluded`).
-
-### Przepis 5 — migawka przyrostowa (`--link-dest`) — ZWERYFIKOWANE
-```bash
-rsync -a src/ snapshoty/2026-09-29/                                  # pełna pierwsza migawka
-rsync -a --link-dest="$PWD/snapshoty/2026-09-29" src/ snapshoty/2026-09-30/   # kolejna
-```
-Zweryfikowano: niezmieniony `a.txt` ma TEN SAM inode w obu migawkach (twarde dowiązanie) — nie zajmuje
-miejsca dwa razy. Buduje historię wersji, gdzie każda migawka wygląda jak pełna kopia, ale współdzieli
-niezmienione pliki. Migawki muszą być na TYM SAMYM systemie plików (twarde dowiązania nie przekraczają FS).
-
-### Przepis 6 — postęp i wznawianie dużych transferów (`-P`) — WZORZEC
-```bash
-rsync -a -P src/ dst/          # -P = --partial --progress
-```
-`--progress` pokazuje postęp per plik, `--partial` zachowuje częściowo przesłane pliki (wznowi przy
-kolejnym uruchomieniu zamiast zaczynać od zera). Do dużych drzew/plików — widać, co się dzieje, i
-przerwanie nie marnuje przesłanego już fragmentu.
-
-### Przepis 7 — porównanie sumą kontrolną (`--checksum`) — WZORZEC
-```bash
-rsync -a -c src/ dst/
-```
-Domyślnie rsync uznaje plik za niezmieniony, gdy zgadzają się CZAS i ROZMIAR (szybkie). `-c` liczy sumę
-kontrolną każdego pliku — pewniejsze (wychwyci zmianę treści przy zachowanym czasie/rozmiarze), ale
-wolniejsze (czyta całość). Używaj, gdy czasy modyfikacji są niewiarygodne albo po podejrzeniu uszkodzenia.
-
-### Przepis 8 — kopia nadpisywanych plików (`--backup`) — WZORZEC
-```bash
-rsync -a -b --backup-dir="$TMPDIR/kopie-$(date +%F)" src/ dst/
-```
-`-b` zachowuje poprzednie wersje nadpisywanych/usuwanych plików; `--backup-dir` zbiera je w osobnym
-katalogu (zamiast sufiksu `~` obok). Bezpieczna synchronizacja z możliwością cofnięcia — cel się
-aktualizuje, ale poprzednie wersje trafiają do kopii.
-
-### Przepis 9 — transfer przez SSH i algorytm delta — ZWERYFIKOWANE 01.10.2026
-```bash
-rsync -a --stats src/ danaco-web:/tmp/proba/          # z sesji konta admin/agent: alias z ~/.ssh/config
-```
-Pomiar (plik losowy 50 MB + mały plik): pierwszy przebieg `Literal data: 52.428.802 bytes`,
-`speedup is 1,00`; po zmianie **jednego bajtu** w środku pliku drugi przebieg wysłał
-`Literal data: 7.240 bytes`, `Matched data: 52.421.560 bytes`, razem `Total bytes sent: 36.352` —
-algorytm delta przesłał ~0,07% pliku. Na dysku lokalnym (źródło i cel na tej samej maszynie) rsync
-domyślnie wyłącza deltę (`--whole-file`) — delta działa tylko przez sieć.
-
-`-z` (kompresja) ma sens na wolnym łączu i dla tekstu; między serwerami Danaco i dla danych już
-skompresowanych (wideo, zip) tylko obciąża CPU. Wdrożenie: `rsync -a --delete -e ssh dist/
-alias:/srv/www/strona/` — zawsze najpierw z `--dry-run -i` (przepis 2). W piaskownicy `run_program`
-port 22 jest zablokowany (pośrednik przepuszcza tylko 80/443) — tam zdalnie tylko przez `rclone`
-po HTTPS albo tunel opisany w skillu `ssh`.
-
-Weryfikacja po transferze bez ponownego kopiowania: `rsync -aic --dry-run src/ alias:/cel/` —
-sprawdzone: plik ze zmienionym tylko czasem pokazuje `.f..t......` (brak `c` = treść zgodna), plik o
-innej treści `>fc…`. Pusta lista = kopia zgodna.
-
-### Przepis 10 — ograniczenie pasma i statystyki (`--bwlimit`/`--stats`) — WZORZEC
-```bash
-rsync -a --bwlimit=10m --stats src/ dst/
-```
-`--bwlimit=10m` ogranicza transfer do 10 MB/s (by nie zająć całego łącza/I/O na współdzielonym serwerze);
-`--stats` podsumowuje (ile plików, bajtów, przyspieszenie). Do dużych synchronizacji w godzinach pracy
-innych usług.
-
-## 5a. Ukośnik na końcu źródła i algorytm delta (dwie rzeczy, które trzeba rozumieć)
-
-Najczęstsza pomyłka rsync to UKOŚNIK na końcu ścieżki ŹRÓDŁOWEJ (zweryfikowano). `rsync -a src/ dst/`
-kopiuje ZAWARTOŚĆ `src` do `dst` (powstaje `dst/a.txt`, `dst/sub/...`). `rsync -a src dst/` (bez ukośnika)
-kopiuje SAM KATALOG `src` do `dst` (powstaje `dst/src/a.txt`). Ukośnik na CELU nie ma znaczenia. Reguła
-mnemoniczna: „ukośnik na źródle = zawartość źródła" (jakbyś wszedł do środka). Ta różnica decyduje, czy
-zsynchronizujesz `dist/` do `www/` (chcesz zawartości → `dist/`) czy zagnieździsz `www/dist/` (nie
-chcesz). Zawsze świadomie: potrzebujesz zawartości → ukośnik; potrzebujesz katalogu → bez.
-
-Drugie: rsync jest EFEKTYWNY dzięki dwóm mechanizmom. Lokalnie i na starcie porównuje pliki po czasie+
-rozmiarze (`-c` po sumie) i pomija niezmienione — stąd idempotentność (drugi przebieg: 0 transferu).
-Przy transferze ZDALNYM działa dodatkowo algorytm delta (rolling-checksum): dla zmienionego pliku
-przesyła tylko RÓŻNIĄCE SIĘ bloki, nie cały plik — dlatego rsync bije zwykłe kopiowanie przy aktualizacji
-dużych plików przez sieć. Lokalnie ten mechanizm daje mniej (dysk i tak czyta całość), więc do czysto
-lokalnej kopiej pełnych drzew różnica wobec `cp` jest głównie w zachowaniu metadanych i inkrementalności,
-nie w algorytmie delta.
-
-## 5b. Bezpieczeństwo `--delete`, migawki i ograniczenie SSH (specyfika serwera)
-
-`--delete` to najostrzejsze narzędzie rsync i źródło najkosztowniejszych pomyłek. Czyni cel LUSTREM
-źródła — więc jeśli źródło jest przypadkiem puste, niekompletne albo wskazane ze złym ukośnikiem, cel
-zostanie WYCZYSZCZONY z tego, czego w źródle nie ma. Trzy nawyki chronią: (1) ZAWSZE `--dry-run` przed
-`--delete` na nowym/ważnym celu — przeczytaj listę usuwanych; (2) upewnij się co do ukośnika źródła
-(sekcja 5a) — zła kombinacja `--delete` + `src` bez ukośnika bywa zaskakująca; (3) rozważ `-b
---backup-dir` (przepis 8), by usuwane/nadpisywane pliki trafiały do kopii, nie w niebyt. Dla wdrożeń
-produkcyjnych `--delete` jest właściwe (cel ma być dokładnym lustrem builda), ale właśnie tam błąd boli
-najbardziej — stąd dry-run jest nienegocjowalny.
-
-Migawki `--link-dest` to elegancki sposób na historię wersji bez marnowania miejsca: każda migawka to
-pełny obraz katalogu, ale niezmienione pliki są twardymi dowiązaniami do poprzedniej (jeden inode, jedno
-miejsce na dysku — zweryfikowano). Schemat „daily snapshot": migawka N używa `--link-dest` wskazującego
-migawkę N-1; usunięcie starej migawki (`rm -rf`) zwalnia tylko miejsce zajęte przez pliki UNIKALNE dla
-niej. Ograniczenie: to działa tylko w obrębie jednego systemu plików. Wreszcie SPECYFIKA SERWERA: rsync
-przez SSH działa z sesji konta (alias z `~/.ssh/config`, przepis 9), ale NIE w piaskownicy `run_program`,
-bo tam port 22 jest zablokowany (tylko 80/443 przez pośrednika) — w `run_program` zdalnie `rclone` po
-HTTPS albo tunel (skill `ssh`). Planując wdrożenie, ustal najpierw, skąd zostanie uruchomione.
-
-## 5c. Bezpieczny przepływ wdrożenia i cyklicznej kopii (wzorce end-to-end)
-
-Dwa najczęstsze zadania rsync warto mieć jako gotowe, przemyślane sekwencje. WDROŻENIE builda do
-katalogu serwowanego (lokalnie albo — po rozwiązaniu transportu — zdalnie) to klasyczny „cel = lustro
-źródła", ale robiony ostrożnie:
-
-```bash
-# 1) zbuduj do dist/ (poza rsync) i zweryfikuj, że dist/ NIE jest puste
-[ -n "$(ls -A dist/ 2>/dev/null)" ] || { echo "dist/ puste — przerywam"; exit 1; }
-# 2) PODGLĄD: co dokładnie zmieni się w celu (zwłaszcza co ZNIKNIE przez --delete)
-rsync -a --delete --exclude='.well-known' --dry-run -v dist/ /srv/www/strona/
-# 3) WDROŻENIE z kopią nadpisywanych, na wypadek cofnięcia
-rsync -a --delete --exclude='.well-known' -b --backup-dir="$TMPDIR/wdrozenie-kopia-$(date +%F-%H%M)" \
-  dist/ /srv/www/strona/
-# 4) WERYFIKACJA: cel jest lustrem źródła
-diff -r dist/ /srv/www/strona/ | grep -v '.well-known' | head
+(cd dst && find . -type f | sort)
+# oczekiwane: ./a.txt
+# oczekiwane: ./sub/b.txt
 ```
 
-Sedno tej sekwencji: krok 1 CHRONI przed katastrofą „puste źródło + `--delete` = wyczyszczony serwer"
-(najgorszy możliwy błąd rsync) — sprawdzasz, że jest co wdrażać, ZANIM uruchomisz lustro. Krok 2
-(`--dry-run`) pokazuje listę usuwanych plików; jeśli widzisz tam coś nieoczekiwanego (np. cały serwis,
-bo pomyliłeś ukośnik), zatrzymujesz się. `--exclude='.well-known'` chroni pliki, które MUSZĄ zostać na
-serwerze mimo braku w buildzie (weryfikacja domeny, certyfikaty). Krok 3 z `--backup-dir` daje siatkę
-bezpieczeństwa — nadpisane/usunięte pliki lądują w datowanej kopii w `$TMPDIR`, więc złe wdrożenie
-cofniesz. Krok 4 potwierdza wynik. Na tym serwerze cel zdalny wymaga tunelu (sekcja 5b); lokalnie ta
-sama sekwencja działa wprost.
+### Przepis 3: ukośnik na źródle zmienia wynik
 
-CYKLICZNA KOPIA z historią (daily snapshot przez `--link-dest`):
-```bash
-BAZA="$TMPDIR/kopie"; WCZORAJ=$(date -d yesterday +%F); DZIS=$(date +%F)
-rsync -a --delete \
-  ${WCZORAJ:+--link-dest="$BAZA/$WCZORAJ"} \
-  "$PROJEKT_WAZNY/" "$BAZA/$DZIS/"
+Bez ukośnika powstaje katalog `dst/src`.
+
+```bash przepis
+mkdir -p src dst
+echo A > src/a.txt
+rsync -a src dst/
+test -f dst/src/a.txt && echo zagniezdzony
+# oczekiwane: zagniezdzony
 ```
-Każdego dnia powstaje pełny obraz `"$BAZA/$DZIS"`, ale pliki niezmienione od wczoraj to twarde
-dowiązania (jeden inode, zero dodatkowego miejsca — sekcja 5b). Po miesiącu masz 30 „pełnych" migawek
-zajmujących ~tyle co jedna + suma zmian. Usunięcie najstarszej (`rm -rf "$BAZA/$(date -d '30 days ago'
-+%F)"`) zwalnia tylko miejsce unikalne dla niej. To prosty, skuteczny backup katalogu roboczego — bez
-`restic`/`borg`, ale i bez ich deduplikacji między różnymi plikami i szyfrowania (gdy tego trzeba,
-przejdź na nie). Wpięte w `cron`/scheduled task daje automatyczną historię, do której zawsze można
-wrócić `diff -r`.
 
-## 6. Łączenie z innymi programami serwera
+### Przepis 4: próba na sucho niczego nie kopiuje
 
-- **`rclone`** — synchronizacja z chmurą (S3/Drive/OneDrive) po HTTPS (czego rsync nie robi, a co na tym
-  serwerze i tak jedyne dostępne przez sieć).
-- **`ssh`** — transport dla rsync zdalnego; na serwerze wymaga tunelowania (port 22 zablokowany).
-- **`tar`** — gdy cel to JEDEN plik-archiwum, nie zsynchronizowane drzewo; `tar -cf - | ssh 'tar -xf -'`
-  to alternatywa dla rsync przy jednorazowej kopii.
-- **`restic`/`borg`** — kopie zapasowe z deduplikacją/szyfrowaniem/retencją (gdy `--link-dest` za mało).
-- **`cron`/scheduled tasks** — cykliczne migawki `--link-dest` (daily backup).
-- **`find`** → `--files-from` (synchronizuj dokładnie wybrane pliki).
-- **`bramka`** — rsync to narzędzie devops; skrypt wdrożeniowy go wołający (shell) przechodzi przez
-  `bramka` jak każdy kod.
-- **Weryfikacja:** `--dry-run` (co zrobi), `--stats` (ile przesłano), `diff -r` źródła i celu po
-  synchronizacji (czy identyczne), `-c` (porównanie sumą).
+```bash przepis
+mkdir -p src dst
+echo A > src/a.txt
+rsync -an src/ dst/
+test -e dst/a.txt || echo nic-nie-skopiowano
+# oczekiwane: nic-nie-skopiowano
+```
 
-## 7. Wydajność
+### Przepis 5: idempotencja
 
-- **Idempotentny i inkrementalny** — kolejne uruchomienia przesyłają tylko zmiany (0 przy braku zmian).
-  To czyni rsync tanim do cyklicznego uruchamiania (cron).
-- **`-z` (kompresja) ma sens PRZY SSH**, nie lokalnie — lokalnie dokłada CPU bez zysku (brak sieci do
-  skompresowania).
-- **`-c` (checksum) jest wolniejszy** (czyta całość) — używaj tylko, gdy czasy modyfikacji zawodzą.
-- **`--bwlimit`** chroni współlokatorów przed zajęciem całego I/O/łącza podczas dużej synchronizacji.
-- **`--link-dest`** oszczędza DRAMATYCZNIE miejsce przy wielu migawkach (twarde dowiązania) — kluczowe na
-  dysku 91–92%.
-- **Wiele małych plików** jest wolniejsze niż jeden duży (narzut per plik) — dla ogromnej liczby drobnych
-  plików rozważ `tar` do jednego strumienia.
-- **Skanowanie drzewa** (budowa listy plików) samo w sobie kosztuje przy milionach plików — rsync musi
-  zestawić stan źródła i celu. Dla bardzo dużych drzew, gdzie zmienia się mało, `--delete` wydłuża
-  przebieg (musi sprawdzić, czego brakuje). Gdy zależy na czasie, a nie na idealnym lustrze, pomiń
-  `--delete` i akceptuj, że cel może mieć nadmiarowe pliki.
-- **Zmierz na próbce.** `rsync -a --dry-run --stats src/ dst/` pokazuje liczbę plików i szacowany transfer
-  bez ruszania danych — uruchom to na reprezentatywnej próbce przed dużą synchronizacją, by oszacować
-  czas i wychwycić niespodzianki (np. że wciągasz `node_modules`, bo zapomniałeś `--exclude`). To
-  kosztuje ułamek pełnego przebiegu i chroni przed zajęciem I/O na godziny albo zapełnieniem dysku
-  91–92%.
+Drugi przebieg nie przesyła żadnego pliku.
 
-## 8. Typowe błędy: objaw → przyczyna → naprawa
+```bash przepis
+mkdir -p src
+echo A > src/a.txt
+rsync -a src/ dst/
+rsync -a --stats src/ dst/ | grep -o 'files transferred: 0'
+# oczekiwane: files transferred: 0
+```
+
+### Przepis 6: opcja delete usuwa nadmiarowy plik
+
+```bash przepis
+mkdir -p src dst
+echo A > src/a.txt
+echo X > dst/nadmiarowy.txt
+rsync -a --delete src/ dst/
+test -e dst/nadmiarowy.txt || echo usuniety
+# oczekiwane: usuniety
+```
+
+### Przepis 7: wykluczanie katalogu
+
+```bash przepis
+mkdir -p src/node_modules dst
+echo A > src/a.txt
+echo M > src/node_modules/m.txt
+rsync -a --exclude=node_modules src/ dst/
+test -e dst/node_modules || echo wykluczony
+# oczekiwane: wykluczony
+```
+
+### Przepis 8: migawka przyrostowa współdzieli pliki
+
+```bash przepis
+mkdir -p src
+echo A > src/a.txt
+rsync -a src/ migawki/2026-09-29/
+rsync -a --link-dest="$PWD/migawki/2026-09-29" src/ migawki/2026-09-30/
+if [ "$(stat -c %i migawki/2026-09-29/a.txt)" = "$(stat -c %i migawki/2026-09-30/a.txt)" ]; then echo ten-sam-inode; fi
+# oczekiwane: ten-sam-inode
+```
+
+### Przepis 9: kopia nadpisanego pliku
+
+```bash przepis
+mkdir -p src
+echo STARY > src/a.txt
+rsync -a src/ dst/
+echo NOWY > src/a.txt
+touch -d '2030-01-01' src/a.txt
+rsync -a -b --backup-dir="$PWD/kopie" src/ dst/
+cat kopie/a.txt
+# oczekiwane: STARY
+```
+
+### Przepis 10: porównanie sumą kontrolną wykrywa zmianę treści
+
+Treść pliku zmienia się przy zachowanym rozmiarze i czasie, więc zwykła synchronizacja jej nie widzi, a opcja `-c` tak.
+
+```bash przepis
+mkdir -p src
+printf aaa > src/a.txt
+rsync -a src/ dst/
+printf bbb > src/a.txt
+touch -r dst/a.txt src/a.txt
+rsync -a src/ dst/
+cat dst/a.txt; echo
+rsync -ac src/ dst/
+cat dst/a.txt; echo
+# oczekiwane: aaa
+# oczekiwane: bbb
+```
+
+### Przepis 11: weryfikacja zgodności kopii
+
+```bash przepis
+mkdir -p src
+echo A > src/a.txt
+rsync -a src/ dst/
+rsync -aic --dry-run src/ dst/ | wc -l
+# oczekiwane: 0
+```
+
+### Przepis 12: wdrożenie lokalne skryptem z paczki
+
+```bash przepis
+mkdir -p dist
+echo strona > dist/index.html
+sh "$SKILL_DIR/scripts/wdrozenie-lokalne.sh" dist cel
+# oczekiwane: wdrozenie-ok
+```
+
+### Przepis 13: migawka dzienna skryptem z paczki
+
+```bash przepis
+mkdir -p dane
+echo A > dane/a.txt
+sh "$SKILL_DIR/scripts/migawka-dzienna.sh" dane kopie 2026-09-29
+sh "$SKILL_DIR/scripts/migawka-dzienna.sh" dane kopie 2026-09-30
+# oczekiwane: migawka-utworzona 2026-09-30
+```
+
+### Przepis 14: synchronizacja z serwerem przez SSH
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga SSH do innego serwera (alias w ~/.ssh/config) i otwartego portu 22, zablokowanego w piaskownicy agenta
+rsync -a --stats src/ danaco-web:/tmp/proba/
+```
+
+### Przepis 15: wdrożenie na serwer z próbą na sucho
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga SSH do serwera wdrożeniowego i katalogu docelowego klienta
+rsync -a --delete --dry-run -i dist/ wdrozenie@serwer.example.pl:/srv/www/strona/
+```
+
+## Scenariusze zleceń
+
+### A. Wdróż zbudowaną stronę do katalogu serwowanego
+
+1. Sprawdź, że `dist/` nie jest puste.
+2. Wykonaj `--dry-run -i` i przeczytaj, co zniknie przez `--delete`.
+3. Wdróż z kopią nadpisanych plików (`-b --backup-dir`), uwzględniając wykluczenia (na przykład `.well-known`).
+4. Zweryfikuj `rsync -aic --delete --dry-run` (pusta lista).
+5. Lokalnie użyj `scripts/wdrozenie-lokalne.sh`.
+
+### B. Cykliczna kopia katalogu z historią
+
+1. Wybierz katalog migawek na tym samym systemie plików co źródło.
+2. Uruchamiaj `scripts/migawka-dzienna.sh ZRODLO KATALOG` raz dziennie (automatyzacja wymaga zatwierdzenia).
+3. Stare migawki usuwaj poleceniem `rm` (do kosza); zwalnia ono tylko miejsce unikalne dla nich.
+
+### C. Zsynchronizuj dwa katalogi lokalnie
+
+1. Ustal kierunek: źródło i cel; potwierdź ukośnik na źródle.
+2. Wykonaj `rsync -an -i` i sprawdź listę.
+3. Wykonaj `rsync -a`; dla lustra dodaj `--delete`.
+
+### D. Duża synchronizacja
+
+1. Oszacuj próbą `rsync -a --dry-run --stats`.
+2. Dodaj `-P` i `--bwlimit`.
+3. Sprawdź wolne miejsce na dysku celu.
+
+### E. Zdalny transfer z piaskownicy agenta
+
+1. Port 22 jest zablokowany; `rsync` działa tylko lokalnie.
+2. Zaproponuj `rclone` po HTTPS albo tunel (skill `ssh`).
+3. Opisz ograniczenie w raporcie.
+
+## Najczęstsze pułapki
+
+1. **Brak ukośnika na źródle.** Powstaje `dst/src/...` zamiast `dst/...`.
+2. **`--delete` bez `--dry-run`.** Nieodwracalne usunięcie zawartości celu.
+3. **Puste źródło z `--delete`.** Cel zostaje wyczyszczony.
+4. **Migawki na różnych systemach plików.** Brak oszczędności miejsca.
+5. **Wykluczone pliki w celu.** `--exclude` ich nie usuwa; potrzebne `--delete-excluded`.
+6. **Port 22 w piaskownicy.** Transfer zdalny kończy się odmową lub przekroczeniem czasu.
+7. **Brak `rsync` na celu.** `rsync: command not found` po stronie zdalnej.
+8. **Zmiana treści bez zmiany czasu i rozmiaru.** Wykryje ją tylko `-c`.
+9. **Cel w katalogu domowym.** `Permission denied`; użyj `$TMPDIR` lub katalogu projektu.
+10. **Kompresja lokalnie.** `-z` obciąża CPU bez zysku.
+
+## Tablica objawów i napraw
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| powstał `dst/src/...` zamiast `dst/...` | brak ukośnika na źródle (`src` zamiast `src/`) | dodaj ukośnik: `rsync -a src/ dst/` (sekcja 5a) |
-| `--delete` skasował za dużo | złe/puste źródło albo zły ukośnik | ZAWSZE `--dry-run` najpierw; `-b --backup-dir` dla bezpieczeństwa |
-| rsync przez SSH „connection refused"/timeout | w `run_program` port 22 zablokowany; z sesji — zły alias/klucz (`ssh -G`) | tuneluj (skill `ssh`) albo użyj `rclone`; lokalnie rsync działa |
-| wykluczone pliki nadal w celu | `--exclude` nie usuwa istniejących w celu | dodaj `--delete-excluded` (ostrożnie) |
-| `--link-dest` nie oszczędza miejsca | migawki na różnych systemach plików | trzymaj migawki na tym samym FS (twarde dowiązania) |
-| „niezmieniony" plik nie kopiowany mimo zmiany treści | ten sam czas+rozmiar, inna treść | `-c` (porównanie sumą kontrolną) |
-| transfer bez postępu, nie wiadomo co robi | brak `-P` | dodaj `-P` (`--partial --progress`) |
-| zajął całe I/O/łącze | brak limitu | `--bwlimit=N` |
-| `Permission denied` na `~` | cel w `~` (0750) | cel w `$TMPDIR`/projekcie |
+| powstał `dst/src/...` | brak ukośnika na źródle | `rsync -a src/ dst/` |
+| `--delete` skasował za dużo | złe lub puste źródło albo ukośnik | zawsze `--dry-run`, `-b --backup-dir` |
+| połączenie SSH odrzucone lub przekroczenie czasu | port 22 zablokowany w piaskownicy; błędny alias | `rclone`, tunel; z sesji sprawdź `ssh -G` |
+| wykluczone pliki nadal w celu | `--exclude` nie usuwa | `--delete-excluded` (ostrożnie) |
+| `--link-dest` nie oszczędza miejsca | migawki na różnych systemach plików | jeden system plików |
+| zmieniony plik nie jest kopiowany | ten sam czas i rozmiar | `-c` |
+| brak widocznego postępu | brak `-P` | dodaj `-P` |
+| transfer zajmuje całe łącze | brak limitu | `--bwlimit=N` |
+| `Permission denied` | cel w katalogu domowym | `$TMPDIR` lub katalog projektu |
 
-## 9. Checklista
+## Weryfikacja wyniku
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; cel w `$TMPDIR`/projekcie, nie w `~`.
-2. Ukośnik na źródle świadomie: `src/` = zawartość, `src` = katalog (sekcja 5a).
-3. `-a` dla metadanych (nie `cp -r`); `-v`/`--stats` do podglądu.
-4. **`--delete` tylko po `--dry-run`**; rozważ `-b --backup-dir`.
-5. Wykluczenia: `--exclude`/`--exclude-from` (`node_modules`/`.git`/logi).
-6. Migawki: `--link-dest` (ten sam FS); historia wersji bez marnowania miejsca.
-7. Duże transfery: `-P` (postęp/wznawianie), `--bwlimit` (współdzielony serwer).
-8. Zdalnie przez SSH: z sesji konta alias z `~/.ssh/config`; w `run_program` port 22 zablokowany → `rclone`/tunel; `-z` tylko na wolnym łączu.
-9. Niepewne czasy modyfikacji → `-c` (checksum).
-10. Weryfikacja: `--dry-run`, `--stats`, `diff -r` po synchronizacji.
+1. `rsync -aic --dry-run src/ cel/` daje pustą listę (kopia zgodna); litera `c` w kodzie oznacza różną treść.
+2. `--stats` potwierdza liczbę i rozmiar przesłanych plików.
+3. Po wdrożeniu lustra drugi przebieg przesyła 0 plików.
+4. Dla migawek: ten sam inode niezmienionego pliku w kolejnych migawkach.
+5. W raporcie: źródło, cel, opcje, liczba plików i wynik weryfikacji.
 
-## 10. Ścieżka nauki
+## Łączenie z innymi programami
 
-1. **Podstawa i ukośnik.** Przepisy 1–2 + sekcja 5a: `-a`, `--dry-run`, i KRYTYCZNA różnica `src/` vs
-   `src`. Ten jeden szczegół to połowa pomyłek rsync.
-2. **Lustro i wykluczenia.** Przepisy 3–4 + sekcja 5b: `--delete` (z dry-run!), `--exclude`. Wdrożenia.
-3. **Migawki.** Przepis 5: `--link-dest`, twarde dowiązania, historia wersji bez marnowania miejsca.
-4. **Duże transfery.** Przepisy 6–7, 10: `-P`, `-c`, `--bwlimit`.
-5. **Zdalnie.** Przepis 9 (delta przez SSH, weryfikacja `-aic --dry-run`) + sekcja 5b (blokada w `run_program`).
-6. **Bezpieczeństwo.** Przepis 8 + sekcja 5b: `-b --backup-dir`; dlaczego `--delete` wymaga ostrożności.
-7. **Integracja.** Sekcja 6: `rclone` (chmura), `tar` (archiwum), `restic`/`borg` (kopie z retencją),
-   cron (cykliczne migawki). rsync to synchronizacja drzew, nie archiwum ani chmura.
+1. `rclone` synchronizuje z chmurą po HTTPS.
+2. `ssh` dostarcza transport i tunele.
+3. `tar` pakuje drzewa do jednego pliku.
+4. `restic` i `borg` robią kopie z deduplikacją, szyfrowaniem i retencją.
+5. `find` przygotowuje listę dla `--files-from`.
+6. `cron` lub zatwierdzona automatyzacja uruchamia cykliczne migawki.
+7. `diff -r` porównuje drzewa po synchronizacji.
 
-## Licencja
+## Listy kontrolne
 
-rsync: **GNU GPLv3+** — wywoływanie jako zewnętrzny proces na serwerze jest wolne od ograniczeń;
-synchronizowane dane są w całości Twoje.
+### Przed synchronizacją
+
+- [ ] Kierunek i ukośnik na źródle potwierdzone.
+- [ ] `--dry-run -i` wykonane, lista przeczytana.
+- [ ] Źródło niepuste, jeśli używasz `--delete`.
+- [ ] Wykluczenia ustalone.
+- [ ] Cel poza katalogiem domowym i `/danaco/programy`.
+- [ ] Kopia nadpisanych plików, gdy cel jest ważny.
+
+### Po synchronizacji
+
+- [ ] Weryfikacja `rsync -aic --dry-run` (pusta lista).
+- [ ] Drugi przebieg przesyła 0 plików.
+- [ ] Raport zawiera opcje i wynik weryfikacji.
+- [ ] Pliki tymczasowe i kopie robocze uprzątnięte lub opisane.
+
+## Wzór raportu
+
+| Pole | Treść |
+|---|---|
+| Źródło i cel | ścieżki z uwzględnieniem ukośnika |
+| Opcje | pełne wywołanie |
+| Podgląd | wynik `--dry-run -i` (liczba zmian i usunięć) |
+| Wynik | liczba plików i bajtów (`--stats`) |
+| Weryfikacja | wynik `rsync -aic --dry-run` |
+| Kopia | katalog z nadpisanymi plikami, jeśli powstał |
+| Ograniczenia | zablokowane SSH, wykluczenia |
+
+## Rozstrzyganie niejasności w zleceniu
+
+- „Skopiuj katalog”: ustal, czy chodzi o zawartość czy o sam katalog (ukośnik).
+- „Zrób lustro”: `--delete` po próbie na sucho i z kopią.
+- „Zrób kopię zapasową”: ustal retencję; dla prostej historii `--link-dest`, dla retencji i szyfrowania `restic` lub `borg`.
+- „Wyślij na serwer”: ustal, skąd uruchamiasz polecenie; w piaskownicy SSH nie działa.
+- „Zsynchronizuj z chmurą”: `rclone`.
+
+## Najczęstsze pytania
+
+**Czym różni się rsync od cp -r?**
+Zachowuje metadane, kopiuje tylko różnice i jest idempotentny.
+
+**Czy rsync zadziała w piaskownicy agenta?**
+Lokalnie tak, przez SSH nie (port 22 zablokowany).
+
+**Czy `--delete` jest bezpieczne?**
+Tylko po próbie na sucho i przy niepustym źródle; najlepiej z `-b --backup-dir`.
+
+**Czy migawki zajmują dużo miejsca?**
+Niezmienione pliki są twardymi dowiązaniami, więc N migawek zajmuje tyle co jedna plus zmiany.
+
+**Jak sprawdzić, czy kopie są identyczne?**
+`rsync -aic --dry-run src/ cel/` albo `diff -r`.
+
+**Czy mogę przerwać synchronizację?**
+Tak. Przy opcji `-P` częściowo przesłane pliki zostają i kolejne uruchomienie je dokończy; bez niej rsync i tak dokończy
+niekompletny plik przy następnym przebiegu.
+
+**Czy rsync zmienia pliki w źródle?**
+Nie. Źródło jest tylko czytane; zmiany dotyczą celu (i katalogu kopii przy `--backup-dir`).
+
+## Słownik pojęć
+
+- **Lustro:** cel odpowiadający dokładnie źródłu po użyciu `--delete`.
+- **Próba na sucho:** wykonanie bez zmian, pokazujące plan działań.
+- **Migawka:** kopia katalogu w danej chwili.
+- **Twarde dowiązanie:** drugi wpis wskazujący ten sam inode; nie zajmuje dodatkowego miejsca.
+- **Inode:** identyfikator pliku w systemie plików.
+- **Delta:** przesyłanie tylko zmienionych bloków pliku.
+
+## Granice zastosowania
+
+`rsync` wykonuje synchronizację zgodnie z poleceniem i nie ocenia, czy kierunek, cel lub lustro są właściwe. Odpowiedzialność za
+kierunek i za to, że cel można nadpisać lub opróżnić, leży po stronie wykonawcy. Jeżeli zlecenie wymaga zsynchronizowania danych
+produkcyjnych klienta, a nie ma pewności co do celu, zgłoś zamawiającemu potrzebę potwierdzenia i wykonaj najpierw próbę na sucho.
+
+## Pliki paczki
+
+- `references/opcje-i-filtry.md`: sięgnij po nią, gdy układasz wywołanie, wątpisz w ukośnik na źródle, filtrujesz pliki,
+  porównujesz sumą kontrolną albo czytasz kody zmian opcji `-i`.
+- `references/lustro-migawki-wdrozenie.md`: sięgnij po nią, gdy używasz `--delete`, budujesz migawki `--link-dest`,
+  wdrażasz stronę albo potrzebujesz możliwości cofnięcia zmian.
+- `references/zdalne-i-wydajnosc.md`: sięgnij po nią, gdy transfer idzie przez SSH, jest wolny, trzeba oszacować czas
+  dużej synchronizacji albo wybrać narzędzie do chmury, archiwum i kopii z retencją.
+- `scripts/wdrozenie-lokalne.sh`: uruchom go, żeby bezpiecznie wdrożyć katalog lokalnie (źródło niepuste, plan, kopia,
+  weryfikacja).
+- `scripts/migawka-dzienna.sh`: uruchom go, żeby utworzyć migawkę katalogu z `--link-dest` do najnowszej wcześniejszej.
+
+## Licencja programu
+
+`rsync` jest wydawany na licencji GNU GPL w wersji 3 lub nowszej. Wywoływanie go jako zewnętrznego procesu na serwerze nie
+nakłada ograniczeń na synchronizowane dane, które pozostają w całości własnością zleceniodawcy.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `rsync` · danaco-id-0337 · plik `SKILL.md`
