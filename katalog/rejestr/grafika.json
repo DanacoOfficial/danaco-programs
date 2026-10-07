@@ -893,7 +893,7 @@
       "proba": "muzea-cc0 --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "skill": "muzea-cc0",
       "wersja": "klient API",
       "krotki_opis": "Wyszukuje i pobiera dzieła CC0 z The Met, Art Institute of Chicago i Smithsonian z metadanymi.",
       "opis_szczegolowy": "Do czego: Dziela z domeny publicznej (CC0) z The Met, Art Institute of Chicago i Smithsonian z metadanymi - ornamenty, grafiki, plakaty.\nKiedy używać: moodboard z dziel CC0; ornament lub grafika archiwalna bez ryzyka licencyjnego.\nKiedy nie używać: Zdjęcia współczesne i fotografia stockowa – zdjecia-szukaj albo szukaj-zdjec; materiały audio i NASA – stock-szukaj.\nWywołanie (przykład): muzea-cc0 szukaj \"art nouveau poster\" -n 5; muzea-cc0 pobierz aic:182672 -o materialy/\nTest działania: `muzea-cc0 --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `muzea-cc0 szukaj \"art nouveau poster\" -n 2` przed naprawą kończyło się HTTP 410 z Met (wyłączone v1/search) bez żadnych wyników; po naprawie zwraca 2 pozycje Met i 2 AIC, także jako agent.\nPułapki:\n- Smithsonian bez klucza używa DEMO_KEY o niskim limicie; przy częstych zapytaniach wskaż SMITHSONIAN_API_KEY.\n- Domyślne `-z wszystkie` pyta trzy muzea po kolei, a Met pobiera każdy obiekt osobno – zawęź `-z aic`, gdy liczy się czas.\n- Wyniki Smithsonian bywają puste: filtr przepuszcza tylko media oznaczone CC0, a takich jest mało – szukaj po angielsku.\nPowiązane programy: szukaj-zdjec, stock-szukaj, zdjecia-szukaj, magick, potrace.\nWersja: klient API.\nPełna instrukcja: skill „wyszukiwanie-zasobow-cc0-i-stock” — /danaco/programy/katalog/skille/wyszukiwanie-zasobow-cc0-i-stock/SKILL.md."
