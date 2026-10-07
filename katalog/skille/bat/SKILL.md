@@ -1,377 +1,491 @@
 ---
 name: bat
-description: "bat 0.26.1 — wyświetlanie plików z podświetlaniem składni (183 języki), numerami linii, znacznikami zmian git, zakresami linii z kontekstem i widocznymi znakami niedrukowalnymi. W potoku zachowuje się jak cat (czysty tekst), z -n dodaje numery, z --decorations/--color=always pełny wygląd. Użyj, gdy trzeba pokazać fragment pliku z numerami przy analizie błędu (plik:linia z kompilatora, testu, lintera), sprawdzić zmiany względem git (--diff), znaleźć tabulatory, CRLF i twarde spacje (-A) albo dać podgląd w fzf. Przetwarzanie tekstu — cat, sed; diff dwóch wersji — delta, difft."
+description: "bat 0.26.1: wyświetla pliki z podświetlaniem składni (183 języki), numerami linii, znacznikami zmian git, zakresami linii z kontekstem i widocznymi znakami niedrukowalnymi. W potoku działa jak cat (czysty tekst), z -n dodaje numery, z --decorations=always i --color=always pełny wygląd. Sięgaj po bat przy „pokaż fragment pliku z numerami przy analizie błędu” (plik:linia z kompilatora, testu, lintera), „które linie zmieniły się względem git”, „znajdź tabulatory, CRLF i twarde spacje”, „podgląd w fzf”. Agent zawsze dodaje --paging=never (bez niego uruchomi się pager), do raportów --color=never bez -H, a do dokładnego odtworzenia wcięć --tabs=0. Przetwarzanie tekstu w potoku to cat i sed, diff dwóch wersji delta i difft."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program bat: MIT lub Apache-2.0 do wyboru"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-kod, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0637
+  program: bat
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "0.26.1"
 ---
 
 # bat — podgląd plików z podświetlaniem i numerami linii
 
-## 1. Do czego służy i kiedy sięgać
+## Spis treści
 
-bat to „cat ze skrzydłami”: czyta pliki (albo stdin), rozpoznaje język po rozszerzeniu, nazwie lub
-pierwszej linii i wypisuje treść z:
-- podświetlaniem składni (183 języki według `bat -L`, m.in. Go, Rust, TypeScript, Vue, Svelte, SQL,
-  TOML, YAML, Dockerfile, Terraform/HCL, Nix, Zig, Markdown),
-- numerami linii, nagłówkiem z nazwą i rozmiarem pliku, siatką,
-- znacznikami zmian względem git (`+`, `~`, `_`) w lewym marginesie,
-- zakresami linii (`-r 35::1` — linia 35 z jedną linią kontekstu) i podświetleniem wskazanych linii (`-H`),
-- widocznymi znakami specjalnymi (`-A`: tabulator `├─┤`, spacja `·`, `␍␊` dla CRLF, `␀`).
+1. Do czego służy i kiedy go użyć
+2. Kiedy inny program
+3. Instalacja i ścieżki na serwerze
+4. Opcje i wzorce wywołań
+5. Zasady pracy
+6. Przepisy
+7. Najczęstsze pułapki
+8. Weryfikacja wyniku
+9. Licencja programu
+10. Procedury krok po kroku
+11. Słownik pojęć
+12. Najczęstsze pytania
+13. Lista kontrolna przed oddaniem
+14. Pliki paczki
 
-**Najważniejsza cecha w pracy agenta:** gdy wyjście nie jest terminalem (potok, plik, przechwycenie
-przez narzędzie), bat automatycznie przechodzi w tryb „jak cat” — bez kolorów, bez numerów, bez
-nagłówków, bez pagera (sprawdzone: `bat plik | cat -A` daje czysty tekst). Żeby dostać numery linii w
-potoku, trzeba `-n`; pełny wygląd — `--decorations=always` i/lub `--color=always`.
+## 1. Do czego służy i kiedy go użyć
 
-Kiedy sięgać:
-- błąd wskazuje `plik:linia` (kompilator, `gotestsum`, `staticcheck`, `ruff`, `pytest`) — pokaż
-  fragment z numerami i kontekstem;
+`bat` czyta pliki albo standardowe wejście, rozpoznaje język po rozszerzeniu, nazwie lub pierwszej linii i wypisuje treść z:
+
+- podświetlaniem składni (183 języki według `bat -L`);
+- numerami linii, nagłówkiem z nazwą i rozmiarem pliku oraz siatką;
+- znacznikami zmian względem git w lewym marginesie;
+- zakresami linii z kontekstem i podświetleniem wskazanych linii;
+- widocznymi znakami specjalnymi (tabulator, spacja, CRLF, NUL).
+
+Najważniejsza cecha w pracy agenta: gdy wyjście nie jest terminalem (potok, plik, przechwycenie przez narzędzie), bat przechodzi w tryb „jak cat”.
+Nie ma wtedy kolorów, numerów, nagłówków ani pagera.
+Numery w potoku daje `-n`, a pełny wygląd `--decorations=always` i `--color=always`.
+
+### Kiedy użyć `bat`
+
+- błąd wskazuje `plik:linia` (kompilator, test, linter) i trzeba pokazać fragment z numerami;
 - trzeba zobaczyć, które linie pliku zmieniły się względem git, bez pełnego diffa;
-- „niewidzialne” problemy: tabulatory zamiast spacji, CRLF, spacje na końcu, bajty NUL;
-- podgląd w `fzf` (tryb interaktywny) i ładne wyświetlanie dla człowieka w terminalu.
+- szukasz problemów niewidocznych: tabulatory zamiast spacji, CRLF, spacje na końcu, bajty NUL;
+- podgląd plików w `fzf` i ładne wyświetlanie dla człowieka w terminalu.
 
-### Czym różni się od podobnych narzędzi na serwerze
+### Kiedy nie używać
 
-| Narzędzie | Kiedy zamiast bat |
+- Przetwarzanie tekstu w potoku: `cat`, `sed`.
+- Różnice dwóch wersji z treścią usuniętych linii: `delta`, `difft`.
+- Kolorowanie do HTML lub dokumentów: `pygmentize`.
+- Szukanie w treści z numerami linii: `rg -n`.
+
+## 2. Kiedy inny program
+
+| Zadanie | Narzędzie | Uwaga |
+|---|---|---|
+| przetwarzanie tekstu w potoku | `cat`, `head`, `tail`, `sed -n` | szybsze, bat w potoku i tak działa jak cat |
+| przewijanie długich plików przez człowieka | `less` | bat używa go jako pagera w terminalu |
+| czytelny diff dwóch wersji | `delta` | pokazuje treść usuniętych linii |
+| diff strukturalny rozumiejący składnię | `difft` | |
+| kolorowanie do HTML, LaTeX, RTF | `pygmentize` | bat koloruje tylko w terminalu (ANSI) |
+| szukanie w treści | `rg -n` | numery linii w wyniku |
+| renderowanie Markdown | `pandoc` | bat tylko koloruje źródło |
+| wybór pliku do pokazania | `fd`, `fzf` | bat jako podgląd |
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Co | Wartość |
 |---|---|
-| `cat`, `head`, `tail`, `sed -n 'A,Bp'` | przetwarzanie tekstu w potoku, skrypty — szybsze i bez niespodzianek (bat w potoku i tak działa jak cat) |
-| `less` | przewijanie długich plików przez człowieka (bat używa go jako pagera w terminalu) |
-| `delta` | czytelny **diff** dwóch wersji lub `git diff` z podświetleniem; bat `--diff` pokazuje cały plik lub fragmenty ze znacznikami zmian, nie treść usuniętych linii |
-| `difft` | diff strukturalny rozumiejący składnię |
-| `pygmentize` (środowisko `python-narzedzia`) | kolorowanie do **HTML**/LaTeX/RTF do dokumentów; bat koloruje tylko w terminalu (ANSI) |
-| `rg -n` | szukanie w treści z numerami linii |
-| `pandoc` | konwersja/renderowanie Markdown (bat tylko koloruje źródło) |
+| Polecenie w `PATH` | `/danaco/programy/bin/bat` |
+| Wersja | 0.26.1 |
+| Plik konfiguracji | `~/.config/bat/config` (nie istnieje) |
+| Cache składni i motywów | `/danaco/cache/konta/$USER/xdg/bat` (nie istnieje, dopóki nie zbudujesz własnego) |
+| Diagnostyka | `bat --diagnostic` |
+| Opis w rejestrze | `danaco-id-0637`, dział `kod` |
 
-### Współpraca z `bramka`
+### Gdzie działa
 
-`bramka` nie wywołuje bat. Praktyczne połączenie: `bramka --json` zwraca kroki i opisy błędów z
-`plik:linia` — do obejrzenia miejsca używaj `bat -n -r LINIA::5 plik`. W trybie `--czuwaj` (pętla
-`watchexec`) bat nie jest potrzebny.
+- Program działa na danaco-nexus, lokalnie i bez sieci.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-kod`.
+- Przy zwykłym wyświetlaniu bat niczego nie zapisuje.
+- Własne składnie i motywy wymagają `bat cache --build`; wynik zapisuj w `$TMPDIR` lub w katalogu projektu i wskazuj zmienną `BAT_CACHE_PATH`.
+- Konfigurację trzymaj w pliku projektu lub w `$TMPDIR` i wskazuj zmienną `BAT_CONFIG_PATH`.
 
-## 2. Instalacja i ścieżki na serwerze
+## 4. Opcje i wzorce wywołań
 
-| Element | Wartość |
-|---|---|
-| Polecenie | `bat` → `/danaco/programy/bin/bat` → `/danaco/programy/kod/narzedzia/bat/bat` |
-| Wersja | `bat 0.26.1 (979ba22)` |
-| Źródło | plik `ZRODLO`: `bat-v0.26.1-x86_64-unknown-linux-musl.tar.gz` (statyczna binarka musl); obok `LICENSE-APACHE`, `LICENSE-MIT` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "bat"`, wywołanie `bat --paging=never -n --line-range 40:80 plik.py` |
-| Plik konfiguracji | `bat --config-file` → `~/.config/bat/config` (nie istnieje) |
-| Katalog konfiguracji | `bat --config-dir` → `~/.config/bat` (nie istnieje) |
-| Cache składni/motywów | `bat --cache-dir` → `/danaco/cache/konta/$USER/xdg/bat` (z `XDG_CACHE_HOME`; nie istnieje, dopóki nie zbudujesz własnego) |
-| Diagnostyka | `bat --diagnostic` — wersja, system, zmienne `BAT_*`, `LANG`, `LESS` |
-
-## 3. Pliki tymczasowe, cache i konfiguracja
-
-- bat niczego nie zapisuje przy zwykłym wyświetlaniu.
-- Własne składnie i motywy wymagają `bat cache --build` — wynik (`syntaxes.bin` ~1 MB, `themes.bin`,
-  `metadata.yaml`) zapisuj do `$TMPDIR` lub katalogu projektu (`--target`) i wskazuj zmienną
-  `BAT_CACHE_PATH` (przepis 12). Nie buduj cache w `~`.
-- Konfigurację trzymaj w pliku projektu lub `$TMPDIR` i wskazuj `BAT_CONFIG_PATH` (przepis 11) —
-  konto i tak nie założy nowych plików bezpośrednio w `~`.
-- Zmienne: `BAT_STYLE`, `BAT_THEME`, `BAT_TABS`, `BAT_PAGER`, `BAT_PAGING`, `BAT_OPTS`,
-  `BAT_CONFIG_PATH`, `BAT_CACHE_PATH` (wszystkie widoczne w `bat --diagnostic`; domyślnie nieustawione).
-  Kolejność pierwszeństwa stylu: wiersz poleceń > `BAT_STYLE` > plik konfiguracji (sprawdzone).
-
-## 4. Pełny przegląd opcji
+```
+bat [OPCJE] [PLIK …]
+bat cache --build | --clear
+```
 
 | Opcja | Znaczenie |
 |---|---|
-| `-n, --number` | tylko numery linii (działa także w potoku) |
-| `-p, --plain` | bez dekoracji; `-pp` dodatkowo bez pagera |
-| `-A, --show-all` | znaki niedrukowalne; `--nonprintable-notation caret\|unicode` |
-| `-r, --line-range N:M` | zakres: `30:40`, `:40`, `40:`, `40`, `-10:` (ostatnie 10), `30:+10`, `35::5` (35 ± 5), `30:40:2` (z kontekstem 2); można powtarzać |
-| `-H, --highlight-line N:M` | podświetlenie tła wskazanych linii |
-| `-d, --diff` | tylko linie zmienione względem git (+ kontekst `--diff-context N`) |
-| `-l, --language JĘZYK` | wymuszenie języka (np. dla stdin) |
-| `--file-name NAZWA` | nazwa w nagłówku (i do rozpoznania języka) dla stdin |
-| `-m, --map-syntax 'glob:Nazwa'` | przypisanie składni do wzorca (np. `'*.build:Python'`) |
-| `--style KOMPONENTY` | `default`, `full`, `auto`, `plain`, `changes`, `header`/`header-filename`, `header-filesize`, `grid`, `rule`, `numbers`, `snip`; `+x`/`-x` modyfikuje zestaw |
-| `--decorations auto\|never\|always` | czy dekoracje w potoku |
-| `--color auto\|never\|always`, `-f` | kolory; `-f` = kolory i dekoracje zawsze |
-| `--paging auto\|never\|always`, `--pager POLECENIE` | pager (w potoku wyłączony) |
-| `--theme NAZWA`, `--theme-light`, `--theme-dark`, `--list-themes` | motywy (m.in. GitHub, Monokai Extended, Nord, Dracula, gruvbox, Solarized, base16, ansi) |
-| `--tabs N` | szerokość tabulatora przy dekoracjach (domyślnie 4; `0` = bez zamiany) |
-| `--wrap auto\|never\|character`, `-S` | zawijanie / obcinanie długich linii |
-| `--terminal-width N` | szerokość przy braku terminala |
-| `-s, --squeeze-blank`, `--squeeze-limit N` | zwijanie pustych linii |
-| `--strip-ansi auto\|never\|always` | usuwanie kodów ANSI z wejścia |
-| `--binary no-printing\|as-text` | zachowanie dla plików binarnych |
-| `--italic-text`, `-u/--unbuffered`, `--set-terminal-title` | pomocnicze |
-| `-L, --list-languages` | języki i rozszerzenia |
-| `--completion SHELL`, `--acknowledgements`, `--diagnostic` | uzupełnianie powłoki, licencje, diagnostyka |
-| `bat cache --build [--source DIR] [--target DIR] [--blank]`, `bat cache --clear` | budowa/czyszczenie cache składni i motywów |
+| `--paging=never` (`-P`) | wyłącza pager; zawsze dodawaj w pracy agenta |
+| `-n` | numery linii |
+| `-r N:M` | zakres linii; `N::K` to linia N z kontekstem K |
+| `-A` | znaki niedrukowalne |
+| `-d` | linie zmienione względem git |
+| `-l JĘZYK` | wymusza język |
+| `--tabs=0` | zachowuje oryginalne tabulatory |
+| `--decorations=always` | dekoracje także w potoku |
+| `--color=never` | bez kodów ANSI |
+| `--strip-ansi=always` | usuwa kody ANSI z wejścia |
 
-## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
+Pełny przegląd opcji, zakresy i styl: `references/opcje-zakresy-i-styl.md`.
+Znaki niewidoczne, git, własne składnie i wydajność: `references/znaki-git-skladnie-i-wydajnosc.md`.
 
-Pliki próbne: `faktura/faktura.go` z modułu Go w `$TMPDIR/proba-sc`, repozytorium `$TMPDIR/proba-th`.
+### Wzorce wywołań
 
-### Przepis 1. Fragment wokół linii z komunikatu błędu
-```bash
-bat -n -r 35::1 faktura/faktura.go
-#   34     s := 0
-#   35     for _, f := range fs {
-#   36         s = s + f.Kwota
+Fragment wokół linii z komunikatu błędu:
+
 ```
-`N::K` to linia N z K liniami kontekstu po obu stronach — wprost z `plik:35` w komunikacie. Kilka
-miejsc naraz: `bat -n -r 10::2 -r 50::2 plik`.
-
-### Przepis 2. Numery w potoku i tabulatory
-```bash
-bat -r 18:18 faktura/faktura.go | od -c | head -1      # \t r e t u r n …  — oryginalny tabulator
-bat -n -r 18:18 faktura/faktura.go | od -c | head -1   # „  18     return …” — tabulator zamieniony na 4 spacje
-bat -n --tabs=0 -r 18:18 faktura/faktura.go            # numery i oryginalny tabulator
-```
-Uwaga przy kopiowaniu fragmentów do poprawek (np. w narzędziu edycji): z numerami bat rozwija
-tabulatory do spacji — do dokładnego odtworzenia wcięć używaj `--tabs=0` albo czystego wyjścia.
-
-### Przepis 3. Pełny wygląd także poza terminalem
-```bash
-bat --decorations=always --color=never --style=full -r 17:18 faktura/faktura.go --terminal-width 60
-# ─────┬────────────────────────
-#      │ File: faktura/faktura.go
-#      │ Size: 1.2 KB
-# ─────┼────────────────────────
-#   17 │ func (f Faktura) Opis() string {
-#   18 │     return strings.Title(f.Numer)
-```
-Sam `--style=numbers,header` w potoku **nic nie zmienia** (sprawdzone) — dekoracje są wyłączone,
-dopóki nie dodasz `--decorations=always`.
-
-### Przepis 4. Tylko ostatnie linie lub od miejsca do końca
-```bash
-bat -n -r -2: faktura/faktura.go      # dwie ostatnie linie z numerami (66, 67)
-bat -n -r 40: faktura/faktura.go      # od 40 do końca
-bat -n -r 30:+10 faktura/faktura.go   # 30–40
+bat --paging=never -n -r 35::1 plik.py
 ```
 
-### Przepis 5. Które linie zmieniły się względem git
-```bash
-cd "$TMPDIR/proba-th"
-bat --diff --decorations=always --color=never konfig.py
-#    1 + │ # naglowek
-#    2   │ GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
-#    4 + │ NOWA = 1
-bat --diff --diff-context=0 --decorations=always --color=never konfig.py
-#    1 + │ # naglowek
-#  ...   │ ─ ─ ─ 8< ─ ─ ─
-#    4 + │ NOWA = 1
-```
-Porównanie idzie względem **indeksu** git (zmiany już dodane `git add` nie są pokazywane —
-sprawdzone: po `git add` wynik był pusty). Treści usuniętych linii bat nie pokazuje (tylko znacznik
-`_`); do tego służy `delta` lub `git diff`.
+Zakres z numerami:
 
-### Przepis 6. Znaki niewidoczne: CRLF, tabulatory, spacje na końcu, NUL
-```bash
-printf 'a\tb  \r\nzażółć\x00\n' > znaki.txt
-bat -A znaki.txt
-# a├─┤b··␍␊
-# za\u{17c}\u{f3}\u{142}\u{107}␀␊
 ```
-Pułapka (sprawdzona): `-A` pokazuje także **polskie litery jako kody** `\u{…}` — nie myl tego z
-błędnym kodowaniem pliku. Do sprawdzania samych końców linii i tabulatorów bez tego efektu: `cat -A`
-(pokaże `^I`, `^M$`) lub `rg -n '\r$'`.
-
-### Przepis 7. Stdin z językiem i nazwą
-```bash
-git show HEAD~1:konfig.py | bat -l python -n
-printf 'SELECT 1;\n' | bat --file-name zapytanie.sql --decorations=always --color=never
-curl -s https://api.example.com/x | bat -l json --color=always      # tylko dla człowieka w terminalu
+bat --paging=never -n --line-range 40:80 plik.py
 ```
 
-### Przepis 8. Nietypowe rozszerzenia
-```bash
-bat -m '*.build:Python' --color=always reguly.build
-bat -L | grep -i terraform      # Terraform:tf,tfvars,hcl — sprawdzenie nazw i rozszerzeń
-```
-Prawa strona `-m` to **nazwa** składni z `bat -L` (np. `'Git Ignore'`, `'Danaco Log'`), nie rozszerzenie.
+Znaki niewidoczne:
 
-### Przepis 9. Wyróżnienie linii w prezentacji fragmentu
-```bash
-bat --decorations=always -n -H 18 -r 17:19 faktura/faktura.go
 ```
-`-H` koloruje **tło** kodami ANSI nawet przy `--color=never` (sprawdzone: `[48;5;236m`) — w raportach
-tekstowych nie używaj `-H`; zaznacz linię słownie.
+bat --paging=never -A plik.txt
+```
 
-### Przepis 10. Pliki binarne
-```bash
-bat --decorations=always --color=never plik.bin     # nagłówek „File: plik.bin   <BINARY>”, bez treści
-bat plik.bin | head -c 20 | od -c                   # w potoku: surowe bajty jak cat (kod 0)
-bat --binary=as-text plik.bin                       # wymuszenie wypisania jako tekst
-```
-W potoku bat nie chroni przed binariami — przy nieznanych plikach sprawdź najpierw `file plik`.
+Zgłoszenia lintera z kontekstem (skrypt paczki):
 
-### Przepis 11. Własna konfiguracja bez pisania do `~`
-```bash
-printf -- '--style=numbers\n--theme="GitHub"\n--map-syntax="*.dlog:Danaco Log"\n' > "$TMPDIR/bat.conf"
-BAT_CONFIG_PATH="$TMPDIR/bat.conf" bat --decorations=always --color=never plik.go -r 1:2
-#    1 package faktura
-BAT_STYLE=header BAT_CONFIG_PATH="$TMPDIR/bat.conf" bat --decorations=always --color=never plik.go -r 1:1
-# File: plik.go / package faktura      ← BAT_STYLE wygrywa z plikiem konfiguracji
 ```
-Plik konfiguracji to po prostu lista opcji wiersza poleceń, po jednej w linii; `#` zaczyna komentarz.
+staticcheck ./... | bash scripts/kontekst-zgloszen.sh -k 2
+```
 
-### Przepis 12. Własna składnia (np. dziennik aplikacji)
-```yaml
-# $TMPDIR/batcfg/syntaxes/danaco-log.sublime-syntax
-%YAML 1.2
----
-name: Danaco Log
-file_extensions: [dlog]
-scope: source.dlog
-contexts:
-  main:
-    - match: '\b(BLAD|ERROR)\b'
-      scope: invalid.illegal
-    - match: '\b(OSTRZEZENIE|WARN)\b'
-      scope: keyword.control
-    - match: '^\d{4}-\d{2}-\d{2}'
-      scope: constant.numeric
-```
-```bash
-bat cache --build --source "$TMPDIR/batcfg" --target "$TMPDIR/batcache"
-# Writing theme set to …/themes.bin ... okay / syntax set … okay / metadata … okay
-BAT_CACHE_PATH="$TMPDIR/batcache" bat -L | grep -i danaco     # Danaco Log:dlog
-BAT_CACHE_PATH="$TMPDIR/batcache" bat --color=always -p dziennik.dlog
-```
-Cache zawiera **wszystkie** wbudowane składnie plus własne (~1 MB). Motywy dodaje się tak samo w
-`themes/*.tmTheme`. `bat cache --clear` usuwa cache z domyślnego katalogu.
+### Skrypt paczki
 
-### Przepis 13. Kody ANSI z wejścia
-```bash
-printf '\033[31mczerwony\033[0m\n' | bat -p | cat -v                       # ^[[31mczerwony^[[0m — przepuszczone
-printf '\033[31mczerwony\033[0m\n' | bat --strip-ansi=always -n | cat -v   # „   1 czerwony” — usunięte
-```
-`--strip-ansi` działa tylko wtedy, gdy bat faktycznie przetwarza tekst (dekoracje, numery, kolory);
-w czystym przepuszczaniu (`-p` w potoku) kody zostają.
+`scripts/kontekst-zgloszen.sh` czyta zgłoszenia w formacie `plik:linia:kolumna: komunikat` i dla każdego pokazuje fragment pliku z numerami.
 
-### Przepis 14. Podgląd w fzf i jako pager
-```bash
+| Opcja skryptu | Znaczenie |
+|---|---|
+| `-k LICZBA` | liczba wierszy kontekstu po obu stronach (domyślnie 1) |
+| `-m LICZBA` | najwyższa liczba pokazywanych zgłoszeń (domyślnie 20) |
+
+## 5. Zasady pracy
+
+- **Zawsze `--paging=never`.** Bez niego w terminalu uruchamia się pager i czeka na klawisz.
+- **Do potoku `--color=never`.** Przy `--color=always` kody ANSI trafiają do potoku.
+- **Numery w potoku daje `-n`.** Pełny wygląd wymaga `--decorations=always`.
+- **Wcięcia kopiuj z `--tabs=0` albo czystego wyjścia.** Z numerami tabulatory są rozwijane do spacji.
+- **W raportach bez `-H`.** Podświetlenie linii koloruje tło kodami ANSI nawet przy `--color=never`.
+- **Język podawaj dla standardowego wejścia.** `-l` lub `--file-name`.
+- **Nieznane pliki sprawdź `file`.** W potoku bat przepuszcza binaria jak cat.
+- **Zmiany git: bat dla orientacji, `delta` dla treści.** `--diff` nie pokazuje usuniętych linii.
+
+### Jak działa program
+
+1. Bat wczytuje plik albo standardowe wejście.
+2. Rozpoznaje język i ładuje składnię z cache.
+3. Sprawdza, czy wyjście jest terminalem; jeśli nie, wyłącza dekoracje, kolory i pager.
+4. Stosuje zakres linii, styl i motyw.
+5. Wypisuje wynik.
+
+## 6. Przepisy
+
+Przepisy używają pliku próbnego paczki `assets/przyklad.py` (20 wierszy; w wierszu 7 jest `wynik = wynik + wartosc`).
+
+### 6.1. Próba działania z rejestru
+
+```bash przepis
+bat --version > /dev/null 2>&1 && echo bat-dziala
+# oczekiwane: bat-dziala
+```
+
+### 6.2. Wersja programu
+
+```bash przepis
+bat --version | awk '{print $2}'
+# oczekiwane: 0.26.1
+```
+
+### 6.3. Fragment wokół linii z kontekstem
+
+```bash przepis
+bat --paging=never -n -r 7::1 /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
+# oczekiwane: wierszy: 3
+```
+
+### 6.4. Dwie ostatnie linie
+
+```bash przepis
+bat --paging=never -n -r -2: /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
+# oczekiwane: wierszy: 2
+```
+
+### 6.5. W potoku bat działa jak cat
+
+```bash przepis
+bat --paging=never /danaco/programy/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco/programy/katalog/skille/bat/assets/przyklad.py && echo identyczny
+# oczekiwane: identyczny
+```
+
+### 6.6. Sam styl w potoku nic nie zmienia
+
+```bash przepis
+bat --paging=never --style=numbers,header /danaco/programy/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco/programy/katalog/skille/bat/assets/przyklad.py && echo bez-zmian
+# oczekiwane: bez-zmian
+```
+
+### 6.7. Pełny wygląd z nagłówkiem
+
+```bash przepis
+bat --paging=never --decorations=always --color=never --style=full -r 7:8 /danaco/programy/katalog/skille/bat/assets/przyklad.py --terminal-width 70 | awk '/File:/ {print "naglowek-z-nazwa"}'
+# oczekiwane: naglowek-z-nazwa
+```
+
+### 6.8. Tabulator rozwijany do spacji
+
+```bash przepis
+printf 'a\tb\n' > tab.txt
+bat --paging=never -n tab.txt | awk '/\t/ {n++} END {print (n > 0) ? "tabulator-zachowany" : "tabulator-rozwiniety"}'
+# oczekiwane: tabulator-rozwiniety
+```
+
+### 6.9. Opcja --tabs=0 zachowuje tabulator
+
+```bash przepis
+printf 'a\tb\n' > tab.txt
+bat --paging=never -n --tabs=0 tab.txt | awk '/\t/ {n++} END {print (n > 0) ? "tabulator-zachowany" : "tabulator-rozwiniety"}'
+# oczekiwane: tabulator-zachowany
+```
+
+### 6.10. Znaki niewidoczne
+
+```bash przepis
+printf 'a\tb  \r\n' > znaki.txt
+bat --paging=never -A znaki.txt | awk '/├─┤b··␍␊/ {print "znaki-widoczne"}'
+# oczekiwane: znaki-widoczne
+```
+
+### 6.11. Standardowe wejście z nazwą pliku
+
+```bash przepis
+printf 'SELECT 1;\n' | bat --paging=never --file-name zapytanie.sql --decorations=always --color=never | awk '/File:/ {print "nazwa-z-wejscia"}'
+# oczekiwane: nazwa-z-wejscia
+```
+
+### 6.12. Usuwanie kodów ANSI z wejścia
+
+```bash przepis
+printf '\033[31mczerwony\033[0m\n' | bat --paging=never --strip-ansi=always -n | awk '/czerwony/ && index($0, "\033") == 0 {print "ansi-usuniete"}'
+# oczekiwane: ansi-usuniete
+```
+
+### 6.13. Numery z pliku konfiguracji
+
+```bash przepis
+printf -- '--style=numbers\n' > bat.conf
+BAT_CONFIG_PATH=bat.conf bat --paging=never --decorations=always --color=never -r 1:1 /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk '/^ *1 / {print "numer-z-konfiguracji"}'
+# oczekiwane: numer-z-konfiguracji
+```
+
+### 6.14. Liczba motywów wbudowanych
+
+```bash przepis
+bat --list-themes | awk 'END {print NR}'
+# oczekiwane: 28
+```
+
+### 6.15. Kontekst zgłoszenia lintera
+
+```bash przepis
+printf '%s\n' "/danaco/programy/katalog/skille/bat/assets/przyklad.py:7:1: uwaga" | bash /danaco/programy/katalog/skille/bat/scripts/kontekst-zgloszen.sh | awk '/wynik = wynik \+ wartosc/ {print "kontekst-pokazany"}'
+# oczekiwane: kontekst-pokazany
+```
+
+### 6.16. Zmiany względem git
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga repozytorium git z niezatwierdzonymi zmianami
+bat --paging=never --diff --decorations=always --color=never konfig.py
+```
+
+### 6.17. Podgląd w fzf
+
+```bash przepis-bez-uruchomienia
+# powód: fzf działa interaktywnie w terminalu
 fd -t f | fzf --preview 'bat --color=always --style=numbers --line-range :200 {}'
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"         # kolorowe strony man (dla człowieka)
-git -c core.pager='bat -l diff -p' log -p -1               # proste kolorowanie diffów (lepiej: delta)
 ```
 
-### Przepis 15. Tabulator w YAML — zobacz, zanim uwierzysz linterowi
-```bash
-printf 'a: 1\nb:\n\t- x\n' > zly.yaml
-yamllint zly.yaml
-#   3:1  error  syntax error: found character '\t' that cannot start any token (syntax)
-bat -A zly.yaml
-# a:·1␊
-# b:␊
-# ├──┤-·x␊            ← tabulator na początku linii 3
-bat -A --nonprintable-notation caret znaki.txt
-# a├─┤b··^M^J          ← zapis „daszkowy” (^M = CR, ^J = LF, ^@ = NUL)
-```
-Tabulator w YAML jest błędem składni; w zwykłym widoku (`bat` z dekoracjami) wygląda jak cztery
-spacje, więc bez `-A` łatwo go przeoczyć.
-
-### Przepis 16. Kilka plików z nagłówkami (np. do przeglądu w rozmowie)
-```bash
-bat --decorations=always --color=never --style=header,rule zly.yaml znaki.txt --terminal-width 40
-# File: zly.yaml
-# a: 1 …
-# ────────────────────────────────────────
-# File: znaki.txt
-# …
-```
-`rule` rysuje linię między plikami, `header` — nazwę. W potoku bez `--decorations=always` pliki
-zostałyby po prostu sklejone jak w `cat`.
-
-### Przepis 17. Długie linie
-```bash
-bat --decorations=always --color=never -n --terminal-width 50 dluga.txt
-#    1 xxxxxxxx…      (zawinięte do szerokości 50, kolejne części bez numeru)
-```
-Przy dekoracjach bat zawija do `--terminal-width` (bez terminala domyślna szerokość jest stała).
-Zawinięte kontynuacje nie mają numeru — licząc linie, patrz tylko na wiersze z numerami; do dokładnej
-pozycji znaku użyj `rg -n --column` albo `awk`.
-
-### Przepis 18. Kontekst dla każdego zgłoszenia lintera (pętla)
-```bash
-staticcheck ./... | head -2 | while IFS=: read -r plik linia kol reszta; do
-  echo "== $plik:$linia —$reszta"
-  bat -n -r "$linia::1" "$plik"
-done
-# == p/p.go:10 — ineffective assignment to field Licznik.n (SA4005)
-#    9
-#   10 func (l Licznik) Zwieksz() { l.n++ }
-#   11
-# == p/p.go:14 — assignment to nil map (SA5000)
-#   13     var m map[string]int
-#   14     m["a"] = 1
-#   15 }
-```
-Ten sam wzorzec działa dla każdego narzędzia w formacie `plik:linia:kolumna: komunikat`
-(`go vet`, `ruff`, `staticcheck`, `shellcheck -f gcc`, `hadolint -f gnu` po obcięciu prefiksu
-`hadolint:`). Dla formatów JSON wyciągnij plik i linię przez `jq` i podaj tak samo.
-
-### Przepis 19. Motywy i kolory dla różnych odbiorców
-```bash
-bat --list-themes | wc -l                                               # 28 motywów wbudowanych
-printf 'x = 1\n' | bat -l python --theme=ansi --color=always -p | cat -v
-# x ^[[35m=^[[0m ^[[33m1^[[0m            ← 16 podstawowych kolorów terminala
-printf 'x = 1\n' | bat -l python --theme=GitHub --color=always -p | cat -v
-# ^[[38;5;236mx … ^[[38;5;125m= … ^[[38;5;31m1   ← paleta 256 kolorów
-```
-`ansi` dopasowuje się do schematu kolorów terminala odbiorcy (dobry wybór do nagrań i logów CI z
-kolorami), jasne motywy (`GitHub`, `OneHalfLight`, `Solarized (light)`) — do zrzutów na białe tło w
-dokumentach, `--theme-light`/`--theme-dark` — automatyczny wybór według tła terminala. Stały motyw
-na sesję: `export BAT_THEME=Nord` (widoczny w `bat --diagnostic`).
-
-## 6. Integracja z innymi programami serwera
-
-- **`fzf`** — podgląd plików (przepis 14); **`fd`**, **`rg`** — wybór pliku i linii do pokazania.
-- **`delta`** — pager diffów git (podświetla usunięte i dodane fragmenty w linii); bat do całych plików.
-- **`gotestsum`**, **`staticcheck`**, **`hadolint`**, **`ruff`** — zwracają `plik:linia` → przepis 1.
-- **`lazygit`** — ma własny podgląd; bat nie jest wymagany.
-- **`pygmentize`** — gdy kolorowany kod ma trafić do HTML/dokumentu (bat daje tylko ANSI).
-- **`bramka --json`** — lokalizacje błędów do obejrzenia bat.
-
-## 7. Wydajność
-
-- Czysty potok (bez kolorów): jak cat — 52 200 linii w 0,01 s.
-- Podświetlanie: 435 linii Pythona w 0,045 s; 52 200 linii w 2,8 s. Zakres `-r 30000:30010` z kolorami
-  i tak zajął 1,5 s — bat musi przeanalizować składnię od początku pliku, żeby poprawnie pokolorować
-  fragment. Dla ogromnych plików (logi, zrzuty SQL) bez kolorów albo `sed -n`.
-- Własny cache składni ładowany jest przy każdym uruchomieniu (~1 MB) — pomijalne.
-
-## 8. Typowe błędy: objaw → przyczyna → naprawa
+## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| Brak kolorów i numerów w wyniku | wyjście nie jest terminalem (tryb cat) | `-n`, `--decorations=always`, `--color=always` |
+| polecenie czeka na klawisz | pager `less` w terminalu | `--paging=never` albo `-P` |
+| brak kolorów i numerów w wyniku | wyjście nie jest terminalem | `-n`, `--decorations=always`, `--color=always` |
 | `--style=…` nie działa w potoku | dekoracje wyłączone | `--decorations=always` |
-| Wcięcia różnią się od oryginału | rozwijanie tabulatorów przy numerach | `--tabs=0` lub czyste wyjście |
-| Polskie litery jako `\u{17c}` | `-A` pokazuje nie-ASCII jako kody | `cat -A` / `rg` do wykrywania CRLF i tabów |
-| Śmieci `[48;5;236m` w raporcie | `-H` koloruje tło mimo `--color=never` | nie używaj `-H` poza terminalem |
-| `--diff` pusty mimo zmian | zmiany dodane do indeksu | `git diff --cached` / `delta` |
-| `error: unexpected argument '--help'` przy `bat cache --help` | podpolecenie nie ma pomocy | `bat cache --build`/`--clear` z opcjami z tej sekcji |
-| Nieznana składnia przy `-m` | podano rozszerzenie zamiast nazwy | nazwa z `bat -L` |
-| Wolno na dużym pliku z kolorami | analiza składni całego pliku | bez kolorów, `sed -n`, `head` |
-| Binarny śmietnik w potoku | bat przepuszcza bajty | `file`, `--decorations=always`, `xxd` |
+| wcięcia różnią się od oryginału | rozwijanie tabulatorów przy numerach | `--tabs=0` lub czyste wyjście |
+| polskie litery jako `\u{17c}` | `-A` pokazuje nie-ASCII jako kody | `cat -A` lub `rg` do wykrycia CRLF i tabulatorów |
+| `[48;5;236m` w raporcie | `-H` koloruje tło mimo `--color=never` | nie używaj `-H` poza terminalem |
+| `--diff` pusty mimo zmian | zmiany dodane do indeksu | `git diff --cached` lub `delta` |
+| nieznana składnia przy `-m` | podano rozszerzenie zamiast nazwy | nazwa z `bat -L` |
+| wolno na dużym pliku z kolorami | analiza składni od początku pliku | bez kolorów, `sed -n`, `head` |
+| binarny śmietnik w potoku | bat przepuszcza bajty | `file`, `--decorations=always`, `xxd` |
 
-## 9. Checklista
+## 8. Weryfikacja wyniku
 
-- [ ] W potoku i w pracy agenta: `bat -n -r A:B` (numery), resztę zostawiam cat/sed.
-- [ ] Przy kopiowaniu wcięć: `--tabs=0` albo bez numerów.
-- [ ] Do raportów bez kodów ANSI: `--color=never`, bez `-H`.
-- [ ] Język stdin podany `-l` lub `--file-name`.
-- [ ] Konfiguracja przez `BAT_CONFIG_PATH`, własne składnie przez `BAT_CACHE_PATH` w `$TMPDIR`/projekcie.
-- [ ] Zmiany git: `bat --diff` dla orientacji, `delta` do przeglądu treści zmian.
-- [ ] Zgłoszenia linterów pokazuję z kontekstem pętlą z przepisu 18, zamiast całych plików.
-- [ ] Nieznane pliki: najpierw `file`, dopiero potem bat (binaria w potoku przechodzą bez ostrzeżenia).
+- Polecenie nie czeka na klawisz (podano `--paging=never`).
+- Wynik przeznaczony do raportu nie zawiera kodów ANSI.
+- Numery linii zgadzają się z komunikatem błędu.
+- Wcięcia skopiowane do poprawki są oryginalne (`--tabs=0`).
+- Język standardowego wejścia podano jawnie.
+- Dla zmian git użyto `delta`, jeśli potrzebna jest treść usuniętych linii.
+- Nieznane pliki sprawdzono poleceniem `file`.
+- Cache i konfiguracja leżą w `$TMPDIR` lub w katalogu projektu.
 
-## 10. Ścieżka nauki
+## 9. Licencja programu
 
-1. **Start:** przepisy 1 i 4 — zakresy linii z numerami przy błędach.
-2. **Potok vs terminal:** przepisy 2 i 3 — kiedy bat jest cat-em, a kiedy dekoruje.
-3. **Diagnostyka tekstu:** przepis 6 — znaki niewidoczne; przepis 13 — kody ANSI.
-4. **Git:** przepis 5 — znaczniki zmian i ich ograniczenia.
-5. **Dopasowanie:** przepisy 7, 8, 11 — języki, mapowania, konfiguracja.
-6. **Zaawansowane:** przepis 12 (własna składnia), przepis 14 (fzf, pager, man), dobór motywu
-   `--list-themes` dla prezentacji kodu.
+`bat` jest udostępniany na licencji MIT lub Apache-2.0 do wyboru.
+Pliki `LICENSE-MIT` i `LICENSE-APACHE` leżą obok programu.
+Licencja zezwala na dowolne użycie, w tym komercyjne.
 
-## 11. Licencja
+Licencje wbudowanych składni i motywów wypisuje polecenie `bat --acknowledgements`.
 
-bat — licencja **MIT lub Apache-2.0** do wyboru (pliki `LICENSE-MIT`, `LICENSE-APACHE` obok binarki);
-swobodne użycie komercyjne. Licencje wbudowanych składni i motywów: `bat --acknowledgements`.
+## 10. Procedury krok po kroku
+
+### 10.1. Pokazanie miejsca błędu
+
+1. Odczytaj `plik:linia` z komunikatu kompilatora, testu lub lintera.
+2. Uruchom `bat --paging=never -n -r LINIA::3 plik`.
+3. Przeczytaj fragment i kontekst.
+4. Kilka miejsc naraz: powtórz `-r` dla każdego.
+
+### 10.2. Kontekst dla wszystkich zgłoszeń lintera
+
+1. Uruchom linter w formacie `plik:linia:kolumna: komunikat`.
+2. Przekaż wynik do `scripts/kontekst-zgloszen.sh`.
+3. Ogranicz liczbę zgłoszeń opcją `-m`.
+4. Zwiększ kontekst opcją `-k`, jeśli fragment jest za krótki.
+
+### 10.3. Szukanie niewidocznych znaków
+
+1. Uruchom `bat --paging=never -A plik`.
+2. Szukaj `├─┤` (tabulator), `·` (spacja na końcu), `␍` (CRLF), `␀` (NUL).
+3. Do samych końców linii użyj `cat -A` lub `rg -n '\r$'`.
+4. Popraw plik i powtórz sprawdzenie.
+
+### 10.4. Zmiany względem git
+
+1. Uruchom `bat --paging=never --diff --decorations=always --color=never plik`.
+2. Odczytaj znaczniki `+`, `~`, `_`.
+3. Pamiętaj, że porównanie idzie względem indeksu git.
+4. Treść usuniętych linii obejrzyj w `delta` lub `git diff`.
+
+### 10.5. Fragment do raportu
+
+1. Użyj `--decorations=always --color=never --style=header,numbers`.
+2. Ustaw `--terminal-width` na szerokość raportu.
+3. Nie używaj `-H`.
+4. Wklej wynik do raportu.
+
+### 10.6. Standardowe wejście z potoku
+
+1. Podaj język: `-l python` albo nazwę: `--file-name nazwa.sql`.
+2. Dodaj `-n` dla numerów.
+3. Uruchom polecenie w potoku.
+
+### 10.7. Plik o nietypowym rozszerzeniu
+
+1. Wskaż język opcją `-l`.
+2. Albo przypisz składnię: `-m '*.build:Python'`.
+3. Nazwę składni sprawdź w `bat -L`.
+
+### 10.8. Własna konfiguracja
+
+1. Zapisz opcje, po jednej w linii, w pliku w `$TMPDIR` lub w projekcie.
+2. Wskaż plik zmienną `BAT_CONFIG_PATH`.
+3. Pamiętaj, że wiersz poleceń i `BAT_STYLE` mają pierwszeństwo przed plikiem.
+
+### 10.9. Własna składnia
+
+1. Przygotuj plik `.sublime-syntax` w katalogu `syntaxes` źródła.
+2. Zbuduj cache: `bat cache --build --source ŹRÓDŁO --target CEL`.
+3. Wskaż cache zmienną `BAT_CACHE_PATH`.
+4. Sprawdź listę języków `bat -L`.
+
+### 10.10. Duży plik
+
+1. Dla logów i zrzutów użyj `--color=never` albo `sed -n`.
+2. Zakres z końca dużego pliku też wymaga analizy składni, gdy włączone są kolory.
+3. Dla plików binarnych najpierw `file`.
+
+### 10.11. Podgląd w wyszukiwaniu plików
+
+1. Połącz `fd` z `fzf`.
+2. Ustaw podgląd `bat --color=always --style=numbers --line-range :200 {}`.
+3. Używaj tego tylko interaktywnie, dla człowieka w terminalu.
+
+### 10.12. Sprzątanie
+
+1. Usuń pliki próbne z `$TMPDIR` poleceniem `rm`.
+2. Usuń cache zbudowany w `$TMPDIR`, jeśli nie jest potrzebny.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| podświetlanie składni | kolorowanie elementów języka programowania |
+| dekoracje | numery, nagłówek, siatka, znaczniki zmian |
+| pager | program przewijający wynik, np. `less` |
+| zakres `N::K` | linia N z K liniami kontekstu |
+| ANSI | kody sterujące kolorami w terminalu |
+| CRLF | zakończenie linii typowe dla Windows |
+| NUL | bajt zerowy |
+| indeks git | obszar zmian dodanych poleceniem `git add` |
+| składnia | opis języka do podświetlania (`.sublime-syntax`) |
+| motyw | zestaw kolorów podświetlania |
+
+## 12. Najczęstsze pytania
+
+**Czy bat zapisuje pliki?**
+Nie przy zwykłym wyświetlaniu. Zapisuje tylko przy `bat cache --build`.
+
+**Dlaczego wynik w potoku nie ma kolorów ani numerów?**
+Poza terminalem bat działa jak cat. Dodaj `-n`, `--decorations=always` lub `--color=always`.
+
+**Jak uniknąć pagera?**
+`--paging=never` albo `-P`.
+
+**Jak pokazać linię z kontekstem?**
+`-r N::K`, np. `-r 35::1`.
+
+**Jak skopiować wcięcia bez zmian?**
+Użyj `--tabs=0` albo wyjścia bez numerów.
+
+**Jak znaleźć tabulatory i CRLF?**
+Opcją `-A`.
+
+**Czy `--diff` pokazuje usunięte linie?**
+Nie. Pokazuje tylko znacznik w miejscu usunięcia. Treść daje `delta` lub `git diff`.
+
+**Dlaczego `--diff` jest pusty?**
+Zmiany są już dodane do indeksu git.
+
+**Jak wskazać język dla standardowego wejścia?**
+`-l python` albo `--file-name nazwa.sql`.
+
+**Jak ustawić własne opcje?**
+W pliku wskazanym zmienną `BAT_CONFIG_PATH`.
+
+**Ile motywów ma bat?**
+W wersji 0.26.1 jest ich 28.
+
+**Dlaczego duży plik z kolorami jest wolny?**
+Bat analizuje składnię od początku pliku. Wyłącz kolory albo użyj `sed -n`.
+
+**Czy bat chroni przed plikami binarnymi w potoku?**
+Nie. Sprawdź plik poleceniem `file`.
+
+## 13. Lista kontrolna przed oddaniem
+
+- [ ] Każde wywołanie ma `--paging=never`.
+- [ ] Wynik do raportu nie zawiera kodów ANSI.
+- [ ] Nie użyto `-H` poza terminalem.
+- [ ] Numery linii zgadzają się z komunikatem błędu.
+- [ ] Wcięcia kopiowano z `--tabs=0`.
+- [ ] Język standardowego wejścia podano jawnie.
+- [ ] Zmiany git sprawdzono także w `delta`, jeśli potrzebna jest treść.
+- [ ] Nieznane pliki sprawdzono poleceniem `file`.
+- [ ] Cache i konfiguracja leżą w `$TMPDIR` lub w projekcie.
+- [ ] Pliki próbne usunięto poleceniem `rm`.
+
+## 14. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/opcje-zakresy-i-styl.md](references/opcje-zakresy-i-styl.md) | gdy potrzebujesz pełnej listy opcji, składni zakresu, stylu, motywu lub konfiguracji |
+| [references/znaki-git-skladnie-i-wydajnosc.md](references/znaki-git-skladnie-i-wydajnosc.md) | gdy szukasz niewidocznych znaków, oglądasz zmiany git, dodajesz składnię albo plik jest duży |
+| [scripts/kontekst-zgloszen.sh](scripts/kontekst-zgloszen.sh) | gdy chcesz pokazać fragment pliku dla każdego zgłoszenia lintera |
+| [assets/przyklad.py](assets/przyklad.py) | plik próbny do przepisów |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `bat` · danaco-id-0637 · plik `SKILL.md`
