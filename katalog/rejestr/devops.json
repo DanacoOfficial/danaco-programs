@@ -829,7 +829,7 @@
       "proba": "id -u >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
+      "skill": "id",
       "krotki_opis": "Pokazuje UID, GID i grupy użytkownika — jako kto działa skrypt i jakie ma dostępy.",
       "opis_szczegolowy": "Do czego: id (uutils coreutils 0.10): pokazuje UID, GID i grupy użytkownika (-u, -g, -nG nazwy grup) - jako kto działa skrypt i czy konto ma dostęp przez grupę (np. admin, www-data).\nKiedy używać: jako kto działa skrypt (UID, grupy); czy konto należy do grupy; grupy innego użytkownika (id nazwa).\nKiedy nie używać: Prawa do konkretnego pliku sprawdzi `stat` albo `ls -l`; nazwę maszyny — `hostname`.\nWywołanie (przykład): id -nG admin\nTest działania: `id -u >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `id -un; id -nG` → admin: admin docker programy-zapis ekran kvm; agent: agent programy-zapis.\nPułapki:\n- Grupy dodane po zalogowaniu nie są widoczne w bieżącej sesji — `id` bez nazwy pokazuje grupy procesu, `id NAZWA` grupy z bazy.\n- Konto agent nie należy do grup admin i docker — dostęp do Dockera sprawdzaj `id -nG agent`, nie na koncie admin.\nPowiązane programy: stat, ls, hostname.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco/programy/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
