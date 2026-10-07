@@ -1,1 +1,0 @@
-brak plikow probnych - narzedzie zwraca tylko tekst/JSON z indeksu, bez plikow binarnych do zachowania
