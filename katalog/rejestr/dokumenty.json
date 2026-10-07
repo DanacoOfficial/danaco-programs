@@ -1450,7 +1450,7 @@
       "proba": "tezaurus 'piękny' >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekstu-polskiego",
+      "skill": "tezaurus",
       "wersja": "mythes-pl 1.5",
       "krotki_opis": "Podaje polskie synonimy z tezaurusa OpenOffice (mythes-pl) pogrupowane według znaczeń, bez sieci.",
       "opis_szczegolowy": "Do czego: Synonimy po polsku z tezaurusa OpenOffice.org (mythes-pl) - warianty slow w tekstach reklamowych, bez sieci.\nKiedy używać: zamiennik powtarzanego slowa; warianty przymiotnikow w hasle.\nKiedy nie używać: Synonimy z hierarchią znaczeń i definicjami – python-tekst-pl (Słowosieć 4.2).\nWywołanie (przykład): tezaurus szybki\nTest działania: `tezaurus 'piękny' >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: tezaurus szybki zwrócił m.in. „prędki”, „błyskawiczny”, „żwawy”; tezaurus szybkiego – „brak w tezaurusie” (wymaga formy podstawowej).\nPułapki:\n- Przyjmuje tylko formę podstawową — „szybkiego” daje „brak w tezaurusie”; lemat uzyskasz Morfeuszem w python-tekst-pl.\n- Wynik zawiera dopiski „(pojęcie podrzędne)”, „(przestarz.)”, „(książk.)” — usuń je przed wstawieniem do tekstu; `--json` ułatwia filtrowanie.\n- Synonimy podaje w formie podstawowej — w zdaniu trzeba je odmienić (python-tekst-pl).\nPowiązane programy: python-tekst-pl, typograf, hunspell, languagetool.\nWersja: mythes-pl 1.5.\nPełna instrukcja: skill „narzedzia-tekstu-polskiego” — /danaco/programy/katalog/skille/narzedzia-tekstu-polskiego/SKILL.md."
