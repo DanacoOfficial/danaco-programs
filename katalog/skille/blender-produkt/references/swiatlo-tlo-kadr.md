@@ -3,116 +3,106 @@ skill: blender-produkt
 danaco-id: danaco-id-0008
 program: blender-produkt
 plik: references/swiatlo-tlo-kadr.md
-temat: "Światło studyjne, tło bez horyzontu, ogniskowa i wypełnienie kadru w packshocie"
+temat: "Światło studyjne, tło bez horyzontu i kadr packshotu: proporcje świateł, wielkość źródła, ogniskowa, wypełnienie kadru"
 ---
 
-# Światło, tło i kadr w packshocie
+# Światło, tło i kadr packshotu
 
 ## Kiedy czytać ten plik
 
-Czytaj go, gdy ustawiasz oświetlenie sceny produktowej, projektujesz tło, dobierasz ogniskową i odległość
-kamery albo gdy gotowy render ma płaski, zbyt ciemny lub nienaturalny wygląd. Wartości liczbowe pochodzą
-z `scripts/scena-produkt.py` i z pomiarów wykonanych 01–02.10.2026 na Blenderze 5.2.1.
+Czytaj, gdy budujesz własną scenę produktową zamiast użyć `scripts/scena_produkt.py`, gdy wynik skryptu
+wygląda płasko albo ma ostre cienie, gdy na tle widać linię załamania lub ciemny pas, albo gdy trzeba
+dobrać ogniskową i odległość kamery tak, żeby produkt wypełniał kadr zgodnie z wymaganiem sklepu.
+Wartości liczbowe pochodzą ze skryptu `scripts/scena_produkt.py` i z prób wykonanych na serwerze
+1 i 2 października 2026.
 
-## Światło: trzy źródła powierzchniowe
+## Spis treści
 
-Skrypt `scena-produkt.py` stawia trzy światła typu `AREA`, każde skierowane na punkt `cel` położony na
-połowie wysokości produktu (0,7 m) przez ograniczenie `TRACK_TO`.
+1. Układ trzech świateł
+2. Wielkość źródła a miękkość cienia
+3. Produkty błyszczące
+4. Tło bez horyzontu
+5. Ogniskowa i odległość kamery
+6. Wypełnienie kadru
+7. Wartości użyte w scenie wzorcowej
 
-| Światło | Pozycja (x, y, z) w metrach | Moc | Rozmiar | Rola |
-|---|---|---|---|---|
-| klucz | (−2,5; −2,5; 3) | 400 | 1,5 | główne światło: 45° z boku i z góry, buduje bryłę |
-| wypełnienie | (3; −2; 1,5) | 100 | 2,5 | z drugiej strony; 1/4 mocy klucza, czyli proporcja 4:1 (około 2 EV) |
-| kontra | (1,5; 3; 3) | 300 | 1,0 | zza produktu; odcina krawędź produktu od tła |
+## 1. Układ trzech świateł
 
-Dlaczego tak:
+Dobry packshot ma bryłę, ale cienie nie są czarne. Dają to trzy światła powierzchniowe:
 
-- **Klucz pod kątem 45° w bok i w górę** daje czytelny kierunek cienia i modelunek bryły. Światło prosto
-  z przodu spłaszcza produkt.
-- **Wypełnienie w proporcji 4:1** (około 2 EV słabsze od klucza) zostawia produktowi bryłę, a jednocześnie
-  nie pozwala, by cienie były czarne. Gdyby wypełnienia nie było, cienie po stronie odwróconej od klucza
-  utonęłyby w czerni.
-- **Kontra** oddziela sylwetkę od tła. Bez niej jasny produkt na jasnym tle traci krawędź.
-- **Wielkość źródła decyduje o miękkości cienia.** Światło powierzchniowe większe niż produkt (na przykład
-  1,5–2,5 m przy produkcie 1,4 m) daje miękkie przejścia. Małe źródło daje ostre cienie i punktowe
-  odblaski. Dlatego wypełnienie ma największy rozmiar (2,5), a kontra najmniejszy (1,0): kontra ma tylko
-  zarysować krawędź.
+- **klucz** — główne światło, ustawione około 45° w bok i w górę względem osi kamery;
+- **wypełnienie** — z drugiej strony niż klucz, z mocą równą jednej czwartej mocy klucza. Proporcja
+  4:1 to około 2 EV różnicy między stroną oświetloną a cieniem;
+- **kontra** — za produktem, odcina jego krawędź od tła i oddziela sylwetkę od podłoża.
 
-### Rig z dodatku a własne światło
+Rig z dodatku `light_it_up` (operator `bpy.ops.light_it_up.split_light()`) jest światłem portretowym
+o proporcji 1:∞, czyli bez wypełnienia. Daje efekt dramatyczny, rzadko odpowiedni do zdjęcia sklepowego.
+Używaj go do ujęć wizerunkowych, a do katalogu trzech świateł 4:1.
 
-Dodatek `light_it_up` (operator `bpy.ops.light_it_up.split_light()`) tworzy dwa światła portretowe w
-proporcji 1:∞, czyli bez wypełnienia. Daje to efekt dramatyczny, o wysokim kontraście. Do packshotu
-sklepowego rzadko się nadaje; użyj go do ujęć wizerunkowych. Operator celuje w aktywny obiekt, więc przed
-wywołaniem ustaw `bpy.context.view_layer.objects.active`. Pozostałe zestawy świateł (`Quick_Studio_Light`,
-`rolllux`) opisuje `references/dodatki.md`.
+## 2. Wielkość źródła a miękkość cienia
 
-### Produkty błyszczące
+Wielkość źródła decyduje o miękkości cienia. Światło powierzchniowe większe niż produkt (na przykład
+1,5–2,5 m przy produkcie o wysokości 1,4 m) daje miękkie przejścia tonalne. Małe źródło daje ostre
+cienie i punktowe odblaski. Jeżeli cień kontaktowy pod produktem wygląda jak ostra kreska, zwiększ
+parametr `size` światła `AREA`, a nie jego moc.
 
-Szkło, lakier i metal pokazują w sobie źródła światła. Odblaski powinny być długimi, czystymi pasami, a nie
-przypadkowymi plamami. W praktyce: światło prostokątne, wydłużone wzdłuż produktu. Przy metalu bez
-otoczenia do odbicia wynik jest czarny; potrzebne jest HDRI świata albo duże jasne płaszczyzny. HDRI
-studyjne leżą w `zasoby/media/blender/polyhaven-hdri-pelne` (pliki `*photostudio*`).
+## 3. Produkty błyszczące
 
-## Tło bez horyzontu
+Szkło, lakier i metal pokazują w sobie źródła światła. Odblaski mają być długimi, czystymi pasami, więc
+światło prostokątne wydłuż wzdłuż produktu, zamiast zostawiać przypadkowe plamy. Czarny metal oznacza brak otoczenia do odbicia: dodaj duże jasne
+płaszczyzny albo HDRI świata (studyjne: pliki `*photostudio*` w zbiorze Poly Haven na serwerze).
 
-Wybór `--tlo luk` buduje tło z dwóch płaszczyzn, podłogi i ściany, połączonych modyfikatorem Bevel:
+## 4. Tło bez horyzontu
 
-| Parametr Bevel | Wartość | Skutek |
-|---|---|---|
-| `width` | 2,0 m | szeroki łuk, brak widocznej linii załamania |
-| `segments` | 24 | gładkie przejście bez fasetek |
-| `limit_method` | `ANGLE` | zaokrągla tylko ostrą krawędź między podłogą a ścianą |
+Tło ma być podłogą przechodzącą łukiem w ścianę. Dwie niepołączone płaszczyzny dają widoczną linię
+załamania, a podłoga kończąca się w kadrze daje ciemny pas — oba błędy wystąpiły na próbie 1 października.
+Skrypt `scena_produkt.py` (opcja `--tlo luk`) buduje dwa czworokąty, podłogę i ścianę, i nakłada
+modyfikator `BEVEL`:
 
-Siatka obejmuje punkty od −6 do 6 m w osi x, od −6 do 3 m w osi y i do 6 m wysokości. Wszystkie ściany mają
-cieniowanie gładkie, a materiał to szary o wartości 0,8 (`Base Color` 0,8 0,8 0,8).
+| Parametr modyfikatora | Wartość |
+|---|---|
+| szerokość (`width`) | 2,0 m |
+| liczba segmentów (`segments`) | 24 |
+| metoda ograniczenia (`limit_method`) | `ANGLE` |
+| cieniowanie ścian | gładkie (`use_smooth`) |
+| kolor tła | szary 0,8 w przestrzeni liniowej |
 
-Dlaczego łuk: płaska podłoga stykająca się ze ścianą daje widoczną linię załamania. Płaszczyzna podłogi
-kończąca się w kadrze daje ciemny pas na dole. Oba błędy widać było na próbie z 01.10.2026. Przy obu
-naprawa to łuk i podłoga większa niż kadr.
+Dla tła przezroczystego (`--tlo przezroczyste`) skrypt dodaje płaszczyznę 12 × 12 m z właściwością
+`is_shadow_catcher` i włącza `film_transparent`. Cień zapisuje się wtedy jako półprzezroczysta czerń
+w kanale alfa, a produkt stoi na dowolnym tle dodanym później.
 
-### Tło przezroczyste
+## 5. Ogniskowa i odległość kamery
 
-Wybór `--tlo przezroczyste` zamiast tła dodaje płaszczyznę 12 m z włączonym `is_shadow_catcher` i ustawia
-`film_transparent`. Cień kontaktowy zapisuje się jako półprzezroczysta czerń w kanale alfa. W próbie średnia
-alfa wyniosła 0,17 przy produkcie zajmującym około 45% kadru. Po spłaszczeniu na białym tle tło ma dokładnie
-#FFFFFF, co jest wymogiem wielu sklepów i czego nie da się łatwo uzyskać szarym tłem z łukiem. Wypełnienie
-kadru z takiego pliku mierzysz kanałem alfa (polecenie w `references/kontrola-jakosci.md`).
+Ogniskowa 70–105 mm (ekwiwalent pełnej klatki) daje produkt bez zniekształceń perspektywy. Szerokie
+obiektywy, poniżej 50 mm, powiększają bliższą część opakowania i zniekształcają jego proporcje.
+Skrypt domyślnie używa 85 mm (opcja `--ogniskowa`) i odległości 6,0 m (opcja `--odleglosc`).
 
-Cień pod produktem jest ważny, bo bez niego produkt wygląda, jakby lewitował. Cień kontaktowy daje światło
-klucza z góry i podłoga albo łapacz cieni.
+## 6. Wypełnienie kadru
 
-## Kamera: ogniskowa i odległość
+Sklepy internetowe oczekują produktu na około 85% wysokości kadru, wyśrodkowanego, w kadrze kwadratowym
+o boku co najmniej 1600–2000 px. Wypełnienie jest w przybliżeniu odwrotnie proporcjonalne do odległości
+kamery. Pomiar na scenie wzorcowej przy ogniskowej 85 mm: 57% przy 6,0 m i 96% przy 3,6 m. Nową
+odległość oblicz ze wzoru:
 
-- **Ogniskowa 70–105 mm** (ekwiwalent pełnej klatki). Produkt jest wtedy bez zniekształceń perspektywy.
-  Szerokie obiektywy poniżej 50 mm powiększają bliższą część opakowania, więc opakowanie wygląda na
-  wydęte. Skrypt domyślnie używa 85 mm (opcja `--ogniskowa`).
-- **Kadr kwadratowy**, bok co najmniej 1600–2000 px dla wyniku sklepowego (opcja `--rozdz`; skrypt ustawia
-  jednakową szerokość i wysokość).
-- **Wypełnienie kadru**: sklepy internetowe oczekują produktu na około 85% wysokości kadru, wyśrodkowanego.
-  Skrypt umieszcza kamerę na wysokości 1,3 m w odległości `--odleglosc` (domyślnie 6,0 m) od produktu.
-
-### Dobór odległości
-
-Wypełnienie kadru jest w przybliżeniu odwrotnie proporcjonalne do odległości kamery. Pomiar dla ogniskowej
-85 mm i produktu 1,4 m: 57% wysokości kadru przy 6,0 m, 96% przy 3,6 m. Wzór na korektę:
-
+```
 nowa odległość ≈ stara odległość × obecne wypełnienie / docelowe wypełnienie
+```
 
-Przykład z pomiaru: przy 6,0 m wypełnienie 57%, cel 85%, więc 6,0 × 57 / 85 ≈ 4,0 m. Stąd w przepisie
-sklepowym `--odleglosc 4.0`. Po zmianie odległości zawsze zmierz wypełnienie jeszcze raz, bo wzór jest
-przybliżeniem.
+Przykład: wypełnienie 57% przy 6,0 m i cel 85% daje 6,0 × 57 / 85 ≈ 4,0 m. Tę wartość podaje przepis
+z opcją `--odleglosc 4.0` w pliku `SKILL.md`. Wypełnienie mierz na renderze z tłem przezroczystym (polecenie
+w `references/kontrola-jakosci.md`).
 
-## Skala i posadzenie modelu klienta
+## 7. Wartości użyte w scenie wzorcowej
 
-Dla `--model` skrypt importuje plik (`.glb` i `.gltf` przez import glTF, `.obj` i `.stl` przez import
-Blendera), zbiera siatki z zaznaczenia, tworzy pusty obiekt `produkt` jako rodzica i oblicza wysokość z
-wierzchołków w przestrzeni świata. Skaluje model tak, aby miał 1,4 m, a dolny punkt trafia na podłogę
-(`location.z = -zmin * skala`). Dlatego oświetlenie i odległość kamery nie zależą od jednostek modelu
-klienta. Model bez siatek (same krzywe lub puste obiekty) nie zostanie wczytany do sceny, bo skrypt bierze
-tylko obiekty typu `MESH`.
+| Element | Położenie (x, y, z) w m | Moc [W] | Rozmiar [m] |
+|---|---|---|---|
+| klucz | (−2,5; −2,5; 3) | 400 | 1,5 |
+| wypełnienie | (3; −2; 1,5) | 100 | 2,5 |
+| kontra | (1,5; 3; 3) | 300 | 1,0 |
 
-Do renderu podawaj model nieskompresowany. Wersja po `gltf-transform optimize` ma zmniejszoną siatkę i
-tekstury, co służy przesyłowi w WWW, a w renderze tylko obniża jakość.
+Wszystkie trzy światła mają ograniczenie `TRACK_TO` wycelowane w pusty obiekt `cel` na wysokości 0,7 m.
+Kamera stoi w punkcie (0, −odległość, 1,3) i także śledzi `cel`. Produkt z pliku klienta jest skalowany
+do wysokości 1,4 m i stawiany na podłodze, więc wartości z tabeli pasują bez zmian do dowolnego modelu.
 
 ---
 

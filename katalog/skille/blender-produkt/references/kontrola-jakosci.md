@@ -3,100 +3,103 @@ skill: blender-produkt
 danaco-id: danaco-id-0008
 program: blender-produkt
 plik: references/kontrola-jakosci.md
-temat: "Kontrola jakości wyniku renderu: polecenia pomiarowe, progi akceptacji, typowe błędy"
+temat: "Kontrola wyniku packshotu: pomiary przepaleń, tła, wypełnienia i szumu; progi akceptacji; typowe błędy renderu"
 ---
 
 # Kontrola jakości wyniku
 
 ## Kiedy czytać ten plik
 
-Czytaj go po każdym renderze przeznaczonym dla klienta, zanim uznasz packshot za gotowy, oraz gdy wynik
-wygląda źle, a przyczyna nie jest oczywista. Polecenia pomiarowe używają programów serwera: `magick`
-(ImageMagick) i `ssimulacra2`.
+Czytaj po każdym renderze oddawanym klientowi albo zapisywanym jako wzorzec, gdy wynik wygląda źle i
+trzeba znaleźć przyczynę, oraz gdy trzeba zmierzyć wypełnienie kadru, przepalenia, kolor tła albo
+szum. Polecenia mierzą gotowe pliki PNG programami `magick` i `ssimulacra2`; nie uruchamiają Blendera.
 
-## Polecenia pomiarowe
+## Spis treści
 
-Wymiary i kanał alfa:
+1. Pomiary wyniku
+2. Progi akceptacji
+3. Typowe błędy w wyniku
+4. Łączenie z innymi programami serwera
+
+## 1. Pomiary wyniku
+
+Wymiary i obecność kanału alfa:
 
 ```bash
 magick identify packshot.png
 ```
 
-Przepalenia na produkcie. Wytnij fragment z produktem (w przykładzie 600×1400 px od punktu 700,300) i
-policz odsetek pikseli z kanałem co najmniej 254:
+Odsetek przepalonych pikseli na produkcie (wycinek z produktem, piksele z kanałem co najmniej 254):
 
 ```bash
-magick packshot.png -crop 600x1400+700+300 -alpha off -separate -evaluate-sequence max -threshold 99.6% -format "przepalone=%[fx:mean*100]%%\n" info:
+magick packshot.png -crop 600x1400+700+300 -alpha off -separate -evaluate-sequence max \
+  -threshold 99.6% -format "przepalone=%[fx:mean*100]%%\n" info:
 ```
 
-Kolor narożników tła. Dla sklepu oba narożniki mają być dokładnie białe, a dla tła szarego równe, bez
-winiety większej niż 3%:
+Kolor tła w dwóch narożnikach: dokładnie biały dla sklepu albo równy szary bez winiety większej niż 3%:
 
 ```bash
 magick packshot.png -format "%[hex:p{10,10}] %[hex:p{1990,1990}]\n" info:
 ```
 
-Wypełnienie kadru dla pliku z tłem przezroczystym (kanał alfa wyciągnięty i przycięty do produktu):
+Wypełnienie kadru, na renderze z `--tlo przezroczyste`:
 
 ```bash
 magick produkt_alfa.png -alpha extract -threshold 50% -trim -format "%[fx:h/page.height*100]%%\n" info:
 ```
 
-Szum. Wytnij ten sam fragment z wyniku i z renderu odniesienia o czterokrotnie większej liczbie próbek, a
-następnie porównaj:
+Szum: wycinek z renderu porównaj z wycinkiem renderu o czterokrotnie większej liczbie próbek:
 
 ```bash
 ssimulacra2 ref_wycinek.png wynik_wycinek.png
 ```
 
-Wartość co najmniej 88 oznacza czysty obraz. Współrzędne wycinków i rozmiar kadru w powyższych poleceniach
-dostosuj do rzeczywistego pliku; liczby 700,300, 1990 i 2000 pochodzą z kadru 2000×2000 px.
+Wynik co najmniej 88 oznacza obraz czysty. Pozycję wycinka `600x1400+700+300` i współrzędne narożnika
+(1990, 1990) dopasuj do rozdzielczości renderu; wartości z poleceń odpowiadają rozdzielczości 2000 px.
 
-## Progi akceptacji
+## 2. Progi akceptacji
 
-| Kryterium | Próg | Jak sprawdzić |
-|---|---|---|
-| przepalenia na produkcie | najwyżej 2% powierzchni produktu, poza odblaskami | polecenie z przepaleniami |
-| wypełnienie kadru | 80–90% wysokości | polecenie z kanałem alfa |
-| ΔE koloru marki | najwyżej 2, widok `Standard` | pipeta na płaskiej, frontalnie oświetlonej ściance, porównanie z wartością z księgi marki |
-| tło dla sklepu | dokładnie #FFFFFF w narożnikach | polecenie z narożnikami po spłaszczeniu na białym |
-| tło szare | równe, winieta nie większa niż 3% | polecenie z narożnikami |
-| linia horyzontu | niewidoczna | oględziny |
-| cień kontaktowy | obecny pod produktem | oględziny; bez niego produkt „lewituje” |
-| szum | SSIMULACRA2 co najmniej 88 | `ssimulacra2` na wycinku gładkiej powierzchni |
-| rozmiar kadru | co najmniej 1600–2000 px, kwadrat | `magick identify` |
+| Cecha | Próg |
+|---|---|
+| przepalone piksele na produkcie, poza odblaskami | do 2% powierzchni |
+| wypełnienie kadru | 80–90% wysokości |
+| ΔE koloru marki w widoku `Standard` | do 2 |
+| linia horyzontu na tle | brak |
+| cień kontaktowy pod produktem | obecny |
+| winieta tła | do 3% |
+| SSIMULACRA2 po odszumianiu | co najmniej 88 |
 
-Kolejność kontroli ma znaczenie. Najpierw wymiary i alfa, bo błąd formatu unieważnia pozostałe pomiary.
-Potem tło i wypełnienie, bo zmiana odległości kamery zmienia też przepalenia i cień. Na końcu szum,
-ponieważ ocena SSIMULACRA2 ma sens dopiero dla ostatecznego układu sceny.
+ΔE koloru marki mierz pipetą na płaskiej, oświetlonej frontalnie ściance produktu i porównuj z
+wartością wzorcową klienta. Bez cienia kontaktowego produkt wygląda, jakby lewitował.
 
-## Typowe błędy wyniku
+## 3. Typowe błędy w wyniku
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| kolor marki wyblakły lub przesunięty | widok AgX lub Filmic | `view_transform='Standard'` (opcja `--widok Standard`) |
-| płaska, jednolita plama koloru | przepalenie w `Standard` | mniejsza moc świateł, ekspozycja od −1 do −2 (opcja `--ekspozycja`) |
-| linia na tle, ciemny pas u dołu | tło bez łuku albo za mała podłoga | tło z łukiem (`--tlo luk`), podłoga poza kadrem |
-| „akwarelowe” plamy | za mało próbek przy odszumianiu | co najmniej 128 próbek |
+| kolor marki wyblakły lub przesunięty | widok AgX albo Filmic | `view_transform='Standard'` (opcja `--widok Standard`) |
+| płaska, jednolita plama koloru | przepalenie w widoku `Standard` | mniejsza moc świateł, ekspozycja od −1 do −2 |
+| linia na tle, ciemny pas u dołu | tło bez łuku albo za mała podłoga | tło z łukiem, podłoga poza kadrem |
+| akwarelowe plamy na gładkim plastiku | za mało próbek przy odszumianiu | co najmniej 128 próbek |
 | czarny metal | brak otoczenia do odbicia | HDRI świata albo duże jasne płaszczyzny |
-| produkt „lewituje” | brak cienia kontaktowego | łapacz cieni albo podłoga, światło klucza z góry |
-| render nie zapisał się | ścieżka względna | `os.path.abspath` |
-| odblask w kształcie plamy | źródło okrągłe lub małe | światło prostokątne wydłużone wzdłuż produktu |
-| produkt wydęty, zniekształcony | ogniskowa poniżej 50 mm | ogniskowa 70–105 mm (`--ogniskowa`) |
+| produkt lewituje | brak cienia kontaktowego | łapacz cieni lub podłoga, światło klucza z góry |
+| render nie zapisał się, `cannot save` | ścieżka względna | `os.path.abspath` |
+| w logu `CUEW initialization failed` | brak GPU | zachowanie normalne; render idzie na CPU |
+| klatki obrotu z tyłu tła, ciemna ściana | obracana kamera zamiast produktu | obracaj produkt, nie kamerę |
 
-## Jak zmierzyć kolor marki
+## 4. Łączenie z innymi programami serwera
 
-Metoda użyta do tabeli w `references/kolor-i-probki.md` to płaszczyzny emisyjne w kolorach marki, render i
-ΔE2000 między kolorem wejściowym a pikselem PNG. Dla produktu rzeczywistego pobierz kolor pipetą z płaskiej
-ścianki oświetlonej frontalnie i porównaj ze wzorem. Wykonując pomiar na ściance pod kątem albo w cieniu,
-mierzysz oświetlenie, a nie kolor materiału, więc wynik jest bez znaczenia.
-
-## Co zapisać w raporcie dla klienta
-
-Dla każdego dostarczonego pliku podaj widok kolorów, liczbę próbek, rozmiar kadru, wyniki pomiarów
-przepaleń i wypełnienia oraz wynik SSIMULACRA2. Przy obrocie produktu dodaj liczbę klatek i liczbę klatek
-na sekundę. Dzięki temu kolejny render można odtworzyć z tymi samymi parametrami, a ewentualne zmiany
-koloru lub szumu da się wyjaśnić konkretną opcją skryptu.
+- Modele: zbiory w zasobach serwera `zasoby/3d/gltf-sample-assets`, `polyhaven`, `kenney`. Do renderu
+  dawaj model nieskompresowany (oryginał, nie wersję po `gltf-transform optimize`): kompresja siatki i
+  tekstur służy przesyłowi w WWW, a w renderze tylko obniża jakość.
+- Materiały: `zasoby/3d/ambientcg` lokalnie albo dodatek ambientCG przez sieć. HDRI:
+  `zasoby/media/blender/polyhaven-hdri-pelne`.
+- Po renderze: `oxipng` i `magick` (kompresja, białe tło, kadr), `ssimulacra2` oraz skill
+  `jakosc-obrazu-metryki` (ocena), `ffmpeg9` (obrót do MP4 lub WebM).
+- Kolor marki: wartości z `tokeny-projektowe` lub `brand.yml`, konwersja sRGB na liniowy jak w
+  `scripts/scena_produkt.py`.
+- Druk 3D: kontrola dodatkiem `print3d_toolbox`, dalsza obróbka w `python-3d`, `freecad`, `openscad`.
+- Obrót do wideo: klatki z `scripts/obrot_produktu.py` składa polecenie
+  `ffmpeg9 -framerate 30 -i klatki/k_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 obrot.mp4`.
 
 ---
 

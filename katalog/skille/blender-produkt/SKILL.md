@@ -1,176 +1,336 @@
 ---
 name: blender-produkt
-description: "Blender 5.2 z 17 rozszerzeniami do renderu produktowego: rigi światła studyjnego (Light It Up), płaskorzeźba i tłoczenie z obrazu (Bas Relief), naklejki i etykiety (Decalit), materiały z ambientCG, kamera obrotowa, rigi kamer, kontrola modelu do druku 3D, formaty papieru i presety renderu. Sięgaj po ten skill zawsze, gdy zlecenie dotyczy packshotu produktu, zdjęcia do sklepu internetowego, wizualizacji opakowania, tła bez horyzontu, wiernego koloru marki, przezroczystego tła z cieniem, tłoczenia znaku, obrotowej prezentacji produktu albo sprawdzenia siatki przed drukiem 3D. Nie do logo lub napisu 3D w gotowej scenie (logo3d), nie do zwykłej sceny bez dodatków (blender), nie do makiety opakowania z grafiką klienta (mockup)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Blender: GPL-2.0-or-later; 17 rozszerzeń: GPL-3.0-or-later"
+description: "Blender 5.2 z 17 rozszerzeniami do renderu produktowego, uruchamiany poleceniem blender-produkt: packshot produktu na tle bez horyzontu (trzy światła powierzchniowe, kamera 85 mm), przezroczyste tło z cieniem, wierny kolor marki, obrót produktu (turntable), płaskorzeźba i tłoczenie znaku, naklejki i etykiety, materiały z ambientCG, rigi światła i kamery, kontrola modelu do druku 3D. Obowiązkowo sięgnij po ten skill przy zleceniu zdjęcia produktowego, wizualizacji opakowania, packshotu do sklepu, tłoczenia logo ze zdjęcia lub renderu z dodatkami Blendera. Do loga lub napisu 3D w gotowej scenie służy logo3d, do zwykłej sceny bez dodatków blender."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program blender-produkt: Blender GPL-2.0-or-later, 17 rozszerzeń GPL-3.0-or-later"
 compatibility: "danaco-nexus: uruchamianie po nazwie blender-produkt; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0008
   program: blender-produkt
   dziedzina: 3d
   plik: SKILL.md
-  wersja-programu: "5.2.1"
+  wersja-programu: "Blender 5.2 + 17 dodatków"
 ---
 
 # blender-produkt — packshot i render produktowy w Blenderze 5.2
 
-## 1. Do czego służy i kiedy go użyć
+## 1. Do czego służy
 
-Polecenie `blender-produkt` uruchamia główny Blender serwera (5.2.1 LTS, ten sam plik, który obsługuje
-skill `blender`) razem z repozytorium 17 rozszerzeń. Rozszerzenia leżą w katalogu wskazanym zmienną
-`BLENDER_SYSTEM_EXTENSIONS` i są dostępne pod nazwą `bl_ext.system.<identyfikator>`. Render idzie wyłącznie
-na CPU (silnik Cycles). Komunikat `CUEW initialization failed` w logu oznacza brak GPU i jest normalny.
+`blender-produkt` to główny Blender serwera (5.2.1 LTS, ten sam plik co program `blender`) uruchomiony
+z repozytorium 17 rozszerzeń. Rozszerzenia ładuje zmienna
+`BLENDER_SYSTEM_EXTENSIONS=/danaco/programy/3d/blender-dodatki/program/extensions`, więc polecenie
+`blender-produkt` widzi je od razu, a zwykłe polecenie `blender` zostaje czystą instalacją.
 
-Po `blender-produkt` sięgaj, gdy trzeba:
+Typowe zlecenia dla `blender-produkt`:
 
-- zrobić packshot produktu: światło studyjne, tło bez horyzontu, wierny kolor marki;
-- zapisać obraz z przezroczystym tłem i cieniem kontaktowym (do sklepu, na stronę);
-- wytłoczyć znak lub zdjęcie jako płaskorzeźbę;
-- zbudować obrotową prezentację produktu (turntable) do wideo;
-- nałożyć naklejki i etykiety na siatkę, wczytać materiał PBR z ambientCG;
-- sprawdzić, czy siatka nadaje się do druku 3D.
+- packshot produktu do sklepu, katalogu albo strony: światło studyjne, tło bez horyzontu;
+- wizualizacja opakowania i zdjęcie butelki, puszki, pudełka z kolorem marki wiernym do tokenów klienta;
+- przezroczyste tło z cieniem kontaktowym, gotowe do położenia na białym tle sklepu;
+- obrót produktu o 360° (turntable) do wideo lub animacji WWW;
+- tłoczenie znaku i płaskorzeźba ze zdjęcia lub logo (dodatek Bas Relief);
+- naklejki i etykiety na siatce (Decalit), materiały PBR z ambientCG;
+- kontrola szczelności modelu do druku 3D (3D Print Toolbox).
 
-Wybór narzędzia w pokrewnych zadaniach:
+Render idzie wyłącznie na CPU (silnik Cycles). Komunikat `CUEW initialization failed` w logu oznacza brak
+GPU i jest normalny.
+
+## 2. Kiedy ten program, a kiedy inny
 
 | Zadanie | Narzędzie |
 |---|---|
-| packshot produktu, zdjęcie do sklepu, wizualizacja opakowania | `blender-produkt` i `scripts/scena-produkt.py` |
+| packshot produktu, zdjęcie do sklepu, wizualizacja opakowania | ten skill, `scripts/scena_produkt.py` |
+| zwykła scena Blendera bez dodatków | `blender` |
 | logo lub napis 3D w gotowej scenie | `logo3d` |
-| zwykła scena bez dodatków | `blender` |
-| setki wariantów sceny lub dane syntetyczne z API Pythona | `blenderproc` (osobny Blender 4.2.1) |
-| makieta opakowania z grafiką klienta | `mockup` albo `blenderproc` |
+| setki wariantów sceny i dane syntetyczne z API Pythona | `blenderproc` (osobny Blender 4.2.1) |
+| makieta opakowania z grafiką klienta | `mockup` lub `blenderproc` |
 | spektralnie wierny materiał, porównania BRDF | `python-mitsuba` |
-| podgląd GLB bez budowania sceny | `f3d` |
-| szybki obrót modelu do WWW | `model-viewer-kadr` (skill `generatory-grafiki-web-marketingowej`) |
+| podgląd pliku GLB bez budowania sceny | `f3d` |
+| szybki obrót modelu do strony WWW | `model-viewer-kadr` (skill `generatory-grafiki-web-marketingowej`) |
+| kontrola jakości obrazu po renderze | `ssimulacra2`, skill `jakosc-obrazu-metryki` |
+| składanie klatek obrotu w wideo | `ffmpeg9` |
 
-## 2. Uruchamianie i ścieżki
+Zasada wyboru: gdy zadanie wymaga któregokolwiek z 17 rozszerzeń (rig światła, naklejki, płaskorzeźba,
+ambientCG, kamera obrotowa, kontrola do druku), użyj `blender-produkt`. Gdy wystarcza sam Blender, użyj
+`blender`, bo ładowanie dodatków niczego wtedy nie daje.
+
+## 3. Ścieżki i zmienne
+
+| Element | Wartość |
+|---|---|
+| polecenie | `/danaco/programy/bin/blender-produkt` |
+| katalog paczki skilla | `/danaco/programy/katalog/skille/blender-produkt` |
+| skrypt packshotu | `$SKILL_DIR/scripts/scena_produkt.py` |
+| skrypt obrotu | `$SKILL_DIR/scripts/obrot_produktu.py` |
+| rozszerzenia | `/danaco/programy/3d/blender-dodatki/program/extensions/system/<id>` |
+| identyfikator dodatku w Pythonie | `bl_ext.system.<id>` |
+| konfiguracja dodatku BAM | `~/.config/blender/5.2/config/BAM/presets` |
+
+Poza testem paczki ustaw zmienną jednym poleceniem:
 
 ```bash
-blender-produkt -b --factory-startup --python skrypt.py -- argumenty skryptu
+SKILL_DIR=/danaco/programy/katalog/skille/blender-produkt
+```
+
+Wersja programu według rejestru: Blender 5.2 + 17 dodatków. Agent zapisuje wyłącznie w katalogu roboczym
+lub projekcie, bo katalog rozszerzeń i katalog programu są tylko do odczytu.
+
+## 4. Uruchamianie
+
+Podstawowa forma:
+
+```bash
+blender-produkt -b --factory-startup --python skrypt.py -- [argumenty skryptu]
 blender-produkt -b --factory-startup --addons bl_ext.system.light_it_up,bl_ext.system.turntable_camera --python skrypt.py
 ```
 
-- Zawsze `-b` (bez okna) i `--factory-startup` (czysty stan, bez ustawień z poprzednich sesji).
-  Bez `--factory-startup` wyniki zależą od tego, co zostało po poprzednim uruchomieniu.
-- Dodatki włączasz flagą `--addons bl_ext.system.<identyfikator>` albo w skrypcie wywołaniem
-  `addon_utils.enable("bl_ext.system.<identyfikator>", default_set=True, persistent=False)`. Bez włączenia
-  operatory dodatków nie istnieją.
-- Ścieżka wyjścia musi być bezwzględna. Przy `sc.render.filepath = "wynik.png"` i braku otwartego pliku
-  `.blend` render kończy się błędem `Render error (No such file or directory) cannot save`. Używaj
-  `os.path.abspath(...)`; skrypt `scripts/scena-produkt.py` robi to sam.
-- Skrypt pomocniczy paczki leży w `$SKILL_DIR/scripts/scena-produkt.py`; wywołujesz go przez
-  `blender-produkt ... --python $SKILL_DIR/scripts/scena-produkt.py -- wynik.png opcje`.
-- Render to ciężki proces. Na serwerze współdzielonym: `nice -n 19 ionice -c3 timeout 600`, w skrypcie
-  `sc.render.threads_mode='FIXED'` i `sc.render.threads=8`, jeden render naraz.
-- Agent zapisuje wyłącznie w katalogu roboczym; katalog rozszerzeń jest tylko do odczytu.
+Znaczenie opcji:
 
-## 3. Skrypt scena-produkt.py — najważniejsze opcje
+| Opcja | Znaczenie |
+|---|---|
+| `-b` | tryb bez okna; zawsze go podawaj |
+| `--factory-startup` | czysty stan, bez ustawień z poprzednich sesji; wynik jest powtarzalny |
+| `--python skrypt.py` | wykonuje skrypt po załadowaniu Blendera |
+| `--addons lista` | włącza dodatki z listy, rozdzielone przecinkami, każdy w postaci `bl_ext.system.<id>` |
+| `--` | koniec opcji Blendera; wszystko za nim trafia do skryptu w `sys.argv` |
+
+Dodatki włączysz też w skrypcie:
+
+```python
+addon_utils.enable("bl_ext.system.<id>", default_set=True, persistent=False)
+```
+
+Cztery reguły, które oszczędzają prób:
+
+1. **Ścieżka wyjścia musi być bezwzględna.** `scene.render.filepath = "wynik.png"` bez otwartego pliku
+   `.blend` kończy się błędem `Render error (No such file or directory) cannot save` (sprawdzone
+   2 października 2026). Używaj `os.path.abspath(...)`.
+2. **Render to ciężki proces.** Uruchamiaj go przez `nice -n 19 ionice -c3 timeout 600 …`, ustaw
+   `scene.render.threads_mode = 'FIXED'` i `scene.render.threads = 8`. Na serwerze współdzielonym
+   renderuj jeden obraz naraz.
+3. **Nie zgaduj parametrów operatorów dodatków.** Wywołaj operator bez argumentów, a przy błędzie
+   szukaj w źródle dodatku (opis w `references/dodatki-operatory.md`).
+4. **Zawsze `--factory-startup`.** Bez niego do sceny mogą trafić ustawienia i dodatki z poprzedniej
+   sesji, a wynik przestaje być powtarzalny.
+
+## 5. Skrypt packshotu: scripts/scena_produkt.py
+
+Skrypt buduje całą scenę i renderuje obraz. Wywołanie:
+
+```bash
+blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena_produkt.py -- WYJSCIE.png [opcje]
+```
+
+Pierwszy argument za `--` to ścieżka wyjściowego PNG (względna zostanie zamieniona na bezwzględną).
+Pozostałe opcje:
 
 | Opcja | Domyślnie | Znaczenie |
 |---|---|---|
-| pierwszy argument | — | ścieżka pliku wynikowego PNG (zamieniana na bezwzględną) |
-| `--model plik` | butelka-wzorzec | model klienta w formacie GLB, GLTF, OBJ albo STL |
+| `--model plik` | butelka-wzorzec | model klienta: `.glb`, `.gltf`, `.obj` albo `.stl` |
 | `--probki N` | 64 | liczba próbek Cycles |
-| `--odszum 0/1` | 1 | odszumianie obrazu |
-| `--widok` | Standard | transformacja widoku: `Standard`, `AgX`, `"Khronos PBR Neutral"` |
-| `--ekspozycja EV` | −1 | ekspozycja widoku; przy `Standard` ujemna, żeby nie przepalać kolorów |
-| `--tlo` | luk | `luk` — podłoga przechodząca łukiem w ścianę; `przezroczyste` — łapacz cieni i kanał alfa |
-| `--rozdz px` | 1024 | bok kwadratowego kadru |
+| `--odszum 0 lub 1` | 1 | odszumianie włączone albo wyłączone |
+| `--widok nazwa` | `Standard` | transformacja widoku: `Standard`, `AgX`, `"Khronos PBR Neutral"` |
+| `--ekspozycja EV` | 0.0 | ekspozycja widoku w EV; ujemna zmniejsza przepalenia |
+| `--tlo luk lub przezroczyste` | `luk` | tło z łukiem albo przezroczyste z łapaczem cieni |
+| `--rozdz px` | 1024 | bok kwadratowego kadru w pikselach |
 | `--ogniskowa mm` | 85 | ogniskowa kamery |
-| `--odleglosc m` | 6.0 | odległość kamery od produktu |
-| `--watki N` | 8 | liczba wątków renderu |
-| `--klatki N` | 0 | przy N większym od 0 renderuje N klatek obrotu produktu o 360° do plików `WYJSCIE-0001.png`, `WYJSCIE-0002.png` itd. |
+| `--odleglosc m` | 6.0 | odległość kamery od produktu w metrach |
+| `--watki N` | 8 | liczba wątków CPU |
 
-Skrypt wczytuje model (albo buduje butelkę w kolorze #E30613 z metalową nakrętką), skaluje go do 1,4 m
-wysokości i sadza na podłodze, buduje tło, ustawia trzy światła powierzchniowe w proporcji 4:1 z kontrą,
-kamerę 85 mm i renderuje. Na końcu drukuje wiersz `RENDER_S <sekundy> <ścieżka>`. Obiekt pusty o nazwie
-`produkt` jest rodzicem modelu; skrypt obraca właśnie jego przy `--klatki`. Model w nieobsługiwanym formacie
-albo plik bez siatki kończy skrypt komunikatem o błędzie (dozwolone: `.glb`, `.gltf`, `.obj`, `.stl`).
+Co skrypt robi, po kolei:
 
-## 4. Przepisy
+1. Usuwa wszystkie obiekty ze sceny startowej.
+2. Gdy podano `--model`: importuje plik, zbiera siatki, wiąże je z pustym obiektem `produkt`, skaluje
+   całość do wysokości 1,4 m i stawia na podłodze.
+3. Gdy nie podano `--model`: buduje butelkę-wzorzec, czyli walec w kolorze #E30613 z chropowatością
+   0,25 i metalową nakrętkę z chropowatością 0,3. Obie części są dziećmi obiektu `produkt`.
+4. Buduje tło: łuk (`--tlo luk`) albo łapacz cieni z przezroczystą folią (`--tlo przezroczyste`).
+5. Dodaje trzy światła powierzchniowe (klucz 400 W, wypełnienie 100 W, kontra 300 W) wycelowane w punkt
+   na wysokości 0,7 m.
+6. Dodaje kamerę o zadanej ogniskowej i odległości, śledzącą ten sam punkt.
+7. Ustawia Cycles na CPU, próbki, odszumianie, wątki, rozdzielczość, widok i ekspozycję.
+8. Renderuje do pliku i drukuje wiersz `RENDER_S <sekundy> <ścieżka>`.
 
-Przepisy uruchamiane tworzą dane same, w pustym katalogu. Przepisy z oznaczeniem „bez uruchomienia” wymagają
-sieci, pliku klienta albo opierają się na ścieżce sprawdzonej tylko częściowo.
+Szczegóły geometrii i mocy świateł: `references/swiatlo-tlo-kadr.md`.
 
-**Przepis 1. Packshot podglądowy (butelka-wzorzec, 512 px, 32 próbki)**
+Skala 1,4 m dotyczy modelu klienta. Pusty obiekt `produkt` jest rodzicem wszystkich siatek, więc jego
+obrót, przesunięcie i skala działają na cały produkt naraz. Dlatego obrót do wideo animuje właśnie
+`produkt`.
+
+## 6. Dodatki — wybór według zadania
+
+Pełna tabela operatorów i sprawdzonych wywołań: `references/dodatki-operatory.md`. Tutaj wybór według celu.
+
+| Cel | Dodatek |
+|---|---|
+| światło portretowe, szybko | `light_it_up` |
+| zestawy świateł studyjnych | `Quick_Studio_Light`, `rolllux` |
+| kamera na wózku lub żurawiu | `add_camera_rigs` |
+| prowadnice proporcji kadru | `camera_aspect_ratio_guides` |
+| kamera obrotowa przez panel | `turntable_camera` |
+| materiał PBR z internetu (CC0) | `ambientcg_material_importer` |
+| płaskorzeźba z obrazu | `bas_relief` |
+| naklejki i etykiety na siatce | `BAM_Decalit` |
+| materiał z kompletu tekstur | `BAM` |
+| kontrola do druku 3D | `print3d_toolbox` |
+| papier i presety wydruku | `add_std_paper_size`, `printing_helper` |
+| presety renderu | `k_tools_render_preset_manager` |
+| symetryzacja siatki i drobne narzędzia | `amaranth` |
+| DNG z renderu | `export_render_as_dng` (nie działa w trybie `-b`) |
+| MP4 z `moov` na początku | `BL_FastStart` (preferencja, nie operator) |
+
+Stan po naprawie z 2 października 2026: wszystkie 17 włącza się bez błędu.
+
+## 7. Scenariusze pracy
+
+### 7.1. Packshot do sklepu
+
+1. Przygotuj model klienta bez kompresji (oryginał, nie wersja po `gltf-transform optimize`).
+2. Zrób podgląd: 512 px, 32 próbki, widok `Standard` (przepis 1).
+3. Sprawdź wypełnienie kadru, przepalenia i kolor tła według `references/kontrola-jakosci.md`.
+4. Popraw odległość kamery wzorem ze `references/swiatlo-tlo-kadr.md`, a ekspozycję według przepaleń.
+5. Wyrenderuj wynik: 2000 px, 128–256 próbek, odszumianie włączone (przepis 2).
+6. Oceń szum miarą SSIMULACRA2 na gładkim wycinku.
+
+### 7.2. Packshot na białym tle
+
+1. Wyrenderuj z `--tlo przezroczyste` i widokiem `Standard`.
+2. Połóż obraz na białym tle poleceniem `magick … -background white -flatten -alpha off`.
+3. Sprawdź, że narożnik ma dokładnie `FFFFFF` (przepis 3).
+
+Białe tło `#FFFFFF` jest wymogiem wielu sklepów. Szare tło z łukiem po konwersji nie daje takiej białej
+wartości, więc nie zastępuje tej metody.
+
+### 7.3. Kolor marki
+
+1. Wartości sRGB marki weź z tokenów projektowych klienta.
+2. Do materiałów wpisz je w przestrzeni liniowej (wzór w `references/kolor-marki-i-probki.md`).
+3. Użyj widoku `Standard`, nie `AgX`.
+4. Zmniejsz moc świateł albo ustaw `--ekspozycja -1`, gdy piksele się przepalają.
+
+### 7.4. Obrót produktu do wideo
+
+1. Zbuduj scenę skryptem `scena_produkt.py` i animuj obrót obiektu `produkt` (przepis 5).
+2. Najpierw podgląd przy 8–16 próbkach, bo koszt to liczba klatek razy czas jednej klatki.
+3. Złóż klatki w wideo poleceniem `ffmpeg9` (wywołanie w `references/kontrola-jakosci.md`).
+
+### 7.5. Tłoczenie znaku
+
+1. Włącz `bas_relief`, wywołaj `basrelief.create_depth_map`, potem `basrelief.run_bas_relief`.
+2. Oświetl relief jednym źródłem nisko nad powierzchnią, pod kątem 10–20°.
+3. Wynik oceń na zbliżeniu; przy świetle frontalnym relief jest niewidoczny.
+
+### 7.6. Kontrola modelu do druku 3D
+
+1. Włącz `print3d_toolbox`, ustaw aktywny obiekt i wywołaj `print3d_check_all` (przepis 7).
+2. Odczytaj raport przez moduł `bl_ext.system.print3d_toolbox.report`.
+3. Do druku wymagane jest 0 krawędzi nierozmaitościowych i 0 przecięć.
+
+## 8. Przepisy
+
+Wszystkie przepisy uruchamiane działają w pustym katalogu i same tworzą dane wejściowe. Zmienna
+`SKILL_DIR` wskazuje katalog paczki.
+
+### Przepis 1. Podgląd packshotu z butelką-wzorcem
+
+Sprawdzone 2 października 2026: 3,2 s przy 512 px.
 
 ```bash przepis
-blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena-produkt.py -- podglad.png --rozdz 512 --probki 32
+nice -n 19 timeout 300 blender-produkt -b --factory-startup \
+  --python "$SKILL_DIR/scripts/scena_produkt.py" -- podglad.png --rozdz 512 --probki 32
 test -s podglad.png && echo plik-utworzony
+magick identify podglad.png
+# opcja-spoza-pomocy: --rozdz — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --probki — opcja skryptu scena_produkt.py
 # oczekiwane: plik-utworzony
+# oczekiwane: 512x512
+# limit: 300
 ```
 
-Wersja dla modelu klienta i wyniku do sklepu (bez uruchomienia, bo wymaga pliku klienta):
+### Przepis 2. Packshot z modelu klienta do sklepu
+
+Skrypt przyjmuje model w formacie `.glb`, `.gltf`, `.obj` albo `.stl`. Przykładowy model testowy
+(WaterBottle) leży w zasobach serwera, w zbiorze `gltf-sample-assets`.
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga modelu produkt.glb dostarczonego przez klienta
-nice -n 19 timeout 900 blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena-produkt.py -- packshot.png --model produkt.glb --rozdz 2000 --probki 192 --widok Standard --ekspozycja -1 --odleglosc 4.0
+# powód: wymaga modelu klienta produkt.glb, którego paczka nie zawiera
+# opcja-spoza-pomocy: --rozdz — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --probki — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --widok — opcja skryptu scena_produkt.py
+nice -n 19 timeout 900 blender-produkt -b --factory-startup \
+  --python "$SKILL_DIR/scripts/scena_produkt.py" -- packshot.png \
+  --model produkt.glb --rozdz 2000 --probki 192 --widok Standard --ekspozycja -1 --odleglosc 4.0
 ```
 
-**Przepis 2. Przezroczyste tło z cieniem i białe tło do sklepu**
+Wartość `--odleglosc 4.0` wynika ze wzoru na wypełnienie kadru (`references/swiatlo-tlo-kadr.md`), a
+`--ekspozycja -1` kompensuje brak miękkiego zjazdu świateł w widoku `Standard`.
+
+### Przepis 3. Przezroczyste tło z cieniem i białe tło sklepu
+
+Łapacz cieni (`is_shadow_catcher`) z włączonym `film_transparent` zapisuje cień jako półprzezroczystą
+czerń w kanale alfa. Na białym tle narożnik ma dokładnie `FFFFFF`.
 
 ```bash przepis
-blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena-produkt.py -- produkt_alfa.png --rozdz 512 --probki 32 --tlo przezroczyste --widok Standard
-magick produkt_alfa.png -background white -flatten -alpha off produkt_biale.jpg
-test -s produkt_biale.jpg && echo plik-utworzony
-# oczekiwane: plik-utworzony
+blender-produkt -b --factory-startup --python "$SKILL_DIR/scripts/scena_produkt.py" -- \
+  produkt_alfa.png --tlo przezroczyste --widok Standard --rozdz 512 --probki 32
+magick produkt_alfa.png -background white -flatten -alpha off produkt_biale.png
+magick produkt_biale.png -format "%[hex:p{10,10}]\n" info:
+magick produkt_alfa.png -alpha extract -threshold 50% -trim -format "wypelnienie=%[fx:h/page.height*100]%%\n" info:
+# opcja-spoza-pomocy: --tlo — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --widok — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --rozdz — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --probki — opcja skryptu scena_produkt.py
+# oczekiwane: FFFFFF
+# oczekiwane: wypelnienie=
+# limit: 300
 ```
 
-Łapacz cieni (`is_shadow_catcher`) razem z `film_transparent` zapisuje cień jako półprzezroczystą czerń
-w kanale alfa. Po spłaszczeniu na białym tle tło ma dokładnie #FFFFFF, czego wymaga wiele sklepów.
+### Przepis 4. Rig światła z dodatku zamiast własnego
 
-**Przepis 3. Rig światła z dodatku Light It Up zamiast własnego**
+Ten przepis włącza dodatek flagą `--addons`, tak jak w przykładzie wywołania z rejestru, i buduje rig
+`split_light` na aktywnym obiekcie.
 
 ```bash przepis
-cat > rig.py <<'KONIEC'
-import bpy, addon_utils
-addon_utils.enable("bl_ext.system.light_it_up", default_set=True, persistent=False)
-przed = sum(1 for o in bpy.data.objects if o.type == 'LIGHT')
+cat > rig.py <<'PYEOF'
+import bpy
+for obiekt in list(bpy.data.objects):
+    bpy.data.objects.remove(obiekt)
 bpy.ops.mesh.primitive_cube_add()
 bpy.context.view_layer.objects.active = bpy.context.object
 bpy.ops.light_it_up.split_light()
-po = sum(1 for o in bpy.data.objects if o.type == 'LIGHT')
-print("dodane", po - przed)
-KONIEC
-blender-produkt -b --factory-startup --python rig.py
-# oczekiwane: dodane 2
+swiatla = [o for o in bpy.data.objects if o.type == 'LIGHT']
+print("SWIATEL", len(swiatla))
+PYEOF
+blender-produkt -b --factory-startup --addons bl_ext.system.light_it_up --python rig.py
+# oczekiwane: SWIATEL 2
 ```
 
-Operator `split_light` dodaje dwa światła portretowe i celuje w aktywny obiekt, dlatego obiekt musi być
-aktywny przed wywołaniem.
+### Przepis 5. Obrót produktu o 360° (klatki)
 
-**Przepis 4. Kontrola modelu do druku 3D (Print 3D Toolbox)**
+Skrypt `obrot_produktu.py` obraca obiekt `produkt`, a nie kamerę. Interpolacja liniowa daje stałą
+prędkość. Klatka 360° nie jest renderowana, więc pętla nie dubluje pierwszej klatki. Test renderuje
+cztery klatki w rozdzielczości 256 px (sprawdzone 2 października 2026: 1,2 s).
 
 ```bash przepis
-cat > druk.py <<'KONIEC'
-import bpy, importlib, addon_utils
-addon_utils.enable("bl_ext.system.print3d_toolbox", default_set=True, persistent=False)
-bpy.ops.mesh.primitive_monkey_add()
-bpy.context.view_layer.objects.active = bpy.context.object
-bpy.ops.mesh.print3d_check_all()
-rap = importlib.import_module("bl_ext.system.print3d_toolbox.report")
-for poz in rap.get():
-    print(poz.name, poz.value)
-KONIEC
-blender-produkt -b --factory-startup --python druk.py
-# oczekiwane: Non-manifold Edges
+export SKILL_DIR
+OBROT_KLATKI=4 blender-produkt -b --factory-startup \
+  --python "$SKILL_DIR/scripts/obrot_produktu.py" -- scena.png --rozdz 256 --probki 8
+find klatki -name 'k_*.png' | wc -l
+# opcja-spoza-pomocy: --rozdz — opcja skryptu scena_produkt.py
+# opcja-spoza-pomocy: --probki — opcja skryptu scena_produkt.py
+# oczekiwane: 4
+# limit: 300
 ```
 
-Dla małpki Suzanne raport wskazał 42 krawędzie nierozmaitościowe, 52 przecięcia ścian i 3 powłoki, więc
-model nie jest szczelny. Interpretacja wyniku: `references/scenariusze-pracy.md`.
+Pełny obrót do wideo: `OBROT_KLATKI=120` daje 4 s przy 30 klatkach na sekundę. Składanie klatek:
 
-**Przepis 5. Kontrola wymiarów wyniku**
-
-```bash przepis
-blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena-produkt.py -- kontrola.png --rozdz 512 --probki 16
-magick identify -format "%wx%h\n" kontrola.png
-# oczekiwane: 512x512
+```bash
+ffmpeg9 -framerate 30 -i klatki/k_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 obrot.mp4
 ```
 
-**Przepis 6. Materiał z ambientCG (CC0, wymaga sieci)**
+### Przepis 6. Materiał z ambientCG
 
 ```bash przepis-bez-uruchomienia
-# powód: pobiera materiał z ambientcg.com, wymaga dostępu do sieci
-cat > material.py <<'KONIEC'
+# powód: wymaga sieci (pobranie z ambientcg.com)
+cat > materialy.py <<'PYEOF'
 import bpy, addon_utils
 addon_utils.enable("bl_ext.system.ambientcg_material_importer", default_set=True, persistent=False)
 sc = bpy.context.scene
@@ -179,96 +339,125 @@ sc.ambientcg_resolution = "1K"
 sc.ambientcg_format = "JPG"
 bpy.ops.material.fetch_and_create()
 assert "Concrete025" in bpy.data.materials
-KONIEC
-blender-produkt -b --factory-startup --python material.py
+PYEOF
+blender-produkt -b --factory-startup --python materialy.py
 ```
 
-Operator `fetch_and_create` nie przyjmuje argumentów; czyta właściwości sceny. Wersja bez sieci:
-lokalna kopia `zasoby/3d/ambientcg`.
+Operator nie przyjmuje argumentów i czyta trzy właściwości sceny. Pobranie trwało 1,7 s.
 
-**Przepis 7. Obrót produktu (turntable) do wideo**
+### Przepis 7. Kontrola modelu do druku 3D
+
+Małpka Suzanne nie jest szczelna, więc raport pokazuje krawędzie nierozmaitościowe.
 
 ```bash przepis
-blender-produkt -b --factory-startup --python $SKILL_DIR/scripts/scena-produkt.py -- obrot.png --klatki 4 --rozdz 256 --probki 16
-test -s obrot-0001.png && test -s obrot-0004.png && echo klatki-utworzone
-# oczekiwane: klatki-utworzone
+cat > druk.py <<'PYEOF'
+import bpy, addon_utils, importlib
+addon_utils.enable("bl_ext.system.print3d_toolbox", default_set=True, persistent=False)
+bpy.ops.mesh.primitive_monkey_add()
+obiekt = bpy.context.object
+bpy.context.view_layer.objects.active = obiekt
+bpy.ops.mesh.print3d_check_all()
+raport = importlib.import_module("bl_ext.system.print3d_toolbox.report")
+for pozycja in raport.get():
+    print(pozycja.name, pozycja.value)
+PYEOF
+blender-produkt -b --factory-startup --python druk.py
+# oczekiwane: Non-manifold Edges 42
 ```
 
-Skrypt ustawia obrót `produkt` o `360 × numer / N` stopni dla każdej klatki, więc cztery klatki to 0°, 90°,
-180° i 270°, a klatka 360° nie jest dublowana. Dlaczego obraca się produkt, a nie kamerę, i jak złożyć klatki
-w MP4: `references/scenariusze-pracy.md`.
+### Przepis 8. Składnia skryptów paczki
 
-**Przepis 8. Płaskorzeźba z logo (Bas Relief)**
+Przepis nie uruchamia Blendera. Sprawdza, że oba skrypty paczki są poprawnym kodem Pythona.
 
-```bash przepis-bez-uruchomienia
-# powód: ścieżka sprawdzona tylko do poziomu włączenia dodatku; wymaga obrazu wejściowego klienta
-blender-produkt -b --factory-startup --addons bl_ext.system.bas_relief --python relief.py
+```bash przepis
+python3 -c "import ast,sys
+for sciezka in sys.argv[1:]:
+    ast.parse(open(sciezka, encoding='utf-8').read())
+print('skladnia-ok')" "$SKILL_DIR/scripts/scena_produkt.py" "$SKILL_DIR/scripts/obrot_produktu.py"
+# oczekiwane: skladnia-ok
 ```
 
-Kolejność operatorów: `basrelief.create_depth_map`, potem `basrelief.run_bas_relief`. Oświetlenie tłoczenia:
-`references/scenariusze-pracy.md`.
+### Przepis 9. Polecenie jest zainstalowane
 
-## 5. Najważniejsze zasady jakości
+```bash przepis
+test -x /danaco/programy/bin/blender-produkt && echo polecenie-jest
+# oczekiwane: polecenie-jest
+```
 
-- Kolor marki i zgodność z katalogiem: transformacja widoku `Standard`. AgX odbarwia nasycone kolory
-  (żółty #FFD100 wychodzi jako #CBAD59). Pełne pomiary: `references/kolor-i-probki.md`.
-- Podgląd: 16–32 próbki z odszumianiem. Wynik: 128–256 próbek z odszumianiem. Powyżej 256 zysk jest znikomy.
-- Światło: klucz, wypełnienie (1/4 mocy klucza) i kontra. Źródła większe niż produkt dają miękkie cienie.
-  Szczegóły: `references/swiatlo-tlo-kadr.md`.
-- Tło bez horyzontu, ogniskowa 70–105 mm, produkt na około 85% wysokości kadru.
-- Rig `light_it_up.split_light` to światło portretowe bez wypełnienia: dramatyczne, rzadko dobre do sklepu.
+## 9. Jakość wyniku — skrót
 
-## 6. Najczęstsze pułapki
+Pełne polecenia pomiaru, progi i tabela błędów: `references/kontrola-jakosci.md`. Najważniejsze progi:
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| operatory dodatku nie istnieją | dodatek nie włączony | `--addons bl_ext.system.<id>` albo `addon_utils.enable` |
-| render się nie zapisał | ścieżka względna | `os.path.abspath` |
-| kolor marki wyblakły | widok AgX lub Filmic | `view_transform='Standard'` |
-| płaska, jednolita plama koloru | przepalenie w `Standard` | mniejsza moc świateł, ekspozycja od −1 do −2 |
-| linia na tle, ciemny pas u dołu | tło bez łuku, za mała podłoga | `--tlo luk`, podłoga poza kadrem |
-| `export_render_as_dng` nie działa | czyta `context.space_data` edytora obrazu | w trybie `-b` zapisuj EXR lub PNG |
-| `TypeError` przy operatorze | zgadnięta nazwa parametru | wywołaj bez argumentów, szukaj w źródle dodatku |
-| `render.set_preset` odmawia | brak argumentu | podaj argument `preset` |
+- przepalone piksele na produkcie, poza odblaskami: do 2% powierzchni;
+- wypełnienie kadru: 80–90% wysokości, produkt wyśrodkowany;
+- ΔE koloru marki w widoku `Standard`: do 2;
+- brak widocznej linii horyzontu i obecny cień kontaktowy;
+- SSIMULACRA2 po odszumianiu: co najmniej 88.
 
-Pełna tabela objawów wyniku i sposób sprawdzania liczbami: `references/kontrola-jakosci.md`.
-Opis każdego z 17 dodatków i ich wywołań: `references/dodatki.md`.
+## 10. Najczęstsze pułapki
 
-## 7. Weryfikacja wyniku
+1. **Kolor marki wyblakły.** Domyślny widok w Blenderze 5.x to AgX, który odbarwia nasycone kolory
+   (żółty #FFD100 wychodzi oliwkowy). Dla koloru marki ustaw widok `Standard`.
+2. **Płaska, przepalona plama po zmianie na `Standard`.** Ten widok nie ma miękkiego zjazdu świateł.
+   Zmniejsz moc świateł albo ustaw ekspozycję −1.
+3. **Render się nie zapisuje.** Ścieżka względna bez pliku `.blend`; użyj `os.path.abspath`.
+4. **Ciemny pas albo linia na tle.** Brak łuku między podłogą a ścianą; użyj `--tlo luk`.
+5. **Akwarelowe plamy na plastiku.** Odszumianie przy zbyt małej liczbie próbek; ustaw co najmniej 128.
+6. **PSNR wygląda dobrze, a obraz jest plamisty.** Oceniaj SSIMULACRA2, nie PSNR.
+7. **Operator dodatku zwraca `TypeError`.** Nie podawaj argumentów, których nie ma w źródle dodatku.
+8. **Dodatek „nie istnieje” w skrypcie.** Nie włączono go flagą `--addons` ani `addon_utils.enable`.
+9. **`export_render_as_dng` w trybie `-b`.** Dodatek czyta edytor obrazu, którego nie ma; zapisuj EXR lub PNG.
+10. **W Blenderze 5 nie istnieje `action.fcurves`.** Akcje są warstwowe. Interpolację ustaw preferencją
+    `keyframe_new_interpolation_type = "LINEAR"` przed wstawieniem kluczy, jak w `obrot_produktu.py`.
+11. **Obrót kamery zamiast produktu.** Kamera jako dziecko obracanego obiektu dała w próbie klatki z tyłu
+    tła z łukiem: ciemną ścianę i odwrócone światło. Obracaj `produkt`.
+12. **Model po kompresji.** Kompresja siatki i tekstur służy przesyłowi w WWW; w renderze obniża jakość.
+13. **Czarny metal.** Brak otoczenia do odbicia; dodaj HDRI świata albo duże jasne płaszczyzny.
+14. **Zbyt wolny render.** Czas rośnie liniowo z próbkami i z liczbą pikseli; podgląd rób przy 16–32
+    próbkach i 512 px.
+15. **Pełne rozdzielczości dla podglądu.** Render 2048 × 2048 trwa 16 razy dłużej niż 512 × 512.
 
-Po renderze sprawdź wymiary (`magick identify`), obecność kanału alfa przy tle przezroczystym, odsetek
-przepaleń na produkcie, kolor narożników tła, wypełnienie kadru i szum. Gotowe polecenia i progi
-akceptacji są w `references/kontrola-jakosci.md`. Bez nich nie uznawaj packshotu za gotowy: wyblakły kolor
-marki i przepalona płaszczyzna nie są widoczne w miniaturze, a klient zauważa je od razu.
+## 11. Weryfikacja wyniku
 
-## 8. Łączenie z innymi programami
+Po każdym renderze wykonaj w tej kolejności:
 
-- Modele: `zasoby/3d/gltf-sample-assets`, `polyhaven`, `kenney`. Do renderu podawaj model nieskompresowany
-  (oryginał, nie wersję po `gltf-transform optimize`): kompresja siatki i tekstur służy przesyłowi w WWW,
-  w renderze obniża jakość.
-- Materiały: `zasoby/3d/ambientcg` lokalnie albo dodatek ambientCG przez sieć. HDRI: katalog
-  `zasoby/media/blender/polyhaven-hdri-pelne`, studyjne pliki `*photostudio*`.
-- Po renderze: `oxipng` i `magick` (kompresja, białe tło, kadr), `ssimulacra2` i skill `jakosc-obrazu-metryki`
-  (ocena), `ffmpeg9` (turntable do MP4 lub WebM).
-- Kolor marki: wartości z `tokeny-projektowe` albo brand.yml; konwersja sRGB do liniowego opisana w
-  `references/kolor-i-probki.md`.
-- Druk 3D: `blender-produkt` (kontrola siatki) a dalej `python-3d`, `freecad`, `openscad`.
+1. `magick identify wynik.png` — wymiary i obecność kanału alfa zgodne ze zleceniem.
+2. Pomiar przepaleń na wycinku z produktem.
+3. Pomiar kolorów narożników tła: biały `FFFFFF` dla sklepu albo równy szary bez winiety.
+4. Pomiar wypełnienia kadru na renderze z tłem przezroczystym.
+5. Porównanie szumu `ssimulacra2` z renderem o czterokrotnie większej liczbie próbek, na gładkim wycinku.
+6. Oględziny: cień kontaktowy, brak linii horyzontu, odblaski jako długie czyste pasy.
 
-## 9. Licencja programu
+Przed oddaniem skryptu klientowi uruchom przepis 8, który sprawdza składnię skryptów paczki.
 
-17 rozszerzeń: GPL-3.0-or-later. Blender: GPL-2.0-or-later. Licencje dotyczą kodu, nie renderów: obrazy
-wyrenderowane przez `blender-produkt` są wolne od zobowiązań GPL. ambientCG i Poly Haven: CC0. Modele z
-`gltf-sample-assets` mają licencje per model; CC-BY 4.0 wymaga podpisu autora, więc przed użyciem w
-materiale klienta sprawdź plik `README` lub `LICENSE` modelu. Modele i logo klienta pozostają jego własnością.
+## 12. Łączenie z innymi programami serwera
 
-## 10. Pliki paczki
+- Modele: zbiory `gltf-sample-assets`, `polyhaven` i `kenney` w zasobach serwera.
+- Materiały: `ambientcg` lokalnie albo dodatek ambientCG przez sieć.
+- HDRI: studyjne pliki `*photostudio*` w zbiorze Poly Haven.
+- Po renderze: `oxipng` i `magick` (kompresja, białe tło, kadr), `ssimulacra2` (szum), `ffmpeg9` (wideo).
+- Druk 3D: po kontroli `print3d_toolbox` modele naprawiaj w `python-3d`, `freecad` albo `openscad`.
 
-- `scripts/scena-produkt.py` — skrypt sceny packshotu; użyj go do każdego renderu produktu zamiast pisać scenę od zera.
-- `references/swiatlo-tlo-kadr.md` — sięgnij, gdy ustawiasz światło, tło, ogniskową i wypełnienie kadru albo oceniasz odblaski.
-- `references/kolor-i-probki.md` — sięgnij, gdy wybierasz widok kolorów, strojenie ekspozycji, liczbę próbek i odszumianie.
-- `references/dodatki.md` — sięgnij, gdy potrzebujesz operatora konkretnego z 17 dodatków albo diagnozujesz błąd dodatku.
-- `references/scenariusze-pracy.md` — sięgnij przy obrocie produktu, płaskorzeźbie, materiałach ambientCG i kontroli do druku 3D.
-- `references/kontrola-jakosci.md` — sięgnij po renderze: polecenia pomiarowe, progi akceptacji i tabela typowych błędów wyniku.
+## 13. Licencja programu
+
+- Blender: GPL-2.0-or-later.
+- 17 rozszerzeń: GPL-3.0-or-later.
+- Licencja GPL dotyczy kodu, nie renderów: obrazy wynikowe są wolne od zobowiązań GPL.
+- ambientCG i Poly Haven: CC0.
+- Modele z `gltf-sample-assets` mają licencje per model. Licencja CC-BY 4.0 wymaga podpisu autora, więc
+  przed użyciem w materiale klienta przeczytaj `README` albo `LICENSE` modelu.
+- Modele i logo klienta pozostają własnością klienta.
+
+## 14. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/swiatlo-tlo-kadr.md](references/swiatlo-tlo-kadr.md) | gdy budujesz własną scenę albo trzeba dobrać światło, tło, ogniskowę i wypełnienie kadru |
+| [references/kolor-marki-i-probki.md](references/kolor-marki-i-probki.md) | gdy kolor marki odbiega od wzorca albo trzeba dobrać liczbę próbek i odszumianie |
+| [references/dodatki-operatory.md](references/dodatki-operatory.md) | gdy zadanie wymaga konkretnego dodatku albo jego operator zwraca błąd |
+| [references/kontrola-jakosci.md](references/kontrola-jakosci.md) | po renderze: pomiary, progi akceptacji i tabela typowych błędów |
+| [scripts/scena_produkt.py](scripts/scena_produkt.py) | do wyrenderowania packshotu z modelu klienta lub butelki-wzorca |
+| [scripts/obrot_produktu.py](scripts/obrot_produktu.py) | do wyrenderowania klatek obrotu produktu o 360° |
 
 ---
 
