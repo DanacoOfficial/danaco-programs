@@ -56,7 +56,7 @@
       "proba": "argos-translate --from pl --to en 'Dzien dobry.' >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "python-tlumacz",
+      "skill": "argos-translate",
       "kiedy_NIE_uzywac": "teksty prawne i marketingowe do publikacji - jakosc wymaga korekty",
       "wersja": "1.11.0",
       "krotki_opis": "Tłumaczy tekst offline między polskim a angielskim modelami Argos na CPU, bez wysyłania danych.",
