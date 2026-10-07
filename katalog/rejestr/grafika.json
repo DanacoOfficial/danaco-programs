@@ -15,7 +15,7 @@
       "proba": "apca-kontrast '#000' '#fff' >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "kontrola-jakosci-stron-web",
+      "skill": "apca-kontrast",
       "wersja": "apca-w3 0.1.9",
       "krotki_opis": "Liczy kontrast APCA (Lc) koloru tekstu na tle i podaje minimalny rozmiar oraz grubość pisma.",
       "opis_szczegolowy": "Do czego: Kontrast tekstu i tla wg APCA (Lc) z progami dla rozmiaru tekstu - uzupelnienie WCAG 2 przy doborze kolorow.\nKiedy używać: czy kolor tekstu marki jest czytelny na tle; dobor koloru tekstu w trybie ciemnym.\nKiedy nie używać: Gdy potrzebny jest formalny wynik WCAG 2 (4,5:1) albo audyt całej strony — pa11y lub lighthouse; budowa skali tonalnej palety — okolors albo pastel.\nWywołanie (przykład): apca-kontrast '#E8E6F0' '#0B0D14'\nTest działania: `apca-kontrast '#000' '#fff' >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: apca-kontrast '#E8E6F0' '#0B0D14' → Lc -92,1 „tekst ciągły”; '#777' '#888' → Lc 0,0 „za słaby”; 'zly' '#fff' → Lc 106,0 z kodem 0.\nPułapki:\n- Kolejność ma znaczenie: najpierw kolor tekstu, potem tła; jasny tekst na ciemnym tle daje ujemne Lc — porównuj wartość bezwzględną z progami.\n- Niepoprawny kolor (np. literówka) daje tylko komunikat colorParsley na stderr, a wynik liczony jest jak dla czerni (Lc ok. 106) z kodem wyjścia 0.\n- Kanał alfa (#RRGGBBAA) jest pomijany — dla półprzezroczystego tekstu najpierw zmieszaj kolor z tłem, potem licz kontrast.\nPowiązane programy: pastel, okolors, colormind, pa11y.\nWersja: apca-w3 0.1.9.\nPełna instrukcja: skill „kontrola-jakosci-stron-web” — /danaco/programy/katalog/skille/kontrola-jakosci-stron-web/SKILL.md."
