@@ -410,7 +410,7 @@
       "zweryfikowano": "2026-10-02",
       "krotki_opis": "Lekki lektor (19 języków) na CPU z klonem głosu z próbki, WAV 48 kHz.",
       "opis_szczegolowy": "Do czego: MOSS-TTS-Nano 100M (OpenMOSS, Apache-2.0, 19 języków z polskim) przez audio.cpp na CPU: tekst → WAV 48 kHz stereo; klon głosu z próbki (--voice-ref + --reference-text). Najlżejszy lektor z klonem głosu (ok. 1 GB RAM).\nKiedy używać: klon głosu przy ograniczonej pamięci; lektor szybszy niż realny czas.\nKiedy nie używać: lektor po polsku z większego modelu — lektor-audio8; sterowanie głosem opisem — lektor-omnivoice.\nWywołanie (przykład): lektor-moss-nano --text \"Dzień dobry.\" --out lektor.wav --voice-ref probka.wav --reference-text \"dokładna transkrypcja próbki\"\nTest działania: `lektor-moss-nano --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-02: działa. Sprawdzone w praktyce: klon z próbki 3,52 s mowy w 2,99 s (RTF 0,85), 48 kHz; potwierdzone na kontach agent i danaco-nexus.\nPułapki:\n- Bez --voice-ref głos jest losowy — podawaj próbkę i jej dokładną transkrypcję.\n- Wagi safetensors + tokenizer audio w modele/lektor/moss-tts-nano; spec w audio-cpp/src/model_specs/moss_tts_nano.json.\n- LEKTOR_WATKI ustawia liczbę wątków (domyślnie 16).\nPowiązane programy: lektor-audio8, lektor-omnivoice, python-lektor-chatterbox.",
-      "skill": "lektor-audiocpp"
+      "skill": "lektor-moss-nano"
     },
     {
       "polecenie": "lektor-omnivoice",
