@@ -324,7 +324,7 @@
       "proba": "joern-scan --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "joern",
+      "skill": "joern-scan",
       "wersja": "4.0.640",
       "krotki_opis": "Skanuje kod pod kątem podatności gotowymi zapytaniami na grafie CPG Joern.",
       "opis_szczegolowy": "Do czego: Skan podatnosci na grafie kodu (Joern CPG): C/C++, Java, JS, Python, Go, PHP, C#.\nKiedy używać: podatnosci w kodzie C/C++; przeplyw danych od wejscia do niebezpiecznej funkcji; audyt kodu zrodlowego klienta.\nKiedy nie używać: Szeroki skan SAST: semgrep lub codeql.\nWywołanie (przykład): joern-scan src/\nTest działania: `joern-scan --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Mniej reguł niż semgrep/codeql — traktuj jako uzupełnienie.\n- Pierwsze uruchomienie pobiera zapytania (sieć).\nPowiązane programy: joern, semgrep.\nWersja: 4.0.640.\nPełna instrukcja: skill „joern” — /danaco/programy/katalog/skille/joern/SKILL.md."
