@@ -79,10 +79,6 @@ Przepis sprawdza prosty warunek: obraz nie jest czarny. Jakość szkła ocenia s
 - `roughplastic` (`diffuse_reflectance` i `alpha`): 0,02 to lakier fortepianowy z ostrymi odbiciami okien HDRI, 0,15 satyna, 0,4 plastik matowy; porównanie wizualne w próbach zgodne z oczekiwaniem.
 - Tkaniny, skóra, papier: `diffuse` (z mapą normalnych); Mitsuba nie ma gotowego modelu tkaniny.
 
-## Wynik do dalszej pracy
-
-Film `hdrfilm` daje liniowy obraz HDR. `write_bitmap("x.exr", img)` zachowuje cały zakres (do korekty i kompozycji), a `.png` to sRGB 8-bitowy z przycięciem jasnych miejsc, więc odblaski mogą się prześwietlić. Do kompozycji z tłem zapisuj EXR, do podglądu PNG.
-
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
