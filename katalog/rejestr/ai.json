@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "accelerate",
+      "id": "danaco-id-0030",
       "sciezka": "/danaco/programy/bin/accelerate",
       "dzial": "ai",
       "do_czego": "Hugging Face Accelerate (środowisko python-obrazy, torch CPU): uruchamia skrypty trenowania i inferencji PyTorch na CPU, wielu GPU lub maszynach bez zmian w kodzie; podpolecenia config, env, launch, estimate-memory, merge-weights, test.",
@@ -27,6 +28,7 @@
     },
     {
       "polecenie": "bielik",
+      "id": "danaco-id-0031",
       "sciezka": "/danaco/programy/bin/bielik",
       "dzial": "ai",
       "do_czego": "Bielik 11B v3.0 Instruct (GGUF Q4_K_M, llama.cpp na CPU): lokalny copywriting po polsku — hasła, nagłówki, opisy; ok. 6 tokenów/s, bez API.",
@@ -49,6 +51,7 @@
     },
     {
       "polecenie": "bielik-minitron",
+      "id": "danaco-id-0032",
       "sciezka": "/danaco/programy/bin/bielik-minitron",
       "dzial": "ai",
       "do_czego": "Bielik Minitron 7B lokalnie (llama.cpp, CPU): szybszy od bielik 11B polski model do krotkich tekstow reklamowych.",
@@ -68,6 +71,7 @@
     },
     {
       "polecenie": "comfyui-mcp",
+      "id": "danaco-id-0033",
       "sciezka": "/danaco/programy/bin/comfyui-mcp",
       "dzial": "ai",
       "do_czego": "Serwer MCP (stdio, 41 narzędzi) sterujący ComfyUI: workflow, kolejka, generowanie obrazu i wideo, modele i węzły. Sam ComfyUI (CPU; GGUF, ControlNet, IP-Adapter, IC-Light, LayerStyle) uruchamia się z /danaco/programy/obraz/comfyui/program.",
@@ -90,6 +94,7 @@
     },
     {
       "polecenie": "florence2",
+      "id": "danaco-id-0034",
       "sciezka": "/danaco/programy/bin/florence2",
       "dzial": "ai",
       "do_czego": "Florence-2 large lokalnie: szczegolowy opis obrazu, obiekty z ramkami, OCR, ramka dla frazy - alt, katalogowanie zdjec.",
@@ -109,6 +114,7 @@
     },
     {
       "polecenie": "flux-kontext",
+      "id": "danaco-id-0035",
       "sciezka": "/danaco/programy/bin/flux-kontext",
       "dzial": "ai",
       "do_czego": "FLUX.1 Kontext [dev] (Black Forest Labs; GGUF Q4_K_M) przez sd-cpp na CPU: edycja zdjęcia poleceniem po angielsku z zachowaniem twarzy i kompozycji (zmiana ubioru, tła, stylu, napisu, dodanie obiektu). Licencja niekomercyjna.",
@@ -126,6 +132,7 @@
     },
     {
       "polecenie": "gradio",
+      "id": "danaco-id-0036",
       "sciezka": "/danaco/programy/bin/gradio",
       "dzial": "ai",
       "do_czego": "Uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu: interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio + rembg).",
@@ -144,6 +151,7 @@
     },
     {
       "polecenie": "hf",
+      "id": "danaco-id-0037",
       "sciezka": "/danaco/programy/bin/hf",
       "dzial": "ai",
       "do_czego": "Hugging Face Hub CLI (huggingface_hub 1.31, środowisko wiedza): pobieranie i wysyłanie modeli i zbiorów, cache, logowanie, repozytoria, zadania. Na serwerze HF_HUB_OFFLINE=1 - pobieranie wymaga HF_HUB_OFFLINE=0.",
@@ -162,6 +170,7 @@
     },
     {
       "polecenie": "llama-cli",
+      "id": "danaco-id-0038",
       "sciezka": "/danaco/programy/bin/llama-cli",
       "dzial": "ai",
       "do_czego": "llama.cpp na CPU: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API (na dysku m.in. Bielik 11B i 7B, PLLuM 12B w /danaco/programy/modele); -st kończy po jednej odpowiedzi.",
@@ -180,6 +189,7 @@
     },
     {
       "polecenie": "llama-mtmd-cli",
+      "id": "danaco-id-0039",
       "sciezka": "/danaco/programy/bin/llama-mtmd-cli",
       "dzial": "ai",
       "do_czego": "llama.cpp multimodalny na CPU: pytania o obraz modelem wizyjnym GGUF z projektorem --mmproj (na dysku Qwen3-VL 8B, Qwen2.5-VL 7B, PaddleOCR-VL, Moondream 2); silnik polecenia ocr-vlm.",
@@ -198,6 +208,7 @@
     },
     {
       "polecenie": "llama-server",
+      "id": "danaco-id-0040",
       "sciezka": "/danaco/programy/bin/llama-server",
       "dzial": "ai",
       "do_czego": "Serwer HTTP llama.cpp z API zgodnym z OpenAI (/v1/chat/completions, /v1/embeddings) i czatem w przeglądarce dla modelu GGUF na CPU; domyślnie 127.0.0.1:8080.",
@@ -216,6 +227,7 @@
     },
     {
       "polecenie": "mcp",
+      "id": "danaco-id-0041",
       "sciezka": "/danaco/programy/bin/mcp",
       "dzial": "ai",
       "do_czego": "CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.",
@@ -233,6 +245,7 @@
     },
     {
       "polecenie": "moondream",
+      "id": "danaco-id-0042",
       "sciezka": "/danaco/programy/bin/moondream",
       "dzial": "ai",
       "do_czego": "Maly model wizyjno-jezykowy Moondream 2 na CPU: odpowiedz po angielsku o obraz - opis, kolory, czytelnosc, uklad.",
@@ -256,6 +269,7 @@
     },
     {
       "polecenie": "osadzenia-pl",
+      "id": "danaco-id-0043",
       "sciezka": "/danaco/programy/bin/osadzenia-pl",
       "dzial": "ai",
       "do_czego": "Polskie osadzenia tekstu (MMLW RoBERTa large, CPU): grupowanie fraz kluczowych, ranking tekstow wzgledem zapytania, wektory.",
@@ -278,6 +292,7 @@
     },
     {
       "polecenie": "pllum",
+      "id": "danaco-id-0044",
       "sciezka": "/danaco/programy/bin/pllum",
       "dzial": "ai",
       "do_czego": "Polski model PLLuM 12B chat (GGUF, CPU): tekst w rejestrze formalnym, warianty i przeredagowanie - drugi glos obok Bielika.",
@@ -301,6 +316,7 @@
     },
     {
       "polecenie": "python-obrazy",
+      "id": "danaco-id-0045",
       "sciezka": "/danaco/programy/bin/python-obrazy",
       "dzial": "ai",
       "do_czego": "Python 3.13 z torch 2.14 (CPU), diffusers 0.40, transformers 5.17 i accelerate: własne potoki modeli generatywnych obrazu bez sieci (HF_HUB_OFFLINE=1) z modeli na dysku, np. VAE FLUX.2 w /danaco/programy/modele/obraz/flux2-small-decoder.",
@@ -323,6 +339,7 @@
     },
     {
       "polecenie": "python-wiedza",
+      "id": "danaco-id-0046",
       "sciezka": "/danaco/programy/bin/python-wiedza",
       "dzial": "ai",
       "do_czego": "Python 3.13.15 środowiska wiedza: embeddingi (sentence-transformers, fastembed ONNX), qdrant-client (baza wektorowa, też :memory:), transformers i torch na CPU, scikit-learn, sympy, psycopg; polski model mmlw-retrieval-roberta-large na dysku — RAG i klasyfikacja.",
@@ -347,6 +364,7 @@
     },
     {
       "polecenie": "sd-cpp",
+      "id": "danaco-id-0047",
       "sciezka": "/danaco/programy/bin/sd-cpp",
       "dzial": "ai",
       "do_czego": "stable-diffusion.cpp: obraz (Z-Image, Qwen-Image, FLUX) i wideo (Wan 2.2) z GGUF na CPU; sd-cpp-serwer - to samo jako usluga HTTP.",
@@ -364,6 +382,7 @@
     },
     {
       "polecenie": "sd-cpp-serwer",
+      "id": "danaco-id-0048",
       "sciezka": "/danaco/programy/bin/sd-cpp-serwer",
       "dzial": "ai",
       "do_czego": "stable-diffusion.cpp jako serwer HTTP (domyślnie 127.0.0.1:1234): generowanie obrazów z modeli GGUF (Z-Image, Qwen-Image, FLUX, Chroma) na CPU przez API bez ponownego ładowania modelu.",
@@ -380,7 +399,28 @@
       "opis_szczegolowy": "Do czego: stable-diffusion.cpp jako serwer HTTP (domyślnie 127.0.0.1:1234): generowanie obrazów z modeli GGUF (Z-Image, Qwen-Image, FLUX, Chroma) na CPU przez API bez ponownego ładowania modelu.\nKiedy używać: wiele obrazów z jednego modelu bez ładowania go za każdym razem; lokalne API generowania obrazów dla aplikacji.\nKiedy nie używać: Pojedynczy obraz: sd-cpp bez serwera.\nWywołanie (przykład): sd-cpp-serwer --diffusion-model /danaco/programy/modele/obraz/z-image-turbo/z_image_turbo-Q8_0.gguf --vae ae.safetensors --llm /danaco/programy/modele/obraz/enkodery/Qwen3-4B-Q8_0.gguf --listen-port 1234\nTest działania: `sd-cpp-serwer --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Nasłuchuj na 127.0.0.1; model ładuje się raz przy starcie (kilka GB RAM).\n- Zatrzymaj serwer po pracy — trzyma pamięć.\nPowiązane programy: sd-cpp.\nPełna instrukcja: skill „sd-cpp” — /danaco/programy/katalog/skille/sd-cpp/SKILL.md."
     },
     {
+      "polecenie": "skill-creator",
+      "id": "danaco-id-1195",
+      "sciezka": "/danaco/programy/bin/skill-creator",
+      "dzial": "ai",
+      "do_czego": "skill-creator (Anthropic, Apache-2.0): metoda budowy skilli Claude (SKILL.md z opisem i przykładami) oraz skrypty walidacji frontmattera i pakowania paczki skilla do pliku .skill.",
+      "kiedy_uzywac": [
+        "budujesz albo przebudowujesz skill programu",
+        "sprawdź frontmatter skilla przed zapisem",
+        "spakuj skill do pliku .skill"
+      ],
+      "wywolanie": "skill-creator waliduj /danaco/programy/katalog/skille/jq",
+      "proba": "skill-creator sciezka | grep -q skill-creator",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-07",
+      "skill": "skill-creator",
+      "kiedy_NIE_uzywac": "Pełną kontrolę skilla według standardu Danaco (nagłówek, stopka, objętość, przepisy) robi danaco-skill-test; skill-creator sprawdza tylko budowę.",
+      "krotki_opis": "Buduje skille Claude według metody Anthropic, waliduje ich frontmatter i pakuje je do plików .skill.",
+      "opis_szczegolowy": "Do czego: skill-creator (Anthropic, Apache-2.0): metoda budowy skilli Claude (SKILL.md z opisem i przykładami) oraz skrypty walidacji frontmattera i pakowania paczki skilla do pliku .skill.\nKiedy używać: budujesz albo przebudowujesz skill programu; sprawdź frontmatter skilla przed zapisem; spakuj skill do pliku .skill.\nKiedy nie używać: Pełną kontrolę skilla według standardu Danaco robi danaco-skill-test.\nWywołanie (przykład): skill-creator waliduj /danaco/programy/katalog/skille/jq\nTest działania: `skill-creator sciezka` wypisuje katalog programu.\nPułapki:\n- Dozwolone klucze frontmattera: name, description, license, compatibility, metadata, allowed-tools; pola własne tylko w metadata.\n- name małymi literami z myślnikami, do 64 znaków; description bez znaków < i >, do 1024 znaków.\nPowiązane programy: danaco-skill-test.\nPełna instrukcja: skill „skill-creator” — /danaco/programy/katalog/skille/skill-creator/SKILL.md."
+    },
+    {
       "polecenie": "tiny-agents",
+      "id": "danaco-id-0049",
       "sciezka": "/danaco/programy/bin/tiny-agents",
       "dzial": "ai",
       "do_czego": "Lekki agent Hugging Face w terminalu: model przez Inference Providers albo endpoint zgodny z OpenAI (np. llama-server) plus narzędzia z serwerów MCP; konfiguracja w agent.json.",
@@ -398,6 +438,7 @@
     },
     {
       "polecenie": "torchfrtrace",
+      "id": "danaco-id-0050",
       "sciezka": "/danaco/programy/bin/torchfrtrace",
       "dzial": "ai",
       "do_czego": "Analizator zrzutów PyTorch Flight Recorder: czyta ślady operacji zbiorczych (NCCL) z każdego procesu i wskazuje niezgodne albo zawieszone wywołania w treningu rozproszonym.",
@@ -415,6 +456,7 @@
     },
     {
       "polecenie": "transformers",
+      "id": "danaco-id-0051",
       "sciezka": "/danaco/programy/bin/transformers",
       "dzial": "ai",
       "do_czego": "CLI biblioteki Transformers 5.17 (środowisko wiedza, torch CPU): chat z modelem w terminalu, serve - serwer zgodny z API OpenAI, download, env.",
@@ -433,6 +475,7 @@
     },
     {
       "polecenie": "vectorizer-ai",
+      "id": "danaco-id-0052",
       "sciezka": "/danaco/programy/bin/vectorizer-ai",
       "dzial": "ai",
       "do_czego": "Klient Vectorizer.AI: dokladna wektoryzacja logo z rastra do SVG/PDF/EPS/DXF (tryb test darmowy ze znakiem wodnym). Platne.",

@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "adb",
+      "id": "danaco-id-0930",
       "sciezka": "/danaco/programy/bin/adb",
       "dzial": "mobilne",
       "do_czego": "Android Debug Bridge 1.0.41 (platform-tools 37.0.1): instalacja APK, logcat, zrzuty ekranu, shell i przekierowania portów na telefonie lub emulatorze; klucze w /danaco/cache/konta/<konto>/android/adb-dom.",
@@ -38,6 +39,7 @@
     },
     {
       "polecenie": "android-emulator",
+      "id": "danaco-id-0931",
       "sciezka": "/danaco/programy/bin/android-emulator",
       "dzial": "mobilne",
       "do_czego": "Android 15 strefy środowisk (emulator bez okna, Google APIs, bez Sklepu Play): jednorazowa sesja z czystego wzorca, 2 urządzenia i kolejka z priorytetami; instalacja APK/AAB, uruchomienie, zrzuty, dotyk, UIAutomator, logcat.",
@@ -58,6 +60,7 @@
     },
     {
       "polecenie": "apktool",
+      "id": "danaco-id-0932",
       "sciezka": "/danaco/programy/bin/apktool",
       "dzial": "mobilne",
       "do_czego": "Rozpakowuje APK do manifestu, zasobów i smali oraz składa go z powrotem.",
@@ -77,6 +80,7 @@
     },
     {
       "polecenie": "bubblewrap",
+      "id": "danaco-id-0933",
       "sciezka": "/danaco/programy/bin/bubblewrap",
       "dzial": "mobilne",
       "do_czego": "PWA do aplikacji Android (Trusted Web Activity): podpisany APK i AAB do Google Play.",
@@ -96,6 +100,7 @@
     },
     {
       "polecenie": "bundletool",
+      "id": "danaco-id-0934",
       "sciezka": "/danaco/programy/bin/bundletool",
       "dzial": "mobilne",
       "do_czego": "bundletool 1.18 (Google, JDK 21): AAB do zestawu APK (.apks) albo uniwersalnego APK z podpisem, walidacja i podgląd zawartości AAB, rozmiar pobrania; install-apks i get-device-spec przez adb.",
@@ -116,6 +121,7 @@
     },
     {
       "polecenie": "capacitor-assets",
+      "id": "danaco-id-0935",
       "sciezka": "/danaco/programy/bin/capacitor-assets",
       "dzial": "mobilne",
       "do_czego": "Ikony i ekrany startowe aplikacji Android, iOS i PWA (jasne i ciemne, ikony adaptacyjne) z jednego logo 1024 px.",
@@ -136,6 +142,7 @@
     },
     {
       "polecenie": "dart",
+      "id": "danaco-id-0936",
       "sciezka": "/danaco/programy/bin/dart",
       "dzial": "mobilne",
       "do_czego": "Dart 3.13.4 SDK (z Fluttera): skrypty, format, analyze, compile exe/js, pub; nakładka trzyma stan narzędzi i pub-cache w /danaco/cache/konta/<konto>/flutter-dom.",
@@ -155,6 +162,7 @@
     },
     {
       "polecenie": "dotnet-maui",
+      "id": "danaco-id-0937",
       "sciezka": "/danaco/programy/bin/dotnet-maui",
       "dzial": "mobilne",
       "do_czego": ".NET SDK 10 z obciążeniem MAUI Android: aplikacje mobilne .NET na Androida.",
@@ -174,6 +182,7 @@
     },
     {
       "polecenie": "fastboot",
+      "id": "danaco-id-0938",
       "sciezka": "/danaco/programy/bin/fastboot",
       "dzial": "mobilne",
       "do_czego": "fastboot (Android SDK platform-tools 37.0.1): obsługa telefonu w trybie bootloadera przez USB lub sieć — lista urządzeń, zmienne, wgrywanie obrazów partycji, odblokowanie bootloadera, restart. Wymaga urządzenia przy serwerze; flash i erase kasują dane.",
@@ -193,6 +202,7 @@
     },
     {
       "polecenie": "fastlane",
+      "id": "danaco-id-0939",
       "sciezka": "/danaco/programy/bin/fastlane",
       "dzial": "mobilne",
       "do_czego": "Automatyzacja budowy i publikacji aplikacji Android (gradle, podpis, Google Play) z pliku Fastfile.",
@@ -213,6 +223,7 @@
     },
     {
       "polecenie": "flutter",
+      "id": "danaco-id-0940",
       "sciezka": "/danaco/programy/bin/flutter",
       "dzial": "mobilne",
       "do_czego": "Flutter 3.47 (Dart 3.13): aplikacje Android i web z jednego kodu Dart, z podpiętym Android SDK i JDK 21; nakładka przenosi HOME i ~/.pub-cache do /danaco/cache/konta/<konto>/flutter-dom, gdy dom jest zamknięty.",
@@ -240,6 +251,7 @@
     },
     {
       "polecenie": "flutter_rust_bridge_codegen",
+      "id": "danaco-id-0941",
       "sciezka": "/danaco/programy/bin/flutter_rust_bridge_codegen",
       "dzial": "mobilne",
       "do_czego": "flutter_rust_bridge 2.13: generuje wiązania Dart ↔ Rust (generate) dla aplikacji Flutter z rdzeniem w Rust, zakłada projekt (create) i buduje wersję WASM (build-web); cargo-expand doinstalowuje do /danaco/cache/konta/<konto>/cargo.",
@@ -259,6 +271,7 @@
     },
     {
       "polecenie": "idevice_id",
+      "id": "danaco-id-0942",
       "sciezka": "/danaco/programy/bin/idevice_id",
       "dzial": "mobilne",
       "do_czego": "idevice_id (libimobiledevice 1.4): lista UDID iPhone'ów i iPadów podłączonych przez USB (-l) lub w sieci (-n) i nazwa urządzenia po UDID; wymaga urządzenia przy serwerze i usbmuxd. Pokrewne: ideviceinfo, idevicesyslog, idevicebackup2, ifuse.",
@@ -278,6 +291,7 @@
     },
     {
       "polecenie": "open-screenshot-generator",
+      "id": "danaco-id-0943",
       "sciezka": "/danaco/programy/bin/open-screenshot-generator",
       "dzial": "mobilne",
       "do_czego": "Edytor web zrzutow do App Store i Google Play (ramki urzadzen, napisy, tlumaczenia, eksport PNG i MP4) - serwowany na zadanie dla czlowieka.",
@@ -297,6 +311,7 @@
     },
     {
       "polecenie": "rcodesign",
+      "id": "danaco-id-0944",
       "sciezka": "/danaco/programy/bin/rcodesign",
       "dzial": "mobilne",
       "do_czego": "Podpisuje i notaryzuje aplikacje macOS/iOS z Linuksa.",
@@ -315,6 +330,7 @@
     },
     {
       "polecenie": "scrcpy",
+      "id": "danaco-id-0945",
       "sciezka": "/danaco/programy/bin/scrcpy",
       "dzial": "mobilne",
       "do_czego": "scrcpy 3.3: podgląd, sterowanie i nagrywanie ekranu i dźwięku telefonu Android przez adb, także bez okna do MP4/MKV (--no-window --record).",

@@ -75,6 +75,7 @@
         "type": "object",
         "required": [
           "polecenie",
+          "id",
           "sciezka",
           "dzial",
           "do_czego",
@@ -269,6 +270,23 @@
               ]
             },
             "description": "zapis w katalogu instalacji przy pracy: zapisuje true/false + punkty + mechanizm (audyt zapisu 2026-10-02, zasada „programy tylko do odczytu” 2026-10-02)"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^danaco-id-[0-9]{4}$",
+            "description": "stały indeks zasobu z katalog/indeksy.json (nadaje katalog/indeksy.py, nigdy nie używany ponownie)"
+          },
+          "opis_wykaz": {
+            "type": "string",
+            "minLength": 160,
+            "maxLength": 200,
+            "description": "opis w wykazie programów dziedziny (serwer MCP danaco-<dziedzina>, narzędzie lista): co program robi i do czego go użyć"
+          },
+          "opis_pelny": {
+            "type": "string",
+            "minLength": 360,
+            "maxLength": 450,
+            "description": "pełny opis programu (narzędzie opis serwera MCP dziedziny): zastosowania, wejście i wyjście, ograniczenia, kiedy inny program"
           }
         }
       }

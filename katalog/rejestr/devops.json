@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "7z",
+      "id": "danaco-id-0239",
       "sciezka": "/danaco/programy/bin/7z",
       "dzial": "devops",
       "do_czego": "7-Zip 26.00: pakowanie i rozpakowywanie archiwów 7z, zip, tar, gz, xz i iso (szyfrowanie AES-256); RAR tylko listuje — do rozpakowania RAR służy unar.",
@@ -20,6 +21,7 @@
     },
     {
       "polecenie": "ansible",
+      "id": "danaco-id-0240",
       "sciezka": "/danaco/programy/bin/ansible",
       "dzial": "devops",
       "do_czego": "Ansible (ansible-core 2.21.4 z kolekcjami community.general 13.4 i ansible.windows 3.8): jedno zadanie ad hoc (moduł albo polecenie) naraz na wielu hostach z inwentarza przez SSH, bez agenta na celu; -C sprawdza na sucho, -o daje wynik w jednej linii.",
@@ -44,6 +46,7 @@
     },
     {
       "polecenie": "ansible-config",
+      "id": "danaco-id-0241",
       "sciezka": "/danaco/programy/bin/ansible-config",
       "dzial": "devops",
       "do_czego": "Podgląd i kontrola konfiguracji Ansible 2.21: dump --only-changed pokazuje ustawienia różne od domyślnych i ich źródło (ansible.cfg, zmienne ANSIBLE_*), list opisuje wszystkie opcje, init tworzy wzorcowy ansible.cfg, validate sprawdza plik.",
@@ -64,6 +67,7 @@
     },
     {
       "polecenie": "ansible-doc",
+      "id": "danaco-id-0242",
       "sciezka": "/danaco/programy/bin/ansible-doc",
       "dzial": "devops",
       "do_czego": "Dokumentacja wtyczek Ansible 2.21 bez internetu: opis, parametry i przykłady modułu, -s gotowy szkielet zadania do playbooka, -l lista ok. 700 modułów (ansible.builtin, community.general, ansible.windows), -t inne typy wtyczek (lookup, filter, inventory).",
@@ -84,6 +88,7 @@
     },
     {
       "polecenie": "ansible-galaxy",
+      "id": "danaco-id-0243",
       "sciezka": "/danaco/programy/bin/ansible-galaxy",
       "dzial": "devops",
       "do_czego": "Instaluje role i kolekcje Ansible z Galaxy albo z pliku requirements.yml do katalogu projektu (-p; dopisz go do ANSIBLE_COLLECTIONS_PATH), wypisuje już zainstalowane i zakłada szkielet roli (role init). Wbudowane: community.general 13.4 i ansible.windows 3.8, tylko do odczytu.",
@@ -104,6 +109,7 @@
     },
     {
       "polecenie": "ansible-inventory",
+      "id": "danaco-id-0244",
       "sciezka": "/danaco/programy/bin/ansible-inventory",
       "dzial": "devops",
       "do_czego": "Pokazuje inwentarz tak, jak widzi go Ansible 2.21: drzewo grup (--graph), pełny JSON, YAML albo TOML ze zmiennymi (--list, -y, --toml) i zmienne jednego hosta (--host) - wykrywa błędy w hosty.ini, group_vars i wtyczkach inwentarza przed uruchomieniem playbooka.",
@@ -124,6 +130,7 @@
     },
     {
       "polecenie": "ansible-playbook",
+      "id": "danaco-id-0245",
       "sciezka": "/danaco/programy/bin/ansible-playbook",
       "dzial": "devops",
       "do_czego": "Wykonuje playbooki Ansible (ansible-core 2.21.4) na hostach z inwentarza: konfiguracja serwerów i wdrożenia przez SSH; --check --diff na sucho, --syntax-check, --tags, --limit. Moduły Windows (WinRM) nie zadziałają - w środowisku brak pywinrm.",
@@ -144,6 +151,7 @@
     },
     {
       "polecenie": "ansible-vault",
+      "id": "danaco-id-0246",
       "sciezka": "/danaco/programy/bin/ansible-vault",
       "dzial": "devops",
       "do_czego": "Szyfruje AES256 pliki zmiennych i pojedyncze wartości dla playbooków Ansible (encrypt, encrypt_string, view, edit, rekey, decrypt); hasło z --vault-password-file albo z pytania, a playbook odszyfrowuje je w locie.",
@@ -164,6 +172,7 @@
     },
     {
       "polecenie": "autossh",
+      "id": "danaco-id-0248",
       "sciezka": "/danaco/programy/bin/autossh",
       "dzial": "devops",
       "do_czego": "Pilnuje tunelu SSH i wznawia go po zerwaniu (stale przekierowanie portow do serwera klienta).",
@@ -188,6 +197,7 @@
     },
     {
       "polecenie": "b3sum",
+      "id": "danaco-id-0249",
       "sciezka": "/danaco/programy/bin/b3sum",
       "dzial": "devops",
       "do_czego": "Liczy sumy kontrolne BLAKE3 dużych plików, wielowątkowo.",
@@ -206,6 +216,7 @@
     },
     {
       "polecenie": "basename",
+      "id": "danaco-id-0250",
       "sciezka": "/danaco/programy/bin/basename",
       "dzial": "devops",
       "do_czego": "basename (uutils coreutils 0.10): wycina nazwę pliku ze ścieżki i opcjonalnie rozszerzenie (basename raport.pdf .pdf, -s dla wielu plików naraz) - nazwy plików wynikowych w pętlach skryptów.",
@@ -224,6 +235,7 @@
     },
     {
       "polecenie": "bash",
+      "id": "danaco-id-0251",
       "sciezka": "/danaco/programy/bin/bash",
       "dzial": "devops",
       "do_czego": "Powloka GNU bash 5.3: skrypty laczace kilka programow w jedno wywolanie, petle po plikach, obsluga bledow.",
@@ -243,6 +255,7 @@
     },
     {
       "polecenie": "bpftrace",
+      "id": "danaco-id-0252",
       "sciezka": "/danaco/programy/bin/bpftrace",
       "dzial": "devops",
       "do_czego": "bpftrace 0.25: jednolinijkowe sondy eBPF do śledzenia jądra i procesów (wywołania systemowe, otwierane pliki, opóźnienia dysku, histogramy). Wymaga roota lub CAP_BPF - na koncie admin nawet -l kończy się Permission denied; skrypt .bt uruchamia Operator.",
@@ -264,6 +277,7 @@
     },
     {
       "polecenie": "caddy",
+      "id": "danaco-id-0254",
       "sciezka": "/danaco/programy/bin/caddy",
       "dzial": "devops",
       "do_czego": "Caddy 2.11.4: serwer WWW i odwrotne proxy z automatycznym HTTPS. Produkcyjną bramę serwera obsługuje usługa danaco-caddy (/etc/caddy/Caddyfile, porty 80 i 443) - agent tylko sprawdza konfigurację (validate, adapt, fmt) albo stawia własną instancję na porcie powyżej 1024.",
@@ -285,6 +299,7 @@
     },
     {
       "polecenie": "celery",
+      "id": "danaco-id-0255",
       "sciezka": "/danaco/programy/bin/celery",
       "dzial": "devops",
       "do_czego": "Celery 5.6.3 (środowisko python-web z Django 6.1): kolejka zadań w tle dla aplikacji Pythona - worker, harmonogram beat, podgląd pracy (inspect, status), wywołanie zadania; broker Valkey/Redis albo RabbitMQ uruchamiany dla projektu.",
@@ -306,6 +321,7 @@
     },
     {
       "polecenie": "cf-wrangler",
+      "id": "danaco-id-0256",
       "sciezka": "/danaco/programy/bin/cf-wrangler",
       "dzial": "devops",
       "do_czego": "Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.",
@@ -323,6 +339,7 @@
     },
     {
       "polecenie": "chmod",
+      "id": "danaco-id-0257",
       "sciezka": "/danaco/programy/bin/chmod",
       "dzial": "devops",
       "do_czego": "chmod (uutils coreutils 0.10): zmienia prawa dostępu plików i katalogów - ósemkowo (755, 640) albo symbolicznie (u+x, g+rwX, o-rwx), -R rekursywnie. Właściciela zmienia chown, co wymaga roota.",
@@ -341,6 +358,7 @@
     },
     {
       "polecenie": "cp",
+      "id": "danaco-id-0259",
       "sciezka": "/danaco/programy/bin/cp",
       "dzial": "devops",
       "do_czego": "cp (GNU coreutils 9.7, nie uutils): kopiuje pliki i katalogi - -a z prawami, czasami i dowiązaniami, -r rekursywnie, -n bez nadpisywania, -u tylko nowsze, --backup kopia zastępowanego pliku. Synchronizacja różnic i kopie przez sieć: rsync.",
@@ -359,6 +377,7 @@
     },
     {
       "polecenie": "croc",
+      "id": "danaco-id-0260",
       "sciezka": "/danaco/programy/bin/croc",
       "dzial": "devops",
       "do_czego": "Przesyla plik miedzy komputerami kodem slownym (szyfrowanie end-to-end, wznawianie, wlasny przekaznik).",
@@ -377,6 +396,7 @@
     },
     {
       "polecenie": "curl",
+      "id": "danaco-id-0261",
       "sciezka": "/danaco/programy/bin/curl",
       "dzial": "devops",
       "do_czego": "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API - nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie; także FTP, SFTP, SMTP i file://. Rekurencyjne pobieranie całych stron: wget.",
@@ -396,6 +416,7 @@
     },
     {
       "polecenie": "czkawka_cli",
+      "id": "danaco-id-0262",
       "sciezka": "/danaco/programy/bin/czkawka_cli",
       "dzial": "devops",
       "do_czego": "Duplikaty plikow, podobne obrazy i filmy, puste katalogi, duze pliki.",
@@ -415,6 +436,7 @@
     },
     {
       "polecenie": "date",
+      "id": "danaco-id-0263",
       "sciezka": "/danaco/programy/bin/date",
       "dzial": "devops",
       "do_czego": "date (uutils coreutils 0.10): wypisuje i formatuje datę i czas (+%F, -Iseconds, -u), przelicza daty względne (-d '2026-10-01 +7 days') i znaczniki uniksowe (-d @1780000000). Zegar serwera działa w UTC.",
@@ -434,6 +456,7 @@
     },
     {
       "polecenie": "df",
+      "id": "danaco-id-0264",
       "sciezka": "/danaco/programy/bin/df",
       "dzial": "devops",
       "do_czego": "df (GNU coreutils 9.7): wolne i zajęte miejsce na systemach plików - -h czytelnie, -i i-węzły, --output wybór kolumn, podana ścieżka zawęża wynik do jej dysku. Rozmiar konkretnych katalogów: du.",
@@ -452,6 +475,7 @@
     },
     {
       "polecenie": "dig",
+      "id": "danaco-id-0265",
       "sciezka": "/danaco/programy/bin/dig",
       "dzial": "devops",
       "do_czego": "dig (BIND 9.20): zapytania DNS o rekordy A, AAAA, MX, TXT, CNAME, NS, CAA do wybranego serwera (@1.1.1.1); +short do skryptów, +trace od serwerów głównych - kontrola domeny, SPF, DKIM, DMARC i rozchodzenia się zmian.",
@@ -471,6 +495,7 @@
     },
     {
       "polecenie": "dirname",
+      "id": "danaco-id-0266",
       "sciezka": "/danaco/programy/bin/dirname",
       "dzial": "devops",
       "do_czego": "dirname (uutils coreutils 0.10): zwraca katalog ze ścieżki pliku, czyli wszystko przed ostatnim ukośnikiem (dla kilku ścieżek kilka wierszy) - np. katalog, w którym leży skrypt: $(dirname \"$0\").",
@@ -488,6 +513,7 @@
     },
     {
       "polecenie": "dnscontrol",
+      "id": "danaco-id-0267",
       "sciezka": "/danaco/programy/bin/dnscontrol",
       "dzial": "devops",
       "do_czego": "Strefy DNS jako kod (dnsconfig.js): podglad roznic i wypchniecie do dostawcow (Cloudflare, OVH, BIND).",
@@ -506,6 +532,7 @@
     },
     {
       "polecenie": "du",
+      "id": "danaco-id-0268",
       "sciezka": "/danaco/programy/bin/du",
       "dzial": "devops",
       "do_czego": "du (uutils coreutils 0.10): zajętość dysku przez katalogi i pliki - -sh suma, -d 1 podkatalogi pierwszego poziomu, z sort -h ranking największych, -x bez wychodzenia poza system plików. Wolne miejsce na dysku: df.",
@@ -524,6 +551,7 @@
     },
     {
       "polecenie": "find",
+      "id": "danaco-id-0269",
       "sciezka": "/danaco/programy/bin/find",
       "dzial": "devops",
       "do_czego": "GNU find (findutils 4.10): przeszukuje drzewo katalogów według kryteriów - nazwa, typ, rozmiar, czas zmiany (-newermt, -mtime), prawa, właściciel - i wykonuje akcje (-exec, -print0). Szukanie po samej nazwie szybciej zrobi fd.",
@@ -544,6 +572,7 @@
     },
     {
       "polecenie": "free",
+      "id": "danaco-id-0270",
       "sciezka": "/danaco/programy/bin/free",
       "dzial": "devops",
       "do_czego": "free (procps-ng 4.0.4): pamięć RAM i swap - razem, zajęta, bufory i cache, a przede wszystkim dostępna (available); -h czytelne jednostki, -s N odświeżanie co N sekund. Nagłówki po polsku (LANG=pl_PL).",
@@ -562,6 +591,7 @@
     },
     {
       "polecenie": "glitchtip-manage",
+      "id": "danaco-id-0271",
       "sciezka": "/danaco/programy/bin/glitchtip-manage",
       "dzial": "devops",
       "do_czego": "GlitchTip 6.2.6 (zgodny z SDK Sentry): manage.py backendu Django dla instancji w katalogu projektu - migrate, createcachetable, collectstatic, shell, runworker; GLITCHTIP_DIR musi wskazywać kopię backendu, baza PostgreSQL. Zbieranie błędów i monitoring dostępności aplikacji klienta.",
@@ -582,6 +612,7 @@
     },
     {
       "polecenie": "grafana",
+      "id": "danaco-id-0272",
       "sciezka": "/danaco/programy/bin/grafana",
       "dzial": "devops",
       "do_czego": "Grafana OSS 13.2.2 (kopia wzorcowa z archiwum, bez usługi systemd): pulpity metryk i logów z Prometheusa, PostgreSQL i Loki oraz alerty; instancja per projekt z własnym grafana.ini (dane w katalogu projektu, 127.0.0.1), pulpity przez API i provisioning YAML.",
@@ -608,6 +639,7 @@
     },
     {
       "polecenie": "granian",
+      "id": "danaco-id-0273",
       "sciezka": "/danaco/programy/bin/granian",
       "dzial": "devops",
       "do_czego": "Granian 2.8.3 (środowisko python-web): serwer WSGI/ASGI/RSGI w Rust dla Django, Flaska i FastAPI — --interface wsgi|asgi, --workers, za Caddy na 127.0.0.1.",
@@ -626,6 +658,7 @@
     },
     {
       "polecenie": "gunicorn",
+      "id": "danaco-id-0274",
       "sciezka": "/danaco/programy/bin/gunicorn",
       "dzial": "devops",
       "do_czego": "Gunicorn 26.2 (środowisko python-web): serwer WSGI z wieloma procesami roboczymi dla Django, Flaska i innych aplikacji WSGI - za Caddy na 127.0.0.1, workery sync albo gthread, --reload przy pracy nad kodem, --max-requests przeciw wyciekom pamięci.",
@@ -645,6 +678,7 @@
     },
     {
       "polecenie": "gunzip",
+      "id": "danaco-id-0275",
       "sciezka": "/danaco/programy/bin/gunzip",
       "dzial": "devops",
       "do_czego": "gunzip (gzip 1.14): rozpakowuje pliki .gz (i .tgz do .tar) - -k zostawia oryginał, -c wypisuje na wyjście bez zapisu, -t sprawdza integralność; to samo co gzip -d. ZIP: unzip; xz, zst i 7z: tar albo 7z.",
@@ -663,6 +697,7 @@
     },
     {
       "polecenie": "gzip",
+      "id": "danaco-id-0276",
       "sciezka": "/danaco/programy/bin/gzip",
       "dzial": "devops",
       "do_czego": "gzip 1.14: kompresuje pojedyncze pliki do .gz (-1 szybko do -9 najmocniej, -k zostawia oryginał, -c na wyjście, -r rekursywnie) i rozpakowuje (-d). Cały katalog do jednego pliku: tar -czf; mocniej i szybciej: zstd albo xz.",
@@ -681,6 +716,7 @@
     },
     {
       "polecenie": "headscale",
+      "id": "danaco-id-0277",
       "sciezka": "/danaco/programy/bin/headscale",
       "dzial": "devops",
       "do_czego": "Headscale 0.29.4: własny serwer koordynacji sieci Tailscale (WireGuard) - użytkownicy, węzły, klucze przedautoryzacji, ACL; łączy serwer z urządzeniami użytkownika bez otwierania portów. Kopia wzorcowa, instancja per wdrożenie (config.yaml, SQLite, za Caddy).",
@@ -702,6 +738,7 @@
     },
     {
       "polecenie": "himalaya",
+      "id": "danaco-id-0279",
       "sciezka": "/danaco/programy/bin/himalaya",
       "dzial": "devops",
       "do_czego": "Himalaya 2.1.0: klient poczty w wierszu poleceń dla IMAP, SMTP, JMAP, Gmail API, Microsoft Graph i Maildir - lista kopert, odczyt, wyszukiwanie, wysyłka, załączniki; --json do skryptów, konto w pliku TOML (-c).",
@@ -722,6 +759,7 @@
     },
     {
       "polecenie": "hostname",
+      "id": "danaco-id-0280",
       "sciezka": "/danaco/programy/bin/hostname",
       "dzial": "devops",
       "do_czego": "hostname 3.25: pokazuje nazwę maszyny (tu danaco-nexus), -f pełną nazwę domenową, -I wszystkie adresy IP (IPv4 i IPv6). Tylko odczyt - zmiana nazwy należy do Operatora.",
@@ -740,6 +778,7 @@
     },
     {
       "polecenie": "htop",
+      "id": "danaco-id-0281",
       "sciezka": "/danaco/programy/bin/htop",
       "dzial": "devops",
       "do_czego": "htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.",
@@ -758,6 +797,7 @@
     },
     {
       "polecenie": "httpx",
+      "id": "danaco-id-0282",
       "sciezka": "/danaco/programy/bin/httpx",
       "dzial": "devops",
       "do_czego": "httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.",
@@ -776,6 +816,7 @@
     },
     {
       "polecenie": "id",
+      "id": "danaco-id-0283",
       "sciezka": "/danaco/programy/bin/id",
       "dzial": "devops",
       "do_czego": "id (uutils coreutils 0.10): pokazuje UID, GID i grupy użytkownika (-u, -g, -nG nazwy grup) - jako kto działa skrypt i czy konto ma dostęp przez grupę (np. admin, www-data).",
@@ -794,6 +835,7 @@
     },
     {
       "polecenie": "idna",
+      "id": "danaco-id-0284",
       "sciezka": "/danaco/programy/bin/idna",
       "dzial": "devops",
       "do_czego": "idna 3.19 (Unicode 17, środowisko wiedza): zamienia domeny ze znakami narodowymi na ASCII punycode (xn--) i z powrotem według IDNA 2008 i UTS 46; domeny z argumentów albo po jednej w wierszu ze stdin.",
@@ -812,6 +854,7 @@
     },
     {
       "polecenie": "imapsync",
+      "id": "danaco-id-0285",
       "sciezka": "/danaco/programy/bin/imapsync",
       "dzial": "devops",
       "do_czego": "imapsync 2.314: migracja skrzynek między serwerami IMAP (folder po folderze, bez duplikatów), --dry na próbę, --justlogin, hasła z --passfile1/2, dziennik w LOG_imapsync/.",
@@ -830,6 +873,7 @@
     },
     {
       "polecenie": "install",
+      "id": "danaco-id-0286",
       "sciezka": "/danaco/programy/bin/install",
       "dzial": "devops",
       "do_czego": "install (uutils coreutils 0.10): kopiuje plik i od razu ustawia prawa (-m), właściciela (-o, -g) oraz zakłada brakujące katalogi (-D); -d tworzy same katalogi z prawami - wdrażanie skryptów i plików konfiguracyjnych.",
@@ -848,6 +892,7 @@
     },
     {
       "polecenie": "jaeger",
+      "id": "danaco-id-0287",
       "sciezka": "/danaco/programy/bin/jaeger",
       "dzial": "devops",
       "do_czego": "Jaeger 2.21: zbiera ślady OpenTelemetry (OTLP gRPC/HTTP) i pokazuje je w interfejsie WWW; instancja per projekt z config.yaml na 127.0.0.1 — diagnostyka opóźnień usług.",
@@ -866,6 +911,7 @@
     },
     {
       "polecenie": "khal",
+      "id": "danaco-id-0288",
       "sciezka": "/danaco/programy/bin/khal",
       "dzial": "devops",
       "do_czego": "khal 0.13.1: kalendarz w wierszu poleceń na plikach .ics (vdir) - lista i wyszukiwanie zdarzeń, dodawanie (new), import zaproszeń, podgląd pliku .ics (printics); z serwerem CalDAV synchronizuje vdirsyncer. Konfiguracja przez -c (KHAL_CONFIG nie działa), ustaw default_timezone.",
@@ -889,6 +935,7 @@
     },
     {
       "polecenie": "khard",
+      "id": "danaco-id-0289",
       "sciezka": "/danaco/programy/bin/khard",
       "dzial": "devops",
       "do_czego": "khard 0.20.1: książka adresowa vCard (vdir) w wierszu poleceń - lista i wyszukiwanie kontaktów, e-maile i telefony do potoku, podgląd, scalanie duplikatów; z CardDAV synchronizuje vdirsyncer. Nie ma polecenia import - nowy kontakt to plik .vcf w katalogu.",
@@ -909,6 +956,7 @@
     },
     {
       "polecenie": "kill",
+      "id": "danaco-id-0290",
       "sciezka": "/danaco/programy/bin/kill",
       "dzial": "devops",
       "do_czego": "kill (procps-ng 4.0.4; w bashu zwykle polecenie wbudowane): wysyła sygnał do procesu po PID - TERM domyślnie, HUP przeładowanie konfiguracji, INT, KILL (-9) w ostateczności; -l wypisuje sygnały. Konto admin sygnalizuje tylko własne procesy.",
@@ -928,6 +976,7 @@
     },
     {
       "polecenie": "lftp",
+      "id": "danaco-id-0293",
       "sciezka": "/danaco/programy/bin/lftp",
       "dzial": "devops",
       "do_czego": "lftp 4.9.3: klient FTP, FTPS, SFTP i HTTP ze skryptami poleceń (-c, -e, -f), kolejką i wznawianiem; mirror -R wysyła katalog na serwer (--delete usuwa nadmiarowe pliki) - wdrożenie strony na hosting współdzielony bez SSH i gita.",
@@ -950,6 +999,7 @@
     },
     {
       "polecenie": "listmonk",
+      "id": "danaco-id-0294",
       "sciezka": "/danaco/programy/bin/listmonk",
       "dzial": "devops",
       "do_czego": "listmonk 6.2.0: menedżer newsletterów i list mailingowych (subskrybenci, segmenty, szablony, kampanie, API transakcyjne, statystyki) - jedna binarka Go z panelem WWW i bazą PostgreSQL; kopia wzorcowa, instancja w katalogu projektu, wysyłka przez SMTP projektu.",
@@ -971,6 +1021,7 @@
     },
     {
       "polecenie": "ln",
+      "id": "danaco-id-0295",
       "sciezka": "/danaco/programy/bin/ln",
       "dzial": "devops",
       "do_czego": "ln (uutils coreutils 0.10): tworzy dowiązania symboliczne (-s) i twarde; -sfn podmienia istniejące dowiązanie do katalogu (np. przełączenie wydania „aktualne”), -r zapisuje ścieżkę względną.",
@@ -989,6 +1040,7 @@
     },
     {
       "polecenie": "lnav",
+      "id": "danaco-id-0296",
       "sciezka": "/danaco/programy/bin/lnav",
       "dzial": "devops",
       "do_czego": "lnav 0.14.1: przegląda i analizuje dzienniki z automatycznym rozpoznaniem formatu (syslog, JSON, logi dostępu WWW) - scala wiele plików chronologicznie, filtruje i odpowiada na zapytania SQL; -n działa bez interfejsu (do skryptów), -r czyta katalogi rekursywnie.",
@@ -1008,6 +1060,7 @@
     },
     {
       "polecenie": "logrotate",
+      "id": "danaco-id-0297",
       "sciezka": "/danaco/programy/bin/logrotate",
       "dzial": "devops",
       "do_czego": "logrotate 3.22: obraca, kompresuje i usuwa stare dzienniki według reguł (daily, rotate N, compress, copytruncate). Systemową konfigurację uruchamia root; konto admin rotuje logi projektu z własnym plikiem stanu (-s), a -d pokazuje plan bez zmian.",
@@ -1026,6 +1079,7 @@
     },
     {
       "polecenie": "ls",
+      "id": "danaco-id-0298",
       "sciezka": "/danaco/programy/bin/ls",
       "dzial": "devops",
       "do_czego": "ls (uutils coreutils 0.10): wypisuje zawartość katalogu - -la ze szczegółami i plikami ukrytymi, -h czytelne rozmiary, -t według czasu modyfikacji, -S według rozmiaru, -R rekursywnie, --time-style=long-iso daty ISO.",
@@ -1044,6 +1098,7 @@
     },
     {
       "polecenie": "lsblk",
+      "id": "danaco-id-0299",
       "sciezka": "/danaco/programy/bin/lsblk",
       "dzial": "devops",
       "do_czego": "lsblk (util-linux 2.41): drzewo dysków, partycji, macierzy RAID (md) i punktów montowania z rozmiarem i systemem plików; -o wybór kolumn, -J wynik JSON. Tylko odczyt, działa bez roota.",
@@ -1062,6 +1117,7 @@
     },
     {
       "polecenie": "lsof",
+      "id": "danaco-id-0300",
       "sciezka": "/danaco/programy/bin/lsof",
       "dzial": "devops",
       "do_czego": "lsof 4.99.4: otwarte pliki, gniazda i porty procesów (-i :PORT, -p PID, +D katalog). Bez roota widzi tylko procesy konta admin - cudzej usługi na porcie nie pokaże; wtedy ss -ltn (sam port) albo Operator.",
@@ -1080,6 +1136,7 @@
     },
     {
       "polecenie": "mailpit",
+      "id": "danaco-id-0301",
       "sciezka": "/danaco/programy/bin/mailpit",
       "dzial": "devops",
       "do_czego": "Mailpit 1.31.3: testowy serwer SMTP, który przechwytuje pocztę z aplikacji - podgląd HTML w przeglądarce, kontrola linków i spamu, REST API; uruchamiany na czas testów na 127.0.0.1 z bazą w pliku (--database), bez stałej usługi.",
@@ -1100,6 +1157,7 @@
     },
     {
       "polecenie": "mbsync",
+      "id": "danaco-id-0302",
       "sciezka": "/danaco/programy/bin/mbsync",
       "dzial": "devops",
       "do_czego": "isync/mbsync 1.5.1: synchronizacja skrzynek IMAP z lokalnym Maildir (konfiguracja zawsze przez -c), kopia poczty klienta do analizy z notmuch.",
@@ -1122,6 +1180,7 @@
     },
     {
       "polecenie": "md5sum",
+      "id": "danaco-id-0303",
       "sciezka": "/danaco/programy/bin/md5sum",
       "dzial": "devops",
       "do_czego": "md5sum (uutils coreutils 0.10): liczy i sprawdza (-c) sumy MD5 - czy pliki są identyczne i czy zgadzają się z listą sum od dostawcy. Do weryfikacji bezpieczeństwa pobrań: sha256sum, dla bardzo dużych plików szybszy b3sum.",
@@ -1140,6 +1199,7 @@
     },
     {
       "polecenie": "meshcentral",
+      "id": "danaco-id-0304",
       "sciezka": "/danaco/programy/bin/meshcentral",
       "dzial": "devops",
       "do_czego": "MeshCentral 1.2.5 (Node): własny portal zdalnego zarządzania komputerami i telefonami - pulpit, terminal, pliki i polecenia przez agenta instalowanego przez użytkownika. Kopia wzorcowa: instancja per projekt, nakładka dodaje --datapath ./meshcentral-data i --filespath.",
@@ -1160,6 +1220,7 @@
     },
     {
       "polecenie": "mkdir",
+      "id": "danaco-id-0305",
       "sciezka": "/danaco/programy/bin/mkdir",
       "dzial": "devops",
       "do_czego": "mkdir (uutils coreutils 0.10): tworzy katalogi; -p całą ścieżkę naraz i bez błędu, gdy katalog już jest, -m z prawami. W katalogu domowym (root:admin 0750) nowych katalogów nie założysz - pracuj w projekcie albo w $TMPDIR.",
@@ -1178,6 +1239,7 @@
     },
     {
       "polecenie": "mktemp",
+      "id": "danaco-id-0306",
       "sciezka": "/danaco/programy/bin/mktemp",
       "dzial": "devops",
       "do_czego": "mktemp (uutils coreutils 0.10): tworzy unikalny plik albo katalog (-d) tymczasowy w $TMPDIR (/danaco/cache/konta/<konto>/tmp, czyszczony po 2 dniach) i wypisuje jego ścieżkę; -t wzorzec z XXXXXX, -p inny katalog.",
@@ -1196,6 +1258,7 @@
     },
     {
       "polecenie": "mount",
+      "id": "danaco-id-0307",
       "sciezka": "/danaco/programy/bin/mount",
       "dzial": "devops",
       "do_czego": "mount (util-linux 2.41): wypisuje zamontowane systemy plików z opcjami (-t ext4 filtruje typ); montowanie i odmontowywanie wymaga roota i na tym serwerze należy do Operatora. Czytelniejsze drzewo montowań: findmnt.",
@@ -1215,6 +1278,7 @@
     },
     {
       "polecenie": "msmtp",
+      "id": "danaco-id-0308",
       "sciezka": "/danaco/programy/bin/msmtp",
       "dzial": "devops",
       "do_czego": "Wysyła pocztę przez SMTP z wiersza poleceń (zgodny z sendmail).",
@@ -1233,6 +1297,7 @@
     },
     {
       "polecenie": "mtr",
+      "id": "danaco-id-0309",
       "sciezka": "/danaco/programy/bin/mtr",
       "dzial": "devops",
       "do_czego": "mtr 0.95: łączy traceroute i ping - pokazuje każdy przeskok do hosta ze stratami i opóźnieniami; raport -r -c N do skryptów, --json, TCP albo UDP zamiast ICMP (-T -P 443). Działa bez roota (cap_net_raw).",
@@ -1253,6 +1318,7 @@
     },
     {
       "polecenie": "mv",
+      "id": "danaco-id-0310",
       "sciezka": "/danaco/programy/bin/mv",
       "dzial": "devops",
       "do_czego": "mv (GNU coreutils 9.7, nie uutils): przenosi pliki i katalogi oraz zmienia nazwy; -n nie nadpisuje, -i pyta, -b zostawia kopię zastępowanego pliku, -t katalog docelowy. Między dyskami kopiuje i usuwa źródło.",
@@ -1271,6 +1337,7 @@
     },
     {
       "polecenie": "nats-server",
+      "id": "danaco-id-0311",
       "sciezka": "/danaco/programy/bin/nats-server",
       "dzial": "devops",
       "do_czego": "Lekka szyna komunikatów pub/sub z JetStream (strumienie, kolejki, KV); usługa uruchamiana na żądanie w katalogu projektu.",
@@ -1289,6 +1356,7 @@
     },
     {
       "polecenie": "netlify",
+      "id": "danaco-id-0312",
       "sciezka": "/danaco/programy/bin/netlify",
       "dzial": "devops",
       "do_czego": "Budowa i wdrożenia Netlify (netlify.toml, funkcje, przekierowania); lokalny build offline, wdrożenie z tokenem NETLIFY_AUTH_TOKEN.",
@@ -1310,6 +1378,7 @@
     },
     {
       "polecenie": "notmuch",
+      "id": "danaco-id-0313",
       "sciezka": "/danaco/programy/bin/notmuch",
       "dzial": "devops",
       "do_czego": "Indeksuje skrzynki Maildir i wyszukuje pocztę pełnotekstowo (tagi, wątki, JSON).",
@@ -1331,6 +1400,7 @@
     },
     {
       "polecenie": "opentelemetry-bootstrap",
+      "id": "danaco-id-0314",
       "sciezka": "/danaco/programy/bin/opentelemetry-bootstrap",
       "dzial": "devops",
       "do_czego": "opentelemetry-bootstrap 0.58b0 (środowisko semgrep, polecenie przypadkowe): wykrywa biblioteki zainstalowane we własnym środowisku i wypisuje pasujące pakiety instrumentacji OpenTelemetry (-a requirements). Zależności projektu nie widzi, a -a install pisze do katalogu root.",
@@ -1349,6 +1419,7 @@
     },
     {
       "polecenie": "opentelemetry-instrument",
+      "id": "danaco-id-0315",
       "sciezka": "/danaco/programy/bin/opentelemetry-instrument",
       "dzial": "devops",
       "do_czego": "opentelemetry-instrument 0.58b0 (środowisko semgrep): uruchamia program Pythona z automatycznym śledzeniem OpenTelemetry (OTLP albo console); opentelemetry-distro 0.58b0 konfiguruje SDK. Python spoza środowiska zgłosi No module named opentelemetry – w projekcie zainstaluj distro w jego venv.",
@@ -1367,6 +1438,7 @@
     },
     {
       "polecenie": "parallel",
+      "id": "danaco-id-0316",
       "sciezka": "/danaco/programy/bin/parallel",
       "dzial": "devops",
       "do_czego": "Uruchamia polecenia równolegle na wielu plikach i rdzeniach (GNU parallel); -j liczba zadań, -k kolejność wyjścia, sem jako semafor.",
@@ -1403,6 +1475,7 @@
     },
     {
       "polecenie": "php-fpm8.5",
+      "id": "danaco-id-0317",
       "sciezka": "/danaco/programy/bin/php-fpm8.5",
       "dzial": "devops",
       "do_czego": "PHP-FPM 8.5: pule PHP per projekt za Caddy (php_fastcgi) dla WordPressa, Laravela i sklepów; konfiguracja -y fpm.conf w projekcie.",
@@ -1421,6 +1494,7 @@
     },
     {
       "polecenie": "ps",
+      "id": "danaco-id-0319",
       "sciezka": "/danaco/programy/bin/ps",
       "dzial": "devops",
       "do_czego": "ps (procps-ng 4.0.4): migawka procesów do skryptu - ps aux, własne kolumny (-eo pid,user,%cpu,%mem,etime,cmd), sortowanie (--sort=-%mem), wybór po PID (-p) albo nazwie (-C). Widzi procesy wszystkich kont.",
@@ -1440,6 +1514,7 @@
     },
     {
       "polecenie": "pv",
+      "id": "danaco-id-0320",
       "sciezka": "/danaco/programy/bin/pv",
       "dzial": "devops",
       "do_czego": "pv 1.10.3: pokazuje postęp, przepustowość i szacowany czas danych płynących przez potok (pasek albo -n liczby do skryptu); -L ogranicza prędkość, -l liczy wiersze. Wstawiany między polecenia albo zamiast cat.",
@@ -1460,6 +1535,7 @@
     },
     {
       "polecenie": "pwsh",
+      "id": "danaco-id-0321",
       "sciezka": "/danaco/programy/bin/pwsh",
       "dzial": "devops",
       "do_czego": "PowerShell 7 na Linuksie: skrypty administracji Windows, Microsoft 365, Azure i zdalne sesje przez SSH.",
@@ -1478,6 +1554,7 @@
     },
     {
       "polecenie": "python-komunikacja",
+      "id": "danaco-id-0322",
       "sciezka": "/danaco/programy/bin/python-komunikacja",
       "dzial": "devops",
       "do_czego": "Python 3.13 ze środowiskiem do poczty i kalendarzy: IMAPClient 4.1 (IMAP, IDLE, flagi, wyszukiwanie), caldav 3.3 (Radicale, Nextcloud, Google), icalendar 7.3 (pliki .ics) i recurring-ical-events 3.8 (rozwijanie zdarzeń cyklicznych RRULE).",
@@ -1498,6 +1575,7 @@
     },
     {
       "polecenie": "rabbitmq-diagnostics",
+      "id": "danaco-id-0323",
       "sciezka": "/danaco/programy/bin/rabbitmq-diagnostics",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: diagnostyka i kontrole zdrowia węzła - status, ping, check_running, alarmy, porty nasłuchu, kolejki, połączenia, konsumenci, wersja Erlanga. Węzeł projektu podaj jawnie (-n projekt@localhost): domyślny rabbit@danaco-nexus się nie połączy.",
@@ -1517,6 +1595,7 @@
     },
     {
       "polecenie": "rabbitmq-plugins",
+      "id": "danaco-id-0324",
       "sciezka": "/danaco/programy/bin/rabbitmq-plugins",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: włącza, wyłącza i wypisuje wtyczki węzła (panel rabbitmq_management, MQTT, STOMP); --offline zmienia plik enabled_plugins bez działającego węzła. Domyślny plik leży w katalogu programu tylko do odczytu - ustaw RABBITMQ_ENABLED_PLUGINS_FILE w projekcie.",
@@ -1535,6 +1614,7 @@
     },
     {
       "polecenie": "rabbitmq-queues",
+      "id": "danaco-id-0325",
       "sciezka": "/danaco/programy/bin/rabbitmq-queues",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: operacje na kolejkach kworum i strumieniach - stan kworum i replik (quorum_status), podgląd komunikatu (peek), dodawanie i usuwanie replik, równoważenie liderów, kontrole przed wyłączeniem węzła klastra; węzeł podaj przez -n projekt@localhost.",
@@ -1553,6 +1633,7 @@
     },
     {
       "polecenie": "rabbitmq-server",
+      "id": "danaco-id-0326",
       "sciezka": "/danaco/programy/bin/rabbitmq-server",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6 (generic-unix, Erlang/OTP 27): broker AMQP 0-9-1 i 1.0, MQTT i STOMP z panelem; węzeł per projekt bez stałej usługi. Katalogi danych, logów i enabled_plugins ustaw w projekcie, nazwa węzła @localhost - domyślna rabbit@danaco-nexus nie startuje (epmd).",
@@ -1572,6 +1653,7 @@
     },
     {
       "polecenie": "rabbitmq-streams",
+      "id": "danaco-id-0327",
       "sciezka": "/danaco/programy/bin/rabbitmq-streams",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: zarządzanie strumieniami (stream queues) - stan strumienia i offsety konsumentów (stream_status --tracking), dodawanie i usuwanie replik, restart strumienia, status koordynatora Raft; węzeł podaj przez -n projekt@localhost.",
@@ -1590,6 +1672,7 @@
     },
     {
       "polecenie": "rabbitmq-upgrade",
+      "id": "danaco-id-0328",
       "sciezka": "/danaco/programy/bin/rabbitmq-upgrade",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: bezpieczna aktualizacja węzła - tryb serwisowy (drain) i powrót do pracy (revive), czekanie na zapas kworum kolejek przed wyłączeniem, zadania po aktualizacji (post_upgrade); węzeł podaj przez -n projekt@localhost.",
@@ -1608,6 +1691,7 @@
     },
     {
       "polecenie": "rabbitmqctl",
+      "id": "danaco-id-0329",
       "sciezka": "/danaco/programy/bin/rabbitmqctl",
       "dzial": "devops",
       "do_czego": "RabbitMQ 4.3.6: główne narzędzie administracyjne węzła - stop, status, użytkownicy i uprawnienia, vhosty, kolejki (list_queues), polityki, await_startup. Węzeł projektu podaj jawnie (-n projekt@localhost); po pracy zatrzymaj go poleceniem stop.",
@@ -1627,6 +1711,7 @@
     },
     {
       "polecenie": "radicale",
+      "id": "danaco-id-0330",
       "sciezka": "/danaco/programy/bin/radicale",
       "dzial": "devops",
       "do_czego": "Serwer kalendarzy i kontaktów CalDAV/CardDAV (Radicale) do projektów klientów: instancja w katalogu projektu na 127.0.0.1, konta htpasswd bcrypt (radicale-haslo).",
@@ -1647,6 +1732,7 @@
     },
     {
       "polecenie": "radicale-haslo",
+      "id": "danaco-id-0331",
       "sciezka": "/danaco/programy/bin/radicale-haslo",
       "dzial": "devops",
       "do_czego": "Pomocnik Danaco do Radicale 3.8: dopisuje albo zmienia konto w pliku htpasswd z hasłem bcrypt; hasło czyta ze stdin (bez terminala) albo z pytania, nigdy z argumentu; plik domyślnie ./users z prawami 600.",
@@ -1665,6 +1751,7 @@
     },
     {
       "polecenie": "rclone",
+      "id": "danaco-id-0332",
       "sciezka": "/danaco/programy/bin/rclone",
       "dzial": "devops",
       "do_czego": "rclone: kopiowanie i synchronizacja plików z ponad 70 chmurami (Drive, OneDrive, S3, WebDAV, SFTP); konfiguracja --config w projekcie.",
@@ -1683,6 +1770,7 @@
     },
     {
       "polecenie": "readlink",
+      "id": "danaco-id-0333",
       "sciezka": "/danaco/programy/bin/readlink",
       "dzial": "devops",
       "do_czego": "readlink (uutils coreutils 0.10): pokazuje cel dowiązania symbolicznego; -f rozwija całą ścieżkę do pliku docelowego (np. nakładkę z /danaco/programy/bin albo /usr/bin/ls do binarki uutils), -m działa też dla nieistniejących ścieżek.",
@@ -1701,6 +1789,7 @@
     },
     {
       "polecenie": "readpst",
+      "id": "danaco-id-0334",
       "sciezka": "/danaco/programy/bin/readpst",
       "dzial": "devops",
       "do_czego": "Rozpakowuje archiwa Outlook PST/OST do EML albo mbox (migracja poczty).",
@@ -1726,6 +1815,7 @@
     },
     {
       "polecenie": "realpath",
+      "id": "danaco-id-0335",
       "sciezka": "/danaco/programy/bin/realpath",
       "dzial": "devops",
       "do_czego": "realpath (uutils coreutils 0.10): zamienia ścieżkę na bezwzględną bez dowiązań i „..”; --relative-to liczy ścieżkę względną między katalogami, -m działa dla nieistniejących ścieżek, -s nie rozwija dowiązań.",
@@ -1744,6 +1834,7 @@
     },
     {
       "polecenie": "rm",
+      "id": "danaco-id-0336",
       "sciezka": "/danaco/programy/bin/rm",
       "dzial": "devops",
       "do_czego": "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco/kosz z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, ~/tmp i /danaco/poczta, odmawia usunięcia punktu montowania.",
@@ -1763,6 +1854,7 @@
     },
     {
       "polecenie": "rsync",
+      "id": "danaco-id-0337",
       "sciezka": "/danaco/programy/bin/rsync",
       "dzial": "devops",
       "do_czego": "rsync 3.4.1: synchronizuje katalogi lokalnie i przez SSH, przesyłając tylko różnice - zachowuje prawa i czasy (-a), usuwa w celu to, czego nie ma w źródle (--delete), -n próba na sucho, --link-dest kopie przyrostowe. Chmury (S3, Drive, OneDrive): rclone.",
@@ -1783,6 +1875,7 @@
     },
     {
       "polecenie": "sha256sum",
+      "id": "danaco-id-0338",
       "sciezka": "/danaco/programy/bin/sha256sum",
       "dzial": "devops",
       "do_czego": "sha256sum (uutils coreutils 0.10): liczy i sprawdza (-c) sumy SHA-256 - weryfikacja pobranych wydań z plikiem SHA256SUMS (--ignore-missing) i integralności kopii. Dla bardzo dużych plików szybszy b3sum (BLAKE3).",
@@ -1801,6 +1894,7 @@
     },
     {
       "polecenie": "sleep",
+      "id": "danaco-id-0339",
       "sciezka": "/danaco/programy/bin/sleep",
       "dzial": "devops",
       "do_czego": "sleep (uutils coreutils 0.10): wstrzymuje skrypt na podany czas, także ułamki i jednostki s, m, h, d (sleep 0.5, sleep 2m) - odstępy między kolejnymi próbami w pętli oczekiwania.",
@@ -1819,6 +1913,7 @@
     },
     {
       "polecenie": "ss",
+      "id": "danaco-id-0340",
       "sciezka": "/danaco/programy/bin/ss",
       "dzial": "devops",
       "do_czego": "ss (iproute2 6.19): gniazda sieciowe i nasłuchujące porty - -ltn porty TCP, -lun UDP, -p proces (bez roota tylko własne), -s podsumowanie, filtry typu 'sport = :443'. Następca netstat.",
@@ -1838,6 +1933,7 @@
     },
     {
       "polecenie": "ssh",
+      "id": "danaco-id-0341",
       "sciezka": "/danaco/programy/bin/ssh",
       "dzial": "devops",
       "do_czego": "Klient OpenSSH 10.2: polecenia i powłoka na zdalnym serwerze, tunele portów (-L, -R, -D), skok przez serwer pośredni (-J), logowanie kluczem bez pytań (-o BatchMode=yes w skryptach); ten sam kanał wykorzystują scp, sftp, rsync i git.",
@@ -1858,6 +1954,7 @@
     },
     {
       "polecenie": "stat",
+      "id": "danaco-id-0342",
       "sciezka": "/danaco/programy/bin/stat",
       "dzial": "devops",
       "do_czego": "stat (uutils coreutils 0.10): metadane pliku - prawa, właściciel, rozmiar, i-węzeł, czasy dostępu i modyfikacji; -c z formatem (%a %U:%G %s %y) daje pojedyncze wartości do skryptu.",
@@ -1876,6 +1973,7 @@
     },
     {
       "polecenie": "sync",
+      "id": "danaco-id-0344",
       "sciezka": "/danaco/programy/bin/sync",
       "dzial": "devops",
       "do_czego": "sync (uutils coreutils 0.10): wymusza zapis buforów z pamięci na dysk - całego systemu, wskazanych plików albo ich systemu plików (-f); przed odłączeniem nośnika i po zapisaniu ważnej kopii.",
@@ -1894,6 +1992,7 @@
     },
     {
       "polecenie": "syncthing",
+      "id": "danaco-id-0345",
       "sciezka": "/danaco/programy/bin/syncthing",
       "dzial": "devops",
       "do_czego": "Syncthing 1.29.5: synchronizacja katalogów peer-to-peer między serwerem a urządzeniami użytkownika, szyfrowana, bez chmury pośredniczącej; instancja per użytkownik z własnym --home i panelem WWW na 127.0.0.1, nie jako stała usługa.",
@@ -1914,6 +2013,7 @@
     },
     {
       "polecenie": "systemctl",
+      "id": "danaco-id-0346",
       "sciezka": "/danaco/programy/bin/systemctl",
       "dzial": "devops",
       "do_czego": "systemctl (systemd 259): stan usług i jednostek - status, is-active, list-units --failed, list-timers, show. Na tym serwerze agent tylko odczytuje stan (np. danaco-caddy); start, stop i restart usług należą do Operatora.",
@@ -1934,6 +2034,7 @@
     },
     {
       "polecenie": "tailscale",
+      "id": "danaco-id-0347",
       "sciezka": "/danaco/programy/bin/tailscale",
       "dzial": "devops",
       "do_czego": "Tailscale 1.102.4 (klient CLI): dołącza maszynę do sieci Headscale (up --login-server), pokazuje stan i adresy węzłów, SSH i przesyłanie plików (file cp) do urządzeń użytkownika; steruje własną instancją demona tailscaled przez --socket.",
@@ -1954,6 +2055,7 @@
     },
     {
       "polecenie": "tailscaled",
+      "id": "danaco-id-0348",
       "sciezka": "/danaco/programy/bin/tailscaled",
       "dzial": "devops",
       "do_czego": "Tailscale 1.102.4, demon tailscaled: utrzymuje połączenia WireGuard węzła; na serwerze bez roota działa w trybie --tun=userspace-networking z własnym --state i --socket (opcjonalnie proxy SOCKS5), sterowany poleceniem tailscale. Bez stałej usługi systemd.",
@@ -1973,6 +2075,7 @@
     },
     {
       "polecenie": "tar",
+      "id": "danaco-id-0349",
       "sciezka": "/danaco/programy/bin/tar",
       "dzial": "devops",
       "do_czego": "GNU tar 1.35: pakuje katalogi do archiwów .tar, .tar.gz (-z), .tar.xz (-J) i .tar.zst (--zstd) oraz je rozpakowuje; -C wybiera katalog, -t listuje zawartość bez rozpakowania, --exclude pomija pliki.",
@@ -1993,6 +2096,7 @@
     },
     {
       "polecenie": "tmux",
+      "id": "danaco-id-0350",
       "sciezka": "/danaco/programy/bin/tmux",
       "dzial": "devops",
       "do_czego": "tmux 3.6: sesje terminala działające w tle z prawdziwym PTY - długie zadanie przetrwa rozłączenie, a agent steruje programem interaktywnym (send-keys) i czyta jego ekran (capture-pane); w skryptach zawsze new-session -d.",
@@ -2012,6 +2116,7 @@
     },
     {
       "polecenie": "top",
+      "id": "danaco-id-0352",
       "sciezka": "/danaco/programy/bin/top",
       "dzial": "devops",
       "do_czego": "top (procps-ng 4.0.4): obciążenie, pamięć i procesy na żywo; w skrypcie tryb wsadowy -b -n 1. Przy LANG=pl_PL nazwy pól są po polsku (%MEM to %PAM) - do sortowania -o używaj LC_ALL=C.",
@@ -2031,6 +2136,7 @@
     },
     {
       "polecenie": "touch",
+      "id": "danaco-id-0353",
       "sciezka": "/danaco/programy/bin/touch",
       "dzial": "devops",
       "do_czego": "touch (uutils coreutils 0.10): tworzy pusty plik albo aktualizuje czas modyfikacji istniejącego; -d i -t ustawiają wybraną datę, -r kopiuje czas z innego pliku, -c nie tworzy nowych plików.",
@@ -2049,6 +2155,7 @@
     },
     {
       "polecenie": "truncate",
+      "id": "danaco-id-0354",
       "sciezka": "/danaco/programy/bin/truncate",
       "dzial": "devops",
       "do_czego": "truncate (uutils coreutils 0.10): ustawia rozmiar pliku - -s 0 zeruje zawartość bez zmiany i-węzła (log otwarty przez proces), -s 1G tworzy plik rzadki; ucięte dane znikają bez kosza.",
@@ -2068,6 +2175,7 @@
     },
     {
       "polecenie": "uname",
+      "id": "danaco-id-0355",
       "sciezka": "/danaco/programy/bin/uname",
       "dzial": "devops",
       "do_czego": "uname (uutils coreutils 0.10): nazwa i wersja jądra, architektura i nazwa maszyny (-a, -r, -m) - tu Linux 7.0 na x86_64; wersję dystrybucji (Ubuntu 26.04) podaje /etc/os-release.",
@@ -2086,6 +2194,7 @@
     },
     {
       "polecenie": "unar",
+      "id": "danaco-id-0356",
       "sciezka": "/danaco/programy/bin/unar",
       "dzial": "devops",
       "do_czego": "Rozpakowuje rzadkie i stare archiwa (LZH, ARJ, StuffIt, stare RAR) z poprawnymi nazwami.",
@@ -2107,6 +2216,7 @@
     },
     {
       "polecenie": "unzip",
+      "id": "danaco-id-0357",
       "sciezka": "/danaco/programy/bin/unzip",
       "dzial": "devops",
       "do_czego": "UnZip 6.00: rozpakowuje archiwa ZIP (-d katalog, -o nadpisuje bez pytania, -q cicho), -l listuje, -t testuje integralność, -O CP852 poprawia polskie nazwy z Windows. Szyfrowanie AES i inne formaty: 7z albo unar.",
@@ -2125,6 +2235,7 @@
     },
     {
       "polecenie": "uptime",
+      "id": "danaco-id-0358",
       "sciezka": "/danaco/programy/bin/uptime",
       "dzial": "devops",
       "do_czego": "uptime (procps-ng 4.0.4): jak długo działa system, liczba zalogowanych i średnie obciążenie z 1, 5 i 15 minut; -p czytelny czas pracy, -s data i godzina startu.",
@@ -2143,6 +2254,7 @@
     },
     {
       "polecenie": "uvicorn",
+      "id": "danaco-id-0359",
       "sciezka": "/danaco/programy/bin/uvicorn",
       "dzial": "devops",
       "do_czego": "uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).",
@@ -2162,6 +2274,7 @@
     },
     {
       "polecenie": "vdirsyncer",
+      "id": "danaco-id-0360",
       "sciezka": "/danaco/programy/bin/vdirsyncer",
       "dzial": "devops",
       "do_czego": "vdirsyncer 0.20: synchronizuje kalendarze i kontakty między serwerem CalDAV/CardDAV (Radicale, Nextcloud, Google) a katalogiem plików .ics i .vcf, z którego korzystają khal i khard; pary w pliku -c, przed pierwszym sync polecenie discover.",
@@ -2181,6 +2294,7 @@
     },
     {
       "polecenie": "vercel",
+      "id": "danaco-id-0361",
       "sciezka": "/danaco/programy/bin/vercel",
       "dzial": "devops",
       "do_czego": "Wdrożenia projektów na Vercel (podgląd, produkcja, zmienne, domeny); wymaga VERCEL_TOKEN.",
@@ -2202,6 +2316,7 @@
     },
     {
       "polecenie": "vncdo",
+      "id": "danaco-id-0362",
       "sciezka": "/danaco/programy/bin/vncdo",
       "dzial": "devops",
       "do_czego": "vncdo (vncdotool 1.4.2): wysyła polecenia do serwera VNC - ruch i klik myszy, wpisywanie tekstu, klawisze, zrzut całego ekranu albo fragmentu, porównanie z wzorcem (expect); w Pythonie przez python-automatyzacja.",
@@ -2220,6 +2335,7 @@
     },
     {
       "polecenie": "websockify",
+      "id": "danaco-id-0363",
       "sciezka": "/danaco/programy/bin/websockify",
       "dzial": "devops",
       "do_czego": "Most WebSocket–TCP; z --web /usr/share/novnc serwuje klienta noVNC w przeglądarce.",
@@ -2237,6 +2353,7 @@
     },
     {
       "polecenie": "wget",
+      "id": "danaco-id-0364",
       "sciezka": "/danaco/programy/bin/wget",
       "dzial": "devops",
       "do_czego": "GNU Wget 1.25 (GnuTLS): nieinteraktywne pobieranie plików przez HTTP(S) i FTP - wznawianie (-c), ponawianie po błędach, pobieranie rekurencyjne i lustra stron (-m, -np, -k, -p). Pojedyncze żądania API i nagłówki: curl.",
@@ -2255,6 +2372,7 @@
     },
     {
       "polecenie": "which",
+      "id": "danaco-id-0365",
       "sciezka": "/danaco/programy/bin/which",
       "dzial": "devops",
       "do_czego": "which (debianutils): pokazuje, który plik zostanie uruchomiony dla polecenia z PATH; -a wszystkie trafienia (np. kilka python3 z różnych środowisk). Nie widzi funkcji i poleceń wbudowanych powłoki - do nich type albo command -v.",
@@ -2273,6 +2391,7 @@
     },
     {
       "polecenie": "wmctrl",
+      "id": "danaco-id-0366",
       "sciezka": "/danaco/programy/bin/wmctrl",
       "dzial": "devops",
       "do_czego": "wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.",
@@ -2291,6 +2410,7 @@
     },
     {
       "polecenie": "wrangler",
+      "id": "danaco-id-0367",
       "sciezka": "/danaco/programy/bin/wrangler",
       "dzial": "devops",
       "do_czego": "Cloudflare Workers, Pages, D1, R2: lokalny podgląd na workerd bez konta i wdrożenie z tokenem API (CLOUDFLARE_API_TOKEN).",
@@ -2312,6 +2432,7 @@
     },
     {
       "polecenie": "x11vnc",
+      "id": "danaco-id-0368",
       "sciezka": "/danaco/programy/bin/x11vnc",
       "dzial": "devops",
       "do_czego": "Udostępnia ekran X (Xvfb albo :99) przez VNC; z websockify i noVNC podgląd w przeglądarce.",
@@ -2329,6 +2450,7 @@
     },
     {
       "polecenie": "xargs",
+      "id": "danaco-id-0369",
       "sciezka": "/danaco/programy/bin/xargs",
       "dzial": "devops",
       "do_czego": "xargs (GNU findutils 4.10): buduje i uruchamia polecenia z listy argumentów ze stdin - -0 z find -print0 bezpiecznie dla spacji, -n ile argumentów na wywołanie, -P równolegle, -I {} wstawia argument w środek polecenia.",
@@ -2347,6 +2469,7 @@
     },
     {
       "polecenie": "xdotool",
+      "id": "danaco-id-0370",
       "sciezka": "/danaco/programy/bin/xdotool",
       "dzial": "devops",
       "do_czego": "xdotool 3.20160805: steruje myszą, klawiaturą i oknami w X11 - wyszukanie okna po nazwie, fokus, klik, wpisywanie tekstu, skróty, rozmiar ekranu; działa na gołym Xvfb bez menedżera okien (w przeciwieństwie do wmctrl).",
@@ -2365,6 +2488,7 @@
     },
     {
       "polecenie": "xfreerdp3",
+      "id": "danaco-id-0371",
       "sciezka": "/danaco/programy/bin/xfreerdp3",
       "dzial": "devops",
       "do_czego": "Klient pulpitu zdalnego RDP (FreeRDP 3) do Windows i serwerów RDP; na serwerze przez xvfb-run -a.",
@@ -2383,6 +2507,7 @@
     },
     {
       "polecenie": "aria2c",
+      "id": "danaco-id-0247",
       "sciezka": "/danaco/programy/bin/aria2c",
       "dzial": "devops",
       "do_czego": "aria2 1.37 — pobieranie plików wieloma połączeniami naraz (HTTP/HTTPS, FTP, BitTorrent, Metalink), wznawianie przerwanych pobrań, lista adresów z pliku (-i).",
@@ -2401,6 +2526,7 @@
     },
     {
       "polecenie": "tofu",
+      "id": "danaco-id-0351",
       "sciezka": "/danaco/programy/bin/tofu",
       "dzial": "devops",
       "wersja": "1.13.1",
@@ -2420,6 +2546,7 @@
     },
     {
       "polecenie": "kubectl",
+      "id": "danaco-id-0292",
       "sciezka": "/danaco/programy/bin/kubectl",
       "dzial": "devops",
       "wersja": "1.37.1",
@@ -2439,6 +2566,7 @@
     },
     {
       "polecenie": "helm",
+      "id": "danaco-id-0278",
       "sciezka": "/danaco/programy/bin/helm",
       "dzial": "devops",
       "wersja": "4.3.0",
@@ -2458,6 +2586,7 @@
     },
     {
       "polecenie": "kind",
+      "id": "danaco-id-0291",
       "sciezka": "/danaco/programy/bin/kind",
       "dzial": "devops",
       "wersja": "0.33.0",
@@ -2477,6 +2606,7 @@
     },
     {
       "polecenie": "cosign",
+      "id": "danaco-id-0258",
       "sciezka": "/danaco/programy/bin/cosign",
       "dzial": "devops",
       "wersja": "3.1.3",
@@ -2496,6 +2626,7 @@
     },
     {
       "polecenie": "syft",
+      "id": "danaco-id-0343",
       "sciezka": "/danaco/programy/bin/syft",
       "dzial": "devops",
       "wersja": "1.54.0",
@@ -2515,6 +2646,7 @@
     },
     {
       "polecenie": "podman",
+      "id": "danaco-id-0318",
       "sciezka": "/danaco/programy/bin/podman",
       "dzial": "devops",
       "wersja": "5.7.0",
@@ -2534,6 +2666,7 @@
     },
     {
       "polecenie": "buildah",
+      "id": "danaco-id-0253",
       "sciezka": "/danaco/programy/bin/buildah",
       "dzial": "devops",
       "wersja": "1.42.1",

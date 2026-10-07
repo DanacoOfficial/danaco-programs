@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "age",
+      "id": "danaco-id-0053",
       "sciezka": "/danaco/programy/bin/age",
       "dzial": "bezpieczenstwo",
       "do_czego": "Szyfrowanie plikow kluczem publicznym albo haslem (age, X25519).",
@@ -25,6 +26,7 @@
     },
     {
       "polecenie": "bandit",
+      "id": "danaco-id-0054",
       "sciezka": "/danaco/programy/bin/bandit",
       "dzial": "bezpieczenstwo",
       "do_czego": "Bledy bezpieczenstwa w kodzie Pythona: SQLi, shell=True, slaba kryptografia, hasla w kodzie.",
@@ -43,6 +45,7 @@
     },
     {
       "polecenie": "cargo-audit",
+      "id": "danaco-id-0055",
       "sciezka": "/danaco/programy/bin/cargo-audit",
       "dzial": "bezpieczenstwo",
       "do_czego": "Sprawdza Cargo.lock projektu Rust pod katem znanych podatnosci z bazy RustSec.",
@@ -61,6 +64,7 @@
     },
     {
       "polecenie": "cargo-deny",
+      "id": "danaco-id-0056",
       "sciezka": "/danaco/programy/bin/cargo-deny",
       "dzial": "bezpieczenstwo",
       "do_czego": "Kontrola zaleznosci Rust: licencje, zakazane i zduplikowane crate, zrodla, porady RustSec.",
@@ -79,6 +83,7 @@
     },
     {
       "polecenie": "checkdmarc",
+      "id": "danaco-id-0057",
       "sciezka": "/danaco/programy/bin/checkdmarc",
       "dzial": "bezpieczenstwo",
       "do_czego": "Kontrola SPF, DMARC, MX, STARTTLS, DNSSEC i BIMI domeny (wynik JSON).",
@@ -98,6 +103,7 @@
     },
     {
       "polecenie": "checkov",
+      "id": "danaco-id-0058",
       "sciezka": "/danaco/programy/bin/checkov",
       "dzial": "bezpieczenstwo",
       "do_czego": "Bledy konfiguracji infrastruktury jako kodu: Terraform, Kubernetes, Helm, Dockerfile, GitHub Actions.",
@@ -117,6 +123,7 @@
     },
     {
       "polecenie": "codeql",
+      "id": "danaco-id-0059",
       "sciezka": "/danaco/programy/bin/codeql",
       "dzial": "bezpieczenstwo",
       "do_czego": "CodeQL 2.27.1 (GitHub): buduje bazę kodu i szuka podatności zapytaniami o przepływ danych (taint) w C/C++, C#, Go, Java/Kotlin, JS/TS, Python, Ruby, Swift i Rust; wynik SARIF. Bezpłatny dla open source, kod zamknięty klienta wymaga licencji GitHub.",
@@ -136,6 +143,7 @@
     },
     {
       "polecenie": "findsecbugs",
+      "id": "danaco-id-0060",
       "sciezka": "/danaco/programy/bin/findsecbugs",
       "dzial": "bezpieczenstwo",
       "do_czego": "Podatnosci OWASP w kodzie bajtowym Java/Kotlin (SpotBugs + Find Security Bugs): SQLi, XSS, kryptografia.",
@@ -154,6 +162,7 @@
     },
     {
       "polecenie": "ghidra-headless",
+      "id": "danaco-id-0061",
       "sciezka": "/danaco/programy/bin/ghidra-headless",
       "dzial": "bezpieczenstwo",
       "do_czego": "Analizuje binarki bez źródeł (Ghidra bez okna): funkcje, dekompilacja, skrypty.",
@@ -172,6 +181,7 @@
     },
     {
       "polecenie": "gitleaks",
+      "id": "danaco-id-0062",
       "sciezka": "/danaco/programy/bin/gitleaks",
       "dzial": "bezpieczenstwo",
       "do_czego": "Gitleaks 8.30.1: wykrywa sekrety w repozytorium i plikach - klucze API, hasła, tokeny, klucze prywatne - regułami i entropią, w całej historii git (gitleaks git), w katalogu bez git (gitleaks dir) albo na stdin; offline, raport JSON, CSV, JUnit, SARIF.",
@@ -195,6 +205,7 @@
     },
     {
       "polecenie": "govulncheck",
+      "id": "danaco-id-0063",
       "sciezka": "/danaco/programy/bin/govulncheck",
       "dzial": "bezpieczenstwo",
       "do_czego": "govulncheck 1.8.0 (zespół Go): znane podatności modułów Go z bazy vuln.go.dev z analizą wywołań - zgłasza tylko CVE, których podatny kod program naprawdę wywołuje; skan źródeł albo gotowej binarki, wynik tekst, JSON, SARIF, OpenVEX. Wymaga sieci.",
@@ -217,6 +228,7 @@
     },
     {
       "polecenie": "gpg",
+      "id": "danaco-id-0064",
       "sciezka": "/danaco/programy/bin/gpg",
       "dzial": "bezpieczenstwo",
       "do_czego": "GnuPG 2.4.8 (OpenPGP): szyfrowanie plików hasłem (-c) albo kluczem publicznym odbiorcy, podpisy i ich weryfikacja, zarządzanie kluczami; klucze w /danaco/cache/konta/<konto>/gnupg (nakładka ustawia GNUPGHOME).",
@@ -239,6 +251,7 @@
     },
     {
       "polecenie": "jadx",
+      "id": "danaco-id-0065",
       "sciezka": "/danaco/programy/bin/jadx",
       "dzial": "bezpieczenstwo",
       "do_czego": "jadx 1.5.6: dekompilacja APK, AAB, DEX, JAR, AAR i .class do czytelnej Javy razem z zasobami i AndroidManifest.xml; deobfuskacja nazw, eksport jako projekt Gradle, JDK 21. Służy do czytania kodu - rozpakowanie i ponowne złożenie APK robi apktool.",
@@ -259,6 +272,7 @@
     },
     {
       "polecenie": "joern",
+      "id": "danaco-id-0066",
       "sciezka": "/danaco/programy/bin/joern",
       "dzial": "bezpieczenstwo",
       "do_czego": "Joern 4.0.640: konsola Scala (CPGQL) do zapytań o graf własności kodu (CPG) zbudowany przez joern-parse - własne analizy przepływu danych od źródeł do ujść w C/C++, Java, JS/TS, Python, Go, PHP, C#; tryb skryptu (--script) i serwer REST. Gotowe reguły - joern-scan.",
@@ -278,6 +292,7 @@
     },
     {
       "polecenie": "joern-parse",
+      "id": "danaco-id-0067",
       "sciezka": "/danaco/programy/bin/joern-parse",
       "dzial": "bezpieczenstwo",
       "do_czego": "joern-parse (Joern 4.0.640, JDK 21): buduje z kodu źródłowego graf własności kodu CPG (plik cpg.bin) dla konsoli joern; frontendy C/C++, Java, Kotlin, JS/TS, Python, Go, PHP, C#, Ruby, Swift, Rust, LLVM i binariów przez Ghidrę (--list-languages).",
@@ -296,6 +311,7 @@
     },
     {
       "polecenie": "joern-scan",
+      "id": "danaco-id-0068",
       "sciezka": "/danaco/programy/bin/joern-scan",
       "dzial": "bezpieczenstwo",
       "do_czego": "Skan podatnosci na grafie kodu (Joern CPG): C/C++, Java, JS, Python, Go, PHP, C#.",
@@ -315,6 +331,7 @@
     },
     {
       "polecenie": "keepassxc-cli",
+      "id": "danaco-id-0069",
       "sciezka": "/danaco/programy/bin/keepassxc-cli",
       "dzial": "bezpieczenstwo",
       "do_czego": "Czyta i zapisuje hasła w bazie KeePass (KDBX), generuje hasła.",
@@ -336,6 +353,7 @@
     },
     {
       "polecenie": "mat2",
+      "id": "danaco-id-0070",
       "sciezka": "/danaco/programy/bin/mat2",
       "dzial": "bezpieczenstwo",
       "do_czego": "Usuwanie metadanych z plikow (zdjecia, PDF, dokumenty, audio): autor, GPS, oprogramowanie - przed wyslaniem klientowi.",
@@ -354,6 +372,7 @@
     },
     {
       "polecenie": "mitmdump",
+      "id": "danaco-id-0071",
       "sciezka": "/danaco/programy/bin/mitmdump",
       "dzial": "bezpieczenstwo",
       "do_czego": "Proxy przechwytujace ruch HTTP(S): zapis i odczyt przeplywow, filtry, addony w Pythonie, odwrotne proxy (mitmproxy 12).",
@@ -374,6 +393,7 @@
     },
     {
       "polecenie": "mitmproxy",
+      "id": "danaco-id-0072",
       "sciezka": "/danaco/programy/bin/mitmproxy",
       "dzial": "bezpieczenstwo",
       "do_czego": "mitmproxy 12.2.3: proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux) - przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r). Certyfikat CA w ~/.config/mitmproxy; skrypty i CI - mitmdump, przeglądarka - mitmweb.",
@@ -393,6 +413,7 @@
     },
     {
       "polecenie": "mitmweb",
+      "id": "danaco-id-0073",
       "sciezka": "/danaco/programy/bin/mitmweb",
       "dzial": "bezpieczenstwo",
       "do_czego": "mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.",
@@ -412,6 +433,7 @@
     },
     {
       "polecenie": "mraptor",
+      "id": "danaco-id-0074",
       "sciezka": "/danaco/programy/bin/mraptor",
       "dzial": "bezpieczenstwo",
       "do_czego": "mraptor (MacroRaptor, oletools 0.60): sprawdza, czy makra VBA w plikach Office są złośliwe - heurystyka flag A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 = podejrzany, 2 = makro bez oznak, 0 = brak makr. Szybkie sito dla wielu plików.",
@@ -430,6 +452,7 @@
     },
     {
       "polecenie": "msodde",
+      "id": "danaco-id-0075",
       "sciezka": "/danaco/programy/bin/msodde",
       "dzial": "bezpieczenstwo",
       "do_czego": "msodde (oletools 0.60.2): wykrywa i wyciąga łącza DDE/DDEAUTO, którymi dokument uruchamia polecenia bez makr, z plików Word, Excel (także XLSB i CSV), RTF i OpenXML; wynik tekstowy albo JSON (-j), hasło do zaszyfrowanych plików (-p).",
@@ -448,6 +471,7 @@
     },
     {
       "polecenie": "nuclei",
+      "id": "danaco-id-0076",
       "sciezka": "/danaco/programy/bin/nuclei",
       "dzial": "bezpieczenstwo",
       "do_czego": "Skanuje wlasne strony pod katem podatnosci i blednych konfiguracji wedlug szablonow YAML.",
@@ -467,6 +491,7 @@
     },
     {
       "polecenie": "oleid",
+      "id": "danaco-id-0077",
       "sciezka": "/danaco/programy/bin/oleid",
       "dzial": "bezpieczenstwo",
       "do_czego": "oleid (oletools 0.60): szybka tabela wskaźników ryzyka pliku Office/RTF - format, szyfrowanie, makra VBA i XLM, relacje zewnętrzne, ObjectPool, Flash - z oceną ryzyka; pierwszy krok przed olevba, oleobj i rtfobj.",
@@ -486,6 +511,7 @@
     },
     {
       "polecenie": "oleobj",
+      "id": "danaco-id-0078",
       "sciezka": "/danaco/programy/bin/oleobj",
       "dzial": "bezpieczenstwo",
       "do_czego": "oleobj (oletools 0.60): wykrywa i wyciąga osadzone obiekty OLE (Package: pliki exe, skrypty, dokumenty) oraz odnośniki zewnętrzne z plików Office OLE i OpenXML, sygnalizuje m.in. CVE-2021-40444; zapisuje obiekty do katalogu (-d).",
@@ -504,6 +530,7 @@
     },
     {
       "polecenie": "olevba",
+      "id": "danaco-id-0079",
       "sciezka": "/danaco/programy/bin/olevba",
       "dzial": "bezpieczenstwo",
       "do_czego": "Wykrywa i dekoduje makra VBA w dokumentach Office (autostart, Shell, PowerShell, zaciemnienie).",
@@ -523,6 +550,7 @@
     },
     {
       "polecenie": "opengrep",
+      "id": "danaco-id-0080",
       "sciezka": "/danaco/programy/bin/opengrep",
       "dzial": "bezpieczenstwo",
       "do_czego": "Opengrep 1.30.0: otwarta (LGPL) kontynuacja Semgrep - skaner wzorców błędów i podatności w kodzie z własnymi regułami YAML zgodnymi z Semgrep, wiele języków, wynik SARIF/JSON, bez konta i telemetrii. Obecnie nie działa: Permission denied przy ~/.opengrep.",
@@ -546,6 +574,7 @@
     },
     {
       "polecenie": "openssl",
+      "id": "danaco-id-0081",
       "sciezka": "/danaco/programy/bin/openssl",
       "dzial": "bezpieczenstwo",
       "do_czego": "OpenSSL 3.5.5 (systemowy): certyfikaty X.509, klucze RSA/EC, wnioski CSR, konwersje PEM/DER/PKCS#12, skróty i szyfrowanie plików; s_client pokazuje certyfikat i TLS zdalnego serwera. Pełny audyt konfiguracji TLS - testssl.sh.",
@@ -565,6 +594,7 @@
     },
     {
       "polecenie": "osv-scanner",
+      "id": "danaco-id-0082",
       "sciezka": "/danaco/programy/bin/osv-scanner",
       "dzial": "bezpieczenstwo",
       "do_czego": "osv-scanner 2.6.0 (Google): podatności zależności z bazy OSV (GitHub Advisory, PyPI, npm, RustSec, Go i inne) na podstawie plików blokad wielu ekosystemów naraz, także obrazów kontenerów; wynik tabela, JSON, SARIF, HTML, propozycje poprawek (fix). Wymaga sieci.",
@@ -588,6 +618,7 @@
     },
     {
       "polecenie": "pip-audit",
+      "id": "danaco-id-0083",
       "sciezka": "/danaco/programy/bin/pip-audit",
       "dzial": "bezpieczenstwo",
       "do_czego": "Znane podatnosci (CVE, PYSEC, OSV) w zaleznosciach Pythona: requirements, pyproject, srodowisko.",
@@ -607,6 +638,7 @@
     },
     {
       "polecenie": "pysemgrep",
+      "id": "danaco-id-0084",
       "sciezka": "/danaco/programy/bin/pysemgrep",
       "dzial": "bezpieczenstwo",
       "do_czego": "pysemgrep: starsza, pythonowa implementacja CLI Semgrep 1.177.0, do której przekazuje część poleceń główny semgrep; wprost tylko do diagnozy. Nakładka trzyma dziennik i ustawienia w katalogu konta.",
@@ -624,6 +656,7 @@
     },
     {
       "polecenie": "rtfobj",
+      "id": "danaco-id-0085",
       "sciezka": "/danaco/programy/bin/rtfobj",
       "dzial": "bezpieczenstwo",
       "do_czego": "rtfobj (oletools 0.60): wykrywa i wyciąga obiekty OLE i pakiety osadzone w plikach RTF, także zaciemnionych, oznacza exploity (Equation Editor, OLE2Link CVE-2017-0199); lista obiektów i zapis wybranych (-s all -d katalog).",
@@ -642,6 +675,7 @@
     },
     {
       "polecenie": "semgrep",
+      "id": "danaco-id-0086",
       "sciezka": "/danaco/programy/bin/semgrep",
       "dzial": "bezpieczenstwo",
       "do_czego": "Semgrep 1.177.0: analiza statyczna kodu (SAST) wzorcami składni w ponad 30 językach - SQL injection, wstrzyknięcia poleceń, eval, słaba kryptografia, sekrety; lokalne reguły offline, --config auto wymaga sieci. Obecnie nie działa: Permission denied przy ~/.semgrep.",
@@ -667,6 +701,7 @@
     },
     {
       "polecenie": "sops",
+      "id": "danaco-id-0087",
       "sciezka": "/danaco/programy/bin/sops",
       "dzial": "bezpieczenstwo",
       "do_czego": "Szyfruje wartosci w YAML/JSON/ENV (klucze jawne) kluczem age - sekrety w repozytorium.",
@@ -686,6 +721,7 @@
     },
     {
       "polecenie": "testssl.sh",
+      "id": "danaco-id-0088",
       "sciezka": "/danaco/programy/bin/testssl.sh",
       "dzial": "bezpieczenstwo",
       "do_czego": "Audyt TLS serwera: protokoly, szyfry, certyfikat, naglowki, znane podatnosci.",
@@ -707,6 +743,7 @@
     },
     {
       "polecenie": "trivy",
+      "id": "danaco-id-0089",
       "sciezka": "/danaco/programy/bin/trivy",
       "dzial": "bezpieczenstwo",
       "do_czego": "Trivy 0.74.0 (Aqua): skaner podatności CVE pakietów systemowych i bibliotek w obrazach kontenerów, systemie plików, repozytoriach i SBOM, do tego błędne konfiguracje (Dockerfile, Kubernetes, Terraform) i sekrety; pierwsze uruchomienie pobiera bazę CVE.",
@@ -729,6 +766,7 @@
     },
     {
       "polecenie": "trufflehog",
+      "id": "danaco-id-0090",
       "sciezka": "/danaco/programy/bin/trufflehog",
       "dzial": "bezpieczenstwo",
       "do_czego": "Wycieki sekretow (klucze API, hasla, tokeny) w repozytorium, historii git i plikach; opcjonalnie sprawdza aktywnosc klucza.",
@@ -749,6 +787,7 @@
     },
     {
       "polecenie": "zap",
+      "id": "danaco-id-0091",
       "sciezka": "/danaco/programy/bin/zap",
       "dzial": "bezpieczenstwo",
       "do_czego": "OWASP ZAP 2.17.0 (JDK 21): dynamiczny skan bezpieczeństwa stron i API (DAST) - pająk, skan pasywny i aktywny: XSS, SQLi, nagłówki, ciasteczka, CSP; raporty HTML/JSON, Automation Framework (-autorun), tryb demona z API REST. Skanować tylko własne serwisy albo za zgodą.",
@@ -773,6 +812,7 @@
     },
     {
       "polecenie": "zizmor",
+      "id": "danaco-id-0092",
       "sciezka": "/danaco/programy/bin/zizmor",
       "dzial": "bezpieczenstwo",
       "do_czego": "Wykrywa luki w workflow GitHub Actions (wstrzyknięcia, uprawnienia, wyzwalacze).",

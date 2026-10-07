@@ -254,7 +254,13 @@ def frontmatter_skilla(sciezka):
     try:
         import yaml
         dane = yaml.safe_load(m.group(1))
-        return {str(k): str(v) for k, v in dane.items()} if isinstance(dane, dict) else {}
+        if not isinstance(dane, dict):
+            return {}
+        # skille w standardzie skill-creator trzymaja pola wlasne (strefa, system, danaco-id…) w metadata
+        metadata = dane.get("metadata") if isinstance(dane.get("metadata"), dict) else {}
+        wynik = {str(k): str(v) for k, v in metadata.items()}
+        wynik.update({str(k): str(v) for k, v in dane.items() if k != "metadata"})
+        return wynik
     except ImportError:
         wynik = {}
         for wiersz in m.group(1).splitlines():

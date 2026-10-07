@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "apca-kontrast",
+      "id": "danaco-id-0537",
       "sciezka": "/danaco/programy/bin/apca-kontrast",
       "dzial": "grafika",
       "do_czego": "Kontrast tekstu i tla wg APCA (Lc) z progami dla rozmiaru tekstu - uzupelnienie WCAG 2 przy doborze kolorow.",
@@ -21,6 +22,7 @@
     },
     {
       "polecenie": "autotrace",
+      "id": "danaco-id-0538",
       "sciezka": "/danaco/programy/bin/autotrace",
       "dzial": "grafika",
       "do_czego": "Wektoryzacja bitmapy do SVG/EPS/PDF, takze linia srodkowa (centerline) - szkice, podpisy, rysunki kreskowe jako pojedyncze sciezki.",
@@ -40,6 +42,7 @@
     },
     {
       "polecenie": "awatar",
+      "id": "danaco-id-0539",
       "sciezka": "/danaco/programy/bin/awatar",
       "dzial": "grafika",
       "do_czego": "Awatary SVG/PNG offline z tekstu (id, e-mail, imię): 31 stylów DiceBear 9.4.3, 6 wariantów Boring Avatars, Multiavatar; licencja i podpis każdego stylu.",
@@ -66,6 +69,7 @@
     },
     {
       "polecenie": "birdfont-export",
+      "id": "danaco-id-0540",
       "sciezka": "/danaco/programy/bin/birdfont-export",
       "dzial": "grafika",
       "do_czego": "Prosty kroj z glifow SVG (Birdfont): birdfont-import sklada SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.",
@@ -86,6 +90,7 @@
     },
     {
       "polecenie": "collink",
+      "id": "danaco-id-0541",
       "sciezka": "/danaco/programy/bin/collink",
       "dzial": "grafika",
       "do_czego": "ArgyllCMS: laczenie profili ICC, przeliczenia barw (xicclu), konwersja TIFF/JPEG do CMYK z profilu (cctiff), gamuty (iccgamut).",
@@ -110,6 +115,7 @@
     },
     {
       "polecenie": "colormind",
+      "id": "danaco-id-0542",
       "sciezka": "/danaco/programy/bin/colormind",
       "dzial": "grafika",
       "do_czego": "Domkniecie palety 5 barw z 1-2 kolorow marki przez siec Colormind (uczona na paletach z fotografii i sztuki), probnik PNG.",
@@ -129,6 +135,7 @@
     },
     {
       "polecenie": "d2",
+      "id": "danaco-id-0543",
       "sciezka": "/danaco/programy/bin/d2",
       "dzial": "grafika",
       "do_czego": "D2 0.9.0 (d2lang): diagramy architektury, przepływów, sekwencji i schematów baz danych z tekstu .d2 do SVG, PNG, PDF, PPTX albo GIF; układy dagre, elk i tala, motywy jasne i ciemne, styl odręczny --sketch; bez okna.",
@@ -148,6 +155,7 @@
     },
     {
       "polecenie": "didder",
+      "id": "danaco-id-0544",
       "sciezka": "/danaco/programy/bin/didder",
       "dzial": "grafika",
       "do_czego": "Dithering obrazow (Floyd-Steinberg, Atkinson, Bayer i inne) z wlasna paleta - styl druku, risografii i rastra gazetowego.",
@@ -167,6 +175,7 @@
     },
     {
       "polecenie": "diffenator2",
+      "id": "danaco-id-0545",
       "sciezka": "/danaco/programy/bin/diffenator2",
       "dzial": "grafika",
       "do_czego": "Porownanie dwoch wersji kroju: glify, kerning, metryki, tabele i slowa renderowane inaczej - raport HTML przed wydaniem kroju.",
@@ -186,6 +195,7 @@
     },
     {
       "polecenie": "dot",
+      "id": "danaco-id-0546",
       "sciezka": "/danaco/programy/bin/dot",
       "dzial": "grafika",
       "do_czego": "Graphviz 14.1 (dot, neato, fdp, sfdp, circo, twopi): automatyczny układ grafów z opisu w języku DOT do SVG, PNG albo PDF — drzewa, grafy zależności, schematy hierarchiczne; rysuje też grafy z madge i depcruise.",
@@ -205,6 +215,7 @@
     },
     {
       "polecenie": "drawio",
+      "id": "danaco-id-0547",
       "sciezka": "/danaco/programy/bin/drawio",
       "dzial": "grafika",
       "do_czego": "draw.io 31.4 (Electron): eksport plików .drawio (procesy, architektura, UML, mapy myśli) do PNG, SVG i PDF bez okna, z przezroczystym tłem, skalą i wszystkimi stronami; na serwerze zawsze --no-sandbox i xvfb-run -a.",
@@ -223,6 +234,7 @@
     },
     {
       "polecenie": "eglinfo",
+      "id": "danaco-id-0548",
       "sciezka": "/danaco/programy/bin/eglinfo",
       "dzial": "grafika",
       "do_czego": "Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu.",
@@ -241,6 +253,7 @@
     },
     {
       "polecenie": "europeana",
+      "id": "danaco-id-0549",
       "sciezka": "/danaco/programy/bin/europeana",
       "dzial": "grafika",
       "do_czego": "Szukanie i pobieranie dziel z Europeany (Rijksmuseum, Polona, muzea UE) z licencja otwarta - obraz i metadane licencji.",
@@ -260,6 +273,7 @@
     },
     {
       "polecenie": "excalidraw-canvas",
+      "id": "danaco-id-0550",
       "sciezka": "/danaco/programy/bin/excalidraw-canvas",
       "dzial": "grafika",
       "do_czego": "Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON. Mermaid i zrzut wymagają karty przeglądarki.",
@@ -279,6 +293,7 @@
     },
     {
       "polecenie": "excalidraw-eksport",
+      "id": "danaco-id-0551",
       "sciezka": "/danaco/programy/bin/excalidraw-eksport",
       "dzial": "grafika",
       "do_czego": "Scena Excalidraw (.excalidraw JSON) do SVG albo PNG - schematy i szkice w stylu odrecznym.",
@@ -297,6 +312,7 @@
     },
     {
       "polecenie": "excalidraw-mcp",
+      "id": "danaco-id-0552",
       "sciezka": "/danaco/programy/bin/excalidraw-mcp",
       "dzial": "grafika",
       "do_czego": "Serwer MCP (26 narzedzi) i CLI kanwy Excalidraw: schematy, przeplywy i makiety low-fi, opis sceny, eksport .excalidraw.",
@@ -317,6 +333,7 @@
     },
     {
       "polecenie": "fantasticon",
+      "id": "danaco-id-0553",
       "sciezka": "/danaco/programy/bin/fantasticon",
       "dzial": "grafika",
       "do_czego": "Font ikon (WOFF2, WOFF, TTF, EOT) z katalogu SVG wraz z CSS klas .icon-nazwa, podgladem HTML i mapa kodow JSON.",
@@ -337,6 +354,7 @@
     },
     {
       "polecenie": "favicons",
+      "id": "danaco-id-0554",
       "sciezka": "/danaco/programy/bin/favicons",
       "dzial": "grafika",
       "do_czego": "Ikony strony i PWA z jednego znaku SVG/PNG: favicon.ico, apple-touch, android, mstile, manifest i znaczniki head.html.",
@@ -356,6 +374,7 @@
     },
     {
       "polecenie": "figma-mcp",
+      "id": "danaco-id-0555",
       "sciezka": "/danaco/programy/bin/figma-mcp",
       "dzial": "grafika",
       "do_czego": "Serwer MCP Figma Context: uklad, style i komponenty z pliku Figma klienta dla modelu oraz pobieranie obrazow z pliku; wymaga tokenu.",
@@ -375,6 +394,7 @@
     },
     {
       "polecenie": "fontc",
+      "id": "danaco-id-0556",
       "sciezka": "/danaco/programy/bin/fontc",
       "dzial": "grafika",
       "do_czego": "Kompilator krojow Google w Ruscie: UFO, designspace i .glyphs do TTF (takze zmiennych), wielokrotnie szybciej niz fontmake.",
@@ -395,6 +415,7 @@
     },
     {
       "polecenie": "fontforge",
+      "id": "danaco-id-0557",
       "sciezka": "/danaco/programy/bin/fontforge",
       "dzial": "grafika",
       "do_czego": "FontForge 20251009: edycja krojów pisma skryptami Pythona (moduł fontforge) bez okna — sprawdzanie i dorysowanie polskich znaków, konwersje OTF, TTF, WOFF2, SVG i UFO, znak firmowy z liter, generowanie fontu po zmianach.",
@@ -414,6 +435,7 @@
     },
     {
       "polecenie": "fontparts",
+      "id": "danaco-id-0558",
       "sciezka": "/danaco/programy/bin/fontparts",
       "dzial": "grafika",
       "do_czego": "Python z fontParts, defcon i ufo2ft: skrypty edycji krojow UFO (glify znaku, kerning, metryki) i kompilacja do OTF/TTF.",
@@ -433,6 +455,7 @@
     },
     {
       "polecenie": "fontra",
+      "id": "danaco-id-0559",
       "sciezka": "/danaco/programy/bin/fontra",
       "dzial": "grafika",
       "do_czego": "Fontra (wersja rozwojowa 2026.9): edytor krojów pisma w przeglądarce — lokalny serwer HTTP do ręcznej edycji glifów przez człowieka (UFO, designspace, .fontra); uruchamiać tylko na czas pracy, bez jednostki systemd.",
@@ -453,6 +476,7 @@
     },
     {
       "polecenie": "fontra-workflow",
+      "id": "danaco-id-0560",
       "sciezka": "/danaco/programy/bin/fontra-workflow",
       "dzial": "grafika",
       "do_czego": "Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifów, scalanie, instancje, skalowanie; odczyt .ufo/.designspace/.fontra/.ttf, zapis tylko .ufo/.designspace/.fontra.",
@@ -471,6 +495,7 @@
     },
     {
       "polecenie": "fontspector",
+      "id": "danaco-id-0561",
       "sciezka": "/danaco/programy/bin/fontspector",
       "dzial": "grafika",
       "do_czego": "Kontrola jakosci plikow krojow (ponad 200 testow, profile googlefonts/opentype/universal) z raportem HTML - nastepca fontbakery.",
@@ -493,6 +518,7 @@
     },
     {
       "polecenie": "fonttools",
+      "id": "danaco-id-0562",
       "sciezka": "/danaco/programy/bin/fonttools",
       "dzial": "grafika",
       "do_czego": "fontTools 4.66 z brotli (środowisko kod/narzedzia/fonttools): polecenia do krojów pisma — subset, merge, varLib (kroje zmienne, instancje), feaLib, ttx, diff, scaleUpem, ttLib.woff2 (kompresja i rozpakowanie WOFF2).",
@@ -513,6 +539,7 @@
     },
     {
       "polecenie": "gftools",
+      "id": "danaco-id-0563",
       "sciezka": "/danaco/programy/bin/gftools",
       "dzial": "grafika",
       "do_czego": "Narzedzia Google Fonts: budowa rodziny krojow ze zrodel (builder), poprawki tabel i metadanych (fix-font), zmiana nazw.",
@@ -531,6 +558,7 @@
     },
     {
       "polecenie": "gimp",
+      "id": "danaco-id-0564",
       "sciezka": "/danaco/programy/bin/gimp",
       "dzial": "grafika",
       "do_czego": "GIMP 3.2.2: edytor rastrowy (warstwy, maski, filtry GEGL, pędzle); na serwerze wyłącznie wsadowo przez Script-Fu z --batch-interpreter=plug-in-script-fu-eval i zawsze --quit (inaczej proces zostaje w tle); Python-Fu nie działa.",
@@ -550,6 +578,7 @@
     },
     {
       "polecenie": "glslViewer",
+      "id": "danaco-id-0565",
       "sciezka": "/danaco/programy/bin/glslViewer",
       "dzial": "grafika",
       "do_czego": "Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, pętle do wideo.",
@@ -570,6 +599,7 @@
     },
     {
       "polecenie": "glyphhanger",
+      "id": "danaco-id-0566",
       "sciezka": "/danaco/programy/bin/glyphhanger",
       "dzial": "grafika",
       "do_czego": "Zbiera znaki uzyte na stronie (Chrome) i tnie kroj do podzbioru WOFF2/WOFF z CSS unicode-range - mniejsze kroje na stronie.",
@@ -589,6 +619,7 @@
     },
     {
       "polecenie": "hb-view",
+      "id": "danaco-id-0569",
       "sciezka": "/danaco/programy/bin/hb-view",
       "dzial": "grafika",
       "do_czego": "HarfBuzz 12.3 hb-view: renderuje tekst wybranym krojem do PNG, SVG albo PDF z pełnym kształtowaniem (ligatury, kerning, cechy OpenType, osie zmienne); obok hb-shape (lista glifów) i hb-subset (przycięcie kroju).",
@@ -607,6 +638,7 @@
     },
     {
       "polecenie": "ia",
+      "id": "danaco-id-0570",
       "sciezka": "/danaco/programy/bin/ia",
       "dzial": "grafika",
       "do_czego": "Internet Archive CLI (internetarchive 5.11.1): wyszukiwanie, metadane, lista plików i pobieranie pozycji archive.org (filmy, nagrania, skany, książki, kolekcje NASA); wysyłanie i zmiany wymagają konta (ia configure). Licencję sprawdzać przy każdej pozycji.",
@@ -626,6 +658,7 @@
     },
     {
       "polecenie": "iconify-api",
+      "id": "danaco-id-0571",
       "sciezka": "/danaco/programy/bin/iconify-api",
       "dzial": "grafika",
       "do_czego": "Lokalny serwer Iconify API 3.2 na 243 zestawach ikon z zasobów (Lucide, Phosphor, Material Symbols, Tabler, MDI): wyszukiwanie, SVG z kolorem i rozmiarem, JSON dla komponentów Iconify — bez internetu, na 127.0.0.1 (domyślnie port 3100).",
@@ -646,6 +679,7 @@
     },
     {
       "polecenie": "inkscape",
+      "id": "danaco-id-0572",
       "sciezka": "/danaco/programy/bin/inkscape",
       "dzial": "grafika",
       "do_czego": "Inkscape 1.4.3: edytor wektorowy SVG; bez okna eksportuje SVG do PNG, PDF, EPS i czystego SVG (DPI, szerokość, obszar rysunku, tekst na krzywe), importuje PDF, wykonuje akcje --actions. Zawsze podawać --export-filename albo --export-type.",
@@ -666,6 +700,7 @@
     },
     {
       "polecenie": "inkscape-mcp",
+      "id": "danaco-id-0573",
       "sciezka": "/danaco/programy/bin/inkscape-mcp",
       "dzial": "grafika",
       "do_czego": "Serwer MCP Inkscape (18 narzedzi): konwersje, trasowanie, sciezki, operacje logiczne, LPE, warstwy, DXF - edycja SVG bez okna.",
@@ -689,6 +724,7 @@
     },
     {
       "polecenie": "krita",
+      "id": "danaco-id-0575",
       "sciezka": "/danaco/programy/bin/krita",
       "dzial": "grafika",
       "do_czego": "Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a -s \"-noreset …\"; nie generuje nowej treści.",
@@ -708,6 +744,7 @@
     },
     {
       "polecenie": "krita-mcp",
+      "id": "danaco-id-0576",
       "sciezka": "/danaco/programy/bin/krita-mcp",
       "dzial": "grafika",
       "do_czego": "Serwer MCP (stdio, FastMCP) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).",
@@ -729,6 +766,7 @@
     },
     {
       "polecenie": "krita-mcp-krita",
+      "id": "danaco-id-0577",
       "sciezka": "/danaco/programy/bin/krita-mcp-krita",
       "dzial": "grafika",
       "do_czego": "Uruchamia Kritę 6.0.4 bez ekranu (xvfb-run) z wtyczką Krita MCP Bridge (HTTP 127.0.0.1:5678) dla serwera krita-mcp; przy pierwszym starcie kopiuje wtyczkę do ~/.local/share/krita/pykrita i włącza ją w ~/.config/kritarc. Działa do zatrzymania.",
@@ -747,6 +785,7 @@
     },
     {
       "polecenie": "kroje-szukaj",
+      "id": "danaco-id-0578",
       "sciezka": "/danaco/programy/bin/kroje-szukaj",
       "dzial": "grafika",
       "do_czego": "Wyszukiwanie w indeksie 2448 rodzin krojow serwera (Google Fonts, Fontshare, Velvetyne, Fontsource, GUST) po nazwie, kategorii, polskich znakach, osiach, licencji i dopuszczalnosci komercyjnej (kolumna komercyjnie, --komercyjne).",
@@ -772,6 +811,7 @@
     },
     {
       "polecenie": "logo-marki",
+      "id": "danaco-id-0580",
       "sciezka": "/danaco/programy/bin/logo-marki",
       "dzial": "grafika",
       "do_czego": "Logotypy marek do oznaczenia integracji i partnerow: lokalny indeks 28,7 tys. marek (12,9 tys. komercyjnie; cbi i VectorLogoZone ze znacznikiem [NIEKOMERCYJNE], arcticons/brandico/entypo-social [SA]), Wikidata/Commons, logo.dev, Brandfetch; eksport SVG z licencja.",
@@ -800,6 +840,7 @@
     },
     {
       "polecenie": "lutgen",
+      "id": "danaco-id-0581",
       "sciezka": "/danaco/programy/bin/lutgen",
       "dzial": "grafika",
       "do_czego": "Tablica Hald CLUT z palety kolorow i nakladanie jej na zdjecia - gradacja zdjec i wideo pod palete marki (ffmpeg haldclut).",
@@ -819,6 +860,7 @@
     },
     {
       "polecenie": "mmdc",
+      "id": "danaco-id-0582",
       "sciezka": "/danaco/programy/bin/mmdc",
       "dzial": "grafika",
       "do_czego": "Mermaid CLI 11.17: diagramy Mermaid (flowchart, sekwencji, klas, ER, stanów, Gantta, mindmap) z pliku .mmd albo bloków mermaid w Markdown do SVG, PNG i PDF; renderuje Chromium w tle (Puppeteer), ok. 1 s na diagram.",
@@ -839,6 +881,7 @@
     },
     {
       "polecenie": "muzea-cc0",
+      "id": "danaco-id-0583",
       "sciezka": "/danaco/programy/bin/muzea-cc0",
       "dzial": "grafika",
       "do_czego": "Dziela z domeny publicznej (CC0) z The Met, Art Institute of Chicago i Smithsonian z metadanymi - ornamenty, grafiki, plakaty.",
@@ -857,6 +900,7 @@
     },
     {
       "polecenie": "nanoemoji",
+      "id": "danaco-id-0584",
       "sciezka": "/danaco/programy/bin/nanoemoji",
       "dzial": "grafika",
       "do_czego": "Kolorowy kroj (COLRv1, OT-SVG, CBDT) z plikow SVG - emoji i ikony marki w kolorze jako znaki fontu.",
@@ -875,6 +919,7 @@
     },
     {
       "polecenie": "okolors",
+      "id": "danaco-id-0586",
       "sciezka": "/danaco/programy/bin/okolors",
       "dzial": "grafika",
       "do_czego": "Paleta dominujacych kolorow ze zdjecia w przestrzeni OKLab (k-srednie) - kolory marki z fotografii klienta i moodboardu.",
@@ -893,6 +938,7 @@
     },
     {
       "polecenie": "oslllo-svg-fixer",
+      "id": "danaco-id-0587",
       "sciezka": "/danaco/programy/bin/oslllo-svg-fixer",
       "dzial": "grafika",
       "do_czego": "Zamienia ikony SVG rysowane obrysem (stroke) na wypelnienia - warunek poprawnego fontu ikon z Lucide, Tabler i podobnych.",
@@ -911,6 +957,7 @@
     },
     {
       "polecenie": "pastel",
+      "id": "danaco-id-0588",
       "sciezka": "/danaco/programy/bin/pastel",
       "dzial": "grafika",
       "do_czego": "Kolory w terminalu: konwersje HEX/RGB/HSL/Lab/OKLCh, mieszanie, gradienty percepcyjne, zestawy odroznialnych barw.",
@@ -930,6 +977,7 @@
     },
     {
       "polecenie": "penpot-mcp",
+      "id": "danaco-id-0589",
       "sciezka": "/danaco/programy/bin/penpot-mcp",
       "dzial": "grafika",
       "do_czego": "Oficjalny serwer MCP Penpot 2.17 (HTTP 127.0.0.1:4401/mcp, most WebSocket 4402): agent czyta i zmienia plik Penpot — warstwy, komponenty, eksport kształtów, import obrazów, kod Plugin API — przez wtyczkę w przeglądarce. Penpota na serwerze nie ma.",
@@ -950,6 +998,7 @@
     },
     {
       "polecenie": "photopea",
+      "id": "danaco-id-0590",
       "sciezka": "/danaco/programy/bin/photopea",
       "dzial": "grafika",
       "do_czego": "Photopea (edytor zgodny z PSD) sterowana skryptem w Chromium bez okna: mockupy PSD, style warstw, eksport PNG/JPG/PSD/PDF.",
@@ -968,6 +1017,7 @@
     },
     {
       "polecenie": "pixabay",
+      "id": "danaco-id-0591",
       "sciezka": "/danaco/programy/bin/pixabay",
       "dzial": "grafika",
       "do_czego": "Zdjecia, ilustracje, wektory i filmy z Pixabay z metadanymi (autor, strona, tagi). Darmowy klucz: PIXABAY_API_KEY, plik wskazany PIXABAY_API_KEY_FILE albo /etc/danaco/klucze/pixabay.",
@@ -986,6 +1036,7 @@
     },
     {
       "polecenie": "plantuml",
+      "id": "danaco-id-0592",
       "sciezka": "/danaco/programy/bin/plantuml",
       "dzial": "grafika",
       "do_czego": "PlantUML 1.2026.8: diagramy UML (klas, sekwencji, przypadków użycia, stanów, komponentów) z tekstu @startuml do PNG i SVG na Javie 21, bez ekranu (headless); plik plantuml.jar w grafika/plantuml/program. Diagramy z układem grafowym korzystają z dot (Graphviz).",
@@ -1005,6 +1056,7 @@
     },
     {
       "polecenie": "potrace",
+      "id": "danaco-id-0593",
       "sciezka": "/danaco/programy/bin/potrace",
       "dzial": "grafika",
       "do_czego": "Potrace 1.16: wektoryzacja czarno-białej bitmapy (logo, podpis, rysunek kreskowy) gładkimi krzywymi do SVG, PDF, EPS, DXF lub GeoJSON; przyjmuje tylko PBM, PGM, PPM i BMP — PNG najpierw przez magick do .pbm.",
@@ -1025,6 +1077,7 @@
     },
     {
       "polecenie": "processing-java",
+      "id": "danaco-id-0594",
       "sciezka": "/danaco/programy/bin/processing-java",
       "dzial": "grafika",
       "do_czego": "Processing 4.5 z wiersza polecen: szkice generatywne .pde kompilowane i uruchamiane bez ekranu, eksport PDF wektorowy i PNG.",
@@ -1045,6 +1098,7 @@
     },
     {
       "polecenie": "pwa-asset-generator",
+      "id": "danaco-id-0596",
       "sciezka": "/danaco/programy/bin/pwa-asset-generator",
       "dzial": "grafika",
       "do_czego": "Ikony PWA (maskable), apple-touch, favicony i ekrany startowe iOS jasne/ciemne ze znaku SVG z wpisami do manifestu i HTML.",
@@ -1063,6 +1117,7 @@
     },
     {
       "polecenie": "pyftfeatfreeze",
+      "id": "danaco-id-0597",
       "sciezka": "/danaco/programy/bin/pyftfeatfreeze",
       "dzial": "grafika",
       "do_czego": "Zamraza funkcje OpenType (ss01, tnum, zero, onum) jako domyslne glify kroju i zmienia nazwe rodziny - dla programow biurowych.",
@@ -1082,6 +1137,7 @@
     },
     {
       "polecenie": "pyftsubset",
+      "id": "danaco-id-0598",
       "sciezka": "/danaco/programy/bin/pyftsubset",
       "dzial": "grafika",
       "do_czego": "pyftsubset (fontTools 4.66 z brotli, środowisko kod/narzedzia/fonttools): przycina krój do użytych znaków lub zakresów Unicode (np. łacina z polskimi) i cech OpenType; zapisuje TTF, WOFF i WOFF2 — lżejsze fonty na stronę.",
@@ -1104,6 +1160,7 @@
     },
     {
       "polecenie": "python-brand-yml",
+      "id": "danaco-id-0599",
       "sciezka": "/danaco/programy/bin/python-brand-yml",
       "dzial": "grafika",
       "do_czego": "Posit brand.yml: jeden plik _brand.yml z identyfikacją marki (paleta, role kolorów, kroje, logo) — odczyt z walidacją, źródło tokenów CSS i motywów.",
@@ -1122,6 +1179,7 @@
     },
     {
       "polecenie": "python-druk",
+      "id": "danaco-id-0600",
       "sciezka": "/danaco/programy/bin/python-druk",
       "dzial": "grafika",
       "do_czego": "Python 3.13 do druku i wektorów: pikepdf, PyMuPDF, img2pdf, WeasyPrint (HTML do PDF), psd-tools, vtracer (wektoryzacja kolorowa), picosvg, skia-python, CairoSVG, vpype, fontmake, ufo2ft, fontbakery, drawbot-skia.",
@@ -1145,6 +1203,7 @@
     },
     {
       "polecenie": "python-kolor",
+      "id": "danaco-id-0601",
       "sciezka": "/danaco/programy/bin/python-kolor",
       "dzial": "grafika",
       "do_czego": "Python z colour-science (DeltaE 2000, CAM16, konwersje przestrzeni barw) i inkex (skrypty zmieniajace SVG jak rozszerzenia Inkscape).",
@@ -1163,6 +1222,7 @@
     },
     {
       "polecenie": "qr-marka",
+      "id": "danaco-id-0602",
       "sciezka": "/danaco/programy/bin/qr-marka",
       "dzial": "grafika",
       "do_czego": "Kod QR w stylu marki: ksztalt punktow i naroznikow, kolory, gradient, logo w srodku -> SVG do druku albo PNG.",
@@ -1183,6 +1243,7 @@
     },
     {
       "polecenie": "qrencode",
+      "id": "danaco-id-0603",
       "sciezka": "/danaco/programy/bin/qrencode",
       "dzial": "grafika",
       "do_czego": "qrencode 4.1.1: zwykły kod QR (także Micro QR) z tekstu lub adresu do PNG, SVG, EPS albo w terminalu (ASCII, UTF8); poziom korekcji L–H, rozmiar modułu, margines, kolor pierwszego planu i tła.",
@@ -1203,6 +1264,7 @@
     },
     {
       "polecenie": "resvg",
+      "id": "danaco-id-0604",
       "sciezka": "/danaco/programy/bin/resvg",
       "dzial": "grafika",
       "do_czego": "resvg 0.48 (Rust): wierny render SVG do PNG — filtry, maski, gradienty, tekst fontami systemowymi — w zadanej szerokości, wysokości, skali albo DPI; tylko PNG. Renderuje tekst, z którym nie radzi sobie tvg-svg2png; PDF i EPS robi rsvg-convert.",
@@ -1222,6 +1284,7 @@
     },
     {
       "polecenie": "rozpoznaj-kroj",
+      "id": "danaco-id-0605",
       "sciezka": "/danaco/programy/bin/rozpoznaj-kroj",
       "dzial": "grafika",
       "do_czego": "Zgaduje kroj z obrazu napisu (klasyfikator 49 krojow Google Fonts i systemowych) - tylko podpowiedz, poprawny zwykle w top-3.",
@@ -1240,6 +1303,7 @@
     },
     {
       "polecenie": "rsvg-convert",
+      "id": "danaco-id-0606",
       "sciezka": "/danaco/programy/bin/rsvg-convert",
       "dzial": "grafika",
       "do_czego": "librsvg 2.61 rsvg-convert: szybki render SVG do PNG, PDF (1.4–1.7), PS, EPS i SVG z kontrolą szerokości, DPI, tła i arkusza CSS, eksportem jednego elementu po id; kilka plików SVG składa w jeden wielostronicowy PDF.",
@@ -1259,6 +1323,7 @@
     },
     {
       "polecenie": "scribus",
+      "id": "danaco-id-0607",
       "sciezka": "/danaco/programy/bin/scribus",
       "dzial": "grafika",
       "do_czego": "Scribus 1.6.6: skład DTP sterowany skryptem Pythona (moduł scribus) — broszury, katalogi, ulotki, PDF/X z CMYK, spadami i znacznikami cięcia; na serwerze zawsze xvfb-run -a (także z -g i do --version), ścieżki skryptu i plików bezwzględne.",
@@ -1278,6 +1343,7 @@
     },
     {
       "polecenie": "segno",
+      "id": "danaco-id-0608",
       "sciezka": "/danaco/programy/bin/segno",
       "dzial": "grafika",
       "do_czego": "Kody QR i Micro QR do SVG/PDF/EPS/PNG w kolorach marki (osobno moduly, wzorce pozycjonujace, tlo).",
@@ -1296,6 +1362,7 @@
     },
     {
       "polecenie": "stock-szukaj",
+      "id": "danaco-id-0609",
       "sciezka": "/danaco/programy/bin/stock-szukaj",
       "dzial": "grafika",
       "do_czego": "Wyszukiwanie wolnych materialow: Openverse (audio, obrazy CC), NASA, Jamendo (klucz); wynik JSON z licencja i autorem.",
@@ -1315,6 +1382,7 @@
     },
     {
       "polecenie": "style-dictionary",
+      "id": "danaco-id-0610",
       "sciezka": "/danaco/programy/bin/style-dictionary",
       "dzial": "grafika",
       "do_czego": "Style Dictionary 5.5: buduje tokeny projektowe z JSON (także format DTCG $value) naraz na wiele platform — zmienne CSS i SCSS, JS/ES6, Android XML, Compose, iOS Swift i Objective-C; konfiguracja w config.json, init tworzy przykład.",
@@ -1335,6 +1403,7 @@
     },
     {
       "polecenie": "svg-sprite",
+      "id": "danaco-id-0611",
       "sciezka": "/danaco/programy/bin/svg-sprite",
       "dzial": "grafika",
       "do_czego": "Sprite SVG z wielu ikon (tryby symbol, stack, css, view) z optymalizacja SVGO - jeden plik ikon na strone.",
@@ -1354,6 +1423,7 @@
     },
     {
       "polecenie": "svglint",
+      "id": "danaco-id-0612",
       "sciezka": "/danaco/programy/bin/svglint",
       "dzial": "grafika",
       "do_czego": "Kontrola plikow SVG wedlug regul (.svglintrc.js): wymagane viewBox i title, zakazane elementy i atrybuty.",
@@ -1373,6 +1443,7 @@
     },
     {
       "polecenie": "svgo",
+      "id": "danaco-id-0613",
       "sciezka": "/danaco/programy/bin/svgo",
       "dzial": "grafika",
       "do_czego": "SVGO 4.1: zmniejsza pliki SVG bez widocznej zmiany — usuwa metadane, komentarze i zbędne atrybuty, zaokrągla liczby, upraszcza ścieżki; pojedyncze pliki albo katalogi (-f, -r), --multipass, konfiguracja svgo.config.mjs.",
@@ -1395,6 +1466,7 @@
     },
     {
       "polecenie": "szukaj-zdjec",
+      "id": "danaco-id-0614",
       "sciezka": "/danaco/programy/bin/szukaj-zdjec",
       "dzial": "grafika",
       "do_czego": "Zdjecia na wolnych licencjach: Openverse i Wikimedia (bez klucza), Pexels i Unsplash (klucz); licencja, autor, uznanie, pobieranie.",
@@ -1412,6 +1484,7 @@
     },
     {
       "polecenie": "terrazzo",
+      "id": "danaco-id-0615",
       "sciezka": "/danaco/programy/bin/terrazzo",
       "dzial": "grafika",
       "do_czego": "Terrazzo CLI 2.7 z wtyczkami CSS, JS, Sass i Tailwind: walidacja i lint tokenów DTCG (aliasy, typy, kontrast WCAG), formatowanie oraz build do zmiennych CSS z trybami (ciemny, marki) i modułu JS z typami.",
@@ -1432,6 +1505,7 @@
     },
     {
       "polecenie": "tlo-svg",
+      "id": "danaco-id-0617",
       "sciezka": "/danaco/programy/bin/tlo-svg",
       "dzial": "grafika",
       "do_czego": "Generator tel SVG/PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue, Nice.",
@@ -1459,6 +1533,7 @@
     },
     {
       "polecenie": "transicc",
+      "id": "danaco-id-0618",
       "sciezka": "/danaco/programy/bin/transicc",
       "dzial": "grafika",
       "do_czego": "LittleCMS 2.17 transicc: przelicza pojedyncze kolory między profilami ICC (RGB, CMYK, Lab, XYZ, Gray) z wyborem intencji i kompensacją czarnego punktu; wbudowane *sRGB i *Lab, profile drukowe ECI (ISO Coated v2, PSO Coated i Uncoated) w /usr/share/color/icc. Pliki obrazów: tificc, jpgicc.",
@@ -1478,6 +1553,7 @@
     },
     {
       "polecenie": "ttfautohint",
+      "id": "danaco-id-0619",
       "sciezka": "/danaco/programy/bin/ttfautohint",
       "dzial": "grafika",
       "do_czego": "Automatyczny hinting krojow TrueType: ostry tekst w malych stopniach na Windows i w dokumentach biurowych.",
@@ -1501,6 +1577,7 @@
     },
     {
       "polecenie": "ttx",
+      "id": "danaco-id-0620",
       "sciezka": "/danaco/programy/bin/ttx",
       "dzial": "grafika",
       "do_czego": "TTX (fontTools 4.66 z brotli): zamienia plik kroju TTF, OTF lub WOFF2 na czytelny XML i z powrotem — podgląd i ręczna edycja tabel (name, OS/2, cmap, GSUB, kern), lista tabel (-l), zrzut wybranych (-t).",
@@ -1520,6 +1597,7 @@
     },
     {
       "polecenie": "tvg-lottie2gif",
+      "id": "danaco-id-0621",
       "sciezka": "/danaco/programy/bin/tvg-lottie2gif",
       "dzial": "grafika",
       "do_czego": "Szybki render animacji Lottie do GIF (ThorVG) - podglad animacji znaku i ikon.",
@@ -1538,6 +1616,7 @@
     },
     {
       "polecenie": "tvg-svg2png",
+      "id": "danaco-id-0622",
       "sciezka": "/danaco/programy/bin/tvg-svg2png",
       "dzial": "grafika",
       "do_czego": "Bardzo szybki render SVG do PNG w dowolnej rozdzielczosci (ThorVG), bez przegladarki.",
@@ -1557,6 +1636,7 @@
     },
     {
       "polecenie": "vpype-vsketch",
+      "id": "danaco-id-0623",
       "sciezka": "/danaco/programy/bin/vpype-vsketch",
       "dzial": "grafika",
       "do_czego": "vpype ze srodowiska vsketch: optymalizacja i sklad SVG liniowych (linemerge, linesort, layout) dla plotera i druku.",
@@ -1575,6 +1655,7 @@
     },
     {
       "polecenie": "vsk",
+      "id": "danaco-id-0624",
       "sciezka": "/danaco/programy/bin/vsk",
       "dzial": "grafika",
       "do_czego": "Generatywne szkice wektorowe w Pythonie (vsketch), wsadowy zapis wielu wariantow do SVG do druku, plotera i lasera.",
@@ -1593,6 +1674,7 @@
     },
     {
       "polecenie": "zdjecia-szukaj",
+      "id": "danaco-id-0625",
       "sciezka": "/danaco/programy/bin/zdjecia-szukaj",
       "dzial": "grafika",
       "do_czego": "Zdjęcia stockowe na strony: offline po indeksie 25 000 zdjęć Unsplash Lite (słowa PL/EN, orientacja, kolor); --pobierz wydaje plik 1920 px z kopii lokalnej bez sieci (inne rozmiary z Unsplash), zawsze z .licencja.txt; online przez szukaj-zdjec i pixabay.",
@@ -1621,6 +1703,7 @@
     },
     {
       "polecenie": "zint",
+      "id": "danaco-id-0626",
       "sciezka": "/danaco/programy/bin/zint",
       "dzial": "grafika",
       "do_czego": "Ponad 50 kodow kreskowych (EAN-13/EANX, UPC, Code 128, DataMatrix, QR, GS1) do SVG, EPS, PNG - opakowania, etykiety.",
@@ -1639,6 +1722,7 @@
     },
     {
       "polecenie": "ociocheck",
+      "id": "danaco-id-0585",
       "sciezka": "/danaco/programy/bin/ociocheck",
       "dzial": "grafika",
       "do_czego": "ociocheck (OpenColorIO 2.5) — sprawdza poprawność konfiguracji OCIO (config.ocio: przestrzenie barw, role, LUT-y), zanim użyje jej oiiotool, Blender albo Krita.",
@@ -1657,6 +1741,7 @@
     },
     {
       "polecenie": "jpgicc",
+      "id": "danaco-id-0574",
       "sciezka": "/danaco/programy/bin/jpgicc",
       "dzial": "grafika",
       "do_czego": "jpgicc (LittleCMS 2.17) — przelicza kolory zdjęcia JPEG między profilami ICC (np. sRGB do CMYK dla drukarni), z wyborem intencji renderingu (-t) i jakości (-q).",
@@ -1674,6 +1759,7 @@
     },
     {
       "polecenie": "tificc",
+      "id": "danaco-id-0616",
       "sciezka": "/danaco/programy/bin/tificc",
       "dzial": "grafika",
       "do_czego": "tificc (LittleCMS 2.17) — przelicza kolory obrazu TIFF między profilami ICC (RGB, CMYK, Lab), także 16-bitowego; przygotowanie pliku do druku z profilem drukarni.",
@@ -1692,6 +1778,7 @@
     },
     {
       "polecenie": "linkicc",
+      "id": "danaco-id-0579",
       "sciezka": "/danaco/programy/bin/linkicc",
       "dzial": "grafika",
       "do_czego": "linkicc (LittleCMS 2.16, przenośny) – buduje profil ICC typu device link z łańcucha profili (np. sRGB → ISO Coated v2), z intencją renderowania -t, kompensacją czerni -b i limitem tuszu -k. Opcje sklejane z wartością: -o<plik>.",
@@ -1711,6 +1798,7 @@
     },
     {
       "polecenie": "psicc",
+      "id": "danaco-id-0595",
       "sciezka": "/danaco/programy/bin/psicc",
       "dzial": "grafika",
       "do_czego": "psicc (LittleCMS 2.17) — generuje z profilu ICC zasoby PostScript (CSA i CRD) dla przepływów druku PostScript.",
@@ -1729,6 +1817,7 @@
     },
     {
       "polecenie": "hb-shape",
+      "id": "danaco-id-0567",
       "sciezka": "/danaco/programy/bin/hb-shape",
       "dzial": "grafika",
       "do_czego": "hb-shape (HarfBuzz 12.3) — pokazuje glify i przesunięcia po kształtowaniu tekstu danym krojem (kerning, ligatury, polskie znaki, pisma złożone); diagnostyka fontów.",
@@ -1746,6 +1835,7 @@
     },
     {
       "polecenie": "hb-subset",
+      "id": "danaco-id-0568",
       "sciezka": "/danaco/programy/bin/hb-subset",
       "dzial": "grafika",
       "do_czego": "hb-subset (HarfBuzz 12.3) — wycina z fontu tylko potrzebne znaki (np. polski zestaw) i zapisuje mniejszy TTF/OTF; odchudzanie krojów na strony, dalej woff2 przez fonttools.",

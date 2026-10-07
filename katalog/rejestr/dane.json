@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "awk",
+      "id": "danaco-id-0107",
       "sciezka": "/danaco/programy/bin/awk",
       "dzial": "dane",
       "do_czego": "GNU awk (gawk 5.3.2): przetwarza tekst rekordami i polami (-F separator, --csv z polami w cudzysłowach) — filtry warunkowe, sumy, grupowanie w tablicach, raport przez printf; więcej logiki niż cut, lżej niż Python. toupper działa na polskich literach.",
@@ -22,6 +23,7 @@
     },
     {
       "polecenie": "base64",
+      "id": "danaco-id-0108",
       "sciezka": "/danaco/programy/bin/base64",
       "dzial": "dane",
       "do_czego": "base64 (uutils coreutils 0.10.0): koduje dane binarne do tekstu Base64 i dekoduje z powrotem (-d); -w 0 daje jeden wiersz bez łamania — do data URI, pól JSON, zmiennych środowiskowych i nagłówków HTTP.",
@@ -40,6 +42,7 @@
     },
     {
       "polecenie": "cat",
+      "id": "danaco-id-0109",
       "sciezka": "/danaco/programy/bin/cat",
       "dzial": "dane",
       "do_czego": "cat (uutils coreutils 0.10.0): wypisuje i skleja pliki w jeden strumień; -n numeruje wiersze, -A pokazuje znaki niewidoczne (tabulatory jako ^I, końce CRLF jako ^M$) — szybka diagnoza formatu krótkiego pliku.",
@@ -59,6 +62,7 @@
     },
     {
       "polecenie": "cbor2",
+      "id": "danaco-id-0110",
       "sciezka": "/danaco/programy/bin/cbor2",
       "dzial": "dane",
       "do_czego": "cbor2 (CLI biblioteki cbor2, środowisko narzedzia): dekoduje i waliduje dane CBOR, wypisując je jako JSON (-p wcięcia, -k sortowanie kluczy, -d wejście w Base64, -s sekwencja obiektów). Kodowanie do CBOR tylko w Pythonie (cbor2.dumps).",
@@ -77,6 +81,7 @@
     },
     {
       "polecenie": "chardetect",
+      "id": "danaco-id-0111",
       "sciezka": "/danaco/programy/bin/chardetect",
       "dzial": "dane",
       "do_czego": "chardetect (chardet 7.6.0, środowisko glos, pierwszy w PATH): zgaduje kodowanie znaków pliku albo stdin, z pewnością i językiem (-l); trafnie rozróżnia Windows-1250 i ISO-8859-2 w polskich tekstach, na których normalizer i systemowy /usr/bin/chardetect 5.2 się mylą.",
@@ -95,6 +100,7 @@
     },
     {
       "polecenie": "clusterdb",
+      "id": "danaco-id-0112",
       "sciezka": "/danaco/programy/bin/clusterdb",
       "dzial": "dane",
       "do_czego": "clusterdb (PostgreSQL 18.6): wykonuje CLUSTER — fizycznie przepisuje tabele w kolejności indeksu wskazanego wcześniej przez CLUSTER … USING; blokuje tabelę na czas pracy, tabel nigdy nieklastrowanych nie rusza.",
@@ -114,6 +120,7 @@
     },
     {
       "polecenie": "comm",
+      "id": "danaco-id-0113",
       "sciezka": "/danaco/programy/bin/comm",
       "dzial": "dane",
       "do_czego": "comm (uutils coreutils 0.10.0): porównuje dwie POSORTOWANE listy i dzieli wiersze na trzy kolumny — tylko w pierwszej, tylko w drugiej, w obu; -12, -23, -13 zostawiają wybraną. Nieposortowane wejście daje błąd, więc najpierw sort.",
@@ -132,6 +139,7 @@
     },
     {
       "polecenie": "createdb",
+      "id": "danaco-id-0114",
       "sciezka": "/danaco/programy/bin/createdb",
       "dzial": "dane",
       "do_czego": "createdb (PostgreSQL 18.6): zakłada bazę w działającym klastrze bez wchodzenia w psql — właściciel (-O), szablon (-T), kodowanie i kolacja ICU (--locale-provider=icu --icu-locale=pl-PL z -T template0).",
@@ -151,6 +159,7 @@
     },
     {
       "polecenie": "createuser",
+      "id": "danaco-id-0115",
       "sciezka": "/danaco/programy/bin/createuser",
       "dzial": "dane",
       "do_czego": "createuser (PostgreSQL 18.6): zakłada rolę (użytkownika) bazy bez pisania SQL — logowanie, hasło (-P), prawo tworzenia baz (-d), członkostwo w roli (-g); domyślnie bez uprawnień superużytkownika.",
@@ -170,6 +179,7 @@
     },
     {
       "polecenie": "crwl",
+      "id": "danaco-id-0116",
       "sciezka": "/danaco/programy/bin/crwl",
       "dzial": "dane",
       "do_czego": "Crawl4AI 0.9.4: pobiera stronę WWW (także renderowaną JavaScriptem) w bezgłowym Chromium i zamienia ją na czysty Markdown dla modeli językowych; stan w /danaco/cache/konta/<konto>/crawl4ai.",
@@ -188,6 +198,7 @@
     },
     {
       "polecenie": "csplit",
+      "id": "danaco-id-0117",
       "sciezka": "/danaco/programy/bin/csplit",
       "dzial": "dane",
       "do_czego": "csplit (uutils coreutils 0.10.0): dzieli plik na części według wzorca wiersza (np. każdy „Rozdział”) albo numerów wierszy; '{*}' powtarza wzorzec do końca pliku, -z pomija puste części, -f i -b ustalają nazwy plików.",
@@ -206,6 +217,7 @@
     },
     {
       "polecenie": "csv2rdf",
+      "id": "danaco-id-0118",
       "sciezka": "/danaco/programy/bin/csv2rdf",
       "dzial": "dane",
       "do_czego": "csv2rdf (rdflib 7.6, środowisko dzwiek/glos): zamienia CSV na trójki RDF (N-Triples) – wiersz to zasób pod adresem bazowym -b, kolumna to właściwość -p, -c dodaje klasę. Opcja -i (URI z kolumny) i konwersja uri() kończą się błędem TypeError.",
@@ -223,6 +235,7 @@
     },
     {
       "polecenie": "csvw2datasette",
+      "id": "danaco-id-0119",
       "sciezka": "/danaco/programy/bin/csvw2datasette",
       "dzial": "dane",
       "do_czego": "csvw2datasette (csvw 4.1, środowisko dzwiek/glos): zamienia tabele CSV opisane metadanymi CSVW na bazę SQLite datasette.db z plikiem datasette-metadata.json do przeglądania w Datasette; katalog -o musi już istnieć.",
@@ -240,6 +253,7 @@
     },
     {
       "polecenie": "csvw2json",
+      "id": "danaco-id-0120",
       "sciezka": "/danaco/programy/bin/csvw2json",
       "dzial": "dane",
       "do_czego": "csvw2json (csvw 4.1, środowisko dzwiek/glos): konwertuje CSV z metadanymi CSVW (W3C) do JSON według rekomendacji csv2json – wiersze jako obiekty z typami kolumn; przyjmuje plik metadanych albo sam CSV, wynik na stdout.",
@@ -257,6 +271,7 @@
     },
     {
       "polecenie": "csvw2markdown",
+      "id": "danaco-id-0121",
       "sciezka": "/danaco/programy/bin/csvw2markdown",
       "dzial": "dane",
       "do_czego": "csvw2markdown (csvw 4.1, środowisko dzwiek/glos): tworzy opis zbioru danych w Markdown (tabele, kolumny, typy, opisy) z metadanych CSVW grupy tabel; metadane muszą mieć sekcję dialect – wynik csvwdescribe bez niej kończy się błędem.",
@@ -274,6 +289,7 @@
     },
     {
       "polecenie": "csvw2sqlite",
+      "id": "danaco-id-0122",
       "sciezka": "/danaco/programy/bin/csvw2sqlite",
       "dzial": "dane",
       "do_czego": "csvw2sqlite (csvw 4.1, środowisko dzwiek/glos): ładuje tabele CSV opisane metadanymi CSVW do nowej bazy SQLite z typami kolumn i kluczami obcymi; tabele wskazywane kluczami obcymi muszą mieć klucz główny.",
@@ -291,6 +307,7 @@
     },
     {
       "polecenie": "csvwdescribe",
+      "id": "danaco-id-0123",
       "sciezka": "/danaco/programy/bin/csvwdescribe",
       "dzial": "dane",
       "do_czego": "csvwdescribe (csvw 4.1, środowisko dzwiek/glos): rozpoznaje typy kolumn plików CSV i wypisuje podstawowe metadane CSVW (JSON, grupa tabel) na stdout – punkt wyjścia do walidacji i konwersji narzędziami csvw*.",
@@ -308,6 +325,7 @@
     },
     {
       "polecenie": "csvwvalidate",
+      "id": "danaco-id-0124",
       "sciezka": "/danaco/programy/bin/csvwvalidate",
       "dzial": "dane",
       "do_czego": "csvwvalidate (csvw 4.1, środowisko dzwiek/glos): sprawdza pliki CSV względem metadanych CSVW (W3C) – typy, wymagane pola, klucze główne i obce; wypisuje OK albo błędy, -l dopuszcza puste klucze obce.",
@@ -325,6 +343,7 @@
     },
     {
       "polecenie": "cut",
+      "id": "danaco-id-0125",
       "sciezka": "/danaco/programy/bin/cut",
       "dzial": "dane",
       "do_czego": "cut (uutils coreutils 0.10.0): wycina kolumny po separatorze (-d, -f), znakach (-c) albo bajtach (-b) z każdego wiersza; nie rozumie cudzysłowów CSV — do prawdziwego CSV qsv, mlr albo awk --csv.",
@@ -343,6 +362,7 @@
     },
     {
       "polecenie": "datasette",
+      "id": "danaco-id-0126",
       "sciezka": "/danaco/programy/bin/datasette",
       "dzial": "dane",
       "do_czego": "Datasette 0.65.5: publikuje bazę SQLite jako przeglądarkę danych w WWW z zapytaniami SQL i JSON API (domyślnie 127.0.0.1:8001).",
@@ -361,6 +381,7 @@
     },
     {
       "polecenie": "dbmate",
+      "id": "danaco-id-0127",
       "sciezka": "/danaco/programy/bin/dbmate",
       "dzial": "dane",
       "do_czego": "dbmate 2.36: migracje schematu baz SQL (PostgreSQL, MySQL/MariaDB, SQLite, ClickHouse) z plików up/down, niezależne od języka; adres z DATABASE_URL, zrzut schematu w db/schema.sql.",
@@ -379,6 +400,7 @@
     },
     {
       "polecenie": "dropdb",
+      "id": "danaco-id-0128",
       "sciezka": "/danaco/programy/bin/dropdb",
       "dzial": "dane",
       "do_czego": "dropdb (PostgreSQL 18.6): nieodwracalnie usuwa bazę z klastra (DROP DATABASE); --if-exists bez błędu, gdy jej nie ma, -f najpierw rozłącza aktywne sesje. Przed usunięciem zrób kopię pg_dump.",
@@ -398,6 +420,7 @@
     },
     {
       "polecenie": "dropuser",
+      "id": "danaco-id-0129",
       "sciezka": "/danaco/programy/bin/dropuser",
       "dzial": "dane",
       "do_czego": "dropuser (PostgreSQL 18.6): usuwa rolę (użytkownika) z klastra; odmówi, dopóki rola jest właścicielem obiektów albo ma uprawnienia — najpierw REASSIGN OWNED i DROP OWNED w psql.",
@@ -417,6 +440,7 @@
     },
     {
       "polecenie": "duckdb",
+      "id": "danaco-id-0130",
       "sciezka": "/danaco/programy/bin/duckdb",
       "dzial": "dane",
       "do_czego": "DuckDB 1.5.5: SQL bezpośrednio na plikach CSV, Parquet, JSON, Excel i bazach (SQLite, PostgreSQL) bez importu; rozszerzenia w XDG_CACHE_HOME/duckdb/extensions.",
@@ -435,6 +459,7 @@
     },
     {
       "polecenie": "evidence-nowy",
+      "id": "danaco-id-0131",
       "sciezka": "/danaco/programy/bin/evidence-nowy",
       "dzial": "dane",
       "do_czego": "Nowy projekt raportu Evidence: SQL i Markdown do statycznej strony z wykresami (CSV, DuckDB, PostgreSQL).",
@@ -454,6 +479,7 @@
     },
     {
       "polecenie": "expand",
+      "id": "danaco-id-0132",
       "sciezka": "/danaco/programy/bin/expand",
       "dzial": "dane",
       "do_czego": "expand (uutils coreutils 0.10.0): zamienia tabulatory na spacje z zadanym krokiem (-t 4) albo tylko we wcięciach na początku wiersza (-i); wyrównuje kolumny TSV i wcięcia kodu przed porównaniem.",
@@ -472,6 +498,7 @@
     },
     {
       "polecenie": "faker",
+      "id": "danaco-id-0133",
       "sciezka": "/danaco/programy/bin/faker",
       "dzial": "dane",
       "do_czego": "Faker 40.39 (środowisko python-dokumenty): generuje realistyczne dane testowe — imiona, adresy, firmy, e-maile, telefony, IBAN, a z -l pl_PL także NIP, PESEL i REGON; -r liczba, --seed powtarzalność, profile jako słowniki Pythona.",
@@ -490,6 +517,7 @@
     },
     {
       "polecenie": "filetype",
+      "id": "danaco-id-0134",
       "sciezka": "/danaco/programy/bin/filetype",
       "dzial": "dane",
       "do_czego": "filetype 1.2 (środowisko python-dokumenty): rozpoznaje typ pliku po sygnaturze bajtowej, nie po rozszerzeniu — obrazy, wideo, audio, archiwa, fonty, PDF; podaje rozszerzenie i typ MIME (-f PLIK…). Formatów tekstowych (CSV, JSON) nie rozpozna.",
@@ -508,6 +536,7 @@
     },
     {
       "polecenie": "frictionless",
+      "id": "danaco-id-0135",
       "sciezka": "/danaco/programy/bin/frictionless",
       "dzial": "dane",
       "do_czego": "Frictionless 5.19 (środowisko dzwiek/glos): opisuje, waliduje, wyciąga i konwertuje dane tabelaryczne (CSV, JSON i inne) według standardu Data Package – schemat typów, raport błędów walidacji w tabeli, konwersja formatów.",
@@ -526,6 +555,7 @@
     },
     {
       "polecenie": "gdalwarp",
+      "id": "danaco-id-0136",
       "sciezka": "/danaco/programy/bin/gdalwarp",
       "dzial": "dane",
       "do_czego": "gdalwarp (GDAL 3.12.2): reprojekcja, przycięcie do granicy (-cutline, -crop_to_cutline), zmiana rozdzielczości i mozaika rastrów (GeoTIFF, COG, ortofotomapy, NMT) z wyborem resamplingu (-r), np. do PL-1992 EPSG:2180. Wektory konwertuje ogr2ogr.",
@@ -545,6 +575,7 @@
     },
     {
       "polecenie": "glom",
+      "id": "danaco-id-0137",
       "sciezka": "/danaco/programy/bin/glom",
       "dzial": "dane",
       "do_czego": "glom (CLI biblioteki glom, środowisko semgrep): wyciąga i przebudowuje zagnieżdżony JSON jedną specyfikacją Pythona — ścieżki z kropkami, mapowanie list, nowe słowniki; --scalar wypisuje gołą wartość. Flagi przed specyfikacją; proste filtry szybciej w jq.",
@@ -563,6 +594,7 @@
     },
     {
       "polecenie": "graphhopper",
+      "id": "danaco-id-0138",
       "sciezka": "/danaco/programy/bin/graphhopper",
       "dzial": "dane",
       "do_czego": "GraphHopper 11: serwer trasowania na danych OpenStreetMap (.osm.pbf) — trasy, czasy przejazdu i instrukcje po polsku dla samochodu, pieszego i roweru; graf budowany poleceniem import.",
@@ -582,6 +614,7 @@
     },
     {
       "polecenie": "grep",
+      "id": "danaco-id-0139",
       "sciezka": "/danaco/programy/bin/grep",
       "dzial": "dane",
       "do_czego": "GNU grep 3.12: filtruje wiersze strumienia albo pliku po wzorcu — regex rozszerzony (-E), Perl (-P), stały tekst (-F); -c liczy, -o wycina samo dopasowanie, -v odwraca, -A/-B/-C dodają kontekst.",
@@ -601,6 +634,7 @@
     },
     {
       "polecenie": "gron",
+      "id": "danaco-id-0140",
       "sciezka": "/danaco/programy/bin/gron",
       "dzial": "dane",
       "do_czego": "gron 0.7.1: spłaszcza JSON do wierszy przypisań (json.a.b = 1), które można przeszukać grepem, i składa je z powrotem (--ungron); -s dla NDJSON.",
@@ -620,6 +654,7 @@
     },
     {
       "polecenie": "head",
+      "id": "danaco-id-0141",
       "sciezka": "/danaco/programy/bin/head",
       "dzial": "dane",
       "do_czego": "head (uutils coreutils 0.10.0): wypisuje początek pliku albo strumienia — N wierszy (-n 20), N bajtów (-c) albo wszystko poza ostatnimi N (-n -5); przycina długie wyjście, zanim trafi do kontekstu.",
@@ -638,6 +673,7 @@
     },
     {
       "polecenie": "hledger",
+      "id": "danaco-id-0142",
       "sciezka": "/danaco/programy/bin/hledger",
       "dzial": "dane",
       "do_czego": "Księgowość podwójnego zapisu w plikach tekstowych: import CSV, bilans, budżet.",
@@ -656,6 +692,7 @@
     },
     {
       "polecenie": "initdb",
+      "id": "danaco-id-0143",
       "sciezka": "/danaco/programy/bin/initdb",
       "dzial": "dane",
       "do_czego": "initdb (PostgreSQL 18.6): zakłada nowy klaster (katalog danych) dla projektu; sumy kontrolne stron domyślnie włączone. Polskie sortowanie: --locale-provider=icu --icu-locale=pl-PL albo locale pl_PL.UTF-8.",
@@ -679,6 +716,7 @@
     },
     {
       "polecenie": "isympy",
+      "id": "danaco-id-0144",
       "sciezka": "/danaco/programy/bin/isympy",
       "dzial": "dane",
       "do_czego": "isympy (SymPy 1.14, środowisko wiedza): konsola obliczeń symbolicznych z gotowymi symbolami x, y, z, t — równania, pochodne, całki, granice, upraszczanie, macierze; bez IPythona, polecenia przyjmuje ze stdin (-q -p no). Na tym serwerze kończy się kodem 1.",
@@ -697,6 +735,7 @@
     },
     {
       "polecenie": "join",
+      "id": "danaco-id-0145",
       "sciezka": "/danaco/programy/bin/join",
       "dzial": "dane",
       "do_czego": "join (uutils coreutils 0.10.0): łączy dwa pliki tekstowe po wspólnym polu jak SQL JOIN (-t separator, -1/-2 pole, -a lub -v wiersze bez pary); oba wejścia muszą być posortowane po kluczu. CSV z nagłówkiem wygodniej złączyć w qsv albo duckdb.",
@@ -715,6 +754,7 @@
     },
     {
       "polecenie": "jq",
+      "id": "danaco-id-0146",
       "sciezka": "/danaco/programy/bin/jq",
       "dzial": "dane",
       "do_czego": "jq 1.8.1: filtruje, przekształca i agreguje JSON własnym językiem zapytań — wybór pól, select, map, group_by, eksport do CSV/TSV (@csv, @tsv), kod wyjścia z wyniku (-e), zmienne --arg. YAML, XML i TOML obsługuje yq.",
@@ -734,6 +774,7 @@
     },
     {
       "polecenie": "jupyter",
+      "id": "danaco-id-0147",
       "sciezka": "/danaco/programy/bin/jupyter",
       "dzial": "dane",
       "do_czego": "Jupyter ze środowiska notatniki (nbconvert 7.17, JupyterLab 4.6): wykonuje notatnik bez okna (jupyter execute, nbconvert --execute) i konwertuje .ipynb do HTML, Markdown albo skryptu .py. PDF i webpdf nie działają (brak xelatex i Playwright); jądro python3 nie ma pandas.",
@@ -758,6 +799,7 @@
     },
     {
       "polecenie": "mariadb",
+      "id": "danaco-id-0148",
       "sciezka": "/danaco/programy/bin/mariadb",
       "dzial": "dane",
       "do_czego": "Klient MariaDB 11.8.6 (zgodny z MySQL): zapytania i skrypty SQL (-e, < plik.sql) do baz WordPress/WooCommerce, PrestaShop, Frappe; obok mariadb-dump i mariadb-admin. Usługa systemowa wyłączona (włącza Operator) — do testów własna instancja mariadb-install-db + mariadbd.",
@@ -778,6 +820,7 @@
     },
     {
       "polecenie": "marimo",
+      "id": "danaco-id-0149",
       "sciezka": "/danaco/programy/bin/marimo",
       "dzial": "dane",
       "do_czego": "marimo 0.25: reaktywne notatniki Pythona zapisane jako zwykłe pliki .py — eksport do HTML, Markdown i skryptu (marimo export), uruchomienie jako aplikacja WWW (marimo run); eksport wykonuje kod.",
@@ -797,6 +840,7 @@
     },
     {
       "polecenie": "meilisearch",
+      "id": "danaco-id-0150",
       "sciezka": "/danaco/programy/bin/meilisearch",
       "dzial": "dane",
       "do_czego": "Meilisearch 1.54: wyszukiwarka pełnotekstowa sterowana REST API (JSON) — tolerancja literówek, filtry, facety, synonimy, wyszukiwanie hybrydowe z wektorami. Na tym serwerze instancja per projekt (własny --db-path, port na 127.0.0.1, master key), bez stałej usługi.",
@@ -816,6 +860,7 @@
     },
     {
       "polecenie": "metabase",
+      "id": "danaco-id-0151",
       "sciezka": "/danaco/programy/bin/metabase",
       "dzial": "dane",
       "do_czego": "Metabase OSS 0.63: BI dla klientów — pytania do baz bez SQL, pulpity i osadzanie wykresów; baza aplikacji H2 i plugins/ w bieżącym katalogu.",
@@ -835,6 +880,7 @@
     },
     {
       "polecenie": "mlr",
+      "id": "danaco-id-0152",
       "sciezka": "/danaco/programy/bin/mlr",
       "dzial": "dane",
       "do_czego": "Przekształca CSV, TSV i JSON rekordami: filtr, nowe pola, statystyki, złączenia.",
@@ -853,6 +899,7 @@
     },
     {
       "polecenie": "nl",
+      "id": "danaco-id-0153",
       "sciezka": "/danaco/programy/bin/nl",
       "dzial": "dane",
       "do_czego": "nl (uutils coreutils 0.10.0): numeruje wiersze pliku z formatowaniem — także puste (-b a), szerokość numeru (-w) i separator (-s); do cytowania fragmentów pliku z numerami wierszy.",
@@ -871,6 +918,7 @@
     },
     {
       "polecenie": "normalizer",
+      "id": "danaco-id-0154",
       "sciezka": "/danaco/programy/bin/normalizer",
       "dzial": "dane",
       "do_czego": "normalizer (charset-normalizer 3.5.1, środowisko wiedza): wykrywa kodowanie pliku tekstowego — raport JSON albo sama nazwa (-m); -n zapisuje kopię w UTF-8. Na polskim ISO-8859-2 myli się (iso8859_10, cp1252), a -n zapisuje wtedy zepsute litery — potwierdzaj chardetect.",
@@ -889,6 +937,7 @@
     },
     {
       "polecenie": "numfmt",
+      "id": "danaco-id-0155",
       "sciezka": "/danaco/programy/bin/numfmt",
       "dzial": "dane",
       "do_czego": "numfmt (uutils coreutils 0.10.0): zamienia liczby na jednostki czytelne (--to=iec, --to=si) i odwrotnie (--from), grupuje tysiące (--grouping), także w wybranym polu (--field). Pod locale pl_PL wynik i wejście mają przecinek (1,5M); LC_ALL=C daje kropkę.",
@@ -907,6 +956,7 @@
     },
     {
       "polecenie": "observable",
+      "id": "danaco-id-0156",
       "sciezka": "/danaco/programy/bin/observable",
       "dzial": "dane",
       "do_czego": "Statyczne raporty i pulpity danych z Markdown i JavaScript (Observable Plot, D3, DuckDB).",
@@ -925,6 +975,7 @@
     },
     {
       "polecenie": "ogr2ogr",
+      "id": "danaco-id-0157",
       "sciezka": "/danaco/programy/bin/ogr2ogr",
       "dzial": "dane",
       "do_czego": "GDAL/OGR 3.12.2: konwersje danych wektorowych SHP, GeoJSON, GPKG, KML, DXF i CSV z reprojekcją (np. EPSG:2180); do Shapefile z polskimi znakami -lco ENCODING=UTF-8.",
@@ -943,6 +994,7 @@
     },
     {
       "polecenie": "oid2name",
+      "id": "danaco-id-0158",
       "sciezka": "/danaco/programy/bin/oid2name",
       "dzial": "dane",
       "do_czego": "oid2name (PostgreSQL 18.6, contrib): tłumaczy OID-y i numery filenode z katalogu danych (base/<oid>/<filenode>) na nazwy baz, tabel i indeksów; łączy się z działającym serwerem.",
@@ -962,6 +1014,7 @@
     },
     {
       "polecenie": "osmium",
+      "id": "danaco-id-0159",
       "sciezka": "/danaco/programy/bin/osmium",
       "dzial": "dane",
       "do_czego": "osmium-tool 1.19: obróbka danych OpenStreetMap (.osm.pbf) — wycinki obszaru, filtry po tagach, łączenie plików i eksport do GeoJSON.",
@@ -981,6 +1034,7 @@
     },
     {
       "polecenie": "papermill",
+      "id": "danaco-id-0160",
       "sciezka": "/danaco/programy/bin/papermill",
       "dzial": "dane",
       "do_czego": "Uruchamia notatnik Jupyter z parametrami bez okna i zapisuje wynik jako nowy notatnik.",
@@ -999,6 +1053,7 @@
     },
     {
       "polecenie": "petl",
+      "id": "danaco-id-0161",
       "sciezka": "/danaco/programy/bin/petl",
       "dzial": "dane",
       "do_czego": "petl 1.7 (środowisko dzwiek/glos): ETL tabel z wiersza poleceń – wyrażenie Pythona z funkcjami petl (fromcsv, select, sort, join, tocsv), wynik jako tabela tekstowa; przekształcenia CSV bez pisania skryptu.",
@@ -1017,6 +1072,7 @@
     },
     {
       "polecenie": "pg_amcheck",
+      "id": "danaco-id-0162",
       "sciezka": "/danaco/programy/bin/pg_amcheck",
       "dzial": "dane",
       "do_czego": "pg_amcheck (PostgreSQL 18.6): wykrywa uszkodzenia stron tabel i indeksów B-tree przez rozszerzenie amcheck; baza bez niego jest pomijana — najpierw CREATE EXTENSION amcheck albo --install-missing.",
@@ -1036,6 +1092,7 @@
     },
     {
       "polecenie": "pg_archivecleanup",
+      "id": "danaco-id-0163",
       "sciezka": "/danaco/programy/bin/pg_archivecleanup",
       "dzial": "dane",
       "do_czego": "pg_archivecleanup (PostgreSQL 18.6): usuwa z archiwum WAL segmenty starsze niż wskazany plik WAL albo .backup; działa jako archive_cleanup_command repliki albo ręcznie, -n tylko wypisuje pliki do usunięcia.",
@@ -1055,6 +1112,7 @@
     },
     {
       "polecenie": "pg_basebackup",
+      "id": "danaco-id-0164",
       "sciezka": "/danaco/programy/bin/pg_basebackup",
       "dzial": "dane",
       "do_czego": "pg_basebackup (PostgreSQL 18.6): fizyczna kopia całego klastra z działającego serwera przez protokół replikacji (plain albo tar, z WAL i manifestem), także przyrostowa (-i); bez -c fast potrafi minutami czekać na checkpoint.",
@@ -1074,6 +1132,7 @@
     },
     {
       "polecenie": "pg_checksums",
+      "id": "danaco-id-0165",
       "sciezka": "/danaco/programy/bin/pg_checksums",
       "dzial": "dane",
       "do_czego": "pg_checksums (PostgreSQL 18.6): sprawdza (-c), włącza (-e) albo wyłącza (-d) sumy kontrolne stron danych zatrzymanego klastra; w wersji 18 initdb włącza je domyślnie, starsze klastry przełączysz offline.",
@@ -1093,6 +1152,7 @@
     },
     {
       "polecenie": "pg_combinebackup",
+      "id": "danaco-id-0166",
       "sciezka": "/danaco/programy/bin/pg_combinebackup",
       "dzial": "dane",
       "do_czego": "pg_combinebackup (PostgreSQL 18.6): składa pełną kopię z kopii bazowej i kolejnych przyrostowych (pg_basebackup -i, format plain) w nowy katalog gotowy do uruchomienia; katalogi podaje się od najstarszego, -n na sucho.",
@@ -1112,6 +1172,7 @@
     },
     {
       "polecenie": "pg_config",
+      "id": "danaco-id-0167",
       "sciezka": "/danaco/programy/bin/pg_config",
       "dzial": "dane",
       "do_czego": "pg_config (PostgreSQL 18.6): wypisuje ścieżki i flagi tej instalacji (bindir, sharedir, pkglibdir, pgxs, libdir). Brak tu nagłówków serwera i libpq-fe.h, więc kompilacja rozszerzeń C i sterowników ze źródeł się nie uda.",
@@ -1131,6 +1192,7 @@
     },
     {
       "polecenie": "pg_controldata",
+      "id": "danaco-id-0168",
       "sciezka": "/danaco/programy/bin/pg_controldata",
       "dzial": "dane",
       "do_czego": "pg_controldata (PostgreSQL 18.6): wypisuje plik kontrolny klastra — stan (in production, shut down), ostatni checkpoint i LSN, wersję katalogu, sumy kontrolne, rozmiar segmentu WAL; bez serwera, tylko odczyt.",
@@ -1150,6 +1212,7 @@
     },
     {
       "polecenie": "pg_createsubscriber",
+      "id": "danaco-id-0169",
       "sciezka": "/danaco/programy/bin/pg_createsubscriber",
       "dzial": "dane",
       "do_czego": "pg_createsubscriber (PostgreSQL 18.6): zamienia zatrzymaną replikę fizyczną (standby) w subskrybenta replikacji logicznej — tworzy publikacje, sloty i subskrypcje bez kopiowania danych; -n pokazuje plan bez zmian.",
@@ -1169,6 +1232,7 @@
     },
     {
       "polecenie": "pg_ctl",
+      "id": "danaco-id-0170",
       "sciezka": "/danaco/programy/bin/pg_ctl",
       "dzial": "dane",
       "do_czego": "pg_ctl (PostgreSQL 18.6): uruchamia, zatrzymuje, restartuje, przeładowuje i sprawdza serwer klastra z katalogu danych; na tym serwerze start z własnym portem i gniazdem (-o \"-p … -k …\"), po pracy stop -m fast.",
@@ -1189,6 +1253,7 @@
     },
     {
       "polecenie": "pg_dump",
+      "id": "danaco-id-0171",
       "sciezka": "/danaco/programy/bin/pg_dump",
       "dzial": "dane",
       "do_czego": "pg_dump (PostgreSQL 18.6): logiczny zrzut jednej bazy do skryptu SQL (-Fp) albo archiwum (-Fc, -Fd z -j) do odtworzenia przez pg_restore; bez ról — te zrzuca pg_dumpall -g.",
@@ -1207,6 +1272,7 @@
     },
     {
       "polecenie": "pg_dumpall",
+      "id": "danaco-id-0172",
       "sciezka": "/danaco/programy/bin/pg_dumpall",
       "dzial": "dane",
       "do_czego": "pg_dumpall (PostgreSQL 18.6): zrzuca cały klaster do jednego skryptu SQL — role, tablespace'y i wszystkie bazy; -g tylko obiekty globalne (role, uprawnienia) jako uzupełnienie pg_dump -Fc. Odtwarzanie: psql -f.",
@@ -1226,6 +1292,7 @@
     },
     {
       "polecenie": "pg_isready",
+      "id": "danaco-id-0173",
       "sciezka": "/danaco/programy/bin/pg_isready",
       "dzial": "dane",
       "do_czego": "pg_isready (PostgreSQL 18.6): sprawdza, czy serwer przyjmuje połączenia, bez logowania; kod wyjścia 0 przyjmuje, 1 odrzuca (np. w trakcie startu), 2 brak odpowiedzi, 3 błędne parametry — do skryptów i monitoringu.",
@@ -1245,6 +1312,7 @@
     },
     {
       "polecenie": "pg_receivewal",
+      "id": "danaco-id-0174",
       "sciezka": "/danaco/programy/bin/pg_receivewal",
       "dzial": "dane",
       "do_czego": "pg_receivewal (PostgreSQL 18.6): odbiera strumień WAL przez protokół replikacji i zapisuje segmenty do katalogu (ciągłe archiwum do odtwarzania na punkt w czasie), najlepiej przez slot (-S, raz --create-slot); działa do zatrzymania.",
@@ -1264,6 +1332,7 @@
     },
     {
       "polecenie": "pg_recvlogical",
+      "id": "danaco-id-0175",
       "sciezka": "/danaco/programy/bin/pg_recvlogical",
       "dzial": "dane",
       "do_czego": "pg_recvlogical (PostgreSQL 18.6): zakłada i usuwa sloty replikacji logicznej oraz strumieniuje zdekodowane zmiany (INSERT, UPDATE, DELETE) do pliku albo stdout; domyślna wtyczka test_decoding, wymaga wal_level=logical.",
@@ -1283,6 +1352,7 @@
     },
     {
       "polecenie": "pg_resetwal",
+      "id": "danaco-id-0176",
       "sciezka": "/danaco/programy/bin/pg_resetwal",
       "dzial": "dane",
       "do_czego": "pg_resetwal (PostgreSQL 18.6): ostateczność przy uszkodzonym klastrze — kasuje WAL i nadpisuje plik kontrolny, żeby serwer wstał; działa na zatrzymanym klastrze, grozi utratą i niespójnością danych. Najpierw kopia katalogu i -n.",
@@ -1302,6 +1372,7 @@
     },
     {
       "polecenie": "pg_restore",
+      "id": "danaco-id-0177",
       "sciezka": "/danaco/programy/bin/pg_restore",
       "dzial": "dane",
       "do_czego": "pg_restore (PostgreSQL 18.6): odtwarza bazę z archiwum pg_dump (-Fc, -Fd, -Ft) — całość albo wybrane tabele i schematy, równolegle (-j); -l wypisuje spis zawartości, -f - zamienia archiwum na SQL. Zrzuty w czystym SQL odtwarza psql.",
@@ -1322,6 +1393,7 @@
     },
     {
       "polecenie": "pg_rewind",
+      "id": "danaco-id-0178",
       "sciezka": "/danaco/programy/bin/pg_rewind",
       "dzial": "dane",
       "do_czego": "pg_rewind (PostgreSQL 18.6): cofa rozbieżny klaster (np. dawny primary po przełączeniu awaryjnym) do historii nowego primary, kopiując tylko zmienione bloki; wymaga zatrzymanego celu i wal_log_hints=on albo sum kontrolnych.",
@@ -1341,6 +1413,7 @@
     },
     {
       "polecenie": "pg_test_fsync",
+      "id": "danaco-id-0179",
       "sciezka": "/danaco/programy/bin/pg_test_fsync",
       "dzial": "dane",
       "do_czego": "pg_test_fsync (PostgreSQL 18.6): mierzy, ile synchronicznych zapisów na sekundę daje dysk dla każdej metody wal_sync_method; pisze plik testowy (-f) na badanym dysku, domyślnie 5 s na próbę, całość ponad minutę.",
@@ -1360,6 +1433,7 @@
     },
     {
       "polecenie": "pg_test_timing",
+      "id": "danaco-id-0180",
       "sciezka": "/danaco/programy/bin/pg_test_timing",
       "dzial": "dane",
       "do_czego": "pg_test_timing (PostgreSQL 18.6): mierzy narzut odczytu zegara systemowego i rozkład opóźnień; duży narzut zawyża czasy EXPLAIN ANALYZE i track_io_timing. Działa bez serwera, test trwa -d sekund.",
@@ -1379,6 +1453,7 @@
     },
     {
       "polecenie": "pg_upgrade",
+      "id": "danaco-id-0181",
       "sciezka": "/danaco/programy/bin/pg_upgrade",
       "dzial": "dane",
       "do_czego": "pg_upgrade (PostgreSQL 18.6): przenosi klaster ze starszej wersji głównej na 18 bez zrzutu (kopiowanie, -k twarde linki, --swap); wymaga binariów starej wersji (-b), których na tym serwerze nie ma — jest tylko 18. -c tylko sprawdza.",
@@ -1398,6 +1473,7 @@
     },
     {
       "polecenie": "pg_verifybackup",
+      "id": "danaco-id-0182",
       "sciezka": "/danaco/programy/bin/pg_verifybackup",
       "dzial": "dane",
       "do_czego": "pg_verifybackup (PostgreSQL 18.6): sprawdza kopię z pg_basebackup według jej backup_manifest — komplet plików, sumy kontrolne i dostępność potrzebnych WAL; formaty plain i tar (-F).",
@@ -1417,6 +1493,7 @@
     },
     {
       "polecenie": "pg_waldump",
+      "id": "danaco-id-0183",
       "sciezka": "/danaco/programy/bin/pg_waldump",
       "dzial": "dane",
       "do_czego": "pg_waldump (PostgreSQL 18.6): dekoduje pliki WAL do listy rekordów (transakcje, zmienione bloki, rozmiary) albo statystyk według typu (-z); czyta segmenty z dysku, działający serwer niepotrzebny.",
@@ -1436,6 +1513,7 @@
     },
     {
       "polecenie": "pg_walsummary",
+      "id": "danaco-id-0184",
       "sciezka": "/danaco/programy/bin/pg_walsummary",
       "dzial": "dane",
       "do_czego": "pg_walsummary (PostgreSQL 18.6): wypisuje zawartość plików podsumowań WAL (pg_wal/summaries, zbieranych przy summarize_wal=on) — które bloki których relacji się zmieniły; diagnostyka kopii przyrostowych.",
@@ -1455,6 +1533,7 @@
     },
     {
       "polecenie": "pgbadger",
+      "id": "danaco-id-0185",
       "sciezka": "/danaco/programy/bin/pgbadger",
       "dzial": "dane",
       "do_czego": "Raport HTML z dziennika PostgreSQL: najwolniejsze zapytania, polaczenia, blokady, pliki tymczasowe.",
@@ -1473,6 +1552,7 @@
     },
     {
       "polecenie": "pgbench",
+      "id": "danaco-id-0186",
       "sciezka": "/danaco/programy/bin/pgbench",
       "dzial": "dane",
       "do_czego": "pgbench (PostgreSQL 18.6): test obciążenia bazy — zakłada tabele TPC-B (-i -s skala) albo wykonuje własne skrypty SQL (-f), podaje TPS i opóźnienia; do porównań przed i po zmianie konfiguracji, na bazie testowej.",
@@ -1492,6 +1572,7 @@
     },
     {
       "polecenie": "pgcli",
+      "id": "danaco-id-0187",
       "sciezka": "/danaco/programy/bin/pgcli",
       "dzial": "dane",
       "do_czego": "Konsola PostgreSQL z podpowiedziami nazw tabel i kolumn oraz kolorowaniem skladni.",
@@ -1510,6 +1591,7 @@
     },
     {
       "polecenie": "photon",
+      "id": "danaco-id-0188",
       "sciezka": "/danaco/programy/bin/photon",
       "dzial": "dane",
       "do_czego": "Geokoder OSM: adresy na współrzędne i odwrotnie, podpowiedzi z literówkami.",
@@ -1529,6 +1611,7 @@
     },
     {
       "polecenie": "planetiler",
+      "id": "danaco-id-0189",
       "sciezka": "/danaco/programy/bin/planetiler",
       "dzial": "dane",
       "do_czego": "Kafelki wektorowe PMTiles/MBTiles z danych OSM: wlasne mapy na strony bez dostawcy map.",
@@ -1548,6 +1631,7 @@
     },
     {
       "polecenie": "pmtiles",
+      "id": "danaco-id-0190",
       "sciezka": "/danaco/programy/bin/pmtiles",
       "dzial": "dane",
       "do_czego": "Archiwa kafelkow PMTiles: metadane, wycinanie regionu, konwersja z MBTiles, serwer lokalny.",
@@ -1567,6 +1651,7 @@
     },
     {
       "polecenie": "postgres",
+      "id": "danaco-id-0191",
       "sciezka": "/danaco/programy/bin/postgres",
       "dzial": "dane",
       "do_czego": "Serwer PostgreSQL 18.6; na tym serwerze klaster per projekt (initdb w katalogu projektu, własny port i gniazdo, start przez pg_ctl). pgvector 0.8.1 i PostGIS 3.6.2 włączają extension_control_path i dynamic_library_path w postgresql.conf klastra (README /danaco/programy/serwery/pgvector).",
@@ -1587,6 +1672,7 @@
     },
     {
       "polecenie": "postgrest",
+      "id": "danaco-id-0192",
       "sciezka": "/danaco/programy/bin/postgrest",
       "dzial": "dane",
       "do_czego": "REST API ze schematu PostgreSQL (filtry, wybor kolumn, role bazy); usluga na zadanie per projekt.",
@@ -1605,6 +1691,7 @@
     },
     {
       "polecenie": "printf",
+      "id": "danaco-id-0193",
       "sciezka": "/danaco/programy/bin/printf",
       "dzial": "dane",
       "do_czego": "printf (uutils coreutils 0.10.0), /usr/bin/printf: formatuje tekst i liczby według wzorca (%s, %5d, %.2f, %x) przewidywalniej niż echo. Wbudowany printf basha pod locale pl_PL psuje liczby z kropką (3,00 i błąd) — do liczb wołaj /usr/bin/printf.",
@@ -1623,6 +1710,7 @@
     },
     {
       "polecenie": "psql",
+      "id": "danaco-id-0194",
       "sciezka": "/danaco/programy/bin/psql",
       "dzial": "dane",
       "do_czego": "psql (PostgreSQL 18.6): standardowa konsola SQL do skryptów — zapytania -c, pliki -f w jednej transakcji (-1), wynik --csv/-A/-t, import i eksport CSV przez \\copy. W bazie klastra z extension_control_path włączysz pgvector 0.8.1 i PostGIS 3.6.2 (CREATE EXTENSION).",
@@ -1643,6 +1731,7 @@
     },
     {
       "polecenie": "pwiz",
+      "id": "danaco-id-0195",
       "sciezka": "/danaco/programy/bin/pwiz",
       "dzial": "dane",
       "do_czego": "pwiz (peewee): generuje kod modeli ORM Peewee z istniejącej bazy SQLite (tabele, typy, klucze obce); -e sqlite. PostgreSQL i MySQL wymagają sterowników psycopg2 i pymysql, których w środowisku brak.",
@@ -1661,6 +1750,7 @@
     },
     {
       "polecenie": "pwmigrate",
+      "id": "danaco-id-0196",
       "sciezka": "/danaco/programy/bin/pwmigrate",
       "dzial": "dane",
       "do_czego": "pwmigrate (peewee, środowisko narzedzia): migracje schematu bazy dla Peewee — create (szkielet), generate (z różnicy modeli), up, down (tylko ostatnia), status, fake, diff; baza jako plik SQLite, URL (postgres:///sklep) albo ścieżka do obiektu Database.",
@@ -1679,6 +1769,7 @@
     },
     {
       "polecenie": "python-analiza",
+      "id": "danaco-id-0197",
       "sciezka": "/danaco/programy/bin/python-analiza",
       "dzial": "dane",
       "do_czego": "Python 3.13 środowiska analiza: data_profiling 4.20 (fg-data-profiling, następca wycofywanego ydata-profiling 4.18) do raportu HTML o zbiorze — rozkłady, braki, korelacje; Streamlit 1.64, pandas 2.3, statsmodels, seaborn, altair, scipy, phik.",
@@ -1698,6 +1789,7 @@
     },
     {
       "polecenie": "python-dane",
+      "id": "danaco-id-0198",
       "sciezka": "/danaco/programy/bin/python-dane",
       "dzial": "dane",
       "do_czego": "Python 3.13 środowiska dane: pandas 3.0, polars 1.44, duckdb 1.5 (SQL na CSV, Parquet i ramkach), pyarrow 25 (Parquet), openpyxl (Excel), matplotlib 3.11, scipy 1.18 — analiza tabel w skrypcie; bez Jupytera i seaborn.",
@@ -1717,6 +1809,7 @@
     },
     {
       "polecenie": "python-geo",
+      "id": "danaco-id-0199",
       "sciezka": "/danaco/programy/bin/python-geo",
       "dzial": "dane",
       "do_czego": "Python 3.13 środowiska geo: geopandas 1.1, shapely 2.1, pyogrio, rasterio 1.5, pyproj 3.8 (PL-1992 EPSG:2180), folium 0.20 (mapy HTML), geopy, osmnx 2.1 i contextily 1.7 — te dwa pobierają dane z internetu (OSM, podkłady mapowe).",
@@ -1737,6 +1830,7 @@
     },
     {
       "polecenie": "python-notatniki",
+      "id": "danaco-id-0200",
       "sciezka": "/danaco/programy/bin/python-notatniki",
       "dzial": "dane",
       "do_czego": "Python 3.13 środowiska notatniki: JupyterLab 4.6, nbconvert 7.17, papermill 2.7, ipykernel 7.3 — wykonanie i konwersja .ipynb bez okna. Jedyne jądro python3 to ten Python, bez pandas: notatnik z pandas nie wykona się bez jądra z innego środowiska (instaluje Operator).",
@@ -1756,6 +1850,7 @@
     },
     {
       "polecenie": "python-przegladarka",
+      "id": "danaco-id-0201",
       "sciezka": "/danaco/programy/bin/python-przegladarka",
       "dzial": "dane",
       "do_czego": "Python 3.13 środowiska przegladarka: Scrapy 2.19 ze scrapy-playwright, Crawl4AI 0.9.4, Playwright 1.63 (Chromium z /danaco/programy/web/playwright), Protego (robots.txt), lxml, parsel; ponadto uiautomator2 3.7 (Android przez adb) i ansible-core 2.21.",
@@ -1776,6 +1871,7 @@
     },
     {
       "polecenie": "qdrant",
+      "id": "danaco-id-0202",
       "sciezka": "/danaco/programy/bin/qdrant",
       "dzial": "dane",
       "do_czego": "Qdrant 1.19.1: wektorowa baza danych do wyszukiwania semantycznego i RAG — kolekcje embeddingów z payloadem, filtry, snapshoty; REST (domyślnie 6333) i gRPC (6334). Instancja per projekt z własnym plikiem config (storage_path, porty, host 127.0.0.1), nie stała usługa.",
@@ -1795,6 +1891,7 @@
     },
     {
       "polecenie": "qgis_process",
+      "id": "danaco-id-0203",
       "sciezka": "/danaco/programy/bin/qgis_process",
       "dzial": "dane",
       "do_czego": "Algorytmy QGIS, GDAL i GRASS bez okna: bufory, centroidy, przeciecia, reprojekcja, rastry.",
@@ -1814,6 +1911,7 @@
     },
     {
       "polecenie": "qsv",
+      "id": "danaco-id-0204",
       "sciezka": "/danaco/programy/bin/qsv",
       "dzial": "dane",
       "do_czego": "Szybkie operacje na CSV: statystyki, czestosci, filtry, laczenie, SQL (Polars), walidacja.",
@@ -1833,6 +1931,7 @@
     },
     {
       "polecenie": "rdf2dot",
+      "id": "danaco-id-0205",
       "sciezka": "/danaco/programy/bin/rdf2dot",
       "dzial": "dane",
       "do_czego": "rdf2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje graf RDF (Turtle, N-Triples, RDF/XML, JSON-LD) jako diagram DOT do renderu Graphvizem (dot); czyta pliki albo stdin. Format wejścia podaj -f.",
@@ -1850,6 +1949,7 @@
     },
     {
       "polecenie": "rdfgraphisomorphism",
+      "id": "danaco-id-0206",
       "sciezka": "/danaco/programy/bin/rdfgraphisomorphism",
       "dzial": "dane",
       "do_czego": "Sprawdza, czy pliki RDF (xml, n3, nt, trix) opisują ten sam graf niezależnie od kolejności trójek i węzłów pustych; kod 0 = takie same, 1 = różne. Nakładka na rdflib.compare.isomorphic (polecenie z rdflib 7.6 kończyło się TypeError).",
@@ -1867,6 +1967,7 @@
     },
     {
       "polecenie": "rdfpipe",
+      "id": "danaco-id-0207",
       "sciezka": "/danaco/programy/bin/rdfpipe",
       "dzial": "dane",
       "do_czego": "rdfpipe (rdflib 7.6, środowisko dzwiek/glos): parsuje RDF i zapisuje w innym formacie – Turtle, N-Triples, N-Quads, RDF/XML, JSON-LD, TriG, TriX, HexT; --no-out tylko sprawdza poprawność pliku.",
@@ -1884,6 +1985,7 @@
     },
     {
       "polecenie": "rdfs2dot",
+      "id": "danaco-id-0208",
       "sciezka": "/danaco/programy/bin/rdfs2dot",
       "dzial": "dane",
       "do_czego": "rdfs2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje schemat RDFS/OWL (klasy, podklasy, właściwości z dziedziną i zakresem) jako diagram DOT dla Graphviza; czyta pliki albo stdin, format wejścia -f.",
@@ -1901,6 +2003,7 @@
     },
     {
       "polecenie": "reindexdb",
+      "id": "danaco-id-0209",
       "sciezka": "/danaco/programy/bin/reindexdb",
       "dzial": "dane",
       "do_czego": "reindexdb (PostgreSQL 18.6): przebudowuje indeksy bazy, schematu, tabeli albo pojedynczego indeksu; --concurrently bez blokowania zapisów, -j równolegle. Na rozdęte (bloat) albo uszkodzone indeksy.",
@@ -1920,6 +2023,7 @@
     },
     {
       "polecenie": "rev",
+      "id": "danaco-id-0210",
       "sciezka": "/danaco/programy/bin/rev",
       "dzial": "dane",
       "do_czego": "rev (util-linux 2.41.3): odwraca kolejność znaków w każdym wierszu, także polskich liter; z cut daje ostatnie pole, gdy liczba pól jest zmienna (rev | cut -d. -f1 | rev).",
@@ -1938,6 +2042,7 @@
     },
     {
       "polecenie": "Rscript",
+      "id": "danaco-id-0106",
       "sciezka": "/danaco/programy/bin/Rscript",
       "dzial": "dane",
       "do_czego": "Rscript (R 4.5.2): uruchamia skrypty i wyrażenia R (-e) bez okna — statystyka opisowa, testy, regresja (lm, glm, arima z pakietu stats), wykresy do PNG albo PDF. Są tylko pakiety bazowe (bez tidyverse, MASS, rmarkdown); inne: install.packages(lib='katalog projektu').",
@@ -1965,6 +2070,7 @@
     },
     {
       "polecenie": "scrapy",
+      "id": "danaco-id-0211",
       "sciezka": "/danaco/programy/bin/scrapy",
       "dzial": "dane",
       "do_czego": "Scrapy: pajak i ekstrakcja danych z wielu podstron serwisu do JSON/CSV.",
@@ -1984,6 +2090,7 @@
     },
     {
       "polecenie": "sed",
+      "id": "danaco-id-0212",
       "sciezka": "/danaco/programy/bin/sed",
       "dzial": "dane",
       "do_czego": "GNU sed 4.9: edytuje strumień wiersz po wierszu — podmiany regex (s///, -E), usuwanie i wybór zakresów wierszy (-n '10,20p'); \\U i \\L zmieniają wielkość liter, także polskich. Do podmian w plikach projektu wygodniejszy sd.",
@@ -2004,6 +2111,7 @@
     },
     {
       "polecenie": "seq",
+      "id": "danaco-id-0213",
       "sciezka": "/danaco/programy/bin/seq",
       "dzial": "dane",
       "do_czego": "seq (uutils coreutils 0.10.0): generuje ciąg liczb od–krok–do, także ułamkowy (seq 0 0.5 2, zawsze z kropką), z zerami wiodącymi (-w) albo z własnym separatorem (-s); do pętli, nazw plików i danych testowych.",
@@ -2022,6 +2130,7 @@
     },
     {
       "polecenie": "shuf",
+      "id": "danaco-id-0214",
       "sciezka": "/danaco/programy/bin/shuf",
       "dzial": "dane",
       "do_czego": "shuf (uutils coreutils 0.10.0): losowo miesza wiersze albo wybiera N losowych (-n), także z zakresu liczb (-i 1-100) i ze zwracaniem (-r); próbka do kontroli jakości albo testów.",
@@ -2040,6 +2149,7 @@
     },
     {
       "polecenie": "sort",
+      "id": "danaco-id-0215",
       "sciezka": "/danaco/programy/bin/sort",
       "dzial": "dane",
       "do_czego": "sort (uutils coreutils 0.10.0): sortuje wiersze — po kolumnie (-t, -k), liczbowo (-n), rozmiarach z jednostkami (-h), wersjach (-V), malejąco (-r), bez powtórzeń (-u); pod locale pl_PL w polskim porządku alfabetu (Ł po L, Ż na końcu).",
@@ -2058,6 +2168,7 @@
     },
     {
       "polecenie": "sparqlquery",
+      "id": "danaco-id-0216",
       "sciezka": "/danaco/programy/bin/sparqlquery",
       "dzial": "dane",
       "do_czego": "sparqlquery (rdflib 7.6, środowisko dzwiek/glos): zapytania SPARQL (SELECT, ASK, CONSTRUCT, DESCRIBE) do lokalnych plików RDF, stdin albo zdalnych endpointów SPARQL; wynik JSON, CSV, XML albo Turtle.",
@@ -2075,6 +2186,7 @@
     },
     {
       "polecenie": "split",
+      "id": "danaco-id-0217",
       "sciezka": "/danaco/programy/bin/split",
       "dzial": "dane",
       "do_czego": "split (uutils coreutils 0.10.0): tnie duży plik na części po N wierszy (-l), bajtów (-b 100M) albo na N równych kawałków (-n); -d numeruje sufiksy, --additional-suffix dodaje rozszerzenie. Nagłówka CSV w częściach nie powtarza.",
@@ -2093,6 +2205,7 @@
     },
     {
       "polecenie": "sqlite-utils",
+      "id": "danaco-id-0218",
       "sciezka": "/danaco/programy/bin/sqlite-utils",
       "dzial": "dane",
       "do_czego": "Import CSV/JSON do SQLite, zapytania, transformacje tabel i indeksy pelnotekstowe.",
@@ -2111,6 +2224,7 @@
     },
     {
       "polecenie": "sqlite3",
+      "id": "danaco-id-0219",
       "sciezka": "/danaco/programy/bin/sqlite3",
       "dzial": "dane",
       "do_czego": "SQLite 3.53.4: baza w jednym pliku bez serwera — zapytania SQL, import CSV (.import --csv), wynik -json, -csv albo -markdown, FTS5, funkcje JSON, tryb -readonly. Do SQL wprost na plikach CSV i Parquet lepszy duckdb, do bazy wielu klientów PostgreSQL.",
@@ -2130,6 +2244,7 @@
     },
     {
       "polecenie": "streamlit",
+      "id": "danaco-id-0220",
       "sciezka": "/danaco/programy/bin/streamlit",
       "dzial": "dane",
       "do_czego": "Uruchamia aplikacje danych w Pythonie (formularze, wykresy) w przeglądarce.",
@@ -2148,6 +2263,7 @@
     },
     {
       "polecenie": "tabulate",
+      "id": "danaco-id-0221",
       "sciezka": "/danaco/programy/bin/tabulate",
       "dzial": "dane",
       "do_czego": "tabulate 0.10 (środowisko dzwiek/glos): drukuje dane tabelaryczne (CSV, TSV, kolumny rozdzielone spacjami) jako czytelną tabelę tekstową – Markdown (pipe), grid, RST, HTML, LaTeX, MediaWiki; -1 bierze nagłówek z pierwszego wiersza.",
@@ -2166,6 +2282,7 @@
     },
     {
       "polecenie": "tac",
+      "id": "danaco-id-0222",
       "sciezka": "/danaco/programy/bin/tac",
       "dzial": "dane",
       "do_czego": "tac (uutils coreutils 0.10.0): wypisuje wiersze od ostatniego do pierwszego — najnowsze wpisy logu na górze; -s dzieli rekordy własnym separatorem zamiast końca wiersza.",
@@ -2184,6 +2301,7 @@
     },
     {
       "polecenie": "tail",
+      "id": "danaco-id-0223",
       "sciezka": "/danaco/programy/bin/tail",
       "dzial": "dane",
       "do_czego": "tail (uutils coreutils 0.10.0): wypisuje koniec pliku albo strumienia (-n 50), od wiersza N do końca (-n +2, np. bez nagłówka CSV) albo śledzi dopisywane wiersze (-f, -F także po rotacji logu).",
@@ -2202,6 +2320,7 @@
     },
     {
       "polecenie": "tee",
+      "id": "danaco-id-0224",
       "sciezka": "/danaco/programy/bin/tee",
       "dzial": "dane",
       "do_czego": "tee (uutils coreutils 0.10): kopiuje strumień jednocześnie dalej w potoku i do pliku; -a dopisuje zamiast nadpisywać - zapis logu polecenia z równoczesnym podglądem na ekranie.",
@@ -2220,6 +2339,7 @@
     },
     {
       "polecenie": "tippecanoe",
+      "id": "danaco-id-0225",
       "sciezka": "/danaco/programy/bin/tippecanoe",
       "dzial": "dane",
       "do_czego": "Kafelki wektorowe z GeoJSON z upraszczaniem (PMTiles/MBTiles) - duze warstwy na mape.",
@@ -2245,6 +2365,7 @@
     },
     {
       "polecenie": "tr",
+      "id": "danaco-id-0226",
       "sciezka": "/danaco/programy/bin/tr",
       "dzial": "dane",
       "do_czego": "tr (uutils coreutils 0.10): zamienia, usuwa (-d) albo ściska (-s) pojedyncze znaki — CRLF na LF, separatory; działa bajtowo: polskie litery w zbiorach znaków psują UTF-8, a a-z ich nie obejmuje.",
@@ -2263,6 +2384,7 @@
     },
     {
       "polecenie": "trafilatura",
+      "id": "danaco-id-0227",
       "sciezka": "/danaco/programy/bin/trafilatura",
       "dzial": "dane",
       "do_czego": "Trafilatura: glowna tresc strony (bez menu i stopek) do Markdown/JSON z metadanymi; takze adresy z map witryny.",
@@ -2281,6 +2403,7 @@
     },
     {
       "polecenie": "typesense-server",
+      "id": "danaco-id-0228",
       "sciezka": "/danaco/programy/bin/typesense-server",
       "dzial": "dane",
       "do_czego": "Wyszukiwarka pelnotekstowa (literowki, facety, wektory) dla sklepow i witryn; usluga na zadanie.",
@@ -2299,6 +2422,7 @@
     },
     {
       "polecenie": "unexpand",
+      "id": "danaco-id-0229",
       "sciezka": "/danaco/programy/bin/unexpand",
       "dzial": "dane",
       "do_czego": "unexpand (uutils coreutils 0.10.0): zamienia ciągi spacji na tabulatory — domyślnie tylko we wcięciach na początku wiersza, -a wszędzie, -t ustala krok; odwrotność expand, np. dla Makefile i kodu Go.",
@@ -2317,6 +2441,7 @@
     },
     {
       "polecenie": "uniq",
+      "id": "danaco-id-0230",
       "sciezka": "/danaco/programy/bin/uniq",
       "dzial": "dane",
       "do_czego": "uniq (uutils coreutils 0.10.0): scala powtórzone SĄSIEDNIE wiersze, dlatego zwykle stoi po sort; -c zlicza wystąpienia, -d zostawia tylko duplikaty, -u tylko unikaty, -i ignoruje wielkość liter.",
@@ -2335,6 +2460,7 @@
     },
     {
       "polecenie": "usql",
+      "id": "danaco-id-0231",
       "sciezka": "/danaco/programy/bin/usql",
       "dzial": "dane",
       "do_czego": "Jeden klient SQL dla PostgreSQL, MySQL/MariaDB, SQLite, SQL Server, Oracle, ClickHouse, DuckDB.",
@@ -2353,6 +2479,7 @@
     },
     {
       "polecenie": "vacuumdb",
+      "id": "danaco-id-0232",
       "sciezka": "/danaco/programy/bin/vacuumdb",
       "dzial": "dane",
       "do_czego": "vacuumdb (PostgreSQL 18.6): VACUUM i ANALYZE z wiersza poleceń — czyści martwe wiersze i odświeża statystyki planisty jednej bazy albo wszystkich (-a), równolegle (-j); tryby --analyze-only, --analyze-in-stages, --missing-stats-only.",
@@ -2372,6 +2499,7 @@
     },
     {
       "polecenie": "vacuumlo",
+      "id": "danaco-id-0233",
       "sciezka": "/danaco/programy/bin/vacuumlo",
       "dzial": "dane",
       "do_czego": "vacuumlo (PostgreSQL 18.6, contrib): usuwa osierocone duże obiekty (large objects w pg_largeobject), na które nie wskazuje żadna kolumna typu oid ani lo; -n tylko pokazuje, co by usunął.",
@@ -2391,6 +2519,7 @@
     },
     {
       "polecenie": "valkey-benchmark",
+      "id": "danaco-id-0234",
       "sciezka": "/danaco/programy/bin/valkey-benchmark",
       "dzial": "dane",
       "do_czego": "valkey-benchmark 9.1.2: test wydajności serwera Valkey/Redis — wielu klientów (-c), liczba żądań (-n) albo czas (--duration), wybrane testy (-t set,get), potoki (-P), wynik req/s (-q) albo CSV; uruchamiaj na własnej instancji testowej.",
@@ -2410,6 +2539,7 @@
     },
     {
       "polecenie": "valkey-cli",
+      "id": "danaco-id-0235",
       "sciezka": "/danaco/programy/bin/valkey-cli",
       "dzial": "dane",
       "do_czego": "valkey-cli 9.1.2: klient Valkey i Redis — pojedyncze polecenia (GET, SET, HGETALL, TTL), przegląd kluczy --scan --pattern, statystyki --stat, --bigkeys, wynik --json albo --csv; łączy się przez -h/-p, gniazdo -s albo URI -u valkey://.",
@@ -2429,6 +2559,7 @@
     },
     {
       "polecenie": "valkey-server",
+      "id": "danaco-id-0236",
       "sciezka": "/danaco/programy/bin/valkey-server",
       "dzial": "dane",
       "do_czego": "Valkey 9.1.2 (zgodny z Redis): serwer klucz-wartość w pamięci — cache, sesje, kolejki zadań, liczniki, rankingi, pub/sub. Instancja per projekt na własnym porcie (np. 16379) z bind 127.0.0.1, własnym --dir, maxmemory i hasłem; nie stała usługa.",
@@ -2448,6 +2579,7 @@
     },
     {
       "polecenie": "wc",
+      "id": "danaco-id-0237",
       "sciezka": "/danaco/programy/bin/wc",
       "dzial": "dane",
       "do_czego": "wc (uutils coreutils 0.10.0): liczy wiersze (-l), słowa (-w), bajty (-c) i znaki (-m, polska litera to jeden znak) w plikach albo strumieniu; szybko mierzy wynik, zanim trafi do kontekstu.",
@@ -2466,6 +2598,7 @@
     },
     {
       "polecenie": "yq",
+      "id": "danaco-id-0238",
       "sciezka": "/danaco/programy/bin/yq",
       "dzial": "dane",
       "do_czego": "yq v4.53.6 (mikefarah, Go): odczytuje, edytuje w miejscu (-i) i konwertuje YAML, JSON, XML, TOML, CSV/TSV, INI i properties składnią podobną do jq — docker-compose, GitHub Actions, konfiguracje aplikacji; -p/-o wybierają format.",

@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "avifenc",
+      "id": "danaco-id-0947",
       "sciezka": "/danaco/programy/bin/avifenc",
       "dzial": "obraz",
       "do_czego": "libavif 1.3.0 avifenc (koder aom 3.13): PNG, JPEG i Y4M do AVIF — najmniejsze pliki zdjęć na strony, z przezroczystością, głębią 10/12 bit, trybem bezstratnym, animacją i docelowym rozmiarem pliku; avifdec dekoduje.",
@@ -21,6 +22,7 @@
     },
     {
       "polecenie": "benchmark_xl",
+      "id": "danaco-id-0948",
       "sciezka": "/danaco/programy/bin/benchmark_xl",
       "dzial": "obraz",
       "do_czego": "benchmark_xl (libjxl 0.12.0): porównuje kodeki i ustawienia (np. jxl:d1, jxl:d2, jpeg:q85) na zestawie obrazów — rozmiar, bity na piksel, szybkość kodowania i dekodowania, Butteraugli, SSIMULACRA2, PSNR; tabela, CSV albo raport HTML.",
@@ -39,6 +41,7 @@
     },
     {
       "polecenie": "butteraugli",
+      "id": "danaco-id-0949",
       "sciezka": "/danaco/programy/bin/butteraugli",
       "dzial": "obraz",
       "do_czego": "Butteraugli (libjxl 0.12.0): odległość percepcyjna obrazu od wzorca (<1 różnica niewidoczna, >2 widoczna) i 3-norma.",
@@ -57,6 +60,7 @@
     },
     {
       "polecenie": "c2patool",
+      "id": "danaco-id-0950",
       "sciezka": "/danaco/programy/bin/c2patool",
       "dzial": "obraz",
       "do_czego": "c2patool 0.27.22: odczyt, weryfikacja i osadzanie podpisanych manifestów C2PA (Content Credentials) w obrazach, wideo, dźwięku i PDF — pochodzenie pliku i oznaczenie treści z AI (trainedAlgorithmicMedia). Podpis wymaga łańcucha certyfikatów, nie samopodpisanego.",
@@ -76,6 +80,7 @@
     },
     {
       "polecenie": "caesiumclt",
+      "id": "danaco-id-0951",
       "sciezka": "/danaco/programy/bin/caesiumclt",
       "dzial": "obraz",
       "do_czego": "Wsadowa kompresja JPEG, PNG, WebP i TIFF do zadanej jakości albo docelowego rozmiaru pliku, z EXIF i strukturą katalogów.",
@@ -95,6 +100,7 @@
     },
     {
       "polecenie": "cjpegli",
+      "id": "danaco-id-0952",
       "sciezka": "/danaco/programy/bin/cjpegli",
       "dzial": "obraz",
       "do_czego": "jpegli (libjxl 0.12.0): JPEG ok. 30% mniejszy przy tej samej jakości; djpegli dekoduje. Zastępuje jpegoptim przy nowym eksporcie.",
@@ -114,6 +120,7 @@
     },
     {
       "polecenie": "cjxl",
+      "id": "danaco-id-0953",
       "sciezka": "/danaco/programy/bin/cjxl",
       "dzial": "obraz",
       "do_czego": "JPEG XL (libjxl 0.12): koder cjxl, dekoder djxl, jxlinfo; bezstratne przepakowanie JPEG o ok. 20% mniejsze, odwracalne co do bitu.",
@@ -133,6 +140,7 @@
     },
     {
       "polecenie": "cwebp",
+      "id": "danaco-id-0955",
       "sciezka": "/danaco/programy/bin/cwebp",
       "dzial": "obraz",
       "do_czego": "libwebp 1.5.0 cwebp: koduje PNG, JPEG i TIFF do WebP stratnie (-q, presety photo, drawing, icon) albo bezstratnie (-lossless, -near_lossless), z przezroczystością i docelowym rozmiarem; obok dwebp, webpmux, gif2webp, img2webp.",
@@ -151,6 +159,7 @@
     },
     {
       "polecenie": "darktable",
+      "id": "danaco-id-0956",
       "sciezka": "/danaco/programy/bin/darktable",
       "dzial": "obraz",
       "do_czego": "darktable 5.6.1 z oknem: biblioteka zdjęć i niedestrukcyjne wywoływanie RAW; na serwerze bez monitora tylko na wirtualnym ekranie (:99 albo xvfb-run) jako sesja dla darktable-mcp z wtyczką Lua (oceny, tagi, kolekcje, style). Eksport bez okna: darktable-cli.",
@@ -170,6 +179,7 @@
     },
     {
       "polecenie": "darktable-cli",
+      "id": "danaco-id-0957",
       "sciezka": "/danaco/programy/bin/darktable-cli",
       "dzial": "obraz",
       "do_czego": "darktable-cli 5.6.1: wywołuje RAW (NEF, CR2, CR3, ARW, DNG, RAF, ORF) i inne zdjęcia do JPEG, PNG albo TIFF bez okna, z edycją z pliku XMP lub stylem, skalowaniem --width/--height, profilem ICC i jakością przez --core --conf.",
@@ -188,6 +198,7 @@
     },
     {
       "polecenie": "darktable-mcp",
+      "id": "danaco-id-0958",
       "sciezka": "/danaco/programy/bin/darktable-mcp",
       "dzial": "obraz",
       "do_czego": "Serwer MCP darktable (54 narzędzia): eksport RAW z edycją XMP bez okna, podglądy (rawpy, pyexiv2) i — z sesją darktable i wtyczką Lua — biblioteka, oceny, style; ok. 40 narzędzi wymaga łatanego darktable-agentic (na serwerze oficjalny 5.6.1).",
@@ -210,6 +221,7 @@
     },
     {
       "polecenie": "djpegli",
+      "id": "danaco-id-0959",
       "sciezka": "/danaco/programy/bin/djpegli",
       "dzial": "obraz",
       "do_czego": "djpegli (jpegli z libjxl 0.12.0): dekoduje JPEG do PNG, APNG, PPM, PFM, PAM lub JPEG z dokładnością do 16 bit (--bitdepth=16) — precyzyjniejsze wejście do dalszej obróbki niż 8-bitowe dekodery; --num_reps do pomiaru szybkości.",
@@ -228,6 +240,7 @@
     },
     {
       "polecenie": "djxl",
+      "id": "danaco-id-0960",
       "sciezka": "/danaco/programy/bin/djxl",
       "dzial": "obraz",
       "do_czego": "djxl (libjxl 0.12.0): dekoduje JPEG XL do PNG, APNG, PPM, PFM albo JPEG — plik z cjxl --lossless_jpeg=1 odtwarza oryginalny JPEG bit w bit; wyciąga też metadane EXIF, XMP i JUMBF.",
@@ -246,6 +259,7 @@
     },
     {
       "polecenie": "dssim",
+      "id": "danaco-id-0961",
       "sciezka": "/danaco/programy/bin/dssim",
       "dzial": "obraz",
       "do_czego": "Percepcyjna różnica obrazów (SSIM w Lab, wieloskalowo) — wybór najniższej jakości kompresji bez widocznej straty; mapa różnic.",
@@ -265,6 +279,7 @@
     },
     {
       "polecenie": "enfuse",
+      "id": "danaco-id-0963",
       "sciezka": "/danaco/programy/bin/enfuse",
       "dzial": "obraz",
       "do_czego": "Enblend/Enfuse 4.2: fuzja ekspozycji (bracketing bez tonemappingu HDR) i stos ostrości (focus stacking) z wagami ekspozycji, nasycenia i kontrastu; serię wyrównuje wcześniej align_image_stack, enblend skleja panoramy.",
@@ -283,6 +298,7 @@
     },
     {
       "polecenie": "exiftool",
+      "id": "danaco-id-0964",
       "sciezka": "/danaco/programy/bin/exiftool",
       "dzial": "obraz",
       "do_czego": "ExifTool 13.50: odczyt, zapis i usuwanie metadanych zdjęć, PDF, wideo i dźwięku.",
@@ -301,6 +317,7 @@
     },
     {
       "polecenie": "exiv2",
+      "id": "danaco-id-0965",
       "sciezka": "/danaco/programy/bin/exiv2",
       "dzial": "obraz",
       "do_czego": "Odczyt, zapis i usuwanie metadanych Exif/IPTC/XMP zdjęć (JPEG, PNG, TIFF, WebP, HEIF, RAW), szybko przy wsadach.",
@@ -321,6 +338,7 @@
     },
     {
       "polecenie": "gifsicle",
+      "id": "danaco-id-0966",
       "sciezka": "/danaco/programy/bin/gifsicle",
       "dzial": "obraz",
       "do_czego": "Gifsicle 1.96: optymalizacja i edycja animowanych GIF (stratna kompresja, redukcja kolorów, przycięcie, zmiana tempa).",
@@ -339,6 +357,7 @@
     },
     {
       "polecenie": "glebia",
+      "id": "danaco-id-0967",
       "sciezka": "/danaco/programy/bin/glebia",
       "dzial": "obraz",
       "do_czego": "Mapa głębi z jednego zdjęcia (Depth Anything V2 Small, CPU): PNG 8/16 bit, jasne = blisko.",
@@ -361,6 +380,7 @@
     },
     {
       "polecenie": "gmic",
+      "id": "danaco-id-0968",
       "sciezka": "/danaco/programy/bin/gmic",
       "dzial": "obraz",
       "do_czego": "G'MIC 2.9.4: ponad 1000 filtrów obrazu w wierszu poleceń — stylizacje artystyczne (fx_*), odszumianie, wyostrzanie, winieta, halftone, sepia, tekst i znak wodny; wielowątkowo na CPU (OMP_NUM_THREADS). Składnia: gmic wejście -filtr parametry -output wynik.",
@@ -379,6 +399,7 @@
     },
     {
       "polecenie": "heif-dec",
+      "id": "danaco-id-0969",
       "sciezka": "/danaco/programy/bin/heif-dec",
       "dzial": "obraz",
       "do_czego": "libheif 1.21.2: odczyt i zapis HEIC/HEIF/AVIF (zdjęcia z iPhone'a): heif-dec, heif-enc, heif-convert (dekoder libde265, koder x265 i AOM).",
@@ -397,6 +418,7 @@
     },
     {
       "polecenie": "hugin_executor",
+      "id": "danaco-id-0970",
       "sciezka": "/danaco/programy/bin/hugin_executor",
       "dzial": "obraz",
       "do_czego": "Panoramy z serii zdjęć bez okna (Hugin 2025.0): punkty kontrolne, optymalizacja, rzutowanie i sklejanie (pto_gen, cpfind, nona).",
@@ -420,6 +442,7 @@
     },
     {
       "polecenie": "imgproxy",
+      "id": "danaco-id-0971",
       "sciezka": "/danaco/programy/bin/imgproxy",
       "dzial": "obraz",
       "do_czego": "Serwer obrazow na zadanie (libvips): skalowanie, smart crop, znak wodny, AVIF/WebP wg przegladarki - usluga stawiana dla projektu.",
@@ -440,6 +463,7 @@
     },
     {
       "polecenie": "iopaint",
+      "id": "danaco-id-0972",
       "sciezka": "/danaco/programy/bin/iopaint",
       "dzial": "obraz",
       "do_czego": "IOPaint 1.6.0: usuwa obiekty, napisy i znaki wodne ze zdjęć według maski i domalowuje miejsce modelem LaMa na CPU (kilka s na obraz) — wsadowo iopaint run (katalog obrazów i masek, biel = do usunięcia); iopaint start to edytor WWW.",
@@ -463,6 +487,7 @@
     },
     {
       "polecenie": "jpegoptim",
+      "id": "danaco-id-0973",
       "sciezka": "/danaco/programy/bin/jpegoptim",
       "dzial": "obraz",
       "do_czego": "jpegoptim 1.4.7: optymalizuje istniejące pliki JPEG — bezstratnie (tablice Huffmana) albo do maksymalnej jakości --max lub docelowego rozmiaru --size; usuwa EXIF, ICC i XMP, zapis progresywny. Domyślnie nadpisuje oryginały, -d zapisuje do katalogu.",
@@ -482,6 +507,7 @@
     },
     {
       "polecenie": "jxlinfo",
+      "id": "danaco-id-0974",
       "sciezka": "/danaco/programy/bin/jxlinfo",
       "dzial": "obraz",
       "do_czego": "jxlinfo (libjxl 0.12.0): wypisuje parametry pliku JPEG XL bez dekodowania — wymiary, głębię bitową, przestrzeń barw, kanał alfa, animację i czy plik zawiera dane do odtworzenia oryginalnego JPEG; -v pokazuje też kontenery.",
@@ -500,6 +526,7 @@
     },
     {
       "polecenie": "koloryzuj",
+      "id": "danaco-id-0975",
       "sciezka": "/danaco/programy/bin/koloryzuj",
       "dzial": "obraz",
       "do_czego": "Koloryzacja czarno-białych zdjęć archiwalnych modelem DDColor na CPU (plik albo katalog), od kilku sekund (mały obraz) do ok. 30 s na zdjęcie.",
@@ -520,6 +547,7 @@
     },
     {
       "polecenie": "magick",
+      "id": "danaco-id-0976",
       "sciezka": "/danaco/programy/bin/magick",
       "dzial": "obraz",
       "do_czego": "ImageMagick 7.1.2 (Q16): konwersja formatów (JPEG, PNG, WebP, AVIF i HEIC, TIFF, PDF, SVG; bez JPEG XL), skalowanie, kadrowanie, tekst i znaki wodne, kompozycje, CMYK z profilem ICC, montaż miniatur, porównanie (compare); mogrify do wsadów.",
@@ -539,6 +567,7 @@
     },
     {
       "polecenie": "mozjpeg-cjpeg",
+      "id": "danaco-id-0978",
       "sciezka": "/danaco/programy/bin/mozjpeg-cjpeg",
       "dzial": "obraz",
       "do_czego": "Koder JPEG mozjpeg 4.1.1 (trellis, lepsza kwantyzacja): 5–15% mniejsze JPEG przy tej samej jakości; mozjpeg-jpegtran — optymalizacja bez straty.",
@@ -559,6 +588,7 @@
     },
     {
       "polecenie": "mozjpeg-jpegtran",
+      "id": "danaco-id-0979",
       "sciezka": "/danaco/programy/bin/mozjpeg-jpegtran",
       "dzial": "obraz",
       "do_czego": "jpegtran z mozjpeg 4.1.1: bezstratne przepakowanie istniejącego JPEG (optymalizacja Huffmana, zapis progresywny, usunięcie metadanych) oraz obrót, odbicie i kadrowanie bez ponownej kompresji pikseli; wynik -outfile.",
@@ -577,6 +607,7 @@
     },
     {
       "polecenie": "ocena-estetyki",
+      "id": "danaco-id-0980",
       "sciezka": "/danaco/programy/bin/ocena-estetyki",
       "dzial": "obraz",
       "do_czego": "Ocena estetyki obrazów 1–10: Aesthetic Predictor V2.5 (SigLIP, domyślny) albo LAION na CLIP ViT-L/14; wagi z dysku, CPU.",
@@ -600,6 +631,7 @@
     },
     {
       "polecenie": "oxipng",
+      "id": "danaco-id-0982",
       "sciezka": "/danaco/programy/bin/oxipng",
       "dzial": "obraz",
       "do_czego": "oxipng 10.2.1 (Rust): wielowątkowa bezstratna optymalizacja PNG i APNG — lepsza kompresja DEFLATE albo Zopfli (-z), redukcja palety i głębi, usuwanie metadanych (--strip safe), poziomy -o 0–6 i max, katalogi rekurencyjnie (-r).",
@@ -622,6 +654,7 @@
     },
     {
       "polecenie": "pngquant",
+      "id": "danaco-id-0983",
       "sciezka": "/danaco/programy/bin/pngquant",
       "dzial": "obraz",
       "do_czego": "pngquant 4.0.3: stratna kompresja PNG przez redukcję do palety do 256 kolorów z przezroczystością i ditheringiem — dużo mniejsze pliki niż bezstratna optymalizacja; --quality min-max, --skip-if-larger; bez obsługi profili ICC.",
@@ -641,6 +674,7 @@
     },
     {
       "polecenie": "pymatting",
+      "id": "danaco-id-0984",
       "sciezka": "/danaco/programy/bin/pymatting",
       "dzial": "obraz",
       "do_czego": "PyMatting 1.1.16 (środowisko rembg): alpha matting z trimapy (tło, obiekt, strefa niepewna) metodami closed-form, KNN, LKM i shared matting — dokładne krawędzie włosów i futra; wynik PNG z przezroczystością.",
@@ -660,6 +694,7 @@
     },
     {
       "polecenie": "python-ocena",
+      "id": "danaco-id-0985",
       "sciezka": "/danaco/programy/bin/python-ocena",
       "dzial": "obraz",
       "do_czego": "Python 3.12 do oceny grafiki na CPU: pyiqa (metryki jakości), ImageReward, HPSv2.1, LAION aesthetic (CLIP), daltonlens (symulacja daltonizmu), colour-science; mapa uwagi widza (saliency) UNISAL przez run.py — obrazy w KATALOG/images, mapy w KATALOG/saliency.",
@@ -680,6 +715,7 @@
     },
     {
       "polecenie": "python-rembg",
+      "id": "danaco-id-0986",
       "sciezka": "/danaco/programy/bin/python-rembg",
       "dzial": "obraz",
       "do_czego": "Python 3.13 środowiska rembg: rembg 2.0.84 (remove, new_session) z modelami ONNX z dysku (U2NET_HOME: u2net, isnet-general-use, birefnet i inne), onnxruntime 1.30 na CPU, PyMatting, scikit-image, Gradio 6.",
@@ -698,6 +734,7 @@
     },
     {
       "polecenie": "python-twarze",
+      "id": "danaco-id-0987",
       "sciezka": "/danaco/programy/bin/python-twarze",
       "dzial": "obraz",
       "do_czego": "Python 3.13 środowiska twarzy (ten sam co danaco-twarze): GFPGAN, facexlib (wykrywanie, wyrównanie, parsowanie twarzy), basicsr, Real-ESRGAN w Pythonie, Segment Anything i MobileSAM; torch 2.14 na CPU, wagi twarzy w /danaco/programy/modele/twarze.",
@@ -716,6 +753,7 @@
     },
     {
       "polecenie": "rawtherapee",
+      "id": "danaco-id-0988",
       "sciezka": "/danaco/programy/bin/rawtherapee",
       "dzial": "obraz",
       "do_czego": "RawTherapee 5.13 z oknem: interaktywne wywoływanie RAW i przygotowanie profili .pp3; na serwerze bez monitora tylko na wirtualnym ekranie (xvfb-run albo :99), bez podglądu nieprzydatny. Wsadowe wywoływanie bez okna robi rawtherapee-cli.",
@@ -734,6 +772,7 @@
     },
     {
       "polecenie": "rawtherapee-cli",
+      "id": "danaco-id-0989",
       "sciezka": "/danaco/programy/bin/rawtherapee-cli",
       "dzial": "obraz",
       "do_czego": "rawtherapee-cli 5.13: wsadowe wywoływanie RAW (oraz obróbka JPEG, TIFF, PNG) bez okna z profilem .pp3 albo plikami pobocznymi — ekspozycja, krzywe, ICC, skalowanie; wynik JPEG (-j), TIFF 16/32 bit (-t) lub PNG (-n); -c musi być na końcu.",
@@ -752,6 +791,7 @@
     },
     {
       "polecenie": "realesrgan",
+      "id": "danaco-id-0990",
       "sciezka": "/danaco/programy/bin/realesrgan",
       "dzial": "obraz",
       "do_czego": "Real-ESRGAN (ncnn, Vulkan przez lavapipe na CPU): powiększa zdjęcia i grafiki 2×, 3× lub 4× z odtworzeniem szczegółów; modele realesrgan-x4plus (zdjęcia, ok. 12 s dla 256→1024 px), x4plus-anime i realesr-animevideov3 (domyślny, szybki); pliki i katalogi.",
@@ -774,6 +814,7 @@
     },
     {
       "polecenie": "rembg",
+      "id": "danaco-id-0991",
       "sciezka": "/danaco/programy/bin/rembg",
       "dzial": "obraz",
       "do_czego": "rembg 2.0.84: usuwa tło ze zdjęć lokalnymi modelami ONNX na CPU (u2net, u2netp, isnet-general-use, birefnet-general i -portrait, silueta); plik, katalog, strumień albo serwer HTTP. Nakładka bez -m używa birefnet-general (domyślny w rembg bria-rmbg ma licencję niekomercyjną i jest wycofywany).",
@@ -794,6 +835,7 @@
     },
     {
       "polecenie": "rimage",
+      "id": "danaco-id-0992",
       "sciezka": "/danaco/programy/bin/rimage",
       "dzial": "obraz",
       "do_czego": "rimage 0.14.0: wsadowa optymalizacja i skalowanie zdjęć koderami MozJPEG, AVIF, WebP, JPEG XL, OxiPNG jednym poleceniem.",
@@ -812,6 +854,7 @@
     },
     {
       "polecenie": "sharp",
+      "id": "danaco-id-0993",
       "sciezka": "/danaco/programy/bin/sharp",
       "dzial": "obraz",
       "do_czego": "sharp-cli 6.1.0 (sharp 0.35.4, libvips): szybka konwersja i obróbka obrazów z wiersza poleceń — zmiana rozmiaru, kadrowanie, obrót, wyostrzanie, nakładanie (composite); JPEG, PNG, WebP, AVIF, HEIF, GIF, TIFF; wiele plików naraz albo stdin/stdout.",
@@ -830,6 +873,7 @@
     },
     {
       "polecenie": "ssimulacra2",
+      "id": "danaco-id-0994",
       "sciezka": "/danaco/programy/bin/ssimulacra2",
       "dzial": "obraz",
       "do_czego": "SSIMULACRA 2: percepcyjna ocena jakości obrazu względem wzorca (100 = identyczny, >90 bardzo wysoka, <50 widoczne wady).",
@@ -848,6 +892,7 @@
     },
     {
       "polecenie": "tifffile",
+      "id": "danaco-id-0995",
       "sciezka": "/danaco/programy/bin/tifffile",
       "dzial": "obraz",
       "do_czego": "tifffile 2026.9.15 (środowisko dokumenty): wypisuje strukturę i tagi plików TIFF, BigTIFF i OME-TIFF (strony, serie, kompresja, DPI, metadane) bez okna; obrazów LZW i JPEG nie dekoduje (brak imagecodecs), podglądu brak (brak matplotlib).",
@@ -867,6 +912,7 @@
     },
     {
       "polecenie": "transparent-background",
+      "id": "danaco-id-0996",
       "sciezka": "/danaco/programy/bin/transparent-background",
       "dzial": "obraz",
       "do_czego": "transparent-background 1.3.4 (InSPyReNet, CPU): usuwa tło z bardzo dokładnymi krawędziami (włosy, szkło, prześwity) z obrazów, katalogów i filmów; wynik RGBA, maska, zielone, białe albo rozmyte tło. Tryb base ok. 2,5 min z wczytaniem modelu, fast ok. 20 s.",
@@ -892,6 +938,7 @@
     },
     {
       "polecenie": "vips",
+      "id": "danaco-id-0997",
       "sciezka": "/danaco/programy/bin/vips",
       "dzial": "obraz",
       "do_czego": "libvips 8.18 (vips, vipsthumbnail, vipsheader): bardzo szybka obróbka dużych obrazów strumieniowo przy małym zużyciu RAM — miniatury, skalowanie, konwersja (JPEG, PNG, WebP, AVIF i HEIF, JPEG XL, TIFF, PDF przez poppler), kafelki DeepZoom (dzsave).",
@@ -910,6 +957,7 @@
     },
     {
       "polecenie": "zopflipng",
+      "id": "danaco-id-0998",
       "sciezka": "/danaco/programy/bin/zopflipng",
       "dzial": "obraz",
       "do_czego": "Najmocniejsza bezstratna kompresja PNG (zopflipng) i gzip (zopfli) — wolna; na grafikach płaskich zwykle mniejsze pliki niż oxipng.",
@@ -933,6 +981,7 @@
     },
     {
       "polecenie": "oiiotool",
+      "id": "danaco-id-0981",
       "sciezka": "/danaco/programy/bin/oiiotool",
       "dzial": "obraz",
       "do_czego": "OpenImageIO 2.5 oiiotool — przetwarzanie obrazów z wiersza poleceń, zwłaszcza HDR/EXR: konwersje formatów i głębi bitowej, skalowanie, kadrowanie, złożenia, kolor przez OCIO, informacje o pliku (--info).",
@@ -951,6 +1000,7 @@
     },
     {
       "polecenie": "maketx",
+      "id": "danaco-id-0977",
       "sciezka": "/danaco/programy/bin/maketx",
       "dzial": "obraz",
       "do_czego": "maketx (OpenImageIO 2.5) — zamienia obraz na kafelkową teksturę z mipmapami (.tx, także EXR) dla rendererów; opcje filtra, formatu i konwersji koloru.",
@@ -968,6 +1018,7 @@
     },
     {
       "polecenie": "align_image_stack",
+      "id": "danaco-id-0946",
       "sciezka": "/danaco/programy/bin/align_image_stack",
       "dzial": "obraz",
       "do_czego": "align_image_stack (Hugin 2025.0) — wyrównuje serię zdjęć z ręki (bracketing ekspozycji, stos ostrości) przed łączeniem w enfuse lub enblend; wynik jako wyrównane TIFF (-a) albo HDR (-o).",
@@ -985,6 +1036,7 @@
     },
     {
       "polecenie": "enblend",
+      "id": "danaco-id-0962",
       "sciezka": "/danaco/programy/bin/enblend",
       "dzial": "obraz",
       "do_czego": "Enblend 4.2 — bezszwowe łączenie nakładających się zdjęć w panoramę (wieloskalowe maski i szwy); do fuzji ekspozycji służy enfuse.",
@@ -1002,6 +1054,7 @@
     },
     {
       "polecenie": "comfyui",
+      "id": "danaco-id-0954",
       "sciezka": "/danaco/programy/bin/comfyui",
       "dzial": "obraz",
       "do_czego": "ComfyUI 0.37 (CPU): serwer przepływów generowania obrazu (graf węzłów, REST /prompt) z modelami Z-Image-Turbo, Qwen-Image-Edit i innymi z modele/; nakładka trzyma output, temp, input, user i bazę poza instalacją.",

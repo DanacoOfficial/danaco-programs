@@ -9,6 +9,9 @@ rejestr/<dział>.json   wpisy: polecenie, sciezka, dzial, do_czego, kiedy_uzywac
                        krotki_opis, opis_szczegolowy (od 2026-10-01 wymagane), aliasy
 aliasy.json            nakładki bin/ będące aliasem, wersją albo poleceniem pomocniczym pozycji głównej (alias_of)
 dzialy.json            jedno zdanie o każdym dziale
+indeksy.json           indeksy danaco-id-NNNN wszystkich programów i maszyn (nadaje indeksy.py, numer nigdy nie wraca)
+indeksy.py             nadawanie, rezerwacja i kontrola indeksów (pole "id" wpisów rejestru)
+standard-skilli.md     wiążący wzór skilli i opisów; kontrola: danaco-skill-test, danaco-opisy-test
 skille/<nazwa>/        pełne instrukcje programu (SKILL.md) - wpis wskazuje je polem "skill"
         |  zbuduj_indeks.py
         v
@@ -74,3 +77,11 @@ pole `kategoria` zastąpiło pole `dzial`, dopisano brakujące polecenia i usuni
 Każdy `skille/<id>/SKILL.md` zaczyna się poprawnym YAML-em: `name`, `description` jako **jednowierszowy**
 napis w cudzysłowie (`description: "…"`) — serwer MCP `danaco-programy` czyta frontmatter wierszami i bloku
 `>-` nie rozumie — oraz opcjonalnie `license`. `zbuduj_indeks.py` sprawdza to dla wszystkich skilli.
+Pełny wzór paczki skilla (nagłówek z `danaco-id`, stopka licencyjna, objętość, przepisy): `standard-skilli.md`.
+
+## Repozytorium
+
+`/danaco/programy` jest repozytorium git `DanacoGroup/danaco-programs` (prywatne). Śledzone są tylko
+`katalog/`, `bin/` i `README.md` szafki; programy, modele i pliki generowane są poza gitem (`.gitignore`).
+Zmiany katalogu idą przez gałąź i PR do `main`; po scaleniu wersję z `main` wdraża admin
+(`sudo git -C /danaco/programy pull`, potem `zbuduj_indeks.py`).

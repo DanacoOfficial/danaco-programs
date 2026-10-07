@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "ace",
+      "id": "danaco-id-0372",
       "sciezka": "/danaco/programy/bin/ace",
       "dzial": "dokumenty",
       "do_czego": "Kontrola dostepnosci EPUB (Ace by DAISY): raport naruszen WCAG i metadanych dostepnosci.",
@@ -22,6 +23,7 @@
     },
     {
       "polecenie": "airscan-discover",
+      "id": "danaco-id-0373",
       "sciezka": "/danaco/programy/bin/airscan-discover",
       "dzial": "dokumenty",
       "do_czego": "Wykrywa skanery sieciowe eSCL/AirScan (Avahi, DNS-SD) i WSD (WS-Discovery) w sieci lokalnej i wypisuje gotowy fragment pliku airscan.conf z adresami; bez CUPS i sterowników producenta — potem skanuje scanimage.",
@@ -41,6 +43,7 @@
     },
     {
       "polecenie": "argos-translate",
+      "id": "danaco-id-0374",
       "sciezka": "/danaco/programy/bin/argos-translate",
       "dzial": "dokumenty",
       "do_czego": "Tlumaczenie maszynowe offline pl->en i en->pl (Argos Translate, CTranslate2) bez wysylania tekstu poza serwer.",
@@ -64,6 +67,7 @@
     },
     {
       "polecenie": "aspell",
+      "id": "danaco-id-0375",
       "sciezka": "/danaco/programy/bin/aspell",
       "dzial": "dokumenty",
       "do_czego": "Sprawdzanie pisowni po polsku (slownik SJP.PL): lista slow spoza slownika i propozycje poprawek, w potoku.",
@@ -84,6 +88,7 @@
     },
     {
       "polecenie": "camelot",
+      "id": "danaco-id-0376",
       "sciezka": "/danaco/programy/bin/camelot",
       "dzial": "dokumenty",
       "do_czego": "Wyciąga tabele z PDF do CSV, Excela, JSON i Markdown.",
@@ -103,6 +108,7 @@
     },
     {
       "polecenie": "carbone-render",
+      "id": "danaco-id-0377",
       "sciezka": "/danaco/programy/bin/carbone-render",
       "dzial": "dokumenty",
       "do_czego": "Tworzy dokument z szablonu DOCX/ODT/XLSX i danych JSON, zapis do PDF, DOCX albo ODT (Carbone).",
@@ -121,6 +127,7 @@
     },
     {
       "polecenie": "copy-analiza",
+      "id": "danaco-id-0379",
       "sciezka": "/danaco/programy/bin/copy-analiza",
       "dzial": "dokumenty",
       "do_czego": "Analiza tekstu marketingowego PL: FOG-PL, długość zdań, strona bierna, wypełniacze, anglicyzmy, CTA, frazy SEO, title i meta.",
@@ -147,6 +154,7 @@
     },
     {
       "polecenie": "copy-sprawdz",
+      "id": "danaco-id-0383",
       "sciezka": "/danaco/programy/bin/copy-sprawdz",
       "dzial": "dokumenty",
       "do_czego": "Sprawdza pisownię, gramatykę i interpunkcję tekstu PL w lokalnym LanguageTool (port 8010), wypisuje uwagi z propozycjami.",
@@ -173,6 +181,7 @@
     },
     {
       "polecenie": "copy-szablon",
+      "id": "danaco-id-0385",
       "sciezka": "/danaco/programy/bin/copy-szablon",
       "dzial": "dokumenty",
       "do_czego": "Szkielety tekstów: AIDA, PAS, FAB, 4U, BAB, opis produktu, hero strony, e-mail, Google Ads, Meta Ads oraz limity znaków platform.",
@@ -196,6 +205,7 @@
     },
     {
       "polecenie": "cspell",
+      "id": "danaco-id-0387",
       "sciezka": "/danaco/programy/bin/cspell",
       "dzial": "dokumenty",
       "do_czego": "Sprawdzanie pisowni w plikach projektu po polsku i angielsku naraz (słownik pl_PL z odmianą); bez własnej konfiguracji używa dokumenty/cspell-pl/cspell.json.",
@@ -217,6 +227,7 @@
     },
     {
       "polecenie": "diff-pdf",
+      "id": "danaco-id-0390",
       "sciezka": "/danaco/programy/bin/diff-pdf",
       "dzial": "dokumenty",
       "do_czego": "Porównuje dwa PDF wizualnie i zapisuje PDF z zaznaczonymi różnicami.",
@@ -235,6 +246,7 @@
     },
     {
       "polecenie": "doclang",
+      "id": "danaco-id-0391",
       "sciezka": "/danaco/programy/bin/doclang",
       "dzial": "dokumenty",
       "do_czego": "DocLang 0.7.3 (format XML z ekosystemu Docling): validate sprawdza plik wobec dołączonego schematu XSD (tylko z --xsd-only — reguły Schematron nie działają, brak backendu), pack pakuje znaczniki DocLang ze stronami PNG i zasobami do archiwum .dclx.",
@@ -254,6 +266,7 @@
     },
     {
       "polecenie": "docling",
+      "id": "danaco-id-0392",
       "sciezka": "/danaco/programy/bin/docling",
       "dzial": "dokumenty",
       "do_czego": "Docling 2.129 (IBM) na CPU: PDF, DOCX, PPTX, XLSX, HTML, EPUB, e-maile i obrazy do Markdown, JSON, HTML, DocTags lub DocLang z rozpoznaniem układu strony, tabel i kolejności czytania; skany przez OCR (domyślnie RapidOCR); modele z dysku, bez sieci.",
@@ -278,6 +291,7 @@
     },
     {
       "polecenie": "docling-serialize",
+      "id": "danaco-id-0393",
       "sciezka": "/danaco/programy/bin/docling-serialize",
       "dzial": "dokumenty",
       "do_czego": "Zamienia zapisany DoclingDocument (JSON/YAML z docling --to json) na Markdown, HTML (także widok strona obok struktury -s), tekst, DocTags, JSON albo archiwum DocLang .dclx — bez ponownej konwersji i bez modeli, w ułamku sekundy.",
@@ -297,6 +311,7 @@
     },
     {
       "polecenie": "docxcompose",
+      "id": "danaco-id-0394",
       "sciezka": "/danaco/programy/bin/docxcompose",
       "dzial": "dokumenty",
       "do_czego": "Łączy wiele plików DOCX w jeden z zachowaniem stylów i numeracji.",
@@ -315,6 +330,7 @@
     },
     {
       "polecenie": "dss-webapp",
+      "id": "danaco-id-0395",
       "sciezka": "/danaco/programy/bin/dss-webapp",
       "dzial": "dokumenty",
       "do_czego": "EU DSS 6.5 (Komisja Europejska) jako tymczasowa instancja Tomcat 11 na 127.0.0.1: tworzenie i walidacja podpisów XAdES, PAdES, CAdES, JAdES i ASiC według list zaufania UE (LOTL pobierana z sieci po starcie) przez stronę WWW i usługi SOAP; start trwa minuty.",
@@ -335,6 +351,7 @@
     },
     {
       "polecenie": "dziel-wyrazy",
+      "id": "danaco-id-0396",
       "sciezka": "/danaco/programy/bin/dziel-wyrazy",
       "dzial": "dokumenty",
       "do_czego": "Miekkie dzielenie wyrazow po polsku (U+00AD) w tekscie i HTML - wyjustowane akapity bez dziur, waskie kolumny.",
@@ -353,6 +370,7 @@
     },
     {
       "polecenie": "ebook-convert",
+      "id": "danaco-id-0397",
       "sciezka": "/danaco/programy/bin/ebook-convert",
       "dzial": "dokumenty",
       "do_czego": "Calibre 9.2 ebook-convert: konwersja e-booków i dokumentów między EPUB, AZW3 (Kindle), MOBI, PDF, DOCX, FB2, HTML i TXT z metadanymi, okładką i spisem treści; format wyniku wynika z rozszerzenia pliku.",
@@ -372,6 +390,7 @@
     },
     {
       "polecenie": "ebook-meta",
+      "id": "danaco-id-0398",
       "sciezka": "/danaco/programy/bin/ebook-meta",
       "dzial": "dokumenty",
       "do_czego": "Calibre 9.2 ebook-meta: odczyt i zapis metadanych e-booka i dokumentu (tytuł, autorzy, ISBN, wydawca, język, seria, okładka) w EPUB, AZW3, MOBI, PDF, DOCX, FB2 i innych; wyciąga też okładkę do pliku (--get-cover).",
@@ -391,6 +410,7 @@
     },
     {
       "polecenie": "epubcheck",
+      "id": "danaco-id-0399",
       "sciezka": "/danaco/programy/bin/epubcheck",
       "dzial": "dokumenty",
       "do_czego": "EPUBCheck 5.4 (W3C, JDK 21): oficjalna walidacja EPUB 2 i 3 wymagana przez dystrybutorów e-booków — struktura, OPF, XHTML, nawigacja; raport tekstowy, JSON albo XML, kod 1 przy błędach. Dostępność EPUB sprawdza ace.",
@@ -410,6 +430,7 @@
     },
     {
       "polecenie": "extract_msg",
+      "id": "danaco-id-0401",
       "sciezka": "/danaco/programy/bin/extract_msg",
       "dzial": "dokumenty",
       "do_czego": "Odczytuje wiadomości Outlook .msg: treść, nagłówki, załączniki, JSON.",
@@ -428,6 +449,7 @@
     },
     {
       "polecenie": "fog-pl",
+      "id": "danaco-id-0402",
       "sciezka": "/danaco/programy/bin/fog-pl",
       "dzial": "dokumenty",
       "do_czego": "Wskaznik mglistosci tekstu polskiego FOG-PL (dlugosc zdan + odsetek slow 4+ sylabowych) - czy tekst jest zrozumialy.",
@@ -446,6 +468,7 @@
     },
     {
       "polecenie": "gs",
+      "id": "danaco-id-0403",
       "sciezka": "/danaco/programy/bin/gs",
       "dzial": "dokumenty",
       "do_czego": "Ghostscript: PDF/X, konwersja do CMYK z profilem ICC, rasteryzacja PDF/EPS; ps2pdf zamienia PostScript na PDF.",
@@ -464,6 +487,7 @@
     },
     {
       "polecenie": "harper-cli",
+      "id": "danaco-id-0404",
       "sciezka": "/danaco/programy/bin/harper-cli",
       "dzial": "dokumenty",
       "do_czego": "Szybka kontrola gramatyki i pisowni tekstow ANGIELSKICH offline (Markdown i zwykly tekst).",
@@ -483,6 +507,7 @@
     },
     {
       "polecenie": "hunspell",
+      "id": "danaco-id-0405",
       "sciezka": "/danaco/programy/bin/hunspell",
       "dzial": "dokumenty",
       "do_czego": "Hunspell 1.7: sprawdzanie pisowni ze słownikami pl_PL i en_US — lista błędnych słów (-l), wiersze z błędami (-L), analiza morfologiczna i tematy słów, własny słownik firmowy (-p); czyta tekst, HTML, TeX, XML i ODF.",
@@ -503,6 +528,7 @@
     },
     {
       "polecenie": "ipptool",
+      "id": "danaco-id-0406",
       "sciezka": "/danaco/programy/bin/ipptool",
       "dzial": "dokumenty",
       "do_czego": "Wydruk i diagnostyka drukarek IPP/IPP Everywhere bez serwera CUPS (atrybuty, print-job).",
@@ -521,6 +547,7 @@
     },
     {
       "polecenie": "ketos",
+      "id": "danaco-id-0407",
       "sciezka": "/danaco/programy/bin/ketos",
       "dzial": "dokumenty",
       "do_czego": "ketos (Kraken 7.1) na CPU: trening i douczanie modeli OCR/HTR oraz segmentacji na własnych stronach (ALTO, PAGE XML), ocena dokładności na zbiorze testowym; polskie znaki wymagają douczenia CATMuS z --resize union.",
@@ -540,6 +567,7 @@
     },
     {
       "polecenie": "kraken",
+      "id": "danaco-id-0409",
       "sciezka": "/danaco/programy/bin/kraken",
       "dzial": "dokumenty",
       "do_czego": "OCR i HTR dokumentów historycznych i rękopisów z własnymi modelami (segmentacja + rozpoznawanie).",
@@ -559,6 +587,7 @@
     },
     {
       "polecenie": "languagetool",
+      "id": "danaco-id-0410",
       "sciezka": "/danaco/programy/bin/languagetool",
       "dzial": "dokumenty",
       "do_czego": "LanguageTool 6.6 (languagetool-commandline.jar, JDK 21): pisownia, gramatyka, interpunkcja i styl po polsku (-l pl-PL), plik albo stdin, tekst lub --json. Osobna kopia w /danaco/programy/serwery/languagetool; usługa HTTP danaco-nexus-languagetool: 127.0.0.1:8010.",
@@ -580,6 +609,7 @@
     },
     {
       "polecenie": "latex2mathml",
+      "id": "danaco-id-0411",
       "sciezka": "/danaco/programy/bin/latex2mathml",
       "dzial": "dokumenty",
       "do_czego": "Zamienia wzór LaTeX na MathML (latex2mathml 3.81, czysty Python) — z argumentu -t, pliku -f albo stdin -s; -b daje wzór blokowy. Do wzorów na stronach WWW i w EPUB bez MathJaxa.",
@@ -598,6 +628,7 @@
     },
     {
       "polecenie": "latex2text",
+      "id": "danaco-id-0412",
       "sciezka": "/danaco/programy/bin/latex2text",
       "dzial": "dokumenty",
       "do_czego": "Zamienia kod LaTeX na czysty tekst Unicode (pylatexenc 2.11): usuwa polecenia i zostawia treść, wzory jako znaki (α + β), w oryginale albo wcale (--math-mode); z pliku, stdin lub --code.",
@@ -616,6 +647,7 @@
     },
     {
       "polecenie": "libreoffice",
+      "id": "danaco-id-0413",
       "sciezka": "/danaco/programy/bin/libreoffice",
       "dzial": "dokumenty",
       "do_czego": "LibreOffice 26.2 bez okna (--headless --convert-to): DOCX, DOC, ODT i RTF do PDF, XLSX/ODS do CSV albo PDF, PPTX/ODP do PDF, także wsadowo; ostrzeżenie liblangtag na stderr jest nieszkodliwe — o wyniku świadczy kod 0 i plik.",
@@ -640,6 +672,7 @@
     },
     {
       "polecenie": "lp",
+      "id": "danaco-id-0414",
       "sciezka": "/danaco/programy/bin/lp",
       "dzial": "dokumenty",
       "do_czego": "Klient CUPS lp: wysyła PDF i inne pliki do drukarki przez zdalny serwer CUPS użytkownika (-h serwer:631, -d kolejka) z opcjami kopii, druku dwustronnego, formatu i zakresu stron; lokalnego cupsd na serwerze nie ma.",
@@ -659,6 +692,7 @@
     },
     {
       "polecenie": "madlad",
+      "id": "danaco-id-0415",
       "sciezka": "/danaco/programy/bin/madlad",
       "dzial": "dokumenty",
       "do_czego": "Tłumaczy tekst między 400+ językami modelem MADLAD-400 3B na CPU (wysoka jakość, wolno).",
@@ -678,6 +712,7 @@
     },
     {
       "polecenie": "markdown-it",
+      "id": "danaco-id-0416",
       "sciezka": "/danaco/programy/bin/markdown-it",
       "dzial": "dokumenty",
       "do_czego": "markdown-it-py 4.2 (środowisko wiedza): zamienia Markdown (CommonMark) na HTML na standardowe wyjście — z plików albo stdin (--stdin); daje sam fragment HTML, bez szablonu strony i bez innych formatów (do tego pandoc).",
@@ -697,6 +732,7 @@
     },
     {
       "polecenie": "markitdown",
+      "id": "danaco-id-0417",
       "sciezka": "/danaco/programy/bin/markitdown",
       "dzial": "dokumenty",
       "do_czego": "Zamienia PDF, DOCX, XLSX, PPTX, HTML i inne dokumenty na Markdown dla modeli jezykowych.",
@@ -716,6 +752,7 @@
     },
     {
       "polecenie": "marko",
+      "id": "danaco-id-0418",
       "sciezka": "/danaco/programy/bin/marko",
       "dzial": "dokumenty",
       "do_czego": "Marko 2.2 (środowisko dzwiek/glos): zamienia Markdown (CommonMark, z -e gfm tabele i przekreślenia w stylu GitHub) na HTML z pliku albo stdin; lekki parser w Pythonie z rozszerzeniami.",
@@ -735,6 +772,7 @@
     },
     {
       "polecenie": "marp",
+      "id": "danaco-id-0419",
       "sciezka": "/danaco/programy/bin/marp",
       "dzial": "dokumenty",
       "do_czego": "Prezentacje z Markdown z motywem CSS marki do PDF, PPTX (obrazy slajdow), HTML i PNG.",
@@ -758,6 +796,7 @@
     },
     {
       "polecenie": "mutool",
+      "id": "danaco-id-0420",
       "sciezka": "/danaco/programy/bin/mutool",
       "dzial": "dokumenty",
       "do_czego": "MuPDF mutool 1.27: szybka rasteryzacja stron PDF, EPUB i XPS do PNG (draw, convert), łączenie (merge), czyszczenie i naprawa struktury (clean), wyciąganie fontów i obrazów (extract), informacje o zasobach, wyszukiwanie tekstu (grep), podpisy.",
@@ -778,6 +817,7 @@
     },
     {
       "polecenie": "num2words",
+      "id": "danaco-id-0421",
       "sciezka": "/danaco/programy/bin/num2words",
       "dzial": "dokumenty",
       "do_czego": "num2words 0.5.14: liczby słownie w 56 językach i wariantach, także po polsku (liczebniki główne, porządkowe, lata); w CLI --to currency podaje euro — kwotę w złotych daje tylko API Pythona z currency='PLN' (przykład w kiedy_NIE_uzywac).",
@@ -798,6 +838,7 @@
     },
     {
       "polecenie": "ocr-vlm",
+      "id": "danaco-id-0422",
       "sciezka": "/danaco/programy/bin/ocr-vlm",
       "dzial": "dokumenty",
       "do_czego": "OCR modelem wizyjno-jezykowym na CPU (modele: szybki - domyslny, tabele, dokladny): pismo odreczne, maszynopis, formularze, akta.",
@@ -817,6 +858,7 @@
     },
     {
       "polecenie": "ocrmypdf",
+      "id": "danaco-id-0423",
       "sciezka": "/danaco/programy/bin/ocrmypdf",
       "dzial": "dokumenty",
       "do_czego": "OCRmyPDF 16.13 (Tesseract, pol+eng): dokłada niewidoczną warstwę tekstu do zeskanowanego PDF albo obrazu, prostuje i obraca strony, wynik PDF/A-2b do archiwum; opcjonalnie sam tekst do pliku (--sidecar). Wejście: wielostronicowy PDF albo obraz.",
@@ -837,6 +879,7 @@
     },
     {
       "polecenie": "paddleocr",
+      "id": "danaco-id-0425",
       "sciezka": "/danaco/programy/bin/paddleocr",
       "dzial": "dokumenty",
       "do_czego": "OCR PaddleOCR 3 (PP-OCRv6) na CPU: tekst ze skanu lub zdjecia z polozeniem linii, takze po polsku.",
@@ -856,6 +899,7 @@
     },
     {
       "polecenie": "pagedjs-cli",
+      "id": "danaco-id-0426",
       "sciezka": "/danaco/programy/bin/pagedjs-cli",
       "dzial": "dokumenty",
       "do_czego": "Paged.js: HTML + CSS Paged Media (@page, liczniki stron, przypisy) do PDF przez Chromium — księgi znaku, raporty, broszury składane jak strona WWW.",
@@ -874,6 +918,7 @@
     },
     {
       "polecenie": "pandoc",
+      "id": "danaco-id-0427",
       "sciezka": "/danaco/programy/bin/pandoc",
       "dzial": "dokumenty",
       "do_czego": "Pandoc 3.9: konwersja między Markdown, DOCX, ODT, HTML, EPUB, LaTeX, Typst, RST, PPTX i dziesiątkami innych formatów (51 wejściowych, 75 wyjściowych) z zachowaniem struktury; PDF tylko przez --pdf-engine=typst, weasyprint lub tectonic.",
@@ -897,6 +942,7 @@
     },
     {
       "polecenie": "pandoc-crossref",
+      "id": "danaco-id-0428",
       "sciezka": "/danaco/programy/bin/pandoc-crossref",
       "dzial": "dokumenty",
       "do_czego": "Filtr pandoc: numeracja i odsyłacze do rysunków, tabel i równań.",
@@ -915,6 +961,7 @@
     },
     {
       "polecenie": "pdfcpu",
+      "id": "danaco-id-0429",
       "sciezka": "/danaco/programy/bin/pdfcpu",
       "dzial": "dokumenty",
       "do_czego": "pdfcpu 0.15 (Go): walidacja PDF wobec specyfikacji 1.7 i 2.0 (tryb strict), łączenie i dzielenie, znaki wodne i stemple, boxy druku (TrimBox, BleedBox), n-up i broszura, hasła, formularze z JSON/CSV, optymalizacja rozmiaru; jeden plik wykonywalny.",
@@ -934,6 +981,7 @@
     },
     {
       "polecenie": "pdfimpose",
+      "id": "danaco-id-0430",
       "sciezka": "/danaco/programy/bin/pdfimpose",
       "dzial": "dokumenty",
       "do_czego": "Impozycja PDF do druku: broszura zeszytowa (saddle), wiele wizytowek na arkuszu (cards), oprawa klejona, zin.",
@@ -952,6 +1000,7 @@
     },
     {
       "polecenie": "pdftk",
+      "id": "danaco-id-0431",
       "sciezka": "/danaco/programy/bin/pdftk",
       "dzial": "dokumenty",
       "do_czego": "Laczenie, dzielenie i obracanie stron PDF, wypelnianie formularzy PDF danymi FDF.",
@@ -971,6 +1020,7 @@
     },
     {
       "polecenie": "pdftotext",
+      "id": "danaco-id-0432",
       "sciezka": "/danaco/programy/bin/pdftotext",
       "dzial": "dokumenty",
       "do_czego": "Poppler 26.01 pdftotext: szybki tekst z PDF z warstwą tekstu (-layout zachowuje kolumny, -f/-l zakres stron, -tsv pozycje słów); obok pdfinfo, pdftoppm (strony do PNG), pdfimages, pdffonts, pdfseparate, pdfunite. Skany bez tekstu - najpierw OCR.",
@@ -990,6 +1040,7 @@
     },
     {
       "polecenie": "pyhanko",
+      "id": "danaco-id-0434",
       "sciezka": "/danaco/programy/bin/pyhanko",
       "dzial": "dokumenty",
       "do_czego": "Podpis elektroniczny PDF (PAdES, PKCS#11, PKCS#12) i walidacja podpisow w dokumencie.",
@@ -1009,6 +1060,7 @@
     },
     {
       "polecenie": "pypdfium2",
+      "id": "danaco-id-0435",
       "sciezka": "/danaco/programy/bin/pypdfium2",
       "dzial": "dokumenty",
       "do_czego": "pypdfium2 5.13 (PDFium z Chrome) w wierszu poleceń: render stron do PNG/JPG (render), tekst (extract-text), obrazy, załączniki, spis treści, fonty, łączenie i n-up; CLI testowe bez gwarancji stabilności, zwykle używany jako biblioteka Pythona.",
@@ -1027,6 +1079,7 @@
     },
     {
       "polecenie": "python-biuro",
+      "id": "danaco-id-0436",
       "sciezka": "/danaco/programy/bin/python-biuro",
       "dzial": "dokumenty",
       "do_czego": "Python 3.13 z Camelot 2.0, docxcompose 2.2, extract-msg 0.56 i vobject 0.9: tabele z PDF do CSV/Excela/pandas, łączenie DOCX ze stylami, wiadomości Outlook .msg, vCard i iCalendar we własnych skryptach.",
@@ -1046,6 +1099,7 @@
     },
     {
       "polecenie": "python-dokumenty-2",
+      "id": "danaco-id-0438",
       "sciezka": "/danaco/programy/bin/python-dokumenty-2",
       "dzial": "dokumenty",
       "do_czego": "Python 3.13 z pyHanko 0.37 (podpis PAdES), pypdf 6.19 (łączenie, dzielenie, znakowanie PDF), pdfplumber 0.11 (tekst i tabele z położeniem), MarkItDown 0.1.8 i docxtpl 0.20 (umowy i pisma z szablonu DOCX z Jinja2).",
@@ -1065,6 +1119,7 @@
     },
     {
       "polecenie": "python-formaty",
+      "id": "danaco-id-0439",
       "sciezka": "/danaco/programy/bin/python-formaty",
       "dzial": "dokumenty",
       "do_czego": "Python 3.13 z signxml (podpis i weryfikacja XML-DSig: e-faktury, JPK), python-redlines (porównanie DOCX jako śledzone zmiany), odfdo (ODT/ODS), python-calamine (szybki odczyt XLSX/ODS/XLS), formulas (formuły Excela), zxing-cpp (QR i kody kreskowe).",
@@ -1085,6 +1140,7 @@
     },
     {
       "polecenie": "python-nlp-pl",
+      "id": "danaco-id-0440",
       "sciezka": "/danaco/programy/bin/python-nlp-pl",
       "dzial": "dokumenty",
       "do_czego": "Python NLP po polsku: spaCy pl_core_news_lg, Stanza PL (skladnia), textstat, KeyBERT, BERTopic, sentence-transformers.",
@@ -1103,6 +1159,7 @@
     },
     {
       "polecenie": "python-paddleocr",
+      "id": "danaco-id-0441",
       "sciezka": "/danaco/programy/bin/python-paddleocr",
       "dzial": "dokumenty",
       "do_czego": "Python 3.13 z PaddleOCR 3.7 i PaddlePaddle 3.3 (CPU) do skryptów OCR: modele PP-OCRv6 medium (wykrywanie i rozpoznawanie) z dysku, tekst po polsku z ramkami i pewnością; zawsze enable_mkldnn=False, inne modele (np. PP-StructureV3) pobierają się przy pierwszym użyciu.",
@@ -1122,6 +1179,7 @@
     },
     {
       "polecenie": "python-tekst-pl",
+      "id": "danaco-id-0442",
       "sciezka": "/danaco/programy/bin/python-tekst-pl",
       "dzial": "dokumenty",
       "do_czego": "Python z Morfeuszem 2 (SGJP: lematy, odmiana przez przypadki) i Słowosiecią 4.2 w wn (synonimy, hiperonimy, antonimy, definicje po polsku); bazę Słowosieci wskazuje nakładka.",
@@ -1141,6 +1199,7 @@
     },
     {
       "polecenie": "python-tlumacz",
+      "id": "danaco-id-0443",
       "sciezka": "/danaco/programy/bin/python-tlumacz",
       "dzial": "dokumenty",
       "do_czego": "Python 3.13 z Argos Translate 1.11 (CTranslate2, torch CPU): tłumaczenie maszynowe offline pl↔en w skryptach, modele z dysku, bez wysyłania tekstu poza serwer; jakość dobra dla krótkich zdań biznesowych.",
@@ -1160,6 +1219,7 @@
     },
     {
       "polecenie": "qpdf",
+      "id": "danaco-id-0444",
       "sciezka": "/danaco/programy/bin/qpdf",
       "dzial": "dokumenty",
       "do_czego": "QPDF 12.3: przekształcenia struktury PDF bez zmiany treści — naprawa uszkodzonych plików, kontrola (--check), łączenie i wybór stron (--pages), obrót, szyfrowanie i zdjęcie hasła, linearyzacja do szybkiego podglądu w WWW, zrzut struktury do JSON.",
@@ -1179,6 +1239,7 @@
     },
     {
       "polecenie": "quarto",
+      "id": "danaco-id-0445",
       "sciezka": "/danaco/programy/bin/quarto",
       "dzial": "dokumenty",
       "do_czego": "Publikacje z .qmd i notatnikow Jupyter do HTML, PDF (Typst), DOCX i prezentacji z jednym motywem - raporty i case study z danymi.",
@@ -1199,6 +1260,7 @@
     },
     {
       "polecenie": "rapidocr",
+      "id": "danaco-id-0446",
       "sciezka": "/danaco/programy/bin/rapidocr",
       "dzial": "dokumenty",
       "do_czego": "RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazu modelami PP-OCRv6 small z dysku (ok. 1 s na obraz), czyta też polskie znaki; wynik z ramkami i pewnością. Ten sam silnik jest domyślnym OCR w docling.",
@@ -1217,6 +1279,7 @@
     },
     {
       "polecenie": "saxon",
+      "id": "danaco-id-0449",
       "sciezka": "/danaco/programy/bin/saxon",
       "dzial": "dokumenty",
       "do_czego": "XSLT 3.0 i XPath 3.1 (Saxon-HE): przeksztalcenia XML do HTML, tekstu i innego XML.",
@@ -1236,6 +1299,7 @@
     },
     {
       "polecenie": "saxon-query",
+      "id": "danaco-id-0450",
       "sciezka": "/danaco/programy/bin/saxon-query",
       "dzial": "dokumenty",
       "do_czego": "Saxon-HE 12.10 (JDK 21): zapytania XQuery 3.1 i wyrażenia XPath 3.1 na plikach XML z wiersza poleceń (-s: dane, -qs: zapytanie, -q: plik .xq) — sumy, filtry i raporty z e-faktur i JPK; bez trybu schema-aware (XSD) — to Saxon-EE.",
@@ -1256,6 +1320,7 @@
     },
     {
       "polecenie": "scanimage",
+      "id": "danaco-id-0451",
       "sciezka": "/danaco/programy/bin/scanimage",
       "dzial": "dokumenty",
       "do_czego": "Skanuje ze skanerow SANE, w tym sieciowych eSCL/AirScan i WSD (sane-airscan), do PNG/JPEG/TIFF/PDF.",
@@ -1273,6 +1338,7 @@
     },
     {
       "polecenie": "segments",
+      "id": "danaco-id-0452",
       "sciezka": "/danaco/programy/bin/segments",
       "dzial": "dokumenty",
       "do_czego": "segments 2.4 (środowisko dzwiek/glos): dzieli tekst na grafemy Unicode i według profilu ortograficznego (TSV) zamienia je na inne symbole, np. IPA; backend „segments” programu phonemize, do lingwistyki i własnych reguł wymowy.",
@@ -1290,6 +1356,7 @@
     },
     {
       "polecenie": "slidev",
+      "id": "danaco-id-0453",
       "sciezka": "/danaco/programy/bin/slidev",
       "dzial": "dokumenty",
       "do_czego": "Prezentacje z Markdown z komponentami Vue i animacjami krokow; eksport PDF/PNG/PPTX i statyczna strona.",
@@ -1308,6 +1375,7 @@
     },
     {
       "polecenie": "spacy",
+      "id": "danaco-id-0454",
       "sciezka": "/danaco/programy/bin/spacy",
       "dzial": "dokumenty",
       "do_czego": "spaCy 3.8 CLI ze środowiska dzwiek/glos (Kokoro): trening, ocena, pakowanie i walidacja potoków NLP; zainstalowany tylko angielski model en_core_web_sm. Polski model pl_core_news_lg jest w python-nlp-pl (python-nlp-pl -m spacy …).",
@@ -1327,6 +1395,7 @@
     },
     {
       "polecenie": "tectonic",
+      "id": "danaco-id-0456",
       "sciezka": "/danaco/programy/bin/tectonic",
       "dzial": "dokumenty",
       "do_czego": "Tectonic 0.17 (silnik XeTeX): składa LaTeX (.tex) do PDF jednym poleceniem, sam powtarza przebiegi; pakiety TeX z pamięci podręcznej /danaco/cache/tectonic, brakujące pobiera z sieci przy pierwszym użyciu (-C: tylko z pamięci).",
@@ -1349,6 +1418,7 @@
     },
     {
       "polecenie": "tesseract",
+      "id": "danaco-id-0457",
       "sciezka": "/danaco/programy/bin/tesseract",
       "dzial": "dokumenty",
       "do_czego": "Tesseract 5.5 (LSTM, CPU): OCR pojedynczych obrazów (PNG, JPG, TIFF) do tekstu, hOCR, TSV z pewnością słów albo PDF z warstwą tekstu; modele pol, eng i osd w /usr/share/tesseract-ocr/5/tessdata znajduje sam (bez TESSDATA_PREFIX).",
@@ -1368,6 +1438,7 @@
     },
     {
       "polecenie": "tezaurus",
+      "id": "danaco-id-0458",
       "sciezka": "/danaco/programy/bin/tezaurus",
       "dzial": "dokumenty",
       "do_czego": "Synonimy po polsku z tezaurusa OpenOffice.org (mythes-pl) - warianty slow w tekstach reklamowych, bez sieci.",
@@ -1386,6 +1457,7 @@
     },
     {
       "polecenie": "tika",
+      "id": "danaco-id-0459",
       "sciezka": "/danaco/programy/bin/tika",
       "dzial": "dokumenty",
       "do_czego": "Apache Tika 4.0 (tika-app, JDK 21): tekst (domyślnie jako Markdown), metadane i typ MIME z ponad 1000 formatów — Office, PDF, e-maile, archiwa, obrazy; z pliku, adresu URL albo stdin (-). Wprost: java -jar /danaco/programy/serwery/tika/tika-app-4.0.0.jar.",
@@ -1405,6 +1477,7 @@
     },
     {
       "polecenie": "translate-toolkit",
+      "id": "danaco-id-0460",
       "sciezka": "/danaco/programy/bin/translate-toolkit",
       "dzial": "dokumenty",
       "do_czego": "Konwertery i kontrola plikow tlumaczen: PO, XLIFF, JSON, YAML, properties, HTML, Markdown; statystyki i filtry.",
@@ -1423,6 +1496,7 @@
     },
     {
       "polecenie": "translateLocally",
+      "id": "danaco-id-0461",
       "sciezka": "/danaco/programy/bin/translateLocally",
       "dzial": "dokumenty",
       "do_czego": "Tłumaczy tekst EN↔PL offline w ułamku sekundy (Bergamot, modele Firefox Translations).",
@@ -1442,6 +1516,7 @@
     },
     {
       "polecenie": "typograf",
+      "id": "danaco-id-0462",
       "sciezka": "/danaco/programy/bin/typograf",
       "dzial": "dokumenty",
       "do_czego": "Polska typografia tekstu: twarde spacje po jednoliterowych słowach (sierotki), cudzysłowy „”, wielokropek, spacje przy liczbach i jednostkach.",
@@ -1460,6 +1535,7 @@
     },
     {
       "polecenie": "typst",
+      "id": "danaco-id-0464",
       "sciezka": "/danaco/programy/bin/typst",
       "dzial": "dokumenty",
       "do_czego": "Typst 0.15: składa dokumenty z własnego języka znaczników do PDF, PNG i SVG w ułamku sekundy (tabele, wzory, własne fonty, szablony), podgląd z przeładowaniem (watch); pakiety @preview pobiera z sieci — offline: typst-offline.",
@@ -1479,6 +1555,7 @@
     },
     {
       "polecenie": "typst-offline",
+      "id": "danaco-id-0465",
       "sciezka": "/danaco/programy/bin/typst-offline",
       "dzial": "dokumenty",
       "do_czego": "typst z lokalna kopia ~70 pakietow Typst Universe (cetz, fletcher, touying, letter-pro, invoice-maker, tiaoma) - bez sieci.",
@@ -1497,6 +1574,7 @@
     },
     {
       "polecenie": "unoconvert",
+      "id": "danaco-id-0466",
       "sciezka": "/danaco/programy/bin/unoconvert",
       "dzial": "dokumenty",
       "do_czego": "unoconvert 3.7: klient działającego unoserver — konwertuje DOCX, PPTX, XLSX, ODT i CSV do PDF i między formatami w ułamku sekundy (bez startu LibreOffice), z plików albo stdin/stdout, z filtrami eksportu; bez uruchomionego unoserver nie zadziała.",
@@ -1516,6 +1594,7 @@
     },
     {
       "polecenie": "unoserver",
+      "id": "danaco-id-0467",
       "sciezka": "/danaco/programy/bin/unoserver",
       "dzial": "dokumenty",
       "do_czego": "LibreOffice jako usluga konwersji na czas pracy: wiele szybkich konwersji przez unoconvert zamiast startu soffice za kazdym razem.",
@@ -1535,6 +1614,7 @@
     },
     {
       "polecenie": "vale",
+      "id": "danaco-id-0468",
       "sciezka": "/danaco/programy/bin/vale",
       "dzial": "dokumenty",
       "do_czego": "Vale 3.19: linter prozy według reguł YAML (strona bierna, wypełniacze, zakazane słowa, terminologia marki) dla Markdown, AsciiDoc, RST i HTML; wymaga .vale.ini — gotowe style write-good i proselint (tylko angielskie) w /danaco/programy/dokumenty/vale/program/styles.",
@@ -1554,6 +1634,7 @@
     },
     {
       "polecenie": "verapdf",
+      "id": "danaco-id-0469",
       "sciezka": "/danaco/programy/bin/verapdf",
       "dzial": "dokumenty",
       "do_czego": "Walidacja PDF/A (1-4) i PDF/UA (dostepnosc) z raportem tekstowym, XML lub HTML.",
@@ -1572,6 +1653,7 @@
     },
     {
       "polecenie": "vivliostyle",
+      "id": "danaco-id-0470",
       "sciezka": "/danaco/programy/bin/vivliostyle",
       "dzial": "dokumenty",
       "do_czego": "Sklad ksiazek, raportow i ksiag znaku z HTML/Markdown do PDF (CSS Paged Media), PDF/X do drukarni (press-ready).",
@@ -1590,6 +1672,7 @@
     },
     {
       "polecenie": "weasyprint",
+      "id": "danaco-id-0471",
       "sciezka": "/danaco/programy/bin/weasyprint",
       "dzial": "dokumenty",
       "do_czego": "WeasyPrint 70 (Python, bez przeglądarki): HTML i CSS Paged Media (@page, numeracja, przypisy) do PDF, także PDF/A, PDF/UA i PDF/X (--pdf-variant) — oferty, faktury, księgi znaku; zastępuje podatne systemowe 67.0. HTML z meta charset=utf-8.",
@@ -1609,6 +1692,7 @@
     },
     {
       "polecenie": "xmllint",
+      "id": "danaco-id-0472",
       "sciezka": "/danaco/programy/bin/xmllint",
       "dzial": "dokumenty",
       "do_czego": "xmllint (libxml2 2.15): walidacja XML wobec XSD (np. KSeF FA(3), JPK), RelaxNG, Schematron i DTD, zapytania XPath 1.0, formatowanie i kanonizacja C14N; szybki, bez Javy, z --nonet bez pobierania z sieci.",
@@ -1631,6 +1715,7 @@
     },
     {
       "polecenie": "xmlstarlet",
+      "id": "danaco-id-0473",
       "sciezka": "/danaco/programy/bin/xmlstarlet",
       "dzial": "dokumenty",
       "do_czego": "XPath, edycja, walidacja XSD i formatowanie XML z wiersza polecen.",
@@ -1650,6 +1735,7 @@
     },
     {
       "polecenie": "zbarimg",
+      "id": "danaco-id-0474",
       "sciezka": "/danaco/programy/bin/zbarimg",
       "dzial": "dokumenty",
       "do_czego": "ZBar 0.23 zbarimg: odczyt kodów QR i kreskowych (EAN/UPC, Code 128, Code 39 i inne) z obrazów i skanów, kilka kodów na obraz, surowe dane (--raw) albo XML; bez sieci. Generowanie QR - qrencode.",
@@ -1671,6 +1757,7 @@
     },
     {
       "polecenie": "ps2pdf",
+      "id": "danaco-id-0433",
       "sciezka": "/danaco/programy/bin/ps2pdf",
       "dzial": "dokumenty",
       "do_czego": "ps2pdf (Ghostscript) — zamienia PostScript (.ps, .eps) na PDF; jakość i rozmiar przez -dPDFSETTINGS (/screen, /ebook, /printer, /prepress).",
@@ -1688,6 +1775,7 @@
     },
     {
       "polecenie": "synonimy",
+      "id": "danaco-id-0455",
       "sciezka": "/danaco/programy/bin/synonimy",
       "dzial": "dokumenty",
       "do_czego": "Synonimy PL ze Słowosieci 4.2, Wikisłownika i tezaurusa OpenOffice naraz, odmienione do formy słowa z tekstu (szybkiego → błyskawicznego), z częstością, rejestrem (pot., książk.) i emocją.",
@@ -1717,6 +1805,7 @@
     },
     {
       "polecenie": "odmiana",
+      "id": "danaco-id-0424",
       "sciezka": "/danaco/programy/bin/odmiana",
       "dzial": "dokumenty",
       "do_czego": "Odmienia polskie frazy przez 7 przypadków i liczby (Morfeusz 2): zgoda przymiotnika z rzeczownikiem, homonimy (ekspresu, nie ekspresa), liczebniki (5 produktów), wołacz; marki zostają nieodmienione.",
@@ -1743,6 +1832,7 @@
     },
     {
       "polecenie": "kolokacje",
+      "id": "danaco-id-0408",
       "sciezka": "/danaco/programy/bin/kolokacje",
       "dzial": "dokumenty",
       "do_czego": "Z czym łączy się polskie słowo: przymiotniki, czasowniki, dopełnienia, przysłówki z korpusu FineWeb-2 (1 mld słów, logDice), kolokacje i frazeologia z Wikisłownika oraz zdania-przykłady.",
@@ -1770,6 +1860,7 @@
     },
     {
       "polecenie": "rymy",
+      "id": "danaco-id-0447",
       "sciezka": "/danaco/programy/bin/rymy",
       "dzial": "dokumenty",
       "do_czego": "Rymy do sloganów: polskie z zapisu fonetycznego i akcentu (dokładne, męskie, przybliżone, asonanse; 228 tys. słów wg częstości) oraz angielskie z CMUdict (--en).",
@@ -1795,6 +1886,7 @@
     },
     {
       "polecenie": "rytm",
+      "id": "danaco-id-0448",
       "sciezka": "/danaco/programy/bin/rytm",
       "dzial": "dokumenty",
       "do_czego": "Analiza brzmienia sloganu i nagłówka PL/EN: sylaby z akcentem, metrum (trochej, jamb, daktyl…), aliteracje, rymy wewnętrzne, asonanse, symetria członów i ocena zapamiętywalności 0–100.",
@@ -1819,6 +1911,7 @@
     },
     {
       "polecenie": "czytelnosc",
+      "id": "danaco-id-0388",
       "sciezka": "/danaco/programy/bin/czytelnosc",
       "dzial": "dokumenty",
       "do_czego": "Czytelność tekstu PL (FOG-PL, Pisarek, przybliżona klasa Jasnopisu, słowa rzadkie, nominalizacje, akapity) i EN (Flesch, FK, Fog, SMOG, Dale-Chall) z radami, co poprawić, i progiem odbiorcy.",
@@ -1843,6 +1936,7 @@
     },
     {
       "polecenie": "typografia-pl",
+      "id": "danaco-id-0463",
       "sciezka": "/danaco/programy/bin/typografia-pl",
       "dzial": "dokumenty",
       "do_czego": "Polska typografia tekstu: cudzysłowy „” i »«, półpauza w myślnikach i zakresach (10–20), wielokropek, ×, twarde spacje (sierotki, skróty, jednostki, sp. z o.o.), grupowanie cyfr; poprawia lub listuje uwagi.",
@@ -1863,6 +1957,7 @@
     },
     {
       "polecenie": "copy-styl",
+      "id": "danaco-id-0384",
       "sciezka": "/danaco/programy/bin/copy-styl",
       "dzial": "dokumenty",
       "do_czego": "Redakcja stylu tekstu reklamowego PL na lematach (Morfeusz): powtórzenia w oknie słów, styl urzędowy, pleonazmy, kalki i błędy, frazesy marketingowe, osłabiacze, strona bierna, „my” kontra „Ty”, rejestr, monotonia.",
@@ -1883,6 +1978,7 @@
     },
     {
       "polecenie": "copy-ton",
+      "id": "danaco-id-0386",
       "sciezka": "/danaco/programy/bin/copy-ton",
       "dzial": "dokumenty",
       "do_czego": "Ton, sentyment i emocje tekstu PL/EN lokalnie: modele HerBERT i bardsai (PL), RoBERTa i GoEmotions (EN), słownik plWordNet-emo (emocje i wartości słów) oraz profil 10 tonów marki na osadzeniach MMLW.",
@@ -1909,6 +2005,7 @@
     },
     {
       "polecenie": "copy-naglowki",
+      "id": "danaco-id-0382",
       "sciezka": "/danaco/programy/bin/copy-naglowki",
       "dzial": "dokumenty",
       "do_czego": "Ocena i ranking wariantów nagłówków, haseł hero, tematów e-maili i tytułów PL/EN: długość pod kanał, 4U, korzyść, konkret, perspektywa „Ty”, jasność, brzmienie, fraza kluczowa, ostrzeżenia prawne i podobieństwo wariantów.",
@@ -1929,6 +2026,7 @@
     },
     {
       "polecenie": "copy-limity",
+      "id": "danaco-id-0381",
       "sciezka": "/danaco/programy/bin/copy-limity",
       "dzial": "dokumenty",
       "do_czego": "Sprawdza teksty z limitami znaków 47 kanałów (Google Ads, Meta, LinkedIn, X ważone, TikTok, YouTube, e-mail, SMS GSM-7/UCS-2, push, Allegro, App Store…), liczy grafemy, emoji, segmenty SMS i widoczną część przed „więcej”.",
@@ -1952,6 +2050,7 @@
     },
     {
       "polecenie": "copy-ab",
+      "id": "danaco-id-0378",
       "sciezka": "/danaco/programy/bin/copy-ab",
       "dzial": "dokumenty",
       "do_czego": "Statystyka testów A/B tekstów: wielkość próby przed testem (MDE, moc, liczba dni), wynik testu (wzrost, p-wartość, 95% CI, Bayes P(B>A) i oczekiwana strata) oraz test wielu wariantów (chi-kwadrat, poprawka Holma).",
@@ -1976,6 +2075,7 @@
     },
     {
       "polecenie": "copy-claimy",
+      "id": "danaco-id-0380",
       "sciezka": "/danaco/programy/bin/copy-claimy",
       "dzial": "dokumenty",
       "do_czego": "Wstępna kontrola prawna treści reklamowych PL/UE: superlatywy, obniżki (Omnibus, 30 dni), „gratis”, presja czasu, gwarancje, leczenie i oświadczenia zdrowotne, kosmetyki, greenwashing (2024/825), alkohol, kredyt, loterie, opinie, influencerzy.",
@@ -1996,6 +2096,7 @@
     },
     {
       "polecenie": "python-copy",
+      "id": "danaco-id-0437",
       "sciezka": "/danaco/programy/bin/python-copy",
       "dzial": "dokumenty",
       "do_czego": "Python 3.12 warsztatu copywritera z morfeusz2, wordfreq, pronouncing, pyphen, textstat, trafilatura, fonttools, scipy i biblioteką copylib (fonetyka PL, odmiana fraz, zdania, frekwencje) do własnych skryptów.",
@@ -2016,6 +2117,7 @@
     },
     {
       "polecenie": "danaco-preflight",
+      "id": "danaco-id-0389",
       "sciezka": "/danaco/programy/bin/danaco-preflight",
       "dzial": "dokumenty",
       "do_czego": "Preflight PDF/X do druku: sprawdza znacznik PDF/X, OutputIntent z profilem ICC, TrimBox/BleedBox i spad, osadzenie fontów, obrazy RGB w pliku CMYK, rozdzielczość i pokrycie farbą (TAC). Uzupełnia veraPDF (tylko PDF/A, PDF/UA).",
@@ -2034,6 +2136,7 @@
     },
     {
       "polecenie": "eurollm",
+      "id": "danaco-id-0400",
       "sciezka": "/danaco/programy/bin/eurollm",
       "dzial": "dokumenty",
       "do_czego": "Tłumaczenie i redakcja wysokiej jakości lokalnie (EuroLLM-22B-Instruct, GGUF Q4_K_M, llama.cpp na CPU). Wielojęzyczny model UE mocny w tłumaczeniu na polski i z polskiego, długi kontekst. Licencja Apache-2.0.",

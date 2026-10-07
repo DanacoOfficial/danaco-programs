@@ -3,6 +3,7 @@
   "narzedzia": [
     {
       "polecenie": "advertools",
+      "id": "danaco-id-1061",
       "sciezka": "/danaco/programy/bin/advertools",
       "dzial": "web",
       "do_czego": "advertools: crawl witryny do tabeli (title, meta, naglowki, linki, JSON-LD, OG, statusy), mapy witryny i robots.txt.",
@@ -21,6 +22,7 @@
     },
     {
       "polecenie": "bench",
+      "id": "danaco-id-1062",
       "sciezka": "/danaco/programy/bin/bench",
       "dzial": "web",
       "do_czego": "frappe-bench: zaklada srodowisko Frappe w projekcie (Frappe CRM, Helpdesk, ERPNext), witryny i aplikacje.",
@@ -39,6 +41,7 @@
     },
     {
       "polecenie": "bloki-ui",
+      "id": "danaco-id-1063",
       "sciezka": "/danaco/programy/bin/bloki-ui",
       "dzial": "web",
       "do_czego": "Wyszukiwarka 19 727 gotowych bloków stron w 56 bibliotekach (shadcn, Flowbite, HyperUI, daisyUI, Chakra, Origin UI MIT...) po kategorii, frameworku i licencji.",
@@ -64,6 +67,7 @@
     },
     {
       "polecenie": "browser-use",
+      "id": "danaco-id-1064",
       "sciezka": "/danaco/programy/bin/browser-use",
       "dzial": "web",
       "do_czego": "browser-use 0.13 (CLI 0.1.13): wykonuje kod Pythona podany na stdin z gotowymi pomocnikami (new_tab, page_info, js, cdp, click_at_xy) w działającym Chrome przez CDP - demon łączy się pod BU_CDP_URL; sam CLI nie potrzebuje klucza API modelu, kroki pisze agent.",
@@ -82,6 +86,7 @@
     },
     {
       "polecenie": "chrome",
+      "id": "danaco-id-1065",
       "sciezka": "/danaco/programy/bin/chrome",
       "dzial": "web",
       "do_czego": "Chrome for Testing 153 (/danaco/programy/web/chrome): przeglądarka dla lighthouse, pa11y, axe i puppeteer (CHROME_PATH), zrzut strony, PDF i DOM z wiersza poleceń. Na serwerze zawsze --no-sandbox, bez okna --headless=new; przy TMPDIR dłuższym niż ok. 100 znaków pada (Socket path too long).",
@@ -100,6 +105,7 @@
     },
     {
       "polecenie": "chrome-debug",
+      "id": "danaco-id-1066",
       "sciezka": "/danaco/programy/bin/chrome-debug",
       "dzial": "web",
       "do_czego": "chrome-debug (skrypt Lighthouse 13.4.1, chrome-launcher): uruchamia czysty Chrome for Testing z portem zdalnego debugowania CDP (--port=9222) i zostawia go działającego dla lighthouse --port, puppeteer albo browser-use; pozostałe flagi --... przekazuje do Chrome.",
@@ -119,6 +125,7 @@
     },
     {
       "polecenie": "chrome-webstore-upload",
+      "id": "danaco-id-1067",
       "sciezka": "/danaco/programy/bin/chrome-webstore-upload",
       "dzial": "web",
       "do_czego": "Wysyla i publikuje rozszerzenie Chrome w Chrome Web Store (wymaga danych OAuth wydawcy).",
@@ -137,6 +144,7 @@
     },
     {
       "polecenie": "decap-server",
+      "id": "danaco-id-1072",
       "sciezka": "/danaco/programy/bin/decap-server",
       "dzial": "web",
       "do_czego": "Panel tresci dla stron statycznych w git (/admin + config.yml); decap-server = lokalny backend bez logowania.",
@@ -155,6 +163,7 @@
     },
     {
       "polecenie": "dembrandt",
+      "id": "danaco-id-1073",
       "sciezka": "/danaco/programy/bin/dembrandt",
       "dzial": "web",
       "do_czego": "Tokeny projektowe z działającej strony: kolory z rolami, typografia, odstępy, cienie, logo; eksport JSON, W3C DTCG, Tailwind v4, shadcn, DESIGN.md.",
@@ -174,6 +183,7 @@
     },
     {
       "polecenie": "dembrandt-mcp",
+      "id": "danaco-id-1074",
       "sciezka": "/danaco/programy/bin/dembrandt-mcp",
       "dzial": "web",
       "do_czego": "dembrandt 0.36.0 jako serwer MCP (stdio): agent wyciąga ze strony tokeny projektowe (kolory z rolami, typografia, odstępy, cienie, logo) narzędziem get_design_tokens (asynchronicznie, job_id), liczy dryf wizualny i eksportuje W3C DTCG albo DESIGN.md. Z terminala - dembrandt.",
@@ -193,6 +203,7 @@
     },
     {
       "polecenie": "designlang",
+      "id": "danaco-id-1075",
       "sciezka": "/danaco/programy/bin/designlang",
       "dzial": "web",
       "do_czego": "System projektowy dowolnej strony jednym poleceniem: tokeny DTCG, typografia, kolory, komponenty, ruch, a11y, pliki Figma/Tailwind.",
@@ -211,6 +222,7 @@
     },
     {
       "polecenie": "django-admin",
+      "id": "danaco-id-1076",
       "sciezka": "/danaco/programy/bin/django-admin",
       "dzial": "web",
       "do_czego": "Zaklada projekt Django i wykonuje polecenia zarzadzania (Django 6.1).",
@@ -229,6 +241,7 @@
     },
     {
       "polecenie": "email-szablon",
+      "id": "danaco-id-1077",
       "sciezka": "/danaco/programy/bin/email-szablon",
       "dzial": "web",
       "do_czego": "288 szablonow e-mail (MJML Danaco i Colorlib, Postmark, Cerberus, Foundation, React Email, Mailgun, Sendwithus, Mailchimp Blueprints [SA]) i 47 tylko niekomercyjnych (--niekomercyjne): lista, kopiowanie, kompilacja MJML do HTML, walidacja, podglad PNG.",
@@ -257,6 +270,7 @@
     },
     {
       "polecenie": "extruct",
+      "id": "danaco-id-1078",
       "sciezka": "/danaco/programy/bin/extruct",
       "dzial": "web",
       "do_czego": "Wyciaga dane strukturalne ze strony: JSON-LD, microdata, RDFa, Open Graph, microformats.",
@@ -275,6 +289,7 @@
     },
     {
       "polecenie": "frankenphp",
+      "id": "danaco-id-1080",
       "sciezka": "/danaco/programy/bin/frankenphp",
       "dzial": "web",
       "do_czego": "Serwer aplikacji PHP 8.5 na Caddy; takze php-cli (frankenphp php-cli).",
@@ -293,6 +308,7 @@
     },
     {
       "polecenie": "ghost",
+      "id": "danaco-id-1081",
       "sciezka": "/danaco/programy/bin/ghost",
       "dzial": "web",
       "do_czego": "Ghost-CLI 1.32.5 z Node 24: instalacja i obsługa bloga, newslettera i płatnych członkostw Ghost 6.65 w katalogu projektu z kopii wzorcowej (SQLite albo MySQL 8); stan CLI w /danaco/cache/konta/<konto>/ghost-dom.",
@@ -312,6 +328,7 @@
     },
     {
       "polecenie": "gsc",
+      "id": "danaco-id-1082",
       "sciezka": "/danaco/programy/bin/gsc",
       "dzial": "web",
       "do_czego": "Google Search Console: zapytania, strony, klikniecia, wyswietlenia i pozycje witryny za okres (OAuth), eksport CSV.",
@@ -330,6 +347,7 @@
     },
     {
       "polecenie": "histoire",
+      "id": "danaco-id-1083",
       "sciezka": "/danaco/programy/bin/histoire",
       "dzial": "web",
       "do_czego": "Katalog komponentow Vue i Svelte (stories) na Vite - serwer podgladu i statyczny build do pokazania klientowi.",
@@ -349,6 +367,7 @@
     },
     {
       "polecenie": "html-validate",
+      "id": "danaco-id-1084",
       "sciezka": "/danaco/programy/bin/html-validate",
       "dzial": "web",
       "do_czego": "html-validate 11.16.1: szybka walidacja HTML offline konfigurowalnymi regułami (poprawność, dostępność, zagnieżdżenia, styl) dla plików i katalogów, --fix dla części błędów, wynik tekst, JSON, checkstyle do CI. Zgodność ze specyfikacją jak validator.w3.org - vnu.",
@@ -368,6 +387,7 @@
     },
     {
       "polecenie": "hugo",
+      "id": "danaco-id-1085",
       "sciezka": "/danaco/programy/bin/hugo",
       "dzial": "web",
       "do_czego": "Generator stron statycznych (extended): Markdown, szablony Go, Sass, obrobka obrazow, wielojezycznosc.",
@@ -386,6 +406,7 @@
     },
     {
       "polecenie": "jwebserver",
+      "id": "danaco-id-1086",
       "sciezka": "/danaco/programy/bin/jwebserver",
       "dzial": "web",
       "do_czego": "Prosty serwer HTTP plików statycznych z JDK 21 (Simple Web Server): katalog podany ścieżką bezwzględną (-d), domyślnie 127.0.0.1:8000, tylko GET i HEAD, bez HTTPS; do podglądu i testów, nie do produkcji.",
@@ -405,6 +426,7 @@
     },
     {
       "polecenie": "kroj-zastepczy",
+      "id": "danaco-id-1087",
       "sciezka": "/danaco/programy/bin/kroj-zastepczy",
       "dzial": "web",
       "do_czego": "Regula @font-face kroju zastepczego (size-adjust, ascent i descent-override) liczona przez fontaine - tekst nie skacze przy ladowaniu.",
@@ -424,6 +446,7 @@
     },
     {
       "polecenie": "ladle",
+      "id": "danaco-id-1088",
       "sciezka": "/danaco/programy/bin/ladle",
       "dzial": "web",
       "do_czego": "Katalog komponentow React (stories) na Vite, lzejszy od Storybooka - serwer podgladu i statyczny build.",
@@ -443,6 +466,7 @@
     },
     {
       "polecenie": "laravel",
+      "id": "danaco-id-1089",
       "sciezka": "/danaco/programy/bin/laravel",
       "dzial": "web",
       "do_czego": "Laravel installer: nowy projekt Laravel 13 z zestawem startowym (React, Vue, Livewire) i baza danych.",
@@ -461,6 +485,7 @@
     },
     {
       "polecenie": "linkinator",
+      "id": "danaco-id-1090",
       "sciezka": "/danaco/programy/bin/linkinator",
       "dzial": "web",
       "do_czego": "Wykrywa zepsute odnosniki (404, petle przekierowan) w katalogu zbudowanej strony albo pod adresem URL, rekurencyjnie.",
@@ -480,6 +505,7 @@
     },
     {
       "polecenie": "lychee",
+      "id": "danaco-id-1091",
       "sciezka": "/danaco/programy/bin/lychee",
       "dzial": "web",
       "do_czego": "lychee 0.24.2 (Rust): szybki, równoległy sprawdzacz odnośników w plikach HTML, Markdown i innych oraz pod adresami URL - martwe linki, brakujące pliki lokalne, kotwice, e-maile; tryb --offline, raport JSON, Markdown, JUnit. Pełzanie po całej witrynie - linkinator.",
@@ -501,6 +527,7 @@
     },
     {
       "polecenie": "mitosis",
+      "id": "danaco-id-1092",
       "sciezka": "/danaco/programy/bin/mitosis",
       "dzial": "web",
       "do_czego": "Jeden komponent .lite.tsx kompilowany do React, Vue, Svelte, Angular, Qwik i Solid - wspolne komponenty marki.",
@@ -520,6 +547,7 @@
     },
     {
       "polecenie": "motyw-shadcn",
+      "id": "danaco-id-1093",
       "sciezka": "/danaco/programy/bin/motyw-shadcn",
       "dzial": "web",
       "do_czego": "Motyw shadcn/ui (zmienne CSS jasne i ciemne, @theme inline Tailwind 4) z presetu tweakcn albo JSON, z kolorem glownym marki.",
@@ -542,6 +570,7 @@
     },
     {
       "polecenie": "odoo",
+      "id": "danaco-id-1094",
       "sciezka": "/danaco/programy/bin/odoo",
       "dzial": "web",
       "do_czego": "Odoo 19 Community (odoo-bin, Python 3.12): ERP z modułami CRM, sprzedaż, zakupy, magazyn, księgowość (l10n_pl), strona i sklep, POS, kadry; kopia wzorcowa - instancja w katalogu projektu z własną bazą PostgreSQL; KSeF i JPK wymagają modułów OCA albo partnerów.",
@@ -563,6 +592,7 @@
     },
     {
       "polecenie": "openproject-run",
+      "id": "danaco-id-1095",
       "sciezka": "/danaco/programy/bin/openproject-run",
       "dzial": "web",
       "do_czego": "Wydanie wzorcowe OpenProject 17.8 (Gantt, agile, czas pracy); instancja per projekt na PostgreSQL przez openproject-run.",
@@ -582,6 +612,7 @@
     },
     {
       "polecenie": "playwright-mcp",
+      "id": "danaco-id-1096",
       "sciezka": "/danaco/programy/bin/playwright-mcp",
       "dzial": "web",
       "do_czego": "Serwer MCP Playwright 1.63 (stdio albo --port): bezgłowy Chromium jako ok. 24 narzędzia agenta - nawigacja, klikanie, formularze, drzewo dostępności, zrzuty, JS, sieć. Nakładka dodaje --headless --isolated --output-dir $TMPDIR/playwright-mcp, a przy długim TMPDIR przenosi gniazda do /tmp.",
@@ -600,6 +631,7 @@
     },
     {
       "polecenie": "pocketbase",
+      "id": "danaco-id-1097",
       "sciezka": "/danaco/programy/bin/pocketbase",
       "dzial": "web",
       "do_czego": "PocketBase 0.40.4: backend w jednym pliku - SQLite, konta i logowanie, kolekcje z regułami dostępu, pliki, realtime, REST API i panel administracyjny (/_/). Domyślny --dir wskazuje katalog programu tylko do odczytu - zawsze podawaj --dir w projekcie.",
@@ -619,6 +651,7 @@
     },
     {
       "polecenie": "puppeteer-node",
+      "id": "danaco-id-1098",
       "sciezka": "/danaco/programy/bin/puppeteer-node",
       "dzial": "web",
       "do_czego": "Skrypty Node sterujace Chrome (puppeteer-core): zrzuty, PDF, klikanie po stronie; puppeteer-node ustawia sciezki.",
@@ -637,6 +670,7 @@
     },
     {
       "polecenie": "pwabuilder",
+      "id": "danaco-id-1099",
       "sciezka": "/danaco/programy/bin/pwabuilder",
       "dzial": "web",
       "do_czego": "Tworzy i buduje szablon PWA (Vite, service worker, manifest).",
@@ -656,6 +690,7 @@
     },
     {
       "polecenie": "python-web",
+      "id": "danaco-id-1100",
       "sciezka": "/danaco/programy/bin/python-web",
       "dzial": "web",
       "do_czego": "Python 3.13 środowiska web: Django 6.1, Wagtail 8, Django REST Framework, django-ninja, Celery, Granian i Gunicorn, WhiteNoise, django-allauth, django-unfold, extruct, translate-toolkit i psycopg - uruchamianie projektów Django i Wagtail oraz skryptów webowych.",
@@ -675,6 +710,7 @@
     },
     {
       "polecenie": "rails",
+      "id": "danaco-id-1101",
       "sciezka": "/danaco/programy/bin/rails",
       "dzial": "web",
       "do_czego": "Ruby on Rails 8: nowe aplikacje, generatory, migracje, serwer deweloperski (Ruby 3.4).",
@@ -693,6 +729,7 @@
     },
     {
       "polecenie": "shadcn",
+      "id": "danaco-id-1102",
       "sciezka": "/danaco/programy/bin/shadcn",
       "dzial": "web",
       "do_czego": "shadcn CLI 4: komponenty shadcn/ui do projektu, podglad i wyszukiwanie w rejestrach, budowa rejestru marki, serwer MCP.",
@@ -712,6 +749,7 @@
     },
     {
       "polecenie": "shot-scraper",
+      "id": "danaco-id-1103",
       "sciezka": "/danaco/programy/bin/shot-scraper",
       "dzial": "web",
       "do_czego": "Zrzuty stron i fragmentow (selektor CSS, retina, wiele naraz z YAML, JavaScript przed zrzutem) przez Playwright Chromium.",
@@ -730,6 +768,7 @@
     },
     {
       "polecenie": "single-file",
+      "id": "danaco-id-1104",
       "sciezka": "/danaco/programy/bin/single-file",
       "dzial": "web",
       "do_czego": "Zapisuje strone WWW do jednego pliku HTML ze wszystkimi obrazami, stylami i czcionkami (Chrome 153).",
@@ -748,6 +787,7 @@
     },
     {
       "polecenie": "slowa-kluczowe",
+      "id": "danaco-id-1105",
       "sciezka": "/danaco/programy/bin/slowa-kluczowe",
       "dzial": "web",
       "do_czego": "Frazy kluczowe z tekstu polskiego (KeyBERT na modelu MMLW, kandydaci z fraz rzeczownikowych spaCy) - SEO, tagi, temat.",
@@ -766,6 +806,7 @@
     },
     {
       "polecenie": "slugify",
+      "id": "danaco-id-1106",
       "sciezka": "/danaco/programy/bin/slugify",
       "dzial": "web",
       "do_czego": "python-slugify 9.1 (środowisko dzwiek/glos): zamienia tekst na slug – małe litery ASCII bez polskich znaków, słowa połączone łącznikiem (Zażółć gęślą jaźń → zazolc-gesla-jazn); limit długości, stopwords, własny separator.",
@@ -783,6 +824,7 @@
     },
     {
       "polecenie": "starlight-nowy",
+      "id": "danaco-id-1107",
       "sciezka": "/danaco/programy/bin/starlight-nowy",
       "dzial": "web",
       "do_czego": "Nowy portal dokumentacji lub ksiegi marki (Astro Starlight) z gotowego szablonu z zaleznosciami, bez pobierania.",
@@ -801,6 +843,7 @@
     },
     {
       "polecenie": "storybook",
+      "id": "danaco-id-1108",
       "sciezka": "/danaco/programy/bin/storybook",
       "dzial": "web",
       "do_czego": "Storybook 10: katalog komponentow UI w projekcie (init, build statycznego katalogu, podglad wariantow).",
@@ -819,6 +862,7 @@
     },
     {
       "polecenie": "stripe",
+      "id": "danaco-id-1109",
       "sciezka": "/danaco/programy/bin/stripe",
       "dzial": "web",
       "do_czego": "Stripe CLI 1.52.0: przekierowanie webhooków na lokalny adres (listen), wyzwalanie testowych zdarzeń (trigger), podgląd logów żądań i operacje na zasobach API (klienci, płatności) w trybie testowym; wymaga klucza testowego (stripe login albo --api-key).",
@@ -838,6 +882,7 @@
     },
     {
       "polecenie": "stylelint",
+      "id": "danaco-id-1110",
       "sciezka": "/danaco/programy/bin/stylelint",
       "dzial": "web",
       "do_czego": "Stylelint 17.15.0: linter CSS (SCSS i Less przez --custom-syntax) - błędne wartości, duplikaty właściwości i selektorów, niespójny zapis, poprawki --fix. Globalnie nie ma żadnego zestawu reguł: wymaga .stylelintrc.json w projekcie (np. stylelint-config-standard z npm).",
@@ -859,6 +904,7 @@
     },
     {
       "polecenie": "svgr",
+      "id": "danaco-id-1111",
       "sciezka": "/danaco/programy/bin/svgr",
       "dzial": "web",
       "do_czego": "Pliki SVG jako komponenty React/TypeScript (ikony z currentColor, 1em, optymalizacja SVGO).",
@@ -877,6 +923,7 @@
     },
     {
       "polecenie": "symfony",
+      "id": "danaco-id-1112",
       "sciezka": "/danaco/programy/bin/symfony",
       "dzial": "web",
       "do_czego": "Symfony CLI: nowe projekty Symfony, lokalny serwer, kontrola wymagan PHP i podatnosci zaleznosci.",
@@ -895,6 +942,7 @@
     },
     {
       "polecenie": "vikunja",
+      "id": "danaco-id-1113",
       "sciezka": "/danaco/programy/bin/vikunja",
       "dzial": "web",
       "do_czego": "Zadania i projekty (lista, kanban, Gantt) w jednej binarce; wydanie wzorcowe, instancja per projekt.",
@@ -913,6 +961,7 @@
     },
     {
       "polecenie": "vite",
+      "id": "danaco-id-1114",
       "sciezka": "/danaco/programy/bin/vite",
       "dzial": "web",
       "do_czego": "Vite 8.3.0 (silnik Rolldown): serwer deweloperski z odświeżaniem na żywo (HMR), build produkcyjny i podgląd (preview) aplikacji React, Vue, Svelte, Solid oraz stron statycznych z modułami JS; konfiguracja w vite.config.*.",
@@ -934,6 +983,7 @@
     },
     {
       "polecenie": "vnu",
+      "id": "danaco-id-1115",
       "sciezka": "/danaco/programy/bin/vnu",
       "dzial": "web",
       "do_czego": "Nu Html Checker (vnu 26.9.16): walidacja HTML tym samym silnikiem co validator.w3.org - zgodność ze specyfikacją WHATWG, także CSS i SVG; pliki, katalogi, adresy albo stdin, wynik tekst, JSON, XML, gnu. Konfigurowalne reguły i szybki lint - html-validate.",
@@ -955,6 +1005,7 @@
     },
     {
       "polecenie": "wagtail",
+      "id": "danaco-id-1116",
       "sciezka": "/danaco/programy/bin/wagtail",
       "dzial": "web",
       "do_czego": "Zaklada witryne na CMS Wagtail 8 (Django) z gotowym panelem redakcyjnym.",
@@ -973,6 +1024,7 @@
     },
     {
       "polecenie": "web-ext",
+      "id": "danaco-id-1117",
       "sciezka": "/danaco/programy/bin/web-ext",
       "dzial": "web",
       "do_czego": "Lint, uruchomienie i pakowanie rozszerzen przegladarki (Firefox, Chrome) do ZIP.",
@@ -991,6 +1043,7 @@
     },
     {
       "polecenie": "wp",
+      "id": "danaco-id-1118",
       "sciezka": "/danaco/programy/bin/wp",
       "dzial": "web",
       "do_czego": "WP-CLI: instalacja i obsluga WordPress/WooCommerce z wiersza polecen.",
@@ -1009,6 +1062,7 @@
     },
     {
       "polecenie": "wp-playground",
+      "id": "danaco-id-1119",
       "sciezka": "/danaco/programy/bin/wp-playground",
       "dzial": "web",
       "do_czego": "WordPress w PHP-WASM bez serwera i bazy: podglad motywu lub wtyczki, blueprinty, migawki ZIP.",
@@ -1030,6 +1084,7 @@
     },
     {
       "polecenie": "yake",
+      "id": "danaco-id-1120",
       "sciezka": "/danaco/programy/bin/yake",
       "dzial": "web",
       "do_czego": "Frazy kluczowe z pojedynczego tekstu metoda statystyczna (YAKE), bez modelu, takze po polsku (-l pl).",
@@ -1050,6 +1105,7 @@
     },
     {
       "polecenie": "zola",
+      "id": "danaco-id-1121",
       "sciezka": "/danaco/programy/bin/zola",
       "dzial": "web",
       "do_czego": "Generator stron statycznych (jedna binarka, szablony Tera, Markdown, Sass, indeks wyszukiwania).",
@@ -1068,6 +1124,7 @@
     },
     {
       "polecenie": "flask",
+      "id": "danaco-id-1079",
       "sciezka": "/danaco/programy/bin/flask",
       "dzial": "web",
       "do_czego": "Flask 3.1 CLI (Werkzeug 3.1) ze środowiska Sereny — uruchamia aplikację Flask (flask --app app run), serwer deweloperski z przeładowaniem i własne polecenia; dostępne tylko pakiety tego środowiska.",
@@ -1086,6 +1143,7 @@
     },
     {
       "polecenie": "copy-serp",
+      "id": "danaco-id-1070",
       "sciezka": "/danaco/programy/bin/copy-serp",
       "dzial": "web",
       "do_czego": "Title i meta description w pikselach jak w Google (metryki Arial/Liberation Sans, 600 px i 920 px), miejsce obcięcia na komputerze i telefonie, fraza kluczowa, podgląd wyniku HTML; strona z URL, CSV lub warianty.",
@@ -1111,6 +1169,7 @@
     },
     {
       "polecenie": "copy-podpowiedzi",
+      "id": "danaco-id-1069",
       "sciezka": "/danaco/programy/bin/copy-podpowiedzi",
       "dzial": "web",
       "do_czego": "Frazy i pytania z podpowiedzi wyszukiwarek (Google, YouTube, Bing, DuckDuckGo) bez kluczy API: rozwinięcie alfabetem, pytaniami i modyfikatorami, podział na intencje (transakcyjna, komercyjna, informacyjna, lokalna, nawigacyjna), CSV.",
@@ -1131,6 +1190,7 @@
     },
     {
       "polecenie": "copy-konkurencja",
+      "id": "danaco-id-1068",
       "sciezka": "/danaco/programy/bin/copy-konkurencja",
       "dzial": "web",
       "do_czego": "Rozbiór tekstów stron konkurencji: title, meta, H1 i hasło hero, H2/H3, CTA, treść główna (trafilatura), FOG-PL, „my”/„Ty”, obietnice z liczbami, claimy, ceny, dowody społeczne, JSON-LD i porównanie słownictwa kilku stron.",
@@ -1155,6 +1215,7 @@
     },
     {
       "polecenie": "danaco-szukaj",
+      "id": "danaco-id-1071",
       "sciezka": "/danaco/programy/bin/danaco-szukaj",
       "dzial": "web",
       "do_czego": "Wyszukiwanie w internecie dla researchu bez kluczy API (metawyszukiwarka SearXNG, instancja lokalna na żądanie 127.0.0.1:8899). Zwraca tytuły, adresy i opisy z wielu wyszukiwarek, też jako JSON.",

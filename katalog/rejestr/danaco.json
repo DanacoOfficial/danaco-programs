@@ -1,257 +1,307 @@
 {
- "dzial": "danaco",
- "narzedzia": [
-  {
-   "polecenie": "api-pl",
-   "sciezka": "/danaco/programy/bin/api-pl",
-   "dzial": "danaco",
-   "do_czego": "Klient polskich API firmowych i przewozowych: odpis z KRS (bez klucza), wyszukiwanie w CEIDG (CEIDG_TOKEN), punkty i przesyłki InPost ShipX, Furgonetka (token klienta); wynik czytelny albo --json.",
-   "kiedy_uzywac": [
-    "dane firmy z KRS po numerze KRS",
-    "sprawdź przedsiębiorcę w CEIDG",
-    "paczkomaty InPost w mieście albo przy adresie",
-    "status przesyłki klienta w InPost lub Furgonetce"
-   ],
-   "wywolanie": "api-pl krs 0000019193",
-   "proba": "api-pl --help >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "api-pl",
-   "kiedy_NIE_uzywac": "CEIDG, przesyłki InPost i Furgonetka bez tokenu klienta w zmiennej środowiska nie zadziałają; dane REGON i PKD — gus-regon; status VAT — biala-lista-vat.",
-   "wersja": "1.0",
-   "krotki_opis": "Pobiera odpis z KRS, wyszukuje firmy w CEIDG i obsługuje przesyłki InPost ShipX oraz Furgonetki.",
-   "opis_szczegolowy": "Do czego: Klient polskich API firmowych i przewozowych: odpis z KRS (bez klucza), wyszukiwanie w CEIDG (CEIDG_TOKEN), punkty i przesyłki InPost ShipX, Furgonetka (token klienta); wynik czytelny albo --json.\nKiedy używać: dane firmy z KRS po numerze KRS; sprawdź przedsiębiorcę w CEIDG; paczkomaty InPost w mieście albo przy adresie; status przesyłki klienta w InPost lub Furgonetce.\nKiedy nie używać: CEIDG, przesyłki InPost i Furgonetka bez tokenu klienta w zmiennej środowiska nie zadziałają; dane REGON i PKD — gus-regon; status VAT — biala-lista-vat.\nWywołanie (przykład): api-pl krs 0000019193\nTest działania: `api-pl --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `api-pl krs 0000019193` zwrócił nazwę PKP S.A., formę prawną, NIP, REGON i adres.\nPułapki:\n- `--json` musi stać przed podpoleceniem (`api-pl --json krs …`); po nim kończy się „unrecognized arguments: --json”.\n- CEIDG, przesyłki InPost i Furgonetka wymagają tokenów w zmiennych (`CEIDG_TOKEN`, `INPOST_TOKEN`, `FURGONETKA_TOKEN`) — nie wpisuj ich w polecenie.\n- Numer KRS podawaj z zerami wiodącymi (10 cyfr, np. 0000019193).\nPowiązane programy: gus-regon, biala-lista-vat, python-api-pl, nbp-kursy.\nWersja: 1.0.\nPełna instrukcja: skill „api-pl” — /danaco/programy/katalog/skille/api-pl/SKILL.md."
-  },
-  {
-   "polecenie": "biala-lista-vat",
-   "sciezka": "/danaco/programy/bin/biala-lista-vat",
-   "dzial": "danaco",
-   "do_czego": "Biala lista VAT (Wykaz podatnikow MF): status VAT i rachunki po NIP/REGON/rachunku; sprawdzenie rachunku kontrahenta TAK/NIE z requestId.",
-   "kiedy_uzywac": [
-    "czy kontrahent jest czynnym podatnikiem VAT",
-    "czy rachunek z faktury jest na bialej liscie przed przelewem",
-    "rachunki firmy do umowy"
-   ],
-   "wywolanie": "biala-lista-vat sprawdz 7740001454 NRB26CYFR",
-   "proba": "biala-lista-vat --test nip 5261040828 | grep -q requestId",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "api-publiczne-pl",
-   "kiedy_NIE_uzywac": "Dane rejestrowe (adres, PKD, forma prawna) - gus-regon; KRS - api-pl krs.",
-   "krotki_opis": "Sprawdza w wykazie podatników VAT (biała lista MF) status VAT i rachunki po NIP, REGON lub rachunku.",
-   "opis_szczegolowy": "Do czego: Biala lista VAT (Wykaz podatnikow MF): status VAT i rachunki po NIP/REGON/rachunku; sprawdzenie rachunku kontrahenta TAK/NIE z requestId.\nKiedy używać: czy kontrahent jest czynnym podatnikiem VAT; czy rachunek z faktury jest na bialej liscie przed przelewem; rachunki firmy do umowy.\nKiedy nie używać: Dane rejestrowe (adres, PKD, forma prawna) - gus-regon; KRS - api-pl krs.\nWywołanie (przykład): biala-lista-vat sprawdz 7740001454 NRB26CYFR\nTest działania: `biala-lista-vat --test nip 5261040828 | grep -q requestId` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `biala-lista-vat nip 5261040828` zwrócił „GŁÓWNY URZĄD STATYSTYCZNY”, statusVat „Czynny” i requestId; z `--test` subject null.\nPułapki:\n- `--test` kieruje do środowiska testowego MF — dla prawdziwych NIP zwraca `subject: null`; dane produkcyjne bez tej flagi.\n- API MF ma dzienny limit zapytań wyszukujących (do 30 podmiotów w jednym zapytaniu) — łącz NIP-y po przecinku zamiast pętli.\n- `requestId` z odpowiedzi jest dowodem sprawdzenia dla przelewu powyżej 15 000 zł — zapisz go razem z datą.\nPowiązane programy: gus-regon, api-pl, nbp-kursy, python-api-pl.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
-  },
-  {
-   "polecenie": "danaco-ikona",
-   "sciezka": "/danaco/programy/bin/danaco-ikona",
-   "dzial": "danaco",
-   "do_czego": "Ikony SVG z lokalnego zbioru Iconify (ponad 200 zestawów, ok. 400 tys. nazw) bez internetu: wyszukiwanie po angielskiej nazwie, licencja zestawu, czysty SVG z rozmiarem i kolorem.",
-   "kiedy_uzywac": [
-    "ikona do strony albo aplikacji (lucide, mdi, tabler)",
-    "znajdź ikonę strzałki, domu, koszyka po nazwie",
-    "SVG ikony w kolorze marki do pliku",
-    "sprawdź licencję zestawu ikon przed użyciem"
-   ],
-   "wywolanie": "danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg",
-   "proba": "danaco-ikona szukaj home --limit 1 >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "danaco-ikona",
-   "obowiazkowy_dla": [
-    "web"
-   ],
-   "krotki_opis": "Wyszukuje ikony w lokalnym zbiorze Iconify i zapisuje czysty SVG w zadanym rozmiarze i kolorze.",
-   "opis_szczegolowy": "Do czego: Ikony SVG z lokalnego zbioru Iconify (ponad 200 zestawów, ok. 400 tys. nazw) bez internetu: wyszukiwanie po angielskiej nazwie, licencja zestawu, czysty SVG z rozmiarem i kolorem.\nKiedy używać: ikona do strony albo aplikacji (lucide, mdi, tabler); znajdź ikonę strzałki, domu, koszyka po nazwie; SVG ikony w kolorze marki do pliku; sprawdź licencję zestawu ikon przed użyciem.\nKiedy nie używać: Ikony 3D, ilustracje i inne zasoby — danaco-zasoby; ikony jako komponenty React — svgr na pobranym SVG.\nWywołanie (przykład): danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg\nTest działania: `danaco-ikona szukaj home --limit 1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg` zapisał SVG 32×32 ze stroke #7c3aed.\nPułapki:\n- Nazwy ikon są angielskie: „dom” znajduje `file-icons:dom`, a „house” właściwe domy — szukaj po angielsku.\n- Zestawy mają różne licencje (MIT, CC BY, GPL) — sprawdź `danaco-ikona zestawy` przed użyciem w pracy klienta.\n- `--kolor` ustawia stroke lub fill zależnie od zestawu; ikony wielokolorowe (np. logos:) zachowują własne kolory.\nPowiązane programy: danaco-zasoby, svgr, svgo, favicons.\nPełna instrukcja: skill „danaco-ikona” — /danaco/programy/katalog/skille/danaco-ikona/SKILL.md."
-  },
-  {
-   "polecenie": "danaco-kosz-fuse",
-   "sciezka": "/danaco/programy/bin/danaco-kosz-fuse",
-   "dzial": "danaco",
-   "do_czego": "System plików FUSE (Go) nad katalogiem danych: każde skasowanie w punkcie montowania (rm, unlink, find -delete, SFTP, program) przenosi plik do kosza /danaco/kosz zamiast usuwać go trwale; źródła w /danaco/uslugi/kosz-fuse.",
-   "kiedy_uzywac": [
-    "ochrona katalogu projektów przed trwałym skasowaniem",
-    "zamontuj widok katalogu z koszem dla usługi lub agenta",
-    "sprawdź, które kasowania przechwytuje warstwa (-gadaj)"
-   ],
-   "wywolanie": "danaco-kosz-fuse -zrodlo /dane/prawdziwe -punkt /dane/widok -kosz /danaco/kosz -gadaj",
-   "proba": "danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "danaco-kosz-fuse",
-   "krotki_opis": "Montuje system plików FUSE, w którym skasowanie przenosi plik do kosza /danaco/kosz.",
-   "opis_szczegolowy": "Do czego: System plików FUSE (Go) nad katalogiem danych: każde skasowanie w punkcie montowania (rm, unlink, find -delete, SFTP, program) przenosi plik do kosza /danaco/kosz zamiast usuwać go trwale; źródła w /danaco/uslugi/kosz-fuse.\nKiedy używać: ochrona katalogu projektów przed trwałym skasowaniem; zamontuj widok katalogu z koszem dla usługi lub agenta; sprawdź, które kasowania przechwytuje warstwa (-gadaj).\nKiedy nie używać: Zwykłe kasowanie plików przez agenta — nakładka `rm`, która już przenosi do kosza.\nWywołanie (przykład): danaco-kosz-fuse -zrodlo /dane/prawdziwe -punkt /dane/widok -kosz /danaco/kosz -gadaj\nTest działania: `danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: 01.10.2026 jako root (sudo), punkt pod /tmp: `rm`, `rmdir` przez punkt przeniosły pliki do <kosz>/poza-projektami i <kosz>/<projekt>, zmiana nazwy bez kosza; SIGTERM odmontował czysto; zapis 500 MB przez warstwę 1,1 GB/s.\nPułapki:\n- Montaż wymaga roota (allow_other) i punktu dopuszczonego przez AppArmor profilu fusermount3 (/tmp, /mnt, /media, HOME) — inaczej „mount failed: Permission denied” mimo sudo.\n- Katalog <kosz>/poza-projektami musi istnieć — bez niego kasowanie zwraca „No such file or directory”, a plik zostaje w źródle.\n- SIGTERM odmontowuje czysto („kosz: odmontowuje”); po SIGKILL zostaje martwy punkt — `fusermount3 -u <punkt>`.\n- Dane zapisuj tylko przez punkt montowania; kosz i źródło muszą być na tym samym dysku (rename).\n- Usługa serwera (źródła w /danaco/uslugi/kosz-fuse) — stałe wdrożenie tylko na polecenie właściciela.\nPowiązane programy: rm.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Element obsługi serwera (ochrona danych przed trwałym skasowaniem, usługa z /danaco/uslugi/kosz-fuse) — nie narzędzie pracy agenta nad zleceniem.\nPełna instrukcja: skill „danaco-kosz-fuse” — /danaco/programy/katalog/skille/danaco-kosz-fuse/SKILL.md."
-  },
-  {
-   "polecenie": "danaco-srodowisko",
-   "sciezka": "/danaco/programy/bin/danaco-srodowisko",
-   "dzial": "danaco",
-   "do_czego": "Klient usługi stref środowisk: jednorazowe maszyny windows (Windows 11), android (Android 15) i linux (Debian 13) z czystego wzorca — start, przesłanie, polecenia, pobranie wyników, stop; kolejka z priorytetami.",
-   "kiedy_uzywac": [
-    "zbuduj albo przetestuj na Windows, Androidzie lub czystym Debianie",
-    "kod wymagający roota albo apt bez ruszania serwera",
-    "przeróbka programu z /danaco/programy w maszynie",
-    "stan stref, gniazd i kolejki"
-   ],
-   "wywolanie": "danaco-srodowisko linux start; danaco-srodowisko linux przeslij ./projekt; danaco-srodowisko linux shell 'make test'; danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux; danaco-srodowisko linux stop",
-   "proba": "danaco-srodowisko --help >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-03",
-   "skill": "maszyny-wirtualne",
-   "kiedy_NIE_uzywac": "Zwykła kompilacja i testy bez roota — programy serwera; nie stawiaj własnych maszyn (Docker z Windows, QEMU, AVD) obok stref. Przed wejściem na maszynę obowiązkowo skill tej maszyny (maszyna-windows, android-emulator, maszyna-linux).",
-   "krotki_opis": "Uruchamia jednorazowe maszyny Windows 11, Android 15 i Debian 13 z kolejki i obsługuje ich sesje.",
-   "opis_szczegolowy": "Do czego: klient usługi danaco-srodowiska (gniazdo /run/danaco-srodowiska/api.sock): jednorazowe maszyny stref windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca, po 2 gniazda na strefę i kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek).\nKiedy używać: budowa i testy na Windows albo Androidzie; kod wymagający roota, apt, usług systemowych albo kontenerów — w maszynie linux zamiast na serwerze; przeróbka programu z /danaco/programy (przeslij-program); stan stref, gniazd i kolejki.\nKiedy nie używać: zwykła kompilacja i testy bez roota — programy serwera; nie stawiaj własnych maszyn obok stref.\nWywołanie (przykład): danaco-srodowisko linux start; danaco-srodowisko linux przeslij ./projekt; danaco-srodowisko linux shell 'make test'; danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux; danaco-srodowisko linux stop\nTest działania: `danaco-srodowisko --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-03: działa. Sprawdzone w praktyce: `danaco-srodowisko linux stan` zwrócił gniazda, sesje, kolejkę i wzorzec Debian 13.\nPułapki:\n- Przed wejściem na maszynę (każda operacja poza `stan`) obowiązkowo skill tej maszyny: narzędzie `maszyna` serwera danaco-programy albo `opis` maszyna-windows / android-emulator / maszyna-linux — bez tego hook odrzuca polecenie.\n- Sesja jest jednorazowa: po `stop` albo bezczynności maszyna i pliki znikają — wyniki pobierz wcześniej.\n- Domyślnie jedna sesja na konto i strefę; równoległa praca — `--zadanie <id>` przed strefą.\n- „brak dostępu do gniazda usługi” — proces bez grupy srodowiska-klienci i bez ACL konta (skill maszyny-wirtualne, sekcja 5).\nPowiązane programy: maszyna-windows, android-emulator.\nPełna instrukcja: skill „maszyny-wirtualne” — /danaco/programy/katalog/skille/maszyny-wirtualne/SKILL.md; skille maszyn: maszyna-windows, android-emulator, maszyna-linux."
-  },
-  {
-   "polecenie": "danaco-twarze",
-   "sciezka": "/danaco/programy/bin/danaco-twarze",
-   "dzial": "danaco",
-   "do_czego": "Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.",
-   "kiedy_uzywac": [
-    "popraw rozmytą albo starą twarz na zdjęciu",
-    "rekonstrukcja twarzy na zdjęciu archiwalnym",
-    "wykryj i wytnij twarze ze zdjęcia",
-    "skrypt Pythona z GFPGAN na CPU"
-   ],
-   "wywolanie": "danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco/programy/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"",
-   "proba": "danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "twarze",
-   "krotki_opis": "Naprawia i wyostrza twarze na zdjęciach (GFPGAN 1.4, facexlib) z wagami z dysku, na CPU.",
-   "opis_szczegolowy": "Do czego: Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.\nKiedy używać: popraw rozmytą albo starą twarz na zdjęciu; rekonstrukcja twarzy na zdjęciu archiwalnym; wykryj i wytnij twarze ze zdjęcia; skrypt Pythona z GFPGAN na CPU.\nKiedy nie używać: Powiększenie całego zdjęcia bez twarzy — realesrgan; usunięcie tła — rembg.\nWywołanie (przykład): danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco/programy/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"\nTest działania: `danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: GFPGANer z GFPGANv1.4.pth na obrazie 256 px bez twarzy: 0 twarzy, wynik 512×512, offline, 4,9 s.\nPułapki:\n- Gdy detektor nie znajdzie twarzy, `enhance` zwraca 0 twarzy i tylko powiększone tło — sprawdzaj długość listy wyników.\n- Podawaj `model_path` z /danaco/programy/modele/twarze/; nazwa z internetu uruchomi pobieranie, które bez sieci się nie powiedzie.\n- CodeFormer nie jest zainstalowany (są tylko wagi codeformer.pth) — do naprawy twarzy używaj GFPGAN.\nPowiązane programy: realesrgan, rembg, magick.\nPełna instrukcja: skill „twarze” — /danaco/programy/katalog/skille/twarze/SKILL.md."
-  },
-  {
-   "polecenie": "danaco-web-katalog",
-   "sciezka": "/danaco/programy/bin/danaco-web-katalog",
-   "dzial": "danaco",
-   "do_czego": "Wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, presety, typy podstron) i kolekcja zewnętrzna (ok. 1000 szablonów, 17 tys. bloków shadcn/ui, daisyUI, flowbite, hyperui) z licencją i zrzutami ekranu; --json dla agentów.",
-   "kiedy_uzywac": [
-    "gotowa sekcja hero, cennik albo stopka do strony",
-    "szablon strony dla branży zamiast pisania od zera",
-    "bloki shadcn/ui albo daisyUI na licencji MIT",
-    "motyw i zrzuty sekcji w trybie ciemnym"
-   ],
-   "wywolanie": "danaco-web-katalog szukaj cennik --kolekcja --json --limit 5",
-   "proba": "danaco-web-katalog statystyki >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "danaco-web-katalog",
-   "krotki_opis": "Wyszukuje sekcje, motywy i presety Danaco Web Kit oraz szablony i bloki z licencją.",
-   "opis_szczegolowy": "Do czego: Wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, presety, typy podstron) i kolekcja zewnętrzna (ok. 1000 szablonów, 17 tys. bloków shadcn/ui, daisyUI, flowbite, hyperui) z licencją i zrzutami ekranu; --json dla agentów.\nKiedy używać: gotowa sekcja hero, cennik albo stopka do strony; szablon strony dla branży zamiast pisania od zera; bloki shadcn/ui albo daisyUI na licencji MIT; motyw i zrzuty sekcji w trybie ciemnym.\nKiedy nie używać: Ikony, kroje, ilustracje i zasoby 3D — danaco-zasoby; pojedyncze bloki z kodem do skopiowania — bloki-ui.\nWywołanie (przykład): danaco-web-katalog szukaj cennik --kolekcja --json --limit 5\nTest działania: `danaco-web-katalog statystyki >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-web-katalog szukaj cennik --json --limit 1` zwrócił 169 trafień, pierwsza sekcja pricing/billing-toggle z opisem.\nPułapki:\n- Domyślnie przeszukuje tylko Kit — szablony i bloki zewnętrzne dopiero z `--kolekcja`.\n- Dla agenta zawsze `--json` (ścieżki bezwzględne, zrzuty); wynik tekstowy jest skrócony.\n- `odswiez` przebudowuje dane i miniatury w katalogu programu — nie uruchamiaj go przy zwykłym wyszukiwaniu.\nPowiązane programy: bloki-ui, danaco-zasoby, shadcn, motyw-shadcn.\nPełna instrukcja: skill „danaco-web-katalog” — /danaco/programy/katalog/skille/danaco-web-katalog/SKILL.md."
-  },
-  {
-   "polecenie": "danaco-zasoby",
-   "sciezka": "/danaco/programy/bin/danaco-zasoby",
-   "dzial": "danaco",
-   "do_czego": "Jedno wyszukiwanie we wszystkich zasobach serwera: biblioteki npm, szablony stron, bloki, ikony (Iconify i 3D), kroje pisma, ilustracje, modele 3D, animacje Lottie.",
-   "kiedy_uzywac": [
-    "znajdź ikonę, krój, ilustrację albo model 3D do projektu",
-    "czy na serwerze jest biblioteka npm albo szablon strony",
-    "przegląd zasobów graficznych przed pobieraniem z internetu"
-   ],
-   "wywolanie": "danaco-zasoby szukaj ikony 3d --limit 10",
-   "proba": "danaco-zasoby statystyki >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "danaco-zasoby",
-   "kiedy_NIE_uzywac": "Render ikony SVG - danaco-ikona; kroje z polskimi znakami - kroje-szukaj; zdjęcia - zdjecia-szukaj; logotypy marek - logo-marki; pojedyncze bloki stron - bloki-ui.",
-   "krotki_opis": "Przeszukuje naraz zasoby serwera: biblioteki npm, szablony, ikony, kroje, ilustracje, 3D.",
-   "opis_szczegolowy": "Do czego: Jedno wyszukiwanie we wszystkich zasobach serwera: biblioteki npm, szablony stron, bloki, ikony (Iconify i 3D), kroje pisma, ilustracje, modele 3D, animacje Lottie.\nKiedy używać: znajdź ikonę, krój, ilustrację albo model 3D do projektu; czy na serwerze jest biblioteka npm albo szablon strony; przegląd zasobów graficznych przed pobieraniem z internetu.\nKiedy nie używać: Render ikony SVG - danaco-ikona; kroje z polskimi znakami - kroje-szukaj; zdjęcia - zdjecia-szukaj; logotypy marek - logo-marki; pojedyncze bloki stron - bloki-ui.\nWywołanie (przykład): danaco-zasoby szukaj ikony 3d --limit 10\nTest działania: `danaco-zasoby statystyki >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-zasoby szukaj ikony 3d --limit 2` zwrócił zestaw 3dicons (CC0) ze ścieżką /danaco/programy/zasoby/web/ikony/3dicons.\nPułapki:\n- Szablony oznaczone jako archiwalne są ukryte — pokazuje je dopiero `--wszystkie`.\n- Zawężaj `--rodzaj` (np. biblioteka, szablon) — szerokie frazy jak „ikony” zwracają setki pozycji ze wszystkich źródeł.\n- Kroje z Google Fonts nie są tu indeksowane — szukaj ich przez kroje-szukaj.\nPowiązane programy: danaco-ikona, danaco-web-katalog, bloki-ui, kroje-szukaj, zdjecia-szukaj.\nPełna instrukcja: skill „danaco-zasoby” — /danaco/programy/katalog/skille/danaco-zasoby/SKILL.md."
-  },
-  {
-   "polecenie": "gus-regon",
-   "sciezka": "/danaco/programy/bin/gus-regon",
-   "dzial": "danaco",
-   "do_czego": "GUS BIR 1.1 (baza REGON): nazwa, adres, REGON, PKD i forma prawna po NIP/REGON/KRS. Klucz GUS_BIR_KLUCZ albo GUS_BIR_KLUCZ_PLIK; bez klucza srodowisko testowe GUS.",
-   "kiedy_uzywac": [
-    "dane kontrahenta do faktury lub umowy po NIP",
-    "kody PKD firmy",
-    "uzupelnienie formularza firmy w aplikacji klienta"
-   ],
-   "wywolanie": "GUS_BIR_KLUCZ_PLIK=klucz.txt gus-regon nip 5261040828; gus-regon raport REGON --typ P --pkd",
-   "proba": "gus-regon nip 5261040828 2>/dev/null | grep -q 000331501",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "api-publiczne-pl",
-   "kiedy_NIE_uzywac": "Status VAT i rachunki - biala-lista-vat.",
-   "wersja": "RegonAPI 1.1.1",
-   "krotki_opis": "Pobiera z bazy REGON GUS nazwę, adres, REGON, PKD i formę prawną firmy po NIP, REGON lub KRS.",
-   "opis_szczegolowy": "Do czego: GUS BIR 1.1 (baza REGON): nazwa, adres, REGON, PKD i forma prawna po NIP/REGON/KRS. Klucz GUS_BIR_KLUCZ albo GUS_BIR_KLUCZ_PLIK; bez klucza srodowisko testowe GUS.\nKiedy używać: dane kontrahenta do faktury lub umowy po NIP; kody PKD firmy; uzupelnienie formularza firmy w aplikacji klienta.\nKiedy nie używać: Status VAT i rachunki - biala-lista-vat.\nWywołanie (przykład): GUS_BIR_KLUCZ_PLIK=klucz.txt gus-regon nip 5261040828; gus-regon raport REGON --typ P --pkd\nTest działania: `gus-regon nip 5261040828 2>/dev/null | grep -q 000331501` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gus-regon nip 5261040828` (środowisko testowe) zwrócił REGON 000331501 z ostrzeżeniem o braku klucza.\nPułapki:\n- Bez `GUS_BIR_KLUCZ`/`GUS_BIR_KLUCZ_PLIK` łączy się ze środowiskiem TESTOWYM GUS (dane testowe) — nie traktuj wyniku jako prawdziwego.\n- `raport` przyjmuje tylko REGON, nie NIP — najpierw `gus-regon nip …`, potem `raport <REGON> --typ P --pkd`.\n- Klucz podawaj plikiem (`GUS_BIR_KLUCZ_PLIK`), nie w wierszu polecenia.\nPowiązane programy: biala-lista-vat, api-pl, python-api-pl.\nWersja: RegonAPI 1.1.1.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
-  },
-  {
-   "polecenie": "ksef",
-   "sciezka": "/danaco/programy/bin/ksef",
-   "dzial": "danaco",
-   "do_czego": "KSeF 2.0 (e-faktury) z wiersza polecen, ksef-client: profile TEST/DEMO/PROD, logowanie tokenem lub XAdES, wysylka FA(3), UPO, lista i pobieranie faktur, Latarnia.",
-   "kiedy_uzywac": [
-    "wyslij fakture do KSeF i pobierz UPO",
-    "pobierz faktury zakupowe firmy z KSeF",
-    "sprawdz, czy KSeF ma awarie (Latarnia)"
-   ],
-   "wywolanie": "ksef init --non-interactive --name test --env TEST --context-type nip --context-value NIP --set-active && ksef auth login-token --ksef-token TOKEN && ksef invoice list --from 2026-09-01 --to 2026-09-30",
-   "proba": "ksef lighthouse status 2>&1 | grep -q 'status:'",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "ksef",
-   "kiedy_NIE_uzywac": "Sama kontrola XML przed wysylka albo logowanie na TEST bez tokenu - ksef-narzedzia. Tokeny: ustaw KSEF_CLI_TOKEN_STORE_KEY (brak keyringu).",
-   "wersja": "ksef-client 0.17.1 (API KSeF 2.7.1)",
-   "krotki_opis": "Obsługuje KSeF 2.0: logowanie tokenem lub XAdES, wysyłkę FA(3), UPO i pobieranie faktur.",
-   "opis_szczegolowy": "Do czego: KSeF 2.0 (e-faktury) z wiersza polecen, ksef-client: profile TEST/DEMO/PROD, logowanie tokenem lub XAdES, wysylka FA(3), UPO, lista i pobieranie faktur, Latarnia.\nKiedy używać: wyslij fakture do KSeF i pobierz UPO; pobierz faktury zakupowe firmy z KSeF; sprawdz, czy KSeF ma awarie (Latarnia).\nKiedy nie używać: Sama kontrola XML przed wysylka albo logowanie na TEST bez tokenu - ksef-narzedzia. Tokeny: ustaw KSEF_CLI_TOKEN_STORE_KEY (brak keyringu).\nWywołanie (przykład): ksef init --non-interactive --name test --env TEST --context-type nip --context-value NIP --set-active && ksef auth login-token --ksef-token TOKEN && ksef invoice list --from 2026-09-01 --to 2026-09-30\nTest działania: `ksef lighthouse status 2>&1 | grep -q 'status:'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ksef lighthouse status` zwrócił status Latarni (komunikat K/2026/AWR/02) bez skonfigurowanego profilu.\nPułapki:\n- Bez keyringu sesja nie jest zapisywana — ustaw `KSEF_CLI_TOKEN_STORE_KEY` raz na początku pracy, inaczej każde polecenie po logowaniu jest nieuwierzytelnione.\n- `invoice list` przyjmuje zakres najwyżej 100 dni — dłuższe okresy dziel na części.\n- Profil PROD wysyła prawdziwe faktury — testuj na `--env TEST`; `lighthouse status` z `end: null` nie musi oznaczać trwającej awarii.\nPowiązane programy: ksef-narzedzia, python-api-pl, xmllint.\nWersja: ksef-client 0.17.1 (API KSeF 2.7.1).\nPełna instrukcja: skill „ksef” — /danaco/programy/katalog/skille/ksef/SKILL.md."
-  },
-  {
-   "polecenie": "ksef-narzedzia",
-   "sciezka": "/danaco/programy/bin/ksef-narzedzia",
-   "dzial": "danaco",
-   "do_czego": "Walidacja faktur XML wobec oficjalnego XSD FA(3) bez sieci; logowanie i token na srodowisku TEST KSeF certyfikatem testowym (ksef2).",
-   "kiedy_uzywac": [
-    "sprawdz fakture FA(3) przed wysylka",
-    "token KSeF TEST do prob integracji",
-    "wzor poprawnej faktury FA(3)"
-   ],
-   "wywolanie": "ksef-narzedzia waliduj faktura.xml; ksef-narzedzia test-token --nip 5261040828 --zapisz tok.txt",
-   "proba": "ksef-narzedzia waliduj /danaco/programy/dokumenty/api-pl/program/przyklad-fa3.xml >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "ksef",
-   "wersja": "ksef2 0.22.2, XSD FA(3) 1-0E",
-   "krotki_opis": "Waliduje faktury XML wobec XSD FA(3) bez sieci i pobiera token testowy KSeF.",
-   "opis_szczegolowy": "Do czego: Walidacja faktur XML wobec oficjalnego XSD FA(3) bez sieci; logowanie i token na srodowisku TEST KSeF certyfikatem testowym (ksef2).\nKiedy używać: sprawdz fakture FA(3) przed wysylka; token KSeF TEST do prob integracji; wzor poprawnej faktury FA(3).\nKiedy nie używać: Wysyłka faktur, UPO i pobieranie z KSeF — ksef.\nWywołanie (przykład): ksef-narzedzia waliduj faktura.xml; ksef-narzedzia test-token --nip 5261040828 --zapisz tok.txt\nTest działania: `ksef-narzedzia waliduj /danaco/programy/dokumenty/api-pl/program/przyklad-fa3.xml >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ksef-narzedzia waliduj …/przyklad-fa3.xml` → „OK”.\nPułapki:\n- Walidacja sprawdza tylko schemat XSD — nie wykryje błędów merytorycznych (sumy, stawki VAT, NIP kontrahenta).\n- `test-token` działa wyłącznie na środowisku TEST; token zapisuj `--zapisz plik` z prawami 600, nie wypisuj na ekran.\n- Zamiana sprzedawcy z nabywcą przez prostą podmianę elementów łamie kolejność wymaganą przez schemat — generuj XML od nowa.\nPowiązane programy: ksef, xmllint, python-api-pl.\nWersja: ksef2 0.22.2, XSD FA(3) 1-0E.\nPełna instrukcja: skill „ksef” — /danaco/programy/katalog/skille/ksef/SKILL.md."
-  },
-  {
-   "polecenie": "nbp-kursy",
-   "sciezka": "/danaco/programy/bin/nbp-kursy",
-   "dzial": "danaco",
-   "do_czego": "Kursy walut NBP (tabele A/B/C, dzien, zakres), kurs do faktury z ostatniego dnia roboczego przed data, cena zlota.",
-   "kiedy_uzywac": [
-    "przeliczenie faktury walutowej na PLN",
-    "kurs EUR z konkretnego dnia",
-    "historia kursu do wykresu"
-   ],
-   "wywolanie": "nbp-kursy do-faktury EUR 2026-09-28",
-   "proba": "nbp-kursy kurs EUR | grep -q '\"code\": \"EUR\"'",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "api-publiczne-pl",
-   "krotki_opis": "Pobiera kursy walut NBP (tabele A, B, C, dzień, zakres), kurs do faktury i cenę złota, bez klucza.",
-   "opis_szczegolowy": "Do czego: Kursy walut NBP (tabele A/B/C, dzien, zakres), kurs do faktury z ostatniego dnia roboczego przed data, cena zlota.\nKiedy używać: przeliczenie faktury walutowej na PLN; kurs EUR z konkretnego dnia; historia kursu do wykresu.\nKiedy nie używać: Kursy w obrębie własnego skryptu Pythona — python-api-pl z httpx.\nWywołanie (przykład): nbp-kursy do-faktury EUR 2026-09-28\nTest działania: `nbp-kursy kurs EUR | grep -q '\"code\": \"EUR\"'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `nbp-kursy do-faktury EUR 2026-09-28` → kurs 4,375 z tabeli 187/A/NBP/2026 z 25.09.2026.\nPułapki:\n- `do-faktury` zwraca kurs z ostatniego dnia roboczego PRZED datą — podawaj datę wystawienia/sprzedaży, nie dzień tabeli.\n- Zakres dat w `kurs` podajesz `--od`/`--do` (nie `--data-od`) i najwyżej 367 dni w jednym zapytaniu.\n- Tabela C (kupno/sprzedaż) różni się od A (średni) — do VAT i PIT stosuje się kurs średni z tabeli A.\nPowiązane programy: python-api-pl, biala-lista-vat, ksef.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
-  },
-  {
-   "polecenie": "python-api-pl",
-   "sciezka": "/danaco/programy/bin/python-api-pl",
-   "dzial": "danaco",
-   "do_czego": "Python środowiska api-pl do własnych integracji: ksef-client i ksef2 (KSeF 2.0, faktury FA(3)), RegonAPI i zeep (GUS BIR), przelewy24-python, signxml i xmlsec (podpis XAdES), httpx, pydantic, xsdata.",
-   "kiedy_uzywac": [
-    "skrypt integracji z KSeF w projekcie klienta",
-    "prototyp klienta GUS REGON albo Przelewy24 w Pythonie",
-    "podpis XAdES dokumentu XML w Pythonie"
-   ],
-   "wywolanie": "python-api-pl -c \"import httpx; print(httpx.get('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json').json()['rates'][0]['mid'])\"",
-   "proba": "python-api-pl -c 'import ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24' >/dev/null 2>&1",
-   "status": "dziala",
-   "zweryfikowano": "2026-10-01",
-   "skill": "api-publiczne-pl",
-   "krotki_opis": "Uruchamia Pythona z bibliotekami do integracji: KSeF 2.0, GUS BIR, Przelewy24, podpis XAdES, httpx.",
-   "opis_szczegolowy": "Do czego: Python środowiska api-pl do własnych integracji: ksef-client i ksef2 (KSeF 2.0, faktury FA(3)), RegonAPI i zeep (GUS BIR), przelewy24-python, signxml i xmlsec (podpis XAdES), httpx, pydantic, xsdata.\nKiedy używać: skrypt integracji z KSeF w projekcie klienta; prototyp klienta GUS REGON albo Przelewy24 w Pythonie; podpis XAdES dokumentu XML w Pythonie.\nKiedy nie używać: Gotowe zapytania bez pisania kodu — api-pl, gus-regon, biala-lista-vat, nbp-kursy, ksef.\nWywołanie (przykład): python-api-pl -c \"import httpx; print(httpx.get('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json').json()['rates'][0]['mid'])\"\nTest działania: `python-api-pl -c 'import ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Próba importu ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24 zakończyła się kodem 0.\nPułapki:\n- Środowisko jest wspólne i tylko do odczytu — dodatkowe pakiety instaluj w środowisku projektu (uv).\n- Nazwy modułów różnią się od pakietów: `ksef_client`, `RegonAPI`, `przelewy24` — sprawdzaj import przed pisaniem kodu.\n- Klucze GUS, KSeF i Przelewy24 czytaj z plików sekretów lub zmiennych, nigdy nie wpisuj w kod ani w polecenie.\nPowiązane programy: api-pl, ksef, gus-regon, nbp-kursy, uv.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
-  }
- ]
+  "dzial": "danaco",
+  "narzedzia": [
+    {
+      "polecenie": "api-pl",
+      "id": "danaco-id-0093",
+      "sciezka": "/danaco/programy/bin/api-pl",
+      "dzial": "danaco",
+      "do_czego": "Klient polskich API firmowych i przewozowych: odpis z KRS (bez klucza), wyszukiwanie w CEIDG (CEIDG_TOKEN), punkty i przesyłki InPost ShipX, Furgonetka (token klienta); wynik czytelny albo --json.",
+      "kiedy_uzywac": [
+        "dane firmy z KRS po numerze KRS",
+        "sprawdź przedsiębiorcę w CEIDG",
+        "paczkomaty InPost w mieście albo przy adresie",
+        "status przesyłki klienta w InPost lub Furgonetce"
+      ],
+      "wywolanie": "api-pl krs 0000019193",
+      "proba": "api-pl --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "api-pl",
+      "kiedy_NIE_uzywac": "CEIDG, przesyłki InPost i Furgonetka bez tokenu klienta w zmiennej środowiska nie zadziałają; dane REGON i PKD — gus-regon; status VAT — biala-lista-vat.",
+      "wersja": "1.0",
+      "krotki_opis": "Pobiera odpis z KRS, wyszukuje firmy w CEIDG i obsługuje przesyłki InPost ShipX oraz Furgonetki.",
+      "opis_szczegolowy": "Do czego: Klient polskich API firmowych i przewozowych: odpis z KRS (bez klucza), wyszukiwanie w CEIDG (CEIDG_TOKEN), punkty i przesyłki InPost ShipX, Furgonetka (token klienta); wynik czytelny albo --json.\nKiedy używać: dane firmy z KRS po numerze KRS; sprawdź przedsiębiorcę w CEIDG; paczkomaty InPost w mieście albo przy adresie; status przesyłki klienta w InPost lub Furgonetce.\nKiedy nie używać: CEIDG, przesyłki InPost i Furgonetka bez tokenu klienta w zmiennej środowiska nie zadziałają; dane REGON i PKD — gus-regon; status VAT — biala-lista-vat.\nWywołanie (przykład): api-pl krs 0000019193\nTest działania: `api-pl --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `api-pl krs 0000019193` zwrócił nazwę PKP S.A., formę prawną, NIP, REGON i adres.\nPułapki:\n- `--json` musi stać przed podpoleceniem (`api-pl --json krs …`); po nim kończy się „unrecognized arguments: --json”.\n- CEIDG, przesyłki InPost i Furgonetka wymagają tokenów w zmiennych (`CEIDG_TOKEN`, `INPOST_TOKEN`, `FURGONETKA_TOKEN`) — nie wpisuj ich w polecenie.\n- Numer KRS podawaj z zerami wiodącymi (10 cyfr, np. 0000019193).\nPowiązane programy: gus-regon, biala-lista-vat, python-api-pl, nbp-kursy.\nWersja: 1.0.\nPełna instrukcja: skill „api-pl” — /danaco/programy/katalog/skille/api-pl/SKILL.md."
+    },
+    {
+      "polecenie": "biala-lista-vat",
+      "id": "danaco-id-0094",
+      "sciezka": "/danaco/programy/bin/biala-lista-vat",
+      "dzial": "danaco",
+      "do_czego": "Biala lista VAT (Wykaz podatnikow MF): status VAT i rachunki po NIP/REGON/rachunku; sprawdzenie rachunku kontrahenta TAK/NIE z requestId.",
+      "kiedy_uzywac": [
+        "czy kontrahent jest czynnym podatnikiem VAT",
+        "czy rachunek z faktury jest na bialej liscie przed przelewem",
+        "rachunki firmy do umowy"
+      ],
+      "wywolanie": "biala-lista-vat sprawdz 7740001454 NRB26CYFR",
+      "proba": "biala-lista-vat --test nip 5261040828 | grep -q requestId",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "api-publiczne-pl",
+      "kiedy_NIE_uzywac": "Dane rejestrowe (adres, PKD, forma prawna) - gus-regon; KRS - api-pl krs.",
+      "krotki_opis": "Sprawdza w wykazie podatników VAT (biała lista MF) status VAT i rachunki po NIP, REGON lub rachunku.",
+      "opis_szczegolowy": "Do czego: Biala lista VAT (Wykaz podatnikow MF): status VAT i rachunki po NIP/REGON/rachunku; sprawdzenie rachunku kontrahenta TAK/NIE z requestId.\nKiedy używać: czy kontrahent jest czynnym podatnikiem VAT; czy rachunek z faktury jest na bialej liscie przed przelewem; rachunki firmy do umowy.\nKiedy nie używać: Dane rejestrowe (adres, PKD, forma prawna) - gus-regon; KRS - api-pl krs.\nWywołanie (przykład): biala-lista-vat sprawdz 7740001454 NRB26CYFR\nTest działania: `biala-lista-vat --test nip 5261040828 | grep -q requestId` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `biala-lista-vat nip 5261040828` zwrócił „GŁÓWNY URZĄD STATYSTYCZNY”, statusVat „Czynny” i requestId; z `--test` subject null.\nPułapki:\n- `--test` kieruje do środowiska testowego MF — dla prawdziwych NIP zwraca `subject: null`; dane produkcyjne bez tej flagi.\n- API MF ma dzienny limit zapytań wyszukujących (do 30 podmiotów w jednym zapytaniu) — łącz NIP-y po przecinku zamiast pętli.\n- `requestId` z odpowiedzi jest dowodem sprawdzenia dla przelewu powyżej 15 000 zł — zapisz go razem z datą.\nPowiązane programy: gus-regon, api-pl, nbp-kursy, python-api-pl.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-ikona",
+      "id": "danaco-id-0095",
+      "sciezka": "/danaco/programy/bin/danaco-ikona",
+      "dzial": "danaco",
+      "do_czego": "Ikony SVG z lokalnego zbioru Iconify (ponad 200 zestawów, ok. 400 tys. nazw) bez internetu: wyszukiwanie po angielskiej nazwie, licencja zestawu, czysty SVG z rozmiarem i kolorem.",
+      "kiedy_uzywac": [
+        "ikona do strony albo aplikacji (lucide, mdi, tabler)",
+        "znajdź ikonę strzałki, domu, koszyka po nazwie",
+        "SVG ikony w kolorze marki do pliku",
+        "sprawdź licencję zestawu ikon przed użyciem"
+      ],
+      "wywolanie": "danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg",
+      "proba": "danaco-ikona szukaj home --limit 1 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "danaco-ikona",
+      "obowiazkowy_dla": [
+        "web"
+      ],
+      "krotki_opis": "Wyszukuje ikony w lokalnym zbiorze Iconify i zapisuje czysty SVG w zadanym rozmiarze i kolorze.",
+      "opis_szczegolowy": "Do czego: Ikony SVG z lokalnego zbioru Iconify (ponad 200 zestawów, ok. 400 tys. nazw) bez internetu: wyszukiwanie po angielskiej nazwie, licencja zestawu, czysty SVG z rozmiarem i kolorem.\nKiedy używać: ikona do strony albo aplikacji (lucide, mdi, tabler); znajdź ikonę strzałki, domu, koszyka po nazwie; SVG ikony w kolorze marki do pliku; sprawdź licencję zestawu ikon przed użyciem.\nKiedy nie używać: Ikony 3D, ilustracje i inne zasoby — danaco-zasoby; ikony jako komponenty React — svgr na pobranym SVG.\nWywołanie (przykład): danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg\nTest działania: `danaco-ikona szukaj home --limit 1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg` zapisał SVG 32×32 ze stroke #7c3aed.\nPułapki:\n- Nazwy ikon są angielskie: „dom” znajduje `file-icons:dom`, a „house” właściwe domy — szukaj po angielsku.\n- Zestawy mają różne licencje (MIT, CC BY, GPL) — sprawdź `danaco-ikona zestawy` przed użyciem w pracy klienta.\n- `--kolor` ustawia stroke lub fill zależnie od zestawu; ikony wielokolorowe (np. logos:) zachowują własne kolory.\nPowiązane programy: danaco-zasoby, svgr, svgo, favicons.\nPełna instrukcja: skill „danaco-ikona” — /danaco/programy/katalog/skille/danaco-ikona/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-kosz-fuse",
+      "id": "danaco-id-0096",
+      "sciezka": "/danaco/programy/bin/danaco-kosz-fuse",
+      "dzial": "danaco",
+      "do_czego": "System plików FUSE (Go) nad katalogiem danych: każde skasowanie w punkcie montowania (rm, unlink, find -delete, SFTP, program) przenosi plik do kosza /danaco/kosz zamiast usuwać go trwale; źródła w /danaco/uslugi/kosz-fuse.",
+      "kiedy_uzywac": [
+        "ochrona katalogu projektów przed trwałym skasowaniem",
+        "zamontuj widok katalogu z koszem dla usługi lub agenta",
+        "sprawdź, które kasowania przechwytuje warstwa (-gadaj)"
+      ],
+      "wywolanie": "danaco-kosz-fuse -zrodlo /dane/prawdziwe -punkt /dane/widok -kosz /danaco/kosz -gadaj",
+      "proba": "danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "danaco-kosz-fuse",
+      "krotki_opis": "Montuje system plików FUSE, w którym skasowanie przenosi plik do kosza /danaco/kosz.",
+      "opis_szczegolowy": "Do czego: System plików FUSE (Go) nad katalogiem danych: każde skasowanie w punkcie montowania (rm, unlink, find -delete, SFTP, program) przenosi plik do kosza /danaco/kosz zamiast usuwać go trwale; źródła w /danaco/uslugi/kosz-fuse.\nKiedy używać: ochrona katalogu projektów przed trwałym skasowaniem; zamontuj widok katalogu z koszem dla usługi lub agenta; sprawdź, które kasowania przechwytuje warstwa (-gadaj).\nKiedy nie używać: Zwykłe kasowanie plików przez agenta — nakładka `rm`, która już przenosi do kosza.\nWywołanie (przykład): danaco-kosz-fuse -zrodlo /dane/prawdziwe -punkt /dane/widok -kosz /danaco/kosz -gadaj\nTest działania: `danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: 01.10.2026 jako root (sudo), punkt pod /tmp: `rm`, `rmdir` przez punkt przeniosły pliki do <kosz>/poza-projektami i <kosz>/<projekt>, zmiana nazwy bez kosza; SIGTERM odmontował czysto; zapis 500 MB przez warstwę 1,1 GB/s.\nPułapki:\n- Montaż wymaga roota (allow_other) i punktu dopuszczonego przez AppArmor profilu fusermount3 (/tmp, /mnt, /media, HOME) — inaczej „mount failed: Permission denied” mimo sudo.\n- Katalog <kosz>/poza-projektami musi istnieć — bez niego kasowanie zwraca „No such file or directory”, a plik zostaje w źródle.\n- SIGTERM odmontowuje czysto („kosz: odmontowuje”); po SIGKILL zostaje martwy punkt — `fusermount3 -u <punkt>`.\n- Dane zapisuj tylko przez punkt montowania; kosz i źródło muszą być na tym samym dysku (rename).\n- Usługa serwera (źródła w /danaco/uslugi/kosz-fuse) — stałe wdrożenie tylko na polecenie właściciela.\nPowiązane programy: rm.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Element obsługi serwera (ochrona danych przed trwałym skasowaniem, usługa z /danaco/uslugi/kosz-fuse) — nie narzędzie pracy agenta nad zleceniem.\nPełna instrukcja: skill „danaco-kosz-fuse” — /danaco/programy/katalog/skille/danaco-kosz-fuse/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-opisy-test",
+      "id": "danaco-id-1197",
+      "sciezka": "/danaco/programy/bin/danaco-opisy-test",
+      "dzial": "danaco",
+      "do_czego": "Kontrola opisów dla serwerów MCP dziedzin: opisy dziedzin (360–450 znaków), opisy programów w wykazie (160–200) i pełne (360–450), opisy maszyn, kompletność względem indeksy.json.",
+      "kiedy_uzywac": [
+        "po napisaniu opisów dziedzin i programów",
+        "sprawdź kompletność opisów całej dziedziny (--komplet)"
+      ],
+      "wywolanie": "danaco-opisy-test opisy-dane.json --komplet dane",
+      "proba": "danaco-opisy-test --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-07",
+      "skill": "danaco-opisy-test",
+      "krotki_opis": "Sprawdza długość, język i kompletność opisów dziedzin, programów i maszyn dla serwerów MCP.",
+      "opis_szczegolowy": "Do czego: kontrola opisów dla serwerów MCP dziedzin według rozdziału 7 standardu /danaco/programy/katalog/standard-skilli.md: długości, jeden wiersz, polski, bez emoji i zakazanych treści, opis dziedziny mówi, kiedy obowiązkowo użyć programów i że trzeba dociągnąć wykaz; --komplet sprawdza pokrycie wszystkich programów dziedzin z indeksy.json.\nWywołanie (przykład): danaco-opisy-test opisy-dane.json --komplet dane\nTest działania: `danaco-opisy-test --help`.\nPułapki:\n- Opis programu nie może zaczynać się nazwą programu.\nPowiązane programy: danaco-skill-test.\nPełna instrukcja: skill „danaco-opisy-test” — /danaco/programy/katalog/skille/danaco-opisy-test/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-skill-test",
+      "id": "danaco-id-1196",
+      "sciezka": "/danaco/programy/bin/danaco-skill-test",
+      "dzial": "danaco",
+      "do_czego": "Kontrola paczki skilla według standardu katalogu programów: budowa skill-creator, nagłówek z danaco-id, stopka licencyjna, min. 20 000 znaków w każdym pliku .md, opcje programu i uruchomienie przepisów.",
+      "kiedy_uzywac": [
+        "po napisaniu albo zmianie skilla programu",
+        "przed commitem skilla do repozytorium danaco-programs",
+        "sprawdź, czy przepisy skilla nadal działają"
+      ],
+      "wywolanie": "danaco-skill-test /danaco/programy/katalog/skille/jq",
+      "proba": "danaco-skill-test --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-07",
+      "skill": "danaco-skill-test",
+      "krotki_opis": "Sprawdza paczkę skilla według standardu Danaco i uruchamia jej przepisy, zwracając listę błędów.",
+      "opis_szczegolowy": "Do czego: kontrola paczki skilla według /danaco/programy/katalog/standard-skilli.md: budowa skill-creator, nagłówek z danaco-id, stopka licencyjna, min. 20 000 znaków w każdym pliku .md, opcje programu w pomocy, uruchomienie przepisów ```bash przepis w pustych katalogach tymczasowych.\nKiedy używać: po napisaniu albo zmianie skilla; przed commitem do danaco-programs.\nWywołanie (przykład): danaco-skill-test /danaco/programy/katalog/skille/jq\nTest działania: `danaco-skill-test --help`.\nPułapki:\n- Przepisy uruchamia dopiero, gdy budowa i treść są bez błędów.\n- Indeks i dział czyta z indeksy.json dwa poziomy nad paczką (klon repozytorium) albo z /danaco/programy/katalog.\nPowiązane programy: skill-creator, danaco-opisy-test.\nPełna instrukcja: skill „danaco-skill-test” — /danaco/programy/katalog/skille/danaco-skill-test/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-srodowisko",
+      "id": "danaco-id-0097",
+      "sciezka": "/danaco/programy/bin/danaco-srodowisko",
+      "dzial": "danaco",
+      "do_czego": "Klient usługi stref środowisk: jednorazowe maszyny windows (Windows 11), android (Android 15) i linux (Debian 13) z czystego wzorca — start, przesłanie, polecenia, pobranie wyników, stop; kolejka z priorytetami.",
+      "kiedy_uzywac": [
+        "zbuduj albo przetestuj na Windows, Androidzie lub czystym Debianie",
+        "kod wymagający roota albo apt bez ruszania serwera",
+        "przeróbka programu z /danaco/programy w maszynie",
+        "stan stref, gniazd i kolejki"
+      ],
+      "wywolanie": "danaco-srodowisko linux start; danaco-srodowisko linux przeslij ./projekt; danaco-srodowisko linux shell 'make test'; danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux; danaco-srodowisko linux stop",
+      "proba": "danaco-srodowisko --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-03",
+      "skill": "maszyny-wirtualne",
+      "kiedy_NIE_uzywac": "Zwykła kompilacja i testy bez roota — programy serwera; nie stawiaj własnych maszyn (Docker z Windows, QEMU, AVD) obok stref. Przed wejściem na maszynę obowiązkowo skill tej maszyny (maszyna-windows, android-emulator, maszyna-linux).",
+      "krotki_opis": "Uruchamia jednorazowe maszyny Windows 11, Android 15 i Debian 13 z kolejki i obsługuje ich sesje.",
+      "opis_szczegolowy": "Do czego: klient usługi danaco-srodowiska (gniazdo /run/danaco-srodowiska/api.sock): jednorazowe maszyny stref windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca, po 2 gniazda na strefę i kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek).\nKiedy używać: budowa i testy na Windows albo Androidzie; kod wymagający roota, apt, usług systemowych albo kontenerów — w maszynie linux zamiast na serwerze; przeróbka programu z /danaco/programy (przeslij-program); stan stref, gniazd i kolejki.\nKiedy nie używać: zwykła kompilacja i testy bez roota — programy serwera; nie stawiaj własnych maszyn obok stref.\nWywołanie (przykład): danaco-srodowisko linux start; danaco-srodowisko linux przeslij ./projekt; danaco-srodowisko linux shell 'make test'; danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux; danaco-srodowisko linux stop\nTest działania: `danaco-srodowisko --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-03: działa. Sprawdzone w praktyce: `danaco-srodowisko linux stan` zwrócił gniazda, sesje, kolejkę i wzorzec Debian 13.\nPułapki:\n- Przed wejściem na maszynę (każda operacja poza `stan`) obowiązkowo skill tej maszyny: narzędzie `maszyna` serwera danaco-programy albo `opis` maszyna-windows / android-emulator / maszyna-linux — bez tego hook odrzuca polecenie.\n- Sesja jest jednorazowa: po `stop` albo bezczynności maszyna i pliki znikają — wyniki pobierz wcześniej.\n- Domyślnie jedna sesja na konto i strefę; równoległa praca — `--zadanie <id>` przed strefą.\n- „brak dostępu do gniazda usługi” — proces bez grupy srodowiska-klienci i bez ACL konta (skill maszyny-wirtualne, sekcja 5).\nPowiązane programy: maszyna-windows, android-emulator.\nPełna instrukcja: skill „maszyny-wirtualne” — /danaco/programy/katalog/skille/maszyny-wirtualne/SKILL.md; skille maszyn: maszyna-windows, android-emulator, maszyna-linux."
+    },
+    {
+      "polecenie": "danaco-twarze",
+      "id": "danaco-id-0098",
+      "sciezka": "/danaco/programy/bin/danaco-twarze",
+      "dzial": "danaco",
+      "do_czego": "Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.",
+      "kiedy_uzywac": [
+        "popraw rozmytą albo starą twarz na zdjęciu",
+        "rekonstrukcja twarzy na zdjęciu archiwalnym",
+        "wykryj i wytnij twarze ze zdjęcia",
+        "skrypt Pythona z GFPGAN na CPU"
+      ],
+      "wywolanie": "danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco/programy/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"",
+      "proba": "danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "twarze",
+      "krotki_opis": "Naprawia i wyostrza twarze na zdjęciach (GFPGAN 1.4, facexlib) z wagami z dysku, na CPU.",
+      "opis_szczegolowy": "Do czego: Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.\nKiedy używać: popraw rozmytą albo starą twarz na zdjęciu; rekonstrukcja twarzy na zdjęciu archiwalnym; wykryj i wytnij twarze ze zdjęcia; skrypt Pythona z GFPGAN na CPU.\nKiedy nie używać: Powiększenie całego zdjęcia bez twarzy — realesrgan; usunięcie tła — rembg.\nWywołanie (przykład): danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco/programy/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"\nTest działania: `danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: GFPGANer z GFPGANv1.4.pth na obrazie 256 px bez twarzy: 0 twarzy, wynik 512×512, offline, 4,9 s.\nPułapki:\n- Gdy detektor nie znajdzie twarzy, `enhance` zwraca 0 twarzy i tylko powiększone tło — sprawdzaj długość listy wyników.\n- Podawaj `model_path` z /danaco/programy/modele/twarze/; nazwa z internetu uruchomi pobieranie, które bez sieci się nie powiedzie.\n- CodeFormer nie jest zainstalowany (są tylko wagi codeformer.pth) — do naprawy twarzy używaj GFPGAN.\nPowiązane programy: realesrgan, rembg, magick.\nPełna instrukcja: skill „twarze” — /danaco/programy/katalog/skille/twarze/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-web-katalog",
+      "id": "danaco-id-0099",
+      "sciezka": "/danaco/programy/bin/danaco-web-katalog",
+      "dzial": "danaco",
+      "do_czego": "Wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, presety, typy podstron) i kolekcja zewnętrzna (ok. 1000 szablonów, 17 tys. bloków shadcn/ui, daisyUI, flowbite, hyperui) z licencją i zrzutami ekranu; --json dla agentów.",
+      "kiedy_uzywac": [
+        "gotowa sekcja hero, cennik albo stopka do strony",
+        "szablon strony dla branży zamiast pisania od zera",
+        "bloki shadcn/ui albo daisyUI na licencji MIT",
+        "motyw i zrzuty sekcji w trybie ciemnym"
+      ],
+      "wywolanie": "danaco-web-katalog szukaj cennik --kolekcja --json --limit 5",
+      "proba": "danaco-web-katalog statystyki >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "danaco-web-katalog",
+      "krotki_opis": "Wyszukuje sekcje, motywy i presety Danaco Web Kit oraz szablony i bloki z licencją.",
+      "opis_szczegolowy": "Do czego: Wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, presety, typy podstron) i kolekcja zewnętrzna (ok. 1000 szablonów, 17 tys. bloków shadcn/ui, daisyUI, flowbite, hyperui) z licencją i zrzutami ekranu; --json dla agentów.\nKiedy używać: gotowa sekcja hero, cennik albo stopka do strony; szablon strony dla branży zamiast pisania od zera; bloki shadcn/ui albo daisyUI na licencji MIT; motyw i zrzuty sekcji w trybie ciemnym.\nKiedy nie używać: Ikony, kroje, ilustracje i zasoby 3D — danaco-zasoby; pojedyncze bloki z kodem do skopiowania — bloki-ui.\nWywołanie (przykład): danaco-web-katalog szukaj cennik --kolekcja --json --limit 5\nTest działania: `danaco-web-katalog statystyki >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-web-katalog szukaj cennik --json --limit 1` zwrócił 169 trafień, pierwsza sekcja pricing/billing-toggle z opisem.\nPułapki:\n- Domyślnie przeszukuje tylko Kit — szablony i bloki zewnętrzne dopiero z `--kolekcja`.\n- Dla agenta zawsze `--json` (ścieżki bezwzględne, zrzuty); wynik tekstowy jest skrócony.\n- `odswiez` przebudowuje dane i miniatury w katalogu programu — nie uruchamiaj go przy zwykłym wyszukiwaniu.\nPowiązane programy: bloki-ui, danaco-zasoby, shadcn, motyw-shadcn.\nPełna instrukcja: skill „danaco-web-katalog” — /danaco/programy/katalog/skille/danaco-web-katalog/SKILL.md."
+    },
+    {
+      "polecenie": "danaco-zasoby",
+      "id": "danaco-id-0100",
+      "sciezka": "/danaco/programy/bin/danaco-zasoby",
+      "dzial": "danaco",
+      "do_czego": "Jedno wyszukiwanie we wszystkich zasobach serwera: biblioteki npm, szablony stron, bloki, ikony (Iconify i 3D), kroje pisma, ilustracje, modele 3D, animacje Lottie.",
+      "kiedy_uzywac": [
+        "znajdź ikonę, krój, ilustrację albo model 3D do projektu",
+        "czy na serwerze jest biblioteka npm albo szablon strony",
+        "przegląd zasobów graficznych przed pobieraniem z internetu"
+      ],
+      "wywolanie": "danaco-zasoby szukaj ikony 3d --limit 10",
+      "proba": "danaco-zasoby statystyki >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "danaco-zasoby",
+      "kiedy_NIE_uzywac": "Render ikony SVG - danaco-ikona; kroje z polskimi znakami - kroje-szukaj; zdjęcia - zdjecia-szukaj; logotypy marek - logo-marki; pojedyncze bloki stron - bloki-ui.",
+      "krotki_opis": "Przeszukuje naraz zasoby serwera: biblioteki npm, szablony, ikony, kroje, ilustracje, 3D.",
+      "opis_szczegolowy": "Do czego: Jedno wyszukiwanie we wszystkich zasobach serwera: biblioteki npm, szablony stron, bloki, ikony (Iconify i 3D), kroje pisma, ilustracje, modele 3D, animacje Lottie.\nKiedy używać: znajdź ikonę, krój, ilustrację albo model 3D do projektu; czy na serwerze jest biblioteka npm albo szablon strony; przegląd zasobów graficznych przed pobieraniem z internetu.\nKiedy nie używać: Render ikony SVG - danaco-ikona; kroje z polskimi znakami - kroje-szukaj; zdjęcia - zdjecia-szukaj; logotypy marek - logo-marki; pojedyncze bloki stron - bloki-ui.\nWywołanie (przykład): danaco-zasoby szukaj ikony 3d --limit 10\nTest działania: `danaco-zasoby statystyki >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `danaco-zasoby szukaj ikony 3d --limit 2` zwrócił zestaw 3dicons (CC0) ze ścieżką /danaco/programy/zasoby/web/ikony/3dicons.\nPułapki:\n- Szablony oznaczone jako archiwalne są ukryte — pokazuje je dopiero `--wszystkie`.\n- Zawężaj `--rodzaj` (np. biblioteka, szablon) — szerokie frazy jak „ikony” zwracają setki pozycji ze wszystkich źródeł.\n- Kroje z Google Fonts nie są tu indeksowane — szukaj ich przez kroje-szukaj.\nPowiązane programy: danaco-ikona, danaco-web-katalog, bloki-ui, kroje-szukaj, zdjecia-szukaj.\nPełna instrukcja: skill „danaco-zasoby” — /danaco/programy/katalog/skille/danaco-zasoby/SKILL.md."
+    },
+    {
+      "polecenie": "gus-regon",
+      "id": "danaco-id-0101",
+      "sciezka": "/danaco/programy/bin/gus-regon",
+      "dzial": "danaco",
+      "do_czego": "GUS BIR 1.1 (baza REGON): nazwa, adres, REGON, PKD i forma prawna po NIP/REGON/KRS. Klucz GUS_BIR_KLUCZ albo GUS_BIR_KLUCZ_PLIK; bez klucza srodowisko testowe GUS.",
+      "kiedy_uzywac": [
+        "dane kontrahenta do faktury lub umowy po NIP",
+        "kody PKD firmy",
+        "uzupelnienie formularza firmy w aplikacji klienta"
+      ],
+      "wywolanie": "GUS_BIR_KLUCZ_PLIK=klucz.txt gus-regon nip 5261040828; gus-regon raport REGON --typ P --pkd",
+      "proba": "gus-regon nip 5261040828 2>/dev/null | grep -q 000331501",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "api-publiczne-pl",
+      "kiedy_NIE_uzywac": "Status VAT i rachunki - biala-lista-vat.",
+      "wersja": "RegonAPI 1.1.1",
+      "krotki_opis": "Pobiera z bazy REGON GUS nazwę, adres, REGON, PKD i formę prawną firmy po NIP, REGON lub KRS.",
+      "opis_szczegolowy": "Do czego: GUS BIR 1.1 (baza REGON): nazwa, adres, REGON, PKD i forma prawna po NIP/REGON/KRS. Klucz GUS_BIR_KLUCZ albo GUS_BIR_KLUCZ_PLIK; bez klucza srodowisko testowe GUS.\nKiedy używać: dane kontrahenta do faktury lub umowy po NIP; kody PKD firmy; uzupelnienie formularza firmy w aplikacji klienta.\nKiedy nie używać: Status VAT i rachunki - biala-lista-vat.\nWywołanie (przykład): GUS_BIR_KLUCZ_PLIK=klucz.txt gus-regon nip 5261040828; gus-regon raport REGON --typ P --pkd\nTest działania: `gus-regon nip 5261040828 2>/dev/null | grep -q 000331501` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gus-regon nip 5261040828` (środowisko testowe) zwrócił REGON 000331501 z ostrzeżeniem o braku klucza.\nPułapki:\n- Bez `GUS_BIR_KLUCZ`/`GUS_BIR_KLUCZ_PLIK` łączy się ze środowiskiem TESTOWYM GUS (dane testowe) — nie traktuj wyniku jako prawdziwego.\n- `raport` przyjmuje tylko REGON, nie NIP — najpierw `gus-regon nip …`, potem `raport <REGON> --typ P --pkd`.\n- Klucz podawaj plikiem (`GUS_BIR_KLUCZ_PLIK`), nie w wierszu polecenia.\nPowiązane programy: biala-lista-vat, api-pl, python-api-pl.\nWersja: RegonAPI 1.1.1.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
+    },
+    {
+      "polecenie": "ksef",
+      "id": "danaco-id-0102",
+      "sciezka": "/danaco/programy/bin/ksef",
+      "dzial": "danaco",
+      "do_czego": "KSeF 2.0 (e-faktury) z wiersza polecen, ksef-client: profile TEST/DEMO/PROD, logowanie tokenem lub XAdES, wysylka FA(3), UPO, lista i pobieranie faktur, Latarnia.",
+      "kiedy_uzywac": [
+        "wyslij fakture do KSeF i pobierz UPO",
+        "pobierz faktury zakupowe firmy z KSeF",
+        "sprawdz, czy KSeF ma awarie (Latarnia)"
+      ],
+      "wywolanie": "ksef init --non-interactive --name test --env TEST --context-type nip --context-value NIP --set-active && ksef auth login-token --ksef-token TOKEN && ksef invoice list --from 2026-09-01 --to 2026-09-30",
+      "proba": "ksef lighthouse status 2>&1 | grep -q 'status:'",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "ksef",
+      "kiedy_NIE_uzywac": "Sama kontrola XML przed wysylka albo logowanie na TEST bez tokenu - ksef-narzedzia. Tokeny: ustaw KSEF_CLI_TOKEN_STORE_KEY (brak keyringu).",
+      "wersja": "ksef-client 0.17.1 (API KSeF 2.7.1)",
+      "krotki_opis": "Obsługuje KSeF 2.0: logowanie tokenem lub XAdES, wysyłkę FA(3), UPO i pobieranie faktur.",
+      "opis_szczegolowy": "Do czego: KSeF 2.0 (e-faktury) z wiersza polecen, ksef-client: profile TEST/DEMO/PROD, logowanie tokenem lub XAdES, wysylka FA(3), UPO, lista i pobieranie faktur, Latarnia.\nKiedy używać: wyslij fakture do KSeF i pobierz UPO; pobierz faktury zakupowe firmy z KSeF; sprawdz, czy KSeF ma awarie (Latarnia).\nKiedy nie używać: Sama kontrola XML przed wysylka albo logowanie na TEST bez tokenu - ksef-narzedzia. Tokeny: ustaw KSEF_CLI_TOKEN_STORE_KEY (brak keyringu).\nWywołanie (przykład): ksef init --non-interactive --name test --env TEST --context-type nip --context-value NIP --set-active && ksef auth login-token --ksef-token TOKEN && ksef invoice list --from 2026-09-01 --to 2026-09-30\nTest działania: `ksef lighthouse status 2>&1 | grep -q 'status:'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ksef lighthouse status` zwrócił status Latarni (komunikat K/2026/AWR/02) bez skonfigurowanego profilu.\nPułapki:\n- Bez keyringu sesja nie jest zapisywana — ustaw `KSEF_CLI_TOKEN_STORE_KEY` raz na początku pracy, inaczej każde polecenie po logowaniu jest nieuwierzytelnione.\n- `invoice list` przyjmuje zakres najwyżej 100 dni — dłuższe okresy dziel na części.\n- Profil PROD wysyła prawdziwe faktury — testuj na `--env TEST`; `lighthouse status` z `end: null` nie musi oznaczać trwającej awarii.\nPowiązane programy: ksef-narzedzia, python-api-pl, xmllint.\nWersja: ksef-client 0.17.1 (API KSeF 2.7.1).\nPełna instrukcja: skill „ksef” — /danaco/programy/katalog/skille/ksef/SKILL.md."
+    },
+    {
+      "polecenie": "ksef-narzedzia",
+      "id": "danaco-id-0103",
+      "sciezka": "/danaco/programy/bin/ksef-narzedzia",
+      "dzial": "danaco",
+      "do_czego": "Walidacja faktur XML wobec oficjalnego XSD FA(3) bez sieci; logowanie i token na srodowisku TEST KSeF certyfikatem testowym (ksef2).",
+      "kiedy_uzywac": [
+        "sprawdz fakture FA(3) przed wysylka",
+        "token KSeF TEST do prob integracji",
+        "wzor poprawnej faktury FA(3)"
+      ],
+      "wywolanie": "ksef-narzedzia waliduj faktura.xml; ksef-narzedzia test-token --nip 5261040828 --zapisz tok.txt",
+      "proba": "ksef-narzedzia waliduj /danaco/programy/dokumenty/api-pl/program/przyklad-fa3.xml >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "ksef",
+      "wersja": "ksef2 0.22.2, XSD FA(3) 1-0E",
+      "krotki_opis": "Waliduje faktury XML wobec XSD FA(3) bez sieci i pobiera token testowy KSeF.",
+      "opis_szczegolowy": "Do czego: Walidacja faktur XML wobec oficjalnego XSD FA(3) bez sieci; logowanie i token na srodowisku TEST KSeF certyfikatem testowym (ksef2).\nKiedy używać: sprawdz fakture FA(3) przed wysylka; token KSeF TEST do prob integracji; wzor poprawnej faktury FA(3).\nKiedy nie używać: Wysyłka faktur, UPO i pobieranie z KSeF — ksef.\nWywołanie (przykład): ksef-narzedzia waliduj faktura.xml; ksef-narzedzia test-token --nip 5261040828 --zapisz tok.txt\nTest działania: `ksef-narzedzia waliduj /danaco/programy/dokumenty/api-pl/program/przyklad-fa3.xml >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ksef-narzedzia waliduj …/przyklad-fa3.xml` → „OK”.\nPułapki:\n- Walidacja sprawdza tylko schemat XSD — nie wykryje błędów merytorycznych (sumy, stawki VAT, NIP kontrahenta).\n- `test-token` działa wyłącznie na środowisku TEST; token zapisuj `--zapisz plik` z prawami 600, nie wypisuj na ekran.\n- Zamiana sprzedawcy z nabywcą przez prostą podmianę elementów łamie kolejność wymaganą przez schemat — generuj XML od nowa.\nPowiązane programy: ksef, xmllint, python-api-pl.\nWersja: ksef2 0.22.2, XSD FA(3) 1-0E.\nPełna instrukcja: skill „ksef” — /danaco/programy/katalog/skille/ksef/SKILL.md."
+    },
+    {
+      "polecenie": "nbp-kursy",
+      "id": "danaco-id-0104",
+      "sciezka": "/danaco/programy/bin/nbp-kursy",
+      "dzial": "danaco",
+      "do_czego": "Kursy walut NBP (tabele A/B/C, dzien, zakres), kurs do faktury z ostatniego dnia roboczego przed data, cena zlota.",
+      "kiedy_uzywac": [
+        "przeliczenie faktury walutowej na PLN",
+        "kurs EUR z konkretnego dnia",
+        "historia kursu do wykresu"
+      ],
+      "wywolanie": "nbp-kursy do-faktury EUR 2026-09-28",
+      "proba": "nbp-kursy kurs EUR | grep -q '\"code\": \"EUR\"'",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "api-publiczne-pl",
+      "krotki_opis": "Pobiera kursy walut NBP (tabele A, B, C, dzień, zakres), kurs do faktury i cenę złota, bez klucza.",
+      "opis_szczegolowy": "Do czego: Kursy walut NBP (tabele A/B/C, dzien, zakres), kurs do faktury z ostatniego dnia roboczego przed data, cena zlota.\nKiedy używać: przeliczenie faktury walutowej na PLN; kurs EUR z konkretnego dnia; historia kursu do wykresu.\nKiedy nie używać: Kursy w obrębie własnego skryptu Pythona — python-api-pl z httpx.\nWywołanie (przykład): nbp-kursy do-faktury EUR 2026-09-28\nTest działania: `nbp-kursy kurs EUR | grep -q '\"code\": \"EUR\"'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `nbp-kursy do-faktury EUR 2026-09-28` → kurs 4,375 z tabeli 187/A/NBP/2026 z 25.09.2026.\nPułapki:\n- `do-faktury` zwraca kurs z ostatniego dnia roboczego PRZED datą — podawaj datę wystawienia/sprzedaży, nie dzień tabeli.\n- Zakres dat w `kurs` podajesz `--od`/`--do` (nie `--data-od`) i najwyżej 367 dni w jednym zapytaniu.\n- Tabela C (kupno/sprzedaż) różni się od A (średni) — do VAT i PIT stosuje się kurs średni z tabeli A.\nPowiązane programy: python-api-pl, biala-lista-vat, ksef.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
+    },
+    {
+      "polecenie": "python-api-pl",
+      "id": "danaco-id-0105",
+      "sciezka": "/danaco/programy/bin/python-api-pl",
+      "dzial": "danaco",
+      "do_czego": "Python środowiska api-pl do własnych integracji: ksef-client i ksef2 (KSeF 2.0, faktury FA(3)), RegonAPI i zeep (GUS BIR), przelewy24-python, signxml i xmlsec (podpis XAdES), httpx, pydantic, xsdata.",
+      "kiedy_uzywac": [
+        "skrypt integracji z KSeF w projekcie klienta",
+        "prototyp klienta GUS REGON albo Przelewy24 w Pythonie",
+        "podpis XAdES dokumentu XML w Pythonie"
+      ],
+      "wywolanie": "python-api-pl -c \"import httpx; print(httpx.get('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json').json()['rates'][0]['mid'])\"",
+      "proba": "python-api-pl -c 'import ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "api-publiczne-pl",
+      "krotki_opis": "Uruchamia Pythona z bibliotekami do integracji: KSeF 2.0, GUS BIR, Przelewy24, podpis XAdES, httpx.",
+      "opis_szczegolowy": "Do czego: Python środowiska api-pl do własnych integracji: ksef-client i ksef2 (KSeF 2.0, faktury FA(3)), RegonAPI i zeep (GUS BIR), przelewy24-python, signxml i xmlsec (podpis XAdES), httpx, pydantic, xsdata.\nKiedy używać: skrypt integracji z KSeF w projekcie klienta; prototyp klienta GUS REGON albo Przelewy24 w Pythonie; podpis XAdES dokumentu XML w Pythonie.\nKiedy nie używać: Gotowe zapytania bez pisania kodu — api-pl, gus-regon, biala-lista-vat, nbp-kursy, ksef.\nWywołanie (przykład): python-api-pl -c \"import httpx; print(httpx.get('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json').json()['rates'][0]['mid'])\"\nTest działania: `python-api-pl -c 'import ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Próba importu ksef_client, ksef2, RegonAPI, zeep, httpx, przelewy24 zakończyła się kodem 0.\nPułapki:\n- Środowisko jest wspólne i tylko do odczytu — dodatkowe pakiety instaluj w środowisku projektu (uv).\n- Nazwy modułów różnią się od pakietów: `ksef_client`, `RegonAPI`, `przelewy24` — sprawdzaj import przed pisaniem kodu.\n- Klucze GUS, KSeF i Przelewy24 czytaj z plików sekretów lub zmiennych, nigdy nie wpisuj w kod ani w polecenie.\nPowiązane programy: api-pl, ksef, gus-regon, nbp-kursy, uv.\nPełna instrukcja: skill „api-publiczne-pl” — /danaco/programy/katalog/skille/api-publiczne-pl/SKILL.md."
+    }
+  ]
 }
