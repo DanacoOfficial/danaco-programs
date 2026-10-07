@@ -1627,7 +1627,7 @@
       "proba": "dotenv -f /dev/null list >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-skryptowe-python",
+      "skill": "dotenv",
       "krotki_opis": "Uruchamia polecenie ze zmiennymi z pliku .env oraz czyta i zapisuje wpisy tego pliku.",
       "opis_szczegolowy": "Do czego: dotenv (python-dotenv 1.2.3): uruchamia polecenie ze zmiennymi z pliku .env (run) oraz czyta, zapisuje i usuwa wpisy .env (get, set, unset, list) bez własnego parsera; -f wskazuje inny plik.\nKiedy używać: uruchom program ze zmiennymi środowiskowymi z pliku .env; odczytaj albo zmień wartość klucza w .env ze skryptu; lista zmiennych z pliku .env.produkcja.\nKiedy nie używać: Automatyczne ładowanie zmiennych przy wejściu do katalogu daje direnv, a szyfrowane pliki sekretów obsługuje sops.\nWywołanie (przykład): dotenv -f .env.produkcja run python3 app.py\nTest działania: `dotenv -f /dev/null list >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dotenv -f .env.t set B 2` dopisał zmienną, a `dotenv -f .env.t run sh -c 'echo $A$B'` wypisał 12.\nPułapki:\n- `dotenv list` i `dotenv get` wypisują wartości na ekran — przy plikach z sekretami nie używaj ich w logach agenta.\n- Domyślnie czyta `.env` z bieżącego katalogu; inny plik wskaż przez `-f` przed podpoleceniem.\n- Przy `run` wartości z pliku domyślnie nadpisują zmienne już ustawione w środowisku; `--no-override` zachowuje istniejące.\nPowiązane programy: direnv, sops, mise.\nPełna instrukcja: skill „narzedzia-skryptowe-python” — /danaco/programy/katalog/skille/narzedzia-skryptowe-python/SKILL.md."
     },
