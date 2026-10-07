@@ -1,308 +1,459 @@
 ---
 name: nuclei
-description: "Skaner podatności i błędnych konfiguracji oparty na deklaratywnych szablonach YAML — sprawdza własne strony/API pod kątem odsłoniętych plików wrażliwych (.env, kopie zapasowe), ujawnionych wersji technologii w nagłówkach, znanych błędnych konfiguracji. Sięgaj po ten skill do audytu bezpieczeństwa WŁASNEJ infrastruktury/aplikacji klienta przed wdrożeniem — nigdy do skanowania cudzych serwisów bez zgody. KRYTYCZNA PUŁAPKA POTWIERDZONA TESTEM: nuclei pobiera ~85 MB społecznościowego repozytorium szablonów przy pierwszym użyciu, NAWET gdy wskazano wyłącznie własny szablon przez `-t` — zawsze dodawaj `-duc`/`--disable-update-check` jako pierwszą flagę (sekcja 3). Nie mylić z `semgrep` (analiza statyczna kodu źródłowego, nie żywej usługi HTTP) ani z `osv-scanner`/`grype`/`trivy` (podatności w zależnościach/obrazach, nie w zachowaniu żywego serwisu)."
+description: "nuclei 3.11.1: skaner podatności i błędnych konfiguracji oparty na deklaratywnych szablonach YAML. Wysyła żądania HTTP, DNS, TCP i SSL do wskazanego celu i sprawdza odpowiedź względem reguł: odsłonięte pliki wrażliwe (.env, kopie zapasowe, .git), ujawnione wersje technologii w nagłówkach, błędne konfiguracje. OBOWIĄZKOWO użyj do audytu bezpieczeństwa własnej witryny lub aplikacji klienta przed wdrożeniem, do pisania własnych szablonów i wyciągania wersji z odpowiedzi. Skanuj tylko własne zasoby albo za pisemną zgodą właściciela; zawsze z opcją duc, bo bez niej program pobiera około 85 MB szablonów."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program nuclei: MIT"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0076
+  program: nuclei
+  dziedzina: bezpieczenstwo
+  plik: SKILL.md
+  wersja-programu: "3.11.1"
 ---
 
-# nuclei — skaner podatności oparty na szablonach
+# nuclei
 
-## 1. Do czego to służy i kiedy sięgać
+Skill opisuje program `nuclei` (Nuclei Engine v3.11.1, ProjectDiscovery), zainstalowany na serwerze
+danaco-nexus. Program sprawdza żywą usługę sieciową szablonami YAML i zgłasza trafienia.
 
-**Dlaczego szablony, nie skrypt**: format YAML zamiast np. skryptu Pythona ma konkretną zaletę przy
-pracy zespołowej/dla klienta — reguła bezpieczeństwa opisana deklaratywnie (co sprawdzić, jak
-rozpoznać trafienie) jest czytelna i **recenzowalna** przez kogoś bez umiejętności programowania
-(np. konsultanta bezpieczeństwa klienta), a jednocześnie w pełni wykonywalna maszynowo — ten sam
-kompromis co pliki konfiguracyjne innych narzędzi tej partii (`Package.swift`, `rector.php`), tylko
-zastosowany do reguł skanowania zamiast reguł budowy/refaktoryzacji.
+## Do czego służy
 
-`nuclei` wysyła żądania HTTP/DNS/TCP/SSL do wskazanego celu i sprawdza odpowiedź względem reguł
-zdefiniowanych w **szablonach YAML** — deklaratywny opis "czego szukać" (ścieżka, metoda, nagłówki,
-treść odpowiedzi) i "jak rozpoznać trafienie" (dopasowanie słowa, wyrażenia regularnego, kodu
-statusu). Dwa tryby pracy:
+`nuclei` wysyła żądania HTTP, DNS, TCP i SSL do wskazanego celu i porównuje odpowiedź z regułami zapisanymi
+w szablonach YAML. Szablon opisuje, czego szukać (ścieżka, metoda, nagłówki), i jak rozpoznać trafienie
+(dopasowanie słowa, wyrażenia regularnego, kodu statusu). Są dwa tryby pracy:
 
-- **Szablony społeczności** (`nuclei-templates`, oficjalne repozytorium projectdiscovery.io) —
-  tysiące gotowych reguł na znane CVE, domyślne poświadczenia, ujawnione panele administracyjne.
-  **Uwaga**: pobranie tego repozytorium to ~85 MB (sekcja 3, krytyczna pułapka).
-- **Własne szablony** — najbardziej praktyczne zastosowanie na tym serwerze: reguły napisane pod
-  **konkretną** aplikację klienta (sprawdzenie, czy plik `.env`/kopia zapasowa bazy/panel deweloperski
-  nie wyciekły do publicznego dostępu po wdrożeniu) — zero zależności od cudzej bazy CVE, pełna
-  kontrola nad tym, co i jak jest sprawdzane.
+- **Szablony społeczności** (`nuclei-templates`): tysiące gotowych reguł na znane CVE, domyślne
+  poświadczenia i ujawnione panele. Pobranie repozytorium to około 85 MB, więc na tym serwerze nie
+  pobieramy go bez potrzeby.
+- **Własne szablony**: reguły napisane pod konkretną aplikację klienta, na przykład sprawdzenie, czy plik
+  `.env`, kopia bazy lub panel deweloperski nie wyciekły do publicznego dostępu po wdrożeniu. To
+  najpraktyczniejsze zastosowanie na tym serwerze.
 
-**Mocne strony**: format szablonu jest deklaratywny i czytelny (nie trzeba pisać kodu, żeby dodać
-nową regułę), silnik obsługuje wiele protokołów jedną spójną składnią, wynik łatwo eksportować
-maszynowo (`-jsonl`) do dalszego przetwarzania/raportu.
+Najważniejsze cechy programu:
 
-## 2. Kiedy NIE używać i czym zastąpić
+- format szablonu jest deklaratywny i czytelny, więc regułę może zrecenzować osoba bez umiejętności
+  programowania,
+- jeden silnik obsługuje wiele protokołów ze spójną składnią matcherów i ekstraktorów,
+- wynik można zapisać maszynowo (`-jsonl`) do raportu,
+- ekstraktory pozwalają wyciągać wartości (na przykład wersje usług), a nie tylko wykrywać problem,
+- praca odbywa się na CPU, a sieć służy wyłącznie do kontaktu z celem.
 
-Kryterium rozstrzygające w praktyce: jeśli odpowiedź na pytanie "czy to sprawdzenie wymaga wysłania
-prawdziwego żądania do działającej usługi sieciowej" brzmi tak — to domena `nuclei`; jeśli chodzi o
-analizę plików/kodu/obrazu bez żywego serwisu po drugiej stronie — to inne narzędzie z rejestru opisane w odpowiednim skillu tej partii albo poprzednich partii tej samej pracy nad rejestrem umiejętności Nexusa.
+## Zasada nadrzędna: zakres i zgoda
 
-- **Analiza kodu źródłowego** (nie żywej, działającej usługi) → `semgrep`/`pysemgrep` — `nuclei`
-  zawsze wysyła prawdziwe żądania sieciowe do działającego celu, nie czyta plików źródłowych.
-- **Podatności w zależnościach/obrazach kontenerów** → `osv-scanner`/`grype`/`trivy` — inny poziom
-  analizy (skład oprogramowania), nie zachowanie żywej usługi.
-- **Skanowanie cudzej infrastruktury bez wyraźnej zgody** → **nigdy**. `nuclei` to narzędzie do
-  audytu **własnych** systemów/systemów klienta w ramach uzgodnionego zlecenia — użycie przeciwko
-  celom bez upoważnienia jest nielegalne w większości jurysdykcji niezależnie od intencji.
-- **Jednorazowe, bardzo proste sprawdzenie jednego nagłówka/kodu odpowiedzi** → zwykły `curl -I` może
-  być szybszy niż uruchamianie całego silnika szablonów dla trywialnego przypadku — `nuclei` wygrywa
-  przy **powtarzalnych**, **wielu** sprawdzeniach naraz albo gdy wynik ma być częścią większego,
-  ustandaryzowanego raportu.
+`nuclei` wysyła prawdziwe żądania do działającej usługi. Skanuj wyłącznie własne zasoby albo zasoby klienta
+w ramach uzgodnionego zlecenia, za pisemną zgodą właściciela. Skan cudzych hostów bez upoważnienia jest
+niedozwolony w większości jurysdykcji, niezależnie od intencji. Przed skanem ustal na piśmie listę hostów,
+okno czasowe, kontakt na wypadek problemu i dopuszczalne tempo.
 
-## 3. Uruchamianie na serwerze Nexusa
+## Kiedy użyć, a kiedy innego programu
 
-Katalog roboczy zadania wystarcza do przechowywania własnych szablonów — nie ma potrzeby sięgania do
-`/danaco/programy/modele`/`zasoby`, bo `nuclei` nie korzysta z modeli AI ani gotowych zasobów
-serwera poza swoją własną, opcjonalną bazą szablonów community.
-
-| Polecenie | Ścieżka | Wersja potwierdzona |
+| Zadanie | Program | Uwaga |
 |---|---|---|
-| `nuclei` | `/danaco/programy/bin/nuclei` | Nuclei Engine v3.11.1 |
+| audyt własnej witryny lub API pod kątem podatności | `nuclei` | pierwszy wybór dla żywej usługi |
+| sprawdzenie ujawnionych plików (`.env`, `.git`, kopie) | `nuclei` | własny szablon z matcherem treści |
+| wyciągnięcie wersji technologii z odpowiedzi | `nuclei` | ekstraktor w szablonie |
+| powtarzalne sprawdzenia na wielu hostach | `nuclei` | lista celów i jeden raport |
+| analiza statyczna kodu źródłowego | `semgrep` | `nuclei` nie czyta plików źródłowych |
+| podatności w zależnościach i obrazach | `osv-scanner`, `grype`, `trivy` | analiza składu, nie żywej usługi |
+| pełny audyt aplikacji z interfejsem | `zap` | skaner o szerszym zakresie |
+| audyt TLS serwera | `testssl.sh` | szczegółowe sprawdzenie szyfrów |
+| jedno proste sprawdzenie nagłówka | `curl -I` | szybszy niż silnik szablonów |
+| konfiguracja poczty domeny | `checkdmarc` | zupełnie inny obszar |
 
-**KRYTYCZNA PUŁAPKA POTWIERDZONA TESTEM BEZPOŚREDNIM**: przy **pierwszym** uruchomieniu na koncie
-(nawet samego `-validate` na **własnym** pojedynczym pliku szablonu, bez żadnego odniesienia do
-szablonów community) `nuclei` **automatycznie pobiera** oficjalne repozytorium `nuclei-templates`:
-```
-[INF] nuclei-templates are not installed, installing...
-[INF] Successfully installed nuclei-templates at ~/nuclei-templates
-```
-Potwierdzony rozmiar: **85 MB** (ponad 10 000 plików). Dzieje się to **niezależnie** od tego, czy
-zamierzasz używać wyłącznie własnych szablonów przez `-t`. Zgodnie z zasadą tej partii ("nie pobieraj
-dużych danych") — **zawsze** dodawaj jako pierwszą flagę:
+Kryterium rozstrzygające: jeśli sprawdzenie wymaga wysłania prawdziwego żądania do działającej usługi,
+to domena `nuclei`. Jeśli chodzi o analizę plików, kodu lub obrazu bez żywego serwisu po drugiej stronie,
+wybierz inny program.
+
+### Czego nuclei nie robi
+
+- Nie analizuje kodu źródłowego ani składu oprogramowania.
+- Nie zastępuje ręcznego testu penetracyjnego.
+- Nie gwarantuje wykrycia wszystkich podatności; brak trafień znaczy tylko, że użyte szablony ich nie
+  znalazły.
+- Nie koduje wyniku w kodzie wyjścia. Kod wynosi 0 niezależnie od liczby trafień.
+
+## Instalacja i ścieżki na serwerze
+
+| Element | Wartość |
+|---|---|
+| Polecenie | `nuclei` |
+| Ścieżka | `/danaco/programy/bin/nuclei` |
+| Wersja | Nuclei Engine v3.11.1 |
+| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
+| Konfiguracja | `~/.config/nuclei` |
+| Pamięć podręczna | `/danaco/cache/konta/<konto>/xdg/nuclei` |
+| Test działania | `nuclei -version` |
+
+`/danaco/programy` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu
+albo w `$TMPDIR`. Program nie korzysta z modeli AI ani z zasobów serwera poza własną, opcjonalną bazą
+szablonów społeczności.
+
+## Krytyczna pułapka: opcja duc
+
+Przy pierwszym uruchomieniu `nuclei` automatycznie pobiera repozytorium `nuclei-templates` (około 85 MB,
+ponad 10 000 plików), nawet gdy uruchamiasz tylko `-validate` na jednym własnym pliku. Zawsze dodawaj
+jako pierwszą opcję `-duc` (`--disable-update-check`):
+
 ```bash
-nuclei -duc ...          # -duc = --disable-update-check
+nuclei -duc -u https://cel -t szablon.yaml
 ```
-Potwierdzone bezpośrednio: z `-duc` powtórne uruchomienie **nie** pobiera niczego
-(`~/nuclei-templates` pozostaje nieutworzone), silnik normalnie skanuje wskazanymi własnymi
-szablonami, tylko wypisuje informacyjne `(unknown) - remove '-duc' flag to enable update checks`
-zamiast numeru najnowszej wersji.
 
-Konfiguracja w `~/.config/nuclei`, pamięć podręczna w `/danaco/cache/konta/<konto>/xdg/nuclei`
-(sprawdzone 02.10.2026; katalog domowy jest zamknięty do zapisu, więc `~/nuclei-templates` i tak
-by nie powstał) oraz `.pdcp` (integracja z chmurą ProjectDiscovery — nieużywana lokalnie, bezpiecznie ignorować). Praca
-w pełni na CPU, sieć wyłącznie do **celu skanowania** (przez pośrednika, jeśli cel jest adresem
-publicznym) — żadnego ruchu telemetrycznego przy użyciu `-duc`.
+Z `-duc` niczego się nie pobiera, a silnik normalnie skanuje wskazanymi własnymi szablonami. Szczegóły
+konfiguracji: `references/opcje-i-konfiguracja.md`.
 
-## 4. Przegląd opcji istotnych w praktyce
+## Zasady uruchamiania
 
-### 4.0 Typy matcherów — pełny przegląd (poza tym, co pokazują przepisy)
+1. **Zawsze `-duc` jako pierwsza opcja.** To chroni przed pobraniem dużych danych.
+2. **Najpierw walidacja.** `nuclei -duc -validate -t szablon.yaml`, dopiero potem skan.
+3. **Pliki szablonów wprost.** Podawaj `-t a.yaml -t b.yaml` zamiast katalogu z innymi plikami, i
+   przekierowuj wejście z `/dev/null`.
+4. **Tempo ograniczone.** Na celu produkcyjnym używaj `-rl 10` do `-rl 50`, `-c 5` i `-timeout 10`.
+5. **Wynik z `-jsonl`.** Kod wyjścia nie koduje liczby trafień.
+6. **Ręczna weryfikacja trafień.** Każde trafienie sprawdź `curl`em, zanim trafi do raportu.
+7. **Zakres na piśmie.** Skan poza zakresem jest naruszeniem prawa.
+8. **Port metryk.** Przy `-v` ustaw `-mp PORT_Z_PULI`, bo domyślny port metryk nie należy do puli zadania.
 
-Przepisy tej partii używają `word` (dopasowanie podciągu) i `regex` (wyrażenie regularne) — dwa
-najczęstsze typy. Pełna lista dostępnych typów `type:` w sekcji `matchers`: `status` (dopasowanie po
-kodzie odpowiedzi HTTP, np. `[200, 301]` — najszybszy, bo nie wymaga analizy treści), `size`
-(dokładny rozmiar odpowiedzi w bajtach — kruche, łatwo zepsute przez najmniejszą zmianę treści strony,
-używaj ostrożnie), `binary` (dopasowanie sekwencji bajtów w danych binarnych, np. sygnatura pliku),
-`dsl` (wyrażenie w języku DSL nuclei — najbardziej elastyczne, pozwala łączyć logiką dowolne pola
-odpowiedzi: `status_code == 200 && contains(body, "admin")`). Każdy matcher ma opcjonalne pole `part`
-wskazujące, **gdzie** szukać (`body`, `header`, `all` — domyślnie zależne od typu) oraz `negative:
-true` (odwrócenie logiki — "trafienie, gdy WZORZEC NIE występuje", przydatne np. do wykrycia braku
-oczekiwanego nagłówka bezpieczeństwa jak `Content-Security-Policy`).
+## Najważniejsze opcje
 
-### 4.1 Podstawowe flagi CLI
+| Opcja | Znaczenie |
+|---|---|
+| `-duc` | wyłącza kontrolę i pobieranie aktualizacji |
+| `-u`, `-l` | pojedynczy cel, plik z listą celów |
+| `-t` | plik lub katalog szablonów |
+| `-validate` | sprawdza składnię szablonów bez skanowania |
+| `-tl`, `-td` | lista szablonów, pełna treść szablonu |
+| `-severity`, `-tags`, `-id` | filtry po wadze, tagach i identyfikatorze |
+| `-jsonl`, `-o` | wynik JSON w wierszach i zapis do pliku |
+| `-silent`, `-stats` | tryb cichy z paskiem stanu |
+| `-debug-req`, `-debug-resp` | zrzut żądania i odpowiedzi |
+| `-rl`, `-c`, `-timeout` | limit żądań, współbieżność, limit czasu |
 
-**Cel**: `-u`/`-target` (pojedynczy URL/host, powtarzalne), `-l`/`-list` (plik z listą celów, jeden
-na linię). **Szablony**: `-t`/`-templates` (plik albo katalog, powtarzalne/rozdzielane przecinkiem),
-`-validate` (sprawdź poprawność składniową szablonów bez skanowania), `-tl` (lista dostępnych
-szablonów pasujących do filtrów), `-td` (wypisz pełną treść szablonu z kolorowaniem YAML). **Filtry**:
-`-severity`/`-es` (`info|low|medium|high|critical|unknown`), `-tags`/`-etags` (własne tagi z pola
-`info.tags` szablonu), `-id`/`-eid` (po identyfikatorze szablonu). **Wyjście**: `-jsonl` (jeden obiekt
-JSON na linię, pełne dane żądania/odpowiedzi — przepis 9), `-o PLIK` (zapis do pliku zamiast/obok
-stdout), `-silent` (tylko trafienia, bez bannera/logów informacyjnych), `-stats` (pasek postępu z
-licznikami RPS/Matched/Errors — dobre do długich skanów). **Diagnostyka**: `-debug-req`/`-debug-resp`
-(pełny zrzut żądania/odpowiedzi HTTP — nieocenione przy pisaniu/debugowaniu własnego szablonu).
+Pełny opis opcji, konfiguracji i pola wyniku JSON: `references/opcje-i-konfiguracja.md`.
 
-### 4.2 Protokoły poza HTTP — przegląd (opis z dokumentacji, nietestowane osobno w tej partii)
+## Anatomia szablonu w skrócie
 
-Wszystkie przepisy tej partii używają protokołu `http:` (najczęstszy przypadek — aplikacje webowe),
-ale format szablonu wspiera też: `dns:` (zapytania DNS — wykrywanie subdomen, rekordów TXT
-ujawniających informacje), `ssl:`/`tls:` (sprawdzenie certyfikatu — data wygaśnięcia, słaby
-algorytm), `tcp:`/`network:` (surowe sondy na porcie TCP, np. bannery usług), `websocket:` (aplikacje
-czasu rzeczywistego), `workflow:` (łączenie **wielu** szablonów w sekwencję z warunkami — np. "jeśli
-szablon A wykrył technologię X, uruchom dodatkowo szablon B specyficzny dla X"). Struktura YAML i
-mechanizm matcherów/ekstraktorów jest **spójny** między protokołami — opanowanie `http:` (ta partia)
-daje solidną podstawę do pozostałych bez uczenia się nowego paradygmatu, tylko innych pól
-specyficznych dla danego protokołu (np. `dns:` ma `name`/`type` zamiast `path`/`method`).
-
-## 5. Przepisy krok po kroku (przetestowane na ns341156, 2026-09-28)
-
-Cel testowy: własny serwer Python (`proby/serwer.py`, port 8899) z dwiema celowymi "podatnościami"
-(`.env` publicznie dostępny, nagłówek `Server` ujawniający wersję frameworka). Szablony w
-`proby/env-exposure.yaml` i `proby/server-header.yaml`. **Wszystkie polecenia poniżej z `-duc`** —
-patrz krytyczna pułapka w sekcji 3. Pełny log w `proby/log-przebieg.txt`.
-
-**1. Wersja**
-```bash
-nuclei -version
-```
-Wynik: `Nuclei Engine Version: v3.11.1`.
-
-**2–3. Własny szablon i jego walidacja**
-Treść `proby/env-exposure.yaml`: żądanie `GET {{BaseURL}}/.env`, dopasowanie słów `DB_PASSWORD`
-**i** `APP_KEY` (`condition: and`) — precyzyjne wykrycie odsłoniętego pliku środowiskowego, nie
-przypadkowego wystąpienia tych słów gdziekolwiek indziej.
-```bash
-nuclei -duc -validate -t proby/env-exposure.yaml
-```
-Wynik: `All templates validated successfully`.
-
-**4. Skan z trafieniem — pełny zrzut żądania**
-```bash
-nuclei -duc -u http://127.0.0.1:8899 -t proby/env-exposure.yaml -debug-req
-```
-Wynik: pełne żądanie HTTP wypisane (`GET /.env HTTP/1.1`, nagłówki `User-Agent`/`Accept`...), potem
-`[nexus-env-exposure] [http] [critical] http://127.0.0.1:8899/.env`, `Scan completed in 1.18ms. 1
-matches found.`
-
-**5. Wiele szablonów naraz (katalog)**
-```bash
-nuclei -duc -u http://127.0.0.1:8899 -t proby/
-```
-Wynik: **oba** szablony dopasowane — `[low]` na `/` (nagłówek `Server`), `[critical]` na `/.env`.
-
-**6. Filtrowanie po severity**
-```bash
-nuclei -duc -u http://127.0.0.1:8899 -t proby/ -severity critical
-```
-Wynik: tylko `nexus-env-exposure` (drugi szablon ma `severity: low`, odfiltrowany).
-
-**7. Filtrowanie po tagach**
-```bash
-nuclei -duc -u http://127.0.0.1:8899 -t proby/ -tags tech
-```
-Wynik: tylko `nexus-server-header-version` (jedyny oznaczony tagiem `tech` w polu `info.tags`).
-
-**8. Eksport JSON pełnych danych**
-```bash
-nuclei -duc -u http://127.0.0.1:8899 -t proby/ -jsonl -o wynik.jsonl
-```
-Wynik: po jednym obiekcie JSON na linię (1638–1831 znaków każdy — pełne żądanie/odpowiedź, nie tylko
-podsumowanie), pola `template-id`/`info.severity`/`matched-at` łatwe do wyciągnięcia programowo.
-
-**9. Kontrola negatywna — cel BEZ podatności**
-```bash
-nuclei -duc -u http://127.0.0.1:8902 -t proby/env-exposure.yaml   # serwer bez pliku .env
-```
-Wynik: `Scan completed in 3.0ms. No results found.` — potwierdza, że szablon **nie** generuje
-fałszywych trafień na czystym celu; równie ważny test jak sam pozytywny przypadek.
-
-**10. Lista i podgląd własnych szablonów**
-```bash
-nuclei -duc -t proby/ -tl
-nuclei -duc -t proby/env-exposure.yaml -td
-```
-Wynik `-tl`: ścieżki obu plików szablonów. Wynik `-td`: pełna treść YAML z kolorowaniem składni w
-terminalu — szybki przegląd bez otwierania pliku w edytorze. **Uwaga**: nagłówek "Listing available
-vX.Y.Z nuclei templates for ~/nuclei-templates" pojawia się **zawsze**, nawet gdy ten katalog
-**nie istnieje** (z `-duc`) — to stały tekst interfejsu, nie dowód, że szablony community zostały
-użyte/pobrane.
-
-**11. Tryb cichy ze statystykami**
-```bash
-nuclei -duc -u http://127.0.0.1:8901 -t proby/ -silent -stats
-```
-Wynik: sam banner ASCII i linie `[INF]` zniknęły (`-silent`), zostały tylko trafienia + pasek
-`Templates: 2 | Hosts: 1 | RPS: 7 | Matched: 2 | Errors: 0 | Requests: 2/2 (100%)` — czytelny format
-do logów CI/skryptu agenta.
-
-**12. Ekstraktory — wyciąganie wartości z odpowiedzi, nie tylko wykrywanie**
 ```yaml
-extractors:
-  - type: regex
-    name: wersja
-    part: body
-    regex:
-      - "\"version\": \"([0-9.a-z-]+)\""
-    group: 1
+id: nexus-env-exposure
+info:
+  name: Odsloniety plik .env
+  severity: critical
+  tags: nexus,exposure
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words: ["DB_PASSWORD", "APP_KEY"]
+        condition: and
 ```
-(`proby/version-extractor.yaml`, cel: `/admin/config.json` zwracający `{"debug": true, "version":
-"1.3.0-dev"}`.)
-```bash
-nuclei -duc -u http://127.0.0.1:8901 -t proby/version-extractor.yaml
+
+Matchery mają typy `word`, `regex`, `status`, `size`, `binary` i `dsl`. Ekstraktory wyciągają wartości z
+odpowiedzi. Pełny opis składni, protokołów poza HTTP i pułapek YAML: `references/szablony-i-matchery.md`.
+Gotowe szablony leżą w `assets/`.
+
+## Przepisy
+
+Przepisy uruchamiane używają lokalnego celu próbnego (`scripts/cel-probny.py`), uruchamianego i zamykanego
+przez `scripts/skan-na-celu-probnym.sh`. Cel nasłuchuje wyłącznie na `127.0.0.1`, a numer portu wybiera
+system. Cel ma trzy tryby: `klasyczny` (odsłonięty `.env`, nagłówki z wersją, `/admin/config.json`),
+`spa` (kod 200 dla każdej ścieżki) i `czysty` (kod 404 wszędzie). Wyniki skanów trafiają na standardowe
+wyjście, więc przepisy łączą wyjście błędów z wyjściem (`2>&1`).
+
+### Przepis 1: wersja silnika
+
+```bash przepis
+nuclei -version 2>&1 | grep -o 'Nuclei Engine Version: v3.11.1'
+# oczekiwane: Nuclei Engine Version: v3.11.1
 ```
-Wynik konsoli: `[nexus-version-extractor:wersja] [http] [info] http://.../admin/config.json
-["1.3.0-dev"]` — dokładna wartość wyciągnięta grupą regexu. Z `-jsonl` wartość trafia do pola
-**`extracted-results`** (z myślnikiem, nie podkreślnikiem — sprawdzone bezpośrednio w strukturze
-JSON): `"extracted-results": ["1.3.0-dev"]`. Ekstraktory różnią się od matcherów celem: matcher
-odpowiada na pytanie "czy to jest podatność" (tak/nie), ekstraktor **wyciąga dane** do dalszego
-przetwarzania (np. spis wersji wszystkich usług w infrastrukturze klienta) — oba mechanizmy można
-łączyć w jednym szablonie.
 
-## 6. Metodyka audytu i jakość wyników (sprawdzone 02.10.2026)
+### Przepis 2: walidacja własnego szablonu
 
-### Fałszywe trafienia na aplikacjach SPA i „miękkich 404”
-Wiele współczesnych stron (React/Vue, sklepy, Next.js) zwraca **200 i tę samą stronę HTML dla
-każdej ścieżki**. Szablon dopasowujący sam kod statusu jest wtedy bezwartościowy. Próba na celu
-`references/cel-probny-spa.py` (200 + HTML wszędzie, prawdziwy sekret tylko pod `/.env-prawdziwy`):
+```bash przepis
+nuclei -duc -validate -t "$SKILL_DIR/assets/env-exposure.yaml" </dev/null 2>&1 | grep -o 'All templates validated successfully'
+# oczekiwane: All templates validated successfully
+```
 
-| Szablon | Matchery | Trafienia | Prawdziwe |
-|---|---|---|---|
-| naiwny | `status: [200]` na `/.env`, `/backup.sql`, `/.git/config` | 3 | **0** |
-| `references/env-odsloniety.yaml` | `status 200` **i** regex treści `(?m)^(APP_KEY\|DB_PASSWORD\|SECRET_KEY)=` **i** `negative` na `text/html` w nagłówku, `matchers-condition: and` | 1 | 1 |
+### Przepis 3: skan z trafieniem
 
-Zasady dobrego szablonu: (1) dopasowuj **treść charakterystyczną** dla znaleziska (składnia pliku
-`.env`, nagłówek `[core]` w `.git/config`, `CREATE TABLE` w zrzucie SQL), nie sam status;
-(2) dodaj matcher negatywny na typową odpowiedź-wypełniacz (HTML strony głównej); (3) przed skanem
-sprawdź cel ręcznie: `curl -s -o /dev/null -w '%{http_code}' https://cel/losowa-sciezka-xyz` —
-200 oznacza „miękkie 404” i konieczność matcherów treści; (4) każdy nowy szablon testuj na celu
-pozytywnym i negatywnym.
+Szablon `assets/env-exposure.yaml` dopasowuje oba słowa `DB_PASSWORD` i `APP_KEY` na ścieżce `/.env`.
 
-### Pułapka: zepsuty szablon znika po cichu
-`info: {…, tags: config,exposure}` (przecinek we flow-mapping YAML) → szablon się nie wczytał, a z
-`-silent` skan **nie zgłosił nic** — wyglądało to jak „brak podatności”. Bez `-silent`:
-`WRN … field exposure not found in type model.Info`. Dlatego **zawsze najpierw**
-`nuclei -duc -validate -t katalog/` (tu: `ERR … Could not validate templates`), dopiero potem skan;
-tagi jako napis w cudzysłowie (`tags: "config,exposure"`) albo lista blokowa. `-validate` na
-katalogu `references/` (z plikiem `.py` obok YAML) zawisło ponad 2 min — podawaj pliki YAML wprost
-(`-t a.yaml -t b.yaml`) i `< /dev/null`; tak przeszło od razu.
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" 2>&1 | grep -o 'nexus-env-exposure' | sort -u
+# oczekiwane: nexus-env-exposure
+```
 
-### Ekstraktory — wynik do raportu, nie tylko „jest/nie ma”
-`references/ujawnione-wersje.yaml` zwraca w `extracted-results`: `["BaseHTTP/0.6", "nginx/1.18.0",
-"PHP/7.4.3"]`. Wersja w raporcie pozwala od razu ocenić wagę (np. PHP 7.4 — poza wsparciem) i
-porównać z bazą CVE (`osv-scanner`, `grype`).
+### Przepis 4: liczba trafień w podsumowaniu
 
-### Tempo i zakres
-- Domyślnie 150 żądań/s. Zmierzone: 90 żądań (30 celów × 3 ścieżki) — bez limitu 3,3 s,
-  z `-rl 10` 8,5 s (≈ 10,6 żądania/s, limit działa). Produkcja klienta: `-rl 10`–`-rl 50`,
-  `-c 5`, `-timeout 10`, skan poza godzinami szczytu, uzgodniony z klientem.
-- Zakres na piśmie: lista hostów (`-l zakres.txt`), okno czasowe, kontakt na wypadek problemu.
-  Skan poza zakresem jest naruszeniem prawa niezależnie od intencji.
-- `-v` wypisuje „Started metrics server at localhost:9092” — port spoza puli zadania; przy pracy
-  z `-v` ustaw `-mp PORT_Z_PULI`.
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" 2>&1 | grep -o '1 matches found'
+# oczekiwane: 1 matches found
+```
 
-### Ocena i raport
-Każde trafienie **zweryfikuj ręcznie** (`curl` na `matched-at`) przed wpisaniem do raportu; waga
-z szablonu to punkt wyjścia — ostateczną ustala się po kontekście (odsłonięty `.env` z kluczem
-produkcyjnym = krytyczne niezależnie od `severity` w szablonie). Raport: znalezisko, dowód (żądanie
-i fragment odpowiedzi bez pełnych sekretów), wpływ, zalecenie, termin ponownego testu. Kod wyjścia
-`nuclei` wynosi 0 bez względu na liczbę trafień — wynik czytaj z `-jsonl`.
+### Przepis 5: dwa szablony naraz
 
-### Konfiguracja i pobieranie szablonów
-Katalog domowy konta jest zamknięty do zapisu; pamięć podręczna nuclei leży w
-`/danaco/cache/konta/<konto>/xdg/nuclei` (log: „Nuclei Cache Directory”). Zawsze `-duc` — bez niego
-nuclei próbuje pobrać ~85 MB `nuclei-templates` (dawniej do `~/nuclei-templates`).
+Drugi szablon wykrywa nagłówek `Server` z wersją i ma niską wagę.
 
-## 7. Łączenie z innymi programami i weryfikacja wyniku
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" -t "$SKILL_DIR/assets/server-header.yaml" 2>&1 | grep -o 'nexus-server-header-version' | sort -u
+# oczekiwane: nexus-server-header-version
+```
 
-- **`nuclei -jsonl` → raport zbiorczy**: struktura JSON (przepis 8) jako wejście do własnego skryptu
-  budującego raport bezpieczeństwa dla klienta (grupowanie po `severity`, liczenie trafień) bez
-  ręcznego parsowania tekstu konsoli.
-- **`nuclei` → CI/`lefthook`**: krok `pre-deploy` uruchamiający własny zestaw szablonów na środowisku
-  staging przed wypchnięciem na produkcję — ten sam wzorzec "bramka jakości przed scaleniem/wdrożeniem"
-  co inne narzędzia w tej partii (`reuse lint`, `rector process --dry-run`).
-- **`curl`/`httpx` → przygotowanie celu, `nuclei` → weryfikacja**: przy budowaniu własnego szablonu,
-  najpierw ręczne `curl -v` na cel, żeby zobaczyć dokładną strukturę odpowiedzi (nagłówki, treść), 
-  dopiero potem przełożenie tego na matcher YAML — szybsza iteracja niż zgadywanie składni matchera na
-  ślepo.
-- **Weryfikacja wyniku dla agenta**: kod wyjścia procesu **nie** koduje "znaleziono/nie znaleziono
-  podatności" (zawsze `0` przy poprawnym zakończeniu skanu, niezależnie od liczby trafień) — zawsze
-  parsuj **treść** wyjścia (`-jsonl`/zliczenie linii trafień), nie kod wyjścia, żeby ustalić wynik
-  skanu.
+### Przepis 6: filtr po wadze
 
-## 8. Licencja
+Z filtrem `critical` zostaje tylko szablon o tej wadze.
 
-Nuclei — MIT (ProjectDiscovery) — bez ograniczeń użycia komercyjnego. Szablony społeczności
-`nuclei-templates` — również otwarta licencja (sprawdź plik `LICENSE.md` repozytorium przy
-faktycznym użyciu, jeśli świadomie zdecydujesz się na pobranie — sekcja 3), tworzone i utrzymywane
-przez społeczność bezpieczeństwa, bez gwarancji kompletności ani aktualności wobec najnowszych CVE. Brak modeli AI, brak zależności od
-sieci przy pracy wyłącznie z własnymi szablonami i lokalnym/wskazanym celem (przepisy 1–12 w pełni
-odtwarzalne offline poza samym połączeniem do skanowanego celu).
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" -t "$SKILL_DIR/assets/server-header.yaml" -severity critical 2>&1 | grep -o 'nexus-[a-z-]*' | sort -u
+# oczekiwane: nexus-env-exposure
+```
+
+### Przepis 7: filtr po tagu
+
+Tag `tech` ma tylko szablon nagłówka z wersją.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" -t "$SKILL_DIR/assets/server-header.yaml" -tags tech 2>&1 | grep -o 'nexus-[a-z-]*' | sort -u
+# oczekiwane: nexus-server-header-version
+```
+
+### Przepis 8: wynik JSON do dalszego przetwarzania
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/env-exposure.yaml" -jsonl -o wynik.jsonl >/dev/null 2>&1
+jq -r '."template-id"' wynik.jsonl | sort -u
+# oczekiwane: nexus-env-exposure
+```
+
+### Przepis 9: kontrola negatywna
+
+Szablon nie powinien dawać trafień na celu bez podatności.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" czysty -t "$SKILL_DIR/assets/env-exposure.yaml" 2>&1 | grep -o 'No results found'
+# oczekiwane: No results found
+```
+
+### Przepis 10: ekstraktor wersji
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -t "$SKILL_DIR/assets/version-extractor.yaml" 2>&1 | grep -o '1.3.0-dev' | sort -u
+# oczekiwane: 1.3.0-dev
+```
+
+### Przepis 11: aplikacja jednostronicowa, szablon naiwny
+
+Szablon `assets/naiwny-status.yaml` dopasowuje sam kod statusu i na aplikacji z kodem 200 wszędzie daje
+trzy fałszywe trafienia.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" spa -t "$SKILL_DIR/assets/naiwny-status.yaml" 2>&1 | grep -o '3 matches found'
+# oczekiwane: 3 matches found
+```
+
+### Przepis 12: aplikacja jednostronicowa, szablon dopasowujący treść
+
+Szablon `assets/env-odsloniety.yaml` wymaga składni pliku `.env` i wyklucza odpowiedź HTML.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" spa -t "$SKILL_DIR/assets/env-odsloniety.yaml" 2>&1 | grep -o '1 matches found'
+# oczekiwane: 1 matches found
+```
+
+### Przepis 13: skan witryny klienta
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga adresu witryny klienta w zmiennej CEL oraz pisemnej zgody właściciela na skan
+nuclei -duc -silent -rl 10 -c 5 -timeout 10 -u "$CEL" -t "$SKILL_DIR/assets/env-odsloniety.yaml" -jsonl -o wynik-klienta.jsonl
+```
+
+### Przepis 14: lista celów z pliku zakresu
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga pliku zakres.txt z listą hostów objętych pisemną zgodą klienta
+nuclei -duc -silent -rl 10 -l zakres.txt -t "$SKILL_DIR/assets/ujawnione-wersje.yaml" -jsonl -o wersje.jsonl
+```
+
+### Przepis 15: podgląd własnych szablonów
+
+```bash przepis-bez-uruchomienia
+# powód: lista szablonów w tej wersji wypisuje także nagłówek o katalogu szablonów społeczności, a wynik zależy od środowiska
+nuclei -duc -tl -t "$SKILL_DIR/assets/env-exposure.yaml"
+nuclei -duc -td -t "$SKILL_DIR/assets/env-exposure.yaml"
+```
+
+## Scenariusze zleceń
+
+### A. Audyt witryny klienta po wdrożeniu
+
+1. Uzyskaj pisemną zgodę i listę hostów oraz okno czasowe.
+2. Sprawdź cel ręcznie `curl`em na losowej ścieżce. Kod 200 oznacza miękkie 404 i konieczność matcherów
+   treści.
+3. Zwaliduj szablony i uruchom skan z `-duc -rl 10 -c 5 -timeout 10`.
+4. Zapisz wynik `-jsonl`, zweryfikuj ręcznie każde trafienie.
+5. Przygotuj raport według wzoru z `references/metodyka-audytu.md`.
+
+### B. Własny szablon na konkretny wyciek
+
+1. Obejrzyj odpowiedź celu (`curl -v`).
+2. Wybierz cechę charakterystyczną znaleziska i napisz matcher treści.
+3. Dodaj matcher negatywny na odpowiedź-wypełniacz.
+4. Zwaliduj, uruchom na celu pozytywnym z `-debug-req`, potem na negatywnym.
+5. Dodaj szablon do zestawu klienta.
+
+### C. Spis wersji technologii
+
+1. Użyj szablonu z ekstraktorem, na przykład `assets/ujawnione-wersje.yaml`.
+2. Zapisz wynik `-jsonl` i wyciągnij pole `extracted-results`.
+3. Porównaj wersje z bazą CVE (`osv-scanner`, `grype`) i oceń, które są poza wsparciem.
+
+### D. Bramka przed wdrożeniem
+
+1. Uruchom własny zestaw szablonów na środowisku staging.
+2. Przeczytaj wynik `-jsonl`; kod wyjścia nie wystarczy.
+3. Zatrzymaj wdrożenie, jeśli są trafienia o wadze `high` lub `critical`.
+
+### E. Szablon nie zgłasza trafień
+
+1. Uruchom `-validate`. Zepsuty szablon znika po cichu, zwłaszcza z `-silent`.
+2. Sprawdź zapis tagów: przecinek w mapie płynnej YAML psuje szablon.
+3. Uruchom z `-debug-req` i `-debug-resp` i porównaj odpowiedź z matcherem.
+4. Sprawdź, czy cel nie zwraca innej odpowiedzi dla klienta bez przeglądarki.
+
+## Jak czytać wynik
+
+Trafienie ma postać `[id-szablonu] [protokół] [waga] adres`, na przykład
+`[nexus-env-exposure] [http] [critical] http://127.0.0.1:PORT/.env`. Podsumowanie `Scan completed in ...
+N matches found.` mówi o liczbie trafień, a `No results found` o ich braku. Ekstraktor dopisuje wartość
+w nawiasach kwadratowych za adresem.
+
+Waga z szablonu jest punktem wyjścia. Ostateczną ustala kontekst: odsłonięty `.env` z kluczem produkcyjnym
+jest krytyczny niezależnie od `severity` w szablonie.
+
+## Najczęstsze pułapki
+
+1. **Brak `-duc`.** Program pobiera około 85 MB szablonów.
+2. **Szablon z samym statusem.** Aplikacje jednostronicowe zwracają 200 wszędzie, więc daje fałszywe
+   trafienia (przepis 11). Dopasowuj treść.
+3. **Zepsuty szablon znika po cichu.** Zawsze `-validate`, zwłaszcza przed `-silent`.
+4. **Tagi z przecinkiem w mapie płynnej.** Zapisz tagi w cudzysłowie albo listą blokową.
+5. **Kod wyjścia 0 mimo trafień.** Czytaj wynik z `-jsonl`.
+6. **Skan bez zgody.** Zakres na piśmie, tylko własne zasoby lub za zgodą.
+7. **Pełne tempo na produkcji.** Domyślne 150 żądań na sekundę może przeciążyć cel; ustaw `-rl`.
+8. **Walidacja katalogu z innymi plikami.** Zawisła ponad dwie minuty; podawaj pliki wprost.
+9. **Port metryk przy `-v`.** Ustaw `-mp PORT_Z_PULI`.
+10. **Nagłówek o katalogu szablonów przy `-tl`.** To stały tekst, nie dowód pobrania szablonów.
+11. **Pełne sekrety w raporcie.** Maskuj wartości znalezione w odpowiedziach.
+12. **Matcher `size`.** Jest kruchy i psuje się przy drobnej zmianie strony.
+
+## Weryfikacja wyniku
+
+1. Potwierdź, że szablony przeszły `-validate`.
+2. Sprawdź, że skan zakończył się komunikatem `Scan completed`.
+3. Przeczytaj wynik z `-jsonl`: pola `template-id`, `info.severity`, `matched-at`.
+4. Każde trafienie zweryfikuj `curl`em na adresie z pola `matched-at`.
+5. Uruchom szablon na celu negatywnym i sprawdź `No results found`.
+6. Zachowaj plik `-jsonl` jako dowód stanu z daty audytu.
+
+## Łączenie z innymi programami
+
+1. `nuclei -jsonl` → własny skrypt raportu (grupowanie po `severity`, liczenie trafień) bez parsowania
+   tekstu konsoli.
+2. `curl` → przygotowanie celu i podgląd odpowiedzi, `nuclei` → weryfikacja szablonem.
+3. `osv-scanner`, `grype` → porównanie wersji z ekstraktora z bazą CVE.
+4. `testssl.sh` → szczegółowy audyt TLS tego samego hosta.
+5. `zap` → szerszy test aplikacji z interfejsem.
+6. Hooki Git i potok CI → bramka przed wdrożeniem oparta na wyniku `-jsonl`.
+
+## Listy kontrolne
+
+### Przed skanem
+
+- [ ] Pisemna zgoda właściciela i lista hostów.
+- [ ] Okno czasowe i kontakt uzgodnione.
+- [ ] Polecenie zaczyna się od `nuclei -duc`.
+- [ ] Szablony zwalidowane.
+- [ ] Ustawione `-rl`, `-c` i `-timeout`.
+- [ ] Wiadomo, gdzie zapisać wynik `-jsonl`.
+
+### Po skanie
+
+- [ ] Wynik `-jsonl` zapisany w katalogu projektu.
+- [ ] Każde trafienie zweryfikowane ręcznie.
+- [ ] Sekrety zamaskowane w raporcie.
+- [ ] Szablon sprawdzony na celu negatywnym.
+- [ ] Raport zawiera termin ponownego testu.
+
+## Słownik pojęć
+
+- **Szablon:** plik YAML z regułą sprawdzenia.
+- **Matcher:** warunek, który rozpoznaje trafienie w odpowiedzi.
+- **Ekstraktor:** reguła wyciągająca wartość z odpowiedzi.
+- **Miękkie 404:** odpowiedź z kodem 200 zamiast 404 dla nieistniejących ścieżek.
+- **SPA:** aplikacja jednostronicowa, zwykle zwracająca tę samą stronę dla każdej ścieżki.
+- **CVE:** publiczny identyfikator znanej podatności.
+- **Wskaźnik wagi:** `info`, `low`, `medium`, `high`, `critical` lub `unknown`.
+
+## Najczęstsze pytania
+
+**Czy mogę użyć szablonów społeczności?**
+Można, ale to świadoma decyzja: pobranie to około 85 MB i wymaga zgody na ruch sieciowy. Domyślnie
+pracuj z własnymi szablonami i opcją `-duc`.
+
+**Dlaczego skan nie zgłasza nic, a wiem, że plik jest dostępny?**
+Najczęściej szablon się nie wczytał (zepsuta składnia, np. tagi z przecinkiem) albo matcher nie pasuje
+do odpowiedzi. Uruchom `-validate`, potem `-debug-req` i `-debug-resp` i porównaj odpowiedź z matcherem.
+
+**Czy nuclei zmienia coś na skanowanym serwerze?**
+Szablony w tym skillu wysyłają żądania odczytujące (`GET`). Szablony z innymi metodami sprawdź przed
+użyciem, bo mogą zostawić ślad lub zmienić stan celu.
+
+**Jak sprawdzić wiele hostów?**
+Zapisz je w pliku, jeden w wierszu, i użyj `-l plik`, z limitem `-rl`.
+
+**Jak zachować dowód stanu?**
+Zapisz wynik `-jsonl` w katalogu projektu razem z datą skanu i listą użytych szablonów.
+
+**Czy kod wyjścia mówi, że coś znaleziono?**
+Nie. Kod wynosi 0 przy poprawnym zakończeniu. Wynik czytaj z `-jsonl`.
+
+## Granice zastosowania
+
+Skan szablonami jest pierwszą linią kontroli. Znajduje znane wzorce, ale nie zastępuje testu
+penetracyjnego ani przeglądu konfiguracji serwera. Dla znalezisk o wysokiej wadze potwierdź ręcznie
+wpływ i powtórz test po poprawce. Jeżeli zlecenie wymaga pewności, że cel jest wolny od podatności,
+zgłoś zamawiającemu, że szablonowy skan takiej pewności nie daje, i wskaż dodatkowe kroki (przegląd
+konfiguracji, test aplikacji skanerem `zap`, audyt TLS `testssl.sh`).
+
+## Pliki paczki
+
+- `references/szablony-i-matchery.md`: sięgnij po nią, gdy piszesz lub poprawiasz szablon, wybierasz typ
+  matchera, dodajesz ekstraktor albo szablon nie zgłasza trafień.
+- `references/metodyka-audytu.md`: sięgnij po nią przed skanem witryny klienta, przy fałszywych
+  trafieniach na aplikacjach jednostronicowych, przy ustalaniu tempa i przy raporcie.
+- `references/opcje-i-konfiguracja.md`: sięgnij po nią, gdy układasz wywołanie, program coś pobiera,
+  szukasz pola w wyniku `-jsonl` albo diagnozujesz konfigurację.
+- `scripts/cel-probny.py`: uruchamiany przez skrypt skanu; sięgnij po niego, gdy potrzebny jest lokalny
+  cel próbny w trybie `klasyczny`, `spa` lub `czysty`.
+- `scripts/skan-na-celu-probnym.sh`: uruchom go, żeby wystartować cel próbny, wywołać `nuclei -duc` na jego
+  adresie i zamknąć serwer.
+- `assets/env-exposure.yaml`: szablon wykrywający odsłonięty `.env` po obecności dwóch nazw zmiennych.
+- `assets/server-header.yaml`: szablon wykrywający ujawnioną wersję w nagłówku `Server`.
+- `assets/version-extractor.yaml`: szablon z ekstraktorem wersji z odpowiedzi JSON.
+- `assets/env-odsloniety.yaml`: szablon odporny na aplikacje jednostronicowe, z matcherem treści i
+  negatywnym matcherem HTML.
+- `assets/ujawnione-wersje.yaml`: szablon wyciągający wersje z nagłówków `Server` i `X-Powered-By`.
+- `assets/naiwny-status.yaml`: przykład złego szablonu do porównania z odpornym.
+
+## Licencja programu
+
+`nuclei` jest wydawany na licencji MIT (ProjectDiscovery), bez ograniczeń użycia komercyjnego. Szablony
+społeczności `nuclei-templates` mają własną otwartą licencję (sprawdź plik `LICENSE.md` repozytorium przy
+świadomym pobraniu) i są utrzymywane przez społeczność bez gwarancji kompletności ani aktualności wobec
+najnowszych CVE. Przy pracy wyłącznie z własnymi szablonami nie ma zależności od sieci poza kontaktem z
+celem skanowania.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `nuclei` · danaco-id-0076 · plik `SKILL.md`

@@ -1,3 +1,7 @@
+# skill: nuclei
+# danaco-id: danaco-id-0076
+# program: nuclei
+# plik: assets/ujawnione-wersje.yaml
 id: ujawnione-wersje
 info: {name: Wersje w naglowkach, author: danaco, severity: info}
 http:
@@ -13,3 +17,6 @@ http:
       - type: regex
         part: header
         regex: ['(?i)(server|x-powered-by): [a-z]+/[0-9]']
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nuclei` · danaco-id-0076 · plik `assets/ujawnione-wersje.yaml`

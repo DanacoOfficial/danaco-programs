@@ -1,3 +1,7 @@
+# skill: nuclei
+# danaco-id: danaco-id-0076
+# program: nuclei
+# plik: assets/env-odsloniety.yaml
 id: env-dobry
 info: {name: Odsloniety .env, author: danaco, severity: high, tags: "config,exposure"}
 http:
@@ -15,3 +19,6 @@ http:
         part: header
         words: ["text/html"]
         negative: true
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nuclei` · danaco-id-0076 · plik `assets/env-odsloniety.yaml`

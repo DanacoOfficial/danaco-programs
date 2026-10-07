@@ -1,3 +1,7 @@
+# skill: nuclei
+# danaco-id: danaco-id-0076
+# program: nuclei
+# plik: assets/env-exposure.yaml
 id: nexus-env-exposure
 info:
   name: Odsloniety plik .env
@@ -16,3 +20,6 @@ http:
           - "DB_PASSWORD"
           - "APP_KEY"
         condition: and
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nuclei` · danaco-id-0076 · plik `assets/env-exposure.yaml`

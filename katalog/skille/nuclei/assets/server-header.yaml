@@ -1,3 +1,7 @@
+# skill: nuclei
+# danaco-id: danaco-id-0076
+# program: nuclei
+# plik: assets/server-header.yaml
 id: nexus-server-header-version
 info:
   name: Naglowek Server ujawnia wersje
@@ -19,3 +23,6 @@ http:
         words:
           - "X-Powered-By: NexusFramework"
     matchers-condition: and
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nuclei` · danaco-id-0076 · plik `assets/server-header.yaml`

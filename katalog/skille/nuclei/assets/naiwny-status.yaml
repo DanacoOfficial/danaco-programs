@@ -1,0 +1,18 @@
+# skill: nuclei
+# danaco-id: danaco-id-0076
+# program: nuclei
+# plik: assets/naiwny-status.yaml
+#
+# Przykład złego szablonu: dopasowuje sam kod statusu, więc na aplikacji, która zwraca kod 200 dla
+# każdej ścieżki, daje fałszywe trafienia. Służy wyłącznie do porównania z assets/env-odsloniety.yaml.
+id: env-naiwny
+info: {name: Naiwne sprawdzenie statusu, author: danaco, severity: high, tags: "config,exposure"}
+http:
+  - method: GET
+    path: ["{{BaseURL}}/.env", "{{BaseURL}}/backup.sql", "{{BaseURL}}/.git/config"]
+    matchers:
+      - type: status
+        status: [200]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nuclei` · danaco-id-0076 · plik `assets/naiwny-status.yaml`
