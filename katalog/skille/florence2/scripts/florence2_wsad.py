@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: florence2
+# danaco-id: danaco-id-0034
+# program: florence2
+# plik: scripts/florence2_wsad.py
 """Florence-2 large dla wielu obrazow jednym zaladowaniem modelu (CPU) - wynik JSONL.
 
 Uruchamiaj Pythonem srodowiska obrazow, bez sieci:
@@ -65,3 +69,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `florence2` · danaco-id-0034 · plik `scripts/florence2_wsad.py`

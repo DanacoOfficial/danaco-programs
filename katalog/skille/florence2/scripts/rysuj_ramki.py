@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: florence2
+# danaco-id: danaco-id-0034
+# program: florence2
+# plik: scripts/rysuj_ramki.py
 """Rysuje ramki z wyniku florence2 (od, fraza, regiony, ocr-ramki) na obrazie - podglad do kontroli.
 
   florence2 zdjecie.jpg --zadanie od > od.json
@@ -33,3 +37,6 @@ for i, r in enumerate(ramki):
         rys.text((x + 2, max(0, y - font.size - 2)), et, fill=(255, 40, 40), font=font)
 img.save(wyjscie)
 print(f"{len(ramki)} ramek -> {wyjscie}")
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `florence2` · danaco-id-0034 · plik `scripts/rysuj_ramki.py`
