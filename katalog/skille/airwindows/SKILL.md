@@ -1,236 +1,460 @@
 ---
 name: airwindows
-description: "Airwindows Consolidated (524 efekty: taśma, konsola, saturacja, kompresja, de-esser, pogłos, dither) na plikach audio bez okna przez polecenie airwindows oraz ffmpeg-normalize 1.42 (dwuprzebiegowa normalizacja EBU R128 do LUFS z limitem true peak, także ścieżki w wideo). Skill uczy doboru efektu do brzmienia, pomiaru, co efekt zmienił (głośność, THD, jasność, crest — references/pomiar_efektu.py), porównania A/B przy wyrównanej głośności i pułapek: wynik zawsze 16 bit (przester), pogłos ucięty na końcu pliku, domyślny pogłos 100% wet, ffmpeg-normalize bez -ar daje 192 kHz i spłaszcza dynamikę do LRA 7. Sięgaj przy „ciepło taśmy”, „pogłos na lektorze”, „wyrównaj głośność do -14/-16/-23 LUFS”, „znormalizuj dźwięk w filmie”. Mastering z kontrolą LRA w Pythonie → python-dzwiek; łańcuch wielu wtyczek i syntezatory → python-dawdreamer."
+description: "airwindows: 524 efekty Airwindows Consolidated (taśma, konsola, saturacja, kompresja, de-esser, pogłos, dither) na plikach audio bez okna – polecenia lista, parametry i zastosuj (łańcuch efektów -e „Efekt:param=wartość”). Sięgaj po airwindows przy „ciepło taśmy lub pogłos na lektorze”, „obróbka muzyki do reklamy”, „dobierz efekt do brzmienia”. Wynik zawsze 16 bit (przester), pogłos jest ucinany na długości wejścia, domyślny pogłos Galactic ma 100% wet, parametry w skali 0–1. Kompresor lub limiter na lektorze to lv2apply, normalizacja do LUFS to ffmpeg-normalize, łańcuch VST3 w kodzie to python-dzwiek (pedalboard)."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program airwindows (Airwindows Consolidated): kod efektów MIT, wtyczka na JUCE GPL-3.0"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0481
+  program: airwindows
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "2026-09-19 b6eef0a"
 ---
 
-# airwindows + ffmpeg-normalize — barwa dźwięku i głośność dostawy
+# airwindows — barwa dźwięku na plikach audio
 
-Dwa narzędzia ostatniego etapu obróbki gotowego pliku audio: `airwindows` nadaje charakter
-(taśma, konsola, saturacja, kompresja, pogłos), `ffmpeg-normalize` ustawia głośność do normy
-platformy. Kolejność zawsze ta sama: **najpierw barwa, na końcu głośność**, bo efekty zmieniają
-głośność (zmierzone niżej: od −0,6 do +7,3 LU).
+## Spis treści
 
-Wszystkie liczby w tym skillu sprawdzono 01.10.2026 na danaco-nexus na zdaniu z Pipera
-(`pl_PL-darkman-medium`, 48 kHz), sinusie 1 kHz −12 dBFS z `sox` oraz utworach Kevina MacLeoda
-(„Cloud Dancer”, „Feather Waltz”) z `/danaco/programy/zasoby/media/muzyka`.
+1. Do czego służy i kiedy go użyć
+2. Kiedy inny program
+3. Instalacja i ścieżki na serwerze
+4. Polecenia i opcje
+5. Zasady pracy
+6. Przepisy
+7. Najczęstsze pułapki
+8. Weryfikacja wyniku
+9. Licencja programu
+10. Procedury krok po kroku
+11. Słownik pojęć
+12. Najczęstsze pytania
+13. Lista kontrolna przed oddaniem
+14. Pliki paczki
 
-## 1. Polecenia i ścieżki
+## 1. Do czego służy i kiedy go użyć
 
-| Element | Wartość |
+Polecenie `airwindows` nakłada efekty z zestawu Airwindows Consolidated na pliki audio, bez okna graficznego.
+Zestaw liczy 524 efekty: pogłos, taśma, konsola, saturacja, kompresja, de-esser, dither.
+To narzędzie ostatniego etapu obróbki gotowego pliku: nadaje charakter, a głośność dostawy ustawia się potem normalizacją.
+
+### Kiedy użyć `airwindows`
+
+- ciepło taśmy lub pogłos na lektorze;
+- obróbka muzyki do reklamy;
+- dobór efektu do opisu brzmienia klienta („analogowo”, „klej”, „powietrze”);
+- obróbka serii plików tym samym łańcuchem efektów.
+
+### Kiedy nie używać
+
+- Kompresor lub limiter na lektorze: `lv2apply` (x42 darc, Calf).
+- Normalizacja do LUFS: `ffmpeg-normalize`.
+- Własny łańcuch VST3 w kodzie: `python-dzwiek` (pedalboard).
+- Syntezatory i łańcuchy wielu wtyczek: `python-dawdreamer`.
+
+## 2. Kiedy inny program
+
+| Zadanie | Narzędzie | Uwaga |
+|---|---|---|
+| kompresor lub limiter na lektorze | `lv2apply` | x42 darc, Calf |
+| normalizacja głośności do LUFS | `ffmpeg-normalize` | osobny skill; po efektach |
+| własny łańcuch VST3 w kodzie | `python-dzwiek` | pedalboard |
+| efekty LV2 na plik | `lv2apply` | |
+| wtyczki VST3 renderowane ze skryptu | `python-dawdreamer` | |
+| proste operacje na plikach audio | `sox` | docięcie, zapas, dopełnienie ciszą |
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Co | Wartość |
 |---|---|
-| `airwindows` | nakładka → `python-dzwiek …/dzwiek/airwindows/program/airwindows.py`; wtyczka `Airwindows Consolidated.vst3` (też `.lv2`, `.clap` w tym katalogu) ładowana przez pedalboard |
-| Lista efektów | `…/airwindows/program/efekty.tsv`: nazwa, kategoria, opis, **oznaczenia** (`Basic`, `Recommended`, `Latest`), wartości domyślne |
-| `ffmpeg-normalize` | 1.42.0, własne środowisko; nakładka ustawia `FFMPEG_PATH` |
-| Pomiar efektu | `references/pomiar_efektu.py` (ten skill), uruchamiany `python-dzwiek` |
-| Raport pliku | `python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/raport_audio.py` |
+| Polecenie w `PATH` | `/danaco/programy/bin/airwindows` |
+| Mechanizm | nakładka na `python-dzwiek` z programem `airwindows.py` |
+| Wtyczka | `Airwindows Consolidated.vst3` (także `.lv2`, `.clap`) ładowana przez pedalboard |
+| Lista efektów | `efekty.tsv` w katalogu programu |
+| Wersja | 2026-09-19 b6eef0a |
+| Opis w rejestrze | `danaco-id-0481`, dział `dzwiek` |
 
-```bash
-airwindows lista [--kategoria Reverb] [--szukaj tape]      # nazwa, kategoria, opis (0,02 s)
-airwindows parametry Galactic                               # nazwy parametrów, wartości 0–1, opis jednostek
-airwindows zastosuj we.wav wy.wav -e "ToTape8" -e "Galactic:bigness=0.5,dry_wet=0.25"   # łańcuch po kolei
-ffmpeg-normalize we.wav -o wy.wav -t -16 -tp -1 -ar 48000 -f
+### Gdzie działa
+
+- Program działa wyłącznie na danaco-nexus, lokalnie i bez sieci.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Operacje są lekkie: 5,5 s mowy przez Galactic zajmuje 0,18 s.
+
+## 4. Polecenia i opcje
+
+| Polecenie | Do czego |
+|---|---|
+| `airwindows lista` | wypisuje efekty: nazwa, kategoria, opis |
+| `airwindows lista --kategoria Reverb` | efekty jednej kategorii |
+| `airwindows lista --szukaj tape` | efekty według frazy |
+| `airwindows parametry EFEKT` | nazwy parametrów efektu (skala 0–1) |
+| `airwindows zastosuj WEJŚCIE WYJŚCIE -e EFEKT …` | nakłada łańcuch efektów po kolei |
+
+Efekt z parametrami: `-e "Galactic:bigness=0.5,dry_wet=0.25"`; kilka parametrów rozdziela przecinek.
+
+Dobór efektu i tabela poziomów dB: `references/wybor-efektu-i-parametry.md`.
+
+### Wzorce wywołań
+
+Taśma i pogłos na lektorze:
+
+```
+airwindows zastosuj we.wav wy.wav -e ToTape8 -e "Chamber:wetness=0.3"
 ```
 
-Operacje są lekkie: 5,5 s mowy przez Galactic w 0,18 s, normalizacja filmu 6 s w 0,2 s.
+Parametry efektu:
 
-## 2. Wybór efektu: od opisu brzmienia do nazwy
-
-Klient mówi językiem wrażeń, nie nazw wtyczek. Mapa sprawdzona pomiarem (sinus 1 kHz −12 dBFS,
-ustawienia domyślne; THD — zniekształcenia harmoniczne, czyli ile „koloru” dodaje efekt):
-
-| Potrzeba | Kategoria | Kandydaci (oznaczenie z `efekty.tsv`) | Zmierzone przy domyślnych |
-|---|---|---|---|
-| „ciepło”, „analogowo”, delikatne nasycenie | Tape | `ToTape8`, `ToTape9` (Latest) | ToTape8: THD 0,45%, −0,1 LU |
-| brzmienie „miksu z konsoli” | Consoles | `Console9Channel`/`Console9Buss`, `PurestConsoleChannel`/`Buss` (Recommended) | Console7Channel: THD 0,06%, −0,3 LU |
-| wyraźny kolor lampy | Saturation | `Tube2`, `Hypersoft` (Recommended) | Tube2: THD 0,56%, **+1,0 LU** |
-| charakter starego sprzętu | Tone Color, Distortion | `BussColors4`, `Mackity` (Recommended) | BussColors4: THD 1,5%; Mackity 0,02% |
-| brud, lo-fi, zużyta taśma | Tape, Lo-Fi | `IronOxide5`, `GrooveWear`, `Flutter2` | IronOxide5: THD 2,0%, **+7,3 LU**, rozjaśnia (środek widma 1,1 → 4,0 kHz) |
-| wyrównanie lektora/podcastu | Dynamics | `Podcast`, `PodcastDeluxe` | mowa: +4,2 / +3,5 LU, crest 17,4 → 11,1 / 11,5 dB |
-| „klej” na sumie, łagodna kompresja | Dynamics | `Logical4`, `Pressure4`, `Pop3`, `BeziComp` | mowa: crest 17,4 → 17,2 (Logical4), 16,1 (Pressure4) |
-| syczące „s” | Brightness | `DeBess` (Recommended), `DeEss` | domyślnie `intense=0` — nic nie robi |
-| „powietrze”, jasność góry | Brightness | `Air4` (Recommended) | domyślnie neutralny (`ratio=0`) |
-| przestrzeń, pomieszczenie | Reverb, Ambience | `Chamber`, `CreamCoat`, `kCathedral5`, `Galactic` (pady, ambient), `ClearCoat` | Galactic: domyślnie 100% wet |
-| ścięcie szczytów bez pompowania | Clipping | `ClipOnly3`, `ADClip9` | mowa: TP 0,0 → −0,8 / −0,7 dBTP, głośność bez zmian |
-| zmiana długości słowa na 16 bit | Dithers, Utility | `PaulDither`, `Monitoring3` | ostatni krok przed zapisem 16 bit |
-
-Zasady wyboru:
-1. Zacznij od pozycji `Recommended`/`Latest`: `awk -F'\t' '$6 ~ /Recommended/' …/efekty.tsv`.
-2. **Ustawienia domyślne bywają neutralne** (Density, DeBess, Air4 — THD 0,003%, zero zmiany) albo
-   skrajne (Galactic 100% wet, IronOxide5 +7 LU). Zawsze `airwindows parametry` przed użyciem
-   i pomiar po (przepis 2).
-3. Na lektorze: najwyżej jeden efekt barwy + ewentualnie de-esser i lekki pogłos (wet 0,1–0,25).
-   Saturacja powyżej ok. 1% THD jest słyszalna jako brud na głosie.
-4. Na muzyce gotowej (master z biblioteki) efekty barwy rzadko pomagają — tam liczy się głównie
-   głośność dostawy (sekcja 4).
-
-## 3. Przepisy airwindows
-
-### Przepis 1. Bezpieczne wejście: zapas i dopełnienie ciszą
-
-```bash
-sox --single-threaded we.wav -e floating-point -b 32 we_f.wav gain -3 pad 0 3   # zapas 3 dB, 3 s ciszy na ogon
-airwindows zastosuj we_f.wav wy.wav -e "ToTape8" -e "Galactic:bigness=0.5,dry_wet=0.25"
-sox --single-threaded wy.wav wy_trim.wav reverse silence 1 0.02 -60d reverse      # utnij ciszę za ogonem
+```
+airwindows parametry Galactic
 ```
 
-Dlaczego każdy krok:
-- **Wynik `airwindows zastosuj` jest zawsze 16-bit PCM** (także z wejścia float). Próbka powyżej
-  0 dBFS zostaje obcięta: `Density:density=0.8` na mowie dał 96 699 obciętych próbek przy wejściu
-  16 i 32 bit. Zapas na wejściu (`gain -3`) albo parametr `output_level` (tabela niżej) chroni przed
-  przesterem; ostateczny poziom i tak ustawia normalizacja (sekcja 4).
-- **Wynik ma długość wejścia — ogon pogłosu jest ucinany.** Galactic na mowie bez dopełnienia:
-  ostatnie 200 ms −28,7 dBFS (twarde urwanie). Z `pad 0 3`: ogon opada 5,5 s → −35, 6,5 s → −49,
-  7,5 s → −64, 8,4 s → −75 dBFS; przycięcie na −60 dB skróciło plik z 8,50 do 7,34 s.
-- Częstotliwość próbkowania zostaje wejściowa — przygotuj od razu docelową (48 kHz wideo).
+Efekty szukane po frazie:
 
-Parametry poziomu wtyczki (`input_level`, `output_level`) mają skalę surową 0–1 nieliniową w dB:
-
-| raw | 0,1 | 0,2 | 0,3 | 0,35 | 0,4 | 0,45 | 0,5012 | 0,6 | 0,7 | 1,0 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| dB | −42 | −23,9 | −13,4 | −9,4 | −5,9 | −2,8 | 0 | +4,7 | +8,7 | +18 |
-
-### Przepis 2. Zmierz, co efekt zrobił
-
-```bash
-R=/danaco/programy/katalog/skille/airwindows/references
-airwindows zastosuj mowa.wav po.wav -e Podcast
-python-dzwiek $R/pomiar_efektu.py mowa.wav po.wav            # trzeci argument "sinus" dodaje THD (sinus 1 kHz)
-# głośność -17.3 -> -13.2 LUFS (+4.2), true peak 0.0 -> -1.7 dBTP, środek widma 1302 -> 1618 Hz
-# współczynnik szczytu (crest) 17.4 -> 11.1 dB
+```
+airwindows lista --szukaj tape
 ```
 
-Jak czytać:
-- **Zmiana głośności** > 1 LU — efekt „oszukuje” porównanie (głośniej = „lepiej”); do odsłuchu A/B
-  wyrównaj głośność (przepis 3).
-- **Crest** (szczyt/RMS): spadek o 3–6 dB = wyraźna kompresja; mowa 12–14 dB po kompresji brzmi
-  radiowo, poniżej ~9 dB męcząco.
-- **Środek widma** w górę = jaśniej (Podcast: +316 Hz), w dół = ciemniej (taśma).
-- **THD** na sinusie: < 0,1% praktycznie przezroczysty, 0,3–1% słyszalne ciepło, > 2% wyraźny brud.
+Łańcuch z lekkim pogłosem:
 
-Sygnał testowy: `sox -n -r 48000 -b 16 sinus.wav synth 3 sine 1000 vol -12dB`.
-
-### Przepis 3. Porównanie A/B przy wyrównanej głośności
-
-```bash
-for f in oryginal.wav wariant_a.wav wariant_b.wav; do
-  ffmpeg-normalize "$f" -o "ab_${f}" -t -20 -tp -3 -ar 48000 -f
-done
+```
+airwindows zastosuj we.wav wy.wav -e ToTape8 -e "Galactic:bigness=0.5,dry_wet=0.25"
 ```
 
-Dopiero tak wyrównane pliki porównuj odsłuchem albo oceną Audiobox (`ocena_aes.py` ze skilla
-`python-dzwiek`: spadek PQ > 0,3 = efekt szkodzi). Bez wyrównania głośniejszy wariant zawsze
-wydaje się lepszy.
+## 5. Zasady pracy
 
-### Przepis 4. Nazwy efektów i parametrów — dwie różne pułapki
+- **Najpierw barwa, na końcu głośność.** Efekty zmieniają głośność od −0,6 do +7,3 LU.
+- **Zapas na wejściu.** Wynik jest 16-bitowy; `gain -3` przed efektem chroni przed przesterem.
+- **Dopełnij ciszą dla pogłosu.** Wynik ma długość wejścia; `pad 0 3` zachowuje ogon.
+- **Sprawdź parametry.** `airwindows parametry EFEKT` przed użyciem; wartości w skali 0–1.
+- **Zmierz skutek.** Skrypt `scripts/pomiar-efektu.py` pokazuje głośność, widmo i crest.
+- **Jeden efekt barwy na lektorze.** Plus ewentualnie de-esser i lekki pogłos (wet 0,1–0,25).
+- **Porównuj przy równej głośności.** Inaczej głośniejszy wariant wygrywa zawsze.
+- **Dane w katalogu projektu.** Pliki tymczasowe w `$TMPDIR`.
 
-```bash
-airwindows zastosuj a.wav b.wav -e NieIstniejacyEfekt   # czytelny błąd: nieznany efekt: … (airwindows lista --szukaj ...)
-airwindows zastosuj a.wav b.wav -e "Galactic:big=0.3"    # surowy KeyError: 'big' (kod 1)
-airwindows parametry Galactic                            # replace brightness detune bigness dry_wet input_level output_level mono_behaviour
+### Zasady wyboru efektu
+
+1. Zacznij od pozycji z oznaczeniem `Recommended` lub `Latest` w `efekty.tsv`.
+2. Ustawienia domyślne bywają neutralne (Density, DeBess, Air4: THD 0,003%, zero zmiany) albo skrajne (Galactic 100% wet, IronOxide5 +7 LU).
+3. Zawsze sprawdź `airwindows parametry` przed użyciem i zmierz wynik po.
+4. Na lektorze stosuj najwyżej jeden efekt barwy oraz ewentualnie de-esser i lekki pogłos (wet 0,1–0,25).
+5. Saturacja powyżej około 1% THD jest słyszalna jako brud na głosie.
+6. Na muzyce gotowej (master z biblioteki) efekty barwy rzadko pomagają; liczy się głównie głośność dostawy.
+7. Najpierw barwa, na końcu głośność, bo efekty zmieniają głośność od −0,6 do +7,3 LU.
+
+### Skala zniekształceń harmonicznych (THD) na sinusie
+
+| THD | Odbiór |
+|---|---|
+| poniżej 0,1% | praktycznie przezroczysty |
+| 0,3–1% | słyszalne ciepło |
+| powyżej 2% | wyraźny brud |
+
+### Kategorie efektów
+
+| Kategoria | Zastosowanie |
+|---|---|
+| Tape | ciepło taśmy, lo-fi |
+| Consoles | brzmienie konsoli |
+| Saturation | nasycenie lampą |
+| Tone Color, Distortion | charakter starego sprzętu |
+| Dynamics | wyrównanie lektora, klej |
+| Brightness | de-esser, powietrze |
+| Reverb, Ambience | przestrzeń |
+| Clipping | ścinanie szczytów |
+| Dithers, Utility | skracanie głębi bitowej |
+
+### Pozycje o oznaczeniach `Recommended` i `Latest`
+
+Zaczynaj dobór od efektów, które w `efekty.tsv` mają oznaczenia `Recommended` lub `Latest`.
+Listę takich efektów wyciągniesz poleceniem na pliku `efekty.tsv` (kolumna oznaczeń).
+
+## 6. Przepisy
+
+Przepisy tworzą sygnał testowy poleceniem `sox`.
+
+### 6.1. Próba działania z rejestru
+
+```bash przepis
+airwindows lista > /dev/null && echo lista-ok
+# oczekiwane: lista-ok
 ```
 
-Nazwy parametrów pochodzą z wtyczki (małe litery, `_` zamiast spacji: `Dry/Wet` → `dry_wet`). Kilka
-parametrów w jednym `-e` oddziel przecinkiem. Wartości zawsze w skali 0–1, także gdy opis podaje
-Hz albo dB.
+### 6.2. Wyszukiwanie efektu
 
-### Przepis 5. Seria plików
+```bash przepis
+airwindows lista --szukaj tape | awk '/ToTape8/ {print "jest-ToTape8"; exit}'
+# oczekiwane: jest-ToTape8
+```
 
-```bash
+### 6.3. Efekty pogłosowe
+
+```bash przepis
+airwindows lista --kategoria Reverb | awk '/Chamber|Galactic|kCathedral5/ {print "sa-poglosy"; exit}'
+# oczekiwane: sa-poglosy
+```
+
+### 6.4. Parametry efektu
+
+```bash przepis
+airwindows parametry Galactic | awk '/dry_wet/ {print "jest-dry_wet"; exit}'
+# oczekiwane: jest-dry_wet
+```
+
+### 6.5. Efekt na sygnale testowym
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 3 sine 1000 vol -12dB
+airwindows zastosuj sinus.wav wynik.wav -e ToTape8
+echo "wejscie: $(sox --i -D sinus.wav)"
+echo "wynik: $(sox --i -D wynik.wav)"
+# oczekiwane: wejscie: 3.000000
+# oczekiwane: wynik: 3.000000
+```
+
+Wynik ma tę samą długość co wejście.
+
+### 6.6. Wynik jest zawsze 16-bitowy
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 3 sine 1000 vol -12dB
+sox sinus.wav -e floating-point -b 32 sinus_f.wav
+airwindows zastosuj sinus_f.wav wynik.wav -e ToTape8
+echo "glebia: $(sox --i -b wynik.wav)"
+# oczekiwane: glebia: 16
+```
+
+### 6.7. Dopełnienie ciszą zachowuje ogon pogłosu
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 3 sine 1000 vol -12dB
+sox sinus.wav we.wav pad 0 3
+airwindows zastosuj we.wav wynik.wav -e "Galactic:bigness=0.5,dry_wet=0.25"
+echo "dlugosc: $(sox --i -D wynik.wav)"
+# oczekiwane: dlugosc: 6.000000
+```
+
+### 6.8. Nieznany efekt daje czytelny błąd
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 1 sine 1000 vol -12dB
+airwindows zastosuj sinus.wav x.wav -e NieIstniejacyEfekt 2>&1 | awk '/nieznany efekt/ {print "czytelny-blad"; exit}'
+# oczekiwane: czytelny-blad
+```
+
+### 6.9. Zła nazwa parametru daje surowy błąd
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 1 sine 1000 vol -12dB
+airwindows zastosuj sinus.wav x.wav -e "Galactic:big=0.3" 2>&1 | awk '/KeyError/ {print "surowy-keyerror"; exit}'
+# oczekiwane: surowy-keyerror
+```
+
+### 6.10. Pomiar skutku efektu
+
+```bash przepis
+sox -n -r 48000 -b 16 sinus.wav synth 3 sine 1000 vol -12dB
+airwindows zastosuj sinus.wav wynik.wav -e ToTape8
+python-dzwiek "$SKILL_DIR/scripts/pomiar-efektu.py" sinus.wav wynik.wav sinus | awk '/THD/ {print "jest-THD"; exit}'
+# oczekiwane: jest-THD
+```
+
+### 6.11. Seria plików tym samym łańcuchem
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga katalogu lektor/ z nagraniami klienta
 mkdir -p barwa
 for f in lektor/*.wav; do
   sox --single-threaded "$f" -e floating-point -b 32 "$TMPDIR/we.wav" gain -3 pad 0 1
   airwindows zastosuj "$TMPDIR/we.wav" "barwa/$(basename "$f")" -e ToTape8 -e "DeBess:intense=0.3"
 done
-ffmpeg-normalize barwa/*.wav -of gotowe/ -ext wav -t -16 -tp -1.5 -ar 48000 -f
 ```
 
-## 4. ffmpeg-normalize — głośność dostawy
-
-Filtr `loudnorm` w dwóch przebiegach: pomiar, potem korekta. Liniowo (samo wzmocnienie), jeśli się
-da; inaczej przechodzi w tryb **dynamiczny** (kompresuje). Cele: YouTube/Spotify −14 LUFS,
-podcast i Apple −16, lektor mono −19, telewizja EBU R128 −23; sufit −1 dBTP (−2 przy MP3/AAC
-niskiej przepływności).
-
-### Przepis 6. Normalizacja z pełną kontrolą
-
-```bash
-ffmpeg-normalize we.wav -o wy.wav -t -14 -tp -1 -ar 48000 -f
-python-dzwiek …/python-dzwiek/references/raport_audio.py wy.wav     # sprawdź LUFS, TP, LRA
-```
-
-Zmierzone pułapki:
-- **Bez `-ar` wynik ma 192 kHz** (tryb dynamiczny podnosi częstotliwość; plik 4× większy).
-  W filmie bez `-ar` ścieżka AAC wyszła 96 kHz. Zawsze `-ar 48000` (wideo) albo `-ar 44100` (muzyka).
-- **Tryb dynamiczny spłaszcza dynamikę do LRA 7.** Walc o LRA 12,9 → 6,5 LU (−14 LUFS). Komunikat
-  `Normalization will revert to dynamic mode` to sygnał, że zmienisz charakter utworu.
-- **Liniowo się nie da, gdy szczyt nie pozwala**: Cloud Dancer (true peak wejścia +3,0 dBTP) przy
-  −14 LUFS przeszedł w tryb dynamiczny; wynik −14,2 LUFS, ale **true peak −0,77 dBTP — ponad sufitem
-  −1**. Przy surowych wymaganiach ustaw `-tp` o 0,5 dB niżej niż wymóg.
-- Domyślne `-tp` to −2,0, domyślny cel −23 (telewizja) — przy innym przeznaczeniu podaj `-t`.
-- Bez `-ext`/`-o` z rozszerzeniem wynik dostaje kontener `.mkv`, nawet dla WAV.
-
-Decyzja dla muzyki dynamicznej (LRA > 10): obniż cel (−16…−18) i dodaj
-`--keep-lra-above-loudness-range-target`; walc do −18: LRA 10,5, TP −0,99. Jeśli liczy się
-każdy LU dynamiki, użyj `mastering.py` ze skilla `python-dzwiek` (limiter tylko na szczytach):
-ten sam walc do −18 LUFS zachował LRA 11,8 przy TP −1,3 dBTP.
-
-### Przepis 7. Dźwięk w filmie
-
-```bash
-ffmpeg-normalize film.mp4 -o film_n.mp4 -t -16 -tp -1.5 -ar 48000 -c:a aac -b:a 160k -f
-ffprobe -v error -show_entries stream=codec_name,sample_rate -of csv=p=0 film_n.mp4   # h264 / aac,48000
-```
-
-Obraz jest kopiowany bez ponownego kodowania (domyślne `-c:v copy`); 6 s filmu w 0,2 s.
-Bez `-c:a` MP4 dostał AAC z domyślną przepływnością (dla WAV domyślny jest PCM o głębi wejścia) —
-podawaj `-c:a`/`-b:a` jawnie, żeby kontrolować jakość ścieżki.
-
-### Przepis 8. Sam pomiar (bez zapisu) i seria
-
-```bash
-ffmpeg-normalize we.wav --print-stats -n           # JSON: input_i, input_tp, input_lra; nic nie zapisuje
-ffmpeg-normalize *.wav -of znormalizowane/ -ext wav -t -16 -tp -1.5 -ar 48000 -f
-```
-
-Katalog `-of` powstaje sam. Każdy plik normalizowany osobno do celu — seria ma równą głośność,
-ale różną dynamikę; dla albumu, w którym ciche utwory mają zostać ciche, normalizuj całość jednym
-wzmocnieniem (zmierz sumę, policz wzmocnienie, zastosuj `sox gain`).
-
-## 5. Łańcuchy
-
-- **Lektor reklamowy**: synteza (`piper`, `chatterbox`, `python-lektor-*`) → `deep-filter` (tylko
-  nagrania z mikrofonu) → przepis 1 (`DeBess`, `ToTape8`, pogłos wet ≤ 0,2) → przepis 2 →
-  `ffmpeg-normalize -t -16 -tp -1.5 -ar 48000` → `raport_audio.py`.
-- **Podcast**: nagranie → `deep-filter` → `PodcastDeluxe` → przepis 6 (−16 stereo / −19 mono).
-- **Podkład pod lektora**: utwór → `raport_audio.py` (true peak!) → przepis 6 (−20…−24, żeby siedział
-  pod głosem) albo `ffmpeg sidechaincompress` z lektorem.
-- **Dźwięk z filmu klienta**: przepis 7; gdy dialog ginie w muzyce — separacja (`python-dzwiek`,
-  przepis 6 tam) i osobny miks.
-
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| trzaski, płaski szczyt po efekcie | wynik 16 bit, przekroczenie 0 dBFS | `gain -3` na wejściu albo `output_level` ≈ 0,4 (−6 dB) |
-| pogłos urywa się na końcu | wynik ma długość wejścia | `pad 0 3` przed, przycięcie `silence` po (przepis 1) |
-| głos „w studni”, niezrozumiały | Galactic domyślnie `dry_wet=1.0` | `dry_wet` 0,1–0,25 |
-| efekt nic nie zmienia | domyślne ustawienia neutralne (DeBess, Air4, Density) | ustaw parametry, zmierz (przepis 2) |
-| `KeyError: '…'` | zła nazwa parametru | `airwindows parametry <efekt>` |
-| wynik 192 kHz albo AAC 96 kHz | ffmpeg-normalize bez `-ar` | `-ar 48000` |
-| dynamiczny utwór „spłaszczony” | tryb dynamiczny loudnorm, LRA 7 | niższy cel + `--keep-lra-above-loudness-range-target` albo `mastering.py` |
-| true peak ponad wymaganiem | loudnorm dynamiczny nie trzyma sufitu co do 0,3 dB | `-tp` o 0,5 dB niżej, kontrola `raport_audio.py` |
-| wynik w `normalized/*.mkv` | brak `-o`/`-ext` | `-o plik.wav` albo `-ext wav` |
+| trzaski, płaski szczyt po efekcie | wynik 16 bit, przekroczenie 0 dBFS | `gain -3` na wejściu albo `output_level` około 0,4 |
+| pogłos urywa się na końcu | wynik ma długość wejścia | `pad 0 3` przed, przycięcie `silence` po |
+| głos „w studni” | Galactic domyślnie `dry_wet=1.0` | `dry_wet` 0,1–0,25 |
+| efekt nic nie zmienia | domyślne ustawienia neutralne (DeBess, Air4, Density) | ustaw parametry, zmierz |
+| `KeyError: '…'` | zła nazwa parametru | `airwindows parametry EFEKT` |
+| wartość spoza zakresu zniekształca efekt | skala 0–1, nie jednostki | podawaj surowe wartości |
+| plik zbyt długi dla pamięci | cały plik w pamięci naraz | dziel nagranie albo użyj `python-dzwiek` |
 
-## 7. Kontrola przed oddaniem
+Pełne omówienie: `references/wyjscie-16-bit-i-ogon-poglosu.md`.
 
-1. `raport_audio.py`: LUFS w celu ±1, TP ≤ sufit, 0 próbek obciętych, sr zgodne z zamówieniem.
-2. `pomiar_efektu.py` oryginał → wynik: zmiana barwy zamierzona, crest nie poniżej ~9 dB (mowa).
-3. Długość: pogłos ma pełny ogon, początek nieucięty.
-4. Odsłuch A/B przy wyrównanej głośności (przepis 3).
+## 8. Weryfikacja wyniku
 
-## 8. Licencje
+- Długość wyniku jest zgodna z oczekiwaną (z dopełnieniem na ogon pogłosu).
+- Głębia wyniku to 16 bit; brak obciętych próbek (zapas na wejściu).
+- Skutek efektu zmierzono (`scripts/pomiar-efektu.py`): zmiana barwy zamierzona.
+- Crest mowy nie spadł poniżej około 9 dB.
+- Wersje do porównania wyrównano głośnościowo.
+- Głośność dostawy ustawiono osobno (`ffmpeg-normalize`).
 
-Airwindows (kod efektów Chrisa Johnsona) — MIT; wtyczka Consolidated zbudowana na JUCE — GPL-3.0
-(`LICENSE.gpl3`), co dotyczy rozpowszechniania samej wtyczki, nie przetworzonego dźwięku.
-ffmpeg-normalize — MIT. Przetworzony dźwięk można dostarczać klientom bez dodatkowych obowiązków;
-nie rozpowszechniaj plików wtyczki poza serwerem.
+## 9. Licencja programu
+
+Kod efektów Airwindows (Chris Johnson) jest udostępniany na licencji MIT.
+Wtyczka Consolidated zbudowana na JUCE ma licencję GPL-3.0; dotyczy to rozpowszechniania samej wtyczki, a nie przetworzonego dźwięku.
+
+Przetworzony dźwięk można dostarczać klientom bez dodatkowych obowiązków.
+Nie rozpowszechniaj plików wtyczki poza serwerem.
+
+## 10. Procedury krok po kroku
+
+### 10.1. Barwa na lektorze
+
+1. Przygotuj zapas: `sox we.wav we_f.wav gain -3 pad 0 1`.
+2. Wybierz jeden efekt barwy (na przykład `ToTape8`) i ewentualnie `DeBess`.
+3. Sprawdź parametry: `airwindows parametry DeBess`.
+4. Zastosuj łańcuch: `airwindows zastosuj we_f.wav wy.wav -e ToTape8 -e "DeBess:intense=0.3"`.
+5. Zmierz skutek skryptem pomiaru.
+6. Ustaw głośność dostawy normalizacją.
+
+### 10.2. Pogłos z zachowanym ogonem
+
+1. Dopełnij ciszą: `sox we.wav we_pad.wav pad 0 3`.
+2. Zastosuj pogłos z `dry_wet` 0,1–0,25.
+3. Przytnij ciszę za ogonem: `sox wy.wav wy_trim.wav reverse silence 1 0.02 -60d reverse`.
+4. Sprawdź długość wyniku.
+
+### 10.3. Dobór efektu do opisu klienta
+
+1. Zapisz opis brzmienia klienta własnymi słowami.
+2. Wybierz kategorię i kandydatów z tabeli w `references/wybor-efektu-i-parametry.md`.
+3. Sprawdź oznaczenia `Recommended` i `Latest`.
+4. Wypróbuj dwóch lub trzech kandydatów na tym samym fragmencie.
+5. Porównaj przy wyrównanej głośności.
+
+### 10.4. Pomiar skutku efektu
+
+1. Zastosuj efekt na kopii nagrania.
+2. Uruchom `python-dzwiek scripts/pomiar-efektu.py przed.wav po.wav`.
+3. Odczytaj zmianę głośności, true peak, widma i crest.
+4. Dla sygnału testowego dodaj argument `sinus` i odczytaj THD.
+
+### 10.5. Seria nagrań
+
+1. Wybierz łańcuch efektów na jednym nagraniu.
+2. Przetwórz resztę pętlą z tym samym łańcuchem.
+3. Wyrównaj głośność całej serii jednym poleceniem normalizacji.
+4. Sprawdź losowe pliki odsłuchem.
+
+### 10.6. Diagnoza „efekt nic nie robi”
+
+1. Sprawdź parametry: `airwindows parametry EFEKT`.
+2. Porównaj wartości domyślne z neutralnymi (DeBess `intense=0`, Air4 `ratio=0`).
+3. Ustaw wartości inne niż neutralne i zmierz skutek.
+
+### 10.7. Podkład muzyczny do reklamy
+
+1. Sprawdź utwór (true peak, głośność) przed obróbką.
+2. Efekty barwy na muzyce gotowej stosuj oszczędnie, najlepiej wcale.
+3. Jeśli potrzebny „klej”, wybierz łagodną kompresję z `Dynamics`.
+4. Zmierz skutek i porównaj przy równej głośności.
+5. Ustaw głośność pod lektora normalizacją.
+
+### 10.8. De-essing lektora
+
+1. Użyj `DeBess` (Recommended).
+2. Domyślnie `intense=0` nic nie robi, więc ustaw `intense` na wartość z zakresu 0–1.
+3. Zacznij od 0,3 i słuchaj sybilantów.
+4. Zmierz zmianę widma skryptem pomiaru.
+
+### 10.9. Ścięcie szczytów przed normalizacją
+
+1. Użyj `ClipOnly3` albo `ADClip9`.
+2. Zmierz true peak przed i po (spada o około 0,7–0,8 dBTP).
+3. Sprawdź, że głośność nie zmieniła się.
+4. Dopiero potem normalizuj.
+
+### 10.10. Wybór efektu dla klienta
+
+1. Zapytaj o przykład brzmienia, które klient ma na myśli.
+2. Wybierz trzy efekty z różnych kategorii.
+3. Przygotuj próbki z tym samym fragmentem nagrania.
+4. Wyrównaj głośność i prześlij klientowi do odsłuchu.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| LU | jednostka różnicy głośności |
+| LUFS | jednostka głośności całkowitej |
+| true peak | szczytowa wartość próbki po interpolacji (dBTP) |
+| crest | stosunek szczytu do wartości skutecznej (RMS) |
+| THD | zniekształcenia harmoniczne |
+| wet | udział sygnału z efektu (pogłos) |
+| dither | szum zmniejszający zniekształcenia przy skracaniu głębi bitowej |
+| `raw_value` | surowa wartość parametru w skali 0–1 |
+| ogon | wybrzmiewanie pogłosu po końcu sygnału |
+
+## 12. Najczęstsze pytania
+
+**Dlaczego wynik jest 16-bitowy?**
+Tak zapisuje `airwindows zastosuj`; użyj zapasu na wejściu i ustaw głośność normalizacją.
+
+**Dlaczego pogłos się urywa?**
+Wynik ma długość wejścia. Dopełnij ciszą.
+
+**Jak poznać nazwy parametrów?**
+`airwindows parametry EFEKT`.
+
+**W jakiej skali są parametry?**
+0–1, nie w Hz ani dB.
+
+**Który efekt na lektora?**
+Najwyżej jeden efekt barwy plus de-esser i lekki pogłos.
+
+**Jak zmierzyć, co zrobił efekt?**
+`scripts/pomiar-efektu.py`.
+
+**Czy mogę przetworzyć wiele plików?**
+Tak, pętlą z tym samym łańcuchem.
+
+**Czy `airwindows` ustawia głośność dostawy?**
+Nie. Służy do tego `ffmpeg-normalize`.
+
+**Ile efektów zawiera zestaw?**
+524, w tym pogłosy, taśmy, konsole, saturacje i kompresory.
+
+**Które efekty są polecane?**
+Te z oznaczeniem `Recommended` w `efekty.tsv`.
+
+**Czy efekt zmienia częstotliwość próbkowania?**
+Nie. Zostaje wejściowa.
+
+**Jak uniknąć przesterowania po efekcie?**
+Zapas `gain -3` na wejściu albo `output_level` około 0,4.
+
+**Czy mogę łączyć wiele efektów?**
+Tak, kolejnymi opcjami `-e`; efekty działają po kolei.
+
+**Jak sprawdzić, czy de-esser działa?**
+Ustaw `intense` powyżej 0 i zmierz środek widma przed i po.
+
+**Czy pogłos można nałożyć na muzykę?**
+Można, ale zwykle nie ma takiej potrzeby; na muzyce liczy się głośność dostawy.
+
+## 13. Lista kontrolna przed oddaniem
+
+- [ ] Zapas 3 dB na wejściu i brak obciętych próbek.
+- [ ] Pogłos ma pełny ogon (dopełnienie ciszą, przycięcie za ogonem).
+- [ ] Nazwy parametrów sprawdzone, wartości w skali 0–1.
+- [ ] Skutek efektu zmierzony.
+- [ ] Wersje porównano przy równej głośności.
+- [ ] Głośność dostawy ustawiono normalizacją.
+- [ ] Częstotliwość próbkowania zgodna z zamówieniem.
+- [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
+
+## 14. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/wybor-efektu-i-parametry.md](references/wybor-efektu-i-parametry.md) | gdy dobierasz efekt do opisu brzmienia, ustawiasz parametry lub poziomy w dB |
+| [references/wyjscie-16-bit-i-ogon-poglosu.md](references/wyjscie-16-bit-i-ogon-poglosu.md) | gdy słychać przester, pogłos się urywa, wystąpił `KeyError` albo przetwarzasz serię plików |
+| [references/pomiar-i-porownanie-ab.md](references/pomiar-i-porownanie-ab.md) | gdy mierzysz skutek efektu, porównujesz wersje A/B albo wykonujesz kontrolę końcową |
+| [scripts/pomiar-efektu.py](scripts/pomiar-efektu.py) | gdy trzeba zmierzyć głośność, true peak, widmo, crest i THD przed i po efekcie |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `airwindows` · danaco-id-0481 · plik `SKILL.md`
