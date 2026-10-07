@@ -1644,7 +1644,7 @@
       "proba": "pmtiles version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geoprzestrzenne-dane-i-kafelki",
+      "skill": "pmtiles",
       "wersja": "1.31.2",
       "krotki_opis": "Pokazuje metadane, wycina regiony, sprawdza i konwertuje archiwa kafelków PMTiles, także z MBTiles.",
       "opis_szczegolowy": "Do czego: Archiwa kafelkow PMTiles: metadane, wycinanie regionu, konwersja z MBTiles, serwer lokalny.\nKiedy używać: wytnij region z PMTiles; sprawdz plik kafelkow; MBTiles do PMTiles.\nKiedy nie używać: Do budowy kafelków z danych użyj `tippecanoe` (GeoJSON) albo `planetiler` (OSM); sam pmtiles kafelków nie tworzy.\nWywołanie (przykład): pmtiles show mapa.pmtiles\nTest działania: `pmtiles version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pmtiles show` i `pmtiles verify` pliku z tippecanoe zadziałały; `pmtiles convert pkt.mbtiles pkt2.pmtiles` dał plik 969 B.\nPułapki:\n- `pmtiles serve` domyślnie słucha na 0.0.0.0:8080 (dostęp z internetu) — podaj `--interface=127.0.0.1 --port=<wolny powyżej 20000>`, a po pracy zatrzymaj.\n- `extract` z adresu HTTP pobiera tylko potrzebne kafelki, ale przez pośrednika serwera — przy błędzie pobierz najpierw cały plik.\n- `pmtiles version` zamiast `--version`; komunikaty diagnostyczne idą na stderr z datą i nazwą pliku źródłowego.\nPowiązane programy: tippecanoe, planetiler, caddy.\nWersja: 1.31.2.\nPełna instrukcja: skill „geoprzestrzenne-dane-i-kafelki” — /danaco/programy/katalog/skille/geoprzestrzenne-dane-i-kafelki/SKILL.md."
