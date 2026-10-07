@@ -385,7 +385,7 @@
       "proba": "mitmdump --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "mitmproxy",
+      "skill": "mitmdump",
       "kiedy_NIE_uzywac": "nie zostawiac proxy uruchomionego na stale",
       "wersja": "12.2.3",
       "krotki_opis": "Przechwytuje ruch HTTP(S) jako proxy bez interfejsu: zapis, filtry, dodatki Pythona.",
