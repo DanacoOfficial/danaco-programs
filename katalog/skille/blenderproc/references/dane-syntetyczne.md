@@ -3,126 +3,106 @@ skill: blenderproc
 danaco-id: danaco-id-0011
 program: blenderproc
 plik: references/dane-syntetyczne.md
-temat: "Dane syntetyczne: mapy głębi, normalnych i segmentacji, zapis HDF5, losowanie warunków, podgląd i eksport"
+temat: "Dane syntetyczne: mapy głębi, normalnych i segmentacji, zapis HDF5, losowanie sceny"
 ---
 
-# Dane syntetyczne w blenderproc
+# Dane syntetyczne w BlenderProc
 
 ## Kiedy czytać ten plik
 
-Czytaj ten plik, gdy render ma dostarczyć nie tylko obraz, lecz także dane pomocnicze do uczenia lub
-oceny modelu wizji: mapę głębi, mapę normalnych, segmentację obiektów, zapis w HDF5, adnotacje COCO
-albo BOP. Plik opisuje też losowanie warunków sceny i sposób podglądu wyników.
+Czytaj go, gdy render ma dostarczyć nie tylko obraz, ale i mapy pomocnicze (głębia, normalne,
+segmentacja) do uczenia lub oceny modelu wizji, gdy generujesz wiele ujęć z losowaną sceną albo
+gdy musisz odczytać albo wyeksportować pliki HDF5.
 
-## Spis treści
+## Mapy wyjściowe
 
-1. Zestaw map i zapis
-2. Klucze pliku HDF5
-3. Głębia i tło
-4. Losowanie warunków
-5. Podgląd i eksport do PNG
-6. Formaty zbiorów
+Przed `bproc.renderer.render()` włącz potrzebne wyjścia:
 
-## 1. Zestaw map i zapis
-
-Mapy włącza się przed wywołaniem `render()`:
-
-- `bproc.renderer.enable_depth_output(activate_antialiasing=False)` — głębia w metrach, `float32`;
-- `bproc.renderer.enable_normals_output()` — mapa normalnych;
-- `bproc.renderer.enable_segmentation_output(map_by=["category_id"])` — segmentacja według
-  `category_id`; wymaga wcześniejszego nadania wartości przez `obiekt.set_cp("category_id", n)` na każdym
-  obiekcie sceny.
-
-Wynik `bproc.renderer.render()` zapisuje się przez `bproc.writer.write_hdf5(katalog, dane)`, co daje
-jeden plik HDF5 na ujęcie (`0.hdf5`, `1.hdf5`, …). Skrypt `$SKILL_DIR/scripts/dane-syntetyczne.py`
-buduje scenę z dwoma ujęciami, włącza wszystkie trzy mapy, zapisuje HDF5 i na końcu otwiera pierwszy plik,
-wypisując klucze i zakres głębi obiektu.
-
-```bash przepis
-env -u DISPLAY blenderproc run $SKILL_DIR/scripts/dane-syntetyczne.py wyjscie
-ls wyjscie/*.hdf5 | wc -l
-# oczekiwane: 2
+```python
+bproc.renderer.enable_depth_output(activate_antialiasing=False)   # metry, float32
+bproc.renderer.enable_normals_output()
+bproc.renderer.enable_segmentation_output(map_by=["category_id"])
 ```
 
-Przepis sprawdza liczbę plików. Wypisane przez skrypt klucze należy porównać z listą w następnej sekcji.
+Segmentacja po `category_id` wymaga ustawienia tej właściwości na każdym obiekcie sceny:
+`obiekt.set_cp("category_id", n)`. Obiekt bez niej nie dostanie klasy.
 
-## 2. Klucze pliku HDF5
+## Klucze wyniku
 
-Sprawdzone klucze w pliku wynikowym:
+Sprawdzone w wyniku `render()` i w pliku HDF5:
 
 | Klucz | Zawartość |
 |---|---|
-| `colors` | obraz kolorowy, kształt (H, W, 3), `uint8` |
-| `depth` | głębia, kształt (H, W), `float32`, w metrach |
-| `normals` | normalne, kształt (H, W, 3), `float32` |
-| `category_id_segmaps` | mapa segmentacji według `category_id` |
-| `instance_attribute_maps` | atrybuty instancji dla segmentacji |
+| `colors` | (H, W, 3), uint8 |
+| `depth` | (H, W), float32, metry |
+| `normals` | (H, W, 3), float32 |
+| `category_id_segmaps` | mapa klas |
+| `instance_attribute_maps` | atrybuty instancji |
 
-Odczyt w skrypcie uruchamianym przez `blenderproc run` działa przez `h5py`, tak jak w
-`scripts/dane-syntetyczne.py`: `h5py.File(ścieżka, "r")`, a następnie `np.array(plik["depth"])`.
+## Zapis
 
-## 3. Głębia i tło
-
-Tło w mapie głębi ma wartość **1e10** (nieskończoność). Przed normalizacją, rysowaniem albo liczeniem
-statystyk zamaskuj je warunkiem `depth < 1e9`. Pominięcie maski jest najczęstszą przyczyną czarnego
-podglądu głębi: największa wartość w obrazie (tło) wyznacza skalę, a cała reszta zlewa się w czerń.
-
-Eksport PNG poleceniem `extract hdf5` normalizuje głębię do 8 bitów. Pliki PNG służą więc wyłącznie
-do podglądu. Do obliczeń czytaj HDF5 w typie zmiennoprzecinkowym.
-
-## 4. Losowanie warunków
-
-Losowanie warunków sceny (domain randomization) realizuje pętla, w której każda iteracja zmienia stan
-sceny i zapisuje jedno lub więcej ujęć. Skrypt `$SKILL_DIR/scripts/losowanie-sceny.py` losuje położenie
-obiektu w prostopadłościanie `[-0.5, -0.5, 0.5]`–`[0.5, 0.5, 1.5]`, jego obrót wokół osi pionowej oraz
-moc światła z przedziału 150–600. Przed każdą iteracją wywołuje `bproc.utility.reset_keyframes()`, które
-czyści pozy kamery z poprzedniej iteracji; bez tego pozy się kumulują i każdy render obejmuje coraz więcej
-ujęć.
-
-```bash przepis
-env -u DISPLAY blenderproc run $SKILL_DIR/scripts/losowanie-sceny.py 2 losowe
-ls losowe/*.hdf5 | wc -l
-# oczekiwane: 2
+```python
+bproc.writer.write_hdf5("wyjscie/", dane)
 ```
 
-Zapis z `append_to_existing_output=True` numeruje pliki dalej także między kolejnymi uruchomieniami
-skryptu: drugi przebieg do tego samego katalogu dopisał `2.hdf5` i `3.hdf5` po pierwszym przebiegu,
-który wytworzył `0.hdf5` i `1.hdf5`. Dlatego nowy zbiór danych zawsze umieszczaj w nowym katalogu,
-a stary zbiór przed ponownym uruchomieniem przenieś lub zastąp poleceniem `rm` (trafia do kosza).
+Zapis tworzy jeden plik HDF5 na ujęcie (`0.hdf5`, `1.hdf5` i dalej). Do zbiorów w formacie COCO służy
+`bproc.writer.write_coco_annotations(...)`, do formatu BOP `bproc.writer.write_bop(...)`.
 
-Zakres losowania dobieraj do realnych warunków użycia modelu: kąt widzenia, odległość, natężenie
-światła. Zbyt szerokie losowanie daje dane, na których model uczy się przypadków nierealnych, i wcale nie
-poprawia uogólniania.
+## Tło w mapie głębi
 
-## 5. Podgląd i eksport do PNG
+Tło ma w mapie głębi wartość 1e10 (nieskończoność). Przed normalizacją lub podglądem zamaskuj je
+warunkiem `depth < 1e9`; w przeciwnym razie podgląd jest czarny, bo cały zakres jasności zjada
+wartość tła.
 
-Dla jednego pliku HDF5 dostępne są dwa polecenia:
+## Podgląd i eksport
 
-- `blenderproc vis hdf5 plik.hdf5 --save KATALOG/` zapisuje podgląd w katalogu `KATALOG`; obraz
-  kolorowy ma nazwę `<indeks>_colors.png`. Opcja `--save` tworzy **katalog**, nie plik, więc
-  `--save wynik.jpg` nie zostawi pliku o tej nazwie;
-- `blenderproc extract hdf5 plik.hdf5 --output_dir KATALOG` zapisuje wszystkie mapy jako PNG; katalog
-  wyjściowy musi istnieć (`mkdir -p` przed wywołaniem), inaczej polecenie kończy się
-  `FileNotFoundError`.
-
-```bash przepis
-env -u DISPLAY blenderproc quickstart
-mkdir -p mapy
-env -u DISPLAY blenderproc extract hdf5 output/0.hdf5 --output_dir mapy
-test -n "$(ls -A mapy)" && echo mapy-wyodrebnione
-# oczekiwane: mapy-wyodrebnione
+```bash
+blenderproc vis hdf5 plik.hdf5 --save KATALOG/        # KATALOG/<idx>_colors.png
+mkdir -p KATALOG
+blenderproc extract hdf5 plik.hdf5 --output_dir KATALOG
 ```
 
-Naprawa z 02.10.2026: `extract hdf5` kończyło się błędem na `np.string_`, bo środowisko `srodowisko/`
-ma NumPy 2. W pliku `blenderproc/scripts/saveAsImg.py` zamieniono `np.string_` na `np.bytes_` i polecenie
-działa. Jeśli po aktualizacji środowiska błąd powróci, objaw jest ten sam, a przyczyną jest właśnie ta
-różnica wersji NumPy.
+- `--save` w poleceniu `vis hdf5` tworzy katalog, a w nim pliki `<idx>_colors.png`. Podanie nazwy
+  pliku (`x.jpg`) kończy się komunikatem, że pliku nie zapisano, bo powstał katalog o tej nazwie.
+- `extract hdf5` zapisuje wszystkie mapy do PNG, ale wymaga istniejącego katalogu wyjściowego
+  (inaczej `FileNotFoundError`), dlatego wcześniej `mkdir -p`.
+- `extract hdf5` normalizuje głębię do 8 bitów. PNG służy wyłącznie do podglądu; do obliczeń
+  odczytuj float z pliku HDF5.
 
-## 6. Formaty zbiorów
+## Naprawa polecenia extract (02.10.2026)
 
-Do zbiorów w formacie COCO służy `bproc.writer.write_coco_annotations(...)`, do formatu BOP —
-`bproc.writer.write_bop(...)`. Oba wymagają segmentacji z nadanym `category_id`. Zapis HDF5 pozostaje
-formatem pośrednim, z którego można czytać mapy w pełnej precyzji.
+Polecenie `extract hdf5` padało na `np.string_` po przejściu środowiska na NumPy 2. W pliku
+`blenderproc/scripts/saveAsImg.py` zamieniono `np.string_` na `np.bytes_`. Po naprawie polecenie
+działa. Ten stan jest w instalacji; nie trzeba go powtarzać.
+
+## Losowanie sceny w pętli
+
+```python
+for i in range(N):
+    bproc.utility.reset_keyframes()
+    obiekt.set_location(np.random.uniform([-0.5, -0.5, 0.5], [0.5, 0.5, 1.5]))
+    obiekt.set_rotation_euler(np.random.uniform([0, 0, 0], [0, 0, 2 * np.pi]))
+    swiatlo.set_energy(np.random.uniform(150, 600))
+    bproc.writer.write_hdf5("wyjscie/", bproc.renderer.render(), append_to_existing_output=True)
+```
+
+Znaczenie elementów:
+
+- `bproc.utility.reset_keyframes()` czyści pozy kamery z poprzedniej iteracji, żeby kolejny
+  `render()` nie liczył ujęć z wcześniejszych póz.
+- `append_to_existing_output=True` dopisuje kolejne pliki. Numeracja trwa także między kolejnymi
+  uruchomieniami skryptu: drugi przebieg dopisał `2.hdf5` i `3.hdf5`. Nowy zbiór danych wymaga
+  nowego katalogu wyjściowego, inaczej pliki trafią do starego.
+- Losuj w granicach realnych warunków użycia (kąt, odległość, światło). Zbyt szerokie losowanie
+  daje dane, na których model uczy się nierealnych przypadków.
+
+## Lista kontrolna zbioru
+
+1. Każdy obiekt, który ma mieć klasę, ma `set_cp("category_id", n)`.
+2. Wyjścia (głębia, normalne, segmentacja) włączono przed `render()`.
+3. Katalog wyjściowy jest nowy dla nowego zbioru.
+4. Podgląd kilku plików: `vis hdf5` albo `extract hdf5` na wybranych plikach.
+5. Głębia czytana z HDF5, nie z PNG, z maską tła `depth < 1e9`.
 
 ---
 
