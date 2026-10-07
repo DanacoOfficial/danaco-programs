@@ -1,7 +1,15 @@
 #!/bin/sh
-# Obejscie awarii danaco-zasoby (sciezki nieaktualne po przeprowadzce) — jedno zapytanie po
-# wszystkich manifestach zasobow bezposrednio przez jq. Uzycie: zasoby_szukaj.sh FRAZA
+# skill: danaco-zasoby
+# danaco-id: danaco-id-0100
+# program: danaco-zasoby
+# plik: scripts/zasoby-szukaj.sh
+#
+# Obejście na wypadek awarii danaco-zasoby (np. nieaktualne ścieżki manifestów): jedno zapytanie
+# po wszystkich manifestach zasobów bezpośrednio przez jq. Wynik: rodzaj, id, licencja (tabulatory).
+# Użycie: zasoby-szukaj.sh FRAZA
+
 FRAZA="$1"
+
 for wpis in \
   "biblioteka:/danaco/programy/zasoby/web-biblioteki/manifest.json:.pozycje" \
   "kroj:/danaco/programy/zasoby/kroje/manifest.json:.pozycje" \
@@ -20,3 +28,6 @@ for wpis in \
     "$klucz[]? | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.licencja // \"\")" \
     "$plik" 2>/dev/null
 done
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `danaco-zasoby` · danaco-id-0100 · plik `scripts/zasoby-szukaj.sh`
