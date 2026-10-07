@@ -172,7 +172,7 @@
       "proba": "createuser --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "postgresql",
+      "skill": "createuser",
       "wersja": "18.6",
       "krotki_opis": "Zakłada rolę (użytkownika) PostgreSQL z prawem logowania, hasłem i członkostwem bez pisania SQL.",
       "opis_szczegolowy": "Do czego: createuser (PostgreSQL 18.6): zakłada rolę (użytkownika) bazy bez pisania SQL — logowanie, hasło (-P), prawo tworzenia baz (-d), członkostwo w roli (-g); domyślnie bez uprawnień superużytkownika.\nKiedy używać: konto aplikacji dla bazy projektu; nowy użytkownik PostgreSQL z hasłem; rola do raportów jako członek roli tylko do odczytu.\nKiedy nie używać: Szczegółowe uprawnienia do schematów i tabel (GRANT) nadaj w `psql`; użytkownika MariaDB zakłada `mariadb -e 'CREATE USER …'`.\nWywołanie (przykład): createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app\nTest działania: `createuser --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `createuser --login sklep_app` na testowym klastrze utworzył rolę, którą następnie przypisano jako właściciela bazy w `createdb -O`.\nPułapki:\n- Bez `-P` rola nie ma hasła i przez TCP z `scram-sha-256` się nie zaloguje (lokalnie przez gniazdo działa `peer`).\n- `-P` bez terminala czyta puste hasło ze stdin i zakłada rolę BEZ hasła (tylko NOTICE, kod 0) — w skrypcie ustaw hasło `psql -c \"ALTER ROLE … PASSWORD …\"`.\n- Bez `-h <katalog gniazda> -p <port>` łączy się z domyślnym gniazdem, a nie z klastrem projektu.\nPowiązane programy: createdb, dropuser, psql, initdb.\nWersja: 18.6.\nPełna instrukcja: skill „postgresql” — /danaco/programy/katalog/skille/postgresql/SKILL.md."
