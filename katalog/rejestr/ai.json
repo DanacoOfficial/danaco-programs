@@ -432,7 +432,7 @@
       "proba": "tiny-agents --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "uslugi-python-w-piaskownicy",
+      "skill": "tiny-agents",
       "krotki_opis": "Uruchamia lekkiego agenta Hugging Face z modelem i narzędziami z serwerów MCP.",
       "opis_szczegolowy": "Do czego: Lekki agent Hugging Face w terminalu: model przez Inference Providers albo endpoint zgodny z OpenAI (np. llama-server) plus narzędzia z serwerów MCP; konfiguracja w agent.json.\nKiedy używać: prosty agent z narzędziami MCP na lokalnym llama-server; prototyp agenta bez pisania kodu.\nKiedy nie używać: Zadania agentowe wykonuje Nexus — to narzędzie do prób własnych agentów.\nWywołanie (przykład): tiny-agents run ./agent.json\nTest działania: `tiny-agents --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Z lokalnym modelem wskazuj endpoint llama-server w agent.json; Inference Providers wymagają sieci i klucza.\n- Małe modele lokalne słabo wywołują narzędzia.\nPowiązane programy: llama-server, mcp.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco/programy/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
     },
