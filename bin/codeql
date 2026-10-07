@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: codeql
+exec /danaco/programy/bezpieczenstwo/codeql/program/codeql/codeql "$@"

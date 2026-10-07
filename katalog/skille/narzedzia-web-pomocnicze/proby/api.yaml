@@ -1,0 +1,48 @@
+openapi: 3.0.0
+info:
+  title: API sklepu Nexus
+  version: 1.0.0
+paths:
+  /produkty:
+    get:
+      responses:
+        '200':
+          description: lista produktow
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    nazwa: { type: string }
+                    cena: { type: number }
+              examples:
+                domyslny:
+                  value:
+                    - nazwa: "Kubek Nexus"
+                      cena: 39.9
+  /zamowienia:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [produkt_id]
+              properties:
+                produkt_id: { type: integer }
+      responses:
+        '201':
+          description: utworzono
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+              examples:
+                domyslny:
+                  value:
+                    id: 42

@@ -1,0 +1,8 @@
+#!/bin/sh
+# translate-toolkit: konwertery i kontrola tlumaczen (PO, XLIFF, JSON, YAML, properties, HTML...).
+# Uzycie: translate-toolkit <polecenie> [argumenty], np. translate-toolkit pocount pl.po; bez argumentow - lista polecen.
+D=/danaco/programy/web/python-web/srodowisko/bin
+if [ -z "$1" ]; then ls "$D" | grep -E '^(po|pot|csv|json|yaml|prop|html|xliff|md|ts|ini|txt|php|resx|tmx|ical|odf|rc|sub|web2py|flatxml|dtd|moz|idml|lang|symb|tiki|toml)2|^(pocount|pofilter|pogrep|pomerge|poswap|poclean|poconflicts|porestructure|posegment|poterminology|junitmsgfmt|build_tmdb|tmserver|pretranslate)$'; exit 0; fi
+C="$1"; shift
+[ -x "$D/$C" ] || { echo "Nieznane polecenie translate-toolkit: $C" >&2; exit 2; }
+exec "$D/$C" "$@"

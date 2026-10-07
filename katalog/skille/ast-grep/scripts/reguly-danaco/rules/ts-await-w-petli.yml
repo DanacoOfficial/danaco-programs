@@ -1,0 +1,17 @@
+id: ts-await-w-petli
+language: TypeScript
+severity: warning
+message: "await w pętli – żądania idą jedno po drugim; jeśli są niezależne: await Promise.all(lista.map(...))"
+rule:
+  pattern: await $X
+  inside:
+    any:
+      - kind: for_statement
+      - kind: for_in_statement
+      - kind: while_statement
+    stopBy:
+      any:
+        - kind: function_declaration
+        - kind: arrow_function
+        - kind: method_definition
+        - kind: function_expression

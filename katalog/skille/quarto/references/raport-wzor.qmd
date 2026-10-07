@@ -1,0 +1,49 @@
+---
+title: "Raport sprzedaży Q3 2026"
+author: "Zespół analiz Danaco"
+date: 2026-10-02
+date-format: long
+lang: pl
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+  typst:
+    toc: true
+    number-sections: true
+    papersize: a4
+  docx: default
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+## Podsumowanie
+
+Sprzedaż wzrosła o 12% (@fig-sprzedaz), a największy udział ma region południowy (@tbl-regiony).
+
+```{python}
+#| label: fig-sprzedaz
+#| fig-cap: "Sprzedaż miesięczna w tys. zł"
+#| fig-alt: "Wykres liniowy: lipiec 120, sierpień 128, wrzesień 134 tys. zł"
+import matplotlib.pyplot as plt
+plt.figure(figsize=(6,3))
+plt.plot(["lip","sie","wrz"], [120, 128, 134], marker="o")
+plt.ylabel("tys. zł"); plt.ylim(0, None); plt.tight_layout(); plt.show()
+```
+
+```{python}
+#| label: tbl-regiony
+#| tbl-cap: "Sprzedaż według regionów"
+import pandas as pd
+from IPython.display import Markdown
+df = pd.DataFrame({"Region": ["Południe", "Północ", "Zachód"], "Sprzedaż [tys. zł]": [180, 120, 82]})
+def tabela_md(df):
+    w = ["| " + " | ".join(map(str, df.columns)) + " |",
+         "|" + "|".join("---:" if pd.api.types.is_numeric_dtype(df[c]) else ":---" for c in df.columns) + "|"]
+    w += ["| " + " | ".join(map(str, r)) + " |" for r in df.itertuples(index=False)]
+    return Markdown("\n".join(w))
+tabela_md(df)
+```

@@ -1,0 +1,15 @@
+id: py-porownanie-z-none
+language: Python
+severity: error
+message: "Porównanie z None przez ==/!= wywołuje __eq__ (np. w numpy/pandas daje tablicę) – użyj is / is not"
+rule:
+  pattern: $A == None
+fix: $A is None
+---
+id: py-rozne-od-none
+language: Python
+severity: error
+message: "Porównanie z None przez != – użyj is not None"
+rule:
+  pattern: $A != None
+fix: $A is not None

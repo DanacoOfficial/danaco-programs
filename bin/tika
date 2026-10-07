@@ -1,0 +1,3 @@
+#!/bin/sh
+# Uruchamiacz Apache Tika.
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/serwery/tika/tika-app-4.0.0.jar "$@"

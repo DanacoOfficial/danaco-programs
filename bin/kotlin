@@ -1,0 +1,4 @@
+#!/bin/sh
+# kotlin: uruchamia skompilowany kod Kotlin albo skrypt .kts.
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+exec /danaco/programy/kod/kotlin/program/kotlinc/bin/kotlin "$@"

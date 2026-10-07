@@ -1,0 +1,4 @@
+#!/bin/sh
+# bloki-ui: wyszukiwarka gotowych blokow stron (hero, cennik, FAQ, stopka...) w 56 bibliotekach - zasoby/web/bloki-ui
+TU=$(dirname "$(readlink -f "$0")")
+exec /usr/bin/python3 "$TU/../zasoby/web/bloki-ui/bloki-ui.py" "$@"

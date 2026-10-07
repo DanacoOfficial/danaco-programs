@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rejestr programow serwera Danaco (/danaco/programy)",
+  "description": "Jeden plik na dzial: rejestr/<dzial>.json. Dzialy wedlug funkcji programu, opisy w dzialy.json. Wpis = jedno polecenie w PATH. Model widzi najpierw tylko `polecenie [dzial]: do_czego`, wiec do_czego musi samo wystarczyc do wyboru; krotki_opis to jedno zdanie (co robi), opis_szczegolowy - do czego, kiedy, wywolanie z przykladem, test dzialania i pulapki; pelna instrukcja - w skille/<skill>/SKILL.md. Nakladki bin/ bedace aliasem albo poleceniem pomocniczym pakietu pozycji glownej - katalog/aliasy.json (pole alias_of, $defs/alias). Walidacja: zbuduj_indeks.py (kod wyjscia 1 przy bledach).",
+  "type": "object",
+  "required": [
+    "dzial",
+    "narzedzia"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "dzial": {
+      "enum": [
+        "3d",
+        "grafika",
+        "obraz",
+        "wideo",
+        "dzwiek",
+        "dokumenty",
+        "kod",
+        "testy",
+        "web",
+        "dane",
+        "devops",
+        "bezpieczenstwo",
+        "ai",
+        "mobilne",
+        "danaco"
+      ]
+    },
+    "alias": {
+      "type": "object",
+      "required": [
+        "alias_of",
+        "sciezka",
+        "rodzaj"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alias_of": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._+-]+$",
+          "description": "polecenie pozycji glownej w rejestrze"
+        },
+        "sciezka": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rodzaj": {
+          "enum": [
+            "alias",
+            "wersja",
+            "polecenie-pakietu"
+          ],
+          "description": "alias - ta sama funkcja pod inna nazwa; wersja - ta sama z numerem wersji; polecenie-pakietu - osobne narzedzie pomocnicze z tego samego pakietu"
+        },
+        "pakiet": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "uwaga": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    }
+  },
+  "properties": {
+    "dzial": {
+      "$ref": "#/$defs/dzial"
+    },
+    "narzedzia": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "polecenie",
+          "sciezka",
+          "dzial",
+          "do_czego",
+          "kiedy_uzywac",
+          "wywolanie",
+          "proba",
+          "status",
+          "zweryfikowano",
+          "krotki_opis",
+          "opis_szczegolowy"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "polecenie": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._+-]+$",
+            "description": "dokladna nazwa polecenia w PATH"
+          },
+          "sciezka": {
+            "type": "string",
+            "minLength": 1,
+            "description": "pelna sciezka polecenia, ktora znajduje PATH z /etc/environment"
+          },
+          "dzial": {
+            "$ref": "#/$defs/dzial"
+          },
+          "do_czego": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300,
+            "description": "1-2 zdania: co robi i czym sie wyroznia"
+          },
+          "kiedy_uzywac": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120
+            },
+            "description": "konkretne sytuacje jezykiem zadan uzytkownika"
+          },
+          "wywolanie": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "jeden dzialajacy przyklad (do 500 znakow; dluzsze przepisy - w skillu)"
+          },
+          "proba": {
+            "type": "string",
+            "minLength": 1,
+            "description": "szybki test dzialania (do 10 s), tylko do odczytu"
+          },
+          "status": {
+            "enum": [
+              "dziala",
+              "nie-dziala"
+            ],
+            "description": "wynik proby uruchomionej przy weryfikacji"
+          },
+          "zweryfikowano": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "skill": {
+            "type": "string",
+            "description": "nazwa katalogu skille/<skill>/SKILL.md z pelna instrukcja"
+          },
+          "kiedy_NIE_uzywac": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "wejscie": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "wyjscie": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "wersja": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "zaleznosci": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "obowiazkowy_dla": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "kod",
+                "web",
+                "tresci",
+                "nowy-projekt",
+                "wielki-projekt",
+                "praca-rownolegla"
+              ]
+            }
+          },
+          "w_bramce": {
+            "type": "boolean",
+            "description": "narzedzie uruchamia `bramka` automatycznie"
+          },
+          "w_audycie": {
+            "type": "boolean",
+            "description": "narzedzie uruchamia `audyt-strony` automatycznie"
+          },
+          "krotki_opis": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 120,
+            "description": "jedno zdanie, do ok. 100 znakow: konkretnie co robi program (bez nazwy produktu na poczatku, bez reklamy)"
+          },
+          "opis_szczegolowy": {
+            "type": "string",
+            "minLength": 300,
+            "maxLength": 8000,
+            "description": "szczegolowy opis w punktach: Do czego; Kiedy uzywac; Kiedy nie; Wywolanie (przyklad); Test dzialania; Pulapki; Skill/powiazane programy"
+          },
+          "aliasy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._+-]+$"
+            },
+            "description": "nazwy nakladek bin/ z katalog/aliasy.json, ktore sa aliasem albo poleceniem pomocniczym tej pozycji"
+          },
+          "alias_of": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._+-]+$",
+            "description": "tylko we wpisie-aliasie: polecenie pozycji glownej (zwykle aliasy trzymamy w katalog/aliasy.json)"
+          },
+          "proba_zapisu": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1500,
+            "description": "typowe zadanie ZAPISUJĄCE (budowa, konwersja, instalacja zależności), uruchamiane w pustym katalogu roboczym jako konto bez zapisu do instalacji (agent, piaskownica Nexusa); błąd zapisu = EACCES/EROFS/PermissionError w wyjściu. Obowiązkowe dla programów, które cokolwiek zapisują; `proba` zostaje szybkim testem obecności (audyt zapisu 2026-10-02)"
+          },
+          "zapis_w_instalacji": {
+            "type": "object",
+            "required": [
+              "zapisuje"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "zapisuje": {
+                "type": "boolean",
+                "description": "czy program przy pracy zapisuje w katalogu instalacji /danaco/programy (lub we wspólnym katalogu programu). Od 2026-10-02 /danaco/programy jest tylko do odczytu (zasada właściciela) — dla działających programów zawsze false; zapis idzie przez przekierowanie albo warstwę zapisu (pole mechanizm)"
+              },
+              "sciezki": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^/danaco/programy/"
+                },
+                "description": "punkty w /danaco/programy, w których program pisze przy pracy: przy zapisuje=false — punkty warstwy zapisu montowanej na czas uruchomienia (nakładka bin/, bin/.warstwa-zapisu.sh); w piaskownicy Nexusa podpina je Nexus (overlay katalogu, podpięty plik)"
+              },
+              "uwaga": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "mechanizm": {
+                "type": "string",
+                "enum": [
+                  "przekierowanie",
+                  "warstwa",
+                  "katalog-cieniowy",
+                  "przygotowanie-przy-instalacji"
+                ],
+                "description": "jak program pisze poza programami: przekierowanie zmienną/opcją do pamięci konta, $TMPDIR albo projektu; warstwa zapisu bwrap na punktach (overlay katalogu, podpięty plik); katalog cieniowy w pamięci konta z dowiązaniami do programu; przygotowanie przy instalacji (root) — 2026-10-02"
+              }
+            },
+            "if": {
+              "properties": {
+                "zapisuje": {
+                  "const": true
+                }
+              },
+              "required": [
+                "zapisuje"
+              ]
+            },
+            "then": {
+              "required": [
+                "sciezki"
+              ]
+            },
+            "description": "zapis w katalogu instalacji przy pracy: zapisuje true/false + punkty + mechanizm (audyt zapisu 2026-10-02, zasada „programy tylko do odczytu” 2026-10-02)"
+          }
+        }
+      }
+    }
+  }
+}

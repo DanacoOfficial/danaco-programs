@@ -1,0 +1,3 @@
+#!/bin/sh
+# bandit: typowe bledy bezpieczenstwa w kodzie Pythona.
+exec /danaco/programy/bezpieczenstwo/bandit/srodowisko/bin/bandit "$@"

@@ -1,0 +1,5 @@
+:8791 {
+	root * ./www
+	php_fastcgi unix/./fpm.sock
+	file_server
+}

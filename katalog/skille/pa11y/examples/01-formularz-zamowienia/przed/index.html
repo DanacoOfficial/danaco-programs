@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Zamówienie</title>
+<style>
+ body{font-family:sans-serif} .szary{color:#999} .przycisk{background:#4a90e2;color:#fff;padding:.3rem;border:0}
+ a:focus,button:focus,input:focus{outline:none}
+ .ikona{width:16px;height:16px;display:inline-block}
+</style></head>
+<body>
+<div class="naglowek"><img src="logo.png"> <span style="font-size:2em;font-weight:bold">Sklep Danaco</span></div>
+<div class="menu"><a href="/">Start</a> | <a href="/oferta">Oferta</a> | <a href="/koszyk"><img src="koszyk.svg" class="ikona"></a></div>
+<div class="tresc">
+<span style="font-size:1.5em;font-weight:bold">Dane do zamówienia</span>
+<p class="szary">Pola oznaczone kolorem czerwonym są wymagane.</p>
+<form>
+  <input type="text" placeholder="Imię i nazwisko">
+  <input type="text" placeholder="E-mail" style="border-color:red">
+  <select><option>Kurier</option><option>Paczkomat</option></select>
+  <input type="checkbox"> Akceptuję regulamin
+  <div class="przycisk" onclick="this.closest('form').submit()">Zamów</div>
+  <button><img src="kosz.svg" class="ikona"></button>
+</form>
+<p>Regulamin: <a href="/regulamin.pdf">kliknij tutaj</a></p>
+<table><tr><td>Produkt</td><td>Cena</td></tr><tr><td>Kubek</td><td>39 zł</td></tr></table>
+</div>
+</body></html>

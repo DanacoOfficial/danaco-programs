@@ -1,0 +1,3 @@
+#!/bin/sh
+# imapsync 2.314: migracja skrzynek miedzy serwerami IMAP.
+exec /danaco/programy/poczta/imapsync/program/imapsync "$@"

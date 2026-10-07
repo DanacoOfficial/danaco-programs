@@ -1,0 +1,3 @@
+#!/bin/sh
+# zdjecia-szukaj: zdjecia stockowe offline (Unsplash Lite, 25 000) + online (szukaj-zdjec, pixabay); --pobierz z licencja.
+exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/zasoby/zdjecia/program/zdjecia_szukaj.py "$@"

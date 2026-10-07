@@ -1,0 +1,3 @@
+#!/bin/sh
+# GraphHopper 11: trasowanie na danych OSM (java -jar, serwer HTTP).
+exec /danaco/programy/kod/java/jdk-21/bin/java ${GH_JAVA_OPTS:--Xmx8g} -jar /danaco/programy/serwery/graphhopper/program/graphhopper-web-11.0.jar "$@"

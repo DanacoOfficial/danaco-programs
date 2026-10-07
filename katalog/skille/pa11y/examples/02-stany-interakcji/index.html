@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konto – Sklep Danaco</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0 auto;max-width:40rem;padding:1rem}
+ #menu{display:none;background:#fff} #menu.otwarte{display:block}
+ #menu a{color:#aaa;display:block;padding:.75rem}          /* USTERKA: kontrast w menu widocznym dopiero po kliknięciu */
+ .tlo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5)} .tlo.otwarte{display:block}
+ .okno{background:#fff;margin:20vh auto;max-width:20rem;padding:1rem}
+ button{min-height:2.75rem;min-width:2.75rem}
+</style></head>
+<body>
+<header><button id="otworz-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav id="menu" aria-label="Konto"><a href="#zamowienia">Zamówienia</a><a href="#adresy">Adresy</a><a href="#wyloguj">Wyloguj</a></nav></header>
+<main><h1>Twoje konto</h1>
+<p>Masz 2 zamówienia w realizacji.</p>
+<button id="usun-konto">Usuń konto</button></main>
+<div class="tlo" id="tlo"><div class="okno">                <!-- USTERKA: brak role=dialog, aria-modal, nazwy; fokus nie przechodzi do okna -->
+  <p>Czy na pewno usunąć konto?</p>
+  <input type="password" placeholder="Hasło">             <!-- USTERKA: pole bez etykiety -->
+  <button id="tak">Tak</button> <button id="nie">Nie</button>
+</div></div>
+<script>
+ const m = document.getElementById('menu'), b = document.getElementById('otworz-menu');
+ b.onclick = () => { const o = m.classList.toggle('otwarte'); b.setAttribute('aria-expanded', o); };
+ document.getElementById('usun-konto').onclick = () => document.getElementById('tlo').classList.add('otwarte');
+ document.getElementById('nie').onclick = () => document.getElementById('tlo').classList.remove('otwarte');
+</script>
+</body></html>

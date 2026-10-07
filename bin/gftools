@@ -1,0 +1,3 @@
+#!/bin/sh
+# gftools (Google Fonts): budowa rodziny krojow ze zrodel (builder), poprawki metadanych i tabel (fix-font), nazwy, podzbiory.
+exec /danaco/programy/grafika/gftools/srodowisko/bin/gftools "$@"

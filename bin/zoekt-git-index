@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: zoekt-git-index
+exec /danaco/programy/kod/zoekt/program/zoekt-git-index "$@"

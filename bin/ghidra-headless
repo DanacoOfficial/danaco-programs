@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ghidra 12.1: analiza binarek bez okna (analyzeHeadless).
+export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+export PATH=/danaco/programy/kod/java/jdk-21/bin:$PATH
+exec /danaco/programy/kod/ghidra/program/ghidra_12.1.4_PUBLIC/support/analyzeHeadless "$@"

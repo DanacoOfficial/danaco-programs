@@ -1,0 +1,4 @@
+#!/bin/sh
+# Kiota: klienci API z OpenAPI.
+export KIOTA_TUTORIAL_ENABLED=false
+exec /danaco/programy/kod/kiota/program/kiota "$@"

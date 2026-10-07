@@ -1,0 +1,42 @@
+id: py-mutowalny-domyslny
+snapshots:
+  'def f(a, b: list = []): pass':
+    labels:
+    - source: 'b: list = []'
+      style: primary
+      start: 9
+      end: 21
+    - source: '[]'
+      style: secondary
+      start: 19
+      end: 21
+  'def f(a, b=[]): pass':
+    labels:
+    - source: b=[]
+      style: primary
+      start: 9
+      end: 13
+    - source: '[]'
+      style: secondary
+      start: 11
+      end: 13
+  'def f(a, opcje={}): pass':
+    labels:
+    - source: opcje={}
+      style: primary
+      start: 9
+      end: 17
+    - source: '{}'
+      style: secondary
+      start: 15
+      end: 17
+  'def f(widziane=set()): pass':
+    labels:
+    - source: widziane=set()
+      style: primary
+      start: 6
+      end: 20
+    - source: set()
+      style: secondary
+      start: 15
+      end: 20

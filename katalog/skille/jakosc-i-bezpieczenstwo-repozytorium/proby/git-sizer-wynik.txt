@@ -1,0 +1,7 @@
+Processing blobs: 10                        
+Processing trees: 6                        
+Processing commits: 6                        
+Matching commits to trees: 6                        
+Processing annotated tags: 0                        
+Processing references: 1                        
+No problems above the current threshold were found

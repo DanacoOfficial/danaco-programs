@@ -1,0 +1,7 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# Rscript (program systemowy): biblioteka pakietow R konta w /danaco/cache (R_LIBS_USER domyslnie ~/R - zamkniety dom) (weryfikacja katalogu 2026-10-01).
+K="$DANACO_KONTO"
+export R_LIBS_USER="${R_LIBS_USER:-$K/R/library}"; mkdir -p "$R_LIBS_USER" 2>/dev/null
+for d in /usr/bin /usr/local/bin; do [ -x "$d/Rscript" ] && exec "$d/Rscript" "$@"; done
+echo "Rscript: brak programu w /usr/bin" >&2; exit 127

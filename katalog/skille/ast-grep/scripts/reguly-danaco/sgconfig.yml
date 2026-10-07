@@ -1,0 +1,6 @@
+# Zestaw reguł Danaco dla ast-grep (TS/JS, Python, Go) – kopiuj katalog do projektu i dostosuj.
+# Ścieżki względne (ast-grep new project wpisuje bezwzględne – nie przenoś ich).
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: rule-tests

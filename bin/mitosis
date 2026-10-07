@@ -1,0 +1,4 @@
+#!/bin/sh
+# mitosis: jeden komponent (.lite.tsx) kompilowany do React, Vue, Svelte, Angular, Qwik i innych.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/prototypy-ui/program/node_modules/.bin/mitosis "$@"

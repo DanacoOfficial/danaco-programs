@@ -1,0 +1,6 @@
+title = "reguly danaco"
+[[rules]]
+id = "danaco-klucz-wewnetrzny"
+description = "Klucz wewnetrzny Danaco"
+regex = '''DANACO_KLUCZ_[A-Za-z0-9]{16,}'''
+tags = ["danaco"]

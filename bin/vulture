@@ -1,0 +1,3 @@
+#!/bin/sh
+# vulture: martwy kod w Pythonie.
+exec /danaco/programy/kod/python-jakosc/srodowisko/bin/vulture "$@"

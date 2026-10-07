@@ -1,0 +1,3 @@
+#!/bin/sh
+# zizmor: bezpieczenstwo workflow GitHub Actions.
+exec /danaco/programy/bezpieczenstwo/zizmor/srodowisko/bin/zizmor "$@"

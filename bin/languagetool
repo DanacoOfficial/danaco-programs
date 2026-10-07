@@ -1,0 +1,3 @@
+#!/bin/sh
+# Uruchamiacz LanguageTool w trybie wiersza polecen.
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/serwery/languagetool/languagetool-commandline.jar "$@"

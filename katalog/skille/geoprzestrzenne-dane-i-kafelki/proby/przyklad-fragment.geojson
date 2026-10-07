@@ -1,0 +1,165 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        7.4249684,
+        43.7304305
+       ],
+       [
+        7.4250966,
+        43.7303126
+       ],
+       [
+        7.426099,
+        43.7308818
+       ],
+       [
+        7.4259567,
+        43.7310126
+       ],
+       [
+        7.4259314,
+        43.7309982
+       ],
+       [
+        7.4259089,
+        43.7309855
+       ],
+       [
+        7.4255908,
+        43.7308066
+       ],
+       [
+        7.4255096,
+        43.7308819
+       ],
+       [
+        7.425377,
+        43.7308073
+       ],
+       [
+        7.4252324,
+        43.7307252
+       ],
+       [
+        7.4253297,
+        43.7306357
+       ],
+       [
+        7.4249684,
+        43.7304305
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "addr:city": "Monaco",
+    "addr:country": "MC",
+    "addr:postcode": "98000",
+    "addr:street": "Avenue Saint-Martin",
+    "building": "public",
+    "building:levels": "2",
+    "charge:conditional": "0 EUR @ age < 4; 12 EUR @ age >= 12 AND age < 18; 19 EUR @ age >= 18",
+    "contact:email": "musee@oceano.org",
+    "contact:phone": "+377 93 15 36 00",
+    "contact:website": "https://musee.oceano.org",
+    "fee": "yes",
+    "museum": "maritime",
+    "name": "Musée Océanographique",
+    "name:de": "Ozeanographisches Museum Monaco",
+    "name:en": "Oceanographic Museum of Monaco",
+    "name:es": "Museo Oceanográfico de Mónaco",
+    "name:fr": "Musée Océanographique",
+    "name:it": "Museo Oceanografico di Monaco",
+    "name:ja": "モナコ海洋博物館",
+    "name:ko": "모나코 해양박물관",
+    "name:pt": "Museu Oceanográfico do Mónaco",
+    "name:ru": "Океанографический_музей_Монако",
+    "name:zh": "摩納哥海洋博物館",
+    "name:zh-Hans": "摩纳哥海洋博物馆",
+    "name:zh-Hant": "摩納哥海洋博物館",
+    "nohousenumber": "yes",
+    "opening_hours": "Oct-Mar 10:00-18:00; Apr-Jun,Sep 10:00-19:00; Jul-Aug 10:00-20:00; Dec 25 off",
+    "roof:levels": "0",
+    "short_name": "Oceano Monaco",
+    "tourism": "museum",
+    "wheelchair": "limited",
+    "wikidata": "Q851527",
+    "wikimedia_commons": "Category:Musée Océanographique de Monaco",
+    "wikipedia": "en:Musée Océanographique"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        7.4247265,
+        43.7316904
+       ],
+       [
+        7.4248236,
+        43.7315321
+       ],
+       [
+        7.4249517,
+        43.7315732
+       ],
+       [
+        7.4249174,
+        43.7316291
+       ],
+       [
+        7.4251796,
+        43.7317131
+       ],
+       [
+        7.4252199,
+        43.7316474
+       ],
+       [
+        7.4253581,
+        43.7316916
+       ],
+       [
+        7.4253054,
+        43.7317742
+       ],
+       [
+        7.4252545,
+        43.7318598
+       ],
+       [
+        7.4247265,
+        43.7316904
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "addr:country": "MC",
+    "addr:postcode": "98000",
+    "addr:street": "Place de la visitation",
+    "building": "public",
+    "government": "ministry",
+    "int_name": "Ministry of State (Government Building)",
+    "name": "Ministère d'État",
+    "name:fr": "Ministère d'État",
+    "office": "government",
+    "source": "http://www.gouv.mc/Gouvernement-et-Institutions/Le-Gouvernement/Ministere-d-Etat#Coordonnees"
+   }
+  }
+ ]
+}

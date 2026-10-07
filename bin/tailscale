@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: tailscale
+exec /danaco/programy/serwery/tailscale/program/tailscale "$@"

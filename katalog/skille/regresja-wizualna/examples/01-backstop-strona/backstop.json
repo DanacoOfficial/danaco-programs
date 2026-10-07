@@ -1,0 +1,38 @@
+{
+  "id": "danaco_oferta",
+  "viewports": [
+    { "label": "telefon", "width": 375, "height": 800 },
+    { "label": "desktop", "width": 1280, "height": 800 }
+  ],
+  "onReadyScript": "onReady.js",
+  "scenarios": [
+    {
+      "label": "oferta_cala",
+      "url": "http://127.0.0.1:19045/index.html",
+      "hideSelectors": ["#data", "#licznik"],
+      "delay": 100,
+      "misMatchThreshold": 0.1,
+      "requireSameDimensions": true
+    },
+    {
+      "label": "oferta_karty",
+      "url": "http://127.0.0.1:19045/index.html",
+      "selectors": [".karty"],
+      "hideSelectors": ["#data", "#licznik"],
+      "misMatchThreshold": 0
+    }
+  ],
+  "paths": {
+    "bitmaps_reference": "wzorce",
+    "bitmaps_test": "wyniki/bitmaps_test",
+    "engine_scripts": "engine_scripts",
+    "html_report": "wyniki/html_report",
+    "ci_report": "wyniki/ci_report",
+    "json_report": "wyniki/json_report"
+  },
+  "report": ["CI", "json"],
+  "engine": "puppeteer",
+  "engineOptions": { "args": ["--no-sandbox", "--disable-dev-shm-usage"] },
+  "asyncCaptureLimit": 2,
+  "asyncCompareLimit": 4
+}

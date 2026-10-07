@@ -1,0 +1,71 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "python3 -u -m http.server 19033 --bind 127.0.0.1 --directory strona",
+      "startServerReadyPattern": "Serving HTTP",
+      "startServerReadyTimeout": 10000,
+      "url": [
+        "http://127.0.0.1:19033/index.html",
+        "http://127.0.0.1:19033/kontakt.html"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
+      }
+    },
+    "assert": {
+      "preset": "lighthouse:no-pwa",
+      "assertions": {
+        "categories:performance": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.95
+          }
+        ],
+        "uses-http2": "off",
+        "csp-xss": "off",
+        "resource-summary:image:size": [
+          "error",
+          {
+            "maxNumericValue": 40960
+          }
+        ],
+        "resource-summary:script:size": [
+          "error",
+          {
+            "maxNumericValue": 51200
+          }
+        ],
+        "resource-summary:total:size": [
+          "error",
+          {
+            "maxNumericValue": 204800
+          }
+        ],
+        "resource-summary:third-party:count": [
+          "error",
+          {
+            "maxNumericValue": 0
+          }
+        ],
+        "cache-insight": "off",
+        "image-delivery-insight": [
+          "warn",
+          {
+            "minScore": 0.5
+          }
+        ]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "wyniki/lhci"
+    }
+  }
+}

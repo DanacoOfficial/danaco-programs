@@ -1,0 +1,5 @@
+#!/bin/sh
+# findsecbugs: SpotBugs z wtyczka Find Security Bugs (OWASP) - findsecbugs -textui katalog-klas.
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+SB=/danaco/programy/bezpieczenstwo/spotbugs/program
+exec "$JAVA_HOME/bin/java" -jar "$SB/spotbugs-4.10.4/lib/spotbugs.jar" -pluginList "$SB/findsecbugs/lib/findsecbugs-plugin-1.14.0.jar" "$@"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# PIT (pitest) 1.30: testy mutacyjne JVM z wiersza polecen; klasy projektu, testow i JUnit podaje sie w --classPath.
+# W projektach Maven/Gradle wygodniej wtyczka pitest-maven / gradle-pitest-plugin (README).
+export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+exec "$JAVA_HOME/bin/java" -cp "/danaco/programy/kod/pitest/program/lib/*${PITEST_CP:+:$PITEST_CP}" org.pitest.mutationtest.commandline.MutationCoverageReport "$@"

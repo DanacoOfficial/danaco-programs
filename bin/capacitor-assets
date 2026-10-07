@@ -1,0 +1,3 @@
+#!/bin/sh
+# capacitor-assets: ikony i ekrany startowe Android, iOS i PWA z jednego logo (@capacitor/assets).
+exec /danaco/programy/kod/node/bin/node /danaco/programy/grafika/ikony-eksport/program/node_modules/.bin/capacitor-assets "$@"

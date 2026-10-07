@@ -1,0 +1,6 @@
+#!/bin/sh
+# OpenProject 17.8 (Ruby 4.0.6 z paczki): bundle exec w kopii aplikacji (OPENPROJECT_DIR, domyslnie biezacy katalog), np. rake db:migrate, rails server.
+D="${OPENPROJECT_DIR:-$PWD}"
+export BUNDLE_PATH="$D/vendor/bundle" BUNDLE_WITHOUT="development:test" BUNDLE_FROZEN=true BUNDLE_GEMFILE="$D/Gemfile" RAILS_ENV="${RAILS_ENV:-production}"
+export PATH="$D/vendor/ruby-4.0.6/bin:$PATH"
+cd "$D" && exec bundle exec "$@"

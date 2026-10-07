@@ -1,0 +1,37 @@
+Raport sprzedazy kwartalnej
+Wstep
+Ponizszy raport podsumowuje wyniki sprzedazy w trzecim kwartale. Szczegoly przedstawia rys. 1
+oraz zestawienie w tab. 1.
+
+Rysunek 1: Rysunek 1: Sprzedaz w rozbiciu na miesiace
+Jak pokazuje rys. 1, wrzesien przyniosl najwiekszy wynik.
+Tabela 1: Tabela 1: Faktury wystawione w trzecim kwartale
+Miesiac
+
+Kwota (PLN)
+
+Lipiec
+
+120000
+
+Sierpien
+
+98000
+
+Wrzesien
+
+156000
+
+Zgodnie z tab. 1 laczna wartosc faktur wyniosla 374 000 PLN.
+Marze liczymy wzorem wzor 1:
+𝑀=
+
+𝑃 −𝐾
+× 100%
+𝑃
+
+1
+
+(1)
+
+

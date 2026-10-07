@@ -1,0 +1,11 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# cargo-mutants: testy mutacyjne Rust (cargo mutants albo cargo-mutants mutants).
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
+export PATH="/danaco/programy/kod/cargo-mutants/program:$PATH:/danaco/programy/kod/rust/cargo/bin"
+# Wspolny CARGO_HOME (/danaco/programy/kod/rust/cargo, root 0755) jest tylko do odczytu: zaleznosci
+# spoza jego pamieci crate'ow (np. libfuzzer-sys) cargo pobiera do konta; 2026-10-01.
+if [ ! -w "${CARGO_HOME:-/danaco/programy/kod/rust/cargo}/registry" ]; then
+  export CARGO_HOME="$DANACO_KONTO/cargo"; mkdir -p "$CARGO_HOME"
+fi
+exec /danaco/programy/kod/cargo-mutants/program/cargo-mutants "$@"

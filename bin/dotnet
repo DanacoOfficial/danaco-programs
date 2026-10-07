@@ -1,0 +1,10 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# .NET SDK 10.0.401 (Microsoft, dotnet-install.sh) z kod/dotnet-maui/program: C#/F#, ASP.NET Core, Avalonia; MAUI Android przez dotnet-maui.
+export DOTNET_ROOT=/danaco/programy/kod/dotnet-maui/program
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+: "${DOTNET_CLI_HOME:=$DANACO_KONTO/dotnet}"
+: "${NUGET_PACKAGES:=$DANACO_KONTO/nuget/packages}"
+: "${NUGET_HTTP_CACHE_PATH:=$DANACO_KONTO/nuget/http-cache}"
+export DOTNET_CLI_HOME NUGET_PACKAGES NUGET_HTTP_CACHE_PATH
+exec "$DOTNET_ROOT/dotnet" "$@"

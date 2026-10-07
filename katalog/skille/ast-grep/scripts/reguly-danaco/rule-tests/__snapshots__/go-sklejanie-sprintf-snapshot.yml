@@ -1,0 +1,12 @@
+id: go-sklejanie-sprintf
+snapshots:
+  ? "func f(l []float64) string {\n\ts := \"\"\n\tfor _, v := range l {\n\t\ts += fmt.Sprintf(\"%.2f;\", v)\n\t}\n\treturn s\n}\n"
+  : labels:
+    - source: s += fmt.Sprintf("%.2f;", v)
+      style: primary
+      start: 63
+      end: 91
+    - source: "for _, v := range l {\n\t\ts += fmt.Sprintf(\"%.2f;\", v)\n\t}"
+      style: secondary
+      start: 39
+      end: 94

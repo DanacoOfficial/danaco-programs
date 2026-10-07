@@ -1,0 +1,13 @@
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] encoding sample 1/1 crf 37.5
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] crf 37.5 VMAF 95.67 predicted video stream size 11.25 KiB (35%) taking 0 seconds (cache)
+{"crf":37.5,"from_cache":true,"predicted_encode_percent":35.42377570782994,"predicted_encode_seconds":0.083256999,"predicted_encode_size":11523,"type":"sample-encode-done","vmaf":95.67432403564453}
+[2026-09-28T15:47:37Z INFO  ab_av1::command::crf_search] crf 37.5 VMAF 95.67 (35%) (cache)
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] encoding sample 1/1 crf 57
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] crf 57 VMAF 92.14 predicted video stream size 5.83 KiB (18%) taking 0 seconds (cache)
+{"crf":57.0,"from_cache":true,"predicted_encode_percent":18.36822527590765,"predicted_encode_seconds":0.080616005,"predicted_encode_size":5975,"type":"sample-encode-done","vmaf":92.1416015625}
+[2026-09-28T15:47:37Z INFO  ab_av1::command::crf_search] crf 57 VMAF 92.14 (18%) (cache)
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] encoding sample 1/1 crf 41.25
+[2026-09-28T15:47:37Z INFO  ab_av1::command::sample_encode] crf 41.25 VMAF 95.07 predicted video stream size 9.64 KiB (30%) taking 0 seconds (cache)
+{"crf":41.25,"from_cache":true,"predicted_encode_percent":30.336007869900705,"predicted_encode_seconds":0.081207993,"predicted_encode_size":9868,"type":"sample-encode-done","vmaf":95.07185363769531}
+[2026-09-28T15:47:37Z INFO  ab_av1::command::crf_search] crf 41.25 successful
+{"crf":41.25,"from_cache":true,"predicted_encode_percent":30.336007869900705,"predicted_encode_seconds":0.081207993,"predicted_encode_size":9868,"type":"crf-search-done","vmaf":95.07185363769531}

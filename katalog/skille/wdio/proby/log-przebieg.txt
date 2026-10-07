@@ -1,0 +1,115 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/wdio/.
+Pliki źródłowe: strona-testowa.html, test-remote-A.js, test-remote-B.js,
+test-remote-C.js, wdio.conf.minimal.js (wszystkie w tym samym katalogu proby/).
+
+=== ROZPOZNANIE INSTALACJI ===
+$ /danaco/programy/bin/wdio --version -> 9.32.0
+$ cat /danaco/programy/bin/wdio
+  #!/bin/sh
+  exec /danaco/programy/web/webdriverio/srodowisko/node_modules/.bin/wdio "$@"
+$ ls /danaco/programy/web/webdriverio/srodowisko/node_modules/@wdio/
+  cli config globals logger protocols repl types utils
+  (BRAK: local-runner, mocha-framework, spec-reporter, sync - pakiety
+   niezbedne do dzialania pelnego test-runnera "wdio run" z frameworkiem Mocha)
+$ ls /danaco/programy/web/webdriverio/program/
+  chromedriver  (22 MB, wersja 153.0.8010.36 - dokladnie ta sama co Chrome for
+                 Testing pod /danaco/programy/bin/chrome)
+$ cat /danaco/programy/web/webdriverio/README.md
+  Potwierdza dokladnie te same wnioski: samodzielne pobieranie sterownika przez
+  wdio zawodzi; nalezy podac 'wdio:chromedriverOptions':{binary:...} oraz
+  'goog:chromeOptions':{binary:...,args:['--headless=new','--no-sandbox']}.
+  Wskazuje tez na uzycie funkcji remote() (nie CLI runnera) jako sprawdzony
+  wzorzec (byl juz uzywany do zrzutow PWA/Streamlit/Grafana).
+
+=== PUŁAPKA POTWIERDZONA: "wdio run" NIE DZIALA W TEJ INSTALACJI ===
+$ cat > wdio.conf.minimal.js  # runner: local, framework: mocha, jedna specyfikacja
+$ wdio run wdio.conf.minimal.js
+Error: Couldn't find plugin "local" runner, neither as wdio scoped package
+"@wdio/local-runner" nor as community package "wdio-local-runner". Please
+make sure you have it installed!
+PRAWDZIWY KOD WYJŚCIA: 1
+-> Ten install zawiera WYŁĄCZNIE @wdio/cli + pakiet standalone "webdriverio",
+nie pełny zestaw do orkiestracji testów Mocha/Jasmine/Cucumber. Jedyna
+sprawdzona, działająca droga pracy to programowe API "webdriverio" (remote()),
+nie CLI "wdio run" na realnym projekcie testowym z .spec.js.
+
+=== WZORZEC A: WŁASNY SERWER CHROMEDRIVER (ZALECANY, NAJBARDZIEJ NIEZAWODNY) ===
+$ /danaco/programy/web/webdriverio/program/chromedriver --port=9515 &
+Starting ChromeDriver 153.0.8010.36 (...) on port 9515
+Only local connections are allowed.
+ChromeDriver was started successfully on port 9515.
+$ curl -s http://127.0.0.1:9515/status
+{"value":{"build":{"version":"153.0.8010.36 (...)"},
+  "message":"ChromeDriver ready for new sessions.",
+  "os":{"arch":"x86_64","name":"Linux","version":"7.0.0-34-generic"},"ready":true}}
+
+$ NODE_PATH=.../srodowiska/node_modules node test-remote-A.js
+TYTUL: Nexus WDIO test
+STATUS PRZED: nic
+STATUS PO KLIKNIECIU: Zapisano
+ZRZUT ZAPISANY                          (proby/zrzut-A.png, 4134 B, prawdziwy PNG)
+OCZEKIWANY BLAD ASERCJI ZLAPANY: Asercja celowo nietrafiona - oczekiwano innej
+  wartosci niz jest naprawde
+SESJA ZAMKNIETA POPRAWNIE
+exit skryptu: 0
+-> Pełny, prawdziwy cykl: nawigacja (file://), odczyt tytułu, odczyt tekstu
+elementu PRZED interakcją, klik, odczyt tekstu PO (potwierdzona realna zmiana
+DOM, nie atrapa), zrzut ekranu zapisany na dysku, obsłużony wyjątek z
+niepowodzenia asercji, czyste zamknięcie sesji WebDriver.
+
+$ kill $CD_PID  # zamkniecie recznie uruchomionego chromedriver
+$ curl --max-time 2 http://127.0.0.1:9515/status
+(brak odpowiedzi)  exit curl: 7   -> port poprawnie zamkniety, proces nie osierocony
+
+=== WZORZEC B: AUTOSTART CHROMEDRIVER PRZEZ WDIO (BEZ RĘCZNEGO SERWERA) ===
+$ NODE_PATH=.../node_modules node test-remote-B.js
+TYTUL (B): Nexus WDIO test
+STATUS PO (B): Zapisano
+SESJA B ZAMKNIETA POPRAWNIE - AUTOSTART CHROMEDRIVER ZADZIALAL
+exit skryptu: 0
+-> 'wdio:chromedriverOptions': {binary: <sciezka>} w capabilities wystarczy,
+by WebdriverIO SAMO uruchomiło ten konkretny plik binarny jako serwer sterownika
+(znajduje wolny port, odpala proces, po deleteSession() sprząta go samo) - nie
+trzeba ręcznie zarządzać procesem chromedriver jak we wzorcu A. Potwierdza to
+zalecenie z wewnętrznego README programu.
+
+=== PUŁAPKA POTWIERDZONA: BEZ PODANIA BINARKI, WDIO PRÓBUJE POBRAĆ STEROWNIK SAM ===
+$ NODE_PATH=.../node_modules node test-remote-C.js     # brak wdio:chromedriverOptions
+[ERROR] webdriver: Failed downloading chromedriver v153.0.8010.36 using
+  {"cacheDir":"/home/.../tmp","buildId":"153.0.8010.36","platform":"linux",
+   "browser":"chromedriver","unpack":true,"providers":[]}: All providers
+  failed for chromedriver 153.0.8010.36:
+  - DefaultProvider: The browser folder (.../tmp/chromedriver/linux-153.0.8010.36)
+    exists but the executable (.../chromedriver-linux64/chromedriver) is missing
+BLAD C (oczekiwany - samodzielne pobieranie zawodzi): Failed downloading ...
+PRAWDZIWY KOD WYJŚCIA: 1
+-> Potwierdza WPROST ostrzeżenie z wewnętrznego README ("samodzielne pobieranie
+sterownika przez wdio zawodzi"): próba tworzy strukturę katalogów w cache, ale
+sam plik wykonywalny nigdy nie trafia na miejsce (ruch wychodzący ograniczony
+do proxy 127.0.0.1:3128 tej piaskownicy). SKUTEK UBOCZNY: katalog cache
+(~/tmp/chromedriver/) trzeba posprzątać ręcznie - nie usuwa się sam.
+
+=== POŁĄCZENIE Z NIEISTNIEJĄCYM SERWEREM STEROWNIKA ===
+$ node test-remote-D.js   # hostname 127.0.0.1, port 9999 (nic tam nie nasluchuje)
+BLAD D (oczekiwany, ECONNREFUSED): Unable to connect to "http://127.0.0.1:9999/",
+  make sure browser driver is running on that address. It seems like the
+  service failed to start or is rejecting any connections.
+PRAWDZIWY KOD WYJŚCIA: 1
+-> Czytelny, jednoznaczny komunikat - łatwy do odróżnienia od błędu logowania/
+  asercji w automatycznym przetwarzaniu logów.
+
+=== HIGIENA NA WSPÓŁDZIELONYM SERWERZE ===
+Po testach `ps aux | grep chrome` złapało procesy NALEŻĄCE DO INNEGO AUTORA
+(audyt Lighthouse z --user-data-dir=/tmp/lighthouse.XF79R3I, uruchomiony
+równolegle w tym samym czasie) oraz proces własnego CLI agenta Claude Code
+(dopasowanie po słowie "chrome" w jego liście argumentów) - ŻADEN z nich nie
+pochodził z tych testów. Dopasowanie po PEŁNEJ ŚCIEŻCE BINARKI
+(`web/chrome/program|webdriverio/program/chromedriver`) potwierdziło, że
+wszystkie procesy chrome/chromedriver uruchomione przez te testy zostały
+poprawnie zamknięte (ręcznie w kroku A, samoczynnie przez wdio w kroku B) -
+zero osieroconych procesów. Wniosek: na serwerze z ~10 równoległymi autorami
+NIGDY nie dopasowuj procesów po samym słowie w `ps aux`, tylko po pełnej,
+unikalnej ścieżce binarki - inaczej łatwo pomylić cudzy proces z własnym.
+
+=== ROZMIAR KATALOGU PRÓB ===
+$ du -sh ~/tmp/skille-proby/wdio -> 48K (w tym zrzut-A.png)

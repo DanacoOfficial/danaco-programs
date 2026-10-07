@@ -1,0 +1,20 @@
+watchexec	15210	21198	10	jeden skill; -1 nie istnieje jako flaga; krytyczne: bez --poll zdarzenia nie docieraja w piaskownicy (inotify zablokowane), z --poll bywaja gubione pojedyncze zdarzenia przy szybkich seriach - opisane jako pulapka
+7z	15272	20200	12	format rar tylko do odczytu (unRAR); pulapka: -x/-xr nie dziala na jawnie rozwinietych przez powloke plikach; brak hasla w skrypcie = zawieszenie bez TTY
+avifenc	12286	16826	10	animacja wymaga identycznych wymiarow klatek (przetestowano blad kod 2); -irot to metadana a nie obrot pikseli
+cwebp	12362	12362	10	preset musi byc pierwsza flaga (nadpisuje inne bez ostrzezenia); alfa zawsze bezstratna niezaleznie od -q
+difft	12185	12185	10	json wymaga DFT_UNSTABLE=yes; brak trybu generowania aplikowalnej latki - to narzedzie do czytania nie do patch
+dot	13284	13284	10	KRYTYCZNE: tylko silnik dot dziala na tym serwerze (brak plugin .so dla neato/fdp/sfdp/circo/twopi), dot -c nie naprawi (brak zapisu do /usr/lib); magick identify nie czyta PDF z dot (zepsuty gs) - uzywac pdfinfo
+espeak-ng	12403	12403	7	mb-pl1 (mbrola pl) niefunkcjonalny - brak binarium mbrola i plikow glosu; uzywac wylacznie -v pl; tylko do testow/timingu nie do finalnego lektora
+exiftool	12201	12201	9	-overwrite_original krytyczne (inaczej podwaja pliki _original); -all= usuwa tez Orientation/ICC - obrocic pikselowo przed czyszczeniem
+fd	12012	12012	9	.gitignore respektowany tylko w repo git; domyslnie dopasowanie po nazwie nie pelnej sciezce (-p dla pelnej)
+gh	12035	12035	7	OSTROZNIE: gh jest zalogowany na prawdziwe konto DanacoGroup (produkcja) - testowano tylko operacje odczytu, zero zapisu na realnych repo; nigdy nie ujawniac tokenu
+gifski	12097	12097	6	sortowanie alfabetyczne nazw klatek (nie numeryczne) - uzywac numerow z zerami wiodacymi albo --no-sort; GIF bez dzwieku
+git-lfs	12038	12038	7	migrate import NIE zwalnia miejsca od razu (potrzebny git gc); track musi byc przed add pliku danego typu
+gpg	12773	12773	9	--detach-sign NIE --detached-sign (bledna flaga potwierdzona testem); klucze testowe usuniete z keyringu po testach
+hunspell	12000	12000	7	to kontrola slow nie gramatyki (uzupelnic languagetool); wlasny slownik -p kluczowy dla nazw marki Danaco/Nexus
+hyperfine	12238	12238	4	-m to MINIMUM nie liczba dokladna (58 uruchomien przy -m 5, potwierdzone) - do dokladnej liczby uzywac -r
+jpegoptim	12259	12259	7	tryb bezstratny domyslnie nadpisuje plik w miejscu; 0% zysk bezstratny na juz zoptymalizowanych plikach magick to oczekiwane, nie blad
+jq	12018	12018	11	add na pustej tablicy daje null nie 0; pole nieistniejace daje null a dalsze odwolanie do niego rzuca blad - uzywac .pole? albo //
+k6	12406	12406	4	KRYTYCZNE potwierdzone testem: pole thresholds w --summary-export JSON NIE jest wiarygodne (pokazuje false mimo ✓ w konsoli i exit 0) - polegac na kodzie wyjscia/konsoli, nie na tym polu JSON
+lychee	12134	12134	7	--include-mail generuje realne zapytania SMTP do domen (7.7s zmierzone) - uzywac swiadomie, nie domyslnie; exit 0/2 jako bramka
+magick	18603	26652	12	KRYTYCZNE: Ghostscript zepsuty (brak gs_init.ps) - magick nie czyta PDF, tylko zapisuje; uzywac pdftoppm do rasteryzacji; SVG przez delegat Inkscape (nieszkodliwe ostrzezenia GTK); pozorne restrykcje coder w policy.xml to komentarz XML nie aktywna regula

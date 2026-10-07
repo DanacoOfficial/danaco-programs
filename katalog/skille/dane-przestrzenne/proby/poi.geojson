@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"nazwa":"Biuro Danaco","typ":"biuro"},"geometry":{"type":"Point","coordinates":[21.0122,52.2297]}},
+{"type":"Feature","properties":{"nazwa":"Magazyn","typ":"magazyn"},"geometry":{"type":"Point","coordinates":[21.05,52.21]}}
+]}

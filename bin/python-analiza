@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska analiza: ydata-profiling, Streamlit, pandas.
+exec /danaco/programy/kod/python-analiza/srodowisko/bin/python "$@"

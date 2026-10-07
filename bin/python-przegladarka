@@ -1,0 +1,11 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# Python srodowiska przegladarka: Scrapy, scrapy-playwright, Crawl4AI, Protego, uiautomator2, ansible-core.
+# Przegladarki Playwright 1.63 (chromium 1243): gdy PLAYWRIGHT_BROWSERS_PATH ich nie ma, uzywa /danaco/programy/web/playwright.
+[ -d "${PLAYWRIGHT_BROWSERS_PATH:-/brak}/chromium_headless_shell-1243" ] || PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/danaco/programy/web/playwright}" ANSIBLE_COLLECTIONS_PATH="${ANSIBLE_COLLECTIONS_PATH:-/danaco/programy/web/python-przegladarka/srodowisko/kolekcje}"
+# Katalog domowy jest zamkniety do zapisu: stan Crawl4AI i Ansible w /danaco/cache/konta/<konto>
+# (te same wartosci co /etc/profile.d/51-danaco-cache.sh; tu dla sesji uruchomionych bez nich).
+K=$DANACO_KONTO
+export CRAWL4_AI_BASE_DIRECTORY="${CRAWL4_AI_BASE_DIRECTORY:-$K/crawl4ai}" ANSIBLE_HOME="${ANSIBLE_HOME:-$K/ansible}"
+exec /danaco/programy/web/python-przegladarka/srodowisko/bin/python "$@"

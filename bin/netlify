@@ -1,0 +1,4 @@
+#!/bin/sh
+# Netlify CLI: wdrozenia, funkcje i podglad lokalny projektow Netlify (wymaga tokenu).
+export NETLIFY_TELEMETRY_DISABLED=1
+exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/netlify-cli/bin/run.js "$@"

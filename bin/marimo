@@ -1,0 +1,3 @@
+#!/bin/sh
+# marimo: reaktywne notatniki Pythona jako pliki .py; eksport do HTML, uruchomienie jako aplikacja.
+exec /danaco/programy/kod/marimo/srodowisko/bin/marimo "$@"

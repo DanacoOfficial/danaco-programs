@@ -1,0 +1,23 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+genrule(
+    name = "powitanie",
+    outs = ["powitanie.txt"],
+    cmd = "echo Czesc_z_Bazela_Nexus > $@",
+)
+
+sh_test(
+    name = "test_ok",
+    srcs = ["test_ok.sh"],
+)
+
+sh_test(
+    name = "test_zly",
+    srcs = ["test_zly.sh"],
+)
+
+sh_binary(
+    name = "aplikacja",
+    srcs = ["aplikacja.sh"],
+)

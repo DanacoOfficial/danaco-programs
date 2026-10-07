@@ -1,0 +1,10 @@
+2026-09-28 08:10:01.123 INFO  [api] Serwer wystartowal na porcie 8080
+2026-09-28 08:10:05.456 INFO  [api] Zadanie GET /zdrowie 200 12ms
+2026-09-28 08:10:12.789 WARN  [kolejka] Zaleglosc w kolejce: 42 zadania
+2026-09-28 08:10:15.001 ERROR [baza] Blad polaczenia z baza: connection refused
+2026-09-28 08:10:15.234 ERROR [baza] Ponawiam polaczenie za 5s
+2026-09-28 08:10:20.501 INFO  [baza] Polaczono z baza danych
+2026-09-28 08:10:22.678 INFO  [api] Zadanie POST /agent/zadanie 201 340ms
+2026-09-28 08:10:25.901 WARN  [kolejka] Zaleglosc w kolejce: 3 zadania
+2026-09-28 08:11:01.111 ERROR [api] Zadanie GET /raport 500 89ms
+2026-09-28 08:11:02.222 INFO  [api] Zadanie GET /raport 200 45ms

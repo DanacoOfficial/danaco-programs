@@ -1,0 +1,5 @@
+#!/bin/sh
+# svgr: zamiana plikow SVG na komponenty React (TypeScript, ikony z currentColor, svgo).
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+export CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+exec /danaco/programy/grafika/svgr/program/node_modules/.bin/svgr "$@"

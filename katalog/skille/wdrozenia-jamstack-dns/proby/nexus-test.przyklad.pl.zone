@@ -1,0 +1,6 @@
+$TTL 300
+; generated with dnscontrol 2026-09-28T15:28:11Z
+@                IN SOA   default_not_set. default_not_set. 2026092800 3600 600 604800 1440
+                 IN A     203.0.113.10
+mail             IN CNAME nexus-test.przyklad.pl.
+www              IN A     203.0.113.10

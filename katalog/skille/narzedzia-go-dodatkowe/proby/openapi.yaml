@@ -1,0 +1,77 @@
+openapi: "3.0.3"
+info:
+  title: API produktow (przyklad testowy)
+  version: "1.0.0"
+paths:
+  /produkty:
+    get:
+      operationId: listaProduktow
+      summary: Zwraca liste produktow
+      responses:
+        "200":
+          description: Lista produktow
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produkt"
+    post:
+      operationId: dodajProdukt
+      summary: Dodaje nowy produkt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NowyProdukt"
+      responses:
+        "201":
+          description: Utworzony produkt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produkt"
+  /produkty/{id}:
+    get:
+      operationId: pobierzProdukt
+      summary: Zwraca jeden produkt po id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Znaleziony produkt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produkt"
+        "404":
+          description: Produkt nie istnieje
+components:
+  schemas:
+    Produkt:
+      type: object
+      required: [id, nazwa, cena]
+      properties:
+        id:
+          type: integer
+          format: int64
+        nazwa:
+          type: string
+        cena:
+          type: number
+          format: float
+    NowyProdukt:
+      type: object
+      required: [nazwa, cena]
+      properties:
+        nazwa:
+          type: string
+        cena:
+          type: number
+          format: float

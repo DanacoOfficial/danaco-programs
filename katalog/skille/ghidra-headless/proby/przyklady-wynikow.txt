@@ -1,0 +1,77 @@
+Fragmenty rzeczywistych wynikow z testow na ns341156 (28.09.2026) - dowod, ze przepisy dzialaja.
+Pelne dzienniki byly wielokrotnie wieksze (setki linii na uruchomienie) - tu tylko wycinki
+potwierdzajace kluczowe ustalenia opisane w SKILL.md.
+
+=== Przepis 1: dekompilacja "silnia" z DWARF (gcc -O0 -g), nazwy oryginalne zachowane ===
+
+// === silnia @ 00101149 ===
+
+long silnia(int n)
+
+{
+  long lVar1;
+  int n_local;
+
+  if (n < 2) {
+    lVar1 = 1;
+  }
+  else {
+    lVar1 = silnia(n + -1);
+    lVar1 = lVar1 * n;
+  }
+  return lVar1;
+}
+
+Log analizy (fragment): "Total Time   2 secs" (AutoAnalysisManager) - cala automatyczna analiza
+20-funkcyjnego pliku ELF zajela 2 sekundy obliczen (nie liczac ~1,2 s startu JVM).
+
+=== Przepis 6: kod wyjscia 0 mimo bledu importu (kluczowa pulapka) ===
+
+$ ghidra-headless ./projekty trwaly -import ./src/prosty > log.txt 2>&1
+$ echo "kod wyjscia: $?"
+kod wyjscia: 0
+
+Zawartosc log.txt (fragment):
+ERROR REPORT: Found conflicting program file in project: /prosty (HeadlessAnalyzer)
+ERROR REPORT: Import failed for file: file:///.../src/prosty (HeadlessAnalyzer)
+
+=== Przepis 10: FUN_ zamiast nazw + mniej funkcji po -O2 -s (inlining) ===
+
+Lista naglowkow funkcji z pliku skompilowanego "gcc -O2 -s" (bez DWARF, zoptymalizowany):
+// === _DT_INIT @ 00101000 ===
+// === FUN_00101020 @ 00101020 ===
+// === __cxa_finalize @ 00101040 ===
+// === __printf_chk @ 00101050 ===
+// === FUN_00101060 @ 00101060 ===
+// === entry @ 001010d0 ===
+// === FUN_00101100 @ 00101100 ===
+// === FUN_00101130 @ 00101130 ===
+// === _FINI_0 @ 00101170 ===
+// === _INIT_0 @ 001011b0 ===
+// === _DT_FINI @ 001011bc ===
+(+ 6 wpisow EXTERNAL/PLT)
+11 funkcji lacznie zamiast 20 w wersji z symbolami - silnia/suma_kwadratow/przywitaj zostaly
+wbudowane (inline) bezposrednio w main przez -O2 i fizycznie nie istnieja juz jako osobne funkcje.
+
+=== Przepis 9: askFile w trybie headless konsumuje argument skryptu (ExportFunctionInfoScript.java) ===
+
+$ ghidra-headless ./projekty askfile -import ./src/prosty \
+    -postScript ExportFunctionInfoScript.java ./wyniki/funkcje.json -deleteProject
+
+Zawartosc funkcje.json (poczatek):
+[{"name":"_init","entry":"00101000"},{"name":"FUN_00101020","entry":"00101020"},
+ {"name":"__cxa_finalize","entry":"00101040"},{"name":"printf","entry":"00101050"},
+ {"name":"_start","entry":"00101060"}, ... ,{"name":"silnia","entry":"00101149"},
+ {"name":"suma_kwadratow","entry":"00101183"},{"name":"przywitaj","entry":"001011b8"},
+ {"name":"main","entry":"001011e6"}, ...]
+
+=== Test XDG_CONFIG_HOME / XDG_CACHE_HOME (piaskownica) - potwierdzenie przekierowania ===
+
+$ export XDG_CONFIG_HOME=$PWD/.ghidra-config XDG_CACHE_HOME=$PWD/.ghidra-cache
+$ ghidra-headless "$PWD/projekty-lokalne" test-xdg2 -import ../src/prosty -deleteProject
+kod: 0
+
+Nowe pliki pojawily sie POD .ghidra-config/ghidra/ghidra_12.1.4_PUBLIC/{application.log,...}
+Prawdziwy katalog domowy konta (~/.config/ghidra/.../application.log) mial dokladnie ten sam
+znacznik czasu co PRZED tym testem (1790600503 vs. biezacy czas 1790601211) - dowod, ze Ghidra
+NIC tam nie zapisala.

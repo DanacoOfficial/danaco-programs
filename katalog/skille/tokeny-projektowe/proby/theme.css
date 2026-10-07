@@ -1,0 +1,40 @@
+/*
+ * Tailwind v4 theme extracted from http://127.0.0.1:8899/strona.html on 2026-09-28T13:49:27.293Z
+ * dembrandt v0.36.0
+ *
+ * Observed values only. Every token below was measured on the page; no
+ * shades, states or scale steps were generated. Tailwind defaults still
+ * apply for anything not listed here, so extend rather than replace.
+ *
+ * This is a draft to check, not a source of truth. Each token carries the
+ * evidence behind it; read down the counts and drop what the page only did
+ * once before you build on this file.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-background: #0b0d14;  /* semantic */
+  --color-text: #e8e6f0;        /* semantic */
+  --color-primary: #7c5cff;     /* semantic */
+
+  /* Typography */
+  --font-arial: Arial;            /* heading-1 */
+  --font-georgia: Georgia;        /* body */
+  --text-heading-1: 48px;         /* heading-1 */
+  --text-ui: 16px;                /* ui */
+  --text-body: 14px;              /* body */
+  --text-body--line-height: 1.6;
+  --font-weight-bold: 700;
+  --font-weight-normal: 400;
+
+  /* Spacing */
+  --spacing: 4px;  /* 4px scale */
+
+  /* Radius */
+  --radius-sm: 8px;   /* 1x */
+  --radius-md: 12px;  /* 1x */
+
+  /* Shadows */
+  --shadow-sm: rgba(124, 92, 255, 0.4) 0px 4px 12px 0px;
+}

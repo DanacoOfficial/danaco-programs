@@ -1,0 +1,5 @@
+#!/bin/sh
+# qgis_process (program systemowy): algorytmy QGIS bez ekranu - Qt offscreen (bez DISPLAY konczyl sie SIGABRT) (weryfikacja katalogu 2026-10-01).
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
+for d in /usr/bin /usr/local/bin; do [ -x "$d/qgis_process" ] && exec "$d/qgis_process" "$@"; done
+echo "qgis_process: brak programu w /usr/bin" >&2; exit 127

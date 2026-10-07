@@ -1,0 +1,9 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# marp: prezentacje z Markdown do PDF, PPTX, HTML i PNG z motywem CSS marki.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+export CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+# Na Linuksie marp-cli (bez MARP_USER) zapisuje plik tymczasowy przy --allow-local-files w katalogu domowym,
+# a ~ jest zamkniety do zapisu (EACCES). HOME tylko dla tego procesu wskazuje katalog konta w /danaco/cache.
+K="$DANACO_KONTO/marp-dom"; mkdir -p "$K" 2>/dev/null && export HOME="$K"
+exec /danaco/programy/dokumenty/marp/program/node_modules/.bin/marp "$@"

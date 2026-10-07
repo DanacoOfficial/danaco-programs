@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: mailpit
+exec /danaco/programy/serwery/mailpit/program/mailpit "$@"

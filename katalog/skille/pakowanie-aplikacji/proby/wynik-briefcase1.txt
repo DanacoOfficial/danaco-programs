@@ -1,0 +1,148 @@
+== briefcase --version ==
+0.4.5
+== briefcase --help (skrot komend) ==
+
+usage: briefcase [-h] <command> [<platform>] [<format>] ...
+
+Briefcase is a tool for converting a Python project into a standalone native
+application for distribution.
+
+Commands:
+  new      Create a new Briefcase project.
+  dev      Run a Briefcase project in the dev environment.
+  convert  Set up an existing project for Briefcase.
+  create   Create a new app for a target platform.
+  open     Open an app in the build tool for the target platform.
+  build    Build an app for a target platform.
+  update   Update the source, dependencies, and resources for an app.
+  run      Run an app.
+  package  Package an app for distribution.
+  publish  Publish an app to a distribution channel.
+  upgrade  Upgrade Briefcase-managed tools.
+
+Platforms:
+  android, iOS, linux, macOS, web, windows
+
+Each command, platform, and format has additional options. Use the -h option
+on a specific command for more details.
+
+== flatpak-builder --version ==
+flatpak-builder-1.4.8
+== flatpak-builder --help (skrot) ==
+Usage:
+  flatpak-builder [OPTION…] DIRECTORY MANIFEST - Build manifest
+
+Help Options:
+  -h, --help                         Show help options
+
+Application Options:
+  -v, --verbose                      Print debug information during command processing
+  --version                          Print version information and exit
+  --arch=ARCH                        Architecture to build for (must be host compatible)
+  --default-branch=BRANCH            Change the default branch
+  --add-tag=TAG                      Add a tag to the build
+  --remove-tag=TAG                   Remove a tag from the build
+  --run                              Run a command in the build directory (see --run --help)
+  --ccache                           Use ccache
+  --disable-cache                    Disable cache lookups
+  --disable-tests                    Don't run tests
+  --disable-rofiles-fuse             Disable rofiles-fuse use
+  --disable-download                 Don't download any new sources
+  --disable-updates                  Only download missing sources, never update to latest vcs version
+  --download-only                    Only download sources, don't build
+  --bundle-sources                   Bundle module sources as runtime
+  --extra-sources=SOURCE-DIR         Add an extra source directory with state directory structure. The option can be repeated
+  --extra-sources-url=SOURCE-URL     Add a url of sources specified by SOURCE-URL multiple uses of this option possible
+  --build-only                       Stop after build, don't run clean and finish phases
+  --finish-only                      Only run clean and finish and export phases
+  --export-only                      Only run export phase
+  --allow-missing-runtimes           Don't fail if runtime and sdk missing
+  --show-deps                        List the dependencies of the json file (see --show-deps --help)
+  --show-manifest                    Print out the manifest file in standard json format (see --show-manifest --help)
+== flatpak (czy jest sam runtime managera, nie tylko builder) ==
+/usr/bin/flatpak
+Flatpak 1.16.6
+
+== briefcase new --no-input (nazwa domyslna, template z siec) ==
+
+Using override value 'Aplikacja Testowa'
+
+Using override value 'aplikacja_testowa'
+
+Using override value 'pl.danaco'
+
+Using override value 'Projekt Testowy'
+
+Using override value 'Aplikacja testowa Nexusa'
+
+Using override value 'Danaco'
+
+Using override value 'test@danaco-group.pl'
+
+Using override value 'https://danaco-group.pl'
+
+Using override value 'BSD license'
+
+'BSD license'
+Saving log... started
+
+Log saved to /danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/logs/briefcase.2026_09_28-13_17_23.new.log
+
+Saving log... done
+exit: 0
+.
+./logs
+== briefcase new --no-input z poprawna wartoscia licencji (klucz SPDX, nie etykieta) ==
+
+Using override value 'Aplikacja Testowa'
+
+Using override value 'aplikacja_testowa'
+
+Using override value 'pl.danaco'
+
+Using override value 'Projekt Testowy'
+
+Using override value 'Aplikacja testowa Nexusa'
+
+Using override value 'Danaco'
+
+Using override value 'test@danaco-group.pl'
+
+Using override value 'https://danaco-group.pl'
+
+Using override value 'BSD-3-Clause'
+
+WARNING: These project configuration overrides were not used:
+
+    console_app = true
+    gui_framework = None
+
+[aplikacja_testowa] Generating a new application 'Aplikacja Testowa'
+Using app template: https://github.com/beeware/briefcase-template, branch v0.4.5
+Using existing template (sha 476c396a300e6844d89f49de4dabfde202442776, updated Mon Sep  7 10:52:09 2026)
+
+[aplikacja_testowa] Generated new application 'Aplikacja Testowa'
+
+To run your application, type:
+
+    $ cd aplikacja_testowa
+    $ briefcase dev
+
+exit: 0
+
+real	0m2,313s
+user	0m1,402s
+sys	0m0,089s
+.
+./aplikacja_testowa
+./aplikacja_testowa/CHANGELOG
+./aplikacja_testowa/.gitignore
+./aplikacja_testowa/src
+./aplikacja_testowa/src/aplikacja_testowa
+./aplikacja_testowa/README.md
+./aplikacja_testowa/LICENSE
+./aplikacja_testowa/pyproject.toml
+./aplikacja_testowa/tests
+./aplikacja_testowa/tests/test_app.py
+./aplikacja_testowa/tests/aplikacja_testowa.py
+./aplikacja_testowa/tests/__init__.py

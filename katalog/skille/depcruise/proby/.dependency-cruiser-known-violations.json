@@ -1,0 +1,16 @@
+[
+  {
+    "type": "dependency",
+    "from": "src/warstwa-ui/panel.js",
+    "to": "src/warstwa-dane/repo.js",
+    "unresolvedTo": "../warstwa-dane/repo.js",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "ui-nie-moze-ominac-logiki"
+    }
+  }
+]

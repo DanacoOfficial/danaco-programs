@@ -1,0 +1,11 @@
+body{margin:0;font-family:"DejaVu Sans",sans-serif;background:#f4f4f7;color:#1b1b1f}
+.naglowek{display:flex;gap:1rem;align-items:center;padding:1rem;background:#1a2b6d;color:#fff}
+.naglowek nav{display:flex;gap:1rem}.naglowek a{color:#fff}.data{margin-left:auto;font-size:.8rem}
+.baner{overflow:hidden;background:#e0662a;color:#fff;height:80px}
+.slajd{padding:1.5rem;font-size:1.4rem;animation:przesun 3s linear infinite}
+@keyframes przesun{from{transform:translateX(0)}to{transform:translateX(60%)}}
+.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;padding:1rem}
+.karta{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.karta h2{margin:0 0 .5rem;font-size:1.25rem}
+.przycisk{display:inline-block;margin-top:1rem;padding:.6rem 1.2rem;border-radius:6px;background:#1a2b6d;color:#fff;text-decoration:none}
+.stopka{padding:1rem;text-align:center;font-size:.85rem;color:#555}

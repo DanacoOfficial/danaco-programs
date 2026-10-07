@@ -1,0 +1,15 @@
+#!/bin/sh
+# IOPaint (usuwanie obiektow i domalowywanie, LaMa na CPU). Domyslny katalog modeli:
+# /danaco/programy/modele/obraz/iopaint (big-lama.pt w torch/hub/checkpoints).
+M=/danaco/programy/modele/obraz/iopaint
+E=/danaco/programy/obraz/iopaint/srodowisko/bin/iopaint
+# TORCH_HOME z /etc/environment wskazuje /danaco/cache/torch - tu wymuszamy katalog modeli IOPaint.
+export TORCH_HOME="${IOPAINT_TORCH_HOME:-$M/torch}"
+export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore::FutureWarning}"
+case "$1" in
+  run|start|download|list)
+    sub="$1"; shift
+    case " $* " in *" --model-dir"*) exec "$E" "$sub" "$@" ;; esac
+    exec "$E" "$sub" --model-dir="$M" "$@" ;;
+esac
+exec "$E" "$@"

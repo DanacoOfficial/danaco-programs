@@ -1,0 +1,24 @@
+#!/bin/sh
+# danaco-searxng: lokalna metawyszukiwarka SearXNG (instancja na zadanie, 127.0.0.1:8899).
+#   danaco-searxng start|stop|status|restart
+BASE=/danaco/programy/web/searxng
+PORT=8899
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
+RUN="$DANACO_KONTO/searxng"
+PIDF="$RUN/searxng.pid"; LOGF="$RUN/searxng.log"
+mkdir -p "$RUN" 2>/dev/null
+zyje() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/healthz" 2>/dev/null | grep -q 200; }
+case "${1:-status}" in
+  start)
+    if zyje; then echo "SearXNG juz dziala na 127.0.0.1:$PORT"; exit 0; fi
+    PYTHONPATH="$BASE/zrodlo" SEARXNG_SETTINGS_PATH="$BASE/settings.yml" \
+      setsid "$BASE/srodowisko/bin/python" -m searx.webapp >"$LOGF" 2>&1 &
+    echo $! > "$PIDF"
+    i=0; while [ $i -lt 30 ]; do sleep 1; zyje && { echo "SearXNG wstal (127.0.0.1:$PORT)"; exit 0; }; i=$((i+1)); done
+    echo "SearXNG nie wstal w 30 s, zobacz $LOGF" >&2; exit 1 ;;
+  stop)
+    if [ -f "$PIDF" ]; then kill "$(cat "$PIDF")" 2>/dev/null; rm -f "$PIDF"; echo "zatrzymano"; else echo "brak pid tego konta"; fi ;;
+  restart) "$0" stop; sleep 1; "$0" start ;;
+  status) if zyje; then echo "dziala (127.0.0.1:$PORT)"; else echo "nie dziala"; fi ;;
+  *) echo "uzycie: danaco-searxng start|stop|status|restart" >&2; exit 2 ;;
+esac

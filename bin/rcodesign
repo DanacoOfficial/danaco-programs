@@ -1,0 +1,3 @@
+#!/bin/sh
+# rcodesign (apple-codesign): podpis i notaryzacja aplikacji Apple z Linuksa.
+exec /danaco/programy/kod/rcodesign/program/rcodesign "$@"

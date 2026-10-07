@@ -1,0 +1,75 @@
+Skrót realnych wyników testów na ns341156 (admin@10.10.0.2), 2026-09-28.
+Pełne polecenia i omówienie w SKILL.md, sekcja 5.
+
+$ ruby -v
+ruby 3.4.11 (2026-09-23 revision 592f1ffdb3) +PRISM [x86_64-linux]
+$ gem -v
+3.6.9
+$ bundle -v
+Bundler version 2.6.9
+
+$ ruby -c kolorowy.rb
+Syntax OK
+
+$ ruby -rcsv -e 'CSV.foreach("dane.csv", headers: true) { |r| puts r.to_h }'
+<internal:.../kernel_require.rb>:136:in 'Kernel#require': cannot load such file -- csv (LoadError)
+  (ostrzeżenie: csv is not part of the default gems starting from Ruby 3.4.0.
+   Install csv from RubyGems.)
+$ gem install csv --no-document -N
+Successfully installed csv-3.3.6
+$ ruby -rcsv -e 'CSV.foreach("dane.csv", headers: true) { |r| puts r.to_h }'
+{"a" => "1", "b" => "2", "c" => "3"}
+{"a" => "4", "b" => "5", "c" => "6"}
+
+$ gem install rainbow --no-document -N
+Successfully installed rainbow-3.1.1
+1 gem installed
+(real 0m0,422s)
+
+$ gem specification rainbow | grep -A2 licens
+licenses:
+- MIT
+$ gem specification colorize | grep -A2 licens
+licenses:
+- GPL-2.0
+
+$ bundle init
+Writing new Gemfile to .../Gemfile
+$ bundle config set --local path vendor/bundle
+$ bundle install
+Fetching gem metadata from https://rubygems.org/..
+Bundle complete! 1 Gemfile dependency, 2 gems now installed.
+Bundled gems are installed into `./vendor/bundle`
+(real 0m1,145s)
+
+$ bundle exec ruby raport.rb
+Raport wygenerowany przez agenta Nexusa
+Polskie znaki: zaznajomienie z narzedziem
+
+$ bundle cache
+Updating files in vendor/cache
+  * rainbow-3.1.1.gem
+$ rm -rf vendor/bundle
+$ HTTPS_PROXY=http://127.0.0.1:1 HTTP_PROXY=http://127.0.0.1:1 bundle install --local
+Installing rainbow 3.1.1
+Bundle complete! 1 Gemfile dependency, 2 gems now installed.
+(zero sieci potrzebnej - dowod dzialania z vendor/cache)
+
+$ gem list rake
+(pusto - rake nie jest domyslnie zainstalowany)
+$ bundle exec rake -T
+can't find executable rake for gem rake. rake is not currently included in
+the bundle, perhaps you meant to add it to your Gemfile? (Gem::Exception)
+
+$ ruby -c kolorowy.rb
+Syntax OK
+$ ruby kolorowy.rb
+Nexus działa poprawnie      (zielony)
+Polskie znaki: żółw, straż, łódź, gęś, przyjaźń   (cyan)
+
+$ ruby -rjson -e 'puts JSON.generate({"status" => "ok", "polskie" => "źródło"})'
+{"status":"ok","polskie":"źródło"}
+
+$ ruby -e 'puts RUBY_VERSION; puts RUBY_PLATFORM'
+3.4.11
+x86_64-linux

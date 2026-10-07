@@ -1,0 +1,4 @@
+#!/bin/sh
+# Serwer jezyka YAML (LSP): walidacja wedlug JSON Schema (SchemaStore), uzupelnianie.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+exec /danaco/programy/kod/node/bin/yaml-language-server "$@"

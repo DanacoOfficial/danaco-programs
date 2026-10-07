@@ -1,0 +1,10 @@
+serwer:
+  nazwa: danaco-nexus
+  porty:
+    - 8080
+    - 8443
+  uslugi:
+    - nazwa: caddy
+      wlaczone: true
+    - nazwa: postgresql
+      wlaczone: true

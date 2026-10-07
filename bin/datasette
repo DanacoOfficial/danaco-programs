@@ -1,0 +1,3 @@
+#!/bin/sh
+# datasette: publikacja bazy SQLite jako strona i JSON API.
+exec /danaco/programy/kod/datasette/srodowisko/bin/datasette "$@"

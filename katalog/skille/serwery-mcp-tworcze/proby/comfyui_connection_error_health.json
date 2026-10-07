@@ -1,0 +1,1 @@
+{"result":{"content":[{"type":"text","text":"{\"error\":\"CONNECTION_ERROR\",\"message\":\"ComfyUI unreachable: fetch failed: connect ECONNREFUSED 127.0.0.1:8188 (ECONNREFUSED) — while requesting http://127.0.0.1:8188/system_stats (GET). Run install_comfyui (action:\\\"environment\\\") as an independent readiness probe...\"}"}],"isError":true},"jsonrpc":"2.0","id":3}

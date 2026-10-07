@@ -1,0 +1,5 @@
+Liczba narzedzi (tools/list): 54
+Przyklady: view_photos, get_contact_sheet, rate_photos, tag_photo, export_images,
+extract_previews, apply_ratings_batch, list_modules, get_params, set_params,
+list_masks, mask_object, mask_raster, list_luts, preview_lut, compare_luts,
+get_viewport, capture_viewport, retouch_add_shape, retouch_list_shapes.

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Shaka Packager: pakowanie wideo do DASH i HLS (CMAF, szyfrowanie).
+exec /danaco/programy/wideo/shaka-packager/program/packager "$@"

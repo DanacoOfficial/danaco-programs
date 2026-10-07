@@ -1,0 +1,6 @@
+#!/bin/sh
+# danaco-preflight: preflight PDF/X do druku - PDF/X, OutputIntent, spad (TrimBox/BleedBox),
+# osadzenie fontow, obrazy RGB w pliku CMYK, rozdzielczosc obrazow, pokrycie farba (TAC).
+#   danaco-preflight plik.pdf [--spad-min 3] [--dpi-min 300] [--tac-max 300] [--tac-dokladny] [--json]
+exec /danaco/programy/grafika/python-druk/srodowisko/bin/python \
+  /danaco/programy/dokumenty/danaco-preflight/danaco-preflight.py "$@"

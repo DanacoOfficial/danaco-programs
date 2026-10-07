@@ -1,0 +1,86 @@
+############ DIFF-PDF ############
+--- identyczne pliki -> kod 0 ---
++ echo '############ DIFF-PDF ############'
++ echo '--- identyczne pliki -> kod 0 ---'
++ xvfb-run -a diff-pdf raport-v1.pdf raport-v1.pdf
+exit=0
+--- rozne pliki -> kod 1 + PDF z roznicami ---
++ echo exit=0
++ echo '--- rozne pliki -> kod 1 + PDF z roznicami ---'
++ xvfb-run -a diff-pdf --output-diff=roznice.pdf raport-v1.pdf raport-v2.pdf
+exit=1
+
+real	0m0,313s
+user	0m0,187s
+sys	0m0,082s
++ echo exit=1
++ ls -la roznice.pdf
+-rw-rw-r-- 1 admin admin 205304 Sep 28 13:00 roznice.pdf
++ pdfinfo roznice.pdf
++ grep Pages
+Pages:           1
+--- mark-differences + channel-tolerance ---
++ echo '--- mark-differences + channel-tolerance ---'
++ xvfb-run -a diff-pdf -m --channel-tolerance=5 --output-diff=roznice-oznaczone.pdf raport-v1.pdf raport-v2.pdf
+exit=1
++ echo exit=1
++ ls -la roznice-oznaczone.pdf
+-rw-rw-r-- 1 admin admin 205499 Sep 28 13:00 roznice-oznaczone.pdf
+--- dpi 100 vs 300 (czas) ---
++ echo '--- dpi 100 vs 300 (czas) ---'
++ xvfb-run -a diff-pdf --dpi=100 --output-diff=r100.pdf raport-v1.pdf raport-v2.pdf
+
+real	0m0,120s
+user	0m0,065s
+sys	0m0,029s
++ xvfb-run -a diff-pdf --dpi=300 --output-diff=r300.pdf raport-v1.pdf raport-v2.pdf
+--- skip-identical na dokumencie 2-stronicowym ---
+
+real	0m0,231s
+user	0m0,136s
+sys	0m0,066s
++ echo '--- skip-identical na dokumencie 2-stronicowym ---'
++ pdfcpu merge --force strona-wspolna.pdf raport-v1.pdf raport-v1.pdf
+writing strona-wspolna.pdf...
+creating bookmarks...
+raport-v1.pdf
+raport-v1.pdf
+optimizing...
++ pdfcpu merge --force v1-2str.pdf raport-v1.pdf raport-v1.pdf
+writing v1-2str.pdf...
+creating bookmarks...
+raport-v1.pdf
+raport-v1.pdf
+optimizing...
++ pdfcpu merge --force v2-2str.pdf raport-v2.pdf raport-v1.pdf
+writing v2-2str.pdf...
+creating bookmarks...
+raport-v2.pdf
+raport-v1.pdf
+optimizing...
++ pdfcpu info v1-2str.pdf
++ grep -i 'page count'
+          Page count: 2
++ xvfb-run -a diff-pdf --skip-identical -m --output-diff=diff-2str.pdf v1-2str.pdf v2-2str.pdf
+exit=1
++ echo exit=1
++ pdfinfo diff-2str.pdf
++ grep Pages
+Pages:           1
+--- brak ekranu wcale (symulacja bledu) ---
++ echo '--- brak ekranu wcale (symulacja bledu) ---'
++ DISPLAY=:100
++ /danaco/programy/dokumenty/diff-pdf/program/bin/diff-pdf raport-v1.pdf raport-v2.pdf
++ head -5
+Authorization required, but no authorization protocol specified
+
+13:00:28: Error: Unable to initialize GTK+, is DISPLAY set properly?
++ echo exit=0
+exit=0
+--- weryfikacja wyniku roznice.pdf renderem ---
++ echo '--- weryfikacja wyniku roznice.pdf renderem ---'
++ pdftoppm -png -r 100 roznice.pdf podglad-roznic
++ ls -la podglad-roznic-1.png
+-rw-rw-r-- 1 admin admin 70870 Sep 28 13:00 podglad-roznic-1.png
++ du -sh /danaco/uzytkownik/admin/tmp/skille-proby/narzedzia-dokumentow-dodatkowe
+1,2M	/danaco/uzytkownik/admin/tmp/skille-proby/narzedzia-dokumentow-dodatkowe

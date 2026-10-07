@@ -1,0 +1,11 @@
+
+przyklad2.cpp should add these lines:
+#include <utility>  // for pair
+
+przyklad2.cpp should remove these lines:
+- #include <vector>  // lines 1-1
+
+The full include-list for przyklad2.cpp:
+#include <map>      // for map
+#include <utility>  // for pair
+---

@@ -1,0 +1,18 @@
+#!/bin/sh
+# FLUX.1 Kontext [dev] (Black Forest Labs; GGUF Q4_K_M) przez sd-cpp na CPU: edycja zdjecia poleceniem po angielsku
+# z zachowaniem twarzy, kompozycji i reszty kadru (zmiana ubioru, tla, stylu, napisu, dodanie obiektu).
+#   flux-kontext -r zdjecie.png -p "make the man wear a red cap, keep everything else unchanged" -o wynik.png
+#   domyslnie 512x512, 8 krokow, CFG 1, guidance 2,5; -W/-H/--steps/--seed podane po poleceniu zastepuja domyslne.
+#   licencja modelu: FLUX.1 [dev] Non-Commercial (wlasciciel dopuscil uzycie przed wydaniem aplikacji; skill flux-kontext).
+# Zmienna KONTEXT_WATKI - liczba watkow (domyslnie 16).
+M=/danaco/programy/modele/obraz
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+exec /danaco/programy/obraz/sd-cpp/program/src/build/bin/sd-cli \
+  --diffusion-model $M/flux1-kontext-dev-gguf/flux1-kontext-dev-Q4_K_M.gguf \
+  --vae $M/vae-flux/split_files/vae/ae.safetensors --clip_l $M/enkodery/clip_l.safetensors \
+  --t5xxl $M/enkodery/t5-v1_1-xxl-encoder-Q8_0.gguf \
+  --cfg-scale 1.0 --guidance 2.5 --sampling-method euler --steps 8 --diffusion-fa \
+  -W 512 -H 512 -t "${KONTEXT_WATKI:-16}" "$@"

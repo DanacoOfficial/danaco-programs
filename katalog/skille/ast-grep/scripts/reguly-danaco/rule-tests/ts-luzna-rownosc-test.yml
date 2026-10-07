@@ -1,0 +1,8 @@
+id: ts-luzna-rownosc
+valid:
+  - "if (a === b) {}"
+  - "if (x == null) {}"
+  - "if (undefined == y) {}"
+invalid:
+  - "if (a == b) {}"
+  - "const ok = wiek == '18'"

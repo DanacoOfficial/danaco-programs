@@ -1,0 +1,22 @@
+id: ts-await-w-petli
+snapshots:
+  async function f() { while (true) { const r = await kolejka.next(); if (!r) break } }:
+    labels:
+    - source: await kolejka.next()
+      style: primary
+      start: 46
+      end: 66
+    - source: while (true) { const r = await kolejka.next(); if (!r) break }
+      style: secondary
+      start: 21
+      end: 83
+  async function f(l) { for (const x of l) { await pobierz(x) } }:
+    labels:
+    - source: await pobierz(x)
+      style: primary
+      start: 43
+      end: 59
+    - source: for (const x of l) { await pobierz(x) }
+      style: secondary
+      start: 22
+      end: 61

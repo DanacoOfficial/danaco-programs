@@ -1,0 +1,9 @@
+#!/bin/sh
+# MeshCentral: zdalne zarzadzanie urzadzeniami. Dane domyslnie w ./meshcentral-data (albo --datapath).
+M=/danaco/programy/serwery/meshcentral/srodowisko/node_modules/meshcentral
+N=/danaco/programy/kod/node/bin/node
+case " $* " in *" --help "*|*" --version "*) exec $N "$M" "$@" ;; esac
+DOD=""
+case " $* " in *" --datapath "*) ;; *) DOD="--datapath ${MESHCENTRAL_DANE:-$PWD/meshcentral-data}" ;; esac
+case " $* " in *" --filespath "*) ;; *) DOD="$DOD --filespath ${MESHCENTRAL_PLIKI:-$PWD/meshcentral-files}" ;; esac
+exec $N "$M" $DOD "$@"

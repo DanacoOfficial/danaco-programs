@@ -1,0 +1,3 @@
+#!/bin/sh
+# rymy: rymy PL (fonetyka, akcent) i EN (CMUdict) do sloganów (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-slogany-naglowki).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/rymy.py "$@"

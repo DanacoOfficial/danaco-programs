@@ -1,0 +1,28 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/clang",
+      "-Wall",
+      "-c",
+      "-o",
+      "main.o",
+      "main.c"
+    ],
+    "directory": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia",
+    "file": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/main.c",
+    "output": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/main.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang",
+      "-Wall",
+      "-c",
+      "-o",
+      "interproc.o",
+      "interproc.c"
+    ],
+    "directory": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia",
+    "file": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/interproc.c",
+    "output": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/interproc.o"
+  }
+]

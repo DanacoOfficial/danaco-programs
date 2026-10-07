@@ -1,0 +1,3 @@
+#!/bin/sh
+# OpenGrok 1.14.19: indeksowanie kodu (java -jar opengrok.jar); webapp w Tomcat 10 per projekt.
+exec /danaco/programy/kod/java/jdk-21/bin/java ${OPENGROK_JAVA_OPTS:--Xmx2g} -jar /danaco/programy/serwery/opengrok/program/opengrok-1.14.19/lib/opengrok.jar "$@"

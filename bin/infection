@@ -1,0 +1,3 @@
+#!/bin/sh
+# Infection: testy mutacyjne PHP (PHPUnit, Pest). Pokrycie przez PCOV wlaczane tylko dla tego uruchomienia.
+exec php -d pcov.enabled=1 /danaco/programy/kod/infection/program/infection.phar --initial-tests-php-options="-d pcov.enabled=1" "$@"

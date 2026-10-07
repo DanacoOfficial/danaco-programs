@@ -1,0 +1,3 @@
+#!/bin/sh
+# git-sizer: ocena rozmiaru repozytorium git.
+exec /danaco/programy/kod/git-sizer/program/git-sizer "$@"

@@ -1,0 +1,8 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco/cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
+# Storybook 10 CLI: init, dev, build katalogu komponentow w projekcie.
+# Node z /danaco/programy/kod/node; jego bin w PATH (polecenie uruchamia npm/pnpm/npx w projekcie).
+N=/danaco/programy/kod/node
+PATH="/danaco/programy/bin:$N/bin:$PATH"; export PATH
+exec "$N/bin/node" "$N/lib/node_modules/storybook/dist/bin/dispatcher.js" "$@"

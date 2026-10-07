@@ -1,0 +1,3 @@
+#!/bin/sh
+# pmtiles: archiwa kafelkow PMTiles - show, extract, convert, serve.
+exec /danaco/programy/kod/pmtiles/program/pmtiles "$@"

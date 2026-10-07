@@ -1,0 +1,23 @@
+extends: [[spectral:oas, recommended]]
+functions: [bezPolskichZnakowWSciezkach]
+rules:
+  operation-id-camel:
+    description: operationId w camelCase (nazwy metod klientów)
+    message: "operationId „{{value}}” nie jest camelCase"
+    severity: error
+    given: "$.paths.*[get,put,post,delete,patch].operationId"
+    then: {function: casing, functionOptions: {type: camel}}
+  opis-po-polsku:
+    description: każda operacja ma opis (summary)
+    severity: warn
+    given: "$.paths.*[get,put,post,delete,patch]"
+    then: {field: summary, function: truthy}
+  sciezki-ascii:
+    description: ścieżki URL bez polskich znaków
+    message: "{{error}}"
+    severity: error
+    given: "$.paths"
+    then: {field: "@key", function: bezPolskichZnakowWSciezkach}
+overrides:
+  - files: ["api.yaml#/paths/~1produkty~1%7Bid%7D"]
+    rules: {opis-po-polsku: "off"}

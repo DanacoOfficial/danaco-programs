@@ -1,0 +1,3 @@
+#!/bin/sh
+# Squawk: lint migracji PostgreSQL.
+exec /danaco/programy/kod/squawk/program/squawk "$@"

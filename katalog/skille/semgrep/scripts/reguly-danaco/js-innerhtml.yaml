@@ -1,0 +1,16 @@
+rules:
+  - id: danaco-innerhtml-zmienna
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Wstawienie nieliterału jako HTML (innerHTML/outerHTML/insertAdjacentHTML) – ryzyko XSS. Użyj textContent albo sanityzacji (DOMPurify).
+    metadata: {cwe: ["CWE-79"], category: security}
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: $EL.insertAdjacentHTML($P, $X)
+      - pattern-not: $EL.$WL = "..."
+      - pattern-not: $EL.$WL = `...`
+      - pattern-not: $EL.$WL = DOMPurify.sanitize(...)
+      - pattern-not: $EL.insertAdjacentHTML($P, DOMPurify.sanitize(...))

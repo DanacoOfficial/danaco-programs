@@ -1,0 +1,6 @@
+extends: existence
+message: "Podwójna spacja."
+level: error
+nonword: true
+tokens:
+  - '[^\n ]  +[^\n ]'

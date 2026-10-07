@@ -1,0 +1,7 @@
+#!/bin/sh
+# Krita 6.0.4 (AppImage rozpakowany). Paczka nie znajduje systemowej konfiguracji fontconfig ("Cannot load default
+# config file"), wiec warstwy tekstowe nie mialyby krojow - wskazujemy /etc/fonts/fonts.conf tylko dla tego procesu.
+# Na serwerze zawsze: xvfb-run -a -s "-noreset -screen 0 1920x1080x24" krita ...
+# Zmiana 2026-10-01 (weryfikacja katalogu): wczesniej dowiazanie do app/AppRun.
+export FONTCONFIG_FILE="${FONTCONFIG_FILE:-/etc/fonts/fonts.conf}"
+exec /danaco/programy/grafika/krita/program/app/AppRun "$@"

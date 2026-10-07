@@ -1,0 +1,17 @@
+id: env-dobry
+info: {name: Odsloniety .env, author: danaco, severity: high, tags: "config,exposure"}
+http:
+  - method: GET
+    path: ["{{BaseURL}}/.env", "{{BaseURL}}/.env-prawdziwy"]
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: regex
+        part: body
+        regex: ['(?m)^(APP_KEY|DB_PASSWORD|SECRET_KEY)=']
+      - type: word
+        part: header
+        words: ["text/html"]
+        negative: true

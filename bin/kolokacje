@@ -1,0 +1,3 @@
+#!/bin/sh
+# kolokacje: kolokacje z korpusu FineWeb-2 PL (logDice), frazeologia z Wikisłownika, konkordancje (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-slowo).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/kolokacje.py "$@"

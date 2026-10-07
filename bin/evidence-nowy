@@ -1,0 +1,16 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco/cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
+# evidence-nowy: nowy projekt raportu Evidence (SQL + Markdown -> statyczna strona) z szablonu serwera.
+# Uzycie: evidence-nowy KATALOG ; potem w KATALOG: npm run sources && npm run build (wynik w build/).
+set -e
+[ -n "$1" ] || { echo "Uzycie: evidence-nowy KATALOG" >&2; exit 2; }
+[ -e "$1" ] && { echo "Katalog $1 juz istnieje" >&2; exit 1; }
+export PATH="/danaco/programy/kod/node/bin:$PATH" EVIDENCE_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
+cp -r /danaco/programy/kod/evidence/program/szablon "$1"
+chmod -R u+w "$1"
+C=$(npm config get cache)
+# wspolny cache npm bywa czesciowo nie do zapisu (pliki root) - wtedy osobny cache uzytkownika
+if [ -n "$(find "$C" -maxdepth 5 ! -writable -print -quit 2>/dev/null)" ]; then C="${XDG_CACHE_HOME:-$HOME/.cache}/npm-evidence"; fi
+cd "$1" && npm ci --cache "$C" --no-fund --no-audit --loglevel=error
+echo "Gotowe: $1 (zrodla w sources/, strony w pages/; npm run sources && npm run build)"

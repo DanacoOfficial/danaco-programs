@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /danaco/programy/kod/python/srodowiska/dane/bin/python "$@"

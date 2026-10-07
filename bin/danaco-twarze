@@ -1,0 +1,9 @@
+#!/bin/sh
+# Uruchamiacz srodowiska do obrobki twarzy (GFPGAN, CodeFormer, facexlib).
+# Wskazuje katalog wag modeli, zeby biblioteki ich nie dociagaly z sieci.
+TORCH_HOME=/danaco/programy/modele/twarze
+FACEXLIB_CACHE_DIR=/danaco/programy/modele/twarze
+NUMBA_CACHE_DIR="${TMPDIR:-/tmp}/numba"
+export TORCH_HOME FACEXLIB_CACHE_DIR NUMBA_CACHE_DIR
+mkdir -p "$NUMBA_CACHE_DIR" 2>/dev/null
+exec /danaco/programy/obraz/twarze/srodowisko/bin/python "$@"

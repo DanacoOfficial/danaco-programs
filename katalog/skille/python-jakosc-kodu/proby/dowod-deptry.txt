@@ -1,0 +1,37 @@
+Dowod przebiegu proby (przepis 5.10-5.12 w SKILL.md).
+
+=== deptry-projekt/ (pyproject.toml: dependencies=["click"]; main.py: import json, os,
+    from packaging.version import Version) ===
+
+$ deptry .
+Scanning 1 file...
+
+main.py:3:1: DEP003 'packaging' imported but it is a transitive dependency
+pyproject.toml: DEP002 'click' defined as a dependency but not used in the codebase
+Found 2 dependency issues.
+
+For more information, see the documentation: https://deptry.com/
+kod wyjscia: 1
+
+=== deptry-projekt-dep001/ (dependencies=["click"]; main.py: import numpy (nigdzie niezainstalowane), import click (uzyte)) ===
+
+$ deptry .
+Scanning 1 file...
+
+main.py:1:8: DEP001 'numpy' imported but missing from the dependency definitions
+Found 1 dependency issue.
+kod wyjscia: 1
+
+Raport JSON (deptry . -o raport-deptry.json) - struktura:
+[
+    {
+        "error": {"code": "DEP003", "message": "'packaging' imported but it is a transitive dependency"},
+        "module": "packaging",
+        "location": {"file": "main.py", "line": 3, "column": 1}
+    },
+    {
+        "error": {"code": "DEP002", "message": "'click' defined as a dependency but not used in the codebase"},
+        "module": "click",
+        "location": {"file": "pyproject.toml", "line": null, "column": null}
+    }
+]

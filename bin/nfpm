@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: nfpm
+exec /danaco/programy/kod/nfpm/program/nfpm "$@"

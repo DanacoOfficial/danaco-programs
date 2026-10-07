@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska aplikacje: PySide6 (Qt 6) i PyInstaller.
+exec /danaco/programy/kod/python-aplikacje/srodowisko/bin/python "$@"

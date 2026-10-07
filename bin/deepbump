@@ -1,0 +1,5 @@
+#!/bin/sh
+# DeepBump: mapa normalnych (i dalej wysokosci, krzywizny) z obrazu koloru - tloczenie, folia, faktura papieru.
+#   deepbump wejscie.png normal.png color_to_normals [--color_to_normals-overlap SMALL|MEDIUM|LARGE]
+#   deepbump normal.png wysokosc.png normals_to_height
+exec /danaco/programy/3d/deepbump/srodowisko/bin/python /danaco/programy/3d/deepbump/program/cli.py "$@"

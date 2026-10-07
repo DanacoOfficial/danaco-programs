@@ -1,0 +1,6 @@
+Danaco Nexus to agent sztucznej inteligencji dla agencji marketingowych. Agent Nexusa automatyzuje
+tworzenie treści na strony internetowe, obrazy produktowe i kampanie reklamowe. System działa na
+serwerze produkcyjnym i korzysta z lokalnych modeli językowych, dzięki czemu dane klienta nie
+opuszczają serwera. Agencja może zlecić agentowi napisanie opisu produktu, wygenerowanie grafiki
+oraz przygotowanie planu publikacji w mediach społecznościowych. Klienci agencji doceniają szybkość
+i przewidywalny koszt takiej automatyzacji marketingu internetowego.

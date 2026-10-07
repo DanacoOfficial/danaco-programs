@@ -1,0 +1,12 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# verthor: film poziomy -> pionowy 9:16 (Reels, TikTok, Shorts) ze sledzeniem osoby lub obiektu i podzialem na sceny (YOLO11 seg + saliency).
+# Domyslnie: model segmentacji z programu, saliency handcrafted (bez pobierania), koder libx264; wlasne --seg-model/--saliency-model/--video-encoder nadpisuja.
+# Ustawienia Ultralytics to stan programu, nie konfiguracja konta: $XDG_STATE_HOME (etap2).
+P=/danaco/programy/wideo/verthor
+case " $* " in *" --seg-model"*) ;; *) set -- --seg-model "$P/program/yolo11n-seg.pt" "$@";; esac
+case " $* " in *" --saliency-model"*) ;; *) set -- --saliency-model handcrafted "$@";; esac
+case " $* " in *" --video-encoder"*) ;; *) set -- --video-encoder libx264 "$@";; esac
+S="${XDG_STATE_HOME:-$DANACO_KONTO/local/state}"
+export YOLO_CONFIG_DIR="${YOLO_CONFIG_DIR:-$S/Ultralytics}" PATH="/danaco/programy/bin:$PATH"
+exec "$P/srodowisko/bin/verthor" "$@"

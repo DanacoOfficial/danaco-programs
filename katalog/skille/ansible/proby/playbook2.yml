@@ -1,0 +1,13 @@
+---
+- name: Test handlera
+  hosts: web
+  tasks:
+    - name: Zmien plik
+      copy:
+        content: "wersja-{{ 2 }}\n"
+        dest: "{{ playbook_dir }}/plik-handler.txt"
+      notify: Powiadom o zmianie
+  handlers:
+    - name: Powiadom o zmianie
+      debug:
+        msg: "Handler odpalony - plik zmieniony"

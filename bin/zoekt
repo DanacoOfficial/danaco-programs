@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: zoekt
+exec /danaco/programy/kod/zoekt/program/zoekt "$@"

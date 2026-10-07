@@ -1,0 +1,9 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# sem — GNU parallel + pv (pakiety Ubuntu 26.04) z /danaco/programy/narzedzia-systemowe/parallel-pv/program (2026-10-01).
+P=/danaco/programy/narzedzia-systemowe/parallel-pv/program
+export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Stan parallel (semafory sem, will-cite, profile) poza zamknietym domem - w katalogu konta (2026-10-01).
+export PARALLEL_HOME="${PARALLEL_HOME:-$DANACO_KONTO/parallel}"
+mkdir -p "$PARALLEL_HOME" 2>/dev/null
+exec "$P/usr/bin/sem" "$@"

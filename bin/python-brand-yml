@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python ze srodowiskiem brand-yml (Posit brand_yml): odczyt i walidacja _brand.yml.
+exec /danaco/programy/grafika/brand-yml/srodowisko/bin/python "$@"

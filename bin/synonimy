@@ -1,0 +1,3 @@
+#!/bin/sh
+# synonimy: synonimy PL ze Słowosieci, Wikisłownika i tezaurusa, w formie pasującej do tekstu (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-slowo).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/synonimy.py "$@"

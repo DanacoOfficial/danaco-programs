@@ -1,0 +1,3 @@
+#!/bin/sh
+# geckodriver 0.37.1: WebDriver dla Firefoksa (dziala z Firefoksem Playwright: /danaco/programy/web/playwright/firefox-1543/firefox/firefox).
+exec /danaco/programy/web/python-automatyzacja/program/geckodriver "$@"

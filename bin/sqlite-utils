@@ -1,0 +1,3 @@
+#!/bin/sh
+# sqlite-utils: import CSV/JSON do SQLite, zapytania, transformacje tabel.
+exec /danaco/programy/kod/datasette/srodowisko/bin/sqlite-utils "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# PostgREST: REST API z schematu PostgreSQL (usluga na zadanie).
+exec /danaco/programy/serwery/postgrest/program/postgrest "$@"

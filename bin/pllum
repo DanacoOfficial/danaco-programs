@@ -1,0 +1,17 @@
+#!/bin/sh
+# PLLuM 12B chat 2512 (GGUF i1-Q4_K_M) przez llama.cpp na CPU: jedno polecenie -> odpowiedz na stdout.
+#   pllum "Napisz formalny akapit oferty dla spolki z o.o." [dodatkowe opcje llama-completion, np. --temp 0.8 -n 600]
+# Zmienne: PLLUM_SYSTEM (prompt systemowy), PLLUM_WATKI (16), PLLUM_TOKENY (400), PLLUM_LOG=1 (dziennik na stderr).
+M=/danaco/programy/modele/tekst/pllum-12b-chat-2512-gguf/PLLuM-12B-chat-2512.i1-Q4_K_M.gguf
+L=/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+Q="$1"; shift
+SYS="${PLLUM_SYSTEM:-Jestes asystentem redakcyjnym. Piszesz poprawna, naturalna polszczyzna, rzeczowo i bez zbednych ozdobnikow.}"
+PROMPT=$(printf '[INST]%s\n\n%s[/INST]' "$SYS" "$Q")
+if [ -n "$PLLUM_LOG" ]; then
+  exec "$L" -m "$M" -t "${PLLUM_WATKI:-16}" -c 4096 -n "${PLLUM_TOKENY:-400}" --temp 0.5 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null
+fi
+exec "$L" -m "$M" -t "${PLLUM_WATKI:-16}" -c 4096 -n "${PLLUM_TOKENY:-400}" --temp 0.5 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null 2>/dev/null

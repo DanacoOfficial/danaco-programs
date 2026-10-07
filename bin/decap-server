@@ -1,0 +1,3 @@
+#!/bin/sh
+# Decap CMS: lokalny backend (edycja tresci w repozytorium git bez logowania do GitHub) - tylko do pracy lokalnej.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/aplikacje/decap-cms/program/node_modules/decap-server/dist/index.js "$@"

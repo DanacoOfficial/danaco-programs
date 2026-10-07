@@ -1,0 +1,31 @@
+#!/bin/sh
+# sonarqube: instancja SonarQube Community Build w katalogu projektu (na zadanie, na pierwszym planie; Ctrl+C zatrzymuje).
+# Uzycie: sonarqube KATALOG_INSTANCJI [PORT_WWW]   (domyslnie 9000; Elasticsearch na PORT+1)
+set -e
+V=26.9.0.129388
+D=/danaco/programy/serwery/sonarqube/program/sonarqube-$V
+[ -n "$1" ] || { echo "Uzycie: sonarqube KATALOG_INSTANCJI [PORT_WWW]" >&2; exit 2; }
+I=$(realpath -m "$1"); PORT=${2:-9000}
+if [ ! -d "$I/sq" ]; then
+  mkdir -p "$I"
+  # lib/ (ok. 490 MB) i jres/ jako dowiazania do kopii wzorcowej; reszta (elasticsearch ~200 MB, web, conf, extensions)
+  # jako pliki - Elasticsearch i Tomcat nie czytaja przez dowiazania, a SonarQube pisze do extensions/
+  mkdir -p "$I/sq/lib"
+  for e in "$D"/*; do
+    n=$(basename "$e")
+    case "$n" in
+      lib) cp -rs "$e/." "$I/sq/lib/" ;;
+      jres) ln -s "$e" "$I/sq/jres" ;;
+      *) cp -r "$e" "$I/sq/$n" ;;
+    esac
+  done
+  # SonarQube wyznacza katalog domowy z realnej sciezki jar startowego
+  rm "$I/sq/lib/sonar-application-$V.jar" && cp "$D/lib/sonar-application-$V.jar" "$I/sq/lib/"
+  chmod -R u+w "$I/sq"
+  mkdir -p "$I/data" "$I/logs" "$I/temp" "$I/sq/extensions/downloads"
+fi
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+cd "$I"
+exec "$JAVA_HOME/bin/java" -Dsonar.path.data="$I/data" -Dsonar.path.logs="$I/logs" -Dsonar.path.temp="$I/temp" \
+  -Dsonar.web.host="${SONAR_WEB_HOST:-127.0.0.1}" -Dsonar.web.port="$PORT" -Dsonar.search.port="$((PORT+1))" \
+  -Dsonar.telemetry.enable=false -jar "$I/sq/lib/sonar-application-$V.jar"

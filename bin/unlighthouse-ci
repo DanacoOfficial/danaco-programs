@@ -1,0 +1,13 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# Uruchamiacz unlighthouse-ci. Wskazuje przegladarke serwera przez CHROME_PATH; bez tego
+# unlighthouse pobiera wlasnego Chrome (ok. 400 MB) do ~/.unlighthouse przy kazdym koncie.
+# Zapasowe pobranie idzie do os.homedir()/.unlighthouse (bez zmiennej), a ~ jest zamkniety
+# do zapisu (29.09.2026): HOME tylko dla tego procesu wskazuje katalog konta w /danaco/cache (etap2).
+CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}"
+PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$CHROME_PATH}"
+export CHROME_PATH PUPPETEER_EXECUTABLE_PATH
+HOME="$DANACO_KONTO/unlighthouse"
+[ -d "$HOME" ] || mkdir -p -m 700 "$HOME"
+export HOME
+exec /danaco/programy/kod/node/bin/unlighthouse-ci "$@"

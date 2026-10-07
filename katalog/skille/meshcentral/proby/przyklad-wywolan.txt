@@ -1,0 +1,4 @@
+meshcentral --datapath ./dane --port 14430 --redirport 14480 --cert localhost &
+meshcentral --datapath ./dane --createaccount admin_test --pass "HasloTestowe123!" --email admin@danaco.local
+meshcentral --datapath ./dane --listuserids
+curl -sk https://127.0.0.1:14430/login

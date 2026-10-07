@@ -1,0 +1,3 @@
+#!/bin/sh
+# tezaurus: synonimy po polsku z tezaurusa OpenOffice.org (mythes-pl) - warianty slow w tekstach reklamowych, bez sieci.
+exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/tresci/tezaurus-pl/program/tezaurus.py "$@"

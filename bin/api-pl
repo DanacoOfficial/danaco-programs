@@ -1,0 +1,3 @@
+#!/bin/sh
+# api-pl: KRS i InPost (publiczne), CEIDG i Furgonetka (klucz w zmiennej) - api-pl krs 19193.
+exec /danaco/programy/kod/python/interpretery/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13 /danaco/programy/dokumenty/api-pl/program/api_pl.py "$@"

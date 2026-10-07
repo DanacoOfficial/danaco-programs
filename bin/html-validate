@@ -1,0 +1,5 @@
+#!/bin/sh
+# html-validate: walidacja HTML (dostepnosc, poprawnosc, zasady) dla wielu plikow naraz, wynik JSON do CI.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+export CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+exec /danaco/programy/web/html-validate/program/node_modules/.bin/html-validate "$@"

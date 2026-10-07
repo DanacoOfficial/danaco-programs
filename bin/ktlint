@@ -1,0 +1,5 @@
+#!/bin/sh
+# ktlint 1.8: linter i formater Kotlin.
+export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+export PATH=/danaco/programy/kod/java/jdk-21/bin:$PATH
+exec /danaco/programy/kod/ktlint/program/ktlint-1.8.0/bin/ktlint "$@"

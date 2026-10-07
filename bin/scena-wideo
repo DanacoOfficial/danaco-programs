@@ -1,0 +1,3 @@
+#!/bin/sh
+# scena-wideo: scena three.js + postprocessing w Chrome bez okna -> wideo MP4 przez mediabunny (WebCodecs).
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/biblioteki-scen/program/scena-wideo.mjs "$@"

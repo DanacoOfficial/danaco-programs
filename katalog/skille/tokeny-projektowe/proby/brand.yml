@@ -1,0 +1,13 @@
+meta:
+  name: Danaco
+color:
+  palette:
+    fiolet: "#7c5cff"
+    granat: "#0b0d14"
+  primary: fiolet
+  background: granat
+typography:
+  fonts:
+    - family: Inter
+      source: google
+  base: { family: Inter, size: 1rem }

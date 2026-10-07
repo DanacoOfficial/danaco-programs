@@ -1,0 +1,6 @@
+#!/bin/sh
+# joern-scan: skan podatnosci w kodzie (C/C++, Java, JS, Python, Go...) regulami bazy zapytan Joern.
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export PATH="$JAVA_HOME/bin:$PATH"
+J=/danaco/programy/bezpieczenstwo/joern/program/joern-cli
+exec "$J/bin/joern-scan" -Dlog4j.configurationFile="$J/conf/log4j2.xml" "$@"

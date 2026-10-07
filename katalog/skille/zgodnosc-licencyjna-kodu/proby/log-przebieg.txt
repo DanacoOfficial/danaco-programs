@@ -1,0 +1,69 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/zgodnosc-licencyjna-kodu/projekt/.
+Fixtura: src/hello.py (bez nagłówka), package.json (deklaruje "license":"MIT", zależność left-pad),
+README.md (wzmiankuje "na licencji MIT" zwykłym tekstem, nie znacznikiem SPDX).
+
+=== REUSE — progresja lint: FAIL -> FAIL (inny powód) -> OK ===
+$ reuse lint                              # PRZED czymkolwiek
+* Files with license information: 0 / 3   -> "not compliant"  | exit 1
+
+$ reuse annotate -c "Danaco sp. z o.o." -l MIT -y 2026 --style python src/hello.py
+Successfully changed header of src/hello.py
+-> plik dostaje na górze:
+   # SPDX-FileCopyrightText: 2026 Danaco sp. z o.o.
+   # SPDX-License-Identifier: MIT
+
+$ reuse annotate -r -c "Danaco sp. z o.o." -l MIT -y 2026 --merge-copyrights README.md package.json
+Successfully changed header of README.md
+Successfully changed header of package.json.license      <- UWAGA: NIE package.json samo!
+-> dla JSON (brak składni komentarzy) reuse NIE modyfikuje pliku, tylko tworzy plik-siostrę
+   "package.json.license" obok, z tymi samymi znacznikami SPDX. To samo dotyczy innych formatów
+   bez komentarzy (obrazy, binaria) - zawsze sprawdź, czy dostałeś nagłówek w PLIKU czy w .license.
+
+$ reuse lint                              # PO nagłówkach, ale nadal bez LICENSES/
+* Missing licenses: MIT                   -> nadal "not compliant" | exit 1
+  (Files with license/copyright information: 3/3 - nagłówki są, ale brakuje SAMEGO TEKSTU licencji)
+
+$ reuse download MIT
+Successfully downloaded .../LICENSES/MIT.txt.
+
+$ reuse lint                              # PO pobraniu tekstu licencji
+* Missing licenses: 0, Used licenses: MIT
+Congratulations! Your project is compliant with version 3.3 of the REUSE Specification :-) | exit 0
+
+$ reuse spdx --creator-organization "Danaco" -o bom.spdx
+FileName: ./README.md          LicenseInfoInFile: MIT
+FileName: ./package.json       LicenseInfoInFile: MIT
+FileName: ./src/hello.py       ...
+(format SPDX 2.1 tag-value, gotowy do dołączenia do dostawy dla klienta)
+
+$ reuse lint-file src/hello.py
+(brak wyjścia = sukces; lint-file jest cichy, gdy plik jest zgodny - sprawdzaj kod wyjścia, nie
+ obecność tekstu)
+
+=== SCANCODE ===
+$ scancode -lc --json wynik-plik.json projekt/src/hello.py
+-> license_expression: ["mit"], copyright: ["Copyright 2026 Danaco sp. z o.o."]
+   (scancode wyciąga TEKSTOWĄ treść nagłówka SPDX dodanego przez reuse - dwa narzędzia się
+   uzupełniają: reuse PISZE deklaracje, scancode je (i wszystko inne) WYKRYWA/WERYFIKUJE)
+
+$ scancode -p --json-pp wynik-pakiet.json projekt/package.json
+-> package_data: [{type: npm, name: nexus-demo, declared_license_expression: mit}]
+
+$ scancode -lcpi --json-pp wynik-projekt.json projekt/
+9 zasobów (6 plików + 3 katalogi), 5,92 pliku/s. Wynik per plik:
+  projekt/bom.spdx          -> ['cc0-1.0']   <- PUŁAPKA: to poprawne wg specyfikacji SPDX
+    (nagłówek "DataLicense: CC0-1.0" to licencja SAMEGO DOKUMENTU SPDX, nie projektu!), ale
+    myląco wygląda jak "część projektu jest na innej licencji" w raporcie zbiorczym - zawsze
+    wyklucz LICENSES/, *.spdx, lockfile'e z interpretacji "różne licencje w jednym projekcie".
+  projekt/package.json      -> ['mit']
+  projekt/package.json.license -> ['mit']
+  projekt/README.md         -> ['mit']
+  projekt/LICENSES/MIT.txt  -> ['mit']
+  projekt/src/hello.py      -> ['mit']
+
+$ scancode -l --license-score 90 --json-pp wynik-prog.json projekt/README.md
+-> ['mit'] nawet przy progu pewności 90/100 (wysoki próg, mało fałszywych trafień) - potwierdza,
+   że dopasowanie nie jest przypadkowym "prawie pasuje", tylko pewnym rozpoznaniem tekstu README.
+
+Rozmiary wynikowe: projekt/ 36K, JSON-y scancode 4-28K każdy (zależnie od liczby plików) - lekkie,
+bez potrzeby sprzątania.

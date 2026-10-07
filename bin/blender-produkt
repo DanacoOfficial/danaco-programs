@@ -1,0 +1,5 @@
+#!/bin/sh
+# blender-produkt: Blender z 17 dodatkami do renderu produktow (Light It Up, Quick Studio Light, RollLux, Bas Relief, Decalit, turntable...).
+# Dodatki wlaczasz w skrypcie: addon_utils.enable("bl_ext.system.light_it_up") albo --addons bl_ext.system.light_it_up,bl_ext.system.turntable_camera
+export BLENDER_SYSTEM_EXTENSIONS=/danaco/programy/3d/blender-dodatki/program/extensions
+exec /danaco/programy/3d/blender/program/blender "$@"

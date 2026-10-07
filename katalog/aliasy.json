@@ -1,0 +1,3075 @@
+{
+  "opis": "Nakladki /danaco/programy/bin bez wlasnego wpisu w rejestrze: alias, wersja z numerem albo polecenie pomocnicze pakietu pozycji glownej (alias_of). Pola: $defs/alias w schemat-rejestru.json. Pozycja glowna wymienia je w polu \"aliasy\". Weryfikacja 2026-10-01.",
+  "aliasy": {
+    "aapt2": {
+      "alias_of": "adb",
+      "sciezka": "/danaco/programy/bin/aapt2",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "accelerate-config": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco/programy/bin/accelerate-config",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-estimate-memory": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco/programy/bin/accelerate-estimate-memory",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-launch": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco/programy/bin/accelerate-launch",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-merge-weights": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco/programy/bin/accelerate-merge-weights",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "afl-addseeds": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-addseeds",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-analyze": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-analyze",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-c++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-c++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-cc": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-cc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang-fast": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang-fast",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang-fast++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang-fast++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang-lto": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang-lto",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-clang-lto++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-clang-lto++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-cmin": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-cmin",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-cmin.bash": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-cmin.bash",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-cmin.py": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-cmin.py",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-g++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-g++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-g++-fast": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-g++-fast",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-gcc": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-gcc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-gcc-fast": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-gcc-fast",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-gotcpu": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-gotcpu",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-ld-lto": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-ld-lto",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-lto": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-lto",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-lto++": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-lto++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-network-client": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-network-client",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-network-server": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-network-server",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-persistent-config": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-persistent-config",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-plot": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-plot",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-showmap": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-showmap",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-system-config": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-system-config",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-tmin": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-tmin",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "afl-whatsup": {
+      "alias_of": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-whatsup",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "age-keygen": {
+      "alias_of": "age",
+      "sciezka": "/danaco/programy/bin/age-keygen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "amdgpu-arch": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/amdgpu-arch",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "amdgpu-arch-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/amdgpu-arch-21",
+      "rodzaj": "wersja"
+    },
+    "analyze-build": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/analyze-build",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "analyze-build-21": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/analyze-build-21",
+      "rodzaj": "wersja"
+    },
+    "apksigner": {
+      "alias_of": "adb",
+      "sciezka": "/danaco/programy/bin/apksigner",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "argospm": {
+      "alias_of": "argos-translate",
+      "sciezka": "/danaco/programy/bin/argospm",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "asan_symbolize": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/asan_symbolize",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "asan_symbolize-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/asan_symbolize-21",
+      "rodzaj": "wersja"
+    },
+    "aubiocut": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubiocut",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubiomfcc": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubiomfcc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubionotes": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubionotes",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubioonset": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubioonset",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubiopitch": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubiopitch",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubioquiet": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubioquiet",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "aubiotrack": {
+      "alias_of": "aubio",
+      "sciezka": "/danaco/programy/bin/aubiotrack",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "audio-separator": {
+      "alias_of": "python-dzwiek",
+      "sciezka": "/danaco/programy/bin/audio-separator",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "audiocpp-model_perf": {
+      "alias_of": "audiocpp-audiocpp_cli",
+      "sciezka": "/danaco/programy/bin/audiocpp-model_perf",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "autossh-argv0": {
+      "alias_of": "autossh",
+      "sciezka": "/danaco/programy/bin/autossh-argv0",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "avdmanager": {
+      "alias_of": "adb",
+      "sciezka": "/danaco/programy/bin/avdmanager",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "binaryen-unittests": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/binaryen-unittests",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "bugpoint": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/bugpoint",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "bugpoint-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/bugpoint-21",
+      "rodzaj": "wersja"
+    },
+    "c-index-test": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/c-index-test",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "c-index-test-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/c-index-test-21",
+      "rodzaj": "wersja"
+    },
+    "callgrind_annotate": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/callgrind_annotate",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "callgrind_control": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/callgrind_control",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "cctiff": {
+      "alias_of": "collink",
+      "sciezka": "/danaco/programy/bin/cctiff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "cg_annotate": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/cg_annotate",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "cg_diff": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/cg_diff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "cg_merge": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/cg_merge",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang++": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang++",
+      "rodzaj": "alias"
+    },
+    "clang++-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang++-21",
+      "rodzaj": "wersja"
+    },
+    "clang-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-21",
+      "rodzaj": "wersja"
+    },
+    "clang-apply-replacements": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-apply-replacements",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-apply-replacements-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-apply-replacements-21",
+      "rodzaj": "wersja"
+    },
+    "clang-change-namespace": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-change-namespace",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-change-namespace-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-change-namespace-21",
+      "rodzaj": "wersja"
+    },
+    "clang-check": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-check",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-check-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-check-21",
+      "rodzaj": "wersja"
+    },
+    "clang-cl": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-cl",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-cl-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-cl-21",
+      "rodzaj": "wersja"
+    },
+    "clang-cpp": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-cpp",
+      "rodzaj": "alias"
+    },
+    "clang-cpp-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-cpp-21",
+      "rodzaj": "wersja"
+    },
+    "clang-doc": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-doc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-doc-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-doc-21",
+      "rodzaj": "wersja"
+    },
+    "clang-extdef-mapping": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-extdef-mapping",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-extdef-mapping-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-extdef-mapping-21",
+      "rodzaj": "wersja"
+    },
+    "clang-format-21": {
+      "alias_of": "clang-format",
+      "sciezka": "/danaco/programy/bin/clang-format-21",
+      "rodzaj": "wersja"
+    },
+    "clang-format-diff": {
+      "alias_of": "clang-format",
+      "sciezka": "/danaco/programy/bin/clang-format-diff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-format-diff-21": {
+      "alias_of": "clang-format",
+      "sciezka": "/danaco/programy/bin/clang-format-diff-21",
+      "rodzaj": "wersja"
+    },
+    "clang-include-cleaner": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-include-cleaner",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-include-cleaner-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-include-cleaner-21",
+      "rodzaj": "wersja"
+    },
+    "clang-include-fixer": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-include-fixer",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-include-fixer-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-include-fixer-21",
+      "rodzaj": "wersja"
+    },
+    "clang-installapi": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-installapi",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-installapi-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-installapi-21",
+      "rodzaj": "wersja"
+    },
+    "clang-linker-wrapper": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-linker-wrapper",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-linker-wrapper-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-linker-wrapper-21",
+      "rodzaj": "wersja"
+    },
+    "clang-move": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-move",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-move-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-move-21",
+      "rodzaj": "wersja"
+    },
+    "clang-nvlink-wrapper": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-nvlink-wrapper",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-nvlink-wrapper-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-nvlink-wrapper-21",
+      "rodzaj": "wersja"
+    },
+    "clang-offload-bundler": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-offload-bundler",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-offload-bundler-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-offload-bundler-21",
+      "rodzaj": "wersja"
+    },
+    "clang-offload-packager": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-offload-packager",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-offload-packager-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-offload-packager-21",
+      "rodzaj": "wersja"
+    },
+    "clang-query": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-query",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-query-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-query-21",
+      "rodzaj": "wersja"
+    },
+    "clang-refactor": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-refactor",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-refactor-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-refactor-21",
+      "rodzaj": "wersja"
+    },
+    "clang-reorder-fields": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-reorder-fields",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-reorder-fields-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-reorder-fields-21",
+      "rodzaj": "wersja"
+    },
+    "clang-repl": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-repl",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-repl-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-repl-21",
+      "rodzaj": "wersja"
+    },
+    "clang-scan-deps": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-scan-deps",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-scan-deps-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-scan-deps-21",
+      "rodzaj": "wersja"
+    },
+    "clang-sycl-linker": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-sycl-linker",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-sycl-linker-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-sycl-linker-21",
+      "rodzaj": "wersja"
+    },
+    "clang-tblgen": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-tblgen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "clang-tblgen-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/clang-tblgen-21",
+      "rodzaj": "wersja"
+    },
+    "clang-tidy-21": {
+      "alias_of": "clang-tidy",
+      "sciezka": "/danaco/programy/bin/clang-tidy-21",
+      "rodzaj": "wersja"
+    },
+    "clang-tidy-diff-21.py": {
+      "alias_of": "clang-tidy",
+      "sciezka": "/danaco/programy/bin/clang-tidy-diff-21.py",
+      "rodzaj": "wersja"
+    },
+    "clangd-21": {
+      "alias_of": "clangd",
+      "sciezka": "/danaco/programy/bin/clangd-21",
+      "rodzaj": "wersja"
+    },
+    "colprof": {
+      "alias_of": "collink",
+      "sciezka": "/danaco/programy/bin/colprof",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "cspell-esm": {
+      "alias_of": "cspell",
+      "sciezka": "/danaco/programy/bin/cspell-esm",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-marian-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-marian-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-opennmt-py-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-opennmt-py-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-opus-mt-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-opus-mt-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-transformers-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-transformers-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "depcruise-wrap-stream-in-html": {
+      "alias_of": "depcruise",
+      "sciezka": "/danaco/programy/bin/depcruise-wrap-stream-in-html",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "dependency-cruise": {
+      "alias_of": "depcruise",
+      "sciezka": "/danaco/programy/bin/dependency-cruise",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "dependency-cruiser": {
+      "alias_of": "depcruise",
+      "sciezka": "/danaco/programy/bin/dependency-cruiser",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "diagtool": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/diagtool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "diagtool-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/diagtool-21",
+      "rodzaj": "wersja"
+    },
+    "diffusers-cli": {
+      "alias_of": "python-obrazy",
+      "sciezka": "/danaco/programy/bin/diffusers-cli",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "docling-tools": {
+      "alias_of": "docling",
+      "sciezka": "/danaco/programy/bin/docling-tools",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "docling-view": {
+      "alias_of": "docling",
+      "sciezka": "/danaco/programy/bin/docling-view",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "dsymutil": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/dsymutil",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "dsymutil-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/dsymutil-21",
+      "rodzaj": "wersja"
+    },
+    "em++": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/em++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "em-config": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/em-config",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emar": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "embuilder": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/embuilder",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emcmake": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emcmake",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emconfigure": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emconfigure",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emmake": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emmake",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emranlib": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emrun": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emrun",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emsize": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emsize",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "emstrip": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/emstrip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.bash": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.bash",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.csh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.csh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.dash": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.dash",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.fish": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.fish",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.ksh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.ksh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.mksh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.mksh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.sh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.sh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.tcsh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.tcsh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "env_parallel.zsh": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/env_parallel.zsh",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "f2py": {
+      "alias_of": "python-wiedza",
+      "sciezka": "/danaco/programy/bin/f2py",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "find-all-symbols": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/find-all-symbols",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "find-all-symbols-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/find-all-symbols-21",
+      "rodzaj": "wersja"
+    },
+    "fix_include": {
+      "alias_of": "include-what-you-use",
+      "sciezka": "/danaco/programy/bin/fix_include",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "function_grep.pl": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/function_grep.pl",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gcore": {
+      "alias_of": "gdb",
+      "sciezka": "/danaco/programy/bin/gcore",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gdb-add-index": {
+      "alias_of": "gdb",
+      "sciezka": "/danaco/programy/bin/gdb-add-index",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gdbtui": {
+      "alias_of": "gdb",
+      "sciezka": "/danaco/programy/bin/gdbtui",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gendiff": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/gendiff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "GenPat": {
+      "alias_of": "makensis",
+      "sciezka": "/danaco/programy/bin/GenPat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "genpat": {
+      "alias_of": "makensis",
+      "sciezka": "/danaco/programy/bin/genpat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "git-clang-format": {
+      "alias_of": "clang-format",
+      "sciezka": "/danaco/programy/bin/git-clang-format",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "git-clang-format-21": {
+      "alias_of": "clang-format",
+      "sciezka": "/danaco/programy/bin/git-clang-format-21",
+      "rodzaj": "wersja"
+    },
+    "globash": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/globash",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gozilla": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/gozilla",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gstack": {
+      "alias_of": "gdb",
+      "sciezka": "/danaco/programy/bin/gstack",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gtags": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/gtags",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gtags-cscope": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/gtags-cscope",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "heaptrack_print": {
+      "alias_of": "heaptrack",
+      "sciezka": "/danaco/programy/bin/heaptrack_print",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "hmaptool": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/hmaptool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "hmaptool-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/hmaptool-21",
+      "rodzaj": "wersja"
+    },
+    "htags": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/htags",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "htags-server": {
+      "alias_of": "global",
+      "sciezka": "/danaco/programy/bin/htags-server",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "hwasan_symbolize": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/hwasan_symbolize",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "hwasan_symbolize-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/hwasan_symbolize-21",
+      "rodzaj": "wersja"
+    },
+    "i686-w64-mingw32-addr2line": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-addr2line",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-ar": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-ar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-as": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-as",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-c++-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-c++-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-c++filt": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-c++filt",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-cpp": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-cpp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-cpp-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-cpp-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-dlltool": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-dlltool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-dllwrap": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-dllwrap",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-elfedit": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-elfedit",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-g++": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-g++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-g++-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-g++-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-13-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-13-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-ar": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-ar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-ar-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-ar-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-nm": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-nm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-nm-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-nm-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-ranlib": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-ranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-ranlib-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-ranlib-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcc-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcc-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcov": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcov",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcov-dump-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcov-dump-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcov-tool-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcov-tool-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gcov-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gcov-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-gprof": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-gprof",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-ld": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-ld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-ld.bfd": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-ld.bfd",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-lto-dump-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-lto-dump-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-nm": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-nm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-objcopy": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-objcopy",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-objdump": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-objdump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-ranlib": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-ranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-readelf": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-readelf",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-size": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-size",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-strings": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-strings",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-strip": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-strip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-windmc": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-windmc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "i686-w64-mingw32-windres": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/i686-w64-mingw32-windres",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "iccgamut": {
+      "alias_of": "collink",
+      "sciezka": "/danaco/programy/bin/iccgamut",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "iex": {
+      "alias_of": "elixir",
+      "sciezka": "/danaco/programy/bin/iex",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "ikhal": {
+      "alias_of": "khal",
+      "sciezka": "/danaco/programy/bin/ikhal",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "img2pdf": {
+      "alias_of": "python-druk",
+      "sciezka": "/danaco/programy/bin/img2pdf",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "intercept-build": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/intercept-build",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "intercept-build-21": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/intercept-build-21",
+      "rodzaj": "wersja"
+    },
+    "iwyu": {
+      "alias_of": "include-what-you-use",
+      "sciezka": "/danaco/programy/bin/iwyu",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "iwyu_tool": {
+      "alias_of": "include-what-you-use",
+      "sciezka": "/danaco/programy/bin/iwyu_tool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "keepassxc": {
+      "alias_of": "keepassxc-cli",
+      "sciezka": "/danaco/programy/bin/keepassxc",
+      "rodzaj": "alias"
+    },
+    "knip-bun": {
+      "alias_of": "knip",
+      "sciezka": "/danaco/programy/bin/knip-bun",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ld.lld": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/ld.lld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "ld.lld-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/ld.lld-21",
+      "rodzaj": "wersja"
+    },
+    "ld.mold": {
+      "alias_of": "mold",
+      "sciezka": "/danaco/programy/bin/ld.mold",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "ld64.lld": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/ld64.lld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "ld64.lld-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/ld64.lld-21",
+      "rodzaj": "wersja"
+    },
+    "lftpget": {
+      "alias_of": "lftp",
+      "sciezka": "/danaco/programy/bin/lftpget",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llc": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llc-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llc-21",
+      "rodzaj": "wersja"
+    },
+    "lld": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/lld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lld-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/lld-21",
+      "rodzaj": "wersja"
+    },
+    "lld-link": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/lld-link",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lld-link-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/lld-link-21",
+      "rodzaj": "wersja"
+    },
+    "lldb-21": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-21",
+      "rodzaj": "wersja"
+    },
+    "lldb-argdumper": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-argdumper",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lldb-argdumper-21": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-argdumper-21",
+      "rodzaj": "wersja"
+    },
+    "lldb-dap": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-dap",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lldb-dap-21": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-dap-21",
+      "rodzaj": "wersja"
+    },
+    "lldb-instr": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-instr",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lldb-instr-21": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-instr-21",
+      "rodzaj": "wersja"
+    },
+    "lldb-server": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-server",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lldb-server-21": {
+      "alias_of": "lldb",
+      "sciezka": "/danaco/programy/bin/lldb-server-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-addr2line": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-addr2line",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-addr2line-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-addr2line-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-ar": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-ar-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ar-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-as": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-as",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-as-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-as-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-bcanalyzer": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-bcanalyzer",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-bcanalyzer-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-bcanalyzer-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-bitcode-strip": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-bitcode-strip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-bitcode-strip-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-bitcode-strip-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-c-test": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-c-test",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-c-test-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-c-test-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cat": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cat-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cat-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cfi-verify": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cfi-verify",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cfi-verify-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cfi-verify-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cgdata": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cgdata",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cgdata-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cgdata-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-config": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-config",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-config-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-config-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cov-21": {
+      "alias_of": "llvm-cov",
+      "sciezka": "/danaco/programy/bin/llvm-cov-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cvtres": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cvtres",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cvtres-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cvtres-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cxxdump": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxdump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cxxdump-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxdump-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cxxfilt": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxfilt",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cxxfilt-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxfilt-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-cxxmap": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxmap",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-cxxmap-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-cxxmap-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-debuginfo-analyzer": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfo-analyzer",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-debuginfo-analyzer-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfo-analyzer-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-debuginfod": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfod",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-debuginfod-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfod-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-debuginfod-find": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfod-find",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-debuginfod-find-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-debuginfod-find-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-diff": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-diff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-diff-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-diff-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-dis": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dis",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-dis-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dis-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-dlltool": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dlltool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-dlltool-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dlltool-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-dwarfdump": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwarfdump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-dwarfdump-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwarfdump-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-dwarfutil": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwarfutil",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-dwarfutil-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwarfutil-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-dwp": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-dwp-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-dwp-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-exegesis": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-exegesis",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-exegesis-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-exegesis-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-extract": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-extract",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-extract-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-extract-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-gsymutil": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-gsymutil",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-gsymutil-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-gsymutil-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-ifs": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ifs",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-ifs-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ifs-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-install-name-tool": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-install-name-tool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-install-name-tool-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-install-name-tool-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-jitlink": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-jitlink",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-jitlink-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-jitlink-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-jitlink-executor": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-jitlink-executor",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-jitlink-executor-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-jitlink-executor-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-lib": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-lib-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lib-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-libtool-darwin": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-libtool-darwin",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-libtool-darwin-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-libtool-darwin-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-link": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-link",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-link-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-link-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-lipo": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lipo",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-lipo-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lipo-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-lto": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lto",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-lto-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lto-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-lto2": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lto2",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-lto2-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-lto2-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-mc": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-mc-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mc-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-mca": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mca",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-mca-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mca-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-ml": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ml",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-ml-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ml-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-ml64": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ml64",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-ml64-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ml64-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-modextract": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-modextract",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-modextract-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-modextract-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-mt": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mt",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-mt-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-mt-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-nm": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-nm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-nm-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-nm-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-objcopy": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-objcopy",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-objcopy-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-objcopy-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-objdump": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-objdump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-objdump-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-objdump-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-opt-report": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-opt-report",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-opt-report-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-opt-report-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-otool": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-otool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-otool-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-otool-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-pdbutil": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-pdbutil",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-pdbutil-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-pdbutil-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-PerfectShuffle": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-PerfectShuffle",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-PerfectShuffle-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-PerfectShuffle-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-profdata": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-profdata",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-profdata-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-profdata-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-profgen": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-profgen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-profgen-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-profgen-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-ranlib": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-ranlib-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-ranlib-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-rc": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-rc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-rc-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-rc-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-readelf": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readelf",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-readelf-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readelf-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-readobj": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readobj",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-readobj-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readobj-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-readtapi": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readtapi",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-readtapi-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-readtapi-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-reduce": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-reduce",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-reduce-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-reduce-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-remarkutil": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-remarkutil",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-remarkutil-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-remarkutil-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-rtdyld": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-rtdyld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-rtdyld-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-rtdyld-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-sim": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-sim",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-sim-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-sim-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-size": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-size",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-size-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-size-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-split": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-split",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-split-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-split-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-stress": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-stress",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-stress-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-stress-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-strings": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-strings",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-strings-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-strings-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-strip": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-strip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-strip-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-strip-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-symbolizer": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-symbolizer",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-symbolizer-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-symbolizer-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-tblgen": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-tblgen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-tblgen-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-tblgen-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-test-mustache-spec": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-test-mustache-spec",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-test-mustache-spec-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-test-mustache-spec-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-tli-checker": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-tli-checker",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-tli-checker-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-tli-checker-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-undname": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-undname",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-undname-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-undname-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-windres": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-windres",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-windres-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-windres-21",
+      "rodzaj": "wersja"
+    },
+    "llvm-xray": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-xray",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "llvm-xray-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/llvm-xray-21",
+      "rodzaj": "wersja"
+    },
+    "lsar": {
+      "alias_of": "unar",
+      "sciezka": "/danaco/programy/bin/lsar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "lspst": {
+      "alias_of": "readpst",
+      "sciezka": "/danaco/programy/bin/lspst",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "mbsync-get-cert": {
+      "alias_of": "mbsync",
+      "sciezka": "/danaco/programy/bin/mbsync-get-cert",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "mdconvert": {
+      "alias_of": "mbsync",
+      "sciezka": "/danaco/programy/bin/mdconvert",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "modularize": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/modularize",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "modularize-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/modularize-21",
+      "rodzaj": "wersja"
+    },
+    "ms_print": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/ms_print",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msibuild": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msibuild",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msidb": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msidb",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msidiff": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msidiff",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msidump": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msidump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msiexec": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/msiexec",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msiextract": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msiextract",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "msiinfo": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/msiinfo",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "niceload": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/niceload",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "nick2ldif": {
+      "alias_of": "readpst",
+      "sciezka": "/danaco/programy/bin/nick2ldif",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "notepad": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/notepad",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "notmuch-emacs-mua": {
+      "alias_of": "notmuch",
+      "sciezka": "/danaco/programy/bin/notmuch-emacs-mua",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "ntl": {
+      "alias_of": "netlify",
+      "sciezka": "/danaco/programy/bin/ntl",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "nvptx-arch": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/nvptx-arch",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "nvptx-arch-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/nvptx-arch-21",
+      "rodzaj": "wersja"
+    },
+    "obj2yaml": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/obj2yaml",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "obj2yaml-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/obj2yaml-21",
+      "rodzaj": "wersja"
+    },
+    "offload-arch": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/offload-arch",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "offload-arch-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/offload-arch-21",
+      "rodzaj": "wersja"
+    },
+    "onnxruntime_test": {
+      "alias_of": "python-wiedza",
+      "sciezka": "/danaco/programy/bin/onnxruntime_test",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "opt": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/opt",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "opt-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/opt-21",
+      "rodzaj": "wersja"
+    },
+    "pandoc-lua": {
+      "alias_of": "pandoc",
+      "sciezka": "/danaco/programy/bin/pandoc-lua",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "parcat": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/parcat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "parset": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/parset",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "parsort": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/parsort",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "phar": {
+      "alias_of": "php",
+      "sciezka": "/danaco/programy/bin/phar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "phar.phar": {
+      "alias_of": "php",
+      "sciezka": "/danaco/programy/bin/phar.phar",
+      "rodzaj": "alias"
+    },
+    "php8.5": {
+      "alias_of": "php",
+      "sciezka": "/danaco/programy/bin/php8.5",
+      "rodzaj": "wersja"
+    },
+    "piper_phonemize": {
+      "alias_of": "piper",
+      "sciezka": "/danaco/programy/bin/piper_phonemize",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "pn": {
+      "alias_of": "pnpm",
+      "sciezka": "/danaco/programy/bin/pn",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "pnx": {
+      "alias_of": "pnpm",
+      "sciezka": "/danaco/programy/bin/pnx",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "pp-trace": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/pp-trace",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "pp-trace-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/pp-trace-21",
+      "rodzaj": "wersja"
+    },
+    "pst2dii": {
+      "alias_of": "readpst",
+      "sciezka": "/danaco/programy/bin/pst2dii",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "pst2ldif": {
+      "alias_of": "readpst",
+      "sciezka": "/danaco/programy/bin/pst2ldif",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "python3.13": {
+      "alias_of": "python3",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3.13",
+      "rodzaj": "wersja",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "R": {
+      "alias_of": "Rscript",
+      "sciezka": "/danaco/programy/bin/R",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "realesrgan-ncnn-vulkan": {
+      "alias_of": "realesrgan",
+      "sciezka": "/danaco/programy/bin/realesrgan-ncnn-vulkan",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "reduce-chunk-list": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/reduce-chunk-list",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "reduce-chunk-list-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/reduce-chunk-list-21",
+      "rodzaj": "wersja"
+    },
+    "regedit": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/regedit",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "regsvr32": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/regsvr32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "remotionb": {
+      "alias_of": "remotion",
+      "sciezka": "/danaco/programy/bin/remotionb",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "rpmbuild": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmbuild",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmdb": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmdb",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmgraph": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmgraph",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmkeys": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmkeys",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmlua": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmlua",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmquery": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmquery",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmsign": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmsign",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmsort": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmsort",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmspec": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmspec",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rpmverify": {
+      "alias_of": "rpm",
+      "sciezka": "/danaco/programy/bin/rpmverify",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rr-collect-symbols": {
+      "alias_of": "rr",
+      "sciezka": "/danaco/programy/bin/rr-collect-symbols",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rscreen": {
+      "alias_of": "autossh",
+      "sciezka": "/danaco/programy/bin/rscreen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "rtmux": {
+      "alias_of": "autossh",
+      "sciezka": "/danaco/programy/bin/rtmux",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "run-clang-tidy": {
+      "alias_of": "clang-tidy",
+      "sciezka": "/danaco/programy/bin/run-clang-tidy",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "run-clang-tidy-21": {
+      "alias_of": "clang-tidy",
+      "sciezka": "/danaco/programy/bin/run-clang-tidy-21",
+      "rodzaj": "wersja"
+    },
+    "run-clang-tidy-21.py": {
+      "alias_of": "clang-tidy",
+      "sciezka": "/danaco/programy/bin/run-clang-tidy-21.py",
+      "rodzaj": "wersja"
+    },
+    "ruscreen": {
+      "alias_of": "autossh",
+      "sciezka": "/danaco/programy/bin/ruscreen",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "sancov": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/sancov",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "sancov-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/sancov-21",
+      "rodzaj": "wersja"
+    },
+    "sanstats": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/sanstats",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "sanstats-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/sanstats-21",
+      "rodzaj": "wersja"
+    },
+    "scan-build-21": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/scan-build-21",
+      "rodzaj": "wersja"
+    },
+    "scan-build-py": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/scan-build-py",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "scan-build-py-21": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/scan-build-py-21",
+      "rodzaj": "wersja"
+    },
+    "scan-view": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/scan-view",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "scan-view-21": {
+      "alias_of": "scan-build",
+      "sciezka": "/danaco/programy/bin/scan-view-21",
+      "rodzaj": "wersja"
+    },
+    "sdkmanager": {
+      "alias_of": "adb",
+      "sciezka": "/danaco/programy/bin/sdkmanager",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "SDK nalezy do root: lista i instalacja pakietow tylko przez sudo (Android CLI zapisuje indeks w SDK)."
+    },
+    "sem": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/sem",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "signal-rr-recording": {
+      "alias_of": "rr",
+      "sciezka": "/danaco/programy/bin/signal-rr-recording",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "smokehouse": {
+      "alias_of": "lighthouse",
+      "sciezka": "/danaco/programy/bin/smokehouse",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "soffice": {
+      "alias_of": "libreoffice",
+      "sciezka": "/danaco/programy/bin/soffice",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "sourcekit-lsp": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/sourcekit-lsp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "spectest-interp": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/spectest-interp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "sql": {
+      "alias_of": "parallel",
+      "sciezka": "/danaco/programy/bin/sql",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "srt-deduplicate": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-deduplicate",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-fixed-timeshift": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-fixed-timeshift",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-linear-timeshift": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-linear-timeshift",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-lines-matching": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-lines-matching",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-mux": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-mux",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-normalise": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-normalise",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-play": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-play",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "srt-process": {
+      "alias_of": "srt",
+      "sciezka": "/danaco/programy/bin/srt-process",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "stable-audio": {
+      "alias_of": "python-stable-audio",
+      "sciezka": "/danaco/programy/bin/stable-audio",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "swift-build": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/swift-build",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "swift-package": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/swift-package",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "swift-run": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/swift-run",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "swift-test": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/swift-test",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "swiftc": {
+      "alias_of": "swift",
+      "sciezka": "/danaco/programy/bin/swiftc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "testssl": {
+      "alias_of": "testssl.sh",
+      "sciezka": "/danaco/programy/bin/testssl",
+      "rodzaj": "alias"
+    },
+    "tile-join": {
+      "alias_of": "tippecanoe",
+      "sciezka": "/danaco/programy/bin/tile-join",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "tippecanoe-decode": {
+      "alias_of": "tippecanoe",
+      "sciezka": "/danaco/programy/bin/tippecanoe-decode",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "tippecanoe-enumerate": {
+      "alias_of": "tippecanoe",
+      "sciezka": "/danaco/programy/bin/tippecanoe-enumerate",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "tippecanoe-json-tool": {
+      "alias_of": "tippecanoe",
+      "sciezka": "/danaco/programy/bin/tippecanoe-json-tool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "tippecanoe-overzoom": {
+      "alias_of": "tippecanoe",
+      "sciezka": "/danaco/programy/bin/tippecanoe-overzoom",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "torchrun": {
+      "alias_of": "python-wiedza",
+      "sciezka": "/danaco/programy/bin/torchrun",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ttfautohintGUI": {
+      "alias_of": "ttfautohint",
+      "sciezka": "/danaco/programy/bin/ttfautohintGUI",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "valgrind-di-server": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/valgrind-di-server",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "valgrind-listener": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/valgrind-listener",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "valgrind.bin": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/valgrind.bin",
+      "rodzaj": "alias"
+    },
+    "vc": {
+      "alias_of": "vercel",
+      "sciezka": "/danaco/programy/bin/vc",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "verify-uselistorder": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/verify-uselistorder",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "verify-uselistorder-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/verify-uselistorder-21",
+      "rodzaj": "wersja"
+    },
+    "vgdb": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/vgdb",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "vgstack": {
+      "alias_of": "valgrind",
+      "sciezka": "/danaco/programy/bin/vgstack",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-as": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-as",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-ctor-eval": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-ctor-eval",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-dis": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-dis",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-emscripten-finalize": {
+      "alias_of": "emcc",
+      "sciezka": "/danaco/programy/bin/wasm-emscripten-finalize",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-fuzz-lattices": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-fuzz-lattices",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-fuzz-types": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-fuzz-types",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-interp": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm-interp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-ld": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/wasm-ld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-ld-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/wasm-ld-21",
+      "rodzaj": "wersja"
+    },
+    "wasm-merge": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-merge",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-metadce": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-metadce",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-reduce": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-reduce",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-shell": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-shell",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-split": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm-split",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-stats": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm-stats",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-strip": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm-strip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm-validate": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm-validate",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm2c": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm2c",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm2js": {
+      "alias_of": "wasm-opt",
+      "sciezka": "/danaco/programy/bin/wasm2js",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wasm2wat": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wasm2wat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wast2json": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wast2json",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wat-desugar": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wat-desugar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wat2wasm": {
+      "alias_of": "wasm-objdump",
+      "sciezka": "/danaco/programy/bin/wat2wasm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "widl": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/widl",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wine64": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wine64",
+      "rodzaj": "alias"
+    },
+    "wineboot": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wineboot",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winebuild": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winebuild",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winecfg": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winecfg",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wineconsole": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wineconsole",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winecpp": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winecpp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winedbg": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winedbg",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winedump": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winedump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winefile": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winefile",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wineg++": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wineg++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winegcc": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winegcc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winemaker": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winemaker",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winemine": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winemine",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "winepath": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/winepath",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wineserver": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wineserver",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wixl-heat": {
+      "alias_of": "wixl",
+      "sciezka": "/danaco/programy/bin/wixl-heat",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wmc": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wmc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "wp-playground-cli": {
+      "alias_of": "wp-playground",
+      "sciezka": "/danaco/programy/bin/wp-playground-cli",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "wrangler2": {
+      "alias_of": "wrangler",
+      "sciezka": "/danaco/programy/bin/wrangler2",
+      "rodzaj": "alias",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "wrc": {
+      "alias_of": "wine",
+      "sciezka": "/danaco/programy/bin/wrc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-addr2line": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-addr2line",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-ar": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-ar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-as": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-as",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-c++-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-c++-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-c++filt": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-c++filt",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-cpp": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-cpp",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-cpp-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-cpp-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-dlltool": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-dlltool",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-dllwrap": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-dllwrap",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-elfedit": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-elfedit",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-g++": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-g++",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-g++-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-g++-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-13-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-13-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-ar": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-ar",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-ar-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-ar-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-nm": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-nm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-nm-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-nm-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-ranlib": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-ranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-ranlib-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-ranlib-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcc-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcc-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcov": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcov",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcov-dump-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcov-dump-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcov-tool-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcov-tool-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gcov-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gcov-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-gprof": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-gprof",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-ld": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-ld",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-ld.bfd": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-ld.bfd",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-lto-dump-win32": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-lto-dump-win32",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-nm": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-nm",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-objcopy": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-objcopy",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-objdump": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-objdump",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-ranlib": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-ranlib",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-readelf": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-readelf",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-size": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-size",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-strings": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-strings",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-strip": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-strip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-windmc": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-windmc",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "x86_64-w64-mingw32-windres": {
+      "alias_of": "x86_64-w64-mingw32-gcc",
+      "sciezka": "/danaco/programy/bin/x86_64-w64-mingw32-windres",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "xicclu": {
+      "alias_of": "collink",
+      "sciezka": "/danaco/programy/bin/xicclu",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "xmlcatalog": {
+      "alias_of": "xmllint",
+      "sciezka": "/danaco/programy/bin/xmlcatalog",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "yaml2obj": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/yaml2obj",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "yaml2obj-21": {
+      "alias_of": "clang",
+      "sciezka": "/danaco/programy/bin/yaml2obj-21",
+      "rodzaj": "wersja"
+    },
+    "zbarcam": {
+      "alias_of": "zbarimg",
+      "sciezka": "/danaco/programy/bin/zbarcam",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "zipalign": {
+      "alias_of": "adb",
+      "sciezka": "/danaco/programy/bin/zipalign",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "zopfli": {
+      "alias_of": "zopflipng",
+      "sciezka": "/danaco/programy/bin/zopfli",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "danaco-searxng": {
+      "alias_of": "danaco-szukaj",
+      "sciezka": "/danaco/programy/bin/danaco-searxng",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "searxng",
+      "uwaga": "zarządza lokalną instancją SearXNG (start/stop/status/restart)"
+    },
+    "pandoc-server": {
+      "alias_of": "pandoc",
+      "sciezka": "/danaco/programy/bin/pandoc-server",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
+    "jrunscript": {
+      "alias_of": "java",
+      "sciezka": "/danaco/programy/bin/jrunscript",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
+    "ct2-fairseq-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-fairseq-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
+    "ct2-openai-gpt2-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-openai-gpt2-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
+    "ct2-opennmt-tf-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco/programy/bin/ct2-opennmt-tf-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    }
+  }
+}

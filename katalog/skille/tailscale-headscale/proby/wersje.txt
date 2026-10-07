@@ -1,0 +1,16 @@
+### wersje
+headscale version v0.29.4
+commit: 8106636c7f8d0cf8c9d4fb0beae94415069b768b
+build time: 2026-09-23T19:19:22Z
+built with: go1.26.5 linux/amd64
+
+1.102.4
+  tailscale commit: 3caf7d9e7dcaba589cfc58beda596929733e4fea
+  long version: 1.102.4-t3caf7d9e7-g084ee3b64
+  other commit: 084ee3b64537a1276e56fc38cdf0a711da9f4936
+  go version: go1.26.6 (tailscale/go 7275f792d4)
+1.102.4
+  tailscale commit: 3caf7d9e7dcaba589cfc58beda596929733e4fea
+  long version: 1.102.4-t3caf7d9e7-g084ee3b64
+  other commit: 084ee3b64537a1276e56fc38cdf0a711da9f4936
+  go version: go1.26.6 (tailscale/go 7275f792d4)

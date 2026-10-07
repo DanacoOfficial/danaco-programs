@@ -1,0 +1,7 @@
+id: py-porownanie-z-none
+valid:
+  - "if x is None: pass"
+  - "if x == 0: pass"
+invalid:
+  - "if x == None: pass"
+  - "ok = [v for v in l if v == None]"

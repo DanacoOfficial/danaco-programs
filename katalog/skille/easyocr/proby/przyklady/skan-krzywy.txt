@@ -1,0 +1,6 @@
+Faktura nr
+FV/2026/09/123
+Sprzedawca: Danaco Sp. z 0.0.
+NIP:
+123-456-78-90
+Kwota: 1 234,56 2ł

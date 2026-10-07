@@ -1,0 +1,18 @@
+id: nexus-env-exposure
+info:
+  name: Odsloniety plik .env
+  author: danaco
+  severity: critical
+  description: Wykrywa publicznie dostepny plik .env z sekretami
+  tags: nexus,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD"
+          - "APP_KEY"
+        condition: and

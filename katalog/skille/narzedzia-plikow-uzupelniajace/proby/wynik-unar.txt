@@ -1,0 +1,176 @@
+== 1. unar --version / lsar --version ==
+v1.10.8
+v1.10.8
+== 2. utworzenie archiwum ZIP z polskimi znakami w nazwach (do testu odczytu) ==
+-rw-rw-r-- 1 admin admin 735 Sep 28 13:36 test-pl.zip
+== 3. lsar - podglad zawartosci BEZ rozpakowania ==
+test-pl.zip: 2026-09-28 13:36:06.851 lsar[2739615:2739615] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+Zip
+Faktury/
+Faktury/faktura-żółć.txt
+dane-księgowość.txt
+raport-kwiecień.txt
+== 4. unar - rozpakowanie z zachowaniem polskich znakow w nazwach ==
+test-pl.zip: 2026-09-28 13:36:06.872 unar[2739617:2739617] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+Zip
+  Faktury/  (dir)... OK.
+  Faktury/faktura-żółć.txt  (13 B)... OK.
+  dane-księgowość.txt  (15 B)... OK.
+  raport-kwiecień.txt  (17 B)... OK.
+Successfully extracted to "wynik1/test-pl".
+wynik1/test-pl/Faktury/faktura-żółć.txt
+wynik1/test-pl/dane-księgowość.txt
+wynik1/test-pl/raport-kwiecień.txt
+== 5. rozpakowanie z podaniem jawnego kodowania wyjsciowego ==
+test-pl.zip: 2026-09-28 13:36:06.894 unar[2739620:2739620] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+Zip
+  Faktury/  (dir)... OK.
+  Faktury/faktura-żółć.txt  (13 B)... OK.
+  dane-księgowość.txt  (15 B)... OK.
+  raport-kwiecień.txt  (17 B)... OK.
+Successfully extracted to "wynik2/test-pl".
+wynik2/test-pl/Faktury/faktura-żółć.txt
+wynik2/test-pl/dane-księgowość.txt
+wynik2/test-pl/raport-kwiecień.txt
+== 6. lsar w formacie JSON (do przetwarzania programowego) ==
+2026-09-28 13:36:06.911 lsar[2739622:2739622] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+{
+  "lsarFormatVersion": 2,
+  "lsarContents": [
+    {
+      "ZipLocalDate": 1564241027,
+      "XADIndex": 0,
+      "XADLastModificationDate": "2026-09-28 13:36:06 +0000",
+      "ZipCompressionMethod": 0,
+      "XADPosixUser": 1001,
+      "XADFileSize": 0,
+      "ZipOS": 3,
+      "XADFileName": "Faktury",
+      "XADDataLength": 0,
+      "XADPosixPermissions": 16893,
+      "XADPosixGroup": 1001,
+      "ZipExtractVersion": 10,
+      "XADIsDirectory": 1,
+      "XADDataOffset": 66,
+      "ZipCRC32": 0,
+== 7. proba na archiwum RAR jesli dostepne narzedzie do utworzenia - sprawdzmy czy jest 'rar' ==
+== 7b. sprawdzenie czy unar obsluguje tez zwykle .7z/.tar.gz jako fallback ==
+test.tar.gz: Tar in Gzip
+  zrodlo/  (dir)... OK.
+  zrodlo/Faktury/  (dir)... OK.
+  zrodlo/Faktury/faktura-żółć.txt  (13 B)... OK.
+  zrodlo/dane-księgowość.txt  (15 B)... OK.
+  zrodlo/raport-kwiecień.txt  (17 B)... 2026-09-28 13:36:06.928 unar[2739628:2739628] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+OK.
+Successfully extracted to "wynik3/zrodlo".
+wynik3/zrodlo/Faktury/faktura-żółć.txt
+wynik3/zrodlo/dane-księgowość.txt
+wynik3/zrodlo/raport-kwiecień.txt
+== 8. obsluga hasel - proba na zaszyfrowanym zip ==
+test-haslo.zip: 2026-09-28 13:36:06.951 unar[2739631:2739631] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+Zip
+  zrodlo/  (dir)... OK.
+  zrodlo/Faktury/  (dir)... OK.
+  zrodlo/Faktury/faktura-żółć.txt  (13 B)... This archive requires a password to unpack. Use the -p option to provide one.
+---z haslem---
+test-haslo.zip: 2026-09-28 13:36:06.970 unar[2739632:2739632] File NSDictionary.m: 671. In -[NSDictionary initWithContentsOfFile:] Contents of file '/usr/lib/x86_64-linux-gnu/GNUstep/Libraries/gnustep-base/Versions/1.31/Resources/Languages/Polish' does not contain a dictionary
+Zip
+  zrodlo/  (dir)... OK.
+  zrodlo/Faktury/  (dir)... OK.
+  zrodlo/Faktury/faktura-żółć.txt  (13 B)... OK.
+  zrodlo/dane-księgowość.txt  (15 B)... OK.
+  zrodlo/raport-kwiecień.txt  (17 B)... OK.
+Successfully extracted to "wynik4b/zrodlo".
+wynik4b/zrodlo/Faktury/faktura-żółć.txt
+wynik4b/zrodlo/dane-księgowość.txt
+wynik4b/zrodlo/raport-kwiecień.txt
+== b3sum --help pelny (tryby keyed/derive) ==
+Usage: b3sum [OPTIONS] [FILE]...
+
+Arguments:
+  [FILE]...
+          Files to hash, or checkfiles to check
+          
+          When no file is given, or when - is given, read standard input.
+
+Options:
+      --keyed
+          Use the keyed mode, reading the 32-byte key from stdin
+
+      --derive-key <CONTEXT>
+          Use the key derivation mode, with the given context string
+          
+          Cannot be used with --keyed.
+
+  -l, --length <LEN>
+          The number of output bytes, before hex encoding
+          
+          [default: 32]
+
+      --seek <SEEK>
+          The starting output byte offset, before hex encoding
+          
+          [default: 0]
+
+      --num-threads <NUM>
+          The maximum number of threads to use
+          
+          By default, this is the number of logical cores. If this flag is omitted, or if its value
+          is 0, RAYON_NUM_THREADS is also respected.
+
+      --no-mmap
+          Disable memory mapping
+          
+          Currently this also disables multithreading.
+
+      --no-names
+          Omit filenames in the output
+
+      --raw
+          Write raw output bytes to stdout, rather than hex
+          
+          --no-names is implied. In this case, only a single input is allowed.
+
+      --tag
+          Output BSD-style checksums: BLAKE3 ([FILE]) = [HASH]
+
+  -c, --check
+          Read BLAKE3 sums from the [FILE]s and check them
+
+      --quiet
+          Skip printing OK for each checked file
+          
+          Must be used with --check.
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+== proba na uszkodzonym/nieistniejacym pliku ==
+b3sum: nieistniejacy-plik.xyz: No such file or directory (os error 2)
+exit: 1
+== unar na uszkodzonym archiwum ==
+zepsute.zip: Couldn't recognize the archive format.
+exit: 1
+== lista formatow obslugiwanych przez unar (z --help) ==
+unar v1.10.8, a tool for extracting the contents of archive files.
+Usage: unar [options] archive [files ...]
+
+Available options:
+-output-directory (-o) <string>    The directory to write the contents of the archive to. Defaults to the current directory. If set to a single dash (-), no files will be created, and all data will be output to stdout.
+-force-overwrite (-f)              Always overwrite files when a file to be unpacked already exists on disk. By default, the program asks the user if possible, otherwise skips the file.
+-force-rename (-r)                 Always rename files when a file to be unpacked already exists on disk.
+-force-skip (-s)                   Always skip files when a file to be unpacked already exists on disk.
+-force-directory (-d)              Always create a containing directory for the contents of the unpacked archive. By default, a directory is created if there is more than one top-level file or folder.
+-no-directory (-D)                 Never create a containing directory for the contents of the unpacked archive.
+-password (-p) <string>            The password to use for decrypting protected archives.
+-encoding (-e) <encoding name>     The encoding to use for filenames in the archive, when it is not known. If not specified, the program attempts to auto-detect the encoding used. Use "help" or "list" as the argument to give a listing of all supported encodings.
+-password-encoding (-E) <name>     The encoding to use for the password for the archive, when it is not known. If not specified, then either the encoding given by the -encoding option or the auto-detected encoding is used.
+-indexes (-i)                      Instead of specifying the files to unpack as filenames or wildcard patterns, specify them as indexes, as output by lsar.
+-no-recursion (-nr)                Do not attempt to extract archives contained in other archives. For instance, when unpacking a .tar.gz file, only unpack the .gz file and not its contents.
+-copy-time (-t)                    Copy the file modification time from the archive file to the containing directory, if one is created.
+-forks (-k) <visible|hidden|skip>  How to handle Mac OS resource forks. "visible" creates AppleDouble files with the extension ".rsrc", "hidden" creates AppleDouble files with the prefix "._", and "skip" discards all resource forks. Defaults to "visible".
+-quiet (-q)                        Run in quiet mode.
+-version (-v)                      Print version and exit.
+-help (-h)                         Display this information.

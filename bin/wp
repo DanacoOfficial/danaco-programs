@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: wp
+exec /usr/bin/php8.5 /danaco/programy/web/wp-cli/program/wp-cli.phar "$@"

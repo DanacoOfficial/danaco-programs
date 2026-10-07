@@ -1,0 +1,3 @@
+#!/bin/sh
+# caesiumclt: wsadowa kompresja JPEG/PNG/WebP/TIFF do jakosci albo docelowego rozmiaru pliku, z zachowaniem EXIF i katalogow.
+exec /danaco/programy/grafika/caesium/program/caesiumclt "$@"

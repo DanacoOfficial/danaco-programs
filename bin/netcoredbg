@@ -1,0 +1,3 @@
+#!/bin/sh
+# netcoredbg: debuger .NET (cli, MI, DAP).
+exec /danaco/programy/kod/netcoredbg/program/netcoredbg/netcoredbg "$@"

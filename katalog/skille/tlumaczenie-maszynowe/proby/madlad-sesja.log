@@ -1,0 +1,57 @@
++ D=/danaco/uzytkownik/admin/tmp/skille-proby/tlumaczenie-maszynowe
++ mkdir -p /danaco/uzytkownik/admin/tmp/skille-proby/tlumaczenie-maszynowe
++ cd /danaco/uzytkownik/admin/tmp/skille-proby/tlumaczenie-maszynowe
++ echo '=== liczba jezykow docelowych obslugiwanych (<2xx> w slowniku) ==='
+=== liczba jezykow docelowych obslugiwanych (<2xx> w slowniku) ===
++ python3 -c $'\nimport json\nd = json.load(open(\'/danaco/programy/modele/dokumenty/madlad400-3b-mt-ct2-int8/shared_vocabulary.json\'))\ntokens = d if isinstance(d, list) else list(d.keys())\nlangs = sorted(set(t[2:-1] for t in tokens if t.startswith(\'<2\') and t.endswith(\'>\')))\nprint(\'liczba tokenow <2xx>:\', len(langs))\nprint(langs[:40])\nprint(\'pl\' in langs, \'en\' in langs, \'uk\' in langs, \'de\' in langs)\n'
+liczba tokenow <2xx>: 493
+['', 'Arab', 'Armn', 'Beng', 'CA', 'Cans', 'Cher', 'Cyrl', 'Deva', 'Ethi', 'Geor', 'Grek', 'Gujr', 'Guru', 'Hans', 'Hant', 'Hebr', 'IR', 'Jpan', 'Khmr', 'Knda', 'Kore', 'Latn', 'Mlym', 'Mymr', 'NL', 'Orya', 'RU', 'Taml', 'Telu', 'Tfng', 'Thaa', 'Thai', 'Tibt', 'ZW', 'abt', 'ace', 'ace_Arab', 'acf', 'ada']
+True True True True
+=== 1) EN -> PL, krotkie zdanie, ustawienia domyslne ===
++ echo '=== 1) EN -> PL, krotkie zdanie, ustawienia domyslne ==='
++ TIMEFORMAT='czas: %R s (user %U, sys %S)'
++ echo 'Please send the updated invoice today.'
++ madlad --na pl
+Prosimy o przesłanie zaktualizowanej faktury jeszcze dziś.
+=== 2) PL -> EN, krotkie zdanie ===
+czas: 3,153 s (user 22,142, sys 1,593)
++ echo '=== 2) PL -> EN, krotkie zdanie ==='
++ echo 'Prosimy o pilny kontakt w sprawie zamowienia.'
++ madlad --na en
+Please contact us urgently regarding your order.
+czas: 1,822 s (user 10,959, sys 0,872)
+=== 3) wiele linii naraz (partia), EN -> PL ===
++ echo '=== 3) wiele linii naraz (partia), EN -> PL ==='
++ cat
++ madlad --na pl --plik partia-en.txt
+Prosimy o przesłanie zaktualizowanej faktury jeszcze dziś.
+Nasz zespół wsparcia skontaktuje się z Tobą jutro. Nasz zespół wsparcia skontaktuje się z Tobą jutro.
+Dostawa zaplanowana jest na przyszły poniedziałek. Dostawa zaplanowana jest na przyszły poniedziałek.
+czas: 3,395 s (user 35,476, sys 1,449)
+=== 4) rzadszy jezyk docelowy (uk) ===
++ echo '=== 4) rzadszy jezyk docelowy (uk) ==='
++ echo 'Please confirm the delivery address.'
++ madlad --na uk
+Будь ласка, підтвердіть адресу доставки. Будь ласка, підтвердіть адресу доставки.
+=== 5) beam=1 (szybciej, nizsza jakosc) na tej samej partii ===
+czas: 2,728 s (user 24,048, sys 1,036)
++ echo '=== 5) beam=1 (szybciej, nizsza jakosc) na tej samej partii ==='
++ madlad --na pl --plik partia-en.txt --wiazka 1
+Proszę przesłać zaktualizowaną fakturę jeszcze dziś. Aktualizacja faktury
+Nasz zespół wsparcia skontaktuje się z Tobą jutro. Nasz zespół wsparcia skontaktuje się z Tobą jutro.
+Dostawa planowana jest na przyszły poniedziałek. Dostawa zaplanowana jest na przyszły poniedziałek.
+czas: 2,:00 s (user 29,218, sys 1,052)
+=== 6) zly/niedorzeczny kod jezyka ===
++ echo '=== 6) zly/niedorzeczny kod jezyka ==='
++ echo test
++ madlad --na nieistniejacyjezyk
++ tail -5
+<nieistniejaciizyk> test> <nieistniejaciizyk> test> <nieistniejaciizyk> test>
+exit=0
++ echo exit=0
++ du -sh /danaco/uzytkownik/admin/tmp/skille-proby/tlumaczenie-maszynowe
+40K	/danaco/uzytkownik/admin/tmp/skille-proby/tlumaczenie-maszynowe
++ free -h
++ head -2
+               razem       użyte       wolne    dzielone   buf/cache    dostępne
+Pamięć:        125Gi        11Gi        17Gi       404Mi        98Gi       113Gi

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wyszukiwanie wolnych materialow: Openverse (audio, obrazy), NASA, Jamendo (klucz).
+exec /danaco/programy/zasoby/stock-api/program/stock-szukaj "$@"

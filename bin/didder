@@ -1,0 +1,3 @@
+#!/bin/sh
+# didder: dithering obrazow (Floyd-Steinberg, Atkinson, Bayer...) z wlasna paleta - styl druku i risografii.
+exec /danaco/programy/grafika/didder/program/didder "$@"

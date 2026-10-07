@@ -1,0 +1,3 @@
+#!/bin/sh
+# gltf-waliduj: walidacja glTF 2.0 / GLB wzgledem specyfikacji Khronos (gltf-validator); kod 1 przy bledach.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/3d/model-viewer/program/gltf-waliduj.mjs "$@"

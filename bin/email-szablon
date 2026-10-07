@@ -1,0 +1,4 @@
+#!/bin/sh
+# email-szablon: katalog szablonow e-mail (MJML, HTML, Inky, React Email) i kompilacja MJML -> HTML - zasoby/web/szablony-email
+TU=$(dirname "$(readlink -f "$0")")
+exec /danaco/programy/kod/node/bin/node "$TU/../zasoby/web/szablony-email/email-szablon.mjs" "$@"

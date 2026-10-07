@@ -1,0 +1,3 @@
+#!/bin/sh
+# pyinstaller: pakuje program Pythona w jeden plik wykonywalny (--onefile).
+exec /danaco/programy/kod/python-aplikacje/srodowisko/bin/pyinstaller "$@"

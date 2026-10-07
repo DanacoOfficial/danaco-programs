@@ -1,0 +1,73 @@
+# Triage trafień, wyciszanie, tryb PR, CI
+
+Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/bramka-sast.sh`, `examples/01` i `examples/02`).
+
+## 1. Dobór reguł – mniej szumu, te same znaleziska
+
+| Zestaw | Aplikacja Flask + JS z przykładu 01 | Czas |
+|---|---|---|
+| cały `python` + cały `javascript` + `generic/secrets` | 29 trafień; m.in. reguły **Django i SQLAlchemy** na kodzie Flask (duplikaty) | 10,4 s |
+| `python/lang,flask,requests` + `javascript/lang,browser` + `generic/secrets` | 24 trafienia w 13 miejscach, te same podatności | 7,2 s |
+| `bramka-sast.sh` (wykrywa języki/frameworki + reguły Danaco) | 27 trafień w **14 miejscach** (+ sekret `app.secret_key` z reguły własnej) | 7,2 s |
+
+Zasada: język (`<język>/lang`) + wykryte frameworki + `generic/secrets` + reguły własne. Nie cały
+rejestr – reguły innych frameworków dublują i mylą.
+
+## 2. Triage – jak czytać i porządkować
+
+1. **Scal miejsca.** Kilka reguł w tej samej linii to jedna usterka (SQL: `formatted-sql-query`,
+   `tainted-sql-string`, `danaco-sql-z-danych-zadania`) – `bramka-sast.sh` scala je w jeden wiersz.
+2. **Waga i pewność.** `severity` + `metadata.confidence/likelihood/impact`; reguły `audit` (szerokie,
+   np. `dangerous-subprocess-use-audit`) wymagają oceny kontekstu, reguły `vuln`/taint – zwykle
+   prawdziwe.
+3. **Sprawdź przepływ:** skąd dane (żądanie? konfiguracja? stała?), dokąd (SQL, powłoka, HTML, plik,
+   deserializacja), czy po drodze jest walidacja.
+4. **Klasyfikuj:** prawdziwe → poprawka; fałszywe → `nosemgrep` z uzasadnieniem albo poprawka reguły
+   własnej (+ przypadek `ok` w teście); „akceptowane ryzyko” → decyzja z datą przeglądu.
+5. **Poprawka usuwa przyczynę, nie objaw:** `shell=False` przy wciąż sklejanym poleceniu to nadal błąd
+   (przykład autopoprawki w `srodowisko-opcje-przepisy.md`); docelowo lista argumentów + lista dozwolonych wartości.
+
+## 3. Wyciszanie `nosemgrep`
+
+```python
+dalej = request.args.get("dalej", "")  # nosemgrep: python.flask.security.open-redirect
+```
+- Komentarz musi być w linii, w której **zaczyna się dopasowanie** (`start.line` w JSON), nie w linii
+  „winnej” wizualnie: reguła open-redirect zaczyna się przy odczycie parametru (linia 49), a nie przy
+  `redirect()` (linia 53) – komentarz przy `redirect()` nie działa (sprawdzone).
+- Identyfikator: działa pełny (`danaco.programy.bezpieczenstwo.semgrep.reguly.python.flask.security.open-redirect`),
+  sufiks (`python.flask.security.open-redirect`) i krótki (`open-redirect`); używaj sufiksu – czytelny
+  i jednoznaczny. Goły `# nosemgrep` wycisza wszystkie reguły w linii.
+- Uzasadnienie: w linii powyżej albo po identyfikatorze (`# nosemgrep: python.flask.security.open-redirect -- tylko ścieżki lokalne` – działa, sprawdzone).
+- Nie wyciszaj reguły, którą da się spełnić prostą zmianą (np. `render_template` z pliku zamiast
+  `render_template_string` usunął ostrzeżenie SSTI bez wyciszania).
+
+## 4. Tryb PR – tylko nowe trafienia
+
+```bash
+scripts/bramka-sast.sh . --baseline origin/main      # semgrep scan --baseline-commit origin/main …
+```
+Sprawdzone: stary kod z 15 miejscami problemów + nowy endpoint z SQL injection → `--baseline HEAD~1`
+zgłosił **tylko 1 miejsce** (nowe), pełny skan – 15. Wymaga repozytorium git i zatwierdzonej bazy.
+Dług w starym kodzie prowadź osobno (pełny skan cykliczny, zadania naprawcze), żeby nie blokował PR.
+
+## 5. CI i raporty
+
+```bash
+scripts/bramka-sast.sh . --blokuj ERROR --sarif "$PWD/semgrep.sarif"   # kod 1 przy ERROR; SARIF 2.1.0 (27 wyników w próbie)
+semgrep scan … --error            # semgrep sam zwraca 1 przy dowolnym trafieniu (bez --error kod 0 mimo trafień!)
+semgrep scan … --severity ERROR   # tylko reguły o wadze ERROR
+```
+- Bez `--error` `semgrep scan` kończy się kodem **0** nawet przy 29 trafieniach (sprawdzone) – bramkę
+  buduj na `--error` albo na analizie JSON (jak `bramka-sast.sh`).
+- SARIF – do zakładki „Security” GitHub/GitLab; JSON – do własnych raportów (`results[].check_id`,
+  `.start.line`, `.extra.severity`, `.extra.metadata.cwe`).
+- Kolejność bramek bezpieczeństwa: `gitleaks` (historia) → **semgrep** (kod) → `osv-scanner`/`trivy`
+  (zależności, obrazy) → `zap` (działająca aplikacja).
+
+## 6. Wydajność na dużym repo
+
+- `--jobs 4` na Nexusie (domyślnie wszystkie rdzenie: user 1 min 43 s przy 10 s czasu ściennego).
+- `--exclude node_modules --exclude .venv --exclude dist --exclude vendor` (bramka robi to sama).
+- `--timeout 30` na regułę/plik – chroni przed patologicznymi plikami (wygenerowane, zminifikowane).
+- Tryb PR (`--baseline`) skraca czas o tyle, ile plików się nie zmieniło.

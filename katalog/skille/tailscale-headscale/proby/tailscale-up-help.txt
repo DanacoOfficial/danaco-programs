@@ -1,0 +1,40 @@
+Connect to Tailscale, logging in if needed
+
+USAGE
+  tailscale up [flags]
+
+"tailscale up" connects this machine to your Tailscale network,
+triggering authentication if necessary.
+
+With no flags, "tailscale up" brings the network online without
+changing any settings. (That is, it's the opposite of "tailscale
+down").
+
+If flags are specified, the flags must be the complete set of desired
+settings. An error is returned if any setting would be changed as a
+result of an unspecified flag's default value, unless the --reset flag
+is also used. (The flags --auth-key, --force-reauth, and --qr are not
+considered settings that need to be re-specified when modifying
+settings.)
+
+FLAGS
+  --accept-dns, --accept-dns=false
+    	accept DNS configuration from the admin panel (default true)
+  --accept-risk value
+    	accept risk and skip confirmation for risk types: lose-ssh,mac-app-connector,all
+  --accept-routes, --accept-routes=false
+    	accept routes advertised by other Tailscale nodes (default false)
+  --advertise-connector, --advertise-connector=false
+    	advertise this node as an app connector (default false)
+  --advertise-exit-node, --advertise-exit-node=false
+    	offer to be an exit node for internet traffic for the tailnet (default false)
+  --advertise-routes value
+    	routes to advertise to other nodes (comma-separated, e.g. "10.0.0.0/8,192.168.0.0/24") or empty string to not advertise routes
+  --advertise-tags value
+    	comma-separated ACL tags to request (e.g. "tag:eng,tag:montreal,tag:ssh"); the "tag:" prefix is optional and added automatically when omitted (e.g. "eng,montreal,ssh")
+  --audience value
+    	Audience used when requesting an ID token from an identity provider for auth keys via workload identity federation
+  --auth-key value
+    	node authorization key; if it begins with "file:", then it's a path to a file containing the authkey
+  --client-id value
+    	Client ID used to generate authkeys via workload identity federation

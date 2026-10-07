@@ -1,0 +1,3 @@
+#!/bin/sh
+# i686-w64-mingw32-gcc-ar — MinGW-w64 (pakiety Ubuntu 26.04) z /danaco/programy/kod/mingw-w64/program (2026-10-01); wariant win32 jak alternatywa systemowa.
+exec /danaco/programy/bin/i686-w64-mingw32-gcc-ar-win32 "$@"

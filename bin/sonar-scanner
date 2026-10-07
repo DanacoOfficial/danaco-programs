@@ -1,0 +1,8 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# sonar-scanner: wysyla analize projektu do serwera SonarQube (-Dsonar.host.url, -Dsonar.token).
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export SONAR_SCANNER_JAVA_HOME="$JAVA_HOME"
+# pamiec podreczna wtyczek analizatorow poza zamknietym domem (~/.sonar)
+export SONAR_USER_HOME="${SONAR_USER_HOME:-$DANACO_KONTO/sonar}"
+exec /danaco/programy/kod/sonar-scanner/program/sonar-scanner-8.1.0.6389-linux-x64/bin/sonar-scanner "$@"

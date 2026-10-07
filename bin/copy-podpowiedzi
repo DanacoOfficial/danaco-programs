@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-podpowiedzi: podpowiedzi Google/Bing/YouTube/DDG z intencjami i pytaniami do FAQ (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-seo-badanie).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/podpowiedzi.py "$@"

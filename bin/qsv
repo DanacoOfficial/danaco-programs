@@ -1,0 +1,3 @@
+#!/bin/sh
+# qsv: szybkie operacje na CSV - statystyki, filtrowanie, laczenie, SQL (polars), walidacja.
+exec /danaco/programy/kod/qsv/program/qsv "$@"

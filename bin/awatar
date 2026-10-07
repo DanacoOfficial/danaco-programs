@@ -1,0 +1,4 @@
+#!/bin/sh
+# awatar: awatary SVG/PNG offline (DiceBear 9.4.3, Boring Avatars, Multiavatar) - zasoby/web/awatary/generator
+TU=$(dirname "$(readlink -f "$0")")
+exec /danaco/programy/kod/node/bin/node "$TU/../zasoby/web/awatary/generator/awatar.mjs" "$@"

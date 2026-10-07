@@ -1,0 +1,5 @@
+#!/bin/sh
+# glyphhanger: znaki uzyte na stronie (Chrome) i podzbior kroju do WOFF2/WOFF z CSS unicode-range.
+export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco/programy/bin/chrome)}"
+export PATH="/danaco/programy/grafika/glyphhanger/srodowisko/bin:$PATH"
+exec /danaco/programy/kod/node/bin/node /danaco/programy/grafika/glyphhanger/program/node_modules/.bin/glyphhanger "$@"

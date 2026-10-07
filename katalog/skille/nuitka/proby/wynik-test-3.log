@@ -1,0 +1,123 @@
++ BASE=/danaco/uzytkownik/admin/tmp/skille-proby/nuitka
++ cd /danaco/uzytkownik/admin/tmp/skille-proby/nuitka
++ mkdir -p proj_a
++ cd proj_a
++ cat
++ cat
++ nuitka --output-dir=wynik_a main_a.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --output-dir=wynik_a main_a.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main program. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 4
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 2
+Nuitka: Keeping build directory 'wynik_a/main_a.build'.
+Nuitka: Successfully created 'wynik_a/main_a.bin'.
+Nuitka: Execute it by launching 'wynik_a/main_a.sh', the batch file needs to set environment.
+--- uruchomienie z obecnym pomocnik.py ---
++ echo '--- uruchomienie z obecnym pomocnik.py ---'
++ ./wynik_a/main_a.bin
+Traceback (most recent call last):
+  File "/danaco/uzytkownik/admin/tmp/skille-proby/nuitka/proj_a/main_a.py", line 1, in <module>
+    from pomocnik import formatuj
+ModuleNotFoundError: No module named 'pomocnik'
+--- usuwamy pomocnik.py i probujemy ponownie (oczekiwany blad importu) ---
++ echo '--- usuwamy pomocnik.py i probujemy ponownie (oczekiwany blad importu) ---'
++ mv pomocnik.py pomocnik.py.schowany
++ ./wynik_a/main_a.bin
+Traceback (most recent call last):
+  File "/danaco/uzytkownik/admin/tmp/skille-proby/nuitka/proj_a/main_a.py", line 1, in <module>
+    from pomocnik import formatuj
+ModuleNotFoundError: No module named 'pomocnik'
+kod wyjscia: 1
++ echo 'kod wyjscia: 1'
++ mv pomocnik.py.schowany pomocnik.py
++ cd ..
++ mkdir -p proj_b
++ cd proj_b
++ cat
++ cat
++ nuitka --follow-imports --output-dir=wynik_b main_b.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --follow-imports --output-dir=wynik_b main_b.py
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 9 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 8 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 4
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 4
+Nuitka: Keeping build directory 'wynik_b/main_b.build'.
+Nuitka: Successfully created 'wynik_b/main_b.bin'.
+Nuitka: Execute it by launching 'wynik_b/main_b.sh', the batch file needs to set environment.
+--- usuwamy pomocnik.py PRZED pierwszym uruchomieniem (test czy jest wbudowany) ---
++ echo '--- usuwamy pomocnik.py PRZED pierwszym uruchomieniem (test czy jest wbudowany) ---'
++ rm -f pomocnik.py
++ ./wynik_b/main_b.bin
+[dziala]
+kod wyjscia: 0
++ echo 'kod wyjscia: 0'
++ cd ..
++ mkdir -p proj_c
++ cd proj_c
++ cat
++ NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
++ /danaco/programy/kod/nuitka/srodowisko/bin/python main_c.py
+zstandard wersja: 0.25.0
+skompresowano bajtow: 31
++ nuitka --output-dir=wynik_c main_c.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --output-dir=wynik_c main_c.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main program. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 4
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 2
+Nuitka: Keeping build directory 'wynik_c/main_c.build'.
+Nuitka: Successfully created 'wynik_c/main_c.bin'.
+Nuitka: Execute it by launching 'wynik_c/main_c.sh', the batch file needs to set environment.
++ ./wynik_c/main_c.bin
+zstandard wersja: 0.25.0
+skompresowano bajtow: 31
++ cd ..
++ cd /danaco/uzytkownik/admin/tmp/skille-proby/nuitka
++ CC=/nie/ma/takiego/gcc
++ nuitka --output-dir=zly_kompilator_wynik2 prosty.py
+prawdziwy kod wyjscia nuitka przy zlym CC: 1
++ echo 'prawdziwy kod wyjscia nuitka przy zlym CC: 1'
++ tail -5 zly_kompilator_log.txt
+Nuitka: Running C compilation via Scons.
+FATAL: Error, failed to detect GCC version of backend compiler '/nie/ma/takiego/gcc'.
+FATAL: Failed unexpectedly in Scons C backend compilation.
+Nuitka:WARNING:     Complex topic! More information can be found at [94mhttps://nuitka.net/info/scons-backend-failure.html[0m
+Nuitka-Reports: Compilation crash report written to file 'nuitka-crash-report.xml'.
++ nuitka --output-dir=naprawiony_wynik prosty.py
+kod wyjscia po naprawie (bez CC): 0
++ echo 'kod wyjscia po naprawie (bez CC): 0'
++ tail -3 naprawiony_log.txt
+Nuitka: Keeping build directory 'naprawiony_wynik/prosty.build'.
+Nuitka: Successfully created 'naprawiony_wynik/prosty.bin'.
+Nuitka: Execute it by launching 'naprawiony_wynik/prosty.sh', the batch file needs to set environment.
++ NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
++ cd modul_wynik
++ /danaco/programy/kod/nuitka/srodowisko/bin/python -c 'import mojmodul; print('\''compiled attr:'\'', getattr(mojmodul, '\''__compiled__'\'', '\''BRAK'\''))'
+compiled attr: __nuitka_version__(major=4, minor=2, micro=2, releaselevel='release', containing_dir='/danaco/uzytkownik/admin/tmp/skille-proby/nuitka/modul_wynik', standalone=False, onefile=False, macos_bundle_mode=False, no_asserts=False, no_docstrings=False, no_annotations=False, module=True, main='mojmodul', original_argv0=None, extension_filename='/danaco/uzytkownik/admin/tmp/skille-proby/nuitka/modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so')

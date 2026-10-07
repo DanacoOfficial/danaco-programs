@@ -1,0 +1,3 @@
+#!/bin/sh
+# pyside6-rcc: zasoby Qt (.qrc) do modulu Pythona.
+exec /danaco/programy/kod/python-aplikacje/srodowisko/bin/pyside6-rcc "$@"

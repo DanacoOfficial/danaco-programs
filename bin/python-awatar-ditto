@@ -1,0 +1,13 @@
+#!/bin/sh
+# Interpreter Ditto (Ant Group; zdjecie albo film + nagranie -> mowiaca glowa, ONNX Runtime na CPU): Python 3.10 srodowiska
+# FasterLivePortrait (numpy 2.2, onnxruntime 1.23.2) z bibliotekami z wideo/awatary/ditto/biblioteki (librosa, Cython).
+#   python-awatar-ditto /danaco/programy/wideo/awatary/ditto/program/inference.py \
+#     --data_root /danaco/programy/modele/wideo/ditto-onnx \
+#     --cfg_pkl /danaco/programy/modele/wideo/ditto-onnx/ditto_cfg/v0.4_hubert_cfg_onnx_cpu.pkl \
+#     --audio_path lektor.wav --source_path portret.png --output_path wynik.mp4
+# Rozszerzenie Cython blend zbudowano przy instalacji (pyximport niczego nie kompiluje przy pracy).
+. /danaco/programy/bin/.zapis-konta.sh
+NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-$DANACO_KONTO/numba}"
+PYTHONPATH="/danaco/programy/wideo/awatary/ditto/biblioteki${PYTHONPATH:+:$PYTHONPATH}"
+export NUMBA_CACHE_DIR PYTHONPATH
+exec /danaco/programy/wideo/awatary/fasterliveportrait/srodowisko/bin/python "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# audiowaveform 1.10.3 (BBC): dane fali dzwieku (JSON/binarne dla peaks.js) i obraz fali PNG z MP3/WAV/FLAC/Ogg/Opus.
+exec /danaco/programy/dzwiek/audiowaveform/program/audiowaveform "$@"

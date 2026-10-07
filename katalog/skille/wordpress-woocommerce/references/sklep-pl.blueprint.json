@@ -1,0 +1,46 @@
+{
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "activatePlugin",
+      "pluginPath": "woocommerce/woocommerce.php"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "permalink_structure": "/%postname%/"
+      }
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_currency PLN"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_default_country PL"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_calc_taxes yes"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_prices_include_tax yes"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_tax_display_shop incl"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp option update woocommerce_tax_display_cart incl"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; WC_Tax::_insert_tax_rate(['tax_rate_country'=>'PL','tax_rate'=>'23.0000','tax_rate_name'=>'VAT','tax_rate_priority'=>1,'tax_rate_shipping'=>1,'tax_rate_class'=>'']); $p=new WC_Product_Simple(); $p->set_name('Kubek Danaco'); $p->set_regular_price('49.00'); $p->set_sale_price('39.00'); $p->set_sku('KUB-01'); $p->set_manage_stock(true); $p->set_stock_quantity(12); $p->save(); file_put_contents('/wyniki/stan.json', json_encode(['wc'=>WC()->version,'waluta'=>get_woocommerce_currency(),'vat'=>WC_Tax::get_rates_for_tax_class(''),'produkt'=>$p->get_id(),'cena'=>wc_get_product($p->get_id())->get_price()]));"
+    }
+  ]
+}

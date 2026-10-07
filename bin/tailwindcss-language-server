@@ -1,0 +1,3 @@
+#!/bin/sh
+# Serwer jezyka Tailwind CSS (podpowiedzi klas, diagnostyka, podglad CSS).
+exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/@tailwindcss/language-server/bin/tailwindcss-language-server "$@"

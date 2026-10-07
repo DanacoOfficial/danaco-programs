@@ -1,0 +1,6 @@
+#!/bin/sh
+# Nakladka WhisperX: modele (faster-whisper turbo, wav2vec2 PL, pyannote) z dysku.
+# Globalne HF_HOME=/danaco/cache/huggingface ich nie zawiera - bez tej zmiennej
+# kazde uruchomienie konczy sie LocalEntryNotFoundError (HF_HUB_OFFLINE=1).
+export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco/programy/modele/muzyka/hf/hub}"
+exec /danaco/programy/dzwiek/whisperx/srodowisko/bin/whisperx "$@"

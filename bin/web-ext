@@ -1,0 +1,4 @@
+#!/bin/sh
+# web-ext 10: lint, uruchomienie i pakowanie rozszerzen przegladarki (Firefox, Chrome).
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+exec /danaco/programy/kod/node/bin/web-ext "$@"

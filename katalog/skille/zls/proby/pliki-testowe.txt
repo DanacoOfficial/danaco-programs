@@ -1,0 +1,82 @@
+===== src/main.zig =====
+const std = @import("std");
+const Io = std.Io;
+
+const projekt = @import("projekt");
+const obliczenia = @import("obliczenia.zig");
+
+pub fn main(init: std.process.Init) !void {
+    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
+
+    const arena: std.mem.Allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
+    for (args) |arg| {
+        std.log.info("arg: {s}", .{arg});
+    }
+
+    const io = init.io;
+    var stdout_buffer: [1024]u8 = undefined;
+    var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
+    const stdout_writer = &stdout_file_writer.interface;
+
+    try projekt.printAnotherMessage(stdout_writer);
+
+    const wynik = obliczenia.netto(123.0, 0.23);
+    try stdout_writer.print("Netto: {d}\n", .{wynik});
+
+    try stdout_writer.flush();
+}
+
+test "simple test" {
+    const gpa = std.testing.allocator;
+    var list: std.ArrayList(i32) = .empty;
+    defer list.deinit(gpa);
+    try list.append(gpa, 42);
+    try std.testing.expectEqual(@as(i32, 42), list.pop());
+}
+===== src/obliczenia.zig =====
+//! Obliczenia importowane bezposrednio przez main.zig (wzgledna sciezka @import,
+//! bez posredniego rejestrowania jako modul w build.zig) -- do testow LSP
+//! definition/references/completion/rename miedzy plikami.
+const std = @import("std");
+
+/// Liczy kwote netto z kwoty brutto i stawki VAT (np. 0.23 dla 23%).
+pub fn netto(brutto: f64, stawka_vat: f64) f64 {
+    const dzielnik: f64 = 1.0 + stawka_vat;
+    return brutto / dzielnik;
+}
+
+pub fn dodaj(a: i32, b: i32) i32 {
+    return a + b;
+}
+===== src/root.zig =====
+//! Moduł "projekt": funkcje obliczeniowe uzywane przez main.zig.
+const std = @import("std");
+const Io = std.Io;
+
+pub fn printAnotherMessage(writer: *Io.Writer) Io.Writer.Error!void {
+    try writer.print("Run `zig build test` to run the tests.\n", .{});
+}
+
+pub fn add(a: i32, b: i32) i32 {
+    return a + b;
+}
+
+fn nieuzywanaZmienna() i32 {
+    const x: i32 = 5;
+    _ = x;
+    return 1;
+}
+
+test "basic add functionality" {
+    try std.testing.expect(add(3, 7) == 10);
+}
+===== src/bledny.zig =====
+const std = @import("std");
+
+pub fn zepsuta() void {
+    const x = 5
+    std.debug.print("{d}\n", .{x});
+}
+===== zls.json =====
+cat: zls.json: No such file or directory

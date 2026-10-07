@@ -1,0 +1,37 @@
+xmllint	23231	23231	15	
+ansible	24646	24646	16	
+ebooki	20255	20255	13	
+zoekt	20143	20143	12	
+tree-sitter	20192	20192	12	
+clang	20862	20862	14	
+python-tlumacz	20600	20600	15	
+python-notatniki	20425	20425	14	
+python-kod	20702	20702	12	
+dane-przestrzenne	20005	20005	13	
+dokumenty-markdown-i-podpis	20349	20349	14	
+cargo-narzedzia-jakosci	20003	20003	13	obejmuje tez: kod (binstall,fuzz,llvm-cov), testy (fuzz,llvm-cov)
+debugery-natywne	20127	20127	13	
+sledzenie-i-profilowanie	20177	20177	12	obejmuje tez: kod (flamegraph,cargo-flamegraph)
+clang-narzedzia	20011	20011	12	
+webkit2gtk-dev	0	0	0	scalony z tauri (uzupelnienie _uzupelnienia/tauri.md)
+zbarimg	0	0	0	scalony z qrencode (uzupelnienie _uzupelnienia/qrencode.md)
+ocrmypdf	20008	20008	15	
+meilisearch	20012	20012	17	
+pocketbase	20327	20327	19	
+poczta-narzedzia	20013	20013	12	
+mariadb	20009	20009	17	
+postgresql-rozszerzenia	20007	20007	14	
+meshcentral	20002	20002	12	
+transfer-plikow	20178	20178	12	
+stripe	20008	20008	14	brak klucza API - przepisy wymagajace klucza oznaczone jako niewykonane
+tailscale-headscale	33884	33884	14	
+mise	27207	27207	15	
+php-narzedzia	25641	25641	16	
+narzedzia-java-android	25992	25992	16	
+pakowanie-wydan	22705	22705	15	
+python-przegladarka	22311	22311	13	
+strapi-wzorzec	21047	21047	12	
+directus-wzorzec	20126	20126	13	
+wordpress-woocommerce	20669	20669	12	
+payload-wzorzec	20003	20003	12	
+medusa-wzorzec	20005	20005	12	

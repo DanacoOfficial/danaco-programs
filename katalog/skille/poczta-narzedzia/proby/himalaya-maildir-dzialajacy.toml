@@ -1,0 +1,15 @@
+[accounts.proste]
+default = true
+email = "agent@danaco.local"
+
+[accounts.proste.maildir]
+root = "/danaco/uzytkownik/admin/tmp/skille-proby/poczta-narzedzia/maildir_test"
+
+[accounts.proste.message.send.smtp]
+host = "127.0.0.1"
+port = 11027
+encryption = "none"
+login = "agent@danaco.local"
+
+[accounts.proste.message.send.smtp.auth]
+raw = "haslo-nieuzywane"

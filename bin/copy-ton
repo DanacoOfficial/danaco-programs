@@ -1,0 +1,6 @@
+#!/bin/sh
+# copy-ton: ton, sentyment i emocje tekstu (HerBERT, bardsai, RoBERTa, GoEmotions, plWordNet-emo, prototypy MMLW); skill: copy-redakcja.
+# Środowisko nlp-pl (torch CPU, transformers, sentence-transformers, spaCy); modele w /danaco/programy/modele/tekst/copy-ton.
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TRANSFORMERS_VERBOSITY=error TOKENIZERS_PARALLELISM=false
+export MMLW_MODEL="${MMLW_MODEL:-/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large}"
+exec /danaco/programy/tresci/nlp-pl/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/ton.py "$@"

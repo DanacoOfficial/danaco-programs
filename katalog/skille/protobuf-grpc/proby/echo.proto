@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package echo.v1;
+
+option go_package = "przyklad.local/echo/echov1";
+
+// Usluga echo - jedna metoda do testu protoc + grpcurl.
+service Echo {
+  rpc Powtorz (EchoRequest) returns (EchoResponse);
+}
+
+message EchoRequest {
+  string tekst = 1;
+}
+
+message EchoResponse {
+  string tekst = 1;
+  int32 liczba_znakow = 2;
+}

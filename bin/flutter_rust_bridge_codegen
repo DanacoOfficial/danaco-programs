@@ -1,0 +1,13 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# flutter_rust_bridge_codegen: most Flutter <-> Rust.
+# generate wola `cargo expand`, a gdy go brak - `cargo install cargo-expand` do $CARGO_HOME. Wspolny CARGO_HOME
+# (/danaco/programy/kod/rust/cargo) jest tylko do odczytu, wiec dla tego procesu CARGO_HOME wskazuje katalog
+# konta; jego bin/ idzie na poczatek PATH, a rustc/cargo dalej z RUSTUP_HOME (2026-10-01).
+C="${CARGO_HOME:-$HOME/.cargo}"
+if [ ! -w "$C" ]; then
+  export CARGO_HOME="$DANACO_KONTO/cargo"
+  mkdir -p "$CARGO_HOME/bin" 2>/dev/null || { export CARGO_HOME="${TMPDIR:-/tmp}/cargo-$(id -u)"; mkdir -p "$CARGO_HOME/bin"; }
+  export PATH="$CARGO_HOME/bin:$PATH"
+fi
+exec /danaco/programy/kod/flutter-rust-bridge/program/bin/flutter_rust_bridge_codegen "$@"

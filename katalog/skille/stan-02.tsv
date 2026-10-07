@@ -1,0 +1,20 @@
+node	19668	24987	12	obejmuje tez npm i npx (ten sam pakiet Node.js)
+npm	0	0	0	scalony z node, patrz node/SKILL.md
+npx	0	0	0	scalony z node, patrz node/SKILL.md
+eslint	16938	22520	12	
+tsc	16984	22231	12	
+prettier	14601	20441	12	
+vite	16967	21394	12	
+playwright	17529	22634	12	
+stylelint	13406	20201	12	
+svgo	14677	20934	12	
+knip	12162	20046	7	
+jscpd	12545	20315	8	
+depcruise	16705	22617	12	obejmuje tez depcruise-baseline i depcruise-fmt (ten sam pakiet dependency-cruiser)
+depcruise-baseline	0	0	0	scalony z depcruise, patrz depcruise/SKILL.md
+depcruise-fmt	0	0	0	scalony z depcruise, patrz depcruise/SKILL.md
+gltf-transform	15362	21185	12	
+lighthouse	12869	20788	7	
+pa11y	14397	20246	12	
+typescript-language-server	14114	20449	5	LSP wymaga typescript@5.x lokalnie (globalna TS7 nie ma tsserver.js)
+remotion	15996	22233	8	szablon /danaco/programy/wideo/remotion/szablon: zawsze kopiowac node_modules, nigdy symlink (przypadkowy zapis do /danaco/programy wykryty i naprawiony w trakcie testow)

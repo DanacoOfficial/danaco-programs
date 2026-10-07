@@ -1,0 +1,3 @@
+#!/bin/sh
+# Camelot: tabele z PDF do CSV/Excel/JSON.
+exec /danaco/programy/dokumenty/python-biuro/srodowisko/bin/camelot "$@"

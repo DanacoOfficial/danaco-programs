@@ -1,0 +1,26 @@
+=== prawdziwe klucze JSON (json-version=2) ===
+6577 wynik-pelny.json
+maxBlobSize: value=99 unit=B referenceValue=10000000 levelOfConcern=9.9e-06 desc=The size of the largest blob object
+maxCheckoutBlobCount: value=3 unit= referenceValue=50000 levelOfConcern=6e-05 desc=The maximum number of files in any checkout
+maxCheckoutBlobSize: value=259 unit=B referenceValue=1000000000 levelOfConcern=2.59e-07 desc=The maximum sum of file sizes in any checkout
+maxCheckoutLinkCount: value=0 unit= referenceValue=25000 levelOfConcern=0 desc=The maximum number of symlinks in any checkout
+maxCheckoutPathDepth: value=1 unit= referenceValue=10 levelOfConcern=0.1 desc=The maximum path depth in any checkout
+maxCheckoutPathLength: value=4 unit=B referenceValue=100 levelOfConcern=0.04 desc=The maximum path length in any checkout
+maxCheckoutSubmoduleCount: value=0 unit= referenceValue=100 levelOfConcern=0 desc=The maximum number of submodules in any checkout
+maxCheckoutTreeCount: value=1 unit= referenceValue=2000 levelOfConcern=0.0005 desc=The number of directories in the largest checkout
+maxCommitParentCount: value=1 unit= referenceValue=10 levelOfConcern=0.1 desc=The most parents of any single commit
+maxCommitSize: value=259 unit=B referenceValue=50000 levelOfConcern=0.00518 desc=The size of the largest single commit
+maxHistoryDepth: value=6 unit= referenceValue=500000 levelOfConcern=1.2e-05 desc=The longest chain of commits in history
+maxTagDepth: value=0 unit= referenceValue=1.001 levelOfConcern=0 desc=The longest chain of annotated tags pointing at one another
+maxTreeEntries: value=3 unit= referenceValue=1000 levelOfConcern=0.003 desc=The most entries in any single tree
+referenceCount: value=1 unit= referenceValue=25000 levelOfConcern=4e-05 desc=The total number of references
+refgroup.branches: value=1 unit= referenceValue=25000 levelOfConcern=4e-05 desc=The number of references in group 'branches'
+uniqueBlobCount: value=10 unit= referenceValue=1500000 levelOfConcern=6.666666666666667e-06 desc=The total number of distinct blob objects
+uniqueBlobSize: value=651 unit=B referenceValue=10000000000 levelOfConcern=6.51e-08 desc=The total size of all distinct blob objects
+uniqueCommitCount: value=6 unit= referenceValue=500000 levelOfConcern=1.2e-05 desc=The total number of distinct commit objects
+uniqueCommitSize: value=1461 unit=B referenceValue=250000000 levelOfConcern=5.844e-06 desc=The total size of all commit objects
+uniqueTagCount: value=0 unit= referenceValue=25000 levelOfConcern=0 desc=The total number of annotated tags
+uniqueTreeCount: value=6 unit= referenceValue=1500000 levelOfConcern=4e-06 desc=The total number of distinct tree objects
+uniqueTreeEntries: value=17 unit= referenceValue=50000000 levelOfConcern=3.4e-07 desc=The total number of entries in all distinct tree objects
+uniqueTreeSize: value=544 unit=B referenceValue=2000000000 levelOfConcern=2.72e-07 desc=The total size of all distinct tree objects
+

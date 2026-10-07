@@ -1,0 +1,43 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: webhook-test
+    receivers:
+      - uid: webhook_test
+        type: webhook
+        settings:
+          url: http://127.0.0.1:13131/alert
+policies:
+  - orgId: 1
+    receiver: webhook-test
+    group_by: ['alertname']
+    group_wait: 5s
+    group_interval: 10s
+    repeat_interval: 1h
+groups:
+  - orgId: 1
+    name: sklep
+    folder: Alerty
+    interval: 10s
+    rules:
+      - uid: czas_odpowiedzi_wysoki
+        title: Czas odpowiedzi sklepu > 800 ms
+        condition: C
+        for: 0s
+        noDataState: NoData
+        execErrState: Error
+        labels: {waga: krytyczny}
+        annotations:
+          summary: "p95 czasu odpowiedzi {{ $values.B.Value }} ms"
+          runbook_url: https://example.com/runbook/czas-odpowiedzi
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: testdata_nexus
+            model: {refId: A, scenarioId: csv_metric_values, stringInput: "900,950,1000,980"}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: B, conditions: [{evaluator: {type: gt, params: [800]}}]}

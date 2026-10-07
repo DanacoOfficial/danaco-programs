@@ -1,0 +1,7 @@
+#!/bin/sh
+# OpenTofu 1.13.1: infrastruktura jako kod (fork Terraform, MPL-2.0). Stan i .terraform w katalogu projektu.
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
+K="$DANACO_KONTO"
+export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$K/opentofu/plugin-cache}"
+mkdir -p "$TF_PLUGIN_CACHE_DIR" 2>/dev/null || true
+exec /danaco/programy/devops/opentofu/program/tofu "$@"

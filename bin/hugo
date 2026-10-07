@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hugo 0.166 extended: generator stron statycznych (Sass, WebP, obrobka obrazow).
+exec /danaco/programy/web/hugo/program/hugo "$@"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# jadx 1.5.6: dekompilacja APK/DEX/JAR do Javy.
+export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+export PATH=/danaco/programy/kod/java/jdk-21/bin:$PATH
+exec /danaco/programy/kod/jadx/program/bin/jadx "$@"

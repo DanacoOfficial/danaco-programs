@@ -1,0 +1,3 @@
+#!/bin/sh
+# Node.js 24 LTS (dla platform, ktore nie obsluguja Node 26: Ghost 6, Vendure 3, Umami, Cal.com).
+exec /danaco/programy/kod/node24/program/bin/node "$@"

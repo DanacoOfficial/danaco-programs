@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lektor Audio8 TTS Preview 0.6B (Apache-2.0; 11 jezykow z polskim) przez audio.cpp na CPU: tekst -> WAV 44,1 kHz mono.
+#   lektor-audio8 --text "Dzien dobry." --out lektor.wav [--voice-ref probka.wav --reference-text "tresc probki"] [--seed 42]
+#   bez --voice-ref model sam dobiera glos; dokladna transkrypcja probki jest wymagana do klonu.
+#   pozostale opcje audiocpp_cli (--request-option temperature=0.7, --metrics): skill lektor-audiocpp.
+# Zmienna LEKTOR_WATKI - liczba watkow (domyslnie 16). Pakiet GGUF Q8_0 przygotowany narzedziami audio.cpp (2026-10-02).
+M=/danaco/programy/modele/lektor/audio8-tts-0.6b/gguf/audio8-tts-preview-0.6b-q8_0.gguf
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+exec /danaco/programy/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family audio8_tts --model "$M" \
+  --backend cpu --threads "${LEKTOR_WATKI:-16}" "$@"

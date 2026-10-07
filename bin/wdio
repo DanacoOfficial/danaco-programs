@@ -1,0 +1,3 @@
+#!/bin/sh
+# WebdriverIO: testy e2e aplikacji web, desktop i mobilnych.
+exec /danaco/programy/web/webdriverio/srodowisko/node_modules/.bin/wdio "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# locust: testy obciazeniowe HTTP pisane w Pythonie.
+exec /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/locust "$@"

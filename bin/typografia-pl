@@ -1,0 +1,3 @@
+#!/bin/sh
+# typografia-pl: polska typografia: cudzysłowy, półpauzy, twarde spacje, liczby, jednostki (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-redakcja).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/typografia.py "$@"

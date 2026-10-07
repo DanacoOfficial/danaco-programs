@@ -1,0 +1,5 @@
+#!/bin/sh
+# tippecanoe-enumerate — tippecanoe 2.53.0 (pakiet Ubuntu 26.04) z /danaco/programy/kod/tippecanoe/program (2026-10-01).
+P=/danaco/programy/kod/tippecanoe/program
+export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$P/usr/bin/tippecanoe-enumerate" "$@"

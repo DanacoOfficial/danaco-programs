@@ -1,0 +1,20 @@
+sqlite3	15192	21449	12	OK - narzedzie systemowe, brak dedykowanego wrappera w bin (jest w kod/narzedzia); przyklady FTS5, WAL, backup, CTE rekurencyjne, indeksy
+openssl	14002	20217	13	OK - narzedzie systemowe /usr/bin, brak migracji; udokumentowano ograniczenie enc bez AEAD (uzyj gpg -c)
+optipng	13247	20228	12	OK - narzedzie systemowe /usr/bin; oxipng lepszy/szybszy (zweryfikowano) - optipng jako zapasowy; -i1 powieksza plik o 30%
+pngquant	12617	12617	12	OK - narzedzie systemowe /usr/bin; SKILL.md gesty bez references (decyzja wlasciciela 28.09 - bez dociskania), wykryto ze --ext i --output sie wykluczaja
+potrace	12177	12177	13	OK - narzedzie systemowe /usr/bin; potrace nie czyta PNG/JPG wprost (zweryfikowano), lancuch przez magick/mkbitmap opisany
+qpdf	13811	13811	12	WAZNE: qpdf ma wlasny profil AppArmor (/etc/apparmor.d/qpdf), zablokowany dostep poza HOME/tmp/mnt/media/usr/opt - testy robione w /tmp, kopiowane do proby/
+pdftotext	12375	12375	12	OK - poppler (pdftotext/pdfinfo/pdftoppm/pdfimages/pdffonts/pdfseparate/pdfunite), narzedzie systemowe /usr/bin, brak migracji
+qrencode	12017	12017	14	OK - narzedzie systemowe /usr/bin; brak dekodera QR na serwerze (zbarimg/pyzbar niedostepne); SVG surowy 19KB -> svgo 4KB; dodano WIFI/vCard
+rg	12886	12886	14	OK - kod/narzedzia/rg w nowym ukladzie; KRYTYCZNE: rg bez sciezki wisi czekajac na stdin (zweryfikowano, zabity proces); skorygowano mit ze automatycznie pomija node_modules - to zalezy od .gitignore
+rsvg-convert	12161	12161	11	OK - narzedzie systemowe /usr/bin; skorygowano flage --id->--export-id; DPI tylko dla jednostek fizycznych; -f svg nie jest zamiennikiem svgo
+scc	12017	12017	12	OK - kod/narzedzia/scc w nowym ukladzie; zweryfikowano -d (dedup), --by-file, --format-multi zanieczyszcza kolejna analize
+sd	11721	11721	11	OK - kod/narzedzia/sd w nowym ukladzie; KRYTYCZNE: -A wymagane dla dopasowan wieloliniowych, samo (?s) we wzorcu nie wystarcza; domyslnie dopasowuje podslowa
+sox	13797	13797	14	OK - narzedzie systemowe /usr/bin (SoX_ng fork); norm to peak nie LUFS (uwaga); tempo vs speed rozroznione
+tectonic	12104	12104	10	OK - dokumenty/tectonic/program w nowym ukladzie; KRYTYCZNE: domyslny format Letter nie A4, pierwsza kompilacja wymaga sieci (pobiera pakiety, potem cache)
+tesseract	13081	13081	12	OK - narzedzie systemowe /usr/bin; KRYTYCZNE: brak -l pol niszczy polskie znaki (zweryfikowano), --oem 0 nie dziala (brak danych legacy), whitelist gubi spacje
+vips	11926	11926	12	OK - narzedzie systemowe /usr/bin; zweryfikowano skladnie plik[opcje], extract_area LEFT TOP WIDTH HEIGHT (nie rogi)
+vnu	11617	11617	10	OK - web/vnu/program w nowym ukladzie; KRYTYCZNE: koszt startu JVM ~440ms/wywolanie - zawsze batchowac pliki, nie petlic (zweryfikowano 2x roznica)
+yq	11441	11441	12	OK - kod/narzedzia/yq w nowym ukladzie (mikefarah/yq v4, nie stara pythonowa); zweryfikowano zachowanie komentarzy, scalanie eval-all+ireduce
+shellcheck	11862	11862	10	OK - kod/narzedzia/shellcheck w nowym ukladzie; zweryfikowano -f diff (auto-fix), rm -rf $ZMIENNA jako realne ryzyko, -x dla source
+openapi-generator	14206	14206	12	KRYTYCZNE: brak wrappera bin/openapi-generator na tym serwerze (rozbieznosc z CLAUDE.md), uzywac java -jar; walidacja domyslnie blokuje generowanie

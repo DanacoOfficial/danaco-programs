@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska api-pl: ksef-client, ksef2, RegonAPI, zeep, httpx, przelewy24-python.
+exec /danaco/programy/dokumenty/api-pl/srodowisko/bin/python "$@"

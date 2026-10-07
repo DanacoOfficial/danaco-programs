@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python z Mitsuba 3: fizycznie poprawny render produktu (sceny XML albo slownik), wariant llvm_ad_rgb na CPU.
+exec /danaco/programy/3d/mitsuba/srodowisko/bin/python "$@"

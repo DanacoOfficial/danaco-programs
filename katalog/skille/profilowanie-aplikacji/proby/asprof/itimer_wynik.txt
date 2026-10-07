@@ -1,0 +1,9 @@
+--- Execution profile ---
+Total samples       : 299
+
+--- 2990000000 ns (100.00%), 299 samples
+  [ 0] Petla.main
+
+          ns  percent  samples  top
+  ----------  -------  -------  ---
+  2990000000  100.00%      299  Petla.main

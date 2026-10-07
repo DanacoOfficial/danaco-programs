@@ -1,0 +1,3 @@
+#!/bin/sh
+# buf: Protobuf - lint, wykrywanie zmian lamiacych zgodnosc, budowa i generowanie kodu.
+exec /danaco/programy/kod/buf/program/bin/buf "$@"

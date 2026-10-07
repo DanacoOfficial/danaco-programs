@@ -1,0 +1,26 @@
+       _____ ____  __  __
+ _ __ |  ___|  _ \|  \/  |
+| '_ \| |_  | |_) | |\/| |
+| | | |  _| |  __/| |  | |
+|_| |_|_|   |_|   |_|  |_|
+nfpm: a simple and 0-dependencies apk, arch linux, deb, ipk, msix, and rpm packager written in Go
+https://nfpm.goreleaser.com
+
+GitVersion:    2.47.0
+GitCommit:     40c7c8f7376400e9464d04a2a099045cf5598f8e
+GitTreeState:  false
+BuildDate:     2026-06-20T23:17:25Z
+BuiltBy:       goreleaser
+GoVersion:     go1.26.4
+Compiler:      gc
+ModuleSum:     h1:0bioJAjWaMPntgDqynP4ze0Wt4zYqYSFJ5/BBy9XIGI=
+Platform:      linux/amd64
+---
+RPM version 6.0.1
+---
+osslsigncode 2.13, using:
+	OpenSSL 3.5.4 30 Sep 2025 (Library: OpenSSL 3.5.5 27 Jan 2026)
+Default -CAfile location: /etc/ssl/certs/ca-certificates.crt
+
+Please send bug-reports to Michal.Trojnara@stunnel.org
+

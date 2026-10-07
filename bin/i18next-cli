@@ -1,0 +1,4 @@
+#!/bin/sh
+# i18next-cli 1.74: wyciaganie kluczy tlumaczen, synchronizacja i kontrola plikow i18next.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+exec /danaco/programy/kod/node/bin/i18next-cli "$@"

@@ -1,0 +1,6 @@
+extends: existence
+message: "Polskie cudzysłowy: „tekst”, nie \"tekst\"."
+level: warning
+nonword: true
+tokens:
+  - '"[^"\n]+"'

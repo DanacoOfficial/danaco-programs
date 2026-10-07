@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Cannot connect to Krita. Make sure Krita is running with the MCP plugin enabled.","type":"text"}],"isError":false}}
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"Error: Cannot connect to Krita. Is Krita running with the MCP plugin enabled?","type":"text"}],"isError":false}}

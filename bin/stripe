@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: stripe
+exec /danaco/programy/web/stripe-cli/program/stripe "$@"

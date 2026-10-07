@@ -1,0 +1,4 @@
+#!/bin/sh
+# pyftfeatfreeze: zamraza funkcje OpenType (ss01, tnum, zero...) jako domyslne glify kroju.
+export PATH="/danaco/programy/grafika/kroje-python/srodowisko/bin:$PATH"
+exec /danaco/programy/grafika/kroje-python/srodowisko/bin/pyftfeatfreeze "$@"

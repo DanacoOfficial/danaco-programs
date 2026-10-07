@@ -1,0 +1,3 @@
+#!/bin/sh
+# checkov: bledy konfiguracji IaC - Terraform, Kubernetes, Dockerfile, GitHub Actions.
+exec /danaco/programy/kod/narzedzia/checkov/srodowisko/bin/checkov "$@"

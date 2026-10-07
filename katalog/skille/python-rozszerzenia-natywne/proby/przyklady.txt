@@ -1,0 +1,28 @@
+subroutine dodaj(a, b, wynik)
+    real(8), intent(in) :: a, b
+    real(8), intent(out) :: wynik
+    wynik = a + b
+end subroutine dodaj
+!    -*- f90 -*-
+! Note: the context of this file is case sensitive.
+
+python module moj_modul ! in 
+    interface  ! in :moj_modul
+        subroutine dodaj(a,b,wynik) ! in :moj_modul:dodaj.f90
+            real(kind=8) intent(in) :: a
+            real(kind=8) intent(in) :: b
+            real(kind=8) intent(out) :: wynik
+        end subroutine dodaj
+    end interface 
+end python module moj_modul
+
+! This file was auto-generated with f2py (version:2.5.3).
+! See:
+! https://web.archive.org/web/20140822061353/http://cens.ioc.ee/projects/f2py2e
+def dodaj(a: int, b: int) -> int:
+    return a + b
+
+def fib(n: int) -> int:
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)

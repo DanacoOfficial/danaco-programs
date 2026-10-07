@@ -1,0 +1,8 @@
+{
+	auto_https disable_redirects
+	admin localhost:12020
+}
+localhost:18443 {
+	tls internal
+	respond "https dziala"
+}

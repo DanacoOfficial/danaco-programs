@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python ze srodowiskiem jakosci kodu: vulture, SQLFluff, lizard, pydeps, import-linter, mutmut, diff-cover, Schemathesis, Atheris, pytest.
+exec /danaco/programy/kod/python-jakosc/srodowisko/bin/python "$@"

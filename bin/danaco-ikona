@@ -1,0 +1,3 @@
+#!/bin/sh
+# Uruchamiacz danaco-ikona: ikony Iconify offline z /danaco/programy/zasoby/web/ikony.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/agenci/narzedzia-danaco/danaco-ikona.mjs "$@"

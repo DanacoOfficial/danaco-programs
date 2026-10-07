@@ -1,0 +1,3 @@
+#!/bin/sh
+# dssim: percepcyjna roznica dwoch obrazow (SSIM w Lab, wieloskalowo); 0 = identyczne, mapa roznic -o.
+exec /danaco/programy/grafika/dssim/program/dssim "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-szablon: zestaw copywriterski (dzial tresci), tylko biblioteka standardowa Pythona. Opis: skill copywriting.
+COPY_TRYB=szablon exec /usr/bin/python3 "${COPY_KATALOG:-/danaco/programy/tresci/copywriting}/copy.py" "$@"

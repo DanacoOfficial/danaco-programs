@@ -1,0 +1,12 @@
+=== blad format nierozpoznany ===
+				&nbsp;
+                Oops... An error occurred!&nbsp;Document format not recognized/handled
+=== blad brak validationLevel ===
+				&nbsp;
+                Oops... An error occurred!&nbsp;The validation level is missing
+=== raport walidacji sukces (fragment) ===
+    <vr:SignatureValidationReport>
+        <vr:SignatureValidationStatus>
+            <vr:MainIndication>urn:cef:dss:mainindication:noSignatureFound</vr:MainIndication>
+        </vr:SignatureValidationStatus>
+    </vr:SignatureValidationReport>

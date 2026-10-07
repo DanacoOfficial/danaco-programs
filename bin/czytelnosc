@@ -1,0 +1,3 @@
+#!/bin/sh
+# czytelnosc: czytelność PL (FOG-PL, Pisarek, klasa Jasnopisu) i EN (Flesch, FK, SMOG…) (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-redakcja).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/czytelnosc.py "$@"

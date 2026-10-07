@@ -1,0 +1,3 @@
+#!/bin/sh
+# vncdo (vncdotool 1.4): polecenia do serwera VNC - klik, klawisze, zrzut ekranu.
+exec /danaco/programy/web/python-automatyzacja/srodowisko/bin/vncdo "$@"

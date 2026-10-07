@@ -1,0 +1,10 @@
+id: ts-console-log
+language: TypeScript
+severity: warning
+message: "console.log w kodzie produkcyjnym – użyj loggera (poziom, kontekst, wyłączanie w produkcji)"
+rule:
+  pattern: console.log($$$ARGS)
+  not:
+    inside:
+      kind: catch_clause
+      stopBy: end

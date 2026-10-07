@@ -1,0 +1,5 @@
+#!/bin/sh
+# scip-java 0.13.1: indeks SCIP projektow Java/Kotlin/Scala (Maven, Gradle, sbt); JDK 21.
+export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export PATH="$JAVA_HOME/bin:$PATH"
+exec /danaco/programy/kod/scip/program/scip-java "$@"

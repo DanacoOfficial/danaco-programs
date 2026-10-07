@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konto – Sklep Danaco</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0 auto;max-width:40rem;padding:1rem}
+ #menu[hidden]{display:none} #menu a{color:#1f4f8a;display:block;padding:.75rem}
+ dialog{max-width:20rem} dialog::backdrop{background:rgba(0,0,0,.5)}
+ button{min-height:2.75rem;min-width:2.75rem} label{display:block}
+ :focus-visible{outline:3px solid #1f4f8a;outline-offset:2px}
+</style></head>
+<body>
+<header><button id="otworz-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav id="menu" aria-label="Konto" hidden><a href="#zamowienia">Zamówienia</a><a href="#adresy">Adresy</a><a href="#wyloguj">Wyloguj</a></nav></header>
+<main><h1>Twoje konto</h1>
+<section id="zamowienia"><h2>Zamówienia</h2><p>Masz 2 zamówienia w realizacji.</p></section>
+<section id="adresy"><h2>Adresy</h2><p>ul. Przykładowa 1, Warszawa</p></section>
+<p id="wyloguj"><button id="usun-konto">Usuń konto</button></p></main>
+<dialog id="okno" aria-labelledby="okno-tytul">
+  <h2 id="okno-tytul">Czy na pewno usunąć konto?</h2>
+  <form method="dialog">
+    <label for="haslo">Hasło (potwierdzenie)</label>
+    <input id="haslo" type="password" autocomplete="current-password">
+    <button value="tak">Tak, usuń</button> <button value="nie">Nie</button>
+  </form>
+</dialog>
+<script>
+ const m = document.getElementById('menu'), b = document.getElementById('otworz-menu');
+ b.onclick = () => { m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); };
+ const okno = document.getElementById('okno'), wyzwalacz = document.getElementById('usun-konto');
+ wyzwalacz.onclick = () => okno.showModal();               // tło nieaktywne, fokus wewnątrz, Escape zamyka
+ okno.addEventListener('close', () => wyzwalacz.focus());  // powrót fokusu do przycisku
+</script>
+</body></html>

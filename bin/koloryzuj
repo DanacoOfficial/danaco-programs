@@ -1,0 +1,3 @@
+#!/bin/sh
+# koloryzuj: koloryzacja czarno-bialych zdjec archiwalnych modelem DDColor na CPU (plik albo katalog).
+exec /danaco/programy/obraz/ddcolor/srodowisko/bin/python /danaco/programy/obraz/ddcolor/program/koloryzuj.py "$@"

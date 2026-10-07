@@ -1,0 +1,239 @@
++ BASE=/danaco/uzytkownik/admin/tmp/skille-proby/nuitka
++ cd /danaco/uzytkownik/admin/tmp/skille-proby/nuitka
++ cat
+=== czas interpretowany (3x) ===
++ echo '=== czas interpretowany (3x) ==='
++ for i in 1 2 3
++ /usr/bin/time -f '%e s' python3 oblicz.py
++ tail -2
+11301
+0.10 s
++ for i in 1 2 3
++ /usr/bin/time -f '%e s' python3 oblicz.py
++ tail -2
+11301
+0.10 s
++ for i in 1 2 3
++ /usr/bin/time -f '%e s' python3 oblicz.py
++ tail -2
+11301
+0.10 s
+=== kompilacja oblicz.py (accelerated) ===
++ echo '=== kompilacja oblicz.py (accelerated) ==='
++ nuitka --output-dir=oblicz_wynik oblicz.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --output-dir=oblicz_wynik oblicz.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main program. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 4
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 2
+Nuitka: Keeping build directory 'oblicz_wynik/oblicz.build'.
+Nuitka: Successfully created 'oblicz_wynik/oblicz.bin'.
+Nuitka: Execute it by launching 'oblicz_wynik/oblicz.sh', the batch file needs to set environment.
+
+real	0m2,268s
+user	0m4,145s
+sys	0m0,221s
++ ls -la oblicz_wynik/oblicz.bin
+-rwxrwxr-x 1 admin admin 326112 Sep 28 13:18 oblicz_wynik/oblicz.bin
+=== czas skompilowany (3x) ===
++ echo '=== czas skompilowany (3x) ==='
++ for i in 1 2 3
++ tail -2
++ /usr/bin/time -f '%e s' ./oblicz_wynik/oblicz.bin
+11301
+0.08 s
++ for i in 1 2 3
++ tail -2
++ /usr/bin/time -f '%e s' ./oblicz_wynik/oblicz.bin
+11301
+0.08 s
++ for i in 1 2 3
++ /usr/bin/time -f '%e s' ./oblicz_wynik/oblicz.bin
++ tail -2
+11301
+0.08 s
+=== --onefile ===
++ echo '=== --onefile ==='
++ nuitka --onefile --output-dir=onefile_wynik prosty.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --onefile --output-dir=onefile_wynik prosty.py
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 4
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 2
+Nuitka-Onefile: Creating single file from dist folder, this may take a while.
+Nuitka-Onefile: Running bootstrap binary compilation via Scons.
+Nuitka-Onefile: Using compression for onefile payload.
+Nuitka-Onefile: Onefile payload compression ratio (26.36%) size 36905796 to 9730086.
+Nuitka-Scons: Onefile C compiler: gcc (gcc 15).
+Nuitka-Scons: Onefile C linking with 2 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 1 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 1
+Nuitka-Onefile: Keeping onefile build directory 'onefile_wynik/prosty.onefile-build'.
+Nuitka: Keeping dist folder 'onefile_wynik/prosty.dist' for inspection, no need to use it.
+Nuitka: Keeping build directory 'onefile_wynik/prosty.build'.
+Nuitka: Successfully created 'onefile_wynik/prosty.bin'.
+
+real	0m14,024s
+user	0m15,567s
+sys	0m0,562s
++ ls -la onefile_wynik/prosty.bin
+-rwxrwxr-x 1 admin admin 9890000 Sep 28 13:19 onefile_wynik/prosty.bin
+--- dwa uruchomienia onefile (sprawdzenie czy widac rozpakowywanie) ---
++ echo '--- dwa uruchomienia onefile (sprawdzenie czy widac rozpakowywanie) ---'
++ onefile_wynik/prosty.bin
+Czesc, Nexus!
+
+real	0m0,064s
+user	0m0,042s
+sys	0m0,021s
++ onefile_wynik/prosty.bin
+Czesc, Nexus!
+=== --standalone ===
+
+real	0m0,063s
+user	0m0,044s
+sys	0m0,019s
++ echo '=== --standalone ==='
++ nuitka --standalone --output-dir=standalone_wynik prosty.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --standalone --output-dir=standalone_wynik prosty.py
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 3
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 3
+Nuitka: Keeping build directory 'standalone_wynik/prosty.build'.
+Nuitka: Successfully created 'standalone_wynik/prosty.dist/prosty.bin'.
+
+real	0m4,359s
+user	0m6,261s
+sys	0m0,327s
++ du -sh standalone_wynik/prosty.dist
+36M	standalone_wynik/prosty.dist
++ ls standalone_wynik/prosty.dist
++ head -5
+libpython3.13.so.1.0
+prosty.bin
++ ./standalone_wynik/prosty.dist/prosty.bin
+Czesc, Nexus!
++ cat
+=== --module ===
++ echo '=== --module ==='
++ nuitka --module --output-dir=modul_wynik mojmodul.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --module --output-dir=modul_wynik mojmodul.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main module. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 6 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 5 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache miss': 5
+Nuitka: Keeping build directory 'modul_wynik/mojmodul.build'.
+Nuitka: Successfully created 'modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so'.
+
+real	0m3,233s
+user	0m5,036s
+sys	0m0,254s
++ ls -la modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so 'modul_wynik/*.pyd'
+ls: cannot access 'modul_wynik/*.pyd': No such file or directory
+-rw-rw-r-- 1 admin admin 294616 Sep 28 13:19 modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so
+--- import skompilowanego modulu z powrotem do Pythona ---
++ echo '--- import skompilowanego modulu z powrotem do Pythona ---'
++ NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
++ cd modul_wynik
++ /danaco/programy/kod/nuitka/srodowisko/bin/python -c 'import mojmodul; print('\''kwadrat(7)='\'', mojmodul.kwadrat(7)); print('\''plik modulu:'\'', mojmodul.__file__)'
+kwadrat(7)= 49
+plik modulu: /danaco/uzytkownik/admin/tmp/skille-proby/nuitka/modul_wynik/mojmodul.py
+=== symulacja braku kompilatora C (CC wskazuje na nieistniejaca sciezke) ===
++ cd ..
++ echo '=== symulacja braku kompilatora C (CC wskazuje na nieistniejaca sciezke) ==='
++ CC=/nie/ma/takiego/gcc
++ nuitka --output-dir=zly_kompilator_wynik prosty.py
++ tail -20
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --output-dir=zly_kompilator_wynik prosty.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main program. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+FATAL: Error, failed to detect GCC version of backend compiler '/nie/ma/takiego/gcc'.
+FATAL: Failed unexpectedly in Scons C backend compilation.
+Nuitka:WARNING:     Complex topic! More information can be found at [94mhttps://nuitka.net/info/scons-backend-failure.html[0m
+Nuitka-Reports: Compilation crash report written to file 'nuitka-crash-report.xml'.
++ echo 'kod: 0'
+kod: 0
+=== --report=... ===
++ echo '=== --report=... ==='
++ nuitka --report=raport-kompilacji.xml --output-dir=raport_wynik prosty.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --report=raport-kompilacji.xml --output-dir=raport_wynik prosty.py
+Nuitka-Options:WARNING: You did not specify to follow or include anything but main program. Check options and make sure that is intended.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '4.2.2' on Python 3.13 (flavor 'Python Build Standalone') commercial grade 'not installed'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 15).
+Nuitka-Scons: Backend C linking with 7 files (no progress information available for this stage).
+Nuitka-Scons: Compiled 6 C files using ccache.
+Nuitka-Scons: Cached C files (using ccache) with result 'cache hit': 6
+Nuitka: Keeping build directory 'raport_wynik/prosty.build'.
+Nuitka: Successfully created 'raport_wynik/prosty.bin'.
+Nuitka-Reports: Compilation report written to file 'raport-kompilacji.xml'.
+Nuitka: Execute it by launching 'raport_wynik/prosty.sh', the batch file needs to set environment.
++ ls -la raport-kompilacji.xml
+-rw-rw-r-- 1 admin admin 4032 Sep 28 13:19 raport-kompilacji.xml
++ head -c 800 raport-kompilacji.xml
+<?xml version='1.0' encoding='utf8'?>
+<nuitka-compilation-report nuitka_version="4.2.2" nuitka_commercial_version="not installed" mode="accelerated" completion="yes">
+  <scons_environment c_compiler="gcc" the_cc_name="gcc" the_compiler="gcc" />
+  <module name="__main__" kind="PythonMainModule" usage="root_module" reason="Root module" source_path="prosty.py">
+    <optimization-time pass="1" time="0.0006" micro_passes="4" max_branch_merge="1" merged_total="5" />
+    <optimization-time pass="2" time="0.0001" micro_passes="1" />
+    <code-generation-time time="0.0314" />
+    <c-compilation-resources>
+      <c-cache tech="ccache" result="cache hit" />
+      <object-file size="48248" />
+      <cpu system-cpu-time="0.0008" user-cpu-time="0.0016" />
+      <memory memory-max-rss-kb="36712" />
+     
+=== PODSUMOWANIE ROZMIAROW ===
++ echo
++ echo '=== PODSUMOWANIE ROZMIAROW ==='
++ du -sh oblicz_wynik/oblicz.bin onefile_wynik/prosty.bin standalone_wynik/prosty.dist modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so
+320K	oblicz_wynik/oblicz.bin
+9,5M	onefile_wynik/prosty.bin
+36M	standalone_wynik/prosty.dist
+288K	modul_wynik/mojmodul.cpython-313-x86_64-linux-gnu.so

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Radamsa: generator znieksztalconych danych testowych (mutacje plikow wejsciowych).
+exec /danaco/programy/kod/radamsa/program/radamsa "$@"

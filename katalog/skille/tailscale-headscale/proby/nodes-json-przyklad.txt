@@ -1,0 +1,102 @@
+[
+	{
+		"id": 1,
+		"machine_key": "mkey:92956094b9bb81c74c98b7606aba3795fa5a18cf2dfa32a6b2f679313ad0fc47",
+		"node_key": "nodekey:ea2ce4c0bba6fabb0e3c4fd4220c1a83786b49feabfcbf07669f89f3a1f58e3d",
+		"disco_key": "discokey:04ec5d98dd6bf2b43761276af53ddcad6686cb1cffb0a4ae4e98192b3d49550e",
+		"ip_addresses": [
+			"100.64.0.1",
+			"fd7a:115c:a1e0::1"
+		],
+		"name": "wezel-a",
+		"user": {
+			"id": 1,
+			"name": "zespol",
+			"created_at": {
+				"seconds": 1790608159,
+				"nanos": 515566591
+			}
+		},
+		"last_seen": {
+			"seconds": 1790608167,
+			"nanos": 533650531
+		},
+		"pre_auth_key": {
+			"user": {
+				"id": 1,
+				"name": "zespol",
+				"created_at": {
+					"seconds": 1790608159,
+					"nanos": 515566591
+				}
+			},
+			"id": 1,
+			"key": "hskey-auth-YKfID0yfXrhA-***",
+			"used": true,
+			"expiration": {
+				"seconds": 1790611759,
+				"nanos": 531026836
+			},
+			"created_at": {
+				"seconds": 1790608159,
+				"nanos": 531308112
+			}
+		},
+		"created_at": {
+			"seconds": 1790608161,
+			"nanos": 671834274
+		},
+		"register_method": 1,
+		"given_name": "wezel-a"
+	},
+	{
+		"id": 2,
+		"machine_key": "mkey:755e50c19980a1b9f80584e298a82ac57aa11b880ef5eaaeb31dd8fb5eae115f",
+		"node_key": "nodekey:3c9ee160e854eae2d002632702e38362b1f3120ddea0115a3e15e177a122031f",
+		"disco_key": "discokey:0e60a8ce26600d61319c7b48aec050ed0edc67e01744898fa5167d3d71ccd602",
+		"ip_addresses": [
+			"100.64.0.2",
+			"fd7a:115c:a1e0::2"
+		],
+		"name": "wezel-b",
+		"user": {
+			"id": 1,
+			"name": "zespol",
+			"created_at": {
+				"seconds": 1790608159,
+				"nanos": 515566591
+			}
+		},
+		"last_seen": {
+			"seconds": 1790608174,
+			"nanos": 541882058
+		},
+		"pre_auth_key": {
+			"user": {
+				"id": 1,
+				"name": "zespol",
+				"created_at": {
+					"seconds": 1790608159,
+					"nanos": 515566591
+				}
+			},
+			"id": 2,
+			"key": "hskey-auth-Q_f4Gn_bkbIw-***",
+			"used": true,
+			"expiration": {
+				"seconds": 1790611759,
+				"nanos": 574760517
+			},
+			"created_at": {
+				"seconds": 1790608159,
+				"nanos": 575138304
+			}
+		},
+		"created_at": {
+			"seconds": 1790608168,
+			"nanos": 582365763
+		},
+		"register_method": 1,
+		"given_name": "wezel-b"
+	}
+]

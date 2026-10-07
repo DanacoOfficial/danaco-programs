@@ -1,0 +1,1211 @@
+{
+  "dzial": "testy",
+  "narzedzia": [
+    {
+      "polecenie": "achecker",
+      "sciezka": "/danaco/programy/bin/achecker",
+      "dzial": "testy",
+      "do_czego": "IBM Equal Access Accessibility Checker 4.0.34 (achecker): audyt dostępności strony według WCAG 2.2 regułami IBM - pliki HTML, katalogi, adresy - w Chrome for Testing; raport JSON, HTML, CSV, XLSX z XPath. Reguły pobiera z able.ibm.com (sieć); silnik niezależny od axe.",
+      "kiedy_uzywac": [
+        "drugi, niezależny od axe audyt WCAG strony",
+        "dostępność strony w raporcie dla klienta (HTML, XLSX)",
+        "kontrola kontrastu i etykiet formularzy"
+      ],
+      "wywolanie": "achecker --policies WCAG_2_2 --outputFormat json,html --outputFolder wyniki-achecker dist/index.html",
+      "proba": "achecker --help 2>&1 | grep -q ruleArchive",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "analiza-tresci-i-stron-www",
+      "wersja": "4.0.34",
+      "krotki_opis": "Audytuje dostępność stron i plików HTML regułami IBM WCAG 2.2, raport JSON, HTML, CSV lub XLSX.",
+      "opis_szczegolowy": "Do czego: IBM Equal Access Accessibility Checker 4.0.34 (achecker): audyt dostępności strony według WCAG 2.2 regułami IBM - pliki HTML, katalogi, adresy - w Chrome for Testing; raport JSON, HTML, CSV, XLSX z XPath. Reguły pobiera z able.ibm.com (sieć); silnik niezależny od axe.\nKiedy używać: drugi, niezależny od axe audyt WCAG strony; dostępność strony w raporcie dla klienta (HTML, XLSX); kontrola kontrastu i etykiet formularzy.\nKiedy nie używać: Szybki audyt w CI z kodem wyjścia według tagów WCAG — axe; wiele podstron z mapy strony — pa11y-ci; ocena całego serwisu z wydajnością — unlighthouse-ci.\nWywołanie (przykład): achecker --policies WCAG_2_2 --outputFormat json,html --outputFolder wyniki-achecker dist/index.html\nTest działania: `achecker --help 2>&1 | grep -q ruleArchive` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `achecker --policies WCAG_2_2 --outputFormat json --outputFolder ach http://127.0.0.1:23411/` — wykrył niski kontrast (1,92) i brak alt, zapisał raport JSON.\nPułapki:\n- Reguły pobiera z able.ibm.com przy każdym uruchomieniu — bez sieci audyt się nie uda; listę archiwów pokazuje `achecker archives`, wybór `--ruleArchive`.\n- Bez `--outputFolder` zapisuje do `results/` w bieżącym katalogu — podawaj katalog projektu albo `$TMPDIR`.\n- Kończy się kodem 1 już przy znalezionych naruszeniach; błąd uruchomienia odróżnisz tylko po braku pliku summary_*.json.\nPowiązane programy: axe, pa11y, pa11y-ci, lighthouse.\nWersja: 4.0.34.\nPełna instrukcja: skill „analiza-tresci-i-stron-www” — /danaco/programy/katalog/skille/analiza-tresci-i-stron-www/SKILL.md."
+    },
+    {
+      "polecenie": "afl-fuzz",
+      "sciezka": "/danaco/programy/bin/afl-fuzz",
+      "dzial": "testy",
+      "do_czego": "AFL++ 4.33c: fuzzing sterowany pokryciem programów C/C++ skompilowanych afl-cc (także harness LLVMFuzzerTestOneInput), zapis przypadków awarii i zawieszeń w katalogu -o; tryby QEMU/FRIDA nie są zainstalowane. Na serwerze wymaga AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1.",
+      "kiedy_uzywac": [
+        "fuzzing parsera plików albo protokołu w C/C++",
+        "szukanie awarii i zawieszeń na zniekształconych danych",
+        "długi fuzzing z limitem czasu (-V) i zapisem przypadków"
+      ],
+      "wywolanie": "afl-cc -O2 -o cel parser.c && AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 AFL_SKIP_CPUFREQ=1 afl-fuzz -i wejscia -o wyniki -V 600 -- ./cel @@",
+      "proba": "afl-fuzz --version >/dev/null 2>&1 && echo 'int main(void){return 0;}' | afl-cc -x c -c - -o /dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "clang",
+      "wersja": "4.33c",
+      "aliasy": [
+        "afl-addseeds",
+        "afl-analyze",
+        "afl-c++",
+        "afl-cc",
+        "afl-clang",
+        "afl-clang++",
+        "afl-clang-fast",
+        "afl-clang-fast++",
+        "afl-clang-lto",
+        "afl-clang-lto++",
+        "afl-cmin",
+        "afl-cmin.bash",
+        "afl-cmin.py",
+        "afl-g++",
+        "afl-g++-fast",
+        "afl-gcc",
+        "afl-gcc-fast",
+        "afl-gotcpu",
+        "afl-ld-lto",
+        "afl-lto",
+        "afl-lto++",
+        "afl-network-client",
+        "afl-network-server",
+        "afl-persistent-config",
+        "afl-plot",
+        "afl-showmap",
+        "afl-system-config",
+        "afl-tmin",
+        "afl-whatsup"
+      ],
+      "krotki_opis": "Fuzzuje programy C/C++ zbudowane afl-cc, sterując pokryciem, i zapisuje awarie oraz zawieszenia.",
+      "opis_szczegolowy": "Do czego: AFL++ 4.33c: fuzzing sterowany pokryciem programów C/C++ skompilowanych afl-cc (także harness LLVMFuzzerTestOneInput), zapis przypadków awarii i zawieszeń w katalogu -o; tryby QEMU/FRIDA nie są zainstalowane. Na serwerze wymaga AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1.\nKiedy używać: fuzzing parsera plików albo protokołu w C/C++; szukanie awarii i zawieszeń na zniekształconych danych; długi fuzzing z limitem czasu (-V) i zapisem przypadków.\nKiedy nie używać: Harness LLVMFuzzerTestOneInput z prostszą obsługą — honggfuzz; kod Rust — cargo-fuzz; JVM — jazzer; same zniekształcone pliki bez instrumentacji — radamsa.\nWywołanie (przykład): afl-cc -O2 -o cel parser.c && AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 AFL_SKIP_CPUFREQ=1 afl-fuzz -i wejscia -o wyniki -V 600 -- ./cel @@\nTest działania: `afl-fuzz --version >/dev/null 2>&1 && echo 'int main(void){return 0;}' | afl-cc -x c -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `afl-cc -O2 a.c -o a` i `AFL_NO_UI=1 AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 afl-fuzz -i we -o afl -V 20 -- ./a @@` — 20 s fuzzingu zakończone poprawnie, katalog afl/default utworzony.\nPułapki:\n- core_pattern serwera wskazuje apport — bez `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1` afl-fuzz odmawia startu.\n- Bez terminala ustaw `AFL_NO_UI=1`, inaczej log zalewają kody sterujące ekranu; czas ogranicz `-V <s>`, bo bez tego fuzzing trwa w nieskończoność.\n- Cel musi być zbudowany `afl-cc`/`afl-c++` (clang 21 z nakładki); zwykły gcc/clang daje komunikat o braku instrumentacji.\n- Tryby QEMU i FRIDA (`-Q`, `-O`) nie są zainstalowane — binarek bez źródeł nie zfuzzujesz.\nPowiązane programy: honggfuzz, hfuzz-clang, radamsa, clang.\nAliasy i polecenia pakietu (katalog/aliasy.json): afl-addseeds, afl-analyze, afl-c++, afl-cc, afl-clang, afl-clang++, afl-clang-fast, afl-clang-fast++, afl-clang-lto, afl-clang-lto++, afl-cmin, afl-cmin.bash i 17 innych.\nWersja: 4.33c.\nPełna instrukcja: skill „clang” — /danaco/programy/katalog/skille/clang/SKILL.md."
+    },
+    {
+      "polecenie": "appium",
+      "sciezka": "/danaco/programy/bin/appium",
+      "dzial": "testy",
+      "do_czego": "Automatyzacja i testy E2E aplikacji Android przez WebDriver (sterownik UiAutomator2); wymaga urzadzenia albo emulatora.",
+      "kiedy_uzywac": [
+        "test E2E aplikacji Android",
+        "sterowanie aplikacja na telefonie przez adb"
+      ],
+      "wywolanie": "appium --address 127.0.0.1 --port 4723",
+      "proba": "appium --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "appium",
+      "wersja": "Appium 3.8.0 + uiautomator2 8.7.0",
+      "krotki_opis": "Uruchamia serwer WebDriver do automatyzacji i testów E2E aplikacji Android (sterownik UiAutomator2).",
+      "opis_szczegolowy": "Do czego: Automatyzacja i testy E2E aplikacji Android przez WebDriver (sterownik UiAutomator2); wymaga urzadzenia albo emulatora.\nKiedy używać: test E2E aplikacji Android; sterowanie aplikacja na telefonie przez adb.\nKiedy nie używać: Proste przepływy UI zapisane w YAML bez kodu — maestro; testy strony WWW w przeglądarce — playwright albo wdio.\nWywołanie (przykład): appium --address 127.0.0.1 --port 4723\nTest działania: `appium --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `appium --address 127.0.0.1 --port 23417` w tle: /status zwrócił ready, `appium driver list --installed` pokazał uiautomator2@8.7.0; serwer zatrzymany.\nPułapki:\n- Bez urządzenia albo emulatora w `adb devices` serwer startuje, ale każda sesja kończy się błędem — najpierw uruchom emulator.\n- Przy pierwszym starcie kopiuje środowisko ze sterownikiem do `$XDG_CACHE_HOME/appium` (APPIUM_HOME) — nie instaluj sterowników do `~`.\n- Domyślny port 4723 może być zajęty przez inną sesję; w próbach podawaj `--address 127.0.0.1 --port <wolny>` i zatrzymuj serwer po teście.\nPowiązane programy: adb, maestro, wdio, python-automatyzacja.\nWersja: Appium 3.8.0 + uiautomator2 8.7.0.\nPełna instrukcja: skill „appium” — /danaco/programy/katalog/skille/appium/SKILL.md."
+    },
+    {
+      "polecenie": "autocannon",
+      "sciezka": "/danaco/programy/bin/autocannon",
+      "dzial": "testy",
+      "do_czego": "autocannon 8.0.0 (Node): szybki test obciążeniowy jednego adresu HTTP/HTTPS bez pisania scenariusza (inaczej niż k6) — liczba połączeń -c, czas -d, pipelining, metoda, nagłówki, treść; wynik: żądania/s, opóźnienia p50–p99, przepustowość, --json.",
+      "kiedy_uzywac": [
+        "test obciążeniowy endpointu API (load test, benchmark HTTP)",
+        "ile żądań na sekundę wytrzyma serwer Node albo Django",
+        "porównaj opóźnienia p99 przed i po optymalizacji"
+      ],
+      "wywolanie": "autocannon -c 50 -d 20 http://127.0.0.1:3000/api/produkty",
+      "proba": "autocannon --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "k6",
+      "krotki_opis": "Obciąża jeden adres HTTP lub HTTPS i podaje żądania na sekundę, percentyle opóźnień i przepustowość.",
+      "opis_szczegolowy": "Do czego: autocannon 8.0.0 (Node): szybki test obciążeniowy jednego adresu HTTP/HTTPS bez pisania scenariusza (inaczej niż k6) — liczba połączeń -c, czas -d, pipelining, metoda, nagłówki, treść; wynik: żądania/s, opóźnienia p50–p99, przepustowość, --json.\nKiedy używać: test obciążeniowy endpointu API (load test, benchmark HTTP); ile żądań na sekundę wytrzyma serwer Node albo Django; porównaj opóźnienia p99 przed i po optymalizacji.\nKiedy nie używać: Scenariusze z wieloma krokami, etapami i progami — k6; scenariusz w Pythonie — locust; porównanie czasu poleceń powłoki — hyperfine.\nWywołanie (przykład): autocannon -c 50 -d 20 http://127.0.0.1:3000/api/produkty\nTest działania: `autocannon --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `autocannon -c 5 -d 3 http://127.0.0.1:23411/` — 25 tys. żądań w 3 s, 6,22 MB odczytu.\nPułapki:\n- Bez `-d` test trwa 10 s, a domyślnie otwiera 10 połączeń — przy słabym serwerze deweloperskim zacznij od `-c 5 -d 5`.\n- Wynik `--json` idzie na stdout, a tabela i pasek postępu na stderr — przekierowuj je osobno, np. `--json > wynik.json`.\n- Obciążaj tylko własne, lokalne usługi; zewnętrzny serwer potraktuje test jak atak.\nPowiązane programy: k6, locust, hyperfine.\nPełna instrukcja: skill „k6” — /danaco/programy/katalog/skille/k6/SKILL.md."
+    },
+    {
+      "polecenie": "axe",
+      "sciezka": "/danaco/programy/bin/axe",
+      "dzial": "testy",
+      "do_czego": "axe-core CLI 4.13.0: audyt dostępności strony według WCAG 2.0-2.2 (A/AA) w Chrome for Testing przez chromedriver - kontrast, teksty alternatywne, etykiety, ARIA; raport w terminalu albo JSON z selektorami, kod 1 z --exit. Raport dla klienta - achecker, cały serwis - pa11y-ci.",
+      "kiedy_uzywac": [
+        "audyt WCAG strony silnikiem axe-core",
+        "dostępność strony jako bramka jakości szablonu",
+        "JSON naruszeń dostępności z selektorami do poprawy"
+      ],
+      "wywolanie": "axe http://localhost:3000 --tags wcag2a,wcag2aa,wcag22aa --exit --save wynik-axe.json",
+      "proba": "axe --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "pa11y",
+      "wersja": "4.13.0",
+      "zaleznosci": [
+        "chrome"
+      ],
+      "krotki_opis": "Audytuje dostępność strony silnikiem axe-core według WCAG 2.0–2.2 w Chrome bez okna.",
+      "opis_szczegolowy": "Do czego: axe-core CLI 4.13.0: audyt dostępności strony według WCAG 2.0-2.2 (A/AA) w Chrome for Testing przez chromedriver - kontrast, teksty alternatywne, etykiety, ARIA; raport w terminalu albo JSON z selektorami, kod 1 z --exit. Raport dla klienta - achecker, cały serwis - pa11y-ci.\nKiedy używać: audyt WCAG strony silnikiem axe-core; dostępność strony jako bramka jakości szablonu; JSON naruszeń dostępności z selektorami do poprawy.\nKiedy nie używać: Raport dla klienta w HTML/XLSX — achecker; wiele podstron z mapy strony — pa11y-ci; ocena dostępności razem z wydajnością i SEO — lighthouse.\nWywołanie (przykład): axe http://localhost:3000 --tags wcag2a,wcag2aa,wcag22aa --exit --save wynik-axe.json\nTest działania: `axe --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `axe http://127.0.0.1:23411/ --tags wcag2a,wcag2aa --save axe.json` — zapisał JSON z 3 naruszeniami (alt, etykieta, kontrast).\nPułapki:\n- Bez `--exit` kończy się kodem 0 nawet przy naruszeniach — w CI zawsze dodawaj `--exit`.\n- Nakładka dopisuje Chrome for Testing i zgodny chromedriver; własny Chrome podaj przez `--chrome-path` i `--chromedriver-path` w tej samej wersji.\n- Bada jedną stronę po załadowaniu — treści po kliknięciu albo za logowaniem nie zobaczy; do nich użyj playwright z axe-core.\nPowiązane programy: pa11y, achecker, pa11y-ci, lighthouse.\nZależności: chrome.\nWersja: 4.13.0.\nPełna instrukcja: skill „pa11y” — /danaco/programy/katalog/skille/pa11y/SKILL.md."
+    },
+    {
+      "polecenie": "backstop",
+      "sciezka": "/danaco/programy/bin/backstop",
+      "dzial": "testy",
+      "do_czego": "Regresja wizualna stron w wielu szerokosciach (Chrome bez okna): wzorzec, test, raport HTML i xunit.",
+      "kiedy_uzywac": [
+        "regresja wizualna witryny przed wdrozeniem",
+        "porownanie telefon/komputer po zmianie"
+      ],
+      "wywolanie": "backstop test --config=backstop.json",
+      "proba": "backstop --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "regresja-wizualna",
+      "wersja": "6.3.25",
+      "krotki_opis": "Porównuje zrzuty stron w wielu szerokościach ze wzorcem i tworzy raport HTML oraz xunit.",
+      "opis_szczegolowy": "Do czego: Regresja wizualna stron w wielu szerokosciach (Chrome bez okna): wzorzec, test, raport HTML i xunit.\nKiedy używać: regresja wizualna witryny przed wdrozeniem; porownanie telefon/komputer po zmianie.\nKiedy nie używać: Porównanie dwóch gotowych obrazów — odiff; całe katalogi zrzutów — reg-cli; zrzut pojedynczej strony — playwright screenshot.\nWywołanie (przykład): backstop test --config=backstop.json\nTest działania: `backstop --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `backstop reference` i `backstop test --config=backstop.json` (2 szerokości, engine puppeteer, raport CI) — wzorce i raport wykonane w ok. 1 s.\nPułapki:\n- Najpierw `backstop reference`, potem `backstop test` — bez wzorca test kończy się błędem braku plików.\n- Domyślny `report: [\"browser\"]` z `backstop init` próbuje otworzyć przeglądarkę — na serwerze ustaw `\"report\": [\"CI\"]`.\n- Wzorce zależą od czcionek i wersji Chrome serwera; wzorca zrobionego na innym komputerze nie porównuj, bo wyjdą fałszywe różnice.\nPowiązane programy: reg-cli, odiff, playwright.\nWersja: 6.3.25.\nPełna instrukcja: skill „regresja-wizualna” — /danaco/programy/katalog/skille/regresja-wizualna/SKILL.md."
+    },
+    {
+      "polecenie": "bats",
+      "sciezka": "/danaco/programy/bin/bats",
+      "dzial": "testy",
+      "do_czego": "Testy skryptow Bash (Bash Automated Testing System), wynik w formacie TAP.",
+      "kiedy_uzywac": [
+        "testy skryptow powloki i nakladek",
+        "regresje w skryptach wdrozeniowych"
+      ],
+      "wywolanie": "bats tests/",
+      "proba": "bats --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "kiedy_NIE_uzywac": "Analiza statyczna skryptow (shellcheck).",
+      "wersja": "1.13.0",
+      "skill": "bats",
+      "krotki_opis": "Uruchamia testy skryptów Bash zapisane w plikach .bats i podaje wynik w formacie TAP lub JUnit.",
+      "opis_szczegolowy": "Do czego: Testy skryptow Bash (Bash Automated Testing System), wynik w formacie TAP.\nKiedy używać: testy skryptow powloki i nakladek; regresje w skryptach wdrozeniowych.\nKiedy nie używać: Analiza statyczna skryptow (shellcheck).\nWywołanie (przykład): bats tests/\nTest działania: `bats --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bats bt/` z testem `run bash -c 'echo $((2+2))'` — `ok 1`, a `--formatter junit` wypisał poprawny XML.\nPułapki:\n- Wynik polecenia sprawdzaj przez `run` i zmienne `$status`, `$output` — bez `run` nieudane polecenie przerywa test bez czytelnego komunikatu.\n- `-j N` wymaga GNU parallel (jest w /danaco/programy/bin); bez niego testy idą szeregowo.\n- Raport dla CI daje `--formatter junit` (stdout) albo `--report-formatter junit -o katalog`.\nPowiązane programy: shellcheck, shfmt, parallel.\nWersja: 1.13.0.\nPełna instrukcja: skill „bats” — /danaco/programy/katalog/skille/bats/SKILL.md."
+    },
+    {
+      "polecenie": "cargo-fuzz",
+      "sciezka": "/danaco/programy/bin/cargo-fuzz",
+      "dzial": "testy",
+      "do_czego": "Fuzzing kodu Rust przez libFuzzer (na stabilnym rustc dzieki RUSTC_BOOTSTRAP=1).",
+      "kiedy_uzywac": [
+        "fuzzing parsera w Rust",
+        "szukanie awarii na losowych danych"
+      ],
+      "wywolanie": "cargo fuzz run cel -- -runs=100000",
+      "proba": "cargo-fuzz --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "cargo-narzedzia-jakosci",
+      "wersja": "0.13.2",
+      "krotki_opis": "Fuzzuje kod Rust przez libFuzzer: zakłada cele w fuzz/ i uruchamia je z sanitizerem adresów.",
+      "opis_szczegolowy": "Do czego: Fuzzing kodu Rust przez libFuzzer (na stabilnym rustc dzieki RUSTC_BOOTSTRAP=1).\nKiedy używać: fuzzing parsera w Rust; szukanie awarii na losowych danych.\nKiedy nie używać: Fuzzing C/C++ — afl-fuzz albo honggfuzz; testy właściwości bez fuzzera — testy jednostkowe w cargo-nextest.\nWywołanie (przykład): cargo fuzz run cel -- -runs=100000\nTest działania: `cargo-fuzz --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cargo fuzz init` i `cargo fuzz run fuzz_target_1 -- -runs=2000` w małym crate — 2000 przebiegów; przed naprawą nakładki kończył się Permission denied na rejestrze crate'ów.\nPułapki:\n- Na serwerze jest tylko stabilny Rust: nakładka ustawia RUSTC_BOOTSTRAP=1; `cargo +nightly fuzz` nie zadziała.\n- Bez `-- -runs=N` albo `-- -max_total_time=S` fuzzing trwa bez końca.\n- Wspólny CARGO_HOME jest tylko do odczytu — nakładka pobiera crate'y (libfuzzer-sys) do /danaco/cache/konta/<konto>/cargo; pierwsze uruchomienie wymaga sieci.\nPowiązane programy: cargo, cargo-nextest, cargo-mutants, afl-fuzz.\nWersja: 0.13.2.\nPełna instrukcja: skill „cargo-narzedzia-jakosci” — /danaco/programy/katalog/skille/cargo-narzedzia-jakosci/SKILL.md."
+    },
+    {
+      "polecenie": "cargo-llvm-cov",
+      "sciezka": "/danaco/programy/bin/cargo-llvm-cov",
+      "dzial": "testy",
+      "do_czego": "Pokrycie kodu Rust testami (LLVM source-based coverage), raport tekstowy, HTML albo lcov.",
+      "kiedy_uzywac": [
+        "pokrycie testami w Rust",
+        "raport lcov dla CI"
+      ],
+      "wywolanie": "cargo llvm-cov --html",
+      "proba": "cargo-llvm-cov llvm-cov --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "cargo-narzedzia-jakosci",
+      "wersja": "0.9.1",
+      "krotki_opis": "Mierzy pokrycie kodu Rust testami (LLVM source-based) i daje raport tekstowy, HTML albo lcov.",
+      "opis_szczegolowy": "Do czego: Pokrycie kodu Rust testami (LLVM source-based coverage), raport tekstowy, HTML albo lcov.\nKiedy używać: pokrycie testami w Rust; raport lcov dla CI.\nKiedy nie używać: Pokrycie C/C++ — llvm-cov albo gcovr; sam przebieg testów bez pokrycia — cargo-nextest.\nWywołanie (przykład): cargo llvm-cov --html\nTest działania: `cargo-llvm-cov llvm-cov --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cargo llvm-cov` w małym crate z zależnością oorandom — raport: 88,89% regionów, 100% funkcji (admin i agent).\nPułapki:\n- Uruchamiaj jako `cargo llvm-cov` w katalogu crate'u; raport HTML ląduje w target/llvm-cov/html, a `--lcov --output-path lcov.info` daje plik dla CI.\n- Narzędzia LLVM muszą pasować do rustc — nakładka wskazuje LLVM_COV i LLVM_PROFDATA z cargo-narzedzia; systemowego llvm-cov 21 tu nie podstawiaj.\n- Projekt z zależnościami spoza wspólnego rejestru pobiera je do /danaco/cache/konta/<konto>/cargo (nakładka) — pierwszy przebieg wymaga sieci.\nPowiązane programy: cargo-nextest, cargo-mutants, llvm-cov, cargo.\nWersja: 0.9.1.\nPełna instrukcja: skill „cargo-narzedzia-jakosci” — /danaco/programy/katalog/skille/cargo-narzedzia-jakosci/SKILL.md."
+    },
+    {
+      "polecenie": "cargo-mutants",
+      "sciezka": "/danaco/programy/bin/cargo-mutants",
+      "dzial": "testy",
+      "do_czego": "cargo-mutants 27.1.0: testy mutacyjne Rust - wprowadza do kodu mutacje (zamiana operatorów, zwracanych wartości, puste ciała funkcji) i sprawdza, czy cargo test je wykrywa; wynik w mutants.out/ (caught, missed, timeout).",
+      "kiedy_uzywac": [
+        "ocena jakości testów projektu Rust",
+        "które zmiany logiki przechodzą niezauważone przez testy Rust",
+        "testy mutacyjne jednego pliku (-f src/lib.rs)"
+      ],
+      "wywolanie": "cargo-mutants mutants -f src/lib.rs --jobs 8",
+      "proba": "cargo-mutants mutants --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-wlasciwosciowe",
+      "krotki_opis": "Wprowadza mutacje do kodu Rust i sprawdza, czy cargo test je wykrywa (caught, missed, timeout).",
+      "opis_szczegolowy": "Do czego: cargo-mutants 27.1.0: testy mutacyjne Rust - wprowadza do kodu mutacje (zamiana operatorów, zwracanych wartości, puste ciała funkcji) i sprawdza, czy cargo test je wykrywa; wynik w mutants.out/ (caught, missed, timeout).\nKiedy używać: ocena jakości testów projektu Rust; które zmiany logiki przechodzą niezauważone przez testy Rust; testy mutacyjne jednego pliku (-f src/lib.rs).\nKiedy nie używać: Testy mutacyjne innych języków: Python — mutmut, JS/TS — stryker, Go — go-mutesting, Java — pitest, PHP — infection.\nWywołanie (przykład): cargo-mutants mutants -f src/lib.rs --jobs 8\nTest działania: `cargo-mutants mutants --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cargo mutants --jobs 2` na funkcji sign() — 7 mutantów: 4 wykryte, 3 przeoczone (admin i agent, także z zależnością oorandom).\nPułapki:\n- Kopiuje całe drzewo projektu i buduje każdą mutację — na dużym crate ogranicz zakres `-f src/plik.rs` albo `--in-diff zmiany.diff`.\n- Wyniki zapisuje do mutants.out/ w katalogu projektu; dodaj go do .gitignore.\n- Zależności spoza wspólnego rejestru nakładka pobiera do /danaco/cache/konta/<konto>/cargo — pierwszy przebieg wymaga sieci.\nPowiązane programy: cargo-nextest, cargo-llvm-cov, mutmut, stryker.\nPełna instrukcja: skill „testy-mutacyjne-i-wlasciwosciowe” — /danaco/programy/katalog/skille/testy-mutacyjne-i-wlasciwosciowe/SKILL.md."
+    },
+    {
+      "polecenie": "cargo-nextest",
+      "sciezka": "/danaco/programy/bin/cargo-nextest",
+      "dzial": "testy",
+      "do_czego": "Rownolegly runner testow Rusta, kazdy test w osobnym procesie; szybszy i czytelniejszy od cargo test.",
+      "kiedy_uzywac": [
+        "testy Rusta w bramce",
+        "izolacja testow z panika lub stanem globalnym"
+      ],
+      "wywolanie": "cargo nextest run",
+      "proba": "cargo-nextest nextest --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "wersja": "0.9.146",
+      "w_bramce": true,
+      "skill": "rust",
+      "krotki_opis": "Uruchamia testy Rusta równolegle, każdy w osobnym procesie, z podsumowaniem i raportem JUnit.",
+      "opis_szczegolowy": "Do czego: Rownolegly runner testow Rusta, kazdy test w osobnym procesie; szybszy i czytelniejszy od cargo test.\nKiedy używać: testy Rusta w bramce; izolacja testow z panika lub stanem globalnym.\nKiedy nie używać: Pokrycie testami — cargo-llvm-cov; doctesty — zwykłe cargo test --doc.\nWywołanie (przykład): cargo nextest run\nTest działania: `cargo-nextest nextest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cargo nextest run` w małym crate — 1 test PASS; po dodaniu zależności oorandom — Permission denied przy pobieraniu crate'a.\nPułapki:\n- Nie uruchamia doctestów — po `cargo nextest run` dodaj `cargo test --doc`.\n- Projekt z zależnością spoza wspólnego rejestru kończy się `Permission denied (os error 13)` — CARGO_HOME jest tylko do odczytu; ustaw `CARGO_HOME=/danaco/cache/konta/$(id -un)/cargo`.\n- Raport JUnit wymaga profilu w .config/nextest.toml (`[profile.ci.junit]`) i `--profile ci`.\nPowiązane programy: cargo, cargo-llvm-cov, cargo-mutants, cargo-fuzz.\nWersja: 0.9.146.\nPełna instrukcja: skill „rust” — /danaco/programy/katalog/skille/rust/SKILL.md."
+    },
+    {
+      "polecenie": "coverage",
+      "sciezka": "/danaco/programy/bin/coverage",
+      "dzial": "testy",
+      "do_czego": "Coverage.py 7.16.1 (środowisko narzedzia, Python 3.13): pokrycie kodu Pythona testami - wiersze i gałęzie (--branch), raport w terminalu, HTML, XML (Cobertura), JSON i LCOV, próg --fail-under. Pokrycie samych zmienionych wierszy - diff-cover.",
+      "kiedy_uzywac": [
+        "pokrycie testami projektu Pythona",
+        "raport pokrycia HTML albo XML do CI",
+        "próg pokrycia w bramce jakości"
+      ],
+      "wywolanie": "coverage run --branch -m pytest && coverage report -m --fail-under=80 && coverage xml",
+      "proba": "coverage --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia",
+      "kiedy_NIE_uzywac": "Nie zastepuje testow - mierzy tylko, co testy objely.",
+      "krotki_opis": "Mierzy pokrycie kodu Pythona testami (wiersze, gałęzie) z raportem tekstowym, HTML, XML lub JSON.",
+      "opis_szczegolowy": "Do czego: Coverage.py 7.16.1 (środowisko narzedzia, Python 3.13): pokrycie kodu Pythona testami - wiersze i gałęzie (--branch), raport w terminalu, HTML, XML (Cobertura), JSON i LCOV, próg --fail-under. Pokrycie samych zmienionych wierszy - diff-cover.\nKiedy używać: pokrycie testami projektu Pythona; raport pokrycia HTML albo XML do CI; próg pokrycia w bramce jakości.\nKiedy nie używać: Nie zastepuje testow - mierzy tylko, co testy objely.\nWywołanie (przykład): coverage run --branch -m pytest && coverage report -m --fail-under=80 && coverage xml\nTest działania: `coverage --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage run --branch -m pytest -q tests` i `coverage report -m` — 87% pokrycia, brakujący wiersz 6; `coverage xml` zapisał cov.xml.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): `coverage run -m pytest` widzi tylko pakiety z tego środowiska — zależności projektu dodaj przez PYTHONPATH.\n- Dane trafiają do .coverage w bieżącym katalogu; przy `pytest -n` (xdist) użyj `--cov` z pytest-cov albo `coverage combine`.\n- `--fail-under` działa przy `coverage report`, nie przy `run` — próg sprawdzaj w osobnym kroku.\nPowiązane programy: pytest, diff-cover, mutmut.\nPełna instrukcja: skill „narzedzia” — /danaco/programy/katalog/skille/narzedzia/SKILL.md."
+    },
+    {
+      "polecenie": "coverage-3.13",
+      "sciezka": "/danaco/programy/bin/coverage-3.13",
+      "dzial": "testy",
+      "do_czego": "Wycofywany alias polecenia coverage (Coverage.py 7.16.1, Python 3.13 ze środowiska narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zniknie. W skryptach używaj coverage.",
+      "kiedy_uzywac": [
+        "stary skrypt CI wywołujący coverage-3.13",
+        "pomiar pokrycia testami Pythona 3.13 (lepiej: coverage)"
+      ],
+      "wywolanie": "coverage-3.13 run -m pytest && coverage-3.13 report -m",
+      "proba": "coverage-3.13 --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia",
+      "krotki_opis": "Mierzy pokrycie kodu Pythona jak coverage, ale pod starą nazwą wycofywaną przez Coverage.py.",
+      "opis_szczegolowy": "Do czego: Wycofywany alias polecenia coverage (Coverage.py 7.16.1, Python 3.13 ze środowiska narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zniknie. W skryptach używaj coverage.\nKiedy używać: stary skrypt CI wywołujący coverage-3.13; pomiar pokrycia testami Pythona 3.13 (lepiej: coverage).\nKiedy nie używać: Zawsze, gdy da się wpisać `coverage` — to ten sam program bez ostrzeżeń.\nWywołanie (przykład): coverage-3.13 run -m pytest && coverage-3.13 report -m\nTest działania: `coverage-3.13 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage-3.13 report` — wypisał ostrzeżenie „This entry point is deprecated” i raport identyczny jak coverage.\nPułapki:\n- Przy każdym uruchomieniu wypisuje na stderr ostrzeżenie o usunięciu tej nazwy — w skryptach i CI używaj `coverage`.\n- To ten sam Coverage.py ze środowiska narzedzia; w nowej wersji pakietu ta nazwa zniknie bez zapowiedzi w katalogu.\nPowiązane programy: coverage, pytest.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — wycofywany punkt wejścia pakietu coverage (alias), nie osobny program; wystarczy wpis coverage z aliasem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco/programy/katalog/skille/narzedzia/SKILL.md."
+    },
+    {
+      "polecenie": "coverage3",
+      "sciezka": "/danaco/programy/bin/coverage3",
+      "dzial": "testy",
+      "do_czego": "Wycofywany alias polecenia coverage (Coverage.py 7.16.1, środowisko narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zostanie usunięta. W nowych skryptach używaj coverage.",
+      "kiedy_uzywac": [
+        "stary skrypt albo Makefile z poleceniem coverage3",
+        "pomiar pokrycia testami Pythona (lepiej: coverage)"
+      ],
+      "wywolanie": "coverage3 run -m pytest && coverage3 report -m",
+      "proba": "coverage3 --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia",
+      "krotki_opis": "Mierzy pokrycie kodu Pythona jak coverage, pod starą nazwą wycofywaną przez Coverage.py.",
+      "opis_szczegolowy": "Do czego: Wycofywany alias polecenia coverage (Coverage.py 7.16.1, środowisko narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zostanie usunięta. W nowych skryptach używaj coverage.\nKiedy używać: stary skrypt albo Makefile z poleceniem coverage3; pomiar pokrycia testami Pythona (lepiej: coverage).\nKiedy nie używać: Zawsze, gdy da się wpisać `coverage` — to ten sam program bez ostrzeżeń.\nWywołanie (przykład): coverage3 run -m pytest && coverage3 report -m\nTest działania: `coverage3 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage3 --version` — Coverage.py 7.16.1 z ostrzeżeniem „This entry point is deprecated and will be removed”.\nPułapki:\n- Przy każdym uruchomieniu ostrzega na stderr, że nazwa zostanie usunięta — w nowych skryptach wpisuj `coverage`.\n- To Coverage.py ze środowiska narzedzia, nie systemowy python3-coverage; zależności projektu dodaj przez PYTHONPATH.\nPowiązane programy: coverage, pytest.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — wycofywany punkt wejścia pakietu coverage (alias), nie osobny program; wystarczy wpis coverage z aliasem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco/programy/katalog/skille/narzedzia/SKILL.md."
+    },
+    {
+      "polecenie": "diff-cover",
+      "sciezka": "/danaco/programy/bin/diff-cover",
+      "dzial": "testy",
+      "do_czego": "Pokrycie testami tylko zmienionych wierszy wzgledem galezi bazowej (z raportu coverage XML).",
+      "kiedy_uzywac": [
+        "czy nowy kod ma testy",
+        "prog pokrycia zmian w PR",
+        "raport pokrycia diffu"
+      ],
+      "wywolanie": "diff-cover coverage.xml --compare-branch=main",
+      "proba": "diff-cover --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "python-jakosc",
+      "wersja": "10.6.0",
+      "krotki_opis": "Liczy pokrycie testami tylko wierszy zmienionych względem gałęzi bazowej, z raportu coverage XML.",
+      "opis_szczegolowy": "Do czego: Pokrycie testami tylko zmienionych wierszy wzgledem galezi bazowej (z raportu coverage XML).\nKiedy używać: czy nowy kod ma testy; prog pokrycia zmian w PR; raport pokrycia diffu.\nKiedy nie używać: Pokrycie całego projektu — coverage report albo gcovr; ocena jakości testów — mutmut.\nWywołanie (przykład): diff-cover coverage.xml --compare-branch=main\nTest działania: `diff-cover --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `diff-cover cov.xml --compare-branch=master` w próbnym repozytorium — raport „Diff Coverage” dla zmienionych wierszy.\nPułapki:\n- Domyślnie porównuje z `origin/main` — w repozytorium bez zdalnego albo z gałęzią master podaj `--compare-branch=master`.\n- Potrzebuje XML (Cobertura/lcov) z tych samych ścieżek co w git — najpierw `coverage xml` z katalogu głównego repozytorium.\n- Próg dla CI daje `--fail-under=80`; bez niego zawsze kończy się kodem 0.\nPowiązane programy: coverage, pytest, gcovr.\nWersja: 10.6.0.\nPełna instrukcja: skill „python-jakosc” — /danaco/programy/katalog/skille/python-jakosc/SKILL.md."
+    },
+    {
+      "polecenie": "gcovr",
+      "sciezka": "/danaco/programy/bin/gcovr",
+      "dzial": "testy",
+      "do_czego": "Raport pokrycia testami C/C++ z gcov: tekst, HTML, Cobertura XML, JSON.",
+      "kiedy_uzywac": [
+        "pokrycie testami kodu C albo C++",
+        "raport Cobertura do CI"
+      ],
+      "wywolanie": "gcovr -r . --html-details -o pokrycie.html",
+      "proba": "gcovr --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "pokrycie-testami-c-cpp",
+      "wersja": "7.2",
+      "krotki_opis": "Tworzy raport pokrycia C/C++ z danych gcov: tekst, HTML, Cobertura XML i JSON.",
+      "opis_szczegolowy": "Do czego: Raport pokrycia testami C/C++ z gcov: tekst, HTML, Cobertura XML, JSON.\nKiedy używać: pokrycie testami kodu C albo C++; raport Cobertura do CI.\nKiedy nie używać: Projekty kompilowane clangiem z -fprofile-instr-generate — llvm-cov; pokrycie bez rekompilacji — kcov; raport lcov/genhtml — lcov.\nWywołanie (przykład): gcovr -r . --html-details -o pokrycie.html\nTest działania: `gcovr --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gcc --coverage -O0 p.c -o p && ./p && gcovr -r .` — tabela pokrycia p.c, zgodna z gcov.\nPułapki:\n- Kompiluj z `--coverage -O0` i uruchom testy przed gcovr; pliki .gcda powstają przy obiektach, więc `-r` wskazuje katalog źródeł, a gcovr uruchamiaj z katalogu budowy.\n- Dla obiektów z clanga dodaj `--gcov-executable 'llvm-cov gcov'` — gcov z GCC 15 nie czyta ich danych.\n- Ponowne uruchomienia testów sumują liczniki w .gcda — przed czystym pomiarem usuń stare pliki .gcda.\nPowiązane programy: lcov, llvm-cov, kcov, clang.\nWersja: 7.2.\nPełna instrukcja: skill „pokrycie-testami-c-cpp” — /danaco/programy/katalog/skille/pokrycie-testami-c-cpp/SKILL.md."
+    },
+    {
+      "polecenie": "geckodriver",
+      "sciezka": "/danaco/programy/bin/geckodriver",
+      "dzial": "testy",
+      "do_czego": "geckodriver 0.37.1: serwer WebDriver i WebDriver BiDi dla Firefoksa, przez który Selenium i WebdriverIO sterują przeglądarką; na serwerze z Firefoksem z pakietu Playwright (firefox-1543) bez okna. Obsługuje wyłącznie Firefoksa.",
+      "kiedy_uzywac": [
+        "testy e2e Selenium w Firefoksie",
+        "WebdriverIO albo WebDriver BiDi z Firefoksem",
+        "sterowanie Firefoksem bez okna ze skryptu"
+      ],
+      "wywolanie": "geckodriver --host 127.0.0.1 --port 4444 --binary /danaco/programy/web/playwright/firefox-1543/firefox/firefox",
+      "proba": "geckodriver --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "automatyzacja-przegladarki-i-pulpitu",
+      "wersja": "0.37.1",
+      "krotki_opis": "Udostępnia WebDriver dla Firefoksa, przez który Selenium i WebdriverIO sterują przeglądarką.",
+      "opis_szczegolowy": "Do czego: geckodriver 0.37.1: serwer WebDriver i WebDriver BiDi dla Firefoksa, przez który Selenium i WebdriverIO sterują przeglądarką; na serwerze z Firefoksem z pakietu Playwright (firefox-1543) bez okna. Obsługuje wyłącznie Firefoksa.\nKiedy używać: testy e2e Selenium w Firefoksie; WebdriverIO albo WebDriver BiDi z Firefoksem; sterowanie Firefoksem bez okna ze skryptu.\nKiedy nie używać: Chrome — chromedriver z axe-core albo playwright; testy E2E bez pisania protokołu — playwright lub wdio.\nWywołanie (przykład): geckodriver --host 127.0.0.1 --port 4444 --binary /danaco/programy/web/playwright/firefox-1543/firefox/firefox\nTest działania: `geckodriver --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `geckodriver --port 23413 --binary …/firefox` + sesja z `-headless` przez curl — tytuł strony „Test”, sesja usunięta, proces zatrzymany.\nPułapki:\n- Podawaj `--binary /danaco/programy/web/playwright/firefox-1543/firefox/firefox` — systemowego Firefoksa nie ma.\n- Bez ekranu przekaż `-headless` w `moz:firefoxOptions.args` sesji; zapytania wysyłaj z nagłówkiem `Content-Type: application/json`.\n- Uruchomiony w tle zostaje po teście — zatrzymaj go po PID; profile tymczasowe trafiają do $TMPDIR (rust_mozprofile*).\nPowiązane programy: python-automatyzacja, wdio, playwright.\nWersja: 0.37.1.\nPełna instrukcja: skill „automatyzacja-przegladarki-i-pulpitu” — /danaco/programy/katalog/skille/automatyzacja-przegladarki-i-pulpitu/SKILL.md."
+    },
+    {
+      "polecenie": "go-mutesting",
+      "sciezka": "/danaco/programy/bin/go-mutesting",
+      "dzial": "testy",
+      "do_czego": "Testy mutacyjne kodu Go: zmienia warunki i instrukcje, uruchamia go test, liczy wynik mutacji.",
+      "kiedy_uzywac": [
+        "jakosc testow projektu Go",
+        "czy testy Go wylapuja zmiany logiki"
+      ],
+      "wywolanie": "go-mutesting ./...",
+      "proba": "go-mutesting --help 2>&1 | grep -q 'go-mutesting'",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-pokrycie",
+      "wersja": "v0.0.0-20251226130216-48d0401f00fb (avit",
+      "krotki_opis": "Mutuje warunki i instrukcje w kodzie Go, uruchamia go test i podaje wynik mutacji.",
+      "opis_szczegolowy": "Do czego: Testy mutacyjne kodu Go: zmienia warunki i instrukcje, uruchamia go test, liczy wynik mutacji.\nKiedy używać: jakosc testow projektu Go; czy testy Go wylapuja zmiany logiki.\nKiedy nie używać: Sam przebieg testów Go z raportem JUnit — gotestsum; testy mutacyjne innych języków — cargo-mutants, mutmut, stryker, pitest.\nWywołanie (przykład): go-mutesting ./...\nTest działania: `go-mutesting --help 2>&1 | grep -q 'go-mutesting'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `go-mutesting ./...` na funkcji Sign() — 8 mutantów, mutation score 0,375 (admin i agent).\nPułapki:\n- Każdy mutant ma limit 10 s (`--exec-timeout`) — wolne testy integracyjne dają fałszywe porażki; zwiększ limit albo zawęź `--match`.\n- Kopie mutantów tworzy w $TMPDIR (go-mutesting-*); `--do-not-remove-tmp-folder` zostawia je do analizy.\n- Wynik to „mutation score” na końcu wyjścia; raport HTML daje dopiero `--html-output`.\nPowiązane programy: go, gotestsum, cargo-mutants.\nWersja: v0.0.0-20251226130216-48d0401f00fb (avit.\nPełna instrukcja: skill „testy-mutacyjne-i-pokrycie” — /danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie/SKILL.md."
+    },
+    {
+      "polecenie": "gotestsum",
+      "sciezka": "/danaco/programy/bin/gotestsum",
+      "dzial": "testy",
+      "do_czego": "gotestsum 1.13.0: uruchamia go test -json i pokazuje czytelne podsumowanie (pkgname, testname, dots, testdox), zapisuje raport JUnit XML dla CI, ponawia niestabilne testy (--rerun-fails) i ma tryb --watch.",
+      "kiedy_uzywac": [
+        "testy Go z czytelnym raportem",
+        "raport JUnit XML z testów Go do CI",
+        "ponowienie niestabilnych testów Go"
+      ],
+      "wywolanie": "gotestsum --format testname --junitfile junit.xml -- -race ./...",
+      "proba": "gotestsum --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "gotestsum",
+      "krotki_opis": "Uruchamia go test -json i pokazuje czytelne podsumowanie testów Go oraz zapisuje raport JUnit XML.",
+      "opis_szczegolowy": "Do czego: gotestsum 1.13.0: uruchamia go test -json i pokazuje czytelne podsumowanie (pkgname, testname, dots, testdox), zapisuje raport JUnit XML dla CI, ponawia niestabilne testy (--rerun-fails) i ma tryb --watch.\nKiedy używać: testy Go z czytelnym raportem; raport JUnit XML z testów Go do CI; ponowienie niestabilnych testów Go.\nKiedy nie używać: Ocena jakości testów — go-mutesting; testy innych języków — pytest, vitest, cargo-nextest.\nWywołanie (przykład): gotestsum --format testname --junitfile junit.xml -- -race ./...\nTest działania: `gotestsum --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gotestsum --format testname --junitfile junit.xml -- ./...` — 1 test PASS, junit.xml zapisany (admin i agent).\nPułapki:\n- Flagi dla go test podawaj po `--`, np. `gotestsum -- -race ./...`; bez `--` gotestsum potraktuje je jako własne.\n- `--rerun-fails` razem z flagami po `--` wymaga listy pakietów w `--packages=./...` — inaczej kończy się błędem.\n- Tryb `--watch` czeka bez końca — w skryptach agenta go nie używaj.\nPowiązane programy: go, go-mutesting, golangci-lint.\nPełna instrukcja: skill „gotestsum” — /danaco/programy/katalog/skille/gotestsum/SKILL.md."
+    },
+    {
+      "polecenie": "hfuzz-clang",
+      "sciezka": "/danaco/programy/bin/hfuzz-clang",
+      "dzial": "testy",
+      "do_czego": "hfuzz-clang (honggfuzz 2.6): nakładka na clang 21 dodająca instrumentację pokrycia i bibliotekę libhfuzz - kompiluje programy C do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput (tryb persistent); pozostałe flagi jak w clang, np. -fsanitize=address.",
+      "kiedy_uzywac": [
+        "kompilacja programu C do fuzzingu honggfuzz",
+        "harness LLVMFuzzerTestOneInput dla parsera w C",
+        "fuzzing z AddressSanitizer"
+      ],
+      "wywolanie": "hfuzz-clang -O1 -g -fsanitize=address fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser",
+      "proba": "echo 'int main(void){return 0;}' | hfuzz-clang -x c -c - -o /dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "krotki_opis": "Kompiluje programy C clangiem 21 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
+      "opis_szczegolowy": "Do czego: hfuzz-clang (honggfuzz 2.6): nakładka na clang 21 dodająca instrumentację pokrycia i bibliotekę libhfuzz - kompiluje programy C do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput (tryb persistent); pozostałe flagi jak w clang, np. -fsanitize=address.\nKiedy używać: kompilacja programu C do fuzzingu honggfuzz; harness LLVMFuzzerTestOneInput dla parsera w C; fuzzing z AddressSanitizer.\nKiedy nie używać: Projekt wymaga GCC — hfuzz-gcc; kod C++ — hfuzz-clang++; fuzzing AFL++ — afl-fuzz z afl-cc.\nWywołanie (przykład): hfuzz-clang -O1 -g -fsanitize=address fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser\nTest działania: `echo 'int main(void){return 0;}' | hfuzz-clang -x c -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-clang -O1 -g h.c -o h` z harnessem LLVMFuzzerTestOneInput, potem `honggfuzz -i we -W wy --run_time 15 -- ./h` — znaleziona awaria SIGILL zapisana w wy/.\nPułapki:\n- Działa przez pośrednika kod/honggfuzz/shim/kompilator, który wymaga clang w PATH — w środowisku bez /danaco/programy/bin kończy się kodem 127.\n- Harness LLVMFuzzerTestOneInput nie potrzebuje main() — libhfuzz dokłada własny; drugi main() w plikach daje błąd linkera.\n- Sanitizery (`-fsanitize=address,undefined`) podawaj przy kompilacji i linkowaniu, inaczej honggfuzz nie zobaczy błędów pamięci.\nPowiązane programy: honggfuzz, hfuzz-clang++, hfuzz-gcc, clang, afl-fuzz.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "hfuzz-clang++",
+      "sciezka": "/danaco/programy/bin/hfuzz-clang++",
+      "dzial": "testy",
+      "do_czego": "hfuzz-clang++ (honggfuzz 2.6): nakładka na clang++ 21 dodająca instrumentację pokrycia i libhfuzz - kompiluje programy i biblioteki C++ do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput; pozostałe flagi jak w clang++.",
+      "kiedy_uzywac": [
+        "kompilacja programu C++ do fuzzingu honggfuzz",
+        "harness LLVMFuzzerTestOneInput dla biblioteki C++",
+        "fuzzing kodu C++ z sanitizerami"
+      ],
+      "wywolanie": "hfuzz-clang++ -O1 -g -fsanitize=address,undefined fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json",
+      "proba": "echo 'int main(){return 0;}' | hfuzz-clang++ -x c++ -c - -o /dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "krotki_opis": "Kompiluje kod C++ clangiem++ 21 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
+      "opis_szczegolowy": "Do czego: hfuzz-clang++ (honggfuzz 2.6): nakładka na clang++ 21 dodająca instrumentację pokrycia i libhfuzz - kompiluje programy i biblioteki C++ do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput; pozostałe flagi jak w clang++.\nKiedy używać: kompilacja programu C++ do fuzzingu honggfuzz; harness LLVMFuzzerTestOneInput dla biblioteki C++; fuzzing kodu C++ z sanitizerami.\nKiedy nie używać: Kod C — hfuzz-clang; projekt wymagający GCC — hfuzz-g++; fuzzing AFL++ — afl-fuzz.\nWywołanie (przykład): hfuzz-clang++ -O1 -g -fsanitize=address,undefined fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json\nTest działania: `echo 'int main(){return 0;}' | hfuzz-clang++ -x c++ -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-clang++ -O1 -g -fsanitize=address h.cc -o hpp` z harnessem extern \"C\" — zbudowany plik wykonywalny.\nPułapki:\n- Harness w C++ deklaruj jako `extern \"C\" int LLVMFuzzerTestOneInput(...)` — bez extern \"C\" libhfuzz nie znajdzie funkcji.\n- Wymaga clang++ w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH bez /danaco/programy/bin kończy się kodem 127.\n- Sanitizery podawaj spójnie przy kompilacji i linkowaniu wszystkich plików.\nPowiązane programy: honggfuzz, hfuzz-clang, hfuzz-g++, clang.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "hfuzz-g++",
+      "sciezka": "/danaco/programy/bin/hfuzz-g++",
+      "dzial": "testy",
+      "do_czego": "hfuzz-g++ (honggfuzz 2.6): nakładka na g++ 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C++ do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang++).",
+      "kiedy_uzywac": [
+        "kompilacja projektu C++ budowanego tylko GCC do fuzzingu",
+        "harness LLVMFuzzerTestOneInput kompilowany g++"
+      ],
+      "wywolanie": "hfuzz-g++ -O1 -g fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json",
+      "proba": "echo 'int main(){return 0;}' | hfuzz-g++ -x c++ -c - -o /dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "krotki_opis": "Kompiluje kod C++ kompilatorem g++ 15 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
+      "opis_szczegolowy": "Do czego: hfuzz-g++ (honggfuzz 2.6): nakładka na g++ 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C++ do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang++).\nKiedy używać: kompilacja projektu C++ budowanego tylko GCC do fuzzingu; harness LLVMFuzzerTestOneInput kompilowany g++.\nKiedy nie używać: Gdy projekt buduje się clangiem — hfuzz-clang++ (lepsza instrumentacja); kod C — hfuzz-gcc.\nWywołanie (przykład): hfuzz-g++ -O1 -g fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json\nTest działania: `echo 'int main(){return 0;}' | hfuzz-g++ -x c++ -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-g++ -O1 h.cc -o hgpp` i `honggfuzz -i we -W wy2 --run_time 8 -v -- ./hgpp` — awaria SIGILL zapisana w wy2/.\nPułapki:\n- Instrumentacja GCC jest słabsza niż clang (brak trace-cmp) — fuzzing wolniej znajduje porównania; wybieraj ją tylko, gdy kod nie buduje się clangiem.\n- Wymaga g++ w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH kończy się kodem 127.\n- Harness deklaruj jako `extern \"C\" int LLVMFuzzerTestOneInput(...)`.\nPowiązane programy: honggfuzz, hfuzz-clang++, hfuzz-gcc.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "hfuzz-gcc",
+      "sciezka": "/danaco/programy/bin/hfuzz-gcc",
+      "dzial": "testy",
+      "do_czego": "hfuzz-gcc (honggfuzz 2.6): nakładka na gcc 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang).",
+      "kiedy_uzywac": [
+        "kompilacja programu C budowanego tylko GCC do fuzzingu",
+        "harness LLVMFuzzerTestOneInput kompilowany gcc"
+      ],
+      "wywolanie": "hfuzz-gcc -O1 -g fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser",
+      "proba": "echo 'int main(void){return 0;}' | hfuzz-gcc -x c -c - -o /dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "krotki_opis": "Kompiluje programy C kompilatorem gcc 15 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
+      "opis_szczegolowy": "Do czego: hfuzz-gcc (honggfuzz 2.6): nakładka na gcc 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang).\nKiedy używać: kompilacja programu C budowanego tylko GCC do fuzzingu; harness LLVMFuzzerTestOneInput kompilowany gcc.\nKiedy nie używać: Gdy projekt buduje się clangiem — hfuzz-clang; kod C++ — hfuzz-g++.\nWywołanie (przykład): hfuzz-gcc -O1 -g fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser\nTest działania: `echo 'int main(void){return 0;}' | hfuzz-gcc -x c -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-gcc -O1 -g h.c -o hg` z harnessem LLVMFuzzerTestOneInput — zbudowany plik wykonywalny (164 KB).\nPułapki:\n- Instrumentacja GCC jest słabsza niż clang — używaj, gdy kod nie buduje się clangiem; w innym razie hfuzz-clang.\n- Wymaga gcc w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH kończy się kodem 127.\n- Harness LLVMFuzzerTestOneInput nie może mieć własnego main() — libhfuzz dokłada swój.\nPowiązane programy: honggfuzz, hfuzz-clang, hfuzz-g++.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "honggfuzz",
+      "sciezka": "/danaco/programy/bin/honggfuzz",
+      "dzial": "testy",
+      "do_czego": "Fuzzing programow C/C++ sterowany pokryciem (hfuzz-clang, tryb LLVMFuzzerTestOneInput), zapis przypadkow awarii.",
+      "kiedy_uzywac": [
+        "fuzzing biblioteki albo parsera C/C++",
+        "szukanie awarii na znieksztalconych danych"
+      ],
+      "wywolanie": "honggfuzz -i wejscia -W wyniki --run_time 120 -- ./cel",
+      "proba": "honggfuzz --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "wersja": "2.6 (git 940b958, 2026-09-25)",
+      "krotki_opis": "Fuzzuje programy C/C++, sterując pokryciem (także harness libFuzzera), i zapisuje awarie.",
+      "opis_szczegolowy": "Do czego: Fuzzing programow C/C++ sterowany pokryciem (hfuzz-clang, tryb LLVMFuzzerTestOneInput), zapis przypadkow awarii.\nKiedy używać: fuzzing biblioteki albo parsera C/C++; szukanie awarii na znieksztalconych danych.\nKiedy nie używać: Fuzzing AFL++ z bogatszymi trybami — afl-fuzz; Rust — cargo-fuzz; JVM — jazzer; same zniekształcone pliki — radamsa.\nWywołanie (przykład): honggfuzz -i wejscia -W wyniki --run_time 120 -- ./cel\nTest działania: `honggfuzz --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `honggfuzz -i we -W wy --run_time 15 -n 2 -- ./h` — w kilka sekund znalazł awarię (wejście „FUZ”), zapisał SIGILL.*.fuzz i raport.\nPułapki:\n- Cel buduj nakładkami hfuzz-clang/hfuzz-clang++ — bez instrumentacji honggfuzz działa na ślepo i rzadko znajduje błędy.\n- Bez `-v` rysuje interfejs terminala z kodami sterującymi — w logach agenta używaj `-v`; czas ogranicz `--run_time`.\n- Awarie zapisuje do katalogu `-W` (albo bieżącego) jako SIGSEGV.*/SIGILL.* i HONGGFUZZ.REPORT.TXT — czytaj raport, nie wyjście.\nPowiązane programy: hfuzz-clang, hfuzz-clang++, afl-fuzz, radamsa.\nWersja: 2.6 (git 940b958, 2026-09-25).\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "hurl",
+      "sciezka": "/danaco/programy/bin/hurl",
+      "dzial": "testy",
+      "do_czego": "Zadania HTTP z plikow tekstowych z asercjami (status, JSONPath, XPath) i raportami JUnit/HTML.",
+      "kiedy_uzywac": [
+        "test API z pliku tekstowego",
+        "smoke test wdrozenia strony"
+      ],
+      "wywolanie": "hurl --test api.hurl",
+      "proba": "hurl --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "hurl",
+      "wersja": "8.0.1",
+      "krotki_opis": "Wysyła żądania HTTP z plików tekstowych .hurl i sprawdza asercje statusu, JSONPath i XPath.",
+      "opis_szczegolowy": "Do czego: Zadania HTTP z plikow tekstowych z asercjami (status, JSONPath, XPath) i raportami JUnit/HTML.\nKiedy używać: test API z pliku tekstowego; smoke test wdrozenia strony.\nKiedy nie używać: Kolekcje Postmana — newman; testy generowane automatycznie z OpenAPI — schemathesis; obciążenie — k6.\nWywołanie (przykład): hurl --test api.hurl\nTest działania: `hurl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hurl --test --report-junit junit.xml api.hurl` przeciw atrapie prism — asercja JSONPath zaliczona, 0 nieudanych plików.\nPułapki:\n- Bez `--test` wypisuje tylko treść ostatniej odpowiedzi i nie podsumowuje asercji — w testach zawsze `--test`.\n- Zmienne podawaj `--variable nazwa=wartość` albo `--variables-file`; sekrety trzymaj poza plikiem .hurl.\n- Raporty dla CI: `--report-junit plik.xml`, `--report-html katalog/` — katalog musi być zapisywalny.\nPowiązane programy: hurlfmt, newman, schemathesis, prism, curl.\nWersja: 8.0.1.\nPełna instrukcja: skill „hurl” — /danaco/programy/katalog/skille/hurl/SKILL.md."
+    },
+    {
+      "polecenie": "hurlfmt",
+      "sciezka": "/danaco/programy/bin/hurlfmt",
+      "dzial": "testy",
+      "do_czego": "hurlfmt 8.0.1: formatuje pliki testów .hurl (--check, --in-place), eksportuje je do JSON albo HTML i zamienia polecenia curl na składnię Hurl (--in curl).",
+      "kiedy_uzywac": [
+        "formatowanie i kontrola stylu plików .hurl",
+        "zamiana polecenia curl na test Hurl",
+        "eksport testów Hurl do JSON"
+      ],
+      "wywolanie": "hurlfmt --in curl zapytania.txt > api.hurl && hurlfmt --check testy/*.hurl",
+      "proba": "echo 'GET http://localhost:3000/health' | hurlfmt --check >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "hurl",
+      "wersja": "8.0.1",
+      "krotki_opis": "Formatuje i sprawdza pliki .hurl, eksportuje je do JSON lub HTML i zamienia polecenia curl na Hurl.",
+      "opis_szczegolowy": "Do czego: hurlfmt 8.0.1: formatuje pliki testów .hurl (--check, --in-place), eksportuje je do JSON albo HTML i zamienia polecenia curl na składnię Hurl (--in curl).\nKiedy używać: formatowanie i kontrola stylu plików .hurl; zamiana polecenia curl na test Hurl; eksport testów Hurl do JSON.\nKiedy nie używać: Wykonanie testów HTTP — hurl; formatowanie innych plików — prettier.\nWywołanie (przykład): hurlfmt --in curl zapytania.txt > api.hurl && hurlfmt --check testy/*.hurl\nTest działania: `echo 'GET http://localhost:3000/health' | hurlfmt --check >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hurlfmt --in curl c.txt` z `curl 'http://…/produkty/2' -H 'Accept: application/json'` — poprawny blok GET z nagłówkiem; `--check` na źle sformatowanym pliku — kod 3.\nPułapki:\n- `--in curl` rozumie wartości w apostrofach (jak „Copy as cURL”); nagłówek w cudzysłowie `-H \"…\"` daje błąd parsowania.\n- `--check` kończy się kodem 3, gdy plik wymaga formatowania — w CI to nie błąd składni; poprawka `--in-place`.\n- Nie wysyła żądań — działanie testów sprawdza dopiero `hurl --test`.\nPowiązane programy: hurl, curl, prettier.\nWersja: 8.0.1.\nPełna instrukcja: skill „hurl” — /danaco/programy/katalog/skille/hurl/SKILL.md."
+    },
+    {
+      "polecenie": "hyperfine",
+      "sciezka": "/danaco/programy/bin/hyperfine",
+      "dzial": "testy",
+      "do_czego": "hyperfine 1.20.0: benchmark poleceń powłoki - wiele przebiegów z rozgrzewką, średnia, odchylenie, min/max, porównanie kilku wariantów naraz („x razy szybsze”) i eksport wyników do Markdown, JSON, CSV.",
+      "kiedy_uzywac": [
+        "porównanie wydajności dwóch poleceń albo wersji programu",
+        "czas wykonania skryptu z rzetelną statystyką",
+        "benchmark przed i po optymalizacji"
+      ],
+      "wywolanie": "hyperfine --warmup 3 --export-markdown wyniki.md 'node stary.js' 'node nowy.js'",
+      "proba": "hyperfine --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "hyperfine",
+      "krotki_opis": "Mierzy czas poleceń powłoki w wielu przebiegach i porównuje warianty (średnia, odchylenie).",
+      "opis_szczegolowy": "Do czego: hyperfine 1.20.0: benchmark poleceń powłoki - wiele przebiegów z rozgrzewką, średnia, odchylenie, min/max, porównanie kilku wariantów naraz („x razy szybsze”) i eksport wyników do Markdown, JSON, CSV.\nKiedy używać: porównanie wydajności dwóch poleceń albo wersji programu; czas wykonania skryptu z rzetelną statystyką; benchmark przed i po optymalizacji.\nKiedy nie używać: Obciążenie serwera HTTP — autocannon albo k6; profilowanie, gdzie program traci czas — profilery z działu kod.\nWywołanie (przykład): hyperfine --warmup 3 --export-markdown wyniki.md 'node stary.js' 'node nowy.js'\nTest działania: `hyperfine --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hyperfine --warmup 1 -r 5 --export-json hf.json 'sleep 0.01' 'sleep 0.02'` — „1.90 ± 0.04 times faster”, JSON zapisany.\nPułapki:\n- Polecenia uruchamia przez powłokę i odejmuje jej narzut — dla poleceń poniżej 5 ms dodaj `-N` (bez powłoki), inaczej wynik jest zaszumiony.\n- Na współdzielonym serwerze wyniki skaczą od obciążenia innych procesów — dodaj `--warmup 3` i `-r 10`, porównuj warianty w jednym uruchomieniu.\n- Polecenia z potokami i cudzysłowami ujmuj w apostrofy jako jeden argument.\nPowiązane programy: autocannon, k6.\nPełna instrukcja: skill „hyperfine” — /danaco/programy/katalog/skille/hyperfine/SKILL.md."
+    },
+    {
+      "polecenie": "hypothesis",
+      "sciezka": "/danaco/programy/bin/hypothesis",
+      "dzial": "testy",
+      "do_czego": "Hypothesis - testy właściwości w Pythonie z minimalizacją kontrprzykładów: biblioteka w środowisku narzedzia (z pytest i pytest-xdist, import w testach). Polecenie /usr/bin/hypothesis (pakiet systemowy) to ghostwriter write/codemod, który bez pakietu black nie działa.",
+      "kiedy_uzywac": [
+        "testy właściwości w pytest (@given, strategies)",
+        "szukanie przypadków brzegowych parsera albo serializacji",
+        "minimalny kontrprzykład dla błędnej funkcji"
+      ],
+      "wywolanie": "python -c \"from hypothesis import given, strategies as st; given(st.integers())(lambda x: None)(); print('ok')\"",
+      "proba": "/danaco/programy/kod/python/srodowiska/narzedzia/bin/python -c 'import hypothesis, xdist' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "wersja": "6.168.3",
+      "w_bramce": true,
+      "skill": "testy-mutacyjne-i-wlasciwosciowe",
+      "krotki_opis": "Testuje właściwości kodu Pythona na losowych danych i minimalizuje znalezione kontrprzykłady.",
+      "opis_szczegolowy": "Do czego: Hypothesis - testy właściwości w Pythonie z minimalizacją kontrprzykładów: biblioteka w środowisku narzedzia (z pytest i pytest-xdist, import w testach). Polecenie /usr/bin/hypothesis (pakiet systemowy) to ghostwriter write/codemod, który bez pakietu black nie działa.\nKiedy używać: testy właściwości w pytest (@given, strategies); szukanie przypadków brzegowych parsera albo serializacji; minimalny kontrprzykład dla błędnej funkcji.\nKiedy nie używać: Testy właściwości API z OpenAPI — schemathesis; ocena siły testów — mutmut.\nWywołanie (przykład): python -c \"from hypothesis import given, strategies as st; given(st.integers())(lambda x: None)(); print('ok')\"\nTest działania: `/danaco/programy/kod/python/srodowiska/narzedzia/bin/python -c 'import hypothesis, xdist' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pytest -q -n 2 tests/` z testem `@given(st.integers(), st.integers())` przemienności dodawania — 2 passed.\nPułapki:\n- Używaj jako biblioteki w testach pytest (środowisko narzedzia); polecenie /usr/bin/hypothesis (ghostwriter) bez pakietu black kończy się błędem.\n- Baza przykładów .hypothesis/ powstaje w katalogu projektu — dodaj ją do .gitignore.\n- Domyślny limit 200 ms na przykład (`deadline`) daje fałszywe błędy na wolnym kodzie — ustaw `@settings(deadline=None)`.\nPowiązane programy: pytest, schemathesis, mutmut, coverage.\nWersja: 6.168.3.\nPełna instrukcja: skill „testy-mutacyjne-i-wlasciwosciowe” — /danaco/programy/katalog/skille/testy-mutacyjne-i-wlasciwosciowe/SKILL.md."
+    },
+    {
+      "polecenie": "infection",
+      "sciezka": "/danaco/programy/bin/infection",
+      "dzial": "testy",
+      "do_czego": "Testy mutacyjne PHP (PHPUnit, Pest): wynik MSI i mutanty, ktorych testy nie wykryly.",
+      "kiedy_uzywac": [
+        "jakosc testow projektu PHP",
+        "bramka MSI w potoku PHP"
+      ],
+      "wywolanie": "infection --threads=8",
+      "proba": "infection --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-pokrycie",
+      "wersja": "0.35.5 (phar, podpis GPG sprawdzony)",
+      "krotki_opis": "Mutuje kod PHP i sprawdza testami PHPUnit lub Pest, ile mutantów wykryto (wynik MSI).",
+      "opis_szczegolowy": "Do czego: Testy mutacyjne PHP (PHPUnit, Pest): wynik MSI i mutanty, ktorych testy nie wykryly.\nKiedy używać: jakosc testow projektu PHP; bramka MSI w potoku PHP.\nKiedy nie używać: Testy mutacyjne innych języków: JS/TS — stryker, Python — mutmut, Java — pitest, Rust — cargo-mutants.\nWywołanie (przykład): infection --threads=8\nTest działania: `infection --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Projekt z PHPUnit 13 i infection.json5: `infection --threads=2 --no-progress` — 7 mutacji, 6 zabitych, Covered Code MSI 85%.\nPułapki:\n- Bez infection.json5 w projekcie próbuje utworzyć go interaktywnie i bez terminala kończy się „Configuration generation aborted”.\n- PHPUnit musi być w vendor/bin projektu (composer require --dev phpunit/phpunit); nakładka włącza PCOV tylko na ten przebieg.\n- Gdy testy nie dotykają kodu z `source.directories`, kończy się „No source code was executed” — sprawdź autoload i <source> w phpunit.xml.\nPowiązane programy: php, composer, stryker, pitest.\nWersja: 0.35.5 (phar, podpis GPG sprawdzony).\nPełna instrukcja: skill „testy-mutacyjne-i-pokrycie” — /danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie/SKILL.md."
+    },
+    {
+      "polecenie": "jazzer",
+      "sciezka": "/danaco/programy/bin/jazzer",
+      "dzial": "testy",
+      "do_czego": "Fuzzing kodu JVM (Java, Kotlin) sterowany pokryciem; znajduje wyjatki, zawieszenia i podatnosci w parserach.",
+      "kiedy_uzywac": [
+        "fuzzing parsera Java albo Kotlin",
+        "szukanie wyjatkow na zlosliwych danych w JVM"
+      ],
+      "wywolanie": "jazzer --cp=.:/danaco/programy/kod/jazzer/program/jazzer_standalone.jar --target_class=Cel -max_total_time=60",
+      "proba": "jazzer --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "wersja": "0.30.0",
+      "krotki_opis": "Fuzzuje kod JVM (Java, Kotlin), sterując pokryciem, i zapisuje wejścia wywołujące wyjątki.",
+      "opis_szczegolowy": "Do czego: Fuzzing kodu JVM (Java, Kotlin) sterowany pokryciem; znajduje wyjatki, zawieszenia i podatnosci w parserach.\nKiedy używać: fuzzing parsera Java albo Kotlin; szukanie wyjatkow na zlosliwych danych w JVM.\nKiedy nie używać: Fuzzing C/C++ — afl-fuzz lub honggfuzz; Rust — cargo-fuzz; testy mutacyjne Javy — pitest.\nWywołanie (przykład): jazzer --cp=.:/danaco/programy/kod/jazzer/program/jazzer_standalone.jar --target_class=Cel -max_total_time=60\nTest działania: `jazzer --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `jazzer --cp=. --target_class=Cel -max_total_time=30` — znalazł wejście „JZR” rzucające wyjątek, zapisał crash-* i Crash_*.java.\nPułapki:\n- Klasa celu musi mieć `public static void fuzzerTestOneInput(byte[])` albo wersję z FuzzedDataProvider i być w `--cp`.\n- Kompiluj JDK 21 (nakładka ustawia JAVA_HOME); klasy z nowszego javac kończą się UnsupportedClassVersionError.\n- Bez `-max_total_time` albo `-runs` fuzzing trwa bez końca; pliki crash-* i Crash_*.java zapisuje w bieżącym katalogu.\nPowiązane programy: pitest, afl-fuzz, honggfuzz.\nWersja: 0.30.0.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "jest",
+      "sciezka": "/danaco/programy/bin/jest",
+      "dzial": "testy",
+      "do_czego": "Jest 30.5.0: testy jednostkowe JavaScript (TypeScript przez babel-jest albo ts-jest z projektu) — expect, mocki, migawki (snapshot), pokrycie --coverage, tryb --watch; wymaga package.json albo jest.config.* w projekcie. W projektach Vite: vitest.",
+      "kiedy_uzywac": [
+        "uruchom testy jednostkowe projektu JS z Jest",
+        "pokrycie kodu testami JS (jest --coverage)",
+        "testy migawkowe komponentów React (snapshot)"
+      ],
+      "wywolanie": "jest --ci --coverage",
+      "proba": "jest --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "jest",
+      "krotki_opis": "Uruchamia testy jednostkowe JavaScript z asercjami expect, mockami, migawkami i pokryciem.",
+      "opis_szczegolowy": "Do czego: Jest 30.5.0: testy jednostkowe JavaScript (TypeScript przez babel-jest albo ts-jest z projektu) — expect, mocki, migawki (snapshot), pokrycie --coverage, tryb --watch; wymaga package.json albo jest.config.* w projekcie. W projektach Vite: vitest.\nKiedy używać: uruchom testy jednostkowe projektu JS z Jest; pokrycie kodu testami JS (jest --coverage); testy migawkowe komponentów React (snapshot).\nKiedy nie używać: Projekty Vite i nowe projekty ESM/TS — vitest; testy E2E w przeglądarce — playwright.\nWywołanie (przykład): jest --ci --coverage\nTest działania: `jest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `jest --ci --coverage` w projekcie CommonJS — 1 test zaliczony, tabela pokrycia; test ESM bez --experimental-vm-modules — błąd, z flagą — zaliczony.\nPułapki:\n- W projekcie z \"type\": \"module\" i importami ESM wymaga `NODE_OPTIONS=--experimental-vm-modules`, inaczej „Test suite failed to run”.\n- TypeScript potrzebuje ts-jest albo babel-jest w node_modules projektu — globalny jest ich nie dostarcza.\n- Bez package.json albo jest.config.* w katalogu szuka testów wyżej i może objąć obce pliki — uruchamiaj w katalogu projektu.\nPowiązane programy: vitest, stryker, playwright.\nPełna instrukcja: skill „jest” — /danaco/programy/katalog/skille/jest/SKILL.md."
+    },
+    {
+      "polecenie": "k6",
+      "sciezka": "/danaco/programy/bin/k6",
+      "dzial": "testy",
+      "do_czego": "Grafana k6 2.2.0: testy obciążeniowe i wydajnościowe HTTP, WebSocket i gRPC według scenariusza w JavaScript - wirtualni użytkownicy, etapy, progi (thresholds), percentyle czasów odpowiedzi; podsumowanie JSON do CI.",
+      "kiedy_uzywac": [
+        "test obciążeniowy API przed wdrożeniem",
+        "ile równoczesnych użytkowników wytrzyma serwis",
+        "próg p95 czasu odpowiedzi w CI"
+      ],
+      "wywolanie": "k6 run --vus 50 --duration 2m --summary-export wynik.json scenariusz.js",
+      "proba": "k6 version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "k6",
+      "krotki_opis": "Testuje obciążenie HTTP, WebSocket i gRPC według scenariusza w JavaScript, z progami i percentylami.",
+      "opis_szczegolowy": "Do czego: Grafana k6 2.2.0: testy obciążeniowe i wydajnościowe HTTP, WebSocket i gRPC według scenariusza w JavaScript - wirtualni użytkownicy, etapy, progi (thresholds), percentyle czasów odpowiedzi; podsumowanie JSON do CI.\nKiedy używać: test obciążeniowy API przed wdrożeniem; ile równoczesnych użytkowników wytrzyma serwis; próg p95 czasu odpowiedzi w CI.\nKiedy nie używać: Szybki test jednego adresu bez scenariusza — autocannon; scenariusz w Pythonie — locust; porównanie czasu poleceń — hyperfine.\nWywołanie (przykład): k6 run --vus 50 --duration 2m --summary-export wynik.json scenariusz.js\nTest działania: `k6 version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `k6 run --vus 3 --duration 3s --summary-export k6.json k6.js` — 11 150 sprawdzeń, 100% udanych, podsumowanie JSON zapisane.\nPułapki:\n- Scenariusz działa w środowisku k6, nie w Node — moduły npm i `require` nie zadziałają; importuj tylko k6/* i lokalne pliki.\n- Progi (`thresholds`) ustawiają kod wyjścia 99 przy przekroczeniu — w CI to oczekiwana porażka, nie awaria k6.\n- Obciążaj tylko własne usługi; zacznij od małego `--vus` na lokalnym serwerze.\nPowiązane programy: autocannon, locust, hyperfine.\nPełna instrukcja: skill „k6” — /danaco/programy/katalog/skille/k6/SKILL.md."
+    },
+    {
+      "polecenie": "kcov",
+      "sciezka": "/danaco/programy/bin/kcov",
+      "dzial": "testy",
+      "do_czego": "Pokrycie kodu bez rekompilacji: skrypty bash, binarki z debug info (C/C++/Rust); raport HTML i Cobertura.",
+      "kiedy_uzywac": [
+        "pokrycie testami skryptu bash",
+        "pokrycie binarki C/C++ bez instrumentacji"
+      ],
+      "wywolanie": "kcov raport ./skrypt.sh",
+      "proba": "kcov --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-pokrycie",
+      "wersja": "43+dfsg-2 (apt)",
+      "krotki_opis": "Mierzy pokrycie skryptów Bash i binarek z debug info bez rekompilacji; raport HTML i Cobertura.",
+      "opis_szczegolowy": "Do czego: Pokrycie kodu bez rekompilacji: skrypty bash, binarki z debug info (C/C++/Rust); raport HTML i Cobertura.\nKiedy używać: pokrycie testami skryptu bash; pokrycie binarki C/C++ bez instrumentacji.\nKiedy nie używać: Pokrycie C/C++ z kompilacji z --coverage — gcovr lub lcov; clang z -fprofile-instr-generate — llvm-cov; Python — coverage.\nWywołanie (przykład): kcov raport ./skrypt.sh\nTest działania: `kcov --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `kcov kraport ./s.sh` i `kcov kbin ./p` — raporty HTML (index.html, kcov-merged) dla skryptu Bash i binarki.\nPułapki:\n- Pierwszy argument to katalog raportu, dopiero potem program: `kcov raport ./skrypt.sh arg`.\n- Skrypt Bash uruchamiaj przez ścieżkę z shebangiem (`./s.sh`), nie `bash s.sh` — inaczej mierzy samego basha.\n- Binarki C/C++/Rust muszą mieć informację debug (`-g`); bez niej raport jest pusty.\nPowiązane programy: bats, gcovr, llvm-cov, lcov.\nWersja: 43+dfsg-2 (apt).\nPełna instrukcja: skill „testy-mutacyjne-i-pokrycie” — /danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie/SKILL.md."
+    },
+    {
+      "polecenie": "lcov",
+      "sciezka": "/danaco/programy/bin/lcov",
+      "dzial": "testy",
+      "do_czego": "Zbiera pokrycie gcov do pliku .info; genhtml tworzy raport HTML.",
+      "kiedy_uzywac": [
+        "raport HTML pokrycia C/C++",
+        "plik lcov.info do narzedzi CI"
+      ],
+      "wywolanie": "lcov -c -d . -o cov.info && genhtml cov.info -o html",
+      "proba": "lcov --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "pokrycie-testami-c-cpp",
+      "wersja": "2.0-1",
+      "krotki_opis": "Zbiera pokrycie gcov programów C/C++ do pliku .info, z którego genhtml tworzy raport HTML.",
+      "opis_szczegolowy": "Do czego: Zbiera pokrycie gcov do pliku .info; genhtml tworzy raport HTML.\nKiedy używać: raport HTML pokrycia C/C++; plik lcov.info do narzedzi CI.\nKiedy nie używać: Raport HTML/Cobertura jednym poleceniem — gcovr; clang z -fprofile-instr-generate — llvm-cov.\nWywołanie (przykład): lcov -c -d . -o cov.info && genhtml cov.info -o html\nTest działania: `lcov --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lcov -c -d . -o cov.info && genhtml cov.info -o html` po `gcc --coverage` — LF:2 LH:2, raport HTML bez ostrzeżeń.\nPułapki:\n- Wywołanie `lcov -c -d .` nie obejmuje plików bez .gcda — dla pełnego obrazu zrób najpierw `lcov -c -i -d . -o baza.info` i scal `-a`.\n- Nagłówki systemowe zawyżają liczby — usuń je `lcov --remove cov.info '/usr/*' -o cov.info`.\n- Wersja 2.0 jest surowsza od 1.x: przy niezgodnych danych przerywa pracę; pomaga `--ignore-errors mismatch,unused`.\nPowiązane programy: gcovr, llvm-cov, kcov.\nWersja: 2.0-1.\nPełna instrukcja: skill „pokrycie-testami-c-cpp” — /danaco/programy/katalog/skille/pokrycie-testami-c-cpp/SKILL.md."
+    },
+    {
+      "polecenie": "lhci",
+      "sciezka": "/danaco/programy/bin/lhci",
+      "dzial": "testy",
+      "do_czego": "Lighthouse CI: audyty wielu stron z progami (assert), wieloma przebiegami i porownaniem z poprzednim wynikiem.",
+      "kiedy_uzywac": [
+        "audyt zbudowanej strony z progami przed publikacja",
+        "porownanie wydajnosci po zmianie"
+      ],
+      "wywolanie": "lhci autorun --collect.staticDistDir=./dist --collect.settings.chromeFlags='--no-sandbox' --upload.target=filesystem",
+      "proba": "lhci --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "lhci",
+      "wersja": "0.15.1",
+      "krotki_opis": "Uruchamia Lighthouse wielokrotnie, sprawdza progi (assert) i porównuje z poprzednimi wynikami.",
+      "opis_szczegolowy": "Do czego: Lighthouse CI: audyty wielu stron z progami (assert), wieloma przebiegami i porownaniem z poprzednim wynikiem.\nKiedy używać: audyt zbudowanej strony z progami przed publikacja; porownanie wydajnosci po zmianie.\nKiedy nie używać: Jednorazowy audyt jednej strony — lighthouse; wszystkie podstrony serwisu bez listy adresów — unlighthouse-ci.\nWywołanie (przykład): lhci autorun --collect.staticDistDir=./dist --collect.settings.chromeFlags='--no-sandbox' --upload.target=filesystem\nTest działania: `lhci --version >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lhci collect --url=http://127.0.0.1:23411/ -n 1` i `lhci upload --target=filesystem --outputDir=./lhci-wyniki` — raport LHR w HTML i JSON.\nPułapki:\n- Na serwerze dodawaj `--collect.settings.chromeFlags='--headless --no-sandbox'` — bez ekranu Chrome nie wystartuje.\n- `--upload.target=temporary-public-storage` wysyła raport do publicznego serwisu Google — używaj `--upload.target=filesystem --upload.outputDir=…`.\n- Wyniki pośrednie trzyma w .lighthouseci/ w bieżącym katalogu — uruchamiaj w katalogu projektu i dodaj go do .gitignore.\nPowiązane programy: lighthouse, unlighthouse-ci, sitespeed.io.\nWersja: 0.15.1.\nPełna instrukcja: skill „lhci” — /danaco/programy/katalog/skille/lhci/SKILL.md."
+    },
+    {
+      "polecenie": "lighthouse",
+      "sciezka": "/danaco/programy/bin/lighthouse",
+      "dzial": "testy",
+      "do_czego": "Lighthouse 13.4.1: audyt jednej strony w Chrome bez okna - wydajność (Core Web Vitals), dostępność, dobre praktyki i SEO; raport HTML, JSON, CSV. Na serwerze zawsze --chrome-flags=\"--headless --no-sandbox\". Cały serwis - unlighthouse, progi w CI - lhci.",
+      "kiedy_uzywac": [
+        "audyt wydajności i SEO strony przed oddaniem",
+        "audyt WCAG i dostępność strony w jednym raporcie z wydajnością",
+        "Core Web Vitals pojedynczej podstrony"
+      ],
+      "wywolanie": "lighthouse http://localhost:3000 --output=html --output=json --output-path=./raport --chrome-flags=\"--headless --no-sandbox\" --quiet",
+      "proba": "lighthouse --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "lighthouse",
+      "kiedy_NIE_uzywac": "Do audytu calego serwisu uzyj `unlighthouse`; lighthouse bada jedna strone.",
+      "obowiazkowy_dla": [
+        "web"
+      ],
+      "w_audycie": true,
+      "krotki_opis": "Audytuje jedną stronę w Chrome bez okna: wydajność, dostępność, dobre praktyki i SEO.",
+      "opis_szczegolowy": "Do czego: Lighthouse 13.4.1: audyt jednej strony w Chrome bez okna - wydajność (Core Web Vitals), dostępność, dobre praktyki i SEO; raport HTML, JSON, CSV. Na serwerze zawsze --chrome-flags=\"--headless --no-sandbox\". Cały serwis - unlighthouse, progi w CI - lhci.\nKiedy używać: audyt wydajności i SEO strony przed oddaniem; audyt WCAG i dostępność strony w jednym raporcie z wydajnością; Core Web Vitals pojedynczej podstrony.\nKiedy nie używać: Do audytu calego serwisu uzyj `unlighthouse`; lighthouse bada jedna strone.\nWywołanie (przykład): lighthouse http://localhost:3000 --output=html --output=json --output-path=./raport --chrome-flags=\"--headless --no-sandbox\" --quiet\nTest działania: `lighthouse --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lighthouse http://127.0.0.1:23411/ --only-categories=accessibility,seo --output=json` — dostępność 0,61, SEO 0,82; bez CHROME_PATH (env -i) działa dopiero po naprawie nakładki.\nPułapki:\n- Bez ekranu (brak DISPLAY) bez `--chrome-flags=\"--headless --no-sandbox\"` kończy się „Unable to connect to Chrome”.\n- Wyniki wydajności na współdzielonym serwerze wahają się między przebiegami — porównuj kilka przebiegów (lhci) zamiast jednego.\n- `--only-categories=…` skraca audyt; przy `--output=html --output=json` pliki dostają przyrostki .report.html i .report.json.\nPowiązane programy: lhci, unlighthouse-ci, pa11y, sitespeed.io.\nAliasy i polecenia pakietu (katalog/aliasy.json): smokehouse.\nPełna instrukcja: skill „lighthouse” — /danaco/programy/katalog/skille/lighthouse/SKILL.md.",
+      "aliasy": [
+        "smokehouse"
+      ],
+      "zapis_w_instalacji": {
+        "zapisuje": false,
+        "sciezki": [
+          "/danaco/programy/kod/node/lib/node_modules/lighthouse/.tmp"
+        ],
+        "mechanizm": "warstwa",
+        "uwaga": "Sam lighthouse nie pisze w pakiecie. smokehouse (w pakiecie) pisze na sztywno w <lighthouse>/.tmp — nakładka bin/smokehouse: overlay .tmp w $DANACO_KONTO/warstwy/lighthouse."
+      },
+      "proba_zapisu": ". /danaco/programy/bin/.zapis-konta.sh && . /danaco/programy/bin/.warstwa-zapisu.sh && warstwa_zapisu lighthouse /danaco/programy/kod/node/lib/node_modules/lighthouse/.tmp -- sh -c 'mkdir -p \"$0/smokehouse\" && date > \"$0/smokehouse/proba\"' /danaco/programy/kod/node/lib/node_modules/lighthouse/.tmp"
+    },
+    {
+      "polecenie": "llvm-cov",
+      "sciezka": "/danaco/programy/bin/llvm-cov",
+      "dzial": "testy",
+      "do_czego": "llvm-cov (LLVM 21.1.8): raporty pokrycia source-based dla programów C/C++ kompilowanych clangiem z -fprofile-instr-generate -fcoverage-mapping - podsumowanie (report), kod z licznikami (show, HTML), eksport lcov/JSON; dane scala llvm-profdata.",
+      "kiedy_uzywac": [
+        "pokrycie testami kodu C/C++ kompilowanego clangiem",
+        "raport HTML pokrycia z licznikami wykonań",
+        "eksport pokrycia do lcov dla CI"
+      ],
+      "wywolanie": "llvm-profdata merge -o testy.profdata default.profraw && llvm-cov show ./testy -instr-profile=testy.profdata -format=html -output-dir=pokrycie",
+      "proba": "llvm-cov --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "clang",
+      "aliasy": [
+        "llvm-cov-21"
+      ],
+      "krotki_opis": "Tworzy raporty pokrycia source-based C/C++ z kompilacji clangiem: podsumowanie, HTML, lcov i JSON.",
+      "opis_szczegolowy": "Do czego: llvm-cov (LLVM 21.1.8): raporty pokrycia source-based dla programów C/C++ kompilowanych clangiem z -fprofile-instr-generate -fcoverage-mapping - podsumowanie (report), kod z licznikami (show, HTML), eksport lcov/JSON; dane scala llvm-profdata.\nKiedy używać: pokrycie testami kodu C/C++ kompilowanego clangiem; raport HTML pokrycia z licznikami wykonań; eksport pokrycia do lcov dla CI.\nKiedy nie używać: Kod Rust — cargo-llvm-cov; kompilacja GCC z --coverage — gcovr lub lcov; bez rekompilacji — kcov.\nWywołanie (przykład): llvm-profdata merge -o testy.profdata default.profraw && llvm-cov show ./testy -instr-profile=testy.profdata -format=html -output-dir=pokrycie\nTest działania: `llvm-cov --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `clang -fprofile-instr-generate -fcoverage-mapping p.c`, uruchomienie, `llvm-profdata merge` i `llvm-cov report` — 80% regionów, 100% funkcji.\nPułapki:\n- Kompiluj `clang -fprofile-instr-generate -fcoverage-mapping` (clang 21 z /danaco/programy/bin); dane z gcc --coverage czyta tylko `llvm-cov gcov`.\n- Każde uruchomienie nadpisuje default.profraw — ustaw `LLVM_PROFILE_FILE=cov-%p.profraw` i scal `llvm-profdata merge`.\n- Pokrycia Rusta nie mierz tym llvm-cov — wersja LLVM musi pasować do rustc; użyj cargo-llvm-cov.\nPowiązane programy: clang, gcovr, lcov, cargo-llvm-cov.\nAliasy i polecenia pakietu (katalog/aliasy.json): llvm-cov-21.\nPełna instrukcja: skill „clang” — /danaco/programy/katalog/skille/clang/SKILL.md."
+    },
+    {
+      "polecenie": "locust",
+      "sciezka": "/danaco/programy/bin/locust",
+      "dzial": "testy",
+      "do_czego": "Testy obciazeniowe HTTP opisane w Pythonie (locustfile), tryb bez interfejsu --headless.",
+      "kiedy_uzywac": [
+        "test wydajnosci API pod obciazeniem",
+        "scenariusze uzytkownikow z logika w Pythonie"
+      ],
+      "wywolanie": "locust -f locustfile.py --headless -u 50 -r 10 -t 1m -H http://localhost:8000",
+      "proba": "locust --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "kiedy_NIE_uzywac": "Proste testy obciazenia skryptem JS (k6, juz na serwerze).",
+      "wersja": "2.46.6",
+      "skill": "locust",
+      "krotki_opis": "Testuje obciążenie HTTP według scenariusza w Pythonie (locustfile), także bez interfejsu w CI.",
+      "opis_szczegolowy": "Do czego: Testy obciazeniowe HTTP opisane w Pythonie (locustfile), tryb bez interfejsu --headless.\nKiedy używać: test wydajnosci API pod obciazeniem; scenariusze uzytkownikow z logika w Pythonie.\nKiedy nie używać: Proste testy obciazenia skryptem JS (k6, juz na serwerze).\nWywołanie (przykład): locust -f locustfile.py --headless -u 50 -r 10 -t 1m -H http://localhost:8000\nTest działania: `locust --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `locust -f locustfile.py --headless -u 3 -r 3 -t 4s -H http://127.0.0.1:23411 --only-summary` — 4132 żądania GET, 0 błędów.\nPułapki:\n- Bez `--headless` uruchamia panel WWW na porcie 8089 i czeka bez końca — w skryptach zawsze `--headless -t <czas>`.\n- Działa w środowisku python-analiza-kodu — biblioteki importowane w locustfile muszą być w tym środowisku.\n- Wyniki do pliku daje `--csv prefiks` albo `--html raport.html`; samo `--only-summary` wypisuje tylko tabelę.\nPowiązane programy: k6, autocannon.\nWersja: 2.46.6.\nPełna instrukcja: skill „locust” — /danaco/programy/katalog/skille/locust/SKILL.md."
+    },
+    {
+      "polecenie": "maestro",
+      "sciezka": "/danaco/programy/bin/maestro",
+      "dzial": "testy",
+      "do_czego": "Testy interfejsu aplikacji Android/iOS i web z plikow YAML (stukanie, wpisywanie, asercje, zrzuty).",
+      "kiedy_uzywac": [
+        "test E2E aplikacji mobilnej",
+        "sprawdz przeplyw logowania w aplikacji",
+        "zrzuty ekranow aplikacji na urzadzeniu"
+      ],
+      "wywolanie": "maestro test przeplyw.yaml",
+      "proba": "maestro --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "maestro",
+      "kiedy_NIE_uzywac": "bez urzadzenia lub emulatora w adb devices; testy stron w przegladarce - Playwright",
+      "wersja": "2.10.0",
+      "krotki_opis": "Testuje interfejs aplikacji Android, iOS i web według przepływów YAML (stuknięcia, asercje).",
+      "opis_szczegolowy": "Do czego: Testy interfejsu aplikacji Android/iOS i web z plikow YAML (stukanie, wpisywanie, asercje, zrzuty).\nKiedy używać: test E2E aplikacji mobilnej; sprawdz przeplyw logowania w aplikacji; zrzuty ekranow aplikacji na urzadzeniu.\nKiedy nie używać: bez urzadzenia lub emulatora w adb devices; testy stron w przegladarce - Playwright\nWywołanie (przykład): maestro test przeplyw.yaml\nTest działania: `maestro --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `maestro test m.yaml` bez emulatora — oczekiwany komunikat „You have 0 devices connected”; dane w /danaco/cache/konta/admin/xdg/maestro, nie w ~.\nPułapki:\n- Bez urządzenia lub emulatora w `adb devices` kończy się „Not enough devices connected (0)” — najpierw uruchom emulator.\n- Dane i ustawienia trzyma w `$XDG_CACHE_HOME/maestro` (nakładka ustawia user.home Javy) — nie podmieniaj MAESTRO_OPTS bez tego.\n- Po teście zatrzymaj serwer adb (`adb kill-server`), jeśli uruchomił go maestro, żeby nie zostawiać procesu w tle.\nPowiązane programy: adb, appium, playwright.\nWersja: 2.10.0.\nPełna instrukcja: skill „maestro” — /danaco/programy/katalog/skille/maestro/SKILL.md."
+    },
+    {
+      "polecenie": "mutmut",
+      "sciezka": "/danaco/programy/bin/mutmut",
+      "dzial": "testy",
+      "do_czego": "Testy mutacyjne Pythona: wprowadza drobne bledy w kodzie i sprawdza, czy testy pytest je wykrywaja.",
+      "kiedy_uzywac": [
+        "ocena jakosci testow Pythona",
+        "ktore bledy przechodza przez testy",
+        "wzmocnienie testow krytycznej logiki"
+      ],
+      "wywolanie": "mutmut run && mutmut results",
+      "proba": "d=$(mktemp -d) && cd $d && mkdir src && printf '[mutmut]\\nsource_paths=src\\n' > setup.cfg && mutmut --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "python-jakosc",
+      "krotki_opis": "Mutuje kod Pythona i sprawdza, czy testy pytest wykrywają wprowadzone błędy.",
+      "opis_szczegolowy": "Do czego: Testy mutacyjne Pythona: wprowadza drobne bledy w kodzie i sprawdza, czy testy pytest je wykrywaja.\nKiedy używać: ocena jakosci testow Pythona; ktore bledy przechodza przez testy; wzmocnienie testow krytycznej logiki.\nKiedy nie używać: Pokrycie wierszy — coverage; testy mutacyjne innych języków — stryker, cargo-mutants, pitest, infection, go-mutesting.\nWywołanie (przykład): mutmut run && mutmut results\nTest działania: `d=$(mktemp -d) && cd $d && mkdir src && printf '[mutmut]\\nsource_paths=src\\n' > setup.cfg && mutmut --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `mutmut run && mutmut results` na module calc.py — 6 mutantów: 2 zabite, 4 przeżyły; z pytest.ini zamiast pyproject — wszystkie „not checked”.\nPułapki:\n- Kopiuje projekt do mutants/ bez pytest.ini — konfigurację pytest (np. `pythonpath`) trzymaj w pyproject.toml, inaczej każdy mutant ma status „not checked”.\n- Wersja 3 zgłasza `paths_to_mutate` i `tests_dir` jako przestarzałe — używaj `source_paths` w [tool.mutmut].\n- Działa ze środowiskiem python-jakosc — zależności projektu muszą być w nim albo w PYTHONPATH.\nPowiązane programy: pytest, coverage, hypothesis, cargo-mutants.\nPełna instrukcja: skill „python-jakosc” — /danaco/programy/katalog/skille/python-jakosc/SKILL.md."
+    },
+    {
+      "polecenie": "newman",
+      "sciezka": "/danaco/programy/bin/newman",
+      "dzial": "testy",
+      "do_czego": "Uruchamianie kolekcji Postmana z wiersza polecen: testy API w CI, raporty JUnit i JSON.",
+      "kiedy_uzywac": [
+        "projekt ma kolekcje Postmana",
+        "testy API w CI bez aplikacji Postman"
+      ],
+      "wywolanie": "newman run kolekcja.json -e srodowisko.json -r cli,junit",
+      "proba": "newman --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "kiedy_NIE_uzywac": "Testy HTTP pisane od zera (hurl, schemathesis).",
+      "wersja": "6.2.2",
+      "skill": "newman",
+      "krotki_opis": "Uruchamia kolekcje Postmana z wiersza poleceń i daje raporty CLI, JSON i JUnit dla CI.",
+      "opis_szczegolowy": "Do czego: Uruchamianie kolekcji Postmana z wiersza polecen: testy API w CI, raporty JUnit i JSON.\nKiedy używać: projekt ma kolekcje Postmana; testy API w CI bez aplikacji Postman.\nKiedy nie używać: Testy HTTP pisane od zera (hurl, schemathesis).\nWywołanie (przykład): newman run kolekcja.json -e srodowisko.json -r cli,junit\nTest działania: `newman --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `newman run kol.json -e sr.json -r cli,junit --reporter-junit-export nm.xml` przeciw atrapie prism — 1 żądanie, 1 asercja zaliczona, nm.xml zapisany.\nPułapki:\n- Raporter JUnit zapisuje plik dopiero z `--reporter-junit-export plik.xml`; bez tego trafia do newman/ w bieżącym katalogu.\n- Raporter htmlextra nie jest zainstalowany — dostępne są wbudowane cli, json, junit i progress.\n- Zmienne środowiska (`-e`) z sekretami eksportowane z Postmana trzymaj poza repozytorium.\nPowiązane programy: hurl, schemathesis, prism.\nWersja: 6.2.2.\nPełna instrukcja: skill „newman” — /danaco/programy/katalog/skille/newman/SKILL.md."
+    },
+    {
+      "polecenie": "odiff",
+      "sciezka": "/danaco/programy/bin/odiff",
+      "dzial": "testy",
+      "do_czego": "odiff 4.5.0: bardzo szybkie (SIMD) porównanie dwóch obrazów piksel po pikselu (regresja wizualna) z obrazem różnic, progiem, ignorowaniem antyaliasingu i obszarów; kod 22 przy różnicy, 21 przy innym rozmiarze. Całe strony - backstop, katalogi zrzutów - reg-cli.",
+      "kiedy_uzywac": [
+        "regresja wizualna: czy zrzut po zmianie różni się od wzorca",
+        "obraz różnic dwóch zrzutów ekranu",
+        "porównanie obrazów w CI z kodem wyjścia"
+      ],
+      "wywolanie": "odiff przed.png po.png roznica.png --threshold 0.1 --antialiasing",
+      "proba": "odiff --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "regresja-wizualna-obrazow",
+      "wersja": "4.5.0",
+      "krotki_opis": "Porównuje dwa obrazy piksel po pikselu (SIMD), zapisuje obraz różnic i zwraca kod wyjścia.",
+      "opis_szczegolowy": "Do czego: odiff 4.5.0: bardzo szybkie (SIMD) porównanie dwóch obrazów piksel po pikselu (regresja wizualna) z obrazem różnic, progiem, ignorowaniem antyaliasingu i obszarów; kod 22 przy różnicy, 21 przy innym rozmiarze. Całe strony - backstop, katalogi zrzutów - reg-cli.\nKiedy używać: regresja wizualna: czy zrzut po zmianie różni się od wzorca; obraz różnic dwóch zrzutów ekranu; porównanie obrazów w CI z kodem wyjścia.\nKiedy nie używać: Całe katalogi zrzutów z raportem — reg-cli; zrzuty stron w wielu szerokościach — backstop.\nWywołanie (przykład): odiff przed.png po.png roznica.png --threshold 0.1 --antialiasing\nTest działania: `odiff --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `odiff przed.png po.png roznica.png --threshold 0.1 --antialiasing` — „2236 different pixels (0.22%)”, kod 22; identyczne obrazy — kod 0.\nPułapki:\n- Różnica to kod 22, inny rozmiar obrazów — kod 21; w skryptach z `set -e` obsłuż je jawnie, bo to nie awaria programu.\n- `--threshold` (0–1) to czułość koloru na piksel, nie dopuszczalny odsetek różnych pikseli.\n- Obraz różnic powstaje tylko przy różnicy; przy identycznych obrazach pliku wyjściowego nie będzie.\nPowiązane programy: reg-cli, backstop, playwright, magick.\nWersja: 4.5.0.\nPełna instrukcja: skill „regresja-wizualna-obrazow” — /danaco/programy/katalog/skille/regresja-wizualna-obrazow/SKILL.md."
+    },
+    {
+      "polecenie": "pa11y",
+      "sciezka": "/danaco/programy/bin/pa11y",
+      "dzial": "testy",
+      "do_czego": "pa11y 10.0.0: audyt dostępności jednej strony według WCAG 2 (A, AA, AAA) w Chrome bez okna silnikami HTML_CodeSniffer i axe-core (--runner); próg błędów i kod 2 dla CI, raport CLI, JSON, CSV, zrzut ekranu. Wiele podstron z mapy strony - pa11y-ci.",
+      "kiedy_uzywac": [
+        "audyt WCAG strony przed oddaniem klientowi",
+        "dostępność strony sprawdzona dwoma silnikami (htmlcs i axe)",
+        "bramka dostępności w CI z progiem błędów"
+      ],
+      "wywolanie": "pa11y http://localhost:3000 --standard WCAG2AA --runner htmlcs --runner axe --reporter json > pa11y.json",
+      "proba": "pa11y --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "pa11y",
+      "obowiazkowy_dla": [
+        "web"
+      ],
+      "w_audycie": true,
+      "krotki_opis": "Audytuje dostępność jednej strony według WCAG 2 w Chrome bez okna silnikami HTML_CodeSniffer i axe.",
+      "opis_szczegolowy": "Do czego: pa11y 10.0.0: audyt dostępności jednej strony według WCAG 2 (A, AA, AAA) w Chrome bez okna silnikami HTML_CodeSniffer i axe-core (--runner); próg błędów i kod 2 dla CI, raport CLI, JSON, CSV, zrzut ekranu. Wiele podstron z mapy strony - pa11y-ci.\nKiedy używać: audyt WCAG strony przed oddaniem klientowi; dostępność strony sprawdzona dwoma silnikami (htmlcs i axe); bramka dostępności w CI z progiem błędów.\nKiedy nie używać: Wiele podstron z mapy strony — pa11y-ci; raport dla klienta w HTML/XLSX — achecker; ocena razem z wydajnością — lighthouse.\nWywołanie (przykład): pa11y http://localhost:3000 --standard WCAG2AA --runner htmlcs --runner axe --reporter json > pa11y.json\nTest działania: `pa11y --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pa11y http://127.0.0.1:23411/ --standard WCAG2AA` — 5 błędów (alt, etykieta, kontrast), kod 2; bez PUPPETEER_EXECUTABLE_PATH działa dopiero po naprawie nakładki.\nPułapki:\n- Przy błędach dostępności kończy się kodem 2 — w CI to oczekiwana porażka; próg ustawia `--threshold N`.\n- Domyślnie tylko HTML_CodeSniffer; drugi silnik dodaj `--runner axe` (można oba naraz).\n- Raport `--reporter json` wypisuje na stdout — przekieruj do pliku; komunikaty diagnostyczne idą na stderr.\nPowiązane programy: pa11y-ci, axe, achecker, lighthouse.\nPełna instrukcja: skill „pa11y” — /danaco/programy/katalog/skille/pa11y/SKILL.md."
+    },
+    {
+      "polecenie": "pa11y-ci",
+      "sciezka": "/danaco/programy/bin/pa11y-ci",
+      "dzial": "testy",
+      "do_czego": "pa11y-ci 4.1.1: testy dostępności WCAG (HTML_CodeSniffer) wielu podstron naraz - z listy adresów w .pa11yci albo z mapy strony (--sitemap); próg błędów i kod wyjścia dla CI, wynik JSON. Jedna strona z raportem - pa11y, axe albo achecker.",
+      "kiedy_uzywac": [
+        "audyt WCAG całego serwisu z mapy strony",
+        "dostępność strony i wszystkich podstron w bramce CI",
+        "kontrola WCAG po zmianie szablonu"
+      ],
+      "wywolanie": "pa11y-ci --sitemap http://localhost:3000/sitemap.xml --json > pa11y-ci.json",
+      "proba": "pa11y-ci --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "pa11y",
+      "kiedy_NIE_uzywac": "Pojedyncza strona z raportem naruszen - axe albo achecker.",
+      "wersja": "4.1.1",
+      "krotki_opis": "Testuje dostępność WCAG wielu podstron z listy .pa11yci albo mapy strony, z kodem wyjścia dla CI.",
+      "opis_szczegolowy": "Do czego: pa11y-ci 4.1.1: testy dostępności WCAG (HTML_CodeSniffer) wielu podstron naraz - z listy adresów w .pa11yci albo z mapy strony (--sitemap); próg błędów i kod wyjścia dla CI, wynik JSON. Jedna strona z raportem - pa11y, axe albo achecker.\nKiedy używać: audyt WCAG całego serwisu z mapy strony; dostępność strony i wszystkich podstron w bramce CI; kontrola WCAG po zmianie szablonu.\nKiedy nie używać: Pojedyncza strona z raportem naruszen - axe albo achecker.\nWywołanie (przykład): pa11y-ci --sitemap http://localhost:3000/sitemap.xml --json > pa11y-ci.json\nTest działania: `pa11y-ci --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pa11y-ci --sitemap http://127.0.0.1:23411/sitemap.xml` — przetestował 2 adresy z mapy, „0/2 URLs passed” (kontrast, alt).\nPułapki:\n- Adresy w sitemap.xml muszą wskazywać osiągalny serwer — mapa z adresem produkcyjnym przetestuje produkcję, nie wersję lokalną (`--sitemap-find`/`--sitemap-replace`).\n- Kończy się kodem 2 przy błędach na którejkolwiek podstronie; dopuszczalną liczbę błędów ustawia `--threshold N` albo `threshold` w .pa11yci.\n- Domyślnie tylko silnik HTML_CodeSniffer; axe włączysz w .pa11yci (`\"defaults\": {\"runners\": [\"htmlcs\", \"axe\"]}`).\nPowiązane programy: pa11y, axe, achecker, unlighthouse-ci.\nWersja: 4.1.1.\nPełna instrukcja: skill „pa11y” — /danaco/programy/katalog/skille/pa11y/SKILL.md."
+    },
+    {
+      "polecenie": "pg_prove",
+      "sciezka": "/danaco/programy/bin/pg_prove",
+      "dzial": "testy",
+      "do_czego": "Testy jednostkowe schematu i funkcji PostgreSQL w SQL (pgTAP) uruchamiane przez pg_prove.",
+      "kiedy_uzywac": [
+        "testy migracji i schematu bazy",
+        "testy funkcji i ograniczen w PostgreSQL"
+      ],
+      "wywolanie": "pg_prove -d baza_testowa testy/*.sql",
+      "proba": "pg_prove --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql-narzedzia-cli",
+      "wersja": "pgTAP 1.3.4, pg_prove 3.37",
+      "krotki_opis": "Uruchamia testy pgTAP schematu i funkcji PostgreSQL zapisane w SQL i podsumowuje je w formacie TAP.",
+      "opis_szczegolowy": "Do czego: Testy jednostkowe schematu i funkcji PostgreSQL w SQL (pgTAP) uruchamiane przez pg_prove.\nKiedy używać: testy migracji i schematu bazy; testy funkcji i ograniczen w PostgreSQL.\nKiedy nie używać: Testy logiki aplikacji łączącej się z bazą — pytest albo vitest; ręczne zapytania — psql lub pgcli.\nWywołanie (przykład): pg_prove -d baza_testowa testy/*.sql\nTest działania: `pg_prove --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Tymczasowy klaster na porcie 23415 z gniazdem lokalnym, pgtap.sql załadowany, `pg_prove -h …/run -p 23415 -U demo -d t testy/*.sql` — „All tests successful”, Result: PASS.\nPułapki:\n- pgTAP nie jest rozszerzeniem serwera — `CREATE EXTENSION pgtap` zawiedzie; załaduj raz /danaco/programy/kod/pgtap/program/sql/pgtap.sql do bazy testowej.\n- Nigdy nie testuj na produkcyjnym PostgreSQL Nexusa (port 5433) — postaw własny klaster `initdb` z gniazdem w katalogu roboczym.\n- Plik testu zamykaj w `BEGIN; … ROLLBACK;` i `SELECT plan(N)`, inaczej testy zostawiają dane, a zła liczba testów daje porażkę.\nPowiązane programy: psql, pgcli, initdb, pg_ctl.\nWersja: pgTAP 1.3.4, pg_prove 3.37.\nPełna instrukcja: skill „postgresql-narzedzia-cli” — /danaco/programy/katalog/skille/postgresql-narzedzia-cli/SKILL.md."
+    },
+    {
+      "polecenie": "pitest",
+      "sciezka": "/danaco/programy/bin/pitest",
+      "dzial": "testy",
+      "do_czego": "Testy mutacyjne Java/Kotlin (JUnit 5): czy testy wykrywaja zmiany w kodzie; raport HTML i XML.",
+      "kiedy_uzywac": [
+        "jakosc testow projektu Java",
+        "raport mutacji JVM przed wydaniem"
+      ],
+      "wywolanie": "mvn test-compile org.pitest:pitest-maven:mutationCoverage",
+      "proba": "pitest --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-pokrycie",
+      "wersja": "1.30.0 (+ pitest-junit5-plugin 1.2.3)",
+      "krotki_opis": "Mutuje kod Java i Kotlin (JUnit 5) i sprawdza, czy testy wykrywają zmiany; raport HTML i XML.",
+      "opis_szczegolowy": "Do czego: Testy mutacyjne Java/Kotlin (JUnit 5): czy testy wykrywaja zmiany w kodzie; raport HTML i XML.\nKiedy używać: jakosc testow projektu Java; raport mutacji JVM przed wydaniem.\nKiedy nie używać: Fuzzing kodu JVM — jazzer; testy mutacyjne innych języków: JS — stryker, Python — mutmut, PHP — infection, Rust — cargo-mutants.\nWywołanie (przykład): mvn test-compile org.pitest:pitest-maven:mutationCoverage\nTest działania: `pitest --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Klasa ex.S z testem JUnit 5 (jary z /danaco/cache/maven): `pitest --targetClasses ex.S --targetTests ex.STest --sourceDirs src --classPath cls,… --outputFormats XML,HTML` — 4 mutacje, raport index.html i mutations.xml.\nPułapki:\n- Polecenie `pitest` to CLI: wymaga `--targetClasses`, `--sourceDirs` i pełnej ścieżki klas w `--classPath` (klasy, testy i JUnit 5, przecinkami).\n- W projektach Maven/Gradle używaj wtyczki (pitest-maven, gradle-pitest-plugin) z pitest-junit5-plugin — wtedy polecenie pitest nie jest potrzebne.\n- Kompiluj JDK 21 (JAVA_HOME nakładki); raport trafia do `--reportDir`, domyślnie w bieżącym katalogu.\nPowiązane programy: jazzer, mvn, gradle, stryker.\nWersja: 1.30.0 (+ pitest-junit5-plugin 1.2.3).\nPełna instrukcja: skill „testy-mutacyjne-i-pokrycie” — /danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie/SKILL.md."
+    },
+    {
+      "polecenie": "playwright",
+      "sciezka": "/danaco/programy/bin/playwright",
+      "dzial": "testy",
+      "do_czego": "Playwright 1.63.0: testy e2e stron (playwright test, raport HTML, śledzenie), zrzut strony i PDF z wiersza poleceń, codegen; przeglądarki Chromium, Firefox, WebKit, headless shell i ffmpeg w /danaco/programy/web/playwright (PLAYWRIGHT_BROWSERS_PATH), bez okna.",
+      "kiedy_uzywac": [
+        "testy e2e aplikacji webowej w trzech przeglądarkach",
+        "zrzut strony albo PDF z adresu",
+        "scenariusz klikania, logowania i formularzy"
+      ],
+      "wywolanie": "playwright screenshot --full-page --wait-for-timeout 1000 http://localhost:3000 strona.png",
+      "proba": "playwright --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "playwright",
+      "obowiazkowy_dla": [
+        "web"
+      ],
+      "krotki_opis": "Testuje strony end-to-end w Chromium, Firefoksie i WebKicie oraz robi zrzuty i PDF stron.",
+      "opis_szczegolowy": "Do czego: Playwright 1.63.0: testy e2e stron (playwright test, raport HTML, śledzenie), zrzut strony i PDF z wiersza poleceń, codegen; przeglądarki Chromium, Firefox, WebKit, headless shell i ffmpeg w /danaco/programy/web/playwright (PLAYWRIGHT_BROWSERS_PATH), bez okna.\nKiedy używać: testy e2e aplikacji webowej w trzech przeglądarkach; zrzut strony albo PDF z adresu; scenariusz klikania, logowania i formularzy.\nKiedy nie używać: Sterowanie przeglądarką z Pythona — python-automatyzacja; testy aplikacji Tauri — tauri-driver z wdio; audyt dostępności — axe albo pa11y.\nWywołanie (przykład): playwright screenshot --full-page --wait-for-timeout 1000 http://localhost:3000 strona.png\nTest działania: `playwright --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `playwright screenshot --full-page` i `playwright pdf` — PNG i PDF strony; `-b firefox` działa po naprawie nakładki; `playwright test` — 1 passed (z NODE_PATH); `-b webkit` — brak libgstcodecparsers.\nPułapki:\n- `import … from '@playwright/test'` nie znajdzie globalnego pakietu: w ESM dowiąż node_modules/@playwright/test, w CommonJS ustaw NODE_PATH=/danaco/programy/kod/node/lib/node_modules.\n- Globalne PLAYWRIGHT_BROWSERS_PATH=/danaco/cache/playwright ma tylko Chromium — dla Firefoksa i WebKita z własnego skryptu ustaw PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright (nakładka `playwright` robi to sama).\n- WebKit działa od 02.10.2026 (dołożone biblioteki w webkit-2359, NO_AT_BRIDGE=1) — sprawdzone jako admin i agent.\n- Nie uruchamiaj `playwright install` — przeglądarki są w /danaco/programy/web/playwright.\nPowiązane programy: playwright-mcp, shot-scraper, wdio, axe, backstop.\nPełna instrukcja: skill „playwright” — /danaco/programy/katalog/skille/playwright/SKILL.md."
+    },
+    {
+      "polecenie": "prism",
+      "sciezka": "/danaco/programy/bin/prism",
+      "dzial": "testy",
+      "do_czego": "Atrapa API (mock) z opisu OpenAPI i walidacja zadan/odpowiedzi wzgledem kontraktu.",
+      "kiedy_uzywac": [
+        "front bez gotowego backendu",
+        "walidacja API wzgledem OpenAPI"
+      ],
+      "wywolanie": "prism mock api.yaml -h 127.0.0.1 -p 4010",
+      "proba": "prism --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia-web-pomocnicze",
+      "wersja": "5.16.0",
+      "krotki_opis": "Uruchamia atrapę API (mock) z opisu OpenAPI i sprawdza żądania oraz odpowiedzi względem kontraktu.",
+      "opis_szczegolowy": "Do czego: Atrapa API (mock) z opisu OpenAPI i walidacja zadan/odpowiedzi wzgledem kontraktu.\nKiedy używać: front bez gotowego backendu; walidacja API wzgledem OpenAPI.\nKiedy nie używać: Testy prawdziwego API generowane z OpenAPI — schemathesis; lint opisu OpenAPI — spectral.\nWywołanie (przykład): prism mock api.yaml -h 127.0.0.1 -p 4010\nTest działania: `prism --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `prism mock api.yaml -h 127.0.0.1 -p 23414` w tle — GET /produkty/1 zwrócił przykład {\"id\":1,\"nazwa\":\"Stół\"}; serwer zatrzymany.\nPułapki:\n- Bez `-d` zwraca stałe przykłady z opisu (`example`); losowe dane według schematu daje dopiero `-d`/`--dynamic`.\n- Serwer działa do zatrzymania — w próbach uruchamiaj w tle na wolnym porcie > 20000 i zatrzymuj po PID.\n- Walidację prawdziwego API względem kontraktu daje tryb `prism proxy api.yaml http://upstream --errors`, nie `mock`.\nPowiązane programy: schemathesis, hurl, newman, spectral, openapi-generator.\nWersja: 5.16.0.\nPełna instrukcja: skill „narzedzia-web-pomocnicze” — /danaco/programy/katalog/skille/narzedzia-web-pomocnicze/SKILL.md."
+    },
+    {
+      "polecenie": "py.test",
+      "sciezka": "/danaco/programy/bin/py.test",
+      "dzial": "testy",
+      "do_czego": "Stara nazwa polecenia pytest (pytest 9.1.1 ze środowiska narzedzia, Python 3.13) - działa identycznie jak pytest; w nowych skryptach i dokumentacji używaj pytest.",
+      "kiedy_uzywac": [
+        "stary skrypt CI albo tox wywołujący py.test",
+        "testy Pythona (lepiej: pytest)"
+      ],
+      "wywolanie": "py.test -q tests/",
+      "proba": "py.test --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia",
+      "krotki_opis": "Uruchamia testy Pythona tak jak pytest — stara nazwa polecenia zachowana dla zgodności.",
+      "opis_szczegolowy": "Do czego: Stara nazwa polecenia pytest (pytest 9.1.1 ze środowiska narzedzia, Python 3.13) - działa identycznie jak pytest; w nowych skryptach i dokumentacji używaj pytest.\nKiedy używać: stary skrypt CI albo tox wywołujący py.test; testy Pythona (lepiej: pytest).\nKiedy nie używać: Zawsze, gdy da się wpisać `pytest` — to ten sam program.\nWywołanie (przykład): py.test -q tests/\nTest działania: `py.test --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `py.test -q tests` — 2 passed, wynik identyczny z pytest.\nPułapki:\n- To ten sam pytest 9 ze środowiska narzedzia — w nowych skryptach wpisuj `pytest`; stara nazwa może zniknąć przy aktualizacji.\n- Zależności testowanego projektu muszą być w środowisku narzedzia albo w PYTHONPATH, inaczej import kończy się ModuleNotFoundError.\nPowiązane programy: pytest, coverage.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — stary punkt wejścia pakietu pytest (alias), nie osobny program; wystarczy alias wpisu pytest) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco/programy/katalog/skille/narzedzia/SKILL.md."
+    },
+    {
+      "polecenie": "pytest",
+      "sciezka": "/danaco/programy/bin/pytest",
+      "dzial": "testy",
+      "do_czego": "pytest 9.1.1 (środowisko narzedzia, Python 3.13) z pytest-cov, pytest-xdist i hypothesis: testy jednostkowe i integracyjne Pythona, fixtures, parametryzacja, równoległość -n auto, pokrycie --cov. Zależności projektu muszą być w tym środowisku albo w PYTHONPATH.",
+      "kiedy_uzywac": [
+        "testy jednostkowe projektu Pythona",
+        "testy Pythona równolegle z pokryciem kodu",
+        "testy właściwościowe z hypothesis"
+      ],
+      "wywolanie": "pytest -q -n auto --cov=src --cov-report=term-missing tests/",
+      "proba": "pytest --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "narzedzia",
+      "obowiazkowy_dla": [
+        "kod"
+      ],
+      "w_bramce": true,
+      "krotki_opis": "Uruchamia testy jednostkowe i integracyjne Pythona z fixtures, parametryzacją, -n auto i pokryciem.",
+      "opis_szczegolowy": "Do czego: pytest 9.1.1 (środowisko narzedzia, Python 3.13) z pytest-cov, pytest-xdist i hypothesis: testy jednostkowe i integracyjne Pythona, fixtures, parametryzacja, równoległość -n auto, pokrycie --cov. Zależności projektu muszą być w tym środowisku albo w PYTHONPATH.\nKiedy używać: testy jednostkowe projektu Pythona; testy Pythona równolegle z pokryciem kodu; testy właściwościowe z hypothesis.\nKiedy nie używać: Testy JS/TS — vitest; Rust — cargo-nextest; Go — gotestsum; ocena siły testów — mutmut.\nWywołanie (przykład): pytest -q -n auto --cov=src --cov-report=term-missing tests/\nTest działania: `pytest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pytest -q -n 2 tests/` z testem hypothesis — 2 passed w 0,36 s.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): zależności projektu muszą być w nim albo w PYTHONPATH; dla projektu z własnym venv uruchom jego `python -m pytest`.\n- Moduły z katalogu głównego projektu importuj przez `pythonpath = [\".\"]` w [tool.pytest.ini_options] — bez tego ModuleNotFoundError.\n- `-n auto` (xdist) bierze wszystkie rdzenie współdzielonego serwera — ogranicz do `-n 4`.\nPowiązane programy: coverage, hypothesis, mutmut, diff-cover, schemathesis.\nPełna instrukcja: skill „narzedzia” — /danaco/programy/katalog/skille/narzedzia/SKILL.md."
+    },
+    {
+      "polecenie": "python-automatyzacja",
+      "sciezka": "/danaco/programy/bin/python-automatyzacja",
+      "dzial": "testy",
+      "do_czego": "Python 3.13 środowiska automatyzacja: Selenium 4.49 (Chrome 153 z chromedriverem, Firefox Playwright z geckodriverem), browser-use, vncdotool, pywinrm i pypsrp - skrypty sterujące przeglądarką, ekranem VNC i Windows przez WinRM; ścieżki w CHROME_BIN, FIREFOX_BIN.",
+      "kiedy_uzywac": [
+        "test Selenium w Chrome albo Firefoksie",
+        "skrypt Pythona sterujący przeglądarką bez okna",
+        "polecenie PowerShell na Windows przez WinRM"
+      ],
+      "wywolanie": "python-automatyzacja -c \"import os; from selenium import webdriver; o=webdriver.FirefoxOptions(); o.add_argument('-headless'); o.binary_location=os.environ['FIREFOX_BIN']; d=webdriver.Firefox(options=o); d.get('http://localhost:3000'); print(d.title); d.quit()\"",
+      "proba": "python-automatyzacja -c 'import selenium, browser_use, vncdotool, winrm, pypsrp' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "automatyzacja-przegladarki-i-pulpitu",
+      "wersja": "3.13.15",
+      "krotki_opis": "Uruchamia skrypty Pythona sterujące przeglądarką (Selenium), ekranem VNC i Windows przez WinRM.",
+      "opis_szczegolowy": "Do czego: Python 3.13 środowiska automatyzacja: Selenium 4.49 (Chrome 153 z chromedriverem, Firefox Playwright z geckodriverem), browser-use, vncdotool, pywinrm i pypsrp - skrypty sterujące przeglądarką, ekranem VNC i Windows przez WinRM; ścieżki w CHROME_BIN, FIREFOX_BIN.\nKiedy używać: test Selenium w Chrome albo Firefoksie; skrypt Pythona sterujący przeglądarką bez okna; polecenie PowerShell na Windows przez WinRM.\nKiedy nie używać: Testy E2E stron z raportem — playwright; zrzut strony jednym poleceniem — shot-scraper; maszyna Windows — maszyna-windows.\nWywołanie (przykład): python-automatyzacja -c \"import os; from selenium import webdriver; o=webdriver.FirefoxOptions(); o.add_argument('-headless'); o.binary_location=os.environ['FIREFOX_BIN']; d=webdriver.Firefox(options=o); d.get('http://localhost:3000'); print(d.title); d.quit()\"\nTest działania: `python-automatyzacja -c 'import selenium, browser_use, vncdotool, winrm, pypsrp' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Skrypt Selenium: Firefox (FIREFOX_BIN, -headless) i Chrome (--headless=new) otworzyły http://127.0.0.1:23411/ i odczytały tytuł „Test”.\nPułapki:\n- Firefox podawaj przez `binary_location=os.environ['FIREFOX_BIN']` i `-headless` — systemowego Firefoksa nie ma; Chrome dostaje `--headless=new --no-sandbox`.\n- SE_OFFLINE=true: Selenium Manager niczego nie pobiera — sterowniki muszą pochodzić z CHROMEDRIVER i GECKODRIVER nakładki.\n- Każdą sesję kończ `d.quit()`, inaczej zostają procesy przeglądarki i sterownika.\nPowiązane programy: geckodriver, playwright, maszyna-windows, vncdo.\nWersja: 3.13.15.\nPełna instrukcja: skill „automatyzacja-przegladarki-i-pulpitu” — /danaco/programy/katalog/skille/automatyzacja-przegladarki-i-pulpitu/SKILL.md."
+    },
+    {
+      "polecenie": "radamsa",
+      "sciezka": "/danaco/programy/bin/radamsa",
+      "dzial": "testy",
+      "do_czego": "Generuje znieksztalcone warianty plikow wejsciowych (JSON, XML, CSV) do testow odpornosci parserow i API.",
+      "kiedy_uzywac": [
+        "zmutowane dane testowe z przykladu",
+        "test odpornosci API na zle wejscie"
+      ],
+      "wywolanie": "radamsa -n 100 -o wyniki/%n.json wzor.json",
+      "proba": "radamsa --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-fuzzingowe",
+      "wersja": "0.8a (git 5c32c29)",
+      "krotki_opis": "Generuje zniekształcone warianty plików (JSON, XML, CSV) do testów odporności parserów i API.",
+      "opis_szczegolowy": "Do czego: Generuje znieksztalcone warianty plikow wejsciowych (JSON, XML, CSV) do testow odpornosci parserow i API.\nKiedy używać: zmutowane dane testowe z przykladu; test odpornosci API na zle wejscie.\nKiedy nie używać: Fuzzing sterowany pokryciem — afl-fuzz, honggfuzz, cargo-fuzz lub jazzer; testy API z kontraktu — schemathesis.\nWywołanie (przykład): radamsa -n 100 -o wyniki/%n.json wzor.json\nTest działania: `radamsa --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `radamsa -n 5 -o rad/%n.json wzor.json` — 5 plików; `radamsa -s 7 wzor.json` — m.in. liczba 2 zamieniona na 65535535.\nPułapki:\n- Bez `-s <ziarno>` każde uruchomienie daje inne dane — do odtworzenia błędu zapisuj ziarno albo `-M meta.txt`.\n- Bez `-n` daje jeden wariant na stdout; dla wielu plików użyj `-o wyniki/%n.json` (katalog musi istnieć).\n- Sam nie wykrywa awarii — wyniki podawaj programowi w pętli i sprawdzaj kod wyjścia, albo użyj fuzzera z pokryciem (afl-fuzz).\nPowiązane programy: afl-fuzz, honggfuzz, schemathesis.\nWersja: 0.8a (git 5c32c29).\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco/programy/katalog/skille/testy-fuzzingowe/SKILL.md."
+    },
+    {
+      "polecenie": "reg-cli",
+      "sciezka": "/danaco/programy/bin/reg-cli",
+      "dzial": "testy",
+      "do_czego": "Porownanie katalogow zrzutow (przed/po) z raportem HTML roznic - regresja wizualna wielu stron (instalacja globalna Node).",
+      "kiedy_uzywac": [
+        "raport roznic wizualnych calego serwisu",
+        "czy zmiana CSS popsula wyglad",
+        "porownanie zrzutow przed i po"
+      ],
+      "wywolanie": "reg-cli po/ przed/ roznice/ -R raport.html -M 0.05",
+      "proba": "reg-cli --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "regresja-wizualna",
+      "wersja": "0.19.0-rc3",
+      "krotki_opis": "Porównuje katalogi zrzutów przed i po i tworzy raport HTML różnic dla wielu stron.",
+      "opis_szczegolowy": "Do czego: Porownanie katalogow zrzutow (przed/po) z raportem HTML roznic - regresja wizualna wielu stron (instalacja globalna Node).\nKiedy używać: raport roznic wizualnych calego serwisu; czy zmiana CSS popsula wyglad; porownanie zrzutow przed i po.\nKiedy nie używać: Dwa pojedyncze obrazy — odiff; zrzuty stron w wielu szerokościach od zera — backstop.\nWywołanie (przykład): reg-cli po/ przed/ roznice/ -R raport.html -M 0.05\nTest działania: `reg-cli --version >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `reg-cli po/ przed/ roznice/ -R raport.html -M 0.05` — „1 file(s) changed”, kod 1, obraz różnic i raport HTML.\nPułapki:\n- Kolejność argumentów: najpierw katalog aktualnych zrzutów, potem wzorcowych, potem różnic: `reg-cli po/ przed/ roznice/`.\n- `-M` to czułość koloru na piksel (YIQ), a dopuszczalny odsetek różnych pikseli ustawia `-T`; pomylenie ich daje fałszywe wyniki.\n- Kończy się kodem 1 przy zmianach; nowe i usunięte obrazy traktuje jako błąd dopiero z `-E`.\nPowiązane programy: odiff, backstop, playwright.\nWersja: 0.19.0-rc3.\nPełna instrukcja: skill „regresja-wizualna” — /danaco/programy/katalog/skille/regresja-wizualna/SKILL.md."
+    },
+    {
+      "polecenie": "schemathesis",
+      "sciezka": "/danaco/programy/bin/schemathesis",
+      "dzial": "testy",
+      "do_czego": "Testy wlasciwosciowe API generowane z opisu OpenAPI albo GraphQL: bledy 500, niezgodnosc ze schematem, awarie.",
+      "kiedy_uzywac": [
+        "fuzzing API z opisu OpenAPI",
+        "sprawdz zgodnosc odpowiedzi ze schematem",
+        "test FastAPI albo Django REST"
+      ],
+      "wywolanie": "schemathesis run http://127.0.0.1:8000/openapi.json --max-examples 50",
+      "proba": "schemathesis --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "python-jakosc",
+      "wersja": "4.28.0",
+      "krotki_opis": "Generuje testy API z opisu OpenAPI lub GraphQL i wykrywa błędy 500 oraz niezgodności ze schematem.",
+      "opis_szczegolowy": "Do czego: Testy wlasciwosciowe API generowane z opisu OpenAPI albo GraphQL: bledy 500, niezgodnosc ze schematem, awarie.\nKiedy używać: fuzzing API z opisu OpenAPI; sprawdz zgodnosc odpowiedzi ze schematem; test FastAPI albo Django REST.\nKiedy nie używać: Ręcznie pisane scenariusze HTTP z asercjami — hurl; kolekcje Postmana — newman; atrapa API — prism.\nWywołanie (przykład): schemathesis run http://127.0.0.1:8000/openapi.json --max-examples 50\nTest działania: `schemathesis --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `schemathesis run api.yaml --url http://127.0.0.1:23414 --max-examples 5` przeciw atrapie prism — 6 przypadków, 2 wykryte niezgodności (m.in. „Unsupported methods”).\nPułapki:\n- Wysyła setki żądań, także POST i DELETE z losowymi danymi — uruchamiaj tylko na lokalnej lub testowej instancji, nigdy na produkcji.\n- Gdy schemat to plik, adres API podaj `--url http://…`; w wersji 4 nie ma już `--base-url`.\n- Ograniczaj czas `--max-examples`; zgłoszone przypadki odtworzysz z wypisanym `Seed` (`--seed`).\nPowiązane programy: hurl, prism, newman, hypothesis.\nWersja: 4.28.0.\nPełna instrukcja: skill „python-jakosc” — /danaco/programy/katalog/skille/python-jakosc/SKILL.md."
+    },
+    {
+      "polecenie": "sitespeed.io",
+      "sciezka": "/danaco/programy/bin/sitespeed.io",
+      "dzial": "testy",
+      "do_czego": "Pomiar wydajnosci stron w Chrome bez okna: Core Web Vitals, zasoby, firmy trzecie, raport HTML z kilku przebiegow.",
+      "kiedy_uzywac": [
+        "szybkosc strony klienta z raportem",
+        "porownanie przed i po optymalizacji",
+        "najciezsze zasoby i skrypty zewnetrzne"
+      ],
+      "wywolanie": "sitespeed.io https://example.pl -n 3 --video false --visualMetrics false --outputFolder raport",
+      "proba": "sitespeed.io --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "sitespeed.io",
+      "kiedy_NIE_uzywac": "Audyt calego serwisu z oceną SEO - unlighthouse; pojedynczy wynik Lighthouse - lighthouse.",
+      "wersja": "42.7.0",
+      "krotki_opis": "Mierzy wydajność stron w Chrome bez okna (Core Web Vitals, zasoby) i tworzy raport HTML.",
+      "opis_szczegolowy": "Do czego: Pomiar wydajnosci stron w Chrome bez okna: Core Web Vitals, zasoby, firmy trzecie, raport HTML z kilku przebiegow.\nKiedy używać: szybkosc strony klienta z raportem; porownanie przed i po optymalizacji; najciezsze zasoby i skrypty zewnetrzne.\nKiedy nie używać: Audyt calego serwisu z oceną SEO - unlighthouse; pojedynczy wynik Lighthouse - lighthouse.\nWywołanie (przykład): sitespeed.io https://example.pl -n 3 --video false --visualMetrics false --outputFolder raport\nTest działania: `sitespeed.io --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `sitespeed.io http://127.0.0.1:23411/ -n 1 --video false --visualMetrics false --outputFolder ss` — TTFB 4 ms, LCP 28 ms, raport HTML w ss/.\nPułapki:\n- Na serwerze dodawaj `--video false --visualMetrics false` — nagrywanie wideo i metryki wizualne wymagają składników, których tu nie ma.\n- Nakładka dopisuje Chrome for Testing i zgodny chromedriver; własny Chrome podaj `--browsertime.chrome.binaryPath`.\n- Bez `--outputFolder` raport trafia do sitespeed-result/ w bieżącym katalogu.\nPowiązane programy: lighthouse, unlighthouse-ci, lhci.\nWersja: 42.7.0.\nPełna instrukcja: skill „sitespeed.io” — /danaco/programy/katalog/skille/sitespeed.io/SKILL.md."
+    },
+    {
+      "polecenie": "stryker",
+      "sciezka": "/danaco/programy/bin/stryker",
+      "dzial": "testy",
+      "do_czego": "Testy mutacyjne JavaScript/TypeScript (StrykerJS) z runnerem Vitest: ocenia, czy testy wykrywaja bledy.",
+      "kiedy_uzywac": [
+        "ocena jakosci testow JS/TS",
+        "wynik mutacyjny projektu Vitest"
+      ],
+      "wywolanie": "stryker run",
+      "proba": "stryker --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "testy-mutacyjne-i-wlasciwosciowe",
+      "wersja": "10.0.0",
+      "krotki_opis": "Mutuje kod JavaScript i TypeScript i sprawdza runnerem Vitest, czy testy wykrywają błędy.",
+      "opis_szczegolowy": "Do czego: Testy mutacyjne JavaScript/TypeScript (StrykerJS) z runnerem Vitest: ocenia, czy testy wykrywaja bledy.\nKiedy używać: ocena jakosci testow JS/TS; wynik mutacyjny projektu Vitest.\nKiedy nie używać: Same testy jednostkowe — vitest albo jest; testy mutacyjne innych języków — mutmut, cargo-mutants, pitest, infection.\nWywołanie (przykład): stryker run\nTest działania: `stryker --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `stryker run` z konfiguracją vitest na sum.js — wynik mutacji 50% (3 zabite, 2 przeżyły, 1 bez pokrycia).\nPułapki:\n- StrykerJS 10 z vitest 5 daje fałszywe 0% (testy nie biegną na mutantach) — używaj vitest 4.1.x; nakładka ostrzega.\n- Bez stryker.config.json (testRunner, mutate) uruchamia kreator — na serwerze podaj plik konfiguracyjny z `\"testRunner\": \"vitest\"`.\n- Zainstalowany jest tylko runner Vitest; projekty Jest wymagają @stryker-mutator/jest-runner w node_modules projektu.\n- Tworzy .stryker-tmp/ i reports/ w katalogu projektu — dodaj je do .gitignore; ogranicz `mutate` do zmienionych plików.\nPowiązane programy: vitest, jest, mutmut, infection.\nWersja: 10.0.0.\nPełna instrukcja: skill „testy-mutacyjne-i-wlasciwosciowe” — /danaco/programy/katalog/skille/testy-mutacyjne-i-wlasciwosciowe/SKILL.md."
+    },
+    {
+      "polecenie": "tauri-driver",
+      "sciezka": "/danaco/programy/bin/tauri-driver",
+      "dzial": "testy",
+      "do_czego": "WebDriver dla aplikacji Tauri na Linuksie (posrednik do WebKitWebDriver) - testy E2E okna aplikacji.",
+      "kiedy_uzywac": [
+        "test E2E aplikacji Tauri",
+        "WebdriverIO lub Selenium dla aplikacji desktopowej WebKitGTK"
+      ],
+      "wywolanie": "tauri-driver --port 4444",
+      "proba": "tauri-driver --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "tauri-driver",
+      "wersja": "2.1.0",
+      "krotki_opis": "Pośredniczy między klientem WebDriver a WebKitWebDriver w testach E2E okna aplikacji Tauri.",
+      "opis_szczegolowy": "Do czego: WebDriver dla aplikacji Tauri na Linuksie (posrednik do WebKitWebDriver) - testy E2E okna aplikacji.\nKiedy używać: test E2E aplikacji Tauri; WebdriverIO lub Selenium dla aplikacji desktopowej WebKitGTK.\nKiedy nie używać: Testy strony WWW w przeglądarce — playwright; aplikacje Electron — wdio z chromedriverem.\nWywołanie (przykład): tauri-driver --port 4444\nTest działania: `tauri-driver --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `tauri-driver --port 23416` w tle — /status zwrócił {\"ready\":true}; WebKitWebDriver jest w /usr/bin; proces zatrzymany.\nPułapki:\n- Testowana aplikacja to zbudowana binarka Tauri podana w capabilities (`tauri:options.application`); bez niej sesja się nie utworzy.\n- Okno aplikacji potrzebuje ekranu — bez DISPLAY uruchamiaj `xvfb-run -a tauri-driver …`.\n- Domyślny port 4444 bywa zajęty (geckodriver); podawaj `--port` i zatrzymuj tauri-driver oraz WebKitWebDriver po teście.\nPowiązane programy: wdio, tauri, playwright.\nWersja: 2.1.0.\nPełna instrukcja: skill „tauri-driver” — /danaco/programy/katalog/skille/tauri-driver/SKILL.md."
+    },
+    {
+      "polecenie": "unlighthouse",
+      "sciezka": "/danaco/programy/bin/unlighthouse",
+      "dzial": "testy",
+      "do_czego": "Unlighthouse 0.18.0: sam znajduje podstrony serwisu (robots.txt, sitemap, linki) i uruchamia Lighthouse na każdej, pokazując wyniki wydajności, dostępności i SEO całej witryny w panelu WWW na żywo (localhost:5678). Do CI i raportu JSON/CSV - unlighthouse-ci.",
+      "kiedy_uzywac": [
+        "audyt całej witryny w panelu przeglądarki",
+        "która podstrona serwisu ma najsłabszy wynik Lighthouse",
+        "przegląd SEO i dostępności wielu podstron naraz"
+      ],
+      "wywolanie": "unlighthouse --site http://localhost:3000 --desktop --no-cache",
+      "proba": "unlighthouse --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "unlighthouse-ci",
+      "krotki_opis": "Znajduje podstrony serwisu i uruchamia Lighthouse na każdej, pokazując wyniki w panelu WWW na żywo.",
+      "opis_szczegolowy": "Do czego: Unlighthouse 0.18.0: sam znajduje podstrony serwisu (robots.txt, sitemap, linki) i uruchamia Lighthouse na każdej, pokazując wyniki wydajności, dostępności i SEO całej witryny w panelu WWW na żywo (localhost:5678). Do CI i raportu JSON/CSV - unlighthouse-ci.\nKiedy używać: audyt całej witryny w panelu przeglądarki; która podstrona serwisu ma najsłabszy wynik Lighthouse; przegląd SEO i dostępności wielu podstron naraz.\nKiedy nie używać: Praca bez człowieka, CI i raport JSON/CSV — unlighthouse-ci; jedna strona — lighthouse.\nWywołanie (przykład): unlighthouse --site http://localhost:3000 --desktop --no-cache\nTest działania: `unlighthouse --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `unlighthouse --site http://127.0.0.1:23411/ --no-cache --port 23412` — przeskanował 2 podstrony w 12 s, ale panel wystartował na 5678 zamiast 23412; po timeout został proces Chrome (zatrzymany ręcznie).\nPułapki:\n- Panel zawsze nasłuchuje na localhost:5678 (`--port` jest ignorowany) i działa do zatrzymania — przy kilku sesjach naraz port koliduje.\n- Zatrzymanie samego procesu (np. `timeout`) zostawia osierocone procesy Chrome — po pracy sprawdź `pgrep -f puppeteer_dev_chrome_profile`.\n- Dla agenta panel WWW jest bezużyteczny — raport do pliku daje unlighthouse-ci.\nPowiązane programy: unlighthouse-ci, lighthouse, lhci.\nPełna instrukcja: skill „unlighthouse-ci” — /danaco/programy/katalog/skille/unlighthouse-ci/SKILL.md."
+    },
+    {
+      "polecenie": "unlighthouse-ci",
+      "sciezka": "/danaco/programy/bin/unlighthouse-ci",
+      "dzial": "testy",
+      "do_czego": "unlighthouse-ci (Unlighthouse 0.18.0): audyt Lighthouse wszystkich podstron serwisu bez panelu - raport JSON albo CSV, statyczny raport HTML (--build-static) i próg --budget (kod 1, gdy którakolwiek strona spadnie poniżej); bramka CI przed wdrożeniem.",
+      "kiedy_uzywac": [
+        "audyt całej witryny w CI z progiem jakości",
+        "raport CSV wyników Lighthouse wszystkich podstron",
+        "bramka przed wdrożeniem serwisu z setkami podstron"
+      ],
+      "wywolanie": "unlighthouse-ci --site http://localhost:3000 --no-cache --budget 90 --reporter csv --output-path raport-unlighthouse",
+      "proba": "unlighthouse-ci --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "unlighthouse-ci",
+      "krotki_opis": "Audytuje Lighthouse wszystkie podstrony serwisu bez panelu; raport JSON, CSV lub statyczny HTML.",
+      "opis_szczegolowy": "Do czego: unlighthouse-ci (Unlighthouse 0.18.0): audyt Lighthouse wszystkich podstron serwisu bez panelu - raport JSON albo CSV, statyczny raport HTML (--build-static) i próg --budget (kod 1, gdy którakolwiek strona spadnie poniżej); bramka CI przed wdrożeniem.\nKiedy używać: audyt całej witryny w CI z progiem jakości; raport CSV wyników Lighthouse wszystkich podstron; bramka przed wdrożeniem serwisu z setkami podstron.\nKiedy nie używać: Jedna strona — lighthouse; progi i porównanie wielu przebiegów wybranych adresów — lhci; same testy dostępności wielu stron — pa11y-ci.\nWywołanie (przykład): unlighthouse-ci --site http://localhost:3000 --no-cache --budget 90 --reporter csv --output-path raport-unlighthouse\nTest działania: `unlighthouse-ci --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `unlighthouse-ci --site http://127.0.0.1:23411/ --no-cache --reporter jsonSimple --output-path ul` — 2 podstrony z mapy w 12 s, ul/ci-result.json zapisany.\nPułapki:\n- Podstrony znajduje z sitemap.xml i linków — bez mapy strony zbada mniej adresów; ostrzeżenie o braku robots.txt nie jest błędem.\n- `--budget 90` kończy się kodem 1, gdy którakolwiek strona spadnie poniżej progu — w CI to oczekiwana porażka.\n- Nakładka ustawia HOME na /danaco/cache/konta/<konto>/unlighthouse i serwerowy Chrome; nie podmieniaj HOME, bo pobierze własny Chrome (ok. 400 MB).\nPowiązane programy: unlighthouse, lighthouse, lhci, pa11y-ci.\nPełna instrukcja: skill „unlighthouse-ci” — /danaco/programy/katalog/skille/unlighthouse-ci/SKILL.md."
+    },
+    {
+      "polecenie": "vitest",
+      "sciezka": "/danaco/programy/bin/vitest",
+      "dzial": "testy",
+      "do_czego": "Vitest 5.0.0: testy jednostkowe i integracyjne JS/TS na Vite (API zgodne z Jest) - tryb watch, run dla CI, snapshoty, benchmarki, reportery JUnit i JSON, pokrycie --coverage (wymaga @vitest/coverage-v8 w projekcie).",
+      "kiedy_uzywac": [
+        "testy jednostkowe projektu Vite, React albo Vue",
+        "testy TypeScript bez konfiguracji Babel",
+        "raport JUnit z testów JS w CI"
+      ],
+      "wywolanie": "vitest run --reporter=default --reporter=junit --outputFile.junit=junit.xml",
+      "proba": "vitest --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "vitest",
+      "obowiazkowy_dla": [
+        "kod",
+        "web"
+      ],
+      "w_bramce": true,
+      "krotki_opis": "Uruchamia testy jednostkowe i integracyjne JS/TS na Vite, z API zgodnym z Jest i snapshotami.",
+      "opis_szczegolowy": "Do czego: Vitest 5.0.0: testy jednostkowe i integracyjne JS/TS na Vite (API zgodne z Jest) - tryb watch, run dla CI, snapshoty, benchmarki, reportery JUnit i JSON, pokrycie --coverage (wymaga @vitest/coverage-v8 w projekcie).\nKiedy używać: testy jednostkowe projektu Vite, React albo Vue; testy TypeScript bez konfiguracji Babel; raport JUnit z testów JS w CI.\nKiedy nie używać: Starsze projekty z konfiguracją Jest — jest; testy E2E w przeglądarce — playwright; ocena siły testów — stryker.\nWywołanie (przykład): vitest run --reporter=default --reporter=junit --outputFile.junit=junit.xml\nTest działania: `vitest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `vitest run` w małym projekcie ESM — 1 test zaliczony; `vitest run --coverage` — „MISSING DEPENDENCY @vitest/coverage-v8”.\nPułapki:\n- Bez `run` startuje tryb watch i czeka bez końca — w skryptach zawsze `vitest run`.\n- `--coverage` wymaga @vitest/coverage-v8 w node_modules projektu — inaczej „MISSING DEPENDENCY”.\n- Raport JUnit: `--reporter=junit --outputFile.junit=junit.xml`; bez outputFile XML trafia na stdout.\nPowiązane programy: jest, stryker, playwright, vite.\nPełna instrukcja: skill „vitest” — /danaco/programy/katalog/skille/vitest/SKILL.md."
+    },
+    {
+      "polecenie": "wdio",
+      "sciezka": "/danaco/programy/bin/wdio",
+      "dzial": "testy",
+      "do_czego": "Testy e2e WebdriverIO: strony, aplikacje desktop (Tauri, Electron) i mobilne.",
+      "kiedy_uzywac": [
+        "test e2e aplikacji Tauri lub Electron",
+        "scenariusz klikania w przeglądarce"
+      ],
+      "wywolanie": "wdio run wdio.conf.ts",
+      "proba": "wdio --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "wdio",
+      "wersja": "9.32.0",
+      "krotki_opis": "Uruchamia testy E2E WebdriverIO stron, aplikacji desktopowych (Tauri, Electron) i mobilnych.",
+      "opis_szczegolowy": "Do czego: Testy e2e WebdriverIO: strony, aplikacje desktop (Tauri, Electron) i mobilne.\nKiedy używać: test e2e aplikacji Tauri lub Electron; scenariusz klikania w przeglądarce.\nKiedy nie używać: Testy samych stron WWW — playwright (prostszy, przeglądarki gotowe); aplikacje Android — appium; Tauri — tauri-driver jako serwer dla wdio.\nWywołanie (przykład): wdio run wdio.conf.ts\nTest działania: `wdio --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `wdio run wdio.conf.mjs` — bez lokalnych pakietów błąd braku @wdio/local-runner; po `npm i -D @wdio/local-runner@9 @wdio/mocha-framework@9 @wdio/spec-reporter@9` test w Chrome 153 — 1 passing.\nPułapki:\n- Globalne środowisko ma tylko CLI: `wdio run` wymaga w projekcie @wdio/local-runner, @wdio/mocha-framework i @wdio/spec-reporter, inaczej „Couldn't find plugin local runner”.\n- Chrome podawaj w capabilities: `goog:chromeOptions.binary` z CHROME_BIN i `--headless=new --no-sandbox`, chromedriver z /danaco/programy/web/axe-core/program.\n- Kreator `wdio config` jest interaktywny — na serwerze pisz wdio.conf.mjs ręcznie.\nPowiązane programy: tauri-driver, appium, geckodriver, playwright.\nWersja: 9.32.0.\nPełna instrukcja: skill „wdio” — /danaco/programy/katalog/skille/wdio/SKILL.md."
+    },
+    {
+      "polecenie": "maszyna-windows",
+      "sciezka": "/danaco/programy/bin/maszyna-windows",
+      "dzial": "testy",
+      "do_czego": "Windows 11 strefy środowisk z uprawnieniami administratora: jednorazowa sesja z czystego wzorca (2 maszyny, kolejka) do budowy i testów aplikacji — .NET, WinUI/MAUI, Flutter, Tauri, Electron, C/C++ (MSVC), Rust, Go; PowerShell, pliki, zrzuty ekranu, mysz i klawiatura.",
+      "kiedy_uzywac": [
+        "zbuduj i przetestuj aplikację na prawdziwym Windows",
+        "uruchom i przeklikaj program .exe albo instalator MSI/NSIS",
+        "zrzut ekranu aplikacji na Windows"
+      ],
+      "wywolanie": "maszyna-windows start; maszyna-windows przeslij ./projekt; maszyna-windows ssh 'dotnet build -c Release'; maszyna-windows pobierz bin/Release --do wyniki; maszyna-windows stop",
+      "proba": "maszyna-windows stan >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-03",
+      "kiedy_NIE_uzywac": "gdy wystarczy wine; nie stawiaj własnej maszyny Windows obok strefy; podpis kodu certyfikatem — brak certyfikatu (osobny zakup); ewaluacja Windows wygasa ok. 30.12.2026",
+      "wersja": "dockurr/windows 6.05, Windows 11 26100, wzorzec 3.10.2026",
+      "skill": "maszyna-windows",
+      "krotki_opis": "Daje jednorazową sesję Windows 11 z kolejki do budowy i testów aplikacji: PowerShell, pliki, zrzuty, mysz.",
+      "opis_szczegolowy": "Do czego: Windows 11 strefy środowisk z uprawnieniami administratora: jednorazowa sesja z czystego wzorca (2 maszyny, kolejka) do budowy i testów aplikacji — .NET, WinUI/MAUI, Flutter, Tauri, Electron, C/C++ (MSVC), Rust, Go; PowerShell, pliki, zrzuty ekranu, mysz i klawiatura.\nKiedy używać: zbuduj i przetestuj aplikację na prawdziwym Windows; uruchom i przeklikaj program .exe albo instalator MSI/NSIS; zrzut ekranu aplikacji na Windows.\nKiedy nie używać: gdy wystarczy wine; nie stawiaj własnej maszyny Windows obok strefy; podpis kodu certyfikatem — brak certyfikatu (osobny zakup); ewaluacja Windows wygasa ok. 30.12.2026.\nWywołanie (przykład): maszyna-windows start; maszyna-windows przeslij ./projekt; maszyna-windows ssh 'dotnet build -c Release'; maszyna-windows pobierz bin/Release --do wyniki; maszyna-windows stop\nTest działania: `maszyna-windows stan >/dev/null 2>&1` — wynik weryfikacji 2026-10-02: działa. Sprawdzone w praktyce: start sesji z czystego wzorca 8–20 s, dwie sesje naraz; konsola .NET 10 (dotnet run/publish), WPF z kliknięciem przycisku na zrzucie, MAUI-Windows; agent czekał w kolejce na sesję admina i dostał czysty system.\nPułapki:\n- Sesja jest jednorazowa: po `stop` (albo 30 min bezczynności) maszyna i pliki znikają — wyniki pobierz wcześniej.\n- Strefa ma 2 maszyny: `start` czeka w kolejce, gdy obie pracują; produkcja Nexusa ma pierwszeństwo.\n- Program z /danaco/programy przerabiasz tylko w maszynie: `maszyna-windows przeslij-program kod/<program>`.\n- Program z oknem tylko z `ssh --pulpit`; procesy z samego `ssh` działają bez pulpitu.\n- `cl`, `signtool`, `makeappx` działają tylko w środowisku `VsDevCmd.bat -arch=x64`; Rust buduje domyślnie zestawem GNU — dla MSVC `--target x86_64-pc-windows-msvc` (skill, przepis 7).\nPowiązane programy: danaco-srodowisko, vncdo, wine, python-automatyzacja.\nWersja: dockurr/windows 6.05, Windows 11 26100, wzorzec 3.10.2026 (Visual Studio Build Tools 2022 17.14, Tauri CLI 2.12.1).\nPełna instrukcja: skill „maszyna-windows” — /danaco/programy/katalog/skille/maszyna-windows/SKILL.md."
+    }
+  ]
+}

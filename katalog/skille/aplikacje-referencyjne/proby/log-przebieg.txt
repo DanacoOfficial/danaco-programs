@@ -1,0 +1,154 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/aplikacje-referencyjne/.
+Każda z sześciu aplikacji miała gotowy README w /danaco/programy/web/<nazwa>/
+(albo web/openproject, web/glitchtip) z dokładną komendą i wynikiem wcześniejszej
+weryfikacji na MariaDB (bagisto/easyappointments/invoiceshelf/krayin - domyślna
+baza sugerowana w README) albo PostgreSQL (openproject/glitchtip - jedyna
+wspierana). Ponieważ włączenie usługi `mariadb.service` wymaga
+`sudo systemctl start mariadb` (jawnie poza zakresem tego zadania - "no sudo"),
+WSZYSTKIE sześć aplikacji testowano wobec WŁASNEGO, tymczasowego klastra
+PostgreSQL (initdb+pg_ctl, port 5591, jedna baza per aplikacja), zgodnie z
+alternatywą "MariaDB albo PostgreSQL" wymienioną we wszystkich sześciu README.
+
+=== PRZYGOTOWANIE: WŁASNY KLASTER POSTGRESQL (BEZ SUDO) ===
+$ initdb -D pg/data -U admin --auth=trust
+$ pg_ctl -D pg/data -o "-p 5591 -k $PWD/pg -h 127.0.0.1" -l pg/server.log start
+$ createdb -h 127.0.0.1 -p 5591 -U admin bagisto   (i analogicznie: easyapp,
+  invoiceshelf, krayin, openproject, glitchtip)
+-> Zero sudo, zero dotykania wspólnej usługi mariadb.service używanej przez
+innych autorów.
+
+=== INVOICESHELF: PEŁNY SUKCES NA POSTGRESQL ===
+.env: DB_CONNECTION=pgsql, DB_HOST=127.0.0.1, DB_PORT=5591, DB_DATABASE=invoiceshelf
+$ php artisan --version -> Laravel Framework 13.15.0
+$ php artisan key:generate --force -> Application key set successfully.
+$ php artisan migrate --force -> WSZYSTKIE migracje DONE (do najnowszej,
+  2026_09_23_110000_forget_stored_sendmail_paths), exit 0
+$ php artisan serve --host=127.0.0.1 --port=9403 &
+$ curl /            -> 302 (przekierowanie, oczekiwane przed instalacja)
+$ curl /installation -> 200 (kreator dostepny)
+$ curl /login         -> 302
+-> InvoiceShelf w pelni kompatybilny z PostgreSQL, zero poprawek potrzebnych.
+
+=== BAGISTO: MYSQL-SPECYFICZNA MIGRACJA PRZERYWA INSTALACJE NA POSTGRESQL ===
+.env: DB_CONNECTION=pgsql (analogicznie jak wyzej), + APP_LOCALE=pl, APP_CURRENCY=PLN
+$ php artisan --version -> Laravel Framework 12.61.1
+$ php artisan key:generate --force -> OK
+$ php artisan bagisto:install -n --skip-env-check --skip-cloud-promotion
+  ... 148 migracji DONE ...
+  2023_07_06_140013_add_logo_path_column_to_locales ... FAIL
+  SQLSTATE[42703]: Undefined column: 7 ERROR: column "locales/" does not exist
+  LINE 1: update "locales" set "logo_path" = CONCAT("locales/", code, ...)
+PRAWDZIWY KOD WYJŚCIA: 1
+-> Migracja uzywa surowego SQL z literalem `"locales/"` w PODWOJNYCH cudzyslowach
+- w MySQL bywa to tolerowane/inaczej interpretowane, w PostgreSQL podwojny
+cudzyslow ZAWSZE oznacza identyfikator (nazwe kolumny/tabeli), nie literal
+tekstowy (ten byłby w pojedynczych cudzyslowach) - stad "column does not exist".
+WNIOSEK: instalator bagisto:install ma przynajmniej jedna migracje niekompatybilna
+z PostgreSQL. Pełna instalacja wymagałaby prawdziwego MariaDB (Operator, sudo) -
+NIE do zweryfikowania przez agenta w tym środowisku. Udokumentowane jako
+uczciwe ograniczenie, nie ukryte jako "nie testowano".
+
+=== KRAYIN: INNA MYSQL-SPECYFICZNA SKLADNIA (UPDATE...JOIN), TEN SAM WNIOSEK ===
+.env: DB_CONNECTION=pgsql + APP_LOCALE=pl
+$ php artisan --version -> Laravel Framework 12.66.0
+$ php artisan key:generate --force -> OK
+$ php artisan krayin-crm:install -n --skip-env-check
+  ... ~90 migracji DONE ...
+  2021_09_30_154222_alter_lead_pipeline_stages_table ... FAIL
+  SQLSTATE[42P01]: Undefined table: 7 ERROR: missing FROM-clause entry for
+  table "lead_stages"
+  LINE 1: update "lead_pipeline_stages" set "code" = lead_stages.code,...
+PRAWDZIWY KOD WYJŚCIA: 1
+-> Migracja uzywa skladni MySQL "UPDATE tabela1 SET ... JOIN tabela2 ON ..."
+(bezposredni JOIN w UPDATE) - PostgreSQL wymaga zamiast tego "UPDATE tabela1
+SET ... FROM tabela2 WHERE ...". To DRUGI, niezalezny przypadek tej samej
+klasy problemu co w bagisto (oba na bazie Laravela od Webkul) - potwierdza
+wzorzec: instalatory Webkul (bagisto, krayin) zakladaja MySQL/MariaDB, nie
+sa w pelni przenosne na PostgreSQL bez poprawek migracji.
+
+=== OPENPROJECT: PEŁNY SUKCES NA POSTGRESQL (NATYWNY DOSTAWCA) ===
+Kopia 1,4 GB (`nice ionice cp -a`, ok. 2 sekundy - CoW/cache). Zmienne kluczowe:
+  DATABASE_URL=postgres://admin@127.0.0.1:5591/openproject
+  SECRET_KEY_BASE=<128-znakowy placeholder, NIE prawdziwy sekret>
+  OPENPROJECT_HOST__NAME=127.0.0.1:9405   (BEZ TEGO: Rails odrzuca zadania
+    jako "Blocked host" - host authorization sprawdza Host: naglowek)
+  OPENPROJECT_HTTPS=false                 (BEZ TEGO: przekierowania na https,
+    ktorego nie ma w tym tescie)
+  OPENPROJECT_DIR=<sciezka do kopii>      (BEZ TEGO: wrapper openproject-run
+    dzialalby na oryginale w /danaco/programy - NIEDOPUSZCZALNE)
+
+$ OPENPROJECT_DIR=... openproject-run rake db:migrate   -> exit 0 (241 migracji)
+$ OPENPROJECT_DIR=... openproject-run rake db:seed      -> exit 0 (URUCHOMIONE
+  OSOBNO od migrate - README wprost ostrzega, ze razem przerywa seed danych demo;
+  NIE testowano laczenia, zaufano ostrzezeniu z README)
+$ OPENPROJECT_DIR=... openproject-run rails server -u puma -b 127.0.0.1 -p 9405 &
+  Puma starting in cluster mode... Listening on http://127.0.0.1:9405
+$ curl /       -> 302
+$ curl /login  -> tytul strony: "Logowanie | OpenProject"   (jezyk polski potwierdzony)
+$ curl /api/v3 -> 401 (API poprawnie wymaga autoryzacji)
+$ kill <PID mastera puma>  -> oba procesy potomne (worker 0, worker 1) zakonczone
+  poprawnie razem z masterem, brak sierot (potwierdzone ps aux)
+
+=== GLITCHTIP: PEŁNY SUKCES NA POSTGRESQL, BEZ VALKEY, Z PRAWDZIWYM ZDARZENIEM ===
+Zmienne kluczowe: DATABASE_URL=postgres://admin@127.0.0.1:5591/glitchtip,
+  SECRET_KEY=<placeholder>, VALKEY_URL="" (pusty - cache/kolejka w PostgreSQL),
+  GLITCHTIP_DIR=<kopia>, DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+
+$ glitchtip-manage --version -> 6.0.8
+$ glitchtip-manage migrate -> exit 0 (w tym utrzymanie partycji tygodniowych/
+  UUIDv7 dla tabel zdarzen - GlitchTip intensywnie uzywa partycjonowania PostgreSQL)
+$ glitchtip-manage createcachetable -> OK (WYMAGANE explicite bez Valkey,
+  potwierdzone zgodnie z uwaga z README)
+$ glitchtip-manage collectstatic --noinput -> "618 static files copied ...
+  1602 post-processed", exit 0
+
+$ granian --interface asginl glitchtip.asgi:application --host 127.0.0.1 --port 9406 &
+  Banner: "Cache/Queue: Database" (potwierdza tryb bez Valkey aktywny)
+$ curl /        -> 200, tytul "GlitchTip"
+$ curl /api/0/  -> 200
+
+Utworzenie organizacji/projektu/klucza DSN przez Django shell (patrz
+proby/utworz-projekt-glitchtip.py) - modele `apps.organizations_ext.models.Organization`
+i `apps.projects.models.Project/ProjectKey` - potwierdzone dzialajace od razu.
+$ glitchtip-manage shell -c "..." -> DSN_PUBLIC_KEY=a21e7950-... PROJECT_ID=1
+
+$ curl -X POST ".../api/1/store/?sentry_key=<DSN>" -d @event.json
+  (zdarzenie: message="Niepoprawny NIP w fakturze FV/1/2026") -> kod 200
+
+$ timeout 12 glitchtip-manage runworker --scheduler
+  (utrzymanie partycji w tle - dziala w petli, zabity po 12s jak oczekiwano)
+
+$ glitchtip-manage shell -c "from apps.issue_events.models import Issue; ..."
+  ISSUE: 1 Niepoprawny NIP w fakturze FV/1/2026
+-> POTWIERDZONY PEŁNY ŁAŃCUCH: zdarzenie Sentry-compatible -> API -> baza ->
+widoczne jako obiekt Issue z dokładnie wysłaną treścią.
+
+=== EASYAPPOINTMENTS: ARCHITEKTONICZNIE MYSQL-ONLY, POTWIERDZONE WPROST W KODZIE ===
+$ grep dbdriver application/config/database.php
+  $db['default']['dbdriver'] = 'mysqli';
+-> Brak jakiegokolwiek pola wyboru sterownika w config-sample.php (tylko
+DB_HOST/DB_NAME/DB_USERNAME/DB_PASSWORD) - sterownik jest NA STAŁE wpisany w
+kodzie frameworku (CodeIgniter 3), nie w konfiguracji. PostgreSQL NIE jest
+opcją dla tej aplikacji, niezaleznie od tego co sugeruje ogolne zdanie
+"MariaDB albo PostgreSQL" powtorzone we wszystkich szesciu README (to fraza
+szablonowa, nie potwierdzona kompatybilnosc per aplikacja - patrz tez wnioski
+o bagisto/krayin wyzej).
+
+$ php -l index.php -> "No syntax errors detected in index.php"
+$ cp config-sample.php config.php; ustawiono BASE_URL/DB_HOST=127.0.0.1/DB_NAME/...
+$ php -S 127.0.0.1:9402 &
+$ curl /index.php/installation -> kod 500 (log serwera PHP potwierdza [500]
+  GET /index.php/installation - aplikacja probuje polaczyc sie z baza JUZ przy
+  GET na kreator instalacji, nie tylko przy POST, i pada natychmiast bez
+  dzialajacego MySQL/MariaDB pod 127.0.0.1:3306)
+-> Bez prawdziwego MariaDB (Operator, sudo) nie da się zweryfikować dalej niż
+ten punkt - udokumentowane jako uczciwe ograniczenie, analogicznie do bagisto/
+krayin i do braku emulatora Androida w skillu `appium` tej samej partii.
+
+=== SPRZĄTANIE ===
+$ pg_ctl -D pg/data stop -m fast -> server stopped
+$ rm -rf bagisto-test krayin-test invoiceshelf-test easyapp-test glitchtip-test pg
+  (usunieto wszystkie kopie ~2,5 GB; zachowano tylko male logi tekstowe)
+$ du -sh ~/tmp/skille-proby/aplikacje-referencyjne -> 228K (same logi)
+Potwierdzone `ps aux`: brak jakichkolwiek procesow (puma/granian/php/postgres)
+pozostalych po testach.

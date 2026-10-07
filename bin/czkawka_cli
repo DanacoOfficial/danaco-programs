@@ -1,0 +1,5 @@
+#!/bin/sh
+# czkawka_cli — czkawka CLI 10.0.0 (pakiet Ubuntu 26.04) z /danaco/programy/narzedzia-systemowe/czkawka/program (2026-10-01).
+P=/danaco/programy/narzedzia-systemowe/czkawka/program
+export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$P/usr/bin/czkawka_cli" "$@"

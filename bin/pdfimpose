@@ -1,0 +1,3 @@
+#!/bin/sh
+# pdfimpose: impozycja PDF do druku - broszura zeszytowa (saddle), wizytowki (cards), zin, oprawa klejona.
+exec /danaco/programy/grafika/pdfimpose/srodowisko/bin/pdfimpose "$@"

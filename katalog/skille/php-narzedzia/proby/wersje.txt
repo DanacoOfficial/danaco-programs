@@ -1,0 +1,7 @@
+PHP 8.5.4 (cli) (built: Sep  2 2026 14:42:18) (NTS)
+Copyright (c) The PHP Group
+Built by Ubuntu
+Zend Engine v4.5.4, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.4, Copyright (c), by Zend Technologies
+Composer version 2.9.5 2026-01-29 11:40:53
+PHPStan - PHP Static Analysis Tool 2.2.16

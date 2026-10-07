@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/biblioteka/">
+    <Project Path="biblioteka/Biblioteka.csproj" />
+  </Folder>
+  <Folder Name="/konsola/">
+    <Project Path="konsola/Konsola.csproj" />
+  </Folder>
+</Solution>

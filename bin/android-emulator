@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Emulator Androida 15 strefy "android" (jednorazowa sesja z czystego wzorca, kolejka z priorytetami) -
+# nakladka na danaco-srodowisko (2.10.2026). Emulatorow ani AVD nie stawia sie obok strefy: kazde AVD
+# poza /danaco/srodowiska to duplikat na dysku (kontrola danaco-srodowiska-kontrola).
+#
+#   android-emulator start [--profil tablet]   sesja z czystego wzorca (~12 s; czeka w kolejce)
+#   android-emulator stop                      koniec sesji: urzadzenie i wszystkie jego dane znikaja
+#   android-emulator stan                      strefa, gniazda, kolejka
+#   android-emulator przeslij <katalog>        pliki (APK, AAB, dane testow) do przeslanych
+#   android-emulator instaluj <plik.apk|aab>   instalacja (AAB przez bundletool)
+#   android-emulator uruchom <pakiet> [akt.]   start aplikacji
+#   android-emulator ekran <plik.png>          zrzut ekranu
+#   android-emulator ui                        drzewo interfejsu (UIAutomator) z punktami do klikniecia
+#   android-emulator dotknij X Y | przesun X1 Y1 X2 Y2 | pisz TEKST | klawisz NAZWA
+#   android-emulator logcat [pakiet]           dziennik (logcat) i bufor awarii
+#   android-emulator shell 'polecenie'         powloka urzadzenia (am instrument, pm, settings...)
+#   android-emulator pobierz <sciezka>... --do <katalog>   pliki z urzadzenia (/sdcard/..., /data/local/tmp/...)
+#   android-emulator -version | -accel-check   wersja i dostep do KVM (bez uruchamiania emulatora)
+# adb/scrcpy administratora do trwajacej sesji: ADB_SERVER_SOCKET=tcp:127.0.0.1:<port> (port: stan).
+set -euo pipefail
+SDK=/danaco/programy/kod/android-emulator/program/sdk
+op="${1:-stan}"
+case "$op" in
+  -version|-accel-check|-help)
+    exec "$SDK/emulator/emulator" "$@" ;;
+  start|stop|stan|kolejka|przeslij|instaluj|uruchom|ekran|ui|dotknij|przesun|pisz|klawisz|logcat|shell|pobierz|przeslij-program|migawka|wzorzec-aktualizuj|wzorzec-zatwierdz|wzorzec-odrzuc|wzorzec-zbuduj)
+    shift || true
+    exec /usr/local/bin/danaco-srodowisko android "$op" "$@" ;;
+  -avd|-no-window|@*)
+    echo "android-emulator: emulator uruchamia wylacznie strefa srodowisk (android-emulator start). Wlasne AVD to duplikat na dysku." >&2
+    exit 2 ;;
+  *)
+    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 2 ;;
+esac

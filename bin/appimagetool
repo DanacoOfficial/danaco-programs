@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: appimagetool
+exec /danaco/programy/kod/appimage/program/appimagetool/AppRun "$@"

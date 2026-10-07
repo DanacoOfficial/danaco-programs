@@ -1,0 +1,3 @@
+#!/bin/sh
+# pyHanko: podpis PAdES i walidacja podpisow PDF (srodowisko dokumenty-2).
+exec /danaco/programy/dokumenty/python-dokumenty-2/srodowisko/bin/pyhanko "$@"

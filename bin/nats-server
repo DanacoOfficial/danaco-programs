@@ -1,0 +1,3 @@
+#!/bin/sh
+# NATS Server: lekka kolejka i szyna komunikatow z JetStream (na zadanie).
+exec /danaco/programy/serwery/nats-server/program/nats-server "$@"

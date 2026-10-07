@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85mm" height="55mm" viewBox="0 0 85 55">
+  <title>Wizytówka 85×55 mm – tło wychodzi 3 mm za format (spad)</title>
+  <rect x="-3" y="-3" width="91" height="61" fill="#1E2A23"/>
+  <path d="M14 14 C 8 18, 7 26, 14 28 C 21 26, 20 18, 14 14 Z" fill="#8BC34A"/>
+  <rect x="13.2" y="14" width="1.6" height="18" rx="0.8" fill="#F4F1EA"/>
+  <text x="24" y="25" font-family="Figtree" font-weight="700" font-size="8" fill="#F4F1EA">Brzoza</text>
+  <text x="24" y="30" font-family="Figtree" font-weight="500" font-size="2.6" letter-spacing="0.6" fill="#8BC34A">PRACOWNIA STOLARSKA</text>
+  <text x="8" y="47" font-family="Figtree" font-size="3" fill="#F4F1EA">Jan Kowalski · +48 600 000 000 · brzoza.example</text>
+</svg>

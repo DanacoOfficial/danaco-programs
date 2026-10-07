@@ -1,0 +1,4 @@
+#!/bin/sh
+# glaxnimate: animacja wektorowa 2D (Lottie, SVG, Rive, dotLottie, MP4) - konwersje i eksport bez okna: glaxnimate we.svg -o wy.json
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
+exec /danaco/programy/wideo/glaxnimate/program/AppRun "$@"

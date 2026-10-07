@@ -1,0 +1,3 @@
+#!/bin/sh
+# motyw-shadcn: motyw shadcn/ui (zmienne CSS jasne/ciemne, Tailwind 4) z presetu tweakcn lub JSON, z kolorem glownym marki.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/motyw-shadcn/program/motyw-shadcn.mjs "$@"

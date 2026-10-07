@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-naglowki: ocena i ranking wariantów nagłówków (4U, korzyść, konkret, długość pod kanał) (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-slogany-naglowki).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/naglowki.py "$@"

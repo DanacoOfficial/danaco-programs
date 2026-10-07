@@ -1,0 +1,156 @@
+#!/bin/bash
+# Podstawienie rm. Wszystko, co usuwane, trafia do kosza /danaco/kosz.
+# Wersja serwera danaco-nexus (ns341156): dodatkowe wyjatki ponizej (RODO, katalogi robocze).
+#
+# Chronione jest cale drzewo systemu plikow. Wyjatki nizej obejmuja wylacznie
+# miejsca, w ktorych kosz nie ma sensu albo szkodzi: systemy pseudoplikowe,
+# pamiec ulotna, sam kosz, katalogi podreczne o duzym ruchu oraz kopie zapasowe.
+#
+# O przechwyceniu decyduje polozenie usuwanego pliku, nie katalog roboczy
+# ani konto, z ktorego wydano polecenie.
+#
+# Gdy nad katalogiem projektow stoi warstwa kosza (danaco-kosz-fuse), nakladka
+# schodzi z drogi i przekazuje sterowanie do /bin/rm.
+#
+# Plik z innego dysku niz /danaco/kosz trafia do kosza na swoim dysku
+# (<punkt montowania>/.danaco-kosz): przeniesienie jest wtedy zwyklym
+# przemianowaniem, a nie kopiowaniem danych na dysk systemowy. W /danaco/kosz
+# lezy do takiego kosza dowiazanie pod sciezka punktu montowania (zaklada je
+# danaco-kosze), wiec caly kosz widac w jednym miejscu. Dysk bez wlasnego kosza
+# (np. /boot, a na danaco-server dysk systemowy) oddaje pliki do /danaco/kosz
+# kopia - tylko wtedy, gdy na dysku kosza zostanie co najmniej ZAPAS_MB.
+set -uo pipefail
+umask 002
+
+KOSZ=/danaco/kosz
+ZAPAS_MB=10240
+
+# Miejsca poza koszem. Kasowanie tutaj dziala jak zwykly rm.
+WYJATKI=(
+  /proc /sys /dev /run                # systemy pseudoplikowe jadra
+  /tmp /var/tmp                       # pamiec ulotna, znika przy restarcie
+  /danaco/kosz                        # sam kosz - inaczej nie da sie go oproznic
+  /var/cache /var/lib/apt /var/log    # katalogi podreczne i dzienniki
+  /srv/dane/kopie                     # kopie zapasowe - kosz dla kopii nie ma sensu
+  # ns341156 (danaco-nexus): dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
+  # (projekt Nexus 1.0 od 07.10.2026: /danaco-projects = podpięcie /danaco/projects, obie ścieżki)
+  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
+  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
+  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
+  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
+  /danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
+  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
+  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
+  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
+  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/run
+  /danaco/projects/danaco-nexus-1.0/nexus/kod/.tmp
+  /danaco/poczta
+)
+
+if grep -q ' /danaco/projekty fuse.danaco-kosz ' /proc/self/mounts 2>/dev/null; then
+  exec /bin/rm "$@"
+fi
+
+CISZA=0
+for a in "$@"; do
+  case "$a" in
+    --)      break ;;   # dalej same nazwy plikow (poprawka 2026-10-01)
+    --force) CISZA=1 ;;
+    --*)     ;;
+    -*f*)    CISZA=1 ;;
+  esac
+done
+
+STATUS=0
+COKOLWIEK=0
+PRZEPUSC=()
+
+KONIEC_OPCJI=0
+for arg in "$@"; do
+  # Po "--" kazdy argument jest nazwa pliku, takze zaczynajacy sie od "-" (poprawka 2026-10-01:
+  # wczesniej "rm -- -plik" konczylo sie "brak argumentow", a "--" trafialo do /bin/rm jako opcja).
+  if [ "$KONIEC_OPCJI" = 0 ]; then
+    case "$arg" in
+      --) KONIEC_OPCJI=1; continue ;;
+      -*) PRZEPUSC+=("$arg"); continue ;;
+    esac
+  fi
+  COKOLWIEK=1
+
+  if [ ! -e "$arg" ] && [ ! -L "$arg" ]; then
+    [ "$CISZA" = 1 ] && continue
+    echo "rm: nie mozna usunac '$arg': Nie ma takiego pliku ani katalogu" >&2
+    STATUS=1
+    continue
+  fi
+
+  PELNA="$(realpath -s -- "$arg")"
+
+  POMIN=0
+  # Katalogi tymczasowe kont: brudnopisy sesji, pamieci podreczne budowania,
+  # pliki robocze. To material jednorazowy - kosz chroni prace, nie artefakty.
+  case "$PELNA" in
+    /danaco/uzytkownik/*/tmp | /danaco/uzytkownik/*/tmp/*) POMIN=1 ;;
+    /home/*/tmp | /home/*/tmp/*) POMIN=1 ;;
+    # TMPDIR kont - od 29.09.2026 takze pliki sesji Claude Code (~/tmp jest tu dowiazaniem)
+    /danaco/cache/konta/*/tmp | /danaco/cache/konta/*/tmp/*) POMIN=1 ;;
+    # kosze na innych dyskach - jak /danaco/kosz, inaczej nie da sie ich oproznic
+    */.danaco-kosz | */.danaco-kosz/*) POMIN=1 ;;
+  esac
+  for w in "${WYJATKI[@]}"; do
+    [ "$POMIN" = 1 ] && break
+    case "$PELNA" in "$w"|"$w"/*) POMIN=1; break ;; esac
+  done
+  if [ "$POMIN" = 1 ]; then
+    /bin/rm "${PRZEPUSC[@]}" -- "$PELNA" || STATUS=$?
+    continue
+  fi
+
+  # Punktu montowania nie przenosi sie do kosza: mv skopiowalby caly dysk.
+  if [ ! -L "$PELNA" ] && mountpoint -q -- "$PELNA" 2>/dev/null; then
+    echo "rm: nie mozna usunac '$arg': to punkt montowania" >&2
+    STATUS=1
+    continue
+  fi
+
+  # Sciezka w koszu odwzorowuje sciezke zrodlowa, zeby dalo sie odtworzyc
+  # plik tam, skad znikl, i zeby nazwy z roznych miejsc sie nie zderzaly.
+  GALAZ="$(dirname -- "$PELNA")"
+  CEL="$KOSZ${GALAZ}"
+  if [ "$(stat -L -c %d -- "$GALAZ")" != "$(stat -L -c %d -- "$KOSZ")" ]; then
+    PUNKT="$(stat -L -c %m -- "$GALAZ")"
+    PUNKT="${PUNKT%/}"
+    if [ -d "$PUNKT/.danaco-kosz" ]; then
+      CEL="$PUNKT/.danaco-kosz${GALAZ#"$PUNKT"}"
+    else
+      ROZMIAR="$(du -sxm -- "$PELNA" 2>/dev/null | cut -f1)"
+      WOLNE="$(df --output=avail -m -- "$KOSZ" | tail -1 | tr -d ' ')"
+      if [ $(( ${ROZMIAR:-0} + ZAPAS_MB )) -gt "${WOLNE:-0}" ]; then
+        echo "rm: nie mozna usunac '$arg': ${ROZMIAR} MB z innego dysku nie zmiesci sie w koszu (wolne ${WOLNE} MB)" >&2
+        STATUS=1
+        continue
+      fi
+    fi
+  fi
+  if ! mkdir -p "$CEL" 2>/dev/null; then
+    echo "rm: nie mozna usunac '$arg': kosz niedostepny do zapisu" >&2
+    STATUS=1
+    continue
+  fi
+
+  NAZWA="$(basename -- "$PELNA")"
+  ZNACZNIK="$(date +%Y-%m-%dT%H-%M-%S)-$$-$RANDOM"
+
+  if mv -- "$PELNA" "$CEL/${ZNACZNIK}_${NAZWA}" 2>/dev/null; then
+    continue
+  fi
+
+  echo "rm: nie mozna usunac '$arg': kosz odmowil przyjecia" >&2
+  STATUS=1
+done
+
+if [ "$COKOLWIEK" = 0 ] && [ "$CISZA" = 0 ]; then
+  echo "rm: brak argumentow" >&2
+  exit 1
+fi
+exit $STATUS

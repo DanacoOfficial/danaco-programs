@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nuclei: skaner podatnosci stron wedlug szablonow YAML (tylko wlasne cele).
+exec /danaco/programy/bezpieczenstwo/nuclei/program/nuclei "$@"

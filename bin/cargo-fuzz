@@ -1,0 +1,12 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# cargo-fuzz: fuzzing libFuzzer dla Rusta; na stabilnym kompilatorze przez RUSTC_BOOTSTRAP=1.
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
+export PATH="$PATH:/danaco/programy/kod/rust/cargo/bin"
+export RUSTC_BOOTSTRAP="${RUSTC_BOOTSTRAP:-1}"
+# Wspolny CARGO_HOME (/danaco/programy/kod/rust/cargo, root 0755) jest tylko do odczytu: zaleznosci
+# spoza jego pamieci crate'ow (np. libfuzzer-sys) cargo pobiera do konta; 2026-10-01.
+if [ ! -w "${CARGO_HOME:-/danaco/programy/kod/rust/cargo}/registry" ]; then
+  export CARGO_HOME="$DANACO_KONTO/cargo"; mkdir -p "$CARGO_HOME"
+fi
+exec /danaco/programy/kod/cargo-narzedzia/program/bin/cargo-fuzz "$@"

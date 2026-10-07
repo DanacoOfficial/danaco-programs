@@ -1,0 +1,3 @@
+#!/bin/sh
+# import-linter: kontrakty architektury importow Pythona (.importlinter).
+exec /danaco/programy/kod/python-jakosc/srodowisko/bin/lint-imports "$@"

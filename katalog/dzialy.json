@@ -1,0 +1,17 @@
+{
+  "3d": "Modelowanie, render i fotogrametria 3D, CAD i modele glTF: Blender z dodatkami i BlenderProc, logo 3D, FreeCAD, OpenSCAD, COLMAP i OpenMVS, pbrt, Mitsuba, gltfpack, Godot.",
+  "grafika": "Grafika rastrowa i wektorowa, ikony, kroje pisma, kolory i profile ICC, kody QR i kreskowe, diagramy (D2, Mermaid, draw.io, PlantUML, Graphviz) oraz zdjęcia i ilustracje na wolnych licencjach.",
+  "obraz": "Przetwarzanie zdjęć: powiększanie AI, usuwanie tła, twarze, koloryzacja, głębia, RAW i panoramy, metadane EXIF, kompresja i formaty (JPEG XL, AVIF, WebP, PNG) oraz metryki jakości obrazu.",
+  "wideo": "Kodowanie i konwersja wideo (FFmpeg, AV1), montaż, animacja (Manim, Lottie, Remotion, Synfig), napisy SRT, kontenery MP4 i MKV, strumienie DASH/HLS, stabilizacja i awatary mówiące.",
+  "dzwiek": "Audio i muzyka: efekty, mastering i normalizacja głośności, lektor i synteza mowy po polsku, transkrypcja i rozpoznawanie mowy, odszumianie, konwersja głosu, generowanie muzyki, MIDI i nuty.",
+  "dokumenty": "PDF, DOCX i ODT, e-booki, OCR i skanowanie, konwersje formatów (Pandoc, LibreOffice), skład (Typst, LaTeX, HTML do PDF), podpis elektroniczny, XML, pisownia, język polski i tłumaczenie.",
+  "kod": "Języki i kompilatory, menedżery pakietów, serwery języka (LSP), lintery i formatery, analiza statyczna, debugery, profilery, wyszukiwanie kodu, git oraz budowa i pakowanie aplikacji.",
+  "testy": "Testy jednostkowe, E2E i API, fuzzing, testy mutacyjne, pokrycie kodu, wydajność i obciążenie, audyty dostępności WCAG i wydajności stron oraz regresja wizualna.",
+  "web": "Tworzenie stron i aplikacji WWW: generatory stron, frameworki i CMS, komponenty UI, przeglądarki bezgłowe i zrzuty stron, SEO, walidatory HTML/CSS, linki oraz wzorcowe aplikacje (CRM, ERP, sklepy).",
+  "dane": "Bazy danych (PostgreSQL, MariaDB, SQLite, DuckDB, Valkey, Qdrant, wyszukiwarki), zapytania SQL, CSV/JSON/YAML, analiza i notatniki, scraping stron, mapy i dane geo, przetwarzanie tekstu w potokach.",
+  "devops": "Serwery i usługi, wdrożenia, sieć, DNS i VPN, poczta i kalendarze, monitoring i dzienniki, archiwa, kopie i synchronizacja plików, zdalny pulpit oraz podstawowe polecenia systemu i powłoki.",
+  "bezpieczenstwo": "Skanery podatności kodu, zależności, obrazów i stron, wykrywanie sekretów, szyfrowanie i hasła, audyt TLS i poczty, przechwytywanie ruchu HTTP, analiza binariów i dokumentów Office.",
+  "ai": "Modele językowe i generatywne: lokalna inferencja (llama.cpp, Bielik, PLLuM, stable-diffusion.cpp), ComfyUI, klienci API modeli obrazu, wideo i głosu, Hugging Face, Claude Code i serwery MCP.",
+  "mobilne": "Aplikacje Android i iOS: Android SDK, adb i emulator, Flutter i Dart, .NET MAUI, budowa i podpisywanie APK/AAB, PWA do Google Play, grafiki do sklepów i obsługa urządzeń.",
+  "danaco": "Własne narzędzia Danaco (danaco-*: zasoby, ikony, kosz, twarze, katalog stron) oraz polskie API urzędowe i publiczne: REGON (GUS), biała lista VAT, KRS, KSeF, kursy NBP."
+}

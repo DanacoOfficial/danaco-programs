@@ -1,0 +1,3 @@
+#!/bin/sh
+# REUSE: zgodnosc repozytorium ze specyfikacja REUSE (licencja i prawa autorskie kazdego pliku, SPDX).
+exec /danaco/programy/kod/reuse/srodowisko/bin/reuse "$@"

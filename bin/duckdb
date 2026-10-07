@@ -1,0 +1,6 @@
+#!/bin/sh
+# Nakladka: duckdb
+# Rozszerzenia DuckDB poza katalogiem domowym (domyslnie ~/.duckdb/extensions): w sesjach kont
+# w XDG_CACHE_HOME (/danaco/cache/konta/<konto>/xdg), w piaskownicy agenta w katalogu zadania.
+E="${XDG_CACHE_HOME:-$HOME/.cache}/duckdb/extensions"
+exec /danaco/programy/kod/duckdb/program/duckdb -cmd "SET extension_directory='$E'" "$@"

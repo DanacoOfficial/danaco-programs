@@ -1,0 +1,4 @@
+#!/bin/sh
+# saxon: XSLT 3.0 (Saxon-HE 12) - saxon -s:we.xml -xsl:styl.xsl -o:wy.html.
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+exec "$JAVA_HOME/bin/java" -jar /danaco/programy/dokumenty/saxon-he/program/saxon-he-12.10.jar "$@"

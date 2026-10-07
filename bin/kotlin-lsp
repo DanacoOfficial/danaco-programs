@@ -1,0 +1,11 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# Kotlin LSP (JetBrains, intellij-server): serwer jezyka Kotlin/Gradle z wlasnym JBR; tryb --stdio dla edytorow i agentow.
+# Bez --system-path indeksy i dziennik szly do losowego /tmp/idea-system* (gubione przy kazdym starcie) - domyslnie
+# /danaco/cache/konta/<konto>/kotlin-lsp/<skrot katalogu biezacego> - osobno dla kazdego projektu (etap2, 2026-10-01).
+case " $* " in
+  *" --system-path"*) exec /danaco/programy/kod/kotlin-lsp/program/bin/intellij-server "$@" ;;
+esac
+S="${KOTLIN_LSP_SYSTEM_PATH:-$DANACO_KONTO/kotlin-lsp/$(pwd | md5sum | cut -c1-12)}"
+mkdir -p "$S" 2>/dev/null
+exec /danaco/programy/kod/kotlin-lsp/program/bin/intellij-server --system-path="$S" "$@"

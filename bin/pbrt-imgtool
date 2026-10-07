@@ -1,0 +1,3 @@
+#!/bin/sh
+# pbrt imgtool: konwersja i odszumianie obrazow EXR/PNG z pbrt.
+exec /danaco/programy/3d/pbrt-v4/program/imgtool "$@"

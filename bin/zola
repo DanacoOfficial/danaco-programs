@@ -1,0 +1,3 @@
+#!/bin/sh
+# Zola: generator stron statycznych (jeden plik, szablony Tera).
+exec /danaco/programy/web/zola/program/zola "$@"

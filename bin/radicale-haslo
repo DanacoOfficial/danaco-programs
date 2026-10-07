@@ -1,0 +1,3 @@
+#!/bin/sh
+# radicale-haslo LOGIN [PLIK]: konto bcrypt w pliku htpasswd Radicale (haslo ze stdin).
+exec /danaco/programy/serwery/radicale/srodowisko/bin/python /danaco/programy/serwery/radicale/program/radicale_haslo.py "$@"

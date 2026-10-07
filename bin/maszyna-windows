@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Maszyna Windows 11 strefy "windows" (jednorazowa sesja z czystego wzorca, 2 maszyny, kolejka z priorytetami) - nakladka na
+# danaco-srodowisko. Maszyn Windows nie stawia sie obok strefy (kontrola danaco-srodowiska-kontrola).
+#
+#   maszyna-windows start             sesja z czystego wzorca (~15 s; czeka w kolejce, gdy zajete)
+#   maszyna-windows stop              koniec sesji: maszyna i wszystkie jej dane znikaja
+#   maszyna-windows stan              stan strefy, sesja i kolejka
+#   maszyna-windows ekran <plik.png>  zrzut ekranu Windows
+#   maszyna-windows vnc <akcje>       mysz i klawiatura: "move 640 400 click 1", "type tekst",
+#                                     "paste tekst" (przez schowek), "key enter", "pause 1"
+#   maszyna-windows ssh 'polecenie'   PowerShell w Windows (katalog C:\praca), --czas S, --pulpit (okno)
+#   maszyna-windows przeslij <katalog>          projekt do C:\praca
+#   maszyna-windows przeslij-program <kod/...>  program z /danaco/programy do C:\praca\programy (przerobki tylko tu)
+#   maszyna-windows pobierz <sciezka>... --do <katalog>   wyniki z C:\praca
+set -euo pipefail
+op="${1:-stan}"
+case "$op" in
+  start|stop|stan|kolejka|ekran|vnc|ssh|przeslij|przeslij-program|pobierz|migawka|wzorzec-aktualizuj|wzorzec-zatwierdz|wzorzec-odrzuc|sumy-wzorca)
+    shift || true
+    exec /usr/local/bin/danaco-srodowisko windows "$op" "$@"
+    ;;
+  wymiana)
+    echo "Katalog wymiany jest teraz osobny dla kazdej sesji i znika z nia: uzyj 'maszyna-windows przeslij <katalog>' i 'maszyna-windows pobierz <sciezka> --do <katalog>'." >&2
+    exit 2
+    ;;
+  *)
+    sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac

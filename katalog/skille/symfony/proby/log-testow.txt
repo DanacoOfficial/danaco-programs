@@ -1,0 +1,91 @@
+Skrót realnych wyników testów na ns341156 (admin@10.10.0.2), 2026-09-28.
+Pełne polecenia i omówienie w SKILL.md, sekcja 5.
+
+$ symfony version
+Symfony CLI version 5.20.0 (c) 2021-2026 Fabien Potencier (2026-08-29T11:25:38Z - stable)
+
+$ symfony check:requirements
+...
+ [OK]
+ Your system is ready to run Symfony projects
+
+$ symfony new projekt-stable --no-git --no-interaction
+[OK] Your project is now ready ...
+$ cd projekt-stable && php bin/console about | grep Version
+  Version              v8.1.7
+  Long-Term Support    No
+  End of maintenance   01/2027 (in +125 days)
+
+$ symfony new projekt-lts --version=lts --no-git --no-interaction
+[OK] Your project is now ready ...
+$ php bin/console about | grep -A1 "Long-Term"
+  Long-Term Support    Yes
+  End of maintenance   11/2028 (in +794 days)
+
+--- KRYTYCZNA PULAPKA: --version=7.2 (stara galaz) ---
+$ symfony new projekt-stary --version=7.2 --no-git --no-interaction --debug
+(fragment logu:)
+Your requirements could not be resolved to an installable set of packages.
+  Problem 1
+    - Root composer.json requires symfony/runtime 7.2.*, found symfony/runtime[...]
+      but these were not loaded, because they are affected by security
+      advisories ("PKSA-xf5h-y6vg-qj98", "PKSA-py8y-z9q7-q197"). [...]
+      To turn the feature off entirely, you can set "block-insecure" to false
+      in your "audit" config.
+  Problem 2 (symfony/yaml) / Problem 3 (symfony/cache) - analogicznie
+[OK] Your project is now ready in .../projekt-stary
+$ echo $?
+0
+$ find projekt-stary -not -path '*/vendor/*' -type f
+projekt-stary/composer.json
+projekt-stary/composer.lock
+$ test -f projekt-stary/bin/console && echo ISTNIEJE || echo "BRAK bin/console"
+BRAK bin/console
+--- Wniosek: kod wyjscia 0, ale scaffold NIEKOMPLETNY (brak bin/console, .env, src/) ---
+
+--- prawdziwa naprawa (dokladnie wg tekstu bledu Composera) ---
+$ composer config audit.block-insecure false
+$ composer update --no-interaction
+Found 10 security vulnerability advisories affecting 5 packages.
+Run "composer audit" for a full list of advisories.
+$ test -f bin/console && echo OK
+OK   (4,8 s - tym razem scaffold KOMPLETNY, swiadomie z ryzykiem bezpieczenstwa)
+
+--- cykl serwera NA PROJEKCIE Z PRAWDZIWYM JADREM (projekt-lts, po composer install) ---
+$ symfony composer install --no-interaction
+(1,1 s, z gotowego composer.lock)
+$ symfony local:server:start --port=8943 --no-tls --listen-ip=127.0.0.1 --daemon --no-workers
+[OK] Web server listening http://127.0.0.1:8943
+$ symfony local:server:status
+Listening on http://127.0.0.1:8943
+Workers: PID .../php-fpm8.5 --fpm-config .../fpm-8.5.4.ini   <- prawdziwy proces PHP-FPM
+$ curl -sS -D - -o - http://127.0.0.1:8943/ | head -c 900
+HTTP/1.1 404 Not Found
+X-Robots-Tag: noindex
+<title>Welcome to Symfony!</title>   <- to jest strona Symfony, nie ogolny 404 serwera
+$ symfony local:server:stop
+[OK] Stopped 2 process(es) successfully   (Web Server + PHP-FPM)
+
+$ symfony check:security
+No packages have known vulnerabilities.
+$ echo $?
+0
+
+--- test honorowania HTTPS_PROXY/HTTP_PROXY (fikcyjny proxy 127.0.0.1:1) ---
+$ HTTPS_PROXY=http://127.0.0.1:1 HTTP_PROXY=http://127.0.0.1:1 symfony new x --version=7.2 --no-git --no-interaction
+curl error 7 while downloading https://repo.packagist.org/packages.json:
+Failed to connect to repo.packagist.org port 443 via 127.0.0.1 ...
+
+$ HTTPS_PROXY=http://127.0.0.1:1 symfony check:security
+unable to load the advisory DB: unable to fetch advisories: Get
+"https://codeload.github.com/FriendsOfPHP/security-advisories/zip/master":
+proxyconnect tcp: dial tcp 127.0.0.1:1: connect: connection refused
+
+--- offline w obrebie jednego zadania ---
+$ symfony check:security --update-cache
+$ HTTPS_PROXY=http://127.0.0.1:1 symfony check:security --local
+No packages have known vulnerabilities.   (0,07 s, bez sieci - cache juz zasilony)
+
+$ which php && php -v
+/usr/bin/php
+PHP 8.5.4 (cli) (built: Sep  2 2026 14:42:18) (NTS)

@@ -1,0 +1,15 @@
+id: ujawnione-wersje
+info: {name: Wersje w naglowkach, author: danaco, severity: info}
+http:
+  - method: GET
+    path: ["{{BaseURL}}/"]
+    extractors:
+      - type: regex
+        part: header
+        name: wersja
+        regex: ['(?i)(?:server|x-powered-by): ([a-z]+/[0-9.]+)']
+        group: 1
+    matchers:
+      - type: regex
+        part: header
+        regex: ['(?i)(server|x-powered-by): [a-z]+/[0-9]']

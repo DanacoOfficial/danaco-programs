@@ -1,0 +1,3 @@
+#!/bin/sh
+# ketos (Kraken 7.1): trening i ocena modeli OCR/HTR na CPU.
+exec /danaco/programy/dokumenty/kraken/srodowisko/bin/ketos "$@"

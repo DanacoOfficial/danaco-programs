@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python z colour-science (DeltaE 2000, CAM16, konwersje przestrzeni barw) i inkex (skrypty rozszerzen Inkscape).
+exec /danaco/programy/grafika/python-kolor/srodowisko/bin/python "$@"

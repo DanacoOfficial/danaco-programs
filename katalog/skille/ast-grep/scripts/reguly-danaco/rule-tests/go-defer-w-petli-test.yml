@@ -1,0 +1,24 @@
+id: go-defer-w-petli
+valid:
+  - |
+    func f(pliki []string) {
+    	for _, p := range pliki {
+    		func() {
+    			h, _ := os.Open(p)
+    			defer h.Close()
+    		}()
+    	}
+    }
+  - |
+    func g() {
+    	h, _ := os.Open("a")
+    	defer h.Close()
+    }
+invalid:
+  - |
+    func f(pliki []string) {
+    	for _, p := range pliki {
+    		h, _ := os.Open(p)
+    		defer h.Close()
+    	}
+    }

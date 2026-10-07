@@ -1,0 +1,14 @@
+#!/bin/sh
+# Grafana OSS 13.2: pulpity metryk i logow (grafana server --homepath ... --config ...).
+# Domyslne paths.data i paths.logs w ./grafana-dane katalogu biezacego (GRAFANA_DANE): bez [paths] w konfiguracji
+# Grafana zakladala grafana.db w katalogu programu (root, w piaskownicy Nexusa tylko do odczytu) i konczyla sie
+# bledem "failed to create SQLite database file". Wartosci z --config i GF_PATHS_* maja pierwszenstwo (cfg:default).
+# Wtyczki w $D/plugins, bez automatycznej instalacji wtyczek przy starcie (pisala do programu). Audyt zapisu 2026-10-02.
+G=/danaco/programy/serwery/grafana/program/grafana-13.2.2
+if [ "${1:-}" = server ]; then
+  D="${GRAFANA_DANE:-$PWD/grafana-dane}"
+  # paths.plugins: bez tego Grafana pisze do data/plugins instalacji (permission denied); preinstall wylaczony (offline).
+  exec "$G/bin/grafana" "$@" cfg:default.paths.data="$D" cfg:default.paths.logs="$D/log" \
+    cfg:default.paths.plugins="$D/plugins" cfg:default.plugins.preinstall_disabled=true cfg:default.paths.plugins="$D/plugins" cfg:default.plugins.preinstall_disabled=true
+fi
+exec "$G/bin/grafana" "$@"

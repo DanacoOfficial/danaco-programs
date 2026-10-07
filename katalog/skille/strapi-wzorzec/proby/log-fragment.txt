@@ -1,0 +1,8 @@
+[2026-09-28 15:59:49.230] [32minfo[39m: [internal migration]: migrating 5.0.0-rename-identifiers-longer-than-max-length
+[2026-09-28 15:59:49.236] [32minfo[39m: [internal migration]: migrated 5.0.0-rename-identifiers-longer-than-max-length (0.006s)
+[2026-09-28 15:59:49.236] [32minfo[39m: [internal migration]: migrating 5.0.0-02-created-document-id
+[2026-09-28 15:59:49.237] [32minfo[39m: [internal migration]: migrated 5.0.0-02-created-document-id (0.001s)
+[2026-09-28 15:59:49.237] [32minfo[39m: [internal migration]: migrating 5.0.0-03-created-locale
+[2026-09-28 15:59:49.238] [32minfo[39m: [internal migration]: migrated 5.0.0-03-created-locale (0.001s)
+[2026-09-28 15:59:49.238] [32minfo[39m: [internal migration]: migrating 5.0.0-04-created-published-at
+[2026-09-28 15:59:49.239] 

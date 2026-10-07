@@ -1,0 +1,4 @@
+#!/bin/sh
+# go-mutesting: testy mutacyjne kodu Go (czy testy wykrywaja zmiany w kodzie).
+export PATH="/danaco/programy/kod/go/go/bin:$PATH"
+exec /danaco/programy/kod/go-mutesting/program/go-mutesting "$@"

@@ -1,0 +1,49 @@
+digraph gocallvis {
+    label="";
+    labeljust="l";
+    fontname="Arial";
+    fontsize="14";
+    rankdir="LR";
+    bgcolor="lightgray";
+    style="solid";
+    penwidth="0.5";
+    pad="0.0";
+    nodesep="0.35";
+
+    node [shape="box" style="filled,rounded" fillcolor="honeydew" fontname="Verdana" penwidth="1.0" margin="0.16,0.0"];
+    edge [minlen="2"]
+
+    subgraph "cluster_focus" {
+        fontsize="18";
+bgcolor="#e6ecfa";
+label="main";
+labelloc="t";
+labeljust="c";
+        
+        "przyklad.raport" [ fillcolor="lightblue" label="raport" penwidth="0.5" tooltip="przyklad.raport | defined in main.go:10\nat main.go:12: calling [fmt.Sprintf]\nat main.go:11: calling [przyklad.netto]" ]
+        "przyklad.netto" [ label="netto" penwidth="0.5" tooltip="przyklad.netto | defined in main.go:15" fillcolor="lightblue" ]
+        "przyklad.main" [ fillcolor="lightblue" label="main" penwidth="0.5" tooltip="przyklad.main | defined in main.go:5\nat main.go:6: calling [przyklad.raport]\nat main.go:7: calling [fmt.Println]" ]
+        
+        subgraph "cluster_fmt" {
+        fontname="Tahoma bold";
+fontsize="16";
+fillcolor="#E0FFE1";
+rank="sink";
+label="fmt";
+URL="/?f=fmt";
+tooltip="package: fmt";
+penwidth="0.8";
+style="filled";
+        
+        "fmt.Sprintf" [ penwidth="1.5" tooltip="fmt.Sprintf | defined in print.go:237" fillcolor="#adedad" label="Sprintf" ]
+        "fmt.Println" [ fillcolor="#adedad" label="Println" penwidth="1.5" tooltip="fmt.Println | defined in print.go:314" ]
+        
+    }
+
+    }
+
+    "przyklad.raport" -> "fmt.Sprintf" [ color="saddlebrown" tooltip="at main.go:12: calling [fmt.Sprintf]" ]
+    "przyklad.main" -> "przyklad.raport" [ tooltip="at main.go:6: calling [przyklad.raport]" ]
+    "przyklad.main" -> "fmt.Println" [ tooltip="at main.go:7: calling [fmt.Println]" color="saddlebrown" ]
+    "przyklad.raport" -> "przyklad.netto" [ tooltip="at main.go:11: calling [przyklad.netto]" ]
+}

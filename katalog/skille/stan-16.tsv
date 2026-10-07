@@ -1,0 +1,34 @@
+zint	21259	21259	14	
+mat2	20254	20254	13	
+didder	20164	20164	14	
+kompresja-i-formaty-obrazow-publikacja	23239	23239	19	paczka: gifsicle+heif-dec+caesiumclt+ect; ect segfault -9 na plaskich PNG potwierdzony
+regresja-wizualna-obrazow	20094	20094	14	paczka: odiff+dssim+reg-cli
+klienci-api-obrazu-generatywnego	20263	20263	12	paczka klientow API platnych; przetestowano bez klucza (mechanizm _FILE potwierdzony z falszywym kluczem, prawdziwe generowanie nie wykonane)
+zasoby-frontend-svg-ikony-czcionki	20545	20545	13	paczka; Page.captureScreenshot timeout na wspoldzielonym DISPLAY=:99 - poprawka koordynatora wpisana (env -u DISPLAY), zweryfikowana ponownym testem
+wyszukiwanie-zasobow-cc0-i-stock	20057	20057	14	paczka; muzea-cc0 dziala bez klucza (Met/AIC), dane rzeczywiste; freesound/pixabay _FILE potwierdzony falszywym kluczem
+biblioteki-dodatki-web	20014	20014	14	paczka biblioteki-dodatki; env -u DISPLAY zastosowane
+narzedzia-tekstu-polskiego	20020	20020	15	paczka; tezaurus wymaga formy podstawowej (pulapka udokumentowana); dziel-wyrazy --jezyk en crashuje (tylko pl zainstalowany)
+prezentacje-z-markdown	20023	20023	12	paczka; marp wymaga NODE_PATH (krytyczna poprawka, bez niej narzedzie nie dziala z katalogu agenta); sporadyczna usterka 2-markdowns z retry
+kontrola-jakosci-stron-web	20063	20063	16	paczka; --rule CLI pulapka vs plik konfiguracyjny (oba przetestowane, kontrast potwierdzony)
+lottie-narzedzia	20114	20114	14	paczka; --svg-animated zepsute (brak modulu glaxnimate), --pretty+--optimize razem powieksza plik
+vsketch	20025	20025	11	paczka; HPGL wymaga --device+--page-size zgodnych (3 bledy diagnostyczne az do sukcesu)
+verapdf	21588	21588	12	brak flagi -o (output); -o=--off, -f=--flavour nie --format; realne bledy PDF/A na pliku z magick; PDF zaszyfrowany + --password przetestowane
+collink	20306	20306	12	-G tryb 91s vs Simple 0.05s (potwierdzone, oznaczone jako ciezki proces); xicclu dopelnia brakujace kanaly zerem po cichu
+gsc	20010	20010	12	OAuth - nie wykonano prawdziwe pobranie danych (brak konta/klucza); sciezki bledow i struktura API w pelni przetestowane/zweryfikowane kodem zrodlowym
+penpot-mcp	21596	21596	12	serwer dziala samodzielnie (porty+JSON-RPC potwierdzone); execute_code/export_shape/import_image wymagaja podlaczonej wtyczki przegladarki - udokumentowane uczciwie
+shot-scraper	20047	20047	13	12/13 przepisow sukces od razu; --javascript vs javascript subcommand rozroznione
+starlight-nowy	20015	20015	12	zero pobierania potwierdzone (225M node_modules gotowe); astro check wymaga interaktywnej instalacji (pulapka); AGENTS.md w szablonie z realnymi wskazowkami
+frei0r	0	3528	5	scalony z ffmpeg-9; uzupelnienie w _uzupelnienia/ffmpeg-9.md (160 wtyczek potwierdzone, 3 efekty przetestowane)
+comfyui-wezly-p2	0	5159	6	scalony z comfyui; uzupelnienie w _uzupelnienia/comfyui.md (krytyczna poprawka katalogow zapisu, 2050 wezlow potwierdzone przez /object_info)
+python-nlp-pl	20003	20003	8	skill zlozony obejmuje slowa-kluczowe; --ngram wymaga zakresu z myslnikiem (pulapka potwierdzona)
+harper-cli	22708	22708	20	poprawiono po recenzji: pole file/prefiks <text> to sygnal ze plik nie istnial (nie nazwa pliku); realne sugestie JSON zacytowane
+fontc	21359	21359	13	poprawiono tytul przepisu 7 i odsylacz .otf->przepis 10; panik designspace doprecyzowany (regules+os dyskretna+warstwy pomocnicze, nie ogolny "zlozony designspace")
+quarto	20128	20128	15	poprawiono zlamane ogrodzenie kodu (4 backtiki) w przepisie 14 ktore polykalo reszte dokumentu
+lhci	21326	21326	13	poprawiono przepis 5: prawdziwy kod to 1 nie 0 (poprzedni test byl zanieczyszczony resztkowym lighthouserc.json w tym samym katalogu); manifest.json pochodzi z upload nie z collect
+glaxnimate	20008	20008	15	xvfb-run -a zalecane; --render=sekwencja klatek vs --export=plik pojedynczy (pulapka - render+video tworzy setki plikow bez bledu); dotlottie/gif/webp segfaultuja (exit 139, potwierdzone x2 kazdy)
+designlang	20397	20397	14	env -u DISPLAY dla ekstrakcji; --system-chrome nie znajduje chrome serwera (pulapka); lint na pliku offline wykrywa 2 pary WCAG ktore score/stats raportuja jako 100% (rozbieznosc, warto uruchomic oba)
+vivliostyle	20053	20053	13	env -u DISPLAY dla build/preview; -p/press-ready crashuje (blad integracji, press-ready dziala osobno - obejscie: gs -dPDFX); --title/--author ignorowane w trybie -d (dzialaja w config.js)
+photopea	20258	20258	12	KRYTYCZNE: laduje zywy www.photopea.com (NIE offline!), wymaga sieci - niezweryfikowane czy proxy sandboxa to przepuszcza; DISPLAY juz obsluzone przez wrapper; visible/translate dzialaja niezawodnie, zmiana koloru fill nieudana (uczciwie odnotowane)
+ab-av1	20005	20005	12	KLUCZOWE: wrapper /danaco/programy/bin/ab-av1 to skrypt ktory sam dodaje ffmpeg-9/program/bin do PATH - libsvtav1 dziala od razu bez konfiguracji; zwykly ffmpeg NIE ma libsvtav1 (potwierdzone); xpsnr zawodzi na syntetycznym testsrc
+darktable-mcp	20002	20002	12	54 narzedzia potwierdzone dokladnie; export_images/extract_previews/apply_ratings_batch dzialaja bez zywej sesji; KRYTYCZNE: po install-plugin narzedzia klasy 2 WISZA (timeout) zamiast bledu - zawsze timeout; HTTP bez tokenu = brak autoryzacji (ostrzezenie w logu)
+klienci-api-wideo-i-dzwieku	20019	20019	15	paczka 3 programow (5 przepisow kazdy); wzorzec klucza zweryfikowany w kodzie klient_api.py (ZMIENNA / ZMIENNA_FILE / etc-danaco-klucze); testy end-to-end z falszywym kluczem daly realne 401 od 3 dostawcow; fal.py ma slaba walidacje (tracebacki na zlym JSON i brakujacym pliku)

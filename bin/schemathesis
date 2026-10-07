@@ -1,0 +1,3 @@
+#!/bin/sh
+# Schemathesis: testy wlasciwosciowe API wedlug OpenAPI/GraphQL.
+exec /danaco/programy/kod/python-jakosc/srodowisko/bin/schemathesis "$@"

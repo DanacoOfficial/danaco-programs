@@ -1,0 +1,5 @@
+#!/bin/sh
+# composer — composer 2.9.5 (pakiet Ubuntu 26.04) z /danaco/programy/kod/php/program (2026-10-01).
+P=/danaco/programy/kod/php/program
+export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec /danaco/programy/bin/php "$P/usr/bin/composer" "$@"

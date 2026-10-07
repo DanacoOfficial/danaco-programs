@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info:
+  title: Nexus API
+  version: 1.0.0
+paths:
+  /klienci:
+    get:
+      responses:
+        '200':
+          description: OK
+  /produkty:
+    get:
+      operationId: listujProdukty
+      responses:
+        '200':
+          description: OK
+servers:
+  - url: http://api.przyklad.pl

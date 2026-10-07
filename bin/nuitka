@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nuitka: kompilacja Pythona do binarki (C).
+exec /danaco/programy/kod/nuitka/srodowisko/bin/python -m nuitka "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# svglint: kontrola plikow SVG wedlug regul (.svglintrc.js) - viewBox, title, dozwolone elementy.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/kontrola-stron/program/node_modules/.bin/svglint "$@"

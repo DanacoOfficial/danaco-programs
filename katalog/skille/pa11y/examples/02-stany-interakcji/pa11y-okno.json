@@ -1,0 +1,4 @@
+{
+  "runners": ["axe", "htmlcs"],
+  "actions": ["click element #usun-konto", "wait for element #tlo to be visible", "screen capture wyniki/okno.png"]
+}

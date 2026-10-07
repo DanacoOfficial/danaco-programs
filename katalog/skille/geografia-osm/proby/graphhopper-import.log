@@ -1,0 +1,36 @@
+INFO  [2026-09-28 13:23:38,552] com.graphhopper.GraphHopper: version 11.0|2025-10-14T14:28:00Z (9,24,7,5,2,9)
+INFO  [2026-09-28 13:23:38,699] com.graphhopper.GraphHopper: No custom areas are used, custom_areas.directory not given
+INFO  [2026-09-28 13:23:38,703] com.graphhopper.GraphHopper: No country rules available
+INFO  [2026-09-28 13:23:38,703] com.graphhopper.GraphHopper: start creating graph from dane/liechtenstein.osm.pbf
+INFO  [2026-09-28 13:23:38,713] com.graphhopper.GraphHopper: using foot,car|RAM_STORE|2D|no_turn_cost|nodes:9,edges:24,geometry:7,location_index:5,string_index:2,nodesCH:0,shortcuts:9, memory:totalMB:160, usedMB:51
+INFO  [2026-09-28 13:23:38,719] com.graphhopper.reader.osm.WaySegmentParser: Start reading OSM file: 'dane/liechtenstein.osm.pbf'
+INFO  [2026-09-28 13:23:38,719] com.graphhopper.reader.osm.WaySegmentParser: pass1 - start
+INFO  [2026-09-28 13:23:38,915] com.graphhopper.reader.osm.WaySegmentParser: pass1 - start reading OSM ways
+INFO  [2026-09-28 13:23:38,975] com.graphhopper.reader.osm.WaySegmentParser: pass1 - start reading OSM relations
+INFO  [2026-09-28 13:23:38,986] com.graphhopper.reader.osm.WaySegmentParser: pass1 - finished, processed ways: 42,073, accepted ways: 14,445, way nodes: 108,253, relations: 975, totalMB:176, usedMB:102
+INFO  [2026-09-28 13:23:38,989] com.graphhopper.reader.osm.WaySegmentParser: pass1 - finished, took: 267,78ms
+INFO  [2026-09-28 13:23:38,990] com.graphhopper.reader.osm.WaySegmentParser: Creating graph. Node count (pillar+tower): 108253, totalMB:176, usedMB:102
+INFO  [2026-09-28 13:23:38,990] com.graphhopper.reader.osm.WaySegmentParser: pass2 - start
+INFO  [2026-09-28 13:23:38,996] com.graphhopper.reader.osm.WaySegmentParser: pass2 - start reading OSM nodes
+INFO  [2026-09-28 13:23:39,063] com.graphhopper.reader.osm.WaySegmentParser: pass2 - start reading OSM ways
+INFO  [2026-09-28 13:23:39,249] com.graphhopper.reader.osm.WaySegmentParser: pass2 - start reading OSM relations
+INFO  [2026-09-28 13:23:39,250] com.graphhopper.reader.osm.WaySegmentParser: pass2 - finished, processed ways: 42,073, way nodes: 108,253, nodes with tags: 2,067, node tag capacity: 1,056,768, ignored barriers at junctions: 12
+INFO  [2026-09-28 13:23:39,250] com.graphhopper.reader.osm.WaySegmentParser: pass2 - finished, took: 260,51ms
+INFO  [2026-09-28 13:23:39,252] com.graphhopper.reader.osm.WaySegmentParser: Finished reading OSM file. pass1: 0s,  pass2: 0s,  total: 0s
+INFO  [2026-09-28 13:23:39,252] com.graphhopper.reader.osm.OSMReader: Finished reading OSM file: /danaco/uzytkownik/admin/tmp/skille-proby/geografia-osm/graphhopper/dane/liechtenstein.osm.pbf, nodes: 21,426, edges: 27,383, zero distance edges: 441
+INFO  [2026-09-28 13:23:39,252] com.graphhopper.GraphHopper: sorting graph along Hilbert curve...
+INFO  [2026-09-28 13:23:39,270] com.graphhopper.GraphHopper: calculating sort order took: 18,03ms
+INFO  [2026-09-28 13:23:39,275] com.graphhopper.GraphHopper: sort graph for fixed ordering...
+INFO  [2026-09-28 13:23:39,288] com.graphhopper.GraphHopper: sorting 27,383 edges took: 13,47ms
+INFO  [2026-09-28 13:23:39,297] com.graphhopper.GraphHopper: sorting 21,426 nodes took: 8,29ms
+INFO  [2026-09-28 13:23:39,299] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: Start marking subnetworks, prepare.min_network_size: 200, threads: 1, nodes: 21,426, edges: 27,383, jobs: [car_subnetwork|com.graphhopper.routing.weighting.custom.CustomWeighting@11a8042c, foot_subnetwork|com.graphhopper.routing.weighting.custom.CustomWeighting@6a4ccef7], totalMB:1104, usedMB:223
+INFO  [2026-09-28 13:23:39,341] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: foot - Found 1500 subnetworks (1422 single edges and 78 components with more than one edge, total nodes: 54766), took: 0.037199065s
+INFO  [2026-09-28 13:23:39,344] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: foot - Marked 1499 subnetworks (biggest: 168 edges) -> 1 components(s) remain (smallest: 52790, biggest: 52790 edges), total marked edges: 277, took: 0.001315208s
+INFO  [2026-09-28 13:23:39,368] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: car - Found 26287 subnetworks (26083 single edges and 204 components with more than one edge, total nodes: 54766), took: 0.0241519s
+INFO  [2026-09-28 13:23:39,373] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: car - Marked 26286 subnetworks (biggest: 60 edges) -> 1 components(s) remain (smallest: 27471, biggest: 27471 edges), total marked edges: 628, took: 0.004503568s
+INFO  [2026-09-28 13:23:39,383] com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: Finished finding and marking subnetworks for 2 jobs, took: 0.083499536s, totalMB:1104, usedMB:233
+INFO  [2026-09-28 13:23:39,383] com.graphhopper.GraphHopper: nodes: 21,426, edges: 27,383
+INFO  [2026-09-28 13:23:39,432] com.graphhopper.storage.index.LocationIndexTree: location index created in 0.032329563s, size:34,669, leafs:1,903, precision:300, depth:4, checksum:14661, entries:[16, 16, 4, 4], entriesPerLeaf:18.218077
+INFO  [2026-09-28 13:23:39,435] com.graphhopper.GraphHopper: flushing graph foot,car|RAM_STORE|2D|no_turn_cost|nodes:9,edges:24,geometry:7,location_index:5,string_index:2,nodesCH:0,shortcuts:9, details:edges: 27,383(2MB), nodes: 21,426(1MB), bounds: 9.4724991,9.6399353,47.0464417,47.2785638, name:(1MB), geo:486,298/-1(1MB), totalMB:1104, usedMB:252)
+INFO  [2026-09-28 13:23:39,437] com.graphhopper.GraphHopper: flushed graph totalMB:1104, usedMB:253)
+EXIT_IMPORT3:0

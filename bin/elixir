@@ -1,0 +1,8 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# elixir (program systemowy): MIX_HOME/HEX_HOME poza domem, UTF-8 dla Elixira (weryfikacja katalogu 2026-10-01).
+K="$DANACO_KONTO"
+export MIX_HOME="${MIX_HOME:-$K/mix}" HEX_HOME="${HEX_HOME:-$K/hex}"
+case "${LC_ALL:-${LANG:-}}" in *UTF-8*|*utf8*) ;; *) export LC_ALL=C.UTF-8 ;; esac
+for d in /usr/bin /usr/local/bin; do [ -x "$d/elixir" ] && exec "$d/elixir" "$@"; done
+echo "elixir: brak programu w /usr/bin" >&2; exit 127

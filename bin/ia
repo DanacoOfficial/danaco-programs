@@ -1,0 +1,3 @@
+#!/bin/sh
+# Internet Archive CLI: wyszukiwanie, metadane i pobieranie pozycji archive.org.
+exec /danaco/programy/zasoby/stock-api/srodowisko/bin/ia "$@"

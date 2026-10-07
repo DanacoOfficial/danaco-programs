@@ -1,0 +1,3 @@
+#!/bin/sh
+# Symfony CLI 5.20: nowe projekty Symfony, lokalny serwer, kontrola wymagan i podatnosci.
+exec /danaco/programy/web/symfony-cli/program/symfony "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska kod: debugpy, py-spy, Hypothesis.
+exec /danaco/programy/kod/python-kod/srodowisko/bin/python "$@"

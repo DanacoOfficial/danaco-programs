@@ -1,0 +1,29 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco/programy/bin/.warstwa-zapisu.sh  # warstwa zapisu na czas uruchomienia (programy tylko do odczytu, 2026-10-02)
+# Nakładka: flutter (Flutter SDK 3.47 w /danaco/programy/kod/flutter).
+# Flutter i Dart zapisują w katalogu domowym ~/.dart-tool (ustawienia narzędzi), ~/.flutter, ~/.config/flutter
+# i ~/.pub-cache. Katalog domowy konta jest zamknięty do zapisu (root:<konto> 0750), więc gdy ~/.dart-tool nie istnieje
+# i nie da się go założyć, HOME wskazuje /danaco/cache/konta/<konto>/flutter-dom – tam trafia też pamięć pakietów
+# (~/.pub-cache), o ile PUB_CACHE nie jest ustawione. Zapisywalny HOME (piaskownica agenta, konto usługi) – bez zmian.
+if [ ! -d "$HOME/.dart-tool" ] && ! mkdir -p "$HOME/.dart-tool" 2>/dev/null; then
+  D="$DANACO_KONTO/flutter-dom"
+  mkdir -p "$D" 2>/dev/null && HOME="$D" && export HOME
+fi
+# SDK jest tylko do odczytu (root). Flutter pisze we własnym SDK w dwóch miejscach, których nie da się przekierować
+# zmienną: blokada bin/cache/lockfile (każde polecenie narzędzia) i katalog wtyczki Gradle
+# packages/flutter_tools/gradle, budowany przy każdej budowie Androida jako „included build” (Gradle wymaga
+# zapisywalnego katalogu projektu i zakłada w nim .gradle, build i .kotlin). Oba punkty dostają warstwę zapisu
+# konta ($DANACO_KONTO/warstwy/flutter): blokada – podpięty plik, wtyczka – overlay nad źródłami z SDK.
+# Demony Gradle i Kotlina startuja w warstwie i koncza sie razem z poleceniem. Kazda instancja warstwy ma wlasny
+# rejestr demonow Gradle (org.gradle.daemon.registry.base) i katalog demonow Kotlina ($XDG_DATA_HOME/kotlin/daemon):
+# demon z innej warstwy (rownolegla budowa, budowa spoza nakladki) zapisalby klasy wtyczki w SWOJEJ warstwie
+# i budowa konczyla sie bledem "Could not find implementation class ...FlutterAppPluginLoaderPlugin" (proba 2026-10-02).
+F=/danaco/programy/kod/flutter
+warstwa_przed_uruchomieniem() {
+  GRADLE_OPTS="${GRADLE_OPTS:+$GRADLE_OPTS }-Dorg.gradle.daemon.registry.base=$WARSTWA_ZAPISU_INSTANCJA/demony/gradle"
+  XDG_DATA_HOME="$WARSTWA_ZAPISU_INSTANCJA/demony/xdg-data"
+  mkdir -p "$XDG_DATA_HOME"
+  export GRADLE_OPTS XDG_DATA_HOME
+}
+warstwa_zapisu flutter "$F/bin/cache/lockfile" "$F/packages/flutter_tools/gradle" -- "$F/bin/flutter" "$@"

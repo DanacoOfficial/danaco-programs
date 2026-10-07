@@ -1,0 +1,3 @@
+#!/bin/sh
+# Generator kodu z opisu OpenAPI.
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/kod/narzedzia/openapi-generator/openapi-generator-cli.jar "$@"

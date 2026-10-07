@@ -1,0 +1,12 @@
+id: go-defer-w-petli
+language: Go
+severity: warning
+message: "defer w pętli wykona się dopiero przy wyjściu z funkcji – pliki/połączenia zostają otwarte do końca pętli; wydziel ciało pętli do funkcji"
+rule:
+  kind: defer_statement
+  inside:
+    kind: for_statement
+    stopBy:
+      any:
+        - kind: func_literal
+        - kind: function_declaration

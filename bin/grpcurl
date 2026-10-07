@@ -1,0 +1,3 @@
+#!/bin/sh
+# grpcurl: wywolania gRPC z wiersza polecen.
+exec /danaco/programy/kod/grpcurl/program/grpcurl "$@"

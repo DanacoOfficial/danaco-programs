@@ -1,0 +1,122 @@
+# Wzorzec bramki regresji lefthook dla repozytoriów na danaco-server.
+# Użycie: skopiuj do katalogu głównego repozytorium jako lefthook.yml i wykonaj
+#   /danaco/programy/narzedzia/lefthook install
+# Pominięcie w wyjątkowej sytuacji: LEFTHOOK=0 git commit …  albo  LEFTHOOK_EXCLUDE=testy git push …
+# Polecenia uruchamiają się tylko wtedy, gdy zmiana obejmuje pliki pasujące do glob.
+# Własne odstępstwa trzymaj w lefthook-local.yml (poza repozytorium, w .gitignore).
+
+min_version: 2.0.0
+
+templates:
+  sciezka: PATH="/danaco/programy/narzedzia:/danaco/programy/narzedzia-go:/danaco/programy/bezpieczenstwo:/danaco/programy/bin:/danaco/programy/node/bin:/danaco/programy/go/bin:/danaco/programy/ruff:/danaco/programy/shellcheck:/danaco/programy/shfmt:/danaco/programy/typos:/danaco/programy/golangci-lint:$PATH"
+
+pre-commit:
+  parallel: true
+  jobs:
+    # --- formatowanie z ponownym dodaniem poprawionych plików do indeksu
+    - name: format-go
+      glob: "*.go"
+      exclude: ["vendor/**"]
+      run: "{sciezka} goimports -w {staged_files}"
+      stage_fixed: true
+
+    - name: format-python
+      glob: "*.py"
+      run: "{sciezka} ruff format {staged_files}"
+      stage_fixed: true
+
+    - name: format-web
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,scss,md,yml,yaml,html}"
+      exclude: ["**/package-lock.json", "**/pnpm-lock.yaml", "**/dist/**"]
+      run: "{sciezka} prettier --write --ignore-unknown {staged_files}"
+      stage_fixed: true
+
+    - name: format-sh
+      glob: "*.{sh,bash}"
+      run: "{sciezka} shfmt -w {staged_files}"
+      stage_fixed: true
+
+    # --- kontrola tylko zmienionych plików
+    - name: lint-python
+      glob: "*.py"
+      run: "{sciezka} ruff check --force-exclude {staged_files}"
+
+    - name: lint-ts
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      # eslint uruchamiany z konfiguracją projektu; bez niej krok jest pomijany
+      run: |
+        {sciezka}
+        ls eslint.config.* .eslintrc* >/dev/null 2>&1 || exit 0
+        eslint --no-warn-ignored --max-warnings=0 {staged_files}
+
+    - name: lint-go
+      glob: "*.go"
+      # tylko nowe problemy względem HEAD; cały pakiet zostaje zbudowany, raportowane są zmienione linie
+      run: "{sciezka} golangci-lint run --new-from-rev=HEAD --timeout=5m"
+
+    - name: lint-sh
+      glob: "*.{sh,bash}"
+      run: "{sciezka} shellcheck {staged_files}"
+
+    - name: literowki
+      # typos zna słownik angielski: polskie słowa w komentarzach i dokumentach dają fałszywe trafienia,
+      # dlatego tylko pliki kodu; wyjątki projektu dopisuj w _typos.toml ([default.extend-words])
+      glob: "*.{go,py,ts,tsx,js,jsx,rs}"
+      run: "{sciezka} typos --force-exclude {staged_files}"
+
+    - name: sekrety
+      run: "{sciezka} gitleaks git --pre-commit --staged --redact --no-banner"
+
+    # --- szybkie testy: Go w trybie -short, TS/JS tylko testy powiązane ze zmienionymi plikami, Python do pierwszego błędu
+    - name: testy-go
+      glob: "*.go"
+      run: "{sciezka} go test -short ./..."
+
+    - name: testy-ts
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      # vitest; przy jest: jest --findRelatedTests --passWithNoTests {staged_files}
+      run: "{sciezka} vitest related --run --passWithNoTests {staged_files}"
+
+    - name: testy-python
+      glob: "*.py"
+      run: "{sciezka} pytest -q -x"
+
+pre-push:
+  parallel: false
+  jobs:
+    - name: sekrety-historia
+      run: "{sciezka} gitleaks git --log-opts='@{push}..HEAD' --redact --no-banner || {sciezka} gitleaks git --log-opts='-20' --redact --no-banner"
+
+    - name: typy-ts
+      glob: "*.{ts,tsx}"
+      root: "frontend/"
+      # dostosuj root do katalogu z tsconfig.json albo usuń klucz, gdy tsconfig jest w katalogu głównym
+      run: "{sciezka} tsc --noEmit -p ."
+
+    - name: granice-modulow
+      glob: "*.{ts,tsx,js,jsx}"
+      run: |
+        {sciezka}
+        [ -f .dependency-cruiser.cjs ] || exit 0
+        depcruise src --config .dependency-cruiser.cjs --output-type err-long
+
+    - name: lint-go-pelny
+      glob: "*.go"
+      run: "{sciezka} golangci-lint run --timeout=10m ./..."
+
+    - name: lint-python-pelny
+      glob: "*.py"
+      run: "{sciezka} ruff check ."
+
+    # pełne testy przed wypchnięciem
+    - name: testy-go-pelne
+      glob: "*.go"
+      run: "{sciezka} go test ./..."
+
+    - name: testy-ts-pelne
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: "{sciezka} vitest run --passWithNoTests"
+
+    - name: testy-python-pelne
+      glob: "*.py"
+      run: "{sciezka} pytest -q"

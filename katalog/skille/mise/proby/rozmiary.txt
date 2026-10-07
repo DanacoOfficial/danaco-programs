@@ -1,0 +1,4 @@
+211M	dane
+3,7M	cache
+8,0K	config
+28K	stan

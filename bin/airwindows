@@ -1,0 +1,3 @@
+#!/bin/sh
+# airwindows: 524 efekty Airwindows Consolidated (poglos, tasma, konsola, saturacja, dynamika) na plikach audio bez okna.
+exec /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python /danaco/programy/dzwiek/airwindows/program/airwindows.py "$@"

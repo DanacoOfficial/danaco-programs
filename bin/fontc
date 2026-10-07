@@ -1,0 +1,3 @@
+#!/bin/sh
+# fontc: kompilator krojow Google (Rust) - UFO, designspace i .glyphs do TTF, takze zmienne; wielokrotnie szybszy od fontmake.
+exec /danaco/programy/grafika/fontc/program/bin/fontc "$@"

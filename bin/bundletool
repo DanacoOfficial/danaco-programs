@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: bundletool
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/kod/bundletool/program/bundletool-all-1.18.3.jar "$@"

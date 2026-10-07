@@ -1,0 +1,77 @@
+== 1. wersja ==
+Rscript (R) version 4.5.2 (2025-10-31)
+== 2. pakiety zainstalowane (lista) ==
+ [1] "base"      "compiler"  "datasets"  "graphics"  "grDevices" "grid"     
+ [7] "methods"   "parallel"  "splines"   "stats"     "stats4"    "tcltk"    
+[13] "tools"     "utils"    
+[1] 14
+== 3. statystyka opisowa na wbudowanym zbiorze mtcars ==
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  10.40   15.43   19.20   20.09   22.80   33.90 
+Srednia: 20.09062  Odch.std: 6.026948 
+== 4. regresja liniowa ==
+               Estimate Std. Error   t value     Pr(>|t|)
+(Intercept) 37.22727012 1.59878754 23.284689 2.565459e-20
+wt          -3.87783074 0.63273349 -6.128695 1.119647e-06
+hp          -0.03177295 0.00902971 -3.518712 1.451229e-03
+== 5. test statystyczny (t.test) ==
+
+	Welch Two Sample t-test
+
+data:  mtcars$mpg[mtcars$am == 0] and mtcars$mpg[mtcars$am == 1]
+t = -3.7671, df = 18.332, p-value = 0.001374
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -11.280194  -3.209684
+sample estimates:
+mean of x mean of y 
+ 17.14737  24.39231 
+
+== 6. wykres zapisany do pliku PNG ==
+null device 
+          1 
+-rw-rw-r-- 1 admin admin 14454 Sep 28 13:22 wykres.png
+wykres.png: PNG image data, 600 x 400, 8-bit/color RGB, non-interlaced
+== 7. odczyt/zapis CSV ==
+                  X  mpg cyl    wt
+1         Mazda RX4 21.0   6 2.620
+2     Mazda RX4 Wag 21.0   6 2.875
+3        Datsun 710 22.8   4 2.320
+4    Hornet 4 Drive 21.4   6 3.215
+5 Hornet Sportabout 18.7   8 3.440
+== 8. argumenty z linii polecen ==
+Otrzymano argumenty: jeden, dwa, trzy 
+Liczba argumentow: 3 
+== 9. czy ggplot2 dostepny? ==
+NIE
+== 10. czy rmarkdown dostepny i czy widzi pandoc ==
+rmarkdown: NIE
+                                                pandoc 
+"/danaco/programy/dokumenty/pandoc/program/bin/pandoc" 
+== 11. repozytoria CRAN skonfigurowane ==
+$repos
+                         CRAN 
+"https://cloud.r-project.org" 
+
+== 12. blad typowy - brakujacy pakiet ==
+Błąd w poleceniu 'library(nieistniejacy_pakiet_xyz)': 
+  nie ma pakietu o nazwie ‘nieistniejacy_pakiet_xyz’
+Wykonywanie wstrzymane
+== 13. blad skladni ==
+BŁĄD: nieoczekiwany koniec wejścia
+Wykonywanie wstrzymane
+== apply/sapply - operacja wektoryzowana zamiast petli ==
+[1]  1  4  9 16 25
+Suma kwadratow: 55 
+== aggregate - agregacja grupowana (odpowiednik stats1 z mlr) ==
+  cyl      mpg
+1   4 26.66364
+2   6 19.74286
+3   8 15.10000
+== zapis/odczyt formatu natywnego RDS (zachowuje typy R dokladnie) ==
+Wspolczynnik wt: -5.344472 
+-rw-rw-r-- 1 admin admin 2390 Sep 28 13:39 model.rds
+== boxplot zapisany do pliku (inny typ wykresu bazowego) ==
+null device 
+          1 
+-rw-rw-r-- 1 admin admin 12012 Sep 28 13:39 boxplot.png

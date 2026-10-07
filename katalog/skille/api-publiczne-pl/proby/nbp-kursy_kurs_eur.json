@@ -1,0 +1,12 @@
+{
+ "table": "A",
+ "currency": "euro",
+ "code": "EUR",
+ "rates": [
+  {
+   "no": "188/A/NBP/2026",
+   "effectiveDate": "2026-09-28",
+   "mid": 4.3769
+  }
+ ]
+}

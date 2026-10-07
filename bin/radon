@@ -1,0 +1,3 @@
+#!/bin/sh
+# radon: metryki kodu Pythona - zlozonosc cyklomatyczna, indeks utrzymywalnosci.
+exec /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/radon "$@"

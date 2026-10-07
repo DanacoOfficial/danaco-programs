@@ -1,0 +1,34 @@
+id	znaki SKILL.md	znaki razem	liczba przetestowanych przepisow	uwagi
+audiowaveform	17917	22557	15	
+mergiraf	19789	25239	12	
+bubblewrap	22301	22301	12	init/update/build interaktywne w tej wersji, pelny build bez TTY nie osiagniety - opisano uczciwie
+actionlint	15477	21489	12	
+repomix	15215	20705	12	
+spectral	14809	20279	13	
+pwsh	14848	22031	12	
+wp-playground	16929	25292	13	
+web-ext	15232	23268	12	
+detekt	14560	22497	12	
+syncthing	15220	23218	13	
+testssl-sh	15430	23772	12	
+scip-indeksowanie-kodu	15601	22795	15	obejmuje 6 programow, kazdy >=2 przepisy
+serwery-jezyka-lsp	16670	24618	12	obejmuje 3 programy, kazdy >=2 przepisy
+automatyczna-refaktoryzacja-kodu	15405	23559	12	
+zap	17038	25021	12	
+mitmproxy	15998	24009	12	
+php-narzedzia-jakosci	16037	24328	12	
+pokrycie-testami-c-cpp	14602	22931	12	
+testy-mutacyjne-i-wlasciwosciowe	16858	25332	12	
+tlumaczenia-i-i18n	15695	24300	12	
+druk-i-skanowanie-sieciowa	15276	23039	12	brak realnego urzadzenia w piaskownicy - opisano uczciwie
+hurl	15435	23487	12	
+node24-i-ghost	15702	24487	12	
+laravel	-	-	4	scalony z frankenphp
+hugo	14950	20249	13	
+python-web	16995	22297	16	obejmuje 7 programow, kazdy >=2 przepisy
+python-jakosc	18479	23395	20	obejmuje 9 programow, kazdy >=2 przepisy
+administracja-baz-danych	12108	20077	12	obejmuje 3 programy, kazdy >=2 przepisy
+listmonk	12262	20009	12	
+pulpit-zdalny-x11	13135	20527	12	obejmuje 5 programow, kazdy >=2 przepisy
+automatyzacja-przegladarki-i-pulpitu	14049	20009	12	obejmuje 5 programow, kazdy >=2 przepisy
+odoo	13523	21299	12	

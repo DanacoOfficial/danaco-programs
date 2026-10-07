@@ -1,0 +1,39 @@
+-rw-rw-r-- 1 admin admin 824 Sep 28 13:28 dane.csv
+== 9. eksport raportu do JSON zamiast HTML (przetwarzanie programowe) ==
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 1763.20it/s]
+Dlugosc JSON: 29316
+Klucze najwyzszego poziomu: ['analysis', 'time_index_analysis', 'table', 'variables', 'scatter']
+Liczba zmiennych w raporcie: 5
+== 10. wylaczenie konkretnych korelacji i duplikatow (kontrola kosztu obliczen) ==
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 210.60it/s]
+
+real	0m5,673s
+user	0m8,247s
+sys	0m0,263s
+-rw-rw-r-- 1 admin admin 790974 Sep 28 13:41 raport_okrojony.html
+== 11. Streamlit z widgetem interaktywnym (selectbox) - kod dziala, strona sie renderuje ==
+2026-09-28 13:41:49.274 Uvicorn server started on 127.0.0.1:48417
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:48417
+
+ok
+HTTP:200
+  Stopping...
+    PID TTY          TIME CMD
+proces zakonczony poprawnie
+== 12. porownanie minimal=True vs pelny na wiekszym/bardziej zroznicowanym zbiorze (16 wierszy, wiecej kategorii liczbowych) ==
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 538.19it/s]
+
+real	0m6,993s
+user	0m8,595s
+sys	0m0,352s
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 280.70it/s]
+
+real	0m5,746s
+user	0m8,036s
+sys	0m0,199s
+ 955404 cmp_minimal.html
+ 816703 cmp_pelny.html
+1772107 total

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fa:Faktura xmlns:fa="urn:danaco:test:faktura">
+  <fa:NrFaktury>FV/2026/09/0012</fa:NrFaktury>
+  <fa:DataWystawienia>2026-09-28</fa:DataWystawienia>
+  <fa:NIPSprzedawcy>1234563218</fa:NIPSprzedawcy>
+  <fa:KwotaBrutto>1230.50</fa:KwotaBrutto>
+</fa:Faktura>

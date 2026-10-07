@@ -1,0 +1,4 @@
+#!/bin/sh
+# Odoo 19 Community (odoo-bin) ze srodowiskiem Python 3.12; wzorzec do instancji w projekcie, nie dziala stale.
+# Dodatki OCA pms: --addons-path=/danaco/programy/aplikacje/odoo/program/addons,/danaco/programy/aplikacje/oca-pms/program
+exec /danaco/programy/aplikacje/odoo/srodowisko/bin/python /danaco/programy/aplikacje/odoo/program/odoo-bin "$@"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# translateLocally (Bergamot): szybkie tlumaczenie offline en<->pl modelami Firefox Translations (CPU).
+export XDG_DATA_HOME=/danaco/programy/modele/dokumenty/bergamot
+export QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-offscreen}
+exec /danaco/programy/tresci/translatelocally/program/translateLocally "$@"

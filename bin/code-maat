@@ -1,0 +1,3 @@
+#!/bin/sh
+# code-maat: analiza historii git (goraczki, sprzezenia, autorstwo).
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/kod/code-maat/program/code-maat-1.0.4-standalone.jar "$@"

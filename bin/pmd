@@ -1,0 +1,4 @@
+#!/bin/sh
+# pmd: analiza statyczna Java/Apex/JS/XML (pmd check) i duplikaty kodu (pmd cpd).
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+exec /danaco/programy/kod/pmd/program/pmd-bin-7.28.0/bin/pmd "$@"

@@ -1,0 +1,38 @@
+#!/bin/bash
+# Kontrola APK przed wydaniem: metadane, uprawnienia niebezpieczne, debuggable, podpis i certyfikat,
+# wyrownanie 4 B i 16 KB, wyrownanie segmentow ELF bibliotek .so (strony 16 KB), najwieksze pliki.
+# Uzycie: kontrola_apk.sh aplikacja.apk     Kod wyjscia: 0 - bez bledow, 1 - bledy (ostrzezenia nie licza sie)
+set -uo pipefail
+apk=${1:?uzycie: kontrola_apk.sh plik.apk}
+B=/danaco/programy/kod/android/sdk/build-tools/36.0.0
+export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+bledy=0
+bad=$("$B/aapt2" dump badging "$apk" 2>/dev/null)
+echo "$bad" | /usr/bin/grep -E "^package:|^minSdkVersion|^targetSdkVersion|^native-code" | sed 's/^/  /'
+if echo "$bad" | /usr/bin/grep -q "^application-debuggable"; then echo "BLAD: application-debuggable (wersja debug)"; bledy=1; fi
+NIEBEZP='READ_CONTACTS|WRITE_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|RECORD_AUDIO|CAMERA|READ_SMS|SEND_SMS|RECEIVE_SMS|READ_CALL_LOG|CALL_PHONE|READ_PHONE_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|BODY_SENSORS|POST_NOTIFICATIONS|MANAGE_EXTERNAL_STORAGE|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|SYSTEM_ALERT_WINDOW'
+np=$(echo "$bad" | /usr/bin/grep -oE "uses-permission: name='[^']+'" | /usr/bin/grep -oE "($NIEBEZP)" | sort -u | tr '\n' ' ')
+[ -n "$np" ] && echo "UWAGA: uprawnienia wymagajace uzasadnienia: $np"
+sig=$("$B/apksigner" verify --print-certs -v "$apk" 2>&1)
+if echo "$sig" | /usr/bin/grep -q "^Verifies"; then
+  echo "  podpis: $(echo "$sig" | /usr/bin/grep -E '^Verified using v[0-9.]+ .*true' | /usr/bin/grep -oE 'v[0-9.]+' | sort -u | tr '\n' ' ')"
+  echo "  $(echo "$sig" | /usr/bin/grep -m1 'certificate DN')"
+  echo "  $(echo "$sig" | /usr/bin/grep -m1 'certificate SHA-256 digest')"
+  echo "$sig" | /usr/bin/grep -q "CN=Android Debug" && { echo "BLAD: podpis kluczem debug"; bledy=1; }
+else
+  echo "BLAD: APK niepodpisany lub podpis niepoprawny: $(echo "$sig" | /usr/bin/grep -m1 -E 'ERROR|DOES NOT VERIFY')"; bledy=1
+fi
+"$B/zipalign" -c 4 "$apk" >/dev/null 2>&1 && echo "  zipalign 4 B: OK" || { echo "BLAD: zipalign 4 B"; bledy=1; }
+lista=$(unzip -l "$apk")
+if echo "$lista" | /usr/bin/grep -qE 'lib/(arm64-v8a|x86_64)/.*\.so$'; then
+  "$B/zipalign" -c -P 16 4 "$apk" >/dev/null 2>&1 && echo "  zipalign 16 KB: OK" || { echo "BLAD: .so niewyrownane do 16 KB w archiwum"; bledy=1; }
+  tmp=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/apk.XXXXXX")
+  unzip -q -o "$apk" 'lib/arm64-v8a/*.so' 'lib/x86_64/*.so' -d "$tmp" 2>/dev/null
+  while IFS= read -r so; do
+    min=$(readelf -lW "$so" | awk '/LOAD/{print strtonum($NF)}' | sort -n | head -1)
+    if [ "${min:-0}" -lt 16384 ]; then echo "BLAD: ${so#$tmp/} segment LOAD wyrownany do $min B (< 16 KB)"; bledy=1; fi
+  done < <(find "$tmp" -name '*.so')
+  rm -r "$tmp" >/dev/null 2>&1
+fi
+echo "  najwieksze pliki (po rozpakowaniu):"; echo "$lista" | sort -k1 -n -r | sed -n '2,6p' | awk '{printf "    %8.1f MB  %s\n", $1/1048576, $4}'
+exit $bledy

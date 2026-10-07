@@ -1,0 +1,66 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/nuclei/. Cel testowy: własny,
+lokalny serwer Python (proby/serwer.py, port 127.0.0.1:8899) symulujący aplikację z dwiema
+podatnościami (odsłonięty `.env`, nagłówek `Server` ujawniający wersję) — bez skanowania żadnego
+prawdziwego, zewnętrznego serwisu.
+
+=== UWAGA KRYTYCZNA POTWIERDZONA TESTEM — AUTOMATYCZNE POBRANIE 85 MB PRZY PIERWSZYM UŻYCIU ===
+$ nuclei -validate -t szablony/env-exposure.yaml     # PIERWSZE uruchomienie na tym koncie
+[INF] nuclei-templates are not installed, installing...
+[INF] Successfully installed nuclei-templates at ~/nuclei-templates
+$ du -sh ~/nuclei-templates -> 85M (community nuclei-templates, ok. 10 000+ plikow)
+
+To stalo się MIMO wskazania WYŁĄCZNIE własnego, pojedynczego pliku szablonu przez `-t` - nuclei i tak
+sprawdza/pobiera domyślne repozytorium community przy KAŻDYM pierwszym użyciu na koncie. Zgodnie z
+zasadą tej partii ("nie pobieraj dużych danych") - NAPRAWA POTWIERDZONA:
+$ rm -rf ~/nuclei-templates
+$ nuclei -duc -u ... -t szablony/env-exposure.yaml
+[INF] Current nuclei version: v3.11.1 (unknown) - remove '-duc' flag to enable update checks
+(brak ponownego pobrania, potwierdzone: ~/nuclei-templates nie istnieje po tym wywołaniu)
+`-duc`/`--disable-update-check` MUSI być pierwszą flagą dodawaną do KAŻDEGO wywołania `nuclei` w tej
+piaskownicy, niezależnie od tego, czy planuje się użyć szablonów community, czy wyłącznie własnych.
+
+=== PRZEPISY (wszystkie z -duc od tego miejsca) ===
+$ nuclei -version -> Nuclei Engine Version: v3.11.1
+
+$ nuclei -validate -t szablony/env-exposure.yaml -> All templates validated successfully
+
+$ nuclei -duc -u http://127.0.0.1:8899 -t szablony/env-exposure.yaml -debug-req
+GET /.env HTTP/1.1 ... (pelne zadanie HTTP wypisane)
+[nexus-env-exposure] [http] [critical] http://127.0.0.1:8899/.env
+Scan completed in 1.18ms. 1 matches found.
+
+$ nuclei -duc -u http://127.0.0.1:8899 -t szablony/    # oba szablony z katalogu naraz
+[nexus-server-header-version] [http] [low] http://127.0.0.1:8899/
+[nexus-env-exposure] [http] [critical] http://127.0.0.1:8899/.env
+2 matches found.
+
+$ nuclei -duc -u http://127.0.0.1:8899 -t szablony/ -severity critical
+-> tylko nexus-env-exposure (server-header ma severity "low", odfiltrowany)
+
+$ nuclei -duc -u http://127.0.0.1:8899 -t szablony/ -tags tech
+-> tylko nexus-server-header-version (jedyny z tagiem "tech")
+
+$ nuclei -duc -u http://127.0.0.1:8899 -t szablony/ -jsonl -o wynik.jsonl
+Kazda linia to pelny obiekt JSON z polami template-id/info/matched-at/request/response (pelne dane,
+nie tylko podsumowanie) - w tescie 1831 i 1638 znakow na linie dla dwoch trafien.
+python3 odczyt: nexus-server-header-version|low|http://.../ , nexus-env-exposure|critical|.../env
+
+$ nuclei -duc -u http://127.0.0.1:8902 -t szablony/env-exposure.yaml   # serwer BEZ podatnosci (kontrolny)
+Scan completed in 3.0ms. No results found.     <- potwierdza brak falszywych trafien
+
+$ nuclei -duc -t szablony/ -tl
+Listing available v10.4.9 nuclei templates for ~/nuclei-templates
+.../szablony/env-exposure.yaml
+.../szablony/server-header.yaml
+(naglowek "v10.4.9 .../nuclei-templates" to STALY tekst wypisywany zawsze, nawet gdy katalog
+community NIE ISTNIEJE - nie oznacza, ze community templates zostaly uzyte/pobrane)
+
+$ nuclei -duc -t szablony/env-exposure.yaml -td
+(podglad calej tresci YAML szablonu z kolorowaniem skladni ANSI - do szybkiego przegladu bez
+otwierania pliku w edytorze)
+
+$ nuclei -duc -u http://127.0.0.1:8901 -t szablony/ -silent -stats
+[nexus-server-header-version] [http] [low] http://127.0.0.1:8901/
+[nexus-env-exposure] [http] [critical] http://127.0.0.1:8901/.env
+[0:00:00] | Templates: 2 | Hosts: 1 | RPS: 7 | Matched: 2 | Errors: 0 | Requests: 2/2 (100%)
+(-silent usuwa banner/logo ASCII i linie [INF], zostawia tylko trafienia + pasek statystyk -stats)

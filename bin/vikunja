@@ -1,0 +1,3 @@
+#!/bin/sh
+# Vikunja: zadania i projekty (kanban, lista, Gantt) - wydanie wzorcowe, instancja w katalogu projektu.
+exec /danaco/programy/aplikacje/vikunja/program/vikunja "$@"

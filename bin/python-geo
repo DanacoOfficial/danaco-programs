@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska geo: geopandas, rasterio, pyproj, osmnx, folium, contextily.
+exec /danaco/programy/kod/python-geo/srodowisko/bin/python "$@"

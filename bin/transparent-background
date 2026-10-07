@@ -1,0 +1,18 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# transparent-background (InSPyReNet): wyciecie tla o dokladnych krawedziach (wlosy, szklo) na CPU; wagi z modele/obraz/inspyrenet.
+M=/danaco/programy/modele/obraz/inspyrenet
+E=/danaco/programy/obraz/transparent-background/srodowisko/bin/transparent-background
+export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore}"
+# Katalog konfiguracji (.transparent-background/config.yaml) poza zamknietym domem.
+export TRANSPARENT_BACKGROUND_FILE_PATH="${TRANSPARENT_BACKGROUND_FILE_PATH:-$DANACO_KONTO}"
+C=$M/ckpt_base.pth; prev=
+for a in "$@"; do
+  case "$a" in --ckpt|--ckpt=*) exec "$E" "$@";; esac
+  if [ "$prev" = "-m" ] || [ "$prev" = "--mode" ]; then
+    case "$a" in fast) C=$M/ckpt_fast.pth;; base-nightly) C=$M/ckpt_base_nightly.pth;; esac
+  fi
+  case "$a" in --mode=fast) C=$M/ckpt_fast.pth;; esac
+  prev="$a"
+done
+exec "$E" --ckpt "$C" "$@"

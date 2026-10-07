@@ -1,0 +1,17 @@
+plik	sekundy	szczyt_dBFS	max_cisza_s	transkrypcja
+m1.wav	2.08	-0.8	0.82	Dzień dobry. To jest test.
+m2.wav	1.92	-4.4	0.20	Dzień dobry, to jest test.
+m3.wav	3.12	-1.3	0.46	Dzień dobry. To jest krótka próbka głosu.
+m4.wav	4.08	-1.8	2.58	Dzień dobry. Pestest.
+m5.wav	4.08	-2.7	0.80	Dzień Dobry, to jest test.
+m6.wav	1.84	-5.0	0.26	Dzień dobry, to jest test.
+m7.wav	2.16	-3.2	0.56	Dzień dobry. To jest test.
+m8.wav	1.84	-5.9	0.26	Dzień dobry. To jest test.
+m9.wav	6.16	-5.1	0.18	Witamy w Dana Konexus. Nasz asystent pomoże ci przygotować materiały reklamowe w kilka minut.
+m10.wav	2.96	-4.1	0.24	a ja odpowiadam drugim głosem.
+m12.wav	1.44	-6.0	0.28	Dzień dobry, to jest test.
+ref_pl.wav	3.17	0.0	0.48	Dzień dobry. To jest krótka próbka głosu.
+dialog-STARY-z-m3.wav	6.48	-1.3	0.66	Dzień dobry. To jest krótka próbka głosu. A ja odpowiadam drugim głosem.
+m9-norm.wav	6.16	-1.5	0.18	Witamy w Dana Konexus. Nasz asystent pomoże ci przygotować materiały reklamowe w kilka minut.
+m3b.wav	3.20	-4.1	0.18	Zapraszamy na prezentację nowej oferty.
+wynik.wav (skrypt moss-mow.sh)	2.24	-8.9	0.04	Nagranie gotowe do publikacji.

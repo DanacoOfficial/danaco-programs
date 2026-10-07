@@ -1,0 +1,3 @@
+#!/bin/sh
+# mozjpeg: koder JPEG z trellis i lepsza kwantyzacja - mniejsze JPEG przy tej samej jakosci.
+exec /danaco/programy/grafika/mozjpeg/program/bin/cjpeg "$@"

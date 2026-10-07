@@ -1,0 +1,3 @@
+#!/bin/sh
+# syft 1.54.0: generowanie SBOM (SPDX, CycloneDX) z obrazow i katalogow (Anchore, Apache-2.0). Pamiec w XDG konta.
+exec /danaco/programy/devops/syft/program/syft "$@"

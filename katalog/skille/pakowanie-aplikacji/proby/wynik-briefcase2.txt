@@ -1,0 +1,150 @@
+"""
+Aplikacja testowa Nexusa
+"""
+
+import toga
+from toga.style.pack import COLUMN, ROW
+
+
+class AplikacjaTestowa(toga.App):
+    def startup(self):
+        """Construct and show the Toga application.
+
+        Usually, you would add your application to a main content box.
+        We then create a main window (with a name matching the app), and
+        show the main window.
+        """
+        main_box = toga.Box()
+
+        self.main_window = toga.MainWindow(title=self.formal_name)
+        self.main_window.content = main_box
+== pyproject.toml (fragment) ==
+# This project was generated with 0.4.5 using template: https://github.com/beeware/briefcase-template @ v0.4.5
+[tool.briefcase]
+project_name = "Projekt Testowy"
+bundle = "pl.danaco"
+version = "0.0.1"
+url = "https://danaco-group.pl"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+author = "Danaco"
+author_email = "test@danaco-group.pl"
+
+[tool.briefcase.app.aplikacja_testowa]
+formal_name = "Aplikacja Testowa"
+description = "Aplikacja testowa Nexusa"
+long_description = """More details about the app should go here.
+"""
+sources = [
+    "src/aplikacja_testowa",
+]
+test_sources = [
+    "tests",
+]
+
+requires = [
+]
+test_requires = [
+    "pytest",
+]
+
+[tool.briefcase.app.aplikacja_testowa.macOS]
+== briefcase dev (uruchomienie w trybie deweloperskim, bez pelnego pakowania) ==
+
+[aplikacja_testowa] Activating dev environment...
+Creating virtual environment (venv-dev.cpython-314-x86_64-linux-gnu)... started
+Creating virtual environment (venv-dev.cpython-314-x86_64-linux-gnu)... done
+
+[aplikacja_testowa] Installing requirements...
+
+Unable to build aplikacja_testowa due to missing system dependencies. Run:
+
+    sudo apt install libcanberra-gtk3-module
+
+to install the missing dependencies, and re-run Briefcase.
+Saving log... started
+
+Log saved to /danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/logs/briefcase.2026_09_28-13_18_24.dev.log
+
+Saving log... done
+exit dev: 0
+== briefcase build --help ==
+usage: briefcase build linux system [-h] [-C KEY=VALUE] [-v] [-V] [--no-input]
+                                    [--log] [-u] [-r] [--update-support]
+                                    [--update-stub] [--update-resources]
+                                    [--no-update] [--test] [-a APP_NAME]
+                                    [--target TARGET]
+                                    [--Xdocker-build EXTRA_DOCKER_BUILD_ARGS]
+
+Build a Linux system project.
+
+Supported formats:
+  appimage, flatpak, system (default)
+
+options:
+  -h, --help            show this help message and exit
+  -C, --config KEY=VALUE
+                        Override the value of the app configuration item KEY
+                        with VALUE
+  -v, --verbosity       Enable verbose logging. Use -vv and -vvv to increase
+                        logging verbosity
+  -V, --version         show program's version number and exit
+== briefcase package --help ==
+usage: briefcase package linux system [-h] [-C KEY=VALUE] [-v] [-V]
+                                      [--no-input] [--log] [-a APP_NAME] [-u]
+                                      [-p {deb,rpm,pkg,system}]
+                                      [--adhoc-sign | -i IDENTITY]
+                                      [--target TARGET]
+                                      [--Xdocker-build EXTRA_DOCKER_BUILD_ARGS]
+
+Package a Linux system project.
+
+Supported formats:
+  appimage, flatpak, system (default)
+
+options:
+  -h, --help            show this help message and exit
+  -C, --config KEY=VALUE
+                        Override the value of the app configuration item KEY
+                        with VALUE
+  -v, --verbosity       Enable verbose logging. Use -vv and -vvv to increase
+                        logging verbosity
+  -V, --version         show program's version number and exit
+== struktura wygenerowanego projektu (pelna) ==
+./CHANGELOG
+./.gitignore
+./LICENSE
+./pyproject.toml
+./README.md
+./src/aplikacja_testowa/app.py
+./src/aplikacja_testowa/__init__.py
+./src/aplikacja_testowa/__main__.py
+./tests/aplikacja_testowa.py
+./tests/__init__.py
+./tests/test_app.py
+== app.py pelny ==
+"""
+Aplikacja testowa Nexusa
+"""
+
+import toga
+from toga.style.pack import COLUMN, ROW
+
+
+class AplikacjaTestowa(toga.App):
+    def startup(self):
+        """Construct and show the Toga application.
+
+        Usually, you would add your application to a main content box.
+        We then create a main window (with a name matching the app), and
+        show the main window.
+        """
+        main_box = toga.Box()
+
+        self.main_window = toga.MainWindow(title=self.formal_name)
+        self.main_window.content = main_box
+        self.main_window.show()
+
+
+def main():
+    return AplikacjaTestowa()

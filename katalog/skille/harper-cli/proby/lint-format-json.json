@@ -1,0 +1,60 @@
+[
+  {
+    "file": "tekst.md",
+    "lint_count": 3,
+    "lints": [
+      {
+        "rule": "PronounVerbAgreement",
+        "kind": "Agreement",
+        "span": {
+          "char_start": 150,
+          "char_end": 155
+        },
+        "line": 1,
+        "column": 151,
+        "message": "The form of the verb must agree in grammatical number with the pronoun.",
+        "priority": 127,
+        "suggestions": [
+          "Replace with: “doesn't”"
+        ],
+        "matched_text": "don't"
+      },
+      {
+        "rule": "SpellCheck",
+        "kind": "Spelling",
+        "span": {
+          "char_start": 17,
+          "char_end": 25
+        },
+        "line": 1,
+        "column": 18,
+        "message": "Did you mean to spell `sentance` this way?",
+        "priority": 63,
+        "suggestions": [
+          "Replace with: “sentence”",
+          "Replace with: “stance”",
+          "Replace with: “seance”"
+        ],
+        "matched_text": "sentance"
+      },
+      {
+        "rule": "SpellCheck",
+        "kind": "Spelling",
+        "span": {
+          "char_start": 60,
+          "char_end": 67
+        },
+        "line": 1,
+        "column": 61,
+        "message": "Did you mean to spell `sevices` this way?",
+        "priority": 63,
+        "suggestions": [
+          "Replace with: “services”",
+          "Replace with: “service's”",
+          "Replace with: “series”"
+        ],
+        "matched_text": "sevices"
+      }
+    ]
+  }
+]

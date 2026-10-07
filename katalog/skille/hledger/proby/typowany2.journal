@@ -1,0 +1,12 @@
+account Aktywa:Naleznosci    ; type:A
+account Aktywa:Bank    ; type:A
+account Przychody:Uslugi    ; type:R
+account Koszty:Czynsz    ; type:X
+
+2026-01-15 Faktura od klienta
+    Aktywa:Naleznosci       6000 PLN
+    Przychody:Uslugi
+
+2026-01-25 Czynsz za biuro
+    Koszty:Czynsz           1200 PLN
+    Aktywa:Bank

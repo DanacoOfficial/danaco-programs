@@ -1,0 +1,4 @@
+#!/bin/sh
+# quicktype: typy i parsery z przykladowego JSON / JSON Schema (TS, Python, Go, Rust, Kotlin, C#...).
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+exec /danaco/programy/kod/quicktype/srodowisko/bin/quicktype "$@"

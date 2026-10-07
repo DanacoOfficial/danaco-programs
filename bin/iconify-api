@@ -1,0 +1,3 @@
+#!/bin/sh
+# iconify-api: lokalny serwer Iconify API (szukanie ikon, SVG na zadanie) na 243 zestawach z zasoby/web/ikony - bez internetu. Port domyslnie 3100.
+exec /danaco/programy/web/iconify-api/program/iconify-api.sh "$@"

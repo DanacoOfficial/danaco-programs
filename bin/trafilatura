@@ -1,0 +1,4 @@
+#!/bin/sh
+# trafilatura ze srodowiska SEO (/danaco/programy/web/seo). Katalog bin srodowiska w PATH (advertools crawl uruchamia scrapy).
+PATH="/danaco/programy/web/seo/srodowisko/bin:$PATH"; export PATH
+exec /danaco/programy/web/seo/srodowisko/bin/trafilatura "$@"

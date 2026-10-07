@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python z biblioteka lottie (python-lottie): animacje Lottie tworzone kodem (ksztalty, klatki kluczowe, tekst), eksport do wielu formatow.
+exec /danaco/programy/wideo/python-lottie/srodowisko/bin/python "$@"

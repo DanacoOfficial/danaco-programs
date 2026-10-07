@@ -1,0 +1,19 @@
+go: downloading google.golang.org/protobuf v1.36.12
+EXIT protoc-gen-go: 0
+
+real	4m9,094s
+user	0m15,672s
+sys	0m2,515s
+go: downloading google.golang.org/grpc v1.84.0
+go: downloading google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.6.2
+go: downloading google.golang.org/protobuf v1.36.11
+EXIT protoc-gen-go-grpc: 0
+
+real	12m45,572s
+user	0m3,936s
+sys	0m0,744s
+total 17708
+drwxrwxr-x 2 admin admin     4096 Sep 28 13:10 .
+drwxrwxr-x 8 admin admin     4096 Sep 28 13:10 ..
+-rwxrwxr-x 1 admin admin  7713703 Sep 28 12:57 protoc-gen-go
+-rwxrwxr-x 1 admin admin 10404108 Sep 28 13:10 protoc-gen-go-grpc

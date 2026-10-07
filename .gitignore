@@ -1,0 +1,19 @@
+# Repozytorium DanacoGroup/danaco-programs obejmuje wyłącznie katalog programów (katalog/),
+# polecenia (bin/) i opis szafki (README.md). Same programy i modele zostają poza gitem.
+/*
+!/.gitignore
+!/README.md
+!/katalog/
+!/bin/
+
+# Pliki generowane przez katalog/zbuduj_indeks.py
+/katalog/INDEKS.md
+/katalog/sciezki.sh
+/katalog/maszyny.json
+
+# Wyniki usługi danaco-zapis-kontrola i blokada rejestru
+/katalog/proby-zapisu.tsv
+/katalog/kontrola-zapisu.md
+/katalog/.blokada-rejestru
+
+__pycache__/

@@ -1,0 +1,18 @@
+id: nexus-version-extractor
+info:
+  name: Wyciagniecie numeru wersji z config.json
+  author: danaco
+  severity: info
+  tags: nexus,extractor
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/admin/config.json"
+    extractors:
+      - type: regex
+        name: wersja
+        part: body
+        regex:
+          - "\"version\": \"([0-9.a-z-]+)\""
+        group: 1

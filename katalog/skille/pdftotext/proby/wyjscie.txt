@@ -1,0 +1,9 @@
+Raport testowy Danaco
+To jest dokument testowy do sprawdzenia narzedzi PDF: pdftotext, qpdf.
+
+Sekcja druga
+Polskie znaki: ążśźćłóęń ĄŻŚŹĆŁÓĘŃ. Liczby: 123 456,78 zł.
+
+1
+
+

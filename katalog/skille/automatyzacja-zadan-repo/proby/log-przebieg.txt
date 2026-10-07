@@ -1,0 +1,120 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/automatyzacja-zadan-repo/.
+Repozytorium testowe (Conventional Commits): 2 commity + tag v0.1.0, potem 3 kolejne (w tym jeden
+z "!" i sekcją BREAKING CHANGE).
+
+=== GIT-CLIFF (7 przepisów) ===
+$ git-cliff --init
+Saving the configuration file to cliff.toml       (96 linii, szablon Tera + reguły grupowania wg
+                                                     typu conventional commit)
+
+$ git-cliff                                        # caly changelog, wszystkie tagi + unreleased
+## [unreleased]
+### 🚀 Features
+- *(platnosci)* Dodaj platnosc BLIK
+- *(api)* [**breaking**] Zmien format odpowiedzi
+### 📚 Documentation
+- Uzupelnij README
+## [0.1.0] - 2026-09-28
+### 🚀 Features
+- *(sklep)* Dodaj obsluge koszyka
+### 🐛 Bug Fixes
+- *(sklep)* Popraw liczenie podatku VAT
+
+$ git-cliff --unreleased                           # to samo, tylko sekcja bez tagu
+(identyczna zawartosc sekcji [unreleased] jak wyzej)
+
+$ git-cliff --bumped-version
+v1.0.0                              <- z 0.1.0 przez commit "feat(api)!: ..." (BREAKING CHANGE)
+                                        git-cliff przeskakuje PROSTO na 1.0.0, nie na 0.2.0 -
+                                        traktuje "!"/BREAKING CHANGE jako bump MAJOR nawet w erze 0.x
+
+$ git-cliff --unreleased --context 2>/tmp/err.log | python3 -c "..."
+(WAZNE: separacja strumieni! "2>&1 | python3" ZEPSUJE parsowanie, bo linia
+ "INFO git_cliff > Using configuration from: ..." ide na STDERR i miesza sie z JSON-em na stdout
+ gdy polaczysz oba strumienie PRZED potokiem - zawsze samo stdout do parsera.)
+Po poprawce, JSON zawiera liste commitow z polami group/message/breaking:
+  - "🚀 Features" | "dodaj platnosc BLIK" | breaking: False
+  - "📚 Documentation" | "uzupelnij README" | breaking: False
+  - "🚀 Features" | "zmien format odpowiedzi" | breaking: True   <- pole breaking=True rozpoznane
+
+$ git-cliff --tag v0.2.0 --unreleased -o CHANGELOG.md
+## [0.2.0] - 2026-09-28
+### 🚀 Features
+- *(platnosci)* Dodaj platnosc BLIK
+- *(api)* [**breaking**] Zmien format odpowiedzi
+### 📚 Documentation
+- Uzupelnij README
+(--tag pozwala PODEJRZEC jak bedzie wygladac wpis PRZED faktycznym `git tag v0.2.0` - bezpieczny
+ podglad bez modyfikowania repozytorium)
+
+$ git-cliff --list-templates
+azure-devops-keepachangelog, cocogitto, detailed, github, github-keepachangelog, gitlab,
+gitlab-keepachangelog, keepachangelog, minimal, scoped, scopesorted, statistics, unconventional
+(13 gotowych szablonow wbudowanych - wybor przez --config wskazujacy plik z odpowiednim ustawieniem
+ "body" albo przez wlasny cliff.toml skopiowany/dostosowany z jednego z nich)
+
+=== JUST (8 przepisów) ===
+justfile w proby/justfile: default (lista), build (zalezy od clean), clean, test z parametrem
+domyslnym, _pomocnicza (prywatna), zmienna VERSION.
+
+$ just --list
+Available recipes:
+    build         # Buduje projekt demonstracyjny (zalezy od czyszczenia)
+    clean         # Czysci katalog wyjsciowy
+    default       # Domyslna receptura - lista wszystkich dostepnych
+    test filtr="" # Uruchamia testy z opcjonalnym filtrem
+(_pomocnicza NIE pojawia sie - podkreslnik na poczatku nazwy = "prywatna", ukryta z listy)
+
+$ just                                  # bez argumentow = uruchamia PIERWSZA recepture (default)
+(to samo co --list, bo default woła @just --list)
+
+$ just build                            # zaleznosc: build: clean
+Wyczyszczono
+Buduje wersje 1.2.3...
+$ cat dist/wynik.txt -> zbudowano-1.2.3
+(clean wykonane PRZED build automatycznie, bez jawnego wywolania)
+
+$ just test "moduł-koszyk"
+Uruchamiam testy (filtr: 'moduł-koszyk')
+
+$ just --dry-run build
+rm -rf dist
+echo "Wyczyszczono"
+echo "Buduje wersje 1.2.3..."
+mkdir -p dist
+echo "zbudowano-1.2.3" > dist/wynik.txt
+(WAZNE: --dry-run pokazuje polecenia NAWET z linii zaczynajacych sie "@" (ktore normalnie NIE
+ wypisuja samego polecenia, tylko jego wynik) - dry-run celowo ujawnia wszystko, cel to podglad,
+ nie symulacja normalnego trybu cichego)
+
+$ just --explain clean
+#### Czysci katalog wyjsciowy          <- komentarz-dokumentacja receptury pokazany przed wykonaniem
+Wyczyszczono
+
+$ just --fmt --check --unstable
+ (diff pokazujacy roznice formatowania: "{{VERSION}}" -> "{{ VERSION }}" ze spacjami)
+error: Formatted justfile differs from original.
+exit: 1
+(WYMAGANA flaga --unstable dla --fmt w tej wersji - bez niej polecenie prawdopodobnie odmowi/zada
+ tej flagi wprost; potwierdzone dzialajace TYLKO z --unstable dodanym)
+
+$ just _pomocnicza
+nie powinna byc widoczna na liscie
+(receptura prywatna DZIALA gdy wywolana WPROST po nazwie - "prywatna" znaczy tylko "ukryta z
+ --list", nie "niedostepna")
+
+=== DODATKOWE (przepisy 16-18) ===
+$ git-cliff --current
+## [0.1.0] - 2026-09-28
+### 🚀 Features
+- *(sklep)* Dodaj obsluge koszyka
+### 🐛 Bug Fixes
+- *(sklep)* Popraw liczenie podatku VAT
+(commity NALEZACE do tagu v0.1.0 - przeciwienstwo --unreleased)
+
+$ just --evaluate
+VERSION := "1.2.3"
+
+$ just --summary
+build clean default test
+(_pomocnicza nadal ukryta, tak jak w --list)

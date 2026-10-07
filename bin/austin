@@ -1,0 +1,3 @@
+#!/bin/sh
+# austin: profiler probkujacy Pythona bez instrumentacji (dziala na procesie w biegu).
+exec /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austin "$@"

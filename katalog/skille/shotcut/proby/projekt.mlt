@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mlt version="7.41.0" title="Projekt Danaco" producer="main">
+  <profile description="HD 1080p 25 fps" width="1920" height="1080" progressive="1" sample_aspect_num="1" sample_aspect_den="1" display_aspect_num="16" display_aspect_den="9" frame_rate_num="25" frame_rate_den="1" colorspace="709"/>
+  <producer id="klip1" out="49">
+    <property name="resource">color:#1a1a2e</property>
+  </producer>
+  <producer id="klip2" out="49">
+    <property name="resource">color:#16213e</property>
+  </producer>
+  <tractor id="tractor0">
+    <track producer="klip1"/>
+    <track producer="klip2"/>
+    <transition mlt_service="luma" in="0" out="24" a_track="0" b_track="1"/>
+  </tractor>
+</mlt>

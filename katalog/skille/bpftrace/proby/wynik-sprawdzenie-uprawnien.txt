@@ -1,0 +1,40 @@
+$ id
+uid=1001(admin) gid=1001(admin) groups=admin,programy-zapis,ekran
+
+$ bpftrace --version
+bpftrace v0.25.0
+
+$ bpftrace -l
+ERROR: Failed to open kernel function info: Error reading events from /sys/kernel/tracing/available_events (Permission denied)
+(exit code 0 mimo bledu - bpftrace -l zwraca 0 nawet gdy nic nie wypisze)
+
+$ bpftrace -e 'BEGIN { printf("test\n"); exit(); }'
+ERROR: Failed to open kernel function info: Error reading events from /sys/kernel/tracing/available_events (Permission denied)
+(exit code 1)
+
+$ bpftrace --dry-run -e 'BEGIN { printf("hi\n"); }'
+ERROR: Failed to open kernel function info: Error reading events from /sys/kernel/tracing/available_events (Permission denied)
+(exit code 1)
+
+$ bpftrace --info
+ERROR: Missing CAP_DAC_READ_SEARCH capability, please run bpftrace as the root user.
+(exit code 0)
+
+$ bpftrace -e 'BEGIN { this is not valid syntax !!! }'
+ERROR: Failed to open kernel function info: Error reading events from /sys/kernel/tracing/available_events (Permission denied)
+(sam blad uprawnien, PRZED sprawdzeniem skladni - potwierdza ze zaden tryb nie dziala bez roota)
+
+$ ls /sys/kernel/tracing/
+ls: cannot open directory '/sys/kernel/tracing/': Permission denied
+
+$ capsh --print | head -3
+Current: =
+Bounding set =cap_chown,...,cap_bpf,cap_checkpoint_restore
+(Current puste - proces admin nie ma zadnych aktywnych capabilities)
+
+=== alternatywa dzialajaca: strace ===
+$ strace -f -e trace=openat -o wynik.txt -- ls /tmp
+$ tail -5 wynik.txt
+2264717 openat(AT_FDCWD, "/tmp", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3
+2264717 +++ exited with 0 +++
+(dziala bez roota, exit code 0)

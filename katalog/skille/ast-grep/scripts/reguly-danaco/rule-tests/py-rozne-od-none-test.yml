@@ -1,0 +1,5 @@
+id: py-rozne-od-none
+valid:
+  - "if x is not None: pass"
+invalid:
+  - "if x != None: pass"

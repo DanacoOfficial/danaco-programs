@@ -1,0 +1,13 @@
+#!/bin/sh
+# ComfyUI 0.37 (obraz/comfyui/program): serwer przepływów generowania obrazu, tylko CPU.
+# Katalogi output, temp, input, user i baza SQLite poza instalacją (root, tylko do odczytu; w piaskownicy
+# Nexusa montowana read-only): domyślnie w KATALOG_ZADANIA=$COMFYUI_KATALOG albo ./comfyui w katalogu bieżącym.
+# Bez tego serwer pada przy starcie (PermissionError: program/temp) albo zapisuje bazę i pamięć Managera w programie.
+# Audyt zapisu 2026-10-02. Przykład: comfyui --port 8188
+P=/danaco/programy/obraz/comfyui/program
+Z="${COMFYUI_KATALOG:-$PWD/comfyui}"
+mkdir -p "$Z/output" "$Z/temp" "$Z/input" "$Z/user" || exit 1
+cd "$P" || exit 1
+exec "$P/.venv/bin/python" main.py --cpu --listen "${COMFYUI_ADRES:-127.0.0.1}" \
+  --output-directory "$Z/output" --temp-directory "$Z/temp" --input-directory "$Z/input" \
+  --user-directory "$Z/user" --database-url "sqlite:///$Z/user/comfyui.db" "$@"

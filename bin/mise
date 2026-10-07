@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: mise
+exec /danaco/programy/kod/mise/program/mise "$@"

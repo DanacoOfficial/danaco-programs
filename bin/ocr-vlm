@@ -1,0 +1,42 @@
+#!/bin/bash
+# ocr-vlm: OCR modelem wizyjno-jezykowym na CPU (llama.cpp) - pismo odreczne, maszynopis, formularze,
+# strony z kilkoma dokumentami. Lokalnie, bez sieci. Wynik: tekst (Markdown) na standardowe wyjscie.
+#   ocr-vlm [--model szybki|tabele|dokladny] [--polecenie TEKST] [--ramki] [--watki N] [--tokeny N] OBRAZ...
+# szybki (domyslny): 2-30 s/strona, czyta pismo odreczne; zawodzi na mocno zabrudzonych kserokopiach
+#   - tam tesseract po obrobce.
+# tabele: tabele i wydruki, odtwarza przyciete znaki; slabszy na pismie odrecznym.
+# dokladny: najdokladniejszy na wycinkach, ~10 min na cala strone; na zabrudzonych stronach
+#   potrafi sie zapetlic - uzywaj do wycinkow (daty, podpisy, dopiski), nie do calych stron.
+# Modele i ich zrodla: /danaco/programy/modele/dokumenty/ocr-{szybki,tabele,dokladny}-gguf.
+set -euo pipefail
+M=/danaco/programy/modele/dokumenty
+B=/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli
+model=szybki polecenie="" ramki=0 watki="${OCR_VLM_WATKI:-16}" tokeny=4096 obrazy=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --model) model="$2"; shift 2 ;;
+    --polecenie) polecenie="$2"; shift 2 ;;
+    --ramki) ramki=1; shift ;;
+    --watki) watki="$2"; shift 2 ;;
+    --tokeny) tokeny="$2"; shift 2 ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) echo "ocr-vlm: nieznana opcja $1" >&2; exit 2 ;;
+    *) obrazy+=("$1"); shift ;;
+  esac
+done
+[ ${#obrazy[@]} -gt 0 ] || { echo "ocr-vlm: podaj obraz (PNG/JPG); PDF najpierw: pdftoppm -r 200 -png" >&2; exit 2; }
+case "$model" in
+  szybki)   m="$M/ocr-szybki-gguf/ocr-szybki-Q8_0.gguf"; p="$M/ocr-szybki-gguf/mmproj-ocr-szybki-Q8_0.gguf"
+            [ -n "$polecenie" ] || polecenie="<|grounding|>Convert the document to markdown." ;;
+  tabele)   m="$M/ocr-tabele-gguf/PaddleOCR-VL-1.6-GGUF.gguf"; p="$M/ocr-tabele-gguf/PaddleOCR-VL-1.6-GGUF-mmproj.gguf"
+            [ -n "$polecenie" ] || polecenie="OCR:" ;;
+  dokladny) m="$M/ocr-dokladny-gguf/Qwen3VL-8B-Instruct-Q4_K_M.gguf"; p="$M/ocr-dokladny-gguf/mmproj-Qwen3VL-8B-Instruct-F16.gguf"
+            [ -n "$polecenie" ] || polecenie="Przepisz dokładnie cały tekst z obrazu w kolejności czytania, zachowując cyfry, daty i polskie znaki. Nic nie dodawaj." ;;
+  *) echo "ocr-vlm: model szybki, tabele albo dokladny" >&2; exit 2 ;;
+esac
+for obraz in "${obrazy[@]}"; do
+  [ ${#obrazy[@]} -gt 1 ] && echo "=== $obraz"
+  wynik=$("$B" -m "$m" --mmproj "$p" --jinja --image "$obraz" -p "$polecenie" -t "$watki" --temp 0 -n "$tokeny" --no-warmup 2>/dev/null)
+  if [ "$ramki" = 1 ]; then printf '%s\n' "$wynik"
+  else printf '%s\n' "$wynik" | sed -E 's/<\|ref\|>[^<]*<\|\/ref\|><\|det\|>[^<]*<\|\/det\|>//g' | cat -s; fi
+done

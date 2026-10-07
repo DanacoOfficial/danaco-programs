@@ -1,0 +1,14 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# processing-java: Processing 4.5 z wiersza polecen (szkice .pde: --sketch=katalog --run/--build/--export); bez ekranu przez xvfb-run.
+# Szkic zapisuje wynik sam (save(), beginRecord(PDF,...)) i konczy exit().
+# Ustawienia i szkicownik w /danaco/cache/konta/<konto> (dom zamkniety do zapisu: domyslny ~/sketchbook konczyl sie
+# bledem "could not create a folder to store your sketchbook"). Zmiana 2026-10-01 (weryfikacja katalogu).
+KP="$DANACO_KONTO"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$KP/processing-ustawienia}"
+if [ ! -s "$XDG_CONFIG_HOME/processing/preferences.txt" ]; then
+  mkdir -p "$XDG_CONFIG_HOME/processing" "$KP/processing" 2>/dev/null
+  printf 'sketchbook.path.four=%s\n' "$KP/processing" > "$XDG_CONFIG_HOME/processing/preferences.txt" 2>/dev/null
+fi
+if [ -n "$PROCESSING_EKRAN" ]; then exec /danaco/programy/grafika/processing/program/Processing/bin/Processing cli "$@"; fi
+exec xvfb-run -a /danaco/programy/grafika/processing/program/Processing/bin/Processing cli "$@"

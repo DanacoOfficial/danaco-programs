@@ -1,0 +1,3 @@
+#!/bin/sh
+# extract-msg: odczyt wiadomosci Outlook .msg.
+exec /danaco/programy/dokumenty/python-biuro/srodowisko/bin/extract_msg "$@"

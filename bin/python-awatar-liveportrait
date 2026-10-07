@@ -1,0 +1,11 @@
+#!/bin/sh
+# Interpreter LivePortrait (PyTorch, CPU; mimika i ruch glowy z nagrania wzorcowego przeniesione na zdjecie): Python 3.10
+# srodowiska FasterLivePortrait (torch 2.14+cpu, onnxruntime 1.23.2) z bibliotekami z wideo/awatary/liveportrait/biblioteki.
+#   python-awatar-liveportrait /danaco/programy/wideo/awatary/liveportrait/program/inference.py \
+#     -s portret.jpg -d wzorzec.mp4 -o wyniki --flag-force-cpu --no-flag-use-half-precision
+# Szablon ruchu <wzorzec>.pkl powstaje obok filmu wzorcowego - film trzymaj we wlasnym katalogu roboczym.
+. /danaco/programy/bin/.zapis-konta.sh
+NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-$DANACO_KONTO/numba}"
+PYTHONPATH="/danaco/programy/wideo/awatary/liveportrait/biblioteki${PYTHONPATH:+:$PYTHONPATH}"
+export NUMBA_CACHE_DIR PYTHONPATH
+exec /danaco/programy/wideo/awatary/fasterliveportrait/srodowisko/bin/python "$@"

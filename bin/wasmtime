@@ -1,0 +1,3 @@
+#!/bin/sh
+# wasmtime 49: uruchamianie modulow WASM/WASI.
+exec /danaco/programy/kod/wasmtime/program/wasmtime "$@"

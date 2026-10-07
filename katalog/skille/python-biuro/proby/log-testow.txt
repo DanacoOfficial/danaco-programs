@@ -1,0 +1,98 @@
+Skrót realnych wyników testów na ns341156 (admin@10.10.0.2), 2026-09-28.
+Pełne polecenia i omówienie w SKILL.md, sekcja 5.
+
+$ python-biuro -c "import camelot, docxcompose, extract_msg, vobject; print('OK')"
+OK
+$ camelot --version
+camelot, version 2.0.0
+
+$ weasyprint tabela.html tabela.pdf   (0,32 s, 9145 B)
+$ camelot lattice -o wynik.csv tabela.pdf
+Found 1 tables
+-> patrz wynik_lattice.csv (dolaczony obok)
+
+$ camelot network -o wynik_network.csv tabela.pdf
+Found 1 tables
+-> patrz wynik_network.csv (dolaczony obok) - naglowek strony bledny zlapany jako 1. wiersz
+
+--- PDF ze skanu, bez OCR ---
+$ pdftoppm -png -r 100 tabela.pdf skan
+$ magick skan-1.png skan_bez_tekstu.pdf
+$ camelot lattice -o brak.csv skan_bez_tekstu.pdf
+UserWarning: page-1 is image-based, camelot only works on text-based pages.
+Found 0 tables
+$ echo $?
+0   <- kod wyjscia 0 mimo braku wyniku!
+
+--- naprawa: OCR przed camelot ---
+$ tesseract skan-1.png skan_ocr -l pol pdf
+$ camelot lattice -o po_ocr.csv skan_ocr.pdf
+Found 1 tables
+-> identyczny, poprawny wynik jak wynik_lattice.csv
+
+--- camelot Python API, parsing_report ---
+>>> tables = camelot.read_pdf("tabela.pdf", flavor="lattice")
+>>> tables[0].parsing_report
+{'accuracy': 100.0, 'whitespace': 0.0, 'order': 1, 'page': 1, 'confidence': 1.0}
+
+--- docxcompose ---
+$ pandoc czesc1.md -o czesc1.docx
+$ pandoc czesc2.md -o czesc2.docx
+$ docxcompose razem.docx czesc1.docx czesc2.docx      <- BLAD (zla kolejnosc)
+usage: docxcompose [-h] [-o file] [--preserve-styles] master file [file ...]
+docxcompose: error: file not found razem.docx
+$ docxcompose -o razem.docx czesc1.docx czesc2.docx   <- POPRAWNIE
+successfully composed file at razem.docx   (0,14 s)
+
+--- ciaglosc numeracji po scaleniu (soffice + pdftotext) ---
+$ soffice --headless --convert-to pdf razem.docx
+$ pdftotext -layout razem.pdf -
+  1. Przedmiotem umowy jest wdrożenie systemu Nexus.
+  2. Umowa obowiązuje od dnia podpisania.
+  3. Zmiany wymagają formy pisemnej.
+  1. Instalacja środowiska.        <- ZACZYNA OD NOWA, nie kontynuuje 4,5,6,7
+  2. Konfiguracja modułów.
+  3. Szkolenie zespołu klienta.
+  4. Odbiór końcowy.
+
+--- extract_msg (probka publiczna strangeDate.msg, TeamMsgExtractor/msg-extractor) ---
+$ extract_msg --dump-stdout strangeDate.msg
+MSG test file
+Purpose: Provide example of this file type
+[...]
+>>> msg = extract_msg.openMsg("strangeDate.msg")
+>>> msg.subject
+'MSG Test File'
+>>> msg.to
+'time2talk@online-convert.com <time2talk@online-convert.com>'
+>>> msg.sender
+None
+>>> msg.attachments
+[]
+
+--- multi-to.msg: wielu odbiorcow (surowe wyjscie, z duplikatami) ---
+>>> for r in msg.recipients: print(r.name, r.email, r.type)
+Alice Smith   alice@example.com    1
+Dave Jones    dave@example.com     2
+Carol Wilson  carol@example.com    1
+Alice Smith   alice@example.com    1
+Dave Jones    dave@example.com     2
+-> 3 unikalne osoby, 5 wpisow - do raportu deduplikuj po adresie e-mail
+
+--- vobject ---
+>>> karta = vobject.readOne(open("kontakt.vcf", encoding="utf-8").read())
+>>> karta.fn.value
+'Jan Kowalski'
+>>> karta.org.value
+['Danaco Sp. z o.o.']   <- pole strukturalne = lista, nie string!
+
+>>> ev = vobject.readOne(open("spotkanie.ics", encoding="utf-8").read()).vevent
+>>> ev.summary.value, ev.dtstart.value, ev.location.value
+('Spotkanie wdrożeniowe Nexus', datetime(2026,10,5,9,0, tzinfo=UTC), 'Wrocław')
+
+--- licencje (importlib.metadata, brak pip w tym srodowisku) ---
+camelot-py    2.0.0   License: MIT
+docxcompose   2.2.0   License: MIT
+python-docx   1.2.0   License: MIT
+extract-msg   0.56.1  License: GPL   (LICENSE.txt na serwerze: GPLv3)
+vobject       0.9.9   License: Apache

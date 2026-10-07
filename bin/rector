@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rector: automatyczne przepisywanie i aktualizacja kodu PHP (wersje PHP, Laravel, Symfony).
+exec php /danaco/programy/kod/rector/program/vendor/bin/rector "$@"

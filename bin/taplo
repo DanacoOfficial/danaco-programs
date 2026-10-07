@@ -1,0 +1,3 @@
+#!/bin/sh
+# Taplo: formatowanie, walidacja i serwer jezyka TOML (Cargo.toml, pyproject).
+exec /danaco/programy/kod/taplo/program/bin/taplo "$@"

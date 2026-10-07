@@ -1,0 +1,5 @@
+:18081 {
+	root * www
+	file_server
+	encode gzip
+}

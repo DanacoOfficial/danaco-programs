@@ -1,0 +1,6 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco/programy tylko do odczytu (2026-10-02)
+# cargo-packager: instalatory aplikacji Rust (deb, AppImage, NSIS, dmg) - cargo packager.
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
+export PATH="$PATH:/danaco/programy/kod/rust/cargo/bin"
+exec /danaco/programy/kod/cargo-narzedzia-p2a/program/bin/cargo-packager "$@"

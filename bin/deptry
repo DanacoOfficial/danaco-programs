@@ -1,0 +1,3 @@
+#!/bin/sh
+# deptry: brakujace i nieuzywane zaleznosci projektu Python.
+exec /danaco/programy/kod/deptry/srodowisko/bin/deptry "$@"

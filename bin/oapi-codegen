@@ -1,0 +1,4 @@
+#!/bin/sh
+# oapi-codegen: typy, klient i serwer Go z OpenAPI 3.
+export PATH=/danaco/programy/kod/go/go/bin:$PATH
+exec /danaco/programy/kod/oapi-codegen/program/oapi-codegen "$@"

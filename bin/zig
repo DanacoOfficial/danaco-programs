@@ -1,0 +1,3 @@
+#!/bin/sh
+# zig: kompilator Zig 0.16 i kompilator krzyzowy C/C++ (zig cc -target ...).
+exec /danaco/programy/kod/zig/program/zig "$@"

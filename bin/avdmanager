@@ -1,0 +1,6 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# avdmanager (Android SDK cmdline-tools): JAVA_HOME i ANDROID_SDK_ROOT takze bez /etc/environment; stan w ANDROID_USER_HOME. (2026-10-01)
+export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}" ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/danaco/programy/kod/android/sdk}" ANDROID_HOME="${ANDROID_HOME:-/danaco/programy/kod/android/sdk}"
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$DANACO_KONTO/android}"
+exec /danaco/programy/kod/android/sdk/cmdline-tools/latest/bin/avdmanager "$@"

@@ -1,0 +1,22 @@
+name: danaco-demo
+arch: amd64
+platform: linux
+version: 1.2.3
+release: 1
+section: utils
+priority: optional
+maintainer: Danaco <dnaharnowicz@danaco-group.pl>
+description: Pakiet demonstracyjny do testu nfpm.
+vendor: Danaco
+homepage: https://example.invalid
+license: MIT
+contents:
+  - src: pliki/usr/bin/danaco-demo
+    dst: /usr/bin/danaco-demo
+    file_info:
+      mode: 0755
+  - src: pliki/etc/danaco-demo/wersja.txt
+    dst: /etc/danaco-demo/wersja.txt
+    type: config
+scripts:
+  postinstall: post-install.sh

@@ -1,0 +1,7 @@
+storage:
+  storage_path: /danaco/projekty/danaco-nexus/.tmp/przeprowadzka/skille/qdrant/proby/przechowywanie
+service:
+  http_port: 16333
+  grpc_port: 16334
+  host: 127.0.0.1
+log_level: WARN

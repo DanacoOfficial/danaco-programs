@@ -1,0 +1,22 @@
+#!/bin/sh
+# Obejscie na wypadek awarii danaco-zasoby (np. nieaktualne sciezki manifestow) — jedno zapytanie po
+# wszystkich manifestach zasobow bezposrednio przez jq. Uzycie: zasoby_szukaj.sh FRAZA
+FRAZA="$1"
+for wpis in \
+  "biblioteka:/danaco/programy/zasoby/web-biblioteki/manifest.json:.pozycje" \
+  "kroj:/danaco/programy/zasoby/kroje/manifest.json:.pozycje" \
+  "grafika:/danaco/programy/zasoby/grafika/manifest.json:.pozycje" \
+  "3d:/danaco/programy/zasoby/3d/manifest.json:.pozycje" \
+  "ruch:/danaco/programy/zasoby/motion/manifest.json:.pozycje" \
+  "dzwiek:/danaco/programy/zasoby/media/manifest.json:.pozycje" \
+  "ikony:/danaco/programy/zasoby/web/ikony/manifest.json:.pozycje" \
+  "szablon:/danaco/programy/zasoby/web/kit/catalog/kolekcja.json:.templates" \
+; do
+  rodzaj="${wpis%%:*}"
+  reszta="${wpis#*:}"
+  plik="${reszta%%:*}"
+  klucz="${reszta##*:}"
+  jq -r --arg f "$FRAZA" --arg r "$rodzaj" \
+    "$klucz[]? | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.licencja // \"\")" \
+    "$plik" 2>/dev/null
+done

@@ -1,0 +1,3 @@
+#!/bin/sh
+# GPAC MP4Box: pakowanie MP4 (napisy, rozdzialy, fast start, fragmentacja), DASH i HLS.
+exec /danaco/programy/wideo/gpac/program/bin/MP4Box "$@"

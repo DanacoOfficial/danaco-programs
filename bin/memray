@@ -1,0 +1,3 @@
+#!/bin/sh
+# memray: profiler pamieci Pythona - memray run, stats, flamegraph.
+exec /danaco/programy/kod/memray/srodowisko/bin/memray "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wysyla i publikuje rozszerzenie w Chrome Web Store (wymaga klucza API Google).
+exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/chrome-webstore-upload-cli/source/cli.js "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-claimy: ryzyko prawne claimów reklamowych PL/UE z podstawą prawną (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-prawo-reklamy).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/claimy.py "$@"

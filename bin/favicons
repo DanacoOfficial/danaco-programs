@@ -1,0 +1,3 @@
+#!/bin/sh
+# favicons: ikony strony i PWA (favicon.ico, apple-touch, android, manifest, head.html) ze znaku SVG/PNG.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/grafika/favicons/program/favicons-cli.mjs "$@"

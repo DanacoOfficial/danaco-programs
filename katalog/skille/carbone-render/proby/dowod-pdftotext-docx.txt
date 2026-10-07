@@ -1,0 +1,43 @@
+Dowod przebiegu proby (przepis 5.1 w SKILL.md):
+$ carbone-render szablon.docx dane.json wynik-docx.pdf
+Zapisano wynik-docx.pdf   (real 1,364s, plik 21197 B)
+
+$ pdftotext -layout wynik-docx.pdf -
+--- rzeczywista tresc PDF ---
+Raport sprzedazy - wrzesien 2026
+Klient: Studio Przyklad Sp. z o.o., miasto: Gdansk
+
+Data raportu: 28/09/2026 (28wrzesień2026)
+
+Status klienta: Aktywny
+
+Pole spoza danych (test brakujacej wartosci): []
+
+Produkt                     Ilosc                    Cena
+Licencja Nexus - pakiet     2                        1,499.90 zł
+Start
+
+Koniec raportu.
+--- koniec tresci ---
+
+Uwaga 1 (patrz przepis 5.8 w SKILL.md): "28wrzesień2026" - brak spacji, bo znacznik uzyty w tej
+probie byl {d.data:formatD(D MMMM YYYY)} - spacje WEWNATRZ argumentu formattera Carbone usuwa.
+Poprawiona wersja (myslnik zamiast spacji, albo 3 osobne znaczniki) dziala poprawnie - patrz
+proby test-carbone-3-spacje.sh i test-carbone-4-spacje-miedzy-tagami.sh.
+
+Uwaga 2, WAZNA (patrz przepis 5.5 w SKILL.md): powyzszy wynik ma tylko JEDEN wiersz produktu
+("Licencja Nexus..."), mimo ze dane.json mial TRZY pozycje w tablicy produkty[]. To dlatego, ze
+szablon.docx uzyty w tej pierwszej probie mial tylko JEDEN wiersz tabeli ze znacznikiem [i] - a
+Carbone z pojedynczym [i] renderuje wylacznie element o indeksie 0, nie caly loop. To zostalo
+wykryte i naprawione w tej samej sesji - patrz plik test-carbone-7-petla-naprawa.sh: poprawny
+szablon potrzebuje DWOCH wierszy, drugiego ze znacznikiem [i+1], zeby Carbone rozpoznal wzorzec
+przyrostu i wyrenderowal wszystkie 3 pozycje. Zobacz dowod-pdftotext-petla-poprawiona.txt.
+
+dane.json uzyte w probie (fragment):
+{
+  "tytul": "Raport sprzedazy - wrzesien 2026",
+  "data": "2026-09-28",
+  "klient": {"nazwa": "Studio Przyklad Sp. z o.o.", "adres": {"miasto": "Gdansk"}},
+  "aktywny": true,
+  "produkty": [{"nazwa": "Licencja Nexus - pakiet Start", "ilosc": 2, "cena": 1499.9}, ...]
+}

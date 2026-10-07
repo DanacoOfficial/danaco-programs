@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-serp: title i meta description w pikselach, obcięcie, podgląd SERP (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-seo-badanie).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/serp.py "$@"

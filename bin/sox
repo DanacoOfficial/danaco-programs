@@ -1,0 +1,7 @@
+#!/bin/sh
+# sox: SoX z jednym wątkiem OpenMP domyślnie. Na 32 rdzeniach tryb wielowątkowy sox (np. efekt rate)
+# był ok. 18x wolniejszy i zużywał ~50 s CPU na minutę dźwięku (aktywne czekanie wątków).
+# Własną wartość można podać: OMP_NUM_THREADS=4 sox ...
+: "${OMP_NUM_THREADS:=1}"
+export OMP_NUM_THREADS
+exec /usr/bin/sox "$@"

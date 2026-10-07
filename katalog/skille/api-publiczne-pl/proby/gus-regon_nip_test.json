@@ -1,0 +1,21 @@
+gus-regon: brak GUS_BIR_KLUCZ/GUS_BIR_KLUCZ_PLIK - srodowisko TESTOWE GUS (dane testowe)
+[
+ {
+  "Regon": "000331501",
+  "Nip": "5261040828",
+  "StatusNip": "",
+  "Nazwa": "GŁÓWNY URZĄD STATYSTYCZNY",
+  "Wojewodztwo": "MAZOWIECKIE",
+  "Powiat": "m. st. Warszawa",
+  "Gmina": "Śródmieście",
+  "Miejscowosc": "Warszawa",
+  "KodPocztowy": "00-925",
+  "Ulica": "ul. Test-Krucza",
+  "NrNieruchomosci": "208",
+  "NrLokalu": "",
+  "Typ": "P",
+  "SilosID": "6",
+  "DataZakonczeniaDzialalnosci": "",
+  "MiejscowoscPoczty": "Warszawa"
+ }
+]

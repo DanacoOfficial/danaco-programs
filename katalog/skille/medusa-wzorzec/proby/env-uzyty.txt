@@ -1,0 +1,8 @@
+STORE_CORS=http://localhost:8000
+ADMIN_CORS=http://localhost:19000
+AUTH_CORS=http://localhost:19000
+JWT_SECRET=efdf9388f686bf46207511ccaaa68ae62fe8fea3c327319e
+COOKIE_SECRET=b4b38f4a2bfd5ebe33dab7f18ff3018ae2d3af70d07338f3
+DATABASE_URL=postgres://postgres@127.0.0.1:15433/medusa_db
+DB_NAME=medusa_db
+PORT=19000

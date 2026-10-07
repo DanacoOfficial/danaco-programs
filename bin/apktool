@@ -1,0 +1,3 @@
+#!/bin/sh
+# Apktool 3.0.3: rozpakowanie i zlozenie APK (manifest, zasoby, smali).
+exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/kod/apktool/program/apktool_3.0.3.jar "$@"

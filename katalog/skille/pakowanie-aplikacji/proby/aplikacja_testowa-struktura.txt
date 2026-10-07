@@ -1,0 +1,11 @@
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/CHANGELOG
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/.gitignore
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/LICENSE
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/pyproject.toml
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/README.md
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/src/aplikacja_testowa/app.py
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/src/aplikacja_testowa/__init__.py
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/src/aplikacja_testowa/__main__.py
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/tests/aplikacja_testowa.py
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/tests/__init__.py
+/danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/tests/test_app.py

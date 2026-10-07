@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Schema name="poi" id="poi">
+	<SimpleField name="nazwa" type="string"></SimpleField>
+	<SimpleField name="typ" type="string"></SimpleField>
+</Schema>
+<Folder><name>poi</name>
+  <Placemark id="poi.1">
+	<ExtendedData><SchemaData schemaUrl="#poi">
+		<SimpleData name="nazwa">Biuro Danaco</SimpleData>
+		<SimpleData name="typ">biuro</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>21.0122,52.2297</coordinates></Point>
+  </Placemark>
+  <Placemark id="poi.2">
+	<ExtendedData><SchemaData schemaUrl="#poi">
+		<SimpleData name="nazwa">Magazyn</SimpleData>
+		<SimpleData name="typ">magazyn</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>21.05,52.21</coordinates></Point>
+  </Placemark>
+</Folder>
+</Document></kml>

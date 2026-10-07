@@ -1,0 +1,3 @@
+#!/bin/sh
+# imgproxy: serwer obrazow na zadanie (skalowanie, smart crop, AVIF/WebP) - uruchamiany dla projektu, nie na stale.
+exec /danaco/programy/serwery/imgproxy/program/imgproxy "$@"

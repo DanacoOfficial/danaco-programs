@@ -1,0 +1,3 @@
+#!/bin/sh
+# git-cliff: dziennik zmian (CHANGELOG) z historii commitow.
+exec /danaco/programy/kod/git-cliff/program/git-cliff "$@"

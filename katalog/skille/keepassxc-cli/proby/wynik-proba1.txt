@@ -1,0 +1,37 @@
+== 1. utworzenie bazy (haslo przez stdin) ==
+Wprowadź hasło do szyfrowania bazy danych (opcjonalnie): 
+Powtarzanie hasła: 
+-rw------- 1 admin admin 1342 Sep 28 12:54 test.kdbx
+== 2. dodanie wpisu z reczne podanym haslem ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Wprowadź hasło dla nowego wpisu: 
+Pomyślnie dodano wpis Serwer testowy.
+== 3. dodanie wpisu z wygenerowanym haslem ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Pomyślnie dodano wpis Konto wygenerowane.
+== 4. listowanie wpisow ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Serwer testowy
+Konto wygenerowane
+== 5. pokazanie wpisu (bez ujawniania hasla) ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Title: Serwer testowy
+UserName: jan.kowalski
+Password: PROTECTED
+URL: https://example.com
+Notes: 
+Uuid: {cb4bc6dc-fe7c-4912-bda3-91c3861cb2c3}
+Tags: 
+== 6. pokazanie z ujawnieniem atrybutow chronionych ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+SekretneHaslo1
+== 7. generator hasel z polityka ==
+=Q-`bu^c:H?NZ>LQ~"v3YxDq
+== 8. oszacowanie zlozonosci hasla ==
+Długość 28	Entropia 134.410	Log10 40.461
+== 9. utworzenie grupy ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Pomyślnie dodano grupę Serwery.
+== 10. przeniesienie wpisu do grupy ==
+Wprowadź hasło, aby odblokować test.kdbx: 
+Nie można odnaleźć grupy ze ścieżką Serwery/Serwer testowy.

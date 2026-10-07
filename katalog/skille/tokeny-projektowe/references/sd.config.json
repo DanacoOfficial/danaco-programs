@@ -1,0 +1,2 @@
+{"source": ["tokeny.json"],
+ "platforms": {"css": {"transformGroup": "css", "buildPath": "build/", "files": [{"destination": "tokeny.css", "format": "css/variables", "options": {"outputReferences": true}}]}}}

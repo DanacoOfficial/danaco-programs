@@ -1,0 +1,24 @@
+# Domyslna receptura - lista wszystkich dostepnych
+default:
+    @just --list
+
+# Buduje projekt demonstracyjny (zalezy od czyszczenia)
+build: clean
+    @echo "Buduje wersje {{VERSION}}..."
+    @mkdir -p dist
+    @echo "zbudowano-{{VERSION}}" > dist/wynik.txt
+
+# Czysci katalog wyjsciowy
+clean:
+    @rm -rf dist
+    @echo "Wyczyszczono"
+
+# Uruchamia testy z opcjonalnym filtrem
+test filtr="":
+    @echo "Uruchamiam testy (filtr: '{{filtr}}')"
+
+# Wewnetrzna receptura pomocnicza (ukryta domyslnie na liscie)
+_pomocnicza:
+    @echo "nie powinna byc widoczna na liscie"
+
+VERSION := "1.2.3"

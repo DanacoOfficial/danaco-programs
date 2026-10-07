@@ -1,0 +1,3 @@
+#!/bin/sh
+# hurlfmt 8.0: formatowanie i eksport plikow Hurl (JSON, HTML).
+exec /danaco/programy/web/hurl/program/bin/hurlfmt "$@"

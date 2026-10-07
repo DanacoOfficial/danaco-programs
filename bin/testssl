@@ -1,0 +1,6 @@
+#!/bin/sh
+# testssl — testssl.sh 3.2 (pakiet Ubuntu 26.04) z /danaco/programy/bezpieczenstwo/testssl/program (2026-10-01).
+P=/danaco/programy/bezpieczenstwo/testssl/program
+export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TESTSSL_INSTALL_DIR="${TESTSSL_INSTALL_DIR:-$P/etc/testssl}"
+exec "$P/usr/bin/testssl" "$@"

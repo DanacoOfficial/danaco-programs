@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python srodowiska komunikacja: IMAPClient, caldav, icalendar, recurring-ical-events.
+exec /danaco/programy/serwery/python-komunikacja/srodowisko/bin/python "$@"

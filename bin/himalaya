@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nakladka: himalaya
+exec /danaco/programy/poczta/himalaya/program/himalaya "$@"

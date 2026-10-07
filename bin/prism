@@ -1,0 +1,3 @@
+#!/bin/sh
+# Prism (Stoplight): serwer atrapy (mock) i walidacja API z opisu OpenAPI.
+exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/@stoplight/prism-cli/dist/index.js "$@"

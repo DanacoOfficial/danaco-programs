@@ -1,0 +1,11 @@
+version: "2"
+sql:
+  - schema: "schema.sql"
+    queries: "query.sql"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "baza"
+        out: "baza"
+        sql_package: "database/sql"
+        emit_json_tags: true

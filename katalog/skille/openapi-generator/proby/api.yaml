@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Danaco Test API
+  version: "1.0.0"
+paths:
+  /klienci:
+    get:
+      operationId: listaKlientow
+      summary: Lista klientow
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Klient'
+components:
+  schemas:
+    Klient:
+      type: object
+      properties:
+        id:
+          type: integer
+        nazwa:
+          type: string
+        kraj:
+          type: string

@@ -1,0 +1,21 @@
+id: nexus-server-header-version
+info:
+  name: Naglowek Server ujawnia wersje
+  author: danaco
+  severity: low
+  tags: nexus,tech
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: regex
+        part: header
+        regex:
+          - "Server: NexusTestApp/[0-9.]+-dev"
+      - type: word
+        part: header
+        words:
+          - "X-Powered-By: NexusFramework"
+    matchers-condition: and

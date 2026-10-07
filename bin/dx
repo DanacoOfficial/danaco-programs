@@ -1,0 +1,6 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco/programy tylko do odczytu (2026-10-02)
+# dx: Dioxus CLI - aplikacje Rust na desktop, web i mobile (dx new, dx serve, dx bundle).
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
+export PATH="$PATH:/danaco/programy/kod/rust/cargo/bin"
+exec /danaco/programy/kod/cargo-narzedzia-p2a/program/bin/dx "$@"

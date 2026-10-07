@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fyne CLI: pakowanie aplikacji Go/Fyne.
+export PATH=/danaco/programy/kod/go/go/bin:$PATH
+exec /danaco/programy/kod/fyne/program/fyne "$@"

@@ -1,0 +1,12 @@
+#!/bin/sh
+# vsketch (vsk): generatywne szkice wektorowe w Pythonie; wsadowo: vsk save <szkic> -n 20 -s 1 (SVG do plotera i druku).
+# Danaco 02.10.2026: `vsk init` (cookiecutter) zapisywal szablony w ~/.cookiecutters, a ~ jest zamkniety do zapisu
+# -> konfiguracja cookiecutter w pamieci podrecznej konta (XDG_CACHE_HOME, w razie braku TMPDIR).
+if [ -z "$COOKIECUTTER_CONFIG" ]; then
+  K="${XDG_CACHE_HOME:-$TMPDIR}/cookiecutter"
+  if [ -n "${XDG_CACHE_HOME:-$TMPDIR}" ] && mkdir -p "$K/szablony" "$K/powtorki" 2>/dev/null; then
+    printf 'cookiecutters_dir: "%s/szablony/"\nreplay_dir: "%s/powtorki/"\n' "$K" "$K" > "$K/config.yaml"
+    export COOKIECUTTER_CONFIG="$K/config.yaml"
+  fi
+fi
+exec /danaco/programy/grafika/vsketch/srodowisko/bin/vsk "$@"

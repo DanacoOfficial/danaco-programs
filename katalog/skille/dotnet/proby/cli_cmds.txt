@@ -1,0 +1,7 @@
+break Program.cs:10
+run
+print netto
+print brutto
+print stawkaVat
+continue
+quit

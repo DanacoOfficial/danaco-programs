@@ -1,0 +1,3 @@
+#!/bin/sh
+# copy-konkurencja: rozbiór tekstów stron konkurencji i porównanie słownictwa (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-seo-badanie).
+exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/konkurencja.py "$@"

@@ -1,0 +1,8 @@
+#!/bin/sh
+# BlenderProc z wlasnym Blenderem 4.2.1 (jedyna wersja obslugiwana przez BlenderProc 2.8) w /danaco/programy/3d/blenderproc/blender.
+# Dodatkowe pakiety pip do Pythona Blendera instaluje tylko administrator (katalog tylko do odczytu).
+D=/danaco/programy/3d/blenderproc
+case "$1" in
+  run|quickstart|debug|pip) C="$1"; shift; exec "$D/srodowisko/bin/blenderproc" "$C" --blender-install-path "$D/blender" "$@" ;;
+esac
+exec "$D/srodowisko/bin/blenderproc" "$@"

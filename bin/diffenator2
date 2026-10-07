@@ -1,0 +1,4 @@
+#!/bin/sh
+# diffenator2: porownanie dwoch wersji kroju (glify, kerning, metryki, tabele) - raport HTML.
+export PATH="/danaco/programy/grafika/kroje-python/srodowisko/bin:$PATH"
+exec /danaco/programy/grafika/kroje-python/srodowisko/bin/diffenator2 "$@"

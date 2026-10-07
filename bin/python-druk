@@ -1,0 +1,5 @@
+#!/bin/sh
+# Uruchamiacz srodowiska python-druk. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
+# Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
+# bazowy interpreter bez pakietow srodowiska.
+exec /danaco/programy/grafika/python-druk/srodowisko/bin/python "$@"

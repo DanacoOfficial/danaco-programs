@@ -1,0 +1,88 @@
+Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/bazelisk/.
+
+=== WERSJA I PRZYPINANIE (.bazelversion) ===
+$ bazelisk version
+Bazelisk version: v1.29.0
+Starting local Bazel server (9.2.0) and connecting to it...
+Build label: 9.2.0
+$ echo "9.2.0" > .bazelversion    # przypina KONKRETNA wersje Bazela dla tego projektu
+$ bazelisk version -> ta sama wersja 9.2.0, bez ponownego "Starting local Bazel server" (juz dziala)
+
+=== KRYTYCZNA PUŁAPKA POTWIERDZONA TESTEM: sh_binary/sh_test NIE SĄ WBUDOWANE W BAZEL 9.x ===
+Pierwsza proba BUILD.bazel z golym "sh_test(...)"/"sh_binary(...)" (bez load):
+$ bazelisk build //:powitanie
+ERROR: BUILD.bazel:7:1: name 'sh_test' is not defined (did you mean 'cc_test'?)
+ERROR: BUILD.bazel:17:1: name 'sh_binary' is not defined (did you mean 'cc_binary'?)
+-> W nowszym Bazelu (Bzlmod/MODULE.bazel, wersja 9.x) reguly powloki NIE SA juz wbudowane naitywnie -
+zostaly wydzielone do zewnetrznego modulu "rules_shell". Wiele starszych tutoriali/przykladow zaklada
+ze sh_binary/sh_test sa dostepne od razu - to NIEAKTUALNE dla tej wersji.
+
+NAPRAWA POTWIERDZONA:
+MODULE.bazel:
+  module(name = "nexus_demo", version = "1.0")
+  bazel_dep(name = "rules_shell", version = "0.5.0")
+BUILD.bazel (dopisac na gorze):
+  load("@rules_shell//shell:sh_test.bzl", "sh_test")
+  load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+$ bazelisk build //:powitanie    # (genrule, NIE uzywa rules_shell wprost)
+WARNING: For repository 'rules_shell', the root module requires module version rules_shell@0.5.0,
+  but got rules_shell@0.6.1 in the resolved dependency graph. Please update the version in your
+  MODULE.bazel or set --check_direct_dependencies=off
+Target //:powitanie up-to-date: bazel-bin/powitanie.txt
+$ cat bazel-bin/powitanie.txt -> Czesc_z_Bazela_Nexus
+CIEKAWOSTKA: nawet target NIEUZYWAJACY rules_shell (genrule) wywolal rozwiazanie/pobranie CALEGO
+grafu zaleznosci MODULE.bazel (w tym rules_shell) - Bazel rozwiazuje caly graf modulow na starcie,
+nie tylko zaleznosci faktycznie uzywanych przez cel budowania.
+
+$ bazelisk build //:aplikacja    # PIERWSZY raz uzywajacy sh_binary z rules_shell
+Analyzing: target //:aplikacja (74 packages loaded, 430 targets configured)   <- 74 PAKIETY!
+Target //:aplikacja up-to-date: bazel-bin/aplikacja
+(74 pakiety zaladowane dla jednego prostego sh_binary - typowy koszt pierwszego kontaktu z
+zewnetrznym modulem w ekosystemie Bzlmod, nawet dla banalnej funkcjonalnosci)
+
+=== POZOSTAŁE PRZEPISY ===
+$ bazelisk run //:aplikacja -- arg1 arg2
+Aplikacja Nexus dziala, argumenty: arg1 arg2
+
+$ bazelisk test //:test_ok //:test_zly
+FAIL: //:test_zly (Exit 1) (...testlogs/test_zly/test.log)
+//:test_ok   PASSED in 0.0s
+//:test_zly  FAILED in 0.0s
+Executed 2 out of 2 tests: 1 test passes and 1 fails locally.
+PRAWDZIWY KOD WYJSCIA: 3  (NIE 1! Bazel uzywa 3 specyficznie dla "budowa OK, ale sa niezaliczone
+  testy" - odrozniajac to od kodu 1 = blad samej budowy/parsowania, potwierdzony w przepisie z
+  target nieistniejacym ponizej)
+
+$ bazelisk query "//..."
+//:aplikacja
+//:powitanie
+//:test_ok
+//:test_zly
+
+$ bazelisk info workspace -> /home/.../skille-proby/bazelisk (katalog projektu)
+$ bazelisk info bazel-bin -> /danaco/cache/.../execroot/_main/bazel-out/k8-fastbuild/bin
+  (symlink "bazel-bin" w katalogu projektu wskazuje na TEN rzeczywisty katalog w cache - "bazel-bin"
+  to nie prawdziwy katalog, tylko dowiazanie do sandboxa budowania)
+
+$ bazelisk build "//..."   # wszystkie 4 cele naraz
+Found 4 targets... Build completed successfully, 1 total action (reszta z cache - "action cache hit")
+
+$ bazelisk build //:nieistniejacy
+ERROR: no such target '//:nieistniejacy': target 'nieistniejacy' not declared...
+PRAWDZIWY KOD WYJSCIA: 1   (kontrast z kodem 3 dla "testy nie przeszly" powyzej)
+
+$ echo "99.99.99" > .bazelversion  # wersja Bazela ktora NIE ISTNIEJE
+$ bazelisk version
+Downloading https://releases.bazel.build/99.99.99/release/bazel-99.99.99-linux-x86_64...
+could not download Bazel: failed to download bazel: not found
+KOD WYJSCIA: 1
+(POTWIERDZA: bazelisk FAKTYCZNIE probuje pobrac wskazana w .bazelversion wersje przez siec, gdy nie
+jest jeszcze w lokalnym cache - to jego GLOWNA funkcja, "przypnij projekt do konkretnej wersji Bazela
+i pobierz ja automatycznie w razie potrzeby". Siec dziala przez posrednika jak kazdy inny ruch HTTPS.)
+
+$ bazelisk shutdown        # zatrzymuje lokalny serwer Bazela dla tego katalogu
+$ bazelisk clean           # usuwa artefakty budowania
+Starting local Bazel server (9.2.0) and connecting to it...   (shutdown+clean wymaga ponownego startu
+  serwera, zeby wykonac samo polecenie clean)
+$ ls bazel-bin -> No such file or directory (symlink poprawnie usuniety przez clean)

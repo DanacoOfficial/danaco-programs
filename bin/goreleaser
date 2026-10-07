@@ -1,0 +1,4 @@
+#!/bin/sh
+# goreleaser: wydania programow Go - archiwa, sumy, deb/rpm, changelog (goreleaser release --snapshot).
+export PATH="/danaco/programy/kod/go/go/bin:$PATH"
+exec /danaco/programy/kod/goreleaser/program/goreleaser "$@"

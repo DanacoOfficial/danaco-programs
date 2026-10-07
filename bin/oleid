@@ -1,0 +1,3 @@
+#!/bin/sh
+# oleid (oletools): analiza dokumentow Office/RTF pod katem makr i zlosliwych obiektow.
+exec /danaco/programy/bezpieczenstwo/oletools/srodowisko/bin/oleid "$@"

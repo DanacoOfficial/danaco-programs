@@ -1,0 +1,4 @@
+#!/bin/sh
+# Python srodowiska tlumacz: Argos Translate (offline pl<->en), modele w modele/dokumenty/argos-translate.
+export ARGOS_PACKAGES_DIR="${ARGOS_PACKAGES_DIR:-/danaco/programy/modele/dokumenty/argos-translate}" ARGOS_DEVICE_TYPE="${ARGOS_DEVICE_TYPE:-cpu}" ARGOS_CHUNK_TYPE="${ARGOS_CHUNK_TYPE:-MINISBD}"
+exec /danaco/programy/tresci/python-tlumacz/srodowisko/bin/python "$@"

@@ -1,0 +1,6 @@
+#!/bin/sh
+# LuaLS: serwer jezyka Lua. Dzienniki i metadane w pamieci podrecznej uzytkownika (katalog programu tylko do odczytu).
+C="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server"
+case " $* " in *" --logpath"*) L="" ;; *) L="--logpath=$C/log" ;; esac
+case " $* " in *" --metapath"*) M="" ;; *) M="--metapath=$C/meta" ;; esac
+exec /danaco/programy/kod/lua-language-server/program/bin/lua-language-server $L $M "$@"

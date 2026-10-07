@@ -1,0 +1,19 @@
+#!/bin/sh
+# EuroLLM-22B-Instruct-2512 (GGUF Q4_K_M) przez llama.cpp na CPU: jedno polecenie -> odpowiedz na stdout.
+# Wielojezyczny model UE (Apache-2.0), mocny w tlumaczeniu na polski; dlugi kontekst.
+#   eurollm "Przetlumacz na polski: ..." [opcje llama-completion, np. --temp 0.3 -n 800]
+# Zmienne: EUROLLM_SYSTEM (prompt systemowy), EUROLLM_WATKI (16), EUROLLM_TOKENY (512),
+#          EUROLLM_KONTEKST (8192), EUROLLM_LOG=1 (dziennik llama.cpp na stderr).
+M=/danaco/programy/modele/tekst/eurollm-22b-instruct-gguf/EuroLLM-22B-Instruct-2512-Q4_K_M.gguf
+L=/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+Q="$1"; shift
+SYS="${EUROLLM_SYSTEM:-Jestes precyzyjnym, wielojezycznym asystentem. Tlumaczysz i piszesz naturalna, poprawna polszczyzna. Zwracasz wylacznie wynik, bez komentarzy.}"
+PROMPT=$(printf '<|im_start|>system\n%s<|im_end|>\n<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n' "$SYS" "$Q")
+if [ -n "$EUROLLM_LOG" ]; then
+  exec "$L" -m "$M" -t "${EUROLLM_WATKI:-16}" -c "${EUROLLM_KONTEKST:-8192}" -n "${EUROLLM_TOKENY:-512}" --temp 0.2 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null
+fi
+exec "$L" -m "$M" -t "${EUROLLM_WATKI:-16}" -c "${EUROLLM_KONTEKST:-8192}" -n "${EUROLLM_TOKENY:-512}" --temp 0.2 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null 2>/dev/null

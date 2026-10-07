@@ -1,0 +1,4 @@
+#!/bin/sh
+# Typograf (typograf-cli): polskie reguly typografii - twarde spacje po krotkich slowach, cudzyslowy „”, wielokropek.
+for N in /danaco/programy/kod/node /danaco/programy/kod/node; do [ -x "$N/bin/node" ] && break; done
+exec "$N/bin/node" "$N/lib/node_modules/typograf-cli/bin/cli.mjs" "$@"

@@ -1,0 +1,9 @@
+id: ts-console-log
+valid:
+  - "logger.info('start')"
+  - "// console.log('w komentarzu')"
+  - "const s = 'console.log(x)'"
+  - "try { f() } catch (e) { console.log(e) }"
+invalid:
+  - "console.log('debug', x)"
+  - "function f() { console.log() }"

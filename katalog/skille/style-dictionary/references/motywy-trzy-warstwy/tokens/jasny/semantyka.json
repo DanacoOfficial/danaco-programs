@@ -1,0 +1,4 @@
+{ "tlo":   { "strona": { "$value": "{kolor.szary.50}" } },
+  "tekst": { "glowny": { "$value": "{kolor.szary.900}" } },
+  "akcent":{ "$value": "{kolor.iris.700}" },
+  "przycisk": { "tlo": { "$value": "{akcent}" }, "odstep": { "$value": "{odstep.4}" } } }

@@ -1,0 +1,6 @@
+{
+	admin localhost:12019
+}
+:18086 {
+	respond "dziala"
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# ace: kontrola dostepnosci EPUB (Ace by DAISY) - raport HTML/JSON.
+export PATH="/danaco/programy/kod/node/bin:$PATH"
+export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
+exec /danaco/programy/dokumenty/ace-daisy/srodowisko/bin/ace "$@"

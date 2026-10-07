@@ -1,0 +1,3 @@
+#!/bin/sh
+# qr-marka: kod QR w stylu marki (ksztalt punktow, kolory, gradient, logo w srodku) -> SVG albo PNG (qr-code-styling).
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/biblioteki-generatywne/program/qr-marka.mjs "$@"

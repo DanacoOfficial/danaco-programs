@@ -1,0 +1,26 @@
+id	znaki SKILL.md	znaki razem	liczba przetestowanych przepisow	uwagi
+kompresja-obrazu-maksymalna	26889	26889	14	obejmuje tez mozjpeg-jpegtran i zopfli (towarzyszace binaria tej samej rodziny co polecenia rejestru)
+narzedzia-krojow-pisma	28339	28339	13	-
+generatory-i-kontrola-ikon-svg	26146	31071	12	poprawiono po uwadze koordynatora: dodano 5 przepisow (capacitor-assets x2 pelny sukces android+pwa, svg-sprite --stack i --css, oslllo-svg-fixer trace-resolution, fantasticon prefiks/tag), bylo 7 przepisow/20296+4925 znakow
+narzedzia-systemu-projektowego-web	21837	21837	13	-
+dodatki-graficzne-systemowe	24141	24141	14	-
+analiza-tresci-i-stron-www	20827	20827	15	-
+generatory-grafiki-web-marketingowej	21072	21072	14	-
+modele-obrazu-specjalistyczne	20794	20794	14	-
+narzedzia-jezykowe-pl	20239	20239	13	-
+serwery-obrazow-i-ikon	20627	20627	15	-
+duckdb	20007	20007	20	CLI dedykowany; python-dane/python-wiedza dokumentuja biblioteke Pythona (import duckdb), nie ten CLI
+pa11y-ci-uzupelnienie	-	-	5	scalony z pa11y (uzupelnienie w _uzupelnienia/pa11y.md, koryguje nieaktualne stwierdzenie o braku pa11y-ci w rejestrze)
+appimage-budowanie	20227	20227	13	-
+radicale	20124	20124	16	-
+processing-java	20085	20085	12	-
+wideo-metryki-i-pakowanie	20025	20025	15	-
+sitespeed.io	16983	21595	12	-
+biblioteki-npm-do-osadzenia	20910	20910	12	-
+api-publiczne-pl	20836	20836	18	-
+serwery-mcp-tworcze	38388	38388	24	-
+klienci-zewnetrznych-api-obrazu	24708	24708	22	platne wywolania (claid/firefly/magnific/openai-obraz/replicate) celowo nie wykonane - koszt na koncie klienta; testowano tylko argparse i odrzucenie bez klucza (env -u), zgodnie z ZLECENIE-2 pkt 10
+ksef	20322	20322	17	-
+platnosci-pl-biblioteki	20667	20667	14	-
+codeql	21076	21076	12	-
+dss-webapp	22601	22601	12	-

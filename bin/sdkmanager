@@ -1,0 +1,41 @@
+#!/bin/sh
+. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco/programy/bin/.warstwa-zapisu.sh  # katalog cieniowy Android SDK (programy tylko do odczytu, 2026-10-02)
+# sdkmanager (Android SDK cmdline-tools): JAVA_HOME i ANDROID_SDK_ROOT takze bez /etc/environment; stan w ANDROID_USER_HOME. (2026-10-01)
+# sdkmanager to dzis nakladka na Android CLI (cmdline-tools/latest/bin/android sdk), ktore przy kazdym wywolaniu,
+# takze --list_installed, otwiera do zapisu <sdk>/.sdk/lock i odswieza indeks repozytorium w <sdk>/.sdk.
+# SDK w programach jest tylko do odczytu, wiec Android CLI dostaje katalog cieniowy konta
+# ($DANACO_KONTO/android-sdk-cien: wlasne .sdk, .temp i .knownPackages, reszta to dowiazania do SDK).
+# --sdk_root wskazujacy SDK programow tez trafia do katalogu cieniowego; inny --sdk_root (wlasne SDK) bez zmian.
+# Instalacja skladnikow SDK: root, przy instalacji programu (sudo z --sdk_root=/danaco/programy/kod/android/sdk).
+export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}" ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/danaco/programy/kod/android/sdk}" ANDROID_HOME="${ANDROID_HOME:-/danaco/programy/kod/android/sdk}"
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$DANACO_KONTO/android}"
+S=/danaco/programy/kod/android/sdk
+N="$S/cmdline-tools/latest/bin/sdkmanager"
+[ -w "$S" ] && exec "$N" "$@"
+C=$(android_sdk_cien "$S") || exit 1
+WLASNY=0
+n=$#
+while [ "$n" -gt 0 ]; do
+  a=$1
+  shift
+  n=$((n - 1))
+  case "$a" in
+    --sdk_root=*)
+      WLASNY=1
+      case "${a#--sdk_root=}" in "$S"|"$S/") a="--sdk_root=$C" ;; esac ;;
+    --sdk_root)
+      WLASNY=1
+      if [ "$n" -gt 0 ]; then
+        v=$1
+        shift
+        n=$((n - 1))
+        case "$v" in "$S"|"$S/") v=$C ;; esac
+        set -- "$@" "$a" "$v"
+        continue
+      fi ;;
+  esac
+  set -- "$@" "$a"
+done
+[ "$WLASNY" = 1 ] || set -- "--sdk_root=$C" "$@"
+exec "$N" "$@"

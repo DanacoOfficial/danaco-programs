@@ -1,0 +1,3 @@
+#!/bin/sh
+# yake: slowa i frazy kluczowe z tekstu bez modelu (statystycznie), takze po polsku (-l pl).
+exec /danaco/programy/tresci/yake/srodowisko/bin/yake "$@"

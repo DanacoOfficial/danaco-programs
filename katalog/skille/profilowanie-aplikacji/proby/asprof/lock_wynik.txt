@@ -1,0 +1,14 @@
+--- Execution profile ---
+Total samples       : 75378
+
+--- 5584490572 ns (100.00%), 75378 samples
+  [ 0] java.lang.Object
+  [ 1] Zamek.inkrementuj
+  [ 2] Zamek.lambda$main$0
+  [ 3] Zamek$$Lambda.0x00007f0cbc000a08.run
+  [ 4] java.lang.Thread.runWith
+  [ 5] java.lang.Thread.run
+
+          ns  percent  samples  top
+  ----------  -------  -------  ---
+  5584490572  100.00%    75378  java.lang.Object

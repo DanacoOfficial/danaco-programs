@@ -1,0 +1,3 @@
+#!/bin/sh
+# checkdmarc: kontrola SPF, DMARC, MX, STARTTLS i BIMI domeny.
+exec /danaco/programy/bezpieczenstwo/checkdmarc/srodowisko/bin/checkdmarc "$@"

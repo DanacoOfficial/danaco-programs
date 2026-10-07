@@ -1,0 +1,3 @@
+#!/bin/sh
+# Granian: szybki serwer WSGI/ASGI w Rust (srodowisko python-web).
+exec /danaco/programy/web/python-web/srodowisko/bin/granian "$@"

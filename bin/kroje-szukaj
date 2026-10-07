@@ -1,0 +1,3 @@
+#!/bin/sh
+# kroje-szukaj: wyszukiwanie w indeksie krojow (Google Fonts, Fontshare, Velvetyne, Fontsource, GUST...) z filtrem polskich znakow.
+exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/zasoby/kroje/program/kroje_szukaj.py "$@"

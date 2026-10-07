@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15/pagecontent.xsd">
+    <Metadata>
+        <Creator>kraken 7.1.1</Creator>
+        <Created>2026-09-28T13:25:31.260811+00:00</Created>
+        <LastChange>2026-09-28T13:25:31.260811+00:00</LastChange>
+    </Metadata>
+    <Page imageFilename="jeden-wiersz.png" imageWidth="700" imageHeight="110">
+        <TextRegion id="_f1e016d0-d8d4-4d65-9445-1d6629362e58" custom="type {type:text;}">
+<Coords points="129,43 130,44 129,44 129,43 129,43"/>        </TextRegion>
+        <TextRegion id="_16b06d61-8e35-4d62-951d-a37ec4822f2c" custom="type {type:text;}">
+<Coords points="130,45 132,45 131,51 130,48 129,50 129,49 129,46 130,45"/>        </TextRegion>
+        <TextRegion id="_9264d17b-a6c1-4b19-af8b-fffcb926bc5a" custom="type {type:text;}">
+<Coords points="131,44 132,44 132,44 131,44 131,44"/>        </TextRegion>
+        <TextRegion id="_f990bff4-9cf1-4f5e-a799-dd62bbdb42bb" custom="type {type:text;}">
+<Coords points="131,43 132,43 132,43 131,43 131,43"/>        </TextRegion>
+        <TextRegion id="_790e4a72-e93d-4009-93c2-7451f5c30416" custom="type {type:text;}">
+<Coords points="132,44 132,44 132,44 132,44 132,44"/>        </TextRegion>
+        <TextRegion id="_2136339c-9

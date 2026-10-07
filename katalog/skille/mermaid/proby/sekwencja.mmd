@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant U as Użytkownik
+    participant A as Agent AI
+    participant S as Serwer
+    U->>A: polecenie w czacie
+    A->>S: run_program(ffmpeg,...)
+    S-->>A: wynik (kod 0, plik)
+    A-->>U: podsumowanie + plik

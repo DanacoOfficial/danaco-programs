@@ -1,0 +1,8 @@
+#!/bin/sh
+# figma-mcp: serwer MCP (stdio) Figma Context - uklad, style i komponenty z pliku Figma klienta dla modelu. Klucz: FIGMA_API_KEY.
+# Zmiana 2026-10-01 (weryfikacja katalogu): klucz przekazywany zmienna srodowiska (nie argumentem widocznym w `ps`),
+# telemetria Framelink wylaczona (--no-telemetry, FRAMELINK_TELEMETRY=off).
+K="${FIGMA_API_KEY:-$(cat /etc/danaco/klucze/figma 2>/dev/null)}"
+if [ -z "$K" ]; then echo "Brak klucza Figma: ustaw FIGMA_API_KEY albo zapisz token w /etc/danaco/klucze/figma (prawa 640). Token: Figma > Settings > Security > Personal access tokens." >&2; exit 1; fi
+export FIGMA_API_KEY="$K" FRAMELINK_TELEMETRY=off
+exec /danaco/programy/kod/node/bin/node /danaco/programy/web/figma-mcp/program/node_modules/figma-developer-mcp/dist/bin.js --stdio --no-telemetry "$@"

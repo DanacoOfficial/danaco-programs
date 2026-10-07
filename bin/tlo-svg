@@ -1,0 +1,4 @@
+#!/bin/sh
+# tlo-svg: generator tel SVG/PNG (fale, warstwy, szczyty, blob, bloby, siatka gradientowa, rozmyte) - zasoby/web/wzory/tlo-svg
+TU=$(dirname "$(readlink -f "$0")")
+exec /danaco/programy/kod/node/bin/node "$TU/../zasoby/web/wzory/tlo-svg/tlo-svg.mjs" "$@"

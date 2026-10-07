@@ -1,0 +1,47 @@
+[
+  {
+    "nazwa_firmy": "Parafiniuk Sp. z o.o.",
+    "nip": "5864106884",
+    "regon": "435022588",
+    "adres": "pl. Witosa 61\n77-387 Gliwice",
+    "email": "piotrowiakadrianna@szymonik.com",
+    "telefon": "600 469 747",
+    "osoba_kontaktowa": "Norbert Majnusz"
+  },
+  {
+    "nazwa_firmy": "Gabinety Deptuch-Szczubełek i syn s.c.",
+    "nip": "8348950684",
+    "regon": "558978653",
+    "adres": "pl. Bolesława Krzywoustego 74\n22-343 Wejherowo",
+    "email": "ezwiazek@fundacja.pl",
+    "telefon": "503 915 053",
+    "osoba_kontaktowa": "Ewelina Frącz"
+  },
+  {
+    "nazwa_firmy": "Naumiuk Sp. z o.o. Sp.k.",
+    "nip": "6853872285",
+    "regon": "576700270",
+    "adres": "aleja Gołębia 46/60\n14-633 Kielce",
+    "email": "dawid16@czulak.pl",
+    "telefon": "538 605 470",
+    "osoba_kontaktowa": "pani Malwina Buśko"
+  },
+  {
+    "nazwa_firmy": "Związek-Kudela Sp. z o.o.",
+    "nip": "9672531085",
+    "regon": "498424659",
+    "adres": "al. Gałczyńskiego 29\n50-443 Toruń",
+    "email": "agnieszkadacko@lys.pl",
+    "telefon": "786 028 588",
+    "osoba_kontaktowa": "Cyprian Sass"
+  },
+  {
+    "nazwa_firmy": "Hnat Sp.k.",
+    "nip": "5423951484",
+    "regon": "313546082",
+    "adres": "ulica Jana 34\n73-237 Olsztyn",
+    "email": "karol58@spoldzielnia.com",
+    "telefon": "+48 32 776 04 97",
+    "osoba_kontaktowa": "pani Adrianna Łokietek"
+  }
+]

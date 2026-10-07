@@ -1,0 +1,38 @@
+[
+      {
+          "script_name": "olevba",
+          "version": "0.60.2",
+          "python_version": [
+              3,
+              13,
+              15
+          ],
+          "url": "http://decalage.info/python/oletools",
+          "type": "MetaInformation"
+      }
+,     {"msg": "For now, VBA stomping cannot be detected for files in memory", "level": "WARNING", "type": "msg"}
+,     {
+          "container": null,
+          "file": "sample_with_vba.ppt",
+          "json_conversion_successful": true,
+          "analysis": [
+              {
+                  "type": "AutoExec",
+                  "keyword": "Action_Click",
+                  "description": "Runs when the file is opened and ActiveX objects trigger events"
+              }
+          ],
+          "code_deobfuscated": null,
+          "do_deobfuscate": false,
+          "show_pcode": false,
+          "type": "PPT",
+          "macros": [
+              {
+                  "vba_filename": "Module1.bas",
+                  "subfilename": null,
+                  "ole_stream": "VBA/Module1",
+                  "code": "Sub Action_Click()\n  MsgBox \"The action button clicked!\"\nEnd Sub"
+              }
+          ]
+      }
+]

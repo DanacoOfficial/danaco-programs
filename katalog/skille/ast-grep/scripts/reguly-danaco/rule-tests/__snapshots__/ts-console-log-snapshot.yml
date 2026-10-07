@@ -1,0 +1,14 @@
+id: ts-console-log
+snapshots:
+  console.log('debug', x):
+    labels:
+    - source: console.log('debug', x)
+      style: primary
+      start: 0
+      end: 23
+  function f() { console.log() }:
+    labels:
+    - source: console.log()
+      style: primary
+      start: 15
+      end: 28

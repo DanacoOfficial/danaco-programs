@@ -1,0 +1,4 @@
+#!/bin/sh
+# Vercel CLI: wdrozenia i podglad projektow na Vercel (wymaga tokenu).
+export VERCEL_TELEMETRY_DISABLED=1
+exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/vercel/dist/vc.js "$@"

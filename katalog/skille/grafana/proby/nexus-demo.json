@@ -1,0 +1,24 @@
+{
+  "uid": "nexus-demo-1",
+  "title": "Nexus - demo TestData",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Losowy ruch (random walk)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "grafana-testdata-datasource", "uid": "testdata_nexus"},
+      "targets": [{"scenarioId": "random_walk", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Wartosc chwilowa",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "grafana-testdata-datasource", "uid": "testdata_nexus"},
+      "targets": [{"scenarioId": "random_walk", "refId": "A"}]
+    }
+  ]
+}
