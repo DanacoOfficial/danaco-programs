@@ -1,0 +1,10 @@
+{
+  "skill": "qpdf",
+  "danaco-id": "danaco-id-0444",
+  "program": "qpdf",
+  "plik": "assets/dane-faktury.json",
+  "faktura": "FV/1/2026",
+  "kwota": 123.45,
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `qpdf` · danaco-id-0444 · plik `assets/dane-faktury.json`"
+}

@@ -1,375 +1,484 @@
 ---
 name: qpdf
-description: "qpdf 12.3.2 na serwerze Danaco: przekształcenia struktury PDF bez utraty jakości, czyli łączenie i wybór stron, podział, obrót, przeplatanie skanów dwustronnych, znak wodny i papier firmowy (overlay, underlay), szyfrowanie AES-256 z uprawnieniami i zdejmowanie haseł, naprawa uszkodzonych plików, linearyzacja, załączniki, JSON. Zawiera zawężony profil AppArmor (tylko pliki .pdf, .qdf i .json w /danaco/uzytkownik/admin/tmp, /tmp i wybranych katalogach Nexus), hasła przez stdin, kody 0/2/3 i pikepdf jako obejście. Sięgaj, gdy pada: połącz PDF, wytnij strony, hasło na PDF, zdejmij hasło, napraw PDF, znak wodny w PDF, qpdf."
+description: "qpdf 12.3.2 przekształca strukturę PDF bez zmiany treści i bez utraty jakości: łączenie i wybór stron (--pages), podział, obrót, przeplatanie skanów dwustronnych, znak wodny i papier firmowy (overlay, underlay), szyfrowanie AES-256 z uprawnieniami i zdejmowanie haseł, naprawa uszkodzonych plików, kontrola (--check), linearyzacja do szybkiego podglądu w WWW, załączniki, zrzut struktury do JSON. Sięgaj po ten skill przy zleceniach: połącz PDF, wytnij strony, hasło na PDF, zdejmij hasło, napraw PDF, znak wodny w PDF, linearyzacja. Stemple i walidacja strict to pdfcpu, formularze FDF to pdftk, impozycja to pdfimpose. Profil AppArmor ogranicza qpdf do plików .pdf, .qdf i .json w wybranych katalogach."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qpdf: Apache-2.0"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0444
+  program: qpdf
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "12.3.2"
 ---
 
-# qpdf 12.3.2 — struktura PDF bez zmiany treści: łączenie, strony, szyfrowanie, naprawa
+# qpdf
 
-qpdf przekształca **strukturę** pliku PDF: strony, obiekty, strumienie, szyfrowanie, linearyzację i
-załączniki. Treści nie renderuje ani nie rysuje, więc nic nie traci na jakości. Łączy i dzieli pliki,
-wybiera i obraca strony, nakłada znak wodny z innego PDF (overlay i underlay), przeplata strony ze
-skanów dwustronnych, zakłada i zdejmuje hasła, naprawia uszkodzone tablice odsyłaczy, linearyzuje pliki
-dla przeglądarek i zrzuca strukturę do JSON.
+Skill programu `qpdf`: struktura PDF bez zmiany treści. Ten plik jest rdzeniem i mapą paczki; szczegóły
+tematyczne leżą w plikach `references/`, `scripts/` i `assets/`, opisanych w sekcji „Pliki paczki”.
 
-Wszystkie wyniki w tym skillu sprawdzono 29.09.2026 na serwerze Danaco (host `danaco-nexus`)
-w `$TMPDIR/rozb/qp`. Pliki testowe:
+## 1. Do czego służy `qpdf`
 
-- `wejscie.pdf`: 1 strona, 11 818 B;
-- `enfuse.pdf`: 137 stron, 1 432 715 B, skopiowany z `/usr/share/doc/enfuse`.
+`qpdf` przekształca strukturę pliku PDF: strony, obiekty, strumienie, szyfrowanie, linearyzację i załączniki.
+Treści nie renderuje ani nie rysuje, więc nic nie traci na jakości.
 
-## Do czego służy i kiedy sięgać
+Co robi `qpdf`:
 
-- łączenie dokumentów i wybór stron (umowa i załączniki, oferta z okładką) bez utraty jakości;
-- dzielenie dużego PDF na części albo strony, obracanie stron, przeplatanie stron z dwóch skanów;
-- znak wodny „WZÓR” albo papier firmowy z osobnego PDF (`--overlay`, `--underlay`);
-- hasło na PDF dla klienta, zdjęcie hasła albo ograniczeń (drukowania, kopiowania);
-- naprawa uszkodzonego pliku („file is damaged”) i kontrola spójności przed wysłaniem do drukarni;
-- linearyzacja dużych PDF osadzanych na stronie WWW;
-- załączniki w PDF (np. dane faktury w JSON) i zrzut struktury do JSON.
+- łączy dokumenty i wybiera strony (umowa i załączniki, oferta z okładką),
+- dzieli duży PDF na części i obraca strony,
+- przeplata strony ze skanów dwustronnych,
+- nakłada znak wodny lub papier firmowy z osobnego PDF,
+- zakłada i zdejmuje hasła, ustawia uprawnienia (AES-256),
+- naprawia uszkodzone tablice odsyłaczy i sprawdza spójność (`--check`),
+- linearyzuje pliki dla przeglądarek,
+- dodaje załączniki (na przykład dane faktury w JSON),
+- zrzuca strukturę do JSON.
 
-### Kiedy nie używać i czym zastąpić
+Czego `qpdf` nie robi:
 
-| Potrzeba | Narzędzie | Różnica wobec qpdf |
-|---|---|---|
-| zmniejszenie PDF ze zdjęciami | `gs -dPDFSETTINGS=/ebook` (skill `gs`) | gs koduje obrazy od nowa: 1 432 715 → 835 638 B (−42%) w 1,45 s; qpdf bezstratnie tylko −0,5% (przepis 11) |
-| tekst, obrazy, podgląd strony | `pdftotext`, `pdfimages`, `pdftoppm`, `pdfinfo`, `pdffonts` (Poppler), `mutool` | qpdf nie renderuje |
-| zmiana treści strony, pisanie po PDF | `mutool`, `weasyprint`, `python-druk` (pikepdf, reportlab) | qpdf układa gotowe strony, ale nic na nich nie rysuje |
-| logika w Pythonie, pliki spoza katalogów AppArmor | `python-druk`: pikepdf 10.13.0 na libqpdf 12.3.2 | ta sama biblioteka, ale bez profilu AppArmor programu `qpdf` (przepis 16) |
-| tworzenie PDF od zera | `tectonic`, `typst`, `pandoc`, `rsvg-convert -f pdf` | qpdf nie składa dokumentów z tekstu |
+- nie renderuje stron i nie wyciąga tekstu (to `pdftotext`, `pdftoppm`, `mutool`),
+- nie zmienia treści strony ani nie pisze po PDF (to `mutool`, `weasyprint`, `python-druk`),
+- nie zmniejsza plików ze zdjęciami tak jak `gs` (przekodowuje obrazy tylko `gs`),
+- nie tworzy PDF od zera z tekstu (to `typst`, `tectonic`, `pandoc`).
 
-## Instalacja i ścieżki na serwerze
+## 2. Kiedy użyć `qpdf`, a kiedy innego programu
+
+| Zadanie | Wybór |
+|---|---|
+| naprawa uszkodzonego PDF | `qpdf` |
+| hasło na PDF albo jego zdjęcie | `qpdf --encrypt`, `--decrypt` |
+| połącz pliki PDF bez utraty jakości | `qpdf --empty --pages` |
+| linearyzacja do szybkiego otwierania w przeglądarce | `qpdf --linearize` |
+| zmniejszenie PDF ze zdjęciami | `gs -dPDFSETTINGS=/ebook` |
+| stemple, znaki wodne i walidacja strict | `pdfcpu` |
+| wypełnianie formularzy FDF | `pdftk` |
+| impozycja | `pdfimpose` |
+| tekst, obrazy, podgląd strony | `pdftotext`, `pdfimages`, `pdftoppm`, `pdfinfo` |
+| logika w Pythonie, pliki spoza katalogów AppArmor | `python-druk` (pikepdf) |
+
+## 3. Instalacja i ścieżki
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/usr/bin/qpdf` (pakiet systemowy), w standardowym PATH |
-| Wersja | `qpdf --version` → `qpdf version 12.3.2`; licencja w `qpdf --copyright` |
-| Rejestr | `/danaco/programy/katalog/rejestr/dokumenty.json`, status „dziala”, wywołanie `qpdf --empty --pages umowa.pdf zalacznik.pdf -- razem.pdf` |
-| Pomoc | `qpdf --help`, `qpdf --help=all`, `qpdf --help=--opcja`, `qpdf --help=exit-status` |
-| **Profil AppArmor** | `/etc/apparmor.d/qpdf` i uzupełnienie serwera `/etc/apparmor.d/local/qpdf` („zawężone po weryfikacji systemu”, 28.09.2026) |
+| polecenie | `qpdf` |
+| ścieżka | `/danaco/programy/bin/qpdf` (`/usr/bin/qpdf`, pakiet systemowy) |
+| wersja | `qpdf --version` zwraca 12.3.2 |
+| licencja | `qpdf --copyright`: Apache-2.0 |
+| dziedzina w rejestrze | dokumenty |
+| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| pomoc | `qpdf --help`, `--help=all`, `--help=--opcja`, `--help=exit-status` |
+| powiązane programy | `pdfcpu`, `pdftk`, `pdfimpose`, `verapdf` |
 
-### AppArmor: gdzie qpdf może czytać i pisać
+Gdzie działa:
 
-Program `qpdf` ma własny profil AppArmor, niezależny od uprawnień plików. Dozwolone są **tylko pliki
-z rozszerzeniem `.pdf`, `.qdf` i `.json` (dowolna wielkość liter)** oraz pliki tymczasowe
-`~qpdf-temp#` i `~qpdf-orig#`, i to tylko w tych miejscach:
+- na `danaco-nexus` polecenie `qpdf` uruchamiasz po nazwie,
+- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
-- `$TMPDIR` kont: `/danaco/cache/konta/*/tmp/**` (plik musi należeć do konta);
-- `/tmp/**`, `/var/tmp/**`, `/mnt/**`, `/media/**` oraz niekropkowane ścieżki w `$HOME`;
-- wybrane katalogi aplikacji Nexus (`/danaco/nexus/aplikacja/*/uzytkownicy/{pliki,strony,kod,chmura}`,
-  `…/dane/{praca,cache,pobieranie,tmp,files,work,agent,strony}`, `/danaco/nexus/{repozytorium/.tmp,skille-robocze}`).
+### Profil AppArmor
 
-Jawnie zabronione są konfiguracje, profile Claude i sekrety (`audit deny`). Sprawdzone:
+`qpdf` ma własny profil AppArmor, niezależny od uprawnień plików. Dozwolone są tylko pliki z rozszerzeniem
+`.pdf`, `.qdf` i `.json` oraz pliki tymczasowe `~qpdf-temp#` i `~qpdf-orig#`, w `$TMPDIR` kont
+(`/danaco/cache/konta/*/tmp/`), w `/tmp`, `/var/tmp`, `/mnt`, `/media`, w niekropkowanych ścieżkach `$HOME` i w
+wybranych katalogach aplikacji Nexus. `Permission denied` przy poprawnych uprawnieniach oznacza AppArmor:
+skopiuj plik do `$TMPDIR` pod nazwą z `.pdf`. Pełny opis: `references/apparmor-i-pliki-robocze.md`.
 
-| Plik | Wynik |
-|---|---|
-| `$TMPDIR/rozb/qp/enfuse.pdf` | działa |
-| `/danaco/programy/katalog/skille/qpdf/proby/wejscie.pdf` | `qpdf: open …: Permission denied` |
-| `/danaco/cache/konta/admin/qp-test/wejscie.pdf` (poza `tmp`) | `Permission denied`, kod 2 |
-| `$TMPDIR/…/bez-rozszerzenia` | `Permission denied` |
-| `$TMPDIR/…/ukryty.PDF` | działa (wielkość liter nie ma znaczenia) |
-| `haslo.txt` dla `--password-file` | `Permission denied` (przepis 7) |
+## 4. Składnia i opcje
 
-**`Permission denied` przy poprawnych uprawnieniach oznacza AppArmor.** Skopiuj plik do `$TMPDIR` pod
-nazwą z `.pdf`, przetwórz go, a wynik przenieś dalej. Możesz też użyć pikepdf (przepis 16).
-Wcześniejsza wersja skilla podawała, że dozwolone jest całe `/danaco/**`. Po zawężeniu profilu to już
-nieaktualne.
-
-## Pliki tymczasowe
-
-- Zwykłe polecenie `qpdf we.pdf wy.pdf` nie tworzy plików tymczasowych.
-- `--replace-input` zapisuje wynik w miejscu wejścia przez plik pośredni `~qpdf-temp#`, na który profil
-  pozwala. Po udanej operacji nie zostały żadne pozostałości (przepis 12).
-- Pracuj w `$TMPDIR=/danaco/cache/konta/$USER/tmp`. Z powodu AppArmor to najprostsze miejsce, choć
-  `systemd-tmpfiles` czyści je po 2 dniach, więc wyniki przenoś od razu do projektu.
-
-## Przegląd opcji
+```bash
+qpdf [opcje] wejscie.pdf [wyjscie.pdf]
+qpdf --empty --pages umowa.pdf zalacznik.pdf -- razem.pdf
+```
 
 | Grupa | Opcje |
 |---|---|
-| Kontrola | `--check`, `--show-npages`, `--show-pages`, `--show-encryption`, `--requires-password`, `--is-encrypted`, `--show-object=N`, `--json[=2]`, `--json-key=…` |
-| Strony | `--empty --pages PLIK [ZAKRES] … --` (także `--file=`/`--range=`), zakresy `1-3,7,9-z`, `r1` (od końca), `:odd`, `:even`; `--collate[=n]`; `--split-pages[=N] wy-%d.pdf`; `--rotate=[+\|-]kąt[:zakres]` |
-| Nakładanie | `--overlay PLIK [--from=] [--to=] [--repeat=] --`, `--underlay … --` |
-| Szyfrowanie | `--encrypt --user-password=… --owner-password=… --bits=256 [--print=none\|low\|full] [--extract=n] [--modify=none\|…] --` (też stara składnia pozycyjna `--encrypt U O 256 --`); `--decrypt`, `--password=`, `--password-file=PLIK\|-`, `--copy-encryption`, `--remove-restrictions` |
-| Rozmiar i struktura | `--object-streams=generate\|preserve\|disable`, `--compress-streams=y`, `--recompress-flate`, `--compression-level=9`, `--linearize`, `--qdf`, `--normalize-content`, `--remove-unreferenced-resources`, `--flatten-annotations` |
-| Załączniki | `--add-attachment PLIK [--description=] [--mimetype=] --`, `--list-attachments`, `--show-attachment=KLUCZ`, `--remove-attachment`, `--copy-attachments-from` |
-| Metadane i wersja | `--set-page-labels`, `--min-version`, `--force-version`, `--creationdate`, `--moddate` |
-| Zapis | `--replace-input`, `--warning-exit-0`, `--job-json-file=zadanie.json` (całe zadanie w JSON) |
+| kontrola | `--check`, `--show-npages`, `--show-pages`, `--show-encryption`, `--requires-password`, `--json`, `--json-key=` |
+| strony | `--empty --pages PLIK [ZAKRES] ... --`, `--collate`, `--split-pages[=N]`, `--rotate=[+\|-]kąt[:zakres]` |
+| nakładanie | `--overlay PLIK --`, `--underlay PLIK --`, `--repeat=`, `--from=`, `--to=` |
+| szyfrowanie | `--encrypt ... --`, `--decrypt`, `--password=`, `--password-file=PLIK\|-`, `--bits=256`, `--print=`, `--extract=`, `--modify=` |
+| rozmiar i struktura | `--object-streams=`, `--recompress-flate`, `--compression-level=9`, `--linearize`, `--qdf` |
+| załączniki | `--add-attachment`, `--list-attachments`, `--show-attachment=` |
+| zapis | `--replace-input`, `--warning-exit-0`, `--job-json-file=` |
 
-### Kody wyjścia (z `qpdf --help=exit-status`, sprawdzone)
+Kody wyjścia: 0 brak błędów i ostrzeżeń, 2 błędy (pliku wynikowego nie ma), 3 ostrzeżenia przy udanym zapisie
+(na przykład naprawa uszkodzonej tablicy xref). Strony i nakładki: `references/strony-nakladki-i-podzial.md`.
+Szyfrowanie, naprawa i rozmiar: `references/szyfrowanie-naprawa-i-rozmiar.md`.
 
-| Kod | Znaczenie | Przykład |
-|---|---|---|
-| 0 | brak błędów i ostrzeżeń | `--check` poprawnego pliku |
-| 2 | błędy, pliku wynikowego nie ma | brak dostępu (AppArmor), złe hasło, nienaprawialny plik |
-| 3 | ostrzeżenia, ale wynik powstał | naprawa uszkodzonej tablicy xref |
+## 5. Zasady działania
 
-`--warning-exit-0` zamienia 3 na 0. `--requires-password` zwraca 0, gdy plik ma hasło użytkownika, 2,
-gdy nie jest zaszyfrowany, i 3, gdy ma tylko hasło właściciela.
+1. Przy `--pages` podaj `--empty` albo plik bazowy i zakończ listę znakiem `--`; inaczej metadane i formularze
+   bierze pierwszy plik.
+2. Kod wyjścia 3 oznacza ostrzeżenia przy udanym zapisie: w skryptach sprawdź komunikat, nie traktuj go jak
+   błędu (albo `--warning-exit-0`).
+3. Hasło podawaj przez `--password-file=-` ze standardowego wejścia, nie przez `--password=`: trafia do historii
+   powłoki i listy procesów.
+4. Ochrona dokumentu wymaga hasła użytkownika; samo hasło właściciela otwiera każdy i qpdf zdejmuje ograniczenia.
+5. Pracuj w `$TMPDIR` z plikami `.pdf` (AppArmor) i wyniki przenoś do projektu od razu.
+6. Przy zmniejszaniu: najpierw `gs`, potem `qpdf` (linearyzacja, szyfrowanie); odwrotnie `gs` zdejmie oba.
+7. `qpdf --check` sprawdza strukturę, nie wygląd: stronę obejrzyj przez `pdftoppm`.
 
-## Przepisy krok po kroku
+## 6. Przepisy
 
-Na początku: `cd $TMPDIR/…` i pliki `.pdf` skopiowane tutaj (sekcja AppArmor).
+Wszystkie przepisy uruchamiaj w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej paczki. Plik
+`assets/wejscie.pdf` ma 1 stronę (11 818 B); `assets/dane-faktury.json` zawiera dane faktury.
 
-### 1. Kontrola pliku od klienta
+### Przepis 1: wersja programu
 
-```bash
-qpdf --check wejscie.pdf; echo "kod=$?"
+```bash przepis
+qpdf --version
+# oczekiwane: qpdf version 12.3
 ```
 
-Wynik: `PDF Version: 1.5`, `File is not encrypted`, `File is not linearized`, `No syntax or stream
-encoding errors found; the file may still contain errors that qpdf cannot detect` i `kod=0`. qpdf
-sprawdza strukturę, a nie wygląd. Stronę obejrzyj przez `pdftoppm -r 40 -png`.
+### Przepis 2: kontrola pliku
 
-### 2. Łączenie i wybór stron
-
-```bash
-qpdf --empty --pages enfuse.pdf 1-3,z wejscie.pdf -- wybor.pdf                     # 5 stron, 0,04 s
-qpdf --empty --pages --file=enfuse.pdf --range=5-6 --file=wejscie.pdf -- wybor2.pdf # 3 strony
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --check wejscie.pdf; echo kod=$?
+# oczekiwane: No syntax or stream encoding errors found
+# oczekiwane: kod=0
 ```
 
-Kolejność argumentów wyznacza kolejność stron, `z` oznacza ostatnią stronę, a brak zakresu oznacza cały
-plik. Nowa składnia `--file=`/`--range=` jest czytelniejsza w skryptach. Zakresy przyjmują też `r1`
-(ostatnia), `r3-r1` (trzy ostatnie) oraz `:odd` i `:even`.
+### Przepis 3: łączenie i wybór stron
 
-### 3. Znak wodny albo papier firmowy z innego PDF
-
-```bash
-rsvg-convert -f pdf -o znak.pdf znak.svg                 # A4, półprzezroczysty napis „WZÓR” obrócony o −45°
-qpdf enfuse.pdf --overlay znak.pdf --repeat=1 -- ze-znakiem.pdf    # 137 stron w 0,11 s
-qpdf list.pdf --underlay papier-firmowy.pdf -- na-papierze.pdf
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --empty --pages wejscie.pdf wejscie.pdf -- razem.pdf
+echo strony=$(qpdf --show-npages razem.pdf)
+qpdf --empty --pages razem.pdf 1 -- pierwsza.pdf
+echo wybrana=$(qpdf --show-npages pierwsza.pdf)
+# oczekiwane: strony=2
+# oczekiwane: wybrana=1
 ```
 
-Podgląd strony 2 (`pdftoppm -f 2 -l 2 -r 40`) pokazał czerwony, półprzezroczysty napis „WZÓR” w poprzek
-tekstu. `--repeat=1` powtarza stronę 1 nakładki na wszystkich stronach. `--from`/`--to` wybierają strony
-docelowe. `--overlay` kładzie nakładkę nad treścią, a `--underlay` pod nią (papier firmowy, tło).
-Nakładka jest wektorowa, więc rozmiar rośnie nieznacznie.
+### Przepis 4: podział na strony
 
-### 4. Skany dwustronne: przeplatanie stron
-
-```bash
-qpdf --empty --pages enfuse.pdf 1-10:odd -- nieparzyste.pdf
-qpdf --empty --pages enfuse.pdf 1-10:even -- parzyste.pdf
-qpdf --empty --collate --pages nieparzyste.pdf parzyste.pdf -- przeplecione.pdf     # 10 stron
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --empty --pages wejscie.pdf wejscie.pdf -- razem.pdf
+qpdf --split-pages razem.pdf cz-%d.pdf
+find . -maxdepth 1 -name 'cz-*.pdf' | wc -l
+# oczekiwane: 2
 ```
 
-Strona 2 wyniku zgadzała się z oryginalną stroną 2 (`pdftotext`). Przy skanerze, który daje przody
-i tyły w odwrotnej kolejności, podaj drugi plik odwrócony: `parzyste.pdf z-1`.
+### Przepis 5: hasło AES-256 i podanie hasła przez stdin
 
-### 5. Podział dużego pliku
-
-```bash
-mkdir -p czesci && qpdf --split-pages=50 enfuse.pdf czesci/enfuse-%d.pdf
-```
-
-W 0,10 s powstały `enfuse-001-050.pdf`, `enfuse-051-100.pdf` i `enfuse-101-137.pdf`. `%d` zastępowany
-jest zakresem stron. Z `--split-pages` bez liczby każda strona trafia do osobnego pliku, co przydaje
-się przy wysyłce pojedynczych dokumentów.
-
-### 6. Obrót stron i zrzut struktury do JSON
-
-```bash
-qpdf --rotate=+90:1-2 wybor.pdf obrocone.pdf
-qpdf --json --json-key=pages obrocone.pdf | jq -c '[.pages[] | .object] | .[0:3]'    # ["3 0 R","4 0 R","5 0 R"]
-qpdf --show-object=3 obrocone.pdf | grep -o '/Rotate [0-9]*'                         # /Rotate 90
-```
-
-`--rotate` ustawia atrybut `/Rotate`, więc treść nie jest przeliczana i nic nie traci. JSON (format 2)
-pozwala skryptom zbadać strony, obiekty i szyfrowanie bez parsowania PDF samodzielnie.
-
-### 7. Hasło dla klienta: szyfrowanie AES-256 z uprawnieniami
-
-```bash
-qpdf --encrypt --user-password=klient1 --owner-password=wlasciciel9 --bits=256 \
-  --print=none --extract=n --modify=none -- wejscie.pdf szyfr.pdf
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --encrypt --user-password=klient1 --owner-password=wlasciciel9 --bits=256 --print=none -- wejscie.pdf szyfr.pdf
 qpdf --show-encryption --password=klient1 szyfr.pdf
-printf '%s\n' "$HASLO" | qpdf --password-file=- --decrypt szyfr.pdf odszyfrowany.pdf
+qpdf --check szyfr.pdf 2>&1 | grep -o 'invalid password'
+printf 'klient1\n' | qpdf --password-file=- --decrypt szyfr.pdf odszyfrowany.pdf
+echo odszyfrowany=$(qpdf --show-npages odszyfrowany.pdf)
+# oczekiwane: R = 6
+# oczekiwane: invalid password
+# oczekiwane: odszyfrowany=1
 ```
 
-`--show-encryption` pokazał `R = 6` (AES-256), `print high resolution: not allowed`, `extract for any
-purpose: not allowed` i `modify other: not allowed`. `--password-file=haslo.txt` skończył się `Permission
-denied`, bo profil AppArmor nie pozwala czytać `.txt`. **Podawaj hasło przez stdin (`--password-file=-`)**.
-Nie jest wtedy widoczne w `ps` ani w historii powłoki. `--check szyfr.pdf` bez hasła daje `invalid
-password` i kod 2.
+### Przepis 6: samo hasło właściciela nie chroni
 
-### 8. Ograniczenia bez hasła użytkownika to nie zabezpieczenie
-
-```bash
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
 qpdf --encrypt --owner-password=tylkowlasciciel --bits=256 --print=none -- wejscie.pdf ograniczony.pdf
-qpdf --requires-password ograniczony.pdf; echo "kod=$?"       # 3: otwiera się bez hasła
-qpdf --decrypt ograniczony.pdf wolny.pdf                       # kod 0, bez żadnego hasła
-qpdf --show-encryption wolny.pdf                               # File is not encrypted
+qpdf --requires-password ograniczony.pdf; echo kod=$?
+qpdf --decrypt ograniczony.pdf wolny.pdf
+qpdf --show-encryption wolny.pdf
+# oczekiwane: kod=3
+# oczekiwane: File is not encrypted
 ```
 
-PDF z samym hasłem właściciela otwiera każdy, a qpdf zdejmuje ograniczenia bez hasła. Jeśli dokument
-ma być naprawdę chroniony, ustaw hasło użytkownika. `--remove-restrictions` dotyczy ograniczeń podpisanych
-dokumentów, a nie szyfrowania: na tym pliku szyfrowanie zostało (`R = 6`).
+### Przepis 7: linearyzacja
 
-### 9. Naprawa uszkodzonej tablicy odsyłaczy
-
-```bash
-qpdf --check zle-xref.pdf; echo "kod=$?"          # WARNING: … file is damaged, xref not found; kod=3
-qpdf zle-xref.pdf naprawiony.pdf; echo "kod=$?"    # te same ostrzeżenia, kod=3, plik powstaje
-qpdf --check naprawiony.pdf; echo "kod=$?"          # bez błędów, kod=0, 137 stron
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --linearize wejscie.pdf lin.pdf
+qpdf --check lin.pdf | grep 'File is linearized'
+# oczekiwane: File is linearized
 ```
 
-Plik z zepsutym wskaźnikiem `startxref` qpdf odbudował („Attempting to reconstruct cross-reference
-table”). Plik ucięty w połowie, bez słownika trailer, **nie dał się naprawić**: `unable to find trailer
-dictionary while recovering damaged file`, kod 2 i brak wyniku. Wtedy poproś o ponowne przesłanie
-pliku. W skryptach kod 3 oznacza „naprawione z ostrzeżeniami” (albo `--warning-exit-0`).
+### Przepis 8: obrót i postać QDF
 
-### 10. Linearyzacja dla stron WWW
-
-```bash
-qpdf --linearize enfuse.pdf enfuse-lin.pdf          # 0,10 s; 1 432 715 → 1 466 092 B
-qpdf --check enfuse-lin.pdf | grep linearized        # File is linearized
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+qpdf --rotate=+90:1 wejscie.pdf obr.pdf
+qpdf --qdf --object-streams=disable obr.pdf qdf.pdf
+grep -a -o '/Rotate [0-9]*' qdf.pdf
+grep -a -q '%QDF-1.0' qdf.pdf && echo qdf-ok
+# oczekiwane: /Rotate 90
+# oczekiwane: qdf-ok
 ```
 
-Plik urósł o 2,3% (wcześniej `wejscie.pdf`: 11 818 → 12 957 B), ale przeglądarka pokazuje pierwszą
-stronę, zanim pobierze resztę. Ma to sens przy dużych PDF podlinkowanych na stronie.
+### Przepis 9: załącznik JSON
 
-### 11. Rozmiar: qpdf bezstratnie a gs stratnie
-
-```bash
-qpdf --object-streams=generate --recompress-flate --compression-level=9 enfuse.pdf maly.pdf   # 0,15 s
-gs -q -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o gs-ebook.pdf enfuse.pdf                          # 1,45 s
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf $SKILL_DIR/assets/dane-faktury.json .
+qpdf wejscie.pdf --add-attachment dane-faktury.json --description="Dane faktury" --mimetype=application/json -- z-zalacznikiem.pdf
+qpdf --list-attachments z-zalacznikiem.pdf
+qpdf --show-attachment=dane-faktury.json z-zalacznikiem.pdf
+# oczekiwane: dane-faktury.json
+# oczekiwane: FV/1/2026
 ```
 
-qpdf zmniejszył plik z 1 432 715 do 1 424 845 B (−0,5%) bez zmiany treści. gs dał 835 638 B (−42%), bo
-przekodował obrazy. Gdy liczy się waga pliku, użyj gs, a qpdf na końcu do `--linearize` i kontroli.
-Na małych, już zwięzłych plikach object streams potrafią plik lekko powiększyć (poprzednio 11 818 →
-11 926 B).
+### Przepis 10: znak wodny z osobnego PDF
 
-### 12. Zmiana w miejscu i załączniki
-
-```bash
-qpdf --linearize --replace-input zamiana.pdf                    # kod 0, bez plików pośrednich
-qpdf faktura.pdf --add-attachment dane.json --description="Dane faktury" --mimetype=application/json -- z-zalacznikiem.pdf
-qpdf --list-attachments z-zalacznikiem.pdf                      # dane.json -> 33,0
-qpdf --show-attachment=dane.json z-zalacznikiem.pdf             # {"faktura":"FV/1/2026","kwota":123.45}
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+cat > znak.svg <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="595" height="842" viewBox="0 0 595 842">
+  <text x="100" y="500" font-size="96" fill="red" fill-opacity="0.3" transform="rotate(-45 300 421)">WZÓR</text>
+</svg>
+EOF
+rsvg-convert -f pdf -o znak.pdf znak.svg
+qpdf wejscie.pdf --overlay znak.pdf --repeat=1 -- ze-znakiem.pdf
+qpdf --check ze-znakiem.pdf > /dev/null && echo znak-nalozony
+# oczekiwane: znak-nalozony
 ```
 
-Załącznik JSON w PDF pozwala przekazać dane maszynowe razem z dokumentem dla człowieka (np. fakturę).
-Plik załącznika też musi mieć rozszerzenie dozwolone przez AppArmor (`.json`, `.pdf`), inaczej qpdf go
-nie przeczyta.
+### Przepis 11: scalanie katalogu z kontrolą liczby stron
 
-### 13. Postać QDF do ręcznej diagnozy
-
-```bash
-qpdf --qdf --object-streams=disable wejscie.pdf qdf.pdf
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
+mkdir scal
+cp wejscie.pdf scal/01-a.pdf
+cp wejscie.pdf scal/02-b.pdf
+cp wejscie.pdf scal/03-c.pdf
+bash $SKILL_DIR/scripts/scal-katalog.sh scal razem.pdf
+# oczekiwane: razem.pdf: 3 plików, 3 stron
 ```
 
-Poprzednio: 11 818 → 20 608 B. Każdy obiekt jest czytelny jako tekst (`%QDF-1.0`), więc można go
-przeglądać `grep`-em (np. `/ColorSpace`, `/Rotate`, `/Font`). Służy wyłącznie do diagnozy, nie do
-wysyłki.
+### Przepis 12: pikepdf na tym samym silniku
 
-### 14. Strony w liczbach dla skryptu
-
-```bash
-qpdf --show-npages enfuse.pdf                                  # 137
-qpdf --show-pages wejscie.pdf                                   # page 1: 3 0 R, content 8 0 R
-qpdf --json --json-key=pages enfuse.pdf | jq '.pages | length'   # 137
-```
-
-Przydaje się do kontroli przed wysyłką, np. „czy scalony dokument ma sumę stron wejściowych”.
-
-### 15. Zadanie opisane w JSON
-
-```bash
-qpdf --job-json-help > wzor-zadania.json       # schemat
-qpdf --job-json-file=zadanie.json
-```
-
-Całe polecenie (wejście, strony, szyfrowanie, wyjście) można zapisać w pliku `.json` i trzymać w repozytorium
-jako powtarzalny przepis. Plik zadania musi mieć rozszerzenie `.json` i leżeć w katalogu dozwolonym
-przez AppArmor.
-
-### 16. Pliki poza katalogami AppArmor: pikepdf
-
-```bash
+```bash przepis
+cp $SKILL_DIR/assets/wejscie.pdf .
 python-druk -c "
 import pikepdf
-pdf = pikepdf.open('/danaco/programy/katalog/skille/qpdf/proby/wejscie.pdf')
-print(pikepdf.__version__, pikepdf.__libqpdf_version__, len(pdf.pages))"
+pdf = pikepdf.open('wejscie.pdf')
+print(pikepdf.__libqpdf_version__, len(pdf.pages))"
+# oczekiwane: 12.3.2 1
 ```
 
-Wynik: `10.13.0.post1 12.3.2 1`, czyli plik, którego `qpdf` nie mógł otworzyć (`Permission denied`),
-pikepdf odczytał bez problemu. Profil AppArmor dotyczy programu `/usr/bin/qpdf`, a nie biblioteki
-w procesie Pythona. Operacje są te same, bo to ten sam silnik: `pdf.pages.extend`, `pdf.save(...,
-linearize=True)`, `pikepdf.Encryption(...)`. Obowiązują jednak zwykłe prawa plików.
+### Przepis 13: rozmiar po rekompresji
 
-### 17. Scalanie katalogu z kontrolą liczby stron
-
-```bash
-#!/bin/bash
-# scal.sh KATALOG WYNIK.pdf — łączy *.pdf z katalogu w kolejności nazw i sprawdza sumę stron
-set -euo pipefail
-kat=$1 wynik=$2
-mapfile -t pliki < <(find "$kat" -maxdepth 1 -name '*.pdf' | sort)
-suma=0
-for f in "${pliki[@]}"; do suma=$((suma + $(qpdf --show-npages "$f"))); done
-qpdf --empty --pages "${pliki[@]}" -- "$wynik"
-qpdf --check "$wynik" >/dev/null
-[ "$(qpdf --show-npages "$wynik")" -eq "$suma" ] || { echo "zła liczba stron" >&2; exit 1; }
-echo "$wynik: ${#pliki[@]} plików, $suma stron"
+```bash przepis-bez-uruchomienia
+# powód: wynik zależy od zawartości dużego pliku PDF ze zdjęciami (pomiar na pliku 1,4 MB: tylko 0,5 procent)
+qpdf --object-streams=generate --recompress-flate --compression-level=9 duzy.pdf maly.pdf
 ```
 
-`./scal.sh scal razem.pdf` połączył trzy części `enfuse` i `wejscie.pdf` w 0,31 s i wypisał
-`razem.pdf: 4 plików, 138 stron`. `shellcheck` nie zgłosił uwag. Kolejność wyznacza `sort` nazw, więc
-numeruj pliki z zerami wiodącymi (`01-`, `02-`). Skrypt przerywa pracę, gdy suma stron się nie zgadza
-albo `--check` wykryje błąd.
-
-## Integracja z innymi programami serwera
-
-- **rsvg-convert, typst, tectonic:** tworzenie nakładek, okładek i stron do scalenia (przepis 3).
-- **gs:** zmniejszanie (przepis 11), CMYK dla drukarni. **Kolejność:** najpierw gs, potem qpdf
-  (`--linearize`, szyfrowanie). Odwrotnie gs zdejmie szyfrowanie i linearyzację.
-- **pdftoppm, pdftotext, pdfinfo, pdffonts:** kontrola wizualna i treści po każdej operacji.
-- **python-druk (pikepdf):** logika w Pythonie i pliki poza profilem AppArmor (przepis 16).
-- **jq:** raporty z `--json`.
-
-## Wydajność
-
-- Operacje strukturalne są bardzo szybkie: wybór stron 0,04 s, overlay na 137 stronach 0,11 s, podział
-  0,10 s, linearyzacja 0,10 s, rekompresja 0,15 s (plik 1,4 MB).
-- Czas rośnie z liczbą obiektów, a nie z liczbą pikseli. Nawet duże skany przetwarza się w sekundach,
-  bo obrazów qpdf nie dekoduje (chyba że `--recompress-flate` lub `--decode-level`).
-- `nice` nie jest potrzebne.
-
-## Typowe błędy
+## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `open …: Permission denied` przy dobrych prawach | profil AppArmor (katalog albo rozszerzenie) | kopia do `$TMPDIR` z `.pdf`; pikepdf |
-| `--password-file=haslo.txt`: Permission denied | AppArmor nie czyta `.txt` | `--password-file=-` ze stdin |
-| `invalid password`, kod 2 | plik zaszyfrowany, brak albo złe hasło | `--password=` / `--password-file=-` |
-| `unable to find trailer dictionary …`, kod 2 | plik ucięty, nienaprawialny | nowa kopia pliku |
-| kod 3 i `file is damaged` | naprawa z ostrzeżeniami, wynik jest | sprawdź wynik `--check` (0) i wizualnie |
-| plik po `--linearize` większy | struktura pomocnicza | to normalne |
-| plik po `--object-streams=generate` większy | mały plik, narzut strumieni | porównuj rozmiary; do zdjęć gs |
-| „zabezpieczony” PDF otwiera się bez hasła | tylko hasło właściciela | ustaw hasło użytkownika (przepis 8) |
+| `open ...: Permission denied` przy dobrych prawach | profil AppArmor | kopia do `$TMPDIR` z `.pdf`; `pikepdf` |
+| `--password-file=haslo.txt`: Permission denied | AppArmor nie czyta `.txt` | `--password-file=-` |
+| `invalid password`, kod 2 | brak albo złe hasło | `--password=` lub `--password-file=-` |
+| `unable to find trailer dictionary`, kod 2 | plik ucięty | nowa kopia |
+| kod 3 i `file is damaged` | naprawa z ostrzeżeniami | `--check` (0) i podgląd wizualny |
+| „zabezpieczony” PDF otwiera się bez hasła | tylko hasło właściciela | hasło użytkownika |
 | znak wodny tylko na pierwszej stronie | brak `--repeat=1` | `--overlay znak.pdf --repeat=1 --` |
-| brak `--` po liście stron albo opcjach nakładki | parser traktuje dalszy ciąg jako strony | zamykaj `--pages … --`, `--overlay … --`, `--encrypt … --` |
+| brak `--` po liście stron | parser traktuje dalszy ciąg jako strony | zamykaj `--pages ... --` |
+| plik po `--linearize` większy | struktura pomocnicza | to normalne |
+| metadane z pierwszego pliku | brak `--empty` | `--empty --pages ...` |
 
-## Checklista
+## 8. Weryfikacja wyniku
 
-- [ ] Pliki `.pdf` w `$TMPDIR` (AppArmor), a wyniki przeniesione do projektu po sprawdzeniu.
-- [ ] `qpdf --check` przed i po operacji, liczba stron zgodna z oczekiwaniem, podgląd przez `pdftoppm`.
-- [ ] Hasła przez `--password-file=-`, nigdy w wierszu poleceń, a ochrona dokumentu przez hasło
-  użytkownika.
-- [ ] Przy zmniejszaniu: najpierw gs, potem qpdf (linearyzacja, szyfrowanie).
-- [ ] Skrypty obsługują kody 0, 2 i 3 zgodnie z `--help=exit-status`.
+1. `qpdf --check wynik.pdf` zwraca kod 0 (albo 3 po naprawie z ostrzeżeniami).
+2. Liczba stron zgodna z oczekiwaniem: `qpdf --show-npages`.
+3. Podgląd wizualny: `pdftoppm -r 40 -png -f 1 -l 1 wynik.pdf podglad`.
+4. Szyfrowanie: `qpdf --show-encryption --password=... wynik.pdf` (`R = 6`).
+5. Linearyzacja: `qpdf --check wynik.pdf` zawiera „File is linearized”.
+6. Wynik przeniesiony z `$TMPDIR` do projektu przed upływem dwóch dni.
 
-## Ścieżka nauki
+## 9. Scenariusze zleceń
 
-1. **Podstawy:** `--check`, `--show-npages`, `--empty --pages`, zakresy (przepisy 1–2, 14).
-2. **Układ dokumentu:** overlay i underlay, collate, split, rotate (przepisy 3–6).
-3. **Bezpieczeństwo:** szyfrowanie, uprawnienia, hasło przez stdin, słabość samych ograniczeń
-   (przepisy 7–8).
-4. **Naprawa i optymalizacja:** odbudowa xref, linearyzacja, rekompresja a gs, QDF (przepisy 9–11, 13).
-5. **Automatyzacja:** `--replace-input`, załączniki, JSON, zadania `--job-json-file`, pikepdf, skrypt
-   scalający z kontrolą (przepisy 12, 15–17). Dokumentacja: `https://qpdf.readthedocs.io`.
+### Scenariusz A: połączenie umowy z załącznikami
 
-## Licencja
+1. Skopiuj pliki do `$TMPDIR`.
+2. `qpdf --empty --pages umowa.pdf zalacznik1.pdf zalacznik2.pdf -- razem.pdf`.
+3. Sprawdź liczbę stron i `--check`.
 
-qpdf jest wydany na licencji **Apache-2.0** (`qpdf --copyright`), a pikepdf na MPL-2.0. Użycie komercyjne
-jest wolne, a przetwarzane dokumenty niczego nie dziedziczą.
+### Scenariusz B: PDF z hasłem dla klienta
+
+1. `qpdf --encrypt --user-password=... --owner-password=... --bits=256 -- we.pdf wy.pdf`.
+2. Hasła przekaż osobnym kanałem; w skryptach hasło ze zmiennej przez stdin.
+3. `--show-encryption` potwierdza `R = 6`.
+
+### Scenariusz C: naprawa uszkodzonego PDF
+
+1. `qpdf --check plik.pdf`.
+2. `qpdf plik.pdf naprawiony.pdf` (kod 3 oznacza naprawę z ostrzeżeniami).
+3. `qpdf --check naprawiony.pdf` i podgląd.
+
+### Scenariusz D: znak wodny na wszystkich stronach
+
+1. Przygotuj `znak.pdf` (na przykład z SVG programem `rsvg-convert`).
+2. `qpdf plik.pdf --overlay znak.pdf --repeat=1 -- wynik.pdf`.
+
+### Scenariusz E: PDF na stronę WWW
+
+1. `qpdf --linearize plik.pdf plik-lin.pdf`.
+2. Sprawdź „File is linearized”.
+
+## 10. Lista kontrolna
+
+- [ ] pliki `.pdf` w `$TMPDIR`,
+- [ ] `--check` przed i po operacji,
+- [ ] liczba stron zgodna,
+- [ ] hasła przez stdin,
+- [ ] ochrona dokumentu przez hasło użytkownika,
+- [ ] skrypty obsługują kody 0, 2 i 3.
+
+## 11. Słownik pojęć
+
+| Pojęcie | Znaczenie |
+|---|---|
+| xref | tablica odsyłaczy do obiektów PDF |
+| linearyzacja | układ pliku pozwalający pokazać pierwszą stronę przed pobraniem reszty |
+| overlay, underlay | nakładka nad treścią i pod treścią |
+| hasło użytkownika | hasło wymagane do otwarcia dokumentu |
+| hasło właściciela | hasło do zmiany uprawnień |
+| QDF | postać pliku czytelna jako tekst, do diagnozy |
+| AppArmor | mechanizm ograniczający pliki dostępne dla programu |
+
+## 12. Mapa: cel i polecenie
+
+| Cel | Polecenie |
+|---|---|
+| kontrola | `qpdf --check plik.pdf` |
+| liczba stron | `qpdf --show-npages plik.pdf` |
+| połączenie | `qpdf --empty --pages a.pdf b.pdf -- wynik.pdf` |
+| wybór stron | `qpdf --empty --pages a.pdf 1-3,z -- wynik.pdf` |
+| podział | `qpdf --split-pages=50 a.pdf cz-%d.pdf` |
+| obrót | `qpdf --rotate=+90:1-2 a.pdf wynik.pdf` |
+| hasło | `qpdf --encrypt ... -- a.pdf wynik.pdf` |
+| zdjęcie hasła | `printf '%s\n' "$HASLO" \| qpdf --password-file=- --decrypt a.pdf wynik.pdf` |
+| linearyzacja | `qpdf --linearize a.pdf wynik.pdf` |
+| struktura | `qpdf --json --json-key=pages a.pdf` |
+
+## 13. Wzorce wywołań
+
+Połączenie umowy z załącznikiem:
+
+```bash
+qpdf --empty --pages umowa.pdf zalacznik.pdf -- razem.pdf
+```
+
+Skan dwustronny:
+
+```bash
+qpdf --empty --pages skan.pdf 1-10:odd -- nieparzyste.pdf
+qpdf --empty --pages skan.pdf 1-10:even -- parzyste.pdf
+qpdf --empty --collate --pages nieparzyste.pdf parzyste.pdf -- przeplecione.pdf
+```
+
+Podział na części po 50 stron:
+
+```bash
+mkdir -p czesci
+qpdf --split-pages=50 duzy.pdf czesci/duzy-%d.pdf
+```
+
+Zdjęcie hasła ze zmiennej:
+
+```bash
+printf '%s\n' "$HASLO" | qpdf --password-file=- --decrypt szyfr.pdf odszyfrowany.pdf
+```
+
+Ścieżki i nazwy zastąp wartościami ze zlecenia.
+
+## 14. Diagnoza problemów w kolejności kontroli
+
+1. **Permission denied.** Plik poza katalogami AppArmor lub bez rozszerzenia `.pdf`: kopia do `$TMPDIR`.
+2. **invalid password.** Hasło brakujące lub błędne.
+3. **Kod 2 bez wyniku.** Plik nienaprawialny; poproś o nową kopię.
+4. **Kod 3.** Naprawa z ostrzeżeniami; sprawdź `--check` i podgląd.
+5. **Strony w złej kolejności.** Kolejność argumentów wyznacza kolejność stron.
+6. **Metadane z pierwszego pliku.** Dodaj `--empty`.
+
+## 15. Szablon notatki z przetwarzania PDF
+
+1. Pliki wejściowe i ich liczby stron.
+2. Polecenie `qpdf` dosłownie (bez haseł).
+3. Kod wyjścia i ostrzeżenia.
+4. Wynik `--check` i liczba stron wyniku.
+5. Miejsce zapisu wyniku.
+
+Zasady notatki: hasła nie trafiają do notatki.
+
+## 16. Decyzje przy niejednoznacznej sytuacji
+
+| Sytuacja | Decyzja |
+|---|---|
+| plik ma być mniejszy | `gs`, potem `qpdf --linearize` |
+| plik poza katalogami AppArmor | kopia do `$TMPDIR` lub `pikepdf` |
+| dokument ma być chroniony | hasło użytkownika AES-256 |
+| plik uszkodzony | `qpdf` bez opcji (naprawa), kontrola |
+| potrzebna zmiana treści | inne narzędzie (`mutool`, `weasyprint`) |
+| wiele plików z katalogu | `scripts/scal-katalog.sh` |
+
+## 17. Czego nie robić
+
+- Nie podawaj haseł w wierszu poleceń (`--password=`).
+- Nie licz na ochronę samym hasłem właściciela.
+- Nie zostawiaj wyników w `$TMPDIR` dłużej niż dwa dni.
+- Nie szyfruj przed zmniejszaniem plików programem `gs`.
+- Nie traktuj kodu 3 jak błędu bez przeczytania komunikatu.
+
+## 18. Pomiary
+
+Sprawdzone 29.09.2026:
+
+| Operacja | Wynik |
+|---|---|
+| wybór 5 stron z pliku 137-stronicowego | 0,04 s |
+| nakładka na 137 stronach | 0,11 s |
+| podział 137 stron na 3 pliki | 0,10 s |
+| linearyzacja pliku 1,4 MB | 0,10 s, 1 432 715 na 1 466 092 B |
+| rekompresja | 0,15 s, −0,5 procent |
+| `gs -dPDFSETTINGS=/ebook` | 1,45 s, −42 procent |
+
+## 19. Łączenie z innymi programami
+
+- `rsvg-convert`, `typst`, `tectonic`: strony do scalenia, nakładki.
+- `gs`: zmniejszanie plików i CMYK dla drukarni.
+- `pdftoppm`, `pdftotext`, `pdfinfo`: kontrola wyniku.
+- `python-druk` (pikepdf): logika w Pythonie, pliki poza AppArmor.
+- `jq`: raporty z `--json`.
+- `pdfcpu`, `pdftk`, `pdfimpose`, `verapdf`: operacje, których `qpdf` nie obejmuje.
+
+## 20. Przykładowe zlecenia i sposób wykonania
+
+| Zlecenie | Wykonanie |
+|---|---|
+| „Połącz te PDF-y” | `qpdf --empty --pages ... -- razem.pdf` |
+| „Wytnij strony 3 do 5” | `qpdf --empty --pages a.pdf 3-5 -- wynik.pdf` |
+| „Zdejmij hasło” | `--password-file=-` ze stdin i `--decrypt` |
+| „Ten PDF się nie otwiera” | `--check`, naprawa, podgląd |
+| „PDF na stronę WWW” | `--linearize` |
+
+Po każdym zleceniu zapisz w raporcie: polecenie bez haseł, kod wyjścia, liczbę stron i wynik kontroli.
+
+## 21. Kolejność pracy od początku
+
+1. Skopiuj pliki `.pdf` do `$TMPDIR`.
+2. `qpdf --check` źródeł.
+3. Operacja.
+4. `qpdf --check` wyniku, liczba stron, podgląd.
+5. Przenieś wynik do projektu.
+
+## 22. Licencja programu
+
+`qpdf`: Apache-2.0 (`qpdf --copyright`), użycie komercyjne wolne. `pikepdf`: MPL-2.0. Przetwarzane dokumenty
+niczego nie dziedziczą.
+
+## 23. Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/apparmor-i-pliki-robocze.md` | gdy pojawia się `Permission denied`, planujesz miejsce pracy albo trzeba użyć `pikepdf` |
+| `references/strony-nakladki-i-podzial.md` | gdy łączysz, dzielisz, obracasz strony, nakładasz znak wodny lub dodajesz załączniki |
+| `references/szyfrowanie-naprawa-i-rozmiar.md` | gdy zakładasz lub zdejmujesz hasło, naprawiasz plik, linearyzujesz albo zmniejszasz rozmiar |
+| `scripts/scal-katalog.sh` | gdy trzeba scalić pliki PDF z katalogu z kontrolą liczby stron (przepis 11) |
+| `assets/wejscie.pdf` | gdy potrzebujesz jednostronicowego pliku PDF do prób (przepisy 2 do 12) |
+| `assets/dane-faktury.json` | gdy potrzebujesz pliku danych do załącznika (przepis 9) |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `qpdf` · danaco-id-0444 · plik `SKILL.md`
