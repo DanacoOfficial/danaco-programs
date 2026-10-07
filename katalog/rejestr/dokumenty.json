@@ -167,7 +167,7 @@
       "proba": "echo 'To jest test.' | copy-sprawdz - >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copywriting",
+      "skill": "copy-sprawdz",
       "kiedy_NIE_uzywac": "Ocena stylu i czytelności - do tego copy-analiza.",
       "wejscie": "plik tekstowy UTF-8 albo - (stdin)",
       "wyjscie": "lista uwag; kod 1 gdy są uwagi, 3 gdy brak usługi",
