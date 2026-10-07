@@ -964,7 +964,7 @@
       "kiedy_NIE_uzywac": "Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "lv2apply",
+      "skill": "carla-single",
       "krotki_opis": "Uruchamia jedną wtyczkę LV2, VST, LADSPA lub SF2 jako osobnego klienta JACK.",
       "opis_szczegolowy": "Do czego: carla-single (Carla 2.5.10): uruchamia jedną wtyczkę (LV2, VST2/VST3, LADSPA, DSSI, SF2) jako osobny klient JACK; bez działającego serwera JACK (jackd) kończy się błędem.\nKiedy używać: jedna wtyczka jako osobny program JACK; szybki test wtyczki VST lub LV2.\nKiedy nie używać: Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.\nWywołanie (przykład): LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb\nTest działania: `timeout 10 carla-single 2>&1 | grep -q 'Possible archs'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Z serwerem `jackd -d dummy` `carla-single lv2 …calf…/Reverb` działał do `timeout 8`; bez JACK kończy się kodem 1.\nPułapki:\n- Bez działającego serwera JACK kończy się „Failed to init temporary jack client”; na próby uruchom `jackd -n <nazwa> -d dummy` i `JACK_DEFAULT_SERVER=<nazwa>`.\n- Do wtyczek LV2 z systemu ustaw `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2`.\n- Działa do przerwania (klient na żywo) — w skryptach zawsze `timeout`, a po pracy zatrzymaj też `jackd`.\nPowiązane programy: carla, jalv, lv2apply, lv2ls.\nPełna instrukcja: skill „lv2apply” — /danaco/programy/katalog/skille/lv2apply/SKILL.md."
     },
