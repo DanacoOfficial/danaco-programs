@@ -2351,7 +2351,7 @@
       "proba": "tippecanoe --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geoprzestrzenne-dane-i-kafelki",
+      "skill": "tippecanoe",
       "wersja": "2.53.0",
       "aliasy": [
         "tile-join",
