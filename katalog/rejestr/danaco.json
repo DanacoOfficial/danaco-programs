@@ -99,7 +99,6 @@
       "proba": "danaco-opisy-test --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-07",
-      "skill": "danaco-opisy-test",
       "krotki_opis": "Sprawdza długość, język i kompletność opisów dziedzin, programów i maszyn dla serwerów MCP.",
       "opis_szczegolowy": "Do czego: kontrola opisów dla serwerów MCP dziedzin według rozdziału 7 standardu /danaco/programy/katalog/standard-skilli.md: długości, jeden wiersz, polski, bez emoji i zakazanych treści, opis dziedziny mówi, kiedy obowiązkowo użyć programów i że trzeba dociągnąć wykaz; --komplet sprawdza pokrycie wszystkich programów dziedzin z indeksy.json.\nWywołanie (przykład): danaco-opisy-test opisy-dane.json --komplet dane\nTest działania: `danaco-opisy-test --help`.\nPułapki:\n- Opis programu nie może zaczynać się nazwą programu.\nPowiązane programy: danaco-skill-test.\nPełna instrukcja: skill „danaco-opisy-test” — /danaco/programy/katalog/skille/danaco-opisy-test/SKILL.md."
     },
@@ -118,7 +117,6 @@
       "proba": "danaco-skill-test --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-07",
-      "skill": "danaco-skill-test",
       "krotki_opis": "Sprawdza paczkę skilla według standardu Danaco i uruchamia jej przepisy, zwracając listę błędów.",
       "opis_szczegolowy": "Do czego: kontrola paczki skilla według /danaco/programy/katalog/standard-skilli.md: budowa skill-creator, nagłówek z danaco-id, stopka licencyjna, min. 20 000 znaków w każdym pliku .md, opcje programu w pomocy, uruchomienie przepisów ```bash przepis w pustych katalogach tymczasowych.\nKiedy używać: po napisaniu albo zmianie skilla; przed commitem do danaco-programs.\nWywołanie (przykład): danaco-skill-test /danaco/programy/katalog/skille/jq\nTest działania: `danaco-skill-test --help`.\nPułapki:\n- Przepisy uruchamia dopiero, gdy budowa i treść są bez błędów.\n- Indeks i dział czyta z indeksy.json dwa poziomy nad paczką (klon repozytorium) albo z /danaco/programy/katalog.\nPowiązane programy: skill-creator, danaco-opisy-test.\nPełna instrukcja: skill „danaco-skill-test” — /danaco/programy/katalog/skille/danaco-skill-test/SKILL.md."
     },

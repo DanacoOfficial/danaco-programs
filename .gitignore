@@ -17,3 +17,6 @@
 /katalog/.blokada-rejestru
 
 __pycache__/
+
+# Blokada równoległych commitów agentów orkiestracji
+/katalog/.blokada-git
