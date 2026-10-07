@@ -1,293 +1,469 @@
 ---
 name: collink
-description: collink (ArgyllCMS) — łączenie dwóch profili ICC w jeden profil typu device link (np. RGB→CMYK), z pełną kontrolą intencji renderowania i mapowania gamutu; wraz z towarzyszącymi narzędziami pakietu ArgyllCMS — cctiff (konwersja obrazów TIFF przez profile), xicclu/icclu (przeliczenie pojedynczych kolorów), iccgamut (analiza gamutu profilu). Sięgaj po ten skill, gdy pada „przelicz kolory RGB na CMYK profilem drukarni", „zbuduj device link do powtarzalnej konwersji kolorów", „sprawdź, jak dany kolor wygląda po konwersji do przestrzeni drukarskiej", „skonwertuj cały obraz TIFF przez profil ICC" — czyli precyzyjne, kolorymetrycznie poprawne zarządzanie barwą na potrzeby druku, w odróżnieniu od prostej, matematycznej konwersji `magick -colorspace CMYK` bez uwzględnienia profilu docelowej maszyny drukarskiej.
-license: ArgyllCMS — licencja AGPL wersji 3 (silnik CMS), z częścią narzędzi pomocniczych na licencji GPL — potwierdzone bezpośrednio w nagłówku `collink --help`. Użycie wewnętrzne (nie jako usługa sieciowa) nie napotyka praktycznych ograniczeń nawet przy AGPL.
+description: "collink (ArgyllCMS 3.3.0): łączy dwa profile ICC (źródłowy i docelowy) w jeden profil device link, na przykład RGB do CMYK drukarni, z wyborem intencji renderowania (percepcyjna, względna kolorymetryczna, nasycenie, absolutna), jakości tabeli i opcjonalnym mapowaniem gamutu. Pakiet obejmuje cctiff (konwersja TIFF przez profile lub link), xicclu i icclu (przeliczanie kolorów przez profil), iccgamut (analiza gamutu) i colprof. Użyj, gdy pada: przelicz zdjęcia RGB na CMYK profilem drukarni, zbuduj device link do powtarzalnej konwersji, sprawdź czy kolor marki mieści się w gamucie druku, przelicz kolor przez profil ICC. Prosta konwersja JPEG to jpgicc, TIFF to tificc, pojedynczy kolor to transicc, a konwersja bez profilu to magick."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ArgyllCMS: AGPL wersji 3 (silnik) i GPL (część narzędzi); użycie wewnętrzne, nie jako usługa sieciowa"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-grafika, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0541
+  program: collink
+  dziedzina: grafika
+  plik: SKILL.md
+  wersja-programu: "3.3.0"
 ---
 
-# collink (ArgyllCMS) — zarządzanie barwą i profile device link
+# collink
 
-## 1. Do czego służy i kiedy sięgać
+Skill opisuje polecenie `collink` z pakietu ArgyllCMS 3.3.0, które łączy dwa profile ICC w jednokierunkowy profil device link, oraz towarzyszące mu narzędzia pakietu: `cctiff`,
+`xicclu`, `icclu`, `iccgamut` i `colprof`. Służy do precyzyjnego, powtarzalnego zarządzania barwą przy przygotowaniu materiałów do druku.
 
-`collink` to narzędzie **ArgyllCMS** (Graeme W. Gill) łączące **dwa profile ICC** (źródłowy i docelowy) w
-jeden **profil device link** — gotowy, jednokierunkowy przelicznik kolorów, który można potem stosować
-wielokrotnie i szybko (np. przez `cctiff`) bez ponownego liczenia całej transformacji za każdym razem.
-To profesjonalne narzędzie zarządzania barwą używane w przemyśle poligraficznym do budowania **precyzyjnych,
-powtarzalnych** ścieżek konwersji RGB→CMYK dla konkretnej kombinacji: monitor/aparat źródłowy → konkretna
-maszyna drukarska z jej profilem ICC, z pełną kontrolą intencji renderowania (percepcyjna, kolorymetryczna,
-nasycenie) i zaawansowanego mapowania gamutu.
+## Do czego służy
 
-**Pakiet obejmuje też towarzyszące narzędzia** (ten sam pakiet ArgyllCMS, ta sama sesja instalacyjna):
-- **`cctiff`** — zastosuj profile (albo gotowy device link) bezpośrednio do pliku **TIFF**.
-- **`xicclu`/`icclu`** — przelicz **pojedynczy kolor** przez profil (odpowiednio: interaktywnie/przez
-  potok, albo z pliku wejściowego) — narzędzie diagnostyczne do zrozumienia, jak profil traktuje
-  konkretną wartość.
-- **`iccgamut`** — analiza gamutu (zakresu odwzorowywalnych kolorów) profilu.
+Profil device link to gotowy przelicznik kolorów między konkretnym urządzeniem źródłowym a konkretną maszyną drukarską, zbudowany raz i stosowany wielokrotnie bez ponownego
+liczenia całej transformacji. Zastosowania:
 
-**Mocne strony:**
-- Pełna kontrola **intencji renderowania** osobno dla źródła i celu (percepcyjna, względna/absolutna
-  kolorymetryczna, nasycenie) — czego prosta konwersja matematyczna nie oferuje.
-- **Zaawansowane mapowanie gamutu** (tryb `-G`) z uwzględnieniem warunków oglądania (CIECAM02) — precyzja
-  niedostępna w narzędziach ogólnego przeznaczenia.
-- Profil device link raz zbudowany stosuje się **błyskawicznie** do dowolnej liczby obrazów przez `cctiff`
-  (potwierdzone: pojedyncze przeliczenie TIFF w 8–27 ms).
-- `xicclu`/`icclu` jako narzędzie diagnostyczne — zobacz dokładnie, jaką wartość Lab/XYZ/CMYK da dany
-  kolor wejściowy dla konkretnego profilu, zanim zaufasz mu na całym obrazie.
+- zdjęcia i grafika w RGB przeliczane do CMYK z profilem drukarni (ISO Coated, PSO Uncoated i inne),
+- powtarzalna konwersja wielu plików tą samą ścieżką kolorów,
+- porównanie intencji renderowania dla tego samego materiału,
+- kontrola, czy kolor marki mieści się w gamucie druku,
+- diagnostyka profili: przeliczenie pojedynczych kolorów i analiza gamutu.
 
-**Kiedy NIE używać i czym zastąpić:**
-- **Szybka, orientacyjna konwersja RGB→CMYK** bez profilu konkretnej drukarni → `magick -colorspace CMYK`
-  wystarczy (prosta konwersja matematyczna, bez zarządzania barwą) — `collink` ma sens, gdy **masz**
-  konkretny profil ICC docelowej maszyny i zależy na wiernym odwzorowaniu.
-- **Konwersja kolorów w LittleCMS** (inna biblioteka CMS) → `transicc` (skill osobny) — podobna funkcja,
-  inny silnik; oba obecne na serwerze, `collink`/ArgyllCMS ma bogatsze opcje mapowania gamutu i jest
-  standardem w profilowaniu urządzeń (skanery, drukarki) metodą pomiarową, `transicc`/LittleCMS jest
-  lżejszy i szybszy do prostych konwersji.
-- **Konwersja formatów obrazu bez zarządzania kolorem** → `magick`/`vips`, nie ArgyllCMS.
-- **Tworzenie profilu ICC od zera z pomiarów kolorymetru** → inne narzędzia ArgyllCMS (`colprof`,
-  `chartread` — poza zakresem tego skilla, jeśli obecne na serwerze, sprawdź rejestr osobno) — `collink`
-  **łączy już istniejące** profile, nie tworzy nowych z pomiarów.
+Mocne strony: pełna kontrola intencji osobno dla źródła i celu, opcjonalne zaawansowane mapowanie gamutu z warunkami oglądania, błyskawiczne stosowanie gotowego linku (8 ms dla
+obrazu testowego) oraz wbudowana weryfikacja linku opcją `-V`.
 
-## 2. Uruchamianie na serwerze Nexusa
+## Kiedy użyć, a kiedy innego programu
 
-```
-collink 2>&1 | head -2
-# Link ICC profiles, Version 3.3.0
-```
-
-`/usr/bin/collink` (i towarzyszące `/usr/bin/{cctiff,xicclu,icclu,iccgamut}`) — pakiet systemowy ArgyllCMS,
-poza `/danaco/programy`. Profile ICC systemowe gotowe do użycia w `/usr/share/color/icc/` (sRGB w kilku
-wariantach, profile drukarskie CMYK zgodne z normami ISO — `PSO_Uncoated_ISO12647_bas.ICC`,
-`PSO_LWC_Improved_bas.ICC` — oraz profile Adobe/Apple/DCI-P3 kompatybilne). Program nie łączy się z
-siecią, praca w pełni bezokienna. **Tryb Simple (`-qm`, domyślny sposób pracy) jest bardzo szybki**
-(potwierdzone: 0,05 s) — **tryb Gamut Mapping (`-G`) jest drastycznie cięższy obliczeniowo** (potwierdzone:
-**91 sekund** na tym samym, małym zestawie profili testowych) — patrz krytyczne ostrzeżenie wydajnościowe
-w sekcji 4, przepis 3. **Zawsze uruchamiaj `collink` z trybem `-G` przez `flock
-/danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -G ...`** —
-kwalifikuje się jako ciężki proces w rozumieniu zasad serwera, tryb Simple (`-qm`) nie wymaga tej ostrożności.
-
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/usr/share/color/icc/` (jak
-cała `/usr`) tylko do odczytu — czytaj profile stamtąd, zapisuj wynikowe device linki do katalogu zadania;
-limity `run_program` (600 s domyślnie, do 3600 s dla zadeklarowanych ciężkich procesów) — tryb `-G` na
-większym/bardziej złożonym profilu może zbliżyć się do limitu czasu, testuj najpierw na małym przykładzie.
-
-## 3. Przegląd opcji istotnych w praktyce
-
-**`collink [opcje] źródłowy.icc docelowy.icc wynik.icc`:**
-
-| Opcja | Działanie |
-|---|---|
-| `-q {l,m,h,u}` | jakość (low/medium/high/ultra) — steruje rozdzielczością tabeli LUT wynikowego linku |
-| `-i {p,r,s,a}` | intencja źródłowa: percepcyjna, względna kolorymetryczna, nasycenie, absolutna |
-| `-o {p,r,s,a}` | intencja docelowa (analogicznie) |
-| `-s` | tryb Simple (domyślny, szybki) |
-| `-G [gamut.gam]` | tryb Gamut Mapping (zaawansowany, **znacznie wolniejszy**, patrz sekcja 2) |
-| `-V` | zweryfikuj istniejący profil linku zamiast tworzyć nowy |
-| `-f [i\|o]` | wymuś zachowanie krzywej linearyzacji urządzenia (nie mapuj jej) |
-| `-fk`/`-fK`/`-F` | warianty specjalne: neutralne kolory tylko przez kanał K (patrz pułapka, sekcja 4) |
-| `-a file.cal` | zastosuj krzywe kalibracji do wyniku |
-| `-p profil.icc` | dołącz profil abstrakcyjny do łańcucha (dodatkowa korekcja pośrednia) |
-| `-c`/`-d viewcond` | warunki oglądania źródła/celu dla CIECAM02 (tryb `-G`) |
-
-**`xicclu`/`icclu [opcje] profil.icc`** (kolory podawane przez stdin, jeden wiersz = jeden kolor):
-
-| Opcja | Działanie |
-|---|---|
-| `-f {f,b,g}` | kierunek: forward (urządzenie→PCS), backward (PCS→urządzenie), gamut check |
-| `-i {p,r,s,a}` | intencja renderowania do użycia |
-| `-p {l,x,y}` | przestrzeń PCS: Lab, XYZ, xyY |
-
-**`cctiff profil1.icc [profil2.icc ...] wejście.tiff wyjście.tiff`** — łańcuch profili (albo jeden gotowy
-device link) zastosowany bezpośrednio do obrazu TIFF.
-
-## 4. Przepisy krok po kroku (przetestowane na serwerze)
-
-Próby w `~/tmp/skille-proby/collink-test/`, profile systemowe: `sRGB-v2-magic.icc` (źródło),
-`PSO_Uncoated_ISO12647_bas.ICC` (cel — standard ISO 12647 dla papieru niepowlekanego), obraz testowy TIFF
-200×150 (gradient) z `magick`.
-
-**1. Prosty device link RGB→CMYK, intencja percepcyjna (tryb Simple)**
-```
-collink -v -qm -ip -op sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC rgb2cmyk.icc
-```
-Wynik próby: **0,05 s**, profil wynikowy 43 688 B, log potwierdza wykryte limity `Output total ink limit
-assumed is 300%`, `Output black ink limit assumed is 98%` (parametry odczytane automatycznie z profilu
-docelowego) i pasek postępu wypełniania tabeli LUT. Tryb Simple z jakością `-qm` (medium) to dobry punkt
-startowy dla większości zastosowań.
-
-**2. Ten sam link z intencją kolorymetryczną względną**
-```
-collink -v -qm -ir -or sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC rgb2cmyk_rel.icc
-```
-Wynik próby: **0,047 s**, 43 692 B — intencja `Relative Colorimetric` zamiast `Perceptual`: dokładniejsze
-odwzorowanie kolorów **mieszczących się** w gamucie drukarki (bez „ściskania" całego zakresu jak przy
-percepcyjnej), kosztem obcięcia (clipping) kolorów spoza gamutu zamiast ich płynnego mapowania — wybór
-zależy od charakteru materiału (percepcyjna lepsza dla zdjęć z szerokim zakresem barw, kolorymetryczna dla
-grafiki z kilkoma krytycznymi kolorami marki, które muszą być odwzorowane dokładnie, jeśli mieszczą się w
-gamucie).
-
-**3. ⚠️ KRYTYCZNE ostrzeżenie wydajnościowe potwierdzone testem: tryb Gamut Mapping**
-```
-collink -v -qm -ip -G sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC rgb2cmyk_gamut.icc
-```
-Wynik próby: **91 SEKUND** (1m31s) na dokładnie tych samych, małych profilach, które w trybie Simple
-(przepis 1) zajęły 0,05 s — **spowolnienie ok. 1800×**. Log ujawnia przyczynę: budowanie odwrotnych tablic
-przeszukiwania (`nnrev`) z alokacją `Rev cache RAM = 53751 Mbytes` (limit, nie rzeczywiste zużycie, ale
-wskaźnik skali obliczeń) — tryb `-G` liczy pełne, dwukierunkowe mapowanie gamutu z uwzględnieniem
-warunków oglądania, fundamentalnie droższe obliczeniowo niż tryb Simple. **Zawsze uruchamiaj tryb `-G`
-przez pełny wzorzec ciężkiego procesu** (`flock .../ciezki-proces.lock nice -n 19 ionice -c3 timeout 900
-collink -G ...`) i nigdy nie zakładaj, że będzie równie szybki jak Simple — dla większych/bardziej złożonych
-profili może to być jedyny ciężki proces, jaki agent powinien uruchomić naraz na współdzielonym serwerze.
-
-**4. Błąd potwierdzony testem: niekompatybilna kombinacja flag `-fk`**
-```
-collink -v -qm -ip -op -fk sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC rgb2cmyk_fk.icc
-```
-Wynik próby: `collink: Error - Can't transfer black ink in & out unless the same colorspaces` — flaga
-`-fk` (zachowaj czarny kanał bezpośrednio) zakłada, że **wejście i wyjście mają tę samą przestrzeń
-kolorów z kanałem czarnym** (np. CMYK→CMYK) — nie ma sensu przy konwersji RGB→CMYK (RGB nie ma własnego
-kanału K do „przeniesienia"). Używaj `-fk`/`-fK`/`-F` tylko przy linkach CMYK→CMYK (np. przemapowanie
-między dwoma profilami drukarskimi), nie przy konwersji z przestrzeni bez kanału czarnego.
-
-**5. Weryfikacja dokładności istniejącego device linku**
-```
-collink -V sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC rgb2cmyk.icc
-```
-Wynik próby: **0,009 s** uruchomienia + przebieg testowy, `Average error = 0.293423%, peak error =
-5.884918%` z przykładowym porównaniem `Input`/`Output`/`Ref` (wynik linku vs przeliczenie niezależne) —
-dobra metryka jakości linku przed zaufaniem mu na dużej partii materiałów: błąd średni poniżej 1% to
-solidny wynik dla większości zastosowań poligraficznych, szczyt błędu warto zweryfikować wizualnie na
-konkretnym, krytycznym kolorze, jeśli jest bliski górnej granicy tolerancji projektu.
-
-**6. Konwersja obrazu TIFF bezpośrednio przez dwa profile (bez budowania osobnego linku)**
-```
-cctiff sRGB-v2-magic.icc PSO_Uncoated_ISO12647_bas.ICC zrodlo.tiff wynik_cmyk.tiff
-```
-Wynik próby: **0,027 s**, `identify` potwierdza `8-bit CMYK` w pliku wynikowym (wejście było RGB) —
-dobre rozwiązanie dla **jednorazowej** konwersji, gdy nie potrzeba zachować linku do wielokrotnego użycia.
-
-**7. Konwersja przez wcześniej zbudowany device link (szybsze przy wielu plikach)**
-```
-cctiff rgb2cmyk.icc zrodlo.tiff wynik_devicelink.tiff
-```
-Wynik próby: **0,008 s** — ponad **3× szybciej** niż przepis 6 (link ma już wszystkie obliczenia
-„zapieczone" w jednej tabeli LUT, `cctiff` tylko ją odczytuje i stosuje) — przy konwersji **wielu** obrazów
-tym samym przeliczeniem zawsze buduj device link raz (przepis 1), potem stosuj go w pętli przez `cctiff`,
-zamiast podawać oba profile źródłowe za każdym razem.
-
-**8. Analiza gamutu profilu drukarskiego**
-```
-iccgamut -v PSO_Uncoated_ISO12647_bas.ICC
-```
-Wynik próby: **0,13 s**, podsumowanie profilu (data utworzenia, platforma, atrybuty `Reflective, Glossy,
-Positive, Color`, iluminant) oraz punkty biały/czarny gamutu w Lab (`Colorspace white/black` i `Gamut
-white/black` — tu identyczne, co wskazuje na prosty profil bez dodatkowej kompresji gamutu). Podstawowa
-diagnostyka „jak szeroki jest gamut tego profilu" bez konieczności otwierania go w specjalizowanym
-oprogramowaniu graficznym do zarządzania kolorem.
-
-**9. Przeliczenie pojedynczego koloru RGB na XYZ (profil źródłowy)**
-```
-echo "255 0 0" | xicclu -ff -ir sRGB-v2-magic.icc
-```
-Wynik próby: `255.000000 0.000000 0.000000 [RGB] -> MatrixFwd -> 0.436035 0.222443 0.013901 [XYZ]
-(clip)` — czerwień czysta RGB przeliczona na XYZ przez macierz profilu (sRGB to profil macierzowy, nie
-LUT) — adnotacja `(clip)` przy tak nasyconym kolorze podstawowym jest normalna (leży dokładnie na granicy
-przestrzeni).
-
-**10. Przeliczenie koloru przez profil drukarski (uwaga na liczbę kanałów)**
-```
-echo "26 43 109" | xicclu -ff -ip PSO_Uncoated_ISO12647_bas.ICC
-```
-Wynik próby: `26.000000 43.000000 109.000000 0.000000 [CMYK] -> Lut -> 14.326696 -0.109375 1.207031
-[Lab]`. **Pułapka potwierdzona testem:** profil drukarski ma **4** kanały (CMYK), a podano tylko **3**
-liczby — `xicclu` **po cichu dopełnił brakujący czwarty kanał zerem** (`0.000000` widoczne w echu danych
-wejściowych) zamiast zgłosić błąd niedopasowanej liczby kanałów. Zawsze podawaj dokładnie tyle wartości,
-ile kanałów ma przestrzeń kolorów profilu (sprawdź `-v`/nagłówek profilu), inaczej wynik dotyczy **innych**
-danych, niż zamierzono, bez ostrzeżenia.
-
-**11. Sprawdzenie przynależności koloru do gamutu — wymaga dodatkowych flag**
-```
-echo "0 255 0" | xicclu -ff -ir -g sRGB-v2-magic.icc
-```
-Wynik próby: błąd `xicclu: Error - Must use -fb or -fif for grey axis plot` — sam `-g` nie wystarcza do
-sprawdzenia przynależności do gamutu; wymaga trybu `-fb` (backward) albo `-fif` (gamut check w trybie
-specjalnym) — funkcja obecna w narzędziu, ale wymaga innej kombinacji flag niż intuicyjnie prosty
-przełącznik; sprawdź `xicclu --help` dla pełnej składni trybu sprawdzania gamutu, jeśli to konkretne
-zadanie jest potrzebne.
-
-**12. Przeliczenie wielu kolorów naraz z pliku (icclu)**
-```
-printf "255 255 0\n0 0 255\n" > kolory.txt
-icclu -ff -ir sRGB-v2-magic.icc < kolory.txt
-```
-Wynik próby: dwa wiersze wyniku (żółty i niebieski przeliczone na XYZ) — `icclu` i `xicclu` akceptują
-wiele kolorów, jeden na wiersz, w jednym wywołaniu, gotowe do przetworzenia całej palety marki naraz
-zamiast pojedynczych wywołań w pętli.
-
-## 4a. Dobór intencji renderowania — przewodnik praktyczny
-
-| Intencja | Kod `-i`/`-o` | Kiedy stosować |
+| Zadanie | Program | Dlaczego |
 |---|---|---|
-| Percepcyjna (Perceptual) | `p` | zdjęcia, materiały z szerokim, płynnym zakresem barw — cały gamut źródła „ściśnięty" proporcjonalnie do gamutu celu, zachowując relacje między kolorami |
-| Względna kolorymetryczna (Relative Colorimetric) | `r` | grafika z konkretnymi, krytycznymi kolorami (np. kolor marki) — kolory w gamucie odwzorowane dokładnie, spoza gamutu obcięte (clipping) |
-| Nasycenie (Saturation) | `s` | wykresy, grafika prezentacyjna, gdzie żywość koloru ważniejsza niż dokładność — maksymalizuje nasycenie kosztem wierności |
-| Absolutna kolorymetryczna (Absolute Colorimetric) | `a` | symulacja jednego podłoża/urządzenia na innym (proofing) — zachowuje punkt bieli źródła zamiast dopasować do bieli celu |
+| device link RGB do CMYK z profilem drukarni | `collink` | pełna kontrola intencji i gamutu |
+| konwersja obrazu TIFF przez profile lub link | `cctiff` | z pakietu ArgyllCMS |
+| przeliczenie koloru lub palety przez profil | `xicclu`, `icclu` | diagnostyka |
+| analiza gamutu profilu | `iccgamut` | szerokość gamutu, punkty bieli i czerni |
+| prosta konwersja jednego JPEG | `jpgicc` | bez budowy linku |
+| prosta konwersja jednego TIFF | `tificc` | bez budowy linku |
+| przeliczenie pojedynczego koloru marki | `transicc` (LittleCMS) | lżejszy silnik |
+| orientacyjna konwersja bez profilu drukarni | `magick -colorspace CMYK` | bez zarządzania barwą |
+| tworzenie profilu z pomiarów kolorymetru | `colprof`, `chartread` | `collink` łączy istniejące profile |
 
-Testowane w przepisach 1–2 (percepcyjna i względna kolorymetryczna) — obie zakończone sukcesem w
-podobnym, bardzo krótkim czasie (tryb Simple); wybór między nimi to decyzja **jakościowa**, nie
-wydajnościowa, w odróżnieniu od wyboru Simple vs Gamut Mapping (przepis 3), gdzie różnica jest przede
-wszystkim wydajnościowa.
+Zasada rozstrzygania: gdy masz profil konkretnej maszyny drukarskiej i zależy na wiernym odwzorowaniu, buduj device link. Gdy konwertujesz jeden plik bez wymagań, wystarczy
+`jpgicc` lub `tificc`.
 
-## 5. Jakość studyjna, wydajność, limity, pułapki
+### Czego program nie robi
 
-- **Przepaść wydajnościowa Simple vs Gamut Mapping** (przepis 3) — 0,05 s vs 91 s na tych samych danych;
-  zawsze zaczynaj od trybu Simple (`-qm`/domyślny) do szybkich iteracji, sięgaj po `-G` świadomie i z
-  pełnym opakowaniem ciężkiego procesu, dopiero gdy Simple nie daje wystarczającej jakości mapowania.
-- **`xicclu` po cichu dopełnia brakujące kanały zerem** (przepis 10) — zawsze licz kanały profilu przed
-  podaniem wartości, inaczej wynik dotyczy przypadkowych, niezamierzonych danych.
-- **`-fk` i podobne flagi wymagają zgodnych przestrzeni kolorów** (przepis 4) — tylko dla linków
-  CMYK→CMYK (przemapowanie między drukarniami), nie RGB→CMYK.
-- **Device link raz zbudowany jest wielokrotnego użytku** (przepisy 6–7) — buduj go raz, stosuj przez
-  `cctiff` do każdego kolejnego obrazu tej samej kombinacji urządzeń, nie odtwarzaj przy każdym pliku.
-- **Weryfikacja jakości linku przed produkcją** (przepis 5) — `-V` z metrykami błędu średniego/szczytowego
-  to tania, szybka kontrola przed zaufaniem linkowi na dużej partii materiałów drukowanych.
-- **Wydajność:** wszystkie operacje poza trybem `-G` — poniżej 0,15 s na małych profilach/obrazach
-  testowych; dla dużych obrazów produkcyjnych (setki MB, wysokorozdzielczościowe skany) `cctiff` skaluje
-  się z rozmiarem pliku, ale sam mechanizm LUT jest szybki niezależnie od rozmiaru wejścia — koszt
-  dominujący to odczyt/zapis samego pliku obrazu, nie obliczenia kolorymetryczne.
-- **Jakość LUT (`-q`) wpływa na czas budowania linku, nie na czas jego późniejszego stosowania** — wyższa
-  jakość (`-qh`/`-qu`) daje gęstszą tabelę przeliczeń (dokładniejsze interpolacje pośrednich wartości)
-  kosztem dłuższego czasu budowy samego device linku (przepisy 1–2 używały `-qm`, jakości średniej,
-  rozsądnego kompromisu na start); `cctiff` stosujący już gotowy link (przepis 7) ma czas działania
-  niezależny od poziomu `-q` użytego przy jego budowie.
+- Nie tworzy profili z pomiarów; łączy istniejące.
+- Nie konwertuje formatów obrazów bez zarządzania kolorem (`magick`, `vips`).
+- Nie przetwarza JPEG (`cctiff` dotyczy TIFF).
+- Nie ocenia wizualnie wyniku; ocenę wykonuje człowiek na soft-proofie i wydruku próbnym.
+- Nie dostarcza profili drukarni; korzysta z profili systemowych lub dostarczonych przez drukarnię.
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+## Instalacja i ścieżki na serwerze
 
-- **Pełny potok przygotowania materiału do druku offsetowego:** projekt w RGB (`magick`/`gimp`/`inkscape`)
-  → `collink` (device link RGB→CMYK z profilem konkretnej drukarni, tryb Simple do szybkiej iteracji,
-  `-G` do finalnej wersji jeśli potrzebna maksymalna precyzja) → `cctiff` (zastosowanie do finalnych
-  obrazów) → `pdfcpu`/`gs` (złożenie do PDF-a z osadzonym profilem ICC) → `verapdf`/`pdfcpu info` (kontrola
-  finalna przed wysyłką).
-- **Porównanie z alternatywnym silnikiem CMS:** ten sam problem przeliczony przez `transicc` (LittleCMS,
-  skill osobny) — dwa niezależne silniki CMS na serwerze pozwalają skrzyżować wyniki przy szczególnie
-  krytycznych materiałach (np. duży nakład, gdzie błąd koloru jest kosztowny do naprawienia po fakcie).
-- **Weryfikacja wyniku wizualnie:** `vips`/`magick identify -verbose` na pliku wynikowym CMYK (potwierdź
-  przestrzeń kolorów i profil osadzony), soft-proof w `darktable`/`gimp` z tym samym profilem docelowym
-  przed wysłaniem do drukarni, `iccgamut` (przepis 8) na obu profilach (źródłowym i docelowym) do
-  zrozumienia, jak duża część gamutu źródła **nie mieści się** w gamucie drukarni (im większa różnica, tym
-  ważniejszy świadomy wybór intencji renderowania, przepis 1–2).
-- **Kontrola numeryczna konkretnych kolorów krytycznych** (np. kolor marki klienta): `xicclu`/`icclu`
-  (przepisy 9–12) na dokładnej wartości RGB koloru marki, porównanie wyniku CMYK z tym, co faktycznie
-  wychodzi z drukarni — rozbieżność ponad tolerancję sygnalizuje potrzebę korekty profilu albo ręcznej
-  korekty tego konkretnego koloru w materiale przed drukiem.
+| Co | Gdzie |
+|---|---|
+| Polecenia | `/usr/bin/collink`, `cctiff`, `xicclu`, `icclu`, `iccgamut`, `colprof` (pakiet systemowy) |
+| Wywołanie przez katalog Danaco | `/danaco/programy/bin/collink` |
+| Profile ICC | `/usr/share/color/icc/` (sRGB, `PSO_Uncoated_ISO12647_bas.ICC`, `PSO_LWC_Improved_bas.ICC`, `ISOcoated_v2_300_bas.ICC`) |
+| Profil sRGB Argylla | `/usr/share/color/argyll/ref/sRGB.icm` |
+| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 
-## 7. Licencja
+Katalog `/usr` jest tylko do odczytu: profile czytaj stamtąd, a wyniki zapisuj w katalogu projektu lub w `$TMPDIR`. Program nie łączy się z siecią i pracuje bez okna.
 
-ArgyllCMS: **AGPL wersji 3** dla głównego silnika CMS (potwierdzone `collink --help`: „licensed under the
-AGPL Version 3"), z częścią narzędzi pomocniczych na **GPL**. AGPL wymaga udostępnienia kodu źródłowego
-także przy udostępnianiu jako usługi sieciowej — użycie **wewnętrzne** na serwerze Nexusa (przygotowanie
-własnych materiałów, nie oferowanie `collink` jako usługi stronom trzecim) nie napotyka praktycznych
-ograniczeń. Profile ICC systemowe użyte w przepisach (sRGB, PSO_* zgodne z ISO 12647) mają własne,
-niezależne licencje dystrybucyjne (zwykle swobodne dla użycia, sprawdź konkretny plik przy redystrybucji
-samego profilu jako osobnego produktu) — nie ograniczają wyników konwersji (obrazów/dokumentów) wykonanej
-przy ich użyciu. Device linki wygenerowane przez `collink` na podstawie tych profili są zwykłymi plikami
-technicznymi bez własnej, dodatkowej licencji — swobodnie użyteczne w dowolnym projekcie komercyjnym
-agencji.
+## Zasady uruchamiania
+
+1. **Pełne ścieżki profili.** Podawaj ścieżki bezwzględne do plików ICC.
+2. **Zacznij od trybu Simple.** `-qm` buduje link w ułamku sekundy.
+3. **Tryb `-G` jako ciężki proces.** `flock ... nice -n 19 ionice -c3 timeout 900`; trwał 91 s na małych profilach.
+4. **Postęp na wyjściu.** Przekieruj wyjście do `/dev/null` i sprawdzaj plik wynikowy.
+5. **Zweryfikuj link.** `collink -V` przed użyciem na dużej partii.
+6. **Intencja świadomie.** Percepcyjna dla zdjęć, względna kolorymetryczna dla kolorów marki.
+7. **Tyle wartości, ile kanałów.** `xicclu` po cichu dopełnia brakujące kanały zerem.
+8. **`-fk` tylko dla CMYK do CMYK.**
+9. **Link raz, stosowanie w pętli.** `cctiff` z gotowym linkiem.
+10. **Wyniki poza `/usr`.** Katalog projektu lub `$TMPDIR`.
+
+## Opcje
+
+| Opcja | Działanie |
+|---|---|
+| `-q {l,m,h,u}` | jakość tabeli LUT |
+| `-i {p,r,s,a}` | intencja źródłowa |
+| `-o {p,r,s,a}` | intencja docelowa |
+| `-s` | tryb Simple (domyślny) |
+| `-G` | mapowanie gamutu (wolne) |
+| `-V` | weryfikacja istniejącego linku |
+| `-fk`, `-fK`, `-F` | zachowanie kanału czarnego (CMYK do CMYK) |
+| `-v`, `-v0` | poziom komunikatów |
+
+Opcje, intencje i wydajność: `references/opcje-i-intencje.md`. Narzędzia pakietu i potok do druku: `references/narzedzia-pakietu.md`.
+
+## Przepisy
+
+Przepisy uruchamiane używają profili systemowych oraz małego obrazu TIFF wygenerowanego `magick`; wyniki trafiają do katalogu roboczego testu.
+
+### Przepis 1: nagłówek programu
+
+```bash przepis
+collink 2>&1 | grep -o 'Link ICC profiles' | head -n 1
+# oczekiwane: Link ICC profiles
+```
+
+### Przepis 2: budowa device linku w trybie Simple
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+collink -v0 -qm -ip -op "$S" "$P" link.icc > /dev/null 2>&1
+[ -s link.icc ] && echo link-powstal
+# oczekiwane: link-powstal
+```
+
+### Przepis 3: link z intencją względną kolorymetryczną
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+collink -v0 -qm -ir -or "$S" "$P" link-rel.icc > /dev/null 2>&1
+[ -s link-rel.icc ] && echo link-powstal
+# oczekiwane: link-powstal
+```
+
+### Przepis 4: weryfikacja linku
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+collink -v0 -qm -ip -op "$S" "$P" link.icc > /dev/null 2>&1
+collink -V "$S" "$P" link.icc 2>&1 | grep -o 'Average error' | head -n 1
+# oczekiwane: Average error
+```
+
+### Przepis 5: konwersja TIFF przez dwa profile
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+magick -size 200x150 gradient:red-blue we.tif
+cctiff "$S" "$P" we.tif wy.tif
+identify -format '%[colorspace]\n' wy.tif
+# oczekiwane: CMYK
+```
+
+### Przepis 6: konwersja TIFF przez gotowy device link
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+collink -v0 -qm -ip -op "$S" "$P" link.icc > /dev/null 2>&1
+magick -size 200x150 gradient:red-blue we.tif
+cctiff link.icc we.tif wy-link.tif
+identify -format '%[colorspace]\n' wy-link.tif
+# oczekiwane: CMYK
+```
+
+### Przepis 7: ten sam link skryptem z paczki
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+sh "$SKILL_DIR/scripts/zbuduj-link-i-sprawdz.sh" "$S" "$P" link.icc p | head -n 1
+# oczekiwane: link=OK
+```
+
+### Przepis 8: czerwień RGB w XYZ
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+echo "255 0 0" | xicclu -ff -ir "$S" | grep -o '0.436035 0.222443 0.013901'
+# oczekiwane: 0.436035 0.222443 0.013901
+```
+
+### Przepis 9: brakujący kanał dopełniony zerem
+
+```bash przepis
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+echo "26 43 109" | xicclu -ff -ip "$P" | grep -o '26.000000 43.000000 109.000000 0.000000'
+# oczekiwane: 26.000000 43.000000 109.000000 0.000000
+```
+
+### Przepis 10: flaga -fk przy RGB do CMYK
+
+```bash przepis
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+collink -v0 -qm -ip -op -fk "$S" "$P" fk.icc 2>&1 | grep -o "Can't transfer black ink in & out unless the same colorspaces" | head -n 1
+# oczekiwane: Can't transfer black ink in & out unless the same colorspaces
+```
+
+### Przepis 11: analiza gamutu profilu drukarskiego
+
+```bash przepis
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+iccgamut -v "$P" > /dev/null 2>&1
+echo "kod=$?"
+# oczekiwane: kod=0
+```
+
+### Przepis 12: mapowanie gamutu jako ciężki proces
+
+```bash przepis-bez-uruchomienia
+# powód: trwa około 91 s na małych profilach i może zbliżyć się do limitów czasu na większych; uruchamiaj tylko świadomie
+S=/usr/share/color/icc/sRGB-v2-magic.icc
+P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
+flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G "$S" "$P" link-gamut.icc
+```
+
+### Przepis 13: wiele obrazów jednym linkiem
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga zestawu plików TIFF zamawiającego; ilustruje wzorzec budowy linku raz i stosowania w pętli
+for plik in zdjecia/*.tif; do
+  cctiff link.icc "$plik" "$TMPDIR/cmyk-$(basename "$plik")"
+done
+```
+
+## Scenariusze zleceń
+
+### A. Przygotowanie zdjęć do druku w CMYK
+
+1. Ustal profil maszyny drukarskiej (z drukarni lub z `/usr/share/color/icc/`) i profil źródłowy (sRGB).
+2. Zbuduj link w trybie Simple (`scripts/zbuduj-link-i-sprawdz.sh`) i sprawdź błąd średni.
+3. Dobierz intencję: percepcyjna dla zdjęć.
+4. Zastosuj link do obrazów TIFF przez `cctiff`.
+5. Potwierdź przestrzeń CMYK wyniku (`identify`) i przekaż do soft-proofu.
+
+### B. Kolory marki do druku
+
+1. Przelicz kolor marki przez profil drukarski (`xicclu`, `transicc`) i porównaj wynik.
+2. Wybierz intencję względną kolorymetryczną dla grafiki z krytycznymi kolorami.
+3. Sprawdź, czy kolor mieści się w gamucie (`iccgamut`, kontrola gamutu).
+4. Przy rozbieżności ponad tolerancję zgłoś potrzebę korekty koloru lub profilu.
+
+### C. Powtarzalna konwersja serii
+
+1. Zbuduj link raz i zweryfikuj `collink -V`.
+2. Zastosuj `cctiff` w pętli, zapisując wyniki w `$TMPDIR` lub katalogu projektu.
+3. Zlicz pliki wynikowe i sprawdź przestrzeń kolorów na próbce.
+
+### D. Najwyższa precyzja mapowania
+
+1. Zacznij od trybu Simple i oceń wynik.
+2. Jeżeli to za mało, uruchom tryb `-G` jako ciężki proces z limitem czasu.
+3. Porównaj oba linki na krytycznych kolorach.
+4. Zapisz w raporcie czas budowy i wybór trybu.
+
+### E. Diagnostyka profilu
+
+1. Uruchom `iccgamut -v` na profilu źródłowym i docelowym.
+2. Przelicz kilka kolorów kontrolnych `xicclu`.
+3. Zapisz wnioski o szerokości gamutu i wybór intencji.
+
+## Najczęstsze pułapki
+
+1. **Tryb `-G` bez ostrożności.** 91 s zamiast 0,05 s; ciężki proces.
+2. **`-fk` przy RGB do CMYK.** Błąd o niezgodnych przestrzeniach.
+3. **Za mało wartości w `xicclu`.** Cichy zero w brakującym kanale.
+4. **Postęp na wyjściu przy `-v0`.** Sprawdzaj plik wynikowy.
+5. **Zapis do `/usr`.** Katalog tylko do odczytu.
+6. **Intencja bez uzasadnienia.** Percepcyjna i względna dają różne wyniki.
+7. **Brak weryfikacji linku.** Użyj `-V` przed serią.
+8. **JPEG w `cctiff`.** Program dotyczy TIFF; dla JPEG `jpgicc`.
+9. **Zakładanie, że kolor w gamucie wystarczy.** Soft-proof i wydruk próbny rozstrzygają.
+10. **Wysoka jakość `-q` bez potrzeby.** Wydłuża budowę linku, nie stosowanie.
+
+## Tablica objawów i napraw
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `Can't transfer black ink in & out unless the same colorspaces` | `-fk` przy RGB do CMYK | usuń flagę lub użyj CMYK do CMYK |
+| budowa linku trwa minutę i dłużej | tryb `-G` | tryb Simple albo ciężki proces z limitem |
+| `Must use -fb or -fif for grey axis plot` | sama opcja `-g` | sprawdź składnię kontroli gamutu w pomocy |
+| wynik `xicclu` inny niż oczekiwany | za mało kanałów | podaj tyle wartości, ile ma przestrzeń profilu |
+| brak pliku wynikowego | błąd profilu lub zapis w `/usr` | sprawdź ścieżki, zapisz w `$TMPDIR` |
+| kolory zbyt płaskie po konwersji | intencja percepcyjna ściska gamut | rozważ względną kolorymetryczną |
+| kolory obcięte | intencja względna obcina spoza gamutu | rozważ percepcyjną |
+| wynik nie jest CMYK | użyto profilu RGB jako celu | wskaż profil drukarski |
+
+## Weryfikacja wyniku
+
+1. Plik linku istnieje i ma niezerowy rozmiar.
+2. `collink -V` zwraca `Average error` poniżej 1% i sensowny szczyt.
+3. Obraz wynikowy ma przestrzeń CMYK (`identify -format '%[colorspace]'`).
+4. Kolory krytyczne przeliczone `xicclu` zgodne z oczekiwaniem.
+5. Soft-proof z profilem docelowym przejrzany przez człowieka.
+6. W raporcie: profile, intencja, tryb, jakość, błąd średni i szczytowy, czasy.
+
+## Łączenie z innymi programami
+
+1. `magick` i `vips` przygotowują i sprawdzają obrazy.
+2. `jpgicc`, `tificc`, `transicc`, `psicc` oferują konwersje silnikiem LittleCMS.
+3. `identify` potwierdza przestrzeń kolorów wyniku.
+4. `pdfcpu` i `gs` składają PDF z osadzonym profilem.
+5. `verapdf` kontroluje zgodność PDF przed wysyłką.
+6. `darktable` i `gimp` służą do soft-proofu.
+
+## Listy kontrolne
+
+### Przed budową linku
+
+- [ ] Profil źródłowy i docelowy wskazane pełnymi ścieżkami.
+- [ ] Intencja wybrana świadomie.
+- [ ] Tryb Simple wybrany na start.
+- [ ] Miejsce zapisu poza `/usr`.
+
+### Po budowie linku
+
+- [ ] Plik linku niezerowy.
+- [ ] Weryfikacja `-V` wykonana.
+- [ ] Próbka obrazu przeliczona i sprawdzona.
+- [ ] Parametry zapisane w raporcie.
+
+## Wzór raportu
+
+| Pole | Treść |
+|---|---|
+| Profile | źródłowy i docelowy |
+| Intencja | źródłowa i docelowa |
+| Tryb i jakość | Simple lub `-G`, poziom `-q` |
+| Link | ścieżka i rozmiar |
+| Weryfikacja | błąd średni i szczytowy |
+| Wynik | liczba przeliczonych plików, przestrzeń kolorów |
+| Uwagi | ograniczenia, kolory poza gamutem |
+
+## Rozstrzyganie niejasności w zleceniu
+
+- „Przelicz na CMYK”: ustal profil maszyny drukarskiej; bez niego wyjaśnij, że `magick -colorspace CMYK` nie zarządza barwą.
+- „Zrób to jak najlepiej”: tryb Simple na start, `-G` po decyzji zamawiającego i z uwzględnieniem czasu.
+- „Kolor się zmienia po konwersji”: sprawdź intencję i położenie koloru względem gamutu.
+- „Potrzebuję profilu z pomiarów”: wskaż `colprof` i `chartread` jako osobne zadanie.
+- „Mam JPEG”: wskaż `jpgicc`.
+
+## Najczęstsze pytania
+
+**Dlaczego tryb `-G` jest tak wolny?**
+Buduje odwrotne tablice przeszukiwania i liczy mapowanie z warunkami oglądania.
+
+**Którą intencję wybrać dla zdjęć?**
+Percepcyjną; dla kolorów marki względną kolorymetryczną.
+
+**Czy link działa dla JPEG?**
+`cctiff` dotyczy TIFF; dla JPEG użyj `jpgicc`.
+
+**Jak sprawdzić jakość linku?**
+`collink -V` podaje błąd średni i szczytowy.
+
+**Czy mogę zapisać wynik obok profili?**
+Nie; `/usr` jest tylko do odczytu, zapisuj w katalogu projektu lub `$TMPDIR`.
+
+## Słownik pojęć
+
+- **Profil ICC:** opis barw urządzenia.
+- **Device link:** gotowy przelicznik z jednej przestrzeni urządzenia na drugą.
+- **Intencja renderowania:** reguła postępowania z kolorami spoza gamutu.
+- **Gamut:** zakres kolorów odwzorowywanych przez urządzenie.
+- **LUT:** tabela przeliczeń o skończonej rozdzielczości.
+- **Soft-proof:** podgląd ekranowy symulujący wydruk.
+
+## Kolejność działań przy zleceniu
+
+1. Ustal profile i cel (druk, proof, diagnostyka).
+2. Sprawdź dostępność profili w `/usr/share/color/icc/` lub u zamawiającego.
+3. Zbuduj link w trybie Simple i zweryfikuj.
+4. Przelicz próbkę obrazu i zaprezentuj do oceny.
+5. Po akceptacji zastosuj link do serii.
+6. Rozważ `-G` tylko po uzasadnionej decyzji.
+7. Zapisz wyniki i opisz je w raporcie.
+
+## Dane i prywatność
+
+- Program działa lokalnie i niczego nie wysyła na zewnątrz.
+- Obrazy klientów trzymaj w katalogu projektu lub w `$TMPDIR` i usuń kopie pośrednie po pracy.
+- Profile drukarni mogą podlegać licencjom dostawców; nie rozpowszechniaj ich poza zlecenie.
+
+## Granice zastosowania
+
+`collink` zapewnia kolorymetrycznie poprawną konwersję, ale nie gwarantuje zgodności wydruku z oczekiwaniem: ostateczny dowód to wydruk próbny lub certyfikowany proof. Ocena
+wyglądu należy do człowieka, a program mierzy tylko błędy numeryczne.
+
+## Dobór intencji renderowania do materiału
+
+| Materiał | Intencja | Uzasadnienie |
+|---|---|---|
+| zdjęcia z szerokim zakresem barw | percepcyjna (`p`) | cały gamut źródła ściśnięty proporcjonalnie, relacje między kolorami zachowane |
+| grafika z kolorami marki | względna kolorymetryczna (`r`) | kolory w gamucie wiernie, spoza gamutu obcięte |
+| wykresy i grafika prezentacyjna | nasycenie (`s`) | żywość ważniejsza od dokładności |
+| symulacja podłoża (proof) | absolutna kolorymetryczna (`a`) | zachowuje punkt bieli źródła |
+
+Wybór między percepcyjną a względną to decyzja jakościowa, a nie wydajnościowa: oba linki w trybie Simple powstają w podobnym, bardzo krótkim czasie. Dla zleceń z mieszanym
+materiałem zbuduj dwa linki i pokaż zamawiającemu porównanie próbek.
+
+## Typowe zlecenia i sposób ich wykonania
+
+| Zlecenie | Sposób | Uwaga |
+|---|---|---|
+| "przerób zdjęcia na CMYK pod druk na papierze niepowlekanym" | link sRGB do PSO Uncoated, intencja `p`, `cctiff` | zweryfikuj `-V` |
+| "czy ten kolor marki da się wydrukować" | `xicclu`, `iccgamut` | gamut nie zastępuje próbnego wydruku |
+| "zrób konwersję 300 plików tak samo" | link raz, pętla `cctiff` | zlicz wyniki |
+| "porównaj dwa profile drukarni" | dwa linki, te same próbki | zapisz różnice liczbowo |
+| "zrób to w najlepszej jakości" | tryb `-G` jako ciężki proces | zaplanuj czas |
+| "mam JPEG" | wskaż `jpgicc` | `cctiff` dotyczy TIFF |
+
+## Interpretacja błędów weryfikacji
+
+| Wskaźnik | Znaczenie | Działanie |
+|---|---|---|
+| `Average error` poniżej 1% | link dobrze odwzorowuje transformację | można stosować na serii |
+| `Average error` powyżej 1% | zbyt gruba tabela lub trudna transformacja | podnieś jakość `-q`, rozważ `-G` |
+| `peak error` kilka procent | pojedyncze kolory z większym błędem | zweryfikuj krytyczne kolory `xicclu` i wizualnie |
+
+Pomiar dla linku sRGB do PSO Uncoated w trybie Simple: błąd średni 0,29%, szczytowy 5,88%. Szczyt bywa wysoki na granicy gamutu i nie dyskwalifikuje linku, o ile krytyczne
+kolory mieszczą się w tolerancji projektu.
+
+## Pytania do zamawiającego
+
+1. Jaki profil maszyny drukarskiej obowiązuje i skąd go wziąć?
+2. Jaki jest profil źródłowy obrazów (sRGB, Adobe RGB, inny)?
+3. Czy w materiale są kolory marki o krytycznej dokładności?
+4. Jaka intencja jest preferowana, a jeśli brak preferencji, czy pokazać porównanie?
+5. Ile plików i w jakim formacie (TIFF, JPEG)?
+6. Czy wynik ma trafić do PDF z osadzonym profilem?
+
+Odpowiedzi decydują o intencji, trybie i potoku końcowym. Bez profilu maszyny drukarskiej nie obiecuj wiernego odwzorowania barw w druku.
+
+## Wydajność i zasoby
+
+- Tryb Simple na małych profilach trwa około 0,05 s, weryfikacja około 0,01 s, przeliczenie obrazu testowego przez dwa profile około 0,03 s, przez gotowy link około 0,01 s.
+- Tryb `-G` trwał 91 s na tym samym zestawie profili i alokuje duży limit pamięci na odwrotne tablice; uruchamiaj go pojedynczo, w tle, z `timeout`.
+- Dla dużych obrazów dominuje odczyt i zapis pliku, a nie obliczenia kolorymetryczne.
+- Serie przetwarzaj sekwencyjnie i sprzątaj pliki pośrednie, bo dysk systemowy jest prawie pełny.
+
+## Dobre praktyki
+
+1. Zapisuj w raporcie pełne polecenie `collink` z profilami i intencjami, aby link dało się odtworzyć.
+2. Nie nadpisuj obrazów źródłowych: wyniki zapisuj do osobnego katalogu.
+3. Przed serią przeliczaj próbkę i zatwierdź ją z zamawiającym.
+4. Dla krytycznych kolorów skrzyżuj wynik z drugim silnikiem (`transicc`).
+5. Dołączaj do wyników informację o profilu i intencji, aby następne zlecenie dało ten sam rezultat.
+6. Nie zakładaj, że profil z innej drukarni jest zamiennikiem profilu zlecenia.
+
+## Granice odpowiedzialności wykonawcy
+
+- Wykonawca buduje linki, konwertuje obrazy i mierzy błędy numeryczne.
+- Wykonawca nie gwarantuje zgodności wydruku z oczekiwaniem; rozstrzyga ją proof lub wydruk próbny.
+- Wykonawca zgłasza kolory spoza gamutu i wskazuje konsekwencje wyboru intencji.
+- Wykonawca nie rozpowszechnia profili drukarni poza zlecenie.
+
+## Pliki paczki
+
+- `references/opcje-i-intencje.md`: sięgnij po nią, gdy dobierasz opcje `collink`, intencje renderowania, jakość tabeli, tryb mapowania gamutu albo analizujesz błąd flagi `-fk`.
+- `references/narzedzia-pakietu.md`: sięgnij po nią, gdy konwertujesz TIFF przez `cctiff`, przeliczasz kolory `xicclu` i `icclu`, analizujesz gamut `iccgamut` albo budujesz potok do druku.
+- `scripts/zbuduj-link-i-sprawdz.sh`: uruchom go z profilem źródłowym i docelowym, żeby zbudować link w trybie Simple i od razu odczytać jego błąd średni.
+
+## Licencja programu
+
+ArgyllCMS jest wydawany na licencji AGPL w wersji 3 (silnik zarządzania barwą), a część narzędzi pomocniczych na GPL, co potwierdza nagłówek pomocy programu. Użycie wewnętrzne, bez
+oferowania programu jako usługi sieciowej stronom trzecim, nie napotyka praktycznych ograniczeń. Profile ICC mają własne licencje; sprawdź je przy redystrybucji samych profili.
+Device linki i przekonwertowane obrazy nie mają dodatkowej licencji.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `collink` · danaco-id-0541 · plik `SKILL.md`
