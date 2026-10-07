@@ -34,7 +34,7 @@
       "proba": "autotrace --version >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "wektoryzacja",
+      "skill": "autotrace",
       "kiedy_NIE_uzywac": "Logo z ostrymi narożami — potrace; ilustracja wielobarwna — vtracer (moduł w python-druk), a przy trudnym logo vectorizer-ai (płatne API).",
       "wersja": "0.31.10",
       "krotki_opis": "Wektoryzuje bitmapy do SVG, EPS lub PDF, także jako linie środkowe szkiców i podpisów.",
