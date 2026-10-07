@@ -2168,7 +2168,7 @@
       "proba": "truncate --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-pliki-katalogi",
+      "skill": "truncate",
       "kiedy_NIE_uzywac": "Nie kasuje przez kosz — do plików projektu użyj `rm`.",
       "krotki_opis": "Ustawia rozmiar pliku: zeruje go bez zmiany i-węzła albo tworzy plik rzadki o zadanym rozmiarze.",
       "opis_szczegolowy": "Do czego: truncate (uutils coreutils 0.10): ustawia rozmiar pliku - -s 0 zeruje zawartość bez zmiany i-węzła (log otwarty przez proces), -s 1G tworzy plik rzadki; ucięte dane znikają bez kosza.\nKiedy używać: wyzeruj rosnący log bez restartu procesu; plik testowy o zadanym rozmiarze (sparse file); przytnij plik do określonej długości.\nKiedy nie używać: Nie kasuje przez kosz — do plików projektu użyj `rm`.\nWywołanie (przykład): truncate -s 0 logi/aplikacja.log\nTest działania: `truncate --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: cp l.txt t.log; truncate -s 0 t.log; stat -c %s → 0.\nPułapki:\n- Ucięte dane znikają bez kosza — przed zerowaniem ważnego logu zrób kopię.\n- `-s 0` na logu otwartym przez proces bez trybu dopisywania zostawi „dziurę” zer do starej pozycji zapisu.\n- Plik rzadki `-s 1G` nie zajmuje miejsca, dopóki go nie zapiszesz — `du` i `ls -l` pokażą różne rozmiary.\nPowiązane programy: rm, du, stat.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco/programy/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
