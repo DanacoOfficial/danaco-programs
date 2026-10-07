@@ -825,7 +825,7 @@
       "proba": "logo-marki allegro --limit 1 | grep simple-icons >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "biblioteki-zasobow",
+      "skill": "logo-marki",
       "kiedy_NIE_uzywac": "Logo własne klienta do przygotowania od zera — danaco-ikona, inkscape; licencję każdego eksportu opisuje plik .licencja.txt zapisywany przez program.",
       "wejscie": "nazwa marki albo --domena",
       "wyjscie": "lista trafien lub plik SVG z .licencja.txt",
