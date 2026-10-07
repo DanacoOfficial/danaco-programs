@@ -275,7 +275,7 @@
       "proba": "gltf-waliduj --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "generatory-grafiki-web-marketingowej",
+      "skill": "gltf-waliduj",
       "wersja": "2.0.0-dev.3.10",
       "krotki_opis": "Sprawdza modele glTF/GLB według specyfikacji Khronos i raportuje błędy.",
       "opis_szczegolowy": "Do czego: Walidacja modeli glTF 2.0 i GLB wedlug specyfikacji Khronos: bledy, ostrzezenia, trojkaty, materialy, rozszerzenia; kod 1 przy bledach.\nKiedy używać: model 3D od klienta przed wstawieniem na strone; kontrola po gltf-transform lub gltfpack; statystyki modelu glTF.\nKiedy nie używać: Optymalizacja modelu: gltf-transform / gltfpack.\nWywołanie (przykład): gltf-waliduj model.glb --json raport.json\nTest działania: `gltf-waliduj --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Kod 1 przy błędach — w potokach sprawdzaj kod wyjścia, nie tylko komunikat.\nPowiązane programy: gltf-transform, gltfpack.\nWersja: 2.0.0-dev.3.10.\nPełna instrukcja: skill „generatory-grafiki-web-marketingowej” — /danaco/programy/katalog/skille/generatory-grafiki-web-marketingowej/SKILL.md."
