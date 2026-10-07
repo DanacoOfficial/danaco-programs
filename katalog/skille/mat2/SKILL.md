@@ -1,306 +1,450 @@
 ---
 name: mat2
-description: "MAT2 (Metadata Anonymisation Toolkit 2) — usuwa ukryte metadane (autor, GPS, oprogramowanie, komentarze, znaczniki czasu) z ponad 30 formatów plików naraz: zdjęcia (JPEG, PNG, TIFF, WebP, HEIC), PDF, dokumenty biurowe (DOCX, XLSX, PPTX, ODT/ODS/ODP), audio (MP3, FLAC, OGG, WAV), wideo (MP4, AVI) i archiwa. Sięgaj po ten skill przed wysyłką dowolnego pliku do klienta albo publikacją materiału na zewnątrz, gdy pada „usuń metadane/dane osobowe z pliku\", „wyczyść EXIF przed wysyłką\", „sprawdź czy plik nie zdradza lokalizacji/autora\", „przygotuj plik do publikacji bez śladów wewnętrznych\"."
-license: mat2 — LGPL wersji 3 lub późniejszej (LGPL-3+), pełny tekst w /usr/share/doc/mat2/copyright. Biblioteka libmat2 może być używana i linkowana swobodnie także w oprogramowaniu komercyjnym; modyfikacje samej biblioteki (nie programu ją wywołującego) podlegają warunkom LGPL o udostępnieniu zmian.
+description: "MAT2 (Metadata Anonymisation Toolkit 2) usuwa ukryte metadane (autor, GPS, oprogramowanie, komentarze, znaczniki czasu) z ponad 30 formatów plików naraz: zdjęcia (JPEG, PNG, TIFF, WebP, HEIC), PDF, dokumenty biurowe (DOCX, XLSX, PPTX, ODT, ODS, ODP), audio (MP3, FLAC, OGG, WAV), wideo (MP4, AVI) i archiwa. Sięgaj po ten skill przed wysyłką dowolnego pliku do klienta albo publikacją materiału na zewnątrz, gdy pada zlecenie: usuń metadane lub dane osobowe z pliku, wyczyść EXIF przed wysyłką, sprawdź czy plik nie zdradza lokalizacji lub autora, przygotuj plik do publikacji bez śladów wewnętrznych. Selektywną edycję pojedynczych pól robi exiftool."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mat2: LGPL-3.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie mat2; pozostałe serwery: serwer MCP danaco-bezpieczenstwo, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0070
+  program: mat2
+  dziedzina: bezpieczenstwo
+  plik: SKILL.md
+  wersja-programu: "0.14.0"
 ---
 
-# mat2 — usuwanie metadanych przed publikacją/wysyłką
+# mat2 — usuwanie metadanych przed publikacją i wysyłką
 
-## 1. Do czego służy i kiedy sięgać
+## 1. Do czego służy i kiedy go użyć
 
-`mat2` (Metadata Anonymisation Toolkit 2) to narzędzie wiersza poleceń napisane w Pythonie
-(`libmat2`), które **wykrywa i usuwa metadane** osadzone w plikach — informacje niewidoczne na pierwszy
-rzut oka, ale często ujawniające więcej, niż powinny: autora dokumentu, dokładne współrzędne GPS zdjęcia,
-nazwę i wersję oprogramowania, historię edycji, komentarze robocze, a w dokumentach biurowych nawet ślady
-poprzednich rewizji czy nazwy kont użytkowników w systemie klienta. To narzędzie stworzone specjalnie do
-**przygotowania plików przed przekazaniem na zewnątrz** — dla dziennikarzy, aktywistów i każdego, kto nie
-chce, by plik „zdradzał" więcej niż zamierzona treść (projekt rozwijany m.in. przez zespół Tor/Tails).
+`mat2` (Metadata Anonymisation Toolkit 2) to narzędzie wiersza poleceń napisane w Pythonie (`libmat2`), które
+wykrywa i usuwa metadane osadzone w plikach. To informacje niewidoczne na pierwszy rzut oka, a często
+ujawniające więcej, niż powinny: autora dokumentu, dokładne współrzędne GPS zdjęcia, nazwę i wersję
+oprogramowania, historię edycji, komentarze robocze, a w dokumentach biurowych nawet ślady poprzednich rewizji
+i nazwy kont użytkowników. Narzędzie powstało do przygotowania plików przed przekazaniem na zewnątrz; rozwija je
+m.in. zespół projektów Tor i Tails.
 
-W praktyce agencyjnej na serwerze Nexusa to **ostatni krok przed wysłaniem finalnego materiału klientowi
-albo publikacją**: zdjęcie zrobione telefonem z aktywnym GPS, dokument Word z nazwiskiem pracownika i
-komentarzami recenzyjnymi w historii, PDF wyeksportowany z tytułem roboczym projektu — wszystko to trafia
-na zewnątrz z ukrytymi danymi, jeśli nikt świadomie ich nie usunie.
+W praktyce agencyjnej to ostatni krok przed wysłaniem finalnego materiału klientowi albo publikacją. Użyj
+`mat2`, gdy:
 
-**Kontekst prawny (RODO/GDPR):** współrzędne GPS w zdjęciu, imię i nazwisko autora w dokumencie czy
-identyfikator konta w metadanych pliku to w rozumieniu RODO **dane osobowe** — mogą pozwolić na
-identyfikację konkretnej osoby albo lokalizacji, w której powstał materiał (np. adres domowy z EXIF
-zdjęcia zrobionego w biurze pracownika). Czyszczenie metadanych przed przekazaniem pliku poza organizację
-(klientowi, do publikacji, do konkursu, do prasy) to praktyczny element minimalizacji danych — jednej z
-zasad przetwarzania danych osobowych — niezależnie od tego, czy plik trafia do UE czy poza nią.
+- plik wychodzi poza organizację (klient, prasa, konkurs, strona WWW);
+- zdjęcie pochodzi z telefonu z aktywnym GPS;
+- dokument Word lub PDF powstał w firmie i może nosić nazwisko pracownika, tytuł roboczy lub komentarze;
+- trzeba sprawdzić, co plik zdradza, zanim ktokolwiek go wyśle (tryb `--show`);
+- trzeba oczyścić całą paczkę materiałów różnych formatów jednym poleceniem.
 
-**Mocne strony:**
-- **Ponad 30 formatów** jednym spójnym poleceniem — obrazy, PDF, pełny pakiet biurowy (DOCX/XLSX/PPTX,
-  ODT/ODS/ODP), audio, wideo, archiwa i pliki tekstowe/HTML (pełna lista w sekcji 3).
-- **`--show`** pokazuje dokładnie, co zostanie usunięte, **zanim** cokolwiek usuniesz — bramka
-  jakości/audytu przed samą operacją.
-- Domyślnie **nie nadpisuje oryginału** — tworzy kopię `plik.cleaned.rozszerzenie`, więc pierwsza próba
-  na nieznanym pliku jest bezpieczna.
-- `--check-dependencies` ujawnia, które biblioteki pomocnicze (Poppler, Mutagen, GdkPixbuf, Cairo) są
-  aktywne — część formatów działa tylko z pełnym zestawem zależności.
-- Prosta integracja w skryptach wsadowych: wiele plików jednym wywołaniem, kod wyjścia sygnalizuje
-  powodzenie.
+Mocne strony:
 
-**Kiedy NIE używać i czym zastąpić:**
-- **Precyzyjna, selektywna kontrola** — zachowaj profil ICC, usuń tylko GPS, zostaw resztę EXIF →
-  `exiftool` daje znacznie drobniejszą kontrolę pole po polu (`exiftool -gps:all= plik.jpg`); `mat2`
-  działa binarnie: usuwa **wszystko**, co uzna za metadane, albo nic (poza trybem `--lightweight`, patrz
-  sekcja 3). Innymi słowy: `mat2` odpowiada na pytanie „czy ten plik jest bezpieczny do wysłania na
-  zewnątrz", `exiftool` na pytanie „co dokładnie chcę zachować, a co usunąć" — pierwsze narzędzie do
-  szybkiej, pewnej bramki końcowej, drugie do świadomego, selektywnego zarządzania metadanymi w trakcie
-  pracy nad materiałem.
-- **Tylko zdjęcia, szybka masowa operacja z dodatkową kompresją naraz** → `exiftool -all= *.jpg` albo
-  `caesiumclt` z opcją zachowania/usunięcia EXIF są szybsze i łączą krok czyszczenia z optymalizacją
-  rozmiaru w jednym przebiegu.
-- **Weryfikacja, czy czyszczenie faktycznie zadziałało** → zawsze dogrywaj `exiftool` jako niezależną
-  kontrolę po `mat2` (różne biblioteki, różne parsery — podwójna weryfikacja jest tańsza niż wyciek danych
-  klienta).
-- **Usuwanie treści widocznej** (np. fragmentu tekstu w dokumencie) — to nie jest zadanie `mat2`, który
-  rusza wyłącznie metadanymi, nie treścią głównego dokumentu.
+- ponad 30 formatów jednym spójnym poleceniem;
+- `--show` pokazuje, co zostanie usunięte, zanim cokolwiek usuniesz;
+- domyślnie nie nadpisuje oryginału: tworzy kopię `plik.cleaned.rozszerzenie`;
+- `--check-dependencies` ujawnia, które biblioteki pomocnicze są aktywne;
+- praca w pełni lokalna, bez sieci, bez modeli AI, wyłącznie CPU.
 
-## 2. Uruchamianie na serwerze Nexusa
+Metadane takie jak GPS, imię i nazwisko autora czy identyfikator konta są w rozumieniu RODO danymi osobowymi.
+Opis tej strony sprawy: `references/pulapki-i-przygotowanie-plikow.md`.
 
-```
+## 2. Kiedy innego programu
+
+| Sytuacja | Program |
+|---|---|
+| precyzyjna kontrola pole po polu (zachowaj ICC, usuń tylko GPS) | `exiftool`, na przykład `exiftool -gps:all= plik.jpg` |
+| tylko zdjęcia, szybka masowa operacja z jednoczesną kompresją | `exiftool -all= *.jpg` albo `caesiumclt` |
+| niezależna weryfikacja, że czyszczenie zadziałało | `exiftool` po `mat2` |
+| usunięcie treści widocznej (fragment tekstu w dokumencie) | nie jest zadaniem `mat2`; edycja dokumentu |
+| usunięcie hasła z PDF przed czyszczeniem | `pdfcpu decrypt` |
+| podział lub łączenie PDF | `qpdf` |
+
+`mat2` działa binarnie: usuwa wszystko, co uzna za metadane, albo nic (wyjątkiem jest tryb `--lightweight`).
+Odpowiada na pytanie „czy ten plik jest bezpieczny do wysłania”. `exiftool` odpowiada na pytanie „co dokładnie
+zachować, a co usunąć”. Pierwsze narzędzie jest szybką, pewną bramką końcową, drugie służy do świadomego,
+selektywnego zarządzania metadanymi w trakcie pracy nad materiałem.
+
+## 3. Instalacja, zależności i warunki pracy
+
+`/usr/bin/mat2` to pakiet systemowy (Debian i Ubuntu, `mat2` 0.14.0-1ubuntu1): skrypt Pythona wywołujący
+`libmat2`, poza `/danaco/programy`. Test działania:
+
+```bash
 mat2 --version
-# mat2 0.14.0
 mat2 --check-dependencies
 ```
 
-`/usr/bin/mat2` — pakiet systemowy (Debian/Ubuntu `mat2` 0.14.0-1ubuntu1, skrypt Pythona wywołujący
-`libmat2`), poza `/danaco/programy`. Zależności potwierdzone `--check-dependencies` na serwerze: Cairo,
-Exiftool (opcjonalnie — wzbogaca metadane wykrywane w niektórych formatach), Ffmpeg (opcjonalnie, audio/
-wideo), GLib/GdkPixbuf/PyGObject (obrazy), Mutagen (audio), Poppler/PyGObject (PDF) — wszystkie oznaczone
-`yes`, czyli pełen zestaw formatów jest aktywny. Program nie potrzebuje modeli AI, nie łączy się z siecią,
-praca w pełni bezokienna, wyłącznie CPU. Operacje na pojedynczych plikach (JPEG, PNG, PDF kilkudziesięciu
-KB) trwają ułamki sekundy — `nice`/`ionice`/`timeout` niepotrzebne przy typowych rozmiarach plików
-klienckich.
+Zależności potwierdzone poleceniem `--check-dependencies` na serwerze: Cairo, GLib/GdkPixbuf/PyGObject (obrazy),
+Mutagen (audio), Poppler/PyGObject (PDF), a opcjonalnie Exiftool i Ffmpeg (audio i wideo). Wszystkie mają wartość
+`yes`, czyli pełen zestaw formatów jest aktywny.
 
-**Ważna zmiana wersji potwierdzona testem:** starsze wersje `mat2` izolowały parsowanie plików wewnątrz
-piaskownicy `bubblewrap` (flaga `--no-sandbox` ją wyłączała). W wersji **0.14.0 zainstalowanej na
-serwerze mechanizm bubblewrap został z projektu całkowicie usunięty** — flaga `--no-sandbox` nadal
-istnieje w CLI, ale przy użyciu wypisuje `DeprecationWarning: sandboxing support has been removed` i **nie
-zmienia zachowania programu**. Nie ma potrzeby jej dodawać; zwykłe `mat2 plik` działa identycznie.
+Warunki pracy:
 
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu (`mat2` tworzy plik
-`.cleaned.*` obok oryginału w tym samym katalogu, chyba że użyjesz `--inplace`); `/danaco/programy`,
-`/usr`, `/etc` tylko do odczytu — bez znaczenia, `mat2` nie potrzebuje niczego z tych ścieżek poza samym
-uruchomieniem binarium; sieć niepotrzebna (praca w pełni lokalna); limity `run_program` (600 s, 40
-plików, 1,5 GB, 6000 znaków wyjścia z ostatniego wywołania) praktycznie nieosiągalne dla tego narzędzia —
-nawet duże pliki wideo/PDF czyszczą się w czasie liczonym w pojedynczych sekundach.
+- Katalog roboczy zadania to jedyne miejsce zapisu. `mat2` tworzy plik `.cleaned.*` obok oryginału w tym
+  samym katalogu, chyba że użyjesz `--inplace`.
+- `/danaco/programy`, `/usr` i `/etc` są tylko do odczytu; `mat2` niczego z nich nie potrzebuje poza samym
+  uruchomieniem binarium.
+- Sieć jest niepotrzebna. Limity `run_program` (600 s, 40 plików, 1,5 GB, 6000 znaków wyjścia z ostatniego
+  wywołania) są dla tego narzędzia praktycznie nieosiągalne: nawet duże pliki wideo i PDF czyszczą się w
+  czasie liczonym w pojedynczych sekundach.
+- Typowe pliki klienckie (JPEG, PNG, PDF kilkudziesięciu KB) czyszczą się w ułamkach sekundy. `nice`, `ionice` i
+  `timeout` są niepotrzebne.
 
-## 3. Przegląd opcji i formatów
+Zmiana wersji: starsze wersje izolowały parsowanie plików w piaskownicy `bubblewrap`, a flaga `--no-sandbox` ją
+wyłączała. W wersji 0.14.0 piaskownicę z projektu usunięto; flaga nadal istnieje, wypisuje
+`DeprecationWarning: sandboxing support has been removed` i nie zmienia działania. Nie dodawaj jej.
+
+## 4. Opcje
+
+Składnia: `mat2 [opcje] PLIK [PLIK...]`.
 
 | Opcja | Działanie |
 |---|---|
-| `mat2 PLIK [PLIK...]` | wyczyść — tworzy `plik.cleaned.rozszerzenie` obok oryginału |
-| `-s, --show` | **nie zmienia pliku** — wypisuje wykrytą „szkodliwą" metadanę per plik |
-| `-l, --list` | pełna lista obsługiwanych formatów (typ MIME + rozszerzenia) |
-| `--check-dependencies` | status bibliotek pomocniczych (które formaty są w pełni obsłużone) |
-| `-L, --lightweight` | usuwa **tylko część** metadanych (szybszy, płytszy przebieg — patrz przepis 8) |
-| `--inplace` | czyść **bez kopii** — nadpisuje oryginał; nieodwracalne, używaj świadomie |
-| `--unknown-members POLICY` | co robić z nieznanymi składnikami archiwów typu zip (`abort`\|`omit`\|`keep`) |
-| `-V, --verbose` | więcej szczegółów o przebiegu |
-| `--no-sandbox` | **przestarzała, bez efektu** w wersji 0.14.0 (patrz sekcja 2) |
+| `mat2 PLIK [PLIK...]` | wyczyść: tworzy `plik.cleaned.rozszerzenie` obok oryginału |
+| `-s`, `--show` | nie zmienia pliku: wypisuje wykryte metadane per plik |
+| `-l`, `--list` | pełna lista obsługiwanych formatów (typ MIME i rozszerzenia) |
+| `--check-dependencies` | status bibliotek pomocniczych |
+| `-L`, `--lightweight` | usuwa tylko część metadanych: szybszy, płytszy przebieg |
+| `--inplace` | czyści bez kopii, nadpisuje oryginał; nieodwracalne |
+| `--unknown-members POLITYKA` | co robić z nieznanymi składnikami archiwów typu ZIP: `abort`, `omit`, `keep` |
+| `-V`, `--verbose` | więcej szczegółów o przebiegu |
+| `--no-sandbox` | przestarzała, bez efektu w wersji 0.14.0 |
 
-**Obsługiwane formaty (potwierdzone `mat2 -l` na serwerze, 35 typów MIME):** obrazy — JPEG, PNG, GIF,
-BMP, TIFF, WebP, HEIC, SVG, PPM; dokumenty — PDF, DOCX, XLSX, PPTX, ODT, ODS, ODP, ODG, ODI, ODF, ODC,
-EPUB, XHTML, HTML, CSS, TXT; audio — MP3, FLAC, OGG/Opus, WAV, AIFF; wideo — MP4, AVI, WMV; archiwa —
-ZIP, TAR, TORRENT. Format spoza tej listy kończy się czytelnym błędem `[-] plik's format (None) is not
-supported` bez żadnej modyfikacji pliku.
+Dwie decyzje, które trzeba podjąć przy każdym zleceniu:
 
-## 4. Przepisy krok po kroku (przetestowane na serwerze)
+1. **Tryb pełny czy lekki.** Pełny (domyślny) usuwa wszystkie wykryte metadane, ale re-koduje obraz, więc plik
+   wynikowy bywa większy od oryginału. `--lightweight` jest szybszy i zachowuje rozmiar, ale czyści tylko część
+   danych. Do danych osobowych i lokalizacji zawsze tryb pełny.
+2. **Kopia czy nadpisanie.** Domyślna kopia jest bezpieczna. `--inplace` stosuj tylko na kopii materiału, bo nie
+   ma mechanizmu cofnięcia.
 
-Próby w `~/tmp/skille-proby/mat2/` na plikach testowych wygenerowanych `magick` i otagowanych `exiftool`
-(GPS Warszawy, autor fikcyjny, komentarz „dane wewnętrzne klienta"). Serwer testowy: 32 wątki, operacje
-poniżej sekundy dla wszystkich testowanych plików.
+Szczegóły formatów, zależności i polityk archiwów: `references/formaty-i-opcje.md`.
 
-**1. Sprawdzenie, co plik zdradza, zanim cokolwiek zmienisz**
-```
-mat2 --show zdjecie.jpg
-```
-Wynik próby: lista pełna — `Artist: Jan Kowalski`, `Comment: dane wewnetrzne klienta`, `GPSLatitude`,
-`GPSLongitude`, `GPSPosition` (pełne współrzędne złożone), `Software: Danaco Nexus Test`,
-`GPSVersionID`, `YCbCrPositioning`. To pierwszy krok każdej realnej pracy z tym narzędziem — pokazuje
-dokładnie skalę problemu przed decyzją o czyszczeniu, bez ryzyka.
+### 4.1. Jak czytać wynik --show
 
-**2. Czyszczenie zdjęcia JPEG (domyślnie, z kopią)**
-```
-mat2 zdjecie.jpg
-```
-Wynik próby: **0,267 s**, powstał `zdjecie.cleaned.jpg` (26 355 B, oryginał 18 357 B pozostał
-nietknięty). **Plik wynikowy jest większy od oryginału** — `mat2` re-koduje obraz przez własną bibliotekę
-zamiast chirurgicznie wycinać tylko segmenty EXIF, więc rozmiar końcowy zależy od jej ustawień kompresji,
-nie od oryginalnego kodera. Do materiału, gdzie liczy się też rozmiar pliku, dogrywaj kompresję jako
-kolejny krok (`caesiumclt`/`jpegoptim`/`oxipng` — patrz sekcja 6).
+`mat2 --show` drukuje tekst, nie JSON. Przy wielu plikach każdy z nich zaczyna się nagłówkiem
+`[+] Metadata for ...:`, a pod nim leżą wiersze `Pole: wartość`. Do automatycznego raportu audytu sparsuj ten
+format samodzielnie (`grep`, `awk`).
 
-**3. Weryfikacja niezależnym narzędziem po czyszczeniu**
-```
-exiftool zdjecie.cleaned.jpg | grep -E "Artist|GPS|Software|Comment"
-```
-Wynik próby: **brak jakiegokolwiek dopasowania** — wszystkie cztery kategorie danych z przepisu 1
-faktycznie zniknęły. Nigdy nie polegaj wyłącznie na komunikacie samego `mat2` o sukcesie — niezależna
-kontrola innym parserem (`exiftool`) wychwyci ewentualne pole, które jeden z dwóch programów interpretuje
-inaczej.
+Pola wykryte w próbach na serwerze:
 
-**4. Czyszczenie PDF-a z metadanymi dokumentu**
-```
-mat2 --show oferta.pdf
-mat2 oferta.pdf
-```
-Wynik próby: `--show` ujawnił `Author: Jan Kowalski`, `Title: Oferta wewnetrzna - tajne` **oraz** pełny
-blok XMP w metadanych (`dc:title`, `pdf:Author` zagnieżdżone w XML) — PDF potrafi nosić te same dane w
-**dwóch niezależnych miejscach** (słownik Info i strumień XMP) i `mat2` czyści oba naraz. Po czyszczeniu
-(`oferta.cleaned.pdf`, 5018 B z 11 296 B — tu za to **mniejszy**, bo usunięty blok XMP był objętościowo
-znaczący) `exiftool oferta.cleaned.pdf` nie zwraca już `Author`/`Title`.
+| Plik | Wykryte pola |
+|---|---|
+| JPEG z GPS | `Artist`, `Comment`, `GPSLatitude`, `GPSLongitude`, `GPSPosition`, `Software`, `GPSVersionID`, `YCbCrPositioning` |
+| PDF | `Author`, `Title` oraz blok XMP (`dc:title`, `pdf:Author` zagnieżdżone w XML) |
 
-**5. Tryb `--lightweight` — szybszy, płytszy przebieg**
-```
-mat2 --lightweight lekki.jpg
-```
-Wynik próby: **<0,01 s**, `lekki.cleaned.jpg` 18 042 B (niemal identyczny rozmiar do oryginału 18 357 B,
-w przeciwieństwie do pełnego czyszczenia w przepisie 2). Tryb lekki usuwa **tylko część** metadanych bez
-pełnego re-kodowania — szybszy i zachowuje rozmiar bliższy oryginałowi, kosztem mniej dokładnego
-czyszczenia. Do materiałów naprawdę wrażliwych (dane osobowe, lokalizacja) używaj trybu **pełnego**
-(domyślnego); `--lightweight` do masowej, szybkiej „kosmetyki" plików bez twardych wymagań prywatności.
+Pole `GPSPosition` to pełne współrzędne w jednym wierszu. Jego obecność oznacza, że zdjęcie wskazuje miejsce.
 
-**6. Czyszczenie w miejscu, bez kopii (`--inplace`)**
-```
-mat2 --inplace naklient.jpg
-```
-Wynik próby: **plik pozostał pod oryginalną nazwą** `naklient.jpg`, ale `exiftool` po operacji nie
-znajduje już `Artist`/`GPS` — czyszczenie nadpisało oryginał bezpowrotnie. Używaj świadomie: bez kopii
-zapasowej nie ma odwrotu, jeśli plik był jedynym egzemplarzem materiału.
+### 4.2. Wyniki prób
 
-**7. Czyszczenie wielu plików różnych formatów jednym poleceniem**
-```
-mat2 partia1.jpg partia2.png
-```
-Wynik próby: **oba pliki przetworzone w jednym wywołaniu** (`partia1.cleaned.jpg`, `partia2.cleaned.png`)
-mimo różnych formatów źródłowych — `mat2` rozpoznaje typ każdego pliku niezależnie po zawartości, nie po
-rozszerzeniu z góry ustalonym dla całego wywołania. Naturalny sposób czyszczenia całej paczki materiałów
-przed wysyłką jednym poleceniem zamiast pętli.
+Próby na plikach wygenerowanych `magick` i otagowanych `exiftool`, serwer o 32 wątkach:
 
-**8. `mat2` przyjmuje też ścieżkę katalogu bezpośrednio**
-```
-mat2 podkatalog
-```
-Wynik próby: plik `w_katalogu.jpg` wewnątrz `podkatalog/` został wyczyszczony bez rozwijania globu przez
-powłokę — `mat2` sam wchodzi do podanego katalogu. **Pułapka przy łączeniu z globem w kolejnym kroku:**
-uruchomienie zaraz potem `mat2 podkatalog/*.jpg` dopasowuje **także** świeżo utworzony
-`w_katalogu.cleaned.jpg`, produkując `w_katalogu.cleaned.cleaned.jpg` — nieszkodliwe (podwójnie czysty
-plik), ale marnujące czas i miejsce. W skryptach wsadowych czyszczących powtórnie ten sam katalog filtruj
-pattern, żeby pomijać pliki już zawierające `.cleaned.` w nazwie.
+| Operacja | Czas | Rozmiar przed | Rozmiar po |
+|---|---|---|---|
+| czyszczenie JPEG, tryb pełny | 0,267 s | 18 357 B | 26 355 B |
+| czyszczenie JPEG, `--lightweight` | poniżej 0,01 s | 18 357 B | 18 042 B |
+| czyszczenie PDF | poniżej 1 s | 11 296 B | 5018 B |
+| `--inplace` na JPEG | poniżej 1 s | — | plik pod tą samą nazwą |
 
-**9. `--show` na wielu plikach naraz (audyt przed wysyłką całej paczki)**
-```
-mat2 --show partia1.jpg partia2.png
-```
-Wynik próby: osobny nagłówek `[+] Metadata for ...:` per plik z pełną listą wykrytych pól — jedno
-polecenie jako bramka audytu całego katalogu materiałów przed decyzją o wysyłce, bez modyfikowania
-niczego.
+Wszystkie testowane pliki (JPEG ok. 20 KB, PNG kilkaset bajtów, PDF ok. 11 KB) czyszczą się poniżej 0,3 s. Dla
+dużych plików audio i wideo (dziesiątki do setek MB) spodziewaj się sekund, nie minut: `mat2` operuje na
+strukturze kontenera i nie transkoduje treści.
 
-**10. Sprawdzenie zależności przed poleganiem na mniej typowym formacie**
-```
-mat2 --check-dependencies
-```
-Wynik próby: `Cairo: yes`, `Exiftool: yes (optional)`, `Ffmpeg: yes (optional)`, `GLib/GdkPixbuf/
-PyGObject: yes`, `Mutagen: yes`, `Poppler/PyGObject: yes` — pełen komplet aktywny na tym serwerze, czyli
-wszystkie 35 formatów z sekcji 3 są w pełni funkcjonalne, nie tylko częściowo.
+### 4.3. Scenariusze zleceń
 
-**11. Próba na formacie nieobsługiwanym**
-```
-mat2 plik.xyz123
-```
-Wynik próby: `[-] plik.xyz123's format (None) is not supported` — błąd natychmiastowy, czytelny, plik
-pozostaje nietknięty. Dobra bramka do wstępnego filtrowania paczki plików przed właściwym czyszczeniem
-(uruchom najpierw na wszystkim, sprawdź, które pliki zgłosiły brak wsparcia).
+| Zlecenie | Polecenie |
+|---|---|
+| „sprawdź, co zdjęcie zdradza” | `mat2 --show zdjecie.jpg` |
+| „wyślij zdjęcia klientowi bez GPS” | `mat2 zdjecie.jpg`, wyślij `zdjecie.cleaned.jpg` |
+| „przygotuj paczkę materiałów” | `bash $SKILL_DIR/scripts/czysc-katalog.sh katalog` |
+| „PDF bez autora” | `mat2 oferta.pdf`, weryfikacja `exiftool` |
+| „szybka kosmetyka dużej liczby plików” | `mat2 --lightweight pliki` |
+| „zostaw tylko licencję, usuń resztę” | nie `mat2`; `exiftool` z listą pól |
+| „czy ten format jest obsługiwany” | `mat2 -l` |
+| „plik chroniony hasłem” | zdjąć hasło, `mat2`, nałożyć hasło (przepis 14) |
 
-**12. Pełna lista formatów jako dokumentacja dla zespołu**
-```
+### 4.4. Kopia a nadpisanie
+
+- Domyślnie `mat2 plik.ext` tworzy `plik.cleaned.ext` obok oryginału. Oryginał zostaje, więc pierwsza próba na
+  nieznanym pliku jest bezpieczna.
+- `--inplace` czyści bez kopii i nadpisuje oryginał. Operacja jest nieodwracalna: program nie ma mechanizmu
+  cofnięcia. Na jedynym egzemplarzu materiału (skan podpisanej umowy, oryginał od klienta bez kopii) nie używaj
+  `--inplace`; pracuj na kopii wykonanej wcześniej własnym narzędziem.
+- `--show` (`-s`) niczego nie zmienia i jest właściwym pierwszym krokiem przy każdym nieznanym pliku.
+
+### 4.5. Nieznane składniki archiwów
+
+Opcja `--unknown-members POLITYKA` dotyczy formatów opartych na ZIP (DOCX, ODT, EPUB), które zawierają
+nietypowe, nierozpoznane wewnętrzne pliki:
+
+| Polityka | Zachowanie |
+|---|---|
+| `abort` | domyślna: przerywa czyszczenie takiego pliku zamiast ryzykować utratę nieznanej zawartości |
+| `omit` | pomija nierozpoznane składniki, usuwając je z wyniku |
+| `keep` | zachowuje nierozpoznane składniki bez zmian, a więc razem z ich ewentualnymi metadanymi |
+
+Dla dokumentów biurowych z niestandardowymi wtyczkami lub makrami najpierw wykonaj `--show` i dopiero potem
+wybierz politykę. `keep` zostawia nieznane składniki w całości, więc nie gwarantuje usunięcia metadanych z nich.
+
+### 4.6. Przykładowe polecenia
+
+Poniższe wywołania są ilustracją i nie są uruchamiane przez test.
+
+```bash
+mat2 --show *.jpg
+mat2 zdjecie.jpg plan.pdf umowa.docx
+mat2 --lightweight --verbose duzy-katalog
 mat2 -l
 ```
-Wynik próby: pełne 35 wpisów typ MIME + rozszerzenia (sekcja 3) — przydatne jako szybka ściągawka przy
-ustalaniu, czy dany format klienta w ogóle nadaje się do automatycznego czyszczenia tym narzędziem, zanim
-zaczniesz szukać obejścia dla formatu spoza listy.
 
-**13. PDF zabezpieczony hasłem — ograniczenie potwierdzone testem**
+Pierwszy wiersz robi audyt wszystkich zdjęć w katalogu, drugi czyści trzy pliki różnych formatów, trzeci pokazuje
+szczegóły przebiegu w trybie lekkim, czwarty wypisuje obsługiwane formaty.
+
+## 5. Formaty
+
+Polecenie `mat2 -l` wypisuje 35 typów MIME. Grupy:
+
+- obrazy: JPEG, PNG, GIF, BMP, TIFF, WebP, HEIC, SVG, PPM;
+- dokumenty: PDF, DOCX, XLSX, PPTX, ODT, ODS, ODP, ODG, ODI, ODF, ODC, EPUB, XHTML, HTML, CSS, TXT;
+- audio: MP3, FLAC, OGG/Opus, WAV, AIFF;
+- wideo: MP4, AVI, WMV;
+- archiwa: ZIP, TAR, TORRENT.
+
+Format spoza listy kończy się błędem `[-] plik's format (None) is not supported` bez żadnej modyfikacji pliku.
+Przed czyszczeniem paczki od klienta uruchom `mat2` na wszystkim i zbierz pliki bez wsparcia.
+
+## 6. Przepisy
+
+Przepisy uruchamiane zaczynają się od skryptu `$SKILL_DIR/scripts/przygotuj-pliki.sh`, który tworzy pliki
+testowe z metadanymi: `zdjecie.jpg` (autor Jan Kowalski, komentarz „dane wewnetrzne klienta”, oprogramowanie
+„Danaco Nexus Test” i GPS Warszawy) z kopiami `lekki.jpg`, `naklient.jpg`, `partia1.jpg`, a także `partia2.png`
+i `oferta.pdf` (autor i tytuł).
+
+**Przepis 1. Wersja programu**
+
+```bash przepis
+mat2 --version
+# oczekiwane: 0.14.0
 ```
+
+**Przepis 2. Co plik zdradza, zanim cokolwiek zmienisz**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 --show zdjecie.jpg
+# oczekiwane: Jan Kowalski
+# oczekiwane: GPS
+```
+
+To pierwszy krok każdej realnej pracy z tym narzędziem: pokazuje skalę problemu bez ryzyka. W próbie wynik
+zawierał autora, komentarz, współrzędne GPS (szerokość, długość, pozycja złożona), oprogramowanie oraz pola
+techniczne EXIF.
+
+**Przepis 3. Czyszczenie zdjęcia z kopią**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 zdjecie.jpg
+test -s zdjecie.cleaned.jpg && test -s zdjecie.jpg && echo kopia-powstala
+# oczekiwane: kopia-powstala
+```
+
+Czas w próbie: 0,267 s. Oryginał pozostaje nietknięty. Plik wynikowy był większy od oryginału (26 355 B wobec
+18 357 B), bo tryb pełny re-koduje obraz własną biblioteką.
+
+**Przepis 4. Weryfikacja niezależnym narzędziem**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 zdjecie.jpg
+exiftool zdjecie.cleaned.jpg | grep -E "Artist|GPS|Software|Comment" || echo brak-metadanych
+# oczekiwane: brak-metadanych
+```
+
+Nigdy nie polegaj wyłącznie na komunikacie `mat2` o sukcesie. `exiftool` to inny parser, więc zgodny wynik z
+obu programów daje realną pewność.
+
+**Przepis 5. PDF z metadanymi dokumentu**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 --show oferta.pdf
+mat2 oferta.pdf
+exiftool oferta.cleaned.pdf | grep -E "Author|Title" || echo pdf-czysty
+# oczekiwane: Jan Kowalski
+# oczekiwane: pdf-czysty
+```
+
+PDF potrafi nosić te same dane w dwóch niezależnych miejscach: w słowniku Info i w strumieniu XMP. `mat2` czyści
+oba naraz. W próbie plik po czyszczeniu był mniejszy (5018 B z 11 296 B), bo usunięty blok XMP był objętościowo
+znaczący.
+
+**Przepis 6. Tryb lekki**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 --lightweight lekki.jpg
+test -s lekki.cleaned.jpg && echo plik-utworzony
+# oczekiwane: plik-utworzony
+```
+
+W próbie czas był krótszy niż 0,01 s, a plik niemal tego samego rozmiaru co oryginał (18 042 B wobec 18 357 B).
+Tryb lekki usuwa tylko część metadanych. Do materiałów wrażliwych używaj trybu pełnego.
+
+**Przepis 7. Czyszczenie w miejscu, bez kopii**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 --inplace naklient.jpg
+exiftool naklient.jpg | grep -E "Artist|GPS" || echo brak-metadanych
+test ! -e naklient.cleaned.jpg && echo bez-kopii
+# oczekiwane: brak-metadanych
+# oczekiwane: bez-kopii
+```
+
+Plik zostaje pod oryginalną nazwą, a dane znikają bezpowrotnie. Używaj świadomie.
+
+**Przepis 8. Wiele plików różnych formatów jednym poleceniem**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 partia1.jpg partia2.png
+test -s partia1.cleaned.jpg && test -s partia2.cleaned.png && echo oba-pliki
+# oczekiwane: oba-pliki
+```
+
+`mat2` rozpoznaje typ każdego pliku niezależnie, po zawartości.
+
+**Przepis 9. Katalog podany wprost**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mkdir podkatalog
+cp zdjecie.jpg podkatalog/w_katalogu.jpg
+mat2 podkatalog
+test -s podkatalog/w_katalogu.cleaned.jpg && echo katalog-wyczyszczony
+# oczekiwane: katalog-wyczyszczony
+```
+
+`mat2` sam wchodzi do podanego katalogu, bez rozwijania globu przez powłokę.
+
+**Przepis 10. Wsad bez podwójnego czyszczenia**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mkdir paczka
+cp partia1.jpg partia2.png paczka/
+bash $SKILL_DIR/scripts/czysc-katalog.sh paczka
+bash $SKILL_DIR/scripts/czysc-katalog.sh paczka
+# oczekiwane: wyczyszczono=2 bledy=0
+```
+
+Skrypt pomija pliki `*.cleaned.*`, więc drugie uruchomienie nie tworzy nazw `*.cleaned.cleaned.*`. Pierwsze
+uruchomienie czyści dwa pliki, drugie — również dwa oryginały, bo kopie są pomijane.
+
+**Przepis 11. Audyt wielu plików przed wysyłką**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-pliki.sh
+mat2 --show partia1.jpg partia2.png
+# oczekiwane: Metadata for
+```
+
+Osobny nagłówek `[+] Metadata for ...:` dla każdego pliku. To bramka audytu całego katalogu bez modyfikowania
+czegokolwiek.
+
+**Przepis 12. Format nieobsługiwany**
+
+```bash przepis
+echo tekst > plik.xyz123
+mat2 plik.xyz123 2>&1 | grep -o "is not supported"
+# oczekiwane: is not supported
+```
+
+Błąd jest natychmiastowy i czytelny, a plik pozostaje nietknięty.
+
+**Przepis 13. Lista formatów i zależności**
+
+```bash przepis
+mat2 -l | grep -q "image/jpeg" && echo jpeg-na-liscie
+mat2 --check-dependencies
+# oczekiwane: jpeg-na-liscie
+# oczekiwane: Mutagen
+```
+
+**Przepis 14. PDF zabezpieczony hasłem**
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga programu pdfcpu; wynik błędu zależy od wersji i nie jest zweryfikowany w tym skillu na nowo
 pdfcpu encrypt --force -k 128 --upw "tajne123" --opw "admin123" oferta.pdf oferta_chroniona.pdf
 mat2 --show oferta_chroniona.pdf
-mat2 oferta_chroniona.pdf
+pdfcpu decrypt --upw "tajne123" oferta_chroniona.pdf jawny.pdf
+mat2 jawny.pdf
 ```
-Wynik próby: `pdfcpu` poprawnie zaszyfrował plik (AES-128), ale **`mat2` na zaszyfrowanym PDF-ie kończy
-się błędem** `[-] something went wrong when processing oferta_chroniona.pdf:` (bez dalszego opisu przyczyny)
-zarówno przy `--show`, jak i przy właściwym czyszczeniu — plik pozostaje nietknięty, bez pliku
-`.cleaned.pdf`. **Obejście:** najpierw zdejmij hasło (`pdfcpu decrypt --upw "tajne123" oferta_chroniona.pdf
-jawny.pdf`), wyczyść metadane (`mat2 jawny.pdf`), dopiero potem — jeśli plik ma trafić do klienta nadal
-zaszyfrowany — nałóż hasło ponownie na już wyczyszczonej wersji (`pdfcpu encrypt ...`). Kolejność ma
-znaczenie: szyfrowanie **po** czyszczeniu, nigdy odwrotnie, bo `mat2` nie potrafi zajrzeć do zaszyfrowanej
-struktury.
 
-## 5. Jakość studyjna, wydajność, limity, pułapki
+Zaobserwowano, że `mat2` na zaszyfrowanym PDF kończy się błędem `something went wrong when processing` bez opisu
+przyczyny. Najpierw zdejmij hasło, potem czyść, a ewentualne szyfrowanie nałóż na wyczyszczonej wersji.
 
-- **Re-kodowanie może zwiększyć rozmiar pliku** (przepis 2) — dla materiałów, gdzie rozmiar końcowy ma
-  znaczenie (strona WWW, e-mail z załącznikiem), zawsze traktuj `mat2` jako krok **przed** finalną
-  kompresją, nigdy po niej — inaczej optymalizacja rozmiaru z poprzedniego kroku przepada.
-- **PDF nosi metadane w dwóch miejscach naraz** (przepis 4: słownik Info i strumień XMP) — narzędzia,
-  które czyszczą tylko jedno z nich (niektóre proste skrypty na bazie samego `pikepdf` bez dodatkowej
-  logiki XMP), zostawiają dane widoczne dla każdego, kto sprawdzi plik dokładniej niż pobieżnym
-  podglądem właściwości w czytniku PDF; `mat2` czyści oba automatycznie.
-- **`--lightweight` to kompromis, nie pełne czyszczenie** (przepis 5) — do danych naprawdę wrażliwych
-  (adres, lokalizacja GPS, tożsamość autora) zawsze pełny tryb domyślny.
-- **Brak selektywności** — jeśli trzeba zachować konkretne pole (np. prawa autorskie/licencja w
-  komentarzu, które MAJĄ zostać), `mat2` nie da tej precyzji; przejdź na `exiftool` z jawną listą pól do
-  usunięcia zamiast całościowego czyszczenia.
-- **`--inplace` jest nieodwracalne** (przepis 6) — brak w programie mechanizmu cofnięcia; na materiałach
-  jednorazowych (skan podpisanej umowy, oryginał od klienta bez kopii) zawsze pracuj na kopii, nigdy
-  `--inplace` na jedynym egzemplarzu.
-- **Pułapka podwójnego czyszczenia przy globach** (przepis 8) — filtruj `.cleaned.` z wzorców w
-  powtarzalnych skryptach wsadowych.
-- **Wydajność:** wszystkie testowane pliki (JPEG ~20 KB, PNG kilkaset B, PDF ~11 KB) czyszczą się poniżej
-  0,3 s; dla dużych plików wideo/audio (dziesiątki–setki MB) spodziewaj się czasu rzędu sekund, nie minut
-  — `mat2` operuje na strukturze kontenera, nie transkoduje treści audio/wideo.
-- **PDF zaszyfrowany hasłem nie da się wyczyścić bezpośrednio** (przepis 13) — komunikat błędu jest
-  lakoniczny i nie mówi wprost „plik jest zaszyfrowany", co przy pierwszym kontakcie łatwo pomylić z
-  usterką programu; zawsze podejrzewaj szyfrowanie jako pierwszą przyczynę, gdy `mat2` zwraca `something
-  went wrong` bez dalszych szczegółów, i sprawdź `pdfcpu info plik.pdf` (pole `Encrypted`) zanim zaczniesz
-  szukać innej przyczyny.
-- **Brak wyjścia maszynowego (JSON)** — `--show` drukuje tekst do parsowania `grep`/wyrażeniami
-  regularnymi, nie ma trybu `--json`; przy integracji z automatycznym raportem audytu trzeba samemu
-  sparsować format `klucz: wartość` per plik (nagłówek `[+] Metadata for ...:` oddziela pliki w
-  wywołaniach wieloplikowych, przepis 9).
-- **`--unknown-members`** dotyczy formatów opartych na ZIP (DOCX, ODT, EPUB) zawierających nietypowe,
-  nierozpoznane wewnętrzne pliki — domyślne `abort` przerywa czyszczenie takiego pliku zamiast ryzykować
-  utratę nieznanej zawartości; `omit` pomija te składniki, `keep` zachowuje je bez zmian. Do dokumentów
-  biurowych z niestandardowymi wtyczkami/makrami warto najpierw sprawdzić `--show`, zanim zdecydujesz o
-  polityce.
+**Przepis 15. Polityka dla nierozpoznanych składników archiwów**
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+```bash przepis-bez-uruchomienia
+# powód: wymaga dokumentu ZIP z nierozpoznanym składnikiem, którego przepis nie tworzy
+mat2 --unknown-members omit dokument.docx
+```
 
-- **Kolejność w potoku przygotowania materiału do wysyłki:** obróbka właściwa (`magick`/`gimp`/edycja) →
-  finalna kompresja rozmiaru (`caesiumclt`/`jpegoptim`/`oxipng`/`cwebp`) → **na samym końcu** `mat2` jako
-  ostatni krok przed wysyłką, żeby żaden kolejny program nie dopisał z powrotem metadanych (np. własnej
-  wersji w polu `Software`).
-- **Podwójna weryfikacja niezależnym narzędziem:** `mat2 plik` → `exiftool plik.cleaned.*` (obrazy, PDF,
-  audio) — różne biblioteki parsujące, więc zgodny wynik „brak metadanych" z obu stron daje realną
-  pewność, nie tylko zaufanie do jednego narzędzia.
-- **Dokumenty biurowe:** jeśli plik pochodzi z `libreoffice`/`weasyprint`/`scribus`, uruchom `mat2` na
-  wyeksportowanym pliku końcowym (DOCX/PDF), nie na pliku roboczym — te programy same dopisują własne
-  metadane produktu (`Producer`, `Creator`) przy każdym eksporcie.
-- **Audyt przed publikacją całej paczki:** `mat2 --show *` na katalogu materiałów przed wysyłką jako
-  ostatnia bramka jakości — przegląd tekstowy bez ryzyka przypadkowej modyfikacji, zanim zdecydujesz się
-  na właściwe czyszczenie.
-- **Kontrola kodu wyjścia w skrypcie:** `mat2 plik.jpg || echo "BŁĄD CZYSZCZENIA"` — przy przetwarzaniu
-  wsadowym wielu plików klienta pojedynczy nieobsługiwany format nie powinien przejść niezauważony.
+## 7. Procedura przed wysyłką materiału
 
-## 7. Licencja
+1. Zbierz pliki do wysłania w jednym katalogu.
+2. Zrób kopię katalogu własnym narzędziem, jeśli jakikolwiek plik nie ma innego egzemplarza.
+3. Uruchom `mat2 --show` na wszystkich plikach i zapisz, które pola zostały wykryte. To audyt wejściowy.
+4. Uruchom czyszczenie: `bash $SKILL_DIR/scripts/czysc-katalog.sh katalog`. Zwraca `wyczyszczono=N bledy=M`.
+5. Sprawdź, czy wszystkie pliki zostały obsłużone: `bledy=0`. Pliki bez wsparcia obsłuż osobno (`exiftool`).
+6. Zweryfikuj wyniki `exiftool` (przepis 4) i uruchom `mat2 --show` na plikach `*.cleaned.*`. Nie powinny
+   zgłosić metadanych.
+7. Wyślij pliki `*.cleaned.*` (albo zmień nazwy na docelowe), a nie oryginały.
+8. Zapisz w raporcie, które pola usunięto i jakie pliki wymagały obsługi poza `mat2`.
 
-`mat2` (pakiet Debian/Ubuntu 0.14.0-1ubuntu1): **LGPL wersji 3 lub późniejszej** (potwierdzone
-`/usr/share/doc/mat2/copyright`). Biblioteka `libmat2` może być swobodnie używana i linkowana w
-oprogramowaniu własnościowym/komercyjnym — warunki LGPL dotyczą udostępniania zmian **w samej
-bibliotece**, jeśli ktoś ją modyfikuje, nie w programie, który ją wywołuje jako zewnętrzne narzędzie
-(dokładnie tak, jak korzysta z niej agent Nexusa). Brak modeli AI ani danych z osobną licencją — czysto
-programistyczne narzędzie oparte na Pythonie i bibliotekach systemowych (Poppler, Mutagen, GdkPixbuf,
-Cairo), z których każda ma własną, niezależną licencję open source (odpowiednio głównie GPL/LGPL, GPL-2+,
-LGPL, LGPL) — dotyczy to jednak tych zewnętrznych bibliotek systemowych, nie samego `mat2`; wywołanie ich
-jako zależności przez `mat2` nie zmienia licencji ani warunków użycia samego narzędzia ani plików
-wynikowych, które są zwykłymi plikami użytkownika bez żadnych dodatkowych zastrzeżeń.
+Kolejność w potoku obróbki: obróbka właściwa, finalna kompresja, na końcu `mat2`, żeby żaden kolejny program nie
+dopisał metadanych z powrotem. Dokumenty z `libreoffice`, `weasyprint` i `scribus` czyść po eksporcie.
+
+## 8. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| plik po czyszczeniu większy od oryginału | tryb pełny re-koduje obraz | kompresja jako osobny krok; `--lightweight` dla materiałów niewrażliwych |
+| `plik.cleaned.cleaned.jpg` | glob dopasował wynik poprzedniego uruchomienia | `scripts/czysc-katalog.sh` |
+| oryginał zniknął | użyto `--inplace` | brak cofnięcia; kopia przed operacją |
+| `something went wrong` bez opisu | PDF zaszyfrowany hasłem | zdjąć hasło, wyczyścić, zaszyfrować ponownie |
+| `format (None) is not supported` | format spoza listy | inne narzędzie dla tego pliku |
+| zostają dane o autorze | czyszczenie tylko jednej warstwy | `mat2` czyści Info i XMP razem; zweryfikuj `exiftool` |
+| nie da się zachować jednego pola | `mat2` działa binarnie | `exiftool` z jawną listą pól do usunięcia |
+| `DeprecationWarning` po `--no-sandbox` | piaskownica usunięta w 0.14.0 | usuń flagę |
+| brak wyjścia JSON | `--show` drukuje tekst | parsuj format `klucz: wartość` |
+
+Pełny opis każdej pułapki: `references/pulapki-i-przygotowanie-plikow.md`.
+
+## 9. Weryfikacja wyniku
+
+1. Kod wyjścia: `mat2 plik.jpg || echo BLAD-CZYSZCZENIA`; w skryptach wsadowych pojedynczy nieobsługiwany format
+   nie powinien przejść niezauważony.
+2. Obecność kopii: `test -s plik.cleaned.jpg`.
+3. Niezależny parser: `exiftool plik.cleaned.jpg` bez pól `Artist`, `GPS`, `Software`, `Comment`.
+4. Dla PDF: `exiftool plik.cleaned.pdf` bez pól `Author` i `Title`.
+5. Ponowny `mat2 --show plik.cleaned.ext` nie powinien wypisywać metadanych.
+6. Zawartość widoczna: otwórz wynik i sprawdź, że nie zniknęły warstwy ani komentarze, na których klientowi
+   zależy. Niektóre formaty tracą przy czyszczeniu takie elementy.
+
+## 10. Licencja programu
+
+`mat2` (pakiet Debian i Ubuntu 0.14.0-1ubuntu1) jest udostępniony na licencji LGPL w wersji 3 lub późniejszej;
+pełny tekst w `/usr/share/doc/mat2/copyright`. Bibliotekę `libmat2` można używać i linkować swobodnie także w
+oprogramowaniu komercyjnym. Warunki LGPL o udostępnianiu zmian dotyczą modyfikacji samej biblioteki, a nie
+programu, który ją wywołuje jako zewnętrzne narzędzie, tak jak robi to serwer Nexus. Biblioteki systemowe, z
+których korzysta `mat2` (Poppler, Mutagen, GdkPixbuf, Cairo), mają własne, niezależne licencje otwarte. Pliki
+wynikowe są zwykłymi plikami użytkownika bez dodatkowych zastrzeżeń.
+
+## 11. Pliki paczki
+
+- `references/formaty-i-opcje.md` — sięgnij, gdy trzeba ustalić, czy format klienta jest obsługiwany, wybrać tryb pełny lub lekki, kopię lub nadpisanie, albo politykę dla nierozpoznanych składników archiwów.
+- `references/pulapki-i-przygotowanie-plikow.md` — sięgnij przy planowaniu całego procesu przed wysyłką, przy błędzie bez opisu, przy zaszyfrowanym PDF i gdy trzeba uzasadnić czyszczenie względem danych osobowych.
+- `scripts/przygotuj-pliki.sh` — tworzy pliki testowe z metadanymi do przepisów; użyj go, gdy potrzebujesz wejścia bez zewnętrznych plików.
+- `scripts/czysc-katalog.sh` — czyści wszystkie pliki katalogu z pominięciem `*.cleaned.*`; użyj go przy wsadzie, żeby uniknąć podwójnego czyszczenia.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `mat2` · danaco-id-0070 · plik `SKILL.md`
