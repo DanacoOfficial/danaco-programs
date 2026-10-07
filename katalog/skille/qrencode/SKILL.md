@@ -1,355 +1,474 @@
 ---
 name: qrencode
-description: "Generowanie kodów QR (także Micro QR) z tekstu, adresu URL albo danych do PNG, SVG, EPS lub podglądu w terminalu (ANSI/UTF8/ASCII), z kontrolą wielkości modułu, DPI, poziomu korekcji błędów, marginesu i koloru. Sięgaj po ten skill, gdy materiał (ulotka, wizytówka, opakowanie, plakat, strona, prezentacja) ma zawierać kod QR prowadzący do adresu/tekstu. Wyzwalacze: „kod QR z adresu do PNG/SVG\", „QR na wizytówkę\", „QR do Wi-Fi\", „podgląd QR w terminalu\", „odczytaj/zweryfikuj kod QR\". Odczyt kodów robi `zbarimg` (dostępny na serwerze); kody kolorowe z logo — `qr-marka`; QR wektorowy z osobnym kolorem wzorców — `segno`; kody 1D (EAN) i DataMatrix — `zint`."
+description: "qrencode 4.1.1: zwykły kod QR, także Micro QR, z tekstu lub adresu do PNG, SVG, EPS albo w terminalu (ASCII, UTF8), z poziomem korekcji od L do H, rozmiarem modułu, marginesem, DPI oraz kolorem planu i tła. OBOWIĄZKOWO użyj, gdy materiał (ulotka, wizytówka, opakowanie, plakat, strona, prezentacja) ma zawierać kod QR prowadzący do adresu lub tekstu, do kodu QR z adresem strony w PNG lub SVG, czarno-białego kodu na druk i do podglądu kodu w terminalu. Format wybiera opcja t, a nie rozszerzenie pliku; kod zawsze weryfikuj odczytem zbarimg. Kody w kolorach marki z logo daje qr-marka, wektorowe z osobnym kolorem wzorców segno, a EAN i DataMatrix zint."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qrencode: biblioteka LGPL-2.1-or-later, narzędzie GPL-2.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-grafika, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0603
+  program: qrencode
+  dziedzina: grafika
+  plik: SKILL.md
+  wersja-programu: "4.1.1"
 ---
 
-# qrencode — generowanie kodów QR (PNG/SVG/EPS/terminal)
+# qrencode
 
-## 1. Do czego służy i kiedy sięgać, a kiedy NIE
+Skill opisuje polecenie `qrencode` w wersji 4.1.1 (`/usr/bin/qrencode`, pakiet systemowy), które koduje tekst lub adres w kod QR i zapisuje go jako obraz
+gotowy do wstawienia w materiał albo druk. Do odczytu kodów służy pokrewne polecenie `zbarimg`, opisane w osobnym skillu.
 
-`qrencode` koduje dowolny tekst (URL, numer telefonu, vCard, dane Wi-Fi, tekst) jako kod QR
-i zapisuje go jako obraz gotowy do wstawienia w materiał albo druk. Wersja na serwerze Danaco:
-**4.1.1** (`qrencode --version`), pakiet systemowy `/usr/bin/qrencode`. Zastosowania:
+## Do czego służy
 
-- Kod QR na materiał drukowany (ulotka, wizytówka, opakowanie) prowadzący na stronę/landing.
-- Kod QR w prezentacji/PDF do szybkiego przejścia widza na stronę z telefonu.
-- Kod QR jako element identyfikacji wizualnej (link do portfolio, wydarzenia).
-- Generowanie wsadowe (unikalny kod na produkt/zaproszenie) skryptem w pętli.
-- Szybki podgląd kodu wprost w terminalu (`-t UTF8`/`-t ANSI`), bez otwierania pliku.
+`qrencode` koduje dowolny tekst (adres URL, numer telefonu, vCard, dane Wi-Fi) jako kod QR. Zastosowania:
 
-### Kiedy NIE używać i czym zastąpić — wszystko dostępne na serwerze
+- kod QR na materiał drukowany (ulotka, wizytówka, opakowanie) prowadzący na stronę lub landing,
+- kod QR w prezentacji lub PDF, który widz skanuje telefonem,
+- kod QR jako element identyfikacji wizualnej (link do portfolio, wydarzenia),
+- generowanie wsadowe (unikalny kod na produkt lub zaproszenie) skryptem w pętli,
+- szybki podgląd kodu w terminalu (`-t UTF8`, `-t ANSI`) bez otwierania pliku.
 
-- **Kod QR w kolorach marki, z logo w środku** — użyj `qr-marka` (`/danaco/programy/bin/qr-marka`),
-  dedykowanego narzędzia; `qrencode` daje tylko jednolity kolor pierwszego planu i tła.
-- **QR wektorowy z osobnym kolorem wzorców pozycjonujących** — `segno`
-  (`/danaco/programy/bin/segno`), bardziej elastyczny generator (SVG z klasami CSS).
-- **Kody kreskowe 1D (EAN-13, Code128), DataMatrix, PDF417** — `zint` (`/usr/bin/zint`);
-  `qrencode` generuje WYŁĄCZNIE QR/Micro QR (2D).
-- **Odczyt/dekodowanie istniejącego kodu** — `zbarimg` (`/danaco/programy/bin/zbarimg`, ZBar 0.23) czyta QR
-  i kody kreskowe z obrazu (przepis 12). `qrencode` sam nie dekoduje.
-- **Bardzo duża ilość danych binarnych** — kod QR ma twardy limit pojemności (~3 KB przy
-  najniższej korekcji); dla większych danych zakoduj LINK do zasobu, nie same dane.
+Program jest jednym z najszybszych na serwerze: pojedyncze wywołanie trwa około 1–2 ms, pracuje na CPU, bez okna i bez sieci.
 
-## 2. Ścieżki na serwerze
+## Kiedy użyć, a kiedy innego programu
 
-| Element | Ścieżka | Uwaga |
+| Zadanie | Program | Uwaga |
 |---|---|---|
-| `qrencode` | `/usr/bin/qrencode` | pakiet systemowy, bez nakładki; wersja 4.1.1 |
-| Dekoder | `/danaco/programy/bin/zbarimg` | ZBar 0.23; odczyt QR i kodów kreskowych |
-| Alternatywy | `/danaco/programy/bin/qr-marka`, `/danaco/programy/bin/segno`, `/usr/bin/zint` | patrz sekcja 1 |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json` | dział `grafika` |
+| kod QR z adresem strony do PNG lub SVG | `qrencode` | format wybiera `-t` |
+| czarno-biały kod na ulotkę lub wizytówkę | `qrencode` | `-s` i `-d` pod druk |
+| podgląd kodu w terminalu | `qrencode -t UTF8` | bez pliku |
+| odczyt lub weryfikacja kodu | `zbarimg` | `--raw -q` |
+| kod w kolorach marki z logo | `qr-marka` | `qrencode` daje jednolity kolor |
+| QR wektorowy z osobnym kolorem wzorców | `segno` | SVG z klasami CSS |
+| kody kreskowe 1D (EAN, Code 128), DataMatrix, PDF417 | `zint` | `qrencode` robi tylko QR |
+| odczyt kodu w skrypcie Pythona | `python-formaty` (zxing-cpp) | zamiast wywołania zewnętrznego |
+| optymalizacja SVG | `svgo` | obowiązkowa przed publikacją |
+| nałożenie kodu na tło | `magick` | z kodem `PNG32` |
 
-Format wyjścia wybiera `-t`, NIE rozszerzenie pliku w `-o` (patrz sekcja 8). Wołaj `qrencode`
-z PATH (`. /danaco/programy/katalog/sciezki.sh` zapewnia obecność `segno`/`qr-marka`).
+Zasada rozstrzygania: `qrencode` jest prostym, szybkim rdzeniem generowania jednokolorowych kodów QR. Gdy potrzebne są logo, kolory marki, wektorowe "oczy" lub inna
+symbolika, wybierz narzędzie z tabeli.
 
-## 3. Pliki tymczasowe i pamięć podręczna
+### Czego qrencode nie robi
 
-`qrencode` jest bezstanowy — nie ma pamięci podręcznej ani plików konfiguracyjnych, tworzy tylko
-plik wskazany `-o` (albo pisze na stdout przy `-o -`). Dyscyplina katalogów:
+- Nie dekoduje kodów; służy do tego `zbarimg`.
+- Nie wstawia logo ani nie koloruje osobno wzorców pozycjonujących.
+- Nie generuje kodów kreskowych ani DataMatrix.
+- Nie określa formatu po rozszerzeniu pliku.
+- Nie pomieści dużych danych binarnych (limit około 3 KB przy najniższej korekcji).
 
-- **Wynik generowania kieruj do katalogu projektu** (grafiki/materiału), a próby i wsadowe
-  eksperymenty do **`$TMPDIR` = `/danaco/cache/konta/admin/tmp`**. NIGDY nie zapisuj do `~`
-  (od 29.09.2026 `~` jest 0750 — `Permission denied` przy zakładaniu pliku) ani do
-  `/danaco/programy`.
-- Generowanie wsadowe (tysiące kodów) rób w podkatalogu `$TMPDIR`, a gotowy komplet przenieś do
-  projektu — nie zaśmiecaj katalogu roboczego setkami plików `.png`.
-- `-o -` (stdout) pozwala potokować wynik do innego narzędzia bez pliku pośredniego
-  (np. `qrencode -t PNG -o - "x" | magick - ...`).
+## Instalacja i ścieżki na serwerze
 
-## 4. Przegląd opcji istotnych w praktyce
+| Element | Wartość |
+|---|---|
+| Polecenie | `qrencode` |
+| Ścieżka | `/usr/bin/qrencode` (pakiet systemowy, bez nakładki) |
+| Wersja | 4.1.1 |
+| Dekoder | `/danaco/programy/bin/zbarimg` (ZBar 0.23) |
+| Alternatywy | `qr-marka`, `segno`, `zint` |
+| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
+| Test działania | `qrencode --version` |
 
-```
-qrencode [OPCJE] -o PLIK "TREŚĆ"
-echo -n "TREŚĆ" | qrencode [OPCJE] -o PLIK -      # treść ze stdin
-qrencode -r plik_z_trescia.txt [OPCJE] -o PLIK    # treść z pliku (bezpieczne dla znaków specjalnych)
-```
+Program jest bezstanowy: nie ma pamięci podręcznej ani plików konfiguracyjnych, tworzy tylko plik wskazany opcją `-o`. Wyniki zapisuj w katalogu projektu, a próby wsadowe
+w `$TMPDIR`; nigdy w katalogu domowym konta ani w `/danaco/programy`.
+
+## Zasady uruchamiania
+
+1. **Format przez `-t`.** Rozszerzenie w `-o` niczego nie zmienia: bez `-t SVG` powstanie PNG o nazwie `.svg`.
+2. **Zawsze `-o plik`.** Bez `-o` program wypisuje binarny PNG na standardowe wyjście.
+3. **Treść ze znakami specjalnymi przez `-r` lub standardowe wejście.** Adresy z `&`, `#`, `?` psują się w argumencie powłoki.
+4. **Weryfikacja odczytem.** `zbarimg --raw -q kod.png` ma zwrócić dokładnie zakodowaną treść.
+5. **Domyślna korekcja to `L`.** Na opakowanie, naklejkę i pod logo podnieś do `Q` lub `H`.
+6. **Margines co najmniej domyślny (4).** Kod z `-m 0` bywa nieskanowalny.
+7. **Do druku `-d 300` i `-s` policzone pod rozmiar fizyczny.** Domyślny moduł ma 3 piksele.
+8. **SVG przez `svgo`.** Surowy SVG jest nadmiarowy (19 256 B wobec 4 322 B po optymalizacji).
+9. **Kontrast sprawdź telefonem.** Kolor marki na jasnym tle bywa nieczytelny.
+10. **Kodów odwróconych (jasny na ciemnym) nie używaj.** Część skanerów ich nie czyta.
+
+## Opcje
 
 | Flaga | Działanie |
 |---|---|
-| `-o PLIK` | plik wyjściowy; `-` = stdout. Rozszerzenie NIE decyduje o formacie — decyduje `-t` |
-| `-t FORMAT` | `PNG` (domyślny), `PNG32`, `SVG`, `EPS`, `XPM`, oraz terminalowe: `ANSI`, `ANSI256`, `ASCII`, `ASCIIi`, `UTF8`, `UTF8i`, `ANSIUTF8` |
-| `-s N` | rozmiar pojedynczego modułu w pikselach (domyślnie **3**) |
-| `-l {L,M,Q,H}` | poziom korekcji błędów; **domyślnie `L`** (7%). `M` 15%, `Q` 25%, `H` 30% |
-| `-m N` | margines („quiet zone") w modułach (domyślnie **4**, dla Micro QR 2) — patrz sekcja 8 |
-| `-d N` | DPI zapisywane w PNG (domyślnie 72) — istotne dla druku (przepis 4) |
-| `-v N` | minimalna wersja symbolu (rozmiar siatki 1–40); domyślnie auto |
-| `-r PLIK` | czyta treść z pliku — omija pułapki cytowania znaków specjalnych w powłoce |
-| `--foreground=RRGGBB` / `--background=RRGGBB` | kolor modułów/tła (hex bez `#`) |
-| `-S` | symbole strukturalne (dane rozbite na kilka kodów; wymaga `-v`) |
-| `-8` | całość w trybie 8-bitowym (binarnym) |
-| `-M` | tryb Micro QR (mniejszy symbol dla krótkich danych) |
+| `-o PLIK` | plik wyjściowy (`-` to standardowe wyjście) |
+| `-t FORMAT` | `PNG`, `PNG32`, `SVG`, `EPS`, `XPM`, `ANSI`, `ANSI256`, `ASCII`, `ASCIIi`, `UTF8`, `UTF8i`, `ANSIUTF8` |
+| `-s N` | rozmiar modułu w pikselach (domyślnie 3) |
+| `-l {L,M,Q,H}` | poziom korekcji (domyślnie `L`) |
+| `-m N` | margines w modułach (domyślnie 4) |
+| `-d N` | DPI zapisywane w PNG |
+| `-r PLIK` | treść z pliku |
+| `--foreground`, `--background` | kolory RRGGBB |
+| `-M` | Micro QR |
+| `-S` | symbole strukturalne (z `-v`) |
 
-**Domyślny poziom korekcji to `L`** (najmniejszy, najmniej gęsty kod) — to zweryfikowana korekta:
-`--help` podaje `default=L`. Rejestr pokazuje przykład z jawnym `-l M`. Dla druku na materiale
-podatnym na uszkodzenie albo z logo w środku podnieś do `Q`/`H`.
+Opcji spoza tej tabeli nie dopisuj z pamięci; sprawdź je w pomocy programu. Pełny opis, rozmiary i druk: `references/opcje-i-druk.md`.
 
-## 5. Przepisy krok po kroku (przetestowane na serwerze)
+## Przepisy
 
-Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh;
-export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/qrencode/`.
+Przepisy uruchamiane generują kody w pustym katalogu i sprawdzają je odczytem `zbarimg` oraz narzędziem `identify`. Rozmiary obrazów pochodzą z pomiarów dla adresu
+`https://danaco-group.pl/oferta`.
 
-### Przepis 1 — podstawowy kod QR do PNG — ZWERYFIKOWANE
-```bash
+### Przepis 1: wersja programu
+
+```bash przepis
+qrencode --version 2>&1 | grep -o '4.1.1' | sort -u
+# oczekiwane: 4.1.1
+```
+
+### Przepis 2: kod QR i odczyt kontrolny
+
+```bash przepis
 qrencode -o kod.png "https://danaco-group.pl/oferta"
+zbarimg --raw -q kod.png
+# oczekiwane: https://danaco-group.pl/oferta
 ```
-Rozmiar automatycznie dobrany do długości treści i domyślnego modułu (`-s 3`, poziom `L`).
-Generowanie w ~1–2 ms.
 
-### Przepis 2 — SVG (skalowalny) i obowiązkowa optymalizacja `svgo` — ZWERYFIKOWANE
-```bash
-qrencode -t SVG -o kod.svg "https://danaco-group.pl/oferta"   # ~19 256 B
-svgo kod.svg -o kod.min.svg                                    # -> ~4 322 B (-77%)
+### Przepis 3: poziom korekcji L (domyślny)
+
+```bash przepis
+qrencode -l L -o k_L.png "https://danaco-group.pl/oferta"
+identify -format '%wx%h\n' k_L.png
+# oczekiwane: 99x99
 ```
-Surowy SVG z `qrencode` jest nadmiarowy (każdy moduł jako osobny `<rect>`); zweryfikowano
-redukcję 19 256 → 4 322 B. Zawsze przepuszczaj przez `svgo` przed publikacją na stronie.
 
-### Przepis 3 — większy moduł do druku — ZWERYFIKOWANE
-```bash
-qrencode -s 10 -o kod_duzy.png "https://danaco-group.pl/oferta"   # 10x moduł
+### Przepis 4: poziom korekcji H daje większy kod
+
+```bash przepis
+qrencode -l H -o k_H.png "https://danaco-group.pl/oferta"
+identify -format '%wx%h\n' k_H.png
+# oczekiwane: 123x123
 ```
-Rozmiar obrazu rośnie proporcjonalnie do `-s`. Dla druku licz: przy 300 DPI kod 3×3 cm
-potrzebuje ~350×350 px — dobierz `-s`, by finalny wymiar w pikselach odpowiadał centymetrom.
 
-### Przepis 4 — DPI zapisany w PNG (druk) — ZWERYFIKOWANE
-```bash
+### Przepis 5: margines wpływa na rozmiar
+
+```bash przepis
+qrencode -m 0 -o m0.png "test"
+qrencode -m 4 -o m4.png "test"
+echo "$(identify -format '%wx%h' m0.png) $(identify -format '%wx%h' m4.png)"
+# oczekiwane: 63x63 87x87
+```
+
+### Przepis 6: większy moduł do druku
+
+```bash przepis
+qrencode -s 10 -o duzy.png "https://danaco-group.pl/oferta"
+identify -format '%wx%h\n' duzy.png
+# oczekiwane: 330x330
+```
+
+### Przepis 7: DPI zapisane w PNG
+
+```bash przepis
 qrencode -d 300 -s 10 -o dpi300.png "https://danaco-group.pl/oferta"
-identify -format 'dpi=%x\n' dpi300.png     # 118.11 px/cm = 300 DPI
+identify -format 'dpi=%x\n' dpi300.png
+# oczekiwane: dpi=118.11
 ```
-`-d 300` zapisuje w PNG rozdzielczość 300 DPI (`identify` pokazuje 118,11 px/cm = 300 px/cal) —
-program DTP osadzi kod w poprawnym rozmiarze fizycznym, nie zgadując z pikseli.
 
-### Przepis 5 — poziom korekcji a rozmiar kodu — ZWERYFIKOWANE (KOREKTA)
-```bash
-qrencode -l L -o k_L.png "https://danaco-group.pl/oferta"   # 99x99  (DOMYŚLNY)
-qrencode -l M -o k_M.png "https://danaco-group.pl/oferta"   # 111x111
-qrencode -l Q -o k_Q.png "https://danaco-group.pl/oferta"   # 111x111
-qrencode -l H -o k_H.png "https://danaco-group.pl/oferta"   # 123x123
+### Przepis 8: rozszerzenie nie decyduje o formacie
+
+Bez opcji `-t SVG` plik `kod.svg` zawiera PNG.
+
+```bash przepis
+qrencode -o kod.svg "https://danaco-group.pl/oferta"
+head -c 4 kod.svg | tail -c 3; echo
+# oczekiwane: PNG
 ```
-Zweryfikowane wymiary. **Domyślny poziom to `L`** (99×99 — najmniejszy), NIE `M`. Wyższa korekcja
-= więcej danych nadmiarowych = gęstszy/większy kod, ale odporny na zabrudzenie/zagięcie i na
-zasłonięcie części modułów logiem. Do zwykłego papieru `L`/`M` wystarcza; na opakowanie/naklejkę
-zewnętrzną albo pod logo — `H`.
 
-### Przepis 6 — margines („quiet zone") — nie zmniejszaj bez potrzeby — ZWERYFIKOWANE
-```bash
-qrencode -m 0 -o m0.png "test"   # 63x63
-qrencode -m 4 -o m4.png "test"   # 87x87 (domyślny)
+### Przepis 9: SVG tworzy opcja t
+
+```bash przepis
+qrencode -t SVG -o kod.svg "https://danaco-group.pl/oferta"
+head -c 100 kod.svg | grep -o '<?xml' | sort -u
+# oczekiwane: <?xml
 ```
-Margines jest CZĘŚCIĄ specyfikacji QR, nie ozdobnikiem — skanery używają go, by odróżnić kod od
-otoczenia. `-m 0` bywa nieskanowalny w realnych warunkach mimo poprawnej struktury. Zmniejszaj
-tylko, gdy kompozycja materiału i tak zapewnia jasne, puste otoczenie.
 
-### Przepis 7 — kolor marki (z kontrolą kontrastu) — ZWERYFIKOWANE
-```bash
-qrencode -o kod_kolor.png --foreground=6C5CE7 --background=FFFFFF "https://danaco-group.pl/oferta"
+### Przepis 10: podgląd w terminalu
+
+```bash przepis
+qrencode -t UTF8 -m 1 "https://danaco-group.pl/oferta" | wc -l | grep -qv '^0$' && echo podglad-wypisany
+# oczekiwane: podglad-wypisany
 ```
-Kod generuje się z kolorem pierwszego planu zamiast czerni. **Kontrast decyduje o czytelności** —
-jasny kolor na jasnym tle psuje odczyt mimo poprawnej struktury. Do koloru marki z logo w środku
-lepszym narzędziem jest `qr-marka`. Zawsze testuj realnym telefonem przed drukiem masowym.
 
-### Przepis 8 — EPS do starszych przepływów DTP — ZWERYFIKOWANE
-```bash
-qrencode -t EPS -o kod.eps "https://danaco-group.pl/oferta"
+### Przepis 11: treść ze standardowego wejścia
+
+```bash przepis
+echo -n "https://danaco-group.pl/z/A001" | qrencode -o stdin.png -
+zbarimg --raw -q stdin.png
+# oczekiwane: https://danaco-group.pl/z/A001
 ```
-Gotowy do osadzenia w Scribusie/starszych narzędziach składu.
 
-### Przepis 9 — treść ze stdin (dynamiczny link w skrypcie) — ZWERYFIKOWANE
-```bash
-echo -n "https://danaco-group.pl/z/$ID" | qrencode -o kod_stdin.png -
-```
-Bezpieczne dla treści budowanej w locie; `-o -` dodatkowo pozwala potokować sam obraz dalej.
+### Przepis 12: adres ze znakami specjalnymi przez plik
 
-### Przepis 10 — treść z pliku (`-r`), bezpieczna dla znaków specjalnych — ZWERYFIKOWANE
-```bash
+```bash przepis
 printf 'https://danaco-group.pl/?a=1&b=2#x' > tresc.txt
 qrencode -r tresc.txt -o zpliku.png
-zbarimg --raw -q zpliku.png     # -> https://danaco-group.pl/?a=1&b=2#x
+zbarimg --raw -q zpliku.png
+# oczekiwane: https://danaco-group.pl/?a=1&b=2#x
 ```
-`-r` czyta treść z pliku, omijając cytowanie `&`, `#`, `?`, `;` w powłoce (częste źródło błędów
-przy URL-ach z parametrami). Zweryfikowano round-trip: zakodowane = odczytane.
 
-### Przepis 11 — podgląd w terminalu bez pliku (`-t UTF8`) — ZWERYFIKOWANE
-```bash
-qrencode -t UTF8 -m 1 "https://danaco-group.pl/oferta"
+### Przepis 13: Micro QR
+
+```bash przepis
+qrencode -M -o micro.png "12345"
+identify -format '%wx%h\n' micro.png
+# oczekiwane: 45x45
 ```
-Wypisuje kod znakami blokowymi wprost w terminalu — natychmiastowy podgląd struktury bez
-otwierania pliku (przydatne przy iteracji nad treścią). `ANSI`/`ANSI256` dają wersje kolorowe.
 
-### Przepis 12 — WERYFIKACJA odczytem (`zbarimg`), round-trip — ZWERYFIKOWANE
-```bash
-qrencode -o kod.png "https://danaco-group.pl/oferta"
-zbarimg --raw -q kod.png        # -> https://danaco-group.pl/oferta  (kod wyjścia 0)
+### Przepis 14: przezroczyste tło
+
+```bash przepis
+qrencode -t PNG32 --background=FFFFFF00 -o alfa.png "https://danaco-group.pl/oferta"
+identify -format '%[channels]\n' alfa.png
+# oczekiwane: srgba
 ```
-**Korekta względem starszej wersji skilla:** dekoder JEST na serwerze (`zbarimg`, ZBar 0.23).
-Zawsze weryfikuj wygenerowany kod odczytem — to najpewniejszy dowód, że treść zakodowała się
-poprawnie (`--raw -q` = surowa treść, cicho). `zbarimg` zwraca kod wyjścia ≠ 0, gdy nic nie
-odczytał — nadaje się do bramki w skrypcie wsadowym.
 
-### Przepis 13 — generowanie wsadowe z weryfikacją — ZWERYFIKOWANE (wzorzec)
-```bash
-for id in A001 A002 A003; do
-  qrencode -o "z_$id.png" "https://danaco-group.pl/z/$id"
-  zbarimg --raw -q "z_$id.png" | grep -q "$id" || echo "BŁĄD: $id"
-done
+### Przepis 15: kod odwrócony nie jest czytany
+
+Jasny kod na ciemnym tle nie daje odczytu, a `zbarimg` kończy się kodem 4.
+
+```bash przepis
+qrencode --foreground=FFFFFF --background=0B0D14 -o odwrocony.png "https://danaco-group.pl/oferta"
+zbarimg --raw -q odwrocony.png > /dev/null
+echo "kod=$?"
+# oczekiwane: kod=4
 ```
-Przy ~1–2 ms na kod generowanie tysięcy kodów zajmuje sekundy. Dołożenie `zbarimg` w pętli
-wychwytuje uszkodzone/puste kody od razu.
 
-### Przepis 14 — Wi-Fi (format specjalny) — ZWERYFIKOWANE (wzorzec)
-```bash
+### Przepis 16: wsad z weryfikacją skryptem z paczki
+
+```bash przepis
+printf 'https://danaco-group.pl/z/A001\nhttps://danaco-group.pl/z/A002\n' > lista.txt
+sh "$SKILL_DIR/scripts/generuj-i-sprawdz.sh" lista.txt kody
+# oczekiwane: zgodne=2 bledne=0
+```
+
+### Przepis 17: Wi-Fi
+
+```bash przepis
 qrencode -o wifi.png "WIFI:T:WPA;S:Nazwa-Sieci;P:HasloSieci;;"
+zbarimg --raw -q wifi.png
+# oczekiwane: WIFI:T:WPA;S:Nazwa-Sieci;P:HasloSieci;;
 ```
-Telefon rozpoznaje ten format (`T:` typ WPA/WEP/nopass, `S:` SSID, `P:` hasło, końcowe `;;`)
-i proponuje połączenie. Znaki specjalne w SSID/haśle (`;`, `,`, `:`, `\`) poprzedź `\`.
 
-### Przepis 15 — wizytówka (vCard) — ZWERYFIKOWANE (wzorzec)
-```bash
-qrencode -r vcard.txt -o wizytowka.png    # vcard.txt zawiera pełny blok BEGIN:VCARD...END:VCARD
+### Przepis 18: optymalizacja SVG
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga programu svgo, a rozmiar wyniku zależy od wersji; test dotyczy tylko jego obecności w środowisku klienta
+qrencode -t SVG -o kod.svg "https://danaco-group.pl/oferta"
+svgo kod.svg -o kod.min.svg
 ```
-Telefon proponuje bezpośredni zapis kontaktu. Wieloliniowy vCard najbezpieczniej podać przez
-`-r` (plik), nie jako argument powłoki.
 
-### Przepis 16 — Micro QR (`-M`) dla bardzo krótkich danych — ZWERYFIKOWANE
-```bash
-qrencode -M -o micro.png "12345"    # 45x45 px (dużo mniejszy niż zwykły QR)
-```
-Micro QR mieści mało danych, ale zajmuje wyraźnie mniej miejsca (45×45 vs 87×87 dla zwykłego kodu
-z krótkim tekstem) — sensowny na ciasnych etykietach z krótkim identyfikatorem numerycznym.
-**Ograniczenie weryfikacji:** `zbarimg` (ZBar 0.23) na serwerze nie odczytał tego Micro QR —
-sprawdzaj Micro QR fizycznie telefonem albo generatorem `segno --micro`, nie polegaj na round-trip
-z `zbarimg`.
+## Scenariusze zleceń
 
-### Przepis 17 — PNG z przezroczystym tłem (`PNG32` + alfa) — ZWERYFIKOWANE
-```bash
-qrencode -t PNG32 --background=FFFFFF00 -o alpha.png "https://danaco-group.pl/oferta"
-identify -format '%[channels]\n' alpha.png     # srgba (4 kanały)
-```
-`PNG32` z 8-znakowym kolorem tła (ostatnie `00` = alfa) daje kod z przezroczystym tłem —
-do nałożenia na kolorowy materiał bez białego prostokąta wokół. Zachowaj wystarczający jasny
-kontrast pod modułami w miejscu docelowym (przezroczystość ≠ gwarancja czytelności).
+### A. Kod QR na ulotkę
 
-### Przepis 18 — symbole strukturalne (`-S`) dla danych ponad pojemność — ZWERYFIKOWANE
-```bash
-qrencode -S -v 1 -o czesc "bardzo długie dane rozbite na kilka połączonych kodów ..."
-ls czesc-*.png     # czesc-01.png, czesc-02.png, ... (skaner łączy je w całość)
-```
-`-S` (wymaga `-v`) rozbija dane, które nie mieszczą się w jednym symbolu, na serię połączonych
-kodów `NAZWA-01`, `NAZWA-02`, ... Zweryfikowano powstanie wielu plików. Rzadko potrzebne — zwykle
-lepiej zakodować LINK do zasobu niż same dane w wielu kodach.
+1. Ustal adres docelowy i rozmiar fizyczny kodu (na przykład 3x3 cm).
+2. Wybierz format: SVG (skalowalny) lub PNG z `-d 300` i `-s` policzonym pod rozmiar.
+3. Dobierz korekcję (`M` dla papieru) i zachowaj margines co najmniej 4.
+4. Zweryfikuj `zbarimg --raw -q` i telefonem.
+5. Oddaj SVG po `svgo` lub PNG z zapisanym DPI.
 
-### Przepis 19 — QR na kolorowym tle materiału (`magick` + PNG32) — ZWERYFIKOWANE
-```bash
-qrencode -s 8 -t PNG32 --background=FFFFFF00 -o q.png "https://danaco-group.pl"
-magick -size 400x400 xc:'#F5F3FF' tlo.png
-magick tlo.png q.png -gravity center -composite zlozone.png
-zbarimg --raw -q zlozone.png     # -> https://danaco-group.pl (nadal skanowalny)
-```
-Przezroczysty kod (PNG32) nałożony na jasne tło materiału zachowuje skanowalność — zweryfikowano
-odczytem po kompozycji. Tło MUSI być jasne pod modułami. Na ciemnym tle daj jasną „poduszkę” pod
-ciemny kod. **Biały kod na ciemnym tle (odwrócony) nie jest bezpieczny**: sprawdzone 01.10.2026 —
-`qrencode --foreground=FFFFFF --background=0B0D14` i odwrócony kod z `qr-marka` dają w `zbarimg` brak
-odczytu (kod 4); część skanerów telefonów też nie obsługuje inwersji.
+### B. Kod QR na stronę lub prezentację
 
-### Przepis 20 — gdy `qrencode` za mało: `segno` i `zint` — ZWERYFIKOWANE
-```bash
-# segno: osobny kolor wzorców pozycjonujących (czego qrencode NIE umie)
-segno "https://danaco-group.pl" --scale 6 --dark '#2D3436' --finder-dark '#6C5CE7' -o seg.png
-# zint: ten sam URL jako QR, ale też EAN/DataMatrix/PDF417 (-b <typ>)
-zint -b QRCODE -d "https://danaco-group.pl" -o zint_qr.png
-```
-Zweryfikowano: oba dają skanowalny kod (`zbarimg` odczytuje poprawnie). `segno` daje QR wektorowy
-z rozróżnieniem koloru wzorców (efekt „oczu" w kolorze marki); `zint` obsługuje dziesiątki
-symbolik poza QR. `qrencode` zostaw dla prostych, szybkich, jednokolorowych kodów.
+1. Wygeneruj SVG (`-t SVG`) i zoptymalizuj `svgo`.
+2. Wstaw do strony; sprawdź skanowanie z ekranu telefonu.
+3. W prezentacji zapewnij duży rozmiar i jasne tło.
 
-### Przepis 21 — akcje telefonu przez prefiksy treści — ZWERYFIKOWANE (wzorzec)
-Telefon reaguje na standardowe prefiksy treści inaczej niż na goły tekst — kodujesz je tak samo
-(`qrencode -o akcja.png "PREFIKS"`), zmienia się tylko sama treść:
+### C. Wsad: unikalny kod na produkt
 
-| Prefiks treści | Efekt po zeskanowaniu |
-|---|---|
-| `https://danaco-group.pl/x` | otwiera stronę |
-| `tel:+48123456789` | proponuje wybranie numeru |
-| `mailto:kontakt@danaco-group.pl?subject=Oferta` | tworzy nową wiadomość |
-| `SMSTO:+48123456789:Treść` | tworzy SMS o gotowej treści |
-| `geo:50.06,19.94` | otwiera lokalizację w mapach |
-| `WIFI:T:WPA;S:SSID;P:hasło;;` | proponuje połączenie z siecią (przepis 14) |
-| `BEGIN:VCARD...END:VCARD` | proponuje zapis kontaktu (przepis 15) |
+1. Przygotuj listę treści (jedna w wierszu).
+2. Uruchom `scripts/generuj-i-sprawdz.sh LISTA KATALOG`.
+3. Sprawdź podsumowanie `zgodne=N bledne=N`; błędne wygeneruj ponownie.
+4. Gotowy komplet przenieś do projektu.
 
-Prefiks to część zakodowanej treści, nie flaga `qrencode`. Znaki specjalne w treści (spacje,
-`&`, `#`) podawaj przez `-r`/plik (przepis 10), by powłoka ich nie zniekształciła. Zawsze
-weryfikuj wynik `zbarimg --raw` — czy prefiks nie został obcięty.
+### D. Wi-Fi lub wizytówka
 
-## 6. Łączenie z innymi programami serwera
+1. Przygotuj treść w formacie `WIFI:...` albo plik vCard.
+2. Użyj `-r` dla vCard i wieloliniowych treści.
+3. Zweryfikuj odczytem i telefonem. Pamiętaj, że hasło lub dane osobowe są w kodzie jawne.
 
-- **`zbarimg`** — weryfikacja odczytem (przepisy 12–13); komplementarna para: `qrencode` koduje,
-  `zbarimg` dekoduje. Oba mapują się na ten skill w rejestrze.
-- **`svgo`** — obowiązkowa optymalizacja SVG przed publikacją (przepis 2).
-- **`qr-marka`** — QR w kolorach marki z logo (gdy `qrencode` za mało); **`segno`** — QR
-  wektorowy z osobnym kolorem wzorców; **`zint`** — kody 1D (EAN) i DataMatrix.
-- **`magick`/`vips`** — nałożenie kodu na tło materiału, zmiana rozmiaru, kontrola jakości
-  w skali docelowej (czy moduły się nie zlewają po pomniejszeniu).
-- **`rsvg-convert`** — render SVG kodu do PNG w konkretnej rozdzielczości.
-- **`identify`** (ImageMagick) — kontrola wymiarów i DPI wyniku (przepis 4).
-- **Scribus** — osadzenie EPS/SVG w składzie DTP.
-- **`bramka`** — `qrencode` to narzędzie graficzne, nie kod; ale skrypt generujący kody
-  (Python/JS/Go) przechodzi przez `bramka` jak każdy inny kod.
+### E. Kod w kolorach marki
 
-## 7. Wydajność
+1. Jednolity kolor ciemny na jasnym tle: `--foreground` i `--background`, kontrast sprawdzony telefonem.
+2. Logo w środku lub kolory wzorców: `qr-marka` lub `segno`.
 
-- **Jeden z najszybszych programów na serwerze** — pojedyncze wywołanie ~1–2 ms, tylko CPU, bez
-  okna, bez zależności od sieci ani modeli. Generowanie tysięcy kodów w pętli to sekundy — bez
-  `nice`/`ionice`, bez optymalizacji.
-- **`svgo` jest wolniejsze niż samo generowanie** (~kilkadziesiąt ms na plik) — przy wsadzie
-  SVG to ono, nie `qrencode`, jest kosztem; rozważ optymalizację równoległą (`xargs -P`).
-- **`zbarimg` w pętli** dokłada koszt dekodowania (dziesiątki ms), ale nadal tani przy setkach
-  kodów; przy dziesiątkach tysięcy weryfikuj próbkę, nie każdy kod.
-- **Pojemność a rozmiar kodu (zmierzone).** Kod QR rośnie skokowo z ilością danych: przy poziomie
-  `L` treść 3 znaki → 87×87, 100 znaków → 135×135, 300 znaków → 207×207 px (przy `-s 3`).
-  Im dłuższa treść, tym gęstsza siatka modułów i tym trudniejszy odczyt z odległości/pod kątem —
-  dlatego dla długich URL-i koduj skrócony link, nie pełny adres z parametrami śledzenia.
+## Najczęstsze pułapki
 
-## 8. Typowe błędy: objaw → przyczyna → naprawa
+1. **Rozszerzenie zamiast `-t`.** Plik `.svg` bez `-t SVG` to PNG.
+2. **Brak `-o`.** Binarny PNG leci na terminal.
+3. **Znaki specjalne w argumencie.** `&` i `#` psują treść.
+4. **Margines zero.** Kod nieskanowalny w realnych warunkach.
+5. **Zbyt długa treść.** Gęsta siatka, trudny odczyt; koduj skrócony link.
+6. **Za słaby kontrast koloru marki.** Odczyt zawodzi.
+7. **Kod odwrócony.** `zbarimg` go nie czyta.
+8. **Domyślny moduł 3 piksele na druk.** Zbyt mały; użyj `-s` i `-d`.
+9. **Brak weryfikacji odczytem.** Zepsuty kod trafia do druku.
+10. **Micro QR sprawdzany `zbarimg`.** Nie jest odczytywany; sprawdź telefonem.
+
+## Tablica objawów i napraw
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `-o kod.svg` daje plik, który „nie otwiera się jako SVG" | rozszerzenie NIE decyduje o formacie; bez `-t SVG` zapisał PNG | zawsze podawaj `-t SVG`/`-t EPS`; rozszerzenie to tylko nazwa |
-| Kod nieskanowalny mimo poprawnego wyglądu | `-m 0`/za mały margines albo słaby kontrast koloru | przywróć `-m 4`; zapewnij ciemny plan na jasnym tle (przepis 6–7) |
-| Kod za gęsty/nieczytelny z daleka | długa treść przy niskim poziomie i małym module | skróć link; zwiększ `-s`; rozważ `-l L` dla mniejszej siatki |
-| URL z `&`/`#`/`?` obcięty albo błąd powłoki | powłoka zinterpretowała znaki specjalne argumentu | użyj `-r plik.txt` (przepis 10) albo stdin z pojedynczymi cudzysłowami |
-| `zbarimg` nic nie odczytał (kod ≠ 0) | kod uszkodzony/pusty albo za niski kontrast/rozdzielczość | sprawdź `identify` (wymiary), podnieś `-s`/kontrast, wygeneruj ponownie |
-| Kod QR ma logo, ale `qrencode` nie umie go wstawić | `qrencode` daje tylko jednolity kolor | użyj `qr-marka` (logo + kolory marki) |
-| Potrzebny EAN/DataMatrix, nie QR | `qrencode` robi tylko QR (2D) | użyj `zint` (przepis: `zint -b <typ>`) |
-| Kolor marki na wydruku „znika" | za mały kontrast jasnościowy modułów wobec tła | testuj telefonem na próbce; ciemny kolor na białym tle |
+| plik `.svg` nie otwiera się | brak `-t SVG` | dodaj `-t SVG` |
+| kod nieskanowalny | `-m 0` lub słaby kontrast | `-m 4`, ciemny plan na jasnym tle |
+| kod zbyt gęsty | długa treść, mały moduł | skróć link, zwiększ `-s` |
+| adres obcięty | cytowanie w powłoce | `-r plik.txt` |
+| `zbarimg` zwraca kod 4 | kod pusty, uszkodzony lub odwrócony | sprawdź kontrast, rozmiar i inwersję |
+| potrzebne logo | `qrencode` ich nie wstawia | `qr-marka` |
+| potrzebny EAN lub DataMatrix | `qrencode` robi tylko QR | `zint` |
+| kolor marki znika na wydruku | mały kontrast jasnościowy | test telefonem na próbce |
 
-## 9. Checklista przed drukiem/publikacją kodu
+## Weryfikacja wyniku
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
-2. Format świadomie wybrany przez `-t` (nie licz na rozszerzenie w `-o`).
-3. Poziom korekcji dobrany do zastosowania: `L`/`M` papier, `Q`/`H` opakowanie/pod logo (domyślny to `L`).
-4. Margines ≥ domyślnego 4 (albo kompozycja zapewnia własną „quiet zone").
-5. Do druku: `-d 300` i `-s` policzone pod rozmiar fizyczny (przepis 3–4).
-6. URL/dane ze znakami specjalnymi podane przez `-r`/stdin, nie jako goły argument.
-7. SVG przepuszczony przez `svgo`.
-8. **Weryfikacja odczytem: `zbarimg --raw -q kod.png` zwraca dokładnie zakodowaną treść.**
-9. Kolory marki: kontrast sprawdzony realnym telefonem na próbce.
-10. Wynik w katalogu projektu; próby wsadowe w `$TMPDIR`, nie w `~`.
+1. `zbarimg --raw -q kod.png` zwraca dokładnie zakodowaną treść (kod wyjścia 0).
+2. Wymiary i DPI zgodne z oczekiwaniem (`identify`).
+3. Dla SVG: format poprawny (`<?xml`) i po `svgo`.
+4. Kod przetestowany telefonem w docelowym rozmiarze i na docelowym materiale.
+5. W raporcie: treść, format, poziom korekcji, rozmiar, wynik odczytu.
 
-## 10. Ścieżka nauki
+## Łączenie z innymi programami
 
-1. **Podstawa i weryfikacja.** Przepis 1 + 12: wygeneruj kod i od razu odczytaj `zbarimg`.
-   Nawyk „koduj → dekoduj → porównaj" chroni przed publikacją zepsutego kodu.
-2. **Formaty.** Przepisy 2, 8, 11 — kiedy PNG (raster), SVG (skalowalny, ale `svgo`!), EPS (DTP),
-   UTF8 (podgląd w terminalu). Zrozum, że `-t`, nie rozszerzenie, decyduje.
-3. **Parametry druku.** Przepisy 3–6 — `-s`, `-d`, poziom korekcji (domyślny `L`!), margines.
-   Policz raz rozmiar w px pod 300 DPI i konkretne centymetry.
-4. **Znaki specjalne.** Przepis 10 (`-r`) — najczęstsze źródło błędnych kodów to URL z `&`/`#`
-   źle zacytowany w powłoce.
-5. **Formaty specjalne.** Przepisy 14–15 — Wi-Fi i vCard; telefon reaguje inaczej niż na goły tekst.
-6. **Wsad i jakość.** Przepis 13 — pętla z `zbarimg` jako bramką; wydajność (sekcja 7).
-7. **Granice narzędzia.** Sekcja 1/8 — kiedy przejść na `qr-marka` (logo/kolory), `segno`
-   (wektor z klasami), `zint` (EAN/DataMatrix). `qrencode` to prosty, szybki rdzeń QR.
+1. `zbarimg` weryfikuje kod odczytem.
+2. `svgo` optymalizuje SVG.
+3. `magick`, `vips` nakładają kod na tło i skalują.
+4. `identify` sprawdza wymiary i DPI.
+5. `rsvg-convert` renderuje SVG do PNG w wybranej rozdzielczości.
+6. `qr-marka`, `segno`, `zint` zastępują `qrencode` tam, gdzie potrzeba logo, wektorowych wzorców lub innych symbolik.
+7. Scribus przyjmuje EPS i SVG do składu DTP.
 
-## Licencja
+## Listy kontrolne
 
-qrencode: biblioteka na **GNU LGPL v2.1+**, narzędzie wiersza poleceń na **GNU GPL v2+** —
-wywoływanie jako zewnętrzny proces na serwerze jest wolne od ograniczeń licencyjnych.
+### Przed generowaniem
+
+- [ ] Treść ostateczna, w razie znaków specjalnych w pliku.
+- [ ] Format wybrany przez `-t`.
+- [ ] Poziom korekcji i margines dobrane do zastosowania.
+- [ ] Rozmiar fizyczny i DPI policzone dla druku.
+
+### Po generowaniu
+
+- [ ] Odczyt `zbarimg` zgodny z treścią.
+- [ ] SVG po `svgo`.
+- [ ] Test telefonem na próbce.
+- [ ] Wynik w katalogu projektu.
+
+## Wzór raportu
+
+| Pole | Treść |
+|---|---|
+| Treść | zakodowany adres lub dane |
+| Parametry | format, `-s`, `-d`, `-l`, `-m`, kolory |
+| Rozmiar | wymiary w pikselach i docelowe w centymetrach |
+| Weryfikacja | wynik `zbarimg` i test telefonem |
+| Uwagi | ograniczenia (kontrast, długość treści) |
+
+## Rozstrzyganie niejasności w zleceniu
+
+- „Zrób kod QR”: ustal treść, format i miejsce użycia (druk, ekran).
+- „QR z logo”: `qr-marka`.
+- „QR w kolorach firmy”: ciemny kolor na jasnym tle ze sprawdzeniem kontrastu; logo wymaga `qr-marka`.
+- „QR na opakowanie”: poziom `Q` lub `H`, duży margines, test na materiale.
+- „Dużo danych w kodzie”: koduj link do zasobu zamiast danych.
+
+## Najczęstsze pytania
+
+**Czy mogę wybrać format po rozszerzeniu pliku?**
+Nie. Format wybiera opcja `-t`.
+
+**Jaki poziom korekcji wybrać?**
+`L` lub `M` na zwykły papier, `Q` lub `H` na opakowania i pod logo.
+
+**Czy qrencode czyta kody?**
+Nie. Użyj `zbarimg`.
+
+**Czy mogę zakodować polskie znaki?**
+Tak; odczyt `zbarimg` zwrócił poprawnie adres z polskimi znakami.
+
+**Ile danych zmieści kod?**
+Do około 3 KB przy najniższej korekcji; im więcej, tym gęstszy kod.
+
+## Słownik pojęć
+
+- **Moduł:** pojedynczy kwadrat kodu QR.
+- **Margines (quiet zone):** pusty obszar wokół kodu wymagany do odczytu.
+- **Korekcja błędów:** nadmiarowość pozwalająca odczytać uszkodzony kod (L, M, Q, H).
+- **Micro QR:** mniejszy wariant kodu QR dla krótkich danych.
+- **Symbole strukturalne:** seria połączonych kodów dla danych ponad pojemność.
+- **vCard:** format wizytówki kontaktowej.
+
+## Granice zastosowania
+
+`qrencode` generuje poprawny kod, ale nie gwarantuje czytelności w konkretnym użyciu: ostateczny test wykonuje człowiek telefonem w docelowym rozmiarze, na
+docelowym materiale i w docelowym oświetleniu. Jeżeli zlecenie wymaga identyfikacji marki w kodzie lub niestandardowych symbolik, zgłoś zamawiającemu, że potrzebne jest
+inne narzędzie z tabeli.
+
+## Kolejność działań przy zleceniu
+
+1. Ustal treść kodu i sprawdź, czy jest ostateczna; zmiana adresu po druku wymaga nowego kodu.
+2. Ustal miejsce użycia: papier, opakowanie, ekran, prezentacja, terminal.
+3. Wybierz format przez `-t`: SVG do skalowania, PNG z `-d` i `-s` do druku rastrowego, EPS do DTP, UTF8 do podglądu.
+4. Dobierz poziom korekcji: `L` lub `M` na zwykły papier, `Q` lub `H` na opakowanie i pod logo.
+5. Zachowaj margines co najmniej domyślny albo zapewnij go w kompozycji materiału.
+6. Wygeneruj kod w katalogu projektu, a próby w `$TMPDIR`.
+7. Odczytaj kod `zbarimg --raw -q` i porównaj z treścią.
+8. Zoptymalizuj SVG przez `svgo`.
+9. Opisz w raporcie parametry i wynik odczytu.
+
+## Dane i prywatność
+
+- Kod QR nie szyfruje treści: każdy, kto go zeskanuje, widzi całość. Hasło Wi-Fi, dane z vCard i adresy z tokenami są jawne.
+- Nie koduj sekretów ani adresów z jednorazowymi tokenami dostępu w kodzie przeznaczonym do druku masowego.
+- Plik z kodem zawierającym hasło traktuj jak hasło: nie zapisuj go w repozytorium ani w raporcie.
+- Adres kodowany do druku powinien być stały; przekierowanie po stronie serwisu pozwala zmienić cel bez wymiany nakładu.
+- Treść zakodowaną w kodzie podawaj w raporcie tylko wtedy, gdy nie jest poufna.
+
+## Dobór poziomu korekcji do zastosowania
+
+| Zastosowanie | Poziom | Powód |
+|---|---|---|
+| ekran, prezentacja, strona | `L` lub `M` | brak zabrudzeń i zagięć, mniejszy kod |
+| ulotka, wizytówka, plakat | `M` | drobne zagięcia i zabrudzenia |
+| opakowanie, naklejka zewnętrzna | `Q` lub `H` | ścieranie i uszkodzenia powierzchni |
+| kod z logo na środku | `H` | logo zasłania część modułów (realizuje `qr-marka`) |
+
+Wyższy poziom powiększa kod: dla adresu z przepisów rozmiar rośnie od 99x99 (`L`) do 123x123 (`H`). Przy długiej treści wyższa korekcja daje
+bardzo gęsty kod, więc najpierw skróć adres, a dopiero potem podnoś poziom.
+
+## Rachunek rozmiaru do druku
+
+Rozmiar fizyczny kodu wynika z liczby pikseli i DPI zapisanego w PNG. Przy 300 DPI jeden centymetr to około 118 pikseli, więc kod o boku 3 cm potrzebuje
+około 350 pikseli. Wynik kodu zależy też od liczby modułów, która rośnie z długością treści i poziomem korekcji. Sposób postępowania:
+
+1. Wygeneruj kod z domyślnym `-s` i odczytaj jego wymiar przez `identify`.
+2. Podziel docelową liczbę pikseli przez ten wymiar i zaokrąglij w górę, aby dostać `-s`.
+3. Wygeneruj kod ponownie z tym `-s` i z `-d 300`.
+4. Sprawdź wymiary i odczyt, a następnie wstaw plik do materiału bez skalowania nieproporcjonalnego.
+
+Dla materiału wektorowego pomiń rachunek i użyj SVG, który skaluje się bez utraty ostrości.
+
+## Zastosowanie wsadowe
+
+Skrypt `scripts/generuj-i-sprawdz.sh` przyjmuje listę treści (jedna w wierszu) i katalog wynikowy, a opcjonalne dalsze argumenty przekazuje do `qrencode`. Dla każdego
+wiersza tworzy `kod-001.png`, `kod-002.png` itd. i sprawdza go odczytem. Na końcu wypisuje `zgodne=N bledne=N` i kończy się kodem 1 przy dowolnym błędzie. Przykład z
+wyższą korekcją i większym modułem:
+
+```bash przepis-bez-uruchomienia
+# powód: ilustruje przekazanie opcji do qrencode przez skrypt; wynik zależy od dostarczonej listy
+sh scripts/generuj-i-sprawdz.sh lista.txt kody -l Q -s 8
+```
+
+Skrypt nie nadpisuje listy ani nie usuwa wyników; powtórne uruchomienie w tym samym katalogu nadpisuje pliki o tych samych numerach.
+
+## Pliki paczki
+
+- `references/opcje-i-druk.md`: sięgnij po nią, gdy dobierasz format, rozmiar, DPI, korekcję, margines i kolory, optymalizujesz SVG albo generujesz Micro QR i kody
+  z przezroczystym tłem.
+- `references/tresci-i-pojemnosc.md`: sięgnij po nią, gdy kodujesz adres ze znakami specjalnymi, dane Wi-Fi, vCard lub link otwierający akcję w telefonie, albo kod jest zbyt gęsty.
+- `references/weryfikacja-i-alternatywy.md`: sięgnij po nią, gdy weryfikujesz kod odczytem, nakładasz go na tło, potrzebujesz logo, wektorowych wzorców lub kodów
+  kreskowych, albo diagnozujesz nieskanowalny kod.
+- `scripts/generuj-i-sprawdz.sh`: uruchom go z listą treści i katalogiem wynikowym, żeby wygenerować kody i sprawdzić każdy odczytem.
+
+## Licencja programu
+
+Biblioteka `libqrencode` jest wydawana na licencji GNU LGPL w wersji 2.1 lub nowszej, a narzędzie wiersza poleceń na licencji GNU GPL w wersji 2 lub nowszej. Wywoływanie
+go jako zewnętrznego procesu na serwerze nie nakłada ograniczeń na wygenerowane obrazy.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `qrencode` · danaco-id-0603 · plik `SKILL.md`
