@@ -1,3 +1,8 @@
+# skill: blender
+# danaco-id: danaco-id-0006
+# program: blender
+# plik: scripts/studio-produkt.py
+#
 # studio-produkt.py – packshot produktu z modelu 3D (glb/gltf/obj/stl/fbx/ply) w studiu: cyklorama,
 # oświetlenie trójpunktowe (klucz, wypełnienie, kontra), HDRI do odbić, kamera z automatycznym
 # kadrem i głębią ostrości, opcjonalnie przezroczyste tło z cieniem albo obrót 360° (turntable).
@@ -243,3 +248,6 @@ if a.obrot:
 else:
     bpy.ops.render.render(write_still=True)
 print("studio-produkt: zapisano", sc.render.filepath)
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `blender` · danaco-id-0006 · plik `scripts/studio-produkt.py`

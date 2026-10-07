@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: blender
+# danaco-id: danaco-id-0006
+# program: blender
+# plik: scripts/budzet-renderu.sh
 # Szacunek czasu finału Cycles z dwóch małych renderów (zanim zajmiesz serwer na godzinę).
 # Model: czas ≈ narzut (start, BVH, ładowanie tekstur) + k · piksele · próbki. Dwa pomiary w 1/4
 # rozdzielczości z P i 2P próbkami rozdzielają narzut od kosztu próbkowania.
@@ -19,3 +23,6 @@ LC_ALL=C awk -v t1="$t1" -v t2="$t2" -v p="$p" -v w="$w" -v h="$h" -v W="$W" -v 
   if (N>1) printf ", %d klatek: %.1f min (narzut sceny liczony raz: ~%.1f min)", N, f*N/60, (n + k*P*W*H*N)/60;
   printf "\nz zapasem +25%%: %.0f s na klatkę (odszumianie i pamięć rosną z pikselami szybciej niż w małym teście;\n sprawdzone: szacunek 79 s, rzeczywisty finał 95 s)\n", f*1.25}'
 rm -r "$T" >/dev/null 2>&1
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `blender` · danaco-id-0006 · plik `scripts/budzet-renderu.sh`
