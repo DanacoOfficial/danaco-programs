@@ -1,229 +1,168 @@
 ---
 name: blenderproc
-description: "BlenderProc 2.8 (własny Blender 4.2.1 LTS, Cycles CPU, bez GUI) — sceny i rendery produktowe sterowane z Pythona (import blenderproc as bproc): wiele ujęć w jednym przebiegu, mapy głębi, normalnych i segmentacji (dane syntetyczne), plus gotowa biblioteka scen mockupów `mockup` zbudowana na tym samym silniku (na razie wizytówka z folią i tłoczeniem). Sięgaj po ten skill do własnej sceny produktowej z kodu (packshot, seria renderów z różną grafiką, zestaw danych do uczenia), albo do gotowego mockupu z biblioteki — nie do renderu fizycznie/spektralnie precyzyjnego materiału bez sceny 3D (`python-mitsuba`) i nie do złożonych scen z dodatkami studyjnymi na głównym Blenderze (`blender-produkt`)."
+description: "BlenderProc 2.8 (własny Blender 4.2.1 LTS, Cycles na CPU, bez okna) — sceny i rendery produktowe sterowane skryptem Pythona: wiele ujęć w jednym przebiegu, mapy głębi, normalnych i segmentacji (dane syntetyczne w HDF5), a także biblioteka scen mockupów `mockup` na tym samym silniku. Sięgaj po ten skill, gdy zlecenie wymaga własnej sceny produktowej z kodu, packshotu, serii renderów z różną grafiką, kolorem lub ujęciem albo zbioru danych do uczenia modelu wizji, oraz gdy kolor marki ma zostać zachowany w renderze. Nie używaj go do pojedynczego renderu pliku blend (blender -b), do materiałów liczonych spektralnie (python-mitsuba) ani do scen z dodatkami studyjnymi na głównym Blenderze (blender-produkt)."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program blenderproc: GPL-3.0; Blender 4.2.1: GPL-2.0-or-later"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0011
+  program: blenderproc
+  dziedzina: 3d
+  plik: SKILL.md
+  wersja-programu: "2.8.0"
 ---
 
-# blenderproc — sceny z kodu, dane syntetyczne i mockupy (BlenderProc, Cycles CPU)
+# blenderproc — sceny z kodu, dane syntetyczne i render bez okna
 
-## 1. Co to jest i kiedy po to sięgać
+## 1. Do czego służy i kiedy po niego sięgnąć
 
-BlenderProc to biblioteka Pythona sterująca **własnym Blenderem 4.2.1 LTS** (niezależnym od głównego
-Blendera 5.2 w `3d/blender`). Powstała do generowania **danych syntetycznych** (wiele ujęć, losowanie
-sceny, mapy głębi/normalnych/segmentacji w HDF5), a na serwerze służy też jako silnik biblioteki
-mockupów `mockup`.
+`blenderproc` to biblioteka Pythona sterująca własnym Blenderem 4.2.1 LTS, niezależnym od głównego
+Blendera 5.2 w `bin`. Powstała do generowania danych syntetycznych (wiele ujęć, losowanie sceny, mapy
+głębi, normalnych i segmentacji w HDF5), a na serwerze jest też silnikiem biblioteki mockupów, programu
+`mockup`. Render liczy Cycles na CPU, bez okna graficznego. Polecenie `blenderproc` uruchamia skrypt tak,
+że Python działa wewnątrz środowiska Blendera.
+
+Sięgnij po `blenderproc`, gdy:
+
+- scena produktowa ma powstać z kodu: packshot, seria renderów tej samej sceny z różnymi grafikami,
+  kolorami lub ujęciami;
+- trzeba wytworzyć obrazy razem z maskami, głębią lub normalnymi do uczenia albo oceny modelu wizji;
+- liczy się powtarzalność: ta sama scena ma dać kolejne warianty w jednym przebiegu.
 
 | Zadanie | Wybór |
 |---|---|
-| mockup wizytówki z grafiką klienta, folią, tłoczeniem | `mockup wizytowka` (bez pisania kodu) |
-| seria renderów: ta sama scena, wiele grafik/kolorów/ujęć | `blenderproc run` — wszystko w jednym przebiegu |
-| obrazy + maski + głębia do uczenia/ewaluacji modelu wizji | `blenderproc run` + `enable_*_output` + HDF5 |
-| packshot z rigami światła, dodatkami, Blender 5.2 | `blender-produkt` |
-| materiał spektralnie, porównanie BRDF | `python-mitsuba` |
+| wizytówka z grafiką klienta, folią i tłoczeniem | `mockup wizytowka` (bez pisania kodu) |
+| seria renderów: ta sama scena, wiele grafik, kolorów lub ujęć | `blenderproc run`, wszystko w jednym przebiegu |
+| obrazy z maskami i głębią do uczenia modelu | `blenderproc run` z `enable_*_output` i zapisem HDF5 |
+| pojedynczy render istniejącego pliku `.blend` | `blender -b` |
+| packshot z rigami światła i dodatkami, Blender 5.2 | `blender-produkt` |
+| materiał liczony spektralnie, porównanie BRDF | `python-mitsuba` |
 
-## 2. Uruchamianie
+Powiązane programy: `mockup` (gotowa scena na tym silniku), `blender`, `deepbump` (mapy normalnych dla
+tłoczenia).
+
+## 2. Instalacja i ścieżki
+
+- Polecenie: `/danaco/programy/bin/blenderproc`. Wywołanie: `blenderproc run scena.py -- argumenty`.
+- Wersja: BlenderProc 2.8.0, Blender 4.2.1. Katalog Blendera używanego przez `blenderproc` jest tylko do
+  odczytu; `blenderproc pip install` wykonuje wyłącznie administrator.
+- Zasoby: `/danaco/programy/zasoby/` — sceny mockupów w `sceny-mockupow`, modele i tekstury w `3d`
+  (`ambientcg`, `gltf-sample-assets`, `polyhaven`, `kenney`).
+- Programy Danaco działają na danaco-nexus. Z innych serwerów używaj narzędzia `uruchom` serwera MCP
+  `danaco-programy`.
+
+## 3. Polecenia
 
 ```bash
 blenderproc run skrypt.py arg1 --opcja x     # w skrypcie sys.argv = ['skrypt.py', 'arg1', '--opcja', 'x']
-blenderproc quickstart                       # scena testowa → output/0.hdf5 (2,5 s; test silnika)
-blenderproc vis hdf5 plik.hdf5 --save KATALOG/   # podgląd: KATALOG/<idx>_colors.png
-blenderproc extract hdf5 plik.hdf5 --output_dir KATALOG   # wszystkie mapy do PNG (katalog musi istnieć)
-mockup                                       # lista scen (bez Blendera)
-mockup wizytowka --help                      # opcje sceny (bez Blendera)
+blenderproc quickstart                       # scena testowa, wynik w output/0.hdf5 (około 2,5 s)
+blenderproc vis hdf5 plik.hdf5 --save KATALOG/       # podgląd: KATALOG/<indeks>_colors.png
+blenderproc extract hdf5 plik.hdf5 --output_dir KATALOG   # wszystkie mapy do PNG, katalog musi istnieć
+mockup                                       # lista scen mockupów (bez Blendera)
+mockup wizytowka --help                      # opcje sceny wizytówki (bez Blendera)
 mockup wizytowka --front front.png -o wynik.png
 ```
-- Pierwszy wiersz skryptu **musi** być `import blenderproc as bproc`.
-- Wywołuj z `env -u DISPLAY` (współdzielony ekran `:99` bywa zawieszony).
-- Render: `nice -n 19 ionice -c3 timeout 900 …`, jeden ciężki proces naraz. Cycles bierze wszystkie
-  rdzenie; ogranicz: `bpy.context.scene.render.threads_mode='FIXED'; …threads=8`.
-- Katalog Blendera BlenderProc jest tylko do odczytu — `blenderproc pip install` tylko administrator.
-- `blenderproc debug` otwiera GUI — na serwerze bezużyteczne.
 
-Naprawa 02.10.2026: `blenderproc extract hdf5` padał na `np.string_` (NumPy 2 w środowisku
-`srodowisko/`); w `blenderproc/scripts/saveAsImg.py` zamienione na `np.bytes_` (kopia `.przed`
-w `weryfikacja-2026-10-01/kopie-programow/`). Teraz działa; katalog `--output_dir` utwórz wcześniej
-(`mkdir -p`), inaczej `FileNotFoundError`.
+Zasady wywołania `blenderproc`:
 
-## 3. Koszt czasu — jak go nie marnować (zmierzone 02.10.2026)
+- Pierwszy wiersz wykonywalny skryptu to `import blenderproc as bproc`.
+- Wywołuj z `env -u DISPLAY`: współdzielony ekran `:99` bywa zawieszony.
+- Ciężki render: `nice -n 19 ionice -c3 timeout 900 …`, jeden ciężki proces naraz. Cycles bierze
+  wszystkie rdzenie; w skrypcie ogranicz je przez `threads_mode = "FIXED"` i `threads = 8`.
+- Skrypt uruchamia się przez `blenderproc run`, nigdy zwykłym `python`.
+- `blenderproc debug` otwiera okno graficzne i na serwerze jest bezużyteczne.
 
-| Przypadek | Czas całkowity |
-|---|---|
-| `blenderproc --help`, `mockup`, `mockup X --help` | 0,002–0,07 s (bez Blendera) |
-| błąd argumentu w scenie (`argparse` przed `bproc.init()`) | ~1,4 s |
-| prosta scena, 1 ujęcie | 3,35 s (render 0,13 s — reszta to start Blendera) |
-| ta sama scena, **8 ujęć w jednym `render()`** | 4,32 s (render 0,83 s) |
-| `mockup wizytowka`, 64 próbki, 1600×1067 | ~6,2–7 s renderu + ~1,5 s startu |
-| `mockup wizytowka --probki 24 --szer 800 --wys 533` | ~1 s renderu |
+## 4. Najważniejsze zasady pracy
 
-Wniosek: **start Blendera (~3 s) dominuje** przy prostych scenach. Osiem wariantów w jednym przebiegu
-(lista póz kamery albo pętla w skrypcie) to 4,3 s; osiem osobnych wywołań — ok. 27 s. Serię wariantów
-zawsze rób w jednym skrypcie.
+1. **Wszystkie warianty w jednym przebiegu.** Start Blendera trwa około 3 s i dominuje przy prostych
+   scenach: osiem ujęć w jednym `render()` to 4,3 s, osiem osobnych wywołań to około 27 s.
+2. **Kolor marki wymaga jawnego ustawienia.** `bproc.init()` zostawia `Filmic`, który przesuwa kolory
+   (czerwień `#E30613` wychodzi jako `#C40814`). Gdy liczy się zgodność z księgą znaku, ustaw `Standard`
+   i dobierz ekspozycję według bieli papieru (zakres około `#D0`–`#E0`). Pełne tabele pomiarów:
+   `references/kolor-i-ekspozycja.md`.
+3. **Mapy głębi maskuj.** Tło w głębi ma wartość 1e10; przed normalizacją zastosuj maskę `depth < 1e9`.
+4. **Nowy zbiór danych — nowy katalog.** Zapis HDF5 z `append_to_existing_output=True` numeruje dalej także
+   między uruchomieniami.
+5. **Najpierw podgląd, potem finał.** Mała rozdzielczość i kilkanaście próbek wystarczają do ustawienia
+   kadru i koloru.
 
-## 4. Kolor: transformacja widoku (zmierzone 02.10.2026)
+## 5. Przepisy
 
-`bproc.init()` zostawia **Filmic** (Blender 4.2). Płaszczyzny emisyjne w kolorach marki:
+Sprawdzenie, że silnik działa i że da się obejrzeć wynik — scena testowa, podgląd i zapis map:
 
-| Kolor wejściowy | Filmic (domyślny) | Standard |
-|---|---|---|
-| #E30613 | #C40814 | #E30613 |
-| #0057B8 | #0061AF | #0057B8 |
-| #FFD100 | #CDBC00 | #FED100 |
-
-W mockupie wizytówki (czerwony blok #E30613 na białej karcie, `--blat jasny`, 64 próbki):
-
-| Ustawienie | Czerwień na karcie | Papier | Ocena |
-|---|---|---|---|
-| Filmic, ekspozycja 0 (domyślnie) | #F15561 | #F2F2F2 | kolor marki różowieje |
-| Filmic, −1 EV | #E13A44 | #E3E3E3 | nadal przesunięty ku różowi |
-| Standard, 0 EV | #FF4C57 | #FFFFFF | przepalony papier, tekst się rozmywa |
-| Standard, −2,5 EV | #D21E24 | #D8D8D9 | **odcień marki zachowany**, papier jasnoszary jak w realnym świetle |
-| Standard, −3 EV | #B4181D | #B9B9BA | za ciemno |
-
-Reguła: **gdy liczy się kolor marki — `Standard` i ekspozycja dobrana tak, by papier miał ok.
-#D0–#E0** (w scenie wizytówki −2,5 EV). Filmic zostaw dla ujęć nastrojowych, gdzie miękkie światła są
-ważniejsze od zgodności z księgą znaku. W skryptach własnych:
-```python
-bpy.context.scene.view_settings.view_transform = "Standard"
-bpy.context.scene.view_settings.exposure = -1.0      # dobierz pomiarem bieli
+```bash przepis
+env -u DISPLAY blenderproc quickstart
+test -s output/0.hdf5 && echo hdf5-utworzony
+env -u DISPLAY blenderproc vis hdf5 output/0.hdf5 --save podglad/
+test -s podglad/0_colors.png && echo podglad-utworzony
+# oczekiwane: hdf5-utworzony
+# oczekiwane: podglad-utworzony
 ```
 
-## 5. mockup wizytowka
+Biblioteka mockupów odpowiada bez uruchamiania Blendera:
 
-Scena: `/danaco/programy/zasoby/sceny-mockupow/sceny/wizytowka.py` (przykładowe wejścia w
-`przyklady/wizytowka/`: `front.png`, `tyl.png`, `folia.png`, `normal.png`).
-
-| Opcja | Znaczenie | Domyślnie |
-|---|---|---|
-| `--front` (wymagane) | grafika przodu, proporcje 85:55 (1700×1100 px = 508 ppi) | — |
-| `--tyl` | druga karta w kadrze (tył) | brak |
-| `--folia` | maska folii: biel = folia, czerń = papier, ten sam rozmiar co front | brak |
-| `--normal` | mapa normalnych tłoczenia (np. `deepbump`) — działa tylko pod folią, gdy jest maska | brak |
-| `--blat` | katalog z `zasoby/3d/ambientcg` albo `jasny`; **literówka = cichy płaski blat** | `Concrete025` |
-| `--kolor-folii` | `zloto`/`srebro`/`miedz`/`#RRGGBB` | `zloto` |
-| `--kat` | nachylenie kamery od pionu [°] | 35 |
-| `--szer`/`--wys` | rozdzielczość | 1600×1067 |
-| `--probki` | maks. próbek (adaptacyjnie, próg szumu 0,02) | 96 |
-| `--widok` | `Filmic`/`Standard`/`AgX` (dodane 02.10.2026) | Filmic |
-| `--ekspozycja` | korekta EV (dodane 02.10.2026) | 0 |
-
-Kopia sceny sprzed zmiany: `weryfikacja-2026-10-01/kopie-programow/sceny-mockupow-wizytowka.py.przed`.
-
-### Przygotowanie wejść — od tego zależy jakość
-- **Grafika przodu**: dokładnie 85:55, bez spadów i znaczników cięcia (to obraz po cięciu). PDF z drukarni
-  → `pdftoppm -r 508 -png` i przycięcie spadów (3 mm = 60 px przy 508 ppi z każdej strony).
-- **Rozdzielczość**: karta zajmuje w kadrze 1600 px ok. 980 px szerokości, więc 1700 px źródła daje
-  zapas ~1,7× (ostry tekst). Przy `--szer 3200` dawaj front 3400×2200.
-- **Maska folii**: czysta biel/czerń, ostre krawędzie, dokładnie spasowana z grafiką (eksport z tej
-  samej warstwy wektorowej). Szarości dają „półfolię” (mieszanie shaderów) — prawie zawsze niechciane.
-- **Tłoczenie**: `deepbump maska.png normal.png color_to_normals` z maski (nie z kolorowej grafiki —
-  wtedy tłoczy się każda zmiana koloru). Siła w scenie: 1,2.
-- **Folia na ciemnym tle karty** wygląda najlepiej; złota folia na białym papierze ma mały kontrast —
-  pokaż ją pod kątem (`--kat 45–55`), wtedy łapie odblask.
-
-### Przepisy
-```bash
-P=/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka
-# 1. szybki podgląd kompozycji (~1 s renderu)
-env -u DISPLAY mockup wizytowka --front front.png --probki 24 --szer 800 --wys 533 -o podglad.png
-# 2. wierny kolor marki
-env -u DISPLAY nice -n 19 mockup wizytowka --front front.png --widok Standard --ekspozycja -2.5 -o wierny.png
-# 3. pełny: tył, folia HEX, tłoczenie, blat drewniany
-env -u DISPLAY nice -n 19 mockup wizytowka --front $P/front.png --tyl $P/tyl.png --folia $P/folia.png \
-  --normal $P/normal.png --kolor-folii "#C9A227" --blat Wood049 -o pelny.png
-ls /danaco/programy/zasoby/3d/ambientcg | /usr/bin/grep -i wood    # sprawdź nazwę blatu przed użyciem
+```bash przepis
+mockup 2>&1 | grep -q wizytowka && echo scena-wizytowka-na-liscie
+mockup wizytowka --help 2>&1 | grep -q -- '--front' && echo opcja-front-opisana
+# oczekiwane: scena-wizytowka-na-liscie
+# oczekiwane: opcja-front-opisana
 ```
 
-### Kontrola wyniku
-- **Kolor**: pipeta na płaskim fragmencie bloku koloru i na papierze
-  (`magick wynik.png -format '%[hex:p{X,Y}]' info:`); stosunek kanałów koloru do papieru ≈ jak w źródle.
-- **Biel**: papier nie może mieć 255/255/255 na dużej powierzchni (przepalenie) — tekst na nim się rozmywa.
-- **Ostrość**: najmniejszy tekst z grafiki czytelny w 100% powiększenia; jeśli nie — większy front lub
-  większa rozdzielczość renderu.
-- **Blat**: płaski, jednolity blat zamiast tekstury = literówka w `--blat`.
-- **Szum**: oglądaj cienie i folię w powiększeniu; plamy → więcej `--probki`.
+Skrypt z wieloma ujęciami w jednym przebiegu — szkielet własnej sceny (opis w `references/wlasne-sceny.md`):
 
-## 6. Własna scena — przepisy
-
-**1. Szkielet z wieloma ujęciami i kolorem wiernym marce** (sprawdzone 02.10.2026)
-```python
-import blenderproc as bproc
-import bpy, numpy as np, math, sys, imageio
-bproc.init()
-sc = bpy.context.scene
-sc.view_settings.view_transform = "Standard"
-sc.render.threads_mode = "FIXED"; sc.render.threads = 8
-obj = bproc.object.create_primitive("CUBE", location=[0, 0, 1]); obj.set_cp("category_id", 1)
-podloga = bproc.object.create_primitive("PLANE", scale=[5, 5, 1]); podloga.set_cp("category_id", 0)
-sw = bproc.types.Light(); sw.set_type("AREA"); sw.set_location([-2, -2, 3]); sw.set_energy(300)
-bproc.camera.set_resolution(800, 800)
-for k in range(8):                                   # 8 ujęć dookoła — jeden render()
-    a = 2 * math.pi * k / 8
-    poz = np.array([4 * math.cos(a), 4 * math.sin(a), 2.5])
-    rot = bproc.camera.rotation_from_forward_vec(np.array([0, 0, 1]) - poz)
-    bproc.camera.add_camera_pose(bproc.math.build_transformation_mat(poz, rot))
-bproc.renderer.set_max_amount_of_samples(128)
-bproc.renderer.set_noise_threshold(0.01)             # adaptacyjnie: kończy wcześniej na gładkich płaszczyznach
-dane = bproc.renderer.render()
-for i, kl in enumerate(dane["colors"]):
-    imageio.imwrite(f"ujecie_{i:02d}.png", np.clip(kl, 0, 255).astype(np.uint8))
+```bash przepis
+env -u DISPLAY blenderproc run $SKILL_DIR/scripts/scena-osiem-ujec.py 4 320
+ls ujecie_*.png | wc -l
+# oczekiwane: 4
 ```
-Materiał: `bproc.material.create(...)` + `set_principled_shader_value("Base Color", [...])` albo węzły
-`bpy` wprost. Uwaga: w próbie `material.make_emissive(...)` na nowym materiale nie dał widocznej emisji —
-płaszczyzny emisyjne zbudowane węzłami `ShaderNodeEmission` działały.
 
-**2. Dane syntetyczne: kolor + głębia + normalne + segmentacja**
-```python
-bproc.renderer.enable_depth_output(activate_antialiasing=False)   # metry, float32
-bproc.renderer.enable_normals_output()
-bproc.renderer.enable_segmentation_output(map_by=["category_id"])  # wymaga set_cp("category_id", n) na obiektach
-dane = bproc.renderer.render()
-bproc.writer.write_hdf5("wyjscie/", dane)                           # 1 plik HDF5 na ujęcie
-```
-Sprawdzone: klucze `colors (H,W,3) uint8`, `depth (H,W) float32`, `normals (H,W,3) float32`,
-`category_id_segmaps`, `instance_attribute_maps`. **Tło w mapie głębi = 1e10** (nieskończoność) —
-maskuj przed normalizacją, inaczej podgląd jest czarny. `extract hdf5` do PNG normalizuje głębię do
-8 bitów — do obliczeń czytaj HDF5 (float), PNG tylko do podglądu.
-Do zbiorów COCO: `bproc.writer.write_coco_annotations(...)`; do BOP: `bproc.writer.write_bop(...)`.
+Dane syntetyczne i losowanie warunków mają przepisy w `references/dane-syntetyczne.md`, wizytówka z
+folią w `references/mockup-wizytowka.md`, a pomiar koloru po renderze w `references/kolor-i-ekspozycja.md`.
 
-**3. Losowanie (domain randomization) — schemat**
-```python
-for i in range(N):
-    bproc.utility.reset_keyframes()                       # czyści pozy kamery z poprzedniej iteracji
-    obj.set_location(np.random.uniform([-0.5, -0.5, 0.5], [0.5, 0.5, 1.5]))
-    obj.set_rotation_euler(np.random.uniform([0, 0, 0], [0, 0, 2 * np.pi]))
-    sw.set_energy(np.random.uniform(150, 600))
-    # … pozy kamery …
-    bproc.writer.write_hdf5("wyjscie/", bproc.renderer.render(), append_to_existing_output=True)
-```
-Sprawdzone 02.10.2026 (2 iteracje, 4 s). `append_to_existing_output=True` numeruje dalej także między
-kolejnymi uruchomieniami skryptu (drugi przebieg dopisał `2.hdf5`, `3.hdf5`) — nowy zbiór = nowy katalog.
-Losuj w granicach realnych warunków użycia (kąt, odległość, światło); zbyt szerokie losowanie daje
-dane, na których model uczy się nierealnych przypadków.
-
-## 7. Typowe błędy i pułapki
+## 6. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| kolory marki przesunięte (różowa czerwień, oliwkowy żółty) | domyślny Filmic | `view_transform="Standard"` + ekspozycja |
-| biały papier bez faktury, tekst „rozmyty” | przepalenie przy Standard | ujemna `--ekspozycja` |
-| płaski jasny blat zamiast drewna | literówka w `--blat` (bez błędu) | `ls zasoby/3d/ambientcg` |
-| `vis hdf5 --save x.jpg` „nie zapisał pliku” | `--save` tworzy **katalog**, w nim `0_colors.png` | szukaj w katalogu |
-| `extract hdf5` → `FileNotFoundError` | brak katalogu wyjściowego | `mkdir -p` przed |
-| bardzo długi czas serii | osobne wywołanie na wariant | jeden skrypt, wiele póz |
-| tłoczenie widoczne w całej karcie | mapa normalnych z kolorowej grafiki | normalne z maski |
+| kolory marki przesunięte | domyślny `Filmic` | `Standard` i ujemna ekspozycja |
+| biały papier bez faktury | przepalenie przy `Standard` | obniż `--ekspozycja` |
+| płaski jasny blat | literówka w `--blat`, bez błędu | sprawdź nazwę w `zasoby/3d/ambientcg` |
+| `vis hdf5 --save x.jpg` bez pliku | `--save` tworzy katalog | szukaj `KATALOG/0_colors.png` |
+| `extract hdf5` — `FileNotFoundError` | brak katalogu wyjściowego | `mkdir -p` przed wywołaniem |
 | czarny podgląd głębi | tło 1e10 | maska `depth < 1e9` |
+| długi czas serii | osobne wywołanie na wariant | jeden skrypt, wiele póz |
 
-## 8. Łączenie z innymi programami
+Pełna tablica objawów i pomiary czasów: `references/czas-i-pulapki.md`. Przy pracy w Blenderze
+pamiętaj, że `blenderproc` używa Blendera 4.2.1, więc API różni się od głównego `blender` 5.2; kod z
+jednego nie przenosi się bez sprawdzenia do drugiego.
 
-- Grafika wizytówki: `scribus`/`python-druk` (PDF) → `pdftoppm -r 508` → front PNG; maska folii z tej
-  samej warstwy → `deepbump` (skill `narzedzia-koloru-i-tekstur`) → `--normal`.
-- Po renderze: `oxipng`/`magick` (kompresja), `ssimulacra2` (porównanie wariantów), skill
-  `jakosc-obrazu-metryki`.
-- Modele do własnych scen: `zasoby/3d/gltf-sample-assets`, `polyhaven`, `kenney` (`bproc.loader.load_obj`,
-  `bproc.loader.load_blend`; glTF przez `bpy.ops.import_scene.gltf`).
-- Tekstury: `zasoby/3d/ambientcg` (CC0) — `bproc.loader.load_ccmaterials` lub węzły jak w `wizytowka.py`.
+## 7. Weryfikacja wyniku
 
-## 9. Licencje
+- Pliki wynikowe istnieją i nie są puste (`test -s`); liczba ujęć zgadza się z oczekiwaną.
+- Dla koloru marki: pipeta `magick wynik.png -format '%[hex:p{X,Y}]' info:` na płaskim bloku koloru i na
+  papierze; papier nie może mieć 255/255/255 na dużej powierzchni.
+- Dla danych syntetycznych: klucze `colors`, `depth`, `normals`, `category_id_segmaps` w pliku HDF5 i
+  zakres głębi po zamaskowaniu tła.
+- Dla mockupu: ostrość najmniejszego tekstu w powiększeniu 100%, tekstura blatu zamiast płaskiej plamy,
+  brak plam szumu na folii.
 
-BlenderProc: GPL-3.0; Blender 4.2.1: GPL-2.0-or-later — dotyczy kodu, nie renderów. Sceny `mockup`:
-własność Danaco. ambientCG, Poly Haven: CC0. Grafika klienta pozostaje jego własnością; mockup do
-prezentacji klientowi — bez ograniczeń.
+## 8. Licencja programu
+
+BlenderProc: GPL-3.0. Blender 4.2.1: GPL-2.0-or-later. Licencje dotyczą kodu, nie wyrenderowanych
+obrazów. Sceny `mockup` są własnością Danaco. Tekstury ambientCG i modele Poly Haven: CC0. Grafika
+klienta pozostaje jego własnością; mockup do prezentacji klientowi nie ma ograniczeń.
+
+## 9. Pliki paczki
+
+- `references/mockup-wizytowka.md` — sięgnij po niego przy wizytówce z folią i tłoczeniem: opcje sceny, wejścia, przepisy i kontrola wyniku.
+- `references/kolor-i-ekspozycja.md` — sięgnij po niego, gdy render ma zachować kolor marki: tabele pomiarów i reguła doboru ekspozycji.
+- `references/wlasne-sceny.md` — sięgnij po niego przy budowie własnej sceny ze skryptu: szkielet, materiały, modele i tekstury, seria wariantów.
+- `references/dane-syntetyczne.md` — sięgnij po niego, gdy potrzebne są głębia, normalne, segmentacja, HDF5, losowanie warunków lub eksport PNG.
+- `references/czas-i-pulapki.md` — sięgnij po niego przed dłuższą serią renderów albo gdy wynik odbiega od zamierzonego: pomiary czasu i tablica napraw.
+- `scripts/scena-osiem-ujec.py` — wywołaj go, gdy potrzebny jest szkielet sceny z wieloma ujęciami w jednym przebiegu.
+- `scripts/dane-syntetyczne.py` — wywołaj go, gdy potrzebny jest zestaw map (kolor, głębia, normalne, segmentacja) zapisany do HDF5.
+- `scripts/losowanie-sceny.py` — wywołaj go, gdy scena ma zmieniać położenie, obrót i światło między ujęciami.
+- `scripts/wejscia-wizytowki.sh` — wywołaj go, gdy trzeba szybko przygotować front, tył i maskę folii do próby sceny wizytówki.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `blenderproc` · danaco-id-0011 · plik `SKILL.md`
