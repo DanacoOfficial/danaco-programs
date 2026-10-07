@@ -305,7 +305,7 @@
       "proba": "joern-parse --list-languages >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "joern",
+      "skill": "joern-parse",
       "krotki_opis": "Buduje z kodu źródłowego graf własności kodu CPG dla konsoli joern.",
       "opis_szczegolowy": "Do czego: joern-parse (Joern 4.0.640, JDK 21): buduje z kodu źródłowego graf własności kodu CPG (plik cpg.bin) dla konsoli joern; frontendy C/C++, Java, Kotlin, JS/TS, Python, Go, PHP, C#, Ruby, Swift, Rust, LLVM i binariów przez Ghidrę (--list-languages).\nKiedy używać: graf kodu CPG przed zapytaniami w joern; jednorazowa analiza dużego repozytorium, potem wiele zapytań; wymuszenie frontendu języka (--language pythonsrc).\nKiedy nie używać: Szybki skan wzorcami: semgrep.\nWywołanie (przykład): joern-parse src/ --language pythonsrc -o cpg.bin\nTest działania: `joern-parse --list-languages >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Duże repozytoria: tylko potrzebne katalogi; czas i RAM rosną szybko.\n- Wybór frontendu po rozszerzeniach — przy mieszanych projektach podaj `--language`.\nPowiązane programy: joern, joern-scan.\nPełna instrukcja: skill „joern” — /danaco/programy/katalog/skille/joern/SKILL.md."
     },
