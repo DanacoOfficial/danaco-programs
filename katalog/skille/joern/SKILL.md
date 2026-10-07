@@ -1,78 +1,124 @@
 ---
 name: joern
-description: "Joern — konsola zapytań o graf własności kodu (Code Property Graph) i skaner podatności joern-scan dla C/C++, Java, JavaScript, Python, Go, PHP, C#, Kotlin, Ruby, Swift. Sięgaj po ten skill przy „sprawdź podatności w tym kodzie źródłowym wieloma językami naraz”, „prześledź przepływ danych od wejścia użytkownika do niebezpiecznej funkcji”, „własne zapytanie o strukturę/wywołania w dużej bazie kodu”, „uruchom Joern jako serwer REST do zapytań programowych”. Nie kompiluje kodu — buduje graf ze źródła (albo bajtkodu dla niektórych frontendów) i odpowiada na zapytania w języku Scala (CPGQL)."
+description: "joern: konsola Scala (CPGQL) do zapytań o graf własności kodu (Code Property Graph, CPG) zbudowany przez joern-parse, wersja 4.0.640. Własne analizy przepływu danych od źródeł do ujść w C/C++, Java, JS/TS, Python, Go, PHP, C#, tryb skryptu joern --script i serwer REST. Sięgaj po ten skill przy zleceniach: własne zapytanie o przepływ danych w kodzie (taint), kto wywołuje niebezpieczną funkcję (strcpy, eval, exec), prześledź dane od wejścia użytkownika do niebezpiecznego miejsca, skrypt analizy grafu CPG w Scali, Joern jako serwer zapytań. Gotowe reguły bez pisania zapytań to joern-scan albo semgrep."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program joern: Apache-2.0"
+compatibility: "danaco-nexus: uruchamianie po nazwie joern; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0066
+  program: joern
+  dziedzina: bezpieczenstwo
+  plik: SKILL.md
+  wersja-programu: "4.0.640"
 ---
 
-# joern — graf własności kodu i skaner podatności
+# joern — graf własności kodu i własne zapytania CPGQL
 
-## 1. Do czego służy i kiedy sięgać
+Polecenie `joern` to konsola analizy kodu oparta na grafie własności kodu (Code Property
+Graph, CPG). Graf łączy drzewo składniowe (AST), graf przepływu sterowania, graf zależności
+danych i graf wywołań w jedną strukturę. Zapytania pisze się w języku CPGQL, czyli w DSL
+zbudowanym na Scali. Najcenniejsze możliwości `joern` to własne zapytania o przepływ danych
+(taint): skąd niekontrolowane wejście dociera do niebezpiecznej funkcji i którędy.
 
-Joern to **konsola analizy kodu oparta na grafie własności kodu** (Code Property Graph, CPG) —
-łączy AST, graf przepływu sterowania, graf zależności danych i graf wywołań w jedną strukturę,
-po której można zadawać dowolne zapytania w języku **CPGQL** (Scala-podobne DSL). `joern-scan` to
-gotowy, automatyczny tryb — buduje CPG i od razu skanuje go **58 wbudowanymi regułami**
-podatności bez pisania własnych zapytań.
+Graf budują `joern-parse` (osobny krok, plik `cpg.bin`) albo sam `joern` poleceniem `importCode`.
+Gotowe reguły podatności bez pisania zapytań uruchamia `joern-scan`.
 
-**Mocne strony potwierdzone testem:**
-- **Analiza przepływu danych (taint tracking) działa i daje precyzyjną ścieżkę**: zapytanie
-  `reachableByFlows` od `argv` (wejście z linii poleceń) do argumentu `strcpy` zwróciło dokładną
-  ścieżkę propagacji: `char **argv -> argv[1] -> char *wejscie -> wejscie` — nie tylko „tak/nie",
-  ale **każdy krok** pośredni.
-- **10 języków źródłowych potwierdzonych** w `--list-languages` (m.in. `c`, `java`, `javascript`,
-  `python`, `kotlin`, `csharp`, `golang`, `php`, `rubysrc`, `swiftsrc`) — ten sam silnik zapytań
-  CPGQL działa niezależnie od języka źródłowego analizowanego kodu.
-- **Tryb serwera REST w pełni potwierdzony end-to-end**: `POST /query` (zapytanie asynchroniczne,
-  zwraca `uuid`) → `GET /result/<uuid>` (wynik) — zweryfikowane zapytaniem `1+1`, wynik zawiera
-  `val res0: Int = 2` w polu `stdout` odpowiedzi.
-- `joern-scan --names <wzorzec>` pozwala **precyzyjnie wycelować** w jedną, konkretną regułę
-  (potwierdzone: `--names call-to-strcpy` znalazło dokładnie użycie `strcpy`, którego **domyślny,
-  niefiltrowany skan pominął** — patrz pułapka w sekcji 5).
+Ten plik jest rdzeniem paczki: mówi, kiedy użyć `joern`, jak go uruchamiać nieinteraktywnie, jakie
+zapytania zostały sprawdzone, gdzie leżą pułapki i gdzie szukać szczegółów. Pliki tematyczne,
+skrypty i dane przykładowe są wymienione w sekcji „Pliki paczki” na końcu.
 
-**Kiedy NIE używać i czym zastąpić:**
-- Szybki, gotowy skan Java/Kotlin bez pisania zapytań i bez narzutu budowy pełnego CPG →
-  `spotbugs`/`findsecbugs`/`pmd` (skill `analiza-statyczna-java-kotlin`) — prostsze, szybsze na
-  bajtkodzie/źródle Java, mniejszy próg wejścia niż nauka CPGQL.
-- Głębsza analiza null/pamięć/wątki z interpretacją abstrakcyjną wartości → `infer` (osobny skill)
-  — inny silnik, inne kategorie błędów, nie realizuje analizy przepływu danych między dowolnymi
-  punktami kodu tak elastycznie jak CPGQL.
-- Jednorazowe polecenie bez potrzeby własnych zapytań → `joern-scan` (bez pisania `.sc`) wystarczy;
-  `joern` (pełna konsola) dopiero gdy potrzebne własne, niestandardowe zapytanie.
+## 1. Do czego służy `joern`
 
-## 2. Uruchamianie na serwerze Nexusa
+- Własne zapytanie o przepływ danych w kodzie (taint tracking) z pełną ścieżką propagacji.
+- Ustalenie, kto wywołuje niebezpieczną funkcję (`strcpy`, `eval`, `exec`).
+- Skrypt analizy grafu CPG w Scali, uruchamiany w automatyzacji (`joern --script`).
+- Joern jako serwer REST do zapytań programowych z potoku CI.
+- Przegląd struktury nieznanego kodu: metody, wywołania, literały, identyfikatory.
 
-```
-$ joern-scan --help
-Version: `4.0.640`
-```
+Mocne strony potwierdzone na serwerze:
 
-Narzędzie JVM (Scala 3, `/danaco/programy/bezpieczenstwo/joern/`), praca lokalna i bezokienna.
-**Krytyczna pułapka startowa:** samo `joern` (bez `--script`) uruchamia **interaktywną powłokę**
-i **zawiesza** nieinteraktywny skrypt/potok w oczekiwaniu na wejście — zawsze używaj `--script
-plik.sc` (wykonanie i wyjście) albo jawnie przekieruj `< /dev/null`, żeby nie zablokować
-automatyzacji (potwierdzone bezpośrednim testem: bare `joern --version` samo w sobie zawiesiło cały
-skrypt powłoki, bo `--version` nie jest opcją i program wszedł w tryb interaktywny czekając na
-wejście).
+- Zapytanie `reachableByFlows` od `argv` do drugiego argumentu `strcpy` zwróciło dokładną
+  ścieżkę: `char **argv -> argv[1] -> char *wejscie -> wejscie`, czyli każdy krok pośredni.
+- Ten sam silnik CPGQL działa niezależnie od języka analizowanego kodu.
+- Tryb serwera REST działa w pełnym cyklu: `POST /query` zwraca `uuid`, a `GET /result/<uuid>`
+  zwraca wynik.
+- Pierwsze zapytanie można zbudować z kilku operatorów (sekcja 6), bez nauki całej dokumentacji.
 
-## 3. Przegląd opcji
+## 2. Kiedy inny program zamiast `joern`
 
-| Element | Znaczenie |
+| Zadanie | Program | Dlaczego |
+|---|---|---|
+| Gotowe reguły podatności bez pisania zapytań | `joern-scan` | skan na tym samym grafie |
+| Budowa grafu CPG jako osobny krok | `joern-parse` | plik `cpg.bin` do dalszego użycia |
+| Szeroki skan SAST wzorcami | `semgrep`, `codeql` | więcej reguł |
+| Szybki skan Java i Kotlin | `spotbugs`, `findsecbugs`, `pmd` | prostsze i lepiej pokrywają Javę |
+| Analiza null, pamięci i wątków | `infer` | inny silnik i inne kategorie błędów |
+
+Wybierz `joern`, gdy gotowe reguły nie pokrywają wzorca, który cię interesuje, i trzeba napisać
+własne zapytanie.
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Rzecz | Wartość |
 |---|---|
-| `joern --script plik.sc` | wykonanie skryptu CPGQL i wyjście (przepisy 6-7) |
-| `joern-scan --language <j> <katalog>` | build CPG + skan domyślnym zestawem reguł (przepis 3) |
-| `joern-scan --names <wzorzec>` | ogranicz skan do reguł pasujących nazwą (przepis 4) |
-| `joern-scan --tags <wzorzec>` | ogranicz skan do reguł z danym tagiem (przepis 5) |
-| `joern-scan --list-languages` | lista obsługiwanych języków źródłowych (przepis 2) |
-| `joern-scan --list-query-names` | lista wszystkich 58 dostępnych reguł skanera (przepis 8) |
-| `joern --server --server-host H --server-port P` | tryb REST (przepis 9) |
-| `importCode("katalog")` (w skrypcie `.sc`) | zbudowanie CPG wewnątrz sesji/skryptu |
-| `cpg.method`, `cpg.call`, `.reachableByFlows(...)` | podstawowe operatory CPGQL (przepisy 6-7) |
+| Polecenie | `joern`, plik `/danaco/programy/bin/joern` |
+| Katalog programu | `/danaco/programy/bezpieczenstwo/joern/` |
+| Wersja | 4.0.640 |
+| Środowisko | JVM (JDK 21), Scala 3 |
+| Dział | bezpieczeństwo |
+| Wywołanie | `joern-parse src/ -o cpg.bin && joern --script zapytanie.sc --param cpgFile=cpg.bin` |
+| Sprawdzenie działania | `joern --help < /dev/null` |
+| Powiązane | `joern-parse`, `joern-scan`, `codeql` |
+| Serwer | tylko danaco-nexus |
 
-## 4. Przepisy krok po kroku (przetestowane na serwerze)
+Pliki wynikowe (`cpg.bin`, katalog `workspace/`) zapisuj w katalogu projektu albo w `$TMPDIR`.
+Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
 
-Testy w `joern/proby/`. Plik testowy `podatny.c`:
+## 4. Najważniejsza pułapka: tryb interaktywny
+
+Polecenie `joern` bez `--script` uruchamia interaktywną powłokę i czeka na wejście. W skrypcie
+lub potoku zawiesza to cały proces. Potwierdzone: `joern --version` nie jest opcją programu, więc
+wchodzi w powłokę i zawiesza skrypt powłoki.
+
+Zasady dla automatyzacji:
+
+1. Zawsze `joern --script plik.sc < /dev/null`.
+2. Do sprawdzenia, że polecenie działa: `joern --help < /dev/null`.
+3. Wersję odczytaj z pierwszego wiersza `joern-scan --help` (`Version: 4.0.640`).
+4. Do pracy interaktywnej człowieka służy `joern --for-input-path katalog`; w agencie tego nie
+   używaj.
+
+## 5. Opcje i wywołania
+
+| Wywołanie | Znaczenie |
+|---|---|
+| `joern --script plik.sc` | wykonanie skryptu CPGQL i wyjście |
+| `joern --script plik.sc --param cpgFile=cpg.bin` | skrypt z parametrem; wywołanie z rejestru programów |
+| `joern --server --server-host H --server-port P` | tryb REST |
+| `joern --for-input-path katalog` | sesja interaktywna na danym katalogu (człowiek) |
+| `joern --help` | pomoc |
+| `importCode("katalog")` w skrypcie | zbudowanie CPG wewnątrz skryptu |
+| `cpg.method`, `cpg.call`, `.reachableByFlows(...)` | podstawowe operatory CPGQL |
+
+Katalog roboczy `workspace/` powstaje w katalogu uruchomienia (sekcja 8).
+
+## 6. Podstawy CPGQL
+
+Zapytanie ma pięć etapów: start, filtr, nawigacja, przepływ, materializacja.
+
+| Etap | Przykłady |
+|---|---|
+| Punkt startowy | `cpg.method`, `cpg.call`, `cpg.literal`, `cpg.identifier`, `cpg.parameter` |
+| Filtr | `.name("strcpy")`, `.code("...")` |
+| Nawigacja | `.caller`, `.callee`, `.parameter`, `.argument(2)`, `.ast`, `.isIdentifier` |
+| Przepływ | `.reachableByFlows(zrodlo)` |
+| Materializacja | `.l`, `.size`, `.name`, `.code`, `.distinct` |
+
+Bez `.l` na końcu zapytanie jest leniwym opisem grafu, który niczego nie wypisze. Pełny katalog
+operatorów i uwagi: `references/cpgql-operatory.md`.
+
+### 6.1. Plik przykładowy `assets/podatny.c`
+
 ```c
-#include <string.h>
-#include <stdlib.h>
 void kopiuj(char *wejscie) {
     char bufor[16];
     strcpy(bufor, wejscie);
@@ -86,263 +132,323 @@ int main(int argc, char **argv) {
 }
 ```
 
-### Przepis 1 — wersja i pułapka trybu interaktywnego
+Plik zawiera przepełnienie bufora (`strcpy` z niekontrolowanego `argv[1]` do `bufor[16]`), podwójne
+`free` i `malloc` bez sprawdzenia wyniku. Na nim sprawdzono wszystkie przepisy.
 
-```
-$ joern --version
-Warning: Unknown option --version
-[program wchodzi w interaktywna powloke i zawiesza sie bez < /dev/null]
-```
-**Potwierdzona testem pułapka:** `joern` nie ma flagi `--version` — próba jej użycia w skrypcie
-nieinteraktywnym **zawiesza cały proces** (wchodzi w REPL czekający na komendy). Wersję sprawdzaj
-przez `joern-scan --help` (wypisuje `Version: ...` na starcie) albo zawsze dołączaj `< /dev/null`
-przy jakimkolwiek wywołaniu `joern`/`joern-scan` w skrypcie automatyzującym.
+### 6.2. Typowe pytania i operatory
 
-### Przepis 2 — lista obsługiwanych języków źródłowych
+| Pytanie | Operatory | Wynik na `podatny.c` |
+|---|---|---|
+| Jakie metody są w kodzie? | `cpg.method.name.l` | `kopiuj`, `main`, operatory wewnętrzne |
+| Gdzie wywołano `strcpy`? | `cpg.call.name("strcpy").l` | `strcpy(bufor, wejscie)` |
+| Kto wywołuje `kopiuj`? | `cpg.method.name("kopiuj").caller.name.l` | `main` |
+| Jakie stałe są w kodzie? | `cpg.literal.code.l` | `16`, `1`, `1`, `10`, `0` |
+| Jakie parametry ma `kopiuj`? | `cpg.method.name("kopiuj").parameter.name.l` | `wejscie` |
+| Jakich zmiennych używa `main`? | `cpg.method.name("main").ast.isIdentifier.name.l.distinct` | `argc`, `argv`, `p` |
+| Czy `argv` dochodzi do `strcpy`? | `.reachableByFlows(...)` | jedna ścieżka, cztery kroki |
 
-```
-$ joern-scan --list-languages
-Available languages (case insensitive):
-- swiftsrc
-- csharpsrc
-- golang
-- csharp
-- java
-- pythonsrc
-- php
-- rubysrc
-- c
-- kotlin
-- javascript
-- python
-- rust
-- jssrc
-- abap
-- ghidra
-- llvm
-- newc
-```
-**Wynik potwierdzony testem:** 18 wpisów językowych (niektóre to warianty tego samego języka z
-różnym frontendem, np. `python`/`pythonsrc`, `csharp`/`csharpsrc`) — realnie szeroki zasięg jednym
-narzędziem, choć jak pokazuje przepis 10, **głębokość pokrycia regułami różni się** między
-językami.
+Lista `cpg.method.name.l` zawiera także operatory wewnętrzne, takie jak
+`<operator>.assignment`, bo CPG reprezentuje wbudowane operacje języka jako wywołania.
 
-### Przepis 3 — `joern-scan`: domyślny skan bez filtrów
+Dobrą praktyką jest zaczynanie od zapytań z tej tabeli na własnym kodzie: sprawdzają, czy graf
+zbudowano poprawnie (czy funkcje, które znasz, w nim są), zanim zaufasz wynikowi zapytania o przepływ.
 
-```
-$ joern-scan --language c kod_c
-Result: 3.0 : Unchecked read/recv/malloc: podatny.c:11:main
-Run `joern --for-input-path kod_c` to explore interactively
-```
-**Wynik potwierdzony testem:** zbudowanie CPG (widoczne kroki `[INFO] Start of pass...`) i
-automatyczny skan wszystkimi domyślnymi regułami znalazł **jedno** rzeczywiste zgłoszenie —
-niesprawdzony wynik `malloc` użyty bez kontroli `NULL` w linii 11 (`char *p = malloc(10);` bez
-`if (p != NULL)`). Wynik podaje wagę (`3.0`), krótki opis i dokładną lokalizację `plik:linia:funkcja`.
+## 7. Skrypty paczki
 
-### Przepis 4 — `joern-scan --names`: precyzyjne wycelowanie w jedną regułę
+Wszystkie skrypty zakładają, że kod do analizy leży w katalogu `kod_c` w katalogu bieżącym.
 
-```
-$ joern-scan --language c --names call-to-strcpy kod_c
-Result: 4.0 : Dangerous functions `strcpy` or `strncpy` used: podatny.c:5:kopiuj
-```
-**Wynik potwierdzony testem, ważne zestawienie z przepisem 3:** ten sam plik `podatny.c` ma
-**realny** błąd przepełnienia bufora przez `strcpy(bufor, wejscie)` (linia 5, `bufor[16]` a
-`wejscie` niekontrolowane) — ale **domyślny, niefiltrowany** skan z przepisu 3 **tego nie
-zgłosił**! Dopiero jawne `--names call-to-strcpy` znalazło ten problem (waga `4.0`, wyższa niż
-malloc). Zobacz pułapkę w sekcji 5 — nie polegaj wyłącznie na domyślnym, niefiltrowanym skanie.
-
-### Przepis 5 — `joern-scan --tags`: filtrowanie po tagu
-
-```
-$ joern-scan --language c --tags default kod_c
-Result: 3.0 : Unchecked read/recv/malloc: podatny.c:11:main
-```
-**Wynik potwierdzony testem:** `--tags default` dało **identyczny** wynik co brak filtra (przepis
-3) — sugeruje, że domyślny (niefiltrowany) zestaw uruchamianych reguł faktycznie odpowiada tagowi
-`default`, nie **wszystkim** 58 zarejestrowanym regułom naraz (stąd rozbieżność z przepisem 4,
-gdzie `call-to-strcpy` musiało zostać wywołane jawnie, bo nie należy do zestawu `default`).
-
-### Przepis 6 — `joern --script`: podstawowe zapytanie CPGQL (lista metod i wywołań)
-
-```scala
-importCode("kod_c")
-println("METODY:")
-cpg.method.name.l.foreach(println)
-println("WYWOLANIA_STRCPY:")
-cpg.call.name("strcpy").l.foreach(c => println(c.code))
-```
-```
-$ joern --script skrypt_metody.sc < /dev/null
-METODY:
-kopiuj
-main
-<operator>.assignment
-strcpy
-malloc
-free
-...
-WYWOLANIA_STRCPY:
-strcpy(bufor, wejscie)
-```
-**Wynik potwierdzony testem:** `cpg.method.name.l` zwraca listę **wszystkich** metod **oraz**
-operatorów wewnętrznych CPG (`<operator>.assignment`, `<operator>.alloc` itd. — reprezentacje
-wbudowanych operacji języka jako „wywołania" w grafie); `cpg.call.name("strcpy")` filtruje
-precyzyjnie po nazwie wywoływanej funkcji, `.code` zwraca oryginalny fragment kodu źródłowego.
-
-### Przepis 7 — analiza przepływu danych (taint tracking): od `argv` do `strcpy`
-
-```scala
-importCode("kod_c")
-val zrodlo = cpg.method.name("main").parameter.name("argv")
-val cel = cpg.call.name("strcpy").argument(2)
-val sciezki = cel.reachableByFlows(zrodlo).l
-println("LICZBA_SCIEZEK: " + sciezki.size)
-sciezki.foreach(p => println(p.elements.map(_.code).mkString(" -> ")))
-```
-```
-LICZBA_SCIEZEK: 1
-char **argv -> argv[1] -> char *wejscie -> wejscie
-```
-**Wynik potwierdzony testem — flagowa funkcja Joerna działająca poprawnie:** `reachableByFlows`
-znalazło **dokładnie jedną** ścieżkę propagacji danych z niekontrolowanego wejścia programu
-(`argv`, parametr `main`) przez wywołanie `kopiuj(argv[1])` aż do drugiego argumentu `strcpy`
-wewnątrz `kopiuj` — z **każdym krokiem pośrednim** wypisanym po kolei. To jest dokładnie ten sam
-błąd, który reguła gotowa (`call-to-strcpy`, przepis 4) wykrywa wzorcem — tu wykryty **własnym,
-niestandardowym** zapytaniem śledzącym rzeczywisty przepływ danych, nie tylko obecność wywołania.
-
-### Przepis 8 — `joern-scan --list-query-names`: pełna lista 58 reguł
-
-```
-$ joern-scan --list-query-names
-Spring-Expression-Language-Injection
-broadcast-to-file-write
-call-to-exec
-call-to-gets
-call-to-scanf
-call-to-strcat
-call-to-strcpy
-constant-array-access-no-check
-external-storage-to-dex-classloader
-file-operation-race
-format-controlled-printf
-...
-```
-**Wynik potwierdzony testem:** 58 reguł łącznie, wyraźnie zdominowane wzorcami **C/C++**
-(`call-to-strcpy`, `call-to-gets`, `format-controlled-printf`) i kilkoma **Android-specyficznymi**
-(`external-storage-to-dex-classloader`) oraz **jedną Spring/Java** (`Spring-Expression-Language-
-Injection`) — realny rozkład pokazuje, że biblioteka reguł nie jest równomiernie rozłożona między
-wszystkimie 18 językami z przepisu 2 (potwierdzone bezpośrednio w przepisie 10).
-
-### Przepis 9 — tryb serwera REST: pełny cykl zapytanie → wynik
-
-```
-$ joern --server --server-host 127.0.0.1 --server-port 8382 < /dev/null &
-$ curl -X POST http://127.0.0.1:8382/query -d '{"query": "1+1"}'
-{"success":true,"uuid":"66495c03-..."}
-$ curl http://127.0.0.1:8382/result/66495c03-...
-{"success":true,"uuid":"...","stdout":"...val res0: Int = 2\n"}
-```
-**Wynik potwierdzony testem, pełny cykl end-to-end:** API jest **asynchroniczne** — `POST /query`
-zwraca natychmiast tylko `uuid` (nie wynik), trzeba **osobno** odpytać `GET /result/<uuid>`, żeby
-dostać rzeczywisty wynik (tu: `val res0: Int = 2`, poprawne obliczenie `1+1`). Bare `GET /query`
-(bez POST) zwraca kod HTTP `405` (Method Not Allowed) — potwierdzone. Przydatne do integracji
-Joerna jako usługi zapytań w potoku CI zamiast uruchamiania nowego procesu JVM na każde zapytanie.
-
-### Przepis 10 — potwierdzona, ważna pułapka: pokrycie regułami skanera jest nierówne między językami
-
-```
-$ joern-scan --language java kod_java
-[...]
-0 + 0 changes committed from 1 parts.
-```
-Plik testowy Java z analogicznym, realnym błędem SQL injection (`Statement.executeQuery` z
-konkatenacją niekontrolowanego wejścia — dokładnie ten sam wzorzec, który `spotbugs`/`findsecbugs`
-w skillu `analiza-statyczna-java-kotlin` wykrywają bezbłędnie) dał **zero** zgłoszeń z domyślnego
-`joern-scan`. **Potwierdzona pułapka:** lista 58 reguł (przepis 8) jest zdominowana wzorcami C/C++
-i nie zawiera ogólnej reguły JDBC SQL injection dla Javy (jedyna reguła Java/Spring to
-`Spring-Expression-Language-Injection`, dotycząca innego mechanizmu) — **obsługa języka** (budowa
-CPG, przepis 2) **nie oznacza automatycznie porównywalnego pokrycia regułami skanera** w tym
-języku. Dla Javy realnym rozwiązaniem pozostają `spotbugs`/`findsecbugs` (inny skill) albo własne
-zapytanie CPGQL (przepis 7) napisane pod konkretny wzorzec.
-
-### Przepis 11 — nazewnictwo katalogu roboczego (`workspace/`)
-
-Każde `importCode`/`joern-scan` tworzy podkatalog `workspace/<nazwa-projektu>/` z zapisanym CPG
-(`cpg.bin.tmp`) w katalogu, z którego uruchomiono polecenie — potwierdzone bezpośrednio: powtórne
-uruchomienie na tym samym katalogu źródłowym **bez** wcześniejszego usunięcia `workspace/`
-korzysta z **już zapisanego** CPG (widoczne `Loading base CPG from: .../workspace/kod_c/
-cpg.bin.tmp`, `Creating working copy of CPG to be safe`) zamiast budować go od nowa — realna
-oszczędność czasu przy wielokrotnych zapytaniach do tego samego kodu, ale oznacza też, że zmiany w
-plikach źródłowych **nie zostaną automatycznie uwzględnione** bez `rm -rf workspace` albo flagi
-`--overwrite`.
-
-### Przepis 12 — `--overwrite`: wymuszenie ponownej budowy CPG po zmianie źródła
-
-Skoro (przepis 11) `workspace/` cache'uje CPG między uruchomieniami, `joern-scan --overwrite
---language c kod_c` (flaga potwierdzona w `--help`, wymusza przebudowę) jest właściwym sposobem
-ponownego skanowania po edycji plików źródłowych — bez tego kolejne uruchomienia na zmienionym
-kodzie mogłyby cicho analizować **starą**, zapisaną wersję CPG zamiast aktualnego stanu plików.
-
-## 5. Jakość, wydajność, limity, typowe błędy
-
-- **Potwierdzona, kluczowa pułapka: domyślny (niefiltrowany) `joern-scan` NIE uruchamia wszystkich
-  58 reguł** (przepisy 3-5, 8) — znaleziono realny, poważny błąd (`strcpy`, waga 4.0) **pominięty**
-  przez domyślny skan, wykryty dopiero `--names call-to-strcpy` jawnie. **Nie polegaj na samym
-  `joern-scan bez flag` jako pełnym skanie** — dla krytycznych wzorców (przepis 8 daje pełną listę
-  nazw) uruchom też jawnie `--names`/własne zapytanie CPGQL.
-- **Pokrycie regułami skanera jest nierówne między językami** (przepis 10) — obsługa budowy CPG
-  dla danego języka (przepis 2) nie gwarantuje porównywalnej liczby/jakości reguł bezpieczeństwa
-  dla tego języka; sprawdź `--list-query-names` pod kątem realnie istotnych wzorców przed
-  poleganiem na samym `joern-scan` dla języka innego niż C/C++.
-- **Bare `joern` bez `--script`/`< /dev/null` zawiesza automatyzację** (przepis 1) — zawsze jedno
-  z tych dwóch w skryptach nieinteraktywnych.
-- **`workspace/` cache'uje CPG między uruchomieniami** (przepis 11) — `--overwrite` (przepis 12)
-  wymusza świeżą analizę po zmianie źródła.
-- **Wydajność potwierdzona testem:** JVM ze Scala 3 + setki jarów w classpath — narzut startowy
-  rzędu kilkunastu sekund na **każde** uruchomienie (`joern`/`joern-scan`), niezależnie od rozmiaru
-  analizowanego kodu; budowa CPG dla trywialnego, jednoplikowego przykładu C/Java — dodatkowe
-  sekundy. Przy wielu kolejnych zapytaniach do tego samego kodu **tryb serwera** (przepis 9) albo
-  interaktywna sesja `joern` unikają powtarzania tego narzutu startowego przy każdym zapytaniu.
-- **Ciężkie, wielojarowe uruchomienie JVM** — zawsze przez `flock .../ciezki-proces.lock nice -n 19
-  ionice -c3 timeout N` na tym współdzielonym serwerze, zgodnie z zasadami partii.
-
-## 6. Łączenie z innymi programami
-
-- **Skan wielu języków w jednym potoku**: `joern-scan --language <j> <katalog>` (przepis 3) dla
-  C/C++ jako pierwsza, szybka bramka → dla Java/Kotlin przełącz na `spotbugs`/`findsecbugs`
-  (skill `analiza-statyczna-java-kotlin`, lepsze pokrycie tego akurat języka, przepis 10) zamiast
-  wymuszać wszystko przez Joerna.
-- **Zapytanie niestandardowe jako uzupełnienie gotowego skanera**: gdy `joern-scan --list-query-
-  names` (przepis 8) nie ma reguły pasującej do wzorca specyficznego dla projektu klienta — napisz
-  własne zapytanie `reachableByFlows` (przepis 7) precyzyjnie pod ten wzorzec, zamiast czekać na
-  aktualizację bazy reguł.
-- **Integracja z CI przez serwer REST**: `joern --server` (przepis 9) uruchomiony raz jako usługa
-  → wiele zapytań `curl POST /query` + `GET /result` z różnych etapów potoku budowania bez
-  ponownego narzutu startowego JVM za każdym razem.
-- **Weryfikacja wyniku**: zawsze porównaj wynik CPGQL z niezależnym narzędziem tego samego języka
-  (jak w przepisie 4 kontra `analiza-statyczna-java-kotlin` dla Javy) — zbieżność dwóch
-  niezależnych silników na tym samym problemie to silny sygnał, że to nie fałszywy alarm.
-
-## 7. Licencja
-
-Joern: **licencja Apache 2.0** — w pełni wolne narzędzie open source (ShiftLeft / Joern.io),
-bez ograniczeń użycia komercyjnego w procesach audytu bezpieczeństwa Danaco.
-
-## Polecenie joern-parse – budowa grafu bez powłoki joern
-
-`joern-parse` (`/danaco/programy/bin/joern-parse`) jest samodzielnym krokiem budowy grafu własności kodu (CPG). Z kodu źródłowego tworzy plik binarny, który potem otwiera `joern` (zapytania CPGQL) albo czytają `joern-scan` i serwer REST. Warto go użyć, gdy graf ma powstać w skrypcie lub CI, bez uruchamiania interaktywnej powłoki.
-
-| Opcja | Znaczenie |
+| Skrypt | Działanie |
 |---|---|
-| `[input]` | plik albo katalog ze źródłami (język zgadywany z rozszerzeń) |
-| `-o`, `--output` | nazwa pliku wynikowego (bez tej opcji `cpg.bin` w bieżącym katalogu) |
-| `--language` | wymuszony język źródła; lista dozwolonych wartości: `--list-languages` |
-| `--namespaces` | tylko wskazane przestrzenie nazw (lista rozdzielona przecinkami) |
+| `scripts/skrypt-metody.sc` | lista metod i wywołań `strcpy` |
+| `scripts/skrypt-dataflow.sc` | ścieżki przepływu od `argv` do drugiego argumentu `strcpy` |
+| `scripts/skrypt-operatory.sc` | literały, parametry, wywołujący, identyfikatory |
+| `scripts/zapytanie-rest.py` | zapytanie do serwera REST ze skryptu Python |
 
-Próba na serwerze (katalog z jednym plikiem `a.c`, wynik w katalogu tymczasowym konta `$TMPDIR`):
+Uruchomienie każdego `.sc`:
 
+```bash
+mkdir -p kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern --script $SKILL_DIR/scripts/skrypt-dataflow.sc < /dev/null
 ```
-joern-parse katalog_ze_zrodlami -o "$TMPDIR/cpg.bin"
+
+## 8. Katalog workspace
+
+Każde `importCode` tworzy `workspace/<nazwa-projektu>/` z zapisanym CPG w katalogu uruchomienia.
+Powtórne uruchomienie na tym samym katalogu źródłowym korzysta z zapisanego grafu (w logu:
+`Loading base CPG from: ...`), co oszczędza czas, ale oznacza, że zmiany w plikach źródłowych nie
+zostaną uwzględnione bez usunięcia `workspace/`. Szczegóły: `references/wydajnosc-i-pulapki.md`.
+
+## 9. Przepisy
+
+Wszystkie przepisy działają w pustym katalogu i same tworzą dane wejściowe. Zmienna `SKILL_DIR`
+wskazuje katalog tej paczki. Każde uruchomienie JVM trwa kilkanaście sekund, dlatego przepisy
+mają limit czasu 600 s.
+
+### Przepis 1: polecenie odpowiada
+
+```bash przepis
+joern --help < /dev/null >/dev/null 2>&1 && echo pomoc-dostepna
+joern-scan --help < /dev/null 2>&1
+# oczekiwane: pomoc-dostepna
+# oczekiwane: 4.0.640
+# limit: 600
 ```
 
-Wynik: komunikat „Successfully wrote graph to: …”, plik ok. 70 kB dla kilkuwierszowego programu. Wczytanie: `joern "$TMPDIR/cpg.bin"`. Graf należy budować w katalogu tymczasowym albo w katalogu projektu, nigdy w katalogu domowym konta.
+### Przepis 2: lista metod i wywołań strcpy
+
+`cpg.method.name.l` zwraca także operatory wewnętrzne CPG (`<operator>.assignment`).
+
+```bash przepis
+mkdir kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern --script $SKILL_DIR/scripts/skrypt-metody.sc < /dev/null
+# oczekiwane: METODY:
+# oczekiwane: kopiuj
+# oczekiwane: WYWOLANIA_STRCPY:
+# oczekiwane: strcpy(bufor, wejscie)
+# limit: 600
+```
+
+### Przepis 3: przepływ danych od argv do strcpy
+
+Flagowa możliwość Joern: zapytanie wskazuje jedną ścieżkę propagacji z wejścia programu do
+niebezpiecznego wywołania, z każdym krokiem.
+
+```bash przepis
+mkdir kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern --script $SKILL_DIR/scripts/skrypt-dataflow.sc < /dev/null
+# oczekiwane: LICZBA_SCIEZEK: 1
+# oczekiwane: char **argv -> argv[1] -> char *wejscie -> wejscie
+# limit: 600
+```
+
+### Przepis 4: literały, wywołujący, identyfikatory
+
+Cztery zapytania w jednym skrypcie: stałe w kodzie, parametr `kopiuj`, kto wywołuje `kopiuj`,
+jakich zmiennych używa `main`.
+
+```bash przepis
+mkdir kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern --script $SKILL_DIR/scripts/skrypt-operatory.sc < /dev/null
+# oczekiwane: LITERALY:
+# oczekiwane: PARAMETRY_KOPIUJ:
+# oczekiwane: WYWOLUJACY_KOPIUJ:
+# oczekiwane: IDENTYFIKATORY_W_MAIN:
+# oczekiwane: argc
+# limit: 600
+```
+
+### Przepis 5: serwer REST, pełny cykl
+
+Serwer startuje w tle, skrypt wysyła `1+1` i odbiera wynik, serwer jest zatrzymywany po PID.
+
+```bash przepis
+joern --server --server-host 127.0.0.1 --server-port 14150 < /dev/null >serwer.log 2>&1 &
+SERWER=$!
+sleep 25
+python3 $SKILL_DIR/scripts/zapytanie-rest.py "1+1" --port 14150 --limit 120
+kill $SERWER; wait $SERWER 2>/dev/null
+echo koniec-przepisu
+# oczekiwane: val res0: Int = 2
+# oczekiwane: koniec-przepisu
+# limit: 600
+```
+
+### Przepis 6: pamięć podręczna workspace
+
+Drugie uruchomienie na tym samym katalogu korzysta z zapisanego CPG.
+
+```bash przepis
+mkdir kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern --script $SKILL_DIR/scripts/skrypt-metody.sc < /dev/null >pierwsze.log 2>&1
+joern --script $SKILL_DIR/scripts/skrypt-metody.sc < /dev/null 2>&1
+# oczekiwane: Loading base CPG from
+# limit: 600
+```
+
+### Przepis 7: zapytanie z parametrem cpgFile
+
+Forma z rejestru programów: graf zbudowany przez `joern-parse`, skrypt dostaje ścieżkę parametrem.
+
+```bash przepis-bez-uruchomienia
+# powód: forma skryptu z parametrem cpgFile nie została sprawdzona na serwerze
+mkdir kod_c && cp $SKILL_DIR/assets/podatny.c kod_c/
+joern-parse kod_c -o cpg.bin
+joern --script zapytanie.sc --param cpgFile=cpg.bin < /dev/null
+```
+
+### Przepis 8: ciężkie uruchomienie w kolejce
+
+```bash przepis-bez-uruchomienia
+# powód: przepis ilustruje kolejkowanie dużych analiz, nie ma wyniku do sprawdzenia
+flock "$TMPDIR/joern.blokada" nice -n 19 ionice -c3 timeout 1800 joern --script plik.sc < /dev/null
+```
+
+## 10. Serwer REST w skrócie
+
+API jest asynchroniczne: `POST /query` zwraca `uuid` (nie wynik), a `GET /result/<uuid>` zwraca
+wynik w polu `stdout`. Zapytanie `1+1` daje w nim wiersz `val res0: Int = 2`. `GET /query` bez
+POST zwraca kod 405. Serwer wykonuje dowolny kod Scali, więc nasłuchuje wyłącznie na `127.0.0.1`.
+Uruchomienie, cykl i zatrzymanie: `references/serwer-rest.md`.
+
+## 11. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| Skrypt powłoki zawiesza się na `joern` | tryb interaktywny | `--script plik.sc < /dev/null` |
+| `Warning: Unknown option --version` i brak końca | `joern` nie ma opcji `--version` | `joern-scan --help` pokazuje wersję |
+| Zapytanie nic nie wypisuje | brak `.l` i `println` | `.l.foreach(println)` |
+| Lista metod zawiera `<operator>.assignment` | operatory wewnętrzne CPG | filtruj po nazwie |
+| Wynik nie uwzględnia zmian w kodzie | CPG zapisany w `workspace/` | usuń `workspace/` przez `rm` |
+| Długi czas uruchomienia | start JVM kilkanaście sekund | jeden skrypt z wieloma zapytaniami albo serwer REST |
+| Brak pamięci na dużym projekcie | graf dużego repozytorium | tylko potrzebne katalogi, `joern-parse` osobno |
+| `GET /query` daje 405 | zła metoda | `POST /query` |
+| Zapytanie REST bez wyniku | wynik jeszcze niegotowy | ponów `GET /result/<uuid>` |
+| Zapis do `~` odrzucony | katalog domowy zamknięty | pliki w projekcie albo w `$TMPDIR` |
+
+## 12. Weryfikacja wyniku
+
+1. Przepływ danych sprawdź na przykładzie z `assets/podatny.c`: wynik ma być jedna ścieżka
+   `char **argv -> argv[1] -> char *wejscie -> wejscie`.
+2. Wynik własnego zapytania porównaj z niezależnym narzędziem tego samego języka (na przykład
+   z `semgrep`). Zbieżność dwóch silników to silny sygnał, że wynik nie jest fałszywym alarmem.
+3. Pusty wynik nie jest dowodem braku błędu: sprawdź osobno źródło i cel (`zrodlo.l`, `cel.l`).
+4. Po zmianie kodu usuń `workspace/`, żeby analiza nie użyła starego grafu.
+5. Zatrzymaj serwer REST i sprawdź port (`ss -ltn | grep -c ':14150 '` ma dać 0).
+6. Nic nie zapisano w `~` ani w `/danaco/programy`.
+
+## 13. Scenariusze zleceń
+
+| Zlecenie | Co zrobić |
+|---|---|
+| „Czy dane od użytkownika trafiają do tej funkcji?” | zapytanie `reachableByFlows` ze źródłem i celem (sekcja 6) |
+| „Kto wywołuje `eval`?” | `cpg.call.name("eval")` i `.caller.name.l` |
+| „Znajdź magiczne liczby w kodzie” | `cpg.literal.code.l` |
+| „Jakich zmiennych używa ta funkcja?” | `cpg.method.name("f").ast.isIdentifier.name.l.distinct` |
+| „Wiele zapytań do jednego repozytorium” | serwer REST albo jeden skrypt z wieloma zapytaniami |
+| „Gotowy skan podatności” | `joern-scan`, nie `joern` |
+| „Zbuduj graf raz, pytaj wiele razy” | `joern-parse -o cpg.bin`, potem zapytania |
+
+## 14. Dlaczego własne zapytanie, a nie sam skan
+
+Na pliku `assets/podatny.c` domyślny skan `joern-scan --language c kod_c` zgłosił jedno
+znalezisko: `malloc` bez sprawdzenia wyniku (waga 3.0, linia 11, funkcja `main`). Rzeczywisty,
+poważniejszy błąd, czyli przepełnienie bufora przez `strcpy(bufor, wejscie)` w linii 5, został
+pominięty. Dopiero jawne `joern-scan --language c --names call-to-strcpy kod_c` je znalazło
+(waga 4.0, `podatny.c:5:kopiuj`).
+
+Wnioski dla pracy z `joern`:
+
+1. Sam domyślny skan nie jest pełnym skanem. Gotowe reguły należą do skilla `joern-scan`.
+2. Własne zapytanie `reachableByFlows` pokazuje więcej niż reguła wzorcowa: nie tylko, że
+   `strcpy` jest wywołane, ale że dane z `argv` rzeczywiście do niego docierają, i którędy.
+3. Gdy gotowa reguła i własne zapytanie wskazują ten sam problem, to silny sygnał, że nie jest to
+   fałszywy alarm. Gdy tylko jedno go widzi, sprawdź kod ręcznie.
+4. Pokrycie reguł skanera jest nierówne między językami (zdominowane wzorcami C/C++). Dla
+   innych języków własne zapytanie często jest jedyną drogą do wzorca specyficznego dla projektu.
+
+## 15. Obsługiwane języki
+
+Frontendy budujące graf, według `joern-parse --list-languages` (18 wpisów; część to warianty
+tego samego języka z różnym frontendem):
+
+| Wpis | Język lub rodzaj wejścia |
+|---|---|
+| `c`, `newc` | C i C++ |
+| `java`, `kotlin` | Java, Kotlin |
+| `javascript`, `jssrc` | JavaScript i TypeScript |
+| `python`, `pythonsrc` | Python |
+| `golang` | Go |
+| `php` | PHP |
+| `csharp`, `csharpsrc` | C# |
+| `rubysrc` | Ruby |
+| `swiftsrc` | Swift |
+| `rust` | Rust |
+| `llvm` | kod pośredni LLVM |
+| `ghidra` | binaria przez Ghidrę |
+| `abap` | ABAP |
+
+Ten sam silnik zapytań CPGQL działa niezależnie od języka źródła. Budowa grafu jest osobnym
+krokiem (`joern-parse`), opisanym w skillu `joern-parse`.
+
+## 16. Własny skrypt `.sc` krok po kroku
+
+1. Przygotuj kod do analizy w katalogu `kod_c` (albo innym) w katalogu roboczym.
+2. W skrypcie zacznij od `importCode("katalog")`.
+3. Sformułuj pytanie jednym zdaniem, na przykład „czy dane z `argv` dochodzą do `strcpy`?”.
+4. Wybierz punkt startowy i filtr dla źródła i dla celu (sekcja 6): `cpg.method.name("main").parameter.name("argv")`
+   i `cpg.call.name("strcpy").argument(2)`.
+5. Połącz je operatorem `reachableByFlows` i zakończ materializacją `.l`.
+6. Wypisz wynik jawnie: `println` z liczbą ścieżek i `foreach(println)` dla elementów.
+7. Uruchom `joern --script plik.sc < /dev/null` i porównaj wynik z oczekiwaniem.
+8. Dodaj osobne zapytania kontrolne dla źródła i celu (`zrodlo.l.size`, `cel.l.size`), żeby pusty
+   wynik przepływu dało się odróżnić od złego wyboru węzłów.
+9. Zachowaj skrypt w katalogu projektu razem z opisem pytania, na które odpowiada.
+
+## 17. Ilustracje zapytań (nieuruchamiane w przepisach)
+
+Poniższe wzory pokazują, jak łączyć sprawdzone operatory w kolejne pytania. Zapytania nie były
+uruchamiane w tej paczce; przed użyciem sprawdź je na własnym kodzie.
+
+```scala
+// kto wywołuje funkcję strcpy
+cpg.method.name("strcpy").caller.name.l.foreach(println)
+
+// wszystkie wywołania wskazanej funkcji z oryginalnym kodem
+cpg.call.name("free").l.foreach(c => println(c.code))
+
+// ile jest wywołań danej funkcji
+println(cpg.call.name("malloc").size)
+```
+
+Wzorce dostosuj do własnego kodu: nazwa funkcji, język i sposób zapisu wywołań decydują o
+wyniku. Zawsze sprawdzaj źródło i cel osobno, zanim uznasz pusty wynik za dowód braku problemu.
+
+## 18. Ograniczenia analizy przepływu
+
+- Analiza jest statyczna: wskazuje możliwe ścieżki, a nie dowodzi, że dane dotrą do celu w
+  czasie działania programu.
+- Wynik zależy od modelu semantyki funkcji bibliotecznych. Dla funkcji, których Joern nie zna,
+  przepływ może zostać przerwany i ścieżka nie powstanie mimo realnego problemu.
+- Kod generowany, makra i wywołania dynamiczne mogą ukryć część przepływu.
+- Pusty wynik oznacza „Joern nie znalazł ścieżki dla tego źródła i celu”, a nie „błędu nie ma”.
+- Znalezioną ścieżkę zawsze potwierdź w kodzie źródłowym, zanim zgłosisz podatność.
+
+## 19. Lista kontrolna przed oddaniem analizy
+
+1. Zapytanie ma jedno zdanie opisu pytania i wskazane źródło oraz cel.
+2. Skrypt uruchomiono z `--script` i `< /dev/null`.
+3. Wynik zawiera pełną ścieżkę, a nie tylko liczbę.
+4. Źródło i cel sprawdzono osobno.
+5. Wynik porównano z niezależnym narzędziem lub ręcznym przeglądem kodu.
+6. Katalog `workspace/` usunięto przed analizą zmienionego kodu.
+7. Serwer REST (jeśli był) zatrzymano, port wolny.
+8. W raporcie jest informacja, że analiza statyczna może pominąć przepływy (sekcja 18).
+9. Raport wymienia, które pliki i które języki objęto grafem, a które pominięto.
+10. Raport podaje wersję Joern (4.0.640) i polecenia, którymi wynik można powtórzyć.
+11. Skrypty `.sc` użyte w analizie zapisano w katalogu projektu, a nie w `~`.
+12. Wyniki zapytań w raporcie zawierają ścieżki plików i numery wierszy, żeby odbiorca mógł
+    sprawdzić każde znalezisko w źródle.
+13. Znaleziska poza zakresem zlecenia opisano w raporcie, ale nie naprawiano ich w kodzie.
+
+## 20. Licencja programu
+
+- Joern: Apache License 2.0; narzędzie otwarte, bez ograniczeń użycia komercyjnego w audytach.
+- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
+
+## 21. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/cpgql-operatory.md](references/cpgql-operatory.md) | gdy piszesz własne zapytanie CPGQL i szukasz operatorów oraz wzorca |
+| [references/serwer-rest.md](references/serwer-rest.md) | gdy zadajesz wiele zapytań przez serwer REST |
+| [references/wydajnosc-i-pulapki.md](references/wydajnosc-i-pulapki.md) | gdy `joern` wisi, wynik jest nieaktualny albo analiza jest ciężka |
+| [scripts/skrypt-metody.sc](scripts/skrypt-metody.sc) | gdy chcesz wypisać metody i wywołania wskazanej funkcji |
+| [scripts/skrypt-dataflow.sc](scripts/skrypt-dataflow.sc) | gdy chcesz prześledzić przepływ danych od wejścia do `strcpy` |
+| [scripts/skrypt-operatory.sc](scripts/skrypt-operatory.sc) | gdy chcesz zobaczyć literały, parametry, wywołujących i identyfikatory |
+| [scripts/zapytanie-rest.py](scripts/zapytanie-rest.py) | gdy wysyłasz zapytanie do serwera REST ze skryptu |
+| [assets/podatny.c](assets/podatny.c) | gdy potrzebujesz kodu z błędami do próby zapytań |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `joern` · danaco-id-0066 · plik `SKILL.md`
