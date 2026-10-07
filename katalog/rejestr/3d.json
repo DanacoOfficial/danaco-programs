@@ -96,7 +96,7 @@
       "proba": "blender-thumbnailer /danaco/programy/zasoby/3d/ambientcg/Granite006B/Granite006B_1K-JPG.blend \"${TMPDIR:-/tmp}/blend-miniatura.png\" >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "blender",
+      "skill": "blender-thumbnailer",
       "kiedy_NIE_uzywac": "Kadr w wybranej rozdzielczości — blender -b plik.blend -f 1; podgląd modeli glTF/STL/OBJ — f3d.",
       "krotki_opis": "Wyciąga zapisaną miniaturę z pliku .blend do PNG bez uruchamiania Blendera.",
       "opis_szczegolowy": "Do czego: Wyciąga z pliku .blend zapisaną w nim miniaturę podglądu (ok. 128 px) do PNG — bez uruchamiania Blendera i bez renderu, w ułamku sekundy; pomocnik menedżerów plików z paczki Blendera 5.2.1. Plik bez zapisanej miniatury jej nie da.\nKiedy używać: miniatura pliku .blend do katalogu albo galerii; szybki podgląd zawartości pliku .blend bez renderu.\nKiedy nie używać: Kadr w wybranej rozdzielczości — blender -b plik.blend -f 1; podgląd modeli glTF/STL/OBJ — f3d.\nWywołanie (przykład): blender-thumbnailer scena.blend miniatura.png\nTest działania: `blender-thumbnailer /danaco/programy/zasoby/3d/ambientcg/Granite006B/Granite006B_1K-JPG.blend \"${TMPDIR:-/tmp}/blend-miniatura.png\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Plik zapisany bez miniatury nie da obrazu — wtedy render `blender -b`.\n- Miniatura ma ok. 128 px — tylko do podglądu.\nPowiązane programy: blender, f3d.\nPełna instrukcja: skill „blender” — /danaco/programy/katalog/skille/blender/SKILL.md."
