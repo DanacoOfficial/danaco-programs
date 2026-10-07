@@ -352,7 +352,7 @@
       "proba": "freesound --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "skill": "freesound",
       "wersja": "klient API",
       "krotki_opis": "Wyszukuje i pobiera efekty dźwiękowe CC0 z Freesound wraz z plikiem licencji i autora.",
       "opis_szczegolowy": "Do czego: Wyszukiwanie i pobieranie efektów dźwiękowych CC0 z Freesound z plikiem licencji i autora. Wymaga darmowego klucza FREESOUND_API_KEY (na serwerze go brak).\nKiedy używać: whoosh, klik UI, ambient z licencja CC0; efekt, ktorego nie ma w zasobach lokalnych.\nKiedy nie używać: Efekt wygenerowany z opisu bez sieci — python-stable-audio (small-sfx); efekty i zdjęcia z banków stock — stock-szukaj.\nWywołanie (przykład): freesound szukaj whoosh -n 10 --max-s 3\nTest działania: `freesound --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `freesound szukaj whoosh -n 1` zakończył się kodem 1 z komunikatem o braku klucza API (FREESOUND_API_KEY, /etc/danaco/klucze/freesound).\nPułapki:\n- Na serwerze nie ma klucza API — `freesound szukaj …` kończy się „Brak klucza API” (kod 1); ustaw `FREESOUND_API_KEY_FILE` albo poproś właściciela o klucz.\n- Domyślnie zwraca tylko CC0; inne licencje (CC-BY) wymagają podania autora w materiale — zachowaj dołączony plik licencji.\n- Wyniki pobieraj do katalogu projektu, nie do `~` (katalog domowy zamknięty do zapisu).\nPowiązane programy: python-stable-audio, stock-szukaj, sox, ffmpeg-normalize.\nWersja: klient API.\nPełna instrukcja: skill „wyszukiwanie-zasobow-cc0-i-stock” — /danaco/programy/katalog/skille/wyszukiwanie-zasobow-cc0-i-stock/SKILL.md."
