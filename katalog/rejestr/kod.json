@@ -4391,7 +4391,7 @@
       "proba": "echo 'x = 1' | pygmentize -l python -f html >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-skryptowe-python",
+      "skill": "pygmentize",
       "krotki_opis": "Koloruje składnię kodu w ponad 600 językach do HTML, LaTeX, RTF, SVG albo terminala.",
       "opis_szczegolowy": "Do czego: pygmentize (Pygments 2.21.0, środowisko narzedzia): koloruje składnię kodu w ponad 600 językach do HTML, LaTeX, RTF, SVG albo terminala; -S tworzy arkusz CSS stylu, -g zgaduje język. Wyjście PNG/JPG nie działa (brak Pillow).\nKiedy używać: kolorowanie składni kodu do strony HTML albo dokumentu LaTeX; fragment kodu jako SVG do prezentacji; arkusz CSS stylu kolorowania (pygmentize -S monokai -f html).\nKiedy nie używać: Podgląd kodu w terminalu z numeracją i git — bat.\nWywołanie (przykład): pygmentize -l python -f html -O full,style=monokai -o przyklad.html przyklad.py\nTest działania: `echo 'x = 1' | pygmentize -l python -f html >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo 'x = 1' | pygmentize -l python -f html` zwrócił fragment HTML ze znacznikami klas n/o/mi.\nPułapki:\n- Formaty obrazów (`-f png`, `jpg`) nie działają — w środowisku narzedzia nie ma Pillow; na obraz zamieniaj wynik SVG.\n- Domyślny HTML to sam fragment `<div class=\"highlight\">` bez stylów — pełną stronę daje `-O full,style=…`, arkusz CSS `-S styl -f html`.\n- Bez `-l` zgaduje język tylko z rozszerzenia pliku; dla stdin podawaj `-l` albo `-g`.\nPowiązane programy: bat, python-narzedzia.\nPełna instrukcja: skill „narzedzia-skryptowe-python” — /danaco/programy/katalog/skille/narzedzia-skryptowe-python/SKILL.md."
     },
