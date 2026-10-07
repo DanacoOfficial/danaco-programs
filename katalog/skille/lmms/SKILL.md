@@ -1,323 +1,484 @@
 ---
 name: lmms
-description: "LMMS 1.2.2 (AppImage) na serwerze Danaco: sekwencer muzyczny z syntezatorami (TripleOscillator, LB302, Organic, ZynAddSubFX i inne), samplami i efektami, używany bez okna: render projektów .mmp/.mmpz do WAV, OGG albo MP3 (render), osobno ścieżka po ścieżce (rendertracks), rozpakowanie projektu do XML (upgrade) oraz projekty generowane kodem w Pythonie (melodia z presetu .xpf + perkusja z sampli) i zmiany tempa/głośności przez edycję XML. Użyj, gdy pada: wyrenderuj projekt LMMS, podkład z pliku .mmpz, stemy/ścieżki osobno, zmień tempo projektu, wygeneruj prosty podkład z nut i sampli perkusji. Import MIDI bez okna nie działa (zawiesza się) – plik .mid renderuj przez fluidsynth; muzyka z opisu słownego – ace-step, stable-audio; pojedyncze brzmienie syntezatora – zynaddsubfx."
-license: "LMMS – GNU GPL v2 lub nowsza; wyrenderowany dźwięk nie podlega licencji programu; przykładowe projekty, presety i sample mają licencje autorów (projekty demonstracyjne w większości CC BY-SA / CC BY – sprawdź przed użyciem komercyjnym)."
+description: "LMMS 1.2.2 (AppImage) to sekwencer muzyczny (DAW) z syntezatorami, samplerem i efektami, używany na serwerze bez okna: render projektów .mmp i .mmpz do WAV, OGG lub MP3 (render), osobne pliki ścieżek (rendertracks), rozpakowanie projektu do XML (upgrade) oraz podkłady generowane kodem. Sięgaj po ten skill, gdy pada: wyrenderuj projekt LMMS, podkład muzyczny z pliku mmpz, stemy i ścieżki osobno, zmień tempo projektu, pętla muzyczna, prosty podkład z nut i sampli perkusji. Import MIDI bez okna zawiesza się: plik mid renderuj fluidsynth; muzyka z opisu słownego to acestep-ace-synth lub python-stable-audio."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program LMMS: GNU GPL v2 lub nowsza; wyrenderowany dźwięk nie podlega licencji programu; projekty demonstracyjne, presety i sample mają licencje autorów (zwykle CC BY lub CC BY-SA)"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0508
+  program: lmms
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "1.2.2"
 ---
 
-# LMMS – projekty muzyczne bez okna: render, ścieżki, generowanie kodem
+# lmms
 
-## 1. Do czego służy i kiedy nie
+Skill programu `lmms`: sekwencer muzyczny uruchamiany bez okna. Ten plik jest rdzeniem i mapą paczki; szczegóły
+tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
 
-LMMS to cyfrowa stacja robocza (DAW) z wbudowanymi syntezatorami, odtwarzaczem sampli, sekwencerem
-perkusji (Beat/Bassline), mikserem i efektami (LADSPA, wbudowane). Na serwerze pracuje **bez okna**:
-renderuje gotowe projekty, rozdziela je na ścieżki i przyjmuje projekty wygenerowane skryptem (projekt to
-zwykły XML).
+## 1. Do czego służy `lmms`
 
-| Zadanie | Narzędzie |
+`lmms` to cyfrowa stacja robocza (DAW): wbudowane syntezatory, odtwarzacz sampli, sekwencer perkusji
+(Beat/Bassline), mikser i efekty. Na serwerze pracuje bez okna i robi trzy rzeczy:
+
+- renderuje gotowy projekt `.mmp` albo `.mmpz` do pliku dźwiękowego,
+- rozdziela projekt na osobne pliki ścieżek (stemy),
+- przyjmuje projekt wygenerowany skryptem, bo projekt to zwykły XML.
+
+Typowe zlecenia, w których `lmms` jest właściwym wyborem:
+
+- podkład muzyczny z gotowego projektu `.mmp`,
+- osobne ścieżki projektu do miksu albo montażu wideo,
+- zmiana tempa, głośności lub wyciszenie ścieżki w istniejącym projekcie,
+- krótki podkład lub pętla zbudowana z nut i sampli perkusji.
+
+Czego `lmms` nie robi na serwerze:
+
+- nie edytuje projektu "ręcznie" (to praca człowieka w oknie na jego komputerze),
+- nie importuje MIDI bez okna: import zawiesza się,
+- nie wyrenderuje FLAC wprost, mimo że pomoc programu wymienia ten format,
+- nie ma limitera na sumie, więc nie zastępuje masteringu.
+
+## 2. Kiedy `lmms`, a kiedy inny program
+
+| Zadanie | Wybór |
 |---|---|
-| Render projektu `.mmp`/`.mmpz` (od człowieka, z demo, z generatora) | **lmms render** |
-| Osobne pliki ścieżek (stemy) do miksu lub wideo | **lmms rendertracks** |
-| Prosty podkład z nut i sampli perkusji, zapisany kodem | **lmms** + generator (przepis 5) |
-| Odtworzenie pliku `.mid` z bankiem SF2 | `fluidsynth -F wynik.wav bank.sf2 plik.mid` |
-| Pojedynczy akord/dźwięk z brzmienia syntezatora | `zynaddsubfx` (render przez `/HDDRecorder`) |
-| Muzyka z opisu słownego | skille `ace-step`, `acestep-cpp`; polecenie `stable-audio` |
-| Nuty do druku | `lilypond`, `musescore` |
-| Obróbka gotowego nagrania | `sox`, `ffmpeg` |
+| render projektu `.mmp` lub `.mmpz` | `lmms render` |
+| osobne pliki ścieżek | `lmms rendertracks` |
+| prosty podkład z nut i sampli | `lmms` i generator z tej paczki |
+| plik `.mid` z bankiem SF2 | `fluidsynth` |
+| instrumenty z próbek w formacie SFZ | `sfizz_render` |
+| pojedynczy dźwięk z syntezatora | `zynaddsubfx` |
+| muzyka z opisu słownego | `acestep-ace-synth`, `python-stable-audio` |
+| nuty do druku | `lilypond`, `musescore` |
+| obróbka gotowego nagrania | `sox`, `ffmpeg`, `ffmpeg-normalize` |
+| edycja projektu w oknie | człowiek, na swoim komputerze |
 
-Kiedy **nie** używać: do importu MIDI bez okna (zawiesza się – przepis 9), do edycji projektu „ręcznie”
-(to praca człowieka w oknie na komputerze właściciela), do miksu na poziomie profesjonalnego masteringu
-(LMMS nie ma limitera na sumie – pilnuj poziomów, przepis 7).
+Zasada wyboru: jeśli źródłem jest projekt LMMS albo melodia ma grać brzmieniami syntezatorów LMMS, użyj `lmms`.
+Jeśli źródłem jest sam plik MIDI albo opis słowny, `lmms` jest zbędne.
 
-## 2. Co jest na serwerze
+## 3. Instalacja i ścieżki
 
-| Element | Ścieżka / wartość |
+| Element | Wartość |
 |---|---|
-| Polecenie | `lmms` → `/danaco/programy/bin/lmms` (AppImage rozpakowany w `/danaco/programy/dzwiek/lmms/program/app`) |
-| Dane LMMS | `/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms/` (dalej `$LM`) |
-| Przykładowe projekty | `$LM/projects/demos/` (27, np. `Root84-Initialize.mmpz`, `unfa-Spoken.mmpz`), `$LM/projects/shorties/` (8, np. `Root84-TrancyLoop.mmpz`) |
-| Szablony | `$LM/projects/templates/` (`default.mpt`, `Empty.mpt`, `TR808.mpt`, `CR8000.mpt`, `AcousticDrumset.mpt`, `ClubMix.mpt`) |
-| Presety instrumentów `.xpf` | `$LM/presets/<instrument>/` – TripleOscillator 72, OpulenZ 15, BitInvader 14, Kicker 10, Organic 10, LB302 6, SID 6, AudioFileProcessor 6, Nescaline 5, Monstro 4, Watsyn 3, Vibed 2; ZynAddSubFX – 954 pliki `.xiz` w podkatalogach |
-| Sample | `$LM/samples/` – `drums` (np. `kick01.ogg`, `snare01.ogg` – 17 werbli, `hihat_closed01.ogg`, `clap01.ogg`, `crash01.ogg`), `basses`, `bassloops`, `beats`, `drumsynth`, `effects`, `instruments`, `latin`, `misc`, `shapes`, `stringsnpads`, `waveforms` |
-| Wtyczki | `/danaco/programy/dzwiek/lmms/program/app/usr/lib/lmms/` – m.in. tripleoscillator, lb302, organic, zynaddsubfx, sf2player, audiofileprocessor, kicker, monstro, watsyn, reverbsc, delay, eq, bitcrush, dynamicsprocessor, ladspaeffect, midiimport, midiexport |
-| Wersja | `lmms --version` → `LMMS 1.2.2` |
-| Konfiguracja | zawsze `-c ./lmmsrc` (plik w katalogu roboczym) – dom konta jest zamknięty do zapisu |
+| polecenie | `lmms` |
+| ścieżka | `/danaco/programy/bin/lmms` |
+| program | `/danaco/programy/dzwiek/lmms/program/app` (rozpakowany AppImage) |
+| dane programu | `/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms` (dalej `$LM`) |
+| wtyczki | `/danaco/programy/dzwiek/lmms/program/app/usr/lib/lmms` |
+| wersja | `lmms --version` zwraca `LMMS 1.2.2` |
+| dziedzina w rejestrze | dzwiek |
+| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| powiązane programy | `fluidsynth`, `sfizz_render`, `sox`, `ffmpeg-normalize` |
 
-Komunikaty przy każdym starcie (`Carla appears to be installed…`, `Jack appears to be installed…`,
-`Notice: could not set realtime priority.`) pochodzą ze skryptu AppImage i są nieszkodliwe.
+Gdzie działa:
 
-## 3. Akcje i opcje wiersza poleceń
+- na `danaco-nexus` polecenie `lmms` uruchamiasz po nazwie,
+- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
+
+Konfiguracja: dom konta jest zamknięty do zapisu, więc w każdym wywołaniu podawaj `-c ./lmmsrc`. Plik
+konfiguracji powstaje w katalogu roboczym. Pliki robocze trzymaj w katalogu zadania albo w `$TMPDIR`.
+
+Komunikaty o bibliotece Carla, o bibliotece Jack i o braku priorytetu czasu rzeczywistego pojawiają się przy
+każdym starcie ze skryptu AppImage. Są nieszkodliwe.
+
+## 4. Akcje wiersza poleceń
 
 | Akcja | Działanie |
 |---|---|
-| `render <projekt>` | jeden plik dźwiękowy (`-o plik`) |
-| `rendertracks <projekt>` | plik na każdą ścieżkę (`-o katalog` – **katalog musi istnieć**), nazwy `1_Melodia.wav`, `2_Stopa.wav` |
-| `upgrade <wej> [wyj]` | zapis projektu w bieżącym formacie; z `.mmpz` daje czytelny XML `.mmp` – **bez ekranu** |
-| `dump <wej>` | XML skompresowanego projektu na wyjście – wymaga ekranu (`xvfb-run -a`); wygodniej `upgrade` |
-| bez akcji | okno edytora (tylko człowiek; na serwerze nie używać) |
+| `render <projekt>` | jeden plik dźwiękowy, nazwa z opcji `-o` |
+| `rendertracks <projekt>` | jeden plik na ścieżkę, katalog z opcji `-o` musi istnieć |
+| `upgrade <wej> [wyj]` | zapis projektu w bieżącym formacie; z `.mmpz` daje czytelny XML, bez ekranu |
+| `dump <wej>` | XML skompresowanego projektu na wyjście; wymaga ekranu |
+| bez akcji | okno edytora; tylko dla człowieka, na serwerze nie używać |
 
-| Opcja renderu | Znaczenie |
+Nazwy plików stemów mają postać `1_Melodia.wav`, `2_Stopa.wav`, czyli numer ścieżki i jej nazwa.
+
+## 5. Opcje renderu
+
+| Opcja | Znaczenie |
 |---|---|
-| `-f wav\|ogg\|mp3` | format; `flac` jest w pomocy, ale ta wersja zwraca `Invalid output format flac.` – FLAC przez ffmpeg |
-| `-o` | plik/katalog wyjścia – **bez `-o` render nadpisuje plik projektu** |
-| `-b 192` | przepływność OGG/MP3 w kb/s (domyślnie 160) |
-| `-s 48000` | częstotliwość (44100–192000) |
-| `-a` | WAV 32-bit float (zapas na dalszą obróbkę) |
-| `-i sincbest` | interpolacja (`linear`, `sincfastest` – domyślna, `sincmedium`, `sincbest`) |
-| `-x 1\|2\|4\|8` | nadpróbkowanie (domyślnie 2) |
-| `-l` | render jako pętla (długość według znaczników pętli) |
-| `-m s\|j\|m` | stereo MP3: stereo, joint (domyślnie), mono |
+| `-f wav`, `-f ogg`, `-f mp3` | format wyniku; `-f flac` zwraca `Invalid output format flac.` |
+| `-o` | plik lub katalog wyjścia; bez `-o` render nadpisuje plik projektu |
+| `-b 192` | przepływność OGG i MP3 w kb/s (domyślnie 160) |
+| `-s 48000` | częstotliwość próbkowania (od 44100 do 192000) |
+| `-a` | WAV 32-bit zmiennoprzecinkowy, zapas na dalszą obróbkę |
+| `-i sincbest` | interpolacja: `linear`, `sincfastest` (domyślna), `sincmedium`, `sincbest` |
+| `-x 1`, `-x 2`, `-x 4`, `-x 8` | nadpróbkowanie (domyślnie 2) |
+| `-l` | render jako pętla, długość według znaczników pętli |
+| `-m s`, `-m j`, `-m m` | stereo MP3: stereo, joint (domyślnie), mono |
 | `-p plik` | profilowanie renderu |
-| `-c plik` | plik konfiguracji (opcja globalna – zawsze `-c ./lmmsrc`) |
+| `-c plik` | plik konfiguracji; opcja globalna, zawsze `-c ./lmmsrc` |
 
-## 4. Przepisy (sprawdzone na serwerze 01.10.2026)
+Pasek postępu idzie na stderr setkami linii, dlatego przekierowuj `2>render.err` albo `2>/dev/null`.
 
-Wszystkie polecenia zakładają katalog roboczy projektu (np. `$TMPDIR/lmms` albo katalog zadania) i
-`LM=/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms`.
+## 6. Zasady działania
 
-### Przepis 1. Render gotowego projektu do WAV, MP3, OGG
+1. Każde wywołanie `lmms` ma `-c ./lmmsrc`, `-o` z nazwą wyniku i przekierowany stderr.
+2. Oryginał projektu jest nietykalny: zmiany zapisuj do nowego pliku, a przy `render` nigdy nie pomijaj `-o`.
+3. Kod wyjścia 0 nie dowodzi dźwięku: po renderze zawsze zmierz długość i poziom (`scripts/pomiar-wyniku.sh`).
+4. Okna edytora nie uruchamiaj; wszystko, co robisz, to render, stemy, `upgrade` i edycja XML.
+5. Muzykę komercyjną buduj tylko z własnych projektów; demonstracyjne projekty mają licencje autorów.
+6. Plik MIDI renderuj programem `fluidsynth`, nie importem do `lmms`.
+7. Wynik FLAC otrzymujesz z WAV przez `ffmpeg`.
+8. Przesterowaną sumę naprawiasz obniżeniem `vol` ścieżek w projekcie, nie zwiększaniem głośności wyniku.
 
-```bash
-lmms render projekt.mmpz -f wav -o podklad.wav -c ./lmmsrc 2>render.err      # WAV 16 bit, 44,1 kHz
-lmms render projekt.mmpz -f mp3 -b 192 -o podklad.mp3 -c ./lmmsrc 2>>render.err
-lmms render projekt.mmpz -f ogg -o podklad.ogg -c ./lmmsrc 2>>render.err
-lmms render projekt.mmpz -f wav -a -s 48000 -o podklad32.wav -c ./lmmsrc 2>>render.err   # float, 48 kHz
-ffmpeg -v error -i podklad32.wav -c:a flac podklad.flac                     # FLAC zamiast -f flac
-soxi -D podklad.wav; sox podklad.wav -n stats 2>&1 | grep -E 'Pk lev|RMS lev'
+## 7. Katalog danych w skrócie
+
+Pełny opis katalogów, presetów i sampli: `references/format-projektu-xml.md`. Tu tylko zakres:
+
+| Zasób | Ilość |
+|---|---|
+| projekty demonstracyjne w `$LM/projects/demos` | 27 |
+| krótkie projekty w `$LM/projects/shorties` | 8 |
+| szablony w `$LM/projects/templates` | 6 |
+| presety TripleOscillator | 72 |
+| presety ZynAddSubFX (`.xiz`) | 954 |
+| werble w `$LM/samples/drums` | 17 odmian |
+
+## 8. Przepisy
+
+Wszystkie przepisy uruchamiaj w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej paczki. Projekt
+testowy powstaje w przepisach generatorem `scripts/generuj-podklad.py`, więc nie potrzeba plików wejściowych.
+Każdy przepis jest samodzielny.
+
+### Przepis 1: wersja programu
+
+```bash przepis
+timeout 10 lmms --version 2>&1 | head -n 1
+# oczekiwane: LMMS 1.2.2
 ```
 
-Na stderr LMMS wypisuje pasek postępu (setki linii `|----   | 42%`) – zawsze przekierowuj `2>plik`,
-bo zaleje dziennik zadania. Pomiary (render OGG, jeden proces):
+### Przepis 2: projekt wygenerowany kodem
 
-| Projekt | Długość utworu | Czas renderu | Pamięć |
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+grep -o 'bpm="[0-9]*"' utwor.mmp
+# oczekiwane: bpm="110"
+```
+
+### Przepis 3: render do WAV i pomiar długości
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+soxi -D utwor.wav
+# oczekiwane: 6.5
+```
+
+Dwa takty przy 110 uderzeniach na minutę dają około 6,55 s razem z wybrzmieniem. Render trwa ułamek sekundy.
+
+### Przepis 4: pomiar poziomu skryptem kontrolnym
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+sh $SKILL_DIR/scripts/pomiar-wyniku.sh utwor.wav 6.5
+# oczekiwane: dlugosc_s=6.5
+```
+
+Skrypt kończy się kodem 1, gdy wynik jest cichy, przesterowany albo ma długość różną o więcej niż 15 procent od
+oczekiwanej.
+
+### Przepis 5: formaty MP3, OGG i FLAC
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 120
+lmms render utwor.mmp -f mp3 -b 192 -o utwor.mp3 -c ./lmmsrc 2>render.err
+lmms render utwor.mmp -f ogg -o utwor.ogg -c ./lmmsrc 2>>render.err
+lmms render utwor.mmp -f wav -a -s 48000 -o utwor32.wav -c ./lmmsrc 2>>render.err
+ffmpeg -v error -y -i utwor32.wav -c:a flac utwor.flac
+ls utwor.mp3 utwor.ogg utwor.flac
+# oczekiwane: utwor.flac
+```
+
+FLAC powstaje z WAV przez `ffmpeg`, bo `lmms` odrzuca `-f flac`.
+
+### Przepis 6: stemy, czyli każda ścieżka osobno
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+mkdir -p sciezki
+lmms rendertracks utwor.mmp -f wav -o sciezki -c ./lmmsrc 2>render.err
+for plik in sciezki/*.wav; do
+  echo "$plik $(sox "$plik" -n stats 2>&1 | awk '/Pk lev dB/ {print "szczyt=" $4}')"
+done
+# oczekiwane: sciezki/1_Melodia.wav
+```
+
+Katalog `sciezki` musi istnieć przed renderem, inaczej program zgłasza `Could not open file`. Z listy od razu
+widać, która ścieżka ma najwyższy szczyt.
+
+### Przepis 7: inny preset i inne tempo
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py kwas.mmp 120 LB302/AcidLead.xpf 4
+lmms render kwas.mmp -f wav -o kwas.wav -c ./lmmsrc 2>render.err
+soxi -D kwas.wav
+# oczekiwane: 8.
+```
+
+Cztery takty przy 120 uderzeniach na minutę trwają 8 s nut i krótki ogon wybrzmienia.
+
+### Przepis 8: pętla bez ogona
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+lmms render utwor.mmp -l -f wav -o petla.wav -c ./lmmsrc 2>render.err
+sox petla.wav petla4.wav repeat 3
+soxi -D petla.wav petla4.wav
+# oczekiwane: 4.36
+```
+
+Z opcją `-l` długość to dokładnie dwa takty (4,362 s), bez niej wynik ma ogon (6,545 s).
+
+### Przepis 9: projekt demonstracyjny jako XML
+
+```bash przepis
+# limit: 120
+LM=/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms
+lmms upgrade "$LM/projects/shorties/Root84-TrancyLoop.mmpz" tr.mmp -c ./lmmsrc >/dev/null 2>&1
+grep -o '<head [^>]*>' tr.mmp | grep -o 'bpm="[0-9]*"'
+# oczekiwane: bpm="133"
+```
+
+Akcja `upgrade` nie potrzebuje ekranu. Plik `tr.mmp` ma około 49 kB.
+
+### Przepis 10: zmiana tempa i wyciszenie ścieżki w istniejącym projekcie
+
+```bash przepis
+# limit: 180
+LM=/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms
+lmms upgrade "$LM/projects/shorties/Root84-TrancyLoop.mmpz" tr.mmp -c ./lmmsrc >/dev/null 2>&1
+python3 - <<'KONIEC'
+import xml.etree.ElementTree as ET
+drzewo = ET.parse("tr.mmp")
+korzen = drzewo.getroot()
+korzen.find("head").set("bpm", "100")
+for sciezka in korzen.iter("track"):
+    if sciezka.get("name") == "Lead":
+        sciezka.set("muted", "1")
+drzewo.write("tr100.mmp", encoding="unicode", xml_declaration=True)
+KONIEC
+lmms render tr100.mmp -f wav -o tr100.wav -c ./lmmsrc 2>render.err
+soxi -D tr100.wav
+# oczekiwane: 12.0
+```
+
+Ten sam projekt przy 133 uderzeniach na minutę trwa 9,02 s, przy 100 trwa 12,00 s.
+
+### Przepis 11: przegląd kilku brzmień w jednym pliku
+
+```bash przepis
+for preset in TripleOscillator/Bell.xpf LB302/AcidLead.xpf Organic/organ_blues.xpf; do
+  nazwa=$(basename "$preset" .xpf)
+  python3 $SKILL_DIR/scripts/generuj-podklad.py "pr_$nazwa.mmp" 110 "$preset"
+  lmms render "pr_$nazwa.mmp" -f wav -o "pr_$nazwa.wav" -c ./lmmsrc 2>/dev/null
+done
+sox pr_*.wav przeglad.wav
+soxi -D przeglad.wav
+# oczekiwane: 19.
+```
+
+Kolejność w sklejce to kolejność nazw plików (alfabetycznie). Człowiekowi podaj sklejkę i listę nazw presetów.
+
+### Przepis 12: głośność docelowa do publikacji
+
+```bash przepis
+python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+ffmpeg -v error -y -i utwor.wav -af loudnorm=I=-14:TP=-1:LRA=11 -ar 48000 publikacja.wav
+ffmpeg -hide_banner -i publikacja.wav -af ebur128=framelog=quiet -f null - 2>&1 | grep ' I:'
+```
+
+Wynik zmierzony po normalizacji powinien być bliski -14 LUFS. Inne głośności docelowe: `references/publikacja-midi-i-integracje.md`.
+
+### Przepis 13: import MIDI do projektu (nie uruchamiać)
+
+```bash przepis-bez-uruchomienia
+# powód: import MIDI bez okna zawiesza się i wymaga ekranu, więc to proces okienkowy poza zakresem testu
+xvfb-run -a timeout 60 lmms -c ./lmmsrc --import plik.mid -e
+```
+
+Zamiast tego plik `.mid` renderuje `fluidsynth` (patrz sekcja 11).
+
+### Przepis 14: zrzut XML skompresowanego projektu przez ekran (nie uruchamiać)
+
+```bash przepis-bez-uruchomienia
+# powód: akcja dump wymaga ekranu i uruchamia proces okienkowy poza zakresem testu
+xvfb-run -a lmms dump projekt.mmpz -c ./lmmsrc > projekt.xml
+```
+
+Bez ekranu użyj akcji `upgrade` (przepis 9).
+
+## 9. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| projekt nadpisany plikiem dźwiękowym | brak `-o` przy `render` | zawsze `-o`; oryginał trzymaj osobno |
+| `Could not open file ... for writing` | katalog dla `rendertracks` nie istnieje | `mkdir -p sciezki` przed renderem |
+| `Invalid output format flac.` | ta wersja nie obsługuje FLAC | WAV, potem `ffmpeg -c:a flac` |
+| tysiące linii z procentami w dzienniku | pasek postępu na stderr | `2>render.err` albo `2>/dev/null` |
+| próba zapisu `~/.lmmsrc.xml` i `Permission denied` | brak `-c` | `-c ./lmmsrc` w każdym wywołaniu |
+| komunikat o bibliotece Carla | skrypt AppImage | nieszkodliwy |
+| komunikat o priorytecie czasu rzeczywistego | skrypt AppImage | nieszkodliwy |
+| wynik przesterowany (szczyt 0 dB) | suma ścieżek bez limitera | obniż `vol` ścieżek, zmierz ponownie |
+| cisza przy kodzie wyjścia 0 | instrument niedostępny albo zła ścieżka sampla | `rendertracks`, sprawdź `src` w XML |
+| `--import plik.mid -e` wisi | import wymaga okna | `fluidsynth` dla pliku MIDI |
+| `dump` kończy się błędem ekranu | `dump` wymaga X | `upgrade` |
+| melodia o oktawę za wysoko lub nisko | numeracja klawiszy LMMS nie jest numeracją MIDI | klawisz LMMS = nuta MIDI minus 12 |
+
+## 10. Mapa: cel i polecenie
+
+| Cel zlecenia | Polecenie lub skrypt |
+|---|---|
+| wyrenderować projekt do WAV | `lmms render p.mmpz -f wav -o w.wav -c ./lmmsrc` |
+| wyrenderować do MP3 | `lmms render p.mmpz -f mp3 -b 192 -o w.mp3 -c ./lmmsrc` |
+| wyrenderować do OGG | `lmms render p.mmpz -f ogg -o w.ogg -c ./lmmsrc` |
+| uzyskać stemy | `lmms rendertracks p.mmpz -o katalog -c ./lmmsrc` |
+| zajrzeć do projektu | `lmms upgrade p.mmpz p.mmp -c ./lmmsrc` |
+| zbudować podkład z nut | `scripts/generuj-podklad.py` |
+| sprawdzić wynik | `scripts/pomiar-wyniku.sh` |
+| wykonać pętlę | `lmms render p.mmp -l -f wav -o petla.wav -c ./lmmsrc` |
+| wynik w FLAC | `lmms` do WAV, potem `ffmpeg` |
+| zmienić tempo lub głośność | edycja XML, potem `lmms render` |
+
+## 11. Plik MIDI: co zamiast importu
+
+Gdy zlecenie zawiera plik `.mid`, wykonaj kolejno:
+
+1. Sprawdź, czy chodzi o samo odtworzenie pliku z bankiem General MIDI. Jeśli tak, użyj `fluidsynth`.
+2. Jeśli melodia ma zagrać brzmieniami LMMS, odczytaj nuty w Pythonie i wpisz je jako elementy `note` w
+   generatorze; przeliczenia pozycji i klawisza opisuje `references/format-projektu-xml.md`.
+3. Jeśli użytkownik chce pracować w oknie, przekaż plik człowiekowi.
+4. Wynik zmierz i znormalizuj, bo render `fluidsynth` bywa cichy.
+
+Nie próbuj `--import ... -e` bez okna: proces będzie wisiał do limitu czasu.
+
+## 12. Diagnoza: wynik jest zły
+
+### Cisza w wyniku
+
+1. Zmierz poziom: `sox wynik.wav -n stats`. RMS równe `-inf` to cisza.
+2. Wyrenderuj stemy i sprawdź, która ścieżka ma sygnał.
+3. Wyszukaj w XML ścieżki `src` sampli i sprawdź, czy pliki istnieją.
+4. Zobacz, czy ścieżka nie ma `muted="1"`.
+5. Jeśli instrument pochodzi z wtyczki Carla lub VST, w tej instalacji nie zagra.
+
+### Przester
+
+1. Zmierz `sox wynik.wav -n stats`; szczyt blisko 0 dB i tysiące próbek na szczycie to przester.
+2. Wyrenderuj stemy i znajdź ścieżkę o najwyższym szczycie.
+3. Obniż jej `vol` w projekcie i wyrenderuj ponownie.
+
+### Zła długość
+
+1. Policz oczekiwaną długość z tempa i liczby taktów (4 uderzenia na takt).
+2. Pamiętaj o ogonie wybrzmienia: render bez `-l` jest dłuższy.
+3. Dla pętli użyj `-l` i sprawdź znaczniki `lp0pos` oraz `lp1pos`.
+
+### Brak pliku wynikowego
+
+1. Zajrzyj do pliku `render.err`.
+2. Sprawdź, czy katalog docelowy istnieje (stemy).
+3. Sprawdź, czy format jest jednym z `wav`, `ogg`, `mp3`.
+
+## 13. Wzorce wywołań
+
+Render gotowego projektu z komentarzem w dzienniku:
+
+```
+lmms render projekt.mmpz -f wav -o podklad.wav -c ./lmmsrc 2>render.err
+```
+
+Wzorzec podstawowy ma zawsze cztery części:
+
+- akcja (`render`, `rendertracks`, `upgrade`),
+- plik projektu,
+- opcje formatu i wyjścia (`-f`, `-o`),
+- opcja konfiguracji `-c ./lmmsrc` i przekierowanie stderr.
+
+Wzorzec stemów dodaje katalog docelowy utworzony wcześniej. Wzorzec jakości końcowej dodaje `-x 4 -i sincbest`.
+Wzorzec szybkiego podglądu dodaje `-x 1 -i linear`. Wzorzec przetwarzania dalej dodaje `-a -s 48000`.
+
+## 14. Szablon notatki do zlecenia
+
+Przy zleceniu na muzykę zapisz w notatce zadania (nie w repozytorium):
+
+| Pole | Wartość |
+|---|---|
+| projekt źródłowy | ścieżka i format (`.mmp`, `.mmpz` albo wygenerowany) |
+| zmiany w projekcie | tempo, głośność, wyciszone ścieżki |
+| render | format, częstotliwość, przepływność, pętla lub bez |
+| wynik | ścieżka pliku, długość w sekundach |
+| poziom | szczyt i RMS po renderze |
+| licencja | źródło projektu i sampli, ewentualne ograniczenia |
+| uwagi | komunikaty z `render.err`, o ile niosą informację |
+
+## 15. Decyzje, które podejmujesz sam
+
+| Sytuacja | Decyzja |
+|---|---|
+| użytkownik podaje `.mid` | `fluidsynth`, chyba że prosi o brzmienie LMMS |
+| wynik ma być w FLAC | WAV z `lmms`, FLAC z `ffmpeg` |
+| brak formatu w zleceniu | WAV 16 bit, 44,1 kHz |
+| brak głośności docelowej | szczyt około -3 dBFS, bez normalizacji |
+| projekt demonstracyjny w materiale komercyjnym | zgłoś licencję, nie wykonuj bez zgody |
+| przester | obniż `vol` ścieżek, nie dodawaj głośności |
+
+## 16. Czego nie robić
+
+- Nie uruchamiaj `lmms` bez akcji, bo otworzy okno edytora.
+- Nie renderuj bez `-o`: plik projektu zostanie nadpisany.
+- Nie importuj MIDI przez `--import` bez okna.
+- Nie zakładaj `-f flac`: program go odrzuca.
+- Nie zapisuj w `~`; konfiguracja idzie przez `-c ./lmmsrc`.
+- Nie kopiuj próbek z cudzych projektów do materiału komercyjnego bez sprawdzenia licencji.
+- Nie podawaj użytkownikowi wyniku bez pomiaru długości i poziomu.
+- Nie zamieniaj klawiszy LMMS i MIDI bez przeliczenia o 12 półtonów.
+
+## 17. Pytania do zleceniodawcy
+
+Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić z zlecenia:
+
+1. Czy źródłem jest projekt LMMS, plik MIDI, czy opis słowny?
+2. Jaki format i jakiej jakości ma mieć wynik?
+3. Czy potrzebna jest pętla, czy zwykły utwór z wybrzmieniem?
+4. Czy potrzebne są stemy, czy sam miks?
+5. Do czego posłuży muzyka (komercyjnie, wideo, gra), bo od tego zależy licencja?
+
+## 18. Pomiary czasu i pamięci
+
+| Projekt | Długość | Czas renderu | Pamięć |
 |---|---|---|---|
-| `shorties/Root84-TrancyLoop.mmpz` | 9 s | 0,7 s | – |
+| `shorties/Root84-TrancyLoop.mmpz` | 9 s | 0,7 s | brak pomiaru |
 | `demos/TobyDox-Psycho.mmpz` | 176 s | 8,6 s | 96 MB |
 | `demos/Root84-Initialize.mmpz` | 365 s | 20,1 s | 158 MB |
 | `demos/unfa-Spoken.mmpz` | 401 s | 53,0 s | 482 MB |
 
-Render jest szybszy od czasu rzeczywistego (7–20×), zależnie od liczby instrumentów i efektów.
+Render jest szybszy niż czas rzeczywisty. Limit czasu zadań dobieraj z zapasem względem długości utworu.
 
-### Przepis 2. Stemy – każda ścieżka osobno
+## 19. Lista kontrolna przed oddaniem wyniku
 
-```bash
-mkdir -p sciezki                                   # bez tego: "Could not open file ./sciezki/3_Werbel.wav"
-lmms rendertracks projekt.mmp -f wav -o sciezki -c ./lmmsrc 2>/dev/null
-for f in sciezki/*.wav; do echo "$f $(sox "$f" -n stats 2>&1 | awk '/Pk lev dB/{print "pk="$4} /RMS lev dB/{print "rms="$4}' | tr '\n' ' ')"; done
-```
+- [ ] Wywołanie miało `-c ./lmmsrc`, `-o` i przekierowany stderr.
+- [ ] Długość zgodna z oczekiwaną (`soxi -D`).
+- [ ] Brak ciszy i przesteru (`scripts/pomiar-wyniku.sh`).
+- [ ] Stemy w istniejącym katalogu, gdy wynik idzie do miksu.
+- [ ] Format i głośność dostosowane do odbiorcy.
+- [ ] Licencja projektu i sampli sprawdzona.
+- [ ] Wyniki w katalogu zadania; nic w `~`.
+- [ ] Oryginał projektu bez zmian.
 
-Próba (projekt z przepisu 5): `1_Melodia.wav pk=-0.00 rms=-18.73`, `2_Stopa.wav pk=-0.00 rms=-11.64`,
-`3_Werbel.wav pk=-1.96 rms=-26.98` – od razu widać, które ścieżki przesterowują sumę. Stemy przydają się
-do miksu w `sox -m`, do montażu wideo (muzyka bez perkusji pod lektora) i do diagnozy ciszy.
+## 20. Pliki paczki
 
-### Przepis 3. Projekt jako czytelny XML (bez ekranu)
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/format-projektu-xml.md` | gdy projekt trzeba obejrzeć, zmienić kodem albo wygenerować, gdy chodzi o klawisze, ticki, presety i sample |
+| `references/publikacja-midi-i-integracje.md` | gdy wynik idzie do odbiorcy, trzeba dobrać głośność, zbudować pętlę, obsłużyć MIDI albo ocenić licencje i wydajność |
+| `scripts/generuj-podklad.py` | gdy trzeba zbudować projekt z melodii i perkusji kodem (przepisy 2 do 8, 11 i 12) |
+| `scripts/pomiar-wyniku.sh` | gdy trzeba sprawdzić długość, ciszę i przester w wyniku renderu (przepis 4) |
 
-```bash
-lmms upgrade "$LM/projects/shorties/Root84-TrancyLoop.mmpz" tr.mmp -c ./lmmsrc >/dev/null 2>&1
-grep -o '<head [^>]*>' tr.mmp            # tempo (bpm), głośność (mastervol), transpozycja (masterpitch)
-python3 -c "import xml.etree.ElementTree as E; [print(t.get('type'), t.get('name')) for t in E.parse('tr.mmp').getroot().iter('track')]"
-```
+---
 
-Wynik próby: 49 kB XML, `bpm="133"`, `mastervol="10"`, ścieżki: `1 Beat/Bassline 0`, sample perkusji,
-`0 Bass`, `0 Pads`, `0 Lead`, `6 Automation track`. Typy ścieżek: 0 instrument, 1 Beat/Bassline,
-2 sample (audio), 5/6 automatyka. Bez LMMS: `.mmpz` to 4 bajty długości + zlib:
-`python3 -c "import zlib,sys; sys.stdout.write(zlib.decompress(open('p.mmpz','rb').read()[4:]).decode())"`.
-
-### Przepis 4. Zmiana tempa, głośności, wyciszenie ścieżki – edycja XML
-
-```python
-import xml.etree.ElementTree as ET
-t = ET.parse("tr.mmp"); root = t.getroot()
-h = root.find("head"); h.set("bpm", "100")             # tempo
-h.set("mastervol", "10")                               # głośność główna w % (projekt miał 10)
-for tr in root.iter("track"):
-    if tr.get("name") == "Lead": tr.set("muted", "1")   # wycisz ścieżkę po nazwie
-t.write("tr100.mmp", encoding="unicode", xml_declaration=True)
-```
-
-Próba: ten sam projekt przy 133 BPM – 9,02 s, przy 100 BPM – 12,00 s (stosunek 1,33 zgodny z tempem).
-Zapis bez `<!DOCTYPE lmms-project>` LMMS przyjmuje bez ostrzeżeń. Transpozycja całości: `masterpitch`
-w półtonach (np. `-2`); głośność ścieżki: atrybut `vol` w `instrumenttrack` (procent, 0–200).
-
-### Przepis 5. Podkład wygenerowany kodem: melodia z presetu + perkusja z sampli
-
-Projekt LMMS to XML, więc prosty podkład można zbudować skryptem i wyrenderować. Ticki: takt 4/4 = 192,
-ćwierćnuta = 48, ósemka = 24. Klawisze LMMS: **57 = A4 (440 Hz)**, 60 = C5 – numeracja przesunięta
-o 12 względem MIDI (MIDI A4 = 69).
-
-```python
-# generuj.py – projekt LMMS (.mmp) z kodu: melodia z presetu .xpf + perkusja z sampli AudioFileProcessor
-import xml.etree.ElementTree as ET, copy, sys
-LM = "/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms"
-TAKT = 192; CW = TAKT // 4          # ticki: takt 4/4 = 192, ćwierćnuta = 48
-
-def sciezka_z_presetu(xpf, nazwa, vol=None):
-    it = ET.parse(xpf).getroot().find("instrumenttracksettings/instrumenttrack")
-    if vol is not None: it.set("vol", str(vol))       # głośność ścieżki 0–200 (%)
-    t = ET.Element("track", type="0", name=nazwa, muted="0", solo="0")
-    t.append(copy.deepcopy(it)); return t
-
-def sciezka_sampla(plik, nazwa, vol=100):
-    t = ET.Element("track", type="0", name=nazwa, muted="0", solo="0")
-    it = ET.SubElement(t, "instrumenttrack", vol=str(vol), pan="0", fxch="0", pitch="0", basenote="57",
-                       pitchrange="1", usemasterpitch="1")
-    ins = ET.SubElement(it, "instrument", name="audiofileprocessor")
-    ET.SubElement(ins, "audiofileprocessor", src=plik, sframe="0", eframe="1", lframe="0",
-                  stutter="0", amp="100", reversed="0", looped="0", interp="1")
-    ET.SubElement(it, "fxchain", numofeffects="0", enabled="0")
-    return t
-
-def wzorzec(t, pos, nuty, nazwa="p"):
-    """nuty: lista (pozycja_ticki, klawisz, dlugosc_ticki, glosnosc 0-200); klawisz 57 = A4 (440 Hz)."""
-    p = ET.SubElement(t, "pattern", pos=str(pos), name=nazwa, muted="0", type="1", steps="16")
-    for poz, k, d, v in nuty:
-        ET.SubElement(p, "note", pos=str(poz), key=str(k), len=str(d), vol=str(v), pan="0")
-
-bpm = int(sys.argv[2]) if len(sys.argv) > 2 else 110
-proj = ET.Element("lmms-project", version="1.0", creator="LMMS", creatorversion="1.2.2", type="song")
-ET.SubElement(proj, "head", bpm=str(bpm), mastervol="100", masterpitch="0", timesig_numerator="4", timesig_denominator="4")
-song = ET.SubElement(proj, "song")
-tc = ET.SubElement(song, "trackcontainer", type="song")
-
-PRESET = sys.argv[3] if len(sys.argv) > 3 else "TripleOscillator/Bell.xpf"
-mel = sciezka_z_presetu(f"{LM}/presets/{PRESET}", "Melodia", vol=20)
-gama = [57, 59, 60, 62, 64, 62, 60, 59]           # A4 H4 C5 D5 E5 D5 C5 H4
-for takt in range(2):                               # 2 takty ósemek
-    wzorzec(mel, takt * TAKT, [(i * (CW // 2), gama[(i + takt * 4) % 8], CW // 2, 100) for i in range(8)], f"m{takt}")
-tc.append(mel)
-stopa = sciezka_sampla("drums/kick01.ogg", "Stopa", vol=40)
-wzorzec(stopa, 0, [(b * CW, 57, CW // 2, 100) for b in range(8)])
-tc.append(stopa)
-werbel = sciezka_sampla("drums/snare01.ogg", "Werbel", vol=60)
-wzorzec(werbel, 0, [(b * CW, 57, CW // 2, 100) for b in (1, 3, 5, 7)])
-tc.append(werbel)
-ET.SubElement(song, "fxmixer").append(ET.Element("fxchannel", num="0", name="Master", volume="1", muted="0", soloed="0"))
-ET.SubElement(song, "timeline", lp0pos="0", lp1pos=str(2 * TAKT), lpstate="0")
-ET.SubElement(song, "controllers")
-ET.indent(proj)
-with open(sys.argv[1], "w", encoding="utf-8") as f:
-    f.write('<?xml version="1.0"?>\n<!DOCTYPE lmms-project>\n'); f.write(ET.tostring(proj, encoding="unicode"))
-```
-
-```bash
-python3 generuj.py utwor.mmp 110                                   # domyślnie TripleOscillator/Bell
-python3 generuj.py utwor.mmp 120 LB302/AcidLead.xpf                # inny preset z $LM/presets
-lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>/dev/null
-```
-
-Wyniki prób: 2 takty przy 110 BPM → 6,55 s (z wybrzmieniem), render 0,2 s. Pierwsza wersja z
-głośnościami 45/100/80 dawała **przester** (szczyt 0 dBFS, 2 040 próbek na granicy) – po zmianie na
-20/40/60: szczyt -0,67 dBFS, RMS -18,3 dB. Presety: `LB302/AcidLead.xpf` pk -0,48, `Organic/organ_blues.xpf`
-pk -1,66. Sample: ścieżka względna (`drums/kick01.ogg`) liczy się od `$LM/samples`; własny plik podawaj
-**ścieżką bezwzględną** (sprawdzone z WAV wygenerowanym przez zynaddsubfx). Presetów ZynAddSubFX
-(`.xiz`) ta funkcja nie wczyta – to inny format; brzmienie Zyn renderuj skillem `zynaddsubfx`.
-
-### Przepis 6. Pętla do strony, gry albo wideo
-
-```bash
-lmms render utwor.mmp -l -f wav -o petla.wav -c ./lmmsrc 2>/dev/null   # dokładnie od lp0pos do lp1pos
-sox petla.wav petla4.wav repeat 3                                       # 4 powtórzenia bez przerw
-ffmpeg -v error -y -i petla.wav -c:a libopus -b:a 96k petla.webm
-```
-
-Próba: z `-l` – 4,362 s (teoria: 2 takty × 4 × 60 / 110 = 4,364 s), bez `-l` – 6,545 s (z ogonem
-pogłosu i wybrzmienia). `repeat 3` → 17,45 s. Znaczniki pętli: `<timeline lp0pos="0" lp1pos="384">` w
-tickach. Do pętli w przeglądarce Opus/WebM i AAC/M4A; w grach często OGG Vorbis (`-f ogg`).
-
-### Przepis 7. Poziomy i przygotowanie do publikacji
-
-LMMS **nie ma limitera** na sumie – kilka głośnych ścieżek łatwo przesteruje wynik, a kod wyjścia 0
-nic o tym nie mówi. Procedura:
-
-1. `sox wynik.wav -n stats` – `Pk lev dB` blisko 0,00 i duży `Pk count` (tysiące) = przester.
-2. `rendertracks` (przepis 2) – znajdź ścieżkę z najwyższym poziomem, obniż jej `vol` (przepis 4/5).
-3. Render z zapasem (szczyt ok. -3 dBFS) i dopiero potem głośność docelowa:
-   `ffmpeg -i wynik.wav -af loudnorm=I=-14:TP=-1:LRA=11 -ar 48000 publikacja.wav` (serwisy muzyczne
-   ok. -14 LUFS, wideo w sieci -14…-16, podcast -16, radio/telewizja EBU R128 -23).
-4. Kontrola: `ffmpeg -i publikacja.wav -af ebur128=framelog=quiet -f null - 2>&1 | grep ' I:'`.
-
-### Przepis 8. Przegląd brzmień presetów (wybór instrumentu)
-
-```bash
-for p in TripleOscillator/Bell.xpf LB302/AcidLead.xpf Organic/organ_blues.xpf Organic/pad_rich.xpf; do
-  n=$(basename "$p" .xpf)
-  python3 generuj.py "pr_$n.mmp" 110 "$p" && lmms render "pr_$n.mmp" -f wav -o "pr_$n.wav" -c ./lmmsrc 2>/dev/null
-done
-sox pr_*.wav przeglad.wav          # jeden plik do odsłuchu; kolejność = kolejność nazw plików
-```
-
-Próba: 4 presety → sklejka 26,2 s; każdy preset to 0,2–0,5 s renderu. Człowiekowi podaj sklejkę i listę nazw; wybrane brzmienie wpisz do
-generatora. Pełna lista: `ls $LM/presets/*/`.
-
-### Przepis 9. Plik MIDI – czego nie robić i co zamiast
-
-`xvfb-run -a lmms -c ./lmmsrc --import plik.mid -e` **zawiesza się** (próba: przerwane po 60 s
-`timeout`, bez wyniku – edytor czeka na okno dialogowe). Zamiast tego:
-
-- cały plik `.mid` z bankiem General MIDI: `fluidsynth -ni -F wynik.wav -r 48000 /usr/share/sounds/sf2/FluidR3_GM.sf2 plik.mid`
-  (skill `fluidsynth`; próba: gama 8 nut → 4,9 s WAV w 0,3 s; wynik cichy, RMS -42 dB – normalizuj);
-- nuty z MIDI do projektu LMMS: odczytaj zdarzenia (np. `mido` w środowisku Pythona projektu) i wpisz
-  je jako `<note pos key len vol>` generatorem z przepisu 5 (pozycja w tickach LMMS = tick MIDI × 48 / PPQ,
-  klawisz LMMS = nuta MIDI − 12);
-- człowiek z oknem: import MIDI w edytorze LMMS na swoim komputerze.
-
-## 5. Integracja z innymi programami serwera
-
-- `sox`, `ffmpeg` – pomiar poziomów, sklejki, pętle, kodowanie (przepisy 1, 6, 7).
-- `zynaddsubfx` – pojedyncze brzmienia i dźwięki; wynik WAV jako sampel w LMMS (ścieżka bezwzględna).
-- `fluidsynth`, `sfizz` – render plików MIDI i instrumentów z próbek; LMMS ma też wtyczkę `sf2player`.
-- `lilypond`, `musescore` – nuty do druku z tej samej melodii (lista nut z generatora → zapis `.ly`).
-- `ace-step`, `stable-audio` – podkład z opisu, który można potem połączyć ze stemami LMMS (`sox -m`).
-- Wideo: `ffmpeg -i film.mp4 -i podklad.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest film-z-muzyka.mp4`.
-- `audacity` – ręczna obróbka przez człowieka.
-
-## 6. Wydajność
-
-- Render 7–20× szybciej niż czas rzeczywisty (tabela w przepisie 1); proste projekty z generatora – ułamek sekundy.
-- Pamięć: od ok. 100 MB (proste) do ok. 0,5 GB (rozbudowane demo z wieloma instrumentami).
-- `-x 1` i `-i linear` skracają render kosztem jakości (do szybkich podglądów); `-x 4 -i sincbest` – wersja końcowa.
-- Kilka renderów naraz to osobne procesy; każdy używa głównie jednego rdzenia – można uruchamiać równolegle
-  (osobne pliki `-c` nie są wymagane, ale wyniki muszą mieć różne nazwy).
-
-## 7. Typowe błędy: objaw → przyczyna → naprawa
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| Projekt nadpisany plikiem dźwiękowym | brak `-o` przy `render` | zawsze `-o`; oryginał trzymaj w kopii |
-| `Could not open file ./sciezki/1_….wav for writing` | katalog dla `rendertracks` nie istnieje | `mkdir -p sciezki` |
-| `Invalid output format flac.` | ta wersja nie ma FLAC mimo pomocy | WAV + `ffmpeg -c:a flac` |
-| Tysiące linii `|---  | 42%` w dzienniku | pasek postępu na stderr | `2>/dev/null` albo `2>render.err` |
-| Próba zapisu `~/.lmmsrc` / `Permission denied` | brak `-c` | `-c ./lmmsrc` w każdym wywołaniu |
-| `Cannot load library …libcarlabase.so` | brak bibliotek Carla dla wtyczek Carla | nieszkodliwe; projekty z wtyczkami Carla zagrają bez nich |
-| Wynik przesterowany (Pk 0 dB) | suma ścieżek bez limitera | obniż `vol` ścieżek (przepis 7) |
-| Cisza w wyniku, kod 0 | instrument niedostępny (VST, Carla), zła ścieżka sampla | `rendertracks`, sprawdź ścieżki `src=` w XML |
-| `--import plik.mid -e` wisi | import wymaga okna | przepis 9 |
-| `dump` kończy się błędem ekranu | `dump` wymaga X | `upgrade` (przepis 3) albo `xvfb-run -a` |
-| Melodia o oktawę za wysoko/nisko | numeracja klawiszy LMMS ≠ MIDI | klawisz LMMS = nuta MIDI − 12 |
-
-## 8. Checklista
-
-- [ ] Każde wywołanie: `-c ./lmmsrc`, `-o` z nazwą wyniku, stderr przekierowany.
-- [ ] Wynik: `soxi -D` (długość zgodna z oczekiwaną), `sox -n stats` (brak ciszy i przesteru).
-- [ ] Stemy przez `rendertracks` do istniejącego katalogu, gdy wynik ma iść do miksu lub montażu.
-- [ ] Głośność docelowa (`loudnorm`) i format dla odbiorcy (MP3/Opus/AAC/OGG).
-- [ ] Licencja projektu/sampli sprawdzona, jeśli użyto demo lub sampli LMMS w materiale komercyjnym.
-- [ ] Wyniki w katalogu projektu; brak plików w `~`.
-
-## 9. Ścieżka nauki
-
-1. Przepis 1 i 3 – render demo i podgląd struktury XML.
-2. Przepisy 2 i 7 – stemy i poziomy (najczęstsze źródło złych wyników).
-3. Przepisy 4–6 – zmiany projektu kodem, własny generator, pętle.
-4. Przepisy 8–9 – dobór brzmień i praca z MIDI przez fluidsynth.
-
-Zasada: kod wyjścia 0 z LMMS nie oznacza dobrego dźwięku – każdy wynik mierz `sox … stats` i porównuj
-długość z oczekiwaną.
-
-## 10. Licencja
-
-LMMS – GNU GPL v2 lub nowsza; dźwięk wyrenderowany przez program należy do autora projektu. Projekty
-demonstracyjne (`$LM/projects/demos`, `shorties`) mają licencje autorów – zwykle Creative Commons
-(CC BY / CC BY-SA / CC BY-NC). W samych plikach licencji zwykle nie ma – `<projectnotes>` w XML podaje
-najwyżej autora i źródło (np. `unfa - Spoken released for LMMS 1.0.0 2014-02-05`). Demo traktuj jako
-materiał do nauki i prób; w materiałach komercyjnych używaj tylko własnych projektów (przepis 5). Sample i presety dostarczone z LMMS są na licencjach
-wolnych (GPL/CC) – w praktyce można ich używać w utworach, przy redystrybucji samych sampli zachowaj licencję.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `lmms` · danaco-id-0508 · plik `SKILL.md`
