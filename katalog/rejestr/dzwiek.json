@@ -428,7 +428,7 @@
       "zweryfikowano": "2026-10-02",
       "krotki_opis": "Lektor w ponad 600 językach na CPU, głos z opisu lub klon z próbki (niekomercyjnie).",
       "opis_szczegolowy": "Do czego: OmniVoice (k2-fsa, ponad 600 języków z polskim) przez audio.cpp na CPU: tekst → WAV 24 kHz mono; głos z opisu (--instruct) albo klon z próbki (--voice-ref + --reference-text).\nKiedy używać: lektor w rzadkim języku; dobór głosu krótkim opisem.\nKiedy nie używać: zastosowanie komercyjne (licencja wag CC-BY-NC) — wtedy lektor-audio8 albo lektor-moss-nano (Apache-2.0).\nWywołanie (przykład): lektor-omnivoice --text \"Dzień dobry.\" --out lektor.wav --instruct \"male, low pitch\"\nTest działania: `lektor-omnivoice --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-02: działa. Sprawdzone w praktyce: krótkie zdanie polskie → WAV 24 kHz (RTF ok. 3); potwierdzone na kontach agent i danaco-nexus.\nPułapki:\n- Licencja wag CC-BY-NC: wyłącznie niekomercyjnie.\n- --instruct przyjmuje tylko znane cechy (np. male, female, low pitch); nieznana wartość kończy się błędem — to oczekiwane, nie awaria.\n- Dłuższy tekst: --text-chunk-size 160. LEKTOR_WATKI ustawia liczbę wątków.\nPowiązane programy: lektor-audio8, lektor-moss-nano.",
-      "skill": "lektor-audiocpp"
+      "skill": "lektor-omnivoice"
     },
     {
       "polecenie": "lilypond",
