@@ -433,7 +433,7 @@
       "proba": "dropuser --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "postgresql",
+      "skill": "dropuser",
       "wersja": "18.6",
       "krotki_opis": "Usuwa rolę (użytkownika) z klastra PostgreSQL, o ile nie posiada już obiektów.",
       "opis_szczegolowy": "Do czego: dropuser (PostgreSQL 18.6): usuwa rolę (użytkownika) z klastra; odmówi, dopóki rola jest właścicielem obiektów albo ma uprawnienia — najpierw REASSIGN OWNED i DROP OWNED w psql.\nKiedy używać: usuń użytkownika PostgreSQL; usunięcie konta aplikacji po wycofaniu usługi; sprzątanie ról testowych.\nKiedy nie używać: Odebranie dostępu bez usuwania roli zrób `ALTER ROLE … NOLOGIN` w `psql`; użytkownika MariaDB usuwa `mariadb -e 'DROP USER …'`.\nWywołanie (przykład): dropuser -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test\nTest działania: `dropuser --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dropuser --if-exists tester` usunął rolę testową; `dropuser sklep_app` odmówił z komunikatem „owner of database sklep”.\nPułapki:\n- Rola będąca właścicielem bazy lub obiektów jest odrzucana („owner of database …”) — najpierw `REASSIGN OWNED BY … TO …` i `DROP OWNED BY …` w każdej bazie.\n- Bez `-h <katalog gniazda> -p <port>` łączy się z domyślnym gniazdem zamiast klastra projektu.\nPowiązane programy: createuser, psql, dropdb.\nWersja: 18.6.\nPełna instrukcja: skill „postgresql” — /danaco/programy/katalog/skille/postgresql/SKILL.md."
