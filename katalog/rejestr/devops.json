@@ -492,7 +492,7 @@
       "proba": "date -d '2026-01-01 +7 days' +%F | grep -qx 2026-01-08",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
+      "skill": "date",
       "krotki_opis": "Wypisuje i formatuje datę oraz czas, przelicza daty względne i znaczniki uniksowe.",
       "opis_szczegolowy": "Do czego: date (uutils coreutils 0.10): wypisuje i formatuje datę i czas (+%F, -Iseconds, -u), przelicza daty względne (-d '2026-10-01 +7 days') i znaczniki uniksowe (-d @1780000000). Zegar serwera działa w UTC.\nKiedy używać: znacznik czasu w nazwie pliku albo logu; data za 14 dni albo tydzień temu; zamiana znacznika uniksowego (timestamp) na datę; data w formacie ISO 8601.\nKiedy nie używać: Obliczenia na wielu datach z pliku (różnice, grupowanie) rób w `python3` albo `mlr`.\nWywołanie (przykład): date -d '2026-10-01 +14 days' +%F\nTest działania: `date -d '2026-01-01 +7 days' +%F | grep -qx 2026-01-08` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `date -d '2026-10-01 +14 days' +%F` → 2026-10-15; `date -d @1780000000 -u -Iseconds` → 2026-05-28T20:26:40+00:00.\nPułapki:\n- Zegar serwera działa w UTC; dla czasu polskiego dodaj `TZ=Europe/Warsaw date …`.\n- Nazwy dni i miesięcy zależą od LANG (w sesji po polsku, przez env -i po angielsku) — do nazw plików używaj formatów liczbowych `+%F` i `+%Y%m%d-%H%M%S`.\nPowiązane programy: touch, python3, mlr.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco/programy/katalog/skille/narzedzia-system-procesy/SKILL.md.",
       "opis_wykaz": "Wypisuje i formatuje datę i czas, przelicza daty względne i znaczniki uniksowe; zegar serwera działa w UTC. Typowe użycie: znacznik czasu w nazwie pliku albo logu.",
