@@ -1,295 +1,454 @@
 ---
 name: danaco-kosz-fuse
-description: danaco-kosz-fuse — warstwa plikowa FUSE (Go, go-fuse) przechwytująca kasowanie w katalogu projektów i przenosząca skasowane pliki/katalogi do kosza zamiast usuwać je trwale, niezależnie od tego, JAK skasowanie nastąpiło (rm, unlink(), find -delete, SFTP, program w Pythonie) — w przeciwieństwie do wrappera `/danaco/programy/bin/rm`, który chroni tylko wywołania samego `rm`. Sięgaj po ten skill, gdy trzeba odzyskać przypadkowo skasowany materiał spoza zasięgu `rm`, gdy projektujesz/diagnozujesz mechanizm kosza na poziomie systemu plików, albo gdy pada „danaco-kosz-fuse", „warstwa kosza", „skasowane przez SFTP/skrypt", „montaż FUSE katalogu projektów".
+description: "Warstwa FUSE kosza serwera Danaco (danaco-kosz-fuse, Go, źródło w /danaco/uslugi/kosz-fuse): przechwytuje każde unlink i rmdir w zamontowanym drzewie i przenosi plik lub pusty katalog do kosza /danaco/kosz zamiast usuwać go trwale, niezależnie od tego, czy kasuje rm, find -delete, os.remove, SFTP czy inny program. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca No such file or directory albo Invalid cross-device link), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam dysk) albo zmienić jej kod. Zwykłe kasowanie to nakładka rm, nie ten program."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program danaco-kosz-fuse: kod własny Danaco; biblioteka go-fuse: BSD-3-Clause"
+compatibility: "danaco-nexus: uruchamianie po nazwie danaco-kosz-fuse; montaż wymaga roota i zgodnego z AppArmor punktu; pozostałe serwery: serwer MCP danaco-danaco, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0096
+  program: danaco-kosz-fuse
+  dziedzina: danaco
+  plik: SKILL.md
+  wersja-programu: "kod w /danaco/uslugi/kosz-fuse"
 ---
 
-# danaco-kosz-fuse na serwerze Nexusa
+# danaco-kosz-fuse — kosz na poziomie systemu plików
 
-## Do czego służy i kiedy sięgać
+## 1. Do czego służy i jak współpracuje z nakładką rm
 
-To nie jest polecenie do jednorazowego wywołania na pliku — to **demon FUSE**, który montuje się NAD
-katalogiem projektów i przepuszcza przez siebie wszystkie operacje systemu plików, przechwytując tylko dwie:
-**usunięcie pliku** (`unlink`) i **usunięcie pustego katalogu** (`rmdir`). Zamiast faktycznie skasować,
-przenosi element do `/danaco/kosz/<projekt>/`. Kluczowa przewaga nad prostszym `rm`-wrapperem
-(`/danaco/programy/bin/rm`, który przechwytuje tylko wywołania polecenia `rm`) — **ten mechanizm działa na
-poziomie jądra/systemu plików**, więc łapie kasowanie niezależnie od narzędzia: `os.remove()` w Pythonie,
-`find -delete`, `busybox rm` w kontenerze, zdalny klient SFTP, edytor zapisujący przez „usuń i utwórz od
-nowa" — wszystko, co finalnie wywołuje `unlink`/`rmdir` na zamontowanym katalogu.
+`danaco-kosz-fuse` to demon FUSE (jednoplikowy program Go na bibliotece `hanwen/go-fuse/v2`, binarka 4,4 MB,
+źródło ok. 180 wierszy w `/danaco/uslugi/kosz-fuse/main.go`). Montuje się nad katalogiem danych i przepuszcza
+przez siebie wszystkie operacje systemu plików, przechwytując tylko dwie: usunięcie pliku (`unlink`) i usunięcie
+pustego katalogu (`rmdir`). Zamiast kasować, przenosi element do kosza `/danaco/kosz`. Węzeł dziedziczy
+`fs.LoopbackNode`, więc odczyt, zapis, tworzenie i zmiana nazwy idą do źródła bez zmian.
 
-Sięgaj po ten skill, gdy:
-- trzeba **odzyskać** coś skasowanego przez narzędzie inne niż `rm` (np. skrypt automatyzacji, klient FTP),
-- projektujesz/uruchamiasz **wdrożenie** tej ochrony na katalogu projektów (montaż jako usługa systemd),
-- diagnozujesz, dlaczego montaż się nie udał albo dlaczego coś nie trafiło do kosza,
-- trzeba wyjaśnić różnicę między tym mechanizmem a wrapperem `rm` przy planowaniu bezpieczeństwa danych.
+Przewaga nad nakładką `rm`: warstwa działa na poziomie systemu plików, więc łapie kasowanie niezależnie od
+narzędzia. Dotyczy to `os.remove()` w Pythonie, `find -delete`, `busybox rm` w kontenerze, klienta SFTP i
+edytora, który zapisuje przez „usuń i utwórz od nowa”.
 
-### Kiedy NIE używać i czym zastąpić
+Serwer chroni dane przed skasowaniem dwiema warstwami:
 
-- **Ochrona przed nadpisaniem pliku (nie skasowaniem)** — FUSE tutaj przechwytuje tylko `unlink`/`rmdir`,
-  nie `write`/`truncate`; nadpisanie pliku nową treścią nie trafia do kosza (stara treść po prostu ginie).
-  Do tego potrzebny byłby system kontroli wersji (git) albo kopie zapasowe, nie ten mechanizm.
-- **Jednorazowe bezpieczne kasowanie pojedynczego pliku z linii poleceń** — prościej użyć
-  `/danaco/programy/bin/rm` (nakładka opisana w instrukcji serwera w katalogu głównym `/danaco`: „Przenosi materiał do kosza zamiast kasować
-  bezpowrotnie") — nie trzeba do tego uruchamiać ani administrować demonem FUSE.
-- **Ochrona katalogów spoza `/danaco/projekty`** — ten program **odmawia montażu** nad katalogami domowymi,
-  `/danaco/programy` i samym koszem (twardo zakodowana lista bezpieczeństwa w kodzie źródłowym, patrz niżej)
-  — to narzędzie zaprojektowane specyficznie pod katalog projektów, nie ogólny mechanizm kosza dla całego
-  systemu plików.
+| Warstwa | Co przechwytuje | Czego nie przechwytuje | Gdzie trafia plik |
+|---|---|---|---|
+| nakładka `/danaco/programy/bin/rm` | polecenie `rm` wywołane z powłoki (także w skryptach) | `find -delete`, `os.remove()`, `unlink()` w programach, SFTP, `/usr/bin/rm` | `/danaco/kosz<pełna ścieżka katalogu>/<znacznik>_<nazwa>` |
+| `danaco-kosz-fuse` | każde `unlink` i `rmdir` w zamontowanym drzewie, bez względu na program | operacje poza punktem montażu; `rename` i nadpisanie pliku (`mv a b`, `> plik`) | `<kosz>/<pierwszy człon ścieżki>/<znacznik>_<nazwa>` |
 
-## Uruchamianie na serwerze Nexusa — i najpierw ważne zastrzeżenie o teście
+Oba mechanizmy mogą działać jednocześnie bez konfliktu. Nakładka `rm` sprawdza w `/proc/self/mounts`, czy nad
+`/danaco/projekty` stoi montaż `fuse.danaco-kosz`. Jeśli tak, schodzi z drogi i woła `/bin/rm`, żeby plik nie
+trafił do kosza dwa razy.
 
+## 2. Stan na serwerze danaco-nexus
+
+Według sprawdzenia z 1 października 2026 warstwa FUSE nie jest wdrożona:
+
+- katalog `/danaco/projekty` nie istnieje;
+- nie ma jednostki systemd montującej `danaco-kosz-fuse`;
+- `mount` nie pokazuje żadnego `fuse.danaco-kosz`;
+- działają tylko `danaco-kosz-czysc.timer` (codzienne czyszczenie) i `danaco-kosze.timer` (uzgadnianie koszy co
+  15 minut).
+
+Wniosek praktyczny: na tym serwerze `find -delete`, `os.remove()` i `/usr/bin/rm` kasują bezpowrotnie. Ochronę
+zapewnia dziś wyłącznie nakładka `rm`. Stałe wdrożenie warstwy to decyzja właściciela (jednostka systemd, reguła
+AppArmor, katalogi kosza).
+
+Program jest elementem obsługi serwera, a nie narzędziem pracy agenta nad zleceniem. Agent nie montuje go na
+własną rękę poza próbami opisanymi niżej.
+
+## 3. Kiedy ten program, a kiedy inny
+
+Kiedy sięgać:
+
+- „gdzie jest skasowany plik i jak go przywrócić” — `references/odzysk-i-uklad-kosza.md`;
+- „dlaczego kasowanie zwraca dziwny błąd” — sekcja 9 (tabela objawów);
+- planowanie wdrożenia nad katalogiem projektów — `references/wdrozenie-apparmor-systemd.md`;
+- zmiana kodu `main.go` — przepisy 1–6 jako zestaw testów regresji (sekcja 11).
+
+| Sytuacja | Program |
+|---|---|
+| zwykłe kasowanie pojedynczego pliku z powłoki | `rm` (nakładka przenosi do kosza) |
+| ochrona przed nadpisaniem pliku | `git` albo kopia zapasowa; warstwa kosza przechwytuje tylko `unlink` i `rmdir` |
+| opróżnianie kosza | `danaco-kosz-czysc` (usługa serwera) |
+| zakładanie katalogów kosza | `danaco-kosze` (usługa serwera) |
+| ochrona katalogów domowych, `/danaco/programy`, samego kosza | ten program ich nie chroni: odmawia montażu nad nimi |
+
+## 4. Uruchamianie
+
+```bash
+danaco-kosz-fuse -zrodlo KATALOG_ZRODLOWY -punkt KATALOG_WIDOCZNY [-kosz /danaco/kosz] [-gadaj]
 ```
-/danaco/programy/bin/danaco-kosz-fuse -zrodlo KATALOG_ZRODLOWY -punkt KATALOG_WIDOCZNY [-kosz /danaco/kosz] [-gadaj]
-```
-Polecenie jest w PATH przez `/danaco/programy/bin/danaco-kosz-fuse`. Katalog źródła
-(usługa infrastruktury, poza katalogiem programów): `/danaco/uslugi/kosz-fuse`. Źródło Go: `/danaco/uslugi/kosz-fuse/main.go` —
-czytelne, krótkie (~180 linii), warto zajrzeć bezpośrednio przy diagnozie, nie tylko polegać na tym
-opisie.
 
-**Zastrzeżenie zweryfikowane na tym serwerze: pełny test montażu end-to-end nie był możliwy w tej sesji.**
-Program montuje z opcją `AllowOther: true` (na stałe w kodzie źródłowym, nie flaga CLI) — jądro Linuksa
-wymaga do tego **albo uprawnień roota, albo `user_allow_other` ustawionego w `/etc/fuse.conf`**. Na tym
-serwerze `/etc/fuse.conf` ma tę opcję zakomentowaną, a ZLECENIE tej pracy zabrania zmian w `/etc` i użycia
-`sudo` — próba montażu kontem zwykłego użytkownika kończy się (zweryfikowano):
-```
-fusermount3: option allow_other only allowed if 'user_allow_other' is set in /etc/fuse.conf
-montaz nieudany: fusermount exited with code 256
-```
-**To nie jest błąd programu** — to zamierzone zachowanie jądra przy `AllowOther`, a program jest
-zaprojektowany do uruchomienia **jako usługa systemd działająca jako root** (żeby kosz był widoczny
-i dostępny dla wszystkich kont sesyjnych korzystających z katalogu projektów, zgodnie z komentarzem w
-źródle: „nazwa w koszu dostaje znacznik... żeby konto sesyjne nie zgadło jej bez prawa odczytu" — czyli
-mechanizm z założenia obsługuje wiele kont). Poniższe przepisy 1–3 są w pełni zweryfikowane (błędy walidacji
-argumentów, zanim dojdzie do faktycznego montażu); przepisy 4+ opisują zachowanie **na podstawie czytania
-kodu źródłowego** (autorytatywne, bo to własny, krótki program Danaco) — oznaczone wyraźnie jako
-nieprzetestowane end-to-end w tej sesji z powodu braku uprawnień root/`user_allow_other`.
-
-## Przegląd opcji
+Polecenie leży w `/danaco/programy/bin/danaco-kosz-fuse`. Test działania: `danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt`.
 
 | Flaga | Znaczenie |
 |---|---|
-| `-zrodlo KATALOG` | (wymagane) prawdziwe dane — to, co ma być chronione |
-| `-punkt KATALOG` | (wymagane) gdzie ten sam katalog ma być widoczny z ochroną kosza |
-| `-kosz KATALOG` | dokąd trafiają skasowane elementy (domyślnie `/danaco/kosz`) |
-| `-gadaj` | wypisuje na stdout każde przechwycone kasowanie (`kosz: ŹRÓDŁO -> CEL`) |
+| `-zrodlo KATALOG` | wymagane: prawdziwe dane do ochrony; musi istnieć, co program sprawdza przed montażem |
+| `-punkt KATALOG` | wymagane: punkt montażu, w którym drzewo źródła jest widoczne z ochroną kosza |
+| `-kosz KATALOG` | dokąd trafiają skasowane elementy; domyślnie `/danaco/kosz` |
+| `-gadaj` | wypisuje każde przechwycone kasowanie w postaci `kosz: ŹRÓDŁO -> CEL`; błędy przeniesienia są logowane zawsze |
 
-## Przepisy (1–3 zweryfikowane end-to-end na tym serwerze; 4+ ze źródła, oznaczone)
+Odrzucane punkty montażu: `/`, `/danaco`, `/danaco/uzytkownik`, `/danaco/programy`, `/danaco/kosz`. Porównanie
+następuje po `filepath.Clean`, więc `/danaco/programy/` też jest odrzucone. Lista jest zabezpieczeniem przed
+powtórką dawnej awarii; nie usuwaj jej przy modyfikacjach programu.
 
-### 1. Błąd przy braku wymaganych argumentów
+Opcje montażu zapisane na sztywno w kodzie: `allow_other`, `default_permissions`, nazwa systemu plików
+`danaco-kosz` (w `mount` widać `type fuse.danaco-kosz`), `AttrTimeout` i `EntryTimeout` po 1 s. Sygnały
+`SIGINT` i `SIGTERM` odmontowują punkt czysto (w logu `kosz: odmontowuje`).
 
-```bash
-danaco-kosz-fuse
+## 5. Jak działa przeniesienie: reguły, które trzeba znać
+
+1. **Projekt to pierwszy człon ścieżki** względem punktu montażu. `punkt/projekt-a/x/plik.txt` trafia do
+   `<kosz>/projekt-a/`. Plik leżący bezpośrednio w punkcie montażu idzie do `<kosz>/poza-projektami/`.
+2. **Brak katalogu projektu w koszu** oznacza próbę zapisu do `<kosz>/poza-projektami/`. Program nie zakłada
+   żadnego katalogu. Jeśli `poza-projektami` też nie istnieje, `rename` kończy się `ENOENT`, a użytkownik widzi
+   mylące `No such file or directory` przy kasowaniu istniejącego pliku. Plik wtedy nie ginie, leży w źródle.
+3. **Nazwa w koszu** to `RRRR-MM-DDTGG-MM-SS-PID-LOSOWA_nazwa`; nie nadpisuje wcześniejszych wpisów o tej samej
+   nazwie.
+4. **`rmdir` zachowuje semantykę POSIX.** Katalog niepusty daje `ENOTEMPTY` i nic nie jest przenoszone. Pusty
+   katalog trafia do kosza jak plik. Kasowanie drzewa (`rm -r`) przenosi więc pliki pojedynczo, a potem puste
+   katalogi.
+5. **Przeniesienie to `rename(2)`.** Kosz musi leżeć na tym samym systemie plików co źródło. Inaczej kasowanie
+   kończy się `EXDEV` („Invalid cross-device link”), a plik zostaje na miejscu.
+6. **Właściciel i prawa zostają**, bo to ten sam i-węzeł. W teście plik konta `admin` leżał w koszu jako
+   `admin`, mimo że warstwa działała jako root.
+7. **`Rename` i `mv` nie są przechwytywane.** Nadpisanie pliku (`mv -f`, wzorzec „zapisz nowy plik, potem
+   `os.rename()`”) nie tworzy kopii w koszu. Kosz chroni przed kasowaniem, nie przed nadpisaniem.
+8. **Błąd przeniesienia nigdy nie usuwa pliku po cichu.** Każdy taki błąd jest zgłaszany jako błąd kasowania, a
+   plik zostaje w źródle.
+
+### 5.1. Przebieg kasowania krok po kroku
+
+1. Program (`rm`, `find`, Python, klient SFTP) wywołuje `unlink` albo `rmdir` na ścieżce pod punktem montażu.
+2. Jądro przekazuje wywołanie do procesu `danaco-kosz-fuse` przez FUSE.
+3. Węzeł `Unlink` lub `Rmdir` ustala projekt: pierwszy człon ścieżki względem punktu montażu.
+4. Dla `rmdir` program sprawdza zawartość katalogu; niepusty daje `ENOTEMPTY` i koniec.
+5. Program buduje nazwę wpisu: znacznik czasu, PID, wartość losowa i oryginalna nazwa.
+6. Program wykonuje `os.Rename` z źródła do `<kosz>/<projekt>/` (albo do `<kosz>/poza-projektami/`).
+7. Przy powodzeniu wywołanie kończy się kodem 0, a przy `-gadaj` w logu pojawia się `kosz: ŹRÓDŁO -> CEL`.
+8. Przy błędzie wywołujący dostaje errno (`ENOENT`, `EXDEV`), plik zostaje w źródle, a błąd trafia do logu.
+
+### 5.2. Scenariusze
+
+| Co zrobiono | Skutek przy aktywnej warstwie |
+|---|---|
+| `rm plik` | plik w koszu projektu (nakładka `rm` oddaje sterowanie do `/bin/rm`) |
+| `find . -delete` | wszystkie pliki pojedynczo w koszu projektu |
+| `os.remove(sciezka)` w Pythonie | plik w koszu projektu |
+| klient SFTP kasuje plik | plik w koszu projektu |
+| `rm -r katalog` | pliki pojedynczo, potem puste katalogi od najgłębszego |
+| `rmdir katalog_niepusty` | `ENOTEMPTY`, nic nie przeniesione |
+| `mv -f nowy stary` | stary plik ginie bez kopii: `rename` nie jest przechwytywane |
+| `echo x > plik` | stara treść ginie: zapis nie jest przechwytywany |
+| kasowanie przy braku katalogów kosza | `ENOENT`, plik zostaje w źródle |
+| kasowanie przy koszu na innym dysku | `EXDEV`, plik zostaje w źródle |
+
+### 5.3. Pojęcia
+
+- **FUSE**: mechanizm jądra, w którym system plików działa jako zwykły proces użytkownika.
+- **Loopback**: węzeł, który przekazuje każde wywołanie do odpowiadającej ścieżki w katalogu źródłowym.
+- **`unlink`**: wywołanie systemowe usuwające plik; stoi za `rm`, `os.remove()` i `find -delete`.
+- **`rmdir`**: wywołanie usuwające pusty katalog.
+- **`rename`**: wywołanie zmieniające nazwę lub miejsce; służy programowi do przeniesienia do kosza.
+- **`ENOTEMPTY`**: błąd „Directory not empty” przy `rmdir` na niepustym katalogu.
+- **`ENOENT`**: błąd „No such file or directory”; tu najczęściej oznacza brak katalogu kosza.
+- **`EXDEV`**: błąd „Invalid cross-device link”; źródło i kosz leżą na różnych urządzeniach.
+- **Punkt montażu**: katalog, w którym widać drzewo źródła z ochroną kosza.
+
+## 6. Uprawnienia i AppArmor w skrócie
+
+Montaż wymaga uprawnień roota, bo `AllowOther` jest zapisane w kodzie. Zwykłe konto dostaje
+`option allow_other only allowed if 'user_allow_other' is set in /etc/fuse.conf`. To zamierzone zachowanie
+jądra, nie błąd programu. Konto `admin` ma pełne `sudo`, więc próby robi się przez `sudo`.
+
+Drugim ograniczeniem jest profil AppArmor `fusermount3`: dopuszcza punkty tylko pod `@{HOME}/**`, `/mnt/**`,
+`/media/**`, `/run/user/<uid>/**` i `/tmp/**`. Montaż w innym miejscu kończy się
+`fusermount3: mount failed: Permission denied` nawet z `sudo`. Do prób używaj pustego punktu w `/tmp`.
+Szczegóły i plan wdrożenia: `references/wdrozenie-apparmor-systemd.md`. Zmiany w `/etc`, AppArmor i systemd
+wykonuje się wyłącznie na polecenie właściciela.
+
+### 6.1. Plan wdrożenia nad katalogiem projektów
+
+Do zatwierdzenia przez właściciela:
+
+1. Katalog danych i punkt montażu na tym samym dysku co kosz, na przykład `/danaco/projekty-dane` (źródło) i
+   `/danaco/projekty` (punkt). Sprawdź `stat -c %d` źródła i `/danaco/kosz`: numery muszą być równe.
+2. Reguła AppArmor w `/etc/apparmor.d/local/fusermount3` i przeładowanie profilu.
+3. Katalogi kosza: `/danaco/kosz/<projekt>` dla każdego projektu i `/danaco/kosz/poza-projektami`
+   (rozszerzenie usługi `danaco-kosze`).
+4. Jednostka systemd uruchamiana jako root, z
+   `ExecStart=/danaco/programy/bin/danaco-kosz-fuse -zrodlo /danaco/projekty-dane -punkt /danaco/projekty`,
+   `KillSignal=SIGTERM`, `Restart=on-failure` i `RequiresMountsFor=/danaco`.
+5. Test akceptacyjny na żywym punkcie: kasowanie przez `os.remove`, `find -delete` i `rmdir` niepustego
+   katalogu, a potem `rm plik`. Nakładka `rm` musi oddać sterowanie do `/bin/rm`, żeby w koszu powstał jeden
+   wpis, nie dwa.
+
+### 6.2. Kandydaci na poprawki kodu
+
+Do decyzji właściciela, nie do samodzielnego wdrożenia:
+
+- zakładanie brakującego katalogu kosza zamiast zwracania `ENOENT`, który wygląda jak brak istniejącego pliku;
+- odmowa startu na już zamontowanym punkcie: dziś drugie uruchomienie nakłada drugi montaż na pierwszy;
+- osobne polecenie przywracania z kosza (dziś przywrócenie to zwykłe `mv`).
+
+## 7. Przepisy
+
+Przepisy uruchamiane nie montują niczego i nie używają `sudo`. Sprawdzają ścieżki błędów programu, układ kosza
+i przywracanie na symulowanym koszu. Skrypty pomocnicze leżą w `$SKILL_DIR/scripts`.
+
+**Przepis 1. Brak wymaganych argumentów**
+
+```bash przepis
+danaco-kosz-fuse 2>&1 | head -n 1
+# oczekiwane: wymagane: -zrodlo oraz -punkt
 ```
-Wynik próby: **`wymagane: -zrodlo oraz -punkt`**, kod wyjścia 1, natychmiast (bez próby montażu). Zawsze
-podawaj oba argumenty jawnie — nie ma sensownych wartości domyślnych dla źródła/punktu montażu.
 
-### 2. Wbudowana lista zakazanych punktów montażu (zabezpieczenie przed powtórką dawnej awarii)
+Program kończy działanie natychmiast, z kodem 1 i bez próby montażu. Nie ma sensownych wartości domyślnych dla
+źródła ani punktu.
 
-```bash
-danaco-kosz-fuse -zrodlo /jakis/katalog -punkt /danaco/programy
+**Przepis 2. Wbudowana lista zakazanych punktów montażu**
+
+```bash przepis
+for punkt in / /danaco /danaco/uzytkownik /danaco/programy /danaco/kosz; do
+  danaco-kosz-fuse -zrodlo /tmp -punkt "$punkt" 2>&1 | grep -o "odmowa montazu nad [^ ]*"
+done
+# oczekiwane: odmowa montazu nad /danaco/programy
+# oczekiwane: odmowa montazu nad /danaco/kosz
 ```
-Wynik próby: **`odmowa montazu nad /danaco/programy - tam leza katalogi domowe albo programy`**, kod 1.
-Zweryfikowano w kodzie źródłowym (linia 132): lista obejmuje dokładnie `/`, `/danaco`,
-`/danaco/uzytkownik`, `/danaco/programy`, `/danaco/kosz` — zamontowanie NAD którymkolwiek z tych katalogów
-jest twardo zablokowane, niezależnie od uprawnień, zanim dojdzie do wywołania FUSE. Komentarz w kodzie
-(„zabezpieczenie przed powtórzeniem tamtej awarii") wskazuje, że to reakcja na realny wcześniejszy incydent
-na tym serwerze — nie usuwaj ani nie obchodź tej listy przy żadnej modyfikacji programu.
 
-### 3. Błąd przy niedostępnym katalogu źródłowym
+Odmowa następuje przed jakąkolwiek próbą montażu, niezależnie od uprawnień. Lista jest zakodowana na sztywno
+i jest reakcją na realną wcześniejszą awarię serwera.
 
-```bash
-danaco-kosz-fuse -zrodlo /nie/ma/takiego -punkt /tmp/cokolwiek
+**Przepis 3. Końcowy ukośnik nie omija zakazu**
+
+```bash przepis
+danaco-kosz-fuse -zrodlo /tmp -punkt /danaco/programy/ 2>&1 | grep -o "odmowa montazu nad [^ ]*"
+# oczekiwane: odmowa montazu nad /danaco/programy
 ```
-Wynik próby: **`katalog zrodlowy niedostepny: stat /nie/ma/takiego: no such file or directory`**, kod 1.
-Program sprawdza istnienie `-zrodlo` przed próbą montażu — błąd jest czytelny i wskazuje dokładną
-przyczynę, nie generyczny błąd FUSE.
 
-### 4. [ze źródła, nieprzetestowane end-to-end] Montaż jako usługa (wdrożenie docelowe)
+**Przepis 4. Niedostępny katalog źródłowy**
 
-```bash
-danaco-kosz-fuse -zrodlo /danaco/projekty -punkt /danaco/projekty-widoczne -kosz /danaco/kosz
+```bash przepis
+danaco-kosz-fuse -zrodlo /nie/ma/takiego -punkt /tmp/cokolwiek 2>&1 | head -n 1
+# oczekiwane: katalog zrodlowy niedostepny
 ```
-**Uwaga zweryfikowana w tej sesji:** katalog `/danaco/projekty` obecnie nie istnieje na tym serwerze
-(`test -e /danaco/projekty` — brak). Nakładka `/danaco/programy/bin/rm` sprawdza dosłownie ten wpis w
-`/proc/self/mounts` (`grep -q ' /danaco/projekty fuse.danaco-kosz '`), żeby ustąpić z drogi i przekazać
-kasowanie prosto do `/bin/rm`, gdy ta warstwa FUSE jest aktywna.
 
-Uruchomione jako root (np. przez `systemd`, `User=root` w jednostce usługi) montuje `/danaco/projekty`
-tak, żeby był widoczny (z pełną ochroną kasowania) pod osobnym punktem montażu — **nie montuje się „na
-tym samym miejscu"** w typowym wdrożeniu (choć technicznie nic w kodzie tego nie wymusza poza listą z
-przepisu 2) — decyzję o docelowym punkcie montażu i sposobie podmiany ścieżek dla kont sesyjnych podejmuje
-administrator wdrażający usługę, to wykracza poza sam program.
+Program sprawdza istnienie `-zrodlo` przed próbą montażu, więc błąd jest czytelny i wskazuje dokładną przyczynę,
+a nie generyczny komunikat FUSE.
 
-### 5. [ze źródła] Do którego kosza trafia skasowany element
+**Przepis 5. Flagi na liście pomocy**
 
-Kod (`projekt()`, linia 49): katalog docelowy w koszu to **pierwszy człon ścieżki względem punktu
-montażu**. Plik `punkt/projekt-x/plik.txt` trafia do `kosz/projekt-x/`; plik leżący bezpośrednio w punkcie
-montażu (`punkt/plik.txt`, bez podkatalogu-projektu) trafia do `kosz/poza-projektami/`. **Jeśli katalog
-`kosz/projekt-x` nie istnieje**, element i tak trafia do `kosz/poza-projektami/` (fallback, linia 64) —
-katalogi docelowe w koszu trzeba założyć z wyprzedzeniem dla każdego projektu, inaczej wszystko ląduje
-w jednym wspólnym „poza-projektami".
-
-### 6. [ze źródła] Nazewnictwo w koszu — bez kolizji, bez odgadnięcia przez inne konto
-
-Nazwa w koszu to `ZNACZNIK-CZASU-PID-LOSOWA_oryginalna-nazwa`, np.
-`2026-09-28T08-47-14-839038-71234_plik.txt` (linia 68–70). Trzy cele naraz: (1) dwa pliki o tej samej
-nazwie skasowane osobno nie nadpiszą się w koszu, (2) inne konto sesyjne bez prawa odczytu katalogu kosza
-nie odgadnie łatwo nazwy pliku innej osoby po samej nazwie oryginalnej, (3) kolejność chronologiczna jest
-czytelna z samej nazwy bez potrzeby sortowania po `mtime`.
-
-### 7. [ze źródła] Katalog niepusty NIE trafia do kosza wprost — semantyka POSIX zachowana
-
-`Rmdir` (linia 101–119) najpierw sprawdza `os.ReadDir` — jeśli katalog ma jakąkolwiek zawartość, zwraca
-`ENOTEMPTY` **bez przenoszenia czegokolwiek**, dokładnie jak standardowy `rmdir`. Dzięki temu **rekurencyjne
-kasowanie** (`rm -r katalog/`, które realnie wykonuje `unlink` na każdym pliku, potem `rmdir` na już pustych
-katalogach od najgłębszego) trafia do kosza **element po elemencie**, zachowując swoją oryginalną strukturę
-ścieżek względnych wewnątrz `kosz/<projekt>/` — nie jako jeden spakowany katalog, tylko jako zestaw osobno
-oznaczonych czasowo wpisów. Konsekwencja: przerwane w połowie rekurencyjne kasowanie zostawi katalog
-źródłowy **częściowo opróżniony** (część plików już w koszu, reszta jeszcze na miejscu) — to zachowanie
-identyczne z zwykłym systemem plików przy przerwanym `rm -r`, nie jest to regresja tego mechanizmu.
-
-### 8. [ze źródła] Co NIE trafia do kosza — zmiana nazwy/przeniesienie
-
-`Wezel` przechwytuje wyłącznie `Unlink` i `Rmdir` (linia 121–122: `NodeUnlinker`, `NodeRmdirer`) —
-**`Rename`/`mv` nie jest przechwycone**, więc przeniesienie pliku w inne miejsce (także nadpisanie pliku
-docelowego przez `mv -f`) **nie tworzy kopii w koszu**. Jeśli narzędzie/skrypt usuwa plik przez
-„zapisz nowy plik, potem `os.rename()` na miejsce starego" (typowy wzorzec bezpiecznego zapisu), stara
-zawartość ginie bez trafienia do kosza — to nie jest luka do naprawienia, to świadomy zakres (kosz chroni
-przed *kasowaniem*, nie przed *nadpisaniem*), ale trzeba to znać przy wyjaśnianiu, dlaczego coś „zniknęło
-mimo kosza".
-
-### 9. [ze źródła] Czyste odmontowanie na sygnał zatrzymania
-
-Program łapie `SIGINT`/`SIGTERM` (linia 171–179) i wywołuje `serwer.Unmount()` przed zakończeniem —
-zatrzymanie usługi (`systemctl stop` albo zwykłe Ctrl-C w trybie testowym) **nie zostawia katalogu
-projektów w stanie „duch"** (zamontowany, ale bez działającego procesu obsługującego) — to ważne przy
-restarcie usługi, bo bez czystego odmontowania kolejna próba montażu w tym samym punkcie by się nie udała
-(„transport endpoint is not connected” — typowy objaw osieroconego montażu FUSE).
-
-## Próba end-to-end 01.10.2026 (konto admin z sudo, montaż tymczasowy)
-
-Wcześniejsze zastrzeżenie (brak `user_allow_other`) dotyczy kont bez uprawnień roota. Z `sudo` montaż
-działa – ale **AppArmor** (`/etc/apparmor.d/fusermount3`) pozwala montować systemy FUSE tylko w
-`@{HOME}/**`, `/mnt/**`, `/media/**`, `/run/user/<uid>/**`, `/tmp/**` (oraz lokalnie dopuszczonym
-`/danaco/**/win_toolchain/vs_files/` dla Chromium). Próba z punktem w `$TMPDIR`
-(`/danaco/cache/konta/admin/tmp/…`) kończyła się `fusermount3: mount failed: Permission denied`, a
-dziennik jądra pokazał `apparmor="DENIED" operation="mount" … profile="fusermount3"`. Docelowy montaż
-nad `/danaco/projekty` wymaga więc reguły AppArmor (zmiana w `/etc` – decyzja właściciela).
-
-### Przepis 10. Montaż próbny pod /tmp i kasowanie przez warstwę kosza (sprawdzone)
-```bash
-mkdir -p zrodlo/kat kosz/poza-projektami kosz/kat && echo dane > zrodlo/plik.txt && echo x > zrodlo/kat/w.txt
-T=$(mktemp -d /tmp/kf-proba.XXXX); mkdir -p $T/punkt
-sudo danaco-kosz-fuse -zrodlo $PWD/zrodlo -punkt $T/punkt -kosz $PWD/kosz -gadaj > fuse.log 2>&1 &
-findmnt -n -o FSTYPE,OPTIONS $T/punkt
-# fuse.danaco-kosz rw,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,max_read=131072
-/usr/bin/rm $T/punkt/plik.txt          # kod 0 → kosz/poza-projektami/2026-10-01T22-11-19-…_plik.txt
-/usr/bin/rm $T/punkt/kat/w.txt         # kod 0 → kosz/kat/2026-10-01T22-11-19-…_w.txt   (kosz projektu „kat”)
-/usr/bin/rmdir $T/punkt/kat            # kod 0 → pusty katalog też do kosza (poza-projektami)
-mv $T/punkt/n.txt $T/punkt/m.txt       # zmiana nazwy – zwykła, bez kosza
-sudo kill -TERM <PID>                  # „kosz: odmontowuje”; punkt odmontowany
+```bash przepis
+danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt && echo pomoc-ok
+for flaga in -zrodlo -punkt -kosz -gadaj; do
+  danaco-kosz-fuse -h 2>&1 | grep -q -- "$flaga" && echo "flaga $flaga"
+done
+# oczekiwane: pomoc-ok
+# oczekiwane: flaga -gadaj
 ```
-Działa z dowolnym programem kasującym (tu systemowe `/usr/bin/rm`, nie nakładka) – o to chodzi w
-warstwie FUSE. Element trafia do `kosz/<pierwszy człon ścieżki>` (projekt), a gdy takiego katalogu w
-koszu nie ma – do `kosz/poza-projektami`. Pliki zachowują właściciela (`admin`) mimo montażu przez roota.
 
-### Przepis 11. Wymagany układ katalogu kosza – inaczej kasowanie się nie udaje
-Pierwsza próba bez `kosz/poza-projektami`: `rm` zwrócił `Nie ma takiego pliku ani katalogu` (kod 1),
-plik **został na miejscu**, a dziennik `-gadaj`: `kosz: nie przeniesiono …/plik.txt: rename … kosz/
-poza-projektami/…_plik.txt: no such file or directory`. Program nie zakłada katalogów kosza sam –
-**`<kosz>/poza-projektami` musi istnieć**, a katalogi projektów zakłada usługa `danaco-kosze` (co 15 min).
-Zachowanie jest bezpieczne (dane nie giną), ale komunikat jest mylący – przy „No such file” na
-istniejącym pliku sprawdź dziennik i układ kosza. Kosz i źródło muszą leżeć na **tym samym dysku**
-(`os.Rename`).
+Pierwsze polecenie jest testem działania z rejestru programu.
 
-### Przepis 12. Wydajność warstwy
-```bash
-dd if=/dev/zero of=$T/punkt/duzy.bin bs=1M count=500 conv=fsync   # 1,1 GB/s przez FUSE
-dd if=/dev/zero of=zrodlo/bezposr.bin bs=1M count=500 conv=fsync  # 0,76 GB/s bezpośrednio (szum pomiaru)
-dd if=$T/punkt/duzy.bin of=/dev/null bs=1M                         # 33 GB/s (z pamięci podręcznej)
+**Przepis 6. Układ kosza wymagany przed montażem**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-uklad-kosza.sh .
+test -d kosz/projekt-a && test -d kosz/poza-projektami && echo uklad-ok
+# oczekiwane: ten-sam-dysk
+# oczekiwane: uklad-ok
 ```
-Przy dużych plikach narzut warstwy (loopback go-fuse) jest niezauważalny; przy tysiącach małych plików
-każda operacja przechodzi przez proces użytkownika – spodziewaj się wolniejszych `find`/`git status`
-niż na dysku bezpośrednio.
 
-### Przepis 13. Stan wdrożenia na danaco-nexus i współpraca z nakładką `rm`
-```bash
-systemctl list-units --all | grep -i kosz
-# danaco-kosz-czysc.timer (codzienne czyszczenie), danaco-kosze.timer (uzgadnianie koszy co 15 min) – są
-# usługi montującej danaco-kosz-fuse NIE ma (stan 01.10.2026)
-grep ' /danaco/projekty fuse.danaco-kosz ' /proc/self/mounts || echo "warstwa FUSE nieaktywna"
+Skrypt zakłada próbne źródło i kosz z katalogiem projektu i `poza-projektami`, a następnie porównuje numery
+urządzeń (`stat -c %d`). Takie same numery są warunkiem poprawnego `rename`, bez błędu `EXDEV`.
+
+**Przepis 7. Przywracanie najnowszej wersji skasowanego pliku**
+
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-uklad-kosza.sh .
+echo wersja1 > kosz/projekt-a/2026-10-01T10-00-00-111-1_plik.txt
+echo wersja2 > kosz/projekt-a/2026-10-02T10-00-00-222-2_plik.txt
+bash $SKILL_DIR/scripts/przywroc-z-kosza.sh kosz plik.txt odzyskany.txt
+cat odzyskany.txt
+# oczekiwane: wersja2
 ```
-Dopóki warstwa nie jest zamontowana nad `/danaco/projekty`, ochronę zapewnia tylko nakładka
-`/danaco/programy/bin/rm` (działa wyłącznie dla polecenia `rm` wywołanego przez `PATH`; `find -delete`,
-`unlink`, programy kasujące wprost, SFTP – kasują nieodwracalnie). Po wdrożeniu warstwy nakładka sama
-to wykryje (`/proc/self/mounts`) i przekaże kasowanie do `/bin/rm`, żeby nie przenosić dwa razy.
-Wdrożenie wymaga: jednostki systemd jako root, reguły AppArmor dla `fusermount3` na punkt
-`/danaco/projekty` (albo montażu przez `mount -t fuse` bez `fusermount3`) i katalogu
-`/danaco/kosz/poza-projektami` – to zmiany w `/etc` i usługach, decyzja właściciela.
 
-## Jakość na poziomie studia i wydajność
+Przepis symuluje wpisy w koszu o nazwach w formacie warstwy (`ZNACZNIK_nazwa`). Skrypt wybiera wpis z najnowszym
+znacznikiem i nie nadpisuje istniejącego celu.
 
-- FUSE w Go (go-fuse) dodaje narzut na każdą operację I/O przechodzącą przez punkt montażu (przejście przez
-  jądro do procesu w przestrzeni użytkownika i z powrotem) — zauważalne przy operacjach masowych na dużych
-  plikach binarnych (renderach wideo, modelach), pomijalne przy zwykłej pracy z kodem/tekstem. `AttrTimeout`/
-  `EntryTimeout` ustawione na 1 sekundę (linia 141–144) to rozsądny kompromis: świeżość metadanych vs liczba
-  zapytań do jądra.
-- Kosz **nie sprząta się sam** — ten program tylko przenosi, nie ma wbudowanego czyszczenia starych wpisów;
-  polityka retencji (np. czyszczenie kosza starszego niż N dni) to osobny mechanizm do zaprojektowania
-  (poza zakresem tego programu), inaczej `/danaco/kosz` rośnie bez ograniczeń.
+**Przepis 8. Przywracanie nie nadpisuje istniejącego pliku**
 
-## Pułapki i typowe błędy
+```bash przepis
+bash $SKILL_DIR/scripts/przygotuj-uklad-kosza.sh .
+echo dawne > kosz/projekt-a/2026-10-01T10-00-00-111-1_plik.txt
+echo biezace > cel.txt
+bash $SKILL_DIR/scripts/przywroc-z-kosza.sh kosz plik.txt cel.txt 2>&1 || echo cel-chroniony
+cat cel.txt
+# oczekiwane: cel-chroniony
+# oczekiwane: biezace
+```
 
-- **`fusermount3: mount failed: Permission denied` mimo `sudo`** – AppArmor (profil `fusermount3`) nie
-  dopuszcza tego punktu montażu; w dzienniku jądra `apparmor="DENIED" operation="mount" … info="failed
-  mntpnt match"` (`sudo journalctl -k | grep DENIED`). Próby – pod `/tmp/…` (katalog z `mktemp -d`, usunięty po odmontowaniu).
-- **„No such file or directory” przy kasowaniu istniejącego pliku** – brak `<kosz>/poza-projektami`
-  (przepis 11); plik nie zginął, leży w źródle.
+**Przepis 9. Montaż próbny pod /tmp i pełny cykl kasowania**
 
-- **Próba montażu bez roota/`user_allow_other`** — patrz zastrzeżenie na początku; komunikat
-  `option allow_other only allowed if 'user_allow_other' is set` jest jednoznaczny, nie próbuj obchodzić
-  przez zmianę `/etc/fuse.conf` bez wyraźnej zgody administratora (to plik systemowy, zmiana w `/etc` jest
-  poza zakresem pracy agenta na tym serwerze).
-- **Zakładanie, że `mv`/nadpisanie trafia do kosza** — nie trafia, patrz przepis 8.
-- **Brak podkatalogu projektu w koszu** — element cicho ląduje w `poza-projektami` zamiast we właściwym
-  miejscu (przepis 5); jeśli oczekujesz uporządkowanego kosza per projekt, załóż strukturę katalogów w
-  `-kosz` z wyprzedzeniem.
-- **Osierocony punkt montażu po awaryjnym zabiciu procesu** (`kill -9`, zamiast SIGTERM) — nie przejdzie
-  przez ścieżkę czystego odmontowania z przepisu 9; do ręcznego odmontowania w takiej sytuacji służy
-  `fusermount3 -u PUNKT_MONTAZU` (albo `umount PUNKT_MONTAZU` jako root).
+```bash przepis-bez-uruchomienia
+# powód: wymaga sudo i montażu FUSE jako root (AppArmor dopuszcza punkt tylko pod /tmp)
+K=$TMPDIR/kf; P=/tmp/kf-punkt
+mkdir -p $K/zrodlo/projekt-a/pod $K/kosz/projekt-a $K/kosz/poza-projektami $P
+echo test > $K/zrodlo/projekt-a/plik.txt
+sudo bash -c "timeout 300 danaco-kosz-fuse -zrodlo $K/zrodlo -punkt $P -kosz $K/kosz -gadaj > $K/log.txt 2>&1 &"
+sleep 1.5; mount | grep danaco-kosz
+python3 -c "import os; os.remove('$P/projekt-a/plik.txt')"
+rmdir $P/projekt-a
+rmdir $P/projekt-a/pod
+echo n > $P/projekt-a/n.txt && mv $P/projekt-a/n.txt $P/projekt-a/n2.txt
+find $K/kosz -printf '%P\t%u\n'
+```
 
-## Łączenie z innymi programami i sprawdzanie wyniku
+Wynik sprawdzony 1 października 2026: `mount` pokazuje typ `fuse.danaco-kosz` z opcją `allow_other`; `os.remove`
+przenosi plik do `kosz/projekt-a`; `rmdir` na katalogu niepustym zwraca `Directory not empty`; `rmdir` na pustym
+przenosi go do kosza; zapis i `mv` działają normalnie, bez wpisu w koszu. Do kasowania w próbach używaj
+`os.remove()` i `rmdir`, bo właśnie te ścieżki omijają nakładkę `rm`, a warstwa ma je złapać.
 
-- **`/danaco/programy/bin/rm`** — komplementarny, prostszy mechanizm kosza na poziomie samego polecenia
-  `rm`; oba mogą działać jednocześnie (rm-wrapper jako pierwsza linia obrony dla ręcznych `rm`, FUSE jako
-  siatka bezpieczeństwa dla wszystkiego innego) bez konfliktu, bo FUSE przechwytuje na poziomie
-  `unlink`/`rmdir`, niezależnie od tego, które konkretne polecenie je wywołało.
-- **`systemctl`** — docelowy sposób uruchamiania jako usługa (root, restart przy awarii, logi przez
-  `journalctl`).
-- **Sprawdzanie wyniku**: po skasowaniu czegoś w zamontowanym katalogu sprawdź `ls
-  /danaco/kosz/<projekt>/` — nazwa wpisu zaczyna się znacznikiem czasu (przepis 6), więc `ls -t` posortuje
-  najnowsze usunięcia na górze; przywrócenie to zwykłe `mv` z powrotem (program nie ma dedykowanego
-  polecenia „przywróć" — to zwykły katalog na dysku).
+**Przepis 10. Brak katalogu poza-projektami w koszu**
 
-## Checklista
+```bash przepis-bez-uruchomienia
+# powód: wymaga sudo i aktywnego montażu FUSE z przepisu 9, ale z koszem bez katalogu poza-projektami
+python3 -c "import os; os.remove('$P/luzny.txt')"
+```
 
-- [ ] Próby tylko jako montaż tymczasowy pod `/tmp/…` (AppArmor), z osobnym katalogiem kosza próbnego.
-- [ ] Przed montażem: `<kosz>/poza-projektami` istnieje, kosz i źródło na tym samym dysku.
-- [ ] Po montażu: `findmnt` (typ `fuse.danaco-kosz`, `allow_other`), próbne `rm`, wpis w dzienniku `-gadaj`.
-- [ ] Odmontowanie przez `SIGTERM` procesu (komunikat „kosz: odmontowuje”), katalog punktu usunięty.
-- [ ] Żadnych zmian w `/etc/fuse.conf`, AppArmor i systemd bez polecenia właściciela.
+Zaobserwowano `FileNotFoundError: [Errno 2] No such file or directory`, mimo że plik istnieje. W logu `-gadaj`:
+`kosz: nie przeniesiono …/luzny.txt: rename … /kosz/poza-projektami/…: no such file or directory`. Po założeniu
+`kosz/poza-projektami` to samo kasowanie przechodzi.
 
-## Ścieżka nauki
+**Przepis 11. Kosz na innym systemie plików**
 
-1. Sekcje „Do czego” i „Uruchamianie” – po co warstwa i dlaczego potrzebuje roota.
-2. Przepisy 1–3 – walidacja argumentów i zabezpieczenia.
-3. Przepisy 10–12 – montaż próbny, układ kosza, wydajność.
-4. Przepisy 4–9 i 13 – docelowe wdrożenie, semantyka POSIX, współpraca z nakładką `rm`.
+```bash przepis-bez-uruchomienia
+# powód: wymaga sudo i montażu FUSE z koszem na tmpfs (-kosz /tmp/kf-kosz) przy źródle na /danaco
+python3 -c "import os; os.remove('$P/projekt-a/exdev.txt')"
+```
 
-Zasada: warstwa kosza ma chronić dane bez zmiany zachowania programów – każdy błąd przeniesienia
-zgłasza jako błąd kasowania i zostawia plik na miejscu, nigdy go nie usuwa „po cichu”.
+Zaobserwowano `OSError: [Errno 18] Invalid cross-device link`; plik zostaje w źródle. Kontrola przed wdrożeniem:
+`stat -c %d ŹRÓDŁO KOSZ` albo `df --output=target ŹRÓDŁO KOSZ`.
 
-## Licencja
+**Przepis 12. Zatrzymanie i sprzątanie po próbie**
 
-Program własny Danaco (kod źródłowy w `/danaco/uslugi/kosz-fuse/main.go`, bez osobnej licencji
-otwartoźródłowej — wewnętrzne narzędzie). Biblioteka **go-fuse** (`github.com/hanwen/go-fuse/v2`), na
-której jest zbudowany — licencja **BSD-3-Clause** (wolna, użycie komercyjne bez ograniczeń).
+```bash przepis-bez-uruchomienia
+# powód: wymaga sudo i uruchomionego procesu z przepisu 9
+sudo kill -TERM <PID danaco-kosz-fuse>
+mount | grep -c kf-punkt
+sudo fusermount3 -u /tmp/kf-punkt
+rmdir /tmp/kf-punkt
+```
+
+PID znajdziesz poleceniem `ps -eo pid,cmd | grep '[d]anaco-kosz-fuse -zrodlo'`. `pkill -x danaco-kosz-fuse` nie
+zadziała, bo nazwa procesu jest dłuższa niż 15 znaków. Wynik `0` z `grep -c` oznacza, że punkt jest odmontowany.
+
+## 8. Wydajność
+
+Pomiar z 1 października 2026 (zapis 500 MB, `conv=fsync`): przez warstwę 1,1 GB/s, bezpośrednio 0,76 GB/s (różnica
+to szum pomiaru), odczyt z pamięci podręcznej 33 GB/s. Przy dużych plikach narzut warstwy (loopback `go-fuse`) jest
+niezauważalny. Przy tysiącach małych plików każda operacja przechodzi przez proces użytkownika, więc `find` i
+`git status` są wolniejsze niż na dysku bezpośrednio. `AttrTimeout` i `EntryTimeout` po 1 s to kompromis między
+świeżością metadanych a liczbą zapytań do jądra.
+
+## 9. Typowe objawy, przyczyna, naprawa
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `fusermount3: mount failed: Permission denied`, w `journalctl -k` `apparmor="DENIED"` | punkt montażu poza ścieżkami profilu AppArmor | punkt pod `/tmp` do prób; produkcja przez regułę w `local/fusermount3` |
+| `option allow_other only allowed if 'user_allow_other' is set` | montaż z konta bez roota | uruchom przez `sudo` albo (decyzja właściciela) `user_allow_other` |
+| kasowanie istniejącego pliku: `No such file or directory` | brak `<kosz>/<projekt>` i `<kosz>/poza-projektami` | załóż katalogi kosza (przepis 10) |
+| `Invalid cross-device link` (errno 18) | kosz na innym systemie plików niż źródło | kosz na tym samym dysku (przepis 11) |
+| `Directory not empty` przy `rmdir` | zamierzone: niepusty katalog się nie kasuje | skasuj zawartość albo `rm -r` |
+| po zatrzymaniu punkt nadal zamontowany | dwa montaże na jednym punkcie | `mount \| grep danaco-kosz`, `sudo fusermount3 -u PUNKT` |
+| `Transport endpoint is not connected` | proces padł bez odmontowania (np. `kill -9`) | `sudo fusermount3 -u PUNKT`, uruchom ponownie |
+| plik skasowany przez `find -delete` zniknął bez śladu | warstwa nie jest wdrożona | kasuj przez `rm`; odzysk tylko z kopii zapasowej |
+| „zniknęło mimo kosza” po `mv -f` | `rename` nie jest przechwytywane | kopia zapasowa albo `git` |
+
+Program nie sprawdza, czy punkt jest już zamontowany: drugie uruchomienie na tym samym punkcie nakłada drugi
+montaż na pierwszy, a zatrzymanie dolnej instancji nie odmontowuje punktu. Przed startem i po zatrzymaniu
+sprawdzaj `mount | grep danaco-kosz`.
+
+## 10. Czego warstwa nie robi
+
+- Nie chroni przed nadpisaniem i obcięciem pliku (`write`, `truncate`): stara treść ginie.
+- Nie czyści kosza: bez retencji `/danaco/kosz` rośnie. Czyszczenie robi `danaco-kosz-czysc`.
+- Nie zakłada katalogów kosza.
+- Nie ma polecenia „przywróć”: przywrócenie to zwykłe `mv` (skrypt `scripts/przywroc-z-kosza.sh`).
+- Nie montuje się nad katalogami domowymi, `/danaco/programy` i samym koszem.
+- Nie obsługuje kosza na innym dysku niż źródło.
+
+### 10.1. Pytania, które padają najczęściej
+
+**Czy odzyskam plik skasowany przez `find -delete`?**
+Tylko jeśli warstwa FUSE była wtedy zamontowana. Na serwerze według stanu z 1 października 2026 nie jest, więc
+plik zniknął bezpowrotnie; zostaje kopia zapasowa.
+
+**Dlaczego w koszu są dwa wpisy o tej samej nazwie?**
+Plik o tej nazwie skasowano dwa razy. Wpisy różnią się znacznikiem czasu, PID i wartością losową, więc się nie
+nadpisują. Najnowszy to ten z późniejszym znacznikiem.
+
+**Czy `rm` przez nakładkę i warstwa FUSE zrobią dwa wpisy?**
+Nie. Przy aktywnej warstwie nakładka wykrywa montaż w `/proc/self/mounts` i oddaje kasowanie do `/bin/rm`.
+
+**Jak szybko sprawdzić, czy warstwa działa?**
+`mount | grep danaco-kosz` pokazuje montaż typu `fuse.danaco-kosz` z opcją `allow_other`. Można też przeszukać
+`/proc/self/mounts`.
+
+**Co się dzieje przy zatrzymaniu usługi?**
+`SIGTERM` odmontowuje punkt czysto. Po `kill -9` zostaje martwy punkt (`Transport endpoint is not connected`),
+który usuwa `fusermount3 -u PUNKT`.
+
+**Jak długo wpis leży w koszu?**
+Dobę: `danaco-kosz-czysc` kasuje wpisy starsze niż doba. Przywracaj od razu po zauważeniu błędu.
+
+**Czy kosz zachowuje właściciela pliku?**
+Tak. Przeniesienie to `rename`, więc i-węzeł, właściciel i prawa są te same.
+
+**Czy mogę zamontować warstwę nad swoim katalogiem domowym?**
+Nie. Program odmawia montażu nad `/`, `/danaco`, `/danaco/uzytkownik`, `/danaco/programy` i `/danaco/kosz`.
+
+## 11. Weryfikacja i jakość zmian w kodzie
+
+Każda zmiana `main.go` przechodzi zestaw:
+
+1. ścieżki błędów (przepisy 1–4), uruchamiane bez montażu;
+2. unlink z Pythona, `rmdir` niepusty (ENOTEMPTY) i pusty (do kosza), zapis i rename bez zmian (przepis 9);
+3. brak katalogu kosza (przepis 10);
+4. kosz na innym dysku (przepis 11);
+5. czyste odmontowanie po `SIGTERM` (przepis 12).
+
+Kryteria akceptacji: żaden plik nie znika bez wpisu w koszu, każdy błąd przeniesienia zostawia plik w źródle i
+trafia do logu, po `SIGTERM` polecenie `mount` nie pokazuje punktu.
+
+## 12. Lista kontrolna przed próbą montażu
+
+- Punkt montażu leży pod `/tmp` i jest pustym katalogiem utworzonym przez `mktemp -d`.
+- Kosz próbny ma katalog projektu i `poza-projektami`, a źródło i kosz są na tym samym dysku.
+- Po montażu: `findmnt` pokazuje typ `fuse.danaco-kosz` z `allow_other`, próbne kasowanie przechodzi, a log `-gadaj`
+  zawiera wpis.
+- Odmontowanie przez `SIGTERM` procesu (komunikat `kosz: odmontowuje`), katalog punktu usunięty po próbie.
+- Żadnych zmian w `/etc/fuse.conf`, AppArmor i systemd bez polecenia właściciela.
+
+## 13. Łączenie z innymi programami
+
+- `rm` (nakładka): pierwsza linia obrony dla ręcznych kasowań; warstwa FUSE jest siatką bezpieczeństwa dla
+  wszystkiego innego.
+- `systemctl`: docelowy sposób uruchomienia jako usługa (root, restart przy awarii, logi przez `journalctl`).
+- `fusermount3`, `mount`, `findmnt`: stan i odmontowanie punktu.
+- `journalctl -k`: odmowy AppArmor.
+- `find`: wyjaśnia, dlaczego `find -delete` omija nakładkę `rm`.
+
+## 14. Licencja programu
+
+Kod własny Danaco (źródło w `/danaco/uslugi/kosz-fuse/main.go`), bez osobnej licencji otwartoźródłowej. Biblioteka
+`github.com/hanwen/go-fuse/v2`, na której jest zbudowany, ma licencję BSD-3-Clause (użycie komercyjne bez
+ograniczeń).
+
+## 15. Pliki paczki
+
+- `references/wdrozenie-apparmor-systemd.md` — sięgnij przy planowaniu stałego wdrożenia, przy `Permission denied` mimo `sudo`, przy komunikacie o `user_allow_other` i gdy trzeba znać cykl życia kosza po stronie usług.
+- `references/odzysk-i-uklad-kosza.md` — sięgnij, gdy trzeba znaleźć i przywrócić skasowany plik, odtworzyć drzewo skasowane rekurencyjnie albo wyjaśnić różnicę między koszem nakładki `rm` a koszem warstwy FUSE.
+- `scripts/przygotuj-uklad-kosza.sh` — zakłada próbne źródło i kosz oraz sprawdza, czy leżą na tym samym urządzeniu; użyj go w przepisach i przed wdrożeniem.
+- `scripts/przywroc-z-kosza.sh` — przywraca najnowszy wpis z kosza bez nadpisywania istniejącego pliku; użyj go zamiast ręcznego `mv`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `danaco-kosz-fuse` · danaco-id-0096 · plik `SKILL.md`
