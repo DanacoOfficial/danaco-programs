@@ -2378,7 +2378,7 @@
       "proba": "echo 'a;b' | tr ';' ',' | grep -qx 'a,b'",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "tr",
       "krotki_opis": "Zamienia, usuwa albo ściska powtórzenia pojedynczych znaków ASCII, np. CRLF na LF.",
       "opis_szczegolowy": "Do czego: tr (uutils coreutils 0.10): zamienia, usuwa (-d) albo ściska (-s) pojedyncze znaki — CRLF na LF, separatory; działa bajtowo: polskie litery w zbiorach znaków psują UTF-8, a a-z ich nie obejmuje.\nKiedy używać: usuń znaki CR z pliku z Windows (tr -d '\\r'); zamień separator średnik na tabulator; ściśnij wielokrotne spacje do jednej (tr -s ' ').\nKiedy nie używać: Do zamiany słów i wzorców albo polskich znaków użyj `sed` lub `sd`; do konwersji kodowania (cp1250 na UTF-8) — `iconv`.\nWywołanie (przykład): tr -d '\\r' < eksport-windows.csv | tr ';' '\\t' > eksport.tsv\nTest działania: `echo 'a;b' | tr ';' ',' | grep -qx 'a,b'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo 'a;b' | tr ';' ','` → a,b; `echo 'zażółć' | tr 'ż' 'z'` → „zazzóz�ć” (uszkodzenie UTF-8).\nPułapki:\n- Działa bajtowo: polska litera w zbiorze znaków psuje tekst (`tr 'ż' 'z'` dało „zazzóz�ć”) — do polskich liter używaj `sed` albo `sd`.\n- `tr 'a-z' 'A-Z'` zmienia tylko litery ASCII, polskie zostają małe (ZAżółć); wielkie litery: `sed 's/.*/\\U&/'`.\n- Czyta wyłącznie stdin — nazwy pliku nie przyjmuje (`tr -d '\\r' < plik`).\nPowiązane programy: sed, sd, awk.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
