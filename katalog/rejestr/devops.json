@@ -641,7 +641,7 @@
       "proba": "free -h >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
+      "skill": "free",
       "krotki_opis": "Pokazuje pamięć RAM i swap: zajętą, w buforach i podręcznej oraz faktycznie dostępną.",
       "opis_szczegolowy": "Do czego: free (procps-ng 4.0.4): pamięć RAM i swap - razem, zajęta, bufory i cache, a przede wszystkim dostępna (available); -h czytelne jednostki, -s N odświeżanie co N sekund. Nagłówki po polsku (LANG=pl_PL).\nKiedy używać: ile pamięci jest dostępne przed dużym zadaniem; czy serwer używa swapu; zużycie pamięci w skrypcie (free -b, kolumna available).\nKiedy nie używać: Które procesy zużywają pamięć, pokaże `ps` (`ps aux --sort=-rss | head`) albo `top -b -n 1`.\nWywołanie (przykład): free -h\nTest działania: `free -h >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `free -h` → 125 GiB razem, ok. 105 GiB dostępne; jako admin nagłówki po polsku, jako agent (env -i) po angielsku.\nPułapki:\n- Nagłówki zależą od LANG: w sesji po polsku („razem”, „dostępne”), przez env -i po angielsku — w skryptach `LC_ALL=C free -b`.\n- Mała wartość „wolne/free” to nie brak pamięci — liczy się kolumna „dostępne/available” (bufory i cache są odzyskiwane).\nPowiązane programy: ps, top, df.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco/programy/katalog/skille/narzedzia-system-procesy/SKILL.md.",
       "opis_wykaz": "Pokazuje pamięć RAM i swap: razem, zajętą, bufory i cache, a przede wszystkim dostępną; czytelne jednostki i odświeżanie co N sekund, nagłówki po polsku. Typowe użycie: czy serwer używa swapu.",
