@@ -1029,7 +1029,7 @@
       "proba": "pixabay --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "skill": "pixabay",
       "wersja": "klient API",
       "krotki_opis": "Wyszukuje i pobiera zdjęcia, ilustracje, wektory i filmy z Pixabay z autorem i tagami.",
       "opis_szczegolowy": "Do czego: Zdjecia, ilustracje, wektory i filmy z Pixabay z metadanymi (autor, strona, tagi). Darmowy klucz: PIXABAY_API_KEY, plik wskazany PIXABAY_API_KEY_FILE albo /etc/danaco/klucze/pixabay.\nKiedy używać: zdjecie tla lub film do makiety; gdy Openverse/Unsplash/Pexels nie maja ujecia.\nKiedy nie używać: Bez klucza – zdjecia-szukaj (offline, Unsplash Lite) albo szukaj-zdjec (Openverse, Wikimedia); dzieła historyczne CC0 – muzea-cc0.\nWywołanie (przykład): pixabay szukaj \"gory mgla\" --min-szer 3000 --pobierz zdjecia/\nTest działania: `pixabay --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pixabay szukaj \"gory\" -n 1` → „Brak klucza API: ustaw zmienna PIXABAY_API_KEY…”; funkcja wyszukiwania nieużyteczna do czasu dodania klucza.\nPułapki:\n- Na serwerze nie ma klucza (/etc/danaco/klucze/pixabay ani PIXABAY_API_KEY) – każde szukanie kończy się komunikatem „Brak klucza API”.\n- Licencja Pixabay zabrania sprzedaży bez zmian i użycia jako znaku towarowego – nie stosuj do logo.\nPowiązane programy: szukaj-zdjec, zdjecia-szukaj, stock-szukaj, muzea-cc0.\nWersja: klient API.\nPełna instrukcja: skill „wyszukiwanie-zasobow-cc0-i-stock” — /danaco/programy/katalog/skille/wyszukiwanie-zasobow-cc0-i-stock/SKILL.md."
