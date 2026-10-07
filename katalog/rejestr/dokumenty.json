@@ -1874,7 +1874,7 @@
       "proba": "rymy kawa --limit 3 >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slogany-naglowki",
+      "skill": "rymy",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Rymy polskie (z fonetyki i akcentu) i angielskie do sloganów, haseł i nazw produktów.",
       "opis_szczegolowy": "Do czego: Rymy do sloganów: polskie z zapisu fonetycznego i akcentu (dokładne, męskie, przybliżone, asonanse; 228 tys. słów wg częstości) oraz angielskie z CMUdict (--en).\nKiedy używać: rym do sloganu lub hasła; nazwa produktu, która się rymuje; asonans do rytmicznego hasła; rymy angielskie do claimu EN.\nWywołanie (przykład): rymy kawa; rymy promocja --rodzaj dokladne przyblizone --klasa przym; rymy price --en\nTest działania: `rymy kawa --limit 3 >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: wordfreq, Morfeusz 2, pronouncing/CMUdict.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slogany-naglowki” — /danaco/programy/katalog/skille/copy-slogany-naglowki/SKILL.md.",
