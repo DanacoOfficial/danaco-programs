@@ -3,6 +3,7 @@
 # danaco-id: danaco-id-0006
 # program: blender
 # plik: scripts/turntable.sh
+#
 # Obrót produktu 360° (turntable) do MP4/WebM: studio-produkt.py --obrot N → klatki → ffmpeg,
 # kontrola pętli (ostatnia klatka → pierwsza ma różnić się jak sąsiednie, nie więcej).
 # Użycie: turntable.sh MODEL KATALOG [KLATKI=72] [-- argumenty studio-produkt.py, np. --wysokosc 0.26]

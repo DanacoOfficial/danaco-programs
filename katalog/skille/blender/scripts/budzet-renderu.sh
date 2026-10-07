@@ -3,6 +3,7 @@
 # danaco-id: danaco-id-0006
 # program: blender
 # plik: scripts/budzet-renderu.sh
+#
 # Szacunek czasu finału Cycles z dwóch małych renderów (zanim zajmiesz serwer na godzinę).
 # Model: czas ≈ narzut (start, BVH, ładowanie tekstur) + k · piksele · próbki. Dwa pomiary w 1/4
 # rozdzielczości z P i 2P próbkami rozdzielają narzut od kosztu próbkowania.

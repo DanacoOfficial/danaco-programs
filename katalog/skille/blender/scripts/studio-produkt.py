@@ -3,19 +3,13 @@
 # program: blender
 # plik: scripts/studio-produkt.py
 #
-# studio-produkt.py – packshot produktu z modelu 3D (glb/gltf/obj/stl/fbx/ply) w studiu: cyklorama,
-# oświetlenie trójpunktowe (klucz, wypełnienie, kontra), HDRI do odbić, kamera z automatycznym
-# kadrem i głębią ostrości, opcjonalnie przezroczyste tło z cieniem albo obrót 360° (turntable).
-#
-# Uruchamianie (przez scripts/b8.sh – 8 wątków, nice, timeout):
+# Packshot produktu z modelu 3D (glb/gltf/obj/stl/fbx/ply): cyklorama, światło trójpunktowe, HDRI do
+# odbić, kamera z automatycznym kadrem i głębią ostrości, tło przezroczyste z cieniem albo obrót 360°.
+# Uruchamianie przez b8.sh (8 wątków, nice, timeout):
 #   bash b8.sh -P studio-produkt.py -- --model butelka.glb --wysokosc 0.26 -o packshot.png
-#   bash b8.sh -P studio-produkt.py -- --model zegarek.glb --tlo "#e9e4dc" --kat 30 --elewacja 18 \
-#        --rozdzielczosc 2000x2000 --probki 128 -o zegarek.png
-#   bash b8.sh -P studio-produkt.py -- --model but.glb --obrot 72 --rozdzielczosc 960x960 --probki 24 -o kl/k_
-#   bash b8.sh -P studio-produkt.py -- --model x.glb --przezroczyste -o x-alfa.png      (cień w alfie)
-#
-# Skala ma znaczenie: --wysokosc to RZECZYWISTA wysokość produktu w metrach (butelka 0,26; zegarek
-# 0,045; but 0,12). Od niej zależą odległość kamery, głębia ostrości, wielkość świateł i miękkość cieni.
+#   bash b8.sh -P studio-produkt.py -- --model x.glb --przezroczyste -o x-alfa.png
+# --wysokosc to rzeczywista wysokość produktu w metrach: od niej zależą odległość kamery, głębia
+# ostrości, wielkość świateł i miękkość cieni.
 import argparse
 import math
 import os
@@ -58,7 +52,6 @@ def lin(h):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
-# --- import -----------------------------------------------------------------------------------
 przed = set(bpy.data.objects)
 ext = os.path.splitext(a.model)[1].lower()
 if ext in (".glb", ".gltf"):
@@ -74,7 +67,7 @@ elif ext == ".fbx":
 else:
     sys.exit(f"studio-produkt: nieobsługiwany format {ext}")
 nowe = [o for o in bpy.data.objects if o not in przed]
-for o in nowe:   # kamery i światła z pliku modelu psują studio
+for o in nowe:
     if o.type in ("CAMERA", "LIGHT"):
         bpy.data.objects.remove(o, do_unlink=True)
 nowe = [o for o in bpy.data.objects if o not in przed]
@@ -102,14 +95,13 @@ if a.wysokosc:
     s = a.wysokosc / max(mx.z - mn.z, 1e-9)
     produkt.scale = (s, s, s)
 mn, mx = obwiednia(siatki)
-produkt.location = (-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z)   # stoi na z = 0, środek w osi
+produkt.location = (-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z)
 mn, mx = obwiednia(siatki)
 H = mx.z - mn.z
-R = max(mx.x - mn.x, mx.y - mn.y, H)            # skala sceny
+R = max(mx.x - mn.x, mx.y - mn.y, H)
 cel = Vector((0, 0, H * 0.5))
 print(f"studio-produkt: wymiary {mx.x - mn.x:.3f} × {mx.y - mn.y:.3f} × {H:.3f} m")
 
-# --- otoczenie --------------------------------------------------------------------------------
 w = bpy.data.worlds.new("swiat")
 sc.world = w
 w.use_nodes = True
@@ -131,7 +123,6 @@ if a.przezroczyste:
     podl.is_shadow_catcher = True
     sc.render.film_transparent = True
 else:
-    # cyklorama: podłoga przechodząca łukiem w ścianę (brak linii horyzontu)
     y0, r = R * 1.2, R * 1.5
     prof = [(-R * 10, 0.0), (y0, 0.0)] + [(y0 + r * math.sin(math.radians(90 * i / 24)),
                                              r - r * math.cos(math.radians(90 * i / 24))) for i in range(1, 25)]
@@ -156,8 +147,6 @@ else:
     me.materials.append(m)
 
 
-# --- światła: moc ∝ R² (odległość), rozmiar ∝ R (miękkość cieni); STUDIO_E=200 dobrane pomiarem:
-#     900 → tło 240/255 i 37% pikseli przepalonych, 400 → 0,40%, 200 → tło 209 (#d9d6d0 = 217), 0,16%
 def area(nazwa, moc, poz, rozm, kolor=(1, 0.98, 0.95)):
     d = bpy.data.lights.new(nazwa, "AREA")
     d.shape = "RECTANGLE"
@@ -172,12 +161,13 @@ def area(nazwa, moc, poz, rozm, kolor=(1, 0.98, 0.95)):
     return o
 
 
-E = float(os.environ.get("STUDIO_E", "200")) * R * R   # moc bazowa (W na m² skali sceny)
+# Moc ∝ R² (odległość), rozmiar ∝ R (miękkość cieni). Wartość 200 dobrana pomiarem: przy 900 tło
+# 240/255 i 37% pikseli przepalonych, przy 200 tło 209 i 0,16% przepaleń.
+E = float(os.environ.get("STUDIO_E", "200")) * R * R
 area("klucz", E * a.klucz, (-1.6 * R, -1.6 * R, 1.9 * R), (1.2 * R, 1.6 * R))
 area("wypelnienie", E * 0.25, (2.0 * R, -1.2 * R, 0.7 * R), (1.6 * R, 1.6 * R), (0.95, 0.97, 1.0))
-area("kontra", E * 0.9, (0.8 * R, 1.8 * R, 1.6 * R), (0.3 * R, 2.0 * R))   # pasek z tyłu: obrys krawędzi
+area("kontra", E * 0.9, (0.8 * R, 1.8 * R, 1.6 * R), (0.3 * R, 2.0 * R))
 
-# --- kamera z kadrem liczonym z rzutu narożników -------------------------------------------------
 W, Hh = (int(x) for x in a.rozdzielczosc.lower().split("x"))
 sc.render.resolution_x, sc.render.resolution_y = W, Hh
 cd = bpy.data.cameras.new("kamera")
@@ -206,7 +196,6 @@ if a.przyslona > 0:
     cd.dof.focus_distance = (cel - kam.location).length
 print(f"studio-produkt: kamera {dyst:.2f} m od środka, {a.ogniskowa:.0f} mm, f/{a.przyslona}")
 
-# --- render -------------------------------------------------------------------------------------
 sc.render.engine = "CYCLES"
 c = sc.cycles
 c.device = "CPU"
@@ -228,7 +217,8 @@ if a.obrot:
     produkt.rotation_euler.z = 0
     produkt.keyframe_insert("rotation_euler", index=2, frame=1)
     produkt.rotation_euler.z = 2 * math.pi
-    produkt.keyframe_insert("rotation_euler", index=2, frame=a.obrot + 1)   # klatka N+1 = 360° → pętla bez dubla
+    # Klatka N+1 niesie 360°, więc ostatnia renderowana klatka nie dubluje pierwszej.
+    produkt.keyframe_insert("rotation_euler", index=2, frame=a.obrot + 1)
     act = produkt.animation_data.action
     krzywe = list(getattr(act, "fcurves", []) or [])
     if not krzywe:
