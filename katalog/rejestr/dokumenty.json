@@ -2024,7 +2024,7 @@
       "proba": "kolokacje kawa -w przym --limit 3 >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slowo",
+      "skill": "kolokacje",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Kolokacje i frazeologia polska z korpusu 1 mld słów: przymiotniki, czasowniki, zdania-przykłady.",
       "opis_szczegolowy": "Do czego: Z czym łączy się polskie słowo: przymiotniki, czasowniki, dopełnienia, przysłówki z korpusu FineWeb-2 (1 mld słów, logDice), kolokacje i frazeologia z Wikisłownika oraz zdania-przykłady.\nKiedy używać: jakie przymiotniki pasują do produktu (aromatyczna kawa); naturalne połączenia czasownik + rzeczownik w CTA; frazeologizmy i związki do hasła; jak ludzie piszą o produkcie — konkordancje.\nWejście: słowo (forma dowolna) albo wyrażenie do konkordancji. Wyjście: listy kolokacji albo JSON.\nWywołanie (przykład): kolokacje kawy -w przym; kolokacje oferta -w czas; kolokacje okazja --frazeologia; kolokacje \"świeżo palon\" --konkordancja 15\nTest działania: `kolokacje kawa -w przym --limit 3 >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: FineWeb-2 pol_Latn (ODC-BY), Wikisłownik (CC BY-SA), Morfeusz 2.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slowo” — /danaco/programy/katalog/skille/copy-slowo/SKILL.md.",
