@@ -2463,7 +2463,7 @@
       "proba": "printf 'a\\nb\\n' | xargs -n1 echo | grep -c . | grep -qx 2",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "xargs",
       "krotki_opis": "Buduje i uruchamia polecenia z argumentów czytanych ze stdin, także równolegle (-P).",
       "opis_szczegolowy": "Do czego: xargs (GNU findutils 4.10): buduje i uruchamia polecenia z listy argumentów ze stdin - -0 z find -print0 bezpiecznie dla spacji, -n ile argumentów na wywołanie, -P równolegle, -I {} wstawia argument w środek polecenia.\nKiedy używać: operacja na liście plików z find albo fd; równoległe przetwarzanie plików na kilku rdzeniach (-P); polecenie dla każdego wiersza wejścia (-I {}).\nKiedy nie używać: Gdy potrzebne jest zachowanie kolejności wyjścia, wznawianie lub podstawienia nazw plików, wybierz parallel.\nWywołanie (przykład): find . -name '*.png' -print0 | xargs -0 -P 8 -n 1 oxipng -o 4\nTest działania: `printf 'a\\nb\\n' | xargs -n1 echo | grep -c . | grep -qx 2` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: printf \"a\\0b\\0\" | xargs -0 -n1 -P2 echo — wypisał a i b; próba z grep -c dała 2.\nPułapki:\n- Bez `-0` (i `find -print0`) rozbija nazwy plików na spacjach i cudzysłowach.\n- Przy pustym wejściu GNU xargs i tak uruchamia polecenie raz — dodaj `-r`.\n- `-P` bez `-n` przekazuje wszystkie argumenty jednemu procesowi — równoległość wymaga `-n 1` albo `-n N`.\nPowiązane programy: parallel, find, oxipng.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
