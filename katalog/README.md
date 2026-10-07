@@ -12,6 +12,7 @@ dzialy.json            jedno zdanie o każdym dziale
 indeksy.json           indeksy danaco-id-NNNN wszystkich programów i maszyn (nadaje indeksy.py, numer nigdy nie wraca)
 indeksy.py             nadawanie, rezerwacja i kontrola indeksów (pole "id" wpisów rejestru)
 standard-skilli.md     wiążący wzór skilli i opisów; kontrola: danaco-skill-test, danaco-opisy-test
+wpis.py                zapis do rejestru pod blokadą, ze schematem i atomowo (polecenie danaco-rejestr)
 skille/<nazwa>/        pełne instrukcje programu (SKILL.md) - wpis wskazuje je polem "skill"
         |  zbuduj_indeks.py
         v
