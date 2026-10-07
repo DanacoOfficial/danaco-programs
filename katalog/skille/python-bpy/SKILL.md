@@ -1,393 +1,467 @@
 ---
 name: python-bpy
-description: "python-bpy — Python 3.13 z Blenderem 5.2 wbudowanym jako moduł `bpy` (bez pełnej aplikacji Blender, bez okna) i biblioteką MaterialX: budowanie scen 3D, import/eksport modeli (glTF, OBJ, STL, FBX), render fotorealistyczny silnikiem Cycles na CPU, wszystko z jednego skryptu Pythona. Sięgaj po ten skill przy „wyrenderuj model/produkt 3D\", „zbuduj scenę programowo (bez klikania w Blenderze)\", „skonwertuj model 3D między formatami\", „zamontuj materiał/teksturę na modelu i wyrenderuj\", „wygeneruj serię renderów z różnymi parametrami skryptem\". Gdy zadanie wymaga ręcznego, interaktywnego modelowania z podglądem 3D — to poza zakresem (brak GUI); użyj wtedy pełnego `blender`/`blender-produkt` z linii poleceń w trybie skryptowym `--background --python`, a `python-bpy` gdy chcesz `bpy` jako bibliotekę wewnątrz własnego programu Pythona (np. razem z `trimesh`/`Open3D` z `python (3d)`)."
-license: bpy (moduł Pythona z Blenderem) — GNU General Public License v3.0. Wynik renderu (obrazy) należy do autora scenerii, ale kod/skrypty korzystające z GPL-3.0 bpy jako biblioteki dziedziczą wymogi licencji przy dystrybucji — dla samego renderowania obrazów na potrzeby klienta (nie dystrybucji kodu) nie ma to praktycznego znaczenia, ale warto to zaznaczyć. MaterialX — licencja Apache 2.0.
+description: "python-bpy: Python 3.13 z Blenderem 5.2 wbudowanym jako moduł bpy (bez okna aplikacji) i biblioteką MaterialX. Buduje sceny 3D kodem, importuje i eksportuje modele (glTF, GLB, OBJ, STL, FBX), renderuje silnikiem Cycles na CPU i robi wsadowe serie kadrów z jednego skryptu. Sięgaj po ten skill przy zleceniach: wyrenderuj model albo produkt 3D, zbuduj scenę programowo bez blender -b, skonwertuj model 3D między formatami, nałóż materiał i wyrenderuj, wygeneruj serię renderów z różnymi parametrami, przygotuj materiał marki jako .mtlx. Jednorazowy render gotowego pliku .blend to zadanie dla programu blender."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program python-bpy (moduł bpy z Blenderem): GPL-3.0; MaterialX: Apache-2.0"
+compatibility: "danaco-nexus: uruchamianie po nazwie python-bpy; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0028
+  program: python-bpy
+  dziedzina: 3d
+  plik: SKILL.md
+  wersja-programu: "5.2.1"
 ---
 
-# python-bpy — Blender jako moduł Pythona (bez okna, Cycles na CPU)
+# python-bpy — Blender jako moduł Pythona
 
-## 1. Do czego służy i kiedy sięgać
+Polecenie `python-bpy` uruchamia interpreter Pythona 3.13, w którym `import bpy` daje pełny
+silnik Blendera 5.2 jako bibliotekę, bez okna aplikacji. W jednym skrypcie `.py` budujesz scenę
+(siatki, światła, kamera, materiały), importujesz model klienta, renderujesz obraz silnikiem
+Cycles i zapisujesz pliki. Obok `bpy` w tym samym środowisku jest biblioteka MaterialX.
 
-`python-bpy` to interpreter Pythona 3.13, w którym `import bpy` daje **pełny silnik Blendera 5.2**
-jako bibliotekę — bez uruchamiania okna aplikacji. Można zbudować scenę (mesh, światła, kamera,
-materiały), zaimportować model klienta, wyrenderować obraz silnikiem Cycles i zapisać plik — wszystko
-z jednego skryptu `.py`, w pełni programowo i powtarzalnie (bez klikania).
+Ten plik jest rdzeniem paczki: mówi, kiedy sięgnąć po `python-bpy`, jak go uruchamiać, jakie
+ustawienia mają znaczenie, jak działają sprawdzone przepisy i gdzie leżą pułapki. Szczegóły
+tematyczne są w plikach `references/`, a gotowe skrypty w `scripts/` (sekcja „Pliki paczki” na
+końcu).
 
-**Mocne strony:**
-- Pełne API Blendera (`bpy.ops`, `bpy.data`, `bpy.context`) — dokładnie ten sam silnik co
-  interaktywny Blender, tylko sterowany kodem.
-- Import/eksport dziesiątek formatów 3D wbudowany od razu: glTF/GLB, OBJ, STL, FBX, USD, PLY —
-  jeden `bpy.ops.import_scene.*`/`export_scene.*` bez zewnętrznych konwerterów.
-- Cycles — fotorealistyczny path tracer (ten sam silnik co w pełnym Blenderze) z pełną kontrolą przez
-  `scene.cycles.*` (liczba próbek, urządzenie, denoiser).
-- MaterialX (`import MaterialX as mx`) obok `bpy` — do pracy z materiałami w standardzie
-  wymienialnym między pakietami DCC (Maya, Houdini, Blender).
-- Idealne do **wsadowego** generowania wielu renderów z parametrami (kąt kamery, kolor materiału,
-  wariant produktu) w pętli Pythona — bez ręcznego powtarzania kroków w GUI.
+## 1. Do czego służy `python-bpy`
 
-**Kiedy NIE używać:**
-- Modelowanie interaktywne z podglądem w czasie rzeczywistym → potrzebne GUI, poza zakresem (moduł
-  `bpy` działa bez okna z definicji).
-- Szybki podgląd gotowego modelu bez renderu fotorealistycznego → `f3d` jest szybszy dla samego
-  podglądu geometrii.
-- Fizycznie ścisły render spektralny (kaustyki, dokładne dane optyczne metali) → `pbrt`/
-  `python-mitsuba` — Cycles jest fotorealistyczny i bardzo dobry produkcyjnie, ale nie jest
-  referencyjnym rendererem spektralnym.
-- Proste operacje na meshu bez renderu (naprawa siatki, analiza geometrii, boolean) → `python (3d)`
-  z `trimesh`/`PyMeshLab`/`Open3D`/`CadQuery` bywa lżejsze i celowane w te zadania; `bpy` warto użyć,
-  gdy w tym samym skrypcie potrzebny jest też render Cycles albo pełne API materiałów Blendera.
-- Pakowanie/optymalizacja glTF pod web → `gltf-transform`/`gltfpack` są do tego wyspecjalizowane.
+- Wsadowe kadry produktu z modeli 3D: scena zbudowana raz, render wielu wariantów w pętli.
+- Zamiana formatów 3D w potoku: glTF, GLB, OBJ, STL, FBX, USD, PLY bez zewnętrznych konwerterów.
+- Scena budowana kodem, bez `blender -b` i bez klikania w interfejsie.
+- Materiał marki jako plik `.mtlx` (MaterialX) wymienialny między pakietami DCC.
+- Kontrola modelu klienta po imporcie (liczba obiektów i wierzchołków) przed kosztownym renderem.
 
-**Zamienniki/uzupełnienia na serwerze:** `blender`/`blender-produkt` (pełna aplikacja z linii poleceń,
-`--background --python skrypt.py` — te samo API `bpy`, ale jako osobny proces z dodatkami produktowymi
-w `blender-produkt`), `blenderproc` (framework do scen syntetycznych na bazie Blendera 4.2, inny
-silnik pod maską), `python (3d)` (trimesh, Open3D, CadQuery — operacje geometryczne bez renderu),
-`f3d` (szybki podgląd bez fotorealizmu), `pbrt`/`python-mitsuba` (render referencyjny spektralny).
+Mocne strony, które uzasadniają wybór `python-bpy`:
 
-## 2. Uruchamianie na serwerze Nexusa
+- Pełne API Blendera (`bpy.ops`, `bpy.data`, `bpy.context`) w tym samym silniku co interaktywny
+  Blender, tylko sterowane kodem. Skrypt jest powtarzalny i daje się wersjonować.
+- Cycles to fotorealistyczny path tracer z pełną kontrolą przez `scene.cycles.*`: liczba próbek,
+  urządzenie, odszumianie.
+- `import MaterialX as mx` działa w tym samym procesie co `import bpy`.
+- Seria renderów w jednym procesie płaci koszt startu Blendera raz (sekcja 7).
 
+## 2. Kiedy inny program zamiast `python-bpy`
+
+| Zadanie | Program | Dlaczego |
+|---|---|---|
+| Jednorazowy render gotowego pliku `.blend` | `blender` (`blender -b plik.blend -f 1`) | nie trzeba pisać skryptu |
+| Skrypt uruchamiany jako osobny proces Blendera z dodatkami produktowymi | `blender`, `blender-produkt` (`--background --python skrypt.py`) | to samo API `bpy`, ale pełna aplikacja |
+| Sceny syntetyczne dla uczenia maszynowego | `blenderproc` | osobny framework na Blenderze 4.2 |
+| Naprawa siatki, analiza geometrii, operacje logiczne bez renderu | `python` z `trimesh`, `PyMeshLab`, `Open3D`, `CadQuery` | lżejsze i celowane |
+| Szybki podgląd geometrii | `f3d` | bez fotorealizmu, ale natychmiast |
+| Render referencyjny spektralny | `pbrt`, `python-mitsuba` | Cycles jest bardzo dobry produkcyjnie, ale nie jest rendererem referencyjnym |
+| Pakowanie i kompresja glTF pod web | `gltf-transform`, `gltfpack` | do tego są wyspecjalizowane |
+| Modelowanie interaktywne z podglądem | brak na serwerze | `bpy` działa bez okna z definicji |
+
+Wybieraj `python-bpy`, gdy `bpy` ma być biblioteką wewnątrz własnego programu Pythona, na przykład
+razem z `trimesh` albo `Open3D`, albo gdy w jednym skrypcie potrzebny jest zarówno import,
+jak i render Cycles. Rozbudowane zestawienie granic między programami:
+`references/rozgraniczenie-z-innymi-programami.md`.
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Rzecz | Wartość |
+|---|---|
+| Polecenie | `python-bpy`, plik `/danaco/programy/bin/python-bpy` |
+| Interpreter, który polecenie woła | `/danaco/programy/3d/bpy/srodowisko/bin/python` |
+| Wersja Pythona | 3.13.15 (`python-bpy --version`) |
+| Wersja Blendera | 5.2.1 LTS (`bpy.app.version_string`) |
+| Wersja MaterialX | 1.39.5 (`mx.getVersionString()`) |
+| Dział | 3d |
+| Wywołanie | `python-bpy skrypt.py` |
+| Sprawdzenie działania | `python-bpy -c 'import bpy, MaterialX'` |
+| Serwer | działa tylko na danaco-nexus |
+
+Środowisko to zwykły interpreter Pythona z doinstalowanymi `bpy` i `MaterialX`. Inne pakiety
+Pythona muszą być zainstalowane w tym samym środowisku, bo system ich nie widzi. Nie zakładaj, że
+pakiet z innego programu Pythona na serwerze jest tu dostępny.
+
+Praca odbywa się bez okna. Silnik Cycles ustawiaj na CPU: `scene.cycles.device = 'CPU'`, bo w
+piaskownicy serwera nie ma GPU.
+
+### Katalog domowy
+
+Blender przy starcie tworzy i czyta katalog konfiguracji użytkownika
+`$HOME/.config/blender/5.2/` (preferencje, pamięć podręczna rozszerzeń). Katalog domowy konta na
+serwerze jest zamknięty do zapisu i nie wolno w nim zakładać plików, więc każde uruchomienie
+`python-bpy` przekieruj na katalog roboczy zadania:
+
+```bash
+mkdir -p home
+HOME="$PWD/home" python-bpy skrypt.py
 ```
-python-bpy --version              # Python 3.13.15
-python-bpy -c "import bpy; print(bpy.app.version_string)"   # 5.2.1 LTS
-```
 
-`/danaco/programy/bin/python-bpy` woła `/danaco/programy/3d/bpy/srodowisko/bin/python` — zwykły
-interpreter Pythona z `bpy` i `MaterialX` doinstalowanymi w tym środowisku. Uruchamiaj skrypty jak
-zwykły Python: `python-bpy skrypt.py`. Praca bez okna, silnik Cycles ustawiony na
-`scene.cycles.device = 'CPU'` (na serwerze nie ma GPU w piaskownicy).
+Potwierdzone: przy takim wywołaniu `.config/blender/5.2/extensions/` powstaje w podanym
+katalogu `home/`, a nie w prawdziwym katalogu domowym. Wyniki pracy (obrazy, modele) zapisuj w
+katalogu projektu albo w `$TMPDIR`, nigdy w `~` ani w `/danaco/programy`.
 
-**Katalog domowy — potwierdzona pułapka i naprawa.** Blender przy starcie tworzy/czyta katalog
-konfiguracji użytkownika `$HOME/.config/blender/5.2/` (preferencje, cache rozszerzeń) — potwierdzone
-testem. Na współdzielonym serwerze nadpisuj `HOME` na katalog roboczy zadania:
-```
-mkdir -p KATALOG_ROBOCZY/home
-HOME=KATALOG_ROBOCZY/home TMPDIR=/danaco/cache/konta/admin/tmp python-bpy skrypt.py
-```
-Potwierdzone: przy takim wywołaniu `.config/blender/5.2/extensions/` powstaje w
-`KATALOG_ROBOCZY/home/`, nie w prawdziwym `$HOME`.
+## 4. Szybki start
 
-## 3. Model pracy: skrypt zamiast klikania
-
-Każdy skrypt zaczyna zwykle od wyczyszczenia domyślnej scenerii (Blender nowego pliku ma domyślną
-kostkę/światło/kamerę, które prawie nigdy nie są potrzebne w skrypcie budowanym od zera):
-
-```python
-import bpy
-bpy.ops.wm.read_factory_settings(use_empty=True)   # pusta scena, bez domyślnej kostki
-scene = bpy.context.scene
-```
-
-Dalej: `bpy.ops.mesh.primitive_*_add(...)` (prymitywy), `bpy.ops.object.light_add(...)`,
-`bpy.ops.object.camera_add(...)`, `scene.camera = obiekt` (**bez tego render nie wie, z której
-kamery renderować** — częsty błąd przy pisaniu od zera), materiały przez `bpy.data.materials.new(...)`
-(prosty kolor diffuse) albo `use_nodes = True` + `node_tree.nodes["Principled BSDF"]` (pełny PBR).
-
-## 4. Elementy API istotne w praktyce
-
-- **Silnik i jakość renderu:**
-  `scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, `scene.cycles.samples = N`
-  (liczba próbek — główny regulator jakość/czas), opcjonalnie denoiser
-  (`scene.cycles.use_denoising = True`) do redukcji szumu przy niskim `samples`.
-- **Rozdzielczość i zapis:** `scene.render.resolution_x/y`, `scene.render.filepath`,
-  `scene.render.image_settings.file_format = 'PNG'` (albo `'OPEN_EXR'`, `'JPEG'`...).
-- **Render:** `bpy.ops.render.render(write_still=True)` — renderuje i zapisuje w jednym wywołaniu do
-  `scene.render.filepath`.
-- **Import:** `bpy.ops.import_scene.gltf(filepath=...)`, `bpy.ops.wm.obj_import(filepath=...)`,
-  odpowiednio dla FBX/USD — nazwy operatorów zmieniały się między wersjami Blendera, sprawdzaj
-  `hasattr(bpy.ops.wm, "obj_import")` przy niejasności.
-- **Eksport:** `bpy.ops.export_scene.gltf(filepath=..., export_format='GLB')`,
-  `bpy.ops.wm.stl_export(filepath=...)` — potwierdzone działające w tej wersji (`wm.stl_export`, nie
-  starsze `export_mesh.stl`).
-- **Materiały PBR:** `mat.use_nodes = True`; `bsdf = mat.node_tree.nodes["Principled BSDF"]`;
-  `bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)`,
-  `bsdf.inputs["Roughness"].default_value = 0.25` — standardowy węzeł Principled BSDF obsługuje
-  większość materiałów produktowych (plastik, metal, matowa powłoka) jednym węzłem.
-- **Format bezwęzłowy (prosty kolor):** `mat.diffuse_color = (r, g, b, a)` — szybciej dla
-  elementów, którym nie potrzeba pełnego PBR (np. tło/podłoga w prostym teście).
-
-## 5. Przepisy krok po kroku (przetestowane na tym serwerze)
-
-Próby autora powstały w katalogu roboczym poza `/danaco/programy`; skrypt `proby/scena1.py` zapisuje do
-`out/render1.png` względem bieżącego katalogu — uruchamiaj go z katalogu zadania (np. `$TMPDIR/bpy`).
-
-**1) Wersja i dostępność modułów**
-```
+```bash
+python-bpy --version
 python-bpy -c "import bpy; print(bpy.app.version_string)"
+python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render.png
 ```
-Wynik: `5.2.1 LTS`. Natychmiastowe.
 
-**2) Prosta scena produktowa: podłoga + sfera z PBR + światło obszarowe + kamera + render Cycles**
-Skrypt `scena1.py` (pełna treść — poniższe przepisy 6, 7, 9, 10 to kontynuacje dopisywane na końcu
-tego samego pliku/procesu, nie samodzielne skrypty, bo odwołują się do jego zmiennych `scene`,
-`bsdf`, `kula`):
-```python
-import bpy
+Pierwsze polecenie podaje wersję Pythona, drugie wersję Blendera, trzecie buduje i renderuje
+scenę produktową opisaną w sekcji 6. Pełna lista opcji skryptów jest w sekcji 6.
 
-# wyczyść domyślną scenę (kostka, światło, kamera z nowego pliku)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
+## 5. Model pracy: skrypt zamiast klikania
 
-# podłoga
-bpy.ops.mesh.primitive_plane_add(size=10, location=(0, 0, 0))
-podloga = bpy.context.object
-mat_podloga = bpy.data.materials.new("Podloga")
-mat_podloga.diffuse_color = (0.12, 0.12, 0.12, 1.0)
-podloga.data.materials.append(mat_podloga)
+Każdy skrypt dla `python-bpy` ma pięć etapów, w tej kolejności:
 
-# sfera (produkt)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(0, 0, 1))
-kula = bpy.context.object
-bpy.ops.object.shade_smooth()
-mat_kula = bpy.data.materials.new("Kula")
-mat_kula.use_nodes = True
-bsdf = mat_kula.node_tree.nodes["Principled BSDF"]
-bsdf.inputs["Base Color"].default_value = (0.8, 0.15, 0.1, 1.0)
-bsdf.inputs["Roughness"].default_value = 0.25
-kula.data.materials.append(mat_kula)
+1. Pusta scena: `bpy.ops.wm.read_factory_settings(use_empty=True)`. Nowy plik Blendera ma
+   domyślną kostkę, światło i kamerę, które w skrypcie budowanym od zera tylko przeszkadzają.
+2. Obiekty: prymitywy `bpy.ops.mesh.primitive_*_add(...)`, światła `bpy.ops.object.light_add(...)`,
+   kamera `bpy.ops.object.camera_add(...)`, import modelu.
+3. Materiały: `bpy.data.materials.new(...)` z prostym kolorem `diffuse_color` albo z
+   `use_nodes = True` i węzłem `Principled BSDF`.
+4. Kamera aktywna: `scene.camera = obiekt`. Bez tego render nie wie, z której kamery powstać.
+5. Silnik i zapis: `scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`,
+   `scene.cycles.samples`, rozdzielczość, `scene.render.filepath`, format,
+   `bpy.ops.render.render(write_still=True)`.
 
-# światło
-bpy.ops.object.light_add(type='AREA', location=(3, -3, 4))
-swiatlo = bpy.context.object
-swiatlo.data.energy = 500
-swiatlo.data.size = 3
+Po `read_factory_settings` pobierz `bpy.context.scene` ponownie, bo obiekt sceny sprzed resetu
+przestaje być aktualny. Obiekt dodany operatorem `*_add` jest dostępny jako
+`bpy.context.object`; zapisz go do zmiennej od razu, zanim dodasz kolejny.
 
-# kamera
-bpy.ops.object.camera_add(location=(4, -5, 2.5), rotation=(1.15, 0, 0.7))
-kamera = bpy.context.object
-scene.camera = kamera
+Gdy z jednej sceny potrzebujesz wielu obrazów, renderuj w pętli w jednym procesie
+i zmieniaj tylko to, co się różni (kolor materiału, kamerę, ścieżkę wyjścia). Nie uruchamiaj
+`python-bpy` osobno dla każdego wariantu.
 
-# render Cycles na CPU, niska rozdzielczość próbna
-scene.render.engine = 'CYCLES'
-scene.cycles.device = 'CPU'
-scene.cycles.samples = 32
-scene.render.resolution_x = 320
-scene.render.resolution_y = 240
-scene.render.filepath = "out/render1.png"
-scene.render.image_settings.file_format = 'PNG'
+## 6. Ustawienia i skrypty paczki
 
-bpy.ops.render.render(write_still=True)
-print("RENDER OK ->", scene.render.filepath)
+### 6.1. Najważniejsze ustawienia
+
+| Ustawienie | Wartość | Uwagi |
+|---|---|---|
+| `scene.render.engine` | `'CYCLES'` | silnik fotorealistyczny |
+| `scene.cycles.device` | `'CPU'` | jedyna opcja na serwerze |
+| `scene.cycles.samples` | 32–128 przy odszumianiu | główny regulator jakość/czas |
+| `scene.cycles.use_denoising` | `True` | odszumianie na CPU; szkodzi drobnym fakturom |
+| `scene.render.resolution_x`, `scene.render.resolution_y` | piksele | próbnie 240×180 lub 320×240 |
+| `scene.render.filepath` | ścieżka | katalog musi istnieć |
+| `scene.render.image_settings.file_format` | `'PNG'`, `'JPEG'`, `'OPEN_EXR'` | EXR do kompozycji HDR |
+| `bsdf.inputs["Base Color"].default_value` | `(r, g, b, 1.0)` | kolor materiału |
+| `bsdf.inputs["Roughness"].default_value` | `0.25` | chropowatość |
+
+Komplet właściwości i operatorów wraz z tabelami: `references/opcje-api-bpy.md`.
+
+### 6.2. `scripts/scena-produktowa.py`
+
+Buduje scenę: podłoga (szary materiał prosty), kula o promieniu 1 z Principled BSDF
+(czerwień, `Roughness` 0,25), światło obszarowe o energii 500 i rozmiarze 3, kamera. Renderuje
+Cycles na CPU i zapisuje obraz. Wywołanie:
+
+```bash
+python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render.png --probki 32
 ```
-(ścieżka `out/render1.png` jest względna wobec katalogu roboczego — w oryginalnej próbie autora był
-tu katalog `proby/` tego skilla; w piaskownicy zadania agenta użyj zawsze ścieżki względnej albo
-katalogu roboczego zadania).
-```
-mkdir -p out
-nice -n 19 ionice -c3 timeout 600 \
-  python-bpy scena1.py
-```
-Wynik: `out/render1.png`, 82 626 B. **Czas: 12,4 s** (samples=32, 320×240, jedna sfera + płaszczyzna —
-scena bardzo lekka geometrycznie). Log ostrzega
-`DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0` — ostrzeżenie o
-przyszłej zmianie API, nie błąd (patrz pułapki, sekcja 6). Sprawdzenie:
-`magick identify out/render1.png` potwierdza wymiary 320×240 i obecność zapisanego pliku.
 
-**3) Eksport sceny do glTF (GLB) i STL jednym skryptem**
-```python
-import bpy
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0)
-bpy.ops.export_scene.gltf(filepath="out/kula.glb", export_format='GLB')
-bpy.ops.wm.stl_export(filepath="out/kula.stl")
-```
-```
-python-bpy eksport.py
-```
-Wynik: `kula.glb` (70 216 B), `kula.stl` (48 084 B). **Czas: 0,45 s.** Log zawiera ostrzeżenia:
-`Draco is not available` i `MeshOptimizer is not available` (brakujące biblioteki kompresji w tym
-środowisku `bpy`) — eksport i tak się udaje, tylko **bez kompresji geometrii** (plik GLB większy niż
-byłby z Draco). Sprawdzenie: obie ścieżki plików istnieją i mają niezerowy rozmiar.
+| Opcja | Domyślnie | Działanie |
+|---|---|---|
+| `--wyjscie` | `out/render.png` | ścieżka pliku; katalog zostanie utworzony |
+| `--probki` | `32` | `scene.cycles.samples` |
+| `--szerokosc`, `--wysokosc` | `320`, `240` | rozdzielczość w pikselach |
+| `--odszumianie` | wyłączone | ustawia `scene.cycles.use_denoising = True` |
+| `--widok` | `skos` | `skos` to ujęcie trzy czwarte, `gora` to kamera nad obiektem |
+| `--format` | `PNG` | `PNG`, `JPEG` albo `OPEN_EXR` |
+| `--warianty` | wyłączone | trzy renderu z różnym kolorem kuli w jednym procesie, pliki `<nazwa>-0`, `-1`, `-2` |
 
-**4) Sprawdzenie MaterialX obok `bpy`**
+Skrypt wypisuje wiersz `RENDER OK -> <ścieżka>` po każdym zapisanym obrazie.
+
+### 6.3. `scripts/konwersje-3d.py`
+
+Cztery podpolecenia do pracy z modelami:
+
+| Podpolecenie | Opcje | Działanie |
+|---|---|---|
+| `eksport` | `--katalog` (domyślnie `out`) | kula UV do `kula.glb` i `kula.stl` |
+| `konwersja` | `--wejscie`, `--wyjscie` | import STL i eksport GLB |
+| `kontrola` | `--model` | import glTF i wiersz `OBIEKT PO REIMPORCIE: <nazwa> <typ> <liczba wierzchołków>` |
+| `render` | `--model`, `--wyjscie`, `--probki` | import glTF, światło, kamera, render Cycles 240×180 |
+
+Podpolecenie `render` wypisuje `PO IMPORCIE: [(nazwa, typ), ...]` zaraz po imporcie, więc od razu
+widać, co faktycznie wczytano z pliku. Szczegóły i pomiary: `references/formaty-i-konwersje.md`.
+
+## 7. Wydajność w skrócie
+
+- Koszt startu Blendera płacisz raz na proces. Pojedynczy render sceny 320×240 przy 32
+  próbkach trwał 12,4 s razem ze startem; trzy kolejne renderu w tym samym procesie zmieściły się
+  w mniej niż sekundzie, a kolejny render w rozgrzanym procesie trwał poniżej 0,15 s.
+- Czas Cycles na CPU rośnie w przybliżeniu liniowo z `samples`.
+- Odszumianie przy 16 próbkach daje błąd taki jak 256 próbek bez odszumiania, w około jednej
+  piątej czasu. Domyślnie ustawiaj odszumianie i 32–128 próbek.
+- Najpierw niskie `samples` i mała rozdzielczość, dopiero po sprawdzeniu kadru skalowanie do
+  jakości finalnej.
+
+Pomiary, wyjątki od zasady i sposób oceny wyniku: `references/jakosc-renderu.md`.
+
+## 8. Przepisy
+
+Wszystkie przepisy działają w pustym katalogu i same tworzą dane wejściowe. Zmienna `SKILL_DIR`
+wskazuje katalog tej paczki. Przepisy 1–12 pochodzą ze sprawdzonego wcześniej skilla
+`python-bpy` i są dopasowane do skryptów paczki.
+
+### Przepis 1: wersja Blendera
+
+Sprawdza, że moduł `bpy` się ładuje i jest w wersji 5.2.1.
+
+```bash przepis
+python-bpy -c "import bpy; print(bpy.app.version_string)"
+# oczekiwane: 5.2.1
 ```
+
+### Przepis 2: scena produktowa z izolowanym katalogiem domowym
+
+Podłoga, kula z PBR, światło obszarowe, kamera i render Cycles w niskiej rozdzielczości. Wzorzec
+`HOME="$PWD/home"` stosuj zawsze. Wynik: obraz PNG 320×240; zmierzony czas około 12 s.
+
+```bash przepis
+mkdir -p home out
+HOME="$PWD/home" nice -n 19 timeout 600 python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render1.png
+test -s out/render1.png && echo plik-utworzony
+# oczekiwane: plik-utworzony
+# oczekiwane: RENDER OK
+# limit: 300
+```
+
+W logu pojawi się `DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0`.
+To ostrzeżenie o przyszłej zmianie API, nie błąd (sekcja 9).
+
+### Przepis 3: eksport kuli do GLB i STL
+
+Jeden skrypt zapisuje dwa formaty. Zmierzone rozmiary: GLB 70 216 B, STL 48 084 B.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/konwersje-3d.py eksport --katalog out
+test -s out/kula.glb && test -s out/kula.stl && echo oba-pliki-zapisane
+# oczekiwane: oba-pliki-zapisane
+```
+
+W logu będą ostrzeżenia `Draco is not available` i `MeshOptimizer is not available`. Eksport się
+udaje, tylko bez kompresji geometrii (sekcja 9).
+
+### Przepis 4: MaterialX obok bpy
+
+Sprawdza, że biblioteka MaterialX działa w tym samym środowisku i tworzy pusty dokument.
+
+```bash przepis
 python-bpy -c "
 import MaterialX as mx
 print('MaterialX version:', mx.getVersionString())
 doc = mx.createDocument()
 print(doc)
 "
+# oczekiwane: MaterialX version: 1.39.5
 ```
-Wynik: `MaterialX version: 1.39.5`, poprawnie utworzony pusty dokument MaterialX. Natychmiastowe.
-Przydatne, gdy materiał produktu trzeba wymienić z innym pakietem DCC w standardzie MaterialX, a nie
-tylko jako węzły natywne Blendera.
 
-**5) Praca z izolowanym `$HOME` (wzorzec do stosowania zawsze)**
-```
+Używaj tej ścieżki, gdy materiał produktu ma być wymieniany z innym pakietem DCC w standardzie
+MaterialX, a nie tylko jako węzły natywne Blendera.
+
+### Przepis 5: katalog konfiguracji Blendera ląduje w katalogu roboczym
+
+Dowód, że przekierowanie `HOME` działa: po uruchomieniu skryptu rozszerzenia Blendera są w
+`home/`, a nie w prawdziwym katalogu domowym.
+
+```bash przepis
 mkdir -p home
-HOME="$PWD/home" \
-  TMPDIR=/danaco/cache/konta/admin/tmp \
-  python-bpy scena1.py
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render.png --probki 8
+test -d home/.config/blender/5.2/extensions && echo konfiguracja-w-katalogu-roboczym
+# oczekiwane: konfiguracja-w-katalogu-roboczym
+# limit: 300
 ```
-Potwierdzone: `.config/blender/5.2/extensions/` powstaje w podanym katalogu `home/`, nie w
-prawdziwym `$HOME` użytkownika.
 
-**6) Zwiększenie liczby próbek dla wyższej jakości (mniej szumu)**
+### Przepis 6: więcej próbek dla mniejszego szumu
+
+Ta sama scena co w przepisie 2, 128 próbek i odszumianie. Czas rośnie w przybliżeniu liniowo z
+liczbą próbek; dla sceny tej wielkości oczekuj dziesiątek sekund, nie minut.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render128.png --probki 128 --odszumianie
+test -s out/render128.png && echo plik-utworzony
+# oczekiwane: plik-utworzony
+# limit: 600
 ```
-sed -i 's/scene.cycles.samples = 32/scene.cycles.samples = 128/' scena1.py
-python-bpy scena1.py
+
+### Przepis 7: seria wariantów produktu w jednym procesie
+
+Scena zbudowana raz, trzy kolory kuli renderowane w pętli. Zmierzone: trzy pliki PNG po około 48
+KB, całość w mniej niż sekundę (24 próbki, 240×180). To pokazuje zasadę wydajności z sekcji 7.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/wariant.png --probki 24 --szerokosc 240 --wysokosc 180 --warianty
+test -s out/wariant-0.png && test -s out/wariant-1.png && test -s out/wariant-2.png && echo trzy-warianty
+# oczekiwane: trzy-warianty
+# limit: 300
 ```
-(nieprzetestowane bezpośrednio w tej sesji z limitem czasu prób, ale mechanizm liniowy — 4× więcej
-próbek to w przybliżeniu proporcjonalnie dłuższy czas na tej samej scenie i sprzęcie; dla scen tej
-wielkości oczekuj rzędu ok. 40–50 s, nie minut).
 
-**7) Seria renderów z różnym kolorem materiału w pętli (warianty produktu)**
-```python
-import bpy
-kolory = [(0.8,0.15,0.1,1.0), (0.1,0.4,0.8,1.0), (0.1,0.7,0.2,1.0)]
-for i, rgb in enumerate(kolory):
-    bsdf.inputs["Base Color"].default_value = rgb
-    scene.render.filepath = f"out/wariant_{i}.png"
-    bpy.ops.render.render(write_still=True)
+### Przepis 8: import modelu glTF i render z nowym światłem i kamerą
+
+Model wejściowy powstaje w przepisie samym: eksport kuli, konwersja STL do GLB, następnie
+import i render. Zmierzone: obiekt `kula` typu `MESH` wczytany z pliku, cały krok w 0,43 s.
+
+```bash przepis
+mkdir -p home
+export HOME="$PWD/home"
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py eksport --katalog out
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py konwersja --wejscie out/kula.stl --wyjscie out/kula_roundtrip.glb
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py render --model out/kula_roundtrip.glb --wyjscie out/przepis8.png
+test -s out/przepis8.png && echo obraz-zapisany
+# oczekiwane: PO IMPORCIE: [('kula', 'MESH')]
+# oczekiwane: obraz-zapisany
+# limit: 300
 ```
-Wynik potwierdzony testem (scena zbudowana raz, jak w przepisie 2, 24 próbki, 240×180): trzy pliki
-`wariant_0.png` (48 524 B), `wariant_1.png` (49 237 B), `wariant_2.png` (48 659 B) — **wszystkie
-trzy renderu w łącznie <1 s** (log Blendera: 0,403 s / 0,527 s / 0,642 s narastająco od startu
-skryptu) w ramach jednego przebiegu skryptu z jednorazowym kosztem startu Blendera. To potwierdza
-kluczową zasadę wydajności: buduj scenę raz, renderuj wiele razy w pętli w tym samym procesie —
-osobne wywołania `python-bpy` dla każdego wariantu byłyby wielokrotnie droższe (koszt startu
-Blendera powtórzony dla każdego pliku).
 
-**8) Import modelu (glTF) i wyrenderowanie go z nowym światłem/kamerą**
-```python
-import bpy
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath="out/kula_roundtrip.glb")   # model z przepisu 12
-print("PO IMPORCIE:", [(o.name, o.type) for o in bpy.data.objects])
+Ten sam wzorzec działa z prawdziwym modelem klienta zapisanym jako glTF lub GLB: podmień
+wartość `--model`. Światło i kamera w skrypcie pasują do obiektu o promieniu 1; dla innych
+rozmiarów dostosuj `location` kamery i światła.
 
-bpy.ops.object.light_add(type='AREA', location=(3, -3, 4))
-bpy.context.object.data.energy = 500
-bpy.ops.object.camera_add(location=(4, -5, 2.5), rotation=(1.15, 0, 0.7))
-scene = bpy.context.scene
-scene.camera = bpy.context.object
-scene.render.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = 24
-scene.render.resolution_x = 240; scene.render.resolution_y = 180
-scene.render.filepath = "out/przepis8.png"
-bpy.ops.render.render(write_still=True)
+### Przepis 9: wynik w formacie EXR (HDR)
+
+EXR niesie pełny zakres dynamiczny, więc plik jest wielokrotnie większy niż PNG (zmierzone około
+471 KB wobec około 48 KB). Używaj go, gdy obraz idzie dalej do kompozycji w przestrzeni HDR.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/render.exr --format OPEN_EXR --probki 24
+test -s out/render.exr && echo exr-zapisany
+# oczekiwane: exr-zapisany
+# limit: 300
 ```
-Wynik potwierdzony testem (model wejściowy: `kula_roundtrip.glb` wygenerowany w przepisie 12, jako
-stand-in dla „modelu klienta" — mechanizm importu jest identyczny niezależnie od tego, kto plik
-wyeksportował): log `PO IMPORCIE: [('kula', 'MESH')]` — obiekt poprawnie wczytany z pliku zewnętrznego
-(nie zbudowany w tym samym skrypcie), następnie oświetlony i wyrenderowany. Wynik: `przepis8.png`,
-39 213 B, **czas całego kroku (import + światło + kamera + render) 0,43 s** w ramach jednego
-przebiegu skryptu. Ten sam wzorzec zadziała z prawdziwym modelem klienta (glTF/GLB) — import nie
-zależy od tego, czy plik powstał w Blenderze czy w innym pakiecie DCC, bo `bpy.ops.import_scene.gltf`
-czyta standard glTF, nie wewnętrzny format Blendera.
 
-**9) Zmiana formatu wyjścia na EXR (HDR, do dalszej kompozycji)**
-```python
-scene.render.image_settings.file_format = 'OPEN_EXR'
-scene.render.filepath = "out/render.exr"
-bpy.ops.render.render(write_still=True)
+### Przepis 10: widok z góry (packshot na płaskiej powierzchni)
+
+Kamera nad obiektem w pozycji `(0, 0, 6)` z rotacją `(0, 0, 0)` patrzy wzdłuż osi -Z, czyli na
+obiekt leżący w płaszczyźnie XY. To układ do packshotów, gdzie liczy się kontur z góry, a nie
+perspektywa trzy czwarte.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/przepis10.png --widok gora --probki 24
+test -s out/przepis10.png && echo obraz-z-gory
+# oczekiwane: obraz-z-gory
+# limit: 300
 ```
-Wynik potwierdzony testem (ta sama scena co w przepisie 7, wywołane bezpośrednio po serii PNG w tym
-samym przebiegu skryptu): `render.exr`, **471 234 B** — zauważalnie większy niż odpowiadający mu
-PNG (~48 KB), bo EXR niesie pełny zakres dynamiczny (HDR) i nie jest skompresowany stratnie jak
-8-bit PNG. Czas renderu <0,15 s (kolejny render w tym samym rozgrzanym procesie). Przydatne przy
-przekazaniu wyniku do `NatronRenderer` do dalszej kompozycji w przestrzeni HDR, gdzie 8-bit sRGB
-straciłby informację w prześwietleniach/cieniach.
 
-**10) Render z widokiem z góry (produkt na płaskiej powierzchni, katalog e-commerce)**
-```python
-for o in list(bpy.data.objects):
-    if o.type == 'CAMERA':
-        bpy.data.objects.remove(o, do_unlink=True)
-bpy.ops.object.camera_add(location=(0, 0, 6), rotation=(0, 0, 0))
-scene.camera = bpy.context.object
-scene.render.filepath = "out/przepis10.png"
-bpy.ops.render.render(write_still=True)
+### Przepis 11: kontrola geometrii po imporcie, bez renderu
+
+Szybka walidacja pliku przed kosztownym renderem: liczba obiektów i wierzchołków po imporcie
+glTF. Zmierzony wynik dla kuli po przejściu STL, GLB i importu: `kula MESH 2018`.
+
+```bash przepis
+mkdir -p home
+export HOME="$PWD/home"
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py eksport --katalog out
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py konwersja --wejscie out/kula.stl --wyjscie out/kula_roundtrip.glb
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py kontrola --model out/kula_roundtrip.glb
+# oczekiwane: OBIEKT PO REIMPORCIE: kula MESH 2018
 ```
-Wynik potwierdzony testem (bezpośrednio po przepisie 8, w tym samym przebiegu skryptu — usunięcie
-starej kamery i dodanie nowej wprost z góry): `przepis10.png`, 45 927 B, **czas <0,15 s**. Kamera
-skierowana prosto z góry (`rotation=(0,0,0)` przy standardowej orientacji Blendera oznacza patrzenie
-wzdłuż -Z, czyli prosto na obiekt leżący w płaszczyźnie XY) — typowy układ do packshotów
-produktowych na płaskiej powierzchni, gdzie liczy się kontur z góry, nie perspektywa 3/4.
 
-**11) Sprawdzenie geometrii bez renderu (szybka walidacja przed pełnym renderem)**
-```python
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath="out/kula_roundtrip.glb")
-for o in bpy.data.objects:
-    nv = len(o.data.vertices) if o.type == 'MESH' else '-'
-    print("OBIEKT PO REIMPORCIE:", o.name, o.type, nv)
+Liczba 2018 dotyczy kuli próbnej. Dla modelu klienta porównuj wynik z liczbami oczekiwanymi dla
+tego modelu.
+
+### Przepis 12: konwersja STL do GLB bez renderu
+
+Łańcuch: eksport STL, reset sceny, import STL, eksport GLB. Zmierzone: `kula.stl` do
+`kula_roundtrip.glb` (54 972 B) w ułamku sekundy. Potwierdza, że `stl_import` jest dostępny i
+symetryczny do `stl_export`.
+
+```bash przepis
+mkdir -p home
+export HOME="$PWD/home"
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py eksport --katalog out
+python-bpy $SKILL_DIR/scripts/konwersje-3d.py konwersja --wejscie out/kula.stl --wyjscie out/kula_roundtrip.glb
+test -s out/kula_roundtrip.glb && echo konwersja-zapisana
+# oczekiwane: KONWERSJA OK
+# oczekiwane: konwersja-zapisana
 ```
-Wynik potwierdzony testem: `OBIEKT PO REIMPORCIE: kula MESH 2018` — dokładnie liczba wierzchołków
-kuli UV wygenerowanej w przepisie 2/eksportowanej przez STL i GLB w przepisie 12. Import glTF trwał
-`0.00s` (log wtyczki `io_scene_gltf2`). Ten wzorzec diagnostyczny (policz wierzchołki/obiekty po
-imporcie) jest szybkim sposobem potwierdzenia, że plik od klienta faktycznie wczytał się z
-oczekiwaną geometrią, przed poświęceniem czasu na pełny render Cycles.
 
-**12) Konwersja formatu bez renderu (STL → GLB, round-trip) — z pułapką kompresji**
-```python
-bpy.ops.wm.stl_export(filepath="out/kula.stl")
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.wm.stl_import(filepath="out/kula.stl")
-bpy.ops.export_scene.gltf(filepath="out/kula_roundtrip.glb", export_format='GLB')
+### Przepis 13: ciężki render pod flock
+
+Render w wysokiej rozdzielczości i z dużą liczbą próbek uruchamiaj kolejkowo, z niskim
+priorytetem i limitem czasu.
+
+```bash przepis-bez-uruchomienia
+# powód: render 1920x1080 przy 256 próbkach trwa dłużej niż maksymalny limit przepisu
+mkdir -p home out
+HOME="$PWD/home" flock "$TMPDIR/render-bpy.blokada" nice -n 19 ionice -c3 timeout 3600 \
+  python-bpy $SKILL_DIR/scripts/scena-produktowa.py --wyjscie out/final.png --probki 256 --szerokosc 1920 --wysokosc 1080
 ```
-Wynik potwierdzony testem: `kula.stl` (48 184 B) → import → `kula_roundtrip.glb` (54 972 B), log po
-drodze: `ERROR Draco is not available` i `ERROR MeshOptimizer is not available` (dwie biblioteki
-kompresji geometrii nieobecne w tym środowisku `bpy`) — **eksport mimo to się udał**, tylko bez
-kompresji (plik większy niż byłby z Draco). Cały łańcuch (eksport STL → reset sceny → import STL →
-eksport GLB) zajął **ułamek sekundy** w ramach jednego przebiegu skryptu. Potwierdza, że
-`stl_import` jest dostępny w tej wersji Blendera (`hasattr(bpy.ops.wm, "stl_import")` →
-`True`) i symetryczny do `stl_export` z przepisu 3.
 
-## 5b. Próbki czy odszumianie — pomiar Cycles CPU (01.10.2026)
+## 9. Najczęstsze pułapki
 
-Scena z `proby/scena1.py` w 480×360, `threads=8`, `use_adaptive_sampling = False`, wzorzec 1024 próbek
-bez odszumiania; PSNR względem wzorca (`magick compare -metric PSNR`):
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| Czarny lub nieoczekiwany obraz | brak aktywnej kamery | po `camera_add` ustaw `scene.camera = bpy.context.object` |
+| W scenie jest niechciana kostka, światło i kamera | start od domyślnego pliku | `bpy.ops.wm.read_factory_settings(use_empty=True)` na początku |
+| Błąd zapisu `~/.config/blender` albo pliki Blendera w katalogu domowym | Blender zakłada konfigurację w `$HOME` | `HOME="$PWD/home"` przy każdym uruchomieniu |
+| `DeprecationWarning: 'Material.use_nodes' ...` | węzły materiału są oznaczone do usunięcia w Blenderze 6.0 | zignoruj na 5.2.1; przy migracji na Blender 6.0 przejrzyj kod materiałów |
+| `Draco is not available`, `MeshOptimizer is not available` | brak bibliotek kompresji w tym środowisku `bpy` | eksport działa bez kompresji; kompresuj później `gltf-transform` albo `gltfpack` |
+| `ModuleNotFoundError` dla pakietu Pythona | pakiet nie jest zainstalowany w środowisku `python-bpy` | `bpy` działa w Pythonie 3.13 tego środowiska; inne pakiety trzeba mieć w nim samym |
+| Render trwa bardzo długo | zbyt wiele próbek, duża rozdzielczość, osobny proces na każdy wariant | niższe `samples` z odszumianiem; seria w jednym procesie; pod `flock` i `timeout` |
+| Wynik rozmyty na tkaninie, szczotkowanym metalu, tekście | odszumiacz traktuje detal jak szum | 256 i więcej próbek bez odszumiania albo `denoising_input_passes` |
+| `AttributeError` na operatorze importu lub eksportu | nazwy operatorów zmieniały się między wersjami | sprawdź `hasattr(bpy.ops.wm, "obj_import")`; na 5.2.1 użyj `wm.stl_export`, nie `export_mesh.stl` |
+| Plik wyjściowy nie powstaje | katalog z `scene.render.filepath` nie istnieje | `os.makedirs` przed renderem; skrypty paczki robią to same |
+| Obiekt po imporcie STL ma inną nazwę niż oczekiwana | importer nadaje nazwę pliku wejściowego | nazwij plik wejściowy tak, jak ma się nazywać obiekt |
+| Render Cycles próbuje użyć GPU | `scene.cycles.device` nie ustawione | `scene.cycles.device = 'CPU'` |
+| Skrypt użyty jako `python-bpy skrypt.py` nie widzi opcji | opcje stoją przed nazwą skryptu | opcje skryptu podaj po nazwie pliku |
 
-| `samples` | `use_denoising` | Czas całego wywołania | PSNR |
-|---|---|---|---|
-| 16 | False | 1,5 s | 39,2 dB — ziarno w cieniu i na kuli widoczne |
-| 16 | **True** | 1,2 s | **51,9 dB** |
-| 64 | False | 2,3 s | 46,3 dB |
-| 64 | True | 2,7 s | 54,4 dB |
-| 256 | False | 6,8 s | 51,9 dB |
-| 1024 | False | 27,0 s | wzorzec |
+## 10. Weryfikacja wyniku
 
-Wniosek: **odszumianie (OpenImageDenoise, działa na CPU) przy 16 próbkach daje ten sam błąd co 256 próbek
-bez niego, w 1/5 czasu.** Domyślnie renderuj z `use_denoising = True` i 32–128 próbkami. Wyjątki, w których
-odszumiacz szkodzi: drobne faktury (tkanina, szczotkowany metal, tekst na etykiecie produktu) — rozmywa je
-jak szum; tam więcej próbek (256+) i odszumianie wyłączone albo `denoising_input_passes` z albedo i normalnymi
-(lepiej zachowują detal). Ocena: porównaj wycinek 100% z renderem 4× dłuższym; PSNR ≥ 40 dB i brak
-„plastikowych” plam na fakturach = wystarczy. Adaptacyjne próbkowanie (`use_adaptive_sampling`, domyślnie
-włączone) dodatkowo skraca czas — w tym pomiarze wyłączone, żeby liczba próbek była porównywalna.
+Po każdym zleceniu sprawdź, że wynik istnieje i ma sens, zanim go oddasz:
 
-## 6. Jakość, wydajność, pułapki
+1. Plik istnieje i nie jest pusty: `test -s out/render.png`. Rozmiary w tej paczce są
+   orientacyjne (PNG 320×240 około 80 KB, wariant 240×180 około 48 KB, EXR około 471 KB), więc
+   nie sprawdzaj równości co do bajta.
+2. Wymiary i głębia: `magick identify out/render.png` powinno pokazać zadaną rozdzielczość.
+3. Skrypt wypisał `RENDER OK -> <ścieżka>` po każdym obrazie; brak tego wiersza oznacza, że render
+   się nie wykonał, nawet jeśli proces zakończył się kodem 0.
+4. Import modelu klienta: wiersz `PO IMPORCIE:` pokazuje listę obiektów, a podpolecenie
+   `kontrola` liczbę wierzchołków. Pusta lista albo zero wierzchołków oznacza błąd pliku.
+5. Obraz obejrzyj w skali 100%. Jeśli widać ziarno, podnieś `--probki` albo włącz
+   `--odszumianie`. Miara liczbowa i próg: `references/jakosc-renderu.md`.
+6. Seria wariantów: policz pliki. Trzy warianty to trzy pliki o różnych kolorach, a nie trzy
+   kopie tego samego obrazu.
 
-- **Zawsze ustaw `scene.camera`** — bez przypisania aktywnej kamery `bpy.ops.render.render()` nie
-  zwróci błędu opisowego od razu w każdej wersji, ale wynik będzie czarny/nieoczekiwany; ustawiaj to
-  explicite po `camera_add`.
-- **`Material.use_nodes = True` ma zaplanowane usunięcie w Blenderze 6.0** (ostrzeżenie
-  `DeprecationWarning` potwierdzone testem na 5.2.1) — kod pisany teraz zadziała, ale przy
-  ewentualnej migracji na przyszłą wersję Blendera trzeba to sprawdzić; obecnie (5.2 LTS) nie wymaga
-  zmian.
-- **Draco/MeshOptimizer niedostępne w tym środowisku `bpy`** — eksport glTF działa, ale bez
-  kompresji geometrii (większe pliki). Jeśli klientowi potrzebny jest skompresowany GLB pod web,
-  dogeneruj kompresję później przez `gltf-transform`/`gltfpack` na już wyeksportowanym pliku.
-- **`bpy.ops.wm.read_factory_settings(use_empty=True)` na starcie skryptu** — bez tego dziedziczy
-  się domyślna scena (kostka, słońce, kamera) z fabrycznych ustawień, co przy budowaniu od zera
-  tylko przeszkadza (trzeba by ręcznie usuwać obiekty).
-- **`$HOME`** — patrz sekcja 2/przepis 5, zawsze nadpisuj przy pracy w piaskownicy.
-- **Wydajność Cycles na CPU skaluje się liniowo z `samples`** — 32 próbki na prostej scenie 320×240
-  dały 12,4 s (w tym koszt startu procesu i inicjalizacji Blendera, nie tylko sama inferencja
-  ścieżek światła); dla realistycznej sceny produktowej z teksturami i większą rozdzielczością licz
-  proporcjonalnie więcej — testuj najpierw na niskim `samples`/małej rozdzielczości, dopiero potem
-  skaluj do finalnej jakości.
-- **Ciężkie renderowanie (wysoka rozdzielczość, `samples` >100, złożone sceny) tylko przez `flock`**
-  zgodnie z zasadami zlecenia.
+## 11. Łączenie z innymi programami serwera
 
-## 7. Łączenie z innymi programami serwera
+| Cel | Program |
+|---|---|
+| Optymalizacja lub kompresja GLB po eksporcie | `gltf-transform`, `gltfpack` |
+| Walidacja pliku glTF przed przekazaniem dalej | `gltf-waliduj` |
+| Szybki podgląd modelu bez renderu Cycles | `f3d` |
+| Operacje na siatce bez renderu | `python` z `trimesh`, `Open3D`, `PyMeshLab` |
+| Postprodukcja renderu: kompozycja EXR i PNG, korekta kolorów, tło | `NatronRenderer` |
+| Proste operacje rastrowe na gotowym PNG, identyfikacja wymiarów | `magick`, `vips` |
+| Render referencyjny tej samej sceny innym silnikiem | `pbrt`, `python-mitsuba` |
+| Liczbowa ocena jakości estetycznej renderu | `ocena-estetyki` |
+| Pełny Blender z linii poleceń | `blender`, `blender-produkt` |
 
-- **Modele klienta:** `gltf-transform`/`gltfpack` (optymalizacja/kompresja GLB po eksporcie z
-  `bpy`, gdy Draco niedostępne w tym środowisku), `gltf-waliduj` (walidacja pliku glTF przed
-  przekazaniem dalej), `f3d` (szybki podgląd modelu bez pełnego renderu Cycles).
-- **Operacje geometryczne poza renderem:** `python (3d)` (`trimesh`, `Open3D`, `PyMeshLab` — naprawa
-  siatki, analiza, boolean, gdy nie trzeba renderu w tym samym skrypcie).
-- **Dalsza postprodukcja renderu:** `NatronRenderer` (kompozycja EXR/PNG, korekta kolorów, dodanie
-  tła/efektów po renderze Cycles), `magick`/`vips` (proste operacje rastrowe na PNG finalnym).
-- **Porównanie z rendererem fizycznym referencyjnym:** `pbrt`/`python-mitsuba` — ta sama scena (po
-  konwersji geometrii) wyrenderowana innym silnikiem, do oceny różnic w materiałach wymagających
-  precyzji spektralnej.
-- **Weryfikacja wyniku:** `magick identify` (wymiary, głębia bitowa), `ocena-estetyki`/
-  `python (ocena)` (jeśli trzeba liczbowej oceny jakości/estetyki wygenerowanego renderu).
+## 12. Licencja programu
+
+- Moduł `bpy` (Blender jako moduł Pythona): GNU General Public License v3.0.
+- MaterialX: Apache License 2.0.
+- Wynik renderu (obrazy) należy do autora sceny. Kod, który używa GPL-3.0 `bpy` jako
+  biblioteki, dziedziczy wymogi licencji przy dystrybucji samego kodu. Dla renderowania obrazów
+  na potrzeby klienta, bez dystrybucji kodu, nie ma to znaczenia praktycznego, ale zaznacz to,
+  jeśli kod skryptów ma opuścić firmę.
+- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
+
+## 13. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/opcje-api-bpy.md](references/opcje-api-bpy.md) | gdy piszesz własny skrypt i potrzebujesz nazw właściwości, operatorów i wartości dopuszczalnych formatów |
+| [references/jakosc-renderu.md](references/jakosc-renderu.md) | gdy dobierasz próbki i odszumianie albo oceniasz, czy obraz jest dość czysty |
+| [references/formaty-i-konwersje.md](references/formaty-i-konwersje.md) | gdy zamieniasz formaty 3D, importujesz model klienta albo widzisz ostrzeżenia o Draco |
+| [references/rozgraniczenie-z-innymi-programami.md](references/rozgraniczenie-z-innymi-programami.md) | gdy wahasz się między `python-bpy`, `blender`, `blenderproc`, `trimesh`, `f3d`, `pbrt` |
+| [scripts/scena-produktowa.py](scripts/scena-produktowa.py) | gdy chcesz wyrenderować scenę produktową albo serię wariantów bez pisania własnego skryptu |
+| [scripts/konwersje-3d.py](scripts/konwersje-3d.py) | gdy chcesz wyeksportować, skonwertować, skontrolować albo wyrenderować model 3D z linii poleceń |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-bpy` · danaco-id-0028 · plik `SKILL.md`
