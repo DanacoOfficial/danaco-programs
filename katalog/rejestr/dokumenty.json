@@ -153,7 +153,7 @@
       "proba": "echo 'Zamów teraz.' | copy-analiza - >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copywriting",
+      "skill": "copy-analiza",
       "kiedy_NIE_uzywac": "Ortografia i interpunkcja - do tego copy-sprawdz (LanguageTool).",
       "wejscie": "plik tekstowy UTF-8 albo - (stdin)",
       "wyjscie": "raport tekstowy albo JSON z uwagami",
