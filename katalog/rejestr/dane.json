@@ -2592,7 +2592,7 @@
       "proba": "printf 'a\\nb\\n' | wc -l | grep -qx 2",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "wc",
       "krotki_opis": "Liczy wiersze, słowa, bajty i znaki w plikach albo strumieniu; polska litera to jeden znak.",
       "opis_szczegolowy": "Do czego: wc (uutils coreutils 0.10.0): liczy wiersze (-l), słowa (-w), bajty (-c) i znaki (-m, polska litera to jeden znak) w plikach albo strumieniu; szybko mierzy wynik, zanim trafi do kontekstu.\nKiedy używać: ile wierszy ma plik CSV albo log; ile wyników zwróciło polecenie; liczba znaków tekstu (limit SMS, meta description).\nKiedy nie używać: Do liczby rekordów CSV z polami wielowierszowymi użyj `qsv count`; do statystyk kodu — `scc`.\nWywołanie (przykład): wc -l zamowienia.csv klienci.csv\nTest działania: `printf 'a\\nb\\n' | wc -l | grep -qx 2` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo 'Zażółć' | wc -m -c` → 7 znaków, 11 bajtów; `printf 'a\\nb\\n' | wc -l` → 2.\nPułapki:\n- `-l` liczy znaki końca wiersza — ostatni wiersz bez \\n nie jest liczony, a nagłówek CSV jest liczony.\n- `-c` liczy bajty, nie znaki: dla tekstu z polskimi literami limit znaków sprawdzaj `-m` (Zażółć: 7 znaków, 11 bajtów z \\n).\n- Przy kilku plikach dopisuje wiersz „total”; do samej liczby użyj `wc -l < plik`.\nPowiązane programy: qsv, grep.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
