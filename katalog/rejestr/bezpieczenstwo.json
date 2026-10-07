@@ -155,7 +155,7 @@
       "proba": "findsecbugs -version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "analiza-statyczna-java-kotlin",
+      "skill": "findsecbugs",
       "wersja": "1.14.0",
       "krotki_opis": "Szuka podatności OWASP w kodzie bajtowym Java/Kotlin (SpotBugs z Find Security Bugs).",
       "opis_szczegolowy": "Do czego: Podatnosci OWASP w kodzie bajtowym Java/Kotlin (SpotBugs + Find Security Bugs): SQLi, XSS, kryptografia.\nKiedy używać: audyt bezpieczenstwa aplikacji Java; SQL injection w kodzie Java.\nKiedy nie używać: Analiza źródeł bez kompilacji: semgrep z regułami Java.\nWywołanie (przykład): findsecbugs -textui -low target/classes\nTest działania: `findsecbugs -version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Analizuje skompilowane klasy/JAR — najpierw zbuduj projekt.\n- Fałszywe alarmy przy kryptografii testowej — oznaczaj wyjątki w pliku filtrów.\nPowiązane programy: spotbugs, codeql, semgrep.\nWersja: 1.14.0.\nPełna instrukcja: skill „analiza-statyczna-java-kotlin” — /danaco/programy/katalog/skille/analiza-statyczna-java-kotlin/SKILL.md."
