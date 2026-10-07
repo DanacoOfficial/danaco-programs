@@ -1,0 +1,21 @@
+# skill: planetiler · danaco-id: danaco-id-0189 · program: planetiler · plik: assets/schemat-budynki.yml
+schema_name: Budynki
+schema_description: Warstwa budynkow z OSM - schemat minimalny
+attribution: <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+sources:
+  osm:
+    type: osm
+    url: geofabrik:monaco
+layers:
+- id: budynki
+  features:
+  - source: osm
+    geometry: polygon
+    min_zoom: 12
+    include_when:
+      building:
+    attributes:
+    - key: building
+    - key: name
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `planetiler` · danaco-id-0189 · plik `assets/schemat-budynki.yml`

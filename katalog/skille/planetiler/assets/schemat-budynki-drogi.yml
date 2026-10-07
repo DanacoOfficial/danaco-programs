@@ -1,0 +1,29 @@
+# skill: planetiler · danaco-id: danaco-id-0189 · program: planetiler · plik: assets/schemat-budynki-drogi.yml
+schema_name: Budynki i drogi
+schema_description: Dwie warstwy z atrybutami i osobnym min_zoom
+attribution: <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+sources:
+  osm:
+    type: osm
+    url: geofabrik:monaco
+layers:
+- id: budynki
+  features:
+  - source: osm
+    geometry: polygon
+    min_zoom: 13
+    include_when:
+      building:
+    attributes: [{key: building}, {key: name}, {key: height}]
+- id: drogi
+  features:
+  - source: osm
+    geometry: line
+    min_zoom: 8
+    include_when:
+      highway:
+    exclude_when:
+      service: __any__
+    attributes: [{key: highway}, {key: name}, {key: surface}]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `planetiler` · danaco-id-0189 · plik `assets/schemat-budynki-drogi.yml`

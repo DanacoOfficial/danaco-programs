@@ -1624,7 +1624,7 @@
       "proba": "planetiler --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geoprzestrzenne-dane-i-kafelki",
+      "skill": "planetiler",
       "wersja": "0.10.2",
       "krotki_opis": "Buduje kafelki wektorowe PMTiles albo MBTiles wprost z pliku .osm.pbf według własnego schematu YAML.",
       "opis_szczegolowy": "Do czego: Kafelki wektorowe PMTiles/MBTiles z danych OSM: wlasne mapy na strony bez dostawcy map.\nKiedy używać: wlasna mapa na strone; kafelki wektorowe regionu; mapa bez Google Maps.\nKiedy nie używać: Gdy dane źródłowe są w GeoJSON, a nie w OSM, użyj `tippecanoe`; do wycięcia regionu z gotowego archiwum — `pmtiles extract`.\nWywołanie (przykład): planetiler generate-custom --schema=s.yml --output=m.pmtiles\nTest działania: `planetiler --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `planetiler generate-custom` ze schematem warstwy dróg na posortowanym sample.osm.pbf (pyogrio) dał drogi.pmtiles: 8 kafelków, zoom do 14.\nPułapki:\n- Plik .osm.pbf musi być posortowany po ID węzłów — inaczej przerywa „Nodes must be sorted ascending by ID”; napraw `osmium sort`.\n- Zakłada katalog data/tmp w bieżącym katalogu — uruchamiaj z katalogu projektu albo podaj `--tmpdir`, nie z `~`.\n- Pobieranie przez Javę nie korzysta z pośrednika: pobierz ekstrakt `curl` i podaj `--osm-path=… --download=false`.\n- Domyślna sterta 4 GB (`PLANETILER_JAVA_OPTS=-Xmx…`); profil OpenMapTiles bez `--download=false` próbuje pobrać dodatkowe źródła.\nPowiązane programy: tippecanoe, pmtiles, osmium.\nWersja: 0.10.2.\nPełna instrukcja: skill „geoprzestrzenne-dane-i-kafelki” — /danaco/programy/katalog/skille/geoprzestrzenne-dane-i-kafelki/SKILL.md."
