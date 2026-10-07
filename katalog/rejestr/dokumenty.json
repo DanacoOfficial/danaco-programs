@@ -363,7 +363,7 @@
       "proba": "echo test | dziel-wyrazy - >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekstu-polskiego",
+      "skill": "dziel-wyrazy",
       "wersja": "hyphenopoly 6.1",
       "krotki_opis": "Wstawia miękkie dzielenie polskich wyrazów (U+00AD) w tekście i HTML, pomijając kod i atrybuty.",
       "opis_szczegolowy": "Do czego: Miekkie dzielenie wyrazow po polsku (U+00AD) w tekscie i HTML - wyjustowane akapity bez dziur, waskie kolumny.\nKiedy używać: wyjustowany tekst strony lub PDF; waskie kolumny na telefonie.\nKiedy nie używać: Dzielenie przy składzie PDF robią same typst lub weasyprint (`hyphens: auto` z `lang=\"pl\"`) — tam nie wstawiaj U+00AD.\nWywołanie (przykład): dziel-wyrazy strona.html > strona-dz.html\nTest działania: `echo test | dziel-wyrazy - >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo '<p lang=\"pl\">Przedsiębiorstwo zrealizowało…</p>' | dziel-wyrazy -` wstawił U+00AD (Przed-się-bior-stwo), a treść `<script>`, `<code>` i atrybut `title` zostawił bez zmian.\nPułapki:\n- Ignoruje atrybut `lang` w HTML: cały plik dzieli regułami z `--jezyk` (domyślnie pl), także fragmenty angielskie.\n- Niewidoczne U+00AD psują wyszukiwanie i porównywanie tekstu (grep, diff) — do kontroli użyj `--widoczne`, a do dalszej obróbki trzymaj wersję bez dzielenia.\n- Wynik idzie na standardowe wyjście; przekierowanie do pliku wejściowego (`> strona.html`) skasuje go przed odczytem.\nPowiązane programy: typst, weasyprint, typograf.\nWersja: hyphenopoly 6.1.\nPełna instrukcja: skill „narzedzia-tekstu-polskiego” — /danaco/programy/katalog/skille/narzedzia-tekstu-polskiego/SKILL.md."
