@@ -487,7 +487,7 @@
       "proba": "vectorizer-ai --help >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "wektoryzacja",
+      "skill": "vectorizer-ai",
       "kiedy_NIE_uzywac": "proste ksztalty - vtracer/potrace; bez VECTORIZER_AI_ID/SECRET",
       "krotki_opis": "Wektoryzuje logo z rastra do SVG/PDF/EPS przez płatne API Vectorizer.AI.",
       "opis_szczegolowy": "Do czego: Klient Vectorizer.AI: dokladna wektoryzacja logo z rastra do SVG/PDF/EPS/DXF (tryb test darmowy ze znakiem wodnym). Platne.\nKiedy używać: logo klienta tylko w PNG/JPG; wektor do druku.\nKiedy nie używać: proste ksztalty - vtracer/potrace; bez VECTORIZER_AI_ID/SECRET\nWywołanie (przykład): vectorizer-ai logo.png -t production -o logo.svg\nTest działania: `vectorizer-ai --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Tryb test jest darmowy, ale dodaje znak wodny; production jest płatny.\n- Najlepiej na czystych grafikach o płaskich kolorach.\nPowiązane programy: autotrace, potrace, inkscape.\nPełna instrukcja: skill „wektoryzacja” — /danaco/programy/katalog/skille/wektoryzacja/SKILL.md."
