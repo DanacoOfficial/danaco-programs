@@ -1687,7 +1687,7 @@
       "proba": "zdjecia-szukaj gory jezioro -n 1 | grep Unsplash >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "biblioteki-zasobow",
+      "skill": "zdjecia-szukaj",
       "kiedy_NIE_uzywac": "Nie publikuj miniatur z podglad/ ani całego katalogu 1920/ (warunki zbioru) - plik na stronę tylko przez --pobierz; zdjęcia produktów klienta i ludzi do reklam - własna sesja.",
       "wejscie": "slowa kluczowe PL lub EN",
       "wyjscie": "lista zdjec lub plik JPG/WebP/AVIF z .licencja.txt",
