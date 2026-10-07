@@ -2435,7 +2435,7 @@
       "proba": "printf '        a\\n' | unexpand | grep -qP '^\\ta'",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "unexpand",
       "krotki_opis": "Zamienia ciągi spacji na tabulatory we wcięciach albo w całym wierszu (-a).",
       "opis_szczegolowy": "Do czego: unexpand (uutils coreutils 0.10.0): zamienia ciągi spacji na tabulatory — domyślnie tylko we wcięciach na początku wiersza, -a wszędzie, -t ustala krok; odwrotność expand, np. dla Makefile i kodu Go.\nKiedy używać: wcięcia spacjami na tabulatory (Makefile, Go); wyrównanie spacjami na kolumny TSV (-a); ujednolicenie wcięć przed porównaniem.\nKiedy nie używać: Do formatowania kodu Go użyj `gofmt`/`goimports`, Makefile popraw w edytorze; do wyrównania kolumn tekstu — `tabulate`.\nWywołanie (przykład): unexpand --first-only -t 4 Makefile.spacje > Makefile\nTest działania: `printf '        a\\n' | unexpand | grep -qP '^\\ta'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `printf '        a\\n' | unexpand` → tabulator przed a; `printf '    a  b\\n' | unexpand -a` → bez zmian (krok 8).\nPułapki:\n- Domyślny krok to 8 kolumn — przy wcięciach 4-spacjowych podaj `-t 4`, inaczej zostaną spacje.\n- Zamienia tylko ciągi sięgające pozycji tabulacji: 4 spacje przy kroku 8 zostają spacjami.\n- `-t` włącza `-a` (zamiana w całym wierszu); do samych wcięć dodaj `--first-only`.\nPowiązane programy: expand, goimports, tabulate.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
