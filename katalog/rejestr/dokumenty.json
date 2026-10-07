@@ -235,7 +235,7 @@
       "proba": "cspell --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekstu-pl",
+      "skill": "cspell",
       "wersja": "10.3.6",
       "krotki_opis": "Sprawdza pisownię w plikach projektu naraz po polsku i angielsku, z odmianą polskich słów.",
       "opis_szczegolowy": "Do czego: Sprawdzanie pisowni w plikach projektu po polsku i angielsku naraz (słownik pl_PL z odmianą); bez własnej konfiguracji używa dokumenty/cspell-pl/cspell.json.\nKiedy używać: korekta tekstów strony przed publikacją; literówki w MDX, Astro, TSX, Markdown.\nKiedy nie używać: Gramatyka i interpunkcja po polsku — languagetool; jednorazowy tekst z potoku — aspell lub hunspell.\nWywołanie (przykład): cspell lint --no-progress \"src/**/*.{md,mdx,astro,tsx,html}\"\nTest działania: `cspell --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cspell lint --no-progress t.md` na „Zażółć gęślą jaźń. Klijent kupił ekspress.” zgłosił tylko „Klijent” i „ekspress” (kod 1), polskie słowa przyjął.\nPułapki:\n- Gdy w katalogu jest własny cspell.json (lub `-c`), nakładka nie dodaje słownika pl_PL — dopisz go do konfiguracji projektu, inaczej polskie słowa będą błędami.\n- Kończy się kodem 1 przy każdym nieznanym słowie; nazwy własne i terminy firmowe dopisz do `words` w konfiguracji.\n- Wzorce plików podawaj w cudzysłowie (`\"src/**/*.md\"`), żeby rozwinął je cspell, a nie powłoka.\nPowiązane programy: cspell-esm, hunspell, aspell, languagetool, vale.\nAliasy i polecenia pakietu (katalog/aliasy.json): cspell-esm.\nWersja: 10.3.5.\nPełna instrukcja: skill „narzedzia-tekstu-pl” — /danaco/programy/katalog/skille/narzedzia-tekstu-pl/SKILL.md.",
