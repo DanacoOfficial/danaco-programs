@@ -1,0 +1,14 @@
+{
+  "skill": "mcp",
+  "danaco-id": "danaco-id-0041",
+  "program": "mcp",
+  "plik": "assets/konfiguracja-klienta.json",
+  "mcpServers": {
+    "kalkulator-vat": {
+      "command": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python",
+      "args": ["/sciezka/do/projektu/serwer-mcp.py"]
+    }
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "oznaczenie": "Skill `mcp` · danaco-id-0041 · plik `assets/konfiguracja-klienta.json`"
+}

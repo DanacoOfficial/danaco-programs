@@ -239,7 +239,7 @@
       "proba": "mcp version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "uslugi-python-w-piaskownicy",
+      "skill": "mcp",
       "krotki_opis": "Uruchamia i testuje serwery MCP napisane w FastMCP (dev, run, install).",
       "opis_szczegolowy": "Do czego: CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.\nKiedy używać: serwer FastMCP z pliku w trybie deweloperskim (mcp dev); wpis serwera MCP do konfiguracji aplikacji desktopowej z klientem MCP (mcp install).\nKiedy nie używać: Gotowe serwery MCP Danaco są w katalogu; własny serwer najlepiej pisać według skilla mcp-builder.\nWywołanie (przykład): mcp dev serwer.py\nTest działania: `mcp version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pochodzi ze środowiska semgrep — aktualizacja semgrep może je zmienić lub usunąć.\n- `mcp dev` uruchamia inspektora w przeglądarce — na serwerze używaj `mcp run`.\nPowiązane programy: uvx, python-web.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (CLI pakietu mcp ze środowiska semgrep) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco/programy/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
     },
