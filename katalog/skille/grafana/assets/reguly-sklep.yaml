@@ -1,3 +1,7 @@
+# skill: grafana
+# danaco-id: danaco-id-0272
+# program: grafana
+# plik: assets/reguly-sklep.yaml
 apiVersion: 1
 contactPoints:
   - orgId: 1
@@ -41,3 +45,5 @@ groups:
           - refId: C
             datasourceUid: __expr__
             model: {refId: C, type: threshold, expression: B, conditions: [{evaluator: {type: gt, params: [800]}}]}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `grafana` · danaco-id-0272 · plik `assets/reguly-sklep.yaml`

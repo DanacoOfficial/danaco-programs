@@ -1,4 +1,8 @@
 {
+  "danaco-id": "danaco-id-0272",
+  "skill": "grafana",
+  "program": "grafana",
+  "plik": "assets/sklep-red.json",
   "id": null,
   "uid": "sklep-red",
   "title": "Sklep - ruch, błędy, czas odpowiedzi",
@@ -48,5 +52,7 @@
      "datasource": {"type": "grafana-testdata-datasource", "uid": "${ds}"},
      "targets": [{"refId": "A", "scenarioId": "random_walk", "alias": "żądania/s", "min": 0, "startValue": 40}],
      "fieldConfig": {"defaults": {"unit": "reqps", "min": 0, "custom": {"fillOpacity": 20}}}}
-  ]
+  ],
+  "licencja-skilla": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks-skilla": "Skill `grafana` · danaco-id-0272 · plik `assets/sklep-red.json`"
 }

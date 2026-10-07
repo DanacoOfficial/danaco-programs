@@ -1,1 +1,0 @@
-[{"id":1,"uid":"testdata_nexus","orgId":1,"name":"TestData","type":"grafana-testdata-datasource","typeName":"TestData","typeLogoUrl":"public/plugins/grafana-testdata-datasource/img/testdata.svg","access":"proxy","url":"","user":"","database":"","basicAuth":false,"isDefault":true,"jsonData":{},"readOnly":true}]

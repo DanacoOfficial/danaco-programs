@@ -1,0 +1,13 @@
+# skill: grafana
+# danaco-id: danaco-id-0272
+# program: grafana
+# plik: assets/testdata.yaml
+apiVersion: 1
+datasources:
+  - name: TestData
+    type: grafana-testdata-datasource
+    access: proxy
+    isDefault: true
+    uid: testdata_nexus
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `grafana` · danaco-id-0272 · plik `assets/testdata.yaml`

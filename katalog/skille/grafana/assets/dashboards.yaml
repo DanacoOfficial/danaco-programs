@@ -1,0 +1,19 @@
+# skill: grafana
+# danaco-id: danaco-id-0272
+# program: grafana
+# plik: assets/dashboards.yaml
+apiVersion: 1
+providers:
+  - name: 'nexus-provisioning'
+    orgId: 1
+    folder: ''
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      # Podmień na pełną, bezwzględną ścieżkę katalogu z plikami *.json pulpitów
+      # (np. "$(pwd)/dashboards-json" wstawione przed startem Grafany).
+      path: /PODMIEN/NA/PELNA/SCIEZKE/dashboards-json
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `grafana` · danaco-id-0272 · plik `assets/dashboards.yaml`
