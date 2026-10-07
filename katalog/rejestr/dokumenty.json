@@ -1900,7 +1900,7 @@
       "proba": "rytm \"Mocna kawa, dobra sprawa\" --json >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slogany-naglowki",
+      "skill": "rytm",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Analiza brzmienia sloganu PL/EN: sylaby, akcent, metrum, aliteracje, rymy wewnętrzne, ocena.",
       "opis_szczegolowy": "Do czego: Analiza brzmienia sloganu i nagłówka PL/EN: sylaby z akcentem, metrum (trochej, jamb, daktyl…), aliteracje, rymy wewnętrzne, asonanse, symetria członów i ocena zapamiętywalności 0–100.\nKiedy używać: czy slogan dobrze brzmi i łatwo go zapamiętać; porównanie wariantów hasła pod kątem rytmu; zderzenia akcentów i nierówne człony; ranking sloganów z pliku.\nWywołanie (przykład): rytm \"Mocna kawa, dobra sprawa\" \"Kawa, która budzi zmysły\"; rytm --plik slogany.txt --sortuj; rytm \"Taste the feeling\" --en\nTest działania: `rytm \"Mocna kawa, dobra sprawa\" --json >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: pronouncing, pyphen.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slogany-naglowki” — /danaco/programy/katalog/skille/copy-slogany-naglowki/SKILL.md.",
