@@ -1,366 +1,450 @@
 ---
 name: lv2apply
-description: Nakłada jedną wtyczkę audio w standardzie LV2 na plik dźwiękowy z wiersza poleceń, bez interfejsu graficznego — np. limiter, kompresor, korekcję wysokości dźwięku (pitch shift przez rubberband.lv2), wzmocnienie. Sięgaj po ten skill, gdy trzeba zastosować pojedynczy efekt LV2 do pliku WAV w automatycznym, bezokienkowym procesie (mastering podkładu, korekta wysokości głosu, test wtyczki przed użyciem w DAW). Działa niezawodnie tylko z prostszymi wtyczkami LV2 (podstawowe rozszerzenia rdzenia) — złożone wtyczki wymagające dodatkowych funkcji hosta (np. część wtyczek LSP z harmonogramem workera/wyświetlaczem inline) potwierdzono jako powodujące segfault tego minimalnego hosta; do nich użyj `carla` (pełny host wtyczek z oknem) zamiast `lv2apply`.
+description: "lv2apply (lilv 0.26): nakłada jedną wtyczkę audio w standardzie LV2 na plik WAV z wiersza poleceń, offline i bez okna, z parametrami przez c SYMBOL WARTOSC: kompresor x42 darc, Calf Compressor, Limiter i Reverb, zmiana wysokości głosu rubberband.lv2, filtry, opóźnienia i efekty modulacyjne. Użyj, gdy pada: nałóż kompresor albo limiter na nagranie lektora, pogłos na plik WAV, zmień wysokość głosu o półtony, przetestuj wtyczkę LV2 bez DAW, sprawdź, które wtyczki działają w hoście wsadowym. Limiter i kompresor LSP, x42 fat1, dpl, fil4 i Dragonfly kończą się błędem. Łańcuch efektów VST3 to pedalboard (python-dzwiek), efekty Airwindows to airwindows, wtyczka na żywo to jalv lub carla-single."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program lv2apply (lilv): licencja ISC; wtyczki mają własne licencje (LSP LGPL-3.0, rubberband GPL-2.0 lub nowsza z licencją komercyjną)"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0509
+  program: lv2apply
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "lilv 0.26"
 ---
 
-# lv2apply — nakładanie wtyczki LV2 na plik audio
+# lv2apply
 
-## Do czego służy i mocne strony
+Skill opisuje polecenie `lv2apply` z pakietu lilv: bardzo prosty host LV2, który wczytuje jedną wtyczkę po jej URI, przetwarza cały plik audio i zapisuje wynik do drugiego
+pliku. Hosty pracy na żywo z serwerem JACK opisują skille `jalv` i `carla-single`.
 
-`lv2apply` to bardzo prosty host LV2 z wiersza poleceń (część `lilv`/`lv2` narzędzi): wczytuje jedną
-wtyczkę po jej URI, podaje na jej wejście cały plik audio, zapisuje wynik do drugiego pliku. Bez okna,
-bez czasu rzeczywistego, bez sesji — jedno wywołanie = jedno przetworzenie. To właściwe narzędzie do
-automatyzacji (skrypt/agent stosujący efekt do wielu plików w pętli), w przeciwieństwie do `carla`
-(pełny host z GUI, do ręcznego ustawiania łańcucha efektów przez człowieka).
+## Do czego służy
 
-Mocne strony:
-- **Zero konfiguracji sesji** — jedno polecenie, jeden efekt, jeden plik wejściowy/wyjściowy.
-- **Parametry sterujące z linii poleceń** (`-c SYMBOL WARTOŚĆ`) — pełna automatyzacja bez GUI.
-- **Współpracuje z dowolną wtyczką LV2 zainstalowaną na dysku** — na tym serwerze dostępne m.in.
-  wtyczki LSP (`/danaco/programy/dzwiek/wtyczki/lsp-plugins/program`), Surge XT (`/danaco/programy/dzwiek/instrumenty/surge-xt/program`), rubberband.lv2
-  (dostarczana z pakietu Shotcut), oraz zestaw wtyczek systemowych x42/Dragonfly/Calf/LSP w
-  `/usr/lib/lv2` (`kdenlive` na tym serwerze nie jest zainstalowany, więc przykładowych wtyczek core
-  `eg-amp`/`eg-sampler` z jego pakietu tu nie ma — patrz przepis 3 niżej po zamiennik).
-- **Bardzo szybkie** dla krótkich i średnich plików — przetwarzanie offline, nie w czasie
-  rzeczywistym, więc ograniczeniem jest tylko CPU, nie długość nagrania.
+Jedno wywołanie to jedno przetworzenie: bez okna, bez sesji, bez czasu rzeczywistego. To właściwe narzędzie do automatyzacji, w której skrypt stosuje efekt do wielu
+plików w pętli. Zastosowania:
 
-## Kiedy NIE używać i czym zastąpić
+- kompresor lub limiter na nagraniu lektora (x42 `darc`, Calf Compressor i Limiter),
+- pogłos (Calf Reverb) na pliku WAV,
+- zmiana wysokości głosu o półtony bez zmiany tempa (rubberband.lv2),
+- filtry, chorus, flanger, phaser, opóźnienia z wtyczek LSP, które działają w tym hoście,
+- test wtyczki LV2 przed użyciem w DAW,
+- wsadowa obróbka wielu plików z jednakowymi parametrami.
 
-- **Złożone wtyczki wymagające dodatkowych funkcji hosta** (harmonogram pracy w tle „worker",
-  wyświetlacz inline, GUI) — **potwierdzone testem na tym serwerze**: wtyczki LSP takie jak
-  `limiter_mono` i `compressor_mono` (deklarujące `Optional Features:
-  http://lv2plug.in/ns/ext/worker#schedule` i rozszerzenie `inlinedisplay#queue_draw`) kończą
-  `lv2apply` błędem **Segmentation fault** (kod wyjścia 139) natychmiast po starcie, dla każdej
-  testowanej wtyczki tej rodziny. Prostsze wtyczki LSP (bez tych rozszerzeń) mogą działać — zawsze
-  testuj na małym pliku próbnym przed użyciem w procesie produkcyjnym. Do pełnego katalogu wtyczek
-  LSP (limitery, kompresory wielopasmowe) użyj `carla` (host z GUI, `xvfb-run -a carla` bez ekranu)
-  albo renderuj przez sesję DAW (`lmms`/Carla z zapisanym projektem).
-- **Łańcuch wielu efektów naraz** — `lv2apply` obsługuje **jedną** wtyczkę na wywołanie; do łańcucha
-  kilku efektów albo uruchom `lv2apply` kilka razy pod rząd (wyjście jednego jako wejście kolejnego),
-  albo użyj `carla`/`pedalboard` (biblioteka Python w `python-dzwiek`, wspiera VST3 i łańcuchy).
-- **Przetwarzanie w czasie rzeczywistym / na żywo** — `lv2apply` jest offline, przetwarza cały plik
-  naraz, nie strumień.
-- **Produkcja/miks wielościeżkowy** — to zadanie DAW (`lmms`, `carla`) albo `python-dzwiek`
-  (`pedalboard` do programowego miksu), nie pojedynczego wywołania `lv2apply`.
+Mocne strony: brak konfiguracji sesji, parametry sterujące z wiersza poleceń (`-c SYMBOL WARTOSC`), przetwarzanie offline szybsze niż czas rzeczywisty, praca na
+dowolnej wtyczce LV2 zainstalowanej na dysku.
 
-## Uruchamianie na serwerze Danaco
+## Kiedy użyć, a kiedy innego programu
 
-Polecenie: `lv2apply` (plik wykonywalny w `/danaco/programy/bin`, jest w `PATH`). Zweryfikowana
-wersja: uruchomienie bez argumentów pokazuje pełną składnię (brak flagi `--version` w praktyce
-zwracającej numer — sam `lv2apply --help` wystarcza do potwierdzenia obecności i wersji API).
+| Zadanie | Program | Dlaczego |
+|---|---|---|
+| jeden efekt LV2 na plik WAV, wsadowo | `lv2apply` | offline, bez okna |
+| wtyczka LV2 na żywo, sterowanie z konsoli | `jalv` | host JACK |
+| jedna wtyczka różnych formatów jako klient JACK | `carla-single` | LV2, VST2, VST3, LADSPA, SF2 |
+| host z oknem i łańcuchem | `carla` | pełny zestaw funkcji LV2 |
+| łańcuch efektów VST3 w skrypcie | `python-dzwiek` (pedalboard) | działają limitery LSP w VST3 |
+| efekty Airwindows | `airwindows` | własny zestaw efektów |
+| lista wtyczek i opis portów | `lv2ls`, `lv2info` | rozeznanie przed użyciem |
+| liniowe wzmocnienie lub normalizacja | `ffmpeg`, `sox` | bez kompresji |
+| miks wielościeżkowy | `lmms`, `carla`, `python-dzwiek` | zadanie DAW |
 
-**Kluczowe dla działania**: `lv2apply` (jak każdy host LV2) szuka wtyczek przez zmienną środowiskową
-`LV2_PATH` — **domyślnie pusta na tym serwerze**, więc bez jej ustawienia `lv2ls`/`lv2apply` nie
-znajdą żadnej wtyczki. Ustaw ją na katalog(i) z pakietami `.lv2` rozdzielone dwukropkiem:
-```bash
-export LV2_PATH="/danaco/programy/dzwiek/wtyczki/lsp-plugins/program/lsp-plugins-1.2.35-Linux-x86_64/LV2:/danaco/programy/dzwiek/instrumenty/surge-xt/program/lib/lv2:/usr/lib/lv2"
+Zasada rozstrzygania: `lv2apply` wybieraj dla prostych wtyczek bez dodatkowych funkcji hosta i dla wsadowej obróbki plików. Gdy wtyczka kończy się błędem portów lub
+segfaultem, wybierz hosta z pełną obsługą (`carla`) albo `pedalboard`.
+
+### Czego program nie robi
+
+- Nie obsługuje wtyczek wymagających funkcji hosta spoza podstawowego zestawu: kompresory, limitery, korektory i bramki LSP kończą się błędem ochrony pamięci.
+- Nie obsługuje portów typu atom (MIDI, komunikacja z interfejsem): kończy się `error: Port N has unsupported type`.
+- Nie łączy wtyczek w łańcuch: jedna wtyczka na wywołanie.
+- Nie pracuje na żywo i nie przetwarza strumienia.
+- Nie dokłada ogona pogłosu po końcu pliku.
+
+## Instalacja i ścieżki na serwerze
+
+| Co | Gdzie |
+|---|---|
+| Polecenie | `/danaco/programy/bin/lv2apply` (w `PATH`) |
+| Wtyczki systemowe | `/usr/lib/lv2`, `/usr/lib/x86_64-linux-gnu/lv2` (LSP, x42, Dragonfly, Calf; ok. 360 sztuk) |
+| rubberband.lv2 | bundel w pakiecie Shotcut: `/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2` |
+| Wtyczki LSP i Surge XT | `/danaco/programy/dzwiek/wtyczki/lsp-plugins/program`, `/danaco/programy/dzwiek/instrumenty/surge-xt/program` |
+| Narzędzia pomocnicze | `lv2ls`, `lv2info` |
+| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
+
+Program jest bezstanowy: czyta WAV i pisze WAV. Pliki wejścia i wyniku trzymaj w katalogu projektu albo w `$TMPDIR`, nie w katalogu domowym konta (`~` ma prawa 0750).
+
+## Zasady uruchamiania
+
+1. **Najpierw `lv2info URI`.** Symbol w `-c` musi odpowiadać polu `Symbol:`, a nie nazwie wyświetlanej.
+2. **Próba na 1 s pliku.** Przed użyciem nowej wtyczki sprawdź kod wyjścia na krótkim szumie.
+3. **Kanały zgodne z wtyczką.** Wariant `#mono` do pliku mono, `#stereo` do stereo.
+4. **Jedna wtyczka na wywołanie.** Łańcuch to kilka wywołań przez pliki pośrednie.
+5. **`LV2_PATH` tylko dla bundli spoza systemu.** Ustawiaj na czas jednego polecenia.
+6. **Wynik w `$TMPDIR` lub katalogu projektu.** Nie w `~`.
+7. **Pogłos z zapasem ciszy.** Dodaj ciszę na końcu pliku przed efektem.
+8. **Weryfikacja liczbowa wyniku.** Długość i głośność przed i po.
+9. **Po kompresji limiter.** Kompresja z podbiciem może przekroczyć 0 dBTP.
+10. **Sprzątaj pliki pośrednie.** Dysk systemowy jest prawie pełny; serie WAV usuwaj po pracy.
+
+## Opcje
+
+| Flaga | Działanie |
+|---|---|
+| `-i PLIK` | plik wejściowy WAV |
+| `-o PLIK` | plik wyjściowy WAV |
+| `-c SYMBOL WARTOSC` | ustawienie parametru sterującego; wielokrotnie, po jednej parze na parametr |
+| `-h`, `--help` | pomoc |
+| `URI` | URI wtyczki na końcu polecenia |
+
+Szczegóły składni, przepisy efektów i obsługę wtyczek opisuje `references/przepisy-efektow.md`. Zgodność wtyczek z hostem: `references/zgodnosc-wtyczek.md`.
+
+## Przepisy
+
+Przepisy uruchamiane używają krótkiego szumu wygenerowanego `sox` i wtyczek systemowych; wyniki trafiają do katalogu roboczego testu.
+
+### Przepis 1: wtyczka x42 darc jest widoczna
+
+```bash przepis
+lv2ls | grep -o 'http://gareus.org/oss/lv2/darc#mono' | sort -u
+# oczekiwane: http://gareus.org/oss/lv2/darc#mono
 ```
-(program `kdenlive` nie jest zainstalowany na tym serwerze — edytorem wideo z własnym bundlem LV2
-rubberbanda jest `shotcut`, ścieżka w przepisie 4 niżej). Ogólnie: sprawdzaj aktualne położenie
-dowolnego pakietu `.lv2` przez
-`find /danaco/programy -maxdepth 5 -iname '*.lv2' -type d` zamiast zakładać stałą ścieżkę, bo katalog
-nadrzędny (np. numer wersji LSP) może się zmienić przy aktualizacji programu.
 
-`lv2apply` to lekki, natywny program, bez modeli AI, praca w pełni offline (poza samym wczytaniem
-plików wtyczek z dysku), tylko CPU, bez okna.
+### Przepis 2: symbol parametru z opisu wtyczki
 
-## Przegląd opcji istotnych w praktyce
-
+```bash przepis
+lv2info 'http://gareus.org/oss/lv2/darc#mono' | grep -o 'inputgain' | sort -u
+# oczekiwane: inputgain
 ```
-lv2apply [OPCJE] PLUGIN_URI
-  -i PLIK_WEJSCIOWY
-  -o PLIK_WYJSCIOWY
-  -c SYMBOL WARTOSC     # ustaw parametr sterujący (można wielokrotnie, jeden -c na parametr)
-  -V, --version
-  -h, --help
+
+### Przepis 3: kompresor na pliku mono
+
+```bash przepis
+sox -n -r 48000 -c 1 -b 24 we.wav synth 1 pinknoise vol 0.3
+lv2apply -i we.wav -o wy.wav -c inputgain -6 'http://gareus.org/oss/lv2/darc#mono'
+echo "kod=$?"
+# oczekiwane: kod=0
 ```
-- **Znajdowanie URI wtyczki i jej parametrów** — nie zgaduj: `lv2ls` (lista wszystkich URI widocznych
-  przez `LV2_PATH`) i `lv2info URI` (pełny opis wtyczki: porty, symbole parametrów sterujących, ich
-  zakres min/maks/domyślny, czy są przełącznikiem/enumeracją). Zawsze sprawdź `lv2info` przed użyciem
-  nowej wtyczki — nazwa symbolu (`-c SYMBOL WARTOŚĆ`) musi dokładnie odpowiadać polu `Symbol:` z
-  wyniku `lv2info`, nie nazwie wyświetlanej (`Name:`).
-- **Kolejność argumentów**: URI wtyczki na końcu polecenia, flagi `-i`/`-o`/`-c` przed nim.
-- **Kanały wejścia/wyjścia muszą pasować do wtyczki** — wtyczka `_mono` oczekuje pliku
-  jednokanałowego, `_stereo` dwukanałowego; niedopasowanie liczby kanałów to częsta przyczyna błędu
-  przy starcie (skonwertuj przez `ffmpeg -ac 1/2` przed użyciem).
 
-## Przepisy krok po kroku (przetestowane na tym serwerze)
+### Przepis 4: długość wyniku równa długości wejścia
 
-Katalog prób: `proby/` w katalogu tego skilla.
-
-**1. Znalezienie dostępnych wtyczek**
-```bash
-export LV2_PATH="/danaco/programy/dzwiek/wtyczki/lsp-plugins/program/lsp-plugins-1.2.35-Linux-x86_64/LV2"
-lv2ls | wc -l
+```bash przepis
+sox -n -r 48000 -c 1 -b 24 we.wav synth 1 pinknoise vol 0.3
+lv2apply -i we.wav -o wy.wav -c inputgain -6 'http://gareus.org/oss/lv2/darc#mono'
+soxi -D wy.wav
+# oczekiwane: 1.000000
 ```
-Wynik próby: **198** wtyczek LSP widocznych po ustawieniu `LV2_PATH` na ten jeden katalog (bez
-ustawienia zmiennej: **0** wtyczek — potwierdzony pierwszy, najważniejszy pułapka tego narzędzia).
 
-**2. Opis parametrów wtyczki przed użyciem**
-```bash
-lv2info http://lsp-plug.in/plugins/lv2/limiter_mono | grep -A4 "Symbol:"
+### Przepis 5: ten sam efekt skryptem z paczki
+
+```bash przepis
+sox -n -r 48000 -c 1 -b 24 we.wav synth 1 pinknoise vol 0.3
+sh "$SKILL_DIR/scripts/zastosuj-efekt.sh" we.wav wy.wav 'http://gareus.org/oss/lv2/darc#mono' inputgain -6 | head -n 1
+# oczekiwane: wynik=OK
 ```
-Wynik próby: pełna lista portów z symbolami (`th` = Threshold, zakres 0.004–1.0, domyślnie 1.0;
-`smooth` = Knee smooth, zakres -48–0 dB, domyślnie -5) — dokładnie te symbole trzeba użyć w `-c`.
 
-**3. Proste osłabienie sygnału (wtyczka core `eg-amp` NIE istnieje na tym serwerze — zamiennik `darc#mono`)**
+### Przepis 6: brak pliku wejściowego
 
-Wtyczek core `eg-amp`/`eg-sampler` (przykłady LV2 dostarczane z Kdenlive) na tym serwerze nie ma —
-`kdenlive` nie jest zainstalowany i nigdzie indziej tych bundli nie znaleziono (sprawdzone
-`find /danaco/programy -iname 'eg-*.lv2'` i przegląd `/usr/lib/lv2` — brak). Najbliższy działający
-odpowiednik w `/usr/lib/lv2` to `darc#mono` (x42-comp, kompresor mono) — ma prosty parametr
-przedwzmocnienia `inputgain` w dB (symbol `inputgain`, zakres -10..+30, domyślnie 0), a przy
-domyślnych `threshold`/`Ratio` (kompresja się nie włącza — sprawdzone: `inputgain 0` daje wynik
-identyczny z plikiem wejściowym) działa jak zwykłe wzmocnienie/osłabienie:
-```bash
-export LV2_PATH="/usr/lib/lv2"   # wtyczki systemowe (x42, Dragonfly, LSP) - bez kdenlive, ktory nie jest instalowany na tym serwerze
-lv2apply -i wejscie.wav -o cichszy.wav -c inputgain -6 http://gareus.org/oss/lv2/darc#mono
+```bash przepis
+sh "$SKILL_DIR/scripts/zastosuj-efekt.sh" nie-ma.wav wy.wav 'http://gareus.org/oss/lv2/darc#mono' > /dev/null 2>&1
+echo "kod=$?"
+# oczekiwane: kod=1
 ```
-Wynik próby: zadziałało bezbłędnie (kod wyjścia 0). Weryfikacja przez `ffmpeg -af volumedetect`:
-wejście `mean_volume: -6.0 dB / max_volume: -3.0 dB` → wyjście po `inputgain -6`:
-`mean_volume: -11.9 dB / max_volume: -3.4 dB`. Średnia głośność spada wiernie o zadaną wartość (-5,9 dB;
-referencyjne czyste wzmocnienie `ffmpeg -af volume=-6dB` na tym samym pliku daje -12,0 dB — różnica
-0,1 dB, w granicach błędu pomiaru); szczyt (`max_volume`) spada dużo mniej (-3,0 → -3,4 dB), bo `darc`
-to kompresor z obwiednią atak/release (atak domyślnie 10 ms), nie statyczny wzmacniacz — próbka na
-samym początku pliku (gdzie akurat pada szczyt tego przebiegu) nie ma jeszcze w pełni „dogonionego"
-`inputgain`. Do w pełni liniowego wzmocnienia bez tego efektu użyj `ffmpeg -af volume=…dB` (poza tym
-skillem) — ten przepis demonstruje `-c` na działającej wtyczce, nie zastępuje `ffmpeg` do prostego
-wzmocnienia.
 
-**4. Zmiana wysokości dźwięku bez zmiany tempa (rubberband.lv2)**
-```bash
-export LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2"
-lv2apply -i wejscie.wav -o wyzej.wav -c semitones 12 "http://breakfastquay.com/rdf/lv2-rubberband#mono"
+### Przepis 7: złożona wtyczka LSP kończy się błędem ochrony pamięci
+
+```bash przepis
+sox -n -r 48000 -c 1 -b 24 we.wav synth 1 pinknoise vol 0.3
+sh -c "lv2apply -i we.wav -o x.wav http://lsp-plug.in/plugins/lv2/limiter_mono" > /dev/null 2>&1
+echo "kod=$?"
+# oczekiwane: kod=139
 ```
-Wynik próby: zadziałało bezbłędnie, plik wyjściowy tej samej długości (`duration=3.000000`, bez
-zmiany czasu trwania — to specyfika rubberbanda: zmienia wysokość niezależnie od tempa). Dostępne
-warianty URI: `#mono`, `#stereo` (wysoka jakość), `#r3mono`/`#r3stereo` (silnik R3, jeszcze wyższa
-jakość), `#livemono`/`#livestereo` (niższe opóźnienie, do zastosowań zbliżonych do czasu
-rzeczywistego).
 
-**5. Test, że złożone wtyczki LSP powodują segfault (udokumentowana pułapka, nie próbuj bez obejścia)**
-```bash
-export LV2_PATH="/danaco/programy/dzwiek/wtyczki/lsp-plugins/program/lsp-plugins-1.2.35-Linux-x86_64/LV2"
-lv2apply -i wejscie.wav -o test.wav http://lsp-plug.in/plugins/lv2/limiter_mono
-echo "kod: $?"
+### Przepis 8: nieznany symbol parametru
+
+```bash przepis
+sox -n -r 48000 -c 1 -b 24 we.wav synth 1 pinknoise vol 0.3
+lv2apply -i we.wav -o wy.wav -c nie_ma_takiego 1 'http://gareus.org/oss/lv2/darc#mono' > /dev/null 2>&1
+echo "kod=$?"
+# oczekiwane: kod=1
 ```
-Wynik próby: **Segmentation fault, kod wyjścia 139**, dla `limiter_mono` i `compressor_mono` (dwie
-niezależnie przetestowane wtyczki tej samej rodziny). Nie trać czasu na debugowanie tego samego
-błędu przy innych złożonych wtyczkach LSP — przejdź od razu do `carla`.
 
-**6. Wielokrotne parametry w jednym wywołaniu**
-```bash
-lv2apply -i wejscie.wav -o wynik.wav -c semitones 3 -c formant 1 -c wetdry 0.8 \
-  "http://breakfastquay.com/rdf/lv2-rubberband#mono"
+### Przepis 9: zmiana wysokości głosu o oktawę
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga bundla rubberband.lv2 z pakietu Shotcut, którego położenie zależy od instalacji
+LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+  lv2apply -i wejscie.wav -o wyzej.wav -c semitones 12 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
-Każdy `-c SYMBOL WARTOŚĆ` to osobna para flag — dla wtyczki z wieloma parametrami (jak rubberband:
-`cents`, `semitones`, `octaves`, `crispness`, `formant`, `wetdry`) podaj tylko te, które chcesz
-zmienić względem wartości domyślnej; pominięte zostają na `Default:` z `lv2info`.
 
-**7. Łańcuch dwóch efektów przez dwa wywołania**
-```bash
-export LV2_PATH="/usr/lib/lv2"   # z przepisu 3: darc#mono (eg-amp nie istnieje na tym serwerze)
-lv2apply -i wejscie.wav -o krok1.wav -c inputgain -6 http://gareus.org/oss/lv2/darc#mono
-export LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2"
-lv2apply -i krok1.wav -o krok2.wav -c semitones -2 "http://breakfastquay.com/rdf/lv2-rubberband#mono"
+### Przepis 10: łańcuch dwóch efektów
+
+```bash przepis-bez-uruchomienia
+# powód: łączy wtyczki z dwóch różnych bundli, z których drugi zależy od instalacji Shotcut
+lv2apply -i we.wav -o krok1.wav -c inputgain -6 'http://gareus.org/oss/lv2/darc#mono'
+LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+  lv2apply -i krok1.wav -o krok2.wav -c semitones -2 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
-`LV2_PATH` można zmieniać między wywołaniami, jeśli kolejne efekty pochodzą z różnych bundli —
-`lv2apply` odczytuje zmienną przy każdym starcie od nowa. Sprawdzone w piaskownicy: obie komendy
-kodem wyjścia 0, `krok2.wav` tej samej długości co wejście (0,5 s).
 
-**8. Weryfikacja liczby kanałów przed użyciem wtyczki stereo**
-```bash
-ffprobe -v error -show_entries stream=channels -of default=noprint_wrappers=1 plik.wav
+### Przepis 11: własny spis zgodności wtyczek
+
+```bash przepis-bez-uruchomienia
+# powód: trwa około 4 minut i wywołuje ponad sto błędów ochrony pamięci; uruchamiaj tylko po aktualizacji pakietów wtyczek
+mkdir -p "$TMPDIR/spis" && cd "$TMPDIR/spis" && sh "$SKILL_DIR/scripts/spis-wtyczek.sh"
 ```
-Dopasuj wariant wtyczki (`_mono`/`_stereo`) do wyniku — niedopasowanie to częsta przyczyna błędu przy
-starcie wtyczki (nie zawsze czytelny komunikat, czasem po prostu błąd inicjalizacji portu).
 
-**9. Konwersja liczby kanałów przed przetworzeniem (gdy trzeba dopasować do wtyczki)**
-```bash
-ffmpeg -i stereo.wav -ac 1 mono.wav -y
-lv2apply -i mono.wav -o wynik.wav -c th 0.3 http://lsp-plug.in/plugins/lv2/limiter_mono  # nadal segfault — patrz przepis 5
-```
-Nawet po dopasowaniu kanałów, złożone wtyczki LSP nadal kończą się segfaultem — problem nie leży w
-niedopasowaniu kanałów, tylko w brakujących funkcjach hosta.
+## Scenariusze zleceń
 
-**10. Odsłuchowa/miernicza weryfikacja wyniku (zawsze po przetworzeniu)**
-```bash
-ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 wynik.wav
-ffmpeg -i wynik.wav -af volumedetect -f null - 2>&1 | grep volume
-```
-Standardowa weryfikacja: długość pliku (czy wtyczka nie ucięła/wydłużyła nagrania niespodziewanie),
-poziom głośności przed/po (czy efekt zrobił to, czego oczekiwano — patrz przepis 3 jako wzorzec
-ilościowej weryfikacji).
+### A. Kompresor na nagraniu lektora
 
-**11. Lista wtyczek z konkretnego katalogu bez zmiany globalnego `LV2_PATH` na stałe**
-```bash
-LV2_PATH="/danaco/programy/dzwiek/instrumenty/surge-xt/program/lib/lv2" lv2ls
-```
-Ustawienie zmiennej tylko na czas jednego polecenia (prefiks przed poleceniem) zamiast `export` —
-czystsze w skryptach, gdy różne kroki potrzebują różnych bundli wtyczek.
+1. Sprawdź liczbę kanałów pliku (`ffprobe`); dobierz wariant `#mono` lub `#stereo`.
+2. Obejrzyj parametry (`lv2info 'http://gareus.org/oss/lv2/darc#mono'`).
+3. Nałóż efekt skryptem `scripts/zastosuj-efekt.sh` z `threshold` i `Ratio`.
+4. Zmierz głośność i true peak przed i po; po kompresji użyj limitera lub normalizacji.
+5. Oddaj wynik z zapisem parametrów.
 
-**12. Sprawdzenie, czy wtyczka wymaga funkcji, których minimalny host nie zapewnia (diagnostyka przed próbą)**
-```bash
-lv2info URI 2>&1 | grep -A3 "Required Features\|Optional Features"
-```
-Jeśli `Optional Features` zawiera `worker#schedule` albo `inlinedisplay`, potraktuj to jako sygnał
-ostrzegawczy — wtyczka może (nie zawsze musi, ale na tym serwerze u testowanych wtyczek LSP zawsze)
-segfaultować w `lv2apply`. Dodatkowy sygnał ostrzegawczy (sprawdzony na tym serwerze): port typu
-`http://lv2plug.in/ns/ext/atom#AtomPort` w wyniku `lv2info PORTY` — `lv2apply` go nie obsługuje wcale
-(`error: Port N has unsupported type`, kod wyjścia 5, bez segfaultu), nawet gdy wtyczka nie deklaruje
-`worker`/`inlinedisplay` (np. `http://gareus.org/oss/lv2/balance` ma tylko porty do komunikacji z GUI
-jako `AtomPort`, bez żadnej z tych dwóch funkcji, i mimo to nie działa). Wtyczki bez portów `AtomPort`
-i bez tych rozszerzeń (jak `darc#mono` — przepis 3, albo rubberband) działały niezawodnie.
+### B. Zmiana wysokości głosu
 
-## Które wtyczki w ogóle działają — spis 02.10.2026
+1. Ustal bundel rubberband (`find` po pakietach `.lv2`).
+2. Nałóż wtyczkę z `semitones` lub `cents`; przy głosie rozważ `formant`.
+3. Sprawdź, że długość pliku się nie zmieniła.
+4. Odsłuch wyniku przez człowieka.
 
-Wszystkie 311 wtyczek z `/usr/lib/lv2` uruchomiono w `lv2apply` na 1 s szumu (stereo, a przy
-błędzie portów — mono); skrypt `references/spis_wtyczek.sh` (ok. 4 min):
+### C. Pogłos na pliku
 
-| Dostawca | Działa | Segfault (139) | Nieobsługiwane porty (5/6) |
-|---|---|---|---|
-| LSP (194) | 50 | **134** | 10 |
-| x42 / gareus.org (113) | 35 | 4 | 74 |
-| Dragonfly Reverb (4) | 0 | 1 | 3 |
+1. Dodaj ciszę na końcu pliku (`sox we.wav z-cisza.wav pad 0 2`), aby ogon pogłosu się zmieścił.
+2. Nałóż Calf Reverb z parametrami zgodnymi z `lv2info`.
+3. Zmierz poziom i brak przesterowania.
 
-Działają m.in.: LSP `chorus`, `flanger`, `phaser`, `filter`, `clipper`, `mb_clipper`, `slap_delay`,
-`art_delay`, `comp_delay`, `crossover`, `impulse_reverb`, `room_builder`, `loud_comp`, `surge_filter`;
-x42 `darc` (kompresor), `meters#*` (mierniki), `nodelay`, `stereoroute`, `xfade`, `mixtri`.
-**Nie działają**: wszystkie LSP kompresory (24), limitery (8), korektory `para_/graph_equalizer`
-(20), bramki/ekspandery/dyna_processor (48), wszystkie wersje z sidechain `sc_*` (segfault —
-wymagają funkcji `worker`/`inline display` hosta); x42 `dpl` (limiter true peak), `fil4` (korektor)
-i wtyczki MIDI — `error: Port N has unsupported type` (porty atom); pogłosy Dragonfly
-(`Options feature missing` / porty).
+### D. Test wtyczki przed użyciem w produkcji
 
-Wniosek: `lv2apply` jest dobry do efektów modulacyjnych, opóźnień, filtrów i pogłosu splotowego.
-Kompresję, limitowanie i korekcję rób przez **pedalboard + LSP VST3** (skill `python-dzwiek`,
-przepis 10 — limiter LSP działa), Airwindows (`airwindows`: `Pressure4`, `Logical4`, `ClipOnly3`)
-albo `mastering.py`. Przed zbudowaniem łańcucha uruchom wtyczkę na 1 s pliku i sprawdź kod wyjścia.
+1. Wygeneruj 1 s szumu w liczbie kanałów wtyczki.
+2. Uruchom wtyczkę i odczytaj kod wyjścia: 0 oznacza, że działa; 139 lub 5 oznacza, że host jest zbyt prosty.
+3. Dla wtyczek, które nie działają, przejdź na `carla` lub `pedalboard`.
 
-Uwagi praktyczne:
-- Symbole portów są wrażliwe na wielkość liter: x42 `darc` ma `Ratio` (0–1), nie `ratio` →
-  `error: Unknown port 'ratio'`; zakresy i symbole: `lv2info URI | grep -E 'Symbol|Minimum|Maximum'`.
-- Każdy wynik zmierz (`references/pomiar_efektu.py` ze skilla `airwindows`): `darc` z progiem
-  −35 dB i `Ratio 0.8` na lektorze podniósł true peak z −0,1 do +3,7 dBTP i rozjaśnił barwę (środek
-  widma 1396 → 2360 Hz) — po kompresji zawsze limiter/normalizacja.
-- Komunikat powłoki „Naruszenie ochrony pamięci (zrzut pamięci)” przy segfaulcie nie zostawia na tym
-  serwerze plików (sprawdzone: brak `core*`, pusty `coredumpctl`). Spisu wszystkich wtyczek nie
-  powtarzaj bez potrzeby — wynik z 02.10.2026 jest w tabeli wyżej.
+### E. Wsad wielu plików
 
-## Jakość, wydajność, limity i pułapki
+1. Ustal wtyczkę i parametry na jednym pliku próbnym.
+2. W pętli wywołaj skrypt `zastosuj-efekt.sh` dla każdego pliku, zapisując wyniki w katalogu `$TMPDIR`.
+3. Zbierz kody wyjścia; pliki z błędem opisz w raporcie.
+4. Po pracy usuń pliki pośrednie.
 
-- **Pusty `LV2_PATH` = zero widocznych wtyczek, bez błędu** — `lv2ls` po prostu nic nie wypisze; to
-  najczęstsza pierwsza pułapka, nie od razu oczywista jako „zła konfiguracja", a nie „brak wtyczek na
-  serwerze" (wtyczki SĄ, tylko nieznalezione).
-- **Segfault na złożonych wtyczkach LSP jest powtarzalny, nie losowy** — potwierdzony na dwóch
-  niezależnych wtyczkach tej rodziny (`limiter_mono`, `compressor_mono`); traktuj to jako
-  ograniczenie `lv2apply` jako minimalnego hosta, nie jako usterkę samych wtyczek LSP (te działają
-  poprawnie w pełnych hostach jak `carla`/DAW).
-- **Wydajność**: przetwarzanie offline, prędkość dużo wyższa niż czas rzeczywisty dla prostych
-  wtyczek (3-sekundowy plik przetworzony natychmiastowo) — dla dłuższych plików narzut rośnie liniowo
-  z długością nagrania, nie z ustawieniami wtyczki.
-- **Jedna wtyczka na proces** — nie próbuj podawać kilku URI w jednym wywołaniu; to nieobsługiwane.
+## Najczęstsze pułapki
 
-## Łączenie z innymi programami i weryfikacja wyniku
+1. **Parametr po nazwie wyświetlanej.** Błąd `Unknown port`; użyj symbolu z `lv2info`.
+2. **Wielkość liter w symbolu.** `Ratio` to nie `ratio`.
+3. **Wtyczka mono na pliku stereo.** Błąd inicjalizacji portu; dopasuj wariant.
+4. **Złożone wtyczki LSP.** Błąd ochrony pamięci (kod 139) w każdym teście.
+5. **Wtyczki z portami atom.** `unsupported type`, kod 5 lub 6.
+6. **Pogłos bez zapasu ciszy.** Ogon jest ucięty na końcu pliku.
+7. **Kompresja bez limitera.** Przekroczenie 0 dBTP.
+8. **Oczekiwanie liniowego wzmocnienia od `darc`.** To kompresor z obwiednią.
+9. **Brak `LV2_PATH` dla bundli spoza systemu.** Wtyczka niewidoczna, bez błędu.
+10. **Pozostawione pliki pośrednie.** Zapełniają dysk.
 
-- **Z `ffmpeg`/`ffprobe`**: konwersja formatu/liczby kanałów przed, pomiar głośności
-  (`volumedetect`) i parametrów (`duration`, `sample_rate`) po — standardowy wzorzec weryfikacji z
-  przepisów 8–10.
-- **Z `carla`**: gdy `lv2apply` segfaultuje na złożonej wtyczce, przejdź do `carla` (pełny host,
-  `xvfb-run -a carla` bez ekranu) — obsługuje pełen zestaw funkcji LV2, kosztem większej złożoności
-  konfiguracji sesji.
-- **Z `pedalboard`** (w `python-dzwiek`): programowy łańcuch efektów w Pythonie jako alternatywa dla
-  wielokrotnego wywoływania `lv2apply` — lepsze, gdy trzeba połączyć kilka efektów i sterować nimi z
-  kodu, nie tylko z linii poleceń.
-- **Weryfikacja wyniku**: zawsze kod wyjścia (0 = sukces, 139 = segfault złożonej wtyczki) **oraz**
-  pomiar dźwiękowy (`ffmpeg -af volumedetect`, `ffprobe` na czas trwania) — sam brak błędu nie
-  potwierdza, że efekt faktycznie coś zmienił w oczekiwany sposób.
-
-## Hosty czasu rzeczywistego – jalv i carla-single
-
-`lv2apply` przetwarza plik na plik. Gdy wtyczka ma działać na żywo (sterowanie MIDI, wejście i wyjście JACK),
-używa się jednego z dwóch hostów, oba w `PATH` (`/danaco/programy/bin`). Każdy wymaga działającego serwera
-JACK; bez niego kończą się błędem (`Failed to init engine` w `carla-single`, brak klienta JACK w `jalv`).
-
-- **`jalv`** – minimalny host jednej wtyczki LV2 (URI albo preset), z oknem albo w konsoli (`-i`).
-  Wersja: `jalv --version` wypisuje `jalv 1.8.0`, ale kończy się kodem 81 – próba:
-  `jalv --version 2>&1 | grep -q 'jalv 1'` (kod 0). Uruchomienie: `jalv -i URI_WTYCZKI`.
-- **`carla-single`** – ta sama rola dla wielu formatów (LV2, VST2, VST3, LADSPA, DSSI, SF2), składnia
-  `carla-single [architektura] format nazwa-albo-URI [etykieta]`, np. `carla-single lv2 URI_WTYCZKI`.
-  Bez argumentów wypisuje użycie i obsługiwane formaty (`timeout 10 carla-single` – kod 0, zawiera „Possible archs”).
-- **Serwer JACK bez karty dźwiękowej**: `jackd -d dummy -r 48000 -p 1024 &` (na serwerze bez uprawnień do
-  planowania czasu rzeczywistego pojawiają się ostrzeżenia „Cannot use real-time scheduling”, nie przeszkadzają).
-  Przed hostem ustawia się `JACK_NO_AUDIO_RESERVATION=1`.
-- **Wybór URI**: `lv2ls` (lista) i `lv2info URI` (porty, zakresy). `jalv` widzi te same wtyczki co `lv2ls`
-  bez ustawiania `LV2_PATH` (na serwerze 360 sztuk). `carla-single` samo nie przeszukuje katalogu
-  `/usr/lib/x86_64-linux-gnu/lv2` (tam leżą wtyczki Calf), więc dla niego ustawia się
-  `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2`; bez tego kończy się `Failed to find the requested plugin`.
-- **Próba na tym serwerze** (`jackd -d dummy` w tle):
-  `timeout 8 jalv -i http://calf.sourceforge.net/plugins/Reverb` i
-  `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 timeout 8 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb`
-  ładują wtyczkę i działają do przerwania (kod 124 z `timeout` oznacza, że host żył, aż upłynął czas).
-  Bez serwera JACK `carla-single` kończy się komunikatem `Failed to init engine`.
-- Do obróbki wsadowej plików bez JACK zostaje `lv2apply` (osobno, w całym skillu wyżej).
-
-## Pliki tymczasowe i cache
-
-- **Wejście i wynik WAV do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp` albo katalogu projektu; NIGDY
-  do `~` (0750). lv2apply jest bezstanowy — czyta WAV, pisze WAV.
-- **lv2apply działa OFFLINE, bez JACK i bez okna** — to jego zaleta nad `jalv`/`carla` (wymagają JACK/
-  okna). Do wsadowej obróbki plików to właściwy wybór.
-- **Wtyczki LV2 są w systemie** (360 sztuk, `lv2ls`); lv2apply je czyta, nic nie instaluje. Duże serie
-  WAV sprzątaj po obróbce (dysk 91–92%).
-- **Jedna wtyczka na wywołanie** — dla łańcucha efektów łącz wywołania (`lv2apply ... | ...` przez pliki
-  pośrednie) albo użyj hosta z łańcuchem (carla); pliki pośrednie w `$TMPDIR`.
-
-## Błędy: objaw → przyczyna → naprawa
+## Tablica objawów i napraw
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `error: Port 0 has unsupported type` | wtyczka ma port CV/atom, którego lv2apply nie obsługuje (np. x42 fat1, LSP limiter/comp, dpl, fil4, Dragonfly) | użyj wtyczki działającej z lv2apply (Calf Compressor/Limiter/Reverb, x42 darc, rubberband) albo hosta `jalv`/`carla` |
-| nie wiadomo, jaki parametr ustawić | nieznane porty kontrolne wtyczki | `lv2info URI` — pokazuje porty, zakresy, presety PRZED użyciem |
-| `-c parametr wartość` nie działa | zła nazwa portu kontrolnego (symbol) | sprawdź dokładny symbol portu w `lv2info`; nazwa musi się zgadzać |
-| brak wtyczki (URI nie znaleziony) | literówka URI / wtyczka nieinstalowana | `lv2ls`/`lv2ls -n` (nazwy) do znalezienia właściwego URI |
-| efekt nienałożony/cisza | zły plik wejściowy / kanały niezgodne z wtyczką (mono vs stereo) | dopasuj kanały (`sox ... channels`); wtyczka mono vs stereo |
-| potrzeba łańcucha efektów | lv2apply nakłada JEDNĄ wtyczkę | łącz wywołania przez pliki pośrednie albo `carla` (łańcuch, okno) |
-| potrzeba pracy w czasie rzeczywistym | lv2apply jest wsadowy (plik→plik) | `jalv` (wymaga JACK) do realtime/interaktywnie |
-| `Permission denied` przy zapisie | zapis do `~` (0750) | `-o "$TMPDIR/..."` |
+| `error: Port N has unsupported type` | port atom lub CV | wtyczka zgodna z hostem albo `jalv`/`carla` |
+| błąd ochrony pamięci, kod 139 | wtyczka z funkcjami hosta spoza zestawu | `carla` lub `pedalboard` |
+| `error: Unknown port 'x'` | zły symbol lub wielkość liter | `lv2info URI`, pole `Symbol:` |
+| URI wtyczki nieznane | literówka lub wtyczka niewidoczna | `lv2ls`, ustaw `LV2_PATH` dla bundla |
+| wynik cichy lub pusty | niezgodność kanałów | zgodny wariant wtyczki, `ffmpeg -ac` |
+| ogon pogłosu ucięty | brak ciszy na końcu | `sox ... pad 0 2` przed efektem |
+| `Permission denied` przy zapisie | zapis do `~` | `-o "$TMPDIR/..."` |
+| efekt nieznacznie słyszalny | parametry domyślne wtyczki | zmień parametry według `lv2info` |
+| potrzeba łańcucha | jedna wtyczka na wywołanie | pliki pośrednie albo `carla` |
 
-## Checklista
+## Weryfikacja wyniku
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; WAV wejścia i wyniku tam, nie w `~`.
-2. Znajdź wtyczkę: `lv2ls`/`lv2ls -n`; szczegóły portów/parametrów: `lv2info URI`.
-3. Sprawdź, czy wtyczka DZIAŁA z lv2apply (Calf/x42 darc/rubberband OK; fat1/LSP limiter/dpl/fil4/
-   Dragonfly → „unsupported port type").
-4. Parametry przez `-c symbol wartość` (symbol dokładnie z `lv2info`).
-5. Kanały wejścia zgodne z wtyczką (mono vs stereo) — `sox ... channels` w razie potrzeby.
-6. Jedna wtyczka na wywołanie; łańcuch → pliki pośrednie w `$TMPDIR` albo `carla`.
-7. lv2apply offline/bez okna; realtime/interaktywnie → `jalv` (JACK).
-8. Weryfikacja: `soxi -D`/`sox -n stat` na wyniku, odsłuch (czy efekt słyszalny, brak przesteru).
-9. Duże serie: sprzątaj WAV pośrednie (dysk 91–92%).
-10. Dla masteringu/precyzyjnych efektów rozważ `pedalboard` (python-dzwiek) — lv2apply to prosty host.
+1. Kod wyjścia 0; kod 139 oznacza wtyczkę niezgodną z hostem.
+2. Plik wynikowy istnieje i ma tę samą długość co wejście (`soxi -D`).
+3. Głośność przed i po zgodna z oczekiwaniem (`ffmpeg -af volumedetect`).
+4. Brak przesterowania (`max_volume` poniżej 0 dB).
+5. Odsłuch wyniku przez człowieka dla zleceń, w których liczy się brzmienie.
+6. W raporcie: wtyczka (URI), parametry, kanały, wyniki pomiarów.
 
-## Ścieżka nauki
+## Łączenie z innymi programami
 
-1. **Znajdź i poznaj wtyczkę.** `lv2ls -n` (lista), `lv2info URI` (porty/parametry) — zawsze przed
-   użyciem. 360 wtyczek na serwerze.
-2. **Nałóż efekt.** `lv2apply -i in.wav -o out.wav URI` (zweryfikowane: Calf Compressor, x42 darc);
-   `-c symbol wartość` na parametry.
-3. **Które działają.** Sekcja/rejestr: Calf/x42 darc/rubberband OK; część pada „unsupported port type"
-   (CV/atom) — poznaj tę granicę.
-4. **Łańcuch i realtime.** Jedna wtyczka/wywołanie → pliki pośrednie; `jalv` (JACK) do realtime,
-   `carla` do łańcucha z oknem.
-5. **Weryfikacja.** `sox -n stat`/odsłuch — czy efekt słyszalny, bez przesteru.
-6. **Integracja.** `sox`/`ffmpeg` (przygotowanie WAV, kanały), `python-dzwiek`/`pedalboard` (efekty
-   wyższego poziomu), `lv2info`/`lv2ls` (rozeznanie).
-7. **Granice.** lv2apply to prosty, wsadowy host jednej wtyczki bez okna — do złożonego miksu/masteringu
-   użyj pełnego hosta albo `pedalboard`.
+1. `lv2ls` i `lv2info` służą do rozeznania wtyczek i parametrów.
+2. `ffmpeg` i `ffprobe` konwertują kanały i mierzą wynik.
+3. `sox` i `soxi` przygotowują pliki próbne, dopełniają ciszą i sprawdzają długość.
+4. `jalv` i `carla-single` uruchamiają wtyczki LV2 na żywo na serwerze JACK.
+5. `carla` jest hostem z oknem i łańcuchem.
+6. `python-dzwiek` (pedalboard) buduje łańcuchy efektów VST3 w skrypcie.
+7. `airwindows` oferuje własny zestaw efektów do mastering i barwy.
 
-## Licencja
+## Listy kontrolne
 
-`lv2apply` (część projektu `lilv`/`lv2`) — licencja ISC/MIT-podobna, open source, bez ograniczeń
-komercyjnych. Same wtyczki mają własne, osobne licencje: LSP Plugins — LGPL-3.0 (open source);
-Surge XT — GPL-3.0 (open source); rubberband.lv2 (Breakfast Quay Rubber Band) — **GPL-2.0-or-later w
-wersji open source, dostępna też licencja komercyjna od autora** — sprawdź warunki przed użyciem w
-produkcie komercyjnym rozprowadzanym poza serwerem Danaco (np. wbudowanym w dostarczany klientowi
-produkt), samo wewnętrzne przetwarzanie na serwerze nie podlega tym ograniczeniom.
+### Przed nałożeniem efektu
+
+- [ ] Wtyczka sprawdzona w `lv2info` (symbole, zakresy, kanały).
+- [ ] Próba na 1 s pliku zakończona kodem 0.
+- [ ] Liczba kanałów pliku zgodna z wariantem wtyczki.
+- [ ] Miejsce zapisu w `$TMPDIR` lub katalogu projektu.
+
+### Po nałożeniu efektu
+
+- [ ] Długość wyniku zgodna z wejściem.
+- [ ] Poziom i szczyt zmierzone.
+- [ ] Pliki pośrednie usunięte.
+- [ ] Parametry zapisane w raporcie.
+
+## Wzór raportu
+
+| Pole | Treść |
+|---|---|
+| Wtyczka | URI i dostawca |
+| Parametry | pary symbol-wartość |
+| Wejście | plik, kanały, długość |
+| Wynik | plik, długość, głośność przed i po |
+| Kod wyjścia | 0 albo opis błędu |
+| Uwagi | ograniczenia hosta, licencja wtyczki |
+
+## Rozstrzyganie niejasności w zleceniu
+
+- „Nałóż kompresor”: ustal, czy wystarczy x42 `darc` lub Calf Compressor; kompresory LSP wymagają `pedalboard` lub `carla`.
+- „Dodaj pogłos”: Calf Reverb; pamiętaj o ciszy na końcu pliku.
+- „Zmień ton głosu”: rubberband.lv2 z `semitones`.
+- „Zrób master”: `lv2apply` to prosty host; do masteringu wskaż `pedalboard` lub `airwindows`.
+- „Użyj wtyczki X”: sprawdź jej zgodność w `references/zgodnosc-wtyczek.md`.
+
+## Najczęstsze pytania
+
+**Dlaczego limiter LSP się wysypuje?**
+Wtyczka deklaruje funkcje hosta, których `lv2apply` nie zapewnia; to ograniczenie hosta, a nie usterka wtyczki.
+
+**Jak sprawdzić nazwy parametrów?**
+`lv2info URI`, pole `Symbol:`.
+
+**Czy mogę nałożyć dwie wtyczki naraz?**
+Nie; wykonaj dwa wywołania przez plik pośredni.
+
+**Dlaczego `lv2ls` nic nie pokazuje?**
+Wtyczka leży poza katalogami systemowymi; ustaw `LV2_PATH` na jej bundel.
+
+**Czy program działa w czasie rzeczywistym?**
+Nie; użyj `jalv` lub `carla-single` z serwerem JACK.
+
+## Słownik pojęć
+
+- **LV2:** otwarty standard wtyczek audio.
+- **URI wtyczki:** unikalny adres identyfikujący wtyczkę.
+- **Symbol portu:** identyfikator parametru używany w `-c`.
+- **Port atom:** port komunikatów (MIDI, interfejs), niewspierany przez `lv2apply`.
+- **Host:** program uruchamiający wtyczkę.
+- **True peak:** szczyt sygnału po interpolacji, mierzony w dBTP.
+
+## Kolejność działań przy zleceniu
+
+1. Ustal efekt, który ma być nałożony, i format pliku wejściowego.
+2. Sprawdź, czy wtyczka jest zgodna z hostem (`references/zgodnosc-wtyczek.md`).
+3. Odczytaj parametry (`lv2info`) i ustal wartości.
+4. Wykonaj próbę na 1 s pliku i sprawdź kod wyjścia.
+5. Nałóż efekt na właściwy plik, najlepiej skryptem z paczki.
+6. Zmierz wynik i porównaj z wejściem.
+7. Dopasuj parametry, jeśli efekt nie jest zgodny z oczekiwaniem.
+8. Usuń pliki pośrednie i opisz wynik w raporcie.
+
+## Dane i prywatność
+
+- Program działa lokalnie i niczego nie wysyła na zewnątrz.
+- Nagrania mogą zawierać dane osobowe; pliki pośrednie trzymaj w `$TMPDIR` i usuń po pracy.
+- Wtyczki mają własne licencje; sprawdź je przed użyciem wyniku w produkcie komercyjnym.
+
+## Granice zastosowania
+
+`lv2apply` jest narzędziem prostym i wsadowym. Do masteringu, korekcji i dynamiki na poziomie produkcyjnym użyj `pedalboard` z wtyczkami VST3, a do pracy z oknem i łańcuchem
+`carla`. Ocena brzmienia należy do człowieka: narzędzia mierzą tylko poziomy i długości.
+
+## Parametry wtyczek najczęściej używanych
+
+| Wtyczka | Parametr (symbol) | Zakres lub uwagi |
+|---|---|---|
+| x42 `darc#mono`, `darc#stereo` | `inputgain` | dB, od -10 do +30, domyślnie 0 |
+| x42 `darc` | `threshold` | próg kompresji w dB; sprawdź zakres w `lv2info` |
+| x42 `darc` | `Ratio` | od 0 do 1; wielka litera w symbolu |
+| rubberband.lv2 | `semitones` | przesunięcie w półtonach |
+| rubberband.lv2 | `cents` | przesunięcie w centach |
+| rubberband.lv2 | `octaves` | przesunięcie w oktawach |
+| rubberband.lv2 | `crispness`, `formant`, `wetdry` | jakość transjentów, formanty, udział efektu |
+
+Zakresy i wartości domyślne zawsze potwierdzaj poleceniem `lv2info URI | grep -E 'Symbol|Minimum|Maximum|Default'`; tabela podaje tylko parametry, które były używane
+w sprawdzonych przepisach. Pominięte parametry zostają na wartościach domyślnych.
+
+## Typowe zlecenia i sposób ich wykonania
+
+| Zlecenie | Sposób | Uwaga |
+|---|---|---|
+| "wyrównaj głośność lektora" | `darc` z `threshold` i `Ratio`, potem normalizacja | zmierz true peak po efekcie |
+| "podnieś głos o dwa półtony" | rubberband `semitones 2` | długość pliku bez zmian |
+| "dodaj pogłos jak w małej sali" | Calf Reverb po dopełnieniu ciszą | wynik ma długość wejścia |
+| "przetestuj wtyczkę" | próba na 1 s szumu, kod wyjścia | 139 i 5 oznaczają niezgodność z hostem |
+| "zrób mastering" | wskaż `pedalboard` lub `airwindows` | host wsadowy to nie mastering |
+| "przerób 200 plików" | pętla ze skryptem `zastosuj-efekt.sh` | kody wyjścia zbierz do raportu |
+
+## Przykład pętli wsadowej
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga zestawu plików WAV zamawiającego; ilustruje wzorzec zbierania kodów wyjścia
+mkdir -p "$TMPDIR/wyniki"
+for plik in nagrania/*.wav; do
+  nazwa=$(basename "$plik")
+  sh "$SKILL_DIR/scripts/zastosuj-efekt.sh" "$plik" "$TMPDIR/wyniki/$nazwa" 'http://gareus.org/oss/lv2/darc#mono' inputgain -3 \
+    || echo "$nazwa" >> "$TMPDIR/wyniki/bledy.txt"
+done
+```
+
+Plik `bledy.txt` zawiera nazwy plików, dla których efekt się nie powiódł; po pętli opisz je w raporcie i ustal, czy przyczyną jest liczba kanałów, czy uszkodzony plik.
+
+## Pytania do zamawiającego przed obróbką
+
+1. Jakiego efektu oczekuje zamawiający i na jakim materiale (mowa, muzyka)?
+2. Ile plików i w jakim formacie (mono, stereo, częstotliwość próbkowania)?
+3. Czy dopuszczalne są wtyczki z licencją GPL w produkcie komercyjnym?
+4. Jaki poziom głośności i szczytu jest docelowy?
+5. Kto oceni wynik odsłuchem?
+
+Odpowiedzi decydują, czy wystarczy `lv2apply`, czy potrzebny jest `pedalboard`. Bez znajomości docelowej głośności nie oddawaj wyniku jako gotowego do publikacji.
+
+## Interpretacja pomiarów
+
+| Wskaźnik | Gdzie sprawdzić | Znaczenie |
+|---|---|---|
+| `mean_volume` | `ffmpeg -af volumedetect` | średnia głośność; spadek po kompresji bywa mniejszy niż wartość `inputgain` |
+| `max_volume` | `ffmpeg -af volumedetect` | szczyt próbki; 0,0 dB oznacza przesterowanie |
+| długość | `soxi -D` | zgodność wyniku z wejściem |
+| liczba kanałów | `soxi -c` | zgodność z wariantem wtyczki |
+| częstotliwość próbkowania | `soxi -r` | `lv2apply` zachowuje ją z pliku wejściowego |
+
+Różnica między spadkiem średniej a spadkiem szczytu jest normalna dla kompresora z obwiednią: szczyt na początku pliku nie jest jeszcze w pełni skompresowany.
+
+## Dobre praktyki
+
+1. Zapisuj w raporcie URI wtyczki i wszystkie parametry, aby efekt dało się powtórzyć.
+2. Nie nadpisuj plików źródłowych: wynik zapisuj do osobnego pliku.
+3. Dla serii plików najpierw dobierz parametry na jednym reprezentatywnym pliku.
+4. Po aktualizacji pakietów wtyczek sprawdź zgodność na krótkim pliku.
+5. Nie ufaj sygnałom ostrzegawczym bez próby: zgodność wtyczki potwierdza wyłącznie uruchomienie.
+6. Preferuj wtyczki z listy działających w `references/zgodnosc-wtyczek.md`.
+
+## Granice odpowiedzialności wykonawcy
+
+- Wykonawca nakłada efekty i mierzy ich skutki liczbowo.
+- Wykonawca nie ocenia artystycznie brzmienia: to decyzja człowieka po odsłuchu.
+- Wykonawca nie obiecuje działania wtyczek spoza listy zgodnych i zgłasza niezgodność hosta jako ograniczenie narzędzia.
+- Wykonawca zgłasza ograniczenia licencyjne wtyczek, jeśli wynik ma trafić do produktu komercyjnego.
+
+## Pliki paczki
+
+- `references/przepisy-efektow.md`: sięgnij po nią, gdy szukasz wtyczki i jej parametrów, nakładasz kompresor, pogłos lub zmianę wysokości, budujesz łańcuch albo mierzysz wynik.
+- `references/zgodnosc-wtyczek.md`: sięgnij po nią, gdy wybierasz wtyczkę według zgodności z hostem, gdy dostajesz kod 139 lub błąd portów albo planujesz własny spis zgodności.
+- `scripts/zastosuj-efekt.sh`: uruchom go, żeby nałożyć wtyczkę na plik WAV i od razu sprawdzić kod wyjścia i długość wyniku.
+- `scripts/spis-wtyczek.sh`: uruchom go po aktualizacji pakietów wtyczek, żeby zbudować własny spis zgodności (trwa około 4 minut).
+
+## Licencja programu
+
+`lv2apply` (projekt lilv) jest wydawany na licencji ISC, bez ograniczeń komercyjnych. Wtyczki mają własne licencje: LSP Plugins na LGPL-3.0, Surge XT na GPL-3.0, rubberband.lv2
+(Breakfast Quay) na GPL-2.0 lub nowszej, z dostępną licencją komercyjną od autora. Sprawdź warunki przed użyciem w produkcie komercyjnym rozprowadzanym poza serwerem;
+wewnętrzne przetwarzanie na serwerze nie podlega tym ograniczeniom.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `lv2apply` · danaco-id-0509 · plik `SKILL.md`
