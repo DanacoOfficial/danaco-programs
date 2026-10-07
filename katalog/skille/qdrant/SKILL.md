@@ -1,332 +1,463 @@
 ---
 name: qdrant
-description: "Wektorowa baza danych Qdrant 1.19 (REST na 6333, gRPC na 6334) do wyszukiwania semantycznego i RAG — przechowuje osadzenia (embeddingi) dokumentów/fragmentów tekstu z metadanymi (payload) i znajduje najbardziej podobne wektory do zapytania. Sięgaj po ten skill, gdy trzeba zbudować indeks semantyczny dokumentów (wyszukiwanie „po znaczeniu\", nie po dokładnym słowie), wspomóc odpowiedź modelu językowego kontekstem z bazy wiedzy (RAG), albo znaleźć podobne rekordy po osadzeniu wektorowym. UWAGA: port 6333/6334 może być zajęty inną, produkcyjną instancją Qdrant tego serwera (dane innego projektu Danaco) — nie zakładaj z góry, że jest wolny ani że jest zajęty, zawsze sprawdź (sekcja 2) i nigdy nie łącz się testowo z instancją, której nie uruchomiłeś sam; do prób zawsze uruchamiaj własną, odizolowaną instancję na innym porcie z własnym katalogiem danych."
+description: "qdrant: Qdrant 1.19.1, wektorowa baza danych do wyszukiwania semantycznego i RAG: kolekcje osadzeń (embeddingów) z payloadem, filtry, snapshoty, REST (domyślnie 6333) i gRPC (6334). Instancja per projekt z własnym plikiem config (storage_path, porty, host 127.0.0.1), nie stała usługa. Sięgaj po ten skill przy zleceniach: indeks wektorowy dokumentów do RAG, wyszukiwanie po podobieństwie znaczenia, rekomendacje podobnych produktów po wektorach, RAG per klient z filtrem, kopia kolekcji, dlaczego indexed_vectors_count wynosi 0. Dla małego zbioru wektorów obok danych relacyjnych wystarczy pgvector w postgres, dla tekstu z literówkami typesense-server lub meilisearch."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qdrant: Apache-2.0"
+compatibility: "danaco-nexus: uruchamianie po nazwie qdrant; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0202
+  program: qdrant
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "1.19.1"
 ---
 
-# qdrant — wektorowa baza danych do wyszukiwania semantycznego i RAG
+# qdrant — wektorowa baza danych
 
-## 1. Do czego służy, mocne strony, kiedy NIE używać
+Qdrant przechowuje wektory (osadzenia, embeddingi), czyli liczbowe reprezentacje znaczenia tekstu,
+obrazu lub dźwięku, razem z metadanymi (payload) i znajduje wektory najbliższe wektorowi zapytania. Zamiast
+szukać dokumentów po dokładnym słowie, zwraca dokumenty o zbliżonym znaczeniu, nawet gdy nie mają
+wspólnego słowa z zapytaniem. To rdzeń systemu RAG (wyszukiwanie fragmentów wiedzy, które trafiają do
+kontekstu modelu językowego).
 
-Qdrant to baza danych wyspecjalizowana w przechowywaniu i przeszukiwaniu wektorów (osadzeń/embeddingów) —
-liczbowych reprezentacji znaczenia tekstu (albo obrazu, dźwięku), produkowanych przez model osadzeń
-(embedder). Zamiast szukać dokumentów po dokładnym dopasowaniu słów (jak `grep`/SQL `LIKE`), Qdrant
-znajduje dokumenty, których wektor jest **najbliżej** wektora zapytania w przestrzeni wielowymiarowej —
-czyli dokumenty o zbliżonym ZNACZENIU, nawet gdy nie dzielą ani jednego wspólnego słowa. Wersja na
-serwerze: **1.19.1** (`qdrant --version`).
+Polecenie `qdrant` uruchamia serwer. Nie jest stałą usługą serwera: uruchamiasz własną instancję dla
+projektu, z własnym plikiem konfiguracji, katalogiem danych i portami, na czas pracy.
 
-**Mocne strony:**
-- **Wyszukiwanie po podobieństwie semantycznym** (`/points/search`) — rdzeń dowolnego systemu RAG
-  (Retrieval-Augmented Generation): znajdź `N` fragmentów najbardziej związanych z pytaniem, wstaw je
-  do kontekstu modelu językowego przed wygenerowaniem odpowiedzi.
-- **Payload obok wektora** — każdy punkt (wektor) niesie dowolne metadane JSON (tytuł, źródło, data,
-  język, uprawnienia dostępu) — wyszukiwanie można łączyć z filtrem po tych polach (`must`/`should`/
-  `must_not`) — sprawdzone w próbie: filtr `jezyk = "pl"` na `scroll` zwrócił poprawnie dopasowane punkty.
-- **Indeksowanie pól payload** (`/collections/.../index`) — przyspiesza filtrowanie po konkretnym polu
-  na dużych kolekcjach, tak jak indeks w bazie relacyjnej.
-- **`recommend`** — znajdź punkty podobne do już znanych punktów (po ID), bez konieczności ponownego
-  liczenia wektora zapytania — użyteczne do „pokaż więcej takich jak ten”.
-- **Migawki (`snapshots`)** — kopia zapasowa całej kolekcji do pliku, do przenoszenia/odtwarzania.
-- **REST (port 6333) i gRPC (port 6334)** — REST wystarcza do większości zadań (prosty JSON przez `curl`),
-  gRPC dla bibliotek klienckich wymagających wydajniejszego protokołu binarnego przy dużym ruchu.
+Ten plik jest rdzeniem paczki: mówi, kiedy użyć `qdrant`, jak uruchomić i zatrzymać własną instancję,
+jak działa API i jakie są pułapki. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczki” na
+końcu.
 
-**Kiedy NIE używać / czym zastąpić:**
-- **Do prostego cache/kolejki/licznika** — od tego jest **`valkey`** (osobny skill), nie Qdrant.
-- **Do dokładnego wyszukiwania tekstowego (słowo, fraza, regex)** — `grep`/`rg`/pełnotekstowe indeksy
-  bazy relacyjnej są prostsze i szybsze dla dopasowania dosłownego; Qdrant ma sens dopiero, gdy zapytanie
-  i dokument mogą być sformułowane różnymi słowami o tym samym znaczeniu.
-- **Bez wcześniej policzonych wektorów** — Qdrant sam NIE liczy osadzeń z tekstu; potrzebny osobny model
-  embeddera (np. skill `osadzenia-pl` — MMLW RoBERTa large, `/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large`
-  — albo biblioteka `transformers`/`sentence-transformers` w odpowiednim środowisku Python) PRZED wstawieniem
-  punktów. Ten skill dotyczy samej bazy wektorowej, nie liczenia osadzeń.
-- **Jako główny magazyn danych biznesowych** — payload w Qdrant jest wygodny do metadanych powiązanych
-  z wektorem, ale to nie zamiennik PostgreSQL dla danych transakcyjnych/relacyjnych.
-- **Testowo na porcie produkcyjnym 6333/6334** — patrz ostrzeżenie we frontmatterze; zawsze osobna
-  instancja testowa (sekcja 2).
+## 1. Do czego służy `qdrant`
 
-## 2. Uruchamianie na serwerze Nexusa
+- Indeks wektorowy dokumentów do RAG.
+- Wyszukiwanie po podobieństwie znaczenia (embeddingi).
+- Rekomendacje podobnych produktów po wektorach (`recommend`).
+- Wyszukiwanie semantyczne zawężone filtrem po metadanych (np. klient, język).
+- Kopia zapasowa kolekcji (migawka).
 
-```
-/danaco/programy/serwery/qdrant/qdrant --version   # qdrant 1.19.1
-```
-Polecenie jest w PATH jako `qdrant`; program leży pod `/danaco/programy/serwery/qdrant/qdrant`.
+## 2. Kiedy inny program zamiast `qdrant`
 
-**Port 6333 (REST) i 6334 (gRPC) mogą być zajęte przez inną, produkcyjną instancję** z realnymi
-kolekcjami innego projektu Danaco — nie zakładaj z góry ani że są wolne, ani że są zajęte. **Zawsze sprawdź to przed pracą**:
+| Zadanie | Program | Dlaczego |
+|---|---|---|
+| Mały zbiór wektorów obok danych relacyjnych | pgvector w `postgres` | jedna baza |
+| Wyszukiwanie pełnotekstowe z literówkami | `typesense-server`, `meilisearch` | inne mechanizmy |
+| Dokładne słowo, fraza, wyrażenie | `grep`, `rg`, indeksy pełnotekstowe bazy | prostsze i szybsze |
+| Cache, kolejka, licznik | `valkey` | nie wektory |
+| Główny magazyn danych transakcyjnych | `postgres` | Qdrant to nie zamiennik bazy relacyjnej |
+| Liczenie osadzeń z tekstu | model osadzeń (skill `osadzenia-pl`) | Qdrant sam ich nie liczy |
+
+Wybierz `qdrant`, gdy zapytanie i dokument mogą być sformułowane różnymi słowami o tym samym znaczeniu.
+
+## 3. Instalacja i ścieżki na serwerze
+
+| Rzecz | Wartość |
+|---|---|
+| Polecenie | `qdrant`, plik `/danaco/programy/bin/qdrant` |
+| Wersja | 1.19.1 |
+| Dział | dane |
+| Wywołanie | `qdrant --config-path /danaco/projekty/wiedza/qdrant.yaml --disable-telemetry` |
+| Sprawdzenie działania | `qdrant --version` |
+| Porty domyślne | REST 6333, gRPC 6334 |
+| Powiązane | `postgres`, `typesense-server`, `meilisearch`, `python-wiedza` |
+| Serwer | tylko danaco-nexus |
+
+Dane i pliki instancji trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
+zapisu, a `/danaco/programy` służy tylko do odczytu.
+
+## 4. Trzy zasady uruchamiania
+
+1. **Zawsze własny config albo zmienne `QDRANT__*`.** Bez `--config-path` Qdrant szuka
+   `config/config.yaml` i zapisuje dane w `./storage` oraz `./snapshots` bieżącego katalogu.
+2. **Własne porty, host `127.0.0.1`, `--disable-telemetry`.** Porty 6333 i 6334 mogą być zajęte przez
+   instancję innego projektu. Nigdy nie łącz się testowo z instancją, której sam nie uruchomiłeś.
+3. **Uruchom na czas pracy i zatrzymaj po niej.** Zatrzymuj po PID. Ostrzeżenie o braku `./static`
+   (panel WWW) jest nieszkodliwe; zarządzanie odbywa się przez API.
+
+Szczegóły konfiguracji, zmiennych środowiska i porządku po pracy:
+`references/instancja-i-konfiguracja.md`.
+
+## 5. Szybki start
+
 ```bash
-ss -tlnp | grep -E '6333|6334'
-curl -s http://127.0.0.1:6333/collections   # jeśli odpowiada — to NIE Twoja instancja testowa
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 instancja
+bash $S/api.sh 25353 GET /collections
+bash $S/zatrzymaj-qdrant.sh instancja
 ```
-Do prób uruchamiaj WŁASNĄ instancję na wysokich portach, z własnym katalogiem magazynu:
-```bash
-mkdir -p przechowywanie
-cat > config.yaml <<EOF
-storage:
-  storage_path: $(pwd)/przechowywanie
-service:
-  http_port: 16333
-  grpc_port: 16334
-  host: 127.0.0.1
-log_level: WARN
-EOF
-qdrant --config-path config.yaml &
-```
-Bez sieci zewnętrznej — Qdrant nie łączy się z niczym poza swoim własnym API; bezpieczne w piaskownicy,
-o ile port i katalog danych są własne, izolowane od instancji produkcyjnej.
 
-## 3. Przegląd API istotnego w praktyce (REST, port testowy 16333)
+Pierwszy wiersz ustawia katalog skryptów. Drugi uruchamia własną instancję na portach 25353 i 25354 w
+katalogu `instancja`. Trzeci wysyła żądanie REST, czwarty zatrzymuje instancję po PID.
+
+## 6. Skrypty paczki
+
+| Skrypt | Argumenty | Działanie |
+|---|---|---|
+| `scripts/uruchom-qdrant.sh` | `PORT_REST PORT_GRPC KATALOG` | tworzy config, startuje w tle, czeka na gotowość; odrzuca porty 6333 i 6334 oraz zajęte |
+| `scripts/zatrzymaj-qdrant.sh` | `KATALOG` | zatrzymuje instancję po PID z `qdrant.pid` |
+| `scripts/api.sh` | `PORT METODA SCIEZKA [JSON]` | żądanie REST do własnej instancji, odpowiedź w jednym wierszu |
+| `scripts/obciazenie-qdrant.py` | `--port` i opcje | import losowych wektorów i pomiar czasu oraz recall |
+
+## 7. API w skrócie
 
 | Wywołanie | Działanie |
 |---|---|
-| `PUT /collections/NAZWA` z `{"vectors":{"size":N,"distance":"Cosine"}}` | Tworzy kolekcję o wektorach wymiaru `N` i metryce podobieństwa (`Cosine`, `Euclid`, `Dot`, `Manhattan`). Rozmiar `N` musi zgadzać się z wymiarem osadzeń modelu embeddera (np. 384, 768, 1024, 1536 — zależnie od modelu). |
-| `PUT /collections/NAZWA/points?wait=true` z `{"points":[{"id":..,"vector":[...],"payload":{...}}]}` | Wstawia/aktualizuje punkty (upsert — istniejące ID nadpisuje). `wait=true` czeka na potwierdzenie zapisu przed odpowiedzią — ważne przy skryptach, które od razu odpytują dane. |
-| `POST /collections/NAZWA/points/search` z `{"vector":[...],"limit":N,"with_payload":true}` | Zwraca `N` punktów najbliższych podanemu wektorowi, posortowanych malejąco po `score` (im bliżej 1.0 przy Cosine, tym bardziej podobne). |
-| `POST /collections/NAZWA/points/scroll` z `{"filter":{...},"limit":N}` | Przegląda punkty spełniające filtr payload (bez liczenia podobieństwa wektorowego) — do przeglądania/eksportu danych, nie do wyszukiwania semantycznego. |
-| `POST /collections/NAZWA/points/recommend` z `{"positive":[ID,...],"limit":N}` | Zwraca punkty podobne do już istniejących (po ID), opcjonalnie z `"negative":[ID,...]` do odrzucenia kierunku. |
-| `PUT /collections/NAZWA/index` z `{"field_name":"pole","field_schema":"keyword"/"integer"/"float"/...}` | Zakłada indeks na polu payload — przyspiesza filtrowanie na dużych kolekcjach. |
-| `POST /collections/NAZWA/points/delete` z `{"points":[ID,...]}` | Usuwa punkty po ID (asynchronicznie — `status:"acknowledged"` nie gwarantuje natychmiastowej widoczności, patrz pułapki). |
-| `GET /collections/NAZWA` | Status kolekcji: liczba punktów, konfiguracja HNSW, stan optymalizatora (`status:"green"` = zdrowa). |
-| `POST /collections/NAZWA/snapshots` | Tworzy migawkę kolekcji do pliku w `storage_path/snapshots/NAZWA/` — kopia zapasowa/eksport. |
-| `filter.must`/`should`/`must_not` | Logika filtra payload: `must` = warunek wymagany (AND), `should` = co najmniej jeden (OR), `must_not` = wykluczenie. Wewnątrz: `{"key":"pole","match":{"value":X}}` (dopasowanie dokładne), `{"key":"pole","range":{"gte":X,"lte":Y}}` (zakres liczbowy). |
+| `PUT /collections/NAZWA` z `{"vectors":{"size":N,"distance":"Cosine"}}` | tworzy kolekcję; `N` to wymiar embeddera |
+| `PUT /collections/NAZWA/points?wait=true` | wstawia lub nadpisuje punkty |
+| `POST /collections/NAZWA/points/search` | najbliższe wektory (`limit`, `with_payload`, `filter`) |
+| `POST /collections/NAZWA/points/scroll` | przegląd z filtrem, bez podobieństwa |
+| `POST /collections/NAZWA/points/recommend` | podobne do znanych punktów (`positive`, `negative`) |
+| `PUT /collections/NAZWA/index` | indeks pola payload |
+| `POST /collections/NAZWA/points/delete?wait=true` | usuwa punkty po ID |
+| `GET /collections/NAZWA` | status, `points_count`, `indexed_vectors_count` |
+| `POST /collections/NAZWA/snapshots` | migawka kolekcji |
 
-Web UI (panel przeglądarkowy) dostępny pod `http://ADRES:PORT/dashboard`, o ile katalog statyczny
-interfejsu jest obecny w instalacji — w próbie na tym serwerze log ostrzegał „Static content folder for
-Web UI './static' does not exist”, więc na danaco-nexus dashboard **nie działa** — zarządzanie wyłącznie
-przez API (`curl`/klient biblioteczny), nie przez przeglądarkę.
+Pełne kształty żądań, filtry (`must`, `should`, `must_not`), metryki i błędy: `references/api-rest.md`.
 
-## 4. Przepisy krok po kroku (instancja testowa port 16333)
+## 8. Pułapki, które decydują o poprawności
 
-Wektory testowe
-mają celowo mały wymiar (4) tylko do zademonstrowania mechaniki API — w realnym użyciu wymiar wynika
-z modelu embeddera (typowo 384–1536).
+1. **Asynchroniczność zapisu bez `wait=true`.** Odpowiedź `acknowledged` nie gwarantuje, że kolejny odczyt
+   zobaczy zmianę. W skryptach liniowych zawsze `?wait=true` (odpowiedź `completed`).
+2. **Niezgodny wymiar wektora.** Wektor o innej długości niż `vectors.size` kończy się błędem 400
+   `Wrong input`. Ustal wymiar embeddera przed importem.
+3. **Mieszanie modeli osadzeń.** Wektory zapytania i dokumentów muszą pochodzić z dokładnie tego samego
+   modelu. Mieszanie daje bezsensowne wyniki bez błędu.
+4. **`green` to nie „zaindeksowane”.** Po imporcie `indexed_vectors_count` może wynosić 0 (segmenty poniżej
+   `indexing_threshold`); dla małych kolekcji to norma.
+5. **Filtr bez indeksu pola** jest wolniejszy (3,7 ms wobec 0,5 ms na 50 000 punktów); dla RAG per klient
+   indeks pola jest obowiązkowy.
+6. **Porty 6333 i 6334** mogą należeć do innego projektu.
 
-Przepisy z linią „Wynik próby" zostały faktycznie uruchomione na tym serwerze w tej sesji; pozostałe
-(11, 12) to udokumentowane wzorce poleceń, nieprzetestowane osobnym uruchomieniem — rozróżniaj je po
-obecności tej linii.
+## 9. Przepisy
 
-### Przepis 1 — uruchomić izolowaną instancję i sprawdzić, że żyje
+Przepisy uruchamiają własną instancję na portach 25353 i 25354 w katalogu `inst`, wykonują żądania i
+zatrzymują instancję. Wszystkie działają w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej
+paczki.
 
-```bash
-qdrant --config-path config.yaml &
-sleep 2
-curl -s http://127.0.0.1:16333/
+### Przepis 1: wersja
+
+```bash przepis
+qdrant --version
+# oczekiwane: 1.19.1
 ```
-Wynik próby: baner startowy z wersją `1.19.1`, potem `{"title":"qdrant - vector search engine",
-"version":"1.19.1",...}` — gotowy do przyjmowania żądań ok. 2 sekundy od startu.
 
-### Przepis 2 — założyć kolekcję z metryką dopasowaną do modelu embeddera
+### Przepis 2: uruchomienie izolowanej instancji i odpowiedź główna
 
-```bash
-curl -s -X PUT http://127.0.0.1:16333/collections/dokumenty -H 'Content-Type: application/json' -d '{
-  "vectors": {"size": 4, "distance": "Cosine"}
-}'
+Instancja jest gotowa po ok. 2 sekundach.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 GET /
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: qdrant - vector search engine
+# oczekiwane: 1.19.1
+# oczekiwane: qdrant zatrzymany
 ```
-Wynik próby: `{"result":true,"status":"ok",...}`. **Cosine** jest domyślnym, bezpiecznym wyborem dla
-większości modeli osadzeń tekstu (mierzy kąt między wektorami, niewrażliwe na długość wektora); `Dot`
-bywa szybsze obliczeniowo, jeśli model embeddera z góry normalizuje wektory do długości 1.
 
-### Przepis 3 — wstawić punkty (wektory + metadane)
+### Przepis 3: kolekcja z metryką Cosine
 
-```bash
-curl -s -X PUT "http://127.0.0.1:16333/collections/dokumenty/points?wait=true" \
-  -H 'Content-Type: application/json' -d '{
-    "points": [
-      {"id": 1, "vector": [0.1,0.2,0.3,0.4], "payload": {"tytul": "Umowa najmu", "jezyk": "pl"}},
-      {"id": 2, "vector": [0.9,0.8,0.1,0.0], "payload": {"tytul": "Faktura VAT", "jezyk": "pl"}},
-      {"id": 3, "vector": [0.15,0.25,0.28,0.42], "payload": {"tytul": "Aneks do umowy", "jezyk": "pl"}}
-    ]
-  }'
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "result":true
 ```
-Wynik próby: `{"result":{"operation_id":1,"status":"completed"},"status":"ok",...}` — `wait=true`
-zapewnił, że `status` to `"completed"`, nie tylko `"acknowledged"` (patrz pułapki, punkt o asynchroniczności).
 
-### Przepis 4 — wyszukać najbardziej podobne dokumenty do zapytania
+### Przepis 4: punkty z wait=true
 
-```bash
-curl -s -X POST http://127.0.0.1:16333/collections/dokumenty/points/search \
-  -H 'Content-Type: application/json' -d '{
-    "vector": [0.1,0.2,0.3,0.4], "limit": 2, "with_payload": true
-  }'
+Z `wait=true` odpowiedź ma status `completed`.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+  {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu","jezyk":"pl"}},
+  {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT","jezyk":"pl"}},
+  {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy","jezyk":"pl"}}]}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "status":"completed"
 ```
-Wynik próby: punkt `id:1` (`score: 1.0` — identyczny wektor) i `id:3` (`score: 0.9929` — bardzo bliski),
-punkt `id:2` (odległy wektor, "Faktura VAT") poprawnie pominięty przez `limit: 2`. To rdzeń RAG: wektor
-zapytania (policzony tym samym modelem embeddera co dokumenty) → `N` najbardziej trafnych fragmentów →
-wstawione do kontekstu modelu językowego przed odpowiedzią.
 
-### Przepis 5 — połączyć wyszukiwanie semantyczne z filtrem po metadanych
+### Przepis 5: wyszukiwanie najbliższych
 
-```bash
-curl -s -X POST http://127.0.0.1:16333/collections/dokumenty/points/scroll \
-  -H 'Content-Type: application/json' -d '{
-    "filter": {"must": [{"key": "jezyk", "match": {"value": "pl"}}]},
-    "limit": 10, "with_payload": true
-  }'
+Zapytanie identyczne z punktem 1 daje trafienie 1 (wynik 1.0) i bardzo bliski punkt 3. Punkt 2 jest
+odległy i pominięty przez `limit: 2`.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+  {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu","jezyk":"pl"}},
+  {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT","jezyk":"pl"}},
+  {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy","jezyk":"pl"}}]}' > /dev/null
+bash $S/api.sh 25353 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":2,"with_payload":true}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "id":1
+# oczekiwane: Aneks do umowy
+# oczekiwane: qdrant zatrzymany
 ```
-Wynik próby: wszystkie 3 punkty (wszystkie mają `jezyk: "pl"`). Ten sam wzorzec filtra `filter` działa
-też wewnątrz `/points/search` (wyszukiwanie semantyczne ZAWĘŻONE do podzbioru spełniającego warunek —
-np. „znajdź najbardziej podobne dokumenty, ale tylko po polsku” albo „tylko dla klienta X”).
 
-### Przepis 6 — założyć indeks na polu payload przed filtrowaniem na dużej kolekcji
+### Przepis 6: filtr po metadanych w scroll
 
-```bash
-curl -s -X PUT http://127.0.0.1:16333/collections/dokumenty/index \
-  -H 'Content-Type: application/json' -d '{"field_name": "jezyk", "field_schema": "keyword"}'
+Wszystkie trzy punkty mają `jezyk` równe `pl`.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+  {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"jezyk":"pl"}},
+  {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"jezyk":"pl"}},
+  {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"jezyk":"pl"}}]}' > /dev/null
+bash $S/api.sh 25353 POST /collections/dokumenty/points/scroll '{"filter":{"must":[{"key":"jezyk","match":{"value":"pl"}}]},"limit":10}' \
+  | python3 -c "import json,sys; print('punkty:', len(json.load(sys.stdin)['result']['points']))"
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: punkty: 3
 ```
-Wynik próby: `{"result":{"operation_id":3,"status":"acknowledged"},...}`. Bez indeksu filtrowanie po
-polu payload wymaga przejrzenia wszystkich punktów (liniowo); z indeksem — szybkie wyszukanie. Zakładaj
-indeks na każdym polu payload używanym w `filter` na kolekcjach powyżej kilku tysięcy punktów.
 
-### Przepis 7 — znaleźć punkty podobne do już znanych (recommend)
+### Przepis 7: recommend
 
-```bash
-curl -s -X POST http://127.0.0.1:16333/collections/dokumenty/points/recommend \
-  -H 'Content-Type: application/json' -d '{"positive": [1], "limit": 2, "with_payload": true}'
+Punkt 3 jest najbliższy punktowi 1 i zwracany bez podawania wektora zapytania.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+  {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu"}},
+  {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT"}},
+  {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy"}}]}' > /dev/null
+bash $S/api.sh 25353 POST /collections/dokumenty/points/recommend '{"positive":[1],"limit":1,"with_payload":true}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "id":3
 ```
-Wynik próby: `id:3` (`score: 0.9929`, "Aneks do umowy") — najbliższy do punktu `id:1` ("Umowa najmu"),
-bez podawania jawnego wektora zapytania. Wzorzec „pokaż więcej takich jak ten dokument” — użyteczny w
-interfejsie, gdzie użytkownik wskazuje istniejący element, nie wpisuje zapytania tekstowego.
 
-### Przepis 8 — usunąć punkty i zweryfikować efekt (uwaga na asynchroniczność)
+### Przepis 8: usunięcie z wait=true i kontrola liczby punktów
 
-```bash
-curl -s -X POST http://127.0.0.1:16333/collections/dokumenty/points/delete \
-  -H 'Content-Type: application/json' -d '{"points": [2]}'
-# {"result":{"operation_id":4,"status":"acknowledged"}} — BEZ wait=true!
-curl -s http://127.0.0.1:16333/collections/dokumenty | python3 -c \
-  "import json,sys; print(json.load(sys.stdin)['result']['points_count'])"
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+  {"id":1,"vector":[0.1,0.2,0.3,0.4]},{"id":2,"vector":[0.9,0.8,0.1,0.0]},{"id":3,"vector":[0.15,0.25,0.28,0.42]}]}' > /dev/null
+bash $S/api.sh 25353 POST '/collections/dokumenty/points/delete?wait=true' '{"points":[2]}' > /dev/null
+bash $S/api.sh 25353 GET /collections/dokumenty | python3 -c "import json,sys; print('punkty po usunięciu:', json.load(sys.stdin)['result']['points_count'])"
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: punkty po usunięciu: 2
 ```
-Wynik próby: `status:"acknowledged"` (nie `"completed"`) bez `wait=true` w URL, i bezpośrednio po tym
-`points_count` może jeszcze pokazywać starą liczbę (operacja w toku). **Zawsze dodawaj `?wait=true`
-do URL operacji zapisu/usunięcia** (`points/delete?wait=true`, `points?wait=true`), jeśli kolejny krok
-skryptu natychmiast odpytuje wynik tej zmiany — inaczej możliwy odczyt stanu sprzed zakończenia operacji.
 
-### Przepis 9 — kopia zapasowa kolekcji (migawka)
+### Przepis 9: zły wymiar wektora
 
-```bash
-curl -s -X POST http://127.0.0.1:16333/collections/dokumenty/snapshots
+Wektor trzywymiarowy w kolekcji czterowymiarowej kończy się błędem.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3]}]}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: Wrong input
 ```
-Wynik próby: `{"result":{"name":"dokumenty-...-2026-09-28-08-41-32.snapshot","size":248320,
-"checksum":"4fa43ff3..."},"status":"ok",...}` — plik `.snapshot` zapisany w
-`storage_path/snapshots/dokumenty/`. Do odtworzenia: `POST /collections/NAZWA/snapshots/recover` z
-`{"location":"file:///sciezka/do/pliku.snapshot"}` na docelowej instancji.
 
-### Przepis 10 — sprawdzić stan zdrowia kolekcji przed poleganiem na wyniku
+### Przepis 10: indeks pola payload
 
-```bash
-curl -s http://127.0.0.1:16333/collections/dokumenty | python3 -m json.tool
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/index?wait=true' '{"field_name":"jezyk","field_schema":"keyword"}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "status":"ok"
 ```
-Kluczowe pola do sprawdzenia: `status` (`"green"` = zdrowa, `"yellow"`/`"red"` = optymalizacja w toku/
-problem), `points_count` (rzeczywista liczba punktów), `indexed_vectors_count` (ile wektorów ma już
-zbudowany indeks HNSW — przy małych kolekcjach może być `0`, bo Qdrant przechodzi na dokładne
-przeszukanie liniowe poniżej progu `full_scan_threshold`, co jest zamierzonym zachowaniem, nie błędem).
 
-### Przepis 11 — łańcuch pełnego przepływu RAG (szkic integracji)
+### Przepis 11: migawka kolekcji
 
-```bash
-# 1. policz osadzenie fragmentu tekstu modelem embeddera (poza tym skillem — środowisko z modelem)
-# 2. wstaw wektor + tekst źródłowy w payload:
-curl -s -X PUT "http://127.0.0.1:16333/collections/wiedza/points?wait=true" \
-  -H 'Content-Type: application/json' -d '{"points":[{"id":101,"vector":[...],"payload":{"tekst":"...","zrodlo":"plik.md"}}]}'
-# 3. w chwili pytania użytkownika policz wektor pytania tym samym modelem, wyszukaj:
-curl -s -X POST "http://127.0.0.1:16333/collections/wiedza/points/search" \
-  -H 'Content-Type: application/json' -d '{"vector":[...],"limit":5,"with_payload":true}'
-# 4. wklej payload.tekst znalezionych punktów do kontekstu modelu językowego przed wygenerowaniem odpowiedzi
+Odpowiedź zawiera nazwę pliku `.snapshot`, rozmiar i sumę kontrolną.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
+bash $S/api.sh 25353 POST /collections/dokumenty/snapshots
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: .snapshot
+# oczekiwane: checksum
 ```
-Kluczowa zasada: **wektor zapytania i wektory dokumentów muszą pochodzić z DOKŁADNIE TEGO SAMEGO modelu
-embeddera** — mieszanie modeli (albo nawet różnych wersji tego samego modelu) daje wektory w
-niekompatybilnych przestrzeniach, a wynik wyszukiwania staje się losowy bez błędu ostrzegawczego.
 
-### Przepis 12 — sprzątanie instancji testowej po zakończeniu zadania
+### Przepis 12: status kolekcji
 
-```bash
-pgrep -af "/danaco/programy/serwery/qdrant/qdrant"   # znajdź PID własnej instancji testowej po pełnej ścieżce
-kill PID
-ss -tlnp | grep -E '16333|16334' || echo "zatrzymany"
-curl -s http://127.0.0.1:6333/collections     # potwierdzenie: produkcyjna instancja nietknięta
+`green` oznacza zdrową kolekcję, ale nie mówi nic o indeksowaniu wektorów.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 GET /collections/dokumenty
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "status":"green"
 ```
-Wynik próby: instancja testowa zatrzymana, port zwolniony; jeśli w danym momencie na 6333 działa też
-instancja produkcyjna innego projektu, ten sam `curl` po zamknięciu instancji testowej nadal zwraca jej
-kolekcje bez zmian — potwierdzenie pełnej izolacji między testem a produkcją. **Zawsze dopasowuj `pgrep`
-po pełnej ścieżce binarium, nie po samym słowie „qdrant”** — luźny wzorzec może przypadkowo dopasować
-niepowiązany proces powłoki zawierający to słowo w treści polecenia.
 
-## 4a. Pomiary i decyzje (sprawdzone 02.10.2026, Qdrant 1.19.1)
+### Przepis 13: wyszukiwanie dokładne
 
-Kolekcja `dok`: 50 000 wektorów 384D (`Cosine`, dane skupione wokół 500 centrów jak embeddingi
-zdań), payload `klient` (100 wartości), import partiami po 1000 punktów z `?wait=true` — **3,9 s**,
-katalog danych 150 MB. Wzorzec trafności: to samo zapytanie z `"params": {"exact": true}`.
+Parametr `exact` wymusza pełne przeszukiwanie i służy jako wzorzec trafności.
 
-| Stan | recall@10 | czas / zapytanie |
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
+bash $S/api.sh 25353 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":1,"params":{"exact":true}}'
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: "score"
+```
+
+### Przepis 14: import i pomiar na losowych wektorach
+
+Tysiąc wektorów 32-wymiarowych: skrypt wypisuje liczbę, czas, średni czas zapytania i recall.
+
+```bash przepis
+S=$SKILL_DIR/scripts
+bash $S/uruchom-qdrant.sh 25353 25354 inst
+python3 $S/obciazenie-qdrant.py --port 25353 --punkty 1000 --wymiar 32 --zapytania 10
+bash $S/zatrzymaj-qdrant.sh inst
+# oczekiwane: zaimportowano: 1000
+# oczekiwane: recall@10:
+# limit: 300
+```
+
+### Przepis 15: skrypt odrzuca porty domyślne
+
+```bash przepis
+bash $SKILL_DIR/scripts/uruchom-qdrant.sh 6333 6334 inst || echo "kod-$?"
+# oczekiwane: kod-2
+```
+
+### Przepis 16: start bez konfiguracji
+
+```bash przepis-bez-uruchomienia
+# powód: bez --config-path Qdrant zajmuje domyślny port 6333, który może należeć do instancji innego projektu
+qdrant --disable-telemetry
+```
+
+## 10. Wydajność w skrócie
+
+Zmierzone na 50 000 wektorów 384D (`Cosine`), Qdrant 1.19.1: import partiami po 1000 punktów z
+`?wait=true` trwał 3,9 s, katalog danych 150 MB. Czas zapytania 1,6–1,9 ms, recall@10 równe 1,000;
+filtr po polu bez indeksu 3,7 ms, z indeksem 0,5 ms. Wnioski, progi i metody pomiaru:
+`references/wydajnosc-i-indeksowanie.md`.
+
+## 11. Qdrant w RAG
+
+Przepływ: osadzenia fragmentów (model poza Qdrant), upsert punktów z payloadem, osadzenie pytania tym
+samym modelem, wyszukanie `N` najbliższych, wstawienie ich tekstów do kontekstu modelu językowego. Zasady
+projektu payloadu, izolacji danych klientów, cache (`valkey`) i bazy relacyjnej (`postgres`) obok:
+`references/rag-i-embeddingi.md`.
+
+## 12. Najczęstsze pułapki
+
+| Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| zaraz po imporcie: `indexed_vectors_count: 0` (8 segmentów poniżej progu `indexing_threshold: 10000` KB) | 1,000 (przeszukiwanie pełne) | 1,9 ms |
-| po `PATCH /collections/dok {"optimizers_config": {"indexing_threshold": 1000}}` → `indexed_vectors_count: 50000` | 1,000 | 1,6 ms |
-| filtr `klient = 7` (1% punktów), bez indeksu pola | **10/10 wyników**, recall 1,000 | 3,7 ms |
-| ten sam filtr po `PUT /collections/dok/index {"field_name": "klient", "field_schema": "integer"}` | 10/10 | **0,5 ms** |
+| Dane w `./storage` w bieżącym katalogu | start bez `--config-path` | własny config albo `QDRANT__STORAGE__STORAGE_PATH` |
+| Połączenie z cudzą instancją | domyślne porty 6333 i 6334 | własne porty, własny katalog |
+| Stary `points_count` po usunięciu | brak `wait=true` | `?wait=true` |
+| Błąd 400 `Wrong input` | zły wymiar wektora | zgodny `vectors.size` |
+| Bezsensowne wyniki wyszukiwania | różne modele osadzeń | jeden model na kolekcję |
+| `indexed_vectors_count` równe 0 | segmenty poniżej progu | norma dla małych kolekcji; `indexing_threshold` |
+| Wolne filtrowanie | brak indeksu pola | `PUT .../index` |
+| Panel `/dashboard` nie działa | brak `./static` | używaj API |
+| Port zajęty po próbie | proces nie zatrzymany | `zatrzymaj-qdrant.sh` |
+| Polecenie przerwane kodem 144 | `pkill -f` trafił we własną powłokę | zatrzymuj po PID |
+| Brak miejsca na dysku | duży magazyn prób | mały katalog, sprzątanie |
+| Zapis do `~` odrzucony | katalog domowy zamknięty | katalog projektu lub `$TMPDIR` |
 
-Wnioski:
-- `status: green` nie znaczy „zaindeksowane” — sprawdzaj `indexed_vectors_count` względem
-  `points_count`. Do kilkudziesięciu tysięcy punktów przeszukiwanie pełne jest wystarczająco
-  szybkie; dla setek tysięcy i więcej upewnij się, że HNSW powstał (próg albo czas na optymalizację).
-- **Filtrowanie w Qdrant nie gubi wyników** (planer łączy filtr z grafem HNSW) — inaczej niż
-  pgvector bez `iterative_scan` (skill `postgresql-rozszerzenia` §4a.2, tam 0 wyników). Dla
-  izolacji danych klientów (RAG per klient) indeks pola payload jest obowiązkowy: 7× szybciej.
-- Mierz trafność na własnych danych: zapytania z `"exact": true` jako wzorzec, recall@10
-  docelowo ≥ 0,95; przy spadku podnieś `hnsw_ef` w zapytaniu lub `m`/`ef_construct` kolekcji.
-- Port REST/gRPC dobieraj z przydzielonego zakresu (tu 17096/17097), dane w katalogu roboczym;
-  zatrzymanie po PID zapisanym przy starcie.
+## 13. Weryfikacja wyniku
 
-## 5. Jakość, wydajność, limity i pułapki
+1. Kolekcja: `GET /collections/NAZWA` pokazuje `"status":"green"`, a `vectors.size` zgadza się z wymiarem
+   modelu embeddera.
+2. Punkty: `points_count` po operacji z `?wait=true` odpowiada oczekiwanej liczbie.
+3. Wyszukiwanie: dla znanego zapytania (wektor identyczny z istniejącym punktem) wynik najlepszego trafienia
+   jest bliski 1.0 przy Cosine; w przeciwnym razie sprawdź, czy wektor zapytania pochodzi z tego samego modelu.
+4. Filtr: liczba wyników `scroll` z filtrem i bez niego odpowiada rzeczywistemu rozkładowi wartości pola.
+5. Trafność: recall@10 względem `"exact":true` co najmniej 0,95 na własnych danych.
+6. Migawka: plik `.snapshot` istnieje i ma niezerowy rozmiar.
+7. Po pracy: instancja zatrzymana, port wolny, dane prób usunięte, instancja innego projektu nietknięta.
 
-- **Wydajność (z prób):** start instancji do gotowości ~2 s, upsert kilku punktów i wyszukiwanie —
-  pojedyncze milisekundy. Na realnych kolekcjach z milionami punktów czas wyszukiwania rośnie
-  logarytmicznie dzięki indeksowi HNSW (nie liniowo), o ile `indexed_vectors_count` faktycznie dogonił
-  `points_count` — po dużym imporcie sprawdź `optimizer_status` przed uznaniem wydajności za docelową.
-- **Pułapka — asynchroniczność zapisu bez `wait=true`.** Patrz przepis 8 — operacja może zwrócić
-  `"acknowledged"` zanim faktycznie jest widoczna w kolejnym zapytaniu. Zawsze `?wait=true` w skryptach
-  liniowych (zapisz → od razu odczytaj).
-- **Pułapka — niezgodny wymiar wektora.** Wstawienie punktu z wektorem o innej długości niż
-  zadeklarowana przy tworzeniu kolekcji (`vectors.size`) kończy się błędem 400 — zawsze dopasuj wymiar
-  kolekcji do wymiaru wyjściowego modelu embeddera PRZED masowym importem, nie po nim.
-  Wynik: `{"status":{"error":"Wrong input: ..."}}`.
-- **Pułapka — mieszanie modeli embedderów w jednej kolekcji** (przepis 11) — brak błędu, ale wyniki
-  wyszukiwania stają się bezsensowne. Trzymaj jeden model na kolekcję; przy zmianie modelu embeddera
-  zbuduj nową kolekcję i przeindeksuj całość, nie dopisuj nowych wektorów starym modelem do istniejącej.
-- **Limit dysku:** na tym serwerze przestrzeń jest współdzielona i ograniczona — magazyn Qdrant (`storage_path`) rośnie z liczbą
-  i wymiarem wektorów; przy próbach zawsze osobny, mały katalog w `.tmp/`, usuwany po zakończeniu
-  (`/bin/rm -rf przechowywanie/` — pamiętaj, że zwykłe `rm` na tym serwerze przenosi do kosza, nie zwalnia
-  faktycznie miejsca).
-- **Port 6333/6334 może być zajęty przez inny projekt** — patrz sekcja 2, zawsze sprawdź zamiast zakładać;
-  połączenie się z cudzą działającą instancją i praca na niej grozi bezpośrednim uszkodzeniem danych
-  innego zespołu (danaco-lex).
+## 14. Scenariusze zleceń
 
-## 6. Łączenie z innymi programami serwera
+| Zlecenie | Co zrobić |
+|---|---|
+| „Zbuduj indeks semantyczny dokumentów” | własna instancja, kolekcja o wymiarze embeddera, upsert partiami z `wait=true`, test wyszukiwania |
+| „RAG per klient” | pole `klient` w payloadzie, indeks pola, filtr w każdym zapytaniu |
+| „Znajdź podobne produkty” | `recommend` po ID albo `search` wektorem produktu |
+| „Wyniki są bezsensowne” | sprawdź model osadzeń zapytania i dokumentów, wymiar, metrykę |
+| „Zapytania są wolne” | `indexed_vectors_count`, indeks pola, `hnsw_ef`, pomiar `obciazenie-qdrant.py` |
+| „Zrób kopię kolekcji” | `POST .../snapshots`, sprawdzenie pliku |
+| „Czy wystarczy pgvector?” | mały zbiór obok danych relacyjnych: tak, w `postgres` |
+| „Port 6333 odpowiada” | to nie Twoja instancja; uruchom własną na innych portach |
 
-- **Model embeddera** (`osadzenia-pl` — MMLW RoBERTa large, `/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large`) —
-  krok PRZED tym skillem: zamiana tekstu na wektor. Qdrant sam nie liczy osadzeń.
-- **`valkey`** — warstwa cache PRZED Qdrant dla często powtarzanych zapytań (cache wyniku wyszukiwania po
-  hashu zapytania), jeśli obciążenie wyszukiwaniem semantycznym jest wysokie.
-- **`postgres`/`psql`** — pełne dane źródłowe dokumentów (treść, uprawnienia, historia); Qdrant trzyma
-  wektor + wybrane metadane do filtrowania, nie musi dublować całej treści w payload dla dużych dokumentów
-  (payload rozdymia magazyn — lepiej trzymać ID rekordu w PostgreSQL i dociągać pełną treść stamtąd po
-  znalezieniu trafienia).
-- **`jq`** — przetwarzanie odpowiedzi JSON z API Qdrant w skryptach powłoki bez Pythona.
+## 15. Raport z użycia
 
-## 7. Weryfikacja wyniku
+Raport dla właściciela zawiera: wersję (1.19.1), porty i katalog instancji, kolekcje (nazwa, wymiar,
+metryka, liczba punktów), model osadzeń użyty do wektorów, wykonane indeksy pól, wyniki kontroli
+(wyszukiwanie, filtr, recall), ścieżki migawek, stan po pracy (zatrzymana instancja, wolny port) i
+zastrzeżenia (model osadzeń, niepełny indeks, porty domyślne).
 
-1. **Kolekcja utworzona poprawnie:** `GET /collections/NAZWA` → `status:"green"`, `config.params.vectors.
-   size` zgodny z wymiarem modelu embeddera.
-2. **Punkty faktycznie zapisane:** `points_count` po operacji `?wait=true` odpowiada oczekiwanej liczbie.
-3. **Wyszukiwanie zwraca sensowne wyniki:** dla znanego zapytania testowego (np. wektor identyczny z
-   istniejącym punktem) `score` najlepszego trafienia powinien być bliski `1.0` (przy metryce Cosine) —
-   jeśli nie, sprawdź czy wektor zapytania faktycznie pochodzi z tego samego modelu co dane w kolekcji.
-4. **Filtr payload działa zgodnie z oczekiwaniem:** porównaj liczbę wyników `scroll` z filtrem i bez —
-   różnica powinna odpowiadać rzeczywistej dystrybucji wartości pola w danych.
-5. **Migawka odtwarzalna:** po `POST .../snapshots` sprawdź istnienie pliku w `storage_path/snapshots/`
-   i jego niezerowy rozmiar przed uznaniem kopii zapasowej za wiarygodną.
+## 16. Pytania i odpowiedzi
 
-## 8. Licencja
+**Czy Qdrant liczy osadzenia z tekstu?** Nie. Potrzebny jest osobny model osadzeń; Qdrant przechowuje
+i przeszukuje gotowe wektory.
 
-Qdrant jest udostępniony na licencji **Apache License 2.0** (wolna, permisywna licencja open source,
-bez ograniczeń komercyjnych) dla silnika samodzielnie hostowanego (self-hosted) — dokładnie tak, jak
-jest uruchamiany na serwerze Danaco. (Niektóre dodatkowe funkcje chmurowe oferowane przez firmę Qdrant
-jako usługa SaaS mają osobne warunki komercyjne, ale nie dotyczą to samodzielnie uruchomionego silnika
-opisanego w tym skillu).
+**Jaką metrykę wybrać?** `Cosine` jest bezpiecznym wyborem dla większości modeli tekstu; `Dot` ma sens,
+gdy model normalizuje wektory do długości 1.
+
+**Dlaczego `indexed_vectors_count` wynosi 0?** Segmenty są mniejsze niż `indexing_threshold`, więc Qdrant
+przeszukuje je liniowo. Dla małych kolekcji to zamierzone zachowanie.
+
+**Czy panel WWW działa na serwerze?** Nie, brakuje katalogu `./static`. Używaj API.
+
+**Czy mogę użyć domyślnych portów?** Nie bez sprawdzenia; mogą należeć do instancji innego projektu.
+Używaj własnych portów.
+
+**Jak przenieść kolekcję?** Migawka (`POST .../snapshots`), plik z `storage_path/snapshots/NAZWA/`,
+odtworzenie `POST .../snapshots/recover` na docelowej instancji.
+
+**Jak ograniczyć wyniki do jednego klienta?** Pole `klient` w payloadzie, indeks pola i filtr
+`must` w każdym zapytaniu.
+
+## 17. Lista kontrolna przed oddaniem
+
+1. Instancja ma własny config, własne porty, host `127.0.0.1` i wyłączoną telemetrię.
+2. Wymiar kolekcji zgadza się z modelem osadzeń; ten sam model dla zapytań i dokumentów.
+3. Zapisy i usunięcia w skryptach mają `?wait=true`.
+4. Pola używane w filtrach mają indeks.
+5. Trafność (recall) zmierzona na własnych danych.
+6. Zapytania per klient mają filtr budowany w jednym miejscu kodu.
+7. Instancja zatrzymana po pracy, port wolny, dane prób usunięte.
+8. Raport opisuje kolekcje, model osadzeń, wyniki kontroli i zastrzeżenia.
+
+## 18. Licencja programu
+
+- Qdrant: Apache License 2.0 dla silnika uruchamianego samodzielnie (self-hosted), jak na danaco-nexus.
+  Usługa w chmurze ma osobne warunki, które nie dotyczą tego skilla.
+- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
+
+## 19. Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/api-rest.md](references/api-rest.md) | gdy potrzebujesz kształtu żądań: kolekcje, punkty, wyszukiwanie, filtry, snapshoty |
+| [references/instancja-i-konfiguracja.md](references/instancja-i-konfiguracja.md) | gdy uruchamiasz instancję, wybierasz porty, katalog danych i zmienne `QDRANT__` |
+| [references/rag-i-embeddingi.md](references/rag-i-embeddingi.md) | gdy budujesz RAG, projektujesz payload albo izolację danych klientów |
+| [references/wydajnosc-i-indeksowanie.md](references/wydajnosc-i-indeksowanie.md) | gdy zapytania są wolne, mierzysz recall albo ustawiasz indeksowanie |
+| [scripts/uruchom-qdrant.sh](scripts/uruchom-qdrant.sh) | gdy uruchamiasz własną instancję w tle |
+| [scripts/zatrzymaj-qdrant.sh](scripts/zatrzymaj-qdrant.sh) | gdy zatrzymujesz instancję po PID |
+| [scripts/api.sh](scripts/api.sh) | gdy wysyłasz żądania REST do własnej instancji |
+| [scripts/obciazenie-qdrant.py](scripts/obciazenie-qdrant.py) | gdy mierzysz czas zapytań i recall na losowych wektorach |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `qdrant` · danaco-id-0202 · plik `SKILL.md`
