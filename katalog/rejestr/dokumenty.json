@@ -210,7 +210,7 @@
       "proba": "copy-szablon --lista >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copywriting",
+      "skill": "copy-szablon",
       "wyjscie": "szkielet tekstu na stdout",
       "wersja": "1.0",
       "zaleznosci": [
