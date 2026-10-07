@@ -999,7 +999,7 @@
       ],
       "wywolanie": "jalv -i http://calf.sourceforge.net/plugins/Compressor",
       "proba": "jalv --version 2>&1 | grep -q 'jalv 1'",
-      "skill": "lv2apply",
+      "skill": "jalv",
       "kiedy_NIE_uzywac": "Nałożenie efektu LV2 na plik WAV bez JACK: lv2apply.",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
