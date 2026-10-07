@@ -59,8 +59,8 @@ metadata:
   `metadata`, `allowed-tools` (skill-creator). Pola własne Danaco tylko w `metadata`.
 - `description` w jednym wierszu, w cudzysłowie (czytnik MCP czyta frontmatter wierszami).
 - `name` = nazwa katalogu paczki. `metadata.danaco-id` = numer zasobu z `katalog/indeksy.json`.
-- Maszyny wirtualne mają dodatkowo w `metadata`: `strefa`, `system`, `opis_maszyny`, `nakladka`
-  (czyta je `zbuduj_indeks.py`).
+- Maszyny wirtualne mają dodatkowo w `metadata`: `strefa`, `system`, `opis_maszyny` i, jeśli maszyna
+  ma własne polecenie, `nakladka` (czyta je `zbuduj_indeks.py`).
 
 ### 3.2. `references/*.md` — ten sam indeks
 
