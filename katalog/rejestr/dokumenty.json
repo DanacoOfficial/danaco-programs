@@ -1995,7 +1995,7 @@
       "proba": "odmiana \"darmowa dostawa\" -p dop | grep -q \"darmowej dostawy\"",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-slowo",
+      "skill": "odmiana",
       "wersja": "1.0 (warsztat-copy 2026-10-01)",
       "krotki_opis": "Odmiana polskich fraz przez 7 przypadków i liczby, liczebniki i wołacz (Morfeusz 2).",
       "opis_szczegolowy": "Do czego: Odmienia polskie frazy przez 7 przypadków i liczby (Morfeusz 2): zgoda przymiotnika z rzeczownikiem, homonimy (ekspresu, nie ekspresa), liczebniki (5 produktów), wołacz; marki zostają nieodmienione.\nKiedy używać: nazwa produktu lub kategorii w innym przypadku w szablonie; zgoda liczebnika: 2 nowe kolory, 5 produktów; wołacz w e-mailu: Pani Anno; masowa odmiana listy fraz do szablonów.\nWejście: fraza nominalna albo plik fraz. Wyjście: formy tekstowo albo JSON.\nWywołanie (przykład): odmiana \"ekspres do kawy\"; odmiana \"nowa kolekcja jesienna\" -p dop; odmiana \"zadowolony klient\" --liczby 1,2,5,22; odmiana \"Anna\" -p wol\nTest działania: `odmiana \"darmowa dostawa\" -p dop | grep -q \"darmowej dostawy\"` — wynik weryfikacji 2026-10-01: działa.\nZależności: Morfeusz 2 (SGJP), wordfreq.\nWersja: 1.0 (warsztat-copy 2026-10-01).\nPełna instrukcja: skill „copy-slowo” — /danaco/programy/katalog/skille/copy-slowo/SKILL.md.",
