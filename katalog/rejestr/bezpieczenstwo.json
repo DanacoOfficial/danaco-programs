@@ -426,7 +426,7 @@
       "proba": "mitmweb --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "mitmproxy",
+      "skill": "mitmweb",
       "wersja": "12.2.3",
       "krotki_opis": "Pokazuje przechwycony ruch HTTP(S) w interfejsie przeglądarkowym na 127.0.0.1.",
       "opis_szczegolowy": "Do czego: mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.\nKiedy używać: interaktywny podgląd ruchu HTTP w przeglądarce; pokazanie użytkownikowi zapytań aplikacji do API; diagnoza zapytań frontendu przez odwrotne proxy.\nKiedy nie używać: Praca w skrypcie bez człowieka: mitmdump.\nWywołanie (przykład): mitmweb --mode reverse:http://127.0.0.1:3000 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser\nTest działania: `mitmweb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Interfejs na 127.0.0.1:8081 — dostęp z zewnątrz tylko tunelem SSH.\n- Ma token dostępu do interfejsu — nie udostępniaj adresu z tokenem.\nPowiązane programy: mitmproxy, mitmdump.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco/programy/katalog/skille/mitmproxy/SKILL.md."
