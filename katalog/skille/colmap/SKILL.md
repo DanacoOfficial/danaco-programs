@@ -219,6 +219,221 @@ Wszystkie pułapki wraz z planem sesji zdjęciowej: `references/sesja-zdjeciowa-
 ogniskową i model aparatu z EXIF zdjęć przed doborem `--ImageReader.camera_model`. Szczegóły i kontrole
 między etapami: `references/lancuch-openmvs.md`.
 
+## Słownik pojęć
+
+Te pojęcia pojawiają się w logach, w wynikach `colmap model_analyzer` i w zleceniach.
+
+- **Structure-from-Motion (SfM):** metoda odtwarzania położeń kamer i punktów 3D wyłącznie ze
+  zdjęć, bez znajomości położenia aparatu w chwili zdjęcia.
+- **Cecha SIFT:** wyróżniający się punkt zdjęcia, który program rozpoznaje na innych zdjęciach.
+  Liczbę wykrytych cech wypisuje `colmap feature_extractor` jako `Features: N`.
+- **Dopasowanie:** ustalenie, które cechy z jednego zdjęcia odpowiadają cechom z drugiego.
+  Wykonują je `colmap exhaustive_matcher` i `colmap sequential_matcher`.
+- **Para początkowa:** dwa zdjęcia, od których `colmap mapper` zaczyna rekonstrukcję. Komunikat
+  `No good initial image pair found` oznacza, że żadna para nie ma dość mocnych dopasowań.
+- **Zarejestrowany obraz:** zdjęcie, któremu program umiał przypisać położenie kamery. Wartość
+  `Registered images` porównuj z liczbą zdjęć wejściowych.
+- **Rzadka chmura punktów:** zbiór punktów 3D znalezionych w trakcie rekonstrukcji. Nie jest
+  powierzchnią i nie ma tekstury.
+- **Ślad punktu:** liczba zdjęć, na których widoczny jest dany punkt 3D. `Mean track length` to
+  średnia tych liczb; wartość 2,0 jest minimum.
+- **Błąd reprojekcji:** odległość w pikselach między miejscem, gdzie punkt 3D wypada po
+  odtworzeniu na zdjęciu, a miejscem, gdzie wykryto go naprawdę. Mniej znaczy lepiej.
+- **Model kamery:** opis własności optycznych aparatu, np. `SIMPLE_RADIAL` albo `PINHOLE`.
+  Domyślnie program rozpoznaje go z EXIF.
+- **Dystorsja:** zniekształcenie obrazu przez obiektyw. `colmap image_undistorter` usuwa je według
+  modelu kamery wyliczonego w rekonstrukcji.
+- **Skala:** relacja jednostek chmury do wymiarów rzeczywistych. W wyniku SfM jest nieznana.
+- **Faza rzadka i gęsta:** rzadka daje kamery i rzadkie punkty (to robi `colmap`), gęsta daje
+  gęstą chmurę, siatkę i teksturę (to robi OpenMVS).
+
+## Struktura katalogu roboczego
+
+Po potoku ręcznym z przepisów w katalogu roboczym `praca` powstają:
+
+| Ścieżka | Zawartość | Kto tworzy |
+|---|---|---|
+| `praca/db.db` | baza z cechami i dopasowaniami | `colmap feature_extractor`, uzupełnia matcher |
+| `praca/sparse/0/` | pierwszy (zwykle najlepszy) model | `colmap mapper` |
+| `praca/sparse/1/` i dalsze | kolejne modele, gdy zdjęcia nie połączyły się w jeden | `colmap mapper` |
+| `praca/undistorted/` | zdjęcia bez dystorsji i dane dla OpenMVS | `colmap image_undistorter` |
+
+Wewnątrz modelu `praca/sparse/0/` program 3.12.6 zapisuje pliki:
+
+- `cameras.bin`: parametry kamer,
+- `images.bin`: położenia kamer dla zarejestrowanych obrazów,
+- `points3D.bin`: punkty 3D wraz ze śladami,
+- `frames.bin` i `rigs.bin`: opis układu kamer w modelu,
+- `points.ply`: chmura punktów w formacie PLY,
+- `project.ini`: ustawienia projektu.
+
+Eksport tekstowy (`--output_type TXT`) tworzy w podanym katalogu pliki czytelne dla człowieka, m.in.
+`cameras.txt`. Wygodny, gdy własny skrypt ma odczytać kamery bez bibliotek COLMAP.
+
+Zasady porządku:
+
+1. Katalog roboczy jest jeden na jedną serię zdjęć. Nowa seria dostaje nowy katalog.
+2. Baza `db.db` zapamiętuje nazwy plików zdjęć, więc nie zmieniaj ich po ekstrakcji.
+3. Zdjęć nie kopiuj do katalogu roboczego. Podawaj ścieżkę do katalogu zdjęć.
+4. Katalog roboczy leży w katalogu projektu albo w `$TMPDIR`, nigdy w `/danaco/programy`.
+5. Wynik, który ma przetrwać, kopiuj do katalogu projektu; pliki w `$TMPDIR` znikają po dwóch
+   dniach.
+
+## Scenariusze zleceń
+
+### A. Czy seria zdjęć nadaje się do fotogrametrii
+
+Cel: odpowiedzieć szybko i tanio, zanim ruszy kosztowna rekonstrukcja.
+
+1. Wybierz kilka pierwszych zdjęć serii do osobnego katalogu próbki.
+2. Wykonaj na nich samą ekstrakcję cech `colmap feature_extractor` z `--SiftExtraction.use_gpu 0`.
+3. Odczytaj z logu `Features: N` dla każdego zdjęcia. Kilkaset cech przy gładkim obiekcie to
+   ostrzeżenie, bo pomiar z gładkim modelem (400 do 700 cech na obraz) zakończył się
+   niepowodzeniem.
+4. Jeżeli cech jest dużo, uruchom pełny potok na całej serii z `--quality low`.
+5. Oceń wynik według progów z sekcji „Jak czytać wynik” i zdecyduj: przyjąć, dołożyć ujęcia albo
+   odrzucić serię.
+
+Odpowiedź dla zamawiającego zawiera liczbę zdjęć, liczbę zarejestrowanych obrazów, błąd
+reprojekcji i zalecenie, co poprawić w sesji.
+
+### B. Rzadki model z serii zdjęć
+
+Cel: położenia kamer i rzadka chmura.
+
+1. Sprawdź listę kontrolną przed uruchomieniem (niżej).
+2. Dla serii do kilkudziesięciu zdjęć użyj `colmap automatic_reconstructor` z `--use_gpu 0`,
+   `--dense 0`, `--quality low`.
+3. Dla dłuższej serii albo gdy potrzebujesz kontroli użyj potoku ręcznego, np.
+   `scripts/rekonstrukcja-sparse.sh zdjecia praca exhaustive` albo `sequential`.
+4. Oceń wynik `colmap model_analyzer`. Gdy progi są spełnione, powtórz z `--quality medium`, jeśli
+   zamawiający potrzebuje wyższej dokładności.
+5. Wyeksportuj chmurę do PLY i obejrzyj ją w `f3d`.
+
+### C. Dane pod gęstą rekonstrukcję w OpenMVS
+
+Cel: model i obrazy gotowe do `InterfaceCOLMAP`.
+
+1. Wykonaj scenariusz B i wybierz model z największą liczbą zarejestrowanych obrazów.
+2. Uruchom `colmap image_undistorter` z `--input_path` wskazującym ten model.
+3. Przekaż katalog wyjściowy do `InterfaceCOLMAP` zgodnie z `references/lancuch-openmvs.md`.
+
+Nie przekazuj dalej modelu, który nie spełnia progów. Gęsta rekonstrukcja nie naprawi złych
+położeń kamer, tylko je powiększy.
+
+### D. Eksport do własnej obróbki
+
+Cel: dane kamer i punktów poza formatem binarnym `colmap`.
+
+1. Dla chmury punktów użyj `colmap model_converter ... --output_type PLY`.
+2. Dla kamer, obrazów i punktów w plikach tekstowych użyj `--output_type TXT` z katalogiem jako
+   ścieżką wyjściową.
+3. Inne formaty wyjściowe sprawdź w pomocy programu, zanim je zadeklarujesz.
+
+### E. Powtórna próba po porażce
+
+Cel: nie powtarzać tego samego, tylko zmienić wejście.
+
+1. Odczytaj komunikat końcowy `colmap mapper` i wynik `colmap model_analyzer`.
+2. Znajdź objaw w `references/sesja-zdjeciowa-i-pulapki.md`.
+3. Zmień wejście (ujęcia, faktura, wysokości aparatu) albo opcje wskazane w objawie.
+4. Załóż nowy katalog roboczy; nie nadpisuj bazy poprzedniej próby.
+5. Opisz w raporcie, co zmieniono i jaki był efekt.
+
+## Lista kontrolna przed uruchomieniem
+
+- [ ] Katalog zdjęć istnieje i zawiera tylko zdjęcia serii.
+- [ ] Zdjęcia pochodzą z jednej sceny lub jednego obiektu.
+- [ ] Wiadomo, czy wszystkie zdjęcia pochodzą z jednego aparatu i jednej ogniskowej.
+- [ ] Kolejność nazw plików odpowiada kolejności fotografowania, jeśli użyjesz
+      `colmap sequential_matcher`.
+- [ ] Katalog roboczy jest nowy i leży poza szafką programów.
+- [ ] Polecenie ma `--use_gpu 0` albo odpowiedniki dla etapów, a `automatic_reconstructor` ma
+      `--dense 0`.
+- [ ] Polecenie jest poprzedzone `nice -n 19 ionice -c3` i `timeout 900`.
+- [ ] Żaden inny proces `colmap` nie działa.
+- [ ] Przy pierwszej próbie wybrano `--quality low`.
+
+## Lista kontrolna po rekonstrukcji
+
+- [ ] `colmap model_analyzer` uruchomiony na modelu `0`, a przy wielu modelach na każdym.
+- [ ] Zarejestrowanych obrazów jest co najmniej 90% wejścia w jednym modelu.
+- [ ] Średnia długość śladu wynosi co najmniej 4 do 5.
+- [ ] Błąd reprojekcji jest poniżej 1 px i został odczytany razem z liczbą obrazów.
+- [ ] Pliki `cameras.bin`, `images.bin` i `points3D.bin` nie są puste.
+- [ ] Chmura wyeksportowana do PLY została obejrzana i odwzorowuje kształt obiektu.
+- [ ] Zapisano, że skala jest nieznana, jeśli nie było obiektu odniesienia ani GPS z EXIF.
+- [ ] Wynik skopiowano do katalogu projektu.
+
+## Wzór raportu z rekonstrukcji
+
+Raport dla zamawiającego jest krótki i liczbowy. Pola:
+
+| Pole | Treść |
+|---|---|
+| Seria | nazwa lub katalog serii zdjęć |
+| Zdjęć wejściowych | liczba plików w katalogu zdjęć |
+| Opcje | potok (automatyczny lub ręczny), `--quality`, dopasowywacz, model kamery |
+| Czas | czas rzeczywisty uruchomienia |
+| Modele | liczba katalogów w `sparse/` i ich wielkość |
+| Najlepszy model | zarejestrowane obrazy, punkty, średnia długość śladu, błąd reprojekcji |
+| Ocena | spełnia progi albo nie, z uzasadnieniem liczbą |
+| Skala | umowna albo ustalona z obiektu odniesienia |
+| Zalecenie | dołożyć ujęcia, przejść do OpenMVS albo odrzucić serię |
+
+Raport nie zawiera ocen, których nie potwierdza `colmap model_analyzer`. Gdy rekonstrukcja się
+nie udała, napisz to wprost i podaj komunikat programu.
+
+## Rozstrzyganie niejasności w zleceniu
+
+- Zlecenie „zrób model 3D ze zdjęć” obejmuje etap rzadki w `colmap`, a gęsty w OpenMVS. Jeśli
+  zamawiający oczekuje teksturowanej siatki, plan zawiera oba programy.
+- Zlecenie „zmierz obiekt” wymaga obiektu odniesienia w kadrze albo GPS z EXIF. Bez nich zgłoś, że
+  wymiary nie są możliwe do podania.
+- Zlecenie „popraw rekonstrukcję” zaczyna się od analizy zdjęć wejściowych, nie od zmiany
+  parametrów.
+- Zlecenie bez zdjęć, tylko z opisem obiektu, nie jest zleceniem dla `colmap`; wskaż `blender` albo
+  `freecadcmd`.
+- Zlecenie z jednym zdjęciem nie ma zastosowania: SfM potrzebuje wielu ujęć z różnych punktów.
+
+## Szybkie odpowiedzi na typowe pytania
+
+**Ile zdjęć wystarczy?**
+Liczba sama nie rozstrzyga. Pomiar: 24 zdjęcia z jednej wysokości dały dwa rozłączne modele po 19 i
+23 obrazy, a 48 zdjęć z dwóch wysokości dało jeden model z 47 obrazami. Ważniejsze od liczby są
+dwie wysokości aparatu i nakładanie kadrów 60 do 80%.
+
+**Jak długo to potrwa?**
+Pomiary na serwerze: 58 s dla 24 zdjęć i 131 s dla 48 zdjęć (800×600). Podwojenie liczby zdjęć
+wydłuża całość około 2,3 razy przy `colmap exhaustive_matcher`. Na tej podstawie zaplanuj
+`timeout`, a dla dużych serii przełącz się na `colmap sequential_matcher`.
+
+**Czy można liczyć na GPU?**
+Nie. Build jest bez CUDA, więc zawsze `--use_gpu 0` i `--dense 0`.
+
+**Dlaczego program zakończył się kodem 0, a modelu nie ma?**
+`colmap` nie zawsze zwraca błąd przy pustym lub szczątkowym wyniku. Zawsze uruchom
+`colmap model_analyzer` i sprawdź pliki w `sparse/0`.
+
+**Czy wynik ma wymiary rzeczywiste?**
+Nie. Bez obiektu odniesienia o znanym rozmiarze albo GPS w EXIF jednostki są umowne.
+
+**Czy mogę dopisać opcję znalezioną w internecie?**
+Nie bez sprawdzenia. Nazwy opcji różnią się między wersjami, a `--FeatureMatching.use_gpu` w wersji
+3.12.6 jest odrzucane. Sprawdź opcję w pomocy programu albo w
+`references/opcje-wiersza-polecen.md`.
+
+**Co zrobić z gładkim obiektem?**
+Fotografuj go na teksturowanym tle albo oznacz powierzchnię punktami odniesienia. Parametry
+programu nie zastąpią faktury.
+
+**Czym obejrzeć wynik?**
+Wyeksportuj PLY poleceniem `colmap model_converter` i otwórz w `f3d` albo `blender`.
+
+**Co dalej, gdy potrzebna jest siatka z teksturą?**
+OpenMVS: `InterfaceCOLMAP`, `DensifyPointCloud`, `ReconstructMesh`, `RefineMesh`, `TextureMesh`.
+Kolejność i kontrole: `references/lancuch-openmvs.md`.
+
 ## Pliki paczki
 
 - `references/opcje-wiersza-polecen.md`: sięgnij po nią, gdy układasz wywołanie i potrzebujesz dokładnej
