@@ -1992,7 +1992,7 @@
       "proba": "copy-ton --tekst \"Świetna kawa, polecam!\" --bez-tonu --json >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "copy-redakcja",
+      "skill": "copy-ton",
       "wersja": "1.0 (2026-10-01); modele HerBERT, bardsai, RoBERTa",
       "krotki_opis": "Ton, sentyment i emocje tekstu PL/EN lokalnie (HerBERT, bardsai, RoBERTa) oraz profil tonu marki.",
       "opis_szczegolowy": "Do czego: Ton, sentyment i emocje tekstu PL/EN lokalnie: modele HerBERT i bardsai (PL), RoBERTa i GoEmotions (EN), słownik plWordNet-emo (emocje i wartości słów) oraz profil 10 tonów marki na osadzeniach MMLW.\nKiedy używać: czy tekst brzmi przyjaźnie, luksusowo, urzędowo czy pilnie; sentyment i emocje opinii albo tekstu reklamowego; porównanie tonu wariantów nagłówka; które słowa niosą emocję tekstu.\nWywołanie (przykład): copy-ton opis.txt --cel przyjazny-swobodny; copy-ton warianty.txt --warianty; copy-ton --tekst \"Tylko dziś -50%!\" --json\nTest działania: `copy-ton --tekst \"Świetna kawa, polecam!\" --bez-tonu --json >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: transformers, sentence-transformers, spaCy pl_core_news_lg, MMLW.\nWersja: 1.0 (2026-10-01); modele HerBERT, bardsai, RoBERTa.\nPełna instrukcja: skill „copy-redakcja” — /danaco/programy/katalog/skille/copy-redakcja/SKILL.md.",
