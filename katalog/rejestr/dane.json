@@ -2333,7 +2333,7 @@
       "proba": "echo abc | tee /dev/null | grep -qx abc",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-tekst-strumienie",
+      "skill": "tee",
       "krotki_opis": "Kopiuje strumień jednocześnie dalej w potoku i do pliku, nadpisując albo dopisując (-a).",
       "opis_szczegolowy": "Do czego: tee (uutils coreutils 0.10): kopiuje strumień jednocześnie dalej w potoku i do pliku; -a dopisuje zamiast nadpisywać - zapis logu polecenia z równoczesnym podglądem na ekranie.\nKiedy używać: zapisz wynik polecenia do logu i pokaż go naraz; dopisz wynik do istniejącego pliku (-a); rozgałęzienie potoku do pliku pośredniego.\nKiedy nie używać: Do samego zapisu wyniku do pliku wystarczy przekierowanie `>`; do zapisu całej sesji terminala — `script`.\nWywołanie (przykład): npm run build 2>&1 | tee -a logi/build.log\nTest działania: `echo abc | tee /dev/null | grep -qx abc` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `printf 'x' | tee -a te.txt` i potem `printf 'y' | tee te.txt` → w pliku zostało tylko „y” (nadpisanie bez -a).\nPułapki:\n- Bez `-a` nadpisuje plik przy każdym uruchomieniu — log z kilku przebiegów wymaga `-a`.\n- Przechwytuje tylko stdout; błędy kompilatora trafią do pliku dopiero z `2>&1` przed `| tee`.\n- Kod wyjścia potoku to kod tee, nie polecenia — w skryptach ustaw `set -o pipefail`, by błąd polecenia nie zginął.\nPowiązane programy: tail, grep.\nPełna instrukcja: skill „narzedzia-tekst-strumienie” — /danaco/programy/katalog/skille/narzedzia-tekst-strumienie/SKILL.md."
     },
