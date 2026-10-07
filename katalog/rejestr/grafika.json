@@ -1235,7 +1235,7 @@
       "proba": "qr-marka --help >/dev/null",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "generatory-grafiki-web-marketingowej",
+      "skill": "qr-marka",
       "kiedy_NIE_uzywac": "Zwykly czarno-bialy QR - qrencode.",
       "wersja": "1.9.2",
       "krotki_opis": "Tworzy kod QR w stylu marki: kształt modułów i narożników, kolory, gradient, logo w środku.",
