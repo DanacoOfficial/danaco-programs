@@ -1603,7 +1603,7 @@
       "proba": "photon -h 2>&1 | grep -q geocoding",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "geografia-osm",
+      "skill": "photon",
       "kiedy_NIE_uzywac": "Nie uruchamiać na stałe na serwerze - instancja per projekt.",
       "wersja": "1.3.0",
       "krotki_opis": "Zamienia adresy na współrzędne i odwrotnie na danych OpenStreetMap, z tolerancją literówek.",
