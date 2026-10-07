@@ -1,0 +1,18 @@
+skill: benchstat
+danaco-id: danaco-id-0641
+goos: linux
+goarch: amd64
+pkg: przyklad/domena
+cpu: probka
+BenchmarkSuma-8   	 1000000	       902 ns/op
+BenchmarkSuma-8   	 1000000	       899 ns/op
+BenchmarkSuma-8   	 1000000	       905 ns/op
+BenchmarkSuma-8   	 1000000	       897 ns/op
+BenchmarkSuma-8   	 1000000	       901 ns/op
+BenchmarkSuma-8   	 1000000	       903 ns/op
+BenchmarkSuma-8   	 1000000	       898 ns/op
+BenchmarkSuma-8   	 1000000	       904 ns/op
+BenchmarkSuma-8   	 1000000	       900 ns/op
+BenchmarkSuma-8   	 1000000	       906 ns/op
+PASS
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill benchstat · danaco-id-0641 · plik assets/po.txt

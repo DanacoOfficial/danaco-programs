@@ -293,7 +293,7 @@
       "proba": "benchstat -h >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-02",
-      "skill": "go-duze-repo",
+      "skill": "benchstat",
       "wersja": "golang.org/x/perf v0.0.0-20260929162123-406019bb8b68",
       "krotki_opis": "Porownuje wyniki go test -bench z dwoch przebiegow i podaje p-wartosc oraz przedzial.",
       "opis_szczegolowy": "Do czego: statystyczne porownanie benchmarkow Go. Jeden pomiar nie wystarcza — benchstat bierze wiele powtorzen (count), liczy mediane i przedzial oraz p-wartosc, czy roznica miedzy 'przed' i 'po' jest istotna.\nKiedy uzywac: ocena, czy zmiana realnie przyspieszyla lub spowolnila kod; raport wydajnosci.\nKiedy nie: pojedynczy, niestabilny pomiar; profilowanie (uzyj pprof).\nWywolanie: `go test -bench=. -count=10 ./pkg > przed.txt`; po zmianie to samo do `po.txt`; `benchstat przed.txt po.txt`.\nTest dzialania: `benchstat -h` konczy sie kodem 0.\nPulapki: maszyna pod obciazeniem zafalszuje wynik; ustal staly count; porownuj te same benchmarki.\nSkill: go-duze-repo. Powiazane: pprof, go (go test -bench)."
