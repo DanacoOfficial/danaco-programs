@@ -1,476 +1,475 @@
 ---
 name: lilypond
-description: "GNU LilyPond 2.24.4 na serwerze Danaco: skład nut z tekstu .ly do PDF, SVG, PNG i MIDI (tekst pod nutami, akordy, tabulatura, transpozycja, śpiewniki A5), konwersje MusicXML, ABC i MIDI (musicxml2ly, abc2ly, midi2ly), aktualizacja składni (convert-ly), nuty w HTML i LaTeX (lilypond-book), praca wsadowa z -djob-count. Zawiera naprawę 10-sekundowego startu (FONTCONFIG_FILE) i bezpieczne składanie obcych plików w bwrap. Sięgaj, gdy pada: nuty, partytura, zapis nutowy, śpiewnik, LilyPond, .ly, MusicXML do PDF, nuty z MIDI."
+description: "lilypond składa nuty z zapisu tekstowego .ly do PDF, SVG, PNG i MIDI bez okna (GNU LilyPond 2.24.4): partytury, śpiewniki z tekstem pod nutami, akordami i tabulaturą, transpozycja, praca wsadowa z -djob-count, konwersje z MusicXML, MIDI i ABC (musicxml2ly, midi2ly, abc2ly), aktualizacja składni convert-ly, nuty w HTML i LaTeX (lilypond-book). Sięgaj po ten skill przy zleceniach: nuty do druku, partytura PDF i MIDI z pliku .ly, śpiewnik, zapis nutowy, MusicXML do PDF, wersjonowalne partytury w gicie. Plik .ly wykonuje kod, więc obcych plików nie składa się poza piaskownicą. Edycję z podglądem daje musescore, odsłuch MIDI fluidsynth."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program LilyPond: GPL-3.0-or-later; czcionki nutowe Emmentaler: OFL-1.1; dokumentacja: GFDL-1.3+"
+compatibility: "danaco-nexus: uruchamianie po nazwie lilypond; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0507
+  program: lilypond
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "2.24.4"
 ---
 
-# LilyPond 2.24 — skład nut z tekstu na serwerze Danaco
+# lilypond — skład nut z tekstu do PDF, SVG, PNG i MIDI
 
-LilyPond zamienia plik tekstowy `.ly` (nuty, rytm, tekst pod nutami, akordy, układ strony) na partyturę
-w PDF, SVG albo PNG oraz na MIDI z tego samego źródła. Składa nuty według reguł grawerskich: sam układa
-odstępy, łamie systemy i strony oraz rozwiązuje kolizje. Źródło jest zwykłym tekstem, więc nadaje się
-do gita, diffów i generowania skryptem.
+## 1. Do czego służy i kiedy go użyć
 
-Wszystkie wyniki w tym skillu sprawdzono 29.09.2026 na serwerze Danaco (host `danaco-nexus`) na plikach
-w `$TMPDIR/rozb/ly`.
+`lilypond` zamienia plik tekstowy `.ly` (nuty, rytm, tekst pod nutami, akordy, układ strony) na partyturę w PDF, SVG albo PNG
+oraz na MIDI z tego samego źródła. Składa nuty według reguł grawerskich: sam układa odstępy, łamie systemy i strony
+oraz rozwiązuje kolizje. Źródło jest zwykłym tekstem, więc nadaje się do gita, porównań i generowania skryptem.
 
-## Do czego służy i kiedy sięgać
+Użyj `lilypond`, gdy zlecenie brzmi:
 
-- nuty do druku albo PDF dla klienta: śpiewnik, materiały edukacyjne, aranżacje, partie instrumentów;
+- nuty do druku lub PDF dla klienta: śpiewnik, materiały edukacyjne, aranżacje, partie instrumentów;
 - partytura i MIDI z jednego źródła (`\layout` i `\midi` w tym samym `\score`);
-- wiele partytur generowanych skryptem z danych, np. szablon plus tytuły i teksty;
+- wiele partytur generowanych skryptem z danych;
 - zamiana MusicXML, ABC i MIDI na nuty (`musicxml2ly`, `abc2ly`, `midi2ly`);
 - fragmenty nut w dokumentach HTML i LaTeX (`lilypond-book`);
 - transpozycja, akordy, tabulatura gitarowa i tekst pod nutami w jednym pliku.
 
-### Kiedy nie używać i czym zastąpić
+## 2. Kiedy inny program
 
-| Potrzeba | Narzędzie na serwerze | Różnica wobec LilyPonda |
-|---|---|---|
-| edycja nut z podglądem, import i eksport MusicXML w edytorze | `musescore` | edytor WYSIWYG, zapis binarny `.mscz`; LilyPond to wsadowy skład z tekstu |
-| sam dźwięk z MIDI | `fluidsynth` | syntezator SoundFont, nie rysuje nut (przepis 14) |
-| analiza i generowanie muzyki w Pythonie | `music21` w środowisku `python-dzwiek` | model muzyki w kodzie; do druku eksportuje MusicXML, który `musicxml2ly` zamienia na `.ly` |
-| muzyka generowana przez AI | `ace-step`, `acestep-cpp` | nagranie audio, bez zapisu nutowego |
-| diagram albo grafika, nie nuty | `mermaid`, `inkscape` | — |
+| Potrzeba | Program |
+|---|---|
+| edycja nut z podglądem, import i eksport MusicXML w edytorze | `musescore` |
+| sam dźwięk z MIDI bankiem brzmień | `fluidsynth` |
+| analiza i generowanie muzyki w Pythonie | `music21` w środowisku `python-dzwiek` |
+| muzyka generowana przez AI | `ace-step`, `acestep-cpp` |
+| diagram albo grafika, nie nuty | `mermaid`, `inkscape` |
 
-## Instalacja i ścieżki na serwerze
+## 3. Instalacja, ścieżki i wersje
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/lilypond` → `/usr/bin/lilypond` (pakiety Debiana `lilypond`, `lilypond-data`, `lilypond-fonts` 2.24.4-6) |
-| Wersja | `lilypond --version` → `GNU LilyPond 2.24.4 (running Guile 3.0)`; Guile 3.0.11, Ghostscript 10.06.0 |
-| Narzędzia towarzyszące (`/usr/bin`) | `convert-ly`, `musicxml2ly`, `midi2ly`, `abc2ly`, `etf2ly`, `lilypond-book`, `lilymidi`, `lilysong`, `lilypond-invoke-editor` |
-| Dane programu | `/usr/share/lilypond/2.24.4/` (`ly/` z plikami startowymi, `scm/`, `fonts/`, `ps/`, `python/`) |
-| SoundFont do odsłuchu | `/usr/share/sounds/sf2/FluidR3_GM.sf2` (148 MB), `FluidR3_GS.sf2` |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`: status „dziala”, zweryfikowano 2026-09-29. Wpis wspomina „ok. 8 s i komunikaty fontconfig”; przyczynę i naprawę opisuje sekcja niżej |
+| polecenie | `/danaco/programy/bin/lilypond` (nakładka) wywołuje `/usr/bin/lilypond` |
+| wersja | GNU LilyPond 2.24.4 (Guile 3.0), pakiety Debiana `lilypond`, `lilypond-data`, `lilypond-fonts` |
+| narzędzia towarzyszące | `convert-ly`, `musicxml2ly`, `midi2ly`, `abc2ly`, `etf2ly`, `lilypond-book`, `lilymidi`, `lilysong` w `/usr/bin` |
+| dane programu | `/usr/share/lilypond/2.24.4/` |
+| bank brzmień | `/usr/share/sounds/sf2/FluidR3_GM.sf2` |
 
-### Najważniejsza poprawka: 10 s → 1 s (fontconfig)
+Nakładka ustawia pamięć czcionek konta (`FONTCONFIG_FILE`), dzięki czemu start trwa około 1 s i nie ma komunikatów
+`Fontconfig error`. Szczegóły i wcześniejsza diagnoza: `references/srodowisko-i-bezpieczenstwo.md`.
 
-LilyPond przy starcie **sam ustawia `XDG_CACHE_HOME` na `/usr/share/lilypond/2.24.4`**. Pokazuje to
-`lilypond --loglevel=DEBUG`: „Setting XDG_CACHE_HOME to '/usr/share/lilypond/2.24.4'”. Zakłada, że
-w katalogu danych leży gotowa pamięć czcionek, ale w pakiecie Debiana jej nie ma. Pozostałe katalogi
-pamięci też nie przyjmują zapisu: `/var/cache/fontconfig` należy do roota, a `~/.fontconfig` nie powstanie,
-bo `~` jest zamknięty. Skutek: przy każdym uruchomieniu fontconfig skanuje wszystkie czcionki od nowa.
-W próbie zajęło to **10,3 s i wypisało 449 bloków `Fontconfig error: No writable cache directories`**.
+## 4. Procedura: od pliku .ly do PDF dla klienta
 
-Naprawa bez uprawnień roota: własny plik konfiguracyjny fontconfig ze wskazaną zapisywalną pamięcią.
+1. Pierwsza linia pliku to `\version "2.24.4"`. Starsze pliki najpierw przepuść przez `convert-ly -e`.
+2. Plik pochodzi z zaufanego źródła albo jest składany w piaskownicy (`.ly` wykonuje kod Scheme).
+3. Utwórz katalog wyniku: `mkdir -p nuty/pdf`. Katalog z `-o` musi istnieć.
+4. Złóż: `lilypond -s -dno-point-and-click -o nuty/pdf/utwor utwor.ly` i sprawdź kod wyjścia.
+5. W `\header` ustaw `tagline = ##f`, jeśli stopka programu ma zniknąć.
+6. Sprawdź PDF: `sh $SKILL_DIR/scripts/kontrola-pdf.sh nuty/pdf/utwor.pdf`.
+7. Dla MIDI sprawdź, że w `\score` jest blok `\midi { }`, i odsłuchaj wynik (`fluidsynth`).
+8. W raporcie podaj plik wynikowy, liczbę stron, kod wyjścia i uwagi o ostrzeżeniach.
 
-```bash
-mkdir -p /danaco/cache/konta/$USER/lilypond
-cat > /danaco/cache/konta/$USER/lilypond/fonts.conf <<EOF
-<?xml version="1.0"?>
-<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-<fontconfig>
-  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
-  <cachedir>${XDG_CACHE_HOME:-/danaco/cache/konta/$USER/xdg}/fontconfig</cachedir>
-</fontconfig>
-EOF
-export FONTCONFIG_FILE=/danaco/cache/konta/$USER/lilypond/fonts.conf
+## 5. Przepisy
+
+Przepisy używają plików z `assets/` i tworzą wyniki w katalogu przepisu. Wartości oczekiwane pochodzą z prób na serwerze
+z 29 września 2026 (LilyPond 2.24.4).
+
+**Przepis 1. Wersja programu**
+
+```bash przepis
+lilypond --version
+# oczekiwane: GNU LilyPond 2.24.4
 ```
 
-Wynik:
+**Przepis 2. Pierwszy skład: PDF i MIDI z jednego pliku**
 
-- zero komunikatów fontconfig;
-- pierwszy przebieg 1,00 s, bo pamięć konta w `xdg/fontconfig` już istniała (z pustym katalogiem
-  pamięci pierwszy przebieg trwał 6,1 s);
-- kolejne przebiegi: `hyperfine` 1,03 s ± 0,18 s.
-
-Zmienną ustawiaj w skrypcie projektu albo przed poleceniem. Trwałe ustawienie dla wszystkich kont to
-nakładka `/danaco/programy/bin/lilypond` albo wpis w plikach środowiska serwera, co należy do właściciela
-serwera. We wszystkich przykładach niżej `FONTCONFIG_FILE` jest już ustawione.
-
-## Pliki tymczasowe, pamięć podręczna i wyniki
-
-- **Pośrednie pliki składu:** `$TMPDIR/lilypond-tmp-NNN` (PostScript), `$TMPDIR/gs_XXXX` (Ghostscript) oraz
-  `./lilypond-tmp-NNN.pdf` w katalogu wyniku, zamieniany na docelową nazwę. Sprawdzone przez strace;
-  po udanym składzie wszystko jest usuwane. **`TMPDIR` musi być zapisywalny**, co ma znaczenie w piaskownicy
-  (przepis 15). Ustaw `export TMPDIR=/danaco/cache/konta/$USER/tmp`.
-- **Pamięć czcionek:** `$XDG_CACHE_HOME/fontconfig` przez `FONTCONFIG_FILE` (sekcja wyżej).
-- **Guile nie buduje pamięci podręcznej:** LilyPond ustawia `GUILE_AUTO_COMPILE=0` (log DEBUG).
-- **Wyniki** zapisuj w katalogu projektu (np. `nuty/pdf/`). Katalog z `-o` musi istnieć (sekcja „Typowe
-  błędy”). Nigdy nie zapisuj ich w `~`.
-
-## Bezpieczeństwo: plik `.ly` to program
-
-Plik `.ly` może wykonać dowolny kod Scheme, także polecenia systemowe. Próba z linią
-`#(system "echo KOD_WYKONANY > wykonano.txt")` utworzyła plik. **Tryb bezpieczny usunięto**:
-`lilypond -dsafe` kończy się błędem „fatal error: Due to security vulnerabilities deemed unfixable by
-the developers, LilyPond's safe mode was removed in version 2.23.12” (kod 1). Opcja `-j`/`--jail`
-wymaga roota (chroot). **Obcych plików `.ly`, np. od klienta albo z internetu, nie składaj bez
-piaskownicy** (przepis 15).
-
-## Przegląd opcji
-
-### Wiersz poleceń
-
-| Opcja | Działanie |
-|---|---|
-| `-o PLIK` / `-o KATALOG` | przedrostek wyniku (rozszerzenie dopisuje program) albo istniejący katalog, do którego trafiają pliki z nazwą źródła |
-| `--pdf` (domyślnie), `--svg`, `--png`, `--ps`, `-E/--eps`, `-f pdf,png` | formaty wyjścia |
-| `-d OPCJA[=WARTOŚĆ]`, `-dno-OPCJA` | opcje Scheme (tabela niżej); `-dhelp` wypisuje wszystkie (118 linii) |
-| `-s, --silent` | tylko błędy, równoważne `--loglevel=ERROR`, więc **ukrywa ostrzeżenia** |
-| `-l, --loglevel=NONE/ERROR/WARNING/BASIC/PROGRESS/INFO/DEBUG` | poziom logu (domyślnie INFO) |
-| `-V, --verbose` | log DEBUG, w tym ustawiane zmienne środowiska i wczytywane pliki |
-| `-I KATALOG` | dodatkowy katalog dla `\include` |
-| `-H POLE` | zapis pola `\header` do pliku `NAZWA.POLE` |
-| `-e WYRAŻENIE`, `-i PLIK` | kod Scheme przed składem, własny plik startowy |
-| `-O size/TeX/TeX-GS` | optymalizacja PS i PDF |
-| `-j UŻYTKOWNIK,GRUPA,WIĘZIENIE,KATALOG` | chroot, tylko dla roota |
-
-### Wybrane opcje `-d` (wartości domyślne z `-dhelp`)
-
-| Opcja | Domyślnie | Działanie |
-|---|---|---|
-| `backend` | `'ps` | `'svg` albo `cairo`; `-dbackend=cairo` daje PDF bez Ghostscriptu (przepis 3) |
-| `resolution` | 101 | DPI dla PNG |
-| `png-width`, `png-height`, `anti-alias-factor` | 0, 0, 1 | rozmiar PNG w pikselach, wygładzanie |
-| `crop` | `#f` | dodatkowy plik `.cropped.*` przycięty do nut |
-| `preview` | `#f` | dodatkowy podgląd pierwszego systemu (`.preview.*`) |
-| `point-and-click` | `#t` | linki `textedit://` z **pełną ścieżką źródła** w PDF i SVG (przepis 4) |
-| `paper-size` | `"a4"` | domyślny format, np. `-dpaper-size=\"a5\"` |
-| `job-count` | `#f` | równoległe przetwarzanie wielu plików |
-| `log-file`, `separate-log-files` | `#f` | log do pliku, osobny log na każdy plik |
-| `include-settings` | `#f` | wspólny plik ustawień wczytywany przed każdą partyturą |
-| `embed-source-code` | `#f` | osadzenie źródeł `.ly` w PDF |
-| `warning-as-error` | `#f` | ostrzeżenia jako błędy, przydatne w CI |
-| `midi-extension` | `"midi"` | np. `-dmidi-extension=\"mid\"` |
-| `clip-systems`, `aux-files`, `delete-intermediate-files` | `#f`, `#t`, `#t` | wycinki, pliki pomocnicze dla lilypond-book, sprzątanie |
-| `safe` | — | usunięte w 2.23.12; użycie kończy się błędem |
-
-### Narzędzia towarzyszące
-
-| Polecenie | Działanie | Sprawdzone |
-|---|---|---|
-| `convert-ly plik.ly` / `convert-ly -e plik.ly` | aktualizacja składni ze starszych wersji; bez `-e` wynik idzie na stdout, `-e` zmienia plik i zostawia kopię `plik.ly~` | przepis 9 |
-| `musicxml2ly -o wy.ly we.musicxml` | MusicXML → `.ly` | przepis 10 |
-| `midi2ly -o wy.ly we.midi` | MIDI → `.ly` (kwantyzacja rytmu) | przepis 11 |
-| `abc2ly -o wy.ly we.abc` | notacja ABC → `.ly` | przepis 12 |
-| `lilypond-book --format=html/latex/texinfo --output=KAT dok` | nuty wstawione w dokumenty | przepis 13 |
-| `etf2ly`, `lilymidi`, `lilysong` | Finale ETF, analiza MIDI, odsłuch tekstu | nietestowane |
-
-### Kody wyjścia (sprawdzone)
-
-`0` oznacza skład bez błędów, także z ostrzeżeniami (brak `\version` daje tylko ostrzeżenie). `1` pojawia
-się przy błędzie składni („fatal error: failed files”), przy nieistniejącym katalogu z `-o` („fatal
-error: unable to change directory to”), przy `-dsafe` i przy `-dwarning-as-error` z ostrzeżeniem.
-**Po błędzie składni PDF i tak może powstać** z poprawną częścią utworu, więc zawsze sprawdzaj kod
-wyjścia, a nie obecność pliku.
-
-## Składnia w pigułce
-
-```lilypond
-\version "2.24.4"                      % zawsze pierwsza linia
-\language "deutsch"                    % polskie nazwy: h = H, b = B (domyślnie holenderskie: b = H, bes = B)
-\header { title = "Tytuł" composer = "Autor" tagline = ##f }   % tagline = ##f usuwa stopkę LilyPonda
-\paper { #(set-paper-size "a5") indent = 0 }
-#(set-global-staff-size 18)            % wielkość pięciolinii (domyślnie 20)
-melodia = \relative c'' {              % oktawy względne: kolejna nuta najbliżej poprzedniej
-  \key g \major \time 3/4 \tempo 4 = 100
-  g4 a8( h) c4 | d2. ~ | d4 r d-> \f | g,2. \bar "|."
-}                                       % 4 ćwierćnuta, 8 ósemka, . kropka, ~ łuk, ( ) legato, r pauza
-tekst = \lyricmode { Sło -- wa pio -- sen -- ki }             % -- dzieli sylaby
-\score {
-  << \new Staff \new Voice = "m" \melodia
-     \new Lyrics \lyricsto "m" \tekst >>
-  \layout { }                            % jest \layout → powstaje PDF
-  \midi { }                              % jest \midi → powstaje MIDI
-}
+```bash przepis
+mkdir wynik
+lilypond -o wynik/gama $SKILL_DIR/assets/gama.ly 2>&1
+test -s wynik/gama.pdf && test -s wynik/gama.midi && echo pdf-i-midi
+# oczekiwane: Success: compilation successfully completed
+# oczekiwane: pdf-i-midi
 ```
 
-Wysokości: `c d e f g a h`, krzyżyki `cis`, `fis`, bemole `es`, `as`, `b` (w `deutsch`). Oktawę w górę
-dopisuje `'`, w dół `,`. Równoczesność zapisuje się jako `<< … >>`, akord jako `<c e g>4`. Konteksty to
-m.in. `Staff`, `Voice`, `Lyrics`, `ChordNames` (`\chordmode { c1 a:m g:7 }`), `TabStaff`, `PianoStaff`,
-`StaffGroup` i `DrumStaff`. Sprawdzone: `\language "deutsch"` z `h4 b a as | g1` dał kolejno H, B, A,
-As i G.
+**Przepis 3. Kontrola PDF dla klienta**
 
-## Przepisy krok po kroku
-
-Na początku sesji ustaw środowisko:
-
-```bash
-. /danaco/programy/katalog/sciezki.sh
-export TMPDIR=/danaco/cache/konta/$USER/tmp FONTCONFIG_FILE=/danaco/cache/konta/$USER/lilypond/fonts.conf
+```bash przepis
+mkdir wynik
+lilypond -s -dno-point-and-click -o wynik/czysty $SKILL_DIR/assets/gama.ly
+sh $SKILL_DIR/scripts/kontrola-pdf.sh wynik/czysty.pdf
+# oczekiwane: strony: 1
+# oczekiwane: twórca: LilyPond 2.24.4
+# oczekiwane: linki-textedit: 0
+# oczekiwane: stopka-lilypond: nie
 ```
 
-### 1. Pierwszy skład i pomiar
+**Przepis 4. Domyślny PDF ujawnia ścieżki serwera**
 
-Użyj pliku `proba.ly` z „Wlazł kotek na płotek”: `\relative c''`, metrum 3/4, `\tempo 4 = 100`,
-tekst z `\lyricsto`, bloki `\layout` i `\midi`.
-
-```bash
-/usr/bin/time -f '%e s' lilypond -o kotek proba.ly
+```bash przepis
+mkdir wynik
+lilypond -s -o wynik/domyslny $SKILL_DIR/assets/gama.ly
+sh $SKILL_DIR/scripts/kontrola-pdf.sh wynik/domyslny.pdf 2>&1; echo kod=$?
+# oczekiwane: uwaga: PDF zawiera ścieżki serwera
+# oczekiwane: kod=1
 ```
 
-Log przechodzi przez etapy Parsing, Interpreting music, `MIDI output to 'kotek.midi'`, Fitting music
-on 1 page, `Converting to 'kotek.pdf'` i kończy się `Success: compilation successfully completed`.
-Powstały `kotek.pdf` (58 223 B) i `kotek.midi` (457 B). Z `FONTCONFIG_FILE` całość trwała 1,0 s,
-bez niego 10,3 s.
+Domyślnie PDF ma linki `textedit://` z pełną ścieżką pliku źródłowego. Dla plików dla klienta dodaj `-dno-point-and-click`.
 
-### 2. Kontrola PDF bez przeglądarki
+**Przepis 5. Linki point-and-click: z opcją i bez**
 
-```bash
-pdfinfo kotek.pdf | grep -E 'Title|Creator|Pages|Page size'
-pdftotext -layout kotek.pdf - | head -3
-pdffonts kotek.pdf
+```bash przepis
+mkdir wynik
+lilypond -s -o wynik/domyslny $SKILL_DIR/assets/gama.ly
+lilypond -s -dno-point-and-click -o wynik/czysty $SKILL_DIR/assets/gama.ly
+test "$(grep -a -c 'textedit://' wynik/domyslny.pdf)" -gt 0 && echo domyslny-ma-linki
+echo czysty=$(grep -a -c 'textedit://' wynik/czysty.pdf || true)
+# oczekiwane: domyslny-ma-linki
+# oczekiwane: czysty=0
 ```
 
-Wynik:
+**Przepis 6. Stopka programu znika po tagline = ##f**
 
-- `pdfinfo`: `Title: Wlazł kotek na płotek`, `Creator: LilyPond 2.24.4`, `Pages: 1`, rozmiar A4.
-- `pdftotext` odczytał tytuł z polskimi znakami.
-- `pdffonts`: osadzone podzbiory C059-Roman i C059-Bold (tekst) oraz Emmentaler-18 i Emmentaler-20
-  (nuty).
-
-### 3. Formaty wyjścia: porównanie
-
-| Polecenie | Czas | Wynik |
-|---|---|---|
-| `lilypond -s -o b proba.ly` | 1,13 s | PDF 58 223 B (PostScript i Ghostscript) |
-| `lilypond -s -dbackend=cairo -o b proba.ly` | 1,02 s | PDF 38 921 B bez Ghostscriptu |
-| `lilypond -s --svg -o b proba.ly` | 1,35 s | SVG 20 580 B |
-| `lilypond -s --png -o b proba.ly` | 1,14 s | PNG 835x1181 (101 dpi, cała strona A4) |
-| `lilypond -s --png -dresolution=300 -o b proba.ly` | 1,05 s | PNG 2480x3508, 72 686 B |
-| `lilypond -s -dcrop --png -o b proba.ly` | 0,89 s | dodatkowy `b.cropped.png` 756x130, do wstawienia w dokument |
-
-Do druku bierz PDF, do stron WWW SVG albo przycięty PNG. Wartość 101 dpi wystarcza tylko do podglądu.
-
-### 4. PDF dla klienta: bez ścieżek serwera i stopki
-
-```bash
-grep -a -c 'textedit://' kotek.pdf
-lilypond -s -dno-point-and-click -o czysty proba.ly && grep -a -c 'textedit://' czysty.pdf
+```bash przepis
+mkdir wynik
+printf '\\version "2.24.4"\n\\header { title = "T" }\n{ c4 d e f }\n' > ze-stopka.ly
+lilypond -s -o wynik/ze-stopka ze-stopka.ly
+lilypond -s -o wynik/gama $SKILL_DIR/assets/gama.ly
+pdftotext wynik/ze-stopka.pdf - | grep -o 'Music engraving by LilyPond'
+echo gama-stopka=$(pdftotext wynik/gama.pdf - | grep -c 'Music engraving' || true)
+# oczekiwane: Music engraving by LilyPond
+# oczekiwane: gama-stopka=0
 ```
 
-Domyślny PDF miał 38 linków w rodzaju `textedit:///danaco/cache/konta/admin/tmp/rozb/ly/proba.ly:4:40:41`,
-które ujawniają ścieżki serwera. Z `-dno-point-and-click` jest ich 0, a plik zmalał z 58 223 B do
-50 156 B. Stopka „Music engraving by LilyPond 2.24.4—www.lilypond.org” na ostatniej stronie znika po
-`tagline = ##f` w `\header`. `-dembed-source-code` robi odwrotnie: dołącza źródło do PDF
-(`pdfdetach -list` pokazał `1: proba.ly`).
+**Przepis 7. Formaty PNG: domyślna i druga rozdzielczość**
 
-### 5. Śpiewnik: akordy, tekst, tabulatura, transpozycja, A5
-
-```lilypond
-\version "2.24.4"
-#(set-global-staff-size 18)
-\paper { #(set-paper-size "a5") indent = 0 }
-\header { title = "Piosenka" subtitle = "wersja z akordami" arranger = "oprac. Danaco" tagline = ##f }
-akordy = \chordmode { c1 g a:m f }
-melodia = \relative c'' { \set Staff.midiInstrument = "flute" e4 d c2 | d4 c b2 | c4 b a2 | a4 g f2 \bar "|." }
-tekst = \lyricmode { Ła -- two, zgrab -- nie, ży -- wo, cie -- pło }
-\score {
-  <<
-    \new ChordNames \transpose c d \akordy
-    \new Staff \new Voice = "m" \transpose c d \melodia
-    \new Lyrics \lyricsto "m" \tekst
-    \new TabStaff \transpose c d \melodia
-  >>
-  \layout { }
-  \midi { \tempo 4 = 90 }
-}
+```bash przepis
+mkdir wynik
+lilypond -s --png -o wynik/domyslny $SKILL_DIR/assets/gama.ly
+lilypond -s --png -dresolution=300 -o wynik/druk $SKILL_DIR/assets/gama.ly
+python3 $SKILL_DIR/scripts/rozmiar-png.py wynik/domyslny.png
+python3 $SKILL_DIR/scripts/rozmiar-png.py wynik/druk.png
+# oczekiwane: 835x1181
+# oczekiwane: 2480x3508
 ```
 
-```bash
-lilypond -s -dno-point-and-click -o spiewnik spiewnik.ly
-lilypond -s -dno-point-and-click --png -dresolution=150 -o spiewnik-podglad spiewnik.ly
+Domyślne 101 dpi wystarcza tylko do podglądu całej strony A4. Do druku użyj PDF albo `-dresolution=300`.
+
+**Przepis 8. SVG i backend cairo**
+
+```bash przepis
+mkdir wynik
+lilypond -s --svg -o wynik/gama $SKILL_DIR/assets/gama.ly
+grep -q '<svg' wynik/gama.svg && echo svg-ok
+lilypond -s -dbackend=cairo -o wynik/cairo $SKILL_DIR/assets/gama.ly
+test -s wynik/cairo.pdf && echo pdf-cairo
+# oczekiwane: svg-ok
+# oczekiwane: pdf-cairo
 ```
 
-Wynik: PDF w formacie A5 (419,53 x 595,28 pt, 51 855 B), MIDI z fletem i podgląd 874x1240 px.
-Pułapka sprawdzona na podglądzie: w pierwszej wersji transpozycję dostała tylko melodia, więc nuty były
-w D-dur, a akordy dalej C, G, Am, F. **`\transpose` trzeba dać każdemu kontekstowi**, także
-`ChordNames`. Po poprawce akordy zaczynają się od D.
+**Przepis 9. Śpiewnik: akordy, tekst, tabulatura, transpozycja**
 
-### 6. Wiele plików naraz
-
-```bash
-mkdir -p pdf
-lilypond -s -djob-count=8 -o pdf utwor*.ly
+```bash przepis
+mkdir wynik
+lilypond -s -dno-point-and-click -o wynik/spiewnik $SKILL_DIR/assets/spiewnik.ly
+test -s wynik/spiewnik.midi && echo spiewnik-midi
+pdftotext wynik/spiewnik.pdf - | grep -o 'Piosenka'
+# oczekiwane: spiewnik-midi
+# oczekiwane: Piosenka
 ```
 
-| Sposób (8 plików) | Czas |
-|---|---|
-| pętla `for f in utwor*.ly; do lilypond …; done` | 7,21 s |
-| jedno wywołanie `lilypond -s -o pdf utwor*.ly` | 2,35 s |
-| `-djob-count=8 -o pdf` | 1,08 s |
+Transpozycję trzeba dać każdemu kontekstowi: melodii, akordom i tabulaturze, jak w `assets/spiewnik.ly`.
 
-Pułapka: `-o j utwor*.ly`, czyli **plik zamiast katalogu, przy wielu wejściach za każdym razem nadpisuje
-ten sam `j.pdf`**. Zostały tylko `j.pdf` i `j.midi`. Przy wielu plikach podawaj istniejący katalog.
+**Przepis 10. Wiele plików naraz z liczbą zadań**
 
-### 7. Błąd składni: gdzie i co
+```bash przepis
+mkdir zrodla pdf
+for n in 1 2 3; do printf '\\version "2.24.4"\n{ c4 d e f }\n' > zrodla/utwor$n.ly; done
+lilypond -s -djob-count=3 -o pdf zrodla/utwor1.ly zrodla/utwor2.ly zrodla/utwor3.ly
+echo pdf=$(find pdf -name '*.pdf' | wc -l)
+# oczekiwane: pdf=3
+```
 
-```bash
+**Przepis 11. Plik zamiast katalogu w -o nadpisuje wynik**
+
+```bash przepis
+mkdir zrodla
+for n in 1 2 3; do printf '\\version "2.24.4"\n{ c4 d e f }\n' > zrodla/utwor$n.ly; done
+lilypond -s -o j zrodla/utwor1.ly zrodla/utwor2.ly zrodla/utwor3.ly
+echo j-pdf=$(find . -maxdepth 1 -name 'j*.pdf' | wc -l)
+# oczekiwane: j-pdf=1
+```
+
+Trzy pliki wejściowe dały jeden `j.pdf`. Przy wielu plikach podawaj istniejący katalog.
+
+**Przepis 12. Skrypt do składania katalogu**
+
+```bash przepis
+mkdir zrodla
+for n in 1 2 3; do printf '\\version "2.24.4"\n{ c4 d e f }\n' > zrodla/utwor$n.ly; done
+sh $SKILL_DIR/scripts/sklad-katalog.sh zrodla wyniki 3
+# oczekiwane: pliki ly: 3, pdf: 3, ostrzeżenia: 0, kod lilypond: 0
+```
+
+**Przepis 13. Skrypt zgłasza brak katalogu źródeł**
+
+```bash przepis
+sh $SKILL_DIR/scripts/sklad-katalog.sh brak wyniki 2>&1; echo kod=$?
+# oczekiwane: brak katalogu źródeł: brak
+# oczekiwane: kod=2
+```
+
+**Przepis 14. Błąd składni: miejsce i kod wyjścia**
+
+```bash przepis
+mkdir pdf
 printf '\\version "2.24.4"\n{ c4 d e zzz }\n' > zly.ly
-lilypond -s -o pdf zly.ly; echo "kod=$?"
+lilypond -s -o pdf zly.ly 2>&1; echo kod=$?
+# oczekiwane: not a note name: zzz
+# oczekiwane: failed files
+# oczekiwane: kod=1
 ```
 
-Wynik: `zly.ly:2:10: error: not a note name: zzz`, pod nim fragment z miejscem błędu, potem
-`fatal error: failed files: "zly.ly"` i `kod=1`. Mimo to powstał `pdf/zly.pdf` (27 496 B)
-z poprawnym początkiem utworu. Decyduj po kodzie wyjścia.
+Po błędzie składni PDF może powstać z częścią utworu, więc decyduj po kodzie wyjścia, a nie po obecności pliku.
 
-### 8. Ostrzeżenia w CI
+**Przepis 15. Ostrzeżenia widać dopiero od poziomu WARNING**
 
-```bash
+```bash przepis
+mkdir bw
 echo '{ c4 d e f }' > bezwersji.ly
-lilypond -s -o bw bezwersji.ly                       # nic nie widać, kod 0
-lilypond --loglevel=WARNING -o bw bezwersji.ly        # warning: no \version statement found
-lilypond -s -dwarning-as-error -o bw bezwersji.ly     # fatal error: no \version …, kod 1
+lilypond -s -o bw/a bezwersji.ly; echo cichy-kod=$?
+lilypond --loglevel=WARNING -o bw/b bezwersji.ly 2>&1
+lilypond -s -dwarning-as-error -o bw/c bezwersji.ly 2>&1; echo kod=$?
+# oczekiwane: cichy-kod=0
+# oczekiwane: warning: no \version statement found
+# oczekiwane: kod=1
 ```
 
-`-s` ukrywa ostrzeżenia. W bramce CI użyj `--loglevel=WARNING`: poprawny plik nie wypisuje wtedy żadnej
-linii. Jeśli ostrzeżenie ma zatrzymać budowanie, dodaj `-dwarning-as-error`.
+W bramce CI używaj `--loglevel=WARNING`. Jeśli ostrzeżenie ma zatrzymać budowanie, dodaj `-dwarning-as-error`.
 
-### 9. Stary plik z nowszą wersją: convert-ly
+**Przepis 16. Nazwy dźwięków: bez i z \language deutsch**
 
-```bash
-convert-ly stary.ly                # wynik na stdout
-convert-ly -e stary.ly             # zmiana w miejscu, kopia stary.ly~
+```bash przepis
+printf '\\version "2.24.4"\n{ h4 b a as | g1 }\n' > bez-jezyka.ly
+lilypond -s -o x bez-jezyka.ly 2>&1; echo kod=$?
+printf '\\version "2.24.4"\n\\language "deutsch"\n{ h4 b a as | g1 }\n' > z-jezykiem.ly
+lilypond -s -o y z-jezykiem.ly 2>&1; echo kod=$?
+# oczekiwane: not a note name: h
+# oczekiwane: kod=1
+# oczekiwane: kod=0
 ```
 
-Plik z `\version "2.18.2"` i `\override Stem #'thickness = #2` przeszedł konwersje od 2.19.2 do 2.24.0.
-Wynik to `\override Stem.thickness = #2` i `\version "2.24.0"`. Rób to przed składem cudzych i
-archiwalnych plików. Kopię `~` usuń po sprawdzeniu diffu.
+**Przepis 17. MIDI powstaje tylko z blokiem \midi**
 
-### 10. MusicXML do nut (np. eksport z MuseScore albo music21)
-
-```bash
-musicxml2ly -o gama.ly melodia.musicxml && lilypond -s -o gama gama.ly
+```bash przepis
+printf '\\version "2.24.4"\n\\score { { c4 d e f } \\layout { } }\n' > bez-midi.ly
+lilypond -s -o bm bez-midi.ly
+test -s bm.pdf && echo pdf-jest
+test -e bm.midi || echo brak-midi
+# oczekiwane: pdf-jest
+# oczekiwane: brak-midi
 ```
 
-Konwersja ręcznie napisanego MusicXML 4.0 (gama, dwa takty) trwała 0,08 s. Wynik zawiera
-`\pointAndClickOff`, tytuł z `<work-title>`, `instrumentName` z `<part-name>` i zakomentowany blok
-`\midi`: MIDI powstanie dopiero po odkomentowaniu. Skład przeszedł bez błędów (PDF 40 987 B).
+**Przepis 18. Nieistniejący katalog w -o**
 
-Ta sama droga działa z Pythona. `music21` 10.5.0 ze środowiska `python-dzwiek` zapisał strumień przez
-`s.write('musicxml', fp=…)`, a `musicxml2ly` i `lilypond` przetworzyły go bez błędów.
-
-### 11. MIDI do nut: midi2ly
-
-```bash
-midi2ly -o z-midi.ly kotek.midi && lilypond -s -o z-midi z-midi.ly
+```bash przepis
+lilypond -s -o brak/gama $SKILL_DIR/assets/gama.ly 2>&1; echo kod=$?
+# oczekiwane: unable to change directory
+# oczekiwane: kod=1
 ```
 
-Wynik zaczyna się od `\version "2.14.0"` i własnego `\layout` z `Completion_heads_engraver`, a mimo to
-skład przeszedł bez błędów (kod 0). midi2ly kwantyzuje rytm, więc nagrania grane na żywo dają
-nieczytelne nuty. Nadaje się do plików MIDI z sekwencera. Przed dalszą edycją przepuść wynik przez
-`convert-ly -e`.
+**Przepis 19. Tryb bezpieczny został usunięty**
 
-### 12. Notacja ABC do nut
+```bash przepis
+echo '{ c4 }' > a.ly
+lilypond -dsafe -o a a.ly 2>&1; echo kod=$?
+# oczekiwane: safe mode was removed in version 2.23.12
+# oczekiwane: kod=1
+```
 
-```bash
+**Przepis 20. Plik .ly wykonuje kod Scheme**
+
+```bash przepis
+cat > wyk.ly <<'KONIEC'
+\version "2.24.4"
+#(system "echo KOD_WYKONANY > wykonano.txt")
+{ c4 }
+KONIEC
+lilypond -s -o w wyk.ly
+cat wykonano.txt
+# oczekiwane: KOD_WYKONANY
+```
+
+Obcych plików `.ly` nie składaj poza piaskownicą. Opis i przykład z `bwrap`: `references/srodowisko-i-bezpieczenstwo.md`.
+
+**Przepis 21. Stara składnia: convert-ly**
+
+```bash przepis
+cat > stary.ly <<'KONIEC'
+\version "2.18.2"
+{ \override Stem #'thickness = #2 c'4 d' e' f' }
+KONIEC
+convert-ly stary.ly 2>&1
+# oczekiwane: Stem.thickness
+# oczekiwane: 2.24.0
+```
+
+**Przepis 22. MusicXML do nut**
+
+```bash przepis
+musicxml2ly -o z-xml.ly $SKILL_DIR/assets/gama.musicxml 2>&1
+grep -o 'title = "Gama C-dur"' z-xml.ly
+lilypond -s -o z-xml z-xml.ly; echo kod=$?
+# oczekiwane: title = "Gama C-dur"
+# oczekiwane: kod=0
+```
+
+**Przepis 23. MIDI do nut**
+
+```bash przepis
+lilypond -s -o gama $SKILL_DIR/assets/gama.ly
+midi2ly -o z-midi.ly gama.midi 2>&1
+head -n 3 z-midi.ly
+lilypond -s -o z-midi z-midi.ly; echo kod=$?
+# oczekiwane: \version "2.14.0"
+# oczekiwane: kod=0
+```
+
+`midi2ly` kwantyzuje rytm, więc nagrania grane na żywo dają nieczytelne nuty. Nadaje się do plików MIDI z sekwencera.
+
+**Przepis 24. Notacja ABC do nut**
+
+```bash przepis
 printf 'X:1\nT:Test ABC\nM:3/4\nL:1/4\nK:C\nG E E | F D D | C/2E/2 G2 |]\n' > melodia.abc
-abc2ly -o z-abc.ly melodia.abc && lilypond -s -o z-abc z-abc.ly
+abc2ly -o z-abc.ly melodia.abc 2>&1
+grep -o 'title = "Test ABC"' z-abc.ly
+lilypond -s -o z-abc z-abc.ly; echo kod=$?
+# oczekiwane: title = "Test ABC"
+# oczekiwane: kod=0
 ```
 
-Wynik: `title = "Test ABC"` w nagłówku i skład z kodem 0. To wygodne dla melodii ludowych, bo w ABC
-jest ich dużo.
+**Przepis 25. Nuty w dokumencie HTML**
 
-### 13. Nuty w dokumencie HTML: lilypond-book
-
-```bash
+```bash przepis
 printf '<!DOCTYPE html>\n<html lang="pl"><head><meta charset="utf-8"><title>Lekcja</title></head><body>\n<p>Gama C-dur:</p>\n<lilypond fragment relative=1>c4 d e f g a b c</lilypond>\n</body></html>\n' > lekcja.html
-lilypond-book --format=html --output=wynik lekcja.html
+lilypond-book --format=html --output=wynik lekcja.html > /dev/null 2>&1
+grep -q 'lily-' wynik/lekcja.html && echo obrazek-wstawiony
+# oczekiwane: obrazek-wstawiony
 ```
 
-Wynik: 0,89 s. Powstał `wynik/lekcja.html` z odnośnikiem do `9f/lily-87c24af4.ly` i obrazkiem
-`9f/lily-87c24af4.png` (251x53 px) oraz pliki `.eps` i `-systems.*`. Tak samo działa `--format=latex`
-dla dokumentów LaTeX.
+**Przepis 26. Odsłuch: MIDI do WAV**
 
-### 14. Odsłuch: MIDI → WAV przez fluidsynth
-
-```bash
-fluidsynth -qni /usr/share/sounds/sf2/FluidR3_GM.sf2 kotek.midi -F kotek.wav -r 44100
-ffprobe -v error -show_entries format=duration -of csv=p=0 kotek.wav
+```bash przepis
+lilypond -s -o gama $SKILL_DIR/assets/gama.ly
+fluidsynth -qni /usr/share/sounds/sf2/FluidR3_GM.sf2 gama.midi -F gama.wav -r 44100 > /dev/null 2>&1
+test -s gama.wav && echo wav-gotowy
+# oczekiwane: wav-gotowy
 ```
 
-Render trwał 0,15 s i dał stereo 44,1 kHz o długości 13,59 s. Muzyka to 18 ćwierćnut przy 100 BPM,
-czyli 10,8 s, a resztę stanowi wybrzmienie. Tempo MIDI ustawia `\tempo` w nutach albo w bloku `\midi`,
-a instrument `\set Staff.midiInstrument = "flute"`. Komunikaty PipeWire i GLib przy starcie
-fluidsyntha nie przeszkadzają.
+**Przepis 27. Obcy plik w piaskownicy bwrap**
 
-### 15. Obcy plik `.ly` w piaskownicy bwrap
-
-```bash
+```bash przepis-bez-uruchomienia
+# powód: przepis tworzy piaskownicę bwrap z odłączonymi przestrzeniami nazw, co zależy od środowiska uruchomienia; sprawdzone ręcznie 29.09.2026
 mkdir -p wynik
 bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp \
   --bind "$PWD/wynik" "$PWD/wynik" --unshare-all --die-with-parent \
   lilypond -s -o "$PWD/wynik/obcy" "$PWD/obcy.ly"
 ```
 
-Plik testowy próbował zapisać poza `wynik/`. Skończyło się komunikatem `cannot create …/poza.txt:
-Read-only file system`, a skład przeszedł w 0,97 s (PDF 41 207 B). Ważne szczegóły:
-
-- bez `--setenv TMPDIR /tmp` skład się nie udał, bo `TMPDIR` był tylko do odczytu;
-- `--unshare-all` odcina też sieć;
-- pamięć czcionek musi już istnieć, bo w piaskownicy jest tylko do odczytu.
-
-## Integracja z innymi programami serwera
-
-- **fluidsynth** i **ffmpeg9:** odsłuch i konwersja, np.
-  `ffmpeg9 -i kotek.wav -c:a libmp3lame -q:a 4 kotek.mp3` (przepis 14).
-- **musescore:** edycja i eksport MusicXML, potem `musicxml2ly`. **music21** (`python-dzwiek`): generowanie
-  nut z danych.
-- **pdfinfo, pdftotext, pdffonts, pdfdetach, mutool:** kontrola PDF (przepisy 2 i 4). **qpdf:** łączenie
-  partii w jeden plik (`qpdf --empty --pages a.pdf b.pdf -- razem.pdf`).
-- **magick:** podgląd i miniatury z PNG. **inkscape:** poprawki SVG.
-- **watchexec:** ponowny skład po każdej zmianie, np.
-  `watchexec -e ly -- lilypond -s -o pdf nuty.ly`. **make:** reguła `%.pdf: %.ly` dla katalogu partytur.
-- **git:** źródła `.ly` w repozytorium. Do `.gitignore` dopisz `*.pdf`, `*.midi` i `*.ly~`.
-
-## Wydajność
-
-- `FONTCONFIG_FILE` skraca pojedynczy skład z 10,3 s do około 1 s (sekcja „Najważniejsza poprawka”).
-- Wiele plików przetwarzaj jednym wywołaniem z `-djob-count=N`: 8 plików zajęło 1,08 s zamiast 7,21 s
-  w pętli.
-- Backend `cairo` był najszybszy (1,02 s) i dał najmniejszy PDF (38 921 B). Domyślny `ps` przez Ghostscript
-  jest najlepiej sprawdzony. Przy druku porównaj oba wyniki.
-- Rozdzielczość PNG prawie nie zmienia czasu (1,05 s przy 300 dpi), ale zwiększa plik.
-- Duże partytury orkiestrowe liczą się dłużej. Pojedynczy proces zajmuje około 137 MB RAM
-  (`/usr/bin/time`), więc `nice` przy pracy wsadowej wystarcza.
-
-## Typowe błędy
+## 6. Typowe błędy: objaw, przyczyna, naprawa
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| setki linii `Fontconfig error: No writable cache directories`, 8–10 s na plik | LilyPond nadpisuje `XDG_CACHE_HOME`, a pamięć systemowa jest tylko do odczytu | `FONTCONFIG_FILE` z własnym `<cachedir>` |
-| `error: not a note name: zzz` | literówka albo nazwa nuty z innego języka (`h` bez `\language "deutsch"`) | popraw nutę albo dodaj `\language` |
-| `fatal error: failed files` przy istniejącym PDF | błąd składni, PDF jest częściowy | sprawdź kod wyjścia (przepis 7) |
-| `warning: no \version statement found` | brak `\version` | pierwsza linia `\version "2.24.4"`; przy starszych plikach `convert-ly` |
+| setki linii `Fontconfig error`, 8–10 s na plik | brak zapisywalnej pamięci czcionek | nakładka ustawia `FONTCONFIG_FILE`; nie zerój zmiennej |
+| `error: not a note name: zzz` | literówka albo nazwa nuty z innego języka | popraw nutę albo dodaj `\language` |
+| `fatal error: failed files` przy istniejącym PDF | błąd składni, PDF częściowy | sprawdzaj kod wyjścia |
+| `warning: no \version statement found` | brak `\version` | pierwsza linia `\version "2.24.4"` |
 | `fatal error: unable to change directory to` | katalog z `-o` nie istnieje | `mkdir -p` przed składem |
-| wynik w `nazwa.pdf` zamiast w katalogu `nazwa/` | `-o nazwa/` przy nieistniejącym katalogu | utwórz katalog |
-| przy wielu plikach jest jeden PDF | `-o PLIK` zamiast katalogu | `-o KATALOG` (przepis 6) |
-| `fatal error: … safe mode was removed in version 2.23.12` | `-dsafe` | piaskownica bwrap (przepis 15) |
-| akordy nie pasują do nut po transpozycji | `\transpose` tylko na melodii | transponuj każdy kontekst (przepis 5) |
+| przy wielu plikach jest jeden PDF | `-o PLIK` zamiast katalogu | `-o KATALOG` |
+| `safe mode was removed` | `-dsafe` | piaskownica bwrap |
+| akordy nie pasują do nut po transpozycji | `\transpose` tylko na melodii | transponuj każdy kontekst |
 | w PDF są ścieżki `/danaco/…` | domyślne point-and-click | `-dno-point-and-click` |
 | stopka „Music engraving by LilyPond” | domyślny `tagline` | `tagline = ##f` w `\header` |
-| brak pliku MIDI | brak bloku `\midi { }` w `\score` (np. po `musicxml2ly`) | dodaj albo odkomentuj `\midi` |
+| brak pliku MIDI | brak bloku `\midi { }` | dodaj albo odkomentuj `\midi` |
 | rozmyty PNG | domyślne 101 dpi | `-dresolution=300` albo PDF |
 | brak ostrzeżeń w logu CI | `-s` | `--loglevel=WARNING` |
 
-## Checklista
+## 7. Scenariusze zleceń
 
-- [ ] Ustawione są `FONTCONFIG_FILE` i `TMPDIR`, a log nie zawiera `Fontconfig error`.
-- [ ] Pierwsza linia pliku to `\version "2.24.4"`, a starsze pliki przeszły `convert-ly`.
-- [ ] Plik pochodzi z zaufanego źródła albo jest składany w bwrap.
-- [ ] Katalog wyniku istnieje; przy wielu plikach `-o KATALOG` i `-djob-count`.
-- [ ] Kod wyjścia wynosi 0, a `--loglevel=WARNING` nie wypisał ostrzeżeń.
-- [ ] PDF dla klienta ma `-dno-point-and-click`, `tagline = ##f`, sprawdzone `pdfinfo` i `pdftotext`.
-- [ ] Transpozycja objęła melodię, akordy i tabulaturę, a MIDI brzmi dobrze (fluidsynth).
+| Zlecenie | Działanie |
+|---|---|
+| „zrób PDF z nutami do druku” | przepisy 3 i 9, `-dno-point-and-click`, `tagline = ##f` |
+| „śpiewnik z akordami i tekstem” | `assets/spiewnik.ly` jako wzór, transpozycja na każdym kontekście |
+| „partytura i MIDI do odsłuchu” | `\layout` i `\midi` w `\score`, potem przepis 26 |
+| „złóż wszystkie utwory z katalogu” | `scripts/sklad-katalog.sh` |
+| „zamień MusicXML na nuty” | przepis 22 |
+| „zamień plik MIDI na nuty” | przepis 23 z zastrzeżeniem o kwantyzacji |
+| „nuty w artykule na stronie” | przepis 25 albo SVG |
+| „stary plik .ly nie składa się” | `convert-ly -e` (przepis 21) |
 
-## Ścieżka nauki
+## 8. Czego nie robić
 
-1. **Podstawy:** `\version`, `\relative`, wysokości i długości nut, takty, `\score` z `\layout` i `\midi`
-   (przepis 1).
-2. **Tekst i akordy:** `\lyricmode`, `\lyricsto`, `\chordmode`, `\language "deutsch"` (przepis 5).
-3. **Strona i druk:** `\paper`, `set-global-staff-size`, formaty wyjścia, `-dno-point-and-click`,
-   `tagline` (przepisy 2–4).
-4. **Automatyzacja:** wiele plików, `-djob-count`, CI z `--loglevel=WARNING`, watchexec i make (przepisy
-   6–8).
-5. **Konwersje:** `convert-ly`, `musicxml2ly`, `midi2ly`, `abc2ly` (przepisy 9–12).
-6. **Zaawansowane:** `lilypond-book`, zmienne i funkcje Scheme (`#(define …)`), własne `\include`
-   z `-I`, `\override` i `\tweak` do poprawek graficznych, piaskownica (przepisy 13 i 15).
-   Dokumentacja: `lilypond.org/doc/v2.24`.
+- Nie składaj obcych plików `.ly` bez piaskownicy: plik wykonuje kod Scheme.
+- Nie oceniaj wyniku po obecności PDF: po błędzie składni PDF bywa częściowy. Sprawdzaj kod wyjścia.
+- Nie dawaj klientowi PDF z domyślnymi linkami point-and-click: ujawniają ścieżki serwera.
+- Nie podawaj pliku zamiast katalogu w `-o` przy wielu plikach wejściowych.
+- Nie używaj `-s` w CI, gdy ostrzeżenia mają coś znaczyć.
+- Nie zapisuj wyników ani pamięci podręcznych w katalogu domowym.
 
-## Licencja
+## 9. Weryfikacja wyniku
 
-Według `/usr/share/doc/lilypond/copyright`: program na **GPL-3.0-or-later**, czcionki nutowe (`mf/*`,
-Emmentaler) na **OFL-1.1**, dokumentacja na GFDL-1.3+. Pliki PDF, SVG i MIDI powstałe ze składu nie są
-objęte GPL. Prawa do nich wynikają z praw do samego utworu, a tekst i melodię trzeba mieć od autora
-albo z domeny publicznej. Ghostscript (AGPL) działa tu jako osobny program pomocniczy.
+1. Kod wyjścia `lilypond` wynosi 0, a log na poziomie `--loglevel=WARNING` nie wypisuje ostrzeżeń.
+2. PDF powstał w oczekiwanym katalogu; `kontrola-pdf.sh` zwraca liczbę stron i `linki-textedit: 0`.
+3. Dla materiału klienta stopka programu jest usunięta, jeśli tak ustalono.
+4. Jeśli zlecenie obejmuje MIDI, plik `.midi` istnieje i jest niepusty, a odsłuch (WAV) brzmi poprawnie.
+5. Transpozycja objęła melodię, akordy i tabulaturę.
+6. Raport zawiera pliki wynikowe, liczbę stron, kod wyjścia i uwagi.
+
+## 10. Pytania, które padają najczęściej
+
+**Czy LilyPond ma okno edytora?**
+Nie, składa nuty wsadowo z tekstu. Do edycji z podglądem służy `musescore`.
+
+**Dlaczego PDF jest większy lub mniejszy zależnie od backendu?**
+Domyślny backend `ps` przekazuje skład przez Ghostscript, a `cairo` robi PDF bez niego i daje mniejszy plik. Przy druku porównaj oba wyniki.
+
+**Jak złożyć wiele partytur naraz?**
+Jednym wywołaniem z `-djob-count=N` i istniejącym katalogiem w `-o`, na przykład przez `scripts/sklad-katalog.sh`.
+
+**Skąd wziąć nuty z innego programu?**
+Z MusicXML (`musicxml2ly`), MIDI (`midi2ly`) albo ABC (`abc2ly`). MIDI z gry na żywo wymaga ręcznej obróbki.
+
+**Czy można składać pliki od klienta?**
+Tylko w piaskownicy lub po przeczytaniu pliku przez człowieka, który rozumie ryzyko: plik `.ly` może wykonać polecenia systemowe.
+
+## 11. Odczyt wyników skryptów paczki
+
+| Skrypt | Kod 0 | Kod różny od 0 |
+|---|---|---|
+| `sklad-katalog.sh` | wszystkie pliki złożone, liczba PDF równa liczbie źródeł, brak ostrzeżeń | 1: błąd składu lub liczby PDF; 2: błędne argumenty; 3: są ostrzeżenia |
+| `kontrola-pdf.sh` | PDF bez linków `textedit://` | 1: PDF ma linki ze ścieżką serwera; 2: błędne argumenty lub brak pliku |
+| `rozmiar-png.py` | wypisany rozmiar w pikselach | 1: to nie jest PNG |
+
+## 12. Łączenie z innymi programami
+
+- `fluidsynth`: odsłuch MIDI bankiem brzmień. `ffmpeg`: zamiana WAV na MP3.
+- `musescore`: edycja nut i eksport MusicXML. `music21` (`python-dzwiek`): generowanie nut z danych.
+- `pdfinfo`, `pdftotext`, `pdffonts`, `qpdf`: kontrola i łączenie PDF.
+- `watchexec`, `make`: ponowny skład po zmianie i reguły dla katalogu partytur.
+- `git`: źródła `.ly` w repozytorium; do `.gitignore` dopisz `*.pdf`, `*.midi` i `*.ly~`.
+
+## 13. Licencja programu
+
+Według pliku praw autorskich pakietu: program na GPL-3.0-or-later, czcionki nutowe (Emmentaler) na OFL-1.1, dokumentacja na GFDL-1.3+.
+Pliki PDF, SVG i MIDI powstałe ze składu nie są objęte GPL. Prawa do nich wynikają z praw do samego utworu, a tekst i melodię
+trzeba mieć od autora albo z domeny publicznej. Ghostscript (AGPL) działa tu jako osobny program pomocniczy.
+
+## 14. Pliki paczki
+
+- `references/opcje-i-polecenia.md` — sięgnij przy doborze opcji, formatów, rozdzielczości, poziomu logu i przy ocenie kodów wyjścia; zawiera też narzędzia towarzyszące.
+- `references/skladnia-i-partytury.md` — sięgnij przy pisaniu pliku `.ly`: składnia, polskie nazwy dźwięków, tekst, akordy, transpozycja, strona i PDF dla klienta.
+- `references/konwersje-i-odsluch.md` — sięgnij przy konwersji z MusicXML, MIDI i ABC, nutach w HTML i LaTeX, odsłuchu i pracy wsadowej.
+- `references/srodowisko-i-bezpieczenstwo.md` — sięgnij przy wolnym starcie, składaniu obcych plików w piaskownicy lub ocenie wydajności.
+- `scripts/sklad-katalog.sh` — składa wszystkie pliki `.ly` z katalogu jednym wywołaniem i sprawdza liczbę wyników i ostrzeżenia.
+- `scripts/kontrola-pdf.sh` — sprawdza liczbę stron, twórcę, linki ze ścieżką serwera i stopkę w PDF.
+- `scripts/rozmiar-png.py` — wypisuje rozmiar pliku PNG w pikselach bez dodatkowych programów.
+- `assets/gama.ly` — krótka partytura z `\layout` i `\midi` do prób składu i konwersji.
+- `assets/spiewnik.ly` — wzór śpiewnika A5 z akordami, tekstem, tabulaturą i transpozycją.
+- `assets/gama.musicxml` — wzór pliku MusicXML do próby `musicxml2ly`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `lilypond` · danaco-id-0507 · plik `SKILL.md`
