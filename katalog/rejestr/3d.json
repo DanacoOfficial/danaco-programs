@@ -236,7 +236,7 @@
       "proba": "freecadcmd --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
-      "skill": "freecad",
+      "skill": "freecadcmd",
       "krotki_opis": "Wykonuje skrypty FreeCAD bez okna: bryły, pomiary, eksport STEP/STL/DXF.",
       "opis_szczegolowy": "Do czego: FreeCAD 1.1.3 bez okna: skrypty Pythona z modułami Part, PartDesign, Mesh — bryły parametryczne, pomiary (objętość, masa, pole), import i eksport STEP, IGES, STL, DXF; -c wykonuje kod, plik .py uruchamia skrypt. CAD w zwykłym Pythonie — python-3d (CadQuery).\nKiedy używać: model produktu z wymiarami do STEP albo STL; objętość albo pole powierzchni bryły z pliku STEP; konwersja STEP do STL w skrypcie; cad bez okna skryptem Pythona.\nKiedy nie używać: Proste bryły z kodu: openscad lub python-3d (CadQuery).\nWywołanie (przykład): freecadcmd -c \"import Part; Part.makeBox(80,50,20).exportStep('pudelko.step')\"\nTest działania: `freecadcmd --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Moduły GUI (FreeCADGui) są niedostępne — tylko Part, PartDesign, Mesh, Draft bez widoku.\n- Długie skrypty zapisuj do pliku .py zamiast `-c`.\nPowiązane programy: python-3d, openscad, freecad.\nPełna instrukcja: skill „freecad” — /danaco/programy/katalog/skille/freecad/SKILL.md."
     },
