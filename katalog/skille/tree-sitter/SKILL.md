@@ -52,7 +52,7 @@ językach z gotowymi gramatykami), `difft` (diff strukturalny gotowy do użycia)
 tree-sitter --version
 # tree-sitter 0.25.9
 ```
-`/danaco/programy/bin/tree-sitter` — pakiet systemowy. **Praca w pełni bez sieci i bez ekranu**, tylko CPU —
+`/danaco-nexus/danaco-programs/bin/tree-sitter` — pakiet systemowy. **Praca w pełni bez sieci i bez ekranu**, tylko CPU —
 generowanie parsera kompiluje kod C w tle (przy pierwszym `parse`/`query` w katalogu danej gramatyki),
 co jest jedynym realnie obciążającym CPU krokiem, i to rzędu pojedynczych–kilkudziesięciu
 milisekund dla małej gramatyki testowej (patrz przepisy).

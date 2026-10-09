@@ -11,14 +11,14 @@ Sześć wąskich narzędzi do danych, bez sieci i bez modeli; każde działa w m
 
 | Polecenie | Pakiet (wersja) | Python środowiska | Zadanie |
 |---|---|---|---|
-| `glom` | glom 25.12.0 | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python` | wyciąganie i przekształcanie zagnieżdżonych danych |
-| `cbor2` | cbor2 6.1.4 | `/danaco/programy/kod/python/srodowiska/narzedzia/bin/python` | binarny zapis danych (CBOR) |
-| `normalizer` | charset-normalizer | `/danaco/programy/kod/python/srodowiska/wiedza/bin/python` | zgadywanie kodowania pliku tekstowego |
+| `glom` | glom 25.12.0 | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python` | wyciąganie i przekształcanie zagnieżdżonych danych |
+| `cbor2` | cbor2 6.1.4 | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python` | binarny zapis danych (CBOR) |
+| `normalizer` | charset-normalizer | `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python` | zgadywanie kodowania pliku tekstowego |
 | `idna` | idna | `…/wiedza/bin/python` | domeny Unicode ↔ `xn--` |
 | `pwiz` | peewee 4.5.1 | `…/narzedzia/bin/python` | modele ORM z istniejącej bazy |
 | `pwmigrate` | peewee 4.5.1 (`playhouse.migrations`) | `…/narzedzia/bin/python` | migracje schematu z historią |
 
-Polecenia leżą w `bin/` tych środowisk (np. `/danaco/programy/kod/python/srodowiska/wiedza/bin/normalizer`).
+Polecenia leżą w `bin/` tych środowisk (np. `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/normalizer`).
 Biblioteki importuj **pythonem tego samego środowiska** — systemowy `python3` ich nie ma.
 
 **Kiedy nie:** płytki JSON w powłoce → `jq`/`yq`; wymiana z cudzym API → JSON (CBOR tylko gdy druga
@@ -49,7 +49,7 @@ Przy ISO-8859-2 błąd nie znika na dłuższym tekście; raport ma wtedy `"chaos
 
 ### Przepis A — rozstrzygnięcie kodowania polskiego pliku
 ```bash
-P=/danaco/programy/katalog/skille/dane-narzedzia-python/references/kodowanie_pl.py
+P=/danaco-nexus/danaco-programs/katalog/skille/dane-narzedzia-python/references/kodowanie_pl.py
 python3 $P plik1.csv plik2.txt
 # plik1.csv  cp1250  pewne  iso-8859-2(-1) vs 7
 ```
@@ -76,7 +76,7 @@ go tylko gdy wykryte kodowanie zgadza się z przepisem A.
 
 ### CLI: tylko proste ścieżki
 ```bash
-G=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+G=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 $G/glom --target-file dane.json 'klient.nazwa'                      # "Danaco"
 $G/glom --target-file dane.json '("klient.adresy", ["miasto"])'     # ["Warszawa", "Krakow"]
 $G/glom --target-file dane.json '{"firma": "klient.nazwa"}'          # słownik wynikowy
@@ -136,7 +136,7 @@ Test obowiązkowy po każdej zmianie struktury: `assert cbor2.loads(cbor2.dumps(
 ## 5. idna — nazwy domen
 
 ```bash
-W=/danaco/programy/kod/python/srodowiska/wiedza/bin
+W=/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin
 $W/idna -e żółw.pl Łódź.PL straße.de       # xn--w-uga1v8h.pl  xn--d-uga0v4h.pl  xn--strae-oqa.de
 echo xn--mnchen-3ya.de | $W/idna -d         # münchen.de
 ```
@@ -161,7 +161,7 @@ importowalny: `PYTHONPATH=. pwmigrate baza.db diff modele`.
 
 ### Przepis C — przejęcie istniejącej bazy i pierwsza zmiana (sprawdzone 01.10.2026, SQLite)
 ```bash
-N=/danaco/programy/kod/python/srodowiska/narzedzia/bin
+N=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin
 $N/pwiz -e sqlite test.db > modele.py          # modele z bazy (FK jako ForeignKeyField)
 # edytuj modele.py: dodaj pole   email = TextField(null=True)
 PYTHONPATH=. $N/pwmigrate test.db diff modele             # add column klienci.email

@@ -5,8 +5,8 @@ gdziekolwiek poza zamierzonym miejscem, i wskazać obszar zmiany.
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-R=/danaco/programy/katalog/skille/regresja-wizualna/examples/03-pdf-faktura; S=$(dirname $R)/../scripts
-P=/danaco/programy/katalog/skille/playwright/scripts/pdf-z-strony.mjs
+R=/danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna/examples/03-pdf-faktura; S=$(dirname $R)/../scripts
+P=/danaco-nexus/danaco-programs/katalog/skille/playwright/scripts/pdf-z-strony.mjs
 mkdir -p $TMPDIR/pdf/{wz,akt} && cd $TMPDIR/pdf
 node $P file://$R/faktura-v1.html f1.pdf && node $P file://$R/faktura-v2.html f2.pdf    # 0,5 s każdy
 pdftoppm -png -r 100 f1.pdf wz/strona && pdftoppm -png -r 100 f2.pdf akt/strona       # 827×1170 px

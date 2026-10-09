@@ -24,7 +24,7 @@ JavaScript z pełnym API dokumentu, w tym **redakcja**, czyli fizyczne usunięci
 
 ## 2. Uruchamianie
 
-- `mutool` 1.27.0 w `/danaco/programy/bin`. Wersja: `mutool -v` (`--version` kończy się kodem 1).
+- `mutool` 1.27.0 w `/danaco-nexus/danaco-programs/bin`. Wersja: `mutool -v` (`--version` kończy się kodem 1).
 - Kompilacja bez obsługi ICC: przy rasteryzacji i `recolor` pojawia się `warning: ICC support is not
   available` – nie blokuje pracy, ale kolor nie jest zarządzany profilem.
 - Składnia: większość podkomend przyjmuje `-o wyjście`; **`clean` przyjmuje wejście i wyjście

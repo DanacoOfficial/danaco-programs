@@ -1,7 +1,7 @@
 # ffmpeg9 — filtry różnicujące i porównanie z systemowym ffmpeg 8.0.1
 
 Materiał uzupełniający do `SKILL.md`. Wersja: n9.0.2-3-ga5923073bf-20260923. Od 02.10.2026 `ffmpeg` z
-`/danaco/programy/bin` to ten sam program co `ffmpeg9`; dawny ffmpeg 7.0.2 (bez `drawtext`) usunięto.
+`/danaco-nexus/danaco-programs/bin` to ten sam program co `ffmpeg9`; dawny ffmpeg 7.0.2 (bez `drawtext`) usunięto.
 
 ## Co jest w ffmpeg9, a czego nie ma w `/usr/bin/ffmpeg` (8.0.1)
 
@@ -47,7 +47,7 @@ Do sprawdzenia dowolnej innej funkcji przed założeniem, że jest/nie jest dost
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-FF=/danaco/programy/bin/ffmpeg9
+FF=/danaco-nexus/danaco-programs/bin/ffmpeg9
 IN="$1"; OUT="$2"
 
 # Przebieg 1: pomiar

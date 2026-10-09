@@ -52,11 +52,11 @@ Nie używaj `colmap`, gdy:
 
 ## Instalacja i ścieżki na serwerze
 
-- Polecenie: `colmap` w `/danaco/programy/bin` (jest w PATH); pełna ścieżka `/danaco/programy/bin/colmap`.
+- Polecenie: `colmap` w `/danaco-nexus/danaco-programs/bin` (jest w PATH); pełna ścieżka `/danaco-nexus/danaco-programs/bin/colmap`.
 - Wersję pokazuje nagłówek `colmap help` (`COLMAP 3.12.6 ... without CUDA`). Podpolecenie
   `colmap version` nie istnieje.
 - Nie ma modeli AI ani plików do pobrania; `colmap` pracuje na katalogu zdjęć i katalogu roboczym.
-- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco/programy` jest
+- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco-nexus/danaco-programs` jest
   tylko do odczytu.
 - Dostępność programu na innych serwerach: serwer MCP `danaco-programy`, narzędzie `uruchom`.
 
@@ -275,7 +275,7 @@ Zasady porządku:
 1. Katalog roboczy jest jeden na jedną serię zdjęć. Nowa seria dostaje nowy katalog.
 2. Baza `db.db` zapamiętuje nazwy plików zdjęć, więc nie zmieniaj ich po ekstrakcji.
 3. Zdjęć nie kopiuj do katalogu roboczego. Podawaj ścieżkę do katalogu zdjęć.
-4. Katalog roboczy leży w katalogu projektu albo w `$TMPDIR`, nigdy w `/danaco/programy`.
+4. Katalog roboczy leży w katalogu projektu albo w `$TMPDIR`, nigdy w `/danaco-nexus/danaco-programs`.
 5. Wynik, który ma przetrwać, kopiuj do katalogu projektu; pliki w `$TMPDIR` znikają po dwóch
    dniach.
 

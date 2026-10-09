@@ -35,17 +35,17 @@ jako sygnał wspomagający decyzję, nie wyrocznię.
 
 | Element | Wartość |
 |---|---|
-| Interpreter | `python-ocena` → `/danaco/programy/bin/python-ocena` (skrypt `sh`: `exec /danaco/programy/obraz/ocena/srodowisko/bin/python "$@"`) — torch 2.14.0+cpu, OpenCV 5.0.0, fire |
-| Program | `/danaco/programy/obraz/unisal/program/run.py` (+ pakiet `unisal/`, `LICENSE`, `README.md`) |
+| Interpreter | `python-ocena` → `/danaco-nexus/danaco-programs/bin/python-ocena` (skrypt `sh`: `exec /danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python "$@"`) — torch 2.14.0+cpu, OpenCV 5.0.0, fire |
+| Program | `/danaco-nexus/danaco-programs/obraz/unisal/program/run.py` (+ pakiet `unisal/`, `LICENSE`, `README.md`) |
 | Wagi | `…/program/training_runs/pretrained_unisal/weights_best.pth` i `weights_ft_mit1003.pth` (+ konfiguracje `*Dataset.json`, `Trainer.json`, `UNISAL.json`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/obraz.json`, wpis `python-ocena` (skill `ocena`); wywołanie: `python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path baner --is_video False` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, wpis `python-ocena` (skill `ocena`); wywołanie: `python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path baner --is_video False` |
 | Własny wpis | brak osobnego polecenia `unisal` — zawsze `python-ocena …/run.py` |
-| Opis | `/danaco/programy/obraz/unisal/README.md` |
+| Opis | `/danaco-nexus/danaco-programs/obraz/unisal/README.md` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - UNISAL zapisuje wyniki **wewnątrz katalogu wejściowego**: `KATALOG/saliency/` obok `KATALOG/images/`.
-  Katalog roboczy zakładaj więc w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`) albo w katalogu
+  Katalog roboczy zakładaj więc w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`) albo w katalogu
   artefaktów projektu, nie w katalogu z oryginalnymi grafikami klienta.
 - Wagi są lokalne; program nie pobiera niczego z sieci i nie zapisuje pamięci podręcznej torch (w próbach nic
   nie przybyło w `$TORCH_HOME`).
@@ -85,7 +85,7 @@ magick -size 1200x628 gradient:'#0f172a-#1e3a8a' -fill white -font DejaVu-Sans-B
 magick -size 1200x628 gradient:'#0f172a-#1e3a8a' -fill white -font DejaVu-Sans-Bold -pointsize 64 \
   -annotate +60+180 'Nowa kolekcja jesień' -fill '#374151' -draw 'roundrectangle 980,560 1160,610 10,10' \
   -fill '#9ca3af' -pointsize 22 -annotate +1010+592 'Kup teraz' baner/images/b_male_cta.png
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path baner --is_video False --source SALICON
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path baner --is_video False --source SALICON
 magick identify baner/saliency/*.png
 ```
 
@@ -139,7 +139,7 @@ na kolory; bez niej nakładka szarej mapy tylko przyciemnia obraz.
 
 ```bash
 cp -r baner baner-mit && rm -rf baner-mit/saliency
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path baner-mit --is_video False --source MIT1003
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path baner-mit --is_video False --source MIT1003
 python-ocena udzial.py baner-mit/saliency/a_duze_cta.png 60 420 460 520
 ```
 
@@ -152,7 +152,7 @@ Do decyzji porównuj warianty w obrębie jednego `--source`.
 ```bash
 mkdir -p wideo/images
 ffmpeg -v error -y -i film.mp4 -vf "fps=10,scale=640:-2" -frames:v 20 wideo/images/frame_%04d.jpg
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path wideo --is_video True --source DHF1K
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path wideo --is_video True --source DHF1K
 ls wideo/saliency | wc -l
 ```
 
@@ -177,7 +177,7 @@ do pokazania klientowi, gdzie „ucieka” wzrok. `-framerate` obu sekwencji mus
 mkdir -p strona/images
 chrome --headless=new --no-sandbox --disable-gpu --window-size=1280,720 \
   --screenshot="$PWD/strona/images/strona.png" "file://$PWD/strona.html"
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path strona --is_video False
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path strona --is_video False
 B=$(magick strona/images/strona.png -alpha off -fuzz 3% -fill '#ff0000' -opaque '#f59e0b' -fill black +opaque '#ff0000' -format '%@' info:)
 echo "$B"                                         # 264x64+40+319  (ramka przycisku w kolorze #f59e0b)
 python-ocena udzial.py strona/saliency/strona.png 40 319 304 383
@@ -206,7 +206,7 @@ Po pomyłce usuń pusty katalog `images/saliency`, bo przy kolejnym przebiegu zo
 ```bash
 for d in kampania/*/; do
   [ -d "$d/images" ] || continue
-  python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path "$d" --is_video False
+  python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path "$d" --is_video False
   echo "$d: $(ls "$d/saliency" | wc -l) map"
 done
 ```
@@ -257,7 +257,7 @@ kończy się na y=207: przycisk przy dolnej krawędzi w ogóle nie trafia do str
 ```bash
 mkdir -p mobile/images
 chrome --headless=new --no-sandbox --disable-gpu --window-size=390,844   --screenshot="$PWD/mobile/images/strona-390.png" "file://$PWD/strona.html"
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path mobile --is_video False
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path mobile --is_video False
 python-ocena udzial.py mobile/saliency/strona-390.png 40 403 304 467
 ```
 
@@ -272,7 +272,7 @@ mkdir -p warianty/images && cp baner/images/a_duze_cta.png warianty/images/
 magick -size 1200x628 gradient:'#0f172a-#1e3a8a' -fill white -font DejaVu-Sans-Bold -pointsize 64 \
   -annotate +60+180 'Nowa kolekcja jesień' -fill '#f59e0b' -draw 'roundrectangle 740,420 1140,520 20,20' \
   -fill '#111827' -pointsize 44 -annotate +790+488 'Kup teraz' warianty/images/c_cta_prawo.png
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder --folder_path warianty --is_video False
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder --folder_path warianty --is_video False
 python-ocena udzial.py warianty/saliency/a_duze_cta.png 60 420 460 520      # 38,6%, wskaźnik 7,27
 python-ocena udzial.py warianty/saliency/c_cta_prawo.png 740 420 1140 520   # 40,3%, wskaźnik 7,59
 ```
@@ -283,7 +283,7 @@ Zmieniaj w eksperymencie jedną cechę naraz (kolor, rozmiar, położenie, tekst
 
 ### Jak UNISAL widzi obraz
 
-W trybie obrazów (`FolderImageDataset` w `/danaco/programy/obraz/unisal/program/unisal/data.py`) wejście jest
+W trybie obrazów (`FolderImageDataset` w `/danaco-nexus/danaco-programs/obraz/unisal/program/unisal/data.py`) wejście jest
 skalowane do `out_size=(288, 384)` (wysokość × szerokość) z filtrem Lanczos, a mapa wraca do rozmiaru oryginału.
 Drobne elementy (mały tekst w rogu dużego plakatu) po takim zmniejszeniu tracą szczegóły — do oceny małych
 elementów kadruj fragment i analizuj go osobno. Obraz bardzo wąski albo bardzo wysoki (np. długa strona w jednym
@@ -346,6 +346,6 @@ zrzucie) jest zniekształcany proporcjonalnie — zrzuty stron rób w wysokości
 
 ## 11. Licencja
 
-UNISAL — Apache License 2.0 (`/danaco/programy/obraz/unisal/program/LICENSE`). Wagi trenowane na zbiorach
+UNISAL — Apache License 2.0 (`/danaco-nexus/danaco-programs/obraz/unisal/program/LICENSE`). Wagi trenowane na zbiorach
 akademickich (SALICON, DHF1K, Hollywood-2, UCF Sports, MIT1003) — przed komercyjnym wykorzystaniem wyników
 w raportach dla klienta sprawdź warunki tych zbiorów (niesprawdzone na serwerze).

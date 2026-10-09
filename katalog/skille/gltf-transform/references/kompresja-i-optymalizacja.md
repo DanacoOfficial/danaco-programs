@@ -26,7 +26,7 @@ wariantów, priorytet szybkości reakcji nad absolutnie minimalnym rozmiarem).
 - **KTX2/BasisU** — format skompresowany "GPU-ready" (dekompresja bezpośrednio na GPU, bez
   dekodowania do pełnej bitmapy w pamięci CPU najpierw) — **najniższe zużycie VRAM** spośród tych
   trzech opcji, ale `gltf-transform` sam z siebie go nie generuje w tej wersji; na serwerze Danaco do
-  tego służy `gltfpack` (`/danaco/programy/bin/gltfpack`, natywny, osobne narzędzie) z
+  tego służy `gltfpack` (`/danaco-nexus/danaco-programs/bin/gltfpack`, natywny, osobne narzędzie) z
   `-tc` (kompresja tekstur KTX2/BasisU). Dla scen z bardzo wieloma teksturami jednocześnie w pamięci
   (rozbudowane środowiska 3D, nie pojedynczy produkt) różnica w zużyciu VRAM między WebP a KTX2 bywa
   decydująca dla płynności na słabszych urządzeniach klienta.

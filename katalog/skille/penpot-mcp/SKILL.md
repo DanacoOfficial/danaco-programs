@@ -13,7 +13,7 @@ klient AI (Claude) ──HTTP /mcp──► penpot-mcp (Nexus) ◄──WebSocke
                                                                       w karcie Penpota (przeglądarka człowieka,
                                                                       otwarty konkretny plik projektu)
 ```
-- Serwer: `/danaco/programy/bin/penpot-mcp` (Node, katalog `web/penpot-mcp/program/packages/server`).
+- Serwer: `/danaco-nexus/danaco-programs/bin/penpot-mcp` (Node, katalog `web/penpot-mcp/program/packages/server`).
   Domyślnie `127.0.0.1:4401/mcp` (Streamable HTTP) i WebSocket `4402`.
 - **Każde narzędzie działające na projekcie** (`execute_code`, `export_shape`, `import_image`) wymaga
   podłączonej wtyczki; bez niej: `Tool execution failed: Error: No Penpot plugin instances are
@@ -43,7 +43,7 @@ zadaniu; nasłuch tylko 127.0.0.1. Zatrzymanie: `kill PID` (log: `Penpot MCP Ser
 
 Wtyczkę (manifest + kod) trzeba też podać przeglądarce — serwer jej nie serwuje:
 ```bash
-cd /danaco/programy/web/penpot-mcp/program/packages/plugin/dist
+cd /danaco-nexus/danaco-programs/web/penpot-mcp/program/packages/plugin/dist
 python3 -m http.server 12132 --bind 127.0.0.1 > /dev/null 2>&1 &
 curl -s http://127.0.0.1:12132/manifest.json | head -3      # "name": "Penpot MCP Plugin"
 ```
@@ -73,7 +73,7 @@ Klient AI po stronie Nexusa (Claude Code):
 
 Odpowiedzi serwera są w formacie SSE (`data: {...}`), nie zwykłym JSON. Klient (sprawdzony):
 ```bash
-K=/danaco/programy/katalog/skille/penpot-mcp/references/mcp_klient.py
+K=/danaco-nexus/danaco-programs/katalog/skille/penpot-mcp/references/mcp_klient.py
 python3 $K http://127.0.0.1:12130/mcp lista
 # execute_code - ['code']
 # high_level_overview - []

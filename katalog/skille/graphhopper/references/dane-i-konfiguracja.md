@@ -34,7 +34,7 @@ Sieć do Geofabrik działa.
 | cała Polska `.osm.pbf` | `…/europe/poland-latest.osm.pbf` | około 1,9 GB | graf około 3 GB, potrzeba `GH_JAVA_OPTS=-Xmx8g` |
 | własny prostokąt | `osmium extract -b 17.78,50.58,18.04,50.77 opolskie.osm.pbf -o opole.osm.pbf -s smart` | 6,8 MB (miasto Opole) | 1,1 s |
 
-Nakładka `/danaco/programy/bin/graphhopper` uruchamia `java ${GH_JAVA_OPTS:--Xmx8g} -jar graphhopper-web-11.0.jar`.
+Nakładka `/danaco-nexus/danaco-programs/bin/graphhopper` uruchamia `java ${GH_JAVA_OPTS:--Xmx8g} -jar graphhopper-web-11.0.jar`.
 Domyślnie rezerwuje więc 8 GB sterty. Dla województwa wystarcza `-Xmx3g`, a przy małych wycinkach ustaw
 `GH_JAVA_OPTS=-Xmx1g`, żeby nie zajmować pamięci współdzielonego serwera. Polecenie `--version` nie wypisuje
 numeru: wersja wynika z nazwy pliku JAR (11.0).

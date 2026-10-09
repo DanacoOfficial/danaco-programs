@@ -39,11 +39,11 @@ Powiązane programy: `bielik-minitron` (model 7B), `pllum`, `llama-server`. Zale
 
 ## 2. Instalacja i ścieżki
 
-- Polecenie: `/danaco/programy/bin/bielik`.
-- Model: `/danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf`
+- Polecenie: `/danaco-nexus/danaco-programs/bin/bielik`.
+- Model: `/danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf`
   (około 7 GB).
-- Silnik: `/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion`.
-- Praca w piaskownicy agenta: katalog roboczy do zapisu, `/danaco/programy` tylko do odczytu, sieć nie
+- Silnik: `/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion`.
+- Praca w piaskownicy agenta: katalog roboczy do zapisu, `/danaco-nexus/danaco-programs` tylko do odczytu, sieć nie
   jest używana. Domyślny limit uruchomienia wynosi 600 s.
 - Programy Danaco działają na danaco-nexus. Z innych serwerów używaj narzędzia `uruchom` serwera MCP
   `danaco-programy`.
@@ -71,7 +71,7 @@ Pomoc `bielik --help` (także `-h` lub wywołanie bez argumentu) wypisuje ścią
 ## 4. Najważniejsze zasady pracy
 
 1. **Uruchamiaj pojedynczo i z niskim priorytetem.** Proces zajmuje około 7 GB pamięci i znaczną część
-   wątków. Wzorzec: `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 bielik …`.
+   wątków. Wzorzec: `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 bielik …`.
 2. **Pierwsze wywołanie jest wolne, kolejne szybkie.** Zimny cache pliku modelu: do 136 s; ciepły: około 1,6 s
    ładowania. Kilka wywołań rób jedno po drugim. Szczegóły: `references/wydajnosc-i-czasy.md`.
 3. **Limit tokenów ucina tekst bez ostrzeżenia.** Sprawdzaj znacznik `[end of text]` na końcu wyniku;
@@ -408,7 +408,7 @@ Reguły ogólne:
 Cechą `bielik` jest lokalność: model działa w całości na serwerze, bez sieci i bez klucza API.
 
 - Treść zapytania nie opuszcza serwera, więc nadaje się do briefów z danymi klienta.
-- Wynik zapisujesz w katalogu roboczym zadania. `/danaco/programy` jest tylko do odczytu.
+- Wynik zapisujesz w katalogu roboczym zadania. `/danaco-nexus/danaco-programs` jest tylko do odczytu.
 - Nie wklejaj do zapytania haseł, kluczy ani tokenów: pozostaną w historii poleceń i plikach wynikowych.
 - Zapytania ze zmiennymi środowiskowymi zapisanymi w poleceniu (`env BIELIK_SYSTEM=...`) widać na liście
   procesów; w roli systemowej nie umieszczaj danych poufnych.

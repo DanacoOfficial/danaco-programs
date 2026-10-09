@@ -18,7 +18,7 @@ narzędzi pakietu oletools (`oleid`, `olevba`, `mraptor`, `msodde`, `oleobj`, `r
 ## Zasady wspólne dla oletools
 
 Sześć poleceń pochodzi z pakietu oletools 0.60 i korzysta z jednego środowiska:
-`/danaco/programy/bezpieczenstwo/oletools/srodowisko`. Nakładki leżą w `/danaco/programy/bin/`.
+`/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko`. Nakładki leżą w `/danaco-nexus/danaco-programs/bin/`.
 Każde polecenie przyjmuje jeden lub kilka plików i tylko je czyta: nic nie uruchamia.
 Podejrzane dokumenty analizuj wyłącznie w katalogu tymczasowym, nie w katalogu domowym.
 

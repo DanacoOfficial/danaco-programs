@@ -14,7 +14,7 @@ dystrybucji są **npm** (instalacja pakietów, `package.json`/`package-lock.json
 
 Node jest fundamentem całego ekosystemu JS na serwerze: eslint, tsc, vite, vitest, jest, playwright,
 prettier, stylelint, svgo, knip, jscpd, lighthouse, pa11y, depcruise i inne to pakiety w
-`/danaco/programy/kod/node/lib/node_modules`, uruchamiane tym samym interpreterem.
+`/danaco-nexus/danaco-programs/kod/node/lib/node_modules`, uruchamiane tym samym interpreterem.
 
 **Co odróżnia dobrą pracę z Node od przeciętnej:**
 - instalacja jest **odtwarzalna** (lockfile w repozytorium, `npm ci` w automatyzacji, jeden menedżer
@@ -37,27 +37,27 @@ prettier, stylelint, svgo, knip, jscpd, lighthouse, pa11y, depcruise i inne to p
 
 | Polecenie | Ścieżka | Wersja (sprawdzone 01.10.2026) |
 |---|---|---|
-| `node` | `/danaco/programy/bin/node` → `/danaco/programy/kod/node/bin/node` | v26.8.2 |
-| `npm` | `/danaco/programy/bin/npm` | 11.19.1 |
-| `npx` | `/danaco/programy/bin/npx` | 11.19.1 |
+| `node` | `/danaco-nexus/danaco-programs/bin/node` → `/danaco-nexus/danaco-programs/kod/node/bin/node` | v26.8.2 |
+| `npm` | `/danaco-nexus/danaco-programs/bin/npm` | 11.19.1 |
+| `npx` | `/danaco-nexus/danaco-programs/bin/npx` | 11.19.1 |
 
-Konfiguracja npm na serwerze (sprawdzone 01.10.2026): `npm config get cache` → `/danaco/cache/npm`
+Konfiguracja npm na serwerze (sprawdzone 01.10.2026): `npm config get cache` → `/danaco-nexus/danaco-cache/npm`
 (wspólny cache, zmienne `NPM_CONFIG_CACHE`/`npm_config_cache`), `prefix` →
-`/danaco/programy/kod/node` (katalog programów — **nie** instaluj tam `-g`), rejestr
+`/danaco-nexus/danaco-programs/kod/node` (katalog programów — **nie** instaluj tam `-g`), rejestr
 `https://registry.npmjs.org/` z bezpośrednim dostępem (bez pośrednika), `ignore-scripts=false`.
 Ustawiona jest też `NODE_COMPILE_CACHE` (pamięć skompilowanego kodu V8 między uruchomieniami).
 
-Skąd npm czyta, dokąd pisze (stan 02.10.2026): na kontach `admin` i `agent` wspólny `/danaco/cache/npm`
+Skąd npm czyta, dokąd pisze (stan 02.10.2026): na kontach `admin` i `agent` wspólny `/danaco-nexus/danaco-cache/npm`
 (zapis grupy `programy-zapis`) — sprawdzone `npm install left-pad`, kod 0 na obu kontach. Nakładki `npm`,
 `npx` (i `storybook`, `shadcn`, `evidence-nowy`, `starlight-nowy`) wczytują `bin/.zapis-konta.sh`: gdy
-cache nie przyjmuje zapisu (piaskownica Nexusa — `/danaco/cache` tylko do odczytu, wcześniej `npm error
+cache nie przyjmuje zapisu (piaskownica Nexusa — `/danaco-nexus/danaco-cache` tylko do odczytu, wcześniej `npm error
 code EROFS`), ustawiają `npm_config_cache=$DANACO_KONTO/npm`, czyli katalog zadania. Sprawdzone
-w symulacji piaskownicy (`bwrap`, `/danaco/cache` tylko do odczytu): `npm install` kod 0. W takim
+w symulacji piaskownicy (`bwrap`, `/danaco-nexus/danaco-cache` tylko do odczytu): `npm install` kod 0. W takim
 przypadku `npm config get cache` pokazuje ścieżkę prywatną, a pakiety pobierane są od nowa.
 
 Zasady pracy:
 - Projekt i `node_modules` trzymaj w katalogu zadania albo w `$TMPDIR` (nie w `~`, nie w
-  `/danaco/programy`). Serwer HTTP w próbach: port `0` (system wybiera wolny) albo port z puli
+  `/danaco-nexus/danaco-programs`). Serwer HTTP w próbach: port `0` (system wybiera wolny) albo port z puli
   przydzielonej zadaniu, nasłuch `127.0.0.1`, zatrzymanie po teście.
 - Bez `npm install -g`: narzędzie jednorazowo → `npx --yes pakiet`, wielokrotnie w projekcie →
   `npm install -D pakiet` i `npm run`.

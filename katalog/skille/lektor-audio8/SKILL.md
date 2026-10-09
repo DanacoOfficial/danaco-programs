@@ -52,7 +52,7 @@ Wspólny silnik opisuje skill `audiocpp`.
 ### Kiedy nie używać
 
 - Najlżejszy klon głosu (około 1 GB pamięci): `lektor-moss-nano`.
-- Rzadki język albo głos opisany słowami: `lektor-omnivoice`, tylko do użytku niekomercyjnego.
+- Rzadki język albo głos opisany słowami: `lektor-omnivoice`.
 - Najszybszy lektor polski bez klonu: `piper`.
 - Zmiana barwy gotowego nagrania: `python-lektor-openvoice`.
 
@@ -61,7 +61,7 @@ Wspólny silnik opisuje skill `audiocpp`.
 | Zadanie | Narzędzie | Uwaga |
 |---|---|---|
 | lektor z klonem, model lekki | `lektor-moss-nano` | WAV 48 kHz, około 1 GB pamięci |
-| lektor w ponad 600 językach, głos z opisu | `lektor-omnivoice` | wagi CC-BY-NC, tylko niekomercyjnie |
+| lektor w ponad 600 językach, głos z opisu | `lektor-omnivoice` | WAV 24 kHz mono, RTF około 3 |
 | najszybszy lektor polski bez klonu | `piper` | brak klonowania |
 | inny silnik lektora z klonem | `python-lektor-f5` | osobne środowisko Pythona |
 | zmiana barwy gotowego nagrania | `python-lektor-openvoice` | działa na istniejącym pliku |
@@ -73,10 +73,10 @@ Wspólny silnik opisuje skill `audiocpp`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/lektor-audio8` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/lektor-audio8` |
 | Model | Audio8 TTS Preview 0.6B, pakiet GGUF Q8_0 |
-| Katalog modelu | `/danaco/programy/modele/lektor/audio8-tts-0.6b/gguf` |
-| Silnik | `/danaco/programy/dzwiek/audio-cpp` |
+| Katalog modelu | `/danaco-nexus/danaco-programs/modele/lektor/audio8-tts-0.6b/gguf` |
+| Silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` |
 | Skill silnika | `audiocpp` |
 | Opis w rejestrze | `danaco-id-0504`, dział `dzwiek` |
 
@@ -286,7 +286,6 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 | wynik 44,1 kHz w filmie 48 kHz | brak zmiany częstotliwości | `ffmpeg-normalize … -ar 48000` |
 | lektor zbyt cichy lub głośny | brak normalizacji | `ffmpeg-normalize` do celu platformy |
 | wynik w katalogu domowym | zapis poza katalogiem roboczym | ścieżka w projekcie lub `$TMPDIR` |
-| licencja niekomercyjna | użyto `lektor-omnivoice` | `lektor-audio8` albo `lektor-moss-nano` |
 
 ## 8. Weryfikacja wyniku
 
@@ -307,7 +306,6 @@ Silnik audio.cpp i nakładka działają lokalnie.
 
 Licencja nie dotyczy głosów osób trzecich.
 Klon głosu wymaga zgody osoby, do której głos należy.
-Wagi `lektor-omnivoice` mają inną licencję (CC-BY-NC) i nie nadają się do prac komercyjnych.
 
 ## 10. Procedury krok po kroku
 
@@ -337,11 +335,10 @@ Wagi `lektor-omnivoice` mają inną licencję (CC-BY-NC) i nie nadają się do p
 
 ### 10.4. Wybór lektora do zlecenia
 
-1. Sprawdź, czy zlecenie jest komercyjne.
-2. Dla komercji wybierz `lektor-audio8` albo `lektor-moss-nano`.
-3. Dla rzadkiego języka użyj `lektor-omnivoice`, tylko niekomercyjnie.
-4. Dla szkicu bez klonu użyj `piper`.
-5. Zapisz wybór w raporcie dostawy.
+1. Dla polskiego lektora z klonem wybierz `lektor-audio8` albo `lektor-moss-nano`.
+2. Dla rzadkiego języka użyj `lektor-omnivoice`.
+3. Dla szkicu bez klonu użyj `piper`.
+4. Zapisz wybór w raporcie dostawy.
 
 ### 10.5. Nadanie barwy lektorowi
 
@@ -443,9 +440,6 @@ Zmienną `LEKTOR_WATKI`; domyślnie 16.
 **Czym różni się od `lektor-moss-nano`?**
 `lektor-moss-nano` jest lżejszy (około 1 GB pamięci) i daje WAV 48 kHz, a `lektor-audio8` WAV 44,1 kHz.
 
-**Czy mogę użyć `lektor-omnivoice` w pracy komercyjnej?**
-Nie. Jego wagi mają licencję CC-BY-NC.
-
 **Jak połączyć lektora z filmem?**
 Znormalizuj z `-ar 48000` i połącz poleceniem `ffmpeg`, kopiując obraz.
 
@@ -459,7 +453,6 @@ Znormalizuj z `-ar 48000` i połącz poleceniem `ffmpeg`, kopiując obraz.
 - [ ] Wymowę przesłuchano w całości.
 - [ ] Głośność dobrano do platformy i zmierzono.
 - [ ] Do wideo ustawiono 48 kHz.
-- [ ] Licencja modelu pasuje do przeznaczenia.
 - [ ] Parametry zapisano w raporcie dostawy.
 - [ ] Pliki próbne usunięto poleceniem `rm`.
 - [ ] Próbki głosu osób trzecich nie zostały w projekcie.

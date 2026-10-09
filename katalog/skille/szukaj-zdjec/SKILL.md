@@ -75,7 +75,7 @@ Jest cienkim klientem API w wersji Danaco.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/szukaj-zdjec` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/szukaj-zdjec` |
 | Wersja | klient API |
 | Klucz Pexels | `PEXELS_API_KEY`, plik z `PEXELS_API_KEY_FILE` albo `/etc/danaco/klucze/pexels` |
 | Klucz Unsplash | `UNSPLASH_ACCESS_KEY`, plik z `UNSPLASH_ACCESS_KEY_FILE` albo `/etc/danaco/klucze/unsplash` |

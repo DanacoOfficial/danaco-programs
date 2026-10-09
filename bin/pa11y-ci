@@ -1,4 +1,4 @@
 #!/bin/sh
 # pa11y-ci: testy dostepnosci WCAG wielu adresow (plik .pa11yci albo mapa strony) w Chrome for Testing.
-export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco/programy/bin/chrome)}"
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/kontrola-stron/program/node_modules/.bin/pa11y-ci "$@"
+export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/kontrola-stron/program/node_modules/.bin/pa11y-ci "$@"

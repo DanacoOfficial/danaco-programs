@@ -56,9 +56,9 @@ panel z danymi”, wybierz `streamlit`.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `gradio`, plik `/danaco/programy/bin/gradio` |
-| Środowisko | `/danaco/programy/obraz/rembg/srodowisko` (gradio razem z rembg) |
-| Interpreter środowiska | `/danaco/programy/obraz/rembg/srodowisko/bin/python` |
+| Polecenie | `gradio`, plik `/danaco-nexus/danaco-programs/bin/gradio` |
+| Środowisko | `/danaco-nexus/danaco-programs/obraz/rembg/srodowisko` (gradio razem z rembg) |
+| Interpreter środowiska | `/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python` |
 | Wersja gradio | 6.15.1 |
 | Dodatkowo w środowisku | FastAPI 0.128, `gradio_client` |
 | Dział | ai |
@@ -72,13 +72,13 @@ Inne biblioteki Pythona trzeba mieć w tym samym środowisku `rembg`. Pakiet z i
 osobne środowisko w katalogu projektu.
 
 Zapisy wykonuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu.
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
 ```bash
 gradio --help
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14120 &
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14120
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14120
@@ -193,7 +193,7 @@ Sprawdza, że `gradio` odpowiada, i podaje wersję pakietu w środowisku `rembg`
 
 ```bash przepis
 gradio --help >/dev/null 2>&1 && echo pomoc-dostepna
-/danaco/programy/obraz/rembg/srodowisko/bin/python -c "import gradio; print(gradio.__version__)"
+/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python -c "import gradio; print(gradio.__version__)"
 # oczekiwane: pomoc-dostepna
 # oczekiwane: 6.15.1
 ```
@@ -203,7 +203,7 @@ gradio --help >/dev/null 2>&1 && echo pomoc-dostepna
 Uruchamia kalkulator VAT, czeka na gotowość, wywołuje go dla 250 zł netto i stawki 8%.
 
 ```bash przepis
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14120 >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14120 || kill $P
@@ -220,7 +220,7 @@ Zamiast zgadywać `/predict`, sprawdź, jakie endpointy ma aplikacja. Funkcja
 `oblicz_brutto` daje endpoint `/oblicz_brutto`.
 
 ```bash przepis
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14121 >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14121 || kill $P
@@ -236,7 +236,7 @@ echo koniec-przepisu
 Nadanie endpointowi nazwy `oblicz` oddziela kontrakt z innym programem od nazwy funkcji.
 
 ```bash przepis
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14122 --nazwa-api oblicz >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14122 || kill $P
@@ -253,7 +253,7 @@ Kwota ujemna wywołuje `gr.Error`; klient zgłasza wyjątek, który skrypt wypis
 `błąd klienta`. Test aplikacji powinien sprawdzać także tę ścieżkę.
 
 ```bash przepis
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14123 >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14123 || kill $P
@@ -268,7 +268,7 @@ echo koniec-przepisu
 Po `kill` port ma być zwolniony. Zliczenie wierszy `ss` ma dać `0`.
 
 ```bash przepis
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14124 >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14124 || kill $P
@@ -436,7 +436,7 @@ Zasady bezpieczeństwa z `references/uruchamianie-i-bezpieczenstwo.md` obowiązu
 5. `server_name="127.0.0.1"`, `share=False`, `GRADIO_ANALYTICS_ENABLED=False`.
 6. Test klientem programowym przechodzi dla przykładów i dla przypadku błędu.
 7. Proces zatrzymany, port wolny.
-8. Zlecenie nie zostawiło plików w `~` ani w `/danaco/programy`.
+8. Zlecenie nie zostawiło plików w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 18. Licencja programu
 

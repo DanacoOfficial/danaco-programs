@@ -46,8 +46,8 @@ NatronRenderer --version
 # Natron version 2.5 at commit ... on branch tags/v2.5.0
 ```
 
-`/danaco/programy/bin/NatronRenderer` woła
-`/danaco/programy/wideo/natron/program/NatronRenderer`. Bez okna X11 program **zawsze** wypisuje na
+`/danaco-nexus/danaco-programs/bin/NatronRenderer` woła
+`/danaco-nexus/danaco-programs/wideo/natron/program/NatronRenderer`. Bez okna X11 program **zawsze** wypisuje na
 starcie `Error while loading OpenGL: X11: Failed to open display` i `OpenGL rendering is disabled` —
 to nie jest błąd wymagający naprawy, tylko informacja, że renderowanie idzie ścieżką CPU (CImg),
 bez akceleracji GPU. Ignoruj te dwie linie w logach.
@@ -57,7 +57,7 @@ bez akceleracji GPU. Ignoruj te dwie linie w logach.
 na katalog roboczy zadania:
 ```
 mkdir -p KATALOG_ROBOCZY/home
-HOME=KATALOG_ROBOCZY/home TMPDIR=/danaco/cache/konta/admin/tmp NatronRenderer ...
+HOME=KATALOG_ROBOCZY/home TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp NatronRenderer ...
 ```
 Potwierdzone testem: przy takim wywołaniu `.config/INRIA/Natron.conf` i `.Natron/` powstają w
 `KATALOG_ROBOCZY/home/`, nie w prawdziwym `$HOME`.
@@ -292,7 +292,7 @@ używaj `-s` tylko z writerem obrazu (`WriteOIIO`).
 ```
 mkdir -p home
 HOME=$TMPDIR/natron-praca/home \
-  TMPDIR=/danaco/cache/konta/admin/tmp \
+  TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp \
   NatronRenderer -w Write1 1 skrypt5.py
 ```
 Potwierdzone testem: `.config/INRIA/Natron.conf` i `.Natron/` powstają w podanym katalogu, nie w
@@ -397,7 +397,7 @@ z kluczem: 1,2 s.
 ```bash
 mkdir -p home
 WE=$PWD/kadr.png WY=$PWD/klucz.png CP=$PWD/pusta_plansza.png \
-  HOME=$PWD/home timeout -k 10 120 nice -n 19 NatronRenderer -w Write1 /danaco/programy/katalog/skille/natronrenderer/references/klucz_pik.py 1
+  HOME=$PWD/home timeout -k 10 120 nice -n 19 NatronRenderer -w Write1 /danaco-nexus/danaco-programs/katalog/skille/natronrenderer/references/klucz_pik.py 1
 # bez planszy: KOLOR="0.21,0.68,0.23" (próbka tła 0–1), opcjonalnie CLIP="0.1,0.9"
 magick klucz.png -background '#203040' -flatten podglad.png      # obejrzyj na kontrastowym tle
 ```

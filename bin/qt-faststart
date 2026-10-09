@@ -1,4 +1,4 @@
 #!/bin/sh
 # qt-faststart: przenosi indeks moov na poczatek MP4/MOV bez ponownego kodowania (FFmpeg 9: -movflags +faststart).
 [ $# -eq 2 ] || { echo "uzycie: qt-faststart WEJSCIE.mp4 WYJSCIE.mp4" >&2; exit 2; }
-exec /danaco/programy/bin/ffmpeg -hide_banner -loglevel error -y -i "$1" -map 0 -c copy -movflags +faststart "$2"
+exec /danaco-nexus/danaco-programs/bin/ffmpeg -hide_banner -loglevel error -y -i "$1" -map 0 -c copy -movflags +faststart "$2"

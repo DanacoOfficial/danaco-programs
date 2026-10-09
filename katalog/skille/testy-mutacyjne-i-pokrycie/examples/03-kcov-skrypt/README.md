@@ -5,7 +5,7 @@ liczb ujemnych. Zmierzyć, które linie wykonują testy wywołań, i znaleźć n
 
 **Polecenia (sprawdzone 01.10.2026; kcov 43).**
 ```bash
-M=/danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie
+M=/danaco-nexus/danaco-programs/katalog/skille/testy-mutacyjne-i-pokrycie
 W=$TMPDIR/kc && mkdir -p $W && cp $M/examples/03-kcov-skrypt/skrypt.sh $W/ && cd $W && chmod +x skrypt.sh
 $M/scripts/pokrycie-bash.sh ./skrypt.sh -- dodaj
 $M/scripts/pokrycie-bash.sh ./skrypt.sh -- dodaj -- odejmij 5 2 -- xyz

@@ -5,7 +5,7 @@ oddaniem klientowi. Znaleźć podatności, poprawić przyczyny, zostawić tylko 
 
 **Polecenia (sprawdzone 02.10.2026, semgrep 1.177.0, reguły lokalne offline).**
 ```bash
-S=/danaco/programy/katalog/skille/semgrep/scripts; E=/danaco/programy/katalog/skille/semgrep/examples/01-audyt-aplikacji
+S=/danaco-nexus/danaco-programs/katalog/skille/semgrep/scripts; E=/danaco-nexus/danaco-programs/katalog/skille/semgrep/examples/01-audyt-aplikacji
 $S/bramka-sast.sh $E/przed --wyniki $TMPDIR/sast-przed      # dobór reguł: python/lang,requests,jwt,cryptography,flask,jinja2 + js/lang,browser + secrets + reguły Danaco
 $S/bramka-sast.sh $E/po --wyniki $TMPDIR/sast-po
 ```

@@ -35,18 +35,18 @@ testowym `danaco.pl/przyklad` w `$TMPDIR/rozb/gi/mod` i na źródłach `net/http
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/goimports` → `/danaco/programy/kod/go/narzedzia/goimports` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/goimports` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/goimports` |
 | Wersja | brak `--version`; `go version -m $(readlink -f $(command -v goimports))` → `go1.26.0`, `mod golang.org/x/tools v0.50.0` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `goimports -w -local github.com/danaco/faktury .` |
-| Środowisko Go | `GOROOT=/danaco/programy/kod/go/go`, `GOPATH=/danaco/cache/go`, `GOMODCACHE=/danaco/cache/go-mod` (wspólna pamięć modułów; od 01.10.2026 zapisywalna dla grupy `programy-zapis`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `goimports -w -local github.com/danaco/faktury .` |
+| Środowisko Go | `GOROOT=/danaco-nexus/danaco-programs/kod/go/go`, `GOPATH=/danaco-nexus/danaco-cache/go`, `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod` (wspólna pamięć modułów; od 01.10.2026 zapisywalna dla grupy `programy-zapis`) |
 
 ## Pliki tymczasowe i pamięć podręczna
 
 - goimports nie tworzy pamięci podręcznej. Z `-w` nadpisuje pliki źródłowe, a bez niego pisze na stdout.
 - Do znajdowania pakietów skanuje `GOROOT/src`, bieżący moduł i pamięć modułów (log `-v`: `scanning
-  /danaco/programy/kod/go/go/src … in 6.7ms`). Przy wspólnej pamięci serwera widzi moduły, których
+  /danaco-nexus/danaco-programs/kod/go/go/src … in 6.7ms`). Przy wspólnej pamięci serwera widzi moduły, których
   projekt nie używa, co prowadzi do błędnych importów (przepis 6).
-- Próby rób w `$TMPDIR=/danaco/cache/konta/$USER/tmp`, nie w `~`.
+- Próby rób w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nie w `~`.
 
 ## Przegląd opcji
 
@@ -69,7 +69,7 @@ or directory`).
 
 ## Przepisy krok po kroku
 
-Na początku ustaw środowisko: `. /danaco/programy/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh`.
+Na początku ustaw środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh`.
 Moduł testowy ma `go.mod` z `module danaco.pl/przyklad` i pakiet `pakiet/` ze stałą `X`.
 
 ### 1. Które pliki wymagają poprawy
@@ -151,7 +151,7 @@ go build ./...                       # no required module provides package githu
 gopls imports -d zewnetrzny.go       # import "gopkg.in/yaml.v3" (zgodnie z go.mod)
 ```
 
-Ze wspólną pamięcią modułów (`/danaco/cache/go-mod` zawiera `github.com/oasdiff/yaml@v0.1.1`) goimports
+Ze wspólną pamięcią modułów (`/danaco-nexus/danaco-cache/go-mod` zawiera `github.com/oasdiff/yaml@v0.1.1`) goimports
 wybrał przypadkowy moduł z pamięci, a kompilacja się nie udała. Po `go get gopkg.in/yaml.v3@v3.0.1`
 z prywatnym `GOMODCACHE` goimports nie dodał niczego: log `-v` pokazał „module gopkg.in/yaml.v3 has
 not been downloaded and will be ignored”. `gopls imports` w obu konfiguracjach dopisał poprawny
@@ -351,7 +351,7 @@ Log `-v` pokazuje kolejne kroki:
 
 - `go env -json GO111MODULE GOFLAGS … GOMODCACHE …` odczytuje konfigurację;
 - `go list -m -e -json ...` wypisuje moduły;
-- `scanning /danaco/programy/kod/go/go/src` (około 7 ms) przeszukuje bibliotekę standardową;
+- `scanning /danaco-nexus/danaco-programs/kod/go/go/src` (około 7 ms) przeszukuje bibliotekę standardową;
 - `scanning <moduł>` przeszukuje bieżący moduł.
 
 Linie `module X has not been downloaded and will be ignored` i `skipping nonexistent directory` znaczą,
@@ -384,7 +384,7 @@ niedodany). Ponieważ był celowo zepsuty, `go vet` zatrzymał skrypt komunikate
 ## Integracja z innymi programami serwera
 
 - **Hook i CI:** `test -z "$(goimports -l .)"` → `go vet ./...` → `go build ./...` → `go test ./...` (albo
-  `gotestsum`) → `golangci-lint run`. Wzorzec `/danaco/programy/zasoby/wzorce/lefthook.yml` ma zadanie
+  `gotestsum`) → `golangci-lint run`. Wzorzec `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` ma zadanie
   `format-go` z `glob: "*.go"`, `exclude: ["vendor/**"]`, `run: "{sciezka} goimports -w {staged_files}"`
   i `stage_fixed: true`. Poprawia pliki przy commicie i dodaje je ponownie do indeksu. Pliki generowane
   wyklucz tam dodatkowym wzorcem `exclude`.

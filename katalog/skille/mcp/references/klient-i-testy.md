@@ -43,12 +43,12 @@ pokazuje, czy opisy są czytelne, schematy poprawne, a błędy zgłaszane we wł
 7. `await sesja.read_resource(adres)` odczytuje zasób; treść jest w `contents[0].text`.
 
 Interpreter musi mieć pakiet `mcp`. Na serwerze jest nim interpreter środowiska `semgrep`
-(`/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python`).
+(`/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python`).
 
 ## 3. Skrypt test-mcp.py
 
 ```
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 ```
 

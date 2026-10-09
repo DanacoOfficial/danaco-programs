@@ -1,3 +1,3 @@
 #!/bin/sh
 # Nakladka: headscale
-exec /danaco/programy/serwery/headscale/program/headscale "$@"
+exec /danaco-nexus/danaco-programs/serwery/headscale/program/headscale "$@"

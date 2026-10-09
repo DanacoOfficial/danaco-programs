@@ -113,7 +113,7 @@ Pozycja w tickach LMMS po przeniesieniu z MIDI to tick MIDI razy 48 podzielony p
 
 ## 6. Katalog danych programu
 
-Dane programu leżą pod `/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms/`, dalej `$LM`.
+Dane programu leżą pod `/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/share/lmms/`, dalej `$LM`.
 
 | Katalog | Zawartość |
 |---|---|
@@ -123,7 +123,7 @@ Dane programu leżą pod `/danaco/programy/dzwiek/lmms/program/app/usr/share/lmm
 | `$LM/presets/` | presety instrumentów `.xpf` w katalogach po nazwie instrumentu |
 | `$LM/samples/` | sample dźwiękowe |
 
-Wtyczki leżą w `/danaco/programy/dzwiek/lmms/program/app/usr/lib/lmms/`; są wśród nich tripleoscillator, lb302,
+Wtyczki leżą w `/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/lib/lmms/`; są wśród nich tripleoscillator, lb302,
 organic, zynaddsubfx, sf2player, audiofileprocessor, kicker, monstro, watsyn, reverbsc, delay, eq, bitcrush,
 dynamicsprocessor, ladspaeffect, midiimport i midiexport.
 

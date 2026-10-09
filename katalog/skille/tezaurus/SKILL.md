@@ -64,7 +64,7 @@ tabeli.
 | Element | Wartość |
 |---|---|
 | Polecenie | `tezaurus` |
-| Ścieżka | `/danaco/programy/bin/tezaurus` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/tezaurus` |
 | Dane | `/usr/share/mythes/th_pl_PL_v2.dat` i `.idx` (pakiet `mythes-pl`) |
 | Wersja | mythes-pl 1.5, Python 3.12 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |

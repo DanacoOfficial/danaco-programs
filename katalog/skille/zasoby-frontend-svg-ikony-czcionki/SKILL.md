@@ -70,7 +70,7 @@ pwa-asset-generator --help | head -3
 glyphhanger --version
 ```
 
-Wszystkie trzy: `/danaco/programy/bin/<nazwa>` (Node, owijka ustawia `CHROME_PATH`/
+Wszystkie trzy: `/danaco-nexus/danaco-programs/bin/<nazwa>` (Node, owijka ustawia `CHROME_PATH`/
 `PLAYWRIGHT_BROWSERS_PATH` albo `PUPPETEER_EXECUTABLE_PATH` na Chrome zainstalowany na serwerze —
 `pwa-asset-generator` i `glyphhanger` **uruchamiają headless Chromium** wewnętrznie (przez puppeteer), w
 przeciwieństwie do `svgr`, który jest czystą transformacją tekstu bez przeglądarki. Praca bezokienna
@@ -81,7 +81,7 @@ ekranu X). `svgr` i `glyphhanger` nie łączą się z siecią przy pracy na **lo
 **zdalny** adres URL zamiast lokalnego pliku (`glyphhanger https://...`) — wtedy analogicznie potrzebuje
 sieci przez pośrednika.
 
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco/programy`, `/usr`,
+**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco-nexus/danaco-programs`, `/usr`,
 `/etc` tylko do odczytu; limity `run_program` (600 s domyślnie — **istotne** dla `pwa-asset-generator` przy
 generowaniu pełnego kompletu ekranów startowych, patrz sekcja 3 i pułapka w sekcji 4; 40 plików wyniku —
 pełny komplet ikon+splash to **kilkadziesiąt** plików, blisko limitu, rozważ `jako_zip`; 1,5 GB — bez
@@ -353,5 +353,5 @@ programistyczne operujące na plikach/stronach przekazanych przez użytkownika. 
 wejście `glyphhanger --subset` (np. DejaVu Sans w przepisie 4) ma **własną, niezależną licencję** —
 zawsze sprawdź warunki licencyjne konkretnego kroju źródłowego przed dystrybucją obciętego pliku WOFF2 na
 stronie klienta; obcięcie liczby glifów nie zmienia ani nie unieważnia licencji samego kroju — kroje z katalogu
-`/danaco/programy/zasoby/kroje` mają manifest z jawnymi warunkami użycia, więc to naturalny punkt startowy przy
+`/danaco-nexus/danaco-programs/zasoby/kroje` mają manifest z jawnymi warunkami użycia, więc to naturalny punkt startowy przy
 doborze materiału wejściowego dla `glyphhanger --subset` w pracy dla klienta.

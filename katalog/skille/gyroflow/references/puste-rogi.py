@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Udział klatek z pustymi (czarnymi) rogami po stabilizacji i największy pusty obszar.
-Użycie: python puste-rogi.py plik.mp4 [...]   (OpenCV, np. /danaco/programy/obraz/ocena/srodowisko/bin/python)
+Użycie: python puste-rogi.py plik.mp4 [...]   (OpenCV, np. /danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python)
 Róg = kwadrat 2% szerokości kadru; pusty, gdy > 50% jego pikseli ma jasność < 8."""
 import sys, cv2, numpy as np
 print('plik\tklatki\tklatki_z_pustym_rogiem_%\tmax_puste_%kadru')

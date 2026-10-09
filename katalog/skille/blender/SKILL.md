@@ -42,12 +42,12 @@ własne skille; zwykła praca i render idą przez `blender`.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie `blender` | `/danaco/programy/bin/blender` |
-| program | `/danaco/programy/3d/blender/program/blender` |
-| Python Blendera | `/danaco/programy/3d/blender/program/5.2/python/bin/python3.13` |
-| HDRI do odbić (997 plików 2k) | `/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr` |
-| modele przykładowe | `/danaco/programy/zasoby/3d/` (gltf-sample-assets, Kenney) |
-| tekstury PBR | `/danaco/programy/zasoby/3d/ambientcg/`, katalog `polyhaven/tekstury/` |
+| polecenie `blender` | `/danaco-nexus/danaco-programs/bin/blender` |
+| program | `/danaco-nexus/danaco-programs/3d/blender/program/blender` |
+| Python Blendera | `/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13` |
+| HDRI do odbić (997 plików 2k) | `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr` |
+| modele przykładowe | `/danaco-nexus/danaco-programs/zasoby/3d/` (gltf-sample-assets, Kenney) |
+| tekstury PBR | `/danaco-nexus/danaco-programs/zasoby/3d/ambientcg/`, katalog `polyhaven/tekstury/` |
 
 Program nie zapisuje niczego w katalogu programów. Katalog domowy konta jest zamknięty do zapisu,
 dlatego pliki konfiguracyjne i pamięć podręczną Blendera przenosi na pamięć konta skrypt
@@ -173,7 +173,7 @@ Nazwa `BLENDER_EEVEE_NEXT` z Blendera 4.2 w wersji 5.2.1 nie istnieje: w Pythoni
 ```bash przepis-bez-uruchomienia
 # powód: wymaga modelu glb i HDRI z katalogu zasobów serwera, spoza katalogu przepisu
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --rozdzielczosc 800x800 --probki 32 -o podglad.png
 bash $S/budzet-renderu.sh $S/studio-produkt.py 1600x1600 128 -- --model $M --wysokosc 0.26
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --rozdzielczosc 1600x1600 --probki 128 -o packshot.png

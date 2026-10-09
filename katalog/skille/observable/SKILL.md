@@ -43,15 +43,15 @@ Użyj `observable`, gdy:
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/observable` |
-| środowisko | `/danaco/programy/web/observable-framework/srodowisko` (Framework 1.13.4) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/observable` |
+| środowisko | `/danaco-nexus/danaco-programs/web/observable-framework/srodowisko` (Framework 1.13.4) |
 | test działania | `observable --version >/dev/null 2>&1` |
 | budowa | `observable build` w katalogu projektu; wynik w `dist/` |
 | czas budowy | 4,5 s dla jednej strony z wykresem Plot |
 | podgląd | `observable preview`, domyślnie port 3000 |
 
 Polecenie to nakładka na środowisko Frameworka, więc działa bez `npm install` w projekcie. Zapis kieruj do katalogu
-projektu; `/danaco/programy` jest tylko do odczytu.
+projektu; `/danaco-nexus/danaco-programs` jest tylko do odczytu.
 
 Trzy fakty o środowisku, które decydują o pracy:
 
@@ -419,7 +419,7 @@ nietypowa albo dane przygotowuje skrypt.
 Nie. To strona statyczna; odświeżasz ją przez ponowne `observable build` i podmianę katalogu.
 
 **Czy potrzebuję `npm install`?**
-Nie w projekcie. Nakładka `observable` używa środowiska z `/danaco/programy/web/observable-framework/srodowisko`.
+Nie w projekcie. Nakładka `observable` używa środowiska z `/danaco-nexus/danaco-programs/web/observable-framework/srodowisko`.
 
 **Czy mogę użyć Pythona do przygotowania danych?**
 Tak, w ładowarce `*.csv.py`. Dla `pandas` użyj `#!/usr/bin/env python-dane` albo przygotuj CSV wcześniej.

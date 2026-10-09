@@ -2,7 +2,7 @@ import cv2, time
 from facexlib.detection import init_detection_model
 t = time.time()
 det = init_detection_model("retinaface_resnet50", half=False, device="cpu",
-                           model_rootpath="/danaco/programy/modele/twarze")
+                           model_rootpath="/danaco-nexus/danaco-programs/modele/twarze")
 import torch
 img = cv2.imread("grupa.png")
 with torch.no_grad():                       # bez tego: "Can't call numpy() on Tensor that requires grad"

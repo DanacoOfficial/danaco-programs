@@ -31,9 +31,9 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `darktable-cli` → `/danaco/programy/grafika/darktable/program/app/usr/bin/darktable-cli` |
+| Polecenie | `darktable-cli` → `/danaco-nexus/danaco-programs/grafika/darktable/program/app/usr/bin/darktable-cli` |
 | Wersja | `darktable-cli --version` → `darktable 5.6.1` |
-| Style z wydania | `/danaco/programy/grafika/darktable/program/app/usr/share/darktable/styles/` — 534 pliki `.dtstyle` (510 „camera styles” per model + 24 przykładowe) |
+| Style z wydania | `/danaco-nexus/danaco-programs/grafika/darktable/program/app/usr/share/darktable/styles/` — 534 pliki `.dtstyle` (510 „camera styles” per model + 24 przykładowe) |
 | Konfiguracja | domyślnie `~/.config/darktable` (baza `data.db`, `library.db`, `darktablerc`) — **zawsze podawaj własny `--core --configdir`** |
 | Wzorzec | `darktable-cli WEJŚCIE [PLIK.xmp] WYJŚCIE [opcje] --core --configdir KAT [--conf klucz=wartość]` |
 
@@ -178,7 +178,7 @@ Parametry modułów są binarne, więc ekspozycję dodaje skrypt skilla, który 
 `exposure` do `data.db` (najpierw jedno uruchomienie z tym `--configdir`, żeby baza powstała):
 
 ```bash
-python3 /danaco/programy/katalog/skille/darktable/references/styl-ekspozycji.py "$DT" -1.5
+python3 /danaco-nexus/danaco-programs/katalog/skille/darktable/references/styl-ekspozycji.py "$DT" -1.5
 # ekspozycja -1.50 EV
 darktable-cli fuji.raf ciemniej.jpg --style "ekspozycja -1.50 EV" --core --configdir "$DT"
 ```

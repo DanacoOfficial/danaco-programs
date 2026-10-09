@@ -38,7 +38,7 @@ BEZ uruchamiania kodu: nieistniejące metody, niezgodne typy zwracane, martwy ko
   (serwer aplikacji PHP na Caddy, skill osobny) — `php -S` z tego skilla to serwer WYŁĄCZNIE
   deweloperski/testowy (dokumentacja PHP sama to zastrzega), nie do produkcji.
 - **Testy jednostkowe PHP** → PHPUnit/Pest (poza zakresem `partia-18` — jeśli dostępne na
-  serwerze jako osobny program, sprawdź katalog `/danaco/programy`) — ten skill pokrywa
+  serwerze jako osobny program, sprawdź katalog `/danaco-nexus/danaco-programs`) — ten skill pokrywa
   URUCHAMIANIE i ANALIZĘ kodu, nie framework testowy.
 - **Zarządzanie bazą danych używaną przez aplikację PHP** → `psql`/`mariadb` (skille osobne) —
   `php`/`composer` łączą się z bazą przez rozszerzenia (`pgsql`/`mysqli`), ale nie zarządzają
@@ -63,7 +63,7 @@ phpstan --version
 # PHPStan - PHP Static Analysis Tool 2.2.16
 ```
 Potwierdzone ścieżki: `php` → `/usr/bin/php` (dowiązanie do `/usr/bin/php8.5`), `composer` →
-`/usr/bin/composer`, `phpstan` → `/danaco/programy/bin/phpstan`. Konfiguracja PHP wczytywana z
+`/usr/bin/composer`, `phpstan` → `/danaco-nexus/danaco-programs/bin/phpstan`. Konfiguracja PHP wczytywana z
 `/etc/php/8.5/cli/php.ini` plus katalog `conf.d/` (potwierdzone `php --ini`) — katalog `/etc` jest
 w piaskownicy agenta tylko do odczytu, więc NIE modyfikuj `php.ini` bezpośrednio; ustawienia
 potrzebne na czas jednego wywołania przekazuj flagą `-d klucz=wartosc` (np. `php -d

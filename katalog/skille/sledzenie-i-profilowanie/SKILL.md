@@ -63,8 +63,8 @@ valgrind --version # valgrind-3.26.0
 perf --version     # perf version 7.0.14
 flamegraph --version  # flamegraph 0.6.14
 ```
-`/usr/bin/strace`, `/danaco/programy/bin/ltrace`, `/danaco/programy/bin/valgrind`, `/usr/bin/perf` — pakiety systemowe;
-`/danaco/programy/bin/flamegraph` i `cargo flamegraph` (podkomenda cargo) — patrz skill
+`/usr/bin/strace`, `/danaco-nexus/danaco-programs/bin/ltrace`, `/danaco-nexus/danaco-programs/bin/valgrind`, `/usr/bin/perf` — pakiety systemowe;
+`/danaco-nexus/danaco-programs/bin/flamegraph` i `cargo flamegraph` (podkomenda cargo) — patrz skill
 `cargo-narzedzia-jakosci` dla wersji Rust tego samego problemu.
 
 **Potwierdzone bezpośrednim testem: `perf_event_paranoid` na tym serwerze ma wartość `4`**
@@ -277,8 +277,8 @@ bajcie w pętli). Naprawa: bufor, zapis wsadowy.
 strace -f -e trace=%file --status=failed -o f.txt git config --list
 grep -oE '"[^"]*config[^"]*"' f.txt | sort -u
 ```
-Wynik: 43 nieudane operacje na plikach, m.in. `"/danaco/uzytkownik/admin/.config/git/config"`,
-`"/danaco/uzytkownik/admin/.gitconfig"` — lista miejsc, w które można położyć konfigurację, bez
+Wynik: 43 nieudane operacje na plikach, m.in. `"/danaco-nexus/danaco-user/admin/.config/git/config"`,
+`"/danaco-nexus/danaco-user/admin/.gitconfig"` — lista miejsc, w które można położyć konfigurację, bez
 czytania dokumentacji. `--status=failed` (strace 6.x) zostawia tylko nieudane wywołania.
 
 **Przepis 15 — zawieszone połączenie.**

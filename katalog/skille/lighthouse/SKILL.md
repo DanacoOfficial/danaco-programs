@@ -40,23 +40,23 @@ stronach testowych w `$TMPDIR/rozb/lh`, serwowanych lokalnie przez `python3 -m h
 | `pa11y`, `pa11y-ci` | pogłębiony audyt WCAG | Lighthouse ma w dostępności tylko 9–11 audytów z wagą |
 | `playwright` | interakcje, logowanie, testy E2E | Lighthouse ocenia stan po załadowaniu (tryb `navigation`) |
 | `k6`, `locust` | obciążenie wieloma użytkownikami | Lighthouse mierzy doświadczenie jednego użytkownika |
-| `smokehouse` (w pakiecie) | testy regresji wyników LHR z własnymi oczekiwaniami | wymaga `--tests-path`; wyniki pisze na sztywno w `<lighthouse>/.tmp` — pakiet jest tylko do odczytu, więc nakładka `bin/smokehouse` daje `.tmp` warstwę zapisu konta (overlay, `/danaco/cache/konta/<konto>/warstwy/lighthouse`; od 02.10.2026) |
+| `smokehouse` (w pakiecie) | testy regresji wyników LHR z własnymi oczekiwaniami | wymaga `--tests-path`; wyniki pisze na sztywno w `<lighthouse>/.tmp` — pakiet jest tylko do odczytu, więc nakładka `bin/smokehouse` daje `.tmp` warstwę zapisu konta (overlay, `/danaco-nexus/danaco-cache/konta/<konto>/warstwy/lighthouse`; od 02.10.2026) |
 | `chrome-debug` (w pakiecie) | jeden Chrome z portem CDP dla kilku narzędzi | Lighthouse podłącza się przez `--port` |
 
 ## Instalacja i ścieżki na serwerze
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/kod/node/bin/lighthouse` → `../lib/node_modules/lighthouse/cli/index.js`; `lighthouse --version` → `13.4.1` |
-| Przeglądarka | `chrome` → `/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome` (`Google Chrome for Testing 153.0.8010.36`); inną wskazuje zmienna `CHROME_PATH` |
+| Polecenie | `/danaco-nexus/danaco-programs/kod/node/bin/lighthouse` → `../lib/node_modules/lighthouse/cli/index.js`; `lighthouse --version` → `13.4.1` |
+| Przeglądarka | `chrome` → `/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome` (`Google Chrome for Testing 153.0.8010.36`); inną wskazuje zmienna `CHROME_PATH` |
 | Konfiguracje wbudowane | `…/lighthouse/core/config/`: `default-config.js`, `desktop-config.js`, `experimental-config.js`, `agentic-browsing-config.js` i inne |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`: `lighthouse`, `smokehouse`; `web.json`: `chrome-debug`; status „dziala”, zweryfikowano 2026-09-29 |
-| Materiał dodatkowy | `/danaco/programy/katalog/skille/lighthouse/references/metryki-i-budzety.md`: metryki Core Web Vitals. Część o `--budget-path` jest nieaktualna, bo tej opcji nie ma w 13.4.1 |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`: `lighthouse`, `smokehouse`; `web.json`: `chrome-debug`; status „dziala”, zweryfikowano 2026-09-29 |
+| Materiał dodatkowy | `/danaco-nexus/danaco-programs/katalog/skille/lighthouse/references/metryki-i-budzety.md`: metryki Core Web Vitals. Część o `--budget-path` jest nieaktualna, bo tej opcji nie ma w 13.4.1 |
 
 ## Pliki tymczasowe i zasoby
 
 - Profil Chrome powstaje tymczasowo przez chrome-launcher i znika po audycie. Po serii prób w `$TMPDIR`
-  nie zostały katalogi `lighthouse.*`. Ustaw `export TMPDIR=/danaco/cache/konta/$USER/tmp`.
+  nie zostały katalogi `lighthouse.*`. Ustaw `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 - **Wynik zależy od `--output-path`**: bez niego raport HTML ląduje w bieżącym katalogu pod nazwą z adresu
   i daty. Przy kilku formatach powstają `nazwa.report.html` i `nazwa.report.json`. Raporty są duże
   (JSON 370–540 KB, HTML 480–650 KB), więc zapisuj je w projekcie (np. `raporty/lighthouse/`) albo
@@ -104,7 +104,7 @@ Niski wynik nie zmienia kodu wyjścia. Bramkę jakości buduj na JSON (przepis 5
 Na początku przygotuj środowisko i serwer testowy:
 
 ```bash
-. /danaco/programy/katalog/sciezki.sh && export TMPDIR=/danaco/cache/konta/$USER/tmp
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh && export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp
 python3 -m http.server 18899 --bind 127.0.0.1 &        # w katalogu strony; zatrzymanie: kill PID
 ```
 
@@ -278,8 +278,8 @@ działają bez zmian. Lista języków: `lighthouse --list-locales`.
 ### 13. Wiele stron z Node.js i jednym Chrome
 
 ```javascript
-import lighthouse from '/danaco/programy/kod/node/lib/node_modules/lighthouse/core/index.js';
-import * as chromeLauncher from '/danaco/programy/kod/node/lib/node_modules/lighthouse/node_modules/chrome-launcher/dist/index.js';
+import lighthouse from '/danaco-nexus/danaco-programs/kod/node/lib/node_modules/lighthouse/core/index.js';
+import * as chromeLauncher from '/danaco-nexus/danaco-programs/kod/node/lib/node_modules/lighthouse/node_modules/chrome-launcher/dist/index.js';
 
 const adresy = ['http://127.0.0.1:18899/zla.html', 'http://127.0.0.1:18899/dobra.html'];
 const chrome = await chromeLauncher.launch({chromeFlags: ['--headless', '--no-sandbox']});

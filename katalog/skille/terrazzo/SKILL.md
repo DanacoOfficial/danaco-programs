@@ -16,7 +16,7 @@ zmiana koloru marki to zmiana jednej wartości.
 Terrazzo czyta tokeny DTCG, sprawdza je (składnia, typy, aliasy, reguły lint) i buduje z nich pliki
 dla platform: zmienne CSS, moduł JavaScript/TypeScript, Sass, motyw Tailwind. Na serwerze: **Terrazzo
 2.7.1** z wtyczkami `@terrazzo/plugin-css`, `plugin-js`, `plugin-sass`, `plugin-tailwind` (2.7.1)
-w `/danaco/programy/grafika/terrazzo/program` (doinstalowane 01.10.2026 — wcześniej była sama CLI
+w `/danaco-nexus/danaco-programs/grafika/terrazzo/program` (doinstalowane 01.10.2026 — wcześniej była sama CLI
 i `build` kończył się „No config file found”).
 
 Kiedy sięgać:
@@ -39,11 +39,11 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Nakładka | `/danaco/programy/bin/terrazzo` → `node …/terrazzo/program/node_modules/@terrazzo/cli/bin/cli.js`; ustawia `TERRAZZO_WTYCZKI` |
-| Wtyczki | `/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/plugin-{css,js,sass,tailwind}/dist/index.js` |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/terrazzo` → `node …/terrazzo/program/node_modules/@terrazzo/cli/bin/cli.js`; ustawia `TERRAZZO_WTYCZKI` |
+| Wtyczki | `/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/plugin-{css,js,sass,tailwind}/dist/index.js` |
 | `defineConfig` | `…/@terrazzo/cli/dist/index.js` |
 | Reguły lint | `…/@terrazzo/parser/dist/lint/plugin-core/rules/` |
-| Node | `node` z `/danaco/programy/kod/node` (w PATH) |
+| Node | `node` z `/danaco-nexus/danaco-programs/kod/node` (w PATH) |
 
 Konfiguracja projektu (`terrazzo.config.mjs`) importuje wtyczki **ścieżką bezwzględną** — projekt
 nie musi mieć własnego `node_modules` (przepis 3).
@@ -104,9 +104,9 @@ Opcja wyjścia to `-o` lub `--output`; pomoc pokazuje `--o [file]`, ale `--o` ko
 `terrazzo.config.mjs` w katalogu projektu:
 
 ```js
-import { defineConfig } from "/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/cli/dist/index.js";
-import css from "/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/plugin-css/dist/index.js";
-import js from "/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/plugin-js/dist/index.js";
+import { defineConfig } from "/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/cli/dist/index.js";
+import css from "/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/plugin-css/dist/index.js";
+import js from "/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/plugin-js/dist/index.js";
 export default defineConfig({
   tokens: ["./tokens.json"],
   outDir: "./dist/",
@@ -192,8 +192,8 @@ stroke-style, number, string, boolean, link).
 ### Przepis 6. Tailwind i Sass
 
 ```js
-import tailwind from "/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/plugin-tailwind/dist/index.js";
-import sass from "/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/plugin-sass/dist/index.js";
+import tailwind from "/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/plugin-tailwind/dist/index.js";
+import sass from "/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/plugin-sass/dist/index.js";
 plugins: [css(), sass(), tailwind({ /* mapowanie grup tokenów na klucze motywu, np. colors: { marka: "color.marka" } */ })]
 ```
 

@@ -43,10 +43,10 @@ ma `Ratio`, nie `ratio`, a `ratio` daje `error: Unknown port 'ratio'`.
 bez ustawiania zmiennej. Dla wtyczek z innych katalogów, na przykład bundla `rubberband.lv2` dostarczanego z pakietem Shotcut, ustaw zmienną na czas jednego polecenia:
 
 ```bash
-LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" lv2ls
+LV2_PATH="/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2" lv2ls
 ```
 
-Położenie pakietów `.lv2` sprawdzaj poleceniem `find /danaco/programy -maxdepth 5 -iname '*.lv2' -type d`, bo numer wersji w ścieżce może się zmienić po aktualizacji.
+Położenie pakietów `.lv2` sprawdzaj poleceniem `find /danaco-nexus/danaco-programs -maxdepth 5 -iname '*.lv2' -type d`, bo numer wersji w ścieżce może się zmienić po aktualizacji.
 
 ## Kompresor x42 darc
 
@@ -62,7 +62,7 @@ statycznym wzmacniaczem. Do czystego, liniowego wzmocnienia użyj `ffmpeg -af vo
 ## Zmiana wysokości głosu: rubberband.lv2
 
 ```bash
-LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+LV2_PATH="/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2" \
   lv2apply -i wejscie.wav -o wyzej.wav -c semitones 12 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
 
@@ -84,7 +84,7 @@ sox we.wav wy.wav pad 0 2
 
 ```bash
 lv2apply -i we.wav -o krok1.wav -c inputgain -6 'http://gareus.org/oss/lv2/darc#mono'
-LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+LV2_PATH="/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2" \
   lv2apply -i krok1.wav -o krok2.wav -c semitones -2 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
 

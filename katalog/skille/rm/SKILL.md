@@ -1,6 +1,6 @@
 ---
 name: rm
-description: "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco/kosz z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco/poczta, odmawia usunięcia punktu montowania; kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba. Sięgaj po ten skill zawsze, gdy trzeba usunąć plik lub katalog na serwerze Nexusa, posprzątać pliki tymczasowe, odzyskać skasowany plik z kosza (mv z powrotem), usunąć plik o nazwie zaczynającej się od myślnika. Nie omijaj nakładki przez /usr/bin/rm, sudo rm ani find -delete: kasują trwale."
+description: "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco-nexus/danaco-trash z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco-nexus/danaco-mail/server, odmawia usunięcia punktu montowania; kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba. Sięgaj po ten skill zawsze, gdy trzeba usunąć plik lub katalog na serwerze Nexusa, posprzątać pliki tymczasowe, odzyskać skasowany plik z kosza (mv z powrotem), usunąć plik o nazwie zaczynającej się od myślnika. Nie omijaj nakładki przez /usr/bin/rm, sudo rm ani find -delete: kasują trwale."
 license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rm (nakładka Danaco): własność Danaco; wywołuje GNU coreutils (GPL-3.0-or-later)"
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -18,14 +18,14 @@ szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w 
 
 ## 1. Do czego służy `rm`
 
-`/danaco/programy/bin/rm` to skrypt powłoki podstawiony pod standardowe `rm`. Zamiast bezpowrotnie usuwać dane,
-przenosi je do kosza `/danaco/kosz`, odtwarzając w nim ścieżkę pierwotną i dodając znacznik czasu przed nazwą.
+`/danaco-nexus/danaco-programs/bin/rm` to skrypt powłoki podstawiony pod standardowe `rm`. Zamiast bezpowrotnie usuwać dane,
+przenosi je do kosza `/danaco-nexus/danaco-trash`, odtwarzając w nim ścieżkę pierwotną i dodając znacznik czasu przed nazwą.
 Dzięki temu plik usunięty przez pomyłkę (agenta, błędną komendę, skrypt) da się odzyskać zwykłym `mv`.
 
 Co robi `rm`:
 
-- przenosi usuwane pliki i katalogi do `/danaco/kosz` (natychmiast, niezależnie od rozmiaru),
-- usuwa naprawdę w miejscach wyjątkowych: `/tmp`, `$TMPDIR`, katalogi `tmp` kont, `/danaco/poczta`,
+- przenosi usuwane pliki i katalogi do `/danaco-nexus/danaco-trash` (natychmiast, niezależnie od rozmiaru),
+- usuwa naprawdę w miejscach wyjątkowych: `/tmp`, `$TMPDIR`, katalogi `tmp` kont, `/danaco-nexus/danaco-mail/server`,
 - odmawia usunięcia punktu montowania,
 - jest tym samym poleceniem `rm` dla agenta: mechanizm kosza jest przezroczysty.
 
@@ -44,7 +44,7 @@ O tym, czy plik trafia do kosza, decyduje położenie usuwanego pliku, a nie kat
 |---|---|
 | usuń plik albo katalog z projektu | `rm` (trafi do kosza) |
 | sprzątanie plików tymczasowych w `$TMPDIR` | `rm` (kasuje od razu) |
-| odzyskanie skasowanego pliku | `mv` z `/danaco/kosz` albo `scripts/przywroc-z-kosza.sh` |
+| odzyskanie skasowanego pliku | `mv` z `/danaco-nexus/danaco-trash` albo `scripts/przywroc-z-kosza.sh` |
 | usunięcie według kryteriów | `find ... -exec rm {} +` |
 | przeniesienie pliku | `mv` |
 | zerowanie pliku bez usuwania | `truncate` |
@@ -55,12 +55,12 @@ O tym, czy plik trafia do kosza, decyduje położenie usuwanego pliku, a nie kat
 | Element | Wartość |
 |---|---|
 | polecenie | `rm` |
-| ścieżka | `/danaco/programy/bin/rm` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/rm` |
 | implementacja | skrypt bash, około 100 wierszy |
-| kosz | `/danaco/kosz` |
+| kosz | `/danaco-nexus/danaco-trash` |
 | dziedzina w rejestrze | devops |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
-| test działania | `test -w /danaco/kosz && bash -n /danaco/programy/bin/rm` |
+| test działania | `test -w /danaco-nexus/danaco-trash && bash -n /danaco-nexus/danaco-programs/bin/rm` |
 | powiązane programy | `mv`, `truncate`, `find` |
 
 Gdzie działa:
@@ -91,27 +91,27 @@ Opcje, kody wyjścia, `sudo` i skrypty: `references/skrypty-sudo-i-opcje.md`. Ko
 
 ## 5. Zasady działania
 
-1. W `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco/poczta` `rm` kasuje od razu, bez
+1. W `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco-nexus/danaco-mail/server` `rm` kasuje od razu, bez
    kosza: tam nie ma czego przywracać.
 2. W projektach i katalogu domowym wszystko trafia do kosza.
 3. Kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba: odzyskuj w ciągu 24 do 48 godzin.
 4. Nie omijaj nakładki: `/usr/bin/rm`, `sudo rm`, `find -delete` kasują trwale. Pliki roota z koszem:
-   `sudo /danaco/programy/bin/rm`.
+   `sudo /danaco-nexus/danaco-programs/bin/rm`.
 5. Nazwy zaczynające się od myślnika: `rm -- -plik` albo `rm ./-plik`.
 6. `rm` odmawia usunięcia punktu montowania.
-7. Plik z dysku bez własnego kosza jest kopiowany do `/danaco/kosz`, o ile zostanie co najmniej 10 GB wolnego
+7. Plik z dysku bez własnego kosza jest kopiowany do `/danaco-nexus/danaco-trash`, o ile zostanie co najmniej 10 GB wolnego
    miejsca; w przeciwnym razie `rm` odmawia.
 8. Przy masowym usuwaniu sprawdź `du -sh` i `df -h /danaco`.
 
 ## 6. Przepisy
 
 Wszystkie przepisy uruchamiaj w pustym katalogu. Katalog przepisu leży w `$TMPDIR`, gdzie `rm` kasuje od razu,
-bez kosza, więc przepisy nie zostawiają śladów w `/danaco/kosz`. Zachowanie z koszem pokazuje przepis 9.
+bez kosza, więc przepisy nie zostawiają śladów w `/danaco-nexus/danaco-trash`. Zachowanie z koszem pokazuje przepis 9.
 
 ### Przepis 1: test działania nakładki
 
 ```bash przepis
-test -w /danaco/kosz && bash -n /danaco/programy/bin/rm && echo nakladka-poprawna
+test -w /danaco-nexus/danaco-trash && bash -n /danaco-nexus/danaco-programs/bin/rm && echo nakladka-poprawna
 # oczekiwane: nakladka-poprawna
 ```
 
@@ -184,11 +184,11 @@ rm -r katalog_bez_r && echo usunieto-z-r
 ### Przepis 9: usunięcie w projekcie i przywrócenie z kosza
 
 ```bash przepis-bez-uruchomienia
-# powód: poza $TMPDIR rm zapisuje do /danaco/kosz, czyli poza katalogiem przepisu
-echo wazne > /danaco/projekty/sklep/notatka.txt
-rm /danaco/projekty/sklep/notatka.txt
-ls -d /danaco/kosz/danaco/projekty/sklep/*_notatka.txt
-sh scripts/przywroc-z-kosza.sh /danaco/projekty/sklep/notatka.txt
+# powód: poza $TMPDIR rm zapisuje do /danaco-nexus/danaco-trash, czyli poza katalogiem przepisu
+echo wazne > /danaco-nexus/danaco-projects/sklep/notatka.txt
+rm /danaco-nexus/danaco-projects/sklep/notatka.txt
+ls -d /danaco-nexus/danaco-trash/danaco/projekty/sklep/*_notatka.txt
+sh scripts/przywroc-z-kosza.sh /danaco-nexus/danaco-projects/sklep/notatka.txt
 ```
 
 ### Przepis 10: sudo rm kasuje trwale
@@ -196,7 +196,7 @@ sh scripts/przywroc-z-kosza.sh /danaco/projekty/sklep/notatka.txt
 ```bash przepis-bez-uruchomienia
 # powód: wymaga sudo i kasuje nieodwracalnie
 sudo rm plik-roota
-sudo /danaco/programy/bin/rm plik-roota
+sudo /danaco-nexus/danaco-programs/bin/rm plik-roota
 ```
 
 Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
@@ -209,17 +209,17 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 | nie ma czego przywrócić po dwóch dobach | czyszczenie kosza o 00:00 UTC | odzyskuj w 24 do 48 godzin |
 | `rm -- -plik` zgłasza „brak argumentów” | stara wersja nakładki | od 01.10.2026 poprawione; `rm ./-plik` |
 | `-i` nie pyta | opcje pytające ignorowane | sprawdź listę przed `rm` |
-| `sudo rm` usunął trwale | `sudo` używa `/usr/bin/rm` | `sudo /danaco/programy/bin/rm` |
+| `sudo rm` usunął trwale | `sudo` używa `/usr/bin/rm` | `sudo /danaco-nexus/danaco-programs/bin/rm` |
 | `find -delete` nie zostawił śladu w koszu | omija nakładkę | `-exec rm {} +` |
 | odmowa „to punkt montowania” | usuwanie całego punktu montowania | usuń zawartość, nie punkt |
-| odmowa z komunikatem o miejscu | plik z dysku bez kosza, zapas poniżej 10 GB | zwolnij miejsce w `/danaco/kosz` |
+| odmowa z komunikatem o miejscu | plik z dysku bez kosza, zapas poniżej 10 GB | zwolnij miejsce w `/danaco-nexus/danaco-trash` |
 | `mv` z kosza nadpisał nowy plik | w miejscu docelowym powstał nowy plik | `mv -n` albo inna nazwa |
 | dysk `/danaco` zapełniony | duże usunięcia leżą w koszu do czyszczenia | sprawdź `df -h /danaco` przed usunięciem |
 
 ## 8. Weryfikacja wyniku
 
 1. Kod wyjścia 0 i brak pliku w pierwotnym miejscu (`ls` zwraca błąd).
-2. Dla usunięcia w projekcie: wpis w `/danaco/kosz<ścieżka>/..._nazwa`.
+2. Dla usunięcia w projekcie: wpis w `/danaco-nexus/danaco-trash<ścieżka>/..._nazwa`.
 3. Dla usunięcia w `$TMPDIR`: brak wpisu w koszu jest oczekiwany.
 4. Dla przywrócenia: plik wraca z oryginalną zawartością i rozmiarem.
 5. Przy masowym usuwaniu: `df -h /danaco` przed i po.
@@ -239,7 +239,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 
 ### Scenariusz C: odzyskanie skasowanego pliku
 
-1. `ls -d /danaco/kosz<katalog>/*_<nazwa>`.
+1. `ls -d /danaco-nexus/danaco-trash<katalog>/*_<nazwa>`.
 2. `sh scripts/przywroc-z-kosza.sh <ścieżka pierwotna>` albo `mv -n` ręcznie.
 3. Zrób to w ciągu 24 do 48 godzin.
 
@@ -251,7 +251,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 
 ### Scenariusz E: usunięcie pliku roota
 
-1. `sudo /danaco/programy/bin/rm plik` (z koszem).
+1. `sudo /danaco-nexus/danaco-programs/bin/rm plik` (z koszem).
 2. `sudo rm` tylko na wyraźne polecenie właściciela.
 
 ## 10. Lista kontrolna
@@ -273,11 +273,11 @@ Po usunięciu:
 
 | Pojęcie | Znaczenie |
 |---|---|
-| kosz | `/danaco/kosz`, katalog z usuniętymi plikami |
+| kosz | `/danaco-nexus/danaco-trash`, katalog z usuniętymi plikami |
 | nakładka | skrypt podstawiony pod standardowe `rm` |
 | wyjątek | miejsce, gdzie kasowanie jest prawdziwe |
 | punkt montowania | katalog, w którym zamontowany jest dysk |
-| `$TMPDIR` | katalog tymczasowy konta, `/danaco/cache/konta/<konto>/tmp` |
+| `$TMPDIR` | katalog tymczasowy konta, `/danaco-nexus/danaco-cache/konta/<konto>/tmp` |
 | sticky bit | bit `T`, chroni przed usuwaniem cudzych wpisów |
 | `ZAPAS_MB` | zapas 10 240 MB wolnego miejsca wymagany przy kopii międzydyskowej |
 
@@ -290,10 +290,10 @@ Po usunięciu:
 | usuń bez komunikatu o braku | `rm -f plik` |
 | nazwa z myślnikiem | `rm -- -plik` |
 | usuń listę z `find` | `find ... -print0 \| xargs -0 rm --` |
-| zobacz wpisy w koszu | `ls -d /danaco/kosz<katalog>/*_<nazwa>` |
+| zobacz wpisy w koszu | `ls -d /danaco-nexus/danaco-trash<katalog>/*_<nazwa>` |
 | przywróć | `sh scripts/przywroc-z-kosza.sh <ścieżka>` |
-| usuń plik roota z koszem | `sudo /danaco/programy/bin/rm plik` |
-| sprawdź nakładkę | `bash -n /danaco/programy/bin/rm` |
+| usuń plik roota z koszem | `sudo /danaco-nexus/danaco-programs/bin/rm plik` |
+| sprawdź nakładkę | `bash -n /danaco-nexus/danaco-programs/bin/rm` |
 
 ## 13. Wzorce wywołań
 
@@ -306,19 +306,19 @@ rm -r stare-wyniki/
 Usunięcie listy plików z `find`:
 
 ```bash
-find /danaco/projekty/sklep -name '*.tmp' -print0 | xargs -0 rm --
+find /danaco-nexus/danaco-projects/sklep -name '*.tmp' -print0 | xargs -0 rm --
 ```
 
 Przywrócenie ostatniej wersji pliku:
 
 ```bash
-sh scripts/przywroc-z-kosza.sh /danaco/projekty/sklep/notatka.txt
+sh scripts/przywroc-z-kosza.sh /danaco-nexus/danaco-projects/sklep/notatka.txt
 ```
 
 Sprawdzenie miejsca przed dużym usunięciem:
 
 ```bash
-du -sh /danaco/projekty/sklep/duze-dane
+du -sh /danaco-nexus/danaco-projects/sklep/duze-dane
 df -h /danaco
 ```
 
@@ -354,7 +354,7 @@ Zasady notatki: jedno usunięcie to jeden wpis, ścieżki podawaj w pełnej form
 | pliki w projekcie | `rm`; trafią do kosza |
 | ważne dane i wątpliwość | najpierw kopia lub commit, dopiero potem usuwanie |
 | duże wideo lub modele | sprawdź `df -h /danaco` |
-| plik roota | `sudo /danaco/programy/bin/rm` |
+| plik roota | `sudo /danaco-nexus/danaco-programs/bin/rm` |
 | usunięcie trwałe | tylko na wyraźne polecenie właściciela |
 
 ## 17. Czego nie robić
@@ -410,14 +410,14 @@ Po każdym zleceniu zapisz w raporcie: co usunięto, czy trafiło do kosza i do 
 
 | Ścieżka | Zachowanie |
 |---|---|
-| `/danaco/projekty/...` | kosz |
-| `/danaco/programy/...` | kosz (tylko w czasie instalacji programu przez administratora) |
+| `/danaco-nexus/danaco-projects/...` | kosz |
+| `/danaco-nexus/danaco-programs/...` | kosz (tylko w czasie instalacji programu przez administratora) |
 | katalog domowy konta | kosz |
-| `/danaco/cache/konta/<konto>/tmp` (`$TMPDIR`) | kasowanie od razu |
+| `/danaco-nexus/danaco-cache/konta/<konto>/tmp` (`$TMPDIR`) | kasowanie od razu |
 | `/tmp`, `/var/tmp` | kasowanie od razu |
-| `/danaco/uzytkownik/<konto>/tmp` | kasowanie od razu |
-| `/danaco/poczta` | kasowanie od razu |
-| `/danaco/kosz` | kasowanie od razu (opróżnianie kosza) |
+| `/danaco-nexus/danaco-user/<konto>/tmp` | kasowanie od razu |
+| `/danaco-nexus/danaco-mail/server` | kasowanie od razu |
+| `/danaco-nexus/danaco-trash` | kasowanie od razu (opróżnianie kosza) |
 | punkt montowania | odmowa |
 
 W razie wątpliwości zakładaj, że ścieżka poza listą wyjątków trafia do kosza, ale nie licz na to przy danych,
@@ -450,7 +450,7 @@ właściciela o trwałe usunięcie.
 
 Kosz przechowuje usunięte dane do doby po wrzuceniu. Jeśli zlecenie dotyczy danych, które nie mogą pozostać na
 serwerze (dane osobowe, klucze), samo `rm` w projekcie nie wystarczy: dane leżą w koszu. Wskaż to w raporcie i
-poproś właściciela o trwałe usunięcie wpisu (`sudo /usr/bin/rm -rf /danaco/kosz/<wpis>` na jego wyraźne
+poproś właściciela o trwałe usunięcie wpisu (`sudo /usr/bin/rm -rf /danaco-nexus/danaco-trash/<wpis>` na jego wyraźne
 polecenie). Dane wrażliwe Nexusa w katalogach roboczych aplikacji są kasowane od razu, bez kosza.
 
 ## 22. Licencja programu

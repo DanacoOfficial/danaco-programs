@@ -67,7 +67,7 @@ chmura lub archiwum, wybierz inne narzędzie.
 | Alternatywy | `rclone`, `tar`, `cp`, `restic`, `borg` |
 
 Praca bez okna, CPU i wejście-wyjście. Cel i próby umieszczaj w `$TMPDIR` albo w katalogu projektu, nigdy w katalogu domowym
-konta (prawa 0750) ani w `/danaco/programy`.
+konta (prawa 0750) ani w `/danaco-nexus/danaco-programs`.
 
 ## Zasady uruchamiania
 
@@ -360,7 +360,7 @@ rsync -a --delete --dry-run -i dist/ wdrozenie@serwer.example.pl:/srv/www/strona
 - [ ] `--dry-run -i` wykonane, lista przeczytana.
 - [ ] Źródło niepuste, jeśli używasz `--delete`.
 - [ ] Wykluczenia ustalone.
-- [ ] Cel poza katalogiem domowym i `/danaco/programy`.
+- [ ] Cel poza katalogiem domowym i `/danaco-nexus/danaco-programs`.
 - [ ] Kopia nadpisanych plików, gdy cel jest ważny.
 
 ### Po synchronizacji

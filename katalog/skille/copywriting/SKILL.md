@@ -24,11 +24,11 @@ Wspólne cechy:
 - `copy-sprawdz` kończy się kodem 1, gdy LanguageTool zgłosił uwagi, 3 — gdy usługa nie odpowiada
   (sprawdź `systemctl status danaco-nexus-languagetool`); adres zmienisz `--adres` albo zmienną
   `COPY_LT_ADRES`;
-- program: `/danaco/programy/tresci/copywriting/copy.py`, tylko biblioteka standardowa Pythona.
+- program: `/danaco-nexus/danaco-programs/tresci/copywriting/copy.py`, tylko biblioteka standardowa Pythona.
 
-Pozostałe narzędzia tekstowe serwera: `vale` (przewodnik stylu, `/danaco/programy/dokumenty/vale`),
+Pozostałe narzędzia tekstowe serwera: `vale` (przewodnik stylu, `/danaco-nexus/danaco-programs/dokumenty/vale`),
 `hunspell -d pl_PL` (słownik), `yake` (frazy kluczowe z tekstu), `typos` (literówki w kodzie, nie w
-polskiej prozie). Szukanie innych: `grep -i tresci /danaco/programy/INDEKS.md`.
+polskiej prozie). Szukanie innych: `grep -i tresci /danaco-nexus/danaco-programs/INDEKS.md`.
 
 ### Zalecany przebieg pracy
 
@@ -552,7 +552,7 @@ echo "Tekst do sprawdzenia." | copy-sprawdz -  # ze standardowego wejścia
 ## 15. Warsztat rozszerzony (od 2026-10-01) — kolejne skille i polecenia
 
 Ten skill daje metodykę i formuły. Warsztat narzędziowy rozwijają skille (pakiet
-`/danaco/programy/tresci/warsztat-copy`):
+`/danaco-nexus/danaco-programs/tresci/warsztat-copy`):
 
 | Skill | Polecenia | Kiedy |
 |---|---|---|

@@ -6,7 +6,7 @@ license: veraPDF — podwójna licencja GNU General Public License v3 oraz Mozil
 
 # veraPDF — walidacja PDF/A i PDF/UA oraz droga do zgodnego pliku
 
-veraPDF 1.30.2 (`/danaco/programy/bin/verapdf`, Java) — walidator wzorcowy (używany przez archiwa
+veraPDF 1.30.2 (`/danaco-nexus/danaco-programs/bin/verapdf`, Java) — walidator wzorcowy (używany przez archiwa
 i urzędy). Sam niczego nie naprawia: mówi, które klauzule ISO plik łamie. Ten skill łączy walidację
 z wiedzą, **jak wygenerować plik zgodny** w narzędziach serwera. Sprawdzone 02.10.2026 na
 danaco-nexus (pliki próbne w `$TMPDIR`); walidacja jednej strony 0,8 s.
@@ -49,7 +49,7 @@ konwersję ratunkową — przelicza kolory i przekodowuje obrazy (możliwa utrat
 ```bash
 verapdf plik.pdf                                   # profil z deklaracji w pliku (lub 1b)
 verapdf --flavour 2b plik.pdf                      # wskazany profil
-verapdf --flavour 2b plik.pdf 2>/dev/null | python3 /danaco/programy/katalog/skille/verapdf/references/podsumuj_raport.py
+verapdf --flavour 2b plik.pdf 2>/dev/null | python3 /danaco-nexus/danaco-programs/katalog/skille/verapdf/references/podsumuj_raport.py
 verapdf --flavour ua1 --format html plik.pdf > raport.html     # raport dla klienta/audytora
 verapdf --flavour 2b -r katalog/ 2>/dev/null | python3 …/podsumuj_raport.py   # wiele plików
 verapdf --password HASLO plik.pdf                  # PDF z hasłem użytkownika
@@ -90,7 +90,7 @@ argument:text`); format raportu tylko długo: `--format text|xml|json|html`. `-o
 ```bash
 for f in wyniki/*.pdf; do
   verapdf --flavour 2b "$f" > "$TMPDIR/v.xml" 2>/dev/null
-  python3 /danaco/programy/katalog/skille/verapdf/references/podsumuj_raport.py < "$TMPDIR/v.xml" || echo "DO POPRAWY: $f"
+  python3 /danaco-nexus/danaco-programs/katalog/skille/verapdf/references/podsumuj_raport.py < "$TMPDIR/v.xml" || echo "DO POPRAWY: $f"
 done
 ```
 Do dokumentacji dla klienta dołącz raport HTML i datę walidacji z wersją veraPDF (`verapdf --version`).

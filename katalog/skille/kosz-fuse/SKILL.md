@@ -1,6 +1,6 @@
 ---
 name: kosz-fuse
-description: "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco/uslugi/kosz-fuse/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SFTP. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca „No such file” albo „Invalid cross-device link”), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam system plików) albo zmienić jej kod. Nie jest to polecenie do codziennego kasowania — w pracy używa się zwykłego `rm` (nakładka kosza)."
+description: "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-services/trash-fs/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SFTP. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca „No such file” albo „Invalid cross-device link”), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam system plików) albo zmienić jej kod. Nie jest to polecenie do codziennego kasowania — w pracy używa się zwykłego `rm` (nakładka kosza)."
 ---
 
 # kosz-fuse (`danaco-kosz-fuse`) — kosz na poziomie systemu plików
@@ -11,17 +11,17 @@ Serwer chroni dane przed skasowaniem dwiema warstwami:
 
 | Warstwa | Co przechwytuje | Czego NIE przechwytuje | Gdzie trafia plik |
 |---|---|---|---|
-| nakładka `/danaco/programy/bin/rm` | polecenie `rm` wywołane z powłoki (także `rm` w skryptach) | `find -delete`, `os.remove()`, `unlink()` w programach, SFTP, `/usr/bin/rm` | `/danaco/kosz<pełna ścieżka katalogu>/<znacznik>_<nazwa>` |
+| nakładka `/danaco-nexus/danaco-programs/bin/rm` | polecenie `rm` wywołane z powłoki (także `rm` w skryptach) | `find -delete`, `os.remove()`, `unlink()` w programach, SFTP, `/usr/bin/rm` | `/danaco-nexus/danaco-trash<pełna ścieżka katalogu>/<znacznik>_<nazwa>` |
 | `danaco-kosz-fuse` (FUSE) | każde wywołanie systemowe `unlink`/`rmdir` w zamontowanym drzewie, bez względu na program | operacje poza punktem montażu; `rename`/nadpisanie pliku (`mv a b`, `> plik`) — to nie jest kasowanie | `<kosz>/<pierwszy człon ścieżki>/<znacznik>_<nazwa>` |
 
 `danaco-kosz-fuse` to jednoplikowy program Go (biblioteka `hanwen/go-fuse/v2`). Węzeł dziedziczy
 `fs.LoopbackNode` (odczyt, zapis, tworzenie, zmiana nazwy idą do źródła bez zmian) i nadpisuje tylko
 `Unlink` i `Rmdir`: zamiast kasować, robi `os.Rename` do kosza. Nakładka `rm` sprawdza, czy nad
-`/danaco/projekty` stoi montaż `fuse.danaco-kosz` — jeśli tak, schodzi z drogi i woła `/bin/rm`, żeby
+`/danaco-nexus/danaco-projects` stoi montaż `fuse.danaco-kosz` — jeśli tak, schodzi z drogi i woła `/bin/rm`, żeby
 plik nie trafił do kosza dwa razy.
 
 **Stan na serwerze danaco-nexus (sprawdzone 01.10.2026):** warstwa FUSE NIE jest wdrożona — katalog
-`/danaco/projekty` nie istnieje, nie ma jednostki systemd `danaco-kosz-fuse`, `mount` nie pokazuje
+`/danaco-nexus/danaco-projects` nie istnieje, nie ma jednostki systemd `danaco-kosz-fuse`, `mount` nie pokazuje
 żadnego `fuse.danaco-kosz`. Kosz serwera działa dziś wyłącznie przez nakładkę `rm`. Wniosek praktyczny:
 `find -delete`, `os.remove()` i `/usr/bin/rm` kasują na tym serwerze **bezpowrotnie**.
 
@@ -37,14 +37,14 @@ plik nie trafił do kosza dwa razy.
 ## 2. Uruchamianie
 
 ```bash
-danaco-kosz-fuse -h        # /danaco/programy/bin/danaco-kosz-fuse (binarka Go, 4,4 MB)
+danaco-kosz-fuse -h        # /danaco-nexus/danaco-programs/bin/danaco-kosz-fuse (binarka Go, 4,4 MB)
 ```
 
 | Flaga | Działanie |
 |---|---|
 | `-zrodlo KATALOG` | katalog z prawdziwymi danymi; musi istnieć (sprawdzane przed montażem). Wymagana. |
-| `-punkt KATALOG` | punkt montażu, w którym drzewo źródła ma być widoczne. Wymagana. Odrzucane: `/`, `/danaco`, `/danaco/uzytkownik`, `/danaco/programy`, `/danaco/kosz` (porównanie po `filepath.Clean`, więc `/danaco/programy/` też jest odrzucone). |
-| `-kosz KATALOG` | katalog kosza (domyślnie `/danaco/kosz`). Wewnątrz oczekiwane podkatalogi projektów i `poza-projektami`. |
+| `-punkt KATALOG` | punkt montażu, w którym drzewo źródła ma być widoczne. Wymagana. Odrzucane: `/`, `/danaco`, `/danaco-nexus/danaco-user`, `/danaco-nexus/danaco-programs`, `/danaco-nexus/danaco-trash` (porównanie po `filepath.Clean`, więc `/danaco-nexus/danaco-programs/` też jest odrzucone). |
+| `-kosz KATALOG` | katalog kosza (domyślnie `/danaco-nexus/danaco-trash`). Wewnątrz oczekiwane podkatalogi projektów i `poza-projektami`. |
 | `-gadaj` | loguje każde przechwycone kasowanie: `kosz: ŹRÓDŁO -> CEL`. Błędy przeniesienia logowane są zawsze. |
 
 Opcje montażu wpisane na sztywno w kodzie: `allow_other`, `default_permissions`, nazwa systemu plików
@@ -79,7 +79,7 @@ przez `sudo` (konto admin ma pełne sudo).
 go-fuse montuje przez `/usr/bin/fusermount3`, a ten na Ubuntu działa pod profilem AppArmor
 `/etc/apparmor.d/fusermount3`. Profil pozwala montować FUSE **tylko** pod `@{HOME}/**`, `/mnt/**`,
 `/run/user/<uid>/**`, `/media/**` i `/tmp/**`. Sprawdzone 01.10.2026: montaż jako root z punktem w
-`/danaco/cache/konta/admin/tmp/...` zakończył się
+`/danaco-nexus/danaco-cache/konta/admin/tmp/...` zakończył się
 
 ```
 /usr/bin/fusermount3: mount failed: Permission denied
@@ -89,7 +89,7 @@ montaz nieudany: fusermount exited with code 256
 a w dzienniku jądra (`sudo journalctl -k | grep fusermount3`):
 `apparmor="DENIED" operation="mount" info="failed mntpnt match" profile="fusermount3" name="/danaco/…/punkt/"`.
 
-Skutek: **montaż nad `/danaco/projekty` nie zadziała ani z `sudo`, ani z `user_allow_other`**, dopóki
+Skutek: **montaż nad `/danaco-nexus/danaco-projects` nie zadziała ani z `sudo`, ani z `user_allow_other`**, dopóki
 właściciel nie doda reguły w `/etc/apparmor.d/local/fusermount3` (profil ma `include if exists
 <local/fusermount3>`), np.:
 
@@ -111,8 +111,8 @@ Układ próby: źródło i kosz w `$TMPDIR/kf` (system plików `/danaco`), punkt
 
 ```bash
 danaco-kosz-fuse                                   # wymagane: -zrodlo oraz -punkt (kod 1)
-danaco-kosz-fuse -zrodlo /tmp -punkt /danaco/programy/
-# odmowa montazu nad /danaco/programy - tam leza katalogi domowe albo programy
+danaco-kosz-fuse -zrodlo /tmp -punkt /danaco-nexus/danaco-programs/
+# odmowa montazu nad /danaco-nexus/danaco-programs - tam leza katalogi domowe albo programy
 danaco-kosz-fuse -zrodlo /nie/istnieje -punkt /tmp/x
 # katalog zrodlowy niedostepny: stat /nie/istnieje: no such file or directory
 ```
@@ -178,12 +178,12 @@ danaco-kosz-fuse` nie zadziała (nazwa procesu dłuższa niż 15 znaków) — za
 
 ```bash
 # nakładka rm: kosz odwzorowuje pełną ścieżkę katalogu
-ls -lt /danaco/kosz/danaco/nexus/projekt/src/ | head        # wpisy <znacznik>_<nazwa>
-find /danaco/kosz -name '*_raport.pdf' -printf '%TY-%Tm-%Td %TH:%TM  %p\n' | sort
+ls -lt /danaco-nexus/danaco-trash/danaco/nexus/projekt/src/ | head        # wpisy <znacznik>_<nazwa>
+find /danaco-nexus/danaco-trash -name '*_raport.pdf' -printf '%TY-%Tm-%Td %TH:%TM  %p\n' | sort
 # warstwa FUSE: kosz per projekt (pierwszy człon ścieżki)
-find /danaco/kosz/projekt-a -name '*_plik.txt'
+find /danaco-nexus/danaco-trash/projekt-a -name '*_plik.txt'
 # przywrócenie: mv bez znacznika, NIE nadpisując istniejącego pliku
-mv -n "/danaco/kosz/…/2026-10-01T23-22-54-3202831-88191_plik.txt" /sciezka/docelowa/plik.txt
+mv -n "/danaco-nexus/danaco-trash/…/2026-10-01T23-22-54-3202831-88191_plik.txt" /sciezka/docelowa/plik.txt
 ```
 
 Decyzje: kilka wersji tego samego pliku → najnowszy znacznik czasu to ostatnio skasowana wersja; katalog
@@ -194,12 +194,12 @@ opróżnia się codziennie (sekcja 7) — przywracaj od razu.
 ### Przepis 7. Plan wdrożenia nad katalogiem projektów (do zatwierdzenia przez właściciela)
 
 1. Katalog danych i punkt montażu na tym samym dysku co kosz: np. `/danaco/projekty-dane` (źródło) i
-   `/danaco/projekty` (punkt). `stat -c %d` źródła i `/danaco/kosz` — równe.
+   `/danaco-nexus/danaco-projects` (punkt). `stat -c %d` źródła i `/danaco-nexus/danaco-trash` — równe.
 2. Reguła AppArmor w `/etc/apparmor.d/local/fusermount3` (sekcja 4) i przeładowanie profilu.
-3. Katalogi kosza: `/danaco/kosz/<projekt>` dla każdego projektu i `/danaco/kosz/poza-projektami`
+3. Katalogi kosza: `/danaco-nexus/danaco-trash/<projekt>` dla każdego projektu i `/danaco-nexus/danaco-trash/poza-projektami`
    (rozszerzenie `danaco-kosze`).
-4. Jednostka systemd uruchamiana jako root, z `ExecStart=/danaco/programy/bin/danaco-kosz-fuse
-   -zrodlo /danaco/projekty-dane -punkt /danaco/projekty`, `KillSignal=SIGTERM`, `Restart=on-failure`,
+4. Jednostka systemd uruchamiana jako root, z `ExecStart=/danaco-nexus/danaco-programs/bin/danaco-kosz-fuse
+   -zrodlo /danaco/projekty-dane -punkt /danaco-nexus/danaco-projects`, `KillSignal=SIGTERM`, `Restart=on-failure`,
    `RequiresMountsFor=/danaco`.
 5. Test akceptacyjny: przepisy 2–4 na żywym punkcie (kasowanie `os.remove`, `find -delete`, `rmdir`
    niepustego), potem `rm plik` — nakładka musi oddać sterowanie do `/bin/rm` (jeden wpis w koszu, nie dwa).
@@ -219,14 +219,14 @@ opróżnia się codziennie (sekcja 7) — przywracaj od razu.
 
 ## 7. Cykl życia kosza (poza samym programem)
 
-- `danaco-kosze.timer` (co 15 min) uruchamia `/usr/local/sbin/danaco-kosze`: zakłada `/danaco/kosz`
+- `danaco-kosze.timer` (co 15 min) uruchamia `/usr/local/sbin/danaco-kosze`: zakłada `/danaco-nexus/danaco-trash`
   z prawami `root:admin 3770` (setgid grupy, sticky — nikt nie skasuje cudzego wpisu).
 - `danaco-kosz-czysc.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-kosz-czysc`: kasuje wpisy
   leżące w koszu **ponad dobę** (`find -ctime +0`, decyzja właściciela z 29.09.2026); opis jednostki:
   „Oproznianie kosza z wpisow starszych niz doba”.
 - Natychmiastowe opróżnienie wpisu — tylko na polecenie właściciela, poza zakresem agenta.
 - Nakładka `rm` nie przenosi do kosza plików z `/tmp`, `/var/tmp`, `$TMPDIR` kont
-  (`/danaco/cache/konta/*/tmp`) i kilku katalogów roboczych Nexusa — tam `rm` kasuje od razu.
+  (`/danaco-nexus/danaco-cache/konta/*/tmp`) i kilku katalogów roboczych Nexusa — tam `rm` kasuje od razu.
 
 ## 8. Weryfikacja i jakość zmian w kodzie
 

@@ -52,15 +52,15 @@ gRPC bez pisania własnego klienta.
 
 | Polecenie | Ścieżka w PATH | Rzeczywiste położenie | Wersja (zweryfikowano 28.09.2026) |
 |---|---|---|---|
-| `protoc` | `/danaco/programy/bin/protoc` | `/danaco/programy/kod/protoc/program/bin/protoc` | `libprotoc 36.2` (`protoc --version`) |
-| `grpcurl` | `/danaco/programy/bin/grpcurl` | `/danaco/programy/kod/grpcurl/program/grpcurl` | `grpcurl v1.9.4` (`grpcurl -version`) |
+| `protoc` | `/danaco-nexus/danaco-programs/bin/protoc` | `/danaco-nexus/danaco-programs/kod/protoc/program/bin/protoc` | `libprotoc 36.2` (`protoc --version`) |
+| `grpcurl` | `/danaco-nexus/danaco-programs/bin/grpcurl` | `/danaco-nexus/danaco-programs/kod/grpcurl/program/grpcurl` | `grpcurl v1.9.4` (`grpcurl -version`) |
 
 Typy dobrze znane (`google/protobuf/timestamp.proto`, `duration.proto`, `any.proto`...) leżą też jako
-pliki źródłowe w `/danaco/programy/kod/protoc/program/include`, ale **nie trzeba** ich wskazywać przez
+pliki źródłowe w `/danaco-nexus/danaco-programs/kod/protoc/program/include`, ale **nie trzeba** ich wskazywać przez
 `-I`, żeby z nich korzystać — `protoc` ma ich opisy wbudowane w samą binarkę (potwierdzone testem,
 przepis 5.3); katalog `include` przydaje się tylko wtedy, gdy jakieś narzędzie zewnętrzne (nie sam
 `protoc`) potrzebuje surowego pliku źródłowego `.proto` tych typów. `protoc` sam w sobie nie potrzebuje
-żadnych modeli ani zasobów z `/danaco/programy/modele`/`zasoby`.
+żadnych modeli ani zasobów z `/danaco-nexus/danaco-programs/modele`/`zasoby`.
 
 **Wtyczki TypeScript/JavaScript nie są zainstalowane** (potwierdzone: `which protoc-gen-ts
 protoc-gen-js` → brak) — w przeciwieństwie do Go, dla TS/JS nie ma ich w gotowej postaci na serwerze.
@@ -77,7 +77,7 @@ go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
 export PATH=$(pwd)/bin:$PATH
 ```
-**Współdzielony `GOMODCACHE` domyślny (`/danaco/cache/go-mod`) należy do `root`** — próba instalacji bez
+**Współdzielony `GOMODCACHE` domyślny (`/danaco-nexus/danaco-cache/go-mod`) należy do `root`** — próba instalacji bez
 nadpisania `GOMODCACHE`/`GOPATH`/`GOCACHE`/`GOBIN` kończy się `mkdir ... permission denied`
 (potwierdzone testem). Zawsze ustawiaj wszystkie cztery zmienne na katalogi w obrębie zadania **przed**
 `go install`/`go build`. Dodaj też `GOTOOLCHAIN=local`, żeby Go nie próbował pobierać innej wersji
@@ -91,7 +91,7 @@ Dokładny tekst sekcji „Środowisko pracy” z instrukcji Nexusa:
 
 > ## Środowisko pracy
 > - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
->   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami, modelami
+>   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami, modelami
 >   i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem `strona`
 >   dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do odczytu).
 >   Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera ani kluczy
@@ -425,7 +425,7 @@ starym schematem (stary klient): `numer`, `kwota_groszy`, nowe pole jako nieznan
 - **protoc**: **BSD-3-Clause** (Google, `protocolbuffers/protobuf`) — wolne użycie komercyjne. Plik
   `readme.txt` obok binarki na serwerze nie zawiera pełnego tekstu licencji (tylko opis pakietu), ale
   licencja projektu jest publicznie znana i jednoznaczna; brak ograniczeń.
-- **grpcurl**: **MIT** — potwierdzone bezpośrednio treścią pliku `/danaco/programy/kod/grpcurl/program/LICENSE`
+- **grpcurl**: **MIT** — potwierdzone bezpośrednio treścią pliku `/danaco-nexus/danaco-programs/kod/grpcurl/program/LICENSE`
   na serwerze („The MIT License (MIT), Copyright (c) 2017 Fullstory, Inc”). Wolne użycie komercyjne.
 - **Doinstalowane wtyczki Go** (potrzebne tylko do generowania kodu Go, nie do samego `protoc`):
   `protoc-gen-go` — **BSD-3-Clause** (część `google.golang.org/protobuf`, ta sama rodzina licencyjna co

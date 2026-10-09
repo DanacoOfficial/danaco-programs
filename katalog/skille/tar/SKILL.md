@@ -34,14 +34,14 @@ zadania ma być JEDEN plik reprezentujący cały katalog albo gdy trzeba rozpako
 |---|---|
 | `tar` | `/usr/bin/tar` (GNU tar 1.35, w PATH, bez nakładki) |
 | Kompresory | `gzip`, `bzip2`, `xz`, `zstd`, `lzip` (w PATH; brak `lz4`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/devops.json`, dział `devops` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/devops.json`, dział `devops` |
 
 Praca bez okna, CPU, bez sieci. Kompresor dobiera się flagą albo `-a` (z rozszerzenia).
 
 ## 3. Pliki tymczasowe i cache
 
-- Archiwa i rozpakowane pliki twórz w **`$TMPDIR`** = `/danaco/cache/konta/admin/tmp` (próby) albo w
-  katalogu projektu. NIGDY w `~` (0750) ani `/danaco/programy`.
+- Archiwa i rozpakowane pliki twórz w **`$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp` (próby) albo w
+  katalogu projektu. NIGDY w `~` (0750) ani `/danaco-nexus/danaco-programs`.
 - **Rozpakowuj niezaufane archiwa do PUSTEGO podkatalogu `$TMPDIR`** — nawet mimo ochrony przed `..`
   (sekcja 5b), archiwum może nadpisać istniejące pliki albo zająć dużo miejsca; izolowany katalog
   ogranicza szkody. Najpierw `-t` (listuj), potem `-x`.
@@ -67,7 +67,7 @@ nazwę pliku.
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/tar/`.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/tar/`.
 
 ### Przepis 1 — spakuj katalog z kompresją i wykluczeniem — ZWERYFIKOWANE
 ```bash
@@ -281,7 +281,7 @@ wszystko.tar.gz ." w kontrolowany, sprawdzalny artefakt.
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; archiwa i rozpakowanie tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; archiwa i rozpakowanie tam/w projekcie, nie w `~`.
 2. Pakowanie: `-C KATALOG` + `.` (nie ścieżki absolutne); `--exclude` na `node_modules`/`.git`/`target`.
 3. Kompresor: zstd domyślnie (`--zstd`/`-I 'zstd -19 -T0'`), xz gdy rozmiar krytyczny, gzip dla zgodności.
 4. `-f` tuż przed nazwą pliku (`czf`/`xzf`/`tzf`).

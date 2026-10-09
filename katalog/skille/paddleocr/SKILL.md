@@ -52,10 +52,10 @@ Dwa wejścia: `paddleocr` (wiersz poleceń) i `python-paddleocr` (Python środow
 
 | Polecenie | Ścieżka | Wersja |
 |---|---|---|
-| `paddleocr` | `/danaco/programy/bin/paddleocr` (nakładka) → `/danaco/programy/dokumenty/paddleocr/srodowisko/bin/paddleocr` | `paddleocr --version` → `paddleocr 3.7.0` |
-| `python-paddleocr` | `/danaco/programy/bin/python-paddleocr` (nakładka) → `.../srodowisko/bin/python` | Python 3.13, paddleocr 3.7.0, paddlex[ocr] 3.7.2, paddlepaddle 3.3.1 CPU, python-docx |
+| `paddleocr` | `/danaco-nexus/danaco-programs/bin/paddleocr` (nakładka) → `/danaco-nexus/danaco-programs/dokumenty/paddleocr/srodowisko/bin/paddleocr` | `paddleocr --version` → `paddleocr 3.7.0` |
+| `python-paddleocr` | `/danaco-nexus/danaco-programs/bin/python-paddleocr` (nakładka) → `.../srodowisko/bin/python` | Python 3.13, paddleocr 3.7.0, paddlex[ocr] 3.7.2, paddlepaddle 3.3.1 CPU, python-docx |
 
-**Modele** (1,9 GB, **tylko do odczytu**): `/danaco/programy/modele/dokumenty/paddleocr/official_models/`
+**Modele** (1,9 GB, **tylko do odczytu**): `/danaco-nexus/danaco-programs/modele/dokumenty/paddleocr/official_models/`
 — README w katalogu wyżej opisuje wszystkie 15:
 - OCR: `PP-OCRv6_medium_det`, `PP-OCRv6_medium_rec` (łaciński, polski);
 - wstępna obróbka: `PP-LCNet_x1_0_doc_ori` (obrót strony), `UVDoc` (prostowanie zdjęcia kartki),
@@ -455,7 +455,7 @@ Pliki pomocnicze: `scripts/ocr_tekst.py` — OCR wielu plików/PDF z sortowaniem
 
 ## Polecenie rapidocr
 
-`rapidocr` (RapidOCR 3.9, `/danaco/programy/bin/rapidocr`) to szybki OCR na procesorze: modele PP-OCRv6 small w formacie ONNX leżą na dysku (`/danaco/programy/dokumenty/python-dokumenty/srodowisko/…/rapidocr/models`), więc nic się nie pobiera. Jest lżejszy i szybszy (ok. 1 s na obraz) niż `paddleocr`, ale bez układu dokumentu i tabel; czyta polskie znaki. Ten sam silnik jest domyślnym OCR w docling.
+`rapidocr` (RapidOCR 3.9, `/danaco-nexus/danaco-programs/bin/rapidocr`) to szybki OCR na procesorze: modele PP-OCRv6 small w formacie ONNX leżą na dysku (`/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/…/rapidocr/models`), więc nic się nie pobiera. Jest lżejszy i szybszy (ok. 1 s na obraz) niż `paddleocr`, ale bez układu dokumentu i tabel; czyta polskie znaki. Ten sam silnik jest domyślnym OCR w docling.
 
 ```
 rapidocr -img skan.png

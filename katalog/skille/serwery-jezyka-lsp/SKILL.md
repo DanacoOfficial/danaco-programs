@@ -40,7 +40,7 @@ programowej analizy kodu klienta.
 ## 2. Uruchamianie na serwerze Nexusa i warunki pracy agenta
 
 Wszystkie trzy polecenia (`jdtls`, `bash-language-server`, `yaml-language-server`) są w `PATH` przez
-`/danaco/programy/bin/`. Agent Nexusa uruchamia je przez `run_program` w piaskownicy zadania. **Żaden
+`/danaco-nexus/danaco-programs/bin/`. Agent Nexusa uruchamia je przez `run_program` w piaskownicy zadania. **Żaden
 z trzech serwerów nie potrzebuje sieci** do podstawowej pracy — `yaml-language-server` pobiera
 schematy JSON Schema z internetu TYLKO gdy plik YAML jawnie wskazuje zdalny `$schema` (przez
 pośrednika `127.0.0.1:3128` na porcie 443, gdy to nastąpi); typowa walidacja wg wbudowanej wiedzy o

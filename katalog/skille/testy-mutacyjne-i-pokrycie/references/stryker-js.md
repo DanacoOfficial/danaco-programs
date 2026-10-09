@@ -1,6 +1,6 @@
 # StrykerJS 10 (JavaScript/TypeScript) na Nexusie
 
-Sprawdzone 01.10.2026: `stryker` 10.0.0 (`/danaco/programy/bin/stryker`), `@stryker-mutator/vitest-runner` 10.0.0.
+Sprawdzone 01.10.2026: `stryker` 10.0.0 (`/danaco-nexus/danaco-programs/bin/stryker`), `@stryker-mutator/vitest-runner` 10.0.0.
 
 ## 1. Zgodność z vitest – NAJWAŻNIEJSZE
 

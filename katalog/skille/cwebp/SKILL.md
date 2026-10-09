@@ -39,7 +39,7 @@ Lossless, osobny algorytm). Na serwerze Danaco narzędzia pochodzą z pakietu sy
 |---|---|
 | Polecenia | `/usr/bin/cwebp`, `dwebp`, `webpinfo`, `webpmux`, `gif2webp`, `img2webp`, `vwebp` (przeglądarka okienkowa — bez ekranu bezużyteczna) |
 | Pakiet | `webp` (Ubuntu), `cwebp -version` → `1.5.0`, `libsharpyuv: 0.4.1` |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json`, wpis `cwebp` (sciezka `/usr/bin/cwebp`); wywołanie: `cwebp -q 80 -m 6 -sharp_yuv zdjecie.jpg -o zdjecie.webp` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, wpis `cwebp` (sciezka `/usr/bin/cwebp`); wywołanie: `cwebp -q 80 -m 6 -sharp_yuv zdjecie.jpg -o zdjecie.webp` |
 | Konfiguracja | brak — tylko opcje |
 | Pomoc | `cwebp -h` (krótka), `cwebp -longhelp` (pełna); `dwebp -h`, `webpmux -h` |
 | Towarzyszące | `magick` 7.1.2 (przygotowanie wejścia, porównania), `exiftool` 13.50 (metadane), `avifenc`, `jpegoptim`, `oxipng`, `pngquant` |
@@ -49,7 +49,7 @@ Lossless, osobny algorytm). Na serwerze Danaco narzędzia pochodzą z pakietu sy
 - Narzędzia WebP nie mają konfiguracji ani pamięci podręcznej; piszą tylko plik z `-o`.
 - **Bez `-o` cwebp nic nie zapisuje**: `No output file specified (no -o flag). Encoding will be performed,
   but its results discarded.` — przydatne do samej statystyki, pułapka w skryptach.
-- Pośrednie PNG (np. z `magick` przy wejściu GIF/HEIC) twórz w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`)
+- Pośrednie PNG (np. z `magick` przy wejściu GIF/HEIC) twórz w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`)
   albo przekazuj potokiem do pliku tymczasowego; wynikowe `.webp` zapisuj obok źródeł w katalogu projektu
   (np. `public/img`). Oryginałów nie nadpisuj.
 

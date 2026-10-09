@@ -47,10 +47,10 @@ Pełne porównanie silników z liczbami: `references/jakosc-i-wybor-silnika.md`.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/argos-translate` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/argos-translate` |
 | wersja | 1.11.0 |
 | środowisko | Python 3.13 w środowisku `python-tlumacz` (Argos Translate, CTranslate2, sentencepiece, stanza) |
-| modele | `/danaco/programy/modele/dokumenty/argos-translate` |
+| modele | `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate` |
 | pary języków | `pl`→`en` i `en`→`pl` |
 | zarządzanie pakietami | polecenie `argospm` (alias w pakiecie) |
 | opakowanie ustawia | `ARGOS_PACKAGES_DIR`, `ARGOS_DEVICE_TYPE=cpu`, `ARGOS_CHUNK_TYPE=MINISBD` |

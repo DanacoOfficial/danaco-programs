@@ -70,7 +70,7 @@ został zbędny przecinek przed `w`, więc wynik wymaga korekty. Wynik przepuś�
 env BIELIK_TOKENY=120 BIELIK_SYSTEM="Jesteś redaktorem. Zwracasz wyłącznie poprawiony tekst, bez komentarzy." \
   bielik-minitron "Przeredaguj prościej, maksymalnie 2 zdania: W związku z koniecznością przeprowadzenia prac konserwacyjnych informujemy, iż jutro w nocy usługi mogą być ograniczone." --temp 0.4 \
   | sh "$SKILL_DIR/scripts/czysty-wynik.sh" > czysty.txt
-/danaco/programy/dzwiek/lektor/piper/program/piper -q -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f zdanie.wav < czysty.txt
+/danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f zdanie.wav < czysty.txt
 ```
 
 Piper zamienił zdanie na 7,07 s nagrania w 0,39 s (312 KB, WAV 22 050 Hz). Do lektora wyższej jakości

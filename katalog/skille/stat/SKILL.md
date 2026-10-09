@@ -52,7 +52,7 @@ Wybierz `stat`, gdy potrzebujesz metadanych jednego lub kilku plików w formie d
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `stat`, plik `/danaco/programy/bin/stat` |
+| Polecenie | `stat`, plik `/danaco-nexus/danaco-programs/bin/stat` |
 | Implementacja | uutils coreutils 0.10 |
 | Dział | devops |
 | Wywołanie | `stat -c '%a %U:%G %s %y %n' raport.pdf` |
@@ -61,7 +61,7 @@ Wybierz `stat`, gdy potrzebujesz metadanych jednego lub kilku plików w formie d
 | Serwer | tylko danaco-nexus |
 
 `stat` tylko czyta metadane i niczego nie zapisuje. Pliki robocze zapisuj w katalogu projektu albo w
-`$TMPDIR`; katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
+`$TMPDIR`; katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -314,7 +314,7 @@ stat -c '%a %U:%G %s %y %n' /etc/hostname
 3. Czasy porównywano jako liczby (`%Y`), nie jako tekst.
 4. Dla dowiązań wiadomo, czy interesuje cię dowiązanie, czy cel (`-L`).
 5. Strefa czasowa jest wskazana w raporcie, gdy liczy się godzina.
-6. Nic nie zapisano w `~` ani w `/danaco/programy`.
+6. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 12. Scenariusze zleceń
 
@@ -354,7 +354,7 @@ dowodzą momentu powstania pliku).
 - Nie traktuj czasu modyfikacji jako dowodu autentyczności.
 - Nie zakładaj, że `stat` pokaże cel dowiązania bez `-L`.
 - Nie używaj `-c` z `\n` w formacie.
-- Nie zapisuj wyników w `~` ani w `/danaco/programy`.
+- Nie zapisuj wyników w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 16. Lista kontrolna przed oddaniem wyniku
 
@@ -431,7 +431,7 @@ treści użyj sum `sha256sum`.
 | wyniki i pliki pośrednie | katalog projektu albo `$TMPDIR` |
 | skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 21. Licencja programu
 

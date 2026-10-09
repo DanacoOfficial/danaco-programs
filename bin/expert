@@ -3,8 +3,8 @@
 # Oryginalny plik Burrito (program/expert) rozpakowuje sie do ~/.local/share/.burrito i zapisuje loader musl
 # do /tmp z prawami pierwszego konta - inne konta dostawaly "AccessDenied". Tu uruchamiamy to samo,
 # rozpakowane raz do srodowisko/ z loaderem przestawionym patchelf (weryfikacja 2026-10-01).
-R=/danaco/programy/kod/expert/srodowisko
-export __BURRITO=1 __BURRITO_BIN_PATH=/danaco/programy/kod/expert/program/expert
+R=/danaco-nexus/danaco-programs/kod/expert/srodowisko
+export __BURRITO=1 __BURRITO_BIN_PATH=/danaco-nexus/danaco-programs/kod/expert/program/expert
 export ROOTDIR="$R" RELEASE_ROOT="$R" BINDIR="$R/erts-15.2.7/bin" RELEASE_SYS_CONFIG="$R/releases/0.1.10/sys"
 exec "$R/erts-15.2.7/bin/erlexec" "-elixir ansi_enabled true" -noshell "-s elixir start_cli" "-mode embedded" \
   -setcookie expert -boot "$R/releases/0.1.10/start" -boot_var RELEASE_LIB "$R/lib" \

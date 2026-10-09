@@ -73,7 +73,7 @@
       "size": 65876
     },
     {
-      "location": "namedtuple:/danaco/programy/kod/python/interpretery/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/collections/__init__.py:444",
+      "location": "namedtuple:/danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/collections/__init__.py:444",
       "size": 48164
     },
     {
@@ -95,7 +95,7 @@
       "count": 28
     },
     {
-      "location": "namedtuple:/danaco/programy/kod/python/interpretery/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/collections/__init__.py:444",
+      "location": "namedtuple:/danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/collections/__init__.py:444",
       "count": 17
     },
     {
@@ -133,7 +133,7 @@
     "total_allocations": 354,
     "total_frames": 0,
     "peak_memory": 19912546,
-    "command_line": "/danaco/programy/kod/memray/srodowisko/bin/memray run -o podstawowy.bin podstawowy.py",
+    "command_line": "/danaco-nexus/danaco-programs/kod/memray/srodowisko/bin/memray run -o podstawowy.bin podstawowy.py",
     "pid": 4075432,
     "main_thread_id": 1,
     "python_allocator": "pymalloc",

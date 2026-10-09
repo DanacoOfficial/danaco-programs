@@ -2,8 +2,8 @@
 """Frazy kluczowe dla wielu plikow naraz (model ladowany raz) z laczeniem form odmiany.
 
 Uruchamiaj Pythonem srodowiska nlp-pl:
-  MMLW_MODEL=/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large \
-  /danaco/programy/tresci/nlp-pl/srodowisko/bin/python frazy_wsadowo.py teksty/*.txt [-n 8] [--mmr 0.4] [--ngram 1-3] [--tsv wynik.tsv]
+  MMLW_MODEL=/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large \
+  /danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python frazy_wsadowo.py teksty/*.txt [-n 8] [--mmr 0.4] [--ngram 1-3] [--tsv wynik.tsv]
 Roznice wobec `slowa-kluczowe`: (1) model i spaCy laduja sie raz dla calego wsadu, (2) kandydaci moga
 zawierac przyimek miedzy rzeczownikami ("ekspres do kawy", "filtr do wody"), (3) frazy o tym samym
 lemacie sa laczone ("mlynek zarnowy" / "mlynkiem zarnowym") - zostaje forma z najwyzszym wynikiem;
@@ -47,7 +47,7 @@ def main():
     from keybert import KeyBERT
     from sentence_transformers import SentenceTransformer
     nlp = spacy.load("pl_core_news_lg", disable=["ner"])
-    kb = KeyBERT(model=SentenceTransformer(os.environ.get("MMLW_MODEL", "/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large"), device="cpu"))
+    kb = KeyBERT(model=SentenceTransformer(os.environ.get("MMLW_MODEL", "/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large"), device="cpu"))
     print(f"# modele zaladowane w {time.time() - t0:.1f} s", file=sys.stderr)
     wiersze = []
     for p in o.pliki:

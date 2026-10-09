@@ -20,9 +20,9 @@ las w tle — typowy przypadek wielu planów.
 |---|---|---|
 | `glebia` | `glebia WEJ… [-o PLIK/KATALOG] [--16bit] [--odwroc]` | Depth Anything V2 Small, środowisko `wiedza`, offline; **flaga bez polskiej litery: `--odwroc`** |
 | `depthflow` | nakładka ustawia `WINDOW_BACKEND=headless` i ffmpeg w PATH | 1.0.1, OpenGL przez Mesa llvmpipe |
-| ruch paralaksy | `/danaco/programy/wideo/depthflow/srodowisko/bin/python references/ruch_paralaksa.py RUCH SIŁA input … main …` | skrypt tego skilla |
+| ruch paralaksy | `/danaco-nexus/danaco-programs/wideo/depthflow/srodowisko/bin/python references/ruch_paralaksa.py RUCH SIŁA input … main …` | skrypt tego skilla |
 | `scena-wideo` | `scena-wideo SCENA.html [-o KATALOG] [-p '{"sekundy":N,"fps":N}'] [--limit S] [--gl BACKEND]` | Node + Chrome bez okna, three.js, postprocessing, mediabunny |
-| szablon sceny | `/danaco/programy/web/biblioteki-scen/program/szablon/scena.html` | torus knot, bloom, aberracja, winieta; 1280×720 w `<canvas>` |
+| szablon sceny | `/danaco-nexus/danaco-programs/web/biblioteki-scen/program/szablon/scena.html` | torus knot, bloom, aberracja, winieta; 1280×720 w `<canvas>` |
 
 Uruchamiaj z `env -u DISPLAY nice -n 19 timeout …`.
 
@@ -56,8 +56,8 @@ od klatki 0 wynosi 0,0** (obraz nieruchomy, tylko zakodowany jako wideo). Gotowe
 ### Przepis 1. Ożywione zdjęcie, ruch po okręgu
 
 ```bash
-R=/danaco/programy/katalog/skille/wideo-proceduralne/references
-PY=/danaco/programy/wideo/depthflow/srodowisko/bin/python
+R=/danaco-nexus/danaco-programs/katalog/skille/wideo-proceduralne/references
+PY=/danaco-nexus/danaco-programs/wideo/depthflow/srodowisko/bin/python
 glebia foto.jpg -o foto-glebia.png
 env -u DISPLAY WINDOW_BACKEND=headless nice -n 19 timeout 900 $PY $R/ruch_paralaksa.py okrag 0.3 \
   input -i foto.jpg -d foto-glebia.png main -o ruch.mp4 -w 1920 -h 1080 -t 6 -f 30 2>log.txt
@@ -132,7 +132,7 @@ $PY $R/ruch_paralaksa.py pionowo 0.3 input -i foto.jpg -d foto-glebia16.png main
 ### Przepis 4. Tło marki z szablonu
 
 ```bash
-cp /danaco/programy/web/biblioteki-scen/program/szablon/scena.html moja-scena.html
+cp /danaco-nexus/danaco-programs/web/biblioteki-scen/program/szablon/scena.html moja-scena.html
 # edycja: kolory "#8b7cf6"/"#5b3cf0" (materiał), "#0b0a1f" (tło), geometria, width/height w <canvas>
 env -u DISPLAY nice -n 19 timeout 600 scena-wideo moja-scena.html -o wynik/ -p '{"sekundy": 6}'
 # wynik/scena.mp4 + wynik/kadr.png (pierwsza klatka); na wyjściu JSON {"kodek":"avc","klatki":…,"ms":…}

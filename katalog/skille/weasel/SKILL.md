@@ -71,8 +71,8 @@ Dzięki pomijaniu kroków bez zmian powtarzalny potok przygotowania danych i tre
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/weasel` |
-| Środowisko | `/danaco/programy/dzwiek/glos/srodowisko/bin/` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/weasel` |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/` |
 | Wersja | Weasel 1.0 |
 | Opis w rejestrze | `danaco-id-0915`, dział `kod` |
 | Wzorce w paczce | `assets/project-probny.yml`, `assets/project-licznik.yml` |

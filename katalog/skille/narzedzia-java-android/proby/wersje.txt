@@ -1,6 +1,6 @@
 [1mApache Maven 3.9.12[m
 Maven home: /usr/share/maven
-Java version: 21.0.12.1, vendor: Eclipse Adoptium, runtime: /danaco/programy/kod/java/jdk-21
+Java version: 21.0.12.1, vendor: Eclipse Adoptium, runtime: /danaco-nexus/danaco-programs/kod/java/jdk-21
 Default locale: pl_PL, platform encoding: UTF-8
 OS name: "linux", version: "7.0.0-34-generic", arch: "amd64", family: "unix"
 ---
@@ -16,7 +16,7 @@ Kotlin:        2.4.10
 Groovy:        4.0.33
 Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
 Launcher JVM:  21.0.12.1 (Eclipse Adoptium 21.0.12.1+1-LTS)
-Daemon JVM:    /danaco/programy/kod/java/jdk-21 (no Daemon JVM specified, using current Java home)
+Daemon JVM:    /danaco-nexus/danaco-programs/kod/java/jdk-21 (no Daemon JVM specified, using current Java home)
 OS:            Linux 7.0.0-34-generic amd64
 
 ---

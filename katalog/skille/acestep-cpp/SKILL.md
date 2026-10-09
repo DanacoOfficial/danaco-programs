@@ -25,7 +25,7 @@ Mocne strony:
 - **Jawne zarządzanie pamięcią między etapami** — log pokazuje wprost „Unload LM"/„Load DiT"/„Unload
   DiT"/„Load VAE-Dec" — modele są wczytywane i zwalniane pojedynczo, nie wszystkie naraz, co ogranicza
   szczytowe zużycie pamięci na współdzielonym serwerze.
-- **Wiele wariantów modelu do wyboru** (w `/danaco/programy/modele/muzyka/ace-step-1.5-gguf/`):
+- **Wiele wariantów modelu do wyboru** (w `/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/`):
   `acestep-v15-turbo` (szybki, 8 kroków), `acestep-v15-base`/`sft`, warianty `xl-*` (większe, wyższa
   jakość, wolniejsze) — wybór przez pole `synth_model` w JSON żądania.
 
@@ -45,10 +45,10 @@ Mocne strony:
 ## Uruchamianie na serwerze Nexusa
 
 Polecenia: `acestep-ace-lm`, `acestep-ace-synth`, `acestep-ace-server`, `acestep-ace-understand`,
-`acestep-mp3-codec`, `acestep-neural-codec` (plik wykonywalny w `/danaco/programy/bin`, w `PATH`).
+`acestep-mp3-codec`, `acestep-neural-codec` (plik wykonywalny w `/danaco-nexus/danaco-programs/bin`, w `PATH`).
 Zweryfikowana wersja: **acestep.cpp b7ba6d9 (2026-09-24)**.
 
-**Modele GGUF na dysku**: `/danaco/programy/modele/muzyka/ace-step-1.5-gguf/` — zawiera wszystkie
+**Modele GGUF na dysku**: `/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/` — zawiera wszystkie
 warianty (`acestep-v15-turbo-Q8_0.gguf` 2,5 GB, `acestep-5Hz-lm-1.7B-Q8_0.gguf` 2,0 GB,
 `acestep-5Hz-lm-4B-Q8_0.gguf` 4,5 GB, `vae-BF16.gguf` 337 MB, warianty `xl-*` do 5,3 GB, plus
 `Qwen3-Embedding-0.6B-Q8_0.gguf` do enkodowania tekstu) — **wszystko już obecne lokalnie, żadne
@@ -62,11 +62,11 @@ Modele ciężkie — zawsze `nice -n 19 ionice -c3` i `timeout`, najwyżej jeden
 
 ```bash
 # Etap 1: LM generuje tekst piosenki + kody audio z opisu (plik wejściowy NIGDY nie jest modyfikowany)
-acestep-ace-lm --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request request.json
+acestep-ace-lm --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf --request request.json
 # -> zapisuje request0.json (ten sam katalog, "0" dopisane przed rozszerzeniem)
 
 # Etap 2: DiT+VAE renderuje dźwięk z kodów audio
-acestep-ace-synth --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request request0.json
+acestep-ace-synth --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf --request request0.json
 # -> zapisuje request00.mp3 (kolejne "0" dopisane, rozszerzenie z pola output_format)
 ```
 **Konwencja nazewnictwa wyjścia**: każdy etap dopisuje `0` przed rozszerzeniem pliku wejściowego —
@@ -122,9 +122,9 @@ cat > request.json <<'EOF'
 }
 EOF
 nice -n 19 ionice -c3 timeout 280 acestep-ace-lm \
-  --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request request.json
+  --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf --request request.json
 nice -n 19 ionice -c3 timeout 280 acestep-ace-synth \
-  --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request request0.json
+  --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf --request request0.json
 ```
 Wynik próby, dokładny podział czasu z logów:
 - **Etap `ace-lm`**: „Ace-LM Total 13649ms" (z `use_cot_caption:false`) — prefill 1226 ms, decode
@@ -164,7 +164,7 @@ turbo).
 
 **5. Uruchomienie jako stała usługa HTTP zamiast powtarzanych wywołań CLI**
 ```bash
-nice -n 19 ionice -c3 acestep-ace-server --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf &
+nice -n 19 ionice -c3 acestep-ace-server --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf &
 curl http://127.0.0.1:PORT/health   # {"status":"ok"}
 curl http://127.0.0.1:PORT/props    # dostępne modele i domyślne parametry
 ```
@@ -181,7 +181,7 @@ Standardowa kontrola (wyniki przepisu 1).
 
 **7. Piosenka z polskim tekstem, ustalonym ziarnem, tempem i tonacją (sprawdzone 01.10.2026)**
 ```bash
-M=/danaco/programy/modele/muzyka/ace-step-1.5-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf
 cat > piosenka.json <<'E'
 {
   "caption": "polish indie pop, female vocal, acoustic guitar, warm, 100 bpm",
@@ -242,7 +242,7 @@ curl -s "127.0.0.1:8796/job?id=$ID&result=1" -o lm-wynik.json             # wzbo
 SID=$(curl -s -X POST 127.0.0.1:8796/synth -H 'content-type: application/json' --data-binary @lm-wynik.json | jq -r .id)
 until curl -s "127.0.0.1:8796/job?id=$SID" | grep -q -E 'done|failed'; do sleep 1; done   # po ok. 14 s
 curl -s "127.0.0.1:8796/job?id=$SID&result=1" -o synth.bin -D synth.hdr  # multipart/mixed; boundary=ace-batch-boundary
-python3 /danaco/programy/katalog/skille/acestep-cpp/references/multipart.py synth.bin synth.hdr wynik
+python3 /danaco-nexus/danaco-programs/katalog/skille/acestep-cpp/references/multipart.py synth.bin synth.hdr wynik
 # wynik/czesc1.mp3 audio/mpeg 236928    wynik/czesc2.bin application/octet-stream 94720 (latent)
 kill %1                                    # albo kill PID z `ss -ltnp | grep :PORT` (nie pkill -f — trafia we własną powłokę)
 ```
@@ -265,7 +265,7 @@ cat > repaint.json <<'E'
   "seed": 7, "synth_model": "acestep-v15-turbo-Q8_0.gguf", "output_format": "wav16" }
 E
 nice -n 19 ionice -c3 timeout 600 acestep-ace-synth --models $M --src-audio piosenka00.wav --request repaint.json
-python-dzwiek /danaco/programy/katalog/skille/acestep-cpp/references/roznica.py piosenka00.wav repaint0.wav 0-4 6-9 11-14
+python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/acestep-cpp/references/roznica.py piosenka00.wav repaint0.wav 0-4 6-9 11-14
 # 0-4 s: -82.9 dB   6-9 s: 0.9 dB   11-14 s: -85.5 dB
 ```
 - **repaint** (20,9 s, 3,3 GB): poza zaznaczonym odcinkiem wynik jest praktycznie identyczny ze źródłem
@@ -345,8 +345,8 @@ odsłuchuje człowiek; (3) krótkie `duration` mieści tylko refren.
 
 ## Licencja
 
-Silnik `acestep.cpp` – **MIT** (`/danaco/programy/dzwiek/muzyka/acestep-cpp/program/src/LICENSE`, „Copyright (c)
+Silnik `acestep.cpp` – **MIT** (`/danaco-nexus/danaco-programs/dzwiek/muzyka/acestep-cpp/program/src/LICENSE`, „Copyright (c)
 2023-2026 The acestep.cpp authors”). Modele GGUF ACE-Step 1.5 – według karty modelu `license: mit`
-(`/danaco/programy/modele/muzyka/ace-step-1.5-gguf/README.md` i `LICENSE`) – użycie komercyjne dozwolone.
+(`/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/README.md` i `LICENSE`) – użycie komercyjne dozwolone.
 Wygenerowana muzyka: sprawdź zasady platformy publikacji dotyczące treści z AI (oznaczanie) i nie
 naśladuj chronionych utworów ani głosów konkretnych wykonawców w opisie (`caption`) i tekście.

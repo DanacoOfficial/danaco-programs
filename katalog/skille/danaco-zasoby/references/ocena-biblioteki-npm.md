@@ -25,7 +25,7 @@ MIT, ISC, Apache i BSD nie mają warunków utrudniających użycie komercyjne. N
 licencji permisywnych. Ich listę wypisuje polecenie:
 
 ```bash
-jq '.licencje_spoza_permisywnych' /danaco/programy/zasoby/web-biblioteki/manifest.json
+jq '.licencje_spoza_permisywnych' /danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json
 ```
 
 Przykłady: `@gsap/react` (licencja standardowa GSAP) i `react-apexcharts` (własna licencja ApexCharts, płatna
@@ -87,19 +87,19 @@ Instalacja korzysta z magazynu pnpm, więc nie wymaga sieci:
 
 ```bash
 mkdir -p "$PROJEKT" && cd "$PROJEKT" && pnpm init
-V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco/programy/zasoby/web-biblioteki/manifest.json)
+V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json)
 pnpm add "recharts@$V" react@19.3.0 react-dom@19.3.0 --prefer-offline
 ```
 
 Pomiar z 02.10.2026: 0,47 s i 51 MB w `node_modules` (twarde dowiązania do magazynu
-`/danaco/programy/zasoby/pnpm/store/v11`). Zasady:
+`/danaco-nexus/danaco-programs/zasoby/pnpm/store/v11`). Zasady:
 
 1. Podawaj wersje z manifestu. Bez wersji pnpm pyta rejestr o `latest`.
 2. Używaj `--prefer-offline`. Opcja `--offline` kończy się błędem `Failed to resolve ... in package mirror`,
    bo w pamięci podręcznej brakuje metadanych, nawet z dokładną wersją.
-3. Nigdy nie instaluj ani nie edytuj w `/danaco/programy/zasoby/web-biblioteki/<projekt>`. Pliki są twardymi
+3. Nigdy nie instaluj ani nie edytuj w `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/<projekt>`. Pliki są twardymi
    dowiązaniami do wspólnego magazynu, więc zmiana trafiłaby do każdego projektu.
-4. Instrukcja półki: `/danaco/programy/zasoby/web-biblioteki/README.md`.
+4. Instrukcja półki: `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/README.md`.
 
 ## Kontrola po instalacji
 

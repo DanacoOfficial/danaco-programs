@@ -1,3 +1,3 @@
 #!/bin/sh
 # SCIP CLI 0.10: podglad, statystyki, konwersja i scalanie indeksow kodu SCIP.
-exec /danaco/programy/kod/scip/program/scip "$@"
+exec /danaco-nexus/danaco-programs/kod/scip/program/scip "$@"

@@ -30,13 +30,13 @@ treść i logika zostaje na stronie. Warunki, od których zależy wynik:
 
 ## 2. Uruchamianie na serwerze
 
-- `bubblewrap` 1.25.0 → `/danaco/programy/web/bubblewrap-cli/srodowisko` (pakiet npm
+- `bubblewrap` 1.25.0 → `/danaco-nexus/danaco-programs/web/bubblewrap-cli/srodowisko` (pakiet npm
   `@bubblewrap/cli`), z własnym JDK 17 i nakładką Android SDK ustawianymi w nakładce polecenia. Nie
   nadpisuj `JAVA_HOME` globalnym JDK 21 – Gradle tej wersji go odrzuca.
 - `bubblewrap doctor` → `Your jdkpath and androidSdkPath are valid.` (0,2 s) – pierwszy krok.
 - Skąd czyta, dokąd pisze (nakładka z pomocnikiem `bin/.zapis-konta.sh`, sprawdzone 02.10.2026 `sh -x`
   jako `admin` i `agent`): JDK 17 i SDK z katalogu programu (tylko odczyt); `GRADLE_USER_HOME` →
-  `/danaco/cache/konta/<konto>/gradle` (prywatny, nie wspólny `/danaco/cache/gradle`); konfiguracja
+  `/danaco-nexus/danaco-cache/konta/<konto>/gradle` (prywatny, nie wspólny `/danaco-nexus/danaco-cache/gradle`); konfiguracja
   `HOME=$DANACO_KONTO/bubblewrap/.bubblewrap`, `ANDROID_USER_HOME=$DANACO_KONTO/android`. W piaskownicy
   Nexusa `DANACO_KONTO` wskazuje katalog zadania. Projekt TWA i wyniki — w katalogu bieżącym.
 - `build` to Gradle – ciężki proces: `nice -n 19 ionice -c3 timeout 1500`, jeden naraz.
@@ -108,14 +108,14 @@ nice -n 19 ionice -c3 timeout 1500 bubblewrap build --skipPwaValidation < /dev/n
 ```
 Sprawdzone 01.10.2026 (PWA testowa na `127.0.0.1:13020`, klucz testowy): `update` 1,4 s
 (`Project updated successfully`, `manifest-checksum.txt` = SHA-1 manifestu), `build` **78,5 s** za
-pierwszym razem, **24,1 s** kolejny raz (Gradle w pamięci konta; pomiar 01.10.2026 przy wspólnym `/danaco/cache/gradle`, przed zmianą), RSS 0,17 GB;
+pierwszym razem, **24,1 s** kolejny raz (Gradle w pamięci konta; pomiar 01.10.2026 przy wspólnym `/danaco-nexus/danaco-cache/gradle`, przed zmianą), RSS 0,17 GB;
 `app-release-signed.apk` 0,92 MB, `app-release-bundle.aab` 1,04 MB, kod 0.
 `< /dev/null` gwarantuje, że ewentualne pytanie zakończy proces zamiast go zawiesić. Nie podawaj
 odpowiedzi przez `yes |` – kreator wpada w pętlę przy 100% CPU.
 
 ### Przepis 3. Kontrola zbudowanej aplikacji
 ```bash
-BT=/danaco/programy/kod/android/sdk/build-tools/36.0.0
+BT=/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0
 $BT/apksigner verify --print-certs app-release-signed.apk | grep -E 'DN|SHA-256'
 $BT/aapt2 dump badging app-release-signed.apk | grep -E "^package|targetSdkVersion|application-label"
 ```

@@ -1,6 +1,6 @@
 ---
 name: seed-vc
-description: "Seed-VC — zero-shot konwersja głosu (voice conversion): zamienia barwę głosu w ISTNIEJĄCYM nagraniu na inny głos z krótkiej próbki referencyjnej, bez potrzeby treningu i bez zmiany treści/tekstu wypowiedzi. Środowisko `/danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python`, kod w `/danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/`, modele w `/danaco/programy/modele/lektor/seed-vc/`. Użyj, gdy trzeba zmienić barwę już nagranego głosu (np. dubbing, ukrycie tożsamości mówcy za zgodą, dopasowanie barwy narracji do innej postaci) — nie do syntezy mowy z tekstu (od tego `python-lektor-chatterbox`/`python-lektor-voxcpm`/`python-lektor-f5`, które generują audio z tekstu, nie transformują istniejące nagranie). Zawsze za wyraźną zgodą osoby, której głos jest konwertowany lub klonowany."
+description: "Seed-VC — zero-shot konwersja głosu (voice conversion): zamienia barwę głosu w ISTNIEJĄCYM nagraniu na inny głos z krótkiej próbki referencyjnej, bez potrzeby treningu i bez zmiany treści/tekstu wypowiedzi. Środowisko `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python`, kod w `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/`, modele w `/danaco-nexus/danaco-programs/modele/lektor/seed-vc/`. Użyj, gdy trzeba zmienić barwę już nagranego głosu (np. dubbing, ukrycie tożsamości mówcy za zgodą, dopasowanie barwy narracji do innej postaci) — nie do syntezy mowy z tekstu (od tego `python-lektor-chatterbox`/`python-lektor-voxcpm`/`python-lektor-f5`, które generują audio z tekstu, nie transformują istniejące nagranie). Zawsze za wyraźną zgodą osoby, której głos jest konwertowany lub klonowany."
 ---
 
 # seed-vc — zero-shot konwersja głosu (voice conversion)
@@ -22,7 +22,7 @@ próbki docelowego głosu, bez treningu dedykowanego modelu.
   konwersacyjnej; z kondycjonowaniem F0 (`--f0-condition True`) — wolniejszy, lepiej zachowuje melodię/
   intonację oryginału, ważne przy śpiewie lub wypowiedziach z wyrazistą intonacją.
 - **Zero-shot** — jedna krótka próbka głosu docelowego (`--target`) wystarcza, bez fine-tuningu.
-- Kod źródłowy w pełni dostępny lokalnie (`/danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/`), łącznie ze skryptami `inference.py`
+- Kod źródłowy w pełni dostępny lokalnie (`/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/`), łącznie ze skryptami `inference.py`
   (podstawowy), `inference_v2.py` (nowsza wersja architektury), `real-time-gui.py` (konwersja w czasie
   rzeczywistym, poza zakresem pracy wsadowej na serwerze bezokiennym).
 
@@ -39,11 +39,11 @@ próbki docelowego głosu, bez treningu dedykowanego modelu.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Interpreter środowiska: `/danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python`.
-- **Kod programu** (nie sama biblioteka Pythona) leży jako repozytorium w `/danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/` —
-  wywołuje się bezpośrednio skrypt `inference.py` z tego katalogu: `python /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/
+- Interpreter środowiska: `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python`.
+- **Kod programu** (nie sama biblioteka Pythona) leży jako repozytorium w `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/` —
+  wywołuje się bezpośrednio skrypt `inference.py` z tego katalogu: `python /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/
   inference.py [opcje]`.
-- **Modele w nowym układzie**: `/danaco/programy/modele/lektor/seed-vc/` — kilka wariantów checkpointów
+- **Modele w nowym układzie**: `/danaco-nexus/danaco-programs/modele/lektor/seed-vc/` — kilka wariantów checkpointów
   (`.pth`) i odpowiadających im plików konfiguracyjnych (`.yml`), m.in.:
   - `DiT_uvit_tat_xlsr_ema.pth` + `config_dit_mel_seed_uvit_xlsr_tiny.yml` — bez F0, szybszy (test:
     RTF ~3,7–4,3 na tym CPU).
@@ -56,15 +56,15 @@ próbki docelowego głosu, bez treningu dedykowanego modelu.
 - **PUŁAPKA 1 (potwierdzona w testach): `inference.py` otwiera `configs/hifigan.yml` ścieżką WZGLĘDNĄ do
   bieżącego katalogu roboczego**, nie względem lokalizacji samego skryptu — uruchomienie z dowolnego innego
   katalogu bez przygotowania kończy się `FileNotFoundError: configs/hifigan.yml`. **Rozwiązanie zgodne z
-  zasadą „nie zmieniaj niczego w /danaco/programy"**: NIE uruchamiaj z katalogu `/danaco/programy/dzwiek/konwersja-glosu/seed-vc/program`
+  zasadą „nie zmieniaj niczego w /danaco-nexus/danaco-programs"**: NIE uruchamiaj z katalogu `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program`
   (skrypt próbowałby też tam tworzyć katalog `./checkpoints/` — zapis do chronionego katalogu). Zamiast
   tego, w swoim katalogu roboczym zadania utwórz `configs/hifigan.yml` jako kopię oryginału:
   ```bash
   mkdir -p configs
-  cp /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/configs/hifigan.yml configs/hifigan.yml
+  cp /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/configs/hifigan.yml configs/hifigan.yml
   ```
   Wtedy uruchamiaj z TEGO katalogu jako CWD — `HF_HUB_CACHE`/`./checkpoints` i `configs/hifigan.yml`
-  wylądują w Twoim katalogu roboczym zadania, nie w `/danaco/programy`.
+  wylądują w Twoim katalogu roboczym zadania, nie w `/danaco-nexus/danaco-programs`.
 
 - **PUŁAPKA 2 (potwierdzona w testach): w tej instalacji `torchaudio.save()` (2.11.0) domyślnie wymaga
   biblioteki `torchcodec`, której NIE MA w tym środowisku** — `inference.py` kończy się błędem
@@ -73,7 +73,7 @@ próbki docelowego głosu, bez treningu dedykowanego modelu.
   `scripts/uruchom_bez_torchcodec.py` (dołączony do tego skilla) podmienia `torchaudio.save` na wersję
   opartą o `soundfile` PRZED uruchomieniem właściwego `inference.py` — używaj tego skryptu zamiast
   wywoływać `inference.py` bezpośrednio (patrz przepis 1). Nie modyfikuje niczego w
-  `/danaco/programy/dzwiek/konwersja-glosu/seed-vc/program` — to zewnętrzny wrapper uruchamiany z Twojego katalogu roboczego.
+  `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program` — to zewnętrzny wrapper uruchamiany z Twojego katalogu roboczego.
 
 - **PUŁAPKA 3 (potwierdzona w testach, ważna przy współdzielonym, ograniczonym miejscu na dysku): pierwsze uruchomienie pobiera
   ok. 2,9 GB dodatkowych modeli pomocniczych** (koder mówcy CAMPPlus ~27 MB, wokoder HiFT/BigVGAN
@@ -82,7 +82,7 @@ próbki docelowego głosu, bez treningu dedykowanego modelu.
   (`du -sh checkpoints/` → 2,9 GB po jednym pełnym przebiegu z F0). **Nie pozwól, by każde zadanie ściągało
   to na nowo do jednorazowego katalogu roboczego** — ustaw `HF_HUB_CACHE` na stały, współdzielony katalog
   (np. `/sciezka/trwala/cache-seed-vc` albo inny trwały katalog projektu, NIE
-  `/danaco/programy`) PRZED pierwszym uruchomieniem, żeby kolejne zadania korzystały z już pobranego cache
+  `/danaco-nexus/danaco-programs`) PRZED pierwszym uruchomieniem, żeby kolejne zadania korzystały z już pobranego cache
   zamiast pobierać ponownie:
   ```bash
   export HF_HUB_CACHE=/sciezka/trwala/cache-seed-vc
@@ -122,12 +122,12 @@ reference/s1p1.wav` przycięty do 6 s jako głos docelowy).
 ### Przepis 1 — podstawowa konwersja głosu (model bez F0, szybszy)
 
 ```bash
-mkdir -p configs && cp /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/configs/hifigan.yml configs/
-nice -n 19 ionice -c3 timeout 300 /danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python \
+mkdir -p configs && cp /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/configs/hifigan.yml configs/
+nice -n 19 ionice -c3 timeout 300 /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python \
   <sciezka_do_tego_skilla>/scripts/uruchom_bez_torchcodec.py \
   --source zrodlo.wav --target docelowy.wav --output wynik/ \
-  --checkpoint /danaco/programy/modele/lektor/seed-vc/DiT_uvit_tat_xlsr_ema.pth \
-  --config /danaco/programy/modele/lektor/seed-vc/config_dit_mel_seed_uvit_xlsr_tiny.yml \
+  --checkpoint /danaco-nexus/danaco-programs/modele/lektor/seed-vc/DiT_uvit_tat_xlsr_ema.pth \
+  --config /danaco-nexus/danaco-programs/modele/lektor/seed-vc/config_dit_mel_seed_uvit_xlsr_tiny.yml \
   --diffusion-steps 15 --fp16 False
 ```
 
@@ -140,11 +140,11 @@ nice -n 19 ionice -c3 timeout 300 /danaco/programy/dzwiek/konwersja-glosu/srodow
 ### Przepis 2 — konwersja z kondycjonowaniem wysokości głosu (F0, wyższa jakość/44 kHz)
 
 ```bash
-nice -n 19 ionice -c3 timeout 300 /danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python \
+nice -n 19 ionice -c3 timeout 300 /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python \
   uruchom_bez_torchcodec.py \
   --source zrodlo.wav --target docelowy.wav --output wynik_f0/ \
-  --checkpoint /danaco/programy/modele/lektor/seed-vc/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth \
-  --config /danaco/programy/modele/lektor/seed-vc/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml \
+  --checkpoint /danaco-nexus/danaco-programs/modele/lektor/seed-vc/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth \
+  --config /danaco-nexus/danaco-programs/modele/lektor/seed-vc/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml \
   --f0-condition True --diffusion-steps 15 --fp16 False
 ```
 
@@ -174,14 +174,14 @@ docelowy mają znacząco różny naturalny rejestr.
 
 ## Aktualizacja 01.10.2026 – wspólny katalog modeli pomocniczych, pułapki 2 i 3 rozwiązane
 
-- **Modele pomocnicze są już na dysku**: `/danaco/programy/modele/lektor/seed-vc/checkpoints/` (2,9 GB:
+- **Modele pomocnicze są już na dysku**: `/danaco-nexus/danaco-programs/modele/lektor/seed-vc/checkpoints/` (2,9 GB:
   CAMPPlus, CosyVoice/HiFT, wav2vec2-xls-r-300m, RMVPE, BigVGAN 44 kHz, Whisper – pobrane raz podczas
   weryfikacji). Zamiast kopii `configs/` i pobierania do katalogu zadania – **dwa dowiązania** w katalogu
   roboczym, bo `inference.py` szuka `./checkpoints` i `./configs` względem bieżącego katalogu:
   ```bash
   mkdir -p vc && cd vc
-  ln -sfn /danaco/programy/modele/lektor/seed-vc/checkpoints checkpoints
-  ln -sfn /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/configs configs
+  ln -sfn /danaco-nexus/danaco-programs/modele/lektor/seed-vc/checkpoints checkpoints
+  ln -sfn /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/configs configs
   ```
   Serwer ma globalnie `HF_HUB_OFFLINE=1` (`/etc/environment`) – z dowiązaniami wszystko działa offline;
   brak pliku kończy się `LocalEntryNotFoundError … we cannot find the requested files in the local cache`
@@ -193,11 +193,11 @@ docelowy mają znacząco różny naturalny rejestr.
 ### Przepis 5 — polski lektor kobiecy → barwa męskiego głosu, bez F0 (sprawdzone 01.10.2026)
 
 ```bash
-echo 'Dzień dobry, tu biuro obsługi klienta. W czym mogę pomóc?' | piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f zrodlo.wav   # 4,29 s
+echo 'Dzień dobry, tu biuro obsługi klienta. W czym mogę pomóc?' | piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f zrodlo.wav   # 4,29 s
 echo 'To jest próbka mojego głosu, nagrana spokojnie i wyraźnie, żeby model mógł przejąć barwę.' | \
-  piper -m /danaco/programy/modele/piper/pl_PL-darkman-medium.onnx -f glos.wav                                          # 6,10 s
-M=/danaco/programy/modele/lektor/seed-vc
-nice -n 19 ionice -c3 timeout 600 python-glos-konwersja /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/inference.py \
+  piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-darkman-medium.onnx -f glos.wav                                          # 6,10 s
+M=/danaco-nexus/danaco-programs/modele/lektor/seed-vc
+nice -n 19 ionice -c3 timeout 600 python-glos-konwersja /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/inference.py \
   --source zrodlo.wav --target glos.wav --output wynik \
   --checkpoint $M/DiT_uvit_tat_xlsr_ema.pth --config $M/config_dit_mel_seed_uvit_xlsr_tiny.yml --diffusion-steps 10 --fp16 False
 # RTF: 3.12, 18,8 s (51 s CPU) → wynik/vc_zrodlo_glos_1.0_10_0.7.wav (22 050 Hz, 4,28 s)
@@ -206,7 +206,7 @@ nice -n 19 ionice -c3 timeout 600 python-glos-konwersja /danaco/programy/dzwiek/
 ### Przepis 6 — to samo z F0, 44,1 kHz (sprawdzone)
 
 ```bash
-nice -n 19 ionice -c3 timeout 900 python-glos-konwersja /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/inference.py \
+nice -n 19 ionice -c3 timeout 900 python-glos-konwersja /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/inference.py \
   --source zrodlo.wav --target glos.wav --output wynik44 \
   --checkpoint $M/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth \
   --config $M/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml \

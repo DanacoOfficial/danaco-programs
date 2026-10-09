@@ -49,12 +49,12 @@ sięgnij po narzędzie, które ją zna.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/diff` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/diff` |
 | wersja | GNU diffutils 3.12 |
 | test działania | `diff --version >/dev/null 2>&1` |
 | lokalizacja komunikatów | `LANG=pl_PL.UTF-8`: komunikaty są tłumaczone na polski |
 
-Program działa lokalnie, bez sieci i bez limitów. Zapis wyników kieruj do katalogu roboczego lub projektu; `/danaco/programy`
+Program działa lokalnie, bez sieci i bez limitów. Zapis wyników kieruj do katalogu roboczego lub projektu; `/danaco-nexus/danaco-programs`
 jest tylko do odczytu. Wersję GNU diff zapewnia pakiet diffutils: sprawdza ją `diff --version`.
 
 Uwaga o komunikatach: w locale `pl_PL.UTF-8` komunikaty typu „Files a and b differ” są tłumaczone, a skrypt szukający

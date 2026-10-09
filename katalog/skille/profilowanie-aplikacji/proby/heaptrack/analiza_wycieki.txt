@@ -5,8 +5,8 @@ finished reading file, now analyzing data:
 MOST CALLS TO ALLOCATION FUNCTIONS
 1000 calls to allocation functions with 342.02K peak consumption from
 main
-  at /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
-  in /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
+  at /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
+  in /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
 1000 calls with 342.02K peak consumption from:
 
 1 calls to allocation functions with 73.73K peak consumption from
@@ -28,8 +28,8 @@ main
 PEAK MEMORY CONSUMERS
 342.02K peak memory consumed over 1000 calls from
 main
-  at /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
-  in /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
+  at /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
+  in /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
 342.02K consumed over 1000 calls from:
 
 73.73K peak memory consumed over 1 calls from
@@ -51,16 +51,16 @@ main
 MEMORY LEAKS
 342.02K leaked over 1000 calls from
 main
-  at /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
-  in /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
+  at /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
+  in /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
 342.02K leaked over 1000 calls from:
 
 
 MOST TEMPORARY ALLOCATIONS
 666 temporary allocations of 1000 allocations in total (66.60%) from
 main
-  at /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
-  in /danaco/uzytkownik/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
+  at /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek.c:5
+  in /danaco-nexus/danaco-user/admin/tmp/skille-proby/profilowanie-aplikacji/heaptrack/wyciek
 666 temporary allocations of 1000 allocations in total (66.60%) from:
 
 

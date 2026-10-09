@@ -52,7 +52,7 @@ Czego `hostname` nie robi w tym skillu:
 | Element | Wartość |
 |---|---|
 | polecenie | `hostname` |
-| ścieżka | `/danaco/programy/bin/hostname` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/hostname` |
 | wersja | 3.25 |
 | nazwa maszyny | `danaco-nexus` |
 | dziedzina w rejestrze | devops |
@@ -427,7 +427,7 @@ Zapisuj tylko to, co potwierdziło polecenie w tej sesji.
 
 ## 21j. Procedura awaryjna
 
-1. Polecenie `hostname` nie zwraca nazwy: sprawdź, czy ścieżka `/danaco/programy/bin/hostname` istnieje.
+1. Polecenie `hostname` nie zwraca nazwy: sprawdź, czy ścieżka `/danaco-nexus/danaco-programs/bin/hostname` istnieje.
 2. Nazwa inna niż `danaco-nexus`: przerwij pracę z poleceniami katalogu i przejdź na właściwą maszynę.
 3. `hostname -I` pusty: maszyna bez skonfigurowanych adresów lub ograniczona piaskownica; użyj `ip -4 addr`.
 4. Błąd po poleceniu z argumentem: usuń argument, zmiana nazwy należy do operatora.

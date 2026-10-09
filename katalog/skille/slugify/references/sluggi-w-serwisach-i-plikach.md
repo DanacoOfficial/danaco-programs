@@ -67,7 +67,7 @@ numerów wersji i przyrostków kopii.
 
 ## Środowisko
 
-Polecenie `slugify` pochodzi z `/danaco/programy/dzwiek/glos/srodowisko/bin/slugify` (zależność pośrednia
+Polecenie `slugify` pochodzi z `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/slugify` (zależność pośrednia
 środowiska głosu). Może zniknąć albo zmienić wersję przy przebudowie tego środowiska. Dla stałych skryptów
 rozważ własny skrypt z biblioteką `python-slugify` w środowisku projektu.
 

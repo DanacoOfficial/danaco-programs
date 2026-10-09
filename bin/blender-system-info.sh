@@ -1,1 +1,1 @@
-/danaco/programy/3d/blender/program/blender-system-info.sh
+/danaco-nexus/danaco-programs/3d/blender/program/blender-system-info.sh

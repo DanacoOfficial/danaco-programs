@@ -1,3 +1,3 @@
 #!/bin/sh
 # croc: bezpieczne przeslanie pliku miedzy komputerami kodem slownym.
-exec /danaco/programy/narzedzia-systemowe/croc/program/croc "$@"
+exec /danaco-nexus/danaco-programs/narzedzia-systemowe/croc/program/croc "$@"

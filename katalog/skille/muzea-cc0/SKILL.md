@@ -74,7 +74,7 @@ Pozostałe programy rodziny to `freesound` i `pixabay`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/muzea-cc0` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/muzea-cc0` |
 | Wersja | klient API |
 | Klucz Met i AIC | niepotrzebny |
 | Klucz Smithsonian | zmienna `SMITHSONIAN_API_KEY`; bez niej `DEMO_KEY` o niskim limicie |

@@ -5,7 +5,7 @@ trzeba zaprogramować. Ten skrypt dodaje ruchy na wzór examples/presets.py z re
 
 RUCH: poziomo | pionowo | okrag | orbita | dolly | najazd | odjazd      SIŁA: 0.1-1.0 (domyślnie 0.5)
 Uruchamianie (nakładka depthflow ustawia też WINDOW_BACKEND i ffmpeg w PATH):
-  WINDOW_BACKEND=headless /danaco/programy/wideo/depthflow/srodowisko/bin/python ruch_paralaksa.py okrag 0.4 \
+  WINDOW_BACKEND=headless /danaco-nexus/danaco-programs/wideo/depthflow/srodowisko/bin/python ruch_paralaksa.py okrag 0.4 \
       input -i foto.jpg -d foto-glebia.png main -o ruch.mp4 -w 1920 -h 1080 -t 6 -f 30
 Pełny cykl ruchu trwa tyle, ile -t (pętla bez szwu dla poziomo/pionowo/okrag/orbita/dolly).
 """

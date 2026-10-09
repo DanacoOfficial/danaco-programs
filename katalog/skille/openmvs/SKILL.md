@@ -19,7 +19,7 @@ zdjęcia ──colmap feature_extractor/matcher/mapper──► rzadka chmura + 
 - COLMAP (skill `colmap`) liczy kamery; jego faza gęsta wymaga CUDA — na tym serwerze bez GPU
   gęstą chmurę, siatkę i teksturę robi **tylko OpenMVS**.
 - Nie do: modelowania od zera (`blender`, `openscad`), podglądu gotowych modeli (`f3d`).
-- Polecenia w PATH (`/danaco/programy/bin` → `3d/openmvs/program`), CPU, bez okna. Wersja 2.4.0.
+- Polecenia w PATH (`/danaco-nexus/danaco-programs/bin` → `3d/openmvs/program`), CPU, bez okna. Wersja 2.4.0.
 
 ## 2. Najpierw zdjęcia — od nich zależy wynik
 
@@ -49,7 +49,7 @@ zdjęć użyj `sequential_matcher` (seria w kolejności) albo `vocab_tree_matche
 ## 3. Przepis — cały potok jednym skryptem
 
 ```bash
-S=/danaco/programy/katalog/skille/openmvs/references/potok_colmap_openmvs.sh
+S=/danaco-nexus/danaco-programs/katalog/skille/openmvs/references/potok_colmap_openmvs.sh
 nice -n 19 $S zdjecia/ praca/            # [3. argument: resolution-level, domyślnie 1]
 # wynik: praca/scena_final.obj + .mtl + scena_final_material_00_map_Kd.jpg, logi praca/log_*.txt
 ```
@@ -121,7 +121,7 @@ albo zawęź ROI; rozjechane jasności łat = zmienne światło w sesji.
 ## 7. Dalej: GLB do WWW
 
 ```bash
-blender-produkt -b --python /danaco/programy/katalog/skille/openmvs/references/obj2glb.py -- \
+blender-produkt -b --python /danaco-nexus/danaco-programs/katalog/skille/openmvs/references/obj2glb.py -- \
   "$PWD/praca/scena_final.obj" "$PWD/model.glb"                     # sprawdzone: 0,1 s eksportu, 10,7 MB
 gltf-transform optimize model.glb model-web.glb --texture-compress webp --simplify-ratio 0.25   # skill gltf-transform
 ```

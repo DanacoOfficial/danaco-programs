@@ -19,8 +19,8 @@ wartość z JavaScriptu, drzewo dostępności, zapis ruchu (HAR).
 | porównanie zrzutów | `odiff`, `dssim`, `reg-cli`, `backstop` |
 | audyt wydajności i dostępności z wynikiem | `lighthouse`, `pa11y`, `achecker` |
 
-Na serwerze: `/danaco/programy/bin/shot-scraper` (środowisko `/danaco/programy/web/shot-scraper`,
-przeglądarki z `PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright` ustawia nakładka),
+Na serwerze: `/danaco-nexus/danaco-programs/bin/shot-scraper` (środowisko `/danaco-nexus/danaco-programs/web/shot-scraper`,
+przeglądarki z `PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright` ustawia nakładka),
 wersja 1.12. Zrzut lokalnej strony z uruchomieniem Chromium: 0,6 s.
 
 ## 2. Kryteria dobrego zrzutu

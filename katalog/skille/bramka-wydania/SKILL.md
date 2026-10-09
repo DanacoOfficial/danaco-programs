@@ -57,7 +57,7 @@ supply/deliver/pilot`, `track: production`, `xcrun altool/notarytool upload`, `r
 
 ## Wpiecie hooka (do wlaczenia przez wlasciciela)
 
-Pliki programu i hooka leza w `/danaco/programy/kod/bramka-wydania/`. Aktywacja hooka zmienia zachowanie
+Pliki programu i hooka leza w `/danaco-nexus/danaco-programs/kod/bramka-wydania/`. Aktywacja hooka zmienia zachowanie
 wszystkich sesji, wiec nalezy do wlasciciela. Dwa sposoby:
 
 1. **Settings konta** `~/.claude/settings.json` (albo projektu `.claude/settings.json`):
@@ -65,9 +65,9 @@ wszystkich sesji, wiec nalezy do wlasciciela. Dwa sposoby:
 ```json
 { "hooks": {
   "UserPromptSubmit": [ { "hooks": [ { "type": "command",
-      "command": "sh /danaco/programy/kod/bramka-wydania/hak-wydanie.sh prompt", "timeout": 15 } ] } ],
+      "command": "sh /danaco-nexus/danaco-programs/kod/bramka-wydania/hak-wydanie.sh prompt", "timeout": 15 } ] } ],
   "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command",
-      "command": "sh /danaco/programy/kod/bramka-wydania/hak-wydanie.sh narzedzie", "timeout": 15 } ] } ]
+      "command": "sh /danaco-nexus/danaco-programs/kod/bramka-wydania/hak-wydanie.sh narzedzie", "timeout": 15 } ] } ]
 } }
 ```
 

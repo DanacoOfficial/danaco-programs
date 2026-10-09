@@ -36,8 +36,8 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/mlr` (pakiet `miller`), `mlr --version` → `mlr 6.16.0` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dane.json`, `"polecenie": "mlr"`, dział `dane` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/mlr` (pakiet `miller`), `mlr --version` → `mlr 6.16.0` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, `"polecenie": "mlr"`, dział `dane` |
 | Wywołanie z rejestru | `mlr --icsv --ojson filter '$netto > 500' f.csv` |
 | Pomoc | `mlr help topics`, `mlr help list-verbs` (70 czasowników), `mlr CZASOWNIK --help`, `mlr help function NAZWA`, `mlr help format-conversion-keystroke-saver-flags` |
 | Materiały skilla | `references/separatory-i-funkcje-dsl.md` — polskie CSV z Excela (`--ifs`/`--ofs`, przecinek dziesiętny), `top`, `unsparsify`, `having-fields`, funkcje tekstowe DSL, `--from` |
@@ -46,7 +46,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 Miller nie ma cache ani plików tymczasowych. Pisze na stdout albo — z `-I` — nadpisuje pliki wejściowe
 w miejscu (bez kopii!). `split` tworzy pliki w bieżącym katalogu. Wyniki pośrednie i próby trzymaj
-w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`; przed `-I` na ważnym pliku zrób kopię albo pracuj pod gitem.
+w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`; przed `-I` na ważnym pliku zrób kopię albo pracuj pod gitem.
 
 ## 4. Przegląd opcji i czasowników
 

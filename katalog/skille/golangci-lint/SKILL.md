@@ -39,11 +39,11 @@ ten sam zestaw reguł — to ona, a nie flagi w wywołaniu, definiuje profil jak
 
 ```
 golangci-lint --version   # golangci-lint has version 2.13.2 built with go1.27.0 … 2026-08-27
-command -v golangci-lint    # /danaco/programy/kod/go/golangci-lint/golangci-lint
+command -v golangci-lint    # /danaco-nexus/danaco-programs/kod/go/golangci-lint/golangci-lint
 go version                  # go version go1.26.0 linux/amd64
 ```
 
-Binarka w `/danaco/programy/kod/go/golangci-lint/`, na PATH przez `sciezki.sh`. Wymaga działającego Go (1.26.0 na serwerze) do analizy typów — samo narzędzie zbudowano nowszym go1.27.0, ale analizuje kod pod wersję Go zadeklarowaną w `go.mod` modułu, nie pod wersję kompilatora narzędzia. Rejestr: `/danaco/programy/katalog/rejestr/kod.json`, dział `kod`,
+Binarka w `/danaco-nexus/danaco-programs/kod/go/golangci-lint/`, na PATH przez `sciezki.sh`. Wymaga działającego Go (1.26.0 na serwerze) do analizy typów — samo narzędzie zbudowano nowszym go1.27.0, ale analizuje kod pod wersję Go zadeklarowaną w `go.mod` modułu, nie pod wersję kompilatora narzędzia. Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod`,
 próba `golangci-lint --version`. Praca headless, CPU; analiza lokalna na pobranych zależnościach modułu.
 
 **Pułapka wersji 2 (kluczowa):** flagi `--enable-all`/`--disable-all` z v1.x **zostały USUNIĘTE**:
@@ -56,12 +56,12 @@ Odpowiednik w v2 to konfiguracja: `linters.default: all` (= dawne `--enable-all`
 ## 3. Pliki tymczasowe i cache
 
 - **Pamięć podręczna** przyspiesza kolejne przebiegi. Domyślnie w `$XDG_CACHE_HOME` / `~/.cache`, ale `~`
-  jest zamknięty do zapisu — ustaw `GOLANGCI_LINT_CACHE=/danaco/cache/konta/$USER/go/gcicache` (oraz
-  `GOCACHE`/`GOPATH` w `/danaco/cache/konta/$USER/go`), inaczej pierwsze uruchomienie może zgłosić błąd
+  jest zamknięty do zapisu — ustaw `GOLANGCI_LINT_CACHE=/danaco-nexus/danaco-cache/konta/$USER/go/gcicache` (oraz
+  `GOCACHE`/`GOPATH` w `/danaco-nexus/danaco-cache/konta/$USER/go`), inaczej pierwsze uruchomienie może zgłosić błąd
   zapisu cache. Zmienne wczytaj z `/etc/profile.d/51-danaco-cache.sh`, jeśli sesja ich nie ma.
 - **`.golangci.yml`** (format v2, `version: "2"`) to jedyny plik konfiguracyjny w projekcie — wersjonowany
   w repozytorium, wspólny dla zespołu i CI.
-- Próby, wyniki JSON i moduły testowe trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby, wyniki JSON i moduły testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - Analiza czysto lokalna; jeśli moduł ma niedociągnięte zależności, golangci-lint wywoła odpowiednik
   `go build`, co może pośrednio wymagać sieci (jak każde budowanie modułu).
 - Cache jest zależny od wersji Go, wersji golangci-lint i treści plików — po aktualizacji którejkolwiek
@@ -266,7 +266,7 @@ analizy poprawności i stylu kodu Go.
 ## 7. Wydajność
 
 - Pierwszy przebieg na projekcie jest zdominowany **rozgrzaniem cache** (parsowanie, analiza typów);
-  kolejne są znacznie szybsze dzięki `GOLANGCI_LINT_CACHE`. Ustaw cache w `/danaco/cache/konta/$USER`, bo `~` jest zamknięty.
+  kolejne są znacznie szybsze dzięki `GOLANGCI_LINT_CACHE`. Ustaw cache w `/danaco-nexus/danaco-cache/konta/$USER`, bo `~` jest zamknięty.
 - Liczba linterów wprost przekłada się na czas: domyślne 5 jest szybkie, `default: all` (~117) wolniejsze
   (na małym module ~1,2 s, na dużym repozytorium licz się z minutami — podnieś `--timeout`).
 - Niektóre lintery są kosztowniejsze (analiza przepływu, duplikaty) — jeśli czas przeszkadza, wyłącz
@@ -283,7 +283,7 @@ analizy poprawności i stylu kodu Go.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `unknown flag: --enable-all` / `--disable-all` | flagi z v1 usunięte w v2 | `linters.default: all`/`none` w `.golangci.yml` (sekcja 2) |
-| błąd zapisu cache przy pierwszym przebiegu | `~` zamknięty do zapisu | `GOLANGCI_LINT_CACHE=/danaco/cache/konta/$USER/go/gcicache` |
+| błąd zapisu cache przy pierwszym przebiegu | `~` zamknięty do zapisu | `GOLANGCI_LINT_CACHE=/danaco-nexus/danaco-cache/konta/$USER/go/gcicache` |
 | `--out-format` nie działa | v2 zmieniło format wyjścia | `--output.<format>.path=…` (przepis 3) |
 | błędy „cannot find package"/typów | moduł się nie buduje / brak zależności | najpierw `go build ./...`, dociągnij zależności |
 | `.golangci.yml` ignorowany / błąd schematu | plik w formacie v1 albo literówka | `version: "2"` + `config verify` (przepis 10) |
@@ -295,7 +295,7 @@ analizy poprawności i stylu kodu Go.
 ## 9. Checklista
 
 - [ ] `.golangci.yml` w formacie `version: "2"`; zestaw przez `default`/`enable`/`disable`, nie flagami v1.
-- [ ] `GOLANGCI_LINT_CACHE`/`GOCACHE`/`GOPATH` w `/danaco/cache/konta/$USER` (nie w `~`).
+- [ ] `GOLANGCI_LINT_CACHE`/`GOCACHE`/`GOPATH` w `/danaco-nexus/danaco-cache/konta/$USER` (nie w `~`).
 - [ ] Moduł się buduje (`go build ./...`) przed lintem.
 - [ ] Do PR: `--new-from-rev=origin/main` (tylko nowe ustalenia).
 - [ ] `--fix` zweryfikowany `git diff` (nie wszystko ma auto-fix).

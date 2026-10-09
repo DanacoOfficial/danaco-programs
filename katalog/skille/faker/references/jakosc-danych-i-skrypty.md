@@ -14,7 +14,7 @@ temat: "Jakość danych testowych z biblioteki Faker: sumy kontrolne, unikalnoś
 
 - Każde wywołanie `faker` tworzy niezależny obiekt, więc kolejne wywołania `faker name` i `faker nip` nie dotyczą tej samej osoby.
 - Rekord z wieloma powiązanymi polami wymaga biblioteki w skrypcie Pythona.
-- Interpreter z zainstalowaną biblioteką: `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3`.
+- Interpreter z zainstalowaną biblioteką: `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3`.
 
 ## Skrypty w paczce
 

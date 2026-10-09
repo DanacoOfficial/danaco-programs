@@ -60,10 +60,10 @@ obróbki, oraz każda sytuacja wymagająca douczenia modelu na materiale klienta
 
 | Polecenie | Ścieżka | Wersja |
 |---|---|---|
-| `kraken` | `/danaco/programy/bin/kraken` → `srodowisko/bin/kraken` w `/danaco/programy/dokumenty/kraken/` | 7.1.1 (`kraken --version`) |
-| `ketos` | `/danaco/programy/bin/ketos` → `srodowisko/bin/ketos` w `/danaco/programy/dokumenty/kraken/` | 7.1.1 (`ketos --version`, ten sam pakiet) |
+| `kraken` | `/danaco-nexus/danaco-programs/bin/kraken` → `srodowisko/bin/kraken` w `/danaco-nexus/danaco-programs/dokumenty/kraken/` | 7.1.1 (`kraken --version`) |
+| `ketos` | `/danaco-nexus/danaco-programs/bin/ketos` → `srodowisko/bin/ketos` w `/danaco-nexus/danaco-programs/dokumenty/kraken/` | 7.1.1 (`ketos --version`, ten sam pakiet) |
 
-Modele na dysku, bez pobierania, w `/danaco/programy/modele/dokumenty/kraken/htrmopo/`:
+Modele na dysku, bez pobierania, w `/danaco-nexus/danaco-programs/modele/dokumenty/kraken/htrmopo/`:
 
 | Model | Plik | Zastosowanie | Licencja |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Modele na dysku, bez pobierania, w `/danaco/programy/modele/dokumenty/kraken/htr
 | `catmus-print-fondue-large` (rozpoznawanie) | `d96caf7a-122e-5576-ab2b-a246c4e64221/catmus-print-fondue-large.mlmodel` | rozpoznawanie druku, model diachroniczny wielojęzyczny (FR-centryczny) | CC-BY-4.0 |
 
 **Ważne — opakowanie `kraken` eksportuje zmienną `KRAKEN_MODELE`** wskazującą katalog `htrmopo`
-powyżej (`export KRAKEN_MODELE=/danaco/programy/modele/dokumenty/kraken/htrmopo`) — w przepisach
+powyżej (`export KRAKEN_MODELE=/danaco-nexus/danaco-programs/modele/dokumenty/kraken/htrmopo`) — w przepisach
 sekcji 5 można się do niej odwoływać (`$KRAKEN_MODELE/<hash>/model.mlmodel`). **Opakowanie `ketos`
 NIE eksportuje tej zmiennej** (zweryfikowane treścią obu skryptów opakowujących) — w przepisach
 `ketos` zawsze podawaj pełną ścieżkę do modelu albo ustaw zmienną ręcznie w tej samej sesji powłoki
@@ -88,7 +88,7 @@ gdzie liczba wątków to zmienna środowiskowa albo osobna flaga, tu to jawna op
 Z `_zrodla/srodowisko-pracy-agenta.txt` („Środowisko pracy”):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
-> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. [...] Sieć tylko
 > przez pośrednika: adresy publiczne na portach 80 i 443. Sieci prywatne, usługi i adresy serwera
 > oraz inne porty dostają odmowę. Liczy tylko procesor, bez karty graficznej: w programach z modelami
@@ -113,7 +113,7 @@ Konkretnie dla `kraken`/`ketos`:
   realistycznie **kilkanaście–dwadzieścia kilka sekund** nawet na małym, syntetycznym obrazie testowym
   (zmierzone w sekcji 5: 17–21 s), a instalator Nexusa zmierzył **2 min 24 s** na prawdziwej stronie
   listu (6 wierszy, 200 dpi) przy domyślnym `--threads 1`. **Zawsze** uruchamiaj przez `flock
-  /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 kraken ...` na
+  /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 kraken ...` na
   serwerze współdzielonym — dokładnie tak testowano wszystkie przepisy tej sekcji. Dla realnych,
   wielostronicowych zleceń klienta licz się z tym, że limit domyślny `run_program` (600 s) może nie
   wystarczyć na więcej niż kilka stron — dziel pracę na mniejsze partie.
@@ -186,11 +186,11 @@ oceny **rozpoznawania** na już wyciętych liniach, bez potrzeby podawania geome
 ## 5. Przepisy krok po kroku (przetestowane na ns341156)
 
 Wszystkie wywołania `kraken`/`ketos` na obrazach/stronach (poza samym `--version`) uruchamiane pod
-`flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ...` —
+`flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ...` —
 zgodnie z zasadą „ciężki proces” (sekcja 3). Materiał: strony testowe wygenerowane `magick`-iem
 czcionką Liberation Serif (3 zdania angielskie/polskie, 1000×400 px) i pojedyncza czysta linia
 700×110 px, w `~/tmp/skille-proby/kraken/` na serwerze; `$KRAKEN_MODELE` wskazuje
-`/danaco/programy/modele/dokumenty/kraken/htrmopo`.
+`/danaco-nexus/danaco-programs/modele/dokumenty/kraken/htrmopo`.
 
 **5.1 Wersja i szybkie sprawdzenie dostępności**
 ```

@@ -8,7 +8,7 @@ description: "Pakiet kompetencji: testy obciążeniowe i wydajnościowe usług H
 k6 wykonuje scenariusz JavaScript równolegle (wirtualni użytkownicy, VU, albo zadane tempo
 iteracji/s) i mierzy czasy odpowiedzi (p50…p99), tempo, błędy, wyniki `check`. Progi (`thresholds`)
 zamieniają pomiar w test: przekroczenie → kod wyjścia **99**. Na Nexusie: `k6 v2.2.0`
-(`/danaco/programy/bin/k6`), zawsze z `K6_NO_USAGE_REPORT=true`.
+(`/danaco-nexus/danaco-programs/bin/k6`), zawsze z `K6_NO_USAGE_REPORT=true`.
 
 ## 1. Kiedy i po co
 

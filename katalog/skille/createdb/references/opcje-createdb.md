@@ -18,7 +18,7 @@ klastrem projektu zamiast z domyślnym.
 
 ```bash
 createdb [opcje] NAZWA_BAZY
-createdb -h /danaco/projekty/sklep/pg -p 55432 -O sklep_app -E UTF8 --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -O sklep_app -E UTF8 --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
 ```
 
 ## Opcje

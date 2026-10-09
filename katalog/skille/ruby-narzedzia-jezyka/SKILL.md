@@ -35,7 +35,7 @@ rubocop --version    →   1.91.0
 ruby-lsp --version   →   0.26.11
 ```
 (obie wersje potwierdzone bezpośrednim wywołaniem na serwerze testowym ns341156, 28.09.2026)
-Oba polecenia w `PATH` (`/danaco/programy/bin/rubocop`, `/danaco/programy/bin/ruby-lsp`),
+Oba polecenia w `PATH` (`/danaco-nexus/danaco-programs/bin/rubocop`, `/danaco-nexus/danaco-programs/bin/ruby-lsp`),
 działają na tym samym interpreterze Ruby 3.4.11 co skille bazowe `ruby` i `rails`.
 
 **Warunki pracy agenta w piaskownicy** (`srodowisko-pracy-agenta.txt`): `rubocop` pracuje w

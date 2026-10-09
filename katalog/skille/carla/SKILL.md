@@ -18,7 +18,7 @@ Na tym serwerze trzy fakty zmieniają sposób pracy:
    sprzętu to **JACK z backendem `dummy`** (zegar programowy, bez urządzenia) — uruchamiasz go sam,
    na czas zadania (przepis 3).
 2. **Carla jest pakietem systemowym** (`/usr/bin/carla`, biblioteki `/usr/lib/carla`, kod Pythona
-   `/usr/share/carla`). Nakładka `/danaco/programy/bin/carla` uruchamia ją systemowym Pythonem
+   `/usr/share/carla`). Nakładka `/danaco-nexus/danaco-programs/bin/carla` uruchamia ją systemowym Pythonem
    (`/usr/bin/python3` ma PyQt5); Python z `PATH` to interpreter z uv bez PyQt5 — bez nakładki
    `ModuleNotFoundError`.
 3. **Carla nie renderuje plików offline.** Do przetworzenia pliku łańcuchem wtyczek służy `lv2apply`
@@ -47,7 +47,7 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Nakładka | `/danaco/programy/bin/carla` (systemowy Python + `/usr/share/carla/carla`) |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/carla` (systemowy Python + `/usr/share/carla/carla`) |
 | Warianty | `carla-single` (dowiązanie do `/usr/bin/carla-single`), `/usr/bin/carla-rack`, `carla-patchbay`, `carla-settings`, `carla-control` |
 | Biblioteki | `/usr/lib/carla/` — `libcarla_standalone2.so` (API), mosty `carla-bridge-*`, `carla-discovery-native` |
 | Kod Pythona (API) | `/usr/share/carla/carla_backend.py` (klasa `CarlaHostDLL`), `carla_utils.py` |

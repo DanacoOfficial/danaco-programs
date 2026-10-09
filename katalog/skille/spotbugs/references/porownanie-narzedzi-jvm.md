@@ -72,7 +72,7 @@ albo adnotacji `@Nullable`.
 - Nie analizuj jaru zbudowanego z `kotlinc -include-runtime`: razem z kodem trafia cała biblioteka
   standardowa i wynik zawiera około 3900 zgłoszeń z wnętrza Kotlina (sprawdzone 28.09.2026).
 - Kompiluj do katalogu: `kotlinc Plik.kt -d klasy`, a bibliotekę standardową podaj przez
-  `-auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`.
+  `-auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`.
 - Kotlin ma `null-safety` w typach, więc część wzorców `NP` nie wystąpi. Typy platformowe z Javy mogą je
   jednak powodować.
 

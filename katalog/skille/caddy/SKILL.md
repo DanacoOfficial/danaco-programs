@@ -72,8 +72,8 @@ Konfiguracja:
 
 | Co | Wartość |
 |---|---|
-| Polecenie próbne w `PATH` | `/danaco/programy/bin/caddy` → `/danaco/programy/serwery/caddy/caddy` |
-| Brama produkcyjna | `/danaco/uslugi/caddy/caddy`, usługa `danaco-caddy`, użytkownik `caddy` |
+| Polecenie próbne w `PATH` | `/danaco-nexus/danaco-programs/bin/caddy` → `/danaco-nexus/danaco-programs/serwery/caddy/caddy` |
+| Brama produkcyjna | `/danaco-nexus/danaco-services/caddy/caddy`, usługa `danaco-caddy`, użytkownik `caddy` |
 | Konfiguracja bramy | `/etc/caddy/Caddyfile` i pliki `/etc/caddy/witryny/*.caddy` |
 | API administracyjne bramy | gniazdo `unix//run/caddy/admin.sock` |
 | Wersja | 2.11.4 (`caddy version`) |

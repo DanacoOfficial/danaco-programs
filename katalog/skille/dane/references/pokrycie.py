@@ -1,4 +1,4 @@
-#!/danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python
 """Sprawdza, czy font (TTF/OTF/WOFF/WOFF2) ma glify dla wszystkich znaków użytych w plikach tekstu/HTML.
 Użycie: pokrycie.py FONT PLIK [PLIK ...]   -> kod 0 = pełne pokrycie, 1 = braki (lista na stdout).
 Sprawdzone 01.10.2026 na danaco-nexus (fontTools 4.66, brotli w tym środowisku)."""

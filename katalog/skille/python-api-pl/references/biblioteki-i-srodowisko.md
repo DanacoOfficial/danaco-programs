@@ -29,7 +29,7 @@ potrzebujesz pakietu, którego w środowisku nie ma.
 
 `python-api-pl` to interpreter Pythona ze środowiska `api-pl`, przeznaczonego do własnych
 integracji z polskimi usługami: KSeF, GUS BIR, Przelewy24, podpis elektroniczny XML i publiczne
-API. Plik polecenia: `/danaco/programy/bin/python-api-pl`. Jest to wspólne środowisko dla wielu
+API. Plik polecenia: `/danaco-nexus/danaco-programs/bin/python-api-pl`. Jest to wspólne środowisko dla wielu
 zadań, więc zmiany w nim są zabronione (sekcja 5).
 
 ## 2. Biblioteki i ich zadania
@@ -83,7 +83,7 @@ obsługę WSDL, więc zapisz je w dokumentacji projektu integracyjnego klienta.
 ## 5. Środowisko tylko do odczytu
 
 Środowisko jest wspólne i zamknięte do zapisu. Nie instaluj w nim pakietów i nie zmieniaj jego
-plików. Nie zapisuj wyników w `~` ani w `/danaco/programy`. Wyniki, pliki tymczasowe i klucze
+plików. Nie zapisuj wyników w `~` ani w `/danaco-nexus/danaco-programs`. Wyniki, pliki tymczasowe i klucze
 trzymaj w katalogu projektu lub w `$TMPDIR`.
 
 ## 6. Dodatkowe pakiety przez uv

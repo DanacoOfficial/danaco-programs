@@ -70,8 +70,8 @@ Sięgaj po Gyroflow, gdy:
 gyroflow --version
 → Gyroflow v1.6.3 (gh2453)   [na stderr też log Qt/DEBUG — nieszkodliwy]
 ```
-Polecenie `gyroflow` jest w `/danaco/programy/bin` (w PATH). Program (silnik + 12409 profili obiektywów)
-leży pod `/danaco/programy/wideo/gyroflow/program/` — nie wywołuj plików stamtąd wprost, zawsze przez
+Polecenie `gyroflow` jest w `/danaco-nexus/danaco-programs/bin` (w PATH). Program (silnik + 12409 profili obiektywów)
+leży pod `/danaco-nexus/danaco-programs/wideo/gyroflow/program/` — nie wywołuj plików stamtąd wprost, zawsze przez
 polecenie `gyroflow`. Praca w pełni bez okna (nie ma trybu GUI w tym środowisku — `--open`
 próbowałby otworzyć okno, którego tu nie ma, więc go nie używaj), na CPU (`--no-gpu-decoding` wymusza
 dekodowanie programowe; render obrazu i tak dzieje się przez CPU na tej maszynie — nie ma karty NVIDIA/AMD,
@@ -244,7 +244,7 @@ Filtr `deshake` na tym samym klipie: obrót **bez zmiany 0,839°**, a przesunię
 
 Narzędzia w `references/` (OpenCV ze środowiska `ocena`):
 ```bash
-PY=/danaco/programy/obraz/ocena/srodowisko/bin/python
+PY=/danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python
 $PY references/drgania.py przed.mp4 po.mp4       # obrót i przesunięcie środka między klatkami
 $PY references/puste-rogi.py po.mp4              # klatki z czarnymi rogami
 ```

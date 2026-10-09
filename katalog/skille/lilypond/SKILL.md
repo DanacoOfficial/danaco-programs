@@ -42,7 +42,7 @@ Użyj `lilypond`, gdy zlecenie brzmi:
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/lilypond` (nakładka) wywołuje `/usr/bin/lilypond` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/lilypond` (nakładka) wywołuje `/usr/bin/lilypond` |
 | wersja | GNU LilyPond 2.24.4 (Guile 3.0), pakiety Debiana `lilypond`, `lilypond-data`, `lilypond-fonts` |
 | narzędzia towarzyszące | `convert-ly`, `musicxml2ly`, `midi2ly`, `abc2ly`, `etf2ly`, `lilypond-book`, `lilymidi`, `lilysong` w `/usr/bin` |
 | dane programu | `/usr/share/lilypond/2.24.4/` |

@@ -2,7 +2,7 @@
 
 ## Uruchamianie na serwerze Nexusa
 
-Od 02.10.2026 polecenie **`/danaco/programy/bin/comfyui`** (nakładka) uruchamia serwer z `--cpu`,
+Od 02.10.2026 polecenie **`/danaco-nexus/danaco-programs/bin/comfyui`** (nakładka) uruchamia serwer z `--cpu`,
 `--listen ${COMFYUI_ADRES:-127.0.0.1}`, czterema katalogami i bazą SQLite poza instalacją:
 ```bash
 COMFYUI_KATALOG=/sciezka/zadanie comfyui --port 8188     # bez zmiennej: ./comfyui w katalogu bieżącym
@@ -16,7 +16,7 @@ klient `scripts/comfy.py start` i `start.sh` korzystają z tej nakładki.
 
 Wywołanie ręczne bez nakładki (gdy potrzebne inne flagi) — wszystkie poniższe są obowiązkowe:
 ```bash
-cd /danaco/programy/obraz/comfyui/program
+cd /danaco-nexus/danaco-programs/obraz/comfyui/program
 .venv/bin/python main.py --cpu --listen 127.0.0.1 --port 8188 \
   --output-directory KATALOG_ZADANIA/output \
   --temp-directory KATALOG_ZADANIA/temp \
@@ -115,7 +115,7 @@ zadania, czeka na gotowość i zapisuje PID w `KATALOG/server.pid`; `czekaj.sh P
 koniec zadania i wypisuje status i nazwy plików.
 
 ```bash
-R=/danaco/programy/katalog/skille/comfyui/references
+R=/danaco-nexus/danaco-programs/katalog/skille/comfyui/references
 $R/start.sh 8189 "$PWD"                         # gotowy po 13–14 s
 curl -s -X POST 127.0.0.1:8189/prompt -H 'Content-Type: application/json' -d @$R/graf-z-image-turbo-gguf.json | tee odp.json
 $R/czekaj.sh $(jq -r .prompt_id odp.json) 8189  # status: success … zimage_kubek_00001_.png

@@ -51,17 +51,17 @@ Wybierz `qdrant`, gdy zapytanie i dokument mogą być sformułowane różnymi s�
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `qdrant`, plik `/danaco/programy/bin/qdrant` |
+| Polecenie | `qdrant`, plik `/danaco-nexus/danaco-programs/bin/qdrant` |
 | Wersja | 1.19.1 |
 | Dział | dane |
-| Wywołanie | `qdrant --config-path /danaco/projekty/wiedza/qdrant.yaml --disable-telemetry` |
+| Wywołanie | `qdrant --config-path /danaco-nexus/danaco-projects/wiedza/qdrant.yaml --disable-telemetry` |
 | Sprawdzenie działania | `qdrant --version` |
 | Porty domyślne | REST 6333, gRPC 6334 |
 | Powiązane | `postgres`, `typesense-server`, `meilisearch`, `python-wiedza` |
 | Serwer | tylko danaco-nexus |
 
 Dane i pliki instancji trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu.
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Trzy zasady uruchamiania
 

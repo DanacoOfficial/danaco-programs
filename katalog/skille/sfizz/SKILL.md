@@ -34,7 +34,7 @@ pluck/legato dla instrumentów smyczkowych.
 ### Kiedy NIE używać i czym zastąpić
 
 - **Ogólny render General MIDI (np. podgląd roboczy aranżacji, gdzie realizm brzmienia nie ma znaczenia)** —
-  `fluidsynth` z SoundFontem `GeneralUser-GS.sf2` (`/danaco/programy/zasoby/media/instrumenty/generaluser-gs/`)
+  `fluidsynth` z SoundFontem `GeneralUser-GS.sf2` (`/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/`)
   jest szybszy i prostszy (jeden plik `.sf2` obsługuje wszystkie 128 programów GM naraz, bez potrzeby
   wybierania osobnego pliku `.sfz` na instrument).
 - **Komponowanie/notacja muzyczna** — `musescore`/`lilypond` do zapisu nutowego i eksportu MIDI/MusicXML;
@@ -49,10 +49,10 @@ pluck/legato dla instrumentów smyczkowych.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Polecenie: `sfizz_render` w `/danaco/programy/bin` (PATH).
+- Polecenie: `sfizz_render` w `/danaco-nexus/danaco-programs/bin` (PATH).
 - Wersja: brak flagi `--version` w tym buildzie (sprawdzone: `sfizz_render --help` nie wymienia takiej
   opcji) — traktuj jako aktualną instalację serwera, bez potrzeby jawnego numeru wersji w zadaniach.
-- **Biblioteki instrumentów SFZ w nowym układzie katalogów**: `/danaco/programy/zasoby/media/instrumenty/`
+- **Biblioteki instrumentów SFZ w nowym układzie katalogów**: `/danaco-nexus/danaco-programs/zasoby/media/instrumenty/`
   zawiera: `salamander-grand-piano/` (plik główny: `Salamander Grand Piano V3.sfz`), `sfz-sso/Sonatina
   Symphonic Orchestra/` (osobny plik `.sfz` na każdy instrument/artykulację, np. `Concert Harp.sfz`,
   `Trumpet Solo Legato.sfz`), `vsco-2-ce/` (osobne pliki w podkatalogach `Strings/`, `Brass/`, `Woodwinds/`,
@@ -92,7 +92,7 @@ z biblioteki GeneralUser GS (1:43 min, wieloinstrumentalny).
 ### Przepis 1 — render fortepianowy z gotowego pliku MIDI (typowy podkład)
 
 ```bash
-sfizz_render --sfz "/danaco/programy/zasoby/media/instrumenty/salamander-grand-piano/Salamander Grand Piano V3.sfz" \
+sfizz_render --sfz "/danaco-nexus/danaco-programs/zasoby/media/instrumenty/salamander-grand-piano/Salamander Grand Piano V3.sfz" \
   --midi utwor.mid --wav podklad_piano.wav
 ```
 
@@ -114,7 +114,7 @@ kroku resamplingu przez `sox`/`ffmpeg`.
 ### Przepis 3 — render perkusji orkiestrowej/zestawu bębnów
 
 ```bash
-sfizz_render --sfz "/danaco/programy/zasoby/media/instrumenty/virtuosity-drums/Programs/01-basic-kit.sfz" \
+sfizz_render --sfz "/danaco-nexus/danaco-programs/zasoby/media/instrumenty/virtuosity-drums/Programs/01-basic-kit.sfz" \
   --midi rytm.mid --wav perkusja.wav
 ```
 
@@ -259,6 +259,6 @@ Biblioteki instrumentów mają **zróżnicowane i nierównoważne** licencje —
   na tym serwerze, które są bezpiecznie CC0/CC-BY. Do bezpiecznego komercyjnego podkładu orkiestrowego
   pierwszym wyborem powinno być **VSCO-2** lub **VCSL** (obie CC0), nie SSO.
 
-**Zawsze sprawdź plik `LICENSE` w konkretnym katalogu biblioteki** (`/danaco/programy/zasoby/media/
+**Zawsze sprawdź plik `LICENSE` w konkretnym katalogu biblioteki** (`/danaco-nexus/danaco-programs/zasoby/media/
 instrumenty/<biblioteka>/LICENSE`) przed dostawą materiału klientowi — nie zakładaj, że wszystkie biblioteki
 SFZ na serwerze mają tę samą, prostą licencję.

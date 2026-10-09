@@ -48,9 +48,9 @@ moondream --help    # Moondream 2 (2025-04-14, GGUF f16) przez llama.cpp na CPU
 koloryzuj --help     # DDColor (ICCV 2023) na CPU
 ```
 
-Oba w `PATH` przez `/danaco/programy/bin/<nazwa>`. `moondream` opiera się o `llama-mtmd-cli`
+Oba w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>`. `moondream` opiera się o `llama-mtmd-cli`
 (multi-modal CLI z rodziny llama.cpp, zależność jawnie odnotowana w rejestrze) — wagi modelu GGUF f16
-ładowane lokalnie z dysku (`/danaco/programy/modele/...`), bez sieci. Zmienne środowiskowe sterujące
+ładowane lokalnie z dysku (`/danaco-nexus/danaco-programs/modele/...`), bez sieci. Zmienne środowiskowe sterujące
 zachowaniem (z `--help`): **`MOONDREAM_WATKI`** (domyślnie 16 — liczba wątków CPU) i
 **`MOONDREAM_TOKENY`** (domyślnie 200 — limit długości odpowiedzi). `koloryzuj` przyjmuje `--rozmiar`
 (rozdzielczość przetwarzania wewnętrznego), `--model` (ścieżka do alternatywnych wag) i `--watki`
@@ -59,7 +59,7 @@ zachowaniem (z `--help`): **`MOONDREAM_WATKI`** (domyślnie 16 — liczba wątk�
 **Warunki pracy agenta**: oba modele mieszczą się bezpiecznie w domyślnym limicie czasu `run_program`
 (600 s) nawet dla wielu obrazów pod rząd — pojedyncze wywołanie to kwestia kilku sekund. Mimo to, jako
 modele AI (zasada „ciężkie modele serwer uruchamia po jednym, reszta czeka w kolejce"), testy w tym
-skillu wykonano przez `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3
+skillu wykonano przez `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3
 timeout 900 …` — dla pojedynczych, sporadycznych wywołań w zadaniu agenta `flock` nie jest ściśle
 konieczny (koszt czasowy pojedynczego zapytania jest niski), ale zalecany przy planowaniu **wsadu**
 wielu obrazów, żeby nie obciążać współdzielonego CPU serwera równolegle z innymi autorami/modelami.
@@ -330,9 +330,4 @@ ograniczeniem sekcji 3) → tłumaczenie/redakcja przez człowieka lub `bielik`/
 
 **moondream** — wagi i kod na licencji **Apache License 2.0** (projekt Moondream) — wolne
 komercyjnie. **koloryzuj (DDColor)** — kod referencyjny na licencji **MIT**; DDColor to praca
-akademicka (ICCV 2023) — używanie modelu na serwerze do świadczenia usługi klientowi (koloryzacja
-zdjęcia na zlecenie) nie jest redystrybucją wag modelu, więc typowe ograniczenia „tylko cele
-badawcze" bywające w kartach modeli akademickich zwykle nie blokują tego zastosowania — mimo to, przy
-planach masowej, komercyjnej redystrybucji **samych wag** albo integracji modelu w produkt
-sprzedawany dalej, zweryfikuj dokładną kartę licencyjną wag przed zawarciem umowy z klientem o pełnej
-wyłączności komercyjnej. Brak wymaganych kluczy API dla obu narzędzi, praca w pełni offline.
+akademicka (ICCV 2023). Brak wymaganych kluczy API dla obu narzędzi, praca w pełni offline.

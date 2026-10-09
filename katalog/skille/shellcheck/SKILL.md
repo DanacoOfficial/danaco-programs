@@ -27,27 +27,27 @@ w `$TMPDIR/rozb/sc`.
 | Narzędzie | Co sprawdza | Relacja do ShellChecka |
 |---|---|---|
 | `bash -n skrypt.sh` | tylko składnię | przy braku `fi` daje „niespodziewany koniec pliku” (kod 2), ale `rm -rf $KATALOG` przepuszcza (kod 0); ShellCheck wskazuje oba problemy |
-| `shfmt` v3.14.1 (`/danaco/programy/kod/narzedzia/shfmt/shfmt`) | formatowanie (wcięcia, spacje, `then`) | nie szuka błędów logicznych; kolejność: najpierw ShellCheck, potem `shfmt -d`/`-w` |
+| `shfmt` v3.14.1 (`/danaco-nexus/danaco-programs/kod/narzedzia/shfmt/shfmt`) | formatowanie (wcięcia, spacje, `then`) | nie szuka błędów logicznych; kolejność: najpierw ShellCheck, potem `shfmt -d`/`-w` |
 | `actionlint` | workflow GitHub Actions | skrypty z `run:` przekazuje ShellCheckowi (przepis 14) |
 | `bats` | testy zachowania skryptów | ShellCheck sprawdza też pliki `.bats` (przepis 15) |
-| `lefthook`, `pre-commit` | uruchamianie kontroli przy commicie | wzorzec `/danaco/programy/zasoby/wzorce/lefthook.yml` ma zadanie `lint-sh` (przepis 13) |
+| `lefthook`, `pre-commit` | uruchamianie kontroli przy commicie | wzorzec `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` ma zadanie `lint-sh` (przepis 13) |
 | `bramka` | go, ruff, mypy, pytest, oxlint/biome, tsc, vitest, cargo | **nie uruchamia ShellChecka**, więc skrypty sprawdzaj osobno albo w hooku |
 
 ## Instalacja i ścieżki na serwerze
 
 | Element | Wartość |
 |---|---|
-| Plik | `/danaco/programy/kod/narzedzia/shellcheck/shellcheck`, statyczny ELF, 16 MB |
+| Plik | `/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck`, statyczny ELF, 16 MB |
 | Wersja | `shellcheck --version` → `version: 0.11.0`, `license: GNU General Public License, version 3` |
-| PATH | **nie ma go w `/danaco/programy/bin`**. Katalog trafia do PATH przez `. /danaco/programy/katalog/sciezki.sh` (zmienna `DANACO_PROGRAMY_PATH`). W cronie, hookach i `env -i` podaj pełną ścieżkę albo ustaw PATH, jak robi wzorzec lefthook (`{sciezka}`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wywołanie `shellcheck -S warning -f gcc skrypty/*.sh`, status „dziala”, zweryfikowano 2026-09-29 |
+| PATH | **nie ma go w `/danaco-nexus/danaco-programs/bin`**. Katalog trafia do PATH przez `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` (zmienna `DANACO_PROGRAMY_PATH`). W cronie, hookach i `env -i` podaj pełną ścieżkę albo ustaw PATH, jak robi wzorzec lefthook (`{sciezka}`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wywołanie `shellcheck -S warning -f gcc skrypty/*.sh`, status „dziala”, zweryfikowano 2026-09-29 |
 | Dostępne powłoki do porównań | `bash` 5.3.9, `dash`, `busybox` 1.37.0; `ksh`, `mksh`, `zsh` i `checkbashisms` nie są zainstalowane |
 
 ## Pliki tymczasowe, pamięć podręczna i konfiguracja
 
 - ShellCheck **nie tworzy plików tymczasowych ani pamięci podręcznej**. Czyta skrypty i pisze na stdout.
   Raporty (`-f json1`, `-f checkstyle`) zapisuj w katalogu projektu albo w
-  `$TMPDIR=/danaco/cache/konta/$USER/tmp`, nigdy w `~`.
+  `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nigdy w `~`.
 - **`.shellcheckrc`** jest szukany od katalogu skryptu w górę. Plik w katalogu głównym repozytorium
   obejmuje wszystkie skrypty. `--norc` go pomija, a `--rcfile=PLIK` wskazuje inny. Globalnego pliku
   w `~` nie zakładaj: konfiguracja ma być w repozytorium (przepis 8).
@@ -131,7 +131,7 @@ bo wyjątek widać w pliku. Dopisz obok komentarz, dlaczego jest bezpieczny.
 
 ## Przepisy krok po kroku
 
-Na początku: `. /danaco/programy/katalog/sciezki.sh`. Plik `skrypt.sh` ma 9 linii i zawiera pętlę
+Na początku: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`. Plik `skrypt.sh` ma 9 linii i zawiera pętlę
 `for f in $(ls *.txt)`, `echo $f`, `[ $1 == "x" ]`, `cd /tmp` i `rm -rf $TEMP_DIR`.
 
 ### 1. Pierwsze sprawdzenie
@@ -285,7 +285,7 @@ i SC2035, a SC2230 zniknęło. Plik trzymaj w katalogu głównym repozytorium.
 ```bash
 printf 'echo $1\n' | shellcheck -f gcc -        # SC2148 (error): Tips depend on target shell … + SC2086
 printf 'echo $1\n' | shellcheck -s sh -f gcc -  # tylko SC2086
-shellcheck -s sh /danaco/programy/katalog/sciezki.sh
+shellcheck -s sh /danaco-nexus/danaco-programs/katalog/sciezki.sh
 ```
 
 Plik `sciezki.sh` serwera nie ma shebangu, bo jest wczytywany przez `.`. Bez `-s` dostaje tylko SC2148,
@@ -319,7 +319,7 @@ jq '.comments | length' wynik.json
 jq -r '.comments[] | "SC\(.code) \(.level)"' wynik.json | sort | uniq -c | sort -rn | head
 ```
 
-Próba na 629 skryptach z `/danaco/programy/kod`, `katalog` i `zasoby` (39 688 linii, w większości
+Próba na 629 skryptach z `/danaco-nexus/danaco-programs/kod`, `katalog` i `zasoby` (39 688 linii, w większości
 z `node_modules` i gotowych pakietów) dała 2406 zgłoszeń. Najczęstsze:
 
 | Kod | Liczba | Poziom |
@@ -350,7 +350,7 @@ W CI zostaw ją włączoną.
 
 ### 13. Hook przy commicie: lefthook i pre-commit
 
-Wzorzec serwera `/danaco/programy/zasoby/wzorce/lefthook.yml` zawiera zadanie:
+Wzorzec serwera `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` zawiera zadanie:
 
 ```yaml
     - name: lint-sh
@@ -448,7 +448,7 @@ Każdy komunikat z tabeli wywołano na plikach testowych, a SC2174 wystąpił w 
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `shellcheck: command not found` w hooku albo cronie | katalog ShellChecka jest w PATH tylko po `sciezki.sh` | pełna ścieżka `/danaco/programy/kod/narzedzia/shellcheck/shellcheck` albo PATH jak `{sciezka}` we wzorcu lefthook |
+| `shellcheck: command not found` w hooku albo cronie | katalog ShellChecka jest w PATH tylko po `sciezki.sh` | pełna ścieżka `/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/shellcheck` albo PATH jak `{sciezka}` we wzorcu lefthook |
 | `openBinaryFile: does not exist`, kod 2 | zła ścieżka albo glob bez dopasowań | sprawdź listę plików (`fd`) |
 | kod 3 | nieznana opcja | `shellcheck --help` |
 | `Unknown format …` / `Unknown shell …`, kod 4 | zła wartość `-f` albo `-s` | formaty: checkstyle, diff, gcc, json, json1, quiet, tty; dialekty: sh, bash, dash, ksh, busybox |

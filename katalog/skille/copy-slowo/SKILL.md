@@ -31,10 +31,10 @@ Wszystkie działają lokalnie (tekst klienta nie wychodzi z serwera), bez kluczy
 
 ## 2. Ścieżki, dane, licencje
 
-- Program: `/danaco/programy/tresci/warsztat-copy/program/` (`synonimy.py`, `kolokacje.py`, `odmiana_cli.py`,
+- Program: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`synonimy.py`, `kolokacje.py`, `odmiana_cli.py`,
   biblioteka `copylib/`), środowisko `…/warsztat-copy/srodowisko` (uv, Python 3.12, morfeusz2 1.99.15,
-  wordfreq 3.1.1), nakładki w `/danaco/programy/bin`.
-- Dane (`/danaco/programy/tresci/warsztat-copy/dane`, tylko do odczytu):
+  wordfreq 3.1.1), nakładki w `/danaco-nexus/danaco-programs/bin`.
+- Dane (`/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane`, tylko do odczytu):
   - `kolokacje.sqlite` (353 MB) — 3,22 mln kolokacji z 1,06 mld słów korpusu **FineWeb-2** (polski internet,
     plik `pol_Latn/train/000_00000.parquet`, licencja ODC-BY 1.0), miara logDice, tabele `lemat` i `forma`
     (frekwencje);
@@ -43,7 +43,7 @@ Wszystkie działają lokalnie (tekst klienta nie wychodzi z serwera), bez kluczy
     związki frazeologiczne, synonimy, antonimy, IPA, kwalifikatory;
   - `leksykon.sqlite` (8 MB) — z **Słowosieci 4.2**: 10 991 jednostek z adnotacją emocji plWordNet-emo
     i 108 011 z kwalifikatorem rejestru (pot., książk., specj., urz., daw., posp., wulg.).
-- Słowosieć 4.2 (synsety, relacje): `/danaco/programy/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`
+- Słowosieć 4.2 (synsety, relacje): `/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`
   (licencja plWordNet — dopuszcza użycie komercyjne). Tezaurus OpenOffice: `/usr/share/mythes/th_pl_PL_v2.*` (LGPL).
 - Częstości słów: **wordfreq** (pl, lista „large”, skala Zipfa). Morfologia: **Morfeusz 2** ze słownikiem SGJP (BSD).
 - Budowa danych (do odtworzenia): `program/budowa/{korpus_kolokacje.py,slowniki.py,rymy_slownik.py}`.
@@ -448,7 +448,7 @@ Dodatkowe kryteria (w razie remisu):
 | dziwne czasowniki w kolokacjach | homonimia form w korpusie | filtr usuwa „widma”; ignoruj wyrazy z małym n |
 | `odmiana` zostawia słowo bez zmian | marka/nazwa obca/nieznana | rzeczownik pospolity przed nazwą |
 | zła odmiana homonimu („zamek”) | wybrany homonim o częstszej formie D. lp. | podaj frazę z określeniem („zamek błyskawiczny” → D. „zamku błyskawicznego”) i sprawdź wynik |
-| `brak danych: …sqlite` | brak dostępu do `/danaco/programy/tresci/warsztat-copy/dane` | uprawnienia/ścieżka; zmienna `WARSZTAT_COPY` |
+| `brak danych: …sqlite` | brak dostępu do `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` | uprawnienia/ścieżka; zmienna `WARSZTAT_COPY` |
 
 ## 10. Checklista słowa
 

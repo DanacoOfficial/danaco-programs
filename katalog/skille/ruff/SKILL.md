@@ -28,8 +28,8 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 |---|---|---|
 | kontrola typów | `mypy`, `basedpyright`, `pyright` | `kod/python/srodowiska/narzedzia/bin/mypy`, `kod/node/bin/basedpyright` |
 | testy | `pytest` (także przez `bramka`) | `kod/python/srodowiska/narzedzia/bin/pytest` |
-| głęboka analiza bezpieczeństwa, reguły międzyplikowe | `semgrep` (skill `semgrep`) | `/danaco/programy/bin/semgrep` |
-| martwy kod w skali projektu (nieużywane funkcje, klasy) | `vulture` | `/danaco/programy/bin/vulture` |
+| głęboka analiza bezpieczeństwa, reguły międzyplikowe | `semgrep` (skill `semgrep`) | `/danaco-nexus/danaco-programs/bin/semgrep` |
+| martwy kod w skali projektu (nieużywane funkcje, klasy) | `vulture` | `/danaco-nexus/danaco-programs/bin/vulture` |
 | sekrety w repozytorium | `gitleaks` (skill `gitleaks`) | — |
 | formatowanie JS/TS/CSS/MD/YAML, powłoki, Go, Rusta | `prettier`, `shfmt`, `gofmt`, `rustfmt` | — |
 | literówki w kodzie i komentarzach | `typos` | `kod/narzedzia/typos` |
@@ -38,14 +38,14 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie w PATH | `/danaco/programy/kod/python/ruff/ruff` — katalog jest w `DANACO_PROGRAMY_PATH` (`sciezki.sh`); w `/danaco/programy/bin` **nie ma** dowiązania |
+| Polecenie w PATH | `/danaco-nexus/danaco-programs/kod/python/ruff/ruff` — katalog jest w `DANACO_PROGRAMY_PATH` (`sciezki.sh`); w `/danaco-nexus/danaco-programs/bin` **nie ma** dowiązania |
 | Wersja | `ruff --version` → `ruff 0.16.7`; plik 25 MB, bez zależności |
-| README programu | `/danaco/programy/kod/python/ruff/README.md` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "ruff"`, dział `kod` |
+| README programu | `/danaco-nexus/danaco-programs/kod/python/ruff/README.md` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "ruff"`, dział `kod` |
 | Wywołanie z rejestru | `ruff check --fix . && ruff format .` |
-| Cache | `RUFF_CACHE_DIR=/danaco/cache/konta/$USER/xdg/ruff` (z `/etc/profile.d/51-danaco-cache.sh`) |
+| Cache | `RUFF_CACHE_DIR=/danaco-nexus/danaco-cache/konta/$USER/xdg/ruff` (z `/etc/profile.d/51-danaco-cache.sh`) |
 | Pliki skilla | `references/rodziny-regul-i-config.md` (tabela rodzin, przykład `pyproject.toml`, migracja z flake8/black), `scripts/ruff-changed.sh` (ruff tylko na plikach zmienionych względem gałęzi) |
-| Wzorzec haka | `/danaco/programy/zasoby/wzorce/lefthook.yml` (kroki `format-python`, `lint-python`, `lint-python-pelny`) |
+| Wzorzec haka | `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` (kroki `format-python`, `lint-python`, `lint-python-pelny`) |
 
 Inne kopie ruff w środowiskach programów (zależności, nie do użytku): np. `…/saleor/srodowisko/bin/ruff`
 0.12.12, `…/stable-audio/srodowisko/bin/ruff` 0.15.9, `…/iopaint/srodowisko/bin/ruff` 0.16.9. Projekt
@@ -54,7 +54,7 @@ z własnym `.venv` może mieć jeszcze inną wersję — gdy wyniki różnią si
 
 ## 3. Pliki tymczasowe i cache
 
-- Ruff zapisuje cache wyników w `RUFF_CACHE_DIR` — na tym serwerze `/danaco/cache/konta/$USER/xdg/ruff`
+- Ruff zapisuje cache wyników w `RUFF_CACHE_DIR` — na tym serwerze `/danaco-nexus/danaco-cache/konta/$USER/xdg/ruff`
   (podkatalogi według wersji: `0.16.7/…`, ok. 240 KB po próbach). Sprawdzone: przy ustawionej zmiennej
   w projekcie **nie powstaje** `.ruff_cache`.
 - Bez zmiennej (np. sesja uruchomiona ze starym środowiskiem, cron, `env -i`) ruff tworzy
@@ -62,9 +62,9 @@ z własnym `.venv` może mieć jeszcze inną wersję — gdy wyniki różnią si
   przed poleceniem albo jawnie `--cache-dir "$TMPDIR/ruff-cache"` / `--no-cache`.
 - `ruff clean` usuwa **tylko** `.ruff_cache` w bieżącym katalogu i podkatalogach (sprawdzone: katalog
   z `RUFF_CACHE_DIR` został nietknięty). Wspólny cache czyścisz ręcznie:
-  `rm -rf "/danaco/cache/konta/$USER/xdg/ruff"`.
+  `rm -rf "/danaco-nexus/danaco-cache/konta/$USER/xdg/ruff"`.
 - Pliki prób, raporty (`-o raport.json`) i kopie robocze trzymaj w `$TMPDIR` =
-  `/danaco/cache/konta/$USER/tmp`, nie w repozytorium i nie w `~`.
+  `/danaco-nexus/danaco-cache/konta/$USER/tmp`, nie w repozytorium i nie w `~`.
 - `bramka` woła ruff z `--no-cache` i własnym `RUFF_CACHE_DIR` w `$XDG_CACHE_HOME/bramka/…`.
 
 ## 4. Przegląd poleceń i opcji
@@ -372,7 +372,7 @@ ruff rule --all --output-format json | jq length   # liczba wszystkich reguł
 
 ```bash
 git diff --name-only --diff-filter=ACMR -- '*.py' | xargs -r ruff check --force-exclude
-/danaco/programy/katalog/skille/ruff/scripts/ruff-changed.sh main   # check --fix + format + git diff --stat
+/danaco-nexus/danaco-programs/katalog/skille/ruff/scripts/ruff-changed.sh main   # check --fix + format + git diff --stat
 ```
 
 `--force-exclude` sprawia, że pliki z `exclude` (np. migracje, `*_pb2.py`) są pomijane także wtedy, gdy
@@ -381,7 +381,7 @@ lista plików przychodzi z gita lub haka — tak robi wzorzec lefthook.
 ### Przepis 15. Hak przed commitem według wzorca serwera
 
 ```yaml
-# lefthook.yml (fragment wzorca /danaco/programy/zasoby/wzorce/lefthook.yml)
+# lefthook.yml (fragment wzorca /danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml)
 pre-commit:
   parallel: true
   jobs:
@@ -394,7 +394,7 @@ pre-commit:
       run: "ruff check --force-exclude {staged_files}"
 ```
 
-Wzorzec dodaje przed poleceniem szablon `{sciezka}` z pełnym `PATH` (w tym `/danaco/programy/kod/python/ruff`),
+Wzorzec dodaje przed poleceniem szablon `{sciezka}` z pełnym `PATH` (w tym `/danaco-nexus/danaco-programs/kod/python/ruff`),
 bo haki gita dostają uboższe środowisko. `stage_fixed: true` dodaje sformatowane pliki z powrotem do
 indeksu. Ten krok formatowania jest potrzebny, bo `bramka` formatowania nie sprawdza (przepis 16).
 
@@ -436,7 +436,7 @@ ruff server        # JSON-RPC na stdin/stdout — uruchamia go edytor, nie czło
 Sprawdzone uzgodnienie `initialize`: `serverInfo = {'name': 'ruff', 'version': '0.16.7'}`, możliwości
 m.in. `codeActionProvider`, `diagnosticProvider`, `documentFormattingProvider`,
 `documentRangeFormattingProvider`, `hoverProvider`, `notebookDocumentSync`. W edytorze wskaż program
-`/danaco/programy/kod/python/ruff/ruff` z argumentem `server`.
+`/danaco-nexus/danaco-programs/kod/python/ruff/ruff` z argumentem `server`.
 
 ## 6. Integracja z innymi programami serwera
 
@@ -494,7 +494,7 @@ Zasady:
 
 ## 9. Checklista
 
-- [ ] `ruff --version` = 0.16.7 i `command -v ruff` = `/danaco/programy/kod/python/ruff/ruff`.
+- [ ] `ruff --version` = 0.16.7 i `command -v ruff` = `/danaco-nexus/danaco-programs/kod/python/ruff/ruff`.
 - [ ] `RUFF_CACHE_DIR` ustawione (brak `.ruff_cache` w projekcie).
 - [ ] Konfiguracja w `pyproject.toml` (`[tool.ruff]`) lub `ruff.toml`; `requires-python` ustawione.
 - [ ] `extend-select` do dokładania reguł, `select` tylko świadomie (zastępuje domyślne).

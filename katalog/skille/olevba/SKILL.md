@@ -42,8 +42,8 @@ zaciemnione wielopoziomowo mogą częściowo umknąć klasyfikacji.
 
 ## 2. Uruchamianie na serwerze
 
-`olevba` to skrypt powłoki `/danaco/programy/bin/olevba`, który wywołuje dedykowane środowisko Python
-pakietu oletools w `/danaco/programy/bezpieczenstwo/oletools/srodowisko/`. Środowisko jest
+`olevba` to skrypt powłoki `/danaco-nexus/danaco-programs/bin/olevba`, który wywołuje dedykowane środowisko Python
+pakietu oletools w `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/`. Środowisko jest
 niezależne od systemowego `python3`. Nie instaluj `oletools` przez `pip` w innym miejscu: wszystko
 jest gotowe pod poleceniami `olevba`, `oleid`, `oleobj`, `mraptor`, `msodde` i `rtfobj`. Praca jest
 bezokienna, tylko na CPU, bez modeli AI.

@@ -27,7 +27,7 @@ tekstu z innego systemu. Opisano `cspell` 10.3.x ze słownikiem `pl_PL` (SGJP, z
 ## 1. Konfiguracja domyślna nakładki
 
 Polecenie `cspell` na serwerze to nakładka. Bez własnej konfiguracji używa pliku `cspell.json` z katalogu `cspell-pl` w
-drzewie programów (`/danaco/programy/tresci/cspell-pl/cspell.json`; w rejestrze zapisany jako
+drzewie programów (`/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json`; w rejestrze zapisany jako
 `dokumenty/cspell-pl/cspell.json`). Plik zawiera słowniki polski (z odmianą), angielski i SGJP, więc polskie i angielskie
 słowa w jednym tekście są przyjmowane naraz. Przykład z prób: tekst „Zażółć gęślą jaźń. Klijent kupił ekspress.” dał
 zgłoszenia tylko dla „Klijent” i „ekspress”, a polskie słowa zostały przyjęte; kod wyjścia 1.
@@ -41,7 +41,7 @@ konfigurację:
 ```json
 {
   "version": "0.2",
-  "import": ["/danaco/programy/tresci/cspell-pl/cspell.json"],
+  "import": ["/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json"],
   "words": ["Danaco", "Kubernetes"]
 }
 ```

@@ -56,8 +56,8 @@ Czego `rdfpipe` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `rdfpipe` |
-| ścieżka | `/danaco/programy/bin/rdfpipe` |
-| środowisko | `/danaco/programy/dzwiek/glos/srodowisko/` (rdflib przyszedł tam jako zależność) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/rdfpipe` |
+| środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/` (rdflib przyszedł tam jako zależność) |
 | wersja | rdflib 7.6 |
 | dziedzina w rejestrze | dane |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

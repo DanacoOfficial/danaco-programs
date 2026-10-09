@@ -1,3 +1,3 @@
 #!/bin/sh
 # lottie-pakuj: pliki Lottie JSON do paczki .lottie (dotLottie) - mniejszy plik, kilka animacji w jednym.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/biblioteki-dodatki/program/lottie-pakuj.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/lottie-pakuj.mjs "$@"

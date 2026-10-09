@@ -25,7 +25,7 @@ indeks, które pliki wolno opublikować, jakie są źródła online i co wolno z
 
 ## 1. Zbiór Unsplash Lite
 
-Zbiór leży w `/danaco/programy/zasoby/zdjecia/unsplash-lite` (tylko do odczytu dla kont; zapis robi właściciel
+Zbiór leży w `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite` (tylko do odczytu dla kont; zapis robi właściciel
 serwera). To Unsplash Lite Dataset w wersji 1.4.0, 25 000 zdjęć.
 
 | Element | Zawartość | Zastosowanie |

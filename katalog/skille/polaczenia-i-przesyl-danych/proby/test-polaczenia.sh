@@ -4,7 +4,7 @@
 # Katalog roboczy $D jest tworzony i sprzatany recznie (proby/ w skillu NIE jest
 # synchronizowany 1:1 z tym katalogiem - to jest wersja odniesienia do lektury).
 set -x
-D=/danaco/uzytkownik/admin/tmp/skille-proby/polaczenia-i-przesyl-danych
+D=/danaco-nexus/danaco-user/admin/tmp/skille-proby/polaczenia-i-przesyl-danych
 mkdir -p "$D"
 cd "$D"
 

@@ -43,8 +43,8 @@ uzasadniony jakością końcową materiału identyfikacji wizualnej klienta.
 
 | Program | Polecenie | Wersja | Uwagi |
 |---|---|---|---|
-| `autotrace` | `/danaco/programy/bin/autotrace` | **0.31.10** | natywny binarz C, bez sieci |
-| `vectorizer-ai` | `/danaco/programy/bin/vectorizer-ai` | — (klient API) | Python, wymaga `VECTORIZER_AI_ID`+`VECTORIZER_AI_SECRET` |
+| `autotrace` | `/danaco-nexus/danaco-programs/bin/autotrace` | **0.31.10** | natywny binarz C, bez sieci |
+| `vectorizer-ai` | `/danaco-nexus/danaco-programs/bin/vectorizer-ai` | — (klient API) | Python, wymaga `VECTORIZER_AI_ID`+`VECTORIZER_AI_SECRET` |
 
 **Obsługa kluczy potwierdzona bezpośrednim testem bez kluczy** (sekcja 5, przepis 14): klient
 API zgłasza czytelny, jednoznaczny komunikat zamiast niejasnego wyjątku sieciowego —
@@ -58,7 +58,7 @@ brak klucza” tam, gdzie wymagałyby faktycznego wywołania płatnego API.
 
 ## 3. Warunki pracy agenta (piaskownica)
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` do odczytu, `/usr`/`/etc` tylko do odczytu
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` do odczytu, `/usr`/`/etc` tylko do odczytu
 (w tym `/etc/danaco/klucze/*` — czytelne przez programy klienckie, ale agent sam nigdy nie zagląda
 do tego katalogu ani nie cytuje jego zawartości). Sieć wyłącznie przez pośrednika na portach 80/443
 — **ma to bezpośrednie znaczenie dla `vectorizer-ai`**: to jedyny program tej paczki

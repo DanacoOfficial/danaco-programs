@@ -48,7 +48,7 @@ zawartości obrazów przed spakowaniem — spakowanie już skompresowanych obraz
 # 7-Zip 26.00 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-02-12
 ```
 
-Polecenie `7z` jest w PATH pod `/usr/bin/7z` — pakiet systemowy, nie część `/danaco/programy`, więc
+Polecenie `7z` jest w PATH pod `/usr/bin/7z` — pakiet systemowy, nie część `/danaco-nexus/danaco-programs`, więc
 układ katalogów programów Danaco nie ma na niego wpływu. Moduł SFX (`chronione_sfx.exe`, patrz 4.9)
 korzysta z `/usr/lib/7zip/7zCon.sfx` — również systemowy, bez potrzeby kopiowania.
 
@@ -270,7 +270,7 @@ Integralność (sprawdzone): archiwum obcięte o 100 B → `7z t` kod 2; złe ha
 
 Sprawdzone na serwerze (7-Zip 26.00, 32 wątki):
 ```bash
-export TMPDIR=/danaco/cache/konta/admin/tmp; cd "$TMPDIR"
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp; cd "$TMPDIR"
 7z a arch.7z proj                       # utwórz -> "Everything is Ok", "Archive size: 191 bytes"
 7z l arch.7z                            # listuj -> tabela plików + "2 files, 1 folders"
 7z a -p'haslo123' -mhe=on szyfr.7z proj # AES-256 + zaszyfrowane NAGŁÓWKI (nazwy plików ukryte)
@@ -287,8 +287,8 @@ program czyta i tworzy je wszystkie.
 
 ## 7. Pliki tymczasowe i cache
 
-- **Archiwa i rozpakowane pliki do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp` (próby) albo do
-  katalogu projektu; NIGDY do `~` (0750) ani `/danaco/programy`. Duże archiwa sprzątaj (`/danaco` zajęty w 82%, 01.10.2026).
+- **Archiwa i rozpakowane pliki do `$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp` (próby) albo do
+  katalogu projektu; NIGDY do `~` (0750) ani `/danaco-nexus/danaco-programs`. Duże archiwa sprzątaj (`/danaco` zajęty w 82%, 01.10.2026).
 - **7z zachowuje prawa i dowiązania, ale nie właściciela ani dowiązań twardych** (sprawdzone 01.10.2026:
   plik `750` wrócił jako `-rwxr-x---`, dowiązanie spakowane z `-snl` wróciło jako dowiązanie; właściciel
   to zawsze rozpakowujący, ACL i xattr giną) —
@@ -314,7 +314,7 @@ program czyta i tworzy je wszystkie.
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; archiwa i rozpakowanie tam, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; archiwa i rozpakowanie tam, nie w `~`.
 2. Właściciel, ACL, dowiązania twarde ważne? → `tar`, nie 7z (prawa i dowiązania z `-snl` 7z zachowuje). Kompresja/wieloplatformowo/silne szyfrowanie? → 7z.
 3. Tworzenie: `7z a -t7z -mx=9 -mmt=on wynik.7z katalog` (format, kompresja, wątki).
 4. Poufne dane: `-p'haslo' -mhe=on` (AES-256 + zaszyfrowane nazwy plików); hasło nie w historii.

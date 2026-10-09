@@ -43,13 +43,13 @@ dokładnie taki wynik, jaki zobaczy użytkownik w przeglądarce, nie przybliżen
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Polecenia: `hb-view`, `hb-shape`, `hb-subset` w `/danaco/programy/bin` (PATH).
+- Polecenia: `hb-view`, `hb-shape`, `hb-subset` w `/danaco-nexus/danaco-programs/bin` (PATH).
 - Wersja: **12.3.2** (`hb-view --version`).
 - Brak modeli AI — jedyne ścieżki, które mają znaczenie, to pliki **fontów**, które trzeba wskazać jako
-  pierwszy argument. Biblioteka krojów marki Nexus leży pod `/danaco/programy/zasoby/kroje/` (298 plików
+  pierwszy argument. Biblioteka krojów marki Nexus leży pod `/danaco-nexus/danaco-programs/zasoby/kroje/` (298 plików
   TTF plus zestawy OTF, m.in.
   Fontshare: Satoshi, Clash, General Sans, Velvetyne, Collletttivo — pełna lista w
-  `/danaco/programy/zasoby/kroje/manifest.json`).
+  `/danaco-nexus/danaco-programs/zasoby/kroje/manifest.json`).
 - Praca bez okna, w pełni offline, CPU — operacje testowe (rozdz. 4) zajmowały pojedyncze milisekundy do
   ułamków sekundy nawet dla subsettingu. Nie wymaga `nice`/`ionice`/`timeout`.
 - Obsługuje zarówno **OTF, jak i TTF**, w tym **fonty zmienne (variable fonts)** z osiami (np. `wght`,
@@ -88,7 +88,7 @@ wyboru formatu wyniku (JSON wygodniejszy do parsowania programowego).
 ## 4. Przepisy krok po kroku
 
 Przepisy 2–7 i 9–12 pochodzą z prób 28.09.2026 na kroju Satoshi (Fontshare, OTF) i Inter (zmienny, TTF, osie
-`opsz`/`wght`) z `/danaco/programy/zasoby/kroje/`; przepisy 1, 8 i 13 sprawdzono ponownie 01.10.2026.
+`opsz`/`wght`) z `/danaco-nexus/danaco-programs/zasoby/kroje/`; przepisy 1, 8 i 13 sprawdzono ponownie 01.10.2026.
 
 ### Przepis 1 — kontrola pokrycia polskich znaków: najpierw `hb-shape`, potem obraz
 
@@ -232,8 +232,8 @@ włączone przez cechę OpenType `liga`, część wymaga jawnego `--features="+l
 ### Przepis 13 — porównanie kandydatów na krój liczbami (gotowy skrypt)
 
 ```bash
-S=/danaco/programy/katalog/skille/hb-view/references/porownaj_kroje.py
-K=/danaco/programy/zasoby/kroje
+S=/danaco-nexus/danaco-programs/katalog/skille/hb-view/references/porownaj_kroje.py
+K=/danaco-nexus/danaco-programs/zasoby/kroje
 $S $K/fontshare/satoshi/Satoshi-Regular.otf "$K/Inter[opsz,wght].ttf" $K/IBMPlexSerif-Regular.ttf \
    $K/fontshare/kohinoor-zerone/KohinoorZerone-One.otf $K/fontshare/styro/Styro-Regular.otf
 $S "$K/Inter[opsz,wght].ttf" --wariant wght=700 --tekst "Oferta"     # inna grubość i tekst
@@ -323,7 +323,7 @@ HarfBuzz jest wydawany na licencji **MIT** (bardzo permisywna, pełne użycie ko
 konsorcjum deweloperów (Google, Red Hat, Mozilla i inni współtwórcy). Same kroje testowane w tym skillu
 (Satoshi, Inter) mają własne licencje — Satoshi (Fontshare) na licencji darmowej do użytku komercyjnego z
 własnymi warunkami Fontshare, Inter na licencji SIL Open Font License — obie pozwalają na użycie komercyjne,
-ale warto sprawdzić aktualne warunki konkretnego kroju w `/danaco/programy/zasoby/kroje/manifest.json` przed
+ale warto sprawdzić aktualne warunki konkretnego kroju w `/danaco-nexus/danaco-programs/zasoby/kroje/manifest.json` przed
 finalnym wdrożeniem w materiale klienckim.
 
 **Uwaga do przepisów 9–10 (`hb-subset`)**: licencja Fontshare FFL (`kroje/fontshare/*/FFL.txt` — Satoshi,

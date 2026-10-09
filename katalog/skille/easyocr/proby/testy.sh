@@ -4,8 +4,8 @@ P=/danaco/nexus/skille-robocze/easyocr/proby
 cd "$P"
 rm -rf sb out; mkdir -p sb/tmp out
 export HOME=$P/sb TMPDIR=$P/sb/tmp
-M="--model_storage_directory /danaco/programy/modele/docling/EasyOcr --download_enabled False --gpu False"
-PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python
+M="--model_storage_directory /danaco-nexus/danaco-programs/modele/docling/EasyOcr --download_enabled False --gpu False"
+PY=/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python
 t() { local n=$1; shift; local s=$(date +%s.%N); "$@" > out/$n.log 2>&1; local k=$?; printf '### %s kod=%s czas=%.1fs\n' "$n" "$k" "$(echo "$(date +%s.%N) - $s" | bc)"; }
 
 t e01_prosty easyocr -l pl en -f tekst-pl.png $M

@@ -33,7 +33,7 @@ def ocen(nazwa, model, pref_q='', pref_d=''):
     S = Q @ D.T; rangi = [int((S[i] > S[i, j]).sum()) + 1 for i, (_, j) in enumerate(pyt)]
     print(f'{nazwa:38} trafienie@1 {sum(r == 1 for r in rangi)}/12  MRR {np.mean([1/r for r in rangi]):.2f}  czas {time.time()-t:.1f} s  rangi {rangi}', flush=True)
     return S
-M = '/danaco/programy/modele/tekst/'
+M = '/danaco-nexus/danaco-programs/modele/tekst/'
 t = time.time(); bge = SentenceTransformer(M + 'bge-m3', device='cpu'); print('bge-m3 wczytanie', round(time.time()-t, 1))
 S = ocen('bge-m3', bge)
 t = time.time(); mm = SentenceTransformer(M + 'mmlw-retrieval-roberta-large', device='cpu'); print('mmlw wczytanie', round(time.time()-t, 1))

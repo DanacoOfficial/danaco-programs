@@ -46,12 +46,12 @@ Flet i Fortepian, 3 takty.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/musescore` → `/danaco/programy/dzwiek/muzyka/musescore/program/app/AppRun` (skrypt powłoki rozpakowanego AppImage) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/musescore` → `/danaco-nexus/danaco-programs/dzwiek/muzyka/musescore/program/app/AppRun` (skrypt powłoki rozpakowanego AppImage) |
 | Program | `…/program/app/bin/mscore4portable` (146 MB, właściciel root); `--help`, `man` i podobne obsługuje `bin/portable-utils` |
 | Wersja | `xvfb-run -a musescore -v`: `MuseScore4 4.7.5`; `--long-version`: `Version 4.7.5; Build 3654226`; PDF: `Producer: Qt 6.10.2` |
 | Bank dźwięku | `…/app/share/mscore4portable-4.7/sound/MS Basic.sf3` (51 MB) |
 | Wirtualny ekran | `/usr/bin/xvfb-run`, `/usr/bin/Xvfb` |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`, status „dziala”, próba `xvfb-run -a musescore --version` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, status „dziala”, próba `xvfb-run -a musescore --version` |
 
 Podpoleceń nakładki AppImage `install`, `update` i `remove` nie używaj: program jest zainstalowany
 centralnie, a jego katalog należy do roota. `musescore man` wyświetla podręcznik i działa bez
@@ -102,7 +102,7 @@ Wiarygodne pozostają opis formatu pliku zadań `-j` i lista zmiennych środowis
   `ps -eo pid,ppid,etimes,args | grep '[X]vfb'` i zakończ `kill PID`. Kończ tylko procesy, które sam
   uruchomiłeś (pasujący czas startu), bo z konta i `$TMPDIR` korzystają też inne sesje. Nie ruszaj
   `/usr/bin/Xvfb :99` z `/etc/danaco/ekran`, bo to wspólny ekran serwera.
-- Uruchamiaj z `TMPDIR=/danaco/cache/konta/$USER/tmp`, a nie ze starym `TMPDIR`.
+- Uruchamiaj z `TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, a nie ze starym `TMPDIR`.
 - Ustawienia są w `~/.config/MuseScore/MuseScore4.ini` (istniejący, zapisywalny plik). Zawiera
   `ffmpegLibsDir=/usr/lib/x86_64-linux-gnu`. Log eksportu wideo potwierdza, że stamtąd ładuje się FFmpeg
   (`FFmpegLibHandler::loadLib | FFmpeg loaded: …libavcodec.so.62`), więc nie usuwaj tej linii.
@@ -110,7 +110,7 @@ Wiarygodne pozostają opis formatu pliku zadań `-j` i lista zmiennych środowis
   zostają). Oba zmieniają zapisane ustawienia, więc po ich użyciu sprawdź, czy linia `ffmpegLibsDir`
   nadal jest w pliku.
 - Dane i logi są w `~/.local/share/MuseScore/MuseScore4/` (przez dowiązanie w
-  `/danaco/cache/konta/$USER/local/share`). Każde uruchomienie zapisuje `logs/MuseScore_RRMMDD_GGMMSS.log`:
+  `/danaco-nexus/danaco-cache/konta/$USER/local/share`). Każde uruchomienie zapisuje `logs/MuseScore_RRMMDD_GGMMSS.log`:
   po dniu testów było ich 79 (1 MB). Log wymienia każdą konwersję
   (`ConverterController::convertFile | in: …, out: …`), a poprawny przebieg kończy się wierszem
   `Goodbye!! code: 0`.
@@ -195,12 +195,12 @@ Pełną listę pokazuje `xvfb-run -a musescore --help`.
 
 ## Przepisy krok po kroku
 
-Na początku: `. /danaco/programy/katalog/sciezki.sh`, praca w `$TMPDIR`.
+Na początku: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`, praca w `$TMPDIR`.
 
 ### 1. Nuty z Pythona: music21 → MusicXML → PDF
 
 ```bash
-/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python - <<'EOF'
+/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python - <<'EOF'
 import music21 as m
 s = m.stream.Score()
 s.metadata = m.metadata.Metadata(title="Kanon Danaco", composer="Test")
@@ -414,7 +414,7 @@ nie pozwala wybrać.
 
 ```bash
 musicxml2ly kanon.musicxml -o kanon.ly
-FONTCONFIG_FILE=/danaco/cache/konta/$USER/lilypond/fonts.conf lilypond -o kanon-ly kanon.ly
+FONTCONFIG_FILE=/danaco-nexus/danaco-cache/konta/$USER/lilypond/fonts.conf lilypond -o kanon-ly kanon.ly
 ```
 
 `musicxml2ly` (`/usr/bin`) przeniósł tytuł, kompozytora i nazwy instrumentów. Tytuł wpisał też jako
@@ -508,7 +508,7 @@ audio, a przy wątpliwościach koniec najnowszego logu (`Goodbye!! code: 0`).
 
 ## Checklista
 
-- [ ] Każde wywołanie w postaci `xvfb-run -a timeout N musescore …`, `TMPDIR` ustawiony na `/danaco/cache/konta/$USER/tmp`.
+- [ ] Każde wywołanie w postaci `xvfb-run -a timeout N musescore …`, `TMPDIR` ustawiony na `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 - [ ] Obce MusicXML sprawdzone `xmllint --noout`.
 - [ ] PNG z `-r` (i `-T` na stronę), do druku PDF albo SVG.
 - [ ] Wiele plików: `-j` bez audio. Audio osobno albo jako pierwszy i jedyny eksport procesu.

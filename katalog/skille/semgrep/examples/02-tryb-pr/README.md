@@ -5,8 +5,8 @@ problemów). Bramka w PR nie może blokować zespołu długiem, ale musi zatrzym
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-S=/danaco/programy/katalog/skille/semgrep/scripts
-mkdir -p $TMPDIR/repo && cp -a /danaco/programy/katalog/skille/semgrep/examples/01-audyt-aplikacji/przed/. $TMPDIR/repo/
+S=/danaco-nexus/danaco-programs/katalog/skille/semgrep/scripts
+mkdir -p $TMPDIR/repo && cp -a /danaco-nexus/danaco-programs/katalog/skille/semgrep/examples/01-audyt-aplikacji/przed/. $TMPDIR/repo/
 cd $TMPDIR/repo && git init -q && git add -A && git -c user.email=t@t -c user.name=t commit -qm "stary kod"
 cat >> app.py <<'PY'
 

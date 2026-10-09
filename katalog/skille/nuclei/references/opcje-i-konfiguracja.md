@@ -44,7 +44,7 @@ pobrane lub użyte.
 | Element | Ścieżka | Uwaga |
 |---|---|---|
 | konfiguracja | `~/.config/nuclei` | |
-| pamięć podręczna | `/danaco/cache/konta/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
+| pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
 | szablony społeczności | `~/nuclei-templates` | katalog domowy jest zamknięty do zapisu; bez `-duc` nie należy ich pobierać |
 | `.pdcp` | integracja z chmurą ProjectDiscovery | nieużywana lokalnie, można ją ignorować |
 

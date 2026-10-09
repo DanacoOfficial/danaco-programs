@@ -1,3 +1,3 @@
 #!/bin/sh
 # DNSControl: strefy DNS jako kod (podglad i wypchniecie do dostawcow).
-exec /danaco/programy/web/dnscontrol/program/dnscontrol "$@"
+exec /danaco-nexus/danaco-programs/web/dnscontrol/program/dnscontrol "$@"

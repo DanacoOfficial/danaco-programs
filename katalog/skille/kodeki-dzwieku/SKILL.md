@@ -35,7 +35,7 @@ pliku już stratnego (MP3→Opus) – źródłem zawsze WAV albo FLAC.
 | `vorbiscomment`, `ogginfo`, `opusinfo` | – | znaczniki i kontrola plików Ogg/Opus |
 | `ffmpeg`, `ffprobe` (`ffmpeg9`, `ffprobe9`) | – | odczyt znaczników, kontrola, AAC |
 
-Wszystkie w `PATH` (`/danaco/programy/bin` → `/usr/bin`). Wyniki zapisuj w katalogu projektu albo w
+Wszystkie w `PATH` (`/danaco-nexus/danaco-programs/bin` → `/usr/bin`). Wyniki zapisuj w katalogu projektu albo w
 `$TMPDIR`, nigdy w `~`.
 
 ## 3. Wejście i podstawowe opcje

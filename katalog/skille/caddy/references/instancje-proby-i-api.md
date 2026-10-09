@@ -14,7 +14,7 @@ temat: "Dwie instancje Caddy na serwerze, uruchamianie prób, sprawdzanie konfig
 
 | | Brama produkcyjna | Narzędzie do prób |
 |---|---|---|
-| program | `/danaco/uslugi/caddy/caddy` (usługa `danaco-caddy`, użytkownik `caddy`) | `caddy` = `/danaco/programy/bin/caddy` → `/danaco/programy/serwery/caddy/caddy` |
+| program | `/danaco-nexus/danaco-services/caddy/caddy` (usługa `danaco-caddy`, użytkownik `caddy`) | `caddy` = `/danaco-nexus/danaco-programs/bin/caddy` → `/danaco-nexus/danaco-programs/serwery/caddy/caddy` |
 | wersja | 2.11.4 | 2.11.4 |
 | konfiguracja | `/etc/caddy/Caddyfile` i `import /etc/caddy/witryny/*.caddy` | własny Caddyfile w katalogu próby |
 | API administracyjne | gniazdo `unix//run/caddy/admin.sock` | własne gniazdo w katalogu próby |

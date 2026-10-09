@@ -75,8 +75,8 @@ Potrafi też uszeregować wiele wariantów z pliku od najlepszego.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/rytm` |
-| Program | `/danaco/programy/tresci/warsztat-copy/program/rytm.py` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/rytm` |
+| Program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/rytm.py` |
 | Fonetyka | `copylib/fonetyka.py` |
 | Zależności | pronouncing (CMUdict), pyphen |
 | Wersja | 1.0 (warsztat-copy 2026-10-01) |

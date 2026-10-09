@@ -44,8 +44,8 @@ repomix --version
 # 1.18.1
 ```
 
-Polecenie `repomix` jest w `PATH` przez `/danaco/programy/bin/repomix`, pakiet npm zainstalowany
-globalnie w `/danaco/programy/kod/node/lib/node_modules/repomix`. Agent Danaco uruchamia go przez
+Polecenie `repomix` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/repomix`, pakiet npm zainstalowany
+globalnie w `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/repomix`. Agent Danaco uruchamia go przez
 `run_program` w piaskownicy zadania — **katalog roboczy zadania to naturalne miejsce na projekt
 klienta do spakowania** (pliki wracają jako wynik zadania, znikają po jego zakończeniu razem z
 piaskownicą). Sieć przez pośrednika `127.0.0.1:3128` na portach 80/443 ma znaczenie WYŁĄCZNIE dla
@@ -241,7 +241,7 @@ XML/JSON albo gdy liczy się minimalna liczba tokenów zużytych na samo znakowa
 
 Sprawdzony na serwerze łańcuch pakowania małego projektu:
 ```bash
-export TMPDIR=/danaco/cache/konta/admin/tmp
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp
 repomix -o "$TMPDIR/repomix.xml" ./projekt        # spakuj + podsumowanie
 #   -> "Total Files: 3 files", "Total Tokens: 404 tokens", "Top 5 Files by Token Count"
 repomix --compress -o "$TMPDIR/mini.xml" ./projekt # sama struktura (mniej tokenów)
@@ -257,7 +257,7 @@ zwykle to wygenerowane/duże pliki danych, które warto wykluczyć `--ignore`.
 
 ## 7. Pliki tymczasowe i cache
 
-- **Wynik pakowania (`repomix.xml`/`.md`) kieruj do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp` albo
+- **Wynik pakowania (`repomix.xml`/`.md`) kieruj do `$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp` albo
   do katalogu roboczego zadania; NIGDY do `~` (0750). Spakowane repozytorium bywa duże (setki KB–MB) —
   sprzątaj po użyciu (dysk 91–92%).
 - **Respektuje `.gitignore` i własne domyślne ignorowania** (`node_modules`, `.git`, pliki binarne) —
@@ -284,7 +284,7 @@ zwykle to wygenerowane/duże pliki danych, które warto wykluczyć `--ignore`.
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; wynik tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; wynik tam/w projekcie, nie w `~`.
 2. Zakres: `.gitignore` + `--ignore`/`--include`; nie pakuj zależności ani sekretów.
 3. Budżet tokenów: `--token-count-tree`/podsumowanie („Total Tokens") — czy mieści się w oknie modelu.
 4. Za duże → `--compress` (struktura), `--include` na podzbiór, albo pakuj część repo.

@@ -24,29 +24,29 @@ głównym projektu są wyłącznie zależności zadeklarowane w `package.json` (
 - Projekt ma `package-lock.json` i nie planujesz migracji → `npm` (skill `node`). Dwa lockfile'e w
   jednym repo to błąd.
 - Jednorazowe narzędzie, które jest już w katalogu programów (eslint, prettier, tsc, vite…) → użyj
-  wersji z `/danaco/programy/bin`, nie `pnpx`.
+  wersji z `/danaco-nexus/danaco-programs/bin`, nie `pnpx`.
 - Uruchamianie kodu → `node`; pnpm tylko instaluje i orkiestruje skrypty.
 - Pakiet do strony offline → najpierw `danaco-zasoby szukaj NAZWA --rodzaj biblioteka`
-  (`/danaco/programy/bin/danaco-zasoby`, magazyn `web-biblioteki`).
+  (`/danaco-nexus/danaco-programs/bin/danaco-zasoby`, magazyn `web-biblioteki`).
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-`/danaco/programy/bin/pnpm`, `pnpx`, `pn`, `pnx`. `pnpm --version` → **12.4.2** (sprawdzone
+`/danaco-nexus/danaco-programs/bin/pnpm`, `pnpx`, `pn`, `pnx`. `pnpm --version` → **12.4.2** (sprawdzone
 01.10.2026). Konfiguracja globalna (zmienne środowiskowe, sprawdzone 01.10.2026):
 
 | Zmienna | Wartość | Skutek |
 |---|---|---|
-| `PNPM_CONFIG_STORE_DIR` | `/danaco/cache/konta/<konto>/pnpm/store` (od 02.10.2026; `/etc/environment` ma jeszcze `zasoby/pnpm/store`, zastępowany przez `pam_env.conf`, `51-danaco-cache.sh` i nakładkę) | magazyn pakietów konta (`pnpm store path` → `…/store/v11`) |
+| `PNPM_CONFIG_STORE_DIR` | `/danaco-nexus/danaco-cache/konta/<konto>/pnpm/store` (od 02.10.2026; `/etc/environment` ma jeszcze `zasoby/pnpm/store`, zastępowany przez `pam_env.conf`, `51-danaco-cache.sh` i nakładkę) | magazyn pakietów konta (`pnpm store path` → `…/store/v11`) |
 | `PNPM_CONFIG_PACKAGE_IMPORT_METHOD` | `clone-or-copy` | pliki są **kopiowane** do `node_modules` (ext4 nie ma klonowania), nie dowiązywane twardo — liczba dowiązań pliku = 1 |
-| `PNPM_HOME`, `PNPM_CONFIG_CACHE_DIR` | `/danaco/cache/pnpm` | cache metadanych, `dlx`, pobrane wersje pnpm (`package-manager-store`) |
+| `PNPM_HOME`, `PNPM_CONFIG_CACHE_DIR` | `/danaco-nexus/danaco-cache/pnpm` | cache metadanych, `dlx`, pobrane wersje pnpm (`package-manager-store`) |
 | `COREPACK_ENABLE_AUTO_PIN` | `0` | corepack nie dopisuje sam `packageManager` |
 
-**Skąd czyta, dokąd pisze (stan 02.10.2026).** `/danaco/programy` jest tylko do odczytu (zasada
+**Skąd czyta, dokąd pisze (stan 02.10.2026).** `/danaco-nexus/danaco-programs` jest tylko do odczytu (zasada
 właściciela), więc dawny wspólny magazyn `zasoby/pnpm/store` (`root`, bez zapisu) nie przyjmuje pakietów —
-każde konto ma własny magazyn `/danaco/cache/konta/<konto>/pnpm/store` (pierwsza instalacja pobiera pakiety
+każde konto ma własny magazyn `/danaco-nexus/danaco-cache/konta/<konto>/pnpm/store` (pierwsza instalacja pobiera pakiety
 z sieci). Nakładka `pnpm` wczytuje pomocnik `bin/.zapis-konta.sh`: magazyn wskazany w programach zawsze
-zastępuje magazynem konta, a gdy magazyn albo katalog metadanych nie przyjmuje zapisu (piaskownica Nexusa `run_program`: `/danaco/programy`
-i `/danaco/cache` tylko do odczytu; terminal modułu Kod: `/danaco/cache` niezamontowany), przestawia
+zastępuje magazynem konta, a gdy magazyn albo katalog metadanych nie przyjmuje zapisu (piaskownica Nexusa `run_program`: `/danaco-nexus/danaco-programs`
+i `/danaco-nexus/danaco-cache` tylko do odczytu; terminal modułu Kod: `/danaco-nexus/danaco-cache` niezamontowany), przestawia
 `PNPM_CONFIG_STORE_DIR` na `$DANACO_KONTO/pnpm/store` i `PNPM_CONFIG_CACHE_DIR` na `$DANACO_KONTO/pnpm/cache`
 (`DANACO_KONTO` = katalog konta, a w piaskownicy `$HOME/.cache/danaco-konto` w katalogu zadania).
 Sprawdzone 02.10.2026: `pnpm add is-number@6.0.0` — kod 0 jako `admin` i `agent` (magazyn wspólny) oraz
@@ -65,7 +65,7 @@ Wniosek: przewaga pnpm na tym serwerze to szybkość (magazyn lokalny, bez pobie
 "type": "module"
 ```
 i od tej chwili **w tym katalogu** `pnpm --version` zwraca `12.8.1` — pnpm pobrał i uruchamia tę
-wersję (`/danaco/cache/pnpm/package-manager-store`). Komunikat `Done in … using pnpm v12.8.1` jest
+wersję (`/danaco-nexus/danaco-cache/pnpm/package-manager-store`). Komunikat `Done in … using pnpm v12.8.1` jest
 więc prawdziwy. Wersję raportuj z `pnpm --version` wywołanego w katalogu projektu.
 
 ## 3. Wiedza, która decyduje o jakości
@@ -130,7 +130,7 @@ better-sqlite3), a `pnpm-workspace.yaml` commituj — decyzja jest częścią pr
 | `pnpm outdated`, `pnpm update [P] [--latest]` | nowsze wersje, aktualizacja |
 | `pnpm audit [--prod]`, `pnpm licenses list` | podatności, licencje |
 | `pnpm import` | `pnpm-lock.yaml` z `package-lock.json`/`yarn.lock` (migracja z zachowaniem wersji) |
-| `pnpx P` = `pnpm dlx P` | jednorazowe uruchomienie (cache w `/danaco/cache/pnpm/dlx`) |
+| `pnpx P` = `pnpm dlx P` | jednorazowe uruchomienie (cache w `/danaco-nexus/danaco-cache/pnpm/dlx`) |
 | `pnpm store path`, `pnpm store prune` | magazyn (prune — decyzja właściciela, magazyn wspólny) |
 
 ## 5. Przepisy krok po kroku (sprawdzone 01.10.2026 w `$TMPDIR`)

@@ -19,7 +19,7 @@ CRM; zgłoszenia klientów z SLA → Helpdesk (Frappe, `bench`).
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/vikunja` → `/danaco/programy/aplikacje/vikunja/program` (`config.yml.sample` z opisem wszystkich opcji) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/vikunja` → `/danaco-nexus/danaco-programs/aplikacje/vikunja/program` (`config.yml.sample` z opisem wszystkich opcji) |
 | Wersja | `vikunja version` → `v2.6.0` |
 | Podpolecenia | `web`, `migrate` (`list`, `rollback`), `user` (`create`, `list`, `update`, `delete`, `set-admin`, `change-status`, `reset-password`), `doctor`, `healthcheck`, `dump`, `restore`, `repair`, `testmail` |
 

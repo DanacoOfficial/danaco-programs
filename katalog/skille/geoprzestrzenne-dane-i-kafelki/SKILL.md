@@ -69,21 +69,21 @@ analitycznych na dowolnym pliku wektorowym (nie tylko z OSM).
 
 | Program | Polecenie / ścieżka | Wersja potwierdzona | Pakiet |
 |---|---|---|---|
-| osmium | `/danaco/programy/bin/osmium` (w PATH) | 1.19.0, libosmium 2.23.0 | apt `osmium-tool` |
-| tippecanoe | `/danaco/programy/bin/tippecanoe`, `tippecanoe-decode`, `tile-join` | 2.53.0 | apt `tippecanoe` |
-| planetiler | `/danaco/programy/bin/planetiler` → jar w `/danaco/programy/kod/planetiler/program/planetiler.jar` | 0.10.2 | JAR ze zdalnego repozytorium, JDK 21 lokalny |
-| pmtiles | `/danaco/programy/bin/pmtiles` → binarka Go w `/danaco/programy/kod/pmtiles/program/pmtiles` | 1.31.2 | binarka statyczna |
+| osmium | `/danaco-nexus/danaco-programs/bin/osmium` (w PATH) | 1.19.0, libosmium 2.23.0 | apt `osmium-tool` |
+| tippecanoe | `/danaco-nexus/danaco-programs/bin/tippecanoe`, `tippecanoe-decode`, `tile-join` | 2.53.0 | apt `tippecanoe` |
+| planetiler | `/danaco-nexus/danaco-programs/bin/planetiler` → jar w `/danaco-nexus/danaco-programs/kod/planetiler/program/planetiler.jar` | 0.10.2 | JAR ze zdalnego repozytorium, JDK 21 lokalny |
+| pmtiles | `/danaco-nexus/danaco-programs/bin/pmtiles` → binarka Go w `/danaco-nexus/danaco-programs/kod/pmtiles/program/pmtiles` | 1.31.2 | binarka statyczna |
 | qgis_process | `/usr/bin/qgis_process` (część pakietu `qgis`) | QGIS 3.40.15 „Bratislava” (LTR) | apt `qgis`, `qgis-provider-grass`, `python3-qgis` |
 
 `planetiler` to skrypt powłoki, który woła `java -jar planetiler.jar "$@"` z JDK 21 serwera
-(`$DANACO_JAVA_HOME`, domyślnie `/danaco/programy/kod/java/jdk-21`) i pamięcią sterowaną zmienną
+(`$DANACO_JAVA_HOME`, domyślnie `/danaco-nexus/danaco-programs/kod/java/jdk-21`) i pamięcią sterowaną zmienną
 `PLANETILER_JAVA_OPTS` (domyślnie `-Xmx4g` — dla wycinków wielkości pojedynczego miasta/kraju to
 nadmiar, dla całych kontynentów może być za mało; ustawiaj jawnie przy większych zadaniach).
 `qgis_process` osadza **własny** interpreter Python 3.14.4, odrębny od systemowego `python3`
 (3.13.15) — to źródło jednej z ważniejszych pułapek tej paczki, opisanej niżej.
 
 **Warunki piaskownicy agenta** (z instrukcji Nexusa): katalog roboczy zadania jest jedynym miejscem
-zapisu i znika po zadaniu; `/danaco/programy`, `/usr`, `/etc` są tylko do odczytu; sieć idzie
+zapisu i znika po zadaniu; `/danaco-nexus/danaco-programs`, `/usr`, `/etc` są tylko do odczytu; sieć idzie
 wyłącznie przez pośrednika na `127.0.0.1:3128`, tylko adresy publiczne na portach 80/443; tylko CPU;
 `run_program` ma domyślny limit czasu 600 s (najwyżej 3600 s), najwyżej 40 plików wyniku i 1,5 GB
 łącznie, a **ze standardowego wyjścia wraca tylko ostatnie 6000 znaków** — długie dzienniki (a takie

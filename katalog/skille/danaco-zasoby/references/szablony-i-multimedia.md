@@ -38,16 +38,16 @@ Dalsze zasady:
 
 ## Zasoby multimedialne
 
-Zasoby w `/danaco/programy/zasoby` są tylko do odczytu. Kopiuj je do projektu i przetwarzaj kopię.
+Zasoby w `/danaco-nexus/danaco-programs/zasoby` są tylko do odczytu. Kopiuj je do projektu i przetwarzaj kopię.
 
 | Rodzaj | Gdzie leży | Przetwarzanie kopii |
 |---|---|---|
-| `3d` | `/danaco/programy/zasoby/3d` | `gltf-transform optimize`, podgląd `f3d` |
-| `dzwiek` | `/danaco/programy/zasoby/media` | `ffmpeg` |
-| `animacja`, `ruch` | `/danaco/programy/zasoby/motion` | skill animacji, `lottie` |
-| `grafika` | `/danaco/programy/zasoby/grafika` | edytor lub `magick` |
-| `ikony` | `/danaco/programy/zasoby/web/ikony` | render przez `danaco-ikona` |
-| `kroj` | `/danaco/programy/zasoby/kroje` | kroje spoza Google Fonts; Google Fonts przez `danaco-kroj` |
+| `3d` | `/danaco-nexus/danaco-programs/zasoby/3d` | `gltf-transform optimize`, podgląd `f3d` |
+| `dzwiek` | `/danaco-nexus/danaco-programs/zasoby/media` | `ffmpeg` |
+| `animacja`, `ruch` | `/danaco-nexus/danaco-programs/zasoby/motion` | skill animacji, `lottie` |
+| `grafika` | `/danaco-nexus/danaco-programs/zasoby/grafika` | edytor lub `magick` |
+| `ikony` | `/danaco-nexus/danaco-programs/zasoby/web/ikony` | render przez `danaco-ikona` |
+| `kroj` | `/danaco-nexus/danaco-programs/zasoby/kroje` | kroje spoza Google Fonts; Google Fonts przez `danaco-kroj` |
 
 Przykład wybrania modeli 3D i ich licencji:
 
@@ -85,7 +85,7 @@ done > "$PROJEKT/LICENCJE-ZASOBOW.tsv"
 1. Każdy zasób ma licencję permisywną albo zapisaną zgodę klienta.
 2. Zasoby CC-BY mają przypisanie autora w projekcie.
 3. Z szablonu usunięto treści demo.
-4. Nic nie zmieniono w `/danaco/programy/zasoby`; w projekcie są tylko kopie.
+4. Nic nie zmieniono w `/danaco-nexus/danaco-programs/zasoby`; w projekcie są tylko kopie.
 
 ---
 

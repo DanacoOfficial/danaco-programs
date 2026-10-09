@@ -30,16 +30,16 @@ binarka. Nazwa bywa mylona z `sd-cpp` (generowanie obrazów, inny skill) — to 
 | Przekształcenia na polach i rekordach, liczenie | `awk` (gawk 5.3.2) |
 | Wzorce z wsteczną referencją `\1` albo lookaround we wzorcu | znalezienie: `rg -P` (PCRE2); zamiana: `sed -E` (wsteczne referencje), `perl -pe` (lookaround; systemowy `/usr/bin/perl`, spoza katalogu programów) — silnik sd ich nie obsługuje |
 | Zmiana wartości w JSON / YAML | `jq`, `yq` — zamiana tekstowa psuje cudzysłowy i strukturę |
-| Pliki z ACL i cudzym właścicielem (np. `/danaco/programy/katalog`) | potok `sd … < plik > tmp` i `cat tmp > plik` (przepis 11) — zapis w miejscu przez sd podmienia plik |
+| Pliki z ACL i cudzym właścicielem (np. `/danaco-nexus/danaco-programs/katalog`) | potok `sd … < plik > tmp` i `cat tmp > plik` (przepis 11) — zapis w miejscu przez sd podmienia plik |
 
 ## 2. Ścieżki na serwerze
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `sd` → `/danaco/programy/bin/sd` (dowiązanie) → `/danaco/programy/kod/narzedzia/sd` |
+| Polecenie | `sd` → `/danaco-nexus/danaco-programs/bin/sd` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/sd` |
 | Program | ELF x86-64, `static-pie` — bez bibliotek zewnętrznych, bez nakładki i zmiennych |
 | Wersja | `sd --version` → `sd 1.0.0` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `sd` (dział `kod`); wywołanie z rejestru: `sd -F -p 'api/v1/' 'api/v2/' $(rg -l -F 'api/v1/' src/)` — działa tylko dla ścieżek bez spacji (przepis 12) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `sd` (dział `kod`); wywołanie z rejestru: `sd -F -p 'api/v1/' 'api/v2/' $(rg -l -F 'api/v1/' src/)` — działa tylko dla ścieżek bez spacji (przepis 12) |
 | Konfiguracja | brak plików konfiguracyjnych i zmiennych środowiska |
 | Pomoc | `sd --help` (pełna), `sd -h` (skrócona) |
 
@@ -52,7 +52,7 @@ binarka. Nazwa bywa mylona z `sd-cpp` (generowanie obrazów, inny skill) — to 
   modyfikacji się zmieniły, kod wyjścia 0. Narzędzia działające na czasach modyfikacji (make,
   watchexec, bramka z pamięcią zależną od hashy — ta akurat patrzy na treść) mogą uznać plik za
   zmieniony. Zawężaj listę plików przez `rg -l` do tych, które naprawdę zawierają wzorzec.
-- Kopie robocze do prób i pliki pośrednie potoku trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`),
+- Kopie robocze do prób i pliki pośrednie potoku trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`),
   np. `sd 'a' 'b' < plik > "$TMPDIR/plik.nowy"`. Nigdy w `~` (zamknięty do zapisu). sd nie tworzy kopii
   zapasowej — przed masową zmianą poza gitem zrób ją sam: `cp -a katalog "$TMPDIR/kopia-$(date +%s)"`.
 
@@ -217,7 +217,7 @@ getfacl -p acl2.txt | grep 'user:agent'                                # user:ag
 ```
 
 Zapis w miejscu podmienia plik: nowy i-węzeł, właścicielem zostaje konto, które uruchomiło sd, wpisy
-ACL znikają. Na serwerze Danaco dotyczy to np. `/danaco/programy/katalog` (`root:programy-zapis`
+ACL znikają. Na serwerze Danaco dotyczy to np. `/danaco-nexus/danaco-programs/katalog` (`root:programy-zapis`
 z ACL) — tam używaj potoku i `cat > plik` (i-węzeł bez zmian, ACL zostaje). Dowiązania symboliczne sd
 obsługuje poprawnie: zmienia plik docelowy, dowiązanie zostaje dowiązaniem.
 
@@ -287,7 +287,7 @@ sama po 2 dniach nieużywania; przy odrzuceniu zmian przywróć ją `cp -a` z po
 - **`jq`/`yq`**: zmiany w JSON/YAML z zachowaniem struktury.
 - **Formatery i lintery po zamianie w kodzie** (`ruff`, `eslint`, `prettier`, `gofmt`) — sd nie zna
   składni i może ją zepsuć.
-- **`bramka`** nie uruchamia sd (brak odwołań w `/danaco/programy/kod/bramka/bramka/*.py`). Po zamianie
+- **`bramka`** nie uruchamia sd (brak odwołań w `/danaco-nexus/danaco-programs/kod/bramka/bramka/*.py`). Po zamianie
   w kodzie uruchom `bramka` — wybierze testy dotknięte zmienionymi plikami.
 
 ## 7. Wydajność
@@ -356,5 +356,5 @@ Plik 88 MB, 2 mln linii `rekord N kwota_stara=… status=ok`, zamiana we wszystk
 
 ## 11. Licencja
 
-sd — licencja MIT (projekt `chmln/sd`; w katalogu `/danaco/programy/kod/narzedzia` jest tylko binarka,
+sd — licencja MIT (projekt `chmln/sd`; w katalogu `/danaco-nexus/danaco-programs/kod/narzedzia` jest tylko binarka,
 bez pliku licencji — informacja z poprzedniej wersji tego skilla, niesprawdzona na serwerze).

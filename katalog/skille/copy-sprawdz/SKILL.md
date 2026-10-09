@@ -63,8 +63,8 @@ należy do `copy-analiza`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `copy-sprawdz` |
-| Ścieżka | `/danaco/programy/bin/copy-sprawdz` |
-| Program | `/danaco/programy/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/copy-sprawdz` |
+| Program | `/danaco-nexus/danaco-programs/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
 | Usługa | `danaco-nexus-languagetool`, `127.0.0.1:8010` |
 | Wersja | 1.0, LanguageTool 6.6 |
 | Zależności | `python3`, usługa LanguageTool |

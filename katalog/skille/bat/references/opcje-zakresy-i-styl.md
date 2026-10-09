@@ -76,7 +76,7 @@ Opcja `--style` przyjmuje listę: `default`, `full`, `auto`, `plain`, `changes`,
 - Domyślna lokalizacja pliku to `~/.config/bat/config` (nie istnieje); wskazuj własny zmienną `BAT_CONFIG_PATH`.
 - Zmienne: `BAT_STYLE`, `BAT_THEME`, `BAT_TABS`, `BAT_PAGER`, `BAT_PAGING`, `BAT_OPTS`, `BAT_CONFIG_PATH`, `BAT_CACHE_PATH`.
 - Pierwszeństwo stylu: wiersz poleceń przed `BAT_STYLE`, a ta zmienna przed plikiem konfiguracji.
-- Cache składni leży w `/danaco/cache/konta/$USER/xdg/bat` i nie istnieje, dopóki go nie zbudujesz.
+- Cache składni leży w `/danaco-nexus/danaco-cache/konta/$USER/xdg/bat` i nie istnieje, dopóki go nie zbudujesz.
 
 ---
 

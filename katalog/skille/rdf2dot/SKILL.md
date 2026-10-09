@@ -51,8 +51,8 @@ Czego `rdf2dot` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `rdf2dot` |
-| ścieżka | `/danaco/programy/bin/rdf2dot` |
-| środowisko | `/danaco/programy/dzwiek/glos/srodowisko/` (rdflib przyszedł tam jako zależność) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/rdf2dot` |
+| środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/` (rdflib przyszedł tam jako zależność) |
 | wersja | rdflib 7.6 |
 | render | `dot` (Graphviz) w `PATH` |
 | dziedzina w rejestrze | dane |

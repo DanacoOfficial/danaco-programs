@@ -83,8 +83,8 @@ Pozostałe opcje sprawdź w pomocy programu. Test dostępności, który nie ład
 ## Zależności od innych programów oletools
 
 `mraptor` działa w tym samym środowisku Pythona co `olevba`, `oleid` i `msodde`
-(`/danaco/programy/bezpieczenstwo/oletools/srodowisko`). Nie instaluj `oletools` osobno; polecenie
-w `/danaco/programy/bin/mraptor` jest nakładką, która wywołuje właściwe środowisko.
+(`/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko`). Nie instaluj `oletools` osobno; polecenie
+w `/danaco-nexus/danaco-programs/bin/mraptor` jest nakładką, która wywołuje właściwe środowisko.
 
 ---
 

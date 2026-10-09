@@ -16,7 +16,7 @@ kontrolę limitów kanału i statystykę testu — oraz zasady pisania pod każd
 | `copy-limity` | długość, widoczna część, emoji, hasztagi, waga X, segmenty SMS; zakazy formalne platform | `copy-limity --pakiet kampania.json` |
 | `copy-ab` | próba i czas testu, wynik A/B, test wielu wariantów | `copy-ab proba --bazowa 3% --mde 20% --ruch 1500` |
 
-Programy: `/danaco/programy/tresci/warsztat-copy/program/{limity.py,ab.py}`, limity w
+Programy: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/{limity.py,ab.py}`, limity w
 `warsztat-copy/dane/reguly/limity.json` (stan: październik 2026 — platformy zmieniają limity; plik można
 aktualizować), statystyka: scipy 1.18. Lokalnie, < 1 s.
 

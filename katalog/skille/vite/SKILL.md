@@ -35,11 +35,11 @@ gzip-size reporting od razu z pudełka.
 
 ## 2. Wersja i uruchamianie na serwerze Nexusa
 
-Ścieżka na serwerze testowym: `/danaco/programy/kod/node/bin/vite`. Zweryfikowana wersja (28.09.2026):
+Ścieżka na serwerze testowym: `/danaco-nexus/danaco-programs/kod/node/bin/vite`. Zweryfikowana wersja (28.09.2026):
 **vite/8.3.0** (`vite --version` → `vite/8.3.0 linux-x64 node-v26.8.2`). Domyślny `--configLoader` to
 `bundle` (config ładowany przez Rolldown); dostępne są też tryby eksperymentalne `runner` i `native`.
 
-**Katalog:** razem z ekosystemem node, pod `/danaco/programy/kod/node/bin/vite`.
+**Katalog:** razem z ekosystemem node, pod `/danaco-nexus/danaco-programs/kod/node/bin/vite`.
 
 **Krytyczna pułapka zweryfikowana na tym serwerze:** `vite` na serwerze jest zainstalowane
 **globalnie** (jeden `node/bin/vite` dla wszystkich zadań). Jeśli `vite.config.js` projektu zawiera
@@ -288,7 +288,7 @@ Szczegóły i przykład: `references/wzorce-konfiguracji.md`.
 
 **3. Globalny `vite` a config z `import { defineConfig } from "vite"`** — bez lokalnej instalacji
 w projekcie budowa kończy się `[UNRESOLVED_IMPORT] Could not resolve 'vite'` (sprawdzone ponownie).
-`npm install -D vite` w projekcie (cache npm w `/danaco/cache`).
+`npm install -D vite` w projekcie (cache npm w `/danaco-nexus/danaco-cache`).
 
 ## 7. Łączenie z innymi programami i weryfikacja wyniku
 

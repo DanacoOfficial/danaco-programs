@@ -17,10 +17,10 @@ nadpisać i czym różni się od modelu `bielik` (11B), który ma ten sam mechan
 
 ## Budowa nakładki
 
-- Polecenie `bielik-minitron` to skrypt `sh` w `/danaco/programy/bin/bielik-minitron`.
-- Model: `/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf`
+- Polecenie `bielik-minitron` to skrypt `sh` w `/danaco-nexus/danaco-programs/bin/bielik-minitron`.
+- Model: `/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf`
   (kwantyzacja Q5_K_M, 5,29 GB). W tym katalogu leży też karta modelu `README-hf.md`.
-- Silnik: `/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion`, wersja
+- Silnik: `/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion`, wersja
   `0.5.0-dev (build 1, commit 308883b)`. To ten sam plik, którego używa `bielik`.
 - Nakładka nie ma własnego `--version`. Polecenie `bielik-minitron --help` wypisuje ściągawkę
   natychmiast, bez ładowania modelu, z kodem 0, więc nadaje się do sprawdzenia, że program istnieje.
@@ -83,7 +83,7 @@ w pełni działa w takich warunkach:
 - Z `unshare -rn` (bez interfejsów sieciowych) i `HOME` w katalogu bez prawa zapisu program zwrócił
   poprawną odpowiedź w 2,6 s.
 
-Wniosek: model działa całkowicie offline, odczytuje tylko model z `/danaco/programy` i nie zapisuje
+Wniosek: model działa całkowicie offline, odczytuje tylko model z `/danaco-nexus/danaco-programs` i nie zapisuje
 niczego poza tym, co sam przekierujesz do pliku.
 
 Na serwerze współdzielonym uruchamiaj program pojedynczo i przez blokadę, na przykład

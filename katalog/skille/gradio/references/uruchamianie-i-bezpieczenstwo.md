@@ -70,7 +70,7 @@ Polecenie `gradio` jest interpreterem środowiska `rembg` (gradio razem z rembg)
 
 | Rzecz | Wartość |
 |---|---|
-| Interpreter | `/danaco/programy/obraz/rembg/srodowisko/bin/python` |
+| Interpreter | `/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python` |
 | gradio | 6.15.1 |
 | FastAPI | 0.128 |
 | Klient | `gradio_client` |

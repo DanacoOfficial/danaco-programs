@@ -52,8 +52,8 @@ vsk --version          # vsk, version 1.2.0
 vpype-vsketch --version
 ```
 
-Oba polecenia są w `/danaco/programy/bin` (w PATH). `vpype-vsketch` to owijka wywołująca `vpype` z
-tego samego środowiska co `vsk` (`/danaco/programy/grafika/vsketch/srodowisko/bin/vpype`) — używaj
+Oba polecenia są w `/danaco-nexus/danaco-programs/bin` (w PATH). `vpype-vsketch` to owijka wywołująca `vpype` z
+tego samego środowiska co `vsk` (`/danaco-nexus/danaco-programs/grafika/vsketch/srodowisko/bin/vpype`) — używaj
 zawsze `vpype-vsketch`, nie szukaj gołego `vpype` (nie jest w PATH). Praca całkowicie bez okna, tylko
 CPU, brak modeli AI do pobrania — to czysta geometria, renderowanie jest natychmiastowe.
 
@@ -78,7 +78,7 @@ roboczym zadania. Ustaw `HOME` na katalog roboczy przy wywołaniu, żeby nic nie
 prawdziwego katalogu domowego:
 ```
 mkdir -p KATALOG_ROBOCZY/home
-HOME=KATALOG_ROBOCZY/home TMPDIR=/danaco/cache/konta/admin/tmp \
+HOME=KATALOG_ROBOCZY/home TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp \
   bash -c 'echo "n" | vsk init --page-size a5 nazwa'
 ```
 Potwierdzone: przy takim wywołaniu `.cookiecutters`/`.cookiecutter_replay` (i `.config/matplotlib`)
@@ -328,7 +328,7 @@ linii do pen-up (gęsty, ale bez zbędnych przeskoków) zamiast oceniać tylko �
   `linesimplify` z większą tolerancją, żeby SVG zostało praktyczne do dalszej obróbki i wysyłki.
 - **Powielanie na arkuszu** — blok `grid … end` w `vpype` (przepis 8), nie edytor wektorowy.
 - **`vsk init` a zamknięty `~`** — cookiecutter zapisywał szablony w `~/.cookiecutters` →
-  `OSError: Unable to create directory`. Naprawione 02.10.2026 w nakładce `/danaco/programy/bin/vsk`
+  `OSError: Unable to create directory`. Naprawione 02.10.2026 w nakładce `/danaco-nexus/danaco-programs/bin/vsk`
   (konfiguracja cookiecutter w `$XDG_CACHE_HOME/cookiecutter`, kopia `kopie-nakladek/vsk.przed`);
   sprawdzone z kont admin i agent. `vsk init` pobiera szablon z GitHuba — wymaga sieci.
 - **Pisak a gęstość** — linie bliżej niż szerokość pisaka (0,3–0,5 mm cienkopisy) zlewają się i

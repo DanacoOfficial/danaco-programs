@@ -27,8 +27,8 @@ własny model 3D. Dla innych nośników niż wizytówka nie ma w bibliotece scen
 
 Biblioteka scen mockupów jest programem `mockup`, zbudowanym na tym samym silniku co `blenderproc`
 (własny Blender 4.2.1 i Cycles na CPU). Scena wizytówki leży w pliku
-`/danaco/programy/zasoby/sceny-mockupow/sceny/wizytowka.py`. Gotowe przykładowe wejścia (`front.png`,
-`tyl.png`, `folia.png`, `normal.png`) są w katalogu `/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka/`
+`/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/wizytowka.py`. Gotowe przykładowe wejścia (`front.png`,
+`tyl.png`, `folia.png`, `normal.png`) są w katalogu `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka/`
 — służą do oglądania i do przepisów używających zasobów serwera, nie są potrzebne w przepisach
 sprawdzalnych, bo te tworzą własne wejścia skryptem `$SKILL_DIR/scripts/wejscia-wizytowki.sh`.
 
@@ -105,8 +105,8 @@ jest podany bez uruchamiania:
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga wejść z katalogu zasobów serwera, programu deepbump i tekstury blatu z ambientcg
-P=/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka
-ls /danaco/programy/zasoby/3d/ambientcg | grep -i wood
+P=/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka
+ls /danaco-nexus/danaco-programs/zasoby/3d/ambientcg | grep -i wood
 env -u DISPLAY nice -n 19 mockup wizytowka --front $P/front.png --tyl $P/tyl.png --folia $P/folia.png \
   --normal $P/normal.png --kolor-folii "#C9A227" --blat Wood049 -o pelny.png
 ```

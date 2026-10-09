@@ -10,7 +10,7 @@ tak by była stabilna, i sprawdzić, czy wykrywa drobną zmianę CSS.
 
 **Polecenia (sprawdzone 02.10.2026, BackstopJS 6.3.25).**
 ```bash
-R=/danaco/programy/katalog/skille/regresja-wizualna/examples/01-backstop-strona
+R=/danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna/examples/01-backstop-strona
 W=$TMPDIR/bs && mkdir -p $W && cp -a $R/. $W/ && cd $W
 python3 -m http.server 19045 --bind 127.0.0.1 --directory strona >/dev/null 2>&1 & SRV=$!
 env -u DISPLAY backstop reference --config=backstop.json          # 4 wzorce, 1,9 s

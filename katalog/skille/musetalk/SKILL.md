@@ -31,8 +31,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | generowanie głosu | `piper` (szybki, 5 polskich głosów), `python-lektor-chatterbox` (klon z 6 s), `python-lektor-voxcpm` | MuseTalk nie tworzy dźwięku |
 | awatar graficzny SVG/PNG (nie wideo) | `awatar` (DiceBear, Boring Avatars) | inne zadanie mimo nazwy |
 
-Wav2Lip na serwerze nie ma (modele bez programu zgłoszone do usunięcia w audycie 02.10.2026, licencja
-badawcza). Drugi silnik ust: `python-awatar-latentsync` (wolniejszy, ostrzejsze usta); `lip_syncer`
+Wav2Lip działa jako `python-awatar-wav2lip` (wagi `/danaco-nexus/danaco-programs/modele/wideo/wav2lip`, skill `awatary-portretowe`). Drugi silnik ust: `python-awatar-latentsync` (wolniejszy, ostrzejsze usta); `lip_syncer`
 `facefusion` używa modeli Wav2Lip, których nie ma lokalnie.
 
 **Wizerunek.** Synteza mowy cudzej twarzy wymaga prawa do materiału i zgody osoby przedstawionej, także
@@ -43,14 +42,14 @@ testów (README programu: „available for non-commercial research purposes only
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `python-awatar-musetalk` → `/danaco/programy/bin/python-awatar-musetalk` (skrypt `exec …/musetalk/srodowisko/bin/python "$@"`) |
-| Program (tylko do odczytu) | `/danaco/programy/wideo/awatary/musetalk/program` (`root:root`, konto nie ma zapisu) |
-| Środowisko | `/danaco/programy/wideo/awatary/musetalk/srodowisko` — Python 3.10.21, torch 2.2.2+cpu (16 wątków domyślnie), diffusers 0.30.2, transformers 4.39.2, mmpose 1.3.2, mmcv 2.2.0, OpenCV 4.9.0 |
-| Modele | `program/models` → `/danaco/programy/modele/wideo/musetalk` (7,3 GB): `musetalkV15/unet.pth` (3,17 GB) + `musetalk.json`, `musetalk/pytorch_model.bin` (v1), `sd-vae/diffusion_pytorch_model.bin`, `whisper/`, `dwpose/dw-ll_ucoco_384.pth`, `face-parse-bisent/` |
-| Detektor twarzy S3FD | `/danaco/cache/torch/hub/checkpoints/s3fd-619a316812.pth` (89,8 MB; `TORCH_HOME=/danaco/cache/torch`) — pobierany przy pierwszym użyciu, jeśli go brak |
+| Polecenie | `python-awatar-musetalk` → `/danaco-nexus/danaco-programs/bin/python-awatar-musetalk` (skrypt `exec …/musetalk/srodowisko/bin/python "$@"`) |
+| Program (tylko do odczytu) | `/danaco-nexus/danaco-programs/wideo/awatary/musetalk/program` (`root:root`, konto nie ma zapisu) |
+| Środowisko | `/danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko` — Python 3.10.21, torch 2.2.2+cpu (16 wątków domyślnie), diffusers 0.30.2, transformers 4.39.2, mmpose 1.3.2, mmcv 2.2.0, OpenCV 4.9.0 |
+| Modele | `program/models` → `/danaco-nexus/danaco-programs/modele/wideo/musetalk` (7,3 GB): `musetalkV15/unet.pth` (3,17 GB) + `musetalk.json`, `musetalk/pytorch_model.bin` (v1), `sd-vae/diffusion_pytorch_model.bin`, `whisper/`, `dwpose/dw-ll_ucoco_384.pth`, `face-parse-bisent/` |
+| Detektor twarzy S3FD | `/danaco-nexus/danaco-cache/torch/hub/checkpoints/s3fd-619a316812.pth` (89,8 MB; `TORCH_HOME=/danaco-nexus/danaco-cache/torch`) — pobierany przy pierwszym użyciu, jeśli go brak |
 | Skrypty | `scripts.inference` (używany), `scripts.realtime_inference` (nie działa tu — rozdz. 8), `scripts.preprocess` (trening) |
-| ffmpeg | z PATH: `/danaco/programy/bin/ffmpeg` → ffmpeg 9.0.2 (od 02.10.2026) — skrypt sam go znajduje, `--ffmpeg_path` zbędne |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/wideo.json`, `"polecenie": "python-awatar-musetalk"`, skill `musetalk` |
+| ffmpeg | z PATH: `/danaco-nexus/danaco-programs/bin/ffmpeg` → ffmpeg 9.0.2 (od 02.10.2026) — skrypt sam go znajduje, `--ffmpeg_path` zbędne |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, `"polecenie": "python-awatar-musetalk"`, skill `musetalk` |
 | Próba z rejestru | `python-awatar-musetalk -c 'from mmpose.apis import init_model'` |
 | Opis parametru `bbox_shift` | `program/assets/BBOX_SHIFT.md` |
 
@@ -58,7 +57,7 @@ testów (README programu: „available for non-commercial research purposes only
 
 - Katalog programu jest **tylko do odczytu** — `--result_dir wyniki` (względny) kończy się
   `Error occurred during processing: [Errno 13] Permission denied: 'wyniki'` (sprawdzone).
-  Wyniki zawsze w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`, np. `--result_dir "$TMPDIR/musetalk/wyniki"`.
+  Wyniki zawsze w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`, np. `--result_dir "$TMPDIR/musetalk/wyniki"`.
 - Co powstaje (sprawdzone): `WYNIKI/v15/<film>_<audio>.mp4` (albo `result_name`), w trakcie pracy
   `WYNIKI/v15/<film>/` (klatki PNG filmu), `WYNIKI/v15/<film>_<audio>/` (klatki wyniku), `temp_*.mp4` —
   sprzątane po udanym zadaniu. Plik współrzędnych twarzy `<film>.pkl` trafia **katalog wyżej niż
@@ -68,13 +67,13 @@ testów (README programu: „available for non-commercial research purposes only
 - Po błędzie zadania zostają puste katalogi (np. `v15/brak`, `v15/brak_piper`) — usuń je ręcznie.
 - Klatki PNG pełnej rozdzielczości zajmują miejsce: film 704×1216 to ok. 0,8 MB na klatkę, czyli
   ok. 20 MB na sekundę materiału w trakcie pracy.
-- Cache modeli: `TORCH_HOME=/danaco/cache/torch` (S3FD), `HF_HOME=/danaco/cache/huggingface`; wszystko
+- Cache modeli: `TORCH_HOME=/danaco-nexus/danaco-cache/torch` (S3FD), `HF_HOME=/danaco-nexus/danaco-cache/huggingface`; wszystko
   ustawia `/etc/profile.d/51-danaco-cache.sh`. Katalogi `.cache` przy modelach to dowiązania do
-  `/danaco/cache/modele-pobieranie/wideo/musetalk/…`.
+  `/danaco-nexus/danaco-cache/modele-pobieranie/wideo/musetalk/…`.
 
 ## 4. Przegląd opcji `scripts.inference`
 
-Uruchamianie: `cd /danaco/programy/wideo/awatary/musetalk/program && python-awatar-musetalk -m scripts.inference …`
+Uruchamianie: `cd /danaco-nexus/danaco-programs/wideo/awatary/musetalk/program && python-awatar-musetalk -m scripts.inference …`
 (bez `cd`: `No module named 'scripts'`; modele są wskazywane ścieżkami względnymi).
 
 | Opcja | Domyślnie | Uwagi |
@@ -111,13 +110,13 @@ obciążeniu 11–16 (32 rdzenie).
 ```bash
 python-awatar-musetalk -c "import sys, torch, mmpose; print(sys.version.split()[0], torch.__version__, torch.get_num_threads(), torch.cuda.is_available())"
 # 3.10.21 2.2.2+cpu 16 False
-ls -la /danaco/cache/torch/hub/checkpoints/s3fd-619a316812.pth   # detektor twarzy jest w cache
+ls -la /danaco-nexus/danaco-cache/torch/hub/checkpoints/s3fd-619a316812.pth   # detektor twarzy jest w cache
 ```
 
 ### Przepis 2. Przygotowanie krótkiego materiału testowego
 
 ```bash
-P=/danaco/programy/wideo/awatary/musetalk/program
+P=/danaco-nexus/danaco-programs/wideo/awatary/musetalk/program
 ffmpeg -v error -y -i "$P/data/video/yongen.mp4" -t 2 -c:v libx264 -an "$W/prezenter.mp4"   # 2 s, 704×1216, 25 kl/s
 ffmpeg -v error -y -i "$P/data/audio/eng.wav" -t 2 -ar 16000 -ac 1 "$W/lektor.wav"          # 2 s mowy
 ffmpeg -v error -y -ss 0.5 -i "$P/data/video/yongen.mp4" -frames:v 1 "$W/zdjecie.png"      # portret z klatki
@@ -146,7 +145,7 @@ bez cytowania, spacja rozbija polecenie.
 ### Przepis 4. Dubbing filmu i mówiące zdjęcie w jednym przebiegu (uruchomione)
 
 ```bash
-cd /danaco/programy/wideo/awatary/musetalk/program && \
+cd /danaco-nexus/danaco-programs/wideo/awatary/musetalk/program && \
 nice -n 19 ionice -c3 timeout 900 python-awatar-musetalk -m scripts.inference \
   --inference_config "$W/zadanie.yaml" --result_dir "$W/wyniki" \
   --unet_config models/musetalkV15/musetalk.json --version v15 > "$W/log.txt" 2>&1
@@ -167,10 +166,10 @@ Wynik: kod 0, **148 s** łącznie dla obu zadań. Etapy z paska postępu:
 ### Przepis 5. Mówiąca głowa ze zdjęcia z polskim lektorem Piper (uruchomione)
 
 ```bash
-echo "Dzień dobry, witamy w sklepie Danaco." | piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f "$W/piper.wav" -q
+echo "Dzień dobry, witamy w sklepie Danaco." | piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f "$W/piper.wav" -q
 # 2,96 s, 22 050 Hz
 printf 'task_0:\n video_path: "%s/zdjecie.png"\n audio_path: "%s/piper.wav"\n result_name: "powitanie.mp4"\n' "$W" "$W" > "$W/zadanie3.yaml"
-cd /danaco/programy/wideo/awatary/musetalk/program && nice -n 19 ionice -c3 timeout 600 \
+cd /danaco-nexus/danaco-programs/wideo/awatary/musetalk/program && nice -n 19 ionice -c3 timeout 600 \
   python-awatar-musetalk -m scripts.inference --inference_config "$W/zadanie3.yaml" \
   --result_dir "$W/wyniki3" --unet_config models/musetalkV15/musetalk.json > "$W/log3.txt" 2>&1
 ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,sample_rate -of compact=p=0 "$W/wyniki3/v15/powitanie.mp4"
@@ -327,7 +326,7 @@ prezentera, za zgodą) → `rubberband` (tempo) → MuseTalk (usta) → `ffprobe
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Error while finding module specification for 'scripts.inference' (ModuleNotFoundError: No module named 'scripts')`, kod 1 | uruchomienie spoza katalogu programu | `cd /danaco/programy/wideo/awatary/musetalk/program` przed poleceniem |
+| `Error while finding module specification for 'scripts.inference' (ModuleNotFoundError: No module named 'scripts')`, kod 1 | uruchomienie spoza katalogu programu | `cd /danaco-nexus/danaco-programs/wideo/awatary/musetalk/program` przed poleceniem |
 | `Error occurred during processing: [Errno 13] Permission denied: 'wyniki'`, kod 0 | `--result_dir` w katalogu programu (tylko do odczytu) lub brak podanego (`./results`) | `--result_dir "$TMPDIR/…/wyniki"` |
 | `Error opening input files: No such file or directory` + `Error occurred during processing: division by zero`, kod 0 | zła ścieżka `video_path`/`audio_path` (np. względna) | ścieżki bezwzględne (przepis 3); w automatyzacji sprawdzaj plik wyniku (przepis 10) |
 | drugi wynik nadpisał pierwszy | `result_name` z wcześniejszego zadania | `result_name` w każdym zadaniu albo w żadnym (przepis 8) |
@@ -335,7 +334,7 @@ prezentera, za zgodą) → `rubberband` (tempo) → MuseTalk (usta) → `ffprobe
 | błąd ffmpeg przy ścieżce ze spacją | polecenia składane bez cytowania | katalogi i pliki bez spacji |
 | `An error occurred while trying to fetch models/sd-vae: Error no file named diffusion_pytorch_model.safetensors …` | VAE na dysku w formacie `.bin` | nieszkodliwe — dalej `Defaulting to unsafe serialization`, przebieg kończy się poprawnie |
 | komunikaty TensorFlow `Could not find cuda drivers`, `TF-TRT Warning` | brak GPU | nieszkodliwe, praca na CPU |
-| pierwsze uruchomienie pobiera `s3fd-619a316812.pth` | brak detektora w `TORCH_HOME` | jednorazowe pobranie do `/danaco/cache/torch/hub/checkpoints`; bez sieci — skopiuj plik ręcznie |
+| pierwsze uruchomienie pobiera `s3fd-619a316812.pth` | brak detektora w `TORCH_HOME` | jednorazowe pobranie do `/danaco-nexus/danaco-cache/torch/hub/checkpoints`; bez sieci — skopiuj plik ręcznie |
 | usta „pływają” lub są rozmyte | profil twarzy, zasłonięte usta, szybki ruch głowy, niska rozdzielczość twarzy | wybierz ujęcie en face, zbliżenie, `python-awatar-latentsync` dla kluczowego ujęcia |
 | `scripts.realtime_inference` nie zapisuje wyników | zapisuje awatary do `./results/…` w katalogu programu (ignoruje `--result_dir`) | używaj `scripts.inference`; tryb „realtime” wymagałby zapisywalnej kopii programu |
 | `.pkl` z landmarkami pojawił się w nieoczekiwanym miejscu | zapis do `result_dir/../` | `--result_dir` jako podkatalog własnego katalogu roboczego |

@@ -24,7 +24,7 @@ bazach produkcyjnych (diagnoza, migracje, kopie).
 
 ## 2. Klaster próbny na serwerze (sprawdzone 02.10.2026)
 
-Programy (`initdb`, `pg_ctl`, `psql`, `pg_dump`…) są w `PATH` przez `/danaco/programy/bin`;
+Programy (`initdb`, `pg_ctl`, `psql`, `pg_dump`…) są w `PATH` przez `/danaco-nexus/danaco-programs/bin`;
 `postgres --version` → `PostgreSQL 18.6`. Porty 5432/5433 należą do usług — używaj portu
 z własnego zakresu, gniazdo w katalogu roboczym.
 

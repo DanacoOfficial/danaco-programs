@@ -6,7 +6,7 @@ Using Qt version 6.10.2 in /usr/lib/x86_64-linux-gnu
 /usr/bin/ninja
 /usr/bin/xvfb-run
 == 2. projekt konsolowy QtCore (.pro) ==
-Info: creating stash file /danaco/uzytkownik/admin/tmp/skille-proby/qmake6/console-app/.qmake.stash
+Info: creating stash file /danaco-nexus/danaco-user/admin/tmp/skille-proby/qmake6/console-app/.qmake.stash
 
 real	0m0,029s
 user	0m0,015s
@@ -23,7 +23,7 @@ Lista: QList("jeden", "dwa", "trzy")
 Liczba elementow: 3
 exit: 0
 == 4. projekt QtWidgets (.pro) ==
-Info: creating stash file /danaco/uzytkownik/admin/tmp/skille-proby/qmake6/widgets-app/.qmake.stash
+Info: creating stash file /danaco-nexus/danaco-user/admin/tmp/skille-proby/qmake6/widgets-app/.qmake.stash
 
 real	0m0,014s
 user	0m0,006s
@@ -70,7 +70,7 @@ SOURCES += glowny.cpp
 -- Found WrapAtomic: TRUE
 -- Configuring done (0.2s)
 -- Generating done (0.0s)
--- Build files have been written to: /danaco/uzytkownik/admin/tmp/skille-proby/qmake6/cmake-app/build
+-- Build files have been written to: /danaco-nexus/danaco-user/admin/tmp/skille-proby/qmake6/cmake-app/build
 
 real	0m0,207s
 user	0m0,142s

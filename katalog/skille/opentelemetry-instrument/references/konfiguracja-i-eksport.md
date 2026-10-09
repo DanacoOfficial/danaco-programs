@@ -56,7 +56,7 @@ Wartość `0.1` oznacza jedną dziesiątą śladów. Próbkowanie `parentbased` 
 Polecenie z `PATH` pochodzi ze środowiska `semgrep` i działa tylko z interpreterem tego środowiska:
 
 ```
-/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python
+/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python
 ```
 
 - Uruchomienie z innym Pythonem, na przykład systemowym `python3`, zwykle uruchamia sam skrypt, ale bez instrumentacji.

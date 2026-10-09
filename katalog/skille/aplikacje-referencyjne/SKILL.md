@@ -1,6 +1,6 @@
 ---
 name: aplikacje-referencyjne
-description: "Sześć gotowych aplikacji biznesowych do skopiowania per projekt (`/danaco/programy/aplikacje/<nazwa>/program`): sklep Bagisto, rezerwacje Easy!Appointments, faktury InvoiceShelf, CRM Krayin, projekty OpenProject (`openproject-run`) i zbieranie błędów GlitchTip (`glitchtip-manage`). Uczy doboru aplikacji do potrzeby klienta, wzorca „kopia + własna baza + własny port”, oraz tego, co naprawdę działa na tym serwerze (sprawdzone 02.10.2026): InvoiceShelf, OpenProject i GlitchTip na PostgreSQL z klastra próbnego, Bagisto/Krayin/Easy!Appointments tylko na MariaDB (usługa systemowa właściciela; prywatną blokuje AppArmor). Sięgaj po ten skill przy „gotowy sklep/CRM/fakturowanie/rezerwacje/zarządzanie projektami/Sentry dla klienta”, „postaw aplikację z wydania wzorcowego”, „dlaczego instalator pada na PostgreSQL”. Frappe CRM → `bench`; ERP → `odoo`; zadania → `vikunja`."
+description: "Sześć gotowych aplikacji biznesowych do skopiowania per projekt (`/danaco-nexus/danaco-programs/aplikacje/<nazwa>/program`): sklep Bagisto, rezerwacje Easy!Appointments, faktury InvoiceShelf, CRM Krayin, projekty OpenProject (`openproject-run`) i zbieranie błędów GlitchTip (`glitchtip-manage`). Uczy doboru aplikacji do potrzeby klienta, wzorca „kopia + własna baza + własny port”, oraz tego, co naprawdę działa na tym serwerze (sprawdzone 02.10.2026): InvoiceShelf, OpenProject i GlitchTip na PostgreSQL z klastra próbnego, Bagisto/Krayin/Easy!Appointments tylko na MariaDB (usługa systemowa właściciela; prywatną blokuje AppArmor). Sięgaj po ten skill przy „gotowy sklep/CRM/fakturowanie/rezerwacje/zarządzanie projektami/Sentry dla klienta”, „postaw aplikację z wydania wzorcowego”, „dlaczego instalator pada na PostgreSQL”. Frappe CRM → `bench`; ERP → `odoo`; zadania → `vikunja`."
 ---
 
 # Aplikacje referencyjne — dobór, kopia, uruchomienie
@@ -16,9 +16,9 @@ description: "Sześć gotowych aplikacji biznesowych do skopiowania per projekt 
 | **OpenProject** 17.8.0 | projekty: Gantt, agile, czas pracy, wiki | Rails, Ruby 4.0.6 w paczce | PostgreSQL ✔ (tylko) | GPL-3.0 | 1,4 GB |
 | **GlitchTip** 6.2.6 | błędy aplikacji zgodne z SDK Sentry, monitoring dostępności | Django 6.0.8 + Angular | PostgreSQL ✔ (tylko) | MIT | 25 MB (+ środowisko) |
 
-`/danaco/programy/web/<nazwa>` to dowiązania do `/danaco/programy/aplikacje/<nazwa>`. Każda
+`/danaco-nexus/danaco-programs/web/<nazwa>` to dowiązania do `/danaco-nexus/danaco-programs/aplikacje/<nazwa>`. Każda
 aplikacja ma `README.md` z poleceniami i datą weryfikacji. Polecenia w PATH mają tylko OpenProject
-i GlitchTip; pozostałe uruchamia się `php artisan` (`php` = PHP 8.5.4, `/danaco/programy/bin/php`).
+i GlitchTip; pozostałe uruchamia się `php artisan` (`php` = PHP 8.5.4, `/danaco-nexus/danaco-programs/bin/php`).
 
 ### Jak dobrać aplikację
 
@@ -39,7 +39,7 @@ i GlitchTip; pozostałe uruchamia się `php artisan` (`php` = PHP 8.5.4, `/danac
 
 ## 2. Wzorzec pracy: kopia, własna baza, własny port
 
-1. `cp -a /danaco/programy/aplikacje/<nazwa>/program <projekt>/<nazwa>` — oryginał jest tylko do
+1. `cp -a /danaco-nexus/danaco-programs/aplikacje/<nazwa>/program <projekt>/<nazwa>` — oryginał jest tylko do
    odczytu i **nigdy** nie jest uruchamiany. Kopie trwają sekundy (InvoiceShelf 0,4 s, Bagisto
    0,8 s, OpenProject 4 s z `nice`/`ionice`).
 2. Baza per aplikacja (osobna baza i osobne konto w produkcji).
@@ -65,14 +65,14 @@ katalog; uruchomione w katalogu programów próbowałyby pisać `tmp/`, `log/`, 
   profil AppArmor `mariadbd` blokuje zapis poza katalogami systemowymi (dziennik jądra:
   `apparmor="DENIED" … profile="mariadbd" name="…/ddl_recovery.log"`). Dla Bagisto, Krayina
   i Easy!Appointments: właściciel serwera włącza usługę i zakłada konto per projekt
-  (`/danaco/programy/serwery/mariadb/README.md`). Nie obchodź profilu AppArmor.
+  (`/danaco-nexus/danaco-programs/serwery/mariadb/README.md`). Nie obchodź profilu AppArmor.
 
 ## 3. Przepisy (sprawdzone 02.10.2026, klaster PostgreSQL na 127.0.0.1:18060)
 
 ### 3.1 InvoiceShelf na PostgreSQL
 
 ```bash
-cp -a /danaco/programy/aplikacje/invoiceshelf/program inv && cd inv
+cp -a /danaco-nexus/danaco-programs/aplikacje/invoiceshelf/program inv && cd inv
 cp .env.example .env
 sed -i -E 's/^DB_CONNECTION=.*/DB_CONNECTION=pgsql/; s/^DB_HOST=.*/DB_HOST=127.0.0.1/; s/^DB_PORT=.*/DB_PORT=18060/;
   s/^DB_DATABASE=.*/DB_DATABASE=invoiceshelf/; s/^DB_USERNAME=.*/DB_USERNAME=postgres/; s/^DB_PASSWORD=.*/DB_PASSWORD=x/' .env
@@ -111,7 +111,7 @@ Na MariaDB (wg README aplikacji, sprawdzone 28.09.2026 na serwerze testowym):
 ### 3.3 Easy!Appointments
 
 ```bash
-grep -n dbdriver /danaco/programy/aplikacje/easyappointments/program/application/config/database.php
+grep -n dbdriver /danaco-nexus/danaco-programs/aplikacje/easyappointments/program/application/config/database.php
 # 56:$db['default']['dbdriver'] = 'mysqli';
 ```
 
@@ -122,7 +122,7 @@ Sterownik bazy jest wpisany w kod, nie w `config.php` — tylko MySQL/MariaDB. K
 ### 3.4 OpenProject
 
 ```bash
-nice -n 19 ionice -c3 cp -a /danaco/programy/aplikacje/openproject/program/openproject op      # 4 s
+nice -n 19 ionice -c3 cp -a /danaco-nexus/danaco-programs/aplikacje/openproject/program/openproject op      # 4 s
 export OPENPROJECT_DIR=$PWD/op DATABASE_URL=postgres://postgres:x@127.0.0.1:18060/openproject \
   SECRET_KEY_BASE=$(openssl rand -hex 64) OPENPROJECT_DEFAULT__LANGUAGE=pl \
   OPENPROJECT_HOST__NAME=127.0.0.1:18063 OPENPROJECT_HTTPS=false
@@ -155,7 +155,7 @@ inaczej 400. Produkcja: `OPENPROJECT_HTTPS=true`, Caddy przed Pumą, drugi proce
 ### 3.5 GlitchTip — pełny łańcuch przyjęcia błędu
 
 ```bash
-cp -a /danaco/programy/aplikacje/glitchtip/program gt && cd gt/backend
+cp -a /danaco-nexus/danaco-programs/aplikacje/glitchtip/program gt && cd gt/backend
 export GLITCHTIP_DIR=$PWD DATABASE_URL=postgres://postgres:x@127.0.0.1:18060/glitchtip \
   SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(50))") \
   GLITCHTIP_DOMAIN=http://127.0.0.1:18062 VALKEY_URL="" ALLOWED_HOSTS=127.0.0.1,localhost
@@ -163,7 +163,7 @@ glitchtip-manage --version                 # 6.0.8 — to wersja Django; GlitchT
 nice -n 10 glitchtip-manage migrate        # 8,9 s (z partycjami tygodniowymi tabel)
 glitchtip-manage createcachetable          # obowiązkowe bez Valkey
 glitchtip-manage collectstatic --noinput   # 1,2 s
-/danaco/programy/aplikacje/glitchtip/srodowisko/bin/granian --interface asginl glitchtip.asgi:application \
+/danaco-nexus/danaco-programs/aplikacje/glitchtip/srodowisko/bin/granian --interface asginl glitchtip.asgi:application \
   --host 127.0.0.1 --port 18062 &          # baner: Cache/Queue: Database
 glitchtip-manage runworker --scheduler &   # BEZ pracownika zdarzenia nie stają się zgłoszeniami
 glitchtip-manage shell < proby/utworz-projekt-glitchtip.py      # wypisuje PROJECT_ID i DSN_PUBLIC_KEY

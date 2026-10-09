@@ -91,7 +91,7 @@ interpolacji ma znaczenie tylko przy powiększaniu (tam 5/6 + `cut`, różnica d
 
 ## 4. Przepisy krok po kroku (sprawdzone 02.10.2026)
 
-Próby na zdjęciu z `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (1920×2560, zmniejszone do
+Próby na zdjęciu z `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (1920×2560, zmniejszone do
 960×1280 jako `m.png`), w `$TMPDIR`. Wszystkie polecenia z `DISPLAY= OMP_NUM_THREADS=8`.
 
 ### Przepis 1. Pierwszy potok i zapis

@@ -19,20 +19,20 @@ używaj `remotion` (Node) albo `remotionb` (Bun).
 ## 2. Instalacja i przygotowanie projektu
 
 ```
-/danaco/programy/bin/remotion → /danaco/programy/kod/node/lib/node_modules/@remotion/cli   (4.0.524)
-export PATH=/danaco/programy/kod/node/bin:$PATH        # node v26.8.2 – potrzebny także do skryptów wsadowych
+/danaco-nexus/danaco-programs/bin/remotion → /danaco-nexus/danaco-programs/kod/node/lib/node_modules/@remotion/cli   (4.0.524)
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH        # node v26.8.2 – potrzebny także do skryptów wsadowych
 ```
 Szablon z kompletem pakietów `@remotion/*` (bundler, renderer, transitions, motion-blur, lottie,
-three, captions, google-fonts, noise, shapes, paths, tailwind-v4…): `/danaco/programy/wideo/remotion/szablon`
+three, captions, google-fonts, noise, shapes, paths, tailwind-v4…): `/danaco-nexus/danaco-programs/wideo/remotion/szablon`
 (`node_modules` 522 MB).
 
 **Zasada krytyczna: kopiuj `node_modules`, nigdy nie linkuj.** Pierwsze `compositions`/`render`
 pobiera Chrome Headless Shell do `node_modules/.remotion/` (**220 MB**, 02.10.2026) i zapisuje cache
-webpacka w `node_modules/.cache/`. Dowiązanie do szablonu zapisałoby to w `/danaco/programy`.
+webpacka w `node_modules/.cache/`. Dowiązanie do szablonu zapisałoby to w `/danaco-nexus/danaco-programs`.
 ```bash
 mkdir -p projekt/src projekt/public && cd projekt
-cp -r /danaco/programy/wideo/remotion/szablon/node_modules .      # 1,3 s (reflink)
-cp /danaco/programy/wideo/remotion/szablon/package.json .
+cp -r /danaco-nexus/danaco-programs/wideo/remotion/szablon/node_modules .      # 1,3 s (reflink)
+cp /danaco-nexus/danaco-programs/wideo/remotion/szablon/package.json .
 ```
 Pierwsze `remotion compositions src/index.jsx` w nowej kopii: 9 s (pobranie przeglądarki + bundle);
 dalej offline. Kopia waży ok. 750 MB – usuń ją (`rm -r`) po zadaniu.
@@ -118,7 +118,7 @@ const font = new FontFace("Marka", `url('${staticFile("marka.ttf")}') format('tr
 font.load().then(() => { document.fonts.add(font); continueRender(uchwyt); });
 // potem style={{ fontFamily: "Marka" }}
 ```
-Czcionki z licencją do użycia: `/danaco/programy/zasoby/kroje/` (np. Playfair Display) oraz
+Czcionki z licencją do użycia: `/danaco-nexus/danaco-programs/zasoby/kroje/` (np. Playfair Display) oraz
 systemowe (`fc-list`; Inter jest w systemie – `fontFamily: "Inter"` działa bez plików). Online,
 gdy zostajesz przy Google Fonts: ładuj tylko potrzebne grubości i podzbiory
 (`loadFont("normal", { weights: ["400","700"], subsets: ["latin-ext"] })`) – bez tego Lora wykonała
@@ -152,7 +152,7 @@ GIF z `--every-nth-frame=2` – 30 klatek → 15.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| zapis w `/danaco/programy/wideo/remotion/szablon` | dowiązanie `node_modules` | kopia (sekcja 2) |
+| zapis w `/danaco-nexus/danaco-programs/wideo/remotion/szablon` | dowiązanie `node_modules` | kopia (sekcja 2) |
 | `ERR_INTERNET_DISCONNECTED`, nic się nie renderuje | Google Fonts / zasoby z URL offline | 4.5, zasoby w `public/` |
 | tekst w czcionce zastępczej | czcionka nie załadowana przed zrzutem | `delayRender`/`continueRender` |
 | migające obrazy | ładowanie bez `<Img>`/`delayRender` | `<Img src={staticFile(...)}>` |
@@ -165,7 +165,7 @@ GIF z `--every-nth-frame=2` – 30 klatek → 15.
 Lektor (`piper`, `python-lektor-*`) → `<Audio src={staticFile("glos.wav")}>` w kompozycji albo
 dołożenie `ffmpeg -i wynik.mp4 -i glos.wav -c:v copy -c:a aac`; napisy słowo po słowie –
 `whisperx` → `@remotion/captions`; Lottie – `@remotion/lottie` z plikiem z `lottie-narzedzia`;
-sekwencja PNG → `gifski`/`ffmpeg`. Zdjęcia do kart: `/danaco/programy/zasoby/zdjecia/` (sprawdź licencję).
+sekwencja PNG → `gifski`/`ffmpeg`. Zdjęcia do kart: `/danaco-nexus/danaco-programs/zasoby/zdjecia/` (sprawdź licencję).
 Więcej wzorców animacji (`<Series>`, `<TransitionSeries>`, wsad z CSV): `references/wzorce-animacji-i-danych.md`.
 
 ## 8. Licencja

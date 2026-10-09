@@ -67,8 +67,8 @@ Co potrafi:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/rabbitmq-upgrade` |
-| Program | `/danaco/programy/serwery/rabbitmq/program/sbin/rabbitmq-upgrade` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/rabbitmq-upgrade` |
+| Program | `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmq-upgrade` |
 | Wersja | 4.3.6 (Erlang/OTP 27) |
 | Opis w rejestrze | `danaco-id-0328`, dział `devops` |
 
@@ -374,7 +374,7 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 | writer | replika strumienia przyjmująca zapisy |
 | zapas kworum | liczba replik ponad minimum potrzebne do pracy kolejki |
 | sbin | katalog poleceń administracyjnych RabbitMQ |
-| nakładka | skrypt w `/danaco/programy/bin` uruchamiający polecenie z `sbin` |
+| nakładka | skrypt w `/danaco-nexus/danaco-programs/bin` uruchamiający polecenie z `sbin` |
 | `-detached` | start brokera w tle |
 | `await_startup` | polecenie `rabbitmqctl` czekające na start węzła |
 

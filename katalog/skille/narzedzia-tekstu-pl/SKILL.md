@@ -65,7 +65,7 @@ cspell trace usługi           # w którym słowniku słowo jest (albo „No mat
 cspell suggestions usugi      # propozycje
 ```
 Kod wyjścia ≠ 0 przy błędach. Bez własnej konfiguracji nakładka używa
-`/danaco/programy/tresci/cspell-pl/cspell.json` (pl, en, słownik SGJP z odmianą).
+`/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json` (pl, en, słownik SGJP z odmianą).
 
 **Pułapka:** **jakikolwiek** `cspell.json` w katalogu wyłącza tę konfigurację polską — z
 `"language": "en"` ten sam tekst miał 22 zgłoszenia zamiast 3. Konfiguracja projektu musi importować
@@ -73,7 +73,7 @@ polską (sprawdzone — zgłoszenia tylko prawdziwych błędów):
 ```json
 {
   "version": "0.2",
-  "import": ["/danaco/programy/tresci/cspell-pl/cspell.json"],
+  "import": ["/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json"],
   "words": ["Danaco", "Kubernetes"]
 }
 ```
@@ -113,8 +113,8 @@ Na zdaniach testowych `typograf -l pl` **zrobił**: „…” zamiast `"…"`, `
 
 ```bash
 typograf -l pl --no-color -e common/number/digitGrouping tekst.txt \
-  | python3 /danaco/programy/katalog/skille/narzedzia-tekstu-pl/references/typografia_pl.py > gotowy.txt
-python3 /danaco/programy/katalog/skille/narzedzia-tekstu-pl/references/typografia_pl.py --sprawdz < gotowy.txt   # kod 0 = nic do poprawy
+  | python3 /danaco-nexus/danaco-programs/katalog/skille/narzedzia-tekstu-pl/references/typografia_pl.py > gotowy.txt
+python3 /danaco-nexus/danaco-programs/katalog/skille/narzedzia-tekstu-pl/references/typografia_pl.py --sprawdz < gotowy.txt   # kod 0 = nic do poprawy
 ```
 Wynik (⍽ = twarda spacja): `W⍽latach 2020–2026 firma – jak mówi prezes – urosła o⍽50%.`,
 `ul.⍽Polna 5, nr⍽12, s.⍽34`, `„To⍽jest «cytat» w⍽cytacie”…`, `ok.⍽5⍽km, ok.⍽20⍽tys. zł`.

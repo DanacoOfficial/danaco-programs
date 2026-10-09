@@ -270,7 +270,7 @@ powinien dotykać (np. adresy produkcyjne, gdy celem jest staging).
 
 ## 3. autocannon – szybki test jednego adresu
 
-`autocannon` 8.0.0 (`/danaco/programy/kod/node/bin/autocannon`) to szybki test obciążeniowy jednego adresu HTTP/HTTPS bez pisania scenariusza. Do scenariuszy z logowaniem i wieloma krokami służy `k6`; autocannon odpowiada na pytanie „ile żądań na sekundę wytrzyma ten adres”.
+`autocannon` 8.0.0 (`/danaco-nexus/danaco-programs/kod/node/bin/autocannon`) to szybki test obciążeniowy jednego adresu HTTP/HTTPS bez pisania scenariusza. Do scenariuszy z logowaniem i wieloma krokami służy `k6`; autocannon odpowiada na pytanie „ile żądań na sekundę wytrzyma ten adres”.
 
 ```
 autocannon -c 50 -d 20 http://127.0.0.1:3000/api/produkty

@@ -1,3 +1,3 @@
 #!/bin/sh
 # excalidraw-canvas: kanwa Excalidraw z wiersza polecen (start/stop, add, describe, export, import, mermaid) - JSON na stdout.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/excalidraw-mcp/program/node_modules/mcp-excalidraw-server/dist/bin.js "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/excalidraw-mcp/program/node_modules/mcp-excalidraw-server/dist/bin.js "$@"

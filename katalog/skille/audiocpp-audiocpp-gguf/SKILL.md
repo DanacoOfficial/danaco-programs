@@ -60,13 +60,13 @@ Zasada rozstrzygania: gdy plik GGUF należy do modelu dźwięku z rodziny audio.
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/audiocpp-audiocpp_gguf` (binarium, nie czytaj go `cat`) |
-| Źródła i dokumentacja | `/danaco/programy/dzwiek/audio-cpp/src` (`docs/gguf.md`, `docs/models/<rodzina>.md`) |
-| Specyfikacje rodzin | `/danaco/programy/dzwiek/audio-cpp/src/model_specs/<rodzina>.json` |
-| Pakiet MiniMax Music 3 | `/danaco/programy/modele/muzyka/minimax-music3-gguf/` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/audiocpp-audiocpp_gguf` (binarium, nie czytaj go `cat`) |
+| Źródła i dokumentacja | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src` (`docs/gguf.md`, `docs/models/<rodzina>.md`) |
+| Specyfikacje rodzin | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/<rodzina>.json` |
+| Pakiet MiniMax Music 3 | `/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf/` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 
-Katalog modeli `/danaco/programy/modele` wymaga uprawnień grupy zapisu, więc wyniki konwersji zapisuj w katalogu projektu albo w `$TMPDIR`.
+Katalog modeli `/danaco-nexus/danaco-programs/modele` wymaga uprawnień grupy zapisu, więc wyniki konwersji zapisuj w katalogu projektu albo w `$TMPDIR`.
 
 ## Zasady uruchamiania
 
@@ -120,7 +120,7 @@ audiocpp-audiocpp_gguf --help 2>&1 | grep -o -e '--type' | sort -u
 ### Przepis 3: liczba tensorów wokodera
 
 ```bash przepis
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 audiocpp-audiocpp_gguf --inspect "$M/vocoder.gguf" 2>&1 | grep -o 'tensors=[0-9]*' | sort -u
 # oczekiwane: tensors=121
 ```
@@ -128,7 +128,7 @@ audiocpp-audiocpp_gguf --inspect "$M/vocoder.gguf" 2>&1 | grep -o 'tensors=[0-9]
 ### Przepis 4: rodzina specyfikacji wokodera
 
 ```bash przepis
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 audiocpp-audiocpp_gguf --inspect "$M/vocoder.gguf" 2>&1 | grep -o 'model_spec_family=[A-Za-z0-9_]*' | sort -u
 # oczekiwane: model_spec_family=minimax_music3
 ```
@@ -136,7 +136,7 @@ audiocpp-audiocpp_gguf --inspect "$M/vocoder.gguf" 2>&1 | grep -o 'model_spec_fa
 ### Przepis 5: kod wyjścia inspekcji
 
 ```bash przepis
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 audiocpp-audiocpp_gguf --inspect "$M/vocoder.gguf" > /dev/null 2>&1
 echo "kod=$?"
 # oczekiwane: kod=0
@@ -145,7 +145,7 @@ echo "kod=$?"
 ### Przepis 6: inspekcja nieistniejącego pliku kończy się błędem
 
 ```bash przepis
-audiocpp-audiocpp_gguf --inspect /danaco/cache/brak-takiego-pliku.gguf > /dev/null 2>&1
+audiocpp-audiocpp_gguf --inspect /danaco-nexus/danaco-cache/brak-takiego-pliku.gguf > /dev/null 2>&1
 echo "kod=$?"
 # oczekiwane: kod=1
 ```
@@ -153,7 +153,7 @@ echo "kod=$?"
 ### Przepis 7: opis wszystkich plików pakietu skryptem z paczki
 
 ```bash przepis
-sh "$SKILL_DIR/scripts/opisz-pakiet-gguf.sh" /danaco/programy/modele/muzyka/minimax-music3-gguf | grep -c '^vocoder.gguf:'
+sh "$SKILL_DIR/scripts/opisz-pakiet-gguf.sh" /danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf | grep -c '^vocoder.gguf:'
 # oczekiwane: 1
 ```
 
@@ -445,8 +445,7 @@ Bez odpowiedzi na pierwsze dwa pytania nie rozpoczynaj konwersji: nie ma na czym
 
 ## Licencja programu
 
-audio.cpp jest wydawany na licencji projektu (plik `src/LICENSE`, zgodna z MIT), ggml na licencji MIT. Każdy model ma własną licencję w `src/docs/model_licenses.md`;
-sprawdź ją przed użyciem komercyjnym i dystrybucją skonwertowanych wag.
+audio.cpp jest wydawany na licencji projektu (plik `src/LICENSE`, zgodna z MIT), ggml na licencji MIT. Każdy model ma własną licencję w `src/docs/model_licenses.md`.
 
 ---
 

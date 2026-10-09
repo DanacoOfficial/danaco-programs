@@ -44,7 +44,7 @@ manifestem i buduje z niego pakiet Flatpak — uniwersalny, sandboxowany format 
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-`briefcase` w PATH (środowisko `/danaco/programy/kod/briefcase/srodowisko/`, Python 3.14.4 wewnątrz),
+`briefcase` w PATH (środowisko `/danaco-nexus/danaco-programs/kod/briefcase/srodowisko/`, Python 3.14.4 wewnątrz),
 wersja **0.4.5** (sprawdzone `briefcase --version`). `flatpak-builder` w PATH, wersja
 **flatpak-builder-1.4.8** (sprawdzone `flatpak-builder --version`); silnik Flatpak systemowy —
 **Flatpak 1.16.6** (`flatpak --version`) — na tym serwerze **BEZ skonfigurowanego zdalnego źródła**
@@ -233,7 +233,7 @@ Wynik (11 s): Briefcase zgłasza `WARNING: Incompatible Command-Line Tools Versi
 serwera pod `$ANDROID_HOME` ma za starą wersję Command-Line Tools (Briefcase wymaga dokładnie 19.0),
 więc **Briefcase pobiera WŁASNĄ, odrębną instancję SDK** (`Downloading
 commandlinetools-linux-13114758_latest.zip...`) do własnego katalogu danych — NIE dotyka
-`/danaco/programy` (zgodne z zasadą nienaruszania współdzielonych programów serwera). Proces kończy
+`/danaco-nexus/danaco-programs` (zgodne z zasadą nienaruszania współdzielonych programów serwera). Proces kończy
 się na: `7 of 7 SDK package licenses not accepted` — Briefcase wymaga INTERAKTYWNEGO potwierdzenia
 licencji Android SDK (`Review licenses... (y/N)?`), którego `--no-input` NIE automatyzuje dla tego
 konkretnego kroku (w przeciwieństwie do pól projektu z przepisu 3). Polecenie kończy się komunikatem

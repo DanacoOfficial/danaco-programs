@@ -61,10 +61,10 @@ Kiedy nie używać:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/usr/bin/pngquant`, **nie w `/danaco/programy/bin`**, ale w standardowym PATH |
+| Polecenie | `/usr/bin/pngquant`, **nie w `/danaco-nexus/danaco-programs/bin`**, ale w standardowym PATH |
 | Wersja | `pngquant --version` → `4.0.3 (January 2023)`. Pakiet Ubuntu ma numer `2.18.0-1build3`, a program korzysta z systemowej biblioteki `libimagequant0` 4.4.1 |
-| Rejestr | `/danaco/programy/katalog/rejestr/obraz.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `pngquant --quality=65-85 --skip-if-larger --output logo-min.png logo.png` |
-| Towarzyszące | `oxipng` (`/danaco/programy/bin/oxipng`), `cwebp`/`dwebp`, `avifenc`, `magick`, `ffmpeg9` (SSIM) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `pngquant --quality=65-85 --skip-if-larger --output logo-min.png logo.png` |
+| Towarzyszące | `oxipng` (`/danaco-nexus/danaco-programs/bin/oxipng`), `cwebp`/`dwebp`, `avifenc`, `magick`, `ffmpeg9` (SSIM) |
 
 ## Pliki tymczasowe i bezpieczeństwo danych
 
@@ -72,7 +72,7 @@ Kiedy nie używać:
 - **Nie nadpisuje bez `--force`**: `error: 'q.png' exists; not overwriting` (kod 15). Przy wsadzie
   `--ext .png --force` zastępuje oryginały, więc pracuj na kopii albo z innym rozszerzeniem
   (`--ext -min.png`).
-- Wyniki zapisuj w projekcie, a próby w `$TMPDIR=/danaco/cache/konta/$USER/tmp`, nie w `~`.
+- Wyniki zapisuj w projekcie, a próby w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nie w `~`.
 
 ## Przegląd opcji
 

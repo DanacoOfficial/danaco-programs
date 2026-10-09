@@ -77,8 +77,8 @@ jako gotowego tekstu.
 | Element | Wartość |
 |---|---|
 | Polecenie | `copy-szablon` |
-| Ścieżka | `/danaco/programy/bin/copy-szablon` |
-| Program | `/danaco/programy/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/copy-szablon` |
+| Program | `/danaco-nexus/danaco-programs/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
 | Wersja | 1.0 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `copy-szablon --lista` |

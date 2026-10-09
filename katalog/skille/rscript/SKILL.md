@@ -26,10 +26,10 @@ przedziały ufności, analiza mocy, diagnostyka modelu — wszystko w pakiecie `
 
 | Element | Stan (sprawdzone 01.10.2026) |
 |---|---|
-| Polecenie | `Rscript` → nakładka `/danaco/programy/bin/Rscript` → `/usr/bin/Rscript`; **małe `rscript` nie istnieje** |
+| Polecenie | `Rscript` → nakładka `/danaco-nexus/danaco-programs/bin/Rscript` → `/usr/bin/Rscript`; **małe `rscript` nie istnieje** |
 | Wersja | `Rscript (R) version 4.5.2 (2025-10-31)` |
 | Pakiety | 14 bazowych: base, compiler, datasets, graphics, grDevices, grid, methods, parallel, splines, stats, stats4, tcltk, tools, utils — **bez** ggplot2, tidyverse, data.table, rmarkdown, jsonlite |
-| Biblioteka konta | nakładka ustawia `R_LIBS_USER=/danaco/cache/konta/<konto>/R/library` i tworzy katalog; jest pierwsza w `.libPaths()`, więc `install.packages("x")` instaluje tam bez `lib=` |
+| Biblioteka konta | nakładka ustawia `R_LIBS_USER=/danaco-nexus/danaco-cache/konta/<konto>/R/library` i tworzy katalog; jest pierwsza w `.libPaths()`, więc `install.packages("x")` instaluje tam bez `lib=` |
 | CRAN | `https://cloud.r-project.org` (sieć bezpośrednia; `R6` 2.6.1 zainstalowany w 1,4 s) |
 | Grafika | `capabilities()`: png, cairo, jpeg = TRUE — wykresy działają bez X11 |
 

@@ -9,7 +9,7 @@ license: "pgvector — licencja PostgreSQL License (permisywna, zbliżona do MIT
 ## 1. Do czego służy ta paczka i kiedy sięgać (pgvector, postgis)
 
 Dwa rozszerzenia PostgreSQL zainstalowane na tym serwerze jako **osobne pakiety POZA** główną
-instalacją silnika (`/danaco/programy/serwery/pgvector/`, `/danaco/programy/serwery/postgis/`),
+instalacją silnika (`/danaco-nexus/danaco-programs/serwery/pgvector/`, `/danaco-nexus/danaco-programs/serwery/postgis/`),
 włączane w klastrze przez ustawienie `extension_control_path` (funkcja PostgreSQL 18) zamiast
 standardowej ścieżki systemowej `$system` — dokładnie ten sam mechanizm, którego używa skill
 `postgresql` do własnej instalacji silnika, rozszerzony tutaj o dodatkowe ścieżki.
@@ -52,9 +52,9 @@ tych dwóch rozszerzeń, jeśli zadanie ich nie wymaga).
 
 ```
 postgres --version   # PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)
-cat /danaco/programy/serwery/pgvector/program/usr/share/postgresql/18/extension/vector.control
+cat /danaco-nexus/danaco-programs/serwery/pgvector/program/usr/share/postgresql/18/extension/vector.control
 # default_version = '0.8.1', module_pathname = '$libdir/vector'
-cat /danaco/programy/serwery/postgis/program/usr/share/postgresql/18/extension/postgis-3.control
+cat /danaco-nexus/danaco-programs/serwery/postgis/program/usr/share/postgresql/18/extension/postgis-3.control
 # default_version = '3.6.2', module_pathname = '$libdir/postgis-3'
 ```
 Pliki `.control`/`.sql` rozszerzeń leżą POZA standardowym katalogiem `share/postgresql/18/extension`
@@ -74,8 +74,8 @@ not available”, mimo że pliki rozszerzenia fizycznie istnieją na dysku.
 
 **Konfiguracja klastra (dopisać do `postgresql.conf` PRZED pierwszym `pg_ctl start`):**
 ```
-extension_control_path = '$system:/danaco/programy/serwery/pgvector/program/usr/share/postgresql/18:/danaco/programy/serwery/postgis/program/usr/share/postgresql/18'
-dynamic_library_path = '$libdir:/danaco/programy/serwery/pgvector/program/usr/lib/postgresql/18/lib:/danaco/programy/serwery/postgis/program/usr/lib/postgresql/18/lib'
+extension_control_path = '$system:/danaco-nexus/danaco-programs/serwery/pgvector/program/usr/share/postgresql/18:/danaco-nexus/danaco-programs/serwery/postgis/program/usr/share/postgresql/18'
+dynamic_library_path = '$libdir:/danaco-nexus/danaco-programs/serwery/pgvector/program/usr/lib/postgresql/18/lib:/danaco-nexus/danaco-programs/serwery/postgis/program/usr/lib/postgresql/18/lib'
 ```
 **Pułapka potwierdzona testem, krytyczna dla `extension_control_path`:** ścieżki podaje się do
 katalogu `.../18` (BEZ końcowego `/extension`) — PostgreSQL SAM dokleja `/extension` przy
@@ -109,8 +109,8 @@ Wynik potwierdzony testem: `Success` — identyczne z podstawowym skillem `postg
 **2. Dopisanie konfiguracji rozszerzeń PRZED pierwszym startem**
 ```
 cat >> data/postgresql.conf <<'EOF'
-extension_control_path = '$system:/danaco/programy/serwery/pgvector/program/usr/share/postgresql/18:/danaco/programy/serwery/postgis/program/usr/share/postgresql/18'
-dynamic_library_path = '$libdir:/danaco/programy/serwery/pgvector/program/usr/lib/postgresql/18/lib:/danaco/programy/serwery/postgis/program/usr/lib/postgresql/18/lib'
+extension_control_path = '$system:/danaco-nexus/danaco-programs/serwery/pgvector/program/usr/share/postgresql/18:/danaco-nexus/danaco-programs/serwery/postgis/program/usr/share/postgresql/18'
+dynamic_library_path = '$libdir:/danaco-nexus/danaco-programs/serwery/pgvector/program/usr/lib/postgresql/18/lib:/danaco-nexus/danaco-programs/serwery/postgis/program/usr/lib/postgresql/18/lib'
 EOF
 ```
 

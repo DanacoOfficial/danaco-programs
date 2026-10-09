@@ -1,5 +1,5 @@
 #!/bin/sh
 # vivliostyle: sklad ksiazek i ksiag znaku z HTML/Markdown do PDF (CSS Paged Media), PDF/X do drukarni (press-ready).
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-export CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
-exec /danaco/programy/dokumenty/vivliostyle/program/node_modules/.bin/vivliostyle "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}" PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
+exec /danaco-nexus/danaco-programs/dokumenty/vivliostyle/program/node_modules/.bin/vivliostyle "$@"

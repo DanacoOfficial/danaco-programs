@@ -48,8 +48,8 @@ audiowaveform --version
 # AudioWaveform v1.10.3
 ```
 
-Polecenie `audiowaveform` jest w `PATH` przez `/danaco/programy/bin/audiowaveform` — skrypt
-wskazujący na faktyczny plik binarny w `/danaco/programy/dzwiek/audiowaveform/program/audiowaveform`
+Polecenie `audiowaveform` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/audiowaveform` — skrypt
+wskazujący na faktyczny plik binarny w `/danaco-nexus/danaco-programs/dzwiek/audiowaveform/program/audiowaveform`
 (zbudowany lokalnie ze źródeł BBC, bo gotowej paczki dla obecnej wersji systemu nie było; zależności
 apt: `libmad0-dev`, `libid3tag0-dev`, `libsndfile1-dev`, `libgd-dev`, biblioteki Boost
 filesystem/program-options/regex — to informacja kontekstowa, agent nie musi nic z tym robić, bo
@@ -63,7 +63,7 @@ jednym z najprostszych narzędzi na serwerze pod względem warunków pracy w pia
 
 Agent Nexusa uruchamia programy przez `run_program` w piaskownicy zadania: widzi katalog roboczy
 zadania (bieżący, do zapisu — plik dźwiękowy klienta i wynikowy PNG/JSON/DAT będą właśnie tam),
-`/danaco/programy`, `/usr` i `/etc` (tylko do odczytu) oraz własny `/tmp`. Sieć jest dostępna
+`/danaco-nexus/danaco-programs`, `/usr` i `/etc` (tylko do odczytu) oraz własny `/tmp`. Sieć jest dostępna
 wyłącznie przez pośrednika `127.0.0.1:3128` na portach 80/443 — **`audiowaveform` tego nie potrzebuje
 w ogóle**, więc ograniczenie sieciowe piaskownicy nie ma tu żadnego znaczenia praktycznego. Program
 pracuje bez okna (nie ma GUI, `xvfb-run` jest zbędny), wyłącznie na CPU, i kończy działanie od razu po

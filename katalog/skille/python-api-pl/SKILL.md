@@ -52,7 +52,7 @@ polecenie pokrywa tylko jeden.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `python-api-pl`, plik `/danaco/programy/bin/python-api-pl` |
+| Polecenie | `python-api-pl`, plik `/danaco-nexus/danaco-programs/bin/python-api-pl` |
 | Środowisko | `api-pl` (wspólne, tylko do odczytu) |
 | Dział | danaco |
 | Wywołanie | `python-api-pl skrypt.py` albo `python-api-pl -c "..."` |
@@ -62,7 +62,7 @@ polecenie pokrywa tylko jeden.
 
 Środowisko jest wspólne i zamknięte do zapisu. Dodatkowe pakiety instaluj w środowisku projektu
 (`uv`), nie w tym. Wyniki, klucze i pliki tymczasowe trzymaj w katalogu projektu albo w `$TMPDIR`.
-Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
+Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -361,7 +361,7 @@ przepisów), kolejność zapytań i obsługa środowisk: `references/kontrahent-
 4. Klucze nie występują w kodzie, w logach ani w wynikach.
 5. Integracja przetestowana na środowisku testowym usługi, z danymi poprawnymi i błędnymi.
 6. W raporcie jest informacja, które środowisko (testowe, produkcyjne) zostało użyte.
-7. Nic nie zapisano w `~`, w `/danaco/programy` ani we wspólnym środowisku `api-pl`.
+7. Nic nie zapisano w `~`, w `/danaco-nexus/danaco-programs` ani we wspólnym środowisku `api-pl`.
 
 ## 15. Scenariusze zleceń
 

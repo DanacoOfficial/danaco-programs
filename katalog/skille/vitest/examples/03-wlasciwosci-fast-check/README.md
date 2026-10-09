@@ -6,7 +6,7 @@ i zabezpieczyć wersję poprawną testem własności.
 
 **Polecenia (sprawdzone 01.10.2026; fast-check 4.10.2).**
 ```bash
-S=/danaco/programy/katalog/skille/vitest
+S=/danaco-nexus/danaco-programs/katalog/skille/vitest
 W=$TMPDIR/vt03 && mkdir -p $W && cp -a $S/examples/03-wlasciwosci-fast-check/. $W/
 $S/scripts/przygotuj-projekt.sh $W >/dev/null && (cd $W && pnpm add -D fast-check)
 cd $W && pnpm exec vitest run -t naiwnie --reporter=verbose

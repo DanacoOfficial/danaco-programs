@@ -31,9 +31,9 @@ gotowych utworów (DAW), gdy wystarczy jeden ton (`sox -n wynik.wav synth 1 sine
 
 | Element | Ścieżka / wartość |
 |---|---|
-| Serwer syntezy | `scsynth` → `/danaco/programy/bin/scsynth` (pakiet systemu), `scsynth -v` → `scsynth 3.13.0` |
+| Serwer syntezy | `scsynth` → `/danaco-nexus/danaco-programs/bin/scsynth` (pakiet systemu), `scsynth -v` → `scsynth 3.13.0` |
 | Wtyczki UGen | `/usr/lib/SuperCollider/plugins/*.so` – Osc, Filter, Noise, Delay, Reverb, Pan, LF, Trigger, Grain, FFT/PV, Chaos, Demand, DiskIO, PhysicalModeling, ML (analiza) i inne |
-| Biblioteka skilla | `/danaco/programy/katalog/skille/scsynth/references/scsyndef.py` (SynthDef + Partytura) |
+| Biblioteka skilla | `/danaco-nexus/danaco-programs/katalog/skille/scsynth/references/scsyndef.py` (SynthDef + Partytura) |
 | Pierwszy przykład (bajty ręcznie) | `references/partytura-nrt.py` – sinus, trzy nuty |
 | Brak | `sclang`, `scide`, Quarks – definicje powstają w Pythonie |
 
@@ -83,7 +83,7 @@ API biblioteki (`from scsyndef import *`):
 Na początku każdego skryptu:
 
 ```python
-import sys; sys.path.insert(0, "/danaco/programy/katalog/skille/scsynth/references")
+import sys; sys.path.insert(0, "/danaco-nexus/danaco-programs/katalog/skille/scsynth/references")
 from scsyndef import *
 ```
 
@@ -97,7 +97,7 @@ sox wynik.wav -n stats 2>&1 | grep -E 'Pk lev|RMS lev'       # brak ciszy i prze
 ### Przepis 1. Gotowe demo biblioteki – akord piłokształtny z filtrem i panoramą
 
 ```bash
-python3 /danaco/programy/katalog/skille/scsynth/references/scsyndef.py demo.osc
+python3 /danaco-nexus/danaco-programs/katalog/skille/scsynth/references/scsyndef.py demo.osc
 scsynth -D 0 -N demo.osc _ demo.wav 48000 WAV int16 -o 2
 ```
 
@@ -256,7 +256,7 @@ wielu długich echach zwiększ `-m 65536`.
 
 ```python
 # zestaw.py – komplet dźwięków interfejsu: każdy dźwięk to osobna partytura i osobny plik
-import sys, subprocess; sys.path.insert(0, "/danaco/programy/katalog/skille/scsynth/references")
+import sys, subprocess; sys.path.insert(0, "/danaco-nexus/danaco-programs/katalog/skille/scsynth/references")
 from scsyndef import *
 with SynthDef("ton", freq=880.0, amp=0.3, zanik=0.3) as sd:
     x = (SinOsc(sd.freq) + SinOsc(sd.freq * 2.01) * 0.3) * EnvGen(perc(0.003, 1.0), time_scale=sd.zanik, done=2) * sd.amp

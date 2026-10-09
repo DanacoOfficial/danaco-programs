@@ -11,7 +11,7 @@ Przetestować bez przeglądarki i bez czekania prawdziwego czasu.
 
 **Polecenia (sprawdzone 01.10.2026).**
 ```bash
-S=/danaco/programy/katalog/skille/vitest
+S=/danaco-nexus/danaco-programs/katalog/skille/vitest
 W=$TMPDIR/vt02 && mkdir -p $W && cp -a $S/examples/02-komponent-dom/. $W/
 $S/scripts/przygotuj-projekt.sh $W --dom             # + happy-dom, testing-library: 0,6 s
 $S/scripts/bramka-vitest.sh $W

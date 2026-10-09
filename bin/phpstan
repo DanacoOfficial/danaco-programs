@@ -1,3 +1,3 @@
 #!/bin/sh
 # PHPStan 2.2: statyczna analiza kodu PHP (phar).
-exec php /danaco/programy/kod/phpstan/program/phpstan.phar "$@"
+exec php /danaco-nexus/danaco-programs/kod/phpstan/program/phpstan.phar "$@"

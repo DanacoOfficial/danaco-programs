@@ -23,8 +23,8 @@ przykładowymi `props`, licencją i zrzutami ekranu.
 
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
-| Danaco Web Kit | `/danaco/programy/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco/programy/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek, każdy z licencją |
+| Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek, każdy z licencją |
 
 Cechy sekcji Kitu: nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po polsku,
 działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -51,12 +51,12 @@ gotowy komponent już istnieje. Pisanie duplikatu marnuje czas i rozbija spójno
 | Element | Wartość |
 |---|---|
 | polecenie | `danaco-web-katalog` |
-| ścieżka | `/danaco/programy/bin/danaco-web-katalog` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/danaco-web-katalog` |
 | dziedzina w rejestrze | danaco |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | test działania | `danaco-web-katalog statystyki` |
-| Kit | `/danaco/programy/zasoby/web/kit` (tylko do odczytu) |
-| kolekcja | `/danaco/programy/zasoby/web/kolekcja` (tylko do odczytu) |
+| Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` (tylko do odczytu) |
+| kolekcja | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` (tylko do odczytu) |
 | powiązane programy | `bloki-ui`, `danaco-zasoby`, `shadcn`, `motyw-shadcn` |
 
 Gdzie działa:

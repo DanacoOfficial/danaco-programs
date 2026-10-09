@@ -72,7 +72,7 @@ albo adnotacji `@Nullable`.
 - Nie analizuj jaru zbudowanego z `kotlinc -include-runtime`: wynik zawiera około 3900 zgłoszeń z wnętrza
   biblioteki standardowej (sprawdzone 28.09.2026).
 - Kompiluj do katalogu (`kotlinc Plik.kt -d klasy-kt`) i podaj bibliotekę standardową przez
-  `-auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`.
+  `-auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`.
 
 ---
 

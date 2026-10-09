@@ -2,7 +2,7 @@
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `py-spy … --pid`: Permission Denied | ptrace_scope=1 | `py-spy record -- python …` (rodzic) albo `sudo /danaco/programy/bin/py-spy` |
+| `py-spy … --pid`: Permission Denied | ptrace_scope=1 | `py-spy record -- python …` (rodzic) albo `sudo /danaco-nexus/danaco-programs/bin/py-spy` |
 | profil prawie pusty (kilkadziesiąt próbek) | program działa < 0,5 s | większe N / pętla powtórzeń, `-r 200` |
 | `scalene skrypt.py` – błąd argumentów | wersja 2.x wymaga podkomendy | `scalene run …`, `scalene view …` |
 | tabela scalene pełna `[1;34m` | kody kolorów w pliku/potoku | `sed -E 's/\x1b\[[0-9;]*m//g'` (skrypt robi to sam) |

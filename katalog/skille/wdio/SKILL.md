@@ -26,10 +26,10 @@ WebKitWebDriver, Appium) protokołem WebDriver. Ma dwie warstwy:
 
 | Element | Stan |
 |---|---|
-| `wdio --version` | `9.32.0` (nakładka `/danaco/programy/bin/wdio`) |
-| Środowisko | `/danaco/programy/web/webdriverio/srodowisko/node_modules`: `@wdio/cli`, `webdriverio`, **od 02.10.2026 także** `@wdio/local-runner`, `@wdio/mocha-framework`, `@wdio/spec-reporter` (wcześniej `wdio run` kończył się `Couldn't find plugin "local" runner`) |
-| Sterownik | `/danaco/programy/web/webdriverio/program/chromedriver` — `ChromeDriver 153.0.8010.36` |
-| Przeglądarka | `readlink -f /danaco/programy/bin/chrome` → Chrome for Testing 153.0.8010.36 (wersja główna musi się zgadzać ze sterownikiem) |
+| `wdio --version` | `9.32.0` (nakładka `/danaco-nexus/danaco-programs/bin/wdio`) |
+| Środowisko | `/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules`: `@wdio/cli`, `webdriverio`, **od 02.10.2026 także** `@wdio/local-runner`, `@wdio/mocha-framework`, `@wdio/spec-reporter` (wcześniej `wdio run` kończył się `Couldn't find plugin "local" runner`) |
+| Sterownik | `/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver` — `ChromeDriver 153.0.8010.36` |
+| Przeglądarka | `readlink -f /danaco-nexus/danaco-programs/bin/chrome` → Chrome for Testing 153.0.8010.36 (wersja główna musi się zgadzać ze sterownikiem) |
 | Konta | `wdio run` sprawdzony na kontach admin i agent |
 
 Zawsze `env -u DISPLAY` (nie używaj współdzielonego ekranu) i flagi Chrome
@@ -57,7 +57,7 @@ Zawsze `env -u DISPLAY` (nie używaj współdzielonego ekranu) i flagi Chrome
 ```js
 // wdio.conf.mjs
 import { execSync } from 'node:child_process';
-const CHROME = execSync('readlink -f /danaco/programy/bin/chrome').toString().trim();
+const CHROME = execSync('readlink -f /danaco-nexus/danaco-programs/bin/chrome').toString().trim();
 export const config = {
   runner: 'local',
   autoXvfb: false,                       // bez tego przy braku DISPLAY worker pada: write EINVAL
@@ -66,7 +66,7 @@ export const config = {
   capabilities: [{
     browserName: 'chrome',
     'goog:chromeOptions': { binary: CHROME, args: ['--headless=new', '--no-sandbox', '--window-size=1280,900'] },
-    'wdio:chromedriverOptions': { binary: '/danaco/programy/web/webdriverio/program/chromedriver' },
+    'wdio:chromedriverOptions': { binary: '/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver' },
   }],
   baseUrl: 'http://127.0.0.1:17010',
   logLevel: 'warn',
@@ -89,7 +89,7 @@ choć jeden test zawiódł; 0 — wszystkie przeszły).
 - **Import `@wdio/globals` w plikach `.mjs`** wymaga `node_modules` w projekcie — ESM nie czyta
   `NODE_PATH` (`ERR_MODULE_NOT_FOUND: Cannot find package '@wdio/globals'`). Dwie drogi
   (obie sprawdzone): pomiń import (runner wstrzykuje `browser`, `$`, `$$`, `expect` jako
-  zmienne globalne) albo `ln -s /danaco/programy/web/webdriverio/srodowisko/node_modules node_modules`.
+  zmienne globalne) albo `ln -s /danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules node_modules`.
 - Chromedriver zawsze jawnie (`wdio:chromedriverOptions.binary`) — bez tego wdio próbuje pobrać
   sterownik z sieci i dopasować wersję sam.
 
@@ -162,11 +162,11 @@ obejście, z zapisem w raporcie, który test się powtórzył — ukrywa prawdzi
 
 ```js
 const { remote } = require('webdriverio');
-const CHROME = require('child_process').execSync('readlink -f /danaco/programy/bin/chrome').toString().trim();
+const CHROME = require('child_process').execSync('readlink -f /danaco-nexus/danaco-programs/bin/chrome').toString().trim();
 (async () => {
   const browser = await remote({ logLevel: 'warn', capabilities: { browserName: 'chrome',
     'goog:chromeOptions': { binary: CHROME, args: ['--headless=new', '--no-sandbox'] },
-    'wdio:chromedriverOptions': { binary: '/danaco/programy/web/webdriverio/program/chromedriver' } } });
+    'wdio:chromedriverOptions': { binary: '/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver' } } });
   try {
     await browser.url('http://127.0.0.1:17010/formularz.html');
     await browser.$('#email').setValue('jan@example.com');
@@ -177,7 +177,7 @@ const CHROME = require('child_process').execSync('readlink -f /danaco/programy/b
 })();
 ```
 
-Uruchomienie: `env -u DISPLAY NODE_PATH=/danaco/programy/web/webdriverio/srodowisko/node_modules node skrypt.js`
+Uruchomienie: `env -u DISPLAY NODE_PATH=/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules node skrypt.js`
 (CommonJS `require` czyta `NODE_PATH`). Sprawdzony skrypt z `proby/test-remote-B.js`:
 tytuł strony, klik, odczyt „Zapisano”, zamknięcie sesji — 0,6 s.
 

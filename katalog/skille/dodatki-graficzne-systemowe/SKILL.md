@@ -1,6 +1,6 @@
 ---
 name: dodatki-graficzne-systemowe
-description: "Cztery programy graficzne instalowane systemowo (poza `/danaco/programy`), każdy do odrębnej, wąskiej funkcji — metadane Exif/IPTC/XMP zdjęć (`exiv2`), sklejanie panoram z serii zdjęć (`hugin_executor` z `pto_gen`/`cpfind`/`autooptimiser`), render animacji wektorowej 2D ze scen Synfig (`synfig`) i eksport projektów rysowanych poklatkowo Pencil2D (`pencil2d`). Sięgaj po ten skill przy: „ustaw prawa autorskie na serii zdjęć\", „usuń GPS przed publikacją\", „sklej panoramę z kilku zdjęć wnętrza\", „wyrenderuj animowaną scenę Synfig do GIF/wideo\", „eksportuj projekt Pencil2D do MP4\"."
+description: "Cztery programy graficzne instalowane systemowo (poza `/danaco-nexus/danaco-programs`), każdy do odrębnej, wąskiej funkcji — metadane Exif/IPTC/XMP zdjęć (`exiv2`), sklejanie panoram z serii zdjęć (`hugin_executor` z `pto_gen`/`cpfind`/`autooptimiser`), render animacji wektorowej 2D ze scen Synfig (`synfig`) i eksport projektów rysowanych poklatkowo Pencil2D (`pencil2d`). Sięgaj po ten skill przy: „ustaw prawa autorskie na serii zdjęć\", „usuń GPS przed publikacją\", „sklej panoramę z kilku zdjęć wnętrza\", „wyrenderuj animowaną scenę Synfig do GIF/wideo\", „eksportuj projekt Pencil2D do MP4\"."
 license: exiv2 — GNU GPLv2. hugin_executor (Hugin) — GNU GPLv2, z enblend/enfuse GNU GPLv2. synfig — GNU GPLv3. pencil2d — GNU GPLv2. Wszystkie wolne, ale kopyleft (patrz sekcja 9 co do konsekwencji przy dystrybucji zmodyfikowanego kodu — nie dotyczy zwykłego używania na serwerze).
 ---
 
@@ -33,7 +33,7 @@ funkcji. Połączone w paczkę, bo żaden osobno nie wymaga własnego skilla.
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-exiv2 --version           # exiv2 0.28.8   (/danaco/programy/bin/exiv2)
+exiv2 --version           # exiv2 0.28.8   (/danaco-nexus/danaco-programs/bin/exiv2)
 synfig --version          # synfig 1.5.3   (/usr/bin/synfig)
 QT_QPA_PLATFORM=offscreen pencil2d --version   # Pencil2D 0.0.0.0 (puste metadane wersji, program 0.7.0)
 cpfind --version 2>&1 | head -1   # Hugin's cpfind 2025.0.1

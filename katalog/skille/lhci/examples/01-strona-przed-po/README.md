@@ -7,7 +7,7 @@ i baner wstawiany nad treścią. Ocenić, naprawić (`po/`) i udokumentować zys
 
 **Polecenia (sprawdzone 02.10.2026; lhci 0.15.1 z Lighthouse 12.6.1).**
 ```bash
-L=/danaco/programy/katalog/skille/lhci; E=$L/examples/01-strona-przed-po
+L=/danaco-nexus/danaco-programs/katalog/skille/lhci; E=$L/examples/01-strona-przed-po
 $E/przygotuj.sh        # obrazy (losowa „plazma”, rozmiary różnią się o kilka %): przed/hero.jpg ~800 KB; po/ jpg+webp 600/1200
 $L/scripts/bramka-lhci.sh --dist $E/przed --wyniki przed          # 3 przebiegi, mobile, ~40 s
 $L/scripts/bramka-lhci.sh --dist $E/po --wyniki po

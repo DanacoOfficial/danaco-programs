@@ -5,7 +5,7 @@
   "plik": "assets/konfiguracja-klienta.json",
   "mcpServers": {
     "kalkulator-vat": {
-      "command": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python",
+      "command": "/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python",
       "args": ["/sciezka/do/projektu/serwer-mcp.py"]
     }
   },

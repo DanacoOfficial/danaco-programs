@@ -47,7 +47,7 @@ NIE
 == 10. czy rmarkdown dostepny i czy widzi pandoc ==
 rmarkdown: NIE
                                                 pandoc 
-"/danaco/programy/dokumenty/pandoc/program/bin/pandoc" 
+"/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc" 
 == 11. repozytoria CRAN skonfigurowane ==
 $repos
                          CRAN 

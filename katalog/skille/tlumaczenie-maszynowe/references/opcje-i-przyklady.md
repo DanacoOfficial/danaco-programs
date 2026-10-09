@@ -8,7 +8,7 @@ operacja natychmiastowa, nie wymaga `flock`):
 ```
 python3 -c "
 import json
-d = json.load(open('/danaco/programy/modele/dokumenty/madlad400-3b-mt-ct2-int8/shared_vocabulary.json'))
+d = json.load(open('/danaco-nexus/danaco-programs/modele/dokumenty/madlad400-3b-mt-ct2-int8/shared_vocabulary.json'))
 tokens = d if isinstance(d, list) else list(d.keys())
 langs = sorted(set(t[2:-1] for t in tokens if t.startswith('<2') and t.endswith('>')))
 print(KOD in langs)   # KOD = kod jezyka ISO 639-1/639-3 do sprawdzenia
@@ -75,7 +75,7 @@ Użycie: `python3 wykryj_duplikacje.py wynik-madlad.txt`.
 
 ## translateLocally / Bergamot — format modeli i warianty kwantyzacji
 
-Katalog modelu (`/danaco/programy/modele/dokumenty/bergamot/translateLocally/enpl.student.tiny11...`)
+Katalog modelu (`/danaco-nexus/danaco-programs/modele/dokumenty/bergamot/translateLocally/enpl.student.tiny11...`)
 zawiera m.in.:
 
 | Plik | Znaczenie |

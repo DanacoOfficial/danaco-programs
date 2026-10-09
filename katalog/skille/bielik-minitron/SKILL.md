@@ -45,13 +45,13 @@ Pełna tabela wyboru i wyniki prób: `references/zastosowania-i-lancuchy.md`.
 
 ## Instalacja i ścieżki na serwerze
 
-- Polecenie: `bielik-minitron` w `/danaco/programy/bin/bielik-minitron` (skrypt `sh`, jest w PATH).
-- Model: `/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf`.
-- Silnik: `/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion`
+- Polecenie: `bielik-minitron` w `/danaco-nexus/danaco-programs/bin/bielik-minitron` (skrypt `sh`, jest w PATH).
+- Model: `/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf`.
+- Silnik: `/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion`
   (`0.5.0-dev`, build 1, commit 308883b).
 - Nakładka nie ma `--version`. Polecenie `bielik-minitron --help` wypisuje ściągawkę natychmiast, bez
   ładowania modelu.
-- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco/programy` jest tylko
+- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco-nexus/danaco-programs` jest tylko
   do odczytu.
 
 ## Zasady uruchamiania

@@ -1,6 +1,6 @@
 ---
 name: oiiotool
-description: "OpenImageIO 2.5.19 i OpenColorIO 2.5.1 na serwerze Danaco — oiiotool (obróbka obrazów HDR/EXR i zwykłych z wiersza poleceń: informacje i statystyki pikseli, konwersje formatów i głębi bitowej, przestrzenie barw i widoki wyświetlania ACES 2.0 z mapowaniem tonów, skalowanie z filtrami, kadrowanie, kanały, napisy, porównanie obrazów z progami), maketx (tekstury kafelkowe z mipmapami dla rendererów) i ociocheck (kontrola konfiguracji OCIO, także studyjnej ACES z /danaco/programy/zasoby/grafika/ocio). Użyj, gdy pada „przekonwertuj render EXR do PNG”, „HDR do sRGB bez przepaleń”, „ACES”, „tekstura .tx do Blendera/Arnolda”, „statystyki/NaN w renderze”, „porównaj dwa rendery”, „zmiana przestrzeni barw”. Zwykłe zdjęcia na stronę — sharp/vips; korekta zdjęć RAW — darktable; render — blender/pbrt."
+description: "OpenImageIO 2.5.19 i OpenColorIO 2.5.1 na serwerze Danaco — oiiotool (obróbka obrazów HDR/EXR i zwykłych z wiersza poleceń: informacje i statystyki pikseli, konwersje formatów i głębi bitowej, przestrzenie barw i widoki wyświetlania ACES 2.0 z mapowaniem tonów, skalowanie z filtrami, kadrowanie, kanały, napisy, porównanie obrazów z progami), maketx (tekstury kafelkowe z mipmapami dla rendererów) i ociocheck (kontrola konfiguracji OCIO, także studyjnej ACES z /danaco-nexus/danaco-programs/zasoby/grafika/ocio). Użyj, gdy pada „przekonwertuj render EXR do PNG”, „HDR do sRGB bez przepaleń”, „ACES”, „tekstura .tx do Blendera/Arnolda”, „statystyki/NaN w renderze”, „porównaj dwa rendery”, „zmiana przestrzeni barw”. Zwykłe zdjęcia na stronę — sharp/vips; korekta zdjęć RAW — darktable; render — blender/pbrt."
 license: "OpenImageIO — Apache-2.0; OpenColorIO — BSD-3-Clause; konfiguracja ACES — Academy (licencja otwarta); użycie komercyjne dozwolone."
 ---
 
@@ -16,7 +16,7 @@ wyświetlania z mapowaniem tonów (ACES 2.0).
 
 Na serwerze: **OIIO 2.5.19.1**, **OCIO 2.5.1** z wbudowaną konfiguracją `ocio://default` (ACES 2.0, m.in.
 widok „ACES 2.0 - SDR 100 nits (Rec.709)” dla wyświetlacza sRGB), a w zasobach pełna konfiguracja studyjna
-`/danaco/programy/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio`.
+`/danaco-nexus/danaco-programs/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio`.
 
 Zmierzone (01.10.2026): wygenerowanie EXR 1920×1080 half — 0,12 s; skalowanie lanczos3 do 960×540 — 0,14 s;
 `maketx` z mipmapami — 0,43 s (wiele rdzeni).
@@ -42,9 +42,9 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Polecenia | `/danaco/programy/bin/oiiotool`, `maketx`, `iinfo`, `ociocheck` (też `iconvert`, `idiff`, jeśli w pakiecie) |
+| Polecenia | `/danaco-nexus/danaco-programs/bin/oiiotool`, `maketx`, `iinfo`, `ociocheck` (też `iconvert`, `idiff`, jeśli w pakiecie) |
 | Konfiguracja OCIO wbudowana | `ocio://default` (używana, gdy brak `$OCIO`) |
-| Konfiguracja studyjna ACES 2.0 | `/danaco/programy/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio` |
+| Konfiguracja studyjna ACES 2.0 | `/danaco-nexus/danaco-programs/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio` |
 | Kroje do `--text` | `/usr/share/fonts/truetype/dejavu/DejaVuSans*.ttf` (ścieżka do pliku!) |
 
 Formaty (z `oiiotool --help`): odczyt bmp, cineon, dds, dicom, dpx, ffmpeg (klatki wideo), fits, gif, hdr,
@@ -111,7 +111,7 @@ Video (colorimetric), Raw), „Display P3 - Display”, „Display P3 HDR - Disp
 Konfiguracja studyjna (więcej przestrzeni, kamer i widoków):
 
 ```bash
-C=/danaco/programy/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio
+C=/danaco-nexus/danaco-programs/zasoby/grafika/ocio/studio-config-all-views-v4.0.0_aces-v2.0_ocio-v2.5.ocio
 oiiotool --colorconfig $C render.exr --iscolorspace ACEScg \
   --ociodisplay "sRGB - Display" "ACES 2.0 - SDR 100 nits (Rec.709)" -d uint8 -o podglad.png   # sprawdzone
 OCIO=$C ociocheck | head        # Default Display: sRGB - Display, Default View: ACES 2.0 - SDR 100 nits (Rec.709)

@@ -35,7 +35,7 @@ konfiguracji, katalogiem danych i portami, na czas pracy, i zatrzymujesz po niej
 
 ```yaml
 storage:
-  storage_path: /danaco/projekty/wiedza/qdrant/przechowywanie
+  storage_path: /danaco-nexus/danaco-projects/wiedza/qdrant/przechowywanie
 service:
   http_port: 25353
   grpc_port: 25354
@@ -43,7 +43,7 @@ service:
 log_level: WARN
 ```
 
-Uruchomienie z rejestru programów: `qdrant --config-path /danaco/projekty/wiedza/qdrant.yaml --disable-telemetry`.
+Uruchomienie z rejestru programów: `qdrant --config-path /danaco-nexus/danaco-projects/wiedza/qdrant.yaml --disable-telemetry`.
 
 Bez `--config-path` Qdrant szuka `config/config.yaml` i zapisuje dane w `./storage` oraz `./snapshots`
 bieżącego katalogu, a nasłuchuje na domyślnych portach. Zawsze podawaj własny config albo zmienne

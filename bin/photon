@@ -1,3 +1,3 @@
 #!/bin/sh
 # Photon 1.3: geokoder OSM (serwer HTTP).
-exec /danaco/programy/kod/java/jdk-21/bin/java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar /danaco/programy/serwery/photon/program/photon-1.3.0.jar "$@"
+exec /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar /danaco-nexus/danaco-programs/serwery/photon/program/photon-1.3.0.jar "$@"

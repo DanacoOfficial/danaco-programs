@@ -54,7 +54,7 @@ Dwa narzędzia transferu plików o różnym zasięgu, połączone w jedną paczk
 rclone version | head -1   # rclone v1.75.1
 lftp --version | head -1   # LFTP | Wersja 4.9.3
 ```
-`/danaco/programy/bin/rclone`, `/danaco/programy/bin/lftp` — w PATH.
+`/danaco-nexus/danaco-programs/bin/rclone`, `/danaco-nexus/danaco-programs/bin/lftp` — w PATH.
 
 **Sesja konta (admin, agent) na danaco-nexus** ma zwykłą sieć: SFTP do serwerów Danaco i FTP działają
 wprost (przepis 13). **Warunki piaskownicy `run_program` — kluczowe ograniczenie sieciowe:** pośrednik `127.0.0.1:3128`
@@ -330,7 +330,7 @@ komercyjnej) nie podlega ograniczeniom GPL dotyczącym dystrybucji zmodyfikowane
 
 ## Polecenie aria2c – pobieranie wieloma połączeniami
 
-`aria2c` (aria2 1.37, `/danaco/programy/bin/aria2c`) pobiera pliki z HTTP/HTTPS, FTP, BitTorrent i Metalink, dzieląc plik na kilka połączeń i wznawiając przerwane pobieranie. Komunikaty są po polsku. Nie obsługuje adresów `file://` (błąd „Nierozpoznane URI lub nieobsługiwany protokół”).
+`aria2c` (aria2 1.37, `/danaco-nexus/danaco-programs/bin/aria2c`) pobiera pliki z HTTP/HTTPS, FTP, BitTorrent i Metalink, dzieląc plik na kilka połączeń i wznawiając przerwane pobieranie. Komunikaty są po polsku. Nie obsługuje adresów `file://` (błąd „Nierozpoznane URI lub nieobsługiwany protokół”).
 
 | Opcja | Znaczenie |
 |---|---|

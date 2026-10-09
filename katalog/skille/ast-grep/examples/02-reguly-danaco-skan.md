@@ -1,7 +1,7 @@
 # Przykład 2: zestaw reguł Danaco – testy, skan repozytorium wielojęzycznego, naprawy
 
 ```bash
-cd projekt && cp -r /danaco/programy/katalog/skille/ast-grep/scripts/reguly-danaco .ast-grep
+cd projekt && cp -r /danaco-nexus/danaco-programs/katalog/skille/ast-grep/scripts/reguly-danaco .ast-grep
 ast-grep test -c .ast-grep/sgconfig.yml                  # test result: ok. 10 passed; 0 failed
 ast-grep scan -c .ast-grep/sgconfig.yml --report-style short .
 ```

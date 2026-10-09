@@ -27,7 +27,7 @@ cargo audit --version; cargo llvm-cov --version; cargo fuzz --version; cargo bin
 # cargo-audit-audit 0.22.2 · cargo-llvm-cov 0.9.1 · cargo-fuzz 0.13.2 · 1.24.0
 ```
 
-- `CARGO_HOME` jest od 02.10.2026 na koncie: `/danaco/cache/konta/<konto>/cargo` (programy tylko do odczytu;
+- `CARGO_HOME` jest od 02.10.2026 na koncie: `/danaco-nexus/danaco-cache/konta/<konto>/cargo` (programy tylko do odczytu;
   ustawia środowisko kont i pomocnik nakładek `bin/.zapis-konta.sh`). Baza RustSec trafia do
   `$CARGO_HOME/advisory-db` konta — pierwsze `cargo audit`/`cargo deny` ją pobiera; `--db` nie jest potrzebne.
 - Wywołanie zawsze `cargo <nazwa>` (spacja); `cargo-binstall` podaje wersję przez `-V`
@@ -35,7 +35,7 @@ cargo audit --version; cargo llvm-cov --version; cargo fuzz --version; cargo bin
 - Wyniki budowy (`target/`) w katalogu projektu albo `CARGO_TARGET_DIR=$TMPDIR/…` — fuzzing
   dokłada 133 MB `fuzz/target` na mały projekt; sprzątaj.
 - Fuzzing to ciężki proces: `nice -n 19 ionice -c3 timeout …`, jeden naraz.
-- cargo-fuzz potrzebuje funkcji nightly; nakładka `/danaco/programy/bin/cargo-fuzz` sama ustawia
+- cargo-fuzz potrzebuje funkcji nightly; nakładka `/danaco-nexus/danaco-programs/bin/cargo-fuzz` sama ustawia
   `RUSTC_BOOTSTRAP=1`, więc działa na stable bez przełączania toolchainu (sprawdzone 01.10.2026).
 
 ## 3. cargo audit — podatności w Cargo.lock
@@ -188,7 +188,7 @@ cargo binstall --no-confirm --disable-telemetry --install-path "$TMPDIR/narzedzi
 ```
 
 Najpierw sprawdź katalog serwera — `cargo-nextest`, `cargo-mutants`, `cargo-deny`,
-`cargo-machete`, `cargo-flamegraph`, `cargo-zigbuild` i inne już są w `/danaco/programy/bin`.
+`cargo-machete`, `cargo-flamegraph`, `cargo-zigbuild` i inne już są w `/danaco-nexus/danaco-programs/bin`.
 binstall służy do odtworzenia narzędzi w CI klienta albo do jednorazowej próby w `$TMPDIR`;
 trwała instalacja na serwerze to wpis do katalogu programów przez właściciela, nie `~/.cargo/bin`.
 W CI przypinaj wersję (`cargo binstall cargo-nextest@0.9.146`).
@@ -215,7 +215,7 @@ regresyjnymi).
 |---|---|---|
 | audyt pokazuje paczkę, której już nie ma w `Cargo.toml` | nieodświeżony `Cargo.lock` | `cargo generate-lockfile` / `cargo update` |
 | audyt kod 0 mimo ostrzeżeń `unmaintained` | ostrzeżenia nie blokują | `-D warnings` |
-| `the option Z is only accepted on the nightly compiler` | `cargo-fuzz` spoza nakładki serwera | `RUSTC_BOOTSTRAP=1` albo nakładka z `/danaco/programy/bin` |
+| `the option Z is only accepted on the nightly compiler` | `cargo-fuzz` spoza nakładki serwera | `RUSTC_BOOTSTRAP=1` albo nakładka z `/danaco-nexus/danaco-programs/bin` |
 | pokrycie linii 100 %, a gałąź nieprzetestowana | kilka gałęzi w jednej linii | progi na regionach |
 | cel fuzzingu „znajduje” własny `unwrap` | cel panikuje na odrzuceniu | `let _ =`, obsługa `Err` w celu |
 | `cargo binstall --version` → błąd | flaga oznacza wersję pakietu | `cargo binstall -V` |

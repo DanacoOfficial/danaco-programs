@@ -5,13 +5,13 @@ description: "Środowisko Pythona do produkcji i analizy dźwięku (python-dzwie
 
 # python-dzwiek — produkcja i analiza dźwięku w Pythonie
 
-Środowisko `/danaco/programy/dzwiek/python-dzwiek/srodowisko` (Python 3.12) z bibliotekami do pomiaru,
+Środowisko `/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko` (Python 3.12) z bibliotekami do pomiaru,
 masteringu, analizy muzycznej, separacji źródeł i oceny jakości nagrań. Polecenie `python-dzwiek`
 (nakładka `exec` na interpreter środowiska) uruchamia skrypty: `python-dzwiek skrypt.py`.
 Gotowe, sprawdzone skrypty leżą w `references/` tego skilla.
 
 Wszystkie liczby w tym skillu sprawdzono 01.10.2026 na danaco-nexus (CPU, bez GPU) na utworach
-z `/danaco/programy/zasoby/media/muzyka/incompetech-kevin-macleod` (Cloud Dancer, Feather Waltz)
+z `/danaco-nexus/danaco-programs/zasoby/media/muzyka/incompetech-kevin-macleod` (Cloud Dancer, Feather Waltz)
 i zdaniu z Pipera (`pl_PL-gosia-medium`).
 
 ## 1. Co odróżnia dobre nagranie od przeciętnego
@@ -62,15 +62,15 @@ i pozwól platformie ściszyć resztę, zamiast miażdżyć ją limiterem.
 
 | Element | Wartość (sprawdzone 01.10.2026) |
 |---|---|
-| Polecenie | `python-dzwiek` → `exec /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python "$@"` |
+| Polecenie | `python-dzwiek` → `exec /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python "$@"` |
 | Pomiar i mastering | `pyloudnorm` 0.2.0, `pedalboard` 0.9.25, `matchering` 2.0.6, `soundfile` 0.14, `scipy` 1.18, `soxr`, `samplerate` |
 | Analiza muzyczna | `librosa` 1.0.0, `essentia` 2.1b6, `beat-this` 1.1.0, `music21` 10.5, `mido` 1.3.3, `pretty_midi` 0.2.11, `symusic`, `miditok` |
 | Separacja, odszumianie | `audio-separator` 0.47.0 (CLI `…/srodowisko/bin/audio-separator`), `noisereduce` 3.0.3 |
-| Ocena jakości | `audiobox_aesthetics` 0.0.4 (CLI `audio-aes`), model `/danaco/programy/modele/ocena/audiobox-aesthetics/checkpoint.pt` |
+| Ocena jakości | `audiobox_aesthetics` 0.0.4 (CLI `audio-aes`), model `/danaco-nexus/danaco-programs/modele/ocena/audiobox-aesthetics/checkpoint.pt` |
 | Inne | `dawdreamer` 0.9.0, `audioseal` (znak wodny), `c2pa-python` (poświadczenia pochodzenia), `pyacoustid`, `pysubs2`, `mutagen` |
 | torch | 2.14.0+cpu; `torchaudio.load` **nie działa** (wymaga brakującego `torchcodec`) — pliki czytaj `soundfile` |
-| Model separacji | `/danaco/programy/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt` (913 MB, wokal Kimberley Jensen, MIT) |
-| Punkt kontrolny beat_this | `/danaco/cache/torch/hub/checkpoints/beat_this-final0.ckpt` (77 MB, pobrany 01.10.2026; `TORCH_HOME=/danaco/cache/torch`) |
+| Model separacji | `/danaco-nexus/danaco-programs/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt` (913 MB, wokal Kimberley Jensen, MIT) |
+| Punkt kontrolny beat_this | `/danaco-nexus/danaco-cache/torch/hub/checkpoints/beat_this-final0.ckpt` (77 MB, pobrany 01.10.2026; `TORCH_HOME=/danaco-nexus/danaco-cache/torch`) |
 
 Lekkie operacje (pomiar, pedalboard, librosa) trwają sekundy. Modele (separacja, beat_this, Audiobox)
 uruchamiaj z `OMP_NUM_THREADS=8 nice -n 19 timeout …` i najwyżej jeden naraz. Pliki robocze w
@@ -81,7 +81,7 @@ uruchamiaj z `OMP_NUM_THREADS=8 nice -n 19 timeout …` i najwyżej jeden naraz.
 ### Przepis 1. Raport techniczny przed dostawą
 
 ```bash
-python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/raport_audio.py utwor.wav
+python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/raport_audio.py utwor.wav
 python-dzwiek …/raport_audio.py --json *.wav > raport.jsonl     # wiele plików, JSON wierszami
 ```
 
@@ -97,7 +97,7 @@ zawsze przepuścić przez mastering z kontrolą true peak, nawet jeśli głośno
 ### Przepis 2. Mastering do celu platformy z sufitem true peak
 
 ```bash
-R=/danaco/programy/katalog/skille/python-dzwiek/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references
 python-dzwiek $R/mastering.py we.wav wy.wav -14 -1      # cel LUFS, sufit dBTP
 ```
 
@@ -160,7 +160,7 @@ Decyzje:
 - Kontrola sensowności: odstępy między uderzeniami powinny mieć odchylenie < 5% mediany; tempo poza
   60–200 BPM to zwykle pomyłka o połowę/podwojenie — sprawdź `60/np.median(np.diff(uderzenia))`.
 - Pierwsze uruchomienie `beat_this` pobiera punkt kontrolny (77 MB) z serwera JKU do `TORCH_HOME`;
-  jest już w `/danaco/cache/torch/hub/checkpoints/`, więc kolejne działają bez sieci.
+  jest już w `/danaco-nexus/danaco-cache/torch/hub/checkpoints/`, więc kolejne działają bez sieci.
 
 Znaczniki do montażu: zapisz `uderzenia` jako listę czasów i przekaż do `ffmpeg`/`melt`
 (cięcia), albo do napisów (`pysubs2`).
@@ -187,9 +187,9 @@ właściwą nazwą i plik konfiguracji (944 B, kopia w `references/`):
 
 ```bash
 mkdir -p "$TMPDIR/sep_modele"
-ln -sf /danaco/programy/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt "$TMPDIR/sep_modele/vocals_mel_band_roformer.ckpt"
-cp /danaco/programy/katalog/skille/python-dzwiek/references/vocals_mel_band_roformer.yaml "$TMPDIR/sep_modele/"
-OMP_NUM_THREADS=8 nice -n 19 timeout 1800 /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/audio-separator \
+ln -sf /danaco-nexus/danaco-programs/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt "$TMPDIR/sep_modele/vocals_mel_band_roformer.ckpt"
+cp /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/vocals_mel_band_roformer.yaml "$TMPDIR/sep_modele/"
+OMP_NUM_THREADS=8 nice -n 19 timeout 1800 /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/audio-separator \
   utwor.wav -m vocals_mel_band_roformer.ckpt --model_file_dir "$TMPDIR/sep_modele" \
   --output_dir sep --output_format WAV --normalization 1.0
 # sep/utwor_(vocals)_vocals_mel_band_roformer.wav, sep/utwor_(other)_vocals_mel_band_roformer.wav
@@ -214,7 +214,7 @@ wokalu w miejscach bez śpiewu (powinna być < −50 LUFS) i odsłuch fragmentó
 ### Przepis 7. Ocena jakości bez odsłuchu (Audiobox Aesthetics)
 
 ```bash
-OMP_NUM_THREADS=8 python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/ocena_aes.py a.wav b.wav
+OMP_NUM_THREADS=8 python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/ocena_aes.py a.wav b.wav
 ```
 
 Cztery osie w skali ok. 1–10: **PQ** — jakość produkcji (szum, zniekształcenia, pasmo), **PC** —
@@ -269,7 +269,7 @@ nuty brzmią mechanicznie. `music21` służy do analizy i budowy zapisu nutowego
 ```python
 import glob
 from pedalboard import load_plugin
-p = glob.glob('/danaco/programy/dzwiek/wtyczki/lsp-plugins/program/*/VST3/lsp-plugins.vst3')[0]
+p = glob.glob('/danaco-nexus/danaco-programs/dzwiek/wtyczki/lsp-plugins/program/*/VST3/lsp-plugins.vst3')[0]
 lim = load_plugin(p, plugin_name='Limiter Stereo')   # wczytanie 8,3 s (cały pakiet LSP)
 lim.threshold_db = -1.0; lim.gain_boost = False         # bez gain_boost wtyczka podnosi poziom
 print(list(lim.parameters))                            # 33 parametry; wartości wyliczane: .valid_values
@@ -315,6 +315,6 @@ wtyczkę raz na proces. Surge XT (syntezator) — `python-dawdreamer`.
 
 librosa ISC; pedalboard GPL-3.0; pyloudnorm MIT; matchering GPL-3.0; essentia AGPL-3.0 (używanie
 na serwerze bez rozpowszechniania kodu nie nakłada obowiązków na wynik); beat_this MIT (metadane pakietu;
-licencję punktu kontrolnego sprawdź w repozytorium CPJKU przed użyciem komercyjnym); audio-separator MIT, model wokalu Kimberley Jensen MIT; Audiobox Aesthetics
+punkt kontrolny z repozytorium CPJKU); audio-separator MIT, model wokalu Kimberley Jensen MIT; Audiobox Aesthetics
 CC-BY 4.0 (Meta); noisereduce MIT; music21 BSD; mido MIT. Wynikowy dźwięk nie podlega licencjom
 narzędzi — sprawdź za to licencję materiału źródłowego (np. Kevin MacLeod: CC BY, wymaga atrybucji).

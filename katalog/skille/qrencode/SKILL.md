@@ -61,13 +61,13 @@ symbolika, wybierz narzędzie z tabeli.
 | Polecenie | `qrencode` |
 | Ścieżka | `/usr/bin/qrencode` (pakiet systemowy, bez nakładki) |
 | Wersja | 4.1.1 |
-| Dekoder | `/danaco/programy/bin/zbarimg` (ZBar 0.23) |
+| Dekoder | `/danaco-nexus/danaco-programs/bin/zbarimg` (ZBar 0.23) |
 | Alternatywy | `qr-marka`, `segno`, `zint` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `qrencode --version` |
 
 Program jest bezstanowy: nie ma pamięci podręcznej ani plików konfiguracyjnych, tworzy tylko plik wskazany opcją `-o`. Wyniki zapisuj w katalogu projektu, a próby wsadowe
-w `$TMPDIR`; nigdy w katalogu domowym konta ani w `/danaco/programy`.
+w `$TMPDIR`; nigdy w katalogu domowym konta ani w `/danaco-nexus/danaco-programs`.
 
 ## Zasady uruchamiania
 

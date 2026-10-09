@@ -46,7 +46,7 @@ własne, przemyślane ustawienia — sprawdź je PRZED narzuceniem własnych fla
 
 ## 2. Uruchamianie na serwerze Nexusa i warunki pracy agenta
 
-Wszystkie trzy polecenia są w `PATH` przez `/danaco/programy/bin/`. Agent Nexusa uruchamia je przez
+Wszystkie trzy polecenia są w `PATH` przez `/danaco-nexus/danaco-programs/bin/`. Agent Nexusa uruchamia je przez
 `run_program` w piaskownicy zadania — kod PHP klienta leży w katalogu roboczym zadania. Wszystkie
 trzy pracują **w pełni offline**, bez sieci, bez okna, wyłącznie na CPU.
 

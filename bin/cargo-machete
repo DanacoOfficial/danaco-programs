@@ -1,3 +1,3 @@
 #!/bin/sh
 # cargo-machete: nieuzywane zaleznosci w Cargo.toml - cargo machete.
-exec /danaco/programy/kod/cargo-narzedzia-p2a/program/bin/cargo-machete "$@"
+exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/cargo-machete "$@"

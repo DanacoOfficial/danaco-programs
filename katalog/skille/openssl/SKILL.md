@@ -23,7 +23,7 @@ skrótami i protokołem TLS. Na serwerze Danaco Nexus najczęstsze zastosowania:
 ### Kiedy NIE używać i czym zastąpić
 
 - **Bieżące wystawianie i odnawianie certyfikatów produkcyjnych domen** — na serwerze robi to
-  automatycznie **Caddy** (`/danaco/programy/serwery/caddy/caddy`, ACME/Let's Encrypt); `openssl`
+  automatycznie **Caddy** (`/danaco-nexus/danaco-programs/serwery/caddy/caddy`, ACME/Let's Encrypt); `openssl`
   używaj tylko do *sprawdzenia* efektu, nie do ręcznego zarządzania cyklem życia certów
   produkcyjnych, żeby nie rozjechać się z tym, co robi Caddy automatycznie.
 - **Zarządzanie kluczami GPG (podpisy commitów, szyfrowanie dla konkretnej osoby)** — to
@@ -39,7 +39,7 @@ skrótami i protokołem TLS. Na serwerze Danaco Nexus najczęstsze zastosowania:
 ## Uruchamianie na serwerze Nexusa
 
 - Polecenie: `openssl` — w PATH z `/usr/bin/openssl`, pakiet systemowy Ubuntu, **nie** część
-  `/danaco/programy`.
+  `/danaco-nexus/danaco-programs`.
 - Wersja na tym serwerze: **OpenSSL 3.5.5** (27 stycznia 2026). Sprawdź: `openssl version -a`.
 - Brak modeli/danych do mapowania — czyste narzędzie kryptograficzne.
 - Praca bez okna, tylko CPU — generowanie kluczy RSA 2048-bit trwa na tym serwerze
@@ -49,7 +49,7 @@ skrótami i protokołem TLS. Na serwerze Danaco Nexus najczęstsze zastosowania:
   na tym serwerze połączenie do `danaco-group.pl:443` (patrz przepis 6).
 - Pliki kluczy prywatnych generowane w tym skillu trzymaj wyłącznie w katalogu roboczym
   zadania, z uprawnieniami `600` (domyślne dla `genpkey`) — nigdy nie kopiuj do
-  `/danaco/programy`.
+  `/danaco-nexus/danaco-programs`.
 
 ## Przegląd opcji i poleceń istotnych w praktyce
 

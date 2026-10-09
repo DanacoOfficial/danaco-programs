@@ -97,7 +97,7 @@ sprawdź S (przykład: KRS 116212 — Związek OSP RP — jest tylko w S).
 ### Przepis 1 — karta kontrahenta z KRS (najczęstsze zadanie)
 
 ```
-api-pl --json krs 6865 | python3 /danaco/programy/katalog/skille/api-pl/references/kontrahent_krs.py
+api-pl --json krs 6865 | python3 /danaco-nexus/danaco-programs/katalog/skille/api-pl/references/kontrahent_krs.py
 ```
 Wynik (sprawdzone 02.10.2026, skrócone):
 ```
@@ -145,7 +145,7 @@ Wartości liczbowe są napisami z przecinkiem (`"99910510,00"`) — przed oblicz
 ```
 while read -r n; do
   api-pl --json krs "$n" > "$TMPDIR/krs-$n.json" 2>/dev/null || { echo "$n BRAK"; continue; }
-  python3 /danaco/programy/katalog/skille/api-pl/references/kontrahent_krs.py < "$TMPDIR/krs-$n.json" \
+  python3 /danaco-nexus/danaco-programs/katalog/skille/api-pl/references/kontrahent_krs.py < "$TMPDIR/krs-$n.json" \
     > "$TMPDIR/karta-$n.txt"; echo "$n kod=$?"
   sleep 0.5
 done < numery.txt
@@ -230,7 +230,7 @@ rachunku taka weryfikacja nie chroni przed żadnym z realnych ryzyk.
 ## 8. Łączenie z innymi programami
 
 - `biala-lista-vat`, `gus-regon`, `nbp-kursy` — sąsiednie polecenia w
-  `/danaco/programy/dokumenty/api-pl/program/` (opis w README.md tego katalogu).
+  `/danaco-nexus/danaco-programs/dokumenty/api-pl/program/` (opis w README.md tego katalogu).
 - `ksef` (skill) — wystawianie e-faktur po weryfikacji nabywcy; NIP z karty kontrahenta.
 - `jq`, `duckdb` — zestawienie wielu kart (przepis 3) w tabelę; `carbone-render` — raport PDF z
   wynikami weryfikacji.

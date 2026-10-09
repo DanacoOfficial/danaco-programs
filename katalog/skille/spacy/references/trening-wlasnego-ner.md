@@ -92,7 +92,7 @@ więc planuj czas.
 | katalog modelu | katalog projektu |
 | pliki tymczasowe | `$TMPDIR` |
 
-Nie zapisuj niczego w katalogu domowym ani w `/danaco/programy`, a środowiska głosu nie zmieniaj.
+Nie zapisuj niczego w katalogu domowym ani w `/danaco-nexus/danaco-programs`, a środowiska głosu nie zmieniaj.
 
 ## 8. Typowe błędy
 

@@ -17,7 +17,7 @@ tego, czy plik w ogóle ma warstwę tekstową z poprawną mapą znaków.
 ## 1. Najpierw diagnoza: czy z tego pliku da się wyciągnąć tekst
 
 ```bash
-/danaco/programy/katalog/skille/pdftotext/references/diagnoza_pdf.sh plik.pdf [hasło]
+/danaco-nexus/danaco-programs/katalog/skille/pdftotext/references/diagnoza_pdf.sh plik.pdf [hasło]
 ```
 Wypisuje strony, producenta, szyfrowanie, rozmiar strony; kroje (nieosadzone, bez mapy Unicode);
 znaki na stronę, strony bez tekstu, odsetek zwykłych znaków i znaków zastępczych/prywatnych;

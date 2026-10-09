@@ -101,9 +101,9 @@ własnego Blendera 4.2.1, a nie głównego Blendera 5.2.
 
 ## 6. Zasoby i uruchamianie
 
-- Polecenie: `/danaco/programy/bin/mockup`; zależności: `blenderproc` i `deepbump`.
-- Sceny: `/danaco/programy/zasoby/sceny-mockupow/sceny/`; przykładowe wejścia:
-  `/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka/`.
+- Polecenie: `/danaco-nexus/danaco-programs/bin/mockup`; zależności: `blenderproc` i `deepbump`.
+- Sceny: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/`; przykładowe wejścia:
+  `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka/`.
 - Z serwerów innych niż danaco-nexus używaj narzędzia `uruchom` serwera MCP `danaco-programy`.
 
 Zakres odpowiedzialności: wynik renderu jest prezentacją; grafika klienta pozostaje jego własnością, a

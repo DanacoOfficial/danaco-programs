@@ -37,7 +37,7 @@ tempo/wysokość) łączonych w ŁAŃCUCH jednym poleceniem, oraz tryb analitycz
 | `sox` | `/usr/bin/sox` → `sox_ng` (wariant SoX_ng; w PATH, bez nakładki) |
 | `soxi` | `/usr/bin/soxi` (informacje o pliku — to `sox --info`) |
 | Wersja | SoX_ng v14.7.0.9 (`sox --version`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`, dział `dzwiek` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, dział `dzwiek` |
 
 Praca bez okna, CPU, bez sieci i modeli. `--multi-threaded`/`--single-threaded` steruje równoległością
 przetwarzania kanałów.
@@ -48,8 +48,8 @@ OpenMP czekają aktywnie), z `--single-threaded` 0,09 s i 0,09 s CPU.
 ## 3. Pliki tymczasowe i cache
 
 - SoX jest bezstanowy — czyta wejście, pisze wyjście. **Pliki robocze i wyniki do `$TMPDIR`** =
-  `/danaco/cache/konta/admin/tmp`; wynik docelowy do katalogu projektu. NIGDY do `~` (0750) ani
-  `/danaco/programy`.
+  `/danaco-nexus/danaco-cache/konta/admin/tmp`; wynik docelowy do katalogu projektu. NIGDY do `~` (0750) ani
+  `/danaco-nexus/danaco-programs`.
 - **NIGDY nie nadpisuj wejścia w miejscu** — `sox plik.wav plik.wav ...` uszkodzi plik (SoX czyta i
   pisze równocześnie). Zawsze inny plik wyjściowy, potem ewentualnie zamień.
 - **Formaty stratne (MP3/OGG)** przy każdej konwersji tracą jakość — do wielokrotnej obróbki trzymaj
@@ -76,7 +76,7 @@ przed `norm`). To sedno modelu SoX (sekcja 5a).
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/sox/`.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/sox/`.
 
 ### Przepis 1 — informacje o pliku (`soxi`) — ZWERYFIKOWANE
 ```bash
@@ -308,7 +308,7 @@ przed obróbką, a nie zgaduj.
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; wynik tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; wynik tam/w projekcie, nie w `~`.
 2. Diagnoza NAJPIERW: `soxi` (parametry) → `sox -n stat` (peak/RMS) → `spectrogram` (widmo).
 3. NIGDY wejście = wyjście; opcje formatu (`-r`/`-b`) przed WYJŚCIEM.
 4. Kolejność efektów: czyszczenie → poziom → kształt (`silence`/`noisered` → `compand`/`norm` → `fade`).

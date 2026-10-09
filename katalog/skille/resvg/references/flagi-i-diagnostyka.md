@@ -21,7 +21,7 @@ Materiał uzupełniający do `SKILL.md`. Wersja programu: 0.48.1.
 | `--font-size` | 12 | rozmiar domyślny |
 | `--serif-family` / `--sans-serif-family` / `--cursive-family` / `--fantasy-family` / `--monospace-family` | Times New Roman / Arial / Comic Sans MS / Impact / Courier New | mapowanie generycznych rodzin CSS — **na tym serwerze te domyślne nazwy też mogą się nie mapować, jeśli fontconfig nie ma dokładnie takiej nazwy; zawsze podawaj realną nazwę z `fc-list`** |
 | `--use-font-file` | — | wielokrotna, ładuje konkretny plik fontu |
-| `--use-fonts-dir` | — | wielokrotna, ładuje cały katalog (np. `/danaco/programy/zasoby/kroje`) |
+| `--use-fonts-dir` | — | wielokrotna, ładuje cały katalog (np. `/danaco-nexus/danaco-programs/zasoby/kroje`) |
 | `--skip-system-fonts` | wyłączone | pomija skanowanie systemu — szybsze, deterministyczne, wymaga jawnych fontów |
 | `--list-fonts` | — | wypisuje załadowane fonty, nie renderuje |
 | `--query-all` | — | lista ID + bbox, nie renderuje |

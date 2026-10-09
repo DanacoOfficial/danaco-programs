@@ -1,5 +1,5 @@
 """Pokrycie polskich znaków i typografii w pliku kroju (OTF/TTF/WOFF2).
-Użycie: /danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python3 pokrycie_pl.py krój.otf [...]
+Użycie: /danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python3 pokrycie_pl.py krój.otf [...]
 Sprawdzone 02.10.2026 (fontTools)."""
 import sys
 from fontTools.ttLib import TTFont

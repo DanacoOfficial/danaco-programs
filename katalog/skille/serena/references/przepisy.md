@@ -22,7 +22,7 @@ wersjonować (wspólna konfiguracja i wiedza o projekcie dla zespołu i agentów
 ### Przepis 2. Wywoływanie narzędzi Sereny ze skryptu (klient MCP)
 
 ```python
-import sys; sys.path.insert(0, "/danaco/programy/katalog/skille/serena/references")
+import sys; sys.path.insert(0, "/danaco-nexus/danaco-programs/katalog/skille/serena/references")
 from klient_mcp import Mcp
 SERENA = ["serena", "start-mcp-server", "--project", "projekt", "--enable-web-dashboard", "false",
           "--enable-gui-log-window", "false", "--log-level", "WARNING"]
@@ -152,7 +152,7 @@ projektu `.mcp.json`):
 {
   "mcpServers": {
     "serena": {
-      "command": "/danaco/programy/bin/serena",
+      "command": "/danaco-nexus/danaco-programs/bin/serena",
       "args": ["start-mcp-server", "--project-from-cwd", "--context", "claude-code",
                "--enable-web-dashboard", "false", "--enable-gui-log-window", "false"]
     }

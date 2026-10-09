@@ -51,13 +51,13 @@ didder --version
 # didder 1.3.0 (Commit: 409cfa6..., Built by: goreleaser)
 ```
 
-`/danaco/programy/bin/didder` — pakiet systemowy (Debian/Ubuntu, binarium Go), poza `/danaco/programy`. Program nie
+`/danaco-nexus/danaco-programs/bin/didder` — pakiet systemowy (Debian/Ubuntu, binarium Go), poza `/danaco-nexus/danaco-programs`. Program nie
 potrzebuje modeli ani danych zewnętrznych, nie łączy się z siecią, praca w pełni bezokienna, wyłącznie
 CPU. Operacje na obrazach rzędu setek tysięcy pikseli trwają ułamki sekundy (patrz czasy w sekcji 4) —
 `nice`/`ionice`/`timeout` niepotrzebne przy typowych rozmiarach grafiki marketingowej; dopiero przy bardzo
 dużych plikach (plakaty wielkoformatowe w pełnej rozdzielczości druku) rozważ obserwację czasu wykonania.
 
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco/programy`, `/usr`,
+**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco-nexus/danaco-programs`, `/usr`,
 `/etc` tylko do odczytu — bez znaczenia dla tego narzędzia; sieć niepotrzebna; limity `run_program` (600 s,
 40 plików, 1,5 GB, 6000 znaków ostatniego wyjścia) praktycznie nieosiągalne dla pojedynczych obrazów;
 przy przetwarzaniu wsadowym wielu dużych plików rozważ pętlę z osobnym wywołaniem per plik, żeby żaden

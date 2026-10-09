@@ -35,25 +35,25 @@ Sięgaj po ten skill, gdy zadanie to:
 ## Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/bin/lefthook --version
+/danaco-nexus/danaco-programs/bin/lefthook --version
 → lefthook version 2.1.14
 ```
-Polecenie `lefthook` jest w PATH przez `/danaco/programy/bin`. Program leży pod
-`/danaco/programy/kod/narzedzia/lefthook` — sam sposób wywołania (`lefthook ...`) się nie zmienia.
+Polecenie `lefthook` jest w PATH przez `/danaco-nexus/danaco-programs/bin`. Program leży pod
+`/danaco-nexus/danaco-programs/kod/narzedzia/lefthook` — sam sposób wywołania (`lefthook ...`) się nie zmienia.
 
-**Gotowy wzorzec konfiguracji dla repozytoriów Danaco** leży w `/danaco/programy/zasoby/wzorce/lefthook.yml` —
+**Gotowy wzorzec konfiguracji dla repozytoriów Danaco** leży w `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` —
 zestaw kroków `pre-commit` (formatowanie + szybki lint + literówki + sekrety + szybkie testy, równolegle)
 i `pre-push` (pełny lint + pełne testy + kontrola granic modułów, sekwencyjnie). Skopiuj go do katalogu
 głównego repozytorium, usuń/dostosuj sekcje dla języków, których projekt nie używa, i zainstaluj:
 ```bash
-cp /danaco/programy/zasoby/wzorce/lefthook.yml ./lefthook.yml
+cp /danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml ./lefthook.yml
 lefthook install
 ```
 Klucz `templates.sciezka` we wzorcu ustawia `PATH` na katalogi programów serwera —
 **bez tego narzędzia wywoływane przez `run:` nie byłyby widoczne**, bo na serwerze nic nie jest zainstalowane
-systemowo poza `/danaco/programy` (zasada „bez gotowców" z `programy-serwera-a-agent`). Wzorzec poprawiono 01.10.2026: wcześniej
-`templates.sciezka` wskazywał nieistniejące katalogi (`/danaco/programy/narzedzia`, `narzedzia-go`,
-`kod/go/golangci-lint`); teraz zawiera `/danaco/programy/bin` (nakładki wszystkich narzędzi wzorca),
+systemowo poza `/danaco-nexus/danaco-programs` (zasada „bez gotowców" z `programy-serwera-a-agent`). Wzorzec poprawiono 01.10.2026: wcześniej
+`templates.sciezka` wskazywał nieistniejące katalogi (`/danaco-nexus/danaco-programs/narzedzia`, `narzedzia-go`,
+`kod/go/golangci-lint`); teraz zawiera `/danaco-nexus/danaco-programs/bin` (nakładki wszystkich narzędzi wzorca),
 `kod/node/bin`, `kod/go/go/bin` i `bezpieczenstwo` (kopia poprzedniej wersji w katalogu weryfikacji).
 
 ## Przegląd poleceń istotnych w praktyce
@@ -181,7 +181,7 @@ odczepienie hooków od Gita, nie usunięcie konfiguracji.
 
 ```bash
 cd /sciezka/do/nowego/projektu
-cp /danaco/programy/zasoby/wzorce/lefthook.yml ./lefthook.yml
+cp /danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml ./lefthook.yml
 # usuń/dostosuj sekcje dla języków, których projekt faktycznie nie ma (Go/TS/Python)
 lefthook validate
 lefthook install
@@ -195,7 +195,7 @@ przeoczenie.
 
 ```bash
 git init -q repo && cd repo
-cp /danaco/programy/zasoby/wzorce/lefthook.yml . && lefthook validate && lefthook install
+cp /danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml . && lefthook validate && lefthook install
 # All good / sync hooks: ✔️(pre-commit, pre-push)
 printf 'import os\n\n\ndef suma(a,b):\n    return a+b\n' > kod.py
 printf 'def test_suma():\n    from kod import suma\n    assert suma(2, 2) == 4\n' > test_kod.py
@@ -303,7 +303,7 @@ kroki z `root` jak wyżej.
 ## Pułapki i typowe błędy
 
 - **`run:` wywołuje polecenie spoza PATH** — bez sekcji `templates.sciezka` (albo równoważnego ustawienia
-  `PATH` na początku `run:`) narzędzia z `/danaco/programy/*` nie będą widoczne wewnątrz hooka, bo powłoka
+  `PATH` na początku `run:`) narzędzia z `/danaco-nexus/danaco-programs/*` nie będą widoczne wewnątrz hooka, bo powłoka
   hooka nie dziedziczy interaktywnego PATH powłoki — zawsze zaczynaj `run:` od `{sciezka}` jak we wzorcu.
 - **Zapomniany `lefthook install` po sklonowaniu repozytorium** — plik `lefthook.yml` w repo **nie** aktywuje
   się sam; każdy, kto klonuje repo (człowiek albo agent), musi wykonać `lefthook install` osobno. Rozważ
@@ -326,7 +326,7 @@ kroki z `root` jak wyżej.
 
 ## Łączenie z innymi programami i sprawdzanie wyniku
 
-- Wzorzec `/danaco/programy/zasoby/wzorce/lefthook.yml` łączy w jednym pliku: `goimports`, `ruff`, `prettier`,
+- Wzorzec `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml` łączy w jednym pliku: `goimports`, `ruff`, `prettier`,
   `shfmt` (formatowanie), `ruff check`, `eslint`, `golangci-lint`, `shellcheck` (lint), `typos` (literówki),
   `gitleaks` (sekrety), `go test`/`vitest`/`pytest` (testy), `tsc`/`depcruise` (typy i granice modułów w
   `pre-push`) — lefthook jest tu warstwą spinającą, nie zastępuje żadnego z tych narzędzi.

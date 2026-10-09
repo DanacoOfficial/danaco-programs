@@ -17,7 +17,7 @@ skryptów opisuje `skrypty-part-i-partdesign.md`.
 
 ## Czym jest `freecadcmd`
 
-`/danaco/programy/bin/freecadcmd` to konsolowa wersja FreeCAD 1.1.3 bez okna: pełny
+`/danaco-nexus/danaco-programs/bin/freecadcmd` to konsolowa wersja FreeCAD 1.1.3 bez okna: pełny
 parametryczny system CAD sterowany skryptami Pythona. W skryptach dostępne są moduły `Part`,
 `PartDesign`, `Mesh` i `Draft` (bez widoku). Moduły interfejsu (`FreeCADGui`) są niedostępne,
 bo nie ma okna. Polecenie nie wymaga serwera ekranu ani `xvfb-run`: wszystkie próby na serwerze
@@ -45,7 +45,7 @@ katalogu, z którego uruchomiono `freecadcmd`; skrypty z odwołaniami do plików
 roboczym działają bez wymuszania ścieżek bezwzględnych. W skryptach współdzielonych między
 zadaniami używaj bezwzględnych, żeby wynik nie zależał od miejsca uruchomienia. Skrypty tej
 paczki zapisują pliki w katalogu bieżącym, więc uruchamiaj je w katalogu przeznaczonym na
-wyniki (na serwerze `$TMPDIR` albo katalog projektu), nie w `/danaco/programy`.
+wyniki (na serwerze `$TMPDIR` albo katalog projektu), nie w `/danaco-nexus/danaco-programs`.
 
 ## Dane wejściowe przez zmienne środowiskowe
 

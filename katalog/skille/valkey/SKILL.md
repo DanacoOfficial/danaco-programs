@@ -41,11 +41,11 @@ klienta, zmienia się tylko adres serwera. Wersja na serwerze: **Valkey 9.1.2** 
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/serwery/valkey/bin/valkey-server --version   # Valkey server v=9.1.2
-/danaco/programy/serwery/valkey/bin/valkey-cli --version       # valkey-cli 9.1.2
+/danaco-nexus/danaco-programs/serwery/valkey/bin/valkey-server --version   # Valkey server v=9.1.2
+/danaco-nexus/danaco-programs/serwery/valkey/bin/valkey-cli --version       # valkey-cli 9.1.2
 ```
 Oba polecenia są w PATH (`valkey-server`, `valkey-cli`). W nowym układzie katalogów program leży pod
-`/danaco/programy/serwery/valkey/bin/{valkey-server,valkey-cli}` (mapa: `valkey → serwery/valkey`) — w PATH
+`/danaco-nexus/danaco-programs/serwery/valkey/bin/{valkey-server,valkey-cli}` (mapa: `valkey → serwery/valkey`) — w PATH
 działa identycznie na obu serwerach.
 
 **To serwer produkcyjny — na porcie standardowym Redis/Valkey (`6379`) już działa usługa produkcyjna
@@ -67,7 +67,7 @@ zakończeniu (`valkey-cli -p PORT shutdown nosave`).
 |---|---|
 | `port 16379` | Port nasłuchu — zawsze wysoki, nigdy `6379` w testach na tym serwerze. |
 | `bind 127.0.0.1` | Tylko localhost — nigdy `0.0.0.0` na współdzielonym serwerze bez zapory dedykowanej dla tej usługi. |
-| `dir ŚCIEŻKA` | Katalog na pliki danych (RDB/AOF) — zawsze katalog roboczy zadania, nigdy `/danaco/programy`. |
+| `dir ŚCIEŻKA` | Katalog na pliki danych (RDB/AOF) — zawsze katalog roboczy zadania, nigdy `/danaco-nexus/danaco-programs`. |
 | `daemonize no` | Proces na pierwszym planie — łatwiej kontrolować w skrypcie agenta (`&` + zapamiętany PID) niż w trybie demona. |
 | `save ""` | Wyłącza automatyczne migawki co N sekund/zmian (domyślnie Valkey zapisuje RDB okresowo) — w testach zbędne, ustaw pusty ciąg żeby nie zaśmiecać dysku; w realnym wdrożeniu cache produkcyjnego zostaw domyślne interwały albo dopasuj do potrzeb trwałości. |
 | `maxmemory 64mb` + `maxmemory-policy allkeys-lru` | Twardy limit pamięci i polityka eksmisji (LRU = usuwaj najdawniej nieużywane) — **obowiązkowe na współdzielonym serwerze produkcyjnym**, żeby cache nie zjadł całej dostępnej pamięci maszyny. |

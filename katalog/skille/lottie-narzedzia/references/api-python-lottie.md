@@ -1,6 +1,6 @@
 # python-lottie – API do budowania i modyfikacji animacji kodem
 
-Interpreter: `python-lottie` (Python ze środowiskiem `/danaco/programy/wideo/python-lottie/srodowisko`,
+Interpreter: `python-lottie` (Python ze środowiskiem `/danaco-nexus/danaco-programs/wideo/python-lottie/srodowisko`,
 biblioteka `lottie` 0.7.2). Skrypty pakietu mają shebang `#!/usr/bin/env python-lottie`.
 
 ## Szkielet

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- skill: logo3d | danaco-id: danaco-id-0021 | program: logo3d | plik: assets/sygnet-3d.svg -->
 <svg
    width="60.037655"
    height="104"
@@ -42,3 +43,5 @@
        d="m 68,30 c -2.232966,0 -4.173715,1.20738 -5.207031,3.007812 C 31.472604,52.832591 28.274018,88.534605 62,101.96484 V 128 c 0,3.324 2.676,6 6,6 3.324,0 6,-2.676 6,-6 V 101.96484 C 107.72598,88.534605 104.5274,52.832591 73.207031,33.007812 72.173715,31.20738 70.232966,30 68,30 Z m 0,14.5 A 1.5,1.5 0 0 1 69.5,46 V 98 A 1.5,1.5 0 0 1 68,99.5 1.5,1.5 0 0 1 66.5,98 V 46 A 1.5,1.5 0 0 1 68,44.5 Z" />
   </g>
 </svg>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `logo3d` · danaco-id-0021 · plik `assets/sygnet-3d.svg` -->

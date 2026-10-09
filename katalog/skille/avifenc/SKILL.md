@@ -40,17 +40,17 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | Polecenia | `/usr/bin/avifenc`, `/usr/bin/avifdec`, `/usr/bin/avifgainmaputil` (pakiet `libavif-bin`) |
 | Wersja | `avifenc --version` → `Version: 1.3.0 (dav1d [dec]:1.5.3, libgav1 [dec]:0.20.0, aom [enc/dec]:v3.13.1)`, `libyuv : available (1922)` |
 | Wątki | domyślnie `-j all` → w logu `32 worker thread(s)` (serwer ma 32 rdzenie) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/obraz.json`, `"polecenie": "avifenc"`, dział `obraz` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, `"polecenie": "avifenc"`, dział `obraz` |
 | Wywołanie z rejestru | `avifenc -q 60 -s 6 -j all zdjecie.jpg zdjecie.avif` |
 | Materiały skilla | `references/dodatki.md` — parametry zaawansowane aom (`-a tune=ssim`, `sharpness`, `end-usage=q`…) i kodowanie klatki wideo przez Y4M |
 | Odczyt AVIF na serwerze | `vips`/`vipsheader` (`heifload`), `magick identify`, `ffprobe` (`codec_name=av1`), `avifdec` |
-| Zdjęcia do prób | `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` |
+| Zdjęcia do prób | `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` |
 
 ## 3. Pliki tymczasowe i cache
 
 `avifenc` i `avifdec` nie mają cache ani plików tymczasowych — zapisują tylko plik wyjściowy (domyślnie
 nadpisują; `--no-overwrite` chroni istniejące). Pośrednie PNG (np. z `vips copy` albo `avifdec` do
-kontroli jakości) bywają 10–50× większe od AVIF — trzymaj je w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`,
+kontroli jakości) bywają 10–50× większe od AVIF — trzymaj je w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`,
 a w projekcie tylko źródła i wyniki. Wsady (przepis 11) z `xargs -P` piszą wiele plików naraz — kieruj
 je do katalogu docelowego lub w `$TMPDIR`, nie do `~`.
 
@@ -87,7 +87,7 @@ JPEG), `--png-compress 0..9`, `--index N` (klatka animacji), `-j`, `--ignore-icc
 ## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
 
 Katalog prób: `P="$TMPDIR/avif-proba"; mkdir -p "$P"; cd "$P"`; zdjęcia z
-`/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (`z2.jpg` — 1920×1368, 179 KB; `zdjecie.jpg` —
+`/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (`z2.jpg` — 1920×1368, 179 KB; `zdjecie.jpg` —
 zdjęcie lotnicze pól ryżowych 1920×3417, 2,1 MB, bardzo dużo drobnych detali).
 
 ### Przepis 1. Pierwsza konwersja i kontrola
@@ -172,7 +172,7 @@ twardy (CMS, marketplace, e-mail); w pozostałych przypadkach stała jakość (`
 ### Przepis 7. Animacja zamiast GIF
 
 ```bash
-i=0; for f in $(ls /danaco/programy/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -3); do
+i=0; for f in $(ls /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -3); do
   i=$((i+1)); vips thumbnail "$f" k$i.png 400 --height 300 --crop centre; done
 avifenc --fps 2 --repetition-count infinite -q 60 k1.png k2.png k3.png anim.avif   # 50 276 B
 avifdec --info anim.avif | grep -E 'timescales|frame \['
@@ -226,7 +226,7 @@ przejściami. Przed wyborem zmierz oba.
 ### Przepis 11. Wsad: katalog zdjęć na stronę
 
 ```bash
-ls /danaco/programy/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -24 > lista.txt     # 15 MB JPEG
+ls /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -24 > lista.txt     # 15 MB JPEG
 mkdir -p avif
 while read f; do avifenc -q 60 -s 6 "$f" "avif/$(basename "$f" .jpg).avif" >/dev/null; done < lista.txt   # 3,2 s
 xargs -a lista.txt -P 8 -I{} sh -c 'avifenc -q 60 -s 6 -j 4 --ignore-exif "$1" "avif/$(basename "$1" .jpg).avif" >/dev/null' _ {}  # 1,1 s

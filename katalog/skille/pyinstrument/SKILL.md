@@ -38,7 +38,7 @@ optymalizować właściwe miejsce); do porównania wersji przed i po zmianie.
 | `pyinstrument` | czas zegarowy, drzewo, niski narzut (0,54 s → ~0,69 s z zapisem), czytelny raport bez konfiguracji | pierwszy wybór dla „dlaczego ten skrypt jest wolny” |
 | `python -m cProfile` | deterministyczny (każde wywołanie), duży narzut: czas `podpis` zawyżony do 0,267 s (pyinstrument: 0,144 s), wynik to płaska tabela | liczba wywołań funkcji, zgodność z narzędziami pstats |
 | `austin` | próbkuje z zewnątrz, **podłącza się do działającego procesu** (`-p PID`), bez zmian w kodzie | usługa w biegu, długie procesy |
-| `py-spy` (`/danaco/programy/bin/py-spy`) | jak austin: zewnętrzny, `top`, `dump`, wykres płomieniowy | procesy produkcyjne, zawieszenia |
+| `py-spy` (`/danaco-nexus/danaco-programs/bin/py-spy`) | jak austin: zewnętrzny, `top`, `dump`, wykres płomieniowy | procesy produkcyjne, zawieszenia |
 | `scalene` | CPU, pamięć i GPU z rozbiciem na linie, Python vs C | gdy trzeba wiedzieć, czy czas idzie w Pythonie, czy w bibliotece natywnej |
 | `memray` | alokacje pamięci | wycieki i szczyty pamięci |
 | `hyperfine` | mierzy **cały** program wielokrotnie, statystyka | porównanie wersji jako liczby, nie „gdzie” |
@@ -54,9 +54,9 @@ wyprofilować najwolniejsze testy.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `pyinstrument` → nakładka `/danaco/programy/bin/pyinstrument` → środowisko `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko` |
+| Polecenie | `pyinstrument` → nakładka `/danaco-nexus/danaco-programs/bin/pyinstrument` → środowisko `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` |
 | Wersja | `pyinstrument 5.1.3, on Python 3.13.15` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "pyinstrument"`, wywołanie `pyinstrument -r html -o $TMPDIR/profil.html skrypt.py` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "pyinstrument"`, wywołanie `pyinstrument -r html -o $TMPDIR/profil.html skrypt.py` |
 | API | `from pyinstrument import Profiler` — tylko w interpreterze tego środowiska (`…/srodowisko/bin/python`) |
 
 **Ważne:** skrypt uruchamiany przez `pyinstrument` działa w interpreterze środowiska
@@ -64,17 +64,17 @@ wyprofilować najwolniejsze testy.
 `ModuleNotFoundError` (sprawdzone: `import peewee`). Rozwiązanie — dołożenie ścieżki pakietów tamtego
 środowiska (ta sama wersja Pythona 3.13):
 ```bash
-PYTHONPATH=/danaco/programy/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages pyinstrument skrypt.py   # peewee 4.5.1 — działa
-PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages pyinstrument np.py              # numpy — działa
+PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages pyinstrument skrypt.py   # peewee 4.5.1 — działa
+PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages pyinstrument np.py              # numpy — działa
 ```
 
 ## 3. Pliki tymczasowe, cache i zapisane sesje
 
 - Każdy przebieg jest zapisywany jako sesja w `$XDG_DATA_HOME/pyinstrument/reports/<data>.pyisession`
-  — na serwerze `/danaco/cache/konta/$USER/local/share/pyinstrument/reports/` (sprawdzone:
+  — na serwerze `/danaco-nexus/danaco-cache/konta/$USER/local/share/pyinstrument/reports/` (sprawdzone:
   `2026-09-29T09-57-42.pyisession`). Raport kończy się podpowiedzią `pyinstrument --load-prev
   2026-09-29T09-57-42 [options]`. Katalog rośnie — okresowo czyść stare sesje.
-- Raporty HTML/JSON zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` lub katalogu raportów — nie
+- Raporty HTML/JSON zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` lub katalogu raportów — nie
   do repozytorium. HTML ~100 KB (sprawdzone: 105 475 B).
 
 ## 4. Pełny przegląd opcji
@@ -164,7 +164,7 @@ pyinstrument -m http.server 8000         # przykład: moduł jak python -m (prze
 
 ### Przepis 8. Profil fragmentu programu (API)
 ```python
-# api.py — uruchom interpreterem środowiska: /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/python api.py
+# api.py — uruchom interpreterem środowiska: /danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/python api.py
 from pyinstrument import Profiler
 import raport
 p = Profiler(interval=0.001)
@@ -198,7 +198,7 @@ pyinstrument --hide '*/site-packages/*' raport.py
 ### Przepis 11. Skrypt z bibliotekami innego środowiska serwera
 ```bash
 printf 'import numpy as np\na=np.random.rand(1500,1500)\nb=a@a\nprint(b.shape)\n' > np.py
-PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages pyinstrument np.py
+PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages pyinstrument np.py
 # (1500, 1500)
 # 0.373 <module>  np.py:1
 # ├─ 0.264 [self]  np.py            ← mnożenie macierzy liczone w kodzie natywnym numpy

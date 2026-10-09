@@ -51,7 +51,7 @@ C 70,7% M 55,3% Y 69,0% K 65,1% (średnio na stronę – ciemne tło na całej p
 Profile CMYK są w systemie: `/usr/share/color/icc/` – m.in. `ISOcoated_v2_bas.ICC` (offset
 powlekany, FOGRA39), `ISOcoated_v2_300_bas.ICC` (TAC 300), `PSO_Coated_NPscreen_ISO12647_bas.ICC`,
 `PSO_Uncoated_ISO12647_bas.ICC` (niepowlekany), `ISOuncoatedyellowish_bas.ICC`.
-(Pliki `/danaco/programy/zasoby/grafika/icc/*.zip` to w rzeczywistości strony HTML, nie archiwa –
+(Pliki `/danaco-nexus/danaco-programs/zasoby/grafika/icc/*.zip` to w rzeczywistości strony HTML, nie archiwa –
 nieużywalne, zgłoszone.) Użycie: `PROFIL=/usr/share/color/icc/ISOcoated_v2_bas.ICC bash
 scripts/druk-cmyk.sh …`. Z `-dSAFER` Ghostscript wymaga `--permit-file-read=/usr/share/color/icc/`
 (inaczej `Permission denied` i `/undefined in --runpdf--`) – skrypt to dodaje.

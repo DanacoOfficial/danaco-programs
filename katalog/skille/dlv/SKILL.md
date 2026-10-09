@@ -10,7 +10,7 @@ description: "Debuger Delve 1.27.2 dla Go — pułapki (także warunkowe), kroko
 Delve to natywny debuger Go: uruchamia program pod kontrolą, zatrzymuje go w pułapkach (funkcja,
 plik:linia, warunek), pokazuje argumenty, zmienne lokalne, wartości zwracane, stos wywołań i
 wszystkie gorutyny, pozwala krokować, zmieniać wartości i wywoływać funkcje. W przeciwieństwie do
-`gdb` (jest na serwerze: `/danaco/programy/bin/gdb`) rozumie typy Go (slice, mapy, interfejsy, kanały) i model
+`gdb` (jest na serwerze: `/danaco-nexus/danaco-programs/bin/gdb`) rozumie typy Go (slice, mapy, interfejsy, kanały) i model
 gorutyn.
 
 Mocne strony sprawdzone na serwerze:
@@ -34,20 +34,20 @@ Mocne strony sprawdzone na serwerze:
 | Wyścigi danych | `go test -race` / `gotestsum -- -race` |
 | Martwy kod | `deadcode` |
 | Proces już działający (usługa) | `dlv attach` **nie działa** na tym serwerze (sekcja 3) — dodaj logowanie albo uruchom kopię pod `dlv exec` |
-| Nagranie i odtwarzanie wstecz | `rr` jest (`/danaco/programy/bin/rr` 5.9.0), ale nie działa: `perf_event_paranoid` = 4 |
+| Nagranie i odtwarzanie wstecz | `rr` jest (`/danaco-nexus/danaco-programs/bin/rr` 5.9.0), ale nie działa: `perf_event_paranoid` = 4 |
 
 ## 2. Instalacja i ścieżki na serwerze
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `dlv` → `/danaco/programy/bin/dlv` → `/danaco/programy/kod/go/narzedzia/dlv` |
+| Polecenie | `dlv` → `/danaco-nexus/danaco-programs/bin/dlv` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/dlv` |
 | Wersja | `Delve Debugger Version: 1.27.2` (`dlv version`) |
-| Go | `/danaco/programy/kod/go/go/bin/go`, go1.26.0 (dlv sprawdza zgodność wersji: `--check-go-version`, domyślnie włączone) |
+| Go | `/danaco-nexus/danaco-programs/kod/go/go/bin/go`, go1.26.0 (dlv sprawdza zgodność wersji: `--check-go-version`, domyślnie włączone) |
 | Rejestr | `jezyk-go.json`, wpis `"polecenie": "dlv"`, wywołanie `dlv debug ./cmd/program` |
 | Konfiguracja | `~/.config/dlv/config.yml` (istnieje), historia poleceń `~/.config/dlv/.dbg_history` |
 | Sąsiedzi | `gotestsum`, `deadcode`, `gopls`, `goimports` w tym samym katalogu |
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh`; gdy sesja nie ma zmiennych Go —
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`; gdy sesja nie ma zmiennych Go —
 `. /etc/profile.d/51-danaco-cache.sh`.
 
 ## 3. Ograniczenia jądra na tym serwerze (sprawdzone)
@@ -63,10 +63,10 @@ Przed pracą: `. /danaco/programy/katalog/sciezki.sh`; gdy sesja nie ma zmiennyc
 - `dlv debug`/`test`/`trace` kompilują binarkę `__debug_bin…` w bieżącym katalogu i usuwają ją po
   sesji (po testach w katalogu próbnym nic nie zostało). Gdy sesja zostanie zabita, plik może zostać —
   dopisz `__debug_bin*` do `.gitignore`; własną ścieżkę daje `--output "$TMPDIR/app-dbg"`.
-- Własne binarki do `dlv exec` buduj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+- Własne binarki do `dlv exec` buduj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
   (`go build -gcflags='all=-N -l' -o "$TMPDIR/app-dbg" .`), nie do `~`.
 - Logi serwera headless: `--log --log-output=rpc,debugger --log-dest="$TMPDIR/dlv.log"`.
-- Kompilacja korzysta z `GOCACHE=/danaco/cache/go-build` i `GOMODCACHE=/danaco/cache/go-mod`
+- Kompilacja korzysta z `GOCACHE=/danaco-nexus/danaco-cache/go-build` i `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod`
   (od 01.10.2026 zapisywalny dla grupy `programy-zapis`, więc brakujące moduły pobierają się same).
 
 ## 5. Przegląd podkomend i flag
@@ -346,7 +346,7 @@ początku pliku niż zmieniać konfigurację konta.
 | `cannot unmarshal object into Go value of type [1]interface {}` | `params` jako obiekt | `params: [ {...} ]` |
 | Sesja wisi na końcu pliku poleceń | brak `quit`/`exit`, program czeka na wejście | kończ plik `exit`, stdin programu przez `-r stdin:` |
 | `__debug_bin…` w repozytorium | przerwana sesja | usuń, dopisz do `.gitignore` |
-| Błąd pobierania modułów przy `dlv debug` (`permission denied` w `/danaco/cache/go-mod`) | konto spoza grupy `programy-zapis` | `id`; awaryjnie `GOMODCACHE="$TMPDIR/go-mod"` |
+| Błąd pobierania modułów przy `dlv debug` (`permission denied` w `/danaco-nexus/danaco-cache/go-mod`) | konto spoza grupy `programy-zapis` | `id`; awaryjnie `GOMODCACHE="$TMPDIR/go-mod"` |
 
 ## 10. Checklista
 

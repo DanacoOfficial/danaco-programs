@@ -33,7 +33,7 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `wp-playground` (nakładka) → `/danaco/programy/kod/node/bin/wp-playground-cli` |
+| Polecenie | `wp-playground` (nakładka) → `/danaco-nexus/danaco-programs/kod/node/bin/wp-playground-cli` |
 | Wersja | `wp-playground --version` → `3.1.55` |
 | Pamięć podręczna | nakładka ustawia `HOME=$XDG_CACHE_HOME/wp-playground` (domyślnie `~/.cache/wp-playground`); tam leży pobrany WordPress (`.wordpress-playground/7.1.2.zip`, 36 MB) |
 | Sieć | pierwsze uruchomienie pobiera wydanie WordPressa z downloads.w.org; potem z pamięci podręcznej |

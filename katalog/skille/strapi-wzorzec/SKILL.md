@@ -1,6 +1,6 @@
 ---
 name: strapi-wzorzec
-description: "Wzorzec wdrożenia Strapi 5.55 (headless CMS w Node.js) z szablonu /danaco/programy/aplikacje/strapi: kopia z naprawą dowiązania node_modules, sekrety .env, model treści w kodzie (schema.json, kontroler, trasy), uprawnienia roli Public nadawane w bootstrap, tokeny API o minimalnych uprawnieniach, REST z filtrami, sortowaniem i stronicowaniem, szkice i publikacja (z luką: rola publiczna czyta szkice przez ?status=draft — i poprawką), walidacja, eksport i import danych, przejście na PostgreSQL. Sięgaj, gdy pada: Strapi, headless CMS, panel treści dla klienta, API treści dla frontendu, typ treści, Content-Type Builder, token API Strapi, kopia zapasowa Strapi."
+description: "Wzorzec wdrożenia Strapi 5.55 (headless CMS w Node.js) z szablonu /danaco-nexus/danaco-programs/aplikacje/strapi: kopia z naprawą dowiązania node_modules, sekrety .env, model treści w kodzie (schema.json, kontroler, trasy), uprawnienia roli Public nadawane w bootstrap, tokeny API o minimalnych uprawnieniach, REST z filtrami, sortowaniem i stronicowaniem, szkice i publikacja (z luką: rola publiczna czyta szkice przez ?status=draft — i poprawką), walidacja, eksport i import danych, przejście na PostgreSQL. Sięgaj, gdy pada: Strapi, headless CMS, panel treści dla klienta, API treści dla frontendu, typ treści, Content-Type Builder, token API Strapi, kopia zapasowa Strapi."
 license: "Strapi Community Edition — MIT (funkcje Enterprise/Cloud poza zakresem)."
 ---
 
@@ -24,18 +24,18 @@ tabelę w bazie i komplet operacji CRUD; uprawnienia nadaje się per rola i per 
 
 | Element | Stan |
 |---|---|
-| Szablon | `/danaco/programy/aplikacje/strapi/program` — Strapi **5.55.1**, TypeScript, SQLite (`better-sqlite3`), tylko do odczytu |
-| Zależności | `/danaco/programy/aplikacje/strapi/srodowisko/node_modules`, w szablonie dowiązanie **względne** `node_modules -> ../srodowisko/node_modules` |
-| Node | `/danaco/programy/kod/node/bin` (silnik deklaruje Node 20–26) |
+| Szablon | `/danaco-nexus/danaco-programs/aplikacje/strapi/program` — Strapi **5.55.1**, TypeScript, SQLite (`better-sqlite3`), tylko do odczytu |
+| Zależności | `/danaco-nexus/danaco-programs/aplikacje/strapi/srodowisko/node_modules`, w szablonie dowiązanie **względne** `node_modules -> ../srodowisko/node_modules` |
+| Node | `/danaco-nexus/danaco-programs/kod/node/bin` (silnik deklaruje Node 20–26) |
 | Czasy | kopia 0,03 s; `strapi build` (panel + kod) **16,7–18,5 s**; start do `/_health` 204 — **3 s** |
 
 **Kopia i naprawa dowiązania** (po zwykłym `cp -r` względne dowiązanie wskazuje w pustkę:
 `./node_modules/.bin/strapi: No such file or directory`):
 
 ```bash
-cp -r /danaco/programy/aplikacje/strapi/program projekt && cd projekt && chmod -R u+w .
-rm -f node_modules && ln -s /danaco/programy/aplikacje/strapi/srodowisko/node_modules node_modules
-export PATH=/danaco/programy/kod/node/bin:$PATH
+cp -r /danaco-nexus/danaco-programs/aplikacje/strapi/program projekt && cd projekt && chmod -R u+w .
+rm -f node_modules && ln -s /danaco-nexus/danaco-programs/aplikacje/strapi/srodowisko/node_modules node_modules
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH
 ```
 
 **Sekrety** — zawsze nowe dla każdego wdrożenia (`.env.example` ma `tobemodified`):

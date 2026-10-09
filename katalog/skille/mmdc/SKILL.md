@@ -65,7 +65,7 @@ być dopracowanym obrazem dla klienta, porównaj wynik z `d2` i wybierz lepszy.
 | Element | Wartość |
 |---|---|
 | polecenie | `mmdc` |
-| ścieżka | `/danaco/programy/bin/mmdc` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/mmdc` |
 | wersja | `mmdc --version` zwraca `11.17.0` |
 | silnik | Chromium headless przez Puppeteer |
 | dziedzina w rejestrze | grafika |

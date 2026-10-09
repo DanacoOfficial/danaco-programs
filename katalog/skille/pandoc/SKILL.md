@@ -33,7 +33,7 @@ Kiedy NIE pandoc:
 
 ## 2. Uruchamianie na tym serwerze
 
-- `pandoc` 3.9 (Lua 5.4) w `/danaco/programy/bin` → `/danaco/programy/dokumenty/pandoc/program/bin/pandoc`.
+- `pandoc` 3.9 (Lua 5.4) w `/danaco-nexus/danaco-programs/bin` → `/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc`.
   Obok: `pandoc-lua` (interpreter filtrów) i `pandoc-crossref` 0.3.24 (numeracja rysunków/tabel –
   skill `narzedzia-dokumentow-dodatkowe`).
 - `pandoc-server` usunięto z katalogu 30.09.2026 (zrywał połączenia); każdą konwersję wołaj jako proces.
@@ -47,7 +47,7 @@ Kiedy NIE pandoc:
 |---|---|---|
 | `--pdf-engine=typst` | 0,19 s | domyślny wybór: raporty, oferty, polskie znaki i cudzysłowy bez zabiegów |
 | `--pdf-engine=weasyprint` (z `-s`) | 0,66 s | wygląd z własnego CSS (`--css firma.css`) |
-| `--pdf-engine=tectonic` | 1,4 s (ciepła pamięć), ~10 s przy pierwszym pakiecie | dużo matematyki, wymóg LaTeX; pakiety z `/danaco/cache/tectonic` |
+| `--pdf-engine=tectonic` | 1,4 s (ciepła pamięć), ~10 s przy pierwszym pakiecie | dużo matematyki, wymóg LaTeX; pakiety z `/danaco-nexus/danaco-cache/tectonic` |
 
 Pliki robocze i wyniki trzymaj w katalogu projektu lub `$TMPDIR`, nie w `~`.
 

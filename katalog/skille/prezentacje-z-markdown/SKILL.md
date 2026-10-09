@@ -25,7 +25,7 @@ marp --version
 slidev --version
 ```
 
-Oba: `/danaco/programy/bin/<nazwa>` (Node), owijka ustawia `PATH`, `CHROME_PATH`, `PLAYWRIGHT_BROWSERS_PATH`
+Oba: `/danaco-nexus/danaco-programs/bin/<nazwa>` (Node), owijka ustawia `PATH`, `CHROME_PATH`, `PLAYWRIGHT_BROWSERS_PATH`
 — oba **wewnętrznie renderują przez headless Chromium** przy eksporcie do PDF/PNG/PPTX (marp) i PDF
 (slidev). Praca bezokienna, wyłącznie CPU. **Zastosuj `env -u DISPLAY`** przy każdym wywołaniu obu
 narzędzi — ten sam powód co w innych skillach tej partii opartych na headless Chromium (współdzielony,
@@ -42,11 +42,11 @@ prezentacją.
 
 ### Uruchamianie – stan 01.10.2026 (`NODE_PATH` już niepotrzebne)
 
-Nakładka `/danaco/programy/bin/marp` ustawia Node, przeglądarkę (`CHROME_PATH`) i katalog plików
+Nakładka `/danaco-nexus/danaco-programs/bin/marp` ustawia Node, przeglądarkę (`CHROME_PATH`) i katalog plików
 tymczasowych. Sprawdzone 01.10.2026 z katalogu w `$TMPDIR`, **bez** `NODE_PATH`: PDF 1,3 s (2 slajdy,
 960×540 pt), PPTX 1,5 s (130 KB), PNG `--images png` (1280×720 px na slajd), HTML 6 z 6 wywołań
 udanych – opisywane wcześniej błędy `Cannot find package '@marp-team/marp-core'` i sporadyczne
-`Converting 2 markdowns` nie wystąpiły. Gdyby wróciły: `export NODE_PATH=/danaco/programy/dokumenty/marp/program/node_modules`
+`Converting 2 markdowns` nie wystąpiły. Gdyby wróciły: `export NODE_PATH=/danaco-nexus/danaco-programs/dokumenty/marp/program/node_modules`
 i ponowienie wywołania.
 
 **Jakość slajdu (zasady, które warto egzekwować w treści Markdown):** jedna myśl na slajd; tytuł
@@ -73,7 +73,7 @@ każdego slajdu (`--images png`) i obejrzenie – przepełniony slajd marp ucina
 
 **1. HTML podstawowy**
 ```
-export NODE_PATH=/danaco/programy/dokumenty/marp/program/node_modules
+export NODE_PATH=/danaco-nexus/danaco-programs/dokumenty/marp/program/node_modules
 marp slajdy.md -o wynik.html
 ```
 Wynik próby: **poprawny plik HTML** (samodzielny, z osadzonym CSS/JS Marpit) gotowy do otwarcia w
@@ -175,7 +175,7 @@ slidev mcp [entry]             # serwer MCP po stdio — agent czyta/edytuje sla
 przepisy w tej sekcji działały poprawnie z katalogu roboczego zadania bez żadnej dodatkowej zmiennej
 środowiskowej. Architektura Vite/Vue, na której zbudowany jest `slidev`, rozwiązuje swoje zależności
 inaczej niż dynamiczny import silnika w `marp-cli` — nie zakładaj jednak automatycznie, że każde narzędzie
-Node zainstalowane w `/danaco/programy/<dziedzina>/<program>/program/node_modules/` będzie równie
+Node zainstalowane w `/danaco-nexus/danaco-programs/<dziedzina>/<program>/program/node_modules/` będzie równie
 bezproblemowe przy wywołaniu z zewnętrznego katalogu; testuj każde nowe narzędzie osobno z katalogu
 roboczego zadania, zanim założysz, że po prostu „zadziała".
 
@@ -308,5 +308,5 @@ edytowana bezpośrednio przez agenta przez MCP — `slidev`.
 Żaden z dwóch programów nie zawiera modeli AI ani danych z osobną licencją. Fonty osadzane przez motywy
 (domyślne motywy obu narzędzi używają fontów systemowych/webowych z własnymi, niezależnymi licencjami) —
 jeśli motyw marki wymusza niestandardowy krój pisma przez `@font-face`, upewnij się, że licencja tego kroju
-pozwala na osadzenie w dokumencie dystrybuowanym do klienta (patrz `/danaco/programy/zasoby/kroje` — manifest z
+pozwala na osadzenie w dokumencie dystrybuowanym do klienta (patrz `/danaco-nexus/danaco-programs/zasoby/kroje` — manifest z
 jawnymi warunkami użycia każdego kroju dostępnego na serwerze).

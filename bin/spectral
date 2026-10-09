@@ -1,4 +1,4 @@
 #!/bin/sh
 # Spectral 6.16: lint opisow OpenAPI, AsyncAPI i JSON/YAML wedlug regul.
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-exec /danaco/programy/kod/node/bin/spectral "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/node/bin/spectral "$@"

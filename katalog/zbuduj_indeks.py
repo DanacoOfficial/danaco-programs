@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Buduje z rejestru katalog/rejestr/<dzial>.json (15 dzialow, opisy w katalog/dzialy.json):
-- /danaco/programy/katalog/INDEKS.md - spis programow z opisami (dowiazanie: /danaco/programy/INDEKS.md;
+- /danaco-nexus/danaco-programs/katalog/INDEKS.md - spis programow z opisami (dowiazanie: /danaco-nexus/danaco-programs/INDEKS.md;
   lezy w katalog/, bo katalog jest zapisywalny dla grupy programy-zapis),
-- /danaco/programy/katalog/sciezki.sh - PATH ze wszystkimi katalogami polecen programow
+- /danaco-nexus/danaco-programs/katalog/sciezki.sh - PATH ze wszystkimi katalogami polecen programow
   (wczytuja go ~/.profile i ~/.bashrc konta; programy uruchamia sie po nazwie),
-- /danaco/programy/katalog/maszyny.json - maszyny stref srodowisk (zbuduj_maszyny: konfiguracja uslugi,
+- /danaco-nexus/danaco-programs/katalog/maszyny.json - maszyny stref srodowisk (zbuduj_maszyny: konfiguracja uslugi,
   WZORZEC-NARZEDZIA.md i frontmatter skilli maszyn); czyta go serwer MCP, hook obowiazku opisu i Nexus.
 
 Przed budowa sprawdza kazdy plik rejestru wedlug katalog/schemat-rejestru.json (pola wymagane,
@@ -16,7 +16,7 @@ Bledy walidacji: wypisane, indeks i tak powstaje (produkcja czyta rejestr na zyw
 Wpis trafia do indeksu tylko wtedy, gdy jego sciezka istnieje na dysku.
 Nic z tego nie trafia do CLAUDE.md.
 Uruchomienie (pod blokada rejestru, zapis atomowy):
-  flock /danaco/programy/katalog/.blokada-rejestru python3 /danaco/programy/katalog/zbuduj_indeks.py [--sprawdz]
+  flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py [--sprawdz]
   --sprawdz  tylko walidacja i liczby, bez zapisu INDEKS.md i sciezki.sh
 Proba na kopii: DANACO_KATALOG=<kopia katalogu> DANACO_INDEKS=<plik> python3 zbuduj_indeks.py
 (sciezki.sh trafia wtedy do <kopia katalogu>/sciezki.sh).
@@ -29,7 +29,7 @@ import sys
 from collections import defaultdict
 from datetime import date
 
-PROGRAMY = "/danaco/programy"
+PROGRAMY = "/danaco-nexus/danaco-programs"
 KATALOG = os.environ.get("DANACO_KATALOG", os.path.join(PROGRAMY, "katalog"))
 REJESTR = os.path.join(KATALOG, "rejestr")
 INDEKS = os.environ.get("DANACO_INDEKS", os.path.join(PROGRAMY, "katalog", "INDEKS.md"))
@@ -40,7 +40,7 @@ ALIASY = os.path.join(KATALOG, "aliasy.json")
 SKILLE = os.path.join(KATALOG, "skille")
 MASZYNY = os.path.join(KATALOG, "maszyny.json")
 SRODOWISKA_KONF = os.environ.get("DANACO_SRODOWISKA_KONF", "/etc/danaco/srodowiska.json")
-SRODOWISKA_NARZEDZIA = os.environ.get("DANACO_SRODOWISKA_NARZEDZIA", "/danaco/uslugi/srodowiska/WZORZEC-NARZEDZIA.md")
+SRODOWISKA_NARZEDZIA = os.environ.get("DANACO_SRODOWISKA_NARZEDZIA", "/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md")
 SKILL_MASZYN = "maszyny-wirtualne"
 POLECENIE_MASZYN = "danaco-srodowisko"
 # Pola strefy z konfiguracji uslugi, ktore trafiaja do wykazu maszyny; reszta (sciezki, klucze, porty) zostaje w /etc.
@@ -393,12 +393,12 @@ def zbuduj(wpisy, aliasy=None):
         "",
         f"Stan: {date.today().isoformat()}. Programow w katalogu: {len(wpisy)}"
         + (f" (+ {sum(len(v) for v in aliasy.values())} aliasow i polecen pakietow w katalog/aliasy.json)." if aliasy else "."),
-        "Wszystkie programy leza w `/danaco/programy` i uruchamia sie je po nazwie: katalogi polecen sa w PATH",
-        "(`/danaco/programy/katalog/sciezki.sh`, wczytywany przez `~/.profile` i `~/.bashrc`). Nie instaluj wlasnych",
-        "odpowiednikow. Nowy program: katalog `/danaco/programy/<nazwa>`, polecenie w `/danaco/programy/bin`,",
-        "wpis w `/danaco/programy/katalog/rejestr/<dzial>.json` (dzialy: `katalog/dzialy.json`, pola i wymagania:",
-        "`katalog/schemat-rejestru.json`), potem `flock /danaco/programy/katalog/.blokada-rejestru python3",
-        "/danaco/programy/katalog/zbuduj_indeks.py`.",
+        "Wszystkie programy leza w `/danaco-nexus/danaco-programs` i uruchamia sie je po nazwie: katalogi polecen sa w PATH",
+        "(`/danaco-nexus/danaco-programs/katalog/sciezki.sh`, wczytywany przez `~/.profile` i `~/.bashrc`). Nie instaluj wlasnych",
+        "odpowiednikow. Nowy program: katalog `/danaco-nexus/danaco-programs/<nazwa>`, polecenie w `/danaco-nexus/danaco-programs/bin`,",
+        "wpis w `/danaco-nexus/danaco-programs/katalog/rejestr/<dzial>.json` (dzialy: `katalog/dzialy.json`, pola i wymagania:",
+        "`katalog/schemat-rejestru.json`), potem `flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3",
+        "/danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py`.",
         "",
     ]
     for dz in sorted(grupy, key=lambda k: list(NAZWY_DZIALOW).index(k) if k in NAZWY_DZIALOW else 99):
@@ -425,7 +425,7 @@ def zbuduj(wpisy, aliasy=None):
 
 def katalogi_polecen(wpisy):
     """Katalogi polecen do PATH: katalogi /danaco z PATH w /etc/environment w tej samej kolejnosci co przy
-    logowaniu przez PAM (/danaco/uzytkownik/claude-code/bin i /danaco/programy/bin), /danaco/programy/bin
+    logowaniu przez PAM (/danaco-nexus/danaco-services/claude-code/bin i /danaco-nexus/danaco-programs/bin), /danaco-nexus/danaco-programs/bin
     zawsze obecny, potem katalogi programow z rejestru, ktorych polecenia nie ma w zadnym z nich (gdy kazdy
     program ma polecenie w bin/, nie ma takich). Srodowiska Pythona (srodowiska/*/bin, */srodowisko/bin)
     tylko te z /etc/environment - kazde ma wlasne python i pip."""
@@ -458,8 +458,8 @@ def katalogi_polecen(wpisy):
 
 def zbuduj_sciezki(katalogi):
     return "\n".join([
-        "# Wygenerowano z rejestru programow (/danaco/programy/katalog/zbuduj_indeks.py) - nie edytowac recznie.",
-        "# Katalogi polecen programow serwera Danaco, na poczatku PATH; spis z opisami: /danaco/programy/INDEKS.md.",
+        "# Wygenerowano z rejestru programow (/danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py) - nie edytowac recznie.",
+        "# Katalogi polecen programow serwera Danaco, na poczatku PATH; spis z opisami: /danaco-nexus/danaco-programs/INDEKS.md.",
         "# Wczytuja go ~/.profile i ~/.bashrc (dziala w sh i bash, mozna wczytac wielokrotnie).",
         'DANACO_PROGRAMY_PATH="' + ":".join(katalogi) + '"',
         'danaco_nowa="$DANACO_PROGRAMY_PATH"',

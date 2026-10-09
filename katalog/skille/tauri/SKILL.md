@@ -48,8 +48,8 @@ zainstalowany na serwerze), a logikę natywną/backendową pisze się w Ruście.
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/bin/tauri --version   # tauri-cli 2.11.5
-/danaco/programy/bin/tauri info
+/danaco-nexus/danaco-programs/bin/tauri --version   # tauri-cli 2.11.5
+/danaco-nexus/danaco-programs/bin/tauri info
 ```
 Polecenie jest w PATH jako `tauri`. Pozycja w rejestrze programów jako `uzupelnienie` bez
 udokumentowanego osobnego katalogu instalacyjnego poza PATH — samo polecenie `tauri` z PATH jest

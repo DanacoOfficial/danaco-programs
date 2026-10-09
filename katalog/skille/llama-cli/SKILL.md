@@ -1,6 +1,6 @@
 ---
 name: llama-cli
-description: "llama-cli to wiersz poleceń silnika llama.cpp (0.5.0-dev) na CPU serwera Danaco: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API i bez wysyłania danych poza serwer (na dysku Bielik 11B i 7B oraz PLLuM 12B w /danaco/programy/modele). Sięgaj po ten skill przy zleceniach: zapytaj lokalny model językowy, przetestuj model GGUF przed wdrożeniem, wygeneruj krótki tekst w skrypcie bez sieci, sprawdź polską gramatykę lub styl modelu. Opcja -st kończy po jednej odpowiedzi i jest obowiązkowa w skryptach. Do wielu zapytań do tego samego modelu używaj llama-server, do pytań o obraz llama-mtmd-cli, a do własnego rozumowania agenta modelu docelowego agenta, nie lokalnego modelu."
+description: "llama-cli to wiersz poleceń silnika llama.cpp (0.5.0-dev) na CPU serwera Danaco: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API i bez wysyłania danych poza serwer (na dysku Bielik 11B i 7B oraz PLLuM 12B w /danaco-nexus/danaco-programs/modele). Sięgaj po ten skill przy zleceniach: zapytaj lokalny model językowy, przetestuj model GGUF przed wdrożeniem, wygeneruj krótki tekst w skrypcie bez sieci, sprawdź polską gramatykę lub styl modelu. Opcja -st kończy po jednej odpowiedzi i jest obowiązkowa w skryptach. Do wielu zapytań do tego samego modelu używaj llama-server, do pytań o obraz llama-mtmd-cli, a do własnego rozumowania agenta modelu docelowego agenta, nie lokalnego modelu."
 license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program llama-cli (llama.cpp): MIT"
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-ai, narzędzie uruchom"
 metadata:
@@ -44,16 +44,16 @@ docelowego.
 
 | Co | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/llama-cli` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/llama-cli` |
 | silnik | llama.cpp 0.5.0-dev, procesor (bez GPU) |
-| modele tekstu | `/danaco/programy/modele/tekst/` |
-| Bielik 11B v3 Instruct (Q4_K_M) | `/danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf` |
-| Bielik-Minitron 7B v3 Instruct (Q5_K_M) | `/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf` |
-| PLLuM 12B chat | katalog `/danaco/programy/modele/tekst/pllum-12b-chat-2512-gguf/` |
+| modele tekstu | `/danaco-nexus/danaco-programs/modele/tekst/` |
+| Bielik 11B v3 Instruct (Q4_K_M) | `/danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf` |
+| Bielik-Minitron 7B v3 Instruct (Q5_K_M) | `/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf` |
+| PLLuM 12B chat | katalog `/danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf/` |
 | rejestr | wpis `llama-cli`, dział ai, próba `llama-cli --version` |
 
 Modele leżą w szafce tylko do odczytu. Wyniki zapisuj w `$TMPDIR` albo w katalogu projektu, nigdy w
-`/danaco/programy`.
+`/danaco-nexus/danaco-programs`.
 
 ## Najważniejsze opcje
 
@@ -100,7 +100,7 @@ Jedna odpowiedź modelu Bielik-Minitron 7B na pytanie po polsku (przepis przenie
 skilla i dopasowany do wpisu rejestru):
 
 ```bash przepis
-MODEL=/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
+MODEL=/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
 timeout 280 nice -n 19 llama-cli -m "$MODEL" -p 'Wymień trzy stolice Europy.' -n 60 -st -t 8 --simple-io > odpowiedz.txt 2>/dev/null
 test -s odpowiedz.txt && echo plik-utworzony
 # limit: 300
@@ -110,7 +110,7 @@ test -s odpowiedz.txt && echo plik-utworzony
 Ta sama generacja z wyłączonym trybem rozmowy i małym kontekstem:
 
 ```bash przepis
-MODEL=/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
+MODEL=/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
 timeout 280 nice -n 19 llama-cli -m "$MODEL" -p 'Napisz jedno zdanie o Gdańsku.' -n 40 -c 512 -no-cnv -t 8 > odpowiedz.txt 2>/dev/null
 test -s odpowiedz.txt && echo plik-utworzony
 # limit: 300
@@ -123,7 +123,7 @@ Prompt zapisany w pliku z polskimi znakami i przekazany przez podstawienie:
 cat > prompt.txt <<'KONIEC'
 Podaj jedno zdanie zaproszenia na wyprzedaż mebli ogrodowych. Użyj dopełniacza liczby mnogiej słowa „mebel”.
 KONIEC
-MODEL=/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
+MODEL=/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
 timeout 280 nice -n 19 llama-cli -m "$MODEL" -p "$(cat prompt.txt)" -n 60 -st -t 8 --simple-io > odpowiedz.txt 2>/dev/null
 test -s odpowiedz.txt && echo plik-utworzony
 # limit: 300
@@ -135,14 +135,14 @@ automatycznego:
 
 ```bash przepis-bez-uruchomienia
 # powód: tryb interaktywny czeka na wejście człowieka i nie kończy się sam
-llama-cli -m /danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf -c 4096
+llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf -c 4096
 ```
 
 Model PLLuM wymaga nazwy pliku, której źródła nie podają:
 
 ```bash przepis-bez-uruchomienia
 # powód: dokładna nazwa pliku GGUF w katalogu pllum-12b-chat-2512-gguf nie jest potwierdzona w źródłach
-llama-cli -m /danaco/programy/modele/tekst/pllum-12b-chat-2512-gguf/<plik>.gguf -p 'Napisz jedno zdanie o Gdańsku.' -n 80 -st
+llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf/<plik>.gguf -p 'Napisz jedno zdanie o Gdańsku.' -n 80 -st
 ```
 
 ## Najczęstsze pułapki

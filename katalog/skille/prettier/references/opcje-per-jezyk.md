@@ -100,7 +100,7 @@ katalogów — jeden config, jedna komenda `prettier --write .` dla całego proj
 
 ## Integracja z hookami gita (lefthook)
 
-Na serwerze Danaco dostępny jest `lefthook` (`/danaco/programy/bin/lefthook`) do uruchamiania
+Na serwerze Danaco dostępny jest `lefthook` (`/danaco-nexus/danaco-programs/bin/lefthook`) do uruchamiania
 kontroli przy operacjach gita — typowy wzorzec to `prettier --write` tylko na plikach faktycznie
 zmienianych w commicie (staged), nie na całym repo, żeby hook przed commitem był szybki nawet w
 dużym systemie web:
@@ -113,6 +113,6 @@ pre-commit:
       run: prettier --write {staged_files} && git add {staged_files}
 ```
 
-Wzorcowa konfiguracja `lefthook.yml` dla projektów Danaco leży w `/danaco/programy/zasoby/wzorce/
+Wzorcowa konfiguracja `lefthook.yml` dla projektów Danaco leży w `/danaco-nexus/danaco-programs/zasoby/wzorce/
 lefthook.yml` — warto z niej wystartować zamiast pisać hook od zera, i dopasować listę poleceń
 (prettier, eslint, tsc) do realnych narzędzi używanych w danym projekcie klienta.

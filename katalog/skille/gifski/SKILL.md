@@ -45,9 +45,9 @@ Zmierzone na tym samym 4-sekundowym klipie 640×360, 15 kl/s (przepisy 3 i 11):
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `gifski` → `/danaco/programy/bin/gifski` (dowiązanie) → `/danaco/programy/grafika/gifski/program/gifski` |
+| Polecenie | `gifski` → `/danaco-nexus/danaco-programs/bin/gifski` (dowiązanie) → `/danaco-nexus/danaco-programs/grafika/gifski/program/gifski` |
 | Wersja | `gifski --version` → `gifski 1.34.0` |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`, wpis `gifski` (dział `wideo`); wywołanie: `ffmpeg -i film.mp4 -f yuv4mpegpipe - \| gifski --fps 15 --width 640 -Q 85 -o animacja.gif -` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, wpis `gifski` (dział `wideo`); wywołanie: `ffmpeg -i film.mp4 -f yuv4mpegpipe - \| gifski --fps 15 --width 640 -Q 85 -o animacja.gif -` |
 | Konfiguracja | brak — tylko opcje wiersza poleceń |
 | Towarzyszące | `ffmpeg` 9.0.2 (dekodowanie, Y4M, `drawtext`), `magick` (klatki, kontrola), `gifsicle` (edycja GIF), `avifenc` |
 
@@ -56,7 +56,7 @@ Zmierzone na tym samym 4-sekundowym klipie 640×360, 15 kl/s (przepisy 3 i 11):
 - gifski nie ma pamięci podręcznej ani konfiguracji; pisze tylko plik z `-o` (albo stdout przy `-o -`).
 - Pośredni plik `.y4m` jest ogromny: 4 s 960×540 przy 25 kl/s to 77,8 MB (surowe klatki). Zamiast zapisywać
   go na dysk używaj potoku (`ffmpeg … -f yuv4mpegpipe - | gifski … -`); jeśli musisz (kilka prób na tym samym
-  materiale), trzymaj go w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`, czyszczony po 2 dniach) i usuń po pracy.
+  materiale), trzymaj go w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`, czyszczony po 2 dniach) i usuń po pracy.
 - Klatki PNG z `ffmpeg -vf fps=… klatki/k%04d.png` też w `$TMPDIR`; gotowy GIF — w projekcie.
 - Nic nie zapisuj w `~`.
 

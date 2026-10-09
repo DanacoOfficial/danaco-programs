@@ -1,3 +1,3 @@
 #!/bin/sh
 # Jedno wyszukiwanie we wszystkich bibliotekach zasobow: npm, szablony, bloki, ikony, kroje, grafika, 3D, Lottie.
-exec /danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 /danaco/programy/agenci/narzedzia-danaco/danaco_zasoby.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 /danaco-nexus/danaco-programs/agenci/narzedzia-danaco/danaco_zasoby.py "$@"

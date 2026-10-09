@@ -20,7 +20,7 @@ Na tym serwerze masz cały łańcuch:
 | wysyłka do kolejki serwera CUPS | `lp`, `lpstat`, `lpoptions` | `/usr/bin` |
 | wirtualna drukarka IPP do prób | `ippeveprinter` | `/usr/sbin` |
 | wirtualny skaner do prób | backend SANE `test` (włączany zmienną, bez zmian w `/etc`) | biblioteka SANE |
-| skany → jeden PDF bez rekompresji | `img2pdf` | `/danaco/programy/bin` |
+| skany → jeden PDF bez rekompresji | `img2pdf` | `/danaco-nexus/danaco-programs/bin` |
 
 **Ograniczenie środowiska:** serwer stoi w centrum danych. `airscan-discover` i `scanimage -L` nie
 znajdą tu żadnego fizycznego urządzenia, a lokalny scheduler CUPS nie działa (`lpstat -p` →

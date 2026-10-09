@@ -22,7 +22,7 @@ sposobem jest napisanie skryptu `.sh` w polu `pliki_tekstowe` i wywołanie `pole
 - `set -euo pipefail` + `trap` daje **przewidywalne** zachowanie przy błędzie: skrypt, który się
   cicho nie wywala w połowie, tylko zatrzymuje się i mówi dlaczego — kluczowe, gdy wynik czyta
   model, a nie człowiek przy terminalu.
-- `shellcheck` i `shfmt` są na serwerze (oba w PATH pod samą nazwą, przez `/danaco/programy/bin`)
+- `shellcheck` i `shfmt` są na serwerze (oba w PATH pod samą nazwą, przez `/danaco-nexus/danaco-programs/bin`)
   — każdy nietrywialny skrypt wart jest przepuszczenia przez
   `shellcheck` PRZED uruchomieniem: łapie realne błędy (rozbite na spacjach `$f`, `ls` w pętli,
   niezacytowane zmienne), nie tylko styl.
@@ -31,16 +31,16 @@ sposobem jest napisanie skryptu `.sh` w polu `pliki_tekstowe` i wywołanie `pole
 - Do przetwarzania tekstu kolumnami, sum, filtrów liczbowych — `awk` (osobny skill) jest
   krótszy i szybszy niż odtwarzanie tego samego w bashu pętlą i `cut`/`IFS`.
 - Do samej podmiany tekstu w pliku — `sed` (osobny skill) albo `sd`
-  (`/danaco/programy/kod/narzedzia/sd`, prostsza składnia, opisane w skillu `narzedzia`), nie
+  (`/danaco-nexus/danaco-programs/kod/narzedzia/sd`, prostsza składnia, opisane w skillu `narzedzia`), nie
   pętla bash z `read`+podmianą ręczną.
 - Do szukania plików po nazwie/czasie/rozmiarze — `find` (osobny skill) albo szybszy `fd`
-  (`/danaco/programy/kod/narzedzia/fd`), nie własna rekurencyjna funkcja w bashu.
+  (`/danaco-nexus/danaco-programs/kod/narzedzia/fd`), nie własna rekurencyjna funkcja w bashu.
 - Do logiki z prawdziwymi strukturami danych (JSON, wielowymiarowe dane, liczby zmiennoprzecinkowe
   poza prostym `bc`) — `python` (w PATH pod samą nazwą) jest czytelniejszy i mniej pułapkowy niż
   bash z `jq`+tablicami dla czegokolwiek złożonego.
 - Skrypt uruchamiany **wielokrotnie** przez wiele kont/zadań i mający zostać na stałe — to nie
   jest zadanie dla `pliki_tekstowe` w jednym zadaniu; taki program dostaje właściwe miejsce w
-  `/danaco/programy/<nazwa>` (poza zakresem agenta w rozmowie).
+  `/danaco-nexus/danaco-programs/<nazwa>` (poza zakresem agenta w rozmowie).
 
 ## 2. Uruchamianie na serwerze Nexusa
 
@@ -56,7 +56,7 @@ v3.14.1
 ```
 
 `bash` jest programem serwera jak każdy inny (`/usr/bin/bash`, w PATH). `shellcheck` i `shfmt`
-mają własne wpisy w rejestrze i osobne polecenia w PATH przez `/danaco/programy/bin`.
+mają własne wpisy w rejestrze i osobne polecenia w PATH przez `/danaco-nexus/danaco-programs/bin`.
 
 ### 2.2. Dwa różne miejsca, w których bash bywa uruchamiany — NIE mylić
 
@@ -96,9 +96,9 @@ Skrypt bash pisany dla `run_program` zakłada **środowisko run_program**, nie t
   gdzie się zmieścić niezależnie od tego, jak głęboko zagnieżdżony jest katalog zadania.
   `mktemp -d` (przepis 6) tworzy więc katalog w tym krótkim `/tmp`, nie w `.dom`.
 - `PATH` w środku to `<HOME>/.bin` (tylko podmieniony `rm`, patrz niżej) + pełna ścieżka
-  systemowa (`/danaco/programy/bin`, `/usr/bin`…) — nazwa programu bez ścieżki wystarcza.
+  systemowa (`/danaco-nexus/danaco-programs/bin`, `/usr/bin`…) — nazwa programu bez ścieżki wystarcza.
 - **`rm` w `run_program` jest ZWYKŁYM `/usr/bin/rm`**, nie owijką serwera, która przenosi pliki
-  do kosza `/danaco/kosz`. To celowe: katalog roboczy zadania i tak znika po jego zakończeniu,
+  do kosza `/danaco-nexus/danaco-trash`. To celowe: katalog roboczy zadania i tak znika po jego zakończeniu,
   więc kasowanie ma być kasowaniem, bez kopiowania do kosza na innym dysku. (Ta owijka-kosz
   istnieje i działa np. w sesji programistycznej — nie myl jej z zachowaniem wewnątrz
   `run_program`; szczegół udokumentowany, żeby nie tłumaczyć sobie niespójnie zachowania `rm`

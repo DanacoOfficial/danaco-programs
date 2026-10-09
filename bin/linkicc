@@ -1,4 +1,4 @@
 #!/bin/sh
 # linkicc z LittleCMS 2.16 (przenosny, statyczny): systemowy 2.17 nie tworzy transformacji.
 # Opcje sklejane z wartoscia: -o<plik> -t<n>.
-exec /danaco/programy/grafika/linkicc/program/bin/linkicc "$@"
+exec /danaco-nexus/danaco-programs/grafika/linkicc/program/bin/linkicc "$@"

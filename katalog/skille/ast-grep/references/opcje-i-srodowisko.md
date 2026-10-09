@@ -4,12 +4,12 @@
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `ast-grep` → `/danaco/programy/kod/node/bin/ast-grep` (dowiązanie, bez nakładki i bez zmiennych) |
-| Program | `/danaco/programy/kod/node/lib/node_modules/@ast-grep/cli/ast-grep` — ELF x86-64, 52 MB (wszystkie gramatyki w środku) |
-| Alias `sg` | `/danaco/programy/kod/node/bin/sg` → osobna mała binarka (439 KB) z tego samego pakietu; wypisuje na stderr `WARNING: sg is deprecated. Use ast-grep instead.` i działa jak `ast-grep` |
+| Polecenie | `ast-grep` → `/danaco-nexus/danaco-programs/kod/node/bin/ast-grep` (dowiązanie, bez nakładki i bez zmiennych) |
+| Program | `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/@ast-grep/cli/ast-grep` — ELF x86-64, 52 MB (wszystkie gramatyki w środku) |
+| Alias `sg` | `/danaco-nexus/danaco-programs/kod/node/bin/sg` → osobna mała binarka (439 KB) z tego samego pakietu; wypisuje na stderr `WARNING: sg is deprecated. Use ast-grep instead.` i działa jak `ast-grep` |
 | Systemowe `sg` | `/usr/bin/sg` → `newgrp` (zmiana grupy). Katalog `kod/node/bin` stoi w PATH przed `/usr/bin`, więc w sesji z `sciezki.sh` wygrywa ast-grep; w PATH bez programów Danaco `sg` to `newgrp` — w skryptach pisz `ast-grep` |
 | Wersja | `ast-grep --version` → `ast-grep 0.45.3` (pakiet `@ast-grep/cli` 0.45.3, licencja MIT) |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`: wpisy `ast-grep` (wywołanie `ast-grep run -p 'wzorzec' -l ts`, `obowiazkowy_dla: kod, praca-rownolegla`) i `sg` (`kiedy_NIE_uzywac`: w skryptach pełna nazwa) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: wpisy `ast-grep` (wywołanie `ast-grep run -p 'wzorzec' -l ts`, `obowiazkowy_dla: kod, praca-rownolegla`) i `sg` (`kiedy_NIE_uzywac`: w skryptach pełna nazwa) |
 | Konfiguracja projektu | `sgconfig.yml` w katalogu projektu lub wyżej (szukany w górę od katalogu bieżącego) albo `-c ŚCIEŻKA`; ścieżki `ruleDirs` liczone względem pliku konfiguracji |
 | Języki (`-l`) | Bash, C, Cpp, CSharp, Css, Dart, Elixir, Go, Haskell, Hcl, Html, Java, JavaScript, Json, Kotlin, Lua, Markdown, Nix, Php, Python, Ruby, Rust, Scala, Solidity, Swift, Tsx, TypeScript, Yaml; akceptowane też skróty (`ts`, `py`, `js`) i nazwy małymi literami |
 
@@ -19,11 +19,11 @@
   pusty katalog (29.09.2026): po `run` i `scan` katalog nadal pusty. Zapisuje tylko pliki źródłowe
   przy `-U`/`--update-all`, snapshoty testów (`ast-grep test -U`) i szkielety z `ast-grep new`.
 - Eksperymenty z regułami i kopie kodu do próbnych przepisań trzymaj w `$TMPDIR`
-  (`/danaco/cache/konta/$USER/tmp`, sprzątany po 2 dniach nieużywania), np.
+  (`/danaco-nexus/danaco-cache/konta/$USER/tmp`, sprzątany po 2 dniach nieużywania), np.
   `mkdir -p "$TMPDIR/sg-proba" && cp -r src "$TMPDIR/sg-proba/"`. Nigdy w `~` (zamknięty do zapisu)
   i nie w repozytorium, jeśli to tylko próba.
 - `ast-grep new project -y` wpisuje do `sgconfig.yml` **ścieżki bezwzględne** katalogu, w którym go
-  uruchomiono (sprawdzone: `ruleDirs: - /danaco/cache/.../rules`). Szkielet założony w `$TMPDIR`
+  uruchomiono (sprawdzone: `ruleDirs: - /danaco-nexus/danaco-cache/.../rules`). Szkielet założony w `$TMPDIR`
   i przeniesiony do projektu wskazywałby katalog, który za 2 dni zniknie — zamień na względne
   (`rules`, `rule-tests`, `utils`), przepis 9.
 - Wynik do dalszej obróbki (JSON, SARIF) zapisuj w `$TMPDIR` albo w katalogu artefaktów projektu,

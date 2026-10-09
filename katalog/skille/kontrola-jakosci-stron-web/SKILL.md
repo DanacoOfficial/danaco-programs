@@ -22,10 +22,10 @@ apca-kontrast --help
 html-validate --version
 ```
 
-`apca-kontrast`: `/danaco/programy/bin/apca-kontrast` → `node /danaco/programy/web/biblioteki-dodatki/
+`apca-kontrast`: `/danaco-nexus/danaco-programs/bin/apca-kontrast` → `node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/
 program/apca.mjs` (ten sam katalog co `dziel-wyrazy`/`anim-klatki` — czysta funkcja matematyczna, bez
-przeglądarki, natychmiastowa). `html-validate`: `/danaco/programy/bin/html-validate` → pakiet npm
-zainstalowany globalnie w `/danaco/programy/web/html-validate/program/` (w odróżnieniu od `marp`, opisanego
+przeglądarki, natychmiastowa). `html-validate`: `/danaco-nexus/danaco-programs/bin/html-validate` → pakiet npm
+zainstalowany globalnie w `/danaco-nexus/danaco-programs/web/html-validate/program/` (w odróżnieniu od `marp`, opisanego
 w skillu `prezentacje-z-markdown`, `html-validate` **nie** wymaga ustawiania `NODE_PATH` przy wywołaniu z
 katalogu roboczego agenta — potwierdzone brakiem jakichkolwiek błędów rezolucji modułów we wszystkich
 przepisach tej sekcji). Żaden nie łączy się z siecią ani
@@ -33,7 +33,7 @@ nie renderuje strony w przeglądarce — oba działają na podanych kolorach/pli
 stąd brak potrzeby `env -u DISPLAY` (nie dotyczy ich problem współdzielonego ekranu `:99` opisany w innych
 skillach tej partii).
 
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco/programy`, `/usr`,
+**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco-nexus/danaco-programs`, `/usr`,
 `/etc` tylko do odczytu — bez znaczenia dla tych dwóch narzędzi; oba działają w pełni lokalnie, bez sieci;
 oba narzędzia — pojedyncze milisekundy na wywołanie; limity `run_program` (600 s, 40 plików, 1,5 GB, 6000
 znaków ostatniego wyjścia) bez praktycznego znaczenia przy typowej pracy.

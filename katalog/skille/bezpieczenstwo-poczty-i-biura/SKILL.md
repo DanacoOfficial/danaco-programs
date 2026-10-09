@@ -56,14 +56,14 @@ $ olevba --help | head -3
 Python 3.13.15")
 ```
 
-`checkdmarc` to pakiet Python zainstalowany globalnie (`/danaco/programy/bin/checkdmarc`). `oleid`/
-`olevba` to skrypty powłoki w `/danaco/programy/bin/` wywołujące dedykowane środowisko Python:
+`checkdmarc` to pakiet Python zainstalowany globalnie (`/danaco-nexus/danaco-programs/bin/checkdmarc`). `oleid`/
+`olevba` to skrypty powłoki w `/danaco-nexus/danaco-programs/bin/` wywołujące dedykowane środowisko Python:
 ```
-$ head -3 /danaco/programy/bin/oleid
+$ head -3 /danaco-nexus/danaco-programs/bin/oleid
 #!/bin/sh
-exec /danaco/programy/bezpieczenstwo/oletools/srodowisko/bin/oleid "$@"
+exec /danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/bin/oleid "$@"
 ```
-— czyli `oletools` ma **własne** środowisko wirtualne (`/danaco/programy/bezpieczenstwo/oletools/
+— czyli `oletools` ma **własne** środowisko wirtualne (`/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/
 srodowisko/`), niezależne od systemowego `python3`; nie próbuj `pip install oletools` gdzie
 indziej, wszystko już jest zainstalowane pod tymi poleceniami. Praca bezokienna, tylko CPU, bez
 modeli AI.
@@ -407,7 +407,7 @@ PROGRESS" (nie oznacza niestabilności API narzędzia, tylko ciągły rozwój no
 
 ## Polecenia oletools: mraptor, msodde, oleobj, rtfobj
 
-Te cztery polecenia pochodzą z pakietu oletools 0.60 (to samo środowisko co `olevba` i `oleid`, `/danaco/programy/bezpieczenstwo/oletools/srodowisko`) i mają nakładki w `/danaco/programy/bin/`. Każde przyjmuje jeden lub kilka plików i tylko je czyta – nic nie uruchamia. Podejrzane dokumenty analizuje się wyłącznie w katalogu tymczasowym, nie w katalogu domowym.
+Te cztery polecenia pochodzą z pakietu oletools 0.60 (to samo środowisko co `olevba` i `oleid`, `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko`) i mają nakładki w `/danaco-nexus/danaco-programs/bin/`. Każde przyjmuje jeden lub kilka plików i tylko je czyta – nic nie uruchamia. Podejrzane dokumenty analizuje się wyłącznie w katalogu tymczasowym, nie w katalogu domowym.
 
 | Polecenie | Do czego | Najczęstsze opcje |
 |---|---|---|

@@ -1,10 +1,10 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# pysemgrep - pythonowa czesc semgrep (srodowisko /danaco/programy/bezpieczenstwo/semgrep): dziennik i ustawienia poza zamknietym
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# pysemgrep - pythonowa czesc semgrep (srodowisko /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep): dziennik i ustawienia poza zamknietym
 # domem - bez tego konczy sie PermissionError na ~/.semgrep. Bez sprawdzania wersji w sieci. (2026-10-01)
 K="$DANACO_KONTO/semgrep"; mkdir -p "$K" 2>/dev/null
 export SEMGREP_LOG_FILE="${SEMGREP_LOG_FILE:-$K/semgrep.log}"
 export SEMGREP_SETTINGS_FILE="${SEMGREP_SETTINGS_FILE:-$K/settings.yml}"
 export SEMGREP_VERSION_CACHE_PATH="${SEMGREP_VERSION_CACHE_PATH:-$K/versions_cache}"
 export SEMGREP_ENABLE_VERSION_CHECK=0 SEMGREP_SEND_METRICS="${SEMGREP_SEND_METRICS:-off}"
-exec /danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/pysemgrep "$@"
+exec /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/pysemgrep "$@"

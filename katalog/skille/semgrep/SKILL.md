@@ -7,8 +7,8 @@ description: "Pakiet kompetencji: statyczna analiza bezpieczeństwa (SAST) Semgr
 
 Semgrep dopasowuje wzorce do drzewa składni (nie tekstu) i śledzi przepływ danych od źródła (np.
 `request.args`) do ujścia (np. `cursor.execute`). Na Nexusie: `semgrep` 1.177.0 (nakładka: dziennik
-i ustawienia w `/danaco/cache/konta/<konto>/semgrep`, bez metryk i sprawdzania wersji), reguły
-offline w `/danaco/programy/bezpieczenstwo/semgrep/reguly` (2191 plików), reguły Danaco w
+i ustawienia w `/danaco-nexus/danaco-cache/konta/<konto>/semgrep`, bez metryk i sprawdzania wersji), reguły
+offline w `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly` (2191 plików), reguły Danaco w
 `scripts/reguly-danaco/`.
 
 ## 1. Kiedy i po co
@@ -42,7 +42,7 @@ offline w `/danaco/programy/bezpieczenstwo/semgrep/reguly` (2191 plików), regu�
 
 ## 3. Środowisko Nexusa (sprawdzone 02.10.2026)
 
-- Zawsze lokalne reguły (`--config /danaco/programy/bezpieczenstwo/semgrep/reguly/<język>/…`);
+- Zawsze lokalne reguły (`--config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/<język>/…`);
   `--config auto` nie działa offline (`Cannot create auto config when metrics are off`).
 - `--no-git-ignore` przy kodzie nieśledzonym przez git – inaczej „Nothing to scan” (najczęstszy fałszywy zero).
 - `semgrep scan` bez `--error` kończy się kodem **0** mimo trafień – bramkę buduj na `--error` albo JSON.

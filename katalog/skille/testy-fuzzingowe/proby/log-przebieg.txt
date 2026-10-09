@@ -46,7 +46,7 @@ $ file crashme
 crashme: ELF 64-bit LSB pie executable, x86-64, ... with debug_info, not stripped
 
 === honggfuzz: sesja fuzzingu (limit 15 s, tryb stdin, 2 wątki) ===
-$ flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
+$ flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
     honggfuzz --stdin_input --run_time 15 --timeout 2 --threads 2 \
       -i corpus_in -o wyniki_honggfuzz --exit_upon_crash -- ./crashme
 Persistent signature found in './crashme'. Enabling persistent fuzzing mode
@@ -80,7 +80,7 @@ $ ls -la FuzzTarget.class
 
 === jazzer: sesja fuzzingu (limit 15 s) — seed korpusu już zawiera "BOOMxyz1" ===
 $ flock ... nice -n 19 ionice -c3 timeout 60 \
-    jazzer --cp=.:/danaco/programy/kod/jazzer/program/jazzer_standalone.jar \
+    jazzer --cp=.:/danaco-nexus/danaco-programs/kod/jazzer/program/jazzer_standalone.jar \
       --target_class=FuzzTarget -max_total_time=15 -artifact_prefix=./crash- corpus_jazzer
 INFO: Instrumented FuzzTarget (took 19 ms, size +64%)
 INFO: seed corpus: files: 2 min: 6b max: 8b total: 14b rss: 967Mb

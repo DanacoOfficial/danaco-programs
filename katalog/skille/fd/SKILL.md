@@ -35,9 +35,9 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `fd` → `/danaco/programy/bin/fd` (dowiązanie) → `/danaco/programy/kod/narzedzia/fd` |
+| Polecenie | `fd` → `/danaco-nexus/danaco-programs/bin/fd` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/fd` |
 | Wersja | `fd --version` → `fd 10.5.0` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "fd"`, `"obowiazkowy_dla": ["kod", "web", "praca-rownolegla"]` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "fd"`, `"obowiazkowy_dla": ["kod", "web", "praca-rownolegla"]` |
 | Wywołanie z rejestru | `fd -e py -E node_modules --changed-within 2d test src/` |
 | Globalny plik wykluczeń | `$XDG_CONFIG_HOME/fd/ignore`, a bez tej zmiennej `~/.config/fd/ignore` — nie istnieje; `~` jest zamknięty, więc wykluczenia trzymaj w projekcie (`.fdignore`) albo podawaj `--ignore-file` |
 | Nazwa w Debianie | `fdfind` — tu niepotrzebna, w PATH jest `fd` |
@@ -45,7 +45,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 ## 3. Pliki tymczasowe i cache
 
 `fd` niczego nie zapisuje ani nie buforuje. Na dysku pracuje tylko polecenie z `-x`/`-X`. Próby
-i drzewa testowe twórz w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`. Uwaga przy sprzątaniu:
+i drzewa testowe twórz w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`. Uwaga przy sprzątaniu:
 `fd` domyślnie **nie widzi** `.ruff_cache`, `.pytest_cache`, `node_modules` (ukryte lub ignorowane) —
 do szukania takich śmieci używaj `-u` (przepis 9).
 
@@ -213,7 +213,7 @@ fd -t e -E .git                                                        # puste k
 ```
 
 Najpierw lista, potem usuwanie (`… -X rm -r`) dopiero po obejrzeniu. Pamięci podręczne programów na tym
-serwerze powinny i tak trafiać do `/danaco/cache` (zmienne w `/etc/profile.d/51-danaco-cache.sh`).
+serwerze powinny i tak trafiać do `/danaco-nexus/danaco-cache` (zmienne w `/etc/profile.d/51-danaco-cache.sh`).
 
 ### Przepis 10. Katalogi, które same pasują: `--prune`
 
@@ -262,7 +262,7 @@ fd -e py -l | head -2                     # -rw-rw-r-- 1 admin admin 9 … ./src
 ```bash
 fd -e py -o admin | wc -l                 # 4 — pliki konta admin
 fd -e py -o root  | wc -l                 # 0
-fd -t f -o '!root' . /danaco/programy/katalog/skille/ninja   # (pusto) — wszystkie pliki należą do root
+fd -t f -o '!root' . /danaco-nexus/danaco-programs/katalog/skille/ninja   # (pusto) — wszystkie pliki należą do root
 ```
 
 Przydatne przy sprawdzaniu, czy zapis nie zmienił właściciela plików we wspólnych katalogach.
@@ -305,7 +305,7 @@ fd -e sh -X shellcheck  # lint wszystkich skryptów: SC2086 (info): Double quote
 
 ## 7. Wydajność
 
-Pomiar `hyperfine` na `/danaco/programy/kod/node/lib/node_modules` (94 598 plików `.js`, dane w pamięci
+Pomiar `hyperfine` na `/danaco-nexus/danaco-programs/kod/node/lib/node_modules` (94 598 plików `.js`, dane w pamięci
 podręcznej systemu plików, 32 rdzenie, obciążenie serwera 12–23):
 
 | Polecenie | Czas | Czas systemowy |

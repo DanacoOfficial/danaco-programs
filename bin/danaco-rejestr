@@ -1,3 +1,3 @@
 #!/bin/sh
 # Zapis do rejestru katalogu programów pod blokadą, ze schematem i atomowo (katalog/wpis.py).
-exec /danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 /danaco/programy/katalog/wpis.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 /danaco-nexus/danaco-programs/katalog/wpis.py "$@"

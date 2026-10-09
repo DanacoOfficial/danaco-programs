@@ -18,8 +18,8 @@ Składnia i formaty są w `references/skladnia-i-formaty.md`.
 
 | Element | Gdzie |
 |---|---|
-| polecenie | `/danaco/programy/bin/sparqlquery` (nakładka na środowisko głosu) |
-| środowisko Pythona z poleceniem | `/danaco/programy/dzwiek/glos/srodowisko` (rdflib 7.6, dostarczony jako zależność) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/sparqlquery` (nakładka na środowisko głosu) |
+| środowisko Pythona z poleceniem | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6, dostarczony jako zależność) |
 | rdflib w Pythonie do własnych skryptów | środowisko `python-web` (`python-web skrypt.py`) |
 | konwersja formatów | `rdfpipe` |
 | izomorfizm grafów | `rdfgraphisomorphism` |

@@ -37,7 +37,7 @@ się tutaj – kod C++ trzeba opakować samodzielnie).
 | Biblioteki | `/usr/share/faust/*.lib` – 50 plików: `stdfaust.lib` (wszystko), `filters`, `oscillators`, `reverbs`, `compressors`, `envelopes`, `noises`, `delays`, `misceffects`, `phaflangers`, `analyzers`, `physmodels`, `synths`, `spats`, `vaeffects`, `maths`, `basics`, `routes`, `signals`… |
 | Architektury | `/usr/share/faust/*.cpp` – m.in. `sndfile.cpp` (pliki), `minimal.cpp`, `plot.cpp`, `csvplot.cpp`, `bench.cpp`, `dummy.cpp` |
 | Nagłówki | `/usr/include/faust/` (dsp, gui, audio, midi), `libsndfile` (`/usr/include/sndfile.h`) |
-| Kompilatory C++ | `g++` (`/usr/bin/g++`), `clang++` (`/danaco/programy/bin/clang++`) |
+| Kompilatory C++ | `g++` (`/usr/bin/g++`), `clang++` (`/danaco-nexus/danaco-programs/bin/clang++`) |
 | Skrypty | `faust2*` (ponad sto); działają m.in. `faust2plot`; nie działają `faust2sndfile`, `faust2lv2`, `faust2ladspa`, `faust2wasm` |
 
 Przestrzenie nazw po `import("stdfaust.lib");`: `fi.` filtry, `os.` oscylatory, `re.` pogłosy,

@@ -20,7 +20,7 @@ Część problemów potrafi naprawić sam (`--fix`).
 
 Wszystkie wyniki w tym skillu sprawdzono 29.09.2026 na serwerze Danaco (host `danaco-nexus`) na projekcie
 testowym `sklep-demo` w `$TMPDIR/rozb/knip` i na szablonie Payload CMS
-(`/danaco/programy/aplikacje/payload/program`).
+(`/danaco-nexus/danaco-programs/aplikacje/payload/program`).
 
 ## Do czego służy i kiedy sięgać
 
@@ -47,13 +47,13 @@ testowym `sklep-demo` w `$TMPDIR/rozb/knip` i na szablonie Payload CMS
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/kod/node/bin/knip` → `../lib/node_modules/knip/bin/knip.js` (Node v26.8.2) |
-| Wariant Bun | `/danaco/programy/kod/node/bin/knip-bun` → `knip-bun.js` (Bun 1.4.2), ten sam program |
+| Polecenie | `/danaco-nexus/danaco-programs/kod/node/bin/knip` → `../lib/node_modules/knip/bin/knip.js` (Node v26.8.2) |
+| Wariant Bun | `/danaco-nexus/danaco-programs/kod/node/bin/knip-bun` → `knip-bun.js` (Bun 1.4.2), ten sam program |
 | Wersja | `knip --version` → `6.37.0` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`: `knip` (wywołanie `knip --production --reporter compact`) i `knip-bun`, status „dziala”, zweryfikowano 2026-09-29 |
-| Dodatkowy materiał | `/danaco/programy/katalog/skille/knip/references/konfiguracja-i-pluginy.md`: wtyczki frameworków, monorepo, wyciszanie fałszywych alarmów, raport dla wielu projektów |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: `knip` (wywołanie `knip --production --reporter compact`) i `knip-bun`, status „dziala”, zweryfikowano 2026-09-29 |
+| Dodatkowy materiał | `/danaco-nexus/danaco-programs/katalog/skille/knip/references/konfiguracja-i-pluginy.md`: wtyczki frameworków, monorepo, wyciszanie fałszywych alarmów, raport dla wielu projektów |
 
-Polecenie jest w PATH po `. /danaco/programy/katalog/sciezki.sh` (katalog `/danaco/programy/kod/node/bin`).
+Polecenie jest w PATH po `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` (katalog `/danaco-nexus/danaco-programs/kod/node/bin`).
 
 ## Pliki tymczasowe, pamięć podręczna i bezpieczeństwo
 
@@ -61,7 +61,7 @@ Polecenie jest w PATH po `. /danaco/programy/katalog/sciezki.sh` (katalog `/dana
   do odczytu (próba na szablonie Payload należącym do roota).
 - **`--cache` zapisuje do `node_modules/.cache/knip` w projekcie** i tworzy `node_modules`, nawet gdy go
   nie było. Powstały pliki `gitignore-6.37.0.cache`, `glob-6.37.0.cache` i `plugins--6.37.0`. Własne
-  miejsce ustawisz przez `--cache-location /danaco/cache/konta/$USER/knip-cache/<projekt>` (sprawdzone).
+  miejsce ustawisz przez `--cache-location /danaco-nexus/danaco-cache/konta/$USER/knip-cache/<projekt>` (sprawdzone).
 - `--fix` i `--allow-remove-files` zmieniają pliki projektu (przepis 7). Zawsze pracuj na czystym
   stanie gita.
 - **knip wykonuje pliki konfiguracyjne projektu** (`vitest.config.ts`, `playwright.config.ts` i inne),
@@ -280,7 +280,7 @@ opisuje `references/konfiguracja-i-pluginy.md`.
 ### 11. Prawdziwy projekt: szablon Payload CMS
 
 ```bash
-cd /danaco/programy/aplikacje/payload/program && knip --no-progress --reporter compact
+cd /danaco-nexus/danaco-programs/aplikacje/payload/program && knip --no-progress --reporter compact
 ```
 
 Wynik: 1,55 s, 388 MB RAM, kod **2**. `ERROR: Error loading playwright.config.ts (Cannot find module
@@ -399,5 +399,5 @@ Wyniki:
 ## Licencja
 
 knip jest wydany na licencji **ISC**, permisywnej jak MIT: `"license": "ISC"` w `package.json` pakietu
-w `/danaco/programy/kod/node/lib/node_modules/knip`. Użycie komercyjne jest wolne, a analizowany kod
+w `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/knip`. Użycie komercyjne jest wolne, a analizowany kod
 niczego nie dziedziczy.

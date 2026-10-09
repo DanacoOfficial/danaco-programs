@@ -12,10 +12,10 @@ temat: "Izolowany węzeł RabbitMQ per projekt dla poleceń rabbitmq-streams: zm
 
 ## Skąd polecenie zna węzeł
 
-- Polecenie `/danaco/programy/bin/rabbitmq-streams` to nakładka na `/danaco/programy/serwery/rabbitmq/program/sbin/rabbitmq-streams`.
+- Polecenie `/danaco-nexus/danaco-programs/bin/rabbitmq-streams` to nakładka na `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmq-streams`.
 - Łączy się z węzłem przez Erlang, używając nazwy węzła i ciasteczka.
 - Domyślny węzeł `rabbit@danaco-nexus` nie istnieje. Zawsze podawaj `-n projekt@localhost` (to samo, co `RABBITMQ_NODENAME` serwera) albo wczytaj środowisko węzła.
-- Ciasteczko Erlanga musi być to samo co węzła. Nakładka bierze `~/.erlang.cookie` albo `/danaco/cache/konta/<konto>/rabbitmq-dom`. Uruchamiaj polecenia z tego samego konta co serwer.
+- Ciasteczko Erlanga musi być to samo co węzła. Nakładka bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`. Uruchamiaj polecenia z tego samego konta co serwer.
 
 Tabela zmiennych środowiska węzła projektu leży w `SKILL.md`, w rozdziale 4.
 

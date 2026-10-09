@@ -192,7 +192,7 @@ pa11y-ci --config .pa11yci.json        # 2,8 s; kod 2
 #  > http://127.0.0.1:18767/strona.html - 0 errors      (rootElement zawęził audyt do nagłówka)
 # ✘ 1/2 URLs passed
 ```
-`pa11y-ci` (`/danaco/programy/bin/pa11y-ci`) czyta listę adresów, ustawienia wspólne (`defaults`) i
+`pa11y-ci` (`/danaco-nexus/danaco-programs/bin/pa11y-ci`) czyta listę adresów, ustawienia wspólne (`defaults`) i
 nadpisania per adres; `--sitemap https://…/sitemap.xml` bierze adresy z mapy strony. Do bramki
 wydania: `threshold: 0` i kod wyjścia.
 

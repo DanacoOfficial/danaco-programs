@@ -51,7 +51,7 @@ Zasada rozstrzygania: `carla-single` wybieraj, gdy wtyczka ma format inny niż L
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/carla-single` (w `PATH`) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/carla-single` (w `PATH`) |
 | Wersja | Carla 2.5.10 |
 | Wtyczki LV2 systemowe | `/usr/lib/lv2`, `/usr/lib/x86_64-linux-gnu/lv2` (wtyczki Calf w drugim katalogu) |
 | Serwer JACK | `jackd` ze sterownikiem `dummy` |
@@ -71,7 +71,6 @@ Program nie zapisuje plików ani nie ma stanu trwałego. Dzienniki serwera JACK 
 7. **Nie oczekuj pliku wynikowego.** Do plików służy `lv2apply`.
 8. **Wtyczki spoza systemu w `LV2_PATH` tylko na czas polecenia.**
 9. **Dzienniki w `$TMPDIR`.** Usuń je po pracy.
-10. **Licencje wtyczek przed użyciem komercyjnym.**
 
 ## Składnia
 

@@ -46,17 +46,17 @@ kod 2). Na katalogu skilli: codespell 0,59 s, typos 0,11 s.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `codespell` → nakładka `/danaco/programy/bin/codespell` (`exec …/python-analiza-kodu/srodowisko/bin/codespell "$@"`) |
-| Środowisko | `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15) |
+| Polecenie | `codespell` → nakładka `/danaco-nexus/danaco-programs/bin/codespell` (`exec …/python-analiza-kodu/srodowisko/bin/codespell "$@"`) |
+| Środowisko | `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15) |
 | Wersja | `2.4.3` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "codespell"`, wywołanie `codespell src docs` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "codespell"`, wywołanie `codespell src docs` |
 | Konfiguracja projektu | `.codespellrc` (sekcja `[codespell]`), `setup.cfg`, `pyproject.toml` (`[tool.codespell]` — czytany automatycznie, sprawdzone) |
 
 ## 3. Pliki tymczasowe i cache
 
 codespell nie ma cache. Pliki zapisuje tylko z `-w` (poprawki w miejscu!). Własne słowniki i listy
 wyjątków trzymaj w repozytorium (np. `.codespell-ignoruj.txt`) albo w `$TMPDIR` =
-`/danaco/cache/konta/$USER/tmp` na czas próby. Przed `-w` rób kopię lub pracuj na czystym drzewie git.
+`/danaco-nexus/danaco-cache/konta/$USER/tmp` na czas próby. Przed `-w` rób kopię lub pracuj na czystym drzewie git.
 
 ## 4. Pełny przegląd opcji
 
@@ -218,7 +218,7 @@ przy literówkach. `{staged_files}` ogranicza sprawdzanie do zmienionych plików
 
 ### Przepis 12. Repozytorium z dokumentacją po polsku — lista wyjątków z danych
 ```bash
-S=/danaco/programy/katalog/skille
+S=/danaco-nexus/danaco-programs/katalog/skille
 codespell "$S" 2>/dev/null | sed -E 's/.*: ([^ ]+) ==> .*/\1/' | tr 'A-Z' 'a-z' \
   | sort | uniq -c | sort -rn | awk '$1>=5{print $2}' > "$TMPDIR/pl-ignoruj.txt"
 wc -l < "$TMPDIR/pl-ignoruj.txt"        # 56 słów: tekst serwer proces te dokument adres produkt numer tabel …

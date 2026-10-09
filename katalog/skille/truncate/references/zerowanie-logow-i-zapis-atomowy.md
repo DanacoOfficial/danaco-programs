@@ -61,7 +61,7 @@ printf 'nowa treść\n' > "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" konfig.txt
 
 | Potrzeba | Narzędzie | Skutek |
 |---|---|---|
-| plik ma zniknąć | `rm` | na tym serwerze nakładka przenosi do kosza `/danaco/kosz` (poza `$TMPDIR` i `/tmp`, gdzie kasuje od razu) |
+| plik ma zniknąć | `rm` | na tym serwerze nakładka przenosi do kosza `/danaco-nexus/danaco-trash` (poza `$TMPDIR` i `/tmp`, gdzie kasuje od razu) |
 | plik ma zostać pusty, proces go używa | `truncate -s 0` | dane znikają bez kosza, i-węzeł bez zmian |
 | plik ma mieć zadany rozmiar | `truncate -s ROZMIAR` | dane poza rozmiarem znikają bez kosza |
 

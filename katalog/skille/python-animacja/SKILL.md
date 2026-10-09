@@ -8,7 +8,7 @@ description: "Interpreter Pythona 3.13 środowiska „animacja” (polecenie pyt
 ## 1. Do czego i kiedy
 
 To **nie jest osobny program**, tylko interpreter Pythona 3.13.15 środowiska
-`/danaco/programy/wideo/manim/srodowisko`, z którego polecenie `manim` (skill **`manim`**) importuje
+`/danaco-nexus/danaco-programs/wideo/manim/srodowisko`, z którego polecenie `manim` (skill **`manim`**) importuje
 pakiet `manim` 0.21.0. `python-animacja` daje dostęp do tych samych 33 pakietów z własnego
 skryptu, gdy potrzeba więcej kontroli niż `manim render plik.py Klasa`:
 - wiele wariantów tej samej sceny w pętli (różne liczby, nazwy klientów, języki) — przepis 3;
@@ -36,11 +36,11 @@ skryptu, gdy potrzeba więcej kontroli niż `manim render plik.py Klasa`:
 
 | Element | Wartość |
 |---|---|
-| Nakładka | `/danaco/programy/bin/python-animacja` — `exec …/srodowisko/bin/python "$@"` (dowiązanie uruchamiałoby interpreter bez pakietów: Python szuka `pyvenv.cfg` obok wywołanego pliku) |
-| Interpreter | `/danaco/programy/wideo/manim/srodowisko/bin/python` (bazowy CPython z `uv` 0.12.13, `include-system-site-packages = false`) |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/python-animacja` — `exec …/srodowisko/bin/python "$@"` (dowiązanie uruchamiałoby interpreter bez pakietów: Python szuka `pyvenv.cfg` obok wywołanego pliku) |
+| Interpreter | `/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/python` (bazowy CPython z `uv` 0.12.13, `include-system-site-packages = false`) |
 | Polecenia środowiska (w `PATH` przez `sciezki.sh`) | `manim`, `manimce`, `srt` i `srt-deduplicate`, `srt-fixed-timeshift`, `srt-linear-timeshift`, `srt-lines-matching`, `srt-mux`, `srt-normalise`, `srt-play`, `srt-process`, `watchmedo`, `pyav`, `markdown-it`, `pygmentize`, `f2py` |
 | Rejestr | `srodowisko-animacja.json` (polecenia `srt-*`, `manimce`, `watchmedo`), `narzedzia-danaco.json` („python (animacja)”) |
-| README | `/danaco/programy/wideo/manim/README.md` |
+| README | `/danaco-nexus/danaco-programs/wideo/manim/README.md` |
 | LaTeX (dla `MathTex`) | `/usr/bin/latex`, `/usr/bin/dvisvgm`; pakiety `texlive-base`, `texlive-latex-base` 2025 — **bez** `standalone.cls` i `preview.sty` (przepis 2) |
 | FFmpeg | PyAV ma własne biblioteki (libavcodec 62); osobno w `PATH`: `ffmpeg` 9.0.2 (= `ffmpeg9`) |
 
@@ -77,13 +77,13 @@ dodatkowe pakiety — we własnym środowisku `uv` (skill `python-narzedzia`, pr
   `media_dir` w `$TMPDIR` (np. `"$TMPDIR/animacja"`), a do projektu kopiuj tylko gotowy plik.
   Struktura: `videos/480p15/nazwa.mp4` (+ `partial_movie_files/`), `images/`, `Tex/`, `texts/`.
 - `disable_caching: True` wyłącza cache fragmentów (`partial_movie_files` i tak powstaje).
-- Pliki robocze PyAV/pydub/moderngl — `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`; nic w `~`.
+- Pliki robocze PyAV/pydub/moderngl — `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`; nic w `~`.
 - Brak katalogu `~/.config/manim` — konfigurację podawaj w kodzie (`tempconfig`) albo w pliku
   `manim.cfg` w katalogu projektu.
 
 ## 5. Przepisy krok po kroku (sprawdzone na serwerze 29.09.2026)
 
-Przygotowanie: `. /danaco/programy/katalog/sciezki.sh; mkdir -p "$TMPDIR/anim" && cd "$TMPDIR/anim"`.
+Przygotowanie: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; mkdir -p "$TMPDIR/anim" && cd "$TMPDIR/anim"`.
 
 ### Przepis 1. Co jest w środowisku
 ```bash
@@ -296,7 +296,7 @@ jednym nie musi być dostępny w drugim; sprawdzaj w tym, którego faktycznie u�
 | `media/` pojawia się w projekcie | domyślny `media_dir = ./media` | `media_dir` w `$TMPDIR` |
 | Brak końcówki wideo z PyAV | koder nieopróżniony | `for p in s.encode(): out.mux(p)` przed zamknięciem |
 | Błąd kodera przy nieparzystym rozmiarze | `yuv420p` wymaga parzystych wymiarów | zaokrąglij do parzystych |
-| `pydub` nie eksportuje MP3 / `Couldn't find ffmpeg` | brak `ffmpeg` w `PATH` | `. /danaco/programy/katalog/sciezki.sh` |
+| `pydub` nie eksportuje MP3 / `Couldn't find ffmpeg` | brak `ffmpeg` w `PATH` | `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` |
 | Obraz z `fbo.read()` do góry nogami | układ wierszy OpenGL | `transpose(Image.FLIP_TOP_BOTTOM)` |
 | Krzaki zamiast polskich liter w `.srt` | zapis bez kodowania | `encoding="utf-8"` |
 | `ModuleNotFoundError: pandas/requests/matplotlib` | inne środowisko domenowe | `python-dane`, `python-wiedza` |

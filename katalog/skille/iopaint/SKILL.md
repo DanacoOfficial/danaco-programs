@@ -47,8 +47,8 @@ znak wodny, przypadkowy element kadru albo zabrudzenie skanu. Dwa dostępne siln
 Program jest gotowy do pracy natychmiast po instalacji — oba modele (`lama`, `cv2`) są już na
 dysku, bez kroku pobierania ani konfiguracji przed pierwszym użyciem.
 
-Polecenie: `/danaco/programy/bin/iopaint`, wersja **1.6.0**. Model LaMa (`big-lama.pt`) leży na
-dysku w `/danaco/programy/modele/obraz/iopaint/torch/hub/checkpoints/` — wrapper programu ustawia
+Polecenie: `/danaco-nexus/danaco-programs/bin/iopaint`, wersja **1.6.0**. Model LaMa (`big-lama.pt`) leży na
+dysku w `/danaco-nexus/danaco-programs/modele/obraz/iopaint/torch/hub/checkpoints/` — wrapper programu ustawia
 `TORCH_HOME` na ten katalog automatycznie, **bez potrzeby ręcznego wskazywania ścieżki modelu** ani
 pobierania czegokolwiek z sieci. `iopaint list` potwierdza dwa modele gotowe do użycia offline:
 **`lama`** i **`cv2`**.
@@ -59,14 +59,14 @@ Poniższe ograniczenia dotyczą w praktyce wyłącznie modelu `lama` (koszt pami
 sieci) — silnik `cv2` jest na tyle lekki, że żaden ze standardowych środków ostrożności (kolejka
 `flock`, `nice`/`ionice`) nie jest dla niego konieczny nawet na mocno obciążonym serwerze.
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` do odczytu (stamtąd model LaMa), `/usr`/`/etc`
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` do odczytu (stamtąd model LaMa), `/usr`/`/etc`
 tylko do odczytu, sieć wyłącznie przez pośrednika — bez znaczenia dla `run`/`list` (offline w pełni);
 podkomenda `download` **wymaga** sieci i nie była testowana (modele podstawowe już są na dysku,
 `download` służy do dociągnięcia dodatkowych wariantów SD/SDXL, poza podstawowym zakresem LaMa/cv2).
 Tylko CPU. Limity `run_program`: 600 s domyślnie — z dużym zapasem: pojedynczy mały obraz przez LaMa
 to ok. 6 s (głównie ładowanie modelu, przepis 1), przez `cv2` ok. 2 s. `iopaint run` z modelem
 `lama` traktuj jako proces **średnio ciężki** (ładuje sieć neuronową) — uruchamiaj przez `flock
-/danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 ...`; `cv2` nie
+/danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 ...`; `cv2` nie
 wymaga tych środków ostrożności (brak modelu, koszt stały niski).
 
 ## 4. Przegląd opcji istotnych w praktyce
@@ -102,7 +102,7 @@ ns341156.
 
 **1. Usunięcie napisu silnikiem LaMa (jakość docelowa)**
 ```
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
   iopaint run --model=lama --device=cpu --image=we/ --mask=maski/ --output=wy/
 ```
 Wynik próby: **5,891 s** (log: `Loading model from: .../big-lama.pt`, potem sam przebieg
@@ -215,7 +215,7 @@ nigdy w pętli z osobnym procesem na plik, niezależnie od wybranego silnika.
 
 ## 5b. Usuwanie obiektu z prawdziwego zdjęcia (sprawdzone 02.10.2026)
 
-Zdjęcie 960×1280 z `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (sylwetka osoby na tle
+Zdjęcie 960×1280 z `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (sylwetka osoby na tle
 zachodu słońca, balustrada, ławki). `OMP_NUM_THREADS=8`, `nice -n 19`.
 
 **Czas i pamięć na zdjęciu 960×1280:** `cv2` 6,5 s / 0,47 GB, `lama` 7,2 s / 1,0 GB (z ładowaniem modelu).

@@ -13,7 +13,7 @@ katalog="${1:-.}"
 [ "$#" -gt 0 ] && shift
 
 konfiguracja=""
-for kandydat in /danaco/programy/tresci/cspell-pl/cspell.json /danaco/programy/dokumenty/cspell-pl/cspell.json; do
+for kandydat in /danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json /danaco-nexus/danaco-programs/dokumenty/cspell-pl/cspell.json; do
     if [ -f "$kandydat" ]; then
         konfiguracja="$kandydat"
         break

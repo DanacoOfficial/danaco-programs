@@ -66,7 +66,7 @@ Wersja z `PATH` to tqdm 4.70.1 ze środowiska `python-wiedza`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/tqdm` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/tqdm` |
 | Środowisko | `python-wiedza` (komenda `python-wiedza` uruchamia jego Pythona) |
 | Wersja | 4.70.1 |
 | Opis w rejestrze | `danaco-id-0898`, dział `kod` |

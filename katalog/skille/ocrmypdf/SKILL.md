@@ -56,7 +56,7 @@ tesseract --list-langs
 # eng, osd, pol
 ```
 `/usr/bin/ocrmypdf` (pakiet systemowy), korzysta z `tesseract` (`/usr/bin/tesseract`), `qpdf`,
-i `gs`/Ghostscript (`/danaco/programy/bin/gs`) jako zależności wewnętrzne.
+i `gs`/Ghostscript (`/danaco-nexus/danaco-programs/bin/gs`) jako zależności wewnętrzne.
 
 **Warunki piaskownicy agenta:** praca w pełni lokalna, bez sieci, bez ekranu, tylko CPU. OCR
 pojedynczej strony małego dokumentu testowego — poniżej 0,5 s (przepisy 3, 8), więc nawet

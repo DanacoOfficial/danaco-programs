@@ -23,7 +23,7 @@ tofu destroy              # usuwa zasoby
 ```
 Stan (`terraform.tfstate`) powstaje w katalogu projektu — to dane wrażliwe, trzymaj je poza
 repozytorium publicznym i rozważ backend zdalny (`s3`, `pg`). Pamięć wtyczek jest przekierowana
-na konto (`TF_PLUGIN_CACHE_DIR` w `/danaco/cache/konta/<konto>`), więc `init` nie pobiera dostawców
+na konto (`TF_PLUGIN_CACHE_DIR` w `/danaco-nexus/danaco-cache/konta/<konto>`), więc `init` nie pobiera dostawców
 drugi raz.
 
 ## 3. Pułapki

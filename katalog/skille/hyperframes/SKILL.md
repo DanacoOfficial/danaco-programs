@@ -11,7 +11,7 @@ Skille pluginu HyperFrames (`hyperframes`, `hyperframes-core`, `-animation`, `-c
 `-registry`, `-keyframes`, `-audio`, `media-use`) usunięto z kont 04.10.2026 na polecenie właściciela.
 Kontrakt kompozycji (`data-start`, `class="clip"`, ścieżki), animację, rejestr bloków i pełną listę
 poleceń opisuje sam program: `hyperframes --help`, `hyperframes <polecenie> --help` i dokumentacja
-w `/danaco/programy/wideo/hyperframes`. Ten skill opisuje to, co dotyczy tego serwera: gdzie co leży, co działa bez sieci, czego brakuje i czym to zastąpić, ile co
+w `/danaco-nexus/danaco-programs/wideo/hyperframes`. Ten skill opisuje to, co dotyczy tego serwera: gdzie co leży, co działa bez sieci, czego brakuje i czym to zastąpić, ile co
 trwa i jak sprawdzić wynik tutejszymi narzędziami.
 
 **Kiedy NIE HyperFrames na tym serwerze:** montaż gotowego materiału (`kdenlive`, `melt`, `ffmpeg`),
@@ -24,14 +24,14 @@ animacja wektorowa do aplikacji (Lottie: `lottie-narzedzia`), wideo z komponent�
 hyperframes --version     # 0.8.72 (doctor: „latest” 02.10.2026)
 hyperframes doctor        # stan zależności – wynik niżej
 ```
-- Polecenie: `/danaco/programy/bin/hyperframes`, pakiet npm w `/danaco/programy/wideo/hyperframes/program/`.
+- Polecenie: `/danaco-nexus/danaco-programs/bin/hyperframes`, pakiet npm w `/danaco-nexus/danaco-programs/wideo/hyperframes/program/`.
   Używaj zawsze `hyperframes <komenda>`; **nie** `npm run render`/`npx hyperframes@…` z
   wygenerowanego `package.json` – to sięga do rejestru npm przy każdym wywołaniu.
 - Chrome headless-shell 152 i czcionki: `~/.cache/hyperframes/` → dowiązanie do
-  `/danaco/cache/konta/<konto>/xdg/hyperframes/{chrome,fonts}` (osobno dla admin i agent – oba konta
+  `/danaco-nexus/danaco-cache/konta/<konto>/xdg/hyperframes/{chrome,fonts}` (osobno dla admin i agent – oba konta
   mają je już pobrane).
 - Klatki tymczasowe: `$TMPDIR/hyperframes-extract-cache-<uid>`; `/dev/shm` 64 GB.
-- FFmpeg/FFprobe: `/danaco/programy/bin/ffmpeg` → ffmpeg 9.0.2 (od 02.10.2026; 7.0.2 static usunięto).
+- FFmpeg/FFprobe: `/danaco-nexus/danaco-programs/bin/ffmpeg` → ffmpeg 9.0.2 (od 02.10.2026; 7.0.2 static usunięto).
 - `hyperframes init` próbuje doinstalować skille agentowe przez `npx skills` i kończy komunikatem
   „HyperFrames skills skipped” – nieszkodliwe; skilli pluginu na serwerze nie ma (usunięte 04.10.2026), opis daje ten skill i `hyperframes --help`.
 
@@ -49,10 +49,10 @@ Ta sama kompozycja z lokalną kopią GSAP – render poprawny, klatki identyczne
 
 **Zasada: każda biblioteka JS lokalnie w katalogu projektu.**
 ```bash
-cp /danaco/programy/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js projekt/
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js projekt/
 # w index.html: <script src="gsap.min.js"></script>
 ```
-Inne biblioteki (Lottie, Three.js, Anime.js) szukaj w `/danaco/programy/zasoby/web-biblioteki/`
+Inne biblioteki (Lottie, Three.js, Anime.js) szukaj w `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/`
 (`find … -name '*.min.js'`). `hyperframes add` (rejestr 386 elementów) wymaga sieci – instaluj bloki
 na koncie z siecią, a do projektu offline kopiuj gotowy katalog.
 
@@ -91,7 +91,7 @@ Każdy worker to osobny Chrome (~256 MB RAM).
 ### 5.1 Napisy słowo po słowie z whisperx (sprawdzone)
 ```bash
 echo 'Dzień dobry. Przestrzeń pracy Danaco Nexus pamięta kontekst i działa razem z Tobą.' \
-  | piper -q -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f glos.wav       # 5,5 s audio
+  | piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f glos.wav       # 5,5 s audio
 OMP_NUM_THREADS=8 nice -n 19 whisperx glos.wav --model turbo --language pl --compute_type int8 \
   --threads 8 --output_dir tr --output_format json                                       # 17,5 s
 python3 -c "

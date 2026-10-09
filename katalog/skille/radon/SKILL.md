@@ -47,16 +47,16 @@ wysoka złożoność często tłumaczy, dlaczego trudno tam o 100% pokrycia.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `radon` → nakładka `/danaco/programy/bin/radon` (`exec …/python-analiza-kodu/srodowisko/bin/radon "$@"`) |
-| Środowisko | `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15; także `pip-audit`, `codespell`, `yamllint`, `pre-commit`, `pyinstrument`, `austin`, `locust`) |
+| Polecenie | `radon` → nakładka `/danaco-nexus/danaco-programs/bin/radon` (`exec …/python-analiza-kodu/srodowisko/bin/radon "$@"`) |
+| Środowisko | `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15; także `pip-audit`, `codespell`, `yamllint`, `pre-commit`, `pyinstrument`, `austin`, `locust`) |
 | Wersja | `6.0.1` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "radon"`, wywołanie `radon cc -s -n C src/` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "radon"`, wywołanie `radon cc -s -n C src/` |
 | Konfiguracja | sekcja `[radon]` w `radon.cfg` (sprawdzone: `cc_min = D`, `show_complexity = True` działają bez flag), także `setup.cfg`/`tox.ini` |
 
 ## 3. Pliki tymczasowe i cache
 
 radon nie ma cache i niczego nie zapisuje poza plikiem z `-O`. Raporty i pliki porównań zapisuj do
-`$TMPDIR` = `/danaco/cache/konta/$USER/tmp` albo do katalogu raportów CI, nie do repozytorium i nie do `~`.
+`$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` albo do katalogu raportów CI, nie do repozytorium i nie do `~`.
 Analiza nie importuje kodu — bezpieczna także dla cudzych, nieznanych projektów.
 
 ## 4. Pełny przegląd poleceń i opcji
@@ -119,7 +119,7 @@ Dlatego funkcje z długimi warunkami logicznymi dostają w radon dużo wyższą 
 
 ### Przepis 1. Pierwsze spojrzenie na projekt
 ```bash
-B=/danaco/programy/kod/bramka/bramka
+B=/danaco-nexus/danaco-programs/kod/bramka/bramka
 radon cc -a -s "$B" | tail -2
 # 146 blocks (classes, functions, methods) analyzed.
 # Average complexity: B (7.739726027397261)
@@ -231,7 +231,7 @@ Metryki Halsteada przydają się do porównań w obrębie jednego projektu (np. 
 
 ### Przepis 12. Duży kod — biblioteka standardowa Pythona jako test
 ```bash
-L=/danaco/programy/kod/python/uv/wersje/cpython-3.13-linux-x86_64-gnu/lib/python3.13     # 1 037 plików .py
+L=/danaco-nexus/danaco-programs/kod/python/uv/wersje/cpython-3.13-linux-x86_64-gnu/lib/python3.13     # 1 037 plików .py
 radon cc -s -n E -i 'test,tests,idlelib' "$L" | grep -c -E ' - [EF] \('                 # 61 bloków E/F, 3,3 s
 radon cc -s -n F -i 'test,tests,idlelib' "$L" | grep -E ' - F \(' | sort -t'(' -k2 -rn | head -3
 #     F 511:0 _parse - F (123)
@@ -288,7 +288,7 @@ jupyter nbconvert --to script --output-dir "$TMPDIR/nb" analiza2.ipynb
 # [NbConvertApp] Writing 67 bytes to …/nb/analiza2.py    ← z language_info.name = python → .py
 radon cc -s "$TMPDIR/nb/analiza2.py"                     # F 1:0 f - A (4)
 ```
-`jupyter` jest na serwerze (`/danaco/programy/bin/jupyter`). Notatniki bez metadanych `language_info`
+`jupyter` jest na serwerze (`/danaco-nexus/danaco-programs/bin/jupyter`). Notatniki bez metadanych `language_info`
 (np. generowane skryptami) eksportują się do `.txt`, którego radon nie analizuje — sprawdź
 rozszerzenie wyniku.
 

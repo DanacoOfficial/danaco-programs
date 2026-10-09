@@ -1,3 +1,3 @@
 #!/bin/sh
 # Nakladka: meilisearch
-exec /danaco/programy/serwery/meilisearch/program/meilisearch "$@"
+exec /danaco-nexus/danaco-programs/serwery/meilisearch/program/meilisearch "$@"

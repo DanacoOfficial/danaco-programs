@@ -47,8 +47,8 @@ $ gitleaks version
 8.30.1
 ```
 
-Polecenie `gitleaks` (plik wykonywalny `/danaco/programy/bezpieczenstwo/gitleaks`)
-jest w `PATH` przez `/danaco/programy/bin`, więc w skryptach powłoki wystarczy sama nazwa
+Polecenie `gitleaks` (plik wykonywalny `/danaco-nexus/danaco-programs/bezpieczenstwo/gitleaks`)
+jest w `PATH` przez `/danaco-nexus/danaco-programs/bin`, więc w skryptach powłoki wystarczy sama nazwa
 `gitleaks`. Program nie ma żadnych modeli ani danych do pobrania — to pojedynczy plik binarny,
 reguły są wbudowane w kod (nie trzeba ściągać bazy jak w `trivy` czy `govulncheck`).
 
@@ -241,7 +241,7 @@ gitleaks git . --no-banner --log-opts="--all" -v
 ```
 Wynik: `2 commits scanned` w repo3, trafienie tokena AWS z konkretnego commita (fingerprint
 zawiera hash commita, nie tylko ścieżkę pliku — to jest to, czego `gitleaks dir` nie daje).
-Test wydajności: skan katalogu `/danaco/programy/bezpieczenstwo` (kilka binarek, bez repo git)
+Test wydajności: skan katalogu `/danaco-nexus/danaco-programs/bezpieczenstwo` (kilka binarek, bez repo git)
 przez `gitleaks dir` zajął 0,21 s i zgłosił "scanned ~0 bytes" — **pułapka**: gitleaks w trybie
 `dir` bez repozytorium **pomija pliki binarne** (rozpoznaje typ po zawartości), więc katalog z
 samymi programami skompilowanymi nie da żadnych trafień nawet jeśli sekret byłby zaszyty w
@@ -274,14 +274,14 @@ skanera binarek.
 ## 6. Łączenie z innymi programami i weryfikacja wyniku
 
 - **Bramka przed commitem/publikacją (Danaco):** `gitleaks git . --staged --redact` jako hook
-  `pre-commit` (spójne z `lefthook` — patrz wzorcowa konfiguracja `/danaco/programy/zasoby/wzorce/lefthook.yml`)
+  `pre-commit` (spójne z `lefthook` — patrz wzorcowa konfiguracja `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml`)
   — jeśli znajdzie sekret, blokuje commit zanim trafi do historii (najlepszy moment, bo *przed*
   zapisem w `.git` nie trzeba jeszcze przepisywać historii).
 - **Łańcuch pełnego audytu repo przed wydaniem:** `gitleaks git . --no-banner -f json -r
   sekrety.json` → `osv-scanner --recursive . --format json` → `govulncheck ./...` (jeśli Go) →
   `syft . -o json` (SBOM) → agent zestawia jeden raport z czterech plików JSON.
 - **Naprawa po znalezionym wycieku:** sam gitleaks tylko wykrywa. Usunięcie sekretu z historii
-  to `git-filter-repo` (`/danaco/programy/kod/narzedzia/git-filter-repo/git-filter-repo`) — po przepisaniu
+  to `git-filter-repo` (`/danaco-nexus/danaco-programs/kod/narzedzia/git-filter-repo/git-filter-repo`) — po przepisaniu
   historii **uruchom `gitleaks git .` ponownie**, żeby potwierdzić, że wpis zniknął z każdego
   commita, nie tylko z ostatniego.
 - **Weryfikacja wyniku przez agenta:** po skanie sprawdź kod wyjścia (0 = czysto, 1 = trafienia)

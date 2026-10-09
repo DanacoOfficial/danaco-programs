@@ -18,8 +18,8 @@ wiersza poleceń:
 | PayU | `@ingameltd/payu` 1.0.5 i `@fanth/payu-sdk` 0.1.6 (dwie alternatywy) | `openpayu/openpayu` (**oficjalna** PayU) |
 | Tpay | `@fanth/tpay-sdk` 0.1.0 i `tpay-webhook-auth` 1.0.1 | `tpay-com/tpay-openapi-php` (**oficjalna** Tpay) |
 
-**Ścieżki**: npm — `/danaco/programy/zasoby/web-biblioteki/platnosci-pl/node_modules` (magazyn pnpm,
-symlinki do `.pnpm/`); PHP — `/danaco/programy/zasoby/web-biblioteki/platnosci-pl/php/vendor/
+**Ścieżki**: npm — `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/platnosci-pl/node_modules` (magazyn pnpm,
+symlinki do `.pnpm/`); PHP — `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/platnosci-pl/php/vendor/
 autoload.php` (Composer). W projekcie klienta zwykle instaluje się własne, świeże kopie tych samych
 pakietów (`pnpm add`/`composer require`) — magazyn serwera służy do **szybkiej oceny i testu API**
 biblioteki przed użyciem, nie jest przeznaczony do bezpośredniego dowiązania w kodzie produkcyjnym
@@ -45,8 +45,8 @@ skillu: symlink współdzielonego `node_modules`/`vendor` do katalogu roboczego 
 `node plik.mjs`/`php plik.php`:
 
 ```bash
-ln -s /danaco/programy/zasoby/web-biblioteki/platnosci-pl/node_modules ./node_modules
-ln -s /danaco/programy/zasoby/web-biblioteki/platnosci-pl/php/vendor ./vendor
+ln -s /danaco-nexus/danaco-programs/zasoby/web-biblioteki/platnosci-pl/node_modules ./node_modules
+ln -s /danaco-nexus/danaco-programs/zasoby/web-biblioteki/platnosci-pl/php/vendor ./vendor
 ```
 
 **Sieć**: tylko jeden przepis w tym skillu (sekcja 4, przepis 4 — próba OAuth PayU) faktycznie łączy się

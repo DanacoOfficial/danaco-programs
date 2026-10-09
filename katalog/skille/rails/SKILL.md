@@ -17,7 +17,7 @@ własnej aplikacji: zadania → `vikunja`, projekty → OpenProject (`aplikacje-
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| `rails` | nakładka `/danaco/programy/bin/rails`: Ruby 3.4.11, gemy z `/danaco/programy/kod/rails/srodowisko` + `GEM_HOME` konta |
+| `rails` | nakładka `/danaco-nexus/danaco-programs/bin/rails`: Ruby 3.4.11, gemy z `/danaco-nexus/danaco-programs/kod/rails/srodowisko` + `GEM_HOME` konta |
 | `rails --version` | `Rails 8.1.4` |
 | `rails new app --minimal --skip-git --quiet` | 3,2 s, bez sieci |
 

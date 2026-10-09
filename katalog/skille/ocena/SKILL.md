@@ -18,7 +18,7 @@ z generatorów AI, zanim człowiek zaakceptuje materiał.
 - Zgodność z opisem: ImageReward/HPSv2/CLIP — czy wygenerowano to, co zamówiono.
 - Saliency (UNISAL): czy wzrok trafia w nagłówek/CTA na banerze — mapa uwagi bez badań z ludźmi.
 - Dostępność: symulacja daltonizmu (PROTAN/DEUTAN/TRITAN) i pomiar kontrastu planszy tekstowej.
-- Wagi modeli leżą lokalnie (`/danaco/programy/modele/ocena/…`) — praca offline (`HF_HUB_OFFLINE=1`).
+- Wagi modeli leżą lokalnie (`/danaco-nexus/danaco-programs/modele/ocena/…`) — praca offline (`HF_HUB_OFFLINE=1`).
 
 **Kiedy NIE używać i czym zastąpić na serwerze:**
 - **Generowanie obrazu** → `sd-cpp`/`comfyui`; `ocena` tylko ocenia gotowe obrazy.
@@ -39,16 +39,16 @@ ostateczną decyzję o publikacji podejmuje człowiek na podstawie dwóch niezal
 ## 2. Ścieżki i środowisko
 
 ```
-command -v python-ocena   # /danaco/programy/bin/python-ocena  (skrypt-uruchamiacz venv)
+command -v python-ocena   # /danaco-nexus/danaco-programs/bin/python-ocena  (skrypt-uruchamiacz venv)
 ```
 
 `python-ocena` to **skrypt `#!/bin/sh`** wykonujący interpreter środowiska
-`/danaco/programy/obraz/ocena/srodowisko/bin/python` (dowiązanie z `bin/` uruchamiałoby bazowego Pythona
+`/danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python` (dowiązanie z `bin/` uruchamiałoby bazowego Pythona
 bez pakietów). Zweryfikowane pakiety (import dziś): **pyiqa 0.1.16**, ImageReward, hpsv2, clip, fire 0.7.1,
 daltonlens 0.1, colour 0.4.7, **torch 2.14.0+cpu**, PIL 12.3.0, numpy 2.5.3. Modele:
-`/danaco/programy/modele/ocena/` (imagereward, hpsv2, clip-vit-l-14) oraz UNISAL
-`/danaco/programy/obraz/unisal/program/…/weights_best.pth`. Rejestr:
-`/danaco/programy/katalog/rejestr/obraz.json`, polecenie `python-ocena`, dział `obraz`. Cały torch jest
+`/danaco-nexus/danaco-programs/modele/ocena/` (imagereward, hpsv2, clip-vit-l-14) oraz UNISAL
+`/danaco-nexus/danaco-programs/obraz/unisal/program/…/weights_best.pth`. Rejestr:
+`/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, polecenie `python-ocena`, dział `obraz`. Cały torch jest
 **CPU** — serwer bez GPU.
 
 ## 3. Pliki tymczasowe, cache i pobieranie modeli
@@ -58,11 +58,11 @@ daltonlens 0.1, colour 0.4.7, **torch 2.14.0+cpu**, PIL 12.3.0, numpy 2.5.3. Mod
 - **Pierwsze użycie cięższej metryki pobiera wagi** (MUSIQ 104 MB, CLIP-IQA 244 MB, laion_aes 890 MB, CLIP
   338 MB) — planuj to w budżecie czasu; kolejne wywołania korzystają z cache. Domyślnie biblioteki szukają
   w `~/.cache`, ale `~` jest zamknięty do zapisu — wskazuj ścieżki wag jawnie (przepisy) albo ustaw cache
-  w `/danaco/cache/konta/$USER`.
+  w `/danaco-nexus/danaco-cache/konta/$USER`.
 - **Praca offline:** wagi ImageReward/HPS/CLIP leżą lokalnie; z `HF_HUB_OFFLINE=1` i jawnymi ścieżkami
   działają bez sieci.
 - Obrazy wejściowe i wyniki (mapy saliency, symulacje daltonizmu) trzymaj w `$TMPDIR`
-  (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`. UNISAL czyta z `KATALOG/images`, pisze do `KATALOG/saliency`.
+  (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`. UNISAL czyta z `KATALOG/images`, pisze do `KATALOG/saliency`.
 - Metryki nie mają trwałego cache wyników — każde wywołanie liczy od nowa (poza jednorazowym pobraniem
   wag modelu). Przy powtarzalnej ocenie tej samej serii zapisz wyniki do pliku (CSV/JSON) sam, zamiast
   liczyć wielokrotnie.
@@ -148,8 +148,8 @@ orientacyjny przy takich materiałach, sprawdź wzrokowo. Czas ~19 s (model 338 
 ### Przepis 7. ImageReward — nagroda zgodności obraz↔opis (offline)
 ```python
 import ImageReward as RM
-rm = RM.load("/danaco/programy/modele/ocena/imagereward/ImageReward.pt",
-             med_config="/danaco/programy/modele/ocena/imagereward/med_config.json", device="cpu")
+rm = RM.load("/danaco-nexus/danaco-programs/modele/ocena/imagereward/ImageReward.pt",
+             med_config="/danaco-nexus/danaco-programs/modele/ocena/imagereward/med_config.json", device="cpu")
 print(rm.score("a chair", "obraz.png"))
 ```
 Sprawdzono (offline, `HF_HUB_OFFLINE=1`): dla zdjęcia krzesła „a chair" **1,05**, a błędny opis „a red
@@ -160,7 +160,7 @@ Wagi leżą na dysku, podawaj ścieżki jawnie (domyślnie szuka w `~/.cache`, k
 ```python
 from hpsv2 import img_score   # hpsv2.score() nie przyjmuje ścieżki wag
 print(img_score.score(["obraz.png"], "a chair",
-      cp="/danaco/programy/modele/ocena/hpsv2/HPS_v2.1_compressed.pt", hps_version="v2.1"))
+      cp="/danaco-nexus/danaco-programs/modele/ocena/hpsv2/HPS_v2.1_compressed.pt", hps_version="v2.1"))
 ```
 Sprawdzono: „a chair" **0,24** vs błędny opis **0,04** (wyżej = lepiej). **Pułapka:** HPSv2 wymaga obrazu
 **RGB** — PNG z kanałem alfa daje `expected input[1, 4, 224, 224] to have 3 channels`; najpierw
@@ -169,7 +169,7 @@ Sprawdzono: „a chair" **0,24** vs błędny opis **0,04** (wyżej = lepiej). **
 ### Przepis 9. Mapa uwagi widza — saliency (UNISAL)
 ```bash
 mkdir -p "$TMPDIR/baner/images"; cp plansza.png "$TMPDIR/baner/images/"
-python-ocena /danaco/programy/obraz/unisal/program/run.py predictions_from_folder \
+python-ocena /danaco-nexus/danaco-programs/obraz/unisal/program/run.py predictions_from_folder \
   --folder_path "$TMPDIR/baner" --is_video False
 # mapy w $TMPDIR/baner/saliency/
 ```
@@ -231,7 +231,7 @@ wzmacnia decyzję, rozbieżność to sygnał do oceny wzrokowej. To rdzeń rzete
 ```bash
 HF_HUB_OFFLINE=1 python-ocena skrypt.py
 ```
-Ciężkie modele (ImageReward, HPS, CLIP-L/14) mają wagi na dysku w `/danaco/programy/modele/ocena/`. Z
+Ciężkie modele (ImageReward, HPS, CLIP-L/14) mają wagi na dysku w `/danaco-nexus/danaco-programs/modele/ocena/`. Z
 `HF_HUB_OFFLINE=1` i jawnym `download_root`/`cp`/ścieżką wag biblioteki nie próbują sieci — konieczne, gdy
 serwer nie ma dostępu albo chcesz uniknąć pobierania 890 MB. Cały zestaw ImageReward+HPS+LAION zajął ~2 min i ~12 GB RAM.
 
@@ -315,7 +315,5 @@ uniwersalnego progu, kalibruj na materiałach zaakceptowanych wcześniej przez k
 ## 11. Licencja
 
 Środowisko łączy pakiety o różnych licencjach: pyiqa (MIT/Apache), ImageReward (Apache-2.0), HPSv2
-(Apache-2.0), CLIP (MIT), daltonlens (MIT/BSD), colour-science (BSD-3-Clause), UNISAL (badawcza — sprawdź
-kartę repozytorium przed użyciem komercyjnym). Same **wyniki oceny** (liczby, mapy saliency, symulacje) są Twoje;
-przed użyciem komercyjnym modelu (zwłaszcza UNISAL) zweryfikuj jego licencję. Modele oceniają, nie generują
-treści, więc nie dotyczą ich ograniczenia licencji generatywnych.
+(Apache-2.0), CLIP (MIT), daltonlens (MIT/BSD), colour-science (BSD-3-Clause), UNISAL (karta repozytorium). Same **wyniki oceny** (liczby, mapy saliency, symulacje) są Twoje.
+Modele oceniają, nie generują treści.

@@ -31,7 +31,7 @@ cwebp -q 85 hero.png -o hero.webp; avifenc -q 60 hero.png hero.avif; oxipng -o 4
 
 ```html
 <script type="module" src="model-viewer.min.js"></script>
-<!-- plik: /danaco/programy/3d/model-viewer/program/node_modules/@google/model-viewer/dist/model-viewer.min.js -->
+<!-- plik: /danaco-nexus/danaco-programs/3d/model-viewer/program/node_modules/@google/model-viewer/dist/model-viewer.min.js -->
 <model-viewer src="brzoza.glb" camera-controls auto-rotate environment-image="neutral"
               shadow-intensity="0.6" exposure="1.1" alt="Logo Brzoza 3D"></model-viewer>
 ```

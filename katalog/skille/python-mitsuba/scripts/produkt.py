@@ -11,7 +11,7 @@ import numpy as np
 
 mi.set_variant("llvm_ad_rgb")
 
-SCIEZKA_HDRI = "/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr"
+SCIEZKA_HDRI = "/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr"
 GLEBOKOSC_SCIEZKI = 12
 DOMYSLNY_ALPHA = 0.1
 DOMYSLNY_IOR_SZKLA = 1.5

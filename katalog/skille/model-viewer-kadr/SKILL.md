@@ -36,7 +36,7 @@ Nie używaj go, gdy:
 
 ## Instalacja i ścieżki na serwerze
 
-Polecenie leży w `/danaco/programy/bin/model-viewer-kadr` i jest w `PATH` na serwerze danaco-nexus. Wersja w rejestrze to 4.3.1, zależność to `chrome`. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Przed pierwszym użyciem w sesji przeczytaj opis narzędziem `opis` tego serwera, bo bez tego hook blokuje uruchomienie.
+Polecenie leży w `/danaco-nexus/danaco-programs/bin/model-viewer-kadr` i jest w `PATH` na serwerze danaco-nexus. Wersja w rejestrze to 4.3.1, zależność to `chrome`. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Przed pierwszym użyciem w sesji przeczytaj opis narzędziem `opis` tego serwera, bo bez tego hook blokuje uruchomienie.
 
 Polecenie `model-viewer-kadr` zawsze uruchamiaj jako `env -u DISPLAY model-viewer-kadr …`. Na tym serwerze współdzielony ekran wirtualny bywa zawieszony przez inne zadania; wyczyszczenie zmiennej `DISPLAY` wymusza tryb bezokienny niezależny od jego stanu. Każde wywołanie to osobny proces z własnym startem Chrome (około 3 s), więc przy wielu kadrach licz czas liniowo.
 

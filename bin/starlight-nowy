@@ -1,7 +1,7 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco/cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
 # starlight-nowy: nowy portal dokumentacji / ksiegi marki na Astro Starlight z gotowego szablonu (zaleznosci w komplecie, bez sieci).
 [ -z "$1" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ] && { echo "starlight-nowy <katalog>   potem: cd <katalog> && npx astro build (wynik w dist/), npx astro dev"; exit 0; }
 [ -e "$1" ] && { echo "istnieje: $1"; exit 1; }
-mkdir -p "$1" && cp -a /danaco/programy/web/starlight/szablon/. "$1"/ && rm -rf "$1/dist" "$1/.astro" && chmod -R u+w "$1" && echo "gotowe: $1 (tresc w src/content/docs, konfiguracja astro.config.mjs)"
+mkdir -p "$1" && cp -a /danaco-nexus/danaco-programs/web/starlight/szablon/. "$1"/ && rm -rf "$1/dist" "$1/.astro" && chmod -R u+w "$1" && echo "gotowe: $1 (tresc w src/content/docs, konfiguracja astro.config.mjs)"

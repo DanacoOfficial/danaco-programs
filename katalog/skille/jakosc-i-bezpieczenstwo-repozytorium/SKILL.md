@@ -75,23 +75,23 @@ faktycznie wykona się poprawnie na realnych danych klienta (to wymaga próby na
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Wszystkie siedem poleceń są w `PATH` (`/danaco/programy/bin`), każde to cienka nakładka `#!/bin/sh`
+Wszystkie siedem poleceń są w `PATH` (`/danaco-nexus/danaco-programs/bin`), każde to cienka nakładka `#!/bin/sh`
 na właściwą instalację — wywołuj krótką nazwą, nie ma potrzeby pełnej ścieżki:
 
 | Polecenie | Wersja (zweryfikowana) | Rzeczywista instalacja pod nakładką |
 |---|---|---|
-| `zizmor` | 1.30.1 | `/danaco/programy/bezpieczenstwo/zizmor/srodowisko/bin/zizmor` (środowisko Pythona/uv — sposób dystrybucji narzędzia; sam plik jest jednak natywną binarką ELF skompilowaną, zweryfikowane `file`, nie skryptem Pythona do czytania) |
-| `checkstyle` | 14.3.0 | `java -jar /danaco/programy/kod/checkstyle/program/checkstyle-14.3.0-all.jar` z JDK 21 (`/danaco/programy/kod/java/jdk-21/bin/java`) |
-| `ktlint` | 1.8.0 | `/danaco/programy/kod/ktlint/program/ktlint-1.8.0/bin/ktlint`, nakładka sama ustawia `JAVA_HOME`/`PATH` na JDK 21 |
-| `code-maat` | 1.0.4 wg nazwy pliku jar (brak flagi `--version` w narzędziu; banner wypisywany przy błędnym argumencie/`-h` podaje wewnętrznie `Version: 1.0-SNAPSHOT`, niezgodnie z numerem wydania — nieistotne praktycznie) | `java -jar /danaco/programy/kod/code-maat/program/code-maat-1.0.4-standalone.jar` z JDK 21 |
-| `git-sizer` | release 1.5.0 | `/danaco/programy/kod/git-sizer/program/git-sizer` — natywna binarka Go, brak zależności |
-| `include-what-you-use` (alias `iwyu`) | 0.23, oparte na Ubuntu clang 19.1.7 | pakiet systemowy `/danaco/programy/bin/include-what-you-use` (poza `/danaco/programy`, jak `magick`/`grep`); towarzyszy mu `/danaco/programy/bin/iwyu_tool` — **uwaga**: w rejestrze serwera przykład wywołania podaje `iwyu_tool.py`, ale na tym serwerze zainstalowana nazwa polecenia to `iwyu_tool` bez rozszerzenia `.py` (zweryfikowano: plik istnieje jako `/danaco/programy/bin/iwyu_tool`, `.py` widać tylko w komentarzu nagłówkowym wewnątrz skryptu) |
-| `squawk` | 2.66.0 | `/danaco/programy/kod/squawk/program/squawk` — natywna binarka, brak zależności |
+| `zizmor` | 1.30.1 | `/danaco-nexus/danaco-programs/bezpieczenstwo/zizmor/srodowisko/bin/zizmor` (środowisko Pythona/uv — sposób dystrybucji narzędzia; sam plik jest jednak natywną binarką ELF skompilowaną, zweryfikowane `file`, nie skryptem Pythona do czytania) |
+| `checkstyle` | 14.3.0 | `java -jar /danaco-nexus/danaco-programs/kod/checkstyle/program/checkstyle-14.3.0-all.jar` z JDK 21 (`/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java`) |
+| `ktlint` | 1.8.0 | `/danaco-nexus/danaco-programs/kod/ktlint/program/ktlint-1.8.0/bin/ktlint`, nakładka sama ustawia `JAVA_HOME`/`PATH` na JDK 21 |
+| `code-maat` | 1.0.4 wg nazwy pliku jar (brak flagi `--version` w narzędziu; banner wypisywany przy błędnym argumencie/`-h` podaje wewnętrznie `Version: 1.0-SNAPSHOT`, niezgodnie z numerem wydania — nieistotne praktycznie) | `java -jar /danaco-nexus/danaco-programs/kod/code-maat/program/code-maat-1.0.4-standalone.jar` z JDK 21 |
+| `git-sizer` | release 1.5.0 | `/danaco-nexus/danaco-programs/kod/git-sizer/program/git-sizer` — natywna binarka Go, brak zależności |
+| `include-what-you-use` (alias `iwyu`) | 0.23, oparte na Ubuntu clang 19.1.7 | pakiet systemowy `/danaco-nexus/danaco-programs/bin/include-what-you-use` (poza `/danaco-nexus/danaco-programs`, jak `magick`/`grep`); towarzyszy mu `/danaco-nexus/danaco-programs/bin/iwyu_tool` — **uwaga**: w rejestrze serwera przykład wywołania podaje `iwyu_tool.py`, ale na tym serwerze zainstalowana nazwa polecenia to `iwyu_tool` bez rozszerzenia `.py` (zweryfikowano: plik istnieje jako `/danaco-nexus/danaco-programs/bin/iwyu_tool`, `.py` widać tylko w komentarzu nagłówkowym wewnątrz skryptu) |
+| `squawk` | 2.66.0 | `/danaco-nexus/danaco-programs/kod/squawk/program/squawk` — natywna binarka, brak zależności |
 
 Trzy narzędzia (`checkstyle`, `ktlint`, `code-maat`) wymagają JDK — nakładki same je podpinają, więc
 zwykłe wywołanie krótką nazwą wystarcza; nie trzeba ręcznie ustawiać `JAVA_HOME`. Cztery pozostałe
 (`zizmor`, `git-sizer`, `include-what-you-use`, `squawk`) to natywne binarki bez zależności
-uruchomieniowej. Żadne z siedmiu nie pobiera modeli ani danych z `/danaco/programy/modele` — to
+uruchomieniowej. Żadne z siedmiu nie pobiera modeli ani danych z `/danaco-nexus/danaco-programs/modele` — to
 narzędzia czysto analityczne na tekście źródłowym, jaki dostarczy zadanie.
 
 ## 3. Warunki pracy na danaco-nexus (stan 02.10.2026)
@@ -106,7 +106,7 @@ narzędzia czysto analityczne na tekście źródłowym, jaki dostarczy zadanie.
 - `code-maat` i `git-sizer` uruchamiaj na kopii/klonie repozytorium w `$TMPDIR`, nie na
   repozytoriach usług Danaco w `/danaco/uslugi` czy `/danaco/nexus`.
 - Tryby naprawcze (`ktlint -F`, `zizmor --fix`) nadpisują pliki w miejscu — pracuj w repozytorium
-  git (`git diff` przed commitem) albo na kopii. `rm` przenosi do kosza `/danaco/kosz`.
+  git (`git diff` przed commitem) albo na kopii. `rm` przenosi do kosza `/danaco-nexus/danaco-trash`.
 
 ## 4. Przegląd opcji istotnych w praktyce
 
@@ -179,7 +179,7 @@ przechodzącym po wielu katalogach, gdzie część może nie mieć migracji).
 ## 5. Przepisy krok po kroku (przetestowane 28.09.2026)
 
 Wszystkie próby w `jakosc-i-bezpieczenstwo-repozytorium/proby/` (pliki wejściowe i wycinki wyników).
-Próby odtwarzaj w `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`), nie w `~`.
+Próby odtwarzaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), nie w `~`.
 
 ### 5.1 zizmor — wykrycie niebezpiecznego workflow (`pull_request_target` + wstrzyknięcie)
 
@@ -692,7 +692,7 @@ plik README instalacyjny dołączony przez instalator paczki, `--version`/`--hel
   tej wewnętrznej zależności, nie zmienia licencji samego `git-sizer`.
 - **include-what-you-use** — licencja **University of Illinois/NCSA** (BSD-podobna, ten sam typ
   licencji co LLVM/Clang, na których iwyu jest zbudowane). Zweryfikowane plikiem
-  `/danaco/programy/kod/iwyu/program/usr/share/doc/iwyu/copyright` (pakiet Ubuntu `iwyu` 8.23-1build1): „Copyright: Google and others
+  `/danaco-nexus/danaco-programs/kod/iwyu/program/usr/share/doc/iwyu/copyright` (pakiet Ubuntu `iwyu` 8.23-1build1): „Copyright: Google and others
   2010–2013, License: U-OF-I-BSD-LIKE”. Bez ograniczeń komercyjnych, wymaga zachowania informacji o
   prawach autorskich.
 - **squawk** — **Apache-2.0**. Potwierdzone notatką instalacyjną serwera; dystrybucja binarna nie

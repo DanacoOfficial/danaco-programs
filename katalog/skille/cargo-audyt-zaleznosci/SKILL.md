@@ -16,7 +16,7 @@ description: "Polityka zależności projektu Rust: cargo-deny 0.20 (licencje z l
 | Zależności zadeklarowane, ale nieużywane w kodzie | `cargo machete` | analiza tekstowa, bez kompilacji, 0,01 s |
 
 Wersje (02.10.2026): `cargo-deny 0.20.2`, `cargo-machete 0.9.2`. `CARGO_HOME` jest od 02.10.2026 na koncie
-(`/danaco/cache/konta/<konto>/cargo`; `/danaco/programy` tylko do odczytu) — ustawiają go środowisko kont
+(`/danaco-nexus/danaco-cache/konta/<konto>/cargo`; `/danaco-nexus/danaco-programs` tylko do odczytu) — ustawiają go środowisko kont
 i nakładki `cargo-*`; baza RustSec (`advisory-db`) pobiera się tam przy pierwszym audycie. W sesji bez
 zmiennych: `. /etc/profile.d/51-danaco-cache.sh`.
 

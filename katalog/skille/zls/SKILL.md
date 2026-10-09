@@ -58,12 +58,12 @@ zls --version   → 0.16.0
 zig version     → 0.16.0
 ```
 
-`/danaco/programy/bin/zls` to prosta nakładka (`exec /danaco/programy/kod/zls/program/zls "$@"`) —
+`/danaco-nexus/danaco-programs/bin/zls` to prosta nakładka (`exec /danaco-nexus/danaco-programs/kod/zls/program/zls "$@"`) —
 sam plik binarny `zls` zbudowany z wydania GitHub zigtools/zls. **Ważne, zweryfikowane bezpośrednio
 rozejście z README programu**: plik `README.md` obok instalacji twierdzi, że „kompilator Zig nie jest
 zainstalowany (należy do mise)" — to **nieaktualne** na chwilę pisania tego skilla (28.09.2026):
-`zig` jest zainstalowany jako zwykła nakładka powłoki (`/danaco/programy/bin/zig`, **nie** shim
-`mise`) wskazująca wprost na `/danaco/programy/kod/zig/program/zig`, w wersji **dokładnie zgodnej**
+`zig` jest zainstalowany jako zwykła nakładka powłoki (`/danaco-nexus/danaco-programs/bin/zig`, **nie** shim
+`mise`) wskazująca wprost na `/danaco-nexus/danaco-programs/kod/zig/program/zig`, w wersji **dokładnie zgodnej**
 z `zls` (obie 0.16.0). Sprawdź to samodzielnie (`which zig && zig version`) zamiast ufać README,
 gdyby ktoś je jeszcze zaktualizował/nie zaktualizował w międzyczasie — instrukcja w tym miejscu bywa
 najszybciej nieaktualna po każdej zmianie instalacji na serwerze współdzielonym.
@@ -72,10 +72,10 @@ najszybciej nieaktualna po każdej zmianie instalacji na serwerze współdzielon
 konfiguracyjnego (`--config-path` nie podane, brak `zls.json` w projekcie) **sam wykrywa `zig` z
 PATH** i loguje przy starcie (`window/logMessage`/plik logu):
 ```
-Set config option 'zig_exe_path' to "/danaco/programy/kod/zig/program/zig"
-Set config option 'zig_lib_path' to "/danaco/programy/kod/zig/program/lib"
-Set config option 'builtin_path' to "/danaco/cache/konta/admin/xdg/zls/builtin.zig"
-Set config option 'global_cache_path' to "/danaco/cache/konta/admin/xdg/zls"
+Set config option 'zig_exe_path' to "/danaco-nexus/danaco-programs/kod/zig/program/zig"
+Set config option 'zig_lib_path' to "/danaco-nexus/danaco-programs/kod/zig/program/lib"
+Set config option 'builtin_path' to "/danaco-nexus/danaco-cache/konta/admin/xdg/zls/builtin.zig"
+Set config option 'global_cache_path' to "/danaco-nexus/danaco-cache/konta/admin/xdg/zls"
 ```
 — czyli podstawowa nawigacja (definition/hover/completion na kodzie niezależnym od `build.zig`)
 działa **od razu**, bez żadnego przygotowania. Plik `zls.json` (przez `--config-path`) jest potrzebny
@@ -87,18 +87,18 @@ prawdziwą kompilację `build.zig`, patrz przepis 5.12) albo nadpisać coś inne
 ```
 {
   "version": "0.16.0",
-  "global_cache_dir": "/danaco/cache/konta/admin/xdg/zls",
+  "global_cache_dir": "/danaco-nexus/danaco-cache/konta/admin/xdg/zls",
   "global_config_dir": "/etc",
-  "local_config_dir": "/danaco/uzytkownik/admin/.config",
+  "local_config_dir": "/danaco-nexus/danaco-user/admin/.config",
   "config_file": null,
-  "log_file": "/danaco/cache/konta/admin/xdg/zls/zls.log"
+  "log_file": "/danaco-nexus/danaco-cache/konta/admin/xdg/zls/zls.log"
 }
 ```
 `global_config_dir` wskazuje na `/etc` — **w piaskownicy agenta to katalog tylko do odczytu**
 (zweryfikowano: `touch /etc/plik` kończy się „Permission denied"), więc `zls` **nigdy tam nic nie
 zapisuje** (to tylko jedno z miejsc, gdzie ewentualnie SZUKA globalnego `zls.json`, nie gdzie
 zapisuje) — brak zapisu tam nie przeszkadza w działaniu. Realny katalog roboczy stanu serwera to
-`global_cache_dir` (`/danaco/cache/konta/admin/xdg/zls`, per-użytkownik, zapisywalny) — tam trzyma
+`global_cache_dir` (`/danaco-nexus/danaco-cache/konta/admin/xdg/zls`, per-użytkownik, zapisywalny) — tam trzyma
 m.in. wygenerowany `build_runner.zig` używany do integracji z `build.zig` klienta.
 
 ## 3. Warunki pracy agenta
@@ -107,7 +107,7 @@ Z `_zrodla/srodowisko-pracy-agenta.txt` (sekcja „Środowisko pracy”):
 
 > ## Środowisko pracy
 > - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
->   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+>   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 >   modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 >   `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 >   odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu
@@ -144,7 +144,7 @@ Konkretnie dla `zls`:
   katalogu roboczego (`cwd`) i podaje ten sam katalog jako `rootUri`/`workspaceFolders` przy
   `initialize` — dokładnie tak, jak każdy inny proces w piaskownicy, bez specjalnego przygotowania.
 - **Zapis stanu**: jedyne, co `zls` zapisuje, to własny cache w `global_cache_dir`
-  (`/danaco/cache/konta/admin/xdg/zls` na koncie admina — w piaskownicy agenta odpowiednikiem będzie
+  (`/danaco-nexus/danaco-cache/konta/admin/xdg/zls` na koncie admina — w piaskownicy agenta odpowiednikiem będzie
   katalog w `$HOME`/`$XDG_CACHE_HOME` zadania, nie katalog roboczy zadania) — nie zostawia niczego w
   katalogu projektu klienta poza tym, co sam agent tam zapisze (np. `zls.json`, jeśli agent zdecyduje
   się go użyć).
@@ -376,7 +376,7 @@ dokończ podmianę ręcznie w plikach, których edycja nie objęła.
 ### 5.12 `textDocument/codeAction` i konfiguracja `zls.json` z `enable_build_on_save`
 Plik `zls.json` w katalogu projektu:
 ```json
-{"zig_exe_path": "/danaco/programy/bin/zig", "enable_build_on_save": true,
+{"zig_exe_path": "/danaco-nexus/danaco-programs/bin/zig", "enable_build_on_save": true,
  "enable_inlay_hints": true, "warn_style": true}
 ```
 Uruchomienie: `zls --config-path zls.json --log-file zls.log`. Log potwierdza:
@@ -408,7 +408,7 @@ przez klienta agenta (podmiana tekstu wg `edit.changes`) nie została tu osobno 
 
 Uruchamiaj z katalogu projektu (tam, gdzie `build.zig`); pozycje 1-indeksowane (wiersz, kolumna):
 ```bash
-S=/danaco/programy/katalog/skille/zls/scripts/lsp_zig.py
+S=/danaco-nexus/danaco-programs/katalog/skille/zls/scripts/lsp_zig.py
 python3 $S diag                                   # wszystkie .zig (bez .zig-cache, zig-out); kod 1 gdy są błędy
 python3 $S def    src/main.zig 31 54              # → src/obliczenia.zig:2:8
 python3 $S hover  src/main.zig 31 54              # → fn netto(brutto: f64, stawka: f64) f64
@@ -505,12 +505,12 @@ oczekiwanie), zapytanie ~2 s. Z `zls.json` `{"enable_build_on_save": true}` `dia
 
 ## 8. Licencja
 
-**`zls`**: plik `/danaco/programy/kod/zls/program/LICENSE` zawiera dosłownie „MIT License —
+**`zls`**: plik `/danaco-nexus/danaco-programs/kod/zls/program/LICENSE` zawiera dosłownie „MIT License —
 Copyright (c) ZLS contributors”; potwierdzone też odznaką w `README.md` projektu („License: MIT”,
 link do `opensource.org/licenses/MIT`). Wolna licencja, użycie komercyjne bez ograniczeń.
 
 **`zig`** (wymagany do pełnej funkcji — `enable_build_on_save`, rozwiązywanie typów biblioteki
-standardowej): plik `/danaco/programy/kod/zig/program/LICENSE` zawiera „The MIT License (Expat) —
+standardowej): plik `/danaco-nexus/danaco-programs/kod/zig/program/LICENSE` zawiera „The MIT License (Expat) —
 Copyright (c) Zig contributors”. Również MIT, ta sama rodzina licencji co `zls`.
 
 Żadna z dwóch licencji nie ogranicza użycia komercyjnego ani nie wymaga publikacji kodu klienta

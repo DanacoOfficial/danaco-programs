@@ -65,7 +65,7 @@ Wynik zapisuje do nowych plików; oryginały zostają bez zmian.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/ffmpeg-normalize` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/ffmpeg-normalize` |
 | Wersja | 1.42.0 |
 | Zależność | `ffmpeg` (nakładka ustawia `FFMPEG_PATH`) |
 | Opis w rejestrze | `danaco-id-0496`, dział `dzwiek` |

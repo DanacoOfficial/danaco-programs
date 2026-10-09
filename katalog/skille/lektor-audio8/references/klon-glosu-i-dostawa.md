@@ -25,13 +25,13 @@ lektor-audio8 --text "Nowe zdanie." --out klon.wav --voice-ref probka.wav --refe
 
 ## Wybór modelu
 
-| Polecenie | Model | Wynik | Licencja wag | Kiedy |
-|---|---|---|---|---|
-| `lektor-audio8` | Audio8 TTS Preview 0.6B, 11 języków z polskim | WAV 44,1 kHz mono | Apache-2.0 | lektor po polsku z modelu na licencji komercyjnej, szybki lektor z opcją klonu |
-| `lektor-moss-nano` | MOSS-TTS-Nano 100M, 19 języków z polskim | WAV 48 kHz | Apache-2.0 | najlżejszy klon (około 1 GB pamięci), synteza szybsza niż czas rzeczywisty |
-| `lektor-omnivoice` | OmniVoice, ponad 600 języków z polskim | WAV 24 kHz mono | CC-BY-NC | rzadki język albo głos z opisu; tylko niekomercyjnie |
+| Polecenie | Model | Wynik | Kiedy |
+|---|---|---|---|
+| `lektor-audio8` | Audio8 TTS Preview 0.6B, 11 języków z polskim | WAV 44,1 kHz mono | lektor po polsku, szybki lektor z opcją klonu |
+| `lektor-moss-nano` | MOSS-TTS-Nano 100M, 19 języków z polskim | WAV 48 kHz | najlżejszy klon (około 1 GB pamięci), synteza szybsza niż czas rzeczywisty |
+| `lektor-omnivoice` | OmniVoice, ponad 600 języków z polskim | WAV 24 kHz mono | rzadki język albo głos z opisu |
 
-Komercyjnie wybieraj `lektor-audio8` albo `lektor-moss-nano`. Szybki szkic bez klonu daje `piper`.
+Polski lektor z klonem: `lektor-audio8` albo `lektor-moss-nano`. Szybki szkic bez klonu daje `piper`.
 
 ## Łańcuch dostawy lektora
 

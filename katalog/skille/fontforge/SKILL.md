@@ -44,17 +44,17 @@ konwersja formatów, poprawa hintingu.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Polecenie: `fontforge -lang=py -script <skrypt.py> [argumenty]` w `/danaco/programy/bin` (PATH) —
+- Polecenie: `fontforge -lang=py -script <skrypt.py> [argumenty]` w `/danaco-nexus/danaco-programs/bin` (PATH) —
   skrypt bash uruchamiający AppImage FontForge.
 - Wersja: **20251009** (`fontforge --version`).
 - **PUŁAPKA KRYTYCZNA, potwierdzona w testach**: proces FontForge (opakowany jako AppImage) **zmienia
-  katalog roboczy na `/danaco/programy/grafika/fontforge/program/app/usr`** zanim wykona skrypt — potwierdzone bezpośrednim
+  katalog roboczy na `/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr`** zanim wykona skrypt — potwierdzone bezpośrednim
   sprawdzeniem `os.getcwd()` wewnątrz skryptu. Skutek: **każda ścieżka względna w wywołaniu (ścieżka do
   samego skryptu `-script`, ścieżki do fontów wejściowych, ścieżki wyjściowe) zostanie błędnie rozwiązana
   względem tego katalogu instalacyjnego, nie względem katalogu, z którego wywołano polecenie.** Zawsze
   używaj **bezwzględnych ścieżek** dla:
   1. samego pliku skryptu po `-script` (błąd bez tego: `can't open file
-     '/danaco/programy/grafika/fontforge/program/app/usr/skrypt.py'`),
+     '/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr/skrypt.py'`),
   2. wszystkich ścieżek plików wewnątrz skryptu (argumenty `sys.argv`, ścieżki w `fontforge.open()`,
      `font.generate()` itd.).
   ```bash
@@ -63,8 +63,8 @@ konwersja formatów, poprawa hintingu.
   # DOBRZE:
   fontforge -lang=py -script "$(pwd)/skrypt.py" "$(pwd)/krój.otf"
   ```
-- Brak modeli AI. Kroje marki Nexus: `/danaco/programy/zasoby/kroje/` (298 plików TTF + zestawy
-  OTF, m.in. Fontshare: Satoshi, Clash, General Sans — manifest w `/danaco/programy/zasoby/kroje/manifest.json`).
+- Brak modeli AI. Kroje marki Nexus: `/danaco-nexus/danaco-programs/zasoby/kroje/` (298 plików TTF + zestawy
+  OTF, m.in. Fontshare: Satoshi, Clash, General Sans — manifest w `/danaco-nexus/danaco-programs/zasoby/kroje/manifest.json`).
 - Praca bez okna (tryb `-script` nie otwiera GUI), CPU, bardzo lekka — operacje testowe (rozdz. 4) to
   pojedyncze setki milisekund (raport dwóch krojów: 0,38 s). Nie wymaga `nice`/`ionice`/`timeout`.
 - **Ostrzeżenia przy otwieraniu fontu są normalne, nie błędy**: FontForge często wypisuje uwagi typu
@@ -109,9 +109,9 @@ skrypty w `scripts/` sprawdzono ponownie 01.10.2026.
 ### Przepis 1 — kontrola kroju przed zatwierdzeniem do projektu (gotowy skrypt)
 
 ```bash
-S=/danaco/programy/katalog/skille/fontforge/scripts
+S=/danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts
 fontforge -lang=py -script $S/kontrola_kroju.py \
-  /danaco/programy/zasoby/kroje/fontshare/satoshi/Satoshi-Regular.otf "$PWD/kandydat.otf" 2>/dev/null
+  /danaco-nexus/danaco-programs/zasoby/kroje/fontshare/satoshi/Satoshi-Regular.otf "$PWD/kandydat.otf" 2>/dev/null
 ```
 Raport na krój: rodzina i grubość, **prawdziwa liczba glifów**, brakujące znaki z zestawu
 `ĄąĆćĘęŁłŃńÓóŚśŹźŻż„”–—…`, metryki pionowe (typo/hhea/win, flaga `USE_TYPO_METRICS`) i zliczenie problemów
@@ -208,7 +208,7 @@ albo już być obecny), zanim można go zaznaczyć po nazwie.
 fontforge -lang=py -script "$(pwd)/konwertuj_wsadowo.py" \
   /bezwzgledna/sciezka/katalog_otf /bezwzgledna/sciezka/katalog_woff2 woff2
 ```
-(skrypt leży w `/danaco/programy/katalog/skille/fontforge/scripts/konwertuj_wsadowo.py` — podawaj tę ścieżkę
+(skrypt leży w `/danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts/konwertuj_wsadowo.py` — podawaj tę ścieżkę
 bezwzględnie; kod wyjścia 1, gdy choć jeden plik się nie skonwertował).
 
 **Wynik próby**: 2 pliki (Satoshi Regular + Bold) skonwertowane w jednym wywołaniu, log
@@ -216,13 +216,13 @@ bezwzględnie; kod wyjścia 1, gdy choć jeden plik się nie skonwertował).
 `2 udanych, 0 bledow, 2 plikow razem`. Ten skrypt — **wszystkie trzy
 argumenty (katalog wejściowy, wyjściowy, rozszerzenie) muszą być ścieżkami bezwzględnymi** zgodnie z
 pułapką z rozdz. 2 (test z katalogiem względnym zwrócił `Brak plikow krojow w test_wejscie`, mimo że
-katalog istniał — bo `glob.glob()` szukał go względem `/danaco/programy/grafika/fontforge/program/app/usr`, nie
+katalog istniał — bo `glob.glob()` szukał go względem `/danaco-nexus/danaco-programs/grafika/fontforge/program/app/usr`, nie
 bieżącego katalogu wywołania).
 
 ### Przepis 8 — dobudowanie brakujących polskich liter z bazy i akcentu (gotowy skrypt)
 
 ```bash
-S=/danaco/programy/katalog/skille/fontforge/scripts
+S=/danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts
 fontforge -lang=py -script $S/uzupelnij_pl.py "$PWD/KohinoorZerone-One.otf" "$PWD/kz-pl.otf" 2>/dev/null
 fontforge -lang=py -script $S/kontrola_kroju.py "$PWD/kz-pl.otf" 2>/dev/null; echo $?   # 0
 hb-shape kz-pl.otf "Ćó"                                   # [Cacute=0+533|oacute=1+508]
@@ -324,7 +324,7 @@ składania nie robią — dlatego pokrycie sprawdzaj w `cmap` (przepis 1), a wzr
 
 ## 6b. Licencja kroju decyduje, czy wolno go zmieniać
 
-Zanim uruchomisz przepis 2, 3, 6, 8 albo 9 na kroju klienta lub z `/danaco/programy/zasoby/kroje/`, sprawdź
+Zanim uruchomisz przepis 2, 3, 6, 8 albo 9 na kroju klienta lub z `/danaco-nexus/danaco-programs/zasoby/kroje/`, sprawdź
 plik licencji obok kroju i `nameID 13` (skill `dane`, przepis 7):
 - **SIL OFL 1.1** (Google Fonts, Velvetyne, większość `fontsource/`): modyfikacja, konwersja i subset wolno;
   przy *Reserved Font Name* zmień nazwę rodziny w wyniku.
@@ -341,5 +341,5 @@ plik licencji obok kroju i `nameID 13` (skill `dane`, przepis 7):
 FontForge jest wydawany na licencji **GNU GPL v3 lub nowszej, z częściami na licencji BSD** — wolne
 oprogramowanie, pełne użycie komercyjne dozwolone. Kroje testowane w tym skillu (Satoshi, Fontshare) mają
 własną licencję darmową do użytku komercyjnego z warunkami Fontshare — sprawdź
-`/danaco/programy/zasoby/kroje/manifest.json` przed użyciem konkretnego kroju w materiale klienckim, zwłaszcza po
+`/danaco-nexus/danaco-programs/zasoby/kroje/manifest.json` przed użyciem konkretnego kroju w materiale klienckim, zwłaszcza po
 jego zmodyfikowaniu przez fontforge (zmieniony font wciąż podlega oryginalnej licencji kroju źródłowego).

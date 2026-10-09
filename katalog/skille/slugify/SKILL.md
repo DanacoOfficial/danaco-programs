@@ -51,8 +51,8 @@ Czego `slugify` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `slugify` |
-| ścieżka | `/danaco/programy/bin/slugify` |
-| źródło | `/danaco/programy/dzwiek/glos/srodowisko/bin/slugify` (zależność pośrednia środowiska głosu) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/slugify` |
+| źródło | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/slugify` (zależność pośrednia środowiska głosu) |
 | wersja | python-slugify 9.1 |
 | dziedzina w rejestrze | web |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -411,7 +411,7 @@ Odpowiedzi przesądzają o limicie, stopwords i sposobie kontroli kolizji.
 
 1. Wynik pusty: sprawdź, czy lista `--stopwords` kończy się separatorem `--`.
 2. Dziwny wynik: uruchom `slugify 'tekst'` bez opcji i porównaj.
-3. Brak polecenia: środowisko głosu przebudowane; sprawdź `/danaco/programy/dzwiek/glos/srodowisko/bin/slugify`.
+3. Brak polecenia: środowisko głosu przebudowane; sprawdź `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/slugify`.
 4. Kolizje: lista `uniq -d` i odróżniki.
 5. Potrzeba analizy tekstu: użyj `python-tekst-pl`.
 

@@ -1,9 +1,9 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Jupyter (lab, nbconvert, execute) ze srodowiska notatniki.
 # IPython (jadro python3) trzyma profil w ~/.ipython; dom jest zamkniety do zapisu, wiec bez IPYTHONDIR
 # kazde wykonanie notatnika ostrzegalo i bralo katalog tymczasowy (2026-10-01).
 export IPYTHONDIR="${IPYTHONDIR:-$DANACO_KONTO/ipython}"
 # Konfiguracja Jupytera (~/.jupyter, tam tez migracja z IPYTHONDIR) - gdy jej nie ma w domu, w katalogu konta.
 [ -d "$HOME/.jupyter" ] || export JUPYTER_CONFIG_DIR="${JUPYTER_CONFIG_DIR:-$DANACO_KONTO/jupyter-config}"
-exec /danaco/programy/kod/python-notatniki/srodowisko/bin/jupyter "$@"
+exec /danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/jupyter "$@"

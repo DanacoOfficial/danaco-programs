@@ -40,12 +40,12 @@ Kiedy użyć innego programu:
 
 ## 2. Instalacja i ścieżki
 
-Polecenie `/danaco/programy/bin/autotrace` to natywny binarz C, wersja 0.31.10. Na serwerze danaco-nexus
+Polecenie `/danaco-nexus/danaco-programs/bin/autotrace` to natywny binarz C, wersja 0.31.10. Na serwerze danaco-nexus
 uruchamiasz go po nazwie `autotrace`, na pozostałych serwerach przez serwer MCP `danaco-grafika`. Zapis
-wyników kierujesz do katalogu roboczego; `/danaco/programy` jest tylko do odczytu. Test działania:
+wyników kierujesz do katalogu roboczego; `/danaco-nexus/danaco-programs` jest tylko do odczytu. Test działania:
 `autotrace --version >/dev/null`.
 
-Warunki pracy: katalog roboczy zadania jest do zapisu, `/danaco/programy` do odczytu, a `/usr` i `/etc` tylko
+Warunki pracy: katalog roboczy zadania jest do zapisu, `/danaco-nexus/danaco-programs` do odczytu, a `/usr` i `/etc` tylko
 do odczytu. `autotrace` nie potrzebuje sieci ani GPU, pracuje na CPU. Limity `run_program`: 600 s domyślnie,
 40 plików i 1,5 GB wyników; dla `autotrace` są bez znaczenia, bo wywołanie trwa milisekundy.
 

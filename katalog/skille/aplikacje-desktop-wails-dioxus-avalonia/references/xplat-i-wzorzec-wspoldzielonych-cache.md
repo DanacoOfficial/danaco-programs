@@ -26,7 +26,7 @@ desktopową, ale zostawia furtkę na pozostałe platformy bez przepisywania kodu
 ## Współdzielone pamięci pakietów (stan 02.10.2026)
 
 Do 30.09.2026 wspólne `CARGO_HOME` i `GOMODCACHE` były tylko do odczytu i trzeba było ustawiać
-prywatne katalogi. Od 01.10.2026 `/danaco/programy/kod/rust/cargo` i `/danaco/cache/go-mod` są
+prywatne katalogi. Od 01.10.2026 `/danaco-nexus/danaco-programs/kod/rust/cargo` i `/danaco-nexus/danaco-cache/go-mod` są
 zapisywalne dla grupy `programy-zapis` (konta `admin`, `agent`, `danaco-nexus`). Sprawdzone
 02.10.2026: `wails build` i `dx build --platform desktop` pobierają zależności bez nadpisywania
 zmiennych. Prywatny `CARGO_HOME`/`GOMODCACHE` ustawiaj tylko na koncie spoza tej grupy (objaw:

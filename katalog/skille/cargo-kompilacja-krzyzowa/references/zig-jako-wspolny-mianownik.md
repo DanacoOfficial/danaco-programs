@@ -45,6 +45,6 @@ potwierdzonym przypadku `RUSTUP_HOME` w tym skillu), nie w samym zig.
 ## Nowe cele Rusta (stan 02.10.2026)
 
 Zainstalowane cele: `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`. `RUSTUP_HOME`
-(`/danaco/programy/kod/rust/rustup`, root 755) zmienia tylko właściciel serwera — kolejny cel
+(`/danaco-nexus/danaco-programs/kod/rust/rustup`, root 755) zmienia tylko właściciel serwera — kolejny cel
 (`aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-musl`) dodaje on (`sudo rustup target add …` z
 ustawionym `RUSTUP_HOME`). Prywatna kopia toolchaina na koncie jest niepożądana (setki MB na konto).

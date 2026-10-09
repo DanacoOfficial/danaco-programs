@@ -1,6 +1,6 @@
 ---
 name: python-wideo
-description: "Środowisko Pythona „wideo\" na serwerze Danaco (Python 3.12.14, MoviePy 2.1.2, PySceneDetect 0.7.1, OpenTimelineIO 0.18.1, auto-editor 29.3.1, stable-ts 2.19.1, ffsubsync 0.5.1, VapourSynth R80, torch 2.14.0+cpu) razem z Practical-RIFE (interpolacja klatek) i RobustVideoMatting/RVM (usuwanie tła z wideo) — programowy montaż: przycinanie/skalowanie klipów, wykrywanie cięć scen, budowa i odczyt osi czasu (OTIO), automatyczne wycinanie ciszy, transkrypcja z czasami słów, synchronizacja napisów, płynniejszy ruch/zwolnione tempo przez interpolację klatek, matting tła. Sięgaj po ten skill, gdy montaż/analiza wideo ma być sterowana kodem, przy „wykryj cięcia scen\", „wytnij ciszę\", „zsynchronizuj napisy\", „spłynnij/zwolnij materiał (RIFE)\", „usuń tło z wideo (RVM)\"."
+description: "Środowisko Pythona „wideo\" na serwerze Danaco (Python 3.12.14, MoviePy 2.1.2, PySceneDetect 0.7.1, OpenTimelineIO 0.18.1, auto-editor 31.6.0 (program katalogowy), stable-ts 2.19.1, ffsubsync 0.5.1, VapourSynth R80, torch 2.14.0+cpu) razem z Practical-RIFE (interpolacja klatek) i RobustVideoMatting/RVM (usuwanie tła z wideo) — programowy montaż: przycinanie/skalowanie klipów, wykrywanie cięć scen, budowa i odczyt osi czasu (OTIO), automatyczne wycinanie ciszy, transkrypcja z czasami słów, synchronizacja napisów, płynniejszy ruch/zwolnione tempo przez interpolację klatek, matting tła. Sięgaj po ten skill, gdy montaż/analiza wideo ma być sterowana kodem, przy „wykryj cięcia scen\", „wytnij ciszę\", „zsynchronizuj napisy\", „spłynnij/zwolnij materiał (RIFE)\", „usuń tło z wideo (RVM)\"."
 ---
 
 # Środowisko „wideo" (python-wideo), RIFE i RVM
@@ -42,25 +42,26 @@ użycia tego środowiska.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/python-wideo` — **skrypt-uruchamiacz** (`exec` interpretera venv, nie dowiązanie) |
-| Interpreter | `/danaco/programy/wideo/python-wideo/srodowisko/bin/python` (Python 3.12.14) |
-| Narzędzia CLI venv | `auto-editor`, `stable-ts`, `ffsubsync`, `scenedetect` w `…/srodowisko/bin/` |
-| RIFE | `/danaco/programy/wideo/rife/program/inference_video.py`; model `…/modele/wideo/rife/v4.25/train_log/` (flownet.pkl) |
-| RVM | `/danaco/programy/wideo/rvm/program/inference.py` (`convert_video`); model `…/modele/wideo/rvm/rvm_mobilenetv3.pth` (15,2 MB) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/python-wideo` — **skrypt-uruchamiacz** (`exec` interpretera venv, nie dowiązanie) |
+| Interpreter | `/danaco-nexus/danaco-programs/wideo/python-wideo/srodowisko/bin/python` (Python 3.12.14) |
+| Narzędzia CLI venv | `stable-ts`, `ffsubsync`, `scenedetect` w `…/srodowisko/bin/`; `…/srodowisko/bin/auto-editor` to dowiązanie do programu katalogowego `/danaco-nexus/danaco-programs/wideo/auto-editor/program/auto-editor` (31.6.0) |
+| RIFE | `/danaco-nexus/danaco-programs/wideo/rife/program/inference_video.py`; model `…/modele/wideo/rife/v4.25/train_log/` (flownet.pkl) |
+| RVM | `/danaco-nexus/danaco-programs/wideo/rvm/program/inference.py` (`convert_video`); model `…/modele/wideo/rvm/rvm_mobilenetv3.pth` (15,2 MB) |
 
 **Dlaczego uruchamiacz, nie dowiązanie:** Python szuka `pyvenv.cfg` obok wywołanego pliku; dowiązanie z
 `bin/` uruchamiałoby bazowy interpreter bez pakietów środowiska. Dlatego `python-wideo` to `#!/bin/sh` +
 `exec …/srodowisko/bin/python` (naprawione 28.09.2026). Obie formy (polecenie i pełna ścieżka) są równoważne.
 
-Rejestr: `/danaco/programy/katalog/rejestr/wideo.json`. Próba zdrowia (przechodzi): `import moviepy,
+Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`. Próba zdrowia (przechodzi): `import moviepy,
 scenedetect, torch` + obecność `flownet.pkl` i `rvm_mobilenetv3.pth`.
 
 ## 3. Pliki tymczasowe, cache i sieć
 
-- **Próby i wyniki w `$TMPDIR`** (`/danaco/cache/konta/$USER/tmp`), nigdy w projekcie ani `~`. MoviePy
+- **Próby i wyniki w `$TMPDIR`** (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nigdy w projekcie ani `~`. MoviePy
   zapisuje pliki pośrednie audio (`*TEMP_MPY_*`) w katalogu roboczym — uruchamiaj z `$TMPDIR`.
-- **`auto-editor` pobiera przy pierwszym użyciu dodatkową binarkę** z GitHuba (sprawdzone: `Downloading
-  auto-editor binary…`). Na serwerze z pośredniczoną siecią przetestuj to zawczasu, nie dopiero w produkcji.
+- **`auto-editor` niczego nie pobiera.** Od 08.10.2026 środowisko nie ma pakietu `auto_editor` (wersja 29.x
+  z PyPI była tylko zaślepką pobierającą binarium z GitHuba); polecenie `auto-editor` to natywny program
+  katalogowy 31.6.0 (`bin/auto-editor` i dowiązanie w `…/srodowisko/bin/`).
 - **stable-ts** korzysta z modeli Whisper — jeśli nie ma ich w cache (`HF_HOME`/`~/.cache/whisper`),
   spróbuje pobrać. Wskaż lokalny model albo współdziel cache z `whisperx`, żeby uniknąć pobierania.
 - **RIFE i RVM** czytają wagi z katalogów modeli (tylko do odczytu) — nic nie pobierają, jeśli `--model`/
@@ -74,7 +75,7 @@ scenedetect, torch` + obecność `flownet.pkl` i `rvm_mobilenetv3.pth`.
 | moviepy | 2.1.2 | cięcie, skalowanie, kompozycja, audio (API 2.x: `subclipped`/`resized`) |
 | scenedetect | 0.7.1 | wykrywanie cięć scen (`ContentDetector`, `AdaptiveDetector`) |
 | opentimelineio | 0.18.1 | oś czasu wymienna (OTIO) między edytorami |
-| auto_editor | 29.3.1 | automatyczne wycinanie ciszy/martwych fragmentów |
+| auto-editor (program katalogowy, nie pakiet) | 31.6.0 | automatyczne wycinanie ciszy/martwych fragmentów |
 | stable_whisper (stable-ts) | 2.19.1 | transkrypcja z czasami słów |
 | ffsubsync | 0.5.1 | synchronizacja napisów do ścieżki dźwiękowej |
 | vapoursynth | R80 | klatkowe przetwarzanie skryptami (zaawansowane) |
@@ -82,8 +83,8 @@ scenedetect, torch` + obecność `flownet.pkl` i `rvm_mobilenetv3.pth`.
 | numpy / PIL | 2.5.2 / 11.3.0 | operacje na klatkach |
 
 Uruchamianie skryptu: `python-wideo skrypt.py` (albo pełna ścieżka interpretera). Jednolinijkowiec:
-`python-wideo -c 'import moviepy; print(moviepy.__version__)'`. Narzędzia CLI: `python-wideo -m auto_editor …`
-albo bezpośrednio `…/srodowisko/bin/auto-editor`.
+`python-wideo -c 'import moviepy; print(moviepy.__version__)'`. Wycinanie ciszy: polecenie `auto-editor …`
+(`python-wideo -m auto_editor` już nie działa — pakietu nie ma w środowisku).
 
 ## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
 
@@ -124,17 +125,16 @@ danych, a finał ma powstać w pełnym edytorze.
 
 ### Przepis 4. Automatyczne wycięcie ciszy (auto-editor)
 ```bash
-python-wideo -m auto_editor wejscie.mp4 --edit audio:threshold=4% -o wynik.mp4 --no-open
+auto-editor wejscie.mp4 --edit audio:threshold=4% -o wynik.mp4 --no-open
 ```
-Sprawdzono: **0,92 s**, z 3,0 s (dźwięk+cisza+dźwięk) do **2,4 s** (środkowa cisza wycięta z marginesem).
-**Pułapka:** pierwsze użycie pobiera binarkę z GitHuba (`Downloading auto-editor binary…`) — przetestuj
-przy dostępie do sieci zawczasu. Próg `threshold` dostrój do szumu tła (studio niżej, teren wyżej).
+Sprawdzono 08.10.2026 (auto-editor 31.6.0): **0,13 s** analizy, z 4,5 s nagrania (dźwięk i cisza) do
+**1,72 s**. Próg `threshold` dostrój do szumu tła (studio niżej, teren wyżej).
 
 ### Przepis 5. Interpolacja klatek 2× (RIFE)
 ```bash
-python-wideo /danaco/programy/wideo/rife/program/inference_video.py \
+python-wideo /danaco-nexus/danaco-programs/wideo/rife/program/inference_video.py \
   --video=wejscie.mp4 --output=wynik.mp4 \
-  --model=/danaco/programy/modele/wideo/rife/v4.25/train_log --multi=2
+  --model=/danaco-nexus/danaco-programs/modele/wideo/rife/v4.25/train_log --multi=2
 ```
 Sprawdzono: **6,70 s** dla 76 klatek (25→**50 kl/s**, długość 3,02 s), ~14–15 klatek/s. **Pułapka:**
 `--model` musi wskazywać katalog z `flownet.pkl` bezpośrednio — `…/v4.25` bez `/train_log` daje
@@ -143,12 +143,12 @@ Sprawdzono: **6,70 s** dla 76 klatek (25→**50 kl/s**, długość 3,02 s), ~14�
 
 ### Przepis 6. Usunięcie tła z wideo (RVM) — matting bez zielonego ekranu
 ```python
-import sys; sys.path.insert(0, "/danaco/programy/wideo/rvm/program")
+import sys; sys.path.insert(0, "/danaco-nexus/danaco-programs/wideo/rvm/program")
 import torch
 from model import MattingNetwork
 from inference import convert_video
 m = MattingNetwork("mobilenetv3").eval()
-m.load_state_dict(torch.load("/danaco/programy/modele/wideo/rvm/rvm_mobilenetv3.pth", map_location="cpu"))
+m.load_state_dict(torch.load("/danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth", map_location="cpu"))
 convert_video(m, input_source="osoba.mp4", output_type="video",
               output_composition="wynik.mp4", output_alpha=None, seq_chunk=1)
 ```
@@ -212,7 +212,7 @@ albo MoviePy. `threshold` (domyślnie 27) niżej = czulsze wykrywanie, wyżej = 
 
 ### Przepis 13. RIFE do zwolnionego tempa (slow motion)
 ```bash
-python-wideo /danaco/programy/wideo/rife/program/inference_video.py \
+python-wideo /danaco-nexus/danaco-programs/wideo/rife/program/inference_video.py \
   --video=wejscie.mp4 --output=slow.mp4 --multi=4 --fps=25
 ```
 `--multi=4` czterokrotnie zwiększa liczbę klatek, a wymuszenie `--fps=25` (oryginalne) zamiast 100 daje
@@ -244,7 +244,7 @@ materiałów portalu). Przy prostym, jednakowym przekształceniu bez logiki `ffm
 
 ### Przepis 16. Wykrywanie ruchu zamiast dźwięku (auto-editor)
 ```bash
-python-wideo -m auto_editor wejscie.mp4 --edit motion:threshold=2% -o wynik.mp4 --no-open
+auto-editor wejscie.mp4 --edit motion:threshold=2% -o wynik.mp4 --no-open
 ```
 `--edit motion` tnie według ruchu w obrazie zamiast głośności (`audio`) — przydatne dla nagrań bez
 dźwięku (kamera monitoringu, zrzut ekranu), gdzie chodzi o wycięcie statycznych fragmentów. Tryby można
@@ -277,7 +277,7 @@ RIFE/auto-editor delegują do `ffmpeg`, więc `ffprobe` jest wspólnym, wiarygod
   RVM matting per klatka jest kosztowny. Budżet czasu planuj proporcjonalnie do liczby klatek i mnożnika.
 - stable-ts na CPU jest wolniejsze niż na GPU — dobierz najmniejszy model Whisper dający akceptowalną
   jakość (`tiny`/`base`/`small`), zwłaszcza przy długich nagraniach.
-- `auto-editor` jest szybki (0,92 s na 3 s), bo operuje na obwiedni głośności, nie na sieci neuronowej.
+- `auto-editor` jest szybki (0,13 s analizy na 4,5 s nagrania), bo operuje na obwiedni głośności, nie na sieci neuronowej.
 - Jeden proces ciężkiego kroku (RIFE/RVM/stable-ts) naraz; sprawdź `free -g` przed startem długiego przebiegu.
 
 ## 8. Typowe błędy: objaw → przyczyna → naprawa
@@ -287,7 +287,7 @@ RIFE/auto-editor delegują do `ffmpeg`, więc `ffprobe` jest wspólnym, wiarygod
 | `AttributeError: 'VideoFileClip' object has no attribute 'subclip'` | API MoviePy 1.x w kodzie | `subclipped`/`resized`/`with_audio` (2.x) |
 | `python-wideo` uruchamia bazowego Pythona bez pakietów | użyto dowiązania zamiast uruchamiacza | wołaj `python-wideo` (skrypt) lub pełną ścieżkę interpretera |
 | RIFE `FileNotFoundError: …/v4.25/flownet.pkl` | `--model` bez podkatalogu `train_log` | `--model=…/v4.25/train_log` (przepis 5) |
-| auto-editor „Downloading … binary" w produkcji | pierwsze użycie pobiera binarkę | przetestuj wcześniej przy dostępie do sieci |
+| `python-wideo -m auto_editor`: „No module named auto_editor” | pakietu z PyPI (zaślepki) nie ma w środowisku od 08.10.2026 | wołaj polecenie `auto-editor` (program katalogowy 31.6.0) |
 | stable-ts próbuje pobrać model | brak modelu Whisper w cache | wskaż lokalny model / współdziel cache z whisperx |
 | RVM `ModuleNotFoundError: model` | uruchomienie spoza katalogu programu RVM | `sys.path.insert(0, "…/rvm/program")` (przepis 6) |
 | bardzo wolno na RIFE/RVM/stable-ts | torch CPU, brak GPU | mniejszy model/rozdzielczość, wycinek testowy, budżet czasu |
@@ -300,7 +300,7 @@ RIFE/auto-editor delegują do `ffmpeg`, więc `ffprobe` jest wspólnym, wiarygod
 - [ ] Kod MoviePy w składni 2.x (`subclipped`/`resized`/`with_audio`).
 - [ ] RIFE `--model` wskazuje katalog z `flownet.pkl` (`…/train_log`).
 - [ ] RVM uruchamiany z `sys.path` do katalogu programu; model `rvm_mobilenetv3.pth` istnieje.
-- [ ] auto-editor i stable-ts: sieć/model sprawdzone zawczasu (pobieranie przy pierwszym użyciu).
+- [ ] stable-ts: sieć/model sprawdzone zawczasu (pobieranie przy pierwszym użyciu).
 - [ ] Ciężki krok (RIFE/RVM/stable-ts) — jeden naraz, wycinek testowy, `free -g`.
 - [ ] Wynik zweryfikowany `ffprobe` (długość, klatkaż, audio), nie tylko logiem narzędzia.
 - [ ] Próby i pliki `TEMP_MPY` w `$TMPDIR`, nie w projekcie ani `~`.
@@ -319,7 +319,5 @@ RIFE/auto-editor delegują do `ffmpeg`, więc `ffprobe` jest wspólnym, wiarygod
 
 MoviePy — **MIT**. PySceneDetect — **BSD-3-Clause**. OpenTimelineIO — **Apache-2.0** (Academy Software
 Foundation). auto-editor — **Unlicense**. stable-ts — **MIT**. ffsubsync — **MIT**. VapourSynth — **LGPL**.
-Practical-RIFE — plik `LICENSE` w katalogu programu to **MIT**; oryginalny projekt badawczy RIFE bywał w
-innych repozytoriach dystrybuowany z osobnymi zastrzeżeniami na wagi — przy wątpliwościach co do
-`flownet.pkl` sprawdź notę źródłową. RobustVideoMatting (RVM) — **GPL-3.0** (plik `LICENSE` w katalogu
-programu): przy użyciu komercyjnym wyniku sprawdź warunki GPL i kartę modelu.
+Practical-RIFE — plik `LICENSE` w katalogu programu to **MIT**. RobustVideoMatting (RVM) — **GPL-3.0** (plik `LICENSE` w katalogu
+programu).

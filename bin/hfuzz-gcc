@@ -2,5 +2,5 @@
 # honggfuzz: fuzzer sterowany pokryciem (hfuzz-gcc). Kompilator przez posrednik kod/honggfuzz/shim/kompilator,
 # ktory podmienia wkompilowana sciezke naglowkow z czasu budowy (2026-10-01).
 real=$(command -v gcc) || { echo "hfuzz-gcc: brak gcc w PATH" >&2; exit 127; }
-export HFUZZ_SHIM_REAL="$real" HFUZZ_CC_PATH=/danaco/programy/kod/honggfuzz/shim/kompilator
-exec /danaco/programy/kod/honggfuzz/program/bin/hfuzz-gcc "$@"
+export HFUZZ_SHIM_REAL="$real" HFUZZ_CC_PATH=/danaco-nexus/danaco-programs/kod/honggfuzz/shim/kompilator
+exec /danaco-nexus/danaco-programs/kod/honggfuzz/program/bin/hfuzz-gcc "$@"

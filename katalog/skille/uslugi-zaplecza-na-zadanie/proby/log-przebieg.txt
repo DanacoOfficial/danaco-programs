@@ -2,7 +2,7 @@ Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/uslugi-zaplec
 Pliki źródłowe: wyslij-span-jaeger.py, pub-sub-nats.py, rabbit-uruchomienie.sh,
 schemat-faktury.sql, projekt.conf, produkty.jsonl, fpm.conf, index.php, Caddyfile
 (wszystkie w tym samym katalogu proby/). Dla każdego z sześciu programów w tym
-katalogu (`/danaco/programy/serwery/<nazwa>/README.md`) istniał już wewnętrzny
+katalogu (`/danaco-nexus/danaco-programs/serwery/<nazwa>/README.md`) istniał już wewnętrzny
 opis z dokładną komendą startową i wynikiem wcześniejszej weryfikacji innego
 autora/instalatora — użyto go jako punktu startowego, ale każdy przebieg
 poniżej odtworzono i potwierdzono SAMODZIELNIE, własnymi danymi testowymi.
@@ -76,7 +76,7 @@ $ export RABBITMQ_BASE=$PWD/rabbit RABBITMQ_MNESIA_BASE=... RABBITMQ_LOG_BASE=..
     RABBITMQ_NODENAME=nexustest@localhost
 $ rabbitmq-plugins --offline enable rabbitmq_management
 Error: Could not update enabled plugins file at
-  /danaco/programy/serwery/rabbitmq/program/etc/rabbitmq/enabled_plugins:
+  /danaco-nexus/danaco-programs/serwery/rabbitmq/program/etc/rabbitmq/enabled_plugins:
   the file does not exist or permission was denied (EACCES)
 -> RABBITMQ_BASE NIE przekierowuje lokalizacji pliku "enabled_plugins" - ta
 ścieżka jest kontrolowana OSOBNĄ zmienną. Próba zapisu trafiła we WSPÓLNY

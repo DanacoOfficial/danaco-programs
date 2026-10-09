@@ -48,11 +48,11 @@ tekst klienta nie wychodzi z serwera.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/synonimy` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/synonimy` |
 | wersja | 1.0 (warsztat-copy z 1 października 2026) |
-| program | `/danaco/programy/tresci/warsztat-copy/program/` (`synonimy.py`, biblioteka `copylib/`) |
+| program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`synonimy.py`, biblioteka `copylib/`) |
 | środowisko | uv, Python 3.12, morfeusz2 1.99.15, wordfreq 3.1.1 |
-| dane | `/danaco/programy/tresci/warsztat-copy/dane` (tylko do odczytu) |
+| dane | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` (tylko do odczytu) |
 | test działania | `synonimy szybki --json >/dev/null` |
 | czas zapytania | około 0,3 s |
 

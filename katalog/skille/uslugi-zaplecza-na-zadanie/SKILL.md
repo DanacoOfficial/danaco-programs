@@ -11,7 +11,7 @@ Sześć niezależnych serwerów, które w Danaco łączy jeden wzorzec organizac
 **żadna nie działa jako stała usługa systemowa** — każda startuje na żądanie,
 w katalogu konkretnego projektu, nasłuchuje wyłącznie na `127.0.0.1` i kończy
 działanie, gdy projekt jej nie potrzebuje. To świadoma decyzja architektoniczna
-Danaco (opisana wprost w `/danaco/programy/serwery/README.md`): infrastruktura
+Danaco (opisana wprost w `/danaco-nexus/danaco-programs/serwery/README.md`): infrastruktura
 samego Nexusa leży gdzie indziej (`/danaco/uslugi`), a katalog `serwery/` to
 narzędzia dla PROJEKTÓW KLIENTÓW.
 
@@ -28,7 +28,7 @@ narzędzia dla PROJEKTÓW KLIENTÓW.
 - **php-fpm8.5** — PHP FastCGI Process Manager: pule PHP per projekt za Caddy
   (`php_fastcgi`) dla WordPressa, Laravela i sklepów.
 
-Wszystkie sześć ma w `/danaco/programy/serwery/<nazwa>/README.md` gotowy,
+Wszystkie sześć ma w `/danaco-nexus/danaco-programs/serwery/<nazwa>/README.md` gotowy,
 zwięzły opis z dokładną komendą startową i potwierdzeniem wcześniejszej
 weryfikacji na ns341156 — ten skill odtwarza i samodzielnie potwierdza każdy z
 tych przebiegów własnymi danymi testowymi, dokumentując też dwie realne
@@ -58,11 +58,11 @@ pułapki środowiskowe, które te README jeszcze nie w pełni opisywały.
 ## Uruchamianie na serwerze
 
 ```bash
-/danaco/programy/bin/jaeger version
-/danaco/programy/bin/nats-server --version
-/danaco/programy/bin/rabbitmqctl version
-/danaco/programy/bin/postgrest --version
-/danaco/programy/bin/typesense-server --version
+/danaco-nexus/danaco-programs/bin/jaeger version
+/danaco-nexus/danaco-programs/bin/nats-server --version
+/danaco-nexus/danaco-programs/bin/rabbitmqctl version
+/danaco-nexus/danaco-programs/bin/postgrest --version
+/danaco-nexus/danaco-programs/bin/typesense-server --version
 /usr/sbin/php-fpm8.5 --version
 ```
 

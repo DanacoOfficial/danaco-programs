@@ -43,10 +43,10 @@ systemowym) w konkretnym zleceniu, które o to poprosi.
   (Android); `xcuitest` (iOS) jest w katalogu Appium jako `[not installed]` i
   instalacja nowego sterownika przez `appium driver install` pobierałaby
   pakiety z sieci do współdzielonej instalacji — poza zakresem tego skilla
-  (nigdy nie modyfikuj `/danaco/programy`).
+  (nigdy nie modyfikuj `/danaco-nexus/danaco-programs`).
 - Do samodzielnej instalacji/pobierania obrazów systemowych Android czy
   binarki `emulator` — to instalacja dużych danych (setki MB–GB) do
-  współdzielonego katalogu `/danaco/programy`, wykraczająca poza uprawnienia
+  współdzielonego katalogu `/danaco-nexus/danaco-programs`, wykraczająca poza uprawnienia
   zwykłego zlecenia; jeśli zadanie naprawdę tego wymaga, zgłoś to jako brakującą
   zależność zamiast pobierać ad hoc.
 - Do instalacji/deinstalacji własnej aplikacji (`.apk`) bez wyraźnego
@@ -56,7 +56,7 @@ systemowym) w konkretnym zleceniu, które o to poprosi.
 ## Uruchamianie na serwerze
 
 ```bash
-/danaco/programy/bin/appium --version
+/danaco-nexus/danaco-programs/bin/appium --version
 ```
 
 Zmienne środowiskowe wymagane przez sterownik `uiautomator2` są już ustawione
@@ -64,9 +64,9 @@ poprawnie na tym koncie, zgodnie z ogólną dokumentacją programów serwera
 (potwierdzone przez `driver doctor`, patrz niżej):
 
 ```
-ANDROID_HOME = /danaco/programy/kod/android/sdk
-adb          = /danaco/programy/kod/android/sdk/platform-tools/adb
-JAVA_HOME    = /danaco/programy/kod/java/jdk-21
+ANDROID_HOME = /danaco-nexus/danaco-programs/kod/android/sdk
+adb          = /danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb
+JAVA_HOME    = /danaco-nexus/danaco-programs/kod/java/jdk-21
 ```
 
 Uruchomienie serwera na porcie niestandardowym (żeby nie kolidować z innymi
@@ -266,7 +266,7 @@ widoków naitywnych).
   stylu jak kod przeciw przeglądarce w skillu `wdio` — różnią się wyłącznie
   `capabilities` (Android/`appium:*` zamiast `browserName`/`goog:chromeOptions`).
   Ta sama biblioteka `webdriverio` z tej samej instalacji
-  (`/danaco/programy/web/webdriverio/srodowisko/node_modules`) obsługuje oba
+  (`/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules`) obsługuje oba
   przypadki bez dodatkowej instalacji.
 - **Nie instaluj nowych sterowników/wtyczek na współdzielonym koncie.**
   `appium driver install xcuitest` czy podobne pobierałyby pakiety przez sieć

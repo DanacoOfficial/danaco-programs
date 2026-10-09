@@ -66,7 +66,7 @@ braku uprawnień i przekazania skryptu: `references/uprawnienia-i-obejscia.md`.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `bpftrace`, plik `/danaco/programy/bin/bpftrace` |
+| Polecenie | `bpftrace`, plik `/danaco-nexus/danaco-programs/bin/bpftrace` |
 | Wersja | 0.25.0 (`bpftrace --version` wypisuje `bpftrace v0.25.0`, bez roota) |
 | Dział | devops |
 | Wywołanie | `sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf("%s %s\n", comm, str(args.filename)); }'` |
@@ -75,7 +75,7 @@ braku uprawnień i przekazania skryptu: `references/uprawnienia-i-obejscia.md`.
 | Serwer | tylko danaco-nexus |
 
 Skrypty `.bt` i wyniki trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu.
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 5. Szybki start
 
@@ -431,6 +431,7 @@ bywa krótkie, więc opisz je w raporcie i powtórz pomiar w innym momencie, je�
 | [references/skladnia-i-opcje.md](references/skladnia-i-opcje.md) | gdy piszesz własny skrypt `.bt` i potrzebujesz opcji, map i funkcji agregujących |
 | [references/interpretacja-wynikow.md](references/interpretacja-wynikow.md) | gdy masz wynik sondy i oceniasz, czy to norma, czy problem |
 | [references/bledy-i-komunikaty.md](references/bledy-i-komunikaty.md) | gdy widzisz błąd lub ostrzeżenie, sonda milczy albo sprawdzasz skrypt listą kontrolną |
+| [references/narzedzia-pakietu-bt.md](references/narzedzia-pakietu-bt.md) | gdy wystarczy gotowe narzędzie `.bt` z pakietu (`execsnoop.bt`, `biolatency.bt`, `tcplife.bt` i inne) albo narzędzie bcc `*-bpfcc` kończy się błędem kompilacji |
 | [scripts/pliki-procesu.bt](scripts/pliki-procesu.bt) | gdy chcesz zobaczyć pliki otwierane przez proces |
 | [scripts/raport-okresowy.bt](scripts/raport-okresowy.bt) | gdy chcesz co 5 s zobaczyć najaktywniejsze procesy i liczbę nowych procesów |
 | [scripts/histogram-vfs-read.bt](scripts/histogram-vfs-read.bt) | gdy oceniasz czas odczytów (pamięć podręczna czy dysk) |

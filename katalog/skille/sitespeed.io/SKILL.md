@@ -27,7 +27,7 @@ w laboratorium bez scenariusza się nie zmierzy — jego przybliżeniem jest TBT
 
 ## 2. Na serwerze (sprawdzone 01.10.2026)
 
-- `sitespeed.io --version` → `42.7.0`. Nakładka `/danaco/programy/bin/sitespeed.io` sama dopisuje
+- `sitespeed.io --version` → `42.7.0`. Nakładka `/danaco-nexus/danaco-programs/bin/sitespeed.io` sama dopisuje
   ścieżkę Chrome for Testing, zgodny chromedriver i `--browsertime.headless true`.
 - Uruchamiaj z `env -u DISPLAY` (nie używaj współdzielonego ekranu wirtualnego) i
   `--video false --visualMetrics false`, chyba że potrzebny jest SpeedIndex/film (wymaga FFmpeg,
@@ -177,7 +177,7 @@ serwerze. Wpływ wolnego łącza szacuj z wagi zasobów (`transferSize`) albo zl
 
 ```bash
 mkdir -p baza pybin
-printf '#!/bin/sh\nexec /danaco/programy/kod/python/srodowiska/dane/bin/python "$@"\n' > pybin/python
+printf '#!/bin/sh\nexec /danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python "$@"\n' > pybin/python
 chmod +x pybin/python                              # dowiązanie symboliczne NIE wystarczy (traci środowisko)
 # 1) pomiar bazowy
 PATH=$PWD/pybin:$PATH sitespeed.io URL -n 21 --video false --visualMetrics false \

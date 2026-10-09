@@ -7,7 +7,7 @@ description: "Sześć narzędzi Pythona, które albo stawiają serwer/usługę (
 
 ## 1. Do czego służy i kiedy sięgać
 
-| Polecenie | Rola | Środowisko (w PATH przez `/danaco/programy/bin`) |
+| Polecenie | Rola | Środowisko (w PATH przez `/danaco-nexus/danaco-programs/bin`) |
 |---|---|---|
 | `uvicorn` 0.53.0 | serwer ASGI dla Starlette/FastAPI/gołego ASGI | `bezpieczenstwo/semgrep/srodowisko` (jest Starlette 1.6, httpx, **bez** FastAPI) |
 | `gradio` 6.15.1 | interfejs WWW z funkcji Pythona | `obraz/rembg/srodowisko` (jest FastAPI 0.128, `gradio_client`) |
@@ -66,7 +66,7 @@ Opcje produkcyjne: `--proxy-headers --forwarded-allow-ips 127.0.0.1` za `caddy`,
 ## 3. gradio – demo funkcji i test programowy
 
 ```bash
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G references/demo_gradio.py &    # port 14120, gotowe po 2,7 s
 $G -c "
 from gradio_client import Client
@@ -92,7 +92,7 @@ przypadek, ograniczone wybory (`Dropdown` zamiast wolnego tekstu), `examples=[�
 `references/serwer_mcp.py` (FastMCP, narzędzie `brutto` + zasób `stawki://vat`) i
 `references/test_mcp.py` (klient stdio: `initialize` → `list_tools` → `call_tool` → `read_resource`):
 ```bash
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 $S/python references/test_mcp.py references/serwer_mcp.py
 # narzędzie: brutto | opis: Przelicza kwotę netto na brutto … | schemat: {"netto": {"type": "number"}, "stawka": {"default": 23, "type": "integer"}}
 # wynik: {"netto": 100.0, "vat": 23.0, "brutto": 123.0, "stawka": 23} isError: False
@@ -134,7 +134,7 @@ własnym `uv venv` projektu. Produkcyjnie: `OTEL_TRACES_EXPORTER=otlp` +
 
 ## 6. tiny-agents – stan na tym serwerze
 
-- **Polecenie z `/danaco/programy/bin` nie obsłuży żadnego serwera MCP**: środowisko `wiedza` nie ma
+- **Polecenie z `/danaco-nexus/danaco-programs/bin` nie obsłuży żadnego serwera MCP**: środowisko `wiedza` nie ma
   pakietu `mcp` (`ModuleNotFoundError: No module named 'mcp'` przy pierwszym serwerze w `agent.json`).
   Obejście bez zmian w programach: własne środowisko w katalogu zadania (0,3 s, 52 MB):
   `uv venv ta-venv && uv pip install --python ta-venv/bin/python "huggingface_hub[mcp]==1.31.0"`.

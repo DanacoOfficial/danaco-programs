@@ -20,23 +20,23 @@ zwykłym HTML (słabe SEO, czytniki ekranu tylko przez warstwę semantyczną).
 
 ## 2. Uruchamianie na serwerze
 
-- `flutter` i `dart` w `/danaco/programy/bin` → SDK `/danaco/programy/kod/flutter` (stable 3.47.5,
-  Dart 3.13.4, DevTools 2.60.0). Android SDK `/danaco/programy/kod/android/sdk` (build-tools 35/36,
+- `flutter` i `dart` w `/danaco-nexus/danaco-programs/bin` → SDK `/danaco-nexus/danaco-programs/kod/flutter` (stable 3.47.5,
+  Dart 3.13.4, DevTools 2.60.0). Android SDK `/danaco-nexus/danaco-programs/kod/android/sdk` (build-tools 35/36,
   platforma android-36), JDK 21 Temurin (`JAVA_HOME`).
-- Zmienne pamięci podręcznej (`PUB_CACHE=/danaco/cache/pub`, `GRADLE_USER_HOME=/danaco/cache/konta/<konto>/gradle`,
-  `GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches`, `ANDROID_HOME`) ustawiają `pam_env.conf`
+- Zmienne pamięci podręcznej (`PUB_CACHE=/danaco-nexus/danaco-cache/pub`, `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/konta/<konto>/gradle`,
+  `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches`, `ANDROID_HOME`) ustawiają `pam_env.conf`
   i `/etc/profile.d/51-danaco-cache.sh`; nakładka `flutter` wczytuje dodatkowo `bin/.zapis-konta.sh`,
   więc Gradle trafia na konto także w starej sesji (szczegóły: sekcja 5.2).
 - **SDK jest tylko do odczytu** (`root:root`, bez zapisu grupy i ACL — zasada właściciela 02.10.2026:
-  `/danaco/programy` to szafka z narzędziami jak `/usr`). Nie kopiuj SDK do projektu i nie zmieniaj praw.
+  `/danaco-nexus/danaco-programs` to szafka z narzędziami jak `/usr`). Nie kopiuj SDK do projektu i nie zmieniaj praw.
   Dwa miejsca, w których Flutter musi pisać we własnym SDK, dostają **warstwę zapisu konta** w nakładce
   `bin/flutter` (`bin/.warstwa-zapisu.sh`, bwrap na czas polecenia): blokada `bin/cache/lockfile`
   (podpięty plik) i katalog wtyczki Gradle `packages/flutter_tools/gradle` (overlay: źródła z SDK, nowe
-  `.gradle/`, `build/`, `.kotlin/` w `/danaco/cache/konta/<konto>/warstwy/flutter`). Wołaj zawsze `flutter`
+  `.gradle/`, `build/`, `.kotlin/` w `/danaco-nexus/danaco-cache/konta/<konto>/warstwy/flutter`). Wołaj zawsze `flutter`
   z `bin`, nie `kod/flutter/bin/flutter` wprost. `dart` warstwy nie potrzebuje.
 - `flutter doctor` (sprawdzone 01.10.2026): Android toolchain ✓, Linux toolchain ✓ (`clang++` jest),
-  Chrome ✓ tylko z `CHROME_EXECUTABLE=/danaco/programy/bin/chrome`. Ostrzeżenie `[!] Flutter … flutter
-  on your path resolves to /danaco/programy/bin/flutter` wynika z dowiązań w `bin` – nieszkodliwe.
+  Chrome ✓ tylko z `CHROME_EXECUTABLE=/danaco-nexus/danaco-programs/bin/chrome`. Ostrzeżenie `[!] Flutter … flutter
+  on your path resolves to /danaco-nexus/danaco-programs/bin/flutter` wynika z dowiązań w `bin` – nieszkodliwe.
 - Projekty i próby twórz w katalogu projektu lub `$TMPDIR`, nie w `~` ani w SDK.
 - Ciężkie operacje (`build web`, `build apk`, testy dużego projektu): `nice -n 19 ionice -c3 timeout …`,
   jedna naraz.
@@ -124,16 +124,16 @@ przeszkody, które do 01.10.2026 ją blokowały:
 
 | Przeszkoda (objaw do 01.10) | Poprawka (02.10) | Skutek dla Ciebie |
 |---|---|---|
-| `The settings are not yet available for build.` / `projectDirectory … can't be written to` — projekt dołącza `includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")`, a Gradle wymaga zapisywalnego katalogu i zakłada w nim `.gradle/`, `build/`, `.kotlin/` | warstwa zapisu w nakładce `bin/flutter`: overlay tego katalogu (źródła z SDK tylko do odczytu, warstwa górna w `/danaco/cache/konta/<konto>/warstwy/flutter`); SDK `root:root` bez zapisu (zapis grupowy P1 wycofany 02.10.2026) | działa na każdym koncie bez grupy; demony Gradle i Kotlina kończą się z poleceniem (osobny rejestr na warstwę) |
+| `The settings are not yet available for build.` / `projectDirectory … can't be written to` — projekt dołącza `includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")`, a Gradle wymaga zapisywalnego katalogu i zakłada w nim `.gradle/`, `build/`, `.kotlin/` | warstwa zapisu w nakładce `bin/flutter`: overlay tego katalogu (źródła z SDK tylko do odczytu, warstwa górna w `/danaco-nexus/danaco-cache/konta/<konto>/warstwy/flutter`); SDK `root:root` bez zapisu (zapis grupowy P1 wycofany 02.10.2026) | działa na każdym koncie bez grupy; demony Gradle i Kotlina kończą się z poleceniem (osobny rejestr na warstwę) |
 | `Failed to install the following SDK components: ndk;28.2.13676358 … SDK directory is not writable` | P2: NDK `28.2.13676358` (r28c) zainstalowany w SDK | `flutter.ndkVersion` jest spełnione; nie zmieniaj `ndkVersion` w projekcie bez potrzeby |
-| `java.io.IOException: Permission denied` na `/danaco/cache/gradle/daemon/<wersja>` (Gradle zakłada go z prawami 0700) | P3: `GRADLE_USER_HOME` na konto | patrz 5.2 |
+| `java.io.IOException: Permission denied` na `/danaco-nexus/danaco-cache/gradle/daemon/<wersja>` (Gradle zakłada go z prawami 0700) | P3: `GRADLE_USER_HOME` na konto | patrz 5.2 |
 
 Sprawdzenie NDK: `sdkmanager --list_installed` (nakładka daje Android CLI katalog cieniowy konta, SDK się
-nie zmienia) albo `cat /danaco/programy/kod/android/sdk/ndk/*/source.properties` (`Pkg.Revision = 28.2.13676358`).
+nie zmienia) albo `cat /danaco-nexus/danaco-programs/kod/android/sdk/ndk/*/source.properties` (`Pkg.Revision = 28.2.13676358`).
 
 Próby 02.10.2026 po przejściu na „tylko do odczytu” (`flutter build apk --release` i `appbundle --release`,
 konta `agent`, `danaco-nexus` i odtworzona piaskownica Nexusa): budowy przechodzą, **0 zmian w
-`/danaco/programy`** po każdej (zasada i mechanizmy: `/danaco/programy/README.md`, rozdz. „Zapis przy pracy”).
+`/danaco-nexus/danaco-programs`** po każdej (zasada i mechanizmy: `/danaco-nexus/danaco-programs/README.md`, rozdz. „Zapis przy pracy”).
 
 W piaskownicy Nexusa (`run_program`, terminal modułu Kod) zagnieżdżony `bwrap` jest zabroniony (AppArmor
 `unpriv_bwrap`), więc nakładka nie założy tam warstwy sama: oba punkty podpina Nexus przy starcie
@@ -144,9 +144,9 @@ stderr pojawia się `warstwa zapisu (flutter): bwrap niedostepny … tylko do od
 
 | Co | Gdzie | Zapis |
 |---|---|---|
-| `GRADLE_USER_HOME` (demony, rozpakowane dystrybucje `wrapper/dists`, transformacje `caches/<wersja>`) | `/danaco/cache/konta/<konto>/gradle` — ustawia `pam_env.conf`, `51-danaco-cache.sh` i pomocnik nakładek `bin/.zapis-konta.sh` (zastępuje także starą wartość wspólną `/danaco/cache/gradle` z `/etc/environment`) | tak, prywatnie dla konta |
-| zależności Maven/Google (`modules-2`) | `GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches` — wspólna pamięć **tylko do odczytu** | nie; brakujący artefakt Gradle pobiera do pamięci konta |
-| wtyczka Fluttera (included build) | `kod/flutter/packages/flutter_tools/gradle` (źródła, tylko do odczytu) + `.gradle`, `build`, `.kotlin` w warstwie `/danaco/cache/konta/<konto>/warstwy/flutter` | tak, w warstwie konta (SDK bez zmian) |
+| `GRADLE_USER_HOME` (demony, rozpakowane dystrybucje `wrapper/dists`, transformacje `caches/<wersja>`) | `/danaco-nexus/danaco-cache/konta/<konto>/gradle` — ustawia `pam_env.conf`, `51-danaco-cache.sh` i pomocnik nakładek `bin/.zapis-konta.sh` (zastępuje także starą wartość wspólną `/danaco-nexus/danaco-cache/gradle` z `/etc/environment`) | tak, prywatnie dla konta |
+| zależności Maven/Google (`modules-2`) | `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches` — wspólna pamięć **tylko do odczytu** | nie; brakujący artefakt Gradle pobiera do pamięci konta |
+| wtyczka Fluttera (included build) | `kod/flutter/packages/flutter_tools/gradle` (źródła, tylko do odczytu) + `.gradle`, `build`, `.kotlin` w warstwie `/danaco-nexus/danaco-cache/konta/<konto>/warstwy/flutter` | tak, w warstwie konta (SDK bez zmian) |
 | wyniki | `build/app/outputs/…` w projekcie | tak |
 
 Zmierzone 02.10.2026 po pierwszej budowie na koncie `admin`: `modules-2` w pamięci konta 28 KB
@@ -154,8 +154,8 @@ Zmierzone 02.10.2026 po pierwszej budowie na koncie `admin`: `modules-2` w pami�
 z wrappera projektu) i `caches/9.3.1` 1,1 GB — razem **1,9 GB jednorazowo na konto**. Kolejne budowy
 tego samego konta nie pobierają nic. Starej sesji bez nowej zmiennej (serwer aplikacji Claude sprzed
 02.10.2026) nie trzeba nic ustawiać ręcznie: nakładki `flutter`/`gradle` wczytują pomocnik i same
-przestawiają `GRADLE_USER_HOME` z `/danaco/cache/gradle` na katalog konta. Nie ustawiaj
-`GRADLE_USER_HOME=/danaco/cache/gradle` — drugie konto znowu dostanie `Permission denied`.
+przestawiają `GRADLE_USER_HOME` z `/danaco-nexus/danaco-cache/gradle` na katalog konta. Nie ustawiaj
+`GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle` — drugie konto znowu dostanie `Permission denied`.
 
 ### 5.3 Przepis: wydanie podpisane kluczem przesyłania (upload key)
 
@@ -176,7 +176,7 @@ nie naprawi nic — tam klucz wydania jest jedynym i trzeba go zabezpieczyć jak
    printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=%s\n' "$H" "$H" \
      "<katalog-sekretów-projektu>/upload.jks" > android/key.properties; unset H
    ```
-   `keytool` z `/danaco/programy/kod/java/jdk-21/bin`. Hasło przekaż właścicielowi klucza bezpiecznym
+   `keytool` z `/danaco-nexus/danaco-programs/kod/java/jdk-21/bin`. Hasło przekaż właścicielowi klucza bezpiecznym
    kanałem (magazyn haseł), nie w czacie ani w pliku projektu. `key.properties`, `*.jks` i
    `*.keystore` są już w `android/.gitignore` szablonu — sprawdź, że tak zostało.
 2. `android/app/build.gradle.kts` — wczytanie `key.properties` i podpis wydania:
@@ -207,7 +207,7 @@ nie naprawi nic — tam klucz wydania jest jedynym i trzeba go zabezpieczyć jak
    --build-number 12` lub `version:` w `pubspec.yaml`; numer musi rosnąć z każdym wydaniem w sklepie.
 4. Kontrola podpisu (bramka, zanim plik wyjdzie do klienta):
    ```bash
-   AS=$(ls -d /danaco/programy/kod/android/sdk/build-tools/*/ | tail -1)apksigner
+   AS=$(ls -d /danaco-nexus/danaco-programs/kod/android/sdk/build-tools/*/ | tail -1)apksigner
    $AS verify --print-certs --verbose build/app/outputs/flutter-apk/app-release.apk \
      | grep -E 'Verified using v2|Signer #1 certificate (DN|SHA-256)'
    ```
@@ -237,7 +237,7 @@ dart format --output=none --set-exit-if-changed . \
 
 ### Przepis 3. Tryb deweloperski w przeglądarce
 ```bash
-CHROME_EXECUTABLE=/danaco/programy/bin/chrome flutter run -d web-server --web-port 13010 --web-hostname 127.0.0.1
+CHROME_EXECUTABLE=/danaco-nexus/danaco-programs/bin/chrome flutter run -d web-server --web-port 13010 --web-hostname 127.0.0.1
 ```
 Sprawdzone 01.10.2026: po ok. 20 s nasłuch `127.0.0.1:13010`, `curl` zwraca `index.html` aplikacji.
 Opcje `--web-port` i `--web-hostname` działają, choć `flutter run --help` ich nie pokazuje.
@@ -248,7 +248,7 @@ Opcje `--web-port` i `--web-hostname` działają, choć `flutter run --help` ich
 ```bash
 flutter clean            # usuwa build/ i .dart_tool/
 ```
-Pliki projektu i wyniki prób usuwaj zwykłym `rm` (przenosi do kosza `/danaco/kosz`, opróżnianego
+Pliki projektu i wyniki prób usuwaj zwykłym `rm` (przenosi do kosza `/danaco-nexus/danaco-trash`, opróżnianego
 codziennie). Nie używaj `/usr/bin/rm` ani `/bin/rm` do omijania kosza.
 
 ## 7. Typowe błędy: objaw → przyczyna → naprawa
@@ -260,12 +260,12 @@ codziennie). Nie używaj `/usr/bin/rm` ani `/bin/rm` do omijania kosza.
 | golden pada po zmianie maszyny | inne renderowanie czcionek/GPU | wzorce generuj w jednym środowisku (CI) |
 | biała strona po wdrożeniu web | brak `--base-href` przy podkatalogu | `--base-href /ścieżka/` |
 | aplikacja web ładuje się długo | brak kompresji `.wasm`/`.js` na serwerze WWW | gzip/brotli, nagłówki cache |
-| `Cannot find Chrome executable at google-chrome` | inna nazwa przeglądarki | `CHROME_EXECUTABLE=/danaco/programy/bin/chrome` |
+| `Cannot find Chrome executable at google-chrome` | inna nazwa przeglądarki | `CHROME_EXECUTABLE=/danaco-nexus/danaco-programs/bin/chrome` |
 | `The settings are not yet available for build` / `can't be written to` | `flutter` wywołany z pominięciem nakładki (`kod/flutter/bin/flutter`) albo piaskownica bez punktów warstwy | wołaj `flutter` z `bin` (sekcja 2); w piaskownicy punkty podpina Nexus (5.1) |
 | `Could not find implementation class 'com.flutter.gradle.…PluginLoaderPlugin'` | demon Gradle/Kotlina spoza warstwy zbudował wtyczkę w innej warstwie | nakładka oddziela demony na warstwę; po budowie spoza nakładki zatrzymaj demony (`gradle --stop`) |
 | `Value too large for defined data type` | zapis do istniejącego pliku SDK pod overlayem bez roota | zgłoś administratorowi (punkt warstwy do dopisania w nakładce) |
 | `Failed to install … ndk;28.2.13676358` | projekt wymaga innego NDK niż zainstalowany | `ndkVersion = flutter.ndkVersion` w `app/build.gradle.kts`; inny NDK instaluje administrator |
-| `Gradle does not have execution permission` / `IOException: Permission denied` w `…/daemon/` | `GRADLE_USER_HOME` wskazuje wspólny `/danaco/cache/gradle` | usuń własne `export GRADLE_USER_HOME=…`; sekcja 5.2 |
+| `Gradle does not have execution permission` / `IOException: Permission denied` w `…/daemon/` | `GRADLE_USER_HOME` wskazuje wspólny `/danaco-nexus/danaco-cache/gradle` | usuń własne `export GRADLE_USER_HOME=…`; sekcja 5.2 |
 | `Signer #1 certificate DN: CN=Android Debug` | wydanie podpisane kluczem debug z szablonu | przepis 5.3 |
 | `Keystore file … not found for signing config 'release'` | zła ścieżka `storeFile` w `key.properties` | ścieżka bezwzględna do `upload.jks` |
 | `sdkmanager --list_installed`: `AccessDeniedException … .sdk/…` / `.sdk/lock: Read-only file system` | Android CLI wywołany z pominięciem nakładki `bin/sdkmanager` | wołaj `sdkmanager` z `bin` (katalog cieniowy konta) |

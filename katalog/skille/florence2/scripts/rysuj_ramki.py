@@ -6,7 +6,7 @@
 """Rysuje ramki z wyniku florence2 (od, fraza, regiony, ocr-ramki) na obrazie - podglad do kontroli.
 
   florence2 zdjecie.jpg --zadanie od > od.json
-  /danaco/programy/obraz/python-obrazy/srodowisko/bin/python rysuj_ramki.py zdjecie.jpg od.json podglad.png
+  /danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python rysuj_ramki.py zdjecie.jpg od.json podglad.png
 
 Obsluguje oba ksztalty wyniku: {"bboxes": [[x1,y1,x2,y2]], "labels": [...]}
 oraz {"quad_boxes": [[x1,y1,...,x4,y4]], "labels": [...]} (ocr-ramki).

@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 
-PLIK_WZORCOW = "/danaco/programy/tresci/warsztat-copy/dane/reguly/ton-prototypy.json"
+PLIK_WZORCOW = "/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/reguly/ton-prototypy.json"
 MIN_ZDAN = 6
 LICZBA_TONOW_KONTRASTOWYCH = 4
 

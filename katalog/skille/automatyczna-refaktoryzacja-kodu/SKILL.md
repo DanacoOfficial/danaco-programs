@@ -42,9 +42,9 @@ przepisów: `rewrite-static-analysis`, `rewrite-migrate-java 3.42.1`, `rewrite-s
 (+ testowanie, GitHub Actions). `--version`/`--help` nie działają (Maven bierze je za nazwę celu);
 pomoc: `openrewrite help`.
 
-Repozytorium Mavena: `MAVEN_OPTS` z profile.d wskazuje wspólne `/danaco/cache/maven` (grupa
+Repozytorium Mavena: `MAVEN_OPTS` z profile.d wskazuje wspólne `/danaco-nexus/danaco-cache/maven` (grupa
 `programy-zapis`, zapisywalne); przepisy leżą w repozytorium wzorcowym programu. Sieć działa
-bezpośrednio. Pamięć POM: `/danaco/cache/konta/<konto>/rewrite-cache`.
+bezpośrednio. Pamięć POM: `/danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache`.
 
 ### Przepis: porządki analizy statycznej (sprawdzone 01.10.2026)
 

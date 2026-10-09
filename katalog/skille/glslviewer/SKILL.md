@@ -17,7 +17,7 @@ description: "Renderuje shadery GLSL (fragment/vertex, opcjonalnie z geometrią 
 | proste gradienty liniowe do CSS/SVG | CSS `linear-gradient` w `oklch` — bez renderu |
 | „czy OpenGL na serwerze w ogóle działa?” | `EGL_PLATFORM=surfaceless eglinfo -B` |
 
-Wersje: `glslViewer` 3.5.2 (`/danaco/programy/bin/glslViewer`), `eglinfo` z Mesa 26.0.8
+Wersje: `glslViewer` 3.5.2 (`/danaco-nexus/danaco-programs/bin/glslViewer`), `eglinfo` z Mesa 26.0.8
 (`/usr/bin/eglinfo`). Render programowy: llvmpipe (LLVM 21, 256 bit), OpenGL 4.5 core, bez GPU.
 
 ## 2. Uruchamianie — reguły, bez których wynik jest zły
@@ -99,7 +99,7 @@ miejscu tła (APCA/WCAG — skill `narzedzia-koloru-i-tekstur`).
 
 **1. Tło marki w 4K (szum z zawijaniem dziedziny)**
 ```bash
-R=/danaco/programy/katalog/skille/glslviewer/references
+R=/danaco-nexus/danaco-programs/katalog/skille/glslviewer/references
 cp $R/fbm.frag tlo.frag                 # edytuj kolory w mix(...)
 env -u DISPLAY glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo_4k.png 2>&1 | /usr/bin/grep -i error
 ```
@@ -149,7 +149,7 @@ nazwa: `-u_logo logo.png`. Ustaw `-w/-h` w proporcjach obrazu, inaczej się rozc
 env -u DISPLAY glslViewer geo.frag geo.vert model.obj --headless -w 800 -h 800 --fxaa -E screenshot,bryla.png
 ```
 glslViewer dostarcza `u_modelViewProjectionMatrix`; `-C mapa.hdr` — mapa środowiska (cubemap; HDRI Poly
-Haven: `/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr`). Do produktów lepszy
+Haven: `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr`). Do produktów lepszy
 `f3d`/`blender-produkt` — tu tylko efekty stylizowane.
 
 **6. Diagnostyka środowiska OpenGL**

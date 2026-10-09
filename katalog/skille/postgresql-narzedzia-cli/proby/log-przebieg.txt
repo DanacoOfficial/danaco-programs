@@ -7,7 +7,7 @@ projektu) — NIE dotknięto produkcyjnej instancji Nexusa (port 5433, dane w
 `pg_config --sharedir`/extension i `--pkglibdir` NIE zawierają pgtap.control/pgtap.so — więc
 `CREATE EXTENSION pgtap;` by zawiódł. Obejście potwierdzone testem: załadować surowy plik SQL
 bezpośrednio:
-  $ psql -f /danaco/programy/kod/pgtap/program/sql/pgtap.sql -d sklep_test
+  $ psql -f /danaco-nexus/danaco-programs/kod/pgtap/program/sql/pgtap.sql -d sklep_test
   (dziesiątki "CREATE FUNCTION" - definiuje funkcje pgTAP: ok, is, has_table, throws_ok, results_eq...
   bezpośrednio w schemacie public bazy, bez mechanizmu CREATE EXTENSION)
   $ psql -c "SELECT proname FROM pg_proc WHERE proname='ok';" -> 2 wiersze (przeciążona funkcja)

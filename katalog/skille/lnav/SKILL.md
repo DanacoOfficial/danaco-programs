@@ -32,9 +32,9 @@ Na serwerze Danaco używamy go wyłącznie w trybie wsadowym (`-n`) — poleceni
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `lnav` → `/danaco/programy/bin/lnav` (dowiązanie) → `/danaco/programy/kod/narzedzia/lnav` |
+| Polecenie | `lnav` → `/danaco-nexus/danaco-programs/bin/lnav` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/lnav` |
 | Wersja | `lnav -V` → `lnav 0.14.1` |
-| Rejestr | `/danaco/programy/katalog/rejestr/devops.json`, wpis `lnav`; wywołanie: `lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/devops.json`, wpis `lnav`; wywołanie: `lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log` |
 | Konfiguracja użytkownika | `~/.config/lnav/` (`configs/`, `formats/default/*.json.sample`, `formats/installed/`, `crash/`, `staging/`) — katalog istnieje i jest zapisywalny |
 | Dodatkowa konfiguracja | `-I KATALOG` (z podkatalogiem `formats/installed/*.json`) |
 | Domyślny dziennik | bez plików lnav otwiera `/var/log/syslog` — nieczytelny dla konta (`default syslog file is not readable`); zawsze podawaj pliki albo `-N` |
@@ -43,7 +43,7 @@ Na serwerze Danaco używamy go wyłącznie w trybie wsadowym (`-n`) — poleceni
 
 - W trybie `-n` lnav indeksuje pliki w pamięci na czas procesu; nie zostawia indeksu na dysku. Z katalogu
   `~/.config/lnav` tylko czyta (w próbach czasy modyfikacji się nie zmieniły).
-- Własne formaty do prób trzymaj w katalogu w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`) i wskazuj `-I`;
+- Własne formaty do prób trzymaj w katalogu w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`) i wskazuj `-I`;
   formaty na stałe instaluje się `lnav -i plik.json` (trafiają do `~/.config/lnav/formats/installed`).
 - Eksporty (`:write-csv-to`, `:write-json-to`, `:write-screen-to`) zapisuj do `$TMPDIR` albo katalogu raportów
   projektu, nie obok dzienników usług.
@@ -265,7 +265,7 @@ Wynik: 500 tys. wierszy (38 MB) w 1,12 s i 55 MB RAM przy load average ok. 100 (
 ```bash
 cat > raport.lnav <<'EOF'
 ;SELECT status, count(*) AS ile FROM caddy_log GROUP BY status ORDER BY ile DESC
-:write-csv-to /danaco/cache/konta/admin/tmp/raport-statusy.csv
+:write-csv-to /danaco-nexus/danaco-cache/konta/admin/tmp/raport-statusy.csv
 ;SELECT "request/uri" AS uri, count(*) AS ile FROM caddy_log WHERE status >= 500 GROUP BY uri ORDER BY ile DESC
 EOF
 lnav -n -f raport.lnav logi/caddy-access.log
@@ -360,4 +360,4 @@ oknach i z liczbami do CSV. `sum(warunek)` liczy wiersze spełniające warunek (
 ## 11. Licencja
 
 lnav — licencja BSD-2-Clause (projekt tstack/lnav; plik licencji na serwerze niesprawdzany — w katalogu
-`/danaco/programy/kod/narzedzia` jest tylko binarka).
+`/danaco-nexus/danaco-programs/kod/narzedzia` jest tylko binarka).

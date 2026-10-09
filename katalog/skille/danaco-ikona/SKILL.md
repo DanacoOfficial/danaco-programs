@@ -66,8 +66,8 @@ Tego uczy ten skill.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/danaco-ikona` |
-| Zbiór ikon | `/danaco/programy/zasoby/web/ikony/iconify` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/danaco-ikona` |
+| Zbiór ikon | `/danaco-nexus/danaco-programs/zasoby/web/ikony/iconify` |
 | Rozmiar zbioru | 222 zestawy, 412 503 nazwy z aliasami |
 | Opis w rejestrze | `danaco-id-0095`, dział `danaco` |
 | Obowiązkowy dla działu | `web` |

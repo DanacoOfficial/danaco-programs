@@ -8,7 +8,7 @@ Kolumny: id, klient, nip, produkt, kwota, data.
 Uruchamiaj w katalogu, w którym ma powstać plik wynikowy; istniejący plik zostanie nadpisany.
 Stałe ziarno daje te same wiersze przy każdym uruchomieniu w tej samej wersji biblioteki.
 Interpreter z biblioteką Faker:
-/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
+/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3
 """
 import csv
 

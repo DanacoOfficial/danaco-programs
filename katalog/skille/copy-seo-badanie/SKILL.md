@@ -18,8 +18,8 @@ te trzy etapy i kończy się briefem SEO-copy.
 | `copy-konkurencja` | co mówią konkurenci, jak budują stronę, co jest wspólne, co unikalne? | `copy-konkurencja URL1 URL2 URL3` |
 | `copy-serp` | czy title i opis zmieszczą się w wyniku? jak wygląda snippet? | `copy-serp --title "…" --meta "…" --fraza "…" --html podglad.html` |
 
-Programy: `/danaco/programy/tresci/warsztat-copy/program/{podpowiedzi.py,konkurencja.py,serp.py}`, nakładki
-w `/danaco/programy/bin`, Python 3.12 (`warsztat-copy/srodowisko`: trafilatura 2.2.0, lxml, fonttools 4.66).
+Programy: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/{podpowiedzi.py,konkurencja.py,serp.py}`, nakładki
+w `/danaco-nexus/danaco-programs/bin`, Python 3.12 (`warsztat-copy/srodowisko`: trafilatura 2.2.0, lxml, fonttools 4.66).
 `copy-podpowiedzi` i `copy-konkurencja` (adresy) wymagają sieci; `copy-serp` i `copy-konkurencja --html` działają offline.
 
 **Kiedy NIE ten skill:**
@@ -157,7 +157,7 @@ single-file https://konkurent.pl/oferta "$TMPDIR/konkurent.html"   # skill autom
 copy-konkurencja --html "$TMPDIR/konkurent.html"
 ```
 
-Test offline (sprawdzone): `copy-konkurencja --html /danaco/programy/tresci/warsztat-copy/testy/strona.html`
+Test offline (sprawdzone): `copy-konkurencja --html /danaco-nexus/danaco-programs/tresci/warsztat-copy/testy/strona.html`
 → H1 „Espresso jak z kawiarni w 30 sekund”, pod H1 „Aroma 3000 mieli ziarna tuż przed parzeniem – Ty tylko
 naciskasz jeden przycisk.”, CTA „Dodaj do koszyka”, liczby „Cena 1 299 zł, -20% tylko dziś”, claimy „Darmowa”,
 „Najlepszy”, dowody „Ponad 12 000 zadowolonych klientów, ocena 4,8”.
@@ -235,7 +235,7 @@ komputer/telefon — wyślij klientowi do akceptacji. „Darmową dostawą” �
 
 ```bash
 advertools crawl https://klient.pl crawl.jl -l 1 -d klient.pl     # skill seo-tresc (pająk Scrapy)
-/danaco/programy/web/seo/srodowisko/bin/python -c "
+/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python -c "
 import pandas as pd; d = pd.read_json('crawl.jl', lines=True)
 d[['url','title','meta_desc']].rename(columns={'meta_desc':'description'}).to_csv('strony.csv', index=False)"
 copy-serp --csv strony.csv --fraza "biuro rachunkowe" --json > serp-audyt.json

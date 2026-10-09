@@ -39,15 +39,15 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Polecenia | `/danaco/programy/bin/<nazwa>` (dowiązania) → `/danaco/programy/dzwiek/glos/srodowisko/bin/` |
-| Python z bibliotekami (frictionless, petl, tabulate, chardet, csvw, rdflib, networkx) | `/danaco/programy/dzwiek/glos/srodowisko/bin/python` |
+| Polecenia | `/danaco-nexus/danaco-programs/bin/<nazwa>` (dowiązania) → `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/` |
+| Python z bibliotekami (frictionless, petl, tabulate, chardet, csvw, rdflib, networkx) | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python` |
 | `iconv` (zmiana kodowania) | system (`/usr/bin/iconv`) |
 | `sqlite3`, `duckdb`, `datasette` | w PATH (osobne skille) |
 
 ## 3. Pliki tymczasowe i cache
 
 Programy zapisują tylko to, co wskażesz. Pracuj w katalogu projektu albo w `$TMPDIR`
-(`/danaco/cache/konta/<konto>/tmp`). Nigdy nie nadpisuj pliku klienta — wyniki do nowych plików
+(`/danaco-nexus/danaco-cache/konta/<konto>/tmp`). Nigdy nie nadpisuj pliku klienta — wyniki do nowych plików
 (`*-utf8.csv`, `*-poprawione.csv`).
 
 ## 4. Przepisy krok po kroku (sprawdzone 01.10.2026)
@@ -302,7 +302,7 @@ Do raportu dla klienta: liczba wierszy, kodowanie wejścia, lista błędów z nu
 ### Przepis 10. Python: walidacja w skrypcie
 
 ```python
-# /danaco/programy/dzwiek/glos/srodowisko/bin/python skrypt.py
+# /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python skrypt.py
 from frictionless import Resource, validate
 raport = validate("zasob.yaml")
 print(raport.valid)

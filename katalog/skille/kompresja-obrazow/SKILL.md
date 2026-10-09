@@ -59,10 +59,10 @@ precyzyjnie dobranego pliku po wsadowe przetworzenie całego katalogu:
 
 | Program | Polecenie w PATH | Wersja (zweryfikowana) | Program źródłowy |
 |---|---|---|---|
-| `cjxl` | `/danaco/programy/bin/cjxl` | libjxl **0.12.0** (`cjxl --version`) | `/danaco/programy/grafika/libjxl/program/cjxl` |
-| `djxl`, `jxlinfo` | `/danaco/programy/bin/djxl`, `jxlinfo` | ten sam pakiet libjxl 0.12.0 | tamże |
-| `cjpegli` / `djpegli` | `/danaco/programy/bin/cjpegli` | libjxl **0.11.2** (silnik jpegli, numeracja wydania niezależna od `cjxl`) | tamże |
-| `rimage` | `/danaco/programy/bin/rimage` | **0.14.0** (`rimage --version`) | `/danaco/programy/grafika/rimage/program/rimage` |
+| `cjxl` | `/danaco-nexus/danaco-programs/bin/cjxl` | libjxl **0.12.0** (`cjxl --version`) | `/danaco-nexus/danaco-programs/grafika/libjxl/program/cjxl` |
+| `djxl`, `jxlinfo` | `/danaco-nexus/danaco-programs/bin/djxl`, `jxlinfo` | ten sam pakiet libjxl 0.12.0 | tamże |
+| `cjpegli` / `djpegli` | `/danaco-nexus/danaco-programs/bin/cjpegli` | libjxl **0.11.2** (silnik jpegli, numeracja wydania niezależna od `cjxl`) | tamże |
+| `rimage` | `/danaco-nexus/danaco-programs/bin/rimage` | **0.14.0** (`rimage --version`) | `/danaco-nexus/danaco-programs/grafika/rimage/program/rimage` |
 
 Wszystkie trzy to samodzielne pliki binarne bez modeli AI i bez własnych plików konfiguracyjnych —
 nie potrzebują `python-<nazwa>` ani żadnego środowiska domenowego. Praca w pełni bezokienna, tylko
@@ -71,7 +71,7 @@ CPU, bez dostępu do sieci (nie łączą się z niczym same z siebie).
 ## 3. Warunki pracy agenta (piaskownica)
 
 Zgodnie z instrukcją Nexusa agent widzi wyłącznie katalog roboczy zadania (do zapisu, znika po
-zadaniu), `/danaco/programy` (programy, modele, materiały), `/usr` i `/etc` tylko do odczytu, oraz
+zadaniu), `/danaco-nexus/danaco-programs` (programy, modele, materiały), `/usr` i `/etc` tylko do odczytu, oraz
 własny `/tmp`; sieć wyłącznie przez pośrednika na portach 80/443 (tu niepotrzebna — te trzy programy
 nie łączą się z siecią). Liczy się tylko CPU. Limity `run_program`: domyślnie 600 s (do 3600 s przy
 jawnym podniesieniu), najwyżej 40 plików i 1,5 GB wyników łącznie, z wyjścia programu wraca ostatnie
@@ -134,7 +134,7 @@ domyślnie 6). Dla `webp`: `--lossless`, `-q` (domyślnie 75).
 
 ### 4.4 `benchmark_xl` – porównanie kodeków na zestawie obrazów
 
-`benchmark_xl` (libjxl 0.12.0, polecenie w `/danaco/programy/bin`) koduje i dekoduje każdy obraz wskazanymi
+`benchmark_xl` (libjxl 0.12.0, polecenie w `/danaco-nexus/danaco-programs/bin`) koduje i dekoduje każdy obraz wskazanymi
 kodekami i zestawia rozmiar, bity na piksel, szybkość oraz miary jakości (Butteraugli, SSIMULACRA2, PSNR).
 Służy do wyboru ustawień, zanim cała biblioteka zdjęć przejdzie przez `cjxl` albo `cjpegli`.
 
@@ -321,7 +321,7 @@ niezależny od tego, czy koder akurat zmienia rozszerzenie pliku.
 
 ## Rozmiar przy równej jakości — sześć koderów na prawdziwych zdjęciach (sprawdzone 02.10.2026)
 
-Cztery zdjęcia 1920 px z `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (1920×1440 do
+Cztery zdjęcia 1920 px z `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (1920×1440 do
 1920×2688). Skrypt `references/rozmiar-przy-rownej-jakosci.py PROG` dla każdego kodera szuka binarnie
 najniższego parametru jakości z ssimulacra2 ≥ PROG (dekodując AVIF/WebP/JXL do PNG przed pomiarem) i
 sumuje rozmiary czterech plików:

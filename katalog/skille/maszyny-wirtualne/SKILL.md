@@ -1,6 +1,6 @@
 ---
 name: maszyny-wirtualne
-description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa srodowiska-klienci, ACL gniazda) i typowe błędy. Polecenie danaco-srodowisko (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco/programy, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
+description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa srodowiska-klienci, ACL gniazda) i typowe błędy. Polecenie danaco-srodowisko (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
 license: "Opis zasad usługi danaco-srodowiska; licencje systemów w skillach maszyn."
 ---
 
@@ -26,9 +26,9 @@ blokowane: hook wtyczki odrzuca `danaco-srodowisko <strefa> <operacja>` i nakła
 `stan`, `wykaz` i `instrukcja`.
 
 Jedno źródło prawdy: strefy, gniazda i limity — `/etc/danaco/srodowiska.json`; programy we wzorcach —
-`/danaco/uslugi/srodowiska/WZORZEC-NARZEDZIA.md`; opis, system i nakładka maszyny — frontmatter skilla
+`/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md`; opis, system i nakładka maszyny — frontmatter skilla
 maszyny (pola `strefa`, `system`, `opis_maszyny`, `nakladka`). `zbuduj_indeks.py` składa z nich
-`/danaco/programy/katalog/maszyny.json`, który czytają serwer MCP, hook i Nexus.
+`/danaco-nexus/danaco-programs/katalog/maszyny.json`, który czytają serwer MCP, hook i Nexus.
 
 ## 2. Którą maszynę wybrać
 

@@ -1,6 +1,6 @@
 ---
 name: directus-wzorzec
-description: Szablon gotowej instancji Directus 12 — panel danych na dowolną bazę SQL (PostgreSQL w produkcji, SQLite do testów), z automatycznym REST/GraphQL API dla każdej tabeli, przepływami (automatyzacje bez kodu) i zarządzaniem plikami. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta panel administracyjny NAD ISTNIEJĄCĄ LUB nową bazą danych, z gotowym API bez pisania backendu. Katalog `/danaco/programy/aplikacje/directus/program` to READ-ONLY szablon — wdrożenie zaczyna się od skopiowania go do własnego katalogu, PLUS (krytyczne, patrz sekcja 2) od użycia Node.js w wersji zgodnej z natywnym modułem `isolated-vm`, inaczej Directus w ogóle się nie uruchomi.
+description: Szablon gotowej instancji Directus 12 — panel danych na dowolną bazę SQL (PostgreSQL w produkcji, SQLite do testów), z automatycznym REST/GraphQL API dla każdej tabeli, przepływami (automatyzacje bez kodu) i zarządzaniem plikami. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta panel administracyjny NAD ISTNIEJĄCĄ LUB nową bazą danych, z gotowym API bez pisania backendu. Katalog `/danaco-nexus/danaco-programs/aplikacje/directus/program` to READ-ONLY szablon — wdrożenie zaczyna się od skopiowania go do własnego katalogu, PLUS (krytyczne, patrz sekcja 2) od użycia Node.js w wersji zgodnej z natywnym modułem `isolated-vm`, inaczej Directus w ogóle się nie uruchomi.
 license: Directus 12 — MSCL-1.0-GPL (Monospace Sustainable Core License) — wolno używać wewnętrznie i wdrażać/hostować dla klienta w ramach usług; zakaz „Competing Use” (odsprzedaż Directusa jako konkurencyjnej usługi) i obchodzenia funkcji za kluczem licencyjnym; po 4 latach od wydania danej wersji dodatkowo GPL-3.0 — patrz sekcja 9.
 ---
 
@@ -31,8 +31,8 @@ W=$TMPDIR/directus; mkdir -p $W; cd $W
 export MISE_DATA_DIR=$W/mise-dane MISE_CONFIG_DIR=$W/mise-config MISE_CACHE_DIR=$W/mise-cache MISE_STATE_DIR=$W/mise-stan
 mise install node@22                     # 1,3 s, v22.23.3
 NODE22=$(mise where node@22)/bin/node
-cp -r /danaco/programy/aplikacje/directus/program projekt && cd projekt
-rm -f node_modules && ln -s /danaco/programy/aplikacje/directus/srodowisko/node_modules node_modules
+cp -r /danaco-nexus/danaco-programs/aplikacje/directus/program projekt && cd projekt
+rm -f node_modules && ln -s /danaco-nexus/danaco-programs/aplikacje/directus/srodowisko/node_modules node_modules
 mkdir -p uploads extensions              # bez nich ostrzeżenia „not read/writeable”
 umask 077
 $NODE22 -e "console.log(require('crypto').randomBytes(12).toString('base64url'))" > ../haslo.txt

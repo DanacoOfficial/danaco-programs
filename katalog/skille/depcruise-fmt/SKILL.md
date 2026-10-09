@@ -70,11 +70,11 @@ Pozostałe polecenia pakietu to `depcruise` i `depcruise-baseline`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/depcruise-fmt` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/depcruise-fmt` |
 | Wersja | dependency-cruiser 18.3.1 |
 | Wejście | plik JSON z `depcruise -T json` |
 | Opis w rejestrze | `danaco-id-0686`, dział `kod` |
-| Projekt próbny paczki | `/danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny` |
+| Projekt próbny paczki | `/danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny` |
 
 ### Gdzie działa
 
@@ -175,7 +175,7 @@ depcruise-fmt --version > /dev/null 2>&1 && echo fmt-dziala
 ### 6.2. Graf mermaid
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T mermaid 2>&1 | awk '/flowchart/ {print "graf-mermaid"; exit}'
 # oczekiwane: graf-mermaid
 ```
@@ -183,7 +183,7 @@ depcruise-fmt wynik.json -T mermaid 2>&1 | awk '/flowchart/ {print "graf-mermaid
 ### 6.3. Graf dot
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T dot 2>&1 | awk '/digraph/ {print "graf-dot"; exit}'
 # oczekiwane: graf-dot
 ```
@@ -191,7 +191,7 @@ depcruise-fmt wynik.json -T dot 2>&1 | awk '/digraph/ {print "graf-dot"; exit}'
 ### 6.4. Naruszenia w formacie err
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T err 2>&1 | awk '/ui-nie-do-danych/ {print "naruszenie-warstwy"; exit}'
 # oczekiwane: naruszenie-warstwy
 ```
@@ -199,7 +199,7 @@ depcruise-fmt wynik.json -T err 2>&1 | awk '/ui-nie-do-danych/ {print "naruszeni
 ### 6.5. Raport HTML do pliku
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T err-html -f raport.html > /dev/null 2>&1
 test -s raport.html && echo raport-gotowy
 # oczekiwane: raport-gotowy
@@ -208,7 +208,7 @@ test -s raport.html && echo raport-gotowy
 ### 6.6. Graf zwinięty do dwóch poziomów
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T mermaid --collapse 2 -f zaleznosci.mmd > /dev/null 2>&1
 test -s zaleznosci.mmd && echo graf-zapisany
 # oczekiwane: graf-zapisany
@@ -217,7 +217,7 @@ test -s zaleznosci.mmd && echo graf-zapisany
 ### 6.7. Graf warstw archi
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T archi -f warstwy.dot > /dev/null 2>&1
 test -s warstwy.dot && echo warstwy-zapisane
 # oczekiwane: warstwy-zapisane
@@ -226,7 +226,7 @@ test -s warstwy.dot && echo warstwy-zapisane
 ### 6.8. Bez opcji -e kod wyjścia wynosi 0
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T err > /dev/null 2>&1
 echo "kod: $?"
 # oczekiwane: kod: 0
@@ -235,7 +235,7 @@ echo "kod: $?"
 ### 6.9. Z opcją -e naruszenia dają kod błędu
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T err -e > /dev/null 2>&1 && echo kod-zero || echo kod-niezerowy
 # oczekiwane: kod-niezerowy
 ```
@@ -243,7 +243,7 @@ depcruise-fmt wynik.json -T err -e > /dev/null 2>&1 && echo kod-zero || echo kod
 ### 6.10. Filtr exclude pomija moduł
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise-fmt/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs -T json) 2>/dev/null > wynik.json
 depcruise-fmt wynik.json -T mermaid --exclude '^src/sierota' 2>&1 | awk '/sierota/ {n++} END {print (n > 0) ? "sierota-w-grafie" : "sierota-wykluczona"}'
 # oczekiwane: sierota-wykluczona
 ```

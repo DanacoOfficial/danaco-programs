@@ -1,4 +1,4 @@
 #!/bin/sh
-# detekt 1.23.8: analiza statyczna Kotlina (plugin formatowania: --plugins /danaco/programy/kod/detekt/program/detekt-formatting-1.23.8.jar).
-export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
-exec "$JAVA_HOME/bin/java" -jar /danaco/programy/kod/detekt/program/detekt-cli-1.23.8-all.jar "$@"
+# detekt 1.23.8: analiza statyczna Kotlina (plugin formatowania: --plugins /danaco-nexus/danaco-programs/kod/detekt/program/detekt-formatting-1.23.8.jar).
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
+exec "$JAVA_HOME/bin/java" -jar /danaco-nexus/danaco-programs/kod/detekt/program/detekt-cli-1.23.8-all.jar "$@"

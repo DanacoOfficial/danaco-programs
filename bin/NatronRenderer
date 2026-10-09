@@ -1,3 +1,3 @@
 #!/bin/sh
 # NatronRenderer: kompozycja wezlowa (Natron 2.5, OpenFX) bez okna - projekt .ntp albo skrypt Pythona budujacy graf -> klatki/wideo.
-exec /danaco/programy/wideo/natron/program/NatronRenderer "$@"
+exec /danaco-nexus/danaco-programs/wideo/natron/program/NatronRenderer "$@"

@@ -68,9 +68,9 @@ bundletool version
 scrcpy --version
 # scrcpy 3.3.4
 ```
-Potwierdzone ścieżki: `mvn` → `/danaco/programy/bin/mvn`, `gradle` → `/danaco/programy/bin/gradle`,
-`bundletool` → `/danaco/programy/bin/bundletool`, `scrcpy` → `/danaco/programy/bin/scrcpy`. Oba narzędzia
-budujące (Maven i Gradle) używają JDK 21 (Eclipse Adoptium, `/danaco/programy/kod/java/jdk-21` w
+Potwierdzone ścieżki: `mvn` → `/danaco-nexus/danaco-programs/bin/mvn`, `gradle` → `/danaco-nexus/danaco-programs/bin/gradle`,
+`bundletool` → `/danaco-nexus/danaco-programs/bin/bundletool`, `scrcpy` → `/danaco-nexus/danaco-programs/bin/scrcpy`. Oba narzędzia
+budujące (Maven i Gradle) używają JDK 21 (Eclipse Adoptium, `/danaco-nexus/danaco-programs/kod/java/jdk-21` w
 tej instalacji) — potwierdzone w wypisach `--version` obu. Android SDK (build-tools z `aapt2`,
 platformy z `android.jar`) obecny w instalacji serwera — potwierdzone przepisem 11, ścieżka
 zawiera numer wersji build-tools (np. `.../build-tools/36.0.0/aapt2`) — sprawdź `find` po
@@ -80,16 +80,16 @@ aktualizowane.
 **Skąd czytają, dokąd piszą (stan 02.10.2026, nakładki `bin/mvn`, `bin/gradle` z pomocnikiem
 `bin/.zapis-konta.sh`):**
 
-| Program | Domyślnie na koncie (`admin`, `agent`) | Gdy wspólny katalog nie przyjmuje zapisu (piaskownica Nexusa: `/danaco/cache` tylko do odczytu) |
+| Program | Domyślnie na koncie (`admin`, `agent`) | Gdy wspólny katalog nie przyjmuje zapisu (piaskownica Nexusa: `/danaco-nexus/danaco-cache` tylko do odczytu) |
 |---|---|---|
-| `mvn` | `MAVEN_OPTS=-Dmaven.repo.local=/danaco/cache/maven` — wspólne repozytorium, zapisywalne dla grupy `programy-zapis` | prywatne `$DANACO_KONTO/maven` + `-Dmaven.repo.local.tail=/danaco/cache/maven` (wspólne tylko do odczytu, Maven ≥ 3.9) |
-| `gradle` | `GRADLE_USER_HOME=/danaco/cache/konta/<konto>/gradle` (prywatny: demony 0700, dystrybucje) + `GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches` (wspólne zależności tylko do odczytu) | to samo, z `$DANACO_KONTO` w katalogu zadania |
+| `mvn` | `MAVEN_OPTS=-Dmaven.repo.local=/danaco-nexus/danaco-cache/maven` — wspólne repozytorium, zapisywalne dla grupy `programy-zapis` | prywatne `$DANACO_KONTO/maven` + `-Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven` (wspólne tylko do odczytu, Maven ≥ 3.9) |
+| `gradle` | `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/konta/<konto>/gradle` (prywatny: demony 0700, dystrybucje) + `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches` (wspólne zależności tylko do odczytu) | to samo, z `$DANACO_KONTO` w katalogu zadania |
 
-`DANACO_KONTO` = `/danaco/cache/konta/<konto>`, a gdy ten nie przyjmuje zapisu — `$HOME/.cache/danaco-konto`.
+`DANACO_KONTO` = `/danaco-nexus/danaco-cache/konta/<konto>`, a gdy ten nie przyjmuje zapisu — `$HOME/.cache/danaco-konto`.
 Sprawdzone 02.10.2026: `mvn -q dependency:resolve` (commons-text 1.11.0) i `gradle -q help` — kod 0 jako
-`admin` i `agent`; w symulacji piaskownicy (`bwrap`, `/danaco/cache` i `/danaco/programy` tylko do odczytu)
+`admin` i `agent`; w symulacji piaskownicy (`bwrap`, `/danaco-nexus/danaco-cache` i `/danaco-nexus/danaco-programs` tylko do odczytu)
 nakładka sama ustawiła prywatne repozytorium z ogonem i `mvn` zakończył się kodem 0. Starej wartości
-`GRADLE_USER_HOME=/danaco/cache/gradle` (sesje sprzed 02.10) nakładka nie używa — przestawia ją na konto,
+`GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle` (sesje sprzed 02.10) nakładka nie używa — przestawia ją na konto,
 bo wspólny katalog dawał drugiemu kontu `IOException: Permission denied` na `daemon/<wersja>`.
 
 **Izolacja zadania klienta (zalecana, gdy wynik ma być powtarzalny i bez śladów w pamięci konta):**
@@ -265,8 +265,8 @@ całym cyklu init+build+run — **9,5 MB**.
 **Przepis 10 — bundletool: budowa modułu `.aab` od podstaw przez `aapt2` (bez pełnego Gradle
 Android).**
 ```
-AAPT2=/danaco/programy/kod/android/sdk/build-tools/36.0.0/aapt2
-ANDROIDJAR=/danaco/programy/kod/android/sdk/platforms/android-36/android.jar
+AAPT2=/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0/aapt2
+ANDROIDJAR=/danaco-nexus/danaco-programs/kod/android/sdk/platforms/android-36/android.jar
 $AAPT2 link --proto-format -o base-raw.zip --manifest AndroidManifest.xml \
   -I "$ANDROIDJAR" --min-sdk-version 24 --target-sdk-version 36
 # przebudowa ukladu: AndroidManifest.xml -> manifest/AndroidManifest.xml (wymog bundletool)

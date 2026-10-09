@@ -1,3 +1,3 @@
 #!/bin/sh
 # Briefcase (BeeWare): pakiety natywne aplikacji Python.
-exec /danaco/programy/kod/briefcase/srodowisko/bin/briefcase "$@"
+exec /danaco-nexus/danaco-programs/kod/briefcase/srodowisko/bin/briefcase "$@"

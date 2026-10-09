@@ -1,7 +1,7 @@
 #!/bin/sh
 # comby 1.8.1: strukturalne wyszukiwanie i zamiana w kodzie (szablony :[x] rozumiejace nawiasy, cudzyslowy, komentarze).
 # libpcre.so.3 (PCRE1, brak w Ubuntu 26.04) z pakietu libpcre3 2:8.39-15.1 (Ubuntu 25.10) w kod/narzedzia/comby/lib.
-K=/danaco/programy/kod/narzedzia/comby
+K=/danaco-nexus/danaco-programs/kod/narzedzia/comby
 LD_LIBRARY_PATH="$K/lib/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export LD_LIBRARY_PATH
 exec "$K/comby" "$@"

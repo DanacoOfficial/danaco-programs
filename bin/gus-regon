@@ -1,3 +1,3 @@
 #!/bin/sh
 # gus-regon: GUS BIR 1.1 (REGON) - dane podmiotu po NIP/REGON/KRS; klucz GUS_BIR_KLUCZ(_PLIK), bez klucza srodowisko testowe.
-exec /danaco/programy/dokumenty/api-pl/srodowisko/bin/python /danaco/programy/dokumenty/api-pl/program/gus_regon.py "$@"
+exec /danaco-nexus/danaco-programs/dokumenty/api-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/dokumenty/api-pl/program/gus_regon.py "$@"

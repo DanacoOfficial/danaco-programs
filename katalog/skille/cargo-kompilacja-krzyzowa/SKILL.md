@@ -15,7 +15,7 @@ description: "Kompilacja Rust z Linuksa na inne cele: cargo-xwin 0.23 (Windows x
 | aarch64, musl, macOS, Windows GNU | — | **brak** biblioteki `std` celu: `error[E0463]: can't find crate for 'std' … target may not be installed` |
 
 `rustup target list --installed` → `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`.
-`RUSTUP_HOME=/danaco/programy/kod/rust/rustup` należy do roota (`755`) — nowy cel
+`RUSTUP_HOME=/danaco-nexus/danaco-programs/kod/rust/rustup` należy do roota (`755`) — nowy cel
 (`rustup target add aarch64-unknown-linux-gnu`) dodaje właściciel serwera; zgłoś potrzebę, nie
 twórz prywatnej kopii toolchaina. Statyczny musl: zamiast celu musl użyj zigbuild ze starym glibc
 albo kontenera (skill `appimage-budowanie`).
@@ -34,7 +34,7 @@ cargo xwin test --target x86_64-pc-windows-msvc             # test result: ok. 1
 
 Jak to działa: `cargo xwin env --target …` pokazuje ustawienia — linker `lld-link`, `llvm-lib`,
 nagłówki i biblioteki SDK MSVC z `$XWIN_CACHE_DIR` (na koncie admin 1,1 GB w
-`/danaco/cache/konta/admin/xdg/cargo-xwin`), **runner `wine`** — dlatego `run` i `test` działają
+`/danaco-nexus/danaco-cache/konta/admin/xdg/cargo-xwin`), **runner `wine`** — dlatego `run` i `test` działają
 na Linuksie.
 
 Decyzje i jakość:
@@ -83,7 +83,7 @@ albo buduj w kontenerze starej dystrybucji.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `can't find crate for 'std'` / `target may not be installed` | brak `rust-std` celu w RUSTUP_HOME | właściciel: `rustup target add …`; do tego czasu zigbuild/kontener |
-| `Failed to setup clang-cl symlink … File exists (os error 17)` | stare dowiązanie `clang-cl → /usr/bin/clang` w pamięci cargo-xwin po migracji clang do `/danaco/programy` | `rm $XWIN_CACHE_DIR/clang-cl` (naprawione na koncie admin 02.10.2026) |
+| `Failed to setup clang-cl symlink … File exists (os error 17)` | stare dowiązanie `clang-cl → /usr/bin/clang` w pamięci cargo-xwin po migracji clang do `/danaco-nexus/danaco-programs` | `rm $XWIN_CACHE_DIR/clang-cl` (naprawione na koncie admin 02.10.2026) |
 | `GLIBC_2.34 not found` u klienta | zwykły `cargo build` na nowym systemie | `cargo zigbuild --target x86_64-unknown-linux-gnu.2.17` |
 | `cargo zigbuild --version` → błąd | brak tej flagi | `cargo zigbuild --help` |
 | `.exe` działa pod wine, nie na Windows | różnice API/środowiska | test na prawdziwym Windows |

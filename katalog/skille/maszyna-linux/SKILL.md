@@ -1,6 +1,6 @@
 ---
 name: maszyna-linux
-description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez grafiki) na jednorazowej warstwie nad czystym wzorcem, dwa gniazda i kolejka z priorytetami. Konto danaco z sudo bez hasła i internetem: apt, usługi systemowe, moduły, kontenery podman — wszystko, czego nie wolno robić na jądrze serwera. Budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt, Flutter-Linux), przeróbki programów z /danaco/programy (przeslij-program), kod klienta wymagający roota. Obowiązkowy przed wejściem na maszynę linux: start, przesyłanie, polecenia bash, pobieranie wyników przed stop, sudo w maszynie, pułapki. Konta serwera: danaco-srodowisko linux; Nexus: narzędzie srodowisko (strefa linux)."
+description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez grafiki) na jednorazowej warstwie nad czystym wzorcem, dwa gniazda i kolejka z priorytetami. Konto danaco z sudo bez hasła i internetem: apt, usługi systemowe, moduły, kontenery podman — wszystko, czego nie wolno robić na jądrze serwera. Budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt, Flutter-Linux), przeróbki programów z /danaco-nexus/danaco-programs (przeslij-program), kod klienta wymagający roota. Obowiązkowy przed wejściem na maszynę linux: start, przesyłanie, polecenia bash, pobieranie wyników przed stop, sudo w maszynie, pułapki. Konta serwera: danaco-srodowisko linux; Nexus: narzędzie srodowisko (strefa linux)."
 strefa: linux
 system: "Debian 13"
 opis_maszyny: "Debian 13 bez grafiki, z sudo i internetem: budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt), kontenery podman, przeróbki programów serwera i kod wymagający roota."
@@ -11,16 +11,16 @@ license: "Debian 13 – wolne licencje pakietów (DFSG); QEMU – GPL v2; obraz 
 
 ## 1. Po co osobna maszyna, skoro serwer to Linux
 
-Zasada właściciela: program z `/danaco/programy` przerabia się (łatka, przebudowa, inna wersja)
+Zasada właściciela: program z `/danaco-nexus/danaco-programs` przerabia się (łatka, przebudowa, inna wersja)
 wyłącznie w jednorazowej maszynie, a kod z uprawnieniami roota (apt, usługi systemowe, moduły jądra,
 `podman` z siecią) nie działa na jądrze serwera. Maszyna ma własne jądro, własny dysk i znika po
 sesji — serwer zostaje czysty.
 
 | Zadanie | Gdzie |
 |---|---|
-| Kompilacja, testy, lint zwykłego projektu bez roota | na serwerze, programami z `/danaco/programy` |
+| Kompilacja, testy, lint zwykłego projektu bez roota | na serwerze, programami z `/danaco-nexus/danaco-programs` |
 | `apt install`, usługa systemd, moduł, `podman run`, instalator `.deb` | **maszyna linux** |
-| Przeróbka programu z `/danaco/programy` | **maszyna linux** (`przeslij-program`) |
+| Przeróbka programu z `/danaco-nexus/danaco-programs` | **maszyna linux** (`przeslij-program`) |
 | Pakiet `.deb`, Flatpak, AppImage, aplikacja GTK/Qt, Flutter-Linux | **maszyna linux** |
 | Program Windows albo aplikacja Android | `maszyna-windows`, `android-emulator` |
 
@@ -38,7 +38,7 @@ Konta serwera (admin, agent) używają `danaco-srodowisko linux <operacja>`; Nex
 | `danaco-srodowisko linux stan` | `operacja: stan` | gniazda, sesje, kolejka, wzorzec, wolne miejsce |
 | `danaco-srodowisko linux start [--czekaj S]` | `operacja: start` | sesja z czystego wzorca (ok. 10 s); czeka w kolejce |
 | `danaco-srodowisko linux przeslij <katalog> [--zastap]` | `operacja: przeslij` | katalog (bez dowiązań) do `/home/danaco/praca`; `--zastap` = kopia lustrzana |
-| `danaco-srodowisko linux przeslij-program <kod/program>` | `operacja: przeslij_program` | program z `/danaco/programy` do `/home/danaco/programy/<nazwa>` |
+| `danaco-srodowisko linux przeslij-program <kod/program>` | `operacja: przeslij_program` | program z `/danaco-nexus/danaco-programs` do `/home/danaco/programy/<nazwa>` |
 | `danaco-srodowisko linux shell '<bash>' [--czas S]` | `operacja: polecenie` | bash w `/home/danaco/praca`, wyjście na żywo, kod wyjścia polecenia |
 | `danaco-srodowisko linux pobierz <ścieżka>... --do <katalog>` | `operacja: pobierz` | wyniki z `/home/danaco/praca` (albo `programy/…`), gwiazdka dozwolona |
 | `danaco-srodowisko linux stop` | `operacja: koniec` | koniec sesji: maszyna i wszystkie jej dane znikają |
@@ -75,7 +75,7 @@ danaco-srodowisko linux stop
   i buduje wzorzec — zob. `WZORZEC-NARZEDZIA.md` usługi).
 - `podman`/`buildah` działają bez roota (rootless) i z `sudo`; obrazy pobrane w sesji też znikają.
 
-## 5. Programy z `/danaco/programy` w maszynie
+## 5. Programy z `/danaco-nexus/danaco-programs` w maszynie
 
 Półka programów **nie jest montowana**: `/home/danaco/programy` jest pusty na starcie sesji.
 `przeslij-program kod/go` (albo nazwa polecenia) kopiuje program do maszyny (bez plików z danymi

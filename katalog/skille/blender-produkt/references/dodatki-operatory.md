@@ -28,7 +28,7 @@ z 2 października 2026.
 ## 1. Włączanie i stan dodatków
 
 Rozszerzenia leżą w repozytorium wskazanym zmienną `BLENDER_SYSTEM_EXTENSIONS`
-(`/danaco/programy/3d/blender-dodatki/program/extensions`), tylko do odczytu. Identyfikator każdego ma
+(`/danaco-nexus/danaco-programs/3d/blender-dodatki/program/extensions`), tylko do odczytu. Identyfikator każdego ma
 postać `bl_ext.system.<id>`. Dwa sposoby włączenia:
 
 ```bash
@@ -74,7 +74,7 @@ Poprawiono to, owijając zapis w `try/except OSError`. Presety dodatku BAM leż�
 2. Dodatki pisane najpierw jako panel UI często czytają konfigurację z właściwości **sceny**, nie z
    argumentów operatora. Przykład: ambientCG (punkt 4).
 3. Gdy operator zawodzi, szukaj w źródle dodatku:
-   `grep -n "context.scene\.\|bpy.props" /danaco/programy/3d/blender-dodatki/program/extensions/system/<id>/*.py`.
+   `grep -n "context.scene\.\|bpy.props" /danaco-nexus/danaco-programs/3d/blender-dodatki/program/extensions/system/<id>/*.py`.
 4. Preset światła `light_it_up` celuje w obiekt aktywny, więc przed wywołaniem ustaw
    `bpy.context.view_layer.objects.active = obiekt`.
 

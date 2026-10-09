@@ -1,4 +1,4 @@
 #!/bin/sh
 # Nakladka: linuxdeploy
-PATH=/danaco/programy/kod/appimage/program/bin:$PATH; export PATH
-exec /danaco/programy/kod/appimage/program/linuxdeploy/AppRun "$@"
+PATH=/danaco-nexus/danaco-programs/kod/appimage/program/bin:$PATH; export PATH
+exec /danaco-nexus/danaco-programs/kod/appimage/program/linuxdeploy/AppRun "$@"

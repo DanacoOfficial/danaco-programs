@@ -6,7 +6,7 @@ license: Quarto (Posit/RStudio) — licencja MIT dla samego CLI; wbudowane skła
 
 # quarto — odtwarzalny raport z danymi: HTML, PDF (Typst), DOCX, prezentacja
 
-Quarto 1.10.18 (`/danaco/programy/bin/quarto`) zamienia `.qmd` (Markdown + YAML + bloki kodu) i
+Quarto 1.10.18 (`/danaco-nexus/danaco-programs/bin/quarto`) zamienia `.qmd` (Markdown + YAML + bloki kodu) i
 `.ipynb` na HTML, PDF, DOCX, revealjs, strony i książki. Wbudowane: Pandoc 3.10.0, Typst 0.15.1,
 Dart Sass, Deno. Sprawdzone 02.10.2026 na danaco-nexus na wzorze raportu
 `references/raport-wzor.qmd` (wykres matplotlib, tabela, odsyłacze, polskie etykiety).
@@ -17,7 +17,7 @@ Dart Sass, Deno. Sprawdzone 02.10.2026 na danaco-nexus na wzorze raportu
 |---|---|---|
 | HTML, DOCX, revealjs, Typst-PDF | działa | podstawowe formaty |
 | PDF przez LaTeX (`--to pdf`) | **nie działa** — TeX Live 2025 z `/usr/bin` bez `scrartcl.cls` | zawsze `format: typst` |
-| Jupyter | działa — jądro `python3` z `/danaco/programy/kod/python-notatniki/srodowisko` | kod Python wykonywalny |
+| Jupyter | działa — jądro `python3` z `/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko` | kod Python wykonywalny |
 | pandas, matplotlib w jądrze | **brak** w środowisku notatników; są w środowisku `dane` | `PYTHONPATH` (niżej) |
 | R knitr/rmarkdown | brak | bloki `{r}` nie działają |
 | Chrome Headless, TinyTeX, veraPDF Quarto | niezainstalowane | nie instaluj (`quarto install` zmienia wspólną instalację) |
@@ -25,7 +25,7 @@ Dart Sass, Deno. Sprawdzone 02.10.2026 na danaco-nexus na wzorze raportu
 Oba środowiska stoją na tym samym CPython 3.13.15, więc jądro notatników widzi biblioteki
 środowiska `dane` po dodaniu ścieżki:
 ```bash
-export PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages
+export PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages
 quarto render raport.qmd --to html      # bez tej zmiennej: ModuleNotFoundError: No module named 'matplotlib'
 ```
 `tabulate` nie ma w żadnym środowisku — `df.to_markdown()` nie działa (wzór ma własną funkcję
@@ -57,8 +57,8 @@ większość to start jądra Jupyter; dokument bez kodu: < 1,3 s.
 ## 3. Przepis główny — raport w trzech formatach
 
 ```bash
-cp /danaco/programy/katalog/skille/quarto/references/raport-wzor.qmd raport.qmd   # edytuj treść i dane
-export PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages
+cp /danaco-nexus/danaco-programs/katalog/skille/quarto/references/raport-wzor.qmd raport.qmd   # edytuj treść i dane
+export PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages
 quarto render raport.qmd                 # wszystkie formaty z YAML: html, typst (PDF), docx
 ```
 Kluczowe fragmenty wzoru:

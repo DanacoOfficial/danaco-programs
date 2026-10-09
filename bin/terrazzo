@@ -1,6 +1,6 @@
 #!/bin/sh
-# Terrazzo CLI 2.7 z wtyczkami @terrazzo/plugin-css, -js, -tailwind, -sass w /danaco/programy/grafika/terrazzo/program
+# Terrazzo CLI 2.7 z wtyczkami @terrazzo/plugin-css, -js, -tailwind, -sass w /danaco-nexus/danaco-programs/grafika/terrazzo/program
 # (weryfikacja 2026-10-01; wczesniej sama CLI z zestawu mermaid - build konczyl sie "No config file found").
 # W terrazzo.config.mjs projektu importuj wtyczki sciezka bezwzgledna: $TERRAZZO_WTYCZKI/plugin-css/dist/index.js
-export TERRAZZO_WTYCZKI=/danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo
-exec node /danaco/programy/grafika/terrazzo/program/node_modules/@terrazzo/cli/bin/cli.js "$@"
+export TERRAZZO_WTYCZKI=/danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo
+exec node /danaco-nexus/danaco-programs/grafika/terrazzo/program/node_modules/@terrazzo/cli/bin/cli.js "$@"

@@ -46,7 +46,7 @@ gltf-waliduj --help        # wersja 2.0.0-dev.3.10 (Khronos glTF-Validator)
 qr-marka --help            # wersja 1.9.2
 ```
 
-Wszystkie cztery w `PATH` przez `/danaco/programy/bin/<nazwa>`. `model-viewer-kadr` i
+Wszystkie cztery w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>`. `model-viewer-kadr` i
 `open-screenshot-generator` **wymagają Chrome** (zależność jawnie odnotowana w rejestrze dla
 pierwszego; drugi serwuje stronę, którą **człowiek albo agent przez Chrome headless** dopiero
 otwiera) — zawsze uruchamiaj Chrome z `env -u DISPLAY` (na tym serwerze współdzielony ekran wirtualny
@@ -127,7 +127,7 @@ model-viewer-kadr model.glb [-o kadr.png] [--szer 1200 --wys 900] [--tlo transpa
 |---|---|
 | `--tlo` | Kolor stały albo `transparent` (kanał alfa zachowany w PNG — do kompozycji dalszej). |
 | `--orbita "AZYMUT ELEWACJA auto"` | Kąt kamery wokół modelu (`auto` = automatyczny dystans dopasowany do wymiarów modelu). |
-| `--otoczenie` | Mapa oświetlenia HDR (`neutral`/`legacy` wbudowane, albo ścieżka do własnego pliku `.hdr`, np. z `/danaco/programy/zasoby/3d`/Poly Haven). |
+| `--otoczenie` | Mapa oświetlenia HDR (`neutral`/`legacy` wbudowane, albo ścieżka do własnego pliku `.hdr`, np. z `/danaco-nexus/danaco-programs/zasoby/3d`/Poly Haven). |
 | `--cien` / `--cien-miekkosc` | Włącza cień kontaktowy pod modelem i steruje jego rozmyciem. |
 | `--ton` | Mapowanie tonalne (`commerce` zoptymalizowane pod jasne, „katalogowe" zdjęcia produktowe). |
 | `--efekty bloom,ssao,smaa` | Poświata świateł (bloom), zacienienie otoczenia (SSAO, głębia w zagłębieniach), antyaliasing (SMAA) — kosztem czasu renderu. |
@@ -183,7 +183,7 @@ Od 01.10.2026 narzędzie ładuje dekodery lokalnie (Draco z `three/examples/jsm/
 z `meshopt_decoder.module.js` przez podkładkę, ścieżka KTX2 ustawiona na `libs/basis/` — KTX2 nie
 testowany, na serwerze brak `toktx` do tworzenia takich plików). Wcześniej modele z Meshopt kończyły się
 `blad: model-viewer: loadfailure`. Kopia przed zmianą:
-`/danaco/programy/katalog/weryfikacja-2026-10-01/kopie-programow/model-viewer-kadr.mjs.przed`.
+`/danaco-nexus/danaco-programs/katalog/weryfikacja-2026-10-01/kopie-programow/model-viewer-kadr.mjs.przed`.
 ```bash
 env -u DISPLAY model-viewer-kadr helmet.glb    -o przed.png --szer 512 --wys 512
 env -u DISPLAY model-viewer-kadr helmet-mo.glb -o po.png    --szer 512 --wys 512   # po gltf-transform/gltfpack
@@ -360,6 +360,6 @@ skanowalności) → złożenie w układ druku (`scribus`/`weasyprint`, osobne sk
 komponencie `<model-viewer>` Google) — **Apache License 2.0**. `qr-marka` — zależnie od biblioteki
 bazowej stylizacji QR, zwykle **MIT** (zweryfikuj plik `LICENSE` konkretnej instalacji przed użyciem
 w materiale dla zewnętrznego klienta o restrykcyjnych wymogach licencyjnych). `open-screenshot-generator`
-— potwierdzone testem: **MIT License** (plik `/danaco/programy/web/open-screenshot-generator/program/LICENSE`,
+— potwierdzone testem: **MIT License** (plik `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE`,
 © 2026 Idrees Khan) — wolne komercyjnie, bez ograniczeń. Brak modeli AI w żadnym z czterech, brak
 wymaganych kluczy API.

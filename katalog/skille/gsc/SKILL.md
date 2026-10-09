@@ -23,9 +23,9 @@ Kiedy NIE używać:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `gsc` → `/danaco/programy/web/searchconsole/srodowisko/bin/python …/program/gsc.py` |
+| Polecenie | `gsc` → `/danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python …/program/gsc.py` |
 | Biblioteka | `searchconsole` 0.1.0, `google-api-python-client` 2.200, `google-auth-oauthlib` 1.4.1 (bez pandas) |
-| Analiza | `/danaco/programy/web/seo/srodowisko/bin/python` (pandas 3.0.6) + `references/analiza_gsc.py` |
+| Analiza | `/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python` (pandas 3.0.6) + `references/analiza_gsc.py` |
 | Rejestr | `rejestr/web.json`, próba `gsc --help` |
 
 ```
@@ -105,7 +105,7 @@ Bez `-o` wiersze idą na stdout rozdzielane tabulatorem, bez nagłówka.
 ### Przepis 2. Analiza jednym poleceniem
 
 ```bash
-/danaco/programy/web/seo/srodowisko/bin/python /danaco/programy/katalog/skille/gsc/references/analiza_gsc.py \
+/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python /danaco-nexus/danaco-programs/katalog/skille/gsc/references/analiza_gsc.py \
   "$TMPDIR/gsc-90.csv" --marka 'kawa i spółka|kawaispolka' --min-wysw 100
 ```
 
@@ -143,7 +143,7 @@ użyj biblioteki (składnia z kodu `searchconsole/query.py`; zakres dat sprawdzo
 `utils.daterange`):
 
 ```python
-# /danaco/programy/web/searchconsole/srodowisko/bin/python okresy.py
+# /danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python okresy.py
 import csv, searchconsole
 konto = searchconsole.authenticate(service_account="klucz.json")   # albo credentials="gsc.json"
 w = konto["sc-domain:strona.pl"]
@@ -175,7 +175,7 @@ z wersją mobilną (szybkość, układ).
 
 ```bash
 gsc wlasciwosci; echo $?
-# brak poswiadczen /danaco/uzytkownik/admin/.config/danaco/gsc.json - najpierw: gsc logowanie klient_oauth.json
+# brak poswiadczen /danaco-nexus/danaco-user/admin/.config/danaco/gsc.json - najpierw: gsc logowanie klient_oauth.json
 # 1
 gsc --konto-uslugi brak.json wlasciwosci; echo $?     # brak klucza konta uslugi brak.json → 1
 gsc logowanie nie_ma.json                              # Traceback z searchconsole/auth.py — sprawdź plik przed wywołaniem

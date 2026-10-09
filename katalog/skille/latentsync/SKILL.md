@@ -22,7 +22,7 @@ stąd ostrzejsze, mniej rozmyte usta, ale kosztem rzędu wielkości dłuższego 
 **Kiedy NIE używać i czym zastąpić na tym serwerze:**
 - **Materiały > kilka sekund albo praca pod deadline** — czas na CPU to ~4,7 min NA SEKUNDĘ filmu
   (5 kroków + deepcache, pomiar 02.10.2026); użyj `python-awatar-musetalk` (znacznie szybszy, dobra
-  jakość). Wav2Lip na serwerze nie ma (wycofany 02.10.2026, licencja badawcza).
+  jakość). Wav2Lip: `python-awatar-wav2lip` (skill `awatary-portretowe`).
 - **Pełna zamiana twarzy (nie tylko ust)** — `facefusion`; LatentSync zmienia TYLKO obszar ust.
 - **Ożywienie statycznego zdjęcia (portret → mówiąca głowa)** — `python-awatar-fasterlp`
   (LivePortrait na ONNX; SadTalker wycofany 02.10.2026); LatentSync wymaga filmu z JUŻ poruszającą się twarzą.
@@ -33,10 +33,10 @@ stąd ostrzejsze, mniej rozmyte usta, ale kosztem rzędu wielkości dłuższego 
 
 | Element | Ścieżka |
 |---|---|
-| Polecenie | `python-awatar-latentsync` → `/danaco/programy/bin/...` (uruchamiacz `sh`) → `/danaco/programy/wideo/awatary/latentsync/srodowisko/bin/python` |
-| Program (kod, konfiguracje) | `/danaco/programy/wideo/awatary/latentsync/program/` (tylko do odczytu!) |
+| Polecenie | `python-awatar-latentsync` → `/danaco-nexus/danaco-programs/bin/...` (uruchamiacz `sh`) → `/danaco-nexus/danaco-programs/wideo/awatary/latentsync/srodowisko/bin/python` |
+| Program (kod, konfiguracje) | `/danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/` (tylko do odczytu!) |
 | Punkt kontrolny UNet | `.../program/checkpoints/latentsync_unet.pt` (~5,07 GB) |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`, dział `wideo` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, dział `wideo` |
 
 Uruchamiacz to skrypt `sh` (`exec .../srodowisko/bin/python "$@"`), nie dowiązanie — bo Python szuka
 `pyvenv.cfg` obok wywołanego pliku. Wołaj `python-awatar-latentsync`, nie twórz dowiązania do
@@ -44,7 +44,7 @@ interpretera.
 
 ## 3. Środowisko Python — pakiety i weryfikacja importów (ZWERYFIKOWANE)
 
-Interpreter: `/danaco/programy/wideo/awatary/latentsync/srodowisko/bin/python`. Zweryfikowane
+Interpreter: `/danaco-nexus/danaco-programs/wideo/awatary/latentsync/srodowisko/bin/python`. Zweryfikowane
 bezpośrednim importem:
 
 | Pakiet | Wersja | Rola |
@@ -72,13 +72,13 @@ do programu (sekcja 5a), nie w katalogu programu.
 
 ## 5. Przepisy krok po kroku
 
-Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh;
-export TMPDIR=/danaco/cache/konta/admin/tmp`. Praca w PUSTYM katalogu roboczym w `$TMPDIR`.
+Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco-nexus/danaco-programs/katalog/sciezki.sh;
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Praca w PUSTYM katalogu roboczym w `$TMPDIR`.
 
 ### Przepis 1 — weryfikacja gotowości środowiska — ZWERYFIKOWANE
 ```bash
 python-awatar-latentsync -c 'import torch, diffusers; print(torch.__version__, diffusers.__version__)'
-test -s /danaco/programy/wideo/awatary/latentsync/program/checkpoints/latentsync_unet.pt && echo "checkpoint OK"
+test -s /danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/checkpoints/latentsync_unet.pt && echo "checkpoint OK"
 ```
 Zweryfikowano: `2.5.1+cu121 0.32.2` i checkpoint ~5 GB obecny. To pierwszy krok — potwierdza, że
 środowisko i model są gotowe, zanim uruchomisz kosztowną inferencję. Jeśli import pada, problem jest w
@@ -87,7 +87,7 @@ Zweryfikowano: `2.5.1+cu121 0.32.2` i checkpoint ~5 GB obecny. To pierwszy krok 
 ### Przepis 2 — przygotowanie katalogu roboczego (`cp -rs`) — WG REJESTRU (KLUCZOWE)
 ```bash
 mkdir -p "$TMPDIR/ls-praca" && cd "$TMPDIR/ls-praca"
-cp -rs /danaco/programy/wideo/awatary/latentsync/program/. .
+cp -rs /danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/. .
 ```
 `cp -rs` tworzy w bieżącym katalogu DOWIĄZANIA do plików programu (kod, konfiguracje, checkpoints) — nie
 kopiuje 5 GB, tylko linkuje. Dzięki temu skrypt widzi `configs/`, `checkpoints/` względnie, a zapisy
@@ -152,7 +152,7 @@ ffprobe -v error -show_entries format=duration -show_entries stream=codec_type w
 Sprawdź, że wynik ma oczekiwaną długość i strumienie (wideo + audio). Ostateczna ocena jakości ust jest
 WIZUALNA (obejrzyj zbliżenie) — metryki jej nie zastąpią, ale ją uzupełniają.
 
-**Metryka synchronizacji SyncNet** (pomiar 02.10.2026, grupa 13): program `/danaco/programy/wideo/awatary/syncnet/program`
+**Metryka synchronizacji SyncNet** (pomiar 02.10.2026, grupa 13): program `/danaco-nexus/danaco-programs/wideo/awatary/syncnet/program`
 (brak w rejestrze) uruchamiany środowiskiem LatentSync — `cp -rs` programu do katalogu roboczego,
 `run_pipeline.py --min_track 25`, potem `run_syncnet.py`. Wyniki (przesunięcie AV / dist / conf):
 oryginał 1 / 10,33 / 2,95; ten sam film z obcym dźwiękiem 13 / 11,88 / 2,34; po LatentSync **0 / 9,47 / 3,98**.
@@ -174,7 +174,7 @@ innego są szybsze/właściwsze narzędzia — wybierz świadomie PRZED uruchomi
 
 ## 5a. Dlaczego katalog roboczy z `cp -rs` (a nie katalog programu)
 
-To najważniejszy szczegół operacyjny. Katalog programu `/danaco/programy/wideo/awatary/latentsync/program/`
+To najważniejszy szczegół operacyjny. Katalog programu `/danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/`
 jest TYLKO DO ODCZYTU (należy do programów serwera). Skrypt inferencji zapisuje pliki tymczasowe (np. do
 `temp/`) obok siebie — a więc próbowałby pisać do katalogu programu i dostałby `PermissionError`.
 Rozwiązanie: uruchamiaj z WŁASNEGO, pustego katalogu roboczego w `$TMPDIR`, do którego `cp -rs` tworzy
@@ -283,7 +283,7 @@ niezależnie od tego, skąd dźwięk pochodzi.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `PermissionError` przy `temp/` | uruchomiono z katalogu programu (tylko do odczytu) | pracuj w `$TMPDIR` z `cp -rs` (przepis 2, sekcja 5a) |
-| „nie znajduje configs/checkpoints" | katalog roboczy bez dowiązań do programu | `cp -rs /danaco/programy/wideo/awatary/latentsync/program/. .` |
+| „nie znajduje configs/checkpoints" | katalog roboczy bez dowiązań do programu | `cp -rs /danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/. .` |
 | inferencja trwa godziny | za długi film albo za dużo kroków | przytnij film (`ffmpeg -t`), `--inference_steps 5`, `--enable_deepcache` |
 | import torch/diffusers pada | uruchomiono bazowy Python (dowiązanie) zamiast uruchamiacza | wołaj `python-awatar-latentsync` (uruchamiacz środowiska) |
 | brak przyspieszenia mimo `+cu121` | brak dostępnego GPU, liczy CPU | to normalne; skróć materiał/kroki, nie licz na GPU |
@@ -293,7 +293,7 @@ niezależnie od tego, skąd dźwięk pochodzi.
 
 ## 9. Checklista
 
-1. Środowisko: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh; export TMPDIR=...`.
+1. Środowisko: `. /etc/profile.d/51-danaco-cache.sh; . /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=...`.
 2. Gotowość: import `torch`/`diffusers` OK + checkpoint obecny (przepis 1).
 3. **Katalog roboczy w `$TMPDIR` z `cp -rs`** programu (NIE katalog programu).
 4. Wejście krótkie: film przycięty do 1–3 s (`ffmpeg -t`), audio WAV (`sox`).
@@ -318,8 +318,6 @@ niezależnie od tego, skąd dźwięk pochodzi.
 
 ## Licencja
 
-LatentSync: kod na licencji otwartej (Apache-2.0 w projekcie referencyjnym); wagi modelu mogą mieć
-własne warunki użycia — przed wykorzystaniem komercyjnym (materiał dla klienta) zweryfikuj licencję
-konkretnego punktu kontrolnego u źródła, nie zakładaj swobody na podstawie samej licencji kodu. Osobno
-rozważ zgodę osoby, której twarz jest w kadrze — synchronizacja ust to modyfikacja wizerunku, więc dla
+LatentSync: kod na licencji otwartej (Apache-2.0 w projekcie referencyjnym); wagi modelu mają
+własną licencję. Osobno rozważ zgodę osoby, której twarz jest w kadrze — synchronizacja ust to modyfikacja wizerunku, więc dla
 materiału publikowanego potrzebna jest zgoda na takie użycie, niezależnie od licencji oprogramowania.

@@ -1,11 +1,11 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Uruchamiacz pnpm. Wskazuje wspolny magazyn pakietow i wspolny katalog metadanych
-# w /danaco/programy/zasoby/pnpm, a umask 002 pozwala pisac do nich wszystkim z grupy programy-zapis.
+# w /danaco-nexus/danaco-programs/zasoby/pnpm, a umask 002 pozwala pisac do nich wszystkim z grupy programy-zapis.
 # Zmienne ustawione wczesniej w srodowisku maja pierwszenstwo.
-PNPM_CONFIG_STORE_DIR="${PNPM_CONFIG_STORE_DIR:-/danaco/programy/zasoby/pnpm/store}"
-PNPM_CONFIG_CACHE_DIR="${PNPM_CONFIG_CACHE_DIR:-/danaco/cache/pnpm-zasoby}"
+PNPM_CONFIG_STORE_DIR="${PNPM_CONFIG_STORE_DIR:-/danaco-nexus/danaco-programs/zasoby/pnpm/store}"
+PNPM_CONFIG_CACHE_DIR="${PNPM_CONFIG_CACHE_DIR:-/danaco-nexus/danaco-cache/pnpm-zasoby}"
 PNPM_CONFIG_PACKAGE_IMPORT_METHOD="${PNPM_CONFIG_PACKAGE_IMPORT_METHOD:-clone-or-copy}"
 export PNPM_CONFIG_STORE_DIR PNPM_CONFIG_CACHE_DIR PNPM_CONFIG_PACKAGE_IMPORT_METHOD
 umask 002
-exec /danaco/programy/kod/node/bin/pnpm "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/pnpm "$@"

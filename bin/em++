@@ -1,7 +1,7 @@
 #!/bin/bash
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# em++ — Emscripten 3.1.69 (emsdk) z /danaco/programy/kod/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
-EMSDK=/danaco/programy/kod/emscripten/program
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# em++ — Emscripten 3.1.69 (emsdk) z /danaco-nexus/danaco-programs/kod/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
+EMSDK=/danaco-nexus/danaco-programs/kod/emscripten/program
 export EMSDK EM_CONFIG="$EMSDK/.emscripten"
 export PATH="$EMSDK/upstream/emscripten:$EMSDK/node/24.19.0_64bit/bin:$PATH"
 # Pamiec bibliotek w programie jest zamrozona (FROZEN_CACHE) i tylko do odczytu (2026-10-02); warianty zbudowane
@@ -10,7 +10,7 @@ export PATH="$EMSDK/upstream/emscripten:$EMSDK/node/24.19.0_64bit/bin:$PATH"
 # but cache file is missing"), polecenie powtarza sie raz z EM_CACHE=$DANACO_KONTO/emscripten-cache - Emscripten
 # buduje tam z zrodel programu tylko to, czego wymaga ta konfiguracja (pierwszy raz kilka minut).
 case "${EM_CACHE:-}" in
-  ''|/danaco/programy/*) unset EM_CACHE ;;
+  ''|/danaco-nexus/danaco-programs/*) unset EM_CACHE ;;
   *) export EM_CACHE EM_FROZEN_CACHE=0
      exec "$EMSDK/upstream/emscripten/em++" "$@" ;;
 esac

@@ -1,6 +1,6 @@
 ---
 name: wiedza
-description: Klient wiersza poleceń Hugging Face Hub (`hf`, dawniej `huggingface-cli`) — pobieranie i zarządzanie modelami/zbiorami danych z Hugging Face, przegląd lokalnego cache modeli (który na tym serwerze trzyma dziesiątki gigabajtów wag — Whisper, HTDemucs, Stable Audio i inne), sprawdzanie metadanych repozytorium bez pobierania całości. Sięgaj po ten skill zawsze, gdy trzeba pobrać/zaktualizować model albo zbiór danych z Hugging Face, sprawdzić co już jest w lokalnym cache (żeby nie pobierać ponownie tego, co jest na dysku), pobrać tylko pojedynczy plik z repozytorium zamiast całości, albo wymusić tryb w pełni offline. UWAGA — na tym serwerze programy AI (whisperx, python-wiedza i inne) czytają modele z `HF_HOME=/danaco/programy/modele/muzyka/hf`, NIE z domyślnej lokalizacji `hf` — zawsze ustawiaj `HF_HOME` jawnie, inaczej `hf cache list`/`hf download` operuje na innym, pustym/nieużywanym katalogu cache.
+description: Klient wiersza poleceń Hugging Face Hub (`hf`, dawniej `huggingface-cli`) — pobieranie i zarządzanie modelami/zbiorami danych z Hugging Face, przegląd lokalnego cache modeli (który na tym serwerze trzyma dziesiątki gigabajtów wag — Whisper, HTDemucs, Stable Audio i inne), sprawdzanie metadanych repozytorium bez pobierania całości. Sięgaj po ten skill zawsze, gdy trzeba pobrać/zaktualizować model albo zbiór danych z Hugging Face, sprawdzić co już jest w lokalnym cache (żeby nie pobierać ponownie tego, co jest na dysku), pobrać tylko pojedynczy plik z repozytorium zamiast całości, albo wymusić tryb w pełni offline. UWAGA — na tym serwerze programy AI (whisperx, python-wiedza i inne) czytają modele z `HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf`, NIE z domyślnej lokalizacji `hf` — zawsze ustawiaj `HF_HOME` jawnie, inaczej `hf cache list`/`hf download` operuje na innym, pustym/nieużywanym katalogu cache.
 ---
 
 # wiedza (hf — klient Hugging Face Hub)
@@ -52,10 +52,10 @@ starsza nazwa polecenia `huggingface-cli` nadal działa jako alias tego samego p
 ## 2. Uruchamianie na serwerze Nexusa — KLUCZOWA PUŁAPKA `HF_HOME`
 
 ```
-/danaco/programy/kod/python/srodowiska/wiedza/bin/hf --version    # 1.31.0
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/hf --version    # 1.31.0
 ```
 Polecenie jest w PATH jako `hf` (i `huggingface-cli` jako starsza nazwa tego samego pliku). W nowym
-układzie katalogów środowisko leży pod `/danaco/programy/kod/python/srodowiska/wiedza/` (mapa:
+układzie katalogów środowisko leży pod `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/` (mapa:
 `srodowiska/wiedza → kod/python/srodowiska/wiedza`).
 
 **Stan na serwerze (sprawdzone 02.10.2026):**
@@ -63,17 +63,17 @@ układzie katalogów środowisko leży pod `/danaco/programy/kod/python/srodowis
 | Element | Wartość |
 |---|---|
 | `HF_HUB_OFFLINE` | **`1` globalnie** — każde `hf download` bez zmiany zmiennej kończy się `Error: Local entry not found. Cannot reach https://huggingface.co/…: offline mode is enabled.` |
-| `HF_HOME` konta | `/danaco/cache/huggingface` (pamięć doraźna) |
-| modele programów AI | `/danaco/programy/modele/<dziedzina>/…` (root, 755 — tylko odczyt dla kont); np. `HF_HOME=/danaco/programy/modele/muzyka/hf hf cache ls` → 14 repozytoriów, 15,9 GB, „64 cache inconsistencies” |
+| `HF_HOME` konta | `/danaco-nexus/danaco-cache/huggingface` (pamięć doraźna) |
+| modele programów AI | `/danaco-nexus/danaco-programs/modele/<dziedzina>/…` (root, 755 — tylko odczyt dla kont); np. `HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf cache ls` → 14 repozytoriów, 15,9 GB, „64 cache inconsistencies” |
 
 Zasady wynikające z tego stanu:
 - **Przeglądanie istniejących modeli** — z `HF_HOME` wskazującym katalog dziedziny
   (`hf cache ls`), offline.
 - **Pobranie nowego modelu to decyzja, nie odruch**: najpierw sprawdź, czy model jest w
-  `/danaco/programy/modele` (README w tym katalogu), potem metadane i rozmiar (§4a). Pobieraj
+  `/danaco-nexus/danaco-programs/modele` (README w tym katalogu), potem metadane i rozmiar (§4a). Pobieraj
   jawnie z `HF_HUB_OFFLINE=0` do katalogu roboczego/pamięci konta (`--local-dir`); pobranie
   > 1 GB uzgodnij, > 10 GB tylko za zgodą właściciela. Model do trwałego użytku przez programy —
-  instalacja w `/danaco/programy/modele` przez administratora (wpis w rejestrze), nie w katalogu konta.
+  instalacja w `/danaco-nexus/danaco-programs/modele` przez administratora (wpis w rejestrze), nie w katalogu konta.
 - Programy uruchamiane przez agenta działają offline — jeśli program próbuje pobrać model i dostaje
   błąd offline, brakuje modelu lokalnie (zgłoś), nie wyłączaj trybu offline w programie.
 
@@ -107,7 +107,7 @@ obecności tej linii.
 ### Przepis 1 — sprawdzić, co już jest w rzeczywistym cache modeli (PRZED pobraniem czegokolwiek)
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf hf cache list
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf cache list
 ```
 Wynik próby (fragment, posortowane; powtórzone 02.10.2026, 0,4 s):
 `model/mobiuslabsgmbh/faster-whisper-large-v3-turbo 1.6G`, `model/stabilityai/stable-audio-3-small-music 3.5G`,
@@ -118,7 +118,7 @@ na dysku (inne zadanie/agent mógł go wcześniej pobrać).
 ### Przepis 2 — sprawdzić metadane modelu bez pobierania wag
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf hf models info hf-internal-testing/tiny-random-bert
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf models info hf-internal-testing/tiny-random-bert
 ```
 Wynik próby: JSON z `model_type`, liczbą parametrów (`"total": 126851`), licencją, pełną listą plików
 repozytorium (`siblings`), liczbą pobrań i polubień. Użyteczne do oceny „czy ten model faktycznie mi
@@ -146,7 +146,7 @@ sprawdzenia architektury modelu przed decyzją o pełnym pobraniu).
 ### Przepis 5 — audyt zużycia dysku przez cache modeli
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf hf cache list | sort -t$'\t' -k2 -h -r | head -10
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf cache list | sort -t$'\t' -k2 -h -r | head -10
 ```
 Sortuje repozytoria cache malejąco po rozmiarze — pierwszy krok, gdy trzeba zwolnić miejsce na dysku
 zajętym w 91–92% i szuka się, co realnie warto usunąć (`hf cache rm REPO`) bez ryzyka skasowania
@@ -180,7 +180,7 @@ operacji pobierania.
 ### Przepis 8 — usunięcie niekompletnych/odłączonych pobrań (bezpieczne czyszczenie)
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf hf cache prune
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf cache prune
 ```
 Usuwa WYŁĄCZNIE oczywiste śmieci (przerwane pobrania, rewizje niepowiązane z żadną aktywną gałęzią) —
 bezpieczniejsze niż ręczne `rm` w katalogu cache, bo narzędzie rozumie strukturę cache (blob/snapshot/
@@ -189,7 +189,7 @@ refs) i nie usunie danych, do których wskazuje jeszcze jakiś symlink.
 ### Przepis 9 — weryfikacja integralności pobranego modelu
 
 ```bash
-HF_HUB_OFFLINE=0 HF_HOME=/danaco/programy/modele/muzyka/hf hf cache verify mobiuslabsgmbh/faster-whisper-large-v3-turbo
+HF_HUB_OFFLINE=0 HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf cache verify mobiuslabsgmbh/faster-whisper-large-v3-turbo
 ```
 Polecenie pobiera listę plików z Hubu: przy globalnym `HF_HUB_OFFLINE=1` kończy się „offline mode is
 enabled” (sprawdzone 02.10.2026), stąd jawne `HF_HUB_OFFLINE=0` tylko dla tego wywołania.
@@ -219,7 +219,7 @@ przy repozytoriach liczących dziesiątki gigabajtów, gdy potrzebny jest tylko 
 ### Przepis 12 — łańcuch: sprawdzenie cache → decyzja → pobranie → użycie przez program AI
 
 ```bash
-export HF_HOME=/danaco/programy/modele/muzyka/hf
+export HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf
 hf cache list | grep -i nazwa-modelu || hf download organizacja/model --local-dir "$HF_HOME/wlasny/model"
 # ... dalej: whisperx/transformers/inne narzędzie czyta model z tego samego HF_HOME ...
 ```
@@ -278,7 +278,7 @@ Lista kontrolna przed pobraniem:
 
 ## 6. Łączenie z innymi programami serwera
 
-- **`whisperx`** — czyta modele Whisper/pyannote z tego samego `HF_HOME=/danaco/programy/modele/muzyka/hf`;
+- **`whisperx`** — czyta modele Whisper/pyannote z tego samego `HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf`;
   ten skill (`hf`) to narzędzie do ZARZĄDZANIA tym cache, `whisperx` to narzędzie do JEGO UŻYCIA.
 - **`python-wiedza`** (środowisko Python z `transformers`) — biblioteki ładujące modele (np.
   `AutoModel.from_pretrained`) czytają ten sam cache `HF_HOME`; `hf download` bywa zbędny, jeśli sama
@@ -308,6 +308,4 @@ Klient `hf` (pakiet `huggingface_hub`) jest udostępniony na licencji **Apache L
 permisywna, bez ograniczeń komercyjnych). **Modele i zbiory danych pobierane przez to narzędzie mają
 WŁASNE, NIEZALEŻNE licencje** — od w pełni otwartych (Apache/MIT) po restrykcyjne
 niekomercyjne/badawcze albo wymagające akceptacji warunków (gated) — zawsze sprawdzaj pole licencji w
-`hf models info` (albo kartę modelu na stronie Hugging Face) PRZED użyciem pobranego modelu w
-jakimkolwiek materiale komercyjnym klienta Danaco; część modeli na tym serwerze (sprawdź kartę każdego
-z osobna) może mieć zastrzeżenia niekomercyjne wymagające jawnego zaznaczenia przy dostarczeniu wyniku klientowi.
+`hf models info` (albo kartę modelu na stronie Hugging Face) PRZED pobraniem nowego modelu.

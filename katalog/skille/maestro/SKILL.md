@@ -56,7 +56,7 @@ tekst, sprawdź asercję, zrób zrzut ekranu. Wersja na serwerze: **Maestro CLI 
 maestro --version        # 2.10.0
 maestro --help           # lista podkomend
 ```
-Polecenie `maestro` jest w PATH (`/danaco/programy/bin/maestro`). Domyślnie szuka podłączonego urządzenia
+Polecenie `maestro` jest w PATH (`/danaco-nexus/danaco-programs/bin/maestro`). Domyślnie szuka podłączonego urządzenia
 przez `adb` (Android) — potrzebuje więc `ANDROID_HOME`/`adb` w PATH tak jak inne narzędzia Android
 (patrz skill `sdk`); na iOS potrzebuje `xcrun simctl` (macOS — niedostępne na tym serwerze Linux, więc
 platforma iOS na tym serwerze jest wyłącznie teoretyczna/CI-zdalna).

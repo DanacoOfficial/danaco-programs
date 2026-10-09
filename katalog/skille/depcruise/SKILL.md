@@ -77,12 +77,12 @@ Dwa ostatnie mają własne skille.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/depcruise` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/depcruise` |
 | Wersja | 18.3.1 |
 | TypeScript | własny `typescript` 6.0.3 dołączony do programu |
 | Aliasy | `depcruise-wrap-stream-in-html`, `dependency-cruise`, `dependency-cruiser` |
 | Opis w rejestrze | `danaco-id-0684`, dział `kod` |
-| Projekt próbny paczki | `/danaco/programy/katalog/skille/depcruise/assets/projekt-probny` |
+| Projekt próbny paczki | `/danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny` |
 
 ### Gdzie działa
 
@@ -200,14 +200,14 @@ depcruise --version 2>&1 | awk '/18\.3\.1/ {print "wersja-18.3.1"; exit}'
 ### 6.3. Podsumowanie naruszeń
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/\(2 errors, 1 warnings\)/ {print "dwa-bledy-jedno-ostrzezenie"}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/\(2 errors, 1 warnings\)/ {print "dwa-bledy-jedno-ostrzezenie"}'
 # oczekiwane: dwa-bledy-jedno-ostrzezenie
 ```
 
 ### 6.4. Kod wyjścia równa się liczbie błędów
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) > /dev/null 2>&1
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) > /dev/null 2>&1
 echo "kod: $?"
 # oczekiwane: kod: 2
 ```
@@ -215,35 +215,35 @@ echo "kod: $?"
 ### 6.5. Reguła warstw wskazuje import UI do danych
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/ui-nie-do-danych/ {print "warstwa-naruszona"; exit}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/ui-nie-do-danych/ {print "warstwa-naruszona"; exit}'
 # oczekiwane: warstwa-naruszona
 ```
 
 ### 6.6. Cykl jest wykryty
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/no-circular/ {print "cykl-wykryty"; exit}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/no-circular/ {print "cykl-wykryty"; exit}'
 # oczekiwane: cykl-wykryty
 ```
 
 ### 6.7. Moduł osierocony jest ostrzeżeniem
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/no-orphans/ {print "sierota-wykryta"; exit}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs) 2>&1 | awk '/no-orphans/ {print "sierota-wykryta"; exit}'
 # oczekiwane: sierota-wykryta
 ```
 
 ### 6.8. Wynik w formacie JSON
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type json) 2>/dev/null | awk '/ui-nie-do-danych/ {print "json-z-regula"; exit}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type json) 2>/dev/null | awk '/ui-nie-do-danych/ {print "json-z-regula"; exit}'
 # oczekiwane: json-z-regula
 ```
 
 ### 6.9. Linia bazowa zawiera znane naruszenie
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > baza.json
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > baza.json
 awk '/ui-nie-do-danych/ {print "baza-z-naruszeniem"; exit}' baza.json
 # oczekiwane: baza-z-naruszeniem
 ```
@@ -251,7 +251,7 @@ awk '/ui-nie-do-danych/ {print "baza-z-naruszeniem"; exit}' baza.json
 ### 6.10. Graf w formacie dot
 
 ```bash przepis
-(cd /danaco/programy/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type dot) 2>/dev/null | awk '/digraph/ {print "graf-dot"; exit}'
+(cd /danaco-nexus/danaco-programs/katalog/skille/depcruise/assets/projekt-probny && depcruise src --config .dependency-cruiser.cjs --output-type dot) 2>/dev/null | awk '/digraph/ {print "graf-dot"; exit}'
 # oczekiwane: graf-dot
 ```
 

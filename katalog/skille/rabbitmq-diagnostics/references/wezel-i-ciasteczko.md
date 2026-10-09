@@ -39,7 +39,7 @@ samej nazwie kolidują.
 ## 3. Ciasteczko Erlanga
 
 Ciasteczko musi być takie samo u serwera i u narzędzia. Nakładki poleceń biorą je z `~/.erlang.cookie` albo z
-`/danaco/cache/konta/<konto>/rabbitmq-dom`, gdy katalog domowy jest zamknięty do zapisu. Wniosek: uruchamiaj
+`/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`, gdy katalog domowy jest zamknięty do zapisu. Wniosek: uruchamiaj
 narzędzia z tego samego konta co serwer. Inne konto lub inny `HOME` daje błąd połączenia mimo działającego węzła.
 
 ## 4. Zmienne węzła projektu

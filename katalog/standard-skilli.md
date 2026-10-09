@@ -20,17 +20,33 @@ objętość i sprawdzalne przepisy.
 
 ## 2. Pliki paczki
 
+Skill jest zestawem plików. `SKILL.md` to rdzeń i mapa, szczegóły leżą w plikach tematycznych,
+które agent czyta dopiero wtedy, gdy zadanie ich wymaga.
+
 | Plik | Wymagany | Treść |
 |---|---|---|
-| `SKILL.md` | tak | główna instrukcja według skill-creator |
-| `references/<temat>.md` | gdy temat wymaga | rozszerzenia: pełne opcje, scenariusze, rozwiązywanie problemów |
-| `scripts/<nazwa>` | opcjonalnie | skrypty pomocnicze używane w przepisach |
-| `assets/<nazwa>` | opcjonalnie | szablony i małe pliki wzorcowe (do 1 MB każdy) |
+| `SKILL.md` | tak | rdzeń według skill-creator, do 500 wierszy: do czego i kiedy, ścieżki, najważniejsze opcje, przepisy sprawdzalne, najczęstsze pułapki, weryfikacja, licencja, sekcja „Pliki paczki” |
+| `references/<temat>.md` | tak, co najmniej jeden plik | jeden temat na plik: pełne opcje, scenariusze pracy, pułapki, wydajność, integracje |
+| `scripts/<nazwa>` | tak, gdy paczka używa skryptów | skrypty używane w przepisach i w treści |
+| `assets/<nazwa>` | opcjonalnie | szablony, pliki wzorcowe i obrazy przykładowe (do 1 MB każdy) |
 
-- **Każdy plik `.md` paczki ma co najmniej 20 000 znaków** (znaków, nie bajtów; licząc nagłówek
-  i stopkę). Treść merytoryczna, bez wypełniaczy i powtórzeń dla objętości.
-- Każdy plik `.md` w `references/` jest wskazany odnośnikiem w `SKILL.md`.
-- Bez katalogów `proby/`, plików wynikowych prób, `__pycache__`, kopii (`*.bak`, `*-old`).
+- **Cała paczka ma co najmniej 20 000 znaków** w plikach `.md` razem (znaków, nie bajtów; licząc
+  nagłówki i stopki). Treść merytoryczna, bez wypełniaczy, bez powtórzeń dla objętości i bez tej
+  samej treści w dwóch plikach paczki.
+- `SKILL.md` ma co najmniej 6000 znaków i najwyżej 500 wierszy. Plik `references/` ma co najmniej
+  3000 znaków; krótszy temat zostaje w `SKILL.md` albo łączy się z pokrewnym.
+- Każdy plik `.md` w `references/` zaczyna się akapitem „Kiedy czytać ten plik”, a dłuższy niż 300
+  wierszy ma na początku spis treści.
+- Każdy plik z `references/`, `scripts/` i `assets/` jest wskazany odnośnikiem w sekcji „Pliki
+  paczki” w `SKILL.md`, z jednym zdaniem, kiedy po niego sięgnąć.
+- Skrypt to kod uruchamiany przez agenta albo przepis, który ma więcej niż 15 wierszy albo występuje
+  w paczce więcej niż raz. Taki kod leży w `scripts/` i treść oraz przepisy wywołują go przez
+  `$SKILL_DIR/scripts/<nazwa>`, zamiast wklejać go w bloku kodu. Krótkie fragmenty do jednorazowego
+  użycia (do 15 wierszy) mogą zostać w treści albo w heredocu przepisu.
+- Liczba plików wynika z programu: program prosty — `SKILL.md` i 1–2 pliki `references/`; program
+  duży — zwykle 5–12 plików.
+- Paczka jest samowystarczalna: nie odwołuje się do plików w katalogach innych skilli.
+- Bez katalogów `proby/` i `examples/`, plików wynikowych prób, `__pycache__`, kopii (`*.bak`, `*-old`).
 - Jeden `SKILL.md` na paczkę, tylko w jej katalogu głównym.
 
 ## 3. Nagłówek
@@ -109,7 +125,7 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 wynik.mp4
   wystąpił w wyjściu bloku (można podać kilka).
 - Limit czasu 180 s; wiersz `# limit: <sekundy>` podnosi go najwyżej do 900 s.
 - Zakazane w przepisie uruchamianym: `sudo`, `systemctl`, `git push`, zapis do `/etc`, `/usr`,
-  `/danaco/programy`, usuwanie poza katalogiem przepisu, uruchamianie maszyn wirtualnych.
+  `/danaco-nexus/danaco-programs`, usuwanie poza katalogiem przepisu, uruchamianie maszyn wirtualnych.
 
 Polecenie, którego nie da się sprawdzić na serwerze (wymaga GPU, konta zewnętrznego, uruchomionej
 maszyny, zmiany systemu), oznacza się i uzasadnia:

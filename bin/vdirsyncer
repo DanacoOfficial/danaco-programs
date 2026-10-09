@@ -1,6 +1,6 @@
 #!/bin/sh
-# vdirsyncer — vdirsyncer + khal + khard (pakiety Ubuntu 26.04) z /danaco/programy/poczta/kalendarze-cli/program (2026-10-01).
-P=/danaco/programy/poczta/kalendarze-cli/program
+# vdirsyncer — vdirsyncer + khal + khard (pakiety Ubuntu 26.04) z /danaco-nexus/danaco-programs/poczta/kalendarze-cli/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/poczta/kalendarze-cli/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="$P/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
 exec "$P/usr/bin/vdirsyncer" "$@"

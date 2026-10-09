@@ -49,18 +49,18 @@ fluidsynthem.
 
 | Co | Ścieżka |
 |---|---|
-| Polecenie | `/danaco/programy/bin/fluidsynth` — dowiązanie do `/usr/bin/fluidsynth` (pakiet systemowy, bez nakładki) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/fluidsynth` — dowiązanie do `/usr/bin/fluidsynth` (pakiet systemowy, bez nakładki) |
 | Podręcznik | `man fluidsynth` (`/usr/share/man/man1/fluidsynth.1.gz`) — opcje i polecenia powłoki |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dzwiek.json` (dział `dzwiek`, status `dziala`, zweryfikowano 2026-09-29) |
-| Python z MIDI | `/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python`: `mido` 1.3.3, `pretty_midi` 0.2.11.post0, `pyfluidsynth` 1.4.0 (moduł `fluidsynth`), `soundfile`, `numpy` |
-| Inne biblioteki instrumentów (SFZ, dla `sfizz_render`) | `/danaco/programy/zasoby/media/instrumenty/` — `salamander-grand-piano`, `sfz-sso`, `vcsl`, `virtuosity-drums`, `vsco-2-ce` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json` (dział `dzwiek`, status `dziala`, zweryfikowano 2026-09-29) |
+| Python z MIDI | `/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python`: `mido` 1.3.3, `pretty_midi` 0.2.11.post0, `pyfluidsynth` 1.4.0 (moduł `fluidsynth`), `soundfile`, `numpy` |
+| Inne biblioteki instrumentów (SFZ, dla `sfizz_render`) | `/danaco-nexus/danaco-programs/zasoby/media/instrumenty/` — `salamander-grand-piano`, `sfz-sso`, `vcsl`, `virtuosity-drums`, `vsco-2-ce` |
 | Usługa systemd użytkownika | `/usr/lib/systemd/user/fluidsynth.service` + `/etc/default/fluidsynth` (`-r 48000 -z 512`) — do grania na karcie dźwiękowej, tu nieużywana |
 
 Banki SoundFont (liczba presetów policzona poleceniem `inst 1`, pamięć zmierzona `/usr/bin/time`):
 
 | Bank | Rozmiar | Presety | RSS procesu | Uwagi |
 |---|---|---|---|---|
-| `/danaco/programy/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2` | 32 MB | 287 | 67 MB | GeneralUser GS v2.0.3: 261 instrumentów (128 programów GM w banku 0, warianty w bankach 1–26) i 13 zestawów perkusji w banku 128 (te same z dopiskiem „Kit” w banku 120); bank z rejestru |
+| `/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2` | 32 MB | 287 | 67 MB | GeneralUser GS v2.0.3: 261 instrumentów (128 programów GM w banku 0, warianty w bankach 1–26) i 13 zestawów perkusji w banku 128 (te same z dopiskiem „Kit” w banku 120); bank z rejestru |
 | `/usr/share/sounds/sf2/FluidR3_GM.sf2` | 148 MB | 189 | 177 MB | 128 programów GM, warianty w banku 8, 31 zestawów perkusji; **bank domyślny** |
 | `/usr/share/sounds/sf2/FluidR3_GS.sf2` | 3,2 MB | 33 | — | tylko uzupełnienie GS (banki od 1, np. `001-120 Gtr. Cut Noise`); ładuj **po** FluidR3_GM, sam nie wystarczy |
 | `/usr/share/sounds/sf2/sf_GMbank.sf2` (też `/usr/share/samples/sf_GMbank.sf2`) | 4,2 MB | 329 | 32 MB | mały bank GM z pakietu `csound-soundfont` |
@@ -70,7 +70,7 @@ Bank domyślny: ustawienie `synth.default-soundfont` = `/usr/share/sounds/sf3/de
 przez `/etc/alternatives/default-GM.sf3` prowadzi do `FluidR3_GM.sf2`. Render bez podania banku daje
 wynik bit w bit identyczny z renderem na FluidR3_GM (sprawdzone sumą MD5).
 
-Materiały GeneralUser GS w `/danaco/programy/zasoby/media/instrumenty/generaluser-gs/`:
+Materiały GeneralUser GS w `/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/`:
 - `documentation/README.md` — zalecane ustawienia FluidSynth (rozdz. 3.0.2 i 3.2.1),
   `documentation/LICENSE.txt` — licencja, `documentation/percussion map.pdf` — mapa perkusji;
 - `demo MIDIs/*.mid` — 9 utworów demonstracyjnych (94–238 s) i `demo MIDIs/audio/*.ogg` — ich
@@ -81,9 +81,9 @@ Materiały GeneralUser GS w `/danaco/programy/zasoby/media/instrumenty/generalus
 
 - FluidSynth nie tworzy pamięci podręcznej i niczego nie zapisuje w `~`. Jedyny plik, który pisze,
   to wynik z `-F`.
-- Próby renderuj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (pliki nieużywane od 2 dni usuwa
+- Próby renderuj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (pliki nieużywane od 2 dni usuwa
   `systemd-tmpfiles`). W sesji, w której zmienna jest pusta albo stara:
-  `export TMPDIR=/danaco/cache/konta/$USER/tmp; mkdir -p "$TMPDIR/midi-proba"`.
+  `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp; mkdir -p "$TMPDIR/midi-proba"`.
   Wynik końcowy zapisuj w katalogu projektu — nigdy w `~` ani w `$TMPDIR`.
 - Rozmiary wyników (utwór 125 s, 48 kHz, stereo): WAV 16 bit 24 MB (ok. 11,5 MB na minutę),
   WAV 24 bit 36 MB, WAV float 48 MB, FLAC 16 bit 8,7 MB, FLAC 24 bit 18,3 MB, Ogg Vorbis 1,5 MB.
@@ -142,11 +142,11 @@ lista: `printf 'help all\n' | fluidsynth -qn -a file -o audio.file.name=/dev/nul
 Zmienne używane w przepisach:
 
 ```bash
-export TMPDIR=/danaco/cache/konta/$USER/tmp PIPEWIRE_DEBUG=0   # PIPEWIRE_DEBUG=0 wycisza ostrzeżenia pw.conf
-GU=/danaco/programy/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2
+export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp PIPEWIRE_DEBUG=0   # PIPEWIRE_DEBUG=0 wycisza ostrzeżenia pw.conf
+GU=/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2
 FR=/usr/share/sounds/sf2/FluidR3_GM.sf2
-DEMO="/danaco/programy/zasoby/media/instrumenty/generaluser-gs/demo MIDIs"
-PY=/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python
+DEMO="/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/demo MIDIs"
+PY=/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python
 ```
 
 ### Przepis 1. Render MIDI do WAV 48 kHz z kontrolą wyniku
@@ -477,7 +477,7 @@ import numpy as np
 import pretty_midi
 import soundfile as sf
 
-GU = "/danaco/programy/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2"
+GU = "/danaco-nexus/danaco-programs/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2"
 pm = pretty_midi.PrettyMIDI("test.mid")
 print([(i.name, i.program, i.is_drum, len(i.notes)) for i in pm.instruments])
 audio = pm.fluidsynth(fs=48000, synthesizer=GU)  # mono float64, znormalizowane do szczytu 1.0
@@ -609,7 +609,7 @@ Wnioski:
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/$USER/tmp PIPEWIRE_DEBUG=0`; próby w `$TMPDIR`, wynik w projekcie.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp PIPEWIRE_DEBUG=0`; próby w `$TMPDIR`, wynik w projekcie.
 2. Bank istnieje (`test -r`) i jest świadomie wybrany (GU z rejestru, FluidR3_GM, ewentualnie + FluidR3_GS).
 3. Polecenie ma `-qni`, `-F plik` i `-r 48000` (albo częstotliwość projektu, maks. 96000).
 4. Typ wyniku zgodny z rozszerzeniem: `.wav`, `.flac`, `.oga` albo `-T`; MP3 przez ffmpeg/lame.

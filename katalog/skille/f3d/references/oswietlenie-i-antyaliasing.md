@@ -43,13 +43,13 @@ Wnioski z tabeli:
 Na serwerze leży 997 map HDRI Poly Haven w rozdzielczości 2K (licencja CC0):
 
 ```text
-/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr
+/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr
 ```
 
 Do produktu wybieraj mapy studyjne. Wyszukanie ich:
 
 ```bash
-ls /danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne | /usr/bin/grep -iE "studio|softbox"
+ls /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne | /usr/bin/grep -iE "studio|softbox"
 ```
 
 Wśród wyników są między innymi `brown_photostudio_01_2k.hdr` do `brown_photostudio_07_2k.hdr`,
@@ -93,7 +93,7 @@ Gotowa realizacja tego sposobu to `$SKILL_DIR/scripts/miniatura.sh`: bierze mode
 obrazu, renderuje w 2× i pomniejsza przez `magick`. Zmienna `HDRI` włącza oświetlenie mapą.
 
 ```bash
-HDRI=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
+HDRI=/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
   bash "$SKILL_DIR/scripts/miniatura.sh" model.glb miniatura.png 1000
 ```
 

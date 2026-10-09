@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# Pomiar jakości renderu logo 3D (PNG): prześwietlenia, zgniecione czernie, szum tła, kadr.
+# skill: logo3d
+# danaco-id: danaco-id-0021
+# program: logo3d
+# plik: scripts/kontrola-renderu.sh
+#
 # Użycie: kontrola-renderu.sh RENDER.png
-# Progi (grafika produktowa): prześwietlone piksele < 0,5% (poza odblaskami punktowymi),
-# czysta czerń < 30% kadru, szum tła (odch. std. wycinka tła) < 1,5%, logo zajmuje 45–80% szerokości.
+# Mierzy prześwietlenia, czystą czerń, szum tła i kadr. Progi: prześwietlone piksele poniżej 0,5%,
+# czysta czerń poniżej 30% kadru, szum tła poniżej 1,5%, logo na 45–80% szerokości.
 set -uo pipefail; export LC_ALL=C
 F=${1:?png}
 read -r W H A < <(magick identify -format '%w %h %[opaque]\n' "$F" | head -1)
@@ -24,3 +28,6 @@ if [ -n "$bb" ]; then
   bw=${bb%%x*}; rest=${bb#*x}; bh=${rest%%+*}
   awk -v b="$bw" -v w="$W" -v bh="$bh" -v h="$H" 'BEGIN{p=b*100/w; printf "logo: %.0f%% szerokości, %.0f%% wysokości kadru %s\n", p, bh*100/h, (p>=45&&p<=85?"OK":"skoryguj --margines")}'
 else echo "kadr: scena studyjna – oceń okiem (logo 45–80% szerokości, nie ucięte)"; fi
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `logo3d` · danaco-id-0021 · plik `scripts/kontrola-renderu.sh`

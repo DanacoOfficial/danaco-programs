@@ -44,35 +44,35 @@ Kiedy NIE używać — i czym to zrobić zamiast `shfmt`:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `shfmt` → `/danaco/programy/kod/narzedzia/shfmt/shfmt` |
-| Obecność w PATH | katalog `/danaco/programy/kod/narzedzia/shfmt` jest wprost w `PATH` (przez `sciezki.sh`); `command -v shfmt` zwraca pełną ścieżkę binarki, **nie** nakładka `bin/shfmt` |
+| Polecenie | `shfmt` → `/danaco-nexus/danaco-programs/kod/narzedzia/shfmt/shfmt` |
+| Obecność w PATH | katalog `/danaco-nexus/danaco-programs/kod/narzedzia/shfmt` jest wprost w `PATH` (przez `sciezki.sh`); `command -v shfmt` zwraca pełną ścieżkę binarki, **nie** nakładka `bin/shfmt` |
 | **Brak nakładki** | `bin/shfmt` w katalogu programów Danaco **nie istnieje** (`No such file or directory`) — jak `svgo`, a inaczej niż `bramka`, `lefthook` czy `git-lfs`; shfmt nie ma i nie potrzebuje nakładki, bo nic nie pisze do `~` |
 | Wersja | `shfmt --version` → **v3.14.1** |
 | Binarka | statyczny plik Go, **3 571 872 B (~3,4 MB)**, bez zależności bibliotecznych |
 | Podręcznik `man` | **brak** (`man shfmt` → „Brak podręcznika dla shfmt”); pomoc tylko przez `shfmt --help`, choć jego stopka odsyła do `man shfmt` |
-| README w katalogu | `/danaco/programy/kod/narzedzia/shfmt/README.md` (308 B) — generyczny szablon; **błędnie** każe „uruchamiać z `/danaco/programy/bin`”: takiej nakładki nie ma, ignoruj tę wskazówkę |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "shfmt"`, `"skill": "shfmt"`, `"dzial": "kod"`, `"obowiazkowy_dla": ["kod"]`, `"status": "dziala"`, `"zweryfikowano": "2026-09-29"` |
+| README w katalogu | `/danaco-nexus/danaco-programs/kod/narzedzia/shfmt/README.md` (308 B) — generyczny szablon; **błędnie** każe „uruchamiać z `/danaco-nexus/danaco-programs/bin`”: takiej nakładki nie ma, ignoruj tę wskazówkę |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "shfmt"`, `"skill": "shfmt"`, `"dzial": "kod"`, `"obowiazkowy_dla": ["kod"]`, `"status": "dziala"`, `"zweryfikowano": "2026-09-29"` |
 | Wywołanie z rejestru | `shfmt -i 2 -ci -l -w skrypty/` |
 | Próba z rejestru | `echo 'if true;then echo a;fi' | shfmt >/dev/null 2>&1` (kod wyjścia `0`; przepis 1) |
 | Konfiguracja | brak globalnej; jedyne czytane wejście to `.editorconfig` w drzewie projektu (sekcja `[*.sh]`) |
 
 W skryptach i przepisach poniżej używaj samej nazwy `shfmt` — jest w `PATH`. Uwaga na uboższe sesje
 (np. cron albo migawka środowiska serwera aplikacji): jeśli `shfmt` nie jest widoczne, wczytaj
-ścieżki: `. /danaco/programy/katalog/sciezki.sh`.
+ścieżki: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`.
 
 ## 3. Pliki tymczasowe i cache ($TMPDIR)
 
 `shfmt` **nie ma żadnej pamięci podręcznej, plików tymczasowych ani stanu między uruchomieniami** i nie
 łączy się z siecią. Czyta ze standardowego wejścia albo z podanych plików/katalogów, a wynik wypisuje na
 standardowe wyjście albo — z flagą `-w` — nadpisuje plik wejściowy w miejscu. Nic nie zapisuje do katalogu
-domowego, więc mimo że `~` (`/danaco/uzytkownik/admin`) jest zamknięty do zapisu, żadna zmienna
+domowego, więc mimo że `~` (`/danaco-nexus/danaco-user/admin`) jest zamknięty do zapisu, żadna zmienna
 środowiskowa nie jest potrzebna do jego uruchomienia — to jedno z narzędzi, których migracja układu
 katalogów serwera w ogóle nie dotyczy.
 
 Jedyne wejście, jakiego `shfmt` szuka automatycznie w tle, to plik `.editorconfig` w katalogu roboczym i
 katalogach nadrzędnych (przepis 19) — to nie jest cache, tylko reguły stylu projektu. Próby i pliki
-robocze tego skilla trzymaj wyłącznie w `$TMPDIR` (`/danaco/cache/konta/admin/tmp`), konkretnie w
-`/danaco/cache/konta/admin/tmp/skille-proby/shfmt/`. **Nigdy nie testuj w katalogu projektu**, bo `shfmt -w`
+robocze tego skilla trzymaj wyłącznie w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/admin/tmp`), konkretnie w
+`/danaco-nexus/danaco-cache/konta/admin/tmp/skille-proby/shfmt/`. **Nigdy nie testuj w katalogu projektu**, bo `shfmt -w`
 nadpisuje pliki w miejscu bez pytania i bez kopii zapasowej; pamiętaj też, że `$TMPDIR` jest czyszczony po
 2 dniach, więc to dobre miejsce na próby, złe na cokolwiek, co ma przetrwać.
 
@@ -439,9 +439,9 @@ haki. Typowy łańcuch: **wygenerowany/edytowany skrypt → `shfmt` (styl) → `
 
 | Program | Rola względem `shfmt` | Kierunek |
 |---|---|---|
-| `shellcheck` (0.11.0, `/danaco/programy/kod/narzedzia/shellcheck`) | Komplementarny linter logiki i bezpieczeństwa (niezacytowane zmienne, `SC2086`, pułapki). `shfmt` ustawia styl, `shellcheck` łapie błędy — nigdy jedno zamiast drugiego | para w bramce |
-| `bramka` (`/danaco/programy/bin/bramka`) | **Komplementarna, nie nadrzędna.** `bramka` 2.0 testuje i lintuje wyłącznie `python`/`js`/`go`/`rust` (przez `ruff`, `eslint`/`prettier`, `golangci-lint`, `clippy`) — **nie wywołuje `shfmt`** i powłoka jest **poza jej zakresem**; skrypty `.sh` wpinasz obok bramki (ten sam `lefthook`), nie pod nią | równolegle |
-| `lefthook` (2.1.14, `/danaco/programy/bin/lefthook`) | Silnik haków gita; `shfmt -l {staged_files}` jako zadanie `pre-commit` blokuje commit niesformatowanych skryptów (przepis 23) | wpięcie |
+| `shellcheck` (0.11.0, `/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck`) | Komplementarny linter logiki i bezpieczeństwa (niezacytowane zmienne, `SC2086`, pułapki). `shfmt` ustawia styl, `shellcheck` łapie błędy — nigdy jedno zamiast drugiego | para w bramce |
+| `bramka` (`/danaco-nexus/danaco-programs/bin/bramka`) | **Komplementarna, nie nadrzędna.** `bramka` 2.0 testuje i lintuje wyłącznie `python`/`js`/`go`/`rust` (przez `ruff`, `eslint`/`prettier`, `golangci-lint`, `clippy`) — **nie wywołuje `shfmt`** i powłoka jest **poza jej zakresem**; skrypty `.sh` wpinasz obok bramki (ten sam `lefthook`), nie pod nią | równolegle |
+| `lefthook` (2.1.14, `/danaco-nexus/danaco-programs/bin/lefthook`) | Silnik haków gita; `shfmt -l {staged_files}` jako zadanie `pre-commit` blokuje commit niesformatowanych skryptów (przepis 23) | wpięcie |
 | `difft` | Czytelne porównanie pliku przed/po formatowaniu według składni (`cp s.sh przed; shfmt -w s.sh; difft przed s.sh`) | po `shfmt` |
 | `git diff --cached --name-only` | Źródło listy tylko zmienionych plików do bramki, gdy nie używasz `{staged_files}` z lefthooka | przed `shfmt` |
 | `xargs` / `shfmt -f` | `shfmt -f=0 . \| xargs -0 shellcheck` — zbuduj listę wszystkich skryptów (NUL) i przepuść przez linter | łańcuch |
@@ -485,7 +485,7 @@ Zmierzone czasy 29.09.2026 na tym serwerze:
 | Ręczne wyrównanie kolumn zniknęło | Domyślny styl narzuca własne wyrównanie | Dodaj `-kp`, jeśli wyrównanie jest celowe (przepis 14) |
 | `-fn=0` / `-fn=1` nie działa jak w poradniku | W 3.14.1 `-fn` to przełącznik bez wartości | Użyj samego `-fn` (nawias w nowej linii) albo pomiń flagę (nawias w tej samej linii) |
 | Plik bez rozszerzenia nie został przetworzony w katalogu | Brak shebangu shell przy detekcji `default` | Dodaj shebang, użyj `--detect all` (skanuje shebang każdego pliku) albo podaj plik jawnie |
-| `shfmt: command not found` w cronie/uboższej sesji | `PATH` bez katalogu narzędzia | `. /danaco/programy/katalog/sciezki.sh` przed wywołaniem |
+| `shfmt: command not found` w cronie/uboższej sesji | `PATH` bez katalogu narzędzia | `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` przed wywołaniem |
 | Wynik różni się między CI a lokalnie | Różne flagi `-i`/`-ci` w różnych miejscach | Przenieś styl do jednego `.editorconfig` (przepis 19) |
 | `shfmt -w` skasował moją niesformatowaną wersję | `-w` nadpisuje bez kopii | Na nieznanym pliku najpierw podgląd (przepis 2) i `difft`; próby tylko w `$TMPDIR` |
 
@@ -500,7 +500,7 @@ Zmierzone czasy 29.09.2026 na tym serwerze:
 - [ ] `-mn` tylko do skryptów inline — usuwa komentarze bezpowrotnie, nie do repozytorium.
 - [ ] Batch: błąd jednego pliku nie psuje reszty; rozdziel stdout (lista) od stderr (błędy).
 - [ ] Próby wyłącznie w `$TMPDIR/skille-proby/shfmt/`, nigdy w projekcie ani w `~`.
-- [ ] W uboższej sesji wczytaj `sciezki.sh`, bo `shfmt` nie ma nakładki w `/danaco/programy/bin`.
+- [ ] W uboższej sesji wczytaj `sciezki.sh`, bo `shfmt` nie ma nakładki w `/danaco-nexus/danaco-programs/bin`.
 
 ## 10. Ścieżka nauki
 

@@ -8,7 +8,7 @@ license: Astro i Starlight — MIT; Pagefind — MIT; pozostałe zależności g�
 
 ## 1. Do czego służy
 
-`starlight-nowy KATALOG` kopiuje szablon `/danaco/programy/web/starlight/szablon` (z
+`starlight-nowy KATALOG` kopiuje szablon `/danaco-nexus/danaco-programs/web/starlight/szablon` (z
 `node_modules`, ok. 225 MB) do nowego katalogu: projekt jest gotowy do budowy bez pobierania
 czegokolwiek. Starlight daje: pasek boczny z drzewa plików, wyszukiwarkę Pagefind działającą
 w przeglądarce (bez serwera), tryb jasny/ciemny, spis treści strony, tłumaczenia interfejsu,
@@ -16,7 +16,7 @@ komponenty do treści i statyczny wynik w `dist/`.
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/starlight-nowy`, założenie projektu 1,1 s |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/starlight-nowy`, założenie projektu 1,1 s |
 | Wersje | Astro 7.3.5, `@astrojs/starlight` 0.42.4, Pagefind 1.5.2 |
 | Ponowne wywołanie na istniejący katalog | `istnieje: …`, kod 1, nic nie nadpisuje |
 

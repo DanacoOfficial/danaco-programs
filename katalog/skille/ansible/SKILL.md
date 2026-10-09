@@ -56,18 +56,18 @@ Siedem poleceń jednego ekosystemu (ansible-core), wszystkie w PATH:
 ```
 ansible --version
 # ansible [core 2.21.4]
-#   ansible python module location = /danaco/programy/web/python-przegladarka/srodowisko/lib/python3.13/site-packages/ansible
-#   ansible collection location = /danaco/programy/web/python-przegladarka/srodowisko/kolekcje
-#   executable location = /danaco/programy/web/python-przegladarka/srodowisko/bin/ansible
+#   ansible python module location = /danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko/lib/python3.13/site-packages/ansible
+#   ansible collection location = /danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko/kolekcje
+#   executable location = /danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko/bin/ansible
 ```
 `ansible`, `ansible-config`, `ansible-doc`, `ansible-galaxy`, `ansible-inventory`,
 `ansible-playbook`, `ansible-vault` — wszystkie dostarczane przez środowisko Pythona
-**`python-przegladarka`** (`/danaco/programy/bin/python-przegladarka`), razem ze Scrapy/Crawl4AI —
+**`python-przegladarka`** (`/danaco-nexus/danaco-programs/bin/python-przegladarka`), razem ze Scrapy/Crawl4AI —
 to instalacyjny szczegół (ansible-core trafił do tego samego wirtualnego środowiska co narzędzia do
 scrapowania), nie oznacza żadnego funkcjonalnego związku między automatyzacją hostów a scrapowaniem
-stron; polecenia w PATH (`/danaco/programy/bin/ansible*`) działają niezależnie od kontekstu.
+stron; polecenia w PATH (`/danaco-nexus/danaco-programs/bin/ansible*`) działają niezależnie od kontekstu.
 
-**Warunki piaskownicy agenta:** katalog roboczy zadania widoczny i zapisywalny, `/danaco/programy`,
+**Warunki piaskownicy agenta:** katalog roboczy zadania widoczny i zapisywalny, `/danaco-nexus/danaco-programs`,
 `/usr`, `/etc` tylko do odczytu, praca bez ekranu (Ansible nigdy nie potrzebuje GUI), tylko CPU
 (nieistotne dla Ansible — nie liczy nic ciężkiego), limity `run_program` (600 s domyślnie — playbook
 lokalny na kilku zadaniach mieści się w tym z ogromnym zapasem, patrz czasy w przepisach). **Sieć**:
@@ -322,7 +322,7 @@ idempotentny i raportuje `changed` tylko przy faktycznej zmianie treści/uprawni
 Ograniczenie z sekcji 2 dotyczy piaskownicy `run_program`. Z sesji konta `admin`/`agent` Ansible
 łączy się z serwerami przez aliasy z `~/.ssh/config` (skill `ssh`, sekcja 4a) — inwentarz podaje
 same aliasy, klucz i użytkownika bierze z konfiguracji SSH. Przed użyciem wczytaj zmienne
-(`. /etc/profile.d/51-danaco-cache.sh` — m.in. `ANSIBLE_HOME` w `/danaco/cache`).
+(`. /etc/profile.d/51-danaco-cache.sh` — m.in. `ANSIBLE_HOME` w `/danaco-nexus/danaco-cache`).
 
 ```ini
 [serwery]
@@ -467,5 +467,5 @@ nie redystrybucja zmodyfikowanego kodu Ansible) nie podlega ograniczeniom typowy
 zastosowaniu. Kolekcje dodatkowe zainstalowane fabrycznie — `ansible.windows` (BSD-2-Clause typowo
 dla modułów Microsoftu) i `community.general` (GNU GPLv3, zbiór modułów społeczności) — sprawdź
 `ansible-galaxy collection list` i plik `LICENSE`/`README` konkretnej kolekcji w katalogu
-`/danaco/programy/web/python-przegladarka/srodowisko/kolekcje/ansible_collections/` przed
+`/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko/kolekcje/ansible_collections/` przed
 wykorzystaniem konkretnego modułu w kontekście wymagającym pewności licencyjnej.

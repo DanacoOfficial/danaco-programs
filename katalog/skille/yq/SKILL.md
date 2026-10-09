@@ -28,7 +28,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | CSV z zerami wiodącymi (kody, SKU), duże CSV | `qsv` (skill `qsv`), `duckdb`, `mlr` | `yq -p csv` zamienia `007` na `7` |
 | zapytania SQL na danych | `duckdb` (skill `duckdb`), `sqlite3` | agregacje, złączenia |
 | walidacja względem schematu | `yq -o json` + `jsonschema` w `/usr/bin/python3` (przepis 18) | `yq` nie ma walidatora schematu |
-| XML z przestrzeniami nazw, XPath, walidacja XSD | `xmllint` (`/danaco/programy/bin/xmllint`) | model XML w `yq` to mapa z prefiksami `+@` |
+| XML z przestrzeniami nazw, XPath, walidacja XSD | `xmllint` (`/danaco-nexus/danaco-programs/bin/xmllint`) | model XML w `yq` to mapa z prefiksami `+@` |
 | podstawienie zmiennych w szablonie tekstowym | `envsubst` | gdy nie trzeba rozumieć struktury |
 | przejrzenie całego pliku | `cat`, `less` | bez przetwarzania |
 
@@ -39,10 +39,10 @@ Uwaga na nazwę: to `yq` w Go (składnia v4: `yq '.a.b' plik`). Przykłady ze st
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `yq` → `/danaco/programy/bin/yq` (dowiązanie) → `/danaco/programy/kod/narzedzia/yq` |
+| Polecenie | `yq` → `/danaco-nexus/danaco-programs/bin/yq` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/yq` |
 | Program | statycznie skompilowany plik ELF (Go), bez zależności |
 | Wersja | `yq --version` → `yq (https://github.com/mikefarah/yq/) version v4.53.6` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dane.json`, `"polecenie": "yq"`, dział `dane` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, `"polecenie": "yq"`, dział `dane` |
 | Wywołanie z rejestru | `yq -i '.services.web.image = "nginx:1.29-alpine"' docker-compose.yml` |
 | Próba z rejestru | `echo 'a: {b: 1}' \| yq -e '.a.b == 1'` |
 | Dokumentacja | `yq --help`, `yq eval-all --help`; pełna: mikefarah.gitbook.io/yq (poza serwerem) |
@@ -53,7 +53,7 @@ Uwaga na nazwę: to `yq` w Go (składnia v4: `yq '.a.b' plik`). Przykłady ze st
 - plik wskazany przy `-i` (tylko **pierwszy** z listy — przepis 5);
 - pliki z `-s/--split-exp` w bieżącym katalogu (tworzy potrzebne podkatalogi).
 
-Próby, kopie robocze i wyniki pośrednie trzymaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+Próby, kopie robocze i wyniki pośrednie trzymaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
 (np. `mkdir -p "$TMPDIR/yq-proba"`), nigdy w repozytorium projektu ani w `~`. Przed `-i` na ważnym pliku:
 plik pod gitem (potem `git diff`) albo kopia w `$TMPDIR` — `yq` nie robi kopii zapasowej.
 Zmienne `strenv()`/`env()` czytają środowisko procesu; w skryptach CI wyłączysz je
@@ -396,11 +396,11 @@ zachowanie zgodne ze specyfikacją, dodawaj tę flagę. `explode(.)` rozwija ali
 ### Przepis 14. Front matter Markdown (np. `SKILL.md`)
 
 ```bash
-cp /danaco/programy/katalog/skille/ninja/SKILL.md fm.md          # kopia, nie oryginał
+cp /danaco-nexus/danaco-programs/katalog/skille/ninja/SKILL.md fm.md          # kopia, nie oryginał
 yq -f extract '.name' fm.md                    # ninja
 yq -f extract '.description | length' fm.md   # liczba znaków opisu
 yq -i -f process '.name = "x"' fm.md           # zmienia tylko nagłówek YAML
-for f in /danaco/programy/katalog/skille/*/SKILL.md; do
+for f in /danaco-nexus/danaco-programs/katalog/skille/*/SKILL.md; do
   n=$(yq -f extract '.name' "$f"); d=$(basename "$(dirname "$f")")
   [ "$n" = "$d" ] || echo "ROZNE $d $n"
 done

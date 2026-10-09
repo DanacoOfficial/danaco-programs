@@ -1,4 +1,4 @@
 #!/bin/sh
 # scip-python 0.6.6: indeks SCIP projektu Pythona (podaj --project-version, gdy brak gita).
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-exec /danaco/programy/kod/node/bin/scip-python "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/node/bin/scip-python "$@"

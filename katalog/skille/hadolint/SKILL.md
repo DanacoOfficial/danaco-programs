@@ -30,7 +30,7 @@ Typowe znaleziska (sprawdzone na serwerze):
 | Narzędzie | Porównanie na tym samym złym Dockerfile | Kiedy wybrać |
 |---|---|---|
 | `hadolint` | 15 zgłoszeń, 0,02 s, reguły DL + SC, poziomy error/warning/info/style | codzienna kontrola Dockerfile, hak przed commitem |
-| `trivy config` (`/danaco/programy/bin/trivy`) | 9 błędów konfiguracji (DS-0001…), z wagami LOW–CRITICAL, 0,7 s | gdy i tak skanujesz repozytorium trivy; obraz gotowy — `trivy image` |
+| `trivy config` (`/danaco-nexus/danaco-programs/bin/trivy`) | 9 błędów konfiguracji (DS-0001…), z wagami LOW–CRITICAL, 0,7 s | gdy i tak skanujesz repozytorium trivy; obraz gotowy — `trivy image` |
 | `checkov` | 6 nieudanych kontroli CKV_DOCKER_* (m.in. brak `HEALTHCHECK`), 73 zaliczone, 1,8 s | audyt infrastruktury jako kodu (Terraform, Kubernetes, Actions) w jednym przebiegu |
 | `shellcheck` | pełny ShellCheck dla skryptów `.sh` | skrypty kopiowane do obrazu (hadolint sprawdza tylko treść `RUN`) |
 
@@ -47,16 +47,16 @@ obok: w haku `lefthook`/`pre-commit` (przepis 10) i w CI; `bramka` pozostaje bra
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `hadolint` → `/danaco/programy/bin/hadolint` → `/danaco/programy/kod/narzedzia/hadolint/hadolint` |
+| Polecenie | `hadolint` → `/danaco-nexus/danaco-programs/bin/hadolint` → `/danaco-nexus/danaco-programs/kod/narzedzia/hadolint/hadolint` |
 | Wersja | `Haskell Dockerfile Linter 2.15.1` |
 | Źródło | plik `ZRODLO`: `hadolint-linux-x86_64` z wydania v2.15.1 na GitHubie (pojedyncza statyczna binarka) |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "hadolint"` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "hadolint"` |
 | Konfiguracja | brak globalnej; szukana w katalogu bieżącym (`.hadolint.yaml`) — `-V` pokazuje, którą użyto |
 
 ## 3. Pliki tymczasowe i cache
 
 Hadolint nie ma cache i niczego nie zapisuje poza plikiem wskazanym przez `-o`. Raporty (`json`,
-`sarif`, `junit`) zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` albo do katalogu raportów
+`sarif`, `junit`) zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` albo do katalogu raportów
 CI — nie do repozytorium i nie do `~`. Próbne Dockerfile twórz w `$TMPDIR`.
 
 ## 4. Pełny przegląd opcji
@@ -119,7 +119,7 @@ Globalnie dla pliku: `# hadolint global ignore=DL3059` (na początku pliku).
 
 ## 6. Przepisy krok po kroku (sprawdzone 29.09.2026)
 
-Przygotowanie: `. /danaco/programy/katalog/sciezki.sh; mkdir -p "$TMPDIR/hl" && cd "$TMPDIR/hl"`.
+Przygotowanie: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; mkdir -p "$TMPDIR/hl" && cd "$TMPDIR/hl"`.
 
 ### Przepis 1. Przegląd Dockerfile z typowymi błędami
 ```dockerfile

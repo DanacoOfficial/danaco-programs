@@ -49,16 +49,16 @@ testowe (testy API „z zewnątrz”) albo lokalnie przeciw uruchomionej usłudz
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `newman` → `/danaco/programy/bin/newman` → `/danaco/programy/kod/narzedzia/node-jakosc/node_modules/.bin/newman` |
+| Polecenie | `newman` → `/danaco-nexus/danaco-programs/bin/newman` → `/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/.bin/newman` |
 | Wersja | `6.2.2` |
 | Raporty wbudowane | `cli`, `json`, `junit`, `progress`, `emojitrain`; dodatkowych (np. `htmlextra`) **nie ma** w `node_modules` |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, wpis `"polecenie": "newman"`, wywołanie `newman run kolekcja.json -e srodowisko.json -r cli,junit` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, wpis `"polecenie": "newman"`, wywołanie `newman run kolekcja.json -e srodowisko.json -r cli,junit` |
 | Sąsiedzi w `node-jakosc` | `markdownlint-cli2`, `commitlint`, `bats` |
 
 ## 3. Pliki tymczasowe, dane i sekrety
 
 - newman nie ma cache. Raporty (`--reporter-junit-export`, `--reporter-json-export`), eksporty środowiska
-  i ciasteczek zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` lub katalogu CI.
+  i ciasteczek zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` lub katalogu CI.
 - Plik środowiska z tokenami **nie** trafia do repozytorium — przekazuj sekrety `--env-var token=…` ze
   zmiennej CI albo z pliku z prawami 600 poza repozytorium. Raport JSON zawiera wartości zmiennych i
   treści odpowiedzi — traktuj go jak dane poufne.

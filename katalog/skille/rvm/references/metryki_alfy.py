@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Metryki jakosci masek alfa RVM (sekwencje PNG).
 Uzycie: python metryki_alfy.py KATALOG_REFERENCYJNY KATALOG [KATALOG ...]
-Interpreter: /danaco/programy/wideo/python-wideo/srodowisko/bin/python (numpy + Pillow).
+Interpreter: /danaco-nexus/danaco-programs/wideo/python-wideo/srodowisko/bin/python (numpy + Pillow).
 Wypisuje: pokrycie (alfa>0.5), udzial pikseli polprzezroczystych, migotanie
 (srednia |alfa_t+1 - alfa_t|), MAE i IoU wzgledem katalogu referencyjnego."""
 import sys, glob

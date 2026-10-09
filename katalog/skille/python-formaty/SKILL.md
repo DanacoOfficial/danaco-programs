@@ -7,7 +7,7 @@ description: "Środowisko Pythona do formatów dokumentów biurowych i podpisów
 
 ## 1. Co jest w środowisku i do czego
 
-`python-formaty` → `/danaco/programy/dokumenty/python-formaty/srodowisko/bin/python` (Python 3.13).
+`python-formaty` → `/danaco-nexus/danaco-programs/dokumenty/python-formaty/srodowisko/bin/python` (Python 3.13).
 Sprawdzone 01.10.2026: `signxml 5.1.0`, `lxml 6.1.3`, `cryptography 50.0.1`, `openpyxl 3.1.5`,
 `odfdo 3.26.3`, `python-redlines 1.0.0` (silnik `DocxodusEngine`). Nie ma: `pandas`, `xlsxwriter`,
 `xmlschema`, `pyhanko`, bibliotek QR.

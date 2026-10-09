@@ -5,7 +5,7 @@ robocze. Teoria do porównania: 4 pracowników / 20 ms = 200 żądań/s.
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-K=/danaco/programy/katalog/skille/k6
+K=/danaco-nexus/danaco-programs/katalog/skille/k6
 python3 $K/examples/serwer_pojemnosc.py 19020 & SRV=$!
 K6_NO_USAGE_REPORT=true k6 run --quiet -e BAZA=http://127.0.0.1:19020 -e TYP=przelom -e RPS=400 \
   -e CZAS=40s -e P95=1000 -e WYNIK=wyniki/przelom --out csv=wyniki/przelom.csv $K/scripts/scenariusz.js

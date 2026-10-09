@@ -50,12 +50,12 @@ przepisy 10–11) albo inny format (WebP/AVIF).
 ```
 oxipng --version   →  oxipng 10.2.1
 ```
-Polecenie jest w PATH przez `/danaco/programy/bin/oxipng`. Bez modeli, bez danych zewnętrznych — to
+Polecenie jest w PATH przez `/danaco-nexus/danaco-programs/bin/oxipng`. Bez modeli, bez danych zewnętrznych — to
 samodzielny plik binarny Rust, nic do pobrania, nic do skonfigurowania.
 
 ### 3.2 Katalog programu
 
-Binarka faktyczna leży w **`/danaco/programy/grafika/oxipng/program/`**, `/danaco/programy/bin/oxipng`
+Binarka faktyczna leży w **`/danaco-nexus/danaco-programs/grafika/oxipng/program/`**, `/danaco-nexus/danaco-programs/bin/oxipng`
 jest do niej dowiązaniem. `oxipng` nie czyta żadnych plików modeli/danych — jedyna ścieżka, która ma
 znaczenie, to plik(i) wejściowe podane w poleceniu.
 
@@ -306,8 +306,8 @@ niego `oxipng` nic nie zapisze („could not be optimized further”). Uszkodzon
 ## 9. Pliki tymczasowe i praca w miejscu
 
 - **oxipng domyślnie działa W MIEJSCU** (nadpisuje wejście) — pracuj na KOPII w `$TMPDIR` =
-  `/danaco/cache/konta/admin/tmp` albo użyj `--out PLIK`/`--dir KATALOG`. NIGDY nie optymalizuj plików
-  wprost w `~` (0750) ani w `/danaco/programy`.
+  `/danaco-nexus/danaco-cache/konta/admin/tmp` albo użyj `--out PLIK`/`--dir KATALOG`. NIGDY nie optymalizuj plików
+  wprost w `~` (0750) ani w `/danaco-nexus/danaco-programs`.
 - **`--dir KATALOG`** (z `-r`) kieruje wyniki do osobnego katalogu, zostawiając oryginały — wzorzec
   wsadowy; wynik do `$TMPDIR`/projektu.
 - **Bezstanowy**, ale **wielowątkowy** — używa wszystkich rdzeni domyślnie; na współdzielonym serwerze
@@ -331,7 +331,7 @@ niego `oxipng` nic nie zapisze („could not be optimized further”). Uszkodzon
 
 ## 11. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; pracuj na KOPII albo `--out`/`--dir`, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; pracuj na KOPII albo `--out`/`--dir`, nie w `~`.
 2. **oxipng to domyślny wybór do PNG** (próba audytu 02.10.2026: 0,87 s wobec 2,94 s `optipng -o2`, mniejsze pliki).
 3. Poziom: `-o 2`/`-o 4` do wsadu; `-o max` (+ `-z` zopfli) dla pojedynczych krytycznych plików.
 4. `--strip safe` (metadane, ZACHOWUJE ICC); `--strip all` tylko gdy profil kolorów zbędny.

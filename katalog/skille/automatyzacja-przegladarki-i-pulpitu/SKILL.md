@@ -246,7 +246,7 @@ strony po zalogowaniu i interakcjach, których nie wykona narzędzie bez przegl�
 ```bash
 env -u DISPLAY single-file http://127.0.0.1:18765/strona.html zapis.html     # kod 0, 1007 B, 4,3 s
 ```
-Ok. 4 s to głównie start Chrome (`/danaco/programy/bin/chrome`). Do wielu stron podaj listę adresów
+Ok. 4 s to głównie start Chrome (`/danaco-nexus/danaco-programs/bin/chrome`). Do wielu stron podaj listę adresów
 (`--urls-file plik.txt`, domyślnie do 8 przeglądarek równolegle – `--max-parallel-workers`) zamiast
 osobnego wywołania na stronę; nazwy plików ustawia `--filename-template` (np. `{page-title}.html`). Chromedrivera nie ma na
 serwerze – Selenium z Chrome wymagałby pobrania sterownika przez Selenium Manager (sieć); do Chrome

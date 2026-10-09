@@ -1,9 +1,9 @@
 #!/bin/sh
 # danaco-searxng: lokalna metawyszukiwarka SearXNG (instancja na zadanie, 127.0.0.1:8899).
 #   danaco-searxng start|stop|status|restart
-BASE=/danaco/programy/web/searxng
+BASE=/danaco-nexus/danaco-programs/web/searxng
 PORT=8899
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
 RUN="$DANACO_KONTO/searxng"
 PIDF="$RUN/searxng.pid"; LOGF="$RUN/searxng.log"
 mkdir -p "$RUN" 2>/dev/null

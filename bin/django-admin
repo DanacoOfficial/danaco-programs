@@ -1,3 +1,3 @@
 #!/bin/sh
 # django-admin (Django 6.1) ze srodowiska python-web.
-exec /danaco/programy/web/python-web/srodowisko/bin/django-admin "$@"
+exec /danaco-nexus/danaco-programs/web/python-web/srodowisko/bin/django-admin "$@"

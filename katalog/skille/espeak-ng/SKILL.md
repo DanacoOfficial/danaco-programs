@@ -32,7 +32,7 @@ w `$TMPDIR/rozb/es`.
 
 | Potrzeba | Narzędzie | Różnica |
 |---|---|---|
-| lektor dla klienta, naturalny głos | `piper` (modele `pl_PL-gosia-medium`, `pl_PL-darkman-medium`, `pl_PL-mc_speech-medium` w `/danaco/programy/modele/piper/`) | ten sam tekst: 0,61 s i 239 MB wobec 0,01 s i 7,5 MB espeak-ng; brzmi naturalnie |
+| lektor dla klienta, naturalny głos | `piper` (modele `pl_PL-gosia-medium`, `pl_PL-darkman-medium`, `pl_PL-mc_speech-medium` w `/danaco-nexus/danaco-programs/modele/piper/`) | ten sam tekst: 0,61 s i 239 MB wobec 0,01 s i 7,5 MB espeak-ng; brzmi naturalnie |
 | klon głosu, ekspresja, długie formy | `python-lektor-f5`, `python-lektor-chatterbox`, `python-lektor-voxcpm`, `moss-tts` | modele neuronowe, ciężkie, wolne na CPU |
 | rozpoznawanie mowy (odwrotny kierunek) | `whisperx`, `python-mowa` | espeak-ng tylko syntezuje |
 | głos `mb-pl1` (MBROLA) | niedostępny | `Cannot find MBROLA voice file 'pl1'`, na serwerze nie ma programu `mbrola` ani głosów |
@@ -44,8 +44,8 @@ w `$TMPDIR/rozb/es`.
 | Polecenie | `/usr/bin/espeak-ng` (pakiet systemowy), w standardowym PATH |
 | Wersja | `espeak-ng --version` → `eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data` |
 | Dane | `/usr/lib/x86_64-linux-gnu/espeak-ng-data` (25 MB, 125 pozycji, słownik polski `pl_dict` 76 620 B, tylko skompilowany) |
-| Piper | `/danaco/programy/dzwiek/lektor/piper/program/piper` ma własną kopię `libespeak-ng.so.1.52.0.1` i `espeak-ng-data`, więc fonemy są te same |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`, status „dziala”, zweryfikowano 2026-09-29 |
+| Piper | `/danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/piper` ma własną kopię `libespeak-ng.so.1.52.0.1` i `espeak-ng-data`, więc fonemy są te same |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, status „dziala”, zweryfikowano 2026-09-29 |
 | Wyjście | WAV `pcm_s16le`, 22050 Hz, mono, 16 bitów |
 
 ## Pliki tymczasowe i pamięć podręczna
@@ -57,7 +57,7 @@ w `$TMPDIR/rozb/es`.
 - `--compile=pl` kompiluje słownik z plików źródłowych `pl_list` i `pl_rules` w bieżącym katalogu.
   **Na serwerze ich nie ma** (`find` nie znalazł), a dane w `/usr/lib/…` są tylko do odczytu. Wymowę
   koryguj w tekście (przepis 5).
-- Nagrania robocze zapisuj w `$TMPDIR=/danaco/cache/konta/$USER/tmp`, a gotowe w projekcie. Nie zapisuj
+- Nagrania robocze zapisuj w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, a gotowe w projekcie. Nie zapisuj
   ich w `~`.
 
 ## Przegląd opcji
@@ -128,7 +128,7 @@ Przed nagraniem w Piper przepuść cały skrypt przez `--ipa` i popraw zapis. Pi
 ### 4. Kontrola wymowy dla Pipera
 
 ```bash
-echo "Firma Danaco" | piper --debug -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f dan.wav 2>&1 | grep 'phoneme(s) to ids'
+echo "Firma Danaco" | piper --debug -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f dan.wav 2>&1 | grep 'phoneme(s) to ids'
 espeak-ng -v pl -q --ipa "Firma Danaco"
 ```
 
@@ -363,7 +363,7 @@ pliku, więc podają dobrze 0,97 s. Z `--stdout` licz czas z liczby bajtów albo
 
 ### 19. Fonemy z pliku: phonemize
 
-`phonemize` (fonemizator w środowisku syntezy mowy `dzwiek/glos`, backend espeak, polecenie w `/danaco/programy/bin`) zamienia
+`phonemize` (fonemizator w środowisku syntezy mowy `dzwiek/glos`, backend espeak, polecenie w `/danaco-nexus/danaco-programs/bin`) zamienia
 tekst na fonemy IPA w wielu językach, także po polsku, i przetwarza cały plik naraz. Nadaje się do przygotowania
 danych syntezy mowy i do masowej kontroli wymowy, gdy `espeak-ng -q --ipa` byłby wołany wiersz po wierszu.
 

@@ -5,7 +5,7 @@ szybsza”. Udowodnić liczbami przy ruchu zwykłym (150/s) i podwojonym (stres 
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-K=/danaco/programy/katalog/skille/k6
+K=/danaco-nexus/danaco-programs/katalog/skille/k6
 python3 $K/examples/serwer_pojemnosc.py 19020 & A=$!
 WERSJA=2 python3 $K/examples/serwer_pojemnosc.py 19021 & B=$!
 for p in 19020 19021; do

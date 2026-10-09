@@ -32,10 +32,10 @@ i animacja (→ skille `logo3d`, `lottie-narzedzia`, `blender`).
 
 ## Uruchamianie
 
-`inkscape` (nakładka `/danaco/programy/bin/inkscape`, Inkscape 1.4.3, pakiet systemowy). Zawsze
+`inkscape` (nakładka `/danaco-nexus/danaco-programs/bin/inkscape`, Inkscape 1.4.3, pakiet systemowy). Zawsze
 `inkscape WEJ [opcje] -o WYJ`; bez `-o`/`--export-*`/`--actions` próbuje otworzyć okno. Ostrzeżenia
 `PangoFT2FontMap`/`GtkRecentManager` na stderr są nieszkodliwe – oceniaj kod wyjścia i plik
-(`2>/dev/null` w skryptach). Kroje: fontconfig (3284 pliki z `/danaco/programy/zasoby/kroje`);
+(`2>/dev/null` w skryptach). Kroje: fontconfig (3284 pliki z `/danaco-nexus/danaco-programs/zasoby/kroje`);
 `fc-match "Nazwa"` musi zwrócić tę samą nazwę.
 
 | Opcja | Działanie |

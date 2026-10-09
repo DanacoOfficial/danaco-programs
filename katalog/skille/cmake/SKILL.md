@@ -36,7 +36,7 @@ To standardowy sposób budowania C/C++ niezależnie od platformy i narzędzia bu
 | `cmake`, `ctest`, `cpack` | `/usr/bin/cmake` itd. (w PATH, bez nakładki), CMake **4.2.3** |
 | Generatory | `ninja`, `make` (w PATH) |
 | Kompilatory | `gcc`, `g++`, `clang`, `cc` (w PATH) |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, dział `kod` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod` |
 
 Praca bez okna, CPU, bez sieci (poza `find_package`/`FetchContent` pobierającymi zależności — patrz
 sekcja 3). `cmake --build` woła pod spodem wybrany generator.
@@ -44,7 +44,7 @@ sekcja 3). `cmake --build` woła pod spodem wybrany generator.
 ## 3. Pliki tymczasowe, cache i budowa poza źródłami
 
 - **Buduj OUT-OF-SOURCE: `cmake -S . -B build`** — cały wynik w `build/`, źródła nietknięte. Katalog
-  `build/` twórz w projekcie albo w **`$TMPDIR`** = `/danaco/cache/konta/admin/tmp`; NIGDY nie zaśmiecaj
+  `build/` twórz w projekcie albo w **`$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp`; NIGDY nie zaśmiecaj
   źródeł plikami budowy (in-source build to antywzorzec — trudny do wyczyszczenia, psuje git).
 - **`build/` bywa duży** (obiekty, biblioteki, cache) — na dysku 91–92% usuwaj po zadaniu (`rm -rf
   build`), a nie commituj. Pełne odtworzenie: skasuj `build/` i skonfiguruj od nowa.
@@ -74,7 +74,7 @@ starego `cmake_minimum_required`, sekcja 5b), `--preset NAZWA` (z `CMakePresets.
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/cmake/`.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/cmake/`.
 
 ### Przepis 1 — pełny cykl: konfiguracja → budowa → test — ZWERYFIKOWANE
 ```bash
@@ -277,7 +277,7 @@ wynikających ze starych, niespójnych wartości w `CMakeCache.txt` po wcześnie
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; `build/` out-of-source w `$TMPDIR`/projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; `build/` out-of-source w `$TMPDIR`/projekcie, nie w `~`.
 2. Konfiguracja: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
 3. Stary projekt (`<3.5`)? → zaktualizuj `cmake_minimum_required` albo `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`.
 4. Budowa: `cmake --build build -j` (rozważ mniej niż `nproc` na współdzielonym CPU).

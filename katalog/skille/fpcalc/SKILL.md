@@ -36,21 +36,21 @@ i kodeka. Na serwerze Danaco to pakiet systemowy Ubuntu, działa bez sieci.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `fpcalc` → `/danaco/programy/bin/fpcalc` (dowiązanie) → `/usr/bin/fpcalc` |
+| Polecenie | `fpcalc` → `/danaco-nexus/danaco-programs/bin/fpcalc` (dowiązanie) → `/usr/bin/fpcalc` |
 | Pakiet | `libchromaprint-tools 1.6.0-2build1` (+ `libchromaprint1`) z repozytorium Ubuntu |
-| Wersja | `fpcalc -version` → `fpcalc version 1.6.0 (FFmpeg Lavc62.11.100 Lavf62.3.100 SwR6.1.100)` — dekodery z systemowego FFmpeg, nie z `/danaco/programy/wideo/ffmpeg` |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`, wpis `fpcalc` (dział `dzwiek`); wywołanie: `fpcalc -json -length 120 utwor.mp3` |
+| Wersja | `fpcalc -version` → `fpcalc version 1.6.0 (FFmpeg Lavc62.11.100 Lavf62.3.100 SwR6.1.100)` — dekodery z systemowego FFmpeg, nie z `/danaco-nexus/danaco-programs/wideo/ffmpeg` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, wpis `fpcalc` (dział `dzwiek`); wywołanie: `fpcalc -json -length 120 utwor.mp3` |
 | Konfiguracja | brak plików i zmiennych |
-| Muzyka do prób | `/danaco/programy/zasoby/media/muzyka` (148 plików, m.in. Kevin MacLeod, CC BY) — tylko do odczytu, kopie w `$TMPDIR` |
+| Muzyka do prób | `/danaco-nexus/danaco-programs/zasoby/media/muzyka` (148 plików, m.in. Kevin MacLeod, CC BY) — tylko do odczytu, kopie w `$TMPDIR` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - fpcalc nie zapisuje niczego: czyta plik (albo stdin), wypisuje wynik na stdout, błędy na stderr.
 - Pamięć podręczną odcisków (np. JSON z odciskami całej biblioteki, żeby nie liczyć ich przy każdym
-  porównaniu) trzymaj w projekcie albo w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`, czyszczony po 2 dniach);
+  porównaniu) trzymaj w projekcie albo w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`, czyszczony po 2 dniach);
   nigdy w `~` ani w katalogu zasobów.
 - Przekodowania do prób (`ffmpeg … w-opus48.opus`) twórz w `$TMPDIR`; oryginałów z
-  `/danaco/programy/zasoby` nie modyfikuj.
+  `/danaco-nexus/danaco-programs/zasoby` nie modyfikuj.
 
 ## 4. Przegląd opcji i podkomend
 
@@ -78,12 +78,12 @@ a pierwszy błąd kończy cały proces — pozostałe pliki nie są przetwarzane
 ## 5. Przepisy krok po kroku
 
 Sprawdzone 29.09.2026 w `$TMPDIR/fpcalc` na kopii utworu „Cloud Dancer.mp3” (219,9 s, 256 kb/s)
-i „Evening.mp3” z `/danaco/programy/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny`.
+i „Evening.mp3” z `/danaco-nexus/danaco-programs/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny`.
 
 ### Przepis 1. Odcisk pliku — tekst i JSON
 
 ```bash
-M=/danaco/programy/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny
+M=/danaco-nexus/danaco-programs/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny
 mkdir -p "$TMPDIR/fpcalc" && cd "$TMPDIR/fpcalc" && cp "$M/Cloud Dancer.mp3" utwor.mp3
 fpcalc utwor.mp3 | cut -c1-80
 fpcalc -json utwor.mp3 | jq -c '{duration, dl: (.fingerprint|length)}'
@@ -289,7 +289,7 @@ pliku (pętla z przepisu 8 uruchomiona przez `xargs -P4 sh -c …` albo `ThreadP
   porównaniem, `ffprobe` do długości i kodeka — długość pomaga wstępnie grupować kandydatów.
 - **`beet`** (beets 2.14.1, wtyczki: `musicbrainz`): katalogowanie i znaczniki. Wtyczka `chroma`
   (odciski AcoustID w beets) wymaga modułu `acoustid` (pyacoustid), którego w środowisku
-  `/danaco/programy/dzwiek/beets/srodowisko` nie ma (`ModuleNotFoundError: No module named 'acoustid'`).
+  `/danaco-nexus/danaco-programs/dzwiek/beets/srodowisko` nie ma (`ModuleNotFoundError: No module named 'acoustid'`).
   Duplikaty wykrywaj przepisem 9, a wynik przenieś do beets ręcznie.
 - **AcoustID**: odcisk z `fpcalc -json` (algorytm 2) i `duration` to dane do zapytania
   `api.acoustid.org` — wymaga klucza aplikacji i sieci; na serwerze niesprawdzone.
@@ -335,7 +335,7 @@ pliku (pętla z przepisu 8 uruchomiona przez `xargs -P4 sh -c …` albo `ThreadP
 - [ ] Ten sam algorytm (domyślny 2) i ta sama długość analizy we wszystkich odciskach.
 - [ ] Odciski zapisane raz (plik JSONL w projekcie lub `$TMPDIR`), porównania z pliku.
 - [ ] Wynik to lista kandydatów do przeglądu — nic nie jest usuwane automatycznie.
-- [ ] Oryginały w `/danaco/programy/zasoby` tylko do odczytu; próby w `$TMPDIR`.
+- [ ] Oryginały w `/danaco-nexus/danaco-programs/zasoby` tylko do odczytu; próby w `$TMPDIR`.
 
 ## 10. Ścieżka nauki
 
@@ -357,5 +357,5 @@ pliku (pętla z przepisu 8 uruchomiona przez `xargs -P4 sh -c …` albo `ThreadP
 
 Chromaprint/fpcalc — licencja MIT (Expat) według `/usr/share/doc/libchromaprint-tools/copyright`
 (dołączone biblioteki kissfft i googletest — BSD-3-clause). Odciski wysyłane do AcoustID podlegają
-warunkom tej usługi. Muzyka z `/danaco/programy/zasoby/media/muzyka/incompetech-kevin-macleod` —
+warunkom tej usługi. Muzyka z `/danaco-nexus/danaco-programs/zasoby/media/muzyka/incompetech-kevin-macleod` —
 CC BY 4.0 (plik `ATRYBUCJA.md` w tym katalogu; przy publikacji podaj autora).

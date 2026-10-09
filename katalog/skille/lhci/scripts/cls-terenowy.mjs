@@ -2,7 +2,7 @@
 // uzupełnienie Lighthouse, który w profilu mobilnym (symulowane dławienie) może nie zarejestrować późnych przesunięć.
 // Użycie: node cls-terenowy.mjs URL [ms=2500]
 import { createRequire } from 'node:module';
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 const { chromium } = require('playwright');
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 412, height: 823 } });
 await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });

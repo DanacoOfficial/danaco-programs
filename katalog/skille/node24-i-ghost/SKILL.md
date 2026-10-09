@@ -41,7 +41,7 @@ node --version      # v26.8.2 (domyslny, INNY)
 ```
 
 Wszystkie cztery polecenia (`node24`, `npm24`, `npx24`, `ghost`) są w `PATH` przez
-`/danaco/programy/bin/`. Agent Danaco uruchamia je przez `run_program` w piaskownicy zadania.
+`/danaco-nexus/danaco-programs/bin/`. Agent Danaco uruchamia je przez `run_program` w piaskownicy zadania.
 **`ghost install`/`ghost update` potrzebują sieci** (przez pośrednik `127.0.0.1:3128` na portach
 80/443 w piaskownicy) — pobierają paczkę Ghost i zależności npm przy pierwszej instalacji. Program
 uruchamia PRAWDZIWY SERWER HTTP nasłuchujący na porcie — **zawsze jawnie ustaw port inny niż domyślny
@@ -209,7 +209,7 @@ niespójnej konfiguracji na potrzeby kolejnych przepisów) zmienia tę wartość
 ```bash
 G=$TMPDIR/ghost-zadanie; mkdir -p $G/home
 HOME=$G/home nice -n 19 timeout -k 10 600 ghost install local \
-  --archive /danaco/programy/aplikacje/ghost/program/ghost-6.65.0.tgz --no-prompt --port 14130 --dir $G/blog
+  --archive /danaco-nexus/danaco-programs/aplikacje/ghost/program/ghost-6.65.0.tgz --no-prompt --port 14130 --dir $G/blog
 ```
 Ghost 6.65.0, SQLite, nasłuch `127.0.0.1:14130`, katalog 1,2 GB.
 
@@ -324,19 +324,19 @@ version`) przechodzą, bo nie tworzą `~/.ghost`.
 
 **Poprawka (zweryfikowana):** przekieruj `HOME` na katalog zapisywalny:
 ```bash
-export TMPDIR=/danaco/cache/konta/admin/tmp
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp
 mkdir -p "$TMPDIR/ghost-home"
 HOME="$TMPDIR/ghost-home" ghost version      # zweryfikowano: .ghost powstaje, komenda przechodzi
-HOME="$TMPDIR/ghost-home" ghost install local --archive /danaco/programy/aplikacje/ghost/program/ghost-6.65.0.tgz \
+HOME="$TMPDIR/ghost-home" ghost install local --archive /danaco-nexus/danaco-programs/aplikacje/ghost/program/ghost-6.65.0.tgz \
   --no-start --no-prompt --port 2369 --dir "$TMPDIR/blog"
 ```
 Zweryfikowano: z `HOME="$TMPDIR/ghost-home"` katalog `.ghost` powstaje i Ghost-CLI działa. To ta sama
-klasa problemu i to samo obejście co dla innych programów piszących do `~` (por. `/danaco/CLAUDE.md`).
+klasa problemu i to samo obejście co dla innych programów piszących do `~` (por. `/danaco-nexus/CLAUDE.md`).
 Bez tego override każda instalacja/konfiguracja Ghost pada.
 
 **Dyscyplina katalogów:** instancję bloga zakładaj w `$TMPDIR`/projekcie (`--dir`), nie w `~`; wynik
 `node24`/`npm24` (build, node_modules) też w projekcie/`$TMPDIR`. `npm24` używa współdzielonej pamięci
-npm (`/danaco/cache/npm`) jak zwykły npm.
+npm (`/danaco-nexus/danaco-cache/npm`) jak zwykły npm.
 
 ## 9. Typowe błędy: objaw → przyczyna → naprawa
 
@@ -353,7 +353,7 @@ npm (`/danaco/cache/npm`) jak zwykły npm.
 
 ## 10. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; instancje/build w `$TMPDIR`/projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; instancje/build w `$TMPDIR`/projekcie, nie w `~`.
 2. **Ghost: ZAWSZE `HOME="$TMPDIR/ghost-home"`** (inaczej EACCES na `~/.ghost`).
 3. Platformy niezgodne z Node 26 (Ghost/Vendure/Umami/Cal.com) → `node24`/`npm24`/`npx24`.
 4. Cały projekt na JEDNEJ wersji Node (nie mieszaj `node` i `node24`).

@@ -45,7 +45,7 @@ detekt --version
 # 1.23.8
 ```
 
-Polecenie `detekt` jest w `PATH` przez `/danaco/programy/bin/detekt` (nakładka na JAR uruchamiany
+Polecenie `detekt` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/detekt` (nakładka na JAR uruchamiany
 przez JVM — Kotlin/detekt są programami JVM, więc pierwsze uruchomienie ma narzut startu maszyny
 wirtualnej Java, widoczny w czasach prób poniżej ~1,5–1,7 s nawet dla dwóch małych plików). Agent
 Nexusa uruchamia go przez `run_program` w piaskownicy zadania — kod źródłowy klienta (`--input`) leży
@@ -231,20 +231,20 @@ rozwiązywaniem typów – nie każdą nieidiomatyczną konstrukcję wykryje det
 ### 4.15 Rozwiązywanie typów (type resolution)
 
 ```bash
-detekt --input src --classpath /danaco/programy/kod/gradle/program/gradle-9.8.0/lib/kotlin-stdlib-2.4.10.jar \
+detekt --input src --classpath /danaco-nexus/danaco-programs/kod/gradle/program/gradle-9.8.0/lib/kotlin-stdlib-2.4.10.jar \
   --jvm-target 21 --all-rules --report txt:typy.txt          # 1,26 s
 ```
 Reguły oznaczone w dokumentacji detekt jako „requires type resolution” (dotyczą m.in. wywołań na
 typach nullowalnych, zbędnych modyfikatorów `suspend`, ignorowanych wyników funkcji) działają tylko z
 `--classpath`; na małym przykładzie bez takich konstrukcji wynik był ten sam – w projektach Gradle użyj zadania
 `detektMain` z wtyczki, które poda klasy samo. Bibliotekę standardową Kotlina znajdziesz w
-`/danaco/programy/kod/gradle/program/gradle-9.8.0/lib/kotlin-stdlib-2.4.10.jar` (także w PMD –
+`/danaco-nexus/danaco-programs/kod/gradle/program/gradle-9.8.0/lib/kotlin-stdlib-2.4.10.jar` (także w PMD –
 `kotlin-stdlib-2.2.10.jar`).
 
 ### 4.16 Formatowanie: wtyczka `detekt-formatting` wykrywa, `ktlint -F` naprawia
 
 ```bash
-P=/danaco/programy/kod/detekt/program/detekt-formatting-1.23.8.jar
+P=/danaco-nexus/danaco-programs/kod/detekt/program/detekt-formatting-1.23.8.jar
 detekt --input src --plugins $P --report txt:fmt.txt      # SpacingAroundColon ×4, SpacingAroundParens ×2,
                                                           # SpacingAroundOperators, SpacingAroundCurly, NoMultipleSpaces …
 detekt --input src --plugins $P --config fmt.yml --build-upon-default-config --auto-correct
@@ -295,7 +295,7 @@ repozytorium i zmniejszaj świadomie (naprawione wpisy usuwaj ponownym `--create
 
 ## 6. Łączenie z innymi programami i weryfikacja wyniku
 
-- **`ktlint`** (`/danaco/programy/bin/ktlint`, 1.8.0) – formatowanie i naprawa stylu (`-F`), uzupełnienie
+- **`ktlint`** (`/danaco-nexus/danaco-programs/bin/ktlint`, 1.8.0) – formatowanie i naprawa stylu (`-F`), uzupełnienie
   detekt (przepis 4.16); oba w jednym kroku `lefthook` dla plików `*.kt`/`*.kts`.
 - **`kotlinc`**, **`gradle`** – kompilacja i zadanie `detektMain` z pełnym classpath projektu.
 - **`pmd`** – analiza Javy w projektach mieszanych Java/Kotlin (PMD ma też podstawowe reguły Kotlina).

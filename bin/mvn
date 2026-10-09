@@ -1,8 +1,8 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Apache Maven 3.9.12 na JDK 21 (kod/maven/program, 2026-10-01). Repozytorium lokalne: MAVEN_OPTS z profile.d,
-# zapasowo /danaco/cache/maven - sesje bez pam_env/profile.d zakladalyby ~/.m2 w zamknietym ~.
-[ -x "${JAVA_HOME:-/brak}/bin/java" ] || JAVA_HOME=/danaco/programy/kod/java/jdk-21
+# zapasowo /danaco-nexus/danaco-cache/maven - sesje bez pam_env/profile.d zakladalyby ~/.m2 w zamknietym ~.
+[ -x "${JAVA_HOME:-/brak}/bin/java" ] || JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
 export JAVA_HOME
-export MAVEN_OPTS="${MAVEN_OPTS:--Dmaven.repo.local=/danaco/cache/maven}"
-exec /danaco/programy/kod/maven/program/bin/mvn "$@"
+export MAVEN_OPTS="${MAVEN_OPTS:--Dmaven.repo.local=/danaco-nexus/danaco-cache/maven}"
+exec /danaco-nexus/danaco-programs/kod/maven/program/bin/mvn "$@"

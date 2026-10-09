@@ -52,7 +52,7 @@ fizycznego).
 pbrt --help
 ```
 
-`/danaco/programy/bin/pbrt` woła `/danaco/programy/3d/pbrt-v4/program/pbrt`. **Nie przyjmuje flagi
+`/danaco-nexus/danaco-programs/bin/pbrt` woła `/danaco-nexus/danaco-programs/3d/pbrt-v4/program/pbrt`. **Nie przyjmuje flagi
 `--version`** (błąd „argument --version unknown") — wersję potwierdza pierwsza linia komunikatu przy
 starcie renderu (`pbrt version 4 (built ...)`). Praca całkowicie bez okna, CPU, bez modeli AI do
 pobrania (renderer sam nie potrzebuje żadnych wag — cała „wiedza" to opisane w scenie materiały i
@@ -135,7 +135,7 @@ tego transformacje i materiały „przeciekają" do kolejnych shape'ów).
 
 ## 5. Przepisy krok po kroku (przetestowane na tym serwerze)
 
-Pliki scen prób leżą w `proby/` tego skilla; renderuj z kopii w katalogu zadania (`$TMPDIR`), nie w `/danaco/programy`.
+Pliki scen prób leżą w `proby/` tego skilla; renderuj z kopii w katalogu zadania (`$TMPDIR`), nie w `/danaco-nexus/danaco-programs`.
 
 **1) Minimalna scena: kula metaliczna na macie, światło otoczenia + punktowe**
 Plik `scena1.pbrt` (treść — patrz sekcja 3, integrator `volpath`, sampler `halton` 16 spp, 160×120):
@@ -315,14 +315,14 @@ Wnioski:
 - Trudne światło (kaustyki przez szkło, małe źródła, wnętrza oświetlone przez okno) potrzebuje rzędu
   wielkości więcej próbek niż ta scena — tam zamiast podnosić spp rozważ integrator `bdpt` albo `mlt`.
 - **Odszumiacza nie ma na serwerze** (sprawdzone: brak `oidnDenoise` i podobnych w `PATH` i
-  `/danaco/programy/bin`; `imgtool denoise-optix` wymaga GPU NVIDIA) — jakość daje tylko spp. Jeśli liczy się
+  `/danaco-nexus/danaco-programs/bin`; `imgtool denoise-optix` wymaga GPU NVIDIA) — jakość daje tylko spp. Jeśli liczy się
   czas, a nie fizyczna dokładność, render w Blenderze/Cycles z wbudowanym OpenImageDenoise (skill `blender`).
 - „Świetliki” (pojedyncze bardzo jasne piksele) nie znikają szybko ze spp — usuwa je `pbrt-imgtool convert
   --despike` (sekcja 6a), a nie dwukrotne wydłużenie renderu.
 
 ## 6a. pbrt-imgtool – obróbka obrazów HDR po renderze
 
-`pbrt-imgtool` (polecenie w `PATH`, `/danaco/programy/bin`) to narzędzie `imgtool` z pbrt-v4 do obrazów
+`pbrt-imgtool` (polecenie w `PATH`, `/danaco-nexus/danaco-programs/bin`) to narzędzie `imgtool` z pbrt-v4 do obrazów
 z renderu, bez ponownego liczenia sceny. Polecenia: `convert`, `diff`, `average`, `info`, `bloom`,
 `falsecolor`, `assemble`, `cat`, `makesky`. Pomoc konkretnego polecenia: `pbrt-imgtool help convert`
 (`--version` nie istnieje, a `--help` po nazwie polecenia kończy się błędem).

@@ -1,6 +1,6 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco/programy tylko do odczytu (2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # cargo flamegraph: wykres plomieniowy programu Rust (perf; przy perf_event_paranoid>2 tylko przez sudo/--root).
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
-export PATH="$PATH:/danaco/programy/kod/rust/cargo/bin"
-exec /danaco/programy/kod/cargo-narzedzia/program/bin/cargo-flamegraph "$@"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
+export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
+exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia/program/bin/cargo-flamegraph "$@"

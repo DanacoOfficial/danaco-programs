@@ -44,7 +44,7 @@ Użyj `aubio`, gdy zlecenie brzmi:
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/aubio` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/aubio` |
 | wersja | 0.4.9 (apt aubio-tools) |
 | polecenia pakietu | `aubiocut`, `aubiomfcc`, `aubionotes`, `aubioonset`, `aubiopitch`, `aubioquiet`, `aubiotrack` |
 | wejście | WAV zawsze; inne formaty najpierw zamień na WAV |

@@ -7,7 +7,7 @@ ważny > 14 dni, czas < 2 s, HTML z tytułem i `lang`, HSTS i `nosniff`, prawdzi
 **Polecenie (sprawdzone 01.10.2026, sieć przez pośrednika serwera).**
 ```bash
 hurl --test --continue-on-error --error-format long --variable domena=github.com \
-  /danaco/programy/katalog/skille/hurl/examples/03-kontrola-witryny/witryna.hurl
+  /danaco-nexus/danaco-programs/katalog/skille/hurl/examples/03-kontrola-witryny/witryna.hurl
 ```
 **Wyniki.**
 | Domena | Wynik | Uwagi |

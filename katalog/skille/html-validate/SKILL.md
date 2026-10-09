@@ -75,11 +75,11 @@ Drugi program rodziny to `apca-kontrast`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/html-validate` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/html-validate` |
 | Wersja | 11.16.1 |
 | Opis w rejestrze | `danaco-id-1084`, dział `web` |
 | Rodzina | kontrola jakości stron web |
-| Pliki próbne paczki | `/danaco/programy/katalog/skille/html-validate/assets/` |
+| Pliki próbne paczki | `/danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/` |
 
 ### Gdzie działa
 
@@ -195,21 +195,21 @@ html-validate --version > /dev/null 2>&1 && echo validate-dziala
 ### 6.2. Plik poprawny przechodzi cicho
 
 ```bash przepis
-html-validate /danaco/programy/katalog/skille/html-validate/assets/dobra.html > /dev/null 2>&1 && echo poprawny
+html-validate /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/dobra.html > /dev/null 2>&1 && echo poprawny
 # oczekiwane: poprawny
 ```
 
 ### 6.3. Brak atrybutu alt i lang
 
 ```bash przepis
-html-validate /danaco/programy/katalog/skille/html-validate/assets/zla.html 2>&1 | awk '/wcag\/h37/ {a = 1} /element-required-attributes/ {b = 1} END {print (a && b) ? "oba-bledy" : "inaczej"}'
+html-validate /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/zla.html 2>&1 | awk '/wcag\/h37/ {a = 1} /element-required-attributes/ {b = 1} END {print (a && b) ? "oba-bledy" : "inaczej"}'
 # oczekiwane: oba-bledy
 ```
 
 ### 6.4. Błędy dają kod wyjścia 1
 
 ```bash przepis
-html-validate /danaco/programy/katalog/skille/html-validate/assets/zla.html > /dev/null 2>&1
+html-validate /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/zla.html > /dev/null 2>&1
 echo "kod: $?"
 # oczekiwane: kod: 1
 ```
@@ -217,21 +217,21 @@ echo "kod: $?"
 ### 6.5. Wynik w formacie JSON
 
 ```bash przepis
-html-validate --formatter=json /danaco/programy/katalog/skille/html-validate/assets/zla.html 2>&1 | awk '/ruleId/ {n++} END {print (n > 0) ? "json-z-regulami" : "brak"}'
+html-validate --formatter=json /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/zla.html 2>&1 | awk '/ruleId/ {n++} END {print (n > 0) ? "json-z-regulami" : "brak"}'
 # oczekiwane: json-z-regulami
 ```
 
 ### 6.6. Podgląd efektywnej konfiguracji
 
 ```bash przepis
-html-validate --print-config /danaco/programy/katalog/skille/html-validate/assets/dobra.html 2>&1 | awk '/"rules"/ {n++} END {print (n > 0) ? "konfiguracja-ma-reguly" : "brak"}'
+html-validate --print-config /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/dobra.html 2>&1 | awk '/"rules"/ {n++} END {print (n > 0) ? "konfiguracja-ma-reguly" : "brak"}'
 # oczekiwane: konfiguracja-ma-reguly
 ```
 
 ### 6.7. Wejście ze standardowego wejścia
 
 ```bash przepis
-cat /danaco/programy/katalog/skille/html-validate/assets/zla.html | html-validate --stdin 2>&1 | awk '/stdin/ {n++} END {print (n > 0) ? "stdin-zgloszony" : "brak"}'
+cat /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/zla.html | html-validate --stdin 2>&1 | awk '/stdin/ {n++} END {print (n > 0) ? "stdin-zgloszony" : "brak"}'
 # oczekiwane: stdin-zgloszony
 ```
 
@@ -239,7 +239,7 @@ cat /danaco/programy/katalog/skille/html-validate/assets/zla.html | html-validat
 
 ```bash przepis
 printf '%s\n' '{' '  "extends": ["html-validate:recommended"],' '  "rules": {"wcag/h37": "off"}' '}' > .htmlvalidate.json
-cp /danaco/programy/katalog/skille/html-validate/assets/zla.html zla.html
+cp /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/zla.html zla.html
 html-validate zla.html 2>&1 | awk '/wcag\/h37/ {a = 1} /lang/ {b = 1} END {print (!a && b) ? "regula-wylaczona-reszta-zostala" : "inaczej"}'
 # oczekiwane: regula-wylaczona-reszta-zostala
 ```
@@ -247,7 +247,7 @@ html-validate zla.html 2>&1 | awk '/wcag\/h37/ {a = 1} /lang/ {b = 1} END {print
 ### 6.9. Brak cudzysłowów w atrybutach
 
 ```bash przepis
-html-validate /danaco/programy/katalog/skille/html-validate/assets/styl.html 2>&1 | awk '/attr-quotes/ {n++} END {print (n > 0) ? "attr-quotes" : "brak"}'
+html-validate /danaco-nexus/danaco-programs/katalog/skille/html-validate/assets/styl.html 2>&1 | awk '/attr-quotes/ {n++} END {print (n > 0) ? "attr-quotes" : "brak"}'
 # oczekiwane: attr-quotes
 ```
 

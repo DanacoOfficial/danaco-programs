@@ -57,7 +57,7 @@ WWW, najpierw `dembrandt`, potem uporządkowane wyniki zapisz w `_brand.yml`.
 | Element | Wartość |
 |---|---|
 | polecenie | `python-brand-yml` |
-| ścieżka | `/danaco/programy/bin/python-brand-yml` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/python-brand-yml` |
 | biblioteka | `brand_yml` 0.2.0 |
 | dziedzina w rejestrze | grafika |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

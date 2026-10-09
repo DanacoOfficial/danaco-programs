@@ -62,8 +62,8 @@ jak i render Cycles. Rozbudowane zestawienie granic między programami:
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `python-bpy`, plik `/danaco/programy/bin/python-bpy` |
-| Interpreter, który polecenie woła | `/danaco/programy/3d/bpy/srodowisko/bin/python` |
+| Polecenie | `python-bpy`, plik `/danaco-nexus/danaco-programs/bin/python-bpy` |
+| Interpreter, który polecenie woła | `/danaco-nexus/danaco-programs/3d/bpy/srodowisko/bin/python` |
 | Wersja Pythona | 3.13.15 (`python-bpy --version`) |
 | Wersja Blendera | 5.2.1 LTS (`bpy.app.version_string`) |
 | Wersja MaterialX | 1.39.5 (`mx.getVersionString()`) |
@@ -93,7 +93,7 @@ HOME="$PWD/home" python-bpy skrypt.py
 
 Potwierdzone: przy takim wywołaniu `.config/blender/5.2/extensions/` powstaje w podanym
 katalogu `home/`, a nie w prawdziwym katalogu domowym. Wyniki pracy (obrazy, modele) zapisuj w
-katalogu projektu albo w `$TMPDIR`, nigdy w `~` ani w `/danaco/programy`.
+katalogu projektu albo w `$TMPDIR`, nigdy w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 4. Szybki start
 

@@ -111,7 +111,7 @@ timeout 10 xvfb-run -a dotnet bin/Debug/net*/AvApka.dll     # działa (124)
 |---|---|---|
 | `Package webkit2gtk-4.0 was not found` | serwer ma WebKitGTK 4.1 | `wails build -tags webkit2_41` |
 | `dx new` → `IO error: not a terminal` | kreator wymaga TTY | projekt ręcznie (sekcja 3.1) |
-| `permission denied` w `/danaco/cache/go-mod` lub `…/rust/cargo` | konto spoza grupy `programy-zapis` | `id`; awaryjnie prywatny `GOMODCACHE`/`CARGO_HOME` |
+| `permission denied` w `/danaco-nexus/danaco-cache/go-mod` lub `…/rust/cargo` | konto spoza grupy `programy-zapis` | `id`; awaryjnie prywatny `GOMODCACHE`/`CARGO_HOME` |
 | aplikacja kończy się od razu bez okna | brak ekranu | `xvfb-run -a` |
 | `libEGL warning: DRI3 error` | Xvfb bez GPU | ignoruj |
 | dysk zapełniony po budowie Dioxus | `target/` ~3 GB | `$TMPDIR`, `rm -r target` po pracy |

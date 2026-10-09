@@ -38,11 +38,11 @@ Powiązane programy: `blenderproc` (silnik), `deepbump` (mapa normalnych), `logo
 
 ## 2. Instalacja i ścieżki
 
-- Polecenie: `/danaco/programy/bin/mockup`. Zależności: `blenderproc` i `deepbump`.
-- Scena wizytówki: `/danaco/programy/zasoby/sceny-mockupow/sceny/wizytowka.py`.
-- Przykładowe wejścia: `/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka/` (`front.png`,
+- Polecenie: `/danaco-nexus/danaco-programs/bin/mockup`. Zależności: `blenderproc` i `deepbump`.
+- Scena wizytówki: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/wizytowka.py`.
+- Przykładowe wejścia: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka/` (`front.png`,
   `tyl.png`, `folia.png`, `normal.png`).
-- Tekstury blatu: `/danaco/programy/zasoby/3d/ambientcg` (CC0).
+- Tekstury blatu: `/danaco-nexus/danaco-programs/zasoby/3d/ambientcg` (CC0).
 - Programy Danaco działają na danaco-nexus. Z innych serwerów używaj narzędzia `uruchom` serwera MCP
   `danaco-programy`.
 
@@ -84,7 +84,7 @@ Wywołuj `mockup` z `env -u DISPLAY` (współdzielony ekran `:99` bywa zawieszon
    `--widok Standard --ekspozycja -2.5` w scenie wizytówki; papier ma wtedy około `#D0`–`#E0`.
    Pomiary: `references/kolor-i-ekspozycja.md`.
 4. **Literówka w `--blat` nie zgłasza błędu** — dostajesz płaski jasny blat. Nazwę sprawdź poleceniem
-   `ls /danaco/programy/zasoby/3d/ambientcg`.
+   `ls /danaco-nexus/danaco-programs/zasoby/3d/ambientcg`.
 5. **`--normal` bez `--folia` nie daje efektu.** Podawaj je razem.
 6. **Złota folia na białym papierze** ma mały kontrast; pokaż ją pod kątem `--kat 45`–`55`.
 
@@ -130,8 +130,8 @@ Pełny render z tłoczeniem i blatem drewnianym:
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga wejść z katalogu zasobów serwera, programu deepbump i tekstury blatu Wood049 z ambientcg
-P=/danaco/programy/zasoby/sceny-mockupow/przyklady/wizytowka
-ls /danaco/programy/zasoby/3d/ambientcg | grep -i wood
+P=/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka
+ls /danaco-nexus/danaco-programs/zasoby/3d/ambientcg | grep -i wood
 env -u DISPLAY nice -n 19 mockup wizytowka --front $P/front.png --tyl $P/tyl.png --folia $P/folia.png \
   --normal $P/normal.png --kolor-folii "#C9A227" --blat Wood049 -o pelny.png
 ```

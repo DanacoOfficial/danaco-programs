@@ -54,7 +54,7 @@ zainstalowanymi, przeznaczona do skopiowania per projekt klienta.
 > './ddl_recovery.log' (Errcode: 13 "Permission denied")` (w dzienniku jądra:
 > `apparmor="DENIED" operation="mknod" profile="mariadbd"`), a w `/dev/shm` — brakiem blokad
 > plików (`operation="file_lock"`). Nie obchodź profilu; do decyzji właściciela (wpis w
-> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco/programy`). Do tego czasu:
+> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco-nexus/danaco-programs`). Do tego czasu:
 > klient `mariadb`/`mariadb-dump` działa wobec istniejących serwerów, a do prób SQL bez MariaDB
 > użyj `sqlite3` lub PostgreSQL (skill `postgresql` — `initdb` w katalogu konta działa).
 
@@ -66,8 +66,8 @@ nowoczesnego stosu (Angular + Symfony) przy zachowaniu pełnej zgodności danych
 nie fork zewnętrzny ani projekt pochodny.
 
 
-Katalog wydania wzorcowego: `/danaco/programy/aplikacje/suitecrm/program/` — **tylko do odczytu**,
-`vendor/` już zainstalowany, bez potrzeby `composer install`. Brak polecenia w `/danaco/programy/bin`. Silnik: Symfony **6.4.33** (env: prod),
+Katalog wydania wzorcowego: `/danaco-nexus/danaco-programs/aplikacje/suitecrm/program/` — **tylko do odczytu**,
+`vendor/` już zainstalowany, bez potrzeby `composer install`. Brak polecenia w `/danaco-nexus/danaco-programs/bin`. Silnik: Symfony **6.4.33** (env: prod),
 PHP **8.5.4** systemowy. Jak w `leantime`/`shopware` (inne skille tej partii): próba
 uruchomienia `bin/console` bezpośrednio z oryginalnego katalogu kończy się błędem `Unable to
 write in the "cache" directory` — **zawsze pracuj na kopii** (przepis 1).
@@ -103,7 +103,7 @@ Katalog prób na serwerze testowym ns341156: `~/tmp/skille-proby/suitecrm/` (ma�
 ### Przepis 1 — kopia wydania (wymagana, oryginał tylko do odczytu)
 
 ```bash
-time cp -a /danaco/programy/aplikacje/suitecrm/program projekt
+time cp -a /danaco-nexus/danaco-programs/aplikacje/suitecrm/program projekt
 ```
 **Wynik potwierdzony testem:** **1,7 s**, kopia **471 MB** — największa spośród czterech wydań
 wzorcowych PHP tej partii (`leantime` 285 MB, `shopware` 350 MB, `suitecrm` 471 MB) — sprzątaj
@@ -112,7 +112,7 @@ szczególnie starannie po zakończeniu zadania.
 ### Przepis 2 — próba bezpośrednio z oryginału: ten sam błąd zapisu co w innych wydaniach PHP
 
 ```bash
-php /danaco/programy/aplikacje/suitecrm/program/bin/console --version
+php /danaco-nexus/danaco-programs/aplikacje/suitecrm/program/bin/console --version
 ```
 **Wynik potwierdzony testem:** `Unable to write in the "cache" directory (.../program/cache/
 prod).` — identyczna przyczyna i identyczna naprawa (kopia do katalogu zapisywalnego) jak w

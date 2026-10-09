@@ -1,4 +1,4 @@
 #!/bin/sh
 # Repomix 1.18: pakuje repozytorium do jednego pliku XML/Markdown dla modelu jezykowego.
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-exec /danaco/programy/kod/node/bin/repomix "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/node/bin/repomix "$@"

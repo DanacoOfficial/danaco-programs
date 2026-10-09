@@ -67,7 +67,7 @@ Nie trzeba dopisywać bloku `if __name__ == "__main__":`; polecenie samo znajduj
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/typer` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/typer` |
 | Środowisko | `python-wiedza` |
 | Wersja | 0.27.2 (`typer --version`) |
 | Wzorce w paczce | `assets/raport.py`, `assets/aplikacja.py` |

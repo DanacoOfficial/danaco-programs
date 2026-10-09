@@ -74,7 +74,7 @@ gus-regon --help
 nbp-kursy --help
 ```
 
-Wszystkie trzy w `PATH` przez `/danaco/programy/bin/<nazwa>` (skrypty Python autorskie, napisane na
+Wszystkie trzy w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>` (skrypty Python autorskie, napisane na
 serwerze, korzystające z bibliotek w środowisku `python-api-pl`). **Sieć wymagana** — to jedyna
 paczka w tej partii komunikująca się z prawdziwymi, zewnętrznymi serwerami przez HTTP(S); w
 środowisku produkcyjnym agenta Nexusa ruch idzie przez pośrednika `127.0.0.1:3128` na portach 80/443

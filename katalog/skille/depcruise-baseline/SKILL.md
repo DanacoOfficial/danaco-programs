@@ -69,11 +69,11 @@ Pozostałe polecenia pakietu to `depcruise` i `depcruise-fmt`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/depcruise-baseline` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/depcruise-baseline` |
 | Wersja | dependency-cruiser 18.3.1 |
 | Plik wynikowy | `.dependency-cruiser-known-violations.json` w bieżącym katalogu |
 | Opis w rejestrze | `danaco-id-0685`, dział `kod` |
-| Projekt próbny pakietu | `/danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny` |
+| Projekt próbny pakietu | `/danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny` |
 
 ### Gdzie działa
 
@@ -171,7 +171,7 @@ depcruise-baseline --version > /dev/null 2>&1 && echo baseline-dziala
 ### 6.2. Alias zapisuje plik linii bazowej
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise-baseline src --config .dependency-cruiser.cjs) > /dev/null 2>&1
 test -f proj/.dependency-cruiser-known-violations.json && echo plik-zapisany
 # oczekiwane: plik-zapisany
@@ -180,7 +180,7 @@ test -f proj/.dependency-cruiser-known-violations.json && echo plik-zapisany
 ### 6.3. Linia bazowa z wariantem output-type zawiera naruszenie
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > baza.json
 awk '/ui-nie-do-danych/ {print "baza-z-naruszeniem"; exit}' baza.json
 # oczekiwane: baza-z-naruszeniem
@@ -189,7 +189,7 @@ awk '/ui-nie-do-danych/ {print "baza-z-naruszeniem"; exit}' baza.json
 ### 6.4. Bez linii bazowej błędy są zgłaszane
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs) > /dev/null 2>&1
 echo "kod: $?"
 # oczekiwane: kod: 2
@@ -198,7 +198,7 @@ echo "kod: $?"
 ### 6.5. Znane naruszenia są pomijane
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > proj/.dependency-cruiser-known-violations.json
 (cd proj && depcruise src --config .dependency-cruiser.cjs --ignore-known) > /dev/null 2>&1
 echo "kod: $?"
@@ -208,7 +208,7 @@ echo "kod: $?"
 ### 6.6. Bez ignore-known znane naruszenia nadal są zgłaszane
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > proj/.dependency-cruiser-known-violations.json
 (cd proj && depcruise src --config .dependency-cruiser.cjs) > /dev/null 2>&1
 echo "kod: $?"
@@ -218,7 +218,7 @@ echo "kod: $?"
 ### 6.7. Nowe naruszenie przebija linię bazową
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > proj/.dependency-cruiser-known-violations.json
 printf '%s\n' 'import { zapiszFakture } from "../dane/repo.js";' 'export const nowy = zapiszFakture;' > proj/src/ui/nowy.js
 (cd proj && depcruise src --config .dependency-cruiser.cjs --ignore-known) > /dev/null 2>&1
@@ -229,7 +229,7 @@ echo "kod: $?"
 ### 6.8. Plik linii bazowej nie jest pusty
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/depcruise-baseline/assets/projekt-probny proj
+cp -r /danaco-nexus/danaco-programs/katalog/skille/depcruise-baseline/assets/projekt-probny proj
 (cd proj && depcruise src --config .dependency-cruiser.cjs --output-type baseline) 2>/dev/null > proj/.dependency-cruiser-known-violations.json
 test -s proj/.dependency-cruiser-known-violations.json && echo plik-niepusty
 # oczekiwane: plik-niepusty

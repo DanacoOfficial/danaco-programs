@@ -46,7 +46,7 @@ za nieczytelny.
 
 | Element | Wartość |
 |---|---|
-| polecenia | `/danaco/programy/bin/unar`, `/danaco/programy/bin/lsar` |
+| polecenia | `/danaco-nexus/danaco-programs/bin/unar`, `/danaco-nexus/danaco-programs/bin/lsar` |
 | wersja | 1.10.8 (silnik XADMaster, wspólny dla `unar` i `lsar`) |
 | test działania | `unar --version >/dev/null 2>&1` |
 | praca | bez okna, bez sieci, jednowątkowo |

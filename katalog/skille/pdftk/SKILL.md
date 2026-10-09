@@ -7,7 +7,7 @@ description: "pdftk-java 3.3.3 – operacje na gotowych PDF: składanie stron z 
 
 ## 1. Kiedy pdftk, a kiedy inne narzędzie
 
-`pdftk` (port Java, JDK 21 z `/danaco/programy/kod/java`; start ok. 0,2 s) operuje na stronach i
+`pdftk` (port Java, JDK 21 z `/danaco-nexus/danaco-programs/kod/java`; start ok. 0,2 s) operuje na stronach i
 strukturze PDF. Jego mocne strony na tle innych narzędzi serwera:
 
 | Zadanie | Najlepszy wybór | Uwagi |

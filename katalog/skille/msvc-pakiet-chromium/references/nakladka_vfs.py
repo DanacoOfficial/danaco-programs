@@ -3,8 +3,8 @@ Każdy plik nagłówków i bibliotek dostaje wpis; clang (-ivfsoverlay) i lld-li
 <SpecStrings.h> przy pliku specstrings.h i kernel32.lib przy kernel32.Lib."""
 import json, os, sys
 SV = "10.0.28000.0"
-S = "/danaco/programy/kod/msvc/rozpakowane/sdk-10.0.28000.2270/Program Files/Windows Kits/10"
-M = "/danaco/programy/kod/msvc/rozpakowane/vs18/VC/Tools/MSVC/14.51.36231"
+S = "/danaco-nexus/danaco-programs/kod/msvc/rozpakowane/sdk-10.0.28000.2270/Program Files/Windows Kits/10"
+M = "/danaco-nexus/danaco-programs/kod/msvc/rozpakowane/vs18/VC/Tools/MSVC/14.51.36231"
 katalogi = [f"{S}/Include/{SV}/{k}" for k in ("ucrt", "um", "shared", "winrt")] + \
            [f"{S}/Lib/{SV}/{k}/x64" for k in ("ucrt", "um")] + [f"{M}/include", f"{M}/lib/x64"]
 def drzewo(d):

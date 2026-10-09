@@ -43,14 +43,14 @@ plus czas zadania.
 
 ## Środowisko na serwerze danaco-nexus
 
-- Polecenie `florence2` to `/danaco/programy/bin/florence2`. Nakładka ustawia
+- Polecenie `florence2` to `/danaco-nexus/danaco-programs/bin/florence2`. Nakładka ustawia
   `HF_HUB_OFFLINE=1`, `TRANSFORMERS_VERBOSITY=error`, `PYTHONWARNINGS=ignore` i uruchamia
-  `/danaco/programy/obraz/python-obrazy/srodowisko/bin/python
-  /danaco/programy/obraz/florence2/program/florence2.py`.
+  `/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python
+  /danaco-nexus/danaco-programs/obraz/florence2/program/florence2.py`.
 - Wersje: transformers 5.17.0, torch 2.14.0+cpu (środowisko `python-obrazy`). Architektura
   `Florence2ForConditionalGeneration` jest natywna w transformers, więc nie potrzeba
   `trust_remote_code`. Program nie ma opcji `--version`.
-- Model: `/danaco/programy/modele/obraz/florence-2-large-hf/` (1,5 GB, plik `model.safetensors`,
+- Model: `/danaco-nexus/danaco-programs/modele/obraz/florence-2-large-hf/` (1,5 GB, plik `model.safetensors`,
   tylko do odczytu). Zmienna `FLORENCE2_MODEL` wskazuje inny katalog modelu, na przykład wariant
   base, gdyby kiedyś trafił na dysk.
 - Wątki: opcja `--watki N` albo zmienna `FLORENCE2_WATKI` (domyślnie 8).

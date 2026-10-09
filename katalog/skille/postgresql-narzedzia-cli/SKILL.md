@@ -54,7 +54,7 @@ dokumentujący sygnaturę i przeznaczenie, czytelny bez dodatkowej dokumentacji 
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `pgcli` | `/danaco/programy/bin/pgcli` | 4.4.0 |
+| `pgcli` | `/danaco-nexus/danaco-programs/bin/pgcli` | 4.4.0 |
 | `pg_prove` | `/usr/bin/pg_prove` | 3.37 |
 
 Oba łączą się do **dowolnego** serwera PostgreSQL osiągalnego z serwera (host/port/gniazdo unix) —
@@ -81,7 +81,7 @@ autorem robiącym to samo równolegle.
 `pgtap.control`/`pgtap.so`) — `CREATE EXTENSION pgtap;` zawiedzie. Obejście potwierdzone testem:
 załaduj surowy plik SQL bezpośrednio do docelowej bazy, **raz**, zaraz po jej utworzeniu:
 ```bash
-psql -h "$SOCK" -p 5599 -U demo -d TWOJA_BAZA -f /danaco/programy/kod/pgtap/program/sql/pgtap.sql
+psql -h "$SOCK" -p 5599 -U demo -d TWOJA_BAZA -f /danaco-nexus/danaco-programs/kod/pgtap/program/sql/pgtap.sql
 ```
 To definiuje wszystkie funkcje pgTAP (`plan`, `ok`, `is`, `has_table`, `throws_ok`, `results_eq`...)
 bezpośrednio w schemacie `public` docelowej bazy — działa identycznie jak prawdziwe rozszerzenie z

@@ -44,7 +44,7 @@ pwsh --version
 # PowerShell 7.6.6
 ```
 
-Polecenie `pwsh` jest w `PATH` przez `/danaco/programy/bin/pwsh`. Agent Nexusa uruchamia go przez
+Polecenie `pwsh` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/pwsh`. Agent Nexusa uruchamia go przez
 `run_program` w piaskownicy zadania — katalog roboczy zadania jest miejscem na skrypty `.ps1` i pliki
 danych. Sieć przez pośrednika `127.0.0.1:3128` na portach 80/443 ma znaczenie dla cmdletów sieciowych
 (`Invoke-RestMethod`/`Invoke-WebRequest`) — ustaw zmienne `http_proxy`/`https_proxy` w środowisku
@@ -236,7 +236,7 @@ $skrypt = { Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
   Select-Object DeviceID, @{n="WolneGB";e={[math]::Round($_.FreeSpace/1GB,1)}}, @{n="RazemGB";e={[math]::Round($_.Size/1GB,1)}} |
   ConvertTo-Json -Compress }
 $enc  = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($skrypt.ToString()))
-$json = ssh -i /danaco/uzytkownik/admin/.ssh/serwery_ed25519 -p 12222 -o LogLevel=ERROR danaco@127.0.0.1 "powershell -NoProfile -EncodedCommand $enc" 2>$null
+$json = ssh -i /danaco-nexus/danaco-user/admin/.ssh/serwery_ed25519 -p 12222 -o LogLevel=ERROR danaco@127.0.0.1 "powershell -NoProfile -EncodedCommand $enc" 2>$null
 $dyski = $json | ConvertFrom-Json
 $dyski | Format-Table -AutoSize           # C:  36,600  62,900
 "Wolne łącznie: {0} GB" -f ($dyski | Measure-Object WolneGB -Sum).Sum     # Wolne łącznie: 36,6 GB
@@ -250,7 +250,7 @@ Liczby po stronie Linuksa formatowane są w kulturze `pl-PL` (36,6).
 
 ```bash
 pwsh -NoProfile -c 'Install-PSResource -Name Pester -Version 5.7.1 -Scope CurrentUser -TrustRepository -Quiet'   # 1,5 s
-# ModuleBase: /danaco/cache/konta/admin/local/share/powershell/Modules/Pester/5.7.1   (~/.local → pamięć konta)
+# ModuleBase: /danaco-nexus/danaco-cache/konta/admin/local/share/powershell/Modules/Pester/5.7.1   (~/.local → pamięć konta)
 ```
 ```powershell
 # Kwoty.psm1

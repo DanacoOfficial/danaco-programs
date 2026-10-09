@@ -6,7 +6,7 @@
 # Tylko JEDNOKOLOROWE kształty; logo wielobarwne – osobno każda barwa (maska koloru → ten skrypt).
 set -uo pipefail
 IN=${1:?wejście}; OUT=${2:?wyjście.svg}; PR=${3:-50}; KOL=${4:-#000000}; TS=${5:-4}
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/wekt.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/wekt.XXXX")
 # 1) do skali szarości na białym tle, powiększenie małych wejść (potrace lubi ≥ 1000 px)
 w=$(magick identify -format '%w' "$IN"); sk=100; [ "$w" -lt 1000 ] && sk=$(( (1000*100 + w - 1)/w ))
 magick "$IN" -background white -alpha remove -colorspace Gray -resize "${sk}%" -threshold "${PR}%" "$T/b.pbm"

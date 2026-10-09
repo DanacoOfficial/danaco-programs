@@ -1,9 +1,9 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # adb (Android SDK platform-tools): klucze i stan trzyma w $HOME/.android i nie zna innej zmiennej
 # (ANDROID_USER_HOME/ANDROID_SDK_HOME ignoruje). Dom konta jest zamkniety do zapisu (29.09.2026),
-# wiec HOME tylko dla adb wskazuje katalog konta w /danaco/cache. (weryfikacja 2026-10-01)
+# wiec HOME tylko dla adb wskazuje katalog konta w /danaco-nexus/danaco-cache/konta. (weryfikacja 2026-10-01)
 K="$DANACO_KONTO"
 D="${ANDROID_USER_HOME:-$K/android}/adb-dom"
 mkdir -p "$D" 2>/dev/null || D="${TMPDIR:-/tmp}/adb-dom-$(id -u)" && mkdir -p "$D"
-HOME="$D" exec /danaco/programy/kod/android/sdk/platform-tools/adb "$@"
+HOME="$D" exec /danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb "$@"

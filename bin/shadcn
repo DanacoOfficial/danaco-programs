@@ -1,8 +1,8 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco/cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"  # pamiec npm poza zamknietym domem (2026-10-01)
 # shadcn CLI 4: komponenty i rejestry shadcn/ui (add, view, search, build, mcp).
-# Node z /danaco/programy/kod/node; jego bin w PATH (polecenie uruchamia npm/pnpm/npx w projekcie).
-N=/danaco/programy/kod/node
-PATH="/danaco/programy/bin:$N/bin:$PATH"; export PATH
+# Node z /danaco-nexus/danaco-programs/kod/node; jego bin w PATH (polecenie uruchamia npm/pnpm/npx w projekcie).
+N=/danaco-nexus/danaco-programs/kod/node
+PATH="/danaco-nexus/danaco-programs/bin:$N/bin:$PATH"; export PATH
 exec "$N/bin/node" "$N/lib/node_modules/shadcn/dist/index.js" "$@"

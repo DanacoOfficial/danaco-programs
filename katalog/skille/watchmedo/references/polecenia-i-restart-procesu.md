@@ -72,7 +72,7 @@ watchmedo tricks-generate-yaml --help
 
 - Polecenie `watchmedo` pochodzi z pakietu `watchdog` w środowisku wideo i `manim` (zależność `manim`), a nie jest celowo zainstalowanym narzędziem.
 - Może zniknąć przy przebudowie tego środowiska.
-- Ścieżka programu: `/danaco/programy/wideo/manim/srodowisko/bin/watchmedo`.
+- Ścieżka programu: `/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/watchmedo`.
 
 ## Typowe błędy
 

@@ -138,8 +138,8 @@ Pułapki:
   zawsze sprawdź `grep` nazw funkcji.
 - Generator próbuje `flutter pub add flutter_rust_bridge` i na wspólnej instalacji Fluttera dostaje
   odmowę — loguje „Fail to auto_upgrade, but continue to run”; zależności Dart i Rust dopisz ręcznie.
-- Generator wymaga `cargo-expand` — od 02.10.2026 jest w katalogu (`/danaco/programy/bin/cargo-expand`);
-  wcześniej próbował `cargo install` do zamkniętego `/danaco/programy/kod/rust/cargo/bin` i padał
+- Generator wymaga `cargo-expand` — od 02.10.2026 jest w katalogu (`/danaco-nexus/danaco-programs/bin/cargo-expand`);
+  wcześniej próbował `cargo install` do zamkniętego `/danaco-nexus/danaco-programs/kod/rust/cargo/bin` i padał
   z „Permission denied”.
 
 Szczegółowy log pierwszych prób: `references/frb-wynik.md`.

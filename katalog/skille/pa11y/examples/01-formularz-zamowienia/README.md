@@ -7,7 +7,7 @@ link „kliknij tutaj”, tabela bez nagłówków. Zrobić audyt, raport dla kli
 
 **Polecenia (sprawdzone 02.10.2026; pa11y 10.0.0, axe 4.13, Playwright 1.63).**
 ```bash
-P=/danaco/programy/katalog/skille/pa11y; E=$P/examples/01-formularz-zamowienia
+P=/danaco-nexus/danaco-programs/katalog/skille/pa11y; E=$P/examples/01-formularz-zamowienia
 python3 -m http.server 19040 --bind 127.0.0.1 --directory $E >/dev/null 2>&1 & SRV=$!
 $P/scripts/audyt-a11y.sh http://127.0.0.1:19040/przed/index.html http://127.0.0.1:19040/po/index.html
 node $P/scripts/test-klawiatury.mjs http://127.0.0.1:19040/przed/index.html

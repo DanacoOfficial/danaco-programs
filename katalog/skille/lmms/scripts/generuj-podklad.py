@@ -8,7 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 KATALOG_DANYCH = os.environ.get(
-    "LMMS_DANE", "/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms")
+    "LMMS_DANE", "/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/share/lmms")
 TAKT = 192
 CWIERCNUTA = TAKT // 4
 KLAWISZ_A4 = 57

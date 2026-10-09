@@ -7,7 +7,7 @@ description: Jedenaście bibliotek JavaScript do grafiki i koloru zainstalowanyc
 
 ## 1. Co to jest
 
-Współdzielony `node_modules` (`/danaco/programy/grafika/mermaid/program/node_modules`) z
+Współdzielony `node_modules` (`/danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules`) z
 bibliotekami używanymi we **własnym skrypcie Node** (systemowy `node` v26). Wersje sprawdzone
 01.10.2026:
 
@@ -34,7 +34,7 @@ bibliotekami używanymi we **własnym skrypcie Node** (systemowy `node` v26). We
 
 ```bash
 K=$TMPDIR/grafika; mkdir -p $K && cd $K
-ln -sfn /danaco/programy/grafika/mermaid/program/node_modules node_modules
+ln -sfn /danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules node_modules
 node skrypt.mjs
 ```
 Importy ESM rozwiązują się względem **położenia pliku skryptu**, nie `cwd` — skrypt musi leżeć w

@@ -28,9 +28,9 @@ wsadowo z workflow JSON albo `sd-cpp`; pętla po setkach plików → `magick`/`v
 ## 2. Klient diagnostyczny — `references/mcp_stdio.py` (sprawdzony)
 
 ```bash
-K=/danaco/programy/katalog/skille/serwery-mcp-tworcze/references/mcp_stdio.py
-env -u DISPLAY python3 $K /danaco/programy/bin/inkscape-mcp lista          # nazwy narzędzi + parametry
-env -u DISPLAY python3 $K /danaco/programy/bin/inkscape-mcp wywolaj \
+K=/danaco-nexus/danaco-programs/katalog/skille/serwery-mcp-tworcze/references/mcp_stdio.py
+env -u DISPLAY python3 $K /danaco-nexus/danaco-programs/bin/inkscape-mcp lista          # nazwy narzędzi + parametry
+env -u DISPLAY python3 $K /danaco-nexus/danaco-programs/bin/inkscape-mcp wywolaj \
   inkscape_validation '{"operation":"check_viewbox","input_path":"/abs/sciezka/plik.svg"}'
 ```
 Kilka par `NARZĘDZIE JSON` w jednym wywołaniu = jedna sesja (ważne dla kanwy Excalidraw). Logi
@@ -45,12 +45,12 @@ zapisującej sprawdź plik (`test -s`, `magick identify`).
 
 ## 3. inkscape-mcp — co działa, a czego unikać
 
-`/danaco/programy/bin/inkscape-mcp` (pakiet 2.7.0, raportuje wersję Inkscape 3.4.7 w `serverInfo`;
+`/danaco-nexus/danaco-programs/bin/inkscape-mcp` (pakiet 2.7.0, raportuje wersję Inkscape 3.4.7 w `serverInfo`;
 systemowy Inkscape to 1.4.3). `--help` działa (argparse), tryby `--mode stdio|http|dual`.
 
 **DISPLAY:** z odziedziczonym `DISPLAY=:99` operacje wołające Inkscape kończyły się po 30 s:
 `"Bitmap tracing failed: Command timed out after 30 seconds"`; bez `DISPLAY` — 1,6 s. Naprawione
-02.10.2026 w nakładce `/danaco/programy/bin/inkscape-mcp` (`unset DISPLAY`, kopia
+02.10.2026 w nakładce `/danaco-nexus/danaco-programs/bin/inkscape-mcp` (`unset DISPLAY`, kopia
 `kopie-nakladek/inkscape-mcp.przed`); sprawdzone: `export_preview` 1,6 s mimo `DISPLAY` w środowisku.
 
 | Operacja | Wynik (sprawdzone 01–02.10.2026) |
@@ -82,7 +82,7 @@ Backend kanwy startuje **sam przy pierwszym połączeniu** i przeżywa zamknięc
 Przepis (sprawdzony: 3 elementy, eksport, render, 0,4 s + render 1 s):
 ```bash
 export PORT=12140 HOST=127.0.0.1 EXPRESS_SERVER_URL=http://127.0.0.1:12140
-env -u DISPLAY python3 $K /danaco/programy/bin/excalidraw-mcp wywolaj \
+env -u DISPLAY python3 $K /danaco-nexus/danaco-programs/bin/excalidraw-mcp wywolaj \
   clear_canvas '{}' \
   batch_create_elements '{"elements":[
      {"id":"a","type":"rectangle","x":0,"y":0,"width":200,"height":80,"backgroundColor":"#a5d8ff","text":"Zamówienie"},
@@ -108,7 +108,7 @@ excalidraw-canvas stop        # albo kill PID z: ss -ltnp | /usr/bin/grep :12140
 ### Uruchamianie
 
 ```
-/danaco/programy/bin/krita-mcp                          # serwer MCP, stdio
+/danaco-nexus/danaco-programs/bin/krita-mcp                          # serwer MCP, stdio
 krita-mcp-krita &                                        # towarzysz: Krita + wtyczka MCP (osobno)
 ```
 
@@ -154,7 +154,7 @@ wywołań wystarcza.
   `krita_health`, a nie stałym `sleep`. Port jest jeden na serwer: dwie Krity z wtyczką naraz się
   wykluczą — przed startem sprawdź `ss -ltnp | grep :5678`.
 - **Wyniki (`krita_save`, `krita_get_canvas`) trafiają do `$KRITA_MCP_OUTPUT`**, a gdy nie jest ustawiona —
-  do `$XDG_DATA_HOME/krita-mcp-output` (u kont Danaco `~/.local/share` → `/danaco/cache/konta/<konto>`).
+  do `$XDG_DATA_HOME/krita-mcp-output` (u kont Danaco `~/.local/share` → `/danaco-nexus/danaco-cache/konta/<konto>`).
   Starsza wersja pisała do `~/krita-mcp-output`, co przy zamkniętym `~` kończyło się błędem zapisu.
   W zadaniu ustaw `KRITA_MCP_OUTPUT=$PWD/wyniki` przed `krita-mcp-krita`, żeby pliki trafiły do katalogu
   projektu.
@@ -167,7 +167,7 @@ wywołań wystarcza.
 ### Uruchamianie
 
 ```
-COMFYUI_URL=http://127.0.0.1:8188 /danaco/programy/bin/comfyui-mcp   # domyślny adres, zmienny przez env
+COMFYUI_URL=http://127.0.0.1:8188 /danaco-nexus/danaco-programs/bin/comfyui-mcp   # domyślny adres, zmienny przez env
 ```
 
 ### Przepisy przetestowane
@@ -225,7 +225,7 @@ przed pierwszym `tools/call`; port z zakresu przydzielonego zadaniu i `COMFYUI_U
 ### Uruchamianie
 
 ```
-FIGMA_API_KEY=token /danaco/programy/bin/figma-mcp --stdio
+FIGMA_API_KEY=token /danaco-nexus/danaco-programs/bin/figma-mcp --stdio
 ```
 Skrypt uruchomieniowy szuka klucza w `FIGMA_API_KEY`, a bez niego w `/etc/danaco/klucze/figma` (prawa
 640); bez żadnego z dwóch **przerywa działanie od razu**, nie startuje serwera MCP w ogóle.
@@ -234,7 +234,7 @@ Skrypt uruchomieniowy szuka klucza w `FIGMA_API_KEY`, a bez niego w `/etc/danaco
 
 **1. Brak klucza — czytelne odrzucenie, potwierdzone.**
 ```bash
-env -u FIGMA_API_KEY /danaco/programy/bin/figma-mcp </dev/null
+env -u FIGMA_API_KEY /danaco-nexus/danaco-programs/bin/figma-mcp </dev/null
 ```
 Wynik (kod wyjścia `1`): `Brak klucza Figma: ustaw FIGMA_API_KEY albo zapisz token w
 /etc/danaco/klucze/figma (prawa 640). Token: Figma > Settings > Security > Personal access tokens.` —
@@ -244,8 +244,8 @@ możliwym do przetestowania bez podania prawdziwego tokenu klienta.
 
 **2. Przegląd opcji bazowego narzędzia (`figma-developer-mcp --help`), z pominięciem wrappera.**
 ```bash
-timeout 8 /danaco/programy/kod/node/bin/node \
-  /danaco/programy/web/figma-mcp/program/node_modules/figma-developer-mcp/dist/bin.js --help
+timeout 8 /danaco-nexus/danaco-programs/kod/node/bin/node \
+  /danaco-nexus/danaco-programs/web/figma-mcp/program/node_modules/figma-developer-mcp/dist/bin.js --help
 ```
 Wynik: pełna lista opcji **bez potrzeby klucza** (samo `--help` nie waliduje klucza) — `--figma-api-key`,
 `--figma-oauth-token` (token OAuth jako alternatywa dla PAT), `--format {tree,yaml,json}` (domyślnie
@@ -265,8 +265,8 @@ wykonano — brak klucza”**.
   ustawiaj porty z zakresu zadania, po pracy zatrzymaj po PID i sprawdź `ss -ltnp`.
 - `--help` sonduj z `timeout 10 … </dev/null` (krita-mcp zamiast pomocy startuje serwer).
 - Klucze (Figma) — tylko ze zmiennej/pliku, nigdy na ekran; agent ich nie odczytuje.
-- Konfiguracja w kliencie (Claude Code): `claude mcp add inkscape -- /danaco/programy/bin/inkscape-mcp`;
-  w JSON `mcpServers`: `{"command": "/danaco/programy/bin/excalidraw-mcp", "env": {"PORT": "…",
+- Konfiguracja w kliencie (Claude Code): `claude mcp add inkscape -- /danaco-nexus/danaco-programs/bin/inkscape-mcp`;
+  w JSON `mcpServers`: `{"command": "/danaco-nexus/danaco-programs/bin/excalidraw-mcp", "env": {"PORT": "…",
   "EXPRESS_SERVER_URL": "http://127.0.0.1:…"}}`; `comfyui-mcp` z `COMFYUI_URL`, `figma-mcp` z
   `FIGMA_API_KEY` z pliku `/etc/danaco/klucze/figma`.
 

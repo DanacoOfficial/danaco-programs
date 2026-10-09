@@ -64,7 +64,7 @@ wydaniami.
 ## Wzorzec skryptu
 
 ```bash
-MODEL=/danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
+MODEL=/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
 timeout 280 nice -n 19 llama-cli -m "$MODEL" -p "$PROMPT" -n 80 -st -t 8 --simple-io > odpowiedz.txt 2>/dev/null
 kod=$?
 if [ "$kod" -ne 0 ] || [ ! -s odpowiedz.txt ]; then
@@ -135,7 +135,7 @@ Reguła praktyczna: jeśli skrypt wywoła model więcej niż kilka razy, zamień
 |---|---|
 | program wisi i wypisuje `>` | dodaj `-st` albo `-no-cnv` i `timeout` |
 | plik wynikowy pusty, kod 0 | sprawdź wyjście błędów (zapisz je do pliku), potwierdź ścieżkę modelu |
-| plik modelu nie istnieje | sprawdź katalog `/danaco/programy/modele/tekst/`; nazwy plików potwierdza ich lista, nie pamięć |
+| plik modelu nie istnieje | sprawdź katalog `/danaco-nexus/danaco-programs/modele/tekst/`; nazwy plików potwierdza ich lista, nie pamięć |
 | odpowiedź urwana w pół zdania | zwiększ `-n` |
 | polecenie zabite przez `timeout` | zmniejsz `-n`, użyj szybszego modelu albo zwiększ limit |
 | brak pamięci | zamknij inne ciężkie procesy, wybierz mniejszy model, zmniejsz `-c` |

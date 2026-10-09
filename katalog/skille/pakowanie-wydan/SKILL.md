@@ -61,8 +61,8 @@ rpm --version
 osslsigncode --version
 # osslsigncode 2.13, using OpenSSL 3.5.4/3.5.5
 ```
-Potwierdzone ścieżki: `nfpm` → `/danaco/programy/bin/nfpm`, `rpm` → `/danaco/programy/bin/rpm`,
-`osslsigncode` → `/danaco/programy/bin/osslsigncode`. Towarzyszące narzędzia użyte w przepisach:
+Potwierdzone ścieżki: `nfpm` → `/danaco-nexus/danaco-programs/bin/nfpm`, `rpm` → `/danaco-nexus/danaco-programs/bin/rpm`,
+`osslsigncode` → `/danaco-nexus/danaco-programs/bin/osslsigncode`. Towarzyszące narzędzia użyte w przepisach:
 `dpkg-deb`/`dpkg` (`/usr/bin/`, do inspekcji `.deb` — nfpm sam NIE weryfikuje swojego wyjścia,
 warto sprawdzić niezależnym narzędziem), `openssl` (`/usr/bin/openssl`, generowanie certyfikatu
 testowego), `gpg` (`/usr/bin/gpg`, klucz do podpisywania RPM).
@@ -79,7 +79,7 @@ opcję`.
 `rpmsign` (wersja przenosna z `kod/pakowanie-linux/program`) wczytują pomocnik
 `bin/.zapis-konta.sh` i dodają `--define "_dbpath $DANACO_KONTO/rpm/db"` oraz `_topdir
 $DANACO_KONTO/rpm/rpmbuild` (`RPM_TOPDIR` zmienia drzewo budowy). `DANACO_KONTO` to
-`/danaco/cache/konta/<konto>`, a gdy ten katalog nie przyjmuje zapisu (piaskownica Nexusa) —
+`/danaco-nexus/danaco-cache/konta/<konto>`, a gdy ten katalog nie przyjmuje zapisu (piaskownica Nexusa) —
 `$HOME/.cache/danaco-konto` w katalogu zadania. `gpg` bez `GNUPGHOME` używa `$DANACO_KONTO/gnupg`.
 Skutek: `/var/lib/rpm` i `~/.gnupg` nie są już dotykane, ale baza i pęk kluczy są **wspólne dla
 wszystkich zadań konta** — klucz zaimportowany przy jednym kliencie zostaje dla następnego.

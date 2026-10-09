@@ -78,8 +78,8 @@ i HexT. Jeżeli rozszerzenie jest nietypowe, podaj `-f` jawnie albo zamień plik
 
 | Element | Gdzie |
 |---|---|
-| polecenie | `/danaco/programy/bin/rdfs2dot` (nakładka na środowisko głosu) |
-| środowisko | `/danaco/programy/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/rdfs2dot` (nakładka na środowisko głosu) |
+| środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
 | rysowanie | `dot` (Graphviz) w PATH |
 
 Polecenie pochodzi z zależności środowiska głosu: działa, ale może zniknąć albo zmienić wersję przy przebudowie

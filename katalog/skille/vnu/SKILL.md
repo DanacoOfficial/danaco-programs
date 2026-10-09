@@ -49,18 +49,18 @@ Kiedy NIE używać `vnu`:
 
 | Element | Wartość (sprawdzone) |
 |---|---|
-| Polecenie | `vnu` → `/danaco/programy/bin/vnu` (dowiązanie) → `/danaco/programy/web/vnu/program/bin/vnu` |
+| Polecenie | `vnu` → `/danaco-nexus/danaco-programs/bin/vnu` (dowiązanie) → `/danaco-nexus/danaco-programs/web/vnu/program/bin/vnu` |
 | Nakładka | skrypt: `$DIR/java $JLINK_VM_OPTIONS -m vnu/nu.validator.client.SimpleCommandLineValidator "$@"` |
-| Java | własny obraz jlink: `/danaco/programy/web/vnu/program/bin/java` → `openjdk version "25.0.4" 2026-07-21 LTS` (niezależny od `jdk-21` serwera) |
+| Java | własny obraz jlink: `/danaco-nexus/danaco-programs/web/vnu/program/bin/java` → `openjdk version "25.0.4" 2026-07-21 LTS` (niezależny od `jdk-21` serwera) |
 | Wersja | `vnu --version` → `26.9.16 (29f085e)` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/web.json`, `"polecenie": "vnu"`, dział `web` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/web.json`, `"polecenie": "vnu"`, dział `web` |
 | Wywołanie z rejestru | `vnu --errors-only --skip-non-html --format json --stdout dist/ > vnu.json` |
-| achecker | `/danaco/programy/bin/achecker` (Node + Chrome for Testing, `PUPPETEER_EXECUTABLE_PATH` → `/danaco/programy/bin/chrome`), wpis w `rejestr/testy.json` |
+| achecker | `/danaco-nexus/danaco-programs/bin/achecker` (Node + Chrome for Testing, `PUPPETEER_EXECUTABLE_PATH` → `/danaco-nexus/danaco-programs/bin/chrome`), wpis w `rejestr/testy.json` |
 
 ## 3. Pliki tymczasowe i cache
 
 `vnu` nie zapisuje niczego na dysku — raport idzie na stderr (albo stdout z `--stdout`). Wyniki,
-wyrenderowane strony do sprawdzenia i raporty JSON zapisuj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+wyrenderowane strony do sprawdzenia i raporty JSON zapisuj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
 (np. `vnu … --stdout dist/ > "$TMPDIR/vnu.json"`), nie w repozytorium i nie w `~`. `achecker` zapisuje
 raporty w `--outputFolder` — też kieruj go do `$TMPDIR`.
 

@@ -1,6 +1,6 @@
 ---
 name: python-lektor-voxcpm
-description: "VoxCPM2 — lektor 48 kHz studyjnej jakości w 30 językach (w tym polskim), z trzema trybami głosu: generowanie NOWEGO głosu z opisu tekstowego (bez próbki), klonowanie sterowalne z krótkiej próbki (z opcjonalną kontrolą emocji/tempa) oraz klonowanie „ultimate\" z próbką + jej transkryptem dla maksymalnej wierności. Środowisko `/danaco/programy/dzwiek/lektor/voxcpm/srodowisko/bin/python`, model lokalny w `/danaco/programy/modele/lektor/voxcpm2/`. Licencja Apache-2.0 — w pełni wolny do użytku komercyjnego. Użyj jako PIERWSZY wybór do lektora PL bez konieczności dostarczania próbki głosu (voice design) albo gdy potrzebna kontrola stylu wypowiedzi (tempo, emocja) opisem w nawiasie. Nie do konwersji istniejącego nagrania na inny głos (od tego `seed-vc`), nie gdy priorytetem jest maksymalna wierność klonu konkretnego, trudnego głosu bez transkryptu próbki (rozważ też `python-lektor-chatterbox`/`python-lektor-f5` do porównania)."
+description: "VoxCPM2 — lektor 48 kHz studyjnej jakości w 30 językach (w tym polskim), z trzema trybami głosu: generowanie NOWEGO głosu z opisu tekstowego (bez próbki), klonowanie sterowalne z krótkiej próbki (z opcjonalną kontrolą emocji/tempa) oraz klonowanie „ultimate\" z próbką + jej transkryptem dla maksymalnej wierności. Środowisko `/danaco-nexus/danaco-programs/dzwiek/lektor/voxcpm/srodowisko/bin/python`, model lokalny w `/danaco-nexus/danaco-programs/modele/lektor/voxcpm2/`. Licencja Apache-2.0 — w pełni wolny do użytku komercyjnego. Użyj jako PIERWSZY wybór do lektora PL bez konieczności dostarczania próbki głosu (voice design) albo gdy potrzebna kontrola stylu wypowiedzi (tempo, emocja) opisem w nawiasie. Nie do konwersji istniejącego nagrania na inny głos (od tego `seed-vc`), nie gdy priorytetem jest maksymalna wierność klonu konkretnego, trudnego głosu bez transkryptu próbki (rozważ też `python-lektor-chatterbox`/`python-lektor-f5` do porównania)."
 ---
 
 # python-lektor-voxcpm (VoxCPM2) — lektor 48 kHz, głos z opisu lub z klonu
@@ -46,14 +46,14 @@ w języku naturalnym, bez potrzeby jakiejkolwiek próbki referencyjnej.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Interpreter środowiska: `/danaco/programy/dzwiek/lektor/voxcpm/srodowisko/bin/python` (moduł `voxcpm`).
-- **Model lokalny (nowy układ katalogów)**: `/danaco/programy/modele/lektor/voxcpm2/` — zawiera
+- Interpreter środowiska: `/danaco-nexus/danaco-programs/dzwiek/lektor/voxcpm/srodowisko/bin/python` (moduł `voxcpm`).
+- **Model lokalny (nowy układ katalogów)**: `/danaco-nexus/danaco-programs/modele/lektor/voxcpm2/` — zawiera
   `model.safetensors`, `config.json`, `tokenizer.json`, `audiovae.pth` (dekoder audio z super-rozdzielczością).
 - **Ładowanie modelu z lokalnych plików**:
   ```python
   from voxcpm import VoxCPM
   model = VoxCPM.from_pretrained(
-      "/danaco/programy/modele/lektor/voxcpm2",   # sciezka lokalna zamiast "openbmb/VoxCPM2"
+      "/danaco-nexus/danaco-programs/modele/lektor/voxcpm2",   # sciezka lokalna zamiast "openbmb/VoxCPM2"
       load_denoiser=False,      # denoiser wymaga osobnego modelu ModelScope - pomiń, jeśli nieużywany
       local_files_only=True,    # NIE probuj laczyc sie z internetem
       device="cpu",             # brak GPU na tym serwerze
@@ -80,7 +80,7 @@ w języku naturalnym, bez potrzeby jakiejkolwiek próbki referencyjnej.
 
 ```python
 from voxcpm import VoxCPM
-model = VoxCPM.from_pretrained("/danaco/programy/modele/lektor/voxcpm2",
+model = VoxCPM.from_pretrained("/danaco-nexus/danaco-programs/modele/lektor/voxcpm2",
     load_denoiser=False, local_files_only=True, device="cpu", optimize=False)
 ```
 
@@ -119,7 +119,7 @@ Przepisy 1–6 pochodzą z etapu przed przeprowadzką serwera (ścieżki zaktual
 from voxcpm import VoxCPM
 import soundfile as sf
 
-model = VoxCPM.from_pretrained("/danaco/programy/modele/lektor/voxcpm2",
+model = VoxCPM.from_pretrained("/danaco-nexus/danaco-programs/modele/lektor/voxcpm2",
     load_denoiser=False, local_files_only=True, device="cpu", optimize=False)
 
 wav = model.generate(
@@ -267,7 +267,7 @@ nie dryfuje między zdaniami. Gdy zdanie wyszło źle, zmień tylko jego ziarno.
 
 ```bash
 nice -n 19 timeout 3600 python-lektor-voxcpm \
-  /danaco/programy/katalog/skille/python-lektor-voxcpm/references/lektor_voxcpm.py \
+  /danaco-nexus/danaco-programs/katalog/skille/python-lektor-voxcpm/references/lektor_voxcpm.py \
   tekst.txt dlugi.wav --opis "(Kobieta w średnim wieku, spokojny, ciepły głos)" --seed 7
 ```
 Skrypt dzieli tekst na zdania (pusta linia = nowy akapit, dłuższa pauza), dokleja opis głosu do
@@ -279,7 +279,7 @@ poprawiania pojedynczych zdań. Próba: 5 zdań w 2 akapitach → 12,7 s audio 4
 ### Przepis 11 — kontrola jakości ASR i głośność do publikacji
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf timeout 300 whisperx dlugi.wav --model medium \
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf timeout 300 whisperx dlugi.wav --model medium \
   --language pl --compute_type int8 --device cpu --threads 8 --output_dir asr \
   --output_format txt --model_cache_only True --no_align
 slowa() { python3 -c 'import re,sys;print("\n".join(re.findall(r"\w+", open(sys.argv[1],encoding="utf-8").read().lower())))' "$1"; }

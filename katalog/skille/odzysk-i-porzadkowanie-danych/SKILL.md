@@ -32,7 +32,7 @@ Z tymi zasadami działa wszystko: `big`, `empty-files` (`Found 1 empty files.`),
 ### Duplikaty — przepis A
 ```bash
 czkawka_cli dup -d /dane/klient -m 1 -p dup.json -W -T 8      # -m 1: także małe pliki (domyślny próg pomija drobne)
-python3 /danaco/programy/katalog/skille/odzysk-i-porzadkowanie-danych/references/plan_usuniecia.py \
+python3 /danaco-nexus/danaco-programs/katalog/skille/odzysk-i-porzadkowanie-danych/references/plan_usuniecia.py \
   dup.json --zachowaj-w /dane/klient/Archiwum_glowne > plan.sh   # + plan.csv do akceptacji
 ```
 Struktura `-p`: słownik `{"rozmiar_B": [[{path, modified_date, size, hash}, …], …]}`. Skrypt
@@ -46,11 +46,11 @@ pokazuje `Reference file - "…/a/duzy.bin"` i pod nim kopie z innych katalogów
 wskazał „to jest wersja obowiązująca”.
 
 **Nie używaj `-D` (AEN, AEO, ON, OO, HARD…) na danych klienta.** czkawka usuwa pliki bezpośrednio —
-z pominięciem kosza `/danaco/kosz`, którym na tym serwerze jest `rm`. Usuwaj planem `plan.sh`
+z pominięciem kosza `/danaco-nexus/danaco-trash`, którym na tym serwerze jest `rm`. Usuwaj planem `plan.sh`
 (przez `rm`), po akceptacji listy. `HARD` (zamiana kopii na twarde dowiązania) zmienia semantykę
 plików (edycja jednego zmienia wszystkie) — tylko za zgodą i w obrębie jednego systemu plików.
 
-### Wydajność (zmierzone na `/danaco/programy/zasoby/zdjecia`: 16 GB, 50 005 plików)
+### Wydajność (zmierzone na `/danaco-nexus/danaco-programs/zasoby/zdjecia`: 16 GB, 50 005 plików)
 - `dup -m 1`: **0,24 s** (drugi przebieg 0,19 s), 45 grup. czkawka grupuje najpierw po rozmiarze i
   liczy skrót tylko dla kandydatów o tym samym rozmiarze (+ pamięć podręczna skrótów), więc czas
   zależy od liczby kandydatów, nie od wielkości drzewa.

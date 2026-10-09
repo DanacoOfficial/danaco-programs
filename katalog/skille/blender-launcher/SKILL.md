@@ -45,11 +45,11 @@ Kiedy sięgnąć po inny program serwera:
 
 | Co | Ścieżka |
 |---|---|
-| polecenie `blender-launcher` | `/danaco/programy/bin/blender-launcher` |
-| polecenie `blender` | `/danaco/programy/bin/blender` |
-| program Blendera | `/danaco/programy/3d/blender/program/blender` |
-| Python Blendera | `/danaco/programy/3d/blender/program/5.2/python/bin/python3.13` |
-| HDRI (997 plików 2k) | `/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr` |
+| polecenie `blender-launcher` | `/danaco-nexus/danaco-programs/bin/blender-launcher` |
+| polecenie `blender` | `/danaco-nexus/danaco-programs/bin/blender` |
+| program Blendera | `/danaco-nexus/danaco-programs/3d/blender/program/blender` |
+| Python Blendera | `/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13` |
+| HDRI (997 plików 2k) | `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr` |
 
 Program nie zapisuje niczego w katalogu programów. Katalog domowy konta jest zamknięty do
 zapisu, więc konfigurację i pamięć podręczną Blendera przenosi skrypt

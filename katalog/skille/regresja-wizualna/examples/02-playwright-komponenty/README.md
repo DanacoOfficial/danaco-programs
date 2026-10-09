@@ -9,9 +9,9 @@
 
 **Polecenia (sprawdzone 02.10.2026, Playwright 1.63).**
 ```bash
-R=/danaco/programy/katalog/skille/regresja-wizualna/examples/02-playwright-komponenty
+R=/danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna/examples/02-playwright-komponenty
 W=$TMPDIR/pwv && mkdir -p $W && cp -a $R/. $W/
-/danaco/programy/katalog/skille/playwright/scripts/przygotuj-projekt.sh $W --bez-szablonu
+/danaco-nexus/danaco-programs/katalog/skille/playwright/scripts/przygotuj-projekt.sh $W --bez-szablonu
 cd $W && node_modules/.bin/playwright test --update-snapshots      # 8 wzorców, 1,8 s
 node_modules/.bin/playwright test                                   # ×3: 6 passed (0,9 s)
 sed -i 's/border-radius:6px;background:#1a2b6d/border-radius:8px;background:#1a2b6d/' strona/styl.css

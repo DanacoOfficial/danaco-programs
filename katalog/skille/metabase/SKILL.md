@@ -42,16 +42,16 @@ od razu w jednym pliku jar.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `metabase` jest w `PATH` (`/danaco/programy/bin/metabase`) i uruchamia się tak:
+Polecenie `metabase` jest w `PATH` (`/danaco-nexus/danaco-programs/bin/metabase`) i uruchamia się tak:
 
 ```
 #!/bin/sh
-exec /danaco/programy/kod/java/jdk-21/bin/java ${MB_JAVA_OPTS:--Xmx2g} -jar \
-  /danaco/programy/serwery/metabase/program/metabase.jar "$@"
+exec /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java ${MB_JAVA_OPTS:--Xmx2g} -jar \
+  /danaco-nexus/danaco-programs/serwery/metabase/program/metabase.jar "$@"
 ```
 
 Czyli `metabase` to zwykły `java -jar metabase.jar` z domyślnym stertowym limitem 2 GB (nadpisywalnym
-przez `MB_JAVA_OPTS`), na JDK 21 Temurin (`/danaco/programy/kod/java/jdk-21/bin/java`, ten sam JDK co w
+przez `MB_JAVA_OPTS`), na JDK 21 Temurin (`/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java`, ten sam JDK co w
 rejestrze pod `java (jdk-21)`). Sam plik `metabase.jar` waży ok. 632 MB (663 086 477 B) — to cała
 aplikacja: backend Clojure, frontend zbudowany do zasobów statycznych, sterowniki JDBC.
 
@@ -379,7 +379,7 @@ bibliotek trzecich niosła plik o tej samej nazwie na tym samym miejscu w archiw
 license samego projektu Metabase**. Rzeczywiste licencje wszystkich zależności trzecich są zebrane w
 `license-backend-third-party.txt` (ok. 2,1 MB) i `license-frontend-third-party.txt` (ok. 3,4 MB)
 wewnątrz jara. Właściwa licencja projektu (AGPL-3.0) jest potwierdzona w lokalnej dokumentacji
-instalacji na serwerze Nexusa (`/danaco/programy/serwery/metabase/README.md`, pole „Licencja”) i w
+instalacji na serwerze Nexusa (`/danaco-nexus/danaco-programs/serwery/metabase/README.md`, pole „Licencja”) i w
 publicznym repozytorium projektu Metabase — nie polegaj wyłącznie na pliku `LICENSE.txt` wewnątrz
 skompilowanego archiwum przy tego typu wieloskładnikowych paczkach JVM.
 

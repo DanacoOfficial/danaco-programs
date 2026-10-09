@@ -39,7 +39,7 @@
   (`unable to create file: .../ComfyUI-Manager/.git/.cnr-id` i podobne dla każdego węzła) — te katalogi też
   są częścią wydania (tylko do odczytu); błędy te są **nieszkodliwe** (Manager po prostu nie może
   zaktualizować lokalnych metadanych rejestru węzłów) — nie próbuj ich naprawiać zmianą uprawnień w
-  `/danaco/programy`.
+  `/danaco-nexus/danaco-programs`.
 - **`node_errors` w odpowiedzi `POST /prompt` to jedyny synchroniczny sygnał błędu konfiguracji grafu** —
   faktyczne błędy wykonania (np. plik modelu nie istnieje, niezgodność wymiarów) pojawiają się dopiero w
   `GET /history/<prompt_id>` albo w logu serwera, już po fakcie — sprawdzaj oba miejsca przy diagnozowaniu
@@ -60,11 +60,11 @@
 ## Łączenie z innymi programami i weryfikacja wyniku
 
 - **Wejście**: obrazy referencyjne/maski z `rawtherapee`/`magick`/`rembg`, modele z
-  `/danaco/programy/modele/obraz/*` (już podpięte przez `extra_model_paths.yaml`).
+  `/danaco-nexus/danaco-programs/modele/obraz/*` (już podpięte przez `extra_model_paths.yaml`).
 - **Wyjście → dalej**: wygenerowane obrazy do `python-ocena` (ocena jakości/wybór najlepszego wariantu z
   kilku generacji — ten sam pomysł co przy wyborze wariantów `rawtherapee`), do dalszej obróbki
   `rawtherapee`/`magick`/`gimp`, albo bezpośrednio jako materiał do `hyperframes`/montażu wideo.
-- **`comfyui-mcp`** (`/danaco/programy/bin/comfyui-mcp`, 41 narzędzi MCP przez stdio) – ten sam serwer
+- **`comfyui-mcp`** (`/danaco-nexus/danaco-programs/bin/comfyui-mcp`, 41 narzędzi MCP przez stdio) – ten sam serwer
   sterowany z sesji agenta; adres przez `COMFYUI_URL` (domyślnie `http://127.0.0.1:8188`), więc przy
   serwerze na innym porcie ustaw `COMFYUI_URL=http://127.0.0.1:8189`.
 - **Weryfikacja wyniku**: `identify`/`ffprobe` na pliku z `--output-directory` (wymiary zgodne z
@@ -101,6 +101,6 @@ z maską przedmiotu niż wysokie `denoise`. Plansza: `examples/img2img-denoise-0
 `GET /models/rmbg` → `[]`; węzeł `RMBG` pobiera modele (RMBG-2.0, BEN, INSPYRENET) do
 `program/models/RMBG` (tylko do odczytu) z Hugging Face (tryb offline) – w tej instalacji **nie
 zadziała**. Do usuwania tła: `rembg -m isnet-general-use` albo `-m birefnet-general` (modele w
-`/danaco/programy/modele/rembg/models`; domyślny `bria-rmbg` wycofany 02.10.2026)
+`/danaco-nexus/danaco-programs/modele/rembg/models`)
 poza ComfyUI. Podpięcie modeli do węzła wymaga decyzji właściciela (wpis w `extra_model_paths.yaml`).
 Brak też modeli `upscale_models` (`/models/upscale_models` → `[]`).

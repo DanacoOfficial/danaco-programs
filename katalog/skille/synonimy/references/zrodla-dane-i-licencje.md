@@ -39,15 +39,15 @@ Prosty tezaurus bez odmiany daje program `tezaurus`, a odmianę fraz program `od
 
 ## 2. Ścieżki i rozmiary danych
 
-- Program: `/danaco/programy/tresci/warsztat-copy/program/` (`synonimy.py`, biblioteka `copylib/`), środowisko
+- Program: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`synonimy.py`, biblioteka `copylib/`), środowisko
   `…/warsztat-copy/srodowisko` (uv, Python 3.12, morfeusz2 1.99.15, wordfreq 3.1.1), nakładka `synonimy` w
-  `/danaco/programy/bin`.
-- Dane (`/danaco/programy/tresci/warsztat-copy/dane`, tylko do odczytu):
+  `/danaco-nexus/danaco-programs/bin`.
+- Dane (`/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane`, tylko do odczytu):
   - `wikislownik.sqlite` (76 MB): 122 396 haseł polskiego Wikisłownika (kolokacje, związki frazeologiczne, synonimy,
     antonimy, wymowa IPA, kwalifikatory);
   - `leksykon.sqlite` (8 MB): ze Słowosieci 4.2 dane o 10 991 jednostkach z adnotacją emocji i 108 011 z kwalifikatorem
     rejestru (pot., książk., specj., urz., daw., posp., wulg.).
-- Słowosieć 4.2 (synsety, relacje): `/danaco/programy/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`.
+- Słowosieć 4.2 (synsety, relacje): `/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`.
 - Tezaurus OpenOffice: `/usr/share/mythes/th_pl_PL_v2.*`.
 
 Wszystko działa lokalnie, bez kluczy API i bez wysyłania tekstu poza serwer. Czas zapytania wynosi około 0,3 s.

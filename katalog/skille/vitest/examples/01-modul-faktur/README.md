@@ -6,7 +6,7 @@ i wpiąć w bramkę z progiem pokrycia.
 
 **Polecenia (sprawdzone 01.10.2026, vitest 5.0.0).**
 ```bash
-S=/danaco/programy/katalog/skille/vitest
+S=/danaco-nexus/danaco-programs/katalog/skille/vitest
 W=$TMPDIR/vt01 && mkdir -p $W && cp -a $S/examples/01-modul-faktur/. $W/
 $S/scripts/przygotuj-projekt.sh $W --bez-szablonu       # vitest + coverage-v8 lokalnie, 0,26 s
 # krok 1: tylko testy podstawowe

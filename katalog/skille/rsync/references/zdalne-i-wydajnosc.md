@@ -70,7 +70,7 @@ fragmentu. Bez `--partial` przerwany transfer zostawia niekompletny plik, który
 
 Dysk `/danaco` bywa zapełniony w około 82%, a dyski w innych środowiskach w 91–92%. Przed dużą synchronizacją sprawdź wolne miejsce
 (`df -h`) i oszacuj transfer próbą na sucho. Cel i próby umieszczaj w `$TMPDIR` albo w katalogu projektu, nigdy w katalogu domowym
-konta ani w `/danaco/programy`.
+konta ani w `/danaco-nexus/danaco-programs`.
 
 ## Wybór narzędzia
 

@@ -2,7 +2,7 @@
 """Kontrola nagrań lektora: długość, szczyt, cisze i transkrypcja (faster-whisper, CPU, offline).
 
 Uruchom Pythonem środowiska mowa:
-  /danaco/programy/dzwiek/mowa/srodowisko/bin/python sprawdz-mowe.py plik1.wav [plik2.wav ...]
+  /danaco-nexus/danaco-programs/dzwiek/mowa/srodowisko/bin/python sprawdz-mowe.py plik1.wav [plik2.wav ...]
 Wypisuje wiersz TSV na plik: nazwa, sekundy, szczyt dBFS, najdłuższa cisza [s], transkrypcja.
 Uwaga: interpreter środowiska mowa zostawia w $TMPDIR pliki .ses i mat-debug-*.log — ustaw TMPDIR na katalog roboczy.
 Porównaj transkrypcję z tekstem wejściowym — to najszybszy test zrozumiałości i "halucynacji" TTS.
@@ -11,7 +11,7 @@ import sys
 import numpy as np
 from faster_whisper import WhisperModel, decode_audio
 
-MODEL = "/danaco/programy/modele/mowa"  # CTranslate2, wielojęzyczny (pl)
+MODEL = "/danaco-nexus/danaco-programs/modele/mowa"  # CTranslate2, wielojęzyczny (pl)
 
 
 def najdluzsza_cisza(x, sr, prog_db=-40.0, okno=0.02):

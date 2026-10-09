@@ -41,15 +41,15 @@ Kiedy **nie** `scc`:
 
 ## 2. Instalacja i ścieżki na serwerze
 
-`scc` jest w PATH każdej sesji (`/danaco/programy/bin/scc` → binarka w
-`/danaco/programy/kod/narzedzia/scc`). Sprawdzenie:
+`scc` jest w PATH każdej sesji (`/danaco-nexus/danaco-programs/bin/scc` → binarka w
+`/danaco-nexus/danaco-programs/kod/narzedzia/scc`). Sprawdzenie:
 
 ```bash
 scc --version      # scc version 4.1.0
 ```
 
 Program jest samodzielną binarką Go — nie ma zależności, nie potrzebuje sieci ani interpretera.
-Wpis w rejestrze: dział `kod` (`grep -l '"scc"' /danaco/programy/katalog/rejestr/*.json`).
+Wpis w rejestrze: dział `kod` (`grep -l '"scc"' /danaco-nexus/danaco-programs/katalog/rejestr/*.json`).
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
@@ -58,7 +58,7 @@ Katalog projektu zostaje nietknięty. Kiedy zapisujesz raport (`-o`, `--report=�
 projekt, do `$TMPDIR`:
 
 ```bash
-export TMPDIR=/danaco/cache/konta/$(id -un)/tmp
+export TMPDIR=/danaco-nexus/danaco-cache/konta/$(id -un)/tmp
 scc --format html-table -o "$TMPDIR/rozmiar.html" .
 ```
 
@@ -148,7 +148,7 @@ scc --by-file --format json2 . \
 
 **5.1. Rozmiar i skład językowy repozytorium.**
 ```bash
-scc /danaco/programy/kod/bramka
+scc /danaco-nexus/danaco-programs/kod/bramka
 ```
 Tabela: język, pliki, wiersze, puste, komentarze, kod, złożoność, na końcu COCOMO. Dla modułu
 bramki: 13 plików Pythona, 2410 wierszy kodu, złożoność 1102.
@@ -173,7 +173,7 @@ scc -M '_test\.go$' .      # policz Go bez plików testowych
 
 **5.5. Wynik maszynowy dla innego programu albo agenta.**
 ```bash
-export TMPDIR=/danaco/cache/konta/$(id -un)/tmp
+export TMPDIR=/danaco-nexus/danaco-cache/konta/$(id -un)/tmp
 scc --format json2 -o "$TMPDIR/scc.json" .
 # json2 ma podsumowanie języków z bajtami, kodem, złożonością i ULOC
 ```

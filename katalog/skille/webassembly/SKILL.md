@@ -238,7 +238,7 @@ jak `/usr`) z wariantami zbudowanymi przy instalacji, w tym `-flto`, `-fsanitize
 - własna `EM_CACHE` poza programami (katalog projektu albo konta) działa we wszystkich nakładkach
   `em*` (nakładka ustawia wtedy `EM_FROZEN_CACHE=0`); `emcmake`/`emmake` nie powtarzają polecenia —
   dla nich ustaw `EM_CACHE` z góry, gdy budowa wymaga wariantu spoza programu;
-- `EM_CACHE` wskazująca `/danaco/programy` jest ignorowana; nigdy nie buduj bibliotek w programie.
+- `EM_CACHE` wskazująca `/danaco-nexus/danaco-programs` jest ignorowana; nigdy nie buduj bibliotek w programie.
 
 **Pułapka nr 3 — dostęp do plików.** Moduł `-s STANDALONE_WASM` z `fopen("wynik.txt","w")`:
 `wasmtime run c.wasm` → `fopen` zwraca `NULL` (piaskownica WASI bez katalogów), ale **także**

@@ -3,12 +3,12 @@
 #   lektor-omnivoice --text "Dzien dobry." --out lektor.wav [--voice-ref probka.wav --reference-text "tresc probki"]
 #   glos z opisu: --instruct "male, middle-aged, low pitch"; dluzszy tekst: --text-chunk-size 160
 #   pozostale opcje audiocpp_cli (--seed, --metrics, --request-option speed=0.9): skill lektor-audiocpp.
-# Zmienna LEKTOR_WATKI - liczba watkow (domyslnie 16). Licencja wag: CC-BY-NC (tylko niekomercyjnie), tokenizer Boson Higgs Audio 2.
-M=/danaco/programy/modele/lektor/omnivoice
-S=/danaco/programy/dzwiek/audio-cpp/src/model_specs/omnivoice.json
+# Zmienna LEKTOR_WATKI - liczba watkow (domyslnie 16). Tokenizer Boson Higgs Audio 2.
+M=/danaco-nexus/danaco-programs/modele/lektor/omnivoice
+S=/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/omnivoice.json
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
-exec /danaco/programy/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family omnivoice --model "$M" \
+exec /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family omnivoice --model "$M" \
   --model-spec-override "$S" --backend cpu --threads "${LEKTOR_WATKI:-16}" "$@"

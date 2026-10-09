@@ -8,9 +8,9 @@
       "main.o",
       "main.c"
     ],
-    "directory": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia",
-    "file": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/main.c",
-    "output": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/main.o"
+    "directory": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia",
+    "file": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia/main.c",
+    "output": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia/main.o"
   },
   {
     "arguments": [
@@ -21,8 +21,8 @@
       "interproc.o",
       "interproc.c"
     ],
-    "directory": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia",
-    "file": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/interproc.c",
-    "output": "/danaco/uzytkownik/admin/tmp/skille-proby/clang-narzedzia/interproc.o"
+    "directory": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia",
+    "file": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia/interproc.c",
+    "output": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/clang-narzedzia/interproc.o"
   }
 ]

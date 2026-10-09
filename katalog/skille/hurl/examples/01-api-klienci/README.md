@@ -10,7 +10,7 @@ załącznika, przekierowanie. Napisać testy kontraktu jako bramkę i sprawdzić
 
 **Polecenia (sprawdzone 01.10.2026, hurl 8.0.1).**
 ```bash
-H=/danaco/programy/katalog/skille/hurl; E=$H/examples/01-api-klienci
+H=/danaco-nexus/danaco-programs/katalog/skille/hurl; E=$H/examples/01-api-klienci
 cd $TMPDIR && printf 'haslo=Tajne-Haslo-1\n' > sekrety.env && chmod 600 sekrety.env
 $H/scripts/bramka-api.sh $E/testy --env $E/srodowisko-lokalne.env --sekrety sekrety.env \
   --root $E/dane --serwer "python3 $E/serwer.py 19010" --zdrowie http://127.0.0.1:19010/zdrowie

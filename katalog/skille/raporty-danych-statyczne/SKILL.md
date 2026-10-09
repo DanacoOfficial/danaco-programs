@@ -22,18 +22,18 @@ konta ani serwera aplikacji; dane są w paczce (więc są jawne dla każdego z d
 
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
-- `evidence-nowy KATALOG` — kopiuje szablon `/danaco/programy/kod/evidence/program/szablon`
+- `evidence-nowy KATALOG` — kopiuje szablon `/danaco-nexus/danaco-programs/kod/evidence/program/szablon`
   (Evidence 40.1, core-components 5.4, przykładowe źródło CSV `faktury`) i robi `npm ci`:
   **5,6 s, 708 MB** (`node_modules` lokalnie). Nie ma `--version` — każde wywołanie tworzy projekt.
 - **Naprawa 02.10.2026**: `npm run sources`/`build` kończyły się `EACCES: permission denied, mkdir
-  '/danaco/uzytkownik/<konto>/.duckdb/extensions/…'` i `Extension Autoloading Error … parquet`,
+  '/danaco-nexus/danaco-user/<konto>/.duckdb/extensions/…'` i `Extension Autoloading Error … parquet`,
   więc **żadna tabela nie trafiała do raportu** — każda strona pokazywała
   `Catalog Error: Table with name … does not exist!` (także przykład z szablonu), a `npm run build`
   i tak kończył się kodem 0. Szablon ma teraz w skryptach npm
   `HOME="${XDG_CACHE_HOME:-$HOME/.cache}/evidence-dom" evidence …` (sprawdzone na kontach admin
   i agent). **Projekty utworzone przed 02.10.2026**: uruchamiaj
   `HOME=$XDG_CACHE_HOME/evidence-dom npm run sources` albo przenieś poprawione skrypty z szablonu.
-- `observable` — nakładka na `/danaco/programy/web/observable-framework/srodowisko`
+- `observable` — nakładka na `/danaco-nexus/danaco-programs/web/observable-framework/srodowisko`
   (Framework **1.13.4**); działa bez `npm install` w projekcie. Przy budowie pobiera moduły
   `npm:` z sieci do `.observablehq/cache`.
 

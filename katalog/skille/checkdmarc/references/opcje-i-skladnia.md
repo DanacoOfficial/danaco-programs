@@ -22,7 +22,7 @@ Wywołanie ma postać `checkdmarc [opcje] domena [domena ...]`. Argument pozycyj
 lub więcej nazw domen albo jedną ścieżkę do pliku z listą domen (jedna domena w wierszu). Osobnej opcji
 `-i` ani `--input` nie ma: plik podaje się dokładnie tak samo jak nazwę domeny. Wersję pokazuje
 `checkdmarc --version` i na serwerze jest to `6.0.3`. Program jest pakietem Pythona zainstalowanym
-globalnie i dostępnym jako `/danaco/programy/bin/checkdmarc`. Do działania wymaga sieci i DNS, nie
+globalnie i dostępnym jako `/danaco-nexus/danaco-programs/bin/checkdmarc`. Do działania wymaga sieci i DNS, nie
 potrzebuje modeli ani karty graficznej.
 
 ## Tabela opcji

@@ -1,6 +1,6 @@
 ---
 name: msvc-pakiet-chromium
-description: "MSVC 14.51 (Visual Studio 2026) i Windows SDK 10.0.28000 z Debugging Tools, pobrane od Microsoftu do /danaco/programy/kod/msvc: (1) polecenie msvc-pakiet-chromium składa z nich pakiet narzędzi Windows dla budowy Chromium (lub forka) z Linuksa w układzie depot_tools (hook win_toolchain, chromium.env); (2) te same pliki pozwalają budować z Linuksa natywne programy Windows (.exe, .dll) kompilatorem clang-cl + lld-link z prawdziwymi nagłówkami i bibliotekami MSVC/SDK – skill daje generator nakładki VFS bez rozróżniania wielkości liter (references/nakladka_vfs.py) i plik narzędzi CMake (references/windows-msvc.cmake), sprawdzone z windows.h, zasobami wersji i uruchomieniem w wine. Użyj, gdy: budowa Chromium na Windows, hook win_toolchain nie ma pakietu, nowa wersja Chromium wymaga innego SDK, program C/C++ dla Windows z ABI MSVC (zgodny z bibliotekami .lib z Visual Studio). Rust dla Windows – cargo-xwin; C bez MSVC – mingw (skill windows-krzyzowo-z-linuksa) albo zig; uruchomienie i testy – maszyna-windows, wine."
+description: "MSVC 14.51 (Visual Studio 2026) i Windows SDK 10.0.28000 z Debugging Tools, pobrane od Microsoftu do /danaco-nexus/danaco-programs/kod/msvc: (1) polecenie msvc-pakiet-chromium składa z nich pakiet narzędzi Windows dla budowy Chromium (lub forka) z Linuksa w układzie depot_tools (hook win_toolchain, chromium.env); (2) te same pliki pozwalają budować z Linuksa natywne programy Windows (.exe, .dll) kompilatorem clang-cl + lld-link z prawdziwymi nagłówkami i bibliotekami MSVC/SDK – skill daje generator nakładki VFS bez rozróżniania wielkości liter (references/nakladka_vfs.py) i plik narzędzi CMake (references/windows-msvc.cmake), sprawdzone z windows.h, zasobami wersji i uruchomieniem w wine. Użyj, gdy: budowa Chromium na Windows, hook win_toolchain nie ma pakietu, nowa wersja Chromium wymaga innego SDK, program C/C++ dla Windows z ABI MSVC (zgodny z bibliotekami .lib z Visual Studio). Rust dla Windows – cargo-xwin; C bez MSVC – mingw (skill windows-krzyzowo-z-linuksa) albo zig; uruchomienie i testy – maszyna-windows, wine."
 license: "Microsoft Visual C++ Build Tools i Windows SDK – licencje Microsoftu zaakceptowane przy pobraniu (użycie do budowy własnego oprogramowania dozwolone; redystrybucja plików SDK/MSVC poza bibliotekami uruchomieniowymi z listy redist – zabroniona); clang-cl, lld-link, llvm-rc – Apache 2.0 z wyjątkiem LLVM; skrypty references – do swobodnego użycia."
 ---
 
@@ -37,24 +37,24 @@ plików `.vcxproj` z IDE (to wymaga Windows – `maszyna-windows`), do podpisywa
 
 | Element | Ścieżka / wartość |
 |---|---|
-| Polecenie pakietu | `/danaco/programy/bin/msvc-pakiet-chromium` → `kod/msvc/msvc-pakiet-chromium` (skrypt bash) |
-| Wersje | `/danaco/programy/kod/msvc/WERSJA`: `MSVC 14.51.36231 (Visual Studio 2026 18.10), Windows SDK 10.0.28000.2270` |
-| MSVC, ATL, DIA SDK, CRT (2,7 GB) | `/danaco/programy/kod/msvc/rozpakowane/vs18` → `VC/Tools/MSVC/14.51.36231/{include,lib/{x64,x86,arm64,arm64ec,onecore}}` (dalej `$M`) |
+| Polecenie pakietu | `/danaco-nexus/danaco-programs/bin/msvc-pakiet-chromium` → `kod/msvc/msvc-pakiet-chromium` (skrypt bash) |
+| Wersje | `/danaco-nexus/danaco-programs/kod/msvc/WERSJA`: `MSVC 14.51.36231 (Visual Studio 2026 18.10), Windows SDK 10.0.28000.2270` |
+| MSVC, ATL, DIA SDK, CRT (2,7 GB) | `/danaco-nexus/danaco-programs/kod/msvc/rozpakowane/vs18` → `VC/Tools/MSVC/14.51.36231/{include,lib/{x64,x86,arm64,arm64ec,onecore}}` (dalej `$M`) |
 | Windows SDK (1,9 GB) | `…/rozpakowane/sdk-10.0.28000.2270/Program Files/Windows Kits/10` → `Include/10.0.28000.0/{ucrt,um,shared,winrt}`, `Lib/10.0.28000.0/{ucrt,um}/x64` (dalej `$S`, `$SV`) |
-| Pakiet dla Chromium | `/danaco/programy/kod/msvc/pakiet-chromium/8c7fa958ee.zip` (1,35 GB) |
+| Pakiet dla Chromium | `/danaco-nexus/danaco-programs/kod/msvc/pakiet-chromium/8c7fa958ee.zip` (1,35 GB) |
 | Zmienne gclient/gn | `…/pakiet-chromium/chromium.env` – `DEPOT_TOOLS_WIN_TOOLCHAIN_BASE_URL`, `GYP_MSVS_HASH_<hash>`; wczytuj `.`, nie wypisuj |
-| Skrypt składający | `/danaco/programy/kod/msvc/zbuduj-pakiet-chromium.py` (reguły jak `package_from_installed.py` z depot_tools) |
-| Pobieranie pakietów VS | `/danaco/programy/kod/msvc/msvc-wine` (`vsdownload.py --only-unpack`) |
-| Opis | `/danaco/programy/kod/msvc/README.md` |
-| Kompilator i linker | `clang-cl`, `lld-link`, `llvm-rc`, `llvm-mt`, `llvm-lib`, `llvm-readobj` (`/danaco/programy/bin`, LLVM 21.1.8) |
+| Skrypt składający | `/danaco-nexus/danaco-programs/kod/msvc/zbuduj-pakiet-chromium.py` (reguły jak `package_from_installed.py` z depot_tools) |
+| Pobieranie pakietów VS | `/danaco-nexus/danaco-programs/kod/msvc/msvc-wine` (`vsdownload.py --only-unpack`) |
+| Opis | `/danaco-nexus/danaco-programs/kod/msvc/README.md` |
+| Kompilator i linker | `clang-cl`, `lld-link`, `llvm-rc`, `llvm-mt`, `llvm-lib`, `llvm-readobj` (`/danaco-nexus/danaco-programs/bin`, LLVM 21.1.8) |
 | Skrypty skilla | `references/nakladka_vfs.py` (nakładka VFS), `references/windows-msvc.cmake` (plik narzędzi CMake) |
 | Pomocnicze | `msiextract` (rozpakowanie ISO/MSI SDK), `wine` (próbne uruchomienie), `ninja`, `cmake` |
 
 Zmienne w poleceniach poniżej:
 
 ```bash
-M=/danaco/programy/kod/msvc/rozpakowane/vs18/VC/Tools/MSVC/14.51.36231
-S="/danaco/programy/kod/msvc/rozpakowane/sdk-10.0.28000.2270/Program Files/Windows Kits/10"   # spacja – zawsze w cudzysłowie
+M=/danaco-nexus/danaco-programs/kod/msvc/rozpakowane/vs18/VC/Tools/MSVC/14.51.36231
+S="/danaco-nexus/danaco-programs/kod/msvc/rozpakowane/sdk-10.0.28000.2270/Program Files/Windows Kits/10"   # spacja – zawsze w cudzysłowie
 SV=10.0.28000.0
 ```
 
@@ -89,7 +89,7 @@ int main() {
 ```
 
 ```bash
-python3 /danaco/programy/katalog/skille/msvc-pakiet-chromium/references/nakladka_vfs.py vfs.yaml   # raz na projekt
+python3 /danaco-nexus/danaco-programs/katalog/skille/msvc-pakiet-chromium/references/nakladka_vfs.py vfs.yaml   # raz na projekt
 clang-cl --target=x86_64-pc-windows-msvc /nologo /O2 /EHsc /MT -vfsoverlay vfs.yaml \
   -imsvc "$M/include" -imsvc "$S/Include/$SV/ucrt" -imsvc "$S/Include/$SV/um" -imsvc "$S/Include/$SV/shared" \
   witaj.cpp /Fewitaj.exe -fuse-ld=lld \
@@ -194,8 +194,8 @@ tak samo).
 ### Przepis 5. Projekt CMake + Ninja (plik narzędzi)
 
 ```bash
-cp /danaco/programy/katalog/skille/msvc-pakiet-chromium/references/windows-msvc.cmake .
-python3 /danaco/programy/katalog/skille/msvc-pakiet-chromium/references/nakladka_vfs.py vfs.yaml   # obok pliku .cmake
+cp /danaco-nexus/danaco-programs/katalog/skille/msvc-pakiet-chromium/references/windows-msvc.cmake .
+python3 /danaco-nexus/danaco-programs/katalog/skille/msvc-pakiet-chromium/references/nakladka_vfs.py vfs.yaml   # obok pliku .cmake
 cmake -G Ninja -S src -B build -DCMAKE_TOOLCHAIN_FILE=$PWD/windows-msvc.cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build                    # [3/4] Linking CXX shared library biblioteka.dll  [4/4] Linking CXX executable w.exe
 wine build/w.exe                       # Suma: 10
@@ -244,7 +244,7 @@ nakładka VFS znajdzie `Ole32.Lib`.
 ```bash
 # w katalogu nad src/: .gclient z target_os = ["linux", "win"]
 gclient sync
-. /danaco/programy/kod/msvc/pakiet-chromium/chromium.env && gclient runhooks
+. /danaco-nexus/danaco-programs/kod/msvc/pakiet-chromium/chromium.env && gclient runhooks
 gn gen out/win-x64 --args='target_os="win" target_cpu="x64" is_debug=false is_official_build=false symbol_level=0'
 autoninja -C out/win-x64 chrome mini_installer
 ```
@@ -303,7 +303,7 @@ learn.microsoft.com (do zatwierdzenia, ok. 1–2 GB), rozpakuj `msiextract` obok
 - [ ] Program sprawdzony: `file` (PE32+), `llvm-readobj --coff-imports` (zależności DLL), `wine` dla konsolowych.
 - [ ] Zasób wersji i ikona dla programów oddawanych klientom; PDB zachowane osobno.
 - [ ] Test na `maszyna-windows` przed wydaniem; instalator (`wixl`/NSIS) w osobnym kroku.
-- [ ] Nic nie zapisujesz w `/danaco/programy/kod/msvc` (poza nowym pakietem Chromium przez konto admin).
+- [ ] Nic nie zapisujesz w `/danaco-nexus/danaco-programs/kod/msvc` (poza nowym pakietem Chromium przez konto admin).
 
 ## 9. Ścieżka nauki
 

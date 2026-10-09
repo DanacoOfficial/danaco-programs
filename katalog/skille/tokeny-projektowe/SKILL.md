@@ -67,7 +67,7 @@ Porządkowanie:
 
 ### Potok: `_brand.yml` → DTCG → CSS (sprawdzony)
 ```bash
-R=/danaco/programy/katalog/skille/tokeny-projektowe/references
+R=/danaco-nexus/danaco-programs/katalog/skille/tokeny-projektowe/references
 python-brand-yml $R/brand2dtcg.py _brand.yml tokeny.json      # walidacja + DTCG (prymitywy + role z odwołaniami)
 style-dictionary build --config $R/sd.config.json              # build/tokeny.css (zmienne CSS, outputReferences)
 ```
@@ -82,9 +82,9 @@ Penpot (`penpot-mcp`, tokeny) i inne narzędzia zgodne z W3C DTCG; inne formaty 
 
 | Program | Polecenie | Wersja | Uwagi |
 |---|---|---|---|
-| `dembrandt` | `/danaco/programy/bin/dembrandt` | **0.36.0** (`--version`/`-V`) | Node.js + Playwright/Puppeteer, silnik Chromium serwera |
-| `dembrandt-mcp` | `/danaco/programy/bin/dembrandt-mcp` | **0.36.0** | ten sam silnik jako serwer MCP stdio, bez własnego `--help` (czeka na komunikaty JSON-RPC na stdin) |
-| `python-brand-yml` | `/danaco/programy/bin/python-brand-yml` | biblioteka `brand_yml` **0.2.0** | Python środowiskowy: `python-brand-yml -c "..."` albo ścieżka do skryptu |
+| `dembrandt` | `/danaco-nexus/danaco-programs/bin/dembrandt` | **0.36.0** (`--version`/`-V`) | Node.js + Playwright/Puppeteer, silnik Chromium serwera |
+| `dembrandt-mcp` | `/danaco-nexus/danaco-programs/bin/dembrandt-mcp` | **0.36.0** | ten sam silnik jako serwer MCP stdio, bez własnego `--help` (czeka na komunikaty JSON-RPC na stdin) |
+| `python-brand-yml` | `/danaco-nexus/danaco-programs/bin/python-brand-yml` | biblioteka `brand_yml` **0.2.0** | Python środowiskowy: `python-brand-yml -c "..."` albo ścieżka do skryptu |
 
 **Pułapka narzędziowa potwierdzona testem**: `dembrandt-mcp` bez argumentów **czeka na dane wejściowe
 ze stdin** (protokół MCP) i nie kończy działania samo z siebie — uruchomione wewnątrz skryptu
@@ -97,7 +97,7 @@ się uruchamia i kończy; prawdziwe wejście JSON-RPC przez potok, jak w przepis
 
 ## 3. Warunki pracy agenta (piaskownica)
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` do odczytu, `/usr`/`/etc` tylko do odczytu,
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` do odczytu, `/usr`/`/etc` tylko do odczytu,
 sieć wyłącznie przez pośrednika na 80/443. **To ma bezpośrednie znaczenie dla `dembrandt`**: cel
 ekstrakcji to zwykle publiczny adres URL (strona klienta), więc Chromium sterowany przez `dembrandt`
 musi wychodzić przez pośrednika — sprawdź, czy `dembrandt` honoruje `HTTPS_PROXY`/`HTTP_PROXY` ze
@@ -329,7 +329,7 @@ przetestowany wariant działający od razu: `source: google` z samą nazwą rodz
   instalacji przeglądarki), mimo że wcześniejsze wywołania na tym samym serwerze przebiegały bez
   tego kroku w ok. 13 s. Powtórzenie tego samego polecenia chwilę później (przepis 13) zakończyło
   się poprawnie w typowym czasie — przyczyna nie została jednoznacznie ustalona (prawdopodobnie
-  chwilowa kolizja o współdzielony katalog przeglądarek `/danaco/programy/web/dembrandt/
+  chwilowa kolizja o współdzielony katalog przeglądarek `/danaco-nexus/danaco-programs/web/dembrandt/
   przegladarki` przy równoległej pracy innych autorów na tym samym serwerze). **Zawsze owijaj
   wywołania `dembrandt` w `timeout`** (np. 60–120 s) w skrypcie wsadowym, żeby pojedyncze,
   nietypowe zawieszenie nie zablokowało całego zadania bez limitu.

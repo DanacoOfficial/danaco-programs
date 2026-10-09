@@ -60,7 +60,7 @@ Czego `osmium` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `osmium` |
-| ścieżka | `/danaco/programy/bin/osmium` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/osmium` |
 | wersja | 1.19.0 (libosmium 2.23.0) |
 | pakiet | apt `osmium-tool` |
 | dziedzina w rejestrze | dane |

@@ -39,7 +39,7 @@ Program `python-jakosc` sam to interpreter Pythona tego środowiska.
 python-jakosc --version   # Python 3.13.15
 ```
 
-Polecenie jest w `PATH` przez `/danaco/programy/bin/python-jakosc`. Agent Nexusa uruchamia je przez
+Polecenie jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/python-jakosc`. Agent Nexusa uruchamia je przez
 `run_program` w piaskownicy zadania. WSZYSTKIE dziewięć narzędzi to polecenia/moduły TEGO
 interpretera — wywołuj je bezpośrednio (`vulture`, `sqlfluff`, `lizard`...) albo przez
 `python-jakosc -m NARZEDZIE`, nigdy przez zwykły systemowy `python3` (nie ma tych pakietów, analogicz

@@ -10,7 +10,7 @@ CFG="${1:?podaj backstop.json}"; shift
 ZATW=0; FILTR=()
 while [ $# -gt 0 ]; do case "$1" in --zatwierdz) ZATW=1; shift;; --filtr) FILTR=(--filter="$2"); shift 2;; *) echo "nieznana opcja $1"; exit 3;; esac; done
 if [ "$ZATW" = 1 ]; then env -u DISPLAY backstop approve --config="$CFG" "${FILTR[@]}" 2>&1 | grep -E 'promoted|Copying' | sed 's/\x1b\[[0-9;]*m//g'; exit 0; fi
-LOG="$(mktemp -p "${TMPDIR:-/danaco/cache/konta/$USER/tmp}" backstop-XXXXXX.log)"
+LOG="$(mktemp -p "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}" backstop-XXXXXX.log)"
 env -u DISPLAY nice -n 10 backstop test --config="$CFG" "${FILTR[@]}" > "$LOG" 2>&1
 KOD=$?
 python3 - "$CFG" "$KOD" "$LOG" <<'PY'

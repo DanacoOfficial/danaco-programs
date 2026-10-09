@@ -69,7 +69,7 @@ Drugi program rodziny to `html-validate`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/apca-kontrast` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/apca-kontrast` |
 | Wersja | apca-w3 0.1.9 |
 | Opis w rejestrze | `danaco-id-0537`, dział `grafika` |
 | Rodzina | kontrola jakości stron web |

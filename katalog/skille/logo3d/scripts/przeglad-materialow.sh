@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Szybki przegląd materiałów (albo obrotów HDRI) jednego logo: seria małych renderów po kolei
-# + plansza z podpisami. Służy do wyboru kierunku PRZED finałem (finał kosztuje 30–100× więcej).
-# Użycie: przeglad-materialow.sh LOGO.svg KATALOG [MATERIAŁY="zloto chrom srebro miedz szczotkowany plastik mat szklo"] [-- dodatkowe argumenty logo3d]
-#   Tryb HDRI: TRYB=hdri przeglad-materialow.sh LOGO.svg KAT "0 60 120 180 240 300" -- --material chrom --scena przezroczysta
+# skill: logo3d
+# danaco-id: danaco-id-0021
+# program: logo3d
+# plik: scripts/przeglad-materialow.sh
+#
+# Użycie: przeglad-materialow.sh LOGO.svg KATALOG [MATERIAŁY] [-- dodatkowe argumenty logo3d]
+# Renderuje małe podglądy jeden po drugim i składa planszę z podpisami, żeby wybrać kierunek przed
+# finałem. Domyślne materiały: zloto chrom srebro miedz szczotkowany plastik mat szklo.
+# Tryb obrotów HDRI: TRYB=hdri przeglad-materialow.sh LOGO.svg KAT "0 60 120" -- --material chrom
 set -uo pipefail
 SVG=${1:?svg}; KAT=${2:?katalog}; LISTA=${3:-zloto chrom srebro miedz szczotkowany plastik mat szklo}
 if [ $# -ge 3 ]; then shift 3; else shift $#; fi; [ "${1:-}" = "--" ] && shift
@@ -19,3 +24,6 @@ done
 magick montage "$KAT"/*-p.png -tile 4x -geometry +4+4 -background '#111111' "$KAT/plansza.png"
 rm "$KAT"/*-p.png 2>/dev/null
 echo "plansza: $KAT/plansza.png  (razem $(( $(date +%s) - t0 )) s)"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `logo3d` · danaco-id-0021 · plik `scripts/przeglad-materialow.sh`

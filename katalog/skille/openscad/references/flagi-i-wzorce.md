@@ -54,7 +54,7 @@ szerokosc = szerokosc * 2;  // to przypisanie ZAWSZE wygrywa, -D nie ma znaczeni
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-OSC=/danaco/programy/bin/openscad
+OSC=/danaco-nexus/danaco-programs/bin/openscad
 
 "$OSC" -o model.stl --export-format binstl \
        --summary all --summary-file wymiary.json \

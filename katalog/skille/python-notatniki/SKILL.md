@@ -24,7 +24,7 @@ trzymaj w modułach `.py`, notatnik niech ją wywołuje.
 
 - `jupyter --version`: jupyter_core 5.9.1, nbconvert 7.17.1, nbformat 5.11.1, IPython 9.17.1,
   JupyterLab 4.6.4; `papermill --version` 2.7.0 (nbclient 0.11.0); Python 3.13.15.
-- Jedno jądro: `python3` → `/danaco/programy/kod/python-notatniki/srodowisko`. **To środowisko
+- Jedno jądro: `python3` → `/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko`. **To środowisko
   nie ma pandas, numpy, matplotlib** (`ModuleNotFoundError: No module named 'pandas'`), a
   `python-dane` nie ma `ipykernel` — notatnik analityczny potrzebuje jądra z §4.1.
 - `--to pdf` nie działa (`OSError: xelatex not found on PATH`), `--to webpdf` też nie
@@ -52,12 +52,12 @@ obliczenie, komórka techniczna z tagiem `ukryj` (dzieli przez zero, gdy `prog <
 ### 4.1 Jądro z bibliotekami danych
 
 ```bash
-NB=/danaco/programy/kod/python-notatniki/srodowisko/bin/python
+NB=/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python
 mkdir -p jp/kernels/dane
 cat > jp/kernels/dane/kernel.json <<EOF
 {"argv": ["$NB", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
  "display_name": "Python 3 (dane: pandas, polars, duckdb)", "language": "python",
- "env": {"PYTHONPATH": "/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages"}}
+ "env": {"PYTHONPATH": "/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages"}}
 EOF
 export JUPYTER_PATH=$PWD/jp
 jupyter kernelspec list                   # dane …/jp/kernels/dane ; python3 …

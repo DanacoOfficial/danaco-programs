@@ -1,4 +1,4 @@
 #!/bin/sh
 # frappe-bench 5.31 (bench): zaklada i obsluguje srodowisko Frappe (Frappe CRM, Helpdesk, ERPNext) w katalogu projektu.
-export PATH="/danaco/programy/aplikacje/frappe-crm/srodowisko/bin:/danaco/programy/kod/node24/program/bin:$PATH"
-exec /danaco/programy/aplikacje/frappe-crm/srodowisko/bin/bench "$@"
+export PATH="/danaco-nexus/danaco-programs/aplikacje/frappe-crm/srodowisko/bin:/danaco-nexus/danaco-programs/kod/node24/program/bin:$PATH"
+exec /danaco-nexus/danaco-programs/aplikacje/frappe-crm/srodowisko/bin/bench "$@"

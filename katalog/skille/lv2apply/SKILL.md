@@ -60,10 +60,10 @@ segfaultem, wybierz hosta z pełną obsługą (`carla`) albo `pedalboard`.
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/lv2apply` (w `PATH`) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/lv2apply` (w `PATH`) |
 | Wtyczki systemowe | `/usr/lib/lv2`, `/usr/lib/x86_64-linux-gnu/lv2` (LSP, x42, Dragonfly, Calf; ok. 360 sztuk) |
-| rubberband.lv2 | bundel w pakiecie Shotcut: `/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2` |
-| Wtyczki LSP i Surge XT | `/danaco/programy/dzwiek/wtyczki/lsp-plugins/program`, `/danaco/programy/dzwiek/instrumenty/surge-xt/program` |
+| rubberband.lv2 | bundel w pakiecie Shotcut: `/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2` |
+| Wtyczki LSP i Surge XT | `/danaco-nexus/danaco-programs/dzwiek/wtyczki/lsp-plugins/program`, `/danaco-nexus/danaco-programs/dzwiek/instrumenty/surge-xt/program` |
 | Narzędzia pomocnicze | `lv2ls`, `lv2info` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 
@@ -168,7 +168,7 @@ echo "kod=$?"
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga bundla rubberband.lv2 z pakietu Shotcut, którego położenie zależy od instalacji
-LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+LV2_PATH="/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2" \
   lv2apply -i wejscie.wav -o wyzej.wav -c semitones 12 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
 
@@ -177,7 +177,7 @@ LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
 ```bash przepis-bez-uruchomienia
 # powód: łączy wtyczki z dwóch różnych bundli, z których drugi zależy od instalacji Shotcut
 lv2apply -i we.wav -o krok1.wav -c inputgain -6 'http://gareus.org/oss/lv2/darc#mono'
-LV2_PATH="/danaco/programy/wideo/shotcut/program/app/usr/bin/lib/lv2" \
+LV2_PATH="/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/lib/lv2" \
   lv2apply -i krok1.wav -o krok2.wav -c semitones -2 'http://breakfastquay.com/rdf/lv2-rubberband#mono'
 ```
 
@@ -429,7 +429,6 @@ Różnica między spadkiem średniej a spadkiem szczytu jest normalna dla kompre
 - Wykonawca nakłada efekty i mierzy ich skutki liczbowo.
 - Wykonawca nie ocenia artystycznie brzmienia: to decyzja człowieka po odsłuchu.
 - Wykonawca nie obiecuje działania wtyczek spoza listy zgodnych i zgłasza niezgodność hosta jako ograniczenie narzędzia.
-- Wykonawca zgłasza ograniczenia licencyjne wtyczek, jeśli wynik ma trafić do produktu komercyjnego.
 
 ## Pliki paczki
 

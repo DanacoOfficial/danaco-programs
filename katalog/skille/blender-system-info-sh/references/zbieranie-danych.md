@@ -17,13 +17,13 @@ Plik zbiera polecenia, które te dane dają, i fakty sprawdzone na serwerze dana
 
 | Polecenie | Do czego |
 |---|---|
-| `blender` | program właściwy (`/danaco/programy/3d/blender/program/blender`) |
+| `blender` | program właściwy (`/danaco-nexus/danaco-programs/3d/blender/program/blender`) |
 | `blender --version` | sama wersja Blendera |
 | `blender-system-info.sh` | wersja Blendera, systemu i Pythona oraz adres formularza zgłoszenia |
 | `blender-launcher` | start z własnym `lib` paczki i nowszą systemową TBB, przy konflikcie bibliotek |
 | `blender-thumbnailer plik.blend mini.png` | miniatura (około 128 px) zapisana w pliku, bez renderu |
 
-Python Blendera leży w `/danaco/programy/3d/blender/program/5.2/python/bin/python3.13`. To własny
+Python Blendera leży w `/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13`. To własny
 interpreter z własnymi pakietami; dane z innych bibliotek przekazuj plikiem.
 
 ## Opcje wiersza poleceń przy zbieraniu danych
@@ -103,8 +103,8 @@ dołącz informację o obciążeniu.
 ## Sprawdzenie dostępności pomocnika
 
 ```bash
-test -x /danaco/programy/3d/blender/program/5.2/python/bin/python3.13 && echo python-blendera-jest
-test -f /danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py && echo modul-jest
+test -x /danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13 && echo python-blendera-jest
+test -f /danaco-nexus/danaco-programs/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py && echo modul-jest
 ```
 
 Brak któregokolwiek pliku oznacza, że `blender-system-info.sh` nie zadziała; to dana do

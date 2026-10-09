@@ -52,7 +52,7 @@ Wybierz `joern-parse`, gdy potrzebujesz pliku grafu do ponownego użycia.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `joern-parse`, plik `/danaco/programy/bin/joern-parse` |
+| Polecenie | `joern-parse`, plik `/danaco-nexus/danaco-programs/bin/joern-parse` |
 | Wersja | Joern 4.0.640 |
 | Środowisko | JDK 21 |
 | Dział | bezpieczeństwo |
@@ -62,7 +62,7 @@ Wybierz `joern-parse`, gdy potrzebujesz pliku grafu do ponownego użycia.
 | Serwer | tylko danaco-nexus |
 
 Pliki wynikowe zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty
-do zapisu, a `/danaco/programy` służy tylko do odczytu.
+do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -281,7 +281,7 @@ wynikowych i porządek po pracy: `references/duze-repozytoria.md`.
 5. Nazwa pliku mówi, czego dotyczy graf; w katalogu nie ma nadpisanych grafów.
 6. Wejście do polecenia było przekierowane (`< /dev/null`), a limit czasu ustawiony dla dużych
    zakresów.
-7. Nic nie zapisano w `~` ani w `/danaco/programy`.
+7. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 13. Scenariusze zleceń
 
@@ -428,7 +428,7 @@ JVM. Na serwerze współdzielonym uruchamiaj budowy kolejno przez `flock`, nie r
 - Kod klienta jest poufny: grafy i wyniki zostają na serwerze, w katalogu projektu.
 - Graf zawiera strukturę i fragmenty kodu; traktuj plik `cpg-*.bin` jak kod źródłowy.
 - Nie wysyłaj grafów ani wyników poza serwer bez decyzji właściciela.
-- Nie zapisuj grafów w `~`, w `/danaco/programy` ani w katalogach współdzielonych.
+- Nie zapisuj grafów w `~`, w `/danaco-nexus/danaco-programs` ani w katalogach współdzielonych.
 - Grafy zbędne po pracy usuń przez `rm`.
 
 ## 24. Licencja programu

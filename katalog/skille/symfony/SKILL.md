@@ -15,7 +15,7 @@ license: Symfony CLI — AGPL-3.0; framework Symfony generowany w projekcie — 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
 | `symfony version` | Symfony CLI 5.20.0 |
-| PHP i Composer w PATH | `/danaco/programy/bin/php` (PHP 8.5.4, przenośny, z OPcache, pdo_pgsql/sqlite) i `/danaco/programy/bin/composer` (2.9.5); cache Composera w `/danaco/cache` |
+| PHP i Composer w PATH | `/danaco-nexus/danaco-programs/bin/php` (PHP 8.5.4, przenośny, z OPcache, pdo_pgsql/sqlite) i `/danaco-nexus/danaco-programs/bin/composer` (2.9.5); cache Composera w `/danaco-nexus/danaco-cache` |
 | Stan CLI | `~/.config/symfony-cli` (logi serwera lokalnego, cache podatności) |
 | Serwowanie produkcyjne | `frankenphp` (skill `frankenphp`), nie `symfony server:start` |
 

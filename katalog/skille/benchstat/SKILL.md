@@ -71,10 +71,10 @@ Pozostałe programy rodziny to `goda` i `mockery`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/benchstat` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/benchstat` |
 | Wersja | golang.org/x/perf v0.0.0-20260929162123-406019bb8b68 |
 | Opis w rejestrze | `danaco-id-0641`, dział `kod` |
-| Dane próbne paczki | `/danaco/programy/katalog/skille/benchstat/assets` |
+| Dane próbne paczki | `/danaco-nexus/danaco-programs/katalog/skille/benchstat/assets` |
 
 ### Gdzie działa
 
@@ -171,28 +171,28 @@ benchstat -h > /dev/null 2>&1 && echo benchstat-dziala
 ### 6.2. Porównanie zawiera p-wartość
 
 ```bash przepis
-benchstat /danaco/programy/katalog/skille/benchstat/assets/przed.txt /danaco/programy/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/p=/ {print "jest-p-wartosc"; exit}'
+benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/p=/ {print "jest-p-wartosc"; exit}'
 # oczekiwane: jest-p-wartosc
 ```
 
 ### 6.3. Porównanie wymienia benchmark
 
 ```bash przepis
-benchstat /danaco/programy/katalog/skille/benchstat/assets/przed.txt /danaco/programy/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/Suma/ {print "benchmark-porownany"; exit}'
+benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/Suma/ {print "benchmark-porownany"; exit}'
 # oczekiwane: benchmark-porownany
 ```
 
 ### 6.4. Plik porównany ze sobą nie daje istotnej różnicy
 
 ```bash przepis
-benchstat /danaco/programy/katalog/skille/benchstat/assets/przed.txt /danaco/programy/katalog/skille/benchstat/assets/przed.txt 2>&1 | awk '/~/ {print "brak-roznicy"; exit}'
+benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt 2>&1 | awk '/~/ {print "brak-roznicy"; exit}'
 # oczekiwane: brak-roznicy
 ```
 
 ### 6.5. Kod wyjścia porównania
 
 ```bash przepis
-benchstat /danaco/programy/katalog/skille/benchstat/assets/przed.txt /danaco/programy/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1
+benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1
 echo "kod: $?"
 # oczekiwane: kod: 0
 ```
@@ -200,14 +200,14 @@ echo "kod: $?"
 ### 6.6. Brak pliku kończy się błędem
 
 ```bash przepis
-benchstat nie-ma-takiego-pliku.txt /danaco/programy/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1 || echo blad-oczekiwany
+benchstat nie-ma-takiego-pliku.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1 || echo blad-oczekiwany
 # oczekiwane: blad-oczekiwany
 ```
 
 ### 6.7. Zebranie pomiarów benchmarku
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/benchstat/assets/modul-probny modul
+cp -r /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/modul-probny modul
 (cd modul && go test -bench=. -count=5 ./domena) 2>&1 | awk '/^BenchmarkSuma/ {n++} END {print "pomiarow: " n}'
 # oczekiwane: pomiarow: 5
 ```
@@ -215,7 +215,7 @@ cp -r /danaco/programy/katalog/skille/benchstat/assets/modul-probny modul
 ### 6.8. Porównanie dwóch zebranych przebiegów
 
 ```bash przepis
-cp -r /danaco/programy/katalog/skille/benchstat/assets/modul-probny modul
+cp -r /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/modul-probny modul
 (cd modul && go test -bench=. -count=5 ./domena) > przed.txt 2>&1
 (cd modul && go test -bench=. -count=5 ./domena) > po.txt 2>&1
 benchstat przed.txt po.txt 2>&1 | awk '/p=/ {print "jest-p-wartosc"; exit}'

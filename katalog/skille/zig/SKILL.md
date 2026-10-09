@@ -47,7 +47,7 @@ $ zig version
 0.16.0
 ```
 
-Pojedynczy plik binarny `/danaco/programy/bin/zig` (`/danaco/programy/kod/zig/...` w nowym układzie
+Pojedynczy plik binarny `/danaco-nexus/danaco-programs/bin/zig` (`/danaco-nexus/danaco-programs/kod/zig/...` w nowym układzie
 katalogów), zero zależności zewnętrznych, praca w pełni bezokienna, wyłącznie CPU. Kompilacja
 krzyżowa **nie wymaga** żadnego pobierania — sysrooty dla wspieranych platform są wbudowane w sam
 plik binarny kompilatora (stąd jego duży rozmiar w porównaniu do typowych narzędzi CLI, ale zero

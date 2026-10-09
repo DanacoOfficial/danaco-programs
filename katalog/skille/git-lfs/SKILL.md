@@ -27,7 +27,7 @@ Kiedy NIE — i czym to zrobić:
 | Sytuacja | Zamiast LFS | Dlaczego |
 |---|---|---|
 | kod, pliki tekstowe, JSON/CSV (nawet duże) | zwykły git | delta i kompresja działają, LFS dodaje tylko narzut |
-| duży plik, który nigdy nie będzie miał kolejnej wersji w repo | plik poza repozytorium (np. `/danaco/programy/zasoby/…`) i ścieżka/URL w kodzie | LFS ma sens przy powtarzanych zmianach |
+| duży plik, który nigdy nie będzie miał kolejnej wersji w repo | plik poza repozytorium (np. `/danaco-nexus/danaco-programs/zasoby/…`) i ścieżka/URL w kodzie | LFS ma sens przy powtarzanych zmianach |
 | zdalny serwer bez obsługi LFS | sprawdź `git lfs env` → `Endpoint=` i dostawcę; albo lokalny magazyn `file://` (przepis 4) | `push` treści się nie uda |
 | cotygodniowe kopie całych katalogów danych | `restic`/`borg`/`rsync` | LFS to wersjonowanie w gicie, nie kopia zapasowa |
 | wymiana dużych plików między maszynami bez gita | `syncthing` (skill `syncthing`), `rsync` | prostsze |
@@ -36,11 +36,11 @@ Kiedy NIE — i czym to zrobić:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `git lfs …` lub `git-lfs` → `/danaco/programy/bin/git-lfs` (dowiązanie) → `/danaco/programy/kod/narzedzia/git-lfs` (statyczny plik Go, 13,9 MB) |
+| Polecenie | `git lfs …` lub `git-lfs` → `/danaco-nexus/danaco-programs/bin/git-lfs` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/git-lfs` (statyczny plik Go, 13,9 MB) |
 | Wersja | `git lfs version` → `git-lfs/3.8.0 (GitHub; linux amd64; go 1.27.0; git aece9221)`; `git --version` → 2.53.0 |
 | Konfiguracja globalna | **brak** `~/.gitconfig`, a `~` jest zamknięty dla nowych plików — `git lfs install` bez `--local` nie zapisze filtrów (rozdz. 8) |
 | Konfiguracja systemowa | `/etc/gitconfig` ma tylko `safe.directory` — bez filtrów LFS |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "git-lfs"`, dział `kod` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "git-lfs"`, dział `kod` |
 | Wywołanie z rejestru | `git lfs install --local && git lfs track '*.psd' '*.mp4' && git add .gitattributes` |
 | Dane w repozytorium | `.git/lfs/objects/<2 znaki>/<2 znaki>/<oid>` (treść), `.git/lfs/tmp` (pliki tymczasowe), `.git/lfs/logs` |
 | System plików `/danaco` | ext4 (`/dev/md5`) — bez reflinków, więc `git lfs dedup` jest niedostępne |
@@ -50,10 +50,10 @@ Kiedy NIE — i czym to zrobić:
 - Treść LFS i pliki tymczasowe transferu leżą w repozytorium: `LocalMediaDir=…/.git/lfs/objects`,
   `TempDir=…/.git/lfs/tmp` (`git lfs env`). To część repozytorium, nie „śmieci” — nie kasuj ręcznie.
 - Wiele klonów tego samego projektu może dzielić jeden magazyn: `git config lfs.storage
-  /danaco/cache/konta/$USER/git-lfs/<projekt>` (sprawdzone: `LocalMediaDir` i `TempDir` przeniosły się
+  /danaco-nexus/danaco-cache/konta/$USER/git-lfs/<projekt>` (sprawdzone: `LocalMediaDir` i `TempDir` przeniosły się
   do wskazanego katalogu, `.git` klonu miał 208 KB zamiast pełnych danych). Wspólny magazyn trzymaj
-  w `/danaco/cache/konta/$USER`, nie w `$TMPDIR` (ten jest czyszczony po 2 dniach) i nie w `~`.
-- Próby, klony testowe i repozytoria „na chwilę” — w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`.
+  w `/danaco-nexus/danaco-cache/konta/$USER`, nie w `$TMPDIR` (ten jest czyszczony po 2 dniach) i nie w `~`.
+- Próby, klony testowe i repozytoria „na chwilę” — w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 - Stare wersje lokalnie czyści `git lfs prune` (przepis 11); po `migrate import` miejsce odzyskuje
   dopiero `git gc` (przepis 8).
 
@@ -158,10 +158,10 @@ GIT_LFS_SKIP_SMUDGE=1 git checkout inna-galaz   # zmiana gałęzi bez pobierania
 
 ```bash
 git clone -q "file://$P/zdalne.git" klon3 && cd klon3 && git lfs install --local
-git config lfs.storage "/danaco/cache/konta/$USER/git-lfs/sklep"
+git config lfs.storage "/danaco-nexus/danaco-cache/konta/$USER/git-lfs/sklep"
 git lfs pull
 git lfs env | grep -E 'LocalMediaDir|TempDir'
-# LocalMediaDir=/danaco/cache/konta/…/git-lfs/sklep/objects   TempDir=…/git-lfs/sklep/tmp
+# LocalMediaDir=/danaco-nexus/danaco-cache/konta/…/git-lfs/sklep/objects   TempDir=…/git-lfs/sklep/tmp
 du -sh .git                         # 208K — treść jest w magazynie wspólnym
 ```
 
@@ -294,7 +294,7 @@ Pomiar (plik losowy 200 MB, nieściśliwy):
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `git lfs install` wypisuje `warning: error running … 'config' '--global' … nie można zablokować pliku konfiguracyjnego /danaco/uzytkownik/admin/.gitconfig: Brak dostępu`, ale kończy się kodem 0 | `~` zamknięty, brak `~/.gitconfig` | `git lfs install --local` w każdym repozytorium |
+| `git lfs install` wypisuje `warning: error running … 'config' '--global' … nie można zablokować pliku konfiguracyjnego /danaco-nexus/danaco-user/admin/.gitconfig: Brak dostępu`, ale kończy się kodem 0 | `~` zamknięty, brak `~/.gitconfig` | `git lfs install --local` w każdym repozytorium |
 | pliki po klonie mają 131 B i zaczynają się od `version https://git-lfs…` | brak filtrów LFS w klonie | `git lfs install --local && git lfs pull` (przepis 4) |
 | `git lfs ls-files` pokazuje `-` przy pliku | treść nie jest pobrana | `git lfs pull --include="ścieżka"` |
 | plik binarny w historii mimo `track` | `add` przed `track` | `git add --renormalize .` + commit; historia: `migrate import` (przepisy 7–8) |
@@ -302,7 +302,7 @@ Pomiar (plik losowy 200 MB, nieściśliwy):
 | `working copy must not be dirty` przy `migrate` | zmiany w katalogu roboczym | commit/stash, potem migracja |
 | `Locking … failed: missing protocol: "file://…"` | brak serwera z API blokad | blokady tylko na GitHub/GitLab |
 | `This system does not support de-duplication.` | ext4 bez reflinków | pomiń `dedup`; oszczędność daje `lfs.storage` |
-| `This repository is configured for Git LFS but 'git-lfs' was not found on your path` przy push | hak LFS, a w PATH brak `git-lfs` (np. uboga sesja crona) | `. /danaco/programy/katalog/sciezki.sh` przed gitem |
+| `This repository is configured for Git LFS but 'git-lfs' was not found on your path` przy push | hak LFS, a w PATH brak `git-lfs` (np. uboga sesja crona) | `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` przed gitem |
 | push treści LFS odrzucony przez serwer zdalny | ograniczenia dostawcy (rozmiar pliku, kwota konta) albo brak LFS na serwerze | `git lfs logs last` pokaże odpowiedź serwera; sprawdź limity konta u dostawcy |
 | po `migrate` inni mają rozjechaną historię | przepisane hashe | wszyscy klonują od nowa; zdalnie `push --force` uzgodniony z zespołem |
 
@@ -313,7 +313,7 @@ Pomiar (plik losowy 200 MB, nieściśliwy):
 - [ ] `git lfs status` przed commitem, `git show HEAD:plik | head -1` po commicie.
 - [ ] Endpoint LFS i limity dostawcy sprawdzone przed dużą wysyłką.
 - [ ] Klony: `git lfs pull` (lub `--include`), stałe filtry `lfs.fetchinclude/exclude` dla repozytoriów mediów.
-- [ ] Wspólny magazyn `lfs.storage` w `/danaco/cache/konta/$USER/git-lfs/<projekt>` przy wielu klonach.
+- [ ] Wspólny magazyn `lfs.storage` w `/danaco-nexus/danaco-cache/konta/$USER/git-lfs/<projekt>` przy wielu klonach.
 - [ ] Migracje historii tylko po uzgodnieniu; potem `reflog expire` + `gc`; zespół klonuje od nowa.
 - [ ] `git lfs prune --dry-run` przed czyszczeniem; `git lfs fsck` po operacjach na historii.
 - [ ] Próby w `$TMPDIR`, nie w repozytorium projektu.

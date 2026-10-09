@@ -22,7 +22,7 @@ finansowe (panel Stripe); w pełni lokalny test bez konta Stripe — tylko odbio
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/stripe`, `stripe version 1.52.0` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/stripe`, `stripe version 1.52.0` |
 | Konfiguracja | `~/.config/stripe/config.toml` (profil `default`), po `stripe login` także `oauth_pending.json` |
 | Klucz | `STRIPE_API_KEY` w środowisku procesu albo `--api-key` (nie w poleceniu widocznym w historii) |
 

@@ -3,7 +3,7 @@
 # Użycie: wytnij_ikony.sh arkusz.svg katalog-wyjsciowy [szerokosc_px]
 set -euo pipefail
 
-RESVG=/danaco/programy/bin/resvg
+RESVG=/danaco-nexus/danaco-programs/bin/resvg
 SRC="${1:?podaj plik SVG źródłowy}"
 OUT="${2:?podaj katalog wyjściowy}"
 WIDTH="${3:-128}"

@@ -18,7 +18,7 @@ mapą paczki; szczegóły tematyczne leżą w plikach `references/` i `scripts/`
 
 ## 1. Do czego służy `kroje-szukaj`
 
-`kroje-szukaj` przeszukuje indeks `/danaco/programy/zasoby/kroje/indeks-rodzin.tsv`, czyli 2448 rodzin krojów z
+`kroje-szukaj` przeszukuje indeks `/danaco-nexus/danaco-programs/zasoby/kroje/indeks-rodzin.tsv`, czyli 2448 rodzin krojów z
 pięciu źródeł: Google Fonts, Fontshare, Velvetyne, Fontsource i polskich krojów GUST. Odpowiada na pytania:
 
 - jaki krój ma komplet polskich znaków ą ć ę ł ń ó ś ź ż,
@@ -62,8 +62,8 @@ użyj `rozpoznaj-kroj`.
 | Element | Wartość |
 |---|---|
 | polecenie | `kroje-szukaj` |
-| ścieżka | `/danaco/programy/bin/kroje-szukaj` |
-| zależność | `/danaco/programy/zasoby/kroje/indeks-rodzin.tsv` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/kroje-szukaj` |
+| zależność | `/danaco-nexus/danaco-programs/zasoby/kroje/indeks-rodzin.tsv` |
 | wersja programu | 1.1 |
 | dziedzina w rejestrze | grafika |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -102,7 +102,7 @@ licencję, źródło i kolumnę „komercyjnie”. Ważne zasady czytania:
 - „pl:tak” pochodzi z indeksu budowanego z tablicy znaków pliku, więc jest wiarygodne na poziomie rodziny.
 - Pokrycie w konkretnym pliku potwierdź programem `hb-shape` albo `fontforge`, zwłaszcza przy wagach rzadkich.
 - Kolumna „komercyjnie” rozstrzyga o pracach dla klienta; przy wątpliwości zawsze dodaj `--komercyjne`.
-- Przy liście plików ścieżka prowadzi do biblioteki pod `/danaco/programy/zasoby`; nie kopiuj jej do `~`.
+- Przy liście plików ścieżka prowadzi do biblioteki pod `/danaco-nexus/danaco-programs/zasoby`; nie kopiuj jej do `~`.
 
 Opis źródeł, kolumn indeksu i licencji: `references/biblioteka-krojow-i-licencje.md`.
 
@@ -199,7 +199,7 @@ wc -c inter.json
 ### Przepis 9: nagłówek indeksu i filtrowanie bez polecenia
 
 ```bash przepis
-I=/danaco/programy/zasoby/kroje/indeks-rodzin.tsv
+I=/danaco-nexus/danaco-programs/zasoby/kroje/indeks-rodzin.tsv
 head -n 1 "$I"
 awk -F'\t' '$2=="handwriting" && $3=="tak"' "$I" | cut -f1,7,9 | head -n 5
 # oczekiwane: rodzina
@@ -210,7 +210,7 @@ Pierwszy wiersz pokazuje nazwy kolumn; filtr awk wybiera pismo ręczne z komplet
 ### Przepis 10: podzbiór WOFF2 z polskimi znakami
 
 ```bash przepis
-F=/danaco/programy/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
 sh $SKILL_DIR/scripts/podzbior-polski-woff2.sh "$F" webfonty Inter
 # oczekiwane: inter-pl.woff2
 ```
@@ -231,8 +231,8 @@ grep -c '==' porownanie.txt
 ### Przepis 12: odbudowa indeksu (nie uruchamiać)
 
 ```bash przepis-bez-uruchomienia
-# powód: skrypt zapisuje pliki indeksu w /danaco/programy/zasoby, czyli w szafce programów tylko do odczytu
-/danaco/programy/zasoby/kroje/program/zbuduj_indeks_krojow.py
+# powód: skrypt zapisuje pliki indeksu w /danaco-nexus/danaco-programs/zasoby, czyli w szafce programów tylko do odczytu
+/danaco-nexus/danaco-programs/zasoby/kroje/program/zbuduj_indeks_krojow.py
 ```
 
 Odbudowę wykonuje właściciel albo konto z prawem zapisu po zmianach w bibliotece.
@@ -254,7 +254,7 @@ Wynik bez glifu `.notdef` potwierdza pokrycie.
 | "0 wynikow" bez błędu | nieznana kategoria albo zbyt wąskie filtry | użyj jednej z sześciu kategorii, poluzuj filtry |
 | krój wygląda dobrze, a plik nie ma ą | przeglądarka podstawiła glif | potwierdź `hb-shape` albo `fontforge` |
 | krój niedozwolony w pracy klienta | brak `--komercyjne` | dodaj `--komercyjne`, sprawdź kolumnę licencji |
-| WOFF2 się nie tworzy | brak `brotli` w użytym środowisku | `pyftsubset` z `/danaco/programy/bin` |
+| WOFF2 się nie tworzy | brak `brotli` w użytym środowisku | `pyftsubset` z `/danaco-nexus/danaco-programs/bin` |
 | brak ś ź ż na stronie | podzbiór `latin` bez `latin-ext` | własny podzbiór polski |
 | pliki rodziny mają różne wagi | rodzina statyczna | wybierz wagi 400 i 700 z kursywą |
 | ścieżka z nawiasami nie działa w powłoce | nazwy zmiennych krojów mają `[wght]` | ujmij ścieżkę w cudzysłów |
@@ -354,7 +354,7 @@ Przy zleceniu na dobór kroju zapisz w notatce zadania (nie w repozytorium):
 - Nie kopiuj całych katalogów krojów do projektu.
 - Nie publikuj plików TTF bez sprawdzenia licencji (OFL zakazuje sprzedaży samych plików).
 - Nie osadzaj wielu zestawów krojów bez potrzeby: każdy dodatkowy plik obciąża stronę.
-- Nie zapisuj wyników w `~` ani w `/danaco/programy/zasoby`.
+- Nie zapisuj wyników w `~` ani w `/danaco-nexus/danaco-programs/zasoby`.
 - Nie opieraj oceny pokrycia znaków na wyglądzie strony w przeglądarce.
 
 ## 17. Pytania do zleceniodawcy

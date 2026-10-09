@@ -36,9 +36,9 @@ obecne, ale traktuj je jako dostępne „przy okazji”, nie jako gwarantowaną,
   szerszą skalę) — to zakres skilla samego `uv` (osobny skill, `narzedzia-danaco`); ten skill dotyczy
   wyłącznie WYBORU interpretera bazowego.
 - **Do pracy w istniejących środowiskach domenowych Danaco** (`python-wiedza`, `python-obrazy`,
-  `python-dzwiek` i inne `python-<nazwa>` z `/danaco/programy/INDEKS.md`) — te mają już dobraną wersję Pythona i
+  `python-dzwiek` i inne `python-<nazwa>` z `/danaco-nexus/danaco-programs/INDEKS.md`) — te mają już dobraną wersję Pythona i
   zainstalowane biblioteki domenowe; nie zakładaj dla nich nowego środowiska tym mechanizmem, po prostu
-  używaj gotowego interpretera z `/danaco/programy/bin/python-<nazwa>`.
+  używaj gotowego interpretera z `/danaco-nexus/danaco-programs/bin/python-<nazwa>`.
 - **Wewnątrz repozytorium `/danaco/nexus/repozytorium` bez `--no-project`** — patrz ostrzeżenie we
   frontmatterze i sekcja 5; realne ryzyko dotknięcia współdzielonego `.venv` głównego projektu.
 - **Do wersji Pythona spoza zestawu 3.10–3.13** — 3.14 jest jako systemowy `/usr/bin/python3.14`;
@@ -47,17 +47,17 @@ obecne, ale traktuj je jako dostępne „przy okazji”, nie jako gwarantowaną,
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/bin/uv --version   # uv 0.12.13
-/danaco/programy/bin/uv python list | head -15
+/danaco-nexus/danaco-programs/bin/uv --version   # uv 0.12.13
+/danaco-nexus/danaco-programs/bin/uv python list | head -15
 ```
 `uv` jest w PATH. **Rzeczywisty katalog, z którego `uv` faktycznie bierze interpretery na tym serwerze
-to `/danaco/programy/kod/python/uv/wersje`** (sprawdzone: `uv python dir` zwraca tę ścieżkę, i zmienna
-środowiskowa `UV_PYTHON_INSTALL_DIR=/danaco/programy/kod/python/uv/wersje` jest ustawiona globalnie) — **NIE**
-`/danaco/programy/kod/python/interpretery`, mimo że tak nazywa się wpis w rejestrze programów. Sprawdzone: oba
+to `/danaco-nexus/danaco-programs/kod/python/uv/wersje`** (sprawdzone: `uv python dir` zwraca tę ścieżkę, i zmienna
+środowiskowa `UV_PYTHON_INSTALL_DIR=/danaco-nexus/danaco-programs/kod/python/uv/wersje` jest ustawiona globalnie) — **NIE**
+`/danaco-nexus/danaco-programs/kod/python/interpretery`, mimo że tak nazywa się wpis w rejestrze programów. Sprawdzone: oba
 katalogi istnieją na dysku i mają w większości pokrywającą się zawartość (3.10, 3.12, 3.13), ale
 `uv-pythony` dodatkowo zawiera 3.11 i podkatalog `ocr` którego nie ma w `python/wersje` — **to dwa
 osobne katalogi na dysku, nie ten sam przez dowiązanie symboliczne**. Dla pracy przez `uv` (opisanej w
-tym skillu) liczy się WYŁĄCZNIE `python/wersje` (`UV_PYTHON_INSTALL_DIR`) — traktuj `/danaco/programy/
+tym skillu) liczy się WYŁĄCZNIE `python/wersje` (`UV_PYTHON_INSTALL_DIR`) — traktuj `/danaco-nexus/danaco-programs/
 uv-pythony` jako nazwę katalogu w rejestrze/mapie, nie jako ścieżkę operacyjną do polegania w skryptach.
 W nowym układzie katalogów zweryfikuj tę samą zależność od zmiennej `UV_PYTHON_INSTALL_DIR` na docelowym
 serwerze przed poleganiem na konkretnej ścieżce (mapa: `uv-pythony → kod/python/interpretery`, ale
@@ -98,7 +98,7 @@ uv venv --python 3.12 .venv312
 .venv312/bin/python3 --version
 ```
 Wynik próby: `Using CPython 3.12.14`, `Python 3.12.14` — utworzenie natychmiastowe (interpreter już na
-dysku). Interpreter faktycznie użyty: `/danaco/programy/kod/python/uv/wersje/cpython-3.12.14-linux-x86_64-gnu/
+dysku). Interpreter faktycznie użyty: `/danaco-nexus/danaco-programs/kod/python/uv/wersje/cpython-3.12.14-linux-x86_64-gnu/
 bin/python3.12` (sprawdzone `readlink -f`).
 
 ### Przepis 2 — środowisko na Pythonie 3.13 (obok, bez konfliktu)
@@ -158,7 +158,7 @@ wszystkich (agentów i ludzi) pracujących w danym katalogu, bez ryzyka pomyłki
 ```bash
 uv python list | grep -E "3\.(10|11|12|13)\."
 ```
-Wynik próby: `3.13.15` i `3.12.14` i `3.10.21` mają ścieżkę lokalną (`/danaco/programy/kod/python/uv/wersje/
+Wynik próby: `3.13.15` i `3.12.14` i `3.10.21` mają ścieżkę lokalną (`/danaco-nexus/danaco-programs/kod/python/uv/wersje/
 ...`) — zainstalowane; `3.11.16` w tym konkretnym wywołaniu (bez filtra po katalogu) pokazuje się jako
 `<download available>` mimo obecności w `uv-pythony` — potwierdza, że `uv` faktycznie patrzy WYŁĄCZNIE
 na `UV_PYTHON_INSTALL_DIR` (`python/wersje`), gdzie 3.11 akurat nie ma kopii, ignorując zawartość
@@ -216,7 +216,7 @@ zmianach zachowania standardowej biblioteki między wersjami Pythona (np. zmiany
 ```bash
 uv python list --only-installed     # 3.10.21, 3.12.14, 3.13.15 (uv/wersje) + systemowy 3.14.4 (/usr/bin/python3.14)
 uv python install 3.11
-# error: Could not create temporary file … Permission denied (os error 13) at path "/danaco/programy/kod/python/uv/wersje/.tmp…"
+# error: Could not create temporary file … Permission denied (os error 13) at path "/danaco-nexus/danaco-programs/kod/python/uv/wersje/.tmp…"
 ```
 
 Sprawdzone 02.10.2026: katalog `UV_PYTHON_INSTALL_DIR` należy do root — konto nie doinstaluje
@@ -257,8 +257,8 @@ wersji nie wybiera się dla szybkości czystego Pythona, tylko dla zgodności bi
   pojedyncze dziesiątki milisekund (znacznie szybciej niż klasyczny `pip`, dzięki wspólnemu cache `uv`
   między środowiskami — pobrany raz pakiet nie jest ponownie ściągany dla kolejnego środowiska).
 - **KLUCZOWA PUŁAPKA — rozjazd między rejestrem a rzeczywistym katalogiem operacyjnym `uv`.** Patrz
-  sekcja 2 i przepis 7: `/danaco/programy/kod/python/interpretery` (nazwa w rejestrze/mapie) ≠
-  `/danaco/programy/kod/python/uv/wersje` (`UV_PYTHON_INSTALL_DIR`, faktycznie używany przez `uv`). Nie
+  sekcja 2 i przepis 7: `/danaco-nexus/danaco-programs/kod/python/interpretery` (nazwa w rejestrze/mapie) ≠
+  `/danaco-nexus/danaco-programs/kod/python/uv/wersje` (`UV_PYTHON_INSTALL_DIR`, faktycznie używany przez `uv`). Nie
   zakładaj zgodności zawartości obu katalogów — zawsze `uv python list`/`uv python dir` jako źródło
   prawdy, nie przeglądanie plików w `uv-pythony` bezpośrednio.
 - **KLUCZOWA PUŁAPKA — `uv run`/`uv sync` bez `--no-project` we wspólnym drzewie repozytorium.** Patrz

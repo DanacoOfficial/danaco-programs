@@ -1,3 +1,3 @@
 #!/bin/sh
 # krita-mcp-krita: Krita bez ekranu z wtyczka Krita MCP Bridge (HTTP 127.0.0.1:5678) - uruchamiac przed uzyciem krita-mcp.
-exec /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh "$@"
+exec /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh "$@"

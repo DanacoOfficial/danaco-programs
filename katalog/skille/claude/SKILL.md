@@ -1,6 +1,6 @@
 ---
 name: claude
-description: "Klient Claude Code w wierszu poleceń na danaco-nexus (jedna instalacja kont admin i agent: /danaco/uzytkownik/claude-code, polecenie bin/claude; tę samą uruchamia aplikacja Claude przez ~/.claude/remote/ccd-cli) — programowe uruchomienie kolejnej instancji Claude ze skryptu w trybie `-p`/`--print` z wyjściem text/JSON/stream-json. Sięgaj po ten skill, gdy zadanie wymaga wywołania Claude jako podprocesu (druga opinia, sesja pomocnicza o zawężonych uprawnieniach, wsad promptów) — NIE gdy zadanie samo JEST już sesją Claude Code. Zweryfikowane 03.10.2026: które `claude` trafia do PATH (sesja aplikacji desktop vs logowanie), gdzie jest konfiguracja konta (~/.claude, ~/.claude.json, ustawienia zarządzane /etc/claude-code), stan logowania samodzielnego `claude -p` na kontach admin i agent (sprawdzaj `claude auth status` przed planowaniem `-p`)."
+description: "Klient Claude Code w wierszu poleceń na danaco-nexus (jedna instalacja kont admin i agent: /danaco-nexus/danaco-services/claude-code, polecenie bin/claude; tę samą uruchamia aplikacja Claude przez ~/.claude/remote/ccd-cli) — programowe uruchomienie kolejnej instancji Claude ze skryptu w trybie `-p`/`--print` z wyjściem text/JSON/stream-json. Sięgaj po ten skill, gdy zadanie wymaga wywołania Claude jako podprocesu (druga opinia, sesja pomocnicza o zawężonych uprawnieniach, wsad promptów) — NIE gdy zadanie samo JEST już sesją Claude Code. Zweryfikowane 03.10.2026: które `claude` trafia do PATH (sesja aplikacji desktop vs logowanie), gdzie jest konfiguracja konta (~/.claude, ~/.claude.json, ustawienia zarządzane /etc/claude-code), stan logowania samodzielnego `claude -p` na kontach admin i agent (sprawdzaj `claude auth status` przed planowaniem `-p`)."
 ---
 
 # claude — Claude Code jako podproces z wiersza poleceń
@@ -31,22 +31,22 @@ strukturalnie (JSON). Wersje na serwerze — sekcja 2 (zmieniają się codzienni
 
 ## 2. Instalacja, wersje i logowanie (instalacja sprawdzona 04.10.2026, logowanie 03.10.2026)
 
-Jedna instalacja dla kont `admin` i `agent`: `/danaco/uzytkownik/claude-code` (polecenie właściciela
+Jedna instalacja dla kont `admin` i `agent`: `/danaco-nexus/danaco-services/claude-code` (polecenie właściciela
 z 04.10.2026; opis: `README.md` tamże). Innych instalacji dla kont się nie zakłada. Code CLI Nexusa ma
 osobną instalację i osobny plan. Wpisu `claude` w rejestrze programów nie ma (usunięty 04.10.2026 na
 polecenie właściciela).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/uzytkownik/claude-code/bin/claude` → `../ccd-cli/<nazwa>` (04.10.2026: wydanie 2.1.289 pod nazwą `2.1.286`) |
-| Pliki programu | `/danaco/uzytkownik/claude-code/ccd-cli/<nazwa>` — nazwa to wersja, której oczekuje aplikacja Claude; treść to wydanie Anthropic z jedną zmianą: limit agentów orkiestracji 1000 (suma SHA-256 po odwróceniu tej zmiany = manifest) |
-| Sesje aplikacji Claude | `~/.claude/remote/ccd-cli` w obu kontach to dowiązanie do `/danaco/uzytkownik/claude-code/ccd-cli`; uruchamia je serwer zdalny aplikacji `~/.claude/remote/srv/<id>/server` |
+| Polecenie | `/danaco-nexus/danaco-services/claude-code/bin/claude` → `../ccd-cli/<nazwa>` (04.10.2026: wydanie 2.1.289 pod nazwą `2.1.286`) |
+| Pliki programu | `/danaco-nexus/danaco-services/claude-code/ccd-cli/<nazwa>` — nazwa to wersja, której oczekuje aplikacja Claude; treść to wydanie Anthropic z jedną zmianą: limit agentów orkiestracji 1000 (suma SHA-256 po odwróceniu tej zmiany = manifest) |
+| Sesje aplikacji Claude | `~/.claude/remote/ccd-cli` w obu kontach to dowiązanie do `/danaco-nexus/danaco-services/claude-code/ccd-cli`; uruchamia je serwer zdalny aplikacji `~/.claude/remote/srv/<id>/server` |
 | Strażnik | `/usr/local/sbin/danaco-claude-code-pilnuj`: dowiązania, prawa, suma z manifestem, `bin/claude`, `stan.json`; raz na dobę nowsze wydanie z kanału latest, bez poprzednich wersji; `--najnowsza`, `--wersja X.Y.Z` |
 
 **Które `claude` dostajesz w Bash.** `PATH` z `/etc/environment` zaczyna się od
-`/danaco/uzytkownik/claude-code/bin` (od 04.10.2026). W sesji aplikacji Claude `PATH` pochodzi
+`/danaco-nexus/danaco-services/claude-code/bin` (od 04.10.2026). W sesji aplikacji Claude `PATH` pochodzi
 z serwera zdalnego aplikacji i nie zawiera katalogu Claude Code. Zawsze działa ścieżka bezwzględna
-`/danaco/uzytkownik/claude-code/bin/claude`.
+`/danaco-nexus/danaco-services/claude-code/bin/claude`.
 
 **Logowanie samodzielnego `claude -p`.** Sesja aplikacji desktop uwierzytelnia się przez aplikację
 (host), nie przez pliki konta — to, że bieżąca sesja działa, nie znaczy, że zadziała `claude -p`
@@ -65,7 +65,7 @@ logowania: `--version`, `--help`, `auth status`. Przywrócenie logowania konta n
   danaco i ich dane), `CLAUDE.md` (dowiązanie do `~/CLAUDE.md`); stan konta i serwery MCP użytkownika
   — `~/.claude.json` (w `~`, nie w `~/.claude`). Ustawienia zarządzane serwera: `/etc/claude-code`
   (niezmienne, chronione strażą pakietów — nie zmieniasz ich).
-- **Wyniki `-p` i dane wejściowe wsadu** kieruj do **`$TMPDIR`** = `/danaco/cache/konta/<konto>/tmp`,
+- **Wyniki `-p` i dane wejściowe wsadu** kieruj do **`$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/<konto>/tmp`,
   nie do `~`. Prompty z plików, odpowiedzi JSON, logi — tam.
 - **`--add-dir`** rozszerza dostęp narzędzi pod-agenta o wskazane katalogi — używaj świadomie, tylko
   te potrzebne zadaniu (zasada najmniejszych uprawnień).
@@ -93,7 +93,7 @@ Wyniki do `$TMPDIR`. Przepis 1 sprawdzony 03.10.2026; przepisy z `-p` to wzorce 
 
 ### Przepis 1 — sprawdzenie stanu (sprawdzone)
 ```bash
-/danaco/uzytkownik/claude-code/bin/claude --version   # 04.10.2026: 2.1.289 (Claude Code)
+/danaco-nexus/danaco-services/claude-code/bin/claude --version   # 04.10.2026: 2.1.289 (Claude Code)
 claude auth status | jq '{loggedIn, authMethod}'   # tylko pola stanu, bez danych konta
 ```
 `auth status` to pierwszy krok — przy `loggedIn: false` nie uruchamiaj `-p`, zgłoś brak logowania
@@ -284,7 +284,7 @@ warunek na tym JSON-ie, nie „wrażenie" z odpowiedzi.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `-p`: „Failed to authenticate: OAuth session expired and could not be refreshed” | wygasłe logowanie konta (`loggedIn: false`) | zgłoś właścicielowi (`claude auth login` w jego terminalu); sprawdź `auth status` |
-| `claude: command not found` albo inna wersja niż oczekiwana | w sesji aplikacji Claude `PATH` nie zawiera katalogu Claude Code | ścieżka bezwzględna `/danaco/uzytkownik/claude-code/bin/claude` |
+| `claude: command not found` albo inna wersja niż oczekiwana | w sesji aplikacji Claude `PATH` nie zawiera katalogu Claude Code | ścieżka bezwzględna `/danaco-nexus/danaco-services/claude-code/bin/claude` |
 | `--output-format` ignorowane | użyto bez `-p`/`--print` | działa TYLKO z `--print` |
 | pod-agent zrobił za dużo (wykonał kod) | brak zawężenia narzędzi | `--allowedTools`/`--disallowedTools`/`--permission-mode plan` |
 | przepalony budżet | brak limitu we wsadzie | `--max-budget-usd` per wywołanie |

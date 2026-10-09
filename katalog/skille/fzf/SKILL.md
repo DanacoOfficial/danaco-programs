@@ -48,10 +48,10 @@ do `pytest`, pakietu do `gotestsum`, gałęzi do porównania w `bramka --od REV`
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `fzf` → `/danaco/programy/bin/fzf` → `/danaco/programy/kod/narzedzia/fzf/fzf` |
+| Polecenie | `fzf` → `/danaco-nexus/danaco-programs/bin/fzf` → `/danaco-nexus/danaco-programs/kod/narzedzia/fzf/fzf` |
 | Wersja | `0.74.4 (a140afeb)` |
 | Źródło | plik `ZRODLO`: `fzf-0.74.4-linux_amd64.tar.gz` z wydań GitHub |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "fzf"`, wywołanie `fd -t f \| fzf --filter 'kosz rab'` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "fzf"`, wywołanie `fd -t f \| fzf --filter 'kosz rab'` |
 | Integracja z powłoką | `fzf --bash` wypisuje skrypt (939 linii) z klawiszami i uzupełnianiem; nic nie jest instalowane w `~` |
 
 ## 3. Pliki tymczasowe i konfiguracja
@@ -59,7 +59,7 @@ do `pytest`, pakietu do `gotestsum`, gałęzi do porównania w `bramka --od REV`
 - fzf nie ma cache. Plik historii zapytań powstaje tylko z `--history=PLIK` — trzymaj go w
   `$XDG_CACHE_HOME` lub `$TMPDIR`, nie w repozytorium; do `~` konto i tak nie zapisze nowego pliku.
 - Listy robocze (np. wynik `fd` do wielokrotnego filtrowania) zapisuj w `$TMPDIR` =
-  `/danaco/cache/konta/$USER/tmp`.
+  `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 - Zmienne: `FZF_DEFAULT_OPTS` (domyślne opcje — działają **także** w `--filter`, sprawdzone:
   `FZF_DEFAULT_OPTS='--exact'` zmienił wynik `krab` na brak dopasowań), `FZF_DEFAULT_OPTS_FILE`,
   `FZF_DEFAULT_COMMAND` (źródło listy, gdy stdin jest terminalem), `FZF_API_KEY` (dla `--listen`).
@@ -185,9 +185,9 @@ W sesji agenta używaj `--filter`; `-1`/`-0` przydają się w skryptach uruchami
 
 ### Przepis 10. Duże listy
 ```bash
-fd -t f . /danaco/programy/kod > "$TMPDIR/pliki.txt"      # 700 632 ścieżek w 2,5 s
+fd -t f . /danaco-nexus/danaco-programs/kod > "$TMPDIR/pliki.txt"      # 700 632 ścieżek w 2,5 s
 fzf --filter 'bramka glowny' < "$TMPDIR/pliki.txt" | head -3
-# /danaco/programy/kod/bramka/bramka/glowny.py na pierwszym miejscu, 0,07 s
+# /danaco-nexus/danaco-programs/kod/bramka/bramka/glowny.py na pierwszym miejscu, 0,07 s
 fzf --filter 'bramka glowny' --no-sort < "$TMPDIR/pliki.txt" | wc -l     # 2195 dopasowań, 0,16 s
 ```
 Rozmyte dopasowanie jest hojne (2195 trafień) — dopisz kolejne kawałki albo `'`/`^`/`$`, żeby zawęzić.
@@ -210,9 +210,9 @@ do sterowania z zewnątrz (z kluczem `FZF_API_KEY`) — rzadko potrzebne.
 
 ### Przepis 13. „Czy chodziło o…” — nazwa programu lub skilla z literówką
 ```bash
-ls /danaco/programy/bin | fzf --filter 'mdlint' | head -3                 # markdownlint-cli2
-ls /danaco/programy/katalog/skille | fzf --filter 'ffmpg' | head -3       # ffmpeg-9
-ls /danaco/programy/bin | fzf --filter 'imgmagic' | head -3               # (nic)
+ls /danaco-nexus/danaco-programs/bin | fzf --filter 'mdlint' | head -3                 # markdownlint-cli2
+ls /danaco-nexus/danaco-programs/katalog/skille | fzf --filter 'ffmpg' | head -3       # ffmpeg-9
+ls /danaco-nexus/danaco-programs/bin | fzf --filter 'imgmagic' | head -3               # (nic)
 ```
 Litery zapytania muszą występować w tej samej kolejności: `mdlint` pasuje do
 **m**arkdownlint-cli2 → m-d-l-i-n-t po kolei, a `imgmagic` do `magick` nie (brak `i`, `g` przed `m`).
@@ -258,8 +258,8 @@ najblizszy() {
   local q=$1 d=${2:-.}
   fd -t f . "$d" | FZF_DEFAULT_OPTS= fzf --scheme=path --filter "$q" | head -1 | grep .
 }
-# kandydaci ZAPYTANIE — do 5 propozycji programów z /danaco/programy/bin
-kandydaci() { ls /danaco/programy/bin | FZF_DEFAULT_OPTS= fzf --filter "$1" | head -5; }
+# kandydaci ZAPYTANIE — do 5 propozycji programów z /danaco-nexus/danaco-programs/bin
+kandydaci() { ls /danaco-nexus/danaco-programs/bin | FZF_DEFAULT_OPTS= fzf --filter "$1" | head -5; }
 ```
 Sprawdzone: `najblizszy 'fakt test' "$TMPDIR/proba-sc"` → `…/faktura/faktura_test.go` (kod 0),
 `najblizszy 'qqqq' …` → kod 1 (dzięki `grep .`, bo sam `head` zawsze kończy się sukcesem);
@@ -303,7 +303,7 @@ wyrażenie regularne pozwala rozciąć także numer faktury. Do obliczeń (sumy,
 ## 8. Wydajność
 
 - 700 tys. wierszy: dopasowanie i sortowanie w ułamku sekundy (0,07–0,16 s); ograniczeniem jest
-  zwykle wygenerowanie listy (`fd` 2,5 s po `/danaco/programy/kod`).
+  zwykle wygenerowanie listy (`fd` 2,5 s po `/danaco-nexus/danaco-programs/kod`).
 - `--tail=N` trzyma w pamięci tylko ostatnie N wierszy (strumienie logów).
 - `--no-sort` jest szybszy przy bardzo dużych listach, gdy kolejność wejścia wystarcza.
 - `--sync` przy filtrach wieloetapowych czeka na pełne wejście przed wyszukaniem.

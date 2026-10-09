@@ -58,9 +58,9 @@ Czego `python-copy` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `python-copy` |
-| ścieżka | `/danaco/programy/bin/python-copy` |
-| program i biblioteka | `/danaco/programy/tresci/warsztat-copy/program/` |
-| dane (tylko do odczytu) | `/danaco/programy/tresci/warsztat-copy/dane` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/python-copy` |
+| program i biblioteka | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` |
+| dane (tylko do odczytu) | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` |
 | wersje | Python 3.12.14, morfeusz2 1.99.15, wordfreq 3.1.1 |
 | dziedzina w rejestrze | dokumenty |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

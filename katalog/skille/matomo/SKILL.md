@@ -10,7 +10,7 @@ license: Matomo — GPL-3.0 (rdzeń/Core, potwierdzone w repozytorium projektu);
 
 Matomo 5.14.0 (PHP 8.5.4): statystyki odwiedzin, źródła ruchu, cele i konwersje, e-commerce,
 raporty niestandardowe — dane w bazie klienta, nie u zewnętrznego dostawcy. Wydanie wzorcowe w
-`/danaco/programy/aplikacje/matomo/program/` (110 MB) — tylko do odczytu, kopiujesz per projekt
+`/danaco-nexus/danaco-programs/aplikacje/matomo/program/` (110 MB) — tylko do odczytu, kopiujesz per projekt
 (`cp -a`); z oryginału nic nie uruchomisz (Matomo zapisuje do własnego katalogu).
 
 **Kiedy nie:** jedna strona statyczna i wystarczy liczba wejść → analiza logów serwera WWW

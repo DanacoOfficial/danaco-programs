@@ -55,7 +55,7 @@ własna weryfikacja). SHA-256 zostaje, gdy musisz dopasować się do cudzych, is
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/b3sum` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/b3sum` |
 | wersja | 1.8.2 |
 | test działania | `b3sum --version >/dev/null 2>&1` |
 | pamięć podręczna | brak: program czyta plik strumieniowo |

@@ -1,6 +1,6 @@
 ---
 name: bats
-description: "bats 1.13.0 (Bash Automated Testing System) — testy skryptów powłoki i nakładek: pliki .bats z blokami @test, polecenie run z $status/$output/$lines (także osobny $stderr), setup/teardown, katalog tymczasowy każdego testu, zaślepki poleceń przez PATH, filtry nazw i tagów, uruchamianie równoległe (-j z GNU parallel), wynik TAP, pretty, JUnit. Użyj do regresji skryptów wdrożeniowych, nakładek z /danaco/programy/bin i narzędzi CLI, gdy zmiana skryptu ma być sprawdzona automatycznie. Analiza statyczna skryptów — shellcheck; formatowanie — shfmt. Biblioteki bats-assert/bats-support nie są zainstalowane — w skillu są zamienniki."
+description: "bats 1.13.0 (Bash Automated Testing System) — testy skryptów powłoki i nakładek: pliki .bats z blokami @test, polecenie run z $status/$output/$lines (także osobny $stderr), setup/teardown, katalog tymczasowy każdego testu, zaślepki poleceń przez PATH, filtry nazw i tagów, uruchamianie równoległe (-j z GNU parallel), wynik TAP, pretty, JUnit. Użyj do regresji skryptów wdrożeniowych, nakładek z /danaco-nexus/danaco-programs/bin i narzędzi CLI, gdy zmiana skryptu ma być sprawdzona automatycznie. Analiza statyczna skryptów — shellcheck; formatowanie — shfmt. Biblioteki bats-assert/bats-support nie są zainstalowane — w skillu są zamienniki."
 ---
 
 # bats — testy skryptów Bash
@@ -26,7 +26,7 @@ not ok 6 celowo błędny
 #   `[ "$output" = "999" ]' failed
 ok 7 pominięty # skip czeka na stawkę 5%
 ```
-Kiedy sięgać: skrypty wdrożeniowe i porządkowe, nakładki `/danaco/programy/bin/*` (czy uruchamiają
+Kiedy sięgać: skrypty wdrożeniowe i porządkowe, nakładki `/danaco-nexus/danaco-programs/bin/*` (czy uruchamiają
 właściwe środowisko), narzędzia CLI w Bash, regresja po refaktoryzacji skryptu, sprawdzenie kodów
 wyjścia i komunikatów błędów.
 
@@ -51,16 +51,16 @@ obok bramki; `shellcheck` w `pre-commit`. Test nakładek serwera (przepis 9) mo�
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `bats` → `/danaco/programy/bin/bats` → `/danaco/programy/kod/narzedzia/node-jakosc/node_modules/.bin/bats` (pakiet npm `bats` = bats-core) |
+| Polecenie | `bats` → `/danaco-nexus/danaco-programs/bin/bats` → `/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/.bin/bats` (pakiet npm `bats` = bats-core) |
 | Wersja | `Bats 1.13.0` |
 | Biblioteki pomocnicze | **brak** `bats-support`, `bats-assert`, `bats-file` w `node_modules` — używaj zwykłych testów `[ … ]`/`[[ … ]]` lub własnego pliku pomocniczego (przepis 6) |
-| Równoległość | `-j N` wymaga GNU parallel — jest (`/danaco/programy/bin/parallel`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, wpis `"polecenie": "bats"`, wywołanie `bats tests/` |
+| Równoległość | `-j N` wymaga GNU parallel — jest (`/danaco-nexus/danaco-programs/bin/parallel`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, wpis `"polecenie": "bats"`, wywołanie `bats tests/` |
 
 ## 3. Pliki tymczasowe
 
 - Każdy przebieg tworzy katalog `$TMPDIR/bats-run-XXXXXX` (sprawdzone:
-  `/danaco/cache/konta/admin/tmp/bats-run-bLbZ6E/test/5` dla testu nr 5) i usuwa go po zakończeniu;
+  `/danaco-nexus/danaco-cache/konta/admin/tmp/bats-run-bLbZ6E/test/5` dla testu nr 5) i usuwa go po zakończeniu;
   `--no-tempdir-cleanup` zostawia go do diagnozy.
 - W testach używaj **`$BATS_TEST_TMPDIR`** (osobny katalog na test) i `$BATS_FILE_TMPDIR` (na plik) —
   nigdy stałych ścieżek w `/tmp`, `~` czy katalogu projektu.
@@ -101,7 +101,7 @@ najmniej jeden nieudany.
 #!/usr/bin/env bats
 bats_require_minimum_version 1.5.0        # wymagane dla run -N i --separate-stderr
 
-setup_file()     { export PATH="/danaco/programy/bin:$PATH"; }   # raz na plik
+setup_file()     { export PATH="/danaco-nexus/danaco-programs/bin:$PATH"; }   # raz na plik
 setup()          { load pomocnicze; }                            # przed każdym testem (pomocnicze.bash)
 teardown()       { :; }                                          # po każdym teście
 teardown_file()  { :; }                                          # raz na koniec pliku
@@ -234,11 +234,11 @@ portów. `--no-parallelize-within-files` zostawia równoległość tylko między
 ### Przepis 9. Testy nakładek i narzędzi serwera
 ```bash
 # test/nakladki.bats
-setup_file() { export PATH="/danaco/programy/bin:$PATH"; }
+setup_file() { export PATH="/danaco-nexus/danaco-programs/bin:$PATH"; }
 @test "python-narzedzia uruchamia srodowisko narzedzia" {
   run python-narzedzia -c 'import sys; print(sys.prefix)'
   [ "$status" -eq 0 ]
-  [ "$output" = "/danaco/programy/kod/python/srodowiska/narzedzia" ]
+  [ "$output" = "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia" ]
 }
 @test "python-narzedzia ma peewee" { run python-narzedzia -c 'import peewee'; [ "$status" -eq 0 ]; }
 @test "bramka --help konczy sie kodem 0" {
@@ -252,7 +252,7 @@ ok 1 python-narzedzia uruchamia srodowisko narzedzia
 ok 2 python-narzedzia ma peewee
 ok 3 bramka --help konczy sie kodem 0
 ```
-Taki zestaw to szybka kontrola po zmianach w `/danaco/programy/bin` (np. czy nakładka wskazuje właściwe
+Taki zestaw to szybka kontrola po zmianach w `/danaco-nexus/danaco-programs/bin` (np. czy nakładka wskazuje właściwe
 środowisko — typowy błąd to dowiązanie zamiast `exec`, które uruchamia interpreter bez pakietów).
 
 ### Przepis 10. Komunikaty w raporcie i pliki tymczasowe testu
@@ -262,7 +262,7 @@ Taki zestaw to szybka kontrola po zmianach w `/danaco/programy/bin` (np. czy nak
   [ -f "$BATS_TEST_TMPDIR/x" ]
   echo "# katalog: $BATS_TEST_TMPDIR" >&3        # widoczne w raporcie
 }
-# wynik: # katalog: /danaco/cache/konta/admin/tmp/bats-run-bLbZ6E/test/5
+# wynik: # katalog: /danaco-nexus/danaco-cache/konta/admin/tmp/bats-run-bLbZ6E/test/5
 ```
 
 ### Przepis 11. Wyjścia wszystkich testów do plików
@@ -353,8 +353,8 @@ bats --abort test/brutto.bats
 # ok 1 … ok 5, not ok 6 celowo błędny      ← test 7 („pominięty”) nie został już uruchomiony
 bats --no-tempdir-cleanup -f '23%' test/brutto.bats
 # ok 1 23% od 10000 groszy
-# BATS_RUN_TMPDIR: /danaco/cache/konta/admin/tmp/bats-run-jibO0G
-ls /danaco/cache/konta/admin/tmp/bats-run-jibO0G
+# BATS_RUN_TMPDIR: /danaco-nexus/danaco-cache/konta/admin/tmp/bats-run-jibO0G
+ls /danaco-nexus/danaco-cache/konta/admin/tmp/bats-run-jibO0G
 # 1-brutto.bats.src  bats-gather-tests.trace  file  gather-tests.out  suite …
 ```
 `--abort` skraca czekanie w długich zestawach (np. gdy pierwszy test wykazał, że środowisko nie działa).
@@ -412,7 +412,7 @@ danych (np. plikach klienta „Faktura 01.pdf”).
 - [ ] Pliki tymczasowe tylko w `$BATS_TEST_TMPDIR`; `.bats/` w `.gitignore`.
 - [ ] Zależności zewnętrzne zaślepione; testy integracyjne otagowane.
 - [ ] Raport JUnit w CI; `shellcheck` na skryptach i testach.
-- [ ] Testy nakładek serwera po zmianach w `/danaco/programy/bin`.
+- [ ] Testy nakładek serwera po zmianach w `/danaco-nexus/danaco-programs/bin`.
 - [ ] Dane „trudne” w testach: zera wiodące, spacje w nazwach plików, puste argumenty, polskie znaki.
 
 ## 11. Ścieżka nauki

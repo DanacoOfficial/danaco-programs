@@ -17,7 +17,7 @@ Do skryptowania brył, pomiarów i eksportu czytaj `skrypty-part-i-partdesign.md
 
 ## Czym jest polecenie `freecad`
 
-`/danaco/programy/bin/freecad` to nakładka na FreeCAD 1.1.3 w postaci AppImage z interfejsem
+`/danaco-nexus/danaco-programs/bin/freecad` to nakładka na FreeCAD 1.1.3 w postaci AppImage z interfejsem
 Qt. Pierwszy argument nakładki może być plikiem projektu albo nazwą programu dołączonego do
 paczki. Z rejestru wynikają trzy zastosowania nakładki:
 

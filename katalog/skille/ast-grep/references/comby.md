@@ -2,7 +2,7 @@
 
 ## Polecenie comby
 
-`comby` (`/danaco/programy/bin/comby`) wyszukuje i zamienia kod strukturalnie, dla dowolnego języka: szablon z dziurami `:[nazwa]` rozumie nawiasy, cudzysłowy i komentarze, więc zmienia wywołania z zagnieżdżonymi argumentami tam, gdzie wyrażenie regularne zawodzi. Do wzorców opartych o drzewo składni konkretnego języka służy `ast-grep`; comby wygrywa przy językach bez gramatyki i przy szybkich, jednorazowych przepisaniach.
+`comby` (`/danaco-nexus/danaco-programs/bin/comby`) wyszukuje i zamienia kod strukturalnie, dla dowolnego języka: szablon z dziurami `:[nazwa]` rozumie nawiasy, cudzysłowy i komentarze, więc zmienia wywołania z zagnieżdżonymi argumentami tam, gdzie wyrażenie regularne zawodzi. Do wzorców opartych o drzewo składni konkretnego języka służy `ast-grep`; comby wygrywa przy językach bez gramatyki i przy szybkich, jednorazowych przepisaniach.
 
 ```
 comby 'oblicz(:[a], :[b])' 'oblicz(:[b], :[a])' .py -d src -diff

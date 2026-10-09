@@ -20,7 +20,7 @@ szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w 
 
 `logo-marki` znajduje logotyp marki i zapisuje go jako plik SVG razem z plikiem licencji. Źródłami są:
 
-- lokalny indeks `/danaco/programy/zasoby/logotypy/indeks.tsv` (28,7 tys. marek; 12,9 tys. marek dozwolonych
+- lokalny indeks `/danaco-nexus/danaco-programs/zasoby/logotypy/indeks.tsv` (28,7 tys. marek; 12,9 tys. marek dozwolonych
   komercyjnie),
 - zestawy Iconify (Simple Icons, gilbarbara, theSVG, selfh.st, Devicon i inne) oraz svgl,
 - Wikidata i Wikimedia Commons (około 147 tys. elementów z logo, plik online),
@@ -62,10 +62,10 @@ gdy o symbol ogólny, użyj `danaco-ikona`.
 | Element | Wartość |
 |---|---|
 | polecenie | `logo-marki` |
-| ścieżka | `/danaco/programy/bin/logo-marki` |
-| indeks | `/danaco/programy/zasoby/logotypy/indeks.tsv` |
-| zestawy Iconify | `/danaco/programy/zasoby/web/ikony/iconify` |
-| zbiór niekomercyjny | `/danaco/programy/zasoby/tylko-niekomercyjnie/logotypy/vectorlogozone` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/logo-marki` |
+| indeks | `/danaco-nexus/danaco-programs/zasoby/logotypy/indeks.tsv` |
+| zestawy Iconify | `/danaco-nexus/danaco-programs/zasoby/web/ikony/iconify` |
+| zbiór niekomercyjny | `/danaco-nexus/danaco-programs/zasoby/tylko-niekomercyjnie/logotypy/vectorlogozone` |
 | wersja programu | 1.1 |
 | dziedzina w rejestrze | grafika |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -202,7 +202,7 @@ SVG z Simple Icons ma domyślnie `fill="currentColor"`, a po `--kolor` ma kolor 
 ### Przepis 8: logo ze zbioru svgl
 
 ```bash przepis
-logo-marki --svg /danaco/programy/zasoby/web/ikony/svgl/vercel_dark.svg -o vercel.svg
+logo-marki --svg /danaco-nexus/danaco-programs/zasoby/web/ikony/svgl/vercel_dark.svg -o vercel.svg
 ls vercel.svg
 # oczekiwane: vercel.svg
 ```
@@ -261,7 +261,7 @@ logo-marki --pobierz "$ADRES_Z_COMMONS" -o orlen.svg --licencja "Public domain (
 | ograniczyć do zestawu | `logo-marki marka --zrodlo simple-icons` |
 | wyeksportować SVG | `logo-marki --svg iconify:simple-icons:slug -o plik.svg` |
 | nadać kolor marki | `logo-marki --svg ... --kolor '#RRGGBB' -o plik.svg` |
-| logo ze zbioru svgl | `logo-marki --svg /danaco/programy/zasoby/web/ikony/svgl/plik.svg -o plik.svg` |
+| logo ze zbioru svgl | `logo-marki --svg /danaco-nexus/danaco-programs/zasoby/web/ikony/svgl/plik.svg -o plik.svg` |
 | szukać w Commons | `logo-marki marka --online` |
 | logo po domenie | `logo-marki --domena domena.pl` |
 | pobrać plik z Commons | `logo-marki --pobierz URL -o plik.svg --licencja "..."` |
@@ -353,7 +353,7 @@ Przy zleceniu na logotypy zapisz w notatce zadania (nie w repozytorium):
 - Nie używaj logo z [NIEKOMERCYJNE] w materiałach klienta.
 - Nie wpisuj kluczy API do plików projektu ani do poleceń zapisywanych w dzienniku.
 - Nie kopiuj całych zbiorów logotypów do projektu: eksportuj tylko potrzebne.
-- Nie zapisuj wyników w `~` ani w `/danaco/programy/zasoby`.
+- Nie zapisuj wyników w `~` ani w `/danaco-nexus/danaco-programs/zasoby`.
 
 ## 17. Pytania do zleceniodawcy
 

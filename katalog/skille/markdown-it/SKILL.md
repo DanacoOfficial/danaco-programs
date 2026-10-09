@@ -48,9 +48,9 @@ Wybierz `markdown-it`, gdy wystarczy szybki fragment HTML z zaufanego Markdowna.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `markdown-it`, plik `/danaco/programy/bin/markdown-it` |
+| Polecenie | `markdown-it`, plik `/danaco-nexus/danaco-programs/bin/markdown-it` |
 | Wersja | markdown-it-py 4.2.0 |
-| Środowisko | `wiedza` (`/danaco/programy/kod/python/srodowiska/wiedza`) |
+| Środowisko | `wiedza` (`/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza`) |
 | Dział | dokumenty |
 | Wywołanie | `markdown-it README.md > readme.html` |
 | Sprawdzenie działania | `echo '# a' \| markdown-it --stdin \| grep -q h1` |
@@ -58,7 +58,7 @@ Wybierz `markdown-it`, gdy wystarczy szybki fragment HTML z zaufanego Markdowna.
 | Serwer | tylko danaco-nexus |
 
 Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -108,7 +108,7 @@ W potokach i skryptach zawsze `--stdin` i `timeout`. Szczegóły zakresu CommonM
 | `scripts/strona-z-markdown.sh` | `PLIK.md WYJŚCIE.html [TYTUŁ]` | kompletna strona HTML (UTF-8, viewport, tytuł) z treścią z `markdown-it` |
 | `scripts/render-bezpieczny.py` | `PLIK\|- [--wyjscie PLIK] [--zachowaj-html]` | Markdown do HTML z wyłączonym surowym HTML (biblioteka, interpreter środowiska `wiedza`) |
 
-Skrypt Pythona uruchamiaj interpreterem `/danaco/programy/kod/python/srodowiska/wiedza/bin/python`.
+Skrypt Pythona uruchamiaj interpreterem `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python`.
 
 ## 9. Przepisy
 
@@ -176,7 +176,7 @@ echo '<script>alert(1)</script>' | markdown-it --stdin
 Biblioteka z wyłączonym HTML zamienia znaczniki na tekst.
 
 ```bash przepis
-PY=/danaco/programy/kod/python/srodowiska/wiedza/bin/python
+PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python
 echo '<script>alert(1)</script>' | $PY $SKILL_DIR/scripts/render-bezpieczny.py -
 # oczekiwane: &lt;script&gt;alert(1)&lt;/script&gt;
 ```
@@ -254,7 +254,7 @@ markdown-it
 2. Polskie litery bez zmian; strona ma `<meta charset="utf-8">`.
 3. Tabele GFM, jeśli były, nie zostały zamienione; zaplanuj inne narzędzie.
 4. Dla treści niezaufanych użyto trybu bez surowego HTML.
-5. Wynik zapisano w katalogu projektu; nic nie trafiło do `~` ani `/danaco/programy`.
+5. Wynik zapisano w katalogu projektu; nic nie trafiło do `~` ani `/danaco-nexus/danaco-programs`.
 
 ## 13. Scenariusze zleceń
 
@@ -322,7 +322,7 @@ Nie. Polecenie daje wyłącznie HTML. Do PDF służy `pandoc` albo przejście z 
 
 ### Gdzie zapisywać wyniki?
 
-W katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` jest
+W katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` jest
 tylko do odczytu.
 
 ## 16. Słownik pojęć
@@ -346,7 +346,7 @@ tylko do odczytu.
 2. Nie wklejaj wyniku z treści niezaufanych na stronę bez trybu bezpiecznego.
 3. Nie obiecuj tabel w wyniku, jeśli źródło jest w składni GitHuba.
 4. Nie zakładaj, że wynik jest kompletną stroną: to sam fragment.
-5. Nie zapisuj wyników w katalogu domowym ani w `/danaco/programy`.
+5. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 6. Nie wymyślaj opcji polecenia: potwierdzone są pliki jako argumenty i `--stdin`.
 7. Nie uruchamiaj skryptu Pythona zwykłym `python3`, tylko interpreterem środowiska `wiedza`.
 8. Nie zastępuj `pandoc` tam, gdzie potrzebny jest DOCX, PDF albo szablon dokumentu.
@@ -423,8 +423,8 @@ przede wszystkim tabele niezamienione na HTML oraz surowy HTML przepuszczony do 
 | pliki źródłowe Markdown | katalog projektu | polecenie ich nie zmienia |
 | wynik konwersji | katalog projektu lub `$TMPDIR` | tworzy go przekierowanie albo skrypt |
 | strona z szablonem | wskazany plik `.html` | skrypt wypisuje liczbę bajtów |
-| środowisko biblioteki | `/danaco/programy/kod/python/srodowiska/wiedza` | tylko do odczytu |
-| polecenie | `/danaco/programy/bin/markdown-it` | tylko do odczytu |
+| środowisko biblioteki | `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza` | tylko do odczytu |
+| polecenie | `/danaco-nexus/danaco-programs/bin/markdown-it` | tylko do odczytu |
 
 Polecenie nie tworzy plików konfiguracyjnych ani pamięci podręcznej, więc po pracy nie ma czego sprzątać poza
 własnymi wynikami.
@@ -449,7 +449,7 @@ wymaga takiej opcji, sprawdź pomoc programu w katalogu programów, zamiast ją 
 1. Zacznij od pytania, czy źródło jest zaufane, bo od tego zależy wybór polecenia lub skryptu bezpiecznego.
 2. Jeśli w źródle widzisz potoki tabelaryczne, od razu wybierz inne narzędzie i zapisz powód w raporcie.
 3. W skryptach zawsze podawaj wejście jawnie: plik albo `--stdin`.
-4. Wynik zawsze zapisuj poza katalogiem domowym i poza `/danaco/programy`.
+4. Wynik zawsze zapisuj poza katalogiem domowym i poza `/danaco-nexus/danaco-programs`.
 5. Dla strony HTML użyj skryptu paczki, zamiast składać szablon ręcznie.
 6. Po konwersji obejrzyj kilka pierwszych wierszy wyniku, aby potwierdzić nagłówki i listy.
 7. Nie przepisuj ręcznie wyniku: jeśli coś jest źle, popraw źródło Markdown i powtórz konwersję.

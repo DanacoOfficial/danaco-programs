@@ -42,7 +42,7 @@ testssl.sh --version
 # testssl version 3.2.2 from https://testssl.sh/
 ```
 
-Polecenie `testssl.sh` jest w `PATH` przez `/danaco/programy/bin/testssl.sh`, korzysta z systemowego
+Polecenie `testssl.sh` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/testssl.sh`, korzysta z systemowego
 `/usr/bin/openssl` (na tym serwerze: OpenSSL 3.5.5, ~96 dostępnych szyfrów). Agent Nexusa uruchamia
 go przez `run_program` w piaskownicy zadania. **Sieć przez pośrednik `127.0.0.1:3128` na portach
 80/443 — dla PRAWDZIWEGO zewnętrznego celu HTTPS to działa** (443 jest w dozwolonym zakresie), ALE

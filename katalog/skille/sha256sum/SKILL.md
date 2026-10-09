@@ -49,7 +49,7 @@ Zgodność z sumami producenta sprawdzaj algorytmem, który on publikuje.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `sha256sum`, plik `/danaco/programy/bin/sha256sum` |
+| Polecenie | `sha256sum`, plik `/danaco-nexus/danaco-programs/bin/sha256sum` |
 | Implementacja | uutils coreutils 0.10 |
 | Dział | devops |
 | Wywołanie | `sha256sum -c --ignore-missing SHA256SUMS` |
@@ -58,7 +58,7 @@ Zgodność z sumami producenta sprawdzaj algorytmem, który on publikuje.
 | Serwer | tylko danaco-nexus |
 
 Pliki sum i wyniki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu.
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -415,7 +415,7 @@ zapisu.
 | manifesty i wyniki | katalog projektu albo `$TMPDIR`, poza liczonym katalogiem |
 | skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 21. Lista kontrolna przed oddaniem wyniku
 

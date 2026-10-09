@@ -1,7 +1,7 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# rpmquery — rpm (pakiet Ubuntu 26.04) z /danaco/programy/kod/pakowanie-linux/program (2026-10-01).
-P=/danaco/programy/kod/pakowanie-linux/program
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# rpmquery — rpm (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/pakowanie-linux/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/kod/pakowanie-linux/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # rpmrc i makra z wersji przenosnej (bez tego "Unable to open /usr/lib/rpm/rpmrc"); baza rpm i drzewo budowy
 # (_topdir zamiast zamknietego ~/rpmbuild) w katalogu konta, chyba ze podano --define _topdir (2026-10-01).

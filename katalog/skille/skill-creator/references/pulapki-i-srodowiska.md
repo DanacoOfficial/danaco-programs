@@ -92,7 +92,7 @@ Na serwerze danaco-nexus obowiązują dodatkowe ograniczenia, wynikające z ukł
 
 | Ograniczenie | Skutek dla pracy z `skill-creator` |
 |---|---|
-| `/danaco/programy` tylko do odczytu przy pracy | skrypty z `agenci/skill-creator/app` uruchamiasz, ale nie zapisujesz w ich katalogu; wyniki kieruj do `$TMPDIR` albo katalogu projektu |
+| `/danaco-nexus/danaco-programs` tylko do odczytu przy pracy | skrypty z `agenci/skill-creator/app` uruchamiasz, ale nie zapisujesz w ich katalogu; wyniki kieruj do `$TMPDIR` albo katalogu projektu |
 | pliki tymczasowe w `$TMPDIR` | katalog roboczy `<skill>-workspace/` i plik HTML przeglądu zakładaj tam |
 | skille katalogu leżą w `katalog/skille/<nazwa>` | paczka skilla programu Danaco powstaje w tym katalogu, a nie w `~` |
 | pełna kontrola standardu | `danaco-skill-test`; `skill-creator waliduj` sprawdza tylko budowę |

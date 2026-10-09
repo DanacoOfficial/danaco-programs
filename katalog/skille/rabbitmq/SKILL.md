@@ -8,7 +8,7 @@ license: "RabbitMQ – Mozilla Public License 2.0 (serwer) i Apache 2.0/MPL (kli
 
 ## 1. Do czego służy i kiedy sięgać
 
-Sześć poleceń w `/danaco/programy/bin/` (nakładki na `/danaco/programy/serwery/rabbitmq/program/sbin/`) łączy się z węzłem RabbitMQ przez Erlang (nazwa węzła i ciasteczko). Start i zatrzymanie brokera (`rabbitmq-server -detached`, izolacja zmiennymi `RABBITMQ_BASE`, `RABBITMQ_NODENAME`, `RABBITMQ_ENABLED_PLUGINS_FILE`) opisuje `uslugi-zaplecza-na-zadanie`; ten skill dotyczy poleceń do już działającego węzła.
+Sześć poleceń w `/danaco-nexus/danaco-programs/bin/` (nakładki na `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/`) łączy się z węzłem RabbitMQ przez Erlang (nazwa węzła i ciasteczko). Start i zatrzymanie brokera (`rabbitmq-server -detached`, izolacja zmiennymi `RABBITMQ_BASE`, `RABBITMQ_NODENAME`, `RABBITMQ_ENABLED_PLUGINS_FILE`) opisuje `uslugi-zaplecza-na-zadanie`; ten skill dotyczy poleceń do już działającego węzła.
 
 | Polecenie | Zakres | Typowe podpolecenia |
 |---|---|---|
@@ -83,7 +83,7 @@ Dlaczego tak (z prób):
   (wszystkie interfejsy) – z tym ustawieniem tylko na 127.0.0.1.
 - Porty własne (25673 AMQP, 25674 dystrybucja, 25675 HTTP) nie kolidują z innymi projektami; `epmd`
   (4369) jest wspólny dla hosta i działa na 127.0.0.1.
-- Nakładki ustawiają `HOME` dla ciasteczka Erlanga w `/danaco/cache/konta/<konto>/rabbitmq-dom`, gdy dom
+- Nakładki ustawiają `HOME` dla ciasteczka Erlanga w `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`, gdy dom
   jest zamknięty – serwer i polecenia administracyjne tego samego konta używają tego samego ciasteczka.
 
 ### Przepis 2. Vhost, użytkownik z hasłem z pliku, uprawnienia (hasło nigdy na ekranie)

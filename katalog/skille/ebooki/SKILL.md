@@ -64,7 +64,7 @@ description: "Krótki opis do karty produktu."
 accessibilitySummary: "Publikacja ma strukturę nagłówków, spis treści, teksty alternatywne obrazów i określony język."
 EOF
 pandoc rozdzialy/*.md --metadata-file=meta.yaml \
-  --lua-filter=/danaco/programy/katalog/skille/ebooki/references/sierotki.lua \
+  --lua-filter=/danaco-nexus/danaco-programs/katalog/skille/ebooki/references/sierotki.lua \
   --toc --toc-depth=2 --split-level=1 \
   --epub-cover-image=okladka.jpg --css=styl.css -o ksiazka.epub
 epubcheck --failonwarnings ksiazka.epub && ace -s -o "$TMPDIR/ace" ksiazka.epub

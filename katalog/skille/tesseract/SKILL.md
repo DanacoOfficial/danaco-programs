@@ -74,7 +74,7 @@ magick faktura.png -crop 600x80+1200+340 +repage pole.png && tesseract pole.png 
 ## 4. Mierzenie jakości — `references/cer.py`
 
 ```bash
-python3 /danaco/programy/katalog/skille/tesseract/references/cer.py wzorzec.txt wynik.txt [--bez-wielkosci] [--bez-interpunkcji]
+python3 /danaco-nexus/danaco-programs/katalog/skille/tesseract/references/cer.py wzorzec.txt wynik.txt [--bez-wielkosci] [--bez-interpunkcji]
 # CER 0.41%  WER 1.30%  znakow 493  polskich liter 37, brakuje 0
 ```
 Gdy zlecenie dotyczy wielu podobnych dokumentów (np. 500 faktur jednego dostawcy): przepisz ręcznie

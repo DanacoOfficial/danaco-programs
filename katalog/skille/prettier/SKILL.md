@@ -32,16 +32,16 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `prettier` → `/danaco/programy/kod/node/bin/prettier` (`command -v prettier`; część ekosystemu node) |
+| Polecenie | `prettier` → `/danaco-nexus/danaco-programs/kod/node/bin/prettier` (`command -v prettier`; część ekosystemu node) |
 | Wersja | `prettier --version` → **3.9.6** |
-| Nakładka w `/danaco/programy/bin/` | **BRAK** — `file …/bin/prettier` → „No such file or directory”; nie jest potrzebna, bo prettier nie pisze do `~/.<cos>` i uruchamia się czysto w `$TMPDIR` |
+| Nakładka w `/danaco-nexus/danaco-programs/bin/` | **BRAK** — `file …/bin/prettier` → „No such file or directory”; nie jest potrzebna, bo prettier nie pisze do `~/.<cos>` i uruchamia się czysto w `$TMPDIR` |
 | Konfiguracja globalna | **BRAK** — nie ma `~/.prettierrc*` ani `/etc/prettierrc*`; `--find-config-path` w czystym katalogu → `[error] Can not find configure file` (kod 1); nic nie dziedziczy się „z góry” |
-| Wtyczki | **BRAK** `prettier-plugin-*` — w `/danaco/programy/kod/node/lib/node_modules/` jest tylko pakiet `prettier`; dostępne wyłącznie 23 języki wbudowane |
-| Instalacja | `/danaco/programy/kod/node/lib/node_modules/prettier/` (własność `root`, licencja MIT w `LICENSE`) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`: `"polecenie": "prettier"`, `dzial: "kod"`, `w_bramce: true`, `obowiazkowy_dla: ["kod", "web"]`, `status: "dziala"` |
+| Wtyczki | **BRAK** `prettier-plugin-*` — w `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/` jest tylko pakiet `prettier`; dostępne wyłącznie 23 języki wbudowane |
+| Instalacja | `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/prettier/` (własność `root`, licencja MIT w `LICENSE`) |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: `"polecenie": "prettier"`, `dzial: "kod"`, `w_bramce: true`, `obowiazkowy_dla: ["kod", "web"]`, `status: "dziala"` |
 | Wywołanie z rejestru | `prettier --check 'src/**/*.{ts,tsx,css,md}'` |
 | `proba` z rejestru | `echo 'const a={b:1}' \| prettier --stdin-filepath a.ts >/dev/null 2>&1` → kod `0` (sprawdzone) |
-| Materiały dodatkowe | `/danaco/programy/katalog/skille/prettier/references/opcje-per-jezyk.md` (opcje per język) |
+| Materiały dodatkowe | `/danaco-nexus/danaco-programs/katalog/skille/prettier/references/opcje-per-jezyk.md` (opcje per język) |
 
 Praca bez okna, tylko CPU, lokalnie na plikach z katalogu zadania, **bez ruchu sieciowego** (prettier
 nie łączy się z siecią przy formatowaniu wbudowanych języków).
@@ -55,7 +55,7 @@ nie łączy się z siecią przy formatowaniu wbudowanych języków).
   `$TMPDIR` (`find` nic nie znalazł). Dlatego zawsze podawaj jawnie
   `--cache-location "$TMPDIR/prettier-cache-<projekt>"` — sprawdzone: powstaje plik ok. 216 B, nie w
   projekcie (Przepis 18).
-- Próby i dane testowe trzymaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (katalog prób tego skilla:
+- Próby i dane testowe trzymaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (katalog prób tego skilla:
   `$TMPDIR/skille-proby/prettier`). Nigdy w katalogu projektu ani w `~`.
 - `~` jest zamknięty do zapisu od 29.09.2026 — nie zakładaj tam configu ani cache. Prettier niczego w
   `~` nie potrzebuje, więc żadna zmienna środowiskowa ani nakładka nie jest wymagana.
@@ -432,5 +432,5 @@ Pomiary na tym serwerze (29.09.2026), pliki z celowo złym formatowaniem:
 ## 11. Licencja
 
 Prettier — licencja MIT (Copyright © James Long and contributors; tekst w
-`/danaco/programy/kod/node/lib/node_modules/prettier/LICENSE`). Wolny do użytku komercyjnego,
+`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/prettier/LICENSE`). Wolny do użytku komercyjnego,
 modyfikacji i redystrybucji, bez opłat licencyjnych i bez ograniczeń dla projektów klienckich.

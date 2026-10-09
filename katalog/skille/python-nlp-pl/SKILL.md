@@ -50,17 +50,17 @@ szczegółów. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczk
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `python-nlp-pl`, plik `/danaco/programy/bin/python-nlp-pl` |
+| Polecenie | `python-nlp-pl`, plik `/danaco-nexus/danaco-programs/bin/python-nlp-pl` |
 | Wersje | spaCy 3.8.16, model `pl_core_news_lg` 3.8.0, Stanza 1.14.0, textstat 0.7.13, KeyBERT 0.9.0, BERTopic 0.17.4, sentence-transformers 6.1.0 |
-| Interpreter | `/danaco/programy/tresci/nlp-pl/srodowisko/bin/python` |
-| Modele Stanzy | `/danaco/programy/modele/tekst/stanza-pl` (zmienna `STANZA_RESOURCES_DIR`) |
-| Model MMLW | `/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large` (zmienna `MMLW_MODEL`) |
+| Interpreter | `/danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python` |
+| Modele Stanzy | `/danaco-nexus/danaco-programs/modele/tekst/stanza-pl` (zmienna `STANZA_RESOURCES_DIR`) |
+| Model MMLW | `/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large` (zmienna `MMLW_MODEL`) |
 | Dział | dokumenty |
 | Test działania | `python-nlp-pl -c "import spacy; spacy.load('pl_core_news_lg')" >/dev/null 2>&1` |
 | Serwer | tylko danaco-nexus |
 
 Wyniki i pliki robocze zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -239,7 +239,7 @@ python-nlp-pl $SKILL_DIR/scripts/drzewo-stanza.py zdanie.txt
 
 ```bash przepis
 python-nlp-pl -c "from stanza.resources.common import DEFAULT_MODEL_DIR; print(DEFAULT_MODEL_DIR)"
-# oczekiwane: /danaco/programy/modele/tekst/stanza-pl
+# oczekiwane: /danaco-nexus/danaco-programs/modele/tekst/stanza-pl
 # limit: 300
 ```
 
@@ -430,7 +430,7 @@ GNU GPL 3.0, a nie MIT jak sama biblioteka.
 5. Nie ładuj modelu spaCy w pętli: jedno `spacy.load`, potem `nlp.pipe()`.
 6. Nie używaj progu bezwzględnego podobieństwa semantycznego.
 7. Nie używaj zwykłego `python3` zamiast `python-nlp-pl`.
-8. Nie zapisuj wyników w katalogu domowym ani w `/danaco/programy`.
+8. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 9. Nie podawaj licencji MIT dla modelu `pl_core_news_lg`.
 10. Nie wymyślaj opcji: `python-nlp-pl` ich nie ma.
 
@@ -451,8 +451,8 @@ GNU GPL 3.0, a nie MIT jak sama biblioteka.
 |---|---|---|
 | teksty wejściowe | katalog projektu | polecenie ich nie zmienia |
 | wyniki | katalog projektu lub `$TMPDIR` | zapis przez skrypt |
-| polecenie | `/danaco/programy/bin/python-nlp-pl` | tylko do odczytu |
-| modele | `/danaco/programy/modele/tekst` | tylko do odczytu |
+| polecenie | `/danaco-nexus/danaco-programs/bin/python-nlp-pl` | tylko do odczytu |
+| modele | `/danaco-nexus/danaco-programs/modele/tekst` | tylko do odczytu |
 
 Środowisko nie zapisuje nic w katalogu domowym przy zachowaniu zasad z sekcji 7.
 

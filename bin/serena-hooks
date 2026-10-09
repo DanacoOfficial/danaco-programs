@@ -1,7 +1,7 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Nakladka: serena-hooks (Serena - narzedzia agenta do pracy z kodem przez serwery jezyka LSP; serwer MCP).
 # Katalog konfiguracji i danych Sereny poza katalogiem domowym (domyslnie ~/.serena):
-# /danaco/cache/konta/<konto>/serena (albo SERENA_HOME). Srodowisko: /danaco/programy/kod/serena/srodowisko.
+# /danaco-nexus/danaco-cache/konta/<konto>/serena (albo SERENA_HOME). Srodowisko: /danaco-nexus/danaco-programs/kod/serena/srodowisko.
 export SERENA_HOME="${SERENA_HOME:-$DANACO_KONTO/serena}"
-exec /danaco/programy/kod/serena/srodowisko/bin/serena-hooks "$@"
+exec /danaco-nexus/danaco-programs/kod/serena/srodowisko/bin/serena-hooks "$@"

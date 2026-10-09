@@ -56,10 +56,10 @@ procesy robocze xdist. Zwykle jednak wystarczy `pyinstrument` na pojedynczym wol
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `austin` → nakładka `/danaco/programy/bin/austin` → `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austin` (binarka ELF, pakiet `austin-dist` 4.0.0) |
+| Polecenie | `austin` → nakładka `/danaco-nexus/danaco-programs/bin/austin` → `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austin` (binarka ELF, pakiet `austin-dist` 4.0.0) |
 | Wersja | `austin 4.0.0` |
 | Wariant | `austinp` w tym samym katalogu (poza `PATH`; ta sama składnia, próbkowanie z ramkami natywnymi) |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "austin"`, wywołanie `austin -o $TMPDIR/austin.txt python skrypt.py` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "austin"`, wywołanie `austin -o $TMPDIR/austin.txt python skrypt.py` |
 | Narzędzia do odczytu | **brak** w środowisku (`austin-python` nie jest zainstalowany) — przepis 1 |
 
 Uwaga: nazwa pliku z rejestru (`austin.txt`) jest myląca — w wersji 4 zapis `-o` to **binarny format
@@ -67,7 +67,7 @@ MOJO** (nagłówek `MOJ`, sprawdzone `od -c`), nie tekst.
 
 ## 3. Pliki tymczasowe i cache
 
-- Pliki próbek (`-o`) zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` — mają od setek KB do
+- Pliki próbek (`-o`) zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` — mają od setek KB do
   wielu MB przy długich przebiegach.
 - Narzędzia konwersji instaluj w środowisku tymczasowym `uv` w `$TMPDIR` (0,5 s z cache `UV_CACHE_DIR`,
   przepis 1) — nie w środowiskach serwera (tylko do odczytu).
@@ -112,7 +112,7 @@ Z pakietu `austin-python` (2.3.0, instalacja w przepisie 1):
 ```bash
 . /etc/profile.d/51-danaco-cache.sh
 V="$TMPDIR/venv-austin"
-uv venv -q --python /danaco/programy/kod/python/srodowiska/narzedzia/bin/python "$V"
+uv venv -q --python /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python "$V"
 uv pip install -q --python "$V/bin/python" austin-python
 ls "$V/bin" | grep -E 'mojo|austin'
 # austin-compress austin-diff austin2pprof austin2speedscope austinp-resolve mojo-compress mojo2austin mojodbg
@@ -261,7 +261,7 @@ Nagłówki `#` opisują przebieg: wersję, `interval`, `mode` (`wall`, `cpu`, `m
 ```bash
 austin -f -o f.mojo python3 raport.py && "$V/bin/mojo2austin" f.mojo f.txt && sed -n 3p f.txt   # # mode: full
 austin -g -o gc.mojo python3 raport.py && "$V/bin/mojo2austin" gc.mojo gc.txt && head -4 gc.txt # … # gc: on
-PYTHONPATH=…/dane/lib/python3.13/site-packages /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austinp -o n.mojo python3 np.py
+PYTHONPATH=…/dane/lib/python3.13/site-packages /danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austinp -o n.mojo python3 np.py
 "$V/bin/mojo2austin" n.mojo n.txt
 # austin.format.mojo.MojoParseError: Invalid byte sequence at offset 16387 (last read: 1)
 ```

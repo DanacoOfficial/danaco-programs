@@ -34,9 +34,9 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `rawtherapee-cli` → `/danaco/programy/grafika/rawtherapee/program/app/usr/bin/rawtherapee-cli` |
+| Polecenie | `rawtherapee-cli` → `/danaco-nexus/danaco-programs/grafika/rawtherapee/program/app/usr/bin/rawtherapee-cli` |
 | Wersja | `rawtherapee-cli -v` → `RawTherapee, version 5.13, command line.` |
-| Profile z wydania | `/danaco/programy/grafika/rawtherapee/program/app/usr/bin/profiles/` |
+| Profile z wydania | `/danaco-nexus/danaco-programs/grafika/rawtherapee/program/app/usr/bin/profiles/` |
 | Profile ICC wyjścia | `…/app/usr/bin/iccprofiles/output/` (`RTv4_sRGB`, `RTv4_Medium` ≈ AdobeRGB, `RTv4_Wide`, `RTv4_Rec2020`, `DCI-P3 D65`…) |
 | Baza obiektywów | `…/app/usr/share/lensfun/version_1/*.xml` |
 | Konfiguracja | `$XDG_CONFIG_HOME/RawTherapee-AppImage/` (`options`, `profiles/`), pamięć podręczna `$XDG_CACHE_HOME/RawTherapee-AppImage/` |
@@ -48,7 +48,7 @@ profile directory … failed!`, kod **254**, brak wyniku. Bez zmiennych pisze do
 
 ```bash
 export XDG_CONFIG_HOME=$TMPDIR/rt/konf XDG_CACHE_HOME=$TMPDIR/rt/cache
-P=/danaco/programy/grafika/rawtherapee/program/app/usr/bin/profiles
+P=/danaco-nexus/danaco-programs/grafika/rawtherapee/program/app/usr/bin/profiles
 ```
 
 Zasoby (`/usr/bin/time`, 32 rdzenie): NEF 6 Mpx — 0,7–1,5 s, 0,4 GB RAM; RAF 24 Mpx X-Trans — 2,7–4,7 s,

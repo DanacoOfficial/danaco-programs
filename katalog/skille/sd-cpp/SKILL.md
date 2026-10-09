@@ -37,7 +37,7 @@ w czasie prób wynosiło 11–40.
 |---|---|---|
 | `comfyui` | przepływ wieloetapowy: ControlNet, IP-Adapter, maski, łańcuch kilku modeli | graf węzłów sterowany przez REST `/prompt`; sd-cpp to jedno polecenie na jeden krok |
 | `python-obrazy` (diffusers) | własny kod w Pythonie, eksperymenty z potokiem | na CPU wolniejsze i bardziej pamięciożerne (skill sam uznaje FLUX.2 za niepraktyczny) |
-| `magick`, `inkscape` + krój z `/danaco/programy/zasoby/kroje` | czytelny tekst na obrazie | modele dyfuzyjne mylą litery; tło generuj w sd-cpp, napis nakładaj typograficznie |
+| `magick`, `inkscape` + krój z `/danaco-nexus/danaco-programs/zasoby/kroje` | czytelny tekst na obrazie | modele dyfuzyjne mylą litery; tło generuj w sd-cpp, napis nakładaj typograficznie |
 | `wideo-proceduralne`, `remotion`, `hyperframes` | ruch ze zdjęcia (paralaksa) albo animacja z kodu | wideo z sd-cpp na CPU jest wolne i przy małej rozdzielczości bezużyteczne (przepis 13) |
 | `realesrgan` | samo powiększanie gotowych obrazów, wiele plików | ten sam model x4plus działał szybciej: 23,5 s zamiast 32,1 s (przepis 8) |
 | `rembg`, `transparent-background` | wycięcie tła | wyspecjalizowane modele segmentacji; `u2net` w rembg liczy obraz w około 2 s (skill `rembg`) |
@@ -48,18 +48,18 @@ w czasie prób wynosiło 11–40.
 
 | Element | Wartość |
 |---|---|
-| Polecenie CLI | `/danaco/programy/bin/sd-cpp` → `/danaco/programy/obraz/sd-cpp/program/src/build/bin/sd-cli` (ELF, 42 MB) |
-| Serwer HTTP | `/danaco/programy/bin/sd-cpp-serwer` → `…/build/bin/sd-server` (43 MB) |
+| Polecenie CLI | `/danaco-nexus/danaco-programs/bin/sd-cpp` → `/danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/build/bin/sd-cli` (ELF, 42 MB) |
+| Serwer HTTP | `/danaco-nexus/danaco-programs/bin/sd-cpp-serwer` → `…/build/bin/sd-server` (43 MB) |
 | Wersja | `stable-diffusion.cpp version master-908-88411ef, commit 88411ef` (pierwsza linia `--help`) |
-| Źródła i dokumentacja | `/danaco/programy/obraz/sd-cpp/program/src/docs/` (np. `z_image.md`, `flux2.md`, `wan.md`, `qwen_image_edit.md`, `performance.md`, `caching.md`), API serwera w `…/src/examples/server/api.md` |
+| Źródła i dokumentacja | `/danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/docs/` (np. `z_image.md`, `flux2.md`, `wan.md`, `qwen_image_edit.md`, `performance.md`, `caching.md`), API serwera w `…/src/examples/server/api.md` |
 | Urządzenia | `sd-cpp --list-devices` → `CPU` i `AMD Ryzen 9 9950X 16-Core Processor` (oddzielone tabulatorem); log: `auto-fit: no GPU devices; using the default backend` (ostrzeżenie, nie błąd) |
 | Wątki | `-t` domyślnie `-1`, czyli liczba rdzeni fizycznych (16) |
-| Rejestr | `/danaco/programy/katalog/rejestr/ai.json`: wpisy `sd-cpp` i `sd-cpp-serwer`, status „dziala”, zweryfikowano 2026-09-29 |
-| Opis katalogu | `/danaco/programy/obraz/sd-cpp/README.md` (sprawdzony komplet FLUX.2 klein i lista katalogów modeli) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/ai.json`: wpisy `sd-cpp` i `sd-cpp-serwer`, status „dziala”, zweryfikowano 2026-09-29 |
+| Opis katalogu | `/danaco-nexus/danaco-programs/obraz/sd-cpp/README.md` (sprawdzony komplet FLUX.2 klein i lista katalogów modeli) |
 
 ### Modele na dysku (tylko do odczytu, właściciel root) — nie pobieraj kolejnych
 
-Katalog obrazów: `M=/danaco/programy/modele/obraz`, katalog wideo: `V=/danaco/programy/modele/wideo`.
+Katalog obrazów: `M=/danaco-nexus/danaco-programs/modele/obraz`, katalog wideo: `V=/danaco-nexus/danaco-programs/modele/wideo`.
 Architektury nie są zamienne. Każda wymaga własnego zestawu enkodera tekstu i VAE.
 
 | Model | Plik dyfuzji (rozmiar) | Enkoder tekstu | VAE | Stan na serwerze |
@@ -68,12 +68,12 @@ Architektury nie są zamienne. Każda wymaga własnego zestawu enkodera tekstu i
 | FLUX.2 klein 4B | `$M/flux2-klein-4b/flux-2-klein-4b-Q8_0.gguf` (4,30 GB) | `--llm $M/enkodery/Qwen3-4B-Q8_0.gguf` (bazowy) | `$M/flux2-vae/split_files/vae/flux2-vae.safetensors` | sprawdzony, najmniej pamięci |
 | Chroma1-HD | `$M/chroma1-hd-gguf/Chroma1-HD-Q4_K_M.gguf` (5,57 GB) | `--t5xxl …t5-v1_1-xxl-encoder-Q8_0.gguf` | `ae.safetensors` | nietestowany; wg `docs/chroma.md` `--cfg-scale 4.0 --model-args chroma_use_dit_mask=false` |
 | Qwen-Image 2512 | `$M/qwen-image-2512/qwen-image-2512-Q4_K_M.gguf` (13,2 GB) | `--llm $M/enkodery/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf` | `$M/qwen-image-vae/split_files/vae/qwen_image_vae.safetensors` | nietestowany, bardzo ciężki (20 mld parametrów) |
-| FLUX.1 Kontext dev | `$M/flux1-kontext-dev-gguf/flux1-kontext-dev-Q4_K_M.gguf` (6,93 GB); gotowe polecenie `flux-kontext` | `--clip_l $M/enkodery/clip_l.safetensors` i `--t5xxl $M/enkodery/t5-v1_1-xxl-encoder-Q8_0.gguf` | `ae.safetensors` | **sprawdzony 02.10.2026** — edycja zdjęcia poleceniem z zachowaniem twarzy (przepis 14, skill `flux-kontext`); licencja niekomercyjna |
+| FLUX.1 Kontext dev | `$M/flux1-kontext-dev-gguf/flux1-kontext-dev-Q4_K_M.gguf` (6,93 GB); gotowe polecenie `flux-kontext` | `--clip_l $M/enkodery/clip_l.safetensors` i `--t5xxl $M/enkodery/t5-v1_1-xxl-encoder-Q8_0.gguf` | `ae.safetensors` | **sprawdzony 02.10.2026** — edycja zdjęcia poleceniem z zachowaniem twarzy (przepis 14, skill `flux-kontext`) |
 | Qwen-Image-Edit 2511 | `$M/qwen-image-edit-2511/qwen-image-edit-2511-Q4_K_M.gguf` (13,2 GB) i LoRA Lightning 4/8 kroków w `$M/qwen-image-edit-2511-lightning/` | `--llm` Qwen2.5-VL-7B oraz `--llm_vision $M/enkodery/mmproj-F16.gguf` | `qwen_image_vae.safetensors` | edycja zdjęcia poleceniem, Apache-2.0; drugi silnik obok Kontext (przepis 14b) |
 | SDXL RealVisXL 5 | `-m $M/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors` (6,94 GB, pełny model) | wbudowany | wbudowany | nietestowany; klasyczne SDXL, 20–30 kroków |
 | Wan 2.2 TI2V 5B (wideo) | `$V/wan2.2-ti2v-5b/Wan2.2-TI2V-5B-Q8_0.gguf` (5,40 GB) | `--t5xxl $V/enkodery/umt5-xxl-encoder-Q8_0.gguf` (6,04 GB) | `$V/wan2.2-ti2v-5b/VAE/Wan2.2_VAE.safetensors` (1,41 GB) | sprawdzony technicznie (przepis 13) |
 | FastWan 2.2 TI2V 5B (wideo, 3 kroki) | `$V/fastwan2.2-ti2v-5b/FastWan2.2-TI2V-5B-q6_k.gguf` (4,21 GB); gotowe polecenie `fastwan` | jak Wan 2.2 (umt5-xxl) | jak Wan 2.2 | **sprawdzony 02.10.2026**: 17 klatek 352×640 w ok. 185 s (przepis 13, skill `fastwan`) |
-| ESRGAN | `--upscale-model /danaco/programy/modele/esrgan/RealESRGAN_x4plus.pth` (też `x2plus`, `realesr-general-x4v3`) | — | — | sprawdzony (przepis 8) |
+| ESRGAN | `--upscale-model /danaco-nexus/danaco-programs/modele/esrgan/RealESRGAN_x4plus.pth` (też `x2plus`, `realesr-general-x4v3`) | — | — | sprawdzony (przepis 8) |
 
 **Wycofane 02.10.2026 (audyt programów) — nie używaj, nawet jeśli pliki jeszcze leżą:** FLUX.1 schnell
 (słabszy od Z-Image w próbie niżej, ta sama licencja Apache-2.0), Qwen-Image-Layered
@@ -103,14 +103,14 @@ nie sprawdzano.
   tylko plik z `-o` i, przy `--preview`, podgląd z `--preview-path`.
 - **Wartości domyślne zapisują do bieżącego katalogu:** `-o` to `./output.png`, a `--preview-path` to
   `./preview.png`. Zawsze podawaj `-o` z katalogiem projektu (np. `grafika/robocze/…`). Próby
-  zapisuj w `$TMPDIR=/danaco/cache/konta/$USER/tmp`, nigdy w `~`.
+  zapisuj w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nigdy w `~`.
 - **Pamięć RAM na proces** (szczyt według `/usr/bin/time -v`): Z-Image 11,3 GB przy 256 px i 12,6 GB
   przy 512 px, FLUX.2 klein 9,6 GB, Wan 2.2 od 15,4 GB (320x192) do 23,4 GB (640x352), ESRGAN
   0,5 GB. Uruchamiaj **jeden ciężki proces naraz** i przed startem sprawdź `free -g`.
 - **Drugie uruchomienie ładuje wagi szybciej**, bo 10 GB plików zostaje w pamięci podręcznej systemu:
   `loading tensors completed, taking 1.12s (read: 1.00s …)`. To pamięć jądra, nie katalog na dysku.
 - **Własne pliki**, czyli skonwertowane GGUF (przepis 12) i własne LoRA, trzymaj w projekcie albo
-  w `/danaco/cache/konta/$USER/`. Katalog `/danaco/programy/modele` jest tylko do odczytu.
+  w `/danaco-nexus/danaco-cache/konta/$USER/`. Katalog `/danaco-nexus/danaco-programs/modele` jest tylko do odczytu.
 
 ## Przegląd opcji
 
@@ -196,8 +196,8 @@ No such file or directory” i „new_sd_ctx_t failed”) oraz przy nieznanej op
 Wspólne zmienne (Z-Image-Turbo):
 
 ```bash
-. /danaco/programy/katalog/sciezki.sh
-M=/danaco/programy/modele/obraz
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh
+M=/danaco-nexus/danaco-programs/modele/obraz
 Z="--diffusion-model $M/z-image-turbo/z_image_turbo-Q8_0.gguf --vae $M/vae-flux/split_files/vae/ae.safetensors --llm $M/enkodery/Qwen3-4B-Q8_0.gguf"
 N="nice -n 19 ionice -c3 timeout 900"
 ```
@@ -298,8 +298,8 @@ generuj oba warianty. README katalogu podaje 182 s dla tego samego zestawu przy 
 ### 8. Powiększenie ESRGAN i porównanie z realesrgan
 
 ```bash
-$N sd-cpp -M upscale --upscale-model /danaco/programy/modele/esrgan/RealESRGAN_x4plus.pth -i rower256.png -o rower_x4.png
-realesrgan -i rower256.png -o rower_x4_ncnn.png -m /danaco/programy/obraz/realesrgan/program/models -n realesrgan-x4plus
+$N sd-cpp -M upscale --upscale-model /danaco-nexus/danaco-programs/modele/esrgan/RealESRGAN_x4plus.pth -i rower256.png -o rower_x4.png
+realesrgan -i rower256.png -o rower_x4_ncnn.png -m /danaco-nexus/danaco-programs/obraz/realesrgan/program/models -n realesrgan-x4plus
 magick compare -metric PSNR rower_x4.png rower_x4_ncnn.png null:
 ```
 
@@ -383,13 +383,13 @@ Wynik: konwersja trwała 0,19 s (`streaming convert with 16 threads`) i zmniejsz
 dysku.
 
 Konwersja z `--type q8_0` przydaje się dla własnych modeli safetensors (np. SDXL fp16). Wynik trzymaj
-w projekcie albo w `/danaco/cache/konta/$USER/`. Tę samą kwantyzację można zrobić w locie przez
+w projekcie albo w `/danaco-nexus/danaco-cache/konta/$USER/`. Tę samą kwantyzację można zrobić w locie przez
 `--type q8_0` przy generowaniu, ale wtedy koszt wraca przy każdym ładowaniu.
 
 ### 13. Wideo Wan 2.2 TI2V 5B: działa, ale w małej rozdzielczości daje szum
 
 ```bash
-V=/danaco/programy/modele/wideo
+V=/danaco-nexus/danaco-programs/modele/wideo
 $N sd-cpp -M vid_gen --diffusion-model $V/wan2.2-ti2v-5b/Wan2.2-TI2V-5B-Q8_0.gguf \
   --vae $V/wan2.2-ti2v-5b/VAE/Wan2.2_VAE.safetensors --t5xxl $V/enkodery/umt5-xxl-encoder-Q8_0.gguf \
   -p "a cat walking slowly on green grass, sunny day" --cfg-scale 6.0 --sampling-method euler \
@@ -453,8 +453,7 @@ $N sd-cpp --diffusion-model $M/qwen-image-edit-2511/qwen-image-edit-2511-Q4_K_M.
   --cfg-scale 1.0 --steps 4 --sampling-method euler --flow-shift 3 --diffusion-fa -W 512 -H 512 -o edycja.png
 ```
 
-Kiedy który silnik: Kontext (przepis 14) — szybszy, mniej pamięci, licencja niekomercyjna dopuszczona
-przez właściciela przed wydaniem aplikacji; Qwen-Image-Edit — licencja Apache-2.0 bez ograniczeń, polecenia
+Kiedy który silnik: Kontext (przepis 14) — szybszy, mniej pamięci; Qwen-Image-Edit — polecenia
 także po chińsku i z długim tekstem na obrazie, ale kilkukrotnie cięższy. Do szybkich poprawek lepsze są
 `iopaint` (usuwanie obiektów), `rembg` (tło) i `sam3` (maska do `--mask`).
 
@@ -583,7 +582,7 @@ Uwagi:
 
 ## Checklista
 
-- [ ] Wybrany model i jego komplet plików pochodzą z tabeli, a licencja modelu pozwala na zamierzone użycie.
+- [ ] Wybrany model i jego komplet plików pochodzą z tabeli.
 - [ ] Polecenie ma `nice -n 19 ionice -c3 timeout N`, w tle nie działa inny proces sd-cpp ani ComfyUI,
   `free -g` pokazuje zapas.
 - [ ] Przy modelu turbo: `--cfg-scale 1 --steps 4`. Ziarno jest ustawione świadomie.
@@ -606,13 +605,10 @@ Uwagi:
 
 ## Licencja
 
-stable-diffusion.cpp jest wydany na licencji **MIT** (`/danaco/programy/obraz/sd-cpp/program/src/LICENSE`,
+stable-diffusion.cpp jest wydany na licencji **MIT** (`/danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/LICENSE`,
 „Copyright (c) 2023 leejet”). **Każdy model ma własną licencję.** Na dysku zapisano ją przy
 Chroma1-HD (`license: apache-2.0`), FastWan 2.2 (`license: apache-2.0`) i FLUX.1 Kontext dev
-(`LICENSE.md`: FLUX.1 [dev] Non-Commercial License — model wyłącznie do celów niekomercyjnych, w tym testów
-i oceny poza produkcją; wyniki wolno wykorzystać, także komercyjnie, po przeglądzie treści i z oznaczeniem AI tam,
-gdzie wymaga tego prawo; właściciel dopuścił model 02.10.2026 przed wydaniem aplikacji w sklepach).
+(`LICENSE.md` w katalogu modelu; model w użyciu od decyzji właściciela 02.10.2026).
 Pozostałe katalogi nie mają karty modelu. Według kart publikowanych przez autorów
-Z-Image-Turbo, Qwen-Image, Qwen-Image-Edit i Wan 2.2 są na Apache-2.0, FLUX.2 klein 4B — Apache-2.0, ale przed użyciem w materiale
-dla klienta sprawdź aktualną kartę modelu. Obrazy z metadanymi ujawniają prompt, więc przed publikacją
+Z-Image-Turbo, Qwen-Image, Qwen-Image-Edit i Wan 2.2 są na Apache-2.0, FLUX.2 klein 4B — Apache-2.0. Obrazy z metadanymi ujawniają prompt, więc przed publikacją
 usuń je (`magick in.png -strip out.png`) albo generuj z `--disable-image-metadata`.

@@ -36,7 +36,7 @@ Brak `model_spec_family` oznacza, że plik nie ma wbudowanej specyfikacji rodzin
 
 ## Pakiet MiniMax Music 3
 
-Pakiet leży w `/danaco/programy/modele/muzyka/minimax-music3-gguf/` i składa się z plików:
+Pakiet leży w `/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf/` i składa się z plików:
 
 | Plik | Rozmiar | Rola |
 |---|---|---|

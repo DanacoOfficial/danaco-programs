@@ -16,7 +16,7 @@ while [ $# -gt 0 ]; do case "$1" in
 [ "${#URLS[@]}" -gt 0 ] || { echo "podaj adresy, --lista albo --sitemap"; exit 3; }
 mkdir -p "$WYNIKI"; rm -f "$WYNIKI"/*.json
 TU="$(dirname "$(realpath "$0")")"
-KONF="$(mktemp -p "${TMPDIR:-/danaco/cache/konta/$USER/tmp}" pa11y-XXXXXX.json)"
+KONF="$(mktemp -p "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}" pa11y-XXXXXX.json)"
 python3 - "$KONF" "$STANDARD" "$TELEFON" "$KORZEN" "$CZEKAJ" <<'PY'
 import json, sys
 p, std, tel, korzen, czekaj = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4], int(sys.argv[5])

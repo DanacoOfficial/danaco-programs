@@ -53,14 +53,14 @@ zint --version
 # Zint version 2.15.0
 ```
 
-`/usr/bin/zint` — pakiet systemowy (Debian/Ubuntu `zint` 2.15.0-1build1), poza `/danaco/programy`; migracja
+`/usr/bin/zint` — pakiet systemowy (Debian/Ubuntu `zint` 2.15.0-1build1), poza `/danaco-nexus/danaco-programs`; migracja
 układu katalogów programów go nie dotyczy. Program nie potrzebuje żadnych modeli ani danych zewnętrznych,
 nie łączy się z siecią, praca w pełni bezokienna, wyłącznie CPU. Operacje trwają pojedyncze milisekundy —
 nie potrzeba `nice`/`ionice`/`timeout`, program nigdy nie kwalifikuje się jako „ciężki proces" w rozumieniu
 zasad serwera.
 
 **Warunki pracy agenta obowiązujące przy każdym wywołaniu** (środowisko Nexusa): katalog roboczy zadania
-jest jedynym miejscem zapisu — `zint` zapisuje tam, gdzie wskażesz w `-o`; `/danaco/programy`, `/usr`,
+jest jedynym miejscem zapisu — `zint` zapisuje tam, gdzie wskażesz w `-o`; `/danaco-nexus/danaco-programs`, `/usr`,
 `/etc` widoczne tylko do odczytu; sieć wyłącznie przez pośrednika `127.0.0.1:3128` na porty 80/443 (ten
 program jej nie potrzebuje); tylko CPU — nieistotne dla `zint`, który i tak jest jednowątkowym,
 milisekundowym obliczeniem; limity `run_program`: czas 600 s domyślnie (nieosiągalne dla tego narzędzia),

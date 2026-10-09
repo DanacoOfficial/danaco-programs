@@ -1,3 +1,3 @@
 #!/bin/sh
 # flamegraph: wykres plomieniowy dowolnego polecenia albo procesu (perf).
-exec /danaco/programy/kod/cargo-narzedzia/program/bin/flamegraph "$@"
+exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia/program/bin/flamegraph "$@"

@@ -10,22 +10,22 @@ współdzielony przez wiele zadań. Narzędzia leżą w środowisku `wiedza`:
 
 | Polecenie | Ścieżka | Do czego |
 |---|---|---|
-| `onnxruntime_test` | `/danaco/programy/kod/python/srodowiska/wiedza/bin/onnxruntime_test` | średnie opóźnienie modelu ONNX, profil |
+| `onnxruntime_test` | `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/onnxruntime_test` | średnie opóźnienie modelu ONNX, profil |
 | `torchrun` | `…/wiedza/bin/torchrun` | N procesów z `RANK`/`WORLD_SIZE`, `torch.distributed` (backend `gloo`) |
 | `torchfrtrace` | `…/wiedza/bin/torchfrtrace` | analiza zrzutów „flight recordera” po zawieszeniu zadania rozproszonego |
 | Python | `…/wiedza/bin/python` (torch 2.14.0+cpu, onnxruntime 1.30.0, dostawcy: CPU, Azure) | własne pomiary |
 | Skrypty | `references/watki.py`, `references/wsad.py` (ten skill) | skalowanie wątków, wsad na procesy |
 
-Modele ONNX do prób (bez pobierania): `/danaco/programy/modele/rembg/models/*/*.onnx` (u2netp 4,4 MB,
-isnet-general-use 171 MB), `/danaco/programy/modele/docling/**/*.onnx` (klasyfikator figur, RapidOCR).
+Modele ONNX do prób (bez pobierania): `/danaco-nexus/danaco-programs/modele/rembg/models/*/*.onnx` (u2netp 4,4 MB,
+isnet-general-use 171 MB), `/danaco-nexus/danaco-programs/modele/docling/**/*.onnx` (klasyfikator figur, RapidOCR).
 
 Wszystkie liczby sprawdzono 02.10.2026 (obciążenie serwera 5–15).
 
 ## 1. Ile wątków — reguła z pomiaru
 
 ```bash
-W=/danaco/programy/kod/python/srodowiska/wiedza/bin/python
-nice -n 10 $W /danaco/programy/katalog/skille/torch-onnx-uruchamianie/references/watki.py MODEL.onnx 15
+W=/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python
+nice -n 10 $W /danaco-nexus/danaco-programs/katalog/skille/torch-onnx-uruchamianie/references/watki.py MODEL.onnx 15
 ```
 
 | Wątki intra-op | isnet-general-use (171 MB) | u2netp (4,4 MB) |
@@ -49,8 +49,8 @@ Wnioski:
 ## 2. Wsad: jeden proces czy kilka (torchrun)
 
 ```bash
-B=/danaco/programy/kod/python/srodowiska/wiedza/bin
-R=/danaco/programy/katalog/skille/torch-onnx-uruchamianie/references
+B=/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin
+R=/danaco-nexus/danaco-programs/katalog/skille/torch-onnx-uruchamianie/references
 $B/python $R/wsad.py MODEL.onnx 32 8                                        # 1 proces × 8 wątków
 $B/torchrun --standalone --nproc-per-node 4 $R/wsad.py MODEL.onnx 32 2      # 4 procesy × 2 wątki
 ```
@@ -91,10 +91,10 @@ Przydatne opcje: `--standalone` (jedna maszyna, bez konfiguracji sieci), `--npro
 ## 3. onnxruntime_test — szybki pomiar i profil
 
 ```bash
-B=/danaco/programy/kod/python/srodowiska/wiedza/bin
+B=/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin
 $B/onnxruntime_test model.onnx 20                                # avg latency
 $B/onnxruntime_test --symbolic_dims "DynamicDimension.0=1,DynamicDimension.1=640,DynamicDimension.2=640" \
-   /danaco/programy/modele/docling/RapidOcr/PP-OCRv6_det_small.onnx 5     # 130,8 ms; przy 736×736: 100,6 ms
+   /danaco-nexus/danaco-programs/modele/docling/RapidOcr/PP-OCRv6_det_small.onnx 5     # 130,8 ms; przy 736×736: 100,6 ms
 $B/onnxruntime_test --profile model.onnx 5                        # + plik <model>_<data>.json (Chrome Trace)
 ```
 

@@ -3,4 +3,4 @@
 # Uzycie: open-screenshot-generator [port]   (domyslnie 9002, tylko 127.0.0.1; zatrzymanie Ctrl+C)
 PORT="${1:-9002}"
 echo "Open Screenshot Generator: http://127.0.0.1:$PORT/  (Ctrl+C konczy)"
-exec /danaco/programy/bin/caddy file-server --root /danaco/programy/web/open-screenshot-generator/program/strona --listen "127.0.0.1:$PORT"
+exec /danaco-nexus/danaco-programs/bin/caddy file-server --root /danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona --listen "127.0.0.1:$PORT"

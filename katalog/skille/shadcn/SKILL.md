@@ -27,7 +27,7 @@ Kiedy NIE: projekt bez Reacta (wszystkie szablony renderują React); gotowa bibl
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/shadcn` → pakiet `shadcn@4.21.0` w `/danaco/programy/kod/node` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/shadcn` → pakiet `shadcn@4.21.0` w `/danaco-nexus/danaco-programs/kod/node` |
 | Sieć | potrzebna dla `init`, `add`, `view`, `search` (rejestr i npm przez pośrednika); `build` działa offline |
 | Szablony `init -t` | `next`, `start`, `vite`, `react-router`, `laravel`, `astro` |
 

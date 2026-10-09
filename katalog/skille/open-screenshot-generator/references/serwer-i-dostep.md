@@ -17,7 +17,7 @@ zajęty albo gdy po zadaniu trzeba mieć pewność, że żaden proces nie zosta�
 ## Co dokładnie robi polecenie
 
 `open-screenshot-generator [port]` serwuje pliki statyczne edytora spod ścieżki
-`/danaco/programy/web/open-screenshot-generator/program/strona/`. Wpis rejestru podaje trzy fakty,
+`/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona/`. Wpis rejestru podaje trzy fakty,
 na których opiera się reszta tego pliku:
 
 - port jest pierwszym argumentem, a domyślny to 9002;

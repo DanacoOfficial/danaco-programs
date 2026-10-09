@@ -1,9 +1,9 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # opengrep: skaner wzorcow w kodzie (otwarta odmiana Semgrep) z wlasnymi regulami YAML.
 # Katalog danych (~/.opengrep: dziennik, ustawienia) w katalogu konta - dom jest zamkniety (2026-10-01).
 K="$DANACO_KONTO/opengrep"; mkdir -p "$K/konfig" 2>/dev/null
 export XDG_CONFIG_HOME="$K/konfig"
 export SEMGREP_LOG_FILE="${SEMGREP_LOG_FILE:-$K/opengrep.log}" OPENGREP_LOG_FILE="${OPENGREP_LOG_FILE:-$K/opengrep.log}"
 export SEMGREP_SETTINGS_FILE="${SEMGREP_SETTINGS_FILE:-$K/settings.yml}" SEMGREP_ENABLE_VERSION_CHECK=0 SEMGREP_SEND_METRICS=off
-exec /danaco/programy/bezpieczenstwo/opengrep/program/opengrep "$@"
+exec /danaco-nexus/danaco-programs/bezpieczenstwo/opengrep/program/opengrep "$@"

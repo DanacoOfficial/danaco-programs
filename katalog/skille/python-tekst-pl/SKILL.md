@@ -46,10 +46,10 @@ Użyj `python-tekst-pl`, gdy:
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/python-tekst-pl` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/python-tekst-pl` |
 | Morfeusz 2 | morfeusz2 1.99.15, słownik SGJP |
 | Słowosieć | plWN 4.2 w pakiecie `wn` |
-| baza Słowosieci | `/danaco/programy/tresci/tekst-pl/dane/slowosiec-4.2.sqlite` (ustawia nakładka) |
+| baza Słowosieci | `/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/slowosiec-4.2.sqlite` (ustawia nakładka) |
 | test działania | `python-tekst-pl -c "import morfeusz2, wn; morfeusz2.Morfeusz().analyse('dom'); assert wn.Wordnet('plwn:4.2').synsets('dom')"` |
 
 Nakładka zawsze ustawia `WN_DATA_DIR` na bazę Słowosieci programu; zmienna z otoczenia jest ignorowana. Inną bazę wskażesz

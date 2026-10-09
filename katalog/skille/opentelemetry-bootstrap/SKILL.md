@@ -67,8 +67,8 @@ Może zniknąć przy jego przebudowie.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/opentelemetry-bootstrap` |
-| Środowisko | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/opentelemetry-bootstrap` |
+| Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko` |
 | Wersja | 0.58b0 |
 | Opis w rejestrze | `danaco-id-0314`, dział `devops` |
 

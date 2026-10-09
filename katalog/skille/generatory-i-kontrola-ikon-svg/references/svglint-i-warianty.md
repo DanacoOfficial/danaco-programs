@@ -3,7 +3,7 @@
 ## Pełny wzorzec konfiguracji `attr` (z oficjalnej dokumentacji pakietu)
 
 Plik `README.md` pakietu `svglint` (zainstalowany pod
-`/danaco/programy/web/kontrola-stron/program/node_modules/svglint/README.md`) pokazuje pełny wzorzec
+`/danaco-nexus/danaco-programs/web/kontrola-stron/program/node_modules/svglint/README.md`) pokazuje pełny wzorzec
 reguły `attr` z trzema kluczami specjalnymi, których nie widać z samego `--help`:
 
 ```js

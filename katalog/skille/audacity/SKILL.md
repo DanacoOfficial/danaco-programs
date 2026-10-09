@@ -65,8 +65,8 @@ Czego `audacity` nie robi na serwerze:
 | Element | Wartość |
 |---|---|
 | polecenie | `audacity` |
-| ścieżka | `/danaco/programy/bin/audacity` (`program/app/AppRun`) |
-| program | `/danaco/programy/dzwiek/audacity/program/app/` (rozpakowany AppImage) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/audacity` (`program/app/AppRun`) |
+| program | `/danaco-nexus/danaco-programs/dzwiek/audacity/program/app/` (rozpakowany AppImage) |
 | wersja | `QT_QPA_PLATFORM=offscreen audacity --version` zwraca `Audacity4 4.0.0` |
 | dziedzina w rejestrze | dzwiek |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

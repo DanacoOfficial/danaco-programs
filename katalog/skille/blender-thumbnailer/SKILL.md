@@ -102,8 +102,8 @@ Wartości poniżej sprawdzono na danaco-nexus.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/blender-thumbnailer` |
-| Plik programu po rozwinięciu dowiązania | `/danaco/programy/3d/blender/program/blender-thumbnailer` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/blender-thumbnailer` |
+| Plik programu po rozwinięciu dowiązania | `/danaco-nexus/danaco-programs/3d/blender/program/blender-thumbnailer` |
 | Rozmiar i data kompilacji pliku | 930 568 bajtów, 25.08.2026 02:12:34 |
 | Wersja paczki Blendera | 5.2.1 LTS (`blender --version`: hash 9e2066aef7ef, zbudowano 2026-08-25) |
 | Biblioteki | `libOpenImageIO.so.3.1`, `libtbb.so.12`, `libtbbmalloc.so.2` z katalogu `program/lib` obok pliku (rpath `$ORIGIN/lib`) |
@@ -114,7 +114,7 @@ Wartości poniżej sprawdzono na danaco-nexus.
 Polecenie `blender-thumbnailer` nie ma opcji `--version` ani `--help`.
 Obie są traktowane jak błędne wywołanie: program drukuje wiersz użycia i kończy się kodem 255.
 Wersję programu odczytujesz więc pośrednio, przez `blender --version`, bo oba pliki pochodzą z tej samej paczki wydania.
-Nie wołaj pliku z katalogu `program/` wprost: polecenie z `/danaco/programy/bin` ma ustawioną resztę środowiska serwera.
+Nie wołaj pliku z katalogu `program/` wprost: polecenie z `/danaco-nexus/danaco-programs/bin` ma ustawioną resztę środowiska serwera.
 
 ### Zapis i środowisko
 
@@ -130,7 +130,7 @@ Używaj go wyłącznie na danaco-nexus, bezpośrednio po nazwie w Bash albo prze
 
 ### Zasoby do ćwiczeń
 
-Pliki do prób leżą w `/danaco/programy/zasoby/3d`:
+Pliki do prób leżą w `/danaco-nexus/danaco-programs/zasoby/3d`:
 
 - `ambientcg`;
 - `blender-studio`;
@@ -291,7 +291,7 @@ Tak wygląda rozpoznanie przyczyny bez czytania komunikatów, których program n
 ### 6.3. Miniatura prawdziwego pliku z katalogu zasobów
 
 ```bash przepis
-blender-thumbnailer /danaco/programy/zasoby/3d/ambientcg/Metal059B/Metal059B_1K-JPG.blend ambient.png; echo "kod: $?"
+blender-thumbnailer /danaco-nexus/danaco-programs/zasoby/3d/ambientcg/Metal059B/Metal059B_1K-JPG.blend ambient.png; echo "kod: $?"
 magick identify -format '%wx%h\n' ambient.png
 magick ambient.png -format 'średnie krycie: %[fx:mean.a]\n' info:
 # oczekiwane: kod: 0
@@ -372,7 +372,7 @@ Pełna lista kontrolna z poleceniami: `references/pulapki-i-weryfikacja.md`.
 
 Program `blender-thumbnailer` wchodzi w skład paczki Blendera.
 Podlega licencji GNU General Public License w wersji 2 albo dowolnej późniejszej (GPL-2.0-or-later).
-Tekst licencji i lista składników są w katalogu `/danaco/programy/3d/blender/program/license`.
+Tekst licencji i lista składników są w katalogu `/danaco-nexus/danaco-programs/3d/blender/program/license`.
 Nota o prawach autorskich leży w pliku `copyright.txt` tej samej paczki.
 
 Licencja dotyczy programu, nie obrazów, które wydobywasz.
@@ -395,7 +395,7 @@ Teksty licencji składników leżą w podkatalogach `spdx` i `others` katalogu `
 
 ### 11.2. Miniatury całego katalogu
 
-1. Wskaż katalog wejściowy z plikami `.blend` i katalog wyjściowy poza `/danaco/programy`.
+1. Wskaż katalog wejściowy z plikami `.blend` i katalog wyjściowy poza `/danaco-nexus/danaco-programs`.
 2. Uruchom `bash "$SKILL_DIR/scripts/miniatury-katalogu.sh" wejscie wyjscie`.
 3. Przeczytaj wiersz podsumowania: `udane`, `swieze`, `bez miniatury`, `nie-blender`, `bledy`.
 4. Pliki bez miniatury (kod 6) skieruj do kolejki renderu, jeśli obraz jest potrzebny.

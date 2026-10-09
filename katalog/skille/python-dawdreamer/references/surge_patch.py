@@ -12,8 +12,8 @@ import os
 import re
 import tempfile
 
-PATCHE = '/danaco/programy/dzwiek/instrumenty/surge-xt/program/share/surge-xt/patches_factory/'
-SURGE = '/danaco/programy/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3'
+PATCHE = '/danaco-nexus/danaco-programs/dzwiek/instrumenty/surge-xt/program/share/surge-xt/patches_factory/'
+SURGE = '/danaco-nexus/danaco-programs/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3'
 _A = ".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+"
 
 

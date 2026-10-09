@@ -75,7 +75,7 @@ trasowanie jest zbędne.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/graphhopper` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/graphhopper` |
 | uruchamia | `java ${GH_JAVA_OPTS:--Xmx8g} -jar graphhopper-web-11.0.jar` |
 | wersja | 11.0 (z nazwy pliku JAR; `--version` nie wypisuje numeru) |
 | zmienna pamięci | `GH_JAVA_OPTS`, na przykład `-Xmx3g` dla województwa |
@@ -84,7 +84,7 @@ trasowanie jest zbędne.
 
 Domyślnie program rezerwuje 8 GB sterty. Na serwerze współdzielonym ustaw `GH_JAVA_OPTS` odpowiednio do
 obszaru: `-Xmx1g` dla małych wycinków, `-Xmx3g` dla województwa, `-Xmx8g` dla całej Polski. Ciężkie operacje
-uruchamiaj z `nice -n 19 ionice -c3 timeout …`. Zapis kieruj do katalogu projektu; `/danaco/programy` jest tylko
+uruchamiaj z `nice -n 19 ionice -c3 timeout …`. Zapis kieruj do katalogu projektu; `/danaco-nexus/danaco-programs` jest tylko
 do odczytu.
 
 Polecenia programu:

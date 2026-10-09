@@ -14,7 +14,7 @@
 | logo ucięte | głęboka bryła, ciasny kadr | `--margines 1.4` |
 | złoto „musztardowe” | szare otoczenie, za ciemno | `--ekspozycja 0.5`, `--hdri interior` |
 | szum, kropki | za mało próbek | `--probki 384–512`; szkło 512–1024 |
-| `Permission denied ~/.config/blender` | Blender bez nakładki | `logo3d` / `scripts/l3d.sh` (ustawiają katalogi w /danaco/cache) |
+| `Permission denied ~/.config/blender` | Blender bez nakładki | `logo3d` / `scripts/l3d.sh` (ustawiają katalogi w /danaco-nexus/danaco-cache) |
 | render zajmuje cały serwer | nakładka bez `-t` → 32 wątki | `scripts/l3d.sh` (8 wątków, nice, timeout) |
 | GLB 2,6 MB, w podglądzie ciemny prostokąt nad logo | eksport `--glb` zawiera panel/cykloramę i pełną siatkę (113 tys. trójkątów) | `scripts/glb-web.sh` (sama bryła, uproszczenie, meshopt: 59–232 kB) |
 | `f3d`: „No files loaded” dla GLB z gltfpack | f3d nie czyta EXT_meshopt_compression ani KHR_mesh_quantization | podgląd z wersji `gltfpack -noq` (robi to `glb-web.sh`) |

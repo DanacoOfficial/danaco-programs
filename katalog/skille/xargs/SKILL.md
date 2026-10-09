@@ -69,7 +69,7 @@ Co daje:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/xargs` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/xargs` |
 | Implementacja | GNU findutils 4.10.0 |
 | Opis w rejestrze | `danaco-id-0369`, dział `devops` |
 

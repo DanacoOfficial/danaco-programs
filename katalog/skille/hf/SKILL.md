@@ -9,11 +9,11 @@ description: "Oficjalny klient wiersza poleceń Hugging Face Hub (biblioteka hug
 
 `hf` (pakiet `huggingface_hub`) obsługuje repozytoria Hugging Face: metadane, pliki, pobieranie,
 pamięć podręczną. Na serwerze Nexusa jest narzędziem **rozpoznania i kontroli**, nie instalatorem:
-modele instaluje operator w `/danaco/programy/modele/<dziedzina>/` (382 GB, stan 02.10.2026), a
+modele instaluje operator w `/danaco-nexus/danaco-programs/modele/<dziedzina>/` (382 GB, stan 02.10.2026), a
 programy katalogu mają do nich ustalone ścieżki.
 
 Typowe pytania, na które ten skill odpowiada:
-- Czy model X jest już na serwerze (w `/danaco/programy/modele` albo we wspólnym cache)?
+- Czy model X jest już na serwerze (w `/danaco-nexus/danaco-programs/modele` albo we wspólnym cache)?
 - Ile ma parametrów, w jakim typie są wagi i ile pamięci zajmie po wczytaniu?
 - Jaka jest licencja i czy repozytorium jest „gated” (wymaga akceptacji warunków)?
 - Ile waży konkretna kwantyzacja GGUF, zanim ktokolwiek ją pobierze?
@@ -26,7 +26,7 @@ to decyzja właściciela), do `hf jobs`/`hf endpoints` (płatna infrastruktura H
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-hf version        # version=1.31.0   (/danaco/programy/bin/hf → środowisko python „wiedza”)
+hf version        # version=1.31.0   (/danaco-nexus/danaco-programs/bin/hf → środowisko python „wiedza”)
 hf env            # cache, zmienne, wersje; „Has saved token ?: False”
 ```
 `huggingface-cli` **nie działa** (komunikat „deprecated and no longer works”, kod 1) – tylko `hf`.
@@ -41,14 +41,14 @@ HF_HUB_OFFLINE=0 hf models info ORG/MODEL --format json
 Sprawdzone 02.10.2026 na koncie admin: działa (`bert-base-uncased`: `"safetensors": {"total":
 110106428}`, `"gated": false`). Pobieranie wag to decyzja operatora – patrz 4.6.
 
-**Wspólny cache** (`HF_HOME=/danaco/cache/huggingface`, grupa `programy-zapis`):
+**Wspólny cache** (`HF_HOME=/danaco-nexus/danaco-cache/huggingface`, grupa `programy-zapis`):
 ```
-HF_HUB_CACHE=/danaco/cache/huggingface/hub      HF_TOKEN_PATH=/danaco/cache/huggingface/token
+HF_HUB_CACHE=/danaco-nexus/danaco-cache/huggingface/hub      HF_TOKEN_PATH=/danaco-nexus/danaco-cache/huggingface/token
 ```
 02.10.2026: 10 repozytoriów, 5,6 GB, m.in. `laion/CLIP-ViT-H-14…` 3,9 G, `stanfordnlp/stanza-pl`
 412 M, `hexgrad/Kokoro-82M` 327 M, `docling-project/docling-models` 358 M. **`hf cache list` nie widzi
-modeli z `/danaco/programy/modele`** – te programy czytają je ze ścieżki wprost (np. `florence2` z
-`/danaco/programy/modele/obraz/florence-2-large-hf`). Szukając modelu, sprawdzaj oba miejsca (4.1).
+modeli z `/danaco-nexus/danaco-programs/modele`** – te programy czytają je ze ścieżki wprost (np. `florence2` z
+`/danaco-nexus/danaco-programs/modele/obraz/florence-2-large-hf`). Szukając modelu, sprawdzaj oba miejsca (4.1).
 
 ## 3. Wiedza potrzebna do dobrej oceny modelu
 
@@ -91,14 +91,14 @@ pole `sha` w `models info`) i pobieraj z `--revision <sha>`.
 hf cache list                                       # repozytoria w cache wspólnym, rozmiar, ostatni dostęp
 hf cache list --format json | python3 -c "import json,sys;[print(r['repo_id'],r['size_on_disk']) for r in json.load(sys.stdin)]"
 hf cache list --filter "size>1GB" --sort size:desc   # filtry: refs, modified, accessed, type, size (nie name)
-find /danaco/programy/modele -maxdepth 3 -iname '*bielik*'    # modele instalowane przez operatora
+find /danaco-nexus/danaco-programs/modele -maxdepth 3 -iname '*bielik*'    # modele instalowane przez operatora
 ```
 `hf cache list --show-warnings` pokazuje niespójności (3).
 
 ### 4.2 Zbadaj model na dysku bez wczytywania wag
 ```bash
-python3 /danaco/programy/katalog/skille/hf/references/zbadaj-model.py \
-  /danaco/programy/modele/ocena/siglip-so400m-patch14-384 /danaco/programy/modele/obraz/chroma1-hd-gguf/Chroma1-HD-Q4_K_M.gguf
+python3 /danaco-nexus/danaco-programs/katalog/skille/hf/references/zbadaj-model.py \
+  /danaco-nexus/danaco-programs/modele/ocena/siglip-so400m-patch14-384 /danaco-nexus/danaco-programs/modele/obraz/chroma1-hd-gguf/Chroma1-HD-Q4_K_M.gguf
 ```
 Skrypt (sama biblioteka standardowa, ~0,02 s) czyta nagłówki safetensors i GGUF, `config.json` i
 licencję z karty. Wynik próby:
@@ -121,19 +121,19 @@ w formacie CTranslate2) – licz z rozmiaru plików (`du -sh`).
 `hf cache verify` porównuje z manifestem zdalnym, więc w trybie offline nie działa. Ponieważ nazwy
 blobów są skrótami treści, sprawdzenie lokalne wystarcza:
 ```bash
-/danaco/programy/katalog/skille/hf/references/sprawdz-blobs.sh /danaco/cache/huggingface/hub/models--charactr--vocos-mel-24khz
+/danaco-nexus/danaco-programs/katalog/skille/hf/references/sprawdz-blobs.sh /danaco-nexus/danaco-cache/huggingface/hub/models--charactr--vocos-mel-24khz
 # poprawnych: 4, problemów: 0
 ```
 Skrypt liczy sha256 (wagi) lub git sha1 (małe pliki), zgłasza `*.incomplete` i zerwane dowiązania
 w `snapshots/`. Sprawdzone: CLIP-ViT-H 3,9 GB – 2,0 s; kopia z jednym zmienionym bajtem →
-`USZKODZONY 97ec97…`, kod 1. Pliki modeli spoza cache (`/danaco/programy/modele`) sprawdzisz tylko
+`USZKODZONY 97ec97…`, kod 1. Pliki modeli spoza cache (`/danaco-nexus/danaco-programs/modele`) sprawdzisz tylko
 wobec sum z Hub (`--expand siblings` w CLI ich nie podaje; trzeba Pythona):
 ```bash
-HF_HUB_OFFLINE=0 /danaco/programy/kod/python/srodowiska/wiedza/bin/python -c "
+HF_HUB_OFFLINE=0 /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python -c "
 from huggingface_hub import HfApi
 for s in HfApi().model_info('ORG/MODEL', files_metadata=True).siblings:
     print(s.rfilename, s.size, s.lfs.sha256 if s.lfs else '-')"
-sha256sum /danaco/programy/modele/<dziedzina>/<nazwa>/*.safetensors      # porównaj
+sha256sum /danaco-nexus/danaco-programs/modele/<dziedzina>/<nazwa>/*.safetensors      # porównaj
 ```
 Sprawdzone na `charactr/vocos-mel-24khz`: `pytorch_model.bin 54365991 97ec976a…` = nazwa bloba w cache.
 
@@ -172,7 +172,7 @@ skill `llama-cpp`.
 ### 4.6 Pobranie (operator, za zgodą właściciela przy dużych plikach)
 ```bash
 HF_HUB_OFFLINE=0 hf download ORG/MODEL --include "*.json" --include "*.safetensors" --revision <sha> \
-  --local-dir /danaco/programy/modele/<dziedzina>/<nazwa>
+  --local-dir /danaco-nexus/danaco-programs/modele/<dziedzina>/<nazwa>
 ```
 Każdy wzorzec osobnym `--include` – `--include "*.json" "*.bin"` traktuje drugi wzorzec jako nazwę
 pliku (`File not found in repository`, sprawdzone). Zasady serwera: pobrania > 1 GB zgłaszaj, > 10 GB tylko po zatwierdzeniu; zawsze najpierw

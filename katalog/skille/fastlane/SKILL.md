@@ -39,20 +39,20 @@ minimalny `build.gradle.kts`).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/fastlane`: nakładka `sh` uruchamiająca Ruby 3.4.11 z `/danaco/programy/kod/fastlane/program/mise/installs/ruby/3.4.11` i gemy z `…/fastlane/program/gems` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/fastlane`: nakładka `sh` uruchamiająca Ruby 3.4.11 z `/danaco-nexus/danaco-programs/kod/fastlane/program/mise/installs/ruby/3.4.11` i gemy z `…/fastlane/program/gems` |
 | Wersja | `fastlane --version` → `fastlane 2.240.1`; start trwa około 1,2 s |
 | Zmienne ustawiane przez nakładkę | `FASTLANE_SKIP_UPDATE_CHECK=1`, `FASTLANE_OPT_OUT_USAGE=1` (bez telemetrii), `FASTLANE_HIDE_CHANGELOG=1`, `LC_ALL`/`LANG=C.UTF-8`, jeśli nie są ustawione |
-| Rejestr | `/danaco/programy/katalog/rejestr/mobilne.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `fastlane wydanie` |
-| Otoczenie Androida | `/danaco/programy/kod/android/sdk` (ustaw `ANDROID_HOME`), `adb` i `gradle` w `/danaco/programy/bin`, Java 21 (`/danaco/programy/kod/java/jdk-21`), `GRADLE_USER_HOME=/danaco/cache/konta/<konto>/gradle` i `GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches` (od 02.10.2026; `pam_env.conf`, `/etc/profile.d/51-danaco-cache.sh`, nakładka `gradle`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/mobilne.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `fastlane wydanie` |
+| Otoczenie Androida | `/danaco-nexus/danaco-programs/kod/android/sdk` (ustaw `ANDROID_HOME`), `adb` i `gradle` w `/danaco-nexus/danaco-programs/bin`, Java 21 (`/danaco-nexus/danaco-programs/kod/java/jdk-21`), `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/konta/<konto>/gradle` i `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches` (od 02.10.2026; `pam_env.conf`, `/etc/profile.d/51-danaco-cache.sh`, nakładka `gradle`) |
 
 ## Pliki tymczasowe, wyniki i sekrety
 
 - Po każdym przebiegu fastlane zapisuje w `fastlane/` plik `README.md` (spis lane'ów) i `report.xml`
   (raport kroków w formacie JUnit dla CI). Dopisz `fastlane/report.xml` do `.gitignore`.
 - W katalogu domowym nie powstał `~/.fastlane`, bo nakładka wyłącza telemetrię i sprawdzanie
-  aktualizacji. Pamięć Gradle: prywatna dla konta w `GRADLE_USER_HOME=/danaco/cache/konta/<konto>/gradle`
+  aktualizacji. Pamięć Gradle: prywatna dla konta w `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/konta/<konto>/gradle`
   (demony, dystrybucja z wrappera, ok. 1,9 GB przy pierwszej budowie Fluttera — zmierzone 02.10.2026),
-  wspólne zależności tylko do odczytu z `GRADLE_RO_DEP_CACHE`. Wspólnego `/danaco/cache/gradle` nie ustawiaj
+  wspólne zależności tylko do odczytu z `GRADLE_RO_DEP_CACHE`. Wspólnego `/danaco-nexus/danaco-cache/gradle` nie ustawiaj
   jako `GRADLE_USER_HOME` — drugie konto dostaje `IOException: Permission denied` na `daemon/<wersja>`.
 - **Sekrety** (hasła keystore, klucz JSON konta Google Play) czytaj z `ENV[...]` albo z plików poza
   repozytorium (np. `~/.sekrety/`). Nie wpisuj ich do Fastfile ani do `.env` w gicie. Kroki `sh` z
@@ -90,8 +90,8 @@ minimalny `build.gradle.kts`).
 Na początku ustaw środowisko:
 
 ```bash
-. /danaco/programy/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh
-export ANDROID_HOME=/danaco/programy/kod/android/sdk
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh
+export ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk
 ```
 
 Lane'y zawsze uruchamiaj z katalogu projektu, czyli tego, w którym leży `fastlane/`.
@@ -146,12 +146,12 @@ Przepis 1 pokazał `Dir.pwd` = `…/projekt/fastlane`. Dotyczy to też `sh`. Pli
 
 ```ruby
 lane :gradle_proba do
-  gradle(task: "wersja", project_dir: File.expand_path(".."), gradle_path: "/danaco/programy/bin/gradle",
+  gradle(task: "wersja", project_dir: File.expand_path(".."), gradle_path: "/danaco-nexus/danaco-programs/bin/gradle",
          properties: { "wersja" => "1.2.3" }, flags: "--no-daemon -q")
 end
 ```
 
-Wynik: polecenie `$ /danaco/programy/bin/gradle wersja -p /…/projekt -Pwersja=1.2.3 --no-daemon -q`, log
+Wynik: polecenie `$ /danaco-nexus/danaco-programs/bin/gradle wersja -p /…/projekt -Pwersja=1.2.3 --no-daemon -q`, log
 `▸ Budowa wersji: 1.2.3` i sukces w 16,6 s (serwer mocno obciążony). Z `project_dir: ".."` Gradle
 dostał błędną ścieżkę i zgłosił „A Gradle build's root directory should contain one of the possible
 settings files…”, a lane zakończył się kodem 1. **Podawaj `project_dir` jako ścieżkę bezwzględną.**
@@ -195,9 +195,9 @@ end
 
 ```bash
 fastlane diagnostyka                                                                  # błąd 1
-ANDROID_HOME=/danaco/programy/kod/android/sdk fastlane diagnostyka                    # błąd 2
+ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk fastlane diagnostyka                    # błąd 2
 ```
-Działający wariant (sprawdzone 02.10.2026): w Fastfile `adb_devices(adb_path: "/danaco/programy/bin/adb")`
+Działający wariant (sprawdzone 02.10.2026): w Fastfile `adb_devices(adb_path: "/danaco-nexus/danaco-programs/bin/adb")`
 — nakładka `adb` sama podstawia `HOME=$ANDROID_USER_HOME/adb-dom`; wynik `Liczba urzadzen adb: 0`, bez
 żadnych zmiennych przed `fastlane`. Ten sam `adb_path` podawaj akcjom `adb`, `adb_devices`, `screengrab`.
 
@@ -206,12 +206,12 @@ Wyniki:
 - **Błąd 1:** bez `ANDROID_HOME` akcja szukała `adb` w katalogu roboczym:
   `No such file or directory - …/projekt/adb (Errno::ENOENT)`.
 - **Błąd 2:** z `ANDROID_HOME` samo `adb` (platform-tools 37.0.1) kończy się
-  `Cannot mkdir '/danaco/uzytkownik/admin/.android': Permission denied`, bo od 29.09.2026 `~` jest
+  `Cannot mkdir '/danaco-nexus/danaco-user/admin/.android': Permission denied`, bo od 29.09.2026 `~` jest
   zamknięty. Zdarza się to nawet przy `adb version`. Zmienne `ANDROID_USER_HOME` (ustawiana przez serwer
-  na `/danaco/cache/konta/$USER/android`) i `ANDROID_SDK_HOME` nie pomagają, bo adb ich nie używa.
+  na `/danaco-nexus/danaco-cache/konta/$USER/android`) i `ANDROID_SDK_HOME` nie pomagają, bo adb ich nie używa.
 - **Błąd 2 nadal występuje 02.10.2026**, gdy akcja woła `$ANDROID_HOME/platform-tools/adb` wprost
-  (domyślnie tak robi). Naprawa: `adb_path: "/danaco/programy/bin/adb"` (wyżej) — nakładka `adb`
-  ustawia `HOME` na `/danaco/cache/konta/<konto>/android/adb-dom` (w piaskownicy Nexusa: katalog zadania).
+  (domyślnie tak robi). Naprawa: `adb_path: "/danaco-nexus/danaco-programs/bin/adb"` (wyżej) — nakładka `adb`
+  ustawia `HOME` na `/danaco-nexus/danaco-cache/konta/<konto>/android/adb-dom` (w piaskownicy Nexusa: katalog zadania).
 
 Serwer adb zostaje w tle (`adb -L tcp:5037 fork-server`), więc po pracy zatrzymaj go przez
 `adb kill-server` (nakładka).
@@ -369,8 +369,8 @@ mieć jedną definicję lane'a dla kilku aplikacji albo klientów.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Errno::ENOENT … /projekt/adb` | brak `ANDROID_HOME` | `export ANDROID_HOME=/danaco/programy/kod/android/sdk` |
-| `Cannot mkdir '/danaco/uzytkownik/…/.android': Permission denied` | akcja woła `adb` z SDK z pominięciem nakładki, a `~` jest zamknięty | `adb_path: "/danaco/programy/bin/adb"` w akcji (przepis 6) |
+| `Errno::ENOENT … /projekt/adb` | brak `ANDROID_HOME` | `export ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk` |
+| `Cannot mkdir '/danaco-nexus/danaco-user/…/.android': Permission denied` | akcja woła `adb` z SDK z pominięciem nakładki, a `~` jest zamknięty | `adb_path: "/danaco-nexus/danaco-programs/bin/adb"` w akcji (przepis 6) |
 | „A Gradle build's root directory should contain … settings files” | względny `project_dir` | `File.expand_path("..")` (przepis 3) |
 | `./gradlew: not found` w `sh` | lane działa w `fastlane/` | `sh("cd .. && ./gradlew …")` albo ścieżka bezwzględna |
 | `[!] …`, kod 1 | `UI.user_error!` albo błąd akcji | czytaj linię Fastfile w logu; blok `error` |

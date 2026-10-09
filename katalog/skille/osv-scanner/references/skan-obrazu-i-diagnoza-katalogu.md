@@ -51,7 +51,7 @@ przekazanym w argumencie.
 
 **Zalecenie praktyczne, niezależne od przyczyny:** dopóki ktoś nie zdiagnozuje i nie naprawi
 tego w obrazie/konfiguracji piaskownicy (poza zakresem tego zlecenia — "nie zmieniaj niczego w
-`/danaco/programy`, `/etc` ani repozytoriach"), agent Nexusa ma zawsze:
+`/danaco-nexus/danaco-programs`, `/etc` ani repozytoriach"), agent Nexusa ma zawsze:
 
 1. Znaleźć pliki blokady w katalogu roboczym zadania (`fd` po wzorcach: `package-lock.json`,
    `yarn.lock`, `pnpm-lock.yaml`, `go.sum`, `go.mod`, `requirements.txt`, `Pipfile.lock`,

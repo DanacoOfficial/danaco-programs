@@ -58,7 +58,7 @@ Ucięte dane znikają bez kosza.
 
 | Zadanie | Narzędzie | Uwaga |
 |---|---|---|
-| usunięcie pliku | `rm` | nakładka przenosi do kosza `/danaco/kosz` |
+| usunięcie pliku | `rm` | nakładka przenosi do kosza `/danaco-nexus/danaco-trash` |
 | sprawdzenie rozmiaru | `stat -c %s` | rozmiar logiczny w bajtach |
 | zajętość na dysku | `du` | bloki zajęte; `du --apparent-size` rozmiar logiczny |
 | wolne miejsce | `df` | dla systemu plików |
@@ -69,7 +69,7 @@ Ucięte dane znikają bez kosza.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/truncate` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/truncate` |
 | Implementacja | uutils coreutils 0.10 (Rust) |
 | Odpowiedniki GNU | przedrostek `gnu` (GNU coreutils 9.7) |
 | Opis w rejestrze | `danaco-id-0354`, dział `devops` |
@@ -376,7 +376,7 @@ Licencja zezwala na dowolne użycie, w tym komercyjne.
 | tryb dopisywania | otwarcie pliku, w którym zapis zawsze trafia na koniec |
 | dziura | zakres pliku zwracający zera bez zajmowania bloków |
 | zapis atomowy | podmiana pliku przez zmianę nazwy, bez stanu pośredniego |
-| kosz | katalog `/danaco/kosz`, do którego `rm` przenosi pliki |
+| kosz | katalog `/danaco-nexus/danaco-trash`, do którego `rm` przenosi pliki |
 
 ## 12. Najczęstsze pytania
 

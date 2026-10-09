@@ -28,10 +28,10 @@ proste API z bazą → `pocketbase`/`python-web`.
 
 | Element | Wartość |
 |---|---|
-| `bench` | nakładka: frappe-bench **5.31.0**, Node 24 z `/danaco/programy/kod/node24` na PATH |
-| Python dla `init` | `/danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12` |
+| `bench` | nakładka: frappe-bench **5.31.0**, Node 24 z `/danaco-nexus/danaco-programs/kod/node24` na PATH |
+| Python dla `init` | `/danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12` |
 | Frappe po `init` | **15.121.3** (`--frappe-branch version-15`) |
-| Kopia Frappe CRM | `/danaco/programy/aplikacje/frappe-crm/program` (1.85.1, AGPL-3.0) |
+| Kopia Frappe CRM | `/danaco-nexus/danaco-programs/aplikacje/frappe-crm/program` (1.85.1, AGPL-3.0) |
 | Redis | `valkey-server` pod nazwą `redis-server` (dowiązanie w katalogu projektu) |
 | MariaDB | usługa systemowa `mariadb` **wyłączona**; prywatna instancja w `$TMPDIR` niemożliwa (rozdz. 6) |
 | PostgreSQL | `initdb`/`pg_ctl` — klaster próbny działa |
@@ -41,12 +41,12 @@ projektu (nie `~/bin` — katalog domowy jest zamknięty do zapisu):
 
 ```bash
 P=/sciezka/projektu; mkdir -p $P/bin && cd $P
-ln -sf "$(readlink -f /danaco/programy/bin/valkey-server)" bin/redis-server
-export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 PATH=$P/bin:/danaco/programy/kod/node24/program/bin:$PATH NPM_CONFIG_CACHE=$P/.cache/npm
+ln -sf "$(readlink -f /danaco-nexus/danaco-programs/bin/valkey-server)" bin/redis-server
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 PATH=$P/bin:/danaco-nexus/danaco-programs/kod/node24/program/bin:$PATH NPM_CONFIG_CACHE=$P/.cache/npm
 corepack enable --install-directory "$P/bin"       # yarn 1.22.22, pnpm
 ```
 
-`UV_CACHE_DIR` jest ustawione globalnie (`/danaco/cache`) — nie nadpisuj.
+`UV_CACHE_DIR` jest ustawione globalnie (`/danaco-nexus/danaco-cache`) — nie nadpisuj.
 
 ## 3. Przepis główny: bench, CRM, witryna, API (czasy z 02.10.2026)
 
@@ -54,7 +54,7 @@ corepack enable --install-directory "$P/bin"       # yarn 1.22.22, pnpm
 
 ```bash
 nice -n 19 ionice -c3 bench init frappe-bench --frappe-branch version-15 \
-  --python /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 \
+  --python /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 \
   --skip-redis-config-generation --skip-assets --no-backups          # 11 s — SUCCESS: Bench frappe-bench initialized
 cd frappe-bench
 bench set-config -g redis_cache redis://127.0.0.1:18051
@@ -82,7 +82,7 @@ for p in 18051 18052; do valkey-server --port $p --bind 127.0.0.1 --save '' --ap
 ### 3.2 Aplikacja z lokalnej kopii
 
 ```bash
-bench get-app crm /danaco/programy/aplikacje/frappe-crm/program --skip-assets     # 16,6 s, bez sieci
+bench get-app crm /danaco-nexus/danaco-programs/aplikacje/frappe-crm/program --skip-assets     # 16,6 s, bez sieci
 ```
 
 Lokalna ścieżka zamiast URL GitHub: szybciej i ta sama wersja co sprawdzona. Ostrzeżenie
@@ -185,7 +185,7 @@ docelowego katalogu i po ustawieniu portów.
   `apparmor="DENIED" operation="mknod" profile="mariadbd" name="…/ddl_recovery.log"` — profil
   AppArmor `mariadbd` pozwala serwerowi pisać tylko w swoich katalogach systemowych. Nie obchodź
   tego. Witryna produkcyjna na MariaDB = usługa `mariadb` włączona przez właściciela serwera
-  i konto z prawem tworzenia baz (README: `/danaco/programy/serwery/mariadb/README.md`).
+  i konto z prawem tworzenia baz (README: `/danaco-nexus/danaco-programs/serwery/mariadb/README.md`).
 - **PostgreSQL — Frappe działa, Frappe CRM nie.** Witryna na PostgreSQL: instalacja `frappe` i
   `crm`, logowanie, API, ToDo, kopia i odtworzenie — działają. Utworzenie leada
   (`POST /api/resource/CRM Lead`) kończy się `DatatypeMismatch: argument of AND must be type

@@ -11,7 +11,7 @@ license: PlantUML — GPL-3.0 (wydanie GPL; istnieją też wersje LGPL/Apache/EP
 PlantUML zamienia opis tekstowy (`@startuml … @enduml` i pokrewne) na diagram. Tekst trzyma się w
 repozytorium obok kodu i dokumentacji, przegląda w `diff`, a obraz generuje automatycznie — diagram nie
 „rozjeżdża się” z rzeczywistością tak jak rysunek w edytorze. Na serwerze: **PlantUML 1.2026.8**
-(`plantuml.jar` w `/danaco/programy/grafika/plantuml/program`), uruchamiany przez nakładkę na JDK 21
+(`plantuml.jar` w `/danaco-nexus/danaco-programs/grafika/plantuml/program`), uruchamiany przez nakładkę na JDK 21
 w trybie bez ekranu; diagramy z układem grafowym korzystają z Graphviz `dot` (jest w PATH).
 
 Zmierzone (01.10.2026): 6 diagramów różnych typów jednym wywołaniem — **0,74 s** (jeden start JVM).
@@ -38,8 +38,8 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Nakładka | `/danaco/programy/bin/plantuml` — `java -Djava.awt.headless=true -jar …/plantuml.jar` (JDK 21) |
-| Program | `/danaco/programy/grafika/plantuml/program/plantuml.jar` |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/plantuml` — `java -Djava.awt.headless=true -jar …/plantuml.jar` (JDK 21) |
+| Program | `/danaco-nexus/danaco-programs/grafika/plantuml/program/plantuml.jar` |
 | Graphviz | `dot` w PATH (`dot -V`) — wymagany przez diagramy klas, komponentów, stanów, przypadków użycia |
 | Biblioteka standardowa | wbudowana w jar (`plantuml -stdlib`): adaml, archimate, aws, awslib, awslib10/14/20, azure, bootstrap, c4, classy, classy-c4, cloudinsight, cloudogu, domainstory, edgy, eip, elastic, gcp, ibm, k8s, kubernetes, logos, material, material2, material7, office, osa, osa2, tupadr3 |
 | Kroje | systemowe (DejaVu, Liberation, Noto) — dla PNG/PDF; SVG korzysta z krojów przeglądarki |

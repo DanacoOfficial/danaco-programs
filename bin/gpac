@@ -7,4 +7,4 @@ if [ ! -d "$HOME/.gpac" ] && [ ! -w "$HOME" ]; then
   mkdir -p "$HOME"
   export HOME
 fi
-exec /danaco/programy/wideo/gpac/program/bin/gpac "$@"
+exec /danaco-nexus/danaco-programs/wideo/gpac/program/bin/gpac "$@"

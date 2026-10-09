@@ -1,4 +1,4 @@
 #!/bin/sh
 # wails: aplikacje desktopowe Go + web (Wails 2); na Ubuntu 26.04 budowac z -tags webkit2_41.
-export PATH="/danaco/programy/kod/go/go/bin:/danaco/programy/kod/node/bin:$PATH"
-exec /danaco/programy/kod/go-narzedzia-p2a/program/bin/wails "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/go/go/bin:/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/go-narzedzia-p2a/program/bin/wails "$@"

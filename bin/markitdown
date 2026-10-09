@@ -1,3 +1,3 @@
 #!/bin/sh
 # MarkItDown: PDF, DOCX, XLSX, PPTX, HTML do Markdown (srodowisko dokumenty-2).
-exec /danaco/programy/dokumenty/python-dokumenty-2/srodowisko/bin/markitdown "$@"
+exec /danaco-nexus/danaco-programs/dokumenty/python-dokumenty-2/srodowisko/bin/markitdown "$@"

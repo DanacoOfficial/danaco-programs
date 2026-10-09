@@ -73,7 +73,7 @@ Przyczyny:
 
 | Ścieżka | System | Uwagi |
 |---|---|---|
-| `/danaco` | ext4, 1,7 TB | tu leży `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`) |
+| `/danaco` | ext4, 1,7 TB | tu leży `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) |
 | `/` | 30 GB | tylko dla systemu |
 | `/tmp` | tmpfs w pamięci | plik rzadki w `/tmp` zajmuje pamięć dopiero po zapisie |
 

@@ -86,7 +86,7 @@ Using override value 'BSD license'
 'BSD license'
 Saving log... started
 
-Log saved to /danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/logs/briefcase.2026_09_28-13_17_23.new.log
+Log saved to /danaco-nexus/danaco-user/admin/tmp/skille-proby/pakowanie-aplikacji/logs/briefcase.2026_09_28-13_17_23.new.log
 
 Saving log... done
 exit: 0

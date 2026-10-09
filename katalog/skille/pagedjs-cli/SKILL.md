@@ -36,10 +36,10 @@ bez pisania w LaTeX-u ani klikania w DTP.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie: `/danaco/programy/bin/pagedjs-cli`, wersja **0.4.3** (z rejestru — flaga `--version` **nie
+Polecenie: `/danaco-nexus/danaco-programs/bin/pagedjs-cli`, wersja **0.4.3** (z rejestru — flaga `--version` **nie
 istnieje** w tym CLI, potwierdzone testem: `error: unknown option '--version'`; sprawdzaj wersję
 przez `package.json` pakietu albo ufaj rejestrowi programów). Node.js + Puppeteer-core sterujący
-Chromium serwera (`/danaco/programy/bin/chrome`). Bez modeli AI, bez własnej konfiguracji domyślnej.
+Chromium serwera (`/danaco-nexus/danaco-programs/bin/chrome`). Bez modeli AI, bez własnej konfiguracji domyślnej.
 
 **Środowisko graficzne**: `pagedjs-cli` uruchamia Chromium headless — nie potrzebuje prawdziwego
 ekranu, ale w powłoce może być ustawiona zmienna `DISPLAY` wskazująca na współdzielony serwer X
@@ -51,7 +51,7 @@ nie polegać na nim w ogóle.
 
 ## 3. Warunki pracy agenta (piaskownica)
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` do odczytu, `/usr`/`/etc` tylko do odczytu,
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` do odczytu, `/usr`/`/etc` tylko do odczytu,
 sieć wyłącznie przez pośrednika 80/443 — **istotne**, jeśli dokument HTML odwołuje się do zasobów
 zewnętrznych (czcionki Google Fonts, obrazy z adresu URL): Chromium musi mieć skonfigurowany
 `--proxy-server=http://127.0.0.1:3128` (przez `--browserArgs`) albo dokument powinien mieć **wszystkie

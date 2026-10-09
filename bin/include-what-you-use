@@ -1,5 +1,5 @@
 #!/bin/sh
-# include-what-you-use — include-what-you-use 0.23 (pakiet Ubuntu 26.04) z /danaco/programy/kod/iwyu/program (2026-10-01).
-P=/danaco/programy/kod/iwyu/program
+# include-what-you-use — include-what-you-use 0.23 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/iwyu/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/kod/iwyu/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$P/usr/bin/include-what-you-use" "$@"

@@ -53,14 +53,14 @@ Dla `<script>alert(1)</script>` wynik to `<p>&lt;script&gt;alert(1)&lt;/script&g
 środowisku `wiedza`:
 
 ```
-/danaco/programy/kod/python/srodowiska/wiedza/bin/python skrypt.py
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python skrypt.py
 ```
 
 ## 4. Skrypt render-bezpieczny.py
 
 ```
-/danaco/programy/kod/python/srodowiska/wiedza/bin/python $SKILL_DIR/scripts/render-bezpieczny.py plik.md
-printf '<script>alert(1)</script>' | /danaco/programy/kod/python/srodowiska/wiedza/bin/python $SKILL_DIR/scripts/render-bezpieczny.py -
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python $SKILL_DIR/scripts/render-bezpieczny.py plik.md
+printf '<script>alert(1)</script>' | /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python $SKILL_DIR/scripts/render-bezpieczny.py -
 ```
 
 | Opcja | Znaczenie |

@@ -7,14 +7,14 @@ wglądu.
 ## Android — WYNIK RZECZYWISTEGO TESTU: Briefcase NIE używa wspólnego Android SDK wprost
 
 Serwer Nexusa ma już skonfigurowany Android SDK dla innych narzędzi (Flutter, `adb`, Gradle — patrz
-`/danaco/programy/INDEKS.md`, `$ANDROID_HOME=/danaco/programy/kod/android/sdk`). Można by założyć, że Briefcase
+`/danaco-nexus/danaco-programs/INDEKS.md`, `$ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk`). Można by założyć, że Briefcase
 automatycznie z niego skorzysta — **przetestowano to wprost i założenie okazało się BŁĘDNE** (patrz
 SKILL.md, przepis 12, `briefcase create android gradle --no-input`):
 
 Briefcase sprawdza DOKŁADNĄ wersję Android SDK Command-Line Tools (wymaga 19.0) i wspólny SDK serwera
 jej nie ma — Briefcase zgłasza `WARNING: Incompatible Command-Line Tools Version` i **pobiera WŁASNĄ,
 odrębną kopię SDK** do swojego katalogu danych, zamiast korzystać ze wspólnej instalacji. To zresztą
-DOBRZE z punktu widzenia zasady „nie zmieniaj niczego w /danaco/programy" — Briefcase i tak by nie
+DOBRZE z punktu widzenia zasady „nie zmieniaj niczego w /danaco-nexus/danaco-programs" — Briefcase i tak by nie
 ruszał wspólnego SDK. Proces zatrzymuje się na kroku akceptacji licencji Android SDK, który wymaga
 INTERAKCJI (`Review licenses... (y/N)?`) niezależnie od `--no-input`.
 

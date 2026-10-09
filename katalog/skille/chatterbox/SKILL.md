@@ -5,7 +5,7 @@ description: "Chatterbox Multilingual (chatterbox-tts 0.1.7, Resemble AI, licenc
 
 # chatterbox — lektor PL z klonem głosu (Chatterbox Multilingual)
 
-> **Aktualizacja 30.09.2026.** Nakładka `python-lektor-chatterbox` ustawia `PKUSEG_HOME=/danaco/cache/pkuseg`, gdzie leży `spacy_ontonotes.zip`, więc próba rejestru przechodzi i tokenizator nie sięga do zamkniętego `~/.pkuseg`. Przepisy z obejściami niżej są historyczne; pełnej generacji w tej naprawie nie uruchamiano.
+> **Aktualizacja 30.09.2026.** Nakładka `python-lektor-chatterbox` ustawia `PKUSEG_HOME=/danaco-nexus/danaco-cache/pkuseg`, gdzie leży `spacy_ontonotes.zip`, więc próba rejestru przechodzi i tokenizator nie sięga do zamkniętego `~/.pkuseg`. Przepisy z obejściami niżej są historyczne; pełnej generacji w tej naprawie nie uruchamiano.
 
 ## 1. Do czego służy, kiedy sięgać, a kiedy nie
 
@@ -35,33 +35,33 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `python-lektor-chatterbox` → `/danaco/programy/bin/python-lektor-chatterbox` (`exec /danaco/programy/dzwiek/lektor/chatterbox/srodowisko/bin/python "$@"`) |
-| Środowisko | `/danaco/programy/dzwiek/lektor/chatterbox/srodowisko` — Python 3.11.16, `chatterbox-tts 0.1.7` (MIT), `perth` (znak wodny), `spacy_pkuseg`, torch CPU |
-| Modele (13 GB) | `/danaco/programy/modele/lektor/chatterbox`: `t3_mtl23ls_v2/v3.safetensors`, `t3_23lang.safetensors`, `s3gen*.safetensors`, `ve.safetensors`, `conds.pt` (domyślny głos), `mtl_tokenizer.json`, `grapheme_mtl_merged_expanded_v1.json`, `Cangjie5_TC.json`, `README.md` (`license: mit`) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dzwiek.json`, `"status": "nie-dziala"` (powód: `~/.pkuseg`); próba rejestru sprawdza `$PKUSEG_HOME/spacy_ontonotes.zip` |
-| Liczby słownie | `num2words` w `/danaco/programy/dzwiek/glos/srodowisko/bin/` (wpis rejestru przypięty do tego skilla) |
+| Polecenie | `python-lektor-chatterbox` → `/danaco-nexus/danaco-programs/bin/python-lektor-chatterbox` (`exec /danaco-nexus/danaco-programs/dzwiek/lektor/chatterbox/srodowisko/bin/python "$@"`) |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/lektor/chatterbox/srodowisko` — Python 3.11.16, `chatterbox-tts 0.1.7` (MIT), `perth` (znak wodny), `spacy_pkuseg`, torch CPU |
+| Modele (13 GB) | `/danaco-nexus/danaco-programs/modele/lektor/chatterbox`: `t3_mtl23ls_v2/v3.safetensors`, `t3_23lang.safetensors`, `s3gen*.safetensors`, `ve.safetensors`, `conds.pt` (domyślny głos), `mtl_tokenizer.json`, `grapheme_mtl_merged_expanded_v1.json`, `Cangjie5_TC.json`, `README.md` (`license: mit`) |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, `"status": "nie-dziala"` (powód: `~/.pkuseg`); próba rejestru sprawdza `$PKUSEG_HOME/spacy_ontonotes.zip` |
+| Liczby słownie | `num2words` w `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/` (wpis rejestru przypięty do tego skilla) |
 | Inne potrzebne | `ffmpeg`/`ffprobe`, `whisperx` (kontrola), `piper` (próbki testowe) |
 
 ## 3. Pliki tymczasowe i cache
 
 - **Przyczyna niedziałania:** przy wczytaniu modelu tokenizator inicjuje `spacy_pkuseg` (segmentacja
   chińska), który pobiera model do `os.getenv('PKUSEG_HOME', '~/.pkuseg')`. `~` jest zamknięty →
-  `PermissionError: [Errno 13] Permission denied: '/danaco/uzytkownik/admin/.pkuseg'`, a kod chatterbox
+  `PermissionError: [Errno 13] Permission denied: '/danaco-nexus/danaco-user/admin/.pkuseg'`, a kod chatterbox
   łapie tylko `ImportError`.
-- **Naprawa trwała (decyzja właściciela serwera):** zmienna `PKUSEG_HOME=/danaco/cache/konta/$USER/pkuseg`
-  (albo wspólne `/danaco/cache/pkuseg`) dopisana do OBU plików: `/etc/security/pam_env.conf`
+- **Naprawa trwała (decyzja właściciela serwera):** zmienna `PKUSEG_HOME=/danaco-nexus/danaco-cache/konta/$USER/pkuseg`
+  (albo wspólne `/danaco-nexus/danaco-cache/pkuseg`) dopisana do OBU plików: `/etc/security/pam_env.conf`
   i `/etc/profile.d/51-danaco-cache.sh`. Do tego czasu podawaj ją przy wywołaniu (przepis 2).
 - Pierwsze użycie z `PKUSEG_HOME` pobiera `spacy_ontonotes.zip` (34,6 MB, GitHub) i rozpakowuje obok.
 - `from_local` czyta modele z dysku, bez sieci; komunikat „unauthenticated requests to the HF Hub”
-  jest nieszkodliwy. `HF_HOME=/danaco/cache/huggingface` (profile.d).
-- Nagrania, próbki i skrypty prób trzymaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`; próbek głosu
+  jest nieszkodliwy. `HF_HOME=/danaco-nexus/danaco-cache/huggingface` (profile.d).
+- Nagrania, próbki i skrypty prób trzymaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`; próbek głosu
   klientów nie zostawiaj w katalogach tymczasowych dłużej, niż to konieczne.
 
 ## 4. API i parametry
 
 ```python
 from chatterbox import ChatterboxMultilingualTTS
-m = ChatterboxMultilingualTTS.from_local('/danaco/programy/modele/lektor/chatterbox', 'cpu')  # NIE from_pretrained (pobiera z sieci)
+m = ChatterboxMultilingualTTS.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')  # NIE from_pretrained (pobiera z sieci)
 m.sr                             # 24000
 m.get_supported_languages()      # słownik 23 języków, m.in. 'pl'
 wav = m.generate(tekst, language_id='pl', audio_prompt_path=None,
@@ -87,22 +87,22 @@ Katalog prób: `P="$TMPDIR/chatterbox-proba"; mkdir -p "$P"; cd "$P"`.
 ```bash
 python-lektor-chatterbox -c "import sys, importlib.metadata as m; print(sys.version.split()[0], m.version('chatterbox-tts'))"
 # 3.11.16 0.1.7
-python-lektor-chatterbox -c "from chatterbox import ChatterboxMultilingualTTS as C; C.from_local('/danaco/programy/modele/lektor/chatterbox','cpu')"
+python-lektor-chatterbox -c "from chatterbox import ChatterboxMultilingualTTS as C; C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox','cpu')"
 # … spacy_pkuseg/download.py … os.makedirs(model_dir)
-# PermissionError: [Errno 13] Permission denied: '/danaco/uzytkownik/admin/.pkuseg'
+# PermissionError: [Errno 13] Permission denied: '/danaco-nexus/danaco-user/admin/.pkuseg'
 ```
 
 ### Przepis 2. Obejście A: `PKUSEG_HOME` w katalogu konta (jednorazowe pobranie)
 
 ```bash
-mkdir -p "/danaco/cache/konta/$USER/pkuseg"
-PKUSEG_HOME="/danaco/cache/konta/$USER/pkuseg" python-lektor-chatterbox -c "
+mkdir -p "/danaco-nexus/danaco-cache/konta/$USER/pkuseg"
+PKUSEG_HOME="/danaco-nexus/danaco-cache/konta/$USER/pkuseg" python-lektor-chatterbox -c "
 from spacy_pkuseg import pkuseg; print(pkuseg().cut('我爱北京天安门'))"
 # Downloading: "https://github.com/explosion/spacy-pkuseg/releases/download/v0.0.26/spacy_ontonotes.zip" …
 # ['我', '爱', '北京', '天安门']
-PKUSEG_HOME="/danaco/cache/konta/$USER/pkuseg" python-lektor-chatterbox -c "
+PKUSEG_HOME="/danaco-nexus/danaco-cache/konta/$USER/pkuseg" python-lektor-chatterbox -c "
 from chatterbox import ChatterboxMultilingualTTS as C
-m = C.from_local('/danaco/programy/modele/lektor/chatterbox','cpu'); print('zaladowano, sr', m.sr)"   # zaladowano, sr 24000
+m = C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox','cpu'); print('zaladowano, sr', m.sr)"   # zaladowano, sr 24000
 ```
 
 Pełna funkcjonalność (także chiński). Wymaga dostępu do GitHuba przy pierwszym uruchomieniu.
@@ -125,7 +125,7 @@ cat > lektor.py <<'EOF'
 import sys, time, torchaudio
 from chatterbox import ChatterboxMultilingualTTS as C
 t0 = time.time()
-m = C.from_local('/danaco/programy/modele/lektor/chatterbox', 'cpu')
+m = C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')
 t1 = time.time(); print(f'model: {t1-t0:.1f} s, sr={m.sr}', flush=True)
 tekst, wyj = sys.argv[1], sys.argv[2]; probka = sys.argv[3] if len(sys.argv) > 3 else None
 kw = dict(language_id='pl')
@@ -162,11 +162,11 @@ model wyrównania PL offline. Liczbę błędów policz `wer.py` ze skilla `whisp
 
 ```bash
 echo "Nazywam się Gosia i czytam ten tekst jako próbkę głosu. Mówię spokojnie i wyraźnie." \
-  | piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f probka.wav -q    # próbka testowa (głos syntetyczny)
+  | piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f probka.wav -q    # próbka testowa (głos syntetyczny)
 cat > klon.py <<'EOF'
 import time, torchaudio
 from chatterbox import ChatterboxMultilingualTTS as C
-m = C.from_local('/danaco/programy/modele/lektor/chatterbox', 'cpu')
+m = C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')
 tekst = 'Zamówienie numer sto dwadzieścia trzy zostało wysłane. Dziękujemy za zakupy!'
 for exag in (0.3, 0.8):
     t = time.time()
@@ -186,7 +186,7 @@ która zgodziła się na klon głosu (zgodę zachowaj).
 ### Przepis 7. Liczby, kwoty, skróty — słownie przed syntezą
 
 ```bash
-/danaco/programy/dzwiek/glos/srodowisko/bin/python -c "
+/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python -c "
 from num2words import num2words as n
 print(n(123, lang='pl'), '|', n(1234.56, lang='pl', to='currency', currency='PLN'), '|', n(3, lang='pl', to='ordinal'))"
 # sto dwadzieścia trzy | tysiąc dwieście trzydzieści cztery złote, pięćdziesiąt sześć groszy | trzeci
@@ -200,7 +200,7 @@ rozwiń w tekście przed syntezą. Przy trudnym tekście: `cfg_weight` ok. 0,7 i
 ```python
 import sys, torch, torchaudio
 from chatterbox import ChatterboxMultilingualTTS as C
-m = C.from_local('/danaco/programy/modele/lektor/chatterbox', 'cpu')
+m = C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')
 m.prepare_conditionals('probka.wav', exaggeration=0.5)      # próbka raz
 cisza = torch.zeros(1, int(0.4 * m.sr))
 czesci = []
@@ -317,14 +317,14 @@ awk -v o="$obc" 'BEGIN{exit (o < 32) ? 0 : 1}' || { echo "Serwer zajęty (load $
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `PermissionError: … '/danaco/uzytkownik/admin/.pkuseg'` | `spacy_pkuseg` pisze do zamkniętego `~` | `PKUSEG_HOME` (przepis 2) albo atrapa (przepis 3) |
+| `PermissionError: … '/danaco-nexus/danaco-user/admin/.pkuseg'` | `spacy_pkuseg` pisze do zamkniętego `~` | `PKUSEG_HOME` (przepis 2) albo atrapa (przepis 3) |
 | próba z rejestru kończy się `AssertionError` | brak `$PKUSEG_HOME/spacy_ontonotes.zip` | przepis 2; trwale — zmienna w obu plikach środowiska |
 | `WARNING … pkuseg not available - Chinese segmentation will be skipped` | działa atrapa | dla polskiego bez znaczenia; chiński — obejście A |
-| pobieranie z HuggingFace, długi start | `from_pretrained` | `from_local('/danaco/programy/modele/lektor/chatterbox', 'cpu')` |
+| pobieranie z HuggingFace, długi start | `from_pretrained` | `from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')` |
 | `ValueError: Unsupported language_id` | kod spoza 23 języków | `get_supported_languages()` |
 | przebieg „stoi” na `Sampling: 3%` | przeciążony serwer, bardzo krótki tekst | `timeout`, sprawdź `loadavg`, łącz krótkie zdania |
 | zła wymowa liczb, skrótów | tekst nieprzygotowany | `num2words`, rozwinięte skróty, `cfg_weight` 0,7 |
-| whisperx: `align_model … could not be found` | wywołanie z pominięciem nakładki (inne `HF_HUB_CACHE`) | `whisperx` z `/danaco/programy/bin` albo `--no_align` |
+| whisperx: `align_model … could not be found` | wywołanie z pominięciem nakładki (inne `HF_HUB_CACHE`) | `whisperx` z `/danaco-nexus/danaco-programs/bin` albo `--no_align` |
 | za cicho / za głośno w montażu | surowy poziom modelu | `loudnorm` (przepis 10) |
 
 ## 9. Checklista

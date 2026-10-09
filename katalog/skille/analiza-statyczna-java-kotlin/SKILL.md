@@ -86,7 +86,7 @@ i część wzorców nie zadziała.
 - **Nie analizuj jara z `kotlinc -include-runtime`** — razem z kodem trafia cała biblioteka
   standardowa i wynik zalewa ok. 3900 zgłoszeń z wnętrza Kotlina (sprawdzone 28.09.2026). Kompiluj do
   katalogu (`kotlinc … -d klasy`) i podaj stdlib przez `-auxclasspath`
-  (`/danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`).
+  (`/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar`).
 - Kotlin ma null-safety w typach — część wzorców `NP` nie wystąpi; za to platform types z Javy
   tak. Styl i zapachy: `detekt`, `ktlint`.
 

@@ -10,7 +10,7 @@
 # Uwaga: --export-margin w Inkscape 1.4.3 jest ignorowane (PDF i PNG) – dlatego spad przez viewBox.
 set -uo pipefail
 IN=${1:?svg}; OUT=${2:?pdf}; SPAD=${3:-0}
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/druk.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/druk.XXXX")
 SRC="$IN"
 if [ "$SPAD" != "0" ]; then
   python3 - "$IN" "$T/spad.svg" "$SPAD" <<'PY'

@@ -83,7 +83,7 @@ dłuższe niż w rzeczywistości (brak skrótu przez sąsiednie województwo).
 
 ## 4. graphhopper — konfiguracja i uruchamianie
 
-Nakładka: `/danaco/programy/bin/graphhopper` → `java ${GH_JAVA_OPTS:--Xmx8g} -jar graphhopper-web-11.0.jar`.
+Nakładka: `/danaco-nexus/danaco-programs/bin/graphhopper` → `java ${GH_JAVA_OPTS:--Xmx8g} -jar graphhopper-web-11.0.jar`.
 `--version` nie wypisuje numeru (wersja = nazwa pliku JAR). Dla województwa wystarcza `-Xmx3g`.
 
 `config.yml` sprawdzony 02.10.2026 (porty z zakresu zadania, tylko 127.0.0.1):
@@ -220,12 +220,12 @@ done < pary.csv > macierz.csv
 
 ## 6. photon — przepisy
 
-Nakładka `/danaco/programy/bin/photon` → `java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar photon-1.3.0.jar`.
+Nakładka `/danaco-nexus/danaco-programs/bin/photon` → `java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar photon-1.3.0.jar`.
 `photon --version` to błąd składni („Expected a command”); podkomendy: `import`, `update`,
 `update-init`, `dump-nominatim-db`, `serve`.
 
 **Pułapka katalogu:** domyślne `-data-dir` to **bieżący katalog** (pomoc pokazuje
-`default: /danaco/uzytkownik/admin/.`). Uruchomione z `~` zapisze tam bazę — zawsze podawaj
+`default: /danaco-nexus/danaco-user/admin/.`). Uruchomione z `~` zapisze tam bazę — zawsze podawaj
 `-data-dir` w katalogu projektu. Baza leży w podkatalogu `photon_data`; `serve` na katalogu bez
 niego kończy się `IOException: OpenSearch database not found`.
 

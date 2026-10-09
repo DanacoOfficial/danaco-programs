@@ -7,7 +7,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 const { chromium } = require('playwright');
 
 const arg = process.argv.slice(2);

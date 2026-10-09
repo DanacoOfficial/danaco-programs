@@ -50,16 +50,16 @@ z przepisu 5 (długość linii dopasowana do polskiego tekstu).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `markdownlint-cli2` → dowiązanie `/danaco/programy/bin/markdownlint-cli2` → `/danaco/programy/kod/narzedzia/node-jakosc/node_modules/.bin/markdownlint-cli2` |
+| Polecenie | `markdownlint-cli2` → dowiązanie `/danaco-nexus/danaco-programs/bin/markdownlint-cli2` → `/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/.bin/markdownlint-cli2` |
 | Wersja | `markdownlint-cli2 v0.23.3 (markdownlint v0.41.1)` |
 | Pakiety obok | `markdownlint`, `markdownlint-cli2-formatter-default`; w tym samym `node_modules/.bin`: `commitlint`, `newman`, `bats`, `markdown-it`, `js-yaml` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "markdownlint-cli2"`, wywołanie `markdownlint-cli2 'docs/**/*.md' README.md` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "markdownlint-cli2"`, wywołanie `markdownlint-cli2 'docs/**/*.md' README.md` |
 | Konfiguracja | `.markdownlint-cli2.jsonc`/`.yaml`/`.cjs`/`.mjs` (pełne opcje) albo `.markdownlint.jsonc`/`.json`/`.yaml`/`.yml`/`.cjs`/`.mjs` (tylko reguły) |
 
 ## 3. Pliki tymczasowe i cache
 
 Narzędzie nie ma cache. `--fix` **zmienia pliki w miejscu** — uruchamiaj na czystym drzewie git i
-przeglądaj `git diff`. Pliki próbne twórz w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`; raporty
+przeglądaj `git diff`. Pliki próbne twórz w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`; raporty
 (przekierowanie wyjścia) w katalogu CI, nie w repozytorium.
 
 ## 4. Wywołanie i opcje
@@ -157,9 +157,9 @@ printf '# A\ntekst\n' | markdownlint-cli2 -
 
 ### Przepis 5. Dokumentacja po polsku — skala problemu i rozsądne ustawienia
 ```bash
-markdownlint-cli2 "/danaco/programy/katalog/skille/**/*.md" | grep Summary
+markdownlint-cli2 "/danaco-nexus/danaco-programs/katalog/skille/**/*.md" | grep Summary
 # Summary: 93181 issues in 692 files        (6,7 s)
-markdownlint-cli2 "/danaco/programy/katalog/skille/**/*.md" 2>&1 | grep -o -E 'MD[0-9]+/[a-z-]+' | sort | uniq -c | sort -rn | head -5
+markdownlint-cli2 "/danaco-nexus/danaco-programs/katalog/skille/**/*.md" 2>&1 | grep -o -E 'MD[0-9]+/[a-z-]+' | sort | uniq -c | sort -rn | head -5
 # 68120 MD013/line-length   11884 MD031/blanks-around-fences   4937 MD060/table-column-style
 #  3432 MD040/fenced-code-language   1673 MD036/no-emphasis-as-heading
 ```
@@ -290,7 +290,7 @@ albo format dat.
 ### Przepis 14. Kontrola skilli katalogu Danaco z konfiguracją dopasowaną do polskiego tekstu
 ```bash
 printf '{ "config": { "default": true, "MD013": { "line_length": 120, "tables": false, "code_blocks": false }, "MD060": false } }\n' > "$TMPDIR/konf.jsonc"
-markdownlint-cli2 --config "$TMPDIR/konf.jsonc" /danaco/programy/katalog/skille/gron/SKILL.md | grep -o -E 'MD[0-9]+/[a-z-]+' | sort | uniq -c
+markdownlint-cli2 --config "$TMPDIR/konf.jsonc" /danaco-nexus/danaco-programs/katalog/skille/gron/SKILL.md | grep -o -E 'MD[0-9]+/[a-z-]+' | sort | uniq -c
 #  40 MD031/blanks-around-fences      ← „### Przepis …” i od razu ```bash — bez pustej linii
 #  19 MD022/blanks-around-headings
 #   1 MD032/blanks-around-lists  1 MD038/no-space-in-code  1 MD040/fenced-code-language
@@ -303,9 +303,9 @@ konfiguracją włączającą tylko `MD022`, `MD031`, `MD032` (`"default": false`
 poza odstępami. Sprawdzone na kopii w `$TMPDIR`:
 ```bash
 printf '{ "config": { "default": false, "MD022": true, "MD031": true, "MD032": true } }\n' > odstepy.jsonc
-cp /danaco/programy/katalog/skille/gron/SKILL.md gron-kopia.md
+cp /danaco-nexus/danaco-programs/katalog/skille/gron/SKILL.md gron-kopia.md
 markdownlint-cli2 --config odstepy.jsonc --fix gron-kopia.md
-diff <(grep -v '^$' /danaco/programy/katalog/skille/gron/SKILL.md) <(grep -v '^$' gron-kopia.md) | wc -l   # 0
+diff <(grep -v '^$' /danaco-nexus/danaco-programs/katalog/skille/gron/SKILL.md) <(grep -v '^$' gron-kopia.md) | wc -l   # 0
 wc -l …/gron/SKILL.md gron-kopia.md                     # 388 → 429 (tylko puste linie)
 markdownlint-cli2 --config "$TMPDIR/konf.jsonc" gron-kopia.md   # Summary: 2 issues (MD038, MD040) — do ręcznej decyzji
 ```

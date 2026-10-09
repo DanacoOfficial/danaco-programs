@@ -1,6 +1,6 @@
 #!/bin/sh
-# global — GNU Global 6.6.14 (pakiet Ubuntu 26.04) z /danaco/programy/kod/gnu-global/program (2026-10-01).
-P=/danaco/programy/kod/gnu-global/program
+# global — GNU Global 6.6.14 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/gnu-global/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/kod/gnu-global/program
 # 02.10.2026: konfiguracja ze sciezkami przenosnymi (stary /etc/gtags/gtags.conf zniknal po migracji).
 export GTAGSCONF="${GTAGSCONF:-$P/etc/gtags/gtags-danaco.conf}"
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"

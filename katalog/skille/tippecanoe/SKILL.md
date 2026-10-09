@@ -62,13 +62,13 @@ i układ warstw jest znany, rozważ `planetiler`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `tippecanoe` |
-| Ścieżka | `/danaco/programy/bin/tippecanoe` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/tippecanoe` |
 | Wersja | 2.53.0 (pakiet apt `tippecanoe`) |
 | Polecenia pakietu | `tile-join`, `tippecanoe-decode`, `tippecanoe-enumerate`, `tippecanoe-json-tool`, `tippecanoe-overzoom` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `tippecanoe --version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w
 `$TMPDIR` lub w katalogu wskazanym opcją `-t`.
 
 ## Zasady uruchamiania

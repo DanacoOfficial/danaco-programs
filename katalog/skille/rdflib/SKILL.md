@@ -44,8 +44,8 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| `rdfpipe`, `sparqlquery`, `rdf2dot`, `rdfs2dot` | `/danaco/programy/bin/` → `/danaco/programy/dzwiek/glos/srodowisko/bin/` |
-| `rdfgraphisomorphism` | `/danaco/programy/bin/rdfgraphisomorphism` (nakładka Pythona na `rdflib.compare.isomorphic`) |
+| `rdfpipe`, `sparqlquery`, `rdf2dot`, `rdfs2dot` | `/danaco-nexus/danaco-programs/bin/` → `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/` |
+| `rdfgraphisomorphism` | `/danaco-nexus/danaco-programs/bin/rdfgraphisomorphism` (nakładka Pythona na `rdflib.compare.isomorphic`) |
 | rdflib 7.6.0 w Pythonie | środowiska `python-web` (zalecane do skryptów), `dzwiek/glos`, `kod/scancode` |
 | Graphviz | `dot` (w PATH) |
 
@@ -56,7 +56,7 @@ od jego przeznaczenia. Do własnych skryptów używaj `python-web` (`python-web 
 ## 3. Pliki tymczasowe i cache
 
 rdflib niczego nie zapisuje poza plikami, które wskażesz. Pracuj w katalogu projektu albo w `$TMPDIR`
-(`/danaco/cache/konta/<konto>/tmp`). Wczytywanie z URL (`rdfpipe https://…`) wymaga sieci — w
+(`/danaco-nexus/danaco-cache/konta/<konto>/tmp`). Wczytywanie z URL (`rdfpipe https://…`) wymaga sieci — w
 piaskownicy Nexusa sieć idzie przez pośrednika, więc pobierz plik i pracuj lokalnie.
 
 ## 4. Formaty
@@ -379,7 +379,7 @@ literałów bez typu i języka oraz wynik reguł jakości z przepisu 9.
 | `GRAPH ?g { … }` na pliku TriG zwraca pusty wynik | `sparqlquery` łączy wszystko w jeden graf | `Dataset` w Pythonie (przepis 15) |
 | `ValueError: You did something wrong formulating…` przy Wikidata | brak nagłówka User-Agent | `curl -A …` (przepis 17) |
 | `comm: file 1 is not in sorted order` | sortowanie w lokalizacji polskiej | `LC_ALL=C sort` i `LC_ALL=C comm` |
-| `ModuleNotFoundError: networkx` w `python-web` | biblioteki nie ma w tym środowisku | analiza grafu w `/danaco/programy/dzwiek/glos/srodowisko/bin/python` (ma networkx) albo eksport do `dot` |
+| `ModuleNotFoundError: networkx` w `python-web` | biblioteki nie ma w tym środowisku | analiza grafu w `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python` (ma networkx) albo eksport do `dot` |
 
 ## 9. Checklista
 

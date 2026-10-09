@@ -45,9 +45,9 @@ exiftool -ver        # 13.50
 command -v exiftool    # /usr/bin/exiftool
 ```
 
-`exiftool` to **pakiet systemowy** `/usr/bin/exiftool` (Perl), poza drzewem `/danaco/programy`, bez
-nakładki w `/danaco/programy/bin`; migracja układu katalogów go nie dotyczy. Rejestr:
-`/danaco/programy/katalog/rejestr/obraz.json`, dział `obraz`, status „dziala", próba `exiftool -ver`.
+`exiftool` to **pakiet systemowy** `/usr/bin/exiftool` (Perl), poza drzewem `/danaco-nexus/danaco-programs`, bez
+nakładki w `/danaco-nexus/danaco-programs/bin`; migracja układu katalogów go nie dotyczy. Rejestr:
+`/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, dział `obraz`, status „dziala", próba `exiftool -ver`.
 Praca bez okna, wyłącznie CPU, bez danych zewnętrznych.
 
 ## 3. Pliki tymczasowe, kopie `_original` i cache
@@ -58,7 +58,7 @@ Praca bez okna, wyłącznie CPU, bez danych zewnętrznych.
 - Dodawaj `-overwrite_original` (nadpisuje w miejscu, bez kopii) albo `-overwrite_original_in_place`
   (wolniejsze, ale zachowuje uprawnienia/właściciela pliku), gdy nie chcesz kopii `_original`.
 - Alternatywa nieniszcząca: `-o nowy.jpg` zapisuje wynik do **nowego pliku**, nie ruszając oryginału.
-- Próby i pliki testowe trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby i pliki testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
   Po testach wsadowych sprzątnij kopie: `rm -f *_original` (świadomie, we własnym katalogu prób).
 
 ## 4. Przegląd opcji

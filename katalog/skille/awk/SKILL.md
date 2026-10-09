@@ -46,7 +46,7 @@ Kiedy NIE `awk` — i czym to zrobić:
 | Odmiana i wersja | **GNU Awk 5.3.2**, API 4.0, PMA Avon 8-g1 (GNU MPFR 4.2.2, GNU MP 6.3.0) |
 | Druga odmiana | `mawk` 1.3.4 20260129 zainstalowany w `/usr/bin/mawk` — szybszy na prostych sumach, ale bez rozszerzeń gawk (sekcja 7) |
 | Nakładka Danaco | **brak** — nakładki `bin/awk` w katalogu programów Danaco nie ma, `awk` jest programem systemowym; działa w każdej sesji bez `sciezki.sh` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dane.json`, `"polecenie": "awk"`, dział **`dane`** |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, `"polecenie": "awk"`, dział **`dane`** |
 | Wywołanie z rejestru | `awk -F';' 'NR>1 {suma[$2]+=$4} END {for (k in suma) printf "%s\t%.2f\n", k, suma[k]}' sprzedaz.csv \| sort -t$'\t' -k2,2nr` |
 | Próba z rejestru | `echo 'a 2 3' \| awk '{print $2+$3}' \| grep -qx 5` → **przechodzi** (wypisuje `5`) |
 | Locale | `LANG=pl_PL.UTF-8` — wpływa na `toupper`/`tolower` (działa na `ą ż ź`), na separator tysięcy w `%'d` i na `--use-lc-numeric` (sekcja 8) |
@@ -66,7 +66,7 @@ pokrycia do zmierzenia.
 `awk` sam nie zakłada cache ani plików tymczasowych — czyta wejście i pisze na stdout albo do
 plików, które wskażesz. Zasady dotyczą więc tego, gdzie kierujesz jego wejście i wyjście:
 
-- **Wyniki, dane pośrednie i pliki próbne** — w `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`) albo w
+- **Wyniki, dane pośrednie i pliki próbne** — w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) albo w
   katalogu projektu, **nigdy** w `~` (katalog domowy jest zamknięty do zapisu, zob. instrukcja serwera w `/danaco`).
   Zapis wyniku `awk > ~/wynik.txt` skończy się `Permission denied`.
 - **`$TMPDIR` jest czyszczony** — pliki nieużywane od 2 dni usuwa `systemd-tmpfiles`; dane, które mają

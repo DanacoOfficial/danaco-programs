@@ -7,7 +7,7 @@ description: "Pakiet kompetencji: testy API HTTP jako czytelne pliki tekstowe .h
 
 Hurl (Rust na libcurl) wykonuje sekwencje żądań HTTP opisane w plikach `.hurl` i sprawdza odpowiedzi.
 Plik jest jednocześnie dokumentacją kontraktu i testem: `POST url` + JSON + `HTTP 201` + `[Asserts]`.
-Na Nexusie: `hurl` i `hurlfmt` 8.0.1 (`/danaco/programy/bin`), HTTP/2, TLS, sieć zewnętrzna przez pośrednika.
+Na Nexusie: `hurl` i `hurlfmt` 8.0.1 (`/danaco-nexus/danaco-programs/bin`), HTTP/2, TLS, sieć zewnętrzna przez pośrednika.
 
 ## 1. Kiedy i po co
 

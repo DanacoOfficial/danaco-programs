@@ -52,10 +52,10 @@ bramka oceniła.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `delta` → `/danaco/programy/bin/delta` → `/danaco/programy/kod/narzedzia/delta/delta` |
+| Polecenie | `delta` → `/danaco-nexus/danaco-programs/bin/delta` → `/danaco-nexus/danaco-programs/kod/narzedzia/delta/delta` |
 | Wersja | `delta 0.19.2` |
 | Źródło | plik `ZRODLO`: `delta-0.19.2-x86_64-unknown-linux-musl.tar.gz` (statyczna binarka); obok `LICENSE` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "delta"`, wywołanie `git -c core.pager=delta diff` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "delta"`, wywołanie `git -c core.pager=delta diff` |
 | Konfiguracja | sekcja `[delta]` w konfiguracji git; na koncie **nie ma** `~/.gitconfig` ani `~/.config/git/config` (sprawdzone) |
 
 ## 3. Pliki tymczasowe i konfiguracja
@@ -71,7 +71,7 @@ bramka oceniła.
 - Pułapka (sprawdzona): delta **ignoruje** `GIT_CONFIG_GLOBAL` — `git config --get` widział wartość
   z tego pliku, a `delta --show-config` nie. Używaj `--config`.
 - `--no-gitconfig` wyłącza czytanie konfiguracji git (powtarzalny wynik w skryptach).
-- Pliki próbne do porównań trzymaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`.
+- Pliki próbne do porównań trzymaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 
 ## 4. Pełny przegląd opcji (126 opcji w `delta --help`; najważniejsze)
 
@@ -259,7 +259,7 @@ ten token.
 ### Przepis 15. Odnośniki do plików (terminal z obsługą OSC 8)
 ```bash
 delta --hyperlinks --hyperlinks-file-link-format='file://{path}#{line}' < "$TMPDIR/latki/0001-usun-token.patch"
-# w wyjściu: file:///danaco/cache/konta/admin/tmp/rozb/th/konfig.py#1
+# w wyjściu: file:///danaco-nexus/danaco-cache/konta/admin/tmp/rozb/th/konfig.py#1
 ```
 Nazwy plików i numery linii stają się klikalne w terminalach obsługujących hiperłącza; format można
 dopasować do edytora (np. `vscode://file/{path}:{line}`), a `--hyperlinks-commit-link-format` — do

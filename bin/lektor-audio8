@@ -4,10 +4,10 @@
 #   bez --voice-ref model sam dobiera glos; dokladna transkrypcja probki jest wymagana do klonu.
 #   pozostale opcje audiocpp_cli (--request-option temperature=0.7, --metrics): skill lektor-audiocpp.
 # Zmienna LEKTOR_WATKI - liczba watkow (domyslnie 16). Pakiet GGUF Q8_0 przygotowany narzedziami audio.cpp (2026-10-02).
-M=/danaco/programy/modele/lektor/audio8-tts-0.6b/gguf/audio8-tts-preview-0.6b-q8_0.gguf
+M=/danaco-nexus/danaco-programs/modele/lektor/audio8-tts-0.6b/gguf/audio8-tts-preview-0.6b-q8_0.gguf
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
-exec /danaco/programy/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family audio8_tts --model "$M" \
+exec /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family audio8_tts --model "$M" \
   --backend cpu --threads "${LEKTOR_WATKI:-16}" "$@"

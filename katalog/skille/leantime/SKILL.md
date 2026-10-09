@@ -10,7 +10,7 @@ license: Leantime — AGPL-3.0; wolna, użycie komercyjne dozwolone z obowiązki
 
 Leantime 3.10.0 (Laravel 11.45.1, PHP 8.5.4): projekty, kamienie milowe, zadania (kanban, lista,
 Gantt), cele/OKR, pomysły, czas pracy. Wydanie wzorcowe w
-`/danaco/programy/aplikacje/leantime/program/` (285 MB z `vendor/`) — tylko do odczytu, kopiujesz
+`/danaco-nexus/danaco-programs/aplikacje/leantime/program/` (285 MB z `vendor/`) — tylko do odczytu, kopiujesz
 je per projekt. Docelowo stała usługa (PHP-FPM/FrankenPHP za `caddy`, systemd, trwała baza) —
 uruchamia ją Operator; agent przygotowuje, zasila danymi i sprawdza.
 
@@ -40,7 +40,7 @@ zadanie ma kamień, plan godzin, termin i kryterium akceptacji; język `pl-PL`, 
 
 ```bash
 W=$TMPDIR/leantime; mkdir -p $W && cd $W
-cp -a /danaco/programy/aplikacje/leantime/program projekt          # 1 s, 285 MB
+cp -a /danaco-nexus/danaco-programs/aplikacje/leantime/program projekt          # 1 s, 285 MB
 initdb -D $W/pgdata -U operator --auth=trust
 pg_ctl -D $W/pgdata -o "-h 127.0.0.1 -p PORT_PG -k $W" -l $W/pg.log start
 psql -h 127.0.0.1 -p PORT_PG -U operator -d postgres -c "CREATE DATABASE leantime;"

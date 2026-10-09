@@ -19,7 +19,7 @@ zdjęcie katalogowe 1600×1600 na jasnoszarym tle.
 
 ```bash
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --rozdzielczosc 800x800 --probki 32 -o podglad.png
 bash $S/budzet-renderu.sh $S/studio-produkt.py 1600x1600 128 -- --model $M --wysokosc 0.26
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --rozdzielczosc 1600x1600 --probki 128 -o packshot.png
@@ -41,7 +41,7 @@ Przezroczyste (sklep, kompozycja na własnym tle):
 
 ```bash
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --przezroczyste --rozdzielczosc 600x600 --probki 32 -o alfa.png
 magick alfa.png -background '#3a4a5a' -alpha remove na-tle.png
 ```
@@ -53,7 +53,7 @@ catcher), więc na granatowym tle produkt stoi, a nie „wisi”. Do sklepu zami
 Turntable:
 
 ```bash
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 ROZ=480x480 PROBKI=16 bash $SKILL_DIR/scripts/turntable.sh $M tt 24 -- --wysokosc 0.26
 ```
 

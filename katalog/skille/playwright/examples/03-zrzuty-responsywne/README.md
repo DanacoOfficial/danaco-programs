@@ -6,7 +6,7 @@ obrazów bez wymiarów i zbyt małych celów dotyku. Naprawić i potwierdzić.
 
 **Polecenia (sprawdzone 01.10.2026).**
 ```bash
-S=/danaco/programy/katalog/skille/playwright
+S=/danaco-nexus/danaco-programs/katalog/skille/playwright
 cd $TMPDIR && mkdir -p pw03 && cp $S/examples/03-zrzuty-responsywne/*.html pw03/ && cd pw03
 python3 -m http.server 19002 --bind 127.0.0.1 >/dev/null 2>&1 & SRV=$!
 node $S/scripts/przeglad-responsywny.mjs http://127.0.0.1:19002/strona.html \

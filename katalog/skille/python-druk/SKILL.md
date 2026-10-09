@@ -7,7 +7,7 @@ description: "Środowisko Pythona do pracy z PDF i wektorami na serwerze Danaco 
 
 ## 1. Do czego służy i kiedy sięgać
 
-`python-druk` to środowisko Pythona (`/danaco/programy/grafika/python-druk/srodowisko/bin/python`) z zestawem bibliotek do pracy z dokumentami PDF i grafiką wektorową **programowo, z pełnią logiki Pythona** — w przeciwieństwie do samodzielnych narzędzi CLI (`pdfcpu`, `gs`), tutaj masz pętle, warunki, dane z bazy/CSV, wszystko w jednym skrypcie.
+`python-druk` to środowisko Pythona (`/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python`) z zestawem bibliotek do pracy z dokumentami PDF i grafiką wektorową **programowo, z pełnią logiki Pythona** — w przeciwieństwie do samodzielnych narzędzi CLI (`pdfcpu`, `gs`), tutaj masz pętle, warunki, dane z bazy/CSV, wszystko w jednym skrypcie.
 
 **Najważniejsze narzędzie w tym środowisku: WeasyPrint** — silnik HTML/CSS→PDF. To naturalny wybór do każdego dokumentu, który da się opisać stylowanym HTML-em (oferta, faktura, raport, księga znaku, certyfikat) — piszesz szablon jak stronę WWW (z pełnym CSS: `@page`, liczniki stron, `@font-face`, `page-break`), wypełniasz danymi (Jinja2/f-string), renderujesz do PDF jednym wywołaniem.
 
@@ -28,7 +28,7 @@ description: "Środowisko Pythona do pracy z PDF i wektorami na serwerze Danaco 
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Interpreter: `/danaco/programy/grafika/python-druk/srodowisko/bin/python` (Python **3.13.15**). Polecenie `weasyprint` jest dodatkowo dostępne jako samodzielny CLI w `/danaco/programy/bin/weasyprint` (ten sam silnik, bez potrzeby pisania skryptu Pythona do prostego wywołania).
+Interpreter: `/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python` (Python **3.13.15**). Polecenie `weasyprint` jest dodatkowo dostępne jako samodzielny CLI w `/danaco-nexus/danaco-programs/bin/weasyprint` (ten sam silnik, bez potrzeby pisania skryptu Pythona do prostego wywołania).
 
 Wersje kluczowych bibliotek (potwierdzone `--version`/`__version__`): WeasyPrint **70.0**, pikepdf **10.13.0**, PyMuPDF **1.28.2**, vtracer (przez binding Rust, wersja generatora widoczna w nagłówku SVG: **0.6.12**), fontTools (aktualna z tego środowiska).
 
@@ -91,7 +91,7 @@ python -m fontTools.subset "font.ttf" --output-file="font-subset.ttf" --text="AB
 
 **picosvg** — **binarne polecenie w `bin/` środowiska**, nie moduł `-m` (patrz pułapka w sekcji 5):
 ```bash
-/danaco/programy/grafika/python-druk/srodowisko/bin/picosvg wejście.svg --output_file wyjście.svg
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/picosvg wejście.svg --output_file wyjście.svg
 ```
 
 ## 4. Przepisy krok po kroku (przetestowane na serwerze)
@@ -100,7 +100,7 @@ python -m fontTools.subset "font.ttf" --output-file="font-subset.ttf" --text="AB
 ```bash
 weasyprint oferta.html oferta.pdf
 ```
-Szablon z `@font-face` (Inter z `/danaco/programy/zasoby/kroje`), `@page` z licznikiem `"Strona " counter(page) " z " counter(pages)`, tabelą, `page-break-before: always`. Wynik: 344 ms, PDF 27 965 B, **2 strony** (zgodnie z podziałem CSS), rozmiar `595.28×841.89pt` (dokładnie A4). Zweryfikowano `pdftotext -layout`: polskie znaki (`ąęćłńóśźż`) poprawnie wyekstrahowane z warstwy tekstowej PDF-a (nie jako obraz) — dobra bramka jakości, tekst jest przeszukiwalny.
+Szablon z `@font-face` (Inter z `/danaco-nexus/danaco-programs/zasoby/kroje`), `@page` z licznikiem `"Strona " counter(page) " z " counter(pages)`, tabelą, `page-break-before: always`. Wynik: 344 ms, PDF 27 965 B, **2 strony** (zgodnie z podziałem CSS), rozmiar `595.28×841.89pt` (dokładnie A4). Zweryfikowano `pdftotext -layout`: polskie znaki (`ąęćłńóśźż`) poprawnie wyekstrahowane z warstwy tekstowej PDF-a (nie jako obraz) — dobra bramka jakości, tekst jest przeszukiwalny.
 
 **2. Kontrola fallbacku fontu — WeasyPrint radzi sobie lepiej niż resvg/OpenSCAD**
 ```bash
@@ -147,7 +147,7 @@ Wynik: **876 576 B → 30 304 B** (redukcja do ~3,5% oryginalnego rozmiaru) — 
 
 **8. Normalizacja SVG do płaskiej postaci (picosvg)**
 ```bash
-/danaco/programy/grafika/python-druk/srodowisko/bin/picosvg znak-wektor.svg --output_file znak-picosvg.svg
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/picosvg znak-wektor.svg --output_file znak-picosvg.svg
 ```
 Wynik: SVG z pojedynczym `<path>` bez zagnieżdżonych `<g>`/transformacji — przydatne jako krok pośredni przed dalszym programowym przetwarzaniem (np. animacją SVG albo eksportem do formatów wymagających płaskiej struktury, jak niektóre pipeline'y fontów kolorowych COLR).
 
@@ -239,7 +239,7 @@ pięć rzeczy — sprawdź je sam, zanim wyślesz plik:
 
 **Łańcuch „logo z bitmapy do materiałów wektorowych"**: skan/bitmapa logo → `vtracer` (wektoryzacja) → `picosvg` (normalizacja) → `resvg`/`svgo` (dalsza obróbka/optymalizacja) → osadzenie w `scribus`/`weasyprint` jako wektor.
 
-**Łańcuch „font marki na stronę WWW"**: pełny font TTF/OTF z `/danaco/programy/zasoby/kroje` → `fontTools.subset` (obcięcie do polskiego alfabetu + cyfr + interpunkcji) → `pyftsubset`/konwersja do WOFF2 (`fonttools` CLI, poza tym środowiskiem) → osadzenie w CSS strony.
+**Łańcuch „font marki na stronę WWW"**: pełny font TTF/OTF z `/danaco-nexus/danaco-programs/zasoby/kroje` → `fontTools.subset` (obcięcie do polskiego alfabetu + cyfr + interpunkcji) → `pyftsubset`/konwersja do WOFF2 (`fonttools` CLI, poza tym środowiskiem) → osadzenie w CSS strony.
 
 **Weryfikacja wyniku bez GUI**:
 - `pdftotext -layout plik.pdf -` — kontrola, że tekst jest w warstwie tekstowej (nie obrazem), polskie znaki poprawne.
@@ -257,4 +257,4 @@ pięć rzeczy — sprawdź je sam, zanim wyślesz plik:
 - **fontTools**: MIT (permisywna).
 - **vtracer**: dual MIT/Apache-2.0 (typowe dla ekosystemu Rust).
 - **picosvg**: rozwijany przez Google Fonts, licencja Apache-2.0 (zgodnie z pozostałymi narzędziami tego zespołu).
-Fonty użyte w testach (`/danaco/programy/zasoby/kroje`) mają własne, osobne licencje — sprawdź `manifest.json` katalogu przed użyciem w materiale komercyjnym.
+Fonty użyte w testach (`/danaco-nexus/danaco-programs/zasoby/kroje`) mają własne, osobne licencje — sprawdź `manifest.json` katalogu przed użyciem w materiale komercyjnym.

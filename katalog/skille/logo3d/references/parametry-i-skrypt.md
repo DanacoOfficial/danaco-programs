@@ -1,6 +1,6 @@
 # logo3d – wszystkie parametry, budowa skryptu, praca w Blenderze
 
-Wartości domyślne zweryfikowane z `argparse` w `/danaco/programy/grafika/logo3d/logo3d.py`
+Wartości domyślne zweryfikowane z `argparse` w `/danaco-nexus/danaco-programs/grafika/logo3d/logo3d.py`
 (01.10.2026). Domyślne zależą od sceny – kolumna „studio / przezroczysta”.
 
 ```
@@ -66,7 +66,7 @@ Zmierzone na 8 wątkach: podgląd 640×360/16 próbek 1,8–2,4 s (z ładowaniem
 ## Praca bezpośrednio w Blenderze
 
 ```sh
-/danaco/programy/3d/blender/program/blender -b scena.blend -t 8 --python-expr "
+/danaco-nexus/danaco-programs/3d/blender/program/blender -b scena.blend -t 8 --python-expr "
 import bpy
 b = bpy.data.objects['logo'].active_material.node_tree.nodes['Principled BSDF']
 b.inputs['Coat Weight'].default_value = 1.0      # lakier na plastiku

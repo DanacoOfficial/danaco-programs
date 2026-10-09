@@ -16,7 +16,7 @@
   "maskableIconUrl": "http://127.0.0.1:18091/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "/danaco/uzytkownik/admin/tmp/skille-proby/bubblewrap/proj1-keystore.jks",
+    "path": "/danaco-nexus/danaco-user/admin/tmp/skille-proby/bubblewrap/proj1-keystore.jks",
     "alias": "nexusdemo"
   },
   "appVersionName": "1.0.0",

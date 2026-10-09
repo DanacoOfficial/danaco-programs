@@ -45,17 +45,17 @@ bramki jest w TOML (`.bramka.toml`), więc yamllint jej nie dotyczy.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `yamllint` → nakładka `/danaco/programy/bin/yamllint` (`exec …/python-analiza-kodu/srodowisko/bin/yamllint "$@"`) |
-| Środowisko | `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15) |
+| Polecenie | `yamllint` → nakładka `/danaco-nexus/danaco-programs/bin/yamllint` (`exec …/python-analiza-kodu/srodowisko/bin/yamllint "$@"`) |
+| Środowisko | `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15) |
 | Wersja | `yamllint 1.38.0` |
 | Konfiguracje wbudowane | `…/site-packages/yamllint/conf/default.yaml` i `relaxed.yaml` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "yamllint"`, wywołanie `yamllint -s .github/ k8s/` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "yamllint"`, wywołanie `yamllint -s .github/ k8s/` |
 | Konfiguracja projektu | `.yamllint`, `.yamllint.yaml` lub `.yamllint.yml` w katalogu (lub wyżej); `-c PLIK`, `-d 'YAML'` |
 
 ## 3. Pliki tymczasowe i cache
 
 yamllint nie ma cache i niczego nie zapisuje. Próbne pliki trzymaj w `$TMPDIR` =
-`/danaco/cache/konta/$USER/tmp`; raporty CI (np. `-f parsable > raport.txt`) — w katalogu raportów,
+`/danaco-nexus/danaco-cache/konta/$USER/tmp`; raporty CI (np. `-f parsable > raport.txt`) — w katalogu raportów,
 nie w repozytorium.
 
 ## 4. Pełny przegląd opcji

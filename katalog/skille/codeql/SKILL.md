@@ -52,9 +52,9 @@ codeql --help
 codeql resolve languages
 ```
 
-W `PATH` przez `/danaco/programy/bin/codeql`. **Budowa bazy danych i analiza to procesy ciężkie**
+W `PATH` przez `/danaco-nexus/danaco-programs/bin/codeql`. **Budowa bazy danych i analiza to procesy ciężkie**
 (wieloprocesowa ekstrakcja + ewaluator QL) — zawsze przez
-`flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 codeql ...`,
+`flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 codeql ...`,
 zgodnie z zasadą serwera współdzielonego. **Potwierdzone w testach**: `flock` może kazać czekać na
 zwolnienie blokady przez inny, równoległy proces ciężki innego zadania na tym samym serwerze — jeśli
 polecenie z `timeout` zwróci kod **124** zaraz po starcie, zanim `codeql` zdążyłby cokolwiek zrobić,
@@ -109,7 +109,7 @@ Cykl pracy: `codeql database create` (ekstrakcja kodu do bazy) → `codeql datab
 
 **1. Budowa bazy Python z małego, jednoplikowego źródła.**
 ```bash
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 \
   codeql database create baza-py --language=python --source-root=zrodlo --overwrite
 ```
 Wynik (plik `.py` z dwiema funkcjami, kilkanaście linii): **47 s** rzeczywistego czasu, baza z

@@ -75,10 +75,10 @@ Numery w potoku daje `-n`, a pełny wygląd `--decorations=always` i `--color=al
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/bat` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/bat` |
 | Wersja | 0.26.1 |
 | Plik konfiguracji | `~/.config/bat/config` (nie istnieje) |
-| Cache składni i motywów | `/danaco/cache/konta/$USER/xdg/bat` (nie istnieje, dopóki nie zbudujesz własnego) |
+| Cache składni i motywów | `/danaco-nexus/danaco-cache/konta/$USER/xdg/bat` (nie istnieje, dopóki nie zbudujesz własnego) |
 | Diagnostyka | `bat --diagnostic` |
 | Opis w rejestrze | `danaco-id-0637`, dział `kod` |
 
@@ -188,35 +188,35 @@ bat --version | awk '{print $2}'
 ### 6.3. Fragment wokół linii z kontekstem
 
 ```bash przepis
-bat --paging=never -n -r 7::1 /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
+bat --paging=never -n -r 7::1 /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
 # oczekiwane: wierszy: 3
 ```
 
 ### 6.4. Dwie ostatnie linie
 
 ```bash przepis
-bat --paging=never -n -r -2: /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
+bat --paging=never -n -r -2: /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py | awk 'END {print "wierszy: " NR}'
 # oczekiwane: wierszy: 2
 ```
 
 ### 6.5. W potoku bat działa jak cat
 
 ```bash przepis
-bat --paging=never /danaco/programy/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco/programy/katalog/skille/bat/assets/przyklad.py && echo identyczny
+bat --paging=never /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py && echo identyczny
 # oczekiwane: identyczny
 ```
 
 ### 6.6. Sam styl w potoku nic nie zmienia
 
 ```bash przepis
-bat --paging=never --style=numbers,header /danaco/programy/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco/programy/katalog/skille/bat/assets/przyklad.py && echo bez-zmian
+bat --paging=never --style=numbers,header /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py | cmp -s - /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py && echo bez-zmian
 # oczekiwane: bez-zmian
 ```
 
 ### 6.7. Pełny wygląd z nagłówkiem
 
 ```bash przepis
-bat --paging=never --decorations=always --color=never --style=full -r 7:8 /danaco/programy/katalog/skille/bat/assets/przyklad.py --terminal-width 70 | awk '/File:/ {print "naglowek-z-nazwa"}'
+bat --paging=never --decorations=always --color=never --style=full -r 7:8 /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py --terminal-width 70 | awk '/File:/ {print "naglowek-z-nazwa"}'
 # oczekiwane: naglowek-z-nazwa
 ```
 
@@ -262,7 +262,7 @@ printf '\033[31mczerwony\033[0m\n' | bat --paging=never --strip-ansi=always -n |
 
 ```bash przepis
 printf -- '--style=numbers\n' > bat.conf
-BAT_CONFIG_PATH=bat.conf bat --paging=never --decorations=always --color=never -r 1:1 /danaco/programy/katalog/skille/bat/assets/przyklad.py | awk '/^ *1 / {print "numer-z-konfiguracji"}'
+BAT_CONFIG_PATH=bat.conf bat --paging=never --decorations=always --color=never -r 1:1 /danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py | awk '/^ *1 / {print "numer-z-konfiguracji"}'
 # oczekiwane: numer-z-konfiguracji
 ```
 
@@ -276,7 +276,7 @@ bat --list-themes | awk 'END {print NR}'
 ### 6.15. Kontekst zgłoszenia lintera
 
 ```bash przepis
-printf '%s\n' "/danaco/programy/katalog/skille/bat/assets/przyklad.py:7:1: uwaga" | bash /danaco/programy/katalog/skille/bat/scripts/kontekst-zgloszen.sh | awk '/wynik = wynik \+ wartosc/ {print "kontekst-pokazany"}'
+printf '%s\n' "/danaco-nexus/danaco-programs/katalog/skille/bat/assets/przyklad.py:7:1: uwaga" | bash /danaco-nexus/danaco-programs/katalog/skille/bat/scripts/kontekst-zgloszen.sh | awk '/wynik = wynik \+ wartosc/ {print "kontekst-pokazany"}'
 # oczekiwane: kontekst-pokazany
 ```
 

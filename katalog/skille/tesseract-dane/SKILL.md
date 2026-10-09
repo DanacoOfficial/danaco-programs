@@ -32,7 +32,7 @@ Sięgaj po ten skill, gdy:
 |---|---|---|
 | Sam OCR obrazu: tryby `--psm`, obróbka, formaty wyjścia | skill `tesseract` | Ten skill opisuje tylko dane i to, jak silnik je znajduje. |
 | Przeszukiwalny PDF ze skanu (PDF/A) | `ocrmypdf` (`/usr/bin/ocrmypdf`, 16.13.0) | Sam dzieli strony, prostuje, składa warstwę tekstową. |
-| Pismo odręczne, formularze z dopiskami | `ocr-vlm` (`/danaco/programy/bin/ocr-vlm`) | Model wizyjno-językowy; Tesseract nie czyta pisma odręcznego. |
+| Pismo odręczne, formularze z dopiskami | `ocr-vlm` (`/danaco-nexus/danaco-programs/bin/ocr-vlm`) | Model wizyjno-językowy; Tesseract nie czyta pisma odręcznego. |
 | Tabele, wydruki list, układ strony | `paddleocr` (pp_structurev3), `docling` | Rozpoznają strukturę, nie tylko wiersze tekstu. |
 | Trudne zdjęcia, tekst na tle, wiele języków | `rapidocr`, `paddleocr` | Nowsze sieci, lepiej znoszą perspektywę i szum; w próbie 02.10.2026 te same znaki co Tesseract poza „Źdźbło” → „Żdźbło”. `easyocr` (polecenie) wycofany — rozbijał wiersze i gubił ogonki. |
 | Stare druki i rękopisy | `kraken` (7.1.1) | Własne modele HTR; do współczesnego polskiego druku — nie. |
@@ -63,13 +63,13 @@ Katalog danych: **`/usr/share/tesseract-ocr/5/tessdata/`** (właściciel `root`,
 
 Narzędzia pakietu do pracy z samymi danymi (wszystkie w `/usr/bin`): `combine_tessdata` (rozkład i
 składanie pliku `.traineddata`), `lstmtraining`, `text2image` (douczanie i generowanie danych
-treningowych). Nie ma nakładki w `/danaco/programy/bin` — `tesseract` jest wywoływany bezpośrednio z
+treningowych). Nie ma nakładki w `/danaco-nexus/danaco-programs/bin` — `tesseract` jest wywoływany bezpośrednio z
 `/usr/bin` i sam znajduje katalog danych; **zmienna `TESSDATA_PREFIX` nie jest ustawiona i nie jest
 potrzebna** (potwierdza to wpis rejestru: „tesseract znajduje je sam, bez TESSDATA_PREFIX”).
 
 Szybki sprawdzian stanu:
 ```bash
-. /danaco/programy/katalog/sciezki.sh
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh
 tesseract --version | head -1          # tesseract 5.5.0
 tesseract --list-langs                 # List of available languages in "/usr/share/tesseract-ocr/5/tessdata/" (3): eng osd pol
 test -f /usr/share/tesseract-ocr/5/tessdata/pol.traineddata && echo OK   # próba z rejestru
@@ -136,7 +136,7 @@ znaczenie — pierwszy język jest główny. Dla polskich dokumentów z angielsk
 Tesseract nie tworzy własnego cache ani plików ukrytych w `~`; zapisuje tylko to, co wskażesz jako
 wyjście. Zasady serwera:
 - robocze obrazy (przycięte, zbinaryzowane, strony PDF zamienione na PNG) trzymaj w
-  `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (sprzątane po 2 dniach bezczynności), np.
+  `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (sprzątane po 2 dniach bezczynności), np.
   `mkdir -p "$TMPDIR/ocr-faktury"`; nigdy w `~` (konto nie może tam zakładać plików — `Permission
   denied`) ani w katalogu projektu, jeśli to nie są wyniki;
 - sesje uruchomione przez stary serwer aplikacji Claude mogą mieć `TMPDIR=~/tmp` — to też jest w
@@ -186,7 +186,7 @@ gotowego pliku, przez `-c tessedit_create_page_xml=1`.
 ## 6. Przepisy krok po kroku
 
 Wszystkie polecenia sprawdzone na serwerze na obrazie testowym wygenerowanym przez `magick`.
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh` i `mkdir -p "$TMPDIR/ocr" && cd "$TMPDIR/ocr"`.
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` i `mkdir -p "$TMPDIR/ocr" && cd "$TMPDIR/ocr"`.
 
 ### Przepis 1. Sprawdź, czy język jest dostępny, zanim przyjmiesz zadanie
 ```bash

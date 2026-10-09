@@ -1,3 +1,3 @@
 #!/bin/sh
 # excalidraw-eksport: scena Excalidraw (.excalidraw JSON) do SVG albo PNG - schematy i szkice w stylu odrecznym.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/biblioteki-dodatki/program/excalidraw-eksport.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/excalidraw-eksport.mjs "$@"

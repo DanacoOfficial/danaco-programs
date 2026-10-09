@@ -54,14 +54,14 @@ grafiki na wyjściu” po samym uruchomieniu polecenia.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie (nakładka w `PATH`) | `/danaco/programy/bin/open-screenshot-generator` |
-| strona edytora | `/danaco/programy/web/open-screenshot-generator/program/strona/index.html` |
-| licencja programu | `/danaco/programy/web/open-screenshot-generator/program/LICENSE` |
+| polecenie (nakładka w `PATH`) | `/danaco-nexus/danaco-programs/bin/open-screenshot-generator` |
+| strona edytora | `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona/index.html` |
+| licencja programu | `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE` |
 | wersja w rejestrze | 0.1.33 |
 | dział rejestru | mobilne |
 
 Program działa wyłącznie na serwerze danaco-nexus. Na pozostałych serwerach Danaco używaj serwera MCP
-dziedziny i narzędzia `uruchom`. Nie zapisuj niczego w katalogu programu: `/danaco/programy` jest
+dziedziny i narzędzia `uruchom`. Nie zapisuj niczego w katalogu programu: `/danaco-nexus/danaco-programs` jest
 szafką tylko do odczytu, a edytor niczego tam nie potrzebuje, bo projekt trzyma w przeglądarce.
 
 Wpis rejestru zawiera próbę działania, którą wykonuje obsługa serwera, nie agent pracujący nad
@@ -225,7 +225,7 @@ dostępność edytora, nie jakość kompozycji.
 ## Licencja programu
 
 `open-screenshot-generator`: licencja MIT, © 2026 Idrees Khan. Pełny tekst leży w pliku
-`/danaco/programy/web/open-screenshot-generator/program/LICENSE`. Licencja pozwala na użycie
+`/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE`. Licencja pozwala na użycie
 komercyjne bez ograniczeń. Program nie zawiera modeli AI i nie wymaga kluczy API. Treść tej paczki
 jest własnością Danaco Holding Group Sp. z o.o.
 

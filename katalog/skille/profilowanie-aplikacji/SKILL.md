@@ -64,24 +64,24 @@ czas CPU”.
 Wersje potwierdzone na serwerze testowym (`<narzędzie> --version` / `-v`):
 
 ```
-samply 0.13.1        /danaco/programy/bin/samply   (skrypt wywołuje /danaco/programy/kod/cargo-narzedzia-p2a/program/bin/samply)
-heaptrack 1.5.0      /danaco/programy/bin/heaptrack              (pakiet systemowy, poza /danaco/programy)
-Async-profiler 4.5   /danaco/programy/bin/asprof    (skrypt wywołuje /danaco/programy/kod/async-profiler/program/bin/asprof)
-memray 1.20.0        /danaco/programy/bin/memray    (skrypt wywołuje /danaco/programy/kod/memray/srodowisko/bin/memray)
+samply 0.13.1        /danaco-nexus/danaco-programs/bin/samply   (skrypt wywołuje /danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/samply)
+heaptrack 1.5.0      /danaco-nexus/danaco-programs/bin/heaptrack              (pakiet systemowy, poza /danaco-nexus/danaco-programs)
+Async-profiler 4.5   /danaco-nexus/danaco-programs/bin/asprof    (skrypt wywołuje /danaco-nexus/danaco-programs/kod/async-profiler/program/bin/asprof)
+memray 1.20.0        /danaco-nexus/danaco-programs/bin/memray    (skrypt wywołuje /danaco-nexus/danaco-programs/kod/memray/srodowisko/bin/memray)
 ```
 
-Wszystkie cztery polecenia są w `PATH` przez `/danaco/programy/bin` (poza `heaptrack`, pakiet
+Wszystkie cztery polecenia są w `PATH` przez `/danaco-nexus/danaco-programs/bin` (poza `heaptrack`, pakiet
 systemowy Ubuntu). `asprof` to skrypt powłoki, który sam ustawia `JAVA_HOME` na JDK 21
-(`/danaco/programy/kod/java/jdk-21`) — nie trzeba tego robić ręcznie. `memray` to skrypt wskazujący
+(`/danaco-nexus/danaco-programs/kod/java/jdk-21`) — nie trzeba tego robić ręcznie. `memray` to skrypt wskazujący
 na własne środowisko wirtualne z dedykowanym CPythonem 3.13.15
-(`/danaco/programy/kod/memray/srodowisko/bin/python`) — **profilowany skrypt nie musi** być
+(`/danaco-nexus/danaco-programs/kod/memray/srodowisko/bin/python`) — **profilowany skrypt nie musi** być
 kompatybilny z jakąś inną domeną Pythona z rejestru, `memray run` uruchamia go tym własnym
 interpreterem. Praca w pełni bezokienna, wyłącznie CPU, bez modeli/danych zewnętrznych.
 
 **Ścieżki w tym dokumencie pochodzą z bezpośrednich testów na ns341156** (`which`, `find`,
-`/danaco/programy/INDEKS.md` na tym serwerze), nie z jakiejkolwiek innej kopii rejestru — katalogi domen
+`/danaco-nexus/danaco-programs/INDEKS.md` na tym serwerze), nie z jakiejkolwiek innej kopii rejestru — katalogi domen
 Pythona (`kod/`, `obraz/`, `dzwiek/`...) bywają reorganizowane, więc zawsze sprawdzaj
-`/danaco/programy/INDEKS.md` na serwerze docelowym, nie poleganiem na pamięci z innego zadania (próba
+`/danaco-nexus/danaco-programs/INDEKS.md` na serwerze docelowym, nie poleganiem na pamięci z innego zadania (próba
 użycia nieaktualnej ścieżki kończy się zwykłym „No such file or directory”).
 
 ### Krytyczna pułapka nr 1 — `perf_event_paranoid=4` blokuje `samply` (i `perf`)
@@ -338,7 +338,7 @@ heaptrack_print -f heaptrack.wyciek.<PID>.zst -F stacks.txt
 (`main (wyciek.c); 1000`) — poprawny format „foldowanych stosów” (stos;liczba na wiersz). **Uczciwe
 ograniczenie potwierdzone testem:** na tym serwerze nie ma **żadnego** lokalnego renderera tego
 formatu do SVG — `flamegraph.pl`/`inferno-flamegraph` nie są zainstalowane, a jedyny program o nazwie
-`flamegraph` w rejestrze (`/danaco/programy/bin/flamegraph`, opakowanie `cargo-flamegraph`) **zawsze
+`flamegraph` w rejestrze (`/danaco-nexus/danaco-programs/bin/flamegraph`, opakowanie `cargo-flamegraph`) **zawsze
 wywołuje wewnętrznie `perf`** (nie przyjmuje gotowego pliku foldowanych stosów jako wejścia — sprawdzone
 w jego `--help`, brak takiej opcji) i tak czy inaczej padłby na tym samym braku liczników sprzętowych.
 **Wniosek:** `-F` daje poprawne, przenośne dane tekstowe (można je zabrać poza serwer do wyrenderowania
@@ -518,7 +518,7 @@ jednowierszowca bez zakładania pliku tymczasowego.
 ```
 timeout 5 memray tree podstawowy.bin < /dev/null    # kod 124 - patrz krytyczna pulapka nr 4
 memray attach <PID_pythona>                          # patrz krytyczna pulapka nr 2
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/python -m memray run skrypt.py
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -m memray run skrypt.py
 ```
 **Wynik potwierdzony testem:** pierwsza komenda potwierdza zawieszenie TUI kontrolowanym `timeout`
 (sekcja 2, pułapka nr 4). Druga: `Failed to attach a debugger to the process. You most likely do not
@@ -526,7 +526,7 @@ have permission to trace the process.` (sekcja 2, pułapka nr 2). Trzecia — **
 niepowiązanej domeny Pythona z rejestru** zamiast własnego środowiska memray —
 `No module named memray`, kod `1`. `memray` jest zainstalowany **tylko** w swoim dedykowanym
 środowisku; zawsze wywołuj przez polecenie `memray` z `PATH` (albo
-`/danaco/programy/kod/memray/srodowisko/bin/python -m memray`, potwierdzone jako równoważne), nigdy
+`/danaco-nexus/danaco-programs/kod/memray/srodowisko/bin/python -m memray`, potwierdzone jako równoważne), nigdy
 przez `python -m memray` z innej, domenowej instalacji Pythona z rejestru serwera.
 
 ## 5. Jakość, wydajność, limity, pułapki
@@ -610,7 +610,7 @@ przez `python -m memray` z innej, domenowej instalacji Pythona z rejestru serwer
   kopiuje lokalnie pliku LICENSE** do katalogu binarki — nie znaleziono więc lokalnego pliku licencji
   do zacytowania wprost, powyższe pochodzi z metadanych publicznego pakietu, nie z pliku na dysku
   serwera. Bez ograniczeń komercyjnych w obu wariantach.
-- **`heaptrack`** — **LGPL-2.1+** dla rdzenia (potwierdzone `/danaco/programy/kod/heaptrack/program/usr/share/doc/heaptrack/copyright` na
+- **`heaptrack`** — **LGPL-2.1+** dla rdzenia (potwierdzone `/danaco-nexus/danaco-programs/kod/heaptrack/program/usr/share/doc/heaptrack/copyright` na
   serwerze), część plików (interpreter stosu, obsługa DWARF/symboli w `src/interpret/`) na
   **GPL-2+**. Wolne oprogramowanie, użycie (w tym komercyjne, jako narzędzie deweloperskie
   uruchamiane lokalnie, nie linkowane statycznie do produktu) bez ograniczeń praktycznych dla tego

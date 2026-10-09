@@ -5,7 +5,7 @@
 //   node pdf-z-strony.mjs URL wynik.pdf [--format A4] [--margines 15mm] [--poziomo]
 //        [--czekaj-na 'SELEKTOR'] [--stopka] [--tlo]
 import { createRequire } from 'node:module';
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 const { chromium } = require('playwright');
 
 const a = process.argv.slice(2);

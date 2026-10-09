@@ -63,7 +63,7 @@ tabeli (np. `DeveloperIdApplication`), Team ID — do konta klienta, data ważno
 ```bash
 rcodesign sign --pem-source cert.crt --pem-source cert.key --code-signature-flags runtime \
   --entitlements-xml-file uprawnienia.plist Aplikacja.app
-/danaco/programy/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app; echo $?
+/danaco-nexus/danaco-programs/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app; echo $?
 ```
 `sign` na katalogu podpisuje zagnieżdżone binarki od środka, potem główną, i tworzy
 `Contents/_CodeSignature/CodeResources` (skróty zasobów). Sprawdzone 0,43 s dla bundla z binarką
@@ -136,7 +136,7 @@ klucz prywatny zostaje u klienta (lub w `/etc/danaco/klucze`). Certyfikat i kluc
 rcodesign print-signature-info Aplikacja.app/Contents/MacOS/Aplikacja > podpis.yaml
 rcodesign extract cms-info Aplikacja.app/Contents/MacOS/Aplikacja      # łańcuch certyfikatów, czas
 rcodesign extract requirements Aplikacja.app/Contents/MacOS/Aplikacja
-/danaco/programy/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app
+/danaco-nexus/danaco-programs/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app
 ```
 Na co patrzeć: `flags` zawiera `RUNTIME` (bez tego notaryzacja niemożliwa); Team ID zgodny z
 deklarowanym wydawcą; znacznik czasu obecny (bez niego podpis wygasa razem z certyfikatem);

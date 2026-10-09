@@ -11,14 +11,14 @@
 FRAZA="$1"
 
 for wpis in \
-  "biblioteka:/danaco/programy/zasoby/web-biblioteki/manifest.json:.pozycje" \
-  "kroj:/danaco/programy/zasoby/kroje/manifest.json:.pozycje" \
-  "grafika:/danaco/programy/zasoby/grafika/manifest.json:.pozycje" \
-  "3d:/danaco/programy/zasoby/3d/manifest.json:.pozycje" \
-  "ruch:/danaco/programy/zasoby/motion/manifest.json:.pozycje" \
-  "dzwiek:/danaco/programy/zasoby/media/manifest.json:.pozycje" \
-  "ikony:/danaco/programy/zasoby/web/ikony/manifest.json:.pozycje" \
-  "szablon:/danaco/programy/zasoby/web/kit/catalog/kolekcja.json:.templates" \
+  "biblioteka:/danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json:.pozycje" \
+  "kroj:/danaco-nexus/danaco-programs/zasoby/kroje/manifest.json:.pozycje" \
+  "grafika:/danaco-nexus/danaco-programs/zasoby/grafika/manifest.json:.pozycje" \
+  "3d:/danaco-nexus/danaco-programs/zasoby/3d/manifest.json:.pozycje" \
+  "ruch:/danaco-nexus/danaco-programs/zasoby/motion/manifest.json:.pozycje" \
+  "dzwiek:/danaco-nexus/danaco-programs/zasoby/media/manifest.json:.pozycje" \
+  "ikony:/danaco-nexus/danaco-programs/zasoby/web/ikony/manifest.json:.pozycje" \
+  "szablon:/danaco-nexus/danaco-programs/zasoby/web/kit/catalog/kolekcja.json:.templates" \
 ; do
   rodzaj="${wpis%%:*}"
   reszta="${wpis#*:}"

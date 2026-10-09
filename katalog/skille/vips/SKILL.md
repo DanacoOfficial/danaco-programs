@@ -41,23 +41,23 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenia | `/usr/bin/vips`, `/usr/bin/vipsthumbnail`, `/usr/bin/vipsheader`, `/usr/bin/vipsedit` — pakiet `libvips-tools`; w `/danaco/programy/bin` brak nakładek (nie są potrzebne) |
+| Polecenia | `/usr/bin/vips`, `/usr/bin/vipsthumbnail`, `/usr/bin/vipsheader`, `/usr/bin/vipsedit` — pakiet `libvips-tools`; w `/danaco-nexus/danaco-programs/bin` brak nakładek (nie są potrzebne) |
 | Wersja | `vips --version` → `vips-8.18.0` |
 | Moduły dynamiczne | `/usr/lib/x86_64-linux-gnu/vips-modules-8.18/` (`vips-heif.so`, `vips-jxl.so`, `vips-magick.so`, `vips-openslide.so`, `vips-poppler.so`) |
 | Obsługa formatów (`vips --vips-config`) | JPEG, PNG (+kwantyzacja imagequant), WebP, HEIC/AVIF (libheif), JPEG XL, JPEG 2000, TIFF, GIF (zapis cgif), PDF (poppler), SVG (librsvg), EXR, FITS, Matlab, PPM, RAD, CSV, openslide, pyramidy (libarchive), odczyt/zapis przez ImageMagick; **brak**: RAW (libraw), NIfTI, UltraHDR |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/obraz.json`, `"polecenie": "vips"`, dział `obraz` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, `"polecenie": "vips"`, dział `obraz` |
 | Wywołanie z rejestru | `vips thumbnail zdjecie.jpg 'zdjecie-web.webp[Q=80]' 1600` |
-| Zdjęcia do prób | `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (24 997 zdjęć 1920 px) |
+| Zdjęcia do prób | `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (24 997 zdjęć 1920 px) |
 
 ## 3. Pliki tymczasowe i cache
 
 - Operacje wymagające swobodnego dostępu do obrazu, którego format tego nie umożliwia (np. `vips rot`
   na dużym PNG), dekompresują obraz na dysk, gdy jest większy niż próg (`VIPS_DISC_THRESHOLD`,
   `--vips-disc-threshold`). Sprawdzone przez `strace`: `vips rot duzy.png …` (78 Mpx, ok. 236 MB po
-  dekompresji) otworzył plik anonimowy `openat("/danaco/cache/konta/admin/tmp", O_RDWR|O_TMPFILE)` —
+  dekompresji) otworzył plik anonimowy `openat("/danaco-nexus/danaco-cache/konta/admin/tmp", O_RDWR|O_TMPFILE)` —
   czyli w `$TMPDIR`. Plik znika sam po zakończeniu. `vipsthumbnail` na tym samym PNG nie tworzył pliku
   tymczasowego (czyta sekwencyjnie).
-- Dlatego `$TMPDIR` musi wskazywać `/danaco/cache/konta/$USER/tmp` (ustawia `/etc/profile.d/51-danaco-cache.sh`);
+- Dlatego `$TMPDIR` musi wskazywać `/danaco-nexus/danaco-cache/konta/$USER/tmp` (ustawia `/etc/profile.d/51-danaco-cache.sh`);
   przy bardzo dużych obrazach sprawdź wolne miejsce (`df -h "$TMPDIR"`).
 - vips nie ma trwałego cache na dysku; cache operacji jest tylko w pamięci procesu
   (`--vips-cache-max`, `--vips-cache-max-memory`).
@@ -103,7 +103,7 @@ Zmienne i opcje globalne: `VIPS_CONCURRENCY` / `--vips-concurrency=N` (wątki na
 ## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
 
 Katalog prób: `W="$TMPDIR/vips-proba"; mkdir -p "$W"; cd "$W"`;
-`Z=/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/PdQz_pivZ44.jpg` (1920×3417, 2,1 MB, z profilem ICC).
+`Z=/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/PdQz_pivZ44.jpg` (1920×3417, 2,1 MB, z profilem ICC).
 
 ### Przepis 1. Co to za plik — bez dekodowania
 
@@ -195,7 +195,7 @@ Pozycję od prawego dolnego rogu licz z `vipsheader` (szerokość − szerokoś�
 ### Przepis 7. Stykówka z 9 zdjęć (uruchomione)
 
 ```bash
-i=0; for f in $(ls /danaco/programy/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -9); do
+i=0; for f in $(ls /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -9); do
   i=$((i+1)); vips thumbnail "$f" m$i.v 300 --height 300 --crop attention; done
 vips arrayjoin "m1.v m2.v m3.v m4.v m5.v m6.v m7.v m8.v m9.v" stykowka.jpg --across 3 --shim 10 --background "255 255 255"
 vipsheader stykowka.jpg          # 920x920 (3×300 + 2×10)
@@ -229,7 +229,7 @@ profil: `--output-profile /ścieżka/profil.icc` (profil dostarcza drukarnia).
 ### Przepis 10. Wsad: 100 zdjęć do WebP 800 px (uruchomione)
 
 ```bash
-ls /danaco/programy/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -100 > lista.txt   # 59 MB
+ls /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/*.jpg | head -100 > lista.txt   # 59 MB
 mkdir -p "$W/web"
 VIPS_CONCURRENCY=1 xargs -a lista.txt -P 8 -I{} vipsthumbnail {} -s '800x800>' --path "$W/web/%s.webp[Q=80]"
 ls "$W/web" | wc -l      # 100 (6,4 MB)

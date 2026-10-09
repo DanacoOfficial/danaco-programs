@@ -1,4 +1,4 @@
 #!/bin/sh
 # jscodeshift 17: przeksztalcenia kodu JS/TS (codemody) po drzewie skladni.
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-exec /danaco/programy/kod/node/bin/jscodeshift "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/node/bin/jscodeshift "$@"

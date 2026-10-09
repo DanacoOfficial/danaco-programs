@@ -20,7 +20,7 @@ ma bezpośrednią kontrolę nad każdym parametrem transkrypcji albo gdy dźwię
 programowo (numpy) bez zapisywania plików pośrednich.
 
 **Mocne strony (sprawdzone na tym serwerze, rozdział 4):**
-- **Transkrypcja PO POLSKU działa dobrze od razu** — model domyślny (`/danaco/programy/modele/mowa`,
+- **Transkrypcja PO POLSKU działa dobrze od razu** — model domyślny (`/danaco-nexus/danaco-programs/modele/mowa`,
   464 MB, format CTranslate2 int8) rozpoznaje polski tekst z fonetycznymi błędami na trudnych
   słowach (test celowo trudny: „Zażółć gęślą jaźń"), ale poprawnie w prostszych fragmentach zdania.
 - **Model `whisper-large-v3-turbo` (1,6 GB) daje wyraźnie lepszą jakość** przy wciąż akceptowalnym
@@ -41,7 +41,7 @@ programowo (numpy) bez zapisywania plików pośrednich.
   odtwarzaj tego ręcznie w tym środowisku.
 - **Konwersja modelu Transformers do CTranslate2 przez `ct2-transformers-converter`** — **NIE
   DZIAŁA w tym środowisku**, brakuje `torch` (zweryfikowane, przepis 12) — **zweryfikowany
-  obejście: środowisko `whisperx`** (`/danaco/programy/dzwiek/whisperx/srodowisko`) ma
+  obejście: środowisko `whisperx`** (`/danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko`) ma
   jednocześnie `torch` (2.8.0+cpu) i `ctranslate2` (4.8.2); konwerter tam uruchom jako moduł
   (`.../whisperx/srodowisko/bin/python -m ctranslate2.converters.transformers --model ... `),
   nie przez brakujące polecenie `ct2-transformers-converter` z `bin/` (przepis 12) — zadziałało.
@@ -55,13 +55,13 @@ programowo (numpy) bez zapisywania plików pośrednich.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-To środowisko leży pod `/danaco/programy/dzwiek/mowa/srodowisko`. **W chwili testowania
-na `ns341156` polecenie `python-mowa` w `/danaco/programy/bin` jeszcze NIE istniało** (instalacja
+To środowisko leży pod `/danaco-nexus/danaco-programs/dzwiek/mowa/srodowisko`. **W chwili testowania
+na `ns341156` polecenie `python-mowa` w `/danaco-nexus/danaco-programs/bin` jeszcze NIE istniało** (instalacja
 serwera trwa równolegle — rejestr programu już opisuje docelowe polecenie `python-mowa`, ale
 wrapper nie był jeszcze podlinkowany) — testy uruchomiono bezpośrednio przez pełną ścieżkę
 interpretera:
 ```bash
-/danaco/programy/dzwiek/mowa/srodowisko/bin/python skrypt.py
+/danaco-nexus/danaco-programs/dzwiek/mowa/srodowisko/bin/python skrypt.py
 ```
 **Stan po naprawie 28.09: `python-mowa` z PATH działa poprawnie** — `which python-mowa` je
 znajduje i to teraz skrypt-uruchamiacz (`exec .../srodowisko/bin/python "$@"`), nie dowiązanie
@@ -70,7 +70,7 @@ faster_whisper"` → działa). Wcześniej (do rana 28.09) to było dowiązanie s
 dowiązania symbolicznego venv, które gubiło `pyvenv.cfg` i dawało `ModuleNotFoundError` — ten sam
 mechanizm dotyczył całej rodziny `python-<dziedzina>` poza `python-dane` (jedynym wyjątkiem od
 początku). Jeśli kiedyś ponownie zobaczysz ten błąd mimo obecności w PATH, sprawdź `file
-/danaco/programy/bin/python-mowa` i w razie regresji użyj pełnej ścieżki jako obejścia.
+/danaco-nexus/danaco-programs/bin/python-mowa` i w razie regresji użyj pełnej ścieżki jako obejścia.
 
 **Wersje (sprawdzone):** Python 3.13.15, `faster-whisper` **1.2.1**, `ctranslate2` **4.8.2**,
 `av` (PyAV) **18.1.0**, `onnxruntime` **1.30.0** (używane wewnętrznie przez opcjonalny filtr VAD
@@ -79,8 +79,8 @@ oparty o Silero VAD, nie trzeba go wywoływać bezpośrednio).
 **Modele na dysku (format CTranslate2, gotowe do użycia bez konwersji):**
 | Ścieżka | Rozmiar | Charakterystyka |
 |---|---|---|
-| `/danaco/programy/modele/mowa` | 464 MB | szybszy, domyślny wybór do zadań wsadowych/szybkiego podglądu |
-| `/danaco/programy/modele/whisper-large-v3-turbo` | 1,6 GB | wyraźnie lepsza jakość (przepis 11), wolniejsze ładowanie |
+| `/danaco-nexus/danaco-programs/modele/mowa` | 464 MB | szybszy, domyślny wybór do zadań wsadowych/szybkiego podglądu |
+| `/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo` | 1,6 GB | wyraźnie lepsza jakość (przepis 11), wolniejsze ładowanie |
 
 Oba modele mają `license: mit` w swoim `README.md` (karta modelu OpenAI Whisper). **Nie pobieraj
 dodatkowych modeli** — dysk serwera ma ograniczoną przestrzeń, a te dwa pokrywają zdecydowaną
@@ -111,10 +111,10 @@ Tekst 94 słów czytany przez lektora Pipera (`darkman`, czyste) i przez `gosia`
 
 | Model (katalog) | Nastawy | darkman: czas / WER | gosia+szum: czas / WER |
 |---|---|---|---|
-| small (`/danaco/programy/modele/mowa`, 462 MB) | beam 1 | 4,4 s / 7,4% | 2,7 s / 6,4% |
+| small (`/danaco-nexus/danaco-programs/modele/mowa`, 462 MB) | beam 1 | 4,4 s / 7,4% | 2,7 s / 6,4% |
 | small | beam 5 | 4,6 s / 9,6% | 3,9 s / 6,4% |
 | small | beam 5 + `vad_filter` | 4,0 s / 9,6% | 4,0 s / 6,4% |
-| large-v3-turbo (`/danaco/programy/modele/whisper-large-v3-turbo`, 1,6 GB) | beam 1 | 7,3 s / 6,4% | 5,9 s / 4,3% |
+| large-v3-turbo (`/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo`, 1,6 GB) | beam 1 | 7,3 s / 6,4% | 5,9 s / 4,3% |
 | large-v3-turbo | beam 5 | 8,4 s / 6,4% | 6,4 s / 4,3% |
 
 Wnioski:
@@ -136,14 +136,14 @@ Wnioski:
 Plik próbny: `test.wav` (22 050 Hz, mono, PCM, 5,99 s) — wygenerowany lokalnie przez
 `espeak-ng -v pl -s 150 -w test.wav 'Zażółć gęślą jaźń, to jest test nagrania po polsku dla
 programu whisper.'` (celowo trudna fraza z pełnym zestawem polskich diakrytyków, żeby nie
-zawyżać sztucznie jakości wyniku). Model: `/danaco/programy/modele/mowa`, `compute_type="int8"`,
+zawyżać sztucznie jakości wyniku). Model: `/danaco-nexus/danaco-programs/modele/mowa`, `compute_type="int8"`,
 chyba że zaznaczono inaczej.
 
 ### 1. Transkrypcja podstawowa + znaczniki czasu i pewność każdego słowa
 
 ```python
 from faster_whisper import WhisperModel
-model = WhisperModel("/danaco/programy/modele/mowa", device="cpu", compute_type="int8")
+model = WhisperModel("/danaco-nexus/danaco-programs/modele/mowa", device="cpu", compute_type="int8")
 segments, info = model.transcribe("test.wav", language="pl", word_timestamps=True)
 for s in segments:
     for w in s.words:
@@ -190,7 +190,7 @@ ten skrypt tylko generuje plik wyjściowy z segmentów faster-whisper.
 
 ```python
 for ct in ("int8", "float32"):
-    m = WhisperModel("/danaco/programy/modele/mowa", device="cpu", compute_type=ct)
+    m = WhisperModel("/danaco-nexus/danaco-programs/modele/mowa", device="cpu", compute_type=ct)
     list(m.transcribe("test.wav", language="pl")[0])
 ```
 Wynik próby: `int8` — ładowanie **0,67 s**, transkrypcja **1,79 s**; `float32` — ładowanie
@@ -287,7 +287,7 @@ bezpośrednio, biblioteka sama wyciągnie ścieżkę audio.
 ### 11. Model duży (`whisper-large-v3-turbo`) — jakość kontra czas
 
 ```python
-model_big = WhisperModel("/danaco/programy/modele/whisper-large-v3-turbo", device="cpu", compute_type="int8")
+model_big = WhisperModel("/danaco-nexus/danaco-programs/modele/whisper-large-v3-turbo", device="cpu", compute_type="int8")
 segments, info = model_big.transcribe("test.wav", language="pl")
 ```
 Wynik próby: załadowanie **2,27 s** (wobec 0,35–0,67 s małego modelu — model 3,5× większy),
@@ -310,13 +310,13 @@ defined` w `ctranslate2/converters/transformers.py`. **Zweryfikowany brak:** śr
 źródłowego Transformers przed konwersją) — sprawdzone w pełnej liście pakietów środowiska (23
 pozycji, rozdział 2), `torch` nie występuje.
 
-**Zweryfikowane działające obejście — środowisko `whisperx`** (`/danaco/programy/dzwiek/whisperx/
+**Zweryfikowane działające obejście — środowisko `whisperx`** (`/danaco-nexus/danaco-programs/dzwiek/whisperx/
 srodowisko`, osobny skill) ma jednocześnie `torch` **2.8.0+cpu** i `ctranslate2` **4.8.2**. Brak
 tam też polecenia `ct2-transformers-converter` w `bin/`, ale ten sam konwerter uruchamia się jako
 moduł tego samego pakietu `ctranslate2`:
 ```bash
 HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 \
-/danaco/programy/dzwiek/whisperx/srodowisko/bin/python -m ctranslate2.converters.transformers \
+/danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko/bin/python -m ctranslate2.converters.transformers \
   --model hf-internal-testing/tiny-random-gpt2 --output_dir tiny-ct2 --quantization int8
 ```
 Wynik próby: **zakończone poprawnie w 7,4 s** (`config.json`, `model.bin` 176 074 B,

@@ -46,7 +46,7 @@ ograniczonym wyjściem oraz przed publikacją mapy zbudowanej z tych danych.
 
 ## Piaskownica agenta
 
-- Katalog roboczy zadania jest jedynym miejscem zapisu i znika po zadaniu. `/danaco/programy`, `/usr` i
+- Katalog roboczy zadania jest jedynym miejscem zapisu i znika po zadaniu. `/danaco-nexus/danaco-programs`, `/usr` i
   `/etc` są tylko do odczytu.
 - Domyślny limit czasu uruchomienia to 600 s, najwyżej 40 plików wyniku i 1,5 GB łącznie.
 - Ze standardowego wyjścia wraca tylko ostatnie 6000 znaków. Długie dzienniki przekierowuj do pliku i czytaj

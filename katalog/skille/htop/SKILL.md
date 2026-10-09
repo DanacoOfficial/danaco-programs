@@ -62,7 +62,7 @@ skrypt albo agent, użyj `ps` i `top -b -n 1`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `htop` |
-| Ścieżka | `/danaco/programy/bin/htop` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/htop` |
 | Wersja | 3.4.1 |
 | Plik ustawień | `~/.config/htop/htoprc` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |

@@ -70,7 +70,7 @@ l.new(env.outputs["Color"], bg.inputs["Color"])
 
 HDRI tylko wypełnia i daje odbicia; światło prowadzi lampa kluczowa.
 
-- **HDRI** bierz z `/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr`
+- **HDRI** bierz z `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr`
   (997 plików):
   - na blat i studio: `studio_small_08`, `white_studio_02`, `ferndale_studio_08`,
   - na miasto i wieczór: `potsdamer_platz`, `urban_street_01`, `modern_buildings_night`.
@@ -141,7 +141,7 @@ indeks 2.
 
 **PBR z biblioteki:**
 
-- ambientCG: `/danaco/programy/zasoby/3d/ambientcg/<N>/…_Color|_Roughness|_NormalGL.jpg`,
+- ambientCG: `/danaco-nexus/danaco-programs/zasoby/3d/ambientcg/<N>/…_Color|_Roughness|_NormalGL.jpg`,
 - Poly Haven: `…/polyhaven/tekstury/<n>/…_diff_|_rough_|_nor_gl_…`,
 - mapy koloru ładuj jako sRGB, pozostałe jako `Non-Color`; normalną podawaj przez `NormalMap`,
   siła 0,6–0,8,
@@ -233,7 +233,7 @@ Proporcje 1700×1100 odpowiadają wizytówce 85:55. Maska folii powstaje z barwy
 
 **Problem jakości (do decyzji właściciela sceny).** Barwy wyblakłe: tło karty `#1E2A23`
 (30, 42, 35) wyszło (93, 110, 101), jasny beton 233/255, złota folia matowa i blada. Przyczyna:
-scena `/danaco/programy/zasoby/sceny-mockupow/sceny/wizytowka.py` ma stałe światło Area 900 W i
+scena `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/wizytowka.py` ma stałe światło Area 900 W i
 tło świata 0,35 bez parametru ekspozycji, więc dla ciemnych kart jest zbyt jasno. Do czasu
 poprawki sceny dla ciemnych projektów buduj scenę własną według sekcji 1–6 (zasada „biel około
 90%, nie 100%”) albo traktuj wynik jako szkic układu, nie jako wierny kolor.

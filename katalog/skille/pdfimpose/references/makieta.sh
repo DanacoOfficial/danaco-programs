@@ -6,7 +6,7 @@
 # Wynik: lista "arkusz 1 przod: S10 S01" itd. oraz plik makieta-impose.pdf w biezacym katalogu.
 set -euo pipefail
 n=$1; fmt=$2; schemat=$3; shift 3
-tmp=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/makieta.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/makieta.XXXXXX")
 trap 'rm -r "$tmp" >/dev/null 2>&1 || true' EXIT
 {
   echo "<html><head><style>@page{size:$fmt;margin:0} div{height:100vh;display:flex;align-items:center;justify-content:center;font:bold 72pt sans-serif;border:2pt dashed #999;box-sizing:border-box;page-break-after:always}</style></head><body>"

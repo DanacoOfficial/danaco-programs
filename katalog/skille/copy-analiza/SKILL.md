@@ -62,8 +62,8 @@ należy do `copy-sprawdz`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `copy-analiza` |
-| Ścieżka | `/danaco/programy/bin/copy-analiza` |
-| Program | `/danaco/programy/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/copy-analiza` |
+| Program | `/danaco-nexus/danaco-programs/tresci/copywriting/copy.py` (Python, biblioteka standardowa) |
 | Wersja | 1.0 |
 | Zależności | `python3` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |

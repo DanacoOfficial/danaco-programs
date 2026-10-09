@@ -1,3 +1,3 @@
 #!/bin/sh
 # radicale 3.8.1: serwer CalDAV/CardDAV do projektow - instancja w katalogu projektu, tylko 127.0.0.1, zawsze z --auth-type htpasswd.
-exec /danaco/programy/serwery/radicale/srodowisko/bin/radicale "$@"
+exec /danaco-nexus/danaco-programs/serwery/radicale/srodowisko/bin/radicale "$@"

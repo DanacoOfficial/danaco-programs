@@ -62,7 +62,7 @@ wariantami, to jest `blenderproc`. Jeśli scena już istnieje w pliku `.blend` a
 | Element | Wartość |
 |---|---|
 | polecenie | `blenderproc` |
-| ścieżka | `/danaco/programy/bin/blenderproc` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/blenderproc` |
 | wersja programu | 2.8.0 |
 | wbudowany Blender | 4.2.1 LTS, tylko do odczytu |
 | silnik renderu | Cycles, procesor |

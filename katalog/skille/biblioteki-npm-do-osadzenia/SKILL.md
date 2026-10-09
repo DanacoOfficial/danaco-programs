@@ -20,8 +20,8 @@ programu: serwer lokalny + Chrome bez okna (sekcja 2).
 | `grapesjs` + `grapesjs-mjml` | kreator stron i maili przeciągnij-upuść, eksport HTML/CSS lub MJML→HTML | DOM |
 
 Instalacje referencyjne (z gotowymi przykładami `przyklady/*.html`):
-`/danaco/programy/web/biblioteki-generatywne/program/` (hydra, p5.grain, strudel) i
-`/danaco/programy/web/prototypy-ui/program/` (grapesjs, grapesjs-mjml).
+`/danaco-nexus/danaco-programs/web/biblioteki-generatywne/program/` (hydra, p5.grain, strudel) i
+`/danaco-nexus/danaco-programs/web/prototypy-ui/program/` (grapesjs, grapesjs-mjml).
 
 **Kiedy NIE używać:**
 - Potrzebny **plik** wideo/animacji (reklama, post) → `hyperframes`/`remotion`/`processing-java`.
@@ -40,7 +40,7 @@ bibliotek liczących (wynik JS wpisz do elementu strony albo `document.title`).
 
 ```bash
 P=$TMPDIR/moj-projekt; mkdir -p $P
-ln -sfn /danaco/programy/web/biblioteki-generatywne/program/node_modules $P/node_modules
+ln -sfn /danaco-nexus/danaco-programs/web/biblioteki-generatywne/program/node_modules $P/node_modules
 python3 -m http.server 8981 --bind 127.0.0.1 --directory $P >/dev/null 2>&1 & SRV=$!
 env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=800,500 \
   --virtual-time-budget=2000 --screenshot=$P/zrzut.png http://127.0.0.1:8981/strona.html

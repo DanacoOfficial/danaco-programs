@@ -36,14 +36,14 @@ narzędzia LSP agentów.
 | `typescript-language-server` | w PATH (pakiet node), wersja **6.0.0** |
 | `tsserver` | w PATH, protokół własny TypeScript, **TS 6.0.3** |
 | Globalny `tsc` | **7.0.2** — UWAGA: TypeScript 7 NIE MA `tsserver.js` |
-| tsserver dla LSP (TS 6) | `/danaco/programy/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, dział `kod` (2 polecenia) |
+| tsserver dla LSP (TS 6) | `/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod` (2 polecenia) |
 | Metody LSP | `references/protokol-lsp-metody.md` |
 
 **Sedno działania na tym serwerze (zweryfikowane):** `typescript-language-server` potrzebuje
 `tsserver.js`, którego dostarczał TypeScript ≤ 6. Globalny TypeScript to 7.0.2 i `tsserver.js` w nim
 NIE ISTNIEJE. Dlatego LSP musi dostać ścieżkę do tsserver z TS 6 — przez
-`initializationOptions.tsserver.path` wskazujący `/danaco/programy/kod/narzedzia/ts-lsp/node_modules/
+`initializationOptions.tsserver.path` wskazujący `/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/
 typescript/lib/tsserver.js`, ALBO przez lokalny `typescript ≤6` w `node_modules` projektu. Bez tego
 `initialize` kończy się błędem **-32603** („Could not find a valid TypeScript installation").
 Zweryfikowano: z poprawnym `tsserver.path` handshake zwraca `capabilities`.
@@ -51,14 +51,14 @@ Zweryfikowano: z poprawnym `tsserver.path` handshake zwraca `capabilities`.
 ## 3. Pliki tymczasowe i cache
 
 - LSP jest procesem długo żyjącym (nie jednorazowym) — trzyma stan projektu w pamięci. Skrypty
-  testowe (pliki `.jsonl` z żądaniami, logi) trzymaj w **`$TMPDIR`** = `/danaco/cache/konta/admin/tmp`,
-  nie w `~` (0750) ani `/danaco/programy`.
+  testowe (pliki `.jsonl` z żądaniami, logi) trzymaj w **`$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp`,
+  nie w `~` (0750) ani `/danaco-nexus/danaco-programs`.
 - **`--disableAutomaticTypingAcquisition`** (dla `tsserver`) i domyślne wyłączenie pobierania typów
   zapobiega próbom sieciowego ściągania `@types/*` — istotne w środowisku bez swobodnej sieci; bez
   tego serwer może próbować pobierać definicje typów.
 - Serwer czyta `tsconfig.json` projektu — uruchamiaj z `rootUri` wskazującym katalog projektu, by
   rozwiązywanie symboli i diagnostyka były zgodne z konfiguracją projektu.
-- Do testów kopiuj mini-projekt TS do `$TMPDIR`; nie analizuj plików wprost w `/danaco/programy`.
+- Do testów kopiuj mini-projekt TS do `$TMPDIR`; nie analizuj plików wprost w `/danaco-nexus/danaco-programs`.
 
 ## 4. Przegląd wywołania i protokołu
 
@@ -80,12 +80,12 @@ skryptowania jednorazowych zapytań, ale mniej standardowy niż LSP.
 
 ## 5. Przepisy krok po kroku
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 Próby: `$TMPDIR/tsls/`.
 
 ### Przepis 1 — handshake `initialize` z poprawnym tsserver (TS6) — ZWERYFIKOWANE
 ```bash
-TSPATH=/danaco/programy/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js
+TSPATH=/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js
 m='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,
 "capabilities":{},"initializationOptions":{"tsserver":{"path":"'"$TSPATH"'"}}}}'
 { printf 'Content-Length: %d\r\n\r\n%s' ${#m} "$m"; sleep 5; } \
@@ -99,8 +99,8 @@ chwili na odpowiedź).
 ### Przepis 2 — dowód, że globalny TS7 nie ma tsserver.js — ZWERYFIKOWANE
 ```bash
 tsc --version                                                    # Version 7.0.2
-ls /danaco/programy/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js  # TS6: JEST
-find /danaco/programy/kod/node -name tsserver.js 2>/dev/null | head             # kopie TS6 (madge, depcruise)
+ls /danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js  # TS6: JEST
+find /danaco-nexus/danaco-programs/kod/node -name tsserver.js 2>/dev/null | head             # kopie TS6 (madge, depcruise)
 ```
 Zweryfikowano: globalny `tsc` to 7.0.2 (bez `tsserver.js`), a TS6 z ts-lsp ma `tsserver.js`. To
 tłumaczy błąd `-32603` bez `tsserver.path`. Kopie TS6 są też w `node_modules` `madge`/`dependency-cruiser`
@@ -218,7 +218,7 @@ To najważniejszy, specyficzny dla tego serwera fakt. TypeScript przechodzi na n
 narzędzi LSP/edytorów. `typescript-language-server 6.0.0` jest napisany pod `tsserver` z TS ≤ 6, więc
 z globalnym TS7 nie ma czego uruchomić i `initialize` zwraca `-32603` z komunikatem o braku poprawnej
 instalacji TypeScript. Na serwerze przygotowano pod to dedykowaną instalację TS6: `ts-lsp`
-(`/danaco/programy/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js`), której ścieżkę
+(`/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js`), której ścieżkę
 podaje się w `initialize` jako `initializationOptions.tsserver.path`.
 
 Trzy scenariusze rozwiązania, w kolejności preferencji: (1) projekt MA lokalny `typescript ≤6` w
@@ -235,9 +235,9 @@ z `--log-level 4` pokaże, czego serwer szuka).
 
 Narzędzie: `references/lsp_zapytanie.py` (jedno zapytanie o pozycję; czeka na odpowiedź
 `initialize` przed `didOpen`; LINIA/KOLUMNA od 1) oraz klient diagnostyki
-`/danaco/programy/katalog/skille/serwery-jezyka-lsp/references/lsp_diagnostyka.py`.
+`/danaco-nexus/danaco-programs/katalog/skille/serwery-jezyka-lsp/references/lsp_diagnostyka.py`.
 ```bash
-INIT='{"tsserver":{"path":"/danaco/programy/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js"}}'
+INIT='{"tsserver":{"path":"/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js"}}'
 S="typescript-language-server --stdio"
 python3 references/lsp_zapytanie.py --init "$INIT" definition src/main.ts 2 12 -- $S
 python3 references/lsp_zapytanie.py --init "$INIT" references src/vat.ts 1 17 -- $S
@@ -303,7 +303,7 @@ ma 272 bajty (przekierowanie do właściwej implementacji TS 6) — to normalne.
 
 ## 9. Checklista
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. **tsserver dla TS6**: projekt ma lokalny `typescript ≤6`? jeśli nie — `initializationOptions.tsserver.path`
    = ts-lsp (globalny TS7 nie ma `tsserver.js`).
 3. Handshake: `initialize` zwraca `capabilities` (przepis 1) — jeśli nie, `--log-level 4`.

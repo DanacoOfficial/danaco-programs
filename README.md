@@ -44,8 +44,8 @@ Nie dodawaj tam nic nowego.
 | `kod` / `narzedzia-systemowe` | `kod` — praca z kodem źródłowym; `narzedzia-systemowe` — zadania ogólne niezależne od kodu. |
 | `kod/narzedzia` / `narzedzia-systemowe` | `kod/narzedzia` to narzędzia pracy z repozytorium (gh, fd, difft, shellcheck, shfmt, typos; uruchamiane przez polecenia w `bin/`); `narzedzia-systemowe` — przesył plików, SSH, pulpit zdalny, sumy kontrolne. |
 | `dokumenty` / `tresci` | `dokumenty` — formaty plików (PDF, DOCX, EPUB, OCR); `tresci` — język tekstu (pisownia, styl, tłumaczenie). |
-| `modele` / `/danaco/cache` | `modele` — wagi potrzebne do pracy; metadane pobierania (`.cache`) — `/danaco/cache/modele-pobieranie/<ścieżka modelu>/.cache`. |
-| `zasoby` / `/danaco/cache` | `zasoby` — materiały i magazyn pnpm; pamięć podręczna metadanych pnpm — `/danaco/cache/pnpm-zasoby`. |
+| `modele` / `/danaco-nexus/danaco-cache` | `modele` — wagi potrzebne do pracy; metadane pobierania (`.cache`) — `/danaco-nexus/danaco-cache/modele-pobieranie/<ścieżka modelu>/.cache`. |
+| `zasoby` / `/danaco-nexus/danaco-cache` | `zasoby` — materiały i magazyn pnpm; pamięć podręczna metadanych pnpm — `/danaco-nexus/danaco-cache/pnpm-zasoby`. |
 
 ## Dodanie programu
 
@@ -60,7 +60,7 @@ Nie dodawaj tam nic nowego.
 
 Zasada właściciela (02.10.2026): `/danaco/programy` to szafka z narzędziami, jak `/usr`. Drzewo należy do
 `root:root` bez zapisu dla kont; wyjątki to `katalog/` (rejestr, utrzymanie katalogu) i `bin/` (nakładki).
-Przy pracy nic się tu nie zmienia — dane robocze idą do pamięci konta (`/danaco/cache/konta/<konto>`),
+Przy pracy nic się tu nie zmienia — dane robocze idą do pamięci konta (`/danaco-nexus/danaco-cache/konta/<konto>`),
 `$TMPDIR` albo katalogu projektu. Zapis zmienia się tylko przy instalacji programu (sudo).
 
 | Program chce pisać we własnym katalogu | Mechanizm |

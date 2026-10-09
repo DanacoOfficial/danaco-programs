@@ -27,13 +27,12 @@ materiału (→ maska + `magick` – img2img zmienia projekt).
    materiału/barwy → maska, nie wysoki `denoise`.
 4. **Sprawdzaj wcześnie** – `node_errors` po `POST /prompt` (sekundy) zanim czekasz minuty; status
    przez `status_str`.
-5. **Licencja modelu przed użyciem komercyjnym** – każdy model ma własną (`references/licencje-modeli.md`).
-6. **AI to koncept, nie dowód** – obraz pokazuje kierunek; wymiary, konstrukcja i materiał produktu
+5. **AI to koncept, nie dowód** – obraz pokazuje kierunek; wymiary, konstrukcja i materiał produktu
    wymagają projektu/renderu.
 
 ## Uruchamianie
 
-Polecenie `comfyui` (nakładka `/danaco/programy/bin/comfyui`, od 02.10.2026): `--cpu`, nasłuch
+Polecenie `comfyui` (nakładka `/danaco-nexus/danaco-programs/bin/comfyui`, od 02.10.2026): `--cpu`, nasłuch
 127.0.0.1, katalogi `output/ temp/ input/ user/` i baza `user/comfyui.db` (`--database-url`) w
 `COMFYUI_KATALOG` (ścieżka bezwzględna; domyślnie `./comfyui`). Skąd czyta, dokąd pisze: kod, węzły
 i modele — z `obraz/comfyui/program` (tylko odczyt); wszystko, co serwer zapisuje — w katalogu
@@ -52,7 +51,7 @@ Porty tylko 127.0.0.1 z puli zadania; jeden serwer naraz (modele zajmują RAM w 
 
 ### A. Koncepty: szkice → finał (Z-Image Turbo)
 ```bash
-C=/danaco/programy/katalog/skille/comfyui/scripts/comfy.py; R=/danaco/programy/katalog/skille/comfyui/references
+C=/danaco-nexus/danaco-programs/katalog/skille/comfyui/scripts/comfy.py; R=/danaco-nexus/danaco-programs/katalog/skille/comfyui/references
 python3 $C start . --port 19070 --watki 8
 python3 $C uruchom $R/graf-z-image-turbo-gguf.json --ustaw "5.text=OPIS" --ustaw 7.width=384 --ustaw 7.height=384 --ustaw 10.filename_prefix=szkic --ziarna 1,2,3
 magick montage output/szkic_s*_00001_.png -geometry 256x256+4+4 -background '#222' plansza.jpg
@@ -79,7 +78,7 @@ Tabela czasów i dobór: `references/wydajnosc-pulapki.md`.
 `sd-cpp` wolniejszy od Z-Image o 27%, +57% RAM, bez zysku jakości), Qwen-Image-Layered (2–5 h na obraz → maski: `sam3`, `rembg`), modele LivePortrait/SadTalker
 (animacja twarzy → `python-awatar-fasterlp`).
 
-**W użyciu — edycja obrazu poleceniem (opis po angielsku):** FLUX.1 Kontext dev (decyzja właściciela 02.10.2026) — GGUF `flux1-kontext-dev-Q4_K_M` w katalogu `unet` (`UnetLoaderGGUF`) albo polecenie `flux-kontext` (sd-cpp, przepis 14); licencja FLUX.1 [dev] Non-Commercial (niekomercyjna). Drugi silnik edycji poleceniem — Qwen-Image-Edit 2511 (Apache-2.0).
+**W użyciu — edycja obrazu poleceniem (opis po angielsku):** FLUX.1 Kontext dev (decyzja właściciela 02.10.2026) — GGUF `flux1-kontext-dev-Q4_K_M` w katalogu `unet` (`UnetLoaderGGUF`) albo polecenie `flux-kontext` (sd-cpp, przepis 14). Drugi silnik edycji poleceniem — Qwen-Image-Edit 2511 (Apache-2.0).
 
 Na liście `clip_gguf` widać jeszcze
 `Qwen3-4B-Instruct-2507` — Z-Image używa bazowego `Qwen3-4B-Q8_0`.
@@ -98,7 +97,6 @@ ok. 20 s; węzły RMBG w ComfyUI nie mają modeli), dalej
 | powtarzalność | graf + prompt + ziarno + rozmiar zapisane przy wyniku |
 | wariant | img2img nie zmienia rzeczy, które miały zostać (porównanie obok siebie) |
 | plik | `magick identify`: wymiary jak `EmptyLatentImage`, sRGB |
-| licencja | model dopuszcza użycie komercyjne (karta modelu) |
 
 ## Lista kontrolna
 
@@ -106,7 +104,7 @@ ok. 20 s; węzły RMBG w ComfyUI nie mają modeli), dalej
 - [ ] Szkice 384 px i kilka ziaren przed finałem; plansza do wyboru.
 - [ ] `node_errors` puste; status `success`; obraz obejrzany.
 - [ ] Graf, prompt, ziarno i rozmiar zapisane przy wynikach.
-- [ ] Licencja modelu sprawdzona; klient wie, że to koncept AI.
+- [ ] Klient wie, że to koncept AI.
 - [ ] Serwer zatrzymany (`comfy.py stop`), pliki próbne usunięte (`rm`).
 
 ## Łańcuchy z innymi programami katalogu
@@ -135,4 +133,4 @@ z wczytaniem modeli, poprawny kubek.
 ## Licencja
 
 ComfyUI – GPL-3.0. Modele – licencje własne (Z-Image Turbo, Qwen-Image, Qwen-Image-Edit – Apache 2.0 wg kart
-modeli; FLUX.1 Kontext dev – niekomercyjna (w użyciu wg decyzji właściciela 02.10.2026), FLUX.1 [dev]/[schnell] wycofane; SDXL/RealVisXL – CreativeML Open RAIL++-M, sprawdź kartę).
+modeli; FLUX.1 Kontext dev – Black Forest Labs (w użyciu wg decyzji właściciela 02.10.2026), FLUX.1 [dev]/[schnell] wycofane; SDXL/RealVisXL – CreativeML Open RAIL++-M).

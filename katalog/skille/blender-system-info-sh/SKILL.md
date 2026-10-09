@@ -43,11 +43,11 @@ przebudowie.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie `blender-system-info.sh` | `/danaco/programy/bin/blender-system-info.sh` |
-| polecenie `blender` | `/danaco/programy/bin/blender` |
-| program Blendera | `/danaco/programy/3d/blender/program/blender` |
-| Python Blendera | `/danaco/programy/3d/blender/program/5.2/python/bin/python3.13` |
-| moduł zbierający dane | `/danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py` |
+| polecenie `blender-system-info.sh` | `/danaco-nexus/danaco-programs/bin/blender-system-info.sh` |
+| polecenie `blender` | `/danaco-nexus/danaco-programs/bin/blender` |
+| program Blendera | `/danaco-nexus/danaco-programs/3d/blender/program/blender` |
+| Python Blendera | `/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13` |
+| moduł zbierający dane | `/danaco-nexus/danaco-programs/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py` |
 
 Pomocnik korzysta z Pythona Blendera i z modułu `url_prefill_startup.py`. Jeśli któregoś z tych
 plików brakuje, polecenie nie zadziała; obecność sprawdza pierwszy przepis poniżej. Program nie
@@ -97,7 +97,7 @@ twórcy mogli odtworzyć wynik bez konfiguracji konta. Pełne zestawienie: `refe
 ### Dostępność pomocnika
 
 ```bash przepis
-test -x /danaco/programy/3d/blender/program/5.2/python/bin/python3.13 && test -f /danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py && echo skrypt-dostepny
+test -x /danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13 && test -f /danaco-nexus/danaco-programs/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py && echo skrypt-dostepny
 # oczekiwane: skrypt-dostepny
 ```
 

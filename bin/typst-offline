@@ -1,4 +1,4 @@
 #!/bin/sh
 # typst-offline: typst z lokalna kopia ~70 pakietow Typst Universe (cetz, fletcher, touying, letter-pro, invoice-maker, tiaoma...) - bez sieci.
-export TYPST_PACKAGE_CACHE_PATH="${TYPST_PACKAGE_CACHE_PATH:-/danaco/programy/dokumenty/typst-pakiety/pakiety}"
-exec /danaco/programy/dokumenty/typst/program/typst "$@"
+export TYPST_PACKAGE_CACHE_PATH="${TYPST_PACKAGE_CACHE_PATH:-/danaco-nexus/danaco-programs/dokumenty/typst-pakiety/pakiety}"
+exec /danaco-nexus/danaco-programs/dokumenty/typst/program/typst "$@"

@@ -63,7 +63,7 @@ ModuleNotFoundError: No module named 'marimo'
 skilla) i zawiera `if __name__ == "__main__": app.run()`, uruchomienie go **systemowym** `python3`
 (bez pakietu `marimo` zainstalowanego w tym interpreterze) kończy się `ModuleNotFoundError` — plik
 jest importowalny/uruchamialny jako zwykły skrypt Pythona **tylko** w interpreterze, który ma
-zainstalowany pakiet `marimo` (czyli tym z `/danaco/programy/bin/marimo`, albo dowolnym innym
+zainstalowany pakiet `marimo` (czyli tym z `/danaco-nexus/danaco-programs/bin/marimo`, albo dowolnym innym
 środowiskiem, do którego `marimo` zostało dodane jako zależność projektu). Nie zakładaj, że
 „notatnik to zwykły plik .py" oznacza brak zależności w ogóle — oznacza brak **formatu** JSON,
 zależność od samego pakietu `marimo` pozostaje.

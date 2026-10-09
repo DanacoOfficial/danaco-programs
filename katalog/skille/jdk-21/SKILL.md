@@ -36,13 +36,13 @@ podpisywanie, dokumentacja, analiza zależności i diagnostyka działającej JVM
 
 | Element | Ścieżka | Uwaga |
 |---|---|---|
-| JDK 21 (ten skill) | `/danaco/programy/kod/java/jdk-21` (wersja: `kod/java/WERSJA`), polecenia przez nakładki `/danaco/programy/bin/<polecenie>` | pełny JDK Temurin 21.0.12.1+1 — własna kopia narzędzi agenta, widoczna też w piaskownicy `run_program`; JDK usług (`/danaco/uslugi/java`, LanguageTool) to osobna kopia, poza zasięgiem agenta |
+| JDK 21 (ten skill) | `/danaco-nexus/danaco-programs/kod/java/jdk-21` (wersja: `kod/java/WERSJA`), polecenia przez nakładki `/danaco-nexus/danaco-programs/bin/<polecenie>` | pełny JDK Temurin 21.0.12.1+1 — własna kopia narzędzi agenta, widoczna też w piaskownicy `run_program`; JDK usług (`/danaco-nexus/danaco-services/runtimes/java`, LanguageTool) to osobna kopia, poza zasięgiem agenta |
 | Osobna Java systemowa | `/usr/bin/java` | **OpenJDK 25, tylko JRE — BEZ `javac`**, poza PATH agenta |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json` (dział `kod`) i `web.json` (`jwebserver`) | 28 poleceń JDK, wszystkie z nakładką w `/danaco/programy/bin` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json` (dział `kod`) i `web.json` (`jwebserver`) | 28 poleceń JDK, wszystkie z nakładką w `/danaco-nexus/danaco-programs/bin` |
 
 Bare `java`/`javac` w PATH to JUŻ JDK 21 (zweryfikowane: `command -v java` →
-`/danaco/programy/bin/java` – nakładka ustawia `JAVA_HOME` i uruchamia `kod/java/jdk-21/bin/java`). Dla Gradle/Android, gdy skrypt nadpisuje PATH albo woła
-Javę pełną ścieżką, ustaw jawnie `JAVA_HOME=/danaco/programy/kod/java/jdk-21` — pomyłka z
+`/danaco-nexus/danaco-programs/bin/java` – nakładka ustawia `JAVA_HOME` i uruchamia `kod/java/jdk-21/bin/java`). Dla Gradle/Android, gdy skrypt nadpisuje PATH albo woła
+Javę pełną ścieżką, ustaw jawnie `JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21` — pomyłka z
 `/usr/bin/java` (OpenJDK 25, bez `javac`) to źródło trudnych do zdiagnozowania błędów budowania.
 
 **Pełny zestaw w `bin/`** (zweryfikowany): java, javac, jar, jarsigner, javadoc, javap, jshell,
@@ -59,12 +59,12 @@ jhsdb, jconsole, jstatd, jrunscript, jwebserver, keytool, rmiregistry, serialver
 - **`jshell` bez `-J-Djava.util.prefs.userRoot=...` wypisuje ostrzeżenia o preferencjach** i próbuje
   pisać do `~` — podawaj `-J-Djava.util.prefs.userRoot=$TMPDIR/prefs`.
 - **Zrzuty (`jmap`/`jcmd GC.heap_dump`) i wyniki (`jlink`/`jpackage`) do `$TMPDIR`** =
-  `/danaco/cache/konta/admin/tmp` — zrzut sterty potrafi ważyć GB; NIGDY do `~`. Klasy, JAR-y,
+  `/danaco-nexus/danaco-cache/konta/admin/tmp` — zrzut sterty potrafi ważyć GB; NIGDY do `~`. Klasy, JAR-y,
   runtime buduj w podkatalogu `$TMPDIR` albo w katalogu projektu.
-- **Gradle:** `GRADLE_USER_HOME` jest od 02.10.2026 prywatny dla konta (`/danaco/cache/konta/<konto>/gradle`),
-  wspólne zależności czyta tylko do odczytu z `GRADLE_RO_DEP_CACHE=/danaco/cache/gradle/caches`. Nakładka
+- **Gradle:** `GRADLE_USER_HOME` jest od 02.10.2026 prywatny dla konta (`/danaco-nexus/danaco-cache/konta/<konto>/gradle`),
+  wspólne zależności czyta tylko do odczytu z `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches`. Nakładka
   `gradle` ustawia to sama; przed `./gradlew` projektu (bez nakładki) w starej sesji wczytaj
-  `. /etc/profile.d/51-danaco-cache.sh` — inaczej zostaje wspólny `/danaco/cache/gradle` i drugie konto
+  `. /etc/profile.d/51-danaco-cache.sh` — inaczej zostaje wspólny `/danaco-nexus/danaco-cache/gradle` i drugie konto
   dostaje `IOException: Permission denied` na `daemon/<wersja>`.
 
 ## 4. Przegląd narzędzi wg funkcji
@@ -84,8 +84,8 @@ API). **Diagnostyka działającej JVM (Attach API):** `jps` (lista JVM + PID), `
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh;
-export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/jdk/`.
+Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco-nexus/danaco-programs/katalog/sciezki.sh;
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/jdk/`.
 
 ### Przepis 1 — uruchomienie pojedynczego pliku bez kompilacji — ZWERYFIKOWANE
 ```bash
@@ -253,7 +253,7 @@ dostępne API) — bezpieczniejsze niż stare `-source`/`-target`. Zakres `--rel
 jconsole <PID>                # bez DISPLAY nakładka bin/jconsole sama startuje xvfb-run -a
 xvfb-run -a sh -c 'jconsole <PID> & sleep 8; import -window root "$TMPDIR/jconsole.png"; kill $!'
 ```
-`jconsole` to program okienkowy. Polecenie z `/danaco/programy/bin/jconsole` (nakładka) uruchamia go na
+`jconsole` to program okienkowy. Polecenie z `/danaco-nexus/danaco-programs/bin/jconsole` (nakładka) uruchamia go na
 wirtualnym ekranie, gdy nie ma `DISPLAY`, a wprost, gdy ekran jest; argumenty przechodzą bez zmian.
 Okno ma tytuł „Java Monitoring & Management Console” i klasę `sun-tools-jconsole-JConsole` – po klasie
 wykryjesz je przez `xdotool search --class sun-tools-jconsole-JConsole`, a zrzut zrobisz przez `import -window root`.
@@ -264,7 +264,7 @@ insecurely?” (30.09.2026; przyczyna nieustalona), choć sam JMX przez Attach A
 
 ## 6. Łączenie z innymi programami serwera
 
-- **Gradle / Android** — wymagają dokładnie JDK 21; ustaw `JAVA_HOME=/danaco/programy/kod/java/jdk-21`.
+- **Gradle / Android** — wymagają dokładnie JDK 21; ustaw `JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21`.
   To główny powód istnienia tej wersji na serwerze.
 - **`bramka`** — NIE obsługuje Javy (Python/JS/TS/Go/Rust). Testy Java uruchamiaj przez Gradle/Maven
   (`gradlew test`); `bramka` obejmuje ewentualne części projektu w obsługiwanych językach.
@@ -293,7 +293,7 @@ insecurely?” (30.09.2026; przyczyna nieustalona), choć sam JMX przez Attach A
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| Gradle/Android build pada dziwnie | użyto `/usr/bin/java` (OpenJDK 25, JRE) zamiast JDK 21 | `JAVA_HOME=/danaco/programy/kod/java/jdk-21`; sprawdź `java -version` |
+| Gradle/Android build pada dziwnie | użyto `/usr/bin/java` (OpenJDK 25, JRE) zamiast JDK 21 | `JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21`; sprawdź `java -version` |
 | `javac: command not found` przez `/usr/bin` | systemowa Java to JRE bez `javac` | użyj JDK 21 z PATH/pełnej ścieżki |
 | JVM zjada pamięć serwera | brak `-Xmx`, domyślnie ~30 GB | zawsze `-Xmx` (np. `-Xmx512m`) |
 | polskie znaki „zjedzone" po kompilacji | brak `-encoding UTF-8` w `javac` | `javac -encoding UTF-8 ...` |
@@ -307,7 +307,7 @@ insecurely?” (30.09.2026; przyczyna nieustalona), choć sam JMX przez Attach A
 
 ## 9. Checklista
 
-1. Środowisko: `. /etc/profile.d/51-danaco-cache.sh` (dla `GRADLE_USER_HOME` konta i `GRADLE_RO_DEP_CACHE`); `export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /etc/profile.d/51-danaco-cache.sh` (dla `GRADLE_USER_HOME` konta i `GRADLE_RO_DEP_CACHE`); `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. Właściwa Java: `java -version` = Temurin 21 (nie `/usr/bin/java` OpenJDK 25); dla Gradle `JAVA_HOME`.
 3. **`-Xmx` przy KAŻDYM `java`** (domyślnie ~30 GB).
 4. `javac -encoding UTF-8` przy polskich znakach; `-g` gdy potrzebny `jdb`.

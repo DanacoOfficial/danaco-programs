@@ -51,8 +51,8 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| `SvtAv1EncApp` | `/danaco/programy/bin/SvtAv1EncApp` (SVT-AV1 v2.3.0) |
-| FFmpeg z libsvtav1 4.2 | `/danaco/programy/bin/ffmpeg9` → `/danaco/programy/wideo/ffmpeg-9/program/bin/ffmpeg` |
+| `SvtAv1EncApp` | `/danaco-nexus/danaco-programs/bin/SvtAv1EncApp` (SVT-AV1 v2.3.0) |
+| FFmpeg z libsvtav1 4.2 | `/danaco-nexus/danaco-programs/bin/ffmpeg9` → `/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin/ffmpeg` |
 | `ffprobe9` | analiza wyników |
 | VMAF, XPSNR, SSIM, PSNR | filtry `ffmpeg9` (`libvmaf`, `xpsnr`, `ssim`, `psnr`) |
 | `ab-av1` | automatyczny dobór CRF (skill `ab-av1`) |

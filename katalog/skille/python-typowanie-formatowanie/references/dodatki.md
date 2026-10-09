@@ -16,7 +16,7 @@ demon ma jeszcze:
 
 ## Łańcuch jakości kodu w jednym poleceniu `lefthook`
 
-Danaco ma własny wzorcowy plik `lefthook.yml` (`/danaco/programy/zasoby/wzorce/lefthook.yml`, skill
+Danaco ma własny wzorcowy plik `lefthook.yml` (`/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml`, skill
 `lefthook`) do uruchamiania kontroli przy operacjach gita. Cztery narzędzia tej paczki wpinają się w
 taki potok jako dodatkowe kroki obok głównych z skilla `narzedzia`:
 

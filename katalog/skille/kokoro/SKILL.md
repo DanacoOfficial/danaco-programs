@@ -11,7 +11,7 @@ license: Kokoro-82M — Apache-2.0 (wagi i kod); głosy z pakietu modelu — Apa
 Kokoro to mały (82 mln parametrów) model syntezy mowy: tekst → fonemy (biblioteka misaki; dla języków
 innych niż angielski przez espeak-ng) → dźwięk 24 kHz mono. Jest szybki na CPU i brzmi naturalnie po
 angielsku. Na serwerze: **Kokoro 0.9.4** w środowisku `dzwiek/glos`, wagi i 54 głosy w
-`/danaco/programy/modele/lektor/kokoro-82m`, podpięte w pamięci Hugging Face jako `hexgrad/Kokoro-82M` —
+`/danaco-nexus/danaco-programs/modele/lektor/kokoro-82m`, podpięte w pamięci Hugging Face jako `hexgrad/Kokoro-82M` —
 działa bez sieci (`HF_HUB_OFFLINE=1`).
 
 Zmierzone (01.10.2026, CPU, obciążony serwer): zdanie angielskie 4,25 s dźwięku → **3,8 s** całego
@@ -39,10 +39,10 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/kokoro` → skrypt w `/danaco/programy/dzwiek/glos/srodowisko/bin/kokoro` |
-| Python z biblioteką (API) | `/danaco/programy/dzwiek/glos/srodowisko/bin/python` (kokoro, misaki, torch CPU, soundfile, numpy) |
-| Model i głosy | `/danaco/programy/modele/lektor/kokoro-82m/` (`kokoro-v1_0.pth`, `config.json`, `voices/*.pt` — 54 pliki) |
-| Pamięć HF | `hexgrad/Kokoro-82M` w `/danaco/cache/huggingface` wskazuje na pliki powyżej |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/kokoro` → skrypt w `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/kokoro` |
+| Python z biblioteką (API) | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python` (kokoro, misaki, torch CPU, soundfile, numpy) |
+| Model i głosy | `/danaco-nexus/danaco-programs/modele/lektor/kokoro-82m/` (`kokoro-v1_0.pth`, `config.json`, `voices/*.pt` — 54 pliki) |
+| Pamięć HF | `hexgrad/Kokoro-82M` w `/danaco-nexus/danaco-cache/huggingface` wskazuje na pliki powyżej |
 | Fonemizacja nieangielska | espeak-ng (skill `espeak-ng`) |
 
 Środowisko `dzwiek/glos` deklaruje Pythona < 3.13 w metadanych kokoro/misaki, ale działa na 3.13
@@ -52,7 +52,7 @@ Kiedy NIE — i czym:
 
 - Wynik (`-o`) zapisuj w katalogu projektu albo w `$TMPDIR`; nic w `~`.
 - Program nie pobiera niczego z sieci; gdy widzisz próbę pobrania — sprawdź, czy `HF_HUB_OFFLINE=1`
-  i `HF_HOME=/danaco/cache/huggingface` są ustawione (są w `/etc/environment`).
+  i `HF_HOME=/danaco-nexus/danaco-cache/huggingface` są ustawione (są w `/etc/environment`).
 - Komunikaty `torch.nn.utils.weight_norm is deprecated`, `dropout option adds dropout after all but last
   recurrent layer`, `Defaulting repo_id to hexgrad/Kokoro-82M` są nieszkodliwe — filtruj je w dziennikach.
 
@@ -124,7 +124,7 @@ do materiałów premium porównaj z `python-lektor-voxcpm` albo klonem głosu.
 
 `kokoro -m af_heart -t 'Dzień dobry, zapraszamy do naszego studia.'` tworzy plik (3,6 s), ale wymowa jest
 angielska i niezrozumiała dla Polaka. Nie oddawaj takiego wyniku. Polski lektor: `piper -m
-/danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f wynik.wav` (skill `piper`).
+/danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f wynik.wav` (skill `piper`).
 
 ### Przepis 4. API: akapity z pauzami (python środowiska glos)
 
@@ -139,7 +139,7 @@ for r in p(tekst, voice='af_heart', speed=1.0, split_pattern=r'\n+'):
 sf.write('api.wav', np.concatenate(czesci), 24000)
 ```
 
-Uruchomienie: `/danaco/programy/dzwiek/glos/srodowisko/bin/python skrypt.py`. Każdy wynik `r` ma
+Uruchomienie: `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python skrypt.py`. Każdy wynik `r` ma
 `r.graphemes` (tekst fragmentu), `r.phonemes` (fonemy), `r.audio` (tensor float32 24 kHz), `r.tokens`
 (słowa ze znacznikami czasu). Sprawdzone: 2 fragmenty, 7,17 s dźwięku, 1,2 s łącznie z ładowaniem.
 
@@ -330,7 +330,7 @@ zawiera parametry, więc wybór da się odtworzyć bez notatek.
 | Polski tekst niezrozumiały | brak języka polskiego w modelu | `piper` / `python-lektor-*` |
 | Nazwa firmy czytana dziwnie | domyślna fonemizacja | `[Nazwa](/IPA/)` (przepis 7) |
 | Brak pliku wynikowego | nie podano `-o` | `-o plik.wav` |
-| `LocalEntryNotFoundError` | brak dowiązań HF albo inny `HF_HOME` | `HF_HOME=/danaco/cache/huggingface`, `HF_HUB_OFFLINE=1` |
+| `LocalEntryNotFoundError` | brak dowiązań HF albo inny `HF_HOME` | `HF_HOME=/danaco-nexus/danaco-cache/huggingface`, `HF_HUB_OFFLINE=1` |
 | Głos w innym języku brzmi „po angielsku” | `-l` niezgodny z głosem | `-l` zgodny z prefiksem głosu (`ff_` → `f`, `pf_` → `p`, `if_` → `i`) |
 | Za szybko/za wolno | domyślna prędkość | `-s 0.9` … `1.1`; powyżej 1.15 spada zrozumiałość — skróć tekst |
 | Szum „weight_norm is deprecated” w logu | ostrzeżenie torch | ignoruj / filtruj |

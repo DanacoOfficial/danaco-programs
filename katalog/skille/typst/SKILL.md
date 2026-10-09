@@ -26,7 +26,7 @@ pakietów na każdą funkcję.
   i 13). Wygenerowany wzór można wyeksportować do SVG/PNG z przezroczystym tłem dla `manim`
   (przepis 13, powiązanie ze skillem `manim`, przepis 15).
 - **Własne kroje pisma przez `--font-path`** — bezpośrednie użycie krojów z biblioteki Danaco
-  (`/danaco/programy/zasoby/kroje`) bez instalowania ich systemowo (przepis 4).
+  (`/danaco-nexus/danaco-programs/zasoby/kroje`) bez instalowania ich systemowo (przepis 4).
 - **Dwa tryby pakietów `@preview/...`:** offline z lokalnej kopii 58 pakietów przez nakładkę
   `typst-offline` (przepis 15) albo pobieranie z sieci przez zwykły `typst` do trwałego cache
   (przepis 16).
@@ -50,35 +50,35 @@ pakietów na każdą funkcję.
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `typst` → `/danaco/programy/dokumenty/typst/program/typst` (ten katalog jest **wprost w `PATH`**) |
-| Nakładka offline | `typst-offline` → `/danaco/programy/bin/typst-offline` (skrypt `sh`, ustawia `TYPST_PACKAGE_CACHE_PATH` na lokalny bundel pakietów, przepis 15) |
+| Polecenie | `typst` → `/danaco-nexus/danaco-programs/dokumenty/typst/program/typst` (ten katalog jest **wprost w `PATH`**) |
+| Nakładka offline | `typst-offline` → `/danaco-nexus/danaco-programs/bin/typst-offline` (skrypt `sh`, ustawia `TYPST_PACKAGE_CACHE_PATH` na lokalny bundel pakietów, przepis 15) |
 | Wersja | `typst --version` → `typst 0.15.1 (9dfd3a08)` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dokumenty.json`, `"skill": "typst"`, dział `dokumenty` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dokumenty.json`, `"skill": "typst"`, dział `dokumenty` |
 | Wywołanie z rejestru | `typst compile oferta.typ oferta.pdf` |
 | Próba z rejestru | `echo '= Test' \| typst compile - - --format pdf 2>/dev/null \| head -c 4 \| grep -q PDF` → **OK** |
-| Kroje marki Danaco | `/danaco/programy/zasoby/kroje` (Archivo, Bricolage Grotesque, Figtree, Fira Code, IBM Plex Mono, Source Serif 4, Space Grotesk) |
-| Lokalny bundel pakietów | `/danaco/programy/dokumenty/typst-pakiety/pakiety` (58 pakietów, tylko do odczytu) |
-| Cache pakietów z sieci | `~/.cache/typst/packages/preview` (przez dowiązanie `~/.cache` → `/danaco/cache/konta/admin/xdg` — **trwały i zapisywalny**) |
+| Kroje marki Danaco | `/danaco-nexus/danaco-programs/zasoby/kroje` (Archivo, Bricolage Grotesque, Figtree, Fira Code, IBM Plex Mono, Source Serif 4, Space Grotesk) |
+| Lokalny bundel pakietów | `/danaco-nexus/danaco-programs/dokumenty/typst-pakiety/pakiety` (58 pakietów, tylko do odczytu) |
+| Cache pakietów z sieci | `~/.cache/typst/packages/preview` (przez dowiązanie `~/.cache` → `/danaco-nexus/danaco-cache/konta/admin/xdg` — **trwały i zapisywalny**) |
 
-**Korekta względem wcześniejszych notatek:** `typst` NIE ma nakładki w `/danaco/programy/bin`
-(`ls /danaco/programy/bin/typst` → brak pliku). Polecenie jest widoczne, bo jego katalog programu
-`/danaco/programy/dokumenty/typst/program` znajduje się bezpośrednio w `PATH`. Nakładką jest natomiast
-`typst-offline` (przepis 15) — to jedyny plik `typst*` w `/danaco/programy/bin`.
+**Korekta względem wcześniejszych notatek:** `typst` NIE ma nakładki w `/danaco-nexus/danaco-programs/bin`
+(`ls /danaco-nexus/danaco-programs/bin/typst` → brak pliku). Polecenie jest widoczne, bo jego katalog programu
+`/danaco-nexus/danaco-programs/dokumenty/typst/program` znajduje się bezpośrednio w `PATH`. Nakładką jest natomiast
+`typst-offline` (przepis 15) — to jedyny plik `typst*` w `/danaco-nexus/danaco-programs/bin`.
 
 ## 3. Pliki tymczasowe, cache i czcionki
 
 - **Pliki robocze i wyniki prób** — w katalogu projektu albo `$TMPDIR`
-  (`/danaco/cache/konta/admin/tmp`, czyszczony po 2 dniach). Nie zapisuj `.typ`, PDF-ów ani cache do
+  (`/danaco-nexus/danaco-cache/konta/admin/tmp`, czyszczony po 2 dniach). Nie zapisuj `.typ`, PDF-ów ani cache do
   `~` — katalog domowy jest zamknięty do zapisu (patrz instrukcja serwera w `/danaco`).
 - **Czcionki systemowe** — `typst fonts` wykrywa **816 rodzin** przez fontconfig; skanowanie tej
-  listy dokłada ~270–300 ms do każdego wywołania (sekcja 7). Kroje z `/danaco/programy/zasoby/kroje`
+  listy dokłada ~270–300 ms do każdego wywołania (sekcja 7). Kroje z `/danaco-nexus/danaco-programs/zasoby/kroje`
   są już zindeksowane systemowo (liczba rodzin z `--font-path` i bez jest identyczna: 816), ale dla
   przenośności między środowiskami warto podawać `--font-path` jawnie.
 - **Cache pakietów z sieci** — zwykły `typst` odkłada pobrane pakiety `@preview` do
-  `~/.cache/typst`, które przez dowiązanie prowadzi do zapisywalnego `/danaco/cache/konta/admin/xdg`.
+  `~/.cache/typst`, które przez dowiązanie prowadzi do zapisywalnego `/danaco-nexus/danaco-cache/konta/admin/xdg`.
   Cache jest **trwały** (przetrwa między zadaniami) — pierwsze użycie pakietu pobiera go z sieci,
   kolejne kompilacje są offline. To zmienia wcześniejsze założenie o „nietrwałym cache piaskownicy".
-- **Bundel offline** — `typst-offline` kieruje cache na `/danaco/programy/dokumenty/typst-pakiety/pakiety`
+- **Bundel offline** — `typst-offline` kieruje cache na `/danaco-nexus/danaco-programs/dokumenty/typst-pakiety/pakiety`
   (58 pakietów, tylko do odczytu). Działa bez sieci, ale **wyłącznie dla wersji obecnych w bundlu**
   (przepis 15 — pułapka wersji).
 - **Podglądy PNG** — traktuj jak śmieci robocze; kasuj po pokazaniu użytkownikowi. Do trwałego
@@ -127,7 +127,7 @@ pakietów na każdą funkcję.
 
 ## 5. Przepisy (przetestowane na tym serwerze 29.09.2026, `typst 0.15.1`)
 
-Katalog prób użyty do pomiarów: `/danaco/cache/konta/admin/tmp/skille-proby/typst`. Czasy zawierają
+Katalog prób użyty do pomiarów: `/danaco-nexus/danaco-cache/konta/admin/tmp/skille-proby/typst`. Czasy zawierają
 narzut wywołania CLI wraz ze skanowaniem fontów (patrz sekcja 7); „czysty" czas składu jest znacznie
 niższy.
 
@@ -179,10 +179,10 @@ Dla dokumentu wielostronicowego SVG wymaga szablonu numeru strony w nazwie (prze
 Żółć gęślą jaźń. ĄĆĘŁŃÓŚŹŻ.
 ```
 ```
-typst compile font.typ font.pdf --font-path /danaco/programy/zasoby/kroje
+typst compile font.typ font.pdf --font-path /danaco-nexus/danaco-programs/zasoby/kroje
 ```
 Wynik: **531 ms** (rekurencyjne skanowanie katalogu krojów dokłada czas), krój `Archivo` poprawnie
-osadzony. `typst fonts --font-path /danaco/programy/zasoby/kroje | grep -i '^Archivo$'` potwierdza
+osadzony. `typst fonts --font-path /danaco-nexus/danaco-programs/zasoby/kroje | grep -i '^Archivo$'` potwierdza
 nazwę rodziny — **sprawdzaj nazwę tam, nie zgaduj z nazwy pliku** (`Archivo[wdth,wght].ttf` →
 rodzina `"Archivo"`). Dostępne rodziny marki: Archivo, Bricolage Grotesque, Figtree, Fira Code,
 IBM Plex Mono, Source Serif 4, Space Grotesk. Dla polskiego tekstu z klasycznym charakterem serwer
@@ -344,13 +344,13 @@ do odczytu i kończy błędem `Permission denied` (patrz przepis 15, pułapka we
 ```
 typst-offline compile pkg.typ pkg.pdf
 ```
-Wynik: **69 ms** — bez sieci, z lokalnego bundla `/danaco/programy/dokumenty/typst-pakiety/pakiety`
+Wynik: **69 ms** — bez sieci, z lokalnego bundla `/danaco-nexus/danaco-programs/dokumenty/typst-pakiety/pakiety`
 (58 pakietów: `cetz`, `cetz-plot`, `fletcher` — diagramy; `touying` — slajdy; `mitex` — LaTeX;
 `invoice-maker`, `invoice-pro`, `letter-pro`, `brilliant-cv` — szablony; `codly`, `showybox`,
 `glossarium`, `tidy` i inne). **Pułapka wersji:** bundel ma konkretne wersje (np. `cetz` w 0.2.2,
 0.3.4, 0.4.1, 0.5.2; `mitex` tylko 0.2.6); import wersji spoza bundla kończy się `Permission denied`,
 bo katalog jest tylko do odczytu. Sprawdzaj dostępne wersje:
-`ls /danaco/programy/dokumenty/typst-pakiety/pakiety/preview/<pakiet>/`.
+`ls /danaco-nexus/danaco-programs/dokumenty/typst-pakiety/pakiety/preview/<pakiet>/`.
 
 ### Przepis 16. Pakiety `@preview` z sieci (zwykły `typst`, trwały cache)
 
@@ -363,7 +363,7 @@ typst compile sieciowy.typ siec.pdf
 Wynik: pierwsze użycie pobiera pakiet z sieci — w teście `polylux:0.4.0` (6,4 KiB) pobrał się w
 **442 ms** z paskiem postępu, po czym trafił do `~/.cache/typst/packages/preview/polylux/0.4.0`.
 Sieć **działa** (przez pośrednika), a cache jest **trwały** (dowiązanie `~/.cache` →
-`/danaco/cache/konta/admin/xdg`), więc kolejne kompilacje tego samego pakietu są offline. Używaj
+`/danaco-nexus/danaco-cache/konta/admin/xdg`), więc kolejne kompilacje tego samego pakietu są offline. Używaj
 zwykłego `typst`, gdy potrzebujesz wersji albo pakietu spoza bundla offline; `typst-offline` — gdy
 zależy Ci na pewności działania bez sieci i wersja jest w bundlu (przepis 15).
 
@@ -493,10 +493,10 @@ przynosi gotowy układ i style do wypełnienia treścią. Z bundlem offline uży
 ### Przepis 27. Dostęp do plików spoza katalogu (`--root`)
 
 ```
-typst compile projekt/dok.typ dok.pdf --root /danaco/programy/zasoby
+typst compile projekt/dok.typ dok.pdf --root /danaco-nexus/danaco-programs/zasoby
 ```
 `--root` ustawia korzeń dla ścieżek bezwzględnych w dokumencie (`#image("/web/ikony/svgl/figma.svg")` szuka
-wtedy w `/danaco/programy/zasoby/web/ikony/svgl/figma.svg`). Domyślnie typst nie pozwala odczytać pliku spoza
+wtedy w `/danaco-nexus/danaco-programs/zasoby/web/ikony/svgl/figma.svg`). Domyślnie typst nie pozwala odczytać pliku spoza
 katalogu dokumentu (bezpieczeństwo) — `--root` świadomie rozszerza ten obszar na wskazany katalog.
 Używaj, gdy wiele dokumentów dzieli wspólne zasoby marki (logo, fonty, dane) w jednym miejscu, a nie
 chcesz kopiować ich do każdego projektu.
@@ -529,7 +529,7 @@ pokazania użytkownikowi bez otwierania całości).
 - **Regulator prędkości przy masowej generacji:** łącz `--ignore-system-fonts` z jawnym
   `--font-path` tylko na potrzebny katalog krojów. Przy setkach certyfikatów/faktur różnica 30 ms vs
   300 ms na plik przekłada się wprost na czas zadania.
-- **Rekurencyjny `--font-path` też kosztuje** — skanowanie `/danaco/programy/zasoby/kroje` dołożyło
+- **Rekurencyjny `--font-path` też kosztuje** — skanowanie `/danaco-nexus/danaco-programs/zasoby/kroje` dołożyło
   do ~250–530 ms (przepisy 4, 5). Wskazuj możliwie wąski katalog krojów.
 - **Znakowanie PDF (tagged)** dokłada ~19% rozmiaru (przepis 21) i trochę czasu; zostaw je dla
   dokumentów dla ludzi, wyłączaj tylko przy walce o rozmiar.
@@ -559,7 +559,7 @@ pokazania użytkownikowi bez otwierania całości).
 
 - [ ] `#set text(lang: "pl")` ustawione — poprawne dzielenie wyrazów i typografia; diakrytyka
       sprawdzona `pdftotext wynik.pdf -`.
-- [ ] Krój marki jawnie (`--font-path /danaco/programy/zasoby/kroje` + `#set text(font: ...)`),
+- [ ] Krój marki jawnie (`--font-path /danaco-nexus/danaco-programs/zasoby/kroje` + `#set text(font: ...)`),
       nie domyślny systemowy; nazwa rodziny potwierdzona `typst fonts`.
 - [ ] Przy masowej generacji `--ignore-system-fonts` włączone (10× szybciej — przepis 5).
 - [ ] Numeracja stron / nagłówek / stopka dla dokumentów wielostronicowych (przepis 8).
@@ -597,5 +597,5 @@ opłat. Pakiety z Typst Universe (`@preview/...`, w tym te w lokalnym bundlu `ty
 własne licencje deklarowane w metadanych pakietu (`typst.toml`), najczęściej MIT/Apache 2.0 —
 **sprawdź licencję konkretnego pakietu przed użyciem w materiale dla klienta**, zwłaszcza gdy pakiet
 dostarcza zasoby (fonty, grafiki) trafiające bezpośrednio do wynikowego dokumentu. Kroje pisma z
-`/danaco/programy/zasoby/kroje` mają własne licencje (Fontshare i pokrewne) — dla materiałów
+`/danaco-nexus/danaco-programs/zasoby/kroje` mają własne licencje (Fontshare i pokrewne) — dla materiałów
 komercyjnych upewnij się, że licencja kroju dopuszcza osadzenie w PDF i użycie komercyjne.

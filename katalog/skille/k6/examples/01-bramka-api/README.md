@@ -8,7 +8,7 @@ kodem wyjścia dla CI i raportem JUnit.
 
 **Polecenia (sprawdzone 02.10.2026, k6 v2.2.0).**
 ```bash
-K=/danaco/programy/katalog/skille/k6
+K=/danaco-nexus/danaco-programs/katalog/skille/k6
 python3 $K/examples/serwer_pojemnosc.py 19020 & SRV=$!
 $K/scripts/bramka-k6.sh http://127.0.0.1:19020 --wyniki dym                                  # TYP=dym: 5/s × 10 s
 $K/scripts/bramka-k6.sh http://127.0.0.1:19020 --wyniki w1 -e TYP=obciazenie -e RPS=150 -e CZAS=20s -e P95=100

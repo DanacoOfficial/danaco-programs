@@ -5,8 +5,8 @@ description: "Łańcuch narzędzi Rust 1.98.1 na serwerze Danaco (toolchain stab
 
 # Rust 1.98.1 — cargo, rustc, clippy, rustfmt, rust-analyzer, debugery
 
-Toolchain `stable-x86_64-unknown-linux-gnu` zainstalowany przez rustup w `/danaco/programy/kod/rust`.
-Wszystkie polecenia to pośrednicy rustup w `/danaco/programy/kod/rust/cargo/bin` (w PATH), które
+Toolchain `stable-x86_64-unknown-linux-gnu` zainstalowany przez rustup w `/danaco-nexus/danaco-programs/kod/rust`.
+Wszystkie polecenia to pośrednicy rustup w `/danaco-nexus/danaco-programs/kod/rust/cargo/bin` (w PATH), które
 uruchamiają narzędzia z `…/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin`.
 
 ## 1. Do czego służy i kiedy go używać
@@ -44,29 +44,29 @@ uruchamiają narzędzia z `…/rustup/toolchains/stable-x86_64-unknown-linux-gnu
 
 | Element | Wartość |
 |---|---|
-| Polecenia | `/danaco/programy/kod/rust/cargo/bin/{cargo,cargo-clippy,cargo-fmt,cargo-miri,clippy-driver,rls,rust-analyzer,rust-gdb,rust-gdbgui,rust-lldb,rustc,rustdoc,rustfmt,rustup}` |
-| Toolchain | `/danaco/programy/kod/rust/rustup/toolchains/stable-x86_64-unknown-linux-gnu` (`rustup which cargo` pokazuje plik w `…/bin/cargo`) |
-| Zmienne | `RUSTUP_HOME=/danaco/programy/kod/rust/rustup` (łańcuch narzędzi, `root:root`, **tylko do odczytu**); `CARGO_HOME=/danaco/cache/konta/<konto>/cargo` (od 02.10.2026: `pam_env.conf`, `51-danaco-cache.sh` i nakładki `bin/cargo`, `rustc`… przez `bin/.zapis-konta.sh` — wartość z programów jest zastępowana; w piaskownicy Nexusa katalog zadania) |
+| Polecenia | `/danaco-nexus/danaco-programs/kod/rust/cargo/bin/{cargo,cargo-clippy,cargo-fmt,cargo-miri,clippy-driver,rls,rust-analyzer,rust-gdb,rust-gdbgui,rust-lldb,rustc,rustdoc,rustfmt,rustup}` |
+| Toolchain | `/danaco-nexus/danaco-programs/kod/rust/rustup/toolchains/stable-x86_64-unknown-linux-gnu` (`rustup which cargo` pokazuje plik w `…/bin/cargo`) |
+| Zmienne | `RUSTUP_HOME=/danaco-nexus/danaco-programs/kod/rust/rustup` (łańcuch narzędzi, `root:root`, **tylko do odczytu**); `CARGO_HOME=/danaco-nexus/danaco-cache/konta/<konto>/cargo` (od 02.10.2026: `pam_env.conf`, `51-danaco-cache.sh` i nakładki `bin/cargo`, `rustc`… przez `bin/.zapis-konta.sh` — wartość z programów jest zastępowana; w piaskownicy Nexusa katalog zadania) |
 | Pamięć crate'ów | `$CARGO_HOME/registry/cache/index.crates.io-…/` — 412 plików `.crate` (m.in. anyhow 1.0.104, clap 4.6.6, regex 1.13.1, serde 1.0.229, serde_json 1.0.151, itoa, rand 0.8.8, tinyvec, smallvec, fastrand) i ich rozpakowane źródła |
 | Komponenty | `cargo`, `clippy`, `rust-analyzer`, `rust-docs`, `rust-src`, `rust-std`, `rustc`, `rustfmt` (`rustup component list --installed`) |
 | Cele | tylko `x86_64-unknown-linux-gnu` |
 | Dokumentacja lokalna | `rustup doc --path` → `…/share/doc/rust/html/index.html` |
 | Wtyczki cargo | `cargo --list`: m.in. `audit`, `binstall`, `deb`, `deny`, `flamegraph`, `fuzz`, `llvm-cov`, `machete`, `modules`, `mutants`, `nextest`, `packager`, `xwin`, `zigbuild` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json` — 11 wpisów (`skill: rust`); `rls`, `cargo-miri` i `rust-gdbgui` usunięte z rejestru 30.09.2026 (nie działają) |
-| Opis katalogu | `/danaco/programy/kod/rust/README.md` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json` — 11 wpisów (`skill: rust`); `rls`, `cargo-miri` i `rust-gdbgui` usunięte z rejestru 30.09.2026 (nie działają) |
+| Opis katalogu | `/danaco-nexus/danaco-programs/kod/rust/README.md` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
-- **CARGO_HOME jest na koncie** (od 02.10.2026, zasada właściciela: `/danaco/programy` tylko do odczytu):
-  `/danaco/cache/konta/<konto>/cargo` — indeks, pobrane crate'y, `advisory-db`, programy z `cargo install`
+- **CARGO_HOME jest na koncie** (od 02.10.2026, zasada właściciela: `/danaco-nexus/danaco-programs` tylko do odczytu):
+  `/danaco-nexus/danaco-cache/konta/<konto>/cargo` — indeks, pobrane crate'y, `advisory-db`, programy z `cargo install`
   (`$CARGO_HOME/bin`, dopisany na koniec PATH). Ustawia go środowisko kont i nakładki `bin/cargo`, `rustc`,
-  `cargo-*` także wtedy, gdy przyszła stara wartość `/danaco/programy/kod/rust/cargo` z `/etc/environment`.
+  `cargo-*` także wtedy, gdy przyszła stara wartość `/danaco-nexus/danaco-programs/kod/rust/cargo` z `/etc/environment`.
   Pierwszy build na koncie pobiera crate'y z sieci (pamięć w programach nie jest już używana). Błąd
   `failed to open …/kod/rust/cargo/registry/… Permission denied` oznacza wywołanie z pominięciem nakładki
-  i środowiska — ustaw `CARGO_HOME=/danaco/cache/konta/$USER/cargo`.
+  i środowiska — ustaw `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo`.
 - **`target/`** rośnie szybko: projekt z serde, serde_json, regex i clap — 287 MB po buildzie debug i release.
-  Próby rób w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`); w projektach `target/` jest w `.gitignore`.
-  Kilka projektów może dzielić katalog wyników: `CARGO_TARGET_DIR=/danaco/cache/konta/$USER/cargo-target`.
+  Próby rób w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`); w projektach `target/` jest w `.gitignore`.
+  Kilka projektów może dzielić katalog wyników: `CARGO_TARGET_DIR=/danaco-nexus/danaco-cache/konta/$USER/cargo-target`.
   `bramka` sama ustawia `CARGO_TARGET_DIR` na swój katalog pamięci, więc jej przebiegi nie mieszają się z `target/` projektu.
 - `rustup` nie zainstaluje niczego (`RUSTUP_HOME` tylko do odczytu; `rustup component add miri` →
   `component 'miri' … is unavailable for download for channel 'stable'`). Nowy toolchain lub komponent to decyzja
@@ -140,10 +140,10 @@ directory (os error 2)`, kod 1. Sprawdź, czy crate jest w pamięci:
 
 ```bash
 cargo add bytesize && cargo build -j 2
-# error: failed to open `/danaco/programy/kod/rust/cargo/registry/cache/…/bytesize-2.7.0.crate`
+# error: failed to open `/danaco-nexus/danaco-programs/kod/rust/cargo/registry/cache/…/bytesize-2.7.0.crate`
 # Caused by: Permission denied (os error 13)
-mkdir -p /danaco/cache/konta/$USER/cargo
-CARGO_HOME=/danaco/cache/konta/$USER/cargo cargo build -j 2
+mkdir -p /danaco-nexus/danaco-cache/konta/$USER/cargo
+CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo cargo build -j 2
 ```
 
 Wynik: z własnym CARGO_HOME build przeszedł (`Finished … in 0.39s` po pobraniu indeksu i crate'u). Ustaw
@@ -313,7 +313,7 @@ nightly, którego instalacja należy do właściciela serwera.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `failed to open …/cargo/registry/cache/…crate … Permission denied (os error 13)` | CARGO_HOME wskazuje programy (wywołanie bez nakładki i środowiska kont) | `CARGO_HOME=/danaco/cache/konta/$USER/cargo` (sekcja 3) |
+| `failed to open …/cargo/registry/cache/…crate … Permission denied (os error 13)` | CARGO_HOME wskazuje programy (wywołanie bez nakładki i środowiska kont) | `CARGO_HOME=/danaco-nexus/danaco-cache/konta/$USER/cargo` (sekcja 3) |
 | `error[E0670]: async fn is not permitted in Rust 2015` przy `rustc` | domyślna edycja 2015 | `rustc --edition 2024` |
 | `error[E0463]: can't find crate for …` w `rustdoc --test` | samodzielny rustdoc nie zna crate'a | `cargo test --doc` |
 | `cargo test` kończy się kodem 101 | nieudany test (albo błąd kompilacji) | czytaj `panicked at plik:linia` i `left/right` |
@@ -353,12 +353,12 @@ nightly, którego instalacja należy do właściciela serwera.
 ## 11. Licencja
 
 Rust, cargo, rustfmt, clippy, rust-analyzer, rustup — podwójna licencja MIT lub Apache-2.0; teksty licencji
-i praw autorskich leżą w `/danaco/programy/kod/rust/rustup/toolchains/stable-x86_64-unknown-linux-gnu/share/doc/rust/`
+i praw autorskich leżą w `/danaco-nexus/danaco-programs/kod/rust/rustup/toolchains/stable-x86_64-unknown-linux-gnu/share/doc/rust/`
 (`COPYRIGHT.html`, katalog `licenses/`). GDB (GPL-3.0) i LLDB (Apache-2.0 z wyjątkiem LLVM) to pakiety systemowe.
 
 ## Polecenie cargo-nextest
 
-`cargo-nextest` 0.9.146 (`/danaco/programy/bin/cargo-nextest`) to równoległy runner testów Rusta: każdy test w osobnym procesie, czytelniejszy raport i izolacja testów z panikami lub stanem globalnym. Zwykle wywołuje się go jako podpolecenie Cargo (`cargo nextest run`); samodzielna nazwa wymaga słowa `nextest` (`cargo-nextest nextest --version`, próba: „cargo-nextest 0.9.146”).
+`cargo-nextest` 0.9.146 (`/danaco-nexus/danaco-programs/bin/cargo-nextest`) to równoległy runner testów Rusta: każdy test w osobnym procesie, czytelniejszy raport i izolacja testów z panikami lub stanem globalnym. Zwykle wywołuje się go jako podpolecenie Cargo (`cargo nextest run`); samodzielna nazwa wymaga słowa `nextest` (`cargo-nextest nextest --version`, próba: „cargo-nextest 0.9.146”).
 
 | Polecenie | Zastosowanie |
 |---|---|

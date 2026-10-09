@@ -49,8 +49,8 @@ lsar --version     # v1.10.8
 ```
 
 Wszystkie to **pakiety systemowe** w `/usr/bin` (`b3sum`, `unar`, `lsar`), poza drzewem
-`/danaco/programy`; migracja katalogów ich nie dotyczy. `unar` i `lsar` dzielą silnik XADMaster (stąd ta
-sama wersja). Rejestr: `/danaco/programy/katalog/rejestr/devops.json`, dział `devops`; próby `b3sum
+`/danaco-nexus/danaco-programs`; migracja katalogów ich nie dotyczy. `unar` i `lsar` dzielą silnik XADMaster (stąd ta
+sama wersja). Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/devops.json`, dział `devops`; próby `b3sum
 --version`, `unar --version`. Praca headless, CPU (`b3sum` wielowątkowo, `unar` jednowątkowo).
 
 ## 3. Pliki tymczasowe i cache
@@ -60,7 +60,7 @@ sama wersja). Rejestr: `/danaco/programy/katalog/rejestr/devops.json`, dział `d
 - `unar` bez `-o` tworzy podkatalog o nazwie archiwum **w bieżącym katalogu** — uruchamiaj z `$TMPDIR`
   albo podawaj `-o "$TMPDIR/…"`, żeby nie zaśmiecać projektu wypakowaną zawartością.
 - **Duże pliki testowe do pomiaru b3sum usuwaj od razu** — nie zostawiaj setek MB na współdzielonym dysku.
-- Próby, archiwa i wypakowane pliki trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby, archiwa i wypakowane pliki trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - `b3sum` czyta plik strumieniowo, więc nie trzyma go w całości w pamięci — poradzi sobie z plikiem
   większym niż RAM. `unar` rozpakowuje na dysk, więc licz się z miejscem na wypakowaną zawartość (archiwa
   bywają wielokrotnie większe po dekompresji) — sprawdź `df -h "$TMPDIR"` przed rozpakowaniem dużego archiwum.

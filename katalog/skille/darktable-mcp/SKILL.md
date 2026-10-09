@@ -8,8 +8,8 @@ license: "darktable-mcp 0.3.0 — MIT (metadane pakietu); darktable — GPL-3.0.
 
 ## 1. Co działa na tym serwerze (sprawdzone 02.10.2026)
 
-`darktable-mcp` 0.3.0 (`/danaco/programy/bin/darktable-mcp`, środowisko
-`/danaco/programy/grafika/darktable-mcp/srodowisko`) — serwer MCP po stdio (opcjonalnie `--http`),
+`darktable-mcp` 0.3.0 (`/danaco-nexus/danaco-programs/bin/darktable-mcp`, środowisko
+`/danaco-nexus/danaco-programs/grafika/darktable-mcp/srodowisko`) — serwer MCP po stdio (opcjonalnie `--http`),
 54 narzędzia. Darktable na serwerze: **5.6.1** (wydanie oficjalne, AppImage). Test na prawdziwym
 pliku RAW (Canon EOS 550D, CR2 22 MB, 5184×3456, z raw.pixls.us) w izolowanym `HOME`:
 
@@ -125,7 +125,7 @@ Zatrzymanie: `kill` PID procesu `timeout` (z `ps -eo pid,cmd`), nigdy `pkill`.
 apply_preset {"photo_ids": ["3"], "preset_name": "_l10n_darktable|_l10n_camera styles|Canon|EOS...|EOS 60D"}
 ```
 Nazwa musi być dokładna (z `list_styles`; pliki stylów:
-`/danaco/programy/grafika/darktable/program/app/usr/share/darktable/styles/darktable_<Marka>_<Model>.dtstyle`).
+`/danaco-nexus/danaco-programs/grafika/darktable/program/app/usr/share/darktable/styles/darktable_<Marka>_<Model>.dtstyle`).
 Sprawdzone: sidecar urósł z 1,6 KB do 10,2 KB (historia: `basecurve`, `colorbalancergb`, `sigmoid`,
 `filmicrgb`, `exposure`…); po eksporcie nasycenie 43,3% zamiast 34,7%, jasność 70 zamiast 95.
 Decyzja: styl stosuj do całej serii dopiero po akceptacji jednego zdjęcia testowego (eksport +

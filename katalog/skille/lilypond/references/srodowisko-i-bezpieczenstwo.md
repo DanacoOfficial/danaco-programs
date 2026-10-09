@@ -30,11 +30,11 @@ pakiecie Debiana jej nie ma. Pozostałe katalogi pamięci też nie przyjmują za
 `~/.fontconfig` nie powstanie, bo katalog domowy jest zamknięty. Skutek bez naprawy: przy każdym uruchomieniu fontconfig skanuje
 wszystkie czcionki od nowa. W próbie zajęło to 10,3 s i wypisało 449 bloków `Fontconfig error: No writable cache directories`.
 
-Naprawia to nakładka `/danaco/programy/bin/lilypond`. Gdy zmienna `FONTCONFIG_FILE` jest pusta, nakładka tworzy w katalogu
+Naprawia to nakładka `/danaco-nexus/danaco-programs/bin/lilypond`. Gdy zmienna `FONTCONFIG_FILE` jest pusta, nakładka tworzy w katalogu
 zapisu konta plik `lilypond/fonts.conf` z własnym `<cachedir>` (pamięć czcionek w `xdg/fontconfig` konta) i ustawia
 `FONTCONFIG_FILE`. Po zmianie rejestr podaje skład pliku w 0,9 s i brak komunikatów fontconfig. Własny `FONTCONFIG_FILE`
 ustawiony przed poleceniem ma pierwszeństwo. Katalog zapisu konta ustala wspólny skrypt nakładek: zwykle
-`/danaco/cache/konta/KONTO`, a w piaskownicy katalog zadania.
+`/danaco-nexus/danaco-cache/konta/KONTO`, a w piaskownicy katalog zadania.
 
 ## 2. Pliki tymczasowe
 

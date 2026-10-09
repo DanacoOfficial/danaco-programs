@@ -1,3 +1,3 @@
 #!/bin/sh
 # muzea-cc0: dziela CC0 z The Met, Art Institute of Chicago i Smithsonian (ornamenty, grafiki, plakaty) z metadanymi.
-exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/grafika/muzea-cc0/program/muzea.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/grafika/muzea-cc0/program/muzea.py "$@"

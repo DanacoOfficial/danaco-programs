@@ -34,32 +34,32 @@ Porównanie na tym samym module próbnym (sekcja 5): `golangci-lint run --enable
 | Pełne zapytania o graf wywołań | `callgraph` z `x/tools` (nie jest zainstalowany na serwerze) |
 | Pokrycie testami | `go test -cover`, `gotestsum -- -cover` |
 | Martwe pliki/zależności w JS/TS | `knip` |
-| Martwy kod Pythona | `vulture` 2.16 (`/danaco/programy/bin/vulture`), `ruff` (nieużywane importy/zmienne) |
+| Martwy kod Pythona | `vulture` 2.16 (`/danaco-nexus/danaco-programs/bin/vulture`), `ruff` (nieużywane importy/zmienne) |
 
 ## 2. Instalacja i ścieżki na serwerze
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `deadcode` → `/danaco/programy/bin/deadcode` → `/danaco/programy/kod/go/narzedzia/deadcode` |
+| Polecenie | `deadcode` → `/danaco-nexus/danaco-programs/bin/deadcode` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/deadcode` |
 | Wersja | moduł `golang.org/x/tools` **v0.50.0**, zbudowany Go 1.27.0 (`go version -m $(readlink -f $(which deadcode))`); brak flagi `--version` |
 | Wymaga | `go` w `PATH` (lokalnie `go1.26.0`) — ładuje pakiety przez `go list` |
 | Rejestr | `jezyk-go.json`, wpis `"polecenie": "deadcode"`, próba `deadcode --help` |
-| Sąsiedzi | `gotestsum`, `dlv`, `gopls`, `goimports` w `/danaco/programy/kod/go/narzedzia`; `golangci-lint` 2.13.2 osobno |
+| Sąsiedzi | `gotestsum`, `dlv`, `gopls`, `goimports` w `/danaco-nexus/danaco-programs/kod/go/narzedzia`; `golangci-lint` 2.13.2 osobno |
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh` oraz, gdy sesja nie ma zmiennych Go,
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` oraz, gdy sesja nie ma zmiennych Go,
 `. /etc/profile.d/51-danaco-cache.sh`.
 
 ## 3. Pliki tymczasowe i cache
 
 - `deadcode` niczego nie zapisuje (poza opcjonalnymi profilami `-cpuprofile`/`-memprofile`).
-- Korzysta z cache Go: `GOCACHE=/danaco/cache/go-build`, `GOMODCACHE=/danaco/cache/go-mod`.
+- Korzysta z cache Go: `GOCACHE=/danaco-nexus/danaco-cache/go-build`, `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod`.
 - **Wspólny `GOMODCACHE` jest od 01.10.2026 zapisywalny dla grupy `programy-zapis`** (konta `admin`,
   `agent`, `danaco-nexus`) — brakujące moduły `deadcode` pobiera przez `GOPROXY` wprost do niego
   (sprawdzone 02.10.2026 na nowym module `github.com/rs/xid`). Stara instrukcja o prywatnym
   `GOMODCACHE="$TMPDIR/go-mod"` jest potrzebna tylko kontu spoza tej grupy. Moduły Go są zapisywane
   tylko do odczytu — nie kasuj ich ręcznie (`rm` odmówi); prywatną pamięć sprząta
   `GOMODCACHE=… go clean -modcache`.
-- Próbne moduły zakładaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nigdy w `~`. Nie uruchamiaj
+- Próbne moduły zakładaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nigdy w `~`. Nie uruchamiaj
   analizy z flagami zmieniającymi `go.mod` (`-mod=mod`) w cudzych katalogach — skopiuj projekt.
 
 ## 4. Pełny przegląd opcji
@@ -308,13 +308,13 @@ martwa metoda wymagana do spełnienia interfejsu, którego nikt nie woła).
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `deadcode: no main packages` | wzorzec obejmuje tylko biblioteki | podaj `./...` z pakietami `main` lub użyj `unused` |
-| `mkdir /danaco/cache/go-mod/cache/download/…: permission denied` + `packages contain errors` | konto spoza grupy `programy-zapis` (od 01.10.2026 grupa ma zapis) | `id`; awaryjnie `GOMODCACHE="$TMPDIR/go-mod" deadcode ./...` |
+| `mkdir /danaco-nexus/danaco-cache/go-mod/cache/download/…: permission denied` + `packages contain errors` | konto spoza grupy `programy-zapis` (od 01.10.2026 grupa ma zapis) | `id`; awaryjnie `GOMODCACHE="$TMPDIR/go-mod" deadcode ./...` |
 | `rm: nie można usunąć … Brak dostępu` przy sprzątaniu | moduły Go są tylko do odczytu | `GOMODCACHE=… go clean -modcache` |
 | `packages contain errors` z błędami typów | kod się nie kompiluje | najpierw `go build ./...` |
 | `pattern ./...: directory prefix . does not contain main module` | poza modułem Go | `cd` do katalogu z `go.mod` |
 | Brak zgłoszeń, choć funkcja „na pewno” nieużywana | refleksja, `init`, inna konfiguracja, inny `main` | `-whylive`, przepisy 4, 5, 12 |
 | Zgłoszona funkcja, która działa w produkcji | `//go:linkname`, inny GOOS/tag, wołanie z innego repozytorium | nie usuwaj; sprawdź konfiguracje i użytkowników API |
-| Tysiące wpisów z `/danaco/programy/kod/go/go/src/…` | `-filter=` (pusty) | domyślny filtr albo własny wzorzec |
+| Tysiące wpisów z `/danaco-nexus/danaco-programs/kod/go/go/src/…` | `-filter=` (pusty) | domyślny filtr albo własny wzorzec |
 | Plik z tagiem pominięty mimo `-tags` | niejawne ograniczenie w nazwie (`_linux_arm.go`, `_windows.go`, `_test.go`) | `go list -tags … -f '{{.GoFiles}}'`, właściwy `GOOS/GOARCH` |
 | `deadcode: function "faktury.StaryNumer" not found in program` | skrócona nazwa w `-whylive` | pełna ścieżka importu: `danaco.pl/probadc/faktury.StaryNumer` |
 | `function "….(XML).Eksportuj" not found` | zapis metody z nawiasami | `pakiet.XML.Eksportuj` (bez nawiasów i gwiazdki) |

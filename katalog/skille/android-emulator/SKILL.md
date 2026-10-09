@@ -1,6 +1,6 @@
 ---
 name: android-emulator
-description: "android-emulator — Android 15 (API 35, Google APIs x86_64, bez Sklepu Play) strefy środowisk Danaco: jednorazowe urządzenie z czystego wzorca w ok. 12 s, dwa urządzenia na jednym wzorcu, kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek). Profil telefon (1080×2400, 420 dpi) albo tablet (1600×2560, 320 dpi). Instalacja APK i AAB (bundletool), uruchomienie aplikacji, zrzut ekranu, dotyk i przesunięcia, drzewo interfejsu (UIAutomator), logcat z buforem awarii, powłoka urządzenia z uprawnieniami roota (adb root przy każdym starcie sesji), pobranie plików, program z /danaco/programy do urządzenia. Użyj, gdy pada „przetestuj APK bez telefonu”, „zrzut ekranu aplikacji Android”, „sprawdź na tablecie”, „logcat aplikacji”, „test interfejsu Android”. Konta serwera: android-emulator / danaco-srodowisko android; Nexus: narzędzie srodowisko (strefa android). Nie zakładaj własnych AVD ani emulatorów obok strefy."
+description: "android-emulator — Android 15 (API 35, Google APIs x86_64, bez Sklepu Play) strefy środowisk Danaco: jednorazowe urządzenie z czystego wzorca w ok. 12 s, dwa urządzenia na jednym wzorcu, kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek). Profil telefon (1080×2400, 420 dpi) albo tablet (1600×2560, 320 dpi). Instalacja APK i AAB (bundletool), uruchomienie aplikacji, zrzut ekranu, dotyk i przesunięcia, drzewo interfejsu (UIAutomator), logcat z buforem awarii, powłoka urządzenia z uprawnieniami roota (adb root przy każdym starcie sesji), pobranie plików, program z /danaco-nexus/danaco-programs do urządzenia. Użyj, gdy pada „przetestuj APK bez telefonu”, „zrzut ekranu aplikacji Android”, „sprawdź na tablecie”, „logcat aplikacji”, „test interfejsu Android”. Konta serwera: android-emulator / danaco-srodowisko android; Nexus: narzędzie srodowisko (strefa android). Nie zakładaj własnych AVD ani emulatorów obok strefy."
 strefa: android
 system: "Android 15"
 opis_maszyny: "Emulator Android 15 (API 35, Google APIs, bez Sklepu Play) z powłoką roota, telefon albo tablet: instalacja APK/AAB, uruchomienie aplikacji, zrzuty, dotyk, drzewo interfejsu i logcat."
@@ -14,16 +14,16 @@ license: "Android Emulator – Apache-2.0; obraz systemu Google APIs – Android
 
 Emulator działa w **strefie środowisk `android`** usługi `danaco-srodowiska` (konto techniczne,
 kontener z bibliotekami systemu; emulator i obraz systemu podpięte tylko do odczytu z
-`/danaco/programy/kod/android-emulator/program/sdk`). Strefa ma jeden **wzorzec AVD** (płaskie obrazy
+`/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk`). Strefa ma jeden **wzorzec AVD** (płaskie obrazy
 dysków, tylko do odczytu, ok. 1 GB) i dwa **gniazda**: każde urządzenie startuje zimno z wzorca na własnych
 nakładkach qcow2 (kilkadziesiąt MB) i po `stop` znika razem z nimi. Czego nie pobierzesz przed końcem,
 przepada.
 
 - We wzorcu: polski język, strefa Europe/Warsaw, wyłączone animacje (powtarzalne testy UI), ekran nie
   gaśnie, instalacja z adb bez weryfikacji Play Protect.
-- **Dwa SDK.** Urządzenia strefy działają z SDK emulatora `/danaco/programy/kod/android-emulator/program/sdk`
+- **Dwa SDK.** Urządzenia strefy działają z SDK emulatora `/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk`
   (emulator 37.1.11, obraz `android-35;google_apis;x86_64`). APK/AAB budujesz na serwerze z SDK budowy
-  `/danaco/programy/kod/android/sdk` (`ANDROID_HOME`; build-tools, platforma 36, NDK, CMake 3.22.1 —
+  `/danaco-nexus/danaco-programs/kod/android/sdk` (`ANDROID_HOME`; build-tools, platforma 36, NDK, CMake 3.22.1 —
   skill `android-sdk`). Nie mieszaj ich: SDK budowy nie ma emulatora ani obrazów, SDK emulatora nie służy
   do budowy.
 - **Uprawnienia administratora.** Obraz `google_apis` w wersji `userdebug`; usługa wykonuje `adb root`
@@ -44,7 +44,7 @@ przepada.
 | Instalacja i test APK/AAB, zrzuty, logcat, test UI | **android-emulator** (strefa android) |
 | Budowa APK/AAB | na serwerze: `flutter build apk`, `flutter build appbundle`, `./gradlew assembleDebug` |
 | Dekompilacja, podpis, wyrównanie | `apktool`, `jadx`, `apksigner` (skill `dekompilacja-android`, `narzedzia-java-android`) |
-| Przeróbka programu z `/danaco/programy` | tylko w maszynie: `danaco-srodowisko linux przeslij-program …` |
+| Przeróbka programu z `/danaco-nexus/danaco-programs` | tylko w maszynie: `danaco-srodowisko linux przeslij-program …` |
 
 ## 2. Polecenia (konta admin i agent)
 
@@ -64,7 +64,7 @@ przepada.
 | `android-emulator logcat [pakiet] [--linie N] [--filtr 'flutter:V *:S']` | dziennik aplikacji i bufor awarii |
 | `android-emulator shell '<polecenie>'` | powłoka urządzenia, kod wyjścia; np. `am instrument -w pl.firma.app.test/androidx.test.runner.AndroidJUnitRunner` |
 | `android-emulator pobierz /sdcard/Download/plik --do <katalog>` | pliki z `/sdcard/`, `/storage/emulated/0/`, `/data/local/tmp/` |
-| `danaco-srodowisko android przeslij-program <kod/program>` | program z `/danaco/programy` do `/data/local/tmp/programy/<nazwa>` |
+| `danaco-srodowisko android przeslij-program <kod/program>` | program z `/danaco-nexus/danaco-programs` do `/data/local/tmp/programy/<nazwa>` |
 | `danaco-srodowisko android wzorzec-zbuduj` | admin, pusta strefa: nowy wzorzec od zera (ok. 45 s; poprzedni do migawki) |
 | `danaco-srodowisko android sumy-wzorca` | admin: SHA-256 plików wzorca (kontrola czystości) |
 
@@ -103,4 +103,4 @@ android-emulator stop
 - Brak Sklepu Play i logowania kontem Google; usługi Google Play (Mapy, FCM) działają w ograniczonym zakresie.
 - AAB podpisuje bundletool kluczem debug usługi — wynik tylko do testów, nie do publikacji.
 - Wzorzec zależy od emulatora 37.1.11 i obrazu `android-35;google_apis;x86_64` z SDK emulatora
-  (`/danaco/programy/kod/android-emulator/program/sdk`); po ich aktualizacji: `wzorzec-zbuduj`.
+  (`/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk`); po ich aktualizacji: `wzorzec-zbuduj`.

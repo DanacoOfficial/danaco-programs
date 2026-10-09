@@ -18,10 +18,10 @@ funkcja `baza()` zgłasza brak pliku.
 
 | Element | Ścieżka |
 |---|---|
-| program i biblioteka | `/danaco/programy/tresci/warsztat-copy/program/` (`copylib/`) |
-| środowisko | `/danaco/programy/tresci/warsztat-copy/srodowisko` (uv, Python 3.12) |
-| dane (tylko do odczytu) | `/danaco/programy/tresci/warsztat-copy/dane` |
-| nakładka | `/danaco/programy/bin/python-copy` |
+| program i biblioteka | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`copylib/`) |
+| środowisko | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko` (uv, Python 3.12) |
+| dane (tylko do odczytu) | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` |
+| nakładka | `/danaco-nexus/danaco-programs/bin/python-copy` |
 
 Zmienna `WARSZTAT_COPY` wskazuje katalog warsztatu, gdy dane leżą w innym miejscu.
 

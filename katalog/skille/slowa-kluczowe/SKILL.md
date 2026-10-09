@@ -24,8 +24,8 @@ Wynik jest deterministyczny (sprawdzone: dwa przebiegi identyczne) — licz raz 
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/slowa-kluczowe` → `/danaco/programy/tresci/nlp-pl/srodowisko/bin/python …/program/slowa_kluczowe.py` |
-| Model | `MMLW_MODEL=/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large` (offline) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/slowa-kluczowe` → `/danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python …/program/slowa_kluczowe.py` |
+| Model | `MMLW_MODEL=/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large` (offline) |
 | Opcje | `plik` albo `-` (stdin), `-n` (10), `--ngram 1-3`, `--mmr 0.5` (MMR zawsze włączony) |
 | Czas i pamięć | artykuł 147 słów: 10,1 s pierwszy raz, 6,5 s kolejny; szczyt ok. 2,1 GB RAM |
 
@@ -71,8 +71,8 @@ opisowe (nagłówki, sekcje), `1-3` — przegląd mieszany.
 ### Przepis 4. Wsad z przyimkami i łączeniem form (`references/frazy_wsadowo.py`)
 
 ```bash
-MMLW_MODEL=/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large nice -n 19 \
-  /danaco/programy/tresci/nlp-pl/srodowisko/bin/python /danaco/programy/katalog/skille/slowa-kluczowe/references/frazy_wsadowo.py \
+MMLW_MODEL=/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large nice -n 19 \
+  /danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python /danaco-nexus/danaco-programs/katalog/skille/slowa-kluczowe/references/frazy_wsadowo.py \
   teksty/*.txt -n 10 --tsv frazy.tsv
 # modele załadowane w 3,6 s; potem ok. 2,1 s na plik
 # 0.817 rodzaj młynka  0.814 automatyczny ekspres  0.809 ekspres do kawy  0.805 system spieniania mleka

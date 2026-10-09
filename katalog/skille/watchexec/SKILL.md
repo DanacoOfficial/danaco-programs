@@ -44,7 +44,7 @@ watchexec --version
 # watchexec 2.7.3 (72ed5fd6 2026-09-15) +pid1
 ```
 
-Polecenie `watchexec` jest w PATH przez `/danaco/programy/bin/watchexec` (program: `/danaco/programy/kod/narzedzia/watchexec`) —
+Polecenie `watchexec` jest w PATH przez `/danaco-nexus/danaco-programs/bin/watchexec` (program: `/danaco-nexus/danaco-programs/kod/narzedzia/watchexec`) —
 nie trzeba podawać pełnej ścieżki. Program nie ma modeli ani danych zewnętrznych — to pojedynczy
 plik binarny, bez katalogu z zasobami do przenoszenia.
 
@@ -158,7 +158,7 @@ polecenie uruchamiane jest z katalogu głównego repozytorium, a źródła są r
 
 ### 4.8 Uruchomienie polecenia bez powłoki (szybciej, bez globów)
 ```
-watchexec --poll=300ms -n -e txt -- /danaco/programy/bin/fd -e txt --changed-within 5s
+watchexec --poll=300ms -n -e txt -- /danaco-nexus/danaco-programs/bin/fd -e txt --changed-within 5s
 ```
 Flaga `-n` (`--shell=none`) pomija `sh -c`, więc polecenie i argumenty idą wprost do `execvp` — nie
 zadziałają tu potoki (`|`) ani `$VAR`, ale start jest odrobinę szybszy i nie ma niespodzianek z
@@ -233,7 +233,7 @@ watchexec -w wej --postpone --fs-events create,remove --emit-events-to=environme
 ```
 Próba: dopisanie do istniejącego `wej/x.txt` – brak uruchomienia; utworzenie `wej/n.txt` –
 uruchomienie z `WATCHEXEC_CREATED_PATH=n.txt`; usunięcie `n.txt` nakładką `rm` (przenosi do kosza
-`/danaco/kosz`) – osobne uruchomienie bez `CREATED/WRITTEN` (zdarzenie usunięcia/przeniesienia z
+`/danaco-nexus/danaco-trash`) – osobne uruchomienie bez `CREATED/WRITTEN` (zdarzenie usunięcia/przeniesienia z
 katalogu). Rodzaje: `access`, `create`, `remove`, `rename`, `modify`, `metadata`. Typowy przypadek:
 „przetwórz każdy NOWY plik w skrzynce wejściowej” = `--fs-events create,rename`. Sprawdzone, jak
 przychodzą pliki (z `--emit-events-to=file`, debounce 300 ms):

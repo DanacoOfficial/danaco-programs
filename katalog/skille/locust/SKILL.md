@@ -46,15 +46,15 @@ poprawność, locust — zachowanie pod obciążeniem; oba są potrzebne.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `locust` → nakładka `/danaco/programy/bin/locust` → `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/locust` |
+| Polecenie | `locust` → nakładka `/danaco-nexus/danaco-programs/bin/locust` → `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/locust` |
 | Wersja | `locust 2.46.6` (Python 3.13.15) |
 | Środowisko | `python-analiza-kodu` — zawiera też `flask` (przydatny do lokalnych serwerów próbnych), `pyinstrument`, `austin` |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, wpis `"polecenie": "locust"`, wywołanie `locust -f locustfile.py --headless -u 50 -r 10 -t 1m -H http://localhost:8000` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, wpis `"polecenie": "locust"`, wywołanie `locust -f locustfile.py --headless -u 50 -r 10 -t 1m -H http://localhost:8000` |
 | Interfejs WWW | domyślnie port 8089 na **wszystkich** interfejsach (`--web-host` domyślnie `*`) |
 
 ## 3. Pliki tymczasowe, wyniki, bezpieczeństwo
 
-- Raporty (`--csv`, `--html`, `--json-file`) zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` lub
+- Raporty (`--csv`, `--html`, `--json-file`) zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` lub
   katalogu wyników CI, nie do repozytorium. `--csv PREFIKS` tworzy 4 pliki: `PREFIKS_stats.csv`,
   `PREFIKS_stats_history.csv`, `PREFIKS_failures.csv`, `PREFIKS_exceptions.csv`; raport HTML z
   wykresami ma ok. 0,9 MB (sprawdzone: 951 864 B).
@@ -126,7 +126,7 @@ class Klient(HttpUser):
 
 Serwer próbny: `serwer.py` (Flask z `python-analiza-kodu`, port 18089): `GET /api/produkty` (5–20 ms),
 `POST /api/koszyk` (422 przy `ilosc > 5`), `GET /api/wolny` (200 ms). Uruchomienie:
-`/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/python serwer.py &`.
+`/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/python serwer.py &`.
 
 ### Przepis 1. Test bez interfejsu z raportami
 ```bash

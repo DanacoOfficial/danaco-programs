@@ -3,8 +3,8 @@
 # skill-creator waliduj <katalog-skilla>       - quick_validate.py (frontmatter, nazwa, opis)
 # skill-creator pakuj <katalog-skilla> [wyj]   - package_skill.py (plik .skill)
 # skill-creator sciezka                        - katalog programu (SKILL.md z metodą budowy skilli)
-APP=/danaco/programy/agenci/skill-creator/app
-PY=/danaco/programy/kod/python/srodowiska/narzedzia/bin/python3
+APP=/danaco-nexus/danaco-programs/agenci/skill-creator/app
+PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3
 polecenie=${1:-}
 [ $# -gt 0 ] && shift
 case "$polecenie" in

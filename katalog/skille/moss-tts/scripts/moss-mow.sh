@@ -7,8 +7,8 @@
 set -eu
 [ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TEKST=$1; WYNIK=$2; REF=${3:-}
-PY=/danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python
-BAZA=/danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml
+PY=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/srodowisko/bin/python
+BAZA=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml
 KAT=$(dirname "$WYNIK"); mkdir -p "$KAT"
 CFG="$KAT/.moss-cpu.yaml"
 sed -e "s/^n_threads: .*/n_threads: ${MOSS_WATKI:-16}/" -e "s/^max_new_tokens: .*/max_new_tokens: ${MOSS_MAX:-3072}/" "$BAZA" > "$CFG"

@@ -10,7 +10,7 @@
 #                                     "paste tekst" (przez schowek), "key enter", "pause 1"
 #   maszyna-windows ssh 'polecenie'   PowerShell w Windows (katalog C:\praca), --czas S, --pulpit (okno)
 #   maszyna-windows przeslij <katalog>          projekt do C:\praca
-#   maszyna-windows przeslij-program <kod/...>  program z /danaco/programy do C:\praca\programy (przerobki tylko tu)
+#   maszyna-windows przeslij-program <kod/...>  program z /danaco-nexus/danaco-programs do C:\praca\programy (przerobki tylko tu)
 #   maszyna-windows pobierz <sciezka>... --do <katalog>   wyniki z C:\praca
 set -euo pipefail
 op="${1:-stan}"

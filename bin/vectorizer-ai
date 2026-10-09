@@ -1,3 +1,3 @@
 #!/bin/sh
 # vectorizer-ai: klient Vectorizer.AI (raster -> SVG/PDF/EPS/DXF). Dane: VECTORIZER_AI_ID, VECTORIZER_AI_SECRET.
-exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/grafika/vectorizer-ai/program/vectorizer_ai.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/grafika/vectorizer-ai/program/vectorizer_ai.py "$@"

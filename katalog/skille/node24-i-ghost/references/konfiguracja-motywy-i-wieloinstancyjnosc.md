@@ -4,7 +4,7 @@
 
 `node24`/`npm24`/`npx24` (SKILL.md, sekcja 2) to NIE wynik `nvm`/`fnm` (menedżera wersji
 przełączającego jedno globalne polecenie `node`) — to OSOBNE, jawnie nazwane polecenia w
-`/danaco/programy/bin/`, obok zwykłego `node`/`npm`/`npx` wskazującego na Node 26. Praktyczna
+`/danaco-nexus/danaco-programs/bin/`, obok zwykłego `node`/`npm`/`npx` wskazującego na Node 26. Praktyczna
 różnica względem `nvm`: nie trzeba nic "aktywować"/"przełączać" w bieżącej powłoce (`nvm use 24`) —
 obie wersje są dostępne RÓWNOCZEŚNIE pod różnymi nazwami, bez ryzyka, że skrypt odziedziczy złą
 wersję z powłoki nadrzędnej. Dla agenta oznacza to, że wybór wersji jest jawny i widoczny wprost w

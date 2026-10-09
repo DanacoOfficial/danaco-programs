@@ -14,8 +14,8 @@ RFC 5545) albo jedna wizytówka (`.vcf`, vCard, RFC 6350).
 - **vdirsyncer 0.20.0** — synchronizacja dwustronna: vdir ↔ serwer CalDAV/CardDAV (Radicale,
   Nextcloud, Fastmail…) albo vdir ↔ vdir.
 
-Programy: przenośne pakiety Ubuntu w `/danaco/programy/poczta/kalendarze-cli/program` (nakładki w
-`/danaco/programy/bin`), Python systemowy `/usr/bin/python3` + `PYTHONPATH` na `dist-packages` tej
+Programy: przenośne pakiety Ubuntu w `/danaco-nexus/danaco-programs/poczta/kalendarze-cli/program` (nakładki w
+`/danaco-nexus/danaco-programs/bin`), Python systemowy `/usr/bin/python3` + `PYTHONPATH` na `dist-packages` tej
 instalacji (tam też `icalendar` 6.3.1 i `vobject` — używa ich skrypt kontrolny, sekcja 4).
 
 **Kiedy nie:** API Google Calendar / Microsoft Graph bez CalDAV → osobny klient z OAuth; PST z
@@ -115,8 +115,8 @@ kolejne, osobne wywołania (SSH, `run_program`) ich nie dziedziczą.
 ## 4. Kontrola poprawności: `references/sprawdz_vdir.py`
 
 ```bash
-export PYTHONPATH=/danaco/programy/poczta/kalendarze-cli/program/usr/lib/python3/dist-packages
-/usr/bin/python3 /danaco/programy/katalog/skille/kalendarz-i-kontakty-caldav/references/sprawdz_vdir.py vdir-praca vdir-kontakty
+export PYTHONPATH=/danaco-nexus/danaco-programs/poczta/kalendarze-cli/program/usr/lib/python3/dist-packages
+/usr/bin/python3 /danaco-nexus/danaco-programs/katalog/skille/kalendarz-i-kontakty-caldav/references/sprawdz_vdir.py vdir-praca vdir-kontakty
 ```
 Sprawdza reguły z sekcji 2 (pola wymagane, typy i kolejność dat, `TZID` bez `VTIMEZONE`, czas
 pływający, UTF-8, CRLF, folding, powtórzone UID w całym katalogu, E.164, ten sam e-mail w kilku

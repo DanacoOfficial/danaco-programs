@@ -56,7 +56,7 @@ w pliku testu. Każdy test ma zaczynać od świeżego kontekstu (domyślnie tak 
 
 | Komunikat | Przyczyna | Naprawa |
 |---|---|---|
-| `Executable doesn't exist at /danaco/cache/playwright/firefox-…` / `webkit-…` | `PLAYWRIGHT_BROWSERS_PATH` z pam_env wskazuje katalog z samym Chromium | `export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright` (nakładka `playwright` robi to sama; lokalne `node_modules/.bin/playwright` – nie) |
+| `Executable doesn't exist at /danaco-nexus/danaco-cache/playwright/firefox-…` / `webkit-…` | `PLAYWRIGHT_BROWSERS_PATH` z pam_env wskazuje katalog z samym Chromium | `export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright` (nakładka `playwright` robi to sama; lokalne `node_modules/.bin/playwright` – nie) |
 | `Executable doesn't exist … chromium-12xx` (inny numer) | w projekcie inna wersja `@playwright/test` niż 1.63.0 | przypnij `@playwright/test@1.63.0` (`scripts/przygotuj-projekt.sh` robi to sam) |
 | `You have two different versions of @playwright/test` | globalna binarka + lokalny moduł (nawet tej samej wersji) | uruchamiaj `node_modules/.bin/playwright test` |
 | WebKit: `libgstcodecparsers-1.0.so.0: cannot open shared object file` | brak bibliotek systemowych (Ubuntu resolute) | naprawione 01.10.2026: biblioteki w `webkit-2359/minibrowser-wpe/sys/lib`; jeśli wróci (nowa wersja WebKita) – ta sama procedura, opis w `weryfikacja-2026-10-01/kopie-programow/playwright-webkit-sys-lib.opis.txt` |

@@ -9,7 +9,7 @@
 # Kody: 0 brak trafień o wadze >= --blokuj (domyślnie ERROR), 1 są, 3 błąd uruchomienia.
 set -uo pipefail
 KAT="${1:?podaj katalog}"; shift
-R=/danaco/programy/bezpieczenstwo/semgrep/reguly
+R=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly
 TU="$(dirname "$(realpath "$0")")"
 BLOKUJ=ERROR; WLASNE="$TU/reguly-danaco"; BASE=""; SARIF=""; WYN="wyniki/semgrep"; POKAZ=0
 while [ $# -gt 0 ]; do case "$1" in

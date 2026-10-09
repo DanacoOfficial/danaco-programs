@@ -45,7 +45,7 @@ Wejście: plik tekstowy albo standardowe wejście (`-`). Wyjście: wiersz teksto
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/fog-pl` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/fog-pl` |
 | wersja | skrypt wewnętrzny nlp-pl |
 | test działania | `echo 'Test zdania.' \| fog-pl - >/dev/null` |
 | praca | lokalnie, bez sieci, milisekundy |

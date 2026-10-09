@@ -52,16 +52,16 @@ ekosystem NuGet, nie inne języki/zależności systemowe.
 ## `dotnet nuget locals`: gdzie faktycznie leżą pobrane pakiety
 
 ```
-$ dotnet nuget locals all --list        # sprawdzone 01.10.2026 (nakładka /danaco/programy/bin/dotnet)
-http-cache: /danaco/cache/konta/admin/nuget/http-cache
-global-packages: /danaco/cache/konta/admin/nuget/packages
-temp: /danaco/cache/konta/admin/tmp/NuGetScratchadmin
-plugins-cache: /danaco/cache/konta/admin/local/share/NuGet/plugin-cache
-$ du -sh /danaco/cache/konta/admin/nuget/packages
+$ dotnet nuget locals all --list        # sprawdzone 01.10.2026 (nakładka /danaco-nexus/danaco-programs/bin/dotnet)
+http-cache: /danaco-nexus/danaco-cache/konta/admin/nuget/http-cache
+global-packages: /danaco-nexus/danaco-cache/konta/admin/nuget/packages
+temp: /danaco-nexus/danaco-cache/konta/admin/tmp/NuGetScratchadmin
+plugins-cache: /danaco-nexus/danaco-cache/konta/admin/local/share/NuGet/plugin-cache
+$ du -sh /danaco-nexus/danaco-cache/konta/admin/nuget/packages
 2,3G
 ```
 Nakładka `dotnet` ustawia `NUGET_PACKAGES`, `NUGET_HTTP_CACHE_PATH` i `DOTNET_CLI_HOME` na
-`/danaco/cache/konta/<konto>/…` — katalog domowy jest zamknięty do zapisu, więc ścieżki `~/.nuget`
+`/danaco-nexus/danaco-cache/konta/<konto>/…` — katalog domowy jest zamknięty do zapisu, więc ścieżki `~/.nuget`
 z dokumentacji Microsoftu tu nie obowiązują. Konto admin ma tam 2,3 GB (01.10.2026; wcześniejszy pomiar 750 MB dotyczył
 pamięci w katalogu domowym).
 **Wynik potwierdzony testem:** cztery niezależne lokalizacje cache — `global-packages` to katalog,

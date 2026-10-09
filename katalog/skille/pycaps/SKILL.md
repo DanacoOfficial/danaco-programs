@@ -47,17 +47,17 @@ pycaps --help
 pycaps template list
 ```
 
-Polecenie `/danaco/programy/bin/pycaps` to owijka. Kluczowe dla działania w piaskownicy:
+Polecenie `/danaco-nexus/danaco-programs/bin/pycaps` to owijka. Kluczowe dla działania w piaskownicy:
 
 - **Model Whisper**: owijka linkuje `$XDG_CACHE_HOME/pycaps-danaco/whisper` do
-  `/danaco/programy/modele/mowa/openai-whisper`, gdzie na serwerze jest dostępny **tylko model
+  `/danaco-nexus/danaco-programs/modele/mowa/openai-whisper`, gdzie na serwerze jest dostępny **tylko model
   `large-v3-turbo`** (plik `large-v3-turbo.pt`, ok. 1,6 GB). Modele `tiny`/`base`/`medium` NIE są
   pobrane — próba `--whisper-model tiny` skończy się `PermissionError`/`FileNotFoundError` przy
   próbie pobrania (piaskownica blokuje sieć poza pośrednikiem, a pliku i tak nie ma na dysku). **Nie
   podawaj `--whisper-model`** albo podaj wprost `turbo` — owijka i tak wymusza `turbo` w trybie
   `render` bez jawnej transkrypcji.
 - **Playwright/Chromium**: renderowanie stylów CSS napisów dzieje się przez headless Chromium
-  (Playwright). Owijka ustawia `PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright` — nie
+  (Playwright). Owijka ustawia `PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright` — nie
   trzeba nic doinstalowywać, przeglądarka jest już na dysku serwera.
 - **Katalog domowy — nadpisywanie `HOME` jest tu bezpieczne i niepotrzebne (zweryfikowane kontrolnie
   po błędnym wstępnym wniosku).** Cache modelu Whisper idzie do `$XDG_CACHE_HOME` (ustawionego

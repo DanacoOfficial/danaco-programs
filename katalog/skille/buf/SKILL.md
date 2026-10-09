@@ -35,10 +35,10 @@ czym `kontrakt-zrodlo-prawdy` jest dla wewnętrznego API Danaco Console (`shared
 
 | Element | Ścieżka |
 |---|---|
-| `buf` | nakładka `/danaco/programy/bin/buf` (`sh`: `exec /danaco/programy/kod/buf/program/bin/buf "$@"`) |
+| `buf` | nakładka `/danaco-nexus/danaco-programs/bin/buf` (`sh`: `exec /danaco-nexus/danaco-programs/kod/buf/program/bin/buf "$@"`) |
 | Wersja | 1.73.0 (`buf --version`) |
 | `protoc` | w PATH (surowy kompilator); wtyczki `protoc-gen-go` itd. — BRAK |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, dział `kod` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod` |
 | Uzupełnienie | `references/wzorce-produkcyjne.md` |
 
 Praca bez okna, CPU. Sieć potrzebna tylko dla rejestru BSR (`push`/zdalne wtyczki/`dep`) — lint/build/
@@ -49,7 +49,7 @@ breaking/format/convert działają w pełni lokalnie.
 - **Konfiguracja projektu to `buf.yaml`** (wersja v2): `modules` (ścieżki z proto), `lint.use`
   (kategorie reguł), `breaking.use` (kategorie zgodności). `buf.gen.yaml` konfiguruje generowanie.
 - Obrazy (`buf build -o obraz.binpb`), wyniki konwersji i eksporty kieruj do **`$TMPDIR`** =
-  `/danaco/cache/konta/admin/tmp`; NIGDY do `~` (0750) ani `/danaco/programy`. Źródła `.proto` żyją
+  `/danaco-nexus/danaco-cache/konta/admin/tmp`; NIGDY do `~` (0750) ani `/danaco-nexus/danaco-programs`. Źródła `.proto` żyją
   w repozytorium projektu.
 - **`buf breaking --against .git#branch=main`** czyta stan z gita bez tworzenia kopii — nie zaśmieca
   katalogu; do porównania z osobnym katalogiem/obrazem podaj ścieżkę/plik.
@@ -71,7 +71,7 @@ Kategorie reguł (od najłagodniejszej): `MINIMAL` ⊂ `BASIC` ⊂ `STANDARD` (l
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/buf/` z `buf.yaml` v2.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/buf/` z `buf.yaml` v2.
 
 ### Przepis 1 — lint (styl i spójność API) — ZWERYFIKOWANE
 ```bash
@@ -269,7 +269,7 @@ tylko warunek, żeby móc bezpiecznie ewoluować schemat.
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; obrazy/eksporty tam, źródła w repo, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; obrazy/eksporty tam, źródła w repo, nie w `~`.
 2. `buf.yaml` w wersji v2 (`modules`, `lint.use`, `breaking.use`); struktura katalogów = pakiet.
 3. Przed commitem `.proto`: `buf lint` (styl) + `buf format -w` (format).
 4. Zgodność: `buf breaking --against .git#branch=main`; kategoria `breaking.use` wg konsumenta (FILE dla

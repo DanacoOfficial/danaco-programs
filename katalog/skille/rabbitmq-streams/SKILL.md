@@ -71,8 +71,8 @@ Co potrafi:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/rabbitmq-streams` |
-| Program | `/danaco/programy/serwery/rabbitmq/program/sbin/rabbitmq-streams` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/rabbitmq-streams` |
+| Program | `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmq-streams` |
 | Wersja | 4.3.6 (Erlang/OTP 27) |
 | Opis w rejestrze | `danaco-id-0327`, dział `devops` |
 

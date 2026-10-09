@@ -99,7 +99,7 @@ Typowe błędy wyniku modelu i jak je znaleźć:
 ### Kontrola faktów (`references/kontrola_faktow.py`)
 
 ```bash
-python3 /danaco/programy/katalog/skille/narzedzia-jezykowe-pl/references/kontrola_faktow.py zrodlo.txt wynik.txt
+python3 /danaco-nexus/danaco-programs/katalog/skille/narzedzia-jezykowe-pl/references/kontrola_faktow.py zrodlo.txt wynik.txt
 ```
 Porównuje liczby, daty, miesiące (bez względu na ogonki) i nazwy własne (pomija zwroty „Szanowni
 Państwo”, „Pan/Pani”). Kod 0 — zgodne; 1 — tylko dodane elementy do przejrzenia; 2 — zgubione fakty,
@@ -156,5 +156,5 @@ w stylu.
 ## 7. Licencja
 
 aspell — GPL, słownik SJP.PL — GPL/LGPL/MPL (wielolicencyjny), wolne komercyjnie. PLLuM — sprawdź
-kartę modelu w `/danaco/programy/modele/tekst/pllum-12b-chat-2512-gguf` przed redystrybucją wag;
+kartę modelu w `/danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf` przed redystrybucją wag;
 generowanie tekstu na serwerze dla klienta to zwykłe użycie.

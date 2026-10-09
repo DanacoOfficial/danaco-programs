@@ -7,7 +7,7 @@ Serwer ma uruchamiać i zatrzymywać sam lhci.
 
 **Polecenie (sprawdzone 02.10.2026).**
 ```bash
-cp -a /danaco/programy/katalog/skille/lhci/examples/02-serwer-i-budzet $TMPDIR/lh2 && cd $TMPDIR/lh2
+cp -a /danaco-nexus/danaco-programs/katalog/skille/lhci/examples/02-serwer-i-budzet $TMPDIR/lh2 && cd $TMPDIR/lh2
 ./przygotuj.sh                       # obrazy hero-600/800/1200 (jpg+webp)
 env -u DISPLAY lhci autorun          # lighthouserc.json z katalogu bieżącego; 2 URL × 3 przebiegi ≈ 60 s
 ```

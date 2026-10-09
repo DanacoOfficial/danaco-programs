@@ -33,18 +33,18 @@ description: "Menedżer projektów i pakietów Pythona (uv 0.12.13, Astral) — 
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-`/danaco/programy/bin/uv` → `/danaco/programy/kod/python/uv/uv` (obok `uvx`). Zmienne ustawione
+`/danaco-nexus/danaco-programs/bin/uv` → `/danaco-nexus/danaco-programs/kod/python/uv/uv` (obok `uvx`). Zmienne ustawione
 globalnie (sprawdzone 01.10.2026):
 
 | Zmienna | Wartość | Znaczenie |
 |---|---|---|
-| `UV_CACHE_DIR` | `/danaco/cache/uv` | wspólny cache pakietów — **20 GB** (`uv cache size` 01.10.2026) |
-| `UV_PYTHON_INSTALL_DIR` | `/danaco/programy/kod/python/uv/wersje` | interpretery zarządzane przez uv (root, tylko do odczytu) |
-| `UV_TOOL_DIR` | `/danaco/cache/uv-narzedzia` | narzędzia z `uv tool install` |
+| `UV_CACHE_DIR` | `/danaco-nexus/danaco-cache/uv` | wspólny cache pakietów — **20 GB** (`uv cache size` 01.10.2026) |
+| `UV_PYTHON_INSTALL_DIR` | `/danaco-nexus/danaco-programs/kod/python/uv/wersje` | interpretery zarządzane przez uv (root, tylko do odczytu) |
+| `UV_TOOL_DIR` | `/danaco-nexus/danaco-cache/uv-narzedzia` | narzędzia z `uv tool install` |
 
 Interpretery (`uv python list --only-installed`): CPython **3.13.15**, **3.12.14**, **3.10.21**
 (zarządzane) i systemowy **3.14.4**. **`uv python install` nowej wersji nie zadziała** z konta
-nie-root: `Permission denied … /danaco/programy/kod/python/uv/wersje/.tmp…` (sprawdzone 01.10.2026).
+nie-root: `Permission denied … /danaco-nexus/danaco-programs/kod/python/uv/wersje/.tmp…` (sprawdzone 01.10.2026).
 Potrzebna inna wersja → zgłoś właścicielowi serwera; do tego czasu wybieraj z czterech dostępnych.
 
 Sieć: bezpośredni dostęp do PyPI. Projekty zakładaj w katalogu zadania lub `$TMPDIR`, nigdy w `~`.
@@ -187,7 +187,7 @@ Przed przekazaniem koła: `unzip -l dist/*.whl` (czy są wszystkie moduły i nic
 Środowisko domenowe jest samo w sobie venv, więc `--system-site-packages` **nie** widzi jego
 pakietów (sprawdzone: `ModuleNotFoundError: pandas`). Działa nakładka przez plik `.pth`:
 ```bash
-D=/danaco/programy/kod/python/srodowiska/dane/bin/python
+D=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python
 uv venv --python "$D" nakladka
 SP=$("$D" -c 'import site; print(site.getsitepackages()[0])')
 echo "$SP" > nakladka/lib/python3.13/site-packages/zz-srodowisko-dane.pth
@@ -212,7 +212,7 @@ Plik zawiera `pakiet==wersja` z komentarzami `# via …`. Do obrazu produkcyjneg
 uvx cowsay -t "Nexus"
 ```
 Środowisko tymczasowe w cache, projekt nietknięty. Najpierw sprawdź, czy narzędzie nie jest już w
-katalogu programów (`/danaco/programy/katalog/INDEKS.md`) — tam jest wersja przetestowana.
+katalogu programów (`/danaco-nexus/danaco-programs/katalog/INDEKS.md`) — tam jest wersja przetestowana.
 
 ## 6. Typowe błędy: objaw → przyczyna → naprawa
 

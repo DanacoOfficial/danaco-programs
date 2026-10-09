@@ -62,7 +62,7 @@ użyj `python-brand-yml`.
 | Element | Wartość |
 |---|---|
 | polecenie | `dembrandt` |
-| ścieżka | `/danaco/programy/bin/dembrandt` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/dembrandt` |
 | wersja | `dembrandt --version` |
 | silnik | Node.js z Chromium |
 | dziedzina w rejestrze | web |

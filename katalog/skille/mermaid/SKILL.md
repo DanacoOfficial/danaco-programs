@@ -46,7 +46,7 @@ na żywo (PDF, prezentacja, e-mail, strona statyczna bez JS mermaid.js).
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Polecenie: `mmdc` w `/danaco/programy/bin` (PATH).
+- Polecenie: `mmdc` w `/danaco-nexus/danaco-programs/bin` (PATH).
 - Wersja: **11.17.0** (`mmdc --version`).
 - **Ważne technicznie**: `mmdc` uruchamia pod spodem **Puppeteer z przeglądarką Chromium headless**
   (widoczne w śladach błędów jako `puppeteer-core`/`CdpPage` — potwierdzone w testach) — to zdecydowanie
@@ -276,7 +276,7 @@ pokaże, ale `rsvg-convert`, `resvg`, Inkscape, LibreOffice, PowerPoint i więks
 
 ```bash
 echo '{"args":["--no-sandbox"]}' > pcfg.json
-mmdc -q -p pcfg.json -c /danaco/programy/katalog/skille/mermaid/references/motyw-ciemny-marki.json \
+mmdc -q -p pcfg.json -c /danaco-nexus/danaco-programs/katalog/skille/mermaid/references/motyw-ciemny-marki.json \
      -b '#0B0D14' -i f.mmd -o f.svg            # 0 × foreignObject, tekst jako <text>/<tspan>
 ```
 Plik `references/motyw-ciemny-marki.json` (przetestowany): `htmlLabels:false` (globalnie i dla

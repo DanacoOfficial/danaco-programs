@@ -40,7 +40,7 @@ Pięć najczęstszych pułapek z objaśnieniem leży w `SKILL.md`, w rozdziale 7
 Polecenia kontrolne:
 
 ```
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 opentelemetry-instrument --traces_exporter console --metrics_exporter none --logs_exporter none $S/python skrypt-probny.py
 grep -c '"trace_id"' wynik.txt
 grep -o 'unknown_service' wynik.txt | sort -u

@@ -56,7 +56,7 @@ projekt klienta.
 > './ddl_recovery.log' (Errcode: 13 "Permission denied")` (w dzienniku jądra:
 > `apparmor="DENIED" operation="mknod" profile="mariadbd"`), a w `/dev/shm` — brakiem blokad
 > plików (`operation="file_lock"`). Nie obchodź profilu; do decyzji właściciela (wpis w
-> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco/programy`). Do tego czasu:
+> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco-nexus/danaco-programs`). Do tego czasu:
 > klient `mariadb`/`mariadb-dump` działa wobec istniejących serwerów, a do prób SQL bez MariaDB
 > użyj `sqlite3` lub PostgreSQL (skill `postgresql` — `initdb` w katalogu konta działa).
 
@@ -68,8 +68,8 @@ standardowy, oficjalny sposób inicjowania nowego projektu Shopware, nie fork an
 własna, co ułatwia porównanie z dokumentacją oficjalną projektu przy dalszej pracy.
 
 
-Katalog wydania wzorcowego: `/danaco/programy/aplikacje/shopware/program/` — **tylko do odczytu**, `vendor/`
-już obecny (nie potrzeba `composer install`). Brak polecenia w `/danaco/programy/bin` — to
+Katalog wydania wzorcowego: `/danaco-nexus/danaco-programs/aplikacje/shopware/program/` — **tylko do odczytu**, `vendor/`
+już obecny (nie potrzeba `composer install`). Brak polecenia w `/danaco-nexus/danaco-programs/bin` — to
 szablon aplikacji, nie CLI. `bin/console` to zwykły skrypt PHP (nie wymaga specjalnego
 wrappera środowiskowego jak `bin/rails` w skillu `rails` — Composer autoloaduje wszystko z
 `vendor/` bezpośrednio, bez pośredniej warstwy zarządzania gemami/gemami gemów).
@@ -100,7 +100,7 @@ Katalog prób: `~/tmp/skille-proby/shopware/`.
 ### Przepis 1 — kopia wydania (wymagana, oryginał tylko do odczytu)
 
 ```bash
-time cp -a /danaco/programy/aplikacje/shopware/program projekt
+time cp -a /danaco-nexus/danaco-programs/aplikacje/shopware/program projekt
 ```
 **Wynik potwierdzony testem:** czas kopiowania **0,9 s**, rozmiar kopii **350 MB** (spory rozmiar ze względu na
 `vendor/` Symfony+Shopware — koniecznie usuń po zadaniu, dysk serwera bywa mocno zajęty).

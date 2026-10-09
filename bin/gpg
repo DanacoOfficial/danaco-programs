@@ -1,5 +1,5 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # gpg (GnuPG z systemu): katalog kluczy GNUPGHOME w katalogu konta - dom zamkniety do zapisu (29.09.2026),
 # wiec domyslny ~/.gnupg nie powstanie. Ustawiona wczesniej GNUPGHOME ma pierwszenstwo. (2026-10-01)
 if [ -z "${GNUPGHOME:-}" ]; then

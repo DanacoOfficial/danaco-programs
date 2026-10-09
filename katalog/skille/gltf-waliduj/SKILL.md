@@ -35,7 +35,7 @@ Nie używaj go, gdy:
 
 ## Instalacja i ścieżki na serwerze
 
-Polecenie leży w `/danaco/programy/bin/gltf-waliduj` i jest w `PATH` na serwerze danaco-nexus, więc wywołujesz je po nazwie. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Wersja w rejestrze to 2.0.0-dev.3.10. Polecenie nie wymaga kluczy, kont ani dostępu do sieci i nie zapisuje niczego poza plikiem wskazanym opcją `--json`.
+Polecenie leży w `/danaco-nexus/danaco-programs/bin/gltf-waliduj` i jest w `PATH` na serwerze danaco-nexus, więc wywołujesz je po nazwie. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Wersja w rejestrze to 2.0.0-dev.3.10. Polecenie nie wymaga kluczy, kont ani dostępu do sieci i nie zapisuje niczego poza plikiem wskazanym opcją `--json`.
 
 Zanim użyjesz polecenia `gltf-waliduj` po raz pierwszy w sesji, przeczytaj jego opis narzędziem `opis` serwera `danaco-programy`; bez tego uruchomienie jest blokowane przez hook serwera.
 

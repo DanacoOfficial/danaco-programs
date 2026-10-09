@@ -50,20 +50,20 @@ produkuje **od razu gotowy do wdrożenia artefakt** (nie surowe dane wymagające
 
 | Program | Polecenie | Wersja | Uwagi |
 |---|---|---|---|
-| `favicons` | `/danaco/programy/bin/favicons` | **7.3.1** (z rejestru — `--version` **nie działa**, patrz pułapki) | Node.js, pakiet `favicons-cli` |
-| `segno` | `/danaco/programy/bin/segno` | **1.6.6** (`segno --ver`) | własne środowisko Python: `/danaco/programy/grafika/segno/srodowisko/bin/python` |
-| `tvg-svg2png` | `/danaco/programy/bin/tvg-svg2png` | ThorVG **1.1.2** | natywny binarz C++ |
-| `tvg-lottie2gif` | `/danaco/programy/bin/tvg-lottie2gif` | ThorVG **1.1.2** | ten sam pakiet co wyżej |
+| `favicons` | `/danaco-nexus/danaco-programs/bin/favicons` | **7.3.1** (z rejestru — `--version` **nie działa**, patrz pułapki) | Node.js, pakiet `favicons-cli` |
+| `segno` | `/danaco-nexus/danaco-programs/bin/segno` | **1.6.6** (`segno --ver`) | własne środowisko Python: `/danaco-nexus/danaco-programs/grafika/segno/srodowisko/bin/python` |
+| `tvg-svg2png` | `/danaco-nexus/danaco-programs/bin/tvg-svg2png` | ThorVG **1.1.2** | natywny binarz C++ |
+| `tvg-lottie2gif` | `/danaco-nexus/danaco-programs/bin/tvg-lottie2gif` | ThorVG **1.1.2** | ten sam pakiet co wyżej |
 
-`favicons` to skrypt Node uruchamiany bezpośrednio `node`-em serwera (`/danaco/programy/kod/node/
+`favicons` to skrypt Node uruchamiany bezpośrednio `node`-em serwera (`/danaco-nexus/danaco-programs/kod/node/
 bin/node`), bez potrzeby `npm install` przy każdym wywołaniu — pakiet jest już zainstalowany na
 stałe. `segno` ma **własne, dedykowane środowisko Python** (nie domenowe `python-<nazwa>` z reszty
 serwera) — dostęp do biblioteki `segno` z poziomu Pythona (nie tylko z wiersza poleceń) wymaga
-wprost tego interpretera: `/danaco/programy/grafika/segno/srodowisko/bin/python`.
+wprost tego interpretera: `/danaco-nexus/danaco-programs/grafika/segno/srodowisko/bin/python`.
 
 ## 3. Warunki pracy agenta (piaskownica)
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` do odczytu, `/usr`/`/etc` tylko do odczytu,
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` do odczytu, `/usr`/`/etc` tylko do odczytu,
 sieć wyłącznie przez pośrednika 80/443 (żaden z czterech programów jej nie potrzebuje — wszystkie
 pracują wyłącznie na plikach lokalnych). Tylko CPU. Limity `run_program`: 600 s domyślnie, 40
 plików/1,5 GB wyników, 6000 znaków wyjścia.
@@ -106,7 +106,7 @@ GIF-a (niżej = mniejszy plik, gorsza płynność).
 
 Materiał: `znak.svg` (100×100, koło + trójkąt, prosty zastępnik logo bez tekstu), `znak_tekst.svg`
 (200×60, prostokąt + `<text>DANACO</text>`, do testu ograniczenia ThorVG), plik Lottie 37 KB z
-gotowych zasobów demo (`/danaco/programy/zasoby/motion/lottie/lottie-web-demo/data-2.json`).
+gotowych zasobów demo (`/danaco-nexus/danaco-programs/zasoby/motion/lottie/lottie-web-demo/data-2.json`).
 
 **1. Pełny komplet ikon strony i PWA z jednego SVG**
 ```
@@ -157,7 +157,7 @@ zasłonięcie środka małym logo może uczynić kod nieczytelnym dla skanera.
 
 **6. Kod QR z poziomu Pythona (pełna kontrola programowa)**
 ```python
-# /danaco/programy/grafika/segno/srodowisko/bin/python
+# /danaco-nexus/danaco-programs/grafika/segno/srodowisko/bin/python
 import segno
 qr = segno.make('DANACO-2026', error='h')
 qr.save('qr_api.png', scale=8, dark='#1a2b6d', light='white')
@@ -264,10 +264,10 @@ w kolorze marki na całym kwadracie, a cała treść (litera, znak) w **strefie 
 ```bash
 rsvg-convert -w 300 litera.svg -o litera-300.png        # sam znak, bez tła, ok. 60% boku
 magick -size 512x512 xc:'#4B3BFF' litera-300.png -gravity center -composite maskable-512.png
-python-druk  /danaco/programy/katalog/skille/ikony-qr-web/references/strefa_maskable.py maskable-512.png
+python-druk  /danaco-nexus/danaco-programs/katalog/skille/ikony-qr-web/references/strefa_maskable.py maskable-512.png
 # maskable-512.png: najdalszy piksel treści 129 px od środka, strefa 205 px -> OK
 ```
-(skrypt wymaga Pillow — polecenie `python-druk` z `/danaco/programy/bin` je ma).
+(skrypt wymaga Pillow — polecenie `python-druk` z `/danaco-nexus/danaco-programs/bin` je ma).
 Ten sam test na `android-chrome-512x512.png` z `favicons` (przezroczyste rogi, znak na całą powierzchnię)
 daje `320 px … WYCHODZI POZA STREFE` — dlatego nie wolno go po prostu oznaczyć jako maskable.
 Wpis w manifeście: `{"src": "/ikony/maskable-512.png", "sizes": "512x512", "type": "image/png",

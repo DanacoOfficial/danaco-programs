@@ -54,20 +54,20 @@ Trzy narzędzia dzielą się na dwie rodziny pomiaru jakości obrazu:
 
 | Program | Polecenie | Wersja | Skąd bierze dane |
 |---|---|---|---|
-| `butteraugli` | `/danaco/programy/bin/butteraugli` | libjxl 0.12.0 | dwa pliki obrazu jako argumenty |
-| `ssimulacra2` | `/danaco/programy/bin/ssimulacra2` | libjxl 0.12.0 | dwa pliki obrazu jako argumenty |
-| `ocena-estetyki` | `/danaco/programy/bin/ocena-estetyki` | Aesthetic Predictor **v2.5 (2024.12.18.1)** + LAION aesthetic na CLIP ViT-L/14 | wagi z dysku: `/danaco/programy/modele/ocena/siglip-so400m-patch14-384`, `.../aesthetic-predictor-v2-5`, `.../clip-vit-l-14`, `.../laion-aesthetic` |
+| `butteraugli` | `/danaco-nexus/danaco-programs/bin/butteraugli` | libjxl 0.12.0 | dwa pliki obrazu jako argumenty |
+| `ssimulacra2` | `/danaco-nexus/danaco-programs/bin/ssimulacra2` | libjxl 0.12.0 | dwa pliki obrazu jako argumenty |
+| `ocena-estetyki` | `/danaco-nexus/danaco-programs/bin/ocena-estetyki` | Aesthetic Predictor **v2.5 (2024.12.18.1)** + LAION aesthetic na CLIP ViT-L/14 | wagi z dysku: `/danaco-nexus/danaco-programs/modele/ocena/siglip-so400m-patch14-384`, `.../aesthetic-predictor-v2-5`, `.../clip-vit-l-14`, `.../laion-aesthetic` |
 
 `butteraugli` i `ssimulacra2` to lekkie binaria C++ bez modeli — działają natychmiast. `ocena-estetyki`
-to skrypt Pythona (`/danaco/programy/obraz/estetyka/program/ocena_estetyki.py`) uruchamiany własnym,
-dedykowanym środowiskiem (`/danaco/programy/obraz/estetyka/srodowisko/bin/python`, **nie** to samo co
-domenowe środowisko `python (ocena)` z `/danaco/programy/obraz/ocena/srodowisko` — to osobny, mniejszy
+to skrypt Pythona (`/danaco-nexus/danaco-programs/obraz/estetyka/program/ocena_estetyki.py`) uruchamiany własnym,
+dedykowanym środowiskiem (`/danaco-nexus/danaco-programs/obraz/estetyka/srodowisko/bin/python`, **nie** to samo co
+domenowe środowisko `python (ocena)` z `/danaco-nexus/danaco-programs/obraz/ocena/srodowisko` — to osobny, mniejszy
 wirtualny środowisko przygotowany specjalnie pod ten jeden skrypt) — ładuje sieci SigLIP/CLIP z dysku
 (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` ustawione już w samym poleceniu, zero sieci).
 
 ## 3. Warunki pracy agenta (piaskownica)
 
-Katalog roboczy zadania do zapisu, `/danaco/programy` z modelami do odczytu, `/usr`/`/etc` tylko do
+Katalog roboczy zadania do zapisu, `/danaco-nexus/danaco-programs` z modelami do odczytu, `/usr`/`/etc` tylko do
 odczytu, sieć wyłącznie przez pośrednika na 80/443 (tu niepotrzebna — wszystkie trzy programy
 pracują lokalnie na dostarczonych plikach). Tylko CPU. Limity `run_program`: 600 s domyślnie (do
 3600 s), 40 plików/1,5 GB wyników, 6000 znaków z wyjścia programu.
@@ -79,7 +79,7 @@ głęboki ładowany do pamięci przy każdym uruchomieniu procesu: w teście na 
 całe wywołanie (`--model oba`, czyli ładowanie **obu** sieci: SigLIP + CLIP) trwało **78 s**, z czego
 zdecydowana większość to jednorazowy koszt wczytania wag, nie samo liczenie oceny. **Traktuj
 `ocena-estetyki` jak proces ciężki**: na współdzielonym serwerze uruchamiaj przez `flock
-/danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ocena-estetyki ...`
+/danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ocena-estetyki ...`
 (dokładnie tak przetestowano w tym skillu) i **zawsze oceniaj obrazy w jednej partii** (`ocena-estetyki
 --model v25 katalog/` z wieloma plikami naraz), nie w osobnym wywołaniu na każdy plik — koszt
 ładowania modelu ponosisz raz na proces, więc jedno wywołanie na 50 obrazów jest nieporównanie
@@ -205,7 +205,7 @@ zbiorczej liczby, do szybkiego wskazania, czy problem jest rozproszony czy skupi
 
 **7. Ocena estetyki pojedynczych obrazów obydwoma modelami naraz**
 ```
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
   ocena-estetyki --model oba --json zdjecie.png logo.png
 ```
 Wynik próby (78 s łącznie na dwa obrazy, głównie ładowanie modeli):
@@ -225,7 +225,7 @@ ich najniższy wynik jako próg odrzucenia).
 
 **8. Wsadowa ocena całego katalogu wariantów do wyboru najlepszego**
 ```
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 \
   ocena-estetyki --model v25 --json katalog_ocena/ > oceny.json
 python3 -c "import json;d=json.load(open('oceny.json'));print('NAJLEPSZY:',max(d,key=lambda x:x['v25']))"
 ```
@@ -350,7 +350,7 @@ formatem wejścia (np. różne przestrzenie barw mimo identycznych pikseli), nie
   licencja co `cjxl`/`cjpegli` (skill `kompresja-obrazow`), wolne użycie komercyjne bez ograniczeń.
 - **Wagi modeli `ocena-estetyki`**: SigLIP (Google) i LAION aesthetic — licencja **Apache License
   2.0** (potwierdzone plikami `LICENSE`/metadanymi w katalogach wag na dysku:
-  `/danaco/programy/modele/ocena/laion-aesthetic/LICENSE`,
+  `/danaco-nexus/danaco-programs/modele/ocena/laion-aesthetic/LICENSE`,
   `.../siglip-so400m-patch14-384/README.md`). Głowica Aesthetic Predictor V2.5 (projekt
   `discus0434/aesthetic-predictor-v2-5`) publikowana jest na licencji MIT. Wszystkie trzy komponenty
   mają licencje permisywne — **niekomercyjnych ograniczeń brak**, ale warto to zaznaczyć w

@@ -17,7 +17,7 @@ uwierzytelniania, albo gdy `initdb` odmawia pracy. Uruchamianie klastra próbneg
 ## Wywołanie wzorcowe dla klastra projektu
 
 ```bash
-initdb -D /danaco/projekty/sklep/pg/dane --locale-provider=icu --icu-locale=pl-PL -E UTF8 -U admin \
+initdb -D /danaco-nexus/danaco-projects/sklep/pg/dane --locale-provider=icu --icu-locale=pl-PL -E UTF8 -U admin \
   --auth-local=peer --auth-host=scram-sha-256
 ```
 
@@ -71,7 +71,7 @@ klastra sprawdź, że w pliku jest metoda `scram-sha-256`.
 1. Katalog `-D` musi być pusty lub nie istnieć. Niepusty katalog kończy się odmową z komunikatem, że katalog
    istnieje, ale nie jest pusty.
 2. Katalog musi należeć do konta, które uruchomi serwer. Nie zakładaj klastra przez `sudo` jako root.
-3. Klaster projektu trzymaj w katalogu projektu (na przykład `/danaco/projekty/sklep/pg/dane`), a klaster próbny
+3. Klaster projektu trzymaj w katalogu projektu (na przykład `/danaco-nexus/danaco-projects/sklep/pg/dane`), a klaster próbny
    w `$TMPDIR` lub w katalogu sesji. Nie zakładaj klastrów na dysku systemowym ani w katalogu domowym.
 4. Po założeniu zapisz w `README.md` katalogu: cel, port, katalog gniazda, konto superużytkownika.
 

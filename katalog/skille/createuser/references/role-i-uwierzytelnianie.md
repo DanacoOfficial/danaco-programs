@@ -33,7 +33,7 @@ Domyślnie rola nie jest superużytkownikiem.
 | `-g ROLA` | nowa rola zostaje członkiem wskazanej roli |
 | `--version` | wersja programu |
 
-Wywołanie z rejestru: `createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app`.
+Wywołanie z rejestru: `createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --login -P sklep_app`.
 
 ## Hasło
 

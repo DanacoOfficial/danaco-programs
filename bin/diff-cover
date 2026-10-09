@@ -1,3 +1,3 @@
 #!/bin/sh
 # diff-cover: pokrycie testami tylko zmienionych wierszy wzgledem galezi.
-exec /danaco/programy/kod/python-jakosc/srodowisko/bin/diff-cover "$@"
+exec /danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/bin/diff-cover "$@"

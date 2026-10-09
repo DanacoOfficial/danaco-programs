@@ -18,7 +18,7 @@ license: diffenator2, nanoemoji, pyftfeatfreeze — Apache License 2.0. birdfont
 | `rozpoznaj-kroj` | klasyfikator 49 krojów z obrazu | **niski** — w próbach 0/4 trafień dla kroju z listy |
 
 Polecenia `diffenator2`, `nanoemoji`, `pyftfeatfreeze` dzielą środowisko
-`/danaco/programy/grafika/kroje-python/srodowisko/`; `birdfont-*`, `ttfautohint` — pakiety systemowe.
+`/danaco-nexus/danaco-programs/grafika/kroje-python/srodowisko/`; `birdfont-*`, `ttfautohint` — pakiety systemowe.
 Wszystko offline, CPU. Pełny cykl budowy kroju: skill `fontc`; ocena i licencje krojów: skill
 `narzedzia-krojow` (najpierw sprawdź, czy licencja pozwala modyfikować krój — FFL Fontshare nie pozwala).
 
@@ -148,7 +148,7 @@ IBM Plex Serif (spoza listy) → kroje bezszeryfowe i mono. **Nie podawaj wyniku
 identyfikacji.** Lepsza procedura:
 1. Opisz cechy: szeryfy (tak/nie, kształt), kontrast kresek, oczko „a” i „g” (jedno/dwupiętrowe),
    zakończenia „t”, „y”, ogon „Q”, „R”, proporcje (wąski/szeroki), wysokość x.
-2. Wybierz 5–10 kandydatów z `/danaco/programy/zasoby/kroje/` (74 pliki) i katalogów Google Fonts.
+2. Wybierz 5–10 kandydatów z `/danaco-nexus/danaco-programs/zasoby/kroje/` (74 pliki) i katalogów Google Fonts.
 3. Wyrenderuj ten sam napis każdym kandydatem: `hb-view kandydat.ttf "Napis z szyldu" -O png -o k_N.png`
    i porównaj wzrokowo z oryginałem (zestaw `magick montage`).
 4. `rozpoznaj-kroj` może dorzucić kandydatów, ale nie rozstrzyga.

@@ -43,12 +43,12 @@ więc się nie pojawia. To jest właściwe zastosowanie: przegląd zmiany logiki
 
 ```
 difft --version        # Difftastic 0.70.0 (rev 8033439, 2026-08-07)
-command -v difft         # /danaco/programy/bin/difft
+command -v difft         # /danaco-nexus/danaco-programs/bin/difft
 ```
 
-`/danaco/programy/bin/difft` to **dowiązanie** do `/danaco/programy/kod/narzedzia/difft` — pojedynczy
+`/danaco-nexus/danaco-programs/bin/difft` to **dowiązanie** do `/danaco-nexus/danaco-programs/kod/narzedzia/difft` — pojedynczy
 plik binarny Rust, bez modeli ani danych zewnętrznych. Jest na PATH przez `sciezki.sh`, więc wołaj po
-prostu `difft`. Rejestr: `/danaco/programy/katalog/rejestr/kod.json`, dział `kod`, status „dziala",
+prostu `difft`. Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod`, status „dziala",
 próba `difft --version`. Praca bez okna, wyłącznie CPU.
 
 ## 3. Pliki tymczasowe i cache
@@ -57,7 +57,7 @@ próba `difft --version`. Praca bez okna, wyłącznie CPU.
   które podsuwa mu git przez `GIT_EXTERNAL_DIFF`) i pisze na standardowe wyjście. Nic sam nie zapisuje.
 - Przy `GIT_EXTERNAL_DIFF=difft` to **git** tworzy tymczasowe kopie wersji porównywanych plików i
   podaje difftowi ich ścieżki jako argumenty; difft ich nie utrzymuje.
-- Raporty i pliki próbne trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Raporty i pliki próbne trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
   Zapis raportu do pliku wymaga `--color never` (usuwa kody ANSI) i jawnego `--width` (sekcja 5).
 
 ## 4. Przegląd opcji

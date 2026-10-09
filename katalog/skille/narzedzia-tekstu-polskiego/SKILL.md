@@ -25,11 +25,11 @@ dziel-wyrazy --help
 tezaurus --help
 ```
 
-`dziel-wyrazy`: `/danaco/programy/bin/dziel-wyrazy` → `node /danaco/programy/web/biblioteki-dodatki/
+`dziel-wyrazy`: `/danaco-nexus/danaco-programs/bin/dziel-wyrazy` → `node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/
 program/dziel-wyrazy.mjs` (ten sam katalog instalacyjny co `anim-klatki`/`tone-render`/
 `excalidraw-eksport` opisane w skillu `biblioteki-dodatki-web` — ale, w odróżnieniu od nich, bez
 uruchamiania headless Chromium: czysta transformacja tekstu w Node, zauważalnie szybszy start). `tezaurus`:
-`/danaco/programy/bin/tezaurus` → Python 3.12, dane z pliku systemowego `/usr/share/mythes/
+`/danaco-nexus/danaco-programs/bin/tezaurus` → Python 3.12, dane z pliku systemowego `/usr/share/mythes/
 th_pl_PL_v2.dat` (+ `.idx`, pakiet Debian `mythes-pl`). Oba w pełni bezokienne, wyłącznie CPU, **bez
 sieci** — działają identycznie w piaskownicy agenta jak poza nią, bez żadnych ograniczeń związanych z
 pośrednikiem sieciowym. Operacje na akapitach/pojedynczych słowach — pojedyncze milisekundy.

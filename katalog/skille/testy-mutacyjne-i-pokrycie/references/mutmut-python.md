@@ -1,7 +1,7 @@
 # mutmut 3.8 (Python) na Nexusie
 
-Sprawdzone 01.10.2026: `mutmut` 3.8.0 w `/danaco/programy/kod/python-jakosc/srodowisko` (tam też
-pytest 9.1.1, pytest-cov 7.1.0, coverage 7.16, hypothesis 6.168); nakładka `/danaco/programy/bin/mutmut`.
+Sprawdzone 01.10.2026: `mutmut` 3.8.0 w `/danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko` (tam też
+pytest 9.1.1, pytest-cov 7.1.0, coverage 7.16, hypothesis 6.168); nakładka `/danaco-nexus/danaco-programs/bin/mutmut`.
 
 ## 1. Konfiguracja
 
@@ -51,7 +51,7 @@ pliki: `do_not_mutate`.
 ## 5. Pokrycie Pythona (przed mutacjami)
 
 ```bash
-P=/danaco/programy/kod/python-jakosc/srodowisko/bin
+P=/danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/bin
 $P/pytest -q --cov=src/walidacja --cov-branch --cov-report=term-missing --cov-fail-under=85
 ```
 `--cov-branch` obowiązkowo (gałęzie, nie tylko linie); kolumna `Missing` to numery linii (np. `22, 30`).

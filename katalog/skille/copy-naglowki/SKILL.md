@@ -77,8 +77,8 @@ Ranking to filtr, który oszczędza ślepe uliczki; decyzja i test należą do c
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/copy-naglowki` |
-| Program | `/danaco/programy/tresci/warsztat-copy/program/naglowki.py` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/copy-naglowki` |
+| Program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/naglowki.py` |
 | Wersja | 1.0 (warsztat-copy 2026-10-01) |
 | Opis w rejestrze | `danaco-id-0382`, dział `dokumenty` |
 

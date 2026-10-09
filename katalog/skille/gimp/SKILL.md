@@ -40,13 +40,13 @@ których nie wyrażą `magick`/`vips`, i przy przetwarzaniu wielu plików w jedn
 
 | Element | Wartość |
 |---|---|
-| Polecenie z rejestru | `gimp` → `/danaco/programy/bin/gimp` → `/usr/bin/gimp` → `/usr/bin/gimp-3.2` (pakiet Ubuntu `gimp 3.2.2-1ubuntu0.26.04.1`) |
+| Polecenie z rejestru | `gimp` → `/danaco-nexus/danaco-programs/bin/gimp` → `/usr/bin/gimp` → `/usr/bin/gimp-3.2` (pakiet Ubuntu `gimp 3.2.2-1ubuntu0.26.04.1`) |
 | Wariant bez GTK | `gimp-console` (`/usr/bin/gimp-console-3.2`, w PATH przez `/usr/bin`) — batch działa identycznie, start porównywalny (sekcja 7) |
 | Wersja | `gimp --version` → `Edytor obrazów GIMP w wersji 3.2.2` (komunikaty w locale pl_PL) |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json`, wpis `gimp` (dział `grafika`, `status: dziala`); `kiedy_NIE_uzywac`: proste skalowanie — magick/vips |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, wpis `gimp` (dział `grafika`, `status: dziala`); `kiedy_NIE_uzywac`: proste skalowanie — magick/vips |
 | Interpretery batch | tylko `plug-in-script-fu-eval` (Script-Fu). Wtyczki Pythona nie ładują się: `ModuleNotFoundError: No module named 'gi'` |
 | Profil użytkownika | `~/.config/GIMP/3.2` (gimprc, pluginrc, scripts/, plug-ins/, tmp/) — nadpisywany przy każdym starcie; zmienna `GIMP3_DIRECTORY` wskazuje inny katalog |
-| Czcionki | systemowe fontconfig (np. `DejaVu Sans Bold` z `/usr/share/fonts/truetype/dejavu`) i `/danaco/programy/zasoby/kroje` — dostępne tylko bez `-f` |
+| Czcionki | systemowe fontconfig (np. `DejaVu Sans Bold` z `/usr/share/fonts/truetype/dejavu`) i `/danaco-nexus/danaco-programs/zasoby/kroje` — dostępne tylko bez `-f` |
 | Ekran | tryb okienkowy wymaga ekranu `:99` i odczytu `/etc/danaco/ekran/ekran.xauth`; sesje agentów nie mają grupy `ekran` (`id -Gn` → `admin`), więc okna nie używaj — wszystko wsadowo |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
@@ -58,11 +58,11 @@ których nie wyrażą `magick`/`vips`, i przy przetwarzaniu wielu plików w jedn
   normalnie; domyślny profil nie został dotknięty.
 - `gimp-console --dump-gimprc` pokazuje: `temp-path "${gimp_temp_dir}"`, `swap-path "${gimp_cache_dir}"`,
   `tile-cache-size 65746014k` (połowa RAM), `num-processors 32`. Przy obrazach z testów (do 6000×4000)
-  GIMP nie założył katalogu w `$XDG_CACHE_HOME` (`/danaco/cache/konta/$USER/xdg`) — swap nie był
+  GIMP nie założył katalogu w `$XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/konta/$USER/xdg`) — swap nie był
   potrzebny.
 - Własne skrypty `.scm` trzymaj w projekcie albo w `$TMPDIR` i ładuj pełną ścieżką przez `(load "…")`
   (przepis 4); nie kopiuj ich do `~/.config/GIMP/3.2/scripts`.
-- Wyniki prób w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nigdy w `~` ani w `/usr`.
+- Wyniki prób w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nigdy w `~` ani w `/usr`.
 
 ## 4. Przegląd opcji i podkomend
 

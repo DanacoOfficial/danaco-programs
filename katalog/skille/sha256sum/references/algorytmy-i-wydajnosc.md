@@ -54,7 +54,7 @@ wydań nadal służy `sha256sum`.
 ## 5. Implementacje na serwerze
 
 `sha256sum` na serwerze to uutils coreutils 0.10 (Rust). Obok są wersje GNU z przedrostkiem `gnu`
-(jeśli występują dla tego polecenia; sprawdź w katalogu `/danaco/programy/bin`), przydatne, gdy zachowanie
+(jeśli występują dla tego polecenia; sprawdź w katalogu `/danaco-nexus/danaco-programs/bin`), przydatne, gdy zachowanie
 uutils różni się od dokumentacji GNU albo skrypt musi działać jak na innych dystrybucjach. Podstawowe użycie (liczenie, `-c`, `--quiet`, `--ignore-missing`) daje ten sam
 wynik w obu.
 

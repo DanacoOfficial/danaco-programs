@@ -34,7 +34,7 @@ for rozmiar, grupy in dane.items():
 ```
 
 **Zawsze uruchom najpierw z samym `print`, bez `os.remove`**, i pokaż listę do zatwierdzenia —
-`os.remove` kasuje od razu, z pominięciem kosza /danaco/kosz — zamiast tego używaj
+`os.remove` kasuje od razu, z pominięciem kosza /danaco-nexus/danaco-trash — zamiast tego używaj
 `plan_usuniecia.py` (plan z `rm --`, czyli przez kosz; patrz SKILL.md, sekcja 2).
 
 ## Zamiennik czkawka_cli big w jednej linii (POSIX, zawsze działa)

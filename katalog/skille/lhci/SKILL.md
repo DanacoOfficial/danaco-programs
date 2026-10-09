@@ -7,7 +7,7 @@ description: "Pakiet kompetencji: Lighthouse CI (lhci 0.15.1 z Lighthouse 12.6.1
 
 `lhci` uruchamia Lighthouse kilka razy na każdej stronie, wybiera przebieg reprezentatywny (mediana),
 sprawdza progi (`assert`) i zapisuje raporty. Kod 1 przy nieudanej asercji `error` → gotowa bramka
-publikacji. Na Nexusie: `lhci` 0.15.1 (Lighthouse **12.6.1** w środku), Chrome z `/danaco/programy/bin/chrome`,
+publikacji. Na Nexusie: `lhci` 0.15.1 (Lighthouse **12.6.1** w środku), Chrome z `/danaco-nexus/danaco-programs/bin/chrome`,
 zawsze `env -u DISPLAY`.
 
 ## 1. Kiedy i po co

@@ -59,13 +59,13 @@ skompilować, wybierz `semgrep` na źródłach.
 | Element | Wartość |
 |---|---|
 | polecenie | `findsecbugs` |
-| ścieżka | `/danaco/programy/bin/findsecbugs` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/findsecbugs` |
 | wersja | 1.14.0 |
 | dziedzina w rejestrze | bezpieczenstwo |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | test działania | `findsecbugs -version` |
 | powiązane programy | `spotbugs`, `codeql`, `semgrep` |
-| biblioteka Kotlina | `/danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
+| biblioteka Kotlina | `/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
 
 Gdzie działa:
 
@@ -168,7 +168,7 @@ Uwaga z rejestru: analiza dotyczy skompilowanych klas lub JAR, więc najpierw zb
 
 ```bash
 kotlinc Przyklad.kt -d klasy-kt
-findsecbugs -low -quiet -auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
+findsecbugs -low -quiet -auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
 ```
 
 ## 10. Przepisy
@@ -247,7 +247,7 @@ test "$niski" -ge "$domyslny" && echo niski-nie-mniejszy
 ```bash przepis
 cp $SKILL_DIR/assets/Przyklad.kt .
 kotlinc Przyklad.kt -d klasy-kt
-findsecbugs -low -quiet -auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
+findsecbugs -low -quiet -auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
 echo analiza-kotlin-zakonczona
 # limit: 300
 # oczekiwane: analiza-kotlin-zakonczona

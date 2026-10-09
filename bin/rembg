@@ -1,12 +1,12 @@
-#!/danaco/programy/obraz/rembg/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 # -*- coding: utf-8 -*-
 import sys
 from rembg.cli import main
-# Danaco 2026-10-02: domyslny model rembg (bria-rmbg) ma licencje niekomercyjna i znika z dysku (audyt A14) -
-# bez jawnego -m/--model podstawiamy birefnet-general (w probie audytu rowny jakoscia bria-rmbg).
+# Danaco 2026-10-09: bez jawnego -m/--model podstawiamy bria-rmbg - najlepszy z modeli na dysku w porownaniu
+# 09.10.2026 (przekazanie-2026-10-08/rembg-porownanie); jawne podstawienie chroni przed zmiana domyslnej w bibliotece.
 if len(sys.argv) > 1 and sys.argv[1] in ("i", "p", "b") and not any(
         a in ("-m", "--model") or a.startswith("--model=") for a in sys.argv[2:]):
-    sys.argv[2:2] = ["-m", "birefnet-general"]
+    sys.argv[2:2] = ["-m", "bria-rmbg"]
 if __name__ == "__main__":
     if sys.argv[0].endswith("-script.pyw"):
         sys.argv[0] = sys.argv[0][:-11]

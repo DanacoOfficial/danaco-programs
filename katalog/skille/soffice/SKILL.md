@@ -42,7 +42,7 @@ zużywając CPU i miejsce na dysku bez końca. **Zawsze uruchamiaj z `timeout`.*
 ```
 soffice --version   →  LibreOffice 26.2.5.2 620(Build:2)
 ```
-W PATH jako `/danaco/programy/bin/soffice` (alias: `libreoffice`, to samo polecenie). Program jest
+W PATH jako `/danaco-nexus/danaco-programs/bin/soffice` (alias: `libreoffice`, to samo polecenie). Program jest
 zainstalowany z pakietów systemowych w `/usr/lib/libreoffice`; w skryptach wołaj polecenie `soffice`
 albo `libreoffice` z PATH, nie ścieżkę instalacji.
 

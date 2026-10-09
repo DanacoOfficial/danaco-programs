@@ -25,7 +25,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 |---|---|---|
 | usta zgodne z nowym nagraniem głosu (dubbing, mówiące zdjęcie) | `python-awatar-musetalk` (skill `musetalk`) | film 2 s ≈ 105 s, zdjęcie z 3 s mowy 72 s |
 | najdokładniejsze usta w bardzo krótkim ujęciu | `python-awatar-latentsync` (skill `latentsync`) | ok. 6–7 min na 1 s filmu |
-| ruch z samego dźwięku (JoyVASA) | tylko przez `api.py` tego programu (serwer HTTP uvicorn) — **nietestowane** | modele w `/danaco/programy/modele/wideo/joyvasa` |
+| ruch z samego dźwięku (JoyVASA) | tylko przez `api.py` tego programu (serwer HTTP uvicorn) — **nietestowane** | modele w `/danaco-nexus/danaco-programs/modele/wideo/joyvasa` |
 | zamiana twarzy, poprawa twarzy | `python-awatar-facefusion` (skill `facefusion`) | tylko za pisemną zgodą osoby z wizerunku |
 | podgląd na żywo z kamery (`--realtime`), `webui.py` | brak ekranu i kamery na serwerze | nie używać |
 | konfiguracje `trt_*.yaml` (TensorRT) | wymagają GPU — na serwerze brak | tylko `configs/onnx_infer.yaml` |
@@ -37,13 +37,13 @@ Materiały z `program/assets/examples` służą wyłącznie do prób.
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `python-awatar-fasterlp` → `/danaco/programy/bin/python-awatar-fasterlp` (`exec …/fasterliveportrait/srodowisko/bin/python "$@"`) |
-| Program (tylko do odczytu) | `/danaco/programy/wideo/awatary/fasterliveportrait/program` (`root:root`): `run.py`, `api.py`, `webui.py`, `src/`, `configs/`, `assets/` |
-| Środowisko | `/danaco/programy/wideo/awatary/fasterliveportrait/srodowisko` — Python 3.10.21, onnxruntime 1.23.2 (dostawcy: `AzureExecutionProvider`, `CPUExecutionProvider`), torch 2.14.0+cpu, OpenCV 5.0.0, numpy 2.2.6, mediapipe 1.0.1 (tylko `tasks`, bez `solutions`); **brak `colorama`** |
-| Modele | `program/checkpoints` → `/danaco/programy/modele/wideo/fasterliveportrait`: `liveportrait_onnx/` (`appearance_feature_extractor`, `motion_extractor`, `warping_spade(-fix)`, `stitching*`, `landmark`, `retinaface_det_static`, `face_2dpose_106_static` .onnx), `liveportrait_animal_onnx(_v1.1)/` |
-| JoyVASA | `/danaco/programy/modele/wideo/joyvasa` (`motion_generator`, `motion_template`, `config.json`) |
+| Polecenie | `python-awatar-fasterlp` → `/danaco-nexus/danaco-programs/bin/python-awatar-fasterlp` (`exec …/fasterliveportrait/srodowisko/bin/python "$@"`) |
+| Program (tylko do odczytu) | `/danaco-nexus/danaco-programs/wideo/awatary/fasterliveportrait/program` (`root:root`): `run.py`, `api.py`, `webui.py`, `src/`, `configs/`, `assets/` |
+| Środowisko | `/danaco-nexus/danaco-programs/wideo/awatary/fasterliveportrait/srodowisko` — Python 3.10.21, onnxruntime 1.23.2 (dostawcy: `AzureExecutionProvider`, `CPUExecutionProvider`), torch 2.14.0+cpu, OpenCV 5.0.0, numpy 2.2.6, mediapipe 1.0.1 (tylko `tasks`, bez `solutions`); **brak `colorama`** |
+| Modele | `program/checkpoints` → `/danaco-nexus/danaco-programs/modele/wideo/fasterliveportrait`: `liveportrait_onnx/` (`appearance_feature_extractor`, `motion_extractor`, `warping_spade(-fix)`, `stitching*`, `landmark`, `retinaface_det_static`, `face_2dpose_106_static` .onnx), `liveportrait_animal_onnx(_v1.1)/` |
+| JoyVASA | `/danaco-nexus/danaco-programs/modele/wideo/joyvasa` (`motion_generator`, `motion_template`, `config.json`) |
 | Przykłady | `program/assets/examples/source/s0.jpg…s39.jpg`, `program/assets/examples/driving/d0.mp4…d19.mp4` (d0 bez dźwięku, d3/d6/d9/d10/d14 z dźwiękiem), `d2.pkl`, `d8.pkl` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/wideo.json`, `"status": "nie-dziala"`, próba `python-awatar-fasterlp -c 'import colorama, onnxruntime'` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, `"status": "nie-dziala"`, próba `python-awatar-fasterlp -c 'import colorama, onnxruntime'` |
 | Pliki skilla | `scripts/colorama/` — **pusty katalog** (dawny opis obiecywał tam pakiet i `scripts/uruchom-cpu.py`, których nie ma); działające obejście tworzy przepis 2 |
 
 ## 3. Pliki tymczasowe i cache
@@ -51,7 +51,7 @@ Materiały z `program/assets/examples` służą wyłącznie do prób.
 - `run.py` zapisuje wyniki do `./results/<RRRR-MM-DD-GGMMSS>/` **względem bieżącego katalogu**, a
   konfiguracje wskazują modele i maskę ścieżkami względnymi (`./checkpoints/…`, `./assets/mask_template.png`).
   Katalog programu jest tylko do odczytu, więc pracuj w katalogu roboczym w `$TMPDIR` =
-  `/danaco/cache/konta/$USER/tmp` z dowiązaniami `configs`, `checkpoints`, `assets` (przepis 2).
+  `/danaco-nexus/danaco-cache/konta/$USER/tmp` z dowiązaniami `configs`, `checkpoints`, `assets` (przepis 2).
 - W jednym przebiegu powstają (sprawdzone): `<zdjęcie>-<wzorzec>-org.mp4` (twarz wklejona w pełne
   zdjęcie, przy `--paste_back`), `…-crop.mp4` (1024×512: kadr wzorca i kadr wyniku obok siebie),
   `<wzorzec>.pkl` (szablon ruchu, ok. 46 KB na 2 s), a gdy nagranie wzorcowe ma dźwięk — także
@@ -83,7 +83,7 @@ pliku YAML; własną wersję zapisz jako kopię w katalogu roboczym i podaj `--c
 Zmienne używane w przepisach:
 
 ```bash
-F=/danaco/programy/wideo/awatary/fasterliveportrait/program
+F=/danaco-nexus/danaco-programs/wideo/awatary/fasterliveportrait/program
 O="$TMPDIR/fasterlp/obejscie"     # obejścia
 R="$TMPDIR/fasterlp/praca"        # katalog roboczy z wynikami
 mkdir -p "$O" "$R"
@@ -111,14 +111,14 @@ Komunikat „no face” przy bloker 4 jest mylący — twarz jest, brakuje maski
 ### Przepis 2. Zbudowanie obejść (raz na 2 dni — `$TMPDIR` jest czyszczony)
 
 ```bash
-cp -r /danaco/programy/kod/python-jakosc/srodowisko/lib/python3.13/site-packages/colorama "$O/"   # colorama 0.4.6, czysty Python
+cp -r /danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/lib/python3.13/site-packages/colorama "$O/"   # colorama 0.4.6, czysty Python
 printf 'raise ImportError("sounddevice wyłączony: brak serwera dźwięku")\n' > "$O/sounddevice.py"
 cat > "$O/uruchom-cpu.py" <<'EOF'
 """Uruchamia run.py FasterLivePortrait na CPU: atrapy torch.cuda.current_device/current_stream."""
 import runpy, sys, types, torch
 torch.cuda.current_device = lambda: "cpu"
 torch.cuda.current_stream = lambda *a, **k: types.SimpleNamespace(cuda_stream=0)
-PROGRAM = "/danaco/programy/wideo/awatary/fasterliveportrait/program"
+PROGRAM = "/danaco-nexus/danaco-programs/wideo/awatary/fasterliveportrait/program"
 sys.path.insert(0, PROGRAM)
 sys.argv = [PROGRAM + "/run.py"] + sys.argv[1:]
 runpy.run_path(PROGRAM + "/run.py", run_name="__main__")
@@ -126,7 +126,7 @@ EOF
 cd "$R" && ln -sfn "$F/checkpoints" "$F/configs" "$F/assets" .
 ```
 
-Nic nie zmienia się w `/danaco/programy`. Atrapa `sounddevice` rzuca `ImportError`, który mediapipe
+Nic nie zmienia się w `/danaco-nexus/danaco-programs`. Atrapa `sounddevice` rzuca `ImportError`, który mediapipe
 obsługuje (wyłącza tylko nagrywanie dźwięku, niepotrzebne tutaj). Atrapy CUDA wystarczają, bo przy
 `predict_type: ort` modele i tak liczą się w ONNX Runtime na CPU (log: `OnnxRuntime use
 ['CUDAExecutionProvider', 'CoreMLExecutionProvider', 'CPUExecutionProvider']` — dostępny jest tylko CPU).
@@ -236,7 +236,7 @@ jedyną działającą konfiguracją jest `configs/onnx_infer.yaml`.
 
 ```bash
 # 1. ruch głowy i mimika z nagrania wzorcowego (przepis 3) → …-org.mp4
-# 2. lektor: echo "Tekst" | piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f lektor.wav
+# 2. lektor: echo "Tekst" | piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f lektor.wav
 # 3. usta pod lektora: MuseTalk z video_path = …-org.mp4 i audio_path = lektor.wav (skill musetalk, przepis 4)
 ```
 
@@ -310,7 +310,4 @@ klatki „tam i z powrotem”, więc nagranie wzorcowe dobierz co najmniej tak d
 ## 11. Licencja
 
 Kod FasterLivePortrait — MIT (warmshao 2025, `program/LICENSE`). README programu: „Models: Any machine
-learning models used in this project are subject to their respective licenses”; opis w
-`/danaco/programy/wideo/awatary/fasterliveportrait/README.md` oznacza program jako „LICENCJA
-NIEKOMERCYJNA/WARUNKOWA — przegląd przed wydaniem komercyjnym” (dotyczy wag LivePortrait i modeli
-detekcji twarzy). Przed użyciem komercyjnym — przegląd licencji wag.
+learning models used in this project are subject to their respective licenses”.

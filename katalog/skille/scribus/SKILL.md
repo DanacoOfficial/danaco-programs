@@ -22,11 +22,11 @@ Scribus to program do **składu DTP** (Desktop Publishing) — układ stron z te
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `scribus` jest w `PATH` przez `/danaco/programy/bin/scribus` (uruchamiacz AppImage). Katalog programu: `/danaco/programy/grafika/scribus/program`. Wersja: **1.6.6** (`scribus --version` — ale patrz pułapka niżej). Licencja: Scribus to projekt **GNU GPL v2 lub nowsza** (część komponentów na LGPL) — wolne oprogramowanie, wygenerowane dokumenty PDF nie dziedziczą licencji programu.
+Polecenie `scribus` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/scribus` (uruchamiacz AppImage). Katalog programu: `/danaco-nexus/danaco-programs/grafika/scribus/program`. Wersja: **1.6.6** (`scribus --version` — ale patrz pułapka niżej). Licencja: Scribus to projekt **GNU GPL v2 lub nowsza** (część komponentów na LGPL) — wolne oprogramowanie, wygenerowane dokumenty PDF nie dziedziczą licencji programu.
 
 **KRYTYCZNA PUŁAPKA środowiskowa, potwierdzona w próbie**: Scribus **wymaga zainicjowanego środowiska graficznego nawet do samego `--version`/`--help`**, mimo że docelowo ma pracować bezokienno. Bez displaya kończy się natychmiast błędem `qt.qpa.xcb: could not connect to display` i `Aborted`. **Rozwiązanie potwierdzone w próbie**: `xvfb-run -a` (wirtualny bufor X, dostępny na serwerze jako `/usr/bin/xvfb-run`) przed każdym wywołaniem `scribus`, **nawet z flagą `-g` (no-gui)** — `-g` wyłącza tylko okno interfejsu, nie eliminuje zależności od inicjalizacji Qt/OpenGL:
 ```
-xvfb-run -a /danaco/programy/bin/scribus -g -ns -py "$(pwd)/skrypt.py"
+xvfb-run -a /danaco-nexus/danaco-programs/bin/scribus -g -ns -py "$(pwd)/skrypt.py"
 ```
 Nawet przy poprawnym `xvfb-run` w logu pojawia się nieszkodliwe ostrzeżenie `qt.glx: qglx_findConfig: Failed to finding matching FBConfig...` — to nie błąd, program kontynuuje normalnie (kod wyjścia 0 przy poprawnym skrypcie); nie traktuj tego ostrzeżenia jako sygnału niepowodzenia.
 
@@ -62,7 +62,7 @@ scribus.newDocument(size, margins, orientation, firstPageNumber, unit, pagesType
 
 ## 4. Przepisy krok po kroku (przetestowane na serwerze)
 
-Wszystkie przez `xvfb-run -a /danaco/programy/bin/scribus -g -ns -py "$(pwd)/skrypt.py"`.
+Wszystkie przez `xvfb-run -a /danaco-nexus/danaco-programs/bin/scribus -g -ns -py "$(pwd)/skrypt.py"`.
 
 **1. Sprawdzenie wersji (wymaga Xvfb nawet do tego)**
 ```
@@ -203,4 +203,4 @@ Wnioski:
 
 ## 7. Licencja
 
-Scribus: **GNU GPL v2 lub nowsza** (część komponentów na LGPL v2/v2.1), zgodnie z plikiem `COPYING` dołączonym do instalacji — wolne oprogramowanie. Dokumenty wygenerowane przez Scribusa (pliki PDF) **nie są objęte licencją programu** — własny wytwór użytkownika, można wykorzystywać komercyjnie bez ograniczeń. Fonty i obrazy osadzone w dokumencie mają własne, osobne licencje — sprawdź je niezależnie (np. `manifest.json` katalogu `/danaco/programy/zasoby/kroje`).
+Scribus: **GNU GPL v2 lub nowsza** (część komponentów na LGPL v2/v2.1), zgodnie z plikiem `COPYING` dołączonym do instalacji — wolne oprogramowanie. Dokumenty wygenerowane przez Scribusa (pliki PDF) **nie są objęte licencją programu** — własny wytwór użytkownika, można wykorzystywać komercyjnie bez ograniczeń. Fonty i obrazy osadzone w dokumencie mają własne, osobne licencje — sprawdź je niezależnie (np. `manifest.json` katalogu `/danaco-nexus/danaco-programs/zasoby/kroje`).

@@ -16,16 +16,16 @@ Czasy na Nexusie: zrzut prostej strony – Chromium ok. 0,4–0,5 s, Firefox 1,1
 (z uruchomieniem silnika). **Kod wyjścia 0 nie gwarantuje pliku** – przy padzie silnika po nawigacji
 CLI kończy się sukcesem bez PNG (zaobserwowane przy WebKicie przed naprawą). Zawsze `test -s plik.png`.
 
-Nakładka `/danaco/programy/bin/playwright` sama ustawia `PLAYWRIGHT_BROWSERS_PATH` na pełny zestaw
+Nakładka `/danaco-nexus/danaco-programs/bin/playwright` sama ustawia `PLAYWRIGHT_BROWSERS_PATH` na pełny zestaw
 silników, gdy zmienna wskazuje katalog bez Firefoksa.
 
 ## 2. Biblioteka w skrypcie Node (bez `@playwright/test`)
 
-Globalny moduł `playwright` jest w `/danaco/programy/kod/node/lib/node_modules/`. Skrypt ESM nie
+Globalny moduł `playwright` jest w `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/`. Skrypt ESM nie
 korzysta z `NODE_PATH`, więc ładuj go przez `createRequire`:
 ```js
 import { createRequire } from 'node:module';
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 const { chromium, firefox, webkit } = require('playwright');
 ```
 Wzorzec skrobania treści generowanej przez JS (SPA, hydratacja):

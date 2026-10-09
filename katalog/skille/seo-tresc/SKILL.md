@@ -25,10 +25,10 @@ użyj `playwright-mcp`/`shot-scraper html`. Dane o ruchu — `gsc`. Wydajność 
 
 | Program | Polecenie | Wersja / środowisko |
 |---|---|---|
-| advertools | `/danaco/programy/bin/advertools` | 0.18.0, Scrapy, środowisko `/danaco/programy/web/seo/srodowisko` (pandas 3.0.6) |
-| trafilatura | `/danaco/programy/bin/trafilatura` | 2.2.0, to samo środowisko |
-| osadzenia-pl | `/danaco/programy/bin/osadzenia-pl` | MMLW `mmlw-retrieval-roberta-large`, środowisko `wiedza`, offline |
-| Python do analiz | `/danaco/programy/web/seo/srodowisko/bin/python` | pandas, advertools jako biblioteka |
+| advertools | `/danaco-nexus/danaco-programs/bin/advertools` | 0.18.0, Scrapy, środowisko `/danaco-nexus/danaco-programs/web/seo/srodowisko` (pandas 3.0.6) |
+| trafilatura | `/danaco-nexus/danaco-programs/bin/trafilatura` | 2.2.0, to samo środowisko |
+| osadzenia-pl | `/danaco-nexus/danaco-programs/bin/osadzenia-pl` | MMLW `mmlw-retrieval-roberta-large`, środowisko `wiedza`, offline |
+| Python do analiz | `/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python` | pandas, advertools jako biblioteka |
 
 ## 3. Wiedza: co sprawdza dobry audyt i jak ważyć ustalenia
 
@@ -79,7 +79,7 @@ Wynik próby: 5 wierszy w 2,7 s (`/` 200, `kontakt`, `blog`, `oferta` 200, `nie-
 
 ```bash
 echo https://strona.pl/sitemap.xml | advertools sitemaps > mapa.csv      # loc,lastmod,sitemap,…; indeksy map rozwija sam
-/danaco/programy/web/seo/srodowisko/bin/python -c "
+/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python -c "
 import advertools as adv
 print(adv.robotstxt_to_df('https://strona.pl/robots.txt')[['directive','content']])
 print(adv.robotstxt_test('https://strona.pl/robots.txt', user_agents=['*','Googlebot'], urls=['/koszyk/1','/oferta.html']))"
@@ -93,7 +93,7 @@ wersji 0.18.0, używaj API.
 ### Przepis 3. Audyt jednym poleceniem
 
 ```bash
-/danaco/programy/web/seo/srodowisko/bin/python /danaco/programy/katalog/skille/seo-tresc/references/audyt_crawl.py \
+/danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python /danaco-nexus/danaco-programs/katalog/skille/seo-tresc/references/audyt_crawl.py \
   crawl.jl --mapa mapa.csv --csv ustalenia.csv
 ```
 

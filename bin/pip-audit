@@ -1,3 +1,3 @@
 #!/bin/sh
 # pip-audit: znane podatnosci w zaleznosciach Pythona (OSV, PyPI).
-exec /danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko/bin/pip-audit "$@"
+exec /danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/pip-audit "$@"

@@ -48,10 +48,10 @@ lokalnie, więc tekst klienta nie wychodzi z serwera.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/kolokacje` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/kolokacje` |
 | wersja | 1.0 (warsztat-copy z 1 października 2026) |
-| program | `/danaco/programy/tresci/warsztat-copy/program/` (`kolokacje.py`, biblioteka `copylib/`) |
-| dane | `/danaco/programy/tresci/warsztat-copy/dane` (tylko do odczytu) |
+| program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`kolokacje.py`, biblioteka `copylib/`) |
+| dane | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` (tylko do odczytu) |
 | test działania | `kolokacje kawa -w przym --limit 3 >/dev/null` |
 | czas zapytania | około 0,1 s |
 
@@ -251,7 +251,7 @@ Frazeologizmy dają grę słów do hasła; sprawdź, czy związek jest pozytywny
 **Przepis 15. Paleta przymiotników smaku z bazy SQLite**
 
 ```bash przepis
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite \
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite \
   "SELECT w1, n, logdice FROM kolokacja WHERE w2='smak' AND wzorzec='przym+rzecz' AND n>=200 ORDER BY logdice DESC LIMIT 15"
 # oczekiwane: słodki
 # oczekiwane: niepowtarzalny
@@ -264,7 +264,7 @@ Wynik porządkuje przymiotniki smaku od najsilniej związanych: słodki (2192; 8
 **Przepis 16. Wzorce zapisane w bazie**
 
 ```bash przepis
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite "SELECT DISTINCT wzorzec FROM kolokacja ORDER BY wzorzec"
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite "SELECT DISTINCT wzorzec FROM kolokacja ORDER BY wzorzec"
 # oczekiwane: przym+rzecz
 # oczekiwane: czas+rzecz
 ```
@@ -272,7 +272,7 @@ sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite "S
 **Przepis 17. Tabele bazy kolokacji**
 
 ```bash przepis
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite ".tables"
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite ".tables"
 # oczekiwane: kolokacja
 # oczekiwane: lemat
 # oczekiwane: forma
@@ -281,7 +281,7 @@ sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite ".
 **Przepis 18. Kolumny tabeli kolokacji**
 
 ```bash przepis
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite "PRAGMA table_info(kolokacja)"
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite "PRAGMA table_info(kolokacja)"
 # oczekiwane: logdice
 # oczekiwane: wzorzec
 ```
@@ -292,7 +292,7 @@ tylko połączenia z `n` co najmniej 200.
 **Przepis 19. Popularność dwóch bliskich słów w polskim internecie**
 
 ```bash przepis
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite "SELECT lemat, n FROM lemat WHERE lemat IN ('wygodny','komfortowy') ORDER BY n DESC"
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite "SELECT lemat, n FROM lemat WHERE lemat IN ('wygodny','komfortowy') ORDER BY n DESC"
 # oczekiwane: wygodny
 # oczekiwane: komfortowy
 ```

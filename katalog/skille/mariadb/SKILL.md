@@ -60,7 +60,7 @@ WordPressa niż ręczne łączenie), `sqlite3` (baza plikowa bez serwera, gdy pe
 > './ddl_recovery.log' (Errcode: 13 "Permission denied")` (w dzienniku jądra:
 > `apparmor="DENIED" operation="mknod" profile="mariadbd"`), a w `/dev/shm` — brakiem blokad
 > plików (`operation="file_lock"`). Nie obchodź profilu; do decyzji właściciela (wpis w
-> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco/programy`). Do tego czasu:
+> `/etc/apparmor.d/local/mariadbd` albo przenośna MariaDB w `/danaco-nexus/danaco-programs`). Do tego czasu:
 > klient `mariadb`/`mariadb-dump` działa wobec istniejących serwerów, a do prób SQL bez MariaDB
 > użyj `sqlite3` lub PostgreSQL (skill `postgresql` — `initdb` w katalogu konta działa).
 

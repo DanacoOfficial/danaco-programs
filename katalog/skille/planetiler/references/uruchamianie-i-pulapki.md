@@ -20,8 +20,8 @@ pobrać w piaskownicy z pośrednikiem.
 
 | Element | Wartość |
 |---|---|
-| jar | `/danaco/programy/kod/planetiler/program/planetiler.jar` |
-| Java | JDK 21 z serwera (`$DANACO_JAVA_HOME`, domyślnie `/danaco/programy/kod/java/jdk-21`) |
+| jar | `/danaco-nexus/danaco-programs/kod/planetiler/program/planetiler.jar` |
+| Java | JDK 21 z serwera (`$DANACO_JAVA_HOME`, domyślnie `/danaco-nexus/danaco-programs/kod/java/jdk-21`) |
 | pamięć | `PLANETILER_JAVA_OPTS`, domyślnie `-Xmx4g` |
 | wersja | 0.10.2 |
 

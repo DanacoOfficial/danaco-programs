@@ -27,7 +27,7 @@ i raportem GitLab. Na serwerze Danaco działa lokalnie, bez sieci (typeshed jest
 
 | Cecha | basedpyright 1.40.1 | mypy 2.3.1 |
 |---|---|---|
-| Polecenie | `basedpyright` (Node, `/danaco/programy/kod/node/bin`) | `mypy`, `dmypy` (środowisko `/danaco/programy/kod/python/srodowiska/narzedzia`) |
+| Polecenie | `basedpyright` (Node, `/danaco-nexus/danaco-programs/kod/node/bin`) | `mypy`, `dmypy` (środowisko `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia`) |
 | Ten sam plik, ustawienia domyślne | 3 błędy + 14 ostrzeżeń (Any, nieznane typy, brak adnotacji, nieużyty wynik, `Optional`) | 3 błędy (tylko typ zwracany i argument) |
 | Ten sam plik, tryb ostry | `strict`: 8 błędów; `all`: 16 błędów | `--strict`: 5 błędów (m.in. `no-untyped-def`, `no-any-return`) |
 | Funkcje bez adnotacji | analizuje ich wnętrze i zgłasza nieznane typy | domyślnie nie sprawdza ich ciała |
@@ -53,12 +53,12 @@ nie dokładaj basedpyright — dwa sprawdzacze dają sprzeczne wyniki i podwójn
 
 | Element | Wartość |
 |---|---|
-| `basedpyright` | `/danaco/programy/kod/node/bin/basedpyright` → `/danaco/programy/kod/node/lib/node_modules/basedpyright/index.js` |
-| `pyright` | `/danaco/programy/kod/node/bin/pyright` → **ten sam** `…/basedpyright/index.js` (nie pyright Microsoftu) |
+| `basedpyright` | `/danaco-nexus/danaco-programs/kod/node/bin/basedpyright` → `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/basedpyright/index.js` |
+| `pyright` | `/danaco-nexus/danaco-programs/kod/node/bin/pyright` → **ten sam** `…/basedpyright/index.js` (nie pyright Microsoftu) |
 | `basedpyright-langserver`, `pyright-langserver` | oba → `…/basedpyright/langserver.index.js` |
 | Wersja | `basedpyright --version` → `basedpyright 1.40.1` / `based on pyright 1.40.1` |
-| Node.js | `node` v26.8.2 z `/danaco/programy/kod/node/bin` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`: wpisy `basedpyright`, `basedpyright-langserver`, `pyright`, `pyright-langserver` (wszystkie `skill: basedpyright`); wywołanie: `basedpyright --pythonpath .venv/bin/python src/` |
+| Node.js | `node` v26.8.2 z `/danaco-nexus/danaco-programs/kod/node/bin` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: wpisy `basedpyright`, `basedpyright-langserver`, `pyright`, `pyright-langserver` (wszystkie `skill: basedpyright`); wywołanie: `basedpyright --pythonpath .venv/bin/python src/` |
 | Konfiguracja projektu | `pyrightconfig.json` albo `[tool.basedpyright]` w `pyproject.toml` (w katalogu projektu), `-p PLIK` wskazuje inny plik |
 | Baseline | `.basedpyright/baseline.json` w katalogu projektu (albo `--baselinefile`) |
 | Stuby | `--createstub PAKIET` zapisuje do `typings/PAKIET/*.pyi` w katalogu bieżącym |
@@ -68,7 +68,7 @@ nie dokładaj basedpyright — dwa sprawdzacze dają sprzeczne wyniki i podwójn
 - basedpyright nie ma pamięci podręcznej i przy zwykłym sprawdzaniu niczego nie zapisuje (sprawdzone:
   po analizie modułu bramki w jego katalogu nie przybył żaden plik). Pliki powstają tylko na żądanie:
   `--writebaseline` (`.basedpyright/baseline.json`), `--createstub` (`typings/`), `--gitlabcodequality PLIK`.
-- Wyniki JSON i raporty zapisuj do `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`) albo katalogu artefaktów
+- Wyniki JSON i raporty zapisuj do `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`) albo katalogu artefaktów
   CI, nie do źródeł.
 - Konfigurację do jednorazowej próby (np. inny tryb) połóż w `$TMPDIR` i wskaż `-p "$TMPDIR/standard.json"` —
   nie trzeba dopisywać plików do cudzego repozytorium (przepis 11).
@@ -213,7 +213,7 @@ katalogu: baseline ukrywa stare zgłoszenia, więc porównania trybów rób w ka
 printf 'import requests\n\n\ndef pobierz(url: str) -> int:\n    return requests.get(url, timeout=5).status_code\n' > klient.py
 basedpyright klient.py
 # error: Nie można rozpoznać importu „requests” ze źródła (reportMissingModuleSource)
-basedpyright --pythonpath /danaco/programy/kod/python/srodowiska/wiedza/bin/python klient.py
+basedpyright --pythonpath /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python klient.py
 # 0 errors, 0 warnings, 0 notes
 ```
 
@@ -252,7 +252,7 @@ basedpyright w trybie domyślnym widzi to samo plus Any, nieznane typy i nieuży
 ### Przepis 9. Kompletność typów pakietu
 
 ```bash
-basedpyright --pythonpath /danaco/programy/kod/python/srodowiska/narzedzia/bin/python --verifytypes dotenv
+basedpyright --pythonpath /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python --verifytypes dotenv
 ```
 
 Wynik (0,6 s): `Symbols exported by "dotenv": 107`, `Type completeness score: 83.2%`. Przydatne przed
@@ -274,7 +274,7 @@ is not set` — do jednorazowej kontroli używaj `basedpyright`, nie `-langserve
 
 ```bash
 printf '{ "typeCheckingMode": "standard" }\n' > "$TMPDIR/standard.json"
-cd /danaco/programy/kod/bramka
+cd /danaco-nexus/danaco-programs/kod/bramka
 basedpyright -p "$TMPDIR/standard.json" --pythonpath srodowisko/bin/python --outputjson bramka | jq -c '.summary'
 ```
 
@@ -287,7 +287,7 @@ w katalogu bramki. Tak sprawdzisz cudzy projekt w innym trybie niż jego domyśl
 printf '%s\n' proj2/przyklad.py ign/ign.py | basedpyright -            # 4 errors, 15 warnings
 echo 'x: int = "a"' | basedpyright -          # File or directory "file:///x%3A/" does not exist
 basedpyright --gitlabcodequality "$TMPDIR/gl.json" przyklad.py; jq length "$TMPDIR/gl.json"   # 17
-basedpyright --pythonpath /danaco/programy/kod/python/srodowiska/wiedza/bin/python --createstub requests
+basedpyright --pythonpath /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python --createstub requests
 ```
 
 `-` przyjmuje ścieżki plików (np. z `git diff --name-only`), a nie kod. Raport GitLab to tablica wpisów
@@ -297,7 +297,7 @@ w katalogu projektu, nie w `~`.
 
 ## 6. Integracja z innymi programami serwera
 
-- **`bramka`** nie uruchamia basedpyright (brak odwołań w `/danaco/programy/kod/bramka/bramka/*.py`). Dla
+- **`bramka`** nie uruchamia basedpyright (brak odwołań w `/danaco-nexus/danaco-programs/kod/bramka/bramka/*.py`). Dla
   Pythona bramka robi: `pytest` dotkniętych testów, `ruff check` zmienionych plików i — opcjonalnie —
   `mypy --cache-dir <pamięć bramki>/mypy .` na całym projekcie, gdy w `.bramka.toml` jest
   `[python] mypy = true` albo ustawiono `BRAMKA_MYPY=1`. Projekt, który wybrał basedpyright, uruchamia
@@ -371,6 +371,6 @@ w katalogu projektu, nie w `~`.
 
 ## 11. Licencja
 
-basedpyright — licencja MIT (`/danaco/programy/kod/node/lib/node_modules/basedpyright/LICENSE.txt`,
+basedpyright — licencja MIT (`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/basedpyright/LICENSE.txt`,
 pole `license` w `package.json`); dołączony typeshed ma własne licencje (Apache-2.0 i MIT — informacja
 z projektu typeshed, niesprawdzana na serwerze).

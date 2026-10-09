@@ -47,15 +47,15 @@ bramka nie korzysta z gron.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `gron` → `/danaco/programy/bin/gron` → `/danaco/programy/kod/narzedzia/gron/gron` |
+| Polecenie | `gron` → `/danaco-nexus/danaco-programs/bin/gron` → `/danaco-nexus/danaco-programs/kod/narzedzia/gron/gron` |
 | Wersja | `gron version dev` — binarka z wydania **0.7.1** (plik `ZRODLO`: `gron-linux-amd64-0.7.1.tgz`); wpis rejestru: `dev (0.7.1)` |
-| Rejestr | `/danaco/programy/katalog/rejestr/dane.json`, wpis `"polecenie": "gron"`, wywołanie `gron dane.json \| grep cena \| gron --ungron` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, wpis `"polecenie": "gron"`, wywołanie `gron dane.json \| grep cena \| gron --ungron` |
 | Konfiguracja | brak |
 
 ## 3. Pliki tymczasowe i pamięć
 
 - gron nie ma cache ani plików konfiguracyjnych.
-- Spłaszczony wynik dużych dokumentów zapisuj raz do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+- Spłaszczony wynik dużych dokumentów zapisuj raz do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
   i przeszukuj wielokrotnie (`gron duzy.json > "$TMPDIR/duzy.gron"`) — spłaszczenie jest najdroższe.
 - Zużycie pamięci ~60× rozmiaru wejścia (19,5 MB → 1,1 GB). Dla plików setek MB użyj `jq --stream`,
   `duckdb` albo `gron -s` na JSON Lines (każdy wiersz osobno).
@@ -255,7 +255,7 @@ pisania filtra jq. Dla sum i średnich przejdź na jq lub duckdb.
 
 ### Przepis 17. Plik blokady zależności — wersje i licencje
 ```bash
-L=/danaco/programy/kod/bramka/node/package-lock.json      # 41 KB, zależności node bramki
+L=/danaco-nexus/danaco-programs/kod/bramka/node/package-lock.json      # 41 KB, zależności node bramki
 gron "$L" | grep -E '"node_modules/vitest"\]\.version'
 # json.packages["node_modules/vitest"].version = "5.0.0";
 gron "$L" | grep -E '\.license = ' | gron -v | sort | uniq -c | sort -rn

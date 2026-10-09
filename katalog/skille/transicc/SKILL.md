@@ -25,7 +25,7 @@ description: "Kalkulator LittleCMS do przeliczania pojedynczych kolorów lub ca�
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `transicc` jest w `PATH` przez `/danaco/programy/bin/transicc` (symlink do pakietu `.deb`, plik faktyczny w `/usr/bin/transicc`).
+Polecenie `transicc` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/transicc` (symlink do pakietu `.deb`, plik faktyczny w `/usr/bin/transicc`).
 
 Wersja: silnik **LittleCMS 2.17**, sam `transicc` raportuje się jako „LittleCMS ColorSpace conversion calculator - 5.1” (numer wersji narzędzia CLI, nie biblioteki — nie mylić tych dwóch liczb przy dokumentowaniu). Licencja: LittleCMS to projekt **MIT** (Marti Maria Saguer) — wolna, komercyjna bez ograniczeń; plik `COPYING` z pełnym tekstem nie jest dołączony do tej konkretnej instalacji (paczka `.deb`), ale licencja projektu źródłowego jest publicznie znana jako MIT.
 
@@ -194,7 +194,7 @@ Wnioski, które z tego wynikają (i które przenoszą się na inne marki):
    użyj go; jeśli nie — `ISOcoated_v2_bas.ICC` dla kredy, `PSO_Uncoated_ISO12647_bas.ICC` dla offsetu.
 2. Uruchom skrypt (wymaga `python-kolor`, czas: ułamek sekundy na kolor):
    ```bash
-   S=/danaco/programy/katalog/skille/transicc/references/paleta-druk.sh
+   S=/danaco-nexus/danaco-programs/katalog/skille/transicc/references/paleta-druk.sh
    $S /usr/share/color/icc/ISOcoated_v2_bas.ICC '#4B3BFF' '#FF6A00' '#00A651' '#0B0B0F' '#E8E6F0'
    TAC_MAX=300 $S /usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC '#4B3BFF'   # inny limit farby
    INTENCJA=0 $S /usr/share/color/icc/ISOcoated_v2_bas.ICC '#4B3BFF'              # inna intencja
@@ -236,7 +236,7 @@ Wnioski, które z tego wynikają (i które przenoszą się na inne marki):
 
 ## 6a. Narzędzia plikowe LittleCMS – jpgicc, tificc, linkicc, psicc
 
-Obok `transicc` pakiet LittleCMS 2.17 daje cztery polecenia w `/danaco/programy/bin`. Wszystkie przyjmują
+Obok `transicc` pakiet LittleCMS 2.17 daje cztery polecenia w `/danaco-nexus/danaco-programs/bin`. Wszystkie przyjmują
 opcje z wartością **bez odstępu** (`-i<profil>`, `-o<profil>`, `-t<n>`), a wywołane bez argumentów wypisują
 użycie i kończą się kodem 0.
 
@@ -252,7 +252,7 @@ użycie i kończą się kodem 0.
   Wbudowany sRGB to `*sRGB`; bez `-i` wejście jest traktowane jako sRGB.
 - **Wywołanie `psicc -i profil -o wynik.ps` jest błędne**: `-o` oznacza profil wyjściowy (CRD), a nie plik.
   Plik wynikowy podaje się na końcu.
-- **`linkicc` — używaj nakładki z `/danaco/programy/bin`** (przenośny, statyczny LittleCMS **2.16**). Systemowy
+- **`linkicc` — używaj nakładki z `/danaco-nexus/danaco-programs/bin`** (przenośny, statyczny LittleCMS **2.16**). Systemowy
   `/usr/bin/linkicc` 2.17 kończy każdą próbę komunikatem `[linkicc fatal error]: Transform creation failed`
   (sprawdzone 01.10.2026) — jeśli widzisz ten błąd, sprawdź `type -a linkicc`.
   Przepis device link → konwersja (sprawdzone 01.10.2026):

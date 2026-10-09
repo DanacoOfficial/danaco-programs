@@ -17,8 +17,8 @@ dolną granicę; na nagraniach klienta zmierz własny fragment (przepis 2).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `whisperx` — nakładka ustawia `HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub` (wcześniejsza pułapka z `HF_HOME` jest naprawiona) |
-| Środowisko | `/danaco/programy/dzwiek/whisperx/srodowisko` (whisperx 3.8.6, faster-whisper 1.2.1, pyannote.audio 4.0.7) |
+| Polecenie | `whisperx` — nakładka ustawia `HF_HUB_CACHE=/danaco-nexus/danaco-programs/modele/muzyka/hf/hub` (wcześniejsza pułapka z `HF_HOME` jest naprawiona) |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko` (whisperx 3.8.6, faster-whisper 1.2.1, pyannote.audio 4.0.7) |
 | Modele | `--model turbo` (faster-whisper-large-v3-turbo), `--model medium`; `tiny` nie działa (w pamięci jest inne repozytorium) |
 | Wyrównanie PL | `jonatasgrosman/wav2vec2-large-xlsr-53-polish` — działa offline (186/186 słów z czasami) |
 | Diaryzacja | `--diarize --diarize_model pyannote/speaker-diarization-community-1` (bez tokenu HF) |
@@ -65,7 +65,7 @@ niepewne (ręczna kontrola przy lip-sync i napisach prawnych). `--no_align` pomi
 ### Przepis 2. Zmierz WER na własnym materiale
 
 ```bash
-python3 /danaco/programy/katalog/skille/whisperx/references/wer.py wzorzec.txt wynik/nagranie.txt
+python3 /danaco-nexus/danaco-programs/katalog/skille/whisperx/references/wer.py wzorzec.txt wynik/nagranie.txt
 # WER 4.3% (4 błędów / 94 słów)
 ```
 
@@ -92,14 +92,14 @@ i tnie plansze w środku zdań. Napisy buduj z czasów słów:
 ```bash
 whisperx nagranie.wav --model turbo --language pl --compute_type int8 --threads 8 \
   --output_dir wynik --output_format json
-python3 /danaco/programy/katalog/skille/whisperx/references/srt_ze_slow.py wynik/nagranie.json napisy.srt
+python3 /danaco-nexus/danaco-programs/katalog/skille/whisperx/references/srt_ze_slow.py wynik/nagranie.json napisy.srt
 # plansz 9, najdłuższa linia 42 zn, za szybkich (> 17.0 zn/s) 0
 ```
 
 Normy (polskie napisy dla wideo): do 42 znaków w linii, do 2 linii, 1–7 s na planszę, prędkość
 czytania do ok. 15–17 znaków/s, łamanie po interpunkcji, bez jednoliterowych wyrazów na końcu
 linii, plansza nie przechodzi przez zmianę mówcy. Skrypt ma opcje `--znaki`, `--linie`, `--max-s`,
-`--cps` (pion 9:16: `--znaki 32`). Kontrola gotowego pliku: `python3 /danaco/programy/katalog/skille/napisy-srt/references/kontrola_srt.py napisy.srt`
+`--cps` (pion 9:16: `--znaki 32`). Kontrola gotowego pliku: `python3 /danaco-nexus/danaco-programs/katalog/skille/napisy-srt/references/kontrola_srt.py napisy.srt`
 (wynik tego przepisu: 1 uwaga; napisy z `--max_line_width`: 18). Dalsza obróbka (przesunięcia,
 łączenie): skill `napisy-srt`;
 wypalenie: skill `ffmpeg-9` (przepis 5 tam).
@@ -148,7 +148,7 @@ tłumaczenie tekstu (np. lokalny model `bielik`/`llama-cpp`) z zachowaniem czas�
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `LocalEntryNotFoundError` | wywołano program środowiska z pominięciem nakładki / inne `HF_HUB_CACHE` | `whisperx` z `/danaco/programy/bin` |
+| `LocalEntryNotFoundError` | wywołano program środowiska z pominięciem nakładki / inne `HF_HUB_CACHE` | `whisperx` z `/danaco-nexus/danaco-programs/bin` |
 | `--model tiny` nie działa | inne repozytorium w pamięci | `turbo` albo `medium` |
 | nazwy własne przekręcone | brak kontekstu | `--initial_prompt` (przepis 3) |
 | linie napisów > 42 znaków | `--max_line_width` nie działa | `srt_ze_slow.py` |
@@ -168,4 +168,4 @@ faster-whisper) · lektorzy TTS (kontrola treści).
 
 WhisperX BSD-2-Clause; faster-whisper MIT; modele Whisper (OpenAI) MIT; wav2vec2 XLSR polski
 (jonatasgrosman) Apache-2.0; pyannote.audio MIT, model `speaker-diarization-community-1` —
-CC-BY-4.0 (sprawdź kartę modelu przed użyciem komercyjnym).
+CC-BY-4.0.

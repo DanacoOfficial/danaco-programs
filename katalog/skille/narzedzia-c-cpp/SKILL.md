@@ -103,7 +103,7 @@ wartość bezwzględną z innym narzędziem.
 
 ccache liczy skrót z kompilatora, flag, treści źródła i nagłówków. Jeśli skrót jest w pamięci —
 kopiuje gotowy `.o` zamiast kompilować. Na danaco-nexus domyślnie: `cache_dir =
-/danaco/cache/konta/<konto>/xdg/ccache`, `max_size = 500 MB` (z `~/.config/ccache/ccache.conf`).
+/danaco-nexus/danaco-cache/konta/<konto>/xdg/ccache`, `max_size = 500 MB` (z `~/.config/ccache/ccache.conf`).
 Własny `CCACHE_DIR` bez pliku konfiguracji dostaje domyślne 5 GB.
 
 ### Przepis: CMake + Ninja (zmierzone 01.10.2026)

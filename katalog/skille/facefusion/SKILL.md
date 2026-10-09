@@ -51,18 +51,18 @@ od technicznej łatwości.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `python-awatar-facefusion` → `/danaco/programy/bin/python-awatar-facefusion` (skrypt `sh`: `exec /danaco/programy/wideo/awatary/facefusion/srodowisko/bin/python "$@"` — pełna ścieżka, bo dowiązanie uruchamiało Pythona bez pakietów środowiska) |
-| Program | `/danaco/programy/wideo/awatary/facefusion/program/facefusion.py` (wersja 3.9.0 w `facefusion/metadata.py`), `facefusion.ini`, `LICENSE.md` |
-| Środowisko | `/danaco/programy/wideo/awatary/facefusion/srodowisko` (onnxruntime na CPU) |
-| Modele | `/danaco/programy/modele/wideo/facefusion` (1,4 GB; `program/.assets/models` to dowiązanie tutaj): `yoloface_8n`, `2dfan4`, `fan_68_5`, `arcface_w600k_r50`, `bisenet_resnet_34`, `fairface`, `xseg_1`, `kim_vocal_2`, `nsfw_1/2/3`, `hyperswap_1a_256` — każdy `.onnx` z `.hash` |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`, wpis `python-awatar-facefusion` („Tylko za pisemną zgodą osoby z wizerunku”) |
-| Uruchamianie | zawsze `cd /danaco/programy/wideo/awatary/facefusion/program` (zasoby względne), zawsze `--jobs-path` i `--temp-path` w katalogu zadania |
+| Polecenie | `python-awatar-facefusion` → `/danaco-nexus/danaco-programs/bin/python-awatar-facefusion` (skrypt `sh`: `exec /danaco-nexus/danaco-programs/wideo/awatary/facefusion/srodowisko/bin/python "$@"` — pełna ścieżka, bo dowiązanie uruchamiało Pythona bez pakietów środowiska) |
+| Program | `/danaco-nexus/danaco-programs/wideo/awatary/facefusion/program/facefusion.py` (wersja 3.9.0 w `facefusion/metadata.py`), `facefusion.ini`, `LICENSE.md` |
+| Środowisko | `/danaco-nexus/danaco-programs/wideo/awatary/facefusion/srodowisko` (onnxruntime na CPU) |
+| Modele | `/danaco-nexus/danaco-programs/modele/wideo/facefusion` (1,4 GB; `program/.assets/models` to dowiązanie tutaj): `yoloface_8n`, `2dfan4`, `fan_68_5`, `arcface_w600k_r50`, `bisenet_resnet_34`, `fairface`, `xseg_1`, `kim_vocal_2`, `nsfw_1/2/3`, `hyperswap_1a_256` — każdy `.onnx` z `.hash` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, wpis `python-awatar-facefusion` („Tylko za pisemną zgodą osoby z wizerunku”) |
+| Uruchamianie | zawsze `cd /danaco-nexus/danaco-programs/wideo/awatary/facefusion/program` (zasoby względne), zawsze `--jobs-path` i `--temp-path` w katalogu zadania |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - **`--jobs-path` i `--temp-path` są obowiązkowe** — bez nich program zapisuje zadania do `.jobs/` w katalogu
   programu (`root`, brak zapisu) i kończy się `PermissionError`. Podawaj katalog zadania w `$TMPDIR`
-  (`/danaco/cache/konta/$USER/tmp/ff`) albo w projekcie klienta.
+  (`/danaco-nexus/danaco-cache/konta/$USER/tmp/ff`) albo w projekcie klienta.
 - W `--jobs-path` powstają podkatalogi `drafted`, `queued`, `completed`, `failed` z plikiem JSON każdego
   przebiegu (w próbach 56 KB po pięciu przebiegach). Zadanie przerwane `timeout`em zostaje w `queued` —
   usuwaj je (`rm`) albo cały katalog po pracy. Klatki pośrednie trafiają do `--temp-path` i są sprzątane po
@@ -70,7 +70,7 @@ od technicznej łatwości.
 - **Modele spoza listy lokalnej nie pobiorą się z konta agenta**: katalog modeli należy do `root`, a próba
   użycia np. `face_enhancer codeformer` zawisła na `downloading: 0% … file_name=codeformer.hash` i po 80 s
   przerwał ją `timeout` (kod 124). Pobranie modeli (`facefusion.py force-download` z kontem mającym zapis do
-  `/danaco/programy/modele/wideo/facefusion`) należy do właściciela serwera.
+  `/danaco-nexus/danaco-programs/modele/wideo/facefusion`) należy do właściciela serwera.
 - Materiały klienta (zdjęcia, nagrania, wyniki) — tylko w katalogu projektu; próby techniczne w `$TMPDIR`
   i usuwane po sprawdzeniu. Nic w `~`.
 
@@ -100,9 +100,9 @@ Podkomendy (`facefusion.py --help`): `run` (interfejs WWW — nie na serwerze), 
 ## 5. Przepisy krok po kroku
 
 Sprawdzone 29.09.2026 — wyłącznie testy techniczne na materiale demonstracyjnym z repozytorium MuseTalk
-(`/danaco/programy/wideo/awatary/musetalk/program/data/video/sun.mp4`), bez publikacji i z usunięciem wyników.
+(`/danaco-nexus/danaco-programs/wideo/awatary/musetalk/program/data/video/sun.mp4`), bez publikacji i z usunięciem wyników.
 Zamianę twarzy sprawdzono w wariancie **źródło = ta sama osoba co cel** (kontrola działania potoku bez
-tworzenia wizerunku innej osoby). W przepisach `F=/danaco/programy/wideo/awatary/facefusion/program`
+tworzenia wizerunku innej osoby). W przepisach `F=/danaco-nexus/danaco-programs/wideo/awatary/facefusion/program`
 i `Z=$TMPDIR/ff` (katalog zadań).
 
 ### Przepis 1. Środowisko i podkomendy
@@ -114,7 +114,7 @@ grep -oE '\[--[a-z-]+-model \{[^}]*\}\]' "$TMPDIR/ff-help.txt" | cut -c1-120
 ```
 
 Wynik: 19 podkomend (od `run` do `job-retry-all`) w 0,2 s; pełna pomoc `headless-run` z listą modeli każdego
-procesora. Porównaj listę z plikami w `/danaco/programy/modele/wideo/facefusion` — działają tylko modele z tego
+procesora. Porównaj listę z plikami w `/danaco-nexus/danaco-programs/modele/wideo/facefusion` — działają tylko modele z tego
 katalogu.
 
 ### Przepis 2. Diagnostyka wykrycia twarzy (face_debugger)
@@ -286,7 +286,7 @@ tylko materiały objęte zgodą i tylko przez okres, na który zgoda została ud
 - [ ] Pisemna zgoda osoby z wizerunku potwierdzona w zadaniu (zakres: materiał, cel, czas); bez niej — stop.
 - [ ] Żadnych modeli `deep_swapper` z nazwiskami realnych osób.
 - [ ] Uruchomienie z katalogu programu, `--jobs-path` i `--temp-path` poza nim, `--execution-providers cpu`.
-- [ ] Model procesora jest w `/danaco/programy/modele/wideo/facefusion`; inaczej inne narzędzie.
+- [ ] Model procesora jest w `/danaco-nexus/danaco-programs/modele/wideo/facefusion`; inaczej inne narzędzie.
 - [ ] Próbka `--trim-frame-*` z `face_debugger` przed pełnym przebiegiem; właściwa osoba wybrana.
 - [ ] `timeout`, 4–8 wątków, jedno zadanie naraz.
 - [ ] Wynik oznaczony (napis i metadane z numerem zgody).
@@ -306,8 +306,6 @@ tylko materiały objęte zgodą i tylko przez okres, na który zgoda została ud
 
 ## 11. Licencja
 
-FaceFusion — licencja OpenRAIL-AS (`/danaco/programy/wideo/awatary/facefusion/program/LICENSE.md`, © 2026 Henry Ruhs):
-licencja z ograniczeniami użycia (m.in. zakaz wykorzystania do szkodliwych celów); README serwera oznacza program
-jako „LICENCJA NIEKOMERCYJNA/WARUNKOWA — przegląd przed wydaniem komercyjnym”. Modele (hyperswap, wav2lip,
-codeformer i inne) mają własne licencje, często niekomercyjne — przed użyciem w płatnym materiale sprawdź licencję
-konkretnego modelu.
+FaceFusion — licencja OpenRAIL-AS (`/danaco-nexus/danaco-programs/wideo/awatary/facefusion/program/LICENSE.md`, © 2026 Henry Ruhs):
+licencja z ograniczeniami użycia (m.in. zakaz wykorzystania do szkodliwych celów). Modele (hyperswap, wav2lip,
+codeformer i inne) mają własne licencje.

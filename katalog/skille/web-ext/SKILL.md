@@ -33,7 +33,7 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `web-ext` w `/danaco/programy/bin` |
+| Polecenie | `web-ext` w `/danaco-nexus/danaco-programs/bin` |
 | Wersja | `web-ext --version` → `10.7.0` |
 | Sieć | `lint`, `build`, `dump-config` — offline; `sign` — API addons.mozilla.org |
 | Czas | `lint` małego rozszerzenia 0,6–1 s, `build` 0,3 s |
@@ -132,7 +132,7 @@ Poprawki według tabel z sekcji 3: `background` z `service_worker` + `scripts`, 
 Wynik: **0 błędów, 1 oczekiwane ostrzeżenie** (`BACKGROUND_SERVICE_WORKER_IGNORED`). Gotowy zestaw:
 
 ```bash
-cp -r /danaco/programy/katalog/skille/web-ext/references/szablon-mv3 moje-rozszerzenie
+cp -r /danaco-nexus/danaco-programs/katalog/skille/web-ext/references/szablon-mv3 moje-rozszerzenie
 web-ext lint -s moje-rozszerzenie
 ```
 

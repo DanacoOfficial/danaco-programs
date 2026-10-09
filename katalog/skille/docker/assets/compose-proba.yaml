@@ -1,0 +1,38 @@
+# skill: docker
+# danaco-id: danaco-id-1211
+# program: docker
+# plik: assets/compose-proba.yaml
+# Wzorcowy plik Compose do sprawdzania składni (docker compose config); nie służy do uruchamiania.
+name: proba-diagnostyki
+services:
+  aplikacja:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      baza:
+        condition: service_healthy
+    mem_limit: 256m
+  baza:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/haslo_bazy
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - dane-bazy:/var/lib/postgresql
+volumes:
+  dane-bazy: {}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/compose-proba.yaml`

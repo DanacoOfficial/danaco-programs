@@ -46,7 +46,7 @@ osv-scanner version: 2.6.0
 osv-scalibr version: 0.5.2
 ```
 
-Polecenie `osv-scanner` w `PATH` przez `/danaco/programy/bin`. Wymaga sieci (baza OSV
+Polecenie `osv-scanner` w `PATH` przez `/danaco-nexus/danaco-programs/bin`. Wymaga sieci (baza OSV
 pobierana/sprawdzana online przy każdym zapytaniu, chyba że wcześniej pobrano lokalną kopię —
 patrz przepis 8) — w piaskownicy działa przez pośrednika bez dodatkowej konfiguracji, bo
 `osv.dev`/`api.osv.dev` to adresy publiczne.

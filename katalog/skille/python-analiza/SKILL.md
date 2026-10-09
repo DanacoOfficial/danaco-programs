@@ -20,7 +20,7 @@ license: "data_profiling (fg-data-profiling) — MIT; Streamlit — Apache-2.0; 
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
 ```bash
-python-analiza skrypt.py      # /danaco/programy/kod/python-analiza/srodowisko/bin/python
+python-analiza skrypt.py      # /danaco-nexus/danaco-programs/kod/python-analiza/srodowisko/bin/python
 streamlit run app.py …        # ten sam interpreter
 python-analiza -c "import data_profiling, pandas, streamlit; print(data_profiling.__version__, pandas.__version__, streamlit.__version__)"
 # 4.20.0 2.3.3 1.64.0
@@ -144,13 +144,13 @@ czeka); `--server.address 127.0.0.1` — tylko lokalnie. Zatrzymanie: PID z
 WebSocket. Działa przeglądarka sterowana z czekaniem na element (sprawdzone):
 
 ```js
-// zrzut.js — uruchom: env -u DISPLAY NODE_PATH=/danaco/programy/web/webdriverio/srodowisko/node_modules node zrzut.js URL PLIK
+// zrzut.js — uruchom: env -u DISPLAY NODE_PATH=/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules node zrzut.js URL PLIK
 const { remote } = require('webdriverio');
-const CHROME = require('child_process').execSync('readlink -f /danaco/programy/bin/chrome').toString().trim();
+const CHROME = require('child_process').execSync('readlink -f /danaco-nexus/danaco-programs/bin/chrome').toString().trim();
 (async () => {
   const b = await remote({ logLevel: 'warn', capabilities: { browserName: 'chrome',
     'goog:chromeOptions': { binary: CHROME, args: ['--headless=new', '--no-sandbox', '--window-size=1280,900'] },
-    'wdio:chromedriverOptions': { binary: '/danaco/programy/web/webdriverio/program/chromedriver' } } });
+    'wdio:chromedriverOptions': { binary: '/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver' } } });
   try {
     await b.url(process.argv[2]);
     await b.$('[data-testid="stMetricValue"]').waitForDisplayed({ timeout: 20000 });

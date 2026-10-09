@@ -57,8 +57,8 @@ Interfejs tekstowy wymaga prawdziwego terminala. W skryptach i CI używaj `mitmd
 | Element | Wartość |
 |---|---|
 | polecenie | `mitmproxy` |
-| ścieżka | `/danaco/programy/bin/mitmproxy` |
-| środowisko | `/danaco/programy/kod/mitmproxy/srodowisko/bin/` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/mitmproxy` |
+| środowisko | `/danaco-nexus/danaco-programs/kod/mitmproxy/srodowisko/bin/` |
 | wersja | 12.2.3 |
 | dziedzina w rejestrze | bezpieczenstwo |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

@@ -2,12 +2,12 @@
 // (chromedriver --port=9515), potem podłączenie standalone remote() z pakietu
 // "webdriverio" (nie CLI wdio run - w tym środowisku brakuje pakietów runnera,
 // patrz SKILL.md). Uruchomienie:
-//   /danaco/programy/web/webdriverio/program/chromedriver --port=9515 &
-//   NODE_PATH=/danaco/programy/web/webdriverio/srodowisko/node_modules \
+//   /danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver --port=9515 &
+//   NODE_PATH=/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules \
 //     env -u DISPLAY node test-remote-A.js
 const { remote } = require('webdriverio');
 
-const CHROME = '/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
+const CHROME = '/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
 
 (async () => {
   const browser = await remote({
@@ -32,7 +32,7 @@ const CHROME = '/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-l
   const po = await browser.$('#status').getText();
   console.log('STATUS PO KLIKNIECIU:', po);
 
-  await browser.saveScreenshot('/danaco/uzytkownik/admin/tmp/skille-proby/wdio/zrzut-A.png');
+  await browser.saveScreenshot('/danaco-nexus/danaco-user/admin/tmp/skille-proby/wdio/zrzut-A.png');
   console.log('ZRZUT ZAPISANY');
 
   try {

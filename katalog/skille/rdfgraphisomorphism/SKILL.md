@@ -55,7 +55,7 @@ Nakładka istnieje, bo polecenie z rdflib 7.6 kończyło się `TypeError`; nakł
 | Element | Wartość |
 |---|---|
 | polecenie | `rdfgraphisomorphism` |
-| ścieżka | `/danaco/programy/bin/rdfgraphisomorphism` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/rdfgraphisomorphism` |
 | implementacja | nakładka Pythona na `rdflib.compare.isomorphic` |
 | wersja | rdflib 7.6 |
 | dziedzina w rejestrze | dane |
@@ -440,7 +440,7 @@ Najbezpieczniej sprowadzić oba pliki do N-Triples i podawać `--format=nt`: jed
 2. Nadal kod 1: `graph_diff` pokaże różnicę trójek.
 3. Komunikat o nieznanym formacie: sprawdź listę formatów (`xml`, `n3`, `nt`, `trix`, `rdfa`).
 4. Brak odpowiedzi przez długi czas: graf duży z wieloma węzłami pustymi; przerwij i dziel dane.
-5. Brak polecenia: sprawdź ścieżkę `/danaco/programy/bin/rdfgraphisomorphism` i środowisko rdflib.
+5. Brak polecenia: sprawdź ścieżkę `/danaco-nexus/danaco-programs/bin/rdfgraphisomorphism` i środowisko rdflib.
 
 ## 22. Licencja programu
 

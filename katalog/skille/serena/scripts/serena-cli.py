@@ -8,7 +8,7 @@ Użycie:
   serena-cli.py PROJEKT --wsad plik.jsonl             # w każdej linii {"narzedzie": …, "argumenty": {…}}
 Opcje: --kontekst agent|claude-code|ide (domyślnie agent), --czas (czas każdego wywołania na stderr)
 Wynik: dla każdego wywołania linia JSON {"narzedzie", "wynik"} (wynik zdekodowany z JSON, gdy się da).
-Serwer: nakładka /danaco/programy/bin/serena (ustawia SERENA_HOME), bez panelu WWW i okna logów.
+Serwer: nakładka /danaco-nexus/danaco-programs/bin/serena (ustawia SERENA_HOME), bez panelu WWW i okna logów.
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ ap.add_argument("--wsad")
 ap.add_argument("--kontekst", default="agent")
 ap.add_argument("--czas", action="store_true")
 a = ap.parse_args()
-polecenie = ["/danaco/programy/bin/serena", "start-mcp-server", "--project", os.path.abspath(a.projekt),
+polecenie = ["/danaco-nexus/danaco-programs/bin/serena", "start-mcp-server", "--project", os.path.abspath(a.projekt),
              "--context", a.kontekst, "--enable-web-dashboard", "false", "--enable-gui-log-window", "false",
              "--log-level", "WARNING"]
 wywolania = []

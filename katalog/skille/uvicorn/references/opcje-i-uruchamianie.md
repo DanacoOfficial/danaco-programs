@@ -12,7 +12,7 @@ temat: "Uruchamianie uvicorn: wybór środowiska, opcje, dyscyplina startu i zat
 
 ## Którego uvicorn użyć
 
-`uvicorn` z `/danaco/programy/bin` to polecenie ze środowiska `semgrep` (Starlette 1.6, `httpx`, bez FastAPI). Ładuje aplikację w interpreterze tego środowiska, więc aplikacja widzi tylko jego biblioteki.
+`uvicorn` z `/danaco-nexus/danaco-programs/bin` to polecenie ze środowiska `semgrep` (Starlette 1.6, `httpx`, bez FastAPI). Ładuje aplikację w interpreterze tego środowiska, więc aplikacja widzi tylko jego biblioteki.
 
 | Sytuacja | Postępowanie |
 |---|---|

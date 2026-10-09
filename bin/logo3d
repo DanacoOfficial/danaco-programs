@@ -1,7 +1,7 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # logo3d: logo 3D z SVG/tekstu w Blenderze (extrude+bevel, PBR, HDRI, Cycles PNG RGBA). Pomoc: logo3d -h
-# Skrypt sceny: <katalog nakladki>/../grafika/logo3d/logo3d.py (docelowo /danaco/programy/grafika/logo3d).
+# Skrypt sceny: <katalog nakladki>/../grafika/logo3d/logo3d.py (docelowo /danaco-nexus/danaco-programs/grafika/logo3d).
 B="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 SKRYPT="${LOGO3D_SKRYPT:-$B/../grafika/logo3d/logo3d.py}"
 K=$DANACO_KONTO
@@ -10,5 +10,5 @@ export TMPDIR
 export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
 mkdir -p "$TMPDIR" "$BLENDER_USER_RESOURCES" 2>/dev/null
 # Watki renderu: domyslnie 8 (serwer wspoldzielony; Blender bez -t bierze wszystkie 32). LOGO3D_WATKI=0 = wszystkie.
-exec /danaco/programy/3d/blender/program/blender -b --factory-startup --python-exit-code 1 \
+exec /danaco-nexus/danaco-programs/3d/blender/program/blender -b --factory-startup --python-exit-code 1 \
   -t "${LOGO3D_WATKI:-8}" -P "$SKRYPT" -- "$@"

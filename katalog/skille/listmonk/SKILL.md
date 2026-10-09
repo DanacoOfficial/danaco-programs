@@ -36,13 +36,13 @@ wzorzec do instancji w katalogu projektu klienta.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `listmonk` → `/danaco/programy/bin/listmonk` (skrypt `sh`: `exec /danaco/programy/aplikacje/listmonk/program/listmonk "$@"`) |
-| Program | `/danaco/programy/aplikacje/listmonk/program/listmonk` (+ `LICENSE`, `README.md`); identyczna kopia w `/danaco/programy/web/listmonk/program` |
+| Polecenie | `listmonk` → `/danaco-nexus/danaco-programs/bin/listmonk` (skrypt `sh`: `exec /danaco-nexus/danaco-programs/aplikacje/listmonk/program/listmonk "$@"`) |
+| Program | `/danaco-nexus/danaco-programs/aplikacje/listmonk/program/listmonk` (+ `LICENSE`, `README.md`); identyczna kopia w `/danaco-nexus/danaco-programs/web/listmonk/program` |
 | Wersja | `listmonk --version` → `v6.2.0 (ef0a7587 2026-06-26T10:21:29Z, linux/amd64)` |
-| Rejestr | `/danaco/programy/katalog/rejestr/devops.json`, wpis `listmonk` (dział `devops`); `kiedy_NIE_uzywac`: nie uruchamiać na stałe z katalogu programów |
-| Opis | `/danaco/programy/aplikacje/listmonk/README.md` (kroki instancji projektu) |
-| PostgreSQL | `initdb`, `pg_ctl`, `psql`, `createdb`, `pg_dump`, `pg_restore` (PostgreSQL 18.6) w `/danaco/programy/bin` |
-| Poczta testowa | `mailpit` 1.31.3 (`/danaco/programy/bin/mailpit`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/devops.json`, wpis `listmonk` (dział `devops`); `kiedy_NIE_uzywac`: nie uruchamiać na stałe z katalogu programów |
+| Opis | `/danaco-nexus/danaco-programs/aplikacje/listmonk/README.md` (kroki instancji projektu) |
+| PostgreSQL | `initdb`, `pg_ctl`, `psql`, `createdb`, `pg_dump`, `pg_restore` (PostgreSQL 18.6) w `/danaco-nexus/danaco-programs/bin` |
+| Poczta testowa | `mailpit` 1.31.3 (`/danaco-nexus/danaco-programs/bin/mailpit`) |
 | Konfiguracja instancji | `config.toml` w katalogu instancji (`[app] address`, `[db] host/port/user/password/database/ssl_mode`); zmienne `LISTMONK_app__address`, `LISTMONK_db__host` itd. nadpisują plik |
 | Konto administratora | tylko przy `--install`: `LISTMONK_ADMIN_USER`, `LISTMONK_ADMIN_PASSWORD` (nie w pliku) |
 
@@ -51,12 +51,12 @@ wzorzec do instancji w katalogu projektu klienta.
 - listmonk nie ma pamięci podręcznej; wszystko jest w bazie. W katalogu instancji leżą tylko `config.toml`,
   dziennik (jeśli go przekierujesz) i — przy przechowywaniu mediów na dysku — katalog `uploads`
   (dostawca `filesystem`, komunikat `media upload provider: filesystem` przy starcie).
-- Instancje próbne: katalog w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), prywatny klaster PostgreSQL
+- Instancje próbne: katalog w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), prywatny klaster PostgreSQL
   tamże (pusty klaster z bazą listmonk zajął 49 MB), Mailpit z plikiem bazy w tym samym katalogu.
   Po próbie: zatrzymaj listmonk, Mailpit i `pg_ctl stop`, usuń katalog klastra.
 - Instancja projektu: katalog projektu (np. `…/projekt/listmonk/`), baza PostgreSQL projektu, stałe
   uruchomienie przez jednostkę systemd projektu i Caddy przed nią (według README; tego wariantu nie
-  sprawdzano w tej sesji). Nigdy z `/danaco/programy` ani z `~`.
+  sprawdzano w tej sesji). Nigdy z `/danaco-nexus/danaco-programs` ani z `~`.
 - Hasła (bazy, tokeny API) trzymaj w plikach z prawami 600 w katalogu instancji albo w menedżerze sekretów
   projektu — nie w poleceniach zapisywanych do historii.
 
@@ -342,7 +342,7 @@ kopia instancji — `config.toml` zawiera tylko połączenie, a ustawienia SMTP,
 
 ## 9. Checklista
 
-- [ ] Instancja w katalogu projektu (nie w `/danaco/programy`, nie w `~`), `address` na 127.0.0.1, Caddy przed nią.
+- [ ] Instancja w katalogu projektu (nie w `/danaco-nexus/danaco-programs`, nie w `~`), `address` na 127.0.0.1, Caddy przed nią.
 - [ ] Baza PostgreSQL projektu z hasłem; `config.toml` z prawami 600.
 - [ ] Instalacja tylko `--install --idempotent`; po zmianie wersji `--upgrade --yes`.
 - [ ] Hasło administratora ze zmiennych; token API w pliku 600, rola z minimalnymi uprawnieniami.
@@ -361,11 +361,11 @@ kopia instancji — `config.toml` zawiera tylko połączenie, a ustawienia SMTP,
    wysyłka testowa, start i statystyka `sent`.
 5. **Integracje.** Przepisy 12–13: wiadomości transakcyjne z aplikacji, import CSV z kontrolą dziennika.
 6. **Produkcja.** Przepisy 14–15: `--upgrade`, zmienne `LISTMONK_…`, tryb pasywny, kopie bazy; potem jednostka
-   systemd projektu i Caddy według `/danaco/programy/aplikacje/listmonk/README.md`.
+   systemd projektu i Caddy według `/danaco-nexus/danaco-programs/aplikacje/listmonk/README.md`.
 
 ## 11. Licencja
 
-listmonk — AGPL-3.0 (`/danaco/programy/aplikacje/listmonk/program/LICENSE`). Udostępnienie zmodyfikowanej
+listmonk — AGPL-3.0 (`/danaco-nexus/danaco-programs/aplikacje/listmonk/program/LICENSE`). Udostępnienie zmodyfikowanej
 wersji jako usługi sieciowej wymaga udostępnienia jej kodu użytkownikom; zwykłe użycie niezmienionej binarki
 do wysyłki newslettera nie nakłada licencji na treści ani dane klienta. Materiały pomocnicze:
 `references/kampanie-i-wdrozenie.md`, `references/porownanie-i-bezpieczenstwo.md`.

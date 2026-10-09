@@ -10,7 +10,7 @@ license: Django, Wagtail, Celery, DRF (BSD-3-Clause); gunicorn, granian, WhiteNo
 
 | Polecenie | Co to jest (sprawdzone 02.10.2026) |
 |---|---|
-| `python-web` | Python 3.13.15 środowiska `/danaco/programy/web/python-web/srodowisko` |
+| `python-web` | Python 3.13.15 środowiska `/danaco-nexus/danaco-programs/web/python-web/srodowisko` |
 | `django-admin` | Django **6.1.1** |
 | `wagtail` | Wagtail **8.0** (CMS na Django) |
 | `celery` | Celery 5.6.3 (bez klienta `redis` — broker Redis/Valkey nie zadziała) |
@@ -33,7 +33,7 @@ Wybór narzędzia:
 
 **Środowisko `python-web` to narzędzie do prototypu i prób.** Projekt klienta z własnymi
 zależnościami ma własne środowisko w katalogu projektu (`uv venv`, `uv pip install -r
-requirements.txt`, cache uv w `/danaco/cache`) — nie instaluj niczego do `/danaco/programy/web/python-web`.
+requirements.txt`, cache uv w `/danaco-nexus/danaco-cache`) — nie instaluj niczego do `/danaco-nexus/danaco-programs/web/python-web`.
 
 ## 2. Zasady dobrej aplikacji Django (kryteria jakości)
 

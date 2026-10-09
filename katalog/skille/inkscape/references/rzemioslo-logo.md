@@ -30,7 +30,7 @@ Inkscape jest tu narzędziem wykonawczym – jakość decyduje się w regułach 
 5. **Siatka i moduł**: wymiary elementów jako wielokrotności jednego modułu (np. 4 px przy szerokości
    sygnetu 64). Ułatwia to budowę favicon na siatce pikseli i opis pola ochronnego.
 6. **Krój**: dla logotypu krój z licencją dopuszczającą logo (OFL – Google Fonts – tak; kroje
-   „personal use” – nie). Na serwerze: `/danaco/programy/zasoby/kroje` (fontsource, Google Fonts) –
+   „personal use” – nie). Na serwerze: `/danaco-nexus/danaco-programs/zasoby/kroje` (fontsource, Google Fonts) –
    sprawdź `fc-match "Nazwa"`; kerning par w logotypie koryguj ręcznie (`letter-spacing` to tylko
    tracking całości).
 7. **Tracking wersalików**: deskryptor wersalikami potrzebuje rozstrzelenia 5–15% stopnia pisma

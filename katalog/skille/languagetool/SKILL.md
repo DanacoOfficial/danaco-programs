@@ -5,7 +5,7 @@ description: "LanguageTool 6.6 na serwerze Danaco (`languagetool-commandline.jar
 
 # LanguageTool — korekta polskiego tekstu: co wykrywa, czego nie, jak nie zepsuć tekstu
 
-LanguageTool 6.6 (`/danaco/programy/serwery/languagetool`): usługa HTTP działa stale na
+LanguageTool 6.6 (`/danaco-nexus/danaco-programs/serwery/languagetool`): usługa HTTP działa stale na
 **127.0.0.1:8010** (60 języków) — to pierwszy wybór; CLI `languagetool` (nakładka na
 `languagetool-commandline.jar`, JDK 21) — do pojedynczych plików bez usługi. Sprawdzone 02.10.2026
 na danaco-nexus na 20 zdaniach z typowymi błędami (pliki próbne w `$TMPDIR`).
@@ -61,7 +61,7 @@ jednoznacznych regułach (np. `-e JEDNOSTKA_LICZBA,WORD_REPEAT_RULE`) i z przegl
 ## 3. Przepis główny — korekta pliku z raportem
 
 ```bash
-python3 /danaco/programy/katalog/skille/languagetool/references/lt_sprawdz.py tekst.txt \
+python3 /danaco-nexus/danaco-programs/katalog/skille/languagetool/references/lt_sprawdz.py tekst.txt \
   --slownik slownik-projektu.txt [--picky] [--wylacz W_NAWIAZANIU_DO,W_TEMACIE] [--json]
 ```
 Wysyła plik do usługi częściami po akapitach (≤ 20 000 znaków), pomija zgłoszenia pisowni słów ze

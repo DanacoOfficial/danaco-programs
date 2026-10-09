@@ -57,7 +57,7 @@ Format `.drawio` to XML mxGraph. Najtrudniejsze w ręcznym pisaniu są współrz
 zapisz węzły w (0,0), a układ policzy `--layout`.
 
 ```bash
-S=/danaco/programy/katalog/skille/drawio/references/generuj_drawio.py
+S=/danaco-nexus/danaco-programs/katalog/skille/drawio/references/generuj_drawio.py
 cat > opis.json <<'E'
 {"wezly": [["start","Zamówienie złożone","start"],["plat","Płatność OK?","decyzja"],
            ["mag","Kompletacja\nw magazynie","proces"],["wys","Wysyłka kurierem","proces"],

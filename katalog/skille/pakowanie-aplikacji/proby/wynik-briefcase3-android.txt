@@ -6,7 +6,7 @@
 
   The Android SDK specified by ANDROID_HOME at:
 
-    /danaco/programy/kod/android/sdk
+    /danaco-nexus/danaco-programs/kod/android/sdk
 
   does not contain Command-Line Tools version 19.0. Briefcase requires this
   version to be installed to use an external Android SDK. Use Android Studio's
@@ -36,7 +36,7 @@ and accept the Android SDK license when prompted. You may need an Internet
 connection.
 Saving log... started
 
-Log saved to /danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/logs/briefcase.2026_09_28-13_24_26.create.log
+Log saved to /danaco-nexus/danaco-user/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/logs/briefcase.2026_09_28-13_24_26.create.log
 
 Saving log... done
 

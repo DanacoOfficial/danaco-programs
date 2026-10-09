@@ -11,7 +11,7 @@ Chrome for Testing to oficjalna, stabilna, przeznaczona do automatyzacji dystryb
 (bez auto-aktualizacji, bez integracji z kontem Google, wersjonowana precyzyjnie) — dokładnie ta sama
 przeglądarka co zwykły Chrome, ale zamrożona na konkretną wersję i pozbawiona elementów niepożądanych
 w środowisku serwerowym/CI. Wersja na serwerze: **153.0.8010.36** (`chrome --version`). Na Danaco to
-JEDYNE polecenie `chrome` (wywołanie `/danaco/programy/bin/chrome` uruchamia dokładnie to binarium).
+JEDYNE polecenie `chrome` (wywołanie `/danaco-nexus/danaco-programs/bin/chrome` uruchamia dokładnie to binarium).
 
 **Mocne strony:**
 - **Tryb `--headless=new`** — renderuje stronę bez żadnego okna/serwera X, prostsze niż `xvfb-run`
@@ -47,11 +47,11 @@ JEDYNE polecenie `chrome` (wywołanie `/danaco/programy/bin/chrome` uruchamia do
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/bin/chrome --version
+/danaco-nexus/danaco-programs/bin/chrome --version
 # Google Chrome for Testing 153.0.8010.36
 ```
 Polecenie jest w PATH jako `chrome`. Rzeczywiste binarium leży pod
-`/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome` — wywołanie `chrome` z PATH
+`/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome` — wywołanie `chrome` z PATH
 jest cienką nakładką wskazującą na tę ścieżkę; w skryptach i przepisach zawsze używaj samej nazwy
 `chrome`, nie pełnej ścieżki wersji (numer wersji w ścieżce zmieni się przy aktualizacji dystrybucji;
 polecenie `chrome` z PATH pozostaje stabilnym punktem wejścia niezależnie od wersji).
@@ -246,7 +246,7 @@ Strona próbna: polski nagłówek, `@page{size:A4;margin:15mm}`, akapit zmienian
 | Sprawdzenie | Wynik | Wniosek |
 |---|---|---|
 | `--screenshot --window-size=1200,800` | PNG 1200×800, 1,1 s | rozmiar zrzutu = okno; całą długość strony daje CDP/Playwright, nie flaga |
-| `--print-to-pdf` bez dodatkowych flag | A4, 1 strona, **w stopce data `1.10.2026, 23:53` i ścieżka `file:///danaco/cache/…/s.html`** | domyślna stopka ujawnia ścieżkę lokalną — dla klienta zawsze `--no-pdf-header-footer` |
+| `--print-to-pdf` bez dodatkowych flag | A4, 1 strona, **w stopce data `1.10.2026, 23:53` i ścieżka `file:///danaco-nexus/danaco-cache/…/s.html`** | domyślna stopka ujawnia ścieżkę lokalną — dla klienta zawsze `--no-pdf-header-footer` |
 | PDF i `--dump-dom` bez czekania | akapit `przed` | Chrome drukuje zaraz po `load`; treść z `setTimeout`/`fetch` nie zdąży |
 | to samo z `--virtual-time-budget=3000` | akapit `po JS` | czas wirtualny przyspiesza timery — strona „odczekuje” 3 s natychmiast |
 | `pdffonts` | `Arimo`, `Arimo-Bold`, osadzone (`emb yes`), polskie znaki poprawne w `pdftotext` | `sans-serif` w Chrome trafił na Arimo, choć `fc-match sans-serif` zwraca Noto Sans — podawaj krój jawnie (`font-family: "Noto Sans"`) albo osadzaj `@font-face` |

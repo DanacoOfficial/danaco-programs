@@ -1,6 +1,6 @@
 ---
 name: easyocr
-description: "EasyOCR 1.7.2 (PyTorch, CPU) jako biblioteka i opcjonalny silnik OCR w docling (`docling convert --ocr-engine easyocr`), w środowisku python-dokumenty, modele w /danaco/programy/modele/docling/EasyOcr. Polecenie `easyocr` wycofano z rejestru 02.10.2026: w próbie porównawczej był słabszy od rapidocr, paddleocr i tesseract (rozbijał wiersze, „Z 0.0.”, „Swiętokrzyska”, 1 GB RAM). Sięgaj po ten skill, gdy w kodzie lub konfiguracji docling pojawia się EasyOCR, gdy trzeba zdecydować o silniku OCR w docling albo utrzymać stary skrypt `import easyocr`. Nowy OCR obrazu → rapidocr / tesseract / paddleocr; pismo odręczne → ocr-vlm; dokument ze strukturą → docling (domyślnie RapidOCR)."
+description: "EasyOCR 1.7.2 (PyTorch, CPU) jako biblioteka i opcjonalny silnik OCR w docling (`docling convert --ocr-engine easyocr`), w środowisku python-dokumenty, modele w /danaco-nexus/danaco-programs/modele/docling/EasyOcr. Polecenie `easyocr` wycofano z rejestru 02.10.2026: w próbie porównawczej był słabszy od rapidocr, paddleocr i tesseract (rozbijał wiersze, „Z 0.0.”, „Swiętokrzyska”, 1 GB RAM). Sięgaj po ten skill, gdy w kodzie lub konfiguracji docling pojawia się EasyOCR, gdy trzeba zdecydować o silniku OCR w docling albo utrzymać stary skrypt `import easyocr`. Nowy OCR obrazu → rapidocr / tesseract / paddleocr; pismo odręczne → ocr-vlm; dokument ze strukturą → docling (domyślnie RapidOCR)."
 ---
 
 # easyocr — biblioteka i silnik OCR w docling (polecenie wycofane 02.10.2026)
@@ -35,7 +35,7 @@ Próba audytu 02.10.2026 — polski druk o znanej treści (5 wierszy z „Zażó
 ## 2. EasyOCR w docling — kiedy i jak (sprawdzone 02.10.2026)
 
 `docling convert` domyślnie (`--ocr-engine auto`) wybiera **RapidOCR** z modelami
-`/danaco/programy/modele/docling/RapidOcr/PP-OCRv6_*` (w logu `-v`: „Nemotron cannot be used… Using
+`/danaco-nexus/danaco-programs/modele/docling/RapidOcr/PP-OCRv6_*` (w logu `-v`: „Nemotron cannot be used… Using
 engine_name: onnxruntime”). EasyOCR działa tylko na żądanie. Próba na obrazie faktury
 (`proby/faktura-test.png`, `docling convert --to md`):
 
@@ -59,14 +59,14 @@ docling convert --to md --output wynik skan.png                                 
 
 ## 3. Biblioteka w Pythonie — utrzymanie starych skryptów
 
-Interpreter: `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python` (`easyocr` 1.7.2,
-torch 2.14.0+cpu). Modele (tylko do odczytu): `/danaco/programy/modele/docling/EasyOcr/` —
+Interpreter: `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python` (`easyocr` 1.7.2,
+torch 2.14.0+cpu). Modele (tylko do odczytu): `/danaco-nexus/danaco-programs/modele/docling/EasyOcr/` —
 `craft_mlt_25k.pth` (83 MB), `latin_g2.pth`, `english_g2.pth` (po 15 MB).
 
 ```python
 import easyocr
 r = easyocr.Reader(['pl', 'en'], gpu=False,
-                   model_storage_directory='/danaco/programy/modele/docling/EasyOcr',
+                   model_storage_directory='/danaco-nexus/danaco-programs/modele/docling/EasyOcr',
                    user_network_directory='.easyocr-siec', download_enabled=False)
 for ramka, tekst, pewnosc in r.readtext('obraz.png', paragraph=False):
     print(round(pewnosc, 2), tekst)

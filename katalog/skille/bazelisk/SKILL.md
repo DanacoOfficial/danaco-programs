@@ -15,8 +15,8 @@ description: "Bazelisk/Bazel 9.2: odtwarzalna, przyrostowa budowa monorepo wielo
 | Proste zadania projektu | `just`/`make` (skill `automatyzacja-zadan-repo`) |
 
 Wersje (02.10.2026): Bazelisk 1.29.0 uruchamia Bazel 9.2.0 (JDK 21). Pamięć Bazela:
-`/danaco/cache/konta/<konto>/xdg/bazel` (na koncie admin 636 MB) , pobrane wersje Bazela
-— wspólne `/danaco/cache/bazelisk` (`BAZELISK_HOME` z nakładki, zapis grupy `programy-zapis`; sprawdzone
+`/danaco-nexus/danaco-cache/konta/<konto>/xdg/bazel` (na koncie admin 636 MB) , pobrane wersje Bazela
+— wspólne `/danaco-nexus/danaco-cache/bazelisk` (`BAZELISK_HOME` z nakładki, zapis grupy `programy-zapis`; sprawdzone
 02.10.2026 `sh -x bazelisk version` → Bazel 9.2.0); stary katalog `…/xdg/bazelisk` (125 MB) nie jest już
 używany. Gdy wspólny katalog nie przyjmuje zapisu (piaskownica Nexusa), pomocnik `bin/.zapis-konta.sh`
 przestawia `BAZELISK_HOME` na `$DANACO_KONTO/bazelisk` w katalogu zadania (bez sieci nowej wersji tam nie pobierzesz). Sieć bezpośrednia: pierwsze użycie wersji z `.bazelversion`
@@ -60,7 +60,7 @@ nice -n 19 bazelisk build //...      # zimno 6,3 s (17 akcji), ponownie 0,18 s (
 bazelisk test //... --test_output=errors   # 1 pass, 1 fail → kod wyjścia 3
 bazelisk test //:test_ok             # drugi raz: „(cached) PASSED” — test nie uruchamia się ponownie
 bazelisk query 'deps(//:aplikacja)'  # //:aplikacja, //:aplikacja.sh, @rules_shell//…, @@platforms//…
-bazelisk info output_base            # /danaco/cache/konta/admin/xdg/bazel/_bazel_admin/<skrót>
+bazelisk info output_base            # /danaco-nexus/danaco-cache/konta/admin/xdg/bazel/_bazel_admin/<skrót>
 bazelisk shutdown
 ```
 

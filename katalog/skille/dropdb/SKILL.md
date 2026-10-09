@@ -60,14 +60,14 @@ Zasada rozstrzygania: jeśli trzeba pozbyć się całej bazy, użyj `dropdb`. Je
 | Element | Wartość |
 |---|---|
 | Polecenie | `dropdb` |
-| Ścieżka | `/danaco/programy/bin/dropdb` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/dropdb` |
 | Wersja | PostgreSQL 18.6 |
 | Pozostałe polecenia | `createdb`, `psql`, `pg_dump`, `pg_restore`, `pg_ctl`, `initdb` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `dropdb --version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Klastry projektów leżą w katalogach projektów (na przykład
-`/danaco/projekty/sklep/pg`), a klaster próbny w `$TMPDIR` lub w katalogu sesji.
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Klastry projektów leżą w katalogach projektów (na przykład
+`/danaco-nexus/danaco-projects/sklep/pg`), a klaster próbny w `$TMPDIR` lub w katalogu sesji.
 
 ## Zasady uruchamiania
 
@@ -86,7 +86,7 @@ Zasada rozstrzygania: jeśli trzeba pozbyć się całej bazy, użyj `dropdb`. Je
 ## Wywołanie wzorcowe
 
 ```bash
-dropdb -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test
+dropdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --if-exists sklep_test
 ```
 
 ## Najważniejsze opcje

@@ -63,14 +63,14 @@ Zalecana droga: najpierw `q8_0`, porównaj wynik odsłuchem i metryką, potem sc
 
 ## Specyfikacja rodziny
 
-Rodzina musi mieć specyfikację w `/danaco/programy/dzwiek/audio-cpp/src/model_specs/RODZINA.json`. Bez niej program zatrzymuje konwersję. Opcja
+Rodzina musi mieć specyfikację w `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/RODZINA.json`. Bez niej program zatrzymuje konwersję. Opcja
 `--allow-missing-model-spec` wyłącznie do prób przekazuje decyzję wykonawcy, bo wynik może nie ładować się w audio.cpp. Układ plików pakietu wynikowego opisuje
 `src/docs/models/RODZINA.md` (tabela "Model directory").
 
 ## Pamięć i miejsce zapisu
 
 - Konwersja dużego modelu potrzebuje pamięci rzędu rozmiaru wag w pełnej precyzji; sprawdź `free -g` przed uruchomieniem.
-- Wynik zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog `/danaco/programy/modele` wymaga uprawnień grupy zapisu i nie jest miejscem prób.
+- Wynik zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog `/danaco-nexus/danaco-programs/modele` wymaga uprawnień grupy zapisu i nie jest miejscem prób.
 - Plik wynikowy duży, więc sprawdź wolne miejsce (`df -h`) w miejscu zapisu przed startem.
 - Nie nadpisuj istniejących wag bez wyraźnego polecenia; `--overwrite` stosuj świadomie.
 

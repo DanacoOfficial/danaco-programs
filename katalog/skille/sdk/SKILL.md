@@ -5,16 +5,16 @@ description: "Android SDK — build-tools (aapt2, d8, apksigner, zipalign, aidl)
 
 # sdk — Android SDK: kontrola, podpis i wydanie APK
 
-Android SDK w `/danaco/programy/kod/android/sdk`: platform-tools (`adb` 1.0.41/37.0.1, `fastboot`
+Android SDK w `/danaco-nexus/danaco-programs/kod/android/sdk`: platform-tools (`adb` 1.0.41/37.0.1, `fastboot`
 37.0.1), build-tools 35.0.0 i 36.0.0 (`aapt2`, `apksigner`, `zipalign`, `d8`, `aidl`),
 platforms/android-36, cmdline-tools. Obok: `bundletool` 1.18.3 (AAB), `keytool` z JDK 21.
 Sprawdzone 02.10.2026 na danaco-nexus na dwóch prawdziwych APK (MeshCentral agent 9,2 MB, szablon
 Godot 105 MB z bibliotekami natywnymi).
 
 ```bash
-B=/danaco/programy/kod/android/sdk/build-tools/36.0.0
-export JAVA_HOME=/danaco/programy/kod/java/jdk-21        # apksigner (Java) tego wymaga
-export ANDROID_HOME=/danaco/programy/kod/android/sdk     # dla Gradle/Flutter
+B=/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0
+export JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21        # apksigner (Java) tego wymaga
+export ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk     # dla Gradle/Flutter
 ```
 `adb`, `fastboot`, `aapt2`, `apksigner`, `zipalign`, `bundletool` mają nakładki w PATH; `d8`, `aidl`
 — przez `$B/`. **Nie uruchamiaj `sdkmanager`** (pobiera ok. 250 MB do `~/.android`); stan SDK:
@@ -60,7 +60,7 @@ uprawnienie to ryzyko odrzucenia i gorsza ocena prywatności.
 ## 2. Przepis główny — kontrola APK przed wydaniem
 
 ```bash
-/danaco/programy/katalog/skille/sdk/references/kontrola_apk.sh aplikacja.apk; echo $?
+/danaco-nexus/danaco-programs/katalog/skille/sdk/references/kontrola_apk.sh aplikacja.apk; echo $?
 ```
 Skrypt wypisuje pakiet, wersje, minSdk/targetSdk, architektury; zgłasza `application-debuggable`,
 uprawnienia wymagające uzasadnienia, schematy podpisu, DN i SHA-256 certyfikatu, podpis debug,
@@ -142,7 +142,7 @@ tylko dla debug), `INSTALL_PARSE_FAILED_NO_CERTIFICATES` (niepodpisany), `INSTAL
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `DOES NOT VERIFY` | APK niepodpisany albo zmieniony po podpisie | `zipalign` przed `apksigner`, ponowny podpis |
-| `apksigner`: brak Javy / zła wersja | `JAVA_HOME` | `JAVA_HOME=/danaco/programy/kod/java/jdk-21` |
+| `apksigner`: brak Javy / zła wersja | `JAVA_HOME` | `JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21` |
 | Play: „does not support 16 KB” | `.so` z wyrównaniem 4 KB | NDK r28+ lub flaga linkera `-Wl,-z,max-page-size=16384`; `zipalign -P 16` |
 | v1 brakuje, a aplikacja ma działać na Androidzie 6 | minSdk ≥ 24 w manifeście | obniż minSdk albo `--v1-signing-enabled true` |
 | pobranie 250 MB do `~/.android` | uruchomiono `sdkmanager` | `ls` katalogów SDK |

@@ -25,7 +25,7 @@ klient przysyła CSV/Excel, trzeba policzyć sumy, trendy, zestawienia i oddać 
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
 ```bash
-python-dane skrypt.py          # = /danaco/programy/kod/python/srodowiska/dane/bin/python
+python-dane skrypt.py          # = /danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python
 python-dane -c "import pandas, polars; print(pandas.__version__, polars.__version__)"   # 3.0.5 1.44.2
 ```
 

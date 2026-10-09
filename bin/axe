@@ -1,10 +1,10 @@
 #!/bin/sh
 # axe-core CLI: audyt dostepnosci WCAG strony w Chrome bez okna.
-# Dopisuje Chrome for Testing z /danaco/programy/bin/chrome i zgodny chromedriver (web/axe-core/program),
+# Dopisuje Chrome for Testing z /danaco-nexus/danaco-programs/bin/chrome i zgodny chromedriver (web/axe-core/program),
 # chyba ze podano --chrome-path / --chromedriver-path.
-N=/danaco/programy/kod/node
-CHROME="${AXE_CHROME_PATH:-$(readlink -f /danaco/programy/bin/chrome)}"
-DRIVER="${AXE_CHROMEDRIVER_PATH:-/danaco/programy/web/axe-core/program/chromedriver}"
+N=/danaco-nexus/danaco-programs/kod/node
+CHROME="${AXE_CHROME_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
+DRIVER="${AXE_CHROMEDRIVER_PATH:-/danaco-nexus/danaco-programs/web/axe-core/program/chromedriver}"
 EXTRA=""
 case " $* " in *" --chrome-path"*) ;; *) EXTRA="$EXTRA --chrome-path=$CHROME" ;; esac
 case " $* " in *" --chromedriver-path"*) ;; *) EXTRA="$EXTRA --chromedriver-path=$DRIVER" ;; esac

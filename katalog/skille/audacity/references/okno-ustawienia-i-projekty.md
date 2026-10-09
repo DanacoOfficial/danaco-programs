@@ -29,12 +29,12 @@ błędny. Każdą operację wsadową wykonuj programami `sox` i `ffmpeg` (patrz 
 
 | Co | Gdzie |
 |---|---|
-| nakładka | `/danaco/programy/bin/audacity` → `program/app/AppRun` |
-| program (rozpakowany AppImage) | `/danaco/programy/dzwiek/audacity/program/app/` |
-| README programu | `/danaco/programy/dzwiek/audacity/README.md` |
+| nakładka | `/danaco-nexus/danaco-programs/bin/audacity` → `program/app/AppRun` |
+| program (rozpakowany AppImage) | `/danaco-nexus/danaco-programs/dzwiek/audacity/program/app/` |
+| README programu | `/danaco-nexus/danaco-programs/dzwiek/audacity/README.md` |
 | ustawienia konta | `~/.config/audacity4/` (zapisywalne) |
-| dane konta | `$XDG_DATA_HOME/audacity4/`, na koncie admin `/danaco/cache/konta/admin/local/share/` |
-| pamięć podręczna | `$XDG_CACHE_HOME/Audacity` (`/danaco/cache/konta/<konto>/xdg/Audacity`) |
+| dane konta | `$XDG_DATA_HOME/audacity4/`, na koncie admin `/danaco-nexus/danaco-cache/konta/admin/local/share/` |
+| pamięć podręczna | `$XDG_CACHE_HOME/Audacity` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg/Audacity`) |
 
 `AppRun` przy starcie sprawdza biblioteki systemu i w razie braku dokłada zapasowe; na stderr wypisuje ścieżki
 `libjack.so.0` i `libnss3.so`, co nie jest błędem.

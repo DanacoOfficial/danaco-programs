@@ -61,7 +61,7 @@ warstwy Zoekt).
 zoekt-index -version projekt-a
 # zoekt-index version ""
 ```
-Wszystkie cztery polecenia w `/danaco/programy/bin/` (PATH): `zoekt`, `zoekt-index`,
+Wszystkie cztery polecenia w `/danaco-nexus/danaco-programs/bin/` (PATH): `zoekt`, `zoekt-index`,
 `zoekt-git-index`, `zoekt-webserver`. **Uwaga potwierdzona testem**: `-version` bez podania choć
 jednej ścieżki wejściowej powoduje, że program (sprawdzając najpierw obowiązkowe argumenty
 pozycyjne) wypisuje **pełną listę opcji zamiast numeru wersji**; nawet z poprawnym argumentem
@@ -350,7 +350,7 @@ wyników wyszukiwania. Brak modeli AI, brak zależności od danych objętych oso
 
 ## Polecenia zoekt-archive-index i zoekt-merge-index
 
-Dwa uzupełniające polecenia w `/danaco/programy/bin/` (nakładki na programy z `/danaco/programy/kod/zoekt/program/`).
+Dwa uzupełniające polecenia w `/danaco-nexus/danaco-programs/bin/` (nakładki na programy z `/danaco-nexus/danaco-programs/kod/zoekt/program/`).
 
 **`zoekt-archive-index`** buduje indeks z archiwum `.tar` albo `.tar.gz` – pliku lokalnego lub adresu URL (np. wydania z serwisu kodu), bez klonowania repozytorium.
 

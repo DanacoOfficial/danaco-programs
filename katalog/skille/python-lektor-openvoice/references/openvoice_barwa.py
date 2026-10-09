@@ -15,7 +15,7 @@ import time
 
 from openvoice.api import OpenVoiceBaseClass, ToneColorConverter
 
-M = "/danaco/programy/modele/lektor/openvoice-v2/converter"
+M = "/danaco-nexus/danaco-programs/modele/lektor/openvoice-v2/converter"
 
 p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 p.add_argument("--zrodlo", nargs="+", required=True, help="nagranie (nagrania) do zmiany barwy")

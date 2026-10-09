@@ -40,10 +40,10 @@ regułami poprawności — inaczej połowa konfiguracji z internetu wywali się 
 
 ```
 stylelint --version   # 17.15.0
-command -v stylelint    # /danaco/programy/kod/node/bin/stylelint
+command -v stylelint    # /danaco-nexus/danaco-programs/kod/node/bin/stylelint
 ```
 
-Na PATH przez `sciezki.sh` (`node/bin`). Rejestr: `/danaco/programy/katalog/rejestr/web.json`, dział `web`,
+Na PATH przez `sciezki.sh` (`node/bin`). Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/web.json`, dział `web`,
 próba `stylelint --version`. **Dwie kluczowe pułapki tego serwera (zweryfikowane):**
 
 1. **Brak globalnej konfiguracji.** `stylelint-config-standard` (ani inne `stylelint-config-*`) **nie jest
@@ -63,7 +63,7 @@ próba `stylelint --version`. **Dwie kluczowe pułapki tego serwera (zweryfikowa
 - `--cache` przyspiesza kolejne przebiegi (plik `.stylelintcache`); domyślnie w katalogu roboczym —
   trzymaj go poza katalogiem wynikowym albo w `.gitignore`.
 - Stylelint sam nic nie pobiera z sieci; potrzebne pakiety (configi, składnie) instaluje się z góry w projekcie.
-- Próby, arkusze testowe i cache trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby, arkusze testowe i cache trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - **Odnajdywanie konfiguracji:** bez `--config` stylelint szuka `.stylelintrc*`/`stylelint.config.*` w
   katalogu pliku i w górę drzewa, aż do korzenia projektu — jak wiele narzędzi Node. Przy nieoczekiwanym
   zestawie reguł sprawdź `--print-config` (przepis 10), która konfiguracja faktycznie zadziałała.

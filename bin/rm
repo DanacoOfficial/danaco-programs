@@ -12,42 +12,42 @@
 # Gdy nad katalogiem projektow stoi warstwa kosza (danaco-kosz-fuse), nakladka
 # schodzi z drogi i przekazuje sterowanie do /bin/rm.
 #
-# Plik z innego dysku niz /danaco/kosz trafia do kosza na swoim dysku
+# Plik z innego dysku niz /danaco-nexus/danaco-trash trafia do kosza na swoim dysku
 # (<punkt montowania>/.danaco-kosz): przeniesienie jest wtedy zwyklym
-# przemianowaniem, a nie kopiowaniem danych na dysk systemowy. W /danaco/kosz
+# przemianowaniem, a nie kopiowaniem danych na dysk systemowy. W /danaco-nexus/danaco-trash
 # lezy do takiego kosza dowiazanie pod sciezka punktu montowania (zaklada je
 # danaco-kosze), wiec caly kosz widac w jednym miejscu. Dysk bez wlasnego kosza
-# (np. /boot, a na danaco-server dysk systemowy) oddaje pliki do /danaco/kosz
+# (np. /boot, a na danaco-server dysk systemowy) oddaje pliki do /danaco-nexus/danaco-trash
 # kopia - tylko wtedy, gdy na dysku kosza zostanie co najmniej ZAPAS_MB.
 set -uo pipefail
 umask 002
 
-KOSZ=/danaco/kosz
+KOSZ=/danaco-nexus/danaco-trash
 ZAPAS_MB=10240
 
 # Miejsca poza koszem. Kasowanie tutaj dziala jak zwykly rm.
 WYJATKI=(
   /proc /sys /dev /run                # systemy pseudoplikowe jadra
   /tmp /var/tmp                       # pamiec ulotna, znika przy restarcie
-  /danaco/kosz                        # sam kosz - inaczej nie da sie go oproznic
+  /danaco-nexus/danaco-trash                        # sam kosz - inaczej nie da sie go oproznic
   /var/cache /var/lib/apt /var/log    # katalogi podreczne i dzienniki
   /srv/dane/kopie                     # kopie zapasowe - kosz dla kopii nie ma sensu
   # ns341156 (danaco-nexus): dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
-  # (projekt Nexus 1.0 od 07.10.2026: /danaco-projects = podpięcie /danaco/projects, obie ścieżki)
-  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
-  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
-  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
-  /danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
-  /danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
-  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
-  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
-  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
-  /danaco/projects/danaco-nexus-1.0/nexus/produkcja/dane/run
-  /danaco/projects/danaco-nexus-1.0/nexus/kod/.tmp
-  /danaco/poczta
+  # (projekt Nexus 1.0 od 07.10.2026: /danaco-nexus/danaco-projects = podpięcie /danaco-nexus/danaco-projects, obie ścieżki)
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
+  /danaco-nexus/danaco-mail/server
 )
 
-if grep -q ' /danaco/projekty fuse.danaco-kosz ' /proc/self/mounts 2>/dev/null; then
+if grep -q ' /danaco-nexus/danaco-projects fuse.danaco-kosz ' /proc/self/mounts 2>/dev/null; then
   exec /bin/rm "$@"
 fi
 
@@ -90,11 +90,11 @@ for arg in "$@"; do
   # Katalogi tymczasowe kont: brudnopisy sesji, pamieci podreczne budowania,
   # pliki robocze. To material jednorazowy - kosz chroni prace, nie artefakty.
   case "$PELNA" in
-    /danaco/uzytkownik/*/tmp | /danaco/uzytkownik/*/tmp/*) POMIN=1 ;;
+    /danaco-nexus/danaco-user/*/tmp | /danaco-nexus/danaco-user/*/tmp/*) POMIN=1 ;;
     /home/*/tmp | /home/*/tmp/*) POMIN=1 ;;
     # TMPDIR kont - od 29.09.2026 takze pliki sesji Claude Code (~/tmp jest tu dowiazaniem)
-    /danaco/cache/konta/*/tmp | /danaco/cache/konta/*/tmp/*) POMIN=1 ;;
-    # kosze na innych dyskach - jak /danaco/kosz, inaczej nie da sie ich oproznic
+    /danaco-nexus/danaco-cache/konta/*/tmp | /danaco-nexus/danaco-cache/konta/*/tmp/*) POMIN=1 ;;
+    # kosze na innych dyskach - jak /danaco-nexus/danaco-trash, inaczej nie da sie ich oproznic
     */.danaco-kosz | */.danaco-kosz/*) POMIN=1 ;;
   esac
   for w in "${WYJATKI[@]}"; do

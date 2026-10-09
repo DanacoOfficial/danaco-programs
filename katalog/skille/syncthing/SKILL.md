@@ -50,7 +50,7 @@ wykonawczych agenta (np. `run_program`, ruch wychodzący tylko 80/443 przez poś
 urządzeniem klienta w internecie nie jest możliwe. Na samym serwerze (konto admin, 01.10.2026)
 dwie instancje na pętli `127.0.0.1` łączą się i synchronizują poprawnie (przepis 4.14) – tak testuj
 konfigurację, wersjonowanie i konflikty przed przekazaniem klientowi. Program pochodzi z pakietu
-systemowego (`/usr/bin/syncthing`, pakiet `syncthing`), nie z `/danaco/programy`.
+systemowego (`/usr/bin/syncthing`, pakiet `syncthing`), nie z `/danaco-nexus/danaco-programs`.
 
 Program pracuje bez okna (interfejs to strona WWW podawana przez wbudowany serwer HTTP, nie GUI
 natywne) — zawsze uruchamiaj z `--gui-address=127.0.0.1:PORT_WYSOKI`, `--no-browser` (nie próbuj
@@ -214,7 +214,7 @@ Transfer P2P DA SIĘ przetestować na serwerze bez sieci zewnętrznej – dwie i
 `--home`, nasłuch tylko na `127.0.0.1`, bez discovery, przekaźników i NAT. Gotowy skrypt:
 
 ```bash
-python3 /danaco/programy/katalog/skille/syncthing/references/para_lokalna.py $TMPDIR/stp --zostaw
+python3 /danaco-nexus/danaco-programs/katalog/skille/syncthing/references/para_lokalna.py $TMPDIR/stp --zostaw
 # A: 3RYNUJV  B: HKQK37R
 # polaczone: 127.0.0.1:22000 tcp-server
 # pozostawione; klucz API w …/stp/klucz-api PID: […]

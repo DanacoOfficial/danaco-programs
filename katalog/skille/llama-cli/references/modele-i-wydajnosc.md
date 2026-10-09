@@ -16,7 +16,7 @@ do czego się nie nadaje.
 
 ## Gdzie leżą modele
 
-Modele tekstowe są w katalogu `/danaco/programy/modele/tekst/` (szafka tylko do odczytu):
+Modele tekstowe są w katalogu `/danaco-nexus/danaco-programs/modele/tekst/` (szafka tylko do odczytu):
 
 | Katalog | Zawartość | Rola |
 |---|---|---|
@@ -108,9 +108,8 @@ zasobów innym użytkownikom serwera.
 
 ## Licencje modeli
 
-Licencja programu (MIT) nie obejmuje modeli. Przed użyciem odpowiedzi w materiale dla klienta
-sprawdź kartę konkretnego modelu: Bielik, PLLuM, Qwen i modele bge mają odrębne warunki. Paczka nie
-podaje ich treści, bo źródła jej nie zawierają.
+Licencja programu (MIT) nie obejmuje modeli: Bielik, PLLuM, Qwen i modele bge mają własne karty
+modeli.
 
 ---
 

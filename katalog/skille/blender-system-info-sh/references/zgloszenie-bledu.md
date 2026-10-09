@@ -15,7 +15,7 @@ Blendera i chcesz przygotować zgłoszenie do twórców. Opisuje, co zbiera
 ## Co robi pomocnik krok po kroku
 
 1. Pomocnik uruchamia Pythona Blendera
-   (`/danaco/programy/3d/blender/program/5.2/python/bin/python3.13`).
+   (`/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13`).
 2. Wczytuje moduł `url_prefill_startup.py` z katalogu
    `scripts/modules/_bpy_internal/system_info/` paczki Blendera.
 3. Moduł zbiera wersję Blendera, systemu i Pythona.

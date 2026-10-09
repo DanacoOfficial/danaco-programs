@@ -20,14 +20,14 @@ znaków treści bez sztucznego powtarzania opisu `--help` — razem, jako etapy 
 
 ## 1. Uruchamianie na serwerze Nexusa i warunki pracy agenta (wspólne dla całej paczki)
 
-gifsicle, libheif, caesiumclt i jpegtran to pakiety systemowe w `/usr/bin` (Debian/Ubuntu), poza `/danaco/programy` — migracja
+gifsicle, libheif, caesiumclt i jpegtran to pakiety systemowe w `/usr/bin` (Debian/Ubuntu), poza `/danaco-nexus/danaco-programs` — migracja
 układu katalogów programów ich nie dotyczy:
 
 ```
 gifsicle --version     # Gifsicle 1.96
 heif-dec --version     # libheif version: 1.21.2 (heif-enc, heif-convert z tej samej biblioteki)
 caesiumclt --version   # (pakiet Debian caesiumclt)
-jpegtran -version      # libjpeg-turbo (bezstratne operacje na JPEG); oxipng --version → 10.2.1 (/danaco/programy/bin)
+jpegtran -version      # libjpeg-turbo (bezstratne operacje na JPEG); oxipng --version → 10.2.1 (/danaco-nexus/danaco-programs/bin)
 ```
 
 Żaden nie potrzebuje modeli AI ani danych zewnętrznych, żaden nie łączy się z siecią, praca w pełni
@@ -35,7 +35,7 @@ bezokienna, wyłącznie CPU. Operacje na pojedynczych plikach (zdjęcia do kilku
 setek milisekund — `nice`/`ionice`/`timeout` niepotrzebne przy typowej pracy; dopiero wsad tysięcy dużych
 plików albo `oxipng -o max -z` (Zopfli: 11 s na grafikę 800×600) uzasadnia obserwację czasu.
 
-**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco/programy`, `/usr`,
+**Warunki pracy agenta:** katalog roboczy zadania to jedyne miejsce zapisu; `/danaco-nexus/danaco-programs`, `/usr`,
 `/etc` widoczne tylko do odczytu — bez znaczenia dla tych programów; sieć niepotrzebna (praca w
 pełni lokalna); limity `run_program` (czas 600 s domyślnie, najwyżej 3600 s; najwyżej 40 plików wyniku i
 1,5 GB łącznie; z wyjścia programu wraca ostatnie 6000 znaków) — przy wsadzie caesiumclt/oxipng na katalogu z

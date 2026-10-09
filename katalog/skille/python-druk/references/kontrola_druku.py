@@ -1,4 +1,4 @@
-#!/danaco/programy/grafika/python-druk/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python
 """Kontrola PDF przed wysłaniem do drukarni (preflight w skrócie).
 Użycie: kontrola_druku.py plik.pdf [--spad-mm 3] [--min-ppi 250]
 Sprawdza: format netto (TrimBox) i spady, osadzenie fontów, rozdzielczość efektywną obrazów,

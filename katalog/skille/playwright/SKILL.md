@@ -47,11 +47,11 @@ mierzenia wydajności (czasy w testach E2E są zaszumione).
 
 ## 3. Środowisko Nexusa (sprawdzone 01.10.2026)
 
-- Wersja: **1.63.0** (`playwright --version`); silniki w `/danaco/programy/web/playwright`:
+- Wersja: **1.63.0** (`playwright --version`); silniki w `/danaco-nexus/danaco-programs/web/playwright`:
   `chromium-1243`, `chromium_headless_shell-1243`, `firefox-1543`, `webkit-2359`, `ffmpeg-1011`.
-- `PLAYWRIGHT_BROWSERS_PATH` z pam_env = `/danaco/cache/playwright` (tylko Chromium). Nakładka
+- `PLAYWRIGHT_BROWSERS_PATH` z pam_env = `/danaco-nexus/danaco-cache/playwright` (tylko Chromium). Nakładka
   `playwright` przestawia ją sama; **lokalne `node_modules/.bin/playwright` – nie**, więc przed testami
-  w Firefox/WebKit: `export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright`
+  w Firefox/WebKit: `export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright`
   (robi to `scripts/bramka-e2e.sh`).
 - Projekt z lokalnym `@playwright/test` uruchamiaj **lokalną binarką** (`node_modules/.bin/playwright
   test`); globalna daje „two different versions of @playwright/test”. Wersja lokalna = 1.63.0, inaczej

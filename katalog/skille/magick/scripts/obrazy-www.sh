@@ -10,7 +10,7 @@ set -uo pipefail; export LC_ALL=C
 IN=${1:?wzorzec}; OUT=${2:?katalog}; SZER=${3:-480 960 1600 2400}; PROG=${4:-80}
 FORMATY=${FORMATY:-avif webp jpg}
 mkdir -p "$OUT"; b=$(basename "${IN%.*}")
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/www.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/www.XXXX")
 W0=$(magick identify -format '%w' "$IN[0]"); H0=$(magick identify -format '%h' "$IN[0]")
 koduj() { # format jakość wej wyj
   case $1 in

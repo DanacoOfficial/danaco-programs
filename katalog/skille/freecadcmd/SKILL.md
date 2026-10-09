@@ -46,7 +46,7 @@ Do pracy w oknie służy polecenie `freecad` (osobny skill). Dokument `.FCStd` j
 
 ## Instalacja i ścieżki na serwerze
 
-- Polecenie: `freecadcmd` w `/danaco/programy/bin` (PATH na danaco-nexus).
+- Polecenie: `freecadcmd` w `/danaco-nexus/danaco-programs/bin` (PATH na danaco-nexus).
 - Wersja: FreeCAD 1.1.3; wersję podaje `freecadcmd --version`.
 - Nie wymaga ekranu ani `xvfb-run`.
 - Wynik rejestru z 2026-10-01: program działa; próba `freecadcmd --version >/dev/null 2>&1`.

@@ -66,14 +66,14 @@ potrzebny jest konkretny algorytm analityczny, użyj `qgis_process`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `qgis_process` |
-| Ścieżka | `/danaco/programy/bin/qgis_process` (nakładka na `/usr/bin/qgis_process`) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/qgis_process` (nakładka na `/usr/bin/qgis_process`) |
 | Wersja | QGIS 3.40.15 „Bratislava” (LTR) |
 | Pakiety | `qgis`, `qgis-provider-grass`, `python3-qgis` |
 | Interpreter Pythona w QGIS | wbudowany Python 3.14.4, odrębny od systemowego `python3` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `qgis_process --version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`.
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`.
 
 ## Dwie obowiązkowe poprawki środowiska
 

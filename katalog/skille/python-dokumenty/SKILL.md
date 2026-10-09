@@ -26,10 +26,10 @@ wierniej niż PDF.
 
 ## 2. Uruchamianie
 
-- `docling` → `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/docling` (Python 3.13,
+- `docling` → `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/docling` (Python 3.13,
   `torch 2.14.0+cpu`, Docling 2.129.0, Docling Core 2.97.1, IBM Models 4.0.3, Parse 7.20.0).
-  Interpreter do skryptów: `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python`.
-- Modele lokalnie: `DOCLING_ARTIFACTS_PATH=/danaco/programy/modele/docling` (układ heron, tabele,
+  Interpreter do skryptów: `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python`.
+- Modele lokalnie: `DOCLING_ARTIFACTS_PATH=/danaco-nexus/danaco-programs/modele/docling` (układ heron, tabele,
   RapidOCR PP-OCRv6, EasyOCR, klasyfikator rysunków, CodeFormula). `HF_HUB_OFFLINE=1` jest ustawione
   globalnie – wszystko, czego nie ma na dysku, kończy się błędem zamiast pobierania (sekcja 3, chunks).
 - Pozostałe polecenia: `docling-serialize plik.json --to markdown|html|doctags|text` (ponowny zapis
@@ -133,7 +133,7 @@ Wynik: `dok.chunks.jsonl`, pola `text`, `raw_text`, `num_tokens`, `headings`, `c
 `Podstawowy, Cena netto = 1 200,00 zł. …` – dobre do wyszukiwania. **Domyślny chunker `hybrid` bez
 `--chunks-tokenizer` kończy się błędem** `couldn't connect to 'https://huggingface.co'` (tokenizera
 domyślnego nie ma na dysku). Działa `hierarchical` albo `hybrid` z tokenizerem z
-`/danaco/cache/huggingface/hub` (sprawdzony `bert-base-uncased`). Limit tokenów ustaw zgodnie z
+`/danaco-nexus/danaco-cache/huggingface/hub` (sprawdzony `bert-base-uncased`). Limit tokenów ustaw zgodnie z
 modelem osadzeń, którego użyjesz.
 
 ### Przepis 5. DOCX/PPTX/XLSX klienta
@@ -180,7 +180,7 @@ warstwy tekstu (pusty `pdftotext`) przetwarzaj osobno z OCR.
 ## 9. EasyOCR i Faker w tym środowisku
 
 - **EasyOCR** 1.7.2 – szczegóły w skillu `easyocr`. Pliki modeli są w
-  `/danaco/programy/modele/docling/EasyOcr/`; przy samodzielnym `easyocr` podawaj
+  `/danaco-nexus/danaco-programs/modele/docling/EasyOcr/`; przy samodzielnym `easyocr` podawaj
   `--model_storage_directory` z tą ścieżką, bo domyślnie szuka w `~/.EasyOCR` (katalog domowy jest
   zamknięty do zapisu).
 - **Faker** 40.39.0 – dane testowe `Faker('pl_PL')`, skill `faker`.
@@ -196,4 +196,4 @@ warstwy tekstu (pusty `pdftotext`) przetwarzaj osobno z OCR.
 ## 11. Licencje
 
 Docling i Docling Core – MIT; model układu `docling-layout-heron` – Apache-2.0, modele tabel
-`docling-models` – CDLA-Permissive-2.0 (karty modeli w `/danaco/programy/modele/docling/*/README.md`); RapidOCR – Apache-2.0; EasyOCR – Apache-2.0; Faker – MIT.
+`docling-models` – CDLA-Permissive-2.0 (karty modeli w `/danaco-nexus/danaco-programs/modele/docling/*/README.md`); RapidOCR – Apache-2.0; EasyOCR – Apache-2.0; Faker – MIT.

@@ -33,7 +33,7 @@ zwłaszcza w cudzym repozytorium.
 | Narzędzie | Różnica | Kiedy wybrać |
 |---|---|---|
 | `direnv` | dowolny skrypt bash per katalog, zatwierdzanie, zagnieżdżanie (`source_up`), eksport do wielu formatów | zmienne i ścieżki projektu, środowisko wielu repozytoriów klienta |
-| `mise` (`/danaco/programy/bin/mise`) | **wersje narzędzi** (node, python, go) per projekt + zmienne `[env]` w `mise.toml` | gdy potrzebna konkretna wersja interpretera; może współpracować z direnv |
+| `mise` (`/danaco-nexus/danaco-programs/bin/mise`) | **wersje narzędzi** (node, python, go) per projekt + zmienne `[env]` w `mise.toml` | gdy potrzebna konkretna wersja interpretera; może współpracować z direnv |
 | `dotenv run` (środowisko `python-narzedzia`) | tylko plik `.env` dla jednego polecenia, bez zatwierdzania | jednorazowe uruchomienie z `.env` |
 | `/etc/profile.d/51-danaco-cache.sh` | zmienne serwera (cache, TMPDIR) dla wszystkich | ustawienia globalne; nie duplikuj ich w `.envrc` |
 | `envsubst` | podstawianie zmiennych w szablonach plików | generowanie konfiguracji z szablonu |
@@ -49,24 +49,24 @@ nadpisze swoje katalogi tymczasowe.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `direnv` → `/danaco/programy/bin/direnv` → `/danaco/programy/kod/narzedzia/direnv/direnv` |
+| Polecenie | `direnv` → `/danaco-nexus/danaco-programs/bin/direnv` → `/danaco-nexus/danaco-programs/kod/narzedzia/direnv/direnv` |
 | Wersja | `2.37.1` (`direnv version`) |
 | Źródło | plik `ZRODLO`: `direnv.linux-amd64` z wydania v2.37.1 |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "direnv"`, wywołanie `direnv allow . && direnv exec . polecenie` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "direnv"`, wywołanie `direnv allow . && direnv exec . polecenie` |
 | Konfiguracja | `DIRENV_CONFIG` = `~/.config/direnv` (nie istnieje); plik `direnv.toml` |
-| Zgody | `~/.local/share/direnv/allow/<skrót>` i `…/deny/` — fizycznie `/danaco/cache/konta/$USER/local/share/direnv` (`~/.local` to dowiązanie do cache konta) |
+| Zgody | `~/.local/share/direnv/allow/<skrót>` i `…/deny/` — fizycznie `/danaco-nexus/danaco-cache/konta/$USER/local/share/direnv` (`~/.local` to dowiązanie do cache konta) |
 | Powłoka | `bash_path /usr/bin/bash` (`direnv status`) |
 
 ## 3. Pliki tymczasowe, cache, dane
 
 - Zgody (`allow`, `deny`) to małe pliki z sumą SHA-256 ścieżki i treści w
-  `/danaco/cache/konta/$USER/local/share/direnv`; `direnv prune` usuwa wpisy dla nieistniejących plików.
+  `/danaco-nexus/danaco-cache/konta/$USER/local/share/direnv`; `direnv prune` usuwa wpisy dla nieistniejących plików.
 - `layout python3` tworzy środowisko w **katalogu projektu**: `.direnv/python-3.13` (z plikiem
   `CACHEDIR.TAG`) — dopisz `.direnv/` do `.gitignore`. Można przenieść układy poza projekt, definiując
   w `.envrc` funkcję `direnv_layout_dir` (np. zwracającą katalog w `$XDG_CACHE_HOME`).
 - Konfigurację (`direnv.toml`) trzymaj w katalogu wskazanym przez `DIRENV_CONFIG` (np. w
   `$XDG_CONFIG_HOME` projektu lub `$TMPDIR` na próbę) — w `~` konto nie założy nowego pliku.
-- Próby rób w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`.
+- Próby rób w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 
 ## 4. Pełny przegląd poleceń
 
@@ -179,7 +179,7 @@ direnv status                                  # Found RC allowed 2  ← zabloko
 ```toml
 # $DIRENV_CONFIG/direnv.toml
 [whitelist]
-prefix = [ "/danaco/cache/konta/admin/tmp/rozb/de/zaufane" ]
+prefix = [ "/danaco-nexus/danaco-cache/konta/admin/tmp/rozb/de/zaufane" ]
 [global]
 load_dotenv = true
 hide_env_diff = true
@@ -195,7 +195,7 @@ DIRENV_CONFIG="$TMPDIR/de/cfg" direnv exec "$TMPDIR/de/tylkoenv" printenv Z_ENV 
 ### Przepis 10. Diagnostyka
 ```bash
 direnv status
-# DIRENV_CONFIG /danaco/uzytkownik/admin/.config/direnv
+# DIRENV_CONFIG /danaco-nexus/danaco-user/admin/.config/direnv
 # bash_path /usr/bin/bash
 # warn_timeout 5s
 # Found RC path …/proj/.envrc
@@ -305,10 +305,10 @@ niezależnie od tego, skąd wywołasz `direnv exec`.
 
 ### Przepis 18. Porządek w zgodach
 ```bash
-ls /danaco/cache/konta/$USER/local/share/direnv/allow | wc -l     # 12
+ls /danaco-nexus/danaco-cache/konta/$USER/local/share/direnv/allow | wc -l     # 12
 rm -rf "$TMPDIR/de/k1"                                            # usunięty projekt próbny
 direnv prune
-ls /danaco/cache/konta/$USER/local/share/direnv/allow | wc -l     # 11 — wpis usuniętego projektu zniknął
+ls /danaco-nexus/danaco-cache/konta/$USER/local/share/direnv/allow | wc -l     # 11 — wpis usuniętego projektu zniknął
 ```
 Zgody nie wygasają same; `direnv prune` po sprzątaniu `$TMPDIR` (który i tak czyści `systemd-tmpfiles`
 po 2 dniach) usuwa wpisy dla plików, których już nie ma.

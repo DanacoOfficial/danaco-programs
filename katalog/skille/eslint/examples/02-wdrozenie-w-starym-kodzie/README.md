@@ -6,7 +6,7 @@ mogła tylko maleć.
 
 **Polecenia (sprawdzone 02.10.2026, ESLint 10.10.0).**
 ```bash
-E=/danaco/programy/katalog/skille/eslint/examples/02-wdrozenie-w-starym-kodzie
+E=/danaco-nexus/danaco-programs/katalog/skille/eslint/examples/02-wdrozenie-w-starym-kodzie
 W=$TMPDIR/es2 && mkdir -p $W && cp -a $E/. $W/ && cd $W
 printf '{"name":"sklep","private":true}\n' > package.json
 npm install -D --no-audit --no-fund eslint@10.10.0 "@eslint/js@^10" globals

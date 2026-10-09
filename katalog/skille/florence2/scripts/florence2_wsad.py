@@ -6,7 +6,7 @@
 """Florence-2 large dla wielu obrazow jednym zaladowaniem modelu (CPU) - wynik JSONL.
 
 Uruchamiaj Pythonem srodowiska obrazow, bez sieci:
-  HF_HUB_OFFLINE=1 /danaco/programy/obraz/python-obrazy/srodowisko/bin/python florence2_wsad.py \
+  HF_HUB_OFFLINE=1 /danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python florence2_wsad.py \
       PLIK_LUB_KATALOG [...] [--zadania krotki-opis opis od] [--tekst FRAZA] [--watki 8] [--beams 3]
 
 Kazdy wiersz wyniku: {"plik", "zadanie", "wynik", "s"}. Zadania jak w poleceniu florence2:
@@ -16,7 +16,7 @@ Model laduje sie raz (ok. 1-2 s z cieplej pamieci dyskowej), kazde zadanie to os
 import argparse, json, os, sys, time
 from pathlib import Path
 
-MODEL = os.environ.get("FLORENCE2_MODEL", "/danaco/programy/modele/obraz/florence-2-large-hf")
+MODEL = os.environ.get("FLORENCE2_MODEL", "/danaco-nexus/danaco-programs/modele/obraz/florence-2-large-hf")
 ZADANIA = {"krotki-opis": "<CAPTION>", "opis": "<DETAILED_CAPTION>", "dlugi-opis": "<MORE_DETAILED_CAPTION>",
            "od": "<OD>", "ocr": "<OCR>", "ocr-ramki": "<OCR_WITH_REGION>",
            "fraza": "<CAPTION_TO_PHRASE_GROUNDING>", "regiony": "<DENSE_REGION_CAPTION>"}

@@ -43,8 +43,8 @@ actionlint -version
 # 1.7.12, installed by downloading from release page, built with go1.26.1 compiler for linux/amd64
 ```
 
-Polecenie `actionlint` jest w `PATH` przez `/danaco/programy/bin/actionlint` (plik binarny w
-`/danaco/programy/kod/actionlint/program/`, pobrany z GitHub Releases z potwierdzoną sumą SHA-256).
+Polecenie `actionlint` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/actionlint` (plik binarny w
+`/danaco-nexus/danaco-programs/kod/actionlint/program/`, pobrany z GitHub Releases z potwierdzoną sumą SHA-256).
 Program działa **w pełni offline** na lokalnych plikach — nie odpytuje GitHub API o istnienie akcji
 ani o ważność etykiet runnerów (lista etykiet jest wbudowana w binarium, aktualizowana przy nowych
 wydaniach `actionlint`, nie pobierana z sieci przy każdym uruchomieniu). Uruchamiasz go po nazwie w
@@ -52,7 +52,7 @@ dowolnym katalogu z plikami workflow; sieci nie potrzebuje. Program pracuje bez
 okna, wyłącznie na CPU, kończy się natychmiast — brak procesów w tle, brak specjalnych limitów
 czasowych do rozważenia (patrz czasy prób w sekcji 5, rzędu milisekund).
 
-Integracja z `shellcheck` wymaga, by `shellcheck` był w `PATH` (jest, `/danaco/programy/kod/narzedzia/shellcheck/
+Integracja z `shellcheck` wymaga, by `shellcheck` był w `PATH` (jest, `/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck/
 shellcheck` — potwierdzone `which shellcheck` w testach) — jeśli agent pracuje w innym środowisku bez
 tego binarium, `actionlint` sam wypisze ostrzeżenie i pominie tę część kontroli (`-shellcheck ""`
 jawnie wyłącza integrację, gdyby była niepożądana).
@@ -271,7 +271,7 @@ formatu tekstowego.
 
 Sprawdzone na serwerze (actionlint 1.7.12) — workflow z niebezpieczną interpolacją:
 ```bash
-export TMPDIR=/danaco/cache/konta/admin/tmp; cd "$TMPDIR/al"; git init -q   # actionlint WYMAGA repo
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp; cd "$TMPDIR/al"; git init -q   # actionlint WYMAGA repo
 # .github/workflows/ci.yml zawiera: - run: echo "${{ github.event.issue.title }}"
 actionlint
 #  -> ci.yml:8:24: "github.event.issue.title" is potentially untrusted. avoid using it directly
@@ -290,12 +290,12 @@ actionlint: łapie klasę błędów bezpieczeństwa, której oko w przeglądzie 
 ## 8. Pliki tymczasowe i cache
 
 - **actionlint jest bezstanowy** — czyta pliki workflow, wypisuje uwagi; nie tworzy trwałych plików.
-  Wynik `-format '{{json .}}'` kieruj do `$TMPDIR` = `/danaco/cache/konta/admin/tmp` albo do potoku
+  Wynik `-format '{{json .}}'` kieruj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/admin/tmp` albo do potoku
   (`| jq`); NIGDY do `~` (0750).
 - **WYMAGA repozytorium git** (zweryfikowano: poza repo → „no project was found ... check workflows
   directory is put correctly in your Git repository", kod 0 bez sprawdzenia). Uruchamiaj z katalogu
   repozytorium; do próby na luźnym pliku najpierw `git init` w katalogu roboczym `$TMPDIR`.
-- **shellcheck jest zintegrowany** (`/danaco/programy/kod/narzedzia/shellcheck`) — actionlint sam
+- **shellcheck jest zintegrowany** (`/danaco-nexus/danaco-programs/kod/narzedzia/shellcheck`) — actionlint sam
   przepuszcza skrypty z kroków `run:` przez shellcheck; nie trzeba go wołać osobno dla workflow.
 - Sprawdza `.github/workflows/*.yml` — struktura katalogów musi być prawidłowa (workflow w
   `.github/workflows/` w repozytorium).
@@ -315,7 +315,7 @@ actionlint: łapie klasę błędów bezpieczeństwa, której oko w przeglądzie 
 
 ## 10. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; wynik JSON do `$TMPDIR`/potoku, nie do `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; wynik JSON do `$TMPDIR`/potoku, nie do `~`.
 2. **Uruchamiaj z repozytorium git** (actionlint tego wymaga); próba luźnego pliku → `git init` najpierw.
 3. Workflow w `.github/workflows/*.yml` (prawidłowa struktura).
 4. Przeczytaj uwagi o wstrzyknięciach (`${{ github.event.* }}` w `run:`) — to realne ryzyko bezpieczeństwa.

@@ -61,7 +61,7 @@ oraz do odczytu z kodu w Pythonie wybierz narzędzie z tabeli.
 | Element | Wartość |
 |---|---|
 | Polecenie | `zbarimg` |
-| Ścieżka | `/danaco/programy/bin/zbarimg` (nakładka dodająca `--nodbus`) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/zbarimg` (nakładka dodająca `--nodbus`) |
 | Wersja | ZBar 0.23 |
 | Alias | `zbarcam` (odczyt z kamery, na serwerze bez kamery nieużyteczny) |
 | Generator kodów QR | `/usr/bin/qrencode` |

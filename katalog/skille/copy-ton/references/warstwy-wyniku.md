@@ -80,7 +80,7 @@ dobry dla specyfikacji, słaby dla strony docelowej.
 | `roberta-go-emotions-en` (SamLowe) | emocje EN | MIT |
 | `mmlw-retrieval-roberta-large` (sdadas) | profil tonu | Apache-2.0 |
 
-Modele leżą w `/danaco/programy/modele/tekst/copy-ton/`. Słownik: `warsztat-copy/dane/leksykon.sqlite`
+Modele leżą w `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/`. Słownik: `warsztat-copy/dane/leksykon.sqlite`
 (Słowosieć 4.2, plWordNet-emo; użycie komercyjne dozwolone).
 
 ## 8. Granice interpretacji

@@ -84,7 +84,7 @@ $ node -e "console.log(require.resolve('puppeteer-core'))"    # BEZ wrappera pup
 Error: Cannot find module 'puppeteer-core'             <- plain "node" NIE ma dostepu
 
 $ puppeteer-node -e "console.log(require.resolve('puppeteer-core'))"   # PRZEZ wrapper
-/danaco/programy/kod/node/lib/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js
+/danaco-nexus/danaco-programs/kod/node/lib/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js
 (wrapper dokleja NODE_PATH do globalnych pakietow - dopiero wtedy widoczny)
 
 $ puppeteer-node zrzut.mjs             # ESM (import puppeteer from "puppeteer-core")

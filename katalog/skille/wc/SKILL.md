@@ -70,7 +70,7 @@ Szybko mierzy wynik, zanim trafi on do kontekstu: ile wierszy zwrócił potok, j
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/wc` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/wc` |
 | Implementacja | uutils coreutils 0.10.0 (Rust), pakiet `coreutils-from-uutils` |
 | Odpowiedniki GNU | przedrostek `gnu` dla innych poleceń paczki (GNU coreutils 9.7) |
 | Locale domyślne | `LANG=pl_PL.UTF-8` |

@@ -1,3 +1,3 @@
 #!/bin/sh
-# copy-styl: redakcja stylu na lematach: powtórzenia, urzędowy, pleonazmy, kalki, frazesy, bierna (warsztat copywritera, /danaco/programy/tresci/warsztat-copy; skill: copy-redakcja).
-exec /danaco/programy/tresci/warsztat-copy/srodowisko/bin/python /danaco/programy/tresci/warsztat-copy/program/styl.py "$@"
+# copy-styl: redakcja stylu na lematach: powtórzenia, urzędowy, pleonazmy, kalki, frazesy, bierna (warsztat copywritera, /danaco-nexus/danaco-programs/tresci/warsztat-copy; skill: copy-redakcja).
+exec /danaco-nexus/danaco-programs/tresci/warsztat-copy/srodowisko/bin/python /danaco-nexus/danaco-programs/tresci/warsztat-copy/program/styl.py "$@"

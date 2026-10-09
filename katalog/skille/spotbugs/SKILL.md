@@ -62,13 +62,13 @@ Reguła: przegląd zaczynaj od `spotbugs`, potem `findsecbugs` na tych samych kl
 | Element | Wartość |
 |---|---|
 | polecenie | `spotbugs` |
-| ścieżka | `/danaco/programy/bin/spotbugs` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/spotbugs` |
 | wersja | 4.10.4 |
 | dziedzina w rejestrze | kod |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | test działania | `spotbugs -textui -version` |
 | powiązane programy | `findsecbugs`, `pmd`, `detekt`, `mvn`, `gradle` |
-| biblioteka Kotlina | `/danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
+| biblioteka Kotlina | `/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
 
 Gdzie działa:
 
@@ -218,7 +218,7 @@ informację debug.
 
 ```bash
 kotlinc Przyklad.kt -d klasy-kt
-spotbugs -textui -low -auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
+spotbugs -textui -low -auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
 ```
 
 - Typy Kotlina chronią przed `null`, więc część wzorców `NP` nie wystąpi; typy platformowe z Javy mogą je
@@ -312,7 +312,7 @@ echo sql-zgloszen=$n
 ```bash przepis
 cp $SKILL_DIR/assets/Przyklad.kt .
 kotlinc Przyklad.kt -d klasy-kt
-spotbugs -textui -low -auxclasspath /danaco/programy/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
+spotbugs -textui -low -auxclasspath /danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar klasy-kt
 echo analiza-kotlin-zakonczona
 # limit: 300
 # oczekiwane: analiza-kotlin-zakonczona

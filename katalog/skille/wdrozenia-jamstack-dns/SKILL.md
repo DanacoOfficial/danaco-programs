@@ -30,7 +30,7 @@ netlify --version      # netlify-cli/27.10.0 linux-x64 node-v26.8.2
 vercel --version       # 60.1.3
 ```
 
-Wszystkie w PATH (`/danaco/programy/bin`), lekkie. Serwery deweloperskie (`wrangler dev`,
+Wszystkie w PATH (`/danaco-nexus/danaco-programs/bin`), lekkie. Serwery deweloperskie (`wrangler dev`,
 `netlify dev`) słuchają tylko na `127.0.0.1` i porcie z przydzielonego zakresu (`--ip 127.0.0.1
 --port …`); zatrzymuj je po PID z `ss -ltnp 'sport = :PORT'`. Katalogi stanu `.wrangler/`,
 `.netlify/`, `.vercel/` należą do projektu — każdy projekt we własnym katalogu.

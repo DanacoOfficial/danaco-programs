@@ -46,7 +46,7 @@ Nexusa jako dodatek do systemowego `dotnet`:
   interaktywnego terminala.
 
 **Kiedy NIE używać i czym zastąpić:**
-- Zwykły projekt konsolowy/biblioteka/ASP.NET Core bez MAUI → `dotnet` (`/danaco/programy/bin/dotnet`,
+- Zwykły projekt konsolowy/biblioteka/ASP.NET Core bez MAUI → `dotnet` (`/danaco-nexus/danaco-programs/bin/dotnet`,
   ten sam SDK 10.0.401 bez zmiennych Android SDK/JDK) — osobne pokrycie w rejestrze programów
   (skill `dotnet-sdk`).
 - Statyczna analiza stylu/martwego kodu C# (nie nawigacja) → w tym pakiecie jej nie ma; `csharp-ls`
@@ -69,33 +69,33 @@ netcoredbg --version     → NET Core debugger 3.2.0-1 (9744e1f, Release)
 dotnet --version         → 10.0.401   (ten sam SDK co dotnet-maui; apt dotnet-sdk-10.0 usunięty 01.10.2026)
 ```
 
-Ścieżki (polecenia w PATH przez `/danaco/programy/bin/`, docelowe programy w układzie
+Ścieżki (polecenia w PATH przez `/danaco-nexus/danaco-programs/bin/`, docelowe programy w układzie
 `kod/<nazwa>/program/`):
 
 | Polecenie | Nakładka w PATH | Rzeczywisty program |
 |---|---|---|
-| `dotnet-maui` | `/danaco/programy/bin/dotnet-maui` | `/danaco/programy/kod/dotnet-maui/program/dotnet` |
-| `csharp-ls` | `/danaco/programy/bin/csharp-ls` | `/danaco/programy/kod/csharp-ls/program/csharp-ls` |
-| `netcoredbg` | `/danaco/programy/bin/netcoredbg` | `/danaco/programy/kod/netcoredbg/program/netcoredbg/netcoredbg` |
+| `dotnet-maui` | `/danaco-nexus/danaco-programs/bin/dotnet-maui` | `/danaco-nexus/danaco-programs/kod/dotnet-maui/program/dotnet` |
+| `csharp-ls` | `/danaco-nexus/danaco-programs/bin/csharp-ls` | `/danaco-nexus/danaco-programs/kod/csharp-ls/program/csharp-ls` |
+| `netcoredbg` | `/danaco-nexus/danaco-programs/bin/netcoredbg` | `/danaco-nexus/danaco-programs/kod/netcoredbg/program/netcoredbg/netcoredbg` |
 
 Treść nakładki `dotnet-maui` (odczytana wprost z serwera) pokazuje, jak spięty jest Android SDK i
 JDK 21 wymagane przez CLAUDE.md:
 
 ```sh
 #!/bin/sh
-export DOTNET_ROOT=/danaco/programy/kod/dotnet-maui/program
+export DOTNET_ROOT=/danaco-nexus/danaco-programs/kod/dotnet-maui/program
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 export AndroidSdkDirectory=${AndroidSdkDirectory:-/danaco/programy/kod/android/sdk}
 export JavaSdkDirectory=${JavaSdkDirectory:-/danaco/programy/kod/java/jdk-21}
-exec /danaco/programy/kod/dotnet-maui/program/dotnet "$@"
+exec /danaco-nexus/danaco-programs/kod/dotnet-maui/program/dotnet "$@"
 ```
 
-Android SDK na tym serwerze leży pod `/danaco/programy/kod/android/sdk` i JDK 21 pod
-`/danaco/programy/kod/java/jdk-21` (zmienne środowiskowe `ANDROID_HOME`/`ANDROID_SDK_ROOT`/
+Android SDK na tym serwerze leży pod `/danaco-nexus/danaco-programs/kod/android/sdk` i JDK 21 pod
+`/danaco-nexus/danaco-programs/kod/java/jdk-21` (zmienne środowiskowe `ANDROID_HOME`/`ANDROID_SDK_ROOT`/
 `JAVA_HOME` na powłoce admina wskazują dokładnie tam) — `dotnet-maui` ustawia to sam przez
 `AndroidSdkDirectory`/`JavaSdkDirectory`, agent nie musi nic dodatkowo eksportować.
 
-`csharp-ls` wskazuje ten sam SDK (`DOTNET_ROOT=/danaco/programy/kod/dotnet-maui/program`) co
+`csharp-ls` wskazuje ten sam SDK (`DOTNET_ROOT=/danaco-nexus/danaco-programs/kod/dotnet-maui/program`) co
 `dotnet` i `dotnet-maui`. Analiza LSP projektów MAUI nie była testowana, tylko zwykłych projektów C#.
 
 `dotnet-maui build App -f net10.0-android -c Release -p:AndroidPackageFormat=apk` to przykład wywołania
@@ -125,7 +125,7 @@ sytuację ogólną, nie tę konkretną, już przygotowaną paczkę).
 ## 3. Warunki pracy na danaco-nexus (stan 02.10.2026)
 
 - **Offline dla MAUI:** `dotnet-maui new` i `build -f net10.0-android` korzystają z paczek obciążenia
-  i szablonów rozpakowanych w `/danaco/programy/kod/dotnet-maui/program/packs/` — nic nie jest
+  i szablonów rozpakowanych w `/danaco-nexus/danaco-programs/kod/dotnet-maui/program/packs/` — nic nie jest
   pobierane. Pakiety NuGet spoza nich pobiera `restore` z `api.nuget.org` bezpośrednio (sieć jest
   bezpośrednia, pośrednik nie jest potrzebny).
 - **Budowa APK to ciężki proces:** `nice -n 19 ionice -c3 timeout 900 …`, jedna naraz.
@@ -185,7 +185,7 @@ logiki biznesowej, nie sztuczny przykład. Katalog prób: `dotnet/proby/`.
 dotnet-maui --version
 dotnet-maui --info
 ```
-Wynik: `10.0.401`; `--info` pokazuje `Base Path: /danaco/programy/kod/dotnet-maui/program/sdk/10.0.401/`,
+Wynik: `10.0.401`; `--info` pokazuje `Base Path: /danaco-nexus/danaco-programs/kod/dotnet-maui/program/sdk/10.0.401/`,
 obciążenie `[maui-android]` z manifestem `10.0.20/10.0.100`, runtime `Microsoft.NETCore.App 10.0.12`.
 Pierwszy krok przy każdym zadaniu MAUI — potwierdza, że właściwy SDK (nie systemowy `dotnet`) jest na
 ścieżce i ma zainstalowane obciążenie Android.
@@ -215,7 +215,7 @@ instalacji zbędny (szablony zarejestrowane globalnie w SDK, nie per-użytkownik
 cd App
 dotnet-maui build -f net10.0-android -c Debug -p:AndroidPackageFormat=apk
 ```
-Uruchomione przez `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ...`
+Uruchomione przez `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 ...`
 w tle (`nohup ... &`), zgodnie z zasadami serwera współdzielonego. Wynik: kompilacja bez błędów,
 plik wyjściowy `bin/Debug/net10.0-android/com.companyname.kasademo-Signed.apk`, **16 265 645 B**
 (ok. 15,5 MiB); `unzip -l` potwierdza poprawną strukturę APK (`AndroidManifest.xml`, `classes.dex` +
@@ -428,7 +428,7 @@ Pełne surowe transkrypcje (JSON-RPC, MI, DAP) — `references/protokoly-lsp-mi-
 Wszystkie trzy programy zweryfikowano bezpośrednio na serwerze (nie z pamięci):
 
 - **`dotnet-maui`** (.NET SDK 10 + workload MAUI): plik
-  `/danaco/programy/kod/dotnet-maui/program/LICENSE.txt` zawiera dosłownie „The MIT License (MIT) —
+  `/danaco-nexus/danaco-programs/kod/dotnet-maui/program/LICENSE.txt` zawiera dosłownie „The MIT License (MIT) —
   Copyright (c) .NET Foundation and Contributors”. Wolna licencja, użycie komercyjne bez ograniczeń.
   Same pakiety Android (Microsoft.Android.Sdk.Linux, runtime packs) dystrybuowane są przez Microsoft
   w ramach tego samego SDK na tych samych warunkach.

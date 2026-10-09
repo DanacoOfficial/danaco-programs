@@ -1,14 +1,14 @@
 # shellcheck shell=sh
-# /danaco/programy/bin/.warstwa-zapisu.sh - warstwa zapisu na czas uruchomienia programu, ktory pisze we wlasnym
+# /danaco-nexus/danaco-programs/bin/.warstwa-zapisu.sh - warstwa zapisu na czas uruchomienia programu, ktory pisze we wlasnym
 # katalogu instalacji. Wczytywany (.) przez nakladki bin/ PO .zapis-konta.sh (potrzebny $DANACO_KONTO).
 #
-# Zasada wlasciciela (2026-10-02): /danaco/programy jest tylko do odczytu (root, 0755/0644, bez ACL i zapisu grupy).
+# Zasada wlasciciela (2026-10-02): /danaco-nexus/danaco-programs jest tylko do odczytu (root, 0755/0644, bez ACL i zapisu grupy).
 # Dane robocze ida wylacznie do pamieci konta, $TMPDIR albo katalogu projektu. Program, ktorego nie da sie
 # przekierowac zmienna ani opcja, dostaje warstwe zapisu tylko na czas swojego uruchomienia:
 #
 #   warstwa_zapisu <nazwa> <punkt>... -- <program> [argumenty]
 #
-# <punkt> to katalog albo plik w /danaco/programy. W przestrzeni montowan tego uruchomienia (bwrap, bez roota):
+# <punkt> to katalog albo plik w /danaco-nexus/danaco-programs. W przestrzeni montowan tego uruchomienia (bwrap, bez roota):
 #  - katalog: overlay - warstwa dolna to katalog programu tylko do odczytu, warstwa zapisu (gorna) to
 #    $DANACO_KONTO/warstwy/<nazwa>/<sciezka punktu>/gora; program widzi swoja tresc i moze zakladac w punkcie
 #    nowe pliki i katalogi (Gradle: .gradle, build, .kotlin obok zrodel wtyczki Fluttera);
@@ -33,7 +33,7 @@
 # (brak CAP_SYS_ADMIN). Tam punkty podpina sam Nexus przy starcie piaskownicy (piaskownica.kopie_sdk), wiec
 # sa juz zapisywalne i nakladka uruchamia program wprost. Gdy punkt nie jest zapisywalny, a bwrap nie dziala,
 # program startuje bez warstwy (zapis w punkcie skonczy sie bledem tylko do odczytu) i na stderr idzie uwaga.
-# Opis: /danaco/programy/README.md, rozdz. „Zapis przy pracy”.
+# Opis: /danaco-nexus/danaco-programs/README.md, rozdz. „Zapis przy pracy”.
 
 warstwa_zapisu() {
   _wz_nazwa=$1
@@ -53,7 +53,7 @@ warstwa_zapisu() {
     [ -w "$_wz_punkt" ] && continue
     _wz_bez_warstwy="$_wz_bez_warstwy $_wz_punkt"
     if [ ! -d "$_wz_punkt" ]; then
-      _wz_cel="$_wz_baza/pliki${_wz_punkt#/danaco/programy}"
+      _wz_cel="$_wz_baza/pliki${_wz_punkt#/danaco-nexus/danaco-programs}"
       mkdir -p "${_wz_cel%/*}" || return 1
       [ -e "$_wz_cel" ] || : > "$_wz_cel" || return 1
       _wz_montowania="$_wz_montowania --bind $_wz_cel $_wz_punkt"
@@ -70,9 +70,9 @@ warstwa_zapisu() {
       fi
     fi
     if [ "$_wz_jednorazowa" = nie ]; then
-      _wz_cel="$_wz_baza/katalogi${_wz_punkt#/danaco/programy}"
+      _wz_cel="$_wz_baza/katalogi${_wz_punkt#/danaco-nexus/danaco-programs}"
     else
-      _wz_cel="$_wz_jednorazowa${_wz_punkt#/danaco/programy}"
+      _wz_cel="$_wz_jednorazowa${_wz_punkt#/danaco-nexus/danaco-programs}"
     fi
     mkdir -p "$_wz_cel/gora" "$_wz_cel/praca" || return 1
     _wz_montowania="$_wz_montowania --overlay-src $_wz_punkt --overlay $_wz_cel/gora $_wz_cel/praca $_wz_punkt"
@@ -116,10 +116,10 @@ warstwa_zapisu() {
 # SDK (build-tools, platforms, ndk, platform-tools, cmdline-tools, licenses...) to dowiazania do programu
 # tylko do odczytu. Android CLI odtwarza w nim liste zainstalowanych pakietow z ich package.xml.
 # Instalacja nowego skladnika przez katalog cieniowy konczy sie bledem zapisu w programach - skladniki SDK
-# instaluje root (sudo sdkmanager --sdk_root=/danaco/programy/kod/android/sdk ...), przy instalacji programu.
+# instaluje root (sudo sdkmanager --sdk_root=/danaco-nexus/danaco-programs/kod/android/sdk ...), przy instalacji programu.
 # Wypisuje sciezke katalogu cieniowego.
 android_sdk_cien() {
-  _as_sdk=${1:-/danaco/programy/kod/android/sdk}
+  _as_sdk=${1:-/danaco-nexus/danaco-programs/kod/android/sdk}
   _as_cien="$DANACO_KONTO/android-sdk-cien"
   mkdir -p "$_as_cien/.sdk" "$_as_cien/.temp" || return 1
   for _as_wpis in "$_as_sdk"/* "$_as_sdk"/.[!.]*; do

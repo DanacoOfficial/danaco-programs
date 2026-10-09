@@ -4,9 +4,9 @@
 # idzie do katalogu tymczasowego z dowiązaniami do modeli.
 # Bez TMPDIR osobny katalog na konto: wspolny /tmp/paddlex-cache nalezy do konta, ktore go zalozylo.
 if [ -n "$TMPDIR" ]; then C="$TMPDIR/paddlex-cache"; else C="/tmp/paddlex-cache-$(id -un)"; fi; mkdir -p "$C"
-for d in /danaco/programy/modele/dokumenty/paddleocr/*; do [ "${d##*/}" = temp ] || ln -sfn "$d" "$C/${d##*/}"; done
+for d in /danaco-nexus/danaco-programs/modele/dokumenty/paddleocr/*; do [ "${d##*/}" = temp ] || ln -sfn "$d" "$C/${d##*/}"; done
 export PADDLE_PDX_CACHE_HOME="${PADDLE_PDX_CACHE_HOME:-$C}"
 # Czcionka do rysowania wyników z dysku - bez niej --save_path pobiera simfang.ttf (10,6 MB) z serwera Baidu.
 export PADDLE_PDX_LOCAL_FONT_FILE_PATH="${PADDLE_PDX_LOCAL_FONT_FILE_PATH:-/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}"
 export PADDLE_PDX_MODEL_SOURCE="${PADDLE_PDX_MODEL_SOURCE:-huggingface}" PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True
-exec /danaco/programy/dokumenty/paddleocr/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/dokumenty/paddleocr/srodowisko/bin/python "$@"

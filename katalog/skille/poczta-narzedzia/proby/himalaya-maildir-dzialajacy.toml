@@ -3,7 +3,7 @@ default = true
 email = "agent@danaco.local"
 
 [accounts.proste.maildir]
-root = "/danaco/uzytkownik/admin/tmp/skille-proby/poczta-narzedzia/maildir_test"
+root = "/danaco-nexus/danaco-user/admin/tmp/skille-proby/poczta-narzedzia/maildir_test"
 
 [accounts.proste.message.send.smtp]
 host = "127.0.0.1"

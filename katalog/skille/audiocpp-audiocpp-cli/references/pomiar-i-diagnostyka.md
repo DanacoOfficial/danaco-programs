@@ -35,7 +35,7 @@ zawiera 21 przypadków: ace_step, qwen3_tts, chatterbox, miocodec, miotts, voxcp
 parakeet_tdt, qwen3_forced_aligner, citrinet_asr, silero_vad, marblenet_vad, sortformer_diar, htdemucs i mel_band_roformer.
 
 ```bash
-cd /danaco/programy/dzwiek/audio-cpp/src
+cd /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src
 audiocpp-model_perf --backend cpu --threads 8 --id PRZYPADEK --summary-out "$TMPDIR/perf/summary.json"
 ```
 

@@ -50,15 +50,15 @@ nie przyjmuje własnych poleceń. checkov uruchamiaj obok: w CI dla zmian w `inf
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `checkov` → nakładka `/danaco/programy/bin/checkov` (`exec /danaco/programy/kod/narzedzia/checkov/srodowisko/bin/checkov "$@"`) |
+| Polecenie | `checkov` → nakładka `/danaco-nexus/danaco-programs/bin/checkov` (`exec /danaco-nexus/danaco-programs/kod/narzedzia/checkov/srodowisko/bin/checkov "$@"`) |
 | Wersja | `3.3.20` |
 | Liczba kontroli | `checkov -l` — 7 981 wierszy; według IaC: Terraform 4 641, CloudFormation 1 685, Kubernetes 932, ARM 210, Bicep 205, Ansible 154, Dockerfile 38, konfiguracja GitHub 26, OpenAPI 21, sekrety 18, GitHub Actions 12, CircleCI 9, Azure Pipelines 9, GitLab CI 4, Serverless 3 |
-| Rejestr | `/danaco/programy/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "checkov"`, wywołanie `checkov -d infra/ --quiet` |
-| Cache | `$XDG_CACHE_HOME/checkov` = `/danaco/cache/konta/$USER/xdg/checkov` (m.in. `update_checker_cache.json` — sprawdzanie nowych wersji) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "checkov"`, wywołanie `checkov -d infra/ --quiet` |
+| Cache | `$XDG_CACHE_HOME/checkov` = `/danaco-nexus/danaco-cache/konta/$USER/xdg/checkov` (m.in. `update_checker_cache.json` — sprawdzanie nowych wersji) |
 
 ## 3. Pliki tymczasowe, cache, sieć
 
-- Raporty (`--output-file-path`) zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` lub katalogu
+- Raporty (`--output-file-path`) zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` lub katalogu
   CI; `-o sarif --output-file-path KATALOG` tworzy w nim `results_sarif.sarif`.
 - `--create-baseline` zapisuje `.checkov.baseline` **w skanowanym katalogu** (sprawdzone: `infra/.checkov.baseline`,
   1,7 KB) — to plik repozytorium (świadome wyjątki), nie plik tymczasowy.

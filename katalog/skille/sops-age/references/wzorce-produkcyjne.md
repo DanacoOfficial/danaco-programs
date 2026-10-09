@@ -38,7 +38,7 @@ nie-sekretnej konfiguracji bez odszyfrowywania). Odwrotność: `unencrypted_rege
 
 ```dockerfile
 # w obrazie: tylko binarka sops, BEZ klucza prywatnego (ten trafia przez wolumin/sekret w runtime)
-COPY --from=builder /danaco/programy/bin/sops /usr/local/bin/sops
+COPY --from=builder /danaco-nexus/danaco-programs/bin/sops /usr/local/bin/sops
 ```
 ```bash
 # przy starcie kontenera, klucz zamontowany jako sekret Dockera/Kubernetesa:

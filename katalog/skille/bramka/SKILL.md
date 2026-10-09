@@ -5,9 +5,9 @@ description: "Bramka jakości kodu v2 na serwerze Danaco — `bramka [katalog]` 
 
 # bramka v2 — testy dotknięte zmianą w sekundy i obiektywna ocena testów
 
-`bramka` to polecenie `/danaco/programy/bin/bramka` (nakładka powłoki) i moduł Pythona
-`/danaco/programy/kod/bramka/bramka/` z własnym środowiskiem `/danaco/programy/kod/bramka/srodowisko`
-(pytest, pytest-xdist, hypothesis, coverage) oraz pakietem Node `/danaco/programy/kod/bramka/node`
+`bramka` to polecenie `/danaco-nexus/danaco-programs/bin/bramka` (nakładka powłoki) i moduł Pythona
+`/danaco-nexus/danaco-programs/kod/bramka/bramka/` z własnym środowiskiem `/danaco-nexus/danaco-programs/kod/bramka/srodowisko`
+(pytest, pytest-xdist, hypothesis, coverage) oraz pakietem Node `/danaco-nexus/danaco-programs/kod/bramka/node`
 (`@vitest/coverage-v8`). Wersja 2 rozwiązuje dwa problemy właściciela serwera:
 
 1. **Bramki i testy trwały kilkanaście minut.** Tryb szybki (domyślny) uruchamia wyłącznie testy,
@@ -187,7 +187,7 @@ ale mutacje przy każdym zapisie są zwykle zbędne; lepiej `--czuwaj` w trakcie
 Zasada serwera: w projekcie jest tylko kod i konfiguracja. Jedynym plikiem bramki, jaki wolno
 trzymać w projekcie, jest `.bramka.toml`. Wszystko inne trafia do
 `$XDG_CACHE_HOME/bramka/<hash ścieżki projektu>/` (na serwerze
-`/danaco/cache/konta/<konto>/xdg/bramka/…`); plik `projekt.txt` w tym katalogu mówi, którego
+`/danaco-nexus/danaco-cache/konta/<konto>/xdg/bramka/…`); plik `projekt.txt` w tym katalogu mówi, którego
 projektu dotyczy.
 
 | Co | Gdzie | Uwagi |
@@ -478,7 +478,7 @@ linia `WYNIK: OK [kod 0]` albo `WYNIK: BLAD (<powody>) [kod 1]`.
 Agent czytający JSON: najpierw `kod`, potem `powody`, potem w każdym języku `testy.nieudane`,
 `kroki[].log`, `pokrycie.niepokryte`, `mutacje.lista` i `wydmuszki`.
 
-**Stan od 29.09.2026:** `licencje-sprawdz` jest zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco/cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh; bramka domyślnie (`"wylacz"`) nie sprawdza licencji. Opis poniżej dotyczy stanu po przywróceniu.
+**Stan od 29.09.2026:** `licencje-sprawdz` jest zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco-nexus/danaco-cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh; bramka domyślnie (`"wylacz"`) nie sprawdza licencji. Opis poniżej dotyczy stanu po przywróceniu.
 
 Raport ma też klucz `licencje` (gdy `[licencje] tryb` nie jest `"wylacz"`): wynik
 `licencje-sprawdz <projekt> --json --tylko-problemy` — `tryb`, `kod` (0 brak blokad, 1 pozycje NC
@@ -542,12 +542,12 @@ hypothesis_propozycje = false
 tryb = "wylacz"           # domyślnie (odłączone 29.09.2026) | "ostrzegaj" | "blokuj" - zasoby NC, bez licencji i do podpisu
 ```
 
-`[licencje] tryb` steruje sprawdzaniem licencji zasobów skopiowanych z `/danaco/programy/zasoby`
+`[licencje] tryb` steruje sprawdzaniem licencji zasobów skopiowanych z `/danaco-nexus/danaco-programs/zasoby`
 (`licencje-sprawdz`: pliki po SHA-256, SVG po normalizacji i kształcie, ikony Iconify w kodzie,
 kroje w CSS). Domyślnie `"wylacz"` — decyzją właściciela z 29.09.2026 bramka nie sprawdza licencji,
 dopóki projekt tego nie włączy; `"ostrzegaj"` wypisuje pozycje BLOKUJE KOMERCJĘ i WYMAGA PODPISU, ale nie
 zmienia wyniku; `"blokuj"` — pozycje NC i bez licencji dają `WYNIK: BLAD (licencje) [kod 1]`
-(pozycje do podpisu nigdy nie blokują). Polecenie `licencje-sprawdz` jest zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco/cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh;
+(pozycje do podpisu nigdy nie blokują). Polecenie `licencje-sprawdz` jest zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco-nexus/danaco-cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh;
 przed komercjalizacją projektu wystarczy wpisać tryb `"blokuj"` (osobny commit, decyzja właściciela projektu — agent nie
 przełącza trybu, żeby przejść bramkę). Skan dokłada zwykle 0,1–0,5 s.
 
@@ -633,7 +633,7 @@ każdy test z symulowanym kosztem 10 ms (fixture — jak realny test z bazą alb
 | `nieznany klucz [jakosc] …` (kod 2) | literówka w `.bramka.toml` | popraw nazwę (sekcja 10) |
 | `git: nieznana rewizja odniesienia` (kod 2) | zła wartość `--od`, płytki klon | `git fetch`, popraw rewizję |
 | pojawił się `__pycache__`/`.hypothesis`/`target` w projekcie | narzędzie uruchomione ręcznie, bez bramki | używaj bramki albo ustaw te same zmienne (sekcja 3) |
-| JS: pokrycie pominięte | brak `@vitest/coverage-v8` w pakiecie bramki | `npm --prefix /danaco/programy/kod/bramka/node i @vitest/coverage-v8@<wersja vitest>` |
+| JS: pokrycie pominięte | brak `@vitest/coverage-v8` w pakiecie bramki | `npm --prefix /danaco-nexus/danaco-programs/kod/bramka/node i @vitest/coverage-v8@<wersja vitest>` |
 | JS: wszystkie mutanty `zabity` podejrzanie szybko | konfiguracja projektu nie ładuje się z pamięci podręcznej (np. ścieżki względne w `vite.config`) | sprawdź `vitest run -c $XDG_CACHE_HOME/bramka/<hash>/js/vitest.bramka.mjs` |
 | Rust: słaby test przechodzi mutacje | cargo-mutants nie ma mutantów granicy `>=`→`>` | dopisz testy brzegowe z własnej inicjatywy; sprawdź listę `outcomes.json` |
 | pierwszy przebieg wolny | zimne `pyc`, pusta mapa importów | normalne; kolejne przebiegi są szybkie |

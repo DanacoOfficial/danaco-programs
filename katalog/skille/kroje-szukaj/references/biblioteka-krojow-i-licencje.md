@@ -27,7 +27,7 @@ zrobić z krojem, który ma ograniczoną licencję.
 
 ## 1. Źródła krojów na serwerze
 
-Biblioteka leży w `/danaco/programy/zasoby` i jest tylko do odczytu dla kont; zapis robi właściciel serwera.
+Biblioteka leży w `/danaco-nexus/danaco-programs/zasoby` i jest tylko do odczytu dla kont; zapis robi właściciel serwera.
 
 | Biblioteka | Ścieżka | Zawartość | Licencja |
 |---|---|---|---|
@@ -48,7 +48,7 @@ dodania) i `DESCRIPTION.en_us.html`.
 
 ## 2. Indeks wyszukiwalny
 
-`kroje-szukaj` czyta indeks `/danaco/programy/zasoby/kroje/indeks-rodzin.tsv`, w którym jest jeden wiersz na
+`kroje-szukaj` czyta indeks `/danaco-nexus/danaco-programs/zasoby/kroje/indeks-rodzin.tsv`, w którym jest jeden wiersz na
 rodzinę. Obok leży `kroje/indeks.tsv` z jednym wierszem na plik (5928 plików). Kolumny indeksu plików: rodzina,
 styl, waga, kategoria, polskie_znaki, zmienny, licencja, źródło, format, ścieżka. Nazwy kolumn indeksu rodzin
 czytaj z pierwszego wiersza pliku (`head -n 1`), bo kolejność kolumn jest inna niż w indeksie plików.
@@ -115,11 +115,11 @@ zamiast Helvetiki i TeX Gyre Termes zamiast Timesa. Zamiennik konkretnego kroju 
 
 ## 7. Odświeżenie indeksu
 
-Indeks odbudowuje właściciel albo konto z prawem zapisu w `/danaco/programy/zasoby`, po zmianach w bibliotece:
+Indeks odbudowuje właściciel albo konto z prawem zapisu w `/danaco-nexus/danaco-programs/zasoby`, po zmianach w bibliotece:
 
 ```bash
-/danaco/programy/zasoby/kroje/program/zbuduj_indeks_krojow.py
-python3 /danaco/programy/katalog/zbuduj_indeks.py
+/danaco-nexus/danaco-programs/zasoby/kroje/program/zbuduj_indeks_krojow.py
+python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py
 ```
 
 Pierwszy skrypt przebudowuje `kroje/indeks*.tsv`, a drugi katalog programów. Skrypt indeksu czyta też

@@ -31,7 +31,7 @@ jedyna, która importuje animację SMIL z SVG.
 ```
 glaxnimate --version          # glaxnimate 0.6.0-git-565632c
 ```
-`/danaco/programy/bin/glaxnimate` → rozpakowany AppImage (`/danaco/programy/wideo/glaxnimate/program/AppRun.wrapped`
+`/danaco-nexus/danaco-programs/bin/glaxnimate` → rozpakowany AppImage (`/danaco-nexus/danaco-programs/wideo/glaxnimate/program/AppRun.wrapped`
 – ta ścieżka pojawia się w komunikatach `Usage:`). Eksport i render działają **bez** `xvfb-run`
 (sprawdzone 02.10.2026: SVG→Lottie, TGS, MP4, sekwencja PNG – wszystko bez `DISPLAY`). `xvfb-run -a`
 nie szkodzi i bywa bezpieczniejszy przy plikach z tekstem/czcionkami. Jeden wątek CPU, offline; konwersja
@@ -94,7 +94,7 @@ Statyczny SVG daje Lottie z jedną klatką bazową (animację trzeba dodać – 
 **5.2 Lottie → naklejka Telegramu (TGS)**
 ```bash
 glaxnimate anim.json --export anim.tgs --export-format tgs        # 388 B, gzip Lottie
-python-lottie /danaco/programy/katalog/skille/lottie-narzedzia/scripts/naklejka-tgs.py anim.json nakl.tgs
+python-lottie /danaco-nexus/danaco-programs/katalog/skille/lottie-narzedzia/scripts/naklejka-tgs.py anim.json nakl.tgs
 ```
 glaxnimate sam niczego nie sprawdza. Wymagania naklejki animowanej (512×512, 30 lub 60 fps, ≤ 3 s,
 ≤ 64 KB, bez rastrów i wyrażeń) sprawdza i wymusza `naklejka-tgs.py` (próba: `nakl.tgs: 864 B, 512×512,

@@ -1,3 +1,3 @@
 #!/bin/sh
 # kroj-zastepczy: @font-face kroju zastepczego (size-adjust, ascent/descent-override) liczony przez fontaine - mniej CLS.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/prototypy-ui/program/kroj-zastepczy.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/prototypy-ui/program/kroj-zastepczy.mjs "$@"

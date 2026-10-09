@@ -1,6 +1,6 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# npx — npm 11 z Node v26 (/danaco/programy/kod/node). Pamiec npm poza zamknietym domem: sesje dziedziczace
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# npx — npm 11 z Node v26 (/danaco-nexus/danaco-programs/kod/node). Pamiec npm poza zamknietym domem: sesje dziedziczace
 # tylko PATH nie maja NPM_CONFIG_CACHE i npm konczyl sie EACCES na ~/.npm (weryfikacja katalogu 2026-10-01).
-export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco/cache/npm}}"
-exec /danaco/programy/kod/node/bin/npx "$@"
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+exec /danaco-nexus/danaco-programs/kod/node/bin/npx "$@"

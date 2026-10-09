@@ -51,17 +51,17 @@ Wybierz `copy-ton`, gdy pytanie dotyczy brzmienia i emocji tekstu, nie jego popr
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `copy-ton`, plik `/danaco/programy/bin/copy-ton` |
-| Program | `/danaco/programy/tresci/warsztat-copy/program/ton.py` |
+| Polecenie | `copy-ton`, plik `/danaco-nexus/danaco-programs/bin/copy-ton` |
+| Program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/ton.py` |
 | Środowisko | `tresci/nlp-pl` (torch CPU, transformers, sentence-transformers, spaCy `pl_core_news_lg`) |
-| Modele | `/danaco/programy/modele/tekst/copy-ton/` oraz `mmlw-retrieval-roberta-large` |
+| Modele | `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/` oraz `mmlw-retrieval-roberta-large` |
 | Dział | dokumenty |
 | Wywołanie | `copy-ton opis.txt --cel przyjazny-swobodny` |
 | Sprawdzenie działania | `copy-ton --tekst "Świetna kawa, polecam!" --bez-tonu --json` |
 | Serwer | tylko danaco-nexus |
 
 Działa lokalnie, bez sieci; teksty klienta nie opuszczają serwera. Wyniki zapisuj w katalogu projektu albo w
-`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` (w tym pliki wzorców tonu) służy tylko
+`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` (w tym pliki wzorców tonu) służy tylko
 do odczytu. Szczegóły środowiska i opcji: `references/srodowisko-i-opcje.md`.
 
 ## 4. Szybki start
@@ -407,7 +407,7 @@ kontrastowymi.
 | własne wzorce tonu | katalog projektu (`ton-marki.json`) |
 | pliki wzorców i modele programu | tylko odczyt |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 20. Ryzyka
 

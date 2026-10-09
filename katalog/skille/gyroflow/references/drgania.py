@@ -2,7 +2,7 @@
 """Pomiar drgań kamery w pliku wideo: ruch między kolejnymi klatkami (obrót w stopniach,
 przesunięcie w pikselach) z dopasowania punktów ORB + estimateAffinePartial2D.
 Użycie: python drgania.py plik.mp4 [plik2.mp4 ...] [--co N]  (N = analizuj co N-tą parę klatek)
-Wymaga OpenCV – np. /danaco/programy/obraz/ocena/srodowisko/bin/python."""
+Wymaga OpenCV – np. /danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python."""
 import sys, math
 import cv2, numpy as np
 

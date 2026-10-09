@@ -30,7 +30,7 @@ reguł, które już ma linter języka (ruff, eslint, golangci-lint – znają ty
 
 ## Uruchamianie
 
-`ast-grep` (`/danaco/programy/bin/ast-grep` → `@ast-grep/cli` 0.45.3, bez sieci, bez cache).
+`ast-grep` (`/danaco-nexus/danaco-programs/bin/ast-grep` → `@ast-grep/cli` 0.45.3, bez sieci, bez cache).
 W skryptach zawsze `ast-grep`, nie `sg` (`sg` wypisuje ostrzeżenie o wycofaniu, a bez PATH Danaco
 `/usr/bin/sg` to `newgrp`). Kody wyjścia: `run` 0 = są trafienia, 1 = brak; `scan` 1 = są błędy
 `error`; `test` 4 = test nieudany; 3 = błąd użycia. Pełne opcje: `references/opcje-i-srodowisko.md`.
@@ -56,7 +56,7 @@ Decyzje: czyste drzewo git (skrypt wymusza); kolejność od szczegółowych wzor
 
 ### C. Reguły projektu (linter deklaratywny w CI)
 ```bash
-cp -r /danaco/programy/katalog/skille/ast-grep/scripts/reguly-danaco .ast-grep
+cp -r /danaco-nexus/danaco-programs/katalog/skille/ast-grep/scripts/reguly-danaco .ast-grep
 ast-grep test -c .ast-grep/sgconfig.yml
 ast-grep scan -c .ast-grep/sgconfig.yml --format github .     # CI; --format sarif – raport
 ```

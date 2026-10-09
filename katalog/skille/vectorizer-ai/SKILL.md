@@ -50,14 +50,14 @@ Zasada nadrzędna: `vectorizer-ai` jest ostatnim, a nie pierwszym krokiem. Najpi
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/vectorizer-ai` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/vectorizer-ai` |
 | rodzaj | skrypt kliencki w Pythonie, bez własnej wersji programu |
 | serwer | wyłącznie danaco-nexus; na pozostałych serwerach przez serwer MCP `danaco-ai` |
 | klucze | zmienne `VECTORIZER_AI_ID` i `VECTORIZER_AI_SECRET` albo plik `/etc/danaco/klucze/vectorizer-ai` |
 | sieć | tylko przez pośrednika na portach 80 i 443 |
 | test działania | `vectorizer-ai --help >/dev/null 2>&1` |
 
-Zapis wyników kierujesz do katalogu roboczego lub projektu; `/danaco/programy` jest tylko do odczytu.
+Zapis wyników kierujesz do katalogu roboczego lub projektu; `/danaco-nexus/danaco-programs` jest tylko do odczytu.
 
 Obsługa kluczy i sieci, komunikaty błędów i kody wyjścia są opisane w `references/klucze-siec-i-bledy.md`.
 Najważniejsze fakty:

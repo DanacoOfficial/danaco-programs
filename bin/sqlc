@@ -1,3 +1,3 @@
 #!/bin/sh
 # sqlc: typowany kod z zapytan SQL.
-exec /danaco/programy/kod/sqlc/program/sqlc "$@"
+exec /danaco-nexus/danaco-programs/kod/sqlc/program/sqlc "$@"

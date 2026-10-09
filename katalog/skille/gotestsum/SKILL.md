@@ -40,14 +40,14 @@ Mocne strony:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `gotestsum` → dowiązanie `/danaco/programy/bin/gotestsum` → `/danaco/programy/kod/go/narzedzia/gotestsum` |
+| Polecenie | `gotestsum` → dowiązanie `/danaco-nexus/danaco-programs/bin/gotestsum` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/gotestsum` |
 | Wersja | `gotestsum version v1.13.0` |
-| Wymaga | `go` w `PATH`: `/danaco/programy/kod/go/go/bin/go`, `go version go1.26.0 linux/amd64` |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, wpis `"polecenie": "gotestsum"` |
+| Wymaga | `go` w `PATH`: `/danaco-nexus/danaco-programs/kod/go/go/bin/go`, `go version go1.26.0 linux/amd64` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, wpis `"polecenie": "gotestsum"` |
 | Sąsiednie narzędzia w tym katalogu | `deadcode`, `dlv`, `goimports`, `gopls` |
 | Dla `-race` | `gcc` (`/usr/bin/gcc`), `CGO_ENABLED=1` — oba dostępne |
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh`. W sesjach bez zmiennych cache wczytaj też
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`. W sesjach bez zmiennych cache wczytaj też
 `. /etc/profile.d/51-danaco-cache.sh` (ustawia katalogi Go opisane w sekcji 3).
 
 ## 3. Pliki tymczasowe i cache
@@ -56,15 +56,15 @@ Przed pracą: `. /danaco/programy/katalog/sciezki.sh`. W sesjach bez zmiennych c
 
 | Zmienna Go | Wartość na serwerze | Co tam trafia |
 |---|---|---|
-| `GOCACHE` | `/danaco/cache/go-build` | skompilowane pakiety **i wyniki testów** (stąd „(cached)”) |
-| `GOMODCACHE` | `/danaco/cache/go-mod` | pobrane moduły |
-| `GOPATH` | `/danaco/cache/go` | |
+| `GOCACHE` | `/danaco-nexus/danaco-cache/go-build` | skompilowane pakiety **i wyniki testów** (stąd „(cached)”) |
+| `GOMODCACHE` | `/danaco-nexus/danaco-cache/go-mod` | pobrane moduły |
+| `GOPATH` | `/danaco-nexus/danaco-cache/go` | |
 | `GOPROXY` | `https://proxy.golang.org,direct` | |
 | `GOTOOLCHAIN` | `auto` | |
 
 Zasady:
 - raporty (`wyniki.xml`, `przebieg.json`, `pokrycie.out`) zapisuj do katalogu roboczego zadania w
-  `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` albo do katalogu raportów projektu (np. `build/`
+  `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` albo do katalogu raportów projektu (np. `build/`
   wpisany w `.gitignore`) — nie do `~`;
 - próbne moduły Go zakładaj w `$TMPDIR` (`mkdir -p "$TMPDIR/proba-go" && cd … && go mod init …`);
 - nie czyść `GOCACHE` bez potrzeby (`go clean -cache` usuwa wspólny cache kompilacji); żeby
@@ -323,7 +323,7 @@ Przydatne w długich przebiegach, gdy szczegóły i tak trafiają do `--junitfil
 
 ## 7. Integracja z innymi programami serwera
 
-- **`bramka`** (`/danaco/programy/bin/bramka`) — dla projektów z `go.mod` uruchamia `go vet ./...` i
+- **`bramka`** (`/danaco-nexus/danaco-programs/bin/bramka`) — dla projektów z `go.mod` uruchamia `go vet ./...` i
   `go test ./...` (bez gotestsum). `gotestsum` stosuj, gdy potrzebny czytelny raport albo JUnit;
   kod wyjścia jest równoważny.
 - **`golangci-lint`, `govulncheck`, `deadcode`** — przed testami: lint i podatności; typowa kolejność:
@@ -339,7 +339,7 @@ Przydatne w długich przebiegach, gdy szczegóły i tak trafiają do `--junitfil
 
 - Narzut `gotestsum` jest pomijalny: `hyperfine` na pakiecie `kalk` — `go test -count=1` 384,3 ms,
   `gotestsum -- -count=1` 385,3 ms (1,00 ± 0,02).
-- Czas zależy od `go test`: kompilacja pakietów (cache w `/danaco/cache/go-build`), `-race`
+- Czas zależy od `go test`: kompilacja pakietów (cache w `/danaco-nexus/danaco-cache/go-build`), `-race`
   (kilkukrotnie wolniej), `-count=1` (bez cache wyników), `-p N` (liczba pakietów równolegle,
   domyślnie liczba rdzeni — 32).
 - `--rerun-fails` uruchamia `go test` ponownie tylko dla nieudanych testów (osobny proces na każdą

@@ -1,4 +1,4 @@
 #!/bin/sh
 # florence2: opis obrazu (alt, katalog), obiekty z ramkami, OCR i ramka dla frazy - Florence-2 large lokalnie na CPU.
 export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore}" HF_HUB_OFFLINE=1 TRANSFORMERS_VERBOSITY=error
-exec /danaco/programy/obraz/python-obrazy/srodowisko/bin/python /danaco/programy/obraz/florence2/program/florence2.py "$@"
+exec /danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python /danaco-nexus/danaco-programs/obraz/florence2/program/florence2.py "$@"

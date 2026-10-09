@@ -108,7 +108,7 @@ serwer: Serwer {
 }
 ```
 
-Zbiór ikon: `/danaco/programy/zasoby/web/ikony/` (238 zestawów Iconify + ikony 3D) — przeszukaj przez
+Zbiór ikon: `/danaco-nexus/danaco-programs/zasoby/web/ikony/` (238 zestawów Iconify + ikony 3D) — przeszukaj przez
 `danaco-ikona` albo `danaco-zasoby szukaj <fraza>`, znajdź konkretny plik `.svg` i podaj ścieżkę bezwzględną
 z prefiksem `file://`. Uwaga: węzeł z `icon:` zwykle chce też `shape: image` albo pozostaje przy domyślnym
 kształcie z ikoną w rogu — zależnie od potrzeby wizualnej sprawdź oba warianty na małym przykładzie przed

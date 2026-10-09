@@ -41,13 +41,13 @@ włączyć Type-2/Type-3, inaczej raport fałszywie pokaże „czysto".
 
 ```
 jscpd --version        # jscpd 5.2.0
-command -v jscpd         # /danaco/programy/kod/node/bin/jscpd
+command -v jscpd         # /danaco-nexus/danaco-programs/kod/node/bin/jscpd
 ```
 
 Mimo nazwy katalogu (`node/bin`) to **gotowa binarka Rust**, nie pakiet npm — nie wymaga Node do
 działania. Jest na PATH przez `sciezki.sh` (katalog `node/bin` jest w `DANACO_PROGRAMY_PATH`), więc wołaj
-po prostu `jscpd`. Brak osobnej nakładki w `/danaco/programy/bin`. Rejestr:
-`/danaco/programy/katalog/rejestr/kod.json`, dział `kod`, próba `jscpd --version`.
+po prostu `jscpd`. Brak osobnej nakładki w `/danaco-nexus/danaco-programs/bin`. Rejestr:
+`/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod`, próba `jscpd --version`.
 
 ## 3. Pliki tymczasowe, cache i .gitignore
 
@@ -58,7 +58,7 @@ po prostu `jscpd`. Brak osobnej nakładki w `/danaco/programy/bin`. Rejestr:
 - **Baseline** (`--baseline plik.json`) to trwały plik odcisków klonów, który sam wskazujesz — trzymaj
   go w repozytorium projektu (jest wersjonowany), nie w `$TMPDIR`.
 - Domyślnie **pomija pliki > 1 MB** (`--max-size`) i używa wielu wątków (`--workers`).
-- Próby i raporty testowe trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby i raporty testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - **Baseline to trwały stan, nie plik tymczasowy.** `.jscpd-baseline.json` zawiera odciski (fingerprinty)
   obecnych klonów; commituj go do repozytorium, żeby cały zespół i CI porównywali się do tego samego
   punktu odniesienia. `--update-baseline` przepisuje go z bieżącego przebiegu i drukuje liczbę dodanych/

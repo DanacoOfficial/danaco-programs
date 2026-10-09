@@ -108,7 +108,7 @@ either:
 ## `.vale.ini` produkcyjny dla katalogu dokumentacji Danaco
 
 ```ini
-StylesPath = /danaco/programy/dokumenty/vale/program/styles
+StylesPath = /danaco-nexus/danaco-programs/dokumenty/vale/program/styles
 StylesPath = styles-danaco
 MinAlertLevel = suggestion
 

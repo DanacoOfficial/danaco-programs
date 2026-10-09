@@ -39,10 +39,10 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie | `/danaco/programy/bin/lektor-moss-nano` |
-| wagi (safetensors) i tokenizer | `/danaco/programy/modele/lektor/moss-tts-nano` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/lektor-moss-nano` |
+| wagi (safetensors) i tokenizer | `/danaco-nexus/danaco-programs/modele/lektor/moss-tts-nano` |
 | specyfikacja modelu | `audio-cpp/src/model_specs/moss_tts_nano.json` w katalogu silnika |
-| silnik | `/danaco/programy/dzwiek/audio-cpp` (skill `audiocpp`) |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
 
 Wagi leżą w formacie safetensors razem z tokenizerem, a nie w pakiecie GGUF jak w `lektor-audio8`.
 

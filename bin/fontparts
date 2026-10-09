@@ -1,4 +1,4 @@
 #!/bin/sh
 # Python z fontParts (+ defcon, fontTools, ufo2ft): skrypty edycji krojow UFO - glify znaku firmowego, metryki, kompilacja do OTF/TTF.
 # Uzycie: fontparts skrypt.py [argumenty]  albo  fontparts -c "from fontParts.world import OpenFont; ..."
-exec /danaco/programy/grafika/fontparts/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/grafika/fontparts/srodowisko/bin/python "$@"

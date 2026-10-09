@@ -48,23 +48,23 @@ z 29.09.2026 przy obciążeniu serwera (load average) 60–100.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `odoo` → `/danaco/programy/bin/odoo` (skrypt `sh`: `exec /danaco/programy/aplikacje/odoo/srodowisko/bin/python /danaco/programy/aplikacje/odoo/program/odoo-bin "$@"`) |
+| Polecenie | `odoo` → `/danaco-nexus/danaco-programs/bin/odoo` (skrypt `sh`: `exec /danaco-nexus/danaco-programs/aplikacje/odoo/srodowisko/bin/python /danaco-nexus/danaco-programs/aplikacje/odoo/program/odoo-bin "$@"`) |
 | Wersja | `odoo --version` → `Odoo Server 19.0` |
-| Moduły | `/danaco/programy/aplikacje/odoo/program/addons` (638 katalogów) |
-| Python z lxml i bibliotekami Odoo | `/danaco/programy/aplikacje/odoo/srodowisko/bin/python` |
-| Konfiguracja ruff dla kodu Odoo | `/danaco/programy/aplikacje/odoo/program/ruff.toml` (z runbota Odoo, dla ruff ≥ 0.16.1; na serwerze ruff 0.16.7) |
-| Moduły OCA pms 19.0 (AGPL-3) | `/danaco/programy/aplikacje/oca-pms/program` (11 modułów `pms_*`) |
+| Moduły | `/danaco-nexus/danaco-programs/aplikacje/odoo/program/addons` (638 katalogów) |
+| Python z lxml i bibliotekami Odoo | `/danaco-nexus/danaco-programs/aplikacje/odoo/srodowisko/bin/python` |
+| Konfiguracja ruff dla kodu Odoo | `/danaco-nexus/danaco-programs/aplikacje/odoo/program/ruff.toml` (z runbota Odoo, dla ruff ≥ 0.16.1; na serwerze ruff 0.16.7) |
+| Moduły OCA pms 19.0 (AGPL-3) | `/danaco-nexus/danaco-programs/aplikacje/oca-pms/program` (11 modułów `pms_*`) |
 | Schemat FA(3) | `…/addons/l10n_pl_edi/data/fa3_schema.xsd`, szablon `fa3_template.xml` |
 | Klient KSeF | `…/addons/l10n_pl_edi/tools/ksef_api_service.py`, podpis XAdES `xades_signer.py` |
-| PostgreSQL | `initdb`, `pg_ctl`, `createuser`, `psql`, `pg_dump` (PostgreSQL 18.6) z `/danaco/programy/bin` |
-| Rejestr | wpis `odoo` w `/danaco/programy/katalog/rejestr/web.json`; `kiedy_NIE_uzywac`: nie uruchamiać na stałe z katalogu programów, baza i dane w projekcie |
+| PostgreSQL | `initdb`, `pg_ctl`, `createuser`, `psql`, `pg_dump` (PostgreSQL 18.6) z `/danaco-nexus/danaco-programs/bin` |
+| Rejestr | wpis `odoo` w `/danaco-nexus/danaco-programs/katalog/rejestr/web.json`; `kiedy_NIE_uzywac`: nie uruchamiać na stałe z katalogu programów, baza i dane w projekcie |
 | Materiały skilla | `references/moduly-i-integracja.md`, `references/bezpieczenstwo-i-licencje-modulow.md` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - **`data_dir`** (filestore: załączniki, pakiety zasobów, sesje) ustawiaj zawsze — w projekcie albo w próbach
-  w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`). Bez niego Odoo pisze do `~/.local/share/Odoo`, czyli przez
-  dowiązanie do `/danaco/cache/konta/$USER/local/share/Odoo` — katalogu wspólnego dla wszystkich projektów konta.
+  w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`). Bez niego Odoo pisze do `~/.local/share/Odoo`, czyli przez
+  dowiązanie do `/danaco-nexus/danaco-cache/konta/$USER/local/share/Odoo` — katalogu wspólnego dla wszystkich projektów konta.
 - Filestore rośnie z modułami: baza CRM miała 0,3 MB plików, po instalacji `sale_management` — 3,6 MB.
 - Klaster PostgreSQL do prób zakładaj w `$TMPDIR` (port 18xxx, gniazdo w katalogu próby) i usuwaj po pracy
   (przepis 18). Bazy: 26 MB po `db init`, 40 MB z CRM, 52 MB z polską księgowością.
@@ -119,7 +119,7 @@ Odoo odmawia pracy jako superużytkownik `postgres`; rola z `--createdb` wystarc
 
 ```ini
 [options]
-addons_path = /danaco/programy/aplikacje/odoo/program/addons
+addons_path = /danaco-nexus/danaco-programs/aplikacje/odoo/program/addons
 data_dir = /sciezka/projektu/odoo-dane
 db_host = 127.0.0.1
 db_port = 18551
@@ -148,7 +148,7 @@ start: bez domyślnego `admin`/`admin`, a kolejne moduły dokłada się przepise
 ### Przepis 4. Baza z modułami w jednym kroku
 
 ```bash
-A=/danaco/programy/aplikacje/odoo/program/addons
+A=/danaco-nexus/danaco-programs/aplikacje/odoo/program/addons
 nice -n 10 odoo --addons-path=$A --db_host=127.0.0.1 --db_port=18551 --db_user=odoo_projekt -d crm_proba \
   -i base,contacts,crm --load-language=pl_PL --data-dir="$W/dane" --stop-after-init --log-level=warn
 ```
@@ -411,10 +411,10 @@ słownik oznacza komplet. NIP-y w próbie mają poprawną cyfrę kontrolną (wag
 modulo 11) — `base_vat` sprawdza numer przy zapisie partnera i przy błędnym zgłasza `ValidationError`.
 
 ```python
-# waliduj_fa3.py — /danaco/programy/aplikacje/odoo/srodowisko/bin/python waliduj_fa3.py fa3.xml
+# waliduj_fa3.py — /danaco-nexus/danaco-programs/aplikacje/odoo/srodowisko/bin/python waliduj_fa3.py fa3.xml
 import sys
 from lxml import etree
-xsd = "/danaco/programy/aplikacje/odoo/program/addons/l10n_pl_edi/data/fa3_schema.xsd"
+xsd = "/danaco-nexus/danaco-programs/aplikacje/odoo/program/addons/l10n_pl_edi/data/fa3_schema.xsd"
 schema = etree.XMLSchema(etree.parse(xsd, etree.XMLParser(no_network=False)))
 doc = etree.parse(sys.argv[1])
 if schema.validate(doc):
@@ -433,7 +433,7 @@ not expected. Expected is ( …P_2 ).`, kod 1. Schemat importuje typy z `crd.gov
 ### Przepis 17. Moduły OCA pms (nieruchomości)
 
 ```bash
-sed "s#^addons_path = .*#addons_path = /danaco/programy/aplikacje/odoo/program/addons,/danaco/programy/aplikacje/oca-pms/program#" \
+sed "s#^addons_path = .*#addons_path = /danaco-nexus/danaco-programs/aplikacje/odoo/program/addons,/danaco-nexus/danaco-programs/aplikacje/oca-pms/program#" \
   odoo.conf > odoo-pms.conf
 odoo db -c odoo-pms.conf init --language pl_PL --country PL nieruchomosci
 odoo module install -c odoo-pms.conf -d nieruchomosci pms_base pms_crm
@@ -472,7 +472,7 @@ i załącznik XML). Adres API zależy od
 - **`listmonk`**: kontakty z Odoo (JSON-2 `search_read`) do list mailingowych; oba systemy na osobnych bazach.
 - **PostgreSQL** (`psql`, skill `administracja-baz-danych`): zapytania kontrolne jak w przepisach; kopia samej
   bazy — `pg_dump`, pełna kopia — `odoo db dump`.
-- **`ruff` i `bramka`**: kod modułów sprawdza `ruff check --config /danaco/programy/aplikacje/odoo/program/ruff.toml moduly/`
+- **`ruff` i `bramka`**: kod modułów sprawdza `ruff check --config /danaco-nexus/danaco-programs/aplikacje/odoo/program/ruff.toml moduly/`
   (moduł z przepisu 12: `All checks passed!`). Testy Odoo nie są testami pytest — `bramka` ich nie uruchomi;
   w CI wywołuj przepis 13 na świeżej bazie i sprawdzaj kod wyjścia.
 - **`references/`**: szczegóły modułów, bezpieczeństwa i licencji modułów zewnętrznych.
@@ -540,7 +540,7 @@ i załącznik XML). Adres API zależy od
 
 ## 11. Licencja
 
-Odoo 19 Community — GNU LGPL v3 (`/danaco/programy/aplikacje/odoo/program/LICENSE`); moduły `l10n_pl*` mają
+Odoo 19 Community — GNU LGPL v3 (`/danaco-nexus/danaco-programs/aplikacje/odoo/program/LICENSE`); moduły `l10n_pl*` mają
 w manifestach `LGPL-3`. Moduły OCA pms — AGPL-3 (udostępnianie przez sieć pociąga obowiązek udostępnienia
 kodu zmian). Przed wdrożeniem w płatnej usłudze sprawdź licencje wszystkich modułów zewnętrznych
 (`references/bezpieczenstwo-i-licencje-modulow.md`).

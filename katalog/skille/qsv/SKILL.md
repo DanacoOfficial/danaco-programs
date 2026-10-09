@@ -80,8 +80,8 @@ Jak jest zbudowany:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/qsv` |
-| Program | `/danaco/programy/kod/qsv/program/qsv` (skrypt uruchamiający `exec …/qsv "$@"`) |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/qsv` |
+| Program | `/danaco-nexus/danaco-programs/kod/qsv/program/qsv` (skrypt uruchamiający `exec …/qsv "$@"`) |
 | Wersja | 23.0.1 (`qsv --version`) |
 | Lista podpoleceń | `qsv --list` |
 | Opis w rejestrze | `danaco-id-0204`, dział `dane` |

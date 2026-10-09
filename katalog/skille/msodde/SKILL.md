@@ -65,18 +65,18 @@ ocena załącznika zwykle wymaga kilku z nich po kolei.
 | Element | Wartość |
 |---|---|
 | Polecenie | `msodde` |
-| Ścieżka | `/danaco/programy/bin/msodde` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/msodde` |
 | Typ | nakładka wywołująca środowisko Pythona oletools |
-| Środowisko | `/danaco/programy/bezpieczenstwo/oletools/srodowisko` |
+| Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko` |
 | Wersja | oletools 0.60.2 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `msodde --help` (nie ładuje dokumentów) |
 
 Nie instaluj `oletools` osobno poleceniem `pip`. Wszystko jest już zainstalowane pod nazwami poleceń w
-`/danaco/programy/bin`. `msodde` pracuje w tym samym środowisku co `olevba`, `oleid`, `mraptor`, `oleobj`
+`/danaco-nexus/danaco-programs/bin`. `msodde` pracuje w tym samym środowisku co `olevba`, `oleid`, `mraptor`, `oleobj`
 i `rtfobj`.
 
-`/danaco/programy` jest szafką tylko do odczytu. Podejrzane dokumenty analizuj w `$TMPDIR`, nigdy w
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Podejrzane dokumenty analizuj w `$TMPDIR`, nigdy w
 katalogu domowym ani w katalogu programów.
 
 ## Zasady uruchamiania

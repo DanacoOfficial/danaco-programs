@@ -1,13 +1,13 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # isympy (SymPy, srodowisko wiedza): konsola obliczen symbolicznych.
 # SymPy zapisuje historie konsoli na sztywno w ~/.sympy-history (przez HOME); dom jest zamkniety do zapisu,
 # wiec bez tej poprawki kazde wyjscie konczylo sie PermissionError i kodem 1 (2026-10-01).
-# Gdy ~/.sympy-history nie da sie zapisac, HOME tylko dla tego procesu wskazuje katalog konta w /danaco/cache.
+# Gdy ~/.sympy-history nie da sie zapisac, HOME tylko dla tego procesu wskazuje katalog konta w /danaco-nexus/danaco-cache/konta.
 if ! { [ -w "$HOME/.sympy-history" ] || { [ ! -e "$HOME/.sympy-history" ] && [ -w "$HOME" ]; }; }; then
   H="$DANACO_KONTO/sympy"
   mkdir -p "$H" 2>/dev/null || H="${TMPDIR:-/tmp}/sympy-$(id -un)"
   mkdir -p "$H" 2>/dev/null
   export HOME="$H"
 fi
-exec /danaco/programy/kod/python/srodowiska/wiedza/bin/isympy "$@"
+exec /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/isympy "$@"

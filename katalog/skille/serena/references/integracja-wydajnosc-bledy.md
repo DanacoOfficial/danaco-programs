@@ -17,7 +17,7 @@
 - Indeks (`serena project index`) w dużym repozytorium trwa długo i zajmuje pamięć serwera języka
   (setki MB dla dużych projektów TS) – buduj go raz i trzymaj w `.serena/cache/`.
 - Jeden rozgrzany serwer HTTP (przepis 8) zamiast wielu procesów stdio, gdy pracuje kilku klientów.
-- Pamięć podręczna konta: `/danaco/cache/konta/<konto>/serena` (26 MB po Pythonie i TS).
+- Pamięć podręczna konta: `/danaco-nexus/danaco-cache/konta/<konto>/serena` (26 MB po Pythonie i TS).
 
 ## Typowe błędy: objaw → przyczyna → naprawa
 
@@ -26,7 +26,7 @@
 | `Enable vue …? [y/N]` i `Aborted!` | `project create` pyta o języki bez terminala | `--language …` i `< /dev/null` |
 | `Tool 'rename_symbol' is not active` | projekt `read_only: true` albo tryb bez edycji | świadomie zmień `project.yml` / tryb |
 | Brak `read_file`/`execute_shell_command` | kontekst klienta (`claude-code`, `ide`) | to zamierzone; pełny zestaw: `--context agent` |
-| `Permission denied` przy `~/.serena` | uruchomiona binarka ze środowiska zamiast nakładki | `/danaco/programy/bin/serena` |
+| `Permission denied` przy `~/.serena` | uruchomiona binarka ze środowiska zamiast nakładki | `/danaco-nexus/danaco-programs/bin/serena` |
 | Pierwsze zapytanie w nowym języku trwa długo / błąd sieci | pobieranie serwera języka | sieć przy pierwszym użyciu; potem z `SERENA_HOME` |
 | Zmiana nazwy pominęła miejsca | konstrukcje dynamiczne, napisy, inne języki | `rg nazwa` po zmianie, testy |
 | Klient MCP czeka bez końca | serwer wypisuje logi na stdout / zły transport | `--log-level WARNING`, transport `stdio`, okno logów wyłączone |

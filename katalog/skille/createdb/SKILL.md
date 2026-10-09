@@ -56,7 +56,7 @@ Czego `createdb` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `createdb` |
-| ścieżka | `/danaco/programy/bin/createdb` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/createdb` |
 | wersja | PostgreSQL 18.6 |
 | dziedzina w rejestrze | dane |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -69,13 +69,13 @@ Gdzie działa:
 - na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
 Klastry projektów na serwerze działają na gnieździe w katalogu projektu, na przykład
-`/danaco/projekty/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
+`/danaco-nexus/danaco-projects/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
 
 ## 4. Składnia
 
 ```bash
 createdb [opcje] NAZWA_BAZY
-createdb -h /danaco/projekty/sklep/pg -p 55432 -O sklep_app -E UTF8 \
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -O sklep_app -E UTF8 \
   --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
 ```
 
@@ -184,8 +184,8 @@ sh $SKILL_DIR/scripts/klaster-probny.sh stop $PWD/k
 ### Przepis 7: baza w klastrze projektu
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga działającego klastra projektu z gniazdem /danaco/projekty/sklep/pg i rolą sklep_app
-createdb -h /danaco/projekty/sklep/pg -p 55432 -O sklep_app -E UTF8 --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
+# powód: wymaga działającego klastra projektu z gniazdem /danaco-nexus/danaco-projects/sklep/pg i rolą sklep_app
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -O sklep_app -E UTF8 --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
 ```
 
 ## 7. Najczęstsze pułapki
@@ -305,39 +305,39 @@ Sprawdzone 02.10.2026 na klastrze próbnym:
 Prosta baza w klastrze wskazanym zmiennymi:
 
 ```bash
-export PGHOST=/danaco/projekty/sklep/pg PGPORT=55432 PGUSER=admin
+export PGHOST=/danaco-nexus/danaco-projects/sklep/pg PGPORT=55432 PGUSER=admin
 createdb sklep
 ```
 
 Baza z właścicielem i polskim sortowaniem:
 
 ```bash
-createdb -h /danaco/projekty/sklep/pg -p 55432 -O sklep_app -E UTF8 \
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -O sklep_app -E UTF8 \
   --locale-provider=icu --icu-locale=pl-PL -T template0 sklep
 ```
 
 Kopia bazy wzorcowej:
 
 ```bash
-createdb -h /danaco/projekty/sklep/pg -p 55432 -T baza_wzorcowa sklep_test
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -T baza_wzorcowa sklep_test
 ```
 
 Baza założona innym użytkownikiem:
 
 ```bash
-createdb -h /danaco/projekty/sklep/pg -p 55432 -U sklep_admin sklep
+createdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -U sklep_admin sklep
 ```
 
 Sprawdzenie listy baz klastra:
 
 ```bash
-psql -h /danaco/projekty/sklep/pg -p 55432 -d postgres -Atc "select datname from pg_database order by 1"
+psql -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -d postgres -Atc "select datname from pg_database order by 1"
 ```
 
 Sprawdzenie właściciela i kolacji bazy:
 
 ```bash
-psql -h /danaco/projekty/sklep/pg -p 55432 -d postgres -Atc \
+psql -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -d postgres -Atc \
   "select datname, pg_get_userbyid(datdba), datlocprovider from pg_database where datname = 'sklep'"
 ```
 

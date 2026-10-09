@@ -50,7 +50,7 @@ for k in 1 2 3; do
 done
 
 # 5. Favicony z sygnetu: kwadrat z marginesem ~6%, potem skalowanie w dół (ostrzej niż osobne rendery).
-TMPF=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/zestaw-logo.XXXX")
+TMPF=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/zestaw-logo.XXXX")
 if [ -n "$SYGNET" ]; then
   ink "$WZOR" --export-id="$SYGNET" --export-id-only -h 1024 --export-filename="$TMPF/syg.png"
 else

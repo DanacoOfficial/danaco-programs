@@ -1,3 +1,3 @@
 #!/bin/sh
 # Mergiraf: scalanie w git wedlug skladni (rozwiazuje konflikty, ktore git widzi jako tekstowe).
-exec /danaco/programy/kod/mergiraf/program/mergiraf "$@"
+exec /danaco-nexus/danaco-programs/kod/mergiraf/program/mergiraf "$@"

@@ -16,7 +16,7 @@ metadata:
 Polecenie `f3d` wczytuje model 3D i zapisuje jego obraz do pliku PNG bez otwierania okna. Używasz go
 tam, gdzie liczy się czas rzędu sekundy: miniatura do sklepu, podgląd po eksporcie, kontrola
 geometrii w potoku, test regresji wyglądu. Silnik to VTK, program działa na serwerze danaco-nexus
-po nazwie `f3d` (ścieżka `/danaco/programy/bin/f3d`).
+po nazwie `f3d` (ścieżka `/danaco-nexus/danaco-programs/bin/f3d`).
 
 Ten plik jest rdzeniem paczki: mówi, kiedy sięgnąć po `f3d`, jak go wywołać, jakie opcje są
 najważniejsze i jak sprawdzić wynik. Szczegóły tematyczne leżą w plikach z sekcji „Pliki paczki”.
@@ -111,7 +111,7 @@ test -s podglad.png && echo plik-utworzony
 **Miniatura z HDRI w podwójnej rozdzielczości i z pomniejszeniem**
 
 ```bash przepis
-HDRI=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
+HDRI=/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
   bash "$SKILL_DIR/scripts/miniatura.sh" "$SKILL_DIR/assets/prostopadloscian.obj" miniatura.png 400
 magick identify -format "%wx%h\n" miniatura.png
 # oczekiwane: 400x400
@@ -201,7 +201,7 @@ ciemnym i brak czarnych plam na metalu; krawędzie bez schodków przy powiększe
   kompresja w `gltf-transform` lub `gltfpack`. Po kompresji `f3d` modelu już nie otworzy.
 - Klatki turntable: `ffmpeg9` (MP4, WebM) i `gifski` (GIF).
 - Ocena obrazu: `ssimulacra2`.
-- Modele próbne: `/danaco/programy/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb` oraz
+- Modele próbne: `/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb` oraz
   zbiór Kenney.
 
 ## 9. Licencja programu

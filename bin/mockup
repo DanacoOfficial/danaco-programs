@@ -1,13 +1,13 @@
 #!/bin/sh
-# Mockupy z biblioteki scen (/danaco/programy/zasoby/sceny-mockupow/sceny/*.py) przez BlenderProc (Cycles CPU).
+# Mockupy z biblioteki scen (/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/*.py) przez BlenderProc (Cycles CPU).
 #   mockup                     - lista scen
 #   mockup <scena> --help      - opcje sceny
 #   mockup wizytowka --front front.png --folia maska.png --normal normal.png -o wynik.png
-K=/danaco/programy/zasoby/sceny-mockupow/sceny
+K=/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   echo "Sceny:"; for f in "$K"/*.py; do n=$(basename "$f" .py); printf '  %s - %s\n' "$n" "$(sed -n 2p "$f" | tr -d '"')"; done; exit 0
 fi
 S="$K/$1.py"; shift
 [ -f "$S" ] || { echo "Brak sceny: $S" >&2; exit 2; }
 case " $* " in *" --help "*|*" -h "*) sed -n '/^"""/,/^"""/p' "$S" | sed '1d;$d'; exit 0 ;; esac
-exec /danaco/programy/bin/blenderproc run "$S" -- "$@"
+exec /danaco-nexus/danaco-programs/bin/blenderproc run "$S" -- "$@"

@@ -66,7 +66,7 @@ Komunikaty programu są po polsku, a opisy opcji częściowo po angielsku.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/keepassxc-cli` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/keepassxc-cli` |
 | Alias | `keepassxc` |
 | Pakiet systemowy | `keepassxc-minimal` 2.7.10+dfsg1 |
 | Wersja | 2.7.10 (`keepassxc-cli --version`) |
@@ -195,7 +195,7 @@ Obowiązkowe skróty:
 - sekret czytaj przez `$(< plik)`, a nie przez `cat`;
 - odczytanych haseł nie wypisuj na ekran ani w odpowiedzi;
 - `export -f csv` i `show -s` ujawniają hasła jawnym tekstem, więc tylko na wyraźne polecenie i do pliku 0600;
-- `rm` przenosi do kosza `/danaco/kosz`, więc jawny plik z hasłami poleży tam do opróżnienia;
+- `rm` przenosi do kosza `/danaco-nexus/danaco-trash`, więc jawny plik z hasłami poleży tam do opróżnienia;
 - bazę i hasło główne przekazuj różnymi kanałami.
 
 Przygotowanie plików z hasłem głównym:

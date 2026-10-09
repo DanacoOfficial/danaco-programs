@@ -6,7 +6,7 @@
 # Użycie: przygotuj-projekt.sh KATALOG [--bez-szablonu]
 set -euo pipefail
 KAT="${1:?podaj katalog projektu}"; SZABLON=1; [ "${2:-}" = "--bez-szablonu" ] && SZABLON=0
-WERSJA="$(/danaco/programy/kod/node/bin/playwright --version | awk '{print $2}')"
+WERSJA="$(/danaco-nexus/danaco-programs/kod/node/bin/playwright --version | awk '{print $2}')"
 mkdir -p "$KAT"; cd "$KAT"
 
 [ -f package.json ] || printf '{"name":"e2e","private":true,"type":"module"}\n' > package.json
@@ -44,4 +44,4 @@ test('strona główna odpowiada i ma tytuł', async ({ page }) => {
 EOF
 fi
 echo "gotowe: $(pwd) – @playwright/test $(node -p "require('./node_modules/@playwright/test/package.json').version")"
-echo "uruchom: cd $(pwd) && PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright node_modules/.bin/playwright test"
+echo "uruchom: cd $(pwd) && PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright node_modules/.bin/playwright test"

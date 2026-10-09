@@ -36,7 +36,7 @@ Czego `find` nie robi:
 
 - nie szuka po treści plików (to `rg` albo `grep -r`),
 - nie jest najszybszym sposobem szukania po samej nazwie w dużych drzewach (to `fd`),
-- nie usuwa odwracalnie przez `-delete`: ta akcja omija kosz `/danaco/kosz`.
+- nie usuwa odwracalnie przez `-delete`: ta akcja omija kosz `/danaco-nexus/danaco-trash`.
 
 ## 2. Kiedy użyć `find`, a kiedy innego programu
 
@@ -56,7 +56,7 @@ Czego `find` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `find` |
-| ścieżka | `/danaco/programy/bin/find` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/find` |
 | GNU findutils | `/usr/bin/find`, wersja 4.10.0 |
 | dziedzina w rejestrze | devops |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -113,7 +113,7 @@ Pełny opis kryteriów, znaków plus i minus oraz kolejności wyrażeń: `refere
 5. `-prune` wymaga właściwej kolejności: warunek wykluczenia w nawiasach, `-prune`, `-o`, potem `-print`.
 6. Nazwy ze spacjami w potoku: `-print0 | xargs -0`.
 7. `-exec ... {} +` uruchamia mniej procesów niż `\;`.
-8. Nie kasuj przez `-delete`: omija kosz `/danaco/kosz`. Używaj `-exec rm {} +`.
+8. Nie kasuj przez `-delete`: omija kosz `/danaco-nexus/danaco-trash`. Używaj `-exec rm {} +`.
 9. Najpierw `-print`, sprawdź listę, dopiero potem akcja usuwania.
 
 ## 6. Przepisy
@@ -223,12 +223,12 @@ test ! -e probka/x.tmp && echo usunieto-trwale
 # oczekiwane: usunieto-trwale
 ```
 
-Plik skasowany przez `-delete` nie trafia do kosza `/danaco/kosz`.
+Plik skasowany przez `-delete` nie trafia do kosza `/danaco-nexus/danaco-trash`.
 
 ### Przepis 12: usuwanie odwracalne
 
 ```bash przepis-bez-uruchomienia
-# powód: rm przenosi pliki do kosza /danaco/kosz, czyli zapisuje poza katalogiem przepisu
+# powód: rm przenosi pliki do kosza /danaco-nexus/danaco-trash, czyli zapisuje poza katalogiem przepisu
 find katalog -name '*.tmp' -print
 find katalog -name '*.tmp' -exec rm {} +
 ```
@@ -311,7 +311,7 @@ Po uruchomieniu:
 | `-prune` | pominięcie poddrzewa |
 | glob | wzorzec nazwy z gwiazdką |
 | NUL | znak zerowy, separator w `-print0` |
-| kosz | `/danaco/kosz`, do którego `rm` przenosi usuwane pliki |
+| kosz | `/danaco-nexus/danaco-trash`, do którego `rm` przenosi usuwane pliki |
 | bfs | przeszukiwacz wszerz, zgodny składniowo z `find` |
 
 ## 12. Mapa: cel i wyrażenie
@@ -334,19 +334,19 @@ Po uruchomieniu:
 Pliki z ostatniej doby z datą:
 
 ```bash
-find /danaco/projekty/sklep -type f -mtime -1 -printf '%TY-%Tm-%Td %p\n'
+find /danaco-nexus/danaco-projects/sklep -type f -mtime -1 -printf '%TY-%Tm-%Td %p\n'
 ```
 
 Największe pliki:
 
 ```bash
-find /danaco/projekty/sklep -type f -printf '%s\t%p\n' | sort -rn | head -20
+find /danaco-nexus/danaco-projects/sklep -type f -printf '%s\t%p\n' | sort -rn | head -20
 ```
 
 Pliki od wskazanej daty:
 
 ```bash
-find /danaco/projekty/sklep -type f -newermt '2026-10-01'
+find /danaco-nexus/danaco-projects/sklep -type f -newermt '2026-10-01'
 ```
 
 Pominięcie katalogów ciężkich:

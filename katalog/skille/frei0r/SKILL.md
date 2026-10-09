@@ -87,7 +87,7 @@ mniej wartości niż parametrów — reszta zostaje domyślna.
 ## 4. Przepisy
 
 Materiał próbny we wszystkich pomiarach: portret 1920×1080, 25 kl./s, 75 klatek (zdjęcie z
-`/danaco/programy/zasoby/zdjecia/unsplash-lite`, powolny najazd `zoompan`), kodowanie
+`/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite`, powolny najazd `zoompan`), kodowanie
 `libx264 -crf 18 -threads 8`.
 
 ### Przepis 1 — efekt w ffmpeg9 i porównanie z natywnym odpowiednikiem
@@ -156,7 +156,7 @@ liczby zgodnie z locale, więc `clearCenter=0.8` zostaje po cichu odczytane jako
 identyczny jak bez parametru (YAVG 74,76 dla 0, 0.1, 0.5, 0.8), żadnego ostrzeżenia. Działa
 `LC_NUMERIC=C` z kropką (YAVG 108,7) albo przecinek `0,8` w locale polskim. Animacja `0=0.1;24=0.9`
 bez `LC_NUMERIC=C` także nie działała (stała jasność 74,6), z nim — 82,8 → 108,5.
-Od 02.10.2026 nakładka `/danaco/programy/bin/melt` sama ustawia `LC_NUMERIC=C` (i zdejmuje `LC_ALL`) —
+Od 02.10.2026 nakładka `/danaco-nexus/danaco-programs/bin/melt` sama ustawia `LC_NUMERIC=C` (i zdejmuje `LC_ALL`) —
 sprawdzone: przy `LC_NUMERIC=pl_PL.UTF-8` w sesji `clearCenter=0.8` daje YAVG 125,0, a `0` — 88,1.
 `LC_NUMERIC=C` przed `melt` zostaw w przepisach: chroni przy wywołaniu binarki MLT z pominięciem nakładki. Parametr można podać tytułem (`clearCenter`,
 `Blur`) albo indeksem (`1=0.8`).

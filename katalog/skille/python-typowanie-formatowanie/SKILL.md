@@ -57,10 +57,10 @@ potrzeby wyboru „stylu" jak w `yapf`).
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/dmypy
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/stubgen
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/stubtest
-/danaco/programy/obraz/twarze/srodowisko/bin/yapf
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/dmypy
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/stubgen
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/stubtest
+/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/yapf
 ```
 
 Wersje: `dmypy`/`stubgen`/`stubtest` dzielą wersję z `mypy` w tym samym środowisku — **mypy 2.3.1**

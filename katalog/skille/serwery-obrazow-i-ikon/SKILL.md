@@ -15,7 +15,7 @@ przy pracy):
 | Serwer | Funkcja | Źródło danych |
 |---|---|---|
 | `imgproxy` | Przetwarzanie obrazu na żądanie przez opcje w adresie URL (skalowanie, kadrowanie, format, znak wodny) | Pliki lokalne (`IMGPROXY_LOCAL_FILESYSTEM_ROOT`) albo zdalne URL |
-| `iconify-api` | Wyszukiwanie i serwowanie ikon SVG/JSON (odpowiednik `api.iconify.design`) | 243 zestawy ikon z `/danaco/programy/zasoby/web/ikony` |
+| `iconify-api` | Wyszukiwanie i serwowanie ikon SVG/JSON (odpowiednik `api.iconify.design`) | 243 zestawy ikon z `/danaco-nexus/danaco-programs/zasoby/web/ikony` |
 
 **Kiedy NIE używać i czym zastąpić:**
 - Jednorazowe przetworzenie pojedynczego/kilku plików (nie usługa ciągła) → `vips`/`sharp`/`magick`
@@ -40,9 +40,9 @@ przetwarzanie), `danaco-ikona` (pojedyncza ikona z CLI), `danaco-zasoby`/`danaco
 imgproxy version   # 4.0.15
 ```
 
-`imgproxy` → `/danaco/programy/bin/imgproxy` (Go, libvips 8.18 — build lokalny z poprawką pliku
+`imgproxy` → `/danaco-nexus/danaco-programs/bin/imgproxy` (Go, libvips 8.18 — build lokalny z poprawką pliku
 `vips/icoload.c` pod nowszy libvips, opisaną w `program/ZRODLO.txt`). `iconify-api` →
-`/danaco/programy/bin/iconify-api` (Node.js, pakiet `iconify/api` 3.2.0). Oba to **procesy
+`/danaco-nexus/danaco-programs/bin/iconify-api` (Node.js, pakiet `iconify/api` 3.2.0). Oba to **procesy
 długożyjące** (serwery), nie polecenia zwracające wynik i kończące się same — **zawsze** uruchamiaj
 je w tle (`&`), zapamiętaj PID, i **zawsze zatrzymaj** (`kill $PID; wait $PID`) na końcu zadania,
 z potwierdzeniem przez próbę połączenia (sekcje 3–4, ostatni przepis każdej).

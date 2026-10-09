@@ -7,7 +7,7 @@ description: "Piper 1.2 (C++, ONNX Runtime, espeak-ng) na serwerze Danaco — na
 
 Piper zamienia tekst na fonemy (espeak-ng) i generuje dźwięk modelem VITS w ONNX. Na serwerze Danaco działa
 lokalnie na CPU — długi tekst czyta kilkanaście razy szybciej niż czas nagrania. Program leży w katalogu
-z własnymi bibliotekami, a modele głosów w `/danaco/programy/modele/piper`.
+z własnymi bibliotekami, a modele głosów w `/danaco-nexus/danaco-programs/modele/piper`.
 
 ## 1. Do czego służy i kiedy go używać
 
@@ -35,11 +35,11 @@ z własnymi bibliotekami, a modele głosów w `/danaco/programy/modele/piper`.
 
 | Element | Wartość |
 |---|---|
-| Polecenia | `piper`, `piper_phonemize` → `/danaco/programy/dzwiek/lektor/piper/program/` (katalog w PATH z `sciezki.sh`; w `/danaco/programy/bin` ich nie ma) |
+| Polecenia | `piper`, `piper_phonemize` → `/danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/` (katalog w PATH z `sciezki.sh`; w `/danaco-nexus/danaco-programs/bin` ich nie ma) |
 | Biblioteki | w tym samym katalogu: `libonnxruntime.so.1.14.1`, `libespeak-ng.so.1.52.0.1`, `libpiper_phonemize.so.1.2.0`, `espeak-ng-data/` — binarki nie kopiuj osobno |
-| Modele (skróty) | `/danaco/programy/modele/piper/pl_PL-{gosia,darkman,mc_speech}-medium.onnx` + `.onnx.json` |
-| Wszystkie polskie głosy | `/danaco/programy/modele/piper/wszystkie-pl/pl/pl_PL/{bass/high,darkman/medium,gosia/medium,mc_speech/medium,mls_6892/low}/` z `MODEL_CARD` i przykładami `samples/` (razem 532 MB) |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`: `piper` (wywołanie `echo 'Dzień dobry, zapraszamy.' \| piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f lektor.wav`) i `piper_phonemize` (wymaga `-l pl` i `--espeak_data`) |
+| Modele (skróty) | `/danaco-nexus/danaco-programs/modele/piper/pl_PL-{gosia,darkman,mc_speech}-medium.onnx` + `.onnx.json` |
+| Wszystkie polskie głosy | `/danaco-nexus/danaco-programs/modele/piper/wszystkie-pl/pl/pl_PL/{bass/high,darkman/medium,gosia/medium,mc_speech/medium,mls_6892/low}/` z `MODEL_CARD` i przykładami `samples/` (razem 532 MB) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`: `piper` (wywołanie `echo 'Dzień dobry, zapraszamy.' \| piper -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f lektor.wav`) i `piper_phonemize` (wymaga `-l pl` i `--espeak_data`) |
 | Wersja | `piper --version` nie istnieje; wersję 1.2 podaje rejestr i nazwa `libpiper_phonemize.so.1.2.0` |
 
 | Głos | Jakość | Próbkowanie | Mówcy | Licencja zbioru (MODEL_CARD) |
@@ -60,7 +60,7 @@ Wszystkie modele są jednogłosowe (`num_speakers: 1`), więc `-s/--speaker` nie
   z `output_file`.
 - Piper wypisuje ścieżkę utworzonego pliku na stdout także z `-q` — w skryptach przekieruj stdout, jeśli ma
   nie trafić do logu.
-- Pliki robocze i próby w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`); gotowe nagrania w projekcie. WAV 22 kHz
+- Pliki robocze i próby w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`); gotowe nagrania w projekcie. WAV 22 kHz
   mono to ok. 44 KB na sekundę — długie teksty od razu kompresuj (przepis 6).
 
 ## 4. Przegląd opcji i podkomend
@@ -80,14 +80,14 @@ Wszystkie modele są jednogłosowe (`num_speakers: 1`), więc `-s/--speaker` nie
 | `--json-input` | stdin to linie JSON: `text`, opcjonalnie `output_file`, `speaker_id` |
 | `--debug`, `-q/--quiet` | więcej / mniej komunikatów |
 
-`piper_phonemize -l pl --espeak_data /danaco/programy/dzwiek/lektor/piper/program/espeak-ng-data` — tekst ze stdin,
+`piper_phonemize -l pl --espeak_data /danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/espeak-ng-data` — tekst ze stdin,
 na wyjściu JSON na linię (`text`, `phonemes`, identyfikatory fonemów). Bez `--espeak_data` kończy się
 `--espeak_data is required with path to espeak-ng-data directory`.
 
 ## 5. Przepisy krok po kroku
 
 Sprawdzone 29.09.2026 w `$TMPDIR/piper`, przy bardzo dużym obciążeniu serwera (load average 50–155).
-`M=/danaco/programy/modele/piper`.
+`M=/danaco-nexus/danaco-programs/modele/piper`.
 
 ### Przepis 1. Pierwsze nagranie
 
@@ -191,7 +191,7 @@ w produkcji nazwy nadawaj w JSON (przepis 7).
 
 ```bash
 printf '%s\n' 'Kwota 1250,50 zł.' 'Termin 29.09.2026.' 'ul. Marszałkowska 10, tel. 22 123 45 67' 'Szczebrzeszyn i Wrocław.' \
-  | piper_phonemize -l pl --espeak_data /danaco/programy/dzwiek/lektor/piper/program/espeak-ng-data \
+  | piper_phonemize -l pl --espeak_data /danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/espeak-ng-data \
   | python3 -c "import sys,json
 for l in sys.stdin:
     d=json.loads(l); print(d['text'], '=>', ''.join(''.join(z) for z in d['phonemes']))"
@@ -250,7 +250,7 @@ i kodem 134. Pusty tekst nie tworzy pliku — w skryptach sprawdzaj istnienie i 
 ```bash
 echo 'Zapraszamy na jesienną promocję w biurze Danaco. Szczegóły na naszej stronie internetowej.' \
   | piper -q -m $M/pl_PL-darkman-medium.onnx -f lektor.wav
-MUZ="/danaco/programy/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny/Cloud Dancer.mp3"
+MUZ="/danaco-nexus/danaco-programs/zasoby/media/muzyka/incompetech-kevin-macleod/korporacyjny/Cloud Dancer.mp3"
 ffmpeg -v error -y -i lektor.wav -i "$MUZ" -filter_complex \
   '[0:a]aresample=44100,apad=pad_dur=1,asplit=2[l1][l2];[1:a]atrim=0:9,volume=0.35[m];[m][l1]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=300[md];[md][l2]amix=inputs=2:duration=shortest:normalize=0' \
   -c:a libmp3lame -b:a 128k spot.mp3
@@ -338,7 +338,7 @@ wypalisz filtrem `subtitle` w `melt` albo `subtitles` w `ffmpeg9`.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `piper: command not found` | sesja bez `sciezki.sh` (katalog programu nie w PATH) | `. /danaco/programy/katalog/sciezki.sh` albo pełna ścieżka `/danaco/programy/dzwiek/lektor/piper/program/piper` |
+| `piper: command not found` | sesja bez `sciezki.sh` (katalog programu nie w PATH) | `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` albo pełna ścieżka `/danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/piper` |
 | `Model file doesn't exist`, kod 134 | zła ścieżka `-m` | pełna ścieżka do `.onnx` |
 | `Model config doesn't exist`, kod 134 | brak `.onnx.json` obok modelu | `-c ścieżka/do/.onnx.json` |
 | `--espeak_data is required …` | `piper_phonemize` bez danych espeak | `--espeak_data …/program/espeak-ng-data` |
@@ -374,4 +374,4 @@ wypalisz filtrem `subtitle` w `melt` albo `subtitles` w `ffmpeg9`.
 
 Piper — licencja MIT (projekt rhasspy/piper; plik licencji w katalogu programu niesprawdzany). espeak-ng — GPL-3.0.
 Głosy: zbiory gosia, darkman, mc_speech — CC0; mls_6892 — CC BY 4.0 (wymaga podania źródła); bass — model na licencji
-Apache 2.0 (według plików `MODEL_CARD` w `/danaco/programy/modele/piper/wszystkie-pl/…`).
+Apache 2.0 (według plików `MODEL_CARD` w `/danaco-nexus/danaco-programs/modele/piper/wszystkie-pl/…`).

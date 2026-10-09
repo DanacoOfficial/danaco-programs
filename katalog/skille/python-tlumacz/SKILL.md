@@ -17,7 +17,7 @@ metadata:
 
 `python-tlumacz` to interpreter Pythona 3.13 ze środowiskiem, w którym jest Argos Translate (silnik CTranslate2, obliczenia
 na procesorze). Pozwala tłumaczyć tekst między polskim a angielskim wewnątrz własnego skryptu: modele leżą na dysku
-serwera, a tekst nie opuszcza maszyny. Opakowanie `/danaco/programy/bin/python-tlumacz` ustawia modele, procesor i podział
+serwera, a tekst nie opuszcza maszyny. Opakowanie `/danaco-nexus/danaco-programs/bin/python-tlumacz` ustawia modele, procesor i podział
 na zdania, więc `import argostranslate.translate` działa bez konfiguracji.
 
 Użyj `python-tlumacz`, gdy zlecenie brzmi:
@@ -47,10 +47,10 @@ Pełne porównanie silników z liczbami: `references/jakosc-i-wybor-silnika.md`.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/python-tlumacz` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/python-tlumacz` |
 | Python | 3.13.15 |
 | Argos Translate | 1.11 (CTranslate2, torch w wersji na procesor) |
-| modele | `/danaco/programy/modele/dokumenty/argos-translate` |
+| modele | `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate` |
 | pary języków | `pl`→`en` i `en`→`pl` |
 | opakowanie ustawia | `ARGOS_PACKAGES_DIR`, `ARGOS_DEVICE_TYPE=cpu`, `ARGOS_CHUNK_TYPE=MINISBD` |
 | test działania | `python-tlumacz -c 'import argostranslate.translate'` |

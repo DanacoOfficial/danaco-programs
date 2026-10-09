@@ -1,6 +1,6 @@
 #!/bin/sh
 # Katalog Danaco Web Kit: sekcje, motywy, presety, typy stron oraz kolekcja zewnętrzna
 # (szablony witryn i bloki na licencjach MIT/Apache-2.0/ISC/CC0). --json dla agentów AI.
-DANACO_WEB_KOLEKCJA="${DANACO_WEB_KOLEKCJA:-/danaco/programy/zasoby/web/kolekcja}"
+DANACO_WEB_KOLEKCJA="${DANACO_WEB_KOLEKCJA:-/danaco-nexus/danaco-programs/zasoby/web/kolekcja}"
 export DANACO_WEB_KOLEKCJA
-exec /danaco/programy/kod/node/bin/node /danaco/programy/zasoby/web/kit/catalog/cli.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/zasoby/web/kit/catalog/cli.mjs "$@"

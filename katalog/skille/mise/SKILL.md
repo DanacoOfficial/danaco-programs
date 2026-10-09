@@ -13,7 +13,7 @@ repozytorium projektu.
 
 | Sytuacja | Wybór | Uzasadnienie |
 |---|---|---|
-| Zwykła praca na serwerze, wersja programu nieistotna | program z `/danaco/programy` po nazwie | katalog serwera już go ma; nie instaluj odpowiedników |
+| Zwykła praca na serwerze, wersja programu nieistotna | program z `/danaco-nexus/danaco-programs` po nazwie | katalog serwera już go ma; nie instaluj odpowiedników |
 | Projekt klienta wymaga konkretnej wersji Node, Pythona, Go, Javy (inna niż na serwerze) | `mise use node@20.18.1` w repozytorium projektu | wersja per katalog, bez zmian w systemie |
 | Repozytorium ma już `mise.toml` | `mise trust` → `mise install` → `mise run …` | uszanuj konwencję projektu |
 | Tylko Python i jego zależności | `uv` (skill `uv`) | szybszy, zarządza też pakietami |
@@ -21,7 +21,7 @@ repozytorium projektu.
 | Zadania bez wersjonowania narzędzi | `just` (skill `automatyzacja-zadan-repo`) albo `make` | prostsze, jeśli mise nie jest i tak potrzebne |
 | Izolacja procesów, usługi | kontenery | mise nie izoluje, tylko podmienia `PATH` |
 
-Zasada serwera Danaco: narzędzia dla agentów i modeli są w `/danaco/programy`; narzędzia, z
+Zasada serwera Danaco: narzędzia dla agentów i modeli są w `/danaco-nexus/danaco-programs`; narzędzia, z
 których powstaje produkt lub usługa, w `/danaco/uslugi/<usluga>`. mise służy do odtworzenia
 środowiska **konkretnego projektu**, nie do instalowania programów na serwerze.
 
@@ -31,9 +31,9 @@ których powstaje produkt lub usługa, w `/danaco/uslugi/<usluga>`. mise służy
 mise --version          # 2026.9.15 linux-x64 (2026-09-27); ostrzega o nowszej 2026.9.18 — nie aktualizuj (self-update)
 ```
 
-`mise` to nakładka `/danaco/programy/bin/mise` → `/danaco/programy/kod/mise/program/mise`.
+`mise` to nakładka `/danaco-nexus/danaco-programs/bin/mise` → `/danaco-nexus/danaco-programs/kod/mise/program/mise`.
 Domyślne katalogi konta trafiają poza `~`, bo `~/.local` i `~/.cache` są dowiązaniami do
-`/danaco/cache/konta/<konto>` (sprawdzone 01.10.2026). Na próby albo zadanie jednorazowe
+`/danaco-nexus/danaco-cache/konta/<konto>` (sprawdzone 01.10.2026). Na próby albo zadanie jednorazowe
 odizoluj wszystko w katalogu tymczasowym — po pracy usuwasz jeden katalog:
 
 ```bash
@@ -159,7 +159,7 @@ eval "$(mise env)" && node --version           # w skrypcie: PATH i [env] projek
 | różne wersje u różnych osób | `latest`/`22` w `[tools]` albo brak lockfile | wersje dokładne + `mise lock` + `--locked` w CI |
 | `mise run` przebudowuje za każdym razem | brak `sources`/`outputs` | dodaj je do kosztownych zadań |
 | zadanie nic nie robi mimo zmian | `outputs` nowsze niż źródła (np. po `git checkout`) | `mise run --force zadanie` albo `touch` źródła |
-| `Permission denied` przy zapisie | próba zapisu do `~` albo `/danaco/programy` | zmienne `MISE_*_DIR` z sekcji 2 |
+| `Permission denied` przy zapisie | próba zapisu do `~` albo `/danaco-nexus/danaco-programs` | zmienne `MISE_*_DIR` z sekcji 2 |
 
 ## 8. Weryfikacja przed oddaniem projektu
 

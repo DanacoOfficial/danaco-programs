@@ -48,7 +48,7 @@ print("zstandard wersja:", zstandard.__version__)
 dane = zstandard.compress(b"test kompresji" * 100)
 print("skompresowano bajtow:", len(dane))
 EOF
-NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
+NUITKA_PY=/danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python
 "$NUITKA_PY" main_c.py
 nuitka --output-dir=wynik_c main_c.py
 ./wynik_c/main_c.bin
@@ -66,5 +66,5 @@ echo "kod wyjscia po naprawie (bez CC): $?"
 tail -3 naprawiony_log.txt
 
 # --- F) atrybut __compiled__ jako pewny test czy modul jest skompilowany ---
-NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
+NUITKA_PY=/danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python
 cd modul_wynik 2>/dev/null && "$NUITKA_PY" -c "import mojmodul; print('compiled attr:', getattr(mojmodul, '__compiled__', 'BRAK'))"

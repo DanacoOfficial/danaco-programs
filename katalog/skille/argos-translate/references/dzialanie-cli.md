@@ -13,7 +13,7 @@ temat: "Jak argos-translate przetwarza argumenty i tekst: cztery tryby wywołani
 Czytaj go, gdy wynik `argos-translate` zaskakuje: tekst wraca bez zmian, program czeka na wejście, brakuje wierszy
 w tłumaczeniu pliku, pojawia się błąd o niezainstalowanym języku albo trzeba zmienić ustawienia silnika
 (zmienne `ARGOS_*`). Opis powstał z lektury kodu zainstalowanego środowiska `python-tlumacz` (moduły
-`argostranslate.cli`, `translate`, `settings`, `argospm`) i z opakowania `/danaco/programy/bin/argos-translate`.
+`argostranslate.cli`, `translate`, `settings`, `argospm`) i z opakowania `/danaco-nexus/danaco-programs/bin/argos-translate`.
 
 ## Spis treści
 
@@ -98,7 +98,7 @@ Opakowanie ustawia trzy zmienne, jeśli nie ma ich w otoczeniu. Pozostałe mają
 
 | Zmienna | Wartość na serwerze | Znaczenie |
 |---|---|---|
-| `ARGOS_PACKAGES_DIR` | `/danaco/programy/modele/dokumenty/argos-translate` | katalog z modelami (ustawia opakowanie) |
+| `ARGOS_PACKAGES_DIR` | `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate` | katalog z modelami (ustawia opakowanie) |
 | `ARGOS_DEVICE_TYPE` | `cpu` | urządzenie obliczeń, dozwolone `cpu` i `cuda` (ustawia opakowanie) |
 | `ARGOS_CHUNK_TYPE` | `MINISBD` | sposób podziału na zdania: `DEFAULT`, `ARGOSTRANSLATE`, `STANZA`, `SPACY`, `MINISBD` (ustawia opakowanie) |
 | `ARGOS_BEAM_SIZE` | 4 | szerokość wiązki |

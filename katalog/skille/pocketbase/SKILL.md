@@ -22,7 +22,7 @@ redaktorów.
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/pocketbase`, `pocketbase version 0.40.4` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/pocketbase`, `pocketbase version 0.40.4` |
 | Podpolecenia | `serve`, `migrate` (`up`, `down N`, `create`, `collections`, `history-sync`), `superuser` (`create`, `upsert`, `update`, `delete`, `otp`) |
 | Domyślny `--dir` | katalog instalacji (tylko do odczytu) — **zawsze** podawaj `--dir` projektu |
 | `update` | samoaktualizacja pliku programu — nie używać (wersję zmienia administrator katalogu programów) |

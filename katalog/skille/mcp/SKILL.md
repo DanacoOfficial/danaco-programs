@@ -54,9 +54,9 @@ Wybieraj `mcp`, gdy odbiorcą funkcji ma być model albo aplikacja z klientem MC
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `mcp`, plik `/danaco/programy/bin/mcp` |
-| Środowisko | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko` |
-| Interpreter środowiska | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python` |
+| Polecenie | `mcp`, plik `/danaco-nexus/danaco-programs/bin/mcp` |
+| Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko` |
+| Interpreter środowiska | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python` |
 | Wersja pakietu | 1.29.0 |
 | Zależność CLI | `typer` (zainstalowany) |
 | Dział | ai |
@@ -69,13 +69,13 @@ Polecenie przyszło jako zależność środowiska `semgrep`, więc aktualizacja 
 własnego serwera trzymaj w osobnym środowisku projektu.
 
 Zapisy wykonuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu.
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
 ```bash
 mcp version
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 ```
 
@@ -191,7 +191,7 @@ mcp version >/dev/null 2>&1 && echo mcp-dziala
 ### Przepis 2: wersja pakietu
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 $S/python -c "import importlib.metadata as m; print('mcp', m.version('mcp'))"
 # oczekiwane: mcp 1.29.0
 ```
@@ -202,7 +202,7 @@ Klient uruchamia serwer z paczki i wypisuje narzędzia. Model zobaczy dokładnie
 schematy.
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 # oczekiwane: serwer: kalkulator-vat
 # oczekiwane: narzędzie: brutto
@@ -215,7 +215,7 @@ timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-m
 Netto 100 zł i domyślna stawka 23% dają brutto 123,00 zł.
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 # oczekiwane: "brutto": 123.0
 # oczekiwane: isError: False
@@ -227,7 +227,7 @@ Stawka 7 nie jest na liście. Klient dostaje `isError: True` i treść błędu, 
 dalej: po błędzie test odczytuje jeszcze zasób.
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 # oczekiwane: nieznana stawka VAT: 7
 # oczekiwane: isError: True
@@ -239,7 +239,7 @@ timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-m
 Brutto 123 zł przy stawce 23% to netto 100 zł. Zasób `stawki://vat` zwraca opis stawek.
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py $SKILL_DIR/scripts/serwer-mcp.py
 # oczekiwane: "netto": 100.0
 # oczekiwane: eksport/WDT
@@ -251,7 +251,7 @@ Serwer skopiowany do bieżącego katalogu działa tak samo, więc test nie zale�
 pliku. Wzorzec dla własnych serwerów tworzonych w katalogu projektu.
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp $SKILL_DIR/scripts/serwer-mcp.py ./moj-serwer.py
 timeout 120 $S/python $SKILL_DIR/scripts/test-mcp.py ./moj-serwer.py
 # oczekiwane: serwer: kalkulator-vat
@@ -284,7 +284,7 @@ jest w `$SKILL_DIR/assets/konfiguracja-klienta.json`:
 {
   "mcpServers": {
     "kalkulator-vat": {
-      "command": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python",
+      "command": "/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python",
       "args": ["/sciezka/do/projektu/serwer-mcp.py"]
     }
   }
@@ -328,7 +328,7 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 6. Zasób zwraca oczekiwany tekst.
 7. Serwer nie wypisuje niczego na stdout poza protokołem.
 8. W katalogu projektu nie zostały pliki tymczasowe; nic nie zapisano w `~` ani w
-   `/danaco/programy`.
+   `/danaco-nexus/danaco-programs`.
 
 ## 13. Scenariusze zleceń
 
@@ -345,7 +345,7 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 ## 14. Własny serwer krok po kroku
 
 1. Ustal, co ma robić każde narzędzie, i nazwij je czynnością (`brutto`, `netto_z_brutto`).
-2. Utwórz plik serwera w katalogu projektu (nie w `~` ani w `/danaco/programy`) i zacznij od
+2. Utwórz plik serwera w katalogu projektu (nie w `~` ani w `/danaco-nexus/danaco-programs`) i zacznij od
    kopii `scripts/serwer-mcp.py` jako wzorca struktury: obiekt `FastMCP`, funkcje pomocnicze
    do walidacji, narzędzia, zasoby, wywołanie `serwer.run()` w bloku `__main__`.
 3. Każde narzędzie opisz parametrem `description` albo docstringiem: co robi, jednostki,
@@ -398,7 +398,7 @@ nie wystawiaj serwerów MCP poza `127.0.0.1` bez decyzji właściciela.
 6. W serwerze nie ma `print` ani kodu diagnostycznego; logi idą na stderr.
 7. Test prawdziwym klientem przechodzi dla wywołania poprawnego, błędnego i zasobu.
 8. W konfiguracji klienta są pełne ścieżki interpretera i pliku serwera.
-9. Nie zapisano nic w `~`, w `/danaco/programy` ani w środowisku `semgrep`.
+9. Nie zapisano nic w `~`, w `/danaco-nexus/danaco-programs` ani w środowisku `semgrep`.
 
 ## 18. Opisy narzędzi: dobry i zły przykład
 

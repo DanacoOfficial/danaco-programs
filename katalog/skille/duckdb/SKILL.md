@@ -49,7 +49,7 @@ Wybierz `duckdb`, gdy dane leżą w plikach, a zadanie wymaga agregacji, złącz
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `duckdb`, nakładka `/danaco/programy/bin/duckdb` |
+| Polecenie | `duckdb`, nakładka `/danaco-nexus/danaco-programs/bin/duckdb` |
 | Wersja | 1.5.5 (`duckdb -version` wypisuje `v1.5.5`) |
 | Katalog rozszerzeń | `$XDG_CACHE_HOME/duckdb/extensions` (ustawia nakładka) |
 | Dział | dane |
@@ -343,7 +343,7 @@ Pomiary i szczegóły: `references/wydajnosc-i-zasoby.md`. Zapis wyników: `refe
 - Po każdym `JOIN` porównane liczba wierszy i suma kontrolna ze stanem sprzed.
 - Suma po grupach równa sumie całości; wynik porównany z niezależnym źródłem, jeśli istnieje.
 - Zapytanie w pliku `.sql`, wynik w pliku (`COPY`), kod wyjścia sprawdzony.
-- Dane wejściowe nienadpisane; pliki pośrednie usunięte przez `rm`; nic w `~` ani w `/danaco/programy`.
+- Dane wejściowe nienadpisane; pliki pośrednie usunięte przez `rm`; nic w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 13. Scenariusze zleceń
 

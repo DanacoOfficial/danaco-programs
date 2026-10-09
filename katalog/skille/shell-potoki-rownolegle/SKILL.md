@@ -53,7 +53,7 @@ $ pv --version | head -1
 pv 1.10.3
 ```
 
-Oba polecenia to pakiety systemowe: `/danaco/programy/bin/parallel` i `/danaco/programy/bin/pv`, poza `/danaco/programy` —
+Oba polecenia to pakiety systemowe: `/danaco-nexus/danaco-programs/bin/parallel` i `/danaco-nexus/danaco-programs/bin/pv`, poza `/danaco-nexus/danaco-programs` —
 migracja układu katalogów ich nie dotyczy, są w `PATH` zawsze. Zero modeli, zero danych do
 pobrania, praca w pełni bezokienna, obciążenie CPU zależy wyłącznie od poleceń, które uruchamiają —
 same w sobie są lekkie. Liczba wątków dla `parallel -j` dobieraj według rdzeni serwera (`nproc`);

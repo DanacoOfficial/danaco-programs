@@ -1,3 +1,20 @@
 #!/bin/sh
-# Kontrola zgodności ze standardem katalog/standard-skilli.md (program: /danaco/programy/agenci/narzedzia-danaco/danaco_skill_test.py).
-exec /danaco/programy/kod/python/srodowiska/narzedzia/bin/python3 /danaco/programy/agenci/narzedzia-danaco/danaco_skill_test.py "$@"
+# Kontrola zgodności paczki ze standardem katalog/standard-skilli.md (program: danaco_skill_test.py),
+# a skryptów paczki także z dyscypliną inżynierską (style_guard.py z weryfikatorów dyscypliny).
+PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3
+STYL=/danaco-nexus/danaco-services/claude-code/danaco-plugin/danaco-plugin/skills/weryfikatory-dyscypliny/scripts/style_guard.py
+"$PY" /danaco-nexus/danaco-programs/agenci/narzedzia-danaco/danaco_skill_test.py "$@"
+kod=$?
+paczka=""
+for a in "$@"; do case "$a" in -*) ;; *) [ -d "$a" ] && paczka="$a" ;; esac; done
+if [ -n "$paczka" ] && [ -d "$paczka/scripts" ] && [ -f "$STYL" ]; then
+  wynik=$("$PY" "$STYL" --json "$paczka/scripts" 2>&1)
+  blokujace=$(printf '%s' "$wynik" | jq -r '.blokujace | length' 2>/dev/null)
+  if [ "${blokujace:-1}" != "0" ]; then
+    echo "BŁĄD: skrypty paczki nie spełniają dyscypliny inżynierskiej (style_guard):"
+    printf '%s\n' "$wynik" | jq -r '.blokujace[] | "  \(.plik):\(.linia) \(.regula): \(.tresc)"' 2>/dev/null || printf '%s\n' "$wynik"
+    kod=1
+  fi
+  printf '%s' "$wynik" | jq -r '.ostrzezenia[]? | "uwaga: \(.plik):\(.linia) \(.regula): \(.tresc)"' 2>/dev/null
+fi
+exit $kod

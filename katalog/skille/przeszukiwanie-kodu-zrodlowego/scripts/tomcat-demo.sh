@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tymczasowo stawia Tomcat dolaczony do instalacji OpenGrok, zeby zapytac indeks przez REST API,
 # po czym zatrzymuje serwer i nie zostawia sladu poza katalogiem roboczym. Nie dotyka
-# /danaco/programy (CATALINA_HOME z instalacji OpenGrok zostaje tylko do odczytu) - cala
+# /danaco-nexus/danaco-programs (CATALINA_HOME z instalacji OpenGrok zostaje tylko do odczytu) - cala
 # zapisywalna baza Tomcata (CATALINA_BASE) powstaje we wskazanym katalogu roboczym.
 #
 # Wymaga wczesniej zbudowanego indeksu OpenGrok (opengrok-indexer -W .../configuration.xml,
@@ -16,8 +16,8 @@ ROBOCZY="${2:?podaj katalog roboczy (do zapisu)}"
 HTTP_PORT="${3:-18080}"
 SHUTDOWN_PORT="${4:-18005}"
 
-OG_HOME=/danaco/programy/serwery/opengrok/program/opengrok-1.14.19
-CH=/danaco/programy/serwery/opengrok/program/apache-tomcat-10.1.60
+OG_HOME=/danaco-nexus/danaco-programs/serwery/opengrok/program/opengrok-1.14.19
+CH=/danaco-nexus/danaco-programs/serwery/opengrok/program/apache-tomcat-10.1.60
 WAR="$OG_HOME/lib/source.war"
 
 if [ ! -f "$CONF_XML" ]; then
@@ -77,7 +77,7 @@ echo "== start Tomcata (port $HTTP_PORT, shutdown $SHUTDOWN_PORT) =="
 export CATALINA_HOME="$CH"
 export CATALINA_BASE="$BASE"
 export CATALINA_PID="$BASE/catalina.pid"   # wymagane, zeby "stop -force" mial czym dobic proces
-export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+export JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
 "$CH/bin/catalina.sh" start
 sleep 1
 

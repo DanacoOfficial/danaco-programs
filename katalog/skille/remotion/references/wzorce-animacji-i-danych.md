@@ -61,7 +61,7 @@ CSV/bazy sklepu klienta):
 
 ```bash
 #!/usr/bin/env bash
-export PATH=/danaco/programy/kod/node/bin:$PATH
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH
 cd katalog-roboczy-zadania
 
 python3 -c "

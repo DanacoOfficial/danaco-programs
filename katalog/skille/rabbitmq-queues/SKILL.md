@@ -49,7 +49,7 @@ Wybierz `rabbitmq-queues`, gdy pytanie dotyczy replik i liderów kolejek kworum.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `rabbitmq-queues`, plik `/danaco/programy/bin/rabbitmq-queues` |
+| Polecenie | `rabbitmq-queues`, plik `/danaco-nexus/danaco-programs/bin/rabbitmq-queues` |
 | Wersja | RabbitMQ 4.3.6 |
 | Dział | devops |
 | Wywołanie | `rabbitmq-queues -n projekt@localhost quorum_status faktury` |
@@ -58,8 +58,8 @@ Wybierz `rabbitmq-queues`, gdy pytanie dotyczy replik i liderów kolejek kworum.
 | Serwer | tylko danaco-nexus |
 
 Dane węzła i pliki konfiguracyjne trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty
-do zapisu, a `/danaco/programy` służy tylko do odczytu. Ciasteczko Erlanga musi być to samo co węzła: nakładka
-bierze `~/.erlang.cookie` albo `/danaco/cache/konta/<konto>/rabbitmq-dom`, więc uruchamiaj narzędzie z tego samego
+do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu. Ciasteczko Erlanga musi być to samo co węzła: nakładka
+bierze `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom`, więc uruchamiaj narzędzie z tego samego
 konta co serwer.
 
 ## 4. Szybki start
@@ -272,7 +272,7 @@ rabbitmq-queues -n projekt@localhost grow projekt-2@localhost all
 2. `quorum_status` pokazuje oczekiwaną liczbę członków i jednego lidera.
 3. Po zmianie replik stan sprawdzono ponownie.
 4. Operacje zmieniające wykonano tylko na własnym węźle.
-5. Własny węzeł prób zatrzymano, porty wolne, nic nie zapisano w `~` ani w `/danaco/programy`.
+5. Własny węzeł prób zatrzymano, porty wolne, nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 6. Wynik zapisano w raporcie z nazwą węzła i kolejki.
 
 ## 12. Scenariusze zleceń
@@ -314,7 +314,7 @@ opóźnienie statystyk).
 - Nie zakładaj domyślnej nazwy węzła.
 - Nie zostawiaj węzła prób uruchomionego po pracy.
 - Nie wystawiaj portów brokera poza `127.0.0.1`.
-- Nie zapisuj w `~` ani w `/danaco/programy`.
+- Nie zapisuj w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 16. Dane i miejsca zapisu
 
@@ -323,7 +323,7 @@ opóźnienie statystyk).
 | dane i logi węzła prób | `KATALOG/baza` w katalogu projektu lub `$TMPDIR` |
 | plik zmiennych węzła | `KATALOG/rabbit.env` |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 17. Wydajność kolejek kworum
 

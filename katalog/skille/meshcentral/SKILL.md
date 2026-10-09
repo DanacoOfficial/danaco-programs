@@ -8,7 +8,7 @@ license: MeshCentral — licencja Apache License 2.0 — bez ograniczeń użycia
 
 ## 1. Co to jest i kiedy sięgać
 
-Serwer Node.js (`/danaco/programy/bin/meshcentral`) + agent na urządzeniach (Windows, Linux,
+Serwer Node.js (`/danaco-nexus/danaco-programs/bin/meshcentral`) + agent na urządzeniach (Windows, Linux,
 macOS, Android): zdalny pulpit, terminal, pliki, polecenia, Intel AMT. Baza domyślnie NeDB (pliki),
 własna PKI (root, HTTPS, agent, podpis kodu, MPS) generowana przy pierwszym starcie; agenty Windows
 podpisywane własnym certyfikatem. Do automatyzacji — `meshctrl.js` (sekcja 4).
@@ -89,7 +89,7 @@ Decyzje dla wdrożenia u klienta:
 ## 4. Konta, grupy, zaproszenia — `meshctrl.js` (sprawdzone)
 
 ```bash
-MC="/danaco/programy/kod/node/bin/node /danaco/programy/serwery/meshcentral/srodowisko/node_modules/meshcentral/meshctrl.js"
+MC="/danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/serwery/meshcentral/srodowisko/node_modules/meshcentral/meshctrl.js"
 meshcentral --datapath $W/dane --createaccount admin --pass "$(< adminhaslo)" --email admin@example.com
 meshcentral --datapath $W/dane --adminaccount admin        # KONIECZNE — patrz niżej
 # start serwera (sekcja 2), potem:

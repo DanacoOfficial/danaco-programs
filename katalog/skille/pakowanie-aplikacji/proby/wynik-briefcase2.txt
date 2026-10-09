@@ -64,7 +64,7 @@ Unable to build aplikacja_testowa due to missing system dependencies. Run:
 to install the missing dependencies, and re-run Briefcase.
 Saving log... started
 
-Log saved to /danaco/uzytkownik/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/logs/briefcase.2026_09_28-13_18_24.dev.log
+Log saved to /danaco-nexus/danaco-user/admin/tmp/skille-proby/pakowanie-aplikacji/aplikacja_testowa/logs/briefcase.2026_09_28-13_18_24.dev.log
 
 Saving log... done
 exit dev: 0

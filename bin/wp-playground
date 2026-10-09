@@ -1,9 +1,9 @@
 #!/bin/sh
 # WordPress Playground CLI 3.1: WordPress w PHP-WASM bez serwera i bazy (server, run-blueprint, build-snapshot).
-export PATH="/danaco/programy/kod/node/bin:$PATH"
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
 # Playground zapisuje wydania WordPressa i witryny w ~/.wordpress-playground (os.homedir()) -
 # dom tego polecenia to katalog w XDG_CACHE_HOME konta (w piaskownicy agenta: w katalogu zadania),
 # zeby nie zasmiecac katalogu domowego.
 H="${XDG_CACHE_HOME:-$HOME/.cache}/wp-playground"; mkdir -p "$H"
 export HOME="$H"
-exec /danaco/programy/kod/node/bin/wp-playground-cli "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/wp-playground-cli "$@"

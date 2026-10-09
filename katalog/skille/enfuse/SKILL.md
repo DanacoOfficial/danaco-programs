@@ -32,7 +32,7 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenia | `enfuse`, `enblend`, `align_image_stack` w `/danaco/programy/bin` |
+| Polecenia | `enfuse`, `enblend`, `align_image_stack` w `/danaco-nexus/danaco-programs/bin` |
 | Wersje | `enfuse --version` → `enfuse 4.2`; `align_image_stack` 2025.0.1 (nie zna `--version` — numer w `--help`) |
 | Wejście | TIFF/PNG/JPEG o **identycznych wymiarach**; najlepiej TIFF 16-bit z wywołania RAW |
 | Wyjście | domyślnie `a.tif` — zawsze `-o`; TIFF 16-bit **RGBA (4 pasma, z kanałem alfa)** |
@@ -109,9 +109,9 @@ Test: klatki przesunięte względem siebie o 4–10 px (wycinki z przesunięciem
 | `align_image_stack -c 30` | 0,723 |
 
 ```bash
-PY=/danaco/programy/obraz/transparent-background/srodowisko/bin/python
+PY=/danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/python
 for f in wyr_0000 wyr_0002; do vips colourspace $f.tif t.v srgb; vips extract_band t.v t1.v 0 --n 3; vips colourspace t1.v g-$f.png b-w; done
-$PY /danaco/programy/katalog/skille/enfuse/references/zgodnosc-krawedzi.py g-wyr_0000.png g-wyr_0002.png
+$PY /danaco-nexus/danaco-programs/katalog/skille/enfuse/references/zgodnosc-krawedzi.py g-wyr_0000.png g-wyr_0002.png
 ```
 
 Log `align_image_stack -v` podaje `Number of good matches: 8, bad matches: 32` — przy klatkach o

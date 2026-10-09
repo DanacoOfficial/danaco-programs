@@ -1,8 +1,8 @@
 #!/bin/sh
 # maestro: testy interfejsu aplikacji mobilnych i web z plikow YAML (wymaga urzadzenia/emulatora w adb).
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 # Maestro trzyma dane w ~/.maestro wedlug user.home Javy ($HOME nie wystarcza), a katalog
 # domowy jest zamkniety do zapisu - user.home to katalog w XDG_CACHE_HOME konta.
 export MAESTRO_OPTS="-Duser.home=${XDG_CACHE_HOME:-$HOME/.cache}/maestro ${MAESTRO_OPTS:-}"
-exec /danaco/programy/kod/maestro/program/maestro/bin/maestro "$@"
+exec /danaco-nexus/danaco-programs/kod/maestro/program/maestro/bin/maestro "$@"

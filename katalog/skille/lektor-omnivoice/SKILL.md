@@ -1,7 +1,7 @@
 ---
 name: lektor-omnivoice
-description: "lektor-omnivoice: lektor offline w ponad 600 językach (w tym polskim), model OmniVoice (k2-fsa), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 24 kHz mono, głos dobiera opisem słownym (--instruct \"male, low pitch\") albo klonuje z próbki (--voice-ref z --reference-text); wagi mają licencję CC-BY-NC, więc wyłącznie użytek niekomercyjny. Sięgaj po lektor-omnivoice przy „lektor w rzadkim języku”, „głos z opisu bez próbki”, „przeczytaj tekst w języku, którego nie ma w innych modelach”, „niekomercyjny klon głosu”. --instruct przyjmuje tylko znane cechy (nieznana kończy się błędem), długi tekst dziel opcją --text-chunk-size, --out zapisuj w katalogu roboczym. Do zleceń komercyjnych wybieraj lektor-audio8 albo lektor-moss-nano."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model OmniVoice: wagi na licencji CC-BY-NC (wyłącznie użytek niekomercyjny)"
+description: "lektor-omnivoice: lektor offline w ponad 600 językach (w tym polskim), model OmniVoice (k2-fsa), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 24 kHz mono, głos dobiera opisem słownym (--instruct \"male, low pitch\") albo klonuje z próbki (--voice-ref z --reference-text). Sięgaj po lektor-omnivoice przy „lektor w rzadkim języku”, „głos z opisu bez próbki”, „przeczytaj tekst w języku, którego nie ma w innych modelach”, „klon głosu z próbki”. --instruct przyjmuje tylko znane cechy (nieznana kończy się błędem), długi tekst dziel opcją --text-chunk-size, --out zapisuj w katalogu roboczym."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model OmniVoice: k2-fsa"
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0506
@@ -42,20 +42,16 @@ Program jest jednym z trzech lektorów silnika audio.cpp.
 Pozostałe to `lektor-audio8` i `lektor-moss-nano`.
 Wspólny silnik opisuje skill `audiocpp`.
 
-Wagi OmniVoice mają licencję CC-BY-NC.
-Program służy wyłącznie do użytku niekomercyjnego.
-
 ### Kiedy użyć `lektor-omnivoice`
 
 - lektor w rzadkim języku, którego nie obsługują pozostałe modele;
 - głos dobrany opisem (`male`, `female`, `low pitch`), bez próbki;
-- klon głosu z krótkiej próbki, za zgodą właściciela głosu, w pracy niekomercyjnej;
+- klon głosu z krótkiej próbki, za zgodą właściciela głosu;
 - zmiana tempa mowy opcją `speed`;
 - praca bez internetu.
 
 ### Kiedy nie używać
 
-- Każde zlecenie komercyjne: `lektor-audio8` albo `lektor-moss-nano`.
 - Najlżejszy klon (około 1 GB pamięci): `lektor-moss-nano`.
 - Najszybszy lektor polski bez klonu: `piper`.
 - Zmiana barwy gotowego nagrania: `python-lektor-openvoice`.
@@ -64,7 +60,7 @@ Program służy wyłącznie do użytku niekomercyjnego.
 
 | Zadanie | Narzędzie | Uwaga |
 |---|---|---|
-| lektor komercyjny z klonem | `lektor-audio8` | WAV 44,1 kHz mono, wagi Apache-2.0 |
+| lektor polski z klonem, 44,1 kHz | `lektor-audio8` | WAV 44,1 kHz mono, wagi Apache-2.0 |
 | najlżejszy klon głosu | `lektor-moss-nano` | WAV 48 kHz, wagi Apache-2.0 |
 | najszybszy lektor polski bez klonu | `piper` | brak klonowania |
 | inny silnik lektora z klonem | `python-lektor-f5` | osobne środowisko Pythona |
@@ -77,10 +73,10 @@ Program służy wyłącznie do użytku niekomercyjnego.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/lektor-omnivoice` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/lektor-omnivoice` |
 | Model | OmniVoice (k2-fsa) |
-| Katalog modelu | `/danaco/programy/modele/lektor/omnivoice` |
-| Silnik | `/danaco/programy/dzwiek/audio-cpp` |
+| Katalog modelu | `/danaco-nexus/danaco-programs/modele/lektor/omnivoice` |
+| Silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` |
 | Skill silnika | `audiocpp` |
 | Opis w rejestrze | `danaco-id-0506`, dział `dzwiek` |
 
@@ -118,7 +114,7 @@ lektor-omnivoice --text "TEKST" --out PLIK.wav [--instruct "OPIS"] [--voice-ref 
 
 Pozostałe opcje `audiocpp_cli` przechodzą bez zmian.
 Szczegóły nakładki, opis głosu i wydajność: `references/nakladka-i-opcje-audiocpp.md`.
-Licencja, klon głosu, wybór modelu i łańcuch dostawy: `references/klon-glosu-i-dostawa.md`.
+Klon głosu, wybór modelu i łańcuch dostawy: `references/klon-glosu-i-dostawa.md`.
 
 ### Wzorce wywołań
 
@@ -154,7 +150,6 @@ lektor-omnivoice --help
 
 ## 5. Zasady pracy
 
-- **Tylko użytek niekomercyjny.** Wagi mają licencję CC-BY-NC; zlecenia komercyjne wykonuj innym lektorem.
 - **Zawsze `--out` w katalogu roboczym.** Katalog programu jest tylko do odczytu, a katalog domowy nie służy do wyników.
 - **`--instruct` tylko ze znanymi cechami.** Przykłady: `male`, `female`, `low pitch`. Nieznana cecha kończy się błędem.
 - **Długi tekst dziel.** Użyj `--text-chunk-size` albo osobnych wywołań.
@@ -286,7 +281,6 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 | klon brzmi inaczej niż próbka | niedokładna transkrypcja | dokładny `--reference-text` |
 | wynik 24 kHz w filmie 48 kHz | brak zmiany częstotliwości | `ffmpeg-normalize … -ar 48000` |
 | lektor zbyt cichy lub głośny | brak normalizacji | `ffmpeg-normalize` do celu platformy |
-| wynik w zleceniu komercyjnym | licencja CC-BY-NC | powtórz syntezę `lektor-audio8` albo `lektor-moss-nano` |
 | wynik w katalogu domowym | zapis poza katalogiem roboczym | ścieżka w projekcie lub `$TMPDIR` |
 
 ## 8. Weryfikacja wyniku
@@ -298,27 +292,23 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 - Wynik przesłuchano w całości lub w próbkach z początku, środka i końca.
 - Wymowa nazw własnych i liczb jest poprawna.
 - Po normalizacji głośność mieści się w celu platformy.
-- Zastosowanie wyniku jest niekomercyjne.
 
 ## 9. Licencja programu
 
-Wagi OmniVoice mają licencję CC-BY-NC.
-Licencja zezwala na użycie niekomercyjne i wyklucza komercyjne.
+Model OmniVoice pochodzi od k2-fsa.
 Silnik audio.cpp i nakładka działają lokalnie.
 
 Licencja nie dotyczy głosów osób trzecich.
 Klon głosu wymaga zgody osoby, do której głos należy.
-Dla zleceń komercyjnych użyj `lektor-audio8` albo `lektor-moss-nano`, których wagi mają licencję Apache-2.0.
 
 ## 10. Procedury krok po kroku
 
 ### 10.1. Lektor w rzadkim języku
 
-1. Potwierdź, że zastosowanie jest niekomercyjne.
-2. Przygotuj tekst w wybranym języku, podzielony na zdania.
-3. Uruchom `lektor-omnivoice --text "…" --out lektor.wav`.
-4. Przesłuchaj wynik, najlepiej z osobą znającą język.
-5. Znormalizuj głośność do celu platformy.
+1. Przygotuj tekst w wybranym języku, podzielony na zdania.
+2. Uruchom `lektor-omnivoice --text "…" --out lektor.wav`.
+3. Przesłuchaj wynik, najlepiej z osobą znającą język.
+4. Znormalizuj głośność do celu platformy.
 
 ### 10.2. Głos z opisu
 
@@ -345,11 +335,10 @@ Dla zleceń komercyjnych użyj `lektor-audio8` albo `lektor-moss-nano`, których
 
 ### 10.5. Wybór lektora do zlecenia
 
-1. Sprawdź, czy zlecenie jest komercyjne.
-2. Dla komercji wybierz `lektor-audio8` albo `lektor-moss-nano`.
-3. Dla rzadkiego języka w pracy niekomercyjnej użyj `lektor-omnivoice`.
-4. Dla szkicu bez klonu użyj `piper`.
-5. Zapisz wybór w raporcie dostawy.
+1. Dla rzadkiego języka albo głosu z opisu użyj `lektor-omnivoice`.
+2. Dla polskiego lektora z klonem głosu wybierz `lektor-audio8` albo `lektor-moss-nano`.
+3. Dla szkicu bez klonu użyj `piper`.
+4. Zapisz wybór w raporcie dostawy.
 
 ### 10.6. Zmiana tempa
 
@@ -397,7 +386,6 @@ Dla zleceń komercyjnych użyj `lektor-audio8` albo `lektor-moss-nano`, których
 | próbka głosu | krótkie nagranie wzorcowe do klonu |
 | transkrypcja próbki | dokładny zapis słów z próbki |
 | RTF | stosunek czasu syntezy do długości nagrania |
-| CC-BY-NC | licencja wag: tylko użytek niekomercyjny |
 | audio.cpp | silnik uruchamiający modele mowy na procesorze |
 | LUFS | jednostka głośności całkowitej |
 | true peak | szczytowa wartość próbki po interpolacji |
@@ -407,9 +395,6 @@ Dla zleceń komercyjnych użyj `lektor-audio8` albo `lektor-moss-nano`, których
 
 **Czy program działa bez internetu?**
 Tak. Model leży na serwerze, a synteza odbywa się lokalnie.
-
-**Czy mogę używać wyniku komercyjnie?**
-Nie. Wagi mają licencję CC-BY-NC.
 
 **Ile języków obsługuje model?**
 Ponad 600, w tym polski.
@@ -444,15 +429,11 @@ W katalogu roboczym albo w katalogu projektu, nie w katalogu programu.
 **Jak zmienić liczbę wątków?**
 Zmienną `LEKTOR_WATKI`; domyślnie 16.
 
-**Jaki lektor do pracy komercyjnej?**
-`lektor-audio8` albo `lektor-moss-nano`.
-
 **Jak połączyć lektora z filmem?**
 Znormalizuj z `-ar 48000` i połącz poleceniem `ffmpeg`, kopiując obraz.
 
 ## 13. Lista kontrolna przed oddaniem
 
-- [ ] Zastosowanie jest niekomercyjne.
 - [ ] Wynik zapisano w katalogu roboczym lub projektu.
 - [ ] Opis głosu zawiera wyłącznie znane cechy.
 - [ ] Przy klonie jest zgoda właściciela głosu.
@@ -470,7 +451,7 @@ Znormalizuj z `-ar 48000` i połącz poleceniem `ffmpeg`, kopiując obraz.
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/nakladka-i-opcje-audiocpp.md](references/nakladka-i-opcje-audiocpp.md) | gdy potrzebujesz opcji nakładki, opisu głosu, dzielenia tekstu albo oceny czasu syntezy |
-| [references/klon-glosu-i-dostawa.md](references/klon-glosu-i-dostawa.md) | gdy sprawdzasz licencję, klonujesz głos, wybierasz lektora lub przygotowujesz plik do dostawy |
+| [references/klon-glosu-i-dostawa.md](references/klon-glosu-i-dostawa.md) | gdy klonujesz głos, wybierasz lektora lub przygotowujesz plik do dostawy |
 
 ---
 

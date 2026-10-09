@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 """Serwer MCP (stdio) katalogu programow Danaco.
 
-Przeszukuje rejestr /danaco/programy/katalog/rejestr/*.json i skille
-/danaco/programy/katalog/skille/<nazwa>/SKILL.md. Model dostaje krotki wykaz
+Przeszukuje rejestr /danaco-nexus/danaco-programs/katalog/rejestr/*.json i skille
+/danaco-nexus/danaco-programs/katalog/skille/<nazwa>/SKILL.md. Model dostaje krotki wykaz
 (dzialy, trafienia wyszukiwania), a pelny opis i skill programu - dopiero wtedy,
 gdy o niego poprosi (narzedzia `opis` i `skill`).
 
@@ -10,7 +10,7 @@ Bez zaleznosci zewnetrznych: JSON-RPC 2.0, jedna wiadomosc na linie (MCP stdio).
 Rejestr czytany przy kazdym wywolaniu - nowe wpisy widac bez restartu.
 Katalog rejestru mozna przestawic zmienna DANACO_KATALOG (np. do testu pakietu).
 
-Zasoby (/danaco/programy/zasoby: kroje, ikony, logotypy, zdjecia, grafika, 3D, media, biblioteki npm...):
+Zasoby (/danaco-nexus/danaco-programs/zasoby: kroje, ikony, logotypy, zdjecia, grafika, 3D, media, biblioteki npm...):
 `zasoby_wykaz` i `zasoby_szukaj` czytaja manifest.json kolekcji; `kroje`, `logo`, `zdjecia` wywoluja
 polecenia kroje-szukaj, logo-marki, zdjecia-szukaj; `ikony` przeszukuje indeks 412 tys. nazw ikon.
 """
@@ -22,12 +22,12 @@ import subprocess
 import sys
 import unicodedata
 
-KATALOG = os.environ.get("DANACO_KATALOG", "/danaco/programy/katalog")
+KATALOG = os.environ.get("DANACO_KATALOG", "/danaco-nexus/danaco-programs/katalog")
 REJESTR = os.path.join(KATALOG, "rejestr")
 SKILLE = os.path.join(KATALOG, "skille")
 WERSJA_PROTOKOLU = "2025-06-18"
-ZASOBY = os.environ.get("DANACO_ZASOBY", "/danaco/programy/zasoby")
-BIN = "/danaco/programy/bin"
+ZASOBY = os.environ.get("DANACO_ZASOBY", "/danaco-nexus/danaco-programs/zasoby")
+BIN = "/danaco-nexus/danaco-programs/bin"
 INDEKS_IKON = os.path.join(ZASOBY, "web", "ikony", "indeks-nazw.tsv")
 
 OPIS_KATEGORII = {
@@ -352,7 +352,7 @@ def uruchom(polecenie, argumenty, limit_s=90):
     env = dict(os.environ)
     env["PATH"] = BIN + ":" + env.get("PATH", "/usr/bin:/bin")
     konto = os.environ.get("USER") or os.environ.get("LOGNAME") or "admin"
-    env.setdefault("TMPDIR", f"/danaco/cache/konta/{konto}/tmp")
+    env.setdefault("TMPDIR", f"/danaco-nexus/danaco-cache/konta/{konto}/tmp")
     try:
         r = subprocess.run([os.path.join(BIN, polecenie), *argumenty], capture_output=True, text=True,
                            timeout=limit_s, env=env, stdin=subprocess.DEVNULL)
@@ -417,7 +417,7 @@ def ikony(nazwa, zestaw=None, limit=40):
         uwaga = "brak ikon ze wszystkimi slowami - pokazano pasujace do dowolnego (nazwy ikon sa po angielsku)"
     return {"trafien": sum(zestawy.values()), "zestawy": dict(sorted(zestawy.items(), key=lambda x: -x[1])[:25]),
             "ikony": wyniki, **({"uwaga": uwaga} if uwaga else {}),
-            "uzycie": "SVG: /danaco/programy/zasoby/web/ikony/iconify/node_modules/@iconify/json/json/<zestaw>.json; "
+            "uzycie": "SVG: /danaco-nexus/danaco-programs/zasoby/web/ikony/iconify/node_modules/@iconify/json/json/<zestaw>.json; "
                       "w kodzie np. <Icon icon=\"zestaw:nazwa\"/> (Iconify). Licencja: collections.json zestawu."}
 
 
@@ -488,7 +488,7 @@ def obsluz(zadanie):
         wersja = (zadanie.get("params") or {}).get("protocolVersion", WERSJA_PROTOKOLU)
         return {"protocolVersion": wersja, "capabilities": {"tools": {}},
                 "serverInfo": {"name": "danaco-programy", "version": "2.0"},
-                "instructions": "Katalog programow i zasobow serwera Danaco (/danaco/programy). Program: szukaj -> opis -> skill (przed instalacja czegokolwiek). Material do stron i grafiki (kroje, ikony, logo marek, zdjecia, ilustracje, 3D, HDRI, szablony): zasoby_wykaz, zasoby_szukaj, kroje, logo, zdjecia, ikony."}
+                "instructions": "Katalog programow i zasobow serwera Danaco (/danaco-nexus/danaco-programs). Program: szukaj -> opis -> skill (przed instalacja czegokolwiek). Material do stron i grafiki (kroje, ikony, logo marek, zdjecia, ilustracje, 3D, HDRI, szablony): zasoby_wykaz, zasoby_szukaj, kroje, logo, zdjecia, ikony."}
     if metoda == "tools/list":
         return {"tools": NARZEDZIA}
     if metoda == "tools/call":

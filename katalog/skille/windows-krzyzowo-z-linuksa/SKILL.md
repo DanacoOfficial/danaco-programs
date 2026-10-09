@@ -63,7 +63,7 @@ $ wixl --version
 0.106
 ```
 
-Wszystkie cztery to pakiety systemowe (`/usr/bin/...`), poza `/danaco/programy` — migracja układu
+Wszystkie cztery to pakiety systemowe (`/usr/bin/...`), poza `/danaco-nexus/danaco-programs` — migracja układu
 katalogów ich nie dotyczy. Praca **wymaga obsługi ekranu dla `wine`** (nawet dla programu
 konsolowego wine potrafi próbować zainicjować podsystemy graficzne) — zawsze uruchamiaj przez
 `xvfb-run -a wine ...`, zgodnie z ogólną zasadą serwera dla programów z oknem. `mingw`, `makensis` i
@@ -413,7 +413,7 @@ wineserver -k                  # zawsze na końcu — inaczej procesy Wine zosta
 `WINEDLLOVERRIDES="mscoree,mshtml="` wyłącza Mono (.NET) i Gecko (HTML) — do programów
 konsolowych C/C++ niepotrzebne. Zawieszone procesy z poprzednich prób: `ps -u "$(id -un)" -o
 pid,args | grep -i wine`, potem `wineserver -k` z tym samym `WINEPREFIX`. `wineserver` jest w `PATH`
-(`/danaco/programy/bin/wineserver`).
+(`/danaco-nexus/danaco-programs/bin/wineserver`).
 
 **Lista kontrolna programu dla Windows:** `objdump -p … | grep 'DLL Name'` tylko systemowe → test
 pod Wine z kodem wyjścia i `WINEDEBUG=err+module` → zasoby wersji (`windres`, przepis 9) → podpis
@@ -484,7 +484,7 @@ set(CMAKE_SYSTEM_PROCESSOR x86_64)
 set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc)
 set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
 set(CMAKE_RC_COMPILER x86_64-w64-mingw32-windres)
-set(CMAKE_FIND_ROOT_PATH /danaco/programy/kod/mingw-w64/program/usr/x86_64-w64-mingw32)
+set(CMAKE_FIND_ROOT_PATH /danaco-nexus/danaco-programs/kod/mingw-w64/program/usr/x86_64-w64-mingw32)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

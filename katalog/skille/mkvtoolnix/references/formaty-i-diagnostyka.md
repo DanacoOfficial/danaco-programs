@@ -1,6 +1,6 @@
 # MKVToolNix — formaty pomocnicze i diagnostyka
 
-Materiał uzupełniający do `SKILL.md`. Sprawdzone z v97.0 (pakiet systemowy).
+Materiał uzupełniający do `SKILL.md`. Sprawdzone z v97.0; obecna wersja w katalogu programów: 102.0.
 
 ## Format prostych rozdziałów (`--chapters plik.txt`)
 

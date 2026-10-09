@@ -62,10 +62,10 @@ Jeśli źródłem jest sam plik MIDI albo opis słowny, `lmms` jest zbędne.
 | Element | Wartość |
 |---|---|
 | polecenie | `lmms` |
-| ścieżka | `/danaco/programy/bin/lmms` |
-| program | `/danaco/programy/dzwiek/lmms/program/app` (rozpakowany AppImage) |
-| dane programu | `/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms` (dalej `$LM`) |
-| wtyczki | `/danaco/programy/dzwiek/lmms/program/app/usr/lib/lmms` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/lmms` |
+| program | `/danaco-nexus/danaco-programs/dzwiek/lmms/program/app` (rozpakowany AppImage) |
+| dane programu | `/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/share/lmms` (dalej `$LM`) |
+| wtyczki | `/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/lib/lmms` |
 | wersja | `lmms --version` zwraca `LMMS 1.2.2` |
 | dziedzina w rejestrze | dzwiek |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -236,7 +236,7 @@ Z opcją `-l` długość to dokładnie dwa takty (4,362 s), bez niej wynik ma og
 
 ```bash przepis
 # limit: 120
-LM=/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms
+LM=/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/share/lmms
 lmms upgrade "$LM/projects/shorties/Root84-TrancyLoop.mmpz" tr.mmp -c ./lmmsrc >/dev/null 2>&1
 grep -o '<head [^>]*>' tr.mmp | grep -o 'bpm="[0-9]*"'
 # oczekiwane: bpm="133"
@@ -248,7 +248,7 @@ Akcja `upgrade` nie potrzebuje ekranu. Plik `tr.mmp` ma około 49 kB.
 
 ```bash przepis
 # limit: 180
-LM=/danaco/programy/dzwiek/lmms/program/app/usr/share/lmms
+LM=/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/usr/share/lmms
 lmms upgrade "$LM/projects/shorties/Root84-TrancyLoop.mmpz" tr.mmp -c ./lmmsrc >/dev/null 2>&1
 python3 - <<'KONIEC'
 import xml.etree.ElementTree as ET

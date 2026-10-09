@@ -13,7 +13,7 @@ MUTATE='src/**/*.{ts,js,tsx,jsx};!src/**/*.{test,spec}.*;!src/**/*.d.ts'; PROG=7
 while [ $# -gt 0 ]; do case "$1" in
   --mutate) MUTATE="$2"; shift 2;; --prog) PROG="$2"; shift 2;; --watki) WATKI="$2"; shift 2;;
   --tylko-zmienione) REF="$2"; shift 2;; *) echo "nieznana opcja $1"; exit 3;; esac; done
-ROB="$(mktemp -d -p "${TMPDIR:-/danaco/cache/konta/$USER/tmp}" mutacje-js-XXXXXX)"
+ROB="$(mktemp -d -p "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}" mutacje-js-XXXXXX)"
 echo "kopia robocza: $ROB"
 rsync -a --exclude node_modules --exclude wyniki --exclude .stryker-tmp --exclude coverage "$KAT/" "$ROB/"
 cd "$ROB"

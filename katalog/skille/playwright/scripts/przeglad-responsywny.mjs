@@ -10,10 +10,10 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 if (!existsSync(process.env.PLAYWRIGHT_BROWSERS_PATH || '/nie') ||
     !readdirSync(process.env.PLAYWRIGHT_BROWSERS_PATH).some((d) => d.startsWith('firefox-'))) {
-  process.env.PLAYWRIGHT_BROWSERS_PATH = '/danaco/programy/web/playwright'; // pełny zestaw silników
+  process.env.PLAYWRIGHT_BROWSERS_PATH = '/danaco-nexus/danaco-programs/web/playwright'; // pełny zestaw silników
 }
 const pw = require('playwright');
 

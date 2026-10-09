@@ -2,12 +2,12 @@ Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/appium/.
 Pliki źródłowe: proba-sesji-bez-retry.js, proba-bledna.js (w tym samym katalogu proby/).
 
 === ŚRODOWISKO: ŚCIEŻKI RZECZYWISTE (RÓŻNE OD TYCH W CLAUDE.md) ===
-CLAUDE.md tej partii dokumentuje `/danaco/programy/android-sdk`, ale na
+CLAUDE.md tej partii dokumentuje `/danaco-nexus/danaco-programs/android-sdk`, ale na
 ns341156 ta ścieżka NIE ISTNIEJE - `appium driver doctor` ujawnił prawdziwą
 lokalizację używaną faktycznie przez to konto:
-  ANDROID_HOME = /danaco/programy/kod/android/sdk
-  adb          = /danaco/programy/kod/android/sdk/platform-tools/adb
-  JAVA_HOME    = /danaco/programy/kod/java/jdk-21
+  ANDROID_HOME = /danaco-nexus/danaco-programs/kod/android/sdk
+  adb          = /danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb
+  JAVA_HOME    = /danaco-nexus/danaco-programs/kod/java/jdk-21
 Wniosek praktyczny: NIE zakładaj ścieżki z dokumentacji bez sprawdzenia -
 `appium driver doctor <sterownik>` albo `which`/`find` na żywym serwerze daje
 prawdę gruntu szybciej niż zgadywanie.
@@ -21,10 +21,10 @@ $ appium plugin list --installed -> (pusta lista - zaden plugin niezainstalowany
 
 === DOCTOR: DIAGNOSTYKA POTWIERDZA BRAK SPRZĘTU (NIE ZGADYWANA) ===
 $ appium driver doctor uiautomator2
-  ✔ ANDROID_HOME is set to: /danaco/programy/kod/android/sdk
+  ✔ ANDROID_HOME is set to: /danaco-nexus/danaco-programs/kod/android/sdk
   ✔ 'adb' exists in .../platform-tools/adb
-  ✖ emulator could NOT be found in '/danaco/programy/kod/android/sdk'!
-  ✔ JAVA_HOME is set to: /danaco/programy/kod/java/jdk-21
+  ✖ emulator could NOT be found in '/danaco-nexus/danaco-programs/kod/android/sdk'!
+  ✔ JAVA_HOME is set to: /danaco-nexus/danaco-programs/kod/java/jdk-21
   ✔ 'bin/java' exists
   ✖ bundletool.jar cannot be found        (opcjonalne - App Bundles)
   ✔ ffmpeg exists

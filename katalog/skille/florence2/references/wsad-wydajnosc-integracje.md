@@ -20,7 +20,7 @@ Każde wywołanie `florence2` ładuje 1,5 GB wag, co kosztuje około 2 s. Skrypt
 `$SKILL_DIR/scripts/florence2_wsad.py` ładuje model raz i przetwarza wiele plików i zadań.
 
 ```bash
-PY=/danaco/programy/obraz/python-obrazy/srodowisko/bin/python
+PY=/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python
 HF_HUB_OFFLINE=1 "$PY" "$SKILL_DIR/scripts/florence2_wsad.py" kawa.jpg kot.jpg rakieta.jpg \
   --zadania krotki-opis opis > opisy.jsonl
 ```

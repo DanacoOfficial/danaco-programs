@@ -1,6 +1,6 @@
 ---
 name: ab-av1
-description: "ab-av1 — automatyczny dobór jakości kodowania AV1 (SVT-AV1) do zadanego progu VMAF/XPSNR: szuka najmniejszego pliku spełniającego minimalną jakość, zamiast ręcznego zgadywania wartości CRF. Sięgaj po ten skill przy „skompresuj wideo do AV1 z zachowaniem jakości\", „znajdź najlepszy CRF dla najmniejszego pliku promo\", „porównaj jakość dwóch plików wideo (VMAF/XPSNR)\". Wrapper `/danaco/programy/bin/ab-av1` automatycznie podpina ffmpeg9 (SVT-AV1) do PATH — domyślny encoder działa od razu, bez ręcznej konfiguracji (patrz przepis 2)."
+description: "ab-av1 — automatyczny dobór jakości kodowania AV1 (SVT-AV1) do zadanego progu VMAF/XPSNR: szuka najmniejszego pliku spełniającego minimalną jakość, zamiast ręcznego zgadywania wartości CRF. Sięgaj po ten skill przy „skompresuj wideo do AV1 z zachowaniem jakości\", „znajdź najlepszy CRF dla najmniejszego pliku promo\", „porównaj jakość dwóch plików wideo (VMAF/XPSNR)\". Wrapper `/danaco-nexus/danaco-programs/bin/ab-av1` automatycznie podpina ffmpeg9 (SVT-AV1) do PATH — domyślny encoder działa od razu, bez ręcznej konfiguracji (patrz przepis 2)."
 license: ab-av1 — licencja MIT. Użycie komercyjne bez ograniczeń.
 ---
 
@@ -31,12 +31,12 @@ próg jakości. Wykorzystuje encoder **SVT-AV1** (szybszy niż referencyjny `lib
 ab-av1 --version
 # 0.11.7
 ```
-**Ustalone bezpośrednio z kodu wrappera** (`cat /danaco/programy/bin/ab-av1`) — to **skrypt powłoki**, nie
+**Ustalone bezpośrednio z kodu wrappera** (`cat /danaco-nexus/danaco-programs/bin/ab-av1`) — to **skrypt powłoki**, nie
 goły plik binarny:
 ```sh
 #!/bin/sh
-export PATH="/danaco/programy/wideo/ffmpeg-9/program/bin:$PATH"
-exec /danaco/programy/wideo/ab-av1/program/ab-av1 "$@"
+export PATH="/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin:$PATH"
+exec /danaco-nexus/danaco-programs/wideo/ab-av1/program/ab-av1 "$@"
 ```
 **To rozstrzyga kluczową wątpliwość:** domyślny encoder `ab-av1` to `libsvtav1`, którego **dawny `ffmpeg`
 7.0.2 nie obsługiwał** (od 02.10.2026 `ffmpeg` w `bin/` to 9.0.2 z `libsvtav1` — sprawdzone `ffmpeg -encoders`) — wrapper `ab-av1` **automatycznie podstawia katalog `ffmpeg9`na
@@ -234,7 +234,7 @@ Pełne kodowanie tego materiału SVT-AV1 p6 CRF 30 dało VMAF średnio 95,7, ale
 
 - **Mechanizm ffmpeg9 już podłączony przez wrapper** (sekcja 2) — nie trzeba żadnej ręcznej konfiguracji;
   jeśli mimo to pojawi się błąd „Unknown encoder", sprawdź czy wywołujesz `ab-av1` (wrapper), nie
-  bezpośrednio binarium w `/danaco/programy/wideo/ab-av1/program/ab-av1` z pominięciem PATH wrappera.
+  bezpośrednio binarium w `/danaco-nexus/danaco-programs/wideo/ab-av1/program/ab-av1` z pominięciem PATH wrappera.
 - **Nazwy flag różnią się między podpoleceniami** (przepis 6) — zawsze `ab-av1 PODPOLECENIE --help` przed
   zgadywaniem skróconej flagi.
 - **XPSNR wymaga prawdziwego materiału do sensownej oceny** (przepis 12) — nie testuj tego trybu na
@@ -249,15 +249,15 @@ Pełne kodowanie tego materiału SVT-AV1 p6 CRF 30 dało VMAF średnio 95,7, ale
 
 ## 8b. Dlaczego wrapper-owe odkrycie w sekcji 2 ma znaczenie dla całej partii programów
 
-Wzorzec „polecenie w `/danaco/programy/bin` to w rzeczywistości skrypt powłoki modyfikujący `PATH` przed
+Wzorzec „polecenie w `/danaco-nexus/danaco-programs/bin` to w rzeczywistości skrypt powłoki modyfikujący `PATH` przed
 uruchomieniem właściwego programu" nie jest unikalny dla `ab-av1` — warto go rozpoznawać przy diagnozowaniu
 **dowolnego** narzędzia w tym zestawie serwera, które w nazwie/opisie wspomina konkretną wersję zależności
 (np. „używa ffmpeg 9", jak w komentarzu w samym skrypcie `ab-av1`). Zanim założysz, że narzędzie znajdzie
 niewłaściwą wersję zależności i zaczniesz ręcznie manipulować `PATH`/`--ffmpeg`-podobnymi flagami, sprawdź
-najpierw `cat /danaco/programy/bin/NAZWA-PROGRAMU` — jeśli to skrypt powłoki (nie binarny plik ELF),
+najpierw `cat /danaco-nexus/danaco-programs/bin/NAZWA-PROGRAMU` — jeśli to skrypt powłoki (nie binarny plik ELF),
 prawdopodobnie już zawiera potrzebną konfigurację, tak jak w tym przypadku. To samo dotyczy odwrotnej
 sytuacji — jeśli narzędzie **zawodzi** z błędem sugerującym brakującą zależność, warto sprawdzić, czy
-istnieje osobna, dedykowana kompilacja tej zależności gdzie indziej w `/danaco/programy` (jak `ffmpeg9`
+istnieje osobna, dedykowana kompilacja tej zależności gdzie indziej w `/danaco-nexus/danaco-programs` (jak `ffmpeg9`
 obok zwykłego `ffmpeg`), zanim uzna się problem za nierozwiązywalny brak w całej instalacji serwera — ta partia serwera świadomie utrzymuje kilka wariantów
 tych samych narzędzi bazowych (np. `ffmpeg`/`ffmpeg9`, `python`/warianty domenowe) właśnie po to, żeby
 poszczególne, wyspecjalizowane programy mogły podpiąć dokładnie tę wersję zależności, jakiej potrzebują,

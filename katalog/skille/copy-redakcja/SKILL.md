@@ -33,12 +33,12 @@ ten skill idzie głębiej (lematy, rejestr, ton, typografia).
 
 ## 2. Ścieżki i środowisko
 
-- Programy: `/danaco/programy/tresci/warsztat-copy/program/{styl.py,czytelnosc.py,ton.py,typografia.py}`,
-  nakładki w `/danaco/programy/bin`.
+- Programy: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/{styl.py,czytelnosc.py,ton.py,typografia.py}`,
+  nakładki w `/danaco-nexus/danaco-programs/bin`.
 - `copy-styl`, `czytelnosc`, `typografia-pl`: środowisko `warsztat-copy/srodowisko` (Python 3.12,
   Morfeusz 2, wordfreq, textstat), < 1 s.
 - `copy-ton`: środowisko `tresci/nlp-pl` (torch CPU, transformers 5.17, sentence-transformers, spaCy
-  `pl_core_news_lg`), modele w `/danaco/programy/modele/tekst/copy-ton/`:
+  `pl_core_news_lg`), modele w `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/`:
   `herbert-sentyment-pl` (Voicelab, CC BY 4.0), `emocje-pl-bardsai` (bardsai, CC BY 4.0),
   `roberta-sentyment-en` (Cardiff NLP, CC BY 4.0), `roberta-go-emotions-en` (SamLowe, MIT); profil tonu na
   `mmlw-retrieval-roberta-large`. Pierwsze uruchomienie 5–10 s (ładowanie modeli), potem ~1 s na tekst.
@@ -126,7 +126,7 @@ ekspres`, **przebudowa** (dwa zdania w jedno). Zostaw powtórzenie, gdy jest **c
 ### Przepis 3. Własne reguły marki (słownik zakazanych i zalecanych słów)
 
 ```bash
-cp /danaco/programy/tresci/warsztat-copy/dane/reguly/styl-pl.json marka-styl.json
+cp /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/reguly/styl-pl.json marka-styl.json
 # dopisz w "frazesy": {"\\btani\\w*": "marka mówi: „w dobrej cenie”", "\\bklient\\w*": "marka mówi: „gość”"}
 copy-styl tekst.txt --reguly marka-styl.json
 ```

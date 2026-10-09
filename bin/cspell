@@ -1,9 +1,9 @@
 #!/bin/sh
 # CSpell z polskim slownikiem (SGJP/Hunspell pl_PL). Gdy w katalogu nie ma wlasnej konfiguracji
-# i nie podano --config, uzywa /danaco/programy/tresci/cspell-pl/cspell.json (jezyk pl,en).
-for N in /danaco/programy/kod/node /danaco/programy/kod/node; do [ -x "$N/bin/node" ] && break; done
+# i nie podano --config, uzywa /danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json (jezyk pl,en).
+for N in /danaco-nexus/danaco-programs/kod/node /danaco-nexus/danaco-programs/kod/node; do [ -x "$N/bin/node" ] && break; done
 C="$N/lib/node_modules/cspell/bin.mjs"
-KONF=/danaco/programy/tresci/cspell-pl/cspell.json
+KONF=/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json
 case " $* " in *" -c "*|*" --config"*|*" -V "*|*" --version "*|*" -h "*|*" --help "*) exec "$N/bin/node" "$C" "$@" ;; esac
 case "$1" in link|init|dictionaries|suggestions|help) exec "$N/bin/node" "$C" "$@" ;; esac
 for f in cspell.json .cspell.json cspell.config.json .cspell.config.json cspell.config.yaml cspell.config.yml \

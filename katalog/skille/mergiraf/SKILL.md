@@ -25,7 +25,7 @@ Sprawdzone 02.10.2026 (repozytorium z dwiema gałęziami, każda dopisała impor
 Nie używaj mergirafa do: podglądu różnic (`difft`, `delta`), masowych przekształceń (`ast-grep`,
 `jscodeshift`), naprawy historii (`git`, `git-filter-repo`).
 
-Wersja: `mergiraf 0.20.0` (`/danaco/programy/bin/mergiraf`); działa lokalnie, bez sieci, w
+Wersja: `mergiraf 0.20.0` (`/danaco-nexus/danaco-programs/bin/mergiraf`); działa lokalnie, bez sieci, w
 ułamku sekundy (scalenie z próby: 0,22 s razem z gitem). `mergiraf languages` — 49 pozycji.
 
 ## 2. Tryb 1: sterownik scalania w repozytorium

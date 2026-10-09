@@ -29,7 +29,7 @@ Nie używaj do: kilku plików (`rg`, odczyt), zmian kształtu wywołań w setkac
 
 ## Uruchamianie
 
-`serena` / `serena-agent` (nakładki – ustawiają `SERENA_HOME=/danaco/cache/konta/<konto>/serena`),
+`serena` / `serena-agent` (nakładki – ustawiają `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena`),
 `serena-hooks`. Projekt: `serena project create --language python --index --log-level WARNING . < /dev/null`.
 Wywołania ze skryptu: `scripts/serena-cli.py` (klient MCP z `references/klient_mcp.py`).
 Szczegóły CLI, narzędzia, konteksty: `references/srodowisko-i-cli.md`.

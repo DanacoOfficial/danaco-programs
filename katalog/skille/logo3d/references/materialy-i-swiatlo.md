@@ -54,7 +54,7 @@ i wybór najlepszego refleksu przed finałem.
 
 Wybór HDRI: `studio` – neutralny; `interior` – ciepłe, bogate odbicia (złoto, szkło); `city` –
 kontrastowy horyzont (chrom); `sunset/sunrise` – kampanie; `night` – neon; `forest/courtyard` –
-marki eko. 997 HDRI Poly Haven 2k (CC0): `ls /danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne`.
+marki eko. 997 HDRI Poly Haven 2k (CC0): `ls /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne`.
 
 ## Kryteria „drogiego” wyglądu (oceniaj na renderze)
 

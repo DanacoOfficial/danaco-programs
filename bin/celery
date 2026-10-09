@@ -1,3 +1,3 @@
 #!/bin/sh
 # Celery 5.6: kolejka zadan w tle (srodowisko python-web).
-exec /danaco/programy/web/python-web/srodowisko/bin/celery "$@"
+exec /danaco-nexus/danaco-programs/web/python-web/srodowisko/bin/celery "$@"

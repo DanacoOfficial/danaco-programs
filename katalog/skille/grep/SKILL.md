@@ -24,14 +24,14 @@ pliku, jak i rekurencyjnie po katalogu, i w potoku z dowolnym innym programem.
   bez potrzeby parsowania wyjścia.
 
 **Kiedy NIE używać / czym zastąpić:**
-- Podmiana tekstu — `sed` (osobny skill) albo `sd` (`/danaco/programy/kod/narzedzia/sd`,
+- Podmiana tekstu — `sed` (osobny skill) albo `sd` (`/danaco-nexus/danaco-programs/kod/narzedzia/sd`,
   prostsza składnia, opisane w skillu `narzedzia`); `grep` tylko czyta, nigdy nie zapisuje.
 - Przetwarzanie kolumnowe, sumy, obliczenia na dopasowanych danych — `awk` (osobny skill);
   `grep -A/-B` daje kontekst wierszowy, nie pola.
 - Wielokrotne zapytania w **dużym, względnie statycznym** repozytorium kodu (setki tysięcy
   plików, wiele zapytań pod rząd) — zaindeksowany `zoekt` (skill w innej partii) odpowiada
   rzędy wielkości szybciej niż przeszukiwanie plików za każdym razem od nowa.
-- Samo „ile razy szybciej” na dużych zbiorach — `rg` (ripgrep, `/danaco/programy/kod/narzedzia/rg`,
+- Samo „ile razy szybciej” na dużych zbiorach — `rg` (ripgrep, `/danaco-nexus/danaco-programs/kod/narzedzia/rg`,
   skill `narzedzia`) w teście na 14 MB dał **3 ms** wobec **11 ms** dla `grep` (ten sam wzorzec) —
   różnica realna przy plikach dziesiątki-setki MB, nieistotna na małych plikach zadania.
 - Szukanie po **historii** commitów, nie po stanie bieżącym — to `git log -S`/`-G` (skill
@@ -202,7 +202,7 @@ time rg -c "TODO7" duzy.txt       # 0,003 s
 ```
 Na małych plikach zadania (typowy przypadek agenta) różnica jest nieodczuwalna — `grep` jest
 wszędzie i wystarcza. Dla dużych zbiorów albo wielu wywołań pod rząd `rg`
-(`rg`, `/danaco/programy/kod/narzedzia/rg`) jest wyraźnie szybszy z tego samego powodu, dla którego jest
+(`rg`, `/danaco-nexus/danaco-programs/kod/narzedzia/rg`) jest wyraźnie szybszy z tego samego powodu, dla którego jest
 używany jako domyślne narzędzie przeszukiwania kodu w wielu edytorach: równoległe przeszukiwanie
 i lepsza obsługa `.gitignore` bez dodatkowych flag.
 
@@ -284,7 +284,7 @@ w potoku na bieżąco (bez niego wiersze przychodzą paczkami po zapełnieniu bu
 - **`.` w BRE/ERE to dowolny znak**, nie dosłowna kropka — przy szukaniu liczb/wersji/adresów
   IP użyj `-F` (dosłowny tekst) albo escapuj `\.` (przepis 5).
 - **`-r` a `-R`:** `-R` wchodzi w dowiązania symboliczne, `-r` nie — przy katalogu z
-  dowiązaniami do dużych zasobów (`/danaco/programy/modele` itp.) `-R` może próbować
+  dowiązaniami do dużych zasobów (`/danaco-nexus/danaco-programs/modele` itp.) `-R` może próbować
   przeszukać znacznie więcej niż zamierzone; domyślnie używaj `-r`.
 - **Pliki binarne:** `grep` domyślnie wypisuje `Binary file X matches` zamiast treści przy
   trafieniu w pliku binarnym — `--binary-files=text` wymusza traktowanie jak tekst (przydatne

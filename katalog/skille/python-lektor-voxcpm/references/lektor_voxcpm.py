@@ -27,7 +27,7 @@ if re.search(r"\d", tekst):
 akapity = [p.strip() for p in re.split(r"\n\s*\n", tekst) if p.strip()]
 
 from voxcpm import VoxCPM
-m = VoxCPM.from_pretrained("/danaco/programy/modele/lektor/voxcpm2", load_denoiser=False,
+m = VoxCPM.from_pretrained("/danaco-nexus/danaco-programs/modele/lektor/voxcpm2", load_denoiser=False,
                            local_files_only=True, device="cpu", optimize=False)
 sr = m.tts_model.sample_rate
 kw = dict(cfg_value=a.cfg, inference_timesteps=a.kroki)

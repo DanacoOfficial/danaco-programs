@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plan usunięcia duplikatów z wyniku `czkawka_cli dup -p dup.json` — NICZEGO nie usuwa.
 Wybiera w każdej grupie jeden egzemplarz do zachowania i zapisuje plan jako skrypt z `rm --`
-(na tym serwerze `rm` przenosi do kosza /danaco/kosz) oraz raport CSV do akceptacji klienta.
+(na tym serwerze `rm` przenosi do kosza /danaco-nexus/danaco-trash) oraz raport CSV do akceptacji klienta.
 Użycie: plan_usuniecia.py dup.json [--zachowaj-w KATALOG ...] > plan.sh ; raport: plan.csv
 Reguła wyboru: 1) plik z pierwszego pasującego --zachowaj-w, 2) najstarszy (modified_date),
 3) najkrótsza ścieżka."""

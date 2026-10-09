@@ -7,7 +7,7 @@ description: "FFmpeg 9.0 (ffmpeg9/ffprobe9) na serwerze Danaco — od 02.10.2026
 
 ## 1. Która instalacja
 
-Od 02.10.2026 `ffmpeg`/`ffprobe` z PATH (`/danaco/programy/bin`) i `ffmpeg9`/`ffprobe9` to **ten sam**
+Od 02.10.2026 `ffmpeg`/`ffprobe` z PATH (`/danaco-nexus/danaco-programs/bin`) i `ffmpeg9`/`ffprobe9` to **ten sam**
 FFmpeg n9.0.2 (BtbN, `wideo/ffmpeg-9/program/bin`); dawny 7.0.2 static (bez `drawtext` i SVT-AV1) usunięto,
 `qt-faststart` jest nakładką na `ffmpeg -movflags +faststart`. Trzecia kopia to systemowy `/usr/bin/ffmpeg`
 8.0.1 — wywoływana tylko pełną ścieżką.
@@ -115,7 +115,7 @@ przyspiesza i blokuje współdzielony serwer). Strumieniowanie wielu jakości (H
 ### Przepis 4. Napis na dole z cieniem, tłem i płynnym wejściem
 
 ```bash
-F="/danaco/programy/zasoby/kroje/Figtree[wght].ttf"
+F="/danaco-nexus/danaco-programs/zasoby/kroje/Figtree[wght].ttf"
 ffmpeg9 -nostdin -i wejscie.mp4 -vf "drawtext=fontfile='$F':textfile=napis.txt:expansion=none:\
 fontsize=h*0.06:fontcolor=white:x=(w-text_w)/2:y=h*0.80:\
 shadowcolor=black@0.6:shadowx=2:shadowy=2:box=1:boxcolor=black@0.35:boxborderw=20:\
@@ -137,7 +137,7 @@ Zasady dobrego napisu:
   `No option name near ' dziś:fontsize=40'`.
 - **Krój z polskimi znakami**, ścieżka do pliku (`fontfile=`). Kroje zmienne (`[wght]`) renderują
   się w domyślnej grubości (Figtree — cienki); na pogrubienie użyj osobnego pliku statycznego
-  (np. `IBMPlexSans`… lub z `/danaco/programy/zasoby/kroje/fontsource`) albo grubszego kroju.
+  (np. `IBMPlexSans`… lub z `/danaco-nexus/danaco-programs/zasoby/kroje/fontsource`) albo grubszego kroju.
   Sprawdź „Zażółć gęślą jaźń” na klatce (przepis 10) przed renderem całości.
 
 ## 4. Napisy z pliku SRT
@@ -145,7 +145,7 @@ Zasady dobrego napisu:
 ### Przepis 5. Wypalenie napisów (libass)
 
 ```bash
-ffmpeg9 -nostdin -i film.mp4 -vf "subtitles=napisy.srt:fontsdir=/danaco/programy/zasoby/kroje:\
+ffmpeg9 -nostdin -i film.mp4 -vf "subtitles=napisy.srt:fontsdir=/danaco-nexus/danaco-programs/zasoby/kroje:\
 force_style='FontName=Inter,FontSize=16,Bold=1,Outline=2,Shadow=0,MarginV=30'" \
   -c:v libx264 -crf 21 -pix_fmt yuv420p -c:a copy film_napisy.mp4
 ```
@@ -191,7 +191,7 @@ ffmpeg9 -nostdin -f concat -safe 0 -i lista.txt -c copy sklejone.mp4        # te
 
 Klipy z różnych źródeł (rozdzielczość, kl/s, kodek, częstotliwość dźwięku) sklejaj filtrem
 `concat` z ponownym kodowaniem albo najpierw ujednolić każdy przepisem 1. Przejścia: `xfade`
-(gotowe w `/danaco/programy/zasoby/media/przejscia`), montaż złożony: `melt` (skill `shotcut`).
+(gotowe w `/danaco-nexus/danaco-programs/zasoby/media/przejscia`), montaż złożony: `melt` (skill `shotcut`).
 
 ### Przepis 8. Klatka podglądu i miniatura
 
@@ -243,11 +243,11 @@ dopiero potem całość.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `No such filter: 'drawtext'` | sesja ze starym PATH uruchomiła usunięty ffmpeg 7 | `ffmpeg9` albo `/danaco/programy/bin/ffmpeg` |
-| `impossible to find font information` | `drawtext` bez `fontfile=` w ffmpeg 9 | `fontfile=` z `/danaco/programy/zasoby/kroje` |
+| `No such filter: 'drawtext'` | sesja ze starym PATH uruchomiła usunięty ffmpeg 7 | `ffmpeg9` albo `/danaco-nexus/danaco-programs/bin/ffmpeg` |
+| `impossible to find font information` | `drawtext` bez `fontfile=` w ffmpeg 9 | `fontfile=` z `/danaco-nexus/danaco-programs/zasoby/kroje` |
 | `Unknown encoder 'libsvtav1'` | jw. | `ffmpeg9` |
 | `No option name near …` w drawtext | `:`/`'`/`%` w treści | `textfile=…:expansion=none` |
-| brak polskich liter / prostokąty | krój bez glifów, brak `fontfile` | krój z `/danaco/programy/zasoby/kroje`, test na klatce |
+| brak polskich liter / prostokąty | krój bez glifów, brak `fontfile` | krój z `/danaco-nexus/danaco-programs/zasoby/kroje`, test na klatce |
 | plik nie gra w przeglądarce/telefonie | 4:2:2/4:4:4, brak `yuv420p`, kontener | przepis 1 |
 | odtwarzanie startuje po pobraniu całości | brak `+faststart` | `-movflags +faststart` |
 | napisy SRT ogromne w pionie | `FontSize` względem 288 linii | mniejszy `FontSize`, większy `MarginV` |

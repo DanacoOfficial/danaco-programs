@@ -25,7 +25,7 @@ sprawdzić stan wdrożenia. Plan wdrożenia i kandydaci na poprawki kodu są w `
 
 ## 1. Uprawnienia: dlaczego root
 
-Program montuje z opcją `AllowOther`, wpisaną na stałe w kodzie źródłowym (`/danaco/uslugi/kosz-fuse/main.go`),
+Program montuje z opcją `AllowOther`, wpisaną na stałe w kodzie źródłowym (`/danaco-nexus/danaco-services/trash-fs/main.go`),
 a nie jako flaga wiersza poleceń. Jądro wymaga do tego roota albo wpisu `user_allow_other` w `/etc/fuse.conf`.
 Na serwerze wpis jest zakomentowany. Konto zwykłe kończy próbę montażu komunikatem:
 
@@ -50,7 +50,7 @@ projektów. Nie obchodź komunikatu zmianą `/etc/fuse.conf` bez zgody administr
 - `/tmp/**`,
 - lokalnie dopuszczony `/danaco/**/win_toolchain/vs_files/` (dla Chromium).
 
-Montaż jako root z punktem w `/danaco/cache/konta/admin/tmp/...` zakończył się (sprawdzone 1 października 2026):
+Montaż jako root z punktem w `/danaco-nexus/danaco-cache/konta/admin/tmp/...` zakończył się (sprawdzone 1 października 2026):
 
 ```
 /usr/bin/fusermount3: mount failed: Permission denied
@@ -60,7 +60,7 @@ montaz nieudany: fusermount exited with code 256
 W dzienniku jądra (`sudo journalctl -k | grep fusermount3`) widać
 `apparmor="DENIED" operation="mount" info="failed mntpnt match" profile="fusermount3"`.
 
-Skutek: montaż nad `/danaco/projekty` nie zadziała ani z `sudo`, ani z `user_allow_other`, dopóki właściciel
+Skutek: montaż nad `/danaco-nexus/danaco-projects` nie zadziała ani z `sudo`, ani z `user_allow_other`, dopóki właściciel
 nie doda reguły w `/etc/apparmor.d/local/fusermount3` (profil ma `include if exists <local/fusermount3>`),
 na przykład:
 
@@ -74,32 +74,32 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 
 ## 3. Cykl życia kosza poza programem
 
-- `danaco-kosze.timer` (co 15 minut) uruchamia `/usr/local/sbin/danaco-kosze`: zakłada `/danaco/kosz` z prawami
+- `danaco-kosze.timer` (co 15 minut) uruchamia `/usr/local/sbin/danaco-kosze`: zakłada `/danaco-nexus/danaco-trash` z prawami
   `root:admin 3770` (setgid grupy, sticky: nikt nie skasuje cudzego wpisu) oraz katalogi projektów.
 - `danaco-kosz-czysc.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-kosz-czysc`: kasuje wpisy leżące w
   koszu ponad dobę (`find -ctime +0`, decyzja właściciela z 29 września 2026).
 - Program tylko przenosi. Nie ma wbudowanego czyszczenia starych wpisów, więc polityka retencji to osobny
-  mechanizm; bez niego `/danaco/kosz` rośnie bez ograniczeń.
+  mechanizm; bez niego `/danaco-nexus/danaco-trash` rośnie bez ograniczeń.
 - Nakładka `rm` nie przenosi do kosza plików z `/tmp`, `/var/tmp`, `$TMPDIR` kont
-  (`/danaco/cache/konta/*/tmp`) i kilku katalogów roboczych Nexusa. Tam `rm` kasuje od razu.
+  (`/danaco-nexus/danaco-cache/konta/*/tmp`) i kilku katalogów roboczych Nexusa. Tam `rm` kasuje od razu.
 - Natychmiastowe opróżnienie wpisu to polecenie właściciela, poza zakresem agenta.
 
 ## 4. Stan wdrożenia i współpraca z nakładką rm
 
-Stan sprawdzony 1 października 2026 na danaco-nexus: warstwa FUSE nie jest wdrożona. Katalog `/danaco/projekty`
+Stan sprawdzony 1 października 2026 na danaco-nexus: warstwa FUSE nie jest wdrożona. Katalog `/danaco-nexus/danaco-projects`
 nie istnieje, nie ma jednostki systemd montującej `danaco-kosz-fuse`, a `mount` nie pokazuje żadnego
 `fuse.danaco-kosz`. Działają jedynie `danaco-kosz-czysc.timer` i `danaco-kosze.timer`.
 
-Dopóki warstwa nie jest zamontowana, ochronę zapewnia tylko nakładka `/danaco/programy/bin/rm`, działająca
+Dopóki warstwa nie jest zamontowana, ochronę zapewnia tylko nakładka `/danaco-nexus/danaco-programs/bin/rm`, działająca
 wyłącznie dla polecenia `rm` wywołanego przez `PATH`. `find -delete`, `unlink()`, programy kasujące wprost,
 SFTP i `/usr/bin/rm` kasują nieodwracalnie. Po wdrożeniu warstwy nakładka sama to wykryje: sprawdza w
-`/proc/self/mounts` wpis ` /danaco/projekty fuse.danaco-kosz ` i przekazuje kasowanie do `/bin/rm`, żeby nie
+`/proc/self/mounts` wpis ` /danaco-nexus/danaco-projects fuse.danaco-kosz ` i przekazuje kasowanie do `/bin/rm`, żeby nie
 przenosić pliku dwa razy.
 
 Sprawdzenie stanu:
 
 ```bash
-grep ' /danaco/projekty fuse.danaco-kosz ' /proc/self/mounts || echo "warstwa FUSE nieaktywna"
+grep ' /danaco-nexus/danaco-projects fuse.danaco-kosz ' /proc/self/mounts || echo "warstwa FUSE nieaktywna"
 ```
 
 ---

@@ -1,7 +1,7 @@
 ---
 name: verthor
 description: "verthor 0.1 (Auto Vertical Reframe, CPU) na serwerze Danaco — zamienia film poziomy 16:9 na pionowy 9:16 (Reels, TikTok, Shorts) albo 4:5 z automatycznym kadrem śledzącym osobę lub obiekt (segmentacja YOLO11, śledzenie ByteTrack, mapa uwagi), z podziałem na sceny, kadrem dla dwóch osób, wygładzaniem ruchu kamery i podglądem diagnostycznym. Presety talking_head, sports, pets, cars, strojenie progu wykrywania (--conf), granic zbliżenia i bezwładności kadru, własny rozmiar wyjścia. Użyj, gdy pada „zrób wersję pionową wywiadu”, „wideo 9:16 z poziomego”, „rolka na Instagram z nagrania”, „kadr śledzący mówcę”, „Shorts z webinaru”, „4:5 do posta”. Stałe kadrowanie bez śledzenia — ffmpeg crop; ręczny montaż — shotcut/melt; napisy do rolki — whisperx + napisy-srt."
-license: verthor — licencja projektu (LICENSE w /danaco/programy/wideo/verthor/program); model YOLO11 (Ultralytics) — AGPL-3.0 (użycie komercyjne w produkcie wymaga licencji Ultralytics albo udostępnienia kodu); MediaPipe, ByteTrack — Apache-2.0/MIT; FFmpeg — LGPL/GPL.
+license: verthor — licencja projektu (LICENSE w /danaco-nexus/danaco-programs/wideo/verthor/program); model YOLO11 (Ultralytics) — AGPL-3.0 (użycie komercyjne w produkcie wymaga licencji Ultralytics albo udostępnienia kodu); MediaPipe, ByteTrack — Apache-2.0/MIT; FFmpeg — LGPL/GPL.
 ---
 
 # verthor — automatyczne kadrowanie poziomego filmu do pionu
@@ -35,9 +35,9 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Nakładka | `/danaco/programy/bin/verthor` — dokłada domyślnie `--seg-model …/program/yolo11n-seg.pt`, `--saliency-model handcrafted`, `--video-encoder libx264`; `YOLO_CONFIG_DIR` w `$XDG_STATE_HOME/Ultralytics` |
-| Program | `/danaco/programy/wideo/verthor/program` (model `yolo11n-seg.pt`, `LICENSE`, `README-oryginal.md`) |
-| Środowisko | `/danaco/programy/wideo/verthor/srodowisko` (Python 3.12, ultralytics, mediapipe, opencv, scenedetect) |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/verthor` — dokłada domyślnie `--seg-model …/program/yolo11n-seg.pt`, `--saliency-model handcrafted`, `--video-encoder libx264`; `YOLO_CONFIG_DIR` w `$XDG_STATE_HOME/Ultralytics` |
+| Program | `/danaco-nexus/danaco-programs/wideo/verthor/program` (model `yolo11n-seg.pt`, `LICENSE`, `README-oryginal.md`) |
+| Środowisko | `/danaco-nexus/danaco-programs/wideo/verthor/srodowisko` (Python 3.12, ultralytics, mediapipe, opencv, scenedetect) |
 | Kod presetów | `…/site-packages/verthor/auto_reframe.py` (słownik `PRESETS`) |
 
 ## 3. Pliki tymczasowe i cache
@@ -178,7 +178,7 @@ Każda połówka ma proporcje 9:8, razem 9:16. Pozycje wycinków dobierz do miej
 ### Przepis 10. Plik testowy do prób bez materiału klienta
 
 ```bash
-I=/danaco/programy/wideo/awatary/latentsync/srodowisko/insightface/data/images/t1.jpg   # zdjęcie grupowe z pakietu insightface
+I=/danaco-nexus/danaco-programs/wideo/awatary/latentsync/srodowisko/insightface/data/images/t1.jpg   # zdjęcie grupowe z pakietu insightface
 ffmpeg -y -loop 1 -i $I -f lavfi -i "sine=frequency=300:duration=6" -filter_complex \
  "[0]scale=2560:-2,crop=1280:720:'(in_w-1280)*t/6':(in_h-720)/2,fps=25,format=yuv420p[v]" \
  -map "[v]" -map 1:a -t 6 -c:v libx264 -crf 22 -c:a aac wejscie.mp4
@@ -304,7 +304,7 @@ osobno — inaczej poziomy skaczą na złączeniach.
 | Za długo trwa | długi lub 4K materiał | przepis 7, zmniejszenie rozdzielczości |
 | Tekst/slajd ucięty | to nie materiał do kadru śledzącego | szablon ze slajdem i tłem (p. 1, tabela) |
 | Dziennik pełen ostrzeżeń TensorFlow/MediaPipe | biblioteki pomocnicze | ignoruj; `--log-level WARNING` |
-| `No such filter: 'drawtext'` | stary `ffmpeg` 7.0.2 (usunięty 02.10.2026) z innego PATH | `ffmpeg` z `/danaco/programy/bin` (9.0.2) |
+| `No such filter: 'drawtext'` | stary `ffmpeg` 7.0.2 (usunięty 02.10.2026) z innego PATH | `ffmpeg` z `/danaco-nexus/danaco-programs/bin` (9.0.2) |
 | Napisy zasłonięte przez przyciski aplikacji | za nisko | `MarginV` 60–120 w `force_style` |
 | Skoki głośności na złączeniach rolki | normalizacja każdego klipu osobno | jedna normalizacja po sklejeniu (przepis 16) |
 

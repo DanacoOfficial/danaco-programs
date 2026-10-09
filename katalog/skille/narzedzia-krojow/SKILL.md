@@ -30,7 +30,7 @@ binarnym bez UFO: `fontforge`. Podgląd: `hb-view`.
 
 ## 2. Licencja decyduje, co wolno zrobić (sprawdzone 02.10.2026)
 
-Kroje na serwerze: `/danaco/programy/zasoby/kroje/` (74 pliki, spis `kroje.txt`, głównie OFL z
+Kroje na serwerze: `/danaco-nexus/danaco-programs/zasoby/kroje/` (74 pliki, spis `kroje.txt`, głównie OFL z
 Google Fonts) oraz `zasoby/kroje/fontshare/` (licencja **FFL** Fontshare).
 
 | Licencja | Modyfikacja, podzbiór, konwersja do WOFF2, `fix-font` | Osadzanie w PDF/stronie |
@@ -47,8 +47,8 @@ web z Fontshare albo wybierz krój OFL. Zawsze: `ls KATALOG_KROJU/*.txt` i przec
 ## 3. Pokrycie polskich znaków i metryki
 
 ```bash
-PY=/danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python3
-$PY /danaco/programy/katalog/skille/narzedzia-krojow/references/pokrycie_pl.py kroj.otf
+PY=/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python3
+$PY /danaco-nexus/danaco-programs/katalog/skille/narzedzia-krojow/references/pokrycie_pl.py kroj.otf
 ```
 Wynik dla Satoshi Regular (Fontshare):
 ```
@@ -142,7 +142,7 @@ szerokość) — do produkcji źródła buduj porządnie i kompiluj `fontc`.
 
 ## 6. fontra-workflow — operacje wsadowe z YAML
 
-Przykłady w instalacji: `/danaco/programy/grafika/fontra/program/test-py/data/workflow-sources/*.yaml`
+Przykłady w instalacji: `/danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/workflow-sources/*.yaml`
 (źródła `.fontra` w `test-py/data/workflow/`) — kopiuj do katalogu zadania.
 ```yaml
 steps:

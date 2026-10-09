@@ -53,8 +53,8 @@ Czego `pmtiles` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `pmtiles` |
-| ścieżka | `/danaco/programy/bin/pmtiles` |
-| binarka | `/danaco/programy/kod/pmtiles/program/pmtiles` (statyczna, Go) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/pmtiles` |
+| binarka | `/danaco-nexus/danaco-programs/kod/pmtiles/program/pmtiles` (statyczna, Go) |
 | wersja | 1.31.2 |
 | dziedzina w rejestrze | dane |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

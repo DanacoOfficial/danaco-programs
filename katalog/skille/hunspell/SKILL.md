@@ -34,12 +34,12 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/usr/bin/hunspell` (pakiet systemowy), w PATH; bez nakładki w `/danaco/programy/bin` |
+| Polecenie | `/usr/bin/hunspell` (pakiet systemowy), w PATH; bez nakładki w `/danaco-nexus/danaco-programs/bin` |
 | Wersja | `hunspell --version` → `@(#) International Ispell Version 3.2.06 (but really Hunspell 1.7.2)` |
 | Słowniki | `/usr/share/hunspell/pl_PL.aff` + `pl_PL.dic` (4,5 MB, pakiet `hunspell-pl 1:25.2.3-1build1`, kodowanie **ISO8859-2**), `en_US.aff` + `en_US.dic` (pakiet `hunspell-en-us 1:2020.12.07`, UTF-8) |
 | Dzielenie wyrazów | `/usr/share/myspell/dicts/hyph_pl_PL` — dla LibreOffice/pyphen, nie dla polecenia `hunspell` |
 | Lista słowników | `hunspell -D` (ścieżki wyszukiwania i wczytany słownik) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/dokumenty.json`, `"polecenie": "hunspell"`, dział `dokumenty` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/dokumenty.json`, `"polecenie": "hunspell"`, dział `dokumenty` |
 | Wywołanie z rejestru | `hunspell -d pl_PL -l tekst.txt \| sort -u` |
 | Próba z rejestru | `echo klijenta \| hunspell -d pl_PL -l \| grep -q klijenta` |
 
@@ -48,7 +48,7 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 Hunspell niczego nie zapisuje poza wskazanym słownikiem osobistym (`-p`, zapis tylko w trybie
 interaktywnym). Nie ma cache. Słowniki własne projektu trzymaj w repozytorium (np. `slownik/firma.dic`),
 a listy robocze, wyniki `-l` i teksty wyciągnięte z DOCX/PDF — w `$TMPDIR` =
-`/danaco/cache/konta/$USER/tmp`, nie w `~`. Ścieżka wyszukiwania słowników obejmuje katalogi w `~`
+`/danaco-nexus/danaco-cache/konta/$USER/tmp`, nie w `~`. Ścieżka wyszukiwania słowników obejmuje katalogi w `~`
 (`.openoffice.org…`), ale nic tam nie kładź — `~` jest zamknięty.
 
 ## 4. Przegląd opcji
@@ -276,7 +276,7 @@ potem w edytorze albo `sd`, zawsze z przeglądem `git diff`.
 
 ```bash
 for s in ninja yq vips; do
-  yq -f extract '.description' /danaco/programy/katalog/skille/$s/SKILL.md \
+  yq -f extract '.description' /danaco-nexus/danaco-programs/katalog/skille/$s/SKILL.md \
     | hunspell -d pl_PL,en_US -l | sort -u | tr '\n' ' '; echo " <- $s"
 done
 # clangd cmake CMake compdb deps gcc json  <- ninja

@@ -24,14 +24,14 @@ wywołuj `/usr/bin/find` pełną ścieżką.
 
 ## Usuwanie: -delete omija kosz
 
-Na serwerze `rm` jest podstawione i przenosi usuwane pliki do kosza `/danaco/kosz`. `find ... -delete`
+Na serwerze `rm` jest podstawione i przenosi usuwane pliki do kosza `/danaco-nexus/danaco-trash`. `find ... -delete`
 kasuje natomiast trwale: to wywołanie systemowe `unlink()` w samym `find`, a nie uruchomienie zewnętrznego
-`rm`. Sprawdzone testem: plik skasowany przez `-delete` nie pojawił się w `/danaco/kosz`.
+`rm`. Sprawdzone testem: plik skasowany przez `-delete` nie pojawił się w `/danaco-nexus/danaco-trash`.
 
 | Sposób | Skutek |
 |---|---|
 | `find ... -delete` | usuwa trwale, z pominięciem kosza |
-| `find ... -exec rm {} +` | `rm` przenosi pliki do kosza `/danaco/kosz` |
+| `find ... -exec rm {} +` | `rm` przenosi pliki do kosza `/danaco-nexus/danaco-trash` |
 | `find ... -print0 \| xargs -0 rm --` | to samo, bezpieczne dla nazw ze spacjami |
 
 Zasady:
@@ -42,7 +42,7 @@ Zasady:
 3. `-delete` stosuj świadomie, gdy kosz szkodzi (duże pliki tymczasowe) albo gdy praca odbywa się w katalogu
    zadania, który i tak znika.
 4. W `run_program` katalog roboczy znika po zadaniu, więc `-delete` tam jest nieszkodliwe.
-5. Katalog tylko do odczytu (na przykład `/danaco/programy`) odrzuci `-delete` i `-exec rm` błędem uprawnień.
+5. Katalog tylko do odczytu (na przykład `/danaco-nexus/danaco-programs`) odrzuci `-delete` i `-exec rm` błędem uprawnień.
 
 ## Potoki i nazwy ze spacjami
 
@@ -91,7 +91,7 @@ zbiorów preferuj `find -print0 | xargs -0`.
 ## Pliki tymczasowe
 
 `find` sam nie tworzy plików. Listy i wyniki (`-printf > plik`) zapisuj w `$TMPDIR` (czyli
-`/danaco/cache/konta/<konto>/tmp`), nie w katalogu domowym.
+`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), nie w katalogu domowym.
 
 ---
 

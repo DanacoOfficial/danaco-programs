@@ -75,7 +75,7 @@ Commercial: None
 Python: 3.13.15 (main, Sep  1 2026, 14:18:08) [Clang 22.1.3 ]
 Flavor: Python Build Standalone
 GIL: yes
-Executable: /danaco/programy/kod/nuitka/srodowisko/bin/python
+Executable: /danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python
 OS: Linux
 Arch: x86_64
 Distribution: Ubuntu (based on Debian) 26.04.1
@@ -88,16 +88,16 @@ i `clang`, oraz `patchelf` (0.18.0, używany przy `--standalone`/`--onefile` do 
 bibliotek współdzielonych) i `ccache` — **wszystkie zależności budowania są już obecne**, nie trzeba
 niczego doinstalowywać.
 
-`/danaco/programy/bin/nuitka` to nakładka:
+`/danaco-nexus/danaco-programs/bin/nuitka` to nakładka:
 ```sh
-exec /danaco/programy/kod/nuitka/srodowisko/bin/python -m nuitka "$@"
+exec /danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python -m nuitka "$@"
 ```
 Nuitka ma **własne, dedykowane środowisko Python 3.13** (`Python Build Standalone`, budowane
 Clangiem — to dotyczy samego interpretera URUCHAMIAJĄCEGO Nuitkę, nie wpływa na to, jakim
 kompilatorem C Nuitka kompiluje Twój kod, tym jest `gcc`). **Konsekwencja praktyczna**: skrypt, który
 kompilujesz, jest analizowany i uruchamiany (w trybie `--module`) w kontekście **tego** interpretera —
 jeśli potrzebuje pakietów spoza biblioteki standardowej, muszą być zainstalowane w
-`/danaco/programy/kod/nuitka/srodowisko/` (przykład z zainstalowanym tam pakietem `zstandard` — patrz
+`/danaco-nexus/danaco-programs/kod/nuitka/srodowisko/` (przykład z zainstalowanym tam pakietem `zstandard` — patrz
 przepis 5.9) albo trzeba wskazać Nuitce inny interpreter przez `--python-for-scons`/uruchomienie jej
 z poziomu innego `python -m nuitka` (poza zakresem tego skilla dla prostych zadań klienta).
 
@@ -106,7 +106,7 @@ z poziomu innego `python -m nuitka` (poza zakresem tego skilla dla prostych zada
 Dokładny tekst z `_zrodla/srodowisko-pracy-agenta.txt` (sekcja „Środowisko pracy"):
 
 > - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
->   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+>   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 >   modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 >   `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 >   odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera
@@ -182,7 +182,7 @@ nie łączy się z siecią przy zwykłej kompilacji (poza jednym wyjątkiem opis
 ## 5. Przepisy krok po kroku (przetestowane 28.09.2026)
 
 Wszystkie kompilacje uruchamiane jako
-`flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 nuitka ...`
+`flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 nuitka ...`
 zgodnie z zasadami pracy na współdzielonym serwerze. Próby w `nuitka/proby/`.
 
 **5.1 Prosty skrypt → binarka (tryb domyślny, `accelerated`)**
@@ -262,7 +262,7 @@ def szesc(x): return x ** 6
 EOF
 nuitka --module --output-dir=modul_wynik mojmodul.py
 cd modul_wynik
-/danaco/programy/kod/nuitka/srodowisko/bin/python -c "import mojmodul; print(mojmodul.kwadrat(7))"
+/danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python -c "import mojmodul; print(mojmodul.kwadrat(7))"
 ```
 Wynik próby: kompilacja **3,23 s**, plik `mojmodul.cpython-313-x86_64-linux-gnu.so` (**294 616 B**,
 ~288 KB). Import zwrócił poprawnie `49`. **Ważne**: importuj skompilowany moduł **tym samym

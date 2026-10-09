@@ -18,7 +18,7 @@ co dotąd oceniało się „na ucho”: rymu, rytmu i siły nagłówka.
 | `rytm` | sylaby z akcentem, metrum, aliteracje, rymy, symetria, ocena 0–100, ranking | `rytm --plik slogany.txt --sortuj` |
 | `copy-naglowki` | ranking nagłówków pod kanał: 4U, korzyść, konkret, „Ty”, jasność, brzmienie, fraza, uwagi | `copy-naglowki --plik warianty.txt --typ hero --fraza "…"` |
 
-Program: `/danaco/programy/tresci/warsztat-copy/program/{rymy.py,rytm.py,naglowki.py}`, fonetyka
+Program: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/{rymy.py,rytm.py,naglowki.py}`, fonetyka
 `copylib/fonetyka.py`, słownik rymów `dane/rymy.sqlite` (228 165 słów z wordfreq z kluczami rymu
 i klasą Morfeusza), angielski: `pronouncing` (CMUdict). Wszystko lokalnie, < 1 s.
 

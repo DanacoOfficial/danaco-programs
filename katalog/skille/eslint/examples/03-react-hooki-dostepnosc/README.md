@@ -5,9 +5,9 @@ Wpiąć ESLint z `eslint-plugin-react-hooks` i `eslint-plugin-jsx-a11y` i napraw
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-E=/danaco/programy/katalog/skille/eslint/examples/03-react-hooki-dostepnosc
+E=/danaco-nexus/danaco-programs/katalog/skille/eslint/examples/03-react-hooki-dostepnosc
 W=$TMPDIR/es4 && mkdir -p $W && cp -a $E/src $W/
-/danaco/programy/katalog/skille/eslint/scripts/przygotuj-eslint.sh $W   # wykrywa .jsx → wtyczki React (z --legacy-peer-deps)
+/danaco-nexus/danaco-programs/katalog/skille/eslint/scripts/przygotuj-eslint.sh $W   # wykrywa .jsx → wtyczki React (z --legacy-peer-deps)
 cd $W && npx eslint .
 ```
 **Dwie pułapki po drodze (obie wykryte w tym przykładzie):**

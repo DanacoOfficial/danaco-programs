@@ -46,7 +46,7 @@ scip --version
 ```
 
 Wszystkie sześć poleceń (`scip`, `scip-go`, `scip-java`, `scip-python`, `scip-typescript`,
-`scip-clang`) są w `PATH` przez `/danaco/programy/bin/`. Agent Danaco uruchamia je przez
+`scip-clang`) są w `PATH` przez `/danaco-nexus/danaco-programs/bin/`. Agent Danaco uruchamia je przez
 `run_program` w piaskownicy zadania — kod źródłowy klienta do zaindeksowania leży w katalogu
 roboczym zadania. Cztery z pięciu indekserów (Go, Python, TypeScript, C/C++) pracują **w pełni
 lokalnie i szybko** (dziesiąte części sekundy w testach niżej) bez potrzeby sieci. **`scip-java` jest
@@ -54,14 +54,14 @@ wyjątkiem: uruchamia prawdziwy Maven/Gradle, który POBIERA zależności projek
 pośrednika `127.0.0.1:3128` na portach 80/443 w piaskownicy (repozytorium Maven Central jest pod
 HTTPS, więc mieści się w dozwolonym zakresie).
 
-**Repozytorium lokalne Maven dla `scip-java`.** Stan 02.10.2026: wspólne `/danaco/cache/maven`
+**Repozytorium lokalne Maven dla `scip-java`.** Stan 02.10.2026: wspólne `/danaco-nexus/danaco-cache/maven`
 (`admin:programy-zapis 2775` + ACL grupy) przyjmuje zapis kont `admin` i `agent` — `scip-java index`
 na projekcie Maven bez własnego `MAVEN_OPTS` kończy się `BUILD SUCCESS`, kod 0 na obu kontach.
 Nakładka `scip-java` nie wczytuje pomocnika `bin/.zapis-konta.sh`, więc w piaskownicy Nexusa
-(`/danaco/cache` tylko do odczytu) i dla izolacji zadania klienta nadal wskazuj prywatne repozytorium
+(`/danaco-nexus/danaco-cache` tylko do odczytu) i dla izolacji zadania klienta nadal wskazuj prywatne repozytorium
 (prywatne + wspólne jako ogon tylko do odczytu, Maven ≥ 3.9):
 ```bash
-export MAVEN_OPTS="-Dmaven.repo.local=$PWD/.m2repo -Dmaven.repo.local.tail=/danaco/cache/maven"
+export MAVEN_OPTS="-Dmaven.repo.local=$PWD/.m2repo -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven"
 scip-java index --output index.scip
 ```
 Bez tego pierwsze uruchomienie na projekcie Maven **zawiedzie natychmiast** przy próbie zapisu do
@@ -174,7 +174,7 @@ samego procesu indeksowania (np. "dlaczego ten symbol nie ma dokumentacji"), nie
 ```
 scip-java index --output index.scip     # BEZ MAVEN_OPTS
 ```
-**Wynik próby 01.10.2026:** `BUILD FAILURE`, `java.nio.file.AccessDeniedException: /danaco/cache/maven/org`.
+**Wynik próby 01.10.2026:** `BUILD FAILURE`, `java.nio.file.AccessDeniedException: /danaco-nexus/danaco-cache/maven/org`.
 **02.10.2026:** na kontach `admin` i `agent` to samo polecenie — `BUILD SUCCESS` (repozytorium
 zapisywalne dla grupy). Ten objaw zobaczysz dziś w piaskownicy Nexusa albo na koncie spoza grupy
 `programy-zapis` — wtedy własne `-Dmaven.repo.local` (przepis 4.6).
@@ -273,7 +273,7 @@ inna wersja bazowego LLVM może inaczej parsować niektóre konstrukcje C++ nowo
 
 Sprawdzone na serwerze (scip v0.10.0, scip-go 0.2.7):
 ```bash
-export TMPDIR=/danaco/cache/konta/admin/tmp; cd "$TMPDIR/m"   # katalog z go.mod + main.go
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp; cd "$TMPDIR/m"   # katalog z go.mod + main.go
 scip-go index                    # -> index.scip (863 B na mini-module), "Visiting/Indexing" postęp
 scip stats index.scip            # -> {"documents": 1, "documentSizes": {...percentyle...}}
 scip print index.scip | head     # -> struktura Index/Metadata/ToolInfo{Name:"scip-go"} ...
@@ -324,7 +324,7 @@ pod liniami źródła – gdy przy wywołaniu brak adnotacji, typ odbiorcy jest 
 
 ## 7. Pliki tymczasowe i cache
 
-- **Indeks `.scip` i wynik `scip print`/`snapshot` do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp`
+- **Indeks `.scip` i wynik `scip print`/`snapshot` do `$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp`
   albo do katalogu projektu; NIGDY do `~` (0750). Indeks dużego repozytorium bywa duży — sprzątaj
   (dysk 91–92%).
 - **Każdy indekser wymaga TOOLCHAINU swojego języka i realnego rozwiązania zależności** (to cena
@@ -353,7 +353,7 @@ pod liniami źródła – gdy przy wywołaniu brak adnotacji, typ odbiorcy jest 
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; indeks `.scip` tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; indeks `.scip` tam/w projekcie, nie w `~`.
 2. Właściwy indekser dla języka: go/typescript/python/java/clang; każdy wymaga swojego toolchainu.
 3. `scip-go` w katalogu z `go.mod`; `scip-clang` z `compile_commands.json`; `scip-typescript` z tsconfig/`--infer-tsconfig`.
 4. `scip-java` — pierwsze użycie wymaga sieci (pobiera wtyczkę); potem offline.

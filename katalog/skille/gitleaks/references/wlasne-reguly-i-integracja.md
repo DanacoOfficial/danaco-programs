@@ -82,7 +82,7 @@ entropii). W praktyce dla Danaco lepiej dodać regułę słownikową osobno niż
 ## 3. Integracja z bramką dyscypliny Danaco
 
 Kolejność w pełnej bramce przed scaleniem/wydaniem (spójna z `weryfikatory-dyscypliny` i
-`lefthook.yml` z `/danaco/programy/zasoby/wzorce`):
+`lefthook.yml` z `/danaco-nexus/danaco-programs/zasoby/wzorce`):
 
 1. `gitleaks git . --staged --redact` — hook `pre-commit`, blokuje **zanim** sekret trafi do
    historii.

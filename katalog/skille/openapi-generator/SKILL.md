@@ -39,15 +39,15 @@ logika biznesowa do dopisania), albo samą dokumentację. Zastosowania na Nexusi
 
 ## Uruchamianie na serwerze Nexusa
 
-- **Polecenie `openapi-generator` jest w PATH** przez `/danaco/programy/bin/openapi-generator`
+- **Polecenie `openapi-generator` jest w PATH** przez `/danaco-nexus/danaco-programs/bin/openapi-generator`
   (skrypt-uruchamiacz wołający Javę) — zweryfikowano: `openapi-generator version` działa i
   odpowiada bez podawania pełnej ścieżki do jara. Plik `.jar` faktycznie wywoływany:
-  `/danaco/programy/kod/narzedzia/openapi-generator/openapi-generator-cli.jar`. Wywołanie wprost
+  `/danaco-nexus/danaco-programs/kod/narzedzia/openapi-generator/openapi-generator-cli.jar`. Wywołanie wprost
   przez Javę (np. gdy trzeba dopisać własne opcje JVM):
   ```bash
-  java -jar /danaco/programy/kod/narzedzia/openapi-generator/openapi-generator-cli.jar POLECENIE [OPCJE]
+  java -jar /danaco-nexus/danaco-programs/kod/narzedzia/openapi-generator/openapi-generator-cli.jar POLECENIE [OPCJE]
   ```
-  Użyj JDK 21 (`/danaco/programy/kod/java/jdk-21/bin/java`) — na tym serwerze to jedyna
+  Użyj JDK 21 (`/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java`) — na tym serwerze to jedyna
   zainstalowana wersja Javy (`java -version` w PATH wskazuje też Temurin 21), więc nie ma tu
   wyboru między starszą i nowszą wersją.
 - Wersja na tym serwerze: **7.11.0**. Sprawdź: `java -jar .../openapi-generator-cli.jar version`.
@@ -267,7 +267,7 @@ albo wpisach `.openapi-generator-ignore`, nigdy w plikach z listy `FILES`.
 
 - **Brak samodzielnego polecenia `openapi-generator` w PATH na tym serwerze** — zawsze
   `java -jar .../openapi-generator-cli.jar`, nie oczekuj gotowego wrappera (rozbieżność
-  z opisem w `/danaco/programy/INDEKS.md`, zweryfikowana bezpośrednio).
+  z opisem w `/danaco-nexus/danaco-programs/INDEKS.md`, zweryfikowana bezpośrednio).
 - **Domyślnie walidacja blokuje generowanie przy jakimkolwiek błędzie specyfikacji**
   (przepis 10) — to zamierzona bramka jakości, nie usterka; `--skip-validate-spec` to
   świadome obejście, nie domyślne zachowanie do stosowania rutynowo.
@@ -297,7 +297,7 @@ albo wpisach `.openapi-generator-ignore`, nigdy w plikach z listy `FILES`.
 ## Łączenie z innymi programami i weryfikacja wyniku
 
 - **`java`/JDK 21** — środowisko uruchomieniowe; upewnij się, że wołasz `java` z JDK 21
-  (`/danaco/programy/kod/java/jdk-21/bin/java`) dla spójności z resztą łańcucha narzędziowego Javy na
+  (`/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java`) dla spójności z resztą łańcucha narzędziowego Javy na
   tym serwerze.
 - **Docelowy interpreter/kompilator języka wygenerowanego kodu** (`python`, `node`/`tsc`,
   `go`) — instalacja zależności i faktyczne użycie klienta to kolejny krok poza samym
@@ -313,7 +313,7 @@ albo wpisach `.openapi-generator-ignore`, nigdy w plikach z listy `FILES`.
 
 ### `oasdiff` — porównanie dwóch wersji specyfikacji
 
-`oasdiff` (1.33.0, program Go, `/danaco/programy/bin/oasdiff`) porównuje dwie specyfikacje OpenAPI 3.x
+`oasdiff` (1.33.0, program Go, `/danaco-nexus/danaco-programs/bin/oasdiff`) porównuje dwie specyfikacje OpenAPI 3.x
 (pliki albo adresy) i wypisuje zmiany łamiące zgodność wsteczną (`breaking`), pełne różnice (`diff`),
 dziennik zmian (`changelog`) oraz sprawdza pojedynczy plik (`validate`). Naturalne uzupełnienie generatora:
 zanim z nowej specyfikacji powstanie klient, sprawdź, czy nie łamie ona dotychczasowych klientów.

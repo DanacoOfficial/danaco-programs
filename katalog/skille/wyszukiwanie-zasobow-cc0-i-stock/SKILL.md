@@ -52,7 +52,7 @@ Wnioski praktyczne:
 
 ## 1. Uruchamianie na serwerze Nexusa i wzorzec klucza API
 
-Wszystkie trzy: `/danaco/programy/bin/<nazwa>` → Python 3.12 → skrypt w `/danaco/programy/<dziedzina>/
+Wszystkie trzy: `/danaco-nexus/danaco-programs/bin/<nazwa>` → Python 3.12 → skrypt w `/danaco-nexus/danaco-programs/<dziedzina>/
 <nazwa>/program/`. Wymagają sieci przez pośrednika `127.0.0.1:3128` w piaskownicy agenta. **Różnica
 kluczowa w tej paczce:** `muzea-cc0` działa **bez żadnego klucza** dla dwóch z trzech muzeów (Met i AIC —
 w pełni publiczne, darmowe API), `freesound` i `pixabay` wymagają **darmowej** rejestracji i klucza

@@ -4,8 +4,8 @@
 # Uzycie: kontrola_apk.sh aplikacja.apk     Kod wyjscia: 0 - bez bledow, 1 - bledy (ostrzezenia nie licza sie)
 set -uo pipefail
 apk=${1:?uzycie: kontrola_apk.sh plik.apk}
-B=/danaco/programy/kod/android/sdk/build-tools/36.0.0
-export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+B=/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0
+export JAVA_HOME=/danaco-nexus/danaco-programs/kod/java/jdk-21
 bledy=0
 bad=$("$B/aapt2" dump badging "$apk" 2>/dev/null)
 echo "$bad" | /usr/bin/grep -E "^package:|^minSdkVersion|^targetSdkVersion|^native-code" | sed 's/^/  /'
@@ -26,7 +26,7 @@ fi
 lista=$(unzip -l "$apk")
 if echo "$lista" | /usr/bin/grep -qE 'lib/(arm64-v8a|x86_64)/.*\.so$'; then
   "$B/zipalign" -c -P 16 4 "$apk" >/dev/null 2>&1 && echo "  zipalign 16 KB: OK" || { echo "BLAD: .so niewyrownane do 16 KB w archiwum"; bledy=1; }
-  tmp=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/apk.XXXXXX")
+  tmp=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/apk.XXXXXX")
   unzip -q -o "$apk" 'lib/arm64-v8a/*.so' 'lib/x86_64/*.so' -d "$tmp" 2>/dev/null
   while IFS= read -r so; do
     min=$(readelf -lW "$so" | awk '/LOAD/{print strtonum($NF)}' | sort -n | head -1)

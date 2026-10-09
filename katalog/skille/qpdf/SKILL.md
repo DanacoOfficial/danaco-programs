@@ -60,7 +60,7 @@ Czego `qpdf` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `qpdf` |
-| ścieżka | `/danaco/programy/bin/qpdf` (`/usr/bin/qpdf`, pakiet systemowy) |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/qpdf` (`/usr/bin/qpdf`, pakiet systemowy) |
 | wersja | `qpdf --version` zwraca 12.3.2 |
 | licencja | `qpdf --copyright`: Apache-2.0 |
 | dziedzina w rejestrze | dokumenty |
@@ -77,7 +77,7 @@ Gdzie działa:
 
 `qpdf` ma własny profil AppArmor, niezależny od uprawnień plików. Dozwolone są tylko pliki z rozszerzeniem
 `.pdf`, `.qdf` i `.json` oraz pliki tymczasowe `~qpdf-temp#` i `~qpdf-orig#`, w `$TMPDIR` kont
-(`/danaco/cache/konta/*/tmp/`), w `/tmp`, `/var/tmp`, `/mnt`, `/media`, w niekropkowanych ścieżkach `$HOME` i w
+(`/danaco-nexus/danaco-cache/konta/*/tmp/`), w `/tmp`, `/var/tmp`, `/mnt`, `/media`, w niekropkowanych ścieżkach `$HOME` i w
 wybranych katalogach aplikacji Nexus. `Permission denied` przy poprawnych uprawnieniach oznacza AppArmor:
 skopiuj plik do `$TMPDIR` pod nazwą z `.pdf`. Pełny opis: `references/apparmor-i-pliki-robocze.md`.
 

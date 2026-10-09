@@ -55,7 +55,7 @@ Czego `typograf -l pl` nie robi (uzupełnia to skrypt `scripts/typografia_pl.py`
 | Element | Wartość |
 |---|---|
 | polecenie | `typograf` |
-| ścieżka | `/danaco/programy/bin/typograf` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/typograf` |
 | wersja | typograf-cli 6.2.1 |
 | dziedzina w rejestrze | dokumenty |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -429,7 +429,7 @@ fragmentów. Dla języków innych niż polski i angielski sprawdź listę język
 ## 21h. Procedura awaryjna
 
 1. Wynik nieoczekiwany: sprawdź, czy podano `-l pl`.
-2. Plik pusty: wynik zapisano do wejścia; odtwórz plik z kopii (git, kosz `/danaco/kosz`).
+2. Plik pusty: wynik zapisano do wejścia; odtwórz plik z kopii (git, kosz `/danaco-nexus/danaco-trash`).
 3. Komunikat „no such file”: zapisz tekst do pliku.
 4. Znaki dziwne w wyniku: sprawdź kodowanie pliku (UTF-8).
 5. Rozbieżność z oczekiwaną regułą: porównaj z `references/zasady-typografii-polskiej.md`.

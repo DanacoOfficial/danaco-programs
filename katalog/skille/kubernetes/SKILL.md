@@ -13,7 +13,7 @@ Komplet do wdrożeń i testów na Kubernetes:
 - `kind` — stawia jednorazowy klaster Kubernetes w kontenerach (podman/docker) na tym serwerze,
   idealny do testów manifestów i CI bez chmury.
 
-Konfiguracja i pamięć trzymane są w koncie (`KUBECONFIG` w `/danaco/cache/konta/<konto>/kube/config`),
+Konfiguracja i pamięć trzymane są w koncie (`KUBECONFIG` w `/danaco-nexus/danaco-cache/konta/<konto>/kube/config`),
 bo katalog domowy jest tylko do odczytu.
 
 ## 2. Lokalny klaster i wdrożenie

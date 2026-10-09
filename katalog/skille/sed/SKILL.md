@@ -1,6 +1,6 @@
 ---
 name: sed
-description: Podmiana i przekształcanie tekstu strumieniowo — s///, adresowanie linii numerem/wzorcem/zakresem, praca w miejscu (-i), usuwanie/wstawianie linii. Użyj tego skilla ZAWSZE, gdy trzeba zamienić fragment tekstu w pliku (jedna reguła albo kilka naraz), wyciąć zakres linii między dwoma wzorcami, wstawić/usunąć linie warunkowo, albo zmienić wiele plików naraz jednym poleceniem. Nie służy do przetwarzania kolumn/agregacji liczbowej (to `awk`) ani do samego SZUKANIA bez zmiany (to `grep`); do prostszej składni pojedynczej podmiany bez adresowania linii lepszy bywa `sd` (`/danaco/programy/kod/narzedzia/sd`, skill `narzedzia`) — ten skill tłumaczy różnicę.
+description: Podmiana i przekształcanie tekstu strumieniowo — s///, adresowanie linii numerem/wzorcem/zakresem, praca w miejscu (-i), usuwanie/wstawianie linii. Użyj tego skilla ZAWSZE, gdy trzeba zamienić fragment tekstu w pliku (jedna reguła albo kilka naraz), wyciąć zakres linii między dwoma wzorcami, wstawić/usunąć linie warunkowo, albo zmienić wiele plików naraz jednym poleceniem. Nie służy do przetwarzania kolumn/agregacji liczbowej (to `awk`) ani do samego SZUKANIA bez zmiany (to `grep`); do prostszej składni pojedynczej podmiany bez adresowania linii lepszy bywa `sd` (`/danaco-nexus/danaco-programs/kod/narzedzia/sd`, skill `narzedzia`) — ten skill tłumaczy różnicę.
 ---
 
 # sed — podmiana i przekształcanie tekstu strumieniowo
@@ -29,7 +29,7 @@ liniach/plikach), w odróżnieniu od edycji pojedynczego, konkretnego miejsca (d
 - Samo szukanie, bez modyfikacji — `grep` (osobny skill); `sed -n '/wzorzec/p'` DZIAŁA jak
   `grep`, ale po co, skoro `grep` jest do tego zrobiony i szybszy.
 - Pojedyncza, prosta podmiana bez adresowania linii, zwłaszcza gdy wzorzec ma dużo znaków
-  specjalnych do escapowania — `sd` (`/danaco/programy/kod/narzedzia/sd`, skill `narzedzia`) ma prostszą
+  specjalnych do escapowania — `sd` (`/danaco-nexus/danaco-programs/kod/narzedzia/sd`, skill `narzedzia`) ma prostszą
   składnię (`sd wzorzec zamiana plik`, bez ograniczników `/`). Test wydajności na tym samym
   pliku (9,6 MB): `sed` **40 ms**, `sd` **135 ms** — `sed` był szybszy w tym pomiarze mimo że
   `sd` bywa reklamowany jako szybszy odpowiednik; różnica realna leży w WYGODZIE składni, nie w
@@ -121,7 +121,7 @@ znacznikami czasu) bez znajomości numerów linii z góry.
 ### Przepis 5 — inny ogranicznik niż `/` przy wzorcach ze ścieżkami
 
 ```bash
-sed 's#/usr/bin#/danaco/programy#' plik.txt
+sed 's#/usr/bin#/danaco-nexus/danaco-programs#' plik.txt
 ```
 Uniknięcie `s/\/usr\/bin/\/danaco\/programy/` (czytelne, ale męczące) — `#` (albo dowolny inny
 znak niewystępujący we wzorcu) jako ogranicznik zamiast `/`. Przydatne przy mapowaniu starych

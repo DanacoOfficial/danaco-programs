@@ -64,14 +64,14 @@ użyj `rdfpipe`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `sparqlquery` |
-| Ścieżka | `/danaco/programy/bin/sparqlquery` |
-| Środowisko | `/danaco/programy/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/sparqlquery` |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
 | Pozostałe polecenia rdflib | `rdfpipe`, `rdf2dot`, `rdfs2dot`, `rdfgraphisomorphism` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | zapytanie ASK na jednej trójce ze standardowego wejścia |
 
 Polecenie pochodzi z zależności środowiska głosu: działa, ale może zniknąć albo zmienić wersję przy przebudowie
-tego środowiska. Do własnych skryptów używaj `python-web`. `/danaco/programy` jest szafką tylko do odczytu; wyniki
+tego środowiska. Do własnych skryptów używaj `python-web`. `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu; wyniki
 zapisuj w katalogu projektu lub w `$TMPDIR`.
 
 ## Zasady uruchamiania

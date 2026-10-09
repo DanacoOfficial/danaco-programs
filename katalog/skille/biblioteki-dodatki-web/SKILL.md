@@ -8,7 +8,7 @@ license: Cztery niezależne projekty open source wywoływane przez własne skryp
 
 ## 0. Co to jest i kiedy po to sięgać
 
-Cztery jednoplikowe skrypty `.mjs` w `/danaco/programy/web/biblioteki-dodatki/program/`, każdy
+Cztery jednoplikowe skrypty `.mjs` w `/danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/`, każdy
 uruchamia **oficjalną bibliotekę JavaScript danego formatu** (lottie-web, Rive runtime, dotlottie-js,
 Tone.js, @excalidraw/utils) — trzy z nich w headless Chromium. Wynik jest więc taki, jaki zobaczy
 użytkownik w przeglądarce, a nie przybliżenie z reimplementacji.
@@ -29,7 +29,7 @@ tone-render --help        # utwor.mjs [-o wynik.wav] [-s sekundy] [--kanaly 2] [
 excalidraw-eksport --help # scena.excalidraw -o x.svg|x.png [--tlo '#ffffff'] [--ciemny] [--skala 2] [--margines 24]
 ```
 
-Nakładki: `/danaco/programy/bin/<nazwa>` → `node …/program/<nazwa>.mjs`. Wszystko na CPU, bez sieci,
+Nakładki: `/danaco-nexus/danaco-programs/bin/<nazwa>` → `node …/program/<nazwa>.mjs`. Wszystko na CPU, bez sieci,
 bez `xvfb-run`.
 
 **Programy z Chromium (`anim-klatki`, `tone-render`, `excalidraw-eksport`) wywołuj z `env -u DISPLAY`.**

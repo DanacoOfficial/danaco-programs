@@ -15,10 +15,10 @@ gdy obrabiasz i kontrolujesz wygenerowany utwór. Zadania i opcje ogólne opisuj
 
 ## Polecenie
 
-Pakiet leży w `/danaco/programy/modele/muzyka/minimax-music3-gguf`. Tekst piosenki jest obowiązkowy; podkład bez śpiewu uzyskasz z `--lyrics '[Instrumental]'`.
+Pakiet leży w `/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf`. Tekst piosenki jest obowiązkowy; podkład bez śpiewu uzyskasz z `--lyrics '[Instrumental]'`.
 
 ```bash
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 nohup nice -n 10 timeout 3600 audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M \
   --backend cpu --threads 12 \
   --text 'spokojny fortepian, wolne tempo' --lyrics '[Instrumental]' \

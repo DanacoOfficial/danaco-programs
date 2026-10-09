@@ -61,7 +61,7 @@ selektywnego zarządzania metadanymi w trakcie pracy nad materiałem.
 ## 3. Instalacja, zależności i warunki pracy
 
 `/usr/bin/mat2` to pakiet systemowy (Debian i Ubuntu, `mat2` 0.14.0-1ubuntu1): skrypt Pythona wywołujący
-`libmat2`, poza `/danaco/programy`. Test działania:
+`libmat2`, poza `/danaco-nexus/danaco-programs`. Test działania:
 
 ```bash
 mat2 --version
@@ -76,7 +76,7 @@ Warunki pracy:
 
 - Katalog roboczy zadania to jedyne miejsce zapisu. `mat2` tworzy plik `.cleaned.*` obok oryginału w tym
   samym katalogu, chyba że użyjesz `--inplace`.
-- `/danaco/programy`, `/usr` i `/etc` są tylko do odczytu; `mat2` niczego z nich nie potrzebuje poza samym
+- `/danaco-nexus/danaco-programs`, `/usr` i `/etc` są tylko do odczytu; `mat2` niczego z nich nie potrzebuje poza samym
   uruchomieniem binarium.
 - Sieć jest niepotrzebna. Limity `run_program` (600 s, 40 plików, 1,5 GB, 6000 znaków wyjścia z ostatniego
   wywołania) są dla tego narzędzia praktycznie nieosiągalne: nawet duże pliki wideo i PDF czyszczą się w

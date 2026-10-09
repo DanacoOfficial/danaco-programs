@@ -5,8 +5,8 @@
 wersja na przezroczystym tle do makiety strony.
 
 ```bash
-C=/danaco/programy/katalog/skille/comfyui/scripts/comfy.py
-R=/danaco/programy/katalog/skille/comfyui/references
+C=/danaco-nexus/danaco-programs/katalog/skille/comfyui/scripts/comfy.py
+R=/danaco-nexus/danaco-programs/katalog/skille/comfyui/references
 python3 $C start . --port 19070 --watki 8                       # gotowy po 14 s, RAM wolny 111 GB
 P="a minimalist birch wood dining chair, product photo, light grey seamless studio background, soft window light, high detail, natural wood grain"
 python3 $C uruchom $R/graf-z-image-turbo-gguf.json --ustaw "5.text=$P" --ustaw 7.width=384 --ustaw 7.height=384 --ustaw 10.filename_prefix=szkic --ziarna 7,8
@@ -27,4 +27,4 @@ z podmianą materiału albo maska + korekta barwy. Ziarna zapisane w nazwach pli
 ten sam graf + ziarno + rozmiar odtwarza obraz; to samo ziarno przy INNYM rozmiarze daje inny obraz
 (sprawdzone: ziarno 42 w 384 px vs 512 px – inne krzesło, RMSE 12,3%; szum latentny ma inny kształt) – wybrany szkic powiększa się przez skalowanie i img2img z niskim
 `denoise` (0,3–0,45), nie przez ponowne generowanie w większym rozmiarze.
-**Licencja:** Z-Image Turbo – Apache 2.0 (wg karty modelu; potwierdź przed użyciem komercyjnym).
+**Licencja:** Z-Image Turbo – Apache 2.0 (wg karty modelu).

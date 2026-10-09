@@ -40,12 +40,12 @@ natywnym programie (Word, Acrobat…).
 
 ### 3.1 Polecenie
 
-Nakładka **`/danaco/programy/bin/tika`** istnieje (stan 01.10.2026; w poprzedniej wersji skilla opisana
+Nakładka **`/danaco-nexus/danaco-programs/bin/tika`** istnieje (stan 01.10.2026; w poprzedniej wersji skilla opisana
 jako usunięta przy porządkach `bin/`):
 ```sh
-exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/serwery/tika/tika-app-4.0.0.jar "$@"
+exec /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java -jar /danaco-nexus/danaco-programs/serwery/tika/tika-app-4.0.0.jar "$@"
 ```
-`tika [opcje] [plik...]` i `java -jar /danaco/programy/serwery/tika/tika-app-4.0.0.jar …` są równoważne;
+`tika [opcje] [plik...]` i `java -jar /danaco-nexus/danaco-programs/serwery/tika/tika-app-4.0.0.jar …` są równoważne;
 przepisy niżej używają jednego albo drugiego.
 
 ### 3.2 Wersja
@@ -53,14 +53,14 @@ przepisy niżej używają jednego albo drugiego.
 ```
 java -jar tika-app-4.0.0.jar --version   →   Apache Tika 4.0.0
 ```
-Wymaga JDK — na tym serwerze `/danaco/programy/kod/java/jdk-21/bin/java` (albo `jdk-21`, oba działają; Tika 4.x
+Wymaga JDK — na tym serwerze `/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java` (albo `jdk-21`, oba działają; Tika 4.x
 wymaga Javy 11+).
 
 ### 3.3 Katalog
 
 Program leży pod **`serwery/tika`**:
 ```bash
-java -jar /danaco/programy/serwery/tika/tika-app-4.0.0.jar [opcje] [plik...]
+java -jar /danaco-nexus/danaco-programs/serwery/tika/tika-app-4.0.0.jar [opcje] [plik...]
 ```
 
 ### 3.4 Tryb pracy

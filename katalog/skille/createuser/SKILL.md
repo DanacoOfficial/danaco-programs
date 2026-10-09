@@ -56,7 +56,7 @@ Czego `createuser` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `createuser` |
-| ścieżka | `/danaco/programy/bin/createuser` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/createuser` |
 | wersja | PostgreSQL 18.6 |
 | dziedzina w rejestrze | dane |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -69,13 +69,13 @@ Gdzie działa:
 - na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
 Klastry projektów na serwerze działają na gnieździe w katalogu projektu, na przykład
-`/danaco/projekty/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
+`/danaco-nexus/danaco-projects/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
 
 ## 4. Składnia
 
 ```bash
 createuser [opcje] NAZWA_ROLI
-createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app
+createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --login -P sklep_app
 ```
 
 ### Opcje
@@ -201,8 +201,8 @@ sh $SKILL_DIR/scripts/klaster-probny.sh stop $PWD/k
 ### Przepis 8: konto w klastrze projektu z hasłem
 
 ```bash przepis-bez-uruchomienia
-# powód: -P wymaga terminala interaktywnego, a klaster projektu /danaco/projekty/sklep/pg jest przykładowy
-createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app
+# powód: -P wymaga terminala interaktywnego, a klaster projektu /danaco-nexus/danaco-projects/sklep/pg jest przykładowy
+createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --login -P sklep_app
 ```
 
 ## 7. Najczęstsze pułapki
@@ -303,25 +303,25 @@ Po uruchomieniu:
 Konto aplikacji w klastrze projektu:
 
 ```bash
-createuser -h /danaco/projekty/sklep/pg -p 55432 --login sklep_app
+createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --login sklep_app
 ```
 
 Konto z pytaniem o hasło (terminal interaktywny):
 
 ```bash
-createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app
+createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --login -P sklep_app
 ```
 
 Konto raportowe w roli grupowej:
 
 ```bash
-createuser -h /danaco/projekty/sklep/pg -p 55432 -g raporty --login raport_jan
+createuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -g raporty --login raport_jan
 ```
 
 Zmienne połączenia zamiast flag:
 
 ```bash
-export PGHOST=/danaco/projekty/sklep/pg PGPORT=55432 PGUSER=admin
+export PGHOST=/danaco-nexus/danaco-projects/sklep/pg PGPORT=55432 PGUSER=admin
 createuser --login sklep_app
 ```
 

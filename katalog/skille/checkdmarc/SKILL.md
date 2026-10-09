@@ -44,10 +44,10 @@ Wybierz inny program, gdy:
 
 ## Instalacja i ścieżki na serwerze
 
-- Polecenie: `checkdmarc` w `/danaco/programy/bin/checkdmarc` (pakiet Pythona zainstalowany globalnie, jest w PATH).
+- Polecenie: `checkdmarc` w `/danaco-nexus/danaco-programs/bin/checkdmarc` (pakiet Pythona zainstalowany globalnie, jest w PATH).
 - Wersja: `checkdmarc --version` zwraca `6.0.3`.
 - Program wymaga DNS i sieci. Nie potrzebuje modeli ani karty graficznej.
-- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco/programy` jest tylko
+- Wyniki zapisuj w katalogu projektu, a pliki tymczasowe w `$TMPDIR`. Katalog `/danaco-nexus/danaco-programs` jest tylko
   do odczytu.
 - Dostępność na innych serwerach: serwer MCP `danaco-programy`, narzędzie `uruchom`.
 

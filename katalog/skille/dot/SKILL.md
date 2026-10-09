@@ -44,7 +44,7 @@ repozytorium jako tekst, diff jest czytelny, obraz generuje się na żądanie za
 | `dot` (+ inne polecenia Graphviz) | `/usr/bin/dot` (pakiet systemowy, w PATH; bez nakładki) |
 | Wersja | Graphviz 14.1.2 (`dot -V`) |
 | Aktywna wtyczka układu | tylko `libgvplugin_dot_layout.so.8` (`dot -v` — sekcja 5b) |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json`, dział `grafika` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, dział `grafika` |
 
 Uwaga: rejestr wymienia `dot, neato, fdp, sfdp, circo, twopi` — ale EMPIRYCZNIE działa tylko `dot`
 (sekcja 5b). Praca bez okna, CPU, bez sieci i modeli.
@@ -52,8 +52,8 @@ Uwaga: rejestr wymienia `dot, neato, fdp, sfdp, circo, twopi` — ale EMPIRYCZNI
 ## 3. Pliki tymczasowe i cache
 
 - `dot` jest bezstanowy — czyta `.dot`, pisze obraz. Pliki źródłowe `.dot` i wyniki trzymaj w
-  **`$TMPDIR`** = `/danaco/cache/konta/admin/tmp` (próby) albo w katalogu projektu (źródło `.dot` w
-  repozytorium, obraz generowany na żądanie). NIGDY w `~` (0750) ani `/danaco/programy`.
+  **`$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp` (próby) albo w katalogu projektu (źródło `.dot` w
+  repozytorium, obraz generowany na żądanie). NIGDY w `~` (0750) ani `/danaco-nexus/danaco-programs`.
 - **Wzorzec „kod jako diagram":** trzymaj `.dot` w repo, obraz (`.svg`/`.png`) generuj w buildzie/na
   żądanie, nie commituj wygenerowanego obrazu (jak artefaktu). Diff `.dot` jest czytelny, obrazu nie.
 - Duże grafy renderowane do PNG w wysokim DPI potrafią zająć sporo — kieruj do `$TMPDIR`, sprzątaj.
@@ -74,7 +74,7 @@ Kluczowe atrybuty w samym DOT: `rankdir` (TB domyślnie / LR / RL / BT — kieru
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/dot/`.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/dot/`.
 
 ### Przepis 1 — podstawowy graf skierowany → SVG — ZWERYFIKOWANE
 ```bash
@@ -358,7 +358,7 @@ docelowej szerokości i sprawdź pismo; obejrzyj PNG w docelowym rozmiarze
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; `.dot` i wyniki tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; `.dot` i wyniki tam/w projekcie, nie w `~`.
 2. Graf hierarchiczny? → `dot`. Sieciowy/kołowy? → `d2`/`mmdc` (silniki neato-family tu NIE działają).
 3. Format: SVG (web, skalowalny), PNG `-Gdpi` (dokument), PDF (druk), JSON (współrzędne).
 4. Kierunek: `rankdir=LR` dla szerokich grafów zależności; `rank=same` do ręcznej kontroli warstw.

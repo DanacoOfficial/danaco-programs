@@ -56,8 +56,8 @@ niedopuszczalne.
 | Element | Wartość |
 |---|---|
 | polecenie | `mitmdump` |
-| ścieżka | `/danaco/programy/bin/mitmdump` |
-| środowisko | `/danaco/programy/kod/mitmproxy/srodowisko/bin/` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/mitmdump` |
+| środowisko | `/danaco-nexus/danaco-programs/kod/mitmproxy/srodowisko/bin/` |
 | wersja | `mitmdump --version` wypisuje `Mitmproxy: 12.2.3, Python: 3.13.15` |
 | dziedzina w rejestrze | bezpieczenstwo |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

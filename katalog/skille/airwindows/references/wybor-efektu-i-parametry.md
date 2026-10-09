@@ -8,7 +8,7 @@ temat: "Dobór efektu Airwindows do opisu brzmienia: mapa potrzeb, zmierzone war
 
 # Wybór efektu i parametry Airwindows
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy klient opisuje brzmienie słowami („ciepło”, „analogowo”, „klej”) i trzeba dobrać efekt, gdy efekt nic nie zmienia albo zmienia za dużo, albo gdy ustawiasz parametry poziomu. Liczby zmierzono 01.10.2026 na danaco-nexus na zdaniu syntezatora mowy (48 kHz), sinusie 1 kHz o poziomie −12 dBFS z `sox` oraz utworach z `/danaco/programy/zasoby/media/muzyka`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy klient opisuje brzmienie słowami („ciepło”, „analogowo”, „klej”) i trzeba dobrać efekt, gdy efekt nic nie zmienia albo zmienia za dużo, albo gdy ustawiasz parametry poziomu. Liczby zmierzono 01.10.2026 na danaco-nexus na zdaniu syntezatora mowy (48 kHz), sinusie 1 kHz o poziomie −12 dBFS z `sox` oraz utworach z `/danaco-nexus/danaco-programs/zasoby/media/muzyka`.
 
 ## Źródło listy efektów
 

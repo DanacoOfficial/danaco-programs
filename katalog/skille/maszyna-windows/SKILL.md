@@ -1,6 +1,6 @@
 ---
 name: maszyna-windows
-description: "Windows 11 strefy środowisk Danaco (dockurr/windows, QEMU/KVM; vCPU = wszystkie wątki serwera z niską wagą, pamięć do 32 GB z balonem) do budowy i testów aplikacji: każda sesja startuje z czystego obrazu wzorcowego w ok. 20 s i po końcu znika cała; dwie maszyny na jednym wzorcu, kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek). Program z /danaco/programy do przeróbki: przeslij-program (przeróbki programów tylko w maszynie). W Windows: .NET SDK 8 i 10 (konsola, WPF, WinForms, WinUI 3, MAUI-Windows), Node LTS, Python 3.13, Rust (GNU i target MSVC), Go, Flutter stable, git, WiX 5, NSIS, Visual Studio Build Tools 2022 (MSVC, Windows 11 SDK: signtool, makeappx) i Tauri CLI 2; konto danaco ma pełne uprawnienia administratora (UAC wyłączony). Przesłanie projektu do C:\\praca, PowerShell z kodem wyjścia, pobranie wyników (exe, msi, msix, logi testów), program z oknem na pulpicie, zrzuty ekranu, mysz i klawiatura. Użyj, gdy program trzeba zbudować albo sprawdzić na prawdziwym Windows: „zbuduj na Windows”, „przetestuj instalator”, „zrzut ekranu aplikacji na Windows”. Konta serwera: polecenie maszyna-windows / danaco-srodowisko windows; Nexus: narzędzie srodowisko. Nie stawiaj własnych maszyn Windows obok strefy."
+description: "Windows 11 strefy środowisk Danaco (dockurr/windows, QEMU/KVM; vCPU = wszystkie wątki serwera z niską wagą, pamięć do 32 GB z balonem) do budowy i testów aplikacji: każda sesja startuje z czystego obrazu wzorcowego w ok. 20 s i po końcu znika cała; dwie maszyny na jednym wzorcu, kolejka z priorytetami (produkcja Nexusa > admin > agent > danaco-server > przedsionek). Program z /danaco-nexus/danaco-programs do przeróbki: przeslij-program (przeróbki programów tylko w maszynie). W Windows: .NET SDK 8 i 10 (konsola, WPF, WinForms, WinUI 3, MAUI-Windows), Node LTS, Python 3.13, Rust (GNU i target MSVC), Go, Flutter stable, git, WiX 5, NSIS, Visual Studio Build Tools 2022 (MSVC, Windows 11 SDK: signtool, makeappx) i Tauri CLI 2; konto danaco ma pełne uprawnienia administratora (UAC wyłączony). Przesłanie projektu do C:\\praca, PowerShell z kodem wyjścia, pobranie wyników (exe, msi, msix, logi testów), program z oknem na pulpicie, zrzuty ekranu, mysz i klawiatura. Użyj, gdy program trzeba zbudować albo sprawdzić na prawdziwym Windows: „zbuduj na Windows”, „przetestuj instalator”, „zrzut ekranu aplikacji na Windows”. Konta serwera: polecenie maszyna-windows / danaco-srodowisko windows; Nexus: narzędzie srodowisko. Nie stawiaj własnych maszyn Windows obok strefy."
 strefa: windows
 system: "Windows 11"
 opis_maszyny: "Windows 11 z uprawnieniami administratora do budowy i testów aplikacji .NET (WPF, WinUI, MAUI), Flutter-Windows, Tauri, Electron, C/C++ (MSVC), Rust i Go oraz instalatorów MSI/NSIS/MSIX: PowerShell, pulpit, zrzuty ekranu, mysz i klawiatura."
@@ -25,7 +25,7 @@ warstwie różnicowej qcow2 nad tym samym wzorcem. Po `stop` warstwa i katalog w
 - Zasoby (zasada „priorytety, nie sztywny podział”): maszyna widzi 32 vCPU i do 32 GB RAM. Przy ciszy na
   serwerze bierze pełną moc (pomiar: 28,9 rdzenia); przy obciążeniu produkcji oddaje procesor (pomiar:
   0,3 rdzenia), a balon virtio oddaje pamięć hostowi, gdy zajętość pamięci serwera przekracza 60%.
-- **Przeróbki programów z `/danaco/programy` wyłącznie w maszynie:** `maszyna-windows przeslij-program
+- **Przeróbki programów z `/danaco-nexus/danaco-programs` wyłącznie w maszynie:** `maszyna-windows przeslij-program
   kod/<program>` kopiuje program do `C:\praca\programy\<nazwa>` (bez plików z danymi logowania i bez
   dowiązań); katalog programów zostaje tylko do odczytu.
 - **Nie stawiaj** drugiej maszyny Windows ani emulatora obok strefy (własny `docker run dockurr/windows`,
@@ -50,7 +50,7 @@ warstwie różnicowej qcow2 nad tym samym wzorcem. Po `stop` warstwa i katalog w
 | `maszyna-windows stop` | koniec sesji: maszyna i wszystkie jej dane znikają |
 | `maszyna-windows stan` | strefa, sesja, kolejka, wzorzec, wolne miejsce |
 | `maszyna-windows przeslij <katalog> [--zastap]` | katalog (bez dowiązań) do `C:\praca`; `--zastap` = kopia lustrzana |
-| `maszyna-windows przeslij-program <kod/program albo polecenie>` | program z `/danaco/programy` do `C:\praca\programy\<nazwa>` (tam go przerabiasz) |
+| `maszyna-windows przeslij-program <kod/program albo polecenie>` | program z `/danaco-nexus/danaco-programs` do `C:\praca\programy\<nazwa>` (tam go przerabiasz) |
 | `maszyna-windows ssh '<PowerShell>' [--czas S] [--pulpit]` | polecenie w `C:\praca`, wyjście na żywo, kod wyjścia programu; `--pulpit` = program z oknem w sesji pulpitu |
 | `maszyna-windows pobierz <ścieżka>... --do <katalog>` | wyniki z `C:\praca` (gwiazdka w nazwie dozwolona) |
 | `maszyna-windows ekran plik.png` | zrzut ekranu 1280×800 |
@@ -72,7 +72,7 @@ maszyn: skill `maszyny-wirtualne`; programy we wzorcu i limity: wykaz maszyny (`
 ## 3. Co jest w Windows (wzorzec z 03.10.2026)
 
 Pełny, aktualny wykaz z wersjami i brakami: wykaz maszyny (`maszyna` ze strefą `windows`; źródło
-`/danaco/uslugi/srodowiska/WZORZEC-NARZEDZIA.md`). Najważniejsze:
+`/danaco-nexus/danaco-services/vm-broker/WZORZEC-NARZEDZIA.md`). Najważniejsze:
 
 | Narzędzie | Wersja / uwagi |
 |---|---|
@@ -94,7 +94,7 @@ Pełny, aktualny wykaz z wersjami i brakami: wykaz maszyny (`maszyna` ze strefą
 (`EnableLUA=0`), `LocalAccountTokenFilterPolicy=1` — polecenia z `ssh` mają pełny token (High Mandatory
 Level): instalacja programów, zapis w `C:\Windows`, usługi, rejestr HKLM. Wszystko znika po `stop`;
 uprawnienia nie sięgają serwera. Procedura odtworzenia wzorca:
-`/danaco/programy/kod/maszyna-windows/README-budowa.md`.
+`/danaco-nexus/danaco-programs/kod/maszyna-windows/README-budowa.md`.
 
 ## 4. Przepisy
 

@@ -1,3 +1,3 @@
 #!/bin/sh
 # python-bpy: Python 3.13 z bpy 5.2.1 (Blender jako modul) i MaterialX 1.39.5 - sceny i render Cycles w skrypcie bez okna.
-exec /danaco/programy/3d/bpy/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/3d/bpy/srodowisko/bin/python "$@"

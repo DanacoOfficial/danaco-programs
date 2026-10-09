@@ -58,7 +58,7 @@ testowy na `127.0.0.1` ze zmienną `NO_PROXY=127.0.0.1` (skrypt `scripts/serwer-
 - Pobrane pliki i zrzuty odpowiedzi zapisuj w `$TMPDIR` (`-o "$TMPDIR/…"`) albo kieruj do potoku (`| jq`); nigdy do
   katalogu domowego (prawa 0750).
 - Opcja `-O` zapisuje plik pod nazwą z URL w bieżącym katalogu, więc uruchamiaj ją z `$TMPDIR` lub katalogu projektu,
-  nie z `~` ani `/danaco/programy`.
+  nie z `~` ani `/danaco-nexus/danaco-programs`.
 - Po pobraniu sprawdź plik: `file`, rozmiar niezerowy, `magick identify` lub `mediainfo` zależnie od typu. Dotyczy to
   zwłaszcza adresów od użytkownika, a nie z zaufanego źródła.
 

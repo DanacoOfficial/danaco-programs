@@ -48,9 +48,9 @@ DB: https://vuln.go.dev
 DB updated: 2026-09-24 20:07:49 +0000 UTC
 ```
 
-Polecenie `govulncheck` (ścieżka `/danaco/programy/bezpieczenstwo/govulncheck`) jest w `PATH`
-przez `/danaco/programy/bin`. Kompilator Go używany do budowy grafu wywołań to
-`/danaco/programy/kod/go/go/bin/go` (musi być też w `PATH`, bo `govulncheck` w trybie źródłowym
+Polecenie `govulncheck` (ścieżka `/danaco-nexus/danaco-programs/bezpieczenstwo/govulncheck`) jest w `PATH`
+przez `/danaco-nexus/danaco-programs/bin`. Kompilator Go używany do budowy grafu wywołań to
+`/danaco-nexus/danaco-programs/kod/go/go/bin/go` (musi być też w `PATH`, bo `govulncheck` w trybie źródłowym
 wewnętrznie woła `go build`/`go list`).
 
 ### 2.2. Sieć — WYMAGANA (inaczej niż gitleaks)
@@ -262,7 +262,7 @@ odpadać na 3); inny — błąd narzędzia (sieć, moduł się nie buduje).
 3. **Biblioteka standardowa (`stdlib@go1.26`)** — naprawia się wersją Go, nie `go get`.
    **Ustalenie z 01.10.2026:** po podniesieniu `x/text` do najnowszej wersji zostało 30
    niewywoływanych podatności `stdlib@go1.26` z poprawkami w `go1.26.1`…`go1.26.6` — bo Go na
-   serwerze (`/danaco/programy/kod/go`) to **go1.26.0**. Każdy program budowany tym kompilatorem
+   serwerze (`/danaco-nexus/danaco-programs/kod/go`) to **go1.26.0**. Każdy program budowany tym kompilatorem
    dziedziczy te podatności. Skan i budowa z łatanym toolchainem:
    ```bash
    GOTOOLCHAIN=go1.26.6 go version          # pobiera toolchain do $GOMODCACHE (~5 s), go1.26.6
@@ -271,7 +271,7 @@ odpadać na 3); inny — błąd narzędzia (sieć, moduł się nie buduje).
    Na stałe w projekcie: dyrektywa `toolchain go1.26.6` w `go.mod` (przy `GOTOOLCHAIN=auto`, które
    jest domyślne na serwerze, `go` sam pobierze tę wersję). Przed użyciem w budowie wydania wczytaj
    zmienne (`. /etc/profile.d/51-danaco-cache.sh`) — `GOMODCACHE`, `GOCACHE` wskazują
-   `/danaco/cache`.
+   `/danaco-nexus/danaco-cache`.
 4. **Artefakt binarny od podwykonawcy** — `govulncheck -mode binary app` (sprawdzone: to samo
    `GO-2021-0113`, kod 3, bez numerów linii) — wynik do zgłoszenia dostawcy z wersją „Fixed in”.
 

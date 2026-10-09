@@ -9,7 +9,7 @@ i naprawić test (nie stronę).
 
 **Polecenia (sprawdzone 01.10.2026).**
 ```bash
-S=/danaco/programy/katalog/skille/playwright
+S=/danaco-nexus/danaco-programs/katalog/skille/playwright
 W=$TMPDIR/pw02 && mkdir -p $W && cp -a $S/examples/02-flaky-diagnoza/. $W/
 $S/scripts/przygotuj-projekt.sh $W --bez-szablonu
 cd $W

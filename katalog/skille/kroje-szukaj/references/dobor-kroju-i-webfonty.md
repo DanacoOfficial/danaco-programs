@@ -53,12 +53,12 @@ w przeglądarce, a w PDF albo w aplikacji pokaże kwadraty.
 
 ## 3. WOFF2 z podzbiorem polskim
 
-Polecenie `/danaco/programy/bin/pyftsubset` (od 29.09.2026 środowisko `kod/narzedzia/fonttools`, fontTools 4.66
+Polecenie `/danaco-nexus/danaco-programs/bin/pyftsubset` (od 29.09.2026 środowisko `kod/narzedzia/fonttools`, fontTools 4.66
 z biblioteką `brotli`) zapisuje WOFF2 wprost, bez `uvx` i bez sieci. Skrypt `scripts/podzbior-polski-woff2.sh`
 wykonuje całość razem z plikiem CSS. Ręcznie:
 
 ```bash
-F=/danaco/programy/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
 pyftsubset "$F" --unicodes="U+0000-00FF,U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C,U+2010-2027,U+2030-203A,U+20AC,U+2122" --layout-features='*' --flavor=woff2 --output-file=inter-pl.woff2
 ```
 
@@ -110,7 +110,7 @@ projektu. W projektach npm użyj `@fontsource-variable/<rodzina>` z magazynu pnp
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| WOFF2 się nie tworzy, brak `brotli` | użyto środowiska `dane` zamiast narzędzia | `pyftsubset` z `/danaco/programy/bin` |
+| WOFF2 się nie tworzy, brak `brotli` | użyto środowiska `dane` zamiast narzędzia | `pyftsubset` z `/danaco-nexus/danaco-programs/bin` |
 | brak ą ę ł na stronie | podzbiór `latin` bez `latin-ext` | własny podzbiór z sekcji 3 |
 | ogonki z innego kroju | brak glifów w pliku, podstawiony krój zastępczy | wybierz krój z `polskie_znaki = tak` |
 | zbyt duży plik | cały krój zamiast podzbioru | podzbiór i zawężenie osi |

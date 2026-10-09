@@ -35,8 +35,8 @@ serwer bazy byłby przesadą.
 
 | Element | Ścieżka |
 |---|---|
-| `sqlite3` | `/danaco/programy/bin/sqlite3` (3.53.4, w PATH, bez nakładki) |
-| Rejestr | `/danaco/programy/katalog/rejestr/dane.json`, dział `dane` |
+| `sqlite3` | `/danaco-nexus/danaco-programs/bin/sqlite3` (3.53.4, w PATH, bez nakładki) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, dział `dane` |
 | Alternatywy | `duckdb` (CSV/Parquet), `usql`/`dbmate` (uniwersalny klient/migracje), PostgreSQL (serwer) |
 
 Praca bez okna, CPU, bez sieci. Baza to zwykły plik — przenośna między maszynami tej samej architektury.
@@ -44,8 +44,8 @@ Praca bez okna, CPU, bez sieci. Baza to zwykły plik — przenośna między masz
 ## 3. Pliki tymczasowe, cache i pliki towarzyszące
 
 - Bazy `.db` i wyniki (eksporty CSV/JSON, zrzuty `.dump`) trzymaj w **`$TMPDIR`** =
-  `/danaco/cache/konta/admin/tmp` (próby) albo w katalogu projektu; NIGDY w `~` (0750) ani
-  `/danaco/programy`.
+  `/danaco-nexus/danaco-cache/konta/admin/tmp` (próby) albo w katalogu projektu; NIGDY w `~` (0750) ani
+  `/danaco-nexus/danaco-programs`.
 - **`:memory:`** jako nazwa bazy = baza w pamięci (znika po zakończeniu) — do jednorazowych obliczeń/
   testów bez pliku (`sqlite3 :memory: "SELECT 1+1"`).
 - **Pliki towarzyszące WAL:** w trybie WAL (`PRAGMA journal_mode=WAL`) obok `baza.db` powstają
@@ -71,7 +71,7 @@ SQL — np. `.import`), `-init PLIK` (wczytaj skrypt startowy), `-batch`/`-inter
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/sq/`.
+Przed pracą: `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/sq/`.
 
 ### Przepis 1 — zapytanie i formaty wyniku — ZWERYFIKOWANE
 ```bash
@@ -294,7 +294,7 @@ obsługują SQLite tym samym interfejsem co inne bazy, gdy chcesz uniwersalnego 
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/admin/tmp`; bazy i eksporty tam/w projekcie, nie w `~`.
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`; bazy i eksporty tam/w projekcie, nie w `~`.
 2. Tylko odczyt → `-readonly` (bezpieczeństwo, brak blokady innego procesu).
 3. Format wyniku pod odbiorcę: `-json`+`jq` (skrypt), `-csv` (arkusz), `-markdown`/`-box` (raport).
 4. Import CSV: kolumny CSV = kolumny tabeli (pozycyjnie); `--skip 1` na nagłówek (przepis 3).

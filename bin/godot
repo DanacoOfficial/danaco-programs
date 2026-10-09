@@ -1,9 +1,9 @@
 #!/bin/sh
 # Nakladka godot 4.7.2 (2026-10-01): szablony eksportu leza w katalogu programu
-# (/danaco/programy/kod/godot/program/4.7.2/export_templates/4.7.2.stable, 2 GB, linux/windows/macos/web/android).
+# (/danaco-nexus/danaco-programs/kod/godot/program/4.7.2/export_templates/4.7.2.stable, 2 GB, linux/windows/macos/web/android).
 # Godot szuka ich w $XDG_DATA_HOME/godot/export_templates/<wersja> - nakladka zaklada tam dowiazanie,
-# jesli go nie ma (dane konta: ~/.local -> /danaco/cache/konta/<konto>/local).
-P=/danaco/programy/kod/godot/program/4.7.2
+# jesli go nie ma (dane konta: ~/.local -> /danaco-nexus/danaco-cache/konta/<konto>/local).
+P=/danaco-nexus/danaco-programs/kod/godot/program/4.7.2
 D="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates"
 if [ ! -e "$D/4.7.2.stable" ]; then
   mkdir -p "$D" 2>/dev/null && ln -s "$P/export_templates/4.7.2.stable" "$D/4.7.2.stable" 2>/dev/null

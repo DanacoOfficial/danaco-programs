@@ -1,14 +1,14 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # OpenRewrite (rewrite-maven-plugin 6.46.1): automatyczne refaktoryzacje i migracje Javy (Java 8->21, Spring Boot, JUnit 5, analiza statyczna).
 # Uzycie w katalogu projektu Maven: openrewrite run|dryRun|discover -Drewrite.activeRecipes=Recepta[,Recepta]
 # Recepty z rewrite-static-analysis, rewrite-migrate-java 3.42.1, rewrite-spring 6.37.1 sa w repozytorium wzorcowym (maven.repo.local.tail).
-export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 # Pamiec POM OpenRewrite (RocksDB) poza zamknietym domem ~/.rewrite-cache (weryfikacja katalogu 2026-10-01).
 C="${REWRITE_POM_CACHE:-$DANACO_KONTO/rewrite-cache}"
 G="${1:-dryRun}"; [ $# -gt 0 ] && shift
-exec mvn -B -Dmaven.repo.local.tail=/danaco/programy/kod/openrewrite/srodowisko/m2 \
+exec mvn -B -Dmaven.repo.local.tail=/danaco-nexus/danaco-programs/kod/openrewrite/srodowisko/m2 \
   org.openrewrite.maven:rewrite-maven-plugin:6.46.1:"$G" \
   -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-static-analysis:RELEASE,org.openrewrite.recipe:rewrite-migrate-java:3.42.1,org.openrewrite.recipe:rewrite-spring:6.37.1 \
   -Drewrite.pomCacheDirectory="$C" "$@"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zgodnosc krawedzi dwoch obrazow (korelacja map gradientu po normalizacji jasnosci).
 Uzycie: PY zgodnosc-krawedzi.py a.png b.png  -> 0..1 (1 = krawedzie w tych samych miejscach).
-PY = /danaco/programy/obraz/transparent-background/srodowisko/bin/python (numpy, Pillow).
+PY = /danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/python (numpy, Pillow).
 Sprawdzone 02.10.2026: klatki przesuniete o kilka px 0,084; po align_image_stack 0,66-0,72."""
 import sys, numpy as np
 from PIL import Image

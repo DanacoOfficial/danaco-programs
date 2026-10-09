@@ -17,4 +17,4 @@ zyje || danaco-searxng start >/dev/null 2>&1 || { echo "nie udalo sie uruchomic 
 RES=$(curl -s --get "http://127.0.0.1:$PORT/search" --data-urlencode "q=$Q" --data-urlencode "format=json" --data-urlencode "language=$JEZYK")
 [ -n "$RES" ] || { echo "brak odpowiedzi z SearXNG" >&2; exit 1; }
 if [ "$JSON" = "1" ]; then printf '%s\n' "$RES"; exit 0; fi
-printf '%s' "$RES" | /danaco/programy/web/searxng/srodowisko/bin/python /danaco/programy/web/searxng/formatuj_wyniki.py "$N" "$Q"
+printf '%s' "$RES" | /danaco-nexus/danaco-programs/web/searxng/srodowisko/bin/python /danaco-nexus/danaco-programs/web/searxng/formatuj_wyniki.py "$N" "$Q"

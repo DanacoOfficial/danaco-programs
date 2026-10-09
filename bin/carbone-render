@@ -1,4 +1,4 @@
 #!/bin/sh
 # Carbone 3.8: raport z szablonu DOCX/ODT/XLSX/PPTX i danych JSON do PDF/DOCX/ODT (LibreOffice).
 export PATH=/usr/lib/libreoffice/program:/usr/bin:$PATH
-exec /danaco/programy/kod/node/bin/node /danaco/programy/dokumenty/carbone/program/carbone-render.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/dokumenty/carbone/program/carbone-render.mjs "$@"

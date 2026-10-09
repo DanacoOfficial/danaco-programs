@@ -60,14 +60,14 @@ obraz danych z instancjami, użyj `rdf2dot`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `rdfs2dot` |
-| Ścieżka | `/danaco/programy/bin/rdfs2dot` |
-| Środowisko | `/danaco/programy/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/rdfs2dot` |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
 | Rysowanie | `dot` (Graphviz) w PATH |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | schemat z JSON-LD ze standardowego wejścia |
 
 Polecenie pochodzi z zależności środowiska głosu: działa, ale może zniknąć albo zmienić wersję przy przebudowie
-tego środowiska. `/danaco/programy` jest szafką tylko do odczytu; wyniki zapisuj w katalogu projektu lub w
+tego środowiska. `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu; wyniki zapisuj w katalogu projektu lub w
 `$TMPDIR`.
 
 ## Zasady uruchamiania

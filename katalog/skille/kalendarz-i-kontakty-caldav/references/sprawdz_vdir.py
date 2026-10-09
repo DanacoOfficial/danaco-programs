@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Kontrola poprawności plików .ics/.vcf (pojedyncze pliki albo katalogi vdir) przed importem
 lub synchronizacją. Uruchamiaj systemowym /usr/bin/python3 z bibliotekami khal:
-  PYTHONPATH=/danaco/programy/poczta/kalendarze-cli/program/usr/lib/python3/dist-packages \
+  PYTHONPATH=/danaco-nexus/danaco-programs/poczta/kalendarze-cli/program/usr/lib/python3/dist-packages \
     /usr/bin/python3 sprawdz_vdir.py KATALOG_LUB_PLIK [...]
 BŁĄD = plik zostanie odrzucony albo zepsuje synchronizację; uwaga = ryzyko błędnego wyświetlenia.
 Kod wyjścia 1, gdy są BŁĘDY."""

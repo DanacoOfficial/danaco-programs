@@ -92,7 +92,7 @@ Gotowe reguły bez pisania zapytań to zadanie `joern-scan`; szeroki skan SAST t
 ## 7. Zapisy plików
 
 Pliki wynikowe (`cpg.bin`, `workspace/`, wyniki skryptów) zapisuj w katalogu projektu albo w
-`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do
+`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do
 odczytu.
 
 ---

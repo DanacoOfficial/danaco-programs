@@ -14,13 +14,13 @@ operatora. Dotyczy wersji 5.2.1; wiele nazw z samouczków do wersji 4.x w niej n
 
 ## Polecenia z paczki Blendera
 
-- `blender` (`/danaco/programy/3d/blender/program/blender`) to program właściwy.
+- `blender` (`/danaco-nexus/danaco-programs/3d/blender/program/blender`) to program właściwy.
 - `blender-launcher` dopisuje własny katalog `lib/` i nowsze TBB; potrzebny tylko przy konflikcie
   bibliotek. Ma osobny skill.
 - `blender-thumbnailer plik.blend mini.png` zapisuje miniaturę (około 128 px) zapisaną w pliku,
   bez renderu.
 - `blender-system-info.sh` zbiera dane do zgłoszenia błędu; ma osobny skill.
-- Python Blendera: `/danaco/programy/3d/blender/program/5.2/python/bin/python3.13`. To własny
+- Python Blendera: `/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13`. To własny
   interpreter z własnymi pakietami; dane z innych bibliotek przekazuj plikiem, nie importem.
 
 Na serwerze współdzielonym uruchamiaj `blender` przez `$SKILL_DIR/scripts/b8.sh`.

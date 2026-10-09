@@ -1,4 +1,4 @@
-#!/danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python
+#!/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python
 """Porównanie krojów-kandydatów liczbami (HarfBuzz + fontTools), zanim ktoś je obejrzy.
 Użycie: porownaj_kroje.py KRÓJ [KRÓJ ...] [--tekst "Zażółć gęślą jaźń"] [--wariant wght=700]
 Kolumny: glifów PL z cmap / składanych przez HarfBuzz z kotwic / składanych bez pozycji akcentu / brak (.notdef), szerokość tekstu w em

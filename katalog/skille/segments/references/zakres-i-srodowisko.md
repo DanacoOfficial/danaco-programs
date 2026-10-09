@@ -47,7 +47,7 @@ Tekst można przekazać jako argument (`segments tokenize 'abc'`) albo przez sta
 ## 4. Pochodzenie polecenia
 
 Polecenie przyszło jako zależność innego środowiska: skrypt pakietu `segments`, zależność `phonemizer` w środowisku
-`/danaco/programy/dzwiek/glos` (Kokoro). Nie jest osobno instalowanym programem katalogu. Należy do środowiska
+`/danaco-nexus/danaco-programs/dzwiek/glos` (Kokoro). Nie jest osobno instalowanym programem katalogu. Należy do środowiska
 głosu, więc nie instaluj w nim pakietów i nie przebudowuj go z powodu `segments`.
 
 ## 5. Trwałość

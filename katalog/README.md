@@ -1,6 +1,6 @@
 # Katalog programów serwera
 
-Jedno źródło prawdy o programach w `/danaco/programy`: każde polecenie z PATH ma tu wpis.
+Jedno źródło prawdy o programach w `/danaco-nexus/danaco-programs`: każde polecenie z PATH ma tu wpis.
 Czyta go serwer MCP `danaco-programy` (narzędzia `szukaj`, `opis`, `dzialy`, `lista`); z rejestru powstaje
 też indeks na dysku — nie trafia do żadnego `CLAUDE.md` ani kontekstu sesji.
 
@@ -16,8 +16,8 @@ wpis.py                zapis do rejestru pod blokadą, ze schematem i atomowo (p
 skille/<nazwa>/        pełne instrukcje programu (SKILL.md) - wpis wskazuje je polem "skill"
         |  zbuduj_indeks.py
         v
-katalog/INDEKS.md           pełny indeks z opisami (dowiązanie /danaco/programy/INDEKS.md)
-katalog/sciezki.sh          PATH programów: /danaco/uzytkownik/claude-code/bin i /danaco/programy/bin (+ wyjątek python)
+katalog/INDEKS.md           pełny indeks z opisami (dowiązanie /danaco-nexus/danaco-programs/INDEKS.md)
+katalog/sciezki.sh          PATH programów: /danaco-nexus/danaco-services/claude-code/bin i /danaco-nexus/danaco-programs/bin (+ wyjątek python)
 ```
 
 ## Działy
@@ -28,7 +28,7 @@ Według funkcji programu, nie miejsca instalacji. Piętnaście działów, bez dz
 
 ## Zakres
 
-Każde polecenie wykonywalne z `/danaco/programy/bin` i z katalogów `DANACO_PROGRAMY_PATH` (`sciezki.sh`).
+Każde polecenie wykonywalne z `/danaco-nexus/danaco-programs/bin` i z katalogów `DANACO_PROGRAMY_PATH` (`sciezki.sh`).
 Wyjątek: interpretery w środowiskach Pythona (`srodowisko/bin/python3.13` itp.) — jedno środowisko to jeden
 wpis `python-<nazwa>` z listą ważnych pakietów. Wpisy programów systemowych (`/usr/bin`) są dozwolone,
 gdy polecenie jest w PATH.
@@ -40,7 +40,7 @@ Pola według `schemat-rejestru.json`. Najważniejsze:
 - `kiedy_uzywac` — 2–4 sytuacje językiem zadań użytkownika („usuń tło ze zdjęcia”, „lektor po polsku”);
 - `wywolanie` — jeden działający przykład; `proba` — szybki test (do 10 s), tylko do odczytu;
 - `status` — `dziala` albo `nie-dziala`, wynik próby z dnia `zweryfikowano`;
-- `sciezka` — `/danaco/programy/bin/<polecenie>` (dowiązanie albo nakładka; od 03.10.2026 jedyny katalog programów w PATH);
+- `sciezka` — `/danaco-nexus/danaco-programs/bin/<polecenie>` (dowiązanie albo nakładka; od 03.10.2026 jedyny katalog programów w PATH);
 - `krotki_opis` — jedno zdanie (15–120 znaków, zwykle do 100): co program robi; bez nazwy i wersji na początku;
 - `opis_szczegolowy` — 300–8000 znaków w wierszach: Do czego, Kiedy używać, Kiedy nie używać, Wywołanie (przykład),
   Test działania (z datą i wynikiem), Pułapki (lista), Powiązane programy, Aliasy, Pełna instrukcja (skill);
@@ -51,14 +51,14 @@ Pola `krotki_opis` i `opis_szczegolowy` czytają ludzie i narzędzie `opis` serw
 
 ## Dodanie programu
 
-1. Program do `/danaco/programy/<obszar>/<nazwa>/` — nie do projektu, `/usr/local` ani katalogu domowego.
-2. Polecenie w `/danaco/programy/bin` (pierwszy katalog ścieżki każdej sesji): dowiązanie do programu,
+1. Program do `/danaco-nexus/danaco-programs/<obszar>/<nazwa>/` — nie do projektu, `/usr/local` ani katalogu domowego.
+2. Polecenie w `/danaco-nexus/danaco-programs/bin` (pierwszy katalog ścieżki każdej sesji): dowiązanie do programu,
    a nakładka, gdy program potrzebuje zmiennych — modele z dysku bez sieci (`bin/docling`, `bin/whisperx`)
    albo własne biblioteki (`postgresql-18/nakladka.sh`). Katalogów `srodowiska/*/bin` nie dopisuje się
    do ścieżki: każdy ma własne `python` i `pip`.
 3. Wpis w `rejestr/<dział>.json` według `schemat-rejestru.json`; `sciezka` wskazuje polecenie z punktu 2,
    `skill` — katalog w `skille/`, jeśli jest.
-4. `flock /danaco/programy/katalog/.blokada-rejestru python3 /danaco/programy/katalog/zbuduj_indeks.py` —
+4. `flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py` —
    sprawdza wszystkie wpisy według `schemat-rejestru.json` (wymagane pola, typy, długości, nieznane pola, istnienie
    skilla, powtórzenia, `aliasy.json`) i kończy się kodem 1 przy błędach (indeks i tak powstaje).
    Każdy zapis do `rejestr/*.json`, `aliasy.json`, `skille/indeks.json` i schematu: pod tą samą blokadą i atomowo
@@ -69,7 +69,7 @@ Pola `krotki_opis` i `opis_szczegolowy` czytają ludzie i narzędzie `opis` serw
 ## Pochodzenie
 
 411 wpisów odzyskano 2026-09-22 z rejestru wycofanego tego dnia
-(`/danaco/kosz/cofniecie-2026-09-22/danaco/programy/.kontekst/rejestr`). 2026-09-29 rejestr uporządkowano:
+(`/danaco-nexus/danaco-trash/cofniecie-2026-09-22/danaco/programy/.kontekst/rejestr`). 2026-09-29 rejestr uporządkowano:
 44 pliki (`dodatki-*`, `srodowisko-*`, `jezyk-*`, `uzupelnienie.json` itd.) scalono w pliki działów,
 pole `kategoria` zastąpiło pole `dzial`, dopisano brakujące polecenia i usunięto wpisy bez polecenia w PATH.
 
@@ -82,7 +82,7 @@ Pełny wzór paczki skilla (nagłówek z `danaco-id`, stopka licencyjna, objęto
 
 ## Repozytorium
 
-`/danaco/programy` jest repozytorium git `DanacoGroup/danaco-programs` (prywatne). Śledzone są tylko
+`/danaco-nexus/danaco-programs` jest repozytorium git `DanacoGroup/danaco-programs` (prywatne). Śledzone są tylko
 `katalog/`, `bin/` i `README.md` szafki; programy, modele i pliki generowane są poza gitem (`.gitignore`).
 Zmiany katalogu idą przez gałąź i PR do `main`; po scaleniu wersję z `main` wdraża admin
-(`sudo git -C /danaco/programy pull`, potem `zbuduj_indeks.py`).
+(`sudo git -C /danaco-nexus/danaco-programs pull`, potem `zbuduj_indeks.py`).

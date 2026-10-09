@@ -6,7 +6,7 @@ license: "Skrypty własne (Python, napisane na serwerze). Usługi: Colormind (pu
 
 # klienci-zewnetrznych-api-obrazu — colormind i europeana
 
-Paczka zawiera dwa lekkie klienty Pythona (`/danaco/programy/bin/colormind`, `/danaco/programy/bin/europeana`).
+Paczka zawiera dwa lekkie klienty Pythona (`/danaco-nexus/danaco-programs/bin/colormind`, `/danaco-nexus/danaco-programs/bin/europeana`).
 Płatni klienci API obrazu (claid, firefly, magnific, openai-obraz, replicate i inni) zostali usunięci z
 serwera decyzją właściciela 02.10.2026 — generowanie, powiększanie i usuwanie tła robi się lokalnie
 (tabela niżej).
@@ -186,7 +186,7 @@ API przechodzą do użytkownika w czytelnej, ustrukturyzowanej formie.
 ### 5.1 Paleta z koloru marki → kontrola kontrastu → wybór ról
 
 ```bash
-colormind '#6d5ce8' --json | python3 /danaco/programy/katalog/skille/klienci-zewnetrznych-api-obrazu/references/kontrast_palety.py
+colormind '#6d5ce8' --json | python3 /danaco-nexus/danaco-programs/katalog/skille/klienci-zewnetrznych-api-obrazu/references/kontrast_palety.py
 ```
 Wynik dla palety `#675de1 #2f6ea0 #4c4466 #555771 #181519` (skrypt dokłada biel i czerń):
 `#181519 na #ffffff: 18.10 AAA`, `#4c4466 na #ffffff: 9.03 AAA`, `#2f6ea0 na #ffffff: 5.44 AA tekst`,

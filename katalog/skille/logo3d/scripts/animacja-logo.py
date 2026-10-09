@@ -1,16 +1,13 @@
-# animacja-logo.py – animacja sceny zapisanej przez `logo3d --blend` (Blender, tryb wsadowy).
-# Uruchamiaj przez scripts/animuj.sh (ustawia limity, wątki, kodowanie wideo). Bezpośrednio:
-#   blender -b scena.blend -t 8 -P animacja-logo.py -- --typ blysk --klatki 72 --fps 24 \
-#       --probki 24 --rozdzielczosc 960x540 --wyjscie KATALOG/klatka_
+# skill: logo3d
+# danaco-id: danaco-id-0021
+# program: logo3d
+# plik: scripts/animacja-logo.py
 #
-# Typy (obiekty z logo3d: "logo", "kamera", softboxy "klucz", "kontra", "gora", "wypelnienie"):
-#   blysk     – pas światła przesuwa się po logo (klasyczny „logo sting”); logo stoi, ruch odblasku
-#               na fazach. Pętla: NIE (start i koniec różne) – do intro/outro, 2–3 s.
-#   kolysanie – logo obraca się ±KAT° wokół osi pionowej sinusoidalnie; zapętla się bez szwu.
-#   wjazd     – logo obraca się z 75° do 0° z wyhamowaniem (ease-out „back”, lekkie przestrzelenie),
-#               kamera lekko dojeżdża; ostatnie 30% klatek – logo stoi (czas na odczytanie).
-#   obrot     – pełny obrót 360° (liniowo, pętla). Uwaga: widać tył (lustrzane litery) – raczej
-#               dla sygnetów symetrycznych.
+# Animacja sceny zapisanej przez `logo3d --blend`; uruchamiana przez scripts/animuj.sh.
+# Bezpośrednio: blender -b scena.blend -t 8 -P animacja-logo.py -- --typ blysk --klatki 72 \
+#   --fps 24 --probki 24 --rozdzielczosc 960x540 --wyjscie KATALOG/klatka_
+# Typy: blysk (pas światła na podłodze), kolysanie (sinus wokół osi pionowej), wjazd (obrót
+# z wyhamowaniem i dojazd kamery), obrot (360 stopni). Obiekty sceny: logo, kamera, klucz, kontra, blenda.
 import argparse
 import math
 import sys
@@ -39,7 +36,7 @@ sc.render.resolution_x, sc.render.resolution_y = w, h
 sc.render.resolution_percentage = 100
 sc.cycles.samples = arg.probki
 sc.cycles.use_denoising = True
-# stały wzór szumu między klatkami = mniej „mrówek” po odszumieniu
+# Stałe ziarno szumu między klatkami zmniejsza migotanie po odszumieniu.
 sc.cycles.seed = 0
 sc.cycles.use_animated_seed = False
 sc.render.use_motion_blur = arg.rozmycie_ruchu
@@ -57,7 +54,7 @@ def klucz(obj, sciezka, klatka, wartosc, indeks=-1):
 
 
 def ustaw_interpolacje(obj, interp, easing=None):
-    """Blender 5.x: akcje warstwowe – krzywe szukamy w kanałach slotów (fallback na .fcurves)."""
+    # Blender 5.x trzyma krzywe w kanałach slotów akcji warstwowej; .fcurves jest zapasowe.
     ad = obj.animation_data
     if not ad or not ad.action:
         return
@@ -79,13 +76,11 @@ def ustaw_interpolacje(obj, interp, easing=None):
 
 rz = logo.rotation_euler.z
 if arg.typ == "blysk":
-    # osobny wąski softbox „pas” przed logo, oświetla tylko logo (light linking jak w logo3d),
-    # przejeżdża od lewej do prawej – odblask wędruje po czołach i fazach
     k = bpy.data.objects.get("klucz")
     R = max(logo.dimensions)
     ld = bpy.data.lights.new("pas", "AREA")
     ld.shape = "RECTANGLE"
-    ld.size, ld.size_y = 0.04 * R, 2.0 * R
+    ld.size, ld.size_y = 0.06 * R, 2.5 * R
     ld.energy = (k.data.energy if k else 1000.0) * 0.6
     ld.color = (1.0, 0.96, 0.9)
     pas = bpy.data.objects.new("pas", ld)
@@ -94,18 +89,15 @@ if arg.typ == "blysk":
     kol = bpy.data.collections.get("tylko_logo")
     if kol:
         pas.light_linking.receiver_collection = kol
-    # Pionowe czoło metalu odbija to, co leży PRZED nim na podłodze (stąd blenda w logo3d), więc pas
-    # leży na podłodze między logo a kamerą, świeci w górę i jedzie w poprzek – w odbiciu to pionowa
-    # smuga światła przesuwająca się po literach.
+    # Pionowe czoło metalu odbija to, co leży przed nim na podłodze, więc pas leży na podłodze
+    # między logo a kamerą, świeci w górę i jedzie w poprzek.
     cel = logo.matrix_world.translation.copy()
-    ld.size, ld.size_y = 0.06 * R, 2.5 * R
     pas.rotation_euler = (math.radians(180), 0, 0)
     for f, x in ((1, cel.x - 1.0 * R), (N, cel.x + 1.0 * R)):
         pas.location = (x, cel.y - 1.6 * R, 0.02 * R)
         pas.keyframe_insert("location", frame=f)
     ustaw_interpolacje(pas, "SINE", "EASE_IN_OUT")
-    # blenda (stałe jasne odbicie na czołach) przygaszona w trakcie przejazdu, pełna na końcu –
-    # inaczej zagłusza wędrującą smugę
+    # Stała blenda zagłuszyłaby wędrującą smugę, więc w trakcie przejazdu jest przygaszona.
     bl = bpy.data.objects.get("blenda")
     if bl and bl.active_material:
         em = next((n for n in bl.active_material.node_tree.nodes if n.type == "EMISSION"), None)
@@ -115,7 +107,6 @@ if arg.typ == "blysk":
             for f, v in ((1, 0.2), (int(N * 0.65), 0.2), (N, 1.0)):
                 sila.default_value = pelna * v
                 sila.keyframe_insert("default_value", frame=f)
-    # klucz przyciemniony na starcie, rozjaśnia się – „wyłanianie” logo
     if k:
         e = k.data.energy
         k.data.energy = e * 0.15
@@ -147,3 +138,6 @@ elif arg.typ == "obrot":
 
 bpy.ops.render.render(animation=True)
 print(f"animacja-logo: {N} klatek → {arg.wyjscie}*.png")
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `logo3d` · danaco-id-0021 · plik `scripts/animacja-logo.py`

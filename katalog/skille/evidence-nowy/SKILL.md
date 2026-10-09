@@ -16,7 +16,7 @@ metadata:
 ## 1. Do czego służy i kiedy go użyć
 
 `evidence-nowy` zakłada nowy projekt raportu Evidence 40.1.8 z szablonu serwera
-(`/danaco/programy/kod/evidence/program/szablon`). Raport to pliki Markdown z blokami SQL i komponentami; budowa daje
+(`/danaco-nexus/danaco-programs/kod/evidence/program/szablon`). Raport to pliki Markdown z blokami SQL i komponentami; budowa daje
 statyczną stronę (HTML, JavaScript, dane w Parquet), którą wystarczy wystawić na dowolnym serwerze plików. Odbiorca nie
 potrzebuje konta ani serwera aplikacji.
 
@@ -46,10 +46,10 @@ kolumn: używaj agregatów zamiast surowych rekordów.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/evidence-nowy KATALOG` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/evidence-nowy KATALOG` |
 | wersja Evidence | 40.1.8 (core-components 5.4.2) |
-| szablon | `/danaco/programy/kod/evidence/program/szablon`, z przykładowym źródłem CSV `faktury` |
-| test działania | `test -d /danaco/programy/kod/evidence/program/szablon` |
+| szablon | `/danaco-nexus/danaco-programs/kod/evidence/program/szablon`, z przykładowym źródłem CSV `faktury` |
+| test działania | `test -d /danaco-nexus/danaco-programs/kod/evidence/program/szablon` |
 | czas założenia projektu | 4,5–5,6 s (kopiowanie szablonu i `npm ci`) |
 | rozmiar projektu | około 708 MB, 942 pakiety w `node_modules` |
 | czas budowy | `npm run sources` 1,2 s; `npm run build` 21–26 s |
@@ -109,7 +109,7 @@ Po `evidence-nowy raport` powstaje katalog z następującymi elementami (nazwy p
 ## 4. Naprawa katalogu HOME dla DuckDB (2 października 2026)
 
 Przed naprawą `npm run sources` i `build` kończyły się `EACCES: permission denied, mkdir
-'/danaco/uzytkownik/<konto>/.duckdb/extensions/…'` oraz `Extension Autoloading Error … parquet`. Żadna tabela nie
+'/danaco-nexus/danaco-user/<konto>/.duckdb/extensions/…'` oraz `Extension Autoloading Error … parquet`. Żadna tabela nie
 trafiała do raportu: każda strona pokazywała `Catalog Error: Table with name … does not exist!`, mimo że `npm run build`
 kończył się kodem 0. Przyczyną był zamknięty katalog domowy, do którego DuckDB-WASM zapisywał rozszerzenia.
 
@@ -225,7 +225,7 @@ sprawdza skrypty i formatowanie.
 **Przepis 1. Szablon serwera jest dostępny**
 
 ```bash przepis
-test -d /danaco/programy/kod/evidence/program/szablon && echo szablon-jest
+test -d /danaco-nexus/danaco-programs/kod/evidence/program/szablon && echo szablon-jest
 # oczekiwane: szablon-jest
 ```
 

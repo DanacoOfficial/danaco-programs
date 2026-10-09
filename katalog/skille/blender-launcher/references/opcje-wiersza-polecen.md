@@ -16,7 +16,7 @@ przekazuje wszystkie opcje do `blender` bez zmian, więc tabela obowiązuje dla 
 
 `blender-launcher` ustawia środowisko procesu: dopisuje katalog `lib` z paczki Blendera do
 `LD_LIBRARY_PATH` i, jeśli systemowa biblioteka TBB jest nowsza od dostarczonej, ładuje ją.
-Następnie uruchamia program Blendera (`/danaco/programy/3d/blender/program/blender`) z
+Następnie uruchamia program Blendera (`/danaco-nexus/danaco-programs/3d/blender/program/blender`) z
 argumentami, które dostał. Z tego wynikają trzy zasady:
 
 - nie istnieją opcje „launchera”; każda opcja z tej strony jest opcją `blender`,

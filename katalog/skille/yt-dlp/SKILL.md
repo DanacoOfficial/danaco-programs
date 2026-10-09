@@ -57,16 +57,16 @@ Sięgaj po yt-dlp, gdy:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/yt-dlp`, w PATH po `. /danaco/programy/katalog/sciezki.sh` |
-| Plik programu | dowiązanie do `/danaco/programy/wideo/yt-dlp/program/yt-dlp`, binarki PyInstaller typu onefile (40 446 224 B, właściciel root) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/yt-dlp`, w PATH po `. /danaco-nexus/danaco-programs/katalog/sciezki.sh` |
+| Plik programu | dowiązanie do `/danaco-nexus/danaco-programs/wideo/yt-dlp/program/yt-dlp`, binarki PyInstaller typu onefile (40 446 224 B, właściciel root) |
 | Wersja | `stable@2026.08.19 from yt-dlp/yt-dlp (linux_exe)` |
 | Wbudowane | Python 3.14.7, OpenSSL 3.5.7, curl_cffi 0.16.0, mutagen 1.48.1, requests 2.34.2, websockets 17.0.1, brotli, Cryptodome, secretstorage, sqlite3, yt_dlp_ejs 0.8.0 |
 | Obsługa żądań | urllib, requests, websockets, curl_cffi (podszywanie się pod przeglądarkę: `--list-impersonate-targets` pokazuje m.in. Chrome i Safari) |
 | Środowisko JS | deno 2.9.7, jedyne włączone domyślnie; node i bun można włączyć przez `--no-js-runtimes --js-runtimes node` |
-| ffmpeg domyślny | 9.0.2 z PATH: `/danaco/programy/bin/ffmpeg` → ffmpeg 9 (od 02.10.2026; sprawdzone: `[debug] exe versions: ffmpeg n9.0.2-…`) |
-| ffmpeg jawnie | 9.0.2 w `/danaco/programy/wideo/ffmpeg-9/program/bin` (w `bin` także jako `ffmpeg9` i `ffprobe9`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`: status „dziala”, zweryfikowano 2026-09-29 |
-| Opis katalogu | `/danaco/programy/wideo/yt-dlp/README.md` |
+| ffmpeg domyślny | 9.0.2 z PATH: `/danaco-nexus/danaco-programs/bin/ffmpeg` → ffmpeg 9 (od 02.10.2026; sprawdzone: `[debug] exe versions: ffmpeg n9.0.2-…`) |
+| ffmpeg jawnie | 9.0.2 w `/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin` (w `bin` także jako `ffmpeg9` i `ffprobe9`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`: status „dziala”, zweryfikowano 2026-09-29 |
+| Opis katalogu | `/danaco-nexus/danaco-programs/wideo/yt-dlp/README.md` |
 
 Wszystkie wartości z tabeli wypisuje nagłówek diagnostyczny:
 `yt-dlp -v --simulate URL 2>&1 | grep '^\[debug\]'`.
@@ -118,7 +118,7 @@ rozwinął się do pełnej ścieżki.
    Według strace zapisuje około 85 MB (85 660 382 B) w 0,54 s (`hyperfine`: 541,6 ms ± 13,9 ms dla
    `--version`). Katalog znika przy normalnym zakończeniu, ale zostaje po `kill -9`. Sesja
    ze starym `TMPDIR` rozpakowuje program do `~/tmp`. Dlatego przed pracą ustaw
-   `export TMPDIR=/danaco/cache/konta/$USER/tmp`. Osierocone katalogi znajdziesz przez
+   `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`. Osierocone katalogi znajdziesz przez
    `find "$TMPDIR" -maxdepth 1 -name '_MEI*' -mmin +120 -print`, a po dwóch dniach usuwa je
    `systemd-tmpfiles`.
 2. **Pliki pośrednie pobierania.** Pliki `.part`, fragmenty HLS/DASH i osobne strumienie przed
@@ -126,9 +126,9 @@ rozwinął się do pełnej ścieżki.
    `-P "temp:$TMPDIR/yt-dlp-czesci"` trafiają do `$TMPDIR`, a do `-P home:` przenoszony jest tylko
    gotowy plik. Sprawdzone przez strace: `…/czesci/4171566.webm.part`, wynik w `…/dom/4171566.webm`.
    Uwaga: `-P` nie działa, gdy `-o` jest ścieżką bezwzględną.
-3. **Pamięć podręczna** leży w `$XDG_CACHE_HOME/yt-dlp`, czyli `/danaco/cache/konta/admin/xdg/yt-dlp`.
+3. **Pamięć podręczna** leży w `$XDG_CACHE_HOME/yt-dlp`, czyli `/danaco-nexus/danaco-cache/konta/admin/xdg/yt-dlp`.
    Powstaje dopiero wtedy, gdy ekstraktor coś w niej zapisuje, np. identyfikatory klientów albo sygnatury.
-   `--rm-cache-dir` wypisuje „Removing cache dir /danaco/cache/konta/admin/xdg/yt-dlp ..”.
+   `--rm-cache-dir` wypisuje „Removing cache dir /danaco-nexus/danaco-cache/konta/admin/xdg/yt-dlp ..”.
    `--no-cache-dir` wyłącza pamięć podręczną, a `--cache-dir DIR` ją przenosi.
 4. **Wyniki** zapisuj w katalogu projektu (np. `materialy/zrodla/`), nigdy w `~`.
 5. **Ciasteczka i hasła** trzymaj w `~/.sekrety/` (katalog 0700), plik z prawami 0600, poza
@@ -289,7 +289,7 @@ Czasy pochodzą z łącza serwera.
 cd /sciezka/projektu
 cat > yt-dlp.conf <<'EOF'
 # yt-dlp.conf: wczytywany automatycznie z bieżącego katalogu (Home config)
---ffmpeg-location /danaco/programy/wideo/ffmpeg-9/program/bin
+--ffmpeg-location /danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin
 --restrict-filenames
 -P "home:materialy/zrodla"
 -P "temp:$TMPDIR/yt-dlp-czesci"
@@ -396,7 +396,7 @@ ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -of compac
 
 Wynik: `pcm_s16le`, 16000 Hz, 1 kanał, 33,012 s, 1 056 462 B w 1,19 s. Taki plik przyjmuje `whisperx`
 bez dodatkowej konwersji. Polecenie ze skilla `whisperx`:
-`HF_HOME=/danaco/programy/modele/muzyka/hf whisperx asr.wav --model medium --language pl --compute_type int8 --device cpu --output_dir wynik --model_cache_only True`.
+`HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf whisperx asr.wav --model medium --language pl --compute_type int8 --device cpu --output_dir wynik --model_cache_only True`.
 Najpierw sprawdź napisy serwisu (przepis 9), bo mogą oszczędzić transkrypcję.
 
 ### 9. Napisy: lista, SRT, osadzenie
@@ -418,7 +418,7 @@ ffprobe -v error -show_entries stream=index,codec_type,codec_name:stream_tags=la
 ### 10. Tylko fragment nagrania
 
 ```bash
-F9=/danaco/programy/wideo/ffmpeg-9/program/bin
+F9=/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin
 yt-dlp -f 0 --download-sections '*0:05-0:10' --force-keyframes-at-cuts --ffmpeg-location $F9 -o 'frag.%(ext)s' "$U"
 ffprobe -v error -show_entries format=duration -of csv=p=0 frag.webm
 ```
@@ -436,7 +436,7 @@ Test lokalny: manifesty z ffmpeg udostępnione przez `python3 -m http.server 876
 ```bash
 yt-dlp -F http://127.0.0.1:8765/dash/manifest.mpd        # 0: mp4 1280x720 video only, 1: m4a audio only
 yt-dlp -N 4 -f 'bv*+ba/b' --merge-output-format mp4 -o 'dash.%(ext)s' http://127.0.0.1:8765/dash/manifest.mpd
-yt-dlp --ffmpeg-location /danaco/programy/wideo/ffmpeg-9/program/bin -o 'hls9.%(ext)s' http://127.0.0.1:8765/hls/index.m3u8
+yt-dlp --ffmpeg-location /danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin -o 'hls9.%(ext)s' http://127.0.0.1:8765/hls/index.m3u8
 file hls9.mp4
 ```
 
@@ -587,7 +587,7 @@ yt-dlp -f 2 --downloader aria2c --downloader-args 'aria2c:-x4 -s4 -k1M' -o 'a2.%
 | `Sign in to confirm you’re not a bot` | YouTube blokuje anonimowe zapytania z serwera | `--cookies ~/.sekrety/…txt` (przepis 16) |
 | `The web client only works when logged-in` | Vimeo wymaga logowania | ciasteczka albo `--netrc-cmd`; przykład z rejestru bez nich nie działa |
 | `Unsupported API client "ios" requested` | złe `--extractor-args` | dla Vimeo tylko `android` albo `web` |
-| `ERROR: ffmpeg exited with code -11` | `--download-sections` z ffmpeg 7 (awaria przy nazwie hosta) | `--ffmpeg-location /danaco/programy/wideo/ffmpeg-9/program/bin` |
+| `ERROR: ffmpeg exited with code -11` | `--download-sections` z ffmpeg 7 (awaria przy nazwie hosta) | `--ffmpeg-location /danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin` |
 | `ERROR: Expecting value: line 1 column 1 (char 0)` po HLS, plik to MPEG-TS | `ffprobe` 7 kończy się awarią na MPEG-TS | ffmpeg 9 w konfiguracji projektu |
 | `ERROR: Postprocessing: Conversion failed!`, pusty `.mp4` | remux kodeków, których MP4 nie przyjmuje (theora/vorbis) | `--recode-video mp4` albo `-t mkv`; usuń plik 0 B |
 | niemy plik po `-f 'A+B'` | oba formaty mają obraz, więc B jest odrzucany | `bv*+ba/b`, sprawdź `-F` |
@@ -596,9 +596,9 @@ yt-dlp -f 2 --downloader aria2c --downloader-args 'aria2c:-x4 -s4 -k1M' -o 'a2.%
 | `has already been recorded in the archive` | wpis w `--download-archive` | usuń linię `ekstraktor id` z archiwum |
 | `There are no video thumbnails to download` | serwis nie ma miniatury | ostrzeżenie informacyjne |
 | `-P` bez efektu | `-o` z bezwzględną ścieżką | ścieżka w `-P home:`, a w `-o` sama nazwa |
-| `exe versions: ffmpeg 7.0.2` albo `8.0.1` mimo `yt-dlp.conf` w projekcie | `-P home:` w wierszu poleceń, start z innego katalogu albo PATH bez `/danaco/programy/bin` na początku | uruchamiaj z katalogu projektu bez `-P home:` albo dodaj `--config-locations /ścieżka/yt-dlp.conf` |
+| `exe versions: ffmpeg 7.0.2` albo `8.0.1` mimo `yt-dlp.conf` w projekcie | `-P home:` w wierszu poleceń, start z innego katalogu albo PATH bez `/danaco-nexus/danaco-programs/bin` na początku | uruchamiaj z katalogu projektu bez `-P home:` albo dodaj `--config-locations /ścieżka/yt-dlp.conf` |
 | opcje, których nie podano | `yt-dlp.conf` w bieżącym katalogu | `-v` pokazuje `Home config`; `--ignore-config` |
-| katalogi `_MEI*` w `~/tmp` | sesja ze starym `TMPDIR` | `export TMPDIR=/danaco/cache/konta/$USER/tmp` |
+| katalogi `_MEI*` w `~/tmp` | sesja ze starym `TMPDIR` | `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp` |
 | kod 101 | `--max-downloads` albo `--break-on-existing` | to nie błąd; skrypty powinny traktować 101 jako sukces |
 | kod 2 | nieznana opcja | `yt-dlp --help \| grep -- '--nazwa'` |
 | `Failed to resolve '…' ([Errno -2] Name or service not known)` | błędna domena albo DNS | `curl -sI URL`; zmiennych proxy na serwerze nie ma |
@@ -607,7 +607,7 @@ yt-dlp -f 2 --downloader aria2c --downloader-args 'aria2c:-x4 -s4 -k1M' -o 'a2.%
 ## Checklista
 
 - [ ] Wiadomo, że jest prawo do materiału (własny kanał, zgoda klienta, licencja w `info.json`).
-- [ ] `TMPDIR=/danaco/cache/konta/$USER/tmp` jest ustawione, a w katalogu projektu leży `yt-dlp.conf`
+- [ ] `TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp` jest ustawione, a w katalogu projektu leży `yt-dlp.conf`
   z ffmpeg 9, `-P temp:` i archiwum.
 - [ ] Przed pobraniem sprawdzono `--print` i `-F`: czas, kodeki, czy format ma dźwięk.
 - [ ] Selektor `-f` i `-S` wybiera to, czego potrzeba. Kontener docelowy to recode albo mkv, jeśli

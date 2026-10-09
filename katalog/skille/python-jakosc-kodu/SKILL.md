@@ -57,16 +57,16 @@ deptry --version
 # deptry 0.25.1
 ```
 
-Oba to nakładki w `/danaco/programy/bin/`, każde z **własnym dedykowanym środowiskiem Python 3.13**:
+Oba to nakładki w `/danaco-nexus/danaco-programs/bin/`, każde z **własnym dedykowanym środowiskiem Python 3.13**:
 ```sh
-# /danaco/programy/bin/pyrefly
-exec /danaco/programy/kod/pyrefly/srodowisko/bin/pyrefly "$@"
-# /danaco/programy/bin/deptry
-exec /danaco/programy/kod/deptry/srodowisko/bin/deptry "$@"
+# /danaco-nexus/danaco-programs/bin/pyrefly
+exec /danaco-nexus/danaco-programs/kod/pyrefly/srodowisko/bin/pyrefly "$@"
+# /danaco-nexus/danaco-programs/bin/deptry
+exec /danaco-nexus/danaco-programs/kod/deptry/srodowisko/bin/deptry "$@"
 ```
 **Ważna konsekwencja dla `deptry`, potwierdzona testem**: `deptry` klasyfikuje import jako
 brakujący/tranzytywny/prawidłowy na podstawie tego, **co jest faktycznie zainstalowane w środowisku
-Python, którym `deptry` jest uruchamiane** (`/danaco/programy/kod/deptry/srodowisko/`), **nie**
+Python, którym `deptry` jest uruchamiane** (`/danaco-nexus/danaco-programs/kod/deptry/srodowisko/`), **nie**
 środowiska projektu klienta. Jeśli projekt klienta ma **własne** wirtualne środowisko z innym zestawem
 zainstalowanych pakietów, uruchom `deptry` **tym** środowiskiem (np.
 `/sciezka/do/projektu/.venv/bin/python -m deptry .`, jeśli `deptry` jest tam zainstalowane) — w
@@ -80,7 +80,7 @@ rozwiązywania importów.
 Dokładny tekst z `_zrodla/srodowisko-pracy-agenta.txt` (sekcja „Środowisko pracy"):
 
 > - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
->   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+>   zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 >   modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 >   `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 >   odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera
@@ -254,7 +254,7 @@ tą samą, już zapisaną konfiguracją.
 ```bash
 pyrefly dump-config glowny.py
 ```
-Wynik: `Using interpreter: /danaco/programy/kod/python/srodowiska/narzedzia/bin/python3`, lista
+Wynik: `Using interpreter: /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3`, lista
 `Covered files`, `Site package path queried from interpreter: [...]` — pierwszy krok diagnozy, gdy
 `pyrefly` „nie widzi" pakietu zainstalowanego przez klienta w innym środowisku niż to domyślnie
 wykryte.
@@ -402,7 +402,7 @@ przenieść istniejącą konfigurację mypy/pyright.
   zestawem zainstalowanych zależności, wyniki `DEP001`/`DEP003` będą mylące. Zawsze uruchamiaj
   `deptry` **z tego samego środowiska Python**, w którym normalnie uruchamia się/instaluje projekt
   klienta (jeśli klient ma własne `.venv` z zainstalowanym `deptry`, użyj tamtego, nie
-  `/danaco/programy/bin/deptry`).
+  `/danaco-nexus/danaco-programs/bin/deptry`).
 - **Wydajność — potwierdzone empirycznie na małym projekcie, ekstrapolacja jakościowa na duży**: obie
   kontrole na 1–2-plikowych projektach testowych zajęły ułamki sekund (`pyrefly check`: 70–100 ms
   łącznie ze startem procesu; `deptry .`: rząd sekundy, głównie narzut startu interpretera i

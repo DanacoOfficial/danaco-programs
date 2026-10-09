@@ -43,7 +43,7 @@ Przykład 03: naiwny podział rat złamany już w 1. próbie, kontrprzykład po 
 niezmienniki (suma, długość, posortowanie), idempotencja (`norm(norm(x)) == norm(x)`), porównanie
 z prostą implementacją wzorcową, „nie rzuca wyjątku dla żadnego wejścia”. Przy porażce fast-check
 podaje `seed` – wpisz go do `{ seed }`, żeby odtworzyć. Globalnie: `fast-check` 4.10.2 w
-`/danaco/programy/kod/node/lib/node_modules`, w projekcie `pnpm add -D fast-check`.
+`/danaco-nexus/danaco-programs/kod/node/lib/node_modules`, w projekcie `pnpm add -D fast-check`.
 
 ## 4. Migawki – z dyscypliną
 

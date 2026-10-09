@@ -46,7 +46,7 @@ Wybierz `tee`, gdy ten sam strumień ma trafić jednocześnie do pliku i dalej.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `tee`, plik `/danaco/programy/bin/tee` |
+| Polecenie | `tee`, plik `/danaco-nexus/danaco-programs/bin/tee` |
 | Implementacja | uutils coreutils 0.10 |
 | Dział | dane |
 | Wywołanie | `npm run build 2>&1 \| tee -a logi/build.log` |
@@ -55,7 +55,7 @@ Wybierz `tee`, gdy ten sam strumień ma trafić jednocześnie do pliku i dalej.
 | Serwer | tylko danaco-nexus |
 
 Logi zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -283,7 +283,7 @@ npm run build 2>&1 | tee -a logi/build.log
 4. Kod wyjścia skryptu odpowiada kodowi polecenia (`pipefail` albo `PIPESTATUS`).
 5. Liczba wierszy w pliku i w strumieniu dalej jest równa, gdy potok nie był ucinany.
 6. Log nie zawiera sekretów; leży w katalogu projektu lub w `$TMPDIR`.
-7. Nic nie zapisano w `~` ani w `/danaco/programy`.
+7. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 10. Scenariusze zleceń
 

@@ -9,8 +9,8 @@ description: "Kompilator Kotlin 2.4 na JVM bez Gradle: samodzielny JAR z bibliot
 
 `kotlinc` (Kotlin 2.4.20, kompilator K2, działa na JDK 21) kompiluje pliki `.kt` do bajtkodu JVM
 i wykonuje skrypty `.kts`. Polecenie `kotlin` (sekcja 9) uruchamia skrypty `.main.kts`, wyrażenia
-i gotowe klasy. Oba są nakładkami w `/danaco/programy/bin`, które ustawiają `JAVA_HOME` na
-`/danaco/programy/kod/java/jdk-21`.
+i gotowe klasy. Oba są nakładkami w `/danaco-nexus/danaco-programs/bin`, które ustawiają `JAVA_HOME` na
+`/danaco-nexus/danaco-programs/kod/java/jdk-21`.
 
 | Zadanie | Narzędzie | Dlaczego |
 |---|---|---|
@@ -89,13 +89,13 @@ Decyzje po drodze:
 
 ## 4. Przepis: classpath, biblioteki dołączone do kompilatora, wersja JVM
 
-Biblioteki leżą w `/danaco/programy/kod/kotlin/program/kotlinc/lib` (sprawdzone 01.10.2026):
+Biblioteki leżą w `/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib` (sprawdzone 01.10.2026):
 `kotlin-stdlib.jar`, `kotlin-reflect.jar`, `kotlin-test.jar` (+ warianty `-junit`, `-junit5`,
 `-testng`), `kotlinx-coroutines-core-jvm.jar`, wtyczka kompilatora `kotlinx-serialization`.
 Nie szukaj ich `find /` — ścieżka jest stała.
 
 ```bash
-L=/danaco/programy/kod/kotlin/program/kotlinc/lib
+L=/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib
 kotlinc Main.kt -d klasy/                          # same klasy: klasy/app/MainKt.class, Pozycja.class
 java -cp klasy:$L/kotlin-stdlib.jar app.MainKt dane.csv
 kotlinc Main.kt -cp biblioteka.jar -d klasy/       # kompilacja z cudzą biblioteką (Java albo Kotlin)
@@ -155,7 +155,7 @@ kotlin raport.main.kts dane.csv        # suma: 42
 ```
 
 Zmierzone 01.10.2026: pierwsze uruchomienie 2,1 s, kolejne 0,8 s (skompilowany skrypt trafia do
-`~/.cache/main.kts.compiled.cache`, `.cache` jest dowiązaniem do `/danaco/cache/konta/<konto>/xdg`; w piaskownicy Nexusa `~` to katalog
+`~/.cache/main.kts.compiled.cache`, `.cache` jest dowiązaniem do `/danaco-nexus/danaco-cache/konta/<konto>/xdg`; w piaskownicy Nexusa `~` to katalog
 zadania, więc pamięć skryptów nie przetrwa zadania);
 `kotlinc -script raport.main.kts dane.csv` — 1,1 s.
 
@@ -206,7 +206,7 @@ zgłoszeń poza świadomie wyłączonymi, `ktlint` czysty po `--format`.
 
 ## 9. Polecenie `kotlin`
 
-`kotlin` (`/danaco/programy/bin/kotlin`) uruchamia kod Kotlin 2.4.20 na JDK 21: wyrażenie (`-e`),
+`kotlin` (`/danaco-nexus/danaco-programs/bin/kotlin`) uruchamia kod Kotlin 2.4.20 na JDK 21: wyrażenie (`-e`),
 skrypt `.kts`/`.main.kts`, JAR albo klasę z `main`.
 
 | Wywołanie | Wynik w próbie |

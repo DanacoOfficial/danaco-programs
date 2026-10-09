@@ -27,7 +27,7 @@ bezpieczne w tym środowisku.
 ## 1. Czym jest polecenie spacy
 
 Polecenie `spacy` (wersja 3.8.16) to interfejs wiersza poleceń biblioteki spaCy do treningu, oceny, pakowania i
-walidacji potoków NLP. Pochodzi ze środowiska głosu (`/danaco/programy/dzwiek/glos/srodowisko`, Kokoro) i ma
+walidacji potoków NLP. Pochodzi ze środowiska głosu (`/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko`, Kokoro) i ma
 zainstalowany tylko angielski model `en_core_web_sm` (3.8.0). Polski model `pl_core_news_lg` jest w środowisku
 `python-nlp-pl`.
 
@@ -54,7 +54,7 @@ zainstalowany tylko angielski model `en_core_web_sm` (3.8.0). Polski model `pl_c
 
 | Wywołanie | Wynik |
 |---|---|
-| `spacy info` | spaCy 3.8.16, potok `en_core_web_sm` (3.8.0), lokalizacja w `/danaco/programy/dzwiek/glos/srodowisko` |
+| `spacy info` | spaCy 3.8.16, potok `en_core_web_sm` (3.8.0), lokalizacja w `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` |
 | `spacy init config config.cfg --lang pl --pipeline ner` | plik konfiguracji treningu dla języka polskiego i komponentu NER |
 | `spacy train config.cfg --paths.train train.spacy --paths.dev dev.spacy -o model` | trening modelu z danych `.spacy` do katalogu `model` |
 

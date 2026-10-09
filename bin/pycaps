@@ -1,11 +1,11 @@
 #!/bin/sh
 # pycaps: napisy w stylu CSS na film (szablony hype, minimalist, neo-minimal...), transkrypcja Whisper z czasami slow.
-# Model Whisper domyslnie turbo z /danaco/programy/modele/mowa/openai-whisper; podaj --lang pl.
+# Model Whisper domyslnie turbo z /danaco-nexus/danaco-programs/modele/mowa/openai-whisper; podaj --lang pl.
 C="${XDG_CACHE_HOME:-$HOME/.cache}/pycaps-danaco"
 mkdir -p "$C" 2>/dev/null
-[ -e "$C/whisper" ] || ln -s /danaco/programy/modele/mowa/openai-whisper "$C/whisper" 2>/dev/null
-export XDG_CACHE_HOME="$C" PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright
+[ -e "$C/whisper" ] || ln -s /danaco-nexus/danaco-programs/modele/mowa/openai-whisper "$C/whisper" 2>/dev/null
+export XDG_CACHE_HOME="$C" PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
 export PYTHONWARNINGS="${PYTHONWARNINGS:-ignore}"
-case " $* " in *" --whisper-model"*|*" --transcript"*|*" --subtitle-data"*) exec /danaco/programy/wideo/pycaps/srodowisko/bin/pycaps "$@";; esac
-if [ "$1" = render ]; then shift; exec /danaco/programy/wideo/pycaps/srodowisko/bin/pycaps render --whisper-model turbo "$@"; fi
-exec /danaco/programy/wideo/pycaps/srodowisko/bin/pycaps "$@"
+case " $* " in *" --whisper-model"*|*" --transcript"*|*" --subtitle-data"*) exec /danaco-nexus/danaco-programs/wideo/pycaps/srodowisko/bin/pycaps "$@";; esac
+if [ "$1" = render ]; then shift; exec /danaco-nexus/danaco-programs/wideo/pycaps/srodowisko/bin/pycaps render --whisper-model turbo "$@"; fi
+exec /danaco-nexus/danaco-programs/wideo/pycaps/srodowisko/bin/pycaps "$@"

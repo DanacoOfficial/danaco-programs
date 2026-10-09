@@ -12,7 +12,7 @@ set -e
 W="$1"
 M="$2"
 P="$3"
-K=/danaco/programy/zasoby/web/kit
+K=/danaco-nexus/danaco-programs/zasoby/web/kit
 mkdir -p "$W"
 rsync -a --exclude node_modules --exclude demo --exclude src/pages/preview \
   --exclude README.md --exclude SZKIELET-GOTOWY.md "$K/core/" "$W/"

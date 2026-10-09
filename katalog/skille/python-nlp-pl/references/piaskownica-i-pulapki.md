@@ -29,7 +29,7 @@ biblioteki zapisują coś do katalogu domowego.
 
 ## 1. Warunki piaskownicy
 
-W piaskownicy zadania katalog domowy i zapis ograniczają się do katalogu roboczego zadania, `/danaco/programy` jest
+W piaskownicy zadania katalog domowy i zapis ograniczają się do katalogu roboczego zadania, `/danaco-nexus/danaco-programs` jest
 tylko do odczytu, a sieć działa wyłącznie przez pośrednika. Środowisko `python-nlp-pl` jest w tych warunkach
 bezpieczne bez dodatkowych ustawień, z jednym wyjątkiem: Stanza wymaga `download_method=None`.
 
@@ -40,11 +40,11 @@ bezpieczne bez dodatkowych ustawień, z jednym wyjątkiem: Stanza wymaga `downlo
 
 | Zmienna | Wartość domyślna |
 |---|---|
-| `STANZA_RESOURCES_DIR` | `/danaco/programy/modele/tekst/stanza-pl` |
-| `MMLW_MODEL` | `/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large` |
-| `PYTHONPATH` | `/danaco/programy/tresci/nlp-pl/program` (dopisywane) |
+| `STANZA_RESOURCES_DIR` | `/danaco-nexus/danaco-programs/modele/tekst/stanza-pl` |
+| `MMLW_MODEL` | `/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large` |
+| `PYTHONPATH` | `/danaco-nexus/danaco-programs/tresci/nlp-pl/program` (dopisywane) |
 
-Interpreter pochodzi z `/danaco/programy/tresci/nlp-pl/srodowisko/bin/python`. Wersje zmierzone na serwerze:
+Interpreter pochodzi z `/danaco-nexus/danaco-programs/tresci/nlp-pl/srodowisko/bin/python`. Wersje zmierzone na serwerze:
 spaCy 3.8.16 (model `pl_core_news_lg` 3.8.0), Stanza 1.14.0, textstat 0.7.13, KeyBERT 0.9.0, BERTopic 0.17.4,
 sentence-transformers 6.1.0.
 
@@ -70,7 +70,7 @@ pobiera z sieci.
 
 ## 5. textstat i NLTK_DATA
 
-Zmienna `NLTK_DATA=/danaco/cache/nltk` jest ustawiona w `/etc/environment`, a ten katalog zawiera już
+Zmienna `NLTK_DATA=/danaco-nexus/danaco-cache/nltk` jest ustawiona w `/etc/environment`, a ten katalog zawiera już
 `corpora/cmudict`. Dlatego pierwsze wywołanie `textstat` w domyślnym trybie angielskim działa od razu, bez sieci i bez
 zapisu. Nie ustawiaj `NLTK_DATA` na katalog roboczy zadania: ukrywa to wypełniony wspólny katalog i kończy się błędem
 `LookupError: Resource 'cmudict' not found`.

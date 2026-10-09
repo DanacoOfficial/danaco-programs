@@ -1,8 +1,8 @@
 # semgrep na Nexusie – lokalne reguły, opcje, sprawdzone przepisy, pysemgrep
 
 Przepisy 1–8 sprawdzone 28.09.2026 (semgrep 1.177.0) na próbce `podatny.py`; uzupełnienia 02.10.2026.
-Nakładka `/danaco/programy/bin/semgrep` (od 01.10.2026) przenosi dziennik i ustawienia do
-`/danaco/cache/konta/<konto>/semgrep` i wyłącza sprawdzanie wersji oraz metryki – `~/.semgrep` już nie powstaje.
+Nakładka `/danaco-nexus/danaco-programs/bin/semgrep` (od 01.10.2026) przenosi dziennik i ustawienia do
+`/danaco-nexus/danaco-cache/konta/<konto>/semgrep` i wyłącza sprawdzanie wersji oraz metryki – `~/.semgrep` już nie powstaje.
 
 ## 1. Uruchamianie
 
@@ -11,7 +11,7 @@ Nakładka `/danaco/programy/bin/semgrep` (od 01.10.2026) przenosi dziennik i ust
 ```
 semgrep --version   →  1.177.0
 ```
-W PATH jako `/danaco/programy/bin/semgrep` (Python opakowany w środowisko `bezpieczenstwo/semgrep/srodowisko`).
+W PATH jako `/danaco-nexus/danaco-programs/bin/semgrep` (Python opakowany w środowisko `bezpieczenstwo/semgrep/srodowisko`).
 
 ### 3.2 Katalogi
 
@@ -20,7 +20,7 @@ W PATH jako `/danaco/programy/bin/semgrep` (Python opakowany w środowisko `bezp
 | Środowisko Python silnika | `bezpieczenstwo/semgrep/srodowisko` |
 | Lokalne lustro 2191 reguł | `bezpieczenstwo/semgrep/reguly` |
 
-Przykład: `semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python …`.
+Przykład: `semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python …`.
 
 ### 3.3 Tryb pracy
 
@@ -61,7 +61,7 @@ Próbka: `podatny.py` z celowymi błędami (SQL injection, `shell=True`, MD5, `e
 ### Przepis 1 — pełny zestaw reguł bezpieczeństwa dla Pythona z lokalnego lustra
 
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python --no-git-ignore --metrics off kod/
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --no-git-ignore --metrics off kod/
 ```
 Wynik: `Ran 371 rules on 1 file: 5 findings` w `0m5.455s` — wykryte: SQL injection przez konkatenację w
 `kursor.execute(... + id_uzytkownika)`, `subprocess.run` bez statycznego stringa (potencjalne command
@@ -81,13 +81,13 @@ zamiast `auto`.
 ### Przepis 3 — pułapka: domyślnie skanowane są tylko pliki śledzone przez git
 
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/generic/secrets --metrics off kod/
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/generic/secrets --metrics off kod/
 # (BEZ --no-git-ignore, plik kod/podatny.py nowoutworzony, nieskomitowany)
 ```
 Wynik: `Scanning 0 files tracked by git with 225 Code rules. Nothing to scan.` — **zero trafień, mimo że
 plik z sekretem istnieje na dysku**. Dodanie `--no-git-ignore`:
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/generic/secrets --metrics off --no-git-ignore kod/
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/generic/secrets --metrics off --no-git-ignore kod/
 ```
 → `Ran 223 rules on 1 file: 1 finding` — `danaco.programy.bezpieczenstwo.semgrep.reguly.generic.secrets.gitleaks.generic-api-key`
 na linii `HASLO_API = "sk-1234567890abcdef1234567890abcdef"`. **Zawsze dodawaj `--no-git-ignore` przy
@@ -96,8 +96,8 @@ skanowaniu świeżo wygenerowanego kodu** (typowa sytuacja agenta: kod jeszcze n
 ### Przepis 4 — łączenie kilku zestawów reguł jednym poleceniem
 
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python/lang/security \
-             --config /danaco/programy/bezpieczenstwo/semgrep/reguly/generic/secrets \
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/lang/security \
+             --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/generic/secrets \
              --no-git-ignore --metrics off kod/
 ```
 `--config` można podać wielokrotnie — semgrep łączy zestawy w jeden przebieg (jedna analiza AST na plik,
@@ -109,7 +109,7 @@ wszystkie pasujące reguły ze wszystkich wskazanych katalogów).
 return hashlib.md5(x.encode()).hexdigest()  # nosemgrep: python.lang.security.insecure-hash-algorithms-md5
 ```
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python/lang/security/insecure-hash-algorithms-md5.yaml \
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/lang/security/insecure-hash-algorithms-md5.yaml \
              --no-git-ignore --metrics off kod/wyciszone.py
 ```
 Wynik: `Ran 1 rule on 1 file: 0 findings` — komentarz `# nosemgrep: <identyfikator_reguły>` na końcu
@@ -144,7 +144,7 @@ domenowe zamiast polegać wyłącznie na gotowym zestawie.
 ### Przepis 7 — wynik JSON do przetwarzania programowego
 
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python/lang/security/audit/eval-detected.yaml \
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/lang/security/audit/eval-detected.yaml \
              --no-git-ignore --metrics off --json kod/podatny.py
 ```
 ```python
@@ -163,7 +163,7 @@ Przed:
 subprocess.run("cat " + nazwa_pliku, shell=True)
 ```
 ```bash
-semgrep scan --config /danaco/programy/bezpieczenstwo/semgrep/reguly/python/lang/security/audit/subprocess-shell-true.yaml \
+semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/lang/security/audit/subprocess-shell-true.yaml \
              --no-git-ignore --metrics off --autofix kod/autofix_test.py
 ```
 Po (plik zmieniony na dysku):
@@ -189,7 +189,7 @@ sanityzacji; autofix nie zwalnia z przeglądu logiki, tylko usuwa najprostszy, m
 ### 5.1 Co to jest i czym różni się od `semgrep`
 
 Ten sam pakiet (`semgrep` 1.177.0) instaluje **dwa** polecenia: `semgrep` i `pysemgrep`
-(`/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/pysemgrep`) — **nie są to dwa różne silniki
+(`/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/pysemgrep`) — **nie są to dwa różne silniki
 dopasowania**, oba w końcu wywołują ten sam binarny `semgrep-core` do realnego przeszukiwania kodu.
 Różnica leży w **warstwie CLI** ponad tym silnikiem:
 

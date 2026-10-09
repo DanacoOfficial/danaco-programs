@@ -5,7 +5,7 @@ najpierw liść, potem nazwa, ~1,5 s, lekko; z poszanowaniem `prefers-reduced-mo
 
 **Polecenia.**
 ```bash
-S=/danaco/programy/katalog/skille/lottie-narzedzia/scripts
+S=/danaco-nexus/danaco-programs/katalog/skille/lottie-narzedzia/scripts
 python-lottie $S/animuj-logo.py examples/logo-krzywe.svg logo-wejscie.json --styl wejscie
 bash $S/podglad-lottie.sh logo-wejscie.json podglad 6 --web
 python3 $S/kontrola-lottie.py logo-wejscie.json --zaokraglij 2 -o logo-wejscie.min.json

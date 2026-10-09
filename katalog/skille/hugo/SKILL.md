@@ -37,7 +37,7 @@ hugo version
 # hugo v0.166.0-78400b4de8adc99273d3e674ed6c4d14c3bdf669+extended linux/amd64
 ```
 
-Polecenie `hugo` jest w `PATH` przez `/danaco/programy/bin/hugo`. Agent Nexusa uruchamia je przez
+Polecenie `hugo` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/hugo`. Agent Nexusa uruchamia je przez
 `run_program` w piaskownicy zadania. Budowanie strony (`hugo`/`hugo build`) jest **w pełni offline**
 — zero zależności sieciowych dla motywu napisanego własnoręcznie (motyw pobierany z internetu
 wymagałby sieci przez pośrednik, ale to nie jest konieczne — przepisy niżej budują motyw od zera).

@@ -21,7 +21,7 @@ osobne wywołanie z innym `--camera-azimuth-angle`. Klatki składa potem `ffmpeg
 `gifski` (GIF). Gotowa realizacja to `$SKILL_DIR/scripts/turntable.sh`:
 
 ```bash
-HDRI=/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
+HDRI=/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/brown_photostudio_02_2k.hdr \
   bash "$SKILL_DIR/scripts/turntable.sh" model.glb tt 36 1000
 ```
 
@@ -71,7 +71,7 @@ f3d --verbose=quiet --output=klatka_1_5.png --animation-time=1.5 Fox.glb
 Sprawdzone na modelu Fox.glb: klatki z 0,5 s i 1,0 s różniły się w 9,8% pikseli, więc opcja działa i
 daje różne stany. Sekwencję animacji renderuj pętlą jak w turntable, zmieniając `--animation-time`
 zamiast azymutu. Modele próbne z animacjami leżą w
-`/danaco/programy/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb`.
+`/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb`.
 
 ## Tekstury nadpisane z plików
 

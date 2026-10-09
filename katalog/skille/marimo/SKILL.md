@@ -23,14 +23,14 @@ ukrytego stanu, czytelne diffy w git, notatnik da się uruchomić jak skrypt alb
 
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
-- `marimo --version` → `0.25.0`; nakładka → `/danaco/programy/kod/marimo/srodowisko/bin/marimo`,
+- `marimo --version` → `0.25.0`; nakładka → `/danaco-nexus/danaco-programs/kod/marimo/srodowisko/bin/marimo`,
   Python 3.13.15.
 - **Środowisko nie ma bibliotek danych**: pandas, polars, numpy, matplotlib, altair, duckdb,
   plotly, nbformat — brak. Notatnik z `import pandas` kończy się `ModuleNotFoundError`. Sprawdzone
   obejście (ten sam Python 3.13): biblioteki z `python-dane` przez `PYTHONPATH`:
 
 ```bash
-export PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages
+export PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages
 marimo export html analiza.py -o analiza.html       # pandas 3.0.5, polars, duckdb, matplotlib dostępne
 ```
 
@@ -134,7 +134,7 @@ pracuj od początku w `python-notatniki`.
 ### 4.4 Aplikacja i zrzut ekranu
 
 ```bash
-PYTHONPATH=/danaco/programy/kod/python/srodowiska/dane/lib/python3.13/site-packages \
+PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages \
   nohup marimo run notatnik.py --headless --host 127.0.0.1 --port 17080 > run.log 2>&1 &
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:17080/      # 200
 ```

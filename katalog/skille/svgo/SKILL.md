@@ -42,17 +42,17 @@ Kiedy NIE — i czym to zrobić zamiast svgo:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenie | `svgo` → `/danaco/programy/kod/node/bin/svgo` |
+| Polecenie | `svgo` → `/danaco-nexus/danaco-programs/kod/node/bin/svgo` |
 | Dowiązanie | `bin/svgo` to symlink do `../lib/node_modules/svgo/bin/svgo.js` (skrypt Node w pakiecie npm) |
 | **Brak nakładki** | `bin/svgo` w katalogu programów Danaco (poza `kod/node/bin`) **nie istnieje** (`No such file or directory`) — inaczej niż np. `git-lfs`, svgo nie ma nakładki w katalogu `bin` programów Danaco; uruchamiasz go wprost z ekosystemu Node |
 | Wersja | `svgo --version` → **4.1.0** |
 | Środowisko | Node **v26.8.2** (svgo to aplikacja Node.js) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/grafika.json`, `"polecenie": "svgo"`, `"dzial": "grafika"`, `"obowiazkowy_dla": ["web"]` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, `"polecenie": "svgo"`, `"dzial": "grafika"`, `"obowiazkowy_dla": ["web"]` |
 | Wywołanie z rejestru | `svgo -f ikony/ -o ikony-min/ --multipass` |
 | Próba z rejestru | `svgo --version >/dev/null 2>&1` (status `dziala`) |
 | Konfiguracja globalna | **brak** — nie ma `~/.svgo.config.*`, nie ma zmiennych `SVGO_*`; svgo szuka configu tylko w katalogu roboczym (sekcja 3) |
 
-Ponieważ `~` (`/danaco/uzytkownik/admin`) jest zamknięty do zapisu, a svgo i tak nie pisze niczego do
+Ponieważ `~` (`/danaco-nexus/danaco-user/admin`) jest zamknięty do zapisu, a svgo i tak nie pisze niczego do
 katalogu domowego, żadna zmienna środowiskowa nie jest potrzebna do jego uruchomienia — w
 przeciwieństwie do wielu programów Node svgo nie tworzy w `~` żadnego pliku cache ani configu.
 
@@ -72,7 +72,7 @@ przypadkowy `svgo.config.*` w katalogu prób wpływa na kolejne uruchomienia —
 configiem zawsze go usuwaj, żeby nie „zatruć" następnych testów.
 
 Próby i pliki robocze tego skilla trzymaj wyłącznie w `$TMPDIR`
-(`/danaco/cache/konta/admin/tmp`), konkretnie w `/danaco/cache/konta/admin/tmp/skille-proby/svgo/`.
+(`/danaco-nexus/danaco-cache/konta/admin/tmp`), konkretnie w `/danaco-nexus/danaco-cache/konta/admin/tmp/skille-proby/svgo/`.
 Nigdy nie testuj w katalogu projektu (svgo bez `-o` nadpisuje pliki w miejscu!) ani w `~`. Pamiętaj,
 że `$TMPDIR` jest czyszczony po 2 dniach — to dobre miejsce na próby, złe na cokolwiek, co ma przetrwać.
 

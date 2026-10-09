@@ -1,9 +1,9 @@
 #!/bin/sh
 # Python srodowiska automatyzacja: Selenium 4.49, browser-use 0.13, vncdotool, pywinrm, pypsrp.
 # Zmienne: CHROME_BIN, CHROMEDRIVER (Chrome 153), FIREFOX_BIN (Firefox Playwright), GECKODRIVER - do przekazania w skrypcie.
-export CHROME_BIN="${CHROME_BIN:-/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
-export CHROMEDRIVER="${CHROMEDRIVER:-/danaco/programy/web/axe-core/program/chromedriver}"
-export FIREFOX_BIN="${FIREFOX_BIN:-/danaco/programy/web/playwright/firefox-1543/firefox/firefox}"
-export GECKODRIVER="${GECKODRIVER:-/danaco/programy/web/python-automatyzacja/program/geckodriver}"
+export CHROME_BIN="${CHROME_BIN:-/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
+export CHROMEDRIVER="${CHROMEDRIVER:-/danaco-nexus/danaco-programs/web/axe-core/program/chromedriver}"
+export FIREFOX_BIN="${FIREFOX_BIN:-/danaco-nexus/danaco-programs/web/playwright/firefox-1543/firefox/firefox}"
+export GECKODRIVER="${GECKODRIVER:-/danaco-nexus/danaco-programs/web/python-automatyzacja/program/geckodriver}"
 export SE_OFFLINE="${SE_OFFLINE:-true}" ANONYMIZED_TELEMETRY="${ANONYMIZED_TELEMETRY:-false}"
-exec /danaco/programy/web/python-automatyzacja/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/web/python-automatyzacja/srodowisko/bin/python "$@"

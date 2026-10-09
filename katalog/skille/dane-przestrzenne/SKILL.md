@@ -23,7 +23,7 @@ license: "GDAL/OGR — MIT; geopandas, rasterio, pyproj, shapely, folium, contex
 
 - GDAL **3.12.2** (`/usr/bin/gdalwarp`, `ogr2ogr`, `gdalinfo`, `gdal_translate`, `gdaldem`,
   `gdal_rasterize`, `gdal_polygonize.py`); sterownik COG dostępny.
-- `python-geo` → `/danaco/programy/kod/python-geo/srodowisko/bin/python`: geopandas 1.1.4,
+- `python-geo` → `/danaco-nexus/danaco-programs/kod/python-geo/srodowisko/bin/python`: geopandas 1.1.4,
   rasterio 1.5.1, pyproj 3.8.0, shapely 2.1.2, folium, osmnx, contextily.
 - Wszystko działa lokalnie; sieci wymagają tylko `contextily` (kafelki) i `osmnx` (Overpass,
   odpowiedź bywa dziesiątki sekund — planuj minuty).

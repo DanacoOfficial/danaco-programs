@@ -54,9 +54,9 @@ aplikacji, czy WebKitGTK renderuje to, co Chromium w testach frontendu.**
 
 | Element | Ścieżka |
 |---|---|
-| `tauri-driver` | `/danaco/programy/bin/tauri-driver` → `/danaco/programy/kod/cargo-narzedzia-p2a/program/bin/tauri-driver`; brak `--version` (wersja z rejestru) |
+| `tauri-driver` | `/danaco-nexus/danaco-programs/bin/tauri-driver` → `/danaco-nexus/danaco-programs/kod/cargo-narzedzia-p2a/program/bin/tauri-driver`; brak `--version` (wersja z rejestru) |
 | sterownik natywny | `/usr/bin/WebKitWebDriver` (pakiet `webkitgtk-webdriver` 2.52.6); port podaje się ze znakiem `=` (`--port=4457`), ze spacją wypisuje tylko `Usage` |
-| WebdriverIO | `wdio` → `/danaco/programy/web/webdriverio/srodowisko` (moduły `@wdio/local-runner`, `mocha-framework`, `spec-reporter`, `xvfb`) |
+| WebdriverIO | `wdio` → `/danaco-nexus/danaco-programs/web/webdriverio/srodowisko` (moduły `@wdio/local-runner`, `mocha-framework`, `spec-reporter`, `xvfb`) |
 | budowa aplikacji | `cargo` 1.98.1, `tauri` CLI 2.11, biblioteki `webkit2gtk-4.1`, `libsoup-3.0`, `gtk+-3.0` obecne |
 | ekran wirtualny | `xvfb-run -a` |
 

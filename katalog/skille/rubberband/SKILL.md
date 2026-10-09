@@ -6,7 +6,7 @@ description: "Rubber Band 4.0 (rubberband = silnik R2, rubberband-r3 = R3) na se
 # rubberband — tempo i wysokość dźwięku
 
 Rubber Band zmienia tempo i wysokość niezależnie (analiza w dziedzinie częstotliwości). Na serwerze
-dwa polecenia w `/danaco/programy/bin`: `rubberband` (silnik R2 — szybszy) i `rubberband-r3`
+dwa polecenia w `/danaco-nexus/danaco-programs/bin`: `rubberband` (silnik R2 — szybszy) i `rubberband-r3`
 (silnik R3 — dokładniejszy). Wersja 4.0.0, CPU, bez modeli i sieci.
 
 Wszystkie liczby sprawdzono 02.10.2026 na danaco-nexus: lektor XTTS — wycofany 02.10.2026, zamiast niego `python-lektor-chatterbox` (45 s, 24 kHz, męski głos,

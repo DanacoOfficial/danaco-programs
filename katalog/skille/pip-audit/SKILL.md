@@ -43,18 +43,18 @@ wdrożeniem, w haku `pre-push` (`lefthook`/`pre-commit`) albo ręcznie po zmiani
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `pip-audit` → nakładka `/danaco/programy/bin/pip-audit` (`exec …/python-analiza-kodu/srodowisko/bin/pip-audit "$@"`) |
-| Środowisko | `/danaco/programy/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15, z `pip`); te samo środowisko zawiera `radon`, `codespell`, `yamllint`, `pre-commit`, `pyinstrument`, `austin`, `locust` |
+| Polecenie | `pip-audit` → nakładka `/danaco-nexus/danaco-programs/bin/pip-audit` (`exec …/python-analiza-kodu/srodowisko/bin/pip-audit "$@"`) |
+| Środowisko | `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` (Python 3.13.15, z `pip`); te samo środowisko zawiera `radon`, `codespell`, `yamllint`, `pre-commit`, `pyinstrument`, `austin`, `locust` |
 | Wersja | `pip-audit 2.10.1` |
-| Rejestr | `/danaco/programy/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "pip-audit"`, wywołanie `pip-audit -r requirements.txt` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "pip-audit"`, wywołanie `pip-audit -r requirements.txt` |
 | Sieć | wymaga dostępu do `pypi.org` lub `api.osv.dev` (na serwerze przez pośrednika — działa) |
 
 ## 3. Pliki tymczasowe i cache
 
-- Cache HTTP: domyślnie cache pip — `PIP_CACHE_DIR=/danaco/cache/pip` (zapisywalny, wspólny; po
+- Cache HTTP: domyślnie cache pip — `PIP_CACHE_DIR=/danaco-nexus/danaco-cache/pip` (zapisywalny, wspólny; po
   próbach ~2,2 MB, katalogi `http-v2`, `selfcheck`); inny katalog: `--cache-dir "$TMPDIR/pip-audit"`.
 - Przy rozwiązywaniu zależności z `requirements.txt` (bez `--no-deps`) pip-audit tworzy **tymczasowe
-  środowisko wirtualne** w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp/tmp…/bin/python3.13`) i uruchamia w
+  środowisko wirtualne** w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp/tmp…/bin/python3.13`) i uruchamia w
   nim `pip install --dry-run --report` — widać to w komunikatach błędów. Upewnij się, że `TMPDIR`
   wskazuje katalog tymczasowy konta.
 - Raporty (`-o`) zapisuj do `$TMPDIR` lub katalogu raportów CI, nie do repozytorium.
@@ -164,7 +164,7 @@ dokładnie tych artefaktów, które zostaną zainstalowane.
 
 ### Przepis 6. Zainstalowane środowisko (serwer, venv aplikacji)
 ```bash
-pip-audit --path /danaco/programy/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages --progress-spinner off
+pip-audit --path /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages --progress-spinner off
 # No known vulnerabilities found          (0,74 s)
 pip-audit --progress-spinner off           # własne środowisko pip-audit: No known vulnerabilities found
 /ścieżka/.venv/bin/python -m pip list --format=freeze > "$TMPDIR/venv.txt" && pip-audit -r "$TMPDIR/venv.txt" --no-deps --disable-pip
@@ -222,9 +222,9 @@ jednego raportu dla całego repozytorium; pip-audit — do pracy stricte w Pytho
 
 ### Przepis 12. Przegląd wszystkich środowisk Pythona na serwerze
 ```bash
-for sp in /danaco/programy/kod/python/srodowiska/*/lib/python3.*/site-packages \
-          /danaco/programy/obraz/twarze/srodowisko/lib/python3.13/site-packages \
-          /danaco/programy/wideo/manim/srodowisko/lib/python3.13/site-packages; do
+for sp in /danaco-nexus/danaco-programs/kod/python/srodowiska/*/lib/python3.*/site-packages \
+          /danaco-nexus/danaco-programs/obraz/twarze/srodowisko/lib/python3.13/site-packages \
+          /danaco-nexus/danaco-programs/wideo/manim/srodowisko/lib/python3.13/site-packages; do
   n=$(ls -d "$sp"/*.dist-info | wc -l)
   r=$(pip-audit --path "$sp" --progress-spinner off -f json 2>/dev/null \
       | jq '[.dependencies[] | select(.vulns|length>0) | .name] | unique | join(",")')

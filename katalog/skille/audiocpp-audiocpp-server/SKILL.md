@@ -55,8 +55,8 @@ prostszy i bezpieczniejszy jest wiersz poleceń.
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/audiocpp-audiocpp_server` (binarium, nie czytaj go `cat`) |
-| Źródła i dokumentacja | `/danaco/programy/dzwiek/audio-cpp/src` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/audiocpp-audiocpp_server` (binarium, nie czytaj go `cat`) |
+| Źródła i dokumentacja | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src` |
 | Wzór konfiguracji | `src/examples/browser_extension/supertonic_speaker/server.cpu.json` |
 | Dzienniki prób | `$TMPDIR` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
@@ -75,7 +75,6 @@ Serwer bez `--ui-management` niczego nie zapisuje poza plikami tymczasowymi, kt�
 7. **Limity pamięci.** `--max-loaded-models`, `--idle-unload-ms`, `--min-free-memory-mb`.
 8. **`--cors-origins "*"` tylko do lokalnych prób.**
 9. **Pakiet z wieloma plikami wag generuj poleceniem wiersza poleceń.**
-10. **Licencja wag modelu przed użyciem komercyjnym.**
 
 ## Opcje
 

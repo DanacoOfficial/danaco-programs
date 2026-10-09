@@ -76,10 +76,10 @@ kosztow podriziy 1953” (zmyślona liczba), 2 GB RAM i 7–10 s na wiersz. Zast
 
 | Program | Polecenie w PATH | Rzeczywista ścieżka | Wersja (zweryfikowana) |
 |---|---|---|---|
-| diff-pdf | `diff-pdf` | `/danaco/programy/bin/diff-pdf` → `/danaco/programy/dokumenty/diff-pdf/program/bin/diff-pdf` | 0.5.3 |
-| pandoc-crossref | `pandoc-crossref` | `/danaco/programy/bin/pandoc-crossref` → `/danaco/programy/dokumenty/pandoc-crossref/program/pandoc-crossref` | 0.3.24, zbudowany z pandoc 3.9.0.2 |
+| diff-pdf | `diff-pdf` | `/danaco-nexus/danaco-programs/bin/diff-pdf` → `/danaco-nexus/danaco-programs/dokumenty/diff-pdf/program/bin/diff-pdf` | 0.5.3 |
+| pandoc-crossref | `pandoc-crossref` | `/danaco-nexus/danaco-programs/bin/pandoc-crossref` → `/danaco-nexus/danaco-programs/dokumenty/pandoc-crossref/program/pandoc-crossref` | 0.3.24, zbudowany z pandoc 3.9.0.2 |
 
-**diff-pdf**: opakowanie (`/danaco/programy/bin/diff-pdf`) samo ustawia `DISPLAY=:99` i
+**diff-pdf**: opakowanie (`/danaco-nexus/danaco-programs/bin/diff-pdf`) samo ustawia `DISPLAY=:99` i
 `XAUTHORITY=/etc/danaco/ekran/ekran.xauth`, gdy `$DISPLAY` nie jest ustawione — to odwołanie do stałego
 ekranu Xvfb na hoście instalacyjnym. **W piaskownicy agenta ten stały ekran nie istnieje** (patrz
 sekcja 3) — nie polegaj na tym automatycznym fallbacku, zawsze wywołuj jawnie przez
@@ -95,7 +95,7 @@ zbudowana z pandoc 3.9.0.2; sam pandoc na serwerze zgłasza się jako „3.9” 
 Z `_zrodla/srodowisko-pracy-agenta.txt` („Środowisko pracy”):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
-> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. [...] Nie widzi
 > plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera ani kluczy — nie
 > szukasz ich. Sieć tylko przez pośrednika: adresy publiczne na portach 80 i 443 (pakiety, dane, API).
@@ -315,7 +315,7 @@ wynikowy PDF szukając różnicy, z nią wynik od razu zawiera tylko strony do p
 
 **5.12 Awaria bez działającego ekranu (diagnostyka)**
 ```
-DISPLAY=:100 /danaco/programy/dokumenty/diff-pdf/program/bin/diff-pdf raport-v1.pdf raport-v2.pdf
+DISPLAY=:100 /danaco-nexus/danaco-programs/dokumenty/diff-pdf/program/bin/diff-pdf raport-v1.pdf raport-v2.pdf
 ```
 (wywołanie binarki z pominięciem opakowania, z celowo nieistniejącym `DISPLAY=:100`, do
 udokumentowania komunikatu błędu). Wynik: `Authorization required, but no authorization protocol

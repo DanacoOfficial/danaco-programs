@@ -52,11 +52,11 @@ dają solidną paczkę "rzeczy pomocniczych, o których warto wiedzieć":
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `pwabuilder` (`pwa`) | `/danaco/programy/bin/pwabuilder` | 0.0.17 |
-| `chrome-webstore-upload` | `/danaco/programy/bin/chrome-webstore-upload` | 4.0.1 |
-| `decap-server` | `/danaco/programy/bin/decap-server` | — (nasłuchuje domyślnie na porcie 8081) |
-| `prism` | `/danaco/programy/bin/prism` | 5.16.0 |
-| `puppeteer-node` | `/danaco/programy/bin/puppeteer-node` | Node v26.8.2 + Chrome for Testing 153 |
+| `pwabuilder` (`pwa`) | `/danaco-nexus/danaco-programs/bin/pwabuilder` | 0.0.17 |
+| `chrome-webstore-upload` | `/danaco-nexus/danaco-programs/bin/chrome-webstore-upload` | 4.0.1 |
+| `decap-server` | `/danaco-nexus/danaco-programs/bin/decap-server` | — (nasłuchuje domyślnie na porcie 8081) |
+| `prism` | `/danaco-nexus/danaco-programs/bin/prism` | 5.16.0 |
+| `puppeteer-node` | `/danaco-nexus/danaco-programs/bin/puppeteer-node` | Node v26.8.2 + Chrome for Testing 153 |
 
 **`pwabuilder create`** pobiera szablon **z sieci** — nie działa w pełni
 offline; `pwabuilder build` po zainstalowaniu zależności działa już lokalnie.

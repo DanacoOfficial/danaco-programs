@@ -23,7 +23,7 @@ liczenie i formatowanie (`wc`, `printf`, `numfmt`, `seq`), budowanie poleceń (`
 
 **Kiedy NIE używać:**
 - JSON/YAML → `jq`/`yq`; CSV z polami w cudzysłowach → `mlr`, `qsv`, `duckdb` (wszystkie w
-  `/danaco/programy/bin`); logika warunkowa na kolumnach → `awk`.
+  `/danaco-nexus/danaco-programs/bin`); logika warunkowa na kolumnach → `awk`.
 - Wyszukiwanie w drzewie plików → `rg` (skill `rg`); zamiana tekstu w plikach → `sd` (skill `sd`).
 - Transliteracja/zmiana wielkości liter w tekście polskim → `sed 's/.*/\U&/'`, `iconv`, Python —
   **nie `tr`** (sekcja 3.2).

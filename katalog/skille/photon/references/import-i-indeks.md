@@ -70,7 +70,7 @@ nie trafią do indeksu, a wyszukiwanie po polsku będzie gorsze. Przy zapytaniac
 
 ## 5. Pamięć i procesor
 
-- Domyślna sterta to 4 GB; zmienia ją `PHOTON_JAVA_OPTS=-Xmx…`. Nakładka `/danaco/programy/bin/photon`
+- Domyślna sterta to 4 GB; zmienia ją `PHOTON_JAVA_OPTS=-Xmx…`. Nakładka `/danaco-nexus/danaco-programs/bin/photon`
   uruchamia `java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar photon-1.3.0.jar`.
 - Import pracuje równolegle: opcja `-j 8` ustawia liczbę wątków. Uruchamiaj z `nice -n 19 ionice -c3`.
 - Serwer słucha domyślnie na 127.0.0.1:2322. Na tym serwerze używaj wolnego portu powyżej 20000 i zatrzymuj
@@ -78,7 +78,7 @@ nie trafią do indeksu, a wyszukiwanie po polsku będzie gorsze. Przy zapytaniac
 
 ## 6. Katalog danych
 
-Domyślny `-data-dir` to bieżący katalog (pomoc pokazuje na przykład `default: /danaco/uzytkownik/admin/.`).
+Domyślny `-data-dir` to bieżący katalog (pomoc pokazuje na przykład `default: /danaco-nexus/danaco-user/admin/.`).
 Uruchomione z katalogu domowego zapisze tam bazę, więc zawsze podawaj `-data-dir` w katalogu projektu. Baza
 leży w podkatalogu `photon_data`. `photon serve` na katalogu bez niego kończy się
 `IOException: OpenSearch database not found`.

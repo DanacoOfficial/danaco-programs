@@ -4,8 +4,8 @@
 #   eurollm "Przetlumacz na polski: ..." [opcje llama-completion, np. --temp 0.3 -n 800]
 # Zmienne: EUROLLM_SYSTEM (prompt systemowy), EUROLLM_WATKI (16), EUROLLM_TOKENY (512),
 #          EUROLLM_KONTEKST (8192), EUROLLM_LOG=1 (dziennik llama.cpp na stderr).
-M=/danaco/programy/modele/tekst/eurollm-22b-instruct-gguf/EuroLLM-22B-Instruct-2512-Q4_K_M.gguf
-L=/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-completion
+M=/danaco-nexus/danaco-programs/modele/tekst/eurollm-22b-instruct-gguf/EuroLLM-22B-Instruct-2512-Q4_K_M.gguf
+L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

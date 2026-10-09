@@ -60,8 +60,8 @@ własne zapytanie.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `joern`, plik `/danaco/programy/bin/joern` |
-| Katalog programu | `/danaco/programy/bezpieczenstwo/joern/` |
+| Polecenie | `joern`, plik `/danaco-nexus/danaco-programs/bin/joern` |
+| Katalog programu | `/danaco-nexus/danaco-programs/bezpieczenstwo/joern/` |
 | Wersja | 4.0.640 |
 | Środowisko | JVM (JDK 21), Scala 3 |
 | Dział | bezpieczeństwo |
@@ -71,7 +71,7 @@ własne zapytanie.
 | Serwer | tylko danaco-nexus |
 
 Pliki wynikowe (`cpg.bin`, katalog `workspace/`) zapisuj w katalogu projektu albo w `$TMPDIR`.
-Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
+Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Najważniejsza pułapka: tryb interaktywny
 
@@ -314,7 +314,7 @@ Uruchomienie, cykl i zatrzymanie: `references/serwer-rest.md`.
 3. Pusty wynik nie jest dowodem braku błędu: sprawdź osobno źródło i cel (`zrodlo.l`, `cel.l`).
 4. Po zmianie kodu usuń `workspace/`, żeby analiza nie użyła starego grafu.
 5. Zatrzymaj serwer REST i sprawdź port (`ss -ltn | grep -c ':14150 '` ma dać 0).
-6. Nic nie zapisano w `~` ani w `/danaco/programy`.
+6. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 13. Scenariusze zleceń
 

@@ -33,7 +33,7 @@ vivliostyle --version
 # cli: 11.3.3
 # core: 2.45.1
 ```
-`/danaco/programy/bin/vivliostyle`. Napędzany Playwright/Chrome (widoczne w metadanych wynikowego PDF:
+`/danaco-nexus/danaco-programs/bin/vivliostyle`. Napędzany Playwright/Chrome (widoczne w metadanych wynikowego PDF:
 `Creator: Vivliostyle.js 2.45.1; Chrome/153.0.8010.36`) — **stosuj `env -u DISPLAY`** przy każdym
 wywołaniu `build`/`preview`, zgodnie z ogólną zasadą serwera dla narzędzi opartych o headless Chromium.
 

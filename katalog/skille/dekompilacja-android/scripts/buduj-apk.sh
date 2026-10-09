@@ -9,9 +9,9 @@
 set -e
 
 WORK="${1:-./apk-testowy}"
-SDK=/danaco/programy/kod/android/sdk
+SDK=/danaco-nexus/danaco-programs/kod/android/sdk
 BT=$SDK/build-tools/36.0.0
-JAVAC=/danaco/programy/kod/java/jdk-21/bin/javac
+JAVAC=/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/javac
 ANDROID_JAR=$SDK/platforms/android-36/android.jar
 
 mkdir -p "$WORK/res/values"

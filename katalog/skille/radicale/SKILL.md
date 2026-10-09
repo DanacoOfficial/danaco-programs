@@ -47,8 +47,8 @@ Nie uruchamiaj serwera na stałe ani bez `--auth-type htpasswd`.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/radicale` |
-| konta | `/danaco/programy/bin/radicale-haslo` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/radicale` |
+| konta | `/danaco-nexus/danaco-programs/bin/radicale-haslo` |
 | wersja | 3.8.1 |
 | test działania | `radicale --version 2>/dev/null \| grep -q '^3\.'` |
 | domyślny port | 5232 (może kolidować z innym projektem) |

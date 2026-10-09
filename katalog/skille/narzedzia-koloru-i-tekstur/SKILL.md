@@ -153,7 +153,7 @@ Pomiary:
 
 ### Przepisy
 ```bash
-R=/danaco/programy/katalog/skille/narzedzia-koloru-i-tekstur/references
+R=/danaco-nexus/danaco-programs/katalog/skille/narzedzia-koloru-i-tekstur/references
 # tłoczenie logo: biel = wypukłe; rozmycie = szerokość zbocza w px; siła = głębokość
 python-kolor $R/normal_z_maski.py logo_maska.png logo_normal.png 4 6
 # faktura ze zdjęcia (wejście MUSI być RGB — patrz pułapka)

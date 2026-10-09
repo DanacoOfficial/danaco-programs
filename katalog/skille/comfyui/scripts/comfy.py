@@ -25,7 +25,7 @@ import sys
 import time
 import urllib.request
 
-PROGRAM = "/danaco/programy/obraz/comfyui/program"
+PROGRAM = "/danaco-nexus/danaco-programs/obraz/comfyui/program"
 
 
 def api(port, sciezka, dane=None, czas=30):
@@ -48,7 +48,7 @@ def start(a):
     # nakładka bin/comfyui: --cpu, --listen 127.0.0.1, katalogi output/temp/input/user i baza SQLite
     # (--database-url) w COMFYUI_KATALOG – nic nie trafia do instalacji (root, tylko do odczytu)
     env["COMFYUI_KATALOG"] = k
-    p = subprocess.Popen(["nice", "-n", "19", "ionice", "-c3", "/danaco/programy/bin/comfyui",
+    p = subprocess.Popen(["nice", "-n", "19", "ionice", "-c3", "/danaco-nexus/danaco-programs/bin/comfyui",
                           "--port", str(a.port)],
                          cwd=k, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     open(os.path.join(k, "server.pid"), "w").write(str(p.pid))

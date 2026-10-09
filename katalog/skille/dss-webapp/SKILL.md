@@ -81,7 +81,7 @@ podpisu: `POST /services/rest/validation/validateSignature`, JSON z dokumentem w
 
 Gotowe skrypty (`references/`):
 ```bash
-R=/danaco/programy/katalog/skille/dss-webapp/references
+R=/danaco-nexus/danaco-programs/katalog/skille/dss-webapp/references
 $R/waliduj.sh umowa.pdf 11100 > raport.json         # JSON: SimpleReport, DetailedReport, DiagnosticData
 jq -r -f $R/podsumuj.jq raport.json                  # jeden wiersz na podpis + błędy
 ```
@@ -179,4 +179,4 @@ i `javap -v … | grep -A3 RequestMapping` ujawnia ścieżki kontrolerów Spring
 Rdzeń DSS (`dss-*.jar`) — LGPLv3: wolno osadzić w zamkniętej aplikacji klienta przy zachowaniu
 możliwości podmiany biblioteki. Aplikacja demonstracyjna — GPLv3 (dotyczy dystrybucji jej
 zmodyfikowanego kodu, nie raportów wytworzonych za jej pomocą). Zależności: Apache-2.0, MIT
-(Bouncy Castle), MPL-1.1 — `license/` w `/danaco/programy/dokumenty/eu-dss/program/dss-demo-bundle-6.5`.
+(Bouncy Castle), MPL-1.1 — `license/` w `/danaco-nexus/danaco-programs/dokumenty/eu-dss/program/dss-demo-bundle-6.5`.

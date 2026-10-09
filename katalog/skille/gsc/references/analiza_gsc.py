@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Analiza eksportu Google Search Console (CSV z `gsc raport ... -o plik.csv`, wymiary query,page).
 
-Uruchamiaj Pythonem z pandas: /danaco/programy/web/seo/srodowisko/bin/python analiza_gsc.py RAPORT.csv
+Uruchamiaj Pythonem z pandas: /danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python analiza_gsc.py RAPORT.csv
   [--poprzedni RAPORT_OKRES_WCZESNIEJ.csv] [--marka 'danaco|dana co'] [--min-wysw 100]
 Wypisuje: podsumowanie (pozycja wazona wyswietleniami), szanse CTR (wynik slabszy niz typowy dla pozycji
 na TEJ witrynie), frazy "tuz za podium" (pozycje 8-20), kanibalizacje (fraza dzielona przez kilka stron),

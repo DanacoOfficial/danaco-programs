@@ -17,8 +17,8 @@ description: "Elixir 1.18 na Erlang/OTP 27: projekty mix (new, compile --warning
 | Interaktywnie (człowiek) | `iex -S mix` — nie w skryptach |
 
 Wersje (02.10.2026): `Elixir 1.18.3 (compiled with Erlang/OTP 27)`, `Mix 1.18.3`, `expert`
-(`/danaco/programy/bin/expert`), `rebar3 3.26`. `MIX_HOME=/danaco/cache/konta/<konto>/mix`,
-`HEX_HOME=/danaco/cache/konta/<konto>/hex` (z profile.d; archiwum `hex-2.5.1` zainstalowane) — nic
+(`/danaco-nexus/danaco-programs/bin/expert`), `rebar3 3.26`. `MIX_HOME=/danaco-nexus/danaco-cache/konta/<konto>/mix`,
+`HEX_HOME=/danaco-nexus/danaco-cache/konta/<konto>/hex` (z profile.d; archiwum `hex-2.5.1` zainstalowane) — nic
 nie trafia do `~`. Sieć bezpośrednia (hex.pm).
 
 ## 2. Pułapka numer jeden: BEAM czyta stdin

@@ -57,7 +57,7 @@ Materiał uzupełniający do `SKILL.md`. Wersja: 31.6.0.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-AE=/danaco/programy/bin/auto-editor
+AE=/danaco-nexus/danaco-programs/bin/auto-editor
 IN="$1"
 
 STATS=$("$AE" "$IN" --stats 2>&1)
@@ -78,7 +78,7 @@ fi
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-AE=/danaco/programy/bin/auto-editor
+AE=/danaco-nexus/danaco-programs/bin/auto-editor
 IN="$1"; RDZEN="$2"; TRYB="$3"   # np. TRYB=kdenlive
 
 declare -A ROZSZERZENIE=( [kdenlive]=kdenlive [resolve]=fcpxml [premiere]=xml [v3]=v3 )

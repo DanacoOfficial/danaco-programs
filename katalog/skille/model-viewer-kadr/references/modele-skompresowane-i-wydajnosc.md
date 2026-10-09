@@ -27,7 +27,7 @@ Sięgnij po ten plik, gdy model przekazany poleceniu `model-viewer-kadr` został
 
 Od 1 października 2026 polecenie `model-viewer-kadr` ładuje dekodery lokalnie: dekoder Draco z biblioteki three (katalog `three/examples/jsm/libs/draco/gltf/`), dekoder Meshopt z modułu `meshopt_decoder.module.js` przez podkładkę, a ścieżka dla KTX2 jest ustawiona na `libs/basis/`. Dlatego modele z geometrią skompresowaną Draco lub Meshopt oraz z teksturami WebP lub AVIF kadrują się poprawnie. Wcześniej modele z Meshopt kończyły się niepowodzeniem ładowania (`blad: model-viewer: loadfailure`).
 
-Ścieżka KTX2 nie była testowana: do wytworzenia takiego pliku potrzebne jest narzędzie `toktx`, którego na serwerze brakuje. Nie obiecuj więc poprawnego kadru modelu z teksturami KTX2 bez próby na konkretnym pliku. Kopia pliku programu sprzed zmiany leży w katalogu weryfikacji z 1 października 2026 (`/danaco/programy/katalog/weryfikacja-2026-10-01/kopie-programow/model-viewer-kadr.mjs.przed`); to informacja historyczna, nie ścieżka do używania w pracy.
+Ścieżka KTX2 nie była testowana: do wytworzenia takiego pliku potrzebne jest narzędzie `toktx`, którego na serwerze brakuje. Nie obiecuj więc poprawnego kadru modelu z teksturami KTX2 bez próby na konkretnym pliku. Kopia pliku programu sprzed zmiany leży w katalogu weryfikacji z 1 października 2026 (`/danaco-nexus/danaco-programs/katalog/weryfikacja-2026-10-01/kopie-programow/model-viewer-kadr.mjs.przed`); to informacja historyczna, nie ścieżka do używania w pracy.
 
 ## 2. Kontrola jakości kompresji
 

@@ -29,7 +29,7 @@ obciążenie API z progami – skill `k6`; budżety wydajności stron – `lhci`
 
 py-spy, scalene, memray, 0x, autocannon, k6, hyperfine, go (`. /etc/profile.d/51-danaco-cache.sh`),
 pprof, valgrind, heaptrack – w PATH. `ptrace_scope=1`: py-spy `--pid` tylko przez
-`sudo /danaco/programy/bin/py-spy`; profilując od startu (`py-spy record -- …`) sudo zbędne.
+`sudo /danaco-nexus/danaco-programs/bin/py-spy`; profilując od startu (`py-spy record -- …`) sudo zbędne.
 `perf_event_paranoid=4`: `perf`/`samply` tylko `sudo /usr/bin/perf` (albo callgrind bez sudo).
 Ciężkie pomiary: `nice`, `GOMAXPROCS=8`, porty serwerów testowych z puli zadania na 127.0.0.1.
 Szczegóły: `references/narzedzia.md`.
@@ -38,7 +38,7 @@ Szczegóły: `references/narzedzia.md`.
 
 ### A. „Jest wolne” – pełna pętla (dowolny język)
 ```bash
-S=/danaco/programy/katalog/skille/profilery-wydajnosci/scripts
+S=/danaco-nexus/danaco-programs/katalog/skille/profilery-wydajnosci/scripts
 bash $S/skalowanie.sh "python3 raport.py" "4000 8000 16000 32000"     # program czyta $N
 bash $S/profil-python.sh wyn --scalene --memray -- python3 raport.py   # albo profil-node.sh / profil-go.sh
 # … zmiana w kodzie …

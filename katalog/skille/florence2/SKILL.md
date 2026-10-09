@@ -52,11 +52,11 @@ Kiedy nie używać:
 florence2 OBRAZ [--zadanie ZADANIE] [--tekst FRAZA] [--watki N]
 ```
 
-- Polecenie `florence2` to nakładka `/danaco/programy/bin/florence2`. Ustawia `HF_HUB_OFFLINE=1`,
+- Polecenie `florence2` to nakładka `/danaco-nexus/danaco-programs/bin/florence2`. Ustawia `HF_HUB_OFFLINE=1`,
   `TRANSFORMERS_VERBOSITY=error` i `PYTHONWARNINGS=ignore` oraz uruchamia skrypt
-  `/danaco/programy/obraz/florence2/program/florence2.py` w środowisku `python-obrazy`
-  (`/danaco/programy/obraz/python-obrazy/srodowisko/bin/python`).
-- Model leży w `/danaco/programy/modele/obraz/florence-2-large-hf/` (1,5 GB, tylko do odczytu).
+  `/danaco-nexus/danaco-programs/obraz/florence2/program/florence2.py` w środowisku `python-obrazy`
+  (`/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python`).
+- Model leży w `/danaco-nexus/danaco-programs/modele/obraz/florence-2-large-hf/` (1,5 GB, tylko do odczytu).
   Inny katalog modelu wskazuje zmienna `FLORENCE2_MODEL`.
 - Wynik trafia na standardowe wyjście (tekst albo JSON), czas zadania na stderr w postaci
   `[zadanie, X s]`. Dlatego w potokach dodawaj `2>/dev/null`.
@@ -138,7 +138,7 @@ florence2 faktura.png --zadanie ocr-ramki 2>/dev/null > ramki.json
 **Wiele obrazów jednym ładowaniem modelu**
 
 ```bash przepis
-PY=/danaco/programy/obraz/python-obrazy/srodowisko/bin/python
+PY=/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python
 magick rose: -resize 400% roza.png
 magick -size 300x200 gradient:white-blue gradient.png
 HF_HUB_OFFLINE=1 "$PY" "$SKILL_DIR/scripts/florence2_wsad.py" roza.png gradient.png \
@@ -150,7 +150,7 @@ HF_HUB_OFFLINE=1 "$PY" "$SKILL_DIR/scripts/florence2_wsad.py" roza.png gradient.
 **Podgląd ramek na obrazie**
 
 ```bash przepis
-PY=/danaco/programy/obraz/python-obrazy/srodowisko/bin/python
+PY=/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko/bin/python
 magick -size 200x200 xc:white obraz.png
 echo '{"bboxes": [[10, 10, 120, 100]], "labels": ["obiekt"]}' > od.json
 "$PY" "$SKILL_DIR/scripts/rysuj_ramki.py" obraz.png od.json podglad.png

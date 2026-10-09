@@ -46,18 +46,18 @@ haków to `w` — omija także kontrole jakości, więc używaj go świadomie.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `lazygit` → `/danaco/programy/bin/lazygit` → `/danaco/programy/kod/narzedzia/lazygit/lazygit` |
+| Polecenie | `lazygit` → `/danaco-nexus/danaco-programs/bin/lazygit` → `/danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit` |
 | Wersja | `version=0.65.1`, `build source=binaryRelease`, `git version=2.53.0` (`lazygit --version`) |
 | Źródło | plik `ZRODLO`: `lazygit_0.65.1_linux_x86_64.tar.gz`; obok `LICENSE` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "lazygit"`, wywołanie `lazygit -p /sciezka/repo`; `kiedy_NIE_uzywac`: automatyzacja przez agenta |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "lazygit"`, wywołanie `lazygit -p /sciezka/repo`; `kiedy_NIE_uzywac`: automatyzacja przez agenta |
 | Katalog konfiguracji | `lazygit --print-config-dir` → `~/.config/lazygit` (nie istnieje; lazygit zakłada w nim pusty `config.yml` przy pierwszym uruchomieniu — sprawdzone) |
-| Stan (ostatnie repozytoria itp.) | `XDG_STATE_HOME` → `~/.local/state/lazygit` = `/danaco/cache/konta/$USER/local/state/lazygit` |
+| Stan (ostatnie repozytoria itp.) | `XDG_STATE_HOME` → `~/.local/state/lazygit` = `/danaco-nexus/danaco-cache/konta/$USER/local/state/lazygit` |
 | Domyślna konfiguracja | `lazygit -c` (343 linie YAML) |
 
 ## 3. Pliki tymczasowe i konfiguracja
 
 - lazygit używa katalogu tymczasowego z `TMPDIR` (komunikat w programie: „Your temp directory (%s)
-  is not writeable”) — na serwerze `/danaco/cache/konta/$USER/tmp`.
+  is not writeable”) — na serwerze `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 - Konfigurację własną trzymaj w pliku podanym `-ucf` (`--use-config-file`, można kilka po przecinku)
   albo w katalogu `-ucd`; zmienne środowiskowe rozpoznawane przez program to m.in. `LG_CONFIG_FILE` i
   `CONFIG_DIR`. Plik projektu (np. `narzedzia/lazygit.yml`) można trzymać w repozytorium i uruchamiać

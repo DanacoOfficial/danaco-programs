@@ -53,41 +53,41 @@ Trzy zasady, które wynikają z prób i obowiązują w każdym przepisie:
 
 | Element | Wartość na serwerze Danaco |
 |---|---|
-| Polecenie `melt` | `/danaco/programy/bin/melt` — nakładka `sh` (Qt `offscreen`, `LC_NUMERIC=C`) uruchamiająca `/danaco/programy/wideo/shotcut/program/app/usr/bin/melt` (skrypt `sh` z paczki) |
+| Polecenie `melt` | `/danaco-nexus/danaco-programs/bin/melt` — nakładka `sh` (Qt `offscreen`, `LC_NUMERIC=C`) uruchamiająca `/danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/melt` (skrypt `sh` z paczki) |
 | Co ustawia skrypt `melt` | `LD_LIBRARY_PATH` (`…/usr/bin/lib`), `MLT_REPOSITORY` (`lib/mlt-7`), `MLT_DATA`, `MLT_PROFILES_PATH`, `MLT_MOVIT_PATH`, `FREI0R_PATH`, `LADSPA_PATH`, `PYTHONHOME`, `QT_PLUGIN_PATH`, `QML2_IMPORT_PATH`; potem uruchamia `bin/melt` → `melt-7` |
-| Polecenie `shotcut` | `/danaco/programy/bin/shotcut` → dowiązanie do `…/program/app/AppRun` (plik ELF środowiska AppImage) |
+| Polecenie `shotcut` | `/danaco-nexus/danaco-programs/bin/shotcut` → dowiązanie do `…/program/app/AppRun` (plik ELF środowiska AppImage) |
 | Co robi AppRun | czyta `app/shotcut.desktop` (`Exec=shotcut`), dopisuje katalogi paczki do `PATH`, `LD_LIBRARY_PATH` i `XDG_DATA_DIRS`, uruchamia skrypt `usr/bin/shotcut`; ten ustawia zmienne MLT jak wyżej, `LADSPA_PATH` tylko na wtyczki z paczki, przechodzi do katalogu programu i startuje `bin/shotcut` |
-| Katalog programu | `/danaco/programy/wideo/shotcut` (580 MB): `README.md`, `program/app` w postaci z wydania — nie zmieniać |
+| Katalog programu | `/danaco-nexus/danaco-programs/wideo/shotcut` (580 MB): `README.md`, `program/app` w postaci z wydania — nie zmieniać |
 | Wersje | `melt -version` → `melt 7.41.0`; `QT_QPA_PLATFORM=offscreen shotcut --version` → `Shotcut 26.8.1`. Plik `…/usr/bin/versions` podaje rewizje źródeł (mlt v7.40.0-27, shotcut v26.7.30, FFmpeg n8.1.2, x265 4.1, SVT-AV1 3.1.0, libvpx 1.15.2, opus 1.5.2, frei0r 3.2.3, movit 1.6.3, rubberband 4.0.0, vid.stab 1.1.2, OpenCV 4.14, whisper.cpp 1.8.3) — o wersji rozstrzygają binaria |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`: wpisy `melt` i `shotcut`, oba `status: dziala`, `zweryfikowano: 2026-09-29`, `skill: shotcut` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`: wpisy `melt` i `shotcut`, oba `status: dziala`, `zweryfikowano: 2026-09-29`, `skill: shotcut` |
 | Próby z rejestru | `melt -version` — kod 0. `shotcut --version` bez ekranu — kod 134, `Aborted (core dumped)`; działa z `QT_QPA_PLATFORM=offscreen` albo pod `xvfb-run -a` |
 | Moduły MLT | `…/usr/bin/lib/mlt-7`: 27 modułów, m.in. avformat, core, qt6, glaxnimate-qt6, kdenlive, plus, plusgpl, frei0r, movit, sox, rubberband, vidstab, opencv, xml |
 | Dane MLT | `…/usr/bin/share/mlt-7`: `profiles/` (76 profili), `presets/` (113 presetów), opisy usług `.yml` |
 | Konfiguracja | `melt` nie ma pliku konfiguracji — tylko zmienne (`MLT_PROFILE`, `QT_QPA_PLATFORM`). `shotcut`: `$HOME/.config/Meltytech/Shotcut.conf` i `$XDG_DATA_HOME/Meltytech/Shotcut/` albo jeden katalog `--appdata` (sekcja 3) |
 | Ekran okienkowy | `:99` — gniazdo `/tmp/.X11-unix/X99` (`nobody:ekran`), xauth `/etc/danaco/ekran/ekran.xauth` → katalog `/etc/danaco/ekran` (`root:ekran`, 750) |
-| Inne pliki paczki | `…/usr/bin/ffmpeg`, `ffprobe`, `ffplay`, `whisper-cli` — skrypty paczki Shotcut, nie polecenia rejestru; README każe wołać programy tylko z `/danaco/programy/bin` |
+| Inne pliki paczki | `…/usr/bin/ffmpeg`, `ffprobe`, `ffplay`, `whisper-cli` — skrypty paczki Shotcut, nie polecenia rejestru; README każe wołać programy tylko z `/danaco-nexus/danaco-programs/bin` |
 | Modele i dane | brak modeli; w `lib/` są biblioteki `libggml*` (whisper.cpp) bez plików modeli |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
-- `$TMPDIR` to `/danaco/cache/konta/$USER/tmp` (nieużywane pliki usuwa `systemd-tmpfiles` po 2 dniach).
+- `$TMPDIR` to `/danaco-nexus/danaco-cache/konta/$USER/tmp` (nieużywane pliki usuwa `systemd-tmpfiles` po 2 dniach).
   Próby i materiał testowy trzymaj tam, prawdziwe projekty i gotowe filmy — w katalogu projektu. Nigdy
   w katalogu domowym.
 - `melt` zapisuje tylko to, co wskazujesz w `-consumer` (film, WAV, PNG, XML) albo w `-serialise`.
   Katalog docelowy musi istnieć — inaczej `Could not open '…'` albo `error writing video frame: -2`
   i kod 1.
 - Moduł Qt przy rysowaniu tekstu buduje pamięć podręczną fontconfig. Przy środowisku serwera trafia ona
-  do `$XDG_CACHE_HOME/fontconfig` (`/danaco/cache/konta/$USER/xdg/fontconfig`), a w podstawionym
+  do `$XDG_CACHE_HOME/fontconfig` (`/danaco-nexus/danaco-cache/konta/$USER/xdg/fontconfig`), a w podstawionym
   katalogu domowym nie powstał żaden plik. Bez `XDG_CACHE_HOME` fontconfig zapisał 225 plików
   w `$HOME/.cache/fontconfig` (dom podstawiony w `$TMPDIR`); na serwerze `$HOME/.cache` jest
-  dowiązaniem do `/danaco/cache/konta/$USER/xdg`, więc i wtedy nic nie ląduje w domu. W sesji bez
+  dowiązaniem do `/danaco-nexus/danaco-cache/konta/$USER/xdg`, więc i wtedy nic nie ląduje w domu. W sesji bez
   zmiennych serwera wczytaj je najpierw: `. /etc/profile.d/51-danaco-cache.sh`.
 - `shotcut --version` i `--help` nie zapisują niczego.
 - Okno Shotcut bez `--appdata`: ustawienia w `$HOME/.config/Meltytech/Shotcut.conf` (serwer nie
   ustawia `XDG_CONFIG_HOME`), dane w `$XDG_DATA_HOME/Meltytech/Shotcut/` — `db.sqlite3`, `thumbnails/`,
   `proxies/`, `recent.ini`, `shotcut-log.txt`. Z `--appdata KATALOG` wszystko (ustawienia jako
   `shotcut.ini`) trafia do wskazanego katalogu, a w domu nie powstaje nic. Do prób:
-  `--appdata "$TMPDIR/shotcut-appdata"`; do stałej pracy: `--appdata /danaco/cache/konta/$USER/shotcut`.
+  `--appdata "$TMPDIR/shotcut-appdata"`; do stałej pracy: `--appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut`.
 - `Permission denied` przy katalogu domowym w próbach nie wystąpił. Gdyby Shotcut go zgłosił — użyj
   `--appdata`; gdyby fontconfig — ustaw `XDG_CACHE_HOME`. Praw katalogu domowego nie zmieniaj.
 - Awaria `shotcut` bez ekranu (`Aborted (core dumped)`) nie zostawia pliku `core` w katalogu bieżącym:
@@ -499,11 +499,11 @@ open shared object file` (brak kart DeckLink, bez znaczenia). Tryb okienkowy na 
 `/etc/danaco/ekran/ekran.xauth`: konto `admin` figuruje w grupie `ekran` (`getent group ekran`), ale bieżąca
 sesja jej nie ma (`id -Gn` → `admin`), więc odczyt nie działa. Dla konta z grupą `ekran` w sesji
 wywołanie wyglądałoby tak (niesprawdzone — w tej sesji brak dostępu):
-`DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth shotcut --appdata /danaco/cache/konta/$USER/shotcut "$PWD/projekt.mlt"`.
+`DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth shotcut --appdata /danaco-nexus/danaco-cache/konta/$USER/shotcut "$PWD/projekt.mlt"`.
 
 ## 6. Integracja z innymi programami serwera
 
-- `ffprobe` i `ffmpeg` (9.0.2, `/danaco/programy/bin` → `wideo/ffmpeg-9`; 7.0.2 usunięto 02.10.2026) — materiał próbny, kontrola
+- `ffprobe` i `ffmpeg` (9.0.2, `/danaco-nexus/danaco-programs/bin` → `wideo/ffmpeg-9`; 7.0.2 usunięto 02.10.2026) — materiał próbny, kontrola
   wyniku (`klatki`, `odch`, `astats` na poziom dźwięku) i wycinanie klatek. FFmpeg n8.1.2 z paczki
   Shotcut koduje wewnątrz `melt`; jego skryptów powłoki z katalogu programu nie wołaj.
 - `magick` — logo i plansze, piksel `%[pixel:p{x,y}]`, odchylenie jasności, `magick import -window root`
@@ -519,7 +519,7 @@ wywołanie wyglądałoby tak (niesprawdzone — w tej sesji brak dostępu):
   w tych próbach nieuruchamiany). `whisperx` → SRT → filtr `subtitle` (przepis 10; `whisperx`
   nieuruchamiany). `ffmpeg-normalize` — głośność gotowego eksportu do LUFS (nieuruchamiany).
 - `verthor` — pion 9:16 ze śledzeniem obiektu, gdy `crop center=1` (przepis 6) ucina ważną treść.
-- `bramka` nie uruchamia ani `melt`, ani `shotcut` (w `/danaco/programy/kod/bramka/bramka/*.py` nie ma
+- `bramka` nie uruchamia ani `melt`, ani `shotcut` (w `/danaco-nexus/danaco-programs/kod/bramka/bramka/*.py` nie ma
   odwołań) — to nie są narzędzia do kodu.
 
 ## 7. Wydajność

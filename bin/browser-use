@@ -1,12 +1,12 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # browser-use 0.13: agent przegladarki sterowany modelem jezykowym (wymaga klucza API modelu, np. ANTHROPIC_API_KEY).
 # Katalog stanu browser-use: $XDG_STATE_HOME, nie ~/.config (etap2).
-export CHROME_BIN="${CHROME_BIN:-/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
-export CHROMEDRIVER="${CHROMEDRIVER:-/danaco/programy/web/axe-core/program/chromedriver}"
-export FIREFOX_BIN="${FIREFOX_BIN:-/danaco/programy/web/playwright/firefox-1543/firefox/firefox}"
-export GECKODRIVER="${GECKODRIVER:-/danaco/programy/web/python-automatyzacja/program/geckodriver}"
+export CHROME_BIN="${CHROME_BIN:-/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
+export CHROMEDRIVER="${CHROMEDRIVER:-/danaco-nexus/danaco-programs/web/axe-core/program/chromedriver}"
+export FIREFOX_BIN="${FIREFOX_BIN:-/danaco-nexus/danaco-programs/web/playwright/firefox-1543/firefox/firefox}"
+export GECKODRIVER="${GECKODRIVER:-/danaco-nexus/danaco-programs/web/python-automatyzacja/program/geckodriver}"
 export SE_OFFLINE="${SE_OFFLINE:-true}" ANONYMIZED_TELEMETRY="${ANONYMIZED_TELEMETRY:-false}"
 S="${XDG_STATE_HOME:-$DANACO_KONTO/local/state}"
 export BROWSER_USE_CONFIG_DIR="${BROWSER_USE_CONFIG_DIR:-$S/browseruse}"
-exec /danaco/programy/web/python-automatyzacja/srodowisko/bin/browser-use "$@"
+exec /danaco-nexus/danaco-programs/web/python-automatyzacja/srodowisko/bin/browser-use "$@"

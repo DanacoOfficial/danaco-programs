@@ -48,7 +48,7 @@ prób własnych agentów, a nie do wykonywania zleceń.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `tiny-agents`, plik `/danaco/programy/bin/tiny-agents` |
+| Polecenie | `tiny-agents`, plik `/danaco-nexus/danaco-programs/bin/tiny-agents` |
 | Środowisko | `kod/python/srodowiska/wiedza` |
 | Pakiet `mcp` w tym środowisku | brak (sekcja 6) |
 | Dział | ai |
@@ -58,7 +58,7 @@ prób własnych agentów, a nie do wykonywania zleceń.
 | Serwer | tylko danaco-nexus |
 
 Zapisy wykonuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do
-zapisu, a `/danaco/programy` służy tylko do odczytu. Własne środowisko agenta zakładaj w
+zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu. Własne środowisko agenta zakładaj w
 katalogu zadania.
 
 ## 4. Szybki start
@@ -291,7 +291,7 @@ timeout -k 5 120 tiny-agents run ./agent.json
 5. Dla serwera MCP w `servers`: agent działa interpreterem, który ma pakiet `mcp`.
 6. Odpowiedź agenta oceniona wprost: czy model faktycznie wywołał narzędzie (pole `tool_calls`),
    a nie tylko opisał wywołanie tekstem.
-7. Po pracy procesy zatrzymane, porty wolne, w `~` i w `/danaco/programy` nic nie zapisano.
+7. Po pracy procesy zatrzymane, porty wolne, w `~` i w `/danaco-nexus/danaco-programs` nic nie zapisano.
 
 ## 11. Scenariusze zleceń
 
@@ -377,7 +377,7 @@ model (sekcja 6, punkt 3), a nie konfiguracja.
 3. Własne środowisko (`ta-venv`) zostaje w katalogu zadania albo jest usunięte przez `rm`
    (trafia do kosza), jeśli nie będzie potrzebne.
 4. `agent.json` zostaje w katalogu projektu bez sekretów.
-5. Nic nie zapisano w `~`, w `/danaco/programy` ani w środowisku `wiedza`.
+5. Nic nie zapisano w `~`, w `/danaco-nexus/danaco-programs` ani w środowisku `wiedza`.
 
 ## 17. Zmienne środowiska w pracy z agentem
 

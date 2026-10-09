@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1201,
+  "nastepny": 1221,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7219,6 +7219,126 @@
       "typ": "maszyna",
       "nazwa": "android",
       "dzial": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1201": {
+      "typ": "program",
+      "nazwa": "journalctl",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1202": {
+      "typ": "program",
+      "nazwa": "sar",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1203": {
+      "typ": "program",
+      "nazwa": "tcpdump",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1204": {
+      "typ": "program",
+      "nazwa": "smartctl",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1205": {
+      "typ": "program",
+      "nazwa": "nvme",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1206": {
+      "typ": "program",
+      "nazwa": "needrestart",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1207": {
+      "typ": "program",
+      "nazwa": "ufw",
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny"
+    },
+    "danaco-id-1208": {
+      "typ": "program",
+      "nazwa": "nft",
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny"
+    },
+    "danaco-id-1209": {
+      "typ": "program",
+      "nazwa": "ip",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1210": {
+      "typ": "program",
+      "nazwa": "ping",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1211": {
+      "typ": "program",
+      "nazwa": "docker",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1212": {
+      "typ": "program",
+      "nazwa": "dmesg",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1213": {
+      "typ": "program",
+      "nazwa": "lshw",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1214": {
+      "typ": "program",
+      "nazwa": "sensors",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1215": {
+      "typ": "program",
+      "nazwa": "apt",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1216": {
+      "typ": "program",
+      "nazwa": "dpkg",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1217": {
+      "typ": "program",
+      "nazwa": "dust",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1218": {
+      "typ": "program",
+      "nazwa": "goaccess",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1219": {
+      "typ": "program",
+      "nazwa": "iperf3",
+      "dzial": "devops",
+      "stan": "aktywny"
+    },
+    "danaco-id-1220": {
+      "typ": "program",
+      "nazwa": "veeamconfig",
+      "dzial": "devops",
       "stan": "aktywny"
     }
   }

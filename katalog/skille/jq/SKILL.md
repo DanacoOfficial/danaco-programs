@@ -38,12 +38,12 @@ jq --version        # jq-1.8.1
 command -v jq        # /usr/bin/jq
 ```
 
-`jq` to **pakiet systemowy** `/usr/bin/jq`, poza drzewem `/danaco/programy`. Nie ma nakładki w
-`/danaco/programy/bin` i migracja układu katalogów serwera go nie dotyczy. Wersja **1.8.1** to aktualna
+`jq` to **pakiet systemowy** `/usr/bin/jq`, poza drzewem `/danaco-nexus/danaco-programs`. Nie ma nakładki w
+`/danaco-nexus/danaco-programs/bin` i migracja układu katalogów serwera go nie dotyczy. Wersja **1.8.1** to aktualna
 gałąź — pełne wsparcie dla `--argjson`, `try/catch`, `@csv`/`@tsv`, `--slurpfile`, `$ENV`, `getpath`,
 `walk` i operatora alternatywy `//`, których starsze dystrybucyjne paczki jq 1.6 nie miały lub miały inne.
 
-Rejestr: `/danaco/programy/katalog/rejestr/dane.json`, wpis `jq`, status „dziala". Próba zdrowia:
+Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json`, wpis `jq`, status „dziala". Próba zdrowia:
 `echo '{"a":{"b":1}}' | jq -e '.a.b == 1'`.
 
 ## 3. Pliki tymczasowe i cache
@@ -52,7 +52,7 @@ Rejestr: `/danaco/programy/katalog/rejestr/dane.json`, wpis `jq`, status „dzia
   podanych plików, a wynik wypisuje na standardowe wyjście. Nic nie zapisuje samo z siebie.
 - Zapis wyniku to zwykłe przekierowanie powłoki (`jq '…' in.json > out.json`). **Nigdy nie przekierowuj
   do tego samego pliku, który czytasz** — powłoka obcina plik do zera, zanim jq go przeczyta (przepis 11).
-- Dane testowe i pliki pośrednie trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie
+- Dane testowe i pliki pośrednie trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie
   ani `~`. jq jako filtr w potoku nie zostawia śladu na dysku, więc do prób wystarczy `echo '…' | jq`.
 
 ## 4. Przegląd opcji i składni

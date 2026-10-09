@@ -30,8 +30,8 @@ Bez `-h KATALOG_GNIAZDA -p PORT` `dropdb` łączy się z domyślnym gniazdem, a 
 Zanim usuniesz bazę, potwierdź cel tymi samymi parametrami:
 
 ```bash
-psql -h /danaco/projekty/sklep/pg -p 55432 -l
-dropdb -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test
+psql -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -l
+dropdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --if-exists sklep_test
 ```
 
 Zasady:

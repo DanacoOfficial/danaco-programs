@@ -53,7 +53,7 @@ Czego `date` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `date` |
-| ścieżka | `/danaco/programy/bin/date` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/date` |
 | implementacja | uutils coreutils 0.10 |
 | strefa serwera | UTC |
 | dziedzina w rejestrze | devops |

@@ -7,7 +7,7 @@ description: "Polecenie `dotnet` (.NET SDK 10) — tworzenie, budowanie, testowa
 
 ## 1. Do czego służy i kiedy sięgać
 
-`dotnet` (`/danaco/programy/bin/dotnet`, .NET SDK 10.0.401 z `kod/dotnet-maui/program`) — pełny cykl życia **zwykłego** projektu
+`dotnet` (`/danaco-nexus/danaco-programs/bin/dotnet`, .NET SDK 10.0.401 z `kod/dotnet-maui/program`) — pełny cykl życia **zwykłego** projektu
 C#/.NET: szkielet z szablonu, kompilacja, testy, publikacja, zarządzanie pakietami NuGet i
 rozwiązaniami wieloprojektowymi. Obejmuje też lekkie ASP.NET Core (minimalne API) bez pełnego MVC.
 
@@ -47,10 +47,10 @@ katalogu roboczym przez tamten skill w chwili pisania tego — nie jest to dupli
 $ dotnet --version
 10.0.401
 $ dotnet --list-sdks
-10.0.401 [/danaco/programy/kod/dotnet-maui/program/sdk]
+10.0.401 [/danaco-nexus/danaco-programs/kod/dotnet-maui/program/sdk]
 $ dotnet --list-runtimes
-Microsoft.AspNetCore.App 10.0.12 [/danaco/programy/kod/dotnet-maui/program/shared/Microsoft.AspNetCore.App]
-Microsoft.NETCore.App 10.0.12 [/danaco/programy/kod/dotnet-maui/program/shared/Microsoft.NETCore.App]
+Microsoft.AspNetCore.App 10.0.12 [/danaco-nexus/danaco-programs/kod/dotnet-maui/program/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.12 [/danaco-nexus/danaco-programs/kod/dotnet-maui/program/shared/Microsoft.NETCore.App]
 ```
 
 Praca lokalna, bezokienna; **dostęp do sieci potwierdzony** (NuGet.org osiągalny — inaczej niż
@@ -216,7 +216,7 @@ $ cat Biblioteka.csproj
 ```
 **Wynik potwierdzony testem:** realne zapytanie sieciowe do `api.nuget.org`, pobranie i
 zainstalowanie **najnowszej** wersji (13.0.4, rozstrzygnięte automatycznie bez podania numeru) do
-pamięci podręcznej konta `$NUGET_PACKAGES` (`/danaco/cache/konta/<konto>/nuget/packages`, ustawia nakładka) — dostęp do sieci na tym serwerze dla
+pamięci podręcznej konta `$NUGET_PACKAGES` (`/danaco-nexus/danaco-cache/konta/<konto>/nuget/packages`, ustawia nakładka) — dostęp do sieci na tym serwerze dla
 `dotnet` jest w pełni otwarty (weryfikowane też bezpośrednio: `curl https://api.nuget.org/v3/
 index.json` → kod 200), inaczej niż w wielu izolowanych środowiskach Pythona tego rejestru.
 
@@ -319,7 +319,7 @@ sygnał, że coś zostanie wycięte).
 **Pułapka na tym serwerze:** systemowego .NET nie ma (pakiet apt usunięty 01.10.2026), więc
 aplikacja zależna od frameworka uruchomiona wprost (`./out/K`) kończy się `You must install .NET to
 run this application … .NET location: Not found`. Uruchamiaj ją `dotnet K.dll` (nakładka ustawia
-`DOTNET_ROOT`) albo `DOTNET_ROOT=/danaco/programy/kod/dotnet-maui/program ./K`.
+`DOTNET_ROOT`) albo `DOTNET_ROOT=/danaco-nexus/danaco-programs/kod/dotnet-maui/program ./K`.
 
 ## 5. Jakość, wydajność, limity, typowe błędy
 

@@ -34,24 +34,24 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `trivy` → `/danaco/programy/bezpieczenstwo/trivy` |
+| Polecenie | `trivy` → `/danaco-nexus/danaco-programs/bezpieczenstwo/trivy` |
 | Wersja | `trivy version` → `Version: 0.74.0` + data bazy (`UpdatedAt`, `NextUpdate`) |
-| Cache konta | `--cache-dir` domyślnie `$XDG_CACHE_HOME/trivy` (dla admina `/danaco/cache/konta/admin/xdg/trivy`): baza 1,4 GB + reguły `policy/` 3 MB |
-| Wspólna baza | `/danaco/cache/trivy/db/trivy.db` (1,4 GB, właściciel root, tylko do odczytu; stan bazy z 30.09.2026) |
+| Cache konta | `--cache-dir` domyślnie `$XDG_CACHE_HOME/trivy` (dla admina `/danaco-nexus/danaco-cache/konta/admin/xdg/trivy`): baza 1,4 GB + reguły `policy/` 3 MB |
+| Wspólna baza | `/danaco-nexus/danaco-cache/trivy/db/trivy.db` (1,4 GB, właściciel root, tylko do odczytu; stan bazy z 30.09.2026) |
 | Sieć | aktualizacja bazy (raz na dobę) z `mirror.gcr.io`; reguły `config` z `mirror.gcr.io/aquasec/trivy-checks` |
 
 **Nie pobieraj własnej kopii bazy (1,4 GB) do katalogu zadania.** Użyj istniejącej:
 
 ```bash
 # baza wspólna, bez zapisu: fs i sbom
-trivy fs --cache-dir /danaco/cache/trivy --skip-db-update --scanners vuln -q projekt
+trivy fs --cache-dir /danaco-nexus/danaco-cache/trivy --skip-db-update --scanners vuln -q projekt
 # obraz: dodatkowo cache warstw w pamięci (wspólny katalog nie ma prawa zapisu do fanal.db)
-trivy image --cache-dir /danaco/cache/trivy --cache-backend memory --skip-db-update --scanners vuln -q obraz:tag
+trivy image --cache-dir /danaco-nexus/danaco-cache/trivy --cache-backend memory --skip-db-update --scanners vuln -q obraz:tag
 ```
 
 Bez `--cache-backend memory` skan obrazu ze wspólną bazą kończy się `unable to open cache DB:
-open /danaco/cache/trivy/fanal/fanal.db: permission denied`. Sprawdź świeżość bazy przed raportem
-(`cat /danaco/cache/trivy/db/metadata.json` → `UpdatedAt`) i podaj ją w raporcie — baza sprzed kilku
+open /danaco-nexus/danaco-cache/trivy/fanal/fanal.db: permission denied`. Sprawdź świeżość bazy przed raportem
+(`cat /danaco-nexus/danaco-cache/trivy/db/metadata.json` → `UpdatedAt`) i podaj ją w raporcie — baza sprzed kilku
 dni nie zna najnowszych CVE.
 
 Czasy z bazą w cache: `fs` 0,1–0,2 s, obraz alpine 0,7 s, obraz Debian 1,2 s, `config` 1,1 s;
@@ -113,7 +113,7 @@ konfiguracje z numerami reguł.
 
 Projekt próbny: `requirements.txt` (`django==2.2.0`, `requests==2.19.0`, `flask==2.0.0`) i
 `package-lock.json` (`lodash 4.17.15`, `minimist 1.2.5`). Zmienna `T="trivy fs --cache-dir
-/danaco/cache/trivy --skip-db-update --scanners vuln -q"`.
+/danaco-nexus/danaco-cache/trivy --skip-db-update --scanners vuln -q"`.
 
 ### Przepis 1. Skan katalogu do JSON i liczby wg wagi
 
@@ -152,7 +152,7 @@ bez poprawki. Pełny raport (bez `--ignore-unfixed`) dołącz osobno.
 ### Przepis 4. Plan naprawy — minimalna wersja docelowa na pakiet
 
 ```bash
-python3 /danaco/programy/katalog/skille/trivy/references/plan-naprawy.py wynik.json
+python3 /danaco-nexus/danaco-programs/katalog/skille/trivy/references/plan-naprawy.py wynik.json
 # CRITICAL package-lock.json: minimist 1.2.5 -> 1.2.6  (1 CVE)
 # CRITICAL requirements.txt: django 2.2.0 -> 5.2.16  (41 CVE)
 # HIGH     package-lock.json: lodash 4.17.15 -> 4.18.0  (7 CVE)
@@ -181,7 +181,7 @@ wyjątki same wygasają. Każdy wpis: CVE, powód, termin, właściciel.
 ### Przepis 6. Obraz kontenera
 
 ```bash
-trivy image --cache-dir /danaco/cache/trivy --cache-backend memory --skip-db-update \
+trivy image --cache-dir /danaco-nexus/danaco-cache/trivy --cache-backend memory --skip-db-update \
   --scanners vuln -q -f json --output obraz.json debian:bookworm-slim
 jq -r '[.Results[].Vulnerabilities[]?.Status] | group_by(.) | map("\(.[0])=\(length)") | join(" ")' obraz.json
 # affected=176 fix_deferred=39 fixed=1 will_not_fix=14
@@ -203,13 +203,13 @@ użytkownik root), `DS-0029` (HIGH), `DS-0026` (LOW, brak HEALTHCHECK). Na Deplo
 `privileged: true` i `nginx:latest`: 18 ustaleń, m.in. `KSV-0017` Privileged (HIGH), `KSV-0014`
 system plików nie tylko do odczytu (HIGH), `KSV-0013` tag `latest`, `KSV-0011/0018` brak limitów CPU i
 pamięci. `ADD https://…` w Dockerfile nie został zgłoszony — `hadolint` uzupełnia.
-`config` używa reguł z cache konta (`policy/`); z `--cache-dir /danaco/cache/trivy` też zadziałało.
+`config` używa reguł z cache konta (`policy/`); z `--cache-dir /danaco-nexus/danaco-cache/trivy` też zadziałało.
 `config` **nie zna `--skip-db-update`** (`unknown flag`) — tu jest `--skip-check-update`.
 
 ### Przepis 8. Sekrety w plikach
 
 ```bash
-trivy fs --cache-dir /danaco/cache/trivy --skip-db-update --scanners secret -q -f json --output sek.json katalog
+trivy fs --cache-dir /danaco-nexus/danaco-cache/trivy --skip-db-update --scanners secret -q -f json --output sek.json katalog
 jq -r '.Results[] | .Target as $t | .Secrets[]? | "\($t):\(.StartLine) \(.RuleID) \(.Severity)"' sek.json
 # app.env:1 github-pat CRITICAL
 # app.env:2 stripe-secret-token CRITICAL
@@ -223,8 +223,8 @@ bywają pomijane — do testu skuteczności używaj losowych ciągów o realnym 
 ### Przepis 9. SBOM i skan SBOM
 
 ```bash
-trivy fs --cache-dir /danaco/cache/trivy --skip-db-update -q --format cyclonedx --output sbom.json projekt
-trivy sbom --cache-dir /danaco/cache/trivy --skip-db-update -q sbom.json
+trivy fs --cache-dir /danaco-nexus/danaco-cache/trivy --skip-db-update -q --format cyclonedx --output sbom.json projekt
+trivy sbom --cache-dir /danaco-nexus/danaco-cache/trivy --skip-db-update -q sbom.json
 ```
 
 SBOM krąży między etapami potoku bez kodu źródłowego; skan SBOM daje te same CVE.

@@ -5,8 +5,8 @@ description: "Pięć bibliotek Pythona ze środowiska „dokumenty\" (`srodowisk
 
 # dokumenty-narzedzia — typ pliku, wzory, szybki PDF, TIFF
 
-Pięć małych bibliotek ze środowiska `/danaco/programy/dokumenty/python-dokumenty/srodowisko`
-(interpreter `…/srodowisko/bin/python3`; polecenia CLI są też w `/danaco/programy/bin`). Bez modeli
+Pięć małych bibliotek ze środowiska `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko`
+(interpreter `…/srodowisko/bin/python3`; polecenia CLI są też w `/danaco-nexus/danaco-programs/bin`). Bez modeli
 AI, bez sieci. Wersje sprawdzone 02.10.2026: filetype 1.2.0, latex2mathml 3.81.1, pylatexenc 2.11,
 pypdfium2 5.13.0 (PDFium 153.0.7999.0), tifffile 2026.9.15. Brak `pip` w środowisku — wersję
 sprawdzaj `python3 -c "import x; print(x.__version__)"`.

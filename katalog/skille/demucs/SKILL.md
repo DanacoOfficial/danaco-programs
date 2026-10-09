@@ -11,7 +11,7 @@ license: Demucs — MIT; wagi HTDemucs — licencja projektu (użycie komercyjne
 Demucs (Meta AI) to sieć neuronowa rozdzielająca miks muzyczny na źródła. Wersja 4 (**HTDemucs**,
 hybrydowy transformer pracujący jednocześnie na przebiegu i spektrogramie) jest jednym z najlepszych
 otwartych modeli separacji. Na serwerze: **Demucs 4.1** w środowisku `whisperx`, trzy modele na dysku
-(`/danaco/programy/modele/muzyka/hf/hub`): `htdemucs`, `htdemucs_ft`, `htdemucs_6s`. Nakładka ustawia
+(`/danaco-nexus/danaco-programs/modele/muzyka/hf/hub`): `htdemucs`, `htdemucs_ft`, `htdemucs_6s`. Nakładka ustawia
 `HF_HUB_CACHE`, więc działa bez sieci na każdym koncie.
 
 Zmierzone (01.10.2026, CPU, miks testowy 6,74 s stereo 44,1 kHz: głos lektora + bas + akordy + bęben):
@@ -47,10 +47,10 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Nakładka | `/danaco/programy/bin/demucs` (ustawia `HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub`) |
-| Program | `/danaco/programy/dzwiek/whisperx/srodowisko/bin/demucs` (środowisko whisperx: torch CPU) |
-| Modele | `/danaco/programy/modele/muzyka/hf/hub/models--adefossez--HTDemucs`, `…--HTDemucs-ft`, `…--HTDemucs-6s` |
-| Python z biblioteką (API) | `/danaco/programy/dzwiek/whisperx/srodowisko/bin/python` (`import demucs.api`) |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/demucs` (ustawia `HF_HUB_CACHE=/danaco-nexus/danaco-programs/modele/muzyka/hf/hub`) |
+| Program | `/danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko/bin/demucs` (środowisko whisperx: torch CPU) |
+| Modele | `/danaco-nexus/danaco-programs/modele/muzyka/hf/hub/models--adefossez--HTDemucs`, `…--HTDemucs-ft`, `…--HTDemucs-6s` |
+| Python z biblioteką (API) | `/danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko/bin/python` (`import demucs.api`) |
 
 Bez nakładki (albo z innym `HF_HUB_CACHE`) Demucs próbuje pobrać wagi z `dl.fbaipublicfiles.com` do
 `TORCH_HOME` — w piaskownicy bez sieci kończy się błędem, a na kontach bez prawa zapisu w `TORCH_HOME`
@@ -165,7 +165,7 @@ od oryginału). Orientacyjnie: > 8 dB bardzo dobra separacja, 5–8 dB dobra z d
 ### Przepis 8. API Pythona (wsad w jednym procesie)
 
 ```python
-import demucs.api                                        # python: /danaco/programy/dzwiek/whisperx/srodowisko/bin/python
+import demucs.api                                        # python: /danaco-nexus/danaco-programs/dzwiek/whisperx/srodowisko/bin/python
 s = demucs.api.Separator(model="htdemucs", segment=7, shifts=0, jobs=4)
 orig, stems = s.separate_audio_file("miks.wav")          # słownik: drums, bass, other, vocals (tensory)
 for name, src in stems.items():
@@ -173,7 +173,7 @@ for name, src in stems.items():
 ```
 
 Sprawdzone: 4 stemy w 2,5 s łącznie z ładowaniem modelu, `samplerate` 44100. Uruchamiaj z
-`HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub` (nakładka `demucs` ustawia to tylko dla polecenia,
+`HF_HUB_CACHE=/danaco-nexus/danaco-programs/modele/muzyka/hf/hub` (nakładka `demucs` ustawia to tylko dla polecenia,
 nie dla własnego Pythona). Model ładuje się raz — dla wielu plików szybciej niż wielokrotne `demucs`.
 
 ### Przepis 9. Wsad katalogu utworów
@@ -235,10 +235,10 @@ mylą detektora) — przydatne przy montażu wideo do muzyki (skill `aubio`).
 ### Przepis 14. Gdy Demucs nie wystarcza — inne modele
 
 Na serwerze jest też `audio-separator` (środowisko python-dzwiek) z modelem MelBandRoformer
-(`/danaco/programy/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt`) — modele Roformer często dają
+(`/danaco-nexus/danaco-programs/modele/dzwiek/melbandroformer/MelBandRoformer.ckpt`) — modele Roformer często dają
 czystszy wokal niż HTDemucs (wyższe SDR w rankingach), ale są wolniejsze i mają tylko dwie ścieżki.
 Domyślny katalog modeli `audio-separator` to `/tmp/audio-separator-models` — wskazuj
-`--model_file_dir /danaco/programy/modele/dzwiek/melbandroformer -m MelBandRoformer.ckpt`, żeby nie
+`--model_file_dir /danaco-nexus/danaco-programs/modele/dzwiek/melbandroformer -m MelBandRoformer.ckpt`, żeby nie
 pobierał niczego z sieci. Porównaj obie separacje odsłuchem na najtrudniejszym fragmencie (gęsty refren).
 
 ### Przepis 15. Kontrola spójności: suma stemów = oryginał
@@ -303,7 +303,7 @@ wybrany wariant uruchamiasz na całości. Fragment wycinaj z WAV-a (dokładne gr
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| Próba pobierania z `dl.fbaipublicfiles.com`, `PermissionError` w TORCH_HOME | brak `HF_HUB_CACHE` (wywołanie spoza nakładki) | `demucs` z `/danaco/programy/bin` albo `HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub` |
+| Próba pobierania z `dl.fbaipublicfiles.com`, `PermissionError` w TORCH_HOME | brak `HF_HUB_CACHE` (wywołanie spoza nakładki) | `demucs` z `/danaco-nexus/danaco-programs/bin` albo `HF_HUB_CACHE=/danaco-nexus/danaco-programs/modele/muzyka/hf/hub` |
 | W wokalu słychać werble i talerze | trudny miks, szybki model | `htdemucs_ft`, `--shifts 2–3` |
 | Fortepian w `other`, nie w `piano` | ograniczenie `htdemucs_6s` | akceptuj albo inny model |
 | Brak pliku MP3/FLAC | brak opcji formatu | `--mp3`/`--flac` |

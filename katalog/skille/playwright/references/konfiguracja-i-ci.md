@@ -131,7 +131,7 @@ Najtańsze bramki pierwsze – zła składnia nie powinna czekać na start przeg
 ## 7. Wersje i aktualizacje
 
 Lokalny `@playwright/test` musi mieć tę samą wersję co przeglądarki w
-`/danaco/programy/web/playwright` (1.63.0 ↔ chromium-1243, firefox-1543, webkit-2359). Inna wersja
+`/danaco-nexus/danaco-programs/web/playwright` (1.63.0 ↔ chromium-1243, firefox-1543, webkit-2359). Inna wersja
 pakietu w projekcie klienta = inne numery przeglądarek = `Executable doesn't exist`. Wtedy: przypnij
 `@playwright/test@1.63.0` w projekcie na czas pracy na Nexusie albo zgłoś właścicielowi pobranie
 przeglądarek dla nowej wersji (setki MB) – nie uruchamiaj `playwright install` na własną rękę.

@@ -25,7 +25,7 @@ lub agenta na podstawie listy obrazów z raportu (przepis 4).
 
 ## 2. Uruchamianie
 
-- `ace` 1.4.6 (Node.js) w `/danaco/programy/bin`; `ace --version`. Pracuje lokalnie, bez sieci;
+- `ace` 1.4.6 (Node.js) w `/danaco-nexus/danaco-programs/bin`; `ace --version`. Pracuje lokalnie, bez sieci;
   dokument EPUB 1–2 rozdziałów: ok. 1,5 s.
 - Wewnątrz uruchamia Chromium bez okna: w logu mogą wystąpić komunikaty `ERROR:gpu/ipc/...
   ContextResult::kTransientFailure` – nie wpływają na wynik.

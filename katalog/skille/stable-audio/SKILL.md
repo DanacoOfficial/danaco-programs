@@ -21,14 +21,14 @@ z opisem mierzono modelem CLAP (`references/clap.py`, kosinus; 0,3–0,6 = dobre
 | piosenka z wokalem i tekstem (także po polsku) | `acestep-cpp`, `ace-step` |
 | lektor, mowa | `piper`, `chatterbox`, `python-lektor-*` (model nie mówi) |
 | konkretna melodia, nuty, instrumenty akustyczne | `fluidsynth`, `sfizz_render`, `python-dawdreamer` |
-| gotowa muzyka na licencji CC | `/danaco/programy/zasoby/media/muzyka` (Kevin MacLeod, Kenney) |
+| gotowa muzyka na licencji CC | `/danaco-nexus/danaco-programs/zasoby/media/muzyka` (Kevin MacLeod, Kenney) |
 | dżingiel marki o powtarzalnym brzmieniu | `python-dawdreamer` (Surge XT) — deterministyczny |
 
 ## 2. Uruchamianie
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `python-stable-audio` (nakładka ustawia `HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub`) |
+| Polecenie | `python-stable-audio` (nakładka ustawia `HF_HUB_CACHE=/danaco-nexus/danaco-programs/modele/muzyka/hf/hub`) |
 | CLI | `python-stable-audio -m stable_audio_3.cli …` (albo `…/stable-audio/srodowisko/bin/stable-audio`) |
 | Modele | `…/hf/hub/models--stabilityai--stable-audio-3-small-{music,sfx}` (po 3,3 GB) |
 | Środowisko | `stable-audio-3` 0.1.0, torch 2.7.1+cpu, transformers 5.8 (bez librosa i scipy) |
@@ -107,7 +107,7 @@ większy niż wpływ kroków. Generuj 3–6 wariantów i wybierz miarą + odsłu
 python-stable-audio -m stable_audio_3.cli --model small-music --device cpu \
   -p "upbeat corporate background, acoustic guitar, light percussion, positive, 110 BPM" \
   --duration 30 --seed 1 -o podklad.wav
-python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/mastering.py podklad.wav podklad_m.wav -20 -1.5
+python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/mastering.py podklad.wav podklad_m.wav -20 -1.5
 ```
 
 Pod lektorem podkład ma być 6–10 LU ciszej niż głos (lektor −16 → podkład −22…−26), albo
@@ -126,7 +126,7 @@ Efekty z modelu często mają ciszę na początku/końcu albo dodatkowe zdarzeni
 ### Przepis 3. Kilka wariantów jednym wczytaniem modelu i wybór najlepszego
 
 ```bash
-R=/danaco/programy/katalog/skille/stable-audio/references
+R=/danaco-nexus/danaco-programs/katalog/skille/stable-audio/references
 for s in 1 2 3 4; do
   printf "lofi$s\tlo-fi hip hop beat, dusty drums, mellow electric piano, vinyl crackle, 85 BPM\t\t10\t8\t1\t$s\n"
 done > zadania.tsv

@@ -1,4 +1,4 @@
 #!/bin/sh
 # go-callvis: graf wywolan programu Go.
-export PATH=/danaco/programy/kod/go/go/bin:$PATH
-exec /danaco/programy/kod/go-callvis/program/go-callvis "$@"
+export PATH=/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH
+exec /danaco-nexus/danaco-programs/kod/go-callvis/program/go-callvis "$@"

@@ -22,8 +22,8 @@ Kiedy NIE: kopia strony 1:1 (to szkic, nie klon — `clone` daje starter Next.js
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/designlang`, wersja 13.3.2 |
-| `designlang doctor` | Node, Playwright 1.63.0, Chromium `/danaco/programy/web/playwright/chromium-1243/…`, zapis, sieć — `All checks passed.` |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/designlang`, wersja 13.3.2 |
+| `designlang doctor` | Node, Playwright 1.63.0, Chromium `/danaco-nexus/danaco-programs/web/playwright/chromium-1243/…`, zapis, sieć — `All checks passed.` |
 | Czas | `stats`/`score` 1 s na stronie lokalnej; pełna ekstrakcja 0,9 s → **35 plików** |
 | Uwaga | `doctor` zakłada w bieżącym katalogu `design-extract-output/` — uruchamiaj w katalogu roboczym zadania |
 

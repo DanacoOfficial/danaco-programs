@@ -16,7 +16,7 @@ zaprojektowany pod **długą narrację i dialogi wielu głosów** (audiobook, wi
 głosu z próbki referencyjnej, w pełni offline.
 
 **B. Silnik lokalnych LLM (`llama-cli`, `llama-server`, `llama-mtmd-cli`).** Uruchamia modele
-GGUF z dysku: polskie `Bielik-11B`/`Bielik-minitron-7B`/`PLLuM-12B` (`/danaco/programy/modele/
+GGUF z dysku: polskie `Bielik-11B`/`Bielik-minitron-7B`/`PLLuM-12B` (`/danaco-nexus/danaco-programs/modele/
 tekst/`), a także osadzenia `bge-m3` i reranking `bge-reranker-v2-m3`. Daje lokalne API zgodne z OpenAI,
 generowanie tekstu, osadzenia i reranking do RAG oraz obsługę modeli wielomodalnych (obraz+tekst).
 
@@ -45,9 +45,9 @@ tekstu na danych, które nie mogą opuścić serwera; opis obrazu modelem wielom
 | Binaria (dowiązania w `bin/`) | `llama-cli`, `llama-server`, `llama-mtmd-cli` (`llama-tts` zdjęty z rejestru 02.10.2026) → `…/kod/llama-cpp/program/src/build/bin/` |
 | Wersja | `0.5.0-dev (build 1, commit 308883b)`, GNU 15.2.0, Linux x86_64 |
 | MOSS-TTS | moduł Pythona `moss_tts_delay.llama_cpp`; env `…/dzwiek/lektor/moss/srodowisko`; config `…/moss/program/konfiguracja/cpu.yaml` |
-| Modele tekstu | `/danaco/programy/modele/tekst/`: `bielik-11b-v3-instruct-gguf`, `bielik-minitron-7b-v3-instruct-gguf`, `pllum-12b-chat-2512-gguf`, osadzenia `bge-m3`, reranking `bge-reranker-v2-m3`, `mmlw-retrieval-roberta-large` |
-| Modele Qwen3 | `/danaco/programy/modele/obraz/enkodery/Qwen3-4B-Q8_0.gguf` — bazowy, enkoder tekstu Z-Image i FLUX.2 w `sd-cpp`; wariant Instruct-2507 wycofany 02.10.2026 (przepis 10) |
-| Rejestr | `/danaco/programy/katalog/rejestr/ai.json`, polecenie `llama-cli`, próba `llama-cli --version` |
+| Modele tekstu | `/danaco-nexus/danaco-programs/modele/tekst/`: `bielik-11b-v3-instruct-gguf`, `bielik-minitron-7b-v3-instruct-gguf`, `pllum-12b-chat-2512-gguf`, osadzenia `bge-m3`, reranking `bge-reranker-v2-m3`, `mmlw-retrieval-roberta-large` |
+| Modele Qwen3 | `/danaco-nexus/danaco-programs/modele/obraz/enkodery/Qwen3-4B-Q8_0.gguf` — bazowy, enkoder tekstu Z-Image i FLUX.2 w `sd-cpp`; wariant Instruct-2507 wycofany 02.10.2026 (przepis 10) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/ai.json`, polecenie `llama-cli`, próba `llama-cli --version` |
 
 Wszystkie binaria są na PATH przez `sciezki.sh`. **Polecenie `moss-tts` z INDEKS.md nie istnieje w
 `bin/`** — MOSS uruchamiaj wyłącznie jako moduł Pythona (sekcja 5). Praca CPU-only, offline, bez GPU.
@@ -55,17 +55,17 @@ Wszystkie binaria są na PATH przez `sciezki.sh`. **Polecenie `moss-tts` z INDEK
 ## 3. Pliki tymczasowe, pamięć i cache
 
 - **Brak cache na dysku.** Modele czytane są z katalogów modeli (tylko do odczytu); wynik zapisujesz sam.
-  Próby i wyniki trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+  Próby i wyniki trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - **Wczytanie modelu to stały koszt** (MOSS ~30 s; duże GGUF Q4/Q8 — kilkanaście sekund). Dla wielu
   fragmentów wczytaj model **raz**: MOSS jako biblioteka w pętli, LLM przez `llama-server` (model w RAM
   między zapytaniami), zamiast wielokrotnego startu CLI.
 - **`llama-server` trzyma model i KV-cache w RAM** przez cały czas działania — zatrzymuj go po pracy
   (`kill`), nie zostawiaj wiszącego procesu; jeden ciężki model naraz (`free -g` przed startem).
-- **Nie modyfikuj wspólnego `cpu.yaml`** w `/danaco/programy` — do eksperymentu skopiuj go do `$TMPDIR`
-  i wskaż `--config` na kopię (zasada: nic nie zmieniaj w `/danaco/programy`).
+- **Nie modyfikuj wspólnego `cpu.yaml`** w `/danaco-nexus/danaco-programs` — do eksperymentu skopiuj go do `$TMPDIR`
+  i wskaż `--config` na kopię (zasada: nic nie zmieniaj w `/danaco-nexus/danaco-programs`).
 - Ciężkie procesy uruchamiaj z `nice -n 19 ionice -c3` i hojnym `timeout`.
 - **Organizacja modeli na dysku ma znaczenie diagnostyczne:** polskie modele czatu leżą w dedykowanym
-  `/danaco/programy/modele/tekst/` (Bielik, PLLuM, bge), a Qwen3-4B w `…/modele/obraz/enkodery/` obok
+  `/danaco-nexus/danaco-programs/modele/tekst/` (Bielik, PLLuM, bge), a Qwen3-4B w `…/modele/obraz/enkodery/` obok
   enkoderów obrazu — to sygnał, że Qwen3-4B pełni tu rolę pomocniczą (enkoder/mały model), a do
   produkcyjnego czatu po polsku właściwe są modele z `modele/tekst/`. Wybieraj model świadomie według katalogu.
 
@@ -91,10 +91,10 @@ nie każdy render od nowa. Czasy LLM zależą od modelu i długości — traktuj
 
 ### Przepis 1. MOSS-TTS — synteza krótkiego zdania (pełny render)
 ```bash
-export PYTHONPATH=/danaco/programy/dzwiek/lektor/moss/program/src
+export PYTHONPATH=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/src
 nice -n 19 ionice -c3 timeout 280 \
-  /danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python -m moss_tts_delay.llama_cpp \
-  --config /danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml \
+  /danaco-nexus/danaco-programs/dzwiek/lektor/moss/srodowisko/bin/python -m moss_tts_delay.llama_cpp \
+  --config /danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml \
   --text "Dzień dobry, to jest krótki test." --output "$TMPDIR/wynik.wav" --max-tokens 300
 ```
 Zmierzony podział czasu: wczytanie backbone GGUF + LM heads ~10 s, tokenizator/dekoder ONNX ~7 s,
@@ -126,7 +126,7 @@ Niższy `--max-tokens` skraca czas proporcjonalnie, ale **ucina** audio, jeśli 
 
 ### Przepis 5. llama-cli — pojedyncze dokończenie (uwaga na tryb czatu!)
 ```bash
-llama-cli -m /danaco/programy/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/*.gguf \
+llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/*.gguf \
   -p "Wymień trzy stolice Europy." -n 200 -st --simple-io
 ```
 **Potwierdzona pułapka:** bez `-st/--single-turn` `llama-cli` wchodzi w tryb interaktywnego czatu i w
@@ -136,7 +136,7 @@ agenta użyj modelu docelowego, nie tego** (sekcja 1).
 
 ### Przepis 6. llama-server — lokalne API zgodne z OpenAI
 ```bash
-nice -n 19 llama-server -m /danaco/programy/modele/tekst/pllum-12b-chat-2512-gguf/*.gguf \
+nice -n 19 llama-server -m /danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf/*.gguf \
   -c 4096 --jinja --host 127.0.0.1 --port 18080 > "$TMPDIR/srv.log" 2>&1 &
 until curl -sf http://127.0.0.1:18080/health >/dev/null; do sleep 1; done
 curl -s http://127.0.0.1:18080/v1/chat/completions -H 'Content-Type: application/json' \
@@ -149,7 +149,7 @@ Po pracy `kill` procesu serwera.
 
 ### Przepis 7. llama-server — osadzenia do RAG (`--embedding`, bge-m3)
 ```bash
-llama-server -m /danaco/programy/modele/tekst/bge-m3/*.gguf --embedding --host 127.0.0.1 --port 18081 &
+llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bge-m3/*.gguf --embedding --host 127.0.0.1 --port 18081 &
 curl -s http://127.0.0.1:18081/v1/embeddings -H 'Content-Type: application/json' \
   -d '{"input":"Zdanie do zindeksowania."}' | jq '.data[0].embedding | length'
 ```
@@ -158,7 +158,7 @@ budowy indeksu wektorowego RAG bez wysyłania tekstu na zewnątrz. Zwraca wektor
 
 ### Przepis 8. llama-server — reranking wyników RAG (`--reranking`)
 ```bash
-llama-server -m /danaco/programy/modele/tekst/bge-reranker-v2-m3/*.gguf --reranking --host 127.0.0.1 --port 18082 &
+llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bge-reranker-v2-m3/*.gguf --reranking --host 127.0.0.1 --port 18082 &
 curl -s http://127.0.0.1:18082/v1/rerank -H 'Content-Type: application/json' \
   -d '{"query":"stolica Polski","documents":["Gdańsk nad morzem","Warszawa jest stolicą"]}' | jq '.results'
 ```
@@ -167,15 +167,15 @@ zapytania — drugi stopień RAG po osadzeniach (przepis 7). Całość lokalnie,
 
 ### Przepis 9. llama-mtmd-cli — opis obrazu modelem wielomodalnym
 ```bash
-llama-mtmd-cli -m /danaco/programy/modele/obraz/enkodery/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf \
-  --mmproj /danaco/programy/modele/obraz/enkodery/mmproj-F16.gguf --image obraz.png -p "Opisz ten obraz." -st
+llama-mtmd-cli -m /danaco-nexus/danaco-programs/modele/obraz/enkodery/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf \
+  --mmproj /danaco-nexus/danaco-programs/modele/obraz/enkodery/mmproj-F16.gguf --image obraz.png -p "Opisz ten obraz." -st
 ```
 `llama-mtmd-cli` łączy model językowy z projektorem wizyjnym (`--mmproj`) — opis/analiza obrazu lokalnie.
 Model Qwen2.5-VL leży w katalogu enkoderów obrazu (używany też przez `sd-cpp`/`comfyui`). Ciężki na CPU — testuj na jednym obrazie.
 
 ### Przepis 10. Wybór modelu tekstowego pod język i wielkość
 ```bash
-ls /danaco/programy/modele/tekst/     # bielik-11b (jakość), bielik-minitron-7b (szybciej), pllum-12b (duży)
+ls /danaco-nexus/danaco-programs/modele/tekst/     # bielik-11b (jakość), bielik-minitron-7b (szybciej), pllum-12b (duży)
 ```
 Do polskiego: `Bielik-11B-v3-Instruct` (najlepsza jakość, wolniejszy), `Bielik-minitron-7B` (kompromis,
 skill `bielik-minitron`), `PLLuM-12B-chat` (duży, polski). Q4_K_M/Q5_K_M to kwantyzacje mieszczące się w
@@ -280,8 +280,6 @@ korzystającej z `llama-server` już podlega bramce jak każdy inny projekt.
 
 ## 11. Licencja
 
-llama.cpp (silnik) — **MIT**. MOSS-TTS — sprawdź kartę modelu/punktu kontrolnego GGUF (OpenMOSS/ResembleAI)
-przed użyciem komercyjnym; modele lektorskie bywają publikowane z ograniczeniami. Qwen3-4B — Apache-2.0/Qwen
-(karta modelu). Bielik i PLLuM — sprawdź ich karty modeli (skill `bielik-minitron` dla Bielika-minitron);
-bge-m3/bge-reranker — MIT/Apache (karta modelu). Przed użyciem wyniku dowolnego modelu w materiale dla
-klienta zweryfikuj aktualną licencję konkretnego punktu kontrolnego.
+llama.cpp (silnik) — **MIT**. MOSS-TTS — karta modelu/punktu kontrolnego GGUF (OpenMOSS/ResembleAI).
+Qwen3-4B — Apache-2.0/Qwen (karta modelu). Bielik i PLLuM — karty modeli (skill `bielik-minitron` dla
+Bielika-minitron); bge-m3/bge-reranker — MIT/Apache (karta modelu).

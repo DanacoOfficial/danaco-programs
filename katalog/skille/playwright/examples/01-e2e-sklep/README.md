@@ -10,7 +10,7 @@ jako bramkę.
 
 **Polecenia (sprawdzone 01.10.2026 na danaco-nexus).**
 ```bash
-S=/danaco/programy/katalog/skille/playwright
+S=/danaco-nexus/danaco-programs/katalog/skille/playwright
 W=$TMPDIR/pw01 && mkdir -p $W && cp -a $S/examples/01-e2e-sklep/. $W/
 $S/scripts/przygotuj-projekt.sh $W --bez-szablonu      # lokalny @playwright/test 1.63.0 (0,9 s z pamięci npm)
 PORT=19001 $S/scripts/bramka-e2e.sh $W                 # webServer startuje app/serwer.mjs sam

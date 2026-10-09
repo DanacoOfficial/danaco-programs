@@ -54,10 +54,10 @@ zaprojektowanego pod długotrwałe połączenie z prawdziwym klientem.
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `kotlin-lsp` | `/danaco/programy/bin/kotlin-lsp` | 263.4702.0-EAP |
-| `lua-language-server` | `/danaco/programy/bin/lua-language-server` | 3.19.1 |
-| `marksman` | `/danaco/programy/bin/marksman` | 2026-02-08 |
-| `tailwindcss-language-server` | `/danaco/programy/bin/tailwindcss-language-server` | brak trybu `--version` (patrz pułapka, sekcja 6) |
+| `kotlin-lsp` | `/danaco-nexus/danaco-programs/bin/kotlin-lsp` | 263.4702.0-EAP |
+| `lua-language-server` | `/danaco-nexus/danaco-programs/bin/lua-language-server` | 3.19.1 |
+| `marksman` | `/danaco-nexus/danaco-programs/bin/marksman` | 2026-02-08 |
+| `tailwindcss-language-server` | `/danaco-nexus/danaco-programs/bin/tailwindcss-language-server` | brak trybu `--version` (patrz pułapka, sekcja 6) |
 
 Wszystkie cztery komunikują się domyślnie po **stdio** (`kotlin-lsp --stdio`, `marksman server`,
 `tailwindcss-language-server --stdio`; `lua-language-server` bez argumentów też wchodzi w tryb
@@ -239,7 +239,7 @@ testowaniu bez biblioteki klienckiej — nie trzy niezależne usterki trzech ró
 
 ## 5a. Wsadowa diagnostyka plików przez wspólny klient LSP (sprawdzone 01.10.2026)
 
-Klient z sąsiedniego skilla: `/danaco/programy/katalog/skille/serwery-jezyka-lsp/references/lsp_diagnostyka.py`
+Klient z sąsiedniego skilla: `/danaco-nexus/danaco-programs/katalog/skille/serwery-jezyka-lsp/references/lsp_diagnostyka.py`
 (otwiera pliki, zbiera `publishDiagnostics`, wypisuje `plik:linia:kolumna: poziom [źródło:kod]
 komunikat`, kod wyjścia 1 przy błędach; czeka na odpowiedź `initialize` przed dalszymi komunikatami).
 
@@ -277,7 +277,7 @@ wyjścia zawsze 0, parsuj JSON). **Kotlin** — kotlin-lsp potrzebuje projektu G
   problems found`) albo JSON (przepis 4), nigdy sam kod wyjścia jako bramkę "przeszło/nie przeszło".
 - **Pułapka braku CLI w `tailwindcss-language-server`** (przepis 7): próba `--version`/`--help`
   kończy się nieczytelnym zrzutem stosu JavaScript zamiast błędem CLI — jeśli potrzebujesz numeru
-  wersji, sprawdź plik `package.json` samego pakietu (`/danaco/programy/kod/node/lib/node_modules/
+  wersji, sprawdź plik `package.json` samego pakietu (`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/
   @tailwindcss/language-server/package.json`) zamiast próbować flag wiersza poleceń.
 - **Wydajność potwierdzona**: `lua-language-server --check` na jednym małym pliku — poniżej 2 s
   łącznie z inicjalizacją silnika; `marksman`/`tailwindcss-language-server` startują w ułamki sekundy;
@@ -340,7 +340,7 @@ kopii.
 
 ## Polecenie css-language-server
 
-`css-language-server` (`/danaco/programy/kod/node/bin/css-language-server`) to serwer języka dla CSS, SCSS i LESS z pakietu `@tailwindcss/language-server` 0.16.0 (silnik vscode-css-languageservice): diagnostyka, podpowiedzi właściwości i wartości, hover, wybór kolorów. W projektach z Tailwindem nie zgłasza `@tailwind`, `@apply`, `@theme` ani `@utility` jako nieznanych reguł, więc nadaje się do plików `.css` tam, gdzie zwykły serwer CSS dawałby fałszywe błędy.
+`css-language-server` (`/danaco-nexus/danaco-programs/kod/node/bin/css-language-server`) to serwer języka dla CSS, SCSS i LESS z pakietu `@tailwindcss/language-server` 0.16.0 (silnik vscode-css-languageservice): diagnostyka, podpowiedzi właściwości i wartości, hover, wybór kolorów. W projektach z Tailwindem nie zgłasza `@tailwind`, `@apply`, `@theme` ani `@utility` jako nieznanych reguł, więc nadaje się do plików `.css` tam, gdzie zwykły serwer CSS dawałby fałszywe błędy.
 
 Start wyłącznie przez `css-language-server --stdio` (komunikacja LSP po standardowym wejściu i wyjściu). Flagi `--help` ani `--version` nie istnieją – wypisują ślad błędu Node zamiast pomocy. Poprawność uruchomienia sprawdza się wysłaniem komunikatu `initialize` i odczytem odpowiedzi z polem `capabilities`:
 

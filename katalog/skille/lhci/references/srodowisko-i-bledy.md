@@ -4,9 +4,9 @@ Sprawdzone 02.10.2026.
 
 | Element | Stan |
 |---|---|
-| `lhci --version` | 0.15.1 (`/danaco/programy/bin/lhci` → `/danaco/programy/web/lighthouse-ci`) |
+| `lhci --version` | 0.15.1 (`/danaco-nexus/danaco-programs/bin/lhci` → `/danaco-nexus/danaco-programs/web/lighthouse-ci`) |
 | Lighthouse w lhci | **12.6.1** (pole `lighthouseVersion` w raporcie) – samodzielne `lighthouse --version` to 13.4.1; identyfikatory audytów i wyniki mogą się różnić między nimi |
-| Chrome | `CHROME_PATH=/danaco/programy/bin/chrome` (nakładka ustawia) |
+| Chrome | `CHROME_PATH=/danaco-nexus/danaco-programs/bin/chrome` (nakładka ustawia) |
 | `DISPLAY` | ustawiona w środowisku – zawsze `env -u DISPLAY lhci …` |
 | Czas | 1 strona × 3 przebiegi mobile ≈ 35–40 s; 2 strony × 3 ≈ 60 s; desktop × 1 ≈ 11 s |
 

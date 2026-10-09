@@ -1,6 +1,6 @@
 #!/bin/sh
-# jconsole (JDK 21 z /danaco/programy/kod/java/jdk-21). Program okienkowy: bez DISPLAY startuje na wirtualnym ekranie (xvfb-run -a), z DISPLAY - wprost. Kill nakladki konczy tez okno i Xvfb. Do samych liczb jcmd/jstat.
-J=/danaco/programy/kod/java/jdk-21/bin/jconsole
+# jconsole (JDK 21 z /danaco-nexus/danaco-programs/kod/java/jdk-21). Program okienkowy: bez DISPLAY startuje na wirtualnym ekranie (xvfb-run -a), z DISPLAY - wprost. Kill nakladki konczy tez okno i Xvfb. Do samych liczb jcmd/jstat.
+J=/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/jconsole
 if [ -n "${DISPLAY:-}" ]; then
   exec "$J" "$@"
 fi

@@ -80,7 +80,7 @@ Reguła scalania (komentarz w tym samym pliku, `/etc/gtags/gtags.conf`): „jeś
 istnieje dla danego typu pliku, jest używany; w przeciwnym razie, jeśli istnieje parser Pygments,
 jest używany" — czyli C/C++/Java/PHP zawsze idą szybką ścieżką wbudowaną, a każdy inny język
 rozpoznawany przez Pygments (setki lekserów — Python, Go, Rust, TypeScript, Kotlin, Ruby...) trafia
-do wtyczki `pygments-parser.so` (potwierdzone zainstalowaną wtyczką: `/danaco/programy/kod/gnu-global/program/usr/lib/x86_64-linux-gnu/gtags/pygments-parser.so`,
+do wtyczki `pygments-parser.so` (potwierdzone zainstalowaną wtyczką: `/danaco-nexus/danaco-programs/kod/gnu-global/program/usr/lib/x86_64-linux-gnu/gtags/pygments-parser.so`,
 Pygments 2.21.0). Inne gotowe etykiety w tym samym pliku: `native` (tylko wbudowany parser,
 domyślna), `pygments` (tylko wtyczka, nawet dla C/C++/Java/PHP — wolniejsze niż `native-pygments`
 bez korzyści), `ctags`/`new-ctags` (odpowiednio Exuberant/Universal Ctags jako silnik zamiast

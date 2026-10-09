@@ -9,7 +9,7 @@ N=${1:?liczba przebiegów}; shift; J=1
 [ "${1:-}" = "-j" ] && { J=$2; shift 2; }
 [ "${1:-}" = "--" ] && shift
 LOG=${TMPDIR:-/tmp}/powtarzaj-porazka.log; : > "$LOG"
-D=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/powt.XXXX")
+D=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/powt.XXXX")
 jeden() { # nr
   local i=$1
   if [ -n "${SEED_ENV:-}" ]; then env "$SEED_ENV=$i" "${@:2}" > "$D/$i.out" 2>&1; else "${@:2}" > "$D/$i.out" 2>&1; fi

@@ -20,7 +20,7 @@ globalnego stanu bez dekoratorów — najpierw rozdziel logikę od widoku.
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie globalne | `/danaco/programy/bin/storybook` → `storybook@10.6.0` (tylko do `init`) |
+| Polecenie globalne | `/danaco-nexus/danaco-programs/bin/storybook` → `storybook@10.6.0` (tylko do `init`) |
 | Po `init` | **`npx storybook …`** z katalogu projektu (wersja z `node_modules` projektu) |
 | `init` | `storybook init --yes --no-dev --features docs a11y` — 8,6 s, sieć (npm) |
 | `build` | `npx storybook build -o sb --quiet` — 1,9 s |

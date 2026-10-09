@@ -51,7 +51,7 @@ compiled against libxml2 2.15.1, linked with 21502
 compiled against libxslt 1.1.43, linked with 10145
 ```
 
-`saxon`/`saxon-query` to wrappery Java (`/danaco/programy/bin/saxon`, uruchamiają JAR Saxon-HE
+`saxon`/`saxon-query` to wrappery Java (`/danaco-nexus/danaco-programs/bin/saxon`, uruchamiają JAR Saxon-HE
 przez JVM — narzut startu JVM widoczny, ale nadal ułamki sekundy dla małych dokumentów).
 `xmlstarlet` to natywny plik binarny C (libxml2/libxslt pod spodem) — start natychmiastowy, bez
 narzutu JVM. Wszystkie trzy bezokienne, wyłącznie CPU, bez sieci.

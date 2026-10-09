@@ -83,9 +83,9 @@ Są dwa sposoby użycia:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/faker` |
-| Środowisko Pythona | `/danaco/programy/dokumenty/python-dokumenty/srodowisko` |
-| Interpreter z biblioteką | `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/faker` |
+| Środowisko Pythona | `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko` |
+| Interpreter z biblioteką | `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3` |
 | Wersja | 40.39.0 (`faker --version`) |
 | Opis w rejestrze | `danaco-id-0133`, dział `dane` |
 
@@ -270,7 +270,7 @@ faker -l xx_XX name > /dev/null 2>&1; echo "kod: $?"
 ### 6.8. Klienci jako JSON
 
 ```bash przepis
-PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
+PY=/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3
 $PY "$SKILL_DIR/scripts/generuj-klientow.py"
 $PY -m json.tool < klienci.json > /dev/null && echo json-poprawny
 # oczekiwane: zapisano 5 klientow
@@ -282,7 +282,7 @@ Każdy z pięciu rekordów ma własny NIP, REGON i adres.
 ### 6.9. Zamówienia jako CSV zweryfikowane w `duckdb`
 
 ```bash przepis
-PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3
+PY=/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3
 $PY "$SKILL_DIR/scripts/generuj-zamowienia.py"
 duckdb -csv -c "SELECT count(*) AS wiersze FROM read_csv_auto('zamowienia.csv');"
 # oczekiwane: zapisano zamowienia.csv
@@ -335,7 +335,7 @@ Brak modeli AI i danych chronionych prawem autorskim: wszystkie wzorce to syntet
 
 ### 10.1. Lista fikcyjnych klientów z NIP i adresem
 
-1. Uruchom `PY=/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python3`.
+1. Uruchom `PY=/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3`.
 2. Wykonaj `$PY "$SKILL_DIR/scripts/generuj-klientow.py"` w katalogu projektu.
 3. Sprawdź poprawność: `$PY -m json.tool < klienci.json > /dev/null`.
 4. Sprawdź sumy kontrolne NIP skryptem `sprawdz-nip.py`.

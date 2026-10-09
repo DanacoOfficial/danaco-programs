@@ -16,11 +16,11 @@ case "$(basename "$EXE")" in python*|pypy*) rodzaj=python;; esac
 if [ "$rodzaj" = natywny ] && /usr/bin/grep -aq 'runtime.gopanic' "$EXE" 2>/dev/null; then rodzaj=go; fi
 zrzut() {
   case $rodzaj in
-    python) $SUDO /danaco/programy/bin/py-spy dump --pid "$P" 2>&1;;
+    python) $SUDO /danaco-nexus/danaco-programs/bin/py-spy dump --pid "$P" 2>&1;;
     go)     printf 'goroutines -t\nexit\n' > "${TMPDIR:-/tmp}/dlv-cmd.$$"
-            $SUDO /danaco/programy/bin/dlv attach "$P" --init "${TMPDIR:-/tmp}/dlv-cmd.$$" --allow-non-terminal-interactive 2>&1 | sed -E "s/\x1b\[[0-9;]*m//g" | head -200
+            $SUDO /danaco-nexus/danaco-programs/bin/dlv attach "$P" --init "${TMPDIR:-/tmp}/dlv-cmd.$$" --allow-non-terminal-interactive 2>&1 | sed -E "s/\x1b\[[0-9;]*m//g" | head -200
             rm -f "${TMPDIR:-/tmp}/dlv-cmd.$$";;
-    natywny) $SUDO /danaco/programy/bin/gdb -q -p "$P" -batch -ex 'set pagination off' -ex 'thread apply all bt 25' 2>&1 \
+    natywny) $SUDO /danaco-nexus/danaco-programs/bin/gdb -q -p "$P" -batch -ex 'set pagination off' -ex 'thread apply all bt 25' 2>&1 \
                | /usr/bin/grep -E '^(Thread|#)';;
   esac
 }

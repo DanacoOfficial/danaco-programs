@@ -12,10 +12,10 @@ temat: "Izolowany węzeł RabbitMQ per projekt: zmienne środowiska, konfiguracj
 
 ## Skąd polecenia znają węzeł
 
-- Sześć poleceń w `/danaco/programy/bin/` to nakładki na `/danaco/programy/serwery/rabbitmq/program/sbin/`.
+- Sześć poleceń w `/danaco-nexus/danaco-programs/bin/` to nakładki na `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/`.
 - Łączą się z węzłem przez Erlang, a do tego potrzebują nazwy węzła i ciasteczka.
 - Domyślny węzeł `rabbit@danaco-nexus` nie istnieje. Zawsze podawaj `-n projekt@localhost` (to samo, co `RABBITMQ_NODENAME` serwera) albo wczytaj środowisko węzła.
-- Ciasteczko Erlanga musi być to samo co węzła. Nakładki biorą `~/.erlang.cookie` albo `/danaco/cache/konta/<konto>/rabbitmq-dom` (gdy dom jest zamknięty). Uruchamiaj polecenia z tego samego konta co serwer.
+- Ciasteczko Erlanga musi być to samo co węzła. Nakładki biorą `~/.erlang.cookie` albo `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom` (gdy dom jest zamknięty). Uruchamiaj polecenia z tego samego konta co serwer.
 - Start i zatrzymanie brokera opisuje skill `uslugi-zaplecza-na-zadanie`; ten skill dotyczy poleceń do już działającego węzła.
 
 ## Zmienne środowiska węzła projektu

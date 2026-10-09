@@ -1,5 +1,5 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco/programy tylko do odczytu (2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # CARGO_HOME konta: /danaco-nexus/danaco-programs tylko do odczytu (2026-10-02)
 # rustc (Rust, rustup): RUSTUP_HOME i CARGO_HOME takze bez /etc/environment (sesje z waskim PATH); 2026-10-01.
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}" CARGO_HOME
-exec /danaco/programy/kod/rust/cargo/bin/rustc "$@"
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}" CARGO_HOME
+exec /danaco-nexus/danaco-programs/kod/rust/cargo/bin/rustc "$@"

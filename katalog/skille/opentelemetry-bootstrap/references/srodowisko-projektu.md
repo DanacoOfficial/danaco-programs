@@ -12,7 +12,7 @@ temat: "opentelemetry-bootstrap w venv projektu: dlaczego nie z PATH, kolejnoś�
 
 ## Dlaczego nie wystarczy polecenie z `PATH`
 
-Polecenie `opentelemetry-bootstrap` z `/danaco/programy/bin` pochodzi ze środowiska `semgrep` i jest tam zależnością innego pakietu (`opentelemetry-instrumentation`), a nie celowo zainstalowanym programem. Z tego wynikają trzy ograniczenia:
+Polecenie `opentelemetry-bootstrap` z `/danaco-nexus/danaco-programs/bin` pochodzi ze środowiska `semgrep` i jest tam zależnością innego pakietu (`opentelemetry-instrumentation`), a nie celowo zainstalowanym programem. Z tego wynikają trzy ograniczenia:
 
 1. **Widzi tylko pakiety środowiska `semgrep`.** Biblioteki aplikacji z osobnego venv są dla niego niewidoczne.
 2. **`-a install` pisze do katalogu root.** Środowisko `semgrep` należy do root, więc instalacja z konta użytkownika kończy się błędem uprawnień.

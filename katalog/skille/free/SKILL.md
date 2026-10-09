@@ -53,7 +53,7 @@ Czego `free` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `free` |
-| ścieżka | `/danaco/programy/bin/free` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/free` |
 | wersja | procps-ng 4.0.4 |
 | dziedzina w rejestrze | devops |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

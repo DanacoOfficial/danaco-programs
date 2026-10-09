@@ -18,7 +18,7 @@ temat: "Obchodzenie się z sekretami, wyprowadzanie klucza (KDF) i czas otwarcia
 4. **Odczytane hasła nigdy nie trafiają na ekran ani do odpowiedzi.** `show -s -a Password` stosuj tylko w podstawieniu `$(…)` do kolejnego polecenia.
 5. **`export -f csv` i `show -s` ujawniają hasła jawnym tekstem.** Używaj ich tylko na wyraźne polecenie, a wynik kieruj do pliku 0600.
 6. **Jawne pliki z hasłami (CSV klienta, eksport) twórz jak najrzadziej.** Konwersję rób w potoku (przepis o migracji w `references/migracja-audyt-i-scalanie.md`).
-7. **`rm` na tym serwerze przenosi do kosza** `/danaco/kosz`, opróżnianego po dobie. Jawny plik z hasłami poleży tam; zgłoś właścicielowi, jeśli trzeba go usunąć od razu.
+7. **`rm` na tym serwerze przenosi do kosza** `/danaco-nexus/danaco-trash`, opróżnianego po dobie. Jawny plik z hasłami poleży tam; zgłoś właścicielowi, jeśli trzeba go usunąć od razu.
 8. **Bazę dla klienta i hasło główne przekazuj różnymi kanałami.**
 
 Przygotowanie plików z hasłem:

@@ -1,7 +1,7 @@
 # Przykład 2: komplet grafik social z jednego zdjęcia, z kontrolą kontrastu
 
 ```bash
-python3 /danaco/programy/katalog/skille/inkscape/scripts/warianty-logo.py logo-krzywe.svg war --jasne "#FFFFFF" --ciemne "#1E2A23" --detal "#FFFFFF"
+python3 /danaco-nexus/danaco-programs/katalog/skille/inkscape/scripts/warianty-logo.py logo-krzywe.svg war --jasne "#FFFFFF" --ciemne "#1E2A23" --detal "#FFFFFF"
 LOGO_NEGATYW=war/logo-negatyw.svg bash scripts/social-grafiki.sh zdjecie.jpg logo-krzywe.svg \
   "Meble z litego drewna – projekt i wykonanie" social 62 55
 ```

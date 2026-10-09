@@ -65,7 +65,7 @@ Po każdej zmianie danych uruchom `npm run sources` przed `npm run build`. Przyk
 ## 4. Naprawa katalogu HOME dla DuckDB
 
 DuckDB-WASM zapisywał rozszerzenia w zamkniętym katalogu domowym. Skutki przed 2 października 2026:
-`EACCES: permission denied, mkdir '/danaco/uzytkownik/<konto>/.duckdb/extensions/…'` i
+`EACCES: permission denied, mkdir '/danaco-nexus/danaco-user/<konto>/.duckdb/extensions/…'` i
 `Extension Autoloading Error … parquet`. Żadna tabela nie trafiała do raportu, a każda strona pokazywała
 `Catalog Error: Table with name … does not exist!`, choć `npm run build` kończył się kodem 0.
 
@@ -76,7 +76,7 @@ kontach `admin` i `agent`). Dla projektów utworzonych wcześniej:
 HOME=$XDG_CACHE_HOME/evidence-dom npm run sources
 ```
 
-albo przenieś poprawione skrypty z szablonu `/danaco/programy/kod/evidence/program/szablon`.
+albo przenieś poprawione skrypty z szablonu `/danaco-nexus/danaco-programs/kod/evidence/program/szablon`.
 
 ## 5. Podgląd na żywo
 

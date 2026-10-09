@@ -50,13 +50,13 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/sharp` → `/danaco/programy/kod/node/bin/sharp` → `…/lib/node_modules/sharp-cli/bin/cli.js` |
-| Biblioteka dla skryptów | `/danaco/programy/kod/node/lib/node_modules/sharp-cli/node_modules/sharp` (0.35.4) |
-| Node | `/danaco/programy/kod/node/bin/node` (v26) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/sharp` → `/danaco-nexus/danaco-programs/kod/node/bin/sharp` → `…/lib/node_modules/sharp-cli/bin/cli.js` |
+| Biblioteka dla skryptów | `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/sharp-cli/node_modules/sharp` (0.35.4) |
+| Node | `/danaco-nexus/danaco-programs/kod/node/bin/node` (v26) |
 
 Biblioteki **nie ma** w globalnym `node_modules` pod nazwą `sharp` (`require('sharp')` z samym
 `NODE_PATH=…/lib/node_modules` kończy się `Cannot find module 'sharp'`). W skryptach ustaw
-`NODE_PATH=/danaco/programy/kod/node/lib/node_modules/sharp-cli/node_modules` albo w projekcie
+`NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules/sharp-cli/node_modules` albo w projekcie
 zainstaluj `sharp` przez pnpm (magazyn wspólny). `require('sharp/package.json')` nie zadziała
 (pakiet ogranicza `exports`) — wersje: `sharp.versions` (`{ sharp: '0.35.4', vips: '8.18.6', … }`).
 
@@ -132,7 +132,7 @@ done
 W Node (sprawdzone — 480/960/1600 px: 23 KB / 76 KB / 207 KB WebP):
 
 ```js
-const sharp = require('sharp');   // NODE_PATH=/danaco/programy/kod/node/lib/node_modules/sharp-cli/node_modules
+const sharp = require('sharp');   // NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules/sharp-cli/node_modules
 for (const w of [480, 960, 1600])
   await sharp('foto.jpg').rotate().resize({ width: w }).webp({ quality: 78 }).toFile(`foto-${w}.webp`);
 ```
@@ -214,7 +214,7 @@ szerokość z wysokością, gdy `orientation` ≥ 5) wpisuj do `width`/`height` 
 ### Przepis 10. Wsad katalogu w Node z kontrolą błędów i równoległością
 
 ```js
-// NODE_PATH=/danaco/programy/kod/node/lib/node_modules/sharp-cli/node_modules node wsad.js
+// NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules/sharp-cli/node_modules node wsad.js
 const sharp = require('sharp'), fs = require('fs'), path = require('path');
 sharp.cache(false); sharp.concurrency(4);             // stała pamięć, 4 wątki libvips na obraz
 const we = 'zdjecia', wy = 'web'; fs.mkdirSync(wy, { recursive: true });

@@ -35,7 +35,7 @@ Nie używaj go, gdy:
 
 ## Instalacja i ścieżki na serwerze
 
-Polecenie leży w `/danaco/programy/bin/qr-marka` i jest w `PATH` na serwerze danaco-nexus; wersja w rejestrze to 1.9.2. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Przed pierwszym użyciem w sesji przeczytaj opis narzędziem `opis` tego serwera; bez tego hook blokuje uruchomienie. Polecenie `qr-marka` nie wymaga kluczy, kont ani dostępu do sieci.
+Polecenie leży w `/danaco-nexus/danaco-programs/bin/qr-marka` i jest w `PATH` na serwerze danaco-nexus; wersja w rejestrze to 1.9.2. Programy Danaco działają wyłącznie na danaco-nexus; z innych serwerów używaj serwera MCP `danaco-programy` i narzędzia `uruchom`. Przed pierwszym użyciem w sesji przeczytaj opis narzędziem `opis` tego serwera; bez tego hook blokuje uruchomienie. Polecenie `qr-marka` nie wymaga kluczy, kont ani dostępu do sieci.
 
 Do sprawdzania odczytu używaj polecenia `zbarimg` (także program serwera). Przy każdym uruchomieniu `zbarimg` może pojawić się komunikat D-Bus „Name Error” na wyjściu diagnostycznym; można go pominąć, a o wyniku świadczy odczytana treść.
 

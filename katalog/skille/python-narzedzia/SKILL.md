@@ -8,7 +8,7 @@ description: "Interpreter Pythona 3.13 środowiska „narzędzia” (polecenie p
 ## 1. Do czego i kiedy
 
 To interpreter **Python 3.13.15** (CPython zbudowany przez `uv` 0.12.13) w środowisku
-`/danaco/programy/kod/python/srodowiska/narzedzia`. To **to samo** środowisko, którego używają
+`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia`. To **to samo** środowisko, którego używają
 polecenia jakości kodu `pytest`, `mypy`, `coverage`, `dmypy`, `stubgen` (skill **`narzedzia`**).
 Ten skill opisuje stronę „piszę własny skrypt”: jakie biblioteki są pod ręką, jak ich używać i
 gdzie są granice.
@@ -41,10 +41,10 @@ Typowe zastosowania:
 
 | Element | Ścieżka / wartość |
 |---|---|
-| Nakładka | `/danaco/programy/bin/python-narzedzia` — skrypt `sh` z `exec …/narzedzia/bin/python "$@"` |
-| Interpreter | `/danaco/programy/kod/python/srodowiska/narzedzia/bin/python` (też `python3`, `python3.13`) |
-| Interpreter bazowy | `/danaco/programy/kod/python/uv/wersje/cpython-3.13-linux-x86_64-gnu/bin` (z `pyvenv.cfg`) |
-| Pakiety | `/danaco/programy/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages` |
+| Nakładka | `/danaco-nexus/danaco-programs/bin/python-narzedzia` — skrypt `sh` z `exec …/narzedzia/bin/python "$@"` |
+| Interpreter | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python` (też `python3`, `python3.13`) |
+| Interpreter bazowy | `/danaco-nexus/danaco-programs/kod/python/uv/wersje/cpython-3.13-linux-x86_64-gnu/bin` (z `pyvenv.cfg`) |
+| Pakiety | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/lib/python3.13/site-packages` |
 | `include-system-site-packages` | `false` — środowisko widzi tylko własne pakiety |
 | Wpisy w rejestrze | `srodowisko-narzedzia.json` (python, python3, cbor2, dotenv, pwiz, pwmigrate…), `narzedzia-danaco.json` („python (narzedzia)”), `kod.json` (hypothesis) |
 
@@ -53,15 +53,15 @@ Dlaczego nakładka, a nie dowiązanie: komentarz w `python-narzedzia` wyjaśnia,
 pakietów środowiska. Nie twórz własnych dowiązań do tego interpretera — wywołuj pełną ścieżkę albo
 `python-narzedzia`.
 
-Kolejność w `PATH` (po `. /danaco/programy/katalog/sciezki.sh`): katalog `narzedzia/bin` stoi przed
+Kolejność w `PATH` (po `. /danaco-nexus/danaco-programs/katalog/sciezki.sh`): katalog `narzedzia/bin` stoi przed
 `wiedza/bin`, `semgrep`, `mowa`, `glos`, `manim`, `python-obrazy` i przed `/usr/bin/python3`. Dlatego
 samo `python` oznacza właśnie to środowisko — ale tylko po wczytaniu `sciezki.sh`. W skryptach i
 zadaniach cron wpisuj pełną ścieżkę albo `python-narzedzia`, a nie gołe `python`. Sprawdzenie:
 ```bash
-. /danaco/programy/katalog/sciezki.sh
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh
 which -a python | head -3
 python -c 'import sys; print(sys.version.split()[0], sys.prefix)'
-# 3.13.15 /danaco/programy/kod/python/srodowiska/narzedzia
+# 3.13.15 /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia
 ```
 `/usr/bin/python3` to osobny, systemowy Python — bez tych pakietów.
 
@@ -98,7 +98,7 @@ SQLite 3.53.1.
 
 ## 4. Pliki tymczasowe i cache
 
-- Robocze skrypty i próby: `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (np. `mkdir -p "$TMPDIR/skrypt-x"`);
+- Robocze skrypty i próby: `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (np. `mkdir -p "$TMPDIR/skrypt-x"`);
   wyniki — w katalogu projektu; nic w `~` (konto nie założy tam pliku: `Permission denied`).
 - `__pycache__` powstaje obok importowanych modułów projektu. Żeby nie zaśmiecać projektu:
   `export PYTHONPYCACHEPREFIX="$TMPDIR/pycache"` (domyślnie zmienna jest pusta).
@@ -106,15 +106,15 @@ SQLite 3.53.1.
   `HYPOTHESIS_STORAGE_DIRECTORY="$TMPDIR/hypothesis" pytest …` — wtedy w projekcie nic nie powstaje.
 - `pytest` tworzy `.pytest_cache/`; wyłączenie: `-p no:cacheprovider`. `mypy` — `.mypy_cache/`
   (zmienna `MYPY_CACHE_DIR`), szczegóły w skillu `narzedzia`.
-- Cache `uv` i `pip` są wspólne: `UV_CACHE_DIR=/danaco/cache/uv`, `PIP_CACHE_DIR=/danaco/cache/pip`,
-  a `XDG_CACHE_HOME=/danaco/cache/konta/$USER/xdg` (z `/etc/profile.d/51-danaco-cache.sh`; w sesji
+- Cache `uv` i `pip` są wspólne: `UV_CACHE_DIR=/danaco-nexus/danaco-cache/uv`, `PIP_CACHE_DIR=/danaco-nexus/danaco-cache/pip`,
+  a `XDG_CACHE_HOME=/danaco-nexus/danaco-cache/konta/$USER/xdg` (z `/etc/profile.d/51-danaco-cache.sh`; w sesji
   bez tych zmiennych wczytaj ten plik).
 - Pliki baz SQLite w trybie WAL mają towarzyszy `plik.db-wal` i `plik.db-shm` — kopiuj/usuwaj je
   razem z bazą.
 
 ## 5. Przepisy krok po kroku (sprawdzone na serwerze)
 
-Przygotowanie: `. /danaco/programy/katalog/sciezki.sh; mkdir -p "$TMPDIR/py" && cd "$TMPDIR/py"`.
+Przygotowanie: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; mkdir -p "$TMPDIR/py" && cd "$TMPDIR/py"`.
 
 ### Przepis 1. Co jest w środowisku (bez `pip`)
 ```bash
@@ -252,7 +252,7 @@ korzeniu. `GitIgnoreSpec` odwzorowuje zachowanie gita dokładniej niż starsze
 ### Przepis 11. Potrzebny pakiet spoza środowiska — własne środowisko przez `uv`
 ```bash
 . /etc/profile.d/51-danaco-cache.sh           # UV_CACHE_DIR i reszta
-uv venv --python /danaco/programy/kod/python/srodowiska/narzedzia/bin/python "$TMPDIR/venv-zadanie"
+uv venv --python /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python "$TMPDIR/venv-zadanie"
 uv pip install --python "$TMPDIR/venv-zadanie/bin/python" NAZWA_PAKIETU
 ```
 Pułapka (sprawdzona): `uv venv --system-site-packages` na bazie tego interpretera **nie** daje

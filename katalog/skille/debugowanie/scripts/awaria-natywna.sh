@@ -6,7 +6,7 @@
 set -uo pipefail
 ZR=""; [ "${1:-}" = "--zrodlo" ] && { ZR=$2; shift 2; }
 [ "${1:-}" = "--" ] && shift
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/awaria.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/awaria.XXXX")
 echo "== 1. gdb: gdzie program padł"
 gdb -q -batch -ex 'set pagination off' -ex run -ex 'bt 15' -ex 'info frame' --args "$@" 2>&1 \
   | /usr/bin/grep -E '^(Program received|#[0-9]+|.*SIG[A-Z]+|\[Inferior .* exited)' | head -20

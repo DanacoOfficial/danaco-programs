@@ -28,8 +28,8 @@ MCP, sprawdzić wersję albo zrozumieć, skąd polecenie pochodzi i co może je 
 
 Polecenie `mcp` to interfejs wiersza poleceń pakietu Python `mcp` w wersji 1.29.0. Przyszło na
 serwer jako zależność środowiska `semgrep`
-(`/danaco/programy/bezpieczenstwo/semgrep/srodowisko`), a wymagany przez nie pakiet `typer` jest
-zainstalowany. Plik polecenia: `/danaco/programy/bin/mcp`.
+(`/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko`), a wymagany przez nie pakiet `typer` jest
+zainstalowany. Plik polecenia: `/danaco-nexus/danaco-programs/bin/mcp`.
 
 ## 2. Podpolecenia
 
@@ -69,7 +69,7 @@ Format wpisu w konfiguracji klienta jest prosty. Wzorzec jest w
 {
   "mcpServers": {
     "kalkulator-vat": {
-      "command": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python",
+      "command": "/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python",
       "args": ["/sciezka/do/projektu/serwer-mcp.py"]
     }
   }

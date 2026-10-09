@@ -5,11 +5,11 @@ m i0
 
 # image lines
 #-hugin  cropFactor=1
-i w500 h500 f0 v50 Ra-0.255903452634811 Rb0.00264827534556389 Rc-0.025177450850606 Rd-0.200720980763435 Re-0.71652615070343 Eev0 Er1 Eb1 r-0.0111573257640751 p-0.101149902698431 y-35.9999361491392 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a0 b-0.019956008937029 c0 d0 e0 g0 t0 Va1 Vb-0.174552334769441 Vc0.492125515086919 Vd-0.397357334928161 Vx0 Vy0  Vm5 n"/danaco/uzytkownik/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/a.jpg"
+i w500 h500 f0 v50 Ra-0.255903452634811 Rb0.00264827534556389 Rc-0.025177450850606 Rd-0.200720980763435 Re-0.71652615070343 Eev0 Er1 Eb1 r-0.0111573257640751 p-0.101149902698431 y-35.9999361491392 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a0 b-0.019956008937029 c0 d0 e0 g0 t0 Va1 Vb-0.174552334769441 Vc0.492125515086919 Vd-0.397357334928161 Vx0 Vy0  Vm5 n"/danaco-nexus/danaco-user/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/a.jpg"
 #-hugin  cropFactor=1
-i w500 h500 f0 v=0 Ra=0 Rb=0 Rc=0 Rd=0 Re=0 Eev0.00919523087941048 Er1.00893034354301 Eb1.00672748636141 r0.0180780391779543 p-0.0978570182112423 y-0.0744938924185496 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a=0 b=0 c=0 d=0 e=0 g=0 t=0 Va=0 Vb=0 Vc=0 Vd=0 Vx=0 Vy=0  Vm5 n"/danaco/uzytkownik/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/b.jpg"
+i w500 h500 f0 v=0 Ra=0 Rb=0 Rc=0 Rd=0 Re=0 Eev0.00919523087941048 Er1.00893034354301 Eb1.00672748636141 r0.0180780391779543 p-0.0978570182112423 y-0.0744938924185496 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a=0 b=0 c=0 d=0 e=0 g=0 t=0 Va=0 Vb=0 Vc=0 Vd=0 Vx=0 Vy=0  Vm5 n"/danaco-nexus/danaco-user/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/b.jpg"
 #-hugin  cropFactor=1
-i w500 h500 f0 v=0 Ra=0 Rb=0 Rc=0 Rd=0 Re=0 Eev0.0206559713091989 Er1.02053254450089 Eb1.01434157284968 r-0.0111638766347014 p-0.143114747391132 y35.8267660803677 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a=0 b=0 c=0 d=0 e=0 g=0 t=0 Va=0 Vb=0 Vc=0 Vd=0 Vx=0 Vy=0  Vm5 n"/danaco/uzytkownik/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/c.jpg"
+i w500 h500 f0 v=0 Ra=0 Rb=0 Rc=0 Rd=0 Re=0 Eev0.0206559713091989 Er1.02053254450089 Eb1.01434157284968 r-0.0111638766347014 p-0.143114747391132 y35.8267660803677 TrX0 TrY0 TrZ0 Tpy0 Tpp0 j0 a=0 b=0 c=0 d=0 e=0 g=0 t=0 Va=0 Vb=0 Vc=0 Vd=0 Vx=0 Vy=0  Vm5 n"/danaco-nexus/danaco-user/admin/tmp/skille-proby/dodatki-graficzne-systemowe/pano/c.jpg"
 
 
 # specify variables that should be optimized

@@ -24,11 +24,11 @@ dssim  # (wersja w nagłówku --help: 3.4.0)
 reg-cli --help | head -1
 ```
 
-`odiff` i `reg-cli`: `/danaco/programy/bin/odiff`, `/danaco/programy/kod/node/bin/reg-cli` (Node,
+`odiff` i `reg-cli`: `/danaco-nexus/danaco-programs/bin/odiff`, `/danaco-nexus/danaco-programs/kod/node/bin/reg-cli` (Node,
 zainstalowane globalnie — inaczej niż większość narzędzi Node na serwerze, które mają owijkę w `bin/` z
 ustawionym `CHROME_PATH`/`PLAYWRIGHT_BROWSERS_PATH`; `reg-cli` **nie** potrzebuje przeglądarki, sam tylko
-porównuje gotowe pliki graficzne). `dssim`: `/danaco/programy/bin/dssim` (binarium Rust,
-`/danaco/programy/grafika/dssim/program/dssim`). Żaden nie łączy się z siecią, nie potrzebuje modeli,
+porównuje gotowe pliki graficzne). `dssim`: `/danaco-nexus/danaco-programs/bin/dssim` (binarium Rust,
+`/danaco-nexus/danaco-programs/grafika/dssim/program/dssim`). Żaden nie łączy się z siecią, nie potrzebuje modeli,
 praca w pełni bezokienna, wyłącznie CPU. Operacje na obrazach kilkuset KB trwają dziesiątki milisekund do
 pojedynczych sekund (zależnie od rozdzielczości i liczby porównywanych plików) — `nice`/`ionice`/`timeout`
 niepotrzebne przy typowej pracy z zrzutami stron.
@@ -348,7 +348,7 @@ do bramek na wielu stronach odiff, dssim do oceny percepcyjnej wybranych par.
 
 - **odiff**: projekt open source (dmtrKovalenko/odiff), licencja **MIT** — użycie komercyjne bez ograniczeń.
 - **dssim** 3.4.0: projekt Kornela Lesińskiego (github.com/kornelski/dssim), **AGPL-3.0** (potwierdzone
-  `/danaco/programy/grafika/dssim/program/copyright`). AGPL wymaga udostępnienia kodu źródłowego **także
+  `/danaco-nexus/danaco-programs/grafika/dssim/program/copyright`). AGPL wymaga udostępnienia kodu źródłowego **także
   przy udostępnianiu programu jako usługi sieciowej** (nie tylko przy dystrybucji binarium) — użycie
   wewnętrzne na serwerze Nexusa jako bramka jakości we własnym procesie pracy (bez oferowania `dssim`
   jako usługi stronom trzecim) nie napotyka praktycznych ograniczeń, ale warto mieć świadomość tego

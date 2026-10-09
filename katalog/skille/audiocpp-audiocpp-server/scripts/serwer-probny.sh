@@ -9,7 +9,7 @@
 # Użycie: serwer-probny.sh [PORT]
 
 port="${1:-28090}"
-dziennik="${TMPDIR:-/danaco/cache}/serwer-audiocpp-$port.log"
+dziennik="${TMPDIR:-/danaco-nexus/danaco-cache}/serwer-audiocpp-$port.log"
 liczba_prob=20
 
 audiocpp-audiocpp_server --host 127.0.0.1 --port "$port" --backend cpu --ui > "$dziennik" 2>&1 &

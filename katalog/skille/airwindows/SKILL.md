@@ -65,7 +65,7 @@ To narzędzie ostatniego etapu obróbki gotowego pliku: nadaje charakter, a gło
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/airwindows` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/airwindows` |
 | Mechanizm | nakładka na `python-dzwiek` z programem `airwindows.py` |
 | Wtyczka | `Airwindows Consolidated.vst3` (także `.lv2`, `.clap`) ładowana przez pedalboard |
 | Lista efektów | `efekty.tsv` w katalogu programu |

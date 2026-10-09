@@ -1,6 +1,6 @@
 ---
 name: rembg
-description: Usuwa tło ze zdjęcia lokalnym modelem segmentacji (rembg, silnik ONNX Runtime na CPU) — bez internetu, bez usług zewnętrznych (Remove.bg itp.), z sześcioma gotowymi modelami już pobranymi na serwer (u2net, isnet-general-use, birefnet i warianty specjalizowane pod ludzi/portrety; bria-rmbg wycofany 02.10.2026 — zawsze podawaj -m). Sięgaj po ten skill przy przygotowaniu zdjęć produktowych do katalogu/sklepu, wycinaniu osoby/obiektu do kompozycji, generowaniu masek alfa do dalszej obróbki (Blender, montaż wideo) albo umieszczaniu elementu na nowym tle w materiale marketingowym.
+description: Usuwa tło ze zdjęcia lokalnym modelem segmentacji (rembg, silnik ONNX Runtime na CPU) — bez internetu, bez usług zewnętrznych (Remove.bg itp.), z ośmioma modelami już pobranymi na serwer (bria-rmbg — domyślny nakładki bez -m, birefnet-general, birefnet-portrait, isnet-general-use, u2net, u2netp, silueta, u2net_human_seg). Sięgaj po ten skill przy przygotowaniu zdjęć produktowych do katalogu/sklepu, wycinaniu osoby/obiektu do kompozycji, generowaniu masek alfa do dalszej obróbki (Blender, montaż wideo) albo umieszczaniu elementu na nowym tle w materiale marketingowym.
 ---
 
 # rembg — usuwanie tła ze zdjęcia (lokalny model AI)
@@ -10,15 +10,15 @@ description: Usuwa tło ze zdjęcia lokalnym modelem segmentacji (rembg, silnik 
 `rembg` uruchamia model segmentacji obrazu (sieć neuronowa w formacie ONNX, wykonywana na CPU przez
 `onnxruntime`) i zwraca obraz z usuniętym tłem — kanał alfa zamiast tła albo tło zastąpione wybranym
 kolorem. Cały proces jest **lokalny**: modele leżą już na dysku serwera
-(`/danaco/programy/modele/rembg/models/`), zero zależności od usług zewnętrznych typu Remove.bg, zero
+(`/danaco-nexus/danaco-programs/modele/rembg/models/`), zero zależności od usług zewnętrznych typu Remove.bg, zero
 kosztu API, zero ograniczeń liczby zdjęć.
 
-Na tym serwerze dostępnych jest **7 modeli już pobranych** (bez dodatkowego pobierania): `u2net`
-(ogólny, szybki), `u2netp` (mniejszy/szybszy wariant u2net), `u2net_human_seg` (wyspecjalizowany pod
-ludzi), `isnet-general-use` (nowszy, ogólny, dokładniejszy niż u2net), `birefnet-general`,
-`birefnet-portrait` (portrety). `bria-rmbg` — **model domyślny** rembg (bez `-m`) — wycofano 02.10.2026
-(przepis 6): bez `-m` rembg sięgnie po model, którego może już nie być na dysku. Pełna lista obsługiwanych nazw modeli jest szersza
-(`birefnet-dis`, `isnet-anime`, `sam`, `silueta`, `u2net_cloth_seg`…), ale te spoza wymienionej siódemki
+Na tym serwerze dostępnych jest **8 modeli już pobranych** (bez dodatkowego pobierania): `bria-rmbg`
+(**model domyślny** — nakładka bez `-m` wybiera go jawnie; najlepszy w porównaniu 09.10.2026, przepis 6),
+`birefnet-general`, `birefnet-portrait` (portrety), `isnet-general-use` (ogólny, dokładniejszy niż u2net),
+`u2net` (ogólny, szybki), `u2netp` (mniejszy/szybszy wariant u2net), `silueta` (mały, szybki),
+`u2net_human_seg` (wyspecjalizowany pod ludzi). Pełna lista obsługiwanych nazw modeli jest szersza
+(`birefnet-dis`, `isnet-anime`, `sam`, `u2net_cloth_seg`…), ale te spoza wymienionej ósemki
 **nie są jeszcze lokalnie pobrane** — użycie ich uruchomi pobieranie przez pośrednika sieci przy
 pierwszym wywołaniu.
 
@@ -42,7 +42,7 @@ pierwszym wywołaniu.
 
 ### 3.1 Polecenie i wersja
 
-W PATH jako `/danaco/programy/bin/rembg` (opakowanie środowiska `srodowiska/rembg`). Polecenie **nie ma**
+W PATH jako `/danaco-nexus/danaco-programs/bin/rembg` (opakowanie środowiska `srodowiska/rembg`). Polecenie **nie ma**
 prostego `--version` wypisującego numer w jednej linii poza standardowym `--version` Clicka — sprawdzone
 działa (`rembg --version` zwraca numer pakietu PyPI `rembg`). Uwaga: każde wywołanie wypisuje na stderr
 ostrzeżenie `onnxruntime: Failed to persist telemetry device ID; using an in-memory identifier` —
@@ -52,10 +52,10 @@ przy sprzątaniu, nic nie zawiera poza pustym śladem sesji.
 
 ### 3.2 Modele: lokalizacja katalogów
 
-Modele leżą pod `/danaco/programy/modele/rembg/models/<nazwa>/<nazwa>.onnx` — katalog `modele/` jest
-osobny od katalogu samego programu, zgodnie z ogólną zasadą serwera: `/danaco/programy/modele/…`
+Modele leżą pod `/danaco-nexus/danaco-programs/modele/rembg/models/<nazwa>/<nazwa>.onnx` — katalog `modele/` jest
+osobny od katalogu samego programu, zgodnie z ogólną zasadą serwera: `/danaco-nexus/danaco-programs/modele/…`
 trzyma wagi modeli niezależnie od tego, gdzie leży program, który z nich korzysta. Środowisko Python
-programu: `/danaco/programy/obraz/rembg/srodowisko`.
+programu: `/danaco-nexus/danaco-programs/obraz/rembg/srodowisko`.
 
 ### 3.3 Tryb pracy
 
@@ -71,8 +71,8 @@ naraz, zgodnie z zasadami serwera produkcyjnego dla obciążających zadań.
   `rembg s` — serwer HTTP (dla wielokrotnych żądań bez ponownego ładowania modelu za każdym razem —
   warte rozważenia przy dużej liczbie zdjęć, bo ładowanie modelu to główny koszt czasowy pojedynczego
   wywołania CLI).
-- `-m, --model <nazwa>` — wybór modelu (domyślnie `bria-rmbg`, wycofany 02.10.2026). **Zawsze podawaj jawnie** jeden z siedmiu
-  już pobranych modeli (sekcja 1), chyba że świadomie akceptujesz koszt pobrania nowego.
+- `-m, --model <nazwa>` — wybór modelu (domyślnie `bria-rmbg`). Podawaj jeden z ośmiu już pobranych
+  modeli (sekcja 1), chyba że świadomie akceptujesz koszt pobrania nowego.
 - `-a, --alpha-matting` — dopracowuje brzegi (włosy, futro, rozmyte krawędzie) metodą alpha matting z
   automatycznie wygenerowaną trimapą; wolniejsze, wyraźnie lepsze brzegi na trudnych obiektach.
 - `-af`/`-ab`/`-ae` — progi trimapy dla `-a` (pierwszy plan/tło/rozmycie krawędzi) — dostrajaj przy
@@ -108,7 +108,7 @@ przezroczystości + mniej efektywna kompresja PNG na nieregularnym kształcie). 
 rembg i -m isnet-general-use produkt.png wynik_isnet.png
 ```
 Czas: `real 0m2.310s` — nieznacznie wolniejszy niż `u2net`, ale zwykle wyraźnie dokładniejszy na
-prawdziwych zdjęciach (drobne detale, cienkie elementy) — **dobry domyślny wybór** dla materiałów
+prawdziwych zdjęciach (drobne detale, cienkie elementy) — **dobry szybki wybór** dla materiałów
 produktowych Danaco, gdy `u2net` zostawia widoczne niedociągnięcia na krawędziach.
 
 ### Przepis 3 — dopracowanie krawędzi (alpha matting)
@@ -139,28 +139,30 @@ rembg i -m u2net -bgc 124 58 237 255 produkt.png wynik_tlo_iris.png
 gotowy PNG z jednolitym tłem marki bez osobnego kroku kompozycji w edytorze grafiki — przydatne przy
 masowym przygotowaniu miniatur/kafli produktowych w spójnym stylu.
 
-### Przepis 6 — model domyślny `bria-rmbg` wycofany: zawsze `-m`, do jakości `birefnet-general`
+### Przepis 6 — wybór modelu: domyślny `bria-rmbg`, szybki `isnet-general-use`
 
-Domyślny model rembg (`rembg i` bez `-m`, `default="bria-rmbg"` w kodzie CLI) zdjęto z serwera po próbie
-audytu 02.10.2026 (3 obiekty z prawdziwym kanałem alfa wklejone na zdjęcia 1024², IoU maski):
+Porównanie 09.10.2026 (`/danaco-server/danaco-projects/e-kancelaria-app/przekazanie-2026-10-08/rembg-porownanie/`):
+16 prawdziwych zdjęć 1024 px (produkty, włosy, zwierzęta, szkło, rower, dokumenty) oceniono wizualnie
+na arkuszach, 8 kompozycji z wzorcową alfą (obiekty `fluent-emoji-3d` na teksturach) — IoU i MAE:
 
-| Model | IoU scena 1 / 2 / 3 | Średni błąd alfy | Czas na obraz | RAM | Licencja |
-|---|---|---:|---:|---:|---|
-| `u2net` | 0,991 / 0,993 / 0,674 | 3,25% | 2,3–2,5 s | 0,98 GB | Apache-2.0 |
-| `isnet-general-use` | 0,998 / 0,998 / 0,710 | 2,69% | 2,9–3,4 s | 1,27 GB | Apache-2.0 |
-| `birefnet-general` | 0,998 / 0,998 / 0,750 | 2,18% | 16,8–21,6 s | 9,6 GB | MIT |
-| `bria-rmbg` (wycofany) | 0,997 / 0,996 / 0,751 | 2,18% | 18,8–21,1 s | 9,4 GB | niekomercyjna |
-| `transparent-background --mode fast` | 0,989 / 0,988 / **0,977** | **0,92%** | ok. 1,2 s | 1,5 GB | MIT |
+| Model | śr. IoU (8 kompozycji) | min IoU | śr. MAE | mediana czasu na zdjęcie | Zdjęcia prawdziwe |
+|---|---:|---:|---:|---:|---|
+| `bria-rmbg` | 0,988 | 0,969 | 0,0018 | 16,2 s | najmniej błędów: tukan z gałęzią, cały kot, cały naszyjnik; błąd: obrus pod butelką |
+| `birefnet-general` | 0,993 | 0,984 | 0,0013 | 20,3 s | rozbity tukan, ucięta łapa kota, część naszyjnika |
+| `birefnet-portrait` | 0,990 | 0,973 | 0,0015 | 16,7 s | gubi rower i kieliszki, zostawia tło (koc, obrus) |
+| `isnet-general-use` | 0,990 | 0,977 | 0,0017 | 1,1 s | gubi aparat na liściach, prześwitujące włosy i kartki |
+| `u2net` / `u2netp` / `silueta` | 0,962–0,964 | 0,917–0,937 | 0,0044–0,0054 | 0,2–0,8 s | gubią kartki, twarz w zbliżeniu, części obiektów |
+| `u2net_human_seg` | 0,504 | 0,000 | 0,0597 | 0,4 s | tylko ludzie |
 
-Wnioski: `bria-rmbg` nie różnił się od `birefnet-general` (ΔIoU 0,0008, ten sam czas i RAM), a licencja
-wykluczała pracę dla klientów — zastępca to `rembg -m birefnet-general`. Na scenach jednoznacznych
-`isnet-general-use` (3 s, 1,3 GB) dorównuje modelom 6× wolniejszym — to rozsądny domyślny wybór. Scena 3
-była niejednoznaczna (buty w tle wyglądające jak część obiektu): tam wygrał `transparent-background`
-(osobny program w katalogu) — przy złym wyniku rembg spróbuj go, zanim sięgniesz po ręczną maskę (`sam3`).
+Wnioski: na kompozycjach cztery najlepsze modele różnią się o mniej niż 0,006 IoU (wyniki wizualnie
+nie do odróżnienia), na prawdziwych zdjęciach najmniej błędów daje `bria-rmbg` — dlatego jest domyślny
+w nakładce (`rembg i` bez `-m`; czasy przy równoległym renderze innego procesu). `isnet-general-use`
+jest ok. 15× szybszy i dobry na prostych zdjęciach produktowych. Przy złym wyniku rembg spróbuj
+`transparent-background` (osobny program), zanim sięgniesz po ręczną maskę (`sam3`).
 
 ```bash
-rembg i -m isnet-general-use produkt.png wynik.png        # domyślnie w pracy
-rembg i -m birefnet-general  produkt.png wynik_hq.png     # finał, trudne krawędzie (ok. 17–22 s, 9,6 GB)
+rembg i produkt.png wynik.png                              # bria-rmbg (ok. 17 s, ok. 9,4 GB)
+rembg i -m isnet-general-use produkt.png wynik_szybki.png  # szybki podgląd (ok. 1 s)
 ```
 
 ### Przepis 7 — przetwarzanie wsadowe całego katalogu
@@ -195,8 +197,8 @@ nice -n 19 python-rembg api.py
 | `isnet-general-use` | 0,20 s | 0,52 s | 0,37 s | dobry kompromis – czysta krawędź, otwór ucha kubka przezroczysty |
 | `birefnet-general` | 2,58 s | 8,87 s | – | najdokładniejszy, ok. 20× wolniejszy |
 
-Modele na dysku (`$U2NET_HOME/models`): `u2net`, `u2netp`, `u2net_human_seg`, `silueta`,
-`isnet-general-use`, `birefnet-general`, `birefnet-portrait` (`bria-rmbg` wycofany 02.10.2026). **Nazwa spoza listy**
+Modele na dysku (`$U2NET_HOME/models`): `bria-rmbg`, `u2net`, `u2netp`, `u2net_human_seg`, `silueta`,
+`isnet-general-use`, `birefnet-general`, `birefnet-portrait`. `remove()` bez `session=` używa `bria-rmbg`. **Nazwa spoza listy**
 (np. `birefnet-general-lite`) kończy się `PermissionError … Pooch could not create data` – rembg próbuje
 pobrać model do katalogu tylko do odczytu. Wybieraj z listy; nowy model – decyzja właściciela.
 
@@ -243,8 +245,8 @@ do portretów z rekwizytami i trudnymi włosami – `birefnet-portrait` (albo `t
 ## 6. Jakość, wydajność, limity, pułapki
 
 - **Polecenia `rembg` i `python-rembg`**: pierwsze to CLI (pliki, katalogi – przepisy 1–7), drugie to
-  interpreter Pythona środowiska (`exec /danaco/programy/obraz/rembg/srodowisko/bin/python`) do własnych
-  skryptów (przepisy 8–9). `U2NET_HOME=/danaco/programy/modele/rembg` pochodzi z `/etc/environment`
+  interpreter Pythona środowiska (`exec /danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python`) do własnych
+  skryptów (przepisy 8–9). `U2NET_HOME=/danaco-nexus/danaco-programs/modele/rembg` pochodzi z `/etc/environment`
   (wszystkie konta i Nexus) – nakładki go nie ustawiają; w środowisku bez tej zmiennej rembg szukałby
   modeli w `~/.u2net` i próbował je pobrać.
 - **Pomiary API (01.10.2026, 512×512)**: `u2net` 0,16 s/obraz, `isnet-general-use` 0,37 s,
@@ -259,14 +261,15 @@ do portretów z rekwizytami i trudnymi włosami – `birefnet-portrait` (albo `t
   `isnet-general-use` albo `birefnet-general` z `-a`/`-vm` na finalnym materiale; `u2net`/`u2netp` zostaw do
   szybkich podglądów/iteracji roboczej — surowy wynik `u2net` bez dopracowania krawędzi bywa zauważalnie
   „poszarpany” na miękkich obiektach, poniżej poziomu obecnej marki.
-- **Pułapka domyślnego modelu** (przepis 6) — domyślny `bria-rmbg` wycofano; zawsze `-m` jawnie.
+- **Model domyślny** (przepis 6) — bez `-m` pracuje `bria-rmbg` (ok. 17 s na obraz 1024 px, ok. 9,4 GB
+  pamięci); do szybkich podglądów podawaj `-m isnet-general-use`.
 - **Pułapka ostrzeżenia telemetrii**: `onnxruntime: Failed to persist telemetry device ID` na stderr przy
   **każdym** wywołaniu — nieszkodliwe, ignoruj; nie traktuj jako oznaki błędu w automatycznym
   parsowaniu wyjścia (filtruj po kodzie wyjścia, nie po obecności komunikatów na stderr).
-- **Modele spoza lokalnej siódemki** (`sam`, `silueta`, `isnet-anime`, `birefnet-dis`, `birefnet-hrsod`,
+- **Modele spoza lokalnej ósemki** (`sam`, `isnet-anime`, `birefnet-dis`, `birefnet-hrsod`,
   `birefnet-cod`, `birefnet-massive`, `u2net_cloth_seg`, `ben_custom`, `withoutbg`, `dis_custom`,
   `birefnet-general-lite`) próbują pobrać wagi przy pierwszym użyciu — sprawdź `find
-  /danaco/programy/modele/rembg/models -maxdepth 1` przed użyciem, żeby wiedzieć, czy operacja będzie
+  /danaco-nexus/danaco-programs/modele/rembg/models -maxdepth 1` przed użyciem, żeby wiedzieć, czy operacja będzie
   natychmiastowa czy wymaga pobrania przez pośrednika.
 - **`-a`/`-vm` nie naprawią złej segmentacji bazowej**: dopracowują **krawędzie** istniejącej maski, nie
   poprawiają błędnej decyzji modelu co jest pierwszym planem — jeśli model myli obiekt z tłem (rzadkie na
@@ -293,8 +296,7 @@ do portretów z rekwizytami i trudnymi włosami – `birefnet-portrait` (albo `t
 
 ## Checklista
 
-- [ ] Model jawnie wskazany (`-m` w CLI, `new_session("…")` w API), z listy modeli na dysku; do zleceń
-      komercyjnych `isnet-general-use` lub `u2net`/`birefnet` (domyślny `bria-rmbg` wycofany 02.10.2026, licencja NC).
+- [ ] Model z listy modeli na dysku (`-m` w CLI, `new_session("…")` w API); bez `-m` — `bria-rmbg`.
 - [ ] Sesja tworzona raz na proces, pętla po plikach w tym samym procesie (przepis 7–8).
 - [ ] Źródło w wysokiej rozdzielczości; przy zmniejszaniu `-resize 'WxH>'` (bez powiększania małych wycinków).
 - [ ] Krawędzie i otwory (ucha, szprychy, przestrzenie między palcami) obejrzane w powiększeniu na
@@ -314,8 +316,6 @@ lub klienta.
 
 ## 8. Licencja
 
-`rembg` (biblioteka i CLI) jest open source na licencji **MIT**. Modele mają **różne, własne licencje**
-— to jedyny punkt wymagający sprawdzenia przed użyciem komercyjnym: `u2net`/`u2netp`/`u2net_human_seg`
-(Apache-2.0, ich oryginalne repozytorium), `isnet-general-use` (Apache-2.0), rodzina `birefnet` (MIT w
-większości wariantów, sprawdź konkretny checkpoint), `bria-rmbg` (Bria AI, RMBG-1.4: licencja niekomercyjna wg karty modelu) wycofano 02.10.2026 —
-do pracy komercyjnej używaj `u2net`/`isnet-general-use`/`birefnet`.
+`rembg` (biblioteka i CLI) jest open source na licencji **MIT**. Modele mają własne licencje:
+`u2net`/`u2netp`/`u2net_human_seg` (Apache-2.0, ich oryginalne repozytorium), `isnet-general-use`
+(Apache-2.0), rodzina `birefnet` (MIT), `bria-rmbg` (Bria AI; licencja właściciela serwera).

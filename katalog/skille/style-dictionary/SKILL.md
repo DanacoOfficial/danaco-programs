@@ -44,8 +44,8 @@ JSON propaguje się do wszystkich platform po ponownym `build`, bez ręcznego sy
 ```
 style-dictionary --version   →   5.5.5
 ```
-Polecenie `style-dictionary` w `PATH` przez `/danaco/programy/bin/style-dictionary` — pakiet Node
-zainstalowany fizycznie jako zależność w `/danaco/programy/grafika/mermaid/program/node_modules/
+Polecenie `style-dictionary` w `PATH` przez `/danaco-nexus/danaco-programs/bin/style-dictionary` — pakiet Node
+zainstalowany fizycznie jako zależność w `/danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules/
 style-dictionary` (współdzielony z instalacją `mermaid` na tym serwerze; to nie błąd konfiguracji,
 tylko sposób, w jaki menedżer pakietów serwera rozwiązał tę zależność) — **istotne przy pisaniu
 własnych plików konfiguracyjnych `.js`/`.mjs` z `import StyleDictionary from 'style-dictionary'`**
@@ -54,7 +54,7 @@ zwykłą rezolucję modułów ESM — trzeba albo uruchamiać taki skrypt z wnę
 tego `node_modules` (dowiązanie `node_modules/style-dictionary` w katalogu projektu), albo importować
 pakiet ścieżką bezwzględną (przepis 6). **`NODE_PATH` nie działa dla `import`** (ESM go ignoruje —
 sprawdzone 01.10.2026). **CLI (`style-dictionary build`/`clean`/`init`) tego
-problemu nie ma** — wrapper w `/danaco/programy/bin` sam wie, skąd wziąć zależności.
+problemu nie ma** — wrapper w `/danaco-nexus/danaco-programs/bin` sam wie, skąd wziąć zależności.
 
 **Warunki pracy agenta w piaskownicy**: praca w pełni lokalna na plikach tekstowych (JSON źródłowy
 → pliki wyjściowe), zero sieci, zero bazy danych — mieści się trywialnie w limicie `run_program`,
@@ -215,11 +215,11 @@ await sd.buildAllPlatforms();
 **Wynik próby na tym serwerze:** uruchomienie samym `node config.js` z katalogu roboczego zadania
 kończy się `Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'style-dictionary'` — potwierdza
 pułapkę z sekcji 2. **`NODE_PATH` tu NIE pomaga** (sprawdzone 01.10.2026: z
-`NODE_PATH=/danaco/programy/grafika/mermaid/program/node_modules` błąd jest ten sam — ESM `import` ignoruje
+`NODE_PATH=/danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules` błąd jest ten sam — ESM `import` ignoruje
 `NODE_PATH`). Działają dwa sposoby: dowiązanie pakietu w katalogu projektu
-(`mkdir -p node_modules && ln -s /danaco/programy/grafika/mermaid/program/node_modules/style-dictionary node_modules/`)
+(`mkdir -p node_modules && ln -s /danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules/style-dictionary node_modules/`)
 albo import bezwzględny
-(`import StyleDictionary from '/danaco/programy/grafika/mermaid/program/node_modules/style-dictionary/lib/StyleDictionary.js'`) — sama składnia
+(`import StyleDictionary from '/danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules/style-dictionary/lib/StyleDictionary.js'`) — sama składnia
 API (`registerFilter`, konstruktor `new StyleDictionary({...})`, `buildAllPlatforms()`) jest
 poprawna dla wersji 4/5 tego narzędzia (inna niż starsze API oparte na `extend()`/`.buildAllPlatforms()`
 na obiekcie modułowym — jeśli kopiujesz przykłady z dokumentacji, upewnij się, że dotyczą wersji
@@ -336,9 +336,9 @@ Przetestowany wzorzec: `references/motywy-trzy-warstwy/` (`tokens/baza`, `tokens
 `tokens/ciemny`, `config.mjs`). Dwa przebiegi budowy — warstwa bazowa + semantyka jasna do `:root`,
 sama semantyka ciemna do `[data-theme="ciemny"]` — z `outputReferences: true`:
 ```bash
-cp -r /danaco/programy/katalog/skille/style-dictionary/references/motywy-trzy-warstwy/* .
-mkdir -p node_modules && ln -s /danaco/programy/grafika/mermaid/program/node_modules/style-dictionary node_modules/
-/danaco/programy/kod/node/bin/node config.mjs
+cp -r /danaco-nexus/danaco-programs/katalog/skille/style-dictionary/references/motywy-trzy-warstwy/* .
+mkdir -p node_modules && ln -s /danaco-nexus/danaco-programs/grafika/mermaid/program/node_modules/style-dictionary node_modules/
+/danaco-nexus/danaco-programs/kod/node/bin/node config.mjs
 ```
 Wynik (`dist/jasny.css`, `dist/ciemny.css`):
 ```css

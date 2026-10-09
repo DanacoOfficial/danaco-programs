@@ -1,305 +1,391 @@
 ---
 name: gltfpack
-description: Kompresuje i optymalizuje modele glTF/GLB pod publikację w przeglądarce — kompresja geometrii meshopt, tekstury KTX2 (BasisU) lub WebP, uproszczenie siatki, kwantyzacja wierzchołków i animacji. Program `gltfpack` (wersja 1.2, natywny) na serwerze Danaco. Użyj, gdy model 3D produktu/awatara/sceny wygenerowany w Blenderze, FreeCAD, COLMAP czy pobrany z biblioteki zasobów ma trafić na stronę WWW albo do aplikacji i jego rozmiar/liczba trójkątów jest za duża do płynnego ładowania — gltfpack potrafi zmniejszyć plik GLB nawet kilkukrotnie przy minimalnej stracie jakości wizualnej. Nie do konwersji formatów niezwiązanych z glTF (od tego Blender/FreeCAD eksport), nie do edycji geometrii/materiałów (od tego Blender), nie do samego podglądu/renderu modelu (od tego `f3d`) — gltfpack tylko kompresuje i optymalizuje gotowy plik glTF/GLB/OBJ, nie tworzy ani nie edytuje treści 3D.
+description: "Kompresuje i optymalizuje modele glTF, GLB i OBJ pod publikację w przeglądarce: geometria meshopt, tekstury KTX2 (BasisU) albo WebP, uproszczenie siatki, kwantyzacja wierzchołków i animacji, raport JSON z liczbami trójkątów i rozmiarem buforów. Jedyna droga do tekstur KTX2 na serwerze. OBOWIĄZKOWO użyj, gdy model 3D produktu, sceny, skanu albo awatara ma trafić na stronę lub do aplikacji, a plik GLB jest za duży, ma za dużo trójkątów albo zbyt ciężkie tekstury; przy zleceniach „zmniejsz model 3D”, „skompresuj GLB”, „tekstury do KTX2”, „uprość siatkę”, „zamień OBJ na GLB”, „model na landing page”. Kompresję Draco i edycję struktury modelu robi gltf-transform, geometrię i materiały edytuje blender."
+license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gltfpack (część meshoptimizer): MIT"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0019
+  program: gltfpack
+  dziedzina: 3d
+  plik: SKILL.md
+  wersja-programu: "1.2"
 ---
 
-# gltfpack — kompresja modeli glTF/GLB do WWW
+# gltfpack: kompresja modeli glTF, GLB i OBJ do publikacji w sieci
 
-## 1. Do czego służy i mocne strony
+Ten skill opisuje program `gltfpack` w wersji 1.2 zainstalowany na serwerze danaco-nexus. Liczby, komunikaty i
+kody wyjścia podane niżej pochodzą ze sprawdzeń na modelu próbnym tworzonym przez skrypty z paczki
+(`scripts/generuj-kule.py`, `scripts/generuj-scene.py`) oraz na modelach z zasobów serwera
+(`/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets`). Rdzeń paczki zawiera najważniejsze opcje i dziesięć
+przepisów. Pełny wykaz opcji, scenariusze pracy z budżetami rozmiaru i tablica diagnostyczna oraz przepisy
+dodatkowe leżą w plikach z katalogu `references/` (sekcja „Pliki paczki” na końcu).
 
-`gltfpack` (część projektu meshoptimizer) bierze gotowy model 3D w formacie glTF/GLB (albo prosty OBJ) i
-produkuje wersję zoptymalizowaną pod transfer sieciowy i szybkie ładowanie w przeglądarce/WebGL/WebGPU —
-bez utraty struktury sceny (hierarchia węzłów, materiały, animacje, szkielety) używanej przez silniki
-renderujące po stronie klienta (three.js, Babylon.js, model-viewer, Blender/Unity/Unreal przy imporcie).
+## 1. Do czego służy `gltfpack` i kiedy go użyć
 
-**Mocne strony:**
+`gltfpack` przepisuje gotowy model 3D do postaci, którą przeglądarka pobiera szybko i ładuje bez zacięć. Wejściem
+jest plik `.gltf`, `.glb` albo prosty `.obj`, wyjściem plik `.gltf` albo `.glb`. Program nie renderuje, nie
+modeluje i nie naprawia geometrii: zmienia sposób zapisu tego, co już jest w modelu, oraz opcjonalnie zmniejsza
+liczbę trójkątów i rozdzielczość tekstur. Struktura sceny (hierarchia węzłów, materiały, animacje, szkielety)
+zostaje zachowana w zakresie, w jakim nie koliduje z wybranymi opcjami.
 
-- **Kompresja geometrii meshopt** (`-c`/`-cc`/`-cz`) — koduje pozycje, normalne, UV i indeksy w formacie
-  zoptymalizowanym pod dekompresję na GPU, typowo redukując rozmiar geometrii kilkukrotnie względem
-  surowego glTF.
-- **Kompresja tekstur do KTX2/BasisU** (`-tc`) lub **WebP** (`-tw`) — teksturowe dane rastrowe bywają
-  największą częścią pliku modelu; odpowiedni wybór formatu i jakości potrafi drastycznie zmniejszyć wagę.
-- **Uproszczenie siatki** (`-si <R>`) — redukcja liczby trójkątów do zadanego procentu przy kontrolowanym
-  błędzie geometrycznym (`-se`) — przydatne dla modeli o zbyt wysokiej szczegółowości do realtime (np. skan
-  fotogrametryczny z COLMAP+OpenMVS).
-- **Kwantyzacja** (`-vp`/`-vt`/`-vn`/`-vc`, `-at`/`-ar`/`-as`) — precyzyjna kontrola liczby bitów na atrybut
-  wierzchołka/animacji, dodatkowa redukcja rozmiaru przy akceptowalnej stracie precyzji.
-- **Raport JSON** (`-r plik.json`) — maszynowo czytelne podsumowanie liczby trójkątów, węzłów, materiałów i
-  rozmiaru poszczególnych buforów danych po przetworzeniu — do automatycznej kontroli jakości wyniku bez
-  otwierania pliku.
-- Bardzo szybki (natywny kod C++) — w testach kompresja modelu kilkudziesięciokilobajtowego zajmowała
-  pojedyncze milisekundy, a z pełnym przetwarzaniem tekstur KTX2 wciąż poniżej sekundy.
+Co potrafi `gltfpack`:
 
-### Kiedy NIE używać i czym zastąpić
+- **Kompresja geometrii meshopt** (`-c`, `-cc`, `-cz`): pozycje, normalne, współrzędne tekstury i indeksy
+  zapisane w układzie, który przeglądarka dekoduje bardzo szybko. Wymaga dekodera meshopt po stronie strony.
+- **Tekstury KTX2 z BasisU** (`-tc`, `-tu`) albo **WebP** (`-tw`): to zwykle one decydują o rozmiarze pliku.
+  KTX2 robi na serwerze wyłącznie `gltfpack`, bo `gltf-transform` nie ma narzędzia `toktx`.
+- **Uproszczenie siatki** (`-si`, `-se`, `-sp`): docelowy ułamek trójkątów z kontrolą błędu.
+- **Kwantyzacja** wierzchołków (`-vp`, `-vt`, `-vn`, `-vc`) i animacji (`-at`, `-ar`, `-as`, `-af`).
+- **Raport JSON** (`-r`): liczby węzłów, siatek, materiałów, animacji, trójkątów i bajtów w buforach, do
+  maszynowej kontroli wyniku bez otwierania pliku.
+- **Szybkość**: natywny program C++, model testowy z 4096 trójkątami i teksturą 512 na 512 piksli przechodzi pełny
+  przebieg z KTX2 w około jednej sekundy, a model BoomBox z czterema teksturami 2048 na 2048 w około pięciu.
 
-- **Tworzenie/edycja geometrii, materiałów, riggingu, animacji od podstaw** — `blender` (eksport do GLB
-  dopiero na końcu procesu, gltfpack przychodzi po nim).
-- **Konwersja z formatów innych niż OBJ/glTF/GLB** (np. FBX, STL, STEP) — najpierw eksport do glTF/GLB przez
-  `blender`/`freecadcmd`, dopiero potem gltfpack.
-- **Sam podgląd/render modelu do obrazu (miniatura, kontrola wizualna)** — `f3d`, nie gltfpack (gltfpack nic
-  nie renderuje, tylko przepisuje plik). Uwaga: `f3d` w testach **nie potrafił otworzyć** pliku
-  skompresowanego przez gltfpack (nawet z `-cf`, fallbackiem) — patrz rozdz. 5, pułapki. Rób podgląd PRZED
-  kompresją albo w docelowym silniku WWW (three.js), nie przez f3d na pliku już skompresowanym.
-- **Optymalizacja modeli pod druk 3D / CAD** — kompresja meshopt jest pod renderowanie WebGL czasu
-  rzeczywistego, nie pod drukarki 3D (te chcą pełnej precyzji geometrii, np. STL bez kompresji stratnej).
-- **Walidacja zgodności ze specyfikacją glTF** — `gltf-transform validate` (npm, dostępny na serwerze) daje
-  pełniejszy raport zgodności niż sam gltfpack.
+### Kiedy innego programu z serwera
 
-## 2. Uruchamianie na serwerze Nexusa
-
-- Polecenie: `gltfpack` w `/danaco/programy/bin` (PATH), natywny binarny program (nie wymaga Node/Python).
-- Wersja: **1.2** (`gltfpack -v`, bez innych opcji).
-- Brak modeli AI, brak danych domenowych na dysku poza samym plikiem modelu. Modele źródłowe zwykle
-  pochodzą z `/danaco/programy/zasoby/3d/` (Kenney, glTF Sample Assets, Poly Haven, ambientCG) albo
-  z eksportu `blender`/`freecadcmd`/`colmap`+OpenMVS — katalog programu to
-  `/danaco/programy/3d/gltfpack/program`, ale samo polecenie `gltfpack` wystarczy przez PATH.
-- Praca bez okna, CPU, bardzo szybka dla typowych modeli produktowych/scen (dziesiątki–setki KB do
-  pojedynczych MB) — nie wymaga `nice`/`ionice`/`timeout` w praktyce. Dla bardzo dużych modeli (dziesiątki
-  MB, np. surowy skan fotogrametryczny) warto mimo to dodać `timeout 900` zgodnie z ogólną zasadą serwera,
-  bo kompresja tekstur KTX2 na dużej liczbie/rozdzielczości tekstur może wydłużyć czas przetwarzania.
-
-## 3. Przegląd opcji istotnych w praktyce
-
-Wzorzec: `gltfpack -i wejscie.glb -o wyjscie.glb [opcje]`.
-
-**Podstawy:**
-
-| Opcja | Znaczenie |
+| Zadanie | Program |
 |---|---|
-| `-i plik` | wejście: `.obj`, `.gltf`, `.glb` |
-| `-o plik` | wyjście: `.gltf` lub `.glb` (GLB = jeden plik binarny, zalecany do WWW) |
-| `-c` / `-cc` / `-cz` | kompresja meshopt geometrii, rosnący stopień kompresji (kosztem czasu) |
-| `-cf` | kompresja z buforem zapasowym (fallback) dla loaderów bez wsparcia meshopt — **nie łączy się z `-cc`, tylko z `-c`** (potwierdzone w teście) |
+| Kompresja Draco, łączenie modeli, zmiana nazw, usuwanie nieużywanych obiektów, deduplikacja | `gltf-transform` |
+| Pełny raport zgodności ze specyfikacją glTF, tabela zawartości modelu | `gltf-transform validate`, `gltf-transform inspect` |
+| Tworzenie i edycja geometrii, materiałów, szkieletu, animacji, eksport do GLB | `blender` |
+| Konwersja STEP, STL lub FBX do glTF | najpierw `blender` albo `freecadcmd`, dopiero potem `gltfpack` |
+| Miniatura i podgląd modelu do PNG | `f3d` (patrz pułapka z podglądem w rozdziale 6) |
+| Model do druku 3D | nie `gltfpack`: kwantyzacja i kompresja szkodzą precyzji geometrii |
 
-**Tekstury:**
+Reguła wyboru: jeżeli plik ma trafić do przeglądarki i ma być jak najmniejszy, zaczynasz od `gltfpack`. Jeżeli
+trzeba zmienić strukturę modelu (połączyć kilka plików, przemianować materiały, usunąć niepotrzebne węzły), robisz
+to w `gltf-transform` przed `gltfpack`, bo `gltfpack` takich operacji nie ma.
 
-| Opcja | Znaczenie |
+## 2. Instalacja i ścieżki na serwerze
+
+| Rzecz | Wartość |
 |---|---|
-| `-tc` | konwersja tekstur do KTX2/BasisU (ETC1S — mały rozmiar, kompresja GPU) |
-| `-tu` | UASTC zamiast ETC1S — dużo wyższa jakość, dużo większy rozmiar (do tekstur normal map, gdzie ETC1S psuje detale) |
-| `-tw` | konwersja do WebP zamiast KTX2 — czasem lepszy stosunek jakość/rozmiar dla małych/prostych tekstur (patrz przepis 2) |
-| `-tq N` | jakość kodowania tekstur, 1–10 (domyślnie 8) |
-| `-tl N` | limit wymiarów tekstury w px (np. `-tl 1024` dla modeli webowych — **wymaga włączonej kompresji `-tc`/`-tu`/`-tw`**, inaczej błąd, patrz rozdz. 5) |
-| `-ts R` | skalowanie wymiarów tekstury przez współczynnik R |
+| Polecenie | `gltfpack` (w `PATH`, `/danaco-nexus/danaco-programs/bin/gltfpack`) |
+| Katalog programu | `/danaco-nexus/danaco-programs/3d/gltfpack/program` |
+| Wersja | `gltfpack -v` wypisuje `gltfpack 1.2` |
+| Pomoc | `gltfpack -h` (angielska, wszystkie opcje) |
+| Środowisko | natywny plik wykonywalny, bez Node.js i Pythona, praca bez okna, procesor |
+| Modele z zasobów | `/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/<Nazwa>/glTF-Binary/<Nazwa>.glb` |
+| Inne zasoby 3D | `/danaco-nexus/danaco-programs/zasoby/3d/` (ambientcg, blender-studio, kenney, polyhaven) |
 
-**Uproszczenie i precyzja:**
+Program zapisuje wyłącznie tam, gdzie wskaże opcja `-o` (i obok niej pliki towarzyszące: `.bin`, obrazy,
+`.fallback.bin`), oraz plik raportu z opcji `-r`. Nie potrzebuje katalogu domowego, więc działa bez zmiany
+zmiennych środowiska. Pliki wyjściowe i próby trzymaj w katalogu projektu albo w `$TMPDIR`, nie w
+`/danaco-nexus/danaco-programs`.
 
-| Opcja | Znaczenie |
-|---|---|
-| `-si R` | docelowy stosunek liczby trójkątów (0–1) po uproszczeniu |
-| `-se E` | maksymalny dopuszczalny błąd geometryczny uproszczenia (domyślnie 0.01 = 1%) |
-| `-vp/-vt/-vn/-vc N` | bity kwantyzacji pozycji/UV/normalnych/kolorów wierzchołków |
-| `-at/-ar/-as N` | bity kwantyzacji translacji/rotacji/skali animacji |
-| `-af N` | częstotliwość resamplingu animacji w Hz (domyślnie 30) |
+Pierwsze sprawdzenie, że wszystko gra:
 
-**Scena i diagnostyka:**
+```bash przepis
+gltfpack -v
+gltfpack -h > pomoc.txt 2>&1 || echo "pomoc konczy sie kodem $?"
+grep -m1 Usage pomoc.txt
+# oczekiwane: gltfpack 1.2
+# oczekiwane: pomoc konczy sie kodem 1
+# oczekiwane: Usage: gltfpack [options] -i input -o output
+```
 
-| Opcja | Znaczenie |
-|---|---|
-| `-kn` | zachowaj nazwane węzły (do zewnętrznej transformacji przez kod aplikacji) |
-| `-mm` | scal instancje tej samej siatki, gdy to możliwe |
-| `-r plik.json` | raport JSON z liczbami trójkątów/węzłów/rozmiarem buforów po przetworzeniu |
-| `-v` | tryb gadatliwy (verbose) |
+Uwaga: `gltfpack -h` kończy się kodem 1, choć wypisuje poprawną pomoc. W skrypcie z `set -e` albo
+`set -o pipefail` zapisuj pomoc do pliku i sprawdzaj kod świadomie, jak wyżej.
+
+## 3. Najważniejsze opcje
+
+Składnia: `gltfpack [opcje] -i wejście -o wyjście`. Poniżej tylko opcje, po które sięga się w praktyce. Pełny
+wykaz z zachowaniem sprawdzonym na serwerze jest w `references/opcje-i-parametry.md`.
+
+| Opcja | Znaczenie | Uwaga sprawdzona na serwerze |
+|---|---|---|
+| `-i plik` | wejście `.obj`, `.gltf`, `.glb` | brak pliku: `Error loading ...: file not found`, kod 2 |
+| `-o plik` | wyjście `.gltf` albo `.glb` | `.gltf` zapisuje obok `.bin` i obrazy |
+| `-c`, `-cc`, `-cz` | kompresja meshopt, rosnący stopień | na modelu próbnym 648704, 643644 i 641804 B |
+| `-cf` | kompresja z buforem zapasowym | tylko z `-c`; z `-cc` błąd `Option -cf can not be used together with -cc` |
+| `-tc` | tekstury do KTX2, ETC1S | najmniejszy rozmiar, jakość stratna |
+| `-tu` | tekstury do KTX2, UASTC | dużo większe pliki, wyższa jakość (mapy normalnych) |
+| `-tw` | tekstury do WebP | często najmniejszy wynik dla prostych tekstur |
+| `-tq N` | jakość tekstur 1 do 10, domyślnie 8 | najsilniejsza dźwignia rozmiaru po `-tl` |
+| `-tl N` | limit boku tekstury w pikselach | wymaga `-tc`, `-tu` albo `-tw`, inaczej błąd |
+| `-ts R` | skala wymiarów tekstury | jak `-tl`, wymaga trybu kompresji tekstur |
+| `-tr` | zostaw odwołania do plików tekstur | nic nie osadza w pliku wyjściowym |
+| `-si R` | docelowy ułamek trójkątów | `-si 0.5` dało dokładnie połowę trójkątów kuli |
+| `-se E` | maksymalny błąd uproszczenia, domyślnie 0.01 | niski błąd blokuje redukcję |
+| `-sp` | tryb zachowawczy uproszczenia | dla twardej powierzchni z ostrymi krawędziami materiałów |
+| `-vp`, `-vt`, `-vn`, `-vc` | bity kwantyzacji | działają dopiero z `-c`, `-cc` albo `-cz` |
+| `-af N` | próbkowanie animacji w Hz, domyślnie 30 | `-af 10` zmniejszyło bufor animacji z 287 do 179 B |
+| `-kn` | zachowaj nazwane węzły | potrzebne, gdy kod strony szuka węzłów po nazwie |
+| `-mm` | scal instancje tej samej siatki | sceny z powtarzającymi się obiektami |
+| `-noq` | wyłącz kwantyzację | plik większy, ale bez rozszerzeń glTF |
+| `-r plik.json` | raport JSON | liczby sceny, renderu i buforów |
+| `-v` | tryb szczegółowy | z innymi opcjami wypisuje podsumowanie wejścia i wyjścia |
+
+Kolejność przetwarzania w programie jest stała: wczytanie, uproszczenie siatki, kwantyzacja, kompresja
+geometrii, kodowanie tekstur, zapis. Dlatego `-si` działa na pełnej precyzji, a `-vp` dotyczy już uproszczonej
+siatki.
 
 ## 4. Przepisy krok po kroku
 
-Przepisy niżej pochodzą z etapu przed przeprowadzką serwera (ścieżki i przykłady zaktualizowane 28.09.2026); w tej weryfikacji ponownie sprawdzono tylko, że polecenie się uruchamia (`--version`), nie każdy przepis od nowa, na modelu `Fox.glb`
-(163 KB, animowana siatka z teksturą, 3 animacje, ze zbioru glTF Sample Assets w
-`/danaco/programy/zasoby/3d/`).
+Każdy blok oznaczony `przepis` jest uruchamiany przez `danaco-skill-test` w pustym katalogu. Dane wejściowe
+tworzy skrypt z paczki, wskazany zmienną `SKILL_DIR`. Skrypt `generuj-kule.py` zapisuje `kula.obj`, `kula.mtl`
+i `tekstura.png` (kula z 4096 trójkątami, 2145 wierzchołkami i teksturą 512 na 512), a `generuj-scene.py` zapisuje
+`scena.gltf` (trzy nazwane węzły, jedna siatka, jedna animacja z 31 klatkami). Przepisy 12 do 16 (bufor zapasowy,
+ponowne przetwarzanie, podgląd, kody błędów, pętla po plikach) leżą w `references/przepisy-dodatkowe.md`.
 
-### Przepis 1 — podstawowa kompresja geometrii pod WWW (pierwszy krok zawsze)
+### Przepis 1: OBJ do GLB z pełną kompresją pod stronę
 
-```bash
-gltfpack -i model.glb -o model-web.glb -cc
+Punkt wyjścia dla każdego modelu: kompresja geometrii i tekstur w jednym przebiegu.
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o kula-web.glb -cc -tc
+test "$(wc -c < kula-web.glb)" -lt "$(wc -c < tekstura.png)" && echo "wynik mniejszy niz sama tekstura"
+# oczekiwane: wynik mniejszy niz sama tekstura
 ```
 
-**Wynik próby**: 0,003 s, **162 852 B → 58 948 B** (redukcja ~64%) — sama kompresja meshopt geometrii i
-animacji bez ruszania tekstur, już daje istotną redukcję. Domyślny, bezpieczny punkt startowy dla każdego
-modelu trafiającego na stronę WWW.
+W próbie plik PNG ma 620 859 B, a cały model po `-cc -tc` 57 108 B, czyli około dziewięciu procent samej
+tekstury wejściowej.
 
-### Przepis 2 — sprawdzenie, czy kompresja tekstur w ogóle się opłaca (nie zawsze!)
+### Przepis 2: raport JSON jako kontrola jakości
 
-```bash
-gltfpack -i model.glb -o model-ktx2.glb -cc -tc     # KTX2/BasisU
-gltfpack -i model.glb -o model-webp.glb -cc -tw     # WebP
+Raport pozwala sprawdzić liczby bez otwierania pliku. Liczba trójkątów po samej kompresji musi być równa liczbie
+na wejściu, bo kompresja geometrii niczego nie usuwa.
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o kula-web.glb -cc -tw -r raport.json
+jq -r '"trojkaty=\(.render.triangleCount) materialy=\(.scene.materialCount) animacje=\(.scene.animationCount)"' raport.json
+# oczekiwane: trojkaty=4096 materialy=1 animacje=0
 ```
 
-**Wynik próby** (ta sama tekstura źródłowa, mała, 26,7 KB surowych danych obrazu w raporcie): `-tc` dało
-**70 552 B** (większy niż bez kompresji tekstur — 58 948 B!), `-tw` dało **79 244 B** (jeszcze większy).
-**Wniosek praktyczny**: dla MAŁYCH tekstur narzut nagłówków formatu KTX2/WebP i utrata kompresji względem
-oryginalnego PNG/JPEG osadzonego w GLB może przewyższyć zysk — **zawsze porównaj rozmiar wynikowy z i bez
-`-tc`/`-tw` na konkretnym modelu**, nie zakładaj automatycznie, że kompresja tekstur pomaga. Dla DUŻYCH
-tekstur (typowe modele produktowe 2K–4K) `-tc`/`-tw` niemal zawsze się opłaca — efekt jest odwrotny przy
-bardzo małych/prostych teksturach jak w tym teście.
+Pola raportu: `scene` (`nodeCount`, `meshCount`, `materialCount`, `textureCount`, `animationCount`), `render`
+(`drawCount`, `instanceCount`, `triangleCount`) i `data` (`json`, `binary` oraz `buffers` z rozbiciem na
+`vertex`, `index`, `animation`, `transform`, `image`).
 
-### Przepis 3 — uproszczenie geometrii modelu o nadmiarowej szczegółowości
+### Przepis 3: uproszczenie siatki do połowy trójkątów
 
-```bash
-gltfpack -i model.glb -o model-simplified.glb -cc -si 0.5
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o kula-pol.glb -cc -tw -si 0.5 -r raport.json
+jq -r '.render.triangleCount' raport.json
+# oczekiwane: 2048
 ```
 
-**Wynik próby**: 0,002 s, wynik 57 876 B (podobny rząd wielkości jak sama kompresja bez uproszczenia — model
-testowy miał tylko 576 trójkątów wg raportu, więc uproszczenie do 50% nie miało dużego pola do popisu).
-Na modelach o dziesiątkach/setkach tysięcy trójkątów (np. skan fotogrametryczny z `colmap`+OpenMVS) efekt
-`-si` jest znacznie bardziej odczuwalny — testuj wartość docelową iteracyjnie, sprawdzając wizualnie
-(przepis 6) czy jakość jest wciąż akceptowalna.
+Rozsądny cel dobiera się iteracyjnie: `-si 0.25` dało na kuli 1024 trójkąty, a `-si 0.1` tylko 408, co
+wskazuje na to, że dopuszczalny błąd `-se` (domyślnie 1 procent) zaczął ograniczać redukcję: przy `-se 0.001`
+cel `-si 0.5` zatrzymał się na 3058 trójkątach. Wartość spoza zakresu od 0 do 1, na przykład `-si 2`, program
+przyjął w próbie bez błędu i nie zmienił liczby trójkątów, więc zakres sprawdzaj sam.
 
-### Przepis 4 — limit rozdzielczości tekstur pod konkretny cel (np. miniatura w interfejsie)
+### Przepis 4: ograniczenie błędu uproszczenia
 
-```bash
-gltfpack -i model.glb -o model-mala-tekstura.glb -cc -tc -tl 512 -tq 6
+Niski `-se` jest hamulcem jakości: program zatrzymuje się, zanim siatka zmieni kształt bardziej niż dozwolono.
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o swobodny.glb -cc -tw -si 0.1 -r swobodny.json
+gltfpack -i kula.obj -o ostrozny.glb -cc -tw -si 0.1 -se 0.001 -r ostrozny.json
+S=$(jq .render.triangleCount swobodny.json)
+O=$(jq .render.triangleCount ostrozny.json)
+test "$O" -gt "$S" && echo "ostrozny zachowal wiecej trojkatow"
+# oczekiwane: ostrozny zachowal wiecej trojkatow
 ```
 
-**Pułapka potwierdzona w teście**: samo `-tl 512` BEZ `-tc`/`-tu`/`-tw` zwraca błąd
-`Texture processing is only supported when texture compression is enabled via -tc/-tu/-tw` — limit i skala
-tekstur działają wyłącznie w połączeniu z jednym z trybów kompresji tekstur, nie jako samodzielna opcja.
+W próbie `-si 0.1` dało 408 trójkątów, a to samo z `-se 0.001` zostawiło więcej, bo przy tak małym błędzie nie
+dało się dojść do celu.
 
-### Przepis 5 — agresywna kompresja z obniżoną precyzją wierzchołków (maksymalna redukcja)
+### Przepis 5: który format tekstur daje najmniejszy plik
 
-```bash
-gltfpack -i model.glb -o model-agresywny.glb -cc -vp 10 -vt 10 -vn 6
+Nie zakładaj z góry. Porównaj trzy warianty na własnym modelu.
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o bez.glb -cc
+gltfpack -i kula.obj -o ktx2.glb -cc -tc
+gltfpack -i kula.obj -o webp.glb -cc -tw
+for p in bez ktx2 webp; do echo "$p $(wc -c < $p.glb)"; done
+test "$(wc -c < ktx2.glb)" -lt "$(wc -c < bez.glb)" && test "$(wc -c < webp.glb)" -lt "$(wc -c < bez.glb)" && echo "obie kompresje tekstur oplacily sie"
+# oczekiwane: obie kompresje tekstur oplacily sie
 ```
 
-**Wynik próby**: 0,002 s, 58 304 B — na małym modelu testowym różnica względem domyślnej kwantyzacji (14-bit
-pozycje, 12-bit UV) była minimalna (58 304 vs 58 948 B), bo model już był prosty geometrycznie. Na modelach
-o dużej liczbie wierzchołków obniżenie precyzji z `-vp 14` do `-vp 10` daje zauważalnie większą redukcję —
-zawsze testuj na docelowym modelu, efekt silnie zależy od jego złożoności.
+W próbie: bez kompresji tekstur 643 644 B, KTX2 57 108 B, WebP 31 396 B. Na gładkiej, syntetycznej teksturze
+WebP wygrywa z ETC1S, na zdjęciowych teksturach modeli (BoomBox) KTX2 był mniejszy od WebP. Na bardzo małej
+teksturze (model Fox, tekstura około 27 KB) kompresja tekstur dała wynik większy niż jej brak: 70 552 B z `-tc`
+i 79 244 B z `-tw` wobec 58 948 B bez nich. Rozmiar pliku to jedno kryterium, drugie to czas dekodowania i
+pamięć karty graficznej: KTX2 zostaje skompresowany także w pamięci GPU, WebP po wczytaniu rozpakowuje się do
+pełnych pikseli.
 
-### Przepis 6 — kontrola wizualna PRZED kompresją (bo PO kompresji f3d nie otworzy pliku)
+### Przepis 6: limit rozdzielczości tekstur
 
-```bash
-f3d --output=podglad.png --resolution=800,600 model.glb
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o pelna.glb -cc -tc
+gltfpack -i kula.obj -o mala.glb -cc -tc -tl 128
+A=$(wc -c < pelna.glb)
+B=$(wc -c < mala.glb)
+echo "pelna=$A mala=$B"
+test "$B" -lt "$A" && echo "limit zmniejszyl plik"
+# oczekiwane: limit zmniejszyl plik
 ```
 
-**Wynik próby**: na oryginalnym, nieskompresowanym `fox.glb` render się powiódł (PNG 8,4 KB). **Na wersji
-skompresowanej meshopt (`-cc`) f3d zwrócił `failed to load scene` — potwierdzone, że loader glTF w tej
-wersji f3d nie obsługuje rozszerzenia `EXT_meshopt_compression`, nawet z buforem zapasowym `-cf`** (test z
-`-c -cf` również się nie powiódł w f3d). **Wzorzec pracy**: zawsze wygeneruj podgląd wizualny z oryginału
-PRZED kompresją (albo z pośredniej wersji BEZ `-c`/`-cc`/`-cz`, czysto zoptymalizowanej geometrycznie przez
-`-si`), a po kompresji poleganie na raporcie JSON (przepis 7) i walidacji strukturalnej (rozdz. 6) zamiast
-próby podglądu przez f3d.
+Wynik próby: 57 108 B przy pełnej teksturze i 27 088 B z limitem 128 pikseli (z `-tq 3` jeszcze mniej).
+Na modelu BoomBox limit `-tl 1024` zmniejszył wynik z 789 032 B do 257 244 B.
 
-### Przepis 7 — raport JSON do automatycznej kontroli jakości bez otwierania pliku
+### Przepis 7: limit tekstur bez trybu kompresji kończy się błędem
 
-```bash
-gltfpack -i model.glb -o model-web.glb -cc -r raport.json
-cat raport.json
+Opcje `-tl`, `-ts` i `-tq` nie działają same. Program odmawia głośno zamiast po cichu je ignorować.
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o wynik.glb -tl 128 2>&1 || echo "kod=$?"
+# oczekiwane: Texture processing is only supported when texture compression is enabled via -tc/-tu/-tw
+# oczekiwane: kod=1
 ```
 
-**Wynik próby**: raport zawierał `nodeCount: 27`, `meshCount: 1`, `materialCount: 1`, `textureCount: 1`,
-`animationCount: 3`, `triangleCount: 576`, oraz rozbicie rozmiaru bufora na `vertex/index/animation/
-transform/image` w bajtach. Agent może porównać te liczby przed/po (np. czy `animationCount` się zgadza z
-oczekiwaniem — kompresja nie powinna nigdy zgubić animacji) bez wizualnego podglądu.
+Naprawa: dopisz `-tc`, `-tu` albo `-tw`.
 
-### Przepis 8 — model bez kompresji tekstur, tylko geometria (gdy tekstury mają zostać bit-identyczne)
+### Przepis 8: stopnie kompresji geometrii
 
-```bash
-gltfpack -i model.glb -o model-tekstury-oryginalne.glb -cc
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o c.glb -c -tw
+gltfpack -i kula.obj -o cc.glb -cc -tw
+gltfpack -i kula.obj -o cz.glb -cz -tw
+echo "c=$(wc -c < c.glb) cc=$(wc -c < cc.glb) cz=$(wc -c < cz.glb)"
+test "$(wc -c < c.glb)" -gt "$(wc -c < cc.glb)" && test "$(wc -c < cc.glb)" -gt "$(wc -c < cz.glb)" && echo "kolejnosc c cc cz zgodna"
+# oczekiwane: kolejnosc c cc cz zgodna
 ```
 
-(To ten sam przepis co 1 — podkreślenie, że **brak `-tc`/`-tu`/`-tw` oznacza, że tekstury pozostają w
-oryginalnym formacie/kodowaniu z pliku wejściowego**, kompresji podlega tylko geometria/animacje.) Użyteczne,
-gdy tekstury są już wstępnie zoptymalizowane osobno (np. przez `oxipng`/`cwebp` przed osadzeniem w modelu).
+Na kuli bufor wierzchołków miał 20 972 B po `-c`, 16 261 B po `-cc` i 14 423 B po `-cz`. Różnica między
+`-cc` a `-cz` to na tej kuli około jedenastu procent bufora wierzchołków i około trzech dziesiątych procenta
+całego pliku, więc `-cz` ma sens głównie wtedy, gdy geometria stanowi większość pliku.
 
-### Przepis 9 — zachowanie nazwanych węzłów do sterowania z kodu aplikacji WWW
+### Przepis 9: kwantyzacja wierzchołków działa tylko z kompresją
 
-```bash
-gltfpack -i model.glb -o model-interaktywny.glb -cc -kn
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o domyslna.glb -cc -tw -r domyslna.json
+gltfpack -i kula.obj -o ostra.glb -cc -tw -vp 10 -vt 10 -vn 6 -r ostra.json
+echo "domyslna=$(jq .data.buffers.vertex domyslna.json) ostra=$(jq .data.buffers.vertex ostra.json)"
+test "$(jq .data.buffers.vertex ostra.json)" -lt "$(jq .data.buffers.vertex domyslna.json)" && echo "ostra kwantyzacja zmniejszyla bufor"
+# oczekiwane: ostra kwantyzacja zmniejszyla bufor
 ```
 
-Bez `-kn` gltfpack może scalić/uprościć hierarchię węzłów tam, gdzie to nie zmienia wyniku wizualnego — jeśli
-kod frontendu (three.js) odwołuje się do konkretnego węzła po nazwie (np. żeby animować drzwi osobno od
-reszty modelu), `-kn` gwarantuje, że ten węzeł przetrwa nietknięty.
+W próbie bufor wierzchołków spadł z 16 261 B do 13 048 B. Bez `-c` te same opcje nie zmieniły bufora (34 320 B w
+obu wariantach), bo zapis nieskompresowany i tak używa pełnych szesnastu bitów.
 
-### Przepis 10 — scalanie instancji tej samej siatki (scena z wieloma powtórzeniami obiektu)
+### Przepis 10: animacje, próbkowanie i nazwy węzłów w pliku `.gltf`
 
-```bash
-gltfpack -i scena-z-powtorzeniami.glb -o scena-zoptymalizowana.glb -cc -mm
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-scene.py"
+gltfpack -i scena.gltf -o pelna.gltf -cc -kn -r pelna.json
+gltfpack -i scena.gltf -o rzadka.gltf -cc -kn -af 10 -r rzadka.json
+echo "animacje=$(jq .scene.animationCount rzadka.json)"
+jq -c '[.accessors[].count]' pelna.gltf rzadka.gltf
+jq -c '[.nodes[].name | select(. != null)]' rzadka.gltf
+# oczekiwane: animacje=1
+# oczekiwane: [4,6,31,31]
+# oczekiwane: [4,6,11,11]
+# oczekiwane: ["lewy","srodek","prawy"]
 ```
 
-Przydatne przy scenach z wieloma kopiami tego samego obiektu (np. rząd identycznych krzeseł w wizualizacji
-wnętrza) — `-mm` łączy instancje jednej siatki, redukując narzut danych geometrii powielanej wielokrotnie.
+Animacja miała 31 klatek przy 30 Hz. `-af 10` zredukowało ją do 11 klatek, a bufor animacji zmalał z 287 do 179 B.
+Liczba animacji w raporcie (`animationCount`) musi pozostać taka sama jak na wejściu: jeśli spadnie, wejście było
+niewłaściwym plikiem.
 
-### Przepis 11 — pełny wzorzec produkcyjny pod stronę WWW (geometria + tekstury + limit rozmiaru)
+## 5. Dobór opcji do celu
 
-```bash
-gltfpack -i produkt-surowy.glb -o produkt-web.glb -cc -tc -tq 8 -tl 2048 -si 0.8 -se 0.02
+| Cel | Zestaw opcji | Kiedy |
+|---|---|---|
+| Najbezpieczniejszy start | `-cc` | zawsze jako pierwszy krok, tekstury bez zmian |
+| Model produktu na stronę | `-cc -tc -tl 2048 -tq 8` | duże tekstury 2K do 4K |
+| Pełny wzorzec produkcyjny | `-cc -tc -tq 8 -tl 2048 -si 0.8 -se 0.02` | ekspozycja produktu na stronie docelowej |
+| Mały podgląd w interfejsie | `-cc -tc -tl 512 -tq 6` | miniatury 3D, karty, listy |
+| Skan fotogrametryczny | `-cc -tc -tl 2048 -si 0.2 -se 0.02` | setki tysięcy trójkątów |
+| Tekstury już zoptymalizowane osobno | `-cc` | tekstury zostają w oryginalnym kodowaniu |
+| Twarda powierzchnia z ostrymi krawędziami | `-cc -si 0.5 -sp` | produkt, mechanizm |
+| Kod strony szuka węzłów po nazwie | `-cc -kn` | sterowanie częściami z kodu |
+| Wiele kopii tego samego obiektu | `-cc -mm` | rząd identycznych krzeseł w scenie |
+| Starszy czytnik bez meshopt | `-c -cf` | rzadko, kosztuje rozmiar |
+
+Kolumna „Kiedy” opisuje typowy przypadek. Wartości `-si`, `-se`, `-tl` i `-tq` są punktem wyjścia do
+iteracji na własnym modelu, nie wartościami gwarantowanymi. Szersze scenariusze z budżetami rozmiaru leżą w
+`references/scenariusze-i-diagnostyka.md`.
+
+## 6. Najczęstsze pułapki
+
+- **Kompresja tekstur nie zawsze zmniejsza plik.** Na małych teksturach narzut nagłówków KTX2 i WebP przewyższa
+  zysk (przepis 5). Zawsze porównaj rozmiar z `-tc`, z `-tw` i bez nich.
+- **`-tl`, `-ts` i `-tq` bez trybu kompresji tekstur** kończą się błędem (przepis 7).
+- **`-cf` łączy się wyłącznie z `-c`.** Z `-cc` program odmawia.
+- **`-vp`, `-vt`, `-vn`, `-vc` bez `-c`/`-cc`/`-cz` nie zmieniają bufora**, bo zapis nieskompresowany używa
+  pełnych szesnastu bitów (przepis 9).
+- **`f3d` nie wczytuje wyjścia z kompresją meshopt ani z kwantyzacją** (`failed to load scene`). Podgląd rób z
+  oryginału albo z wariantu `-noq` (przepis 14 w `references/przepisy-dodatkowe.md`). To ograniczenie czytnika
+  `f3d`, nie błąd pliku: `gltf-transform validate` nie zgłasza błędów.
+- **Ponowne przetwarzanie własnego wyniku** nakłada kwantyzację drugi raz i podnosi błąd (przepis 13 w
+  `references/przepisy-dodatkowe.md`). Kompresję robisz raz, z oryginału.
+- **Za mocne `-si` psuje sylwetkę.** Sprawdź wynik wizualnie na wariancie bez kompresji, a przy twardej
+  powierzchni dopisz `-sp`.
+- **Niski `-se` blokuje redukcję**: cel `-si` bywa nieosiągalny (przepis 4).
+- **Strona musi mieć dekodery**: `-cc` wymaga dekodera meshopt, `-tc` i `-tu` transkodera BasisU. Bez nich model
+  się nie załaduje, choć plik jest poprawny.
+- **Animacje i szkielety**: porównaj `animationCount` przed i po. Spadek oznacza zły plik wejściowy.
+- **Czas**: modele do kilkudziesięciu MB to ułamki sekund do kilku sekund. Dla bardzo dużych scen (setki MB, wiele
+  tekstur 4K) dopisz `timeout 900`.
+
+## 7. Weryfikacja wyniku
+
+1. Rozmiar przed i po: `wc -c plik.glb` dla obu plików. Oczekiwana redukcja zależy od zawartości modelu.
+2. Raport JSON (`-r`): porównaj `triangleCount`, `nodeCount`, `animationCount` i `materialCount` z wejściem.
+   Liczby nie powinny spaść poza świadomym `-si` albo `-mm`.
+3. Struktura: `gltf-transform validate wynik.glb` musi kończyć się komunikatem `No errors found.`.
+   Ostrzeżenia `UNSUPPORTED_EXTENSION` dla `EXT_meshopt_compression` i `KHR_texture_basisu` są oczekiwane.
+4. Rozszerzenia: `gltf-transform inspect wynik.glb --format csv` pokazuje `extensionsUsed`.
+5. Podgląd wizualny: z oryginału przez `f3d`, wyniku skompresowanego w przeglądarce z three.js albo
+   `model-viewer`.
+
+Przepis 11 sprawdza rozszerzenia i poprawność, a przepisy 2 i 10 kontrolują liczby w raporcie.
+
+### Przepis 11: weryfikacja rozszerzeń i poprawności przez `gltf-transform`
+
+```bash przepis
+python3 "$SKILL_DIR/scripts/generuj-kule.py"
+gltfpack -i kula.obj -o wynik.glb -cc -tc
+gltf-transform inspect wynik.glb --format csv | grep extensionsUsed
+gltf-transform validate wynik.glb | grep "No errors found"
+# oczekiwane: EXT_meshopt_compression
+# oczekiwane: KHR_texture_basisu
+# oczekiwane: No errors found.
 ```
 
-Łączy: kompresję geometrii (`-cc`), kompresję tekstur KTX2 jakości 8 (`-tc -tq 8`), limit rozdzielczości
-tekstur do 2K (`-tl 2048`, rozsądne dla ekspozycji produktu w przeglądarce), lekkie uproszczenie siatki do
-80% trójkątów z tolerancją błędu 2% (`-si 0.8 -se 0.02`) — typowy „przepis produkcyjny" do materiałów
-klienckich (ekspozycja produktu 3D na landing page), do dostrojenia per model po sprawdzeniu wyniku wizualnie
-na oryginale i kontroli raportu JSON.
+Walidator zgłasza przy tym ostrzeżenia `UNSUPPORTED_EXTENSION` dla `EXT_meshopt_compression` i
+`KHR_texture_basisu` oraz `VALUE_NOT_IN_LIST` dla typu `image/ktx2`. Są nieszkodliwe: walidator nie zna tych
+rozszerzeń. Liczy się pusta sekcja błędów.
 
-### Przepis 12 — porównanie przed/po jako część automatycznej kontroli jakości
+## 8. Łańcuchy z innymi programami
 
-```bash
-ORIG=$(stat -c%s model.glb)
-NOWY=$(stat -c%s model-web.glb)
-echo "Redukcja: $ORIG -> $NOWY ($(( (ORIG-NOWY)*100/ORIG ))%)"
-gltf-transform validate model-web.glb
-```
+1. `blender` (modelowanie, scena) → eksport GLB → `gltfpack` → wdrożenie na stronie z three.js albo
+   `model-viewer`.
+2. `colmap` i OpenMVS (siatka z teksturą, zwykle bardzo szczegółowa) → `gltfpack -cc -tc -si <niska wartość>`.
+3. `freecadcmd` (STEP albo STL) → `blender` (import i eksport do glTF) → `gltfpack`. CAD nie eksportuje wprost
+   do glTF, potrzebny jest krok pośredni.
+4. `f3d` (podgląd z oryginału) → `gltfpack` → `gltf-transform validate`.
+5. `gltfpack` → strona z modelem → `lighthouse` albo `unlighthouse` (wpływ wagi modelu na wynik wydajności).
 
-Prosty wzorzec skryptowy do raportowania skuteczności kompresji i potwierdzenia poprawności strukturalnej
-wyniku (patrz rozdz. 6) — do wpięcia w pipeline masowego przetwarzania wielu modeli naraz.
+## 9. Licencja programu
 
-## 5. Jakość studyjna, wydajność, limity i pułapki
+`gltfpack` jest częścią projektu **meshoptimizer** Arseny'ego Kapoulkine'a, wydawanego na licencji **MIT**, która
+dopuszcza użycie komercyjne. Modele z `/danaco-nexus/danaco-programs/zasoby/3d/` mają własne licencje (zwykle CC0 albo
+CC-BY, zależnie od modelu); przed użyciem w materiale klienta sprawdź plik licencji dołączony do zasobu.
+Licencja skilla jest w polu `license` nagłówka.
 
-- **Kompresja tekstur NIE zawsze zmniejsza plik** — patrz przepis 2. Zawsze zmierz wynik z i bez `-tc`/`-tw`
-  na konkretnym modelu, zamiast zakładać, że więcej opcji kompresji = mniejszy plik.
-- **`-tl`/`-ts`/`-tq` wymagają aktywnego trybu kompresji tekstur** (`-tc`/`-tu`/`-tw`) — bez tego program
-  zwraca błąd zamiast po cichu je ignorować (dobra, jawna diagnostyka błędu użytkownika).
-- **`-cf` (fallback) nie łączy się z `-cc`** — tylko z podstawowym `-c`. Jeśli trzeba wsparcia starszych
-  loaderów glTF bez rozszerzenia meshopt, użyj `-c -cf`, zaakceptuj niższy stopień kompresji.
-- **`f3d` nie renderuje modeli skompresowanych meshopt** (nawet z fallbackiem) — patrz przepis 6. To
-  ograniczenie loadera f3d w tej wersji, nie błąd gltfpack — sam plik jest poprawny glTF (potwierdzone przez
-  `gltf-transform validate`), po prostu ten konkretny podgląd offline go nie obsługuje. Do wizualnej kontroli
-  finalnego, skompresowanego pliku użyj przeglądarki z three.js/model-viewer albo `gltf-transform` (Node),
-  które obsługują rozszerzenie natywnie.
-- **Uproszczenie (`-si`) może psuć modele z ostrymi krawędziami/nieciągłościami tekstur** bez `-sp`
-  (permissive mode) — dla modeli twardej powierzchni (produkt, mechanizm) zacznij od `-sp` włączonego, żeby
-  uniknąć artefaktów na krawędziach materiałów.
-- **Modele animowane/szkieletowe**: zawsze sprawdź `animationCount` w raporcie JSON przed/po — kompresja
-  nie powinna nigdy zmniejszyć tej liczby; jeśli się zmieniła, to błąd w procesie (np. zły plik wejściowy),
-  nie oczekiwane zachowanie gltfpack.
-- **Wydajność**: dla modeli rzędu pojedynczych–kilkudziesięciu MB cały proces to ułamki sekund do
-  pojedynczych sekund nawet z pełnym przetwarzaniem tekstur; dopiero bardzo duże sceny (setki MB, wiele
-  tekstur 4K) uzasadniają `timeout 900` z ogólnej zasady serwera.
+## 10. Pliki paczki
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/opcje-i-parametry.md](references/opcje-i-parametry.md) | gdy trzeba pełnego wykazu opcji, ich zależności, wartości domyślnych i komunikatów błędów |
+| [references/scenariusze-i-diagnostyka.md](references/scenariusze-i-diagnostyka.md) | gdy dobierasz zestaw opcji do konkretnego modelu, budżet rozmiaru albo diagnozujesz błąd lub nieoczekiwany wynik |
+| [references/przepisy-dodatkowe.md](references/przepisy-dodatkowe.md) | gdy potrzebujesz przepisów 12 do 16: bufor zapasowy, ponowne przetwarzanie, podgląd `f3d`, kody wyjścia, pętla po plikach |
+| [scripts/generuj-kule.py](scripts/generuj-kule.py) | gdy przepis albo próba wymaga modelu OBJ z teksturą (kula, 4096 trójkątów) tworzonego w pustym katalogu |
+| [scripts/generuj-scene.py](scripts/generuj-scene.py) | gdy przepis albo próba wymaga sceny glTF z nazwanymi węzłami i animacją |
 
-**Łańcuchy:**
+---
 
-1. `blender` (modelowanie/scena) → eksport GLB → `gltfpack` (kompresja) → wdrożenie na stronie WWW
-   (three.js/model-viewer).
-2. `colmap` + OpenMVS (`DensifyPointCloud`/`ReconstructMesh`/`TextureMesh`) → siatka z teksturą (zwykle
-   bardzo szczegółowa, surowa) → `gltfpack -si <niska wartość> -cc -tc` (agresywne uproszczenie i kompresja
-   pod publikację skanu fotogrametrycznego w przeglądarce).
-3. `freecadcmd` (eksport STEP/STL z modelu CAD) → konwersja do glTF (np. przez `blender` importujący STL) →
-   `gltfpack` — CAD sam w sobie nie eksportuje bezpośrednio do glTF, potrzebny krok pośredni.
-4. `f3d` (podgląd PRZED kompresją, przepis 6) → `gltfpack` (kompresja) → `gltf-transform validate`
-   (kontrola strukturalna PO kompresji, bo f3d już nie pomoże).
-5. `gltfpack` → strona WWW z `model-viewer`/three.js → `lighthouse`/`unlighthouse` (kontrola wpływu wagi
-   modelu 3D na wynik wydajności strony).
-
-**Weryfikacja wyniku:**
-
-- **Rozmiar pliku przed/po** — zawsze `stat -c%s`/`ls -la` obu plików, oczekiwana redukcja zależna od
-  zawartości (patrz przepis 2, nie zawsze kompresja tekstur pomaga).
-- **Raport JSON** (`-r`) — porównaj `triangleCount`, `nodeCount`, `animationCount`, `materialCount` przed
-  i po; liczba animacji/materiałów/węzłów nie powinna spaść nieoczekiwanie (poza świadomym `-si`/`-mm`).
-- **`gltf-transform validate wynik.glb`** — kontrola zgodności ze specyfikacją glTF 2.0; ostrzeżenie
-  `UNSUPPORTED_EXTENSION` dla `EXT_meshopt_compression` jest oczekiwane i nieszkodliwe (walidator po prostu
-  nie zna tego rozszerzenia, nie znaczy że plik jest zły — sekcja ERROR w raporcie musi być pusta).
-- **Podgląd wizualny PRZED kompresją** przez `f3d` (bo PO kompresji f3d zawodzi, patrz rozdz. 5) — jeśli
-  konieczny jest podgląd PO kompresji, użyj `gltf-transform` (Node.js, ma własny mechanizm podglądu/inspekcji)
-  albo przeglądarki z prawdziwym silnikiem WebGL.
-
-## 7. Licencja
-
-`gltfpack` jest częścią projektu **meshoptimizer**, wydawanego na licencji **MIT** (pełne użycie komercyjne
-bez ograniczeń) przez Arseny Kapoulkine. Modele testowe użyte w próbach (glTF Sample Assets, Khronos Group)
-są udostępniane na różnych licencjach otwartych (zwykle CC0 lub CC-BY) w zależności od konkretnego modelu —
-sprawdź plik licencji dołączony do konkretnego zasobu w `/danaco/programy/zasoby/3d/` przed użyciem w
-materiale komercyjnym klienta.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `gltfpack` · danaco-id-0019 · plik `SKILL.md`

@@ -36,16 +36,16 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | Polecenia | `/usr/bin/potrace`, `/usr/bin/mkbitmap` (pakiet systemowy `potrace`) |
 | Wersja | `potrace --version` → `potrace 1.16 … Library version: potracelib 1.16`, domyślna jednostka: cale |
 | Wejście | tylko `pnm` (`pbm`, `pgm`, `ppm`) i `bmp` — PNG/JPG trzeba przekonwertować |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/grafika.json`, `"polecenie": "potrace"`; `kiedy_NIE_uzywac`: logo kolorowe → vtracer, linie środkowe → autotrace |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, `"polecenie": "potrace"`; `kiedy_NIE_uzywac`: logo kolorowe → vtracer, linie środkowe → autotrace |
 | Wywołanie z rejestru | `magick logo.png -threshold 50% logo.pbm && potrace logo.pbm -s --tight -o logo.svg` |
-| Narzędzia obok | `vtracer` (`python-druk -c "import vtracer"`), `/danaco/programy/bin/autotrace`, `/usr/bin/magick`, `vips`, `/danaco/programy/kod/node/bin/svgo`, `/usr/bin/rsvg-convert`, `/danaco/programy/bin/inkscape` |
+| Narzędzia obok | `vtracer` (`python-druk -c "import vtracer"`), `/danaco-nexus/danaco-programs/bin/autotrace`, `/usr/bin/magick`, `vips`, `/danaco-nexus/danaco-programs/kod/node/bin/svgo`, `/usr/bin/rsvg-convert`, `/danaco-nexus/danaco-programs/bin/inkscape` |
 
 ## 3. Pliki tymczasowe i cache
 
 `potrace` i `mkbitmap` czytają wejście i zapisują tylko wskazany plik (`-o`) — nie mają cache ani
 plików tymczasowych. Bitmapy pośrednie (PGM/PBM) bywają duże: PGM 2050×560 ma 1,1 MB, a `mkbitmap`
 domyślnie powiększa obraz 2× (4× więcej pikseli), więc przy skanach A4 w 600 dpi pośrednie pliki mają
-dziesiątki–setki MB. Trzymaj je w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (czyszczony po 2 dniach),
+dziesiątki–setki MB. Trzymaj je w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (czyszczony po 2 dniach),
 a w projekcie zostawiaj tylko źródło i wynik SVG/PDF/DXF.
 
 ## 4. Przegląd opcji

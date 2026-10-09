@@ -52,7 +52,7 @@ Wybierz `tr` dla czystego ASCII: separatory, końce linii, białe znaki.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `tr`, plik `/danaco/programy/bin/tr` |
+| Polecenie | `tr`, plik `/danaco-nexus/danaco-programs/bin/tr` |
 | Implementacja | uutils coreutils 0.10 |
 | Dział | dane |
 | Wywołanie | `tr -d '\r' < eksport-windows.csv \| tr ';' '\t' > eksport.tsv` |
@@ -61,7 +61,7 @@ Wybierz `tr` dla czystego ASCII: separatory, końce linii, białe znaki.
 | Serwer | tylko danaco-nexus |
 
 Wersja GNU tego polecenia jest dostępna pod nazwą `gnutr`. Wyniki zapisuj w katalogu projektu albo w
-`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
+`$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -284,7 +284,7 @@ iconv -f cp1250 -t utf-8 eksport.unix > eksport.utf8
 3. Polskie litery w wyniku są nietknięte (porównaj próbkę przed i po).
 4. Plik wynikowy jest nowym plikiem; oryginał pozostał niezmieniony.
 5. Przy CSV z cudzysłowami wynik sprawdzony programem do CSV.
-6. Nic nie zapisano w `~` ani w `/danaco/programy`.
+6. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 12. Scenariusze zleceń
 
@@ -437,7 +437,7 @@ zachowywać się jak na innych dystrybucjach. W typowych zastosowaniach z tego s
 | pliki wynikowe i pośrednie | katalog projektu albo `$TMPDIR` |
 | skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 22. Licencja programu
 

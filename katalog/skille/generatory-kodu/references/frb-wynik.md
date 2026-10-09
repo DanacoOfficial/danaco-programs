@@ -1,4 +1,4 @@
-> Stan 02.10.2026: `cargo-expand` jest w katalogu programów (`/danaco/programy/bin/cargo-expand`), więc
+> Stan 02.10.2026: `cargo-expand` jest w katalogu programów (`/danaco-nexus/danaco-programs/bin/cargo-expand`), więc
 > generator nie próbuje go instalować; wspólny `CARGO_HOME` jest zapisywalny dla grupy `programy-zapis`.
 > Poniższy zapis to log z 28.09.2026 (z prywatnym `CARGO_HOME`, wtedy konieczny).
 

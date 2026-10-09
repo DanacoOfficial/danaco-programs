@@ -1,3 +1,3 @@
 #!/bin/sh
 # gsc: Google Search Console - zapytania, strony, klikniecia i pozycje witryny (OAuth, API bezplatne).
-exec /danaco/programy/web/searchconsole/srodowisko/bin/python /danaco/programy/web/searchconsole/program/gsc.py "$@"
+exec /danaco-nexus/danaco-programs/web/searchconsole/srodowisko/bin/python /danaco-nexus/danaco-programs/web/searchconsole/program/gsc.py "$@"

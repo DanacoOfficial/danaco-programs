@@ -52,12 +52,12 @@ przepisuje całą historię od tego miejsca w dół — zmieniając hashe commit
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/kod/narzedzia/git-filter-repo/git-filter-repo --version
+/danaco-nexus/danaco-programs/kod/narzedzia/git-filter-repo/git-filter-repo --version
 # a40bce548d2c   (identyfikator wersji w stylu git describe, nie numer semantyczny — tak wygląda ta wersja)
 ```
 Polecenie jest w PATH jako `git-filter-repo` (a także jako podkomenda `git filter-repo`, bo plik jest
 wykonywalnym skryptem Pythona z odpowiednią nazwą rozpoznawaną przez gita jako wtyczka). Program leży
-pod `/danaco/programy/kod/narzedzia/git-filter-repo/git-filter-repo`.
+pod `/danaco-nexus/danaco-programs/kod/narzedzia/git-filter-repo/git-filter-repo`.
 
 Wymaga tylko `git` i Pythona 3 (oba są na serwerze) — nic więcej do zainstalowania, nie łączy się z
 siecią, nie pobiera modeli. Bezpieczne, o ile operujesz WYŁĄCZNIE na kopii repozytorium
@@ -309,7 +309,7 @@ rzadziej używane niż pełne czyszczenie, ale ważne, gdy repo ma gałęzie nie
 
 ## 6. Łączenie z innymi programami serwera
 
-- **`gitleaks`/`trufflehog`** (`/danaco/programy/bezpieczenstwo/`) — najpierw ZNAJDŹ sekrety w historii,
+- **`gitleaks`/`trufflehog`** (`/danaco-nexus/danaco-programs/bezpieczenstwo/`) — najpierw ZNAJDŹ sekrety w historii,
   dopiero potem czyść je `git-filter-repo` (przepis 11). Bez tego kroku czyszczenie jest zgadywaniem.
 - **`git`** (`/usr/bin/git`) — `git-filter-repo` jest nakładką/wtyczką na standardowego gita; po operacji
   używasz zwykłych poleceń (`git log`, `git show`, `git push`) do weryfikacji i publikacji.

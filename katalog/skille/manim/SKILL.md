@@ -38,13 +38,13 @@ nie da się zrobić ręcznie w edytorze wideo.
 
 ```
 manim --version   # Manim Community v0.21.0
-command -v manim    # /danaco/programy/bin/manim  ->  …/wideo/manim/srodowisko/bin/manim
+command -v manim    # /danaco-nexus/danaco-programs/bin/manim  ->  …/wideo/manim/srodowisko/bin/manim
 ```
 
-`/danaco/programy/bin/manim` to **dowiązanie** do skryptu w środowisku Pythona
-`/danaco/programy/wideo/manim/srodowisko`. **`manimce` to druga nazwa tego samego** polecenia (ten sam
+`/danaco-nexus/danaco-programs/bin/manim` to **dowiązanie** do skryptu w środowisku Pythona
+`/danaco-nexus/danaco-programs/wideo/manim/srodowisko`. **`manimce` to druga nazwa tego samego** polecenia (ten sam
 venv). Interpreter środowiska: `…/wideo/manim/srodowisko/bin/python` (Manim 0.21.0, numpy 2.5.3).
-Rejestr: `/danaco/programy/katalog/rejestr/wideo.json`, dział `wideo`, próba `manim --version`. Praca
+Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, dział `wideo`, próba `manim --version`. Praca
 headless, CPU, render przez Cairo/FFmpeg.
 
 ## 3. Pliki tymczasowe, cache i struktura `media/`
@@ -54,7 +54,7 @@ headless, CPU, render przez Cairo/FFmpeg.
 - **Cache fragmentów animacji** (`media/…/partial_movie_files`) pomija ponowne renderowanie niezmienionych
   fragmentów — drugie uruchomienie tej samej sceny wypisuje `Using cached` i kończy w ułamku czasu. Wyłącza
   je `--disable_caching` (np. przy losowości, gdzie każdy render ma się różnić).
-- Skrypty `.py`, `media/` i wyniki trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Skrypty `.py`, `media/` i wyniki trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - Manim nie pobiera nic z sieci; wszystkie zależności są w środowisku Pythona.
 - **Konfiguracja projektu** przez `manim.cfg` w katalogu roboczym albo argumenty CLI — ustala domyślną
   jakość, katalog wyjścia (`media_dir`), tło, rozdzielczość. Trzymaj go przy scenach, żeby nie powtarzać

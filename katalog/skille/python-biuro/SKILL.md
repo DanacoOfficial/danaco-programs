@@ -8,7 +8,7 @@ license: >
 
 # python-biuro — tabele z PDF, łączenie DOCX, poczta .msg, vCard/iCalendar
 
-`python-biuro` → `/danaco/programy/dokumenty/python-biuro/srodowisko/bin/python` (3.13.15).
+`python-biuro` → `/danaco-nexus/danaco-programs/dokumenty/python-biuro/srodowisko/bin/python` (3.13.15).
 Biblioteki: camelot-py 2.0.0 (+ opencv), docxcompose 2.2.0, python-docx 1.2.0, extract-msg 0.56.1,
 vobject 0.9.9. Polecenia `camelot`, `docxcompose`, `extract_msg` są też w PATH. Brak `pip` —
 wersje: `python-biuro -c "import importlib.metadata as m; print(m.version('camelot-py'))"`.
@@ -33,7 +33,7 @@ Sprawdzone 02.10.2026 na danaco-nexus (pliki próbne w `$TMPDIR`).
 ### Przepis główny — `references/tabele_pdf.py`
 
 ```bash
-R=/danaco/programy/katalog/skille/python-biuro/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-biuro/references
 python-biuro $R/tabele_pdf.py zestawienie.pdf wynik.xlsx --suma "Wartość [zł]=1001608,37"
 ```
 Czyta wszystkie strony (`--strony 1-end`), `lattice` z automatycznym przejściem na `network`, gdy 0

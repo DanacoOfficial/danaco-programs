@@ -21,7 +21,7 @@ OpenSCAD to **CAD programistyczny**: model 3D opisuje się kodem (bryły podstaw
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `openscad` jest w `PATH` przez `/danaco/programy/bin/openscad` (uruchamiacz AppImage, plik faktyczny `/danaco/programy/3d/openscad/program/app/AppRun`). Wersja: **2026.09.23** (rozwojowa/nightly numeracja data-oparta; `openscad --version`). Licencja: OpenSCAD to projekt **GPL v2 lub nowsza** — wolne oprogramowanie, generowane modele (wynik działania programu) nie dziedziczą licencji programu, można je swobodnie wykorzystywać komercyjnie.
+Polecenie `openscad` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/openscad` (uruchamiacz AppImage, plik faktyczny `/danaco-nexus/danaco-programs/3d/openscad/program/app/AppRun`). Wersja: **2026.09.23** (rozwojowa/nightly numeracja data-oparta; `openscad --version`). Licencja: OpenSCAD to projekt **GPL v2 lub nowsza** — wolne oprogramowanie, generowane modele (wynik działania programu) nie dziedziczą licencji programu, można je swobodnie wykorzystywać komercyjnie.
 
 Praca w pełni bezokienna przez `-o plik.rozszerzenie` (bez tego uruchamia się GUI, którego na serwerze nie chcesz) — **rozszerzenie pliku wyjściowego decyduje o formacie** (`stl`, `off`, `wrl`, `3mf`, `csg`, `dxf`, `svg`, `pdf`, `png`, `echo`, `ast`, `term`, `nef3`, `param`, `pov`), `--export-format` je nadpisuje niezależnie od rozszerzenia. Tylko CPU, brak sieci, brak modeli AI. Renderowanie prostych brył trwa dziesiątki–setki milisekund na tym serwerze (sekcja 4) — `nice`/`timeout` nie są potrzebne dla typowych modeli produktowych; dopiero bardzo złożona geometria (tysiące operacji boolowskich, wysokie `$fn` na dużej scenie) może wymagać dłuższego czasu — wtedy stosuj `timeout` jako zabezpieczenie.
 
@@ -169,4 +169,4 @@ objętość, masa) albo `trimesh` (`python-3d`).
 
 ## 7. Licencja
 
-OpenSCAD: **GNU GPL v2 lub nowsza** — wolne oprogramowanie. Modele wygenerowane przez program (pliki STL/3MF/DXF/SVG/PNG) **nie są objęte licencją programu** — to własny wytwór użytkownika, można go wykorzystywać komercyjnie bez ograniczeń wynikających z licencji OpenSCAD. Fonty użyte w `text()` (np. z `/danaco/programy/zasoby/kroje`) mają własne, osobne licencje — sprawdź `manifest.json` katalogu krojów przed użyciem w materiale komercyjnym.
+OpenSCAD: **GNU GPL v2 lub nowsza** — wolne oprogramowanie. Modele wygenerowane przez program (pliki STL/3MF/DXF/SVG/PNG) **nie są objęte licencją programu** — to własny wytwór użytkownika, można go wykorzystywać komercyjnie bez ograniczeń wynikających z licencji OpenSCAD. Fonty użyte w `text()` (np. z `/danaco-nexus/danaco-programs/zasoby/kroje`) mają własne, osobne licencje — sprawdź `manifest.json` katalogu krojów przed użyciem w materiale komercyjnym.

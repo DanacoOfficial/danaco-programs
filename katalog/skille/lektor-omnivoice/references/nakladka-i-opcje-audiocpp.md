@@ -16,7 +16,6 @@ temat: "Polecenie lektor-omnivoice jako nakładka na audiocpp_cli: opcje, --inst
 - Zamienia tekst na plik WAV 24 kHz mono.
 - Model obsługuje ponad 600 języków, w tym polski.
 - Głos można dobrać opisem słownym (`--instruct`) albo sklonować z próbki.
-- Wagi mają licencję CC-BY-NC, więc program służy wyłącznie do użytku niekomercyjnego.
 - Praca odbywa się na procesorze, lokalnie i bez sieci.
 - Pozostałe opcje `audiocpp_cli` przechodzą bez zmian.
 
@@ -53,9 +52,9 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie | `/danaco/programy/bin/lektor-omnivoice` |
-| model OmniVoice | `/danaco/programy/modele/lektor/omnivoice` |
-| silnik | `/danaco/programy/dzwiek/audio-cpp` (skill `audiocpp`) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/lektor-omnivoice` |
+| model OmniVoice | `/danaco-nexus/danaco-programs/modele/lektor/omnivoice` |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
 
 ## Zapis wyniku
 
@@ -81,7 +80,6 @@ RTF to stosunek czasu syntezy do długości nagrania: wartość 3 oznacza, że n
 | błąd przy `--instruct` | nieznana cecha głosu | użyj znanych cech: `male`, `female`, `low pitch` |
 | brak pliku wynikowego | zapis do katalogu tylko do odczytu | ścieżka w katalogu roboczym |
 | bardzo wolna synteza | RTF około 3 | `LEKTOR_WATKI`, krótsze fragmenty |
-| zlecenie komercyjne | licencja CC-BY-NC | `lektor-audio8` albo `lektor-moss-nano` |
 
 ---
 

@@ -3,4 +3,4 @@
 C="${XDG_CACHE_HOME:-$HOME/.cache}/lua-language-server"
 case " $* " in *" --logpath"*) L="" ;; *) L="--logpath=$C/log" ;; esac
 case " $* " in *" --metapath"*) M="" ;; *) M="--metapath=$C/meta" ;; esac
-exec /danaco/programy/kod/lua-language-server/program/bin/lua-language-server $L $M "$@"
+exec /danaco-nexus/danaco-programs/kod/lua-language-server/program/bin/lua-language-server $L $M "$@"

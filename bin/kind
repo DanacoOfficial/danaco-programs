@@ -1,8 +1,8 @@
 #!/bin/sh
 # kind 0.33.0: lokalne klastry Kubernetes w kontenerach (Apache-2.0). Dostawca podman (brak demona docker na serwerze).
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
 K="$DANACO_KONTO"
 export KIND_EXPERIMENTAL_PROVIDER="${KIND_EXPERIMENTAL_PROVIDER:-podman}"
 export KUBECONFIG="${KUBECONFIG:-$K/kube/config}"
 mkdir -p "${KUBECONFIG%/*}" 2>/dev/null || true
-exec /danaco/programy/devops/kind/program/kind "$@"
+exec /danaco-nexus/danaco-programs/devops/kind/program/kind "$@"

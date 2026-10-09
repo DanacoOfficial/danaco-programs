@@ -71,18 +71,18 @@ werdyktu i przejdź do `olevba` po treść.
 | Element | Wartość |
 |---|---|
 | Polecenie | `mraptor` |
-| Ścieżka | `/danaco/programy/bin/mraptor` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/mraptor` |
 | Typ | nakładka wywołująca środowisko Pythona oletools |
-| Środowisko | `/danaco/programy/bezpieczenstwo/oletools/srodowisko` |
+| Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko` |
 | Wersja | oletools 0.60 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `mraptor --help` (nie ładuje dokumentów) |
 
 Nie instaluj `oletools` osobno poleceniem `pip`. Wszystko jest już zainstalowane pod nazwami poleceń
-w `/danaco/programy/bin`. `mraptor` pracuje w tym samym środowisku co `olevba`, `oleid`, `msodde`,
+w `/danaco-nexus/danaco-programs/bin`. `mraptor` pracuje w tym samym środowisku co `olevba`, `oleid`, `msodde`,
 `oleobj` i `rtfobj`.
 
-`/danaco/programy` jest szafką tylko do odczytu. Podejrzane dokumenty analizuj w `$TMPDIR` lub w
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Podejrzane dokumenty analizuj w `$TMPDIR` lub w
 katalogu projektu, nigdy w katalogu domowym ani w katalogu programów.
 
 ## Zasady uruchamiania

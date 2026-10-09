@@ -26,16 +26,16 @@ Kiedy NIE używać:
 | poprawność HTML | `vnu` |
 | dostępność WCAG z raportem | `achecker`, `pa11y`, `axe` |
 | wydajność, Core Web Vitals | `lighthouse`, `unlighthouse` |
-| setki stron równolegle | własny skrypt Playwright (`/danaco/programy/kod/node/bin/playwright`, `python-web` z `playwright`) |
+| setki stron równolegle | własny skrypt Playwright (`/danaco-nexus/danaco-programs/kod/node/bin/playwright`, `python-web` z `playwright`) |
 | przeglądarka człowieka z jego kontami | `claude-in-chrome` |
 
 ## 2. Uruchamianie na serwerze
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/playwright-mcp` (nakładka `sh`) |
-| Silnik | `/danaco/programy/kod/node/bin/playwright mcp`, Playwright **1.63.0** |
-| Przeglądarki | `/danaco/programy/web/playwright` (`PLAYWRIGHT_BROWSERS_PATH` ustawia nakładka) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/playwright-mcp` (nakładka `sh`) |
+| Silnik | `/danaco-nexus/danaco-programs/kod/node/bin/playwright mcp`, Playwright **1.63.0** |
+| Przeglądarki | `/danaco-nexus/danaco-programs/web/playwright` (`PLAYWRIGHT_BROWSERS_PATH` ustawia nakładka) |
 | Domyślne flagi nakładki | `--headless --isolated --output-dir "$TMPDIR/playwright-mcp" --browser=chromium` |
 | Start do odpowiedzi `initialize` | 0,2 s (pierwsza nawigacja uruchamia Chromium: 0,3–0,5 s) |
 
@@ -55,7 +55,7 @@ Co robi nakładka i dlaczego:
 Konfiguracja klienta MCP (stdio):
 
 ```json
-{ "mcpServers": { "playwright": { "command": "/danaco/programy/bin/playwright-mcp", "args": [] } } }
+{ "mcpServers": { "playwright": { "command": "/danaco-nexus/danaco-programs/bin/playwright-mcp", "args": [] } } }
 ```
 
 ## 3. Kontrakt narzędzi w wersji 1.63 (zmiany względem starszych opisów)

@@ -1,5 +1,5 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Nakladka LilyPond: wlasny plik fontconfig z zapisywalna pamiecia czcionek konta
 # (bez niej "Fontconfig error: No writable cache directories" i wolniejszy start).
 if [ -z "$FONTCONFIG_FILE" ]; then

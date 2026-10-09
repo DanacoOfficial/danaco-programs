@@ -8,7 +8,7 @@ temat: "Cele głośności dla platform, normalizacja liniowa i dynamiczna loudno
 
 # Cele głośności, tryb dynamiczny i pułapki
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy dobierasz wartości `-t` i `-tp` dla platformy, wynik ma inną częstotliwość niż oczekiwano, dynamika utworu została spłaszczona albo true peak przekracza sufit. Pomiary z 01–02.10.2026 (ffmpeg-normalize 1.42.0) na zdaniu syntezatora mowy (48 kHz) oraz utworach z `/danaco/programy/zasoby/media/muzyka`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy dobierasz wartości `-t` i `-tp` dla platformy, wynik ma inną częstotliwość niż oczekiwano, dynamika utworu została spłaszczona albo true peak przekracza sufit. Pomiary z 01–02.10.2026 (ffmpeg-normalize 1.42.0) na zdaniu syntezatora mowy (48 kHz) oraz utworach z `/danaco-nexus/danaco-programs/zasoby/media/muzyka`.
 
 ## Jak działa normalizacja
 

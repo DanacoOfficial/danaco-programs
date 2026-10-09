@@ -17,8 +17,8 @@ PHP na serwerze (sprawdzone 02.10.2026):
 | Polecenie | PHP | Cechy | Do czego |
 |---|---|---|---|
 | `frankenphp php-cli plik.php` | 8.5.10 ZTS | OPcache, `parallel`, `redis`, `pgsql`, `pdo_pgsql/mysql/sqlite`, `intl`, `imagick`, `gd`, `apcu`, `memcached`, `amqp`, `xlswriter`, `yaml`, `zstd`… | skrypty uruchamiane tym samym PHP co serwer |
-| `php` (`/danaco/programy/bin/php`) | 8.5.4 NTS (pakiety Ubuntu, przenośnie w `/danaco/programy/kod/php`) | OPcache, `pcov` (pokrycie testów), `FFI`, `redis`, `pgsql`, `intl`, `imagick` | `composer`, `artisan`, `phpunit`, narzędzia CLI |
-| `composer` | Composer 2.9.5 | cache w `/danaco/cache` (`COMPOSER_CACHE_DIR`) | zależności |
+| `php` (`/danaco-nexus/danaco-programs/bin/php`) | 8.5.4 NTS (pakiety Ubuntu, przenośnie w `/danaco-nexus/danaco-programs/kod/php`) | OPcache, `pcov` (pokrycie testów), `FFI`, `redis`, `pgsql`, `intl`, `imagick` | `composer`, `artisan`, `phpunit`, narzędzia CLI |
+| `composer` | Composer 2.9.5 | cache w `/danaco-nexus/danaco-cache` (`COMPOSER_CACHE_DIR`) | zależności |
 | `laravel` | Laravel Installer 5.32.0 (na `php`) | `laravel new` | nowe projekty Laravel |
 
 Zasada: **narzędzia deweloperskie przez `php`/`composer`, serwowanie przez `frankenphp`**. Różnice
@@ -51,7 +51,7 @@ frankenphp validate --config Caddyfile --adapter caddyfile     # „Valid config
 frankenphp php-cli skrypt.php [arg…]      # albo: frankenphp php-cli -r 'echo 1;'
 ```
 
-Plik wykonywalny: `/danaco/programy/serwery/frankenphp/frankenphp`. Pułapki CLI: `php-cli -v`
+Plik wykonywalny: `/danaco-nexus/danaco-programs/serwery/frankenphp/frankenphp`. Pułapki CLI: `php-cli -v`
 traktuje `-v` jak nazwę pliku (`Failed to open stream`); `-r 'kod'` działa. Brak pliku lub błąd
 krytyczny → kod wyjścia **255**. Bez `--listen` serwer próbuje portów 80/443 — zawsze podawaj port
 z przydzielonego zakresu i zatrzymuj proces po teście (PID z `ss -ltnp | grep :PORT`).
@@ -138,7 +138,7 @@ php artisan octane:start --server=frankenphp --host=127.0.0.1 --port=18045 --wor
 php artisan octane:stop --server=frankenphp
 ```
 
-Octane użył binarki `/danaco/programy/serwery/frankenphp/frankenphp` z PATH (nic nie pobierał).
+Octane użył binarki `/danaco-nexus/danaco-programs/serwery/frankenphp/frankenphp` z PATH (nic nie pobierał).
 
 | `/up` Laravela, k6 8×8 s | Średni czas | p95 | Żądania/s |
 |---|---|---|---|

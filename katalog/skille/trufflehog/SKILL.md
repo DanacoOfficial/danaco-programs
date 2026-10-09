@@ -52,16 +52,16 @@ testów.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `trufflehog` → `/danaco/programy/bin/trufflehog` → `/danaco/programy/kod/narzedzia/trufflehog/trufflehog` |
+| Polecenie | `trufflehog` → `/danaco-nexus/danaco-programs/bin/trufflehog` → `/danaco-nexus/danaco-programs/kod/narzedzia/trufflehog/trufflehog` |
 | Wersja | `trufflehog 3.97.9` |
 | Źródło | plik `ZRODLO`: `trufflehog_3.97.9_linux_amd64.tar.gz` z wydań GitHub; obok `LICENSE` |
-| Rejestr | `/danaco/programy/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "trufflehog"` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/bezpieczenstwo.json`, wpis `"polecenie": "trufflehog"` |
 
 ## 3. Pliki tymczasowe, cache i bezpieczeństwo wyników
 
 - `trufflehog git file://…` **klonuje** repozytorium do katalogu tymczasowego
   `$TMPDIR/trufflehog-<pid>-<liczba>` (widoczne w logu jako `Repository_local_path`) i usuwa go po
-  skanowaniu. Upewnij się, że `TMPDIR=/danaco/cache/konta/$USER/tmp` — nie w `~`.
+  skanowaniu. Upewnij się, że `TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp` — nie w `~`.
   `--clone-path` + `--no-cleanup` zostawiają klon (rośnie z każdym przebiegiem).
 - Wynik zawiera **surowy sekret** (`Raw result`). Raportów nie zapisuj do repozytorium ani do
   katalogów współdzielonych; trzymaj je w `$TMPDIR` z prawami 600 i usuwaj po obsłudze:
@@ -270,9 +270,9 @@ tekstowego i `--json` (pole `Raw`). Do systemów CI wysyłaj więc te dwa format
 
 ### Przepis 15. Ograniczanie fałszywych alarmów entropią
 ```bash
-for e in "" 3.0 4.5; do trufflehog filesystem /danaco/programy/katalog/skille --no-verification --no-update --json ${e:+--filter-entropy=$e} 2>/dev/null | wc -l; done
+for e in "" 3.0 4.5; do trufflehog filesystem /danaco-nexus/danaco-programs/katalog/skille --no-verification --no-update --json ${e:+--filter-entropy=$e} 2>/dev/null | wc -l; done
 # 5, 4, 2 — im wyższy próg entropii Shannona, tym mniej trafień „mało losowych”
-trufflehog filesystem /danaco/programy/katalog/skille --no-verification --no-update --json --results=unverified,filtered_unverified 2>/dev/null | wc -l
+trufflehog filesystem /danaco-nexus/danaco-programs/katalog/skille --no-verification --no-update --json --results=unverified,filtered_unverified 2>/dev/null | wc -l
 # 8 — łącznie z wynikami, które filtry domyślnie odrzuciły
 ```
 Zalecany punkt startu to `3.0` (tak podaje pomoc). `filtered_unverified` pokazuje, co zostało

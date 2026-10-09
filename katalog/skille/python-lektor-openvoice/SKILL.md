@@ -15,7 +15,7 @@ uśrednioną barwę. Model wczytuje się raz dla wszystkich plików. Zmiana barw
 ## 2. Wywołanie
 
 ```bash
-S=/danaco/programy/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py
+S=/danaco-nexus/danaco-programs/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py
 python-lektor-openvoice "$S" --zrodlo lektor.wav --wzor probka.wav --wyjscie wynik.wav
 python-lektor-openvoice "$S" --zrodlo a.wav b.wav --wzor p1.wav p2.wav --katalog wyniki/ --tau 0.3
 python-lektor-openvoice "$S" --zrodlo lektor.wav --wzor probka.wav --wyjscie wynik.wav --zapisz-wzor barwa.pth
@@ -35,9 +35,9 @@ na kontach agent i danaco-nexus.
 
 ## 3. Środowisko i pułapki
 
-- Interpreter: Python 3.12 środowiska konwersji głosu (`/danaco/programy/dzwiek/konwersja-glosu/srodowisko`, torch 2.14+cpu,
-  librosa 0.10.2) z kodem OpenVoice (`/danaco/programy/dzwiek/lektor/openvoice/program`) w `PYTHONPATH`; model
-  `/danaco/programy/modele/lektor/openvoice-v2/converter`.
+- Interpreter: Python 3.12 środowiska konwersji głosu (`/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko`, torch 2.14+cpu,
+  librosa 0.10.2) z kodem OpenVoice (`/danaco-nexus/danaco-programs/dzwiek/lektor/openvoice/program`) w `PYTHONPATH`; model
+  `/danaco-nexus/danaco-programs/modele/lektor/openvoice-v2/converter`.
 - Skrypt tworzy konwerter bez znaku wodnego wavmark (wersja OpenVoice 74a1d14 kończy się wtedy `TypeError`, a wavmark
   pobiera model z sieci) — używaj skryptu ze skilla, nie przykładów z dokumentacji OpenVoice.
 - Wzorzec z szumem albo muzyką przenosi zakłócenia do wyniku; tnij próbkę do czystej mowy.

@@ -48,9 +48,9 @@ Wybierz `segments`, gdy masz własny profil grafem albo chcesz tylko podzielić 
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `segments`, plik `/danaco/programy/bin/segments` |
+| Polecenie | `segments`, plik `/danaco-nexus/danaco-programs/bin/segments` |
 | Wersja | segments 2.4 |
-| Środowisko | `/danaco/programy/dzwiek/glos` (zależność `phonemizer`, Kokoro) |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos` (zależność `phonemizer`, Kokoro) |
 | Dział | dokumenty |
 | Wywołanie | `echo 'szczaw' \| segments --profile profil.tsv --mapping IPA tokenize` |
 | Test działania | `segments tokenize 'abc' >/dev/null 2>&1` |
@@ -59,7 +59,7 @@ Wybierz `segments`, gdy masz własny profil grafem albo chcesz tylko podzielić 
 
 Polecenie przyszło jako zależność środowiska głosu i nie jest osobno instalowanym programem katalogu. Wyniki i
 profile zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -284,7 +284,7 @@ Istnieje w poleceniu, ale jego działanie nie jest opisane w źródłach tej pac
 2. Nie zapisuj profilu ze spacjami zamiast tabulatorów.
 3. Nie umieszczaj opcji po podpoleceniu.
 4. Nie instaluj pakietów w środowisku głosu.
-5. Nie zapisuj wyników w katalogu domowym ani w `/danaco/programy`.
+5. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 6. Nie zakładaj, że brakujące grafemy zostaną zamienione.
 7. Nie wymyślaj opcji: potwierdzone są `tokenize`, `--profile` i `--mapping`.
 8. Nie opieraj trwałego rozwiązania na poleceniu bez sprawdzenia jego obecności.
@@ -321,7 +321,7 @@ Istnieje w poleceniu, ale jego działanie nie jest opisane w źródłach tej pac
 ### Polecenie nie istnieje
 
 1. Środowisko głosu mogło zostać przebudowane.
-2. Sprawdź, czy `segments` jest w `/danaco/programy/bin`.
+2. Sprawdź, czy `segments` jest w `/danaco-nexus/danaco-programs/bin`.
 
 ## 19. Dane i miejsca zapisu
 
@@ -329,8 +329,8 @@ Istnieje w poleceniu, ale jego działanie nie jest opisane w źródłach tej pac
 |---|---|---|
 | profile TSV | katalog projektu | tworzy je użytkownik lub `utworz-profil.sh` |
 | wyniki | katalog projektu lub `$TMPDIR` | przekierowanie |
-| polecenie | `/danaco/programy/bin/segments` | tylko do odczytu |
-| środowisko | `/danaco/programy/dzwiek/glos` | nie zmieniać |
+| polecenie | `/danaco-nexus/danaco-programs/bin/segments` | tylko do odczytu |
+| środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos` | nie zmieniać |
 
 Polecenie nie tworzy plików konfiguracyjnych, więc po pracy nie ma czego sprzątać poza własnymi wynikami.
 
@@ -445,7 +445,7 @@ i nie zmieniaj jego plików. Jeżeli potrzebujesz innych bibliotek do przetwarza
 2. Plik profilu został zapisany w katalogu projektu.
 3. Raport opisuje profil i kolumnę docelową.
 4. Środowisko głosu pozostało bez zmian.
-5. Żaden plik roboczy nie leży w katalogu domowym ani w `/danaco/programy`.
+5. Żaden plik roboczy nie leży w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 
 ## 31. Licencja programu
 

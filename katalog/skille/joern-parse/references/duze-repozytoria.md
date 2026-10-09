@@ -79,7 +79,7 @@ metod z grafem bez ograniczenia.
 | Plik nazwij od projektu: `cpg-projekt.bin` | wiele grafów w jednym katalogu się nie nadpisuje |
 | Bez opcji `-o` plik to `cpg.bin` w katalogu bieżącym | domyślna nazwa łatwo nadpisuje poprzedni graf |
 | Zapisuj w katalogu projektu lub w `$TMPDIR` | katalog domowy konta jest zamknięty do zapisu |
-| Nie zapisuj w `/danaco/programy` | szafka z programami tylko do odczytu |
+| Nie zapisuj w `/danaco-nexus/danaco-programs` | szafka z programami tylko do odczytu |
 
 ## 7. Sprawdzenie, że graf jest poprawny
 

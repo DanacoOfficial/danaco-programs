@@ -1,7 +1,7 @@
 """sdxl_realvis.py "opis" [-n WARIANTY] [--kroki 12] [--rozmiar 768] [--cfg 5] [--neg "..."] [--obraz WEJ.png --sila 0.3-0.8] [-o KATALOG]
 
 RealVisXL 5 (SDXL, fotorealizm) w diffusers na CPU, float32, sampler DPM++ 2M Karras.
-Wagi: /danaco/programy/modele/obraz/sdxl-realvisxl-5 (jeden plik). Konfiguracja potoku (bez wag) leży
+Wagi: /danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5 (jeden plik). Konfiguracja potoku (bez wag) leży
 obok skryptu w sdxl-konfig/ - bez niej from_single_file szuka plików na huggingface.co i pada offline.
 Sprawdzone 02.10.2026: wczytanie 5,5 s, 768x768 / 12 kroków 337 s, szczyt RAM 21 GB.
 Z --obraz: img2img; liczba wykonanych kroków = kroki * siła.
@@ -18,7 +18,7 @@ p.add_argument('-o', default='warianty'); a = p.parse_args()
 torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', 8)))
 from diffusers import (StableDiffusionXLPipeline, StableDiffusionXLImg2ImgPipeline,
                        DPMSolverMultistepScheduler)
-W = '/danaco/programy/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors'
+W = '/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors'
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdxl-konfig')
 kl = StableDiffusionXLImg2ImgPipeline if a.obraz else StableDiffusionXLPipeline
 t0 = time.time()

@@ -77,14 +77,14 @@ wybierz inny program.
 | Element | Wartość |
 |---|---|
 | Polecenie | `nuclei` |
-| Ścieżka | `/danaco/programy/bin/nuclei` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/nuclei` |
 | Wersja | Nuclei Engine v3.11.1 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Konfiguracja | `~/.config/nuclei` |
-| Pamięć podręczna | `/danaco/cache/konta/<konto>/xdg/nuclei` |
+| Pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` |
 | Test działania | `nuclei -version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu
 albo w `$TMPDIR`. Program nie korzysta z modeli AI ani z zasobów serwera poza własną, opcjonalną bazą
 szablonów społeczności.
 

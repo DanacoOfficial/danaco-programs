@@ -37,9 +37,9 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 
 | Co | Ścieżka |
 |---|---|
-| polecenie | `/danaco/programy/bin/lektor-audio8` |
-| pakiet modelu GGUF Q8_0 | `/danaco/programy/modele/lektor/audio8-tts-0.6b/gguf` |
-| silnik | `/danaco/programy/dzwiek/audio-cpp` (skill `audiocpp`) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/lektor-audio8` |
+| pakiet modelu GGUF Q8_0 | `/danaco-nexus/danaco-programs/modele/lektor/audio8-tts-0.6b/gguf` |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
 
 ## Zapis wyniku
 

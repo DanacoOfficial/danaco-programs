@@ -32,5 +32,5 @@ Gotowe pliki: `examples/logo-3d.svg`, `examples/sygnet-3d.svg`.
 - **Deskryptor (drobny tekst) zwykle usuń** – w 3/4 litery 20 px przy 480 px szerokości logo dają
   wysokie boki i nachodzą na siebie (pierwszy próbny render). Logo 3D = sygnet + nazwa.
 - **Ciężkie kroje** wyglądają w 3D najlepiej (więcej powierzchni na odbicia): DINish Expanded
-  Black, The Neue Black, Panamera Black (`/danaco/programy/zasoby/kroje`).
+  Black, The Neue Black, Panamera Black (`/danaco-nexus/danaco-programs/zasoby/kroje`).
 - **Sygnet osobno** (`sygnet-3d.svg`) – do favicon 3D, awatara, animacji obrotu.

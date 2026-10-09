@@ -51,7 +51,7 @@ $ datasette --version
 datasette, version 0.65.5
 ```
 
-Oba to programy Python (`/danaco/programy/bin/sqlite-utils`, `/danaco/programy/bin/datasette`),
+Oba to programy Python (`/danaco-nexus/danaco-programs/bin/sqlite-utils`, `/danaco-nexus/danaco-programs/bin/datasette`),
 praca bezokienna, wyłącznie CPU. **`datasette plugins` na tej instalacji zwraca pustą listę `[]`**
 (potwierdzone testem) — żadne dodatkowe wtyczki (np. do wykresów `datasette-vega`, eksportu
 `datasette-export-notebook`) nie są zainstalowane; dostępna jest wyłącznie funkcjonalność

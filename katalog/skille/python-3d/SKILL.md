@@ -55,12 +55,12 @@ nie ręczne rysowanie w interfejsie graficznym.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Środowisko leży pod `/danaco/programy/3d/python-3d/srodowisko`. **Polecenie `python-3d`
-istnieje w `/danaco/programy/bin` i działa poprawnie** (stan po naprawie 28.09 — skrypt-uruchamiacz
+Środowisko leży pod `/danaco-nexus/danaco-programs/3d/python-3d/srodowisko`. **Polecenie `python-3d`
+istnieje w `/danaco-nexus/danaco-programs/bin` i działa poprawnie** (stan po naprawie 28.09 — skrypt-uruchamiacz
 `exec`, nie dowiązanie symboliczne; zweryfikowano: `python-3d -c "import trimesh"` → działa).
 Równoważna pełna ścieżka:
 ```bash
-/danaco/programy/3d/python-3d/srodowisko/bin/python skrypt.py
+/danaco-nexus/danaco-programs/3d/python-3d/srodowisko/bin/python skrypt.py
 ```
 
 **Wersje (sprawdzone):** Python 3.12.14, **cadquery 2.8.0**, **cadquery-ocp 7.9.3.1.1** (+
@@ -70,8 +70,8 @@ Równoważna pełna ścieżka:
 (przypięte dla TripoSR), **numba**/**scipy**/**matplotlib** (obliczenia
 pomocnicze).
 
-**Modele na dysku:** `/danaco/programy/modele/3d/triposr` (1,6 GB, checkpoint TripoSR; `config.json` DINO w
-`HF_HOME=/danaco/cache/huggingface`). Katalog `/danaco/programy/3d/triposr/program` zawiera kod źródłowy
+**Modele na dysku:** `/danaco-nexus/danaco-programs/modele/3d/triposr` (1,6 GB, checkpoint TripoSR; `config.json` DINO w
+`HF_HOME=/danaco-nexus/danaco-cache/huggingface`). Katalog `/danaco-nexus/danaco-programs/3d/triposr/program` zawiera kod źródłowy
 narzędzia (`run.py`, moduł `tsr`).
 
 **Piaskownica, bez GPU, offline gdzie to możliwe:** wszystkie testy poniżej działały w pełni

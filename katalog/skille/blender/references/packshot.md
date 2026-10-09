@@ -42,7 +42,7 @@ przezroczysty z cieniem, obrót 360°), uruchamiany przez `$SKILL_DIR/scripts/b8
 
 ```bash
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --kat 25 --elewacja 12 --rozdzielczosc 800x800 --probki 32 -o podglad.png
 ```
 
@@ -93,7 +93,7 @@ Typowe, ale regulamin konkretnego sklepu rozstrzyga:
 
 ```bash
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/b8.sh -P $S/studio-produkt.py -- --model $M --wysokosc 0.26 --przezroczyste --margines 1.18 -o alfa.png
 magick alfa.png -background white -alpha remove -alpha off produkt.jpg
 ```

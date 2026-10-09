@@ -1,12 +1,12 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Eclipse JDT Language Server 1.61: serwer jezyka Java (LSP). Dane obszaru roboczego: -data KATALOG (domyslnie ~/.cache/jdtls).
-# Obszar konfiguracji OSGi domyslnie w ~/.eclipse (dom zamkniety do zapisu) - przestawiony na /danaco/cache/konta/<konto>/jdtls/config (etap2, 2026-10-01).
-export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+# Obszar konfiguracji OSGi domyslnie w ~/.eclipse (dom zamkniety do zapisu) - przestawiony na /danaco-nexus/danaco-cache/konta/<konto>/jdtls/config (etap2, 2026-10-01).
+export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 case " $* " in
-  *" -configuration "*) exec python3 /danaco/programy/kod/jdtls/program/bin/jdtls "$@" ;;
+  *" -configuration "*) exec python3 /danaco-nexus/danaco-programs/kod/jdtls/program/bin/jdtls "$@" ;;
 esac
 C="${JDTLS_CONFIG_DIR:-$DANACO_KONTO/jdtls/config}"
 mkdir -p "$C" 2>/dev/null
-exec python3 /danaco/programy/kod/jdtls/program/bin/jdtls "$@" -configuration "$C"
+exec python3 /danaco-nexus/danaco-programs/kod/jdtls/program/bin/jdtls "$@" -configuration "$C"

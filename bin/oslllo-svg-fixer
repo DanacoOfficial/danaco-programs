@@ -1,3 +1,3 @@
 #!/bin/sh
 # oslllo-svg-fixer: zamienia ikony z obrysem (stroke) na wypelnienia - warunek fontu ikon.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/grafika/ikony-eksport/program/node_modules/.bin/oslllo-svg-fixer "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/grafika/ikony-eksport/program/node_modules/.bin/oslllo-svg-fixer "$@"

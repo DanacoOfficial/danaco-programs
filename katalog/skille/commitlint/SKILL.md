@@ -55,14 +55,14 @@ obok `bramka --przed-scaleniem`.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `commitlint` → `/danaco/programy/bin/commitlint` → `/danaco/programy/kod/narzedzia/node-jakosc/node_modules/.bin/commitlint` |
+| Polecenie | `commitlint` → `/danaco-nexus/danaco-programs/bin/commitlint` → `/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/.bin/commitlint` |
 | Wersja | `@commitlint/cli@21.2.3` |
-| Konfiguracja konwencjonalna | `/danaco/programy/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "commitlint"` |
+| Konfiguracja konwencjonalna | `/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "commitlint"` |
 | Komunikaty pomocy | po polsku (`Opcje:`, `domyślny`, `ciąg znaków`) — z `LANG=pl_PL.UTF-8`; komunikaty reguł po angielsku |
 
 **Uwaga — wywołanie z rejestru nie działa.** `echo 'feat: opis' | commitlint --extends
-/danaco/programy/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional` kończy się
+/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional` kończy się
 (sprawdzone):
 ```
 Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '…/@commitlint/config-conventional' is not supported
@@ -71,7 +71,7 @@ resolving ES modules … Did you mean to import "…/config-conventional/lib/ind
 Działają (sprawdzone):
 ```bash
 echo 'feat: opis' | commitlint --default-config                     # wbudowany config-conventional
-echo 'feat: opis' | commitlint --extends /danaco/programy/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js
+echo 'feat: opis' | commitlint --extends /danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js
 ```
 Nazwa pakietu (`--extends @commitlint/config-conventional`) też zawodzi — pakiet nie jest widoczny z
 katalogu projektu. Bez żadnej konfiguracji commitlint odpowiada `✖ Please add rules to your
@@ -83,7 +83,7 @@ commitlint.config.js`.
   `.json`, `.yaml`, `.commitlintrc*`, pole `commitlint` w `package.json`).
 - W haku `commit-msg` git przekazuje ścieżkę pliku z komunikatem (`.git/COMMIT_EDITMSG`) — commitlint czyta
   go przez `--edit`.
-- Próbne repozytoria zakładaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`.
+- Próbne repozytoria zakładaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`.
 
 ## 4. Pełny przegląd opcji
 
@@ -150,7 +150,7 @@ echo $?     # 1
 ```js
 // commitlint.config.mjs
 export default {
-  extends: ["/danaco/programy/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js"],
+  extends: ["/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js"],
   rules: {
     "scope-enum": [2, "always", ["faktury", "koszyk", "api", "infra", "docs"]],
     "scope-empty": [1, "never"],
@@ -265,7 +265,7 @@ albo sprawdzaj historię od drugiego commitu (`--from` pierwszego).
 ```js
 // commitlint.config.mjs
 export default {
-  extends: ["/danaco/programy/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js"],
+  extends: ["/danaco-nexus/danaco-programs/kod/narzedzia/node-jakosc/node_modules/@commitlint/config-conventional/lib/index.js"],
   plugins: [{
     rules: {
       "polski-tryb-rozkazujacy": ({ subject }) => {

@@ -12,7 +12,7 @@
 set -uo pipefail
 SK=${1:?skrypt}; ROZ=${2:?SZERxWYS}; PR=${3:?próbki}; KL=${4:-1}
 if [ $# -ge 4 ]; then shift 4; else shift 3; fi; [ "${1:-}" = "--" ] && shift
-TU=$(dirname "$(readlink -f "$0")"); T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/budzet.XXXX")
+TU=$(dirname "$(readlink -f "$0")"); T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/budzet.XXXX")
 W=${ROZ%x*}; H=${ROZ#*x}; w=$((W/4)); h=$((H/4)); p=$(( PR/4 > 4 ? PR/4 : 4 ))
 pomiar() { local s; s=$(date +%s.%N); bash "$TU/b8.sh" -P "$SK" -- "$@" > "$T/log" 2>&1 || { echo "BŁĄD: $T/log"; exit 1; }; echo "$(date +%s.%N) - $s" | bc; }
 t1=$(pomiar "$@" --rozdzielczosc "${w}x${h}" --probki "$p" -o "$T/a.png")

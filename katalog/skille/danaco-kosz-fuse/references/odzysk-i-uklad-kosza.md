@@ -27,7 +27,7 @@ Kosz opróżnia się codziennie z wpisów starszych niż doba, więc przywracaj 
 
 | Mechanizm | Układ w koszu | Przykład |
 |---|---|---|
-| nakładka `/danaco/programy/bin/rm` | pełna ścieżka katalogu, w którym leżał plik | `/danaco/kosz/danaco/nexus/projekt/src/<znacznik>_<nazwa>` |
+| nakładka `/danaco-nexus/danaco-programs/bin/rm` | pełna ścieżka katalogu, w którym leżał plik | `/danaco-nexus/danaco-trash/danaco/nexus/projekt/src/<znacznik>_<nazwa>` |
 | warstwa `danaco-kosz-fuse` | pierwszy człon ścieżki względem punktu montażu (projekt) | `<kosz>/projekt-a/<znacznik>_<nazwa>` |
 
 Plik leżący bezpośrednio w punkcie montażu warstwy FUSE trafia do `<kosz>/poza-projektami/`. To samo dzieje się,
@@ -49,9 +49,9 @@ mimo że warstwa FUSE działała jako root.
 ## 3. Odnajdywanie wpisu
 
 ```bash
-ls -lt /danaco/kosz/danaco/nexus/projekt/src/ | head
-find /danaco/kosz -name '*_raport.pdf' -printf '%TY-%Tm-%Td %TH:%TM  %p\n' | sort
-find /danaco/kosz/projekt-a -name '*_plik.txt'
+ls -lt /danaco-nexus/danaco-trash/danaco/nexus/projekt/src/ | head
+find /danaco-nexus/danaco-trash -name '*_raport.pdf' -printf '%TY-%Tm-%Td %TH:%TM  %p\n' | sort
+find /danaco-nexus/danaco-trash/projekt-a -name '*_plik.txt'
 ```
 
 Pierwsze polecenie dotyczy kosza nakładki `rm` i sortuje od najnowszego, drugie szuka po nazwie w całym koszu,
@@ -68,7 +68,7 @@ znacznika z nazwy. Zasady:
   `*_NAZWA`, nie nadpisuje istniejącego celu i zgłasza brak wpisu kodem 4.
 
 ```bash
-mv -n "/danaco/kosz/…/2026-10-01T23-22-54-3202831-88191_plik.txt" /sciezka/docelowa/plik.txt
+mv -n "/danaco-nexus/danaco-trash/…/2026-10-01T23-22-54-3202831-88191_plik.txt" /sciezka/docelowa/plik.txt
 ```
 
 ## 5. Kasowanie rekurencyjne

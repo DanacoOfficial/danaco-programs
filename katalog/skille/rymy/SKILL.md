@@ -75,8 +75,8 @@ Wszystko działa lokalnie i w czasie krótszym niż sekunda.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/rymy` |
-| Program | `/danaco/programy/tresci/warsztat-copy/program/rymy.py` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/rymy` |
+| Program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/rymy.py` |
 | Słownik rymów | `dane/rymy.sqlite` (228 165 słów) |
 | Fonetyka | `copylib/fonetyka.py` |
 | Zależności | wordfreq, Morfeusz 2, pronouncing (CMUdict) |

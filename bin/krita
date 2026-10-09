@@ -4,4 +4,4 @@
 # Na serwerze zawsze: xvfb-run -a -s "-noreset -screen 0 1920x1080x24" krita ...
 # Zmiana 2026-10-01 (weryfikacja katalogu): wczesniej dowiazanie do app/AppRun.
 export FONTCONFIG_FILE="${FONTCONFIG_FILE:-/etc/fonts/fonts.conf}"
-exec /danaco/programy/grafika/krita/program/app/AppRun "$@"
+exec /danaco-nexus/danaco-programs/grafika/krita/program/app/AppRun "$@"

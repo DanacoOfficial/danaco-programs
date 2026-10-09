@@ -1,7 +1,7 @@
 """clap.py "opis" plik.wav [plik2.wav ...] - zgodność dźwięku z opisem (CLAP, laion/larger_clap_music_and_speech), kosinus -1..1."""
 import sys, numpy as np, soundfile as sf, torch, torchaudio
 from transformers import ClapModel, ClapProcessor
-M = '/danaco/programy/modele/ocena/clap-music-speech'
+M = '/danaco-nexus/danaco-programs/modele/ocena/clap-music-speech'
 model = ClapModel.from_pretrained(M).eval(); proc = ClapProcessor.from_pretrained(M)
 opisy = sys.argv[1].split('|')
 with torch.no_grad():

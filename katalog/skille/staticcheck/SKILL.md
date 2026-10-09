@@ -33,7 +33,7 @@ i szybki (z cache). Reguły QuickFix (QF) znane z `gopls` nie są dostępne w ty
 
 ### Współpraca z `bramka`
 
-`bramka` (v2, moduł `/danaco/programy/kod/bramka`) dla projektów Go uruchamia **tylko** `go vet`
+`bramka` (v2, moduł `/danaco-nexus/danaco-programs/kod/bramka`) dla projektów Go uruchamia **tylko** `go vet`
 (klucz `[go] vet` w `.bramka.toml`) oraz `go test` z mutacjami w trybie `--jakosc`; staticcheck nie
 jest w niej wywoływany, a `.bramka.toml` odrzuca nieznane klucze, więc nie da się go tam dopisać.
 Uruchamiaj go obok: w haku `lefthook`/`pre-commit`, w CI albo ręcznie przed `bramka --przed-scaleniem`.
@@ -43,20 +43,20 @@ Kolejność w praktyce: `staticcheck ./...` (sekundy, z cache ułamki sekund) �
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `staticcheck` → `/danaco/programy/bin/staticcheck` → `/danaco/programy/kod/narzedzia/staticcheck/staticcheck` |
+| Polecenie | `staticcheck` → `/danaco-nexus/danaco-programs/bin/staticcheck` → `/danaco-nexus/danaco-programs/kod/narzedzia/staticcheck/staticcheck` |
 | Wersja | `staticcheck 2026.2.1 (0.8.1)`, moduł `honnef.co/go/tools@v0.8.1`, zbudowany Go 1.27.0 (`staticcheck -debug.version`) |
 | Źródło | plik `ZRODLO`: wydanie `staticcheck_linux_amd64.tar.gz` z GitHuba (`dominikh/go-tools`); obok `LICENSE`, `LICENSE-THIRD-PARTY` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `"polecenie": "staticcheck"` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "staticcheck"` |
 | Wymaga | `go` w `PATH` (lokalnie go1.26.0) — pakiety ładuje przez `go list` |
 
 ## 3. Pliki tymczasowe i cache
 
-- Cache analiz: `$XDG_CACHE_HOME/staticcheck` = `/danaco/cache/konta/$USER/xdg/staticcheck` (po
+- Cache analiz: `$XDG_CACHE_HOME/staticcheck` = `/danaco-nexus/danaco-cache/konta/$USER/xdg/staticcheck` (po
   analizie `net/http` — 11 MB). Pierwszy przebieg `net/http` 2,6 s, powtórny 0,09 s.
-- Kompilacja typów korzysta z `GOCACHE=/danaco/cache/go-build`. Wspólny `GOMODCACHE=/danaco/cache/go-mod`
+- Kompilacja typów korzysta z `GOCACHE=/danaco-nexus/danaco-cache/go-build`. Wspólny `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod`
   jest tylko do odczytu — przy brakujących modułach projektu uruchamiaj
   `GOMODCACHE="$TMPDIR/go-mod" staticcheck ./...` (sprzątanie: `go clean -modcache` z tą samą zmienną).
-- Pliki wyników (`-f json`, `-f binary`) zapisuj do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` albo do
+- Pliki wyników (`-f json`, `-f binary`) zapisuj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` albo do
   katalogu raportów CI, nie do repozytorium i nie do `~`.
 
 ## 4. Pełny przegląd opcji
@@ -213,7 +213,7 @@ ogranicza wynik do tego, co właśnie zmieniasz.
 
 ### Przepis 11. Pakiety biblioteki standardowej i zewnętrzne (nauka reguł)
 ```bash
-cd /danaco/programy/kod/go/go/src && staticcheck net/http | head
+cd /danaco-nexus/danaco-programs/kod/go/go/src && staticcheck net/http | head
 # 39 zgłoszeń; 2,6 s pierwszy raz, 0,09 s z cache
 ```
 Dobry sposób na zobaczenie reguł na prawdziwym kodzie bez ryzyka dla własnego projektu.
@@ -331,7 +331,7 @@ zakończył się kodem 1 — commit zostałby zatrzymany. Po `lefthook install` 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `directory prefix . does not contain main module` | uruchomione poza modułem | `cd` do katalogu z `go.mod` |
-| `permission denied` w `/danaco/cache/go-mod/…` | brakujący moduł, wspólny cache tylko do odczytu | `GOMODCACHE="$TMPDIR/go-mod"` |
+| `permission denied` w `/danaco-nexus/danaco-cache/go-mod/…` | brakujący moduł, wspólny cache tylko do odczytu | `GOMODCACHE="$TMPDIR/go-mod"` |
 | Zgłoszenia SA1019 „znikają” lub „pojawiają się” | inna wersja Go (`-go`, dyrektywa w `go.mod`) | ustaw właściwą wersję |
 | Plik z `//go:build …` nigdy nie analizowany | brak tagu | `-tags` lub `-matrix` |
 | `//lint:ignore` nie działa | literówka w kodzie reguły (brak ostrzeżenia) albo zła linia | dyrektywa bezpośrednio nad linią/deklaracją, poprawny kod |

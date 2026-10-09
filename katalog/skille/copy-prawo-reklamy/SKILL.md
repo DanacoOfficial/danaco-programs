@@ -31,7 +31,7 @@ copy-claimy opis.txt --json                        # do raportu
 - Branże (`--branza`): `zywnosc`, `suplementy`, `kosmetyki`, `alkohol`, `finanse`, `leki`, `dzieci`, `eko`.
 - Wagi: **wysoka** (czarna lista, zakaz ustawowy, obowiązek informacyjny), **srednia** (wymaga dowodu lub
   warunków), **niska** (dobra praktyka). Kod wyjścia: 2 — jest waga wysoka, 1 — średnia/niska, 0 — brak.
-- Reguły: `/danaco/programy/tresci/warsztat-copy/dane/reguly/claimy-pl.json` (wzorzec, kategoria, waga,
+- Reguły: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/reguly/claimy-pl.json` (wzorzec, kategoria, waga,
   podstawa, co_zrobic) — rozszerzalne; program `…/program/claimy.py`.
 - Dopasowanie słownikowe: wskaże też poprawne użycia („gratis” z prawdziwym brakiem opłat) — oceniasz kontekst.
 

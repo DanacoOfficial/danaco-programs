@@ -1,6 +1,6 @@
 ---
 name: napisy-srt
-description: Osiem poleceń biblioteki `srt` (Python, pakiet `srt` 3.5.3, MIT) do obróbki plików napisów SubRip (.srt) z wiersza poleceń, bez pisania własnego skryptu — usuwanie duplikatów (`srt-deduplicate`), przesunięcie czasu o stałą wartość (`srt-fixed-timeshift`) albo liniowa korekta dryfu między dwoma punktami (`srt-linear-timeshift`), filtrowanie linii wg wzorca (`srt-lines-matching`), łączenie kilku plików w napisy dwujęzyczne (`srt-mux`), naprawa źle sformatowanego pliku (`srt-normalise`), podgląd czasowy w terminalu (`srt-play`) i dowolne przekształcenie tekstu kodem Python (`srt-process`) — oraz jedno polecenie-rozdzielacz `srt` (w PATH przez `/danaco/programy/bin/srt`), które wywołuje te same osiem operacji jako `srt deduplicate`, `srt mux` itd., bez potrzeby pamiętania pełnych ścieżek do ośmiu osobnych binarek. Sięgaj po ten skill zawsze, gdy trzeba poprawić, przesunąć w czasie, oczyścić, scalić albo przetworzyć napisy `.srt` — np. po transkrypcji `whisperx` z dryfującym czasem, przy przygotowaniu napisów dwujęzycznych do wideo klienta, albo przy usuwaniu powielonych linii z automatycznego rozpoznawania mowy.
+description: Osiem poleceń biblioteki `srt` (Python, pakiet `srt` 3.5.3, MIT) do obróbki plików napisów SubRip (.srt) z wiersza poleceń, bez pisania własnego skryptu — usuwanie duplikatów (`srt-deduplicate`), przesunięcie czasu o stałą wartość (`srt-fixed-timeshift`) albo liniowa korekta dryfu między dwoma punktami (`srt-linear-timeshift`), filtrowanie linii wg wzorca (`srt-lines-matching`), łączenie kilku plików w napisy dwujęzyczne (`srt-mux`), naprawa źle sformatowanego pliku (`srt-normalise`), podgląd czasowy w terminalu (`srt-play`) i dowolne przekształcenie tekstu kodem Python (`srt-process`) — oraz jedno polecenie-rozdzielacz `srt` (w PATH przez `/danaco-nexus/danaco-programs/bin/srt`), które wywołuje te same osiem operacji jako `srt deduplicate`, `srt mux` itd., bez potrzeby pamiętania pełnych ścieżek do ośmiu osobnych binarek. Sięgaj po ten skill zawsze, gdy trzeba poprawić, przesunąć w czasie, oczyścić, scalić albo przetworzyć napisy `.srt` — np. po transkrypcji `whisperx` z dryfującym czasem, przy przygotowaniu napisów dwujęzycznych do wideo klienta, albo przy usuwaniu powielonych linii z automatycznego rozpoznawania mowy.
 ---
 
 # napisy-srt — osiem poleceń biblioteki `srt` do obróbki napisów `.srt`
@@ -79,7 +79,7 @@ wygodnie, gdy spełniają normy stosowane w telewizji i serwisach VOD:
 Kontrola automatyczna (czysty Python, bez zależności, kod wyjścia 1 przy uwagach):
 
 ```bash
-python3 /danaco/programy/katalog/skille/napisy-srt/references/kontrola_srt.py napisy.srt   # opcje: --znaki 32 --cps 15 …
+python3 /danaco-nexus/danaco-programs/katalog/skille/napisy-srt/references/kontrola_srt.py napisy.srt   # opcje: --znaki 32 --cps 15 …
 ```
 
 Sprawdzone na napisach z `whisperx --max_line_width 42 --max_line_count 2` (7 plansz):
@@ -90,7 +90,7 @@ usunąć bez przekroczenia 42 znaków — decyzja człowieka: przeredagować alb
 Naprawa czasów istniejącego pliku (gdy nie masz czasów słów):
 
 ```bash
-/danaco/programy/wideo/manim/srodowisko/bin/python /danaco/programy/katalog/skille/napisy-srt/references/napraw_czasy.py we.srt wy.srt
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/python /danaco-nexus/danaco-programs/katalog/skille/napisy-srt/references/napraw_czasy.py we.srt wy.srt
 ```
 
 Ustawia minimum 1 s na planszę i przerwę 80 ms bez nakładania (w próbie usunęło uwagi o przerwach;
@@ -104,11 +104,11 @@ własnej logiki obróbki napisów: przyjmuje nazwę operacji jako pierwszy argum
 (`os.execvp`) na odpowiednią binarkę `srt-<operacja>` znalezioną w `PATH`. Różnica względem ośmiu
 poleceń `srt-*` opisanych w resztach tego skilla jest wyłącznie **organizacyjna**:
 
-- **`srt` (sam rozdzielacz) jest w `/danaco/programy/bin/srt`**, czyli **w PATH z automatu** — działa
+- **`srt` (sam rozdzielacz) jest w `/danaco-nexus/danaco-programs/bin/srt`**, czyli **w PATH z automatu** — działa
   jako zwykłe `srt deduplicate ...`/`srt mux ...` bez pełnej ścieżki i bez konieczności wcześniejszego
   dopisania katalogu `wideo/manim/srodowisko/bin` do `PATH`.
-- **Osiem poleceń `srt-*` NIE mają** własnego wpisu w `/danaco/programy/bin` — bez rozdzielacza trzeba
-  je wołać pełną ścieżką (`/danaco/programy/wideo/manim/srodowisko/bin/srt-deduplicate`) albo dodać ten
+- **Osiem poleceń `srt-*` NIE mają** własnego wpisu w `/danaco-nexus/danaco-programs/bin` — bez rozdzielacza trzeba
+  je wołać pełną ścieżką (`/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-deduplicate`) albo dodać ten
   katalog do `PATH` ręcznie.
 - Sama logika obróbki (flagi, zachowanie, pułapki z sekcji 3–5) jest **identyczna** — `srt deduplicate
   -i plik.srt` i `srt-deduplicate -i plik.srt` wykonują dokładnie ten sam kod, rozdzielacz tylko znajduje
@@ -116,7 +116,7 @@ poleceń `srt-*` opisanych w resztach tego skilla jest wyłącznie **organizacyj
 
 **Kiedy używać `srt` zamiast pełnej ścieżki do `srt-*`:** praktycznie zawsze na tym serwerze, gdy nie
 chcesz zależeć od tego, czy katalog `wideo/manim/srodowisko/bin` jest akurat w `PATH` sesji — `srt` jest
-gwarantowanym punktem wejścia z `/danaco/programy/bin`. Wyjątek: w potokach powłoki łączących wiele
+gwarantowanym punktem wejścia z `/danaco-nexus/danaco-programs/bin`. Wyjątek: w potokach powłoki łączących wiele
 operacji (`srt-normalise -i x | srt-deduplicate -o y`) pełne nazwy `srt-*` są równie krótkie i czytelne
 jak `srt normalise | srt deduplicate` — kwestia stylu, nie funkcji.
 
@@ -129,18 +129,18 @@ rozdzielacza.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Wszystkie osiem poleceń leży w `/danaco/programy/wideo/manim/srodowisko/bin/` — pełne ścieżki, gdyby
+Wszystkie osiem poleceń leży w `/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/` — pełne ścieżki, gdyby
 trzeba wywołać z pominięciem PATH:
 
 ```
-/danaco/programy/wideo/manim/srodowisko/bin/srt-deduplicate
-/danaco/programy/wideo/manim/srodowisko/bin/srt-fixed-timeshift
-/danaco/programy/wideo/manim/srodowisko/bin/srt-linear-timeshift
-/danaco/programy/wideo/manim/srodowisko/bin/srt-lines-matching
-/danaco/programy/wideo/manim/srodowisko/bin/srt-mux
-/danaco/programy/wideo/manim/srodowisko/bin/srt-normalise
-/danaco/programy/wideo/manim/srodowisko/bin/srt-play
-/danaco/programy/wideo/manim/srodowisko/bin/srt-process
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-deduplicate
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-fixed-timeshift
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-linear-timeshift
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-lines-matching
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-mux
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-normalise
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-play
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/srt-process
 ```
 
 Wersja pakietu (sprawdzona, ns341156, 2026-09-28): **`srt` 3.5.3** — brak jednego, wspólnego
@@ -412,7 +412,7 @@ cat dedup.srt
 ```
 Wynik (potwierdzone): identyczny co `srt-deduplicate -i wejscie.srt -o dedup.srt` z przepisu 1 — trzy
 napisy zamiast czterech (para 2/3 scalona domyślnym oknem 5000 ms). Rozdzielacz doszedł do binarki
-`srt-deduplicate` przez `os.execvp` mimo że `srt-deduplicate` **nie jest** w `/danaco/programy/bin`
+`srt-deduplicate` przez `os.execvp` mimo że `srt-deduplicate` **nie jest** w `/danaco-nexus/danaco-programs/bin`
 (znalazł ją, bo `PATH` sesji zawierał też `wideo/manim/srodowisko/bin` — patrz pułapka w sekcji 1a).
 
 ```bash

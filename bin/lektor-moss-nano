@@ -4,11 +4,11 @@
 #   najlzejszy lektor z klonem glosu (ok. 1 GB RAM); bez --voice-ref glos jest losowy - podawaj probke.
 #   pozostale opcje audiocpp_cli (--seed, --max-tokens, --temperature): skill lektor-audiocpp.
 # Zmienna LEKTOR_WATKI - liczba watkow (domyslnie 16). Wagi safetensors i tokenizer audio dolozone 2026-10-02.
-M=/danaco/programy/modele/lektor/moss-tts-nano
-S=/danaco/programy/dzwiek/audio-cpp/src/model_specs/moss_tts_nano.json
+M=/danaco-nexus/danaco-programs/modele/lektor/moss-tts-nano
+S=/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/moss_tts_nano.json
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
-exec /danaco/programy/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family moss_tts_nano --model "$M" \
+exec /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/build/bin/audiocpp_cli --task tts --family moss_tts_nano --model "$M" \
   --model-spec-override "$S" --backend cpu --threads "${LEKTOR_WATKI:-16}" "$@"

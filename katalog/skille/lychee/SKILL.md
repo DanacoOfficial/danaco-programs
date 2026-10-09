@@ -31,16 +31,16 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `lychee` → `/danaco/programy/bin/lychee` (dowiązanie) → `/danaco/programy/web/lychee/program/lychee` |
+| Polecenie | `lychee` → `/danaco-nexus/danaco-programs/bin/lychee` (dowiązanie) → `/danaco-nexus/danaco-programs/web/lychee/program/lychee` |
 | Wersja | `lychee --version` → `lychee 0.24.2` |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/web.json`, `"polecenie": "lychee"`, `"obowiazkowy_dla": ["web"]` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/web.json`, `"polecenie": "lychee"`, `"obowiazkowy_dla": ["web"]` |
 | Wywołanie z rejestru | `lychee --root-dir "$PWD/dist" --format markdown --output linki.md 'dist/**/*.html'` |
 | Konfiguracja projektu | `lychee.toml` (wskazywany `--config`), `.lycheeignore` w bieżącym katalogu |
 | Strona podręcznika | `lychee --generate man` (także uzupełnianie powłoki: `complete-bash` itd.) |
 
 ## 3. Pliki tymczasowe i cache
 
-- Bez opcji `lychee` niczego nie zapisuje. Raporty kieruj `-o` do `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+- Bez opcji `lychee` niczego nie zapisuje. Raporty kieruj `-o` do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
   albo do katalogu artefaktów CI — nie do repozytorium.
 - `--cache` zapisuje plik **`.lycheecache` w bieżącym katalogu** (sprawdzone: 136 B, wiersze
   `url,status,znacznik czasu`). Uruchomiony w repozytorium zostawi tam plik — używaj `--cache` tylko
@@ -241,7 +241,7 @@ Zawsze sprawdź `--dump-inputs`, gdy wynik wygląda „za dobrze”. Katalog te�
 ```bash
 lychee --dump --root-dir "$P/dist" dist/index.html | head -3
 # file:///…/dist/css/style.css   file:///…/dist/o-nas.html#zespol   file:///…/dist/o-nas.html#nie-ma
-lychee --dump '/danaco/programy/katalog/skille/*/SKILL.md'
+lychee --dump '/danaco-nexus/danaco-programs/katalog/skille/*/SKILL.md'
 # https://api.przyklad-nexus.local/v1%E2%80%9D   ← zamykający cudzysłów „” doklejony do adresu
 ```
 
@@ -262,7 +262,7 @@ dokumenty z linkami względnymi podawaj jako pliki.
 ### Przepis 12. Przegląd skilli i dokumentacji na tym serwerze (offline)
 
 ```bash
-lychee --no-progress --offline --format json -o "$TMPDIR/skille.json" '/danaco/programy/katalog/skille/*/SKILL.md'
+lychee --no-progress --offline --format json -o "$TMPDIR/skille.json" '/danaco-nexus/danaco-programs/katalog/skille/*/SKILL.md'
 jq -c '{total, successful, errors, excludes}' "$TMPDIR/skille.json"    # {"total":9,"successful":0,"errors":1,"excludes":8}
 jq -r '.error_map[][] | .url' "$TMPDIR/skille.json"                     # file:///…/skille/codeql/1
 ```

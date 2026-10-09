@@ -40,15 +40,15 @@ Sięgaj po nie, gdy zadanie to:
 deep-filter --version
 # deep_filter 0.5.6
 command -v deep-filter
-# /danaco/programy/bin/deep-filter  (dowiązanie do program/deep-filter)
+# /danaco-nexus/danaco-programs/bin/deep-filter  (dowiązanie do program/deep-filter)
 ```
 
-- Polecenie jest na PATH przez dowiązanie `/danaco/programy/bin/deep-filter` →
-  `/danaco/programy/dzwiek/deepfilternet/program/deep-filter`. Wołaj po prostu `deep-filter` —
+- Polecenie jest na PATH przez dowiązanie `/danaco-nexus/danaco-programs/bin/deep-filter` →
+  `/danaco-nexus/danaco-programs/dzwiek/deepfilternet/program/deep-filter`. Wołaj po prostu `deep-filter` —
   pełna ścieżka nie jest potrzebna (starsze notatki mówiące „wołaj pełną ścieżką, bo nie ma wpisu w
   bin" są nieaktualne od 28.09.2026, gdy dowiązanie założono).
 - Binarka to jeden plik Rust ~36 MB. **Model jest wkompilowany do środka pliku wykonywalnego** —
-  katalog `/danaco/programy/modele/audio/deepfilternet/`, gdzie intuicyjnie szukałoby się wag, jest
+  katalog `/danaco-nexus/danaco-programs/modele/audio/deepfilternet/`, gdzie intuicyjnie szukałoby się wag, jest
   **pusty**, i to nie jest błąd instalacji. Flaga `-m/--model` jest opcjonalna; program odszumia
   poprawnie bez jej podawania. `-m plik.tar.gz` zostaw na wypadek podmiany na dostrojony model.
 - Licencje `LICENSE-MIT` i `LICENSE-APACHE` leżą obok binarki w katalogu `program/`.
@@ -61,7 +61,7 @@ command -v deep-filter
 - **`-o` domyślnie to `out` względem bieżącego katalogu.** Uruchomienie `deep-filter nagranie.wav` bez
   `-o` z katalogu projektu **utworzy `out/` w projekcie** — to zaśmieca repozytorium. Zawsze podawaj
   `-o` wskazujący na `$TMPDIR` albo katalog roboczy projektu, nie korzeń.
-- Wszystkie próby i pliki pośrednie trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nigdy w
+- Wszystkie próby i pliki pośrednie trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nigdy w
   katalogu projektu ani w `~`. Przykład sesji roboczej: `mkdir -p "$TMPDIR/df" && cd "$TMPDIR/df"`.
 - Pliki wynikowe dostają **tę samą nazwę co wejściowe**, tyle że w katalogu `-o` — przy przetwarzaniu
   wielu plików uważaj na kolizje nazw z różnych katalogów źródłowych.

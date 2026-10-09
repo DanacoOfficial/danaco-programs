@@ -57,8 +57,8 @@ Panel jest przeznaczony dla człowieka. W automatyzacji i CI wybierz `mitmdump`.
 | Element | Wartość |
 |---|---|
 | polecenie | `mitmweb` |
-| ścieżka | `/danaco/programy/bin/mitmweb` |
-| środowisko | `/danaco/programy/kod/mitmproxy/srodowisko/bin/` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/mitmweb` |
+| środowisko | `/danaco-nexus/danaco-programs/kod/mitmproxy/srodowisko/bin/` |
 | wersja | 12.2.3 |
 | panel (domyślnie) | `127.0.0.1:8081` |
 | dziedzina w rejestrze | bezpieczenstwo |

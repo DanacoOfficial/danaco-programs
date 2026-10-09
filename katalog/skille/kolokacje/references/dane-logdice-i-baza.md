@@ -26,7 +26,7 @@ dotyczy programu `kolokacje` w wersji 1.0 (warsztat-copy z 1 października 2026)
 
 ## 1. Źródła danych
 
-Dane leżą w `/danaco/programy/tresci/warsztat-copy/dane` (tylko do odczytu):
+Dane leżą w `/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane` (tylko do odczytu):
 
 | Plik | Rozmiar | Zawartość |
 |---|---|---|
@@ -74,7 +74,7 @@ Wartości kolumny `wzorzec`: `przym+rzecz`, `rzecz+przym`, `rzecz+rzecz(dop.)`, 
 Przykład: paleta przymiotników smaku od najsilniej związanych:
 
 ```bash
-sqlite3 -readonly /danaco/programy/tresci/warsztat-copy/dane/kolokacje.sqlite \
+sqlite3 -readonly /danaco-nexus/danaco-programs/tresci/warsztat-copy/dane/kolokacje.sqlite \
   "SELECT w1, n, logdice FROM kolokacja WHERE w2='smak' AND wzorzec='przym+rzecz' AND n>=200 ORDER BY logdice DESC LIMIT 15"
 ```
 

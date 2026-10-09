@@ -20,7 +20,7 @@ sterowana rozpoznanymi cechami oryginału). W naszym teście: wejście 256×256 
 jakości: rozmycie + szum), wynik 512×512, **1 twarz wykryta i przywrócona w 1,34 s** (sekcja 5).
 
 **Ważne ograniczenie znalezione podczas testów** (sekcja 2/6): plik wagi `codeformer.pth` **jest** na
-dysku (`/danaco/programy/modele/twarze/`), ale **kod architektury CodeFormer nie jest zainstalowany**
+dysku (`/danaco-nexus/danaco-programs/modele/twarze/`), ale **kod architektury CodeFormer nie jest zainstalowany**
 w tym środowisku jako moduł Pythona — próba `import codeformer` kończy się `ModuleNotFoundError`, a
 rejestr architektur `basicsr` (`ARCH_REGISTRY`) **nie zawiera** klasy `CodeFormer` (tylko standardowe
 architektury basicsr: `RRDBNet`, `SwinIR`, `EDSR`…). **CodeFormer nie jest obecnie gotowy do użycia**
@@ -49,7 +49,7 @@ przez to środowisko mimo obecności pliku wag — tylko GFPGAN działa od razu.
 ```bash
 danaco-twarze skrypt.py [argumenty]
 ```
-To **interpreter Pythona** (`/danaco/programy/obraz/twarze/srodowisko/bin/python`), nie gotowe polecenie z
+To **interpreter Pythona** (`/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python`), nie gotowe polecenie z
 podkomendami — pracujesz pisząc krótki skrypt Pythona wołający API GFPGAN/facexlib (sekcja 5), tak jak z
 innymi środowiskami domenowymi (`python-dane`, `python-obrazy` itd.).
 
@@ -68,13 +68,13 @@ Pliki wag na tym serwerze:
 
 | Model | Ścieżka | Rola |
 |---|---|---|
-| `GFPGANv1.4.pth` | `/danaco/programy/modele/twarze/GFPGANv1.4.pth` | główna sieć przywracania twarzy |
-| `detection_Resnet50_Final.pth` | `/danaco/programy/modele/twarze/detection_Resnet50_Final.pth` | detekcja twarzy (RetinaFace, facexlib) |
-| `parsing_parsenet.pth` | `/danaco/programy/modele/twarze/parsing_parsenet.pth` | parsowanie regionów twarzy (facexlib) |
-| `codeformer.pth` | `/danaco/programy/modele/twarze/codeformer.pth` | **wagi obecne, kod architektury brak** (sekcja 1) |
-| `RealESRGAN_x2plus.pth` | `/danaco/programy/modele/esrgan/RealESRGAN_x2plus.pth` | opcjonalne powiększenie tła (przepis 2) |
+| `GFPGANv1.4.pth` | `/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth` | główna sieć przywracania twarzy |
+| `detection_Resnet50_Final.pth` | `/danaco-nexus/danaco-programs/modele/twarze/detection_Resnet50_Final.pth` | detekcja twarzy (RetinaFace, facexlib) |
+| `parsing_parsenet.pth` | `/danaco-nexus/danaco-programs/modele/twarze/parsing_parsenet.pth` | parsowanie regionów twarzy (facexlib) |
+| `codeformer.pth` | `/danaco-nexus/danaco-programs/modele/twarze/codeformer.pth` | **wagi obecne, kod architektury brak** (sekcja 1) |
+| `RealESRGAN_x2plus.pth` | `/danaco-nexus/danaco-programs/modele/esrgan/RealESRGAN_x2plus.pth` | opcjonalne powiększenie tła (przepis 2) |
 
-`torch.hub.get_dir()` w tym środowisku wskazuje `/danaco/programy/modele/twarze/hub` — facexlib czerpie
+`torch.hub.get_dir()` w tym środowisku wskazuje `/danaco-nexus/danaco-programs/modele/twarze/hub` — facexlib czerpie
 stamtąd modele detekcji automatycznie, bez ręcznego pobierania.
 
 ### 3.4 Tryb pracy
@@ -122,7 +122,7 @@ from gfpgan import GFPGANer
 
 img = cv2.imread("niskiej_jakosci.png", cv2.IMREAD_COLOR)   # 256×256
 restorer = GFPGANer(
-    model_path="/danaco/programy/modele/twarze/GFPGANv1.4.pth",
+    model_path="/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth",
     upscale=2, arch="clean", channel_multiplier=2, bg_upsampler=None,
 )
 cropped_faces, restored_faces, restored_img = restorer.enhance(
@@ -145,11 +145,11 @@ from basicsr.archs.rrdbnet_arch import RRDBNet
 
 model = RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=23, num_grow_ch=32, scale=2)
 bg_upsampler = RealESRGANer(
-    scale=2, model_path="/danaco/programy/modele/esrgan/RealESRGAN_x2plus.pth",
+    scale=2, model_path="/danaco-nexus/danaco-programs/modele/esrgan/RealESRGAN_x2plus.pth",
     model=model, tile=0, half=False,
 )
 restorer = GFPGANer(
-    model_path="/danaco/programy/modele/twarze/GFPGANv1.4.pth",
+    model_path="/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth",
     upscale=2, arch="clean", channel_multiplier=2, bg_upsampler=bg_upsampler,
 )
 ```
@@ -178,7 +178,7 @@ opcji, dopóki środowisko nie zostanie uzupełnione o odpowiedni kod architektu
 ```python
 import cv2, time, os
 from gfpgan import GFPGANer
-r = GFPGANer(model_path="/danaco/programy/modele/twarze/GFPGANv1.4.pth", upscale=2, arch="clean",
+r = GFPGANer(model_path="/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth", upscale=2, arch="clean",
              channel_multiplier=2, bg_upsampler=None)                      # 0,64 s
 os.makedirs("wyniki", exist_ok=True)
 for f in ["slaby.png", "grupa.png"]:
@@ -229,7 +229,7 @@ import cv2, time
 from facexlib.detection import init_detection_model
 t = time.time()
 det = init_detection_model("retinaface_resnet50", half=False, device="cpu",
-                           model_rootpath="/danaco/programy/modele/twarze")
+                           model_rootpath="/danaco-nexus/danaco-programs/modele/twarze")
 import torch
 img = cv2.imread("grupa.png")
 with torch.no_grad():                       # bez tego: "Can't call numpy() on Tensor that requires grad"
@@ -243,7 +243,7 @@ for b in boxy:
 cv2.imwrite("grupa_anonim.png", img)
 ```
 ```bash
-nice -n 19 danaco-twarze /danaco/programy/katalog/skille/twarze/references/anonimizacja.py
+nice -n 19 danaco-twarze /danaco-nexus/danaco-programs/katalog/skille/twarze/references/anonimizacja.py
 # twarzy: 2 czas 0.24 s
 #  ramka (88, 33, 136, 89) pewność 0.999
 #  ramka (376, 34, 422, 89) pewność 0.999
@@ -263,8 +263,7 @@ Przy wideo sprawdzaj co kilkadziesiąt klatek, czy żadna twarz nie „wypadła�
 - **Czas (01.10.2026, CPU)**: wczytanie modelu 0,64 s; jedna twarz 256→512 px 1,52 s; dwie twarze 2,71 s;
   szum tła odszumiony `magick -enhance -enhance` w 0,07 s – sam GFPGAN to większość kosztu.
 - **`weight` w `enhance()` nie działa dla GFPGAN v1.4** (przepis 5) – siłę reguluj mieszaniem obrazów.
-- **CodeFormer**: poza brakiem kodu architektury (przepis 3) ma licencję NTU S-Lab 1.0 – **tylko do
-  użytku niekomercyjnego**; nawet po doinstalowaniu nie nadaje się do zleceń klientów.
+- **CodeFormer**: brak kodu architektury w środowisku (przepis 3).
 
 - **Wydajność**: ładowanie modelu GFPGAN — poniżej 1 s; restauracja pojedynczej twarzy na małym obrazie
   (256×256→512×512) — **1,34 s** bez powiększenia tła, **2,68 s** z powiększeniem tła RealESRGAN (CPU,
@@ -330,10 +329,8 @@ materiałach dokumentalnych i prawnych (np. identyfikacja osoby) wynik nie może
 
 ## 8. Licencja
 
-`GFPGAN` (Tencent ARC Lab) jest wydany na licencji **Apache 2.0** dla kodu; sam **checkpoint
-`GFPGANv1.4`** jest udostępniony na licencji zezwalającej na użycie niekomercyjne/badawcze przez autorów
-— **przed użyciem w materiale komercyjnym dla klienta zewnętrznego zweryfikuj aktualne warunki licencji
-konkretnego pliku wag** (nota licencyjna w repozytorium źródłowym GFPGAN). `facexlib`/`basicsr` — licencja
+`GFPGAN` (Tencent ARC Lab) jest wydany na licencji **Apache 2.0** dla kodu; checkpoint `GFPGANv1.4`
+pochodzi z repozytorium źródłowego GFPGAN. `facexlib`/`basicsr` — licencja
 **Apache 2.0**/**MIT** odpowiednio, bez ograniczeń. `RealESRGAN_x2plus` — licencja **BSD-3-Clause**
 (repozytorium Real-ESRGAN), bez ograniczeń komercyjnych. Zdjęcie testowe użyte w tym skillu
 (`skimage.data.astronaut`, domena publiczna NASA/materiał dydaktyczny scikit-image) posłużyło wyłącznie

@@ -53,7 +53,7 @@ Zasada rozstrzygania: `jalv` wybieraj, gdy potrzebny jest host na żywo jednej w
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/jalv` (w `PATH`) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/jalv` (w `PATH`) |
 | Wersja | `jalv 1.8.0` (`--version` kończy się kodem 81, to nie błąd) |
 | Wtyczki systemowe | `/usr/lib/lv2`, `/usr/lib/x86_64-linux-gnu/lv2` (360 sztuk widocznych bez `LV2_PATH`) |
 | Serwer JACK | `jackd` ze sterownikiem `dummy` |

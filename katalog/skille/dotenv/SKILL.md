@@ -47,9 +47,9 @@ Wybierz `dotenv`, gdy potrzebujesz jednorazowego uruchomienia z plikiem albo zmi
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `dotenv`, plik `/danaco/programy/bin/dotenv` |
+| Polecenie | `dotenv`, plik `/danaco-nexus/danaco-programs/bin/dotenv` |
 | Wersja | python-dotenv 1.2.3 |
-| Środowisko | `narzedzia` (`/danaco/programy/kod/python/srodowiska/narzedzia`) |
+| Środowisko | `narzedzia` (`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia`) |
 | Dział | kod |
 | Wywołanie | `dotenv -f .env.produkcja run python3 app.py` |
 | Test działania | `dotenv -f /dev/null list >/dev/null 2>&1` |
@@ -57,7 +57,7 @@ Wybierz `dotenv`, gdy potrzebujesz jednorazowego uruchomienia z plikiem albo zmi
 | Serwer | tylko danaco-nexus |
 
 Wyniki i pliki robocze zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu,
-a `/danaco/programy` służy tylko do odczytu.
+a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -225,7 +225,7 @@ W Pythonie `load_dotenv()` domyślnie zachowuje zmienną ze środowiska.
 
 ```bash przepis
 printf 'A=1\n' > .env.t
-A=zewn /danaco/programy/kod/python/srodowiska/narzedzia/bin/python -I -c "import os; from dotenv import load_dotenv; load_dotenv('.env.t'); print(os.environ['A'])"
+A=zewn /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -I -c "import os; from dotenv import load_dotenv; load_dotenv('.env.t'); print(os.environ['A'])"
 # oczekiwane: zewn
 ```
 
@@ -233,7 +233,7 @@ A=zewn /danaco/programy/kod/python/srodowiska/narzedzia/bin/python -I -c "import
 
 ```bash przepis
 printf 'A=1\n' > .env.t
-A=zewn /danaco/programy/kod/python/srodowiska/narzedzia/bin/python -I -c "import os; from dotenv import load_dotenv; load_dotenv('.env.t', override=True); print(os.environ['A'])"
+A=zewn /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -I -c "import os; from dotenv import load_dotenv; load_dotenv('.env.t', override=True); print(os.environ['A'])"
 # oczekiwane: 1
 ```
 
@@ -254,7 +254,7 @@ dotenv -f .env.produkcja list
 ## 11. Biblioteka w Pythonie
 
 Biblioteka python-dotenv jest w środowisku `narzedzia`. Interpreter:
-`/danaco/programy/kod/python/srodowiska/narzedzia/bin/python`.
+`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python`.
 
 | Wywołanie | Zachowanie wobec istniejącej zmiennej środowiska |
 |---|---|
@@ -362,7 +362,7 @@ W katalogu projektu z prawami 0600, poza repozytorium i poza katalogiem domowym.
 2. Nie umieszczaj prawdziwych sekretów w przepisach i plikach próbnych.
 3. Nie dodawaj `-f` po podpoleceniu.
 4. Nie zakładaj, że `run` zachowa zmienne środowiska: domyślnie je nadpisuje.
-5. Nie zapisuj plików roboczych w katalogu domowym ani w `/danaco/programy`.
+5. Nie zapisuj plików roboczych w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 6. Nie używaj `dotenv` do szyfrowania ani do automatycznego ładowania przy wejściu do katalogu.
 7. Nie wymyślaj opcji polecenia: potwierdzone są podpolecenia z sekcji 5, `-f` i `--no-override`.
 8. Nie uruchamiaj skryptu Pythona zwykłym `python3`, tylko interpreterem środowiska `narzedzia`.
@@ -413,8 +413,8 @@ W katalogu projektu z prawami 0600, poza repozytorium i poza katalogiem domowym.
 | Rzecz | Miejsce | Uwagi |
 |---|---|---|
 | pliki `.env` | katalog projektu | prawa 0600 dla sekretów |
-| polecenie | `/danaco/programy/bin/dotenv` | tylko do odczytu |
-| środowisko biblioteki | `/danaco/programy/kod/python/srodowiska/narzedzia` | tylko do odczytu |
+| polecenie | `/danaco-nexus/danaco-programs/bin/dotenv` | tylko do odczytu |
+| środowisko biblioteki | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia` | tylko do odczytu |
 | pliki robocze | `$TMPDIR` | czyszczony po 2 dniach |
 
 Polecenie nie tworzy plików konfiguracyjnych ani pamięci podręcznej, więc po pracy nie ma czego sprzątać poza

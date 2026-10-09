@@ -61,14 +61,14 @@ do zestawu testów regresyjnych.
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `honggfuzz` | `/danaco/programy/bin/honggfuzz` (→ `kod/honggfuzz/program/bin/honggfuzz`) | 2.6 |
-| `hfuzz-gcc`, `hfuzz-g++`, `hfuzz-clang`, `hfuzz-clang++` | `/danaco/programy/bin/hfuzz-*` | wrappery kompilatora w tym samym katalogu co `honggfuzz` |
-| `jazzer` | `/danaco/programy/bin/jazzer` | v0.30.0 |
-| jar jazzera (do `--cp`) | `/danaco/programy/kod/jazzer/program/jazzer_standalone.jar` (7,2 MB, wszystko w jednym pliku — API + silnik) | — |
-| `radamsa` | `/danaco/programy/bin/radamsa` | 0.8a |
+| `honggfuzz` | `/danaco-nexus/danaco-programs/bin/honggfuzz` (→ `kod/honggfuzz/program/bin/honggfuzz`) | 2.6 |
+| `hfuzz-gcc`, `hfuzz-g++`, `hfuzz-clang`, `hfuzz-clang++` | `/danaco-nexus/danaco-programs/bin/hfuzz-*` | wrappery kompilatora w tym samym katalogu co `honggfuzz` |
+| `jazzer` | `/danaco-nexus/danaco-programs/bin/jazzer` | v0.30.0 |
+| jar jazzera (do `--cp`) | `/danaco-nexus/danaco-programs/kod/jazzer/program/jazzer_standalone.jar` (7,2 MB, wszystko w jednym pliku — API + silnik) | — |
+| `radamsa` | `/danaco-nexus/danaco-programs/bin/radamsa` | 0.8a |
 
-Wszystkie trzy są w `PATH` przez `/danaco/programy/bin`. Do kompilacji celu dla `jazzer` wystarczy
-`javac` ze standardowego JDK (`/danaco/programy/kod/java/jdk-21/bin/javac` albo `javac` z PATH) — **nie** trzeba
+Wszystkie trzy są w `PATH` przez `/danaco-nexus/danaco-programs/bin`. Do kompilacji celu dla `jazzer` wystarczy
+`javac` ze standardowego JDK (`/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/javac` albo `javac` z PATH) — **nie** trzeba
 dodawać `jazzer_standalone.jar` do classpath na etapie kompilacji, jeśli cel korzysta tylko z
 surowego `byte[]` (dopiero import `com.code_intelligence.jazzer.api.FuzzedDataProvider` wymaga jara
 na classpath kompilacji, patrz przepis 10).
@@ -87,7 +87,7 @@ CPU (bez GPU), agent **musi** jawnie ograniczyć sesję:
 - `--threads`/domyślna liczba wątków honggfuzz to „liczba CPU / 2” — na współdzielonym serwerze
   (dziesięciu autorów naraz) **zawsze podawaj `--threads` jawnie** (1–2), inaczej fuzzer zajmie połowę
   rdzeni maszyny nawet na 15-sekundowy test.
-- Zawsze owijaj wywołanie w `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice
+- Zawsze owijaj wywołanie w `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice
   -c3 timeout N` (N = limit czasu z marginesem na `--run_time`/`-max_total_time`) — to obowiązkowa
   zasada tej partii dla każdego procesu, który realnie obciąża CPU, a fuzzing jest tego definicją.
 - `radamsa` **nie jest fuzzerem uruchamiającym cel** — sama generacja N wariantów to operacja rzędu
@@ -221,7 +221,7 @@ symbole debugowania — kluczowe, żeby ASan później wskazał numer linii, nie
 mkdir -p corpus_in wyniki_honggfuzz
 python3 -c "print('BOOM' + 'A'*200)" > corpus_in/seed_crash
 printf 'zwykle_dane_bez_boom' > corpus_in/seed_ok
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
   honggfuzz --stdin_input --run_time 15 --timeout 2 --threads 2 \
     -i corpus_in -o wyniki_honggfuzz --exit_upon_crash -- ./crashme
 ```
@@ -274,8 +274,8 @@ ręcznego parsowania surowych bajtów) — wtedy `javac -cp jazzer_standalone.ja
 mkdir -p corpus_jazzer
 printf 'BOOMxyz1' > corpus_jazzer/juz-boom
 printf 'zwykle'   > corpus_jazzer/zwykle
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
-  jazzer --cp=.:/danaco/programy/kod/jazzer/program/jazzer_standalone.jar \
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 60 \
+  jazzer --cp=.:/danaco-nexus/danaco-programs/kod/jazzer/program/jazzer_standalone.jar \
     --target_class=FuzzTarget -max_total_time=15 -artifact_prefix=./crash- corpus_jazzer
 ```
 Wynik: jazzer odtwarza najpierw pliki z korpusu — `juz-boom` natychmiast rzuca wyjątek:
@@ -403,7 +403,7 @@ użycia komercyjnego, bez telemetrii, bez zależności od sieci.
 
 ## Wrappery hfuzz w praktyce – próba kompilacji
 
-Cztery wrappery (`hfuzz-gcc`, `hfuzz-g++`, `hfuzz-clang`, `hfuzz-clang++`, wszystkie w `/danaco/programy/bin/`) przekazują argumenty do zwykłego kompilatora (gcc 15.2 i clang 21) i dodają instrumentację pokrycia oraz bibliotekę libhfuzz. Ich `--help` jest pomocą samego kompilatora, a nie honggfuzza.
+Cztery wrappery (`hfuzz-gcc`, `hfuzz-g++`, `hfuzz-clang`, `hfuzz-clang++`, wszystkie w `/danaco-nexus/danaco-programs/bin/`) przekazują argumenty do zwykłego kompilatora (gcc 15.2 i clang 21) i dodają instrumentację pokrycia oraz bibliotekę libhfuzz. Ich `--help` jest pomocą samego kompilatora, a nie honggfuzza.
 
 | Wrapper | Kompilator | Język |
 |---|---|---|

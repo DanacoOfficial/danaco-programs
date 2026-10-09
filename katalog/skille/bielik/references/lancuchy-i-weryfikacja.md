@@ -34,8 +34,8 @@ zadanie wykracza poza jego możliwości.
 | `llama-cli` | zależność: silnik `llama.cpp`, z którego korzysta wrapper |
 
 Rejestr wskazuje zależność od `llama-cli`. Sam model leży w
-`/danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf`, a silnik
-`llama-completion` w `/danaco/programy/kod/llama-cpp/program/src/build/bin/`.
+`/danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf`, a silnik
+`llama-completion` w `/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/`.
 
 ## 2. Łańcuch szkicu tekstu marketingowego offline
 

@@ -1,3 +1,3 @@
 #!/bin/sh
 # ksef (ksef-client 0.17.1): CLI KSeF 2.0 - profile, logowanie, wysylka i pobieranie faktur, UPO. Tokeny: ustaw KSEF_CLI_TOKEN_STORE_KEY (brak keyringu).
-exec /danaco/programy/dokumenty/api-pl/srodowisko/bin/ksef "$@"
+exec /danaco-nexus/danaco-programs/dokumenty/api-pl/srodowisko/bin/ksef "$@"

@@ -72,7 +72,7 @@ Co potrafi:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/uniq` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/uniq` |
 | Implementacja | uutils coreutils 0.10.0 (Rust), pakiet `coreutils-from-uutils` |
 | Odpowiedniki GNU | przedrostek `gnu`, np. `gnusort` (GNU coreutils 9.7) |
 | Locale domyślne | `LANG=pl_PL.UTF-8` |

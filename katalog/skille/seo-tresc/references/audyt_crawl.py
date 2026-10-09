@@ -2,7 +2,7 @@
 """Audyt SEO z wyniku `advertools crawl` (plik .jl) i opcjonalnie mapy witryny (CSV z `advertools sitemaps`).
 
 Uruchamiaj Pythonem srodowiska SEO:
-  /danaco/programy/web/seo/srodowisko/bin/python audyt_crawl.py crawl.jl [--mapa mapa.csv] [--csv ustalenia.csv]
+  /danaco-nexus/danaco-programs/web/seo/srodowisko/bin/python audyt_crawl.py crawl.jl [--mapa mapa.csv] [--csv ustalenia.csv]
 Crawl zrob z dodatkowymi selektorami (bez nich audyt pominie noindex i obrazy bez alt):
   echo https://strona.pl/ | advertools crawl crawl.jl -l 1 -d strona.pl \
     --xpath-selectors "meta_robots=//meta[@name='robots']/@content" "img_bez_alt=count(//img[not(@alt) or @alt=''])"

@@ -1,3 +1,3 @@
 #!/bin/sh
 # Hurl 8.0: zadania HTTP z plikow tekstowych z asercjami - testy API i stron.
-exec /danaco/programy/web/hurl/program/bin/hurl "$@"
+exec /danaco-nexus/danaco-programs/web/hurl/program/bin/hurl "$@"

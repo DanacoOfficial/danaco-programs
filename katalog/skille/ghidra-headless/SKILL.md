@@ -52,7 +52,7 @@ wzorca kodu itd.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `ghidra-headless` jest w `PATH` (`/danaco/programy/bin/ghidra-headless`) i wywołuje
+Polecenie `ghidra-headless` jest w `PATH` (`/danaco-nexus/danaco-programs/bin/ghidra-headless`) i wywołuje
 wprost `support/analyzeHeadless` zainstalowanej Ghidry z dołączonym JDK 21:
 
 ```
@@ -63,10 +63,10 @@ ghidra-headless -help 2>&1 | head -3
 ```
 
 Wersja zainstalowana (potwierdzona `Ghidra/application.properties`): **12.1.4 PUBLIC**, katalog
-instalacji `/danaco/programy/kod/ghidra/program/ghidra_12.1.4_PUBLIC`. Skrypty wbudowane leżą w
+instalacji `/danaco-nexus/danaco-programs/kod/ghidra/program/ghidra_12.1.4_PUBLIC`. Skrypty wbudowane leżą w
 podkatalogach `Ghidra/Features/*/ghidra_scripts/`, `Ghidra/Processors/*/ghidra_scripts/` —
 dziesiątki gotowych narzędzi (m.in. `Ghidra/Features/Base/ghidra_scripts/`). JDK używane przez
-Ghidrę to dedykowane `/danaco/programy/kod/java/jdk-21` (nie systemowe `java`), ustawiane
+Ghidrę to dedykowane `/danaco-nexus/danaco-programs/kod/java/jdk-21` (nie systemowe `java`), ustawiane
 automatycznie przez wrapper — nie trzeba go wskazywać ręcznie.
 
 Program nie potrzebuje żadnych modeli AI ani danych z sieci — cała analiza jest lokalna
@@ -93,7 +93,7 @@ Dokładny tekst z instrukcji Nexusa (`_zrodla/srodowisko-pracy-agenta.txt`, sekc
 pracy"):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog,
-> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 > `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 > odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu
@@ -116,9 +116,9 @@ pracy"):
 > Kosza też nie ma: `rm` kasuje od razu, ale tylko w katalogu roboczym. Pliki użytkownika
 > dostajesz jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 
-(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco/programy/modele`;
-`{zasoby}` = `/danaco/programy/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
-programy)" `/danaco/programy/INDEKS.md`; dla `ghidra-headless` żadne z nich nie są potrzebne, analiza jest
+(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco-nexus/danaco-programs/modele`;
+`{zasoby}` = `/danaco-nexus/danaco-programs/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
+programy)" `/danaco-nexus/danaco-programs/INDEKS.md`; dla `ghidra-headless` żadne z nich nie są potrzebne, analiza jest
 samowystarczalna.)
 
 **Co to znaczy konkretnie dla Ghidry — trzy rzeczy sprawdzone testem, nie z dokumentacji:**
@@ -495,7 +495,7 @@ pozostałych plików w tej samej partii.
 ## 9. Licencja
 
 Ghidra: **Apache License 2.0**, projekt rządu USA (NSA) wydany jako open source (potwierdzone
-plikiem `LICENSE` w katalogu instalacji: `/danaco/programy/kod/ghidra/program/ghidra_12.1.4_PUBLIC/LICENSE`)
+plikiem `LICENSE` w katalogu instalacji: `/danaco-nexus/danaco-programs/kod/ghidra/program/ghidra_12.1.4_PUBLIC/LICENSE`)
 — wolna, komercyjna bez ograniczeń, można używać, modyfikować i redystrybuować wyniki analizy bez
 restrykcji licencyjnych. Brak modeli AI ani danych zewnętrznych z osobną licencją — cała
 funkcjonalność (loadery, analizatory, dekompiler, biblioteka wzorców FunctionID) jest częścią tej

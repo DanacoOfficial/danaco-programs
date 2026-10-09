@@ -47,9 +47,9 @@ samo polecenie.
 
 | Element | Ścieżka / wersja |
 |---|---|
-| Polecenie | `hyperfine` w PATH → dowiązanie `/danaco/programy/bin/hyperfine` → `/danaco/programy/kod/narzedzia/hyperfine` |
+| Polecenie | `hyperfine` w PATH → dowiązanie `/danaco-nexus/danaco-programs/bin/hyperfine` → `/danaco-nexus/danaco-programs/kod/narzedzia/hyperfine` |
 | Wersja | 1.20.0 (`hyperfine --version`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, dział `testy` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, dział `testy` |
 
 Praca bez okna, wyłącznie CPU, bez sieci. Wołaj `hyperfine` z PATH.
 
@@ -58,9 +58,9 @@ Praca bez okna, wyłącznie CPU, bez sieci. Wołaj `hyperfine` z PATH.
 `hyperfine` sam nie ma pamięci podręcznej. Pliki powstają tam, gdzie skierujesz eksport (`--export-*`)
 oraz w poleceniach `--prepare`/`--cleanup`, jeśli tworzą artefakty. Dyscyplina:
 
-- **Eksporty i dane testowe kieruj do `$TMPDIR` = `/danaco/cache/konta/admin/tmp`** (albo do katalogu
+- **Eksporty i dane testowe kieruj do `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/admin/tmp`** (albo do katalogu
   projektu, gdy tabela wyników ma trafić do dokumentacji). NIGDY do `~` (od 29.09.2026 `~` jest 0750 —
-  `Permission denied`) ani do `/danaco/programy`.
+  `Permission denied`) ani do `/danaco-nexus/danaco-programs`.
 - **Polecenia mierzone, które tworzą pliki, kieruj do `$TMPDIR`** i czyść je przez `--prepare`
   (przed każdym przebiegiem) albo `--cleanup` (po całej serii) — inaczej drugie i kolejne przebiegi
   mierzą inny scenariusz (nadpisanie zamiast tworzenia).
@@ -97,8 +97,8 @@ oraz w poleceniach `--prepare`/`--cleanup`, jeśli tworzą artefakty. Dyscyplina
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh;
-export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/hf/`.
+Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco-nexus/danaco-programs/katalog/sciezki.sh;
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/hf/`.
 
 ### Przepis 1 — porównanie dwóch poleceń z rozgrzewką — ZWERYFIKOWANE
 ```bash
@@ -296,7 +296,7 @@ czas, ale i zużycie zasobów.
 
 ## 9. Checklista rzetelnego pomiaru
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. Rozgrzewka (`--warmup`) dla poleceń I/O-heavy; realne, reprezentatywne dane w `$TMPDIR`.
 3. Stan między przebiegami zaplanowany: `--prepare`/`--cleanup` dla poleceń z efektami ubocznymi.
 4. Liczba przebiegów: `-r N` dla porównywalności serii; `-m` tylko gdy adaptacja jest OK.

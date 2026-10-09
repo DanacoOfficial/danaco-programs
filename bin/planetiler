@@ -1,4 +1,4 @@
 #!/bin/sh
 # planetiler: kafelki wektorowe (PMTiles/MBTiles) z danych OSM; generate-custom --schema=plik.yml.
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
-exec "$JAVA_HOME/bin/java" ${PLANETILER_JAVA_OPTS:--Xmx4g} -jar /danaco/programy/kod/planetiler/program/planetiler.jar "$@"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
+exec "$JAVA_HOME/bin/java" ${PLANETILER_JAVA_OPTS:--Xmx4g} -jar /danaco-nexus/danaco-programs/kod/planetiler/program/planetiler.jar "$@"

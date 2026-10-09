@@ -2,7 +2,7 @@
 """OCR wielu obrazow EasyOCR jednym zaladowaniem modeli (CPU, modele z dysku serwera).
 
 Uruchamiaj Pythonem srodowiska dokumentow:
-  /danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/python easyocr_tekst.py \
+  /danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python easyocr_tekst.py \
       PLIK_LUB_KATALOG [...] [--jezyki pl en] [--prog 0.3] [--akapity] [--jsonl] [--wyjscie KATALOG]
 
 Wypisuje tekst kazdego obrazu w kolejnosci czytania; --jsonl daje jeden rekord JSON na
@@ -13,7 +13,7 @@ import argparse, json, os, sys, time, warnings
 warnings.filterwarnings("ignore")
 from pathlib import Path
 
-MODELE = os.environ.get("EASYOCR_MODELE", "/danaco/programy/modele/docling/EasyOcr")
+MODELE = os.environ.get("EASYOCR_MODELE", "/danaco-nexus/danaco-programs/modele/docling/EasyOcr")
 ROZSZ = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 
 

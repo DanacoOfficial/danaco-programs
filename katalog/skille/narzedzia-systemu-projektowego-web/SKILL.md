@@ -17,9 +17,9 @@ license: histoire, ladle, mitosis, fontaine/capsize — MIT; presety tweakcn —
 | `kroj-zastepczy` | `@font-face` kroju zastępczego (`size-adjust`, `ascent/descent-override`) | fontaine + capsize |
 
 `ladle`, `histoire`, `mitosis` i `kroj-zastepczy` korzystają z projektu
-`/danaco/programy/web/prototypy-ui/program` (Vite 7, Vue 3, React 19, wtyczki). We własnym
+`/danaco-nexus/danaco-programs/web/prototypy-ui/program` (Vite 7, Vue 3, React 19, wtyczki). We własnym
 katalogu próbnym dowiąż jego `node_modules` zamiast instalować:
-`ln -sfn /danaco/programy/web/prototypy-ui/program/node_modules node_modules`.
+`ln -sfn /danaco-nexus/danaco-programs/web/prototypy-ui/program/node_modules node_modules`.
 
 Kiedy NIE: system z testami interakcji, dodatkami i publikacją Chromatic → `storybook`; komponent
 tylko w jednym frameworku → pisz go wprost (mitosis ma sens dla biblioteki marki w kilku stosach);
@@ -109,7 +109,7 @@ Wynik pojedynczego `compile` dla Vue: siedem ostrzeżeń `Could not replace node
 ```bash
 # mitosis.config.cjs: { files: 'src/**', targets: ['react','vue','svelte'],
 #   options: { react: { stateType: 'useState', typescript: true }, vue: { api: 'composition', typescript: true }, svelte: { typescript: true } } }
-ln -sfn /danaco/programy/web/prototypy-ui/program/node_modules node_modules
+ln -sfn /danaco-nexus/danaco-programs/web/prototypy-ui/program/node_modules node_modules
 mitosis build --config mitosis.config.cjs          # 0,5 s → output/{react,vue,svelte}/src/Karta.*
 ```
 
@@ -128,7 +128,7 @@ Wynik `build`: Vue `<script setup lang="ts">` z `defineProps<KartaProps>()`, `re
 
 ```bash
 motyw-shadcn modern-minimal --glowny '#c08552' --format hex -o motyw.css
-python3 /danaco/programy/katalog/skille/narzedzia-systemu-projektowego-web/references/kontrast_motywu.py motyw.css; echo $?
+python3 /danaco-nexus/danaco-programs/katalog/skille/narzedzia-systemu-projektowego-web/references/kontrast_motywu.py motyw.css; echo $?
 ```
 
 Wynik (fragment):

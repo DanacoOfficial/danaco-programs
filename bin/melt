@@ -8,4 +8,4 @@ export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
 # sprawdzone 2026-10-02) - liczby zawsze z kropka.
 if [ -n "$LC_ALL" ]; then export LANG="$LC_ALL"; unset LC_ALL; fi   # LC_ALL przeslanialby LC_NUMERIC
 export LC_NUMERIC=C
-exec /danaco/programy/wideo/shotcut/program/app/usr/bin/melt "$@"
+exec /danaco-nexus/danaco-programs/wideo/shotcut/program/app/usr/bin/melt "$@"

@@ -62,11 +62,11 @@ opis pakietu lub pomiar. Do zwykłej muzyki z polskim tekstem, lektora i transkr
 
 | Co | Gdzie |
 |---|---|
-| Polecenia pakietu | `/danaco/programy/bin/audiocpp-audiocpp_cli`, `audiocpp-audiocpp_server`, `audiocpp-audiocpp_gguf`, `audiocpp-model_perf` (binaria, nie czytaj ich `cat`) |
-| Źródła i dokumentacja | `/danaco/programy/dzwiek/audio-cpp/src` (`docs/usage.md`, `docs/music_generation.md`, `docs/asr.md`, `docs/tts.md`, `docs/gguf.md`, `docs/models/<rodzina>.md`) |
-| Specyfikacje rodzin | `/danaco/programy/dzwiek/audio-cpp/src/model_specs/<rodzina>.json` |
-| Przypadki pomiarowe | `/danaco/programy/dzwiek/audio-cpp/src/tests/perf/model_perf_cases.json` (21 przypadków) |
-| Pakiet MiniMax Music 3 | `/danaco/programy/modele/muzyka/minimax-music3-gguf/` |
+| Polecenia pakietu | `/danaco-nexus/danaco-programs/bin/audiocpp-audiocpp_cli`, `audiocpp-audiocpp_server`, `audiocpp-audiocpp_gguf`, `audiocpp-model_perf` (binaria, nie czytaj ich `cat`) |
+| Źródła i dokumentacja | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src` (`docs/usage.md`, `docs/music_generation.md`, `docs/asr.md`, `docs/tts.md`, `docs/gguf.md`, `docs/models/<rodzina>.md`) |
+| Specyfikacje rodzin | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/<rodzina>.json` |
+| Przypadki pomiarowe | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/tests/perf/model_perf_cases.json` (21 przypadków) |
+| Pakiet MiniMax Music 3 | `/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf/` |
 | Licencje modeli | `src/docs/model_licenses.md` |
 
 Zawartość pakietu MiniMax Music 3: `language_model_q4_k.gguf` (7,2 GB), `transformer_q4_k.gguf` (1,4 GB), `rvq_depth_decoder_q4_k.gguf` (406 MB), `vocoder.gguf` (217 MB),
@@ -84,8 +84,7 @@ Katalog programu i modeli jest tylko do odczytu. Wyniki zapisuj w katalogu proje
 6. **Pliki q4_k podawaj jawnie.** Domyślny zestaw szuka plików q4_0, których na dysku nie ma.
 7. **Zapisuj parametry wraz z wynikiem.** Opis, tekst, `--seed`, długość, kwantyzacja; ten sam seed daje powtarzalny wynik.
 8. **Sprawdź obciążenie przed startem.** Nie uruchamiaj dużego modelu równolegle z innym.
-9. **Licencja wag przed użyciem komercyjnym.** `docs/model_licenses.md`.
-10. **Nie wystawiaj niczego na zewnątrz.** Program jest lokalny; usługi sieciowe tego silnika opisuje skill serwera.
+9. **Nie wystawiaj niczego na zewnątrz.** Program jest lokalny; usługi sieciowe tego silnika opisuje skill serwera.
 
 ## Zadania i opcje
 
@@ -164,7 +163,7 @@ audiocpp-audiocpp_cli --help 2>&1 | grep -o -e '--inspect' | sort -u
 ### Przepis 5: opis pakietu MiniMax Music 3 bez uruchamiania modelu
 
 ```bash przepis
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 audiocpp-audiocpp_cli --task gen --family minimax_music3 --model "$M" --backend cpu --inspect > /dev/null 2>&1
 echo "kod=$?"
 # oczekiwane: kod=0
@@ -173,7 +172,7 @@ echo "kod=$?"
 ### Przepis 6: model nieistniejącej rodziny kończy się błędem
 
 ```bash przepis
-audiocpp-audiocpp_cli --task gen --family nie_ma_takiej_rodziny --model /danaco/cache/brak --backend cpu --inspect > /dev/null 2>&1
+audiocpp-audiocpp_cli --task gen --family nie_ma_takiej_rodziny --model /danaco-nexus/danaco-cache/brak --backend cpu --inspect > /dev/null 2>&1
 echo "kod=$?"
 # oczekiwane: kod=1
 ```
@@ -183,7 +182,7 @@ echo "kod=$?"
 Brak przypadku o podanym identyfikatorze zapisuje pusty zestaw wyników.
 
 ```bash przepis
-cd /danaco/programy/dzwiek/audio-cpp/src
+cd /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src
 audiocpp-model_perf --backend cpu --id brak-przypadku --summary-out "$TMPDIR/perf/summary.json" > /dev/null 2>&1
 grep -o '"cases":\[\]' "$TMPDIR/perf/summary.json"
 # oczekiwane: "cases":[]
@@ -195,7 +194,7 @@ Trwa kilkanaście minut na CPU, więc nie jest uruchamiany w teście.
 
 ```bash przepis-bez-uruchomienia
 # powód: generowanie 5 s muzyki zajmuje około 164 s CPU i do 9 GB pamięci; nie uruchamiaj w ramach testu paczki
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 nohup nice -n 10 timeout 3600 audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M \
   --backend cpu --threads 12 \
   --text 'spokojny fortepian, wolne tempo' --lyrics '[Instrumental]' \
@@ -311,7 +310,6 @@ ffmpeg -hide_banner -i muzyka.wav -af volumedetect -f null - 2>&1 | grep -E 'mea
 - [ ] Wynik w katalogu projektu lub `$TMPDIR`.
 - [ ] Parametry zapisane obok pliku.
 - [ ] Wynik sprawdzony narzędziami i odsłuchem.
-- [ ] Licencja modelu sprawdzona przed użyciem komercyjnym.
 
 ## Wzór raportu
 

@@ -57,5 +57,5 @@ w których nic się szybko nie zmienia; ostateczny odbiór – zawsze w odtwarza
 | wiele animacji → jeden `.lottie` | `lottie-pakuj` (skill `biblioteki-dodatki-web`) |
 | klatki z prawdziwego odtwarzacza (Lottie, dotLottie, Rive) | `anim-klatki plik.json -o kat -r 512x512 -t 0,0.5,1.2 --tlo '#FFFFFF'` |
 | edycja wizualna, Lottie ↔ Rive/SVG animowany | `glaxnimate` (osobny skill) |
-| odtwarzacze do strony | `lottie-web` 5.13.0 i `@lottiefiles/dotlottie-web` 0.80.0 w `/danaco/programy/zasoby/web-biblioteki/inne/node_modules/.pnpm/` |
-| gotowe animacje (MIT/Apache) | `/danaco/programy/zasoby/motion/lottie/` (348 plików) |
+| odtwarzacze do strony | `lottie-web` 5.13.0 i `@lottiefiles/dotlottie-web` 0.80.0 w `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/` |
+| gotowe animacje (MIT/Apache) | `/danaco-nexus/danaco-programs/zasoby/motion/lottie/` (348 plików) |

@@ -9,7 +9,7 @@ description: Mapa wszystkich bibliotek zasobów serwera Danaco do stron, platfor
 
 Serwer Danaco ma lokalne biblioteki gotowych materiałów do stron WWW, platform internetowych
 i aplikacji. Zanim pobierzesz cokolwiek z internetu albo zaczniesz rysować od zera, sprawdź tutaj.
-Wszystko leży w `/danaco/programy/zasoby` (tylko do odczytu dla kont; zapis robi właściciel serwera).
+Wszystko leży w `/danaco-nexus/danaco-programs/zasoby` (tylko do odczytu dla kont; zapis robi właściciel serwera).
 
 Sięgaj po ten skill, gdy:
 
@@ -162,7 +162,7 @@ kroje-szukaj inter --json                           # dla skryptów
 Bez polecenia (awk po TSV):
 
 ```bash
-I=/danaco/programy/zasoby/kroje/indeks-rodzin.tsv
+I=/danaco-nexus/danaco-programs/zasoby/kroje/indeks-rodzin.tsv
 awk -F'\t' '$2=="handwriting" && $3=="tak"' $I | cut -f1,7,9 | head -50
 awk -F'\t' '$1 ~ /Grotesk/ && $3=="tak" && $4=="tak"' $I
 ```
@@ -179,7 +179,7 @@ logo-marki "google cloud" --limit 10
 logo-marki stripe --zrodlo simple-icons             # tylko jeden zestaw
 logo-marki --svg iconify:simple-icons:allegro -o public/logos/allegro.svg
 logo-marki --svg iconify:simple-icons:allegro --kolor '#FF5A00' -o allegro.svg
-logo-marki --svg /danaco/programy/zasoby/web/ikony/svgl/vercel_dark.svg -o vercel.svg
+logo-marki --svg /danaco-nexus/danaco-programs/zasoby/web/ikony/svgl/vercel_dark.svg -o vercel.svg
 logo-marki orlen --online                           # + Wikimedia Commons API (licencja pliku)
 logo-marki --domena inpost.pl                       # logo.dev / Brandfetch po domenie
 logo-marki --pobierz <URL z Commons> -o orlen.svg --licencja "Public domain (PD-textlogo)"
@@ -281,11 +281,11 @@ przeglądarka tego nie gwarantuje — traktuj go jako niepełny.
 
 ### 5.2. WOFF2 z podzbiorem polskim przez pyftsubset
 
-`/danaco/programy/bin/pyftsubset` (od 29.09.2026 środowisko `kod/narzedzia/fonttools`, fontTools 4.66
+`/danaco-nexus/danaco-programs/bin/pyftsubset` (od 29.09.2026 środowisko `kod/narzedzia/fonttools`, fontTools 4.66
 z `brotli`) zapisuje WOFF2 wprost — bez `uvx` i bez sieci:
 
 ```bash
-F=/danaco/programy/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
 pyftsubset "$F" \
   --unicodes="U+0000-00FF,U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C,U+2010-2027,U+2030-203A,U+20AC,U+2122" \
   --layout-features='*' --flavor=woff2 --output-file=public/fonts/inter-pl.woff2
@@ -358,7 +358,7 @@ do projektu. W projektach npm możesz też użyć `@fontsource-variable/<rodzina
 1. Lokalnie: `grafika/ilustracje/undraw/svg` (1415 SVG, kolor akcentu `#6c63ff` do podmiany),
    Open Doodles (CC0), Open Peeps (CC0), Humaaans (CC BY — podaj autora), Flowbite Illustrations,
    GitLab Illustrations (puste stany wprost: „no results”, „empty”). Więcej w skillu `zasoby-stron-www`.
-2. Szukaj po nazwie pliku: `ls /danaco/programy/zasoby/grafika/ilustracje/undraw/svg | grep -iE 'empty|void|no-data|not-found|search'`.
+2. Szukaj po nazwie pliku: `ls /danaco-nexus/danaco-programs/zasoby/grafika/ilustracje/undraw/svg | grep -iE 'empty|void|no-data|not-found|search'`.
 3. Podmień kolor akcentu na kolor marki: `sed 's/#6c63ff/#0f766e/gi' empty.svg > public/empty.svg`.
 4. Treść pustego stanu: ilustracja (dekoracyjna: `alt=""` lub `aria-hidden="true"`), jedno zdanie
    co się stało, jedno — co zrobić, przycisk głównej akcji. Rozmiar ilustracji 160–240 px, nie
@@ -374,10 +374,10 @@ marek bierz z `logo-marki`, nie z zestawów ikon UI.
 ### 5.7. Odświeżenie indeksów po zmianach w bibliotece
 
 ```bash
-/danaco/programy/zasoby/kroje/program/zbuduj_indeks_krojow.py          # kroje/indeks*.tsv
-python3 /danaco/programy/zasoby/logotypy/program/zbuduj_indeks_logotypow.py
-python3 /danaco/programy/zasoby/logotypy/program/zbuduj_indeks_wikidata.py /danaco/programy/zasoby/logotypy/wikidata-sparql
-python3 /danaco/programy/katalog/zbuduj_indeks.py                      # INDEKS.md i PATH
+/danaco-nexus/danaco-programs/zasoby/kroje/program/zbuduj_indeks_krojow.py          # kroje/indeks*.tsv
+python3 /danaco-nexus/danaco-programs/zasoby/logotypy/program/zbuduj_indeks_logotypow.py
+python3 /danaco-nexus/danaco-programs/zasoby/logotypy/program/zbuduj_indeks_wikidata.py /danaco-nexus/danaco-programs/zasoby/logotypy/wikidata-sparql
+python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py                      # INDEKS.md i PATH
 ```
 
 Indeks krojów czyta `kroje/manifest.json` (pozycje spoza Google), `web/kroje/google/*/METADATA.pb`,
@@ -391,7 +391,7 @@ i `kroje/systemowe`; nowe źródło dopisz w słowniku `NOWE` skryptu.
 - **Podzbiór `latin` z Google Fonts CSS bez `latin-ext`** — ą, ę, ł, ś, ź, ż są w Latin Extended-A;
   sam `latin` ich nie zawiera. Własny podzbiór: sekcja 5.2.
 - **`python-dane -m fontTools.subset --flavor=woff2`** — środowisko `dane` nie ma `brotli`; do WOFF2 używaj
-  `pyftsubset` z `/danaco/programy/bin` (ma `brotli` od 29.09.2026).
+  `pyftsubset` z `/danaco-nexus/danaco-programs/bin` (ma `brotli` od 29.09.2026).
 - **Kopiowanie miniatur z `zdjecia/unsplash-lite/podglad` na stronę** — naruszenie warunków zbioru;
   zawsze `zdjecia-szukaj --pobierz`.
 - **Logo z `cbi`, VectorLogoZone albo `arcticons` w materiale klienta** — są w indeksie ze znacznikiem [NIEKOMERCYJNE] / [SA]; do prac komercyjnych `logo-marki <marka> --komercyjne`.
@@ -429,7 +429,7 @@ Decyzja właściciela z 29.09.2026: projekt nie jest komercyjny i nie będzie pr
 są też zasoby na licencjach niekomercyjnych (NC), bez licencji (publicznie dostępne) i z warunkiem „na tych samych
 zasadach” (SA). Zasada rozdziału:
 
-- **NC i bez licencji** – wyłącznie w `/danaco/programy/zasoby/tylko-niekomercyjnie/<rodzaj>/<kolekcja>/`,
+- **NC i bez licencji** – wyłącznie w `/danaco-nexus/danaco-programs/zasoby/tylko-niekomercyjnie/<rodzaj>/<kolekcja>/`,
   `"komercyjnie": "nie"`. Tylko do prac niekomercyjnych i wewnętrznych (makiety, prototypy, prezentacje wewnętrzne).
 - **SA** (CC BY-SA) – w zwykłych katalogach, `"licencja": "CC-BY-SA-…"`, `"komercyjnie": "warunkowo"`: komercyjnie
   wolno, z podpisem, a zmieniony plik udostępnia się na tej samej licencji.
@@ -456,7 +456,7 @@ logo-marki netflix                    # [NIEKOMERCYJNE] cbi/VLZ, [SA] arcticons 
 logo-marki netflix --komercyjne       # tylko wyniki dozwolone komercyjnie
 email-szablon lista                  # wszystkie 335 szablonów, także 47 z tylko-niekomercyjnie; --komercyjne je pomija; mailchimp ma znacznik [SA]
 kroje-szukaj --kategoria sans --pl --komercyjne   # kolumna komercyjnie w kroje/indeks*.tsv
-# licencje-sprawdz - zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco/cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh
+# licencje-sprawdz - zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco-nexus/danaco-cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh
 ```
 
 Przed komercjalizacją każdy użyty plik NC trzeba zastąpić albo wykupić licencję. Zamienniki: logo – Simple Icons,

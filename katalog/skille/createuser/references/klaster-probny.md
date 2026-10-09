@@ -17,7 +17,7 @@ klaster po pracy.
 ## Programy i wersja
 
 Programy (`initdb`, `pg_ctl`, `psql`, `createdb`, `createuser`, `pg_dump` i inne) są w `PATH` przez
-`/danaco/programy/bin`. Wersja: `postgres --version` zwraca `PostgreSQL 18.6`.
+`/danaco-nexus/danaco-programs/bin`. Wersja: `postgres --version` zwraca `PostgreSQL 18.6`.
 
 Porty 5432 i 5433 należą do usług serwera. Do prób używaj portu z własnego zakresu, a gniazdo trzymaj w
 katalogu zadania.
@@ -64,7 +64,7 @@ próbnego z gniazdem w prywatnym katalogu zadania. Klastry produkcyjne mają wł
 ## Klastry projektów
 
 Klastry projektów na serwerze działają na gnieździe w katalogu projektu, na przykład
-`/danaco/projekty/sklep/pg` z portem `55432`. Narzędzia klienckie (`createdb`, `createuser`, `clusterdb`)
+`/danaco-nexus/danaco-projects/sklep/pg` z portem `55432`. Narzędzia klienckie (`createdb`, `createuser`, `clusterdb`)
 bez `-h KATALOG_GNIAZDA -p PORT` łączą się z domyślnym gniazdem w `/var/run/postgresql` i zgłaszają brak
 serwera.
 

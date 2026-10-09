@@ -56,12 +56,12 @@ Scenę opisujesz w kodzie (słownik Pythona) albo wczytujesz z pliku XML.
 
 ## 2. Uruchamianie
 
-Polecenie `/danaco/programy/bin/python-mitsuba` to Python 3.12 z pakietami `mitsuba`, `drjit`, `numpy` i `pillow`.
+Polecenie `/danaco-nexus/danaco-programs/bin/python-mitsuba` to Python 3.12 z pakietami `mitsuba`, `drjit`, `numpy` i `pillow`.
 Uruchamiasz je po nazwie w Bash.
 
 ```bash
 python-mitsuba -c "import mitsuba as mi; mi.set_variant('llvm_ad_rgb')"
-python-mitsuba /danaco/programy/3d/mitsuba/program/przyklad-produkt.py llvm_ad_rgb wynik.png
+python-mitsuba /danaco-nexus/danaco-programs/3d/mitsuba/program/przyklad-produkt.py llvm_ad_rgb wynik.png
 nice -n 19 python-mitsuba "$SKILL_DIR/scripts/produkt.py" "plastik:#E30613:0.05" kula.png --spp 256
 ```
 
@@ -215,7 +215,7 @@ Powierzchnie matowe, tkaniny, skóra, papier:
 ### 4.2. Oświetlenie i format wyniku
 
 - Do połyskliwych materiałów użyj emitera `envmap` z mapą HDRI zamiast świateł punktowych.
-- Mapy HDRI Poly Haven 2K (licencja CC0) leżą w `/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne/`.
+- Mapy HDRI Poly Haven 2K (licencja CC0) leżą w `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/`.
 - Film `hdrfilm` daje liniowy obraz HDR.
 - `write_bitmap("x.exr", img)` zachowuje cały zakres, więc nadaje się do korekty i kompozycji.
 - `.png` to sRGB 8-bitowy z przycięciem jasnych miejsc, więc odblaski mogą się prześwietlić.
@@ -232,7 +232,7 @@ Dalsze przepisy (kolor, szkło, błędy wejścia) leżą w plikach tematycznych.
 ```bash przepis
 # limit: 600
 python-mitsuba -c "import mitsuba as mi; mi.set_variant('llvm_ad_rgb'); print('wariant ustawiony')"
-python-mitsuba /danaco/programy/3d/mitsuba/program/przyklad-produkt.py llvm_ad_rgb wynik.png
+python-mitsuba /danaco-nexus/danaco-programs/3d/mitsuba/program/przyklad-produkt.py llvm_ad_rgb wynik.png
 test -s wynik.png && echo plik-utworzony
 # oczekiwane: wariant ustawiony
 # oczekiwane: plik-utworzony

@@ -60,14 +60,14 @@ chodzi tylko o zablokowanie logowania, użyj `ALTER ROLE ... NOLOGIN`.
 | Element | Wartość |
 |---|---|
 | Polecenie | `dropuser` |
-| Ścieżka | `/danaco/programy/bin/dropuser` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/dropuser` |
 | Wersja | PostgreSQL 18.6 |
 | Pozostałe polecenia | `createuser`, `psql`, `dropdb`, `pg_dump`, `pg_ctl`, `initdb` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `dropuser --version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Klastry projektów leżą w katalogach projektów (na przykład
-`/danaco/projekty/sklep/pg`), a klaster próbny w `$TMPDIR` lub w katalogu sesji.
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Klastry projektów leżą w katalogach projektów (na przykład
+`/danaco-nexus/danaco-projects/sklep/pg`), a klaster próbny w `$TMPDIR` lub w katalogu sesji.
 
 ## Zasady uruchamiania
 
@@ -84,7 +84,7 @@ chodzi tylko o zablokowanie logowania, użyj `ALTER ROLE ... NOLOGIN`.
 ## Wywołanie wzorcowe
 
 ```bash
-dropuser -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test
+dropuser -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 --if-exists sklep_test
 ```
 
 ## Najważniejsze opcje

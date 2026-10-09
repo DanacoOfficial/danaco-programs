@@ -36,7 +36,7 @@ Plik jest źródłem prawdy o marce: z niego wyprowadza się tokeny CSS, motywy 
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/python-brand-yml` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/python-brand-yml` |
 | rodzaj | interpreter Pythona ze środowiska z pakietem `brand_yml`, bez własnego CLI |
 | wersja biblioteki | 0.2.0 |
 | użycie | `python-brand-yml -c "kod"` albo `python-brand-yml skrypt.py argumenty` |

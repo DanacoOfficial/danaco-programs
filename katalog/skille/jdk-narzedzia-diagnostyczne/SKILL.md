@@ -9,7 +9,7 @@ description: "Rzadziej używane narzędzia JDK 21: jdeprscan (audyt użycia API 
 
 Codzienne narzędzia (`java`, `javac`, `jar`, `jcmd`, `jstack`, `jmap`, `jstat`, `jfr`, `jlink`,
 `jdeps`) opisuje skill `jdk-21`. Ten skill obejmuje narzędzia do zadań wyjątkowych. Wszystkie
-pochodzą z `/danaco/programy/kod/java/jdk-21` (Temurin 21.0.12.1), są w PATH.
+pochodzą z `/danaco-nexus/danaco-programs/kod/java/jdk-21` (Temurin 21.0.12.1), są w PATH.
 
 | Pytanie | Narzędzie | Typowy czas |
 |---|---|---|
@@ -39,7 +39,7 @@ do skryptów: `jshell`, `java Plik.java`, `kotlin x.main.kts`.
 Sprawdzone 01.10.2026 na `commons-lang-2.6.jar` (z pakietu ZAP na serwerze):
 
 ```bash
-JAR=/danaco/programy/bezpieczenstwo/zap/program/lib/commons-lang-2.6.jar
+JAR=/danaco-nexus/danaco-programs/bezpieczenstwo/zap/program/lib/commons-lang-2.6.jar
 jdeprscan --for-removal "$JAR" 2>/dev/null | head      # 28 zgłoszeń, 1,1 s
 jdeprscan "$JAR" 2>/dev/null | grep -c 'uses deprecated'   # 32 łącznie
 jdeprscan "$JAR" 2>/dev/null | sed -E 's/.*uses deprecated (method|class|field) ([^ ]+).*/\2/; s/::.*//' \
@@ -82,8 +82,8 @@ nim nie jest:
 ```bash
 jhsdb jstack --pid $PID
 # ERROR: ptrace(PTRACE_ATTACH, ..) failed for PID: Operacja niedozwolona   (kod 1)
-sudo /danaco/programy/kod/java/jdk-21/bin/jhsdb jstack --pid $PID      # Debugger attached successfully.
-sudo /danaco/programy/kod/java/jdk-21/bin/jhsdb jmap --heap --pid $PID  # G1, MaxHeapSize, zajętość
+sudo /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/jhsdb jstack --pid $PID      # Debugger attached successfully.
+sudo /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/jhsdb jmap --heap --pid $PID  # G1, MaxHeapSize, zajętość
 ```
 
 Pełna ścieżka przy `sudo` jest konieczna (sudo nie widzi PATH katalogu programów). **Na czas
@@ -98,7 +98,7 @@ Gdy proces trzeba zrestartować natychmiast, a przyczynę zbadać później (spr
 sudo $(command -v gcore) -o "$TMPDIR/jvm" $PID        # zapisuje jvm.<PID>, proces działa dalej
 sudo chown "$USER" "$TMPDIR/jvm.$PID"
 du -h "$TMPDIR/jvm.$PID"                              # plik rzadki: ls pokazał 36 GB, na dysku 189 MB
-jhsdb jstack --core "$TMPDIR/jvm.$PID" --exe /danaco/programy/kod/java/jdk-21/bin/java
+jhsdb jstack --core "$TMPDIR/jvm.$PID" --exe /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java
 ```
 
 Wynik zawiera stosy wątków Javy (`- Dlugi.main(java.lang.String[]) @bci=36, line=1`), bez sudo.
@@ -181,7 +181,7 @@ Javy — JSON/Protobuf (skill `buf`).
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `ptrace(PTRACE_ATTACH, ..) failed … Operacja niedozwolona` | `ptrace_scope=1`, jhsdb nie jest rodzicem | `sudo` z pełną ścieżką albo `gcore` + `--core` |
-| `sudo: jhsdb: command not found` | sudo ma własny PATH | `/danaco/programy/kod/java/jdk-21/bin/jhsdb` |
+| `sudo: jhsdb: command not found` | sudo ma własny PATH | `/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/jhsdb` |
 | `Can't attach to the core file` | zła ścieżka core albo `--exe` z innego JDK | ścieżka bezwzględna, ten sam `java` |
 | plik core „36 GB” | plik rzadki, zarezerwowana sterta | `du -h`; usuń po analizie |
 | `ConnectException … 127.0.1.1` przy jstatd | nazwa hosta → 127.0.1.1 | `-J-Djava.rmi.server.hostname=127.0.0.1` |

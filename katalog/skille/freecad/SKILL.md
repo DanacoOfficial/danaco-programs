@@ -16,7 +16,7 @@ metadata:
 ## Do czego służy
 
 Polecenie `freecad` uruchamia FreeCAD 1.1.3 z oknem: parametryczny modeler CAD ze szkicami,
-złożeniami i rysunkami technicznymi. Nakładka `/danaco/programy/bin/freecad` pakuje program jako
+złożeniami i rysunkami technicznymi. Nakładka `/danaco-nexus/danaco-programs/bin/freecad` pakuje program jako
 AppImage z interfejsem Qt i uruchamia także programy dołączone do paczki: `gmsh` (siatki MES),
 `ccx` (solver CalculiX) i `python`. FreeCAD pracuje na dokładnych wymiarach i relacjach
 parametrycznych (szkic i wyciągnięcie, operacje boolowskie, otwory o zadanym promieniu), czyli tak,
@@ -42,7 +42,7 @@ dokument `.FCStd` i skrypty Pythona są wspólne.
 
 ## Instalacja i ścieżki na serwerze
 
-- Polecenie: `freecad` w `/danaco/programy/bin` (PATH na danaco-nexus); działa też `freecadcmd`.
+- Polecenie: `freecad` w `/danaco-nexus/danaco-programs/bin` (PATH na danaco-nexus); działa też `freecadcmd`.
 - Wersja: FreeCAD 1.1.3 (AppImage, Qt).
 - Okno wymaga ekranu `:99` i odczytu pliku `/etc/danaco/ekran/ekran.xauth`. Bez prawdziwego
   pulpitu użyj `xvfb-run -a freecad ...`.

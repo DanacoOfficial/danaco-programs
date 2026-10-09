@@ -43,13 +43,13 @@ samym kształtem sygnału.
 
 ```
 csound --version </dev/null   # Csound 6.18 (double samples) 2026-02-19 – BEZ </dev/null czeka bez końca na stdin (sprawdzone 02.10.2026)
-command -v csound         # /danaco/programy/bin/csound  ->  /usr/bin/csound
+command -v csound         # /danaco-nexus/danaco-programs/bin/csound  ->  /usr/bin/csound
 ```
 
-`/danaco/programy/bin/csound` to **dowiązanie** do systemowego `/usr/bin/csound` (Csound 6.18, wariant
+`/danaco-nexus/danaco-programs/bin/csound` to **dowiązanie** do systemowego `/usr/bin/csound` (Csound 6.18, wariant
 „double samples" — 64-bitowa precyzja próbek, dokładniejsza przy długich łańcuchach przetwarzania). Poza
-drzewem `/danaco/programy`, migracja katalogów go nie dotyczy. Rejestr:
-`/danaco/programy/katalog/rejestr/dzwiek.json`, dział `dzwiek`, próba `csound --version`. Praca headless, wyłącznie CPU.
+drzewem `/danaco-nexus/danaco-programs`, migracja katalogów go nie dotyczy. Rejestr:
+`/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, dział `dzwiek`, próba `csound --version`. Praca headless, wyłącznie CPU.
 
 ## 3. Pliki tymczasowe i cache
 
@@ -59,7 +59,7 @@ drzewem `/danaco/programy`, migracja katalogów go nie dotyczy. Rejestr:
   katalogu roboczym projektu, nie w korzeniu. Bez `-o`/`-W` Csound może próbować odtwarzać na żywo
   (RT audio), co bez karty/serwera dźwięku kończy się błędem — do renderu zawsze `-o plik.wav -W`.
 - `-n` renderuje bez zapisu (sama analiza/test składni) — nie tworzy pliku.
-- Próby i pliki `.csd`/WAV trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby i pliki `.csd`/WAV trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - **Model wykonania:** Csound najpierw kompiluje całą orkiestrę, potem sortuje partyturę po czasie startu
   i wykonuje zdarzenia. `sr` to częstotliwość audio (próbki/s), a `kr = sr/ksmps` to częstotliwość
   sterowania (jak często aktualizują się zmienne `k`). Sygnały audio (`a`) liczą się per próbka, sterujące
@@ -302,7 +302,7 @@ dobry kompromis dla większości syntez.
 
 Pliki prób i skrypty pomiarowe: `references/` (`alias.csd`, `klik.csd`, `akord.csd`, `widmo.py`,
 `klik.py`; skrypty Pythona uruchamiaj środowiskiem z numpy:
-`/danaco/programy/obraz/ocena/srodowisko/bin/python`).
+`/danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python`).
 
 **1. Aliasing – fale o ostrych zboczach generuj oscylatorami ograniczonymi pasmowo.** Piła z tablicy
 (`oscili` + GEN07) ma harmoniczne powyżej Nyquista, które odbijają się w dół jako nieharmoniczne,

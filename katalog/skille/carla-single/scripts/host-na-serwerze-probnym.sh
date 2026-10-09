@@ -18,7 +18,7 @@ format="$1"
 wtyczka="$2"
 sekundy="${3:-8}"
 nazwa="danaco-proba-$$"
-dziennik="${TMPDIR:-/danaco/cache}/jackd-$nazwa.log"
+dziennik="${TMPDIR:-/danaco-nexus/danaco-cache}/jackd-$nazwa.log"
 
 export JACK_NO_AUDIO_RESERVATION=1
 export JACK_DEFAULT_SERVER="$nazwa"

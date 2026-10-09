@@ -83,7 +83,7 @@ z 3340 obiektów wejściowych. W piaskownicy z limitem 1,5 GB wyników na zadani
 
 ## Pułapka 6: katalog roboczy
 
-Zapisuj wyniki w katalogu projektu lub w `$TMPDIR`. Katalog `/danaco/programy` jest tylko do odczytu, a katalog
+Zapisuj wyniki w katalogu projektu lub w `$TMPDIR`. Katalog `/danaco-nexus/danaco-programs` jest tylko do odczytu, a katalog
 domowy jest zamknięty do zapisu.
 
 ## Diagnostyka krok po kroku

@@ -48,7 +48,7 @@ Wybierz `rabbitmq-plugins`, gdy zmienia się zestaw funkcji brokera.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `rabbitmq-plugins`, plik `/danaco/programy/bin/rabbitmq-plugins` |
+| Polecenie | `rabbitmq-plugins`, plik `/danaco-nexus/danaco-programs/bin/rabbitmq-plugins` |
 | Wersja | RabbitMQ 4.3.6 (`rabbitmq-plugins version`) |
 | Dział | devops |
 | Wywołanie | `RABBITMQ_ENABLED_PLUGINS_FILE=$PWD/rabbit/enabled_plugins rabbitmq-plugins --offline enable rabbitmq_management` |
@@ -57,7 +57,7 @@ Wybierz `rabbitmq-plugins`, gdy zmienia się zestaw funkcji brokera.
 | Serwer | tylko danaco-nexus |
 
 Pliki wtyczek i konfiguracji trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty
-do zapisu, a `/danaco/programy` (w tym domyślny plik wtyczek) służy tylko do odczytu.
+do zapisu, a `/danaco-nexus/danaco-programs` (w tym domyślny plik wtyczek) służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -106,7 +106,7 @@ Plik wtyczek i tryb offline: `references/plik-enabled-plugins.md`. Panel: `refer
 
 | Skrypt | Argumenty | Działanie |
 |---|---|---|
-| `scripts/wlacz-wtyczki.sh` | `PLIK WTYCZKA...` | `--offline enable` z plikiem projektu; odmawia pliku w `/danaco/programy`; wypisuje zawartość pliku |
+| `scripts/wlacz-wtyczki.sh` | `PLIK WTYCZKA...` | `--offline enable` z plikiem projektu; odmawia pliku w `/danaco-nexus/danaco-programs`; wypisuje zawartość pliku |
 | `scripts/lista-wlaczonych.sh` | `PLIK` | nazwy wtyczek z pliku, po jednej w wierszu |
 | `scripts/wezel-projektu.sh` | `uruchom KATALOG PORT [NAZWA] [z-panelem]`, `zatrzymaj KATALOG` | izolowany węzeł prób na `127.0.0.1`, port panelu to PORT+2 |
 
@@ -172,8 +172,8 @@ RABBITMQ_ENABLED_PLUGINS_FILE=$PWD/rabbit/enabled_plugins rabbitmq-plugins list 
 ### Przepis 6: skrypt odmawia pliku w katalogu programów
 
 ```bash przepis
-bash $SKILL_DIR/scripts/wlacz-wtyczki.sh /danaco/programy/rabbit/enabled_plugins rabbitmq_management || echo "kod-$?"
-# oczekiwane: plik nie może leżeć w /danaco/programy
+bash $SKILL_DIR/scripts/wlacz-wtyczki.sh /danaco-nexus/danaco-programs/rabbit/enabled_plugins rabbitmq_management || echo "kod-$?"
+# oczekiwane: plik nie może leżeć w /danaco-nexus/danaco-programs
 # oczekiwane: kod-1
 ```
 
@@ -267,7 +267,7 @@ rabbitmq-plugins -n projekt@localhost enable rabbitmq_stomp
 3. Na działającym węźle `list -E` pokazuje `[E*]` przy wtyczce.
 4. `rabbitmq-diagnostics -q listeners` pokazuje nasłuch panelu tylko na `127.0.0.1` i właściwy port.
 5. API HTTP zwraca wersję brokera.
-6. Węzeł prób zatrzymano, porty są wolne, nic nie zapisano w `~` ani w `/danaco/programy`.
+6. Węzeł prób zatrzymano, porty są wolne, nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 12. Scenariusze zleceń
 
@@ -304,7 +304,7 @@ nasłuchu nowych wtyczek, wynik `list -E` albo `lista-wlaczonych.sh`, informacj�
 - Nie włączaj wtyczek protokołów bez zlecenia i bez ustawienia adresu.
 - Nie zmieniaj wtyczek węzłów, których nie uruchomiłeś.
 - Nie podawaj haseł w wierszu poleceń.
-- Nie zapisuj w `~` ani w `/danaco/programy`.
+- Nie zapisuj w `~` ani w `/danaco-nexus/danaco-programs`.
 - Nie zakładaj, że `--offline` zadziała z `list`; użyj skryptu do odczytu pliku.
 - Nie uruchamiaj serwera bez zmiennej pliku wtyczek, jeśli włączałeś wtyczki w pliku projektu.
 - Nie uznawaj wtyczki za aktywną po zmianie offline, dopóki broker nie został zrestartowany.
@@ -419,7 +419,7 @@ zewnętrzne sprawdź osobno.
 | `rabbitmq.conf`, dane i logi węzła | katalog projektu (`KATALOG/baza`) |
 | wyniki i raporty | katalog projektu |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt (także domyślny plik wtyczek) |
+| `/danaco-nexus/danaco-programs` | tylko odczyt (także domyślny plik wtyczek) |
 
 ## 22. Ryzyka
 

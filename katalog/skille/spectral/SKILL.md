@@ -37,9 +37,9 @@ spectral --version
 # 6.16.3
 ```
 
-Polecenie `spectral` jest w `PATH` przez `/danaco/programy/bin/spectral`, pakiet npm
+Polecenie `spectral` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/spectral`, pakiet npm
 `@stoplight/spectral-cli` (licencja Apache-2.0) zainstalowany globalnie w
-`/danaco/programy/kod/node/lib/node_modules/`. Agent Nexusa uruchamia go przez `run_program` w
+`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/`. Agent Nexusa uruchamia go przez `run_program` w
 piaskownicy zadania — plik specyfikacji API klienta leży w katalogu roboczym zadania, `spectral`
 pracuje na nim lokalnie. Sieć przez pośrednika `127.0.0.1:3128` na portach 80/443 ma znaczenie
 wyłącznie, gdy dokument ma `$ref` do PRAWDZIWEGO zewnętrznego URL-a (rzadkie) — typowa praca na

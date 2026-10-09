@@ -63,7 +63,7 @@ gettext.
 
 ## 2. Uruchamianie na serwerze Nexusa i warunki pracy agenta
 
-Oba polecenia są w `PATH` przez `/danaco/programy/bin/`. Agent Nexusa uruchamia je przez
+Oba polecenia są w `PATH` przez `/danaco-nexus/danaco-programs/bin/`. Agent Nexusa uruchamia je przez
 `run_program` w piaskownicy zadania — kod źródłowy i pliki tłumaczeń klienta leżą w katalogu roboczym
 zadania. Oba pracują **w pełni offline**, bez sieci (poza opcjonalnymi podkomendami `i18next-cli
 locize-*`, które łączą się z zewnętrzną usługą Locize — wymagają klucza API, patrz sekcja 3), bez
@@ -377,7 +377,7 @@ klienta korzystającą z tych plików.
 
 ## Polecenie pybabel
 
-`pybabel` (Babel 2.18, `/danaco/programy/dzwiek/glos/srodowisko/bin/pybabel`) obsługuje tłumaczenia gettext w aplikacjach Pythona: wyciąga teksty do `.pot`, zakłada i aktualizuje katalogi `.po`, kompiluje `.mo`. Do tłumaczeń w kodzie JS służy `i18next-cli`, do plików `.po` – `translate-toolkit`.
+`pybabel` (Babel 2.18, `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/pybabel`) obsługuje tłumaczenia gettext w aplikacjach Pythona: wyciąga teksty do `.pot`, zakłada i aktualizuje katalogi `.po`, kompiluje `.mo`. Do tłumaczeń w kodzie JS służy `i18next-cli`, do plików `.po` – `translate-toolkit`.
 
 | Krok | Polecenie |
 |---|---|

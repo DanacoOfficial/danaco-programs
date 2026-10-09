@@ -7,7 +7,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 
 const [tytul = 'Tytuł', nadtytul = '', wyjscie = 'og.png'] = process.argv.slice(2);
-const K = '/danaco/programy/zasoby/kroje/fontshare/satoshi/';
+const K = '/danaco-nexus/danaco-programs/zasoby/kroje/fontshare/satoshi/';
 const fonts = [
   { name: 'Satoshi', data: fs.readFileSync(K + 'Satoshi-Regular.otf'), weight: 400, style: 'normal' },
   { name: 'Satoshi', data: fs.readFileSync(K + 'Satoshi-Bold.otf'), weight: 700, style: 'normal' },

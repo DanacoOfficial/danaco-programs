@@ -60,7 +60,7 @@ Zasada rozstrzygania: gdy masz profil konkretnej maszyny drukarskiej i zależy n
 | Co | Gdzie |
 |---|---|
 | Polecenia | `/usr/bin/collink`, `cctiff`, `xicclu`, `icclu`, `iccgamut`, `colprof` (pakiet systemowy) |
-| Wywołanie przez katalog Danaco | `/danaco/programy/bin/collink` |
+| Wywołanie przez katalog Danaco | `/danaco-nexus/danaco-programs/bin/collink` |
 | Profile ICC | `/usr/share/color/icc/` (sRGB, `PSO_Uncoated_ISO12647_bas.ICC`, `PSO_LWC_Improved_bas.ICC`, `ISOcoated_v2_300_bas.ICC`) |
 | Profil sRGB Argylla | `/usr/share/color/argyll/ref/sRGB.icm` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
@@ -208,7 +208,7 @@ echo "kod=$?"
 # powód: trwa około 91 s na małych profilach i może zbliżyć się do limitów czasu na większych; uruchamiaj tylko świadomie
 S=/usr/share/color/icc/sRGB-v2-magic.icc
 P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G "$S" "$P" link-gamut.icc
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G "$S" "$P" link-gamut.icc
 ```
 
 ### Przepis 13: wiele obrazów jednym linkiem

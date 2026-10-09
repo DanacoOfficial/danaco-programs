@@ -79,7 +79,7 @@ kodem 1. Dla działającego węzła użyj `rabbitmq-plugins list -E`.
 
 | Skrypt | Działanie |
 |---|---|
-| `scripts/wlacz-wtyczki.sh PLIK WTYCZKA...` | `--offline enable` z plikiem projektu; odmawia pliku w `/danaco/programy`; wypisuje zawartość pliku |
+| `scripts/wlacz-wtyczki.sh PLIK WTYCZKA...` | `--offline enable` z plikiem projektu; odmawia pliku w `/danaco-nexus/danaco-programs`; wypisuje zawartość pliku |
 | `scripts/lista-wlaczonych.sh PLIK` | nazwy wtyczek z pliku, po jednej w wierszu |
 | `scripts/wezel-projektu.sh` | izolowany węzeł prób, opcjonalnie z panelem |
 

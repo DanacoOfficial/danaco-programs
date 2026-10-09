@@ -6,7 +6,7 @@ Opisy rozdzielone '|' - porównuj z alternatywami ("two mugs", "a dog"), nie czy
 import sys, torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor
-M = '/danaco/programy/modele/ocena/siglip-so400m-patch14-384'
+M = '/danaco-nexus/danaco-programs/modele/ocena/siglip-so400m-patch14-384'
 torch.set_num_threads(8)
 m = AutoModel.from_pretrained(M, local_files_only=True).eval(); pr = AutoProcessor.from_pretrained(M, local_files_only=True)
 opisy = sys.argv[1].split('|')

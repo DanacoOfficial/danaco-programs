@@ -1,0 +1,47 @@
+#!/usr/sbin/nft -f
+# skill: nft
+# danaco-id: danaco-id-1208
+# program: nft
+# plik: assets/przyklad.nft
+# Wzorcowy zestaw reguł do sprawdzania składni i odczytu w izolowanej przestrzeni nazw (unshare -rn).
+# Nie służy do ładowania na hoście. Adresy z zakresów dokumentacyjnych.
+
+table inet proba_filtr {
+	set zablokowane {
+		type ipv4_addr
+		flags interval
+		elements = { 198.51.100.0/24, 203.0.113.7 }
+	}
+
+	counter odrzucone_ssh {
+	}
+
+	chain wejscie {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept
+		ct state established,related accept
+		ct state invalid drop
+		ip saddr @zablokowane counter drop
+		tcp dport 22 ct state new limit rate 10/minute accept
+		tcp dport 22 counter name "odrzucone_ssh" drop
+		tcp dport { 80, 443 } counter accept
+		udp dport 443 counter accept
+		icmp type echo-request limit rate 5/second accept
+		counter log prefix "[PROBA DROP] " drop
+	}
+
+	chain wyjscie {
+		type filter hook output priority filter; policy accept;
+		meta skuid 1400 ip daddr 127.0.0.0/8 tcp dport 8000-8999 reject with tcp reset
+	}
+}
+
+table ip proba_nat {
+	chain przekierowanie {
+		type nat hook prerouting priority dstnat; policy accept;
+		ip daddr 127.0.0.1 tcp dport 18080 counter dnat to 172.17.0.2:80
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nft` · danaco-id-1208 · plik `assets/przyklad.nft`

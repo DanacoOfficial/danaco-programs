@@ -35,7 +35,7 @@ tę lukę z dwóch stron:
 | cargo-mutants 27.1.0 | `cargo mutants …` | **`cargo-mutants --version` daje `unexpected argument '--version'`, `Usage: cargo <COMMAND>`** — to wtyczka cargo; nakładka ustawia `CARGO_HOME` konta, gdy wspólny jest tylko do odczytu |
 | StrykerJS 10.0.0 | `stryker run` | runner `@stryker-mutator/vitest-runner` i `vitest` 5.0 są w globalnym `node_modules` i projekt bez własnych zależności ich nie potrzebuje (sprawdzone: przebieg bez `node_modules` w projekcie) |
 | fast-check | `import fc from 'fast-check'` | biblioteka, nie polecenie; `npx vitest run` rozwiązuje import z instalacji globalnej (sprawdzone) |
-| Hypothesis 6.168.3 | `/danaco/programy/kod/python/srodowiska/narzedzia/bin/python -m pytest` | pytest 9.1.1, pytest-xdist; baza kontrprzykładów w `HYPOTHESIS_STORAGE_DIRECTORY` (`/danaco/cache/konta/<konto>/xdg/hypothesis`), nie w katalogu projektu |
+| Hypothesis 6.168.3 | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -m pytest` | pytest 9.1.1, pytest-xdist; baza kontrprzykładów w `HYPOTHESIS_STORAGE_DIRECTORY` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg/hypothesis`), nie w katalogu projektu |
 | `/usr/bin/hypothesis` | — | to tylko CLI ghostwritera/codemodów (wymaga `black`), **nie** uruchamia testów |
 
 Testy mutacyjne są ciężkie (cały zestaw testów × liczba mutantów): zawsze `nice -n 19`,
@@ -249,7 +249,7 @@ def test_srednia_miedzy_min_a_max(k):
 ```
 
 ```bash
-P=/danaco/programy/kod/python/srodowiska/narzedzia/bin/python
+P=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python
 nice $P -m pytest -q -p no:cacheprovider test_kwoty.py --hypothesis-show-statistics
 ```
 

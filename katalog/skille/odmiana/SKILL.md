@@ -45,16 +45,16 @@ Wejście: fraza nominalna albo plik fraz. Wyjście: formy tekstowo albo JSON.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/odmiana` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/odmiana` |
 | wersja | 1.0 (warsztat-copy z 1 października 2026) |
-| program | `/danaco/programy/tresci/warsztat-copy/program/` (`odmiana_cli.py`, biblioteka `copylib/`) |
+| program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`odmiana_cli.py`, biblioteka `copylib/`) |
 | środowisko | uv, Python 3.12, morfeusz2 1.99.15, wordfreq 3.1.1 |
 | zależności | Morfeusz 2 (SGJP), wordfreq |
 | test działania | `odmiana "darmowa dostawa" -p dop \| grep -q "darmowej dostawy"` |
 | czas zapytania | około 0,3 s |
 
 Zapis wyników kieruj do katalogu roboczego lub projektu. Program korzysta z danych w
-`/danaco/programy/tresci/warsztat-copy/` (tylko do odczytu).
+`/danaco-nexus/danaco-programs/tresci/warsztat-copy/` (tylko do odczytu).
 
 ## 4. Opcje
 

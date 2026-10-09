@@ -48,7 +48,7 @@ Kiedy NIE — i czym to zrobić:
 | `xfreerdp3` | `/usr/bin/xfreerdp3` | FreeRDP 3.32.0 |
 | `Xvfb`, `xvfb-run` | `/usr/bin` | Xvfb 21.1.22 |
 | `openbox` | `/usr/bin/openbox` | 3.6.1 — lekki menedżer okien dla `wmctrl` |
-| `vncdo` | `/danaco/programy/bin/vncdo` | vncdotool 1.4.2 (środowisko `python-automatyzacja`) |
+| `vncdo` | `/danaco-nexus/danaco-programs/bin/vncdo` | vncdotool 1.4.2 (środowisko `python-automatyzacja`) |
 | pomocnicze | `xdpyinfo`, `xwininfo`, `xprop`, `xev`, `xmessage`, `xrandr`, `xmodmap`, `setxkbmap`, `xauth`, `mcookie`, `import` (ImageMagick), `ffmpeg -f x11grab` | — |
 
 Nie ma: `xclip`, `xsel`, `xwd`, `xinput`, `Xephyr`, serwera VNC innego niż x11vnc ani serwera RDP
@@ -61,19 +61,19 @@ nie należą do grupy `ekran` (`id` → tylko `admin`), więc `DISPLAY=:99 xdoto
 kończy się `Authorization required, but no authorization protocol specified`. Agent zawsze zakłada
 **własny** Xvfb (przepis 1 albo 2).
 
-Wpisy w rejestrze: `/danaco/programy/katalog/rejestr/devops.json` (xdotool, wmctrl, x11vnc,
+Wpisy w rejestrze: `/danaco-nexus/danaco-programs/katalog/rejestr/devops.json` (xdotool, wmctrl, x11vnc,
 websockify, xfreerdp3 — status `dziala`; vncdo ze skillem `automatyzacja-przegladarki-i-pulpitu`).
 Katalog `references/` tego skilla zawiera starsze notatki z 28.09 (diagnostyka, wzorce) z dawną
 numeracją przepisów; obowiązują polecenia z tego pliku.
 
 ## 3. Pliki tymczasowe i cache
 
-- Wszystko, co tworzy sesja ekranu, trzymaj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`
+- Wszystko, co tworzy sesja ekranu, trzymaj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`
   (pliki nieużywane od 2 dni usuwa `systemd-tmpfiles`): ciasteczko X, logi, plik hasła VNC, listę
   PID-ów. Skrypt z przepisu 1 używa katalogu `$TMPDIR/ekran-N` (prawa 700).
 - `xvfb-run -a` sam tworzy `$TMPDIR/xvfb-run.XXXXXX/Xauthority` i sprząta go po zakończeniu.
 - `openbox` zapisuje log w `~/.cache/openbox/openbox.log`; `~/.cache` to dowiązanie do
-  `/danaco/cache/konta/$USER`, więc to działa mimo zamkniętego `~`.
+  `/danaco-nexus/danaco-cache/konta/$USER`, więc to działa mimo zamkniętego `~`.
 - `x11vnc -storepasswd` **zawsze z nazwą pliku** (`x11vnc -storepasswd HASŁO "$D/vnc.pass"`);
   domyślna ścieżka `~/.vnc/passwd` leży w zamkniętym `~`.
 - `xfreerdp3 /cert:tofu` zapamiętuje certyfikat serwera przy pierwszym połączeniu — na tym serwerze
@@ -140,7 +140,7 @@ przed połączeniem), `/args-from:file:PLIK` (wszystkie argumenty z pliku, po je
 ```bash
 # Źródłuj: . ekran.sh [SZERxWYSxGLEBIA] — własny Xvfb z ciasteczkiem MIT-MAGIC-COOKIE w $TMPDIR.
 # Ustawia DISPLAY, XAUTHORITY, EKRAN_PID; sprzątanie: ekran_stop
-: "${TMPDIR:=/danaco/cache/konta/$USER/tmp}"
+: "${TMPDIR:=/danaco-nexus/danaco-cache/konta/$USER/tmp}"
 for n in $(seq 140 199); do
   [ -e "/tmp/.X11-unix/X$n" ] || [ -e "/tmp/.X$n-lock" ] || break
 done
@@ -177,7 +177,7 @@ Dlaczego tak:
 
 ```bash
 xvfb-run -a -s "-screen 0 1024x768x24" bash -c 'echo "$DISPLAY $XAUTHORITY"; xdotool getdisplaygeometry'
-# :102 /danaco/cache/konta/admin/tmp/xvfb-run.qNLiGV/Xauthority
+# :102 /danaco-nexus/danaco-cache/konta/admin/tmp/xvfb-run.qNLiGV/Xauthority
 # 1024 768
 ```
 
@@ -357,7 +357,7 @@ kill $VNC; ekran_stop
 # podglad.sh start [SZERxWYSxGLEBIA] — Xvfb + x11vnc (hasło) + websockify/noVNC, wszystko na 127.0.0.1
 # podglad.sh stop KATALOG           — zatrzymuje procesy zapisane w KATALOG/pids i sprząta
 set -eu
-: "${TMPDIR:=/danaco/cache/konta/$USER/tmp}"
+: "${TMPDIR:=/danaco-nexus/danaco-cache/konta/$USER/tmp}"
 case "${1:-}" in
 start)
   . "$(dirname "$0")/ekran.sh" "${2:-1280x800x24}" >/dev/null
@@ -389,11 +389,11 @@ esac
 
 ```bash
 ./podglad.sh start                     # katalog, ekran, VNC 127.0.0.1::15900 hasło ..., adres noVNC
-. /danaco/cache/konta/admin/tmp/ekran-140/env.sh      # w kolejnych poleceniach (także w nowej powłoce)
+. /danaco-nexus/danaco-cache/konta/admin/tmp/ekran-140/env.sh      # w kolejnych poleceniach (także w nowej powłoce)
 xmessage "Sesja trwa" &                # dowolny program na tym ekranie
 shot-scraper shot "http://127.0.0.1:16080/vnc.html?autoconnect=1&password=HASŁO&resize=scale" \
   --wait 5000 --width 1280 --height 800 -o novnc.png     # 7,2 s; widać okno z ekranu Xvfb
-./podglad.sh stop /danaco/cache/konta/admin/tmp/ekran-140   # procesy zabite, porty wolne
+./podglad.sh stop /danaco-nexus/danaco-cache/konta/admin/tmp/ekran-140   # procesy zabite, porty wolne
 ```
 
 Procesy uruchomione w tle przetrwały koniec polecenia i były używane z następnych wywołań. Pamięć po
@@ -524,7 +524,7 @@ Większy ekran to więcej pamięci Xvfb i większe zrzuty — dobierz rozdzielcz
 
 ## 9. Checklista
 
-1. `export TMPDIR=/danaco/cache/konta/$USER/tmp`; własny ekran z ciasteczkiem (`ekran.sh` albo
+1. `export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`; własny ekran z ciasteczkiem (`ekran.sh` albo
    `xvfb-run -a`), nigdy `:99` ani stały numer.
 2. Rozdzielczość ustalona przy starcie; przy wielu krokach `-noreset`.
 3. Aplikacja wystartowała: `xdotool search --sync --name ...` zwraca ID.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # joern-parse: budowa grafu CPG z kodu zrodlowego.
-export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"
+export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
-J=/danaco/programy/bezpieczenstwo/joern/program/joern-cli
+J=/danaco-nexus/danaco-programs/bezpieczenstwo/joern/program/joern-cli
 exec "$J/joern-parse" "$@"

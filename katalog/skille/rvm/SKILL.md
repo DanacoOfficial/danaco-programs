@@ -1,7 +1,7 @@
 ---
 name: rvm
 description: "RobustVideoMatting (RVM) — usuwa tło z filmu z osobą bez green screenu na CPU, generując maskę alfa, sam pierwszy plan i gotową kompozycję na nowym tle, klatka po klatce ze spójnością czasową. Nazwa NIE ma nic wspólnego z Ruby Version Manager (RVM z ekosystemu Ruby) — to sieć neuronowa do segmentacji wideo. Sięgaj po ten skill, gdy trzeba wyciąć osobę z materiału wideo bez studyjnego tła (nagranie z domu/biura), zrobić przezroczyste tło do kompozycji w edytorze, albo podmienić tło filmu na inne bez sprzętu do green screenu."
-license: RobustVideoMatting (kod i wagi modelu) — GPL-3.0; sprawdź warunki przy użyciu komercyjnym (sekcja 9).
+license: RobustVideoMatting (kod i wagi modelu) — GPL-3.0 (sekcja 9).
 ---
 
 # rvm (RobustVideoMatting) — maska alfa i usuwanie tła z wideo
@@ -30,12 +30,12 @@ alfa = 1 bez dziur, tło ma alfa = 0 bez „duchów”, a krawędź nie skacze m
 ## 2. Uruchamianie na serwerze
 
 ```bash
-PY=/danaco/programy/wideo/python-wideo/srodowisko/bin/python
-RVM=/danaco/programy/wideo/rvm/program
-CKPT=/danaco/programy/modele/wideo/rvm/rvm_mobilenetv3.pth
+PY=/danaco-nexus/danaco-programs/wideo/python-wideo/srodowisko/bin/python
+RVM=/danaco-nexus/danaco-programs/wideo/rvm/program
+CKPT=/danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth
 $PY $RVM/inference.py --help
 ```
-Brak polecenia w `/danaco/programy/bin` — w rejestrze pozycja `rvm (inference.py)`. Uruchamiasz
+Brak polecenia w `/danaco-nexus/danaco-programs/bin` — w rejestrze pozycja `rvm (inference.py)`. Uruchamiasz
 oryginalny skrypt interpreterem środowiska `python-wideo` (to samo co MoviePy/PySceneDetect).
 Jedyny checkpoint na dysku: `rvm_mobilenetv3.pth` (wariant `mobilenetv3`). Wariantu `resnet50`
 nie ma — `--variant resnet50` z tym plikiem kończy się serią `size mismatch for decoder…`.
@@ -129,7 +129,7 @@ for ds in 0.25 0.4 0.6; do
     --downsample-ratio $ds --output-type png_sequence --output-alpha a_$ds \
     --seq-chunk 4 --disable-progress
 done
-$PY /danaco/programy/katalog/skille/rvm/references/metryki_alfy.py a_0.4 a_0.25 a_0.6
+$PY /danaco-nexus/danaco-programs/katalog/skille/rvm/references/metryki_alfy.py a_0.4 a_0.25 a_0.6
 ```
 Wybór: najniższy ds, którego IoU wobec sąsiedniego wyższego ≥ 0,98 i którego podgląd (przepis 5)
 nie pokazuje dziur. Jeśli wyższy ds daje WIĘKSZE pasmo półprzezroczyste i wyższe migotanie —
@@ -264,4 +264,4 @@ granicach i przetwórz każde ujęcie osobno — to poprawia pierwsze klatki po 
 Kod i wagi: **GPL-3.0** (plik `LICENSE` w katalogu programu). Przetwarzanie materiału klienta bez
 dystrybucji samego kodu nie rodzi dodatkowych obowiązków; dystrybucja zmodyfikowanego RVM wymaga
 udostępnienia źródeł na tej samej licencji. Odczyt historii repozytorium (`git log`) w
-`/danaco/programy/wideo/rvm/program` kończy się `dubious ownership` — `LICENSE` czytaj zwykłym `head`.
+`/danaco-nexus/danaco-programs/wideo/rvm/program` kończy się `dubious ownership` — `LICENSE` czytaj zwykłym `head`.

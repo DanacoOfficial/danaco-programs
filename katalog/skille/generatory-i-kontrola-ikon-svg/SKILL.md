@@ -57,8 +57,8 @@ capacitor-assets --version  # 3.0.5
 oslllo-svg-fixer --help     # (brak własnej flagi --version w tej wersji CLI; --help potwierdza obecność)
 ```
 
-Wszystkie pięć poleceń w `PATH` przez `/danaco/programy/bin/<nazwa>` (nakładki uruchamiające interpreter
-`node` z `/danaco/programy/kod/node/bin/node`, a sam pakiet/skrypt leży w projekcie, do którego należy:
+Wszystkie pięć poleceń w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>` (nakładki uruchamiające interpreter
+`node` z `/danaco-nexus/danaco-programs/kod/node/bin/node`, a sam pakiet/skrypt leży w projekcie, do którego należy:
 `svglint` w `web/kontrola-stron/program/node_modules/.bin/`, `capacitor-assets`/`oslllo-svg-fixer`/
 `fantasticon` w `grafika/ikony-eksport/program/node_modules/.bin/`, `favicons` we własnym skrypcie
 `grafika/favicons/program/favicons-cli.mjs`).

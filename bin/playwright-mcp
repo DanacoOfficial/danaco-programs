@@ -1,10 +1,10 @@
 #!/bin/sh
 # Uruchamiacz serwera MCP wbudowanego w Playwright (playwright mcp), transport stdio.
-# Chromium z /danaco/programy/web/playwright (domyslny kanal "chrome" szuka /opt/google/chrome),
+# Chromium z /danaco-nexus/danaco-programs/web/playwright (domyslny kanal "chrome" szuka /opt/google/chrome),
 # tryb bez okna, profil ulotny (--isolated), pliki wynikowe w $TMPDIR/playwright-mcp.
 # Chromium zaklada gniazdo w TMPDIR i przy sciezce dluzszej niz ok. 100 znakow konczy sie
 # bledem "Socket path too long", dlatego przy dlugim TMPDIR przegladarka dostaje krotki katalog.
-PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/danaco/programy/web/playwright}"
+PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/danaco-nexus/danaco-programs/web/playwright}"
 export PLAYWRIGHT_BROWSERS_PATH
 TYMCZ="${TMPDIR:-/tmp}"
 WYNIKI="$TYMCZ/playwright-mcp"
@@ -22,4 +22,4 @@ for a in "$@"; do
 	esac
 done
 # shellcheck disable=SC2086
-exec /danaco/programy/kod/node/bin/playwright mcp --headless --isolated --output-dir "$WYNIKI" $PRZEGLADARKA "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/playwright mcp --headless --isolated --output-dir "$WYNIKI" $PRZEGLADARKA "$@"

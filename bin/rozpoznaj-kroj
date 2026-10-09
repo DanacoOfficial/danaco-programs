@@ -1,4 +1,4 @@
 #!/bin/sh
 # rozpoznaj-kroj: zgaduje kroj z obrazu napisu (font-identifier, tylko 49 krojow) - punkt wyjscia, nie pewna identyfikacja.
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-exec /danaco/programy/grafika/rozpoznaj-kroj/srodowisko/bin/python /danaco/programy/grafika/rozpoznaj-kroj/program/rozpoznaj-kroj.py "$@"
+exec /danaco-nexus/danaco-programs/grafika/rozpoznaj-kroj/srodowisko/bin/python /danaco-nexus/danaco-programs/grafika/rozpoznaj-kroj/program/rozpoznaj-kroj.py "$@"

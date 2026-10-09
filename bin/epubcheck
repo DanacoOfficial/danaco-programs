@@ -1,3 +1,3 @@
 #!/bin/sh
 # Nakladka: epubcheck
-exec /danaco/programy/kod/java/jdk-21/bin/java -jar /danaco/programy/dokumenty/epubcheck/program/epubcheck-5.4.0/epubcheck.jar "$@"
+exec /danaco-nexus/danaco-programs/kod/java/jdk-21/bin/java -jar /danaco-nexus/danaco-programs/dokumenty/epubcheck/program/epubcheck-5.4.0/epubcheck.jar "$@"

@@ -36,10 +36,10 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| Polecenie | `/danaco/programy/bin/jest` → `/danaco/programy/kod/node/lib/node_modules/jest/bin/jest.js` |
-| Node | `/danaco/programy/kod/node/bin/node` (v26) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/jest` → `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/jest/bin/jest.js` |
+| Node | `/danaco-nexus/danaco-programs/kod/node/bin/node` (v26) |
 | Babel w instalacji Jesta | `…/jest/node_modules/@babel/*` — tylko składnia i transformacje wewnętrzne, **bez** `preset-typescript` |
-| `preset-typescript` (pożyczany) | `/danaco/programy/kod/node/lib/node_modules/jscodeshift/node_modules/@babel/preset-typescript` |
+| `preset-typescript` (pożyczany) | `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/jscodeshift/node_modules/@babel/preset-typescript` |
 
 Projektowe zależności testów (`ts-jest`, `jest-environment-jsdom`, `@testing-library/*`) instaluj w
 projekcie przez `pnpm add -D` (wspólny magazyn pnpm) — globalny Jest ich użyje, jeśli są w
@@ -184,7 +184,7 @@ Bez instalacji (sprawdzone) — presety pożyczone z globalnej instalacji `jscod
 
 ```js
 // babel.config.cjs
-const P = '/danaco/programy/kod/node/lib/node_modules/jscodeshift/node_modules/@babel';
+const P = '/danaco-nexus/danaco-programs/kod/node/lib/node_modules/jscodeshift/node_modules/@babel';
 module.exports = { presets: [`${P}/preset-typescript`], plugins: [`${P}/plugin-transform-modules-commonjs`] };
 ```
 
@@ -290,7 +290,7 @@ Testy własnościowe (fast-check — sprawdza regułę na setkach losowych danyc
 kontrprzykład):
 
 ```js
-const fc = require('/danaco/programy/kod/node/lib/node_modules/fast-check/lib/cjs/fast-check.js');
+const fc = require('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/fast-check/lib/cjs/fast-check.js');
 test('brutto nie mniejsze niż netto', () => {
   fc.assert(fc.property(fc.integer({ min: 0, max: 10000000 }), grosze => brutto(grosze / 100) >= grosze / 100));
 });

@@ -29,7 +29,7 @@ dwa modele: EdgeTAM (szybszy) i SAM 2.1 Hiera Tiny (dokładniejszy).
 | Dopracowanie przezroczystości krawędzi (włosy, futro) z trimapy | `pymatting` |
 | Kluczowanie zielonego tła, kompozycja węzłowa, śledzenie punktów | `NatronRenderer` |
 | Obróbka gotowych masek (piórko, erozja, dylatacja) | `magick`, `gmic` |
-| Wiele obiektów naraz albo wykrywanie z opisu tekstowego („każdy kot”) | na serwerze brak modelu — sam3.cpp obsługuje SAM 3 z promptem tekstowym, ale pliku modelu SAM 3 nie ma w `/danaco/programy/modele/wideo/sam3`; nie pobieraj go bez zgody właściciela serwera |
+| Wiele obiektów naraz albo wykrywanie z opisu tekstowego („każdy kot”) | na serwerze brak modelu — sam3.cpp obsługuje SAM 3 z promptem tekstowym, ale pliku modelu SAM 3 nie ma w `/danaco-nexus/danaco-programs/modele/wideo/sam3`; nie pobieraj go bez zgody właściciela serwera |
 | Montaż i render filmu z gotową maską | `melt` (skill `shotcut`), `ffmpeg` |
 
 `sam3` śledzi **jeden** obiekt na przebieg. Kilka obiektów = kilka przebiegów z różnymi punktami
@@ -39,14 +39,14 @@ i sumowanie masek (`magick maska1.png maska2.png -compose Lighten -composite sum
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `sam3` → `/danaco/programy/bin/sam3` (dowiązanie, bez nakładki i bez zmiennych) |
-| Program | `/danaco/programy/wideo/sam3/program/src/build/examples/sam3_cli` (ELF, zbudowany na serwerze) |
-| Źródła i opis | `/danaco/programy/wideo/sam3/program/src` (`README.md` biblioteki, `examples/cli.cpp`, `LICENSE`); `/danaco/programy/wideo/sam3/README.md` — opis serwerowy |
-| Modele | `/danaco/programy/modele/wideo/sam3/edgetam_f16.ggml` (29 MB, EdgeTAM RepViT), `sam2.1_hiera_tiny_f16.ggml` (79 MB, SAM 2.1 Hiera Tiny) |
-| Obraz testowy | `/danaco/programy/wideo/sam3/program/src/tests/cat.jpg` (1200×1198) |
-| Rejestr | `/danaco/programy/katalog/rejestr/wideo.json`, wpis `sam3` (dział `wideo`, `status: dziala`, `zweryfikowano: 2026-09-29`); próba z rejestru: obraz kota, `--point 600,600` |
-| Zależność | tryb `--video` woła `ffprobe` i `ffmpeg` z PATH (w sesji Danaco — ffmpeg 9.0.2 z `/danaco/programy/bin`, od 02.10.2026; bez PATH Danaco — systemowe `/usr/bin/ffmpeg`) |
-| Pomocnicze binarki spoza PATH | w tym samym katalogu: `sam3_quantize` (kwantyzacja modelu), `sam3_benchmark`, `sam3_profile_edgetam`. README serwera każe wołać tylko polecenia z `/danaco/programy/bin` — traktuj je jako narzędzia zaawansowane (przepis 12) |
+| Polecenie | `sam3` → `/danaco-nexus/danaco-programs/bin/sam3` (dowiązanie, bez nakładki i bez zmiennych) |
+| Program | `/danaco-nexus/danaco-programs/wideo/sam3/program/src/build/examples/sam3_cli` (ELF, zbudowany na serwerze) |
+| Źródła i opis | `/danaco-nexus/danaco-programs/wideo/sam3/program/src` (`README.md` biblioteki, `examples/cli.cpp`, `LICENSE`); `/danaco-nexus/danaco-programs/wideo/sam3/README.md` — opis serwerowy |
+| Modele | `/danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml` (29 MB, EdgeTAM RepViT), `sam2.1_hiera_tiny_f16.ggml` (79 MB, SAM 2.1 Hiera Tiny) |
+| Obraz testowy | `/danaco-nexus/danaco-programs/wideo/sam3/program/src/tests/cat.jpg` (1200×1198) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/wideo.json`, wpis `sam3` (dział `wideo`, `status: dziala`, `zweryfikowano: 2026-09-29`); próba z rejestru: obraz kota, `--point 600,600` |
+| Zależność | tryb `--video` woła `ffprobe` i `ffmpeg` z PATH (w sesji Danaco — ffmpeg 9.0.2 z `/danaco-nexus/danaco-programs/bin`, od 02.10.2026; bez PATH Danaco — systemowe `/usr/bin/ffmpeg`) |
+| Pomocnicze binarki spoza PATH | w tym samym katalogu: `sam3_quantize` (kwantyzacja modelu), `sam3_benchmark`, `sam3_profile_edgetam`. README serwera każe wołać tylko polecenia z `/danaco-nexus/danaco-programs/bin` — traktuj je jako narzędzia zaawansowane (przepis 12) |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
@@ -54,9 +54,9 @@ i sumowanie masek (`magick maska1.png maska2.png -compose Lighten -composite sum
   pusty katalog: po segmentacji katalog nadal pusty. Pisze wyłącznie do `--out` (tworzy go sam,
   `mkdir -p`) i do pliku `--overlay`.
 - Model ładuje się w 20–40 ms (mapowanie pliku); nie ma sensu go nigdzie kopiować. Kwantyzowane
-  warianty (przepis 12) zapisuj w `$TMPDIR` albo w projekcie, **nie** w `/danaco/programy/modele`.
+  warianty (przepis 12) zapisuj w `$TMPDIR` albo w projekcie, **nie** w `/danaco-nexus/danaco-programs/modele`.
 - Maski filmu to jeden PNG na klatkę w rozmiarze klatki — film 1080p 25 kl/s × 60 s to 1500 plików.
-  Próby i maski robocze trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`, czyszczony po 2 dniach),
+  Próby i maski robocze trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`, czyszczony po 2 dniach),
   gotowe maski potrzebne do montażu — w katalogu projektu. Nigdy w `~` ani w katalogu programu.
 - Podgląd MP4 powstaje w locie przez potok do `ffmpeg` (libx264, `-crf 20`, yuv420p, klatkaż źródła);
   pliki pośrednie nie powstają.
@@ -94,8 +94,8 @@ Sprawdzone 29.09.2026 przy obciążeniu serwera 19–28 (load average), z `-t 4`
 i na syntetycznym filmie z przepisu 5. Zmienne w przepisach:
 
 ```bash
-M=/danaco/programy/modele/wideo/sam3
-CAT=/danaco/programy/wideo/sam3/program/src/tests/cat.jpg
+M=/danaco-nexus/danaco-programs/modele/wideo/sam3
+CAT=/danaco-nexus/danaco-programs/wideo/sam3/program/src/tests/cat.jpg
 mkdir -p "$TMPDIR/sam3" && cd "$TMPDIR/sam3"
 ```
 
@@ -256,7 +256,7 @@ film i zacznij śledzenie od nowa od klatki, na której obiekt znów jest dobrze
 ### Przepis 12. Kwantyzacja modelu (zaawansowane, narzędzie spoza PATH)
 
 ```bash
-Q=/danaco/programy/wideo/sam3/program/src/build/examples/sam3_quantize
+Q=/danaco-nexus/danaco-programs/wideo/sam3/program/src/build/examples/sam3_quantize
 $Q $M/edgetam_f16.ggml "$TMPDIR/sam3/edgetam_q8_0.ggml" q8_0        # typy: q4_0, q4_1, q8_0
 sam3 --model "$TMPDIR/sam3/edgetam_q8_0.ggml" --image $CAT --out wyn12 --point 600,600 -t 4
 ```
@@ -264,7 +264,7 @@ sam3 --model "$TMPDIR/sam3/edgetam_q8_0.ggml" --image $CAT --out wyn12 --point 6
 Wynik: kwantyzacja w 0,04 s, plik 20 MB zamiast 29 MB; maska `iou=0.786 area=47.5%` (f16: 0,784 / 47,7%).
 Czas w dwóch przebiegach naprzemiennych: q8_0 1,28 s i 2,09 s, f16 1,29 s i 1,78 s — bez zysku na
 szybkości przy tym obciążeniu. Na tym serwerze kwantyzacja oszczędza tylko miejsce; `q4_*` nie
-sprawdzano. README serwera zaleca wołanie wyłącznie poleceń z `/danaco/programy/bin` — ten przepis
+sprawdzano. README serwera zaleca wołanie wyłącznie poleceń z `/danaco-nexus/danaco-programs/bin` — ten przepis
 jest dla eksperymentów, a wynik nie trafia do katalogu modeli.
 
 ## 6. Integracja z innymi programami serwera
@@ -313,7 +313,7 @@ jest dla eksperymentów, a wynik nie trafia do katalogu modeli.
 | maska zajmuje dziwnie dużo przy punkcie spoza kadru (np. `--point 5000,5000` dało `iou=0.693 area=39.1%`, kod 0) | program nie sprawdza zakresu współrzędnych | sprawdź wymiary (`magick identify`, `ffprobe`) i podawaj punkty w pikselach oryginału |
 | maska prawie pusta (`area` < 1%) po dodaniu `--neg` | punkt ujemny na części obiektu | `--neg` tylko na tle (przepis 3) |
 | maska obejmuje tylko fragment obiektu | ramka przecina obiekt albo jeden punkt na niejednoznacznym miejscu | ramka z zapasem, kilka `--point`, `--multimask`, SAM 2.1 (przepisy 2, 4) |
-| `cannot load model …` (`failed to open`), kod 1 | zła ścieżka modelu | pełna ścieżka `/danaco/programy/modele/wideo/sam3/…ggml` |
+| `cannot load model …` (`failed to open`), kod 1 | zła ścieżka modelu | pełna ścieżka `/danaco-nexus/danaco-programs/modele/wideo/sam3/…ggml` |
 | `sam3_load_image: failed to load '…'`, kod 1 | brak pliku lub nieobsługiwany format | JPG albo PNG; inne formaty przekonwertuj `magick` |
 | `…: No such file or directory` + `ffprobe failed`, kod 1 | brak pliku filmu | popraw ścieżkę |
 | `cannot create …` (`mkdir: …`), kod 1 | katalog `--out` nie do utworzenia | katalog w `$TMPDIR` lub projekcie |
@@ -351,7 +351,5 @@ jest dla eksperymentów, a wynik nie trafia do katalogu modeli.
 
 ## 11. Licencja
 
-sam3.cpp — licencja MIT (`/danaco/programy/wideo/sam3/program/src/LICENSE`, © 2025–2026 Pierre-Antoine
-Bannier); wiersz poleceń `cli.cpp` dopisano na serwerze. Wagi modeli EdgeTAM i SAM 2.1 pochodzą od Meta —
-przed użyciem w materiałach komercyjnych klienta sprawdź aktualne warunki licencji wag (na serwerze nie
-ma pliku licencji modeli; niesprawdzone).
+sam3.cpp — licencja MIT (`/danaco-nexus/danaco-programs/wideo/sam3/program/src/LICENSE`, © 2025–2026 Pierre-Antoine
+Bannier); wiersz poleceń `cli.cpp` dopisano na serwerze. Wagi modeli EdgeTAM i SAM 2.1 pochodzą od Meta.

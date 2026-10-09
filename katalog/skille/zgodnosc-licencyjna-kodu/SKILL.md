@@ -79,8 +79,8 @@ Kluczowe zasady czytania wyrażeń SPDX:
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `reuse` | `/danaco/programy/bin/reuse` | 6.2.0 (specyfikacja REUSE 3.3) |
-| `scancode` | `/danaco/programy/bin/scancode` | ScanCode 32.5.0 (format wyjścia 4.1.0) |
+| `reuse` | `/danaco-nexus/danaco-programs/bin/reuse` | 6.2.0 (specyfikacja REUSE 3.3) |
+| `scancode` | `/danaco-nexus/danaco-programs/bin/scancode` | ScanCode 32.5.0 (format wyjścia 4.1.0) |
 
 Oba działają w pełni lokalnie na plikach, bez okna, na CPU. `reuse download` (przepis 5) potrzebuje
 sieci — pobiera oficjalny tekst licencji z listy SPDX przez port 443 (przez pośrednika, jak każdy
@@ -401,7 +401,7 @@ to dokumenty projektu, nie licencja kodu.
   pliku → `reuse lint` w pre-commit/CI → `reuse spdx`/`scancode --json` przy tagu wydania jako
   załącznik do dostawy.
 - **`lefthook` (hooki gita) → `reuse lint`**: wepnij `reuse lint` jako krok `pre-commit`/`pre-push` w
-  `lefthook.yml` (wzorcowa konfiguracja w `/danaco/programy/zasoby/wzorce/lefthook.yml`) — tanie (poniżej
+  `lefthook.yml` (wzorcowa konfiguracja w `/danaco-nexus/danaco-programs/zasoby/wzorce/lefthook.yml`) — tanie (poniżej
   sekundy dla typowego repozytorium) i zapobiega narastaniu zaległości licencyjnej plik po pliku,
   zamiast odkrywać setki brakujących nagłówków tuż przed wydaniem.
 - **`git-cliff`/repozytorium**: `reuse spdx`/`scancode` dobrze komponują się z dziennikiem zmian z

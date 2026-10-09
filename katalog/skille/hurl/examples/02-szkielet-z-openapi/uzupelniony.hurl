@@ -1,4 +1,4 @@
-# Szkielet wygenerowany z /danaco/programy/katalog/skille/hurl/examples/02-szkielet-z-openapi/openapi.yaml (API klientów Danaco 1.0.0). Uzupełnij reguły biznesowe i przypadki błędów.
+# Szkielet wygenerowany z /danaco-nexus/danaco-programs/katalog/skille/hurl/examples/02-szkielet-z-openapi/openapi.yaml (API klientów Danaco 1.0.0). Uzupełnij reguły biznesowe i przypadki błędów.
 # Zmienne: baza, token (+ parametry ścieżki). Uruchom: hurl --test --variables-file env plik.hurl
 
 # Dodane ręcznie: logowanie (token), przechwycenie id, przypadki błędów z TODO.

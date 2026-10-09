@@ -18,7 +18,7 @@ metadata:
 `skill-creator` to metoda budowy skilli Claude opracowana przez Anthropic (licencja Apache-2.0) razem ze
 skryptami pomocniczymi. Na serwerze polecenie `skill-creator` jest nakładką, która wskazuje katalog programu
 i uruchamia walidację frontmattera. Rdzeniem programu jest plik `SKILL.md` z opisem metody; leży w katalogu
-`/danaco/programy/agenci/skill-creator/app/`.
+`/danaco-nexus/danaco-programs/agenci/skill-creator/app/`.
 
 Użyj `skill-creator`, gdy:
 
@@ -43,14 +43,14 @@ zawsze uruchom też tamten test.
 
 ```bash
 skill-creator sciezka                                   # wypisuje katalog programu
-skill-creator waliduj /danaco/programy/katalog/skille/jq   # walidacja frontmattera paczki
+skill-creator waliduj /danaco-nexus/danaco-programs/katalog/skille/jq   # walidacja frontmattera paczki
 ```
 
 - `skill-creator sciezka` wypisuje katalog programu; służy też jako test działania.
 - `skill-creator waliduj <katalog-skilla>` sprawdza frontmatter skilla.
 - Pakowanie paczki do pliku `.skill` robi skrypt programu: `python -m scripts.package_skill <katalog-skilla>`,
-  uruchamiany z katalogu programu (`/danaco/programy/agenci/skill-creator/app`).
-- Zapisu w katalogu programu nie robisz: `/danaco/programy` jest tylko do odczytu. Katalog roboczy i
+  uruchamiany z katalogu programu (`/danaco-nexus/danaco-programs/agenci/skill-creator/app`).
+- Zapisu w katalogu programu nie robisz: `/danaco-nexus/danaco-programs` jest tylko do odczytu. Katalog roboczy i
   wyniki pakowania kieruj do `$TMPDIR` albo do katalogu projektu.
 
 ## 3. Reguły frontmattera
@@ -440,15 +440,15 @@ python3 -I -c 't=open("opis.txt",encoding="utf-8").read().strip(); assert len(t)
 **Przepis 7. Pakowanie paczki do pliku .skill**
 
 ```bash przepis-bez-uruchomienia
-# powód: skrypt pakujący leży w katalogu programu w /danaco/programy (tylko do odczytu); wynik trzeba skierować poza katalog programu
-cd /danaco/programy/agenci/skill-creator/app && python -m scripts.package_skill /danaco/programy/katalog/skille/jq
+# powód: skrypt pakujący leży w katalogu programu w /danaco-nexus/danaco-programs (tylko do odczytu); wynik trzeba skierować poza katalog programu
+cd /danaco-nexus/danaco-programs/agenci/skill-creator/app && python -m scripts.package_skill /danaco-nexus/danaco-programs/katalog/skille/jq
 ```
 
 **Przepis 8. Przeglądarka wyników testów**
 
 ```bash przepis-bez-uruchomienia
 # powód: uruchamia serwer HTTP i wymaga wyników przebiegów oraz przeglądarki albo opcji --static
-python /danaco/programy/agenci/skill-creator/app/eval-viewer/generate_review.py moj-skill-workspace/iteration-1 --skill-name moj-skill --static przeglad.html
+python /danaco-nexus/danaco-programs/agenci/skill-creator/app/eval-viewer/generate_review.py moj-skill-workspace/iteration-1 --skill-name moj-skill --static przeglad.html
 ```
 
 **Przepis 9. Pętla optymalizacji opisu**

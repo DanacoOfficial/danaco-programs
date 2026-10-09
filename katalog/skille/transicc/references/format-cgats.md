@@ -49,7 +49,7 @@ Separator kolumn: tabulator. `SAMPLE_ID` z pliku wejściowego jest zachowywany w
 
 ## Katalog profili ICC dostępnych na serwerze (przykłady, nie wyczerpująca lista)
 
-Profile dołączone do Krity (`/danaco/programy/grafika/krita/program/app/usr/share/color/icc/krita/`) — wolne do użytku ogólnego, ale **nie są profilami konkretnej drukarni**:
+Profile dołączone do Krity (`/danaco-nexus/danaco-programs/grafika/krita/program/app/usr/share/color/icc/krita/`) — wolne do użytku ogólnego, ale **nie są profilami konkretnej drukarni**:
 
 | Plik | Przestrzeń | Zastosowanie testowe |
 |---|---|---|

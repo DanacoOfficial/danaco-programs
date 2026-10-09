@@ -22,7 +22,7 @@ kolorów, nie edytuje tekstu strony.
 
 ## 2. Uruchamianie
 
-- `pdfcpu` 0.15.0 (`pdfcpu version`), `/danaco/programy/bin/pdfcpu`.
+- `pdfcpu` 0.15.0 (`pdfcpu version`), `/danaco-nexus/danaco-programs/bin/pdfcpu`.
 - Konfiguracja i fonty użytkownika: `~/.config/pdfcpu/` (`config.yml`, `fonts/`). Na kontach admin i
   agent jest zainstalowany font **Roboto-Regular** (pełne polskie znaki) – sprawdzone 01.10.2026.
   `-c disable` wyłącza konfigurację (wtedy także fonty użytkownika).
@@ -165,4 +165,4 @@ Pełna tabela podkomend i składnia opisów: `references/opisy-i-polecenia.md`.
 
 ## 9. Licencja
 
-pdfcpu – Apache-2.0 (`/danaco/programy/dokumenty/pdfcpu/program/LICENSE.txt`).
+pdfcpu – Apache-2.0 (`/danaco-nexus/danaco-programs/dokumenty/pdfcpu/program/LICENSE.txt`).

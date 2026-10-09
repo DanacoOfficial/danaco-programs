@@ -1,4 +1,4 @@
 #!/bin/sh
 # Mapa glebi (Depth Anything V2 Small) - srodowisko wiedza, wagi z dysku.
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TRANSFORMERS_VERBOSITY=error HF_HUB_DISABLE_PROGRESS_BARS=1
-exec /danaco/programy/kod/python/srodowiska/wiedza/bin/python /danaco/programy/obraz/depth-anything/program/glebia.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python /danaco-nexus/danaco-programs/obraz/depth-anything/program/glebia.py "$@"

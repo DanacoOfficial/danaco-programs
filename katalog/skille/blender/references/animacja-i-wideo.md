@@ -16,7 +16,7 @@ akcji w wersji 5.x, która łamie kod z samouczków do 4.x.
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga modelu glb i HDRI z katalogu zasobów serwera oraz programów ffmpeg i magick
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 ROZ=960x960 PROBKI=24 bash $SKILL_DIR/scripts/turntable.sh $M wynik/tt 72 -- --wysokosc 0.26
 ```
 
@@ -90,7 +90,7 @@ kosztu próbkowania i podaje szacunek z zapasem 25%. Długie serie uruchamiaj w 
 
 ```bash
 S="$SKILL_DIR/scripts"
-M=/danaco/programy/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
+M=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/WaterBottle/glTF-Binary/WaterBottle.glb
 bash $S/budzet-renderu.sh $S/studio-produkt.py 1600x1600 128 -- --model $M --wysokosc 0.26
 ```
 

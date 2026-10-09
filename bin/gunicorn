@@ -1,3 +1,3 @@
 #!/bin/sh
 # Gunicorn: serwer WSGI (srodowisko python-web).
-exec /danaco/programy/web/python-web/srodowisko/bin/gunicorn "$@"
+exec /danaco-nexus/danaco-programs/web/python-web/srodowisko/bin/gunicorn "$@"

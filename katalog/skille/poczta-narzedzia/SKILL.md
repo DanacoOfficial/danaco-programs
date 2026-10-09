@@ -77,7 +77,7 @@ sprawdzaj w `/raw`.
 
 ### Skrypt `references/sprawdz_mail.py`
 ```bash
-P=/danaco/programy/katalog/skille/poczta-narzedzia/references/sprawdz_mail.py
+P=/danaco-nexus/danaco-programs/katalog/skille/poczta-narzedzia/references/sprawdz_mail.py
 python3 $P http://127.0.0.1:PORT_WWW 'subject:"Potwierdzenie"'             # transakcyjny
 python3 $P http://127.0.0.1:PORT_WWW 'subject:"Newsletter"' --marketing    # + List-Unsubscribe
 python3 $P http://127.0.0.1:PORT_WWW --bez-linkow                          # najnowsza, bez sprawdzania linków

@@ -92,11 +92,11 @@ opengrok-indexer -V 2>&1 | tail -1   # OpenGrok v1.14.19
 ```
 
 - `global`/`gtags`/`htags` — pakiet systemowy `/usr/bin/{global,gtags,htags}`, poza
-  `/danaco/programy` (jak `grep`/`sed`) — dostępne bez dodatkowej ścieżki.
-- `opengrok-indexer` — w `PATH` (`/danaco/programy/bin/opengrok-indexer`), skrypt wywołujący
-  `java -jar /danaco/programy/serwery/opengrok/program/opengrok-1.14.19/lib/opengrok.jar`
-  (dedykowane JDK 21: `/danaco/programy/kod/java/jdk-21`). Instalacja OpenGrok zawiera też
-  **własny, dołączony Tomcat 10.1.60** (`/danaco/programy/serwery/opengrok/program/apache-tomcat-10.1.60`)
+  `/danaco-nexus/danaco-programs` (jak `grep`/`sed`) — dostępne bez dodatkowej ścieżki.
+- `opengrok-indexer` — w `PATH` (`/danaco-nexus/danaco-programs/bin/opengrok-indexer`), skrypt wywołujący
+  `java -jar /danaco-nexus/danaco-programs/serwery/opengrok/program/opengrok-1.14.19/lib/opengrok.jar`
+  (dedykowane JDK 21: `/danaco-nexus/danaco-programs/kod/java/jdk-21`). Instalacja OpenGrok zawiera też
+  **własny, dołączony Tomcat 10.1.60** (`/danaco-nexus/danaco-programs/serwery/opengrok/program/apache-tomcat-10.1.60`)
   do hostowania aplikacji webowej `source.war` — patrz sekcja 3 i przepis 10.
 - Symbole/definicje dla `opengrok-indexer` wymagają **Universal Ctags** — na tym serwerze
   `/usr/bin/ctags` (potwierdzone `ctags --version`: „Universal Ctags 6.2.1"); wskazuj je jawnie
@@ -106,7 +106,7 @@ opengrok-indexer -V 2>&1 | tail -1   # OpenGrok v1.14.19
   wersji przenośnej (01.10.2026) zniknął `/etc/gtags/gtags.conf` i `GTAGSLABEL` był ignorowany
   („GTAGSLABEL(--gtagslabel) ignored since configuration file not found”) – Python i Go **nie były
   indeksowane wcale**. Naprawa: nakładki `gtags`/`global`/`htags` ustawiają
-  `GTAGSCONF=/danaco/programy/kod/gnu-global/program/etc/gtags/gtags-danaco.conf` (ścieżki przenośne,
+  `GTAGSCONF=/danaco-nexus/danaco-programs/kod/gnu-global/program/etc/gtags/gtags-danaco.conf` (ścieżki przenośne,
   Universal Ctags `/usr/bin/ctags`). Używaj **`GTAGSLABEL=native-ctags`** (parser wbudowany dla
   C/C++/Java/PHP + Universal Ctags dla reszty) albo `new-ctags`. Etykiety `pygments`/`native-pygments`
   **nie działają**: wtyczka ma zaszytą ścieżkę `/usr/share/global/gtags/script/pygments_parser.py`,
@@ -118,7 +118,7 @@ Dokładny tekst z instrukcji Nexusa (`_zrodla/srodowisko-pracy-agenta.txt`, sekc
 pracy"):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog,
-> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 > `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 > odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu
@@ -141,9 +141,9 @@ pracy"):
 > Kosza też nie ma: `rm` kasuje od razu, ale tylko w katalogu roboczym. Pliki użytkownika
 > dostajesz jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 
-(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco/programy/modele`;
-`{zasoby}` = `/danaco/programy/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
-programy)" `/danaco/programy/INDEKS.md`; dla `global`/`gtags` żadne z nich nie są potrzebne;
+(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco-nexus/danaco-programs/modele`;
+`{zasoby}` = `/danaco-nexus/danaco-programs/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
+programy)" `/danaco-nexus/danaco-programs/INDEKS.md`; dla `global`/`gtags` żadne z nich nie są potrzebne;
 `opengrok-indexer` też nie korzysta z modeli/zasobów, tylko z Universal Ctags, sekcja 2.)
 
 **Co to znaczy konkretnie — sprawdzone testem, z uczciwym rozgraniczeniem co realnie działa:**
@@ -331,7 +331,7 @@ tego jako błędu konfiguracji.
 **10. Tymczasowe postawienie Tomcata i zapytanie REST — pełna demonstracja wyszukiwania**
 
 Skrypt `scripts/tomcat-demo.sh` (dołączony do tego skilla) robi to automatycznie: buduje własny
-`CATALINA_BASE` (nie dotyka instalacji w `/danaco/programy`), deklaruje kontekst `source.war` z
+`CATALINA_BASE` (nie dotyka instalacji w `/danaco-nexus/danaco-programs`), deklaruje kontekst `source.war` z
 `CONFIGURATION` wskazującym na `configuration.xml` z przepisu 8, startuje na `127.0.0.1:18080`,
 odpytuje REST API, zatrzymuje serwer i sprząta.
 

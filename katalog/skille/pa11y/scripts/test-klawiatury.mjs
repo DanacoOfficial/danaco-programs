@@ -8,7 +8,7 @@
 //  - z --klik SEL [--kontener SEL]: stan po kliknięciu (okno modalne, menu) – fokus ma trafić do kontenera i w nim zostać.
 // Użycie: node test-klawiatury.mjs URL [--maks 60] [--telefon] [--klik SEL] [--kontener SEL]   Kod: 0 brak problemów, 1 są.
 import { createRequire } from 'node:module';
-const require = createRequire('/danaco/programy/kod/node/lib/node_modules/');
+const require = createRequire('/danaco-nexus/danaco-programs/kod/node/lib/node_modules/');
 const { chromium } = require('playwright');
 
 const a = process.argv.slice(2);

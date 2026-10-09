@@ -73,7 +73,7 @@ Pozostałe programy rodziny to `muzea-cc0` i `freesound`.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/pixabay` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/pixabay` |
 | Wersja | klient API |
 | Klucz API | zmienna `PIXABAY_API_KEY`, plik z `PIXABAY_API_KEY_FILE` albo `/etc/danaco/klucze/pixabay` |
 | Opis w rejestrze | `danaco-id-0591`, dział `grafika` |

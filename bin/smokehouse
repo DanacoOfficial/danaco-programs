@@ -1,9 +1,9 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-. /danaco/programy/bin/.warstwa-zapisu.sh  # warstwa zapisu na czas uruchomienia (programy tylko do odczytu, 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.warstwa-zapisu.sh  # warstwa zapisu na czas uruchomienia (programy tylko do odczytu, 2026-10-02)
 # smokehouse (Lighthouse 13, testy dymne audytów): wyniki i pliki robocze zapisuje na sztywno w <lighthouse>/.tmp
 # (smokehouse, smokehouse-output, smokehouse-failures, chromium-web-tests). Pakiet jest tylko do odczytu (root),
 # więc .tmp dostaje warstwę zapisu konta ($DANACO_KONTO/warstwy/lighthouse) – overlay na czas uruchomienia.
-export CHROME_PATH="${CHROME_PATH:-/danaco/programy/bin/chrome}"
-L=/danaco/programy/kod/node/lib/node_modules/lighthouse
-warstwa_zapisu lighthouse "$L/.tmp" -- /danaco/programy/kod/node/bin/smokehouse "$@"
+export CHROME_PATH="${CHROME_PATH:-/danaco-nexus/danaco-programs/bin/chrome}"
+L=/danaco-nexus/danaco-programs/kod/node/lib/node_modules/lighthouse
+warstwa_zapisu lighthouse "$L/.tmp" -- /danaco-nexus/danaco-programs/kod/node/bin/smokehouse "$@"

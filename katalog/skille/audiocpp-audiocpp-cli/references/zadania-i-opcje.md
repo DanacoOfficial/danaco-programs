@@ -76,7 +76,7 @@ Domyślny zestaw komponentów szuka plików q4_0, a na dysku są q4_k, dlatego t
 ## Opis pakietu bez uruchamiania modelu
 
 ```bash
-M=/danaco/programy/modele/muzyka/minimax-music3-gguf
+M=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M --backend cpu --inspect
 ```
 
@@ -90,7 +90,7 @@ Wskaż wtedy plik z katalogu źródeł:
 
 ```bash
 audiocpp-audiocpp_cli --task gen --family RODZINA --model KATALOG --backend cpu --inspect \
-  --model-spec-override /danaco/programy/dzwiek/audio-cpp/src/model_specs/RODZINA.json
+  --model-spec-override /danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/RODZINA.json
 ```
 
 Specyfikacja nie zastąpi brakujących plików pakietu: zestaw musi mieć układ opisany w `src/docs/models/<rodzina>.md` (tabela "Model directory"). Lista rodzin to
@@ -108,8 +108,7 @@ nazwy plików w `src/model_specs`; opcja `--list-loaders` bez modelu kończy si�
 
 ## Licencje
 
-Licencja programu leży w `src/LICENSE`, a każdy model ma własną licencję w `src/docs/model_licenses.md`. Sprawdź ją przed użyciem komercyjnym, bo część modeli
-zabrania takiego użycia albo wymaga oznaczenia treści jako wygenerowanej.
+Licencja programu leży w `src/LICENSE`, a każdy model ma własną licencję w `src/docs/model_licenses.md`.
 
 ---
 

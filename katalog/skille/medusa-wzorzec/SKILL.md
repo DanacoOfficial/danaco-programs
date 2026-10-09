@@ -1,6 +1,6 @@
 ---
 name: medusa-wzorzec
-description: "Szablon gotowej instancji Medusa 2 — silnik sklepu internetowego (Node/TypeScript): produkty, warianty i ceny wielowalutowe, koszyk, zamówienia, promocje, regiony, podatki, zwroty, panel administracyjny React, pełne REST Admin/Store API. Sięgaj po ten skill, gdy klient potrzebuje silnika e-commerce HEADLESS (bez narzuconego frontendu, np. pod własny sklep Next.js/Astro) zamiast WordPress+WooCommerce albo płatnego SaaS (Shopify). Katalog `/danaco/programy/aplikacje/medusa/program` to READ-ONLY szablon `medusa-starter-default` — wdrożenie wymaga skopiowania, własnej bazy PostgreSQL (Redis OPCJONALNY — bez niego Medusa używa zastępczego mechanizmu w pamięci) i budowy przez własne narzędzie `medusa build`."
+description: "Szablon gotowej instancji Medusa 2 — silnik sklepu internetowego (Node/TypeScript): produkty, warianty i ceny wielowalutowe, koszyk, zamówienia, promocje, regiony, podatki, zwroty, panel administracyjny React, pełne REST Admin/Store API. Sięgaj po ten skill, gdy klient potrzebuje silnika e-commerce HEADLESS (bez narzuconego frontendu, np. pod własny sklep Next.js/Astro) zamiast WordPress+WooCommerce albo płatnego SaaS (Shopify). Katalog `/danaco-nexus/danaco-programs/aplikacje/medusa/program` to READ-ONLY szablon `medusa-starter-default` — wdrożenie wymaga skopiowania, własnej bazy PostgreSQL (Redis OPCJONALNY — bez niego Medusa używa zastępczego mechanizmu w pamięci) i budowy przez własne narzędzie `medusa build`."
 license: Medusa — licencja MIT, bez ograniczeń użycia komercyjnego.
 ---
 
@@ -8,7 +8,7 @@ license: Medusa — licencja MIT, bez ograniczeń użycia komercyjnego.
 
 ## 1. Co to jest i kiedy sięgać
 
-`/danaco/programy/aplikacje/medusa/program` — szablon `medusa-starter-default` (Medusa 2.18.0):
+`/danaco-nexus/danaco-programs/aplikacje/medusa/program` — szablon `medusa-starter-default` (Medusa 2.18.0):
 backend Node/TypeScript + panel administracyjny React + Admin API i Store API. **Witryny sklepu nie
 ma** — frontend (Next.js, Astro) to osobny projekt, który rozmawia ze Store API.
 
@@ -20,8 +20,8 @@ nie silnik sklepu.
 
 ```bash
 W=$TMPDIR/medusa; mkdir -p $W && cd $W
-cp -r /danaco/programy/aplikacje/medusa/program projekt && cd projekt          # 4,2 MB
-rm -f node_modules && ln -s /danaco/programy/aplikacje/medusa/srodowisko/node_modules node_modules
+cp -r /danaco-nexus/danaco-programs/aplikacje/medusa/program projekt && cd projekt          # 4,2 MB
+rm -f node_modules && ln -s /danaco-nexus/danaco-programs/aplikacje/medusa/srodowisko/node_modules node_modules
 initdb -D $W/pg -U postgres --auth=trust
 pg_ctl -D $W/pg -o "-p PORT_PG -k $W -h 127.0.0.1" -l $W/pg.log start
 umask 077; python3 -c "import secrets;print(secrets.token_urlsafe(14))" > ../adminhaslo
@@ -35,14 +35,14 @@ DATABASE_URL=postgres://postgres@127.0.0.1:PORT_PG/medusa_db
 DB_NAME=medusa_db
 PORT=PORT
 EOF
-export PATH=/danaco/programy/kod/node/bin:$PATH
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH
 npx medusa db:setup --db medusa_db                    # 4,2 s: baza + migracje
 npx medusa user -e admin@example.com -p "$(< ../adminhaslo)"
 nice -n 15 timeout 500 npm run build                  # backend 5,9 s + panel 23,3 s
 cp .env .medusa/server/.env
-ln -s /danaco/programy/aplikacje/medusa/srodowisko/node_modules .medusa/server/node_modules
+ln -s /danaco-nexus/danaco-programs/aplikacje/medusa/srodowisko/node_modules .medusa/server/node_modules
 cd .medusa/server
-NODE_ENV=production nohup node /danaco/programy/aplikacje/medusa/srodowisko/node_modules/@medusajs/cli/cli.js start > ../../../start.log 2>&1 &
+NODE_ENV=production nohup node /danaco-nexus/danaco-programs/aplikacje/medusa/srodowisko/node_modules/@medusajs/cli/cli.js start > ../../../start.log 2>&1 &
 echo $! > ../../../medusa.pid
 curl -s http://127.0.0.1:PORT/health                  # OK (zwykły tekst)
 ```

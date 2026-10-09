@@ -25,12 +25,12 @@ lub narzędzia napisów; montaż → `kdenlive`/`melt`.
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-mkvmerge --version      # mkvmerge v97.0 ('You Don't Have A Clue') 64-bit – pakiet systemowy (/usr/bin)
-mkvpropedit --version   # v97.0, w PATH (dawne obejście LD_LIBRARY_PATH dla AppImage nieaktualne)
+mkvmerge --version      # mkvmerge v102.0 ('Little Houses') 64-bit
+mkvpropedit --version   # v102.0, w PATH (bez LD_LIBRARY_PATH)
 ```
-`mkvmerge`, `mkvextract`, `mkvinfo`, `mkvpropedit` to pakiet `mkvtoolnix 97.0` (dowiązania w
-`/danaco/programy/bin` → `/usr/bin`). Okienkowe `mkvtoolnix-gui` to osobna paczka AppImage v102.0
-(`/danaco/programy/wideo/mkvtoolnix/program/app`) – dla agenta tylko
+`mkvmerge`, `mkvextract`, `mkvinfo`, `mkvpropedit` i okienkowe `mkvtoolnix-gui` pochodzą z jednej paczki
+MKVToolNix 102.0 (`/danaco-nexus/danaco-programs/wideo/mkvtoolnix/program/app`; polecenia w
+`/danaco-nexus/danaco-programs/bin` to dowiązania do plików tej paczki). Okienkowe `mkvtoolnix-gui` – dla agenta tylko
 `QT_QPA_PLATFORM=offscreen mkvtoolnix-gui --version` (bez tej zmiennej zrzut pamięci). Komunikaty są
 po polsku (locale) – w skryptach szukaj słowa `Ostrzeżenie`/`Błąd` albo uruchamiaj z `LC_ALL=C`.
 Kod wyjścia: 0 – OK, **1 – ostrzeżenia (plik powstał)**, 2 – błąd. Kod 1 traktuj poważnie (4.2).
@@ -68,7 +68,7 @@ czcionki jako załącznik (`font/ttf`, `font/otf`), odtwarzacze (mpv, VLC, Plex)
 **Klatki kluczowe.** Bez rekompresji można zacząć fragment tylko od klatki kluczowej. Materiał z
 kamer/telefonów ma je co 1–2 s, z serwisów streamingowych co 2–10 s.
 
-## 4. Przepisy (sprawdzone 02.10.2026, v97.0)
+## 4. Przepisy (sprawdzone 02.10.2026 na v97.0; obecna wersja 102.0)
 
 Materiał: `a.mp4` (H.264 1280×720 25 fps, GOP 50, AAC, 10 s), `en.opus`, napisy PL w UTF-8 i CP1250.
 

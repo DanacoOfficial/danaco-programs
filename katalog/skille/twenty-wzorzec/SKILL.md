@@ -10,7 +10,7 @@ description: "Twenty CRM 2.41.0 (kopia wzorcowa źródeł — TS/React/NestJS/Po
 Twenty to open-source CRM budowany na nowoczesnym stosie webowym: **NestJS** (backend, TypeScript),
 **React** (frontend), **PostgreSQL** (baza), **Redis/Valkey** (kolejka/cache), zarządzany monorepo przez
 **Nx**. Na serwerze leży **archiwum źródeł wydania `v2.41.0`** —
-`/danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz` (41 180 wpisów, sprawdzone `tar -tzf`) —
+`/danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz` (41 180 wpisów, sprawdzone `tar -tzf`) —
 **NIE zbudowane** (świadoma decyzja poprzedniego autora, patrz `README.md` programu: budowa nx to
 5–20 min i 4–8 GB RAM PER WYDANIE, oficjalnie wspierany sposób uruchomienia to Docker).
 
@@ -50,13 +50,13 @@ Twenty to open-source CRM budowany na nowoczesnym stosie webowym: **NestJS** (ba
 
 **Sprawdzenie obecności (bezpieczne, natychmiastowe, bez rozpakowywania całości):**
 ```bash
-test -d /danaco/programy/aplikacje/twenty/program && echo OK
-tar -tzf /danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz | wc -l    # 41180, < 1 s
+test -d /danaco-nexus/danaco-programs/aplikacje/twenty/program && echo OK
+tar -tzf /danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz | wc -l    # 41180, < 1 s
 ```
 **Wypakowanie CAŁEGO archiwum** do katalogu projektu klienta (kiedy realnie planowane jest wdrożenie):
 ```bash
 mkdir -p /sciezka/projektu/twenty && cd /sciezka/projektu/twenty
-tar -xzf /danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1
+tar -xzf /danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1
 ```
 (`--strip-components=1` usuwa poziom katalogu `twenty-twenty-v2.41.0/` z archiwum, żeby projekt zaczynał
 się bezpośrednio od `packages/`).
@@ -71,7 +71,7 @@ Budowa (`npx nx build twenty-server && npx nx build twenty-front`) wymaga **Node
 Node 26 z PATH — sprawdzone w archiwum: `.nvmrc` = `24.16.0`, `package.json` → `"engines": {"node":
 "^24.5.0", "npm": "please-use-yarn", "yarn": ">=4.0.2"}`, `"packageManager": "yarn@4.13.0"`; domyślny
 `node` na serwerze to `v26.8.2` — poza zakresem `^24.5.0`. Użyj Node 24 z
-`/danaco/programy/kod/node24/program/bin` (v24.21.0 — w zakresie) + `corepack yarn` (4.13.0) — pełny
+`/danaco-nexus/danaco-programs/kod/node24/program/bin` (v24.21.0 — w zakresie) + `corepack yarn` (4.13.0) — pełny
 przebieg budowy i uruchomienia sprawdzony 01.10.2026 (przepis 7).
 
 ## 3. Przegląd zawartości istotnej w praktyce
@@ -106,7 +106,7 @@ rozpakowania — zero trwałych plików większych niż kilka KB).
 
 ### Przepis 1 — szybka inwentaryzacja archiwum bez rozpakowania
 ```bash
-time tar -tzf /danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz | wc -l
+time tar -tzf /danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz | wc -l
 ```
 **Wynik próby:** `41180` wpisów w **0,56 s**. Bezpieczny, natychmiastowy sposób potwierdzenia integralności
 archiwum przed jakąkolwiek dalszą pracą (uszkodzone archiwum `.tar.gz` zwróciłoby błąd dekompresji tutaj,
@@ -151,7 +151,7 @@ ClickHouse dla analityki, `typeorm`) — dokładne polecenia `node dist/...` do 
 ### Przepis 6 — pełne rozpakowanie do katalogu projektu (wzorzec, nie wykonane w tej próbie)
 ```bash
 mkdir -p /sciezka/projektu/twenty && cd /sciezka/projektu/twenty
-tar -xzf /danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1
+tar -xzf /danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1
 ```
 **Status:** NIE wykonane w tej sesji (zajęłoby setki MB na dysku bez konkretnego celu wdrożeniowego —
 zgodnie z zasadą „nie dociskaj na siłę”, poprzedni autor programu już przetestował samo rozpakowanie
@@ -164,10 +164,10 @@ Cały przebieg od archiwum do działającego CRM (serwer, front, worker) w katal
 Czasy z próby – całość ok. 3 minut.
 ```bash
 P=/ścieżka/projektu/twenty; mkdir -p $P && cd $P
-tar -xzf /danaco/programy/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1   # 0,7 s, 419 MB
-export PATH=/danaco/programy/kod/node24/program/bin:$PATH            # Node 24.21.0 (wymóg ^24.5.0)
-export COREPACK_HOME=/danaco/cache/konta/$(id -un)/corepack
-export YARN_CACHE_FOLDER=/danaco/cache/konta/$(id -un)/yarn-cache YARN_ENABLE_GLOBAL_CACHE=false
+tar -xzf /danaco-nexus/danaco-programs/aplikacje/twenty/program/twenty-v2.41.0.tar.gz --strip-components=1   # 0,7 s, 419 MB
+export PATH=/danaco-nexus/danaco-programs/kod/node24/program/bin:$PATH            # Node 24.21.0 (wymóg ^24.5.0)
+export COREPACK_HOME=/danaco-nexus/danaco-cache/konta/$(id -un)/corepack
+export YARN_CACHE_FOLDER=/danaco-nexus/danaco-cache/konta/$(id -un)/yarn-cache YARN_ENABLE_GLOBAL_CACHE=false
 corepack yarn --version                                               # 4.13.0
 nice -n 19 corepack yarn install --mode=skip-build                    # 35 s → node_modules 4,4 GB, pamięć yarn 3,0 GB
 export NX_DAEMON=false NX_NO_CLOUD=true
@@ -266,7 +266,7 @@ ok. 1,2 GB + worker ok. 0,5–1 GB + baza – planuj VPS z co najmniej 4 GB RAM.
 
 ## Checklista
 
-- [ ] Node 24 z `/danaco/programy/kod/node24/program/bin` na początku `PATH`, `corepack yarn` (nie npm),
+- [ ] Node 24 z `/danaco-nexus/danaco-programs/kod/node24/program/bin` na początku `PATH`, `corepack yarn` (nie npm),
       `COREPACK_HOME` i `YARN_CACHE_FOLDER` w pamięci podręcznej konta (nie w `~`).
 - [ ] Miejsce na dysku: źródła 0,4 GB + `node_modules` 4,4 GB + pamięć yarn 3,0 GB + buildy ok. 0,1 GB.
 - [ ] PostgreSQL i Valkey/Redis tylko na 127.0.0.1, własne porty; `.env` z losowym `APP_SECRET`,

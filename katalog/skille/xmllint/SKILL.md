@@ -38,7 +38,7 @@ Namespaces in XML, XML Schema (XSD), RelaxNG, XPath 1.0, XInclude i C14N, bez pi
 - **Duże, wielokrotne zapytania XPath 2.0/3.1 z funkcjami tekstowymi** (regex w XPath, `for`/`let`)
   → `xmllint` obsługuje **XPath 1.0**, nie 2.0/3.1 — do zaawansowanych zapytań lepszy `lxml` w
   Pythonie (`etree.XPath`, ta sama silnik libxml2 pod spodem, ale z pełniejszym API).
-- **Walidacja JSON Schema** → to inny format; użyj `jsonschema` (`/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/jsonschema`,
+- **Walidacja JSON Schema** → to inny format; użyj `jsonschema` (`/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/jsonschema`,
   patrz rejestr programów Nexusa).
 - **Podpis elektroniczny/weryfikacja XAdES dokumentu XML** → `xmllint` nie obsługuje podpisów
   cyfrowych; do podpisu PDF jest `pyhanko`, do XML-owych podpisów XAdES potrzebna osobna biblioteka
@@ -61,8 +61,8 @@ Wynik potwierdzony testem: `xmllint: using libxml version 21502` (libxml2 2.15.2
 skompilowana z obsługą m.in. `DTDValid`, `C14N`, `XPath`, `XPointer`, `XInclude`, `RelaxNG`,
 `Schemas` (XSD) i `Schematron`, więc wszystkie ścieżki walidacji opisane w tym skillu są dostępne.
 
-`/danaco/programy/bin/xmllint` — pakiet systemowy (poza `/danaco/programy`), w PATH na obu układach katalogów
-bez zmian. Program nie potrzebuje modeli ani danych z `/danaco/programy/modele` — działa wyłącznie
+`/danaco-nexus/danaco-programs/bin/xmllint` — pakiet systemowy (poza `/danaco-nexus/danaco-programs`), w PATH na obu układach katalogów
+bez zmian. Program nie potrzebuje modeli ani danych z `/danaco-nexus/danaco-programs/modele` — działa wyłącznie
 na plikach podanych na wejściu.
 
 **Warunki piaskownicy agenta** (zgodnie z instrukcją Nexusa): `xmllint` uruchamiasz bezpośrednio w
@@ -267,7 +267,7 @@ po `\n` (zwykłe `--xpath`) zafałszowałoby liczbę „wyników”; `--xpath0` 
 ## 4a. Prawdziwy przypadek: e-faktura KSeF FA(3) offline (sprawdzone 01.10.2026)
 
 Oficjalny schemat FA(3) leży w środowisku `api-pl`:
-`/danaco/programy/dokumenty/api-pl/srodowisko/lib/python3.13/site-packages/ksef_client/documents/fa3/schemas/`
+`/danaco-nexus/danaco-programs/dokumenty/api-pl/srodowisko/lib/python3.13/site-packages/ksef_client/documents/fa3/schemas/`
 (`schemat_FA(3)_v1-0E.xsd`, `StrukturyDanych_v10-0E.xsd`, `ElementarneTypyDanych_v10-0E.xsd`,
 `KodyKrajow_v10-0E.xsd`). Schematy importują się nawzajem **adresami internetowymi**
 (`http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/…`). Z `--nonet` (jak
@@ -278,7 +278,7 @@ lokalne (wzór: `references/katalog-ksef-fa3.xml`, podmień `/SCIEZKA/DO/SCHEMAT
 kopiami schematów; nawiasy w nazwie pliku głównego najwygodniej usunąć przy kopiowaniu):
 
 ```bash
-KATALOG_FA3=/danaco/programy/dokumenty/api-pl/srodowisko/lib/python3.13/site-packages/ksef_client/documents/fa3/schemas
+KATALOG_FA3=/danaco-nexus/danaco-programs/dokumenty/api-pl/srodowisko/lib/python3.13/site-packages/ksef_client/documents/fa3/schemas
 mkdir -p schematy && cp "$KATALOG_FA3"/*.xsd schematy/ && mv 'schematy/schemat_FA(3)_v1-0E.xsd' schematy/schemat_FA3.xsd
 sed "s#/SCIEZKA/DO/SCHEMATOW/#$PWD/schematy/#" references/katalog-ksef-fa3.xml > katalog.xml
 XML_CATALOG_FILES=$PWD/katalog.xml xmllint --noout --nonet --schema schematy/schemat_FA3.xsd faktura.xml; echo $?

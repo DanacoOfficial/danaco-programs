@@ -10,7 +10,7 @@
 
 set -u
 PORT="${1:-48211}"
-INSTALACJA="${2:-/danaco/programy/serwery/grafana/program/grafana-13.2.2}"
+INSTALACJA="${2:-/danaco-nexus/danaco-programs/serwery/grafana/program/grafana-13.2.2}"
 KATALOG_SKILLA=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 BAZA="$PWD"
 

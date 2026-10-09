@@ -5,7 +5,7 @@ rm -rf pgdata
 initdb -D pgdata -U testowy --auth=trust >/dev/null 2>&1
 pg_ctl -D pgdata -l pg.log -o "-p 15544 -k /tmp" start >/dev/null 2>&1
 sleep 2
-/danaco/programy/kod/python/srodowiska/wiedza/bin/python - <<'PYEOF'
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python - <<'PYEOF'
 import psycopg
 with psycopg.connect("host=/tmp port=15544 dbname=postgres user=testowy") as conn:
     with conn.cursor() as cur:

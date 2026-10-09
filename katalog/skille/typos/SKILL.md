@@ -44,24 +44,24 @@ angielskim i na rzadkich słowach spoza słownika.
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
 | Polecenie | `typos` — jest w `PATH` każdej sesji |
-| Ścieżka pliku | `command -v typos` → `/danaco/programy/kod/narzedzia/typos/typos` (statyczny ELF x86-64, 33 MB, `static-pie`, z `debug_info`) |
-| Nakładka w `/danaco/programy/bin` | **brak** — `typos` NIE ma nakładki w `bin`; `type typos` rozwiązuje się wprost do katalogu `kod/narzedzia/typos`. Nie odwołuj się do nieistniejącej ścieżki `bin/typos` |
+| Ścieżka pliku | `command -v typos` → `/danaco-nexus/danaco-programs/kod/narzedzia/typos/typos` (statyczny ELF x86-64, 33 MB, `static-pie`, z `debug_info`) |
+| Nakładka w `/danaco-nexus/danaco-programs/bin` | **brak** — `typos` NIE ma nakładki w `bin`; `type typos` rozwiązuje się wprost do katalogu `kod/narzedzia/typos`. Nie odwołuj się do nieistniejącej ścieżki `bin/typos` |
 | Wersja | `typos --version` → **typos-cli 1.50.0** |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "typos"`, dział `kod`, `obowiazkowy_dla: ["kod"]` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "typos"`, dział `kod`, `obowiazkowy_dla: ["kod"]` |
 | Wywołanie z rejestru | `typos --format brief src/ docs/` |
 | Próba z rejestru | `typos --version >/dev/null 2>&1` (kod wyjścia 0 = program działa) |
-| Licencje | `/danaco/programy/kod/narzedzia/typos/LICENSE-MIT` i `LICENSE-APACHE` (podwójna licencja) |
+| Licencje | `/danaco-nexus/danaco-programs/kod/narzedzia/typos/LICENSE-MIT` i `LICENSE-APACHE` (podwójna licencja) |
 
 `typos` nie potrzebuje żadnego programu towarzyszącego ani modelu — cały słownik jest wbudowany w plik
 wykonywalny (jedyny plik programu, bez mapowania „stara→nowa lokalizacja modelu"). Nakładka w
-`/danaco/programy/bin` (jak dla `zap`, `duckdb`, `mitmproxy`) nie jest tu potrzebna, bo `typos` nie pisze
+`/danaco-nexus/danaco-programs/bin` (jak dla `zap`, `duckdb`, `mitmproxy`) nie jest tu potrzebna, bo `typos` nie pisze
 do `~/.<cos>` (dowód w sekcji 3).
 
 ## 3. Pliki tymczasowe, konfiguracja i domknięty katalog domowy
 
 `typos` **nie tworzy** żadnej pamięci podręcznej, katalogu roboczego ani pliku w `~`. Cała konfiguracja
 to plik w katalogu projektu, a domyślne działanie jest bezstanowe. Sprawdzone na tym serwerze:
-`env -i PATH=/danaco/programy/kod/narzedzia/typos HOME=/nonexistent typos --format brief plik` zadziałał
+`env -i PATH=/danaco-nexus/danaco-programs/kod/narzedzia/typos HOME=/nonexistent typos --format brief plik` zadziałał
 normalnie (wykrył literówki, kod wyjścia 2) mimo nieistniejącego `HOME` — domknięty do zapisu katalog
 domowy Danaco jest dla `typos` bez znaczenia i program nie napotka `Permission denied` na `~/.<cos>`.
 
@@ -70,8 +70,8 @@ domowy Danaco jest dla `typos` bez znaczenia i program nie napotka `Permission d
   `typos.toml`, `_typos.toml`, `.typos.toml`, `Cargo.toml` (pod `[workspace.metadata.typos]` lub
   `[package.metadata.typos]`) albo `pyproject.toml` (pod `[tool.typos]`). Efektywne, scalone wartości
   pokaże `typos --dump-config -`. To jedyne miejsce trwałej konfiguracji — nie ma pliku w `~/.config`.
-- **Pliki tymczasowe i próby**: rób je w `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`), nigdy w katalogu
-  projektu ani w `~`. Ten skill był testowany w `/danaco/cache/konta/admin/tmp/skille-proby/typos/`.
+- **Pliki tymczasowe i próby**: rób je w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), nigdy w katalogu
+  projektu ani w `~`. Ten skill był testowany w `/danaco-nexus/danaco-cache/konta/admin/tmp/skille-proby/typos/`.
 - **Globalne pliki ignore**: `--dump-config` pokazuje `ignore-global = true` — `typos` uwzględnia
   globalny `gitignore`, jeśli istnieje, ale jego brak (zamknięty `~`) nie jest błędem: program po prostu
   go pomija.
@@ -437,7 +437,7 @@ Pomiar na drzewie syntetycznym 3000 plików Python (~12 MB, po 4 literówki w pl
       `extend-ignore-re` (wzorzec), `[files] extend-exclude` (ścieżki) — najwęższym możliwym narzędziem.
 - [ ] Polszczyzny NIE sprawdzaj `typos` — przekaż do `hunspell`/`languagetool` (`typos` milczy poza EN).
 - [ ] `--force-exclude`, gdy skrypt podaje jawne ścieżki, a wykluczenia z configu mają obowiązywać.
-- [ ] Próby w `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`), nie w katalogu projektu ani w `~`.
+- [ ] Próby w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), nie w katalogu projektu ani w `~`.
 
 ## 10. Ścieżka nauki
 
@@ -453,7 +453,7 @@ Pomiar na drzewie syntetycznym 3000 plików Python (~12 MB, po 4 literówki w pl
 ## 11. Licencja
 
 `typos-cli` — podwójna licencja **MIT lub Apache-2.0** (do wyboru; pliki `LICENSE-MIT` i `LICENSE-APACHE`
-w katalogu `/danaco/programy/kod/narzedzia/typos/`). Otwarte oprogramowanie, bez opłat i bez ograniczeń
+w katalogu `/danaco-nexus/danaco-programs/kod/narzedzia/typos/`). Otwarte oprogramowanie, bez opłat i bez ograniczeń
 komercyjnych. Słownik to statyczna, wbudowana lista par „błąd → poprawka", a nie model uczony na danych —
 nie ma więc pytań o licencję zbioru treningowego ani o poufność (praca w pełni offline). Bezpieczne do
 użycia także na kodzie klienta.

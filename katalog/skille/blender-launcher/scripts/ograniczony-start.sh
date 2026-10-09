@@ -9,13 +9,13 @@
 # katalogi Blendera poza zamkniętym ~ (XDG_CACHE_HOME, BLENDER_USER_RESOURCES), --python-exit-code 1.
 # Użycie: ograniczony-start.sh [plik.blend] [argumenty blendera...]
 #         ograniczony-start.sh scena.blend -E CYCLES -o "$TMPDIR/r/k_####" -F PNG -f 1
-K=/danaco/cache/konta/$(id -un)
+K=/danaco-nexus/danaco-cache/konta/$(id -un)
 case "${TMPDIR:-$HOME}" in "$HOME"*) TMPDIR=$K/tmp;; esac
 export TMPDIR XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender"
 mkdir -p "$TMPDIR" "$BLENDER_USER_RESOURCES" 2>/dev/null
 pierwszy=()
 case "${1:-}" in *.blend) pierwszy=("$1"); shift;; esac
-exec nice -n 19 ionice -c3 timeout "${LIMIT:-1800}" /danaco/programy/bin/blender-launcher \
+exec nice -n 19 ionice -c3 timeout "${LIMIT:-1800}" /danaco-nexus/danaco-programs/bin/blender-launcher \
   -b "${pierwszy[@]}" --factory-startup -noaudio -t "${WATKI:-8}" --python-exit-code 1 "$@"
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

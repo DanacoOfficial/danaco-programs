@@ -5,7 +5,7 @@ konta. Problemy kryją się w stanach niewidocznych przy załadowaniu. Wykryć j
 
 **Polecenia (sprawdzone 02.10.2026).**
 ```bash
-P=/danaco/programy/katalog/skille/pa11y; E=$P/examples/02-stany-interakcji
+P=/danaco-nexus/danaco-programs/katalog/skille/pa11y; E=$P/examples/02-stany-interakcji
 python3 -m http.server 19041 --bind 127.0.0.1 --directory $E >/dev/null 2>&1 & SRV=$!
 U=http://127.0.0.1:19041
 pa11y --runner axe --runner htmlcs --reporter json $U/index.html                         # stan po załadowaniu

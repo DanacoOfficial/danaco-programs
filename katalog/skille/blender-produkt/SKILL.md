@@ -17,7 +17,7 @@ metadata:
 
 `blender-produkt` to główny Blender serwera (5.2.1 LTS, ten sam plik co program `blender`) uruchomiony
 z repozytorium 17 rozszerzeń. Rozszerzenia ładuje zmienna
-`BLENDER_SYSTEM_EXTENSIONS=/danaco/programy/3d/blender-dodatki/program/extensions`, więc polecenie
+`BLENDER_SYSTEM_EXTENSIONS=/danaco-nexus/danaco-programs/3d/blender-dodatki/program/extensions`, więc polecenie
 `blender-produkt` widzi je od razu, a zwykłe polecenie `blender` zostaje czystą instalacją.
 
 Typowe zlecenia dla `blender-produkt`:
@@ -56,18 +56,18 @@ ambientCG, kamera obrotowa, kontrola do druku), użyj `blender-produkt`. Gdy wys
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/blender-produkt` |
-| katalog paczki skilla | `/danaco/programy/katalog/skille/blender-produkt` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/blender-produkt` |
+| katalog paczki skilla | `/danaco-nexus/danaco-programs/katalog/skille/blender-produkt` |
 | skrypt packshotu | `$SKILL_DIR/scripts/scena_produkt.py` |
 | skrypt obrotu | `$SKILL_DIR/scripts/obrot_produktu.py` |
-| rozszerzenia | `/danaco/programy/3d/blender-dodatki/program/extensions/system/<id>` |
+| rozszerzenia | `/danaco-nexus/danaco-programs/3d/blender-dodatki/program/extensions/system/<id>` |
 | identyfikator dodatku w Pythonie | `bl_ext.system.<id>` |
 | konfiguracja dodatku BAM | `~/.config/blender/5.2/config/BAM/presets` |
 
 Poza testem paczki ustaw zmienną jednym poleceniem:
 
 ```bash
-SKILL_DIR=/danaco/programy/katalog/skille/blender-produkt
+SKILL_DIR=/danaco-nexus/danaco-programs/katalog/skille/blender-produkt
 ```
 
 Wersja programu według rejestru: Blender 5.2 + 17 dodatków. Agent zapisuje wyłącznie w katalogu roboczym
@@ -380,7 +380,7 @@ print('skladnia-ok')" "$SKILL_DIR/scripts/scena_produkt.py" "$SKILL_DIR/scripts/
 ### Przepis 9. Polecenie jest zainstalowane
 
 ```bash przepis
-test -x /danaco/programy/bin/blender-produkt && echo polecenie-jest
+test -x /danaco-nexus/danaco-programs/bin/blender-produkt && echo polecenie-jest
 # oczekiwane: polecenie-jest
 ```
 

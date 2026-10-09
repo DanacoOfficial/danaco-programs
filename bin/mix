@@ -1,5 +1,5 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # mix (program systemowy): MIX_HOME i HEX_HOME poza zamknietym domem (bez nich mix deps.get pisze do ~/.mix) (weryfikacja katalogu 2026-10-01).
 K="$DANACO_KONTO"
 export MIX_HOME="${MIX_HOME:-$K/mix}" HEX_HOME="${HEX_HOME:-$K/hex}"

@@ -1,6 +1,6 @@
 ---
 name: wordpress-woocommerce
-description: "Sklep internetowy na WordPress + WooCommerce, zarządzany w pełni z wiersza poleceń przez WP-CLI (`wp`) — instalacja, konfiguracja, produkty, zamówienia, wtyczki. Szablon `/danaco/programy/aplikacje/woocommerce/program/wordpress` to gotowy, pobrany rdzeń WordPressa (polska lokalizacja) z już obecną, nieaktywowaną wtyczką WooCommerce. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta sklep internetowy na najpopularniejszej platformie e-commerce (najwięcej polskich wtyczek płatności/kurierskich: P24, InPost, faktury) zamiast pisać sklep od zera albo płacić za Shopify/SaaS."
+description: "Sklep internetowy na WordPress + WooCommerce, zarządzany w pełni z wiersza poleceń przez WP-CLI (`wp`) — instalacja, konfiguracja, produkty, zamówienia, wtyczki. Szablon `/danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress` to gotowy, pobrany rdzeń WordPressa (polska lokalizacja) z już obecną, nieaktywowaną wtyczką WooCommerce. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta sklep internetowy na najpopularniejszej platformie e-commerce (najwięcej polskich wtyczek płatności/kurierskich: P24, InPost, faktury) zamiast pisać sklep od zera albo płacić za Shopify/SaaS."
 license: WordPress — GPL-2.0-or-later. WooCommerce — GPL-3.0-or-later. WP-CLI — MIT. Wszystkie bez ograniczeń użycia komercyjnego — GPL wymaga jedynie, by ewentualna DYSTRYBUCJA zmodyfikowanego kodu (nie samo hostowanie) pozostała na tej samej licencji; hostowanie sklepu dla klienta nie jest "dystrybucją" w rozumieniu GPL.
 ---
 
@@ -8,7 +8,7 @@ license: WordPress — GPL-2.0-or-later. WooCommerce — GPL-3.0-or-later. WP-CL
 
 ## 1. Do czego służy i kiedy sięgać
 
-`/danaco/programy/aplikacje/woocommerce/program/wordpress` (wpis w katalogu programów pod
+`/danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress` (wpis w katalogu programów pod
 identyfikatorem `woocommerce-wzorzec`) to gotowy rdzeń WordPress 7.1.2 (polska lokalizacja
 `pl_PL`) z wtyczką WooCommerce 11.1.2 już pobraną do `wp-content/plugins/`, ale
 JESZCZE NIEAKTYWOWANĄ i bez `wp-config.php` — to CELOWY stan „gotowe do postawienia", nie
@@ -64,11 +64,11 @@ produkcyjne zamiast `php -S` testowego z tego skilla).
 wp --info
 # PHP 8.5.4, MySQL/MariaDB 11.8.6, WP-CLI root dir: phar://wp-cli.phar/...
 ```
-Potwierdzona ścieżka: `wp` → `/danaco/programy/bin/wp` (uruchamia `wp-cli.phar` przez
+Potwierdzona ścieżka: `wp` → `/danaco-nexus/danaco-programs/bin/wp` (uruchamia `wp-cli.phar` przez
 `/usr/bin/php8.5`). Szablon WordPress+WooCommerce (200 MB, PROSTE pliki PHP, BEZ symlinku
 `node_modules` jak w szablonach Node.js tej partii) — kopiuj CAŁOŚĆ:
 ```
-cp -a /danaco/programy/aplikacje/woocommerce/program/wordpress KATALOG-ROBOCZY/sklep
+cp -a /danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress KATALOG-ROBOCZY/sklep
 ```
 Wynik prob (przepis 1): potwierdzono kopiowanie 200 MB w **0,468 s** (lokalny system plików) —
 w odróżnieniu od szablonów Node.js tej partii, tu NIE MA pułapki dowiązania symbolicznego do
@@ -125,7 +125,7 @@ panelu `wp-admin`, NIE haseł aplikacji WP (przepis 11, część druga — potwi
 
 **Przepis 1 — kopiowanie szablonu WordPress+WooCommerce.**
 ```
-cp -a /danaco/programy/aplikacje/woocommerce/program/wordpress KATALOG-ROBOCZY/sklep
+cp -a /danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress KATALOG-ROBOCZY/sklep
 ```
 Wynik prob: potwierdzono **0,468 s** dla 200 MB — proste kopiowanie plików PHP, bez pułapek
 dowiązań symbolicznych obecnych w szablonach Node.js tej partii.
@@ -247,8 +247,8 @@ podatki włączone, **ceny wpisywane brutto i wyświetlane brutto**, stawka VAT 
 produkt z ceną promocyjną, SKU i stanem magazynu, zapis stanu do `/wyniki/stan.json`.
 
 ```bash
-W=/danaco/programy/aplikacje/woocommerce/program/wordpress/wp-content/plugins/woocommerce
-B=/danaco/programy/katalog/skille/wordpress-woocommerce/references/sklep-pl.blueprint.json
+W=/danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress/wp-content/plugins/woocommerce
+B=/danaco-nexus/danaco-programs/katalog/skille/wordpress-woocommerce/references/sklep-pl.blueprint.json
 mkdir -p wyniki
 wp-playground run-blueprint --blueprint=$B --mount=$W:/wordpress/wp-content/plugins/woocommerce --mount=$PWD/wyniki:/wyniki
 cat wyniki/stan.json     # {"wc":"11.1.2","waluta":"PLN","vat":{… "tax_rate":"23.0000" …},"produkt":10,"cena":"39.00"}

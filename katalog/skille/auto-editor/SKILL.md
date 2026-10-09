@@ -20,7 +20,7 @@ description: auto-editor — automatyczne wycinanie ciszy i martwych fragmentów
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie `auto-editor` jest w `PATH` przez `/danaco/programy/bin/auto-editor`. Katalog programu: `/danaco/programy/wideo/auto-editor/program`. Wersja: **31.6.0** (`auto-editor --version`). Licencja: projekt auto-editor (WyattBlue i społeczność) publikowany jako otwarte oprogramowanie — sprawdź dokładny tekst licencji w repozytorium źródłowym przed cytowaniem w dokumencie prawnym; w tej instalacji nie znaleziono dołączonego pliku LICENSE.
+Polecenie `auto-editor` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/auto-editor`. Katalog programu: `/danaco-nexus/danaco-programs/wideo/auto-editor/program`. Wersja: **31.6.0** (`auto-editor --version`). Licencja: projekt auto-editor (WyattBlue i społeczność) publikowany jako otwarte oprogramowanie — sprawdź dokładny tekst licencji w repozytorium źródłowym przed cytowaniem w dokumencie prawnym; w tej instalacji nie znaleziono dołączonego pliku LICENSE.
 
 Narzędzie wewnętrznie korzysta z FFmpeg do dekodowania/kodowania — praca bezokienna, tylko CPU. Operacje na krótkich klipach testowych trwały ułamki sekundy; na materiałach produkcyjnych (webinar 60+ minut) czas rośnie proporcjonalnie do długości i rozdzielczości źródła, głównie z powodu kodowania wyjścia (ta sama fizyka co przy zwykłym `ffmpeg`) — dla długich materiałów stosuj `nice -n 19 ionice -c3 timeout 900` zgodnie z ogólną zasadą serwera produkcyjnego.
 
@@ -63,7 +63,7 @@ Jak to czytać:
   a mową. Policz go:
 
   ```bash
-  python-dzwiek /danaco/programy/katalog/skille/auto-editor/references/prog.py nagranie.mp4
+  python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/auto-editor/references/prog.py nagranie.mp4
   # tło 0.007, mowa 0.273 szczytu; proponowany próg 0.045 (średnia geometryczna)
   ```
 - **Margines decyduje o rytmie.** Lektor naturalnie mówi ok. 2–2,5 słowa/s z pauzami między

@@ -39,12 +39,12 @@ jest równie dobry.
 
 ```
 rg --version        # ripgrep 15.2.0 (rev e89fff89ac) (+PCRE2)
-command -v rg         # /danaco/programy/bin/rg
+command -v rg         # /danaco-nexus/danaco-programs/bin/rg
 ```
 
-`/danaco/programy/bin/rg` to **dowiązanie** do `/danaco/programy/kod/narzedzia/rg` — pojedyncza binarka
+`/danaco-nexus/danaco-programs/bin/rg` to **dowiązanie** do `/danaco-nexus/danaco-programs/kod/narzedzia/rg` — pojedyncza binarka
 Rust, bez zależności. Na PATH przez `sciezki.sh`. Wersja 15.2.0 zbudowana z **PCRE2** (`-P` działa).
-Rejestr: `/danaco/programy/katalog/rejestr/kod.json`, dział `kod`, próba `rg --version`.
+Rejestr: `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod`, próba `rg --version`.
 
 ## 3. Pliki tymczasowe, cache i reguły ignorowania
 
@@ -53,7 +53,7 @@ Rejestr: `/danaco/programy/katalog/rejestr/kod.json`, dział `kod`, próba `rg -
   git** (gdy w drzewie jest `.git`); `.ignore` i `.rgignore` działają **zawsze**, niezależnie od gita.
   Zweryfikowano (sekcja 8). Do wyłączenia wszystkich reguł: `--no-ignore`; do przeszukania też ukrytych:
   `--hidden`; do binarnych: `--binary`/`-a`.
-- Próby i dane testowe trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), nie w projekcie ani `~`.
+- Próby i dane testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
 - Globalny plik konfiguracyjny wskazuje zmienna `RIPGREP_CONFIG_PATH` — na tym serwerze nie ustawiaj go
   globalnie; jednorazowe opcje podawaj w wierszu poleceń.
 - **Kolejność reguł ignorowania:** rg łączy `.gitignore`, `.ignore`, `.rgignore` i wpisy `-g '!…'`, przy

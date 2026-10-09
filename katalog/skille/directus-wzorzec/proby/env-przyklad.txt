@@ -1,7 +1,7 @@
 KEY=4f3841be-4a09-4d02-bdc7-f31e816dee6e
 SECRET=bdbd8aeb7517583a59ed56d8be9f3e36f7ba1f2d3045d16b1df24d753c2c19da
 DB_CLIENT=sqlite3
-DB_FILENAME=/danaco/uzytkownik/admin/tmp/skille-proby/directus-wzorzec/projekt/dane.db
+DB_FILENAME=/danaco-nexus/danaco-user/admin/tmp/skille-proby/directus-wzorzec/projekt/dane.db
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=DanacoTest123!
 PORT=18055

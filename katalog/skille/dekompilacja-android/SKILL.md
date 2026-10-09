@@ -53,15 +53,15 @@ apktool --version   # 3.0.3
 jadx --version      # 1.5.6
 ```
 
-Oba w `PATH` (`/danaco/programy/bin/apktool`, `/danaco/programy/bin/jadx`) jako skrypty
-powłoki wskazujące na dedykowane JDK 21 (`/danaco/programy/kod/java/jdk-21`) i właściwe pliki:
-- `apktool` → `java -jar /danaco/programy/kod/apktool/program/apktool_3.0.3.jar`
-- `jadx` → `/danaco/programy/kod/jadx/program/bin/jadx` (JDK 21 ustawiany przez `JAVA_HOME`/`PATH`
+Oba w `PATH` (`/danaco-nexus/danaco-programs/bin/apktool`, `/danaco-nexus/danaco-programs/bin/jadx`) jako skrypty
+powłoki wskazujące na dedykowane JDK 21 (`/danaco-nexus/danaco-programs/kod/java/jdk-21`) i właściwe pliki:
+- `apktool` → `java -jar /danaco-nexus/danaco-programs/kod/apktool/program/apktool_3.0.3.jar`
+- `jadx` → `/danaco-nexus/danaco-programs/kod/jadx/program/bin/jadx` (JDK 21 ustawiany przez `JAVA_HOME`/`PATH`
   w skrypcie wrappera).
 
 Do **przygotowania materiału testowego** (sekcja 5) przydatne jest też Android SDK:
-`/danaco/programy/kod/android/sdk` — `build-tools/36.0.0/{aapt2,d8}`, `platforms/android-36/android.jar`,
-`platform-tools/adb`. Dedykowane JDK do kompilacji Javy: `/danaco/programy/kod/java/jdk-21/bin/{javac,jar,java}`.
+`/danaco-nexus/danaco-programs/kod/android/sdk` — `build-tools/36.0.0/{aapt2,d8}`, `platforms/android-36/android.jar`,
+`platform-tools/adb`. Dedykowane JDK do kompilacji Javy: `/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/{javac,jar,java}`.
 
 ## 3. Warunki pracy agenta
 
@@ -69,7 +69,7 @@ Dokładny tekst z instrukcji Nexusa (`_zrodla/srodowisko-pracy-agenta.txt`, sekc
 pracy"):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog,
-> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem
 > `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do
 > odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu
@@ -92,9 +92,9 @@ pracy"):
 > Kosza też nie ma: `rm` kasuje od razu, ale tylko w katalogu roboczym. Pliki użytkownika
 > dostajesz jako kopie, więc oryginałów w rozmowie i w chmurze nie zmienisz ani nie usuniesz.
 
-(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco/programy/modele`;
-`{zasoby}` = `/danaco/programy/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
-programy)" `/danaco/programy/INDEKS.md`; dla `apktool`/`jadx` żadne z nich nie są potrzebne, obie prace są
+(`{rdzenie}` = liczba wątków CPU faktycznie dostępnych zadaniu; `{modele}` = `/danaco-nexus/danaco-programs/modele`;
+`{zasoby}` = `/danaco-nexus/danaco-programs/zasoby` — oba potwierdzone na ns341156 w sekcji „Zasoby (nie
+programy)" `/danaco-nexus/danaco-programs/INDEKS.md`; dla `apktool`/`jadx` żadne z nich nie są potrzebne, obie prace są
 samowystarczalne.)
 
 **Co to znaczy konkretnie dla `apktool`/`jadx` — sprawdzone testem:**
@@ -126,9 +126,9 @@ samowystarczalne.)
    Pierwsze użycie z pustym `-p` samo rozpakuje potrzebny framework (patrz punkt 1) — bez żadnego
    ruchu sieciowego, jedynie zapis do wskazanego, zapisywalnego katalogu.
    Sprawdzone 02.10.2026 jako `agent`: bez `-p` apktool 3.0.3 bierze `XDG_DATA_HOME`
-   (`pam_env.conf`: `/danaco/cache/konta/<konto>/local/share`) — framework w
+   (`pam_env.conf`: `/danaco-nexus/danaco-cache/konta/<konto>/local/share`) — framework w
    `…/local/share/apktool/framework/1.apk`, kod 0; z `-p $PWD/fw` też kod 0. Nakładka `apktool` nie
-   wczytuje pomocnika `bin/.zapis-konta.sh`, a w piaskownicy Nexusa `/danaco/cache` jest tylko do
+   wczytuje pomocnika `bin/.zapis-konta.sh`, a w piaskownicy Nexusa `/danaco-nexus/danaco-cache` jest tylko do
    odczytu (i `XDG_DATA_HOME` z `pam_env.conf` tam nie dociera) — dlatego `-p` w katalogu zadania
    zostaje regułą.
 3. **`jadx` też domyślnie pisze poza katalog roboczy** (potwierdzone `jadx --print-files`): plik
@@ -215,13 +215,13 @@ jar cfe powitanie.jar Powitanie Powitanie.class
 ```
 
 **Dla `apktool` — potrzebny prawdziwy `.apk`.** Na serwerze testowym `find ... -iname "*.apk"` pod
-`/danaco/programy` znalazło tylko APK-i pomocnicze innych narzędzi (np. `uiautomator2/app-uiautomator.apk`
+`/danaco-nexus/danaco-programs` znalazło tylko APK-i pomocnicze innych narzędzi (np. `uiautomator2/app-uiautomator.apk`
 w środowisku automatyzacji przeglądarki, APK-i testowe Appium) — **można ich użyć jako materiału
 testowego, jeśli są dostępne**, ale najbezpieczniej i najbardziej przenośnie jest **zbudować
 własny, minimalny APK ręcznie** z Android SDK, bez Gradle. Nie musi być podpisany ani instalowalny
 na urządzeniu — wystarczy, żeby `apktool` potrafił go zdekodować i ponownie złożyć:
 ```bash
-SDK=/danaco/programy/kod/android/sdk
+SDK=/danaco-nexus/danaco-programs/kod/android/sdk
 BT="$SDK/build-tools/36.0.0"
 ANDROID_JAR="$SDK/platforms/android-36/android.jar"
 mkdir -p res/values
@@ -424,7 +424,7 @@ rozpakowany do wskazanego katalogu i będzie reużyty przy kolejnych wywołaniac
 
 - **apktool**: Apache License 2.0 (baner `apktool --version`: „Apache License 2.0
   (https://www.apache.org/licenses/LICENSE-2.0)"), autorzy Ryszard Wiśniewski i Connor Tumbleson.
-- **jadx**: Apache License 2.0 (plik `LICENSE` w `/danaco/programy/kod/jadx/program/`).
+- **jadx**: Apache License 2.0 (plik `LICENSE` w `/danaco-nexus/danaco-programs/kod/jadx/program/`).
 
 Obie wolne, komercyjne bez ograniczeń. Żadne modele AI ani dane zewnętrzne z osobną licencją nie
 są zaangażowane — framework zastępczy `apktool` (sekcja 3) jest częścią tego samego pliku JAR na

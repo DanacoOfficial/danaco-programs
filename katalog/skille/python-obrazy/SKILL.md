@@ -5,7 +5,7 @@ description: "Środowisko Pythona „obrazy” (python-obrazy): diffusers 0.40, 
 
 # python-obrazy — diffusers na CPU: fotorealizm SDXL, ocena SigLIP, komponenty modeli
 
-Środowisko `/danaco/programy/obraz/python-obrazy/srodowisko` (Python 3.13), polecenie
+Środowisko `/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko` (Python 3.13), polecenie
 `python-obrazy` (nakładka `exec` na interpreter). Sprawdzone 02.10.2026 na danaco-nexus
 (CPU, 8 wątków, serwer obciążony przez inne zadania).
 
@@ -26,8 +26,8 @@ description: "Środowisko Pythona „obrazy” (python-obrazy): diffusers 0.40, 
 **Wycofane 02.10.2026:** SDXL-Turbo (licencja niekomercyjna; model usunięty z dysku) i CLIP ViT-B/32
 (bez odwołań) — skrypty skilla z nich nie korzystają.
 
-Modele: `/danaco/programy/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors` (6,94 GB,
-jeden plik SDXL z wbudowanymi enkoderami i VAE). Pozostałe modele obrazu w `/danaco/programy/modele/obraz`
+Modele: `/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors` (6,94 GB,
+jeden plik SDXL z wbudowanymi enkoderami i VAE). Pozostałe modele obrazu w `/danaco-nexus/danaco-programs/modele/obraz`
 to GGUF i pojedyncze pliki dla `sd-cpp`/`comfyui`; pełnych potoków diffusers dla nich nie ma.
 
 ## 2. RealVisXL 5 w diffusers — co działa i z jakimi nastawami
@@ -56,7 +56,7 @@ Przed uruchomieniem `free -h` (≥ 25 GB wolne) i najwyżej jeden taki proces na
 ### Przepis 1. Obraz z opisu
 
 ```bash
-R=/danaco/programy/katalog/skille/python-obrazy/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-obrazy/references
 OMP_NUM_THREADS=8 nice -n 19 timeout 1800 python-obrazy $R/sdxl_realvis.py \
   "product photo of a white ceramic coffee mug on a wooden table, soft daylight" -n 2 -o warianty
 # model 5,5 s; warianty/wariant_1.png, wariant_2.png (ziarna 1, 2), ok. 5–6 min na wariant 768 px
@@ -93,7 +93,7 @@ python-obrazy $R/clipscore.py "white ceramic coffee mug on a wooden table|two mu
 # rv768.png white ceramic coffee mug on a wooden table: kos 0.159 p 0.779 | two mugs: kos 0.110 p 0.014 | a dog on grass: kos 0.003 p 0.000
 ```
 
-SigLIP so400m-patch14-384 (`/danaco/programy/modele/ocena/siglip-so400m-patch14-384`, 7,4 s na obraz
+SigLIP so400m-patch14-384 (`/danaco-nexus/danaco-programs/modele/ocena/siglip-so400m-patch14-384`, 7,4 s na obraz
 z wczytaniem modelu). Skrypt wypisuje kosinus i prawdopodobieństwo sigmoid (`logit_scale`, `logit_bias`
 modelu). **Czytaj względnie:** kosinusy SigLIP są niskie (0,10–0,20 dla trafnego opisu), więc porównuj
 z opisami alternatywnymi; p > 0,5 dla opisu docelowego i p < 0,05 dla „two mugs”/„deformed” to dobry
@@ -110,9 +110,9 @@ Uwaga: `ocena/clip-vit-l-14` to plik `ViT-L-14.pt` w formacie OpenAI CLIP, nie w
 import torch
 from diffusers import StableDiffusionXLPipeline, DPMSolverMultistepScheduler
 torch.set_num_threads(8)
-K = '/danaco/programy/katalog/skille/python-obrazy/references/sdxl-konfig'
+K = '/danaco-nexus/danaco-programs/katalog/skille/python-obrazy/references/sdxl-konfig'
 pipe = StableDiffusionXLPipeline.from_single_file(
-    '/danaco/programy/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors',
+    '/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors',
     config=K, torch_dtype=torch.float32, local_files_only=True)
 pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, use_karras_sigmas=True)
 img = pipe(prompt='…', negative_prompt='blurry, deformed', num_inference_steps=12, guidance_scale=5.0,
@@ -132,7 +132,7 @@ img.save('obraz.png')
 ```python
 import math
 from safetensors import safe_open
-with safe_open('/danaco/programy/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors', 'pt') as s:
+with safe_open('/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors', 'pt') as s:
     k = list(s.keys())
     print(len(k), s.get_slice(k[0]).get_dtype(), s.metadata())
     print(sum(math.prod(s.get_slice(x).get_shape()) for x in k) / 1e9, 'mld parametrów')

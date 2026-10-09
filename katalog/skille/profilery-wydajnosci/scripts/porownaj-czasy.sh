@@ -6,7 +6,7 @@
 #   Polecenia muszą dawać TEN SAM wynik – skrypt porównuje sumy kontrolne wyjścia przed pomiarem.
 set -uo pipefail; export LC_ALL=C
 A=${1:?przed}; B=${2:?po}; N=${3:-20}; W=${4:-3}
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/porown.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/porown.XXXX")
 ha=$(bash -c "$A" 2>/dev/null | sha256sum | cut -c1-16); hb=$(bash -c "$B" 2>/dev/null | sha256sum | cut -c1-16)
 [ "$ha" = "$hb" ] && echo "wyjście identyczne (sha256 $ha) – porównujemy to samo zadanie" \
                   || echo "UWAGA: wyjścia RÓŻNE ($ha vs $hb) – optymalizacja zmieniła wynik!"

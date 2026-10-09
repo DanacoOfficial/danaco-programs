@@ -1,4 +1,4 @@
 #!/bin/sh
 # PowerShell 7.6.6 (pwsh): skrypty PowerShell na Linuksie, zdalne sesje do Windows (Enter-PSSession przez SSH/WinRM).
 export POWERSHELL_TELEMETRY_OPTOUT=1 POWERSHELL_UPDATECHECK=Off DOTNET_CLI_TELEMETRY_OPTOUT=1
-exec /danaco/programy/kod/powershell/program/pwsh "$@"
+exec /danaco-nexus/danaco-programs/kod/powershell/program/pwsh "$@"

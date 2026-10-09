@@ -1,8 +1,8 @@
 #!/bin/bash
 D=/danaco/nexus/skille-robocze/moss-tts/proby
 LOCK=/danaco/nexus/skille-robocze/.ciezki.lock
-PY=/danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python
-CFG=/danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml
+PY=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/srodowisko/bin/python
+CFG=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml
 run() {
   local name="$1"; shift
   local S=$(date +%s.%N)

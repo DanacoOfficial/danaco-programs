@@ -1,0 +1,38 @@
+# skill: goaccess
+# danaco-id: danaco-id-1218
+# program: goaccess
+# plik: assets/combined-proba.log
+# Próbny dziennik dostępu w formacie COMBINED (30 żądań, 01–03.10.2026 UTC).
+# Dane sztuczne: adresy z zakresów dokumentacyjnych 192.0.2.0/24 i 198.51.100.0/24, host www.example.com.
+192.0.2.10 - - [01/Oct/2026:08:05:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.10 - - [01/Oct/2026:08:06:00 +0000] "GET /cennik HTTP/1.1" 200 3300 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.11 - - [01/Oct/2026:09:15:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.11 - - [01/Oct/2026:09:16:00 +0000] "GET /kontakt HTTP/1.1" 200 2100 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+198.51.100.7 - - [01/Oct/2026:10:00:00 +0000] "GET /robots.txt HTTP/1.1" 200 120 "-" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+198.51.100.7 - - [01/Oct/2026:10:01:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+198.51.100.23 - - [01/Oct/2026:11:30:00 +0000] "GET /wp-login.php HTTP/1.1" 404 150 "-" "curl/8.5.0"
+198.51.100.23 - - [01/Oct/2026:11:31:00 +0000] "GET /.env HTTP/1.1" 404 150 "-" "curl/8.5.0"
+192.0.2.12 - - [01/Oct/2026:12:00:00 +0000] "POST /api/formularz HTTP/1.1" 500 90 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.13 - - [01/Oct/2026:13:45:00 +0000] "GET /stary-adres HTTP/1.1" 301 0 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.10 - - [02/Oct/2026:07:10:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.10 - - [02/Oct/2026:07:11:00 +0000] "GET /blog HTTP/1.1" 200 8800 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.14 - - [02/Oct/2026:08:20:00 +0000] "GET /blog HTTP/1.1" 200 8800 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.14 - - [02/Oct/2026:08:21:00 +0000] "GET /blog/wpis-1 HTTP/1.1" 200 9900 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+198.51.100.8 - - [02/Oct/2026:09:00:00 +0000] "GET /sitemap.xml HTTP/1.1" 200 700 "-" "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+198.51.100.8 - - [02/Oct/2026:09:01:00 +0000] "GET /blog HTTP/1.1" 200 8800 "-" "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+198.51.100.23 - - [02/Oct/2026:14:05:00 +0000] "GET /admin HTTP/1.1" 404 150 "-" "curl/8.5.0"
+198.51.100.23 - - [02/Oct/2026:14:06:00 +0000] "GET /phpmyadmin/ HTTP/1.1" 404 150 "-" "curl/8.5.0"
+192.0.2.12 - - [02/Oct/2026:15:40:00 +0000] "POST /api/formularz HTTP/1.1" 200 60 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.15 - - [02/Oct/2026:16:00:00 +0000] "GET /cennik HTTP/1.1" 200 3300 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.16 - - [03/Oct/2026:06:30:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.16 - - [03/Oct/2026:06:31:00 +0000] "GET /kontakt HTTP/1.1" 200 2100 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+198.51.100.7 - - [03/Oct/2026:08:00:00 +0000] "GET /blog/wpis-1 HTTP/1.1" 200 9900 "-" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+192.0.2.10 - - [03/Oct/2026:09:12:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.17 - - [03/Oct/2026:10:50:00 +0000] "GET /nie-ma-takiej HTTP/1.1" 404 150 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.12 - - [03/Oct/2026:11:00:00 +0000] "POST /api/formularz HTTP/1.1" 502 90 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+192.0.2.18 - - [03/Oct/2026:12:30:00 +0000] "GET /cennik HTTP/1.1" 200 3300 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+198.51.100.23 - - [03/Oct/2026:13:00:00 +0000] "GET /.git/config HTTP/1.1" 404 150 "-" "curl/8.5.0"
+192.0.2.19 - - [03/Oct/2026:14:20:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+192.0.2.19 - - [03/Oct/2026:15:00:00 +0000] "GET /blog HTTP/1.1" 200 8800 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `goaccess` · danaco-id-1218 · plik `assets/combined-proba.log`

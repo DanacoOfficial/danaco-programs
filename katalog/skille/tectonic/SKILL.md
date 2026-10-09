@@ -5,8 +5,8 @@ description: "Składa dokumenty LaTeX do PDF bez ręcznego zarządzania pakietam
 
 # tectonic — LaTeX do PDF z poprawną polską typografią i kontrolą składu
 
-Tectonic 0.17.0 (`/danaco/programy/bin/tectonic`, silnik XeTeX): sam pobiera pakiety i trzyma je w
-`TECTONIC_CACHE_DIR=/danaco/cache/tectonic` (wspólna, rozgrzana pamięć), wykonuje tyle przebiegów,
+Tectonic 0.17.0 (`/danaco-nexus/danaco-programs/bin/tectonic`, silnik XeTeX): sam pobiera pakiety i trzyma je w
+`TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic` (wspólna, rozgrzana pamięć), wykonuje tyle przebiegów,
 ile potrzeba (spis treści, odsyłacze), sam uruchamia `bibtex`. Sprawdzone 02.10.2026 na danaco-nexus.
 
 ## 1. Kiedy LaTeX/tectonic, kiedy coś innego
@@ -43,7 +43,7 @@ Zasady polskiej typografii w LaTeX:
   jednostką i numerem (`5~kg`, `s.~12`, `nr~5`) — LaTeX tego nie robi sam;
 - liczby i jednostki przez `siunitx` z `locale=PL` (przecinek dziesiętny, spacja tysięcy);
 - krój musi mieć polskie znaki z ogonkami jako glify (TeX Gyre, Latin Modern, Libertinus, kroje z
-  `/danaco/programy/zasoby/kroje` przez `fontspec` i ścieżkę `Path=`); ogonki „sklejane”
+  `/danaco-nexus/danaco-programs/zasoby/kroje` przez `fontspec` i ścieżkę `Path=`); ogonki „sklejane”
   ze starych krojów Type 1 wyglądają źle i psują wyszukiwanie w PDF.
 
 ## 3. Kompilacja i kody wyjścia
@@ -105,9 +105,9 @@ verapdf -f 2b --format text raport-pdfa.pdf    # sprawdzone: PASS (przed konwers
   się `Running external tool biber … No such file or directory`. Używaj
   `\usepackage[backend=bibtex]{biblatex}` (tectonic uruchamia `/usr/bin/bibtex` sam) albo klasycznego
   `\bibliography{}`.
-- **Pamięć pakietów:** obecnie `TECTONIC_CACHE_DIR=/danaco/cache/tectonic` jest w środowisku sesji.
+- **Pamięć pakietów:** obecnie `TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic` jest w środowisku sesji.
   Jeśli każde wywołanie kończy się `error: Permission denied (os error 13)` — zmienna wskazuje
-  nieistniejący katalog (stare sesje): `export TECTONIC_CACHE_DIR=/danaco/cache/tectonic`.
+  nieistniejący katalog (stare sesje): `export TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic`.
 - **pdfx/PDF/A** — sekcja 5.
 - `-Z deterministic-mode` łamie SyncTeX; do powtarzalności wystarcza `SOURCE_DATE_EPOCH`.
 
@@ -117,7 +117,7 @@ verapdf -f 2b --format text raport-pdfa.pdf    # sprawdzone: PASS (przed konwers
 |---|---|---|
 | strona 612 × 792 | opcja klasy `a4paper` ignorowana | `geometry` lub `-Z paper-size=a4` |
 | `Running external tool biber` | brak biber | `backend=bibtex` |
-| `Permission denied (os error 13)` przy każdym pliku | zła `TECTONIC_CACHE_DIR` | `/danaco/cache/tectonic` |
+| `Permission denied (os error 13)` przy każdym pliku | zła `TECTONIC_CACHE_DIR` | `/danaco-nexus/danaco-cache/tectonic` |
 | `Package pdfx Error: CreationDate` | pdfx niezgodny z tectonic | PDF/A przez `gs` |
 | kwadraty zamiast ogonków | krój bez polskich glifów | `fontspec` + TeX Gyre / Libertinus |
 | liczby `1,234.5` | brak `siunitx` z `locale=PL` | `\usepackage[locale=PL]{siunitx}` |

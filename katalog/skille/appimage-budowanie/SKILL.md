@@ -16,8 +16,8 @@ description: "Budowa AppImage (jeden plik uruchamialny na wielu dystrybucjach Li
 | Skrypt Pythona/powłoki | najpierw binarka (PyInstaller, Nuitka), potem AppImage — albo zwykły `tar.gz` | linuxdeploy przyjmuje tylko ELF |
 
 Narzędzia na serwerze (01.10.2026): `linuxdeploy 1-alpha (07333c6, build 368)`,
-`appimagetool continuous (8c8c91f, build 295)` — nakładki w `/danaco/programy/bin`, programy w
-`/danaco/programy/kod/appimage/program`.
+`appimagetool continuous (8c8c91f, build 295)` — nakładki w `/danaco-nexus/danaco-programs/bin`, programy w
+`/danaco-nexus/danaco-programs/kod/appimage/program`.
 
 ## 2. Jak działa AppImage (to decyduje o jakości)
 
@@ -71,7 +71,7 @@ sha256sum runtime-x86_64 > runtime-x86_64.sha256      # 944 632 B w próbie
 ### 3.3 AppDir w kontenerze starszej dystrybucji
 
 ```bash
-podman run --rm -v "$PWD/projekt:/w:Z" -v /danaco/programy/kod/appimage/program:/ai:ro -w /w \
+podman run --rm -v "$PWD/projekt:/w:Z" -v /danaco-nexus/danaco-programs/kod/appimage/program:/ai:ro -w /w \
   -e ARCH=x86_64 docker.io/library/debian:12 bash -c '
     apt-get -qq update && apt-get -qq install -y gcc libc6-dev libpng-dev libsqlite3-dev zlib1g-dev file
     gcc -O2 licz.c -o licz -lz -lsqlite3 -lpng

@@ -63,11 +63,11 @@ Separator `--` chroni przed nazwami z myślnikiem, a `-print0` i `xargs -0` prze
 
 ## `sudo rm` nie jest nakładką
 
-`sudo` używa bezpiecznej ścieżki bez `/danaco/programy/bin`, więc `sudo rm` uruchamia systemowe `/usr/bin/rm`:
+`sudo` używa bezpiecznej ścieżki bez `/danaco-nexus/danaco-programs/bin`, więc `sudo rm` uruchamia systemowe `/usr/bin/rm`:
 kasuje od razu i nieodwracalnie. Do usuwania plików roota z koszem służy:
 
 ```bash
-sudo /danaco/programy/bin/rm plik
+sudo /danaco-nexus/danaco-programs/bin/rm plik
 ```
 
 Sprawdzone: plik roota trafił do kosza, właściciel root został zachowany. Agent bez wyraźnego polecenia
@@ -88,7 +88,7 @@ Nie omijaj nakładki w projektach. Do plików tymczasowych w `$TMPDIR` kosz nie 
 
 1. Kod wyjścia 0.
 2. `ls ścieżka` zwraca błąd „no such file”.
-3. W koszu: `find /danaco/kosz<odpowiadająca_ścieżka> -maxdepth 1` pokazuje wpis (poza wyjątkami, gdzie wpisu
+3. W koszu: `find /danaco-nexus/danaco-trash<odpowiadająca_ścieżka> -maxdepth 1` pokazuje wpis (poza wyjątkami, gdzie wpisu
    być nie powinno).
 
 Przed masowym usuwaniem sprawdź `du -sh` usuwanego katalogu i `df -h /danaco`.
@@ -102,7 +102,7 @@ katastrofalny. Zawartość zamontowanego katalogu można usuwać zwykłymi polec
 
 Program `danaco-kosz-fuse` przechwytuje kasowanie na poziomie systemu plików. Gdy taka nakładka stoi nad
 katalogiem projektów, `rm` wykrywa to w `/proc/self/mounts` i przekazuje sterowanie do `/bin/rm`, żeby nie
-przenosić dwa razy. W czasie testów nie była aktywna dla `/danaco/projekty`.
+przenosić dwa razy. W czasie testów nie była aktywna dla `/danaco-nexus/danaco-projects`.
 
 ---
 

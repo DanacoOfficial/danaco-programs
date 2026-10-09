@@ -24,15 +24,15 @@ kryteriach → `find`/`fd`; archiwum → `tar`/`7z`; szybkie sumy dużych zbior�
 ## 2. Środowisko na danaco-nexus (sprawdzone 01.10.2026)
 
 - `umask` konta: `0002` — nowe pliki `664`, katalogi `775` (grupa ma zapis).
-- Katalogi współdzielone (`/danaco/programy/…`) mają grupę `programy-zapis`, bit setgid (`flags: -s-`)
+- Katalogi współdzielone (`/danaco-nexus/danaco-programs/…`) mają grupę `programy-zapis`, bit setgid (`flags: -s-`)
   i domyślne ACL (`default:user:admin:rwx`, `default:user:agent:rwx`) — `getfacl -p KATALOG`. Plik
   utworzony w środku dziedziczy grupę i ACL; plik **przeniesiony** `mv` z innego miejsca zachowuje
   swoją starą grupę i prawa (to ten sam i-węzeł) — po `mv` do katalogu współdzielonego sprawdź
   `ls -l`/`getfacl`.
 - Systemy plików: `/danaco` (ext4, 1,7 TB), `/` (30 GB), `/tmp` (tmpfs w pamięci). `$TMPDIR` =
-  `/danaco/cache/konta/<konto>/tmp` leży na `/danaco`. Zapis do `~` jest zablokowany (katalog 0750
+  `/danaco-nexus/danaco-cache/konta/<konto>/tmp` leży na `/danaco`. Zapis do `~` jest zablokowany (katalog 0750
   root) — wyniki i próby w `$TMPDIR` albo w katalogu projektu.
-- `rm` to nakładka przenosząca do `/danaco/kosz` (poza `$TMPDIR` i `/tmp`, gdzie kasuje od razu).
+- `rm` to nakładka przenosząca do `/danaco-nexus/danaco-trash` (poza `$TMPDIR` i `/tmp`, gdzie kasuje od razu).
 
 ## 3. Przepisy z decyzjami
 
@@ -70,7 +70,7 @@ ln -s sub/f.txt a/link_wzgl                 # względne: działa po przeniesieni
 ln -s "$PWD/a/sub/f.txt" a/link_bezwzgl      # bezwzględne: zawsze wskazuje oryginał
 cp -a a b; readlink b/link_wzgl b/link_bezwzgl
 # sub/f.txt
-# /danaco/cache/konta/admin/tmp/grupa-6/pk/a/sub/f.txt   ← kopia nadal czyta z ORYGINAŁU
+# /danaco-nexus/danaco-cache/konta/admin/tmp/grupa-6/pk/a/sub/f.txt   ← kopia nadal czyta z ORYGINAŁU
 ```
 
 Pułapka sprawdzona: kopia z bezwzględnym linkiem „działa”, dopóki istnieje oryginał — po jego

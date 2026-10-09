@@ -59,7 +59,7 @@ Reguła: przegląd pełny to `spotbugs` i `findsecbugs` na klasach oraz `pmd` na
 | Element | Wartość |
 |---|---|
 | polecenie | `pmd` |
-| ścieżka | `/danaco/programy/bin/pmd` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/pmd` |
 | wersja | 7.28.0 |
 | dziedzina w rejestrze | kod |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |

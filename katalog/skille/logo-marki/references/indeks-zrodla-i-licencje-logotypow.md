@@ -27,7 +27,7 @@ logo wolno użyć w danym materiale.
 
 ## 1. Pliki indeksu
 
-Dane leżą w `/danaco/programy/zasoby/logotypy` (tylko do odczytu dla kont; zapis robi właściciel serwera).
+Dane leżą w `/danaco-nexus/danaco-programs/zasoby/logotypy` (tylko do odczytu dla kont; zapis robi właściciel serwera).
 
 | Plik | Zawartość |
 |---|---|

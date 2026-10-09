@@ -60,9 +60,9 @@ płynny, ale **zmyślony** tekst (przepis 16 — najważniejsza pułapka tego sk
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Polecenie: `/danaco/programy/bin/ocr-vlm` (jest w PATH). Silnik:
-`/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli`, wersja **0.5.0-dev**
-(build 1, commit `308883b`, llama.cpp/ggml). Modele w `/danaco/programy/modele/dokumenty/`:
+Polecenie: `/danaco-nexus/danaco-programs/bin/ocr-vlm` (jest w PATH). Silnik:
+`/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli`, wersja **0.5.0-dev**
+(build 1, commit `308883b`, llama.cpp/ggml). Modele w `/danaco-nexus/danaco-programs/modele/dokumenty/`:
 
 ```
 ocr-szybki-gguf/ocr-szybki-Q8_0.gguf                         3,1 GB
@@ -150,7 +150,7 @@ Próby: pojedyncza kolejka autorów dla ciężkich programów (`nice -n 19 ionic
 katalog prób własny (nie katalog z poufnymi aktami); kolejkę ciężkich programów dla agenta zapewnia
 `run_program` automatycznie, nie trzeba jej odtwarzać. Próbki syntetyczne: PNG z tekstem drukowanym/tabelą
 złożone z HTML przez `weasyprint` + `pdftoppm -r 300`, odręczne wpisy złożone krojami **Caveat** i
-**Kalam** (`/danaco/programy/zasoby/web/kroje/google/ofl/`, oba mają pełny komplet polskich znaków
+**Kalam** (`/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/`, oba mają pełny komplet polskich znaków
 diakrytycznych — sprawdzone `magick … caption:`; krój **Homemade Apple** ich NIE ma, pomija ą/ę/ż/ś
 w renderze, więc nie nadaje się do polskich próbek testowych), maszynopis krojem **Special Elite**
 (`…/google/apache/specialelite/`). Wszystkie czasy: serwer współdzielony, `nice -n 19`, 16–28 z 32

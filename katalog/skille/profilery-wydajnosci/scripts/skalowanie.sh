@@ -6,7 +6,7 @@
 #   Polecenie czyta rozmiar z $N. Czas = minimum z przebiegów (najmniej zaszumione).
 set -uo pipefail; export LC_ALL=C
 CMD=${1:?polecenie}; ROZM=${2:?rozmiary}; R=${3:-3}
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/skal.XXXX")
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/skal.XXXX")
 for n in $ROZM; do
   N=$n hyperfine -N --runs "$R" --export-json "$T/$n.json" "N=$n $CMD" >/dev/null 2>&1 \
    || hyperfine --runs "$R" --export-json "$T/$n.json" "N=$n $CMD" >/dev/null 2>&1

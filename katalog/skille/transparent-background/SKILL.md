@@ -26,16 +26,16 @@ Kiedy NIE — i czym (wszystko na tym serwerze):
 | najostrzejsza maska, pojedyncze ważne zdjęcie | `rembg i -m birefnet-general` | najmniej półprzezroczystych pikseli (przepis 3), ale 9,6 GB RAM i 13–23 s |
 | dopracowanie trudnej krawędzi z trimapą | `pymatting` | alpha matting z ręczną trimapą |
 | usunięcie obiektu i domalowanie tła | `iopaint` | inpainting, nie segmentacja |
-| zaznaczenie konkretnego obiektu punktem/ramką | model `sam2.1-hiera-large` (`/danaco/programy/modele/obraz/`) | segmentacja wskazanego obiektu, nie „najważniejszego” |
+| zaznaczenie konkretnego obiektu punktem/ramką | model `sam2.1-hiera-large` (`/danaco-nexus/danaco-programs/modele/obraz/`) | segmentacja wskazanego obiektu, nie „najważniejszego” |
 
 ## 2. Uruchamianie na serwerze
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `/danaco/programy/bin/transparent-background` (nakładka sh) → `/danaco/programy/obraz/transparent-background/srodowisko/bin/transparent-background` |
-| Python środowiska (API) | `/danaco/programy/obraz/transparent-background/srodowisko/bin/python` |
-| Wagi | `/danaco/programy/modele/obraz/inspyrenet/ckpt_base.pth` (wejście 1024 px), `ckpt_fast.pth` (384 px) — po 368 MB, MD5 zgodne z pakietem |
-| Konfiguracja | nakładka ustawia `TRANSPARENT_BACKGROUND_FILE_PATH=/danaco/cache/konta/<konto>` — tam powstaje `.transparent-background/config.yaml` (nie w `~`) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/transparent-background` (nakładka sh) → `/danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/transparent-background` |
+| Python środowiska (API) | `/danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/python` |
+| Wagi | `/danaco-nexus/danaco-programs/modele/obraz/inspyrenet/ckpt_base.pth` (wejście 1024 px), `ckpt_fast.pth` (384 px) — po 368 MB, MD5 zgodne z pakietem |
+| Konfiguracja | nakładka ustawia `TRANSPARENT_BACKGROUND_FILE_PATH=/danaco-nexus/danaco-cache/konta/<konto>` — tam powstaje `.transparent-background/config.yaml` (nie w `~`) |
 | Urządzenie | CPU (`Device=cpu`), bez sieci |
 
 Nakładka sama dokleja `--ckpt` według `-m` (`base` domyślnie, `fast`). **`-m base-nightly` nie działa**
@@ -91,7 +91,7 @@ krawędzi obiektu (styk z podłożem to najczęstsze miejsce błędu).
 
 ## 5. Przepisy krok po kroku (sprawdzone 02.10.2026)
 
-Zdjęcia z `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/` (kobieta `T8LSMfnGUKs`, szczeniak
+Zdjęcia z `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/` (kobieta `T8LSMfnGUKs`, szczeniak
 `U6VJTsimGy4`), zmniejszone `vips thumbnail … 800`. Katalog prób w `$TMPDIR`.
 
 ### Przepis 1. Katalog zdjęć — szybki przebieg i kontrola
@@ -155,11 +155,11 @@ Dowolny kolor i wiele plików przy jednym wczytaniu modelu — API (sprawdzone: 
 po JPEG):
 
 ```python
-# uruchom: /danaco/programy/obraz/transparent-background/srodowisko/bin/python packshot.py *.jpg
+# uruchom: /danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/python packshot.py *.jpg
 import sys
 from PIL import Image
 from transparent_background import Remover
-r = Remover(mode='base', ckpt='/danaco/programy/modele/obraz/inspyrenet/ckpt_base.pth')
+r = Remover(mode='base', ckpt='/danaco-nexus/danaco-programs/modele/obraz/inspyrenet/ckpt_base.pth')
 for p in sys.argv[1:]:
     img = Image.open(p).convert('RGB')
     r.process(img, type='rgba').save(p.rsplit('.', 1)[0] + '-alfa.png')

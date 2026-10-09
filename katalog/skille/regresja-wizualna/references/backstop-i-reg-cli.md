@@ -71,7 +71,7 @@ scenariuszem (własny `url` typu `file://…`) — domyślny wzorzec testuje **c
 
 **2. Utworzenie wzorca**
 ```bash
-export PUPPETEER_EXECUTABLE_PATH=/danaco/programy/bin/chrome
+export PUPPETEER_EXECUTABLE_PATH=/danaco-nexus/danaco-programs/bin/chrome
 backstop reference --config=backstop.json
 ```
 Wynik: `CREATING NEW REFERENCE FILE`, `successfully executed in [0.548s]`, plik

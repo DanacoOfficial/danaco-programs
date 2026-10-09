@@ -46,10 +46,10 @@ Mocne strony:
 ## Uruchamianie na serwerze Nexusa
 
 Polecenie: `vale` (katalog `dokumenty/vale` w nowym układzie, plik wykonywalny w
-`/danaco/programy/bin`, jest w `PATH`). Zweryfikowana wersja: `vale --version` →
+`/danaco-nexus/danaco-programs/bin`, jest w `PATH`). Zweryfikowana wersja: `vale --version` →
 **vale version 3.19.0**.
 
-Pakiety stylów na dysku (`/danaco/programy/dokumenty/vale/program/styles`):
+Pakiety stylów na dysku (`/danaco-nexus/danaco-programs/dokumenty/vale/program/styles`):
 - `styles/write-good/` — 8 reguł (Cliches, E-Prime, Illusions, Passive, So, ThereIs, TooWordy, Weasel).
 - `styles/proselint/` — ok. 30 reguł (Airlinese, AnimalLabels, Annotations, Apologizing, Archaisms,
   But, Cliches, CorporateSpeak, Currency, Cursing, DateCase/Midnight/Redundancy/Spacing,
@@ -114,7 +114,7 @@ więcej niż `max` razy — np. to samo słowo kluczowe cztery razy w jednym aka
 **1. Minimalny config i pierwsze uruchomienie na angielskim tekście**
 ```ini
 # .vale.ini
-StylesPath = /danaco/programy/dokumenty/vale/program/styles
+StylesPath = /danaco-nexus/danaco-programs/dokumenty/vale/program/styles
 MinAlertLevel = suggestion
 
 [*.md]
@@ -230,11 +230,11 @@ razem — szybsze w dużym repo (skala projektów www Danaco: 200+ podstron).
 
 **13. Pakiet stylu „TypografiaPL” – polska typografia i kolokwializmy (sprawdzone 01.10.2026)**
 
-Gotowe reguły w skillu: `/danaco/programy/katalog/skille/vale/references/TypografiaPL/` – `Pauza.yml`
+Gotowe reguły w skillu: `/danaco-nexus/danaco-programs/katalog/skille/vale/references/TypografiaPL/` – `Pauza.yml`
 (dywiz ze spacjami → półpauza), `Cudzyslow.yml` (`"…"` → `„…”`), `Spacje.yml` (podwójna spacja, błąd),
 `Kolokwializmy.yml` (substitution: „w każdym bądź razie”, „ilość osób”, „w/w”, „póki co”).
 ```bash
-mkdir -p styles && cp -r /danaco/programy/katalog/skille/vale/references/TypografiaPL styles/
+mkdir -p styles && cp -r /danaco-nexus/danaco-programs/katalog/skille/vale/references/TypografiaPL styles/
 printf 'StylesPath = styles\nMinAlertLevel = suggestion\n[*.md]\nBasedOnStyles = TypografiaPL\n' > .vale.ini
 vale --output=line tekst.md          # 0,013 s, kod 1
 # tekst.md:3:1:TypografiaPL.Kolokwializmy:Napisz „w każdym razie” zamiast „W każdym bądź razie”.

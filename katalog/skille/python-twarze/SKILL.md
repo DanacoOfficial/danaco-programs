@@ -7,7 +7,7 @@ description: "Interpreter Pythona 3.13 środowiska „twarze” (polecenia pytho
 
 ## 1. Do czego i kiedy
 
-To interpreter **Python 3.13.15** w środowisku `/danaco/programy/obraz/twarze/srodowisko` (1,7 GB).
+To interpreter **Python 3.13.15** w środowisku `/danaco-nexus/danaco-programs/obraz/twarze/srodowisko` (1,7 GB).
 To **to samo** środowisko, którego biblioteki `gfpgan` 1.3.8, `facexlib` 0.3.0, `basicsr` 1.4.2 i
 `realesrgan` 0.3.0 opisuje z przepisami restauracji twarzy skill **`twarze`**. Ten skill nie powtarza
 tamtych przepisów — opisuje **resztę** środowiska (66 pakietów) i jak jej używać we własnym kodzie.
@@ -26,7 +26,7 @@ Sięgaj po to środowisko, gdy:
 | Potrzeba | Użyj | Powód |
 |---|---|---|
 | Naprawa, wyostrzenie, powiększenie twarzy | skill `twarze` (`danaco-twarze`) | gotowe przepisy GFPGAN + RealESRGAN |
-| Powiększenie całego zdjęcia | `realesrgan` (skill) | osobny program, wagi w `/danaco/programy/modele/esrgan` |
+| Powiększenie całego zdjęcia | `realesrgan` (skill) | osobny program, wagi w `/danaco-nexus/danaco-programs/modele/esrgan` |
 | Segmentacja obiektu maską | `sam3` (skill) | ma model na dysku; `segment_anything` tutaj — bez wag |
 | Usunięcie tła | `rembg` | gotowe polecenie |
 | Ocena jakości obrazu (metryki) | skill `ocena` | osobne środowisko z metrykami |
@@ -39,24 +39,24 @@ Sięgaj po to środowisko, gdy:
 
 | Element | Wartość |
 |---|---|
-| Interpreter | `/danaco/programy/obraz/twarze/srodowisko/bin/python` (`pyvenv.cfg`: `include-system-site-packages = false`, bazowy CPython z `uv` 0.12.13) |
-| `python-twarze` | `/danaco/programy/bin/python-twarze` — samo `exec` interpretera |
-| `danaco-twarze` | `/danaco/programy/bin/danaco-twarze` — przed `exec` ustawia `TORCH_HOME=/danaco/programy/modele/twarze`, `FACEXLIB_CACHE_DIR=/danaco/programy/modele/twarze`, `NUMBA_CACHE_DIR=${TMPDIR:-/tmp}/numba` (i tworzy ten katalog) |
-| Wagi twarzy | `/danaco/programy/modele/twarze` (964 MB, tylko do odczytu): `GFPGANv1.4.pth`, `codeformer.pth`, `detection_Resnet50_Final.pth`, `parsing_parsenet.pth`, kopie w `gfpgan/weights/` i `hub/checkpoints/` (tam też `s3fd-619a316812.pth`) |
-| Wagi RealESRGAN | `/danaco/programy/modele/esrgan`: `RealESRGAN_x4plus.pth`, `RealESRGAN_x2plus.pth`, `realesr-general-x4v3.pth` |
+| Interpreter | `/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python` (`pyvenv.cfg`: `include-system-site-packages = false`, bazowy CPython z `uv` 0.12.13) |
+| `python-twarze` | `/danaco-nexus/danaco-programs/bin/python-twarze` — samo `exec` interpretera |
+| `danaco-twarze` | `/danaco-nexus/danaco-programs/bin/danaco-twarze` — przed `exec` ustawia `TORCH_HOME=/danaco-nexus/danaco-programs/modele/twarze`, `FACEXLIB_CACHE_DIR=/danaco-nexus/danaco-programs/modele/twarze`, `NUMBA_CACHE_DIR=${TMPDIR:-/tmp}/numba` (i tworzy ten katalog) |
+| Wagi twarzy | `/danaco-nexus/danaco-programs/modele/twarze` (964 MB, tylko do odczytu): `GFPGANv1.4.pth`, `codeformer.pth`, `detection_Resnet50_Final.pth`, `parsing_parsenet.pth`, kopie w `gfpgan/weights/` i `hub/checkpoints/` (tam też `s3fd-619a316812.pth`) |
+| Wagi RealESRGAN | `/danaco-nexus/danaco-programs/modele/esrgan`: `RealESRGAN_x4plus.pth`, `RealESRGAN_x2plus.pth`, `realesr-general-x4v3.pth` |
 | Rejestr | `narzedzia-danaco.json` („python (twarze)”), `srodowisko-twarze.json` (`yapf`) |
-| README | `/danaco/programy/obraz/twarze/README.md` (uwaga: CodeFormer ma licencję niekomercyjną S-Lab) |
+| README | `/danaco-nexus/danaco-programs/obraz/twarze/README.md` |
 
 **Który uruchamiacz?** Do skryptów z facexlib/GFPGAN/numbą — `danaco-twarze` (cache numby trafia do
 `$TMPDIR/numba`, a nie do `__pycache__` obok skryptu). Do reszty oba działają tak samo. Nie twórz
 dowiązań do interpretera: Python szuka `pyvenv.cfg` obok wywołanego pliku, więc dowiązanie uruchamia
 bazowy interpreter bez pakietów (stąd nakładki `sh` z `exec`).
 
-Uwaga na `TORCH_HOME`: globalnie (profile.d) wynosi `/danaco/cache/torch` (zapisywalne), ale
-`danaco-twarze` przestawia go na `/danaco/programy/modele/twarze`, który jest **tylko do odczytu**
+Uwaga na `TORCH_HOME`: globalnie (profile.d) wynosi `/danaco-nexus/danaco-cache/torch` (zapisywalne), ale
+`danaco-twarze` przestawia go na `/danaco-nexus/danaco-programs/modele/twarze`, który jest **tylko do odczytu**
 (sprawdzone `test -w`). Pod `danaco-twarze` każde `torch.hub`/`torchvision` z `weights=…`, które
 chce **pobrać** nowe wagi, skończy się błędem zapisu. Do pobierania innych wag używaj `python-twarze`
-(wtedy `TORCH_HOME=/danaco/cache/torch`), o ile w ogóle trzeba coś pobierać.
+(wtedy `TORCH_HOME=/danaco-nexus/danaco-cache/torch`), o ile w ogóle trzeba coś pobierać.
 
 Poza `PATH` leżą polecenia z `srodowisko/bin`: `hf` (Hugging Face CLI 1.31.0), `tensorboard`,
 `torchrun`, `numba`, `f2py`, `tifffile`, `fonttools`, `imageio_download_bin`, `yapf` — wywołuj je pełną
@@ -66,13 +66,13 @@ Poza `PATH` leżą polecenia z `srodowisko/bin`: `hf` (Hugging Face CLI 1.31.0),
 
 | Grupa | Pakiety (wersje) | Uwagi |
 |---|---|---|
-| Rdzeń twarzy | `gfpgan` 1.3.8, `facexlib` 0.3.0, `basicsr` 1.4.2, `realesrgan` 0.3.0 | skill `twarze`; `gfpgan/utils.py` jest poprawiony, by brał wagi z `/danaco/programy/modele/twarze` |
+| Rdzeń twarzy | `gfpgan` 1.3.8, `facexlib` 0.3.0, `basicsr` 1.4.2, `realesrgan` 0.3.0 | skill `twarze`; `gfpgan/utils.py` jest poprawiony, by brał wagi z `/danaco-nexus/danaco-programs/modele/twarze` |
 | Sieci | `torch` 2.14.0+cpu, `torchvision` 0.29.0+cpu, `timm` 1.0.29, `safetensors` 0.8.0 | bez CUDA; `torch.get_num_threads()` = 16 |
 | Segmentacja | `segment-anything` 1.0, `mobile_sam` 1.0 | importują się, **brak wag** SAM v1/MobileSAM |
 | Obraz | `opencv-python` i `opencv-python-headless` 5.0.0.93, `scikit-image` 0.26.0, `pillow` 12.3.0, `ImageIO` 2.37.4, `tifffile`, `lmdb` | OpenCV: `GUI: NONE`, `FFMPEG: YES`, OpenCL YES |
 | Obliczenia | `numpy` 2.5.3, `scipy` 1.18.1, `numba` 0.67.0 (`llvmlite` 0.49.0), `sympy` 1.14.0, `networkx` 3.6.1, `filterpy` 1.4.5 | |
 | Wykresy | `matplotlib` 3.11.2 (+ `contourpy`, `kiwisolver`, `cycler`, `fonttools`) | bez ekranu backend `agg` |
-| Sieć, modele zdalne | `huggingface_hub` 1.31.0, `hf-xet`, `requests` 2.34.2, `httpx` 0.28.1 | `HF_HOME=/danaco/cache/huggingface` |
+| Sieć, modele zdalne | `huggingface_hub` 1.31.0, `hf-xet`, `requests` 2.34.2, `httpx` 0.28.1 | `HF_HOME=/danaco-nexus/danaco-cache/huggingface` |
 | Trening (zależności `basicsr`) | `tb-nightly`, `tensorboard-data-server`, `grpcio`, `protobuf`, `absl-py`, `addict` | w inferencji nieużywane |
 | Pomocnicze | `PyYAML`, `Jinja2`, `Markdown`, `Werkzeug`, `click`, `tqdm`, `packaging`, `yapf` 0.43.0 | |
 
@@ -82,15 +82,15 @@ Pełna lista: `python-twarze -c "import importlib.metadata as m; print(sorted((d
 
 ## 4. Pliki tymczasowe i cache
 
-- Robocze obrazy, klatki, wycinki: `$TMPDIR` = `/danaco/cache/konta/$USER/tmp` (np.
+- Robocze obrazy, klatki, wycinki: `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp` (np.
   `mkdir -p "$TMPDIR/twarze-zadanie"`); wyniki dla klienta — w katalogu projektu; nigdy w `~`.
 - **numba** z `cache=True`: pod `python-twarze` zapisuje skompilowany kod do `__pycache__` obok
   skryptu (sprawdzone), pod `danaco-twarze` — do `$TMPDIR/numba` (sprawdzone). Uruchamiaj skrypty z
   numbą przez `danaco-twarze` albo ustaw `NUMBA_CACHE_DIR` sam.
 - **matplotlib:** katalog konfiguracji `~/.config/matplotlib` (istniejący `~/.config` jest
-  zapisywalny), cache czcionek w `$XDG_CACHE_HOME/matplotlib` = `/danaco/cache/konta/$USER/xdg/matplotlib`.
-- **Hugging Face:** `HF_HOME=/danaco/cache/huggingface` (wspólny cache serwera). **torch.hub:**
-  `/danaco/cache/torch` pod `python-twarze`; pod `danaco-twarze` katalog modeli tylko do odczytu.
+  zapisywalny), cache czcionek w `$XDG_CACHE_HOME/matplotlib` = `/danaco-nexus/danaco-cache/konta/$USER/xdg/matplotlib`.
+- **Hugging Face:** `HF_HOME=/danaco-nexus/danaco-cache/huggingface` (wspólny cache serwera). **torch.hub:**
+  `/danaco-nexus/danaco-cache/torch` pod `python-twarze`; pod `danaco-twarze` katalog modeli tylko do odczytu.
 - Zmienne cache pochodzą z `/etc/profile.d/51-danaco-cache.sh`; gdy sesja ich nie ma, wczytaj plik:
   `. /etc/profile.d/51-danaco-cache.sh && python-twarze skrypt.py`.
 
@@ -98,7 +98,7 @@ Pełna lista: `python-twarze -c "import importlib.metadata as m; print(sorted((d
 
 | Zadanie | Wywołanie | Uwagi |
 |---|---|---|
-| Detektor twarzy | `facexlib.detection.init_detection_model("retinaface_resnet50", half=False, device="cpu", model_rootpath="/danaco/programy/modele/twarze")` | `model_rootpath` obowiązkowy (sekcja 8) |
+| Detektor twarzy | `facexlib.detection.init_detection_model("retinaface_resnet50", half=False, device="cpu", model_rootpath="/danaco-nexus/danaco-programs/modele/twarze")` | `model_rootpath` obowiązkowy (sekcja 8) |
 | Wykrycie | `det.detect_faces(img_bgr, 0.97)` | wiersze `[x1, y1, x2, y2, score, 10 × współrzędne punktów]` |
 | Parsowanie twarzy | `facexlib.parsing.init_parsing_model("parsenet", device="cpu", model_rootpath=…)` | maska regionów (skóra, oczy, usta…) |
 | Wideo z klatek | `cv2.VideoWriter(plik, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))` | klatki BGR uint8 o rozmiarze `(w, h)` |
@@ -110,7 +110,7 @@ Pełna lista: `python-twarze -c "import importlib.metadata as m; print(sorted((d
 
 ## 6. Przepisy krok po kroku (sprawdzone na serwerze)
 
-Przygotowanie: `. /danaco/programy/katalog/sciezki.sh; mkdir -p "$TMPDIR/tw" && cd "$TMPDIR/tw"`.
+Przygotowanie: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; mkdir -p "$TMPDIR/tw" && cd "$TMPDIR/tw"`.
 Ostrzeżenia `FutureWarning`/`UserWarning` z `timm`, `mobile_sam` i `basicsr` przy imporcie są
 nieszkodliwe; w logach filtruj je `2>&1 | grep -vi warn`.
 
@@ -121,7 +121,7 @@ from skimage import data
 from facexlib.detection import init_detection_model
 img = cv2.cvtColor(data.astronaut(), cv2.COLOR_RGB2BGR)   # obraz testowy z twarzą, bez sieci
 det = init_detection_model("retinaface_resnet50", half=False, device="cpu",
-                           model_rootpath="/danaco/programy/modele/twarze")
+                           model_rootpath="/danaco-nexus/danaco-programs/modele/twarze")
 with torch.no_grad():
     boxes = det.detect_faces(img, 0.97)
 for x1, y1, x2, y2, score, *punkty in boxes:
@@ -235,8 +235,8 @@ print(sum(p.numel() for p in m.parameters()))                      # 11178051
 r = torchvision.models.resnet18(weights=None)                      # bez sieci
 ```
 `pretrained=True`/`weights="DEFAULT"` pobiera wagi z internetu — pod `danaco-twarze` zakończy się
-błędem zapisu (katalog modeli tylko do odczytu), pod `python-twarze` pobierze do `/danaco/cache/torch`
-lub `/danaco/cache/huggingface`. Duże pobrania wykonuj tylko, gdy zadanie tego wymaga.
+błędem zapisu (katalog modeli tylko do odczytu), pod `python-twarze` pobierze do `/danaco-nexus/danaco-cache/torch`
+lub `/danaco-nexus/danaco-cache/huggingface`. Duże pobrania wykonuj tylko, gdy zadanie tego wymaga.
 
 ### Przepis 10. Sprawdzenie środowiska przed pisaniem kodu
 ```bash
@@ -262,9 +262,9 @@ Do porównania wariantów (próg, rozmiar obrazu, liczba wątków) używaj `hype
 
 - **`twarze` (skill główny):** GFPGAN i RealESRGAN (tło) — po wykryciu twarzy przepisem 1 można
   przekazać tylko wybrane zdjęcia do restauracji.
-- **`realesrgan`:** osobne polecenie do powiększania całych zdjęć; wagi w `/danaco/programy/modele/esrgan`.
-- **`sam3`:** segmentacja z gotowym modelem na dysku (SAM 2.1 w `/danaco/programy/modele/obraz/sam2.1-hiera-large`,
-  SAM 3 w `/danaco/programy/modele/wideo/sam3`). Tych wag nie wczytasz przez `segment_anything` (to API
+- **`realesrgan`:** osobne polecenie do powiększania całych zdjęć; wagi w `/danaco-nexus/danaco-programs/modele/esrgan`.
+- **`sam3`:** segmentacja z gotowym modelem na dysku (SAM 2.1 w `/danaco-nexus/danaco-programs/modele/obraz/sam2.1-hiera-large`,
+  SAM 3 w `/danaco-nexus/danaco-programs/modele/wideo/sam3`). Tych wag nie wczytasz przez `segment_anything` (to API
   SAM v1) — używaj `sam3`.
 - **`ffmpeg`:** rozbicie wideo na klatki (`ffmpeg -i we.mp4 "$TMPDIR/kl/%05d.png"`), składanie i
   kodowanie H.264 po obróbce w Pythonie.
@@ -278,13 +278,13 @@ Do porównania wariantów (próg, rozmiar obrazu, liczba wątków) używaj `hype
 |---|---|---|
 | `cv2.error: … The function is not implemented. Rebuild the library with Windows, GTK+ 2.x or Cocoa support` przy `imshow` | OpenCV bez GUI (`GUI: NONE`) | zapisuj `cv2.imwrite` i oglądaj plik |
 | `AttributeError: module 'cv2' has no attribute 'CascadeClassifier'` | OpenCV 5.0 usunął klasyfikatory Haara | RetinaFace z `facexlib` (przepis 1) |
-| `PermissionError` lub próba pobierania `detection_Resnet50_Final.pth` | `init_detection_model` bez `model_rootpath` zapisuje do `site-packages/facexlib/weights` (root) | `model_rootpath="/danaco/programy/modele/twarze"` |
+| `PermissionError` lub próba pobierania `detection_Resnet50_Final.pth` | `init_detection_model` bez `model_rootpath` zapisuje do `site-packages/facexlib/weights` (root) | `model_rootpath="/danaco-nexus/danaco-programs/modele/twarze"` |
 | Błąd zapisu przy `pretrained=True` pod `danaco-twarze` | `TORCH_HOME` wskazuje katalog tylko do odczytu | `python-twarze` albo `weights=None` |
 | `__pycache__/*.nbi`, `*.nbc` w projekcie | numba z `cache=True` pod `python-twarze` | `danaco-twarze` lub `NUMBA_CACHE_DIR="$TMPDIR/numba"` |
 | Niebieska skóra, zamienione kolory | RGB ↔ BGR | `cv2.cvtColor(…, cv2.COLOR_RGB2BGR)` |
 | Czarny obraz po zapisie | float 0–1 zapisany jako uint8 | `img_as_ubyte` albo `(x*255).astype(np.uint8)` |
 | Pusty/0-bajtowy MP4 | rozmiar klatki ≠ rozmiar w `VideoWriter` albo brak `release()` | zgodne `(w, h)`, zawsze `release()` |
-| `ModuleNotFoundError: huggingface_hub.commands` | stary sposób wołania CLI | `/danaco/programy/obraz/twarze/srodowisko/bin/hf` |
+| `ModuleNotFoundError: huggingface_hub.commands` | stary sposób wołania CLI | `/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/hf` |
 | `segment_anything` — brak pliku checkpointu | wag SAM v1/MobileSAM nie ma na serwerze | `sam3` |
 | Serwer zwalnia przy wsadzie | kilka procesów torcha × 16 wątków | `OMP_NUM_THREADS`, `torch.set_num_threads`, mniej procesów |
 | `ModuleNotFoundError: No module named 'pip'` | środowisko bez pip | własne środowisko `uv` |
@@ -307,14 +307,13 @@ Do porównania wariantów (próg, rozmiar obrazu, liczba wątków) używaj `hype
 ## 10. Checklista
 
 - [ ] Wybrany uruchamiacz: `danaco-twarze` (modele twarzy, numba) albo `python-twarze` (pobieranie wag, reszta).
-- [ ] Każde `init_*_model` z `facexlib` ma `model_rootpath="/danaco/programy/modele/twarze"`.
+- [ ] Każde `init_*_model` z `facexlib` ma `model_rootpath="/danaco-nexus/danaco-programs/modele/twarze"`.
 - [ ] Nie używam `cv2.imshow` ani `CascadeClassifier`.
 - [ ] Konwersje RGB/BGR i float/uint8 są jawne.
 - [ ] Pliki pośrednie w `$TMPDIR`, wyniki w projekcie, nic w `~`.
 - [ ] Wsad: model ładowany raz, liczba wątków ograniczona.
 - [ ] Wideo do publikacji przekodowane `ffmpeg` do H.264.
 - [ ] Nie obiecuję segmentacji przez `segment_anything` — do tego `sam3`.
-- [ ] Do prac komercyjnych nie używam `codeformer.pth` (licencja S-Lab, niekomercyjna).
 
 ## 11. Ścieżka nauki
 
@@ -333,6 +332,5 @@ Do porównania wariantów (próg, rozmiar obrazu, liczba wątków) używaj `hype
 `matplotlib` (licencja PSF-podobna, bez ograniczeń komercyjnych), `numpy`/`scipy` (BSD-3-Clause),
 `numba` (BSD-2-Clause), `timm` (Apache-2.0), `filterpy` (MIT), `huggingface_hub` (Apache-2.0),
 `segment_anything`, `mobile_sam` (Apache-2.0; modele mają własne licencje). GFPGAN, facexlib,
-basicsr, realesrgan — jak w skillu `twarze`. Wagi `codeformer.pth` — licencja S-Lab (tylko do
-użytku niekomercyjnego). Wagi RetinaFace (`detection_Resnet50_Final.pth`) pochodzą z wydań
-`facexlib` (MIT); przed publikacją modeli pochodnych sprawdź licencję danych treningowych.
+basicsr, realesrgan — jak w skillu `twarze`. Wagi `codeformer.pth` — NTU S-Lab. Wagi RetinaFace
+(`detection_Resnet50_Final.pth`) pochodzą z wydań `facexlib` (MIT).

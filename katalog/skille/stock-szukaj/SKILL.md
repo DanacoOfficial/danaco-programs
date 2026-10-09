@@ -70,7 +70,7 @@ forest”: BY 10, BY-SA 7, CC0 1, **BY-ND 1**, BY-SA 2.5 1; bez filtra 12 z 20 w
 
 **4. Podpis i ocena ryzyka — `references/atrybucja.py`** (sprawdzony):
 ```bash
-A=/danaco/programy/katalog/skille/stock-szukaj/references/atrybucja.py
+A=/danaco-nexus/danaco-programs/katalog/skille/stock-szukaj/references/atrybucja.py
 stock-szukaj openverse-obrazy "autumn forest" --komercyjne --ile 20 | python3 $A --uzycie modyfikacja
 # „Late Autumn Forest, Colorized”, aut. carpetfibers, https://www.flickr.com/…, licencja BY-ND 2.0 (https://creativecommons.org/licenses/by-nd/2.0/)
 #    ! ND: zakaz zmian — … → ODRZUĆ dla modyfikacji
@@ -88,9 +88,9 @@ osoby/właściciela marki — do reklamy wybieraj materiał bez ludzi albo z ser
 ```
 stock-szukaj --help
 ```
-Polecenie w `PATH` (`/danaco/programy/bin/stock-szukaj`), skrypt Python w
-`/danaco/programy/zasoby/stock-api/program/stock-szukaj`, własne środowisko wirtualne
-`/danaco/programy/zasoby/stock-api/srodowisko/` (Python 3.13, biblioteki `httpx`/
+Polecenie w `PATH` (`/danaco-nexus/danaco-programs/bin/stock-szukaj`), skrypt Python w
+`/danaco-nexus/danaco-programs/zasoby/stock-api/program/stock-szukaj`, własne środowisko wirtualne
+`/danaco-nexus/danaco-programs/zasoby/stock-api/srodowisko/` (Python 3.13, biblioteki `httpx`/
 `internetarchive`). Wersja: **stock-szukaj 1.0 (Danaco)**.
 
 **Warunki pracy agenta w piaskownicy** (`srodowisko-pracy-agenta.txt`): to jeden z niewielu
@@ -313,7 +313,7 @@ pochodnych (można użyć materiału w całości, nie można go modyfikować). F
 - **`ffmpeg9`/`magick`** — dalsza obróbka pobranego materiału (przycięcie, konwersja formatu,
   dopasowanie do materiału klienta).
 - **`ia`** (towarzyszące narzędzie w tym samym katalogu `stock-api`, osobne polecenie od
-  `stock-szukaj`, w PATH jako `/danaco/programy/bin/ia`) — pełny klient Internet Archive
+  `stock-szukaj`, w PATH jako `/danaco-nexus/danaco-programs/bin/ia`) — pełny klient Internet Archive
   (potwierdzone `ia --help`: podkomendy do wyszukiwania, pobierania, przesyłania zasobów),
   przydatny gdy potrzebny jest materiał archiwalny (stare nagrania, dokumenty, skany) spoza
   trzech źródeł objętych tym skillem — np. `ia search 'collection:nasa AND title:apollo'` albo

@@ -33,7 +33,7 @@ fontc ZRODLO.glyphs|.designspace|.ufo -o wynik.ttf -b katalog_budowy
   (Oswald: 370 linii ostrzeżeń).
 - `-b` — katalog budowy (domyślnie `build/`, plik domyślny `build/font.ttf`); osobny `-b` dla każdego
   równoległego wariantu.
-- Źródła z `/danaco/programy` (tylko do odczytu) najpierw skopiuj do katalogu zadania.
+- Źródła z `/danaco-nexus/danaco-programs` (tylko do odczytu) najpierw skopiuj do katalogu zadania.
 - Kody wyjścia: 0 sukces, 1 kontrolowany błąd (komunikat `ERROR fontc: …`), **101 = panika Rusta**
   (nieobsłużony przypadek w źródle — patrz sekcja 6).
 
@@ -133,7 +133,7 @@ klasy kerningu w źródle bez członków — dotyczą par, które i tak nie zadz
   (exit 1). Ujednolić pliki (`cp A.ufo/features.fea B.ufo/features.fea`) — wtedy prosty 2-wzorcowy
   designspace z osią `wght` buduje się poprawnie (8 644 B).
 - **Panika `exit 101`** na `MutatorSans.designspace` (testowy zestaw fontra:
-  `/danaco/programy/grafika/fontra/program/test-py/data/mutatorsans/`) — `ufo2fontir … toir.rs:189:
+  `/danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/mutatorsans/`) — `ufo2fontir … toir.rs:189:
   called Option::unwrap() on a None value`, powtarzalna (sprawdzone ponownie 02.10.2026). Źródło łączy
   reguły podmian (`<rules>`), oś dyskretną `ital`, nieliniowe mapowanie osi i warstwy pomocnicze
   („sparse masters”). Postępowanie: zbuduj każdy UFO osobno (działa, ~4 ms), potem upraszczaj

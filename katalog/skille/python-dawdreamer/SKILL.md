@@ -15,9 +15,9 @@ Wszystkie wyniki sprawdzono 01.10.2026 na danaco-nexus (CPU).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `python-dawdreamer` → `/danaco/programy/dzwiek/dawdreamer/srodowisko/bin/python` (tylko `dawdreamer`, `numpy`, `scipy`, `soundfile`) |
+| Polecenie | `python-dawdreamer` → `/danaco-nexus/danaco-programs/dzwiek/dawdreamer/srodowisko/bin/python` (tylko `dawdreamer`, `numpy`, `scipy`, `soundfile`) |
 | To samo + analiza | `python-dzwiek` też ma `dawdreamer` 0.9.0 (oraz librosa, pyloudnorm, pedalboard) — wygodne, gdy w jednym skrypcie renderujesz i mierzysz |
-| Surge XT | `/danaco/programy/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3` (spacja w nazwie) |
+| Surge XT | `/danaco-nexus/danaco-programs/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3` (spacja w nazwie) |
 | Patche Surge | `…/surge-xt/program/share/surge-xt/patches_factory/<kategoria>/*.fxp`: 3008 plików, m.in. Basses 59, Keys 16, Pads 65, Leads 131, Plucks 111, Brass 11, Percussion 9, FX 26 |
 | Skrypty | `references/surge_patch.py` (wczytanie patcha), `references/jingiel.py` (gotowy dżingiel) |
 
@@ -62,7 +62,7 @@ Filtr w liczbach (szum biały, granica 1 kHz, stosunek energii 4–8 kHz do 0,1�
 import numpy as np, soundfile as sf, dawdreamer as daw
 SR = 48000
 e = daw.RenderEngine(SR, 256)
-s = e.make_plugin_processor('surge', '/danaco/programy/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3')
+s = e.make_plugin_processor('surge', '/danaco-nexus/danaco-programs/dzwiek/instrumenty/surge-xt/program/lib/vst3/Surge XT.vst3')
 for n in (60, 64, 67):                       # akord C-dur
     s.add_midi_note(n, 100, 0.0, 1.0)         # nuta, siła 0–127, start [s], długość [s]
 e.load_graph([(s, [])])
@@ -77,7 +77,7 @@ poziom dostawy ustawia mastering (przepis 7).
 ### Przepis 2. Fabryczny patch Surge XT
 
 ```python
-import sys; sys.path.insert(0, '/danaco/programy/katalog/skille/python-dawdreamer/references')
+import sys; sys.path.insert(0, '/danaco-nexus/danaco-programs/katalog/skille/python-dawdreamer/references')
 from surge_patch import wczytaj_patch, PATCHE, SURGE
 s = e.make_plugin_processor('surge', SURGE)
 wczytaj_patch(s, PATCHE + 'Pads/Pad 1.fxp', e)     # e = RenderEngine: pusty render rozgrzewający
@@ -132,10 +132,10 @@ pogłosu niskich i średnich [s] (RT60), częstotliwość. Dla lektora/dżingla 
 ### Przepis 5. Gotowy dżingiel
 
 ```bash
-R=/danaco/programy/katalog/skille/python-dawdreamer/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-dawdreamer/references
 HOME="$TMPDIR/surge-home" python-dawdreamer $R/jingiel.py dzingiel.wav                       # Keys/Dirt + Pads/Pad 1
 HOME="$TMPDIR/surge-home" python-dawdreamer $R/jingiel.py dz2.wav 'Plucks/80s Gliss.fxp' 'Brass/Brassy.fxp'
-python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/mastering.py dzingiel.wav dzingiel_m.wav -14 -1
+python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/mastering.py dzingiel.wav dzingiel_m.wav -14 -1
 ```
 
 Skrypt: melodia C-E-G-C (120 BPM) na pierwszym patchu, akord Cmaj7 na drugim, sumowanie 0,8/0,5,
@@ -154,7 +154,7 @@ Surge), więc wariant zatwierdzony przez klienta zachowaj jako plik, nie tylko j
 ### Przepis 6. Seria wariantów (A/B dla klienta)
 
 ```bash
-R=/danaco/programy/katalog/skille/python-dawdreamer/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-dawdreamer/references
 i=0
 while IFS='|' read -r melodia akordy; do
   HOME="$TMPDIR/surge-home" python-dawdreamer $R/jingiel.py "w$i.wav" "$melodia" "$akordy"; i=$((i+1))

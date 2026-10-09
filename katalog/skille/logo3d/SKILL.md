@@ -33,7 +33,7 @@ Nie używaj do płaskich wariantów, favicon (→ `inkscape`), animacji płaskie
 
 ## Uruchamianie
 
-- `logo3d …` – nakładka (`/danaco/programy/bin/logo3d`); od 02.10.2026 domyślnie **8 wątków** (`LOGO3D_WATKI`, 0 = wszystkie 32).
+- `logo3d …` – nakładka (`/danaco-nexus/danaco-programs/bin/logo3d`); od 02.10.2026 domyślnie **8 wątków** (`LOGO3D_WATKI`, 0 = wszystkie 32).
 - **`bash scripts/l3d.sh …`** – te same argumenty, 8 wątków, `nice 19`, `ionice idle`, `timeout`
   (`WATKI`, `LIMIT`). Na tym serwerze zawsze ta forma; jeden render naraz.
 - Naprawione 01.10.2026: `--svg` kończyło się `TypeError` (`fill_mode "BOTH"`) w Blenderze 5.2 –

@@ -33,9 +33,9 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | Sytuacja | Zamiast `ninja` | Dlaczego |
 |---|---|---|
 | projekt C/C++ bez systemu budowy | `cmake` (skill `cmake`) albo `meson` → one wygenerują `build.ninja` | ręczny `build.ninja` wymaga wypisania każdego pliku |
-| kilka poleceń projektu (lint, testy, wdrożenie) | `just` (`/danaco/programy/bin/just`), `make` (skill `make`) | czytelne dla człowieka, bez generatora |
+| kilka poleceń projektu (lint, testy, wdrożenie) | `just` (`/danaco-nexus/danaco-programs/bin/just`), `make` (skill `make`) | czytelne dla człowieka, bez generatora |
 | Rust | `cargo` (skille `cargo-*`) | własny system budowy i cache |
-| Go | `go build` | własny cache `GOCACHE=/danaco/cache/go-build` |
+| Go | `go build` | własny cache `GOCACHE=/danaco-nexus/danaco-cache/go-build` |
 | Node, Python | `pnpm`/`npm`, `uv` | Ninja nie występuje w tych ekosystemach (poza budową rozszerzeń natywnych) |
 | wielojęzyczne monorepo z hermetyczną budową | `bazelisk` (skill `bazelisk`) | inny model: sandbox, zdalny cache |
 | projekt Zig | `zig build` (skill `zig`) | własny system budowy |
@@ -47,11 +47,11 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
 | Polecenie w PATH | `/usr/bin/ninja` (także `/bin/ninja`), pakiet systemowy `ninja-build 1.13.2-1` |
-| Nakładka w `/danaco/programy/bin` | brak — nie jest potrzebna, program nie pisze do `~` |
+| Nakładka w `/danaco-nexus/danaco-programs/bin` | brak — nie jest potrzebna, program nie pisze do `~` |
 | Wersja | `ninja --version` → `1.13.2` |
-| Druga kopia (poza PATH) | `/danaco/programy/dokumenty/python-dokumenty/srodowisko/bin/ninja` — pakiet pip `ninja 1.13.2`, wersja `1.13.2.git.kitware.jobserver-pipe-1`; jedyna różnica funkcjonalna: obsługuje też jobserver „pipe” (przepis 18) |
+| Druga kopia (poza PATH) | `/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/ninja` — pakiet pip `ninja 1.13.2`, wersja `1.13.2.git.kitware.jobserver-pipe-1`; jedyna różnica funkcjonalna: obsługuje też jobserver „pipe” (przepis 18) |
 | Podręcznik lokalny | `/usr/share/doc/ninja-build/manual.html` (pełny opis składni, podnarzędzi, `NINJA_STATUS`, jobservera) |
-| Wpis w rejestrze | `/danaco/programy/katalog/rejestr/kod.json`, `"polecenie": "ninja"`, dział `kod` |
+| Wpis w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, `"polecenie": "ninja"`, dział `kod` |
 | Wywołanie z rejestru | `cmake -S . -B build -G Ninja && ninja -C build -j 8` |
 | Rdzenie serwera | `nproc` = 32; domyślne `-j` Ninja = 34 (rdzenie + 2, widać w `ninja --help`) |
 
@@ -72,7 +72,7 @@ Ninja nie ma własnego katalogu cache. Zapisuje tylko w katalogu budowy:
 | `*.rsp` | pliki odpowiedzi (`rspfile`) | kasowane po sukcesie; zostawia `-d keeprsp` |
 
 Gdzie umieszczać katalog budowy:
-- **zawsze poza drzewem źródeł**, w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`:
+- **zawsze poza drzewem źródeł**, w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`:
   `cmake -S . -B "$TMPDIR/budowa-<projekt>" -G Ninja`. Pliki nieużywane od 2 dni usuwa
   `systemd-tmpfiles` — to w porządku, katalog budowy odtwarza się jednym poleceniem;
 - nigdy w `~` (od 29.09.2026 konto nie założy tam katalogu) ani jako `build/` w repozytorium;
@@ -80,7 +80,7 @@ Gdzie umieszczać katalog budowy:
   przenoś**, tylko skonfiguruj od nowa (skutek kopii: przepis-błąd w rozdz. 8).
 
 Cache kompilacji: `ccache` na tym serwerze trzyma dane w `$XDG_CACHE_HOME/ccache`
-(dla admina `/danaco/cache/konta/admin/xdg/ccache`, limit `max_size = 500.0 MB` z
+(dla admina `/danaco-nexus/danaco-cache/konta/admin/xdg/ccache`, limit `max_size = 500.0 MB` z
 `~/.config/ccache/ccache.conf`); `ccache -p | grep cache_dir` pokazuje ścieżkę dla bieżącego konta.
 
 ## 4. Przegląd opcji, podnarzędzi i składni `build.ninja`

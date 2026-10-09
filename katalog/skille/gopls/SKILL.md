@@ -35,7 +35,7 @@ biblioteki standardowej Go.
 |---|---|---|
 | `go build`, `go vet`, `go test` | kompilacja, podstawowa analiza, testy | dają kod wyjścia do bramki; `gopls check` zwraca 0 **nawet przy błędzie** (przepis 2) |
 | `golangci-lint` 2.13.2 | dziesiątki linterów stylu i jakości | gopls nie zastępuje lintowania |
-| `goimports` (`/danaco/programy/kod/go/narzedzia/goimports`) | format i importy w potoku | szybszy do samego formatowania; `gopls imports` robi to samo w ramach sesji |
+| `goimports` (`/danaco-nexus/danaco-programs/kod/go/narzedzia/goimports`) | format i importy w potoku | szybszy do samego formatowania; `gopls imports` robi to samo w ramach sesji |
 | `deadcode` | nieosiągalne funkcje w całym programie od `main` | gopls pracuje na symbolach, nie na grafie całego programu |
 | `dlv` | debugowanie w trakcie działania | gopls analizuje kod statycznie |
 | `rg`, `grep` | tekst | gopls rozumie typy: `references` Sprintf w bibliotece standardowej dało 1357 trafień bez komentarzy i napisów |
@@ -46,15 +46,15 @@ biblioteki standardowej Go.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/danaco/programy/bin/gopls` → `/danaco/programy/kod/go/narzedzia/gopls` (obok `deadcode`, `dlv`, `goimports`, `gotestsum`) |
+| Polecenie | `/danaco-nexus/danaco-programs/bin/gopls` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/gopls` (obok `deadcode`, `dlv`, `goimports`, `gotestsum`) |
 | Wersja | `gopls version` → `golang.org/x/tools/gopls v0.23.0`; Go `go1.26.0 linux/amd64` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `gopls references internal/faktura/licz.go:42:6` |
-| Środowisko Go | `GOCACHE=/danaco/cache/go-build`, `GOPATH=/danaco/cache/go`, `GOMODCACHE=/danaco/cache/go-mod` — wspólny, zapisywalny dla grupy `programy-zapis` (od 01.10.2026) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `gopls references internal/faktura/licz.go:42:6` |
+| Środowisko Go | `GOCACHE=/danaco-nexus/danaco-cache/go-build`, `GOPATH=/danaco-nexus/danaco-cache/go`, `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod` — wspólny, zapisywalny dla grupy `programy-zapis` (od 01.10.2026) |
 | Wymagania | `go` w PATH, bo gopls wywołuje polecenie `go` przy ładowaniu pakietów |
 
 ## Pliki tymczasowe i pamięć podręczna
 
-- **Pamięć podręczna gopls** leży w `$XDG_CACHE_HOME/gopls`, czyli `/danaco/cache/konta/admin/xdg/gopls`.
+- **Pamięć podręczna gopls** leży w `$XDG_CACHE_HOME/gopls`, czyli `/danaco-nexus/danaco-cache/konta/admin/xdg/gopls`.
   Na module testowym miała 5 MB, a po zapytaniach do biblioteki standardowej 69 MB. Inne miejsce
   wskazuje zmienna `GOPLSCACHE` (`gopls stats` pokazuje ją jako `"GOPLSCACHE": ""`). Pamięć można
   usunąć; odbuduje się sama.
@@ -100,8 +100,8 @@ jako 1 znak. Wyniki zawierają ścieżki bezwzględne; w przykładach niżej skr
 Na początku ustaw środowisko:
 
 ```bash
-. /danaco/programy/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh
-export TMPDIR=/danaco/cache/konta/$USER/tmp
+. /danaco-nexus/danaco-programs/katalog/sciezki.sh && . /etc/profile.d/51-danaco-cache.sh
+export TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp
 ```
 
 W `main.go` linia 8 to `func Powitanie(imie string) string {`, a linia 13 to `fmt.Println(Powitanie("Ala"))`.
@@ -169,7 +169,7 @@ gopls call_hierarchy main.go:8:6
 ```
 
 Wynik: `caller[0]` to funkcja `main` (`main.go:13:14-23`), `caller[1]` to `TestPowitanie`
-(`main_test.go:6:12-21`), a `callee[0]` to `Sprintf` w `/danaco/programy/kod/go/go/src/fmt/print.go:237:6-13`.
+(`main_test.go:6:12-21`), a `callee[0]` to `Sprintf` w `/danaco-nexus/danaco-programs/kod/go/go/src/fmt/print.go:237:6-13`.
 To pokazuje ryzyko zmiany: ile miejsc woła funkcję i od czego ona zależy.
 
 ### 6. Implementacje interfejsu
@@ -368,7 +368,7 @@ liczą oba narzędzia.
 | `column is beyond end of line` / `no identifier found` | zła kolumna (np. liczenie od 0) | `cat -n`, liczenie od 1, tabulator jako 1 znak |
 | `gopls: …: not a function` przy `signature` | pozycja wewnątrz argumentu | nazwa funkcji albo nawias (przepis 8) |
 | `could not import X (no required module provides package …)` | brak zależności w `go.mod` albo nie da się jej pobrać | `go mod tidy` z zapisywalnym `GOMODCACHE` (przepis 13) |
-| `mkdir /danaco/cache/go-mod/…: permission denied` | konto spoza grupy `programy-zapis` (grupa ma zapis od 01.10.2026) | `id`; awaryjnie `export GOMODCACHE=/danaco/cache/konta/$USER/go-mod` dla `go` i `gopls` |
+| `mkdir /danaco-nexus/danaco-cache/go-mod/…: permission denied` | konto spoza grupy `programy-zapis` (grupa ma zapis od 01.10.2026) | `id`; awaryjnie `export GOMODCACHE=/danaco-nexus/danaco-cache/konta/$USER/go-mod` dla `go` i `gopls` |
 | błąd w `gopls check`, a skrypt przeszedł | `check` zwraca 0 przy diagnostykach | bramka na `go vet` i `go build` |
 | `rename` nie zmienił nazwy testu | `TestX` to osobny identyfikator | drugi `rename` |
 | linie z MCP przesunięte o 1 | MCP liczy od 0, CLI od 1 | przeliczaj przy łączeniu wyników |

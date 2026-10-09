@@ -20,7 +20,7 @@ ręcznego odpalania `lighthouse` na każdy adres.
   stronie głównej, bez podawania listy adresów.
 - **`--budget` jako twarda bramka CI** — kod wyjścia `1`, gdy którakolwiek strona spadnie poniżej
   progu w dowolnej kategorii (zweryfikowane: `--budget 95` → exit 1 przy SEO 0,9).
-- **Systemowy Chrome bez pobierania** — overlay wskazuje `/danaco/programy/bin/chrome` (sekcja 2),
+- **Systemowy Chrome bez pobierania** — overlay wskazuje `/danaco-nexus/danaco-programs/bin/chrome` (sekcja 2),
   więc audyt startuje od razu, bez ściągania 400 MB Chromium.
 
 **Kiedy NIE używać i czym zastąpić na tym serwerze:**
@@ -37,28 +37,28 @@ ręcznego odpalania `lighthouse` na każdy adres.
 
 | Element | Ścieżka |
 |---|---|
-| `unlighthouse-ci` / `unlighthouse` | nakładka `/danaco/programy/bin/unlighthouse-ci` → `/danaco/programy/kod/node/bin/unlighthouse-ci` |
-| Przeglądarka | `/danaco/programy/bin/chrome` → Google Chrome for Testing 153.0.8010.36 |
-| Prywatny HOME | `/danaco/cache/konta/<konto>/unlighthouse` (ustawiany przez nakładkę) |
-| Rejestr | `/danaco/programy/katalog/rejestr/testy.json`, dział `testy` |
+| `unlighthouse-ci` / `unlighthouse` | nakładka `/danaco-nexus/danaco-programs/bin/unlighthouse-ci` → `/danaco-nexus/danaco-programs/kod/node/bin/unlighthouse-ci` |
+| Przeglądarka | `/danaco-nexus/danaco-programs/bin/chrome` → Google Chrome for Testing 153.0.8010.36 |
+| Prywatny HOME | `/danaco-nexus/danaco-cache/konta/<konto>/unlighthouse` (ustawiany przez nakładkę) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/testy.json`, dział `testy` |
 
 **Nakładka rozwiązuje dwa problemy serwera** (zweryfikowane w logu i przez podgląd nakładki):
-1. Ustawia `CHROME_PATH`/`PUPPETEER_EXECUTABLE_PATH` na `/danaco/programy/bin/chrome` — bez tego
+1. Ustawia `CHROME_PATH`/`PUPPETEER_EXECUTABLE_PATH` na `/danaco-nexus/danaco-programs/bin/chrome` — bez tego
    Unlighthouse POBIERA własnego Chrome (~400 MB) do `~/.unlighthouse` przy każdym koncie. Log
-   potwierdza: `Using system Chrome located at: /danaco/programy/bin/chrome`.
-2. Ustawia `HOME=/danaco/cache/konta/<konto>/unlighthouse` TYLKO dla tego procesu — bo zapasowe
+   potwierdza: `Using system Chrome located at: /danaco-nexus/danaco-programs/bin/chrome`.
+2. Ustawia `HOME=/danaco-nexus/danaco-cache/konta/<konto>/unlighthouse` TYLKO dla tego procesu — bo zapasowe
    pobranie idzie do `os.homedir()/.unlighthouse`, a `~` jest zamknięty do zapisu (0750 od
-   29.09.2026). Zweryfikowano: proces użył `/danaco/cache/konta/admin/unlighthouse`.
+   29.09.2026). Zweryfikowano: proces użył `/danaco-nexus/danaco-cache/konta/admin/unlighthouse`.
 
 Dlatego wołaj `unlighthouse-ci` (nakładkę), NIGDY twardej ścieżki `node/bin/...` — inaczej stracisz
 oba obejścia i program albo pobierze 400 MB, albo padnie na zapisie do `~`.
 
 ## 3. Pliki tymczasowe, cache i rozmiar wyniku
 
-- **Raporty i statyczne panele kieruj do `$TMPDIR`** = `/danaco/cache/konta/admin/tmp` (przez
+- **Raporty i statyczne panele kieruj do `$TMPDIR`** = `/danaco-nexus/danaco-cache/konta/admin/tmp` (przez
   `--output-path`), albo do katalogu projektu. Domyślnie wynik ląduje w podkatalogu `.unlighthouse`
   katalogu bieżącego — na współdzielonym serwerze świadomie ustawiaj `--output-path`.
-- **Cache/HOME Unlighthouse** to `/danaco/cache/konta/admin/unlighthouse` (nakładka). Nie kieruj go
+- **Cache/HOME Unlighthouse** to `/danaco-nexus/danaco-cache/konta/admin/unlighthouse` (nakładka). Nie kieruj go
   do `~`.
 - **`--build-static` waży dużo** — 2 strony dały 2,5 MB (zrzuty ekranu + panel). Na 200+ podstronach
   to setki MB–GB. Na dysku zajętym w 91–92% POMIJAJ `--build-static` w rutynowych audytach (sam
@@ -81,7 +81,7 @@ serwera LHCI).
 
 ## 5. Przepisy krok po kroku (przetestowane na serwerze)
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 Witryna testowa: mały statyczny serwis serwowany `python3 -m http.server 8097 --directory site`.
 **Zawsze `timeout`** — audyt dużej witryny trwa minuty.
 
@@ -90,7 +90,7 @@ Witryna testowa: mały statyczny serwis serwowany `python3 -m http.server 8097 -
 unlighthouse-ci --site http://127.0.0.1:8097 --no-cache --reporter json \
   --disable-robots-txt --disable-sitemap --output-path "$TMPDIR/out"
 ```
-Zweryfikowano: `Using system Chrome located at: /danaco/programy/bin/chrome`, `finished scanning ...:
+Zweryfikowano: `Using system Chrome located at: /danaco-nexus/danaco-programs/bin/chrome`, `finished scanning ...:
 1 routes in 14s`. Raport JSON zawiera per stronę `path, score, performance, accessibility,
 best-practices, seo` (np. `score 0.95, performance 1, accessibility 0.94, seo 0.9`). Przy witrynie
 z linkami druga strona zostaje znaleziona przez sam pełzacz (zweryfikowano na próbce 2-stronicowej).
@@ -281,7 +281,7 @@ dobrze". To wskazówka, co dodać, nie usterka audytu.
 
 ## 9. Checklista przed audytem/bramką CI
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. Wołasz nakładkę `unlighthouse-ci` (nie twardą ścieżkę) — log pokazuje `Using system Chrome`.
 3. Witryna osiągalna z serwera (lokalna na `127.0.0.1` albo zewnętrzna przez pośrednika).
 4. Zakres świadomy: `--urls`/`--include`/`--exclude`; SPA → `--enable-javascript`.

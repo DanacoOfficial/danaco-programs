@@ -2,4 +2,4 @@
 # mitmproxy (mitmproxy 12): przechwytywanie i podglad ruchu HTTP(S). Certyfikat CA w ~/.config/mitmproxy (albo --set confdir=KATALOG).
 # Domyslne ~/.mitmproxy odpada: katalog domowy jest zamkniety do zapisu.
 case " $* " in *confdir=*) ;; *) set -- --set confdir="${XDG_CONFIG_HOME:-$HOME/.config}/mitmproxy" "$@" ;; esac
-exec /danaco/programy/kod/mitmproxy/srodowisko/bin/mitmproxy "$@"
+exec /danaco-nexus/danaco-programs/kod/mitmproxy/srodowisko/bin/mitmproxy "$@"

@@ -26,7 +26,7 @@ albo zdalny model odpowiada `401`. Stan opisany tu został zmierzony na serwerze
 
 ## 1. Środowisko polecenia
 
-Polecenie `tiny-agents` (`/danaco/programy/bin/tiny-agents`) działa w środowisku
+Polecenie `tiny-agents` (`/danaco-nexus/danaco-programs/bin/tiny-agents`) działa w środowisku
 `kod/python/srodowiska/wiedza`. To środowisko nie zawiera pakietu `mcp`, więc agent bez serwerów
 MCP w `servers` uruchomi się, ale agent z serwerem MCP nie.
 
@@ -96,7 +96,7 @@ wywoływać narzędzia MCP, wymaga modelu do tego przystosowanego albo modelu zd
 
 | Objaw | Sprawdź | Naprawa |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'mcp'` | czy polecenie jest z `/danaco/programy/bin` | własne środowisko z `huggingface_hub[mcp]` |
+| `ModuleNotFoundError: No module named 'mcp'` | czy polecenie jest z `/danaco-nexus/danaco-programs/bin` | własne środowisko z `huggingface_hub[mcp]` |
 | `OfflineModeIsEnabled` | zmienna `HF_HUB_OFFLINE` | `HF_HUB_OFFLINE=0` dla uruchomienia |
 | `401 Unauthorized` | obecność `HF_TOKEN` (bez wypisywania wartości) | podaj klucz zmienną środowiska |
 | agent nie kończy pracy | brak `timeout` | `timeout -k` wokół polecenia |

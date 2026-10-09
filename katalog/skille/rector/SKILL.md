@@ -56,9 +56,9 @@ kosztu (potrzebuje poprawnego autoloadu/typów do najlepszych wyników — sekcj
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `rector` | `/danaco/programy/bin/rector` | 2.6.7 |
+| `rector` | `/danaco-nexus/danaco-programs/bin/rector` | 2.6.7 |
 
-Rector to aplikacja PHP ze swoim **własnym** vendorem (`/danaco/programy/kod/rector/program/vendor/`)
+Rector to aplikacja PHP ze swoim **własnym** vendorem (`/danaco-nexus/danaco-programs/kod/rector/program/vendor/`)
 — nie wymaga `composer install` w projekcie docelowym do **działania samego Rectora** (jego zależności
 są już zainstalowane), ale **potrzebuje** poprawnego `composer.json`/autoloadu **analizowanego
 projektu**, żeby poprawnie rozpoznawać klasy/typy w kodzie, który przekształca. Praca w pełni lokalna
@@ -66,7 +66,7 @@ na CPU, bez sieci (poza ewentualnym `--composer-based`, które czyta **lokalny**
 projektu, nie łączy się z siecią).
 
 Katalog roboczy zadania jest wystarczający — nie trzeba żadnych modeli ani zasobów z
-`/danaco/programy/modele`/`zasoby`. Wymaga pliku konfiguracyjnego `rector.php` (styl "fluent", zalecany w wersji 2.x):
+`/danaco-nexus/danaco-programs/modele`/`zasoby`. Wymaga pliku konfiguracyjnego `rector.php` (styl "fluent", zalecany w wersji 2.x):
 ```php
 <?php
 use Rector\Config\RectorConfig;
@@ -208,7 +208,7 @@ composer require --dev rector/rector-symfony --no-interaction --no-scripts
 Wynik: `Installing rector/rector-symfony (1.1.0)` — **potwierdza**, że zestawy reguł dla konkretnych
 frameworków to **osobne pakiety Composer** (`rector/rector-symfony`, analogicznie `rector/rector-
 laravel`, `rector/rector-phpunit`), **nie** dołączone domyślnie do globalnej instalacji
-`/danaco/programy/bin/rector`. Próba użycia zainstalowanego w ten sposób zestawu
+`/danaco-nexus/danaco-programs/bin/rector`. Próba użycia zainstalowanego w ten sposób zestawu
 (`SymfonySetList::SYMFONY_64`, nazwa zweryfikowana wprost w kodzie źródłowym pakietu — nie zgadywana,
 lekcja z przepisu 6) z globalnym binarnym `rector`:
 ```bash
@@ -216,7 +216,7 @@ rector process --dry-run --config=rector-symfony.php
 rector process --dry-run --config=rector-symfony.php -a vendor/autoload.php   # nawet z jawnym autoload
 ```
 Wynik **obu prób**: `[ERROR] Interface "Rector\Set\Contract\SetListInterface" not found`. **Wniosek
-architektoniczny**: globalny `/danaco/programy/bin/rector` ma **własny, niezależny** `vendor/` — pakiet
+architektoniczny**: globalny `/danaco-nexus/danaco-programs/bin/rector` ma **własny, niezależny** `vendor/` — pakiet
 frameworkowy zainstalowany lokalnie w projekcie oczekuje wersji rdzenia `rector/rector` zgodnej z tym,
 z czym był wydany, co może nie pasować do globalnie wbudowanej wersji 2.6.7. **To nie błąd
 konfiguracji, tylko niezgodność dwóch niezależnych sposobów instalacji tego samego narzędzia.**

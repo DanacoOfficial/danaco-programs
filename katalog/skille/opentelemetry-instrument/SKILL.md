@@ -65,9 +65,9 @@ Może więc zniknąć przy przebudowie tego środowiska.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/opentelemetry-instrument` |
-| Środowisko | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko` (distro 0.58b0, instrumentacja `requests` i `threading`) |
-| Interpreter środowiska | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/opentelemetry-instrument` |
+| Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko` (distro 0.58b0, instrumentacja `requests` i `threading`) |
+| Interpreter środowiska | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python` |
 | Wersja | 0.58b0 |
 | Opis w rejestrze | `danaco-id-0315`, dział `devops` |
 
@@ -172,7 +172,7 @@ Wszystkie pliki robocze powstają w bieżącym katalogu.
 ### 6.1. Instrumentacja skryptu: konsola i próba dostawcy
 
 ```bash przepis
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/skrypt-probny.py" .
 opentelemetry-instrument --traces_exporter console --metrics_exporter none --logs_exporter none $S/python skrypt-probny.py
 # oczekiwane: hej
@@ -186,7 +186,7 @@ Pod `opentelemetry-instrument` jest to `TracerProvider`; ta sama kontrola jest p
 
 ```bash przepis
 # limit: 180
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
 uvicorn minimalna:app --host 127.0.0.1 --port 20826 --log-level warning &
 P=$!
@@ -206,7 +206,7 @@ Dwadzieścia żądań `requests` daje dwadzieścia spanów, każdy z nazwą usł
 
 ```bash przepis
 # limit: 180
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
 uvicorn minimalna:app --host 127.0.0.1 --port 20827 --log-level warning &
 P=$!
@@ -224,7 +224,7 @@ Bez `OTEL_SERVICE_NAME` ślady trafiają pod nazwę `unknown_service` (w Jaegerz
 
 ```bash przepis
 # limit: 180
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
 uvicorn minimalna:app --host 127.0.0.1 --port 20828 --log-level warning &
 P=$!

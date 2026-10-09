@@ -62,7 +62,7 @@ echo "=== --module ==="
 time nuitka --module --output-dir=modul_wynik mojmodul.py
 ls -la modul_wynik/*.so modul_wynik/*.pyd 2>&1
 echo "--- import skompilowanego modulu z powrotem do Pythona ---"
-NUITKA_PY=/danaco/programy/kod/nuitka/srodowisko/bin/python
+NUITKA_PY=/danaco-nexus/danaco-programs/kod/nuitka/srodowisko/bin/python
 cd modul_wynik && "$NUITKA_PY" -c "import mojmodul; print('kwadrat(7)=', mojmodul.kwadrat(7)); print('plik modulu:', mojmodul.__file__)"
 cd ..
 

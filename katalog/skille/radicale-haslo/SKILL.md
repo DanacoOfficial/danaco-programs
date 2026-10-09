@@ -42,7 +42,7 @@ Format pliku pasuje tylko do Radicale i do narzędzi htpasswd z bcrypt.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/radicale-haslo` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/radicale-haslo` |
 | test działania | `radicale-haslo --help >/dev/null 2>&1` |
 | składnia | `radicale-haslo LOGIN [PLIK]`, hasło ze standardowego wejścia |
 | plik domyślny | `./users` w bieżącym katalogu, prawa 600 |

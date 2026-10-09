@@ -1,4 +1,4 @@
 #!/bin/sh
 # nilaway: wykrywa mozliwe odwolania do nil w Go (Uber NilAway) - nilaway ./...
-export PATH="/danaco/programy/kod/go/go/bin:$PATH"
-exec /danaco/programy/kod/go-narzedzia-p2a/program/bin/nilaway "$@"
+export PATH="/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/go-narzedzia-p2a/program/bin/nilaway "$@"

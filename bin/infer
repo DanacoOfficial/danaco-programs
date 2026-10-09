@@ -1,3 +1,3 @@
 #!/bin/sh
 # infer: analiza statyczna C/C++/Java (null, wycieki pamieci i zasobow, wyscigi) - infer run -- make.
-exec /danaco/programy/kod/infer/program/bin/infer "$@"
+exec /danaco-nexus/danaco-programs/kod/infer/program/bin/infer "$@"

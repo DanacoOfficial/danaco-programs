@@ -6,7 +6,7 @@ license: Harper — licencja Apache License 2.0. Użycie komercyjne bez ogranicz
 
 # harper-cli — korekta tekstów angielskich: kiedy wystarczy, kiedy nie
 
-`harper-cli` 2.11.0 (`/danaco/programy/bin/harper-cli`, binarium Rust, słownik wbudowany, bez sieci)
+`harper-cli` 2.11.0 (`/danaco-nexus/danaco-programs/bin/harper-cli`, binarium Rust, słownik wbudowany, bez sieci)
 to wiersz poleceń silnika Harper — tego samego, który działa jako `harper-ls` w edytorach. Ma 892
 nazwane reguły, dialekty angielskiego i słownik użytkownika. Jest szybki, ale wykrywa **tylko część**
 błędów — ten skill mówi, które, i jak go łączyć z LanguageTool, żeby korekta była kompletna.

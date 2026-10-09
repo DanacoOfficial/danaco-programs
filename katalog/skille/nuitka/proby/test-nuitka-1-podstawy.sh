@@ -3,7 +3,7 @@ set -x
 BASE=~/tmp/skille-proby/nuitka
 mkdir -p "$BASE"
 cd "$BASE"
-LOCK=/danaco/cache/blokady/ciezki-proces.lock
+LOCK=/danaco-nexus/danaco-cache/blokady/ciezki-proces.lock
 
 cat > prosty.py << 'EOF'
 def powitaj(imie):

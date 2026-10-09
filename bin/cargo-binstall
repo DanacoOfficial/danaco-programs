@@ -1,12 +1,12 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # cargo-binstall: instaluje gotowe binarki narzedzi cargo zamiast kompilowac.
-# Wspolny CARGO_HOME (/danaco/programy/kod/rust/cargo) jest tylko do odczytu, a binstall zaklada w nim
-# pliki tymczasowe i manifesty - wtedy uzywa CARGO_HOME konta (domyslny cel: /danaco/cache/konta/<konto>/cargo/bin).
-export RUSTUP_HOME="${RUSTUP_HOME:-/danaco/programy/kod/rust/rustup}"
-export PATH="$PATH:/danaco/programy/kod/rust/cargo/bin"
-if [ ! -w "${CARGO_HOME:-/danaco/programy/kod/rust/cargo}" ]; then
+# Wspolny CARGO_HOME (/danaco-nexus/danaco-programs/kod/rust/cargo) jest tylko do odczytu, a binstall zaklada w nim
+# pliki tymczasowe i manifesty - wtedy uzywa CARGO_HOME konta (domyslny cel: /danaco-nexus/danaco-cache/konta/<konto>/cargo/bin).
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
+export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
+if [ ! -w "${CARGO_HOME:-/danaco-nexus/danaco-programs/kod/rust/cargo}" ]; then
   export CARGO_HOME="$DANACO_KONTO/cargo"
   mkdir -p "$CARGO_HOME"
 fi
-exec /danaco/programy/kod/cargo-narzedzia/program/bin/cargo-binstall "$@"
+exec /danaco-nexus/danaco-programs/kod/cargo-narzedzia/program/bin/cargo-binstall "$@"

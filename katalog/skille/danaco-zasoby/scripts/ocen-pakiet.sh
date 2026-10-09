@@ -7,7 +7,7 @@
 # Karta pakietu z półki web-biblioteki: wersja, licencja, peerDependencies, typy, rozmiar, ESM,
 # liczba zależności. Użycie: ocen-pakiet.sh ID [ID ...]  (ID jak w danaco-zasoby, np. react:recharts)
 
-MANIFEST=/danaco/programy/zasoby/web-biblioteki/manifest.json
+MANIFEST=/danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json
 
 for id in "$@"; do
   sciezka=$(jq -r --arg i "$id" '.pozycje[]|select(.id==$i).sciezka' "$MANIFEST")

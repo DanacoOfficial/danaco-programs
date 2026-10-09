@@ -1,10 +1,10 @@
 #!/bin/sh
-# emstrip — Emscripten 3.1.69 (emsdk) z /danaco/programy/kod/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
-EMSDK=/danaco/programy/kod/emscripten/program
+# emstrip — Emscripten 3.1.69 (emsdk) z /danaco-nexus/danaco-programs/kod/emscripten/program; biblioteki zbudowane w program/upstream/emscripten/cache.
+EMSDK=/danaco-nexus/danaco-programs/kod/emscripten/program
 export EMSDK EM_CONFIG="$EMSDK/.emscripten"
 export PATH="$EMSDK/upstream/emscripten:$EMSDK/node/24.19.0_64bit/bin:$PATH"
 # Pamiec bibliotek w programie (upstream/emscripten/cache) jest zamrozona (FROZEN_CACHE) i tylko do odczytu
 # (2026-10-02). Wlasna EM_CACHE poza programami (np. $DANACO_KONTO/emscripten-cache albo katalog projektu)
 # wlacza budowe brakujacych wariantow bibliotek w niej.
-case "${EM_CACHE:-}" in ''|/danaco/programy/*) unset EM_CACHE ;; *) export EM_CACHE EM_FROZEN_CACHE=0 ;; esac
+case "${EM_CACHE:-}" in ''|/danaco-nexus/danaco-programs/*) unset EM_CACHE ;; *) export EM_CACHE EM_FROZEN_CACHE=0 ;; esac
 exec "$EMSDK/upstream/emscripten/emstrip" "$@"

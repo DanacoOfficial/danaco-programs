@@ -1,6 +1,6 @@
 #!/bin/bash
 set -x
-export PATH=/danaco/programy/bin:$PATH
+export PATH=/danaco-nexus/danaco-programs/bin:$PATH
 cd ~/tmp/skille-proby/webassembly
 
 cat > liczby.c << 'EOF'

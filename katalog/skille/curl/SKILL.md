@@ -48,7 +48,7 @@ zmienne pośrednika sieci Danaco bez dodatkowych flag.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/curl` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/curl` |
 | wersja | curl 8.18.0, libcurl 8.18.0, OpenSSL 3.5.5, brotli 1.2.0, zstd 1.5.7 |
 | test działania | `curl -sf file:///etc/hostname >/dev/null` |
 | katalog roboczy | `$TMPDIR` (pobrania nie do `~`) |
@@ -387,7 +387,7 @@ curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -o "$TMPDIR/plik.bin" https:/
 - Nie używaj `-k` jako obejścia błędu certyfikatu na zasobie, którego tożsamości nie możesz zweryfikować.
 - Nie wpisuj tokenów ani haseł do URL.
 - Nie zostawiaj `curl` bez `--max-time` w skrypcie uruchamianym w `run_program`.
-- Nie zapisuj pobrań w katalogu domowym ani w `/danaco/programy`.
+- Nie zapisuj pobrań w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 - Nie polegaj na kodzie wyjścia 0 bez `-f` jako dowodzie, że pobrano właściwe dane.
 - Nie zastępuj `wget -r` pętlą `curl` do pobierania całych witryn.
 - Nie oczekuj, że `curl` połączy się z usługami serwera przez pośrednika: są niepubliczne.

@@ -54,7 +54,7 @@ miejsca na drugą kopię tabeli.
 | Element | Wartość |
 |---|---|
 | polecenie | `clusterdb` |
-| ścieżka | `/danaco/programy/bin/clusterdb` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/clusterdb` |
 | wersja | PostgreSQL 18.6 |
 | dziedzina w rejestrze | dane |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -67,13 +67,13 @@ Gdzie działa:
 - na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
 Klastry projektów na serwerze działają na gnieździe w katalogu projektu, na przykład
-`/danaco/projekty/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
+`/danaco-nexus/danaco-projects/sklep/pg` z portem `55432`. Porty 5432 i 5433 należą do usług serwera.
 
 ## 4. Składnia
 
 ```bash
 clusterdb [opcje] [-d BAZA] [-t TABELA]
-clusterdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep -t zamowienia -v
+clusterdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -d sklep -t zamowienia -v
 ```
 
 ### Opcje
@@ -188,8 +188,8 @@ sh $SKILL_DIR/scripts/klaster-probny.sh stop $PWD/k
 ### Przepis 7: tabela klastra projektu w oknie serwisowym
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga klastra projektu /danaco/projekty/sklep/pg z tabelą wcześniej klastrowaną i okna serwisowego
-clusterdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep -t zamowienia -v
+# powód: wymaga klastra projektu /danaco-nexus/danaco-projects/sklep/pg z tabelą wcześniej klastrowaną i okna serwisowego
+clusterdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -d sklep -t zamowienia -v
 ```
 
 ## 7. Najczęstsze pułapki
@@ -289,13 +289,13 @@ Po uruchomieniu:
 Jedna tabela z postępem:
 
 ```bash
-clusterdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep -t zamowienia -v
+clusterdb -h /danaco-nexus/danaco-projects/sklep/pg -p 55432 -d sklep -t zamowienia -v
 ```
 
 Zmienne połączenia zamiast flag:
 
 ```bash
-export PGHOST=/danaco/projekty/sklep/pg PGPORT=55432 PGUSER=admin
+export PGHOST=/danaco-nexus/danaco-projects/sklep/pg PGPORT=55432 PGUSER=admin
 clusterdb -d sklep -t zamowienia -v
 ```
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # RabbitMQ 4 (rabbitmq-upgrade), wydanie generic-unix na Erlang/OTP z apt; RABBITMQ_BASE w katalogu projektu.
 # Ciasteczko Erlanga: ~/.erlang.cookie, a gdy dom jest zamkniety i ciasteczka w nim nie ma -
 # HOME tylko dla RabbitMQ w katalogu konta (to samo dla serwera i klientow, wiec sie dogadaja). (2026-10-01)
@@ -7,4 +7,4 @@ if [ ! -f "$HOME/.erlang.cookie" ] && [ ! -w "$HOME" ]; then
   D="$DANACO_KONTO/rabbitmq-dom"; mkdir -p -m 700 "$D" 2>/dev/null && export HOME="$D"
 fi
 case "${LC_ALL:-${LANG:-}}" in *UTF-8*|*utf8*) ;; *) export LC_ALL=C.UTF-8 ;; esac  # Elixir wymaga UTF-8
-exec /danaco/programy/serwery/rabbitmq/program/sbin/rabbitmq-upgrade "$@"
+exec /danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmq-upgrade "$@"

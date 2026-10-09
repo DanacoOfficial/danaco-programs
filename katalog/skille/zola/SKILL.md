@@ -53,8 +53,8 @@ automatycznie, oraz potrafi przetwarzać obrazy (skalowanie, przycinanie) podcza
 ```
 zola --version   →   zola 0.23.6
 ```
-Polecenie `zola` jest w `PATH` przez `/danaco/programy/bin/zola` (katalog programu:
-`/danaco/programy/web/zola/program/zola`, obok `program/artifacts` ze stronami podręcznika).
+Polecenie `zola` jest w `PATH` przez `/danaco-nexus/danaco-programs/bin/zola` (katalog programu:
+`/danaco-nexus/danaco-programs/web/zola/program/zola`, obok `program/artifacts` ze stronami podręcznika).
 Licencja: **EUPL-1.2** (kod sprzed wersji 0.22 — MIT) — wolna, użycie komercyjne bez ograniczeń;
 konsekwencja praktyczna: obowiązek udostępnienia zmodyfikowanego **kodu źródłowego samej zoli**
 przy jej dystrybucji, co nie dotyczy stron zbudowanych tym narzędziem (te są Twoją własnością,

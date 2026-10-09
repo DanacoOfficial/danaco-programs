@@ -5,7 +5,7 @@ description: "Impozycja PDF — przestawia strony istniejącego dokumentu na ark
 
 # pdfimpose — impozycja: broszura, składki, wizytówki z gotowego PDF
 
-`pdfimpose` 2.9.0 (`/danaco/programy/bin/pdfimpose`, GPL-3.0+) układa strony PDF na arkuszach tak,
+`pdfimpose` 2.9.0 (`/danaco-nexus/danaco-programs/bin/pdfimpose`, GPL-3.0+) układa strony PDF na arkuszach tak,
 żeby po druku dwustronnym, złożeniu i cięciu powstała publikacja w dobrej kolejności. Narzędzie
 nie skaluje stron i nie dodaje spadów — wynik zależy od tego, czy dobrze przygotujesz źródło i
 dobierzesz schemat. Sprawdzone 02.10.2026 na danaco-nexus na makietach z ponumerowanymi stronami
@@ -90,7 +90,7 @@ przy cięciu po złożeniu dodaj `--imargin 10 --omargin 5` i zmniejsz źródło
 ### Przepis 2 — makieta: sprawdź kolejność przed drukiem
 
 ```bash
-/danaco/programy/katalog/skille/pdfimpose/references/makieta.sh 10 A5 saddle --signature 2x1 --last 1
+/danaco-nexus/danaco-programs/katalog/skille/pdfimpose/references/makieta.sh 10 A5 saddle --signature 2x1 --last 1
 ```
 Wynik (sprawdzony):
 ```

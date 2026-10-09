@@ -9,7 +9,7 @@ FLAKY_BLOKUJE=0
 if [ "${1:-}" = "--flaky-blokuje" ]; then FLAKY_BLOKUJE=1; shift; fi
 cd "$KAT" || exit 3
 [ -x node_modules/.bin/playwright ] || { echo "BRAK lokalnego @playwright/test – uruchom przygotuj-projekt.sh"; exit 3; }
-export PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright   # pełny zestaw: chromium, firefox, webkit
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright   # pełny zestaw: chromium, firefox, webkit
 export CI=1
 mkdir -p wyniki; RAPORT="$PWD/wyniki/bramka.json"
 PLAYWRIGHT_JSON_OUTPUT_NAME="$RAPORT" nice -n 10 node_modules/.bin/playwright test \

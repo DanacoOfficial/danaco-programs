@@ -45,21 +45,21 @@ zakres poleceniem odczytu (`list`, `view`). Nie wypisuj tokenu (`gh auth token`)
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `gh` → `/danaco/programy/bin/gh` (dowiązanie) → `/danaco/programy/kod/narzedzia/gh` |
+| Polecenie | `gh` → `/danaco-nexus/danaco-programs/bin/gh` (dowiązanie) → `/danaco-nexus/danaco-programs/kod/narzedzia/gh` |
 | Wersja | `gh --version` → `gh version 2.100.0 (2026-09-03)` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `gh` (dział `kod`); wywołanie: `gh pr create --title '…' --body '…' --base main` |
-| Konto | `gh auth status` → `Logged in to github.com account DanacoGroup (/danaco/uzytkownik/admin/.config/gh/hosts.yml)`, protokół git `https`, zakresy tokenu `gist`, `read:org`, `repo` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `gh` (dział `kod`); wywołanie: `gh pr create --title '…' --body '…' --base main` |
+| Konto | `gh auth status` → `Logged in to github.com account DanacoGroup (/danaco-nexus/danaco-user/admin/.config/gh/hosts.yml)`, protokół git `https`, zakresy tokenu `gist`, `read:org`, `repo` |
 | Konfiguracja | `~/.config/gh/config.yml` i `hosts.yml` (prawa 600; `hosts.yml` zawiera token — nie czytać); `GH_CONFIG_DIR` przenosi je gdzie indziej |
-| Pamięć podręczna | `$XDG_CACHE_HOME/gh` = `/danaco/cache/konta/$USER/xdg/gh` (odpowiedzi `gh api --cache`) |
-| Stan | `$XDG_STATE_HOME/gh` = `/danaco/cache/konta/$USER/local/state/gh` (np. `device-id`) |
+| Pamięć podręczna | `$XDG_CACHE_HOME/gh` = `/danaco-nexus/danaco-cache/konta/$USER/xdg/gh` (odpowiedzi `gh api --cache`) |
+| Stan | `$XDG_STATE_HOME/gh` = `/danaco-nexus/danaco-cache/konta/$USER/local/state/gh` (np. `device-id`) |
 | Aliasy i rozszerzenia | `gh alias list` → `co: pr checkout`; `gh extension list` — brak rozszerzeń |
 | Git | brak pomocnika poświadczeń w `git config --global` — `git push/fetch` przez HTTPS do prywatnych repozytoriów wymaga `gh` jako pomocnika (przepis 9) |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
-- Klony próbne i pliki do wydań trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`, czyszczony po
+- Klony próbne i pliki do wydań trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`, czyszczony po
   2 dniach) albo w katalogu projektu — nigdy w `~`.
-- `gh api --cache 1h …` zapisuje odpowiedzi w `/danaco/cache/konta/$USER/xdg/gh` (podkatalogi
+- `gh api --cache 1h …` zapisuje odpowiedzi w `/danaco-nexus/danaco-cache/konta/$USER/xdg/gh` (podkatalogi
   z nazwami skrótów, np. `6c`, `a4`, `d9`) — poza katalogiem domowym, zgodnie z zasadami serwera.
 - gh raz na 24 godziny sprawdza nowe wersje (komunikat na stderr) i zbiera telemetrię
   (`GH_TELEMETRY`, identyfikator w `local/state/gh/device-id`). W skryptach: `GH_NO_UPDATE_NOTIFIER=1`,
@@ -219,7 +219,7 @@ sprawdzaj kod, nie tylko pusty wynik. `--slurp` łączy strony w jedną tablicę
 
 ```bash
 gh api --cache 1h repos/DanacoGroup/danaco-plugin --jq '.default_branch, .visibility'
-ls /danaco/cache/konta/$USER/xdg/gh
+ls /danaco-nexus/danaco-cache/konta/$USER/xdg/gh
 gh browse -n -R DanacoGroup/danaco-plugin          # https://github.com/DanacoGroup/danaco-plugin
 gh search repos --owner DanacoGroup --limit 3 --json name --jq '.[].name'
 ```
@@ -273,7 +273,7 @@ Niesprawdzone (zapis). Po utworzeniu porównaj listę `assets` z plikami, które
 
 - **`git`**: kontekst repozytorium z `git remote` (przepis 8), poświadczenia przez `gh auth git-credential`
   (przepis 9), `gh pr checkout NUMER` pobiera gałąź PR do lokalnego repozytorium.
-- **`bramka`**: nie uruchamia `gh` (brak odwołań w `/danaco/programy/kod/bramka/bramka/*.py`). Kolejność pracy:
+- **`bramka`**: nie uruchamia `gh` (brak odwołań w `/danaco-nexus/danaco-programs/kod/bramka/bramka/*.py`). Kolejność pracy:
   `bramka` (testy dotknięte zmianą) → `bramka --przed-scaleniem` (jakość względem gałęzi głównej) → commit
   → push → `gh pr create` → `gh pr checks`/`gh run view --log-failed`, gdy CI w GitHub Actions zgłosi błąd.
 - **`actionlint`**: sprawdź pliki workflow lokalnie, zanim wyślesz je i zobaczysz błąd w `gh run view`.

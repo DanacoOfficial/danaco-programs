@@ -1,6 +1,6 @@
 #!/bin/sh
-# aubioonset — aubio-tools (pakiet Ubuntu 26.04) z /danaco/programy/dzwiek/aubio/program (2026-10-01).
-P=/danaco/programy/dzwiek/aubio/program
+# aubioonset — aubio-tools (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/dzwiek/aubio/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/dzwiek/aubio/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PERL5LIB="$P/usr/share/perl5${PERL5LIB:+:$PERL5LIB}"
 export PYTHONPATH="$P/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"

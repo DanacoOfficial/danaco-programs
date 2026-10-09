@@ -50,7 +50,7 @@ Wybierz `rabbitmq-diagnostics`, gdy pytanie dotyczy stanu węzła, nie jego konf
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `rabbitmq-diagnostics`, plik `/danaco/programy/bin/rabbitmq-diagnostics` |
+| Polecenie | `rabbitmq-diagnostics`, plik `/danaco-nexus/danaco-programs/bin/rabbitmq-diagnostics` |
 | Wersja | RabbitMQ 4.3.6 (`rabbitmq-diagnostics version`, działa bez węzła) |
 | Dział | devops |
 | Wywołanie | `rabbitmq-diagnostics -n projekt@localhost check_running` |
@@ -58,9 +58,9 @@ Wybierz `rabbitmq-diagnostics`, gdy pytanie dotyczy stanu węzła, nie jego konf
 | Powiązane | `rabbitmqctl`, `rabbitmq-server`, `rabbitmq-queues`, `rabbitmq-plugins` |
 | Serwer | tylko danaco-nexus |
 
-Polecenia administracyjne są nakładkami na `/danaco/programy/serwery/rabbitmq/program/sbin/`. Dane węzła i pliki
+Polecenia administracyjne są nakładkami na `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/`. Dane węzła i pliki
 konfiguracyjne trzymaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -403,7 +403,7 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 - Nie uruchamiaj `ping` bez `-t` w skryptach.
 - Nie zakładaj, że `-detached` zgłosi porażkę startu.
 - Nie wystawiaj portów brokera poza `127.0.0.1`.
-- Nie zapisuj w `~` ani w `/danaco/programy`; dane węzła trzymaj w katalogu projektu.
+- Nie zapisuj w `~` ani w `/danaco-nexus/danaco-programs`; dane węzła trzymaj w katalogu projektu.
 - Nie zostawiaj uruchomionych węzłów prób po pracy.
 - Nie wklejaj do raportu haseł ani wartości ciasteczka Erlanga.
 - Nie traktuj braku alarmów jako dowodu, że aplikacja się łączy; sprawdź nasłuch i uprawnienia.
@@ -429,8 +429,8 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 | dane i logi węzła prób | `KATALOG/baza` w katalogu projektu lub `$TMPDIR` |
 | plik zmiennych węzła | `KATALOG/rabbit.env` |
 | wyniki diagnostyki | katalog projektu |
-| katalog domowy konta `~` | zamknięty do zapisu; ciasteczko w `/danaco/cache/konta/<konto>/rabbitmq-dom` |
-| `/danaco/programy` | tylko odczyt |
+| katalog domowy konta `~` | zamknięty do zapisu; ciasteczko w `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom` |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 21. Licencja programu
 

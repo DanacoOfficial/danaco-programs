@@ -43,10 +43,10 @@ Użyj `cspell`, gdy:
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/cspell` (nakładka z polską konfiguracją) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/cspell` (nakładka z polską konfiguracją) |
 | alias | `cspell-esm`: CSpell bez nakładki, tylko słowniki angielskie |
 | wersja | 10.3.6 |
-| konfiguracja domyślna | `/danaco/programy/tresci/cspell-pl/cspell.json` (w rejestrze: `dokumenty/cspell-pl/cspell.json`) |
+| konfiguracja domyślna | `/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json` (w rejestrze: `dokumenty/cspell-pl/cspell.json`) |
 | test działania | `cspell --version >/dev/null 2>&1` |
 | praca | lokalnie, bez sieci, milisekundy do ułamka sekundy |
 
@@ -81,7 +81,7 @@ ze ścieżką bezwzględną:
 ```json
 {
   "version": "0.2",
-  "import": ["/danaco/programy/tresci/cspell-pl/cspell.json"],
+  "import": ["/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json"],
   "words": ["Danaco", "Kubernetes"]
 }
 ```
@@ -217,7 +217,7 @@ bash $SKILL_DIR/scripts/konfiguracja-projektu.sh projekt 'zle"slowo' 2>&1; echo 
 **Przepis 11. Konfiguracja domyślna istnieje na serwerze**
 
 ```bash przepis
-ls /danaco/programy/tresci/cspell-pl/cspell.json /danaco/programy/dokumenty/cspell-pl/cspell.json 2>/dev/null | head -n 1
+ls /danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json /danaco-nexus/danaco-programs/dokumenty/cspell-pl/cspell.json 2>/dev/null | head -n 1
 # oczekiwane: cspell-pl/cspell.json
 ```
 

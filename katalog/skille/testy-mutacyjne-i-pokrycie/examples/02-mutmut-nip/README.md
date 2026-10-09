@@ -6,9 +6,9 @@ i doprowadzić do wyniku ≥ 95 %.
 
 **Polecenia (sprawdzone 01.10.2026; mutmut 3.8.0, pytest 9.1.1, Python 3.13).**
 ```bash
-M=/danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie
+M=/danaco-nexus/danaco-programs/katalog/skille/testy-mutacyjne-i-pokrycie
 W=$TMPDIR/mm && mkdir -p $W && cp -a $M/examples/02-mutmut-nip/. $W/ && cd $W
-/danaco/programy/kod/python-jakosc/srodowisko/bin/pytest -q --cov=src/walidacja --cov-branch --cov-report=term-missing
+/danaco-nexus/danaco-programs/kod/python-jakosc/srodowisko/bin/pytest -q --cov=src/walidacja --cov-branch --cov-report=term-missing
 $M/scripts/mutacje-py.sh .                     # słabe testy
 cp po/test_nip.py tests/test_nip.py && $M/scripts/mutacje-py.sh .
 cp po/nip.py src/walidacja/nip.py && $M/scripts/mutacje-py.sh .

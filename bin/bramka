@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # bramka v2 - testy dotkniete zmiana (sekundy) + tryb jakosci: pokrycie zmian, mutacje, wydmuszki.
 # Modul: <programy>/kod/bramka/bramka, srodowisko: <programy>/kod/bramka/srodowisko. Pomoc: bramka --help
 set -u
@@ -8,7 +8,7 @@ KOD="$(readlink -f "$TU/../kod/bramka")"
 : "${TMPDIR:=$DANACO_KONTO/tmp}"
 : "${XDG_CACHE_HOME:=$DANACO_KONTO/xdg}"
 export TMPDIR XDG_CACHE_HOME PYTHONDONTWRITEBYTECODE=1
-export PATH="$TU:/danaco/programy/bin:/danaco/programy/kod/node/bin:/danaco/programy/kod/go/go/bin:/danaco/programy/kod/rust/cargo/bin:/danaco/programy/kod/python/ruff:$PATH"
+export PATH="$TU:/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-programs/kod/node/bin:/danaco-nexus/danaco-programs/kod/go/go/bin:/danaco-nexus/danaco-programs/kod/rust/cargo/bin:/danaco-nexus/danaco-programs/kod/python/ruff:$PATH"
 PY="$KOD/srodowisko/bin/python"
 [ -x "$PY" ] || PY="$(command -v python3)"
 PYTHONPATH="$KOD${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m bramka "$@"

@@ -29,9 +29,9 @@ filtrem rozmycia i tekstem „Zażółć gęślą jaźń”.
 | Narzędzie | Kiedy lepsze | Pomiar na `zlozony.svg` |
 |---|---|---|
 | `rsvg-convert` | szybki, wierny render; PDF z tekstem i czcionkami; CSS; `--export-id` | 29,3 ms (`hyperfine`) |
-| `resvg` 0.48.1 (`/danaco/programy/bin/resvg`) | niezależny silnik (Rust), ścisła zgodność ze specyfikacją; wynik do porównań | 37,6 ms; PSNR wobec rsvg 46,2 dB (różnice na krawędziach) |
+| `resvg` 0.48.1 (`/danaco-nexus/danaco-programs/bin/resvg`) | niezależny silnik (Rust), ścisła zgodność ze specyfikacją; wynik do porównań | 37,6 ms; PSNR wobec rsvg 46,2 dB (różnice na krawędziach) |
 | `inkscape` | edycja, tekst zamieniany na krzywe, eksport z rozszerzeniami | 0,20 s i 92 MB, ostrzeżenia GTK na stderr |
-| `magick` | obróbka rastra po renderze | **SVG przekazuje do Inkscape'a** (strace: `execve("/danaco/programy/bin/inkscape")`), 0,25 s |
+| `magick` | obróbka rastra po renderze | **SVG przekazuje do Inkscape'a** (strace: `execve("/danaco-nexus/danaco-programs/bin/inkscape")`), 0,25 s |
 | `vips copy x.svg x.png` | potoki `vips` | loader librsvg, obraz identyczny z rsvg (PSNR 120 dB, czyli bez różnic), 0,05 s |
 | `chrome`, `playwright` | SVG z CSS przeglądarkowym, fontami webowymi, animacją albo JS | pełna przeglądarka, sekundy |
 | `svgo` | zmniejszenie i porządki w pliku SVG | nie renderuje |
@@ -48,9 +48,9 @@ Kiedy nie używać:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/usr/bin/rsvg-convert` (pakiet `librsvg2-bin` 2.61.3+dfsg-3), **nie w `/danaco/programy/bin`**, ale w standardowym PATH |
+| Polecenie | `/usr/bin/rsvg-convert` (pakiet `librsvg2-bin` 2.61.3+dfsg-3), **nie w `/danaco-nexus/danaco-programs/bin`**, ale w standardowym PATH |
 | Wersja | `rsvg-convert --version` → 2.61.3; biblioteki cairo 1.18.4, pango 1.57.0, harfbuzz 12.3.2, fontconfig 2.17.1 |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json`, status „dziala”, wywołanie `rsvg-convert -f pdf -o katalog.pdf strona1.svg strona2.svg` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, status „dziala”, wywołanie `rsvg-convert -f pdf -o katalog.pdf strona1.svg strona2.svg` |
 | Czcionki | fontconfig: 3927 wpisów w `fc-list`; czcionka zastępcza dla `sans-serif` to `NotoSans-Regular.ttf` |
 
 ## Pliki tymczasowe i pamięć podręczna
@@ -58,9 +58,9 @@ Kiedy nie używać:
 - rsvg-convert **nie tworzy plików tymczasowych**. Czyta SVG z pliku albo stdin (`-`) i pisze do `-o`
   albo na stdout.
 - Pamięć czcionek fontconfig jest w `$XDG_CACHE_HOME/fontconfig`, czyli
-  `/danaco/cache/konta/$USER/xdg/fontconfig`. Działa bez dodatkowych ustawień.
+  `/danaco-nexus/danaco-cache/konta/$USER/xdg/fontconfig`. Działa bez dodatkowych ustawień.
 - Wyniki zapisuj w katalogu projektu (np. `grafika/eksport/`), a próby w
-  `$TMPDIR=/danaco/cache/konta/$USER/tmp`, nigdy w `~`.
+  `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, nigdy w `~`.
 
 ## Przegląd opcji
 

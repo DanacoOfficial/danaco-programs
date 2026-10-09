@@ -56,14 +56,14 @@ VAT liczy się od sumy netto danej stawki (zaokrąglenie do grosza), nie jako su
 3 bon, 4 czek, 5 kredyt, 6 przelew, 7 mobilna. `Adnotacje` (`P_16`…`P_23`, `PMarzy`, `Zwolnienie`)
 są wymagane zawsze — wartości 1/2 lub „N” oznaczają tak/nie.
 
-Wzór kompletnej faktury: `/danaco/programy/dokumenty/api-pl/program/przyklad-fa3.xml`.
+Wzór kompletnej faktury: `/danaco-nexus/danaco-programs/dokumenty/api-pl/program/przyklad-fa3.xml`.
 
 ## 2. Przepis główny — od danych do UPO
 
 ```bash
 export HOME=$TMPDIR/ksef-dom KSEF_CLI_TOKEN_STORE_KEY='fraza-lokalna-zadania'   # ~ jest zamknięte do zapisu
 mkdir -p "$HOME"
-R=/danaco/programy/katalog/skille/ksef/references
+R=/danaco-nexus/danaco-programs/katalog/skille/ksef/references
 
 # 1. kontrola merytoryczna i schematu — obie muszą dać OK
 python3 $R/kontrola_fa3.py faktura.xml && ksef-narzedzia waliduj faktura.xml
@@ -157,7 +157,7 @@ ksef-narzedzia test-logowanie --nip 5261040828                           # limit
   `nbp-kursy do-faktury` (kurs z dnia poprzedzającego dla faktur w walucie, pola `P_14_xW`).
 - `xmllint --format` — czytelny podgląd XML; `jq` — wynik `ksef --json`.
 - `carbone-render`/`weasyprint` — wizualizacja faktury dla nabywcy bez KSeF (pamiętaj o kodzie QR).
-- Odoo (`/danaco/programy/aplikacje/odoo`, moduł `l10n_pl_edi`) — gdy klient potrzebuje pełnego
+- Odoo (`/danaco-nexus/danaco-programs/aplikacje/odoo`, moduł `l10n_pl_edi`) — gdy klient potrzebuje pełnego
   systemu fakturowania zamiast skryptów.
 
 ## 8. Licencja

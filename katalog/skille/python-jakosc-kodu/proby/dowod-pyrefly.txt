@@ -1,5 +1,5 @@
 Dowod przebiegu proby (przepis 5.1-5.2 w SKILL.md), projekt matematyka.py + glowny.py,
-katalog /danaco/uzytkownik/admin/tmp/skille-proby/python-jakosc-kodu/pyrefly-projekt/
+katalog /danaco-nexus/danaco-user/admin/tmp/skille-proby/python-jakosc-kodu/pyrefly-projekt/
 
 === `pyrefly check glowny.py` (BEZ configu, preset domyslny "basic") ===
  INFO 0 errors

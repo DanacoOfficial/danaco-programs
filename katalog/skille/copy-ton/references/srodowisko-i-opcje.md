@@ -28,10 +28,10 @@ JSON do porównań albo gdy ustalasz miejsce `copy-ton` w całym procesie redakc
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `copy-ton`, plik `/danaco/programy/bin/copy-ton` |
-| Program | `/danaco/programy/tresci/warsztat-copy/program/ton.py` |
+| Polecenie | `copy-ton`, plik `/danaco-nexus/danaco-programs/bin/copy-ton` |
+| Program | `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/ton.py` |
 | Środowisko | `tresci/nlp-pl` (torch CPU, transformers, sentence-transformers, spaCy `pl_core_news_lg`) |
-| Modele | `/danaco/programy/modele/tekst/copy-ton/` oraz `mmlw-retrieval-roberta-large` |
+| Modele | `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/` oraz `mmlw-retrieval-roberta-large` |
 | Wzorce tonów | `warsztat-copy/dane/reguly/ton-prototypy.json` (10 tonów po 6–7 zdań) |
 | Słownik emocji | `warsztat-copy/dane/leksykon.sqlite` (Słowosieć 4.2, plWordNet-emo) |
 

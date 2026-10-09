@@ -45,10 +45,10 @@ transpilacji, API zgodne z Jest (`describe/it/expect`, `vi.*` zamiast `jest.*`).
 - **Pokrycie, DOM, Testing Library, fast-check, `defineConfig` → lokalny vitest tej samej wersji**:
   `scripts/przygotuj-projekt.sh KATALOG [--dom]` (pnpm, 0,3–0,6 s z magazynu), uruchamianie
   `pnpm exec vitest run`. Globalny vitest NIE widzi wtyczek projektu (`Cannot find package
-  '@vitest/coverage-v8' imported from /danaco/programy/kod/node/lib/node_modules/vitest/…`).
+  '@vitest/coverage-v8' imported from /danaco-nexus/danaco-programs/kod/node/lib/node_modules/vitest/…`).
 - Zawsze `vitest run` – sam `vitest` to tryb obserwacji, który nie kończy się nigdy.
 - Współdzielony serwer (32 rdzenie, 8 agentów): `--maxWorkers=4` przy dużych zestawach, `nice`.
-- `fast-check` 4.10.2 jest też globalnie (`/danaco/programy/kod/node/lib/node_modules/fast-check`).
+- `fast-check` 4.10.2 jest też globalnie (`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/fast-check`).
 
 ## 4. Przepisy
 

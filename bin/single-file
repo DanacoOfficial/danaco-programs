@@ -1,7 +1,7 @@
 #!/bin/sh
 # SingleFile CLI 2.16: zapis strony WWW do jednego pliku HTML (obrazy, style, czcionki w srodku).
-# Domyslnie Chrome for Testing 153 z /danaco/programy/web/chrome (zmiana: --browser-executable-path).
-export PATH="/danaco/programy/kod/node/bin:$PATH"
-C=/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome
-case " $* " in *" --browser-executable-path"*|*" -h "*|*" --help "*|*" --version "*) exec /danaco/programy/kod/node/bin/single-file "$@" ;; esac
-exec /danaco/programy/kod/node/bin/single-file --browser-executable-path="$C" --browser-args='["--no-sandbox"]' "$@"
+# Domyslnie Chrome for Testing 153 z /danaco-nexus/danaco-programs/web/chrome (zmiana: --browser-executable-path).
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+C=/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome
+case " $* " in *" --browser-executable-path"*|*" -h "*|*" --help "*|*" --version "*) exec /danaco-nexus/danaco-programs/kod/node/bin/single-file "$@" ;; esac
+exec /danaco-nexus/danaco-programs/kod/node/bin/single-file --browser-executable-path="$C" --browser-args='["--no-sandbox"]' "$@"

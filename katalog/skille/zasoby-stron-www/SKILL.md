@@ -11,11 +11,11 @@ tę mapę. Zanim cokolwiek opublikujesz – sprawdź kolumnę licencji i obowią
 
 Stan: 2026-09-29. Wszystkie ścieżki są bezwzględne i sprawdzone. Każda kolekcja ma `manifest.json`
 (źródło, wersja lub commit, licencja, uznanie autorstwa, liczba plików, rozmiar, data, sekcja `pominiete`)
-i `README.md`. Zbiorczy opis: `/danaco/programy/zasoby/web/README-zasoby-www.md`.
+i `README.md`. Zbiorczy opis: `/danaco-nexus/danaco-programs/zasoby/web/README-zasoby-www.md`.
 
 ## 1. Mapa zasobów (stare i nowe)
 
-### 1.1 Nowe kolekcje w `/danaco/programy/zasoby/web`
+### 1.1 Nowe kolekcje w `/danaco-nexus/danaco-programs/zasoby/web`
 
 | Kolekcja | Co zawiera | Narzędzie |
 |---|---|---|
@@ -39,7 +39,7 @@ i `README.md`. Zbiorczy opis: `/danaco/programy/zasoby/web/README-zasoby-www.md`
 
 | Potrzeba | Gdzie | Uwagi |
 |---|---|---|
-| Ilustracje ogólne (hero, usługi) | `/danaco/programy/zasoby/grafika/ilustracje/undraw/svg` (1412 SVG) | kolor akcentu zapisany jako `{{ $color }}` – patrz 6. Typowe błędy |
+| Ilustracje ogólne (hero, usługi) | `/danaco-nexus/danaco-programs/zasoby/grafika/ilustracje/undraw/svg` (1412 SVG) | kolor akcentu zapisany jako `{{ $color }}` – patrz 6. Typowe błędy |
 | Postacie składane | `grafika/ilustracje/{open-peeps,humaaans,css-peeps}` | oficjalnie CC0 |
 | Styl odręczny | `grafika/ilustracje/open-doodles` (`svg/`, `svg-na-ciemnym/`), `mega-doodles` (CC BY-SA 4.0!) | |
 | Kolorowe przedmioty | `grafika/ilustracje/illlustrations` (MIT), `lukasz-adam` (CC0), `transhumans` (CC0 PNG) | |
@@ -55,7 +55,7 @@ i `README.md`. Zbiorczy opis: `/danaco/programy/zasoby/web/README-zasoby-www.md`
 | Makiety urządzeń | `grafika/mockupy/{devices-css-picturepan,devices-css-marvel,html5-device-mockups,pommeplate}`, `web/mockupy-urzadzen/android-device-art` (67 urządzeń Pixel/Nexus/Wear/TV, Apache-2.0) | kształty urządzeń Apple i Google |
 | Ikony | `web/ikony` – polecenie `danaco-ikona szukaj <fraza>` (Iconify, 238 zestawów, w tym `flag`, `circle-flags`, `flagpack`) | |
 | Bloki i szablony | `web/kolekcja/bloki` (54 biblioteki), `web/kolekcja/szablony` (1032 szablony, `INDEKS.md`), `web/kit` (Danaco Web Kit, Astro) | |
-| Biblioteki npm | `/danaco/programy/zasoby/web-biblioteki` (pnpm, offline): mjml, react-email, @dicebear/core 10, boring-avatars, maplibre-gl, leaflet, d3, shadcn, flowbite, daisyui | `pnpm add … --prefer-offline` |
+| Biblioteki npm | `/danaco-nexus/danaco-programs/zasoby/web-biblioteki` (pnpm, offline): mjml, react-email, @dicebear/core 10, boring-avatars, maplibre-gl, leaflet, d3, shadcn, flowbite, daisyui | `pnpm add … --prefer-offline` |
 | Kroje, logotypy, zdjęcia | osobne kolekcje (`zasoby/kroje`, `zasoby/logotypy`, `zasoby/zdjecia`; polecenia `kroje-szukaj`, `logo-marki`, `zdjecia-szukaj` po wdrożeniu pakietu) | inny zakres |
 
 ## 2. Polecenia
@@ -89,7 +89,7 @@ tlo-svg palety ocean
 Fale i warstwy mają domyślnie `preserveAspectRatio="none"` – rozciągają się na szerokość sekcji przy stałej
 wysokości. Pozostałe rodzaje mają `xMidYMid slice` (jak `background-size: cover`). Filtry (`--szum`,
 `--rozmycie`) kosztują w przeglądarce – na dużych ekranach wyrenderuj PNG/WebP (`-o tlo.png`, potem `cwebp`).
-Gotowe warianty: `/danaco/programy/zasoby/web/wzory/galeria-tla` (+ `indeks.tsv` z poleceniem każdego pliku).
+Gotowe warianty: `/danaco-nexus/danaco-programs/zasoby/web/wzory/galeria-tla` (+ `indeks.tsv` z poleceniem każdego pliku).
 
 ### 2.2 `awatar` – awatary z tekstu
 
@@ -112,7 +112,7 @@ ten sam obraz (awatar nie „skacze” między odsłonami). Style i licencje (`a
 | MIT | icons (Bootstrap Icons), boring-marble, boring-beam, boring-pixel, boring-sunset, boring-ring, boring-bauhaus | nie (zachowaj licencję w kodzie) |
 | Multiavatar License v1.0 | multiavatar | mile widziany „Avatars by Multiavatar.com”; nie wolno przepakować zestawu ani zrobić z niego konkurencyjnego generatora |
 
-`awatar` używa DiceBear **9.4.3** z `/danaco/programy/zasoby/grafika/ilustracje/dicebear/node_modules`.
+`awatar` używa DiceBear **9.4.3** z `/danaco-nexus/danaco-programs/zasoby/grafika/ilustracje/dicebear/node_modules`.
 Półka npm ma DiceBear **10** (`@dicebear/core` 10.7 + `@dicebear/styles` 10.6, API `new Avatar(definicja, {seed})`),
 który może rysować inaczej dla tego samego ziarna – w jednym projekcie trzymaj się jednej wersji.
 
@@ -180,7 +180,7 @@ wersje z wpisanym CSS w `templates-inlined`, tekstowe `content.txt`), `inky` (Fo
 ### 2.5 Ramki urządzeń – `wstaw.mjs`
 
 ```
-node /danaco/programy/zasoby/web/mockupy-urzadzen/ramki-svg/wstaw.mjs <ramka> <zrzut.png> -o wynik.png [--szer 1600] [--dopasuj gora|srodek]
+node /danaco-nexus/danaco-programs/zasoby/web/mockupy-urzadzen/ramki-svg/wstaw.mjs <ramka> <zrzut.png> -o wynik.png [--szer 1600] [--dopasuj gora|srodek]
 ```
 
 Ramki: `przegladarka-jasna`, `przegladarka-ciemna`, `okno-jasna`, `okno-ciemna`, `telefon-ciemny`,
@@ -206,7 +206,7 @@ Reguły doboru: jeden styl ilustracji na witrynę (nie mieszaj unDraw z IRA i do
 
 ## 4. Licencje i uznanie autorstwa
 
-Wszystko w nowych kolekcjach dopuszcza użycie komercyjne. Wyjątki od 29.09.2026 (decyzja właściciela: projekt niekomercyjny co najmniej rok): pozycje CC BY-SA z `"komercyjnie": "warunkowo"` w manifeście (`mapy/svg-maps-sa`, `szablony-email/mailchimp-blueprints`, `wzory/subtle-patterns`), a zasoby NC i bez licencji leżą osobno w `/danaco/programy/zasoby/tylko-niekomercyjnie` (skill `biblioteki-zasobow`, sekcja „Zasoby tylko niekomercyjne”; przed komercjalizacją `licencje-sprawdz` (zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco/cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh)). Obowiązki:
+Wszystko w nowych kolekcjach dopuszcza użycie komercyjne. Wyjątki od 29.09.2026 (decyzja właściciela: projekt niekomercyjny co najmniej rok): pozycje CC BY-SA z `"komercyjnie": "warunkowo"` w manifeście (`mapy/svg-maps-sa`, `szablony-email/mailchimp-blueprints`, `wzory/subtle-patterns`), a zasoby NC i bez licencji leżą osobno w `/danaco-nexus/danaco-programs/zasoby/tylko-niekomercyjnie` (skill `biblioteki-zasobow`, sekcja „Zasoby tylko niekomercyjne”; przed komercjalizacją `licencje-sprawdz` (zarchiwizowane 29.09.2026, przywrócenie przed komercjalizacją: bash /danaco-nexus/danaco-cache/konta/admin/archiwum/licencje-sprawdz-2026-09-29/PRZYWROC.sh)). Obowiązki:
 
 | Zasób | Licencja | Co zrobić przy publikacji |
 |---|---|---|
@@ -254,7 +254,7 @@ VectorLogoZone (`zasoby/tylko-niekomercyjnie`).
 1. Wybierz ilustrację jednego stylu: IRA (`ilustracje/ira-design/svg/Examples/bg6-1.svg` – biuro,
    `bg10-*` itd.; obejrzyj `podglad-przyklady.jpg`) albo unDraw w kolorze marki.
 2. unDraw: zamień zmienną koloru na kolor marki i zapisz do projektu:
-   `sed 's/{{ \$color }}/#4f46e5/g' /danaco/programy/zasoby/grafika/ilustracje/undraw/svg/web_developer.svg > public/ilustracje/hero.svg`
+   `sed 's/{{ \$color }}/#4f46e5/g' /danaco-nexus/danaco-programs/zasoby/grafika/ilustracje/undraw/svg/web_developer.svg > public/ilustracje/hero.svg`
    (bez zamiany akcent renderuje się na czarno).
 3. Tło: `tlo-svg blob --kolory "#e0e7ff,#fce7f3" --szer 800 --wys 800 --ziarno hero -o public/tla/blob-hero.svg`
    albo `tlo-svg siatka --kolory "#f8fafc,#c7d2fe,#fbcfe8,#bae6fd" --szum 0.04 -o public/tla/hero.svg`.
@@ -286,7 +286,7 @@ Ilustracja dekoracyjna dostaje `alt=""`, merytoryczna – krótki opis. Hero nie
 
 ### 5.2 Pusty stan (empty state)
 
-1. Ilustracja: `ls /danaco/programy/zasoby/grafika/ilustracje/gitlab-illustrations | grep -i -E 'empty|search|no-'`
+1. Ilustracja: `ls /danaco-nexus/danaco-programs/zasoby/grafika/ilustracje/gitlab-illustrations | grep -i -E 'empty|search|no-'`
    (SVG na licencji MIT, styl SaaS) albo `grafika/ilustracje/flowbite-illustrations`; w aplikacjach
    Tailwind – `bloki-ui szukaj pusty-stan --framework react` (shadcn v4 „empty”, HyperUI application-empty-states).
 2. Treść: co się tu pojawi + jeden przycisk akcji + ewentualnie link do pomocy. Bez „Brak danych”.
@@ -333,7 +333,7 @@ administracja) – `initials` albo `identicon`, nie postacie z kreskówek.
 
 ### 5.4 Flagi w przełączniku języka
 
-Wzór: `/danaco/programy/zasoby/web/flagi/przyklady/przelacznik-jezyka.html` (przetestowany).
+Wzór: `/danaco-nexus/danaco-programs/zasoby/web/flagi/przyklady/przelacznik-jezyka.html` (przetestowany).
 
 1. Skopiuj do projektu `flag-icons/css/flag-icons.min.css` i `flag-icons/flags/` (ścieżki w CSS są względne:
    `../flags/4x3/pl.svg`) albo `pnpm add flag-icons` (pakietu nie ma na półce npm serwera – potrzebna sieć) i zaimportuj CSS.
@@ -349,7 +349,7 @@ Flagi w prawdziwych proporcjach (Szwajcaria kwadrat, Nepal): `flagi/region-flags
 
 ### 5.5 Mapa województw z danymi (kartogram)
 
-Wzór: `/danaco/programy/zasoby/web/mapy/polska/przyklady/kartogram-wojewodztw.html` (przetestowany).
+Wzór: `/danaco-nexus/danaco-programs/zasoby/web/mapy/polska/przyklady/kartogram-wojewodztw.html` (przetestowany).
 
 Pliki: `mapy/polska/svg/wojewodztwa-{mala,srednia,duza}.svg` – każda ścieżka ma `id="woj-12"`,
 `class="woj"`, `data-teryt="12"`, `data-nazwa="małopolskie"` i `<title>`; analogicznie powiaty
@@ -411,7 +411,7 @@ Dostosowanie do Polski i do klienta:
 email-szablon kopiuj danaco/newsletter ./emails
 # edycja ./emails/newsletter.mjml: teksty, #4f46e5 -> kolor marki, logo, adres firmy
 email-szablon sprawdz ./emails/newsletter.mjml
-email-szablon podglad ./emails/newsletter.mjml --dane /danaco/programy/zasoby/web/szablony-email/mjml-danaco/dane-przykladowe.json -o podglad.png
+email-szablon podglad ./emails/newsletter.mjml --dane /danaco-nexus/danaco-programs/zasoby/web/szablony-email/mjml-danaco/dane-przykladowe.json -o podglad.png
 email-szablon kompiluj ./emails/newsletter.mjml -o dist/newsletter.html --tekst
 ```
 
@@ -490,13 +490,13 @@ tlo-svg pomoc | tlo-svg palety <fraza> | tlo-svg <rodzaj> ... -o plik.svg|png
 awatar style | awatar licencja <styl> | awatar <styl> <ziarno> -o plik.svg | awatar galeria <styl> <katalog>
 bloki-ui szukaj <kategoria> --framework html|react|vue --licencja permisywna | bloki-ui pokaz <id> | bloki-ui kopiuj <id> <kat>
 email-szablon lista --rodzaj <r> | email-szablon kopiuj <id> <kat> | email-szablon kompiluj x.mjml -o x.html --tekst | email-szablon podglad x.mjml -o x.png
-node /danaco/programy/zasoby/web/mockupy-urzadzen/ramki-svg/wstaw.mjs <ramka> zrzut.png -o wynik.png
+node /danaco-nexus/danaco-programs/zasoby/web/mockupy-urzadzen/ramki-svg/wstaw.mjs <ramka> zrzut.png -o wynik.png
 danaco-ikona szukaj <fraza> | danaco-ikona svg flag:pl-4x3
-jq -r '.pozycje[] | "\(.id)\t\(.licencja)"' /danaco/programy/zasoby/web/*/manifest.json
-jq -r '.pozycje[] | "\(.id)\t\(.licencja)"' /danaco/programy/zasoby/grafika/manifest.json
+jq -r '.pozycje[] | "\(.id)\t\(.licencja)"' /danaco-nexus/danaco-programs/zasoby/web/*/manifest.json
+jq -r '.pozycje[] | "\(.id)\t\(.licencja)"' /danaco-nexus/danaco-programs/zasoby/grafika/manifest.json
 ```
 
-Mapy: `/danaco/programy/zasoby/web/mapy/{polska,swiat,svg-maps}`; flagi: `/danaco/programy/zasoby/web/flagi`;
-ilustracje: `/danaco/programy/zasoby/grafika/ilustracje` + `/danaco/programy/zasoby/web/ilustracje`;
-bloki: `/danaco/programy/zasoby/web/bloki-ui/indeks.tsv`; szablony: `/danaco/programy/zasoby/web/szablony-email/indeks.json`.
-Odświeżenie map po nowym PRG: `/danaco/programy/zasoby/web/mapy/jak-zbudowano/README.md`.
+Mapy: `/danaco-nexus/danaco-programs/zasoby/web/mapy/{polska,swiat,svg-maps}`; flagi: `/danaco-nexus/danaco-programs/zasoby/web/flagi`;
+ilustracje: `/danaco-nexus/danaco-programs/zasoby/grafika/ilustracje` + `/danaco-nexus/danaco-programs/zasoby/web/ilustracje`;
+bloki: `/danaco-nexus/danaco-programs/zasoby/web/bloki-ui/indeks.tsv`; szablony: `/danaco-nexus/danaco-programs/zasoby/web/szablony-email/indeks.json`.
+Odświeżenie map po nowym PRG: `/danaco-nexus/danaco-programs/zasoby/web/mapy/jak-zbudowano/README.md`.

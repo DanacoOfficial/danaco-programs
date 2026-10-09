@@ -1,3 +1,3 @@
 #!/bin/sh
 # logo-marki: logotypy marek (integracje, partnerzy) - lokalny indeks 28,7 tys. marek (12,9 tys. komercyjnie; [SA] i [NIEKOMERCYJNE] oznaczone, --komercyjne je pomija) + Wikidata/Commons, logo.dev, Brandfetch.
-exec /danaco/programy/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco/programy/zasoby/logotypy/program/logo_marki.py "$@"
+exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/zasoby/logotypy/program/logo_marki.py "$@"

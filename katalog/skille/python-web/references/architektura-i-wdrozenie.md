@@ -69,7 +69,7 @@ realnym obciążeniem produkcyjnym (setki/tysiące zadań dziennie, wiele worker
 maszynach), właściwa ścieżka to `valkey-server` (skill osobny) jako broker — wymaga jednak DODANIA
 pakietu Pythona `redis` do środowiska projektu klienta (sekcja 5 głównego pliku — potwierdzona
 nieobecność w środowisku `python-web` tego serwera), co w praktyce oznacza WŁASNE środowisko
-wirtualne projektu klienta (poza `/danaco/programy`), nie samo środowisko `python-web` tego serwera
+wirtualne projektu klienta (poza `/danaco-nexus/danaco-programs`), nie samo środowisko `python-web` tego serwera
 używane tu do demonstracji i szybkich testów.
 
 ## Porównanie gunicorn kontra granian — kiedy wybrać który

@@ -81,7 +81,7 @@ $ composer require --dev rector/rector-symfony --no-interaction --no-scripts
 Locking rector/rector-symfony (1.1.0) ... Installing ... Extracting archive
 -> POTWIERDZONE: zestawy regul dla frameworkow (Laravel/Symfony/PHPUnit) to OSOBNE pakiety Composer
    (rector/rector-symfony, rector/rector-laravel, rector/rector-phpunit), NIE dolaczone domyslnie do
-   globalnej instalacji /danaco/programy/bin/rector. Instalacja z hex.pm... nie, z Packagist, poprzez
+   globalnej instalacji /danaco-nexus/danaco-programs/bin/rector. Instalacja z hex.pm... nie, z Packagist, poprzez
    siec (dziala przez posrednika, jak inne menedzery zaleznosci w tej partii).
 
 $ cat rector.php z SymfonySetList::SYMFONY_64 (prawdziwa, zweryfikowana stala z kodu zrodlowego
@@ -92,15 +92,15 @@ $ rector process --dry-run --config=rector5.php
 $ rector process --dry-run --config=rector5.php -a vendor/autoload.php   # jawny autoload lokalny
 [ERROR] Interface "Rector\Set\Contract\SetListInterface" not found        # TEN SAM BŁĄD
 
-WNIOSEK: globalnie zainstalowany /danaco/programy/bin/rector ma WŁASNY, ODDZIELNY vendor/ (w
-/danaco/programy/kod/rector/program/vendor/) niezależny od composera projektu. Pakiet
+WNIOSEK: globalnie zainstalowany /danaco-nexus/danaco-programs/bin/rector ma WŁASNY, ODDZIELNY vendor/ (w
+/danaco-nexus/danaco-programs/kod/rector/program/vendor/) niezależny od composera projektu. Pakiet
 rector/rector-symfony zainstalowany LOKALNIE w projekcie oczekuje danej wersji rdzenia
 rector/rector, która może NIE odpowiadać wersji rdzenia wbudowanej globalnie (2.6.7) - stąd błąd
 "interfejs nie znaleziony" nawet z jawnym --autoload-file. TO NIE JEST BŁĄD SKRYPTU - to
 niezgodność architektury "jeden globalny plik binarny" vs "pakiety rozszerzeń per-projekt".
 
 PRAKTYCZNY WNIOSEK KOŃCOWY: do zestawów frameworkowych (Symfony/Laravel/PHPUnit) NIE używaj globalnego
-/danaco/programy/bin/rector - zainstaluj rector RAZEM z rozszerzeniem frameworkowym W PROJEKCIE
+/danaco-nexus/danaco-programs/bin/rector - zainstaluj rector RAZEM z rozszerzeniem frameworkowym W PROJEKCIE
 (`composer require --dev rector/rector rector/rector-symfony`) i uruchamiaj przez `vendor/bin/rector`
 z projektu - dokładnie tak, jak sugeruje własna pomoc narzędzia ("Help: The process command will run
 Rector main feature: vendor/bin/rector"). Globalny plik z rejestru Nexusa jest w pełni funkcjonalny

@@ -34,7 +34,7 @@ Wierność wyniku zależy od trzech rzeczy:
 
 ## 2. Uruchamianie
 
-- `unoserver`, `unoconvert` 3.7 w `/danaco/programy/bin`; LibreOffice 26.2.5.2.
+- `unoserver`, `unoconvert` 3.7 w `/danaco-nexus/danaco-programs/bin`; LibreOffice 26.2.5.2.
 - Porty: dwa wolne z zakresu przydzielonego zadaniu (`--port` XML-RPC, `--uno-port` wewnętrzny),
   nasłuch tylko `--interface 127.0.0.1`.
 - Kilka serwerów naraz (równoległe zadania) – każdy z własnymi portami i własnym profilem:

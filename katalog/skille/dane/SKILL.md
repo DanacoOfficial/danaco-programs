@@ -11,7 +11,7 @@ To nie jeden program, tylko **środowisko Pythona z pakietem fontTools** udostę
 (`fonttools` — cały zestaw narzędzi, `pyftsubset` — skrót do samego subsettingu) plus pełne API Pythona do
 programowej pracy z fontami. Rejestr programów serwera oznacza `pyftsubset` jako **obowiązkowy dla projektów
 web** — każdy font trafiający na stronę Danaco powinien przejść przez subsetting, bo pełne rodziny fontów
-zmiennych (variable fonts) w `/danaco/programy/zasoby/kroje` mają po kilkaset KB do ponad 1 MB, a strona potrzebuje
+zmiennych (variable fonts) w `/danaco-nexus/danaco-programs/zasoby/kroje` mają po kilkaset KB do ponad 1 MB, a strona potrzebuje
 zwykle tylko ułamka glifów (łacinka + polskie znaki, bez cyrylicy/greki/CJK, które te fonty też zawierają).
 
 Sięgaj po to środowisko, gdy zadanie to:
@@ -37,7 +37,7 @@ Sięgaj po to środowisko, gdy zadanie to:
 ## Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/bin/fonttools -h | head -1
+/danaco-nexus/danaco-programs/bin/fonttools -h | head -1
 → fonttools v4.66.0
 ```
 
@@ -46,19 +46,19 @@ bo `fonttools` bez podkomendy próbuje zinterpretować pierwszy argument jako na
 odczytaj z pierwszej linii `fonttools -h` albo `fonttools help`, albo programowo:
 `python3 -c "import fontTools; print(fontTools.__version__)"`.
 
-Polecenia `fonttools`, `pyftsubset` i `ttx` są w PATH przez `/danaco/programy/bin` — od 2026-09-29 to
-dowiązania do środowiska `/danaco/programy/kod/narzedzia/fonttools/srodowisko` (fontTools 4.66.0 z `brotli`,
+Polecenia `fonttools`, `pyftsubset` i `ttx` są w PATH przez `/danaco-nexus/danaco-programs/bin` — od 2026-09-29 to
+dowiązania do środowiska `/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko` (fontTools 4.66.0 z `brotli`,
 `zopfli` i `unicodedata2`), więc **`--flavor=woff2` działa wprost** (próba: Lato-Regular.ttf 656 568 B →
-podzbiór polski WOFF2 40 136 B). Samo środowisko `/danaco/programy/kod/python/srodowiska/dane`
+podzbiór polski WOFF2 40 136 B). Samo środowisko `/danaco-nexus/danaco-programs/kod/python/srodowiska/dane`
 (`python-dane`, fontTools 4.65) nadal **nie ma `brotli`**: `python-dane -m fontTools.subset … --flavor=woff2`
 kończy się `ImportError: No module named brotli` i nie tworzy pliku — do WOFF2 używaj poleceń z `bin/`.
 
 **Druga droga do WOFF2 (starsza):** środowisko `python-druk` (pikepdf, fontmake, fontbakery) też ma `brotli`
 — przepisy niżej, które wołają jego interpreter, działają nadal:
 ```bash
-/danaco/programy/grafika/python-druk/srodowisko/bin/python -m fontTools.subset font.ttf \
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python -m fontTools.subset font.ttf \
   --text-file=tekst.txt --output-file=wynik.woff2 --flavor=woff2
-/danaco/programy/grafika/python-druk/srodowisko/bin/python -m fontTools.ttLib.woff2 compress font.ttf -o wynik.woff2
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python -m fontTools.ttLib.woff2 compress font.ttf -o wynik.woff2
 ```
 Alternatywnie, jeśli WOFF2 nie jest twardym wymogiem: **`--flavor=woff`** (starszy format, kompresja zlib
 zamiast brotli) działa od razu w środowisku `dane`, bez przełączania interpretera — różnica w wadze pliku
@@ -80,7 +80,7 @@ jest zauważalna, ale WOFF nadal jest wspierany przez wszystkie używane dziś p
 ## Przepisy krok po kroku (przetestowane na tym serwerze)
 
 Pliki próbne: `IBMPlexMono-Regular.ttf` (135 580 B, statyczny) i `Inter[opsz,wght].ttf` (876 576 B, zmienny,
-osie `opsz` 14–32 i `wght` 100–900) z `/danaco/programy/zasoby/kroje`.
+osie `opsz` 14–32 i `wght` 100–900) z `/danaco-nexus/danaco-programs/zasoby/kroje`.
 
 ### 1. Subsetting do polskiego alfabetu (plik tekstowy ze wszystkimi potrzebnymi znakami)
 
@@ -97,7 +97,7 @@ bezpiecznie ją pominąć.
 ### 2. Subsetting + WOFF2 przez środowisko `druk` (docelowy format webowy)
 
 ```bash
-/danaco/programy/grafika/python-druk/srodowisko/bin/python -m fontTools.subset IBMPlexMono-Regular.ttf \
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python -m fontTools.subset IBMPlexMono-Regular.ttf \
   --text-file=alfabet-pl.txt --output-file=wynik.woff2 --flavor=woff2
 ```
 Wynik próby: **0,11 s**, **8 340 B** — spadek o **94% względem oryginału** (135 580 B) i wciąż o 64%
@@ -143,7 +143,7 @@ powinno zwrócić pusty/brak wyniku — font statyczny nie ma już osi).
 ```bash
 fonttools ttx -t fvar -o osie.ttx "Inter[opsz,wght].ttf"
 ```
-Wynik próby na pliku Inter z `/danaco/programy/zasoby/kroje`: dwie osie — `opsz` (Optical size) zakres **14,0–32,0**,
+Wynik próby na pliku Inter z `/danaco-nexus/danaco-programs/zasoby/kroje`: dwie osie — `opsz` (Optical size) zakres **14,0–32,0**,
 domyślna 14,0; `wght` (Weight) zakres **100,0–900,0**, domyślna 400,0. Zawsze sprawdzaj to **przed**
 przepisem 5 — wartość spoza zakresu osi (np. `wght=950`) zostanie po cichu przycięta (clamp) do maksimum
 bez błędu, co może dać nieoczekiwany, zbyt lekki/ciężki wynik bez żadnego ostrzeżenia.
@@ -164,7 +164,7 @@ Wynik próby dla IBM Plex Mono: nameID 13 (tekst licencji) = *„This Font Softw
 Open Font License, Version 1.1...”*, nameID 0 (copyright) = *„Copyright 2017 IBM Corp. All rights reserved.”*
 — to jedyny pewny sposób, żeby **przed użyciem fontu w projekcie klienta** sprawdzić jego rzeczywistą
 licencję zamiast polegać na nazwie katalogu; rób to jako pierwszy krok dla każdego nowego kroju
-z nieznanym pochodzeniem trafiającego do `/danaco/programy/zasoby/kroje`.
+z nieznanym pochodzeniem trafiającego do `/danaco-nexus/danaco-programs/zasoby/kroje`.
 
 ### 8. Weryfikacja liczby glifów przed/po (kontrola, że subsetting nie ucięło za dużo)
 
@@ -194,7 +194,7 @@ niepełna względem faktycznej treści strony.
 ### 10. Konwersja całego fontu (bez subsettingu) do WOFF2 — gdy potrzebna jest pełna rodzina znaków
 
 ```bash
-/danaco/programy/grafika/python-druk/srodowisko/bin/python -m fontTools.ttLib.woff2 compress \
+/danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python -m fontTools.ttLib.woff2 compress \
   IBMPlexMono-Regular.ttf -o pelny.woff2
 ```
 Wynik próby: **0,24 s**, z 135 580 B do **39 176 B** (spadek o 71% samą kompresją brotli, bez usuwania
@@ -203,7 +203,7 @@ Wynik próby: **0,24 s**, z 135 580 B do **39 176 B** (spadek o 71% samą kompre
 ### 11. Kontrola pokrycia: czy subset ma wszystkie znaki z treści strony
 
 ```bash
-S=/danaco/programy/katalog/skille/dane/references/pokrycie.py
+S=/danaco-nexus/danaco-programs/katalog/skille/dane/references/pokrycie.py
 $S inter-pl-400.woff2 dist/index.html dist/oferta.html teksty/*.txt; echo $?
 ```
 Skrypt wycina `<script>`/`<style>` i znaczniki z HTML, zbiera znaki i wypisuje te, których nie ma w `cmap`
@@ -263,7 +263,7 @@ as="font" type="font/woff2" crossorigin>` (bez `crossorigin` przeglądarka pobie
 
 - **Zawsze subsetting przed publikacją** — to nie jest opcjonalna optymalizacja, to wymóg oznaczony w
   rejestrze programów (`obowiazkowy_dla: web` dla `pyftsubset`). Pełne rodziny fontów zmiennych w
-  `/danaco/programy/zasoby/kroje` (setki KB–ponad 1 MB) ładowane bez subsettingu realnie psują metrykę LCP strony.
+  `/danaco-nexus/danaco-programs/zasoby/kroje` (setki KB–ponad 1 MB) ładowane bez subsettingu realnie psują metrykę LCP strony.
 - Docelowy format produkcyjny to **WOFF2** (od 2026-09-29 wprost przez `pyftsubset`/`fonttools` z `bin/`),
   nie WOFF — różnica rzędu 25–35% wagi pliku między nimi na realnych próbkach powyżej.
 - Czas subsettingu jednego pliku to dziesiątki–setki milisekund; instancjacja fontu zmiennego jest o rząd
@@ -277,7 +277,7 @@ as="font" type="font/woff2" crossorigin>` (bez `crossorigin` przeglądarka pobie
 
 - **`fonttools --version` rzuca ImportError** — patrz sekcja Uruchamianie; używaj `fonttools -h` albo API Pythona.
 - **`--flavor=woff2` przez `python-dane` = `ImportError: No module named brotli`** — środowisko `dane` nie ma
-  `brotli`; użyj `pyftsubset`/`fonttools` z `/danaco/programy/bin` (środowisko `kod/narzedzia/fonttools`
+  `brotli`; użyj `pyftsubset`/`fonttools` z `/danaco-nexus/danaco-programs/bin` (środowisko `kod/narzedzia/fonttools`
   z brotli, od 2026-09-29) albo interpretera `python-druk`.
 - **Wartość osi poza zakresem przy `varLib.instancer` jest po cichu przycinana** — zawsze sprawdź zakres
   przez `ttx -t fvar` przed instancjacją (przepis 6).
@@ -307,7 +307,7 @@ as="font" type="font/woff2" crossorigin>` (bez `crossorigin` przeglądarka pobie
 
 Sam pakiet **fontTools — MIT** (wolne oprogramowanie, bez ograniczeń). Licencja **konkretnego kroju pisma
 jest osobną sprawą** — sprawdzaj ją zawsze przez tabelę `name` (przepis 7) przed użyciem w projekcie
-komercyjnym. Fonty w `/danaco/programy/zasoby/kroje` pochodzą głównie z Fontshare, Velvetyne i Google Fonts —
+komercyjnym. Fonty w `/danaco-nexus/danaco-programs/zasoby/kroje` pochodzą głównie z Fontshare, Velvetyne i Google Fonts —
 w większości SIL Open Font License 1.1 (wolna, komercyjne użycie dozwolone, zakaz sprzedaży samego fontu
 osobno) — ale to reguła ogólna, nie zwalnia z weryfikacji per plik.
 

@@ -41,10 +41,10 @@ Trzy uzupełniające się narzędzia do pracy z bazami SQL na serwerze Danaco:
 
 | Narzędzie | Ścieżka / wersja | Rejestr |
 |---|---|---|
-| `dbmate` | w PATH, wersja 2.36.0 | `/danaco/programy/katalog/rejestr/dane.json` |
+| `dbmate` | w PATH, wersja 2.36.0 | `/danaco-nexus/danaco-programs/katalog/rejestr/dane.json` |
 | `usql` | w PATH, wersja 0.19.19 | `dane.json` |
 | `pgbadger` | w PATH, wersja 13.2 | `dane.json` |
-| Skill | `/danaco/programy/katalog/skille/administracja-baz-danych/` (+ `references/`, `proby/`) | dział `dane` |
+| Skill | `/danaco-nexus/danaco-programs/katalog/skille/administracja-baz-danych/` (+ `references/`, `proby/`) | dział `dane` |
 
 Powiązane narzędzia natywne PostgreSQL (`initdb`, `pg_ctl`, `pg_dump`, `psql`) opisuje skill
 `postgresql-narzedzia-cli` — `dbmate`/`usql` są warstwą wyższego poziomu budowaną NA nich
@@ -52,9 +52,9 @@ Powiązane narzędzia natywne PostgreSQL (`initdb`, `pg_ctl`, `pg_dump`, `psql`)
 
 ## 3. Pliki tymczasowe, cache i prywatny klaster testowy
 
-- **Próby i eksperymenty rób w `$TMPDIR` = `/danaco/cache/konta/admin/tmp`** (podkatalog na
+- **Próby i eksperymenty rób w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/admin/tmp`** (podkatalog na
   zadanie). NIGDY w `~` (od 29.09.2026 `~` jest 0750 — `Permission denied` przy zakładaniu pliku)
-  ani w `/danaco/programy`. Wyniki pracy — w katalogu projektu.
+  ani w `/danaco-nexus/danaco-programs`. Wyniki pracy — w katalogu projektu.
 - **Do testów `dbmate`/`usql` NIE potrzebujesz serwera** — użyj SQLite (`DATABASE_URL=sqlite:./demo.db`,
   `usql "sqlite:./x.db"`). To najtańsza droga weryfikacji migracji i klienta (przepisy 1–4).
 - **Do testów funkcji specyficznych dla PostgreSQL** (`pgbadger`, `dbmate dump` przez `pg_dump`,
@@ -153,8 +153,8 @@ Opcje globalne: `-u/--url`, `--driver`, `-e/--env` (domyślnie `DATABASE_URL`), 
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco/programy/katalog/sciezki.sh;
-export TMPDIR=/danaco/cache/konta/admin/tmp`. Próby: `$TMPDIR/adm-db/`.
+Przed pracą: `. /etc/profile.d/51-danaco-cache.sh; . /danaco-nexus/danaco-programs/katalog/sciezki.sh;
+export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Próby: `$TMPDIR/adm-db/`.
 
 ### Przepis 1 — pełny cykl migracji na SQLite (bez serwera) — ZWERYFIKOWANE
 ```bash
@@ -428,7 +428,7 @@ status = 'nowe')` → po indeksie `Bitmap Index Scan on zam_kwota_idx`.
 
 ## 9. Checklista
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. Test lekki (migracje/klient): SQLite (`sqlite:./x.db`), bez serwera.
 3. Test funkcji PG (pgbadger, dump, gniazdo): prywatny klaster w `$TMPDIR`, NIE produkcja; sprzątanie zaplanowane.
 4. `DATABASE_URL` ustawione albo `-u` w każdym wywołaniu `dbmate`.

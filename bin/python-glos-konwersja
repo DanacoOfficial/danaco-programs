@@ -2,4 +2,4 @@
 # Uruchamiacz srodowiska python-glos-konwersja. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
 # Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
 # bazowy interpreter bez pakietow srodowiska.
-exec /danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python "$@"
+exec /danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python "$@"

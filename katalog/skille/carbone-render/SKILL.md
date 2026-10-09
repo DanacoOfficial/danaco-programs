@@ -13,7 +13,7 @@ license: >
 ```
 carbone-render szablon.(docx|odt|xlsx) dane.json wynik.(pdf|docx|odt|xlsx)
 ```
-Nakładka `/danaco/programy/bin/carbone-render` → `/danaco/programy/dokumenty/carbone/program/carbone-render.mjs`
+Nakładka `/danaco-nexus/danaco-programs/bin/carbone-render` → `/danaco-nexus/danaco-programs/dokumenty/carbone/program/carbone-render.mjs`
 nad biblioteką Carbone 3.8.2. Format wyjścia wynika z rozszerzenia; ustawienia na stałe: `lang: 'pl'`,
 strefa `Europe/Warsaw`, waluta PLN. Konwersja do innego formatu niż szablon idzie przez LibreOffice
 bez okna. Kody wyjścia: 0 — zapisano, 1 — błąd (komunikat `Blad: …`), 2 — złe argumenty.
@@ -53,7 +53,7 @@ Formatery wersji 3.8.2: `add addD and arrayJoin arrayMap convCRLF convCurr convD
 elseShow endOfD formatC formatD formatN hideBegin hideEnd ifContain ifEM ifEQ ifGT ifGTE ifIN ifLT
 ifLTE ifNE ifNEM ifNIN len lowerCase md5 mul or padl padr parse prepend print round show showBegin
 showEnd startOfD sub subD substr ucFirst ucWords unaccent upperCase` (pliki
-`/danaco/programy/dokumenty/carbone/srodowisko/node_modules/carbone/formatters/*.js`). Nieznany
+`/danaco-nexus/danaco-programs/dokumenty/carbone/srodowisko/node_modules/carbone/formatters/*.js`). Nieznany
 formater → `Error: Formatter "x" does not exist. Do you mean "formatD"?`. Brak agregacji (suma
 pozycji) — sumy licz w danych.
 
@@ -91,7 +91,7 @@ pozycji) — sumy licz w danych.
 ## 4. Kontrola wyniku (`references/kontrola_wyniku.py`)
 
 ```bash
-python3 /danaco/programy/katalog/skille/carbone-render/references/kontrola_wyniku.py wynik.pdf dane.json; echo $?
+python3 /danaco-nexus/danaco-programs/katalog/skille/carbone-render/references/kontrola_wyniku.py wynik.pdf dane.json; echo $?
 ```
 Sprawdza: pozostałe znaczniki `{d.…`, `undefined/NaN/null/[object Object]`, liczby w formacie
 anglosaskim, etykiety bez wartości („Termin:” i nic), czy każda wartość z JSON pojawiła się w
@@ -164,7 +164,7 @@ Nakładki nie zmieniaj; własny skrypt w katalogu zadania:
 ```js
 // render.mjs — node render.mjs szablon.docx dane.json wynik.pdf
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
-const carbone = createRequire('/danaco/programy/dokumenty/carbone/srodowisko/node_modules/')('carbone');
+const carbone = createRequire('/danaco-nexus/danaco-programs/dokumenty/carbone/srodowisko/node_modules/')('carbone');
 const [s, d, w] = process.argv.slice(2);
 carbone.render(path.resolve(s), JSON.parse(fs.readFileSync(d, 'utf8')),
   { convertTo: path.extname(w).slice(1), lang: 'en-gb', timezone: 'Europe/London', currencySource: 'EUR', currencyTarget: 'EUR' },
@@ -206,5 +206,5 @@ e-faktura), `pdftotext`/`pdftoppm` (kontrola).
 
 Carbone 3.8.2 — Carbone Community License: wolno używać wewnętrznie i w produktach klienta; nie wolno
 oferować Carbone jako usługi konkurencyjnej wobec Carbone Cloud (pełny tekst:
-`/danaco/programy/dokumenty/carbone/srodowisko/node_modules/carbone/LICENSE.md`). Wygenerowane
+`/danaco-nexus/danaco-programs/dokumenty/carbone/srodowisko/node_modules/carbone/LICENSE.md`). Wygenerowane
 dokumenty nie podlegają licencji narzędzia.

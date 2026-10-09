@@ -24,7 +24,7 @@ i `robots.txt`; bez danych osobowych bez podstawy prawnej (RODO); ograniczona sz
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
 - Polecenia `scrapy`, `crwl`, `python-przegladarka` — jedno środowisko
-  `/danaco/programy/web/python-przegladarka/srodowisko` (Python 3.13.15): Scrapy 2.19.0
+  `/danaco-nexus/danaco-programs/web/python-przegladarka/srodowisko` (Python 3.13.15): Scrapy 2.19.0
   (lxml 6.1.3, Twisted 26.4.0), scrapy-playwright, crawl4ai 0.9.4, playwright, parsel,
   BeautifulSoup, httpx, Protego; dodatkowo uiautomator2 i ansible-core.
 - Sieć bezpośrednia (bez pośrednika). Przeglądarka działa bez ekranu; `env -u DISPLAY` jako nawyk.

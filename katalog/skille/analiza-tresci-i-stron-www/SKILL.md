@@ -44,7 +44,7 @@ achecker --version     # w tej wersji brak dedykowanej flagi wersji — drukuje 
 yake --version         # brak flagi --version (CLI oparte na Click sugeruje "--verbose") — patrz sekcja 5
 ```
 
-Wszystkie trzy w `PATH` przez `/danaco/programy/bin/<nazwa>`. `linkinator` i `achecker` to pakiety
+Wszystkie trzy w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>`. `linkinator` i `achecker` to pakiety
 Node (dziedzina `kod/node`, `achecker` fizycznie w projekcie `web/kontrola-stron`), `yake` to
 narzędzie Python (prawdopodobnie własne środowisko/wheel, wywoływane jako samodzielny skrypt).
 Wszystkie trzy pracują lokalnie na plikach/katalogu roboczym; `linkinator`/`achecker` **mogą**

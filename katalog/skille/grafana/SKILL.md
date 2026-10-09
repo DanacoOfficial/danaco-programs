@@ -64,8 +64,8 @@ siebie.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `grafana` (nakładka w `/danaco/programy/bin/grafana`) |
-| Program | `/danaco/programy/serwery/grafana/program/grafana-13.2.2` (tylko do odczytu) |
+| Polecenie | `grafana` (nakładka w `/danaco-nexus/danaco-programs/bin/grafana`) |
+| Program | `/danaco-nexus/danaco-programs/serwery/grafana/program/grafana-13.2.2` (tylko do odczytu) |
 | Wersja | Grafana OSS 13.2.2 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `grafana --version` |
@@ -74,7 +74,7 @@ siebie.
 Nakładka dla `grafana server` dopisuje `cfg:default.paths.data=$PWD/grafana-dane` i
 `cfg:default.paths.logs=$PWD/grafana-dane/log`. Ustawienia `[paths]` z `--config` oraz zmienne `GF_PATHS_*` mają
 pierwszeństwo. Nakładka nie przestawia `paths.plugins`, więc bez `[paths] plugins` i bez wyłączenia preinstalacji log
-pokazuje `Failed to install plugin ... permission denied`. `/danaco/programy` jest szafką tylko do odczytu; dane
+pokazuje `Failed to install plugin ... permission denied`. `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu; dane
 instancji trzymaj w katalogu projektu lub w `$TMPDIR`.
 
 ## Zasady uruchamiania
@@ -98,7 +98,7 @@ instancji trzymaj w katalogu projektu lub w `$TMPDIR`.
 
 ```bash
 printf '[server]\nhttp_addr = 127.0.0.1\nhttp_port = PORT_Z_PULI\n' > g.ini
-grafana server --homepath /danaco/programy/serwery/grafana/program/grafana-13.2.2 --config ./g.ini \
+grafana server --homepath /danaco-nexus/danaco-programs/serwery/grafana/program/grafana-13.2.2 --config ./g.ini \
   cfg:default.paths.plugins=$PWD/grafana-dane/plugins cfg:default.plugins.preinstall_disabled=true
 ```
 
@@ -206,7 +206,7 @@ sh -c 'bash "$1" $((20000 + $(od -An -N2 -tu2 /dev/urandom | tr -d " ") % 5000))
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga zatrzymanej instancji z plikiem bazy w katalogu projektu i konfiguracji grafana.ini
-grafana cli --homepath /danaco/programy/serwery/grafana/program/grafana-13.2.2 --config ./grafana.ini admin reset-admin-password "$NOWE_HASLO"
+grafana cli --homepath /danaco-nexus/danaco-programs/serwery/grafana/program/grafana-13.2.2 --config ./grafana.ini admin reset-admin-password "$NOWE_HASLO"
 ```
 
 ### Przepis 10: test alertu przez przekroczenie progu

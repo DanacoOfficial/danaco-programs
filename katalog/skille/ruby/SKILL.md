@@ -51,7 +51,7 @@ pozostałych, dlatego jeden skill obejmuje całość.
 - Pełny projekt Ruby on Rails „od zera” (generatory `rails new`, migracje, serwer) → polecenie
   `rails` ma własny skill; tu tylko wspominamy, że Rails w środku to zwykły `Gemfile`+`bundle`.
 - Potrzeba innej wersji Ruby niż 3.4.11 (np. starszy projekt na 3.3) → `mise install ruby@3.3`
-  (mise zarządza wieloma wersjami języków per projekt, patrz `/danaco/programy/kod/mise`), nie
+  (mise zarządza wieloma wersjami języków per projekt, patrz `/danaco-nexus/danaco-programs/kod/mise`), nie
   instaluj równoległego Ruby własnym sposobem.
 
 ## 2. Uruchamianie na serwerze Nexusa
@@ -65,20 +65,20 @@ bundle -v
 # Bundler version 2.6.9
 ```
 
-Polecenia są w PATH przez `/danaco/programy/bin/{ruby,gem,bundle}` — proste wrappery przekazujące
+Polecenia są w PATH przez `/danaco-nexus/danaco-programs/bin/{ruby,gem,bundle}` — proste wrappery przekazujące
 wywołanie do rzeczywistej instalacji. Katalog rejestru/domeny: **web/ruby**
-(`/danaco/programy/kod/ruby/program/mise/installs/ruby/3.4.11/`) — Ruby zarządzany przez **mise**
-(menedżer wersji języków, `/danaco/programy/bin/mise`), zainstalowany jako gotowa binarka (bez
+(`/danaco-nexus/danaco-programs/kod/ruby/program/mise/installs/ruby/3.4.11/`) — Ruby zarządzany przez **mise**
+(menedżer wersji języków, `/danaco-nexus/danaco-programs/bin/mise`), zainstalowany jako gotowa binarka (bez
 kompilacji `ruby-build`), z OpenSSL 3.5, Psych i zlib wbudowanymi. **Ten katalog instalacji Ruby
 należy do roota i jest tylko do odczytu** — dlatego gemy nigdy nie instalują się „obok” interpretera,
 tylko w katalogu użytkownika (patrz niżej).
 
 **Katalog gemów użytkownika** (potwierdzone `gem env` na serwerze):
 ```
-INSTALLATION DIRECTORY: /danaco/uzytkownik/admin/.local/share/gem/ruby/3.4.0
+INSTALLATION DIRECTORY: /danaco-nexus/danaco-user/admin/.local/share/gem/ruby/3.4.0
 ```
 czyli dla dowolnego konta agenta: `~/.local/share/gem/ruby/3.4.0` — dokładnie tak, jak podaje
-`/danaco/programy/INDEKS.md`. `gem install` bez żadnych dodatkowych flag zapisuje tam automatycznie (nie
+`/danaco-nexus/danaco-programs/INDEKS.md`. `gem install` bez żadnych dodatkowych flag zapisuje tam automatycznie (nie
 trzeba `--user-install` — to jedyny zapisywalny katalog gemów, więc RubyGems używa go domyślnie).
 Wykonywalne pliki instalowanych gemów (np. `rails`, `rubocop` po doinstalowaniu) trafiają do
 `~/.local/share/gem/ruby/3.4.0/bin` — ta ścieżka jest już w `PATH` na serwerze.
@@ -99,7 +99,7 @@ Dokładny tekst środowiska pracy agenta Nexusa (`run_program`):
 
 > **Środowisko pracy**
 > - `run_program` uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog,
->   do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), `/danaco/programy` z programami,
+>   do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), `/danaco-nexus/danaco-programs` z programami,
 >   modelami i materiałami, `/usr` i `/etc` — te trzy tylko do odczytu — oraz własny `/tmp`. Z
 >   parametrem `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w
 >   `projekt/` (tylko do odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura,
@@ -214,7 +214,7 @@ ruby -v && gem -v && bundle -v
 ```
 Wynik: `ruby 3.4.11 (2026-09-23 revision 592f1ffdb3) +PRISM [x86_64-linux]`, `3.6.9`, `Bundler
 version 2.6.9` — natychmiastowo. `gem env` potwierdza katalog instalacji gemów
-`/danaco/uzytkownik/admin/.local/share/gem/ruby/3.4.0` (czyli `~/.local/share/gem/ruby/3.4.0`).
+`/danaco-nexus/danaco-user/admin/.local/share/gem/ruby/3.4.0` (czyli `~/.local/share/gem/ruby/3.4.0`).
 
 ### 5.2 Mały skrypt `.rb` i sprawdzenie składni przed uruchomieniem
 ```ruby
@@ -262,7 +262,7 @@ gem install rainbow --no-document -N
 ```
 Wynik: `Successfully installed rainbow-3.1.1`, `1 gem installed`, w **0,42 s** (sieć bezpośrednia z
 powłoki SSH testowej — patrz zastrzeżenie w sekcji 3 o różnicy wobec piaskownicy agenta). Plik
-wylądował w `/danaco/uzytkownik/admin/.local/share/gem/ruby/3.4.0/gems/rainbow-3.1.1`, potwierdzone
+wylądował w `/danaco-nexus/danaco-user/admin/.local/share/gem/ruby/3.4.0/gems/rainbow-3.1.1`, potwierdzone
 `gem list rainbow` → `rainbow (3.1.1)`.
 
 ### 5.6 Sprawdzenie licencji gema przed użyciem w projekcie klienta
@@ -345,7 +345,7 @@ rake --version
 rake -T
 irb --version
 ```
-`rake` (13.2.1) i `irb` są w `PATH` przez nakładki `/danaco/programy/bin/{rake,irb}`: nakładki dodają
+`rake` (13.2.1) i `irb` są w `PATH` przez nakładki `/danaco-nexus/danaco-programs/bin/{rake,irb}`: nakładki dodają
 do `GEM_PATH` katalog gemów samego Rubiego, więc `rake` dołączony do Ruby 3.4 działa bez `bundle`.
 W projekcie z `Gemfile` nadal używaj `bundle exec rake -T` – wtedy rake pochodzi z pakietu projektu
 (bez `rake` w `Gemfile` Bundler odpowie: `can't find executable rake for gem rake ... perhaps you meant
@@ -453,7 +453,7 @@ licencje gemów (5.6) → `bundle lock --add-platform` dla platform docelowych.
   `vendor/bundle` kończy się błędem, nie cichym sukcesem.
 - **Domyślny katalog instalacji Ruby jest tylko do odczytu** (należy do roota) — nie próbuj
   instalować gemów „obok” interpretera ani modyfikować plików w
-  `/danaco/programy/kod/ruby/program/...`; jedyny zapisywalny cel to katalog gemów użytkownika albo
+  `/danaco-nexus/danaco-programs/kod/ruby/program/...`; jedyny zapisywalny cel to katalog gemów użytkownika albo
   jawnie wskazany `GEM_HOME`/`vendor/bundle`.
 - **Poziom jakości dla kodu Ruby dostarczanego klientowi**: uruchom `ruby -c` jako minimalną bramkę
   składniową przed dostarczeniem wygenerowanego skryptu; dla większych projektów klienta odsyłaj do

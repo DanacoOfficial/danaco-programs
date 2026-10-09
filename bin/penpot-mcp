@@ -1,4 +1,4 @@
 #!/bin/sh
 # penpot-mcp: oficjalny serwer MCP Penpot (http://127.0.0.1:4401/mcp, most WebSocket 4402) - agent czyta i zmienia plik Penpot przez wtyczke w przegladarce.
-cd /danaco/programy/web/penpot-mcp/program/packages/server || exit 1
-exec /danaco/programy/kod/node/bin/node dist/index.js "$@"
+cd /danaco-nexus/danaco-programs/web/penpot-mcp/program/packages/server || exit 1
+exec /danaco-nexus/danaco-programs/kod/node/bin/node dist/index.js "$@"

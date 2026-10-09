@@ -9,7 +9,7 @@ Komunikaty sprawdzone 01.10.2026 na vitest 5.0.0.
 | Proces nie kończy się, agent wisi | `vitest` bez podkomendy = tryb obserwacji | zawsze `vitest run` |
 | `ReferenceError: document is not defined` | środowisko `node` | `// @vitest-environment happy-dom` w pliku lub `environment` w configu + lokalny `happy-dom` |
 | `ReferenceError: it is not defined` (`describe`, `expect`) | testy z Jest bez importów | `import { … } from 'vitest'` albo `--globals` / `test.globals: true` |
-| `Cannot find package '@vitest/coverage-v8' imported from /danaco/programy/kod/node/lib/node_modules/vitest/…` | globalny vitest szuka wtyczki obok siebie | lokalny `vitest` tej samej wersji, `pnpm exec vitest` |
+| `Cannot find package '@vitest/coverage-v8' imported from /danaco-nexus/danaco-programs/kod/node/lib/node_modules/vitest/…` | globalny vitest szuka wtyczki obok siebie | lokalny `vitest` tej samej wersji, `pnpm exec vitest` |
 | `MISSING DEPENDENCY … @vitest/coverage-v8` | brak pakietu pokrycia | `pnpm add -D @vitest/coverage-v8@<wersja vitest>` |
 | `ERR_MODULE_NOT_FOUND` przy `vitest/config` | config importuje pakiet, którego projekt nie ma | lokalny vitest albo `export default { test: {…} }` bez `defineConfig` |
 | `Error: Test timed out in 5000ms` | zapomniany `await`, sztuczny czas bez przesuwania, prawdziwa sieć | §3 w `atrapy-czas-asynchronicznosc.md`; atrapa sieci |

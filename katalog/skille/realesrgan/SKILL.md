@@ -35,21 +35,21 @@ Kiedy NIE — i czym to zrobić na tym serwerze:
 
 | Element | Wartość (sprawdzone 29.09.2026) |
 |---|---|
-| Polecenia | `realesrgan` → `/danaco/programy/bin/realesrgan` (dowiązanie) → `/danaco/programy/obraz/realesrgan/program/realesrgan-ncnn-vulkan`; `realesrgan-ncnn-vulkan` — ta sama binarka pod pełną nazwą |
-| Modele | `/danaco/programy/obraz/realesrgan/program/models`: `realesr-animevideov3-x2/x3/x4` (po 1,2 MB), `realesrgan-x4plus` (33 MB), `realesrgan-x4plus-anime` (8,9 MB) — **brak** `realesrnet-x4plus`, choć pomoc go wymienia |
+| Polecenia | `realesrgan` → `/danaco-nexus/danaco-programs/bin/realesrgan` (dowiązanie) → `/danaco-nexus/danaco-programs/obraz/realesrgan/program/realesrgan-ncnn-vulkan`; `realesrgan-ncnn-vulkan` — ta sama binarka pod pełną nazwą |
+| Modele | `/danaco-nexus/danaco-programs/obraz/realesrgan/program/models`: `realesr-animevideov3-x2/x3/x4` (po 1,2 MB), `realesrgan-x4plus` (33 MB), `realesrgan-x4plus-anime` (8,9 MB) — **brak** `realesrnet-x4plus`, choć pomoc go wymienia |
 | Katalog modeli | szukany obok programu — `-m` nie jest potrzebne (sprawdzone z `$TMPDIR` jako bieżącego katalogu) |
 | Materiały przykładowe | `…/program/input.jpg`, `input2.jpg`, `onepiece_demo.mp4` (640×480, 7,5 s) |
-| Wagi PyTorch | `/danaco/programy/modele/esrgan/*.pth` (`RealESRGAN_x2plus`, `RealESRGAN_x4plus`, `realesr-general-x4v3`) — dla bibliotek Pythona, **nie** dla tego programu |
-| Wpisy w rejestrze | `/danaco/programy/katalog/rejestr/obraz.json`: `realesrgan` i `realesrgan-ncnn-vulkan`; `kiedy_NIE_uzywac`: twarze → danaco-twarze (GFPGAN), zwykłe skalowanie → vips/magick |
+| Wagi PyTorch | `/danaco-nexus/danaco-programs/modele/esrgan/*.pth` (`RealESRGAN_x2plus`, `RealESRGAN_x4plus`, `realesr-general-x4v3`) — dla bibliotek Pythona, **nie** dla tego programu |
+| Wpisy w rejestrze | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`: `realesrgan` i `realesrgan-ncnn-vulkan`; `kiedy_NIE_uzywac`: twarze → danaco-twarze (GFPGAN), zwykłe skalowanie → vips/magick |
 | Wywołanie z rejestru | `realesrgan -i male.jpg -o duze.png -n realesrgan-x4plus -s 4` |
 
 ## 3. Pliki tymczasowe i cache
 
 Program nie ma cache ani plików tymczasowych; wczytuje model przy każdym uruchomieniu (dlatego katalog
 wejściowy jest tańszy niż pętla — przepis 7). Wyniki są duże: 256×171 → 1024×684 to PNG 1,5 MB, a klatki
-wideo po ×2 szybko zajmują setki MB. Pracuj w `$TMPDIR` = `/danaco/cache/konta/$USER/tmp`, kopiuj tylko
+wideo po ×2 szybko zajmują setki MB. Pracuj w `$TMPDIR` = `/danaco-nexus/danaco-cache/konta/$USER/tmp`, kopiuj tylko
 wynik końcowy, klatki pośrednie usuwaj po złożeniu filmu. Mesa llvmpipe zapisuje pamięć podręczną
-shaderów w `$XDG_CACHE_HOME/mesa_shader_cache` (`/danaco/cache/konta/$USER/xdg`, sprawdzone) — nie w `~`.
+shaderów w `$XDG_CACHE_HOME/mesa_shader_cache` (`/danaco-nexus/danaco-cache/konta/$USER/xdg`, sprawdzone) — nie w `~`.
 
 ## 4. Przegląd opcji
 
@@ -71,13 +71,13 @@ shaderów w `$XDG_CACHE_HOME/mesa_shader_cache` (`/danaco/cache/konta/$USER/xdg`
 ## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
 
 Katalog prób: `P="$TMPDIR/realesrgan-proba"; mkdir -p "$P"; cd "$P"`; zdjęcia z
-`/danaco/programy/zasoby/zdjecia/unsplash-lite/1920/`. Czasy zmierzone przy obciążeniu serwera 10–50,
+`/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/`. Czasy zmierzone przy obciążeniu serwera 10–50,
 więc wahają się między przebiegami.
 
 ### Przepis 1. Pierwsze powiększenie (model domyślny, 4×)
 
 ```bash
-vips thumbnail /danaco/programy/zasoby/zdjecia/unsplash-lite/1920/<zdjęcie>.jpg male.png 256   # 256x171
+vips thumbnail /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/<zdjęcie>.jpg male.png 256   # 256x171
 realesrgan -i male.png -o w-dom.png          # 1,32 s
 vipsheader w-dom.png                          # 1024x684
 ```
@@ -187,7 +187,7 @@ długich wsadach wybierz umiarkowane `LP_NUM_THREADS=8` i `nice`, żeby nie zabl
 ### Przepis 11. Wideo: klatki → powiększenie → film
 
 ```bash
-V=/danaco/programy/obraz/realesrgan/program/onepiece_demo.mp4
+V=/danaco-nexus/danaco-programs/obraz/realesrgan/program/onepiece_demo.mp4
 mkdir -p klatki klatki-x2
 ffmpeg -v error -i "$V" -t 1 klatki/%04d.png                                # 24 klatki 640x480
 nice -n 10 realesrgan -i klatki -o klatki-x2 -n realesr-animevideov3 -s 2 -j 1:4:2   # 58,66 s
@@ -278,7 +278,7 @@ wypisuje przecinek dziesiętny.
 ### Przepis 17. Dobór modelu do treści — ten sam krajobraz trzema modelami
 
 ```bash
-I=/danaco/programy/obraz/realesrgan/program/input2.jpg          # 256x256, zdjęcie krajobrazu
+I=/danaco-nexus/danaco-programs/obraz/realesrgan/program/input2.jpg          # 256x256, zdjęcie krajobrazu
 for m in realesr-animevideov3 realesrgan-x4plus-anime realesrgan-x4plus; do
   /usr/bin/time -f "$m %e s" realesrgan -i "$I" -o "i2-$m.png" -n "$m" -s 4
 done
@@ -334,7 +334,7 @@ wynika z uproszczenia faktur, nie z lepszej kompresji.
 | serwer obciążony przez długi wsad | domyślne wątki llvmpipe | `LP_NUM_THREADS=8`, `nice -n 10` |
 | wynik „plastikowy”, zbyt gładkie skóry i tekstury | charakter modelu anime/wideo | `realesrgan-x4plus` dla zdjęć, twarze przez `twarze` |
 | dziwne litery w powiększonym tekście | sieć dorysowuje kształty | tekst odtwórz z wektora albo przepisz; nie powiększaj dokumentów do celów dowodowych |
-| `.pth` z `/danaco/programy/modele/esrgan` nie działa z `-m` | to wagi PyTorch, nie ncnn | tylko modele z `…/program/models` |
+| `.pth` z `/danaco-nexus/danaco-programs/modele/esrgan` nie działa z `-m` | to wagi PyTorch, nie ncnn | tylko modele z `…/program/models` |
 
 ## 9. Checklista
 

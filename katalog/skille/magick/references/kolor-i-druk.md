@@ -9,7 +9,7 @@
 - Profile w systemie: `/usr/share/color/icc/` – `sRGB.icc`, `ISOcoated_v2_bas.ICC` (FOGRA39,
   TAC 330%), `ISOcoated_v2_300_bas.ICC` (TAC 300%), `PSO_Uncoated_ISO12647_bas.ICC`,
   `PSO_Coated_NPscreen_ISO12647_bas.ICC`, `DCI-P3-D65.icc`, `AdobeCompat-v4.icc`.
-  (`/danaco/programy/zasoby/grafika/icc/*.zip` to strony HTML zamiast archiwów – nie używać.)
+  (`/danaco-nexus/danaco-programs/zasoby/grafika/icc/*.zip` to strony HTML zamiast archiwów – nie używać.)
 
 ## Polecenia
 

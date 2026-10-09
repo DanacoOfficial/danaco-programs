@@ -1,4 +1,4 @@
 #!/bin/sh
 # pdftk-java 3.3.3: PDF - łączenie, dzielenie, obracanie stron, formularze FDF, znaki wodne (JDK 21 z kod/java).
-P=/danaco/programy/dokumenty/pdftk/program
-exec /danaco/programy/bin/java -cp "$P/bcprov-1.80.jar:$P/commons-lang3-3.17.0.jar:$P/pdftk.jar" com.gitlab.pdftk_java.pdftk "$@"
+P=/danaco-nexus/danaco-programs/dokumenty/pdftk/program
+exec /danaco-nexus/danaco-programs/bin/java -cp "$P/bcprov-1.80.jar:$P/commons-lang3-3.17.0.jar:$P/pdftk.jar" com.gitlab.pdftk_java.pdftk "$@"

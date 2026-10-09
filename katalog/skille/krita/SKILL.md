@@ -32,22 +32,22 @@ cały program (ok. 1,3 s) w wirtualnym serwerze X.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `krita` → `/danaco/programy/bin/krita` → `/danaco/programy/grafika/krita/program/app/AppRun` (binarny uruchamiacz AppImage — nie wypisuj go `cat`) |
+| Polecenie | `krita` → `/danaco-nexus/danaco-programs/bin/krita` → `/danaco-nexus/danaco-programs/grafika/krita/program/app/AppRun` (binarny uruchamiacz AppImage — nie wypisuj go `cat`) |
 | Wersja | `xvfb-run -a krita --version` → `krita 6.0.4 (git 57db7cd)` |
-| Rejestr | `/danaco/programy/katalog/rejestr/grafika.json`, wpis `krita`; wywołanie: `xvfb-run -a krita ilustracja.kra --export --export-filename ilustracja.png`; `kiedy_NIE_uzywac`: malowanie — krita-mcp, konwersje — magick/vips |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/grafika.json`, wpis `krita`; wywołanie: `xvfb-run -a krita ilustracja.kra --export --export-filename ilustracja.png`; `kiedy_NIE_uzywac`: malowanie — krita-mcp, konwersje — magick/vips |
 | Szablony `.kra` w paczce | `…/program/app/usr/share/krita/templates/` (np. `dslr/.source/Canon_5Dmk3_5760x3840.kra`) — przydatne do prób |
 | Platformy Qt | tylko `wayland`, `xcb` — brak `offscreen`, dlatego `xvfb-run -a` |
 | Ekran `:99` | wymaga odczytu `/etc/danaco/ekran/ekran.xauth` (sesje agentów bez grupy `ekran`) — do eksportu niepotrzebny |
-| Pokrewne | `krita-mcp`, `krita-mcp-krita` (`/danaco/programy/grafika/krita-mcp`) |
+| Pokrewne | `krita-mcp`, `krita-mcp-krita` (`/danaco-nexus/danaco-programs/grafika/krita-mcp`) |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - Pierwsze uruchomienie kopiuje zasoby (pędzle, pakiety `.bundle`, palety) do `$XDG_DATA_HOME/krita` —
-  na serwerze `/danaco/cache/konta/$USER/local/share/krita`, **145 MB**. Katalog konta, poza `~`; nie usuwaj
+  na serwerze `/danaco-nexus/danaco-cache/konta/$USER/local/share/krita`, **145 MB**. Katalog konta, poza `~`; nie usuwaj
   go przy każdym przebiegu (kolejne starty go używają).
 - Ustawienia: `~/.config/kritarc` i `~/.config/kritadisplayrc` (kilkaset bajtów, nadpisywane przy każdym
   starcie; `~/.config` pozostaje zapisywalny). Katalog `krita` powstaje też w `$XDG_CACHE_HOME`.
-- Pliki wynikowe zapisuj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`) przy próbach albo w katalogu
+- Pliki wynikowe zapisuj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`) przy próbach albo w katalogu
   projektu; pliki `.kra` od grafika traktuj jako oryginały — nie eksportuj „w miejscu” do tej samej nazwy.
 
 ## 4. Przegląd opcji i podkomend
@@ -145,7 +145,7 @@ gotowy do otwarcia w Kricie na komputerze grafika.
 
 ```bash
 /usr/bin/time -f '%e s %M KB' xvfb-run -a krita \
-  /danaco/programy/grafika/krita/program/app/usr/share/krita/templates/dslr/.source/Canon_5Dmk3_5760x3840.kra \
+  /danaco-nexus/danaco-programs/grafika/krita/program/app/usr/share/krita/templates/dslr/.source/Canon_5Dmk3_5760x3840.kra \
   --export --export-filename szablon.jpg
 ```
 

@@ -44,7 +44,7 @@ quicktype version 26.0.0
 Visit quicktype.io for more info.
 ```
 
-Program Node.js (`/danaco/programy/bin/quicktype`), praca bezokienna, wyłącznie CPU, bez sieci
+Program Node.js (`/danaco-nexus/danaco-programs/bin/quicktype`), praca bezokienna, wyłącznie CPU, bez sieci
 (analiza czysto lokalna na podanych plikach wejściowych).
 
 ## 3. Przegląd opcji istotnych w praktyce

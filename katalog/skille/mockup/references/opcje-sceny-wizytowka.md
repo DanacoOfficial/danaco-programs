@@ -30,7 +30,7 @@ Polecenie ma postać `mockup <scena> [opcje]`. Bez argumentu `mockup` wypisuje l
 jedna scena, `wizytowka`, a jej opcje wypisuje `mockup wizytowka --help`. Oba wywołania nie uruchamiają
 Blendera i kończą się w ułamku sekundy.
 
-Plik sceny to `/danaco/programy/zasoby/sceny-mockupow/sceny/wizytowka.py`. Obok leży katalog
+Plik sceny to `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/wizytowka.py`. Obok leży katalog
 `przyklady/wizytowka/` z przykładowymi wejściami: `front.png`, `tyl.png`, `folia.png` i `normal.png`.
 Przykładowa składnia pełnego wywołania:
 
@@ -68,7 +68,7 @@ mockup wizytowka --front front.png --folia maska.png --normal normal.png -o wyni
 - **`--widok` i `--ekspozycja` działają razem.** Sama zmiana na `Standard` bez ujemnej ekspozycji przepala
   papier — zob. `references/kolor-i-ekspozycja.md`.
 - **`--blat` przyjmuje nazwę katalogu**, nie ścieżkę. Nazwy odczytasz poleceniem
-  `ls /danaco/programy/zasoby/3d/ambientcg`. Wartość `jasny` daje jasny blat bez tekstury.
+  `ls /danaco-nexus/danaco-programs/zasoby/3d/ambientcg`. Wartość `jasny` daje jasny blat bez tekstury.
 
 ## 4. Opcje a koszt czasu
 

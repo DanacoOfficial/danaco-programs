@@ -105,7 +105,7 @@ są potrzebne tylko wtedy, gdy klient nie jest programem w Pythonie.
 ## 7. Wzorzec testu: serwer, klient, zatrzymanie
 
 ```bash
-G=/danaco/programy/obraz/rembg/srodowisko/bin/python
+G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14120 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14120 || kill $P

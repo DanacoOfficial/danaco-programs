@@ -1,3 +1,3 @@
 #!/bin/sh
 # model-viewer-kadr: kadr produktu 3D (GLB/glTF) przez <model-viewer> z efektami (bloom, ssao) w Chrome bez okna -> PNG.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/3d/model-viewer/program/model-viewer-kadr.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/3d/model-viewer/program/model-viewer-kadr.mjs "$@"

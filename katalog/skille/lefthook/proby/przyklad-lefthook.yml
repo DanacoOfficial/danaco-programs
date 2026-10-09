@@ -1,6 +1,6 @@
 # Wzorzec bramki regresji lefthook dla repozytoriów na danaco-server.
 # Użycie: skopiuj do katalogu głównego repozytorium jako lefthook.yml i wykonaj
-#   /danaco/programy/narzedzia/lefthook install
+#   /danaco-nexus/danaco-programs/narzedzia/lefthook install
 # Pominięcie w wyjątkowej sytuacji: LEFTHOOK=0 git commit …  albo  LEFTHOOK_EXCLUDE=testy git push …
 # Polecenia uruchamiają się tylko wtedy, gdy zmiana obejmuje pliki pasujące do glob.
 # Własne odstępstwa trzymaj w lefthook-local.yml (poza repozytorium, w .gitignore).
@@ -8,7 +8,7 @@
 min_version: 2.0.0
 
 templates:
-  sciezka: PATH="/danaco/programy/narzedzia:/danaco/programy/narzedzia-go:/danaco/programy/bezpieczenstwo:/danaco/programy/bin:/danaco/programy/node/bin:/danaco/programy/go/bin:/danaco/programy/ruff:/danaco/programy/shellcheck:/danaco/programy/shfmt:/danaco/programy/typos:/danaco/programy/golangci-lint:$PATH"
+  sciezka: PATH="/danaco-nexus/danaco-programs/narzedzia:/danaco-nexus/danaco-programs/narzedzia-go:/danaco-nexus/danaco-programs/bezpieczenstwo:/danaco-nexus/danaco-programs/bin:/danaco-nexus/danaco-programs/node/bin:/danaco-nexus/danaco-programs/go/bin:/danaco-nexus/danaco-programs/ruff:/danaco-nexus/danaco-programs/shellcheck:/danaco-nexus/danaco-programs/shfmt:/danaco-nexus/danaco-programs/typos:/danaco-nexus/danaco-programs/golangci-lint:$PATH"
 
 pre-commit:
   parallel: true

@@ -44,7 +44,7 @@ Dla zmiennych, których w środowisku nie było, `--no-override` nic nie zmienia
 W bibliotece python-dotenv `load_dotenv()` domyślnie nie nadpisuje istniejących zmiennych (`override=False`),
 a `load_dotenv(override=True)` nadpisuje je. Różni się to od domyślnej reguły polecenia `run`, co bywa źródłem
 zaskoczeń. Biblioteka jest w środowisku `narzedzia`; uruchamiaj ją interpreterem
-`/danaco/programy/kod/python/srodowiska/narzedzia/bin/python`.
+`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python`.
 
 ## 4. Zestawienie
 

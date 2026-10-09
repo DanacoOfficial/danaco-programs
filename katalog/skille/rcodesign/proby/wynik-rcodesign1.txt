@@ -1,10 +1,10 @@
 == szukanie przykladowego binarium Mach-O na serwerze (krotki, bezpieczny zakres) ==
-/danaco/programy/3d/freecad/program/app/usr/share/terminfo/69/iTerm2.app
-/danaco/programy/3d/freecad/program/app/usr/share/terminfo/69/iTerm.app
-/danaco/programy/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-visionos-clang/Info.plist.app
-/danaco/programy/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-icc/Info.plist.app
-/danaco/programy/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-ios-clang/Info.plist.app
-/danaco/programy/**/*.dylib: cannot open `/danaco/programy/**/*.dylib' (No such file or directory)
+/danaco-nexus/danaco-programs/3d/freecad/program/app/usr/share/terminfo/69/iTerm2.app
+/danaco-nexus/danaco-programs/3d/freecad/program/app/usr/share/terminfo/69/iTerm.app
+/danaco-nexus/danaco-programs/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-visionos-clang/Info.plist.app
+/danaco-nexus/danaco-programs/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-icc/Info.plist.app
+/danaco-nexus/danaco-programs/3d/freecad/program/app/usr/lib/qt6/mkspecs/macx-ios-clang/Info.plist.app
+/danaco-nexus/danaco-programs/**/*.dylib: cannot open `/danaco-nexus/danaco-programs/**/*.dylib' (No such file or directory)
 == 1. generowanie samopodpisanego certyfikatu testowego ==
 error: unexpected argument '--pem-source' found
 

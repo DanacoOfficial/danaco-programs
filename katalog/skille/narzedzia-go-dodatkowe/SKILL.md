@@ -15,7 +15,7 @@ description: "Trzy narzędzia ekosystemu Go: oapi-codegen 2.8 (kod Go z OpenAPI 
 
 Wersje (02.10.2026): `oapi-codegen v2.8.0`, `go-callvis v0.7.1`, `fyne cli v1.7.2` (biblioteka
 `fyne.io/fyne/v2 v2.7.0` w pamięci modułów), `go1.26.0`. Moduły Go trafiają do wspólnej
-`/danaco/cache/go-mod` (zapisywalnej dla grupy `programy-zapis` — prywatny `GOMODCACHE` nie jest
+`/danaco-nexus/danaco-cache/go-mod` (zapisywalnej dla grupy `programy-zapis` — prywatny `GOMODCACHE` nie jest
 potrzebny). W sesji bez zmiennych: `. /etc/profile.d/51-danaco-cache.sh`.
 
 ## 2. oapi-codegen — kontrakt jako źródło prawdy

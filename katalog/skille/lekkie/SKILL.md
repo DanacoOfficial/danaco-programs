@@ -43,22 +43,22 @@ Mocne strony:
 
 ## Uruchamianie na serwerze Nexusa
 
-**Polecenie `python-lektor-lekkie` działa poprawnie w `/danaco/programy/bin`** (stan po naprawie
+**Polecenie `python-lektor-lekkie` działa poprawnie w `/danaco-nexus/danaco-programs/bin`** (stan po naprawie
 28.09 — skrypt-uruchamiacz `exec`, nie dowiązanie symboliczne; ten sam mechanizm co w innych
 środowiskach domenowych, patrz skill `python-dzwiek`). Pełna, równoważna ścieżka interpretera:
 ```bash
-/danaco/programy/dzwiek/lektor/lekkie/srodowisko/bin/python
+/danaco-nexus/danaco-programs/dzwiek/lektor/lekkie/srodowisko/bin/python
 ```
 Zweryfikowana wersja: Python 3.12.14. Pakiet `supertonic` w wersji **1.3.1** ma też własny, zainstalowany skrypt
 CLI: `.../lektor/lekkie/srodowisko/bin/supertonic`.
 
 **Model na dysku, ważna pułapka z pobieraniem**: pliki modelu `supertonic-3` (ok. 386 MB: pliki
 ONNX enkodera/dekodera/wokodera + 10 stylów głosów) leżą już lokalnie w
-`/danaco/programy/modele/lektor/supertonic-3/` (podkatalogi `onnx/`, `voice_styles/`). **CLI
+`/danaco-nexus/danaco-programs/modele/lektor/supertonic-3/` (podkatalogi `onnx/`, `voice_styles/`). **CLI
 `supertonic` (polecenia `list-voices`/`info`/`tts`) IGNORUJE ten katalog i domyślnie ściąga własną
 kopię modelu do `~/.cache/supertonic3`** — potwierdzone testem: samo `supertonic list-voices` bez
 wcześniejszego przygotowania pobrało 386 MB z HuggingFace do katalogu domowego użytkownika, mimo że
-identyczny model już istniał w `/danaco/programy/modele`. **Na dysku zajętym w 91–92% zawsze używaj
+identyczny model już istniał w `/danaco-nexus/danaco-programs/modele`. **Na dysku zajętym w 91–92% zawsze używaj
 zamiast tego API Pythona z jawnym `model_dir` i `auto_download=False`** (patrz przepis 1) — to
 jedyny sprawdzony sposób, żeby uniknąć zdublowanego pobrania.
 
@@ -70,7 +70,7 @@ Praca CPU-only (ONNX Runtime), bez okna, w pełni offline **gdy używasz lokalne
 from supertonic import TTS
 tts = TTS(
     model='supertonic-3',                                         # albo 'supertonic' (tylko EN), 'supertonic-2' (5 jęz.)
-    model_dir='/danaco/programy/modele/lektor/supertonic-3',        # ZAWSZE podawaj, żeby uniknąć pobrania
+    model_dir='/danaco-nexus/danaco-programs/modele/lektor/supertonic-3',        # ZAWSZE podawaj, żeby uniknąć pobrania
     auto_download=False,                                            # ZAWSZE False przy istniejącym modelu lokalnym
 )
 style = tts.get_voice_style('F1')   # jeden z: F1-F5 (żeńskie), M1-M5 (męskie)
@@ -107,7 +107,7 @@ sprawdzono 01.10.2026 na tym serwerze (potwierdzają przepis 1 – API z `model_
 from supertonic import TTS
 import soundfile as sf, numpy as np
 
-tts = TTS(model='supertonic-3', model_dir='/danaco/programy/modele/lektor/supertonic-3', auto_download=False)
+tts = TTS(model='supertonic-3', model_dir='/danaco-nexus/danaco-programs/modele/lektor/supertonic-3', auto_download=False)
 style = tts.get_voice_style('F1')
 wav, dur = tts.synthesize('Witaj, to jest test syntezy mowy po polsku.', voice_style=style, lang='pl', total_steps=8)
 wav = np.asarray(wav, dtype=np.float32).reshape(-1)
@@ -216,7 +216,7 @@ zmierzone realne wartości głośności mowy).
 ```python
 import time, numpy as np, soundfile as sf
 from supertonic import TTS
-tts = TTS(model='supertonic-3', model_dir='/danaco/programy/modele/lektor/supertonic-3', auto_download=False)   # 0,38 s
+tts = TTS(model='supertonic-3', model_dir='/danaco-nexus/danaco-programs/modele/lektor/supertonic-3', auto_download=False)   # 0,38 s
 tekst = 'Dzień dobry. Zapraszamy do sklepu Danaco, gdzie znajdziesz kubki, zeszyty i długopisy w promocyjnych cenach.'
 for g in ('F1', 'M2'):
     wav, dur = tts.synthesize(tekst, voice_style=tts.get_voice_style(g), lang='pl', total_steps=8)
@@ -231,13 +231,13 @@ szybciej niż czas rzeczywisty. Katalog `~/.cache/supertonic3` nie powstał (bra
 **14. sherpa-onnx z polskimi głosami Piper – jeszcze szybciej (sprawdzone)**
 
 `sherpa_onnx` 1.13.8 w tym środowisku czyta modele VITS/Piper, ale wymaga metadanych w pliku ONNX.
-Plik Piper prosto z `/danaco/programy/modele/piper/` daje błąd `'sample_rate' does not exist in the
+Plik Piper prosto z `/danaco-nexus/danaco-programs/modele/piper/` daje błąd `'sample_rate' does not exist in the
 metadata`. Kopia z metadanymi (skrypt skilla `references/piper-do-sherpa.py`, wymaga pakietu `onnx`):
 ```bash
-uv run --no-project --quiet --with onnx python /danaco/programy/katalog/skille/lekkie/references/piper-do-sherpa.py \
-  /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx.json gosia-sherpa.onnx
+uv run --no-project --quiet --with onnx python /danaco-nexus/danaco-programs/katalog/skille/lekkie/references/piper-do-sherpa.py \
+  /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx.json gosia-sherpa.onnx
 # {'model_type': 'vits', 'comment': 'piper', 'language': 'Polish', 'voice': 'pl', 'has_espeak': '1', 'n_speakers': '1', 'sample_rate': '22050'}
-python3 -c "import json; m=json.load(open('/danaco/programy/modele/piper/pl_PL-gosia-medium.onnx.json'));
+python3 -c "import json; m=json.load(open('/danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx.json'));
 open('tokens.txt','w').writelines(f'{s} {i[0]}\n' for s,i in m['phoneme_id_map'].items())"      # 152 symbole
 ```
 ```python
@@ -251,7 +251,7 @@ a = tts.generate('Dzień dobry. Zapraszamy do sklepu Danaco.', sid=0, speed=1.0)
 sf.write('sherpa.wav', a.samples, a.sample_rate)                        # 22 050 Hz, -21,6 LUFS
 ```
 **RTF ok. 0,02** (50× szybciej niż czas rzeczywisty), transkrypcja bezbłędna. Kopia modelu (63 MB)
-należy do katalogu projektu – nie zapisuj do `/danaco/programy/modele`. Dostępne polskie głosy Piper:
+należy do katalogu projektu – nie zapisuj do `/danaco-nexus/danaco-programs/modele`. Dostępne polskie głosy Piper:
 `pl_PL-gosia-medium` (żeński), `pl_PL-darkman-medium`, `pl_PL-mc_speech-medium` (męskie). Dla każdego
 głosu przygotuj **własny** `tokens.txt` z jego pliku `.onnx.json` i własną kopię z metadanymi – mapy
 fonemów i częstotliwości mogą się różnić między modelami.
@@ -271,7 +271,7 @@ fragmentów lub publikacją zawsze normalizacja (podcast/wideo -16 LUFS).
 - **Modele Piper nie mają metadanych sherpa-onnx** – bez przepisu 14 błąd `'sample_rate' does not exist in
   the metadata`; `espeak-ng-data` jest w `/usr/lib/x86_64-linux-gnu/espeak-ng-data`.
 
-- **CLI `supertonic` pobiera własną kopię modelu, ignorując lokalny `/danaco/programy/modele`** —
+- **CLI `supertonic` pobiera własną kopię modelu, ignorując lokalny `/danaco-nexus/danaco-programs/modele`** —
   zawsze używaj API Pythona z `model_dir`+`auto_download=False` na tym serwerze, nie CLI, dla
   jakiejkolwiek zautomatyzowanej pracy (patrz sekcja wyżej, potwierdzone 386 MB zbędnego pobrania).
 - **`wav` wymaga spłaszczenia przed `soundfile.write`** — inaczej cichy błąd zapisu (plik 0 B), patrz
@@ -302,7 +302,7 @@ fragmentów lub publikacją zawsze normalizacja (podcast/wideo -16 LUFS).
 
 ## Checklista
 
-- [ ] Supertonic zawsze przez API Pythona z `model_dir=/danaco/programy/modele/lektor/supertonic-3` i
+- [ ] Supertonic zawsze przez API Pythona z `model_dir=/danaco-nexus/danaco-programs/modele/lektor/supertonic-3` i
       `auto_download=False` (CLI `supertonic` pobiera 386 MB do `~/.cache`).
 - [ ] `wav` spłaszczony (`reshape(-1)`) przed zapisem; `dur` jako `float(dur[0])`.
 - [ ] Głos i tempo dobrane na krótkiej próbce (przepisy 4–5), potem cały tekst (dzielenie – przepis 9).
@@ -328,6 +328,6 @@ weryfikuje transkrypcja.
 Supertonic — sprawdź aktualną licencję modelu na karcie HuggingFace repozytorium (modele TTS tego
 typu bywają publikowane na licencjach z ograniczeniami użycia komercyjnego lub wymogiem uznania
 autorstwa) — przed użyciem w produkcie dostarczanym klientowi zweryfikuj plik `LICENSE` dołączony do
-modelu w `/danaco/programy/modele/lektor/supertonic-3/`. Sam pakiet Python `supertonic`
+modelu w `/danaco-nexus/danaco-programs/modele/lektor/supertonic-3/`. Sam pakiet Python `supertonic`
 (kod klienta) i `sherpa-onnx` — licencje open source (odpowiednio sprawdź `supertonic-1.3.1.dist-info`
 i dokumentację sherpa-onnx dla dokładnych warunków).

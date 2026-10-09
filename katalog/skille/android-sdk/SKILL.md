@@ -1,13 +1,13 @@
 ---
 name: android-sdk
-description: Android SDK w /danaco/programy/kod/android/sdk — build-tools 35.0.0/36.0.0 (aapt2, d8, aidl, apksigner, zipalign), platforms/android-36, NDK 28.2.13676358, CMake 3.22.1 (budowa natywna React Native/Expo, NDK), cmdline-tools (avdmanager, apkanalyzer, lint, sdkmanager). To SDK do BUDOWY aplikacji; emulator strefy android ma osobne SDK (/danaco/programy/kod/android-emulator/program/sdk). Sięgaj po ten skill, gdy trzeba skompilować interfejs AIDL do Javy (`aidl`), przekompilować bajtkod .class do .dex (`d8`), przeanalizować rozmiar/zawartość APK (`apkanalyzer`), sprawdzić jakość kodu Android (`lint`), albo ustalić poprawne `ANDROID_HOME`/wersje zainstalowanych komponentów dla `gradle`/`flutter`/`fastlane`. Do `adb`, `apksigner`, `zipalign`, `aapt2 dump badging` i podpisywania/diagnostyki APK sięgaj po skill **`sdk`** — ten skill go NIE powtarza, tylko wskazuje.
+description: Android SDK w /danaco-nexus/danaco-programs/kod/android/sdk — build-tools 35.0.0/36.0.0 (aapt2, d8, aidl, apksigner, zipalign), platforms/android-36, NDK 28.2.13676358, CMake 3.22.1 (budowa natywna React Native/Expo, NDK), cmdline-tools (avdmanager, apkanalyzer, lint, sdkmanager). To SDK do BUDOWY aplikacji; emulator strefy android ma osobne SDK (/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk). Sięgaj po ten skill, gdy trzeba skompilować interfejs AIDL do Javy (`aidl`), przekompilować bajtkod .class do .dex (`d8`), przeanalizować rozmiar/zawartość APK (`apkanalyzer`), sprawdzić jakość kodu Android (`lint`), albo ustalić poprawne `ANDROID_HOME`/wersje zainstalowanych komponentów dla `gradle`/`flutter`/`fastlane`. Do `adb`, `apksigner`, `zipalign`, `aapt2 dump badging` i podpisywania/diagnostyki APK sięgaj po skill **`sdk`** — ten skill go NIE powtarza, tylko wskazuje.
 ---
 
 # android-sdk — Android SDK: build-tools, platforms, cmdline-tools (bez adb — patrz `sdk`)
 
 ## 1. Do czego służy, mocne strony, kiedy NIE używać
 
-`/danaco/programy/kod/android/sdk` to standardowa instalacja Android SDK od Google: **build-tools** w
+`/danaco-nexus/danaco-programs/kod/android/sdk` to standardowa instalacja Android SDK od Google: **build-tools** w
 dwóch wersjach (**35.0.0** i **36.0.0**), **platforms/android-36** (biblioteki `android.jar` do kompilacji
 kodu Java/Kotlin pod konkretne API), **platform-tools** (adb, fastboot — opisane w skillu `sdk`, nie tutaj)
 i **cmdline-tools/latest** (`sdkmanager`, `avdmanager`, `apkanalyzer`, `lint`, `d8`, `r8`, `retrace`,
@@ -44,7 +44,7 @@ własne, samodzielne SDK z systemem obrazu — patrz ten skill) — nie miesza o
   samodzielny SDK z obrazem już na dysku.
 - **`sdkmanager` do sprawdzenia/instalacji pakietów** — DEPRECATED; przy każdym wywołaniu (nawet
   `--help`) sięga po nowe narzędzie „Android CLI” i pobiera je (ok. 160–250 MB, z JRE) do
-  `$ANDROID_USER_HOME/cli/` (nakładka: `$DANACO_KONTO/android`, czyli `/danaco/cache/konta/<konto>/android`;
+  `$ANDROID_USER_HOME/cli/` (nakładka: `$DANACO_KONTO/android`, czyli `/danaco-nexus/danaco-cache/konta/<konto>/android`;
   sprawdzone 02.10.2026: 160 MB u `admin`). `sdkmanager --list_installed` działa od 02.10.2026 na każdym
   koncie i w piaskownicy Nexusa: Android CLI dostaje **katalog cieniowy konta**
   (`$DANACO_KONTO/android-sdk-cien` — własne `.sdk`, `.temp`, `.knownPackages`, reszta to dowiązania do SDK
@@ -56,7 +56,7 @@ własne, samodzielne SDK z systemem obrazu — patrz ten skill) — nie miesza o
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-export ANDROID_HOME=/danaco/programy/kod/android/sdk
+export ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk
 export ANDROID_SDK_ROOT="$ANDROID_HOME"     # starsza zmienna, niektóre narzędzia (np. fastlane) czytają obie
 ```
 Sam katalog `android-sdk` NIE jest jednym poleceniem w PATH — to zbiór narzędzi pod różnymi ścieżkami:
@@ -71,18 +71,18 @@ Sam katalog `android-sdk` NIE jest jednym poleceniem w PATH — to zbiór narzę
 
 **Dwa SDK na serwerze.** To SDK służy do budowy aplikacji (Gradle/AGP, Flutter, React Native). Strefa
 `android` (skill `android-emulator`) uruchamia urządzenia z **osobnego** SDK emulatora
-`/danaco/programy/kod/android-emulator/program/sdk` (emulator, obraz `android-35;google_apis;x86_64`,
+`/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk` (emulator, obraz `android-35;google_apis;x86_64`,
 własne platform-tools) — obrazów systemu ani emulatora tu nie ma i nie dokłada się ich.
 
-**Skąd czyta, dokąd pisze (stan 02.10.2026).** SDK (`/danaco/programy/kod/android/sdk`) należy do
+**Skąd czyta, dokąd pisze (stan 02.10.2026).** SDK (`/danaco-nexus/danaco-programs/kod/android/sdk`) należy do
 `root` i jest w całości tylko do odczytu, także `.sdk` (zapis grupowy `.sdk/refs` z poprawki P2 wycofany —
 zasada właściciela: programy jak `/usr`, bez zapisu przy pracy). Android CLI (`sdkmanager`) przy każdym
 wywołaniu otwiera do zapisu `<sdk>/.sdk/lock` i odświeża indeks w `.sdk/refs` i `.sdk/objects`, dlatego
 nakładka `bin/sdkmanager` przekazuje mu `--sdk_root=$DANACO_KONTO/android-sdk-cien` (katalog cieniowy,
 odświeżany przy każdym wywołaniu; `--sdk_root` wskazujący SDK programów też tam trafia). Stan narzędzi (`debug.keystore`, Android CLI, profile AVD) idzie do
 `ANDROID_USER_HOME`: nakładki `sdkmanager`, `avdmanager`, `adb` ustawiają go na `$DANACO_KONTO/android`
-(pomocnik `bin/.zapis-konta.sh`: `/danaco/cache/konta/<konto>`, a w piaskownicy Nexusa, gdzie
-`/danaco/cache` jest tylko do odczytu — katalog domowy zadania). Pamięć Gradle — przepis 10. Każdy
+(pomocnik `bin/.zapis-konta.sh`: `/danaco-nexus/danaco-cache/konta/<konto>`, a w piaskownicy Nexusa, gdzie
+`/danaco-nexus/danaco-cache` jest tylko do odczytu — katalog domowy zadania). Pamięć Gradle — przepis 10. Każdy
 składnik, którego brakuje (inna platforma, NDK, build-tools), AGP próbuje dociągnąć do SDK i kończy się
 `The SDK directory is not writable` — to sygnał do administratora, nie do obchodzenia.
 
@@ -121,7 +121,7 @@ interface IProba {
     int dodaj(int a, int b);
 }
 EOF
-/danaco/programy/kod/android/sdk/build-tools/36.0.0/aidl -I. -o. pl/danaco/proba/IProba.aidl
+/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0/aidl -I. -o. pl/danaco/proba/IProba.aidl
 ```
 **Wynik próby:** wygenerowany `pl/danaco/proba/IProba.java` (ok. 80 linii) w < 1 s — kompletna klasa
 z `IProba.Stub` (implementacja serwera), `IProba.Stub.Proxy` (klient), obsługą `Parcel`/`Binder` i
@@ -130,7 +130,7 @@ transakcji AIDL. Sprawdź: plik zawiera `TRANSACTION_dodaj` i metodę `dodaj` w 
 ### Przepis 2 — kompilacja .class do .dex
 ```bash
 javac Proba.java                                    # zwykla kompilacja JVM
-/danaco/programy/kod/android/sdk/build-tools/36.0.0/d8 --output . Proba.class
+/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0/d8 --output . Proba.class
 ```
 **Wynik próby:** `classes.dex` (712 B) w < 1 s dla jednej trywialnej klasy. Sprawdź: plik istnieje i ma
 rozmiar > 0; przy większej liczbie klas `d8` przyjmuje wiele plików `.class`/`.jar` naraz i scala je w
@@ -138,7 +138,7 @@ jeden `classes.dex` (albo więcej, przy przekroczeniu limitu metod na plik DEX �
 
 ### Przepis 3 — spis profili urządzeń i platform bez pobierania
 ```bash
-export ANDROID_HOME=/danaco/programy/kod/android/sdk
+export ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk
 PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 avdmanager list target
 avdmanager list device | head -30
@@ -151,12 +151,12 @@ systemowego, więc `create avd` tu i tak by zawiodło, patrz sekcja 1).
 
 ### Przepis 4 — spis zainstalowanych komponentów BEZ `sdkmanager` (bezpieczne, bez pobierania)
 ```bash
-ls /danaco/programy/kod/android/sdk/build-tools/       # 35.0.0  36.0.0
-ls /danaco/programy/kod/android/sdk/platforms/          # android-36
-ls /danaco/programy/kod/android/sdk/ndk/                # 28.2.13676358 (od 02.10.2026, dla Fluttera 3.47)
-ls /danaco/programy/kod/android/sdk/cmake/              # 3.22.1 (od 03.10.2026: cmake, ninja, ctest, cpack)
-grep Pkg.Revision /danaco/programy/kod/android/sdk/ndk/*/source.properties
-cat /danaco/programy/kod/android/sdk/platforms/android-36/build.prop | head -5
+ls /danaco-nexus/danaco-programs/kod/android/sdk/build-tools/       # 35.0.0  36.0.0
+ls /danaco-nexus/danaco-programs/kod/android/sdk/platforms/          # android-36
+ls /danaco-nexus/danaco-programs/kod/android/sdk/ndk/                # 28.2.13676358 (od 02.10.2026, dla Fluttera 3.47)
+ls /danaco-nexus/danaco-programs/kod/android/sdk/cmake/              # 3.22.1 (od 03.10.2026: cmake, ninja, ctest, cpack)
+grep Pkg.Revision /danaco-nexus/danaco-programs/kod/android/sdk/ndk/*/source.properties
+cat /danaco-nexus/danaco-programs/kod/android/sdk/platforms/android-36/build.prop | head -5
 ```
 **Wynik próby:** natychmiastowa, dokładna lista bez żadnego ryzyka pobrania — to jest ZALECANY sposób
 sprawdzenia „co jest zainstalowane” na tym serwerze (patrz pułapka 3 poniżej — kontrast z `sdkmanager`).
@@ -171,12 +171,12 @@ du -sh "$ANDROID_USER_HOME/cli" 2>&1   # PO
 `--help` — ostrzeżenie „`sdkmanager` deprecated, użyte zostanie Android CLI” w stderr poprzedza pobranie.
 Od 01.10.2026 nakładka kieruje to do `$ANDROID_USER_HOME` (nie do `~`). **02.10.2026:** `sdkmanager
 --list_installed` działa przez katalog cieniowy konta (próby: `agent`, `danaco-nexus`, piaskownica Nexusa;
-0 zmian w `/danaco/programy`). Wołaj go wyłącznie z `bin` — `cmdline-tools/latest/bin/sdkmanager` wprost
+0 zmian w `/danaco-nexus/danaco-programs`). Wołaj go wyłącznie z `bin` — `cmdline-tools/latest/bin/sdkmanager` wprost
 kończy się `.sdk/lock: Read-only file system`.
 
 ### Przepis 6 — `lint --version` (kontrola dostępności, bez projektu)
 ```bash
-timeout 20 /danaco/programy/kod/android/sdk/cmdline-tools/latest/bin/lint --version
+timeout 20 /danaco-nexus/danaco-programs/kod/android/sdk/cmdline-tools/latest/bin/lint --version
 ```
 **Wynik próby:** `lint: version 9.4.0-rc01 [16111833]` w kilka sekund (JVM start). Pełna analiza wymaga
 realnego projektu Android z `build.gradle`/modułami — nie testowano na tym serwerze (brak takiego
@@ -188,8 +188,8 @@ sciezka/do/projektu`.
 Najmniejsza aplikacja (jedna aktywność z tekstem z zasobów) zbudowana samymi narzędziami SDK – dobre do
 zrozumienia, co robi Gradle, do prostych aplikacji-narzędzi i diagnozy problemów budowy.
 ```bash
-BT=/danaco/programy/kod/android/sdk/build-tools/36.0.0
-JAR=/danaco/programy/kod/android/sdk/platforms/android-36/android.jar
+BT=/danaco-nexus/danaco-programs/kod/android/sdk/build-tools/36.0.0
+JAR=/danaco-nexus/danaco-programs/kod/android/sdk/platforms/android-36/android.jar
 # AndroidManifest.xml (package pl.danaco.witaj, minSdk 24, target 36, aktywność .Glowna z LAUNCHER),
 # res/values/strings.xml (nazwa, tekst „Zażółć gęślą jaźń”), res/layout/glowna.xml (TextView),
 # src/pl/danaco/witaj/Glowna.java (Activity, setContentView(R.layout.glowna))
@@ -230,7 +230,7 @@ aktualizacje w Google Play (poza Play App Signing); trzymaj kopię poza serwerem
 aapt2 dump badging bin/witaj.apk | head -4
 # package: name='pl.danaco.witaj' versionCode='1' versionName='1.0' … compileSdkVersion='36'
 # minSdkVersion:'24'  targetSdkVersion:'36'  application-label:'Witaj Danaco'
-A=/danaco/programy/kod/android/sdk/cmdline-tools/latest/bin/apkanalyzer
+A=/danaco-nexus/danaco-programs/kod/android/sdk/cmdline-tools/latest/bin/apkanalyzer
 $A apk summary bin/witaj.apk          # pl.danaco.witaj	1	1.0
 $A apk download-size bin/witaj.apk    # 6640 (bajty po kompresji sklepu)
 $A manifest print bin/witaj.apk       # pełny manifest po scaleniu
@@ -243,15 +243,15 @@ albo w emulatorze na komputerze właściciela; pobranie obrazu systemu (ok. 1–
 
 | Zmienna | Wartość na serwerze (konto admin) | Po co |
 |---|---|---|
-| `ANDROID_HOME`, `ANDROID_SDK_ROOT` | `/danaco/programy/kod/android/sdk` | Gradle/Flutter znajdują SDK |
-| `ANDROID_USER_HOME` | `/danaco/cache/konta/admin/android` | `debug.keystore`, ustawienia AVD – poza zamkniętym `~` |
-| `GRADLE_USER_HOME` | `/danaco/cache/konta/<konto>/gradle` (od 02.10.2026) | demony, dystrybucje i transformacje Gradle — prywatne dla konta |
-| `GRADLE_RO_DEP_CACHE` | `/danaco/cache/gradle/caches` | wspólne zależności Maven/Google **tylko do odczytu**; brakujące Gradle pobiera do pamięci konta |
-| `JAVA_HOME` | `/danaco/programy/kod/java/jdk-21` | JDK dla Gradle i `apksigner` |
+| `ANDROID_HOME`, `ANDROID_SDK_ROOT` | `/danaco-nexus/danaco-programs/kod/android/sdk` | Gradle/Flutter znajdują SDK |
+| `ANDROID_USER_HOME` | `/danaco-nexus/danaco-cache/konta/admin/android` | `debug.keystore`, ustawienia AVD – poza zamkniętym `~` |
+| `GRADLE_USER_HOME` | `/danaco-nexus/danaco-cache/konta/<konto>/gradle` (od 02.10.2026) | demony, dystrybucje i transformacje Gradle — prywatne dla konta |
+| `GRADLE_RO_DEP_CACHE` | `/danaco-nexus/danaco-cache/gradle/caches` | wspólne zależności Maven/Google **tylko do odczytu**; brakujące Gradle pobiera do pamięci konta |
+| `JAVA_HOME` | `/danaco-nexus/danaco-programs/kod/java/jdk-21` | JDK dla Gradle i `apksigner` |
 
 Sesje uruchomione przez serwer aplikacji Claude mogą nie mieć tych zmiennych – wczytaj je:
 `. /etc/profile.d/51-danaco-cache.sh` przed `gradle`/`flutter build apk` (nakładki `gradle`, `flutter`
-i tak przestawiają starą wartość `GRADLE_USER_HOME=/danaco/cache/gradle` na katalog konta — wspólny
+i tak przestawiają starą wartość `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle` na katalog konta — wspólny
 katalog dawał drugiemu kontu `IOException: Permission denied` na `daemon/<wersja>` z prawami 0700). Bez `ANDROID_USER_HOME` wtyczka Androida dla
 Gradle sięga do `~/.android` (np. po `debug.keystore`), a dom konta jest zamknięty do zapisu – stąd
 `Permission denied` przy pierwszej budowie (wniosek z konfiguracji serwera; nie powtarzano celowo).
@@ -278,7 +278,7 @@ Gradle sięga do `~/.android` (np. po `debug.keystore`), a dom konta jest zamkni
    Instalacja składnika przez katalog cieniowy kończy się błędem zapisu (dowiązania prowadzą do SDK
    `root`) — **brakujący składnik instaluje administrator** przy instalacji programu:
    `sudo env JAVA_HOME=… ANDROID_USER_HOME=/root/.android …/cmdline-tools/latest/bin/sdkmanager
-   --sdk_root=/danaco/programy/kod/android/sdk '<pakiet>'`, potem `chown -R root:root`, `chmod -R go-w`.
+   --sdk_root=/danaco-nexus/danaco-programs/kod/android/sdk '<pakiet>'`, potem `chown -R root:root`, `chmod -R go-w`.
 3. **Ta instalacja SDK nie ma obrazów systemowych** — `avdmanager create avd` tutaj zawiedzie brakiem
    pakietu `system-images;android-XX;...`; do emulacji użyj **`android-emulator`** (osobny, samodzielny
    SDK z obrazem już zainstalowanym), nie próbuj instalować obrazu w TĘ instalację przez `sdkmanager`
@@ -308,7 +308,7 @@ Gradle sięga do `~/.android` (np. po `debug.keystore`), a dom konta jest zamkni
 - [ ] Publikacja: `zipalign -P 16 4` → `apksigner sign` → `apksigner verify` (v2/v3 true) → `aapt2 dump badging`.
 - [ ] Magazyn kluczy z hasłem w pliku 600, kopia klucza wydawniczego poza serwerem.
 - [ ] Projekty Gradle/Flutter (większość realnych aplikacji) – przez `gradle`/`flutter build apk` z
-      `ANDROID_HOME=/danaco/programy/kod/android/sdk`; ręczny łańcuch – do narzędzi i diagnozy.
+      `ANDROID_HOME=/danaco-nexus/danaco-programs/kod/android/sdk`; ręczny łańcuch – do narzędzi i diagnozy.
 - [ ] Nic nie pobierasz przez `sdkmanager` bez potrzeby (przepis 5); nowe komponenty – decyzja właściciela.
 
 ## Ścieżka nauki

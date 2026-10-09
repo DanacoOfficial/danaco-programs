@@ -1,5 +1,5 @@
 Przebieg prób na ns341156, 2026-09-28, katalog ~/tmp/skille-proby/aplikacje-referencyjne/.
-Każda z sześciu aplikacji miała gotowy README w /danaco/programy/web/<nazwa>/
+Każda z sześciu aplikacji miała gotowy README w /danaco-nexus/danaco-programs/web/<nazwa>/
 (albo web/openproject, web/glitchtip) z dokładną komendą i wynikiem wcześniejszej
 weryfikacji na MariaDB (bagisto/easyappointments/invoiceshelf/krayin - domyślna
 baza sugerowana w README) albo PostgreSQL (openproject/glitchtip - jedyna
@@ -75,7 +75,7 @@ Kopia 1,4 GB (`nice ionice cp -a`, ok. 2 sekundy - CoW/cache). Zmienne kluczowe:
   OPENPROJECT_HTTPS=false                 (BEZ TEGO: przekierowania na https,
     ktorego nie ma w tym tescie)
   OPENPROJECT_DIR=<sciezka do kopii>      (BEZ TEGO: wrapper openproject-run
-    dzialalby na oryginale w /danaco/programy - NIEDOPUSZCZALNE)
+    dzialalby na oryginale w /danaco-nexus/danaco-programs - NIEDOPUSZCZALNE)
 
 $ OPENPROJECT_DIR=... openproject-run rake db:migrate   -> exit 0 (241 migracji)
 $ OPENPROJECT_DIR=... openproject-run rake db:seed      -> exit 0 (URUCHOMIONE

@@ -66,9 +66,9 @@ tym skillem, ale budowane na tym samym SwiftPM).
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `swift` | `/danaco/programy/bin/swift` | Swift 6.1.3 (swift-6.1.3-RELEASE), target `x86_64-pc-linux-gnu` |
+| `swift` | `/danaco-nexus/danaco-programs/bin/swift` | Swift 6.1.3 (swift-6.1.3-RELEASE), target `x86_64-pc-linux-gnu` |
 | `swift format` | podkomenda `swift` | 601.0.0 |
-| `sourcekit-lsp` | `/danaco/programy/bin/sourcekit-lsp` | brak `--version` z CLI (sekcja 6), odpowiada poprawnie na protokół LSP |
+| `sourcekit-lsp` | `/danaco-nexus/danaco-programs/bin/sourcekit-lsp` | brak `--version` z CLI (sekcja 6), odpowiada poprawnie na protokół LSP |
 
 **Krytyczna pułapka potwierdzona testem — dotyczy KAŻDEGO kodu z matematyką zmiennoprzecinkową**:
 linker na tym serwerze **nie dołącza automatycznie `libm`** przy transytywnym użyciu funkcji takich

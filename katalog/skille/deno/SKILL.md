@@ -1,6 +1,6 @@
 ---
 name: deno
-description: "Deno 2.9.7 (V8 15.0, TypeScript 6.0) na serwerze Danaco – środowisko JavaScript/TypeScript z modelem uprawnień (--allow-read, --allow-net, --allow-env, --deny-*) i wbudowanymi narzędziami: run, eval, check, fmt, lint, test (z pokryciem), bench, compile (samodzielny plik wykonywalny dla Linuksa, Windows, macOS), serve (także --parallel), task, add, install. Importuje pakiety npm: i jsr: bez package.json; pamięć podręczna w /danaco/cache/deno. Użyj, gdy trzeba: uruchomić skrypt TypeScript bez konfiguracji, przetworzyć CSV/JSON z polskimi kwotami, postawić mały serwer HTTP lub API, napisać i zmierzyć testy, zbudować jeden plik .exe/ELF z narzędzia, sformatować i zlintować projekt Deno. Projekty Node z package.json i natywnymi zależnościami – node + pnpm; testy komponentów przeglądarkowych – vitest/playwright."
+description: "Deno 2.9.7 (V8 15.0, TypeScript 6.0) na serwerze Danaco – środowisko JavaScript/TypeScript z modelem uprawnień (--allow-read, --allow-net, --allow-env, --deny-*) i wbudowanymi narzędziami: run, eval, check, fmt, lint, test (z pokryciem), bench, compile (samodzielny plik wykonywalny dla Linuksa, Windows, macOS), serve (także --parallel), task, add, install. Importuje pakiety npm: i jsr: bez package.json; pamięć podręczna w /danaco-nexus/danaco-cache/deno. Użyj, gdy trzeba: uruchomić skrypt TypeScript bez konfiguracji, przetworzyć CSV/JSON z polskimi kwotami, postawić mały serwer HTTP lub API, napisać i zmierzyć testy, zbudować jeden plik .exe/ELF z narzędzia, sformatować i zlintować projekt Deno. Projekty Node z package.json i natywnymi zależnościami – node + pnpm; testy komponentów przeglądarkowych – vitest/playwright."
 license: "Deno – licencja MIT, bez ograniczeń użycia komercyjnego; biblioteka standardowa @std (JSR) – MIT; pakiety npm/jsr mają własne licencje."
 ---
 
@@ -31,10 +31,10 @@ umie publikować do JSR, a do npm przez `dnt`).
 
 | Element | Ścieżka / wartość |
 |---|---|
-| Polecenie | `deno` → `/danaco/programy/bin/deno` → `/danaco/programy/kod/deno/aktualna/deno` |
+| Polecenie | `deno` → `/danaco-nexus/danaco-programs/bin/deno` → `/danaco-nexus/danaco-programs/kod/deno/aktualna/deno` |
 | Wersja | `deno --version` → `deno 2.9.7`, `v8 15.0.245.2-rusty`, `typescript 6.0.3` |
-| Pamięć podręczna | `DENO_DIR=/danaco/cache/deno` (moduły zdalne `remote`, npm `npm`, skompilowane `gen`) – wspólna, grupa `programy-zapis` |
-| Instalowane polecenia | `DENO_INSTALL_ROOT=/danaco/cache/deno/zainstalowane` (`deno install -g`) |
+| Pamięć podręczna | `DENO_DIR=/danaco-nexus/danaco-cache/deno` (moduły zdalne `remote`, npm `npm`, skompilowane `gen`) – wspólna, grupa `programy-zapis` |
+| Instalowane polecenia | `DENO_INSTALL_ROOT=/danaco-nexus/danaco-cache/deno/zainstalowane` (`deno install -g`) |
 | Sprawdzanie aktualizacji | wyłączone (`DENO_NO_UPDATE_CHECK`) |
 | Podgląd położeń | `deno info` |
 
@@ -91,7 +91,7 @@ deno run --allow-read=dane.csv csv.ts dane.csv        # {"liczba":3,"suma":"31.7
 ```
 
 Pierwsze uruchomienie pobiera `@std/csv` z JSR (0,5 s, komunikaty `Download https://jsr.io/...` na
-stderr), kolejne działają z `/danaco/cache/deno` bez sieci (ok. 33 MB pamięci, czas pomijalny).
+stderr), kolejne działają z `/danaco-nexus/danaco-cache/deno` bez sieci (ok. 33 MB pamięci, czas pomijalny).
 Polskie CSV z Excela: separator `;`, przecinek dziesiętny, często kodowanie Windows-1250 – wtedy
 `new TextDecoder("windows-1250").decode(await Deno.readFile(plik))` zamiast `readTextFile`.
 
@@ -110,7 +110,7 @@ deno run walid.ts '{"numer":"FV/2026/12","netto":100}'   # OK          (pierwszy
 deno run walid.ts '{"numer":"X","netto":-1}'             # numer: Invalid; netto: Number must be greater than 0
 ```
 
-Pakiety npm trafiają do `/danaco/cache/deno/npm/registry.npmjs.org/`; w katalogu projektu nie powstaje
+Pakiety npm trafiają do `/danaco-nexus/danaco-cache/deno/npm/registry.npmjs.org/`; w katalogu projektu nie powstaje
 `node_modules` (chyba że `deno.json` ma `"nodeModulesDir": "auto"` – potrzebne dla pakietów z
 binarkami lub skryptami instalacyjnymi). Zawsze przypinaj wersję główną (`@3`), żeby wynik był powtarzalny.
 
@@ -282,7 +282,7 @@ deno run --allow-run=ffprobe --allow-read=. --allow-write=wyniki sonda.ts melodi
 Bez `--allow-run=ffprobe`: `NotCapable: Requires run access to "ffprobe"`. Argumenty przekazuj tablicą
 `args` (bez powłoki – brak problemu z cudzysłowami i wstrzyknięciem poleceń); `output()` zbiera całe
 wyjście, przy długich procesach użyj `spawn()` i strumieni. Programy szukane są w `PATH`
-(`/danaco/programy/bin` jest w `PATH` kont i Nexusa).
+(`/danaco-nexus/danaco-programs/bin` jest w `PATH` kont i Nexusa).
 
 ### Przepis 10. Kontrola jakości repozytorium Deno w jednym poleceniu (CI, hook)
 
@@ -385,4 +385,4 @@ Zasada: uprawnienia projektuj tak, jakby skrypt był wrogi – przyznawaj dokła
 Deno – MIT; biblioteka standardowa `@std` – MIT. Program z `deno compile` zawiera Deno i V8 (MIT/BSD) –
 przy dystrybucji dołącz informacje o licencjach (`deno compile` nie robi tego sam). Pakiety npm/jsr
 w programie mają własne licencje – sprawdź je przed dystrybucją komercyjną (np. `deno info --json` lub
-pole `license` w `package.json` pakietu w `/danaco/cache/deno/npm`).
+pole `license` w `package.json` pakietu w `/danaco-nexus/danaco-cache/deno/npm`).

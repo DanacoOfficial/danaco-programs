@@ -19,7 +19,7 @@ license: "pytest, pytest-xdist, pytest-cov — MIT; coverage — Apache-2.0; myp
 
 ## 2. Na serwerze (sprawdzone 02.10.2026)
 
-- Środowisko `/danaco/programy/kod/python/srodowiska/narzedzia` (Python 3.13): **pytest 9.1.1**,
+- Środowisko `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia` (Python 3.13): **pytest 9.1.1**,
   pytest-cov, pytest-xdist, Hypothesis 6.168, **coverage 7.16.1** (z rozszerzeniem C),
   **mypy 2.3.1**. Brak pytest-randomly, pytest-mock, pytest-timeout, pytest-asyncio, ruff.
 - `pytest`, `py.test`, `coverage`, `mypy` w PATH; `python3` tego środowiska — przez polecenie
@@ -29,7 +29,7 @@ license: "pytest, pytest-xdist, pytest-cov — MIT; coverage — Apache-2.0; myp
   `pam_env.conf`) — pytest nie zapisuje `.pytest_cache`, więc `--lf`, `--ff`, `--sw` **po cichu
   uruchamiają wszystko** (sprawdzone: `--lf` → `1 failed, 5 passed`). Gdy potrzebne:
   `PYTEST_ADDOPTS= pytest --lf -o cache_dir=$PWD/.pytest_cache` (→ `1 failed`).
-- `MYPY_CACHE_DIR=/danaco/cache/konta/<konto>/xdg/mypy` — cache mypy poza projektem.
+- `MYPY_CACHE_DIR=/danaco-nexus/danaco-cache/konta/<konto>/xdg/mypy` — cache mypy poza projektem.
 
 ## 3. Co odróżnia dobre testy
 

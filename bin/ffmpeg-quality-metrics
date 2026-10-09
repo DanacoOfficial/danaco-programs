@@ -1,4 +1,4 @@
 #!/bin/sh
 # ffmpeg-quality-metrics: VMAF, PSNR, SSIM, VIF miedzy nagraniem a wzorcem (ffmpeg9 z libvmaf) -> JSON/CSV.
-case " $* " in *--ffmpeg-path*) ;; *) set -- --ffmpeg-path /danaco/programy/bin/ffmpeg9 "$@";; esac
-exec /danaco/programy/wideo/ffmpeg-quality-metrics/srodowisko/bin/ffmpeg-quality-metrics "$@"
+case " $* " in *--ffmpeg-path*) ;; *) set -- --ffmpeg-path /danaco-nexus/danaco-programs/bin/ffmpeg9 "$@";; esac
+exec /danaco-nexus/danaco-programs/wideo/ffmpeg-quality-metrics/srodowisko/bin/ffmpeg-quality-metrics "$@"

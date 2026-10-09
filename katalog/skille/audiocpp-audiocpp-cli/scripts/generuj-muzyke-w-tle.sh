@@ -18,7 +18,7 @@ sekundy="$2"
 ziarno="$3"
 wynik="$4"
 watki="${5:-12}"
-pakiet=/danaco/programy/modele/muzyka/minimax-music3-gguf
+pakiet=/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf
 limit_sekund=3600
 
 if [ ! -d "$pakiet" ]; then

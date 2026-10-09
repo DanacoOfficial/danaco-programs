@@ -48,7 +48,7 @@ proceduralna 3D, znacznie cięższe narzędzie).
 processing-java --help   # Command line edition for Processing 4.5.7 (Java Mode)
 ```
 
-`/danaco/programy/bin/processing-java` (JVM pod spodem — Processing 4 jest zbudowany na Javie/
+`/danaco-nexus/danaco-programs/bin/processing-java` (JVM pod spodem — Processing 4 jest zbudowany na Javie/
 Kotlinie). **Wymaga `xvfb-run -a`** przed poleceniem — nawet renderowanie „tylko do pliku" tworzy
 wewnętrznie kontekst okna AWT/Java2D, który potrzebuje serwera X (choćby wirtualnego) do
 zainicjowania, mimo że żadne okno nie jest faktycznie pokazywane użytkownikowi.

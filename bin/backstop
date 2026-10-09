@@ -1,4 +1,4 @@
 #!/bin/sh
 # BackstopJS: testy regresji wizualnej stron w Chrome bez okna, raport HTML.
-export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco/programy/bin/chrome)}"
-exec /danaco/programy/kod/node/bin/node /danaco/programy/kod/node/lib/node_modules/backstopjs/cli/index.js "$@"
+export PUPPETEER_EXECUTABLE_PATH="${PUPPETEER_EXECUTABLE_PATH:-$(readlink -f /danaco-nexus/danaco-programs/bin/chrome)}"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/kod/node/lib/node_modules/backstopjs/cli/index.js "$@"

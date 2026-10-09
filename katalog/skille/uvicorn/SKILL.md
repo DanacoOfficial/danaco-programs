@@ -66,9 +66,9 @@ Dla projektów właściwy jest `uvicorn` z ich własnego venv.
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/uvicorn` |
-| Środowisko, z którego pochodzi | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko` (Starlette 1.6, `httpx`, bez FastAPI) |
-| Interpreter tego środowiska | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/uvicorn` |
+| Środowisko, z którego pochodzi | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko` (Starlette 1.6, `httpx`, bez FastAPI) |
+| Interpreter tego środowiska | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python` |
 | Wersja | 0.53.0 (`uvicorn --version`) |
 | Opis w rejestrze | `danaco-id-0359`, dział `devops` |
 

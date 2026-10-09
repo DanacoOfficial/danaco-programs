@@ -50,7 +50,7 @@ Wybierz `unexpand`, gdy zadanie sprowadza się do zamiany wcięć lub wyrównani
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `unexpand`, plik `/danaco/programy/bin/unexpand` |
+| Polecenie | `unexpand`, plik `/danaco-nexus/danaco-programs/bin/unexpand` |
 | Implementacja | uutils coreutils 0.10.0 |
 | Dział | dane |
 | Wywołanie | `unexpand --first-only -t 4 Makefile.spacje > Makefile` |
@@ -59,7 +59,7 @@ Wybierz `unexpand`, gdy zadanie sprowadza się do zamiany wcięć lub wyrównani
 | Serwer | tylko danaco-nexus |
 
 Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -299,7 +299,7 @@ make -n
 | pliki wynikowe i pośrednie | katalog projektu albo `$TMPDIR` |
 | skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 15. Wersja uutils i wersja GNU
 

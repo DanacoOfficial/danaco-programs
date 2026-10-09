@@ -13,7 +13,7 @@ metadata:
 
 # id
 
-Skill opisuje polecenie `id` (uutils coreutils 0.10, `/danaco/programy/bin/id`). Polecenie wypisuje tożsamość konta:
+Skill opisuje polecenie `id` (uutils coreutils 0.10, `/danaco-nexus/danaco-programs/bin/id`). Polecenie wypisuje tożsamość konta:
 numer i nazwę użytkownika, grupę główną oraz grupy dodatkowe.
 
 ## Do czego służy
@@ -57,7 +57,7 @@ prawa pliku, a o tym, czy konto może użyć `sudo`, polityka serwera.
 | Element | Wartość |
 |---|---|
 | Polecenie | `id` |
-| Ścieżka | `/danaco/programy/bin/id` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/id` |
 | Wersja | uutils coreutils 0.10 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `id -u` |

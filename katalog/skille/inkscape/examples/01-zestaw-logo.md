@@ -13,7 +13,7 @@ PDF, PNG do strony (logo 240 px CSS), favicony.
 
 **Polecenia.**
 ```bash
-cd /danaco/programy/katalog/skille/inkscape
+cd /danaco-nexus/danaco-programs/katalog/skille/inkscape
 inkscape examples/logo-wzor.svg --query-all 2>/dev/null      # id: sygnet, logotyp, text4, text5…
 bash scripts/zestaw-logo.sh examples/logo-wzor.svg $TMPDIR/brzoza sygnet 240
 ```

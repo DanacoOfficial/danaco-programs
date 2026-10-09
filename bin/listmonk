@@ -1,3 +1,3 @@
 #!/bin/sh
 # listmonk 6.2: menedzer newsletterow i list mailingowych (PostgreSQL); wzorzec do instancji projektu, nie dziala stale.
-exec /danaco/programy/aplikacje/listmonk/program/listmonk "$@"
+exec /danaco-nexus/danaco-programs/aplikacje/listmonk/program/listmonk "$@"

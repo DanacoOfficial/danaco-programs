@@ -4,8 +4,8 @@
 // piaskownicy sieciowej - patrz test-remote-C.js i SKILL.md).
 const { remote } = require('webdriverio');
 
-const CHROME = '/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
-const CHROMEDRIVER = '/danaco/programy/web/webdriverio/program/chromedriver';
+const CHROME = '/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
+const CHROMEDRIVER = '/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver';
 
 (async () => {
   const browser = await remote({

@@ -37,12 +37,12 @@ Pomiar potrzebuje trzech składników z paczki: serwera ASGI, klienta `requests`
 6. Zmierz wariant z eksporterem `console`, kierując wyjście do pliku.
 7. Zatrzymaj serwer po numerze procesu.
 
-`$S` oznacza katalog `bin` środowiska `semgrep`: `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin`.
+`$S` oznacza katalog `bin` środowiska `semgrep`: `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin`.
 Skrypt `klient-http.py` wypisuje wiersz w postaci `500 żądań: 0.256 ms/żądanie`; porównuj te wiersze.
 
 ```bash przepis
 # limit: 180
-S=/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin
+S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
 uvicorn minimalna:app --host 127.0.0.1 --port 20830 --log-level warning &
 P=$!

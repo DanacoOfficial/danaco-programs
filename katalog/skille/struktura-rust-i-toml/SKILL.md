@@ -47,11 +47,11 @@ nie obsługują TOML) — bez niego formatowanie/walidacja `Cargo.toml` odbywał
 
 | Polecenie | Ścieżka | Wersja potwierdzona |
 |---|---|---|
-| `cargo-modules` | `/danaco/programy/bin/cargo-modules` | 0.27.0 |
-| `taplo` | `/danaco/programy/bin/taplo` | 0.10.0 |
+| `cargo-modules` | `/danaco-nexus/danaco-programs/bin/cargo-modules` | 0.27.0 |
+| `taplo` | `/danaco-nexus/danaco-programs/bin/taplo` | 0.10.0 |
 
 `cargo-modules` to podkomenda cargo (`cargo modules ...` też działa, jeśli wywołane przez `cargo` z
-PATH zawierającym `/danaco/programy/kod/rust/cargo/bin`) — w tej partii testowane bezpośrednio jako
+PATH zawierającym `/danaco-nexus/danaco-programs/kod/rust/cargo/bin`) — w tej partii testowane bezpośrednio jako
 `cargo-modules SUBKOMENDA`, co działa identycznie i nie wymaga aktywnego kontekstu `cargo`. Wymaga
 uruchomienia **wewnątrz** katalogu skrzyni (obok `Cargo.toml`) albo `--manifest-path` wskazującego na
 niego wprost. Analiza korzysta z tego samego silnika co `rust-analyzer` — pierwsze uruchomienie na

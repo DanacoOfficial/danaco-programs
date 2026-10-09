@@ -8,7 +8,7 @@ license: Photopea — usługa własna (proprietary) firmy Photopea s.r.o., dost�
 
 ## 1. Co to jest i kiedy po to sięgać
 
-`/danaco/programy/bin/photopea` → `node …/web/biblioteki-dodatki/program/photopea.mjs`: headless
+`/danaco-nexus/danaco-programs/bin/photopea` → `node …/web/biblioteki-dodatki/program/photopea.mjs`: headless
 Chromium otwiera **żywą stronę www.photopea.com** w ramce, przekazuje pliki przez `postMessage`
 (lokalnie w przeglądarce, nie na serwer Photopea), wykonuje skrypt Photoshop JS i odbiera pliki z
 `saveToOE`. Wymaga internetu; sprawdzone 02.10.2026 z kont **admin i agent** (eksport PSD 2,26 MB →
@@ -21,7 +21,7 @@ PNG w 1,3–2,0 s).
 | konwersja/skalowanie rastrów, PSD spłaszczony do PNG bez edycji | `magick`/`vips` (lokalnie, szybciej) |
 | retusz, malowanie, offline | `gimp`, `krita` |
 
-Mockupy PSD na serwerze: `/danaco/programy/zasoby/grafika/mockupy/html5-device-mockups/device-mockups/`
+Mockupy PSD na serwerze: `/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups/`
 (MacBook, iPhone, iPad, Galaxy, Surface, TV… — 33 pliki PSD w zasobach). Warstwa na treść nazywa się
 zwykle „PUT YOUR DESIGN/SCREEN HERE”.
 
@@ -38,13 +38,13 @@ photopea [obraz.png …] plik.psd -s 'SKRYPT' | -f skrypt.js [-o katalog] [-n na
 - `app.echoToOE("tekst")` → wiersz `[photopea] tekst` na wyjściu (diagnostyka).
 - Na stderr zawsze `[blad strony] Cannot read properties of undefined (reading 'U')` — nieszkodliwe.
 - `DISPLAY` czyści wrapper sam. Limit domyślny 180 s — duże PSD: `--limit 600`.
-- Konto `agent` w powłoce bez profilu: pełna ścieżka `/danaco/programy/bin/photopea`.
+- Konto `agent` w powłoce bez profilu: pełna ścieżka `/danaco-nexus/danaco-programs/bin/photopea`.
 
 ## 3. Przepis główny: projekt w ekranie mockupu (sprawdzone 02.10.2026)
 
 ```bash
-R=/danaco/programy/katalog/skille/photopea/references
-M=/danaco/programy/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
+R=/danaco-nexus/danaco-programs/katalog/skille/photopea/references
+M=/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
 # 1. rozpoznanie: nazwy warstw i prostokąt celu w pikselach
 photopea "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd" -f $R/listuj.js -o tmp -n x 2>&1 | /usr/bin/grep photopea
 #   [photopea] PUT YOUR DESIGN HERE :: ArtLayer kind=1 [349,105,706,738]     ← 357×633 px

@@ -57,10 +57,10 @@ język, ten sam cel), `gcc`/`cmake` (kompilacja C/C++ od zera, gdy nie ma gotowe
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/kod/python/srodowiska/wiedza/bin/f2py
-/danaco/programy/kod/python/srodowiska/wiedza/bin/numpy-config
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/mypyc
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/cffi-gen-src
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/f2py
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/numpy-config
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/mypyc
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/cffi-gen-src
 ```
 
 Wersje sprawdzone na tym serwerze (2026-09-28): `numpy-config` → **NumPy 2.5.3**; `f2py` → generuje pliki
@@ -233,7 +233,7 @@ Wynik (potwierdzone):
 ```
 2.5.3
 -I/danaco/programy/kod/python/srodowiska/wiedza/lib/python3.13/site-packages/numpy/_core/include
-/danaco/programy/kod/python/srodowiska/wiedza/lib/python3.13/site-packages/numpy/_core/lib/pkgconfig
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/lib/python3.13/site-packages/numpy/_core/lib/pkgconfig
 ```
 Gotowa flaga `-I` do wklejenia bezpośrednio w polecenie `cc`/`gcc` przy kompilacji własnego rozszerzenia
 C, które `#include <numpy/arrayobject.h>` — bez tego kompilator nie znajdzie nagłówków NumPy, bo nie

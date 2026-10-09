@@ -1,5 +1,5 @@
 #!/bin/sh
-# heaptrack_print — heaptrack 1.5.0 (pakiet Ubuntu 26.04) z /danaco/programy/kod/heaptrack/program (2026-10-01).
-P=/danaco/programy/kod/heaptrack/program
+# heaptrack_print — heaptrack 1.5.0 (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/heaptrack/program (2026-10-01).
+P=/danaco-nexus/danaco-programs/kod/heaptrack/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$P/usr/bin/heaptrack_print" "$@"

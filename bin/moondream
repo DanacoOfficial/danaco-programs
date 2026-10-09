@@ -2,8 +2,8 @@
 # Moondream 2 (2025-04-14, GGUF f16) przez llama.cpp na CPU: pytanie o obraz -> odpowiedz po angielsku na stdout.
 #   moondream obraz.jpg "Describe this image."   |   moondream projekt.png "Is the logo readable on the background?"
 # Jedno pytanie na wywolanie (po angielsku); 1-2 min na CPU. Zmienne: MOONDREAM_WATKI (16), MOONDREAM_TOKENY (200).
-D=/danaco/programy/modele/obraz/moondream2-gguf
-L=/danaco/programy/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli
+D=/danaco-nexus/danaco-programs/modele/obraz/moondream2-gguf
+L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-mtmd-cli
 if [ $# -lt 2 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
   exit 0

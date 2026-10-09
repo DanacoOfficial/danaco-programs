@@ -20,7 +20,7 @@ klasyfikuje zgłoszenia klientów, albo liczy wzory matematyczne do treści eduk
 
 **Mocne strony (sprawdzone na tym serwerze, rozdział 4):**
 - **Na dysku jest już gotowy polski model embeddingów** (`mmlw-retrieval-roberta-large`, 846 MB,
-  Apache-2.0, `/danaco/programy/modele/tekst/`) — sensowne trafne podobieństwo semantyczne w
+  Apache-2.0, `/danaco-nexus/danaco-programs/modele/tekst/`) — sensowne trafne podobieństwo semantyczne w
   teście po polsku (przepis 1), bez pobierania czegokolwiek.
 - **`fastembed` nie potrzebuje `torch`** — silnik ONNX, ładuje się poniżej sekundy z pamięci
   podręcznej i liczy embedding pojedynczego tekstu w **9 ms** (przepis 2/4) — realna alternatywa
@@ -49,13 +49,13 @@ klasyfikuje zgłoszenia klientów, albo liczy wzory matematyczne do treści eduk
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-W nowym układzie katalogów środowisko leży pod `/danaco/programy/kod/python/srodowiska/wiedza`
+W nowym układzie katalogów środowisko leży pod `/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza`
 (mapa: `srodowiska/wiedza` → `kod/python/srodowiska/wiedza`). **Polecenie `python-wiedza` istnieje
-w `/danaco/programy/bin` i działa poprawnie** (stan po naprawie 28.09 — skrypt-uruchamiacz `exec`,
+w `/danaco-nexus/danaco-programs/bin` i działa poprawnie** (stan po naprawie 28.09 — skrypt-uruchamiacz `exec`,
 nie dowiązanie symboliczne; ten sam mechanizm co `python-mowa`/`python-obrazy`, patrz te skille;
 zweryfikowano: `python-wiedza -c "import torch"` → działa). Równoważna pełna ścieżka:
 ```bash
-/danaco/programy/kod/python/srodowiska/wiedza/bin/python skrypt.py
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/python skrypt.py
 ```
 
 **Wersje (sprawdzone):** Python 3.13.15, **torch 2.14.0+cpu**, **transformers 5.17.0**,
@@ -73,7 +73,7 @@ modeli już obecnych lokalnie (jak `mmlw-retrieval-roberta-large` na dysku) offl
 brakujący model: `HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python-wiedza skrypt.py` — zweryfikowano
 (przepis 2): pobranie `BAAI/bge-small-en-v1.5` (kilkanaście MB, ONNX skwantyzowany) w **3,15 s**.
 
-**HF_HOME na tym serwerze:** `/danaco/cache/huggingface` (zmienna już ustawiona w powłoce
+**HF_HOME na tym serwerze:** `/danaco-nexus/danaco-cache/huggingface` (zmienna już ustawiona w powłoce
 logowania — inna ścieżka niż na starym serwerze, `modele/hf`; sprawdź `env | grep HF_HOME`
 zamiast zakładać wartość na sztywno).
 
@@ -130,7 +130,7 @@ Wnioski:
 ```python
 from sentence_transformers import SentenceTransformer
 from sentence_transformers.util import cos_sim
-model = SentenceTransformer("/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large", device="cpu")
+model = SentenceTransformer("/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large", device="cpu")
 zapytanie = "zapytanie: Jak dbać o zdrowie?"
 fragmenty = ["Zdrowa dieta i regularny sport wydłużają życie.",
              "Najnowsze wiadomości sportowe: mecz zakończył się remisem.",

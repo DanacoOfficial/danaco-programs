@@ -14,7 +14,7 @@ metadata:
 # spacy — trening i obsługa potoków NLP
 
 Polecenie `spacy` to interfejs wiersza poleceń biblioteki spaCy (3.8.16): trening, ocena, pakowanie i walidacja
-potoków NLP. Pochodzi ze środowiska głosu `/danaco/programy/dzwiek/glos/srodowisko` (Kokoro) i ma zainstalowany tylko
+potoków NLP. Pochodzi ze środowiska głosu `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (Kokoro) i ma zainstalowany tylko
 angielski model `en_core_web_sm` (3.8.0). Polski model `pl_core_news_lg` jest w środowisku `python-nlp-pl`.
 
 Najważniejsza wiedza: do analizy polskiego tekstu (lematy, części mowy, encje) użyj `python-nlp-pl`, a nie `spacy`;
@@ -46,9 +46,9 @@ Wybierz `spacy`, gdy masz dane i chcesz wytrenować, ocenić lub spakować model
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `spacy`, plik `/danaco/programy/bin/spacy` |
+| Polecenie | `spacy`, plik `/danaco-nexus/danaco-programs/bin/spacy` |
 | Wersja | spaCy 3.8.16 |
-| Środowisko | `/danaco/programy/dzwiek/glos/srodowisko` (Kokoro) |
+| Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (Kokoro) |
 | Zainstalowany potok | `en_core_web_sm` 3.8.0 |
 | Dział | dokumenty |
 | Wywołanie | `spacy init config config.cfg --lang pl --pipeline ner` |
@@ -57,7 +57,7 @@ Wybierz `spacy`, gdy masz dane i chcesz wytrenować, ocenić lub spakować model
 | Serwer | tylko danaco-nexus |
 
 Polecenie przyszło jako zależność środowiska głosu i może zniknąć przy jego przebudowie. Wyniki i dane zapisuj w
-katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco/programy` służy tylko do
+katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do
 odczytu.
 
 ## 4. Szybki start
@@ -287,7 +287,7 @@ To ostrzeżenie o przestarzałej funkcji przy starcie. Jest nieszkodliwe.
 1. Nie uruchamiaj `spacy download` ani nie instaluj pakietów w środowisku głosu.
 2. Nie używaj `spacy` do analizy polskiego tekstu: `python-nlp-pl`.
 3. Nie używaj tego samego pliku jako zbioru treningowego i rozwojowego.
-4. Nie zapisuj wyników w katalogu domowym ani w `/danaco/programy`.
+4. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 5. Nie wymyślaj opcji: potwierdzone są podpolecenia z sekcji 5 oraz opcje z przepisów.
 6. Nie uruchamiaj treningu bez planu czasu i miejsca na wyniki.
 7. Nie nadpisuj istniejącego katalogu modelu.
@@ -324,7 +324,7 @@ To ostrzeżenie o przestarzałej funkcji przy starcie. Jest nieszkodliwe.
 ### Polecenie nie istnieje
 
 1. Środowisko głosu mogło zostać przebudowane.
-2. Sprawdź `spacy info` i plik w `/danaco/programy/bin`.
+2. Sprawdź `spacy info` i plik w `/danaco-nexus/danaco-programs/bin`.
 
 ## 19. Dane i miejsca zapisu
 
@@ -332,8 +332,8 @@ To ostrzeżenie o przestarzałej funkcji przy starcie. Jest nieszkodliwe.
 |---|---|---|
 | przykłady, pliki `.spacy`, konfiguracja | katalog projektu | tworzy użytkownik lub skrypty |
 | modele | katalog projektu | wynik treningu |
-| polecenie | `/danaco/programy/bin/spacy` | tylko do odczytu |
-| środowisko | `/danaco/programy/dzwiek/glos/srodowisko` | nie zmieniać |
+| polecenie | `/danaco-nexus/danaco-programs/bin/spacy` | tylko do odczytu |
+| środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` | nie zmieniać |
 
 ## 20. Zakres wiedzy potwierdzonej
 
@@ -445,7 +445,7 @@ napotkane pułapki oraz rekomendowany następny krok.
 2. Model zapisano w osobnym katalogu.
 3. Raport opisuje język, potok i dane.
 4. Środowisko głosu pozostało bez zmian.
-5. Żaden plik roboczy nie leży w katalogu domowym ani w `/danaco/programy`.
+5. Żaden plik roboczy nie leży w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 
 ## 31. Licencja programu
 

@@ -18,7 +18,7 @@ szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w 
 
 ## 1. Do czego służy `zdjecia-szukaj`
 
-`zdjecia-szukaj` przeszukuje offline indeks `/danaco/programy/zasoby/zdjecia/unsplash-lite/indeks.tsv`, czyli 25 000
+`zdjecia-szukaj` przeszukuje offline indeks `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/indeks.tsv`, czyli 25 000
 zdjęć Unsplash Lite, po słowach kluczowych (polskich i angielskich), orientacji, szerokości i kolorze. Opcja
 `--pobierz` wydaje plik na stronę: zdjęcie 1920 px pochodzi z kopii lokalnej i nie wymaga sieci, a obok zawsze
 powstaje plik `.licencja.txt` z licencją i autorem.
@@ -59,9 +59,9 @@ powtarzalny i ma licencję zapisaną w indeksie.
 | Element | Wartość |
 |---|---|
 | polecenie | `zdjecia-szukaj` |
-| ścieżka | `/danaco/programy/bin/zdjecia-szukaj` |
-| indeks | `/danaco/programy/zasoby/zdjecia/unsplash-lite/indeks.tsv` |
-| kopie 1920 px | `/danaco/programy/zasoby/zdjecia/unsplash-lite/1920` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/zdjecia-szukaj` |
+| indeks | `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/indeks.tsv` |
+| kopie 1920 px | `/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920` |
 | wersja programu | 1.1 |
 | dziedzina w rejestrze | grafika |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
@@ -198,7 +198,7 @@ Skrypt tworzy katalog, pobiera zdjęcie i wypisuje jego zawartość.
 ### Przepis 9: nagłówek indeksu
 
 ```bash przepis
-head -n 1 /danaco/programy/zasoby/zdjecia/unsplash-lite/indeks.tsv | tr '\t' '\n' | head -n 5
+head -n 1 /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/indeks.tsv | tr '\t' '\n' | head -n 5
 # oczekiwane: photo_id
 ```
 
@@ -336,7 +336,7 @@ Przy zleceniu na zdjęcia zapisz w notatce zadania (nie w repozytorium):
 - Nie zostawiaj zdjęć bez pliku `.licencja.txt`.
 - Nie używaj zdjęć rozpoznawalnych osób w reklamie bez zgody.
 - Nie wpisuj kluczy API do plików projektu ani do poleceń zapisywanych w dzienniku.
-- Nie zapisuj wyników w `~` ani w `/danaco/programy/zasoby`.
+- Nie zapisuj wyników w `~` ani w `/danaco-nexus/danaco-programs/zasoby`.
 
 ## 17. Pytania do zleceniodawcy
 

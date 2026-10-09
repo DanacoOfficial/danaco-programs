@@ -49,7 +49,7 @@ Wybierz `touch`, gdy trzeba utworzyć pusty znacznik albo ustawić czas pliku.
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `touch`, plik `/danaco/programy/bin/touch` |
+| Polecenie | `touch`, plik `/danaco-nexus/danaco-programs/bin/touch` |
 | Implementacja | uutils coreutils 0.10 |
 | Dział | devops |
 | Wywołanie | `touch -d '2026-09-01 12:00' raport.pdf` |
@@ -58,7 +58,7 @@ Wybierz `touch`, gdy trzeba utworzyć pusty znacznik albo ustawić czas pliku.
 | Serwer | tylko danaco-nexus |
 
 Pliki zakładaj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -280,7 +280,7 @@ make -n
 3. Strefa czasowa jest wskazana w poleceniu i w raporcie, gdy liczy się godzina.
 4. Zmieniono tylko te czasy, które miały się zmienić (`-m`, `-a`).
 5. Ręczna zmiana czasu jest opisana w raporcie z uzasadnieniem.
-6. Nic nie zapisano w `~` ani w `/danaco/programy`.
+6. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 12. Scenariusze zleceń
 
@@ -319,7 +319,7 @@ czasu nie dowodzi momentu powstania pliku).
 - Nie traktuj czasu modyfikacji jako dowodu autentyczności.
 - Nie pomijaj `-c`, gdy zmieniasz czas istniejącego pliku, bo literówka utworzy nowy plik.
 - Nie zostawiaj plików znaczników po pracy, jeśli nie są częścią wyniku; usuń je przez `rm`.
-- Nie zapisuj w `~` ani w `/danaco/programy`.
+- Nie zapisuj w `~` ani w `/danaco-nexus/danaco-programs`.
 
 ## 16. Lista kontrolna przed oddaniem wyniku
 
@@ -397,7 +397,7 @@ czasu nie dowodzi momentu powstania pliku).
 | skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
 | pliki cudzych projektów | tylko na zlecenie |
 | katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco/programy` | tylko odczyt |
+| `/danaco-nexus/danaco-programs` | tylko odczyt |
 
 ## 21. Touch a pozostałe sposoby tworzenia plików
 

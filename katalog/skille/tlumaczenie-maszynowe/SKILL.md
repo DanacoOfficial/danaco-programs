@@ -64,9 +64,9 @@ produktów albo komentarzy klientów), tłumaczenie fragmentów HTML z zachowani
   mają znaczenie → `madlad` daje zauważalnie płynniejsze, bardziej naturalne tłumaczenia dłuższych
   zdań (porównanie jakościowe w sekcji 6) — modele „tiny” Bergamota czasem gubią niuanse
   gramatyczne (przykład błędu w sekcji 5.2).
-- Trzecia opcja pośrednia na tym serwerze: `argos-translate` (`/danaco/programy/bin/argos-translate`)
+- Trzecia opcja pośrednia na tym serwerze: `argos-translate` (`/danaco-nexus/danaco-programs/bin/argos-translate`)
   — też offline, też obecnie ograniczony na dysku do pary en↔pl (modele
-  `/danaco/programy/modele/dokumenty/argos-translate/translate-en_pl-1_9` i `translate-pl_en-1_9`),
+  `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate/translate-en_pl-1_9` i `translate-pl_en-1_9`),
   zmierzony czas pośredni między dwoma powyższymi (1,6 s na zdanie, sekcja 5.8) — nie ma dziś przewagi
   nad żadnym z dwóch głównych programów tego skilla na tym serwerze, warto o nim wiedzieć jako o
   trzecim punkcie odniesienia przy ocenie jakości tłumaczenia.
@@ -75,13 +75,13 @@ produktów albo komentarzy klientów), tłumaczenie fragmentów HTML z zachowani
 
 | Program | Polecenie | Ścieżka | Wersja | Model(e) |
 |---|---|---|---|---|
-| madlad | `madlad` | `/danaco/programy/bin/madlad` → `srodowisko/bin/python program/madlad.py` w `/danaco/programy/tresci/madlad/` | skrypt Nexusa (bez własnego numeru); `ctranslate2` 4.8.2, `sentencepiece` 0.2.2 | `/danaco/programy/modele/dokumenty/madlad400-3b-mt-ct2-int8` (MADLAD-400 3B, int8) |
-| translateLocally | `translateLocally` | `/danaco/programy/bin/translateLocally` → `/danaco/programy/tresci/translatelocally/program/translateLocally` | `v0.0.2+1d0d382` (`translateLocally --version`) | `/danaco/programy/modele/dokumenty/bergamot/translateLocally/{enpl,plen}.student.tiny11...` (43 MB łącznie) |
+| madlad | `madlad` | `/danaco-nexus/danaco-programs/bin/madlad` → `srodowisko/bin/python program/madlad.py` w `/danaco-nexus/danaco-programs/tresci/madlad/` | skrypt Nexusa (bez własnego numeru); `ctranslate2` 4.8.2, `sentencepiece` 0.2.2 | `/danaco-nexus/danaco-programs/modele/dokumenty/madlad400-3b-mt-ct2-int8` (MADLAD-400 3B, int8) |
+| translateLocally | `translateLocally` | `/danaco-nexus/danaco-programs/bin/translateLocally` → `/danaco-nexus/danaco-programs/tresci/translatelocally/program/translateLocally` | `v0.0.2+1d0d382` (`translateLocally --version`) | `/danaco-nexus/danaco-programs/modele/dokumenty/bergamot/translateLocally/{enpl,plen}.student.tiny11...` (43 MB łącznie) |
 
 **madlad**: zmienna `MADLAD_MODEL` pozwala wskazać inny katalog modelu (domyślnie katalog wyżej);
 `--watki` (domyślnie **16** w skrypcie) ustawia `intra_threads` CTranslate2 — na współdzielonym
 serwerze dopasuj do realnie dostępnych rdzeni, nie zostawiaj wartości domyślnej bez zastanowienia.
-Kod źródłowy skryptu (`/danaco/programy/tresci/madlad/program/madlad.py`) jest krótki i wart
+Kod źródłowy skryptu (`/danaco-nexus/danaco-programs/tresci/madlad/program/madlad.py`) jest krótki i wart
 przejrzenia przed użyciem — ujawnia dokładnie, jak działa dzielenie na linie, kodowanie
 SentencePiece i limit długości dekodowania (patrz sekcja 6).
 
@@ -95,7 +95,7 @@ testach sekcji 5, w przeciwieństwie do `diff-pdf` opisanego w skillu `narzedzia
 Z `_zrodla/srodowisko-pracy-agenta.txt` („Środowisko pracy”):
 
 > run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, do
-> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco/programy z programami,
+> zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), /danaco-nexus/danaco-programs z programami,
 > modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. [...] Sieć tylko
 > przez pośrednika: adresy publiczne na portach 80 i 443. Sieci prywatne, usługi i adresy serwera
 > oraz inne porty dostają odmowę. Liczy tylko procesor, bez karty graficznej: w programach z modelami
@@ -160,7 +160,7 @@ Konkretnie dla tej paczki:
 
 ### madlad
 
-Wywołania uruchamiane pod `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice
+Wywołania uruchamiane pod `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice
 -c3 timeout 900 ...` zgodnie z zasadą „ciężki proces” dla modelu 3B, nawet przy krótkich zdaniach
 testowych. Katalog prób: `~/tmp/skille-proby/tlumaczenie-maszynowe/`.
 
@@ -334,7 +334,7 @@ standardowe wyjście – podawaj plik wynikowy. Kontrola liczb po tłumaczeniu i
   5.3), zamiast wywoływać `madlad` osobno na każdym — ta sama zasada obowiązuje każdy program
   ładujący duży model (np. `ocr-vlm`, `whisperx`).
 - **Limit długości dekodowania w `madlad` jest sztywny w kodzie** (`max_decoding_length=512`,
-  `/danaco/programy/tresci/madlad/program/madlad.py`) — nie do zmiany z wiersza poleceń. Dla
+  `/danaco-nexus/danaco-programs/tresci/madlad/program/madlad.py`) — nie do zmiany z wiersza poleceń. Dla
   bardzo długich linii (cały akapit bez podziału) tłumaczenie może zostać ucięte w połowie zdania
   bez ostrzeżenia — dziel długi tekst na zdania/akapity jako osobne linie pliku wejściowego.
 
@@ -372,14 +372,14 @@ standardowe wyjście – podawaj plik wynikowy. Kontrola liczb po tłumaczeniu i
 - **madlad**: skrypt Nexusa (kilkanaście linii) korzysta z **CTranslate2** (**MIT**, potwierdzone
   `ctranslate2-4.8.2.dist-info/METADATA`) i **SentencePiece** (**Apache-2.0**, potwierdzone
   `sentencepiece-0.2.2.dist-info/METADATA`). Model **MADLAD-400 3B**: **Apache-2.0** wg karty modelu
-  (`/danaco/programy/modele/dokumenty/madlad400-3b-mt-ct2-int8/README.md`, pole `license: apache-2.0`)
+  (`/danaco-nexus/danaco-programs/modele/dokumenty/madlad400-3b-mt-ct2-int8/README.md`, pole `license: apache-2.0`)
   — bez ograniczeń użycia komercyjnego.
 - **translateLocally**: program (Bergamot, `XapaJIaMnu/translateLocally`) — **MIT** wg deklaracji
   README instalacji Nexusa; plik `LICENSE` **nie jest zainstalowany** w drzewie programu na tym
   serwerze i nie udało się go potwierdzić bezpośrednio z artefaktu binarnego — traktuj to jako
   wiarygodną, ale nie w 100% zweryfikowaną z pierwszej ręki deklarację.
 - **Modele `en-pl-tiny`/`pl-en-tiny`**: **CC-BY-SA-4.0** — potwierdzone bezpośrednio z
-  `catalog-entry.yml` obu modeli na dysku (`/danaco/programy/modele/dokumenty/bergamot/
+  `catalog-entry.yml` obu modeli na dysku (`/danaco-nexus/danaco-programs/modele/dokumenty/bergamot/
   translateLocally/{enpl,plen}.student.tiny11.../catalog-entry.yml`, kurator Ulrich Germann,
   University of Edinburgh; **nie** ogólne „MPL-2.0”, jak sugeruje README instalacji — to rozbieżność
   między opisem instalatora a rzeczywistą, per-modelową deklaracją licencji, rozstrzygnięta tutaj na

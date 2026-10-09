@@ -2,7 +2,7 @@
 # Uruchamiacz srodowiska python-stable-audio. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
 # Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
 # bazowy interpreter bez pakietow srodowiska.
-# Modele small-music/small-sfx leza w pamieci HF muzyki; globalne HF_HOME=/danaco/cache/huggingface
+# Modele small-music/small-sfx leza w pamieci HF muzyki; globalne HF_HOME=/danaco-nexus/danaco-cache/huggingface
 # ich nie zawiera, wiec bez HF_HUB_CACHE (albo HF_HOME) wczytanie modelu konczy sie bledem offline.
-export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco/programy/modele/muzyka/hf/hub}"
-exec /danaco/programy/dzwiek/muzyka/stable-audio/srodowisko/bin/python "$@"
+export HF_HUB_CACHE="${HF_HUB_CACHE:-/danaco-nexus/danaco-programs/modele/muzyka/hf/hub}"
+exec /danaco-nexus/danaco-programs/dzwiek/muzyka/stable-audio/srodowisko/bin/python "$@"

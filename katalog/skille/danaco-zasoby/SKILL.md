@@ -71,15 +71,15 @@ konkretny krój Google Fonts, zdjęcie albo logo marki, użyj wyspecjalizowanego
 | Element | Wartość |
 |---|---|
 | Polecenie | `danaco-zasoby` |
-| Ścieżka | `/danaco/programy/bin/danaco-zasoby` |
-| Zasoby | `/danaco/programy/zasoby` (tylko do odczytu) |
-| Manifesty | `/danaco/programy/zasoby/*/manifest.json` |
-| Półka bibliotek npm | `/danaco/programy/zasoby/web-biblioteki`, instrukcja w `README.md` tego katalogu |
-| Magazyn pnpm | `/danaco/programy/zasoby/pnpm/store/v11` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/danaco-zasoby` |
+| Zasoby | `/danaco-nexus/danaco-programs/zasoby` (tylko do odczytu) |
+| Manifesty | `/danaco-nexus/danaco-programs/zasoby/*/manifest.json` |
+| Półka bibliotek npm | `/danaco-nexus/danaco-programs/zasoby/web-biblioteki`, instrukcja w `README.md` tego katalogu |
+| Magazyn pnpm | `/danaco-nexus/danaco-programs/zasoby/pnpm/store/v11` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `danaco-zasoby statystyki` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Zasoby kopiuj do katalogu projektu i pracuj na kopii.
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Zasoby kopiuj do katalogu projektu i pracuj na kopii.
 Nigdy nie edytuj plików w półce, bo są twardymi dowiązaniami do wspólnego magazynu i zmiana trafiłaby do
 każdego projektu.
 
@@ -222,7 +222,7 @@ sh "$SKILL_DIR/scripts/zasoby-szukaj.sh" recharts | grep -o 'react:recharts' | s
 ```bash przepis-bez-uruchomienia
 # powód: instaluje pakiety w katalogu projektu wskazanym zmienną PROJEKT i korzysta z magazynu pnpm
 mkdir -p "$PROJEKT" && cd "$PROJEKT" && pnpm init
-V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco/programy/zasoby/web-biblioteki/manifest.json)
+V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json)
 pnpm add "recharts@$V" react@19.3.0 react-dom@19.3.0 --prefer-offline
 ```
 
@@ -280,7 +280,7 @@ Pomiar: dla frazy „wykres” jest 39 bibliotek, z czego 18 dla React (między 
 
 ### E. Awaria wyszukiwarki
 
-1. Jeśli `statystyki` pokazuje `razem 0`, sprawdź, czy katalog `/danaco/programy/zasoby` ma poprawną
+1. Jeśli `statystyki` pokazuje `razem 0`, sprawdź, czy katalog `/danaco-nexus/danaco-programs/zasoby` ma poprawną
    strukturę (zdarzał się rozjazd ścieżek manifestów).
 2. Awaryjnie użyj `scripts/zasoby-szukaj.sh FRAZA`, który odpytuje manifesty przez `jq`.
 3. Zgłoś awarię koordynatorowi zasobów w raporcie.
@@ -367,13 +367,13 @@ Przed oddaniem projektu, w którym użyto gotowców:
 2. `pnpm peers check` nie zgłasza problemów, a `pnpm ls --depth 0` pokazuje jedną bibliotekę na zadanie.
 3. Zasoby CC-BY mają przypisanie autora w projekcie.
 4. Z szablonu usunięto treści demo.
-5. Nic nie zmieniono w `/danaco/programy/zasoby`; w projekcie są tylko kopie.
+5. Nic nie zmieniono w `/danaco-nexus/danaco-programs/zasoby`; w projekcie są tylko kopie.
 
 ## Łączenie z innymi programami
 
 `danaco-ikona` renderuje ikony, `danaco-kroj` i `kroje-szukaj` obsługują Google Fonts, `danaco-web-katalog`
 i `bloki-ui` oceniają bloki i szablony, `pnpm` instaluje z magazynu, `jq` czyta manifesty
-(`/danaco/programy/zasoby/*/manifest.json`), `gltf-transform` i `f3d` przetwarzają i podglądają modele 3D,
+(`/danaco-nexus/danaco-programs/zasoby/*/manifest.json`), `gltf-transform` i `f3d` przetwarzają i podglądają modele 3D,
 `ffmpeg` obsługuje dźwięk, a animacje Lottie opisuje skill animacji.
 
 ## Listy kontrolne

@@ -36,13 +36,13 @@ wieloprojektowych (monorepo), generowanie `.d.ts` dla bibliotek publikowanych do
 
 ## 2. Wersja i uruchamianie na serwerze Nexusa
 
-Ścieżka: `/danaco/programy/kod/node/bin/tsc` (pakiet `typescript` w globalnym `node_modules`).
+Ścieżka: `/danaco-nexus/danaco-programs/kod/node/bin/tsc` (pakiet `typescript` w globalnym `node_modules`).
 Zweryfikowana wersja (01.10.2026): **Version 7.0.2** — to najnowsza gałąź TypeScriptu z natywnym (skompilowanym) silnikiem, zauważalnie
 szybsza od starszych wersji opartych czysto na JS (typowy pojedynczy plik sprawdza się w
 20–200 ms w testach na tym serwerze, patrz sekcja 5).
 
-**Katalog:** razem z całym ekosystemem node, pod `/danaco/programy/kod/node/bin/tsc`. Osobno
-`ts-lsp` leży pod `/danaco/programy/kod/narzedzia/ts-lsp` — to
+**Katalog:** razem z całym ekosystemem node, pod `/danaco-nexus/danaco-programs/kod/node/bin/tsc`. Osobno
+`ts-lsp` leży pod `/danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp` — to
 **inny** program (serwer języka `tsserver`, patrz skill `typescript-language-server`), nie mylić z
 samym kompilatorem `tsc`, który zawsze pochodzi z paczki `typescript` w `node/bin`.
 

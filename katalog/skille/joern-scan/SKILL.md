@@ -52,7 +52,7 @@ Wybierz `joern-scan` jako szybką bramkę dla C/C++ albo uzupełnienie innych sk
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `joern-scan`, plik `/danaco/programy/bin/joern-scan` |
+| Polecenie | `joern-scan`, plik `/danaco-nexus/danaco-programs/bin/joern-scan` |
 | Wersja | 4.0.640 |
 | Środowisko | JVM (Scala 3) |
 | Dział | bezpieczeństwo |
@@ -63,7 +63,7 @@ Wybierz `joern-scan` jako szybką bramkę dla C/C++ albo uzupełnienie innych sk
 
 Pierwsze uruchomienie pobiera zapytania przez sieć. Katalog `workspace/` powstaje w katalogu
 uruchomienia, więc skanuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest
-zamknięty do zapisu, a `/danaco/programy` służy tylko do odczytu.
+zamknięty do zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -332,7 +332,7 @@ zastępuje oceny. Format wyniku, katalog `workspace/`, `--overwrite` i czas uruc
 4. Dla języka innego niż C/C++ sprawdzono listę reguł i opisano pokrycie.
 5. Graf przebudowano (`--overwrite`) po zmianie kodu.
 6. W raporcie jest informacja, że brak zgłoszeń nie dowodzi braku błędu.
-7. Nic nie zapisano w `~` ani w `/danaco/programy`; katalog `workspace/` jest w projekcie lub w
+7. Nic nie zapisano w `~` ani w `/danaco-nexus/danaco-programs`; katalog `workspace/` jest w projekcie lub w
    `$TMPDIR`.
 
 ## 14. Scenariusze zleceń

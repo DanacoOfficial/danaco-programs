@@ -63,12 +63,12 @@ kodu przy każdej zmianie, nie tylko uruchamiania dowolnego polecenia).
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-/danaco/programy/kod/python/srodowiska/wiedza/bin/tqdm
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/dotenv
-/danaco/programy/wideo/manim/srodowisko/bin/watchmedo
-/danaco/programy/kod/python/srodowiska/wiedza/bin/typer
-/danaco/programy/kod/python/srodowiska/wiedza/bin/markdown-it
-/danaco/programy/kod/python/srodowiska/narzedzia/bin/pygmentize
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/tqdm
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/dotenv
+/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/watchmedo
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/typer
+/danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza/bin/markdown-it
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/pygmentize
 ```
 
 Wszystkie sześć to lekkie operacje CPU — `nice`/`ionice`/`timeout` niepotrzebne dla samych narzędzi,

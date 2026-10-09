@@ -1,6 +1,6 @@
 ---
 name: payload-wzorzec
-description: "Wzorzec wdrożenia Payload 3.90 (CMS wbudowany w Next.js 16, PostgreSQL) z szablonu /danaco/programy/aplikacje/payload: kopia z dowiązaniem node_modules, budowa tylko przez webpack (Turbopack odrzuca dowiązanie), kolekcja w kodzie z kontrolą dostępu jako zapytaniem, szkice i wersje, hak tworzący slug, migracje (migrate:create, migrate, status), Local API przez `payload run` (domyślnie pomija kontrolę dostępu!), REST z where/sort/select/stronicowaniem, pułapki portu i nasłuchu next start. Sięgaj, gdy pada: Payload CMS, CMS w Next.js, kolekcja Payload, access control Payload, migracja Payload, panel treści w tym samym repozytorium co frontend."
+description: "Wzorzec wdrożenia Payload 3.90 (CMS wbudowany w Next.js 16, PostgreSQL) z szablonu /danaco-nexus/danaco-programs/aplikacje/payload: kopia z dowiązaniem node_modules, budowa tylko przez webpack (Turbopack odrzuca dowiązanie), kolekcja w kodzie z kontrolą dostępu jako zapytaniem, szkice i wersje, hak tworzący slug, migracje (migrate:create, migrate, status), Local API przez `payload run` (domyślnie pomija kontrolę dostępu!), REST z where/sort/select/stronicowaniem, pułapki portu i nasłuchu next start. Sięgaj, gdy pada: Payload CMS, CMS w Next.js, kolekcja Payload, access control Payload, migracja Payload, panel treści w tym samym repozytorium co frontend."
 license: "Payload — MIT; Next.js — MIT."
 ---
 
@@ -24,15 +24,15 @@ serwera dane pobiera się Local API bez HTTP.
 
 | Element | Stan |
 |---|---|
-| Szablon | `/danaco/programy/aplikacje/payload/program` — oficjalny `with-postgres`: Payload **3.90.0**, Next.js **16.3.3**, kolekcje `users` (auth) i `media`, migracja `20260918_151037_initial` |
-| Zależności | `/danaco/programy/aplikacje/payload/srodowisko/node_modules`; w szablonie dowiązanie względne |
+| Szablon | `/danaco-nexus/danaco-programs/aplikacje/payload/program` — oficjalny `with-postgres`: Payload **3.90.0**, Next.js **16.3.3**, kolekcje `users` (auth) i `media`, migracja `20260918_151037_initial` |
+| Zależności | `/danaco-nexus/danaco-programs/aplikacje/payload/srodowisko/node_modules`; w szablonie dowiązanie względne |
 | Baza | PostgreSQL 18 — własny klaster na porcie z przydzielonego zakresu (skill `postgresql`) |
 | Czasy | migracja 1,5 s; `migrate:create` 1,4 s; `npm run build -- --webpack` **16,5 s**; start 2 s |
 
 ```bash
-cp -r /danaco/programy/aplikacje/payload/program projekt && chmod -R u+w projekt && cd projekt
-rm -f node_modules && ln -s /danaco/programy/aplikacje/payload/srodowisko/node_modules node_modules
-export PATH=/danaco/programy/kod/node/bin:$PATH
+cp -r /danaco-nexus/danaco-programs/aplikacje/payload/program projekt && chmod -R u+w projekt && cd projekt
+rm -f node_modules && ln -s /danaco-nexus/danaco-programs/aplikacje/payload/srodowisko/node_modules node_modules
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH
 # baza próbna
 initdb -D ../pg -U postgres --auth=trust -E UTF8
 pg_ctl -D ../pg -o "-p 17041 -k $PWD/.. -h 127.0.0.1" -l ../pg.log start

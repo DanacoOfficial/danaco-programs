@@ -2,8 +2,8 @@
 
 ## 6. Integracja z innymi programami serwera
 
-- **`bramka`** (`/danaco/programy/bin/bramka`): w trybie `--jakosc` (i `--przed-scaleniem`) dla JS/TS
-  moduł `/danaco/programy/kod/bramka/bramka/jezyk_js.py` (funkcja `_wydmuszki`) woła
+- **`bramka`** (`/danaco-nexus/danaco-programs/bin/bramka`): w trybie `--jakosc` (i `--przed-scaleniem`) dla JS/TS
+  moduł `/danaco-nexus/danaco-programs/kod/bramka/bramka/jezyk_js.py` (funkcja `_wydmuszki`) woła
   `ast-grep scan --inline-rules <reguły> --json=stream <zmienione pliki testów>` z czterema regułami:
   `bez-asercji`, `tautologia`, `pominiecie` (`.skip`, `.todo`, `.only`, `xit`, `xdescribe`)
   i `oczekiwanie-bez-dopasowania`. Zgłasza tylko trafienia w zmienionych liniach; linia z komentarzem

@@ -1,3 +1,3 @@
 #!/bin/sh
 # mozjpeg jpegtran: bezstratna optymalizacja i obrot JPEG.
-exec /danaco/programy/grafika/mozjpeg/program/bin/jpegtran "$@"
+exec /danaco-nexus/danaco-programs/grafika/mozjpeg/program/bin/jpegtran "$@"

@@ -20,7 +20,7 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-HDRI_KAT = "/danaco/programy/zasoby/media/blender/polyhaven-hdri-pelne"
+HDRI_KAT = "/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne"
 
 ap = argparse.ArgumentParser(prog="studio-produkt")
 ap.add_argument("--model", required=True)

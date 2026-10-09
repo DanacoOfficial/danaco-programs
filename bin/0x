@@ -1,4 +1,4 @@
 #!/bin/sh
 # 0x: wykresy plomieniowe Node.js.
-export PATH=/danaco/programy/kod/node/bin:$PATH
-exec /danaco/programy/kod/0x/srodowisko/node_modules/.bin/0x "$@"
+export PATH=/danaco-nexus/danaco-programs/kod/node/bin:$PATH
+exec /danaco-nexus/danaco-programs/kod/0x/srodowisko/node_modules/.bin/0x "$@"

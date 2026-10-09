@@ -1,5 +1,5 @@
 """napraw_czasy.py WE.srt WY.srt - minimalny czas planszy 1 s i przerwa ≥ 80 ms bez nakładania (biblioteka srt).
-Uruchamiaj interpreterem środowiska z biblioteką srt: /danaco/programy/wideo/manim/srodowisko/bin/python."""
+Uruchamiaj interpreterem środowiska z biblioteką srt: /danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/python."""
 import srt, sys, datetime as dt
 s = list(srt.parse(open(sys.argv[1], encoding='utf-8').read()))
 G, MIN = dt.timedelta(milliseconds=80), dt.timedelta(seconds=1)

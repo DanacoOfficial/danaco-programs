@@ -26,7 +26,7 @@ bazą SQLite lub PostgreSQL.
 
 ## 1. Nakładka i wersja
 
-Polecenie `duckdb` to nakładka `/danaco/programy/bin/duckdb`. Ustawia `extension_directory` na
+Polecenie `duckdb` to nakładka `/danaco-nexus/danaco-programs/bin/duckdb`. Ustawia `extension_directory` na
 `$XDG_CACHE_HOME/duckdb/extensions`, bo katalog domowy konta jest zamknięty do zapisu. Wersja:
 DuckDB 1.5.5 (`duckdb -version` wypisuje `v1.5.5`).
 
@@ -94,7 +94,7 @@ jest zainstalowane, oraz dostępu do serwera bazy; zgłoś potrzebę przed insta
 ## 7. Zasady zapisu
 
 - Wyniki i pliki baz zapisuj w katalogu projektu albo w `$TMPDIR`.
-- Nie zapisuj w `~` ani w `/danaco/programy`.
+- Nie zapisuj w `~` ani w `/danaco-nexus/danaco-programs`.
 - Nie używaj wyjścia terminala jako formatu danych; stosuj `COPY` albo `-csv` / `-json`.
 
 ---

@@ -37,14 +37,14 @@ walidację, odwołania `$ref` bez sieci i najtrafniejszy błąd przy `oneOf`.
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `jsonschema` → `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/jsonschema` (skrypt Pythona 3.13) |
+| Polecenie | `jsonschema` → `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/jsonschema` (skrypt Pythona 3.13) |
 | Wersja | `jsonschema --version` → `4.25.1`; obok `referencing` 0.37.0, `jsonschema-specifications` 2025.9.1 |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, wpis `jsonschema` (dział `kod`) |
-| Biblioteka 4.26.0 + `pydantic` 2.13.5 | `python-analiza` → `/danaco/programy/kod/python-analiza/srodowisko/bin/python` |
-| Biblioteka 4.26.0 + pakiety formatów + `fastjsonschema` 2.22.2 | `python-notatniki` → `/danaco/programy/kod/python-notatniki/srodowisko/bin/python` |
-| Biblioteka 4.25.1 | `/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `jsonschema` (dział `kod`) |
+| Biblioteka 4.26.0 + `pydantic` 2.13.5 | `python-analiza` → `/danaco-nexus/danaco-programs/kod/python-analiza/srodowisko/bin/python` |
+| Biblioteka 4.26.0 + pakiety formatów + `fastjsonschema` 2.22.2 | `python-notatniki` → `/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python` |
+| Biblioteka 4.25.1 | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python` |
 | Systemowy `python3` | **nie ma** `jsonschema` (`ModuleNotFoundError`) |
-| Próbki skilla | `/danaco/programy/katalog/skille/jsonschema/proby/`: `schemat.json` (draft-07: `nazwa`, `wiek`), `dobry.json`, `zly.json`, `uszkodzony.json` |
+| Próbki skilla | `/danaco-nexus/danaco-programs/katalog/skille/jsonschema/proby/`: `schemat.json` (draft-07: `nazwa`, `wiek`), `dobry.json`, `zly.json`, `uszkodzony.json` |
 
 Formaty sprawdzane z `FORMAT_CHECKER` (zależą od pakietów w środowisku):
 
@@ -58,11 +58,11 @@ Format spoza listy środowiska przechodzi bez sprawdzenia — nie ma żadnego os
 ## 3. Pliki tymczasowe i pamięć podręczna
 
 - CLI i biblioteka niczego nie zapisują i nie mają pamięci podręcznej. Pliki prób, schematy robocze i dane
-  testowe trzymaj w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), docelowe schematy — w repozytorium projektu.
+  testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), docelowe schematy — w repozytorium projektu.
 - Wyjątek sieciowy: schemat z `$id` w domenie `https://…` i względnym `$ref` sprawia, że CLI pobiera odwołany
   plik z internetu (przepis 8) — bez pamięci podręcznej, przy każdym uruchomieniu.
 - Środowisko testów projektu (`.venv` przez `uv`) powstaje w katalogu projektu; pakiety `uv` bierze
-  z `UV_CACHE_DIR=/danaco/cache/uv`, więc `--offline` działa dla pakietów już pobranych (przepis 17).
+  z `UV_CACHE_DIR=/danaco-nexus/danaco-cache/uv`, więc `--offline` działa dla pakietów już pobranych (przepis 17).
 
 ## 4. Opcje, strumienie i kody wyjścia
 
@@ -302,7 +302,7 @@ Schemat `rejestr.schema.json` (2020-12): obiekt `{dzial, narzedzia}`, każdy wpi
 `wyjscie`) i `additionalProperties: false`.
 
 ```bash
-R=/danaco/programy/katalog/rejestr
+R=/danaco-nexus/danaco-programs/katalog/rejestr
 jsonschema $(for f in $R/*.json; do printf -- '-i %s ' "$f"; done) \
   -F $'{error.json_path}\t{error.message}\n' rejestr.schema.json; echo "exit=$?"           # exit=0, 0,32 s
 jq '.narzedzia[3].status = "działa" | del(.narzedzia[7].proba)' $R/web.json | \
@@ -420,7 +420,7 @@ schematów albo przykładów uruchamiaj `bramka --pelna`: wtedy `NIEUDANY …[za
 - **`yq`**: YAML/TOML → JSON w potoku (przepis 11).
 - **`quicktype`**: szkic schematu z przykładu i typy TS/Python/Go ze schematu (przepisy 14–15).
 - **`python-analiza`** (pydantic) i **`python-notatniki`** (formaty, `fastjsonschema`): walidacja w skryptach
-  i notatnikach; wrappery w `/danaco/programy/bin` uruchamiają Pythona danego środowiska.
+  i notatnikach; wrappery w `/danaco-nexus/danaco-programs/bin` uruchamiają Pythona danego środowiska.
 - **`bramka`**: testy przykładów i schematów jak zwykłe testy pytest projektu (przepis 17); `ruff` sprawdza skrypty.
 - **`schemathesis`**: gdy schematy są częścią OpenAPI, testy właściwościowe API zamiast ręcznej walidacji odpowiedzi.
 - **`semgrep`**: CLI mieszka w jego środowisku tylko jako zależność — aktualizacja semgrep może zmienić wersję

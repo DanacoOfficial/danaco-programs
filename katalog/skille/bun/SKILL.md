@@ -20,9 +20,9 @@ description: "Bun 1.4 (JavaScriptCore, Zig): uruchamianie TypeScriptu bez kompil
 Bun **nie sprawdza typów** — usuwa adnotacje i uruchamia. Kontrola typów zawsze osobno:
 `tsc --noEmit --strict` (0,37 s na module próbnym).
 
-Wersja (02.10.2026): `bun 1.4.2`, `bunx` — ten sam plik (`/danaco/programy/bin/bun` →
-`/danaco/programy/kod/bun/aktualna/bun`). Sieć bezpośrednia. Pamięć pakietów jest wspólna:
-`BUN_INSTALL_CACHE_DIR=/danaco/cache/bun/install/cache` (z profile.d; gdy sesja nie ma zmiennych —
+Wersja (02.10.2026): `bun 1.4.2`, `bunx` — ten sam plik (`/danaco-nexus/danaco-programs/bin/bun` →
+`/danaco-nexus/danaco-programs/kod/bun/aktualna/bun`). Sieć bezpośrednia. Pamięć pakietów jest wspólna:
+`BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/bun/install/cache` (z profile.d; gdy sesja nie ma zmiennych —
 `. /etc/profile.d/51-danaco-cache.sh`), więc nic nie trafia do zamkniętego `~`.
 
 ## 2. Zgodność z Node — co sprawdzić przed przeniesieniem kodu

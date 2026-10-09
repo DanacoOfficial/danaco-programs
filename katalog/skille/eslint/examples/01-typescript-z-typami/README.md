@@ -5,7 +5,7 @@ asynchroniczności i bezpieczeństwa typów. Ustalić, które narzędzie co wykr
 
 **Polecenia (sprawdzone 02.10.2026; ESLint 10.10.0, typescript-eslint 8.71, TypeScript lokalnie).**
 ```bash
-S=/danaco/programy/katalog/skille/eslint/scripts; E=/danaco/programy/katalog/skille/eslint/examples/01-typescript-z-typami
+S=/danaco-nexus/danaco-programs/katalog/skille/eslint/scripts; E=/danaco-nexus/danaco-programs/katalog/skille/eslint/examples/01-typescript-z-typami
 W=$TMPDIR/es1 && mkdir -p $W && cp -a $E/src $E/tsconfig.json $W/
 $S/przygotuj-eslint.sh $W                 # eslint, @eslint/js, globals, typescript-eslint, typescript (1,4 s z pamięci npm)
 cd $W && npx tsc --noEmit -p . ; npx eslint .

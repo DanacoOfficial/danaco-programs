@@ -8,7 +8,7 @@ Sprawdzone 01.10.2026 (vitest 5.0.0, `@vitest/coverage-v8` 5.0.0, pnpm 12.4.2).
 |---|---|---|
 | Szybka próba, testy bez wtyczek, config jako zwykły obiekt | `vitest run` (globalny 5.0.0) | działa bez `npm install`; `import … from 'vitest'` w testach rozwiązuje się |
 | `vitest.config.ts` z `import { defineConfig } from 'vitest/config'` | lokalny | globalny: `ERR_MODULE_NOT_FOUND` |
-| Pokrycie, `happy-dom`/`jsdom`, `@testing-library/*`, `fast-check` | lokalny (`pnpm exec vitest`) | globalny szuka wtyczek obok siebie: `Cannot find package '@vitest/coverage-v8' imported from /danaco/programy/kod/node/lib/node_modules/vitest/…` |
+| Pokrycie, `happy-dom`/`jsdom`, `@testing-library/*`, `fast-check` | lokalny (`pnpm exec vitest`) | globalny szuka wtyczek obok siebie: `Cannot find package '@vitest/coverage-v8' imported from /danaco-nexus/danaco-programs/kod/node/lib/node_modules/vitest/…` |
 | Projekt klienta ma `vitest` w `package.json` | lokalny | wersja projektu wygrywa |
 
 `scripts/przygotuj-projekt.sh KATALOG [--dom]` instaluje lokalnie `vitest@5.0.0` +

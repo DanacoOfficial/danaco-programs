@@ -62,14 +62,14 @@ użyj `initdb`. Jeśli wystarczy nowa baza w działającym klastrze, użyj `crea
 | Element | Wartość |
 |---|---|
 | Polecenie | `initdb` |
-| Ścieżka | `/danaco/programy/bin/initdb` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/initdb` |
 | Wersja | PostgreSQL 18.6 |
 | Pozostałe polecenia | `pg_ctl`, `psql`, `createdb`, `createuser`, `pg_dump`, `pg_basebackup` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `initdb --version` |
 
-`/danaco/programy` jest szafką tylko do odczytu. Klaster projektu zakładaj w katalogu projektu (na przykład
-`/danaco/projekty/sklep/pg/dane`), a klaster próbny w `$TMPDIR` lub w katalogu sesji. Nie zakładaj klastrów na
+`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Klaster projektu zakładaj w katalogu projektu (na przykład
+`/danaco-nexus/danaco-projects/sklep/pg/dane`), a klaster próbny w `$TMPDIR` lub w katalogu sesji. Nie zakładaj klastrów na
 dysku systemowym ani w katalogu domowym.
 
 ## Zasady uruchamiania
@@ -88,7 +88,7 @@ dysku systemowym ani w katalogu domowym.
 ## Wywołanie wzorcowe
 
 ```bash
-initdb -D /danaco/projekty/sklep/pg/dane --locale-provider=icu --icu-locale=pl-PL -E UTF8 -U admin \
+initdb -D /danaco-nexus/danaco-projects/sklep/pg/dane --locale-provider=icu --icu-locale=pl-PL -E UTF8 -U admin \
   --auth-local=peer --auth-host=scram-sha-256
 ```
 

@@ -114,7 +114,7 @@ Moduł `argostranslate.settings` czyta zmienne środowiska przy imporcie, więc 
 |---|---|---|
 | `device` | `ARGOS_DEVICE_TYPE` | `cpu` (ustawia opakowanie) |
 | `chunk_type` | `ARGOS_CHUNK_TYPE` | `MINISBD` (ustawia opakowanie) |
-| `package_data_dir` | `ARGOS_PACKAGES_DIR` | `/danaco/programy/modele/dokumenty/argos-translate` (ustawia opakowanie) |
+| `package_data_dir` | `ARGOS_PACKAGES_DIR` | `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate` (ustawia opakowanie) |
 | `beam_size` | `ARGOS_BEAM_SIZE` | 4 |
 | `batch_size` | `ARGOS_BATCH_SIZE` | 32 |
 | `inter_threads` | `ARGOS_INTER_THREADS` | 1 |

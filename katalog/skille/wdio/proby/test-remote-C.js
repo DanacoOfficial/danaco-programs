@@ -5,7 +5,7 @@
 // podawaj 'wdio:chromedriverOptions': {binary: ...} jak w test-remote-B.js.
 const { remote } = require('webdriverio');
 
-const CHROME = '/danaco/programy/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
+const CHROME = '/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome';
 
 (async () => {
   const browser = await remote({

@@ -55,7 +55,7 @@ $ sops --version
 sops 3.13.3 (latest)
 ```
 
-Oba to pakiety systemowe (`/danaco/programy/bin/age`, `age-keygen`, `/danaco/programy/bin/sops`), praca w pełni
+Oba to pakiety systemowe (`/danaco-nexus/danaco-programs/bin/age`, `age-keygen`, `/danaco-nexus/danaco-programs/bin/sops`), praca w pełni
 bezokienna, tylko CPU, operacje na małych plikach tekstowych są natychmiastowe. Zero modeli, zero
 zależności sieciowych przy pracy z lokalnym kluczem age (w przeciwieństwie do backendów chmurowych
 KMS, których `sops` **nie** potrzebuje, gdy jedynym skonfigurowanym odbiorcą jest klucz age).
@@ -264,7 +264,7 @@ haseł i tokenów** u ich wystawców (stare wartości zostały w historii repozy
 ### Gdzie trzymać klucz prywatny age na tym serwerze
 
 Domyślna ścieżka `~/.config/sops/age/keys.txt` nie istnieje, a `~` jest zamknięty do zapisu. Klucz
-konta: `/danaco/cache/konta/<konto>/…/keys.txt` z prawami 600 (albo `~/.sekrety`, jeśli właściciel
+konta: `/danaco-nexus/danaco-cache/konta/<konto>/…/keys.txt` z prawami 600 (albo `~/.sekrety`, jeśli właściciel
 tak ustalił) i `export SOPS_AGE_KEY_FILE=…` w skrypcie. Klucza prywatnego nie wypisuj na ekran
 (`age-keygen -y plik` wypisuje tylko publiczny) i nie kopiuj do katalogu projektu.
 

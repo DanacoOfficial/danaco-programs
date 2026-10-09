@@ -1,12 +1,12 @@
 ---
 name: go
-description: "Go 1.26.0 na serwerze Danaco (GOROOT /danaco/programy/kod/go/go) z gofmt — kompilacja i uruchamianie (build, run), testy z pokryciem, detektorem wyścigów i benchmarkami, go vet, moduły (mod init/tidy/get, list -m, graph, work), go doc, kompilacja krzyżowa (GOOS/GOARCH: Windows, ARM, macOS), wstrzykiwanie wersji przez -ldflags -X. Wspólna pamięć kompilacji /danaco/cache/go-build (zapisywalna) i modułów /danaco/cache/go-mod (wspólna, zapisywalna dla grupy programy-zapis). Sięgaj po ten skill przy „budowa i testy projektu Go (go build ./..., go test ./...)”, „testy z detektorem wyścigów i pokryciem (go test -race -cover)”, „porządki w zależnościach go.mod (go mod tidy)”, „binarka Go na Windows albo ARM”, „formatowanie kodu Go (gofmt -s -w .)”, „permission denied w go-mod”."
+description: "Go 1.26.0 na serwerze Danaco (GOROOT /danaco-nexus/danaco-programs/kod/go/go) z gofmt — kompilacja i uruchamianie (build, run), testy z pokryciem, detektorem wyścigów i benchmarkami, go vet, moduły (mod init/tidy/get, list -m, graph, work), go doc, kompilacja krzyżowa (GOOS/GOARCH: Windows, ARM, macOS), wstrzykiwanie wersji przez -ldflags -X. Wspólna pamięć kompilacji /danaco-nexus/danaco-cache/go-build (zapisywalna) i modułów /danaco-nexus/danaco-cache/go-mod (wspólna, zapisywalna dla grupy programy-zapis). Sięgaj po ten skill przy „budowa i testy projektu Go (go build ./..., go test ./...)”, „testy z detektorem wyścigów i pokryciem (go test -race -cover)”, „porządki w zależnościach go.mod (go mod tidy)”, „binarka Go na Windows albo ARM”, „formatowanie kodu Go (gofmt -s -w .)”, „permission denied w go-mod”."
 ---
 
 # Go 1.26.0 — kompilator, testy, moduły i gofmt
 
-Dystrybucja Go w `/danaco/programy/kod/go/go` (polecenia `go`, `gofmt` w PATH). Pamięci podręczne są
-wspólne w `/danaco/cache` — kompilacja powtórna trwa ułamek sekundy — ale katalog modułów jest tylko do
+Dystrybucja Go w `/danaco-nexus/danaco-programs/kod/go/go` (polecenia `go`, `gofmt` w PATH). Pamięci podręczne są
+wspólne w `/danaco-nexus/danaco-cache` — kompilacja powtórna trwa ułamek sekundy — ale katalog modułów jest tylko do
 odczytu, co zmienia sposób dodawania nowych zależności (przepis 3).
 
 ## 1. Do czego służy i kiedy go używać
@@ -37,16 +37,16 @@ odczytu, co zmienia sposób dodawania nowych zależności (przepis 3).
 
 | Element | Wartość |
 |---|---|
-| Polecenia | `go`, `gofmt` → `/danaco/programy/kod/go/go/bin/` (katalog w PATH z `sciezki.sh`) |
+| Polecenia | `go`, `gofmt` → `/danaco-nexus/danaco-programs/kod/go/go/bin/` (katalog w PATH z `sciezki.sh`) |
 | Wersja | `go version` → `go version go1.26.0 linux/amd64` |
-| GOROOT | `/danaco/programy/kod/go/go` |
-| GOCACHE | `/danaco/cache/go-build` (`admin:programy-zapis`, setgid, zapisywalny; ok. 892 MB) |
-| GOMODCACHE | `/danaco/cache/go-mod` (`admin:programy-zapis`, setgid + ACL grupy — **zapisywalny** dla kont `admin`, `agent`, `danaco-nexus`; stan 02.10.2026; m.in. `golang.org/x/{text,sys,sync,mod,image}`, `gopkg.in`, `fyne.io`, `github.com/…`) |
-| GOPATH | `/danaco/cache/go` (wspólny, zapisywalny) |
+| GOROOT | `/danaco-nexus/danaco-programs/kod/go/go` |
+| GOCACHE | `/danaco-nexus/danaco-cache/go-build` (`admin:programy-zapis`, setgid, zapisywalny; ok. 892 MB) |
+| GOMODCACHE | `/danaco-nexus/danaco-cache/go-mod` (`admin:programy-zapis`, setgid + ACL grupy — **zapisywalny** dla kont `admin`, `agent`, `danaco-nexus`; stan 02.10.2026; m.in. `golang.org/x/{text,sys,sync,mod,image}`, `gopkg.in`, `fyne.io`, `github.com/…`) |
+| GOPATH | `/danaco-nexus/danaco-cache/go` (wspólny, zapisywalny) |
 | Ustawienia | zmienne z `/etc/profile.d/51-danaco-cache.sh`; `GOENV=~/.config/go/env`, telemetria `local` w `~/.config/go/telemetry` |
 | GOPROXY / GOSUMDB / GOTOOLCHAIN | `https://proxy.golang.org,direct` / `sum.golang.org` / `auto` |
 | CGO | `CGO_ENABLED=1` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`: `go` (wywołanie `go vet ./... && go test -race -cover ./... && go build -o bin/app ./cmd/app`) i `gofmt` (`gofmt -s -l .`) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: `go` (wywołanie `go vet ./... && go test -race -cover ./... && go build -o bin/app ./cmd/app`) i `gofmt` (`gofmt -s -l .`) |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
@@ -55,12 +55,12 @@ odczytu, co zmienia sposób dodawania nowych zależności (przepis 3).
   `. /etc/profile.d/51-danaco-cache.sh`.
 - **Nowe moduły** trafiają do wspólnej pamięci (od 01.10.2026 zapisywalnej dla grupy `programy-zapis`;
   wcześniej była tylko do odczytu i stare instrukcje kazały ustawiać `GOMODCACHE` konta — to już niepotrzebne).
-  Sprawdzone 02.10.2026: `go mod tidy` z nowym `github.com/rs/xid` pobrał moduł do `/danaco/cache/go-mod` w 0,15 s.
+  Sprawdzone 02.10.2026: `go mod tidy` z nowym `github.com/rs/xid` pobrał moduł do `/danaco-nexus/danaco-cache/go-mod` w 0,15 s.
   Pliki modułów Go zapisuje tylko do odczytu (`dr-xr-sr-x`) — nie usuwaj ich ręcznie; moduły już obecne działają
   bez sieci (`GOPROXY=off`, przepis 4).
 - `GOCACHE` wspólny dla kont przyspiesza kompilację (zimna 5,2 s → ciepła 0,16 s); nie czyść go bez potrzeby
   (`go clean -cache` usuwa go wszystkim).
-- Binarki i próby w katalogu projektu (`bin/`) albo w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`); nie w `~`.
+- Binarki i próby w katalogu projektu (`bin/`) albo w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`); nie w `~`.
 
 ## 4. Przegląd opcji i podkomend
 
@@ -114,7 +114,7 @@ go mod tidy          # go: found github.com/rs/xid in github.com/rs/xid v1.6.0 �
 go run .             # 20
 ```
 
-Sprawdzone 02.10.2026: moduł trafił do wspólnej pamięci (`/danaco/cache/go-mod/github.com/rs/xid@v1.6.0`,
+Sprawdzone 02.10.2026: moduł trafił do wspólnej pamięci (`/danaco-nexus/danaco-cache/go-mod/github.com/rs/xid@v1.6.0`,
 grupa `programy-zapis`), więc kolejne konta i projekty mają go bez sieci. Przed dodaniem zależności sprawdź
 licencję i utrzymanie (`go list -m -json`, strona modułu); `go.sum` zawsze do repozytorium.
 
@@ -126,7 +126,7 @@ mkdir tekst && cd tekst && go mod init przyklad.pl/tekst
 GOPROXY=off go get golang.org/x/text@v0.40.0 && GOPROXY=off go build -o t . && ./t     # Zażółć Gęślą Jaźń
 ```
 
-Moduły obecne w `/danaco/cache/go-mod` (sprawdź `ls /danaco/cache/go-mod/golang.org/x`) dodasz bez sieci i bez
+Moduły obecne w `/danaco-nexus/danaco-cache/go-mod` (sprawdź `ls /danaco-nexus/danaco-cache/go-mod/golang.org/x`) dodasz bez sieci i bez
 zapisu. `GOPROXY=off` gwarantuje, że build nie sięgnie do internetu — dobry test „czy projekt zbuduje się offline”.
 
 ### Przepis 5. go vet łapie błąd formatu
@@ -248,7 +248,7 @@ GOCACHE=$TMPDIR/gocache GOPROXY=off go build -o t .      # zimna: 5,20 s (41 MB 
 touch main.go; GOCACHE=$TMPDIR/gocache GOPROXY=off go build -o t .   # ciepła: 0,16 s
 ```
 
-Wspólny `/danaco/cache/go-build` sprawia, że zależności skompilowane przez kogokolwiek na serwerze nie kompilują
+Wspólny `/danaco-nexus/danaco-cache/go-build` sprawia, że zależności skompilowane przez kogokolwiek na serwerze nie kompilują
 się ponownie. Osobny `GOCACHE` ma sens tylko do pomiarów albo izolacji.
 
 ### Przepis 15. Testy bez pamięci wyników i z profilem pokrycia
@@ -287,7 +287,7 @@ for t in "" "-trimpath"; do go build $t -o b1 . && go build $t -o b2 . && cmp -s
 (`v0.0.0-20260929130205-3b24bd1f1a1b`), ustawienia budowania (`CGO_ENABLED=1`, `GOARCH=amd64`, `GOAMD64=v1`)
 oraz dane gita (`vcs.revision`, `vcs.time`, `vcs.modified`) — tak sprawdzisz, z czego zbudowano binarkę klienta.
 Dwa buildy z rzędu były identyczne co do bajtu, ale domyślna binarka zawierała ścieżkę katalogu budowania
-(`/danaco/cache/konta/…`); z `-trimpath` — już nie. Do wydań używaj `-trimpath` (prywatność ścieżek serwera
+(`/danaco-nexus/danaco-cache/konta/…`); z `-trimpath` — już nie. Do wydań używaj `-trimpath` (prywatność ścieżek serwera
 i powtarzalność między maszynami).
 
 ### Przepis 18. Trwałe ustawienia go env — gdzie trafiają
@@ -306,7 +306,7 @@ pierwszeństwo przed wpisem w pliku; `go env -u` usuwa wpis.
 
 ## 6. Integracja z innymi programami serwera
 
-- **`bramka`**: dla Go (`/danaco/programy/kod/bramka/bramka/jezyk_go.py`) wyznacza pakiety zależne od zmienionych
+- **`bramka`**: dla Go (`/danaco-nexus/danaco-programs/kod/bramka/bramka/jezyk_go.py`) wyznacza pakiety zależne od zmienionych
   plików (`go list -deps`), uruchamia `go vet` (gdy `[go] vet = true` w `.bramka.toml`, domyślnie tak) i `go test -json`
   tylko dla nich, z pamięcią wyników; w `--jakosc` liczy pokrycie zmienionych linii (`-coverprofile`, `-coverpkg`)
   i robi testy mutacyjne przez `-overlay`. Nie uruchamia `gofmt`, `golangci-lint` ani `-race` — te kroki dodaj do haka
@@ -337,7 +337,7 @@ pierwszeństwo przed wpisem w pliku; `go env -u` usuwa wpis.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `mkdir /danaco/cache/go-mod/cache/download/…: permission denied` | konto spoza grupy `programy-zapis` albo sesja ze starym `GOMODCACHE` | `id` (grupa), `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco/cache/konta/$USER/go-mod GOFLAGS=-modcacherw` |
+| `mkdir /danaco-nexus/danaco-cache/go-mod/cache/download/…: permission denied` | konto spoza grupy `programy-zapis` albo sesja ze starym `GOMODCACHE` | `id` (grupa), `go env GOMODCACHE`; awaryjnie `GOMODCACHE=/danaco-nexus/danaco-cache/konta/$USER/go-mod GOFLAGS=-modcacherw` |
 | go pisze do `~/go` albo `~/.cache` i dostaje odmowę | sesja bez zmiennych serwera | `. /etc/profile.d/51-danaco-cache.sh` |
 | `toolchain not available` / pobieranie `go1.XX` | `go.mod` wymaga nowszego Go, `GOTOOLCHAIN=auto` | `GOTOOLCHAIN=local`; obniż wymaganie albo poproś o nowszy Go |
 | `fmt.Printf format %d has arg … of wrong type` | błąd formatu | popraw według `go vet` |
@@ -370,5 +370,5 @@ pierwszeństwo przed wpisem w pliku; `go env -u` usuwa wpis.
 
 ## 11. Licencja
 
-Go — licencja BSD 3-Clause (plik `/danaco/programy/kod/go/go/LICENSE`, „Copyright 2009 The Go Authors”); binarki
+Go — licencja BSD 3-Clause (plik `/danaco-nexus/danaco-programs/kod/go/go/LICENSE`, „Copyright 2009 The Go Authors”); binarki
 zbudowane Go zawierają kod biblioteki standardowej na tej licencji.

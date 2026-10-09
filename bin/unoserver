@@ -1,3 +1,3 @@
 #!/bin/sh
 # unoserver: LibreOffice jako usluga konwersji (jedno uruchomienie, wiele szybkich konwersji przez unoconvert). Uruchamiac na czas pracy, potem zatrzymac.
-exec /danaco/programy/dokumenty/unoserver/srodowisko/bin/unoserver --executable /usr/lib/libreoffice/program/soffice "$@"
+exec /danaco-nexus/danaco-programs/dokumenty/unoserver/srodowisko/bin/unoserver --executable /usr/lib/libreoffice/program/soffice "$@"

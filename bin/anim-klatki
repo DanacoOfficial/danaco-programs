@@ -1,3 +1,3 @@
 #!/bin/sh
 # anim-klatki: klatki PNG z animacji Rive (.riv) albo Lottie/dotLottie przez oficjalne runtime'y web (WASM) w Chromium bez okna.
-exec /danaco/programy/kod/node/bin/node /danaco/programy/web/biblioteki-dodatki/program/anim-klatki.mjs "$@"
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/biblioteki-dodatki/program/anim-klatki.mjs "$@"

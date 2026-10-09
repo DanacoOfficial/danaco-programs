@@ -68,19 +68,19 @@ zopflipng --help | head -1
 ```
 
 Polecenia w `PATH`:
-- `mozjpeg-cjpeg` → `/danaco/programy/bin/mozjpeg-cjpeg` (dowiązanie do binarium właściwego pod
-  `/danaco/programy/grafika/mozjpeg/program/bin/cjpeg`, dziedzina `grafika/mozjpeg`).
-- `mozjpeg-jpegtran` → `/danaco/programy/bin/mozjpeg-jpegtran` (to samo drzewo `grafika/mozjpeg`,
+- `mozjpeg-cjpeg` → `/danaco-nexus/danaco-programs/bin/mozjpeg-cjpeg` (dowiązanie do binarium właściwego pod
+  `/danaco-nexus/danaco-programs/grafika/mozjpeg/program/bin/cjpeg`, dziedzina `grafika/mozjpeg`).
+- `mozjpeg-jpegtran` → `/danaco-nexus/danaco-programs/bin/mozjpeg-jpegtran` (to samo drzewo `grafika/mozjpeg`,
   binarium `jpegtran`).
-- `zopflipng` → `/danaco/programy/bin/zopflipng` — pakiet **systemowy** (apt), poza `/danaco/programy`. Wersja **1.0.3**.
-- `zopfli` → `/danaco/programy/bin/zopfli` (ten sam pakiet systemowy co zopflipng, binarium do gzip zamiast PNG).
+- `zopflipng` → `/danaco-nexus/danaco-programs/bin/zopflipng` — pakiet **systemowy** (apt), poza `/danaco-nexus/danaco-programs`. Wersja **1.0.3**.
+- `zopfli` → `/danaco-nexus/danaco-programs/bin/zopfli` (ten sam pakiet systemowy co zopflipng, binarium do gzip zamiast PNG).
 
 Żaden z czterech programów nie potrzebuje modeli, danych zewnętrznych ani sieci — to czyste
 narzędzia obliczeniowe na pliku wejściowym, w pełni zgodne z piaskownicą agenta (patrz sekcja 3).
 Brak trybu z oknem, wyłącznie CPU, jednowątkowe (mozjpeg) albo lekko wielowątkowe wewnętrznie
 (zopfli przy dużych plikach) — `nice`/`ionice`/`timeout` nie są wymagane dla pojedynczych plików do
 kilku MB; dla świadomie długich przebiegów (`--iterations=500` na dużym pliku, wsad wielu plików pod
-`-m`) użyj mimo to `flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3
+`-m`) użyj mimo to `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3
 timeout 900 …`, żeby nie obciążyć współdzielonego serwera.
 
 ## 3. Warunki pracy agenta (piaskownica Nexusa)
@@ -329,7 +329,7 @@ zniknie bezpowrotnie przy pierwszej optymalizacji.
 ## Gdzie mozjpeg stoi wobec innych koderów — pomiar przy równej jakości (sprawdzone 02.10.2026)
 
 Ten sam pomiar co w skillu `kompresja-obrazow` (skrypt
-`/danaco/programy/katalog/skille/kompresja-obrazow/references/rozmiar-przy-rownej-jakosci.py`, 4
+`/danaco-nexus/danaco-programs/katalog/skille/kompresja-obrazow/references/rozmiar-przy-rownej-jakosci.py`, 4
 zdjęcia 1920 px, suma rozmiarów przy najniższej jakości spełniającej próg ssimulacra2):
 
 | Koder (ustawienia) | ssimulacra2 ≥ 75 (strona WWW) | ssimulacra2 ≥ 85 (wysoka jakość) |

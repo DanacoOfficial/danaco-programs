@@ -96,7 +96,7 @@
   "android-sdk": {
    "dziedzina": "kod",
    "katalog": "kod/android",
-   "opis": "Android SDK w /danaco/programy/kod/android/sdk — build-tools 35.0.0/36.0.0 (aapt2, d8, aidl, apksigner, zipalign), platforms/android-36, NDK 28.2.13676358, CMake 3.22.1 (budowa natywna React Native/Expo, NDK), cmdline-tools (avdmanager, apkanalyzer, lint, sdkmanager). To SDK do BUDOWY aplikacji; emu",
+   "opis": "Android SDK w /danaco-nexus/danaco-programs/kod/android/sdk — build-tools 35.0.0/36.0.0 (aapt2, d8, aidl, apksigner, zipalign), platforms/android-36, NDK 28.2.13676358, CMake 3.22.1 (budowa natywna React Native/Expo, NDK), cmdline-tools (avdmanager, apkanalyzer, lint, sdkmanager). To SDK do BUDOWY aplikacji; emu",
    "polecenia": [
     "android-sdk"
    ]
@@ -147,7 +147,7 @@
   "aplikacje-referencyjne": {
    "dziedzina": "web",
    "katalog": "web/bagisto",
-   "opis": "Sześć gotowych aplikacji biznesowych do skopiowania per projekt (`/danaco/programy/aplikacje/<nazwa>/program`): sklep Bagisto, rezerwacje Easy!Appointments, faktury InvoiceShelf, CRM Krayin, projekty OpenProject (`openproject-run`) i zbieranie błędów GlitchTip (`glitchtip-manage`). Uczy doboru aplik",
+   "opis": "Sześć gotowych aplikacji biznesowych do skopiowania per projekt (`/danaco-nexus/danaco-programs/aplikacje/<nazwa>/program`): sklep Bagisto, rezerwacje Easy!Appointments, faktury InvoiceShelf, CRM Krayin, projekty OpenProject (`openproject-run`) i zbieranie błędów GlitchTip (`glitchtip-manage`). Uczy doboru aplik",
    "polecenia": [
     "bagisto",
     "easyappointments",
@@ -276,7 +276,7 @@
   "awatary-portretowe": {
    "dziedzina": "wideo",
    "katalog": "wideo/awatary",
-   "opis": "Awatary z portretu na CPU: mówiąca głowa ze zdjęcia i nagrania głosu (python-awatar-ditto, python-awatar-sadtalker), synchronizacja ust filmu albo zdjęcia z nowym lektorem (python-awatar-wav2lip, tylko niekomercyjnie) oraz mimika i ruch głowy przeniesione z nagrania wzorcowego na zdjęcie (python-awa",
+   "opis": "Awatary z portretu na CPU: mówiąca głowa ze zdjęcia i nagrania głosu (python-awatar-ditto, python-awatar-sadtalker), synchronizacja ust filmu albo zdjęcia z nowym lektorem (python-awatar-wav2lip) oraz mimika i ruch głowy przeniesione z nagrania wzorcowego na zdjęcie (python-awa",
    "polecenia": [
     "python-awatar-ditto",
     "python-awatar-sadtalker",
@@ -589,7 +589,7 @@
   "chromium-zrodla": {
    "dziedzina": "kod",
    "katalog": "kod/chromium",
-   "opis": "Wspólne źródła Chromium 154 i depot_tools serwera (/danaco/programy/kod/chromium) oraz polecenie chromium-drzewo, które zakłada projektowi drzewo budowy przeglądarki z twardych dowiązań. Użyj przy budowie przeglądarki opartej na Chromium (Nexus One), zakładaniu drzewa budowy dla nowego projektu albo",
+   "opis": "Wspólne źródła Chromium 154 i depot_tools serwera (/danaco-nexus/danaco-programs/kod/chromium) oraz polecenie chromium-drzewo, które zakłada projektowi drzewo budowy przeglądarki z twardych dowiązań. Użyj przy budowie przeglądarki opartej na Chromium (Nexus One), zakładaniu drzewa budowy dla nowego projektu albo",
    "polecenia": [
     "chromium-drzewo"
    ]
@@ -620,7 +620,7 @@
   "claude": {
    "dziedzina": "",
    "katalog": "",
-   "opis": "Klient Claude Code w wierszu poleceń na danaco-nexus (jedna instalacja kont admin i agent: /danaco/uzytkownik/claude-code, polecenie bin/claude; tę samą uruchamia aplikacja Claude przez ~/.claude/remote/ccd-cli) — programowe uruchomienie kolejnej instancji Claude ze skryptu w trybie `-p`/`--print` z",
+   "opis": "Klient Claude Code w wierszu poleceń na danaco-nexus (jedna instalacja kont admin i agent: /danaco-nexus/danaco-services/claude-code, polecenie bin/claude; tę samą uruchamia aplikacja Claude przez ~/.claude/remote/ccd-cli) — programowe uruchomienie kolejnej instancji Claude ze skryptu w trybie `-p`/`--print` z",
    "polecenia": [
     "claude"
    ]
@@ -1048,7 +1048,7 @@
   "dodatki-graficzne-systemowe": {
    "dziedzina": "",
    "katalog": "system/dodatki-grafika-p3",
-   "opis": "Cztery programy graficzne instalowane systemowo (poza `/danaco/programy`), każdy do odrębnej, wąskiej funkcji — metadane Exif/IPTC/XMP zdjęć (`exiv2`), sklejanie panoram z serii zdjęć (`hugin_executor` z `pto_gen`/`cpfind`/`autooptimiser`), render animacji wektorowej 2D ze scen Synfig (`synfig`) i e",
+   "opis": "Cztery programy graficzne instalowane systemowo (poza `/danaco-nexus/danaco-programs`), każdy do odrębnej, wąskiej funkcji — metadane Exif/IPTC/XMP zdjęć (`exiv2`), sklejanie panoram z serii zdjęć (`hugin_executor` z `pto_gen`/`cpfind`/`autooptimiser`), render animacji wektorowej 2D ze scen Synfig (`synfig`) i e",
    "polecenia": [
     "exiv2",
     "hugin_executor",
@@ -1144,7 +1144,7 @@
   "easyocr": {
    "dziedzina": "dokumenty",
    "katalog": "dokumenty/python-dokumenty",
-   "opis": "EasyOCR 1.7.2 (PyTorch, CPU) jako biblioteka i opcjonalny silnik OCR w docling (`docling convert --ocr-engine easyocr`), w środowisku python-dokumenty, modele w /danaco/programy/modele/docling/EasyOcr. Polecenie `easyocr` wycofano z rejestru 02.10.2026: w próbie porównawczej był słabszy od rapidocr,",
+   "opis": "EasyOCR 1.7.2 (PyTorch, CPU) jako biblioteka i opcjonalny silnik OCR w docling (`docling convert --ocr-engine easyocr`), w środowisku python-dokumenty, modele w /danaco-nexus/danaco-programs/modele/docling/EasyOcr. Polecenie `easyocr` wycofano z rejestru 02.10.2026: w próbie porównawczej był słabszy od rapidocr,",
    "polecenia": [
     "easyocr"
    ]
@@ -1544,7 +1544,7 @@
   "go": {
    "dziedzina": "kod",
    "katalog": "kod/go/go",
-   "opis": "Go 1.26.0 na serwerze Danaco (GOROOT /danaco/programy/kod/go/go) z gofmt — kompilacja i uruchamianie (build, run), testy z pokryciem, detektorem wyścigów i benchmarkami, go vet, moduły (mod init/tidy/get, list -m, graph, work), go doc, kompilacja krzyżowa (GOOS/GOARCH: Windows, ARM, macOS), wstrzyki",
+   "opis": "Go 1.26.0 na serwerze Danaco (GOROOT /danaco-nexus/danaco-programs/kod/go/go) z gofmt — kompilacja i uruchamianie (build, run), testy z pokryciem, detektorem wyścigów i benchmarkami, go vet, moduły (mod init/tidy/get, list -m, graph, work), go doc, kompilacja krzyżowa (GOOS/GOARCH: Windows, ARM, macOS), wstrzyki",
    "polecenia": [
     "go",
     "gofmt"
@@ -2048,7 +2048,7 @@
   "kosz-fuse": {
    "dziedzina": "danaco",
    "katalog": "danaco/kosz-fuse",
-   "opis": "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco/uslugi/kosz-fuse/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SF",
+   "opis": "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-services/trash-fs/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SF",
    "polecenia": [
     "kosz-fuse-(zrodlo)"
    ]
@@ -2475,7 +2475,7 @@
   "msvc-pakiet-chromium": {
    "dziedzina": "kod",
    "katalog": "kod/msvc",
-   "opis": "MSVC 14.51 (Visual Studio 2026) i Windows SDK 10.0.28000 z Debugging Tools, pobrane od Microsoftu do /danaco/programy/kod/msvc: (1) polecenie msvc-pakiet-chromium składa z nich pakiet narzędzi Windows dla budowy Chromium (lub forka) z Linuksa w układzie depot_tools (hook win_toolchain, chromium.env)",
+   "opis": "MSVC 14.51 (Visual Studio 2026) i Windows SDK 10.0.28000 z Debugging Tools, pobrane od Microsoftu do /danaco-nexus/danaco-programs/kod/msvc: (1) polecenie msvc-pakiet-chromium składa z nich pakiet narzędzi Windows dla budowy Chromium (lub forka) z Linuksa w układzie depot_tools (hook win_toolchain, chromium.env)",
    "polecenia": [
     "msvc-pakiet-chromium"
    ]
@@ -3025,7 +3025,7 @@
   "payload-wzorzec": {
    "dziedzina": "web",
    "katalog": "web/payload",
-   "opis": "Wzorzec wdrożenia Payload 3.90 (CMS wbudowany w Next.js 16, PostgreSQL) z szablonu /danaco/programy/aplikacje/payload: kopia z dowiązaniem node_modules, budowa tylko przez webpack (Turbopack odrzuca dowiązanie), kolekcja w kodzie z kontrolą dostępu jako zapytaniem, szkice i wersje, hak tworzący slug",
+   "opis": "Wzorzec wdrożenia Payload 3.90 (CMS wbudowany w Next.js 16, PostgreSQL) z szablonu /danaco-nexus/danaco-programs/aplikacje/payload: kopia z dowiązaniem node_modules, budowa tylko przez webpack (Turbopack odrzuca dowiązanie), kolekcja w kodzie z kontrolą dostępu jako zapytaniem, szkice i wersje, hak tworzący slug",
    "polecenia": [
     "payload-wzorzec"
    ]
@@ -3922,7 +3922,7 @@
   "rembg": {
    "dziedzina": "obraz",
    "katalog": "obraz/rembg",
-   "opis": "Usuwa tło ze zdjęcia lokalnym modelem segmentacji (rembg, silnik ONNX Runtime na CPU) — bez internetu, bez usług zewnętrznych (Remove.bg itp.), z sześcioma gotowymi modelami już pobranymi na serwer (u2net, isnet-general-use, birefnet i warianty specjalizowane pod ludzi/portrety; bria-rmbg wycofany 0",
+   "opis": "Usuwa tło ze zdjęcia lokalnym modelem segmentacji (rembg, silnik ONNX Runtime na CPU) — bez internetu, bez usług zewnętrznych (Remove.bg itp.), z ośmioma modelami już pobranymi na serwer (bria-rmbg — domyślny nakładki bez -m, birefnet-general, birefnet-portrait, isnet-general-use, u2net, u2netp, sil",
    "polecenia": [
     "pymatting",
     "python (rembg)",
@@ -3966,7 +3966,7 @@
   "rm": {
    "dziedzina": "",
    "katalog": "bin/rm",
-   "opis": "Podstawienie systemowego rm na serwerach Danaco (/danaco/programy/bin/rm): zamiast bezpowrotnego kasowania przenosi plik lub katalog do kosza /danaco/kosz z odwzorowaniem oryginalnej ścieżki i znacznikiem czasu (natychmiast, niezależnie od rozmiaru), z wyjątkami, gdzie kasowanie jest prawdziwe: TMPD",
+   "opis": "Podstawienie systemowego rm na serwerach Danaco (/danaco-nexus/danaco-programs/bin/rm): zamiast bezpowrotnego kasowania przenosi plik lub katalog do kosza /danaco-nexus/danaco-trash z odwzorowaniem oryginalnej ścieżki i znacznikiem czasu (natychmiast, niezależnie od rozmiaru), z wyjątkami, gdzie kasowanie jest prawdziwe: TMPD",
    "polecenia": [
     "rm"
    ]
@@ -4163,7 +4163,7 @@
   "seed-vc": {
    "dziedzina": "dzwiek",
    "katalog": "dzwiek/konwersja-glosu/seed-vc",
-   "opis": "Seed-VC — zero-shot konwersja głosu (voice conversion): zamienia barwę głosu w ISTNIEJĄCYM nagraniu na inny głos z krótkiej próbki referencyjnej, bez potrzeby treningu i bez zmiany treści/tekstu wypowiedzi. Środowisko `/danaco/programy/dzwiek/konwersja-glosu/srodowisko/bin/python`, kod w `/danaco/pr",
+   "opis": "Seed-VC — zero-shot konwersja głosu (voice conversion): zamienia barwę głosu w ISTNIEJĄCYM nagraniu na inny głos z krótkiej próbki referencyjnej, bez potrzeby treningu i bez zmiany treści/tekstu wypowiedzi. Środowisko `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python`, kod w `/danaco/pr",
    "polecenia": [
     "python-glos-konwersja"
    ]
@@ -4458,7 +4458,7 @@
   "strapi-wzorzec": {
    "dziedzina": "web",
    "katalog": "web/strapi",
-   "opis": "Wzorzec wdrożenia Strapi 5.55 (headless CMS w Node.js) z szablonu /danaco/programy/aplikacje/strapi: kopia z naprawą dowiązania node_modules, sekrety .env, model treści w kodzie (schema.json, kontroler, trasy), uprawnienia roli Public nadawane w bootstrap, tokeny API o minimalnych uprawnieniach, RES",
+   "opis": "Wzorzec wdrożenia Strapi 5.55 (headless CMS w Node.js) z szablonu /danaco-nexus/danaco-programs/aplikacje/strapi: kopia z naprawą dowiązania node_modules, sekrety .env, model treści w kodzie (schema.json, kontroler, trasy), uprawnienia roli Public nadawane w bootstrap, tokeny API o minimalnych uprawnieniach, RES",
    "polecenia": [
     "strapi-wzorzec"
    ]
@@ -5090,7 +5090,7 @@
   "wordpress-woocommerce": {
    "dziedzina": "web",
    "katalog": "web/wp-cli",
-   "opis": "Sklep internetowy na WordPress + WooCommerce, zarządzany w pełni z wiersza poleceń przez WP-CLI (`wp`) — instalacja, konfiguracja, produkty, zamówienia, wtyczki. Szablon `/danaco/programy/aplikacje/woocommerce/program/wordpress` to gotowy, pobrany rdzeń WordPressa (polska lokalizacja) z już obecną, ",
+   "opis": "Sklep internetowy na WordPress + WooCommerce, zarządzany w pełni z wiersza poleceń przez WP-CLI (`wp`) — instalacja, konfiguracja, produkty, zamówienia, wtyczki. Szablon `/danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress` to gotowy, pobrany rdzeń WordPressa (polska lokalizacja) z już obecną, ",
    "polecenia": [
     "wp",
     "woocommerce-wzorzec"

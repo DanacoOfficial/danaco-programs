@@ -6,10 +6,10 @@ ponownie, także po usunięciu zasobu (wpis dostaje wtedy "stan": "wycofany"). P
 mają ten sam numer w polu "id" swojego wpisu w katalog/rejestr/<dzial>.json.
 
 Uruchomienie (pod blokadą rejestru):
-  flock /danaco/programy/katalog/.blokada-rejestru python3 /danaco/programy/katalog/indeksy.py nadaj
-  python3 /danaco/programy/katalog/indeksy.py zarezerwuj <typ> <nazwa> [--dzial D] [--zrodlo SKILL]
-  python3 /danaco/programy/katalog/indeksy.py sprawdz
-  python3 /danaco/programy/katalog/indeksy.py pokaz <nazwa|danaco-id-NNNN>
+  flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/katalog/indeksy.py nadaj
+  python3 /danaco-nexus/danaco-programs/katalog/indeksy.py zarezerwuj <typ> <nazwa> [--dzial D] [--zrodlo SKILL]
+  python3 /danaco-nexus/danaco-programs/katalog/indeksy.py sprawdz
+  python3 /danaco-nexus/danaco-programs/katalog/indeksy.py pokaz <nazwa|danaco-id-NNNN>
 
 Kody wyjścia: 0 - zgodne, 1 - niezgodności (wypisane), 2 - błędne wywołanie.
 """

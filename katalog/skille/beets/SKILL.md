@@ -11,7 +11,7 @@ description: "Porządkuje bibliotekę muzyczną (polecenie `beet`, beets 2.14) �
 jednej, spójnie zorganizowanej struktury katalogów (domyślnie `Wykonawca/Album/NumerTytuł.rozszerzenie`),
 zapisuje metadane do wewnętrznej bazy SQLite ORAZ do samych plików (ID3/Vorbis), a potem pozwala
 przeszukiwać, filtrować i masowo edytować kolekcję poleceniami zbliżonymi do zapytań (`beet list
-artist:...`, `beet modify ...`). Środowisko Python: `/danaco/programy/dzwiek/beets/srodowisko`
+artist:...`, `beet modify ...`). Środowisko Python: `/danaco-nexus/danaco-programs/dzwiek/beets/srodowisko`
 (Python 3.12.14), wtyczka domyślna `musicbrainz`.
 
 **Mocne strony:**
@@ -37,9 +37,9 @@ artist:...`, `beet modify ...`). Środowisko Python: `/danaco/programy/dzwiek/be
 
 | Element | Ścieżka |
 |---|---|
-| Polecenie | `beet` → dowiązanie `/danaco/programy/bin/beet` → `/danaco/programy/dzwiek/beets/srodowisko/bin/beet` |
-| Środowisko Python | `/danaco/programy/dzwiek/beets/srodowisko` (Python 3.12.14) |
-| Rejestr | `/danaco/programy/katalog/rejestr/dzwiek.json`, dział `dzwiek` (polecenie `beet`) |
+| Polecenie | `beet` → dowiązanie `/danaco-nexus/danaco-programs/bin/beet` → `/danaco-nexus/danaco-programs/dzwiek/beets/srodowisko/bin/beet` |
+| Środowisko Python | `/danaco-nexus/danaco-programs/dzwiek/beets/srodowisko` (Python 3.12.14) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/dzwiek.json`, dział `dzwiek` (polecenie `beet`) |
 
 `beet version` → `beets version 2.14.1`, `plugins: musicbrainz`. W pakiecie są też m.in. `duplicates`, `missing`, `ftintitle`, `scrub`, `zero`, `fetchart`, `embedart`, `replaygain`, `lastgenre`, `convert` (włączasz w `plugins:`). Praca bez okna, CPU; offline w trybie
 `-A`, sieć tylko do MusicBrainz.
@@ -49,7 +49,7 @@ artist:...`, `beet modify ...`). Środowisko Python: `/danaco/programy/dzwiek/be
 - **Nie polegaj na domyślnym configu `~/.config/beets/config.yaml`** — `~` jest zamknięty (0750 od
   29.09.2026), a różne zadania mieszałyby biblioteki. **Zawsze `-c ŚCIEŻKA`** z configiem w katalogu
   zadania/`$TMPDIR`, wskazującym `directory` (docelowe pliki) i `library` (baza) tam, nie w `~`.
-- **`$TMPDIR` = `/danaco/cache/konta/admin/tmp`** na próby; wynik (uporządkowana biblioteka) do katalogu
+- **`$TMPDIR` = `/danaco-nexus/danaco-cache/konta/admin/tmp`** na próby; wynik (uporządkowana biblioteka) do katalogu
   projektu.
 - **`import: copy: yes`** kopiuje pliki do `directory` (nie przenosi oryginałów) — bezpieczne na
   próbach; `move` przeniósłby oryginały. Import tworzy też kopie zapasowe bazy przy migracjach schematu
@@ -71,14 +71,14 @@ plików; `write` — zapisz tagi z bazy do plików; `stats` — statystyki; `fie
 
 ## 5. Przepisy krok po kroku (przetestowane)
 
-Przed pracą: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+Przed pracą: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 Próby: `$TMPDIR/beets/`. Config testowy `beets.yaml` z `directory`/`library` w `$TMPDIR`.
 
 ### Przepis 1 — config izolowany per zadanie — ZWERYFIKOWANE (struktura)
 ```yaml
 # beets.yaml
-directory: /danaco/cache/konta/admin/tmp/beets/biblioteka
-library:   /danaco/cache/konta/admin/tmp/beets/biblioteka.db
+directory: /danaco-nexus/danaco-cache/konta/admin/tmp/beets/biblioteka
+library:   /danaco-nexus/danaco-cache/konta/admin/tmp/beets/biblioteka.db
 import:
   copy: yes       # kopiuj do directory, nie przenoś oryginałów
   write: yes      # zapisuj tagi też do plików, nie tylko do bazy
@@ -260,7 +260,7 @@ beet -c beets.yaml remove -f id:$ID && rm "$D"        # beets usuwa z bazy, plik
 **Pułapka krytyczna (wydarzyła się w teście):** pusta zmienna w zapytaniu (`remove -f id:` gdy `$ID`
 puste) = zapytanie bez warunku = **wszystkie** utwory. Baza została opróżniona w całości. Zawsze
 sprawdzaj zmienną przed `remove`/`modify`. Nie używaj `remove -d` – kasuje pliki trwale, z pominięciem
-kosza `/danaco/kosz`.
+kosza `/danaco-nexus/danaco-trash`.
 
 **Odtworzenie bazy z plików** (dlatego `write: yes` jest obowiązkowe): po utracie bazy
 ```bash
@@ -305,7 +305,7 @@ Cała wartość beets jako „porządkowacza" bierze się z szablonów ścieżek
 korzeń biblioteki, a klucz `paths` mapuje typy rekordów na wzorce nazw względem tego korzenia.
 Domyślnie `paths` to `default: $albumartist/$album/$track $title`, ale możesz go nadpisać, np.:
 ```yaml
-directory: /danaco/cache/konta/admin/tmp/beets/biblioteka
+directory: /danaco-nexus/danaco-cache/konta/admin/tmp/beets/biblioteka
 paths:
   default: $albumartist/$album/$track $title
   singleton: Single/$artist - $title           # utwory bez albumu
@@ -373,7 +373,7 @@ musisz przepisywać całości — wystarczą klucze, które zmieniasz.
 
 ## 9. Checklista
 
-1. Środowisko: `. /danaco/programy/katalog/sciezki.sh; export TMPDIR=/danaco/cache/konta/admin/tmp`.
+1. Środowisko: `. /danaco-nexus/danaco-programs/katalog/sciezki.sh; export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`.
 2. **Config przez `-c`** z `directory`/`library` w `$TMPDIR`/projekcie, nie w `~`.
 3. Import: `-A`/`autotag: no` offline; bez `-A` tylko z siecią (materiał publiczny).
 4. `copy: yes` chroni oryginały na próbach; `move` gdy oryginały zbędne (miejsce na dysku).

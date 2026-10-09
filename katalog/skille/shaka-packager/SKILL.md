@@ -43,8 +43,8 @@ wywołaniu, oraz szyfrowanie strumienia (DRM komercyjny przez CPIX/klucze zewnę
 ```
 shaka-packager --version   →   packager version v3.9.3-0a8ba4f-release
 ```
-Polecenia `shaka-packager` i `shaka-mpd-generator` w `PATH` (`/danaco/programy/bin/`), katalog
-programu `/danaco/programy/wideo/shaka-packager/program/` (`packager`, `mpd_generator`).
+Polecenia `shaka-packager` i `shaka-mpd-generator` w `PATH` (`/danaco-nexus/danaco-programs/bin/`), katalog
+programu `/danaco-nexus/danaco-programs/wideo/shaka-packager/program/` (`packager`, `mpd_generator`).
 
 **Warunki pracy agenta w piaskownicy** (`srodowisko-pracy-agenta.txt`): praca w pełni lokalna na
 plikach, zero sieci, wyłącznie CPU — i tak nie ma tu nic, co wymagałoby GPU. Pakowanie jest na

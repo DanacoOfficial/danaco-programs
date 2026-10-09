@@ -110,7 +110,7 @@ testów dostępne było 115 GB, więc pojedynczy proces jest bezpieczny, ale nie
 `bielik` równolegle bez sprawdzenia wolnej pamięci. Zalecany sposób uruchomienia ciężkiego procesu:
 
 ```bash
-flock /danaco/cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 bielik "Napisz trzy hasła dla piekarni z Krakowa."
+flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 300 bielik "Napisz trzy hasła dla piekarni z Krakowa."
 ```
 
 Blokada `flock` zapewnia, że ciężki proces jest jeden naraz, a `nice` i `ionice` obniżają jego priorytet

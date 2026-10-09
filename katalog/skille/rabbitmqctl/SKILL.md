@@ -76,8 +76,8 @@ Co obejmuje:
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/rabbitmqctl` |
-| Program | `/danaco/programy/serwery/rabbitmq/program/sbin/rabbitmqctl` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/rabbitmqctl` |
+| Program | `/danaco-nexus/danaco-programs/serwery/rabbitmq/program/sbin/rabbitmqctl` |
 | Wersja | 4.3.6 (Erlang/OTP 27) |
 | Opis w rejestrze | `danaco-id-0329`, dział `devops` |
 

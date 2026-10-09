@@ -1,6 +1,6 @@
 ---
 name: gpg
-description: "GnuPG 2.4.8 (OpenPGP) na serwerze Danaco — szyfrowanie plików hasłem (-c) albo kluczem publicznym odbiorcy, podpisy odłączone i jawne (clearsign), weryfikacja podpisów (gpg --verify, gpgv, --status-fd), generowanie kluczy bez interakcji (ed25519/cv25519), eksport i import kluczy, szyfrowanie katalogów przez tar. Na koncie agenta domyślne ~/.gnupg nie powstanie (dom zamknięty do zapisu) — zawsze GNUPGHOME w /danaco/cache/konta/$USER/gnupg albo w $TMPDIR, w trybie wsadowym --batch --pinentry-mode loopback --passphrase-file. Sięgaj po ten skill przy „zaszyfruj ten plik hasłem przed wysyłką”, „podpisz cyfrowo dokument albo manifest sum kontrolnych”, „zweryfikuj podpis paczki”, „wygeneruj parę kluczy do podpisywania wydań”, „zaszyfruj dane dla konkretnego odbiorcy”, „gpg: Fatal: nie można utworzyć katalogu ~/.gnupg”."
+description: "GnuPG 2.4.8 (OpenPGP) na serwerze Danaco — szyfrowanie plików hasłem (-c) albo kluczem publicznym odbiorcy, podpisy odłączone i jawne (clearsign), weryfikacja podpisów (gpg --verify, gpgv, --status-fd), generowanie kluczy bez interakcji (ed25519/cv25519), eksport i import kluczy, szyfrowanie katalogów przez tar. Na koncie agenta domyślne ~/.gnupg nie powstanie (dom zamknięty do zapisu) — zawsze GNUPGHOME w /danaco-nexus/danaco-cache/konta/$USER/gnupg albo w $TMPDIR, w trybie wsadowym --batch --pinentry-mode loopback --passphrase-file. Sięgaj po ten skill przy „zaszyfruj ten plik hasłem przed wysyłką”, „podpisz cyfrowo dokument albo manifest sum kontrolnych”, „zweryfikuj podpis paczki”, „wygeneruj parę kluczy do podpisywania wydań”, „zaszyfruj dane dla konkretnego odbiorcy”, „gpg: Fatal: nie można utworzyć katalogu ~/.gnupg”."
 license: GnuPG — GNU GPL v3. Standard OpenPGP — otwarta specyfikacja (RFC 4880), bez opłat licencyjnych.
 ---
 
@@ -35,16 +35,16 @@ Danaco to pakiet systemowy; z kont agentów działa po wskazaniu katalogu kluczy
 |---|---|
 | Polecenia | `/usr/bin/gpg`, `gpgv`, `gpgconf`, `gpg-agent` (pakiety systemowe) |
 | Wersja | `gpg --version` → `gpg (GnuPG) 2.4.8`, `libgcrypt 1.12.0` |
-| Rejestr | `/danaco/programy/katalog/rejestr/bezpieczenstwo.json`, wpis `gpg` (`status: nie-dziala` — bo bez `GNUPGHOME` każda operacja kończy się błędem); wywołanie: `export GNUPGHOME=/danaco/cache/konta/$(id -un)/gnupg; mkdir -p -m 700 "$GNUPGHOME"; gpg --batch --pinentry-mode loopback --passphrase-file haslo.txt -c -o umowa.pdf.gpg umowa.pdf` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/bezpieczenstwo.json`, wpis `gpg` (`status: nie-dziala` — bo bez `GNUPGHOME` każda operacja kończy się błędem); wywołanie: `export GNUPGHOME=/danaco-nexus/danaco-cache/konta/$(id -un)/gnupg; mkdir -p -m 700 "$GNUPGHOME"; gpg --batch --pinentry-mode loopback --passphrase-file haslo.txt -c -o umowa.pdf.gpg umowa.pdf` |
 | Katalog kluczy | brak `~/.gnupg`; `GNUPGHOME` nie jest ustawiany przez `/etc/profile.d/51-danaco-cache.sh` ani `pam_env.conf` — ustaw go sam |
 | Gniazdo agenta | przy niestandardowym `GNUPGHOME`: `/run/user/UID/gnupg/d.<skrót>/S.gpg-agent` (`gpgconf --list-dirs agent-socket`) |
 | Komunikaty | po polsku (`LANG=pl_PL.UTF-8`), np. `Poprawny podpis złożony przez …`, `Błędny klucz sesji` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna
 
-- **Bez `GNUPGHOME` nic nie działa**: `gpg: Fatal: nie można utworzyć katalogu „/danaco/uzytkownik/admin/.gnupg”:
-  Brak dostępu`, kod 2 (dom zamknięty do zapisu). Katalog kluczy konta: `/danaco/cache/konta/$USER/gnupg`
-  (prawa 700); na próby — osobny katalog w `$TMPDIR` (`/danaco/cache/konta/$USER/tmp`), usuwany po teście.
+- **Bez `GNUPGHOME` nic nie działa**: `gpg: Fatal: nie można utworzyć katalogu „/danaco-nexus/danaco-user/admin/.gnupg”:
+  Brak dostępu`, kod 2 (dom zamknięty do zapisu). Katalog kluczy konta: `/danaco-nexus/danaco-cache/konta/$USER/gnupg`
+  (prawa 700); na próby — osobny katalog w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), usuwany po teście.
 - W `GNUPGHOME` powstają: `pubring.kbx`, `private-keys-v1.d/` (klucze prywatne), `trustdb.gpg`, `tofu.db`,
   `random_seed` i `openpgp-revocs.d/ODCISK.rev` (certyfikat unieważnienia generowany automatycznie przy
   tworzeniu klucza — zachowaj go poza serwerem).
@@ -86,7 +86,7 @@ z prawami 600.
 
 ```bash
 gpg --batch --list-keys          # gpg: Fatal: nie można utworzyć katalogu „…/.gnupg”: Brak dostępu (kod 2)
-export GNUPGHOME=/danaco/cache/konta/$USER/gnupg
+export GNUPGHOME=/danaco-nexus/danaco-cache/konta/$USER/gnupg
 mkdir -p -m 700 "$GNUPGHOME"
 gpgconf --list-dirs agent-socket  # /run/user/1001/gnupg/d.…/S.gpg-agent
 ```
@@ -313,7 +313,7 @@ same — kod wyjścia tego nie zrobi.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `gpg: Fatal: nie można utworzyć katalogu „…/.gnupg”: Brak dostępu`, kod 2 | brak `GNUPGHOME`, dom tylko do odczytu | `export GNUPGHOME=/danaco/cache/konta/$USER/gnupg` + `mkdir -m 700` |
+| `gpg: Fatal: nie można utworzyć katalogu „…/.gnupg”: Brak dostępu`, kod 2 | brak `GNUPGHOME`, dom tylko do odczytu | `export GNUPGHOME=/danaco-nexus/danaco-cache/konta/$USER/gnupg` + `mkdir -m 700` |
 | Proces czeka na hasło / błąd pinentry bez terminala | brak trybu wsadowego | `--batch --pinentry-mode loopback --passphrase-file PLIK` |
 | `błąd odszyfrowywania: Błędny klucz sesji`, kod 2 | złe hasło | sprawdź plik hasła (końcowa nowa linia jest obcinana) |
 | `Nie ma żadnej pewności, czy ten klucz należy do tej osoby` + `Bezużyteczny klucz publiczny` | klucz odbiorcy niepoświadczony | weryfikacja odcisku, potem `--trust-model always` albo `-f plik.asc` |

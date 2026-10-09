@@ -33,7 +33,7 @@ description: "Paczka pyinstaller (pakuje program Pythona z zależnościami w jed
 
 | Polecenie | Co to jest (sprawdzone 01.10.2026) |
 |---|---|
-| `pyinstaller` | nakładka → `/danaco/programy/kod/python-aplikacje/srodowisko/bin/pyinstaller` (6.22.3) |
+| `pyinstaller` | nakładka → `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyinstaller` (6.22.3) |
 | `python-aplikacje` | Python 3.13.15 tego środowiska: PySide6 6.11.2, PyInstaller; **bez** numpy, requests itp. |
 | `…/srodowisko/bin/pyi-archive_viewer`, `pyi-makespec` | narzędzia pomocnicze (poza `PATH` — pełna ścieżka) |
 
@@ -138,7 +138,7 @@ nie samą flagą.
 
 **Przepis 3 — co naprawdę jest w paczce.**
 ```bash
-/danaco/programy/kod/python-aplikacje/srodowisko/bin/pyi-archive_viewer -r -l dist/main | grep formaty
+/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-archive_viewer -r -l dist/main | grep formaty
 cat build/main/warn-main.txt          # moduły, których analiza nie znalazła
 ```
 `-r` rekurencyjnie wchodzi w archiwum PYZ. Plik `warn-*.txt` ma dużo szumu (moduły innych
@@ -204,7 +204,7 @@ objawia się komunikatem `Could not find the Qt platform plugin`.
 
 **Przepis 9 — plik `.spec` jako źródło prawdy.**
 ```bash
-/danaco/programy/kod/python-aplikacje/srodowisko/bin/pyi-makespec --onedir \
+/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-makespec --onedir \
   --hidden-import formaty.csv --add-data "szablony:szablony" main.py
 pyinstaller --noconfirm main.spec      # powtórna budowa bez zmian: 0,15 s (cache w build/)
 ```

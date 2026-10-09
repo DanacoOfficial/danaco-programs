@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Rejestr programow serwera Danaco (/danaco/programy)",
+  "title": "Rejestr programow serwera Danaco (/danaco-nexus/danaco-programs)",
   "description": "Jeden plik na dzial: rejestr/<dzial>.json. Dzialy wedlug funkcji programu, opisy w dzialy.json. Wpis = jedno polecenie w PATH. Model widzi najpierw tylko `polecenie [dzial]: do_czego`, wiec do_czego musi samo wystarczyc do wyboru; krotki_opis to jedno zdanie (co robi), opis_szczegolowy - do czego, kiedy, wywolanie z przykladem, test dzialania i pulapki; pelna instrukcja - w skille/<skill>/SKILL.md. Nakladki bin/ bedace aliasem albo poleceniem pomocniczym pakietu pozycji glownej - katalog/aliasy.json (pole alias_of, $defs/alias). Walidacja: zbuduj_indeks.py (kod wyjscia 1 przy bledach).",
   "type": "object",
   "required": [
@@ -228,16 +228,16 @@
             "properties": {
               "zapisuje": {
                 "type": "boolean",
-                "description": "czy program przy pracy zapisuje w katalogu instalacji /danaco/programy (lub we wspólnym katalogu programu). Od 2026-10-02 /danaco/programy jest tylko do odczytu (zasada właściciela) — dla działających programów zawsze false; zapis idzie przez przekierowanie albo warstwę zapisu (pole mechanizm)"
+                "description": "czy program przy pracy zapisuje w katalogu instalacji /danaco-nexus/danaco-programs (lub we wspólnym katalogu programu). Od 2026-10-02 /danaco-nexus/danaco-programs jest tylko do odczytu (zasada właściciela) — dla działających programów zawsze false; zapis idzie przez przekierowanie albo warstwę zapisu (pole mechanizm)"
               },
               "sciezki": {
                 "type": "array",
                 "minItems": 1,
                 "items": {
                   "type": "string",
-                  "pattern": "^/danaco/programy/"
+                  "pattern": "^/danaco-nexus/danaco-programs/"
                 },
-                "description": "punkty w /danaco/programy, w których program pisze przy pracy: przy zapisuje=false — punkty warstwy zapisu montowanej na czas uruchomienia (nakładka bin/, bin/.warstwa-zapisu.sh); w piaskownicy Nexusa podpina je Nexus (overlay katalogu, podpięty plik)"
+                "description": "punkty w /danaco-nexus/danaco-programs, w których program pisze przy pracy: przy zapisuje=false — punkty warstwy zapisu montowanej na czas uruchomienia (nakładka bin/, bin/.warstwa-zapisu.sh); w piaskownicy Nexusa podpina je Nexus (overlay katalogu, podpięty plik)"
               },
               "uwaga": {
                 "type": "string",

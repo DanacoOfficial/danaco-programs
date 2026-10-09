@@ -13,7 +13,7 @@ metadata:
 
 # dziel-wyrazy
 
-Skill opisuje polecenie `dziel-wyrazy` (skrypt Node uruchamiany przez `/danaco/programy/bin/dziel-wyrazy`, oparty na Hyphenopoly 6.1), które
+Skill opisuje polecenie `dziel-wyrazy` (skrypt Node uruchamiany przez `/danaco-nexus/danaco-programs/bin/dziel-wyrazy`, oparty na Hyphenopoly 6.1), które
 wstawia w polskim tekście miękkie łączniki umożliwiające dzielenie wyrazów na końcu wiersza.
 
 ## Do czego służy
@@ -62,7 +62,7 @@ trafić do `typst` lub `weasyprint`, tam dzielenie zrobi silnik składu.
 | Element | Wartość |
 |---|---|
 | Polecenie | `dziel-wyrazy` |
-| Ścieżka | `/danaco/programy/bin/dziel-wyrazy` |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/dziel-wyrazy` |
 | Silnik | skrypt Node (`dziel-wyrazy.mjs`) z Hyphenopoly 6.1, wzorzec polski (`pl.wasm`) |
 | Wersja | hyphenopoly 6.1 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |

@@ -12,7 +12,7 @@ PySide6 to oficjalne wiązania Pythona do Qt 6 — biblioteki interfejsów okien
 Linux) z widżetami, QML, grafiką, multimediami i siecią. Na serwerze: **PySide6 6.11.2** (Qt 6.11.2)
 w środowisku **python-aplikacje** (Python 3.13.15), razem z PyInstaller 6.22 i Nuitka (pakowanie).
 Polecenia `pyside6-uic` i `pyside6-rcc` są w PATH; pozostałe narzędzia Qt są w
-`/danaco/programy/kod/python-aplikacje/srodowisko/bin/` (pyside6-lupdate, -lrelease, -qmllint,
+`/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/` (pyside6-lupdate, -lrelease, -qmllint,
 -qmlformat, -project, -deploy, -designer…).
 
 Serwer nie ma ekranu, ale aplikacje Qt uruchamiają się z wtyczką **offscreen**: logika, testy
@@ -38,8 +38,8 @@ Kiedy NIE — i czym:
 
 | Co | Gdzie |
 |---|---|
-| `pyside6-uic`, `pyside6-rcc` (w PATH) | `/danaco/programy/bin/` → `…/python-aplikacje/srodowisko/bin/` |
-| Python ze środowiskiem | `python-aplikacje` (nakładka) albo `/danaco/programy/kod/python-aplikacje/srodowisko/bin/python` |
+| `pyside6-uic`, `pyside6-rcc` (w PATH) | `/danaco-nexus/danaco-programs/bin/` → `…/python-aplikacje/srodowisko/bin/` |
+| Python ze środowiskiem | `python-aplikacje` (nakładka) albo `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/python` |
 | Pozostałe narzędzia Qt | `…/python-aplikacje/srodowisko/bin/pyside6-{lupdate,lrelease,linguist,qmllint,qmlformat,qml,project,deploy,designer,metaobjectdump,genpyi,svgtoqml,balsam,qsb}` |
 | Pakowanie | `pyinstaller` (6.22.3), `nuitka` — skille `pyinstaller`, `nuitka` |
 | `pytest-qt` | brak w środowisku — testy przez `PySide6.QtTest` (przepis 5) |
@@ -50,7 +50,7 @@ Kiedy NIE — i czym:
   do `.gitignore` — jedna konwencja na projekt).
 - Qt zapisuje ustawienia aplikacji (`QSettings`) w `~/.config/<Organizacja>/<Aplikacja>.conf` — na
   serwerze w testach ustaw `QSettings.setPath` albo `XDG_CONFIG_HOME` na katalog tymczasowy.
-- Pamięć podręczna QML (`qmlcache`) trafia do `XDG_CACHE_HOME` (katalog konta w `/danaco/cache`).
+- Pamięć podręczna QML (`qmlcache`) trafia do `XDG_CACHE_HOME` (katalog konta w `/danaco-nexus/danaco-cache`).
 
 ## 4. Przepisy krok po kroku (sprawdzone 01.10.2026)
 
@@ -148,7 +148,7 @@ i testuj bez Qt (szybciej, prościej).
 ### Przepis 6. Tłumaczenia (pyside6-lupdate / lrelease)
 
 ```bash
-B=/danaco/programy/kod/python-aplikacje/srodowisko/bin
+B=/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin
 $B/pyside6-lupdate tekst.py okno.ui -ts app_en.ts      # wyciąga teksty: sprawdzone „Found 4 source text(s)”
 # … uzupełnij <translation> w app_en.ts (Qt Linguist albo ręcznie/skryptem) …
 $B/pyside6-lrelease app_en.ts -qm app_en.qm            # „Generated 4 translation(s) (4 finished …)”, 358 B
@@ -161,7 +161,7 @@ zasobów `.qrc`. Język źródłowy aplikacji dla polskiego klienta: polski w ko
 ### Przepis 7. QML (Qt Quick) — sprawdzanie i zrzut bez ekranu
 
 ```bash
-B=/danaco/programy/kod/python-aplikacje/srodowisko/bin
+B=/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin
 $B/pyside6-qmllint widok.qml && echo ok          # analiza statyczna QML (sprawdzone)
 $B/pyside6-qmlformat -i widok.qml                # formatowanie
 ```
@@ -292,7 +292,7 @@ dalej”). W testach QTest ustaw hak, który zbiera wyjątki do listy, i sprawdz
 
 ### Przepis 15. Narzędzia projektu: pyside6-project, pyside6-deploy, pyside6-genpyi
 
-W `/danaco/programy/kod/python-aplikacje/srodowisko/bin/` są także (wywołuj pełną ścieżką):
+W `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/` są także (wywołuj pełną ścieżką):
 
 - `pyside6-project` — plik projektu `pyproject.toml` z sekcją `[tool.pyside6-project] files = [...]`;
   `pyside6-project build` uruchamia uic/rcc dla wszystkich plików naraz, `lupdate` odświeża tłumaczenia.

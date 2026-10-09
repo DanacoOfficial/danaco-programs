@@ -49,11 +49,11 @@ układ (layout) — pozycje, routing krawędzi, unikanie nakładania się elemen
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-- Polecenie: `d2`, w `/danaco/programy/bin` (PATH).
+- Polecenie: `d2`, w `/danaco-nexus/danaco-programs/bin` (PATH).
 - Wersja: **0.9.0** (`d2 --version`).
 - Brak modeli AI, brak danych domenowych na dysku — to kompilator + silnik layoutu, więc nie ma
   ścieżek do modeli. Jedyne istotne ścieżki to opcjonalne
-  **kroje pisma marki** do spójnej typografii — na serwerze leżą w `/danaco/programy/zasoby/kroje/` (patrz przepis 6).
+  **kroje pisma marki** do spójnej typografii — na serwerze leżą w `/danaco-nexus/danaco-programs/zasoby/kroje/` (patrz przepis 6).
 - Praca w pełni lokalna, bez okna, CPU. **Ikony zdalne (URL) wymagają internetu i w piaskownicy nie
   zadziałają** — próba pobrania `https://icons.terrastruct.com/...` zwróciła `403 Forbidden` przez pośrednika
   sieciowego (test 12); do ikon używaj lokalnych plików SVG (patrz rozdz. 5, pułapki) albo rezygnuj z ikon na
@@ -189,10 +189,10 @@ plikiem `a -> -> b`) D2 zwraca kod **1** i czytelny komunikat z numerem linii i 
 (`connection missing destination` / `connection missing source`) — łatwe do sparsowania przez agenta, by
 zdecydować, czy poprawić diagram automatycznie czy zgłosić błąd.
 
-### Przepis 6 — spójna typografia marki (kroje TTF z `/danaco/programy/zasoby/kroje`)
+### Przepis 6 — spójna typografia marki (kroje TTF z `/danaco-nexus/danaco-programs/zasoby/kroje`)
 
 ```bash
-d2 --font-regular "/danaco/programy/zasoby/kroje/Inter[opsz,wght].ttf" \
+d2 --font-regular "/danaco-nexus/danaco-programs/zasoby/kroje/Inter[opsz,wght].ttf" \
    architektura.d2 architektura_marka.svg
 ```
 
@@ -201,7 +201,7 @@ d2 --font-regular "/danaco/programy/zasoby/kroje/Inter[opsz,wght].ttf" \
 bo nawiasy `[]` są specjalne dla basha). **Ważne**: D2 akceptuje tylko **TTF**, nie OTF (test z
 `Satoshi-Regular.otf` zwrócił błąd `expected .ttf file but ... has extension .otf`) — jeśli krój marki
 (np. Satoshi z Fontshare) jest dostępny tylko jako OTF, użyj innego kroju TTF z biblioteki
-(`/danaco/programy/zasoby/kroje/Inter*.ttf`, `SpaceGrotesk*.ttf`, `Manrope*.ttf` itd. — 298 plików TTF na serwerze)
+(`/danaco-nexus/danaco-programs/zasoby/kroje/Inter*.ttf`, `SpaceGrotesk*.ttf`, `Manrope*.ttf` itd. — 298 plików TTF na serwerze)
 albo zostaw domyślny (Source Sans Pro / Source Code Pro, wbudowane, obsługują też polskie znaki).
 
 ### Przepis 7 — diagram do dokumentu (PDF) i do prezentacji (PPTX)
@@ -338,7 +338,7 @@ względem miejsca, w które diagram trafi.
   klienckich warto mimo to dobrać motyw pod markę (rozdz. „Motywy") i ewentualnie krój (przepis 6).
 - **Ikony zdalne wymagają internetu** — w piaskownicy zadania sieć idzie przez pośrednika, a hosting ikon
   D2 (`icons.terrastruct.com`) zwrócił 403. Rozwiązanie: użyj lokalnych plików SVG z
-  `/danaco/programy/zasoby/web/ikony/` (Iconify, 238 zestawów) przez `icon: file:///danaco/programy/zasoby/web/ikony/...`
+  `/danaco-nexus/danaco-programs/zasoby/web/ikony/` (Iconify, 238 zestawów) przez `icon: file:///danaco/programy/zasoby/web/ikony/...`
   — d2 wspiera lokalne ścieżki plików dla `icon:`, tylko URL-e zdalne wymagają pobrania.
 - **Fonty tylko TTF** — patrz przepis 6. Sprawdź `--font-*` przed renderem produkcyjnym, żeby uniknąć
   błędu w ostatniej chwili.

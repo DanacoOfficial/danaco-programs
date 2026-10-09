@@ -42,20 +42,20 @@ odsłuchu lub kontroli transkrypcją (przepis 3 pokazuje, dlaczego).
 
 ## 2. Uruchamianie na serwerze Nexusa
 
-Brak polecenia w `/danaco/programy/bin` — wołaj Pythona środowiska wprost (ścieżki z rejestru):
+Brak polecenia w `/danaco-nexus/danaco-programs/bin` — wołaj Pythona środowiska wprost (ścieżki z rejestru):
 ```
-/danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python -m moss_tts_delay.llama_cpp \
-  --config /danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml \
+/danaco-nexus/danaco-programs/dzwiek/lektor/moss/srodowisko/bin/python -m moss_tts_delay.llama_cpp \
+  --config /danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml \
   --text "Tekst do przeczytania." --language pl --output wynik.wav [--reference probka.wav]
 ```
 albo krócej gotowym skryptem tego skilla (sprawdzony, przepis 13):
 `sh scripts/moss-mow.sh "Tekst." wynik.wav [probka.wav]` — zmienne `MOSS_JEZYK` (pl), `MOSS_WATKI` (16),
 `MOSS_MAX` (3072), `MOSS_OPCJE` (dodatkowe opcje).
 
-- Kod: `/danaco/programy/dzwiek/lektor/moss/program/src` (pakiet `moss-tts` 0.1.0, moduł
+- Kod: `/danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/src` (pakiet `moss-tts` 0.1.0, moduł
   `moss_tts_delay.llama_cpp`; mostek C `libbackbone_bridge.so` skompilowany na serwerze).
-- Modele: `/danaco/programy/modele/lektor/moss-tts-gguf/` (`MOSS_TTS_Q4_K_M.gguf` 4,8 GB, `embeddings/`
-  1,5 GB, `lm_heads/` 1,5 GB, `tokenizer/`) i `/danaco/programy/modele/lektor/moss-audio-tokenizer-onnx/`
+- Modele: `/danaco-nexus/danaco-programs/modele/lektor/moss-tts-gguf/` (`MOSS_TTS_Q4_K_M.gguf` 4,8 GB, `embeddings/`
+  1,5 GB, `lm_heads/` 1,5 GB, `tokenizer/`) i `/danaco-nexus/danaco-programs/modele/lektor/moss-audio-tokenizer-onnx/`
   (14 GB, `encoder.onnx`, `decoder.onnx`).
 - **Wersja wag**: rejestr i kod mówią „v1.5”, ale karta `moss-tts-gguf/README.md` wymienia 20 języków
   (zestaw MOSS-TTS 1.0; v1.5 ma 31), a funkcja v1.5 „znacznik `[pause Xs]`” działała słabo (przepis 4).
@@ -108,8 +108,8 @@ Tekst może zawierać znaczniki `[pause 1.5s]`, IPA i pinyin (karta modelu) — 
 
 Każde uruchomienie: przez wspólną kolejkę autorów dla ciężkich programów (`nice -n 19 ionice -c3
 timeout 900`) — dla agenta tę kolejkę zapewnia `run_program` automatycznie.
-Skróty: `PY=/danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python`,
-`CFG=/danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml`, `M="-m moss_tts_delay.llama_cpp --config $CFG"`.
+Skróty: `PY=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/srodowisko/bin/python`,
+`CFG=/danaco-nexus/danaco-programs/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml`, `M="-m moss_tts_delay.llama_cpp --config $CFG"`.
 „Czas” = czas procesu (bez czekania na blokadę). Kontrola: `scripts/sprawdz-mowe.py` (transkrypcja).
 
 **1. Podstawowe zdanie po polsku z profilem czasów**
@@ -130,8 +130,8 @@ Wynik: kod 0, 1,92 s, czas ok. 19 s, transkrypcja słowo w słowo. Model rozpozn
 
 **3. Klon głosu z próbki — i pułapka nakładania się treści**
 ```
-echo "Dzień dobry, to jest krótka próbka głosu." | /danaco/programy/dzwiek/lektor/piper/program/piper -q \
-  -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f probka.wav       # 3,17 s, 22 050 Hz
+echo "Dzień dobry, to jest krótka próbka głosu." | /danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/piper -q \
+  -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f probka.wav       # 3,17 s, 22 050 Hz
 $PY $M --text "Dzień dobry, to jest test." --language pl --reference probka.wav --output m3.wav
 $PY $M --text "Zapraszamy na prezentację nowej oferty." --language pl --reference probka.wav --output m3b.wav
 ```
@@ -193,8 +193,8 @@ sekundę mowy (12,5 kroku na sekundę mowy ÷ 5,5 kroku/s) → 1 min mowy ≈ 2,
 
 **10. Dialog dwóch głosów (kwestie osobno + montaż)**
 ```
-echo "Dzień dobry, mówi drugi lektor." | /danaco/programy/dzwiek/lektor/piper/program/piper -q \
-  -m /danaco/programy/modele/piper/pl_PL-darkman-medium.onnx -f probka2.wav
+echo "Dzień dobry, mówi drugi lektor." | /danaco-nexus/danaco-programs/dzwiek/lektor/piper/program/piper -q \
+  -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-darkman-medium.onnx -f probka2.wav
 $PY $M --text "A ja odpowiadam drugim głosem." --language pl --reference probka2.wav --output m10.wav
 ffmpeg -y -i m3b.wav -i m10.wav -filter_complex "[0:a]apad=pad_dur=0.4[a0];[a0][1:a]concat=n=2:v=0:a=1[a]" -map "[a]" dialog.wav
 ```
@@ -221,11 +221,11 @@ Na obciążonym serwerze używaj 8. HOME/TMPDIR puste. Porównanie: `piper` to s
 **13. Skrypt skilla + kontrola transkrypcją**
 ```
 MOSS_WATKI=12 MOSS_MAX=400 sh scripts/moss-mow.sh "Nagranie gotowe do publikacji." wyniki/wynik.wav
-TMPDIR="$PWD/tmp" /danaco/programy/dzwiek/mowa/srodowisko/bin/python scripts/sprawdz-mowe.py wyniki/wynik.wav
+TMPDIR="$PWD/tmp" /danaco-nexus/danaco-programs/dzwiek/mowa/srodowisko/bin/python scripts/sprawdz-mowe.py wyniki/wynik.wav
 ```
 Wynik: 2,24 s mowy w 19,7 s; kontrola wypisała `wynik.wav 2.24 -8.9 0.04 Nagranie gotowe do publikacji.`
 (sekundy, szczyt dBFS, najdłuższa cisza, transkrypcja). `sprawdz-mowe.py` używa lokalnego modelu
-`/danaco/programy/modele/mowa` (faster-whisper, CPU): 14 plików w 9 s.
+`/danaco-nexus/danaco-programs/modele/mowa` (faster-whisper, CPU): 14 plików w 9 s.
 
 **14. Głośność do publikacji (EBU R128)**
 ```

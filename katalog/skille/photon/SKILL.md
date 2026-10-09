@@ -123,7 +123,7 @@ wtedy na zewnątrz, w przeciwieństwie do publicznego Nominatim lub Photona.
 
 | Element | Wartość |
 |---|---|
-| polecenie | `/danaco/programy/bin/photon` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/photon` |
 | uruchamia | `java ${PHOTON_JAVA_OPTS:--Xmx4g} -jar photon-1.3.0.jar` |
 | wersja | 1.3.0 (z nazwy pliku JAR; `photon --version` nie istnieje) |
 | pomoc | `photon -h` |
@@ -133,7 +133,7 @@ wtedy na zewnątrz, w przeciwieństwie do publicznego Nominatim lub Photona.
 
 Polecenie `photon --version` kończy się błędem `Expected a command`: wersję podaje tylko nazwa pliku JAR. Podkomendy
 wypisuje `photon -h`: `import`, `update`, `update-init`, `dump-nominatim-db` i `serve`. Zapis kieruj do katalogu
-projektu; `/danaco/programy` jest tylko do odczytu. Serwer uruchamiaj na wolnym porcie powyżej 20000 i zatrzymuj po
+projektu; `/danaco-nexus/danaco-programs` jest tylko do odczytu. Serwer uruchamiaj na wolnym porcie powyżej 20000 i zatrzymuj po
 pracy.
 
 ## 5. Opcje poleceń

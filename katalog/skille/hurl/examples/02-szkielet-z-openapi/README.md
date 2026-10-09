@@ -4,7 +4,7 @@
 
 **Polecenia (sprawdzone 01.10.2026).**
 ```bash
-H=/danaco/programy/katalog/skille/hurl; E=$H/examples/02-szkielet-z-openapi
+H=/danaco-nexus/danaco-programs/katalog/skille/hurl; E=$H/examples/02-szkielet-z-openapi
 python3 $H/scripts/szkielet-z-openapi.py $E/openapi.yaml --wyjscie $TMPDIR/szkielet.hurl
 python3 $H/examples/01-api-klienci/serwer.py 19011 & P=$!
 printf 'baza=http://127.0.0.1:19011\nlogin=jan@example.pl\n' > $TMPDIR/env2

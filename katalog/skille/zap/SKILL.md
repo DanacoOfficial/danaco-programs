@@ -33,9 +33,9 @@ Kiedy NIE — i czym:
 
 | Element | Wartość (sprawdzone 02.10.2026) |
 |---|---|
-| Polecenie | `zap` (nakładka) → `/danaco/programy/bezpieczenstwo/zap/program/zap.sh`, JDK 21 |
+| Polecenie | `zap` (nakładka) → `/danaco-nexus/danaco-programs/bezpieczenstwo/zap/program/zap.sh`, JDK 21 |
 | Wersja | `ZAP 2.17.0` (z logu startu albo `/JSON/core/view/version/` w trybie demona) |
-| Katalog roboczy | nakładka dodaje `-dir /danaco/cache/konta/<konto>/zap` (u admina zainicjalizowany, 183 MB, 46 dodatków) — nie podawaj nowego `-dir` bez potrzeby: pusty katalog pobiera wszystkie dodatki od nowa |
+| Katalog roboczy | nakładka dodaje `-dir /danaco-nexus/danaco-cache/konta/<konto>/zap` (u admina zainicjalizowany, 183 MB, 46 dodatków) — nie podawaj nowego `-dir` bez potrzeby: pusty katalog pobiera wszystkie dodatki od nowa |
 | Zasoby | plan pasywny na małej stronie: 13,4 s, 690 MB RAM; demon gotowy po ok. 16 s |
 | Sieć celu | tylko adresy lokalne 127.0.0.1 albo środowiska objęte zgodą |
 

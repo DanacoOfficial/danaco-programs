@@ -23,7 +23,7 @@ ap.add_argument("-o", "--wyjscie")
 a = ap.parse_args()
 globy = a.glob or ["*.py", "*.ts", "*.tsx", "*.js", "*.go", "*.rs", "*.java"]
 pliki = subprocess.run(["git", "-C", a.projekt, "ls-files", *globy], capture_output=True, text=True).stdout.split()
-pol = ["/danaco/programy/bin/serena", "start-mcp-server", "--project", os.path.abspath(a.projekt),
+pol = ["/danaco-nexus/danaco-programs/bin/serena", "start-mcp-server", "--project", os.path.abspath(a.projekt),
        "--enable-web-dashboard", "false", "--enable-gui-log-window", "false", "--log-level", "WARNING"]
 t0 = time.time()
 wiersze = [f"# Mapa projektu {os.path.basename(os.path.abspath(a.projekt))} ({len(pliki)} plików)\n"]

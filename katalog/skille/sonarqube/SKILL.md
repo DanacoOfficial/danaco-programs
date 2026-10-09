@@ -68,7 +68,7 @@ export SONAR_USER_HOME="$PWD/.sonar-cache"
 sonar-scanner -Dsonar.host.url=http://127.0.0.1:19100 ...
 ```
 Sama instancja SonarQube (skrypt `sonarqube`) pisze WYŁĄCZNIE do podanego `KATALOG_INSTANCJI` (dane,
-logi, temp — patrz treść skryptu w `/danaco/programy/bin/sonarqube`) — nie dotyka `$HOME` — problem
+logi, temp — patrz treść skryptu w `/danaco-nexus/danaco-programs/bin/sonarqube`) — nie dotyka `$HOME` — problem
 dotyczy tylko `sonar-scanner`. **Oba katalogi (`instancja`, `.sonar-cache`) trzeba usunąć na końcu tego
 samego skryptu** (`rm -rf`) — sama instancja to ponad 1000 plików/ok. 1,1 GB (sprawdzone), znacznie
 więcej niż limit plików wyniku `run_program`; jeśli zostaną na dysku po zakończeniu wywołania, `run_program`
@@ -271,7 +271,7 @@ pomiar 2,93 GB był dla mniejszego obciążenia) — przed startem sprawdź `fre
 ## 8. Licencja
 
 SonarQube **Community Build** — sprawdzone bezpośrednio w pliku `COPYING` instalacji na tym serwerze
-(`/danaco/programy/serwery/sonarqube/program/sonarqube-26.9.0.129388/COPYING`, pierwszy wiersz): „SonarQube
+(`/danaco-nexus/danaco-programs/serwery/sonarqube/program/sonarqube-26.9.0.129388/COPYING`, pierwszy wiersz): „SonarQube
 Community Build is released under the LGPLv3 license, and packaged with SSALv1
 <https://www.sonarsource.com/license/ssal/> analyzers.” — czyli **LGPLv3** dla jądra serwera, ale
 **wtyczki analizatorów językowych** (silniki reguł dla Java, Python, JS/TS itd., w `lib/extensions/`)

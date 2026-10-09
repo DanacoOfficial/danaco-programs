@@ -39,7 +39,7 @@ ffmpeg-quality-metrics --help | head -1   # v3.12.2
 MP4Box -version                            # GPAC version 26.07
 ```
 
-`/danaco/programy/bin/ffmpeg-quality-metrics` (Python, zależność `ffmpeg9` — jawnie odnotowana w
+`/danaco-nexus/danaco-programs/bin/ffmpeg-quality-metrics` (Python, zależność `ffmpeg9` — jawnie odnotowana w
 rejestrze, silnik libvmaf wbudowany w tę konkretną kompilację FFmpeg 9 na serwerze), `/danaco/
 programy/bin/MP4Box` (natywny binary GPAC, **build MINI** — potwierdzone `-version`: „encoders,
 decoders, audio and video output disabled" — MP4Box na tym serwerze **wyłącznie pakuje/przepakowuje
@@ -301,7 +301,7 @@ sprawdza obecność konkretnego brandu (np. `mp42`) przed akceptacją pliku, a d
 
 ## 4a. qt-faststart i gpac – pozostałe narzędzia kontenera
 
-- **`qt-faststart`** (od 02.10.2026 nakładka `/danaco/programy/bin/qt-faststart` na
+- **`qt-faststart`** (od 02.10.2026 nakładka `/danaco-nexus/danaco-programs/bin/qt-faststart` na
   `ffmpeg -c copy -movflags +faststart`, bo ffmpeg 9 nie ma tej binarki) przenosi indeks `moov` na początek pliku MP4/MOV bez
   ponownego kodowania, dzięki czemu film w przeglądarce startuje przed pobraniem całości.
   `qt-faststart film.mp4 film-web.mp4` – próba: kolejność bloków przed `ftyp, free, mdat, moov`, po

@@ -18,7 +18,7 @@ Domyślnie **nadpisuje oryginały**, a z `-d` zapisuje do innego katalogu.
 
 Wszystkie wyniki w tym skillu sprawdzono 29.09.2026 na serwerze Danaco (host `danaco-nexus`)
 w `$TMPDIR/rozb/jpg`. Źródłem testów były zdjęcia z kolekcji serwera
-`/danaco/programy/zasoby/zdjecia/unsplash-lite/1920` (24 997 plików, 14 GB). Kopię trzeba zrobić przed
+`/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920` (24 997 plików, 14 GB). Kopię trzeba zrobić przed
 testami, bo katalog jest tylko do odczytu.
 
 ## Do czego służy i kiedy sięgać
@@ -38,7 +38,7 @@ względem oryginału:
 | Narzędzie | Wynik | Różnica wobec jpegoptim |
 |---|---|---|
 | `jpegoptim -m70` | 315 578 B, SSIM 0,935 | punkt odniesienia; pracuje na gotowych JPEG-ach, pilnuje metadanych |
-| `cjpegli -q 70` (`/danaco/programy/bin/cjpegli`, koder jpegli) | 337 727 B, SSIM 0,949, 0,07 s | lepsza jakość przy podobnym rozmiarze; koduje z pikseli (PNG), nie optymalizuje istniejącego JPEG-a |
+| `cjpegli -q 70` (`/danaco-nexus/danaco-programs/bin/cjpegli`, koder jpegli) | 337 727 B, SSIM 0,949, 0,07 s | lepsza jakość przy podobnym rozmiarze; koduje z pikseli (PNG), nie optymalizuje istniejącego JPEG-a |
 | `cwebp -q 75` | 296 750 B, SSIM 0,943, 0,22 s | inny format (WebP) |
 | `avifenc -q 60 -s 6` | 321 584 B, **SSIM 0,966** | najlepsza jakość na bajt, ale inny format i wolniejsze kodowanie |
 | `jpegtran -optimize` (libjpeg-turbo 2.1.5) | bez `-progressive` zapisuje baseline | 5 zdjęć progresywnych **urosło** z 5 254 351 B do 5 577 796 B; ma bezstratne obroty (przepis 7) |
@@ -57,9 +57,9 @@ Kiedy nie używać:
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `/usr/bin/jpegoptim` (pakiet `jpegoptim` 1.4.7-1build1), **nie w `/danaco/programy/bin`**, ale w standardowym PATH |
+| Polecenie | `/usr/bin/jpegoptim` (pakiet `jpegoptim` 1.4.7-1build1), **nie w `/danaco-nexus/danaco-programs/bin`**, ale w standardowym PATH |
 | Wersja | `jpegoptim --version` → `jpegoptim v1.4.7 x86_64-pc-linux-gnu (Dec 15 2025)`; biblioteka libjpeg-turbo (API `libjpeg version: 8d`) |
-| Rejestr | `/danaco/programy/katalog/rejestr/obraz.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `jpegoptim --max=82 --strip-all --all-progressive -d wynik/ zdjecia/*.jpg` |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/obraz.json`, status „dziala”, zweryfikowano 2026-09-29, wywołanie `jpegoptim --max=82 --strip-all --all-progressive -d wynik/ zdjecia/*.jpg` |
 | Wersja 1.4.7 nie ma | wbudowanej równoległości (`-w`), więc używaj `xargs -P` (przepis 9) |
 
 ## Pliki tymczasowe i bezpieczeństwo danych
@@ -72,7 +72,7 @@ Kiedy nie używać:
   Istniejący plik docelowy bez `-o` daje `(target file already exists) [ERROR]`.
 - **Z `-d` pliki „skipped” nie trafiają do katalogu wyniku.** Przy `-m90` na zdjęciu o jakości 87 katalog
   został pusty. Katalog wyniku bywa więc niekompletny. Sprawdź liczbę plików albo dodaj `-f`.
-- Próby rób w `$TMPDIR=/danaco/cache/konta/$USER/tmp`, a wyniki zapisuj w projekcie, nigdy w `~`.
+- Próby rób w `$TMPDIR=/danaco-nexus/danaco-cache/konta/$USER/tmp`, a wyniki zapisuj w projekcie, nigdy w `~`.
 
 ## Przegląd opcji
 

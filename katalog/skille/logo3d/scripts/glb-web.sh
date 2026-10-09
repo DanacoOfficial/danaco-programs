@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# Logo 3D na stronę (three.js, <model-viewer>): sama bryła logo z materiałem PBR, bez kamer, świateł,
-# cykloramy i paneli logo3d, uproszczona i skompresowana (gltfpack, meshopt) + podgląd f3d.
+# skill: logo3d
+# danaco-id: danaco-id-0021
+# program: logo3d
+# plik: scripts/glb-web.sh
+#
 # Użycie: glb-web.sh LOGO.svg WYJ.glb [UPROSZCZENIE=0.25] [-- argumenty logo3d, np. --material chrom]
-#   UPROSZCZENIE – ułamek trójkątów do zachowania (gltfpack -si); 1 = bez upraszczania.
+# Eksportuje samą bryłę logo z materiałem, bez kamer, świateł, cykloramy i paneli sceny, upraszcza ją
+# i kompresuje (gltfpack, meshopt) na stronę (three.js, model-viewer). UPROSZCZENIE to ułamek
+# zachowanych trójkątów (gltfpack -si), 1 oznacza brak upraszczania. Porównuje wynik podglądem f3d.
 set -uo pipefail
 SVG=${1:?svg}; OUT=${2:?glb}; SI=${3:-0.25}
 if [ $# -ge 3 ]; then shift 3; else shift $#; fi; [ "${1:-}" = "--" ] && shift
 TU=$(dirname "$(readlink -f "$0")")
-T=$(mktemp -d "${TMPDIR:-/danaco/cache/konta/$USER/tmp}/glbweb.XXXX")
-K=/danaco/cache/konta/$(id -un); export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
+T=$(mktemp -d "${TMPDIR:-/danaco-nexus/danaco-cache/konta/$USER/tmp}/glbweb.XXXX")
+K=/danaco-nexus/danaco-cache/konta/$(id -un); export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
 bash "$TU/l3d.sh" --svg "$SVG" --scena przezroczysta --probki 1 --rozdzielczosc 64x36 "$@" \
      --blend "$T/s.blend" -o "$T/x.png" > "$T/log" 2>&1 || { echo "BŁĄD logo3d ($T/log)"; exit 1; }
-nice -n 19 /danaco/programy/3d/blender/program/blender -b "$T/s.blend" -t "${WATKI:-8}" --python-exit-code 1 \
+nice -n 19 /danaco-nexus/danaco-programs/3d/blender/program/blender -b "$T/s.blend" -t "${WATKI:-8}" --python-exit-code 1 \
   --python-expr "
 import bpy
 for o in list(bpy.data.objects):
@@ -39,3 +44,6 @@ if [ -s "$T/a.png" ] && [ -s "$T/b.png" ]; then
   magick "$T/a.png" "$T/b.png" +append "${OUT%.glb}-podglad.png"; echo "podgląd: ${OUT%.glb}-podglad.png (lewo bez uproszczenia, prawo wynik)"
 fi
 rm -r "$T" >/dev/null 2>&1
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `logo3d` · danaco-id-0021 · plik `scripts/glb-web.sh`

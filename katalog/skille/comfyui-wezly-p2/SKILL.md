@@ -195,13 +195,13 @@ dependencies”. Zadanie bez sieci: przed startem zapisz w **swoim** katalogu za
 network_mode = offline
 db_mode = local
 ```
-Nigdy nie zmieniaj `config.ini` w `/danaco/programy/obraz/comfyui/program/user/` i nie instaluj
-węzłów przez Manager — nowy pakiet to zmiana w `/danaco/programy`, decyzja właściciela.
+Nigdy nie zmieniaj `config.ini` w `/danaco-nexus/danaco-programs/obraz/comfyui/program/user/` i nie instaluj
+węzłów przez Manager — nowy pakiet to zmiana w `/danaco-nexus/danaco-programs`, decyzja właściciela.
 
 ## 7. IC-Light — stan i zastępstwo
 
 `LoadAndApplyICLightUnet.model_path` pokazuje tylko pliki z katalogu `unet` (Wan VAE, LTX) — model
-`/danaco/programy/modele/obraz/ic-light/iclight_sd15_fc.safetensors` nie jest w ścieżkach, a IC-Light
+`/danaco-nexus/danaco-programs/modele/obraz/ic-light/iclight_sd15_fc.safetensors` nie jest w ścieżkach, a IC-Light
 FC wymaga bazowego checkpointu **SD 1.5**, którego na serwerze nie ma (jest tylko SDXL). Relighting
 w tym pakiecie jest więc niewykonalny bez decyzji właściciela (dopisanie ścieżki + model SD 1.5).
 Zastępstwo: img2img z opisem światła (`comfyui`, przepis B, denoise 0,35–0,45) albo edycja

@@ -70,8 +70,8 @@ Obsługuje wzorce plików (`-p`) i rekurencję (`-R`).
 
 | Co | Wartość |
 |---|---|
-| Polecenie w `PATH` | `/danaco/programy/bin/watchmedo` |
-| Program | `/danaco/programy/wideo/manim/srodowisko/bin/watchmedo` |
+| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/watchmedo` |
+| Program | `/danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/watchmedo` |
 | Pakiet | watchdog 6.0 |
 | Opis w rejestrze | `danaco-id-0914`, dział `kod` |
 

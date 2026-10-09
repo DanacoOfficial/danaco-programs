@@ -44,7 +44,7 @@ montażu wideo (→ `ffmpeg`).
 
 ### A. Animowane logo na stronę (najczęstsze)
 ```bash
-S=/danaco/programy/katalog/skille/lottie-narzedzia/scripts
+S=/danaco-nexus/danaco-programs/katalog/skille/lottie-narzedzia/scripts
 python-lottie $S/animuj-logo.py logo-krzywe.svg logo.json --styl wejscie --grupy sygnet,logotyp
 bash $S/podglad-lottie.sh logo.json podglad 6 --web
 python3 $S/kontrola-lottie.py logo.json --zaokraglij 2 -o logo.min.json
@@ -112,7 +112,7 @@ API (klatki kluczowe, easing, Trim, anchor): `references/api-python-lottie.md`.
 strona (lottie-web/dotlottie-web z `zasoby/web-biblioteki`), `ffmpeg` (montaż z dźwiękiem),
 `lottie-pakuj` (wiele animacji w jeden `.lottie`), `glaxnimate` (ręczna korekta krzywych,
 animowany SVG), `logo3d` (wersja 3D tego samego logo), `shot-scraper`/`playwright` (zrzut strony
-z animacją). Gotowe animacje do inspiracji i testów: `/danaco/programy/zasoby/motion/lottie/`.
+z animacją). Gotowe animacje do inspiracji i testów: `/danaco-nexus/danaco-programs/zasoby/motion/lottie/`.
 
 ## Nawigacja po pakiecie
 

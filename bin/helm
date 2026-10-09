@@ -1,9 +1,9 @@
 #!/bin/sh
 # Helm 4.3.0: menedzer wykresow (pakietow) Kubernetes (Apache-2.0). Konfiguracja, dane i pamiec w koncie.
-. /danaco/programy/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
 K="$DANACO_KONTO"
 export HELM_CACHE_HOME="${HELM_CACHE_HOME:-$K/helm/cache}"
 export HELM_CONFIG_HOME="${HELM_CONFIG_HOME:-$K/helm/config}"
 export HELM_DATA_HOME="${HELM_DATA_HOME:-$K/helm/data}"
 export KUBECONFIG="${KUBECONFIG:-$K/kube/config}"
-exec /danaco/programy/devops/helm/program/helm "$@"
+exec /danaco-nexus/danaco-programs/devops/helm/program/helm "$@"

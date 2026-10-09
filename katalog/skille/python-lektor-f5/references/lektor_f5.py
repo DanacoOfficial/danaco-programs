@@ -18,7 +18,7 @@ import soundfile as sf
 import torch
 import torchaudio
 
-M = "/danaco/programy/modele/lektor/f5tts-pl-marek"
+M = "/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek"
 REF = f"{M}/samples/sample_lokomotywa.wav"
 REF_TEXT = ("Stoi na stacji lokomotywa, ciężka, ogromna i pot z niej spływa: tłusta oliwa. "
             "Stoi i sapie, dyszy i dmucha, żar z rozgrzanego jej brzucha bucha.")

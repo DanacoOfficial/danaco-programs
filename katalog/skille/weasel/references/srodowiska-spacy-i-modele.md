@@ -12,7 +12,7 @@ temat: "Środowiska weasel, spacy i segments, odrębność od python-nlp-pl, pol
 
 ## Trzy polecenia w osobnym środowisku
 
-- Polecenia `spacy`, `weasel` i `segments` leżą w środowisku `/danaco/programy/dzwiek/glos/srodowisko/bin/`.
+- Polecenia `spacy`, `weasel` i `segments` leżą w środowisku `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/`.
 - Nie widzą modeli z `python-nlp-pl`.
 - Polecenie `spacy` z tego środowiska ma tylko angielski model `en_core_web_sm` (w próbie: `spacy info` pokazał `en_core_web_sm 3.8.0`).
 - Polski model `pl_core_news_lg` uruchamia się przez środowisko skillu `python-nlp-pl`: `python-nlp-pl -m spacy …`.

@@ -5,8 +5,8 @@ pokrycia linii i gałęzi. Sprawdzić, czy testy naprawdę łapią błędy, i do
 
 **Polecenia (sprawdzone 01.10.2026; StrykerJS 10.0.0, vitest 4.1.10 w kopii roboczej).**
 ```bash
-M=/danaco/programy/katalog/skille/testy-mutacyjne-i-pokrycie
-W=$TMPDIR/sm && mkdir -p $W && cp -a /danaco/programy/katalog/skille/vitest/examples/01-modul-faktur/. $W/
+M=/danaco-nexus/danaco-programs/katalog/skille/testy-mutacyjne-i-pokrycie
+W=$TMPDIR/sm && mkdir -p $W && cp -a /danaco-nexus/danaco-programs/katalog/skille/vitest/examples/01-modul-faktur/. $W/
 # etap 0: bez testów brzegowych
 mv $W/src/faktura.brzegi.test.ts $W/odlozone.ts
 $M/scripts/mutacje-js.sh $W

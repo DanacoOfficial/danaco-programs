@@ -47,9 +47,9 @@ Wybierz `pygmentize`, gdy potrzebny jest kolorowany kod w formacie nadającym si
 
 | Rzecz | Wartość |
 |---|---|
-| Polecenie | `pygmentize`, plik `/danaco/programy/bin/pygmentize` |
+| Polecenie | `pygmentize`, plik `/danaco-nexus/danaco-programs/bin/pygmentize` |
 | Wersja | Pygments 2.21.0 |
-| Środowisko | `narzedzia` (`/danaco/programy/kod/python/srodowiska/narzedzia`) |
+| Środowisko | `narzedzia` (`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia`) |
 | Dział | kod |
 | Wywołanie | `pygmentize -l python -f html -O full,style=monokai -o przyklad.html przyklad.py` |
 | Test działania | `echo 'x = 1' \| pygmentize -l python -f html >/dev/null 2>&1` |
@@ -57,7 +57,7 @@ Wybierz `pygmentize`, gdy potrzebny jest kolorowany kod w formacie nadającym si
 | Serwer | tylko danaco-nexus |
 
 Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
-`/danaco/programy` służy tylko do odczytu.
+`/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 ## 4. Szybki start
 
@@ -235,7 +235,7 @@ echo 'x = 1' | pygmentize -g -f html
 ## 11. Biblioteka w Pythonie
 
 Biblioteka Pygments jest w środowisku `narzedzia`. Interpreter:
-`/danaco/programy/kod/python/srodowiska/narzedzia/bin/python`. Polecenie `pygmentize` jest jej interfejsem wiersza
+`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python`. Polecenie `pygmentize` jest jej interfejsem wiersza
 poleceń; w skryptach Pythona można użyć biblioteki bezpośrednio, ale w tej paczce przepisy opierają się wyłącznie na
 poleceniu.
 
@@ -341,7 +341,7 @@ Opcją formatera `-O linenos=inline`.
 1. Nie obiecuj wyjścia PNG ani JPG: nie działa.
 2. Nie zakładaj, że domyślny HTML ma kolory.
 3. Nie używaj `-g` tam, gdzie język jest znany: podaj `-l`.
-4. Nie zapisuj wyników w katalogu domowym ani w `/danaco/programy`.
+4. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 5. Nie wymyślaj opcji polecenia: potwierdzone są te z sekcji 5.
 6. Nie uruchamiaj skryptu Pythona zwykłym `python3`, tylko interpreterem środowiska `narzedzia`.
 7. Nie mieszaj klasy fragmentu z innym prefiksem arkusza.
@@ -395,8 +395,8 @@ Opcją formatera `-O linenos=inline`.
 |---|---|---|
 | kod wejściowy | katalog projektu | polecenie go nie zmienia |
 | wynik | katalog projektu lub `$TMPDIR` | tworzy go `-o` lub przekierowanie |
-| polecenie | `/danaco/programy/bin/pygmentize` | tylko do odczytu |
-| środowisko biblioteki | `/danaco/programy/kod/python/srodowiska/narzedzia` | tylko do odczytu |
+| polecenie | `/danaco-nexus/danaco-programs/bin/pygmentize` | tylko do odczytu |
+| środowisko biblioteki | `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia` | tylko do odczytu |
 
 Polecenie nie tworzy plików konfiguracyjnych ani pamięci podręcznej, więc po pracy nie ma czego sprzątać poza
 własnymi wynikami.

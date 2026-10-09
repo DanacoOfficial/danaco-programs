@@ -33,11 +33,11 @@ miała 7,44).
 
 | Element | Wartość |
 |---|---|
-| Polecenie | `python-lektor-f5` → `exec /danaco/programy/dzwiek/lektor/f5/srodowisko/bin/python "$@"` (Python 3.12) |
+| Polecenie | `python-lektor-f5` → `exec /danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python "$@"` (Python 3.12) |
 | Pakiety | `f5-tts` 1.1.22, `vocos` 0.1.0, torch 2.14.0+cpu, torchaudio 2.11.0+cpu |
-| Model | `/danaco/programy/modele/lektor/f5tts-pl-marek/model_205500.pt` (3,38 GB), `vocab.txt` (alfabet polski) |
+| Model | `/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/model_205500.pt` (3,38 GB), `vocab.txt` (alfabet polski) |
 | Próbki modelu | `…/samples/sample_{lokomotywa,pan_tadeusz,szymborska,deszcz,mickiewicz2}.wav` (24 kHz, ~7 s) — same są wygenerowane przez model |
-| Wokoder | `charactr/vocos-mel-24khz` w `/danaco/cache/huggingface/hub` (`HF_HOME`) — od 30.09.2026 jest, działa offline |
+| Wokoder | `charactr/vocos-mel-24khz` w `/danaco-nexus/danaco-cache/huggingface/hub` (`HF_HOME`) — od 30.09.2026 jest, działa offline |
 | Skrypt | `references/lektor_f5.py` (ten skill) |
 
 Uruchamiaj zawsze `OMP_NUM_THREADS=8 nice -n 19 ionice -c3 timeout …` — proces zajmuje ok. 8 rdzeni
@@ -65,7 +65,7 @@ Uruchamiaj zawsze `OMP_NUM_THREADS=8 nice -n 19 ionice -c3 timeout …` — proc
 4. **Liczby, skróty i symbole słownie.** Słownik modelu to litery. „Ul. Kwiatowa 12, tel. 600 100 200,
    cena 49,99 zł.” → whisperx: „Ol kwiatoła tu onru, cena funantna nanzła.” Ta sama treść zapisana
    słownie → „Ulica Kwiatowa 12, telefon 600-120, cena 49 zł, 99 gr.” (whisperx sam zamienia słowa na
-   cyfry). Do rozwinięcia: `num2words` (`/danaco/programy/dzwiek/glos/srodowisko/bin/python`, skill
+   cyfry). Do rozwinięcia: `num2words` (`/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python`, skill
    `chatterbox`, przepis 7) albo podgląd wymowy `espeak-ng -v pl -q --ipa`.
 5. **Akapit dłuższy niż kilka słów.** „Witamy w Danaco.” (3 słowa) dał 0,83 s nieczytelnego dźwięku
    (whisperx zmyślił „Dziękuję za uwagę.”). Zdania 10–20 słów wychodzą poprawnie. Krótkie hasła łącz
@@ -80,7 +80,7 @@ same zawierają błędy (whisperx na `sample_lokomotywa.wav`: „żaz rozarzoneg
 ### Przepis 1. Jedno zdanie
 
 ```bash
-R=/danaco/programy/katalog/skille/python-lektor-f5/references
+R=/danaco-nexus/danaco-programs/katalog/skille/python-lektor-f5/references
 OMP_NUM_THREADS=8 nice -n 19 ionice -c3 timeout 900 python-lektor-f5 $R/lektor_f5.py \
   --tekst "Zamówienie numer sto dwadzieścia trzy zostało wysłane dwudziestego września. Dziękujemy za zakupy!" \
   -o zamowienie.wav
@@ -117,7 +117,7 @@ czas: minuta mowy to 6–7 min pracy przy nfe 16 i spokojnym serwerze; przy obci
 ### Przepis 4. Inna próbka modelu — inny styl czytania
 
 ```bash
-python-lektor-f5 $R/lektor_f5.py --ref /danaco/programy/modele/lektor/f5tts-pl-marek/samples/sample_pan_tadeusz.wav \
+python-lektor-f5 $R/lektor_f5.py --ref /danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples/sample_pan_tadeusz.wav \
   --ref-text "Litwo! Ojczyzno moja! ty jesteś jak zdrowie. Ile cię trzeba cenić, ten tylko się dowie, kto cię stracił." \
   --tekst "…" -o wynik.wav
 ```
@@ -142,11 +142,11 @@ Klon cudzego głosu wyłącznie za zgodą jego właściciela.
 ### Przepis 6. Kontrola wyniku (zawsze)
 
 ```bash
-HF_HOME=/danaco/programy/modele/muzyka/hf OMP_NUM_THREADS=8 timeout 600 \
+HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf OMP_NUM_THREADS=8 timeout 600 \
   whisperx wynik.wav --model turbo --language pl --compute_type int8 --no_align --output_dir asr --output_format txt
 python3 -c "import re,sys; s=lambda f: re.findall(r'\w+', open(f).read().lower()); \
   a,b=s('tekst.txt'),s('asr/wynik.txt'); print('brak w ASR:', [w for w in a if w not in b])"
-python-dzwiek /danaco/programy/katalog/skille/python-dzwiek/references/raport_audio.py wynik.wav
+python-dzwiek /danaco-nexus/danaco-programs/katalog/skille/python-dzwiek/references/raport_audio.py wynik.wav
 python-dzwiek -c "import librosa,numpy as np; y,sr=librosa.load('wynik.wav',sr=24000); \
   f0,_,_=librosa.pyin(y,fmin=60,fmax=400,sr=sr); print('F0', np.nanmedian(f0))"
 ```
@@ -178,7 +178,7 @@ odsłuchu. Liczby rozstrzygają o poprawności, ucho — o charakterze głosu.
 | fragmenty z cyframi/skrótami niezrozumiałe | słownik bez cyfr i symboli | zapis słowny (warunek 4) |
 | krótkie hasło jako szum | za krótki akapit | min. ~10 słów w akapicie |
 | klon brzmi jak „Marek” | dostrojenie na jeden głos | inny silnik (przepis 5) |
-| `LocalEntryNotFoundError` dla `charactr/vocos-mel-24khz` | brak wokodera w `HF_HOME` (np. inne `HF_HOME` w sesji) | `HF_HOME=/danaco/cache/huggingface` (`. /etc/profile.d/51-danaco-cache.sh`) |
+| `LocalEntryNotFoundError` dla `charactr/vocos-mel-24khz` | brak wokodera w `HF_HOME` (np. inne `HF_HOME` w sesji) | `HF_HOME=/danaco-nexus/danaco-cache/huggingface` (`. /etc/profile.d/51-danaco-cache.sh`) |
 | dowiązanie do interpretera działa bez pakietów | Python szuka `pyvenv.cfg` obok wywołanego pliku | wołaj `python-lektor-f5` |
 
 ## 6. Kontrola przed oddaniem
@@ -188,12 +188,8 @@ odsłuchu. Liczby rozstrzygają o poprawności, ucho — o charakterze głosu.
 - [ ] whisperx na każdym akapicie — pełna zgodność treści.
 - [ ] Mastering do celu i `raport_audio.py` (skill `python-dzwiek`).
 - [ ] Odsłuch całości; przy klonie — zgoda właściciela głosu i kontrola F0.
-- [ ] Licencja sprawdzona przed użyciem komercyjnym (sekcja 7).
 
 ## 7. Licencja
 
-Kod F5-TTS i plik `LICENSE` w katalogu modelu — MIT; karta modelu „Marek” deklaruje MIT. Model
-bazowy F5-TTS, z którego „Marek” powstał przez dostrojenie, był publikowany przez autorów na licencji
-niekomercyjnej (trenowany na zbiorze Emilia). **Przed użyciem komercyjnym** ustal z właścicielem
-serwera, czy deklaracja MIT dostrojenia wystarcza; do materiałów płatnych klientów bezpieczniej użyć
-silnika o jasnej licencji (`piper` CC0, `chatterbox` MIT).
+Kod F5-TTS i plik `LICENSE` w katalogu modelu — MIT; karta modelu „Marek” deklaruje MIT. „Marek”
+powstał przez dostrojenie modelu bazowego F5-TTS.

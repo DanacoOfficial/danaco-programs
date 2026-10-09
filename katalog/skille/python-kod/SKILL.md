@@ -63,7 +63,7 @@ py-spy --version        # py-spy 0.4.2
 python-kod -c "import debugpy, hypothesis; print(debugpy.__version__, hypothesis.__version__)"
 # 1.8.22 6.168.3
 ```
-`/danaco/programy/bin/py-spy`, `/danaco/programy/bin/python-kod` (interpreter Pythona 3.13.15 tego
+`/danaco-nexus/danaco-programs/bin/py-spy`, `/danaco-nexus/danaco-programs/bin/python-kod` (interpreter Pythona 3.13.15 tego
 środowiska) — w PATH.
 
 **Warunki piaskownicy agenta — kluczowe ograniczenie potwierdzone testem:** `py-spy --pid PID` na

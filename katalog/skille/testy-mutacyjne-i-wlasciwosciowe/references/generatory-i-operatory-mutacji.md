@@ -116,7 +116,7 @@ describe('wlasciwosci kalkulatora', () => {
 ```
 W realnym projekcie z prawidłowo skonfigurowanym `package.json`/`node_modules`, import `from
 'fast-check'` (bez pełnej ścieżki) działa normalnie — pełna ścieżka bezpośrednia do pliku w
-`/danaco/programy/kod/node/lib/node_modules/` (przepis 4.1 głównego pliku) była konieczna wyłącznie
+`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/` (przepis 4.1 głównego pliku) była konieczna wyłącznie
 dlatego, że projekt testowy w tej sesji nie miał własnego, lokalnego `node_modules` z zainstalowanym
 `fast-check` — w projekcie klienta z właściwym `package.json`/instalacją zależności, zwykły import
 bez pełnej ścieżki jest właściwym, przenośnym sposobem.

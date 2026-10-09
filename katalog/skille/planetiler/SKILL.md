@@ -54,8 +54,8 @@ Czego `planetiler` nie robi:
 | Element | Wartość |
 |---|---|
 | polecenie | `planetiler` |
-| ścieżka | `/danaco/programy/bin/planetiler` |
-| jar | `/danaco/programy/kod/planetiler/program/planetiler.jar` |
+| ścieżka | `/danaco-nexus/danaco-programs/bin/planetiler` |
+| jar | `/danaco-nexus/danaco-programs/kod/planetiler/program/planetiler.jar` |
 | wersja | 0.10.2 |
 | Java | JDK 21 serwera (`$DANACO_JAVA_HOME`) |
 | pamięć | `PLANETILER_JAVA_OPTS`, domyślnie `-Xmx4g` |

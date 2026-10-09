@@ -34,11 +34,11 @@ gotowy plik MIDI bez pisania sekwencera.
 
 | Element | Ścieżka / wartość |
 |---|---|
-| Polecenie | `zynaddsubfx` (`/danaco/programy/bin/zynaddsubfx` → `/usr/bin/zynaddsubfx`, pakiet systemu 3.0.6-7.1) |
+| Polecenie | `zynaddsubfx` (`/danaco-nexus/danaco-programs/bin/zynaddsubfx` → `/usr/bin/zynaddsubfx`, pakiet systemu 3.0.6-7.1) |
 | Banki brzmień | `/usr/share/zynaddsubfx/banks/` – 32 katalogi, pliki `.xiz` (instrumenty) |
 | Wybrane banki | `Pads`, `Bass`, `Brass`, `Organ`, `Drums`, `Strings`, `Choir and Voice`, `SynthPiano`, `Rhodes`, `Plucked`, `Reed and Wind`, `Guitar`, `Arpeggios`, `Noises`, `Synth` |
 | Konfiguracja | zyn nie zapisuje pliku konfiguracji przy pracy `-U` z `-O null` (sprawdzone – w domu konta nic nie powstaje) |
-| Wyniki | katalog projektu albo `$TMPDIR` (`/danaco/cache/konta/<konto>/tmp`) – nigdy `~` |
+| Wyniki | katalog projektu albo `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) – nigdy `~` |
 
 Lista brzmień banku: `ls "/usr/share/zynaddsubfx/banks/Pads/"` (nazwy z odstępami – zawsze w cudzysłowie,
 np. `0001-Sine Pad.xiz`, `0003-Bass 3 _analog_.xiz`).
@@ -110,7 +110,7 @@ python3 - <<'PY'
 import time; from osc import Zyn
 z = Zyn(47312)
 z("/load_xiz", 0, "/usr/share/zynaddsubfx/banks/Pads/0001-Sine Pad.xiz"); time.sleep(1)
-z("/HDDRecorder/preparefile", "/danaco/cache/konta/admin/tmp/zyn/akord.wav")   # ścieżka bezwzględna
+z("/HDDRecorder/preparefile", "/danaco-nexus/danaco-cache/konta/admin/tmp/zyn/akord.wav")   # ścieżka bezwzględna
 z("/HDDRecorder/start")
 for n in (60, 64, 67): z("/noteOn", 0, n, 100)      # kanał, nuta MIDI, głośność 1–127
 time.sleep(2)
@@ -164,7 +164,7 @@ z("/load_xiz", 0, "/usr/share/zynaddsubfx/banks/Bass/0001-Bass 1.xiz")
 z("/load_xiz", 1, "/usr/share/zynaddsubfx/banks/Pads/0001-Sine Pad.xiz"); time.sleep(1)
 z("/part1/Penabled", True)                                     # włącz część 1 (typ T, bez danych)
 z("/part1/Prcvchn", 1)                                         # część 1 słucha kanału 1
-z("/save_xmz", "/danaco/cache/konta/admin/tmp/zyn/zestaw.xmz"); time.sleep(1)
+z("/save_xmz", "/danaco-nexus/danaco-cache/konta/admin/tmp/zyn/zestaw.xmz"); time.sleep(1)
 ```
 
 Plik `.xmz` to XML spakowany gzipem (`zcat zestaw.xmz | less`; próba: 3 214 B → 23 323 B XML).
