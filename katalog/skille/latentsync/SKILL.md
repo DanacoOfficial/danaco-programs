@@ -50,13 +50,13 @@ bezpośrednim importem:
 | Pakiet | Wersja | Rola |
 |---|---|---|
 | Python | **3.10.21** | interpreter środowiska |
-| `torch` | **2.5.1+cu121** | rdzeń — mimo sufiksu CUDA (`+cu121`) LatentSync liczy na CPU |
+| `torch` | **2.5.1+cpu** | rdzeń — wersja CPU (biblioteki CUDA usunięte 09.10.2026, serwer nie ma GPU) |
 | `diffusers` | **0.32.2** | pętla dyfuzji (odszumianie UNet) |
 
 Test (zweryfikowany): `python-awatar-latentsync -c 'import torch, diffusers'` przechodzi, a punkt
 kontrolny `latentsync_unet.pt` (~5 GB) istnieje — to sonda z rejestru potwierdzająca gotowość.
-**Uwaga:** torch jest zbudowany pod CUDA (`+cu121`), ale serwer liczy na CPU — to działa (ścieżka CPU),
-tylko wolno; nie oczekuj przyspieszenia GPU. Model AI, CPU-only: zawsze `nice -n 19 ionice -c3 timeout`
+**Uwaga:** torch to wersja CPU (`+cpu`, torchvision 0.20.1+cpu); serwer nie ma GPU,
+więc liczy wolno; nie oczekuj przyspieszenia GPU. Model AI, CPU-only: zawsze `nice -n 19 ionice -c3 timeout`
 z DUŻYM zapasem (sekcja 7).
 
 ## 4. Przegląd wywołania (skrypt inferencji)
@@ -80,7 +80,7 @@ export TMPDIR=/danaco-nexus/danaco-cache/konta/admin/tmp`. Praca w PUSTYM katalo
 python-awatar-latentsync -c 'import torch, diffusers; print(torch.__version__, diffusers.__version__)'
 test -s /danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/checkpoints/latentsync_unet.pt && echo "checkpoint OK"
 ```
-Zweryfikowano: `2.5.1+cu121 0.32.2` i checkpoint ~5 GB obecny. To pierwszy krok — potwierdza, że
+Zweryfikowano: `2.5.1+cpu 0.32.2` (09.10.2026, po przejściu na torch CPU wczytanie UNet 1267 M parametrów OK) i checkpoint ~5 GB obecny. To pierwszy krok — potwierdza, że
 środowisko i model są gotowe, zanim uruchomisz kosztowną inferencję. Jeśli import pada, problem jest w
 środowisku, nie w danych wejściowych.
 
@@ -204,7 +204,7 @@ Dwa regulatory kosztu: `--inference_steps` (mniej = szybciej, mniejsza jakość)
 typowego zadania zacznij od `--inference_steps 5 --enable_deepcache`, obejrzyj wynik na zbliżeniu, i
 tylko jeśli jakość ust nie wystarcza, podnieś kroki albo wyłącz deepcache — ZANIM to zrobisz, policz
 czas (kroki × sekundy filmu × ~0,95 min; z `--guidance_scale` > 1 razy 2), bo łatwo nieświadomie zlecić godziny liczenia. Skoro to CPU, GPU nie
-przyspieszy (torch jest co prawda `+cu121`, ale bez dostępnego GPU liczy ścieżką CPU) — jedyna droga do
+przyspieszy (torch jest w wersji CPU, a serwer nie ma GPU) — jedyna droga do
 krótszego czasu to krótszy materiał, mniej kroków i deepcache, nie „mocniejszy sprzęt".
 
 ## 5c. Kompletny potok produkcji (od tekstu do zsynchronizowanego ujęcia)
@@ -271,7 +271,7 @@ niezależnie od tego, skąd dźwięk pochodzi.
 
 - **~6–7 min NA SEKUNDĘ filmu** przy 5 krokach na CPU (rejestr). Czas ≈ klatki × kroki. Tylko ujęcia
   1–3 s są realne; dłuższe → `musetalk`.
-- **CPU-only** — torch `+cu121`, ale bez GPU liczy CPU; nie oczekuj przyspieszenia sprzętowego. Zawsze
+- **CPU-only** — torch `+cpu`, serwer bez GPU; nie oczekuj przyspieszenia sprzętowego. Zawsze
   `nice -n 19 ionice -c3` i `timeout` z zapasem; puszczaj w tle (`nohup &`).
 - **Regulatory:** `--inference_steps` (liniowo na czas), `--enable_deepcache` (skraca kosztem jakości).
 - **Wejście:** przytnij film PRZED inferencją (`ffmpeg -t`); każda dodatkowa sekunda to ~6–7 min pracy.
@@ -286,7 +286,7 @@ niezależnie od tego, skąd dźwięk pochodzi.
 | „nie znajduje configs/checkpoints" | katalog roboczy bez dowiązań do programu | `cp -rs /danaco-nexus/danaco-programs/wideo/awatary/latentsync/program/. .` |
 | inferencja trwa godziny | za długi film albo za dużo kroków | przytnij film (`ffmpeg -t`), `--inference_steps 5`, `--enable_deepcache` |
 | import torch/diffusers pada | uruchomiono bazowy Python (dowiązanie) zamiast uruchamiacza | wołaj `python-awatar-latentsync` (uruchamiacz środowiska) |
-| brak przyspieszenia mimo `+cu121` | brak dostępnego GPU, liczy CPU | to normalne; skróć materiał/kroki, nie licz na GPU |
+| brak przyspieszenia sprzętowego | serwer bez GPU, torch w wersji CPU | to normalne; skróć materiał/kroki, nie licz na GPU |
 | usta rozmyte/niedokładne | za mało kroków | zwiększ `--inference_steps` (kosztem czasu); wyłącz deepcache |
 | wynik bez dźwięku/zła długość | złe wejście (audio/wideo) | sprawdź `ffprobe` wejść; audio jako WAV (`sox`), film przycięty |
 | zajęty dysk po serii | pliki tymczasowe/wyniki w `$TMPDIR` | sprzątaj katalog roboczy po zadaniu |
