@@ -1,0 +1,29 @@
+# skill: acestep-ace-synth
+# danaco-id: danaco-id-0477
+# program: acestep-ace-synth
+# plik: assets/karta-brzmienia.yaml
+# Karta brzmienia: wypełnij przed pierwszym generowaniem (references/koncepcja-brzmienia.md).
+# Karta brzmienia: wypełnij przed generowaniem, dopisz ziarno i parametry po wyborze.
+zlecenie: ""            # film, marka, miejsce użycia (sieć, film, pod lektora)
+rdzen: ""               # jedno zdanie: komu, po co, w jakim momencie gra ta muzyka
+zloza:                  # 5-8 skojarzeń marki lub filmu i ich przełożenie na brzmienie
+  - skojarzenie: ""
+    brzmienie: ""
+kierunki:               # trzy kierunki o różnych ideach, po jednym zdaniu
+  - nazwa: ""
+    idea: ""
+    caption: ""
+struktura_s:            # dramaturgia w sekundach, np. 0-5 pad, 5-20 narastanie, 20-24 uderzenie, 24-30 wybrzmienie
+  - ""
+tempo_bpm: 0
+tonacja: ""
+wokal: nie              # nie, albo język i tekst refrenu
+cel_dostawy: siec       # siec (-14 LUFS), film (-23 LUFS), podklad (-22 LUFS) albo własny
+ryzyka: []              # co może pójść źle (urwane zakończenie, wokal przy lektorze, tempo bez rytmu montażu)
+wybor:                  # po ocenie
+  wariant: ""
+  ziarno: 0
+  powod: ""             # jedno zdanie, z miarami (CE, PQ, widmo) i tym, co usłyszane przez miary
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `acestep-ace-synth` · danaco-id-0477 · plik `assets/karta-brzmienia.yaml`

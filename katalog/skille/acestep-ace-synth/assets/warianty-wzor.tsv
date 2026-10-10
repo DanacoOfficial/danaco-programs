@@ -1,0 +1,13 @@
+# skill: acestep-ace-synth
+# danaco-id: danaco-id-0477
+# program: acestep-ace-synth
+# plik: assets/warianty-wzor.tsv
+# Wzór pliku wariantów dla scripts/seria-wariantow.sh.
+# nazwa	caption	lyrics	sekundy	bpm	tonacja	ziarno	język
+# Trzy kierunki o różnych ideach, po jednym wariancie; tabulatory między polami. \n w tekście = nowy wiersz.
+cieplo-wnetrza	solo acoustic guitar, fingerstyle, warm, intimate, dry close-mic recording, slow tempo	[Instrumental]	12	76	G major	1	en
+ruch-lata	bright acoustic pop, brushed drums, upright bass, light shaker, sunny mid-tempo groove	[Instrumental]	12	98	D major	1	en
+piosenka-marki	polish indie pop, female vocal, acoustic guitar, warm, light drums	[chorus]\nZłoty miód, letni dzień\nSłońce w słoiku, nie boję się	12	100	C major	3	pl
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `acestep-ace-synth` · danaco-id-0477 · plik `assets/warianty-wzor.tsv`
