@@ -1,0 +1,69 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-vat.json",
+  "numer": "FV/2026/10/0042",
+  "data_wystawienia": "2026-10-09",
+  "data_sprzedazy": "2026-10-08",
+  "miejsce": "Łódź",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Żółć & Spółka Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Świętojańska 15/3",
+      "l2": "90-001 Łódź"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Gęślą Jaźń Sp. j.",
+    "adres": {
+      "l1": "ul. Piotrkowska 100",
+      "l2": "90-004 Łódź"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Przegląd instalacji elektrycznej",
+      "jednostka": "usł.",
+      "ilosc": "1",
+      "cena_netto": "1234.56",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Kabel YDY 3x2,5 mm²",
+      "jednostka": "m",
+      "ilosc": "37.5",
+      "cena_netto": "3.19",
+      "stawka": "23",
+      "indeks": "KAB-YDY-325"
+    },
+    {
+      "nazwa": "Szkolenie BHP",
+      "jednostka": "godz.",
+      "ilosc": "6",
+      "cena_netto": "89.99",
+      "stawka": "8"
+    },
+    {
+      "nazwa": "Książka obiektu budowlanego",
+      "jednostka": "szt.",
+      "ilosc": "3",
+      "cena_netto": "19.99",
+      "stawka": "5"
+    }
+  ],
+  "platnosc": {
+    "termin": "2026-10-23",
+    "forma": 6,
+    "rachunek": "61109010140000071219812874",
+    "bank": "Santander Bank Polska S.A."
+  },
+  "rejestry": {
+    "krs": "0000019193"
+  },
+  "stopka": "Spółka wpisana do rejestru przedsiębiorców KRS.",
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-vat.json`"
+}

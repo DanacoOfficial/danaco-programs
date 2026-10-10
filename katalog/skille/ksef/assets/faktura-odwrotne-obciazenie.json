@@ -1,0 +1,41 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-odwrotne-obciazenie.json",
+  "numer": "FV/2026/10/0046",
+  "data_wystawienia": "2026-10-09",
+  "data_sprzedazy": "2026-10-09",
+  "miejsce": "Katowice",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Zakład Ślusarski Wąs i Syn",
+    "adres": {
+      "l1": "ul. Mickiewicza 3",
+      "l2": "40-001 Katowice"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Konstrukcje Stalowe Gołąb Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Hutnicza 21",
+      "l2": "40-203 Katowice"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Montaż balustrad stalowych (usługa budowlana dla wykonawcy głównego)",
+      "jednostka": "kpl.",
+      "ilosc": "2",
+      "cena_netto": "3180.50",
+      "stawka": "oo"
+    }
+  ],
+  "platnosc": {
+    "termin": "2026-10-23",
+    "forma": 6
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-odwrotne-obciazenie.json`"
+}

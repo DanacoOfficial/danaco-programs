@@ -1,0 +1,54 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/korekta.json",
+  "numer": "KFV/2026/10/0005",
+  "data_wystawienia": "2026-10-10",
+  "miejsce": "Łódź",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Żółć & Spółka Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Świętojańska 15/3",
+      "l2": "90-001 Łódź"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Gęślą Jaźń Sp. j.",
+    "adres": {
+      "l1": "ul. Piotrkowska 100",
+      "l2": "90-004 Łódź"
+    }
+  },
+  "korekta": {
+    "przyczyna": "Błędna ilość kabla – dostarczono 30 m zamiast 37,5 m",
+    "typ": 1,
+    "faktura": {
+      "data": "2026-10-09",
+      "numer": "FV/2026/10/0042",
+      "ksef": "5261040828-20261009-0123AB-456CDE-12"
+    },
+    "pozycje_przed": [
+      {
+        "nazwa": "Kabel YDY 3x2,5 mm²",
+        "jednostka": "m",
+        "ilosc": "37.5",
+        "cena_netto": "3.19",
+        "stawka": "23"
+      }
+    ],
+    "pozycje_po": [
+      {
+        "nazwa": "Kabel YDY 3x2,5 mm²",
+        "jednostka": "m",
+        "ilosc": "30",
+        "cena_netto": "3.19",
+        "stawka": "23"
+      }
+    ]
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/korekta.json`"
+}

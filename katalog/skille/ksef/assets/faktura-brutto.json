@@ -1,0 +1,54 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-brutto.json",
+  "numer": "FV/2026/10/0044",
+  "data_wystawienia": "2026-10-09",
+  "miejsce": "Poznań",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Piekarnia u Józefa Sp. j.",
+    "adres": {
+      "l1": "ul. Półwiejska 10",
+      "l2": "61-888 Poznań"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Bistro Źródełko Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Święty Marcin 20",
+      "l2": "61-805 Poznań"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Chleb pszenno-żytni 700 g",
+      "jednostka": "szt.",
+      "ilosc": "40",
+      "cena_brutto": "6.49",
+      "stawka": "5"
+    },
+    {
+      "nazwa": "Rogal świętomarciński",
+      "jednostka": "szt.",
+      "ilosc": "25",
+      "cena_brutto": "8.90",
+      "stawka": "8"
+    },
+    {
+      "nazwa": "Tort bezowy z kremem",
+      "jednostka": "szt.",
+      "ilosc": "2",
+      "cena_brutto": "119.00",
+      "stawka": "8"
+    }
+  ],
+  "platnosc": {
+    "zaplacono_dnia": "2026-10-09",
+    "forma": 2
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-brutto.json`"
+}

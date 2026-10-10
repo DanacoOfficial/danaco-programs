@@ -1,0 +1,48 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-zwolniona.json",
+  "numer": "FV/2026/10/0045",
+  "data_wystawienia": "2026-10-09",
+  "miejsce": "Kraków",
+  "podstawa_zwolnienia": "art. 43 ust. 1 pkt 37 ustawy o VAT",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Doradztwo Finansowe Łęcki",
+    "adres": {
+      "l1": "ul. Grodzka 12",
+      "l2": "31-001 Kraków"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Przedsiębiorstwo Budowlane Dąb Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Wielicka 50",
+      "l2": "30-552 Kraków"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Pośrednictwo w udzieleniu kredytu",
+      "jednostka": "usł.",
+      "ilosc": "1",
+      "cena_netto": "1500.00",
+      "stawka": "zw"
+    },
+    {
+      "nazwa": "Szkolenie z księgowości",
+      "jednostka": "godz.",
+      "ilosc": "4",
+      "cena_netto": "180.00",
+      "stawka": "8"
+    }
+  ],
+  "platnosc": {
+    "termin": "2026-10-23",
+    "forma": 6
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-zwolniona.json`"
+}

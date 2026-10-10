@@ -1,0 +1,51 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-eur.json",
+  "numer": "FV/EUR/2026/10/0007",
+  "data_wystawienia": "2026-10-09",
+  "data_sprzedazy": "2026-10-08",
+  "miejsce": "Wrocław",
+  "waluta": "EUR",
+  "kurs": "4.3797",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Studio Ćma Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Ołbińska 2",
+      "l2": "50-001 Wrocław"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Międzynarodowa Spedycja Żuk S.A.",
+    "adres": {
+      "l1": "ul. Kościuszki 45",
+      "l2": "50-440 Wrocław"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Projekt identyfikacji wizualnej",
+      "jednostka": "usł.",
+      "ilosc": "1",
+      "cena_netto": "2450.00",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Pakiet czcionek – 5 stanowisk",
+      "jednostka": "szt.",
+      "ilosc": "5",
+      "cena_netto": "39.99",
+      "stawka": "23"
+    }
+  ],
+  "platnosc": {
+    "termin": "2026-10-23",
+    "forma": 6,
+    "rachunek": "61109010140000071219812874"
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-eur.json`"
+}

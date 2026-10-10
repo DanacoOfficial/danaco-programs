@@ -1,0 +1,75 @@
+{
+  "skill": "ksef",
+  "danaco-id": "danaco-id-0102",
+  "program": "ksef",
+  "plik": "assets/faktura-grosze.json",
+  "numer": "FV/2026/10/0043",
+  "data_wystawienia": "2026-10-09",
+  "miejsce": "Gdańsk",
+  "sprzedawca": {
+    "nip": "5261040828",
+    "nazwa": "Hurtownia Śrubek Sp. z o.o.",
+    "adres": {
+      "l1": "ul. Długa 1",
+      "l2": "80-001 Gdańsk"
+    }
+  },
+  "nabywca": {
+    "nip": "7740001454",
+    "nazwa": "Zakład Mechaniczny Wróbel i Wspólnicy",
+    "adres": {
+      "l1": "ul. Hutnicza 7",
+      "l2": "81-212 Gdynia"
+    }
+  },
+  "pozycje": [
+    {
+      "nazwa": "Wkręt do drewna 4x40",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Wkręt do drewna 4x50",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Wkręt do drewna 5x60",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Wkręt do drewna 5x70",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Wkręt do drewna 6x80",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    },
+    {
+      "nazwa": "Wkręt do drewna 6x90",
+      "jednostka": "szt.",
+      "ilosc": "1",
+      "cena_netto": "1.30",
+      "stawka": "23"
+    }
+  ],
+  "platnosc": {
+    "termin": "2026-10-16",
+    "forma": 6
+  },
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `ksef` · danaco-id-0102 · plik `assets/faktura-grosze.json`"
+}
