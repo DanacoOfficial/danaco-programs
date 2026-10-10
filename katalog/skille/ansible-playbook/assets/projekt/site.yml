@@ -1,0 +1,12 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/site.yml
+- name: Usługa WWW na hostach web
+  hosts: web
+  gather_facts: false
+  roles:
+    - role: usluga
+      tags: [usluga]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/site.yml`

@@ -1,0 +1,12 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/roles/usluga/handlers/main.yml
+- name: Przeładuj usługę
+  ansible.builtin.copy:
+    content: "przeładowano {{ inventory_hostname }}\n"
+    dest: "{{ usluga_korzen }}/przeladowania.log"
+    mode: "0644"
+  changed_when: false
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/roles/usluga/handlers/main.yml`

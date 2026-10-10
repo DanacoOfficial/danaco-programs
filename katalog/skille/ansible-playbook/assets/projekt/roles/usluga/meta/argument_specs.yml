@@ -1,0 +1,18 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/roles/usluga/meta/argument_specs.yml
+argument_specs:
+  main:
+    short_description: Konfiguracja usługi WWW
+    options:
+      usluga_nazwa: {type: str, required: false}
+      usluga_port: {type: int, required: false}
+      usluga_poziom_logow:
+        type: str
+        choices: [debug, info, warn, error]
+      usluga_korzen: {type: path}
+      usluga_sekret_plik: {type: path}
+      usluga_upstreamy: {type: list, elements: str}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/roles/usluga/meta/argument_specs.yml`

@@ -1,0 +1,21 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/nieidempotentny.yml
+# Przykład błędny: każdy przebieg zmienia stan (dopisywanie, polecenie bez creates, ręczny restart).
+- name: Konfiguracja z błędami idempotencji
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Dopisanie linii
+      ansible.builtin.shell: echo "port=8080" >> {{ playbook_dir }}/zly.conf
+    - name: Utworzenie katalogu poleceniem
+      ansible.builtin.command: mkdir -p {{ playbook_dir }}/zly-katalog
+    - name: Znacznik czasu
+      ansible.builtin.copy:
+        content: "{{ lookup('pipe', 'date +%s%N') }}\n"
+        dest: "{{ playbook_dir }}/zly.stamp"
+        mode: "0644"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/nieidempotentny.yml`

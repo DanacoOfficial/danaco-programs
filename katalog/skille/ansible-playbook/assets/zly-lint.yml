@@ -1,0 +1,20 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/zly-lint.yml
+# Playbook z celowymi błędami: ansible-lint w profilu production zgłasza 18 naruszeń (patrz references/ansible-lint.md).
+- hosts: localhost
+  connection: local
+  tasks:
+    - shell: echo "port=80" > /tmp/k4-zly.conf
+    - name: instalacja
+      apt: name=nginx state=latest
+      ignore_errors: yes
+    - command: cat /etc/hostname
+      register: h
+    - name: haslo
+      copy: content="{{ haslo }}" dest=/tmp/k4-h mode=0644
+    - name: Uslugi
+      service: name=nginx state=restarted
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/zly-lint.yml`

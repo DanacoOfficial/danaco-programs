@@ -1,0 +1,39 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/roles/usluga/tasks/main.yml
+- name: Katalogi usługi
+  ansible.builtin.file:
+    path: "{{ usluga_korzen }}/{{ item.sciezka }}"
+    state: directory
+    mode: "{{ item.tryb }}"
+  loop:
+    - {sciezka: etc, tryb: "0755"}
+    - {sciezka: sekrety, tryb: "0700"}
+  tags: [konfiguracja]
+
+- name: Plik konfiguracyjny usługi
+  ansible.builtin.template:
+    src: usluga.conf.j2
+    dest: "{{ usluga_korzen }}/etc/{{ usluga_nazwa }}.conf"
+    mode: "0644"
+    validate: grep -q '^port=' %s
+  notify: Przeładuj usługę
+  tags: [konfiguracja]
+
+- name: Sekret usługi z pliku 0600 (wartość nigdy w wyniku)
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', usluga_sekret_plik) }}\n"
+    dest: "{{ usluga_korzen }}/sekrety/{{ usluga_nazwa }}.klucz"
+    mode: "0600"
+  no_log: true
+  notify: Przeładuj usługę
+  tags: [sekrety]
+
+- name: Znacznik pierwszej inicjalizacji
+  ansible.builtin.command:
+    cmd: touch {{ usluga_korzen }}/.zainicjalizowano
+    creates: "{{ usluga_korzen }}/.zainicjalizowano"
+  tags: [inicjalizacja]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/roles/usluga/tasks/main.yml`

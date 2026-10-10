@@ -1,0 +1,13 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/roles/usluga/meta/main.yml
+galaxy_info:
+  author: Danaco
+  description: Konfiguracja usługi WWW (wzorzec roli)
+  min_ansible_version: "2.16"
+  license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+  platforms: []
+dependencies: []
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/roles/usluga/meta/main.yml`

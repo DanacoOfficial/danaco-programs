@@ -1,0 +1,14 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/projekt/roles/usluga/defaults/main.yml
+usluga_nazwa: aplikacja
+usluga_port: 8080
+usluga_poziom_logow: info
+usluga_korzen: "{{ playbook_dir }}/cel/{{ inventory_hostname }}"
+usluga_sekret_plik: "{{ playbook_dir }}/.sekret-proby"
+usluga_upstreamy:
+  - 10.0.0.11:9000
+  - 10.0.0.12:9000
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/projekt/roles/usluga/defaults/main.yml`

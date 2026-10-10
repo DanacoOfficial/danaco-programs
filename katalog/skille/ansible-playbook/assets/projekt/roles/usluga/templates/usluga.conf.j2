@@ -1,0 +1,10 @@
+{# skill: ansible-playbook · danaco-id: danaco-id-0245 · plik: assets/projekt/roles/usluga/templates/usluga.conf.j2 #}
+{# Plik zarządzany przez Ansible; ręczne zmiany zostaną nadpisane. #}
+nazwa={{ usluga_nazwa }}
+host={{ inventory_hostname }}
+port={{ usluga_port }}
+poziom_logow={{ usluga_poziom_logow }}
+{% for adres in usluga_upstreamy | sort %}
+upstream={{ adres }}
+{% endfor %}
+{# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. #}

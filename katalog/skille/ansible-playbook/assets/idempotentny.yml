@@ -1,0 +1,28 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/idempotentny.yml
+# Wersja poprawiona tego samego celu: moduły deklaratywne, drugi przebieg changed=0.
+- name: Konfiguracja bez błędów idempotencji
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Linia konfiguracji
+      ansible.builtin.lineinfile:
+        path: "{{ playbook_dir }}/dobry.conf"
+        line: "port=8080"
+        create: true
+        mode: "0644"
+    - name: Katalog
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/dobry-katalog"
+        state: directory
+        mode: "0755"
+    - name: Wersja wdrożenia z parametru, nie z zegara
+      ansible.builtin.copy:
+        content: "{{ wersja | default('1.0.0') }}\n"
+        dest: "{{ playbook_dir }}/dobry.wersja"
+        mode: "0644"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/idempotentny.yml`
