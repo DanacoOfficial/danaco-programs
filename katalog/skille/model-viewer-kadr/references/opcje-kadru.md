@@ -75,7 +75,7 @@ Wartość domyślna `30deg 75deg auto` daje kąt trzy czwarte z lekkiego nadwido
 | `--otoczenie` | `neutral`, `legacy`, ścieżka do pliku `.hdr` | mapa oświetlenia używana do oświetlenia i odbić |
 | `--ekspozycja` | liczba, domyślnie 1 | jasność sceny; wartości większe od 1 rozjaśniają obraz |
 
-Dwie wbudowane mapy dają wyraźnie różny nastrój przy tej samej geometrii i ekspozycji: `neutral` to płaskie, katalogowe światło, `legacy` to światło cieplejsze i bardziej kontrastowe, z wyraźniejszymi odbiciami. W pomiarze przy ekspozycji 1,4 kadry z obu map różniły się w 142 882 pikselach (około 29,8 procent). Plik `.hdr` własny, na przykład z biblioteki zasobów 3D na serwerze, pozwala dopasować światło do kampanii; sprawdź przed użyciem, czy plik ma licencję pozwalającą na zastosowanie komercyjne.
+Dwie wbudowane mapy dają wyraźnie różny nastrój przy tej samej geometrii i ekspozycji: `neutral` to płaskie, katalogowe światło, `legacy` to światło cieplejsze i bardziej kontrastowe, z wyraźniejszymi odbiciami. W pomiarze przy ekspozycji 1,4 kadry z obu map różniły się w 142 882 pikselach (około 29,8 procent). Plik `.hdr` własny, na przykład z biblioteki zasobów 3D na serwerze, pozwala dopasować światło do kampanii.
 
 Kadry z jawną mapą oświetlenia trwały w pomiarze około 5,6 s, wobec 3,2 do 3,9 s bez niej: mapa HDR jest kosztowniejsza niż ustawienie domyślne. Do materiałów marki przetestuj obie mapy i własny plik HDR, a potem wybierz wariant zgodny z tonacją reszty materiałów, zamiast zostawiać domyślny bez świadomej decyzji.
 

@@ -1,4 +1,17 @@
+---
+skill: inkscape
+danaco-id: danaco-id-0572
+program: inkscape
+plik: references/rzemioslo-logo.md
+temat: "Rzemiosło logotypu – jak myśli projektant identyfikacji"
+---
+
 # Rzemiosło logotypu – jak myśli projektant identyfikacji
+
+## Kiedy czytać ten plik
+
+Czytaj ten plik, gdy projektujesz albo oceniasz logo, składasz paczkę dla klienta lub budujesz favicony: zasady znaku, siatka, kontrast, warianty, rozmiary.
+
 
 Czytaj, gdy zadanie to zaprojektowanie, odświeżenie albo przygotowanie logo do przekazania klientowi.
 Inkscape jest tu narzędziem wykonawczym – jakość decyduje się w regułach poniżej.
@@ -29,8 +42,7 @@ Inkscape jest tu narzędziem wykonawczym – jakość decyduje się w regułach 
    cieńsze od pionowych o ~5–10% (inaczej wyglądają na grubsze).
 5. **Siatka i moduł**: wymiary elementów jako wielokrotności jednego modułu (np. 4 px przy szerokości
    sygnetu 64). Ułatwia to budowę favicon na siatce pikseli i opis pola ochronnego.
-6. **Krój**: dla logotypu krój z licencją dopuszczającą logo (OFL – Google Fonts – tak; kroje
-   „personal use” – nie). Na serwerze: `/danaco-nexus/danaco-programs/zasoby/kroje` (fontsource, Google Fonts) –
+6. **Krój**: dla logotypu wybierz krój o wyrazistych, rozpoznawalnych kształtach liter. Na serwerze: `/danaco-nexus/danaco-programs/zasoby/kroje` (fontsource, Google Fonts) –
    sprawdź `fc-match "Nazwa"`; kerning par w logotypie koryguj ręcznie (`letter-spacing` to tylko
    tracking całości).
 7. **Tracking wersalików**: deskryptor wersalikami potrzebuje rozstrzelenia 5–15% stopnia pisma
@@ -109,3 +121,8 @@ Nazwy plików: małe litery, bez spacji i polskich znaków, układ-wariant-forma
 | mono-czarne bez detalu wewnętrznego | biała żyłka zamieniona na czarny | `--detal "#FFFFFF"` albo wycięcie (path-difference) |
 | tekst deskryptora nieczytelny w stopce strony | deskryptor przy logo < 300 px | wariant bez deskryptora |
 | barwa marki inna w druku | konwersja RGB → CMYK bez profilu / jasny gradient | proof, korekta CMYK, ograniczenie gradientu |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `inkscape` · danaco-id-0572 · plik `references/rzemioslo-logo.md`

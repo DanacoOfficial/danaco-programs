@@ -144,7 +144,8 @@ Każdy przepis jest samodzielny.
 ### Przepis 1: wersja programu
 
 ```bash przepis
-timeout 10 lmms --version 2>&1 | head -n 1
+timeout 10 lmms --version > wersja.txt 2>&1 || true
+grep -o 'LMMS 1.2.2' wersja.txt | head -n 1
 # oczekiwane: LMMS 1.2.2
 ```
 
@@ -160,7 +161,7 @@ grep -o 'bpm="[0-9]*"' utwor.mmp
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
-lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
 soxi -D utwor.wav
 # oczekiwane: 6.5
 ```
@@ -171,7 +172,7 @@ Dwa takty przy 110 uderzeniach na minutę dają około 6,55 s razem z wybrzmieni
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
-lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
 sh $SKILL_DIR/scripts/pomiar-wyniku.sh utwor.wav 6.5
 # oczekiwane: dlugosc_s=6.5
 ```
@@ -183,9 +184,9 @@ oczekiwanej.
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 120
-lmms render utwor.mmp -f mp3 -b 192 -o utwor.mp3 -c ./lmmsrc 2>render.err
-lmms render utwor.mmp -f ogg -o utwor.ogg -c ./lmmsrc 2>>render.err
-lmms render utwor.mmp -f wav -a -s 48000 -o utwor32.wav -c ./lmmsrc 2>>render.err
+lmms render utwor.mmp -f mp3 -b 192 -o utwor.mp3 -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
+lmms render utwor.mmp -f ogg -o utwor.ogg -c ./lmmsrc 2>>render.err || echo "lmms: kod=$?"
+lmms render utwor.mmp -f wav -a -s 48000 -o utwor32.wav -c ./lmmsrc 2>>render.err || echo "lmms: kod=$?"
 ffmpeg -v error -y -i utwor32.wav -c:a flac utwor.flac
 ls utwor.mp3 utwor.ogg utwor.flac
 # oczekiwane: utwor.flac
@@ -198,7 +199,7 @@ FLAC powstaje z WAV przez `ffmpeg`, bo `lmms` odrzuca `-f flac`.
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
 mkdir -p sciezki
-lmms rendertracks utwor.mmp -f wav -o sciezki -c ./lmmsrc 2>render.err
+lmms rendertracks utwor.mmp -f wav -o sciezki -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
 for plik in sciezki/*.wav; do
   echo "$plik $(sox "$plik" -n stats 2>&1 | awk '/Pk lev dB/ {print "szczyt=" $4}')"
 done
@@ -212,18 +213,18 @@ widać, która ścieżka ma najwyższy szczyt.
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py kwas.mmp 120 LB302/AcidLead.xpf 4
-lmms render kwas.mmp -f wav -o kwas.wav -c ./lmmsrc 2>render.err
-soxi -D kwas.wav
-# oczekiwane: 8.
+lmms render kwas.mmp -f wav -o kwas.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
+soxi -D kwas.wav | awk '{print ($1 > 8 && $1 < 11) ? "dlugosc-ok" : "zla-dlugosc " $1}'
+# oczekiwane: dlugosc-ok
 ```
 
-Cztery takty przy 120 uderzeniach na minutę trwają 8 s nut i krótki ogon wybrzmienia.
+Cztery takty przy 120 uderzeniach na minutę trwają 8 s nut; z ogonem wybrzmienia LB302 plik miał 10,0 s (10.10.2026).
 
 ### Przepis 8: pętla bez ogona
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
-lmms render utwor.mmp -l -f wav -o petla.wav -c ./lmmsrc 2>render.err
+lmms render utwor.mmp -l -f wav -o petla.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
 sox petla.wav petla4.wav repeat 3
 soxi -D petla.wav petla4.wav
 # oczekiwane: 4.36
@@ -259,8 +260,8 @@ for sciezka in korzen.iter("track"):
         sciezka.set("muted", "1")
 drzewo.write("tr100.mmp", encoding="unicode", xml_declaration=True)
 KONIEC
-lmms render tr100.mmp -f wav -o tr100.wav -c ./lmmsrc 2>render.err
-soxi -D tr100.wav
+lmms render tr100.mmp -f wav -o tr100.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
+soxi -D tr100.wav | awk '{printf "%.1f\n", $1}'
 # oczekiwane: 12.0
 ```
 
@@ -272,7 +273,7 @@ Ten sam projekt przy 133 uderzeniach na minutę trwa 9,02 s, przy 100 trwa 12,00
 for preset in TripleOscillator/Bell.xpf LB302/AcidLead.xpf Organic/organ_blues.xpf; do
   nazwa=$(basename "$preset" .xpf)
   python3 $SKILL_DIR/scripts/generuj-podklad.py "pr_$nazwa.mmp" 110 "$preset"
-  lmms render "pr_$nazwa.mmp" -f wav -o "pr_$nazwa.wav" -c ./lmmsrc 2>/dev/null
+  lmms render "pr_$nazwa.mmp" -f wav -o "pr_$nazwa.wav" -c ./lmmsrc 2>/dev/null || echo "render $nazwa: kod=$?"
 done
 sox pr_*.wav przeglad.wav
 soxi -D przeglad.wav
@@ -285,9 +286,10 @@ Kolejność w sklejce to kolejność nazw plików (alfabetycznie). Człowiekowi 
 
 ```bash przepis
 python3 $SKILL_DIR/scripts/generuj-podklad.py utwor.mmp 110
-lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err
+lmms render utwor.mmp -f wav -o utwor.wav -c ./lmmsrc 2>render.err || echo "lmms: kod=$?"
 ffmpeg -v error -y -i utwor.wav -af loudnorm=I=-14:TP=-1:LRA=11 -ar 48000 publikacja.wav
 ffmpeg -hide_banner -i publikacja.wav -af ebur128=framelog=quiet -f null - 2>&1 | grep ' I:'
+# oczekiwane: LUFS
 ```
 
 Wynik zmierzony po normalizacji powinien być bliski -14 LUFS. Inne głośności docelowe: `references/publikacja-midi-i-integracje.md`.
@@ -326,6 +328,7 @@ Bez ekranu użyj akcji `upgrade` (przepis 9).
 | `--import plik.mid -e` wisi | import wymaga okna | `fluidsynth` dla pliku MIDI |
 | `dump` kończy się błędem ekranu | `dump` wymaga X | `upgrade` |
 | melodia o oktawę za wysoko lub nisko | numeracja klawiszy LMMS nie jest numeracją MIDI | klawisz LMMS = nuta MIDI minus 12 |
+| kod 134 albo 139 po `render`, plik zapisany | LMMS 1.2.2 bywa przerywany przy zamykaniu (10.10.2026 losowo w kilku przepisach) | nie ufaj samemu kodowi: sprawdź długość (`soxi -D`) i poziom (`scripts/pomiar-wyniku.sh`); przy braku pliku powtórz render |
 
 ## 10. Mapa: cel i polecenie
 

@@ -1,0 +1,13 @@
+# skill: fontra-workflow · danaco-id: danaco-id-0560 · program: fontra-workflow · plik: assets/instancja.yaml
+steps:
+  - input: fontra-read
+    source: "{ZRODLO}"
+  - filter: subset-glyphs
+    glyphNames: "{GLIFY}"
+  - filter: instantiate
+    location:
+      wght: "{WAGA}"
+  - filter: round-coordinates
+  - output: fontra-write
+    destination: "{CEL}"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

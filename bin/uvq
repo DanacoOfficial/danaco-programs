@@ -1,0 +1,3 @@
+#!/bin/sh
+# uvq: ocena jakości wideo bez wzorca (Google UVQ 1.0 i 1.5) na CPU.
+exec /danaco-nexus/danaco-programs/wideo/python-wideo/srodowisko/bin/python /danaco-nexus/danaco-programs/wideo/uvq/program/uvq_inference.py "$@"

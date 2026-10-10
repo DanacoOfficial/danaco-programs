@@ -2,7 +2,7 @@
 name: uvicorn
 description: "Serwer ASGI uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): uruchamia aplikacje Pythona z opcjami --reload i --workers na 127.0.0.1. Sięgaj po uvicorn przy „szybki podgląd aplikacji Starlette albo czystego ASGI”, „serwer ASGI z przeładowaniem po zmianie”, „test aplikacji ASGI bez dodatkowych zależności”, „dlaczego usługa async zwalnia”, „ile procesów serwera”. Działa tylko z bibliotekami tego środowiska: projekt FastAPI albo z własnymi zależnościami uruchamiaj przez uv run uvicorn w jego venv, aplikacje WSGI (Django) przez gunicorn albo granian."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0359
   program: uvicorn
@@ -74,7 +74,7 @@ Dla projektów właściwy jest `uvicorn` z ich własnego venv.
 ### Gdzie działa
 
 - Uvicorn działa wyłącznie na danaco-nexus.
-- Uruchamiasz go bezpośrednio po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-devops`.
+- Uruchamiasz go bezpośrednio po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 
 ### Ograniczenie bibliotek
 
@@ -126,7 +126,7 @@ Domyślna ścieżka to `/zdrowie`, a domyślnie wykonuje się 80 prób co 0,1 s.
 uvicorn aplikacja:app --host 127.0.0.1 --port 20815 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20815 || { echo "nie wstał"; kill $P; }
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 ss -ltn | grep -c :20815
 ```
 
@@ -151,7 +151,7 @@ P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20815 /
 curl -s http://127.0.0.1:20815/
 echo
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 ss -ltn | grep -c :20815 || true
 # oczekiwane: asgi-ok
 ```
@@ -170,7 +170,7 @@ bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20816
 curl -s http://127.0.0.1:20816/zdrowie; echo
 curl -s http://127.0.0.1:20816/sync; echo
 curl -s http://127.0.0.1:20816/cpu; echo
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: "status":"ok"
 # oczekiwane: "t":0.2
 # oczekiwane: 1999999000000
@@ -189,7 +189,7 @@ P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20817
 dobre=$(PORT=20817 SCIEZKA=/async k6 run -q obciazenie.js 2>&1 | awk '/http_reqs/ {print $2; exit}')
 zle=$(PORT=20817 SCIEZKA=/blok k6 run -q obciazenie.js 2>&1 | awk '/http_reqs/ {print $2; exit}')
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 [ "$dobre" -gt "$((zle * 5))" ] && echo "async-wielokrotnie-szybszy"
 # oczekiwane: async-wielokrotnie-szybszy
 ```
@@ -210,7 +210,7 @@ uvicorn aplikacja:app --host 127.0.0.1 --port 20818 --workers 4 --log-level warn
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20818
 curl -s http://127.0.0.1:20818/zdrowie; echo
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: "status":"ok"
 ```
 
@@ -235,7 +235,7 @@ bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20819 /
 sed -i 's/asgi-ok/po-zmianie/' minimalna.py
 sleep 3
 curl -s http://127.0.0.1:20819/
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 ```
 
 ## 7. Najczęstsze pułapki

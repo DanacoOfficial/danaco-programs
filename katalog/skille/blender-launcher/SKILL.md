@@ -2,7 +2,7 @@
 name: blender-launcher
 description: "Skrypt startowy z paczki Blendera 5.2.1: dopisuje własny katalog lib do LD_LIBRARY_PATH, ładuje systemową bibliotekę TBB, jeśli jest nowsza, i uruchamia blender z tymi samymi opcjami, więc na serwerze działa tak samo jak blender. Sięgnij po ten skill, gdy Blender nie startuje z powodu konfliktu biblioteki TBB albo zlecenie wprost wymaga uruchomienia przez blender-launcher, jak ze skrótu w menu; opisuje też render bez okna, skrypty bpy, eksport glTF, STL i OBJ oraz animację klatek wywoływane przez to polecenie. Zwykła praca i render idą przez polecenie blender, packshot i mockupy przez jego skill."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0007
   program: blender-launcher
@@ -154,9 +154,24 @@ ls k_*.png | wc -l
 ### Nazwy silników renderu
 
 ```bash przepis
-blender-launcher -b --factory-startup --python-expr "import bpy; print('silniki:', [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items])" | grep silniki
-# oczekiwane: CYCLES
+cat > silniki.py <<'PY'
+import bpy
+s = bpy.context.scene
+for nazwa in ("CYCLES", "BLENDER_EEVEE", "BLENDER_WORKBENCH", "BLENDER_EEVEE_NEXT"):
+    try:
+        s.render.engine = nazwa
+        print("silnik dostępny:", s.render.engine)
+    except TypeError:
+        print("silnik nieznany:", nazwa)
+PY
+blender-launcher -b --factory-startup -P silniki.py > silniki.txt 2>&1
+grep silnik silniki.txt
+# oczekiwane: silnik dostępny: CYCLES
+# oczekiwane: silnik nieznany: BLENDER_EEVEE_NEXT
 ```
+
+Wyliczenie `RenderSettings.bl_rna.properties['engine'].enum_items` w trybie `-b` pokazuje tylko
+`BLENDER_EEVEE`, więc dostępność silnika sprawdzaj przypisaniem, jak wyżej.
 
 ### Render pliku .blend z ograniczeniami serwera
 

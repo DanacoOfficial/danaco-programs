@@ -92,7 +92,7 @@ Saving log... done
 exit: 0
 .
 ./logs
-== briefcase new --no-input z poprawna wartoscia licencji (klucz SPDX, nie etykieta) ==
+== briefcase new --no-input z poprawna wartoscia pola license (klucz SPDX, nie etykieta) ==
 
 Using override value 'Aplikacja Testowa'
 

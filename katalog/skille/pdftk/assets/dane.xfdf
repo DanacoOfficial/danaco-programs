@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- skill: pdftk | danaco-id: danaco-id-0431 | program: pdftk | plik: assets/dane.xfdf -->
+<!-- Dane formularza dla pdftk fill_form: nazwy pól z dump_data_fields_utf8, pole wyboru wartością z FieldStateOption. -->
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve"><fields>
+<field name="imie"><value>Żaneta Łęcka</value></field>
+<field name="miasto"><value>Gdańsk</value></field>
+<field name="zgoda"><value>Yes</value></field>
+</fields></xfdf>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `pdftk` · danaco-id-0431 · plik `assets/dane.xfdf` -->

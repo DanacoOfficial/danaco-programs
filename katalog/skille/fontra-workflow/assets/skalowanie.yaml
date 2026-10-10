@@ -1,0 +1,10 @@
+# skill: fontra-workflow · danaco-id: danaco-id-0560 · program: fontra-workflow · plik: assets/skalowanie.yaml
+steps:
+  - input: fontra-read
+    source: "{ZRODLO}"
+    steps:
+      - filter: scale
+        scaleFactor: "{WSPOLCZYNNIK}"
+  - output: fontra-write
+    destination: "{CEL}"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

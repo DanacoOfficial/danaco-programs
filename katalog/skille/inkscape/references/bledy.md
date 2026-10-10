@@ -1,4 +1,17 @@
+---
+skill: inkscape
+danaco-id: danaco-id-0572
+program: inkscape
+plik: references/bledy.md
+temat: "Inkscape – typowe błędy: objaw → przyczyna → naprawa"
+---
+
 # Inkscape – typowe błędy: objaw → przyczyna → naprawa
+
+## Kiedy czytać ten plik
+
+Czytaj ten plik, gdy wynik eksportu jest dziwny, brakuje pliku mimo kodu wyjścia 0, program wisi albo kończy się awarią; tabela mapuje objaw na przyczynę i naprawę.
+
 
 Wszystkie objawy poniżej odtworzone lub zmierzone na serwerze 01.10.2026 (Inkscape 1.4.3), chyba że
 zaznaczono inaczej.
@@ -21,3 +34,8 @@ zaznaczono inaczej.
 | PNG z importu → SVG ma `<image>` | import rastra to nie wektoryzacja | potrace (`wektoryzuj*.sh`) |
 | pogrubiony drobny tekst po wektoryzacji | antyaliasing + próg binaryzacji poszerza cienkie kreski | tekst odtwórz krojem i zamień na krzywe; wektoryzuj tylko znak |
 | `Warning … PangoFT2FontMap` / `GtkRecentManager` na stderr | inicjalizacja GTK bez ekranu | ignoruj; oceniaj kod wyjścia i plik |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `inkscape` · danaco-id-0572 · plik `references/bledy.md`

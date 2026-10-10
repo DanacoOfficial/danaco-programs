@@ -111,8 +111,7 @@ lv2ls | grep -o 'http://calf.sourceforge.net/plugins/Compressor' | sort -u
 Wskazanie nieistniejącego serwera i zakaz jego uruchamiania daje błąd inicjalizacji.
 
 ```bash przepis
-LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 JACK_NO_START_SERVER=1 JACK_DEFAULT_SERVER=nie-ma-takiego-serwera timeout 20 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb > /dev/null 2>&1
-echo "kod=$?"
+LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 JACK_NO_START_SERVER=1 JACK_DEFAULT_SERVER=nie-ma-takiego-serwera timeout 20 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb > /dev/null 2>&1 || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 

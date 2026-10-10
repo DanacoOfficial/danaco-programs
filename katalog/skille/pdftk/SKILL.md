@@ -1,161 +1,164 @@
 ---
 name: pdftk
-description: "pdftk-java 3.3.3 – operacje na gotowych PDF: składanie stron z wielu plików (uchwyty A=, B=), rozbijanie na strony, obrót, papier firmowy i nakładki (background/stamp/multi*), metadane i zakładki z polskimi znakami (update_info_utf8), formularze AcroForm (dump_data_fields_utf8, generate_fdf, fill_form z XFDF, flatten), załączniki, hasła. Sięgaj po ten skill przy „nałóż papier firmowy na pismo”, „ustaw tytuł i zakładki PDF”, „wypełnij formularz PDF danymi”, „spłaszcz formularz”, „złóż PDF ze stron kilku plików”, „rozbij PDF na strony”. Uwaga: pdftk gubi polskie litery w wyglądzie wypełnianych pól – przepis z pypdf w skillu."
+description: "pdftk-java 3.3.3: operacje na gotowych PDF — składanie stron z wielu plików (uchwyty A= B=), rozbijanie na strony, obrót, przeplatanie skanów dwustronnych, papier firmowy i nakładki (background, stamp), metadane i zakładki z polskimi znakami (update_info_utf8), formularze AcroForm (lista pól, szkielet FDF, fill_form, flatten), załączniki i hasła. Paczka daje skrypt wypełniania formularza z JSON z zachowaniem polskich liter. Używaj zawsze, gdy trzeba nałożyć papier firmowy na pismo, ustawić tytuł i zakładki PDF, wypełnić i spłaszczyć formularz PDF, złożyć PDF ze stron kilku plików albo rozbić go na strony. Naprawa, AES-256 i linearyzacja to qpdf, numeracja i znaki wodne pdfcpu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0431
+  program: pdftk
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "3.3.3"
 ---
 
-# pdftk — strony, papier firmowy, metadane, formularze
+# pdftk
 
-## 1. Kiedy pdftk, a kiedy inne narzędzie
+pdftk składa operację z jednego wywołania: wejścia (z uchwytami i hasłami), jedna operacja,
+`output` i opcje wyjścia. Każde wywołanie przepisuje plik — rób wszystkie operacje przed podpisem
+cyfrowym. Najważniejsza pułapka: `fill_form` gubi polskie litery w wyglądzie pól, więc formularze
+z polskimi danymi wypełniaj skryptem paczki.
 
-`pdftk` (port Java, JDK 21 z `/danaco-nexus/danaco-programs/kod/java`; start ok. 0,2 s) operuje na stronach i
-strukturze PDF. Jego mocne strony na tle innych narzędzi serwera:
+## Na tym serwerze
 
-| Zadanie | Najlepszy wybór | Uwagi |
-|---|---|---|
-| papier firmowy / tło pod treścią każdej strony | **pdftk `background`/`multibackground`** | `pdfcpu stamp` z PDF też możliwe |
-| metadane i zakładki z pliku tekstowego | **pdftk `update_info_utf8`** | edycja „jak w notatniku” |
-| szkielet danych formularza (FDF), spłaszczanie formularza | **pdftk** | |
-| wypełnianie formularza **polskimi znakami** | **pypdf** + `pdftk … flatten` | pdftk sam gubi ż, ł, ś, ń (przepis 6) |
-| scalanie, cięcie z zachowaniem struktury, szyfrowanie AES-256, linearyzacja, naprawa | `qpdf` | szybszy, natywny |
-| numeracja stron, znaki wodne tekstowe, spady | `pdfcpu` | |
-| redakcja danych, podgląd | `mutool` | |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `pdftk` → `bin/pdftk` (pdftk-java 3.3.3 na JDK 21 z `kod/java`, start ok. 0,2 s) |
+| wersja | `pdftk --version` → `pdftk port to java 3.3.3` |
+| pomocnicze | `pdfinfo`, `pdftotext` (kontrola), `typst` (wzorce w `assets/`), `python-dokumenty-2` (pypdf) |
+| szyfrowanie | najwyżej AES-128 (`R = 4`); AES-256 — `qpdf`, `pdfcpu` |
 
-## 2. Składnia – jak myśli pdftk
+Kiedy co innego: łączenie z zachowaniem struktury, naprawa, AES-256, linearyzacja — `qpdf`;
+numeracja stron, znaki wodne tekstowe, spady — `pdfcpu`; wiele PDF w pętli z logiką — `python-dokumenty-2`;
+podpis PAdES — `pyhanko`.
 
-`pdftk WEJŚCIA [input_pw HASŁA] OPERACJA [ARGUMENTY] output WYJŚCIE [OPCJE]`
+## Składnia
 
-- Uchwyty plików: `A=oferta.pdf B=regulamin.pdf`, potem zakresy `A1-3 B2 A4-end`.
-- Zakresy: `1-5`, `3-end`, `r1` (ostatnia), `even`/`odd`, obrót przy zakresie: `1-endeast`
-  (90° w prawo), `south` (180°), `west` (90° w lewo).
-- Operacje mają nazwy jednowyrazowe: `dump_data_fields` (pola), `dump_data` (metadane) – `dump_data
-  fields` ze spacją to błąd (`expecting "output" keyword`).
-- `output -` pisze na standardowe wyjście; `burst` używa wzorca nazw (`output strona_%03d.pdf`).
-
-## 3. Przepisy (sprawdzone 01.10.2026)
-
-### Przepis 1. Papier firmowy pod treścią pisma
-```bash
-pdftk pismo.pdf background papier-firmowy.pdf output pismo-firmowe.pdf     # 1. strona papieru pod każdą stroną
-pdftk pismo.pdf multibackground papier-firmowy.pdf output pismo.pdf        # strona N papieru pod stroną N
-pdftk pismo.pdf stamp naklejka.pdf output pismo-stempel.pdf                 # na wierzchu treści
 ```
-Sprawdzone: papier z typst (nagłówek z adresem, stopka z NIP) pod ofertą, 0,23 s, tekst
-`Danaco · ul. Źródlana 7, Warszawa` i treść oferty czytelne, polskie znaki zachowane (pochodzą z
-osadzonych krojów obu plików). Warunki dobrego wyniku: papier w tym samym formacie co pismo (A4),
-treść pisma z marginesami zostawiającymi miejsce na nagłówek i stopkę, tło pisma przezroczyste
-(PDF z edytora tekstu zwykle jest; skan nie – zasłoni papier, wtedy `stamp`).
+pdftk WEJŚCIA [input_pw HASŁA] OPERACJA [ARGUMENTY] output WYJŚCIE [OPCJE]
+pdftk A=oferta.pdf B=cennik.pdf cat A1-2 B1 A3-end output pakiet.pdf
+```
 
-### Przepis 2. Metadane i zakładki
-```bash
-pdftk katalog.pdf dump_data_utf8 output info.txt        # obecne metadane, zakładki, liczba stron
-# edytuj info.txt lub przygotuj własny:
-cat > info.txt <<'EOF'
-InfoBegin
-InfoKey: Title
-InfoValue: Katalog produktów – październik
-InfoBegin
-InfoKey: Author
-InfoValue: Danaco Spółka z o.o.
-BookmarkBegin
-BookmarkTitle: Wstęp i zażółć
-BookmarkLevel: 1
-BookmarkPageNumber: 1
-EOF
-pdftk katalog.pdf update_info_utf8 info.txt output katalog-opisany.pdf
-pdfinfo katalog-opisany.pdf | grep -E 'Title|Author'
-```
-Sprawdzone: `Title: Katalog produktów – październik`, zakładki `"Wstęp i zażółć"` (`mutool show
-plik.pdf outline`). Tytuł dokumentu pokazuje przeglądarka zamiast nazwy pliku i jest wymagany w
-PDF/UA – ustawiaj go w każdym PDF dla klienta.
+Zakresy: `1-5`, `3-end`, `r1` (ostatnia), `even`, `odd`; obrót przy zakresie: `east` (90° w prawo),
+`south`, `west`. Operacje są jednym słowem (`dump_data_fields_utf8`); `output -` pisze na stdout.
+Pełna lista: `references/operacje-i-opcje.md`.
 
-### Przepis 3. Składanie i rozbijanie
-```bash
-pdftk A=oferta.pdf B=cennik.pdf C=regulamin.pdf cat A1-2 B1 A3-end C output pakiet.pdf
-pdftk skan.pdf cat 1-endeast output skan-obrocony.pdf
-pdftk dokument.pdf burst output strona_%03d.pdf         # + plik doc_data.txt z metadanymi
-pdftk skany-nieparzyste.pdf skany-parzyste.pdf shuffle output dwustronny.pdf   # przeplatanie A1 B1 A2 B2…
-```
-`shuffle` składa skan dwustronny z dwóch przebiegów podajnika (parzyste zwykle w odwrotnej
-kolejności: `B=… shuffle A Bend-1`). `burst` zostawia w katalogu `doc_data.txt` – usuń go, jeśli
-nie jest potrzebny.
+## Przepisy
 
-### Przepis 4. Formularz – rozpoznanie pól
-```bash
-pdftk formularz.pdf dump_data_fields_utf8
-pdftk formularz.pdf generate_fdf output szkielet.fdf
-```
-Sprawdzone na formularzu z polami `imie`, `miasto` (tekst) i `zgoda` (pole wyboru): typy pól,
-`FieldStateOption: Off / Yes` dla pola wyboru – **wartość „zaznaczone” jest specyficzna dla
-formularza** (`Yes`, `On`, `1`, `Tak`…), zawsze odczytaj ją z `FieldStateOption`.
+### Papier firmowy pod treścią pisma
 
-### Przepis 5. Formularz z danymi bez polskich znaków (pdftk wystarczy)
-```bash
-pdftk formularz.pdf fill_form dane.xfdf output wypelniony.pdf flatten
+```bash przepis
+cp "$SKILL_DIR/assets/papier.typ" "$SKILL_DIR/assets/pismo.typ" .
+typst compile --ignore-system-fonts papier.typ papier.pdf
+typst compile --ignore-system-fonts pismo.typ pismo.pdf
+pdftk pismo.pdf background papier.pdf output firmowe.pdf
+pdftotext -f 2 -l 2 firmowe.pdf - | grep -E 'Źródlana|NIP|druga'
+# oczekiwane: Danaco · ul. Źródlana 7, Warszawa
+# oczekiwane: Strona druga oferty.
+# oczekiwane: NIP 000-000-00-00
 ```
-XFDF (XML, UTF-8) wygodniej generować niż FDF:
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve"><fields>
-<field name="miasto"><value>Warszawa</value></field>
-<field name="zgoda"><value>Yes</value></field>
-</fields></xfdf>
-```
-`flatten` zamienia pola w treść (nie da się ich już edytować) – wersja do wysyłki i archiwum.
 
-### Przepis 6. Formularz z polskimi znakami (pypdf + pdftk flatten)
-Sprawdzone 01.10.2026: `pdftk fill_form` z XFDF UTF-8 zapisuje poprawne **wartości** pól
-(`FieldValue: Żaneta Łęcka-Ściborska`), ale **wygląd** generuje fontem bez polskich liter – na
-stronie i w `pdftotext` zostaje `aneta` i `Gdask` (także z `flatten`; z `need_appearances`
-przeglądarka poppler zgłasza `couldn't find a font for character U+017B`). Działa:
-```python
-from pypdf import PdfWriter                     # python-dokumenty-2
-w = PdfWriter(clone_from="formularz.pdf")
-w.update_page_form_field_values(w.pages[0], {"imie": "Żaneta Łęcka-Ściborska", "miasto": "Gdańsk"},
-                                auto_regenerate=False)
-w.set_need_appearances_writer(True)
-w.write("wypelniony.pdf")
-```
-```bash
-pdftk wypelniony.pdf output wypelniony-plaski.pdf flatten
-pdftotext wypelniony-plaski.pdf - | grep -c 'Żaneta'        # 1
-```
-Sprawdzone: po spłaszczeniu `Gdańsk`, `Łęcka-Ściborska`, `Żaneta` w tekście strony. Warunek: font
-pola w formularzu musi mieć polskie znaki (tak jest w formularzach z Worda/LibreOffice z krojami
-systemowymi; przy Helvetica/Times bez osadzenia – popraw formularz).
+`background` kładzie pierwszą stronę papieru pod każdą stroną pisma, `multibackground` — stronę N
+pod stroną N, `stamp` i `multistamp` — na wierzchu. Pismo musi mieć przezroczyste tło i marginesy
+na nagłówek i stopkę; skan zasłoni papier, więc dla skanów użyj `stamp`.
 
-### Przepis 7. Załączniki i hasło
-```bash
-pdftk raport.pdf attach_files dane.csv output raport-z-danymi.pdf
-pdftk raport-z-danymi.pdf unpack_files output wypakowane/
-pdftk umowa.pdf output umowa-haslo.pdf owner_pw "$H_WL" user_pw "$H_ODCZ" allow printing
-```
-Sprawdzone: szyfrowanie `R = 4` (AES-128 – maksimum pdftk; do AES-256 `qpdf --encrypt … 256` lub
-`pdfcpu encrypt --key 256`), odszyfrowanie `input_pw` + `cat`. pdftk ostrzega `Using a password on the
-command line interface can be insecure` – w skryptach hasło ze zmiennej odczytanej z pliku 600 albo
-słowo `PROMPT` (hasło ze standardowego wejścia).
+### Tytuł dokumentu i zakładki z polskimi znakami
 
-## 4. Typowe błędy: objaw → przyczyna → naprawa
+```bash przepis
+printf '= Oferta\n#pagebreak()\nStrona druga.\n' > o.typ
+typst compile --ignore-system-fonts o.typ oferta.pdf
+printf 'InfoBegin\nInfoKey: Title\nInfoValue: Oferta – przegląd klimatyzacji\nBookmarkBegin\nBookmarkTitle: Wstęp i zażółć\nBookmarkLevel: 1\nBookmarkPageNumber: 1\n' > info.txt
+pdftk oferta.pdf update_info_utf8 info.txt output opisana.pdf
+pdfinfo opisana.pdf | grep Title
+pdftk opisana.pdf dump_data_utf8 | grep -E 'BookmarkTitle|NumberOfPages'
+# oczekiwane: Title:           Oferta – przegląd klimatyzacji
+# oczekiwane: BookmarkTitle: Wstęp i zażółć
+# oczekiwane: NumberOfPages: 2
+```
+
+Wariant bez `_utf8` psuje polskie znaki. Tytuł pokazuje przeglądarka zamiast nazwy pliku i wymaga go
+PDF/UA — ustawiaj go w każdym PDF dla klienta. Po `cat` numery stron w zakładkach są nieaktualne —
+popraw je drugim `update_info_utf8`.
+
+### Składanie, obrót i rozbijanie
+
+```bash przepis
+printf '= A1\n#pagebreak()\n= A2\n' > a.typ && typst compile --ignore-system-fonts a.typ a.pdf
+printf '= B1\n' > b.typ && typst compile --ignore-system-fonts b.typ b.pdf
+pdftk A=a.pdf B=b.pdf cat B1 A2 A1east output zlozone.pdf
+pdftotext zlozone.pdf - | tr -d '\f' | grep -E '^[AB][12]$' | tr '\n' ' '; echo
+pdfinfo -f 3 -l 3 zlozone.pdf | grep -o 'rot:.*'
+pdftk zlozone.pdf burst output strona_%02d.pdf && ls strona_*.pdf doc_data.txt | tr '\n' ' '
+# oczekiwane: B1 A2 A1
+# oczekiwane: rot:   90
+# oczekiwane: strona_03.pdf
+# oczekiwane: doc_data.txt
+```
+
+`burst` zostawia `doc_data.txt` z metadanymi — usuń go, jeśli nie jest potrzebny. Skan dwustronny
+z dwóch przebiegów podajnika: `pdftk A=nieparzyste.pdf B=parzyste.pdf shuffle A Bend-1 output dwustronny.pdf`.
+
+### Formularz: pola, fill_form i polskie znaki
+
+```bash przepis
+/danaco-nexus/danaco-programs/dokumenty/unoserver/srodowisko/bin/python "$SKILL_DIR/scripts/formularz-probny.py" f.pdf
+pdftk f.pdf dump_data_fields_utf8 | grep -E 'FieldName|FieldStateOption'
+cp "$SKILL_DIR/assets/dane.xfdf" .
+pdftk f.pdf fill_form dane.xfdf output pdftk.pdf flatten
+pdftotext pdftk.pdf - | grep -E 'aneta|Gda' | sed 's/^/pdftk: /'
+printf '{"imie": "Żaneta Łęcka", "miasto": "Gdańsk", "zgoda": "/Yes"}' > dane.json
+python-dokumenty-2 "$SKILL_DIR/scripts/wypelnij-formularz.py" f.pdf dane.json dobry.pdf --plaski
+pdftotext dobry.pdf - | grep -E 'Żaneta|Gdańsk' | sed 's/^/skrypt: /'
+# oczekiwane: FieldName: zgoda
+# oczekiwane: FieldStateOption: Yes
+# oczekiwane: pdftk: Gdask
+# oczekiwane: skrypt: Żaneta Łęcka
+# oczekiwane: skrypt: Gdańsk
+```
+
+`fill_form` zapisuje poprawne wartości, ale rysuje je krojem bez polskich liter („Gdask”, „aneta
+Łcka”). Skrypt ustawia wartości przez pypdf, a wygląd tworzy `pdftk … flatten`. Wartość pola wyboru
+odczytaj z `FieldStateOption` (`Yes`, `On`, `1`, `Tak` zależnie od formularza). `flatten` zamienia pola
+w treść — wersja do wysyłki i archiwum.
+
+### Hasło i otwieranie zaszyfrowanego pliku
+
+```bash przepis
+printf '= Umowa\n' > u.typ && typst compile --ignore-system-fonts u.typ u.pdf
+pdftk u.pdf output z.pdf owner_pw wlasciciel user_pw czytelnik allow printing 2> w.txt
+pdftk z.pdf dump_data > e.txt 2>&1 || grep -o 'Failed to open input PDF file' e.txt
+pdftk z.pdf input_pw czytelnik dump_data 2>/dev/null | grep NumberOfPages
+# oczekiwane: Failed to open input PDF file
+# oczekiwane: NumberOfPages: 1
+```
+
+Hasło w argumentach widać w `ps` (pdftk ostrzega) — w skryptach słowo `PROMPT` (hasło ze stdin)
+albo zmienna z pliku 600. Do AES-256 użyj `qpdf --encrypt … 256`.
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| w wypełnionym formularzu brak ż, ł, ś, ń | pdftk generuje wygląd pól fontem bez polskich znaków | przepis 6 |
-| pole wyboru nie zaznacza się | wartość inna niż `FieldStateOption` | odczytaj dopuszczalne wartości (przepis 4) |
-| `expecting "output" keyword` | `dump_data fields` ze spacją, brak `output` | `dump_data_fields`, sprawdź kolejność |
-| `OWNER PASSWORD REQUIRED` | plik z hasłem właściciela | `input_pw HASŁO` po pliku wejściowym |
-| papier firmowy niewidoczny | strona pisma ma nieprzezroczyste tło (skan) | `stamp` zamiast `background` |
-| podpis cyfrowy nieważny po operacji | pdftk przepisuje plik | wszystkie operacje przed podpisem |
-| zakładki prowadzą do złych stron po `cat` | numery stron w zakładkach sprzed składania | po składaniu `update_info_utf8` z nowymi numerami |
+| brak ż, ł, ś, ń w wypełnionym formularzu | wygląd pól rysowany krojem bez polskich liter | `scripts/wypelnij-formularz.py --plaski` |
+| polskie znaki zepsute w metadanych | `update_info`, `dump_data` bez `_utf8` | warianty `_utf8` |
+| pole wyboru się nie zaznacza | wartość inna niż `FieldStateOption` | odczytaj dopuszczalne wartości |
+| `expecting "output" keyword` | `dump_data fields` ze spacją, brak `output` | `dump_data_fields_utf8`, kolejność argumentów |
+| `Failed to open input PDF file` | plik z hasłem | `input_pw HASŁO` po pliku wejściowym |
+| papier firmowy niewidoczny | nieprzezroczyste tło strony (skan) | `stamp` zamiast `background` |
+| podpis cyfrowy nieważny | pdftk przepisał plik | operacje przed podpisem |
+| formularz XFA się nie wypełnia | dynamiczny formularz XFA | pdftk obsługuje tylko AcroForm |
 
-## 5. Kontrola wyniku
+## Pliki paczki
 
-- `pdfinfo` (tytuł, liczba stron), `mutool show plik.pdf outline` (zakładki).
-- Formularz: `pdftk … dump_data_fields_utf8` (wartości) **i** `pdftotext` (to, co widać) – oba muszą
-  zawierać polskie znaki.
-- Podgląd strony: `pdftoppm -r 80 -png -f 1 -l 1 wynik.pdf podglad`.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/wypelnij-formularz.py` | wypełnienie formularza z JSON z polskimi znakami, kontrola nazw pól, spłaszczenie |
+| `scripts/formularz-probny.py` | formularz AcroForm do prób (pola tekstowe i pole wyboru) |
+| `assets/papier.typ`, `assets/pismo.typ` | wzorce papieru firmowego i pisma A4 z marginesami pod nagłówek i stopkę |
+| `assets/dane.xfdf` | wzorzec danych XFDF dla `fill_form` |
+| `references/operacje-i-opcje.md` | pełna lista operacji, zakresów i opcji wyjścia, uprawnienia przy szyfrowaniu |
+| `references/formularze-i-procesy.md` | formularze krok po kroku, FDF i XFDF, łańcuchy z typst, pyhanko i skanowaniem |
 
-## 5a. Łączenie z innymi programami
+---
 
-- `typst`/`pandoc` (pismo) → przepis 1 (papier firmowy) → przepis 2 (tytuł) → `pyhanko` (podpis).
-- `pdfcpu form export` / przepis 4 → dane z CSV/bazy → przepis 6 → archiwum (`gs` PDF/A).
-- Skan dwustronny: `scanimage --batch` (dwa przebiegi) → `img2pdf` → przepis 3 (`shuffle`) → `ocrmypdf`.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pdftk` · danaco-id-0431 · plik `SKILL.md`

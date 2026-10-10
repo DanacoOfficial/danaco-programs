@@ -10,5 +10,10 @@ export TMPDIR
 export XDG_CACHE_HOME="$K/.cache" BLENDER_USER_RESOURCES="$K/blender-logo3d"
 mkdir -p "$TMPDIR" "$BLENDER_USER_RESOURCES" 2>/dev/null
 # Watki renderu: domyslnie 8 (serwer wspoldzielony; Blender bez -t bierze wszystkie 32). LOGO3D_WATKI=0 = wszystkie.
+# Napis bez --font: ciezki kroj z zasobow (wbudowany kroj Blendera wyglada generycznie); LOGO3D_FONT zmienia domyslny.
+KROJ="${LOGO3D_FONT:-/danaco-nexus/danaco-programs/zasoby/kroje/usemodify/dinish/DINishExpanded-Black.otf}"
+case " $* " in
+  *" --tekst"*) case " $* " in *" --font"*) ;; *) [ -f "$KROJ" ] && set -- "$@" --font "$KROJ";; esac;;
+esac
 exec /danaco-nexus/danaco-programs/3d/blender/program/blender -b --factory-startup --python-exit-code 1 \
   -t "${LOGO3D_WATKI:-8}" -P "$SKRYPT" -- "$@"

@@ -1,0 +1,16 @@
+# skill: accelerate
+# danaco-id: danaco-id-0030
+# program: accelerate
+# plik: assets/konfiguracja-cpu.yaml
+# Konfiguracja jednego procesu na CPU bez mieszanej precyzji (serwer bez GPU).
+compute_environment: LOCAL_MACHINE
+distributed_type: 'NO'
+mixed_precision: 'no'
+num_machines: 1
+num_processes: 1
+machine_rank: 0
+use_cpu: true
+dynamo_config:
+  dynamo_backend: 'NO'
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `accelerate` · danaco-id-0030 · plik `assets/konfiguracja-cpu.yaml`

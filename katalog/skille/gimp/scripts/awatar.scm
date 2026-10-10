@@ -1,0 +1,21 @@
+; skill: gimp · danaco-id: danaco-id-0564 · program: gimp · plik: scripts/awatar.scm
+; awatar.scm
+(define (awatar wej wyj-png wyj-gif rozmiar)
+  (let* ((img (car (gimp-file-load RUN-NONINTERACTIVE wej)))
+         (u8 (gimp-image-convert-precision img PRECISION-U8-NON-LINEAR))
+         (s (car (gimp-image-get-width img)))
+         (h (car (gimp-image-get-height img)))
+         (bok (min s h)))
+    (gimp-image-crop img bok bok (/ (- s bok) 2) (/ (- h bok) 2))
+    (gimp-image-scale img rozmiar rozmiar)
+    (let ((w (vector-ref (car (gimp-image-get-selected-drawables img)) 0)))
+      (gimp-layer-add-alpha w)
+      (gimp-image-select-ellipse img CHANNEL-OP-REPLACE 0 0 rozmiar rozmiar)
+      (gimp-selection-invert img)
+      (gimp-drawable-edit-clear w)
+      (gimp-selection-none img))
+    (file-png-export #:run-mode RUN-NONINTERACTIVE #:image img #:file wyj-png)
+    (gimp-image-convert-indexed img CONVERT-DITHER-FS CONVERT-PALETTE-GENERATE 16 FALSE FALSE "")
+    (file-gif-export #:run-mode RUN-NONINTERACTIVE #:image img #:file wyj-gif)
+    (gimp-image-delete img)))
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

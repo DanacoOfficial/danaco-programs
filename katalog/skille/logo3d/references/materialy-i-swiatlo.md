@@ -1,4 +1,16 @@
+---
+skill: logo3d
+danaco-id: danaco-id-0021
+program: logo3d
+plik: references/materialy-i-swiatlo.md
+temat: "Materiały PBR, światło studia i kamera w logo3d"
+---
+
 # Materiały, światło i kamera – jak myśli fotograf produktowy
+
+## Kiedy czytać ten plik
+
+Czytaj, gdy wybierasz materiał (metal, szkło, plastik w barwie marki, neon), poprawiasz „tani” albo płaski render lub dobierasz HDRI i ujęcie.
 
 ## Zasada nadrzędna
 
@@ -14,7 +26,7 @@ mnożnika `LOGO3D_DIELEKTRYK` (domyślnie 0,05 dla plastik/mat/neon w scenach st
 plastik w barwie marki #2E7D4F (46,125,79) → lico (49,115,73) w ciemnym studiu i (62,126,86)
 w jasnym; mat → 90/255 (ciemny grafit, czytelny na czarnym tle). Szkło wyłączone z mnożnika –
 potrzebuje jasnych odbić (z mnożnikiem robiło się niewidoczne). Porównanie:
-`examples/dielektryki-przed-poprawka.jpg` / `dielektryki-po-poprawce.jpg`.
+`assets/dielektryki-przed-poprawka.jpg` / `dielektryki-po-poprawce.jpg`.
 
 ## Materiały – przepisy
 
@@ -30,7 +42,7 @@ potrzebuje jasnych odbić (z mnożnikiem robiło się niewidoczne). Porównanie:
 | neon | `--material neon --kolor '#ff2bd6' --scena przezroczysta --hdri night --hdri-moc 0.2 --swiatla brak --tlo '#0b0b14'` | kontur (obrys → kontur); blask dodaj w postprodukcji |
 
 Przegląd materiałów na jednym znaku: `scripts/przeglad-materialow.sh` (8 materiałów 480×270/16
-próbek: 17 s łącznie). Plansza: `examples/materialy-plansza.jpg`.
+próbek: 17 s łącznie). Plansza: `assets/materialy-plansza.jpg`.
 
 ## Kamera i kompozycja
 
@@ -42,7 +54,7 @@ próbek: 17 s łącznie). Plansza: `examples/materialy-plansza.jpg`.
 - Proporcje: 16:9 1920×1080 (hero), 1:1 2048×2048 (social, awatar), 4:5 1600×2000, 9:16
   1080×1920, OG 1200×630.
 - Logo z elementami na różnych wysokościach (sygnet stoi na podłodze, napis wyżej) – napis „wisi”
-  nad podłogą (widać w `examples/hero-zloto-podglad.jpg`); to zgodne z układem 2D. Jeśli ma stać –
+  nad podłogą (widać w `assets/hero-zloto-podglad.jpg`); to zgodne z układem 2D. Jeśli ma stać –
   przygotuj osobny układ SVG z napisem na linii podstawy sygnetu.
 
 ## Oświetlenie sceny przezroczystej
@@ -54,7 +66,7 @@ i wybór najlepszego refleksu przed finałem.
 
 Wybór HDRI: `studio` – neutralny; `interior` – ciepłe, bogate odbicia (złoto, szkło); `city` –
 kontrastowy horyzont (chrom); `sunset/sunrise` – kampanie; `night` – neon; `forest/courtyard` –
-marki eko. 997 HDRI Poly Haven 2k (CC0): `ls /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne`.
+marki eko. 997 HDRI Poly Haven 2k: `ls /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne`.
 
 ## Kryteria „drogiego” wyglądu (oceniaj na renderze)
 
@@ -63,3 +75,8 @@ marki eko. 997 HDRI Poly Haven 2k (CC0): `ls /danaco-nexus/danaco-programs/zasob
 3. Tło ciemniejsze od logo, bez jasnej podłogi; odbicie logo w podłodze rozmyte i gasnące.
 4. Prześwietlenia < 0,5% pikseli, szum tła < 1,5% (`scripts/kontrola-renderu.sh`; hero: 0,30% i 0,09%).
 5. Barwa marki (plastik/mat) w licu ±10 jednostek RGB od HEX.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `logo3d` · danaco-id-0021 · plik `references/materialy-i-swiatlo.md`

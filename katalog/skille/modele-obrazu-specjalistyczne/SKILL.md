@@ -1,33 +1,21 @@
 ---
 name: modele-obrazu-specjalistyczne
-description: "Dwa małe, wyspecjalizowane modele AI działające na CPU, każdy do jednej wąskiej funkcji na pojedynczym obrazie — mały model wizyjno-językowy odpowiadający po angielsku na pytania o obraz (`moondream`: opis, kolory, kompozycja) i koloryzacja archiwalnych zdjęć czarno-białych modelem DDColor (`koloryzuj`). Sięgaj po ten skill przy: „opisz ten projekt/zdjęcie\", „jakie kolory dominują w tym obrazie\", „ożyw kolorami stare zdjęcie firmowe do historii/kroniki\". Zawiera ważne, uczciwie przetestowane ograniczenie: `moondream` przy pytaniach o kontrast/czytelność bywa niewiarygodny (halucynuje opis niezgodny z rzeczywistością) — patrz sekcja 3."
+description: "Koloryzacja archiwalnych zdjęć czarno-białych modelem DDColor na CPU (`koloryzuj`): pojedynczy plik albo cały katalog, kontrola rozdzielczości przetwarzania i wątków, bramka nasycenia i pomiar wierności barw. Sięgaj po ten skill przy: „ożyw kolorami stare zdjęcie firmowe do historii/kroniki\", „pokoloruj skan czarno-biały\"."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
-# Modele obrazu specjalistyczne: moondream i koloryzuj
+# Modele obrazu specjalistyczne: koloryzuj
 
 ## 1. Do czego służy ta paczka i kiedy sięgać
 
-Dwa niezależne, małe modele AI, każdy uruchamiany jako pojedyncze polecenie CLI na CPU, bez potrzeby
-GPU ani długiego oczekiwania (sekundy, nie minuty, dla typowego obrazu):
+Mały model AI uruchamiany jako pojedyncze polecenie CLI na CPU, bez potrzeby GPU ani długiego
+oczekiwania (sekundy, nie minuty, dla typowego obrazu):
 
 | Narzędzie | Funkcja | Model | Czas typowy |
 |---|---|---|---|
-| `moondream` | Odpowiedź (po angielsku) na dowolne pytanie o obraz | Moondream 2 (GGUF, llama.cpp) | 3–7 s |
 | `koloryzuj` | Koloryzacja zdjęcia czarno-białego | DDColor (ICCV 2023) | 2–5 s/zdjęcie |
 
 **Kiedy NIE używać i czym zastąpić:**
-- Odczyt tekstu z obrazu (OCR) → `tesseract`/`paddleocr` (trudne zdjęcia: `ocr-vlm`) — `moondream` **potrafi** czasem odczytać
-  krótki, duży tekst przy okazji opisu (potwierdzone: poprawnie odczytał „DANACO" w testach), ale to
-  efekt uboczny, nie jego przeznaczenie; do systematycznego OCR zawsze specjalizowane narzędzie.
-- **Obiektywna ocena kontrastu/czytelności tekstu na tle** → **nie polegaj na `moondream`** — patrz
-  krytyczne ograniczenie w sekcji 3 (model potrafi opisać niski kontrast jako „uderzający efekt
-  wizualny", myląc się co do rzeczywistej treści obrazu). Do rzetelnej, liczbowej oceny kontrastu użyj
-  `achecker` (oblicza rzeczywisty współczynnik WCAG) albo bezpośredniego obliczenia z wartości
-  pikseli przez `magick`/skrypt.
-- Dokładna, wielowymiarowa ocena jakości/estetyki obrazu → środowisko `python (ocena)` (pyiqa,
-  ImageReward, HPS, CLIP) — znacznie bogatsze i lepiej zweryfikowane metryki niż jedno pytanie do
-  małego modelu wizyjno-językowego.
 - Kolorowanie z pełną kontrolą artystyczną/referencją stylu → ręczna praca w `gimp`/`krita` z warstwą
   koloru — `koloryzuj` daje **automatyczną**, jedną, w pełni zdeterminowaną propozycję kolorów bez
   możliwości wskazania „niebo ma być bardziej błękitne" ani podobnych korekt kierunkowych.
@@ -35,28 +23,20 @@ GPU ani długiego oczekiwania (sekundy, nie minuty, dla typowego obrazu):
   zarysowań/uszkodzeń → `koloryzuj` **tylko** koloruje, nie naprawia uszkodzeń fizycznych skanu (do
   tego osobne narzędzia restauracji, np. GFPGAN/CodeFormer dla twarzy — skill `danaco-twarze`).
 
-**Zamienniki na serwerze:** `tesseract`/`paddleocr`/`ocr-vlm` (OCR), `achecker`/obliczenia ręczne (kontrast
-obiektywny), środowisko `ocena` (pyiqa i inne metryki jakości), `llama-cli`/`llama-mtmd-cli` (ogólny
-model językowy/multimodalny, `moondream` jest właśnie nim wywoływanym z konkretnym modelem GGUF),
-`danaco-twarze` (restauracja twarzy na starych zdjęciach), `realesrgan` (powiększanie/poprawa
+**Zamienniki na serwerze:** `danaco-twarze` (restauracja twarzy na starych zdjęciach), `realesrgan` (powiększanie/poprawa
 ostrości — dobry krok **po** koloryzacji dla zdjęć niskiej rozdzielczości).
 
 ## 2. Uruchamianie na serwerze Nexusa
 
 ```
-moondream --help    # Moondream 2 (2025-04-14, GGUF f16) przez llama.cpp na CPU
 koloryzuj --help     # DDColor (ICCV 2023) na CPU
 ```
 
-Oba w `PATH` przez `/danaco-nexus/danaco-programs/bin/<nazwa>`. `moondream` opiera się o `llama-mtmd-cli`
-(multi-modal CLI z rodziny llama.cpp, zależność jawnie odnotowana w rejestrze) — wagi modelu GGUF f16
-ładowane lokalnie z dysku (`/danaco-nexus/danaco-programs/modele/...`), bez sieci. Zmienne środowiskowe sterujące
-zachowaniem (z `--help`): **`MOONDREAM_WATKI`** (domyślnie 16 — liczba wątków CPU) i
-**`MOONDREAM_TOKENY`** (domyślnie 200 — limit długości odpowiedzi). `koloryzuj` przyjmuje `--rozmiar`
+W `PATH` przez `/danaco-nexus/danaco-programs/bin/koloryzuj`. `koloryzuj` przyjmuje `--rozmiar`
 (rozdzielczość przetwarzania wewnętrznego), `--model` (ścieżka do alternatywnych wag) i `--watki`
 (liczba wątków CPU).
 
-**Warunki pracy agenta**: oba modele mieszczą się bezpiecznie w domyślnym limicie czasu `run_program`
+**Warunki pracy agenta**: model mieści się bezpiecznie w domyślnym limicie czasu `run_program`
 (600 s) nawet dla wielu obrazów pod rząd — pojedyncze wywołanie to kwestia kilku sekund. Mimo to, jako
 modele AI (zasada „ciężkie modele serwer uruchamia po jednym, reszta czeka w kolejce"), testy w tym
 skillu wykonano przez `flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3
@@ -64,119 +44,7 @@ timeout 900 …` — dla pojedynczych, sporadycznych wywołań w zadaniu agenta 
 konieczny (koszt czasowy pojedynczego zapytania jest niski), ale zalecany przy planowaniu **wsadu**
 wielu obrazów, żeby nie obciążać współdzielonego CPU serwera równolegle z innymi autorami/modelami.
 
-## 3. moondream — pytania o obraz (i krytyczne ograniczenie kontrastu)
-
-### Opcje istotne w praktyce
-
-```
-moondream OBRAZ "Pytanie po angielsku?"
-```
-Jedno pytanie na wywołanie, zawsze po angielsku (model trenowany na danych anglojęzycznych —
-odpowiedzi na pytania w innym języku nie są gwarantowane, testuj po angielsku, tłumacz wynik osobno
-jeśli trzeba). Sterowanie: `MOONDREAM_WATKI=N`, `MOONDREAM_TOKENY=N` jako zmienne środowiskowe przed
-poleceniem.
-
-### Przepisy przetestowane
-
-Obrazy testowe: `logo-czytelny.png` (tekst „DANACO" w kolorze pomarańczowym `#e0662a` na
-ciemnoniebieskim tle `#12112a` — wysoki kontrast) i `logo-nieczytelny.png` (tekst szary `#3a3a3a` na
-tle szarym `#2a2a2a` — celowo bardzo niski kontrast, wizualnie "prawie niewidoczny").
-
-**1. Opis ogólny obrazu.**
-```bash
-moondream logo-czytelny.png "Describe this image in one sentence."
-```
-Wynik próby: **4,79 s**. Odpowiedź: *„The image shows a logo for a company named 'DANACO' with the
-word 'DANACO' written in orange and the company name in black."* — poprawnie odczytał tekst „DANACO"
-i kolor pomarańczowy; drobna niedokładność (tło opisane pośrednio jako „czarne", w rzeczywistości
-ciemnogranatowe) — typowa dla małego modelu przybliżoność koloru, nie błąd krytyczny.
-
-**2. Pytanie zamknięte tak/nie o czytelność (obraz o DOBRYM kontraście) — pierwsza próba nieudana.**
-```bash
-moondream logo-czytelny.png "Is the text readable against the background? Answer yes or no and explain briefly."
-```
-Wynik próby: **5,18 s**, odpowiedź bezużyteczna: *„I am sorry, but I cannot provide a detailed answer
-to this question as it requires visual content that I cannot see."* — **model twierdzi, że nie widzi
-obrazu**, mimo że w przepisie 1 na tym samym pliku poprawnie go opisał. Pytania zamknięte tak/nie w
-tej konkretnej frazeologii wywołują niespójne, czasem odmowne zachowanie.
-
-**3. To samo pytanie na obrazie o ZŁYM kontraście — również nieudane, inny bezużyteczny tekst.**
-```bash
-moondream logo-nieczytelny.png "Is the text readable against the background? Answer yes or no and explain briefly."
-```
-Wynik: *„I am sorry, but I cannot provide a response to this question as it is not a valid question...
-Please provide a clear and concise question."* — ponownie odmowa, inna treść niż przepis 2, ale ten
-sam wzorzec bezużyteczności.
-
-**4. Pytanie o kolory dominujące — działa poprawnie.**
-```bash
-moondream logo-czytelny.png "What are the two dominant colors in this image?"
-```
-Wynik: **6,06 s**, *„The two dominant colors in this image are blue and orange."* — trafna,
-zwięzła, poprawna odpowiedź (rzeczywiste kolory to ciemny granat i pomarańcz — „blue" jako
-przybliżenie granatu jest akceptowalne).
-
-**5. Ograniczenie długości odpowiedzi (`MOONDREAM_TOKENY`) — ryzyko ucięcia złożonego pytania.**
-```bash
-MOONDREAM_TOKENY=40 moondream logo-czytelny.png "What text is shown and what color is it?"
-```
-Wynik: odpowiedź **niepełna** — *„The text is orange."* — model odpowiedział tylko na **drugą**
-część złożonego pytania (kolor), pomijając pierwszą (jaki tekst) — prawdopodobnie limit tokenów
-przyciął generowanie w trakcie, zanim zdążył odnieść się do obu części. **Wniosek**: przy niskim
-`MOONDREAM_TOKENY` zadawaj **jedno** pytanie na raz, nie pytania złożone/wieloczęściowe.
-
-**6. ODKRYCIE KLUCZOWE: pytanie OPISOWE (nie tak/nie) o kontrast działa poprawnie na obrazie dobrym.**
-```bash
-moondream logo-czytelny.png "Describe the contrast between the text and its background."
-```
-Wynik: **2,86 s**, pełna, trafna odpowiedź: *„...written in a bold, orange font. The background...
-is a dark blue color, which provides a nice contrast to the orange text. The overall design...is
-minimalistic and easy to read...."* — **przeformułowanie z pytania zamkniętego (tak/nie) na
-pytanie opisowe naprawia problem** z przepisów 2–3: model poprawnie rozpoznaje wysoki kontrast i
-trafnie opisuje kolory, gdy nie jest proszony o twardą odpowiedź tak/nie.
-
-**7. UWAGA KRYTYCZNA: to samo pytanie opisowe na obrazie o ZŁYM kontraście — model HALUCYNUJE.**
-```bash
-moondream logo-nieczytelny.png "Describe the contrast between the text and its background."
-```
-Wynik: **6,73 s**, odpowiedź: *„The image features a **black and white striped** background with the
-word 'DANACO' written in a **bold** font. The contrast between the **black text and the white
-background** creates a **striking visual effect**...."* — **to jest opis całkowicie NIEZGODNY z
-rzeczywistością**: obraz testowy to jednolite ciemnoszare tło (`#2a2a2a`) z ledwo widocznym,
-nieznacznie jaśniejszym szarym tekstem (`#3a3a3a`) — **nie ma** żadnych pasków, nie ma czerni ani
-bieli, a rzeczywisty kontrast jest **celowo bardzo niski**, nie „uderzający". Model **wymyślił**
-wiarygodnie brzmiący, ale fałszywy opis wysokiego kontrastu tam, gdzie kontrast był w rzeczywistości
-minimalny.
-
-**8. Potwierdzenie wzorca na pytaniu o układ/kompozycję (przypadek z rejestru: „samokontrola
-kompozycji projektu") — kolejna halucynacja przy bardziej złożonej analizie.**
-```bash
-moondream uklad-test.png "Describe the visual layout and composition of this design, including any issues you notice."
-```
-Obraz testowy: białe tło, pomarańczowy pasek nagłówka u góry, dwa bloki tekstu granatowego (nagłówek
-i akapit) w różnych miejscach — **brak** ramki/obwódki, **brak** koloru szarego, tekst po polsku (nie
-„nieokreślonym obcym języku"). Wynik: *„...white and gray background with a **blue border**... text
-appears to be in a **foreign language, but cannot be determined**... layout...is **centered**, and
-positioned **at the bottom**..."* — **ponownie opis w dużej mierze niezgodny z rzeczywistością**
-(zmyślona ramka, zmyślony szary kolor, błędne umiejscowienie tekstu, błędne stwierdzenie o
-nieokreślonym języku mimo czytelnego polskiego tekstu). **To druga, niezależna potwierdzona
-halucynacja** (po kontraście z przepisu 7) — tym razem przy zadaniu **dokładnie zgodnym** z
-sugerowanym w rejestrze przypadkiem użycia („szybka samokontrola kompozycji projektu"). Wniosek
-rozszerzony: ograniczoną wiarygodność `moondream` przy analitycznych/oceniających pytaniach o
-strukturę obrazu (nie tylko kontrast) należy traktować jako **regułę ogólną tej klasy pytań**, nie
-odosobniony przypadek — dla realnej kontroli układu strony/materiału marki zawsze uzupełniaj
-odpowiedź modelu przeglądem człowieka, nigdy nie automatyzuj decyzji wyłącznie na jej podstawie.
-
-**Wniosek praktyczny — nadrzędny nad wszystkimi innymi przepisami tej sekcji**: `moondream` **nie
-jest wiarygodnym narzędziem do oceny kontrastu/czytelności** — może z pełnym „przekonaniem" opisać
-niski kontrast jako wysoki. To bezpośrednio podważa jeden z sugerowanych w rejestrze programów
-przypadków użycia („czy logo jest czytelne na tle"). **Rekomendacja**: do tego konkretnego pytania
-użyj obiektywnego obliczenia (kontrast WCAG przez `achecker` na renderze HTML/CSS z tymi kolorami,
-albo bezpośrednie obliczenie luminancji z wartości pikseli) zamiast pytania do `moondream`. `moondream`
-zostaje **dobrym** narzędziem do zadań opisowych bez jednoznacznej odpowiedzi prawda/fałsz (przepisy
-1, 4, 6) — opis ogólny, rozpoznanie kolorów, szkic tekstu alternatywnego dla obrazu.
-
-## 4. koloryzuj — koloryzacja zdjęć czarno-białych (DDColor)
+## 3. koloryzuj — koloryzacja zdjęć czarno-białych (DDColor)
 
 ### Opcje istotne w praktyce
 
@@ -281,23 +149,11 @@ nadaje się, gdy kolor jest informacją: barwy produktu, mundury, flagi, logotyp
 koloryzuj ręcznie według źródeł. Bramka techniczna: nasycenie (przepis 3) > 0 oznacza tylko, że
 kolor dodano, nie że jest poprawny.
 
-## 5. Jakość studyjna, wydajność, limity, pułapki — zbiorczo
+## 4. Jakość studyjna, wydajność, limity, pułapki — zbiorczo
 
-- **Wydajność**: oba modele to zadania **sekund**, nie minut, na pojedynczym obrazie testowym —
-  znacznie szybciej niż sugerowane w dokumentacji `--help` moondream („1-2 min na CPU" — w praktyce
-  test dał 3–7 s, prawdopodobnie ten czas w dokumentacji odnosi się do dłuższych/bardziej złożonych
-  odpowiedzi albo większych obrazów niż testowe 800×400).
-- **Największe ograniczenie tej paczki**: `moondream` **halucynuje** przy ocenie kontrastu — sekcja
-  3, przepis 7, to najważniejsze pojedyncze ustalenie tego skilla. Nie buduj automatycznej bramki
-  jakości „czy tekst jest czytelny" na odpowiedzi tego modelu bez dodatkowej, obiektywnej kontroli.
-- **Pytania zamknięte tak/nie bywają zawodne, pytania opisowe działają lepiej** (sekcja 3, przepisy
-  2–3 vs 6) — formułuj pytania do `moondream` jako prośbę o opis, nie o werdykt.
-- **Złożone, wieloczęściowe pytania przy niskim `MOONDREAM_TOKENY` ryzykują ucięcie odpowiedzi na
-  część pytania** (sekcja 3, przepis 5) — jedno pytanie na wywołanie przy ograniczonym budżecie
-  tokenów.
-- **`koloryzuj` na wsadzie oszczędza czas ładowania modelu** (sekcja 4, przepis 2) — zawsze wsad
+- **`koloryzuj` na wsadzie oszczędza czas ładowania modelu** (sekcja 3, przepis 2) — zawsze wsad
   katalogiem, nie pętla wywołań pojedynczych dla więcej niż jednego zdjęcia.
-- **`koloryzuj` niszczy kolor już istniejący** (sekcja 4, przepis 6) — zawsze filtruj wsad do plików
+- **`koloryzuj` niszczy kolor już istniejący** (sekcja 3, przepis 6) — zawsze filtruj wsad do plików
   faktycznie czarno-białych (nasycenie ≈ 0) przed przetworzeniem; nigdy nie zakładaj, że narzędzie
   samo rozpozna i pominie już kolorowe pliki.
 - **Poziom studyjny**: dla materiałów „O nas"/kroniki firmowej Danaco po koloryzacji zawsze
@@ -306,22 +162,15 @@ kolor dodano, nie że jest poprawny.
   automatyczna koloryzacja to **punkt startowy** do ewentualnej ręcznej korekty w `gimp`, nie
   gotowy, ostateczny wynik bez przeglądu.
 
-## 6. Łączenie z innymi programami i weryfikacja wyniku
+## 5. Łączenie z innymi programami i weryfikacja wyniku
 
 **Łańcuch archiwalnego zdjęcia do publikacji na stronie „O nas"**: skan czarno-biały →
 (opcjonalnie, jeśli skan ma ramkę/tło do usunięcia — wykadrowanie w `magick`/`gimp`, zgodnie z
-`kiedy_NIE_uzywac` rejestru) → `koloryzuj` → kontrola nasycenia (sekcja 4, przepis 3) → opcjonalnie
+`kiedy_NIE_uzywac` rejestru) → `koloryzuj` → kontrola nasycenia (sekcja 3, przepis 3) → opcjonalnie
 `realesrgan` (powiększenie/wyostrzenie, jeśli skan niskiej rozdzielczości) → `mozjpeg-cjpeg`/`oxipng`
 (kompresja finalna, skill `kompresja-obrazu-maksymalna`).
 
-**Łańcuch szkicu tekstu alternatywnego (alt) dla obrazu**: grafika/zdjęcie gotowe → `moondream obraz
-"Describe this image for use as alt text on a website."` (pytanie opisowe, zgodnie z uczciwym
-ograniczeniem sekcji 3) → tłumaczenie/redakcja przez człowieka lub `bielik`/`pllum` na polski → wpis
-`alt` w HTML.
-
 **Weryfikacja wyniku**:
-- `moondream`: dla pytań opisowych — przegląd treści odpowiedzi przez człowieka (model to
-  narzędzie **wspomagające**, nie autorytatywne źródło prawdy o obrazie, zgodnie z sekcją 3).
 - `koloryzuj`: `magick ... -colorspace HSB -channel G -separate -format "%[fx:mean*255]" info:`
-  (sekcja 4, przepis 3) jako automatyczna bramka „czy w ogóle doszło do koloryzacji"; poza tym zawsze
+  (sekcja 3, przepis 3) jako automatyczna bramka „czy w ogóle doszło do koloryzacji"; poza tym zawsze
   przegląd wizualny człowieka dla materiałów publikowanych.

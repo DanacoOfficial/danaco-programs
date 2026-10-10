@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- skill: pagedjs-cli | danaco-id: danaco-id-0426 | program: pagedjs-cli | plik: assets/raport.html -->
+<!-- Raport próbny cech CSS Paged Media: nagłówek bieżący, „Strona X z Y”, spis treści z numerami stron, przypis, długa tabela. -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Raport kwartalny</title>
+<style>
+@page { size: A4; margin: 25mm 20mm;
+  @top-center { content: string(rozdzial); font: 9pt sans-serif; color: #555; }
+  @bottom-right { content: "Strona " counter(page) " z " counter(pages); font: 9pt sans-serif; } }
+@page :first { @top-center { content: none; } }
+body { font: 11pt/1.45 serif; }
+h1 { string-set: rozdzial content(); break-before: page; font-family: sans-serif; }
+h1:first-of-type { break-before: auto; }
+nav a { display: block; }
+nav a::after { content: " … str. " target-counter(attr(href), page); }
+.przypis { float: footnote; font-size: 8pt; }
+table { border-collapse: collapse; width: 60%; }
+td, th { border: 1px solid #999; padding: 2px 6px; text-align: left; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+</style>
+</head>
+<body>
+<nav><a href="#r1">Wprowadzenie</a><a href="#r2">Wyniki finansowe</a></nav>
+<h1 id="r1">Wprowadzenie</h1>
+<p>Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. Przedsiębiorstwo zrealizowało w kwartale szereg przedsięwzięć konsolidacyjnych, co wymagało niekonwencjonalnych rozwiązań organizacyjnych i technicznych. <span class="przypis">Dane według sprawozdania zarządu.</span></p>
+<h1 id="r2">Wyniki finansowe</h1>
+<table><thead><tr><th>Miesiąc</th><th>Przychód</th></tr></thead><tbody>
+<tr><td>Miesiąc 1</td><td>1037 zł</td></tr>
+<tr><td>Miesiąc 2</td><td>1074 zł</td></tr>
+<tr><td>Miesiąc 3</td><td>1111 zł</td></tr>
+<tr><td>Miesiąc 4</td><td>1148 zł</td></tr>
+<tr><td>Miesiąc 5</td><td>1185 zł</td></tr>
+<tr><td>Miesiąc 6</td><td>1222 zł</td></tr>
+<tr><td>Miesiąc 7</td><td>1259 zł</td></tr>
+<tr><td>Miesiąc 8</td><td>1296 zł</td></tr>
+<tr><td>Miesiąc 9</td><td>1333 zł</td></tr>
+<tr><td>Miesiąc 10</td><td>1370 zł</td></tr>
+<tr><td>Miesiąc 11</td><td>1407 zł</td></tr>
+<tr><td>Miesiąc 12</td><td>1444 zł</td></tr>
+<tr><td>Miesiąc 13</td><td>1481 zł</td></tr>
+<tr><td>Miesiąc 14</td><td>1518 zł</td></tr>
+<tr><td>Miesiąc 15</td><td>1555 zł</td></tr>
+<tr><td>Miesiąc 16</td><td>1592 zł</td></tr>
+<tr><td>Miesiąc 17</td><td>1629 zł</td></tr>
+<tr><td>Miesiąc 18</td><td>1666 zł</td></tr>
+<tr><td>Miesiąc 19</td><td>1703 zł</td></tr>
+<tr><td>Miesiąc 20</td><td>1740 zł</td></tr>
+<tr><td>Miesiąc 21</td><td>1777 zł</td></tr>
+<tr><td>Miesiąc 22</td><td>1814 zł</td></tr>
+<tr><td>Miesiąc 23</td><td>1851 zł</td></tr>
+<tr><td>Miesiąc 24</td><td>1888 zł</td></tr>
+<tr><td>Miesiąc 25</td><td>1925 zł</td></tr>
+<tr><td>Miesiąc 26</td><td>1962 zł</td></tr>
+<tr><td>Miesiąc 27</td><td>1999 zł</td></tr>
+<tr><td>Miesiąc 28</td><td>2036 zł</td></tr>
+<tr><td>Miesiąc 29</td><td>2073 zł</td></tr>
+<tr><td>Miesiąc 30</td><td>2110 zł</td></tr>
+<tr><td>Miesiąc 31</td><td>2147 zł</td></tr>
+<tr><td>Miesiąc 32</td><td>2184 zł</td></tr>
+<tr><td>Miesiąc 33</td><td>2221 zł</td></tr>
+<tr><td>Miesiąc 34</td><td>2258 zł</td></tr>
+<tr><td>Miesiąc 35</td><td>2295 zł</td></tr>
+<tr><td>Miesiąc 36</td><td>2332 zł</td></tr>
+<tr><td>Miesiąc 37</td><td>2369 zł</td></tr>
+<tr><td>Miesiąc 38</td><td>2406 zł</td></tr>
+<tr><td>Miesiąc 39</td><td>2443 zł</td></tr>
+<tr><td>Miesiąc 40</td><td>2480 zł</td></tr>
+<tr><td>Miesiąc 41</td><td>2517 zł</td></tr>
+<tr><td>Miesiąc 42</td><td>2554 zł</td></tr>
+<tr><td>Miesiąc 43</td><td>2591 zł</td></tr>
+<tr><td>Miesiąc 44</td><td>2628 zł</td></tr>
+<tr><td>Miesiąc 45</td><td>2665 zł</td></tr>
+<tr><td>Miesiąc 46</td><td>2702 zł</td></tr>
+<tr><td>Miesiąc 47</td><td>2739 zł</td></tr>
+<tr><td>Miesiąc 48</td><td>2776 zł</td></tr>
+<tr><td>Miesiąc 49</td><td>2813 zł</td></tr>
+<tr><td>Miesiąc 50</td><td>2850 zł</td></tr>
+<tr><td>Miesiąc 51</td><td>2887 zł</td></tr>
+<tr><td>Miesiąc 52</td><td>2924 zł</td></tr>
+<tr><td>Miesiąc 53</td><td>2961 zł</td></tr>
+<tr><td>Miesiąc 54</td><td>2998 zł</td></tr>
+<tr><td>Miesiąc 55</td><td>3035 zł</td></tr>
+<tr><td>Miesiąc 56</td><td>3072 zł</td></tr>
+<tr><td>Miesiąc 57</td><td>3109 zł</td></tr>
+<tr><td>Miesiąc 58</td><td>3146 zł</td></tr>
+<tr><td>Miesiąc 59</td><td>3183 zł</td></tr>
+<tr><td>Miesiąc 60</td><td>3220 zł</td></tr>
+</tbody></table>
+</body>
+</html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `pagedjs-cli` · danaco-id-0426 · plik `assets/raport.html` -->

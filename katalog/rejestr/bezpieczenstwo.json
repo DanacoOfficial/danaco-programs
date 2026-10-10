@@ -434,34 +434,36 @@
         "interaktywny przegląd zapisu ruchu .mitm",
         "zatrzymaj i zmień żądanie do API przed wysłaniem"
       ],
-      "wywolanie": "mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm",
+      "wywolanie": "mitmproxy --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 -w ruch.mitm",
       "proba": "mitmproxy --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "mitmproxy",
       "wersja": "12.2.3",
-      "krotki_opis": "Przegląda i edytuje ruch HTTP(S) na żywo w interfejsie tekstowym terminala.",
-      "opis_szczegolowy": "Do czego: mitmproxy 12.2.3: proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux) - przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r). Certyfikat CA w ~/.config/mitmproxy; skrypty i CI - mitmdump, przeglądarka - mitmweb.\nKiedy używać: podgląd ruchu HTTP(S) aplikacji w terminalu tmux; interaktywny przegląd zapisu ruchu .mitm; zatrzymaj i zmień żądanie do API przed wysłaniem.\nKiedy nie używać: Automatyczny zapis i filtrowanie bez interfejsu: mitmdump.\nWywołanie (przykład): mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm\nTest działania: `mitmproxy --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Interfejs tekstowy wymaga terminala (tmux); w skryptach używaj mitmdump.\n- Certyfikat CA w katalogu konfiguracji konta — klient musi mu zaufać.\nPowiązane programy: mitmdump, mitmweb.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md."
+      "krotki_opis": "Pośredniczy w ruchu HTTP(S) własnych aplikacji i pokazuje go w interfejsie tekstowym terminala: przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA zaufanym tylko w procesie klienta. Interfejs działa w tmux, także sterowany skryptem. Wybierz go do interaktywnego przeglądu ruchu i zapisów .mitm. Zapis i filtrowanie w skryptach robi mitmdump, panel w przeglądarce mitmweb, skan podatności zap.",
+      "opis_szczegolowy": "Do czego: mitmproxy 12.2.3 (środowisko kod/mitmproxy) to pośrednik HTTP(S) z interfejsem tekstowym: lista przepływów, szczegóły żądania i odpowiedzi, filtry (~u, ~m, ~c), zatrzymywanie (intercept), edycja, ponawianie, zapis -w i odczyt -r, tryb --mode reverse:URL, addony -s. Nakładka ustawia confdir w katalogu konfiguracji konta (domyślny ~/.mitmproxy jest niezapisywalny); tam powstaje CA pośrednika.\nKiedy używać: interaktywny podgląd ruchu własnej aplikacji w tmux; przegląd zapisu .mitm; zatrzymanie i zmiana żądania do API przed wysłaniem; odwrotne proxy przed lokalną aplikacją.\nKiedy nie używać: zapis, filtrowanie i maskowanie w skryptach i CI — mitmdump; pokazanie ruchu człowiekowi w przeglądarce — mitmweb; skan podatności — zap; konfiguracja TLS serwera — testssl.sh; pojedyncze żądanie — curl.\nWywołanie (przykład): mitmproxy --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 -w ruch.mitm\nTest działania: `mitmproxy --version` — wynik weryfikacji 2026-10-10: działa, 12.2.3; zapis przepływu HTTPS przez pośrednika, filtr offline, maskowanie sekretów i przegląd zapisu w interfejsie sterowanym przez tmux (szczegóły GET /dane.json) przeszły; danaco-skill-test zgodny (6 przepisów).\nPułapki:\n- Bez --listen-host 127.0.0.1 pośrednik nasłuchuje na wszystkich interfejsach.\n- mitmproxy -r bez -n otwiera też port 8080 i kończy się „address already in use”, gdy jest zajęty.\n- Interfejs wymaga terminala — w skryptach tmux z własnym serwerem -L albo mitmdump.\n- curl kod 60 to brak zaufania do CA pośrednika (--cacert); 502 to niezaufany certyfikat celu.\n- mitmproxy --help poza terminalem kończy się kodem 1.\n- Zapis zawiera sekrety — maskuj offline przed przekazaniem.\nPowiązane programy: mitmdump, mitmweb, tmux, curl, zap, testssl.sh.\nPełna instrukcja: skill mitmproxy — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "mitmweb",
       "id": "danaco-id-0073",
       "sciezka": "/danaco-nexus/danaco-programs/bin/mitmweb",
       "dzial": "bezpieczenstwo",
-      "do_czego": "mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.",
+      "do_czego": "mitmweb (mitmproxy 12.2.3): pośrednik HTTP(S) z panelem w przeglądarce (127.0.0.1:8081, token) — przepływy, edycja i ponawianie żądań, eksport jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA.",
       "kiedy_uzywac": [
-        "interaktywny podgląd ruchu HTTP w przeglądarce",
-        "pokazanie użytkownikowi zapytań aplikacji do API",
-        "diagnoza zapytań frontendu przez odwrotne proxy"
+        "pokaż człowiekowi w przeglądarce ruch aplikacji do API",
+        "diagnoza zapytań frontendu przez odwrotne proxy",
+        "ponowienie i eksport żądania jako curl"
       ],
-      "wywolanie": "mitmweb --mode reverse:http://127.0.0.1:3000 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser",
+      "wywolanie": "mitmweb --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser",
       "proba": "mitmweb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "mitmweb",
       "wersja": "12.2.3",
-      "krotki_opis": "Pokazuje przechwycony ruch HTTP(S) w interfejsie przeglądarkowym na 127.0.0.1.",
-      "opis_szczegolowy": "Do czego: mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.\nKiedy używać: interaktywny podgląd ruchu HTTP w przeglądarce; pokazanie użytkownikowi zapytań aplikacji do API; diagnoza zapytań frontendu przez odwrotne proxy.\nKiedy nie używać: Praca w skrypcie bez człowieka: mitmdump.\nWywołanie (przykład): mitmweb --mode reverse:http://127.0.0.1:3000 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser\nTest działania: `mitmweb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Interfejs na 127.0.0.1:8081 — dostęp z zewnątrz tylko tunelem SSH.\n- Ma token dostępu do interfejsu — nie udostępniaj adresu z tokenem.\nPowiązane programy: mitmproxy, mitmdump.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md."
+      "krotki_opis": "Pośrednik HTTP i HTTPS z panelem w przeglądarce chronionym tokenem: lista przechwyconych przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny przed lokalną aplikacją, odszyfrowanie HTTPS własnym CA. Służy do pokazania człowiekowi, co aplikacja wysyła do API, na czas diagnozy i tylko na 127.0.0.1 z dostępem przez tunel SSH. Praca w skrypcie bez człowieka to mitmdump, a automatyczny skan podatności aplikacji zap.",
+      "opis_szczegolowy": "Do czego: mitmweb z mitmproxy 12.2.3 (środowisko /danaco-nexus/danaco-programs/kod/mitmproxy) przekazuje ruch klienta do celu i pokazuje przepływy w panelu WWW chronionym tokenem; pozwala edytować i ponawiać żądania oraz eksportować je jako curl. Działa jako zwykłe proxy (-p) albo odwrotne (--mode reverse:URL); nakładka ustawia katalog CA w ~/.config/mitmproxy, bo ~/.mitmproxy jest niezapisywalny.\nKiedy używać: pokazanie człowiekowi ruchu aplikacji do API; diagnoza zapytań frontendu przez odwrotne proxy; ręczne ponowienie żądania.\nKiedy nie używać: praca w skrypcie i CI — mitmdump; skan podatności — zap; konfiguracja TLS serwera — testssl.sh; pojedyncze żądanie — curl.\nWejście i wyjście: ruch klienta na porcie pośrednika; panel na --web-host i --web-port, adres z tokenem w logu startu.\nWywołanie (przykład): mitmweb --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser\nTest działania: `mitmweb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (12.2.3); 6 przepisów skilla przechodzi (panel bez tokenu 403, nasłuch tylko na 127.0.0.1, HTTPS przez pośrednika z --cacert, odwrotne proxy HTTP i HTTPS 200).\nPułapki:\n- Zawsze --listen-host 127.0.0.1 i --web-host 127.0.0.1; z zewnątrz tylko tunel SSH.\n- Adres panelu z tokenem daje wgląd w cały ruch, także hasła i ciasteczka — nie udostępniaj go.\n- Klient musi ufać CA pośrednika (curl --cacert, inaczej kod 60); cel z certyfikatem samopodpisanym daje 502 bez ssl_verify_upstream_trusted_ca.\n- Tylko własny ruch i cele lokalne, proces zatrzymaj po diagnozie; --help kończy się kodem 1.\nPowiązane programy: mitmdump, zap, curl, testssl.sh.\nPełna instrukcja: skill mitmweb — /danaco-nexus/danaco-programs/katalog/skille/mitmweb/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "mraptor",
@@ -715,18 +717,21 @@
       "id": "danaco-id-0084",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pysemgrep",
       "dzial": "bezpieczenstwo",
-      "do_czego": "pysemgrep: starsza, pythonowa implementacja CLI Semgrep 1.177.0, do której przekazuje część poleceń główny semgrep; wprost tylko do diagnozy. Nakładka trzyma dziennik i ustawienia w katalogu konta.",
+      "do_czego": "pysemgrep (Semgrep 1.177.0, część pythonowa): scan z lokalnymi regułami, ślad błędu Pythona, serwer MCP Semgrep (pysemgrep mcp, stdio lub streamable-http) z narzędziami semgrep_scan i semgrep_scan_with_custom_rule.",
       "kiedy_uzywac": [
-        "diagnoza błędu semgrep ze śladem Pythona",
-        "wymuszenie starej, pythonowej ścieżki Semgrep (legacy)"
+        "serwer MCP Semgrep dla agenta lub aplikacji",
+        "skan plików własną regułą przez MCP",
+        "diagnoza błędu semgrep ze śladem Pythona"
       ],
-      "wywolanie": "pysemgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --metrics off src/",
+      "wywolanie": "SEMGREP_MCP_DISABLE_TRACING=true pysemgrep mcp -t stdio",
       "proba": "pysemgrep --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "semgrep",
-      "krotki_opis": "Uruchamia pythonową część Semgrep (diagnoza), zwykle wywoływaną przez semgrep.",
-      "opis_szczegolowy": "Do czego: pysemgrep: starsza, pythonowa implementacja CLI Semgrep 1.177.0, do której przekazuje część poleceń główny semgrep; wprost tylko do diagnozy. Nakładka trzyma dziennik i ustawienia w katalogu konta.\nKiedy używać: diagnoza błędu semgrep ze śladem Pythona; wymuszenie starej, pythonowej ścieżki Semgrep (legacy).\nKiedy nie używać: Skan kodu: semgrep.\nWywołanie (przykład): pysemgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --metrics off src/\nTest działania: `pysemgrep --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Na co dzień używaj `semgrep` — pysemgrep tylko do diagnozy.\n- Nakładka ustawia dziennik i ustawienia w katalogu konta (bez tego Permission denied).\nPowiązane programy: semgrep.\nPełna instrukcja: skill „semgrep” — /danaco-nexus/danaco-programs/katalog/skille/semgrep/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "pysemgrep",
+      "krotki_opis": "Pythonowa część CLI Semgrep: skanuje kod lokalnymi regułami tak jak semgrep, daje ślad błędu z Pythona do diagnozy, a przede wszystkim uruchamia serwer MCP Semgrep z narzędziami skanu, skanu własną regułą i drzewa składni dla agentów i aplikacji. Serwer MCP wysyła telemetrię, dopóki nie ustawisz zmiennej wyłączającej śledzenie. Zwykły skan, bramkę PR, testy i walidację reguł robi główne polecenie semgrep, ten sam format reguł w otwartym forku ma opengrep.",
+      "opis_szczegolowy": "Do czego: pysemgrep to pythonowa warstwa CLI Semgrep 1.177.0 ze środowiska /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep; nakładka kieruje dziennik i ustawienia do katalogu konta i wyłącza metryki skanu. Polecenia: scan, ci, mcp, login, publish, install-semgrep-pro. pysemgrep mcp uruchamia serwer MCP (stdio albo streamable-http) z narzędziami semgrep_scan, semgrep_scan_with_custom_rule, get_abstract_syntax_tree, semgrep_rule_schema, get_supported_languages.\nKiedy używać: skan kodu przez protokół MCP z agenta lub aplikacji; skan plików własną regułą bez zapisu reguły do repozytorium; ślad błędu Pythona, gdy semgrep zgłasza niejasny błąd.\nKiedy nie używać: zwykły skan, bramka, SARIF, tryb PR, semgrep test i validate — semgrep; reguły w otwartym forku — opengrep; analiza międzyproceduralna — codeql.\nWywołanie (przykład): SEMGREP_MCP_DISABLE_TRACING=true pysemgrep mcp -t stdio\nTest działania: `pysemgrep --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.177.0); 3 przepisy skilla przechodzą (scan z regułami flask: tainted-sql-string i subprocess-injection, kod 1; serwer MCP wymienił 7 narzędzi; reguła własna przez MCP: b.py:2 system-call ERROR).\nPułapki:\n- pysemgrep mcp wysyła ślady OpenTelemetry i informacje git do Semgrep mimo wyłączonych metryk skanu — zawsze SEMGREP_MCP_DISABLE_TRACING=true.\n- Serwer MCP w trakcie wywołania pyta klienta o roots/list; potok printf wisi — klient ze skilla odpowiada.\n- Brak poleceń test, validate, show i lsp — są w semgrep.\n- Bez --error kod 0 mimo trafień; kod 7 przy złym pliku reguł.\nPowiązane programy: semgrep, opengrep, codeql, bandit.\nPełna instrukcja: skill pysemgrep — /danaco-nexus/danaco-programs/katalog/skille/pysemgrep/SKILL.md",
+      "wersja": "1.177.0",
+      "standard": 2
     },
     {
       "polecenie": "rtfobj",

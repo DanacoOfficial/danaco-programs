@@ -1052,6 +1052,27 @@
       "opis_szczegolowy": "Do czego: Render animacji wektorowej 2D ze scen .sif/.sifz (Synfig): warstwy, gradienty, klatki kluczowe -> PNG, GIF, wideo.\nKiedy używać: animowany znak lub ikona 2D z interpolacja; render sceny z Synfig Studio od grafika; prosta animacja objasniajaca 2D.\nKiedy nie używać: Animacja w HTML/React - hyperframes albo remotion; Lottie - biblioteki lottie.\nWywołanie (przykład): synfig scena.sif -t ffmpeg --video-codec=libx264 --video-bitrate=4000 -o animacja.mp4\nTest działania: `synfig --version 2>&1 | grep -q 'synfig 1'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: synfig scena.sif (1 s, 24 kl./s) -t png -o sk/k.png → 25 PNG; -o syn.mp4 → mpeg1video; -t ffmpeg --video-codec=libx264 → H.264; -t gif → 36,9 KB; agent --time 0 → 1 PNG.\nPułapki:\n- Czas końcowy jest włączny: scena 1 s przy 24 kl./s daje 25 klatek; seria PNG ma numer w nazwie (k.png → k.0000.png…k.0024.png).\n- Wideo (po rozszerzeniu .mp4 albo -t ffmpeg) domyślnie koduje przestarzałym mpeg1video — dla H.264 dodaj -t ffmpeg --video-codec=libx264 --video-bitrate=2000.\n- Pojedynczą klatkę wybierz --time 0, inaczej renderuje całą sekwencję; na stderr wypisuje dużo „Informacje:” nawet przy sukcesie — oceniaj kod wyjścia.\nPowiązane programy: pencil2d, glaxnimate, ffmpeg, gifski.\nWersja: 1.5.3.\nPełna instrukcja: skill „dodatki-graficzne-systemowe” — /danaco-nexus/danaco-programs/katalog/skille/dodatki-graficzne-systemowe/SKILL.md."
     },
     {
+      "polecenie": "uvq",
+      "id": "danaco-id-1262",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/uvq",
+      "dzial": "wideo",
+      "do_czego": "Google UVQ 1.5 i 1.0: ocena jakości wideo bez wzorca (MOS 1–5), oceny cząstkowe, próbki klatek, wsad do CSV, CPU.",
+      "kiedy_uzywac": [
+        "oceń jakość filmu bez oryginału",
+        "porównaj warianty kodowania tej samej treści",
+        "znajdź słabe fragmenty nagrania"
+      ],
+      "wywolanie": "OMP_NUM_THREADS=8 uvq film.mp4 --output_all_stats",
+      "proba": "OMP_NUM_THREADS=4 uvq --help 2>&1 | grep -q model_version",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "uvq",
+      "kiedy_NIE_uzywac": "Wierność kopii względem oryginału — ffmpeg-quality-metrics (VMAF); dobór parametrów AV1 — ab-av1.",
+      "krotki_opis": "Ocenia jakość wideo bez pliku wzorcowego modelem Google UVQ na CPU: jedna liczba 1–5 jak średnia ocena widzów, wersja 1.0 z ocenami cząstkowymi kompresji, treści i zniekształceń, oceny próbek klatek i wsad listy plików do CSV. Pierwszy wybór do materiału bez oryginału (nagranie od klienta, z telefonu) i do porównania wariantów kodowania tej samej treści. Wierność kopii względem oryginału mierzy ffmpeg-quality-metrics (VMAF), dobór parametrów AV1 ab-av1.",
+      "opis_szczegolowy": "Do czego: nakładka na uvq_inference.py z repozytorium Google UVQ (/danaco-nexus/danaco-programs/wideo/uvq/program, interpreter środowiska python-wideo, torch CPU); przewiduje średnią ocenę widzów (MOS 1–5) z samego filmu. UVQ 1.5 (domyślny) daje ocenę i próbki klatek (--fps, domyślnie 1/s), UVQ 1.0 oceny cząstkowe compression, content, distortion; lista .txt z --output daje CSV.\nKiedy używać: ocena nagrania od klienta albo z sieci bez oryginału; wybór CRF lub przepływności przez porównanie wariantów; kontrola wsadu kodowania; wskazanie słabych fragmentów filmu; wykrycie szumu i nieostrości (1.0, distortion).\nKiedy nie używać: wierność kopii względem oryginału — ffmpeg-quality-metrics, ffmpeg z libvmaf; automatyczny dobór parametrów AV1 pod VMAF — ab-av1, av1an; parametry pliku — ffprobe.\nWejście i wyjście: plik wideo albo lista .txt ze ścieżkami; ocena na stdout (ostatni wiersz), JSON z --output_all_stats, CSV nazwa,ocena z --output; postęp na stderr.\nWywołanie (przykład): OMP_NUM_THREADS=8 uvq film.mp4 --output_all_stats\nTest działania: `uvq dobry.mp4` — wynik weryfikacji 2026-10-10: działa; klip 5 s 720p 3,13, ten sam zdegradowany 1,89, CRF 20/35/51 — 3,09/2,74/2,18, 12–28 s na klip; paczka 5/5 przepisów.\nPułapki:\n- Bez OMP_NUM_THREADS torch zajmuje wszystkie rdzenie współdzielonego serwera.\n- Ocena zależy od treści — porównuj tylko warianty tej samej treści.\n- UVQ 1.5 słabo karze szum (3,33 przy silnym szumie); użyj 1.0 i pola distortion (1,43).\n- Lista .txt bez --output kończy się komunikatem błędu, ale kodem 0.\n- Materiał pionowy oceniaj z --transpose.\nPowiązane programy: ffmpeg-quality-metrics, ab-av1, av1an, ffmpeg, ffprobe, python-wideo.\nPełna instrukcja: skill uvq — /danaco-nexus/danaco-programs/katalog/skille/uvq/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "verthor",
       "id": "danaco-id-1174",
       "sciezka": "/danaco-nexus/danaco-programs/bin/verthor",

@@ -56,11 +56,11 @@ plik biblioteki — przez `gem which`:
 ```bash przepis
 bash "$SKILL_DIR/scripts/gem-vat.sh" >/dev/null
 (cd vat && gem build vat.gemspec >/dev/null)
-gem spec vat/vat-0.1.0.gem license
-gem spec minitest licenses
+gem spec vat/vat-0.1.0.gem summary
+gem spec minitest name
 gem which csv
-# oczekiwane: --- MIT
-# oczekiwane: - MIT
+# oczekiwane: --- Liczenie kwot brutto
+# oczekiwane: --- minitest
 # oczekiwane: lib/csv.rb
 ```
 
@@ -88,7 +88,7 @@ gem install --local --no-document nieistniejacy-gem-danaco || echo "kod $?"
 | `gem install --local plik.gem` | instalacja z pliku, bez sieci |
 | `gem install --install-dir KATALOG` | instalacja do wskazanego katalogu zamiast `GEM_HOME` |
 | `gem build NAZWA.gemspec` | buduje `NAZWA-WERSJA.gem` |
-| `gem spec NAZWA [POLE]` | metadane: `licenses`, `dependencies`, `required_ruby_version` |
+| `gem spec NAZWA [POLE]` | metadane: `version`, `dependencies`, `required_ruby_version` |
 | `gem list [WZORZEC]`, `gem contents NAZWA`, `gem which BIBLIOTEKA` | co jest zainstalowane i skąd ładuje się `require` |
 | `gem uninstall NAZWA -x` | usuwa gem razem z plikami wykonywalnymi, bez pytania |
 | `gem env` | katalogi i źródła RubyGems |

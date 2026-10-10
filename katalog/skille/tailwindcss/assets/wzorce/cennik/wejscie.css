@@ -1,0 +1,63 @@
+/*
+ * skill: tailwindcss
+ * danaco-id: danaco-id-1246
+ * program: tailwindcss
+ * plik: assets/wzorce/cennik/wejscie.css
+ * Kierunek: stanowczy, handlowy. Granat atramentowy, ciepła biel, jeden żółty akcent na planie polecanym.
+ */
+@import "tailwindcss" source(none);
+@import "../../podstawy.css";
+@source "./index.html";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-tlo: #f7f5ee;
+  --color-powierzchnia: #ffffff;
+  --color-obrys: #ddd9cc;
+  --color-obrys-mocny: #8a8676;
+  --color-atrament: #101a2b;
+  --color-atrament-jasny: #1c2940;
+  --color-przygaszony: #444c5c;
+  --color-rzepak: #f5c518;
+  --color-rzepak-najazd: #ffd43b;
+  --color-na-ciemnym: #e6e9f0;
+  --color-na-ciemnym-przygaszony: #c4cad8;
+  --color-ptak: #1d6b45;
+  --color-pierscien: #101a2b;
+  --color-zaznaczenie: #fbe48a;
+
+  --text-etykieta: 0.8125rem;
+  --text-etykieta--line-height: 1.25rem;
+  --text-etykieta--letter-spacing: 0.1em;
+  --text-etykieta--font-weight: 700;
+  --text-drobny: 0.875rem;
+  --text-drobny--line-height: 1.5;
+  --text-tresc: 1rem;
+  --text-tresc--line-height: 1.6;
+  --text-wstep: 1.1875rem;
+  --text-wstep--line-height: 1.6;
+  --text-sekcja: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-sekcja--line-height: 1.12;
+  --text-sekcja--letter-spacing: -0.02em;
+  --text-sekcja--font-weight: 700;
+  --text-cena: clamp(3rem, 2.4rem + 2.4vw, 4rem);
+  --text-cena--line-height: 1;
+  --text-cena--letter-spacing: -0.04em;
+  --text-cena--font-weight: 700;
+  --text-tytul: clamp(2.5rem, 1.5rem + 4.4vw, 4.75rem);
+  --text-tytul--line-height: 0.98;
+  --text-tytul--letter-spacing: -0.035em;
+  --text-tytul--font-weight: 700;
+
+  --radius-karta: 1.25rem;
+  --container-strona: 71rem;
+}
+
+/*
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/cennik/wejscie.css`
+*/

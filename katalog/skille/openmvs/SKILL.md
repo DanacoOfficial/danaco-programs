@@ -1,6 +1,7 @@
 ---
 name: openmvs
 description: "OpenMVS 2.4 na serwerze Nexusa (InterfaceCOLMAP, DensifyPointCloud, ReconstructMesh, RefineMesh, TextureMesh) — dokańcza fotogrametrię zaczętą w COLMAP na CPU (bez CUDA): z rzadkiej chmury punktów i pozycji kamer buduje gęstą chmurę, siatkę trójkątów i nakłada teksturę z oryginalnych zdjęć, dając teksturowany model 3D (OBJ/PLY, dalej GLB). Zawiera przetestowany skrypt całego potoku, planowanie sesji zdjęciowej (pierścienie wysokości), pomiary 16 vs 48 zdjęć i obejście czarnej tekstury. Sięgaj po ten skill ZAWSZE PO `colmap` (nie zamiast niego), gdy z serii zdjęć produktu/obiektu trzeba zbudować pełny model 3D z teksturą — do wizualizacji web, podglądu klienta albo jako baza do obróbki w Blenderze."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # OpenMVS — gęsta rekonstrukcja, siatka i tekstura po COLMAP
@@ -140,11 +141,3 @@ orientację i ustaw skalę w Blenderze (zmierz znany wymiar obiektu). Podgląd s
 - Polskie ustawienia regionalne psują `printf "%05.1f" 22.5` w powłoce (przecinek dziesiętny →
   „nieprawidłowa liczba”) — przy generowaniu nazw plików używaj `LC_ALL=C printf`.
 - Nazwy plików zdjęć bez przecinków i spacji (COLMAP i powłoka).
-
-## 9. Licencja
-
-OpenMVS: AGPL-3.0 — wewnętrzne użycie w produkcji bez obowiązków; udostępnianie rekonstrukcji jako
-publicznej usługi sieciowej wymagałoby udostępnienia kodu. COLMAP: BSD. Model testowy DamagedHelmet:
-**CC-BY 4.0 / CC-BY-NC 4.0** (wg `LICENSE.md` w `zasoby/3d/gltf-sample-assets/Models/DamagedHelmet/`) —
-tylko do testów, nie do materiałów klienta. Model z fotogrametrii przedmiotu klienta: prawa do
-zdjęć i obiektu po stronie klienta/autora zdjęć.

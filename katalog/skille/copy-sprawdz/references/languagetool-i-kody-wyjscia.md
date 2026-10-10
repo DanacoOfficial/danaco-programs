@@ -79,7 +79,6 @@ w katalogu projektu klienta lub w `$TMPDIR` i usuń je poleceniem `rm`, gdy prze
 |---|---|
 | `languagetool -l pl-PL` | osobna JVM, gdy usługa nie działa; wolniej |
 | `hunspell -d pl_PL` | sama pisownia ze słownikiem polskim |
-| `aspell` | sama pisownia |
 | `typos` | literówki w kodzie, a nie w polskiej prozie |
 | `vale` | przewodnik stylu |
 

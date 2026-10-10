@@ -145,7 +145,7 @@ Cztery fakty, które decydują o tym, co zadziała (zmierzone 02.10.2026):
    `uv pip install --python ta-venv/bin/python "huggingface_hub[mcp]==1.31.0"`.
 2. **Globalny tryb offline blokuje także adres `127.0.0.1`.** Model lokalny wymaga
    `HF_HUB_OFFLINE=0` w uruchomieniu, inaczej błąd `OfflineModeIsEnabled`.
-3. **Polskie modele z katalogu nie wywołują narzędzi.** Bielik-Minitron 7B i Bielik 11B v3 przez
+3. **Polskie modele z katalogu nie wywołują narzędzi.** Bielik-Minitron 7B (wycofany 10.10.2026) i Bielik 11B v3 przez
    `llama-server --jinja` odpowiadają tekstem (`tool_calls: None`), zmyślając wywołanie w treści.
    Agent z narzędziami potrzebuje modelu do tego wytrenowanego; na serwerze takiego pliku GGUF nie ma.
 4. **Agent czytający z potoku nie kończy się po końcu wejścia**, tylko się zapętla. Zawsze
@@ -239,6 +239,22 @@ python3 $SKILL_DIR/scripts/sprawdz-agent.py agent.json || echo "kod-wyjscia-$?"
 # oczekiwane: typ stdio wymaga pola command
 # oczekiwane: kod-wyjscia-1
 ```
+
+### Przepis 6a: pełny przebieg agenta z lokalnym serwerem modelu
+
+```bash przepis
+# limit: 300
+LIMIT=20 bash $SKILL_DIR/scripts/proba-z-serwerem.sh HuggingFaceTB/SmolLM2-135M-Instruct "What is the capital of France?"
+# oczekiwane: Agent loaded with 0 tools
+# oczekiwane: Paris
+# oczekiwane: kod agenta: 124
+```
+
+Skrypt stawia `transformers serve` z małym modelem z pamięci podręcznej, generuje `agent.json`
+z `endpointUrl`, podaje pytanie przez potok i przerywa agenta limitem czasu. Agent odpowiada
+w pierwszym wierszu, a potem — po końcu wejścia — powtarza odpowiedź w pętli (pułapka z sekcji 6),
+dlatego kod 124 jest tu oczekiwany. SmolLM2-135M nie wywołuje narzędzi; przebieg sprawdza samą
+pętlę agenta i połączenie z modelem.
 
 ### Przepis 7: własne środowisko z pakietem mcp
 
@@ -440,6 +456,7 @@ Gdy agent nie działa, przejdź pytania po kolei i zatrzymaj się przy pierwszej
 | [scripts/utworz-agent.py](scripts/utworz-agent.py) | gdy chcesz wygenerować `agent.json` z opcji |
 | [scripts/sprawdz-agent.py](scripts/sprawdz-agent.py) | gdy chcesz sprawdzić strukturę `agent.json` przed uruchomieniem |
 | [scripts/serwer-narzedzi.py](scripts/serwer-narzedzi.py) | gdy potrzebujesz prostego serwera MCP do próby agenta z narzędziami |
+| [scripts/proba-z-serwerem.sh](scripts/proba-z-serwerem.sh) | gdy chcesz sprawdzić cały przebieg agenta z lokalnym modelem bez llama-server |
 
 ---
 

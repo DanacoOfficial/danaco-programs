@@ -264,126 +264,147 @@
       "id": "danaco-id-0118",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csv2rdf",
       "dzial": "dane",
-      "do_czego": "csv2rdf (rdflib 7.6, środowisko dzwiek/glos): zamienia CSV na trójki RDF (N-Triples) – wiersz to zasób pod adresem bazowym -b, kolumna to właściwość -p, -c dodaje klasę. Opcja -i (URI z kolumny) i konwersja uri() kończą się błędem TypeError.",
+      "do_czego": "csv2rdf (rdflib 7.6.0, środowisko dzwiek/glos): zamienia CSV na trójki RDF (N-Triples) — wiersz to zasób -b z numerem od 0, kolumna to właściwość -p, -c typ klasy, -d separator, -s pominięcie wierszy; -i, -l i --colN kończą się błędem.",
       "kiedy_uzywac": [
         "zamień tabelę CSV na RDF",
-        "dane z arkusza do grafu wiedzy (N-Triples)"
+        "dane z arkusza do grafu wiedzy (N-Triples)",
+        "wejście dla rdfpipe i zapytań SPARQL"
       ],
       "wywolanie": "csv2rdf -b http://example.org/produkt/ -p http://example.org/wl/ -c http://example.org/Produkt -o produkty.nt produkty.csv",
       "proba": "printf 'a,b\\n1,2\\n' | csv2rdf -b http://e.org/ -p http://e.org/p/ 2>/dev/null | grep -q e.org",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Zamienia tabelę CSV na trójki RDF w N-Triples: wiersz to zasób, kolumna to właściwość.",
-      "opis_szczegolowy": "Do czego: csv2rdf (rdflib 7.6, środowisko dzwiek/glos): zamienia CSV na trójki RDF (N-Triples) – wiersz to zasób pod adresem bazowym -b, kolumna to właściwość -p, -c dodaje klasę. Opcja -i (URI z kolumny) i konwersja uri() kończą się błędem TypeError.\nKiedy używać: zamień tabelę CSV na RDF; dane z arkusza do grafu wiedzy (N-Triples).\nKiedy nie używać: Konwersje między formatami RDF (Turtle, JSON-LD) robi `rdfpipe`; CSV do JSON bez RDF — `mlr` albo `csvw2json`.\nWywołanie (przykład): csv2rdf -b http://example.org/produkt/ -p http://example.org/wl/ -c http://example.org/Produkt -o produkty.nt produkty.csv\nTest działania: `printf 'a,b\\n1,2\\n' | csv2rdf -b http://e.org/ -p http://e.org/p/ 2>/dev/null | grep -q e.org` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csv2rdf -b http://example.org/p/ -p http://example.org/wl/ -c http://example.org/Produkt p.csv` dał trójki z klasą i polem „Śruba”; `-i 0` zakończyło się TypeError.\nPułapki:\n- Opcja `-i` (identyfikator z kolumny) kończy się `TypeError: a bytes-like object is required` — zasoby dostają tylko numery wierszy od 0 (`…/p/0`).\n- Wszystkie wartości wychodzą jako literały tekstowe (`\"1\"`), bez typów liczbowych — typowane RDF z CSV daj przez metadane CSVW (`csvw2json`) albo rdflib w Pythonie.\n- Komunikat „Output to <stdout>” idzie na stderr; bez `-o` wynik trafia na stdout.\nPowiązane programy: rdfpipe, csvw2json, mlr.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt rdflib 7.6 wciągniętego przez csvw (phonemizer → segments → csvw) w środowisku dzwiek/glos; nie jest celowo instalowanym konwerterem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csv2rdf",
+      "krotki_opis": "Zamienia tabelę CSV na trójki RDF w N-Triples: każdy wiersz staje się zasobem pod adresem bazowym z numerem, każda kolumna właściwością z nazwy nagłówka, opcjonalnie z typem klasy, innym separatorem i pominięciem wierszy wstępu. Przydaje się do wczytania danych z arkusza do grafu wiedzy i dalszej pracy w rdfpipe i SPARQL. Wartości wychodzą zawsze jako napisy, a opcje identyfikatora i etykiet są w tej wersji zepsute. Typowany JSON z CSV da csvw2json, zwykłą konwersję mlr.",
+      "opis_szczegolowy": "Do czego: csv2rdf to punkt wejścia rdflib 7.6.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, rdflib jest tam zależnością). Każdy wiersz danych staje się zasobem BAZA0, BAZA1…, każda kolumna właściwością BAZA_PRZEDROSTKA plus nagłówek; -c dodaje rdf:type, -C deklaruje klasę jako rdfs:Class, -d zmienia separator, -s pomija wiersze przed nagłówkiem, -o zapisuje plik, bez pliku czyta stdin.\nKiedy używać: tabela z arkusza do grafu wiedzy; połączenie danych CSV z innymi danymi RDF; wejście dla rdfpipe i SPARQL.\nKiedy nie używać: konwersje między formatami RDF — rdfpipe; JSON z typami według opisu zbioru — csvw2json; zwykły CSV do JSON — mlr.\nWejście i wyjście: CSV z pliku lub stdin; N-Triples na stdout albo do -o; komunikaty z liczbą trójek na stderr.\nWywołanie (przykład): csv2rdf -b http://example.org/produkt/ -p http://example.org/wl/ -c http://example.org/Produkt -o produkty.nt produkty.csv\nTest działania: `printf 'a,b\\n1,2\\n' | csv2rdf -b http://e.org/ -p http://e.org/p/ 2>/dev/null | grep -q e.org` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (2 wiersze dały 8 trójek z miastem \"Łódź\", średnik z -s 1 dał produkt \"Śruba\", wiek \"31\" otypowany CONSTRUCT-em na xsd:integer).\nPułapki:\n- -i (identyfikator z kolumny) i -l (etykiety) kończą się TypeError, a --colN GetoptError — zostaje numeracja wierszy od 0.\n- Wszystkie wartości są napisami, także z -D 'int()'; typy nadaj zapytaniem CONSTRUCT z xsd:integer.\n- -c podawaj jako pełny IRI; nazwa względna daje bezużyteczne <Osoba>.\n- Nagłówek ze spacją staje się camelCase (a b → aB).\nPowiązane programy: rdfpipe, sparqlquery, csvw2json, mlr.\nPełna instrukcja: skill csv2rdf — /danaco-nexus/danaco-programs/katalog/skille/csv2rdf/SKILL.md",
+      "wersja": "rdflib 7.6.0",
+      "standard": 2
     },
     {
       "polecenie": "csvw2datasette",
       "id": "danaco-id-0119",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvw2datasette",
       "dzial": "dane",
-      "do_czego": "csvw2datasette (csvw 4.1, środowisko dzwiek/glos): zamienia tabele CSV opisane metadanymi CSVW na bazę SQLite datasette.db z plikiem datasette-metadata.json do przeglądania w Datasette; katalog -o musi już istnieć.",
+      "do_czego": "csvw2datasette (csvw 4.1.0, środowisko dzwiek/glos): z metadanych CSVW tworzy datasette.db (SQLite z tabelami, typami i kluczami) i datasette-metadata.json (tytuł i opis zbioru) w istniejącym katalogu -o.",
       "kiedy_uzywac": [
         "opublikuj tabele CSVW w Datasette",
-        "baza SQLite z metadanych CSVW do przeglądania w przeglądarce"
+        "przeglądarka WWW dla zbioru otwartych danych",
+        "baza i metadane Datasette z opisu CSVW"
       ],
-      "wywolanie": "mkdir -p ds && csvw2datasette -o ds dane.csv-metadata.json && datasette ds/datasette.db -m ds/datasette-metadata.json",
+      "wywolanie": "mkdir -p ds && csvw2datasette -o ds sklep-metadata.json && datasette ds/datasette.db --metadata ds/datasette-metadata.json -p 8123",
       "proba": "csvw2datasette --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Zamienia tabele CSV opisane metadanymi CSVW na bazę SQLite z plikiem metadanych dla Datasette.",
-      "opis_szczegolowy": "Do czego: csvw2datasette (csvw 4.1, środowisko dzwiek/glos): zamienia tabele CSV opisane metadanymi CSVW na bazę SQLite datasette.db z plikiem datasette-metadata.json do przeglądania w Datasette; katalog -o musi już istnieć.\nKiedy używać: opublikuj tabele CSVW w Datasette; baza SQLite z metadanych CSVW do przeglądania w przeglądarce.\nKiedy nie używać: Zwykły CSV bez metadanych CSVW wczytaj do SQLite przez `sqlite-utils insert --csv` albo `duckdb`, a potem otwórz w `datasette`.\nWywołanie (przykład): mkdir -p ds && csvw2datasette -o ds dane.csv-metadata.json && datasette ds/datasette.db -m ds/datasette-metadata.json\nTest działania: `csvw2datasette --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csvw2datasette -o ds sprzedaz.csv-metadata.json` utworzył ds/datasette.db i ds/datasette-metadata.json z tabelą zawierającą „Łożysko”.\nPułapki:\n- Katalog `-o` musi istnieć — bez `mkdir -p` kończy się błędem.\n- Nazwy tabel to nazwy plików z kropką (`sprzedaz.csv`), więc w adresach Datasette trzeba je kodować (`sprzedaz~2Ecsv`), inaczej dostaniesz 404.\n- Na końcu podpowiada `http://localhost:8001` — samo polecenie nie uruchamia serwera; uruchom `datasette` na wolnym porcie, nie na stałe.\nPowiązane programy: datasette, csvw2sqlite, csvwdescribe, sqlite-utils.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu csvw 4.1 z zależności phonemizer → segments w środowisku dzwiek/glos) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvw2datasette",
+      "krotki_opis": "Przygotowuje zbiór CSV opisany metadanymi CSVW do przeglądania w Datasette: zapisuje bazę SQLite z tabelami nazwanymi jak pliki, typami i kluczami obcymi oraz plik metadanych z tytułem i opisem zbioru do wskazanego, istniejącego katalogu. Sam serwer uruchamia potem datasette na czas pokazu. Przydaje się, gdy klient ma przejrzeć otwarte dane w przeglądarce z filtrami i SQL. Samą bazę z więzami da csvw2sqlite, a zwykły CSV bez metadanych wczyta sqlite-utils.",
+      "opis_szczegolowy": "Do czego: csvw2datasette z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) zapisuje do katalogu -o bazę datasette.db z tabelami opisanymi metadanymi W3C CSVW oraz datasette-metadata.json z tytułem i opisem zbioru (dc:title, dc:description grupy). Serwera nie uruchamia — podpowiada polecenie datasette i port 8001.\nKiedy używać: pokaz zbioru CSVW w przeglądarce z filtrowaniem i SQL; publikacja otwartych danych z opisem.\nKiedy nie używać: sama baza z więzami — csvw2sqlite; CSV bez metadanych — sqlite-utils insert --csv, potem datasette.\nWejście i wyjście: plik metadanych CSVW; w katalogu -o (domyślnie bieżący) pliki datasette.db i datasette-metadata.json.\nWywołanie (przykład): mkdir -p ds && csvw2datasette -o ds sklep-metadata.json && datasette ds/datasette.db --metadata ds/datasette-metadata.json -p 8123\nTest działania: `csvw2datasette --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (tabele ludzie.csv i zamowienia.csv w datasette.db, metadane {\"title\":\"Sklep\",\"description\":\"Klienci i zamówienia\"}, brak katalogu -o: unable to open database file, kod 1).\nPułapki:\n- Katalog -o musi istnieć — inaczej sqlite3.OperationalError: unable to open database file.\n- Bez dc:title i dc:description na poziomie grupy plik metadanych jest pusty ({}).\n- Kropka w nazwie tabeli wymaga w adresie Datasette zapisu ludzie~2Ecsv.\n- Serwer datasette uruchamiaj na wolnym porcie tylko na czas pokazu, nie na stałe.\nPowiązane programy: datasette, csvw2sqlite, csvwvalidate, sqlite-utils.\nPełna instrukcja: skill csvw2datasette — /danaco-nexus/danaco-programs/katalog/skille/csvw2datasette/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "csvw2json",
       "id": "danaco-id-0120",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvw2json",
       "dzial": "dane",
-      "do_czego": "csvw2json (csvw 4.1, środowisko dzwiek/glos): konwertuje CSV z metadanymi CSVW (W3C) do JSON według rekomendacji csv2json – wiersze jako obiekty z typami kolumn; przyjmuje plik metadanych albo sam CSV, wynik na stdout.",
+      "do_czego": "csvw2json (csvw 4.1.0, środowisko dzwiek/glos): konwertuje CSV z metadanymi CSVW do JSON według W3C csv2json — tables[].row[].describes[] z typami kolumn; przyjmuje plik metadanych albo CSV z plikiem .csv-metadata.json obok.",
       "kiedy_uzywac": [
-        "CSV z metadanymi CSVW do JSON",
-        "eksport tabeli z typami kolumn do JSON"
+        "CSV z metadanymi CSVW do JSON z typami",
+        "eksport grupy tabel do jednego JSON",
+        "dane do dalszej obróbki w jq"
       ],
-      "wywolanie": "csvw2json dane.csv-metadata.json",
+      "wywolanie": "csvw2json sklep-metadata.json | jq '.tables[].row[].describes[]'",
       "proba": "csvw2json --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Konwertuje CSV z metadanymi CSVW (W3C) do JSON według csv2json, z typami kolumn.",
-      "opis_szczegolowy": "Do czego: csvw2json (csvw 4.1, środowisko dzwiek/glos): konwertuje CSV z metadanymi CSVW (W3C) do JSON według rekomendacji csv2json – wiersze jako obiekty z typami kolumn; przyjmuje plik metadanych albo sam CSV, wynik na stdout.\nKiedy używać: CSV z metadanymi CSVW do JSON; eksport tabeli z typami kolumn do JSON.\nKiedy nie używać: Prosta zamiana CSV na JSON bez metadanych to `mlr --icsv --ojson cat` albo `duckdb -json`; ręcznie pisane schematy waliduje `frictionless`.\nWywołanie (przykład): csvw2json dane.csv-metadata.json\nTest działania: `csvw2json --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csvw2json sprzedaz.csv-metadata.json` (metadane z csvwdescribe) wypisał JSON z wierszami i typami liczbowymi kolumny kwota.\nPułapki:\n- Na wejściu podaj plik metadanych — ścieżka do CSV w `tables[].url` jest względna wobec pliku metadanych, więc nie przenoś ich osobno.\n- Wynik zaczyna się od pól `dc:conformsTo` i `dc:replaces` z csvwdescribe (długi napis JSON) — same wiersze wyciągnij `jq '.tables[].row[].describes[]'`.\n- Typy biorą się z metadanych: kolumna opisana jako `string` zostanie napisem, nawet jeśli zawiera liczby.\nPowiązane programy: mlr, duckdb, csvwdescribe, jq.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt csvw 4.1 w środowisku dzwiek/glos — przypadek wymieniony w instrukcji jako przykład artefaktu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvw2json",
+      "krotki_opis": "Zamienia CSV opisany metadanymi CSVW na JSON według rekomendacji W3C csv2json: każdy wiersz staje się obiektem z typami z opisu zbioru, z numerem wiersza i adresem źródła, a grupa kilku tabel trafia do jednego dokumentu. Do samego CSV sam znajduje plik metadanych obok. Przydaje się przy oddawaniu otwartych danych jako JSON z poprawnymi liczbami. Zwykłą zamianę CSV na JSON bez metadanych zrobi mlr albo duckdb, a sprawdzenie danych przed konwersją csvwvalidate.",
+      "opis_szczegolowy": "Do czego: csvw2json z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) zamienia tabele opisane metadanymi W3C CSVW na JSON w kształcie rekomendacji csv2json: tables[] z url i row[] (url, rownum, describes[]). Wartości mają typy z metadanych: integer i decimal jako liczby, string jako napisy.\nKiedy używać: oddanie zbioru CSVW jako JSON; grupa powiązanych tabel w jednym dokumencie; dalsza obróbka w jq z zachowaniem typów.\nKiedy nie używać: zwykła zamiana CSV na JSON — mlr --icsv --ojson cat, duckdb -json; walidacja — csvwvalidate (konwersja nie zatrzymuje się na złych wartościach).\nWejście i wyjście: plik metadanych albo CSV (metadane szukane jako plik.csv-metadata.json); JSON na stdout, znaki spoza ASCII jako \\uXXXX.\nWywołanie (przykład): csvw2json sklep-metadata.json | jq '.tables[].row[].describes[]'\nTest działania: `csvw2json --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (pierwszy wiersz {\"id\":1,\"imie\":\"Anna\",\"wiek\":31,\"miasto\":\"Łódź\"}, suma wieku 96, grupa dwóch tabel z kwotą 120.5 jako liczbą).\nPułapki:\n- Polskie litery wychodzą jako Ł — czytelny wynik przez jq.\n- Sam CSV bez pliku plik.csv-metadata.json obok daje kolumny _col.1, _col.2 i same napisy — najpierw csvwdescribe.\n- decimal traci zera końcowe (120.50 → 120.5), a identyfikator opisany jako integer traci zero wiodące — takie kolumny opisz jako string.\n- url w metadanych jest względny wobec pliku JSON.\nPowiązane programy: csvwdescribe, csvwvalidate, jq, mlr, duckdb.\nPełna instrukcja: skill csvw2json — /danaco-nexus/danaco-programs/katalog/skille/csvw2json/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "csvw2markdown",
       "id": "danaco-id-0121",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvw2markdown",
       "dzial": "dane",
-      "do_czego": "csvw2markdown (csvw 4.1, środowisko dzwiek/glos): tworzy opis zbioru danych w Markdown (tabele, kolumny, typy, opisy) z metadanych CSVW grupy tabel; metadane muszą mieć sekcję dialect – wynik csvwdescribe bez niej kończy się błędem.",
+      "do_czego": "csvw2markdown (csvw 4.1.0, środowisko dzwiek/glos): tworzy dokumentację zbioru w Markdown z metadanych CSVW — tabele, kolumny, typy, opisy, klucz główny i odnośniki kluczy obcych; wymaga sekcji dialect.",
       "kiedy_uzywac": [
-        "dokumentacja zbioru danych CSV w Markdown",
-        "słownik kolumn i typów z metadanych CSVW"
+        "README albo słownik danych do zbioru CSV",
+        "dokumentacja kolumn i typów dla klienta",
+        "kontrola kompletności metadanych CSVW"
       ],
-      "wywolanie": "csvw2markdown dane-metadata.json  # Markdown na stdout",
+      "wywolanie": "csvw2markdown sklep-metadata.json > README.md",
       "proba": "csvw2markdown --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Tworzy opis zbioru danych w Markdown (tabele, kolumny, typy) z metadanych CSVW.",
-      "opis_szczegolowy": "Do czego: csvw2markdown (csvw 4.1, środowisko dzwiek/glos): tworzy opis zbioru danych w Markdown (tabele, kolumny, typy, opisy) z metadanych CSVW grupy tabel; metadane muszą mieć sekcję dialect – wynik csvwdescribe bez niej kończy się błędem.\nKiedy używać: dokumentacja zbioru danych CSV w Markdown; słownik kolumn i typów z metadanych CSVW.\nKiedy nie używać: Podgląd samej tabeli jako Markdown zrobi `duckdb -markdown` albo `mlr --icsv --omd cat`.\nWywołanie (przykład): csvw2markdown dane-metadata.json  # Markdown na stdout\nTest działania: `csvw2markdown --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na metadanych z `csvwdescribe --delimiter ';'` wypisał tabelę kolumn z typami; na metadanych CSV z przecinkiem bez `dialect` zakończył się AttributeError.\nPułapki:\n- Metadane bez sekcji `dialect` kończą się `AttributeError: 'NoneType' object has no attribute 'asdict'` — csvwdescribe dodaje ją tylko z `--delimiter`.\n- Opisuje kolumny i typy z metadanych, nie liczy statystyk danych — podsumowanie wartości zrób w `mlr summary` albo `duckdb` (SUMMARIZE).\nPowiązane programy: csvwdescribe, mlr, duckdb.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt csvw 4.1 z zależności środowiska dzwiek/glos) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvw2markdown",
+      "krotki_opis": "Tworzy opis zbioru danych w Markdown z metadanych CSVW: tytuł i opis zbioru, sekcję na każdą tabelę z odnośnikiem do pliku, tabelę kolumn z typem i opisem, oznaczenie klucza głównego i odnośniki kluczy obcych. Dobre jako README albo słownik danych do publikowanego zbioru CSV i do sprawdzenia kompletności metadanych. Metadane muszą mieć sekcję dialect. Podgląd samych danych jako tabeli Markdown robi tabulate, duckdb albo mlr, a statystyki kolumn qsv stats.",
+      "opis_szczegolowy": "Do czego: csvw2markdown z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) zamienia metadane W3C CSVW grupy tabel na Markdown: nagłówek z dc:title i dc:description, sekcja każdej tabeli z odnośnikiem do pliku, tabela kolumn (nazwa, typ, opis z dc:description), Primary key i References do tabeli docelowej.\nKiedy używać: README lub słownik danych publikowanego zbioru; dokumentacja kolumn dla klienta; kontrola, czy kolumny mają opisy.\nKiedy nie używać: tabela z danymi w Markdown — tabulate -f pipe, duckdb -markdown, mlr --omd; statystyki — qsv stats, duckdb SUMMARIZE; opis Data Package — frictionless describe.\nWejście i wyjście: plik metadanych CSVW z sekcją dialect w każdej tabeli; Markdown na stdout.\nWywołanie (przykład): csvw2markdown sklep-metadata.json > README.md\nTest działania: `csvw2markdown --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (id oznaczone Primary key, klient z References [ludzie.csv::id], nagłówek # Klienci i opis kolumny Wiek w latach, brak dialect: AttributeError i kod 1).\nPułapki:\n- Metadane bez dialect kończą się AttributeError: 'NoneType' object has no attribute 'asdict' — a csvwdescribe dla przecinka jej nie zapisuje; dopisz przez jq.\n- Grupa bez dc:title daje nagłówek # Dataset.\n- Pomoc programu opisuje go mylnie jako konwersję do JSON — wynik to Markdown.\n- Opisuje strukturę, nie liczy statystyk danych.\nPowiązane programy: csvwdescribe, tabulate, duckdb, mlr.\nPełna instrukcja: skill csvw2markdown — /danaco-nexus/danaco-programs/katalog/skille/csvw2markdown/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "csvw2sqlite",
       "id": "danaco-id-0122",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvw2sqlite",
       "dzial": "dane",
-      "do_czego": "csvw2sqlite (csvw 4.1, środowisko dzwiek/glos): ładuje tabele CSV opisane metadanymi CSVW do nowej bazy SQLite z typami kolumn i kluczami obcymi; tabele wskazywane kluczami obcymi muszą mieć klucz główny.",
+      "do_czego": "csvw2sqlite (csvw 4.1.0, środowisko dzwiek/glos): ładuje tabele CSV opisane metadanymi CSVW do nowej bazy SQLite z typami, kluczem głównym i kluczami obcymi; tabele nazwane jak pliki („ludzie.csv”).",
       "kiedy_uzywac": [
         "CSV z metadanymi CSVW do bazy SQLite",
-        "baza SQLite z kluczami obcymi z plików CSV"
+        "baza z kluczami obcymi z kilku plików CSV",
+        "zbiór CSVW do zapytań SQL"
       ],
-      "wywolanie": "csvw2sqlite dane.csv-metadata.json dane.sqlite",
+      "wywolanie": "csvw2sqlite sklep-metadata.json sklep.sqlite",
       "proba": "csvw2sqlite --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Ładuje tabele CSV opisane metadanymi CSVW do nowej bazy SQLite z typami i kluczami obcymi.",
-      "opis_szczegolowy": "Do czego: csvw2sqlite (csvw 4.1, środowisko dzwiek/glos): ładuje tabele CSV opisane metadanymi CSVW do nowej bazy SQLite z typami kolumn i kluczami obcymi; tabele wskazywane kluczami obcymi muszą mieć klucz główny.\nKiedy używać: CSV z metadanymi CSVW do bazy SQLite; baza SQLite z kluczami obcymi z plików CSV.\nKiedy nie używać: CSV bez metadanych CSVW szybciej wczytać przez `sqlite-utils insert --csv --detect-types` albo czytać wprost w `duckdb`.\nWywołanie (przykład): csvw2sqlite dane.csv-metadata.json dane.sqlite\nTest działania: `csvw2sqlite --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csvw2sqlite sprzedaz.csv-metadata.json s.sqlite` utworzył tabelę „sprzedaz.csv” z wierszami „Śruba 12.5” i „Łożysko 99.9”.\nPułapki:\n- Tabele dostają nazwy plików z kropką (`\"sprzedaz.csv\"`) — w SQL bierz je w cudzysłów.\n- Tabela wskazywana kluczem obcym musi mieć `primaryKey` w metadanych, inaczej ładowanie się wyłoży.\n- Plik docelowy powinien nie istnieć — do istniejącej bazy dopisuj przez `sqlite-utils`.\nPowiązane programy: sqlite3, sqlite-utils, csvwdescribe, datasette.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt csvw 4.1 z zależności środowiska dzwiek/glos) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvw2sqlite",
+      "krotki_opis": "Ładuje tabele CSV opisane metadanymi CSVW do bazy SQLite z typami kolumn, kluczem głównym i kluczami obcymi z kaskadowym usuwaniem; tabele dostają nazwy plików z kropką, a istniejąca baza jest tworzona od nowa. Dobre do przeniesienia zbioru kilku powiązanych plików CSV do relacyjnej bazy z więzami i zapytań SQL. CSV bez metadanych szybciej wczyta sqlite-utils albo odczyta wprost duckdb, a bazę razem z plikiem opisu dla przeglądarki Datasette przygotuje csvw2datasette.",
+      "opis_szczegolowy": "Do czego: csvw2sqlite z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) tworzy bazę SQLite z tabel opisanych metadanymi W3C CSVW: typy INTEGER, REAL i TEXT z datatype, PRIMARY KEY z primaryKey, FOREIGN KEY … ON DELETE CASCADE z foreignKeys. Każda tabela nazywa się jak plik CSV, razem z kropką.\nKiedy używać: zbiór powiązanych plików CSV z metadanymi do relacyjnej bazy z więzami; zapytania SQL i złączenia na zbiorze CSVW.\nKiedy nie używać: CSV bez metadanych — sqlite-utils insert --csv --detect-types; zapytania bez ładowania — duckdb; przeglądarka WWW — csvw2datasette i datasette.\nWejście i wyjście: plik metadanych CSVW i ścieżka bazy; plik SQLite tworzony od nowa przy każdym uruchomieniu.\nWywołanie (przykład): csvw2sqlite sklep-metadata.json sklep.sqlite\nTest działania: `csvw2sqlite --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (FOREIGN KEY(`klient`) REFERENCES `ludzie.csv`(`id`) ON DELETE CASCADE, złączenie dało [('Łódź', 120.5), ('Kraków', 99.9)], typy INTEGER i TEXT, drugie uruchomienie zostawiło 3 wiersze).\nPułapki:\n- Tabela nazywa się \"ludzie.csv\" — w SQL zawsze w cudzysłowie.\n- Tabela wskazywana kluczem obcym musi mieć primaryKey w metadanych.\n- Istniejący plik bazy jest zastępowany — tabele dopisane ręcznie znikają; do istniejącej bazy dokładaj przez sqlite-utils.\n- Konwersja nie waliduje danych — najpierw csvwvalidate.\nPowiązane programy: csvwvalidate, csvw2datasette, sqlite-utils, sqlite3, duckdb.\nPełna instrukcja: skill csvw2sqlite — /danaco-nexus/danaco-programs/katalog/skille/csvw2sqlite/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "csvwdescribe",
       "id": "danaco-id-0123",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvwdescribe",
       "dzial": "dane",
-      "do_czego": "csvwdescribe (csvw 4.1, środowisko dzwiek/glos): rozpoznaje typy kolumn plików CSV i wypisuje podstawowe metadane CSVW (JSON, grupa tabel) na stdout – punkt wyjścia do walidacji i konwersji narzędziami csvw*.",
+      "do_czego": "csvwdescribe (csvw 4.1.0, środowisko dzwiek/glos): rozpoznaje typy kolumn plików CSV i wypisuje szkic metadanych CSVW (grupa tabel w JSON) na stdout — wejście dla csvwvalidate, csvw2json, csvw2sqlite, csvw2datasette i csvw2markdown.",
       "kiedy_uzywac": [
         "wygeneruj metadane CSVW dla plików CSV",
-        "rozpoznaj typy kolumn w pliku CSV"
+        "rozpoznaj typy kolumn w pliku CSV",
+        "przygotuj opis zbioru otwartych danych"
       ],
       "wywolanie": "csvwdescribe --delimiter ';' sprzedaz.csv > sprzedaz.csv-metadata.json",
       "proba": "csvwdescribe --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Rozpoznaje typy kolumn plików CSV i wypisuje szkic metadanych CSVW w JSON.",
-      "opis_szczegolowy": "Do czego: csvwdescribe (csvw 4.1, środowisko dzwiek/glos): rozpoznaje typy kolumn plików CSV i wypisuje podstawowe metadane CSVW (JSON, grupa tabel) na stdout – punkt wyjścia do walidacji i konwersji narzędziami csvw*.\nKiedy używać: wygeneruj metadane CSVW dla plików CSV; rozpoznaj typy kolumn w pliku CSV.\nKiedy nie używać: Opis schematu w formacie Data Package (YAML) i walidację z raportem daje `frictionless describe`; szybki profil kolumn — `qsv stats` albo `duckdb` (SUMMARIZE).\nWywołanie (przykład): csvwdescribe --delimiter ';' sprzedaz.csv > sprzedaz.csv-metadata.json\nTest działania: `csvwdescribe --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csvwdescribe --delimiter ';' sprzedaz.csv` rozpoznał kolumny id (integer), produkt (string) i kwota (number) i zapisał metadane z sekcją dialect.\nPułapki:\n- Bez `--delimiter` metadane nie mają sekcji `dialect`, przez co `csvw2markdown` się wyłoży — podawaj separator jawnie, także przecinek.\n- Typy zgaduje z próbki danych: kody pocztowe lub NIP z zerem na początku mogą wyjść jako liczby — popraw `datatype` ręcznie przed walidacją.\nPowiązane programy: frictionless, csvwvalidate, csvw2json, qsv.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt csvw 4.1 z zależności środowiska dzwiek/glos) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvwdescribe",
+      "krotki_opis": "Tworzy szkic metadanych CSVW, czyli standardu W3C CSV on the Web, dla jednego albo kilku plików CSV: grupę tabel w JSON z kolumnami i typami zgadniętymi z danych oraz sekcją dialect przy separatorze innym niż przecinek. To punkt wyjścia dla walidacji i konwersji narzędziami csvw. Schemat z regułami i raportem błędów w formacie Data Package daje frictionless, a szybki profil kolumn z wartościami minimalnymi i pustymi qsv stats albo duckdb SUMMARIZE.",
+      "opis_szczegolowy": "Do czego: csvwdescribe z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) opisuje pliki CSV metadanymi W3C CSVW: tables[] z url, tableSchema.columns (nazwa i datatype) i dialect. Typy zgaduje frictionless uruchomiony w środku, stąd pola dc:conformsTo i dc:replaces w wyniku.\nKiedy używać: metadane CSVW do publikacji zbioru; wejście dla pozostałych narzędzi csvw; szybki przegląd typów kolumn.\nKiedy nie używać: schemat z regułami i raport błędów — frictionless describe i validate; profil kolumn — qsv stats, duckdb SUMMARIZE.\nWejście i wyjście: jeden lub kilka plików CSV; JSON na stdout, zapisywany zwykle jako plik.csv-metadata.json obok danych.\nWywołanie (przykład): csvwdescribe --delimiter ';' sprzedaz.csv > sprzedaz.csv-metadata.json\nTest działania: `csvwdescribe --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (id integer i miasto string, dialect {\"delimiter\":\";\"} dla średnika i null dla przecinka, NIP poprawiony na string zachował zero wiodące po csvw2json).\nPułapki:\n- Dla separatora przecinek sekcja dialect nie powstaje nawet z --delimiter ',', a csvw2markdown bez niej kończy się AttributeError — dopisz ją przez jq.\n- Typy są zgadywane: NIP, PESEL i kody z zerem na początku wychodzą jako integer — popraw na string przed konwersją.\n- Szkic nie ma reguł (minimum, required, primaryKey), więc csvwvalidate na nim przepuści złe dane.\n- url w metadanych jest względny wobec pliku JSON — trzymaj metadane obok CSV.\nPowiązane programy: csvwvalidate, csvw2json, frictionless, qsv.\nPełna instrukcja: skill csvwdescribe — /danaco-nexus/danaco-programs/katalog/skille/csvwdescribe/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "csvwvalidate",
       "id": "danaco-id-0124",
       "sciezka": "/danaco-nexus/danaco-programs/bin/csvwvalidate",
       "dzial": "dane",
-      "do_czego": "csvwvalidate (csvw 4.1, środowisko dzwiek/glos): sprawdza pliki CSV względem metadanych CSVW (W3C) – typy, wymagane pola, klucze główne i obce; wypisuje OK albo błędy, -l dopuszcza puste klucze obce.",
+      "do_czego": "csvwvalidate (csvw 4.1.0, środowisko dzwiek/glos): waliduje CSV względem metadanych CSVW — typy, minimum, format, klucz główny, klucze obce; OK albo FAIL z kodem 1 (wartość) lub 2 (klucz), -v przyczyny, -l puste klucze obce.",
       "kiedy_uzywac": [
         "walidacja CSV względem schematu CSVW",
-        "sprawdź typy i klucze w plikach CSV"
+        "spójność kluczy obcych między plikami CSV",
+        "bramka OK/FAIL w skrypcie lub CI"
       ],
-      "wywolanie": "csvwvalidate -v dane.csv-metadata.json",
+      "wywolanie": "csvwvalidate -v sklep-metadata.json",
       "proba": "csvwvalidate --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Sprawdza pliki CSV względem metadanych CSVW: typy, pola wymagane, klucze główne i obce.",
-      "opis_szczegolowy": "Do czego: csvwvalidate (csvw 4.1, środowisko dzwiek/glos): sprawdza pliki CSV względem metadanych CSVW (W3C) – typy, wymagane pola, klucze główne i obce; wypisuje OK albo błędy, -l dopuszcza puste klucze obce.\nKiedy używać: walidacja CSV względem schematu CSVW; sprawdź typy i klucze w plikach CSV.\nKiedy nie używać: Walidację z czytelnym raportem tabelarycznym i schematem Data Package robi `frictionless validate`; zgodność JSON ze schematem — `jsonschema`.\nWywołanie (przykład): csvwvalidate -v dane.csv-metadata.json\nTest działania: `csvwvalidate --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `csvwvalidate -v sprzedaz.csv-metadata.json` zwrócił OK dla pliku z polskimi nazwami produktów.\nPułapki:\n- Sprawdza tylko to, co zapisano w metadanych — szkic z csvwdescribe bez poprawionych typów przepuści błędne dane.\n- Puste klucze obce są domyślnie błędem; gdy dopuszczasz brak powiązania, dodaj `-l`.\n- Bez `-v` wypisuje tylko OK albo listę błędów; szczegóły wiersza i kolumny daje `-v`.\nPowiązane programy: frictionless, csvwdescribe, jsonschema.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt csvw 4.1 z zależności środowiska dzwiek/glos) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "csvwvalidate",
+      "krotki_opis": "Sprawdza pliki CSV względem metadanych CSVW, czyli standardu W3C CSV on the Web: typy i ograniczenia kolumn, unikalność klucza głównego oraz klucze obce między tabelami. Wypisuje OK albo FAIL z kodem 1 dla złej wartości i 2 dla błędu klucza, z -v podaje wiersz i przyczynę, z -l przepuszcza puste klucze obce. Dobra bramka w skrypcie dla zbioru powiązanych plików. Czytelny raport błędów i reguły Data Package z polskimi formatami liczb daje frictionless validate.",
+      "opis_szczegolowy": "Do czego: csvwvalidate z pakietu csvw 4.1.0 (środowisko /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, pakiet jest tam zależnością) sprawdza pliki CSV opisane metadanymi W3C CSVW: typy i ograniczenia datatype (minimum, format), unikalność primaryKey i istnienie wartości wskazywanych przez foreignKeys. Wynik OK albo FAIL; -v dopisuje przyczyny z numerem wiersza.\nKiedy używać: zbiór z metadanymi CSVW; kilka powiązanych plików CSV z kluczami; warunek w skrypcie lub CI.\nKiedy nie używać: raport w tabeli lub JSON, reguły pattern i enum, liczby z przecinkiem dziesiętnym — frictionless validate; JSON względem JSON Schema — jsonschema.\nWejście i wyjście: plik metadanych (albo sam CSV — wtedy tylko struktura); na stdout OK lub FAIL, kod 0, 1 albo 2.\nWywołanie (przykład): csvwvalidate -v sklep-metadata.json\nTest działania: `csvwvalidate --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (wiek -5 przy minimum 0: FAIL i kod 1; brak klienta 9: Key `9` not found, powtórzone id: duplicate primary key, kod 2; pusty klucz obcy przechodzi dopiero z -l).\nPułapki:\n- Sprawdza tylko to, co zapisano w metadanych — szkic z csvwdescribe bez ograniczeń przepuści złe dane.\n- Bez -v wypisuje samo FAIL; przyczyny z -v są długie (pełny opis Datatype) — w raporcie podaj plik, wiersz i regułę.\n- Pusty klucz obcy jest domyślnie błędem; -l, gdy brak powiązania jest dopuszczalny.\n- Kod 1 i kod 2 oznaczają różne klasy błędów — skrypt sprawdza kod różny od zera.\nPowiązane programy: csvwdescribe, frictionless, csvw2sqlite, jsonschema.\nPełna instrukcja: skill csvwvalidate — /danaco-nexus/danaco-programs/katalog/skille/csvwvalidate/SKILL.md",
+      "wersja": "csvw 4.1.0",
+      "standard": 2
     },
     {
       "polecenie": "cut",
@@ -642,19 +663,21 @@
       "id": "danaco-id-0137",
       "sciezka": "/danaco-nexus/danaco-programs/bin/glom",
       "dzial": "dane",
-      "do_czego": "glom (CLI biblioteki glom, środowisko semgrep): wyciąga i przebudowuje zagnieżdżony JSON jedną specyfikacją Pythona — ścieżki z kropkami, mapowanie list, nowe słowniki; --scalar wypisuje gołą wartość. Flagi przed specyfikacją; proste filtry szybciej w jq.",
+      "do_czego": "glom 25.12.0 (CLI biblioteki glom w środowisku Semgrepa): wyciąga i przebudowuje zagnieżdżony JSON jedną specyfikacją — ścieżki, mapowanie list, nowe słowniki; --spec-format python-full daje Coalesce, SKIP, sum i len.",
       "kiedy_uzywac": [
-        "nazwy produktów z listy pozycji zagnieżdżonego JSON",
+        "pole z każdego elementu listy zagnieżdżonego JSON",
         "przebuduj odpowiedź API do płaskiego słownika",
-        "pojedyncza wartość z głębokiej struktury JSON w skrypcie"
+        "pojedyncza głęboka wartość w skrypcie (--scalar)"
       ],
-      "wywolanie": "glom --target-file zamowienie.json '(\"pozycje\", [\"produkt.nazwa\"])'",
+      "wywolanie": "glom --indent 0 --target-file zamowienie.json '(\"pozycje\", [\"produkt.nazwa\"])'",
       "proba": "echo '{\"a\":{\"b\":1}}' | glom --scalar a.b | grep -qx 1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-narzedzia-python",
-      "krotki_opis": "Wyciąga i przebudowuje zagnieżdżony JSON jedną specyfikacją w składni Pythona.",
-      "opis_szczegolowy": "Do czego: glom (CLI biblioteki glom, środowisko semgrep): wyciąga i przebudowuje zagnieżdżony JSON jedną specyfikacją Pythona — ścieżki z kropkami, mapowanie list, nowe słowniki; --scalar wypisuje gołą wartość. Flagi przed specyfikacją; proste filtry szybciej w jq.\nKiedy używać: nazwy produktów z listy pozycji zagnieżdżonego JSON; przebuduj odpowiedź API do płaskiego słownika; pojedyncza wartość z głębokiej struktury JSON w skrypcie.\nKiedy nie używać: Proste filtry, selekcje i eksport do CSV są szybsze w `jq`; szukanie po ścieżkach w nieznanym JSON — `gron | grep`.\nWywołanie (przykład): glom --target-file zamowienie.json '(\"pozycje\", [\"produkt.nazwa\"])'\nTest działania: `echo '{\"a\":{\"b\":1}}' | glom --scalar a.b | grep -qx 1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `glom --target-file z.json '(\"pozycje\", [\"produkt.nazwa\"])'` zwrócił listę [\"A\", \"B\"]; wariant z plikiem jako argumentem pozycyjnym dał JSONDecodeError.\nPułapki:\n- Dane podaj przez stdin albo `--target-file`; drugi argument pozycyjny jest traktowany jak tekst, więc `glom spec plik.json` kończy się JSONDecodeError.\n- Flagi (`--scalar`, `--target-file`) muszą stać przed specyfikacją; specyfikację z nawiasami i listami bierz w pojedyncze cudzysłowy.\n- Brakujący klucz kończy się wyjątkiem PathAccessError — wartość domyślną daj przez `Coalesce` w specyfikacji Pythona.\nPowiązane programy: jq, gron, yq.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (glom jest zależnością semgrep i pochodzi ze środowiska bezpieczenstwo/semgrep; nie jest celowo instalowanym programem i zniknie przy przebudowie tego środowiska) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-narzedzia-python” — /danaco-nexus/danaco-programs/katalog/skille/dane-narzedzia-python/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "glom",
+      "krotki_opis": "Wyciąga i przebudowuje zagnieżdżony JSON jedną deklaratywną specyfikacją: ścieżki z kropkami i indeksami, pole z każdego elementu listy, nowy słownik wynikowy, a w trybie python-full także wartości domyślne Coalesce, filtr SKIP i agregacje sum lub len. Dobry do mapowania odpowiedzi API na model i odczytu głębokiej wartości z dokładnym komunikatem o brakującym poziomie. Filtry i eksport CSV w potoku robi jq, szukanie ścieżki w nieznanym JSON gron, a YAML wymaga najpierw yq.",
+      "opis_szczegolowy": "Do czego: glom 25.12.0 to CLI biblioteki glom ze środowiska Pythona Semgrepa. Specyfikacja opisuje kształt wyniku: napis to ścieżka z kropkami (także indeks listy, klient.adresy.0.miasto), krotka to kolejne kroki, lista to „dla każdego elementu”, słownik to nowy obiekt. Tryb --spec-format python-full wykonuje wyrażenie Pythona z Coalesce, SKIP, T, sum, len i lambdą.\nKiedy używać: mapowanie odpowiedzi API na płaski słownik jedną specyfikacją; zebranie pola z listy zagnieżdżonych obiektów; odczyt głębokiej wartości w skrypcie (--scalar) z komunikatem wskazującym brakujący poziom ścieżki.\nKiedy nie używać: filtry, selekcje, sumy i eksport do CSV w potoku — jq; szukanie ścieżki w nieznanym JSON — gron; YAML i edycja konfiguracji — yq (glom nie ma tu PyYAML); logika z wieloma lambdami — zwykły skrypt Pythona.\nWejście i wyjście: JSON ze stdin albo --target-file; wynik JSON z wcięciem 2 (--indent 0 w jednym wierszu), znaki spoza ASCII jako \\uXXXX.\nWywołanie (przykład): glom --indent 0 --target-file zamowienie.json '(\"pozycje\", [\"produkt.nazwa\"])'\nTest działania: `echo '{\"a\":{\"b\":1}}' | glom --scalar a.b | grep -qx 1` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (lista [\"Krzesło\",\"Stół\"], Coalesce dał [\"90-001\", null], suma ilości 5, brak klucza zgłoszony jako part 1 of Path('klient', 'telefon')).\nPułapki:\n- Drugi argument pozycyjny to tekst danych, nie plik: glom spec plik.json kończy się JSONDecodeError — używaj --target-file albo stdin.\n- Flagi stoją przed specyfikacją; po niej CLI zgłasza too many arguments.\n- Domyślny --spec-format python przyjmuje tylko literały; Coalesce, SKIP i sum wymagają python-full, który wykonuje kod — nigdy specyfikacja z danych klienta.\n- Polskie litery wychodzą jako Ł; czytelny wynik przez | jq . albo --scalar, które nie dopisuje końca wiersza.\nPowiązane programy: jq, gron, yq.\nPełna instrukcja: skill glom — /danaco-nexus/danaco-programs/katalog/skille/glom/SKILL.md",
+      "wersja": "25.12.0",
+      "standard": 2
     },
     {
       "polecenie": "graphhopper",
@@ -947,20 +970,22 @@
       "id": "danaco-id-0151",
       "sciezka": "/danaco-nexus/danaco-programs/bin/metabase",
       "dzial": "dane",
-      "do_czego": "Metabase OSS 0.63: BI dla klientów — pytania do baz bez SQL, pulpity i osadzanie wykresów; baza aplikacji H2 i plugins/ w bieżącym katalogu.",
+      "do_czego": "Metabase OSS 0.63.18.2 (java -jar, JDK 21): BI dla klientów — pytania bez SQL i natywne, pulpity z filtrami, eksport CSV/JSON/XLSX, osadzanie podpisanym tokenem, REST API; tymczasowa instancja z bazą H2.",
       "kiedy_uzywac": [
         "pulpit BI nad bazą klienta",
-        "raporty dla osób bez SQL"
+        "raporty i wykresy dla osób bez SQL",
+        "pytania i pulpity przygotowane programowo przez API"
       ],
-      "wywolanie": "MB_JETTY_PORT=3000 metabase",
+      "wywolanie": "MB_JETTY_HOST=127.0.0.1 MB_JETTY_PORT=17300 MB_DB_FILE=$PWD/metabase-app-db MB_PLUGINS_DIR=$PWD/plugins MB_ANON_TRACKING_ENABLED=false metabase",
       "proba": "metabase version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "metabase",
       "kiedy_NIE_uzywac": "Nie uruchamiać na stałe na serwerze — instancja per projekt.",
       "wersja": "0.63.18.2",
-      "krotki_opis": "Uruchamia Metabase OSS: pytania do baz bez SQL, pulpity i osadzanie wykresów dla klientów.",
-      "opis_szczegolowy": "Do czego: Metabase OSS 0.63: BI dla klientów — pytania do baz bez SQL, pulpity i osadzanie wykresów; baza aplikacji H2 i plugins/ w bieżącym katalogu.\nKiedy używać: pulpit BI nad bazą klienta; raporty dla osób bez SQL.\nKiedy nie używać: Nie uruchamiać na stałe na serwerze — instancja per projekt.\nWywołanie (przykład): MB_JETTY_PORT=3000 metabase\nTest działania: `metabase version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `MB_JETTY_PORT=25300 MB_JETTY_HOST=127.0.0.1 metabase` w $TMPDIR po ok. 20 s zwrócił `/api/health` = ok i założył metabase.db.mv.db oraz plugins/ w katalogu bieżącym; proces zatrzymany.\nPułapki:\n- Bazę aplikacji H2 (`metabase.db.mv.db`) i katalog `plugins/` zakłada w bieżącym katalogu — uruchamiaj z katalogu projektu albo ustaw `MB_DB_FILE` i `MB_PLUGINS_DIR`.\n- Domyślny port 3000 łatwo koliduje z innymi usługami — ustaw jawnie `MB_JETTY_HOST=127.0.0.1` i wolny `MB_JETTY_PORT` > 20000.\n- Bez `MB_SESSION_SECRET_KEY` (min. 16 znaków) sesje są niepodpisane, a start zajmuje ok. 20 s i 2 GB sterty (`MB_JAVA_OPTS`).\nPowiązane programy: datasette, evidence-nowy, grafana, observable, psql.\nWersja: 0.63.18.2.\nPełna instrukcja: skill „metabase” — /danaco-nexus/danaco-programs/katalog/skille/metabase/SKILL.md."
+      "krotki_opis": "Uruchamia tymczasową instancję Metabase do analityki biznesowej: pytania do bazy bez SQL i natywne SQL, pulpity z filtrami, eksport wyników do CSV, JSON i XLSX, osadzanie wykresu u klienta podpisanym tokenem i pełna obsługa przez REST API, z wbudowaną bazą aplikacji H2 i sterownikami SQLite, PostgreSQL i MySQL. Dobry do pulpitu nad bazą klienta i raportów dla osób bez SQL. Metryki i logi w czasie obsłuży grafana, a szybki podgląd tabel SQLite datasette.",
+      "opis_szczegolowy": "Do czego: Metabase OSS 0.63.18.2 (/danaco-nexus/danaco-programs/serwery/metabase, nakładka java -jar z -Xmx2g) łączy się z bazą klienta i udostępnia pytania bez SQL, natywne zapytania z parametrami, pulpity z filtrami, eksport wyników i osadzanie statyczne z tokenem JWT. Całą konfigurację da się wykonać przez REST API; tymczasowa instancja trzyma bazę aplikacji w pliku H2.\nKiedy używać: pulpit BI nad bazą klienta; raporty dla osób bez SQL; wykres osadzony na stronie klienta; pytania i pulpity budowane skryptem przez API.\nKiedy nie używać: metryki i logi w czasie — grafana; podgląd tabel SQLite — datasette; raport-strona z SQL — evidence-nowy; jednorazowa analiza — python-analiza, duckdb; sam wynik zapytania — psql, sqlite3.\nWywołanie (przykład): MB_JETTY_HOST=127.0.0.1 MB_JETTY_PORT=17300 MB_DB_FILE=$PWD/metabase-app-db MB_PLUGINS_DIR=$PWD/plugins MB_ANON_TRACKING_ENABLED=false metabase\nTest działania: `metabase version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (v0.63.18.2); 3 przepisy skilla przechodzą (pełny cykl API: zdrowy po 12–35 s, dataset completed, karta, CSV Łódź,150.0; export kończy się komunikatem only available in Metabase Enterprise Edition).\nPułapki:\n- Bez MB_DB_FILE i MB_PLUGINS_DIR zakłada bazę H2 i 7 MB Sample Database w bieżącym katalogu.\n- Domyślnie nasłuchuje na wszystkich interfejsach porcie 3000 i wysyła telemetrię — MB_JETTY_HOST=127.0.0.1, wolny port, MB_ANON_TRACKING_ENABLED=false, MB_CHECK_FOR_UPDATES=false.\n- POST /api/dataset zwraca HTTP 202 — sukces poznasz po status completed.\n- Zatrzymuj po PID z $!, nie pkill -f; export i import działają tylko w Enterprise.\nPowiązane programy: grafana, datasette, evidence-nowy, psql, sqlite3, duckdb.\nPełna instrukcja: skill metabase — /danaco-nexus/danaco-programs/katalog/skille/metabase/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "mlr",
@@ -1004,25 +1029,6 @@
       "opis_szczegolowy": "Do czego: dopisanie numerów przed wierszami (uutils coreutils 0.10.0; GNU jako gnunl). Opcje: -b a|t|n|pREGEX (które wiersze numerować; domyślnie t — niepuste), -w szerokość, -s separator (domyślnie tabulator), -n ln|rn|rz format, -v numer startowy, -i krok.\nKiedy używać: numery wierszy do cytowania fragmentu pliku (-b a); ponumerowana lista do raportu; numeracja tylko nagłówków albo wybranych wierszy (-b 'p^##').\nKiedy nie używać: szybki podgląd z numerami — cat -n; numery wierszy z dopasowaniem — grep -n, rg -n; numer i treść zakresu — sed -n '40,60{=;p}'.\nWywołanie (przykład): nl -b a -w 3 -s ': ' umowa.txt | sed -n '40,60p'\nTest działania: `printf 'a\\n\\nb\\n' | nl -b a | tail -n 1 | grep -q 3` — wynik weryfikacji 2026-10-10: działa; domyślnie pusty wiersz nie dostał numeru (b = 2), z -b a — 3; -n rz -w 4 dało 0001; -b 'p^##' ponumerowało tylko nagłówki.\nPułapki:\n- Domyślne -b t pomija puste wiersze, więc numery nie zgadzają się z edytorem — do cytowania -b a.\n- Domyślny separator to tabulator — w Markdownie ustaw -s ': '.\n- Wiersze z samych \\:\\:\\:, \\:\\: albo \\: to znaczniki stron: nl wypisuje je puste i zeruje licznik — wtedy cat -n albo awk.\nPowiązane programy: cat, grep, rg, sed, awk.\nPełna instrukcja: skill nl — /danaco-nexus/danaco-programs/katalog/skille/nl/SKILL.md",
       "standard": 2,
       "skill_opcjonalny": true
-    },
-    {
-      "polecenie": "normalizer",
-      "id": "danaco-id-0154",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/normalizer",
-      "dzial": "dane",
-      "do_czego": "normalizer (charset-normalizer 3.5.1, środowisko wiedza): wykrywa kodowanie pliku tekstowego — raport JSON albo sama nazwa (-m); -n zapisuje kopię w UTF-8. Na polskim ISO-8859-2 myli się (iso8859_10, cp1252), a -n zapisuje wtedy zepsute litery — potwierdzaj chardetect.",
-      "kiedy_uzywac": [
-        "szybkie sprawdzenie kodowania pliku tekstowego",
-        "raport JSON z kodowaniem i alternatywami (-a)",
-        "kopia pliku w UTF-8 po potwierdzeniu kodowania (-n)"
-      ],
-      "wywolanie": "normalizer -m eksport.csv",
-      "proba": "echo abc | normalizer -m /dev/stdin | grep -qx ascii",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-narzedzia-python",
-      "krotki_opis": "Wykrywa kodowanie pliku tekstowego i opcjonalnie zapisuje jego kopię w UTF-8.",
-      "opis_szczegolowy": "Do czego: normalizer (charset-normalizer 3.5.1, środowisko wiedza): wykrywa kodowanie pliku tekstowego — raport JSON albo sama nazwa (-m); -n zapisuje kopię w UTF-8. Na polskim ISO-8859-2 myli się (iso8859_10, cp1252), a -n zapisuje wtedy zepsute litery — potwierdzaj chardetect.\nKiedy używać: szybkie sprawdzenie kodowania pliku tekstowego; raport JSON z kodowaniem i alternatywami (-a); kopia pliku w UTF-8 po potwierdzeniu kodowania (-n).\nKiedy nie używać: Do polskich plików z Windows i starych eksportów użyj `chardetect` (trafnie odróżnia Windows-1250 od ISO-8859-2), a konwersji dokonaj `iconv`.\nWywołanie (przykład): normalizer -m eksport.csv\nTest działania: `echo abc | normalizer -m /dev/stdin | grep -qx ascii` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na tym samym polskim zdaniu `normalizer -m` zwrócił `cp1250` dla Windows-1250, ale `iso8859_10` dla ISO-8859-2 (chardetect: ISO-8859-2).\nPułapki:\n- Polskie ISO-8859-2 rozpoznaje jako `iso8859_10` (lub cp1252), a `-n` zapisuje wtedy kopię z zepsutymi literami — potwierdzaj wynik przez `chardetect`.\n- Zwraca nazwy w stylu Pythona (`cp1250`, `iso8859_10`), nie zawsze zgodne z `iconv -f` — do potoku z iconv lepszy `chardetect --minimal`.\n- W PATH jest kilka kopii (wiedza, semgrep, glos, obrazy, /usr/bin) w różnych wersjach — wołaj go przez /danaco-nexus/danaco-programs/bin.\nPowiązane programy: chardetect, qsv, mlr.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (charset-normalizer jest zależnością requests w środowisku wiedza (i czterech innych); nie jest celowo instalowanym programem, a do polskich plików gorszy od chardetect) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-narzedzia-python” — /danaco-nexus/danaco-programs/katalog/skille/dane-narzedzia-python/SKILL.md."
     },
     {
       "polecenie": "numfmt",
@@ -1155,19 +1161,21 @@
       "id": "danaco-id-0161",
       "sciezka": "/danaco-nexus/danaco-programs/bin/petl",
       "dzial": "dane",
-      "do_czego": "petl 1.7 (środowisko dzwiek/glos): ETL tabel z wiersza poleceń – wyrażenie Pythona z funkcjami petl (fromcsv, select, sort, join, tocsv), wynik jako tabela tekstowa; przekształcenia CSV bez pisania skryptu.",
+      "do_czego": "petl 1.7.27 (środowisko dzwiek/glos): ETL tabel z wiersza poleceń — wyrażenie Pythona z funkcjami petl (fromcsv, convert, select, sort, join, aggregate, tocsv, tojson); bez zapisu podgląd 5 wierszy.",
       "kiedy_uzywac": [
-        "filtruj i sortuj CSV wyrażeniem Pythona",
-        "szybki podgląd pliku CSV jako tabeli tekstowej",
-        "połącz dwa pliki CSV po kluczu"
+        "filtruj i przelicz CSV wyrażeniem Pythona",
+        "połącz dwa pliki CSV po kluczu",
+        "polskie kwoty i daty do formatu ISO"
       ],
-      "wywolanie": "petl \"fromcsv('sprzedaz.csv').convert('kwota', float).select(lambda r: r.kwota > 1000).sort('kwota')\"",
+      "wywolanie": "petl \"fromcsv('sprzedaz.csv', delimiter=';').convert('kwota', lambda v: float(v.replace(',', '.'))).select(lambda r: r.kwota > 1000).tocsv('duze.csv', lineterminator='\\n')\"",
       "proba": "petl \"fromcolumns([[1, 2], ['a', 'b']])\" >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-tabelaryczne",
-      "krotki_opis": "Przekształca tabele CSV jednym wyrażeniem Pythona z funkcjami petl: wybór, sortowanie, złączenia.",
-      "opis_szczegolowy": "Do czego: petl 1.7 (środowisko dzwiek/glos): ETL tabel z wiersza poleceń – wyrażenie Pythona z funkcjami petl (fromcsv, select, sort, join, tocsv), wynik jako tabela tekstowa; przekształcenia CSV bez pisania skryptu.\nKiedy używać: filtruj i sortuj CSV wyrażeniem Pythona; szybki podgląd pliku CSV jako tabeli tekstowej; połącz dwa pliki CSV po kluczu.\nKiedy nie używać: Te same przekształcenia bez pisania Pythona zrobi `mlr`, a zapytania SQL na CSV — `duckdb`.\nWywołanie (przykład): petl \"fromcsv('sprzedaz.csv').convert('kwota', float).select(lambda r: r.kwota > 1000).sort('kwota')\"\nTest działania: `petl \"fromcolumns([[1, 2], ['a', 'b']])\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `petl \"fromcsv('sprzedaz.csv', delimiter=';').convert('kwota', float).select(lambda r: r.kwota > 50)\"` zwrócił tylko wiersz „Łożysko 99.9”.\nPułapki:\n- Wyrażenie bez `.tocsv()` pokazuje tylko podgląd pierwszych 5 wierszy zakończony „...” — całość zapisz `.tocsv('wynik.csv')`.\n- `tocsv` zapisuje końce wierszy CRLF (moduł csv) — przed `comm`, `join` czy `diff` usuń je `tr -d '\\r'` lub podaj `lineterminator='\\n'`.\n- `fromcsv` czyta wszystko jako tekst — liczby porównuj po `.convert('kwota', float)`; separator `;` ustaw `delimiter=';'`.\nPowiązane programy: mlr, duckdb, qsv.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (petl 1.7 jest zależnością frictionless w środowisku dzwiek/glos; nie jest celowo instalowanym programem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dane-tabelaryczne” — /danaco-nexus/danaco-programs/katalog/skille/dane-tabelaryczne/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "petl",
+      "krotki_opis": "Przekształca tabele CSV i JSON jednym wyrażeniem Pythona z funkcjami petl: wczytanie z dowolnym separatorem, konwersja typów, filtr lambdą, wybór kolumn, sortowanie, złączenia po kluczu, agregacje i zapis do CSV albo JSON; bez zapisu pokazuje podgląd pierwszych wierszy. Dobry do szybkiej obróbki pliku od klienta z logiką w Pythonie, jak polskie kwoty z przecinkiem czy daty dd.mm.rrrr. Te same operacje bez Pythona zrobi mlr, a SQL na dużych plikach duckdb.",
+      "opis_szczegolowy": "Do czego: petl 1.7.27 ze środowiska /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko (zależność frictionless) wykonuje przez eval wyrażenie Pythona z zaimportowanymi funkcjami petl: fromcsv z separatorem, convert, select, cut, sort, join i leftjoin, aggregate, nrows, tocsv, tojson. Tabele są leniwe i czytane strumieniowo.\nKiedy używać: filtr i przeliczenie CSV z logiką w lambdzie; złączenie dwóch plików po kluczu; normalizacja polskich kwot i dat przed dalszą obróbką.\nKiedy nie używać: operacje bez Pythona w potoku — mlr, qsv; SQL i duże pliki — duckdb; walidacja według reguł — frictionless; tabela do raportu — tabulate.\nWejście i wyjście: CSV, JSON i inne źródła petl; wynik jako podgląd w tabeli tekstowej albo plik lub stdout z tocsv i tojson.\nWywołanie (przykład): petl \"fromcsv('sprzedaz.csv', delimiter=';').convert('kwota', lambda v: float(v.replace(',', '.'))).select(lambda r: r.kwota > 1000).tocsv('duze.csv', lineterminator='\\n')\"\nTest działania: `petl \"fromcolumns([[1, 2], ['a', 'b']])\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (kwoty 12,50 i 99,90 przeliczone i posortowane, join dał Łożysko,HR, leftjoin 3 wiersze, aggregate [{\"m\": \"A\", \"value\": 5}, …], data 31.12.2026 → 2026-12-31).\nPułapki:\n- fromcsv czyta wszystko jako tekst — liczby przez convert, przecinek zamień na kropkę.\n- Bez tocsv widać tylko 5 wierszy zakończonych ...; tocsv pisze CRLF — dodaj lineterminator='\\n'.\n- tojson daje \\uXXXX bez ensure_ascii=False; sort stawia Łódź za Zabrze.\n- fromxlsx nie działa (brak openpyxl); wyrażenie idzie przez eval — bez tekstu od klienta.\nPowiązane programy: mlr, duckdb, qsv, frictionless, tabulate.\nPełna instrukcja: skill petl — /danaco-nexus/danaco-programs/katalog/skille/petl/SKILL.md",
+      "wersja": "1.7.27",
+      "standard": 2
     },
     {
       "polecenie": "pg_amcheck",
@@ -1877,38 +1885,42 @@
       "id": "danaco-id-0195",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pwiz",
       "dzial": "dane",
-      "do_czego": "pwiz (peewee): generuje kod modeli ORM Peewee z istniejącej bazy SQLite (tabele, typy, klucze obce); -e sqlite. PostgreSQL i MySQL wymagają sterowników psycopg2 i pymysql, których w środowisku brak.",
+      "do_czego": "pwiz (peewee 4.5.1, środowisko kod/python narzedzia): generuje kod modeli ORM Peewee z istniejącej bazy SQLite — tabele, typy, klucze obce, widoki (-v); PostgreSQL i MySQL wymagają sterowników, których w środowisku brak.",
       "kiedy_uzywac": [
         "modele Pythona z gotowej bazy klienta",
-        "szybki podgląd schematu bazy jako kod",
+        "podgląd schematu bazy jako kod",
         "punkt startowy do migracji pwmigrate"
       ],
-      "wywolanie": "pwiz -e sqlite -t klienci,zamowienia sklep.db > modele.py",
+      "wywolanie": "pwiz -e sqlite -o -t klienci,zamowienia sklep.db > modele.py",
       "proba": "pwiz -e sqlite :memory: | grep -q SqliteDatabase",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-narzedzia-python",
-      "krotki_opis": "Generuje kod modeli ORM Peewee z istniejącej bazy (tabele, typy, klucze obce) na stdout.",
-      "opis_szczegolowy": "Do czego: pwiz (peewee): generuje kod modeli ORM Peewee z istniejącej bazy SQLite (tabele, typy, klucze obce); -e sqlite. PostgreSQL i MySQL wymagają sterowników psycopg2 i pymysql, których w środowisku brak.\nKiedy używać: modele Pythona z gotowej bazy klienta; szybki podgląd schematu bazy jako kod; punkt startowy do migracji pwmigrate.\nKiedy nie używać: Do samego podglądu schematu wystarczy `sqlite3 baza.db .schema` albo `sqlite-utils schema`; dla PostgreSQL — `psql -c '\\d'`.\nWywołanie (przykład): pwiz -e sqlite -t klienci,zamowienia sklep.db > modele.py\nTest działania: `pwiz -e sqlite :memory: | grep -q SqliteDatabase` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pwiz -e sqlite s.db` wygenerował klasy Osoby i Zam z ForeignKeyField; `pwiz -e postgresql` → ImproperlyConfigured (brak psycopg2).\nPułapki:\n- Domyślny silnik to postgresql — dla pliku SQLite zawsze `-e sqlite`.\n- W środowisku narzedzia brak sterowników psycopg2 i pymysql: dla PostgreSQL i MySQL kończy się „psycopg2 postgres driver not found” — działa tylko SQLite.\n- Typy nieznane Peewee dostają `UnknownField`; sprawdź wygenerowany kod przed użyciem (albo `-I`, by je pominąć).\nPowiązane programy: pwmigrate, sqlite3, sqlite-utils.\nPełna instrukcja: skill „dane-narzedzia-python” — /danaco-nexus/danaco-programs/katalog/skille/dane-narzedzia-python/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "pwiz",
+      "krotki_opis": "Generuje z istniejącej bazy moduł Pythona z modelami ORM Peewee: klasy tabel z typami pól, klucze obce jako ForeignKeyField, opcjonalnie widoki, wybrane tabele i kolejność kolumn jak w bazie. Przydaje się przy przejmowaniu gotowej bazy SQLite klienta i jako punkt startowy migracji pwmigrate. Na serwerze działa tylko SQLite, bo w środowisku brak sterownika PostgreSQL. Sam podgląd schematu szybciej da sqlite-utils albo sqlite3, projekty SQLAlchemy mają Alembic.",
+      "opis_szczegolowy": "Do czego: pwiz z peewee 4.5.1 (środowisko /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia) czyta schemat bazy i wypisuje na stdout moduł z modelami Peewee: klasy tabel, typy pól z null i precyzją, klucze obce jako ForeignKeyField z column_name. Opcje: -e silnik, -t wybrane tabele, -v widoki, -o kolejność kolumn, -I pominięcie nieznanych typów.\nKiedy używać: przejęcie gotowej bazy SQLite w kodzie Pythona; podgląd schematu jako modele; punkt startowy do migracji pwmigrate.\nKiedy nie używać: sam podgląd schematu — sqlite-utils schema albo sqlite3 .schema; PostgreSQL — psql (brak psycopg2 w środowisku); projekty SQLAlchemy lub Django — Alembic, inspectdb.\nWejście i wyjście: plik SQLite; kod Pythona na stdout, importowany Pythonem środowiska narzedzia.\nWywołanie (przykład): pwiz -e sqlite -o -t klienci,zamowienia sklep.db > modele.py\nTest działania: `pwiz -e sqlite :memory: | grep -q SqliteDatabase` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (Zamowienia z ForeignKeyField do Klienci i DecimalField(10,2), -t b dodał tabelę A z klucza obcego, -v dał model widoku V).\nPułapki:\n- Domyślny silnik to postgresql: literówka w nazwie pliku kończy się mylącym psycopg2 postgres driver not found — pisz zawsze -e sqlite.\n- PostgreSQL i MySQL nie zadziałają, bo środowisko nie ma psycopg2 ani pymysql.\n- Kolumna klient_id staje się polem klient z column_name='klient_id'.\n- Typy spoza Peewee dostają UnknownField — przejrzyj kod albo użyj -I.\nPowiązane programy: pwmigrate, sqlite-utils, sqlite3, psql.\nPełna instrukcja: skill pwiz — /danaco-nexus/danaco-programs/katalog/skille/pwiz/SKILL.md",
+      "wersja": "peewee 4.5.1",
+      "standard": 2
     },
     {
       "polecenie": "pwmigrate",
       "id": "danaco-id-0196",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pwmigrate",
       "dzial": "dane",
-      "do_czego": "pwmigrate (peewee, środowisko narzedzia): migracje schematu bazy dla Peewee — create (szkielet), generate (z różnicy modeli), up, down (tylko ostatnia), status, fake, diff; baza jako plik SQLite, URL (postgres:///sklep) albo ścieżka do obiektu Database.",
+      "do_czego": "pwmigrate (peewee 4.5.1, playhouse.migrations, środowisko narzedzia): migracje schematu dla Peewee — diff, generate z up i down, initial, create, up, down (ostatnia), status, fake; historia w tabeli schema_migration.",
       "kiedy_uzywac": [
         "zmiana schematu bazy w projekcie na Peewee",
-        "stan zastosowanych migracji (status)",
-        "wygeneruj migrację z różnicy modeli (generate)"
+        "czy modele zgadzają się z bazą (diff)",
+        "cofnięcie ostatniej migracji (down)"
       ],
-      "wywolanie": "pwmigrate sklep.db create dodaj_nip && pwmigrate sklep.db up && pwmigrate sklep.db status",
+      "wywolanie": "PYTHONPATH=. pwmigrate sklep.db generate dodaj_email modele && pwmigrate sklep.db up && pwmigrate sklep.db status",
       "proba": "pwmigrate --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dane-narzedzia-python",
-      "krotki_opis": "Zarządza migracjami schematu dla Peewee: szkielet, generowanie z różnicy modeli, up, down, status.",
-      "opis_szczegolowy": "Do czego: pwmigrate (peewee, środowisko narzedzia): migracje schematu bazy dla Peewee — create (szkielet), generate (z różnicy modeli), up, down (tylko ostatnia), status, fake, diff; baza jako plik SQLite, URL (postgres:///sklep) albo ścieżka do obiektu Database.\nKiedy używać: zmiana schematu bazy w projekcie na Peewee; stan zastosowanych migracji (status); wygeneruj migrację z różnicy modeli (generate).\nKiedy nie używać: Projekty na SQLAlchemy albo Django mają własne migracje (Alembic, manage.py migrate); do jednorazowej zmiany schematu wystarczy SQL w `sqlite3` lub `psql`.\nWywołanie (przykład): pwmigrate sklep.db create dodaj_nip && pwmigrate sklep.db up && pwmigrate sklep.db status\nTest działania: `pwmigrate --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pwmigrate s.db create dodaj_kolumne` utworzył migrations/0001_dodaj_kolumne.py, `status` pokazał „[ ] 0001_dodaj_kolumne”.\nPułapki:\n- Pliki migracji zapisuje w ./migrations bieżącego katalogu (zmienisz `-d`) — uruchamiaj z katalogu projektu.\n- `initial` i `generate` wymagają modułu z modelami jako argumentu (`app.models`); bez niego kończą się „requires a models module”.\n- Bazy PostgreSQL i MySQL nie zadziałają: w środowisku brak sterowników psycopg2 i pymysql — obecnie tylko SQLite.\n- `down` cofa wyłącznie ostatnią migrację i tylko wtedy, gdy plik ma funkcję `down` (w szkielecie jest zakomentowana).\nPowiązane programy: pwiz, sqlite3, psql.\nPełna instrukcja: skill „dane-narzedzia-python” — /danaco-nexus/danaco-programs/katalog/skille/dane-narzedzia-python/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "pwmigrate",
+      "krotki_opis": "Prowadzi migracje schematu bazy w projektach na Peewee: generuje migrację z różnicy między modelami a bazą razem z funkcją cofania, pokazuje rozjazd poleceniem diff, zakłada pierwszą migrację, stosuje i cofa ostatnią zmianę oraz trzyma historię w tabeli bazy. Migracja z błędem jest wycofywana w całości. Na serwerze działa z SQLite. Modele z gotowej bazy wygeneruje pwiz, projekty SQLAlchemy mają Alembic, a jednorazową zmianę bez historii zrobisz w sqlite3.",
+      "opis_szczegolowy": "Do czego: pwmigrate to moduł migracji wbudowany w peewee 4.5.1 (środowisko /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia). Polecenia: diff (rozjazd modeli i bazy), generate (migracja z różnicy, z up i down), initial, create (pusty szkielet), up, down (cofa ostatnią), status, fake. Pliki w ./migrations, historia w tabeli schema_migration.\nKiedy używać: zmiana schematu z historią w projekcie na Peewee; sprawdzenie, czy modele zgadzają się z bazą; cofnięcie ostatniej zmiany.\nKiedy nie używać: modele z istniejącej bazy — pwiz; SQLAlchemy — Alembic; Django — manage.py migrate; jednorazowa zmiana bez historii — sqlite3 albo psql.\nWywołanie (przykład): PYTHONPATH=. pwmigrate sklep.db generate dodaj_email modele && pwmigrate sklep.db up && pwmigrate sklep.db status\nTest działania: `pwmigrate --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (generate → up → diff dał schema matches models., down cofnął; migracja z błędem no such table wycofana w całości z kodem 2; NOT NULL bez default odrzucone).\nPułapki:\n- Nieistniejący plik bazy jest brany za moduł Pythona (cannot import) — nową bazę podawaj jako sqlite:///nowa.db.\n- diff, generate i initial wymagają modułu modeli importowalnego z PYTHONPATH=.\n- Szkielet z create ma zakomentowane down — bez niego cofnięcie nic nie zrobi.\n- PostgreSQL i MySQL nie zadziałają: brak psycopg2 i pymysql w środowisku; na MySQL DDL nie jest transakcyjny.\nPowiązane programy: pwiz, sqlite3, sqlite-utils, psql.\nPełna instrukcja: skill pwmigrate — /danaco-nexus/danaco-programs/katalog/skille/pwmigrate/SKILL.md",
+      "wersja": "peewee 4.5.1",
+      "standard": 2
     },
     {
       "polecenie": "python-analiza",
@@ -2086,36 +2098,42 @@
       "id": "danaco-id-0205",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rdf2dot",
       "dzial": "dane",
-      "do_czego": "rdf2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje graf RDF (Turtle, N-Triples, RDF/XML, JSON-LD) jako diagram DOT do renderu Graphvizem (dot); czyta pliki albo stdin. Format wejścia podaj -f.",
+      "do_czego": "rdf2dot (rdflib 7.6.0, środowisko dzwiek/glos): rysuje cały graf RDF jako DOT dla Graphviza — węzły-tabele z literałami, krawędzie dla właściwości wskazujących zasoby; -f format wejścia, -o plik wyniku, stdin jako Turtle.",
       "kiedy_uzywac": [
         "wizualizacja grafu RDF jako diagram",
-        "graf wiedzy z pliku Turtle do PNG"
+        "graf wiedzy z pliku Turtle do SVG lub PNG",
+        "dane strukturalne JSON-LD jako obrazek"
       ],
-      "wywolanie": "rdf2dot -f turtle graf.ttl | dot -Tpng -o graf.png",
+      "wywolanie": "rdf2dot -f turtle -o graf.dot graf.ttl && dot -Tsvg graf.dot -o graf.svg",
       "proba": "printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdf2dot -f json-ld 2>/dev/null | grep -q digraph",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "rdf2dot",
-      "krotki_opis": "Zamienia graf RDF (Turtle, N-Triples, RDF/XML, JSON-LD) na diagram DOT do renderu Graphvizem.",
-      "opis_szczegolowy": "Do czego: rdf2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje graf RDF (Turtle, N-Triples, RDF/XML, JSON-LD) jako diagram DOT do renderu Graphvizem (dot); czyta pliki albo stdin. Format wejścia podaj -f.\nKiedy używać: wizualizacja grafu RDF jako diagram; graf wiedzy z pliku Turtle do PNG.\nKiedy nie używać: Do diagramu samego schematu klas i właściwości użyj `rdfs2dot`; do konwersji formatów RDF — `rdfpipe`.\nWywołanie (przykład): rdf2dot -f turtle graf.ttl | dot -Tpng -o graf.png\nTest działania: `printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdf2dot -f json-ld 2>/dev/null | grep -q digraph` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rdf2dot -f turtle a.ttl 2>/dev/null | dot -Tpng -o r.png` utworzył PNG grafu.\nPułapki:\n- Komunikaty „Loading … as turtle” idą na stderr — przekierowanie `2>&1` do pliku .dot psuje go (błąd składni w dot); kieruj do pliku tylko stdout.\n- Bez `-f` zgaduje format z rozszerzenia, a ze stdin przyjmuje Turtle — JSON-LD albo RDF/XML z potoku wymaga `-f json-ld`/`-f xml`, inaczej ParserError.\n- Duże grafy dają nieczytelny diagram — najpierw wytnij fragment zapytaniem CONSTRUCT w `sparqlquery`.\nPowiązane programy: dot, rdfs2dot, rdfpipe, sparqlquery.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Polecenie pochodzi z zależności (rdflib) środowiska /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, nie z własnego środowiska danych; działa, ale zniknie albo zmieni wersję przy przebudowie środowiska głosu — warto przenieść rdflib do python-dane albo python-wiedza) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „rdflib” — /danaco-nexus/danaco-programs/katalog/skille/rdflib/SKILL.md."
+      "krotki_opis": "Rysuje cały graf RDF z Turtle, N-Triples, RDF/XML albo JSON-LD jako diagram DOT dla Graphviza: zasoby i węzły puste stają się tabelami z literałami, właściwości wskazujące zasoby krawędziami z etykietą, a rdfs:label tytułem węzła. Czyta pliki albo stdin i zapisuje plik DOT opcją -o. Dobry do pokazania grafu wiedzy lub danych strukturalnych strony jako SVG albo PNG. Sam schemat klas narysuje rdfs2dot, konwersje formatów RDF zrobi rdfpipe, obraz renderuje dot.",
+      "opis_szczegolowy": "Do czego: rdf2dot to punkt wejścia rdflib 7.6.0 ze środowiska /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko (rdflib jest tam zależnością). Każdy zasób i węzeł pusty staje się węzłem-tabelą z tytułem z rdfs:label, pełnym IRI i wierszami literałów; trójki z obiektem-zasobem stają się krawędziami z etykietą właściwości. Opcje: -f format, -o plik DOT, -h pomoc; kilka plików łączy w jeden graf.\nKiedy używać: obraz grafu wiedzy albo danych RDF z instancjami; dane strukturalne JSON-LD strony jako diagram; podgląd małego fragmentu dużego grafu.\nKiedy nie używać: sam schemat klas — rdfs2dot; konwersja formatów i liczba trójek — rdfpipe; diagram pisany ręcznie — d2, mmdc; tysiące węzłów — najpierw CONSTRUCT wycinający fragment.\nWejście i wyjście: pliki RDF albo stdin; DOT na stdout lub do -o, komunikaty Loading na stderr; obraz robi dot -Tsvg lub -Tpng.\nWywołanie (przykład): rdf2dot -f turtle -o graf.dot graf.ttl && dot -Tsvg graf.dot -o graf.svg\nTest działania: `printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdf2dot -f json-ld 2>/dev/null | grep -q digraph` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (22 trójki dały 13 krawędzi i SVG z węzłem Danaco, JSON-LD z potoku i N-Triples z -f nt, fragment z CONSTRUCT dał 1 krawędź).\nPułapki:\n- Komunikaty Loading idą na stderr: 2>&1 do pliku .dot psuje go (syntax error near 'Loading') — używaj -o.\n- Stdin jest czytany jako Turtle; JSON-LD i RDF/XML z potoku wymagają -f json-ld albo -f xml.\n- --help kończy się GetoptError, pomoc daje -h; tekst pomocy mylnie mówi o schemacie RDFS.\n- Etykiety krawędzi w SVG mają krój Times — dot -Nfontname i -Efontname.\n- Setki węzłów są nieczytelne i liczą się minutami.\nPowiązane programy: dot, rdfs2dot, rdfpipe, sparqlquery.\nPełna instrukcja: skill rdf2dot — /danaco-nexus/danaco-programs/katalog/skille/rdf2dot/SKILL.md",
+      "wersja": "rdflib 7.6.0",
+      "standard": 2
     },
     {
       "polecenie": "rdfgraphisomorphism",
       "id": "danaco-id-0206",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rdfgraphisomorphism",
       "dzial": "dane",
-      "do_czego": "Sprawdza, czy pliki RDF (xml, n3, nt, trix) opisują ten sam graf niezależnie od kolejności trójek i węzłów pustych; kod 0 = takie same, 1 = różne. Nakładka na rdflib.compare.isomorphic (polecenie z rdflib 7.6 kończyło się TypeError).",
+      "do_czego": "rdfgraphisomorphism (nakładka Danaco na rdflib.compare.isomorphic, rdflib 7.6.0): czy pliki RDF to ten sam graf mimo innej kolejności trójek i nazw węzłów pustych; kod 0 takie same, 1 różne, formaty xml, n3, nt, trix, rdfa.",
       "kiedy_uzywac": [
         "czy dwa pliki RDF to ten sam graf",
-        "porównanie grafów RDF niezależnie od kolejności trójek"
+        "czy konwersja formatu niczego nie zgubiła",
+        "bramka porównania grafów w skrypcie lub CI"
       ],
-      "wywolanie": "rdfgraphisomorphism --format=nt stary.nt nowy.nt",
+      "wywolanie": "rdfgraphisomorphism --format=nt przed.nt po.nt",
       "proba": "d=$(mktemp -d) && printf '_:a <http://x/p> \"1\" .\\n' > $d/a.nt && printf '_:b <http://x/p> \"1\" .\\n' > $d/b.nt && printf '_:c <http://x/p> \"2\" .\\n' > $d/c.nt && rdfgraphisomorphism --format=nt $d/a.nt $d/b.nt && ! rdfgraphisomorphism --format=nt $d/a.nt $d/c.nt 2>/dev/null; r=$?; rm -rf $d; exit $r",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "rdfgraphisomorphism",
-      "krotki_opis": "Sprawdza, czy pliki RDF opisują ten sam graf mimo innej kolejności trójek i nazw węzłów pustych.",
-      "opis_szczegolowy": "Do czego: Sprawdza, czy pliki RDF (xml, n3, nt, trix) opisują ten sam graf niezależnie od kolejności trójek i węzłów pustych; kod 0 = takie same, 1 = różne. Nakładka na rdflib.compare.isomorphic (polecenie z rdflib 7.6 kończyło się TypeError).\nKiedy używać: czy dwa pliki RDF to ten sam graf; porównanie grafów RDF niezależnie od kolejności trójek.\nKiedy nie używać: Do sprawdzenia różnic trójka po trójce posortuj wyjście `rdfpipe -o nt` i porównaj `difft` albo `comm`.\nWywołanie (przykład): rdfgraphisomorphism --format=nt stary.nt nowy.nt\nTest działania: `d=$(mktemp -d) && printf '_:a <http://x/p> \"1\" .\\n' > $d/a.nt && printf '_:b <http://x/p> \"1\" .\\n' > $d/b.nt && printf '_:c <http://x/p> \"2\" .\\n' > $d/c.nt && rdfgraphisomorphism --format=nt $d/a.nt $d/b.nt && ! rdfgraphisomorphism --format=nt $d/a.nt $d/c.nt 2>/dev/null; r=$?; rm -rf $d; exit $r` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Plik a.nt i jego odwrotnie posortowana kopia: `rdfgraphisomorphism --format=nt a.nt b.nt` → kod 0.\nPułapki:\n- Domyślny format to xml — dla N-Triples, N3 i TriX podaj `--format=nt|n3|trix`; Turtle (.ttl) nie jest na liście, najpierw `rdfpipe -i turtle -o nt`.\n- Wynik tylko w kodzie wyjścia (0 takie same, 1 różne); różne pary wypisuje na stderr — w skryptach sprawdzaj `$?`.\n- Przy dużych grafach z wieloma węzłami pustymi porównanie może trwać bardzo długo (kanonizacja).\nPowiązane programy: rdfpipe, sparqlquery, comm.\nPełna instrukcja: skill „rdflib” — /danaco-nexus/danaco-programs/katalog/skille/rdflib/SKILL.md."
+      "krotki_opis": "Sprawdza, czy pliki RDF opisują ten sam graf niezależnie od kolejności trójek, prefiksów i nazw węzłów pustych: kod 0 oznacza zgodność wszystkich par, 1 różnicę z parami na stderr. Czyta RDF/XML domyślnie oraz N3 i Turtle, N-Triples, TriX i RDFa po podaniu formatu. Dobry jako bramka po konwersji formatu i do porównania dwóch wersji grafu w skrypcie albo CI. Listę konkretnych różnic poda graph_diff z rdflib, a konwersje między formatami RDF wykona rdfpipe.",
+      "opis_szczegolowy": "Do czego: /danaco-nexus/danaco-programs/bin/rdfgraphisomorphism to skrypt Danaco w Pythonie środowiska dzwiek/glos, który zastępuje polecenie z rdflib 7.6.0 kończące się TypeError i zachowuje jego wywołanie (--format, -s, lista plików). Porównuje każdą parę przez rdflib.compare.isomorphic; różne pary wypisuje na stderr jako a != b.\nKiedy używać: kontrola konwersji formatu RDF; porównanie dwóch wersji grafu z węzłami pustymi; warunek w skrypcie lub CI.\nKiedy nie używać: lista różnic — rdflib.compare.graph_diff; graf bez węzłów pustych — rdfpipe -o nt, sort i comm; konwersje — rdfpipe.\nWejście i wyjście: dwa lub więcej plików w jednym formacie; wynik w kodzie wyjścia 0, 1 albo 2 (zła opcja).\nWywołanie (przykład): rdfgraphisomorphism --format=nt przed.nt po.nt\nTest działania: `printf … | rdfgraphisomorphism --format=nt a.nt b.nt` (próba z węzłami _:a, _:b i _:c) — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (Turtle z innymi prefiksami i węzłami pustymi: kod 0, a.ttl != c.ttl przy zmianie literału; Turtle → JSON-LD → N-Triples bez straty; graph_diff wskazał zmianę typu literału na xsd:integer).\nPułapki:\n- Domyślny format to xml: Turtle wczytany bez --format=n3 kończy się wyjątkiem i kodem 1, jak przy różnych grafach.\n- --format=turtle jest odrzucane (invalid choice, kod 2); JSON-LD najpierw do nt przez rdfpipe.\n- Kod 1 nie odróżnia różnicy od błędu wczytania — czytaj stderr.\n- Duże grafy z wieloma węzłami pustymi porównują się długo (200 000 trójek: 13,4 s, 528 MB).\nPowiązane programy: rdfpipe, sparqlquery, comm.\nPełna instrukcja: skill rdfgraphisomorphism — /danaco-nexus/danaco-programs/katalog/skille/rdfgraphisomorphism/SKILL.md",
+      "wersja": "rdflib 7.6.0",
+      "standard": 2
     },
     {
       "polecenie": "rdfpipe",
@@ -2141,18 +2159,21 @@
       "id": "danaco-id-0208",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rdfs2dot",
       "dzial": "dane",
-      "do_czego": "rdfs2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje schemat RDFS/OWL (klasy, podklasy, właściwości z dziedziną i zakresem) jako diagram DOT dla Graphviza; czyta pliki albo stdin, format wejścia -f.",
+      "do_czego": "rdfs2dot (rdflib 7.6.0, środowisko dzwiek/glos): rysuje schemat RDFS (rdfs:Class, rdfs:subClassOf, rdf:Property z domain i range) jako DOT; deklaracje owl:Class i owl:ObjectProperty pomija, instancji nie rysuje.",
       "kiedy_uzywac": [
-        "diagram klas ontologii RDFS albo OWL",
-        "schemat słownika RDF jako obrazek"
+        "diagram klas słownika RDFS",
+        "hierarchia klas ontologii jako obrazek",
+        "dlaczego diagram schematu jest pusty"
       ],
-      "wywolanie": "rdfs2dot -f turtle ontologia.ttl | dot -Tsvg -o ontologia.svg",
+      "wywolanie": "rdfs2dot -f turtle -o schemat.dot slownik.ttl && dot -Tsvg schemat.dot -o schemat.svg",
       "proba": "printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdfs2dot -f json-ld 2>/dev/null | grep -q digraph",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "rdfs2dot",
-      "krotki_opis": "Rysuje schemat RDFS/OWL (klasy, podklasy, właściwości z dziedziną) jako diagram DOT dla Graphviza.",
-      "opis_szczegolowy": "Do czego: rdfs2dot (rdflib 7.6, środowisko dzwiek/glos): rysuje schemat RDFS/OWL (klasy, podklasy, właściwości z dziedziną i zakresem) jako diagram DOT dla Graphviza; czyta pliki albo stdin, format wejścia -f.\nKiedy używać: diagram klas ontologii RDFS albo OWL; schemat słownika RDF jako obrazek.\nKiedy nie używać: Do diagramu wszystkich trójek (także instancji) użyj `rdf2dot`; do diagramów pisanych ręcznie — `d2` albo `mermaid`.\nWywołanie (przykład): rdfs2dot -f turtle ontologia.ttl | dot -Tsvg -o ontologia.svg\nTest działania: `printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdfs2dot -f json-ld 2>/dev/null | grep -q digraph` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rdfs2dot -f turtle a.ttl 2>/dev/null > s.dot && dot -Tsvg s.dot` dał SVG schematu klas Krzeslo i Mebel.\nPułapki:\n- Komunikaty wczytywania idą na stderr — `2>&1 > plik.dot` psuje plik (dot: syntax error in line 1 near 'Loading'); kieruj tylko stdout.\n- Pokazuje wyłącznie klasy i właściwości RDFS (rdfs:Class, subClassOf, domain, range) — instancje pomija; do całego grafu użyj rdf2dot.\n- Bez `-f` zgaduje format z rozszerzenia, a ze stdin zakłada Turtle; dla JSON-LD z potoku podaj `-f json-ld`.\nPowiązane programy: rdf2dot, dot, rdfpipe.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Polecenie pochodzi z zależności (rdflib) środowiska /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko, nie z własnego środowiska danych; działa, ale zniknie albo zmieni wersję przy przebudowie środowiska głosu — warto przenieść rdflib do python-dane albo python-wiedza) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „rdflib” — /danaco-nexus/danaco-programs/katalog/skille/rdflib/SKILL.md."
+      "krotki_opis": "Rysuje schemat RDFS jako diagram klas w DOT dla Graphviza: klasy rdfs:Class i hierarchię podklas, właściwości rdf:Property z dziedziną i zakresem jako krawędzie między klasami albo pola w tabeli klasy, gdy zakres jest literałem. Deklaracje OWL bez odpowiedników RDFS są pomijane, więc ontologia czysto OWL daje pusty diagram. Dobry do obrazu słownika lub hierarchii klas. Cały graf z instancjami narysuje rdf2dot, a diagram projektowany ręcznie d2 albo mmdc.",
+      "opis_szczegolowy": "Do czego: rdfs2dot to punkt wejścia rdflib 7.6.0 ze środowiska /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko (rdflib jest tam zależnością). Rysuje węzły dla rdfs:Class i obu stron rdfs:subClassOf, niebieskie krawędzie dla rdf:Property z rdfs:domain i rdfs:range wskazującym klasę, a właściwości z zakresem rdfs:Literal lub xsd jako wiersze w tabeli klasy. Opcje jak w rdf2dot: -f, -o, -h.\nKiedy używać: diagram klas i właściwości słownika RDFS; obraz hierarchii klas; kontrola, czy schemat ma dziedziny i zakresy.\nKiedy nie używać: cały graf z instancjami albo schemat zapisany tylko w OWL — rdf2dot; diagram pisany ręcznie — d2, mmdc; konwersja formatów — rdfpipe.\nWejście i wyjście: pliki RDF albo stdin (Turtle); DOT na stdout lub do -o, komunikaty Loading na stderr.\nWywołanie (przykład): rdfs2dot -f turtle -o schemat.dot slownik.ttl && dot -Tsvg schemat.dot -o schemat.svg\nTest działania: `printf '{\"@id\":\"urn:a\",\"urn:b\":{\"@id\":\"urn:c\"}}' | rdfs2dot -f json-ld 2>/dev/null | grep -q digraph` — wynik weryfikacji 2026-10-10: działa; 3 przepisy skilla przechodzą (schemat RDFS: krawędź pracujeW, pole nip string, 3 węzły w SVG; ontologia OWL: tylko Pracownik → Osoba; po dopisaniu rdfs:Class i rdf:Property krawędź pracujeW wróciła).\nPułapki:\n- owl:Class, owl:ObjectProperty i owl:DatatypeProperty nie są rozpoznawane — dopisz rdfs:Class i rdf:Property albo rysuj rdf2dot.\n- Właściwość bez rdfs:domain albo rdfs:range nie pojawia się wcale.\n- 2>&1 do pliku .dot psuje go komunikatami Loading — używaj -o.\n- --help kończy się GetoptError, pomoc daje -h.\nPowiązane programy: rdf2dot, dot, rdfpipe, sparqlquery.\nPełna instrukcja: skill rdfs2dot — /danaco-nexus/danaco-programs/katalog/skille/rdfs2dot/SKILL.md",
+      "wersja": "rdflib 7.6.0",
+      "standard": 2
     },
     {
       "polecenie": "reindexdb",
@@ -2565,19 +2586,21 @@
       "id": "danaco-id-0228",
       "sciezka": "/danaco-nexus/danaco-programs/bin/typesense-server",
       "dzial": "dane",
-      "do_czego": "Wyszukiwarka pelnotekstowa (literowki, facety, wektory) dla sklepow i witryn; usluga na zadanie.",
+      "do_czego": "Typesense 30.2: wyszukiwarka pełnotekstowa z literówkami, facetami, filtrami, synonimami w zestawach i wektorami; usługa na żądanie per projekt, tylko 127.0.0.1, klucz w pliku 0600.",
       "kiedy_uzywac": [
-        "wyszukiwarka produktow w sklepie",
-        "szukanie z literowkami i facetami"
+        "wyszukiwarka produktów w sklepie",
+        "polskie zapytania bez ogonków i z literówkami",
+        "klucz tylko do wyszukiwania dla frontu"
       ],
-      "wywolanie": "typesense-server --data-dir dane --api-key=KLUCZ --api-address 127.0.0.1",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/typesense-server/scripts/typesense.sh start",
       "proba": "typesense-server --version 2>&1 | grep -q '^Typesense'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "uslugi-zaplecza-na-zadanie",
+      "zweryfikowano": "2026-10-10",
+      "skill": "typesense-server",
       "wersja": "30.2",
-      "krotki_opis": "Uruchamia wyszukiwarkę pełnotekstową z tolerancją literówek, facetami i wektorami dla sklepów.",
-      "opis_szczegolowy": "Do czego: Wyszukiwarka pelnotekstowa (literowki, facety, wektory) dla sklepow i witryn; usluga na zadanie.\nKiedy używać: wyszukiwarka produktow w sklepie; szukanie z literowkami i facetami.\nKiedy nie używać: Do wyszukiwania wektorowego bez pełnotekstowego użyj `qdrant`; prostszą alternatywą pełnotekstową jest `meilisearch`; przy małym zbiorze wystarczy FTS5 w `sqlite3`.\nWywołanie (przykład): typesense-server --data-dir dane --api-key=KLUCZ --api-address 127.0.0.1\nTest działania: `typesense-server --version 2>&1 | grep -q '^Typesense'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Serwer na 127.0.0.1:25108: kolekcja, dokument „krzesło dębowe”, zapytanie „krzeslo” → found 1; proces zatrzymany.\nPułapki:\n- Katalog `--data-dir` musi istnieć przed startem — inaczej „Data directory … does not exist” i koniec.\n- Domyślnie słucha na 0.0.0.0:8108 i peering 8107 — podaj `--api-address 127.0.0.1`, `--api-port` i `--peering-port` powyżej 20000.\n- Klucz `--api-key` daje pełny dostęp — trzymaj go w zmiennej, nie w wywołaniu zapisanym w logach; ostrzeżenia raft przy pierwszym starcie są normalne.\nPowiązane programy: meilisearch, qdrant, sqlite-utils, postgres.\nWersja: 30.2.\nPełna instrukcja: skill „uslugi-zaplecza-na-zadanie” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-zaplecza-na-zadanie/SKILL.md."
+      "krotki_opis": "Uruchamia wyszukiwarkę pełnotekstową Typesense jako tymczasową usługę projektu na adresie lokalnym: kolekcje ze schematem, import JSONL, wyszukiwanie z literówkami i prefiksem, facety, filtry i sortowanie, synonimy w zestawach, wyszukiwanie wektorowe, klucze API ograniczone do wyszukiwania oraz kopia stanu. Dobra do wyszukiwarki produktów sklepu z polskimi zapytaniami bez ogonków. Prostszą wyszukiwarkę daje meilisearch, same wektory qdrant, a mały zbiór obsłuży FTS5 w sqlite3.",
+      "opis_szczegolowy": "Do czego: typesense-server 30.2 to jedna binarka z indeksem w pamięci i danymi w --data-dir; API HTTP z nagłówkiem X-TYPESENSE-API-KEY obsługuje kolekcje ze schematem, import i eksport JSONL, wyszukiwanie z tolerancją literówek, prefiksem, facetami, filtrami i sortowaniem, synonimy w zestawach (synonym_sets), zapytania wektorowe, klucze z ograniczonymi uprawnieniami i kopię stanu. Skrypt paczki uruchamia instancję tymczasową na wolnych portach 127.0.0.1.\nKiedy używać: wyszukiwarka produktów sklepu lub treści witryny; polskie zapytania bez ogonków i z literówkami; filtry kategorii i ceny; bezpieczny klucz dla frontu.\nKiedy nie używać: prostsza wyszukiwarka bez schematu — meilisearch (jedna z dwóch na projekt); same wektory — qdrant; mały zbiór z SQL — FTS5 w sqlite3, duckdb.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/typesense-server/scripts/typesense.sh start\nTest działania: `typesense-server --version 2>&1 | grep -q '^Typesense'` — wynik weryfikacji 2026-10-10: działa (30.2); 3 przepisy skilla przechodzą (debowe → Krzesło dębowe, literówka krzesko → oba krzesła, filtr ceny z facetami Krzesła 2 i Półki 1, wektor → Krzesło dębowe, synonim taboret → 2 wyniki, klucz frontu: szukanie 200, usuwanie 401).\nPułapki:\n- Domyślnie słucha na 0.0.0.0:8108 z peeringiem 8107 — tylko 127.0.0.1 i wolne porty; --data-dir musi istnieć.\n- Pole z locale pl nie znajduje zapytań bez ogonków (debowe, polka) — dla polskiego sklepu bez locale.\n- Typesense 30 przeniósł synonimy do /synonym_sets; stare /collections/…/synonyms zwraca Not Found.\n- Import zwraca HTTP 200 także przy błędnych wierszach — licz success:false.\n- Klucz główny tylko w pliku 0600, front dostaje klucz documents:search.\nPowiązane programy: meilisearch, qdrant, sqlite3, duckdb, caddy.\nPełna instrukcja: skill typesense-server — /danaco-nexus/danaco-programs/katalog/skille/typesense-server/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "unexpand",

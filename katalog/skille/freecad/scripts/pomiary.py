@@ -6,7 +6,7 @@
 otaczającego, środek masy i poprawność geometryczna.
 
 Zmienne środowiskowe: FCSTD (plik, domyślnie produkt.FCStd) i OBIEKT (nazwa obiektu,
-domyślnie Wynik). Uruchomienie: freecadcmd $SKILL_DIR/scripts/pomiary.py
+domyślnie Wynik). Uruchomienie: kopia skryptu w katalogu roboczym, freecad freecadcmd pomiary.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os
@@ -34,7 +34,13 @@ if obiekt is None or not hasattr(obiekt, "Shape"):
 
 ksztalt = obiekt.Shape
 bbox = ksztalt.BoundBox
-srodek = ksztalt.CenterOfMass
+if hasattr(ksztalt, "CenterOfMass"):
+    srodek = ksztalt.CenterOfMass
+elif ksztalt.Solids:
+    objetosc_bryl = sum(b.Volume for b in ksztalt.Solids)
+    srodek = sum((b.CenterOfMass * b.Volume for b in ksztalt.Solids), App.Vector()) * (1 / objetosc_bryl)
+else:
+    zakoncz_bledem(f"obiekt {nazwa_obiektu} nie ma brył, nie da się policzyć środka masy")
 
 print(f"objetosc {ksztalt.Volume:.2f} mm3")
 print(f"pole {ksztalt.Area:.2f} mm2")

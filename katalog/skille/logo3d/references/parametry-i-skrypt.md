@@ -1,4 +1,16 @@
+---
+skill: logo3d
+danaco-id: danaco-id-0021
+program: logo3d
+plik: references/parametry-i-skrypt.md
+temat: "Wszystkie parametry logo3d, budowa skryptu sceny i edycja pliku .blend"
+---
+
 # logo3d – wszystkie parametry, budowa skryptu, praca w Blenderze
+
+## Kiedy czytać ten plik
+
+Czytaj, gdy potrzebujesz pełnej tabeli opcji z wartościami domyślnymi, nazw obiektów sceny albo chcesz edytować zapisany plik .blend.
 
 Wartości domyślne zweryfikowane z `argparse` w `/danaco-nexus/danaco-programs/grafika/logo3d/logo3d.py`
 (01.10.2026). Domyślne zależą od sceny – kolumna „studio / przezroczysta”.
@@ -6,6 +18,9 @@ Wartości domyślne zweryfikowane z `argparse` w `/danaco-nexus/danaco-programs/
 ```
 logo3d (--svg PLIK.svg | --tekst "NAPIS" [--font PLIK.ttf]) -o WYNIK.png [opcje]
 ```
+
+`--font` przy `--tekst` jest opcjonalny: nakładka podstawia DINish Expanded Black
+(`/danaco-nexus/danaco-programs/zasoby/kroje/usemodify/dinish/DINishExpanded-Black.otf`, zmienna `LOGO3D_FONT`).
 
 | Parametr | Domyślnie (studio / przezroczysta) | Znaczenie |
 |---|---|---|
@@ -50,8 +65,7 @@ na podłodze), `cyklorama`, `poswiata` (oświetla tylko kolekcję `tylko_tlo`); 
    krzywa; tekst przez `text_add`.
 2. Krzywe → 2D, `fill_mode=BOTH` (zamknięte czoło i tył), extrude + bevel względem wymiarów.
    **Naprawa 01.10.2026:** Blender 5.2 importuje SVG jako krzywe 3D, a `fill_mode="BOTH"` rzucało
-   `TypeError` – każde `--svg` kończyło się błędem (działał tylko `--tekst`). Kopia przed zmianą:
-   `weryfikacja-2026-10-01/kopie-programow/logo3d.py.przed`.
+   `TypeError` – każde `--svg` kończyło się błędem (działał tylko `--tekst`).
 3. Konwersja na siatkę, złączenie w obiekt `logo`, skala (dłuższy bok 7 m w studiu), auto-smooth 35°.
 4. Scena, kadr z rzutu wszystkich narożników bryły, Cycles (adaptacyjne próbkowanie 0,006,
    OIDN, odbicia 12), AgX „Punchy” (studio) / „Medium High Contrast”.
@@ -79,3 +93,8 @@ Pola Principled BSDF (Blender 5.x): `Coat Weight/Roughness` (lakier), `Anisotrop
 żywica), `Thin Film Thickness/IOR` (opalizacja, tytan anodowany), `Transmission Weight` + `IOR`
 1,45–1,55 (szkło, akryl). Uruchamiaj z `XDG_CACHE_HOME`/`BLENDER_USER_RESOURCES` ustawionymi jak
 w `l3d.sh` (katalog domowy jest zamknięty do zapisu).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `logo3d` · danaco-id-0021 · plik `references/parametry-i-skrypt.md`

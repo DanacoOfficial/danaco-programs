@@ -169,7 +169,7 @@ Dobry slug: krótki (3–6 słów), bez spójników, bez dat, które się zdezak
 ## 8. Łączenie z innymi programami
 
 - `languagetool` — gramatyka i interpunkcja (krok 2 w sekcji 1).
-- `narzedzia-jezykowe-pl` — `aspell`/`hunspell` i przeredagowanie modelem `pllum`.
+- `narzedzia-jezykowe-pl` — `hunspell` i przeredagowanie modelem `pllum`.
 - `ebooki` — filtr `sierotki.lua` dla pandoc (twarde spacje przy budowie EPUB).
 - `pandoc`, `weasyprint`, `typst` — skład po korekcie; w CSS `hyphens: auto` i `lang="pl"`.
 - `vale` — przewodnik stylu marki.

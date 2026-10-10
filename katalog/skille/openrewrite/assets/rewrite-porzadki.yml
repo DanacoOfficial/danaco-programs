@@ -1,0 +1,10 @@
+# skill: openrewrite · danaco-id: danaco-id-0809 · program: openrewrite · plik: assets/rewrite-porzadki.yml
+type: specs.openrewrite.org/v1beta/recipe
+name: pl.danaco.Porzadki
+displayName: Porządki przed przekazaniem
+description: Łączy trzy przepisy analizy statycznej w jeden, wygodny do jednego wywołania.
+recipeList:
+  - org.openrewrite.staticanalysis.UseDiamondOperator
+  - org.openrewrite.staticanalysis.SimplifyBooleanReturn
+  - org.openrewrite.staticanalysis.PrimitiveWrapperClassConstructorToValueOf
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

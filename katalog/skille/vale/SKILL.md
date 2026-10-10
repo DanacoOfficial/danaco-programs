@@ -29,7 +29,7 @@ użyj stylów z `assets/styles`.
 | czas | ok. 0,01 s na plik |
 
 Kiedy co innego: pisownia polska — `hunspell`, `cspell`; gramatyka i interpunkcja — `languagetool`;
-automatyczna poprawa typografii — `typograf`; literówki w kodzie — `codespell`; styl kodu —
+automatyczna poprawa typografii — `typograf`; literówki w kodzie — `typos`; styl kodu —
 lintery języka.
 
 ## Konfiguracja i opcje

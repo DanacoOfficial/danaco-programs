@@ -1,7 +1,7 @@
 ---
 name: tlumaczenia-i-i18n
 description: "Paczka narzędzi zarządzania tłumaczeniami — i18next-cli (wyciąganie kluczy tłumaczeń z kodu JS/TS/React, status pokrycia, synchronizacja języków, wykrywanie tekstu na sztywno), translate-toolkit (konwersje i kontrola jakości plików PO/XLIFF/JSON/YAML), pybabel (gettext w aplikacjach Pythona) oraz msgfmt. Sięgaj po tę paczkę przy internacjonalizacji strony lub aplikacji klienta — wyciągnięcie kluczy do przetłumaczenia, poprawne formy liczby mnogiej dla polskiego (one/few/many), sprawdzenie kompletności i jakości tłumaczeń (zmienne, interpunkcja, fuzzy), bramka CI dla tłumaczeń, konwersja między formatami plików tłumaczeń."
-license: i18next-cli — MIT; translate-toolkit — GPL-2.0-or-later. Oba bez ograniczeń użycia komercyjnego (translate-toolkit jako narzędzie wiersza poleceń przetwarzające pliki tłumaczeń klienta, nie biblioteka wbudowywana w jego kod).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # tlumaczenia-i-i18n — i18next-cli i translate-toolkit
@@ -366,14 +366,6 @@ oznaczone fuzzy do przeglądu).
 Dla klienta pracującego jednocześnie w obu ekosystemach (np. frontend React z i18next ORAZ
 dokumentacja/CMS oparte o gettext) — te dwa narzędzia nie konkurują, tylko pokrywają odrębne
 warstwy tego samego produktu; nie ma potrzeby wyboru jednego kosztem drugiego — agent dobiera narzędzie do konkretnego pliku, nie do całego projektu naraz.
-
-## 7. Licencja
-
-`i18next-cli` jest na licencji **MIT** — bez ograniczeń użycia komercyjnego. `translate-toolkit` jest
-na licencji **GPL-2.0-or-later** — jako samodzielne narzędzie wiersza poleceń przetwarzające pliki
-tłumaczeń klienta (nie biblioteka wbudowywana w jego aplikację), użycie do konwersji/kontroli jakości
-plików `.po`/`.json`/innych nie nakłada zobowiązań licencyjnych na same tłumaczenia ani na aplikację
-klienta korzystającą z tych plików.
 
 ## Polecenie pybabel
 

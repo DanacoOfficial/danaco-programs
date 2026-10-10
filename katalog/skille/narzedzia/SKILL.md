@@ -162,7 +162,7 @@ zacznij bez `--strict`, potem per moduł `[[tool.mypy.overrides]] strict = true`
 ### 5.7 Ikony i zasoby Danaco
 
 ```bash
-danaco-ikona zestawy --kategoria "UI 24px"                       # solar (CC-BY-4.0), tabler, lucide, iconoir (MIT/ISC)
+danaco-ikona zestawy --kategoria "UI 24px"                       # solar, tabler, lucide, iconoir
 danaco-ikona szukaj "arrow right" --zestaw lucide --limit 5       # lucide:arrow-right … (pokazano 5 z 30)
 danaco-ikona svg lucide:house --rozmiar 32 --kolor '#7c3aed' --wyjscie dom.svg   # stroke="#7c3aed"
 danaco-zasoby statystyki                                         # razem 3362 (biblioteki, szablony, kroje, 3D…)

@@ -1,4 +1,17 @@
+---
+skill: inkscape
+danaco-id: danaco-id-0572
+program: inkscape
+plik: references/akcje-i-zaawansowane.md
+temat: "Inkscape – API akcji (`--actions`), łańcuchy w jednym procesie, porównanie z resvg"
+---
+
 # Inkscape – API akcji (`--actions`), łańcuchy w jednym procesie, porównanie z resvg
+
+## Kiedy czytać ten plik
+
+Czytaj ten plik, gdy trzeba łańcucha operacji `--actions` w jednym procesie (sygnet jako jeden kontur, PDF wielostronicowe, wybór silnika eksportu) albo gdy zwykłe opcje eksportu nie wystarczają.
+
 
 Czytaj, gdy potrzebujesz kilku operacji w jednym wywołaniu, eksportu po warstwach/obiektach albo
 wyboru silnika renderu. Sprawdzone 01.10.2026 na Inkscape 1.4.3.
@@ -87,3 +100,8 @@ Przy setkach plików: renderuj resvg, a Inkscape tylko tam, gdzie potrzebna edyc
 | text-to-path, przycięcie do rysunku, eksport po id, operacje na ścieżkach | `inkscape` | jedyny z silnikiem edycji |
 | PDF/EPS/PS wektorowy | `inkscape` (albo `rsvg-convert -f pdf` dla prostych plików) | |
 | porównanie wierności przed/po | ten sam silnik po obu stronach | silniki różnią się między sobą o ~3% RMSE |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `inkscape` · danaco-id-0572 · plik `references/akcje-i-zaawansowane.md`

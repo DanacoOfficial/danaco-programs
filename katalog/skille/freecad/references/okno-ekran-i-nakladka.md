@@ -26,9 +26,9 @@ paczki. Z rejestru wynikają trzy zastosowania nakładki:
 - uruchomienie programów dołączonych do paczki: `gmsh` (siatki MES), `ccx` (solver CalculiX)
   i `python`, np. `freecad gmsh --version`.
 
-Nakładka uruchamia też `freecadcmd` jako program dołączony: wiersz próby z rejestru to
-`timeout 30 xvfb-run -a freecad freecadcmd --version`, a poprawny wynik zaczyna się od
-słowa `FreeCAD`. Ta postać jest bezpieczna do sprawdzenia wersji, bo nie otwiera okna.
+Nakładka uruchamia też `freecadcmd` jako program dołączony (`freecad freecadcmd --version` daje
+`FreeCAD 1.1.3 Revision: 20260725`). Programy dołączone nie otwierają okna i nie potrzebują
+`xvfb-run`; sprawdzone 10.10.2026: `gmsh` 4.15.0, `ccx` 2.23, `python` 3.11.14.
 
 ## Wymagania okna
 
@@ -39,9 +39,10 @@ Okno FreeCAD potrzebuje serwera ekranu. Są dwie drogi:
 | ekran `:99` z plikiem `/etc/danaco/ekran/ekran.xauth` | praca człowieka przy pulpicie | nakładka musi móc odczytać plik `ekran.xauth`; agent nie ma do ekranu `:99` dostępu |
 | `xvfb-run -a freecad ...` | uruchomienie bez prawdziwego pulpitu, np. w skrypcie albo na maszynie bez ekranu | `-a` wybiera wolny numer ekranu; okno istnieje tylko na czas polecenia |
 
-Wniosek praktyczny: agent nie otwiera okna do pracy interaktywnej. Zadanie z oknem zostaje dla
-człowieka, a agent przygotowuje pliki wejściowe (`.FCStd`, `.step`) i odbiera pliki wynikowe
-skryptem `freecadcmd`.
+Wniosek praktyczny: agent nie pracuje w oknie interaktywnie, ale może wykonać w nim skrypt
+z modułem `FreeCADGui` pod `xvfb-run -a freecad skrypt.py`. Skrypt musi sam zamknąć okno
+(`Gui.getMainWindow().close()`), a obraz z widoku zapisuje `activeView().saveImage(...)` po
+`Gui.updateGui()`. Wzorzec: `scripts/widok_izometryczny.py`.
 
 ## Dlaczego `freecad --version` jest zakazane w skryptach
 
@@ -67,9 +68,17 @@ postaci `xvfb-run -a freecad freecadcmd --version` pod `timeout`, albo samego
 
 Paczka FreeCAD niesie gmsh i CalculiX, więc analiza wytrzymałościowa mieści się w jednym
 programie: geometria powstaje w FreeCAD (STEP), siatkę tworzy gmsh, obliczenia wykonuje `ccx`.
-Rejestr potwierdza tylko wywołanie `freecad gmsh --version`; opcje obu programów czytaj z ich
-własnej pomocy na maszynie z ekranem, nie z pamięci. Do zadań, w których wystarcza wymiar i
-objętość, MES jest zbędny: zacznij od `freecadcmd` i pomiarów (`skrypty-part-i-partdesign.md`).
+
+| Krok | Polecenie |
+|---|---|
+| siatka objętościowa | `freecad gmsh model.step -3 -clmax 5 -nt 4 -format msh2 -o model.msh` |
+| siatka dla CalculiX | `freecad gmsh model.step -3 -clmax 5 -nt 4 -format inp -o model.inp` |
+| obliczenia | `freecad ccx zadanie` (czyta `zadanie.inp`, pisze `zadanie.frd` i `zadanie.dat`) |
+
+Plik `.inp` z gmsh zawiera tylko węzły i elementy; materiał (`*MATERIAL`, `*ELASTIC`),
+przypisanie (`*SOLID SECTION`), utwierdzenia (`*BOUNDARY`) i krok obciążenia (`*STEP`, `*STATIC`,
+`*CLOAD`) dopisujesz sam. Do zadań, w których wystarcza wymiar i objętość, MES jest zbędny:
+zacznij od pomiarów (`skrypty-part-i-partdesign.md`).
 
 ## Przekazywanie plików między oknem a agentem
 
@@ -87,6 +96,8 @@ modelu zapisuje dokument funkcją `doc.saveAs(...)`; szczegóły szkieletu skryp
 |---|---|---|
 | polecenie wisi bez końca | okno dialogowe czeka na kliknięcie (np. po `--version`) | przerwij, użyj `freecadcmd` |
 | błąd połączenia z ekranem | brak ekranu `:99` albo brak odczytu `ekran.xauth` | uruchom pod `xvfb-run -a` albo użyj `freecadcmd` |
+| skrypt w oknie wykonał się, ale polecenie wisi | okno nie zostało zamknięte | `Gui.getMainWindow().close()` na końcu skryptu |
+| `__pycache__/` obok skryptu | okno importuje skrypt jak moduł | kopiuj skrypt do katalogu roboczego |
 | import `FreeCADGui` kończy się błędem w skrypcie | `freecadcmd` nie ma modułów interfejsu | zostań przy `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku |
 
 ---

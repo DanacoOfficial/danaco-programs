@@ -50,7 +50,7 @@ pomija zwroty grzecznościowe; zmiany sensu nie widzi.
 2. `pllum` z poleceniem z punktu 1, `PLLUM_WATKI` najwyżej 8, `nice` i `timeout`.
 3. `kontrola-faktow.py źródło wynik` — kod 0 albo każde „DODANO” świadomie zaakceptowane.
 4. Usuń ślady modelu, uzupełnij szablony prawdziwymi danymi.
-5. Pisownia i gramatyka: `aspell`, `hunspell`, LanguageTool.
+5. Pisownia i gramatyka: `hunspell`, LanguageTool.
 6. Lektura ze źródłem: sens, czas, ton.
 7. Forma pisma: „Szanowni Państwo,” (dalej małą literą), „Państwa”, „Pan/Pani” wielką literą w zwrotach do
    adresata, „Z poważaniem” bez przecinka, daty „15 października 2026 r.”, kwoty „1230,00 zł” albo

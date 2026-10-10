@@ -59,12 +59,6 @@ produktów albo komentarzy klientów), tłumaczenie fragmentów HTML z zachowani
   mają znaczenie → `madlad` daje zauważalnie płynniejsze, bardziej naturalne tłumaczenia dłuższych
   zdań (porównanie jakościowe w sekcji 6) — modele „tiny” Bergamota czasem gubią niuanse
   gramatyczne (przykład błędu w sekcji 5.2).
-- Trzecia opcja pośrednia na tym serwerze: `argos-translate` (`/danaco-nexus/danaco-programs/bin/argos-translate`)
-  — też offline, też obecnie ograniczony na dysku do pary en↔pl (modele
-  `/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate/translate-en_pl-1_9` i `translate-pl_en-1_9`),
-  zmierzony czas pośredni między dwoma powyższymi (1,6 s na zdanie, sekcja 5.8) — nie ma dziś przewagi
-  nad żadnym z dwóch głównych programów tego skilla na tym serwerze, warto o nim wiedzieć jako o
-  trzecim punkcie odniesienia przy ocenie jakości tłumaczenia.
 
 ## 2. Uruchamianie na serwerze Nexusa
 
@@ -236,10 +230,7 @@ przypomnienia.` (0,140 s) i `Please contact us in urgently regarding the overdue
 ```
 translateLocally -m en-pl-tiny -i wej-en.txt -o wyj-pl.txt
 ```
-(3 zdania). Wynik: 0,138 s, 3 poprawne linie polskie w `wyj-pl.txt`. Porównanie z `argos-translate`
-na jednym z tych zdań: `echo "Please send the invoice today." | argos-translate --from-lang en
---to-lang pl` → `Proszę wysłać fakturę dzisiaj.` w **1,609 s** — poprawne tłumaczenie, ale rząd
-wielkości wolniejsze niż `translateLocally` na tym samym zdaniu.
+(3 zdania). Wynik: 0,138 s, 3 poprawne linie polskie w `wyj-pl.txt`.
 
 **5.9 Tryb HTML — tłumaczenie z zachowaniem znaczników**
 ```
@@ -282,22 +273,19 @@ tiny version: 1; To invoke do -m pl-en-tiny` — dokładnie dwa modele, potwierd
 opisany w sekcji 1.2. Uruchom to jako pierwszy krok, zanim założysz, że jakaś inna para językowa jest
 dostępna.
 
-## 5a. Porównanie jakości z Argos (pomiar 01.10.2026)
+## 5a. Porównanie jakości (pomiar 01.10.2026)
 
-Zestaw 10 zdań biznesowo-prawnych z tłumaczeniem wzorcowym, miara chrF2 (pliki i skrypt w skillu
-`python-tlumacz`, `references/`):
+Zestaw 10 zdań biznesowo-prawnych z tłumaczeniem wzorcowym, miara chrF2:
 
 | Silnik | PL→EN | EN→PL | Czas 10 zdań |
 |---|---|---|---|
 | `madlad --watki 8` | **81,2** | 72,2 | 8 s |
 | `translateLocally` (tiny) | 80,1 | **83,2** | 0,18 s |
-| `argos-translate` (API) | 77,0 | 76,2 | 0,9 s |
 
 MADLAD EN→PL powtórzył fragment pierwszego zdania, zamienił „czternastu dni” na „14 dni”,
 „Zamawiający” na „Klient” i zgubił „ń” w „Poznań” – w kierunku na polski wybieraj `translateLocally`;
 PL→EN MADLAD dał najlepszą lokalizację kwot (`PLN 1,234.56`). `translateLocally -o -` nie pisze na
-standardowe wyjście – podawaj plik wynikowy. Kontrola liczb po tłumaczeniu i progi chrF – skill
-`python-tlumacz`, przepisy 3–4.
+standardowe wyjście – podawaj plik wynikowy.
 
 ## 6. Jakość studyjna, wydajność, limity, pułapki
 

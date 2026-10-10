@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pl">
+<!-- skill: tailwindcss · danaco-id-1246 · program: tailwindcss · plik: assets/wzorce/cennik/index.html -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cennik – Biuro Lipka, księgowość online</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-tlo font-sans text-tresc text-atrament antialiased">
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="ptak" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="mx-auto flex max-w-strona items-center justify-between gap-4 px-5 py-5 md:px-8">
+  <a href="#" class="font-display text-2xl font-bold tracking-tight">Biuro Lipka</a>
+  <nav aria-label="Główna" class="hidden items-center gap-8 text-drobny font-semibold md:flex">
+    <a href="#" class="py-2 hover:underline hover:underline-offset-4">Jak to działa</a>
+    <a href="#porownanie" class="py-2 hover:underline hover:underline-offset-4">Porównanie planów</a>
+    <a href="#pytania" class="py-2 hover:underline hover:underline-offset-4">Pytania</a>
+  </nav>
+  <a href="#" class="inline-flex h-11 items-center rounded-full border-2 border-atrament px-5 text-drobny font-bold transition-colors duration-150 hover:bg-atrament hover:text-tlo">Zaloguj się</a>
+</header>
+
+<main>
+<div class="group">
+
+<section class="mx-auto max-w-strona px-5 pb-10 pt-10 md:px-8 md:pt-16">
+  <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="text-etykieta uppercase">Cennik</p>
+      <h1 class="mt-4 max-w-[13ch] font-display text-tytul">Księgowa, nie formularz</h1>
+      <p class="mt-6 max-w-[32rem] text-wstep text-przygaszony">Stała cena za miesiąc, bez opłat za dokumenty. Pierwszy miesiąc bezpłatnie, rezygnacja jednym kliknięciem.</p>
+    </div>
+
+    <fieldset class="shrink-0">
+      <legend class="sr-only">Okres rozliczenia</legend>
+      <div class="inline-flex rounded-full border-2 border-atrament bg-powierzchnia p-1">
+        <label class="relative cursor-pointer">
+          <input type="radio" name="okres" id="miesiecznie" checked class="peer sr-only">
+          <span class="flex h-11 items-center rounded-full px-5 text-drobny font-bold transition-colors duration-150 peer-checked:bg-atrament peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pierscien">Miesięcznie</span>
+        </label>
+        <label class="relative cursor-pointer">
+          <input type="radio" name="okres" id="rocznie" class="peer sr-only">
+          <span class="flex h-11 items-center gap-2 rounded-full px-5 text-drobny font-bold transition-colors duration-150 peer-checked:bg-atrament peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pierscien">Rocznie <span class="rounded-full bg-rzepak px-2 py-0.5 text-etykieta tracking-normal text-atrament">−20%</span></span>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<section aria-label="Plany" class="mx-auto max-w-strona px-5 md:px-8">
+  <div class="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
+
+    <article class="rounded-karta border border-obrys bg-powierzchnia p-7 lg:mt-6">
+      <h2 class="font-display text-2xl font-bold">Start</h2>
+      <p class="mt-1 text-drobny lg:min-h-12 text-przygaszony">Jednoosobowa działalność bez pracowników, do 15 faktur w miesiącu.</p>
+      <p class="mt-6 flex items-end gap-2">
+        <span class="font-display text-cena tabular-nums"><span class="group-has-[#rocznie:checked]:hidden">79</span><span class="hidden group-has-[#rocznie:checked]:inline">63</span></span>
+        <span class="pb-1.5 text-drobny text-przygaszony">zł netto / mies.</span>
+      </p>
+      <a href="#" class="mt-6 flex h-12 items-center justify-center rounded-full border-2 border-atrament font-bold transition-colors duration-150 hover:bg-atrament hover:text-white">Wybierz Start</a>
+      <ul class="mt-7 space-y-3 border-t border-obrys pt-6 text-drobny">
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Księgi i deklaracje PIT i VAT</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Wystawianie faktur w aplikacji</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Odpowiedź księgowej w 2 dni robocze</li>
+      </ul>
+    </article>
+
+    <article class="relative rounded-karta bg-atrament p-7 text-na-ciemnym shadow-[0_24px_48px_-24px_rgb(16_26_43/0.55)] lg:pb-10">
+      <p class="absolute -top-3.5 left-7 rounded-full bg-rzepak px-3 py-1 text-etykieta uppercase text-atrament">Najczęściej wybierany</p>
+      <h2 class="font-display text-2xl font-bold text-white">Rozwój</h2>
+      <p class="mt-1 text-drobny lg:min-h-12 text-na-ciemnym-przygaszony">Firma z pracownikami albo spółka z o.o., do 60 faktur w miesiącu.</p>
+      <p class="mt-6 flex items-end gap-2 text-white">
+        <span class="font-display text-cena tabular-nums"><span class="group-has-[#rocznie:checked]:hidden">149</span><span class="hidden group-has-[#rocznie:checked]:inline">119</span></span>
+        <span class="pb-1.5 text-drobny text-na-ciemnym-przygaszony">zł netto / mies.</span>
+      </p>
+      <a href="#" class="mt-6 flex h-12 items-center justify-center rounded-full bg-rzepak font-bold text-atrament transition-colors duration-150 hover:bg-rzepak-najazd focus-visible:outline-rzepak">Wybierz Rozwój</a>
+      <ul class="mt-7 space-y-3 border-t border-white/20 pt-6 text-drobny">
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-rzepak" aria-hidden="true"><use href="#ptak"/></svg>Wszystko z planu Start</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-rzepak" aria-hidden="true"><use href="#ptak"/></svg>Kadry i płace do 5 osób</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-rzepak" aria-hidden="true"><use href="#ptak"/></svg>Rozmowa z księgową raz w miesiącu</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-rzepak" aria-hidden="true"><use href="#ptak"/></svg>Odpowiedź w 1 dzień roboczy</li>
+      </ul>
+    </article>
+
+    <article class="rounded-karta border border-obrys bg-powierzchnia p-7 lg:mt-6">
+      <h2 class="font-display text-2xl font-bold">Zespół</h2>
+      <p class="mt-1 text-drobny lg:min-h-12 text-przygaszony">Firma z kilkunastoma pracownikami i własnym zespołem sprzedaży.</p>
+      <p class="mt-6 flex items-end gap-2">
+        <span class="font-display text-cena tabular-nums"><span class="group-has-[#rocznie:checked]:hidden">299</span><span class="hidden group-has-[#rocznie:checked]:inline">239</span></span>
+        <span class="pb-1.5 text-drobny text-przygaszony">zł netto / mies.</span>
+      </p>
+      <a href="#" class="mt-6 flex h-12 items-center justify-center rounded-full border-2 border-atrament font-bold transition-colors duration-150 hover:bg-atrament hover:text-white">Wybierz Zespół</a>
+      <ul class="mt-7 space-y-3 border-t border-obrys pt-6 text-drobny">
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Wszystko z planu Rozwój</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Kadry i płace do 25 osób</li>
+        <li class="flex gap-3"><svg class="mt-0.5 size-4 shrink-0 text-ptak" aria-hidden="true"><use href="#ptak"/></svg>Stała opiekunka i telefon bezpośredni</li>
+      </ul>
+    </article>
+
+  </div>
+  <p class="mt-6 text-drobny text-przygaszony">Ceny netto, doliczamy 23% VAT. Plan roczny płatny z góry za 12 miesięcy.</p>
+</section>
+
+</div>
+
+<section id="porownanie" class="mx-auto max-w-strona px-5 py-16 md:px-8 md:py-24">
+  <h2 class="font-display text-sekcja">Porównanie planów</h2>
+  <div class="relative mt-8 overflow-x-auto rounded-karta border border-obrys bg-powierzchnia">
+    <table class="w-full min-w-[30rem] text-left text-drobny">
+      <caption class="sr-only">Porównanie funkcji planów Start, Rozwój i Zespół</caption>
+      <thead>
+        <tr class="border-b border-obrys">
+          <th scope="col" class="px-5 py-4 text-etykieta uppercase">Funkcja</th>
+          <th scope="col" class="px-3 py-4 text-center font-display text-base font-bold">Start</th>
+          <th scope="col" class="bg-atrament px-3 py-4 text-center font-display text-base font-bold text-white">Rozwój</th>
+          <th scope="col" class="px-3 py-4 text-center font-display text-base font-bold">Zespół</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-obrys">
+        <tr><th scope="row" class="px-5 py-3.5 font-medium">Deklaracje PIT i VAT</th><td class="px-3 text-center"><svg class="mx-auto size-5 text-ptak" aria-hidden="true"><use href="#ptak"/></svg><span class="sr-only">tak</span></td><td class="bg-atrament/[0.04] px-3 text-center"><svg class="mx-auto size-5 text-ptak" aria-hidden="true"><use href="#ptak"/></svg><span class="sr-only">tak</span></td><td class="px-3 text-center"><svg class="mx-auto size-5 text-ptak" aria-hidden="true"><use href="#ptak"/></svg><span class="sr-only">tak</span></td></tr>
+        <tr><th scope="row" class="px-5 py-3.5 font-medium">Faktury w miesiącu</th><td class="liczby px-3 text-center">15</td><td class="liczby bg-atrament/[0.04] px-3 text-center">60</td><td class="px-3 text-center">bez limitu</td></tr>
+        <tr><th scope="row" class="px-5 py-3.5 font-medium">Kadry i płace</th><td class="px-3 text-center text-przygaszony"><span aria-hidden="true">—</span><span class="sr-only">nie</span></td><td class="liczby bg-atrament/[0.04] px-3 text-center">do 5 osób</td><td class="liczby px-3 text-center">do 25 osób</td></tr>
+        <tr><th scope="row" class="px-5 py-3.5 font-medium">Czas odpowiedzi</th><td class="px-3 text-center">2 dni</td><td class="bg-atrament/[0.04] px-3 text-center">1 dzień</td><td class="px-3 text-center">4 godziny</td></tr>
+        <tr><th scope="row" class="px-5 py-3.5 font-medium">Rozmowa z księgową</th><td class="px-3 text-center text-przygaszony"><span aria-hidden="true">—</span><span class="sr-only">nie</span></td><td class="bg-atrament/[0.04] px-3 text-center">raz w miesiącu</td><td class="px-3 text-center">bez limitu</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pytania" class="mx-auto max-w-strona px-5 pb-16 md:px-8 md:pb-24">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 class="font-display text-sekcja">Pytania przed zakupem</h2>
+    <div class="divide-y divide-obrys border-y border-obrys">
+      <details class="group py-5">
+        <summary class="flex min-h-11 list-none items-center justify-between gap-6 text-lg font-bold marker:hidden [&::-webkit-details-marker]:hidden">Czy mogę zmienić plan w trakcie roku?<svg class="size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-45" aria-hidden="true"><use href="#plus"/></svg></summary>
+        <p class="mt-3 max-w-[40rem] text-przygaszony">Tak, w dowolnym momencie. Różnicę w cenie rozliczamy proporcjonalnie do dni, które zostały do końca okresu.</p>
+      </details>
+      <details class="group py-5">
+        <summary class="flex min-h-11 list-none items-center justify-between gap-6 text-lg font-bold marker:hidden [&::-webkit-details-marker]:hidden">Kto prowadzi moje księgi?<svg class="size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-45" aria-hidden="true"><use href="#plus"/></svg></summary>
+        <p class="mt-3 max-w-[40rem] text-przygaszony">Księgowa z uprawnieniami Ministerstwa Finansów i polisą OC na 1,5 mln zł. Imię i telefon dostajesz w mailu powitalnym.</p>
+      </details>
+      <details class="group py-5">
+        <summary class="flex min-h-11 list-none items-center justify-between gap-6 text-lg font-bold marker:hidden [&::-webkit-details-marker]:hidden">Co po przekroczeniu limitu faktur?<svg class="size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-45" aria-hidden="true"><use href="#plus"/></svg></summary>
+        <p class="mt-3 max-w-[40rem] text-przygaszony">Dopłacasz 2 zł netto za każdą kolejną fakturę. Gdy zdarza się to trzy miesiące z rzędu, proponujemy wyższy plan.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="bg-rzepak">
+  <div class="mx-auto flex max-w-strona flex-col gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:px-8">
+    <h2 class="max-w-[22ch] font-display text-sekcja">Pierwszy miesiąc księgowości za darmo</h2>
+    <a href="#" class="inline-flex h-14 items-center justify-center rounded-full bg-atrament px-8 text-lg font-bold text-white transition-colors duration-150 hover:bg-atrament-jasny active:translate-y-px">Załóż konto</a>
+  </div>
+</section>
+</main>
+
+<footer class="mx-auto max-w-strona px-5 py-8 text-drobny text-przygaszony md:px-8">
+  <p>© 2026 Biuro Lipka sp. z o.o. · ul. Długa 21, 00-238 Warszawa</p>
+</footer>
+
+</body>
+</html>
+<!-- ---
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/cennik/index.html` -->

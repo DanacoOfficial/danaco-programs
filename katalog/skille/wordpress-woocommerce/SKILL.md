@@ -1,7 +1,7 @@
 ---
 name: wordpress-woocommerce
 description: "Sklep internetowy na WordPress + WooCommerce, zarządzany w pełni z wiersza poleceń przez WP-CLI (`wp`) — instalacja, konfiguracja, produkty, zamówienia, wtyczki. Szablon `/danaco-nexus/danaco-programs/aplikacje/woocommerce/program/wordpress` to gotowy, pobrany rdzeń WordPressa (polska lokalizacja) z już obecną, nieaktywowaną wtyczką WooCommerce. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta sklep internetowy na najpopularniejszej platformie e-commerce (najwięcej polskich wtyczek płatności/kurierskich: P24, InPost, faktury) zamiast pisać sklep od zera albo płacić za Shopify/SaaS."
-license: WordPress — GPL-2.0-or-later. WooCommerce — GPL-3.0-or-later. WP-CLI — MIT. Wszystkie bez ograniczeń użycia komercyjnego — GPL wymaga jedynie, by ewentualna DYSTRYBUCJA zmodyfikowanego kodu (nie samo hostowanie) pozostała na tej samej licencji; hostowanie sklepu dla klienta nie jest "dystrybucją" w rozumieniu GPL.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # wordpress-woocommerce — sklep na WordPress + WooCommerce przez WP-CLI
@@ -347,7 +347,7 @@ wyłącznie `akismet`, `hello` i sama `woocommerce` (potwierdzone przepisem 5, `
 Wtyczki płatności (Przelewy24/PayU/Stripe dla Polski) i kurierskie (InPost Paczkomaty, integracje
 z systemami fakturowania jak Fakturownia/wFirma) to DODATKOWE pakiety instalowane OSOBNO przez
 `wp plugin install <slug-lub-plik-zip> --activate` — część z nich to darmowe wtyczki z katalogu
-WordPress.org (instalowalne przez sieć, sekcja 2), część to płatne rozszerzenia komercyjne
+WordPress.org (instalowalne przez sieć, sekcja 2), część to płatne rozszerzenia
 dostarczane jako plik `.zip` przez klienta/dostawcę (instalowalne przez `wp plugin install
 sciezka/do/pliku.zip --activate` bez potrzeby sieci). Żadna z tych wtyczek nie była częścią
 testów w tej sesji (poza zakresem — wymagałyby albo prawdziwych kluczy API bramek płatności, albo
@@ -367,15 +367,3 @@ zakresu tego szablonu bazowego) — nieprzetestowane w tej sesji; dla mniejszych
 dziesiątek produktów) pętla wywołań `wp wc product create` z przepisu 6, sterowana z zewnętrznego
 skryptu odczytującego dane źródłowe klienta, pozostaje najprostszym, w pełni sprawdzonym w tym
 skillu podejściem.
-
-## 7. Licencja
-
-**WordPress** — **GPL-2.0-or-later**. **WooCommerce** — **GPL-3.0-or-later**. **WP-CLI** —
-**MIT**. Wszystkie trzy bez ograniczeń użycia komercyjnego — hostowanie sklepu dla klienta,
-sprzedawanie przez niego produktów, pobieranie opłat, jest w pełni dozwolone. Wymóg GPL dotyczy
-DYSTRYBUCJI zmodyfikowanego KODU źródłowego (np. jeśli sprzedajesz/rozdajesz zmodyfikowaną
-wersję samego WordPressa/WooCommerce jako produkt) — samo HOSTOWANIE instancji dla klienta jako
-usługi nie jest dystrybucją w rozumieniu GPL i nie rodzi obowiązku publikacji kodu. Dodatkowe
-płatne wtyczki PL (faktury, InPost, P24 — wymienione w opisie katalogu) mają WŁASNE, odrębne
-licencje komercyjne — sprawdzaj je indywidualnie przy instalowaniu poza tym, co jest już w
-szablonie.

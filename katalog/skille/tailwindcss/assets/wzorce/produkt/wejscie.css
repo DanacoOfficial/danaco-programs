@@ -1,0 +1,70 @@
+/*
+ * skill: tailwindcss
+ * danaco-id: danaco-id-1246
+ * program: tailwindcss
+ * plik: assets/wzorce/produkt/wejscie.css
+ * Koncepcja: strona czyta się jak dobrze prowadzony dziennik budowy. Godzina jest bohaterem, szarość
+ * betonu i tusz niosą tekst, a jedyny kolor to pomarańcz znacznika ciesielskiego.
+ */
+@import "tailwindcss" source(none);
+@import "../../podstawy.css";
+@source "./index.html";
+
+@theme {
+  --font-sans: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
+
+  --color-beton: #f2f3ef;
+  --color-beton-glebszy: #e6e8e1;
+  --color-linia: #d3d7cd;
+  --color-tusz: #15201b;
+  --color-tusz-przygaszony: #4b5650;
+  --color-znacznik: #e2541b;
+  --color-znacznik-tekst: #8c2a05;
+  --color-noc: #0f1612;
+  --color-noc-tekst: #eef1ec;
+  --color-noc-przygaszony: #d3dad2;
+  --color-pierscien: #e2541b;
+  --color-zaznaczenie: #f6c3a8;
+  --color-sukces: #115236;
+  --color-sukces-tlo: #dcefe4;
+  --color-oczekuje-tlo: #fcebe0;
+
+  --text-etykieta: 0.8125rem;
+  --text-etykieta--line-height: 1.25;
+  --text-etykieta--letter-spacing: 0.1em;
+  --text-etykieta--font-weight: 700;
+  --text-drobny: 0.875rem;
+  --text-drobny--line-height: 1.5;
+  --text-tresc: 1.0625rem;
+  --text-tresc--line-height: 1.6;
+  --text-wstep: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --text-wstep--line-height: 1.5;
+  --text-podsekcja: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-podsekcja--line-height: 1.25;
+  --text-podsekcja--letter-spacing: -0.02em;
+  --text-podsekcja--font-weight: 700;
+  --text-sekcja: clamp(2rem, 1.2rem + 3.6vw, 4rem);
+  --text-sekcja--line-height: 1.04;
+  --text-sekcja--letter-spacing: -0.035em;
+  --text-sekcja--font-weight: 800;
+  --text-hasto: clamp(1.75rem, 1.1rem + 2.8vw, 3.5rem);
+  --text-hasto--line-height: 1.08;
+  --text-hasto--letter-spacing: -0.035em;
+  --text-hasto--font-weight: 700;
+  --text-godzina: clamp(7rem, 2.5rem + 22vw, 16rem);
+  --text-godzina--line-height: 0.82;
+  --text-godzina--letter-spacing: -0.055em;
+  --text-godzina--font-weight: 800;
+
+  --spacing-sekcja: clamp(4.5rem, 2.5rem + 8vw, 8.5rem);
+  --container-strona: 75rem;
+  --radius-winieta: 1.75rem;
+  --shadow-winieta: 0 40px 80px -48px rgb(21 32 27 / 0.4);
+}
+
+/*
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/produkt/wejscie.css`
+*/

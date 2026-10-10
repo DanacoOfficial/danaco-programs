@@ -24,7 +24,7 @@ Commits wymaga nagłówka `typ(zakres)!: opis` — z niego narzędzia wydań lic
 | format komunikatu commitu, tytuł PR przy scalaniu „squash” | `commitlint` |
 | uruchamianie commitlint przy każdym commicie | `lefthook` albo `pre-commit` (etap `commit-msg`) |
 | dziennik zmian i numer wersji z historii zgodnej z konwencją | `git-cliff` |
-| literówki w treści komunikatu | `codespell`, `typos` |
+| literówki w treści komunikatu | `typos` |
 | testy dotknięte zmianą przed wypchnięciem | `bramka` (etap `pre-push`) |
 
 ## 2. Instalacja na serwerze

@@ -205,12 +205,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/apksigner",
       "rodzaj": "polecenie-pakietu"
     },
-    "argospm": {
-      "alias_of": "argos-translate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/argospm",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
     "asan_symbolize": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/asan_symbolize",

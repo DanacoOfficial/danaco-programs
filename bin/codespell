@@ -1,3 +1,0 @@
-#!/bin/sh
-# codespell: literowki w kodzie, komentarzach i dokumentacji (angielski).
-exec /danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/codespell "$@"

@@ -45,7 +45,7 @@ zakończył się kodem 1.
 | redakcja stylu na lematach | `copy-styl` | |
 | typografia polska | `typografia-pl` | |
 | usługa LanguageTool nie działa | `languagetool -l pl-PL` | osobna JVM, wolniej |
-| sama pisownia ze słownikiem | `hunspell -d pl_PL`, `aspell` | bez gramatyki |
+| sama pisownia ze słownikiem | `hunspell -d pl_PL` | bez gramatyki |
 
 Zasada rozstrzygania: `copy-sprawdz` odpowiada na pytanie "czy tekst jest poprawnie napisany". Pytanie "czy tekst dobrze się czyta i sprzedaje"
 należy do `copy-analiza`.
@@ -328,7 +328,7 @@ je poleceniem `rm`, gdy przestaną być potrzebne. W raportach cytuj tylko fragm
 
 1. `copy-szablon` daje szkielet, `copy-analiza` ocenia styl, `copy-sprawdz` kontroluje język.
 2. `copy-styl`, `copy-ton` i `typografia-pl` redagują styl, ton i typografię.
-3. `languagetool`, `hunspell` i `aspell` są zamiennikami, gdy usługi nie ma.
+3. `languagetool` i `hunspell` są zamiennikami, gdy usługi nie ma.
 4. `jq` czyta wyniki w formacie JSON.
 5. `vale` stosuje przewodnik stylu.
 

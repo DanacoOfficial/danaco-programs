@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/wektoryzuj.sh
 # Raster (skan/zdjęcie logo, PNG/JPG) → SVG ścieżkami przez potrace + kontrola wierności.
 # Użycie: wektoryzuj.sh WEJ.png WYJ.svg [PROG_%=50] [KOLOR=#000000] [TURDSIZE=4]
 #   PROG_%   – próg jasności binaryzacji (wyżej = grubsze kształty),
@@ -22,3 +23,4 @@ proc=$(awk -v a="$ae" -v w="$W" -v h="$H" 'BEGIN{printf "%.3f", a*100/(w*h)}')
 echo "SVG: $(stat -c %s "$OUT") B, ścieżek: $(/usr/bin/grep -c '<path' "$OUT")"
 echo "Różnica pikseli vs bitmapa: ${proc}% (dobrze < 0,5%; > 1% – zmień próg lub turdsize)"
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

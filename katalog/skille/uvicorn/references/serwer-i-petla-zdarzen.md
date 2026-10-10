@@ -49,7 +49,7 @@ uvicorn aplikacja:app --host 127.0.0.1 --port 20821 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20821
 PORT=20821 SCIEZKA=/sync k6 run -q obciazenie.js 2>&1 | grep -o 'http_req_failed'
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: http_req_failed
 ```
 
@@ -64,7 +64,7 @@ uvicorn aplikacja:app --host 127.0.0.1 --port 20822 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20822
 curl -s http://127.0.0.1:20822/cpu-pula; echo
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: "s":1999999000000
 ```
 

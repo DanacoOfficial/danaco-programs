@@ -79,21 +79,22 @@
       "id": "danaco-id-0540",
       "sciezka": "/danaco-nexus/danaco-programs/bin/birdfont-export",
       "dzial": "grafika",
-      "do_czego": "Prosty kroj z glifow SVG (Birdfont): birdfont-import sklada SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.",
+      "do_czego": "Prosty krój z glifów SVG (Birdfont 2.33.6): birdfont-import składa SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.",
       "kiedy_uzywac": [
-        "kroj ikon z plikow SVG",
-        "kroj z kilku liter rysowanych w wektorze",
-        "szybki TTF z glifow SVG"
+        "krój ikon z plików SVG",
+        "krój z kilku liter rysowanych w wektorze",
+        "szybki TTF z logotypu lub znaków marki"
       ],
       "wywolanie": "birdfont-import k.bf A.svg B.svg && mkdir -p out && birdfont-export -t -o out k.bf",
       "proba": "birdfont-export --help 2>/dev/null | grep -q Usage",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-krojow-pisma",
-      "kiedy_NIE_uzywac": "Kroj produkcyjny z kerningiem i wariantami - fontmake albo fontc z fontParts.",
+      "zweryfikowano": "2026-10-10",
+      "skill": "birdfont-export",
+      "kiedy_NIE_uzywac": "Krój produkcyjny z kerningiem i wariantami — fontc ze źródeł UFO albo fontforge; kolorowe emoji i ikony — nanoemoji; font ikon dla stron — fantasticon.",
       "wersja": "2.33.6",
-      "krotki_opis": "Składa prosty krój TTF, EOT i SVG z liter narysowanych w plikach SVG (projekt Birdfont .bf).",
-      "opis_szczegolowy": "Do czego: Prosty kroj z glifow SVG (Birdfont): birdfont-import sklada SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.\nKiedy używać: kroj ikon z plikow SVG; kroj z kilku liter rysowanych w wektorze; szybki TTF z glifow SVG.\nKiedy nie używać: Kroj produkcyjny z kerningiem i wariantami - fontmake albo fontc z fontParts.\nWywołanie (przykład): birdfont-import k.bf A.svg B.svg && mkdir -p out && birdfont-export -t -o out k.bf\nTest działania: `birdfont-export --help 2>/dev/null | grep -q Usage` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: birdfont-import k.bf A.svg B.svg i birdfont-export -t -o out k.bf → Typeface.ttf z glifami A i B w cmap (sprawdzone fonttools ttx); jako agent też działa.\nPułapki:\n- Nazwa pliku SVG musi być znakiem albo kodem (A.svg, U+0105.svg); inne nazwy przerywają import błędem „is not the name of a glyph”.\n- Wynik zawsze nazywa się Typeface.ttf, Typeface.eot i „Typeface Mac.ttf” — zmień nazwę zaraz po eksporcie, bo kolejny eksport do katalogu je nadpisze.\n- Kopie projektów odkłada w ~/.config/birdfont/backup; ostrzeżenia Vala/GTK na stderr (np. „No font data for FK”) są nieszkodliwe.\nPowiązane programy: fontforge, fontparts, fonttools, hb-view, fantasticon.\nWersja: 2.33.6.\nPełna instrukcja: skill „narzedzia-krojow-pisma” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-krojow-pisma/SKILL.md."
+      "krotki_opis": "Składa prosty font TTF, EOT i SVG z liter narysowanych w plikach SVG (projekt Birdfont .bf): birdfont-import zbiera pliki A.svg lub U+0105.svg, birdfont-export zapisuje font. Skrypt paczki waliduje nazwy plików, ustawia własną nazwę rodziny zamiast Typeface i sprawdza cmap. Do logotypu lub kilku ikon marki wpisywanych w programach biurowych; bez kerningu i metryk projektowych. Krój tekstowy budują fontc i fontforge, kolorowe ikony nanoemoji, font ikon dla stron fantasticon.",
+      "opis_szczegolowy": "Do czego: Prosty krój z glifów SVG (Birdfont 2.33.6): birdfont-import składa SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.\nKiedy używać: krój ikon z plików SVG; krój z kilku liter rysowanych w wektorze; szybki TTF z logotypu lub znaków marki.\nKiedy nie używać: Krój produkcyjny z kerningiem i wariantami — fontc ze źródeł UFO albo fontforge; kolorowe emoji i ikony — nanoemoji; font ikon dla stron — fantasticon.\nWejście i wyjście: wejście: pliki SVG nazwane znakiem (A.svg) albo kodem (U+0105.svg) w kwadratowym viewBox; wyjście: Typeface.ttf, Typeface Mac.ttf, Typeface.eot (-t) albo Typeface.svg (-s).\nWywołanie (przykład): birdfont-import k.bf A.svg B.svg && mkdir -p out && birdfont-export -t -o out k.bf\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/birdfont-export/scripts/litery-do-fontu.sh /danaco-nexus/danaco-programs/katalog/skille/birdfont-export/assets \"Znaki Marki\" znaki.ttf` — wynik weryfikacji 2026-10-10: działa; font z trzech glifów SVG (A, B, ą) z nazwą rodziny „Znaki Marki” i kompletną cmap, eksport TTF, EOT i SVG; zła nazwa pliku daje kod 255; 4 przepisy skilla przechodzą.\nPułapki:\n- Nazwa pliku SVG musi być znakiem albo kodem (A.svg, U+0105.svg); inne nazwy przerywają import komunikatem „is not the name of a glyph” i kodem 255.\n- Wynik zawsze nazywa się Typeface.ttf, Typeface.eot i „Typeface Mac.ttf”, a rodzina „Typeface” — zmień nazwy zaraz po eksporcie (scripts/litery-do-fontu.sh), bo kolejny eksport je nadpisze.\n- Katalog -o musi istnieć; opcja --filter w tej wersji nie zawęża glifów; kopie projektów trafiają do ~/.config/birdfont/backup.\n- Ostrzeżenia Vala i GTK na stderr (np. glyph has already been added: .notdef) są nieszkodliwe; brak kerningu i metryk projektowych — nie do kroju tekstowego.\nPowiązane programy: fontforge, fontparts, fonttools, hb-view, fantasticon, nanoemoji.\nPełna instrukcja: skill birdfont-export — /danaco-nexus/danaco-programs/katalog/skille/birdfont-export/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "collink",
@@ -127,20 +128,23 @@
       "id": "danaco-id-0542",
       "sciezka": "/danaco-nexus/danaco-programs/bin/colormind",
       "dzial": "grafika",
-      "do_czego": "Domkniecie palety 5 barw z 1-2 kolorow marki przez siec Colormind (uczona na paletach z fotografii i sztuki), probnik PNG.",
+      "do_czego": "Domknięcie palety 5 barw z 1–2 kolorów marki przez sieć Colormind (uczoną na paletach z fotografii i sztuki), próbnik PNG, wynik JSON; wymaga sieci.",
       "kiedy_uzywac": [
         "kolory dodatkowe do barwy marki",
         "kilka propozycji palety do wyboru",
-        "probnik palety do moodboardu"
+        "próbnik palety do moodboardu",
+        "paleta z kontrolą kontrastu tekstu"
       ],
       "wywolanie": "colormind '#6d5ce8' -n 3 --png palety.png",
       "proba": "colormind --help >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "klienci-zewnetrznych-api-obrazu",
-      "kiedy_NIE_uzywac": "Skale tonalne i kontrast dostępności — okolors, pastel, apca-kontrast.",
-      "krotki_opis": "Domyka paletę pięciu barw z jednego lub dwóch kolorów marki przez publiczne API Colormind.",
-      "opis_szczegolowy": "Do czego: Domkniecie palety 5 barw z 1-2 kolorow marki przez siec Colormind (uczona na paletach z fotografii i sztuki), probnik PNG.\nKiedy używać: kolory dodatkowe do barwy marki; kilka propozycji palety do wyboru; probnik palety do moodboardu.\nKiedy nie używać: Skale tonalne i kontrast dostępności — okolors, pastel, apca-kontrast.\nWywołanie (przykład): colormind '#6d5ce8' -n 3 --png palety.png\nTest działania: `colormind --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: colormind '#6d5ce8' -n 1 --png pal.png → pięć barw (#8c61ea #8a8ea7 #76b0e4 #aa94af #dcdad6) i próbnik PNG 800×160.\nPułapki:\n- Zadany kolor wraca przesunięty (#6d5ce8 → #7464e4, #6260de, #675dec) — w gotowej palecie podmień go ręcznie na dokładną barwę marki.\n- Publiczne API po HTTP bez gwarancji dostępności i bez szyfrowania; wynik losowy — `-n 3` daje kilka propozycji, bez sieci program kończy się błędem.\n- Pozycje do dobrania oznaczaj `-` (5 miejsc), np. `colormind '#12112a' - - '#6d5ce8' -`; model wybierasz `-m ui` (domyślny) lub `-m default`.\nPowiązane programy: okolors, pastel, apca-kontrast, lutgen.\nPełna instrukcja: skill „klienci-zewnetrznych-api-obrazu” — /danaco-nexus/danaco-programs/katalog/skille/klienci-zewnetrznych-api-obrazu/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "colormind",
+      "kiedy_NIE_uzywac": "Skale tonalne i kontrast dostępności — okolors, pastel, apca-kontrast; paleta wyciągnięta ze zdjęcia lub logo — okolors, magick.",
+      "krotki_opis": "Domyka paletę pięciu barw z jednego lub dwóch kolorów marki przez publiczne API sieci Colormind (uczonej na paletach z fotografii, filmów i sztuki): pozycje do dobrania, modele tematyczne, kilka losowych propozycji, wynik JSON i próbnik PNG. Skrypt paczki podmienia kolor marki na dokładny, liczy kontrast WCAG i wybiera wariant z najlepszym kontrastem tekstu. Wymaga sieci. Skale tonalne i kontrast to okolors, pastel i apca-kontrast, paletę ze zdjęcia daje okolors.",
+      "opis_szczegolowy": "Do czego: Domknięcie palety 5 barw z 1–2 kolorów marki przez sieć Colormind (uczoną na paletach z fotografii i sztuki), próbnik PNG, wynik JSON; wymaga sieci.\nKiedy używać: kolory dodatkowe do barwy marki; kilka propozycji palety do wyboru; próbnik palety do moodboardu; paleta z kontrolą kontrastu tekstu.\nKiedy nie używać: Skale tonalne i kontrast dostępności — okolors, pastel, apca-kontrast; paleta wyciągnięta ze zdjęcia lub logo — okolors, magick.\nWejście i wyjście: wejście: 1–2 kolory #rrggbb na pozycjach (5 miejsc, - to do dobrania), model, liczba propozycji; wyjście: kody kolorów, JSON albo próbnik PNG (800×160 na propozycję).\nWywołanie (przykład): colormind '#6d5ce8' -n 3 --png palety.png\nTest działania: `python3 /danaco-nexus/danaco-programs/katalog/skille/colormind/scripts/paleta-z-kontrastem.py '#6d5ce8' -n 4` — wynik weryfikacji 2026-10-10: działa z serwera (API po HTTP); paleta pięciu barw w 1 s, próbnik PNG 800×320 dla -n 2, kolor marki podmieniony na dokładny, wariant z wszystkimi barwami powyżej 4,5:1; 5 przepisów skilla przechodzi.\nPułapki:\n- Zadany kolor wraca przesunięty (#6d5ce8 jako #705ae5) — w gotowej palecie podmień go na dokładną barwę marki (robi to scripts/paleta-z-kontrastem.py).\n- Publiczne API po HTTP bez gwarancji dostępności i bez szyfrowania; wynik jest losowy — -n 3 daje kilka propozycji, a bez sieci program kończy się błędem.\n- Zły format koloru lub nieznany model daje surowy ślad Pythona (ValueError, JSONDecodeError) — waliduj wzorzec #rrggbb przed wywołaniem.\n- Pozycje do dobrania oznaczaj - (5 miejsc), np. colormind '#12112a' - - '#6d5ce8' -; model -m ui (domyślny) lub -m default; kontrast tekstu sprawdzaj osobno.\nPowiązane programy: okolors, pastel, apca-kontrast, lutgen.\nPełna instrukcja: skill colormind — /danaco-nexus/danaco-programs/katalog/skille/colormind/SKILL.md",
+      "wersja": "API Colormind",
+      "standard": 2
     },
     {
       "polecenie": "d2",
@@ -257,19 +261,22 @@
       "id": "danaco-id-0548",
       "sciezka": "/danaco-nexus/danaco-programs/bin/eglinfo",
       "dzial": "grafika",
-      "do_czego": "Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu.",
+      "do_czego": "Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5, OpenGL ES 3.2 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu; eglinfo pokazuje ich stan.",
       "kiedy_uzywac": [
-        "diagnoza OpenGL/EGL bez ekranu",
-        "WebGL lub shader nie renderuje"
+        "diagnoza OpenGL i EGL bez ekranu",
+        "WebGL lub shader nie renderuje",
+        "wersja OpenGL i limit tekstury w renderze programowym"
       ],
-      "wywolanie": "EGL_PLATFORM=surfaceless eglinfo -B",
-      "proba": "EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | grep -q llvmpipe",
+      "wywolanie": "eglinfo -B -p surfaceless",
+      "proba": "eglinfo -B -p surfaceless 2>/dev/null | grep -q llvmpipe",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "glslviewer",
+      "zweryfikowano": "2026-10-10",
+      "skill": "eglinfo",
       "wersja": "Mesa 26.0.8",
-      "krotki_opis": "Pokazuje, czy działa programowy OpenGL i EGL (Mesa llvmpipe) bez ekranu i GPU, z wersjami API.",
-      "opis_szczegolowy": "Do czego: Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu.\nKiedy używać: diagnoza OpenGL/EGL bez ekranu; WebGL lub shader nie renderuje.\nKiedy nie używać: Sam render shaderów do PNG — glslViewer; diagnoza WebGL w przeglądarce — chrome (strona chrome://gpu).\nWywołanie (przykład): EGL_PLATFORM=surfaceless eglinfo -B\nTest działania: `EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | grep -q llvmpipe` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: EGL_PLATFORM=surfaceless eglinfo -B → EGL 1.5, renderer llvmpipe (LLVM 21.1.8), OpenGL core 4.5 Mesa 26.0.8.\nPułapki:\n- Bez `EGL_PLATFORM=surfaceless` próbuje platform X11 i Wayland i przy braku ekranu zgłasza błędy zamiast wyniku.\n- Pełny wydruk to setki linii rozszerzeń — używaj `-B` i szukaj „llvmpipe” oraz „OpenGL core profile version”.\nPowiązane programy: glslViewer, chrome.\nWersja: Mesa 26.0.8.\nPełna instrukcja: skill „glslviewer” — /danaco-nexus/danaco-programs/katalog/skille/glslviewer/SKILL.md."
+      "krotki_opis": "Pokazuje, czy na serwerze bez ekranu i GPU działa programowy OpenGL, OpenGL ES i EGL (Mesa llvmpipe, platforma surfaceless): renderer, wersje API, limity tekstur i rozszerzenia. Rozstrzyga, czy glslViewer, WebGL w Chromium albo render 3D nie renderuje przez środowisko, czy przez program. Używaj z opcją -p surfaceless, bo zmienna EGL_PLATFORM nie zawęża wydruku; skrypt diagnoza-opengl.sh daje werdykt. Sam render shaderów robi glslViewer, WebGL w przeglądarce sprawdza chrome.",
+      "opis_szczegolowy": "Do czego: Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5, OpenGL ES 3.2 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu; eglinfo pokazuje ich stan.\nKiedy używać: diagnoza OpenGL i EGL bez ekranu; WebGL lub shader nie renderuje; wersja OpenGL i limit tekstury w renderze programowym.\nKiedy nie używać: Sam render shaderów do PNG — glslViewer; diagnoza WebGL w przeglądarce — chrome (strona chrome://gpu); dane o procesorze i pamięci — lshw.\nWejście i wyjście: wejście: opcje -B, -p, -a, -l, -s, -v; wyjście: tekst z wersjami EGL, rendererem i profilami OpenGL oraz OpenGL ES.\nWywołanie (przykład): eglinfo -B -p surfaceless\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/eglinfo/scripts/diagnoza-opengl.sh` — wynik weryfikacji 2026-10-10: działa; renderer llvmpipe (LLVM 21.1.8, 256 bits), OpenGL core 4.5, OpenGL ES 3.2, największa tekstura 16384, kod 0; 4 przepisy skilla przechodzą.\nPułapki:\n- Zmienna EGL_PLATFORM=surfaceless nie zawęża wydruku tej wersji — używaj opcji -p surfaceless; bez niej program próbuje GBM, Wayland i X11.\n- eglInitialize failed dla GBM i Wayland oraz ostrzeżenie DRI3 są normalne na serwerze bez ekranu; awarią jest dopiero brak llvmpipe na platformie Surfaceless.\n- Pełny wydruk to ponad tysiąc wierszy rozszerzeń — używaj -B, a limity pokaże -l z -a glcore.\n- Kod wyjścia całego wydruku bywa 2 przez nieudane platformy; werdykt czytaj z treści, nie z kodu (scripts/diagnoza-opengl.sh robi to za Ciebie).\nPowiązane programy: glslViewer, chrome, lshw.\nPełna instrukcja: skill eglinfo — /danaco-nexus/danaco-programs/katalog/skille/eglinfo/SKILL.md",
+      "kiedy_NIE_uzywac": "Sam render shaderów do PNG — glslViewer; diagnoza WebGL w przeglądarce — chrome (strona chrome://gpu); dane o procesorze i pamięci — lshw.",
+      "standard": 2
     },
     {
       "polecenie": "europeana",
@@ -297,7 +304,7 @@
       "id": "danaco-id-0550",
       "sciezka": "/danaco-nexus/danaco-programs/bin/excalidraw-canvas",
       "dzial": "grafika",
-      "do_czego": "Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON. Mermaid i zrzut wymagają karty przeglądarki.",
+      "do_czego": "Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON.",
       "kiedy_uzywac": [
         "szkic schematu w stylu odręcznym ze skryptu",
         "makieta low-fi do omówienia z klientem",
@@ -306,11 +313,13 @@
       "wywolanie": "export EXPRESS_SERVER_URL=http://127.0.0.1:3311 PORT=3311 HOST=127.0.0.1; excalidraw-canvas start; excalidraw-canvas add elementy.json; excalidraw-canvas export --out schemat.excalidraw; excalidraw-canvas stop",
       "proba": "excalidraw-canvas --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Schemat do publikacji z tekstu - d2 albo mmdc; gotowy plik .excalidraw do SVG lub PNG - excalidraw-eksport.",
-      "skill": "serwery-mcp-tworcze",
-      "krotki_opis": "Steruje z wiersza poleceń kanwą Excalidraw: dodaje i układa elementy, importuje i eksportuje sceny.",
-      "opis_szczegolowy": "Do czego: Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON. Mermaid i zrzut wymagają karty przeglądarki.\nKiedy używać: szkic schematu w stylu odręcznym ze skryptu; makieta low-fi do omówienia z klientem; plik .excalidraw z elementów opisanych w JSON.\nKiedy nie używać: Schemat do publikacji z tekstu - d2 albo mmdc; gotowy plik .excalidraw do SVG lub PNG - excalidraw-eksport.\nWywołanie (przykład): export EXPRESS_SERVER_URL=http://127.0.0.1:3311 PORT=3311 HOST=127.0.0.1; excalidraw-canvas start; excalidraw-canvas add elementy.json; excalidraw-canvas export --out schemat.excalidraw; excalidraw-canvas stop\nTest działania: `excalidraw-canvas --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: start na porcie 23318, add dwóch elementów z JSON, describe, export --out sc.excalidraw, stop → scena z 2 elementami, z której excalidraw-eksport zrobił SVG.\nPułapki:\n- Domyślny port 3000 bywa zajęty przez inne konto — ustaw `PORT`, `HOST` i `EXPRESS_SERVER_URL` na wolny port > 20000 i zawsze kończ `excalidraw-canvas stop`.\n- Polecenia kanwy same uruchamiają serwer w tle (wyłącza to EXCALIDRAW_NO_AUTOSTART=1) — po pracy sprawdź `ss -ltn` i zatrzymaj go.\n- `share` wysyła scenę na publiczny excalidraw.com — nie dla materiałów klienta; `mermaid` i `screenshot` wymagają otwartej karty przeglądarki (kod 4).\nPowiązane programy: excalidraw-mcp, excalidraw-eksport, d2, mmdc.\nPełna instrukcja: skill „serwery-mcp-tworcze” — /danaco-nexus/danaco-programs/katalog/skille/serwery-mcp-tworcze/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "kiedy_NIE_uzywac": "Schemat do publikacji z tekstu — d2, mmdc, dot; gotowy plik .excalidraw do SVG lub PNG — excalidraw-eksport; serwer jako narzędzie agenta — excalidraw-mcp.",
+      "skill": "excalidraw-canvas",
+      "krotki_opis": "Steruje z wiersza poleceń kanwą Excalidraw: uruchamia serwer kanwy w tle, dodaje elementy z JSON (kształty, strzałki przyklejone do kształtów, teksty z polskimi znakami), aktualizuje je, wyrównuje, zapisuje migawki, opisuje scenę tekstem i importuje oraz eksportuje pliki .excalidraw. Skrypt paczki buduje scenę na własnym porcie i zawsze zatrzymuje serwer. Zrzut i Mermaid wymagają przeglądarki (kod 4), obraz z pliku robi excalidraw-eksport, diagram z tekstu d2 lub mmdc.",
+      "opis_szczegolowy": "Do czego: Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON.\nKiedy używać: szkic schematu w stylu odręcznym ze skryptu; makieta low-fi do omówienia z klientem; plik .excalidraw z elementów opisanych w JSON.\nKiedy nie używać: Schemat do publikacji z tekstu — d2, mmdc, dot; gotowy plik .excalidraw do SVG lub PNG — excalidraw-eksport; serwer jako narzędzie agenta — excalidraw-mcp.\nWejście i wyjście: wejście: tablica elementów JSON (add) lub poprawka {create, update, delete} (apply), pliki .excalidraw i .excalidraw.md (import); wyjście: JSON na stdout, opis sceny tekstem, plik .excalidraw (export).\nWywołanie (przykład): export EXPRESS_SERVER_URL=http://127.0.0.1:3311 PORT=3311 HOST=127.0.0.1; excalidraw-canvas start; excalidraw-canvas add elementy.json; excalidraw-canvas export --out schemat.excalidraw; excalidraw-canvas stop\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/excalidraw-canvas/scripts/kanwa-do-pliku.sh schemat-zamowienia.json scena.excalidraw` — wynik weryfikacji 2026-10-10: działa; scena z 3 elementów (dwa prostokąty z etykietami i strzałka) zapisana jako .excalidraw z 5 elementami, serwer startuje w 0,3 s i jest zatrzymywany, kody wyjścia 3 (brak serwera) i 4 (brak karty przeglądarki); 4 przepisy skilla przechodzą.\nPułapki:\n- Domyślny port 3000 bywa zajęty — ustaw PORT, HOST=127.0.0.1 i EXPRESS_SERVER_URL na wolny port powyżej 20000 i zawsze kończ excalidraw-canvas stop (serwer przeżywa sesję).\n- Polecenia kanwy same uruchamiają serwer w tle (wyłącza to EXCALIDRAW_NO_AUTOSTART=1); update przyjmuje JSON tylko po --set, clear wymaga --yes.\n- share wysyła scenę na publiczny excalidraw.com — nie dla materiałów klienta; mermaid i screenshot wymagają otwartej karty przeglądarki (kod 4).\n- Etykieta w kształcie tworzy osobny element tekstowy, więc eksport ma więcej elementów niż add (3 dają 5); add przyjmuje tylko tablicę JSON.\nPowiązane programy: excalidraw-mcp, excalidraw-eksport, d2, mmdc.\nPełna instrukcja: skill excalidraw-canvas — /danaco-nexus/danaco-programs/katalog/skille/excalidraw-canvas/SKILL.md",
+      "wersja": "mcp-excalidraw-server 2.0.0",
+      "standard": 2
     },
     {
       "polecenie": "excalidraw-eksport",
@@ -457,13 +466,16 @@
         "logotyp z liter kroju zamieniony na krzywe",
         "skrypt Pythona zmieniający glify kroju"
       ],
-      "wywolanie": "fontforge -lang=py -c \"import fontforge,sys; f=fontforge.open(sys.argv[1]); print([c for c in 'ąćęłńóśźżĄĆĘŁŃÓŚŹŻ' if ord(c) not in f])\" Kroj.otf",
+      "wywolanie": "fontforge -lang=py -script /danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts/kontrola_kroju.py Kroj.otf 2>/dev/null",
       "proba": "fontforge -lang=py -c 'import fontforge' >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "fontforge",
-      "krotki_opis": "Edytuje kroje skryptami Pythona bez okna: sprawdza polskie znaki, konwertuje OTF, TTF, WOFF2 i SVG.",
-      "opis_szczegolowy": "Do czego: FontForge 20251009: edycja krojów pisma skryptami Pythona (moduł fontforge) bez okna — sprawdzanie i dorysowanie polskich znaków, konwersje OTF, TTF, WOFF2, SVG i UFO, znak firmowy z liter, generowanie fontu po zmianach.\nKiedy używać: sprawdź, czy krój (font) ma polskie znaki; konwersja fontu OTF do TTF albo WOFF2; logotyp z liter kroju zamieniony na krzywe; skrypt Pythona zmieniający glify kroju.\nKiedy nie używać: Instancja kroju zmiennego, podzbiór lub WOFF2 bez edycji glifów — fonttools; kompilacja źródeł UFO lub designspace — fontc; kontrola jakości — fontspector.\nWywołanie (przykład): fontforge -lang=py -c \"import fontforge,sys; f=fontforge.open(sys.argv[1]); print([c for c in 'ąćęłńóśźżĄĆĘŁŃÓŚŹŻ' if ord(c) not in f])\" Kroj.otf\nTest działania: `fontforge -lang=py -c 'import fontforge' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: fontforge -lang=py -c (brakujące ąćęłńóśźż… i generate('sg.woff2')) na Space Grotesk ze ścieżkami względnymi → [] i WOFF2 32 KB; jako agent też.\nPułapki:\n- Do 01.10.2026 program zmieniał katalog roboczy na app/usr i ścieżki względne kończyły się „OSError: Open failed”; nakładka to naprawia, ale starsze przepisy w skillu nadal każą podawać ścieżki bezwzględne.\n- Baner, ostrzeżenie pkg_resources i komunikaty o pominiętych tabelach (np. STAT) idą na stderr — wynik skryptu czytaj ze stdout.\n- Moduł fontforge działa tylko w Pythonie 3.10 z paczki (`fontforge -lang=py`); innymi interpreterami serwera go nie zaimportujesz.\nPowiązane programy: fonttools, fontparts, hb-view, fontspector, kroje-szukaj.\nPełna instrukcja: skill „fontforge” — /danaco-nexus/danaco-programs/katalog/skille/fontforge/SKILL.md."
+      "krotki_opis": "Edytuje kroje pisma skryptami Pythona bez okna: sprawdza pokrycie polskich znaków i metryki, dobudowuje brakujące litery z bazy i akcentu, konwertuje OTF, TTF, WOFF2, SVG i UFO, eksportuje kontur litery jako bazę logotypu, przelicza hinting i obrabia całe katalogi krojów. Jedyne narzędzie serwera, które zmienia strukturę fontu, a operacje trwają ułamki sekundy. Podgląd tekstu daje hb-view, podzbiór i instancje fonttools, kompilację UFO fontc, audyt jakości fontspector.",
+      "opis_szczegolowy": "Do czego: FontForge 20251009: edycja krojów pisma skryptami Pythona (moduł fontforge) bez okna — sprawdzanie i dorysowanie polskich znaków, konwersje OTF, TTF, WOFF2, SVG i UFO, znak firmowy z liter, generowanie fontu po zmianach.\nKiedy używać: sprawdź, czy krój (font) ma polskie znaki; konwersja fontu OTF do TTF albo WOFF2; logotyp z liter kroju zamieniony na krzywe; skrypt Pythona zmieniający glify kroju.\nKiedy nie używać: Instancja kroju zmiennego, podzbiór lub WOFF2 bez edycji glifów — fonttools; podgląd tekstu i kerning — hb-view, hb-shape; kompilacja źródeł UFO lub designspace — fontc; kontrola jakości — fontspector.\nWejście i wyjście: wejście: krój OTF, TTF, SFD lub UFO; wyjście: font w formacie z rozszerzenia (OTF, TTF, WOFF2, SVG, PFA), raport tekstowy albo SVG pojedynczego glifu.\nWywołanie (przykład): fontforge -lang=py -script /danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts/kontrola_kroju.py Kroj.otf 2>/dev/null\nTest działania: `fontforge -lang=py -script /danaco-nexus/danaco-programs/katalog/skille/fontforge/scripts/kontrola_kroju.py Satoshi-Regular.otf 2>/dev/null` — wynik weryfikacji 2026-10-10: działa; Satoshi Regular: 504 glify, braków polskich znaków brak, kod 0; WOFF2 25 KB w 0,2 s; dobudowanie 12 liter w Kohinoor Zerone One; 5 przepisów skilla przechodzi.\nPułapki:\n- len(font) to liczba slotów kodowania (65609), nie glifów (504) — glify licz sum(1 for _ in f.glyphs()).\n- Po glyph.export() nie odczytuj właściwości tego glifu, a font.close() w skrypcie jednorazowym pomiń (SystemError); właściwości czytaj przed eksportem.\n- createChar() przed select() po nazwie nowego glifu; sprawdzanie pokrycia operatorem kod in font, bo metody hasChar nie ma.\n- Baner, ostrzeżenie pkg_resources i uwagi o pominiętych tabelach idą na stderr — wynik czytaj ze stdout (2>/dev/null); moduł fontforge działa tylko w interpreterze fontforge -lang=py.\n- Brak polskiej litery w cmap bywa niewidoczny w hb-view (HarfBuzz składa ją z bazy i akcentu) — pokrycie sprawdzaj kontrola_kroju.py; po konwersji OTF do TTF przelicz autoHint i autoInstr.\nPowiązane programy: fonttools, fontparts, hb-view, hb-subset, fontspector, inkscape.\nPełna instrukcja: skill fontforge — /danaco-nexus/danaco-programs/katalog/skille/fontforge/SKILL.md",
+      "kiedy_NIE_uzywac": "Instancja kroju zmiennego, podzbiór lub WOFF2 bez edycji glifów — fonttools; podgląd tekstu i kerning — hb-view, hb-shape; kompilacja źródeł UFO lub designspace — fontc; kontrola jakości — fontspector.",
+      "wersja": "20251009",
+      "standard": 2
     },
     {
       "polecenie": "fontparts",
@@ -494,37 +506,42 @@
       "do_czego": "Fontra (wersja rozwojowa 2026.9): edytor krojów pisma w przeglądarce — lokalny serwer HTTP do ręcznej edycji glifów przez człowieka (UFO, designspace, .fontra); uruchamiać tylko na czas pracy, bez jednostki systemd.",
       "kiedy_uzywac": [
         "ręczna poprawka glifów znaku lub kroju marki",
-        "edycja kroju w przeglądarce przez tunel lub port lokalny",
+        "edycja kroju w przeglądarce przez tunel SSH",
         "przegląd źródeł UFO albo designspace przez projektanta"
       ],
-      "wywolanie": "fontra --host 127.0.0.1 --http-port 8000 filesystem ./zrodla",
+      "wywolanie": "/danaco-nexus/danaco-programs/katalog/skille/fontra/scripts/serwer-fontra.sh start zrodla 24731",
       "proba": "fontra --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-krojow",
-      "kiedy_NIE_uzywac": "Operacje wsadowe bez człowieka (podzbiór, scalanie, instancje) - fontra-workflow; skryptowa edycja glifów - fontparts.",
+      "zweryfikowano": "2026-10-10",
+      "skill": "fontra",
+      "kiedy_NIE_uzywac": "Operacje wsadowe bez człowieka (podzbiór, scalanie, instancje) — fontra-workflow; skryptowa edycja glifów — fontparts; edycja binarki — fontforge; kompilacja — fontc.",
       "wersja": "fontra main 2026-09-24",
-      "krotki_opis": "Uruchamia edytor krojów Fontra w przeglądarce jako lokalny serwer HTTP do ręcznej edycji glifów.",
-      "opis_szczegolowy": "Do czego: Fontra (wersja rozwojowa 2026.9): edytor krojów pisma w przeglądarce — lokalny serwer HTTP do ręcznej edycji glifów przez człowieka (UFO, designspace, .fontra); uruchamiać tylko na czas pracy, bez jednostki systemd.\nKiedy używać: ręczna poprawka glifów znaku lub kroju marki; edycja kroju w przeglądarce przez tunel lub port lokalny; przegląd źródeł UFO albo designspace przez projektanta.\nKiedy nie używać: Operacje wsadowe bez człowieka (podzbiór, scalanie, instancje) - fontra-workflow; skryptowa edycja glifów - fontparts.\nWywołanie (przykład): fontra --host 127.0.0.1 --http-port 8000 filesystem ./zrodla\nTest działania: `fontra --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: fontra --host 127.0.0.1 --http-port 23817 filesystem zrodla → HTTP 200 po 4 s, potem zatrzymany.\nPułapki:\n- Bez `--http-port` zajmuje pierwszy wolny port od 8000 — na wspólnym serwerze podaj wolny port > 20000 i `--host 127.0.0.1`, a dostęp daj przez tunel SSH.\n- Działa do zatrzymania; kończ go `kill $!` — `pkill -f` ze wzorcem zawierającym polecenie potrafi zabić też własną powłokę wywołującą.\nPowiązane programy: fontra-workflow, fontparts, fontspector.\nWersja: fontra main 2026-09-24.\nPełna instrukcja: skill „narzedzia-krojow” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-krojow/SKILL.md."
+      "krotki_opis": "Uruchamia edytor krojów Fontra w przeglądarce jako lokalny serwer HTTP do ręcznej edycji glifów przez człowieka w źródłach UFO, designspace i .fontra. Skrypt paczki wybiera wolny port powyżej 20000, nasłuchuje tylko na 127.0.0.1, czeka na odpowiedź HTTP, podaje polecenie tunelu SSH i zatrzymuje serwer po PID; tryb --read-only służy do przeglądu. Gotowe fonty zamień na źródła fontra-workflow. Operacje wsadowe robi fontra-workflow, skryptową edycję fontparts, binarki fontforge.",
+      "opis_szczegolowy": "Do czego: Fontra (wersja rozwojowa 2026.9): edytor krojów pisma w przeglądarce — lokalny serwer HTTP do ręcznej edycji glifów przez człowieka (UFO, designspace, .fontra); uruchamiać tylko na czas pracy, bez jednostki systemd.\nKiedy używać: ręczna poprawka glifów znaku lub kroju marki; edycja kroju w przeglądarce przez tunel SSH; przegląd źródeł UFO albo designspace przez projektanta.\nKiedy nie używać: Operacje wsadowe bez człowieka (podzbiór, scalanie, instancje) — fontra-workflow; skryptowa edycja glifów — fontparts; edycja binarki — fontforge; kompilacja — fontc.\nWejście i wyjście: wejście: katalog ze źródłami (.ufo, .designspace, .fontra) albo pojedynczy plik; wyjście: strona edytora pod adresem http://127.0.0.1:PORT/ i zmiany zapisywane w źródłach (poza --read-only).\nWywołanie (przykład): /danaco-nexus/danaco-programs/katalog/skille/fontra/scripts/serwer-fontra.sh start zrodla 24731\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/fontra/scripts/serwer-fontra.sh start zrodla 24731` — wynik weryfikacji 2026-10-10: działa; fontra 2026.9.1.dev45, odpowiedź HTTP 200 po około 1 s, strona zawiera „Fontra”, tryb --read-only, zatrzymanie po PID; 3 przepisy skilla przechodzą.\nPułapki:\n- Bez --http-port zajmuje pierwszy wolny port od 8000 — na wspólnym serwerze podaj port powyżej 20000 i --host 127.0.0.1, a dostęp daj przez tunel SSH.\n- Działa do zatrzymania i nie ma jednostki systemd — kończ serwer-fontra.sh stop PORT albo kill PID; pkill -f ze wzorcem zawierającym polecenie potrafi zabić też własną powłokę.\n- W trybie zwykłym zmiany trafiają do plików źródłowych — serwuj kopię roboczą albo dodaj --read-only (po filesystem).\n- Czyta źródła .ufo, .designspace, .fontra; binarny font zamień fontra-workflow (traci hinting), a po edycji zbuduj krój fontc.\nPowiązane programy: fontra-workflow, fontparts, fontspector, fontc.\nPełna instrukcja: skill fontra — /danaco-nexus/danaco-programs/katalog/skille/fontra/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "fontra-workflow",
       "id": "danaco-id-0560",
       "sciezka": "/danaco-nexus/danaco-programs/bin/fontra-workflow",
       "dzial": "grafika",
-      "do_czego": "Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifów, scalanie, instancje, skalowanie; odczyt .ufo/.designspace/.fontra/.ttf, zapis tylko .ufo/.designspace/.fontra.",
+      "do_czego": "Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifów, scalanie, instancje, skalowanie; odczyt .ufo, .designspace, .fontra, .ttf, .otf, zapis tylko .ufo, .designspace i .fontra.",
       "kiedy_uzywac": [
-        "podzbior glifow kroju marki",
-        "scalenie dwoch krojow lub instancja zmiennego"
+        "podzbiór glifów kroju marki",
+        "statyczna instancja z kroju zmiennego",
+        "scalenie dwóch krojów",
+        "skalowanie kroju albo zmiana metadanych źródła"
       ],
-      "wywolanie": "fontra-workflow przeplyw.yml",
+      "wywolanie": "fontra-workflow przeplyw.yaml --output-dir wynik --substitute ZRODLO:/sciezka/kroj.ttf --substitute CEL:mini.fontra",
       "proba": "fontra-workflow --help >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-krojow",
+      "zweryfikowano": "2026-10-10",
+      "skill": "fontra-workflow",
       "wersja": "fontra main 2026-09-24",
-      "krotki_opis": "Wykonuje wsadowe operacje na krojach z pliku YAML: podzbiory, scalanie, instancje, skalowanie.",
-      "opis_szczegolowy": "Do czego: Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifów, scalanie, instancje, skalowanie; odczyt .ufo/.designspace/.fontra/.ttf, zapis tylko .ufo/.designspace/.fontra.\nKiedy używać: podzbior glifow kroju marki; scalenie dwoch krojow lub instancja zmiennego.\nKiedy nie używać: Ręczna edycja kształtu glifu — fontra; własna logika w Pythonie — fontparts; sam podzbiór gotowego fontu na stronę — hb-subset albo glyphhanger.\nWywołanie (przykład): fontra-workflow przeplyw.yml\nTest działania: `fontra-workflow --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: przepływ fontra-read proba.ufo → scale 0.5 → fontra-write zapisał .ufo, .designspace i .fontra; zapis do .ttf i .otf — błąd „not supported”.\nPułapki:\n- Zapisuje tylko .fontra, .ufo i .designspace — wyjście .ttf lub .otf kończy się „Creating a new .ttf file is not supported”; binarny krój zbuduj potem fontc.\n- Gotowe wzorce przepływów są w /danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/workflow-sources/*.yaml — kopiuj je zamiast pisać od zera.\n- TTF da się wczytać (fontra-read) i zapisać jako .ufo lub .fontra, ale hinting i część tabel OpenType przepadają.\nPowiązane programy: fontra, fontc, fontparts, hb-subset.\nWersja: fontra main 2026-09-24.\nPełna instrukcja: skill „narzedzia-krojow” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-krojow/SKILL.md."
+      "krotki_opis": "Wykonuje wsadowe operacje na krojach pisma z pliku YAML (Fontra): podzbiór glifów, statyczna instancja z kroju zmiennego, skalowanie, scalanie dwóch krojów, osie, zaokrąglanie konturów, metadane, cechy i kerning. Czyta .ufo, .designspace, .fontra, .ttf i .otf, zapisuje tylko źródła .fontra, .ufo i .designspace, a binarny krój buduje się potem fontc. Szablony z podstawianiem wartości i skrypt podzbioru w paczce. Ręczną edycję glifów robi fontra, skryptową fontparts, podzbiór WOFF2 hb-subset.",
+      "opis_szczegolowy": "Do czego: Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifów, scalanie, instancje, skalowanie; odczyt .ufo, .designspace, .fontra, .ttf, .otf, zapis tylko .ufo, .designspace i .fontra.\nKiedy używać: podzbiór glifów kroju marki; statyczna instancja z kroju zmiennego; scalenie dwóch krojów; skalowanie kroju albo zmiana metadanych źródła.\nKiedy nie używać: Ręczna edycja kształtu glifu — fontra; własna logika w Pythonie — fontparts; sam podzbiór gotowego fontu na stronę — hb-subset albo glyphhanger; budowa OTF i TTF ze źródeł — fontc.\nWejście i wyjście: wejście: plik YAML z krokami i źródło (.ufo, .designspace, .fontra, .ttf, .otf); wyjście: źródło .fontra, .ufo lub .designspace w katalogu --output-dir.\nWywołanie (przykład): fontra-workflow przeplyw.yaml --output-dir wynik --substitute ZRODLO:/sciezka/kroj.ttf --substitute CEL:mini.fontra\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/fontra-workflow/scripts/podzbior-kroju.sh \"/danaco-nexus/danaco-programs/zasoby/kroje/Figtree[wght].ttf\" mini.fontra A,B,space,Aogonek wynik` — wynik weryfikacji 2026-10-10: działa; podzbiór Figtree do 5 glifów (z uni0328 przy Ą) w 0,5 s, instancja wght=500 do UFO, skalowanie o połowę, scalanie dwóch źródeł; 5 przepisów skilla przechodzi.\nPułapki:\n- Zapisuje tylko .fontra, .ufo i .designspace — wyjście .ttf lub .otf kończy się „Creating a new .ttf file is not supported”; binarny krój zbuduj potem fontc.\n- Ścieżki względne w YAML liczą się od katalogu pliku YAML, nie bieżącego — podawaj bezwzględne; --output-dir musi istnieć, a destination jest względny do niego.\n- Pojedynczy .ufo nie obsługuje osi zmienności — przed zapisem instantiate z nazwą osi (wght), nie etykietą; w przeciwnym razie oś zostaje.\n- TTF da się wczytać i zapisać jako .ufo lub .fontra, ale hinting i część tabel OpenType przepadają; zamiany złożone ciągną glify składowe (Ą ciągnie uni0328).\n- Wzorce przepływów są w /danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/workflow-sources/*.yaml; wartości parametryzuje --substitute KLUCZ:WARTOŚĆ.\nPowiązane programy: fontra, fontc, fontparts, hb-subset, fonttools.\nPełna instrukcja: skill fontra-workflow — /danaco-nexus/danaco-programs/katalog/skille/fontra-workflow/SKILL.md",
+      "kiedy_NIE_uzywac": "Ręczna edycja kształtu glifu — fontra; własna logika w Pythonie — fontparts; sam podzbiór gotowego fontu na stronę — hb-subset albo glyphhanger; budowa OTF i TTF ze źródeł — fontc.",
+      "standard": 2
     },
     {
       "polecenie": "fontspector",
@@ -603,38 +620,43 @@
       "do_czego": "GIMP 3.2.2: edytor rastrowy (warstwy, maski, filtry GEGL, pędzle); na serwerze wyłącznie wsadowo przez Script-Fu z --batch-interpreter=plug-in-script-fu-eval i zawsze --quit (inaczej proces zostaje w tle); Python-Fu nie działa.",
       "kiedy_uzywac": [
         "retusz zdjęcia skryptem Script-Fu (maski, warstwy, filtry)",
-        "plik XCF z warstwami do PNG",
+        "plik XCF z warstwami do PNG albo rozbicie na warstwy",
+        "plansza z tekstem i cieniem, okrągły awatar z przezroczystością",
         "obróbka obrazu, której nie zrobi magick ani vips"
       ],
-      "wywolanie": "gimp -i -d -f --batch-interpreter=plug-in-script-fu-eval -b '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\" \"we.png\")))) (gimp-image-scale i 800 600) (gimp-image-flatten i) (file-png-export RUN-NONINTERACTIVE i \"wy.png\"))' --quit",
+      "wywolanie": "/danaco-nexus/danaco-programs/katalog/skille/gimp/scripts/gimp-wsad.sh '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\")))) (gimp-image-scale i 800 600) (file-png-export #:run-mode RUN-NONINTERACTIVE #:image i #:file \"wy.png\") (gimp-image-delete i))'",
       "proba": "gimp --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "gimp",
-      "kiedy_NIE_uzywac": "Proste skalowanie, kadrowanie i konwersja - magick albo vips (sam start GIMP-a trwa ok. 1,5 s).",
-      "krotki_opis": "Obrabia obrazy rastrowe wsadowo skryptami Script-Fu: warstwy, maski, filtry GEGL, pliki XCF.",
-      "opis_szczegolowy": "Do czego: GIMP 3.2.2: edytor rastrowy (warstwy, maski, filtry GEGL, pędzle); na serwerze wyłącznie wsadowo przez Script-Fu z --batch-interpreter=plug-in-script-fu-eval i zawsze --quit (inaczej proces zostaje w tle); Python-Fu nie działa.\nKiedy używać: retusz zdjęcia skryptem Script-Fu (maski, warstwy, filtry); plik XCF z warstwami do PNG; obróbka obrazu, której nie zrobi magick ani vips.\nKiedy nie używać: Proste skalowanie, kadrowanie i konwersja - magick albo vips (sam start GIMP-a trwa ok. 1,5 s).\nWywołanie (przykład): gimp -i -d -f --batch-interpreter=plug-in-script-fu-eval -b '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\" \"we.png\")))) (gimp-image-scale i 800 600) (gimp-image-flatten i) (file-png-export RUN-NONINTERACTIVE i \"wy.png\"))' --quit\nTest działania: `gimp --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: gimp -i -d -f … gimp-image-scale 200 150 i file-png-export → PNG 200×150 w 1,8 s; jako agent też.\nPułapki:\n- Zawsze `--batch-interpreter=plug-in-script-fu-eval` i `--quit` na końcu — bez `--quit` proces zostaje w tle.\n- Ostrzeżenia „Przerwany potok”, „stray image” i g_object_unref na stderr są nieszkodliwe; dodaj `(gimp-image-delete i)` i sprawdzaj plik wynikowy.\n- Python-Fu w tej instalacji nie działa — tylko Script-Fu; ścieżki w skrypcie liczą się od katalogu wywołania.\nPowiązane programy: magick, vips, gmic, krita.\nPełna instrukcja: skill „gimp” — /danaco-nexus/danaco-programs/katalog/skille/gimp/SKILL.md."
+      "kiedy_NIE_uzywac": "Proste skalowanie, kadrowanie i konwersja — magick albo vips (sam start GIMP-a trwa około 2 s); filtry artystyczne — gmic; usuwanie tła — rembg; PSD programowo — python-druk; wektory — inkscape.",
+      "krotki_opis": "Obrabia obrazy rastrowe wsadowo skryptami Script-Fu: warstwy, maski, zaznaczenia, tekst z cieniem, filtry GEGL, poziomy i krzywe, indeksowanie palety, odczyt i zapis plików XCF, eksport PNG, JPEG, GIF, WebP i PDF, seria plików w jednym procesie. Tylko wsadowo i zawsze z --quit, bo bez niego proces zostaje w tle; Python-Fu nie działa, a wynik wsadu ocenia skrypt gimp-wsad.sh. Prosty rozmiar, kadr i konwersję robi szybciej magick lub vips, setki filtrów artystycznych gmic.",
+      "opis_szczegolowy": "Do czego: GIMP 3.2.2: edytor rastrowy (warstwy, maski, filtry GEGL, pędzle); na serwerze wyłącznie wsadowo przez Script-Fu z --batch-interpreter=plug-in-script-fu-eval i zawsze --quit (inaczej proces zostaje w tle); Python-Fu nie działa.\nKiedy używać: retusz zdjęcia skryptem Script-Fu (maski, warstwy, filtry); plik XCF z warstwami do PNG albo rozbicie na warstwy; plansza z tekstem i cieniem, okrągły awatar z przezroczystością; obróbka obrazu, której nie zrobi magick ani vips.\nKiedy nie używać: Proste skalowanie, kadrowanie i konwersja — magick albo vips (sam start GIMP-a trwa około 2 s); filtry artystyczne — gmic; usuwanie tła — rembg; PSD programowo — python-druk; wektory — inkscape.\nWejście i wyjście: wejście: PNG, JPEG, XCF i inne formaty GIMP-a oraz kod Script-Fu w -b; wyjście: PNG, JPEG z jakością, GIF, WebP, PDF albo XCF z warstwami.\nWywołanie (przykład): /danaco-nexus/danaco-programs/katalog/skille/gimp/scripts/gimp-wsad.sh '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\")))) (gimp-image-scale i 800 600) (file-png-export #:run-mode RUN-NONINTERACTIVE #:image i #:file \"wy.png\") (gimp-image-delete i))'\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/gimp/scripts/gimp-wsad.sh '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\")))) (gimp-image-scale i 320 200) (file-png-export #:run-mode RUN-NONINTERACTIVE #:image i #:file \"wy.png\") (gimp-image-delete i))'` — wynik weryfikacji 2026-10-10: działa; PNG 320×200 zapisany, plansza 800×400 z tekstem i cieniem GEGL, rozbicie XCF na warstwy, awatar z alfą, seria 3 plików w jednym procesie; 6 przepisów skilla przechodzi.\nPułapki:\n- Zawsze --batch-interpreter=plug-in-script-fu-eval i --quit na końcu; bez --quit proces zostaje w tle (kod 124 z timeout); scripts/gimp-wsad.sh wymusza flagi, nice i timeout.\n- Nazwy z GIMP 3: file-png-export zamiast file-png-save, gimp-text-font zamiast gimp-text-fontname, filtry przez gimp-drawable-merge-new-filter; nazwane argumenty #: tylko dla wtyczek file-*-export, nie dla procedur wewnętrznych.\n- -f wyłącza czcionki (tekst daje invalid resource ID), -d pędzle i gradienty; load pliku .scm i wywołanie funkcji w jednym -b, ścieżka pełna.\n- PNG 16-bitowy (np. z magick) wymaga gimp-image-convert-precision na U8 przed indeksowaniem; każdy obraz kończ gimp-image-delete.\n- Python-Fu nie działa (brak gi), szum gi i gimp_wire_read w logu jest nieszkodliwy; na wspólnym serwerze ogranicz wątki (-w 4).\nPowiązane programy: magick, vips, gmic, krita, inkscape, python-druk.\nPełna instrukcja: skill gimp — /danaco-nexus/danaco-programs/katalog/skille/gimp/SKILL.md",
+      "wersja": "3.2.2",
+      "standard": 2
     },
     {
       "polecenie": "glslViewer",
       "id": "danaco-id-0565",
       "sciezka": "/danaco-nexus/danaco-programs/bin/glslViewer",
       "dzial": "grafika",
-      "do_czego": "Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, pętle do wideo.",
+      "do_czego": "Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, efekty na obrazie, pętle do wideo.",
       "kiedy_uzywac": [
         "tło generatywne marki w 4K",
-        "animowany gradient do wideo",
-        "faktura proceduralna"
+        "gradient bez pasm albo animowany gradient do wideo",
+        "faktura proceduralna z szumu fbm",
+        "efekt na istniejącym obrazie przez teksturę"
       ],
-      "wywolanie": "glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo.png",
+      "wywolanie": "env -u DISPLAY glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo.png",
       "proba": "timeout 15 glslViewer --version </dev/null 2>&1 | grep -q \"3\\.5\"",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "glslviewer",
-      "kiedy_NIE_uzywac": "Samo --version/--help nie kończy programu - zawsze z -E screenshot/sequence albo timeout.",
+      "kiedy_NIE_uzywac": "Zdjęcia, retusz i wektory — magick, gimp, inkscape; scena 3D z materiałami — blender-produkt, f3d; animacja z tekstem i danymi — hyperframes; prosty gradient liniowy — CSS; samo --version lub --help nie kończy programu.",
       "wersja": "3.5.2",
-      "krotki_opis": "Renderuje shadery GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła, gradienty, faktury.",
-      "opis_szczegolowy": "Do czego: Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, pętle do wideo.\nKiedy używać: tło generatywne marki w 4K; animowany gradient do wideo; faktura proceduralna.\nKiedy nie używać: Samo --version/--help nie kończy programu - zawsze z -E screenshot/sequence albo timeout.\nWywołanie (przykład): glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo.png\nTest działania: `timeout 15 glslViewer --version </dev/null 2>&1 | grep -q \"3\\.5\"` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: glslViewer tlo.frag --headless -w 640 -h 360 -E screenshot,tlo.png → PNG 640×360 w 0,6 s; jako agent też.\nPułapki:\n- Bez `-E screenshot,plik.png` lub `-E sequence,…` program nie kończy pracy — zawsze podawaj akcję -E albo `timeout`.\n- Render idzie na CPU (llvmpipe) — 4K i długie sekwencje są wielokrotnie wolniejsze niż na GPU; najpierw próbuj w małej rozdzielczości.\n- Komunikat „Screenshot saved to” bywa bez nazwy pliku — sprawdzaj istnienie PNG, nie treść komunikatu.\nPowiązane programy: eglinfo, ffmpeg, magick, lutgen.\nWersja: 3.5.2.\nPełna instrukcja: skill „glslviewer” — /danaco-nexus/danaco-programs/katalog/skille/glslviewer/SKILL.md."
+      "krotki_opis": "Renderuje shadery GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe, bez GPU): tła generatywne marki w 4K, gradienty bez pasm z ditheringiem i mieszaniem w OKLab, faktury z szumu fbm, efekty na obrazie przez tekstury i bezszwowe pętle do wideo. Skrypty paczki wykrywają błąd kompilacji, który nie zmienia kodu wyjścia, i sprawdzają domknięcie pętli. Pierwszy wybór dla grafiki proceduralnej; zdjęcia i wektory to magick i inkscape, sceny 3D blender-produkt.",
+      "opis_szczegolowy": "Do czego: Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, efekty na obrazie, pętle do wideo.\nKiedy używać: tło generatywne marki w 4K; gradient bez pasm albo animowany gradient do wideo; faktura proceduralna z szumu fbm; efekt na istniejącym obrazie przez teksturę.\nKiedy nie używać: Zdjęcia, retusz i wektory — magick, gimp, inkscape; scena 3D z materiałami — blender-produkt, f3d; animacja z tekstem i danymi — hyperframes; prosty gradient liniowy — CSS; samo --version lub --help nie kończy programu.\nWejście i wyjście: wejście: shader .frag (opcjonalnie .vert, model .obj, tekstury PNG) i flagi -D; wyjście: PNG albo sekwencja klatek 00000.png, … w bieżącym katalogu.\nWywołanie (przykład): env -u DISPLAY glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo.png\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/glslviewer/scripts/renderuj-shader.sh /danaco-nexus/danaco-programs/katalog/skille/glslviewer/assets/fbm.frag tlo.png 640 360` — wynik weryfikacji 2026-10-10: działa; fbm 640×360 w 0,6 s (285 kolorów), gradient z ditheringiem na 3840 px, pętla 121 klatek domknięta (różnica 0) i zakodowana do MP4 4 s, negatyw z -vFlip; 5 przepisów skilla przechodzi.\nPułapki:\n- Bez -E screenshot lub -E sequence program nie kończy pracy — zawsze akcja -E albo timeout; --version i --help też wiszą.\n- Błąd kompilacji shadera i brak pliku .frag dają kod 0 (jednolity obraz albo domyślny shader) — sprawdzaj wyjście na error i istnienie pliku; scripts/renderuj-shader.sh robi to za Ciebie.\n- -D przyjmuje tylko flagi (-DDITHER); wartości liczbowe zmieniaj w pliku. Tekstury wymagają -vFlip przed plikiem, inaczej obraz jest odwrócony.\n- Render idzie na CPU: 4K i długie sekwencje ograniczaj LP_NUM_THREADS=8 i nice; sequence zapisuje do bieżącego katalogu, a liczba klatek nie zawsze równa się okres·fps+1.\n- Ciemne gradienty zawsze z ditheringiem (pasmo 126 px bez, 19 px z); pętla musi używać fazy okresowej, nie liniowego u_time.\nPowiązane programy: eglinfo, ffmpeg, magick, lutgen.\nPełna instrukcja: skill glslviewer — /danaco-nexus/danaco-programs/katalog/skille/glslviewer/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "glyphhanger",
@@ -774,18 +796,20 @@
       "do_czego": "Inkscape 1.4.3: edytor wektorowy SVG; bez okna eksportuje SVG do PNG, PDF, EPS i czystego SVG (DPI, szerokość, obszar rysunku, tekst na krzywe), importuje PDF, wykonuje akcje --actions. Zawsze podawać --export-filename albo --export-type.",
       "kiedy_uzywac": [
         "eksport logo SVG do PNG w wysokiej rozdzielczości",
-        "SVG do PDF albo EPS dla drukarni",
-        "tekst na krzywe w pliku SVG",
-        "strona PDF do edytowalnego SVG"
+        "komplet logo i faviconów z jednego SVG",
+        "SVG do PDF CMYK albo EPS dla drukarni",
+        "tekst na krzywe w pliku SVG"
       ],
       "wywolanie": "inkscape logo.svg --export-type=pdf --export-text-to-path --export-filename=logo-druk.pdf",
       "proba": "inkscape --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "inkscape",
-      "kiedy_NIE_uzywac": "Wieloetapowa edycja SVG przez agenta - inkscape-mcp; sam szybki render SVG do PNG - resvg.",
-      "krotki_opis": "Eksportuje SVG do PNG, PDF i EPS bez okna (DPI, tekst na krzywe), importuje PDF i wykonuje akcje.",
-      "opis_szczegolowy": "Do czego: Inkscape 1.4.3: edytor wektorowy SVG; bez okna eksportuje SVG do PNG, PDF, EPS i czystego SVG (DPI, szerokość, obszar rysunku, tekst na krzywe), importuje PDF, wykonuje akcje --actions. Zawsze podawać --export-filename albo --export-type.\nKiedy używać: eksport logo SVG do PNG w wysokiej rozdzielczości; SVG do PDF albo EPS dla drukarni; tekst na krzywe w pliku SVG; strona PDF do edytowalnego SVG.\nKiedy nie używać: Wieloetapowa edycja SVG przez agenta - inkscape-mcp; sam szybki render SVG do PNG - resvg.\nWywołanie (przykład): inkscape logo.svg --export-type=pdf --export-text-to-path --export-filename=logo-druk.pdf\nTest działania: `inkscape --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: inkscape logo.svg --export-type=pdf --export-text-to-path → PDF 1.5; --export-dpi=300 → PNG 625×250; -o logo.eps → EPS; bez opcji eksportu proces zawisł i trzeba go było zabić.\nPułapki:\n- Bez `--export-filename`, `--export-type` albo `-o` otwiera okno na DISPLAY=:99 i wisi bez końca — w skryptach dawaj też `timeout`.\n- Tekst w PDF/EPS dla drukarni zamieniaj na krzywe `--export-text-to-path`; bez tego drukarnia może nie mieć kroju.\n- PNG domyślnie ma 96 DPI — do druku podaj `--export-dpi=300` albo `--export-width`.\nPowiązane programy: inkscape-mcp, resvg, svgo, potrace, collink.\nPełna instrukcja: skill „inkscape” — /danaco-nexus/danaco-programs/katalog/skille/inkscape/SKILL.md."
+      "kiedy_NIE_uzywac": "Wieloetapowa edycja SVG przez agenta — inkscape-mcp; sam szybki render SVG do PNG — resvg; optymalizacja SVG na stronę — svgo; retusz rastrów — magick, gimp.",
+      "krotki_opis": "Eksportuje SVG bez okna do PNG, PDF i EPS (DPI, szerokość, tekst na krzywe), importuje PDF i wykonuje łańcuchy akcji. Paczka daje gotowe skrypty grafika wektorowego: komplet plików logo z faviconami, warianty barwne z kontrolą kontrastu, wektoryzację logo klienta, PDF do druku w CMYK ze spadem i pomiarem TAC, audyt SVG i eksport po id. Pierwszy wybór przy logo, sygnecie i grafice do druku; sam szybki render SVG do PNG robi resvg, optymalizację na WWW svgo.",
+      "opis_szczegolowy": "Do czego: Inkscape 1.4.3: edytor wektorowy SVG; bez okna eksportuje SVG do PNG, PDF, EPS i czystego SVG (DPI, szerokość, obszar rysunku, tekst na krzywe), importuje PDF, wykonuje akcje --actions. Zawsze podawać --export-filename albo --export-type.\nKiedy używać: eksport logo SVG do PNG w wysokiej rozdzielczości; komplet logo i faviconów z jednego SVG; SVG do PDF CMYK albo EPS dla drukarni; tekst na krzywe w pliku SVG.\nKiedy nie używać: Wieloetapowa edycja SVG przez agenta — inkscape-mcp; sam szybki render SVG do PNG — resvg; optymalizacja SVG na stronę — svgo; retusz rastrów — magick, gimp.\nWejście i wyjście: wejście: SVG (także PDF do importu) lub PNG do wektoryzacji; wyjście: PNG, PDF, EPS, czysty SVG, favicon.ico, plansza podglądu i raport kontroli.\nWywołanie (przykład): inkscape logo.svg --export-type=pdf --export-text-to-path --export-filename=logo-druk.pdf\nTest działania: `bash /danaco-nexus/danaco-programs/katalog/skille/inkscape/scripts/zestaw-logo.sh /danaco-nexus/danaco-programs/katalog/skille/inkscape/assets/logo-wzor.svg wy sygnet 240` — wynik weryfikacji 2026-10-10: działa; 12 kontroli kompletu logo przeszło w 3 s (SVG na WWW 6 kB, PNG 1x/2x/3x, favicon.ico 16/32/48, RMSE 0,15%); druk wizytówki CMYK, TAC 272%, spad zadrukowany; 6 przepisów skilla przechodzi.\nPułapki:\n- Bez --export-filename, --export-type albo -o otwiera okno na DISPLAY=:99 i wisi bez końca — w skryptach dawaj też timeout.\n- Tekst w PDF i EPS dla drukarni zamieniaj na krzywe (--export-text-to-path), ale tylko gdy fc-match zwraca ten sam krój, inaczej utrwalisz krój zastępczy.\n- PNG ma domyślnie 96 DPI — do druku podaj --export-dpi=300 albo --export-width; --export-margin jest ignorowane w 1.4.3.\n- Zły id eksportu daje kod 0 i brak pliku (Inkscape milczy) — każdy eksport kończ sprawdzeniem pliku; akcja object-trace crashuje, wektoryzuj skryptami paczki.\n- Druk: kolor przez profile ICC i Ghostscript, nie samą matematyką CMYK; gradienty zamieniają się na obraz CMYK; TAC do 300% dla papieru powlekanego.\nPowiązane programy: inkscape-mcp, resvg, svgo, potrace, magick, collink.\nPełna instrukcja: skill inkscape — /danaco-nexus/danaco-programs/katalog/skille/inkscape/SKILL.md",
+      "wersja": "1.4.3",
+      "standard": 2
     },
     {
       "polecenie": "inkscape-mcp",
@@ -843,39 +867,45 @@
       "do_czego": "Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a -s \"-noreset …\"; nie generuje nowej treści.",
       "kiedy_uzywac": [
         "plik .kra od ilustratora do PNG albo JPEG",
-        "animacja z Krity do sekwencji klatek",
+        "PSD z warstwami do .kra dla ilustratora",
+        "sprawdzenie warstw i profilu pliku .kra od grafika",
         "warstwowy plik Krity do TIFF dla druku"
       ],
       "wywolanie": "xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\" krita ilustracja.kra --export --export-filename ilustracja.png",
       "proba": "timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "krita",
-      "kiedy_NIE_uzywac": "Malowanie przez agenta - krita-mcp z krita-mcp-krita; zwykłe konwersje formatów - magick albo vips.",
-      "krotki_opis": "Konwertuje i eksportuje pliki Krity (.kra, PSD, TIFF, sekwencje animacji) do PNG lub TIFF bez okna.",
-      "opis_szczegolowy": "Do czego: Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a -s \"-noreset …\"; nie generuje nowej treści.\nKiedy używać: plik .kra od ilustratora do PNG albo JPEG; animacja z Krity do sekwencji klatek; warstwowy plik Krity do TIFF dla druku.\nKiedy nie używać: Malowanie przez agenta - krita-mcp z krita-mcp-krita; zwykłe konwersje formatów - magick albo vips.\nWywołanie (przykład): xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\" krita ilustracja.kra --export --export-filename ilustracja.png\nTest działania: `timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: xvfb-run … krita we.png --export --export-filename krita-wy.tif oraz .kra → TIFF i KRA w 1,5–2,1 s; po naprawie bez błędu fontconfig, także jako agent.\nPułapki:\n- Zawsze `xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\"` — bez -noreset Krita kilka razy łączy się z ekranem i pada (xcb).\n- Paczka nie znajdowała konfiguracji fontconfig („Cannot load default config file”); od 01.10.2026 nakładka ustawia FONTCONFIG_FILE=/etc/fonts/fonts.conf.\n- Eksport źródła 16-bitowego daje 16-bitowy PNG — na stronę zmniejsz głębię (`magick -depth 8`).\nPowiązane programy: krita-mcp-krita, magick, vips, gimp.\nPełna instrukcja: skill „krita” — /danaco-nexus/danaco-programs/katalog/skille/krita/SKILL.md."
+      "kiedy_NIE_uzywac": "Malowanie przez agenta — krita-mcp z krita-mcp-krita; zwykłe konwersje formatów — magick albo vips; warstwy PSD programowo — python-druk; kompozycje skryptem — gimp.",
+      "krotki_opis": "Eksportuje i konwertuje pliki Krity bez okna: warstwowe .kra od ilustratora do PNG, JPEG, TIFF, WebP, PSD i OpenRaster, PSD z warstwami do .kra, sekwencje animacji z plików animowanych. Paczka sprawdza wynik i ponawia eksport, czyta drzewo warstw, tryby i profil barw bez uruchamiania Krity, wyciąga podgląd z archiwum i naprawia pliki po PSD z ImageMagick. Eksport trwa około 1,4 s na plik. Nie maluje: malowanie to krita-mcp, zwykłe konwersje robią magick i vips.",
+      "opis_szczegolowy": "Do czego: Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a -s \"-noreset …\"; nie generuje nowej treści.\nKiedy używać: plik .kra od ilustratora do PNG albo JPEG; PSD z warstwami do .kra dla ilustratora; sprawdzenie warstw i profilu pliku .kra od grafika; warstwowy plik Krity do TIFF dla druku.\nKiedy nie używać: Malowanie przez agenta — krita-mcp z krita-mcp-krita; zwykłe konwersje formatów — magick albo vips; warstwy PSD programowo — python-druk; kompozycje skryptem — gimp.\nWejście i wyjście: wejście: .kra, PSD, PNG, JPEG, TIFF, WebP, ORA; wyjście: PNG, JPEG, TIFF, WebP, PSD, .kra, .ora (format z rozszerzenia), głębia jak w dokumencie.\nWywołanie (przykład): xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\" krita ilustracja.kra --export --export-filename ilustracja.png\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/krita/scripts/eksport-krita.sh we.png projekt.kra` — wynik weryfikacji 2026-10-10: działa; eksport PNG do JPEG, TIFF, WebP, PSD, ORA i .kra w około 1,4 s na plik, PSD z warstwami do .kra z głębią 16 bitów, naprawa nazw warstw z NUL; 4 przepisy skilla przechodzą.\nPułapki:\n- Zawsze xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\" — bez serwera X Krita nie startuje (brak wtyczki offscreen), bez -noreset pada (xcb).\n- Kod wyjścia nie jest wiarygodny: 0 bez pliku, 134 przy obciążeniu serwera — sprawdzaj plik po eksporcie i ponawiaj (scripts/eksport-krita.sh), pliki przetwarzaj po kolei.\n- PSD zapisane przez ImageMagick mają w nazwach warstw bajty NUL i Krita nie odczyta potem własnego .kra (Błąd analizy składni) — napraw-kra.py.\n- --new-image kończy się segfaultem (kod 139), --file-layer nie dodaje warstwy, --export-sequence działa tylko na animowanym .kra.\n- Eksport źródła 16-bitowego daje 16-bitowy plik — na stronę zmniejsz głębię (magick -depth 8); sam podgląd bez Xvfb to unzip -p plik.kra mergedimage.png.\nPowiązane programy: krita-mcp-krita, magick, vips, gimp, python-druk.\nPełna instrukcja: skill krita — /danaco-nexus/danaco-programs/katalog/skille/krita/SKILL.md",
+      "wersja": "6.0.4",
+      "standard": 2
     },
     {
       "polecenie": "krita-mcp",
       "id": "danaco-id-0576",
       "sciezka": "/danaco-nexus/danaco-programs/bin/krita-mcp",
       "dzial": "grafika",
-      "do_czego": "Serwer MCP (stdio, FastMCP) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).",
+      "do_czego": "Serwer MCP (stdio, FastMCP 4.0.10) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).",
       "kiedy_uzywac": [
         "szkic lub prosta ilustracja malowana przez agenta",
-        "operacje na płótnie Krity z zapisem PNG"
+        "operacje na płótnie Krity z zapisem PNG",
+        "diagnoza połączenia z mostem Krity"
       ],
       "wywolanie": "krita-mcp-krita & sleep 40   # potem klient MCP: command /danaco-nexus/danaco-programs/bin/krita-mcp, env KRITA_URL=http://localhost:5678",
       "proba": "test -f /danaco-nexus/danaco-programs/grafika/krita-mcp/program/server.py >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "serwery-mcp-tworcze",
-      "kiedy_NIE_uzywac": "Wsadowa obróbka obrazów - magick, gmic; grafika wektorowa - inkscape-mcp.",
+      "zweryfikowano": "2026-10-10",
+      "skill": "krita-mcp",
+      "kiedy_NIE_uzywac": "Wsadowa obróbka obrazów — magick, gmic, gimp; grafika wektorowa — inkscape-mcp; eksport lub konwersja plików Krity — krita z --export.",
       "zaleznosci": [
         "krita"
       ],
-      "krotki_opis": "Udostępnia przez MCP 15 narzędzi malowania w Kricie: płótno, kolor, pędzel, kształty, zapis PNG.",
-      "opis_szczegolowy": "Do czego: Serwer MCP (stdio, FastMCP) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).\nKiedy używać: szkic lub prosta ilustracja malowana przez agenta; operacje na płótnie Krity z zapisem PNG.\nKiedy nie używać: Wsadowa obróbka obrazów - magick, gmic; grafika wektorowa - inkscape-mcp.\nWywołanie (przykład): krita-mcp-krita & sleep 40   # potem klient MCP: command /danaco-nexus/danaco-programs/bin/krita-mcp, env KRITA_URL=http://localhost:5678\nTest działania: `test -f /danaco-nexus/danaco-programs/grafika/krita-mcp/program/server.py >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: tools/list → krita-mcp 4.0.10, 15 narzędzi; krita_new_canvas, krita_set_color i krita_save → „Cannot connect to Krita”, bo most się nie uruchomił.\nPułapki:\n- Bez działającej Krity z wtyczką każde narzędzie zwraca „Cannot connect to Krita” z isError=false — sprawdzaj treść odpowiedzi, nie flagę.\n- W teście 01.10.2026 most krita-mcp-krita nie otworzył portu 5678 w 90 s — przed pracą sprawdź `curl -s http://127.0.0.1:5678/health`.\n- Wtyczka domyślnie zapisuje do ~/krita-mcp-output (dom zamknięty do zapisu) — w krita_save zawsze podawaj pełną ścieżkę w katalogu projektu.\nPowiązane programy: krita-mcp-krita, krita, inkscape-mcp, excalidraw-mcp.\nZależności: krita.\nPełna instrukcja: skill „serwery-mcp-tworcze” — /danaco-nexus/danaco-programs/katalog/skille/serwery-mcp-tworcze/SKILL.md."
+      "krotki_opis": "Serwer MCP (stdio, FastMCP) do Krity z 15 narzędziami malowania: płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, koło wypełnione kolorem, cofnij i ponów, otwarcie pliku, zapis PNG. Wymaga mostu Krity z krita-mcp-krita. Paczka daje klienta MCP, który traktuje błąd połączenia jako porażkę mimo isError=false, scenariusze malowania z JSON i opis narzędzi. Obróbkę wsadową robią magick i gimp, wektory inkscape-mcp, eksport plików Krity krita.",
+      "opis_szczegolowy": "Do czego: Serwer MCP (stdio, FastMCP 4.0.10) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).\nKiedy używać: szkic lub prosta ilustracja malowana przez agenta; operacje na płótnie Krity z zapisem PNG; diagnoza połączenia z mostem Krity.\nKiedy nie używać: Wsadowa obróbka obrazów — magick, gmic, gimp; grafika wektorowa — inkscape-mcp; eksport lub konwersja plików Krity — krita z --export.\nWejście i wyjście: wejście: wywołania narzędzi MCP (JSON-RPC po stdio) albo scenariusz JSON z listą kroków; wyjście: teksty odpowiedzi narzędzi i plik PNG (krita_save, krita_get_canvas).\nWywołanie (przykład): krita-mcp-krita & sleep 40   # potem klient MCP: command /danaco-nexus/danaco-programs/bin/krita-mcp, env KRITA_URL=http://localhost:5678\nTest działania: `python3 /danaco-nexus/danaco-programs/katalog/skille/krita-mcp/scripts/klient-mcp.py /danaco-nexus/danaco-programs/bin/krita-mcp lista` — wynik weryfikacji 2026-10-10: działa; tools/list zwraca 15 narzędzi także bez Krity, bez mostu każde narzędzie zgłasza Cannot connect to Krita (isError=false), z mostem scenariusz płótno 400×300, elipsa, prostokąt i pociągnięcie zapisał PNG z kolorem #d02020 w środku elipsy; 4 przepisy skilla przechodzą.\nPułapki:\n- Bez działającej Krity z wtyczką każde narzędzie zwraca „Cannot connect to Krita” z isError=false — sprawdzaj treść odpowiedzi (scripts/klient-mcp.py traktuje to jako porażkę, kod 1); najpierw krita_health.\n- krita-mcp --help nie wypisuje pomocy, tylko startuje serwer stdio — sonduj z timeout i </dev/null; krita_get_color_at kończy się błędem tej wersji (odczytaj piksel z zapisanego PNG).\n- krita_draw_shape liczy x, y od lewego górnego rogu kształtu; krita_fill maluje koło, nie wypełnia obszaru; domyślne tło płótna to ciemny granat #1a1a2e.\n- krita_save przyjmuje pełną ścieżkę, krita_get_canvas zapisuje do KRITA_MCP_OUTPUT (dawniej ~/krita-mcp-output, ~ zamknięty do zapisu); nazwa z ukośnikami wychodzi poza katalog wyników, więc podawaj zwykłą nazwę.\nPowiązane programy: krita-mcp-krita, krita, inkscape-mcp, excalidraw-mcp.\nPełna instrukcja: skill krita-mcp — /danaco-nexus/danaco-programs/katalog/skille/krita-mcp/SKILL.md",
+      "wersja": "FastMCP 4.0.10",
+      "standard": 2
     },
     {
       "polecenie": "krita-mcp-krita",
@@ -888,13 +918,16 @@
         "agent ma malować szkic w prawdziwej Kricie",
         "Krita bez ekranu z mostem HTTP na porcie 5678"
       ],
-      "wywolanie": "krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678",
-      "proba": "test -x /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6' && grep -q -- -noreset /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh",
+      "wywolanie": "/danaco-nexus/danaco-programs/katalog/skille/krita-mcp-krita/scripts/most-krita.sh start wyniki",
+      "proba": "test -x /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-plugin/kritamcp && grep -q -- -noreset /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "serwery-mcp-tworcze",
-      "krotki_opis": "Uruchamia Kritę bez ekranu z wtyczką-mostem HTTP na porcie 5678 dla serwera krita-mcp.",
-      "opis_szczegolowy": "Do czego: Uruchamia Kritę 6.0.4 bez ekranu (xvfb-run) z wtyczką Krita MCP Bridge (HTTP 127.0.0.1:5678) dla serwera krita-mcp; przy pierwszym starcie kopiuje wtyczkę do ~/.local/share/krita/pykrita i włącza ją w ~/.config/kritarc. Działa do zatrzymania.\nKiedy używać: uruchom Kritę przed pracą przez krita-mcp; agent ma malować szkic w prawdziwej Kricie; Krita bez ekranu z mostem HTTP na porcie 5678.\nKiedy nie używać: Sama konwersja lub eksport pliku Krity — krita z `--export`; wsadowa obróbka obrazów — magick albo gimp.\nWywołanie (przykład): krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678\nTest działania: `test -x /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6' && grep -q -- -noreset /danaco-nexus/danaco-programs/grafika/krita-mcp/program/krita-mcp-krita.sh` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: 01.10.2026 po naprawie: `setsid krita-mcp-krita &` → port 127.0.0.1:5678 po 4 s; POST new_canvas 400×300, set_color #d02020, draw_shape ellipse, get_canvas → PNG z czerwoną elipsą w $XDG_DATA_HOME/krita-mcp-output (admin; agent: new_canvas OK).\nPułapki:\n- Port 5678 jest wpisany na stałe we wtyczce — gdy zajmie go inny proces, most nie wstanie, a curl dostanie cudzą odpowiedź; przed startem `ss -ltn | grep :5678`.\n- Zatrzymanie samego procesu krita zostawia Xvfb; uruchamiaj przez `setsid` i kończ całą grupę procesów (`kill -- -PGID`).\n- Wyniki (get_canvas) trafiają do KRITA_MCP_OUTPUT albo $XDG_DATA_HOME/krita-mcp-output (dawniej ~/krita-mcp-output — katalog domowy jest zamknięty do zapisu i most w ogóle nie startował).\n- Na koncie danaco-nexus HOME to katalog danych aplikacji — nakładka zapisuje tam wtyczkę i kritarc; nie uruchamiaj jej z tego konta bez ustawienia XDG_DATA_HOME/XDG_CONFIG_HOME.\nPowiązane programy: krita-mcp, krita.\nPełna instrukcja: skill „serwery-mcp-tworcze” — /danaco-nexus/danaco-programs/katalog/skille/serwery-mcp-tworcze/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "krita-mcp-krita",
+      "krotki_opis": "Uruchamia Kritę 6.0.4 bez ekranu (xvfb-run) z wtyczką Krita MCP Bridge, czyli mostem HTTP na 127.0.0.1:5678 dla serwera krita-mcp, i działa do zatrzymania. Skrypt paczki czeka na odpowiedź mostu zamiast stałego sleep, odmawia startu przy zajętym porcie, ustawia katalog wyników i zatrzymuje całą grupę procesów razem z Xvfb; drugi skrypt wysyła polecenia prosto po HTTP. Eksport i konwersję plików Krity robi krita z --export, obróbkę wsadową magick i gimp.",
+      "opis_szczegolowy": "Do czego: Uruchamia Kritę 6.0.4 bez ekranu (xvfb-run) z wtyczką Krita MCP Bridge (HTTP 127.0.0.1:5678) dla serwera krita-mcp; przy pierwszym starcie kopiuje wtyczkę do ~/.local/share/krita/pykrita i włącza ją w ~/.config/kritarc. Działa do zatrzymania.\nKiedy używać: uruchom Kritę przed pracą przez krita-mcp; agent ma malować szkic w prawdziwej Kricie; Krita bez ekranu z mostem HTTP na porcie 5678.\nKiedy nie używać: Sama konwersja lub eksport pliku Krity — krita z --export; wsadowa obróbka obrazów — magick albo gimp; grafika wektorowa — inkscape-mcp.\nWejście i wyjście: wejście: katalog wyników (KRITA_MCP_OUTPUT) i polecenia JSON {action, params} na porcie 5678; wyjście: odpowiedzi JSON mostu i pliki PNG z get_canvas lub save.\nWywołanie (przykład): /danaco-nexus/danaco-programs/katalog/skille/krita-mcp-krita/scripts/most-krita.sh start wyniki\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/krita-mcp-krita/scripts/most-krita.sh start wyniki` — wynik weryfikacji 2026-10-10: działa; most na 127.0.0.1:5678 po 4–8 s, list_brushes zwraca Basic-1 i Basic-2 Opacity, elipsa #d02020 w pikselu środkowym PNG, stop zwalnia port razem z Xvfb; 3 przepisy skilla przechodzą.\nPułapki:\n- Port 5678 jest wpisany na stałe we wtyczce — gdy zajmie go inny proces, most nie wstanie, a klient dostanie cudzą odpowiedź; most-krita.sh start odmawia przy zajętym porcie.\n- Zatrzymanie samego procesu krita zostawia Xvfb — uruchamiaj przez setsid i kończ całą grupę procesów (most-krita.sh stop, kill -- -PGID); nie pkill -f.\n- Wyniki idą do KRITA_MCP_OUTPUT albo $XDG_DATA_HOME/krita-mcp-output (dawniej ~/krita-mcp-output; ~ jest zamknięty do zapisu i most w ogóle nie startował).\n- Na koncie danaco-nexus HOME to katalog danych aplikacji — nakładka zapisuje tam wtyczkę i kritarc; ustaw XDG_DATA_HOME i XDG_CONFIG_HOME przed startem. Czekaj na odpowiedź HTTP (4–8 s), nie stałe sleep 40.\nPowiązane programy: krita-mcp, krita, inkscape-mcp, magick.\nPełna instrukcja: skill krita-mcp-krita — /danaco-nexus/danaco-programs/katalog/skille/krita-mcp-krita/SKILL.md",
+      "kiedy_NIE_uzywac": "Sama konwersja lub eksport pliku Krity — krita z --export; wsadowa obróbka obrazów — magick albo gimp; grafika wektorowa — inkscape-mcp.",
+      "wersja": "Krita 6.0.4",
+      "standard": 2
     },
     {
       "polecenie": "kroje-szukaj",
@@ -929,20 +962,22 @@
       "id": "danaco-id-0579",
       "sciezka": "/danaco-nexus/danaco-programs/bin/linkicc",
       "dzial": "grafika",
-      "do_czego": "linkicc (LittleCMS 2.16, przenośny) – buduje profil ICC typu device link z łańcucha profili (np. sRGB → ISO Coated v2), z intencją renderowania -t, kompensacją czerni -b i limitem tuszu -k. Opcje sklejane z wartością: -o<plik>.",
+      "do_czego": "linkicc (LittleCMS 2.16, przenośny) buduje profil ICC typu device link z łańcucha profili (np. sRGB do ISO Coated v2), z intencją renderowania -t, kompensacją czerni -b i limitem tuszu -k. Opcje sklejane z wartością: -o<plik>.",
       "kiedy_uzywac": [
-        "stała konwersja kolorów dla drukarni (device link sRGB → CMYK)",
+        "stała konwersja kolorów dla drukarni (device link sRGB do CMYK)",
         "profil device link z dwóch lub więcej profili ICC",
         "limit sumy tuszu w linku CMYK (-k)"
       ],
       "wywolanie": "linkicc -t1 -b -osrgb-do-fogra.icc /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC",
       "proba": "linkicc -o\"${TMPDIR:-/tmp}/l.icc\" /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC && test -s \"${TMPDIR:-/tmp}/l.icc\"",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "transicc",
-      "krotki_opis": "Buduje profil ICC typu device link (np. sRGB → CMYK drukarni) z łańcucha profili; LittleCMS 2.16, wersja przenośna.",
-      "opis_szczegolowy": "Do czego: linkicc (LittleCMS 2.16, przenośny) – buduje profil ICC typu device link z łańcucha profili (np. sRGB → ISO Coated v2), z intencją renderowania -t, kompensacją czerni -b i limitem tuszu -k. Opcje sklejane z wartością: -o<plik>.\nKiedy używać: stała konwersja kolorów dla drukarni (device link sRGB → CMYK); profil device link z dwóch lub więcej profili ICC; limit sumy tuszu w linku CMYK (-k).\nKiedy nie używać: Konwersja pojedynczych kolorów lub plików bez zapisu linku — transicc, jpgicc, tificc; zaawansowane linki z mapowaniem gamutu — collink (ArgyllCMS).\nWywołanie (przykład): linkicc -t1 -b -osrgb-do-fogra.icc /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC\nTest działania: `linkicc -o\"${TMPDIR:-/tmp}/l.icc\" /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC && test -s \"${TMPDIR:-/tmp}/l.icc\"` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `linkicc -o\"$TMPDIR/l.icc\" sRGB.icc ISOcoated_v2_300_bas.ICC` zapisał link RGB/CMYK 288 KB; `transicc -l\"$TMPDIR/l.icc\"` przeliczył 128 64 32 na C=31,1 M=71,9 Y=87,1 K=38,7 (admin, agent, danaco-nexus).\nPułapki:\n- Opcje sklejane z wartością: `-o<plik>`, `-t<n>`; `-o plik` (ze spacją) bierze „plik” za profil wejściowy i kończy się „Wrong input color space”.\n- Systemowy /usr/bin/linkicc (LittleCMS 2.17) nie tworzy żadnej transformacji — używaj nakładki /danaco-nexus/danaco-programs/bin/linkicc (2.16).\n- Profile muszą tworzyć ciąg zgodnych przestrzeni (RGB→…→CMYK); Lab/XYZ są wymienne.\nPowiązane programy: transicc, collink, jpgicc, tificc, magick.\nWersja: 2.16 (LittleCMS, przenośny, statyczny).\nPełna instrukcja: skill „transicc” — /danaco-nexus/danaco-programs/katalog/skille/transicc/SKILL.md.",
-      "wersja": "2.16 (LittleCMS, przenośny, statyczny)"
+      "zweryfikowano": "2026-10-10",
+      "skill": "linkicc",
+      "krotki_opis": "Buduje profil ICC typu device link z łańcucha profili, na przykład sRGB do ISO Coated v2 drukarni: stała konwersja kolorów w jednym pliku, z intencją (-t), kompensacją czarnego punktu (-b), limitem sumy tuszu (-k300 obcina czerń z 323% do 300%) i wyborem precyzji (40 KB do 942 KB). Skrypt paczki sprawdza link względem konwersji wprost. Wersja przenośna LittleCMS 2.16. Pojedyncze kolory liczy transicc, pliki jpgicc i tificc, linki z mapowaniem gamutu collink.",
+      "opis_szczegolowy": "Do czego: linkicc (LittleCMS 2.16, przenośny) buduje profil ICC typu device link z łańcucha profili (np. sRGB do ISO Coated v2), z intencją renderowania -t, kompensacją czerni -b i limitem tuszu -k. Opcje sklejane z wartością: -o<plik>.\nKiedy używać: stała konwersja kolorów dla drukarni (device link sRGB do CMYK); profil device link z dwóch lub więcej profili ICC; limit sumy tuszu w linku CMYK (-k).\nKiedy nie używać: Konwersja pojedynczych kolorów lub plików bez zapisu linku — transicc, jpgicc, tificc; PDF — gs; zaawansowane linki z mapowaniem gamutu — collink (ArgyllCMS).\nWejście i wyjście: wejście: dwa lub więcej profili ICC w kolejności łańcucha (wejściowy pierwszy); wyjście: plik device link .icc (domyślnie devicelink.icc) używany przez transicc -l.\nWywołanie (przykład): linkicc -t1 -b -osrgb-do-fogra.icc /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/linkicc/scripts/zbuduj-link.sh link.icc /usr/share/color/icc/sRGB.icc /usr/share/color/icc/ISOcoated_v2_300_bas.ICC` — wynik weryfikacji 2026-10-10: działa; link 288 KB, 128 64 32 przez link daje C=31,76 M=72,45 Y=85,87 K=39,95, największa różnica względem transicc wprost 0,09 pp; -k300 daje sumę farb 300%; 4 przepisy skilla przechodzą.\nPułapki:\n- Opcje sklejone z wartością bez spacji (-o<plik>, -t1, -k300); profile jako argumenty pozycyjne w kolejności łańcucha, wejściowy pierwszy.\n- Program kończy się kodem 0 także przy braku profilu lub niezgodnym ciągu przestrzeni — sprawdzaj istnienie i rozmiar pliku wynikowego (test -s).\n- Systemowy /usr/bin/linkicc (2.17) nie tworzy żadnej transformacji — używaj nakładki z bin/ (2.16).\n- Profile muszą tworzyć ciąg zgodnych przestrzeni (RGB do CMYK; Lab i XYZ wymienne); -k działa tylko dla CMYK.\n- Precyzja -c1 wystarcza do kolorów marki; -c2 daje plik 942 KB, -8 link 8-bitowy 145 KB.\nPowiązane programy: transicc, collink, jpgicc, tificc, magick.\nPełna instrukcja: skill linkicc — /danaco-nexus/danaco-programs/katalog/skille/linkicc/SKILL.md",
+      "wersja": "2.16 (LittleCMS, przenośny, statyczny)",
+      "kiedy_NIE_uzywac": "Konwersja pojedynczych kolorów lub plików bez zapisu linku — transicc, jpgicc, tificc; PDF — gs; zaawansowane linki z mapowaniem gamutu — collink (ArgyllCMS).",
+      "standard": 2
     },
     {
       "polecenie": "logo-marki",
@@ -1279,19 +1314,22 @@
       "id": "danaco-id-0595",
       "sciezka": "/danaco-nexus/danaco-programs/bin/psicc",
       "dzial": "grafika",
-      "do_czego": "psicc (LittleCMS 2.17) — generuje z profilu ICC zasoby PostScript (CSA i CRD) dla przepływów druku PostScript.",
+      "do_czego": "psicc (LittleCMS 2.17) generuje z profilu ICC zasoby PostScript: CSA (profil wejściowy, -i) i CRD (profil wyjściowy, -o) dla przepływów druku PostScript.",
       "kiedy_uzywac": [
         "zasoby koloru dla druku PostScript",
-        "CSA lub CRD z profilu ICC"
+        "CSA lub CRD z profilu ICC",
+        "kontrola zasobu PostScript interpretatorem gs"
       ],
       "wywolanie": "psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps",
       "proba": "psicc 2>&1 | grep -q 'Little CMS'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "transicc",
+      "zweryfikowano": "2026-10-10",
+      "skill": "psicc",
       "wersja": "LittleCMS 2.17",
-      "krotki_opis": "Generuje z profilu ICC zasoby PostScript CSA i CRD dla przepływów druku PostScript.",
-      "opis_szczegolowy": "Do czego: psicc (LittleCMS 2.17) — generuje z profilu ICC zasoby PostScript (CSA i CRD) dla przepływów druku PostScript.\nKiedy używać: zasoby koloru dla druku PostScript; CSA lub CRD z profilu ICC.\nKiedy nie używać: Przeliczenie obrazu TIFF do CMYK drukarni – tificc; pojedyncze kolory – transicc; zwykły PDF do druku – gs albo scribus z PDF/X.\nWywołanie (przykład): psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps\nTest działania: `psicc 2>&1 | grep -q 'Little CMS'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps` dało csa.ps 510 KB z /CIEBasedDEFG.\nPułapki:\n- Bez `-o` tworzy tylko CSA (profil wejściowy); CRD dla drukarki wymaga podania profilu wyjściowego `-o`.\n- Opcje łączy się z wartością bez spacji (`-i/usr/share/color/icc/ISOcoated_v2_bas.ICC`); profile ECI są w /usr/share/color/icc.\nPowiązane programy: tificc, transicc, jpgicc, gs, scribus.\nWersja: LittleCMS 2.17.\nPełna instrukcja: skill „transicc” — /danaco-nexus/danaco-programs/katalog/skille/transicc/SKILL.md."
+      "krotki_opis": "Generuje z profili ICC zasoby koloru PostScript: CSA (opis przestrzeni wejściowej, /CIEBasedDEFG dla CMYK i /CIEBasedABC dla RGB) oraz CRD (słownik renderowania na drukarce) z intencją, kompensacją czarnego punktu i precyzją. Dla przepływów druku PostScript, RIP-ów i gs. Skrypt paczki sprawdza wygenerowany zasób interpretatorem gs. Niszowe: obrazy do CMYK przelicza tificc, pojedyncze kolory transicc, zwykły PDF dla drukarni robi gs albo scribus z PDF/X.",
+      "opis_szczegolowy": "Do czego: psicc (LittleCMS 2.17) generuje z profilu ICC zasoby PostScript: CSA (profil wejściowy, -i) i CRD (profil wyjściowy, -o) dla przepływów druku PostScript.\nKiedy używać: zasoby koloru dla druku PostScript; CSA lub CRD z profilu ICC; kontrola zasobu PostScript interpretatorem gs.\nKiedy nie używać: Przeliczenie obrazu TIFF do CMYK drukarni — tificc; JPEG — jpgicc; pojedyncze kolory — transicc; zwykły PDF do druku — gs albo scribus z PDF/X.\nWejście i wyjście: wejście: profil ICC wejściowy (-i) i/lub wyjściowy (-o); wyjście: PostScript z CSA, CRD albo oboma na stdout lub w pliku.\nWywołanie (przykład): psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/psicc/scripts/csa-crd.sh oba.ps -i /usr/share/color/icc/sRGB.icc -o /usr/share/color/icc/ISOcoated_v2_bas.ICC` — wynik weryfikacji 2026-10-10: działa; CSA dla ISO Coated v2 510 KB z /CIEBasedDEFG, CRD 294 KB z /ColorRenderingType 1, oba w jednym pliku wczytane przez gs bez błędu; 4 przepisy skilla przechodzą.\nPułapki:\n- Bez -o powstaje tylko CSA (profil wejściowy); CRD dla drukarki wymaga profilu wyjściowego -o, a -t i -b dotyczą CRD.\n- Opcje łączy się z wartością bez spacji (-i/usr/share/color/icc/ISOcoated_v2_bas.ICC); profile ECI są w /usr/share/color/icc.\n- Program kończy się kodem 0 także przy braku profilu — sprawdzaj plik wynikowy (test -s); baner idzie na stderr, więc stdout to czysty PostScript.\n- Wynik zweryfikuj interpretatorem: gs -q -dNODISPLAY -dBATCH -dNOPAUSE -dSAFER plik.ps; scripts/csa-crd.sh robi to automatycznie.\nPowiązane programy: tificc, transicc, jpgicc, gs, scribus.\nPełna instrukcja: skill psicc — /danaco-nexus/danaco-programs/katalog/skille/psicc/SKILL.md",
+      "kiedy_NIE_uzywac": "Przeliczenie obrazu TIFF do CMYK drukarni — tificc; JPEG — jpgicc; pojedyncze kolory — transicc; zwykły PDF do druku — gs albo scribus z PDF/X.",
+      "standard": 2
     },
     {
       "polecenie": "pwa-asset-generator",
@@ -1768,7 +1806,7 @@
       "id": "danaco-id-0617",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tlo-svg",
       "dzial": "grafika",
-      "do_czego": "Generator tel SVG/PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue, Nice.",
+      "do_czego": "Generator teł SVG i PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue i Nice; wyjście SVG, PNG (resvg) albo reguła CSS.",
       "kiedy_uzywac": [
         "tło sekcji hero albo nagłówka strony",
         "przekładka falą między sekcjami",
@@ -1778,8 +1816,8 @@
       "wywolanie": "tlo-svg warstwy --paleta \"webgradients:Night Fade\" --tlo \"#1e1b4b\" -o hero.svg",
       "proba": "tlo-svg fale --ziarno proba 2>/dev/null | grep -q '<path'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Wzory powtarzalne (kropki, kratka) - grafika/wzory (Hero Patterns, Pattern Monster); tło ruchome - Vanta/tsParticles; tekstura zdjęciowa - grafika/tekstury.",
+      "zweryfikowano": "2026-10-10",
+      "kiedy_NIE_uzywac": "Wzory powtarzalne (kropki, kratka) — Hero Patterns, Pattern Monster; tło ruchome — Vanta, tsParticles; tło proceduralne w 4K z shadera — glslViewer; tekstura zdjęciowa — zasoby tekstur.",
       "wejscie": "rodzaj tła, kolory albo paleta z kolekcji, ziarno",
       "wyjscie": "SVG, PNG (resvg) albo reguła CSS z data-URI",
       "wersja": "1.0 (2026-09-29)",
@@ -1787,9 +1825,10 @@
         "node",
         "resvg"
       ],
-      "skill": "zasoby-stron-www",
-      "krotki_opis": "Generuje tła SVG i PNG: fale, warstwy, szczyty, bloby, siatkę gradientową i rozmyte plamy.",
-      "opis_szczegolowy": "Do czego: Generator tel SVG/PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue, Nice.\nKiedy używać: tło sekcji hero albo nagłówka strony; przekładka falą między sekcjami; plama za ilustracją, tło karty, grafika social media; siatka gradientowa z ziarnem zamiast płaskiego koloru.\nKiedy nie używać: Wzory powtarzalne (kropki, kratka) - grafika/wzory (Hero Patterns, Pattern Monster); tło ruchome - Vanta/tsParticles; tekstura zdjęciowa - grafika/tekstury.\nWejście: rodzaj tła, kolory albo paleta z kolekcji, ziarno. Wyjście: SVG, PNG (resvg) albo reguła CSS z data-URI.\nWywołanie (przykład): tlo-svg warstwy --paleta \"webgradients:Night Fade\" --tlo \"#1e1b4b\" -o hero.svg\nTest działania: `tlo-svg fale --ziarno proba 2>/dev/null | grep -q '<path'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `tlo-svg warstwy --paleta \"webgradients:Night Fade\" --tlo \"#1e1b4b\" -o hero.svg` dało SVG 1,3 KB; `tlo-svg fale -o hero.png` – PNG 1600×400.\nPułapki:\n- Domyślne ziarno to „danaco” – każde wywołanie daje identyczny obraz; różne warianty uzyskasz `--ziarno <tekst>`.\n- Domyślny rozmiar to 1600×900 (fale 1600×400) – pod konkretną sekcję podaj `--szer` i `--wys`.\n- Nazwy palet z kolekcji w cudzysłowie (`--paleta \"webgradients:Night Fade\"`); listę daje `tlo-svg palety fraza`.\nPowiązane programy: svgo, resvg, pastel, okolors.\nZależności: node, resvg.\nWersja: 1.0 (2026-09-29).\nPełna instrukcja: skill „zasoby-stron-www” — /danaco-nexus/danaco-programs/katalog/skille/zasoby-stron-www/SKILL.md."
+      "skill": "tlo-svg",
+      "krotki_opis": "Generuje tła SVG i PNG w stylu Haikei: fale i przekładki między sekcjami, warstwy fal do hero, szczyty, blob za ilustracją, sceny blobów, siatkę gradientową z ziarnem i rozmyte plamy. Kolory z palety marki albo z kolekcji WebGradients, uiGradients, CoolHue i Nice; to samo ziarno daje ten sam obraz. Skrypt paczki składa komplet teł z jednej palety i sprawdza pliki. Wzory powtarzalne to Hero Patterns, tła ruchome Vanta i tsParticles, tło proceduralne w 4K glslViewer.",
+      "opis_szczegolowy": "Do czego: Generator teł SVG i PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue i Nice; wyjście SVG, PNG (resvg) albo reguła CSS.\nKiedy używać: tło sekcji hero albo nagłówka strony; przekładka falą między sekcjami; plama za ilustracją, tło karty, grafika social media; siatka gradientowa z ziarnem zamiast płaskiego koloru.\nKiedy nie używać: Wzory powtarzalne (kropki, kratka) — Hero Patterns, Pattern Monster; tło ruchome — Vanta, tsParticles; tło proceduralne w 4K z shadera — glslViewer; tekstura zdjęciowa — zasoby tekstur.\nWejście i wyjście: wejście: rodzaj tła, kolory albo paleta z kolekcji, ziarno, wymiary; wyjście: SVG, PNG (resvg) albo reguła CSS z data-URI.\nWywołanie (przykład): tlo-svg warstwy --paleta \"webgradients:Night Fade\" --tlo \"#1e1b4b\" -o hero.svg\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/tlo-svg/scripts/zestaw-tel.sh tla '#0f172a' '#6366f1' '#ec4899' marka` — wynik weryfikacji 2026-10-10: działa; komplet hero 1300 B, przekładka 395 B, blob 615 B i siatka PNG 1200×630, to samo ziarno daje ten sam obraz (MD5), PNG 800×200 z fali; 5 przepisów skilla przechodzi.\nPułapki:\n- Domyślne ziarno to „danaco” — każde wywołanie bez --ziarno daje identyczny obraz; dla stron kilku klientów podawaj ziarno z nazwy marki.\n- Kolory podawaj w apostrofach (--kolory '#0f172a,#6366f1'): # bez cudzysłowu zaczyna komentarz powłoki i polecenie urywa się.\n- Domyślny rozmiar to 1600×900 (fale 1600×400) — pod konkretną sekcję podaj --szer i --wys; falę osadzaj jako tło o stałej wysokości, nie object-fit: cover.\n- Filtry --szum i --rozmycie obciążają przeglądarkę na dużych ekranach — wyrenderuj PNG (-o tlo.png --png-szer 2560) i przekoduj do WebP lub AVIF.\n- Nazwy palet z kolekcji w cudzysłowie (--paleta \"webgradients:Night Fade\"); listę daje tlo-svg palety fraza.\nPowiązane programy: svgo, resvg, pastel, okolors, glslViewer.\nPełna instrukcja: skill tlo-svg — /danaco-nexus/danaco-programs/katalog/skille/tlo-svg/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "transicc",
@@ -1911,38 +1950,45 @@
       "id": "danaco-id-0623",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vpype-vsketch",
       "dzial": "grafika",
-      "do_czego": "vpype ze srodowiska vsketch: optymalizacja i sklad SVG liniowych (linemerge, linesort, layout) dla plotera i druku.",
+      "do_czego": "vpype 1.15.0 ze środowiska vsketch: optymalizacja trasy pisaka i skład SVG liniowych (linemerge, linesort, layout, grid) dla plotera, lasera i druku, zapis HPGL.",
       "kiedy_uzywac": [
-        "optymalizacja SVG z vsk przed ploterem",
-        "sklad SVG na arkusz"
+        "optymalizacja SVG z vsk przed ploterem lub laserem",
+        "skład kopii wzoru na arkusz",
+        "statystyki długości i granic przed plotowaniem",
+        "zapis HPGL dla starszego plotera"
       ],
-      "wywolanie": "vpype-vsketch read we.svg linemerge linesort write wy.svg",
+      "wywolanie": "vpype-vsketch read we.svg linemerge linesimplify linesort --two-opt layout --fit-to-margins 10mm a4 write wy.svg",
       "proba": "vpype-vsketch --version >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "vsk",
-      "wersja": "vpype (vsketch)",
-      "krotki_opis": "Optymalizuje i składa liniowe SVG dla plotera (linemerge, linesort, layout) narzędziem vpype.",
-      "opis_szczegolowy": "Do czego: vpype ze srodowiska vsketch: optymalizacja i sklad SVG liniowych (linemerge, linesort, layout) dla plotera i druku.\nKiedy używać: optymalizacja SVG z vsk przed ploterem; sklad SVG na arkusz.\nKiedy nie używać: Generowanie szkiców wektorowych w Pythonie – vsk; zwykła optymalizacja SVG na stronę – svgo.\nWywołanie (przykład): vpype-vsketch read we.svg linemerge linesort write wy.svg\nTest działania: `vpype-vsketch --version >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `vpype-vsketch read logo-t.svg linemerge linesort write vp.svg` dało SVG 58 KB z konturów wektoryzowanych przez potrace.\nPułapki:\n- Czyta tylko linie: wypełnienia, gradienty i tekst SVG są pomijane – do plotera przygotuj obrysy (np. potrace, hatching).\n- `layout` przeskalowuje rysunek do formatu (np. `layout a4`) – bez niego wymiary zostają z pliku źródłowego.\n- Polecenia łańcuchowe wykonują się w kolejności zapisu – `write` musi być ostatnie.\nPowiązane programy: vsk, potrace, svgo, processing-java.\nWersja: vpype (vsketch).\nPełna instrukcja: skill „vsk” — /danaco-nexus/danaco-programs/katalog/skille/vsk/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "vpype-vsketch",
+      "wersja": "vpype 1.15.0",
+      "krotki_opis": "Obrabia rysunki liniowe SVG pod ploter pisakowy, laser i ploter tnący: scala końce linii, upraszcza, sortuje trasę pisaka z 2-opt (przejazdy pen-up mniejsze o ponad 95%), kadruje do formatu z marginesem, składa kopie wzoru na arkuszu blokiem grid, rozdziela warstwy pisaków, podaje statystyki długości i granic oraz zapisuje HPGL. Czyta tylko linie, bez wypełnień i tekstu, a ploter zwykle trzeba sprawdzić statystykami. Wzory z kodu generuje vsk, SVG na stronę optymalizuje svgo.",
+      "opis_szczegolowy": "Do czego: vpype 1.15.0 ze środowiska vsketch: optymalizacja trasy pisaka i skład SVG liniowych (linemerge, linesort, layout, grid) dla plotera, lasera i druku, zapis HPGL.\nKiedy używać: optymalizacja SVG z vsk przed ploterem lub laserem; skład kopii wzoru na arkusz; statystyki długości i granic przed plotowaniem; zapis HPGL dla starszego plotera.\nKiedy nie używać: Generowanie szkiców wektorowych w Pythonie — vsk; zwykła optymalizacja SVG na stronę — svgo; wypełnienia, gradienty i tekst — najpierw obrysy (potrace, inkscape), bo vpype czyta tylko linie.\nWejście i wyjście: wejście: SVG z liniami (obrysy); wyjście: SVG z liniami posortowanymi i wykadrowanymi albo HPGL (write -d MODEL), tekst statystyk.\nWywołanie (przykład): vpype-vsketch read we.svg linemerge linesimplify linesort --two-opt layout --fit-to-margins 10mm a4 write wy.svg\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/vpype-vsketch/scripts/przygotuj-do-plotera.sh kreski.svg gotowy.svg a4 10mm` — wynik weryfikacji 2026-10-10: działa; 600 losowych kresek: przejazdy pen-up z 263 350 px do 9 921 px (minus 96%), kadr na A4, 600 ścieżek; skład 4 kopii na A5 (160 ścieżek); HPGL dla hp7475a; 5 przepisów skilla przechodzi.\nPułapki:\n- Czyta tylko linie: wypełnienia, gradienty i tekst SVG są pomijane — do plotera przygotuj obrysy (potrace, kreskowanie, tekst na krzywe).\n- Komendy wykonują się w kolejności zapisu, write musi być ostatnie; layout przeskalowuje rysunek do formatu, bez niego wymiary zostają z pliku.\n- write -d MODEL wymaga znanego rozmiaru strony (pagesize FORMAT w potoku albo -p FORMAT), inaczej błąd page size could not be inferred; komunikat o trybie Metric w HPGL to uwaga dla operatora.\n- Polecenia layer --list nie ma — warstwy przegląda i obrabia blok forlayer … end; skład wielu kopii robi blok grid … end.\n- Nakładka to vpype-vsketch (goły vpype nie jest w PATH); linesort --two-opt zawsze przed plotowaniem, a laser wymaga zamkniętych i niepowtarzających się linii.\nPowiązane programy: vsk, potrace, svgo, processing-java, inkscape.\nPełna instrukcja: skill vpype-vsketch — /danaco-nexus/danaco-programs/katalog/skille/vpype-vsketch/SKILL.md",
+      "kiedy_NIE_uzywac": "Generowanie szkiców wektorowych w Pythonie — vsk; zwykła optymalizacja SVG na stronę — svgo; wypełnienia, gradienty i tekst — najpierw obrysy (potrace, inkscape), bo vpype czyta tylko linie.",
+      "standard": 2
     },
     {
       "polecenie": "vsk",
       "id": "danaco-id-0624",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vsk",
       "dzial": "grafika",
-      "do_czego": "Generatywne szkice wektorowe w Pythonie (vsketch), wsadowy zapis wielu wariantow do SVG do druku, plotera i lasera.",
+      "do_czego": "Generatywne szkice wektorowe w Pythonie (vsketch 1.2.0), wsadowy zapis wielu wariantów do SVG do druku, plotera i lasera.",
       "kiedy_uzywac": [
-        "ornament lub wzor generatywny do identyfikacji",
-        "seria wariantow SVG od ziarna losowosci"
+        "ornament lub wzór generatywny do identyfikacji",
+        "seria wariantów SVG od ziarna losowości i parametrów",
+        "szkic liniowy do plotera pisakowego, lasera lub plotera tnącego"
       ],
-      "wywolanie": "vsk save szkic/ -s 1..20",
+      "wywolanie": "vsk save -s 0 --param liczba 10,40,80 szkic/",
       "proba": "vsk --help >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "vsk",
       "wersja": "vsketch 1.2.0",
-      "krotki_opis": "Generuje wektorowe szkice w Pythonie (vsketch) i zapisuje wsadowo warianty SVG dla plotera.",
-      "opis_szczegolowy": "Do czego: Generatywne szkice wektorowe w Pythonie (vsketch), wsadowy zapis wielu wariantow do SVG do druku, plotera i lasera.\nKiedy używać: ornament lub wzor generatywny do identyfikacji; seria wariantow SVG od ziarna losowosci.\nKiedy nie używać: Optymalizacja gotowych SVG pod ploter – vpype-vsketch; szkice z animacją i rastrem – processing-java.\nWywołanie (przykład): vsk save szkic/ -s 1..20\nTest działania: `vsk --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `vsk save vs -s 2` (ręcznie złożony szkic) dało vs/output/szkic_s2.svg w 0,8 s, także jako agent; `-n 3` utworzyło plik o nazwie 3_s1.svg.\nPułapki:\n- `-n` to nazwa pliku wyniku, nie liczba wariantów – wiele wariantów daje zakres ziaren `-s 1..20` albo `-p PARAM 1..5`.\n- `vsk init` klonuje szablon z GitHuba – bez sieci złóż ręcznie sketch_<nazwa>.py z klasą <Nazwa>Sketch.\n- Wyniki trafiają do podkatalogu `output/` szkicu; inny katalog daje `-d`.\nPowiązane programy: vpype-vsketch, processing-java, svgo, resvg.\nWersja: vsketch 1.2.0.\nPełna instrukcja: skill „vsk” — /danaco-nexus/danaco-programs/katalog/skille/vsk/SKILL.md."
+      "krotki_opis": "Generuje wektorowe szkice w Pythonie (vsketch): koła, linie, siatki, szum Perlina, losowość z ziarnem, zapis do czystego SVG dla plotera, lasera i druku. Parametry szkicu zamieniają się w opcje, więc jeden plik daje serię wariantów (listy, zakresy, ziarna), a to samo ziarno odtwarza geometrię. Paczka składa projekt bez sieci, bo vsk init pobiera szablon z GitHuba. Do obróbki gotowych SVG pod ploter służy vpype-vsketch, do rastrów magick, do logo inkscape.",
+      "opis_szczegolowy": "Do czego: Generatywne szkice wektorowe w Pythonie (vsketch 1.2.0), wsadowy zapis wielu wariantów do SVG do druku, plotera i lasera.\nKiedy używać: ornament lub wzór generatywny do identyfikacji; seria wariantów SVG od ziarna losowości i parametrów; szkic liniowy do plotera pisakowego, lasera lub plotera tnącego.\nKiedy nie używać: Optymalizacja gotowych SVG pod ploter — vpype-vsketch; szkice z animacją i rastrem — processing-java; zdjęcia i tekstury — magick, gimp; logo rysowane ręcznie — inkscape.\nWejście i wyjście: wejście: plik sketch_NAZWA.py z klasą NazwaSketch i parametrami; wyjście: SVG w podkatalogu output/ (inny katalog przez -d, musi istnieć).\nWywołanie (przykład): vsk save -s 0 --param liczba 10,40,80 szkic/\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/vsk/scripts/nowy-szkic.sh kola_testowe . && cd kola_testowe && vsk save -s 0 --param liczba 10,40 .` — wynik weryfikacji 2026-10-10: działa; vsketch 1.2.0, projekt złożony bez sieci, 3 warianty parametru w 2 s, dwa przebiegi z -s 0 różnią się tylko znacznikiem dc:date; 4 przepisy skilla przechodzą.\nPułapki:\n- -n to nazwa pliku wyniku, nie liczba wariantów — warianty dają zakres ziaren -s 1..20 albo --param NAZWA lista lub zakres.\n- vsk init klonuje szablon z GitHuba i bez sieci kończy się kodem 1 — użyj scripts/nowy-szkic.sh, który składa te same trzy pliki.\n- Wyniki trafiają do output/ szkicu; inny katalog daje -d, ale musi istnieć. Powyżej 4 plików vsk save zajmuje wszystkie rdzenie (VSK_MULTIPROCESSING=0).\n- Transformacje się kumulują — lokalne przekształcenia w parze pushMatrix i popMatrix; jednostkę ustaw raz vsk.scale(\"cm\"), inaczej obowiązują piksele SVG.\n- Bez -s ziarno jest losowe i wynik różni się między uruchomieniami; z tym samym ziarnem geometria jest identyczna.\nPowiązane programy: vpype-vsketch, processing-java, svgo, resvg, inkscape.\nPełna instrukcja: skill vsk — /danaco-nexus/danaco-programs/katalog/skille/vsk/SKILL.md",
+      "kiedy_NIE_uzywac": "Optymalizacja gotowych SVG pod ploter — vpype-vsketch; szkice z animacją i rastrem — processing-java; zdjęcia i tekstury — magick, gimp; logo rysowane ręcznie — inkscape.",
+      "standard": 2
     },
     {
       "polecenie": "vtracer",

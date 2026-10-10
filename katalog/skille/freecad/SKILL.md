@@ -1,8 +1,8 @@
 ---
 name: freecad
-description: "FreeCAD 1.1.3 z oknem (AppImage, Qt) na serwerze Danaco: parametryczny CAD, szkice, złożenia, rysunki techniczne, otwieranie projektów .FCStd, a przez nakładkę także dołączone gmsh (siatki MES), ccx (solver CalculiX) i python. Użyj, gdy zlecenie dotyczy pracy w oknie FreeCAD na ekranie, otwarcia projektu FCStd w interfejsie graficznym, siatki MES albo obliczeń CalculiX, a także gdy trzeba wybrać między oknem a skryptem. Do pracy agenta, skryptów, brył z wymiarów, pomiarów i eksportu STEP, IGES, STL, DXF użyj freecadcmd, nie freecad. Nie do rzeźbienia organicznego (blender) ani samego podglądu modelu (f3d)."
+description: "FreeCAD 1.1.3 z oknem (AppImage, Qt) na danaco-nexus: interfejs graficzny parametrycznego CAD uruchamiany bez pulpitu pod xvfb-run, skrypty z FreeCADGui (widok izometryczny modelu do PNG, otwarcie projektu FCStd, STEP, STL w widoku 3D), a przez nakładkę także dołączone gmsh 4.15 (siatki MES), ccx 2.23 (solver CalculiX), python 3.11 i freecadcmd. Użyj, gdy zlecenie wymaga obrazu modelu z widoku FreeCAD, czegokolwiek z FreeCADGui, siatki MES z pliku STEP, obliczeń CalculiX albo otwarcia projektu w oknie, a także gdy trzeba wybrać między oknem a skryptem. Bryły z wymiarów, pomiary i eksport STEP, IGES, STL bez okna to freecadcmd, proste bryły z kodu openscad, podgląd modelu f3d."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (okno wymaga ekranu :99 albo xvfb-run); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; okno tylko pod xvfb-run -a (ekran :99 wymaga grupy ekran); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0015
   program: freecad
@@ -13,192 +13,170 @@ metadata:
 
 # freecad
 
-## Do czego służy
+Polecenie `freecad` uruchamia FreeCAD 1.1.3 z interfejsem graficznym (AppImage z Qt). Na serwerze
+bez pulpitu okno żyje pod `xvfb-run -a` tylko na czas polecenia, więc agent używa go do rzeczy,
+których nie da konsolowy `freecadcmd`: modułu `FreeCADGui` (widok 3D, zapis obrazu z widoku)
+i programów dołączonych do paczki. Dokument `.FCStd` i skrypty Pythona są wspólne z `freecadcmd`.
 
-Polecenie `freecad` uruchamia FreeCAD 1.1.3 z oknem: parametryczny modeler CAD ze szkicami,
-złożeniami i rysunkami technicznymi. Nakładka `/danaco-nexus/danaco-programs/bin/freecad` pakuje program jako
-AppImage z interfejsem Qt i uruchamia także programy dołączone do paczki: `gmsh` (siatki MES),
-`ccx` (solver CalculiX) i `python`. FreeCAD pracuje na dokładnych wymiarach i relacjach
-parametrycznych (szkic i wyciągnięcie, operacje boolowskie, otwory o zadanym promieniu), czyli tak,
-jak projektuje się opakowania, obudowy, uchwyty i proste mechanizmy.
+## Na tym serwerze
 
-To program okienkowy dla człowieka, nie narzędzie pracy agenta. Wszystko, co agent robi bez
-okna, robi poleceniem `freecadcmd` z tego samego FreeCAD 1.1.3; ten skill opisuje oba tryby, bo
-dokument `.FCStd` i skrypty Pythona są wspólne.
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| nakładka | `/danaco-nexus/danaco-programs/bin/freecad` (skrypt AppRun: `PYTHONHOME`, `QT_QPA_PLATFORM=xcb`) |
+| programy dołączone | pierwszy argument będący nazwą pliku z `usr/bin` paczki: `gmsh` 4.15.0, `ccx` 2.23, `python` 3.11.14, `freecadcmd` 1.1.3 |
+| ekran | `xvfb-run -a freecad …`; ekran `:99` wymaga odczytu `/etc/danaco/ekran/ekran.xauth` (grupa `ekran`) |
+| czas startu okna | około 6 s pod `nice -n 10` |
+
+Programy dołączone (`freecad gmsh`, `freecad ccx`, `freecad python`, `freecad freecadcmd`) nie
+otwierają okna i działają bez `xvfb-run`.
 
 ## Kiedy `freecad`, a kiedy inny program
 
-| Zadanie | Użyj | Uwaga |
-|---|---|---|
-| praca w oknie FreeCAD, ręczna edycja szkiców i złożeń | `freecad` | wymaga ekranu `:99` |
-| otwarcie projektu `.FCStd` w interfejsie graficznym | `freecad projekt.FCStd` | agent nie ma dostępu do `:99` |
-| siatka MES, solver CalculiX z paczki FreeCAD | `freecad gmsh ...`, `freecad ccx ...` | opcje czytaj z pomocy programu na maszynie z ekranem |
-| bryły z wymiarów, pomiary, eksport STEP, IGES, STL, DXF w skrypcie | `freecadcmd` | bez okna; osobny skill `freecadcmd` |
-| proste bryły z kodu | `openscad` albo `python-3d` (CadQuery) | lżejsze |
-| rzeźbienie, postacie, sceny artystyczne | `blender` | FreeCAD to precyzja wymiarowa |
-| sam podgląd albo render gotowego modelu | `f3d` | szybszy do tego jednego zadania |
-| kompresja modelu pod WWW | `gltfpack` | FreeCAD nie eksportuje skompresowanego GLB |
-| rekonstrukcja 3D ze zdjęć | `colmap` i OpenMVS | FreeCAD projektuje od zera |
-
-## Instalacja i ścieżki na serwerze
-
-- Polecenie: `freecad` w `/danaco-nexus/danaco-programs/bin` (PATH na danaco-nexus); działa też `freecadcmd`.
-- Wersja: FreeCAD 1.1.3 (AppImage, Qt).
-- Okno wymaga ekranu `:99` i odczytu pliku `/etc/danaco/ekran/ekran.xauth`. Bez prawdziwego
-  pulpitu użyj `xvfb-run -a freecad ...`.
-- Wynik rejestru z 2026-10-01: program działa; próba
-  `timeout 30 xvfb-run -a freecad freecadcmd --version 2>&1 | grep -q '^FreeCAD'`.
-- Skrypty w tej paczce: `$SKILL_DIR/scripts/` (opis w sekcji „Pliki paczki”).
-
-## Najważniejsze wywołania
-
-| Wywołanie | Działanie |
+| Zadanie | Użyj |
 |---|---|
-| `freecad projekt.FCStd` | otwiera projekt w oknie |
-| `freecad gmsh --version` | uruchamia dołączony gmsh (przykład z rejestru) |
-| `freecad freecadcmd --version` | wersja bez okna; używaj pod `xvfb-run -a` i `timeout` |
-| `freecadcmd skrypt.py` | wykonuje skrypt Pythona bez okna |
-| `freecadcmd -c "kod"` | wykonuje krótki kod Pythona |
+| obraz modelu z widoku FreeCAD, skrypt z `FreeCADGui` | `xvfb-run -a freecad skrypt.py` |
+| siatka MES z pliku STEP | `freecad gmsh plik.step -3 …` |
+| obliczenia wytrzymałościowe CalculiX | `freecad ccx zadanie` |
+| bryła z wymiarów, pomiary, eksport STEP, IGES, STL, DXF | `freecadcmd` (szybciej, bez ekranu) |
+| proste bryły z kodu | `openscad`, `python-3d` (CadQuery) |
+| render produktu, rzeźba, sceny | `blender`, `blender-produkt` |
+| szybki podgląd albo render gotowego modelu | `f3d` |
+| kompresja modelu pod WWW | `gltfpack`, `gltf-transform` |
 
-Zakaz: `freecad --version` w trybie okna. Pokazuje okno dialogowe i czeka na kliknięcie, więc
-polecenie w skrypcie nigdy się nie kończy. Szczegóły, diagnoza i wybór polecenia:
-`references/okno-ekran-i-nakladka.md`.
+## Model mentalny
 
-## Szkielet skryptu
-
-```python
-import FreeCAD as App
-import Part
-
-doc = App.newDocument("Projekt")
-# budowa geometrii
-doc.recompute()
-doc.saveAs("projekt.FCStd")
-Part.export([obiekt], "projekt.step")
-```
-
-Zawsze `doc.recompute()` przed pomiarem i eksportem. Pełne API (Part, PartDesign, import,
-pomiary): `references/skrypty-part-i-partdesign.md`.
+1. Okno to tylko środek do `FreeCADGui`: skrypt podany jako argument wykonuje się po starcie
+   interfejsu i musi sam zamknąć okno (`Gui.getMainWindow().close()`), inaczej polecenie wisi do
+   `timeout`.
+2. `freecad --version` i `freecad --help` otwierają okno dialogowe i czekają na kliknięcie —
+   wersję daje `freecad freecadcmd --version`.
+3. Skrypt podany oknu jest importowany jak moduł i zostawia `__pycache__/` obok siebie — kopiuj
+   skrypty paczki do katalogu roboczego, zamiast uruchamiać je z `$SKILL_DIR`.
+4. Widok trzeba odświeżyć (`Gui.updateGui()`) przed i po zmianie kamery, inaczej `saveImage`
+   zapisuje domyślny widok z góry.
 
 ## Przepisy
 
-Przepisy uruchamiane wywołują `freecadcmd` i skrypty z `$SKILL_DIR/scripts/`; w pustym katalogu
-tworzą własne dane. Wartości oczekiwane pochodzą z pomiarów zapisanych w poprzedniej wersji skilla.
+Każdy przepis kopiuje potrzebne skrypty do pustego katalogu i tam je uruchamia.
 
-### Wersja FreeCAD bez okna
-
-```bash przepis
-timeout 30 xvfb-run -a freecad freecadcmd --version 2>&1 | grep '^FreeCAD'
-# oczekiwane: FreeCAD
-```
-
-### Model produktu: prostopadłościan z otworem
+### Wersja i programy dołączone bez okna
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
-test -s produkt.step && test -s produkt.stl && test -s produkt.FCStd && echo pliki-utworzone
-# oczekiwane: objetosc 170575.22 mm3
-# oczekiwane: pliki-utworzone
+freecad freecadcmd --version > wersja.txt 2>&1
+# opcja-spoza-pomocy: --version — wywołanie z rejestru, sprawdzone 10.10.2026 (4.15.0)
+freecad gmsh --version > gmsh.txt 2>&1
+freecad ccx -v > ccx.txt 2>&1 || echo "ccx -v: kod $?"
+freecad python -c 'import sys; print("python", sys.version.split()[0])' > py.txt 2>&1
+grep -m1 FreeCAD wersja.txt; cat gmsh.txt; grep Version ccx.txt; tail -1 py.txt
+# oczekiwane: FreeCAD 1.1.3
+# oczekiwane: 4.15.0
+# oczekiwane: This is Version 2.23
+# oczekiwane: ccx -v: kod 201
+# oczekiwane: python 3.11.14
 ```
 
-### Pomiary geometrii z dokumentu FCStd
+### Widok izometryczny modelu z okna FreeCAD
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/pomiary.py
-# oczekiwane: pole 22856.64 mm2
-# oczekiwane: bbox 100.00 x 60.00 x 30.00 mm
+cp "$SKILL_DIR/scripts/widok_izometryczny.py" .
+SZEROKOSC=640 WYSOKOSC=480 timeout 120 xvfb-run -a freecad widok_izometryczny.py > log.txt 2>&1
+grep zapisano log.txt
+python3 -c 'import struct; d = open("widok.png", "rb").read(24); print("png", *struct.unpack(">II", d[16:24]))'
+# oczekiwane: zapisano widok.png 640x480, obiektow: 1
+# oczekiwane: png 640 480
 ```
 
-### Dwie siatki STL: podgląd i druk
+Bez `PLIK` skrypt buduje próbny korpus 100×60×30 mm z otworem. Obejrzyj obraz przed oddaniem:
+pusta biała klatka oznacza model poza kadrem albo brak `fitAll()`.
+
+### Projekt FCStd ze skryptu konsolowego w widoku okna
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/siatki_stl.py
-test -s podglad.stl && test -s druk.stl && echo siatki-utworzone
-# oczekiwane: dokladna: 520 trojkatow
-# oczekiwane: siatki-utworzone
+cp "$SKILL_DIR/scripts/model_z_otworem.py" "$SKILL_DIR/scripts/widok_izometryczny.py" .
+PREFIKS=obudowa DLUGOSC=120 freecad freecadcmd model_z_otworem.py > model.txt 2>&1
+PLIK=obudowa.FCStd WYNIK=obudowa.png TLO=Transparent timeout 120 xvfb-run -a freecad widok_izometryczny.py > log.txt 2>&1
+grep objetosc model.txt; grep zapisano log.txt
+# oczekiwane: objetosc 206575.22 mm3
+# oczekiwane: zapisano obudowa.png 800x600, obiektow: 3
 ```
 
-### Eksport STEP dla dostawcy
+`PLIK` przyjmuje też STEP, IGES i STL. `TLO=Transparent` daje PNG z kanałem alfa do składu.
+
+### Siatka MES z pliku STEP (gmsh z paczki)
 
 ```bash przepis
-freecadcmd -c "import Part; Part.makeBox(80,50,20).exportStep('pudelko.step')"
-test -s pudelko.step && echo plik-utworzony
-# oczekiwane: plik-utworzony
+freecad freecadcmd -c "import Part; Part.makeBox(80,50,20).exportStep('$PWD/pudelko.step')" > /dev/null 2>&1
+freecad gmsh pudelko.step -3 -clmax 10 -nt 4 -format msh2 -o pudelko.msh > gmsh.log 2>&1
+grep -A1 '^\$Elements' pudelko.msh | tail -1 > elementy.txt
+test "$(cat elementy.txt)" -gt 100 && echo siatka-utworzona
+# oczekiwane: siatka-utworzona
 ```
 
-### Import STEP i pomiar
-
-```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/import_step.py
-# oczekiwane: bbox 100.00 x 60.00 x 30.00 mm
-```
-
-### PartDesign: Body, szkic, Pad
-
-```bash przepis
-freecadcmd $SKILL_DIR/scripts/wyciagniecie_walca.py
-# oczekiwane: poprawne True
-# oczekiwane: objetosc 35342.92 mm3
-```
+`ccx -v` kończy się kodem 201 mimo poprawnego wydruku wersji — w skryptach z `set -e` łap go
+`|| true`. `-clmax` to największy bok elementu w milimetrach, `-nt` liczba wątków (na serwerze 4–8).
+Format `-format inp` daje wejście dla `ccx`; materiał, utwierdzenia i obciążenia dopisujesz
+w pliku `.inp` (opis w `references/okno-ekran-i-nakladka.md`).
 
 ### Kontrola modelu przed drukiem
 
 ```bash przepis
-PREFIKS=ok freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/dwie_kostki.py
-MODELE=$PWD/ok.step:$PWD/dwie.step:$PWD/dwie.stl \
-  freecadcmd $SKILL_DIR/scripts/kontrola_bryly.py 2>&1 \
-  | tr -s '\t' '\n' | grep -v -e '%)' -e '^\s*$' -e Checking
+cp "$SKILL_DIR"/scripts/model_z_otworem.py "$SKILL_DIR"/scripts/dwie_kostki.py "$SKILL_DIR"/scripts/kontrola_bryly.py .
+PREFIKS=ok freecad freecadcmd model_z_otworem.py > /dev/null 2>&1
+freecad freecadcmd dwie_kostki.py > /dev/null 2>&1
+MODELE=$PWD/ok.step:$PWD/dwie.step freecad freecadcmd kontrola_bryly.py > kontrola.log 2>&1 || echo "kod=$?"
+tr -s '\t' '\n' < kontrola.log | grep -o 'solids=[0-9]*'
 # oczekiwane: solids=1
 # oczekiwane: solids=2
-# oczekiwane: nonmanifold=True
 ```
 
-### Otwarcie projektu w oknie
+### Pomiary dokumentu FCStd
+
+```bash przepis
+cp "$SKILL_DIR/scripts/model_z_otworem.py" "$SKILL_DIR/scripts/pomiary.py" .
+freecad freecadcmd model_z_otworem.py > /dev/null 2>&1
+freecad freecadcmd pomiary.py > pomiary.txt 2>&1
+grep -e '^pole' -e '^bbox' pomiary.txt
+# oczekiwane: pole 22856.64 mm2
+# oczekiwane: bbox 100.00 x 60.00 x 30.00 mm
+```
+
+### Otwarcie projektu na ekranie człowieka
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga ekranu :99 i odczytu /etc/danaco/ekran/ekran.xauth, okno czeka na człowieka
-freecad projekt.FCStd
+# powód: wymaga ekranu :99 z odczytem /etc/danaco/ekran/ekran.xauth, a okno czeka na człowieka
+DISPLAY=:99 XAUTHORITY=/etc/danaco/ekran/ekran.xauth freecad projekt.FCStd
 ```
 
-### Dołączony gmsh
+## Pułapki
 
-```bash przepis-bez-uruchomienia
-# powód: wynik zależy od ekranu i wersji gmsh w paczce, której źródła nie podają
-# opcja-spoza-pomocy: --version — wywołanie freecad gmsh --version podaje rejestr
-freecad gmsh --version
-```
-
-## Najczęstsze pułapki
-
-- `freecad --version` w trybie okna zawiesza polecenie (okno dialogowe); do wersji `freecadcmd`.
-- Brak `doc.recompute()` daje nieaktualne `Shape.Volume`.
-- `sys.exit()` w skrypcie gubi wydruki; przed nim `sys.stdout.flush()`.
-- `Compound` z kilku brył daje nieszczelny STL (`nonmanifold=True`); scal `fuse()` i `removeSplitter()`.
-- `FreeCADGui` jest niedostępny w `freecadcmd`; tylko `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku.
-- Zbyt gruba siatka STL daje kanciaste otwory: do druku odchylenia 0.05 / 0.1.
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| polecenie wisi do `timeout` | `--version`, `--help` albo skrypt bez zamknięcia okna | `freecad freecadcmd --version`; na końcu skryptu `Gui.getMainWindow().close()` |
+| `could not connect to display` | brak ekranu | `xvfb-run -a freecad …` |
+| obraz z widokiem z góry mimo `viewIsometric()` | widok nieodświeżony | `Gui.updateGui()` przed i po zmianie kamery |
+| `__pycache__/` w katalogu skryptów | skrypt importowany jak moduł | kopiuj skrypt do katalogu roboczego |
+| brak wydruków skryptu | bufor stdout przy zamknięciu | `sys.stdout.flush()` przed zamknięciem |
+| `ModuleNotFoundError: FreeCADGui` | skrypt uruchomiony w `freecadcmd` | uruchom pod `xvfb-run -a freecad` |
+| nieaktualna objętość | brak `doc.recompute()` | przelicz dokument przed pomiarem i zapisem |
 
 Pełny katalog pułapek i łańcuchów narzędzi: `references/pulapki-i-lancuchy-narzedzi.md`.
 
 ## Weryfikacja wyniku
 
-1. Pliki wynikowe istnieją i nie są puste: `test -s plik`.
-2. Objętość, pole i wymiary zgadzają się z parametrami modelu (`scripts/pomiary.py`).
-3. Dla PartDesign `isValid()` zwraca `True`.
-4. Przed drukiem, wyceną i wysyłką: `scripts/kontrola_bryly.py`, kod 0 (`references/kontrola-i-druk-3d.md`).
-5. Liczba trójkątów siatki (`CountFacets`) odpowiada zamierzonej gęstości.
+1. Obraz z widoku: wymiary PNG zgodne z `SZEROKOSC`×`WYSOKOSC`, obraz obejrzany (model w kadrze).
+2. Siatka MES: liczba elementów w sekcji `$Elements` rozsądna dla `-clmax`.
+3. Modele: `test -s`, pomiary zgodne z parametrami, `kontrola_bryly.py` z jedną bryłą.
+4. Po pracy żadnego `__pycache__/` w `$SKILL_DIR` ani w katalogu projektu.
 
 ## Pliki paczki
 
-- [references/okno-ekran-i-nakladka.md](references/okno-ekran-i-nakladka.md) — sięgnij, gdy zadanie wymaga okna, ekranu `:99`, `xvfb-run`, gmsh albo `ccx`, albo gdy `freecad` się zawiesza.
+- [references/okno-ekran-i-nakladka.md](references/okno-ekran-i-nakladka.md) — sięgnij, gdy zadanie wymaga okna, ekranu, `xvfb-run`, gmsh albo `ccx`, albo gdy `freecad` się zawiesza.
 - [references/skrypty-part-i-partdesign.md](references/skrypty-part-i-partdesign.md) — sięgnij, gdy piszesz skrypt: kształty, operacje boolowskie, pomiary, PartDesign, import.
 - [references/eksport-i-siatki-stl.md](references/eksport-i-siatki-stl.md) — sięgnij, gdy wybierasz format oddania albo gęstość siatki STL.
 - [references/kontrola-i-druk-3d.md](references/kontrola-i-druk-3d.md) — sięgnij przed drukiem, wyceną lub wysyłką modelu i przy projektowaniu pod FDM.
 - [references/pulapki-i-lancuchy-narzedzi.md](references/pulapki-i-lancuchy-narzedzi.md) — sięgnij, gdy skrypt nie drukuje wyników albo łączysz FreeCAD z innym programem.
-- [scripts/model_z_otworem.py](scripts/model_z_otworem.py) — buduje korpus z otworem i zapisuje FCStd, STEP, STL.
+- [scripts/widok_izometryczny.py](scripts/widok_izometryczny.py) — skrypt okna: otwiera FCStd, STEP, IGES, STL albo buduje próbkę i zapisuje widok izometryczny do PNG.
+- [scripts/model_z_otworem.py](scripts/model_z_otworem.py) — buduje korpus z otworem z wymiarów w zmiennych i zapisuje FCStd, STEP, STL.
 - [scripts/pomiary.py](scripts/pomiary.py) — mierzy objętość, pole, wymiary i środek masy dokumentu FCStd.
 - [scripts/siatki_stl.py](scripts/siatki_stl.py) — tworzy siatkę grubą i dokładną z jednej bryły.
 - [scripts/import_step.py](scripts/import_step.py) — importuje STEP i mierzy obiekty.

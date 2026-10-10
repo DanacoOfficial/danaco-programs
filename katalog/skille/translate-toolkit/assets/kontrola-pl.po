@@ -1,0 +1,23 @@
+# skill: translate-toolkit · danaco-id: danaco-id-0460 · program: translate-toolkit · plik: assets/kontrola-pl.po
+# Plik próbny z typowymi błędami tłumaczenia: zmieniona zmienna, inna interpunkcja, fuzzy, brak tłumaczenia.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Hello %(name)s"
+msgstr "Cześć %(imie)s"
+
+msgid "Save"
+msgstr "Zapisz."
+
+#, fuzzy
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Close"
+msgstr ""
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `translate-toolkit` · danaco-id-0460 · plik `assets/kontrola-pl.po`

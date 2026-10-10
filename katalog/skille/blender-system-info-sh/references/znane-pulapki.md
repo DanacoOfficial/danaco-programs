@@ -26,7 +26,7 @@ opisany, to nie jest usterka, tylko znana pułapka z podaną naprawą.
 | `EGL Error 0x3009` | EEVEE przez llvmpipe | nieszkodliwe |
 | konflikt biblioteki (TBB) przy starcie | biblioteki systemowe kolidują z dostarczonymi | polecenie `blender-launcher` |
 | render szuka GPU | brak `-- --cycles-device CPU` albo `device = "CPU"` w skrypcie | wskaż CPU |
-| `blender-system-info.sh` nic nie otwiera | serwer nie ma przeglądarki | wynik czytaj z wyjścia polecenia |
+| `blender-system-info.sh` wypisuje tylko „Collecting system information...” | adres trafia do przeglądarki, której serwer nie ma | `BROWSER=echo blender-system-info.sh` wypisuje adres |
 
 ## API Pythona 5.x
 

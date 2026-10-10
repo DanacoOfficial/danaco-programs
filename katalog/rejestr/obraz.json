@@ -338,6 +338,27 @@
       "opis_szczegolowy": "Do czego: Percepcyjna różnica obrazów (SSIM w Lab, wieloskalowo) — wybór najniższej jakości kompresji bez widocznej straty; mapa różnic.\nKiedy używać: dobór jakości JPEG WebP AVIF; kontrola po kompresji zdjęć; mapa miejsc różnic dwóch obrazów.\nKiedy nie używać: Ocena w skali 0–100 do progów jakości — ssimulacra2; zrzuty stron w testach regresji wizualnej — odiff.\nWywołanie (przykład): dssim oryginal.png q70.jpg q80.jpg\nTest działania: `dssim 2>&1 | grep -q Usage` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Wynik 0 = identyczne, im więcej, tym gorzej (odwrotnie niż SSIMULACRA2); pierwszy argument to wzorzec, potem dowolnie wiele wariantów.\n- Obrazy muszą mieć te same wymiary; mapę różnic zapisuje tylko z `-o mapa.png` (przy jednym porównaniu).\nPowiązane programy: ssimulacra2, butteraugli, odiff, magick.\nWersja: 3.4.0.\nPełna instrukcja: skill „regresja-wizualna-obrazow” — /danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna-obrazow/SKILL.md."
     },
     {
+      "polecenie": "ect",
+      "id": "danaco-id-1261",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ect",
+      "dzial": "obraz",
+      "do_czego": "ECT 0.9.5: bezstratna kompresja PNG, JPEG (Huffman, progresja), GZIP i ZIP, poziomy -1..-9, -strip, katalogi rekurencyjnie, wielowątkowo.",
+      "kiedy_uzywac": [
+        "zmniejsz PNG i JPEG bez utraty jakości przed publikacją",
+        "przygotuj pliki .gz dla serwera WWW",
+        "optymalizacja całego katalogu grafik z zachowaniem dat"
+      ],
+      "wywolanie": "ect -5 -strip -recurse -keep --mt-file=4 public/img",
+      "proba": "ect 2>&1 | grep -q 'Efficient Compression Tool'",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "ect",
+      "kiedy_NIE_uzywac": "Szybka optymalizacja samych PNG i APNG — oxipng; stratna paleta — pngquant; nowe formaty zdjęć — cwebp, avifenc, cjxl.",
+      "krotki_opis": "Bezstratnie zmniejsza pliki PNG, JPEG, GZIP i ZIP jednym poleceniem: mocniejszy deflate niż zlib przy PNG, optymalizacja Huffmana i progresja JPEG bez ponownego kodowania, usuwanie metadanych, katalogi rekurencyjnie z zachowaniem dat. Dobry wybór, gdy w jednym wsadzie są PNG i JPEG albo trzeba przygotować pliki .gz dla serwera WWW. Najszybszą optymalizację samych PNG i APNG robi oxipng, stratną paletę pngquant, nowe formaty zdjęć cwebp, avifenc i cjxl.",
+      "opis_szczegolowy": "Do czego: Efficient Compression Tool 0.9.5 (zbudowany 10.10.2026 clangiem, /danaco-nexus/danaco-programs/grafika/ect/program/ect) bezstratnie zmniejsza PNG (filtry i deflate silniejszy niż zlib), JPEG (tablice Huffmana, progresja, bez dekodowania obrazu), tworzy pliki .gz i ZIP; poziomy -1 do -9, -strip, -recurse, -keep, wielowątkowość --mt-file i --mt-deflate.\nKiedy używać: katalog grafik strony albo aplikacji z PNG i JPEG przed publikacją; zrzuty i ikony do dokumentacji; pliki .gz dla Caddy (precompressed) albo nginx (gzip_static); JPEG do zmniejszenia bez utraty jakości.\nKiedy nie używać: same PNG lub APNG, gdy liczy się szybkość — oxipng (wyniki ect i oxipng są mieszane, przy ważnych plikach porównaj oba); stratna paleta — pngquant; stratna rekompresja zdjęć i nowe formaty — cjpegli, cwebp, avifenc, cjxl; skalowanie i konwersja — magick, vips.\nWejście i wyjście: pliki PNG, JPEG albo katalogi; wynik zawsze w miejscu (nadpisuje plik); -gzip i -zip tworzą nowy plik obok oryginału.\nWywołanie (przykład): ect -5 -strip -recurse -keep --mt-file=4 public/img\nTest działania: `ect -9 -strip -quiet a.png` — wynik weryfikacji 2026-10-10: działa; PNG 12913 → 10266 B, JPEG z -progressive 331393 → 301444 B, magick compare AE = 0 w obu; -gzip -9 na tekście 19880 B wobec 43771 B z gzip -9; paczka 5/5 przepisów.\nPułapki:\n- Zawsze nadpisuje plik wejściowy; oryginał zachowaj kopią.\n- -strip usuwa profil ICC — w grafice do druku pomiń.\n- Opcje proste mają jeden myślnik: -strip, -recurse, -quiet.\n- -9 na dużych wsadach trwa bardzo długo; używaj -3 do -5 z --mt-file.\n- Brak pasujących plików kończy się kodem 1 (No compatible files found).\nPowiązane programy: oxipng, pngquant, cjpegli, zopfli, magick, vips.\nPełna instrukcja: skill ect — /danaco-nexus/danaco-programs/katalog/skille/ect/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "enblend",
       "id": "danaco-id-0962",
       "sciezka": "/danaco-nexus/danaco-programs/bin/enblend",

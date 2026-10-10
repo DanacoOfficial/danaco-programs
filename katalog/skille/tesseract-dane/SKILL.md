@@ -326,7 +326,7 @@ innych zadań.
 - **`pdftoppm`** (poppler) — strony PDF do PNG przed OCR: `pdftoppm -r 300 -png plik.pdf "$TMPDIR/ocr/str"`.
 - **`ocrmypdf`** — przeszukiwalne PDF/A; używa tych danych; `--deskew`, `--rotate-pages` (OSD).
 - **`pdftotext`** — kontrola warstwy tekstowej po OCR.
-- **`aspell -l pl list`**, **`languagetool`** — wyłapanie słów błędnie rozpoznanych po OCR.
+- **`hunspell -d pl_PL -l`**, **`languagetool`** — wyłapanie słów błędnie rozpoznanych po OCR.
 - **`rapidocr`, `paddleocr`, `ocr-vlm`, `docling`** — gdy Tesseract zawodzi (sekcja 1).
 - **`parallel`** — wsady (przepis 12).
 - **Python** — `pytesseract` i podobne wiązania wywołują ten sam program i te same dane; `--tessdata-dir`
@@ -369,7 +369,7 @@ innych zadań.
 - [ ] Dla numerów/kodów: wycinek + `--psm 7` + biała lista, ewentualnie `load_system_dawg=0`.
 - [ ] Sprawdzam pewność (`tsv`, kolumna `conf`) przy danych, które idą dalej automatycznie.
 - [ ] Przy wymaganiu innego języka: decyzja — inny silnik, katalog tymczasowy albo zgłoszenie operatorowi.
-- [ ] Po OCR: kontrola pisowni (`aspell -l pl list`) na próbce.
+- [ ] Po OCR: kontrola pisowni (`hunspell -d pl_PL -l`) na próbce.
 
 ## 12. Ścieżka nauki
 

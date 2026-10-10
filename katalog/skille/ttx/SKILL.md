@@ -67,7 +67,21 @@ ttx -q -t fvar -o - figtree.ttf | grep -oE '<(AxisTag|MinValue|MaxValue)>[^<]*' 
 `glyf` = kontury TrueType (działa `ttfautohint`), `CFF` = OTF z krzywymi sześciennymi, `fvar` = krój
 zmienny (zakres osi sprawdź przed instancją — wartość spoza zakresu jest po cichu przycinana).
 
-### 2. Nowa nazwa rodziny po modyfikacji kroju
+### 2. Nazwy i prawa osadzania
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/kroje/IBMPlexSerif-Regular.ttf plex.ttf
+ttx -q -t name -o - plex.ttf | grep -A1 'nameID="1" platformID="3"' | tail -1
+ttx -q -t OS/2 -o - plex.ttf | grep -E 'fsType|usWeightClass|usWinAscent'
+# oczekiwane: IBM Plex Serif
+# oczekiwane: <fsType value="00000000 00000000"/>
+```
+
+nameID 0 — prawa autorskie, 1/2 — rodzina i styl, 4 — pełna nazwa, 5 — wersja, 6 — nazwa PostScript.
+`fsType` = 0 oznacza instalowalny (bez ograniczeń osadzania); bit 1 (`…0010`) — zakaz osadzania,
+bit 2 — tylko podgląd i druk.
+
+### 3. Nowa nazwa rodziny po modyfikacji kroju
 
 Krój zmieniony, np. przycięty albo z zamrożonymi cechami, dostaje nową nazwę rodziny. Zrzuć `name`,
 popraw, scal.
@@ -85,7 +99,7 @@ ttx -q -t name -o - firma-serif.ttf | grep -A1 'nameID="[146]" platformID="3"' |
 Zmień co najmniej nameID 1, 4, 6 i 16 (jeśli jest). Notę o prawach (nameID 0) i nameID 13
 zostaw bez zmian.
 
-### 3. Polskie znaki w cmap, także w WOFF2
+### 4. Polskie znaki w cmap, także w WOFF2
 
 ```bash przepis
 cp /danaco-nexus/danaco-programs/zasoby/kroje/IBMPlexSerif-Regular.ttf plex.ttf

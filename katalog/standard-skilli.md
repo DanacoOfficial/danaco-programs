@@ -41,8 +41,40 @@ słowa, bez reklamy i bez zapisów licencyjnych (rozdz. 10). `krotki_opis` i opi
 └── assets/             opcjonalnie: szablony i pliki wzorcowe (do 1 MB każdy)
 ```
 
-- Objętość wynika z programu. Proste narzędzie może mieć krótki `SKILL.md` bez `references/`.
-  Nie ma minimum wierszy ani znaków; treść bez wypełniaczy i bez powtórzeń między plikami.
+- Objętość paczki wynika z programu według metody skill-creatora (decyzja właściciela z 10.10.2026).
+  Są dwie klasy programów:
+  1. **Proste polecenia** o oczywistym działaniu (`ls`, `cat`, `wc`, `sort` i podobne), dla których
+     obowiązkowe czytanie skilla tylko zużywa tokeny: wpis ma `"skill_opcjonalny": true`, a każda pułapka
+     tej konfiguracji serwera (nakładka, zmienna, zamknięty `~`, kosz, ścieżki) jest w `opis_szczegolowy`
+     i w skrócie w `krotki_opis` — opis czyta każdy agent, więc wiedza nie może zostać tylko w paczce.
+  2. **Programy, przy których skill podnosi wynik agenta** — w szczególności specjalistyczne programy do
+     budowania i tworzenia artefaktów oraz pracy kreatywnej i specjalistycznej (strony i aplikacje, grafika,
+     3D, dźwięk i muzyka, wideo, dokumenty, dane, bezpieczeństwo, wdrożenia). Paczka ma pełny zakres
+     skill-creatora: `SKILL.md` do 500 wierszy jako mapa, a wiedza rozłożona na pliki o konkretnym
+     przeznaczeniu — `references/` (tematy: opcje, scenariusze, integracje, diagnoza, receptury jakości),
+     `scripts/` (przetestowana powtarzalna logika), `assets/` (szablony, pliki wzorcowe, presety). Minimum
+     liczby plików nie istnieje, bo wynika z programu: program o szerokim zastosowaniu (Blender, FFmpeg,
+     ComfyUI, Next.js, Inkscape, DAW) ma paczkę rzędu kilkunastu do kilkudziesięciu plików; paczka
+     złożona z samego `SKILL.md` jest w tej klasie niezgodna.
+  Między tymi klasami są programy wąskie i proste (np. warstwa kosza `danaco-kosz-fuse`), których nie da
+  się rozwinąć w dodatkowe pliki bez wypełniaczy — mają jeden `SKILL.md` i to jest zgodne. Klasę ocenia się
+  dla każdego programu osobno pytaniem: czy dodatkowy plik da agentowi umiejętność, której nie ma bez niego?
+  Różnica skali: skill obsługi architektury aplikacji w Go to kilkanaście plików, skill `danaco-kosz-fuse`
+  — jeden.
+- Treść bez wypełniaczy i bez powtórzeń między plikami; każdy plik ma wyraźne przeznaczenie.
+- **Programy kreatywne** (grafika, obraz, 3D, wideo, dźwięk, strony i interfejsy; decyzja właściciela z
+  10.10.2026): paczka buduje kreatywność agenta, nie tylko obsługę programu — zawiera etap koncepcji
+  właściwy dla programu (idea przed wykonaniem, kierunki różniące się ideą, test koncepcji, banały
+  dziedziny do ominięcia) i przykłady, w których wynik wynika z idei. Ogólna metoda: skill zarządzany
+  `myslenie-koncepcyjne`.
+- **Programy wiodące** (decyzja właściciela z 10.10.2026): w każdej dziedzinie 3 najlepsze programy, jeden
+  z nich domyślny, mają paczki-treningi — nie omówienie programu, lecz materiał, który podnosi umiejętności
+  agenta (przepływ pracy, kryteria jakości z progami, typowe błędy agenta z poprawkami, rozpracowane
+  przykłady, skrypty kontroli wyniku, wzorce w `assets/`), zwykle kilkanaście plików. Pierwszeństwo mają
+  programy jakości wizualnej (strony, interfejsy aplikacji, grafika, obrazy, identyfikacja), gdzie model
+  jest najsłabszy; ich przykłady są sprawdzane zrzutem ekranu i oglądane. Wykaz:
+  `/danaco-nexus/danaco-projects/przebudowa-katalogu-programow/docs/wznowienie-2026-10-10/wiodace.tsv`,
+  instrukcja budowy: `brief-wiodace.md` w tym samym katalogu.
 - Progresywne ujawnianie: `SKILL.md` mówi, co i kiedy czytać dalej. Każdy plik z `references/`,
   `scripts/` i `assets/` jest wymieniony w `SKILL.md` (sekcja „Pliki paczki”) z jednym zdaniem,
   kiedy po niego sięgnąć. Każdy plik `references/*.md` zaczyna się akapitem „Kiedy czytać ten plik”,
@@ -206,7 +238,8 @@ opisy dziedzin) jest licencja Danaco na treść: pole `license` w `SKILL.md` (ro
 - Funkcji programu istniejącej tylko z powodu licencji (filtr `--komercyjne`, `--licencja`, plik
   licencji obok eksportu) nie opisujesz ani nie zalecasz; kod programu zostaje bez zmian.
 - Nazwy pól, opcji i plików w blokach kodu i w kodzie w wierszu (`license = "…"`, `--licenses`, `LICENSE`)
-  są składnią, nie adnotacją. Polskich słów „licencja” i „(nie)komercyjny” nie używasz nigdzie, także w kodzie.
+  są składnią, nie adnotacją. Komentarz w bloku kodu (`# …`, poza wierszami `# oczekiwane:`) jest prozą:
+  bez identyfikatorów licencji. Polskich słów „licencja” i „(nie)komercyjny” nie używasz nigdzie, także w kodzie.
 
 Wyjątki (kontrola ich nie sprawdza):
 

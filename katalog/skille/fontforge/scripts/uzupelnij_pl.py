@@ -1,7 +1,7 @@
+# skill: fontforge · danaco-id: danaco-id-0557 · program: fontforge · plik: scripts/uzupelnij_pl.py
 # Dobudowuje brakujące polskie litery z bazy + znaku diakrytycznego (g.build()), czyści kontury
 # (removeOverlap, correctDirection, addExtrema, round) i zapisuje wynik.
 # Użycie: fontforge -lang=py -script /ABS/uzupelnij_pl.py /ABS/wejscie.otf /ABS/wyjscie.otf
-# Uwaga licencyjna: modyfikacja kroju = utwór zależny; OFL wymaga zmiany nazwy przy Reserved Font Name.
 import fontforge, sys
 src, out = sys.argv[1], sys.argv[2]
 f = fontforge.open(src)
@@ -21,3 +21,4 @@ for g in f.glyphs():
 print("dobudowano:", ''.join(nowe) or '-')
 f.generate(out)
 f.close()
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

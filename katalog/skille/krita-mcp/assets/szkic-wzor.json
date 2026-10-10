@@ -1,0 +1,82 @@
+{
+ "_plik": {
+  "skill": "krita-mcp",
+  "danaco-id": "danaco-id-0576",
+  "program": "krita-mcp",
+  "plik": "assets/szkic-wzor.json"
+ },
+ "kroki": [
+  {
+   "narzedzie": "krita_new_canvas",
+   "argumenty": {
+    "width": 400,
+    "height": 300,
+    "name": "szkic",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "narzedzie": "krita_set_color",
+   "argumenty": {
+    "color": "#d02020"
+   }
+  },
+  {
+   "narzedzie": "krita_draw_shape",
+   "argumenty": {
+    "shape": "ellipse",
+    "x": 200,
+    "y": 150,
+    "width": 160,
+    "height": 120
+   }
+  },
+  {
+   "narzedzie": "krita_set_color",
+   "argumenty": {
+    "color": "#1e3a8a"
+   }
+  },
+  {
+   "narzedzie": "krita_draw_shape",
+   "argumenty": {
+    "shape": "rectangle",
+    "x": 20,
+    "y": 20,
+    "width": 100,
+    "height": 60
+   }
+  },
+  {
+   "narzedzie": "krita_set_brush",
+   "argumenty": {
+    "preset": "Basic",
+    "size": 8
+   }
+  },
+  {
+   "narzedzie": "krita_stroke",
+   "argumenty": {
+    "points": [
+     [
+      20,
+      250
+     ],
+     [
+      100,
+      200
+     ],
+     [
+      180,
+      260
+     ],
+     [
+      260,
+      240
+     ]
+    ]
+   }
+  }
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `krita-mcp` · danaco-id-0576 · plik `assets/szkic-wzor.json`"
+}

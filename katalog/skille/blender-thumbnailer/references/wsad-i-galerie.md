@@ -22,8 +22,8 @@ temat: "Wsad miniatur z katalogu, praca równoległa, odświeżanie, arkusz kont
 Pętla nie zatrzymuje się na pliku bez podglądu, bo każdy kod różny od zera trafia do osobnej gałęzi. W prawdziwym wsadzie zapisz wydruk do pliku raportu, zamiast tylko liczyć pominięte pliki.
 
 ```bash przepis
-blender -b --factory-startup -noaudio -P "$SKILL_DIR/scripts/buduj-plik-blend.py" -- pusta zrodlo/a.blend >/dev/null 2>&1
 mkdir -p zrodlo/podkatalog
+blender -b --factory-startup -noaudio -P "$SKILL_DIR/scripts/buduj-plik-blend.py" -- pusta zrodlo/a.blend >/dev/null 2>&1
 blender -b --factory-startup -noaudio -P "$SKILL_DIR/scripts/buduj-plik-blend.py" -- pusta zrodlo/podkatalog/b.blend >/dev/null 2>&1
 blender -b --factory-startup -noaudio -P "$SKILL_DIR/scripts/buduj-plik-blend.py" -- biblioteka zrodlo/biblioteka.blend >/dev/null 2>&1
 bash "$SKILL_DIR/scripts/miniatury-katalogu.sh" zrodlo miniatury

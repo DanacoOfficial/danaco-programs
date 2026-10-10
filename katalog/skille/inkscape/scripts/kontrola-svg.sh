@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/kontrola-svg.sh
 # Audyt pliku SVG przed oddaniem klientowi / publikacją na WWW.
 # Użycie: kontrola-svg.sh PLIK.svg   → tabela kontroli; kod 1, gdy jest BŁĄD (OSTRZ. nie blokuje).
 # Sprawdza: viewBox, wymiary, <text> i kroje, osadzone rastry, odwołania zewnętrzne, skrypty
@@ -28,3 +29,4 @@ dl=$(/usr/bin/grep -o -E '[0-9]+\.[0-9]{4,}' "$F" | wc -l); [ "$dl" -lt 20 ] || 
 id=$(go ' id="'); ok "$id atrybutów id"
 r=$(stat -c %s "$F"); [ "$r" -lt 50000 ] && ok "rozmiar $r B" || ost "rozmiar $r B – logo/ikona powinny mieć < 50 kB"
 [ "$B" -eq 0 ] && { echo "WYNIK: bez błędów"; exit 0; } || { echo "WYNIK: $B błędów"; exit 1; }
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

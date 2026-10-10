@@ -1,0 +1,71 @@
+/*
+ * skill: tailwindcss
+ * danaco-id: danaco-id-1246
+ * program: tailwindcss
+ * plik: assets/podstawy.css
+ * Warstwa bazowa współdzielona przez wzorce: obiecuje to, czego preflight Tailwinda nie daje.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pierscien, currentColor);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-zaznaczenie, Highlight);
+    color: inherit;
+  }
+
+  .liczby {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/podstawy.css`
+*/

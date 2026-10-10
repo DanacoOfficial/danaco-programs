@@ -1,6 +1,7 @@
 ---
 name: aplikacje-desktop-wails-dioxus-avalonia
 description: "Trzy frameworki aplikacji desktopowych: Wails 2.16 (Go + HTML/JS, WebKitGTK — na serwerze -tags webkit2_41), Dioxus 0.7 / dx (Rust + rsx!, desktop/web/mobile; dx new wymaga terminala — projekt ręcznie) i Avalonia (.NET + XAML, szablony avalonia.app/mvvm/xplat). Uczy wyboru frameworka, budowy i uruchomienia pod Xvfb na serwerze, kosztów (czas, rozmiar) i typowych awarii. Sięgaj przy „aplikacja desktopowa w Go/Rust/C#”, „Wails czy Tauri czy Avalonia”, „wails build nie znajduje webkit2gtk-4.0”, „dx new nie działa”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Wails, Dioxus, Avalonia — aplikacje desktopowe
@@ -123,5 +124,3 @@ timeout 10 xvfb-run -a dotnet bin/Debug/net*/AvApka.dll     # działa (124)
 - `rust`, `go` — języki logiki.
 - `appimage-budowanie`, `cargo-pakowanie` — dystrybucja na Linuksa.
 - `playwright` — testy frontu Wails w przeglądarce (ten sam HTML/JS).
-
-Licencje: Wails — MIT; Dioxus — MIT/Apache-2.0; Avalonia — MIT.

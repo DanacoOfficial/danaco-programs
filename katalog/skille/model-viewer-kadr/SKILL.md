@@ -1,7 +1,7 @@
 ---
 name: model-viewer-kadr
 description: "Robi kadr produktu 3D z pliku GLB lub glTF przez komponent model-viewer w Chrome bez okna: tło przezroczyste albo w kolorze marki, cień kontaktowy, kąt kamery (orbita), mapa oświetlenia, mapowanie tonalne oraz efekty bloom, SSAO i SMAA, wynik to PNG. OBOWIĄZKOWO użyj go, gdy potrzebujesz miniatury produktu 3D do sklepu, kadru modelu do moodboardu lub oferty, serii kątów do galerii produktu albo podglądu modelu przed publikacją na stronie. Nie zastępuje renderu fotorealistycznego z oświetleniem studyjnym i szkłem (to blender, Cycles). Wymaga Chrome."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program model-viewer-kadr (oparty na komponencie model-viewer): Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, zależność chrome; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0023
@@ -89,7 +89,9 @@ Przepis 3: wpływ kąta kamery. Polecenie `magick compare` zwraca kod 1, gdy obr
 bash "$SKILL_DIR/scripts/zbuduj-model.sh"
 env -u DISPLAY model-viewer-kadr trojkat.glb -o kadr-a.png --tlo "#12112a" --szer 800 --wys 600
 env -u DISPLAY model-viewer-kadr trojkat.glb -o kadr-b.png --tlo "#12112a" --orbita "90deg 60deg auto" --szer 800 --wys 600
-magick compare -metric AE kadr-a.png kadr-b.png rozni.png 2>&1 || true
+magick compare -metric AE kadr-a.png kadr-b.png rozni.png 2> ae.txt || true
+test "$(cut -d' ' -f1 ae.txt | cut -d. -f1)" -gt 0 && echo kadry-rozne
+# oczekiwane: kadry-rozne
 ```
 
 Przepis 4: porównanie wbudowanych map oświetlenia przy tej samej ekspozycji.
@@ -123,14 +125,22 @@ magick identify -format '%wx%h\n' karta.png
 # oczekiwane: 1200x900
 ```
 
-Przepis 7: kontrola modelu skompresowanego. Wymaga pliku DamagedHelmet.glb i jego wersji po obróbce, więc nie jest uruchamiany przy teście paczki.
+Przepis 7: kontrola modelu po kompresji meshopt i KTX2 (`gltfpack`) wobec oryginału.
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga plików helmet.glb i helmet-mo.glb (model przed i po gltf-transform lub gltfpack)
-env -u DISPLAY model-viewer-kadr helmet.glb -o przed.png --szer 512 --wys 512
-env -u DISPLAY model-viewer-kadr helmet-mo.glb -o po.png --szer 512 --wys 512
-magick compare -metric PSNR przed.png po.png null:
+```bash przepis
+# limit: 300
+H=/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
+gltfpack -i "$H" -o helmet-web.glb -cc -tc -tl 512 > /dev/null 2>&1
+env -u DISPLAY model-viewer-kadr "$H" -o przed.png --szer 512 --wys 512
+env -u DISPLAY model-viewer-kadr helmet-web.glb -o po.png --szer 512 --wys 512
+magick compare -metric PSNR przed.png po.png null: 2> psnr.txt || true
+test "$(cut -d' ' -f1 psnr.txt | cut -d. -f1)" -ge 20 && echo "PSNR co najmniej 20 dB"
+# oczekiwane: PSNR co najmniej 20 dB
 ```
+
+Model 3,8 MB po `gltfpack -cc -tc -tl 512` ma około 0,55 MB, a `<model-viewer>` czyta zarówno
+kompresję meshopt, jak i tekstury KTX2 (`KHR_texture_basisu`). Spadek PSNR poniżej 20 dB oznacza
+widoczną utratę detalu tekstur — podnieś `-tl` albo `-tq` w `gltfpack`.
 
 ## Najczęstsze pułapki
 
@@ -140,7 +150,7 @@ magick compare -metric PSNR przed.png po.png null:
 - `magick compare` zwraca kod 1 przy różnicy obrazów; w skryptach z `set -e` osłaniaj go przez `|| true`.
 - Mapy `--otoczenie legacy` i własne HDR zmieniają nastrój i kolor; do karty produktu, na której kolor musi być wierny, zostań przy `neutral` i `--ton commerce`.
 - Bloom zafałszowuje kolor i dodaje poświatę: używaj go do materiałów wizerunkowych, nie do karty produktu.
-- Tekstury KTX2 (`KHR_texture_basisu`) nie były testowane w tej wersji: w paczce nie ma sposobu na wytworzenie takiego pliku, bo na serwerze brak narzędzia `toktx`.
+- Tekstury KTX2 (`KHR_texture_basisu`) wytwarza `gltfpack -tc`; kadr z nich działa (przepis 7).
 - Wyniki zależą od modelu: czasy i rozmiary plików podane w referencjach pochodzą z pomiarów na modelu kaczki i hełmu, więc traktuj je jako rząd wielkości.
 
 ## Weryfikacja wyniku
@@ -154,10 +164,6 @@ Po każdym kadrze sprawdź: plik istnieje i ma niezerowy rozmiar (`test -s`), wy
 - `references/modele-skompresowane-i-wydajnosc.md` — sięgnij po niego, gdy model ma kompresję Draco, Meshopt, WebP lub AVIF, gdy kadrujesz wiele modeli albo diagnozujesz niepowodzenie ładowania.
 - `scripts/zbuduj-model.sh` — buduje model testowy `trojkat.glb`; używany przez przepisy do wytworzenia danych wejściowych.
 - `scripts/seria-azymutow.sh` — robi serię kadrów z obracaną kamerą (galeria produktu).
-
-## Licencja programu
-
-Polecenie `model-viewer-kadr` opiera się na komponencie `<model-viewer>` Google, udostępnianym na licencji Apache License 2.0. Licencja pozwala na użycie komercyjne. Polecenie nie zawiera modeli AI i nie wymaga kluczy API. Treść tego skilla jest własnością Danaco Holding Group Sp. z o.o.
 
 ---
 

@@ -1,0 +1,54 @@
+{
+ "_plik": {
+  "skill": "excalidraw-canvas",
+  "danaco-id": "danaco-id-0550",
+  "program": "excalidraw-canvas",
+  "plik": "assets/ksztalty-i-tekst.json"
+ },
+ "elementy": [
+  {
+   "id": "t1",
+   "type": "text",
+   "x": 0,
+   "y": -60,
+   "text": "Proces zamówienia",
+   "fontSize": 24
+  },
+  {
+   "id": "d1",
+   "type": "diamond",
+   "x": 0,
+   "y": 0,
+   "width": 120,
+   "height": 120,
+   "text": "Płatność?"
+  },
+  {
+   "id": "e1",
+   "type": "ellipse",
+   "x": 240,
+   "y": 0,
+   "width": 160,
+   "height": 80,
+   "text": "Start",
+   "strokeColor": "#e03131"
+  },
+  {
+   "id": "l1",
+   "type": "line",
+   "x": 0,
+   "y": 160,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     200,
+     0
+    ]
+   ]
+  }
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `excalidraw-canvas` · danaco-id-0550 · plik `assets/ksztalty-i-tekst.json`"
+}

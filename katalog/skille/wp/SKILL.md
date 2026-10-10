@@ -84,7 +84,7 @@ wp wc product list --fields=name,price,regular_price --format=csv --user=admin |
 # oczekiwane: 600
 # oczekiwane: active
 # oczekiwane: sklep PL: waluta PLN, VAT 23%
-# oczekiwane: Kubek Danaco,24.99,29.99
+# oczekiwane: "Kubek Danaco",24.99,29.99
 ```
 
 Sklep serwowany przez FrankenPHP: strona produktów, Store API z ceną brutto w groszach:
@@ -97,7 +97,7 @@ wp plugin activate woocommerce --quiet && bash "$SKILL_DIR/scripts/sklep-pl.sh" 
 wp wc product create --name="Kubek Danaco" --regular_price=29.99 --sale_price=24.99 --user=admin --porcelain > /dev/null
 frankenphp php-server --listen "127.0.0.1:$P" --root . > ../serwer.log 2>&1 & SRV=$!
 trap 'kill $SRV' EXIT; sleep 2
-curl -sL "http://127.0.0.1:$P/?post_type=product" | grep -m1 -o 'Kubek Danaco'
+curl -sL "http://127.0.0.1:$P/?post_type=product" > produkty.html && grep -m1 -o 'Kubek Danaco' produkty.html
 curl -s "http://127.0.0.1:$P/?rest_route=/wc/store/v1/products" | python3 -c "import json, sys; p=json.load(sys.stdin)[0]['prices']; print(p['price'], p['regular_price'], p['currency_code'])"
 # oczekiwane: Kubek Danaco
 # oczekiwane: 2499 2999 PLN

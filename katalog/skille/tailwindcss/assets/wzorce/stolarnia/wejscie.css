@@ -1,0 +1,62 @@
+/*
+ * skill: tailwindcss
+ * danaco-id: danaco-id-1246
+ * program: tailwindcss
+ * plik: assets/wzorce/stolarnia/wejscie.css
+ * Kierunek: ciepły redakcyjny. Papier, atrament, jeden akcent drewna, szeryfowy nagłówek.
+ */
+@import "tailwindcss" source(none);
+@import "../../podstawy.css";
+@source "./index.html";
+
+@theme {
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  --color-papier: #f5efe4;
+  --color-papier-glebszy: #ebe2d0;
+  --color-linia: #d4c7ae;
+  --color-atrament: #231c14;
+  --color-atrament-przygaszony: #4d4132;
+  --color-drewno: #7f4015;
+  --color-drewno-ciemne: #6b3510;
+  --color-mech: #3d5a3b;
+  --color-noc: #1e1913;
+  --color-noc-tekst: #efe6d6;
+  --color-noc-przygaszony: #d8cdb8;
+  --color-drewno-jasne: #f6c9a0;
+  --color-pierscien: #7f4015;
+  --color-zaznaczenie: #e3c9a6;
+
+  --text-etykieta: 0.8125rem;
+  --text-etykieta--line-height: 1.4;
+  --text-etykieta--letter-spacing: 0.14em;
+  --text-etykieta--font-weight: 600;
+  --text-drobny: 0.875rem;
+  --text-drobny--line-height: 1.55;
+  --text-tresc: 1.0625rem;
+  --text-tresc--line-height: 1.65;
+  --text-wstep: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --text-wstep--line-height: 1.55;
+  --text-podsekcja: 1.5rem;
+  --text-podsekcja--line-height: 1.25;
+  --text-podsekcja--letter-spacing: -0.005em;
+  --text-sekcja: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+  --text-sekcja--line-height: 1.08;
+  --text-sekcja--letter-spacing: -0.018em;
+  --text-tytul: clamp(2.625rem, 1.6rem + 4.4vw, 5rem);
+  --text-tytul--line-height: 1.02;
+  --text-tytul--letter-spacing: -0.028em;
+
+  --spacing-sekcja: clamp(4rem, 2.6rem + 6vw, 7.5rem);
+  --container-tresc: 72rem;
+  --radius-przycisk: 0.375rem;
+  --ease-wyjscie: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/stolarnia/wejscie.css`
+*/

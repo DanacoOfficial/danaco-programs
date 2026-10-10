@@ -1,8 +1,20 @@
+---
+skill: logo3d
+danaco-id: danaco-id-0021
+program: logo3d
+plik: references/bledy.md
+temat: "Objaw, przyczyna i naprawa dla logo3d"
+---
+
 # logo3d – objaw → przyczyna → naprawa
+
+## Kiedy czytać ten plik
+
+Czytaj, gdy render logo wychodzi płaski, prześwietlony, ciemny, migocze albo polecenie kończy się błędem — tabela objaw, przyczyna, naprawa.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `TypeError: … enum "BOTH" not found in ('FULL','BACK','FRONT','HALF')` przy `--svg` | Blender 5.2 importuje SVG jako krzywe 3D | naprawione 01.10.2026 w `logo3d.py` (krzywe → 2D); jeśli wróci po aktualizacji – kopia `kopie-programow/logo3d.py.przed` pokazuje stan sprzed |
+| `TypeError: … enum "BOTH" not found in ('FULL','BACK','FRONT','HALF')` przy `--svg` | Blender 5.2 importuje SVG jako krzywe 3D | naprawione 01.10.2026 w `logo3d.py` (krzywe → 2D); jeśli wróci po aktualizacji Blendera, sprawdź konwersję krzywych na 2D w funkcji importu SVG |
 | `Add-on not loaded: "io_import_curve_svg"` w logu | skrypt próbuje dwóch nazw dodatku | nieszkodliwe, gdy render powstaje (działa `io_curve_svg`) |
 | `SVG nie zawiera sciezek` | tekst albo same obrysy | `scripts/przygotuj-svg-3d.sh` |
 | plastik/mat prześwietlony (biały, różowy) | moce świateł dobrane pod metal | naprawione mnożnikiem `LOGO3D_DIELEKTRYK` (0,05); zbyt ciemno → 0,08–0,12 |
@@ -20,3 +32,8 @@
 | `f3d`: „No files loaded” dla GLB z gltfpack | f3d nie czyta EXT_meshopt_compression ani KHR_mesh_quantization | podgląd z wersji `gltfpack -noq` (robi to `glb-web.sh`) |
 | JPG bez przezroczystości | format | PNG albo `--tlo #kolor` |
 | `EEVEE` nie renderuje | brak GPU/OpenGL | CYCLES |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `logo3d` · danaco-id-0021 · plik `references/bledy.md`

@@ -73,6 +73,19 @@ grep -o 'height="48"' mail.svg
 # oczekiwane: height="48"
 ```
 
+### 3. Wykaz zestawów i dane do komponentu
+
+Dane JSON zachowują `currentColor`, więc kolor ustala CSS; `/collections` daje wykaz wszystkich zestawów.
+
+```bash przepis
+# limit: 300
+sh "$SKILL_DIR/scripts/sesja-iconify.sh" 'curl -s "$IKONY/collections" > zestawy.json; curl -s "$IKONY/lucide.json?icons=house,mail" > lucide.json'
+python3 -c 'import json; print("zestawów:", len(json.load(open("zestawy.json"))))'
+python3 -c 'import json; d = json.load(open("lucide.json")); print(sorted(d["icons"]), "currentColor" in d["icons"]["house"]["body"])'
+# oczekiwane: zestawów: 243
+# oczekiwane: ['house', 'mail'] True
+```
+
 ### Serwer na czas pracy nad stroną
 
 ```bash przepis-bez-uruchomienia

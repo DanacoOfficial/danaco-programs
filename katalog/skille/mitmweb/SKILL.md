@@ -13,8 +13,7 @@ metadata:
 
 # mitmweb
 
-Skill programu `mitmweb`: pośrednik HTTP(S) z panelem w przeglądarce. Ten plik jest rdzeniem i mapą paczki;
-szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
+Pośrednik HTTP(S) z panelem w przeglądarce dla człowieka; tematy szczegółowe w `references/`, skrypty prób w `scripts/`.
 
 ## 1. Do czego służy `mitmweb`
 
@@ -148,8 +147,10 @@ mitmweb --version
 ### Przepis 2: pomoc opisuje porty panelu
 
 ```bash przepis
-mitmweb --help 2>&1 | grep -q -- '--web-port' && echo opcja-web-port
-mitmweb --help 2>&1 | grep -q -- '--web-host' && echo opcja-web-host
+mitmweb --help > pomoc.txt 2>&1 || echo "pomoc kod=$?"
+grep -q -- '--web-port' pomoc.txt && echo opcja-web-port
+grep -q -- '--web-host' pomoc.txt && echo opcja-web-host
+# oczekiwane: pomoc kod=1
 # oczekiwane: opcja-web-port
 # oczekiwane: opcja-web-host
 ```
@@ -227,6 +228,7 @@ Po otwarciu tunelu przeglądarka łączy się z `http://127.0.0.1:8081/` z token
 | klient nie widzi pośrednika | klient łączy się z portem panelu | użyj portu `-p` |
 | aplikacja odrzuca CA | przypinanie certyfikatu | nie do obejścia konfiguracją |
 | port zajęty | pozostały proces | `ss -ltnp`, zatrzymaj po PID |
+| `mitmweb --help` kończy się kodem 1 | zachowanie tej wersji | w skryptach `\|\| true`, treść pomocy jest pełna |
 | adres z tokenem trafił do osób trzecich | udostępniony adres panelu | zatrzymaj proces, uruchom ponownie |
 | `~/.mitmproxy` niezapisywalny | ograniczenie konta | `--set confdir=KATALOG` |
 | błąd przy otwieraniu przeglądarki | brak przeglądarki na serwerze | `--no-web-open-browser` |
@@ -240,120 +242,7 @@ Po otwarciu tunelu przeglądarka łączy się z `http://127.0.0.1:8081/` z token
 5. Klient przechodzi przez pośrednika: żądanie `curl -x` z `--cacert` zwraca oczekiwaną treść.
 6. Po pracy: brak procesów na portach zadania.
 
-## 10. Scenariusze zleceń
-
-### Scenariusz A: pokazanie ruchu aplikacji człowiekowi
-
-1. Uruchom `mitmweb` z `--listen-host 127.0.0.1`, `--web-host 127.0.0.1` i `--no-web-open-browser`.
-2. Odczytaj adres z tokenem z logu.
-3. Otwórz tunel SSH do portu panelu na komputerze człowieka.
-4. Skieruj aplikację na pośrednika i zaufaj CA tylko w procesie klienta.
-5. Po zakończeniu zatrzymaj proces i usuń log.
-
-### Scenariusz B: diagnoza zapytań frontendu
-
-1. Uruchom odwrotne proxy przed backendem: `--mode reverse:http://127.0.0.1:3000`.
-2. Zmień adres bazowy API we frontendzie na adres pośrednika.
-3. W panelu obserwuj żądania; uzasadnione ustalenia zapisz w notatce bez sekretów.
-
-### Scenariusz C: ponowienie i eksport żądania
-
-1. W panelu wybierz przepływ.
-2. Edytuj i ponów żądanie albo wyeksportuj je jako polecenie `curl`.
-3. Wyeksportowane polecenie sprawdź przed wklejeniem do dokumentacji: zawiera nagłówki, także sekrety.
-
-### Scenariusz D: praca bez człowieka
-
-Użyj `mitmdump`. `mitmweb` nie jest przeznaczony do automatyzacji.
-
-## 11. Lista kontrolna
-
-Przed uruchomieniem:
-
-- [ ] `--listen-host 127.0.0.1` i `--web-host 127.0.0.1`,
-- [ ] `--no-web-open-browser`,
-- [ ] własny `--set confdir=KATALOG`,
-- [ ] cel lokalny albo własny,
-- [ ] dostęp z zewnątrz tylko tunelem SSH.
-
-Po pracy:
-
-- [ ] proces zatrzymany po PID, porty wolne,
-- [ ] log z adresem tokenu usunięty,
-- [ ] klucz `mitmproxy-ca.pem` nie opuścił zadania,
-- [ ] ustalenia zapisane bez sekretów.
-
-## 12. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| przepływ (flow) | para żądanie i odpowiedź widziana przez pośrednika |
-| panel | interfejs w przeglądarce wystawiany przez `mitmweb` |
-| token | sekret w adresie panelu, bez którego panel zwraca 403 |
-| CA | urząd certyfikacji; tu własne CA pośrednika |
-| pinning | przypinanie certyfikatu, odrzucanie obcego CA |
-| tryb odwrotny | pośrednik udaje serwer docelowy |
-| tunel SSH | przekierowanie portu przez SSH, jedyny dostęp do panelu z zewnątrz |
-| filtr | wyrażenie `~u`, `~m`, `~c` wybierające przepływy |
-
-## 13. Łączenie z innymi programami
-
-- `mitmdump`: ten sam silnik bez interfejsu, do skryptów i CI.
-- `mitmproxy`: ten sam silnik z interfejsem tekstowym.
-- `curl`, `httpx`: klienci testowi; `jq`: analiza treści JSON.
-- `zap`: skan podatności tej samej aplikacji lokalnej.
-- `testssl.sh`: konfiguracja TLS prawdziwego serwera.
-- `ssh`: tunel do panelu.
-
-## 14. Mapa: cel i opcja
-
-| Cel | Opcja lub polecenie |
-|---|---|
-| uruchomić panel dla człowieka | `mitmweb --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser` |
-| zmienić port pośrednika | `-p N` lub `--listen-port N` |
-| zmienić port panelu | `--web-port N` |
-| udawać serwer docelowy | `--mode reverse:http://127.0.0.1:3000` |
-| podmienić odpowiedź plikiem | `--map-local "\|regex-url\|ścieżka"` |
-| dopisać nagłówek odpowiedzi | `--modify-headers "/~s/Nagłówek/wartość"` |
-| zaufać CA celu | `--set ssl_verify_upstream_trusted_ca=cel.crt` |
-| użyć własnego katalogu CA | `--set confdir=KATALOG` |
-| załadować addon | `-s addon.py` |
-| udostępnić panel poza serwerem | tunel `ssh -L 8081:127.0.0.1:8081 danaco-nexus` |
-| zatrzymać pośrednika | `kill $(cat mitmweb.pid)` |
-
-## 15. Wzorce wywołań
-
-Panel i zwykłe proxy na loopbacku:
-
-```bash
-mitmweb --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser
-```
-
-Odwrotne proxy przed lokalną aplikacją:
-
-```bash
-mitmweb --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse:http://127.0.0.1:3000 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser
-```
-
-Panel w tle z zapisanym PID i logiem (adres z tokenem w `mitmweb.log`):
-
-```bash
-sh scripts/uruchom-panel.sh 8080 8081 --mode reverse:http://127.0.0.1:3000
-```
-
-Klient przez zwykłe proxy, z zaufaniem CA:
-
-```bash
-curl -x http://127.0.0.1:8080 --cacert $PWD/konf/mitmproxy-ca-cert.pem https://127.0.0.1:10095/dane.json
-```
-
-Zakończenie pracy:
-
-```bash
-kill $(cat mitmweb.pid)
-```
-
-## 16. Ustawianie zaufania CA w klientach
+## 10. Ustawianie zaufania CA w klientach
 
 Klient musi ufać CA pośrednika w swoim procesie. Sposób zależy od klienta:
 
@@ -372,7 +261,7 @@ Zasady:
 3. Po pracy usuń katalog `konf`, jeśli został utworzony w zadaniu.
 4. Błąd certyfikatu u klienta (`curl` kod 60) po starcie pośrednika oznacza brak zaufania do CA, a nie awarię.
 
-## 17. Pomiary
+## 11. Pomiary
 
 Sprawdzone 02.10.2026 dla wspólnego silnika rodziny:
 
@@ -385,56 +274,7 @@ Sprawdzone 02.10.2026 dla wspólnego silnika rodziny:
 | cel z certyfikatem samopodpisanym bez wskazania CA | 502 |
 | cel z `ssl_verify_upstream_trusted_ca` | 200 |
 
-## 18. Diagnoza problemów w kolejności kontroli
-
-1. **Panel nie odpowiada.** Sprawdź, czy port panelu jest otwarty: `ss -ltn | grep :PORT`; sprawdź log
-   `mitmweb.log`.
-2. **Panel zwraca 403.** Użyj adresu z tokenem z logu przy starcie.
-3. **Panel niedostępny z innego komputera.** Użyj tunelu SSH, nie zmieniaj `--web-host`.
-4. **Klient nie przechodzi przez pośrednika.** Sprawdź, czy łączy się z portem `-p`, a nie z portem panelu.
-5. **`curl` kod 60.** Dodaj `--cacert` z certyfikatem CA pośrednika.
-6. **Klient dostaje 502.** Wskaż CA celu przez `ssl_verify_upstream_trusted_ca`.
-7. **Aplikacja odrzuca CA mimo zaufania.** Przypinanie certyfikatu; nie obchodź konfiguracją.
-8. **Port zajęty przy starcie.** Zatrzymaj stary proces po PID: `ss -ltnp | grep :PORT`.
-
-## 19. Szablon notatki z przeglądu ruchu
-
-Dla każdego ustalenia zapisz wpis w tej samej kolejności pól:
-
-1. Adres i metoda żądania.
-2. Kod odpowiedzi i czas.
-3. Nagłówki istotne dla ustalenia (bez wartości sekretów).
-4. Co zaobserwowano: brakujący nagłówek, nieoczekiwane pole, zbędne wywołanie.
-5. Wniosek i rekomendowana zmiana w aplikacji.
-
-Zasady notatki:
-
-- nie wklejaj tokenów, ciasteczek ani danych osobowych, wskaż tylko ich lokalizację,
-- poleceń `curl` wyeksportowanych z panelu nie wklejaj do notatki bez usunięcia nagłówków z sekretami,
-- opisuj tylko to, co widać w przepływie,
-- jedno ustalenie to jeden wpis.
-
-## 20. Decyzje przy niejednoznacznej sytuacji
-
-| Sytuacja | Decyzja |
-|---|---|
-| klient nie obsługuje ustawienia proxy | tryb odwrotny i zmiana adresu bazowego |
-| człowiek ma oglądać ruch na swoim komputerze | tunel SSH do portu panelu |
-| aplikacja odrzuca CA | przypinanie certyfikatu; nie obchodź konfiguracją |
-| praca bez człowieka | `mitmdump` |
-| widok w terminalu zamiast przeglądarki | `mitmproxy` |
-| cel z certyfikatem samopodpisanym | `ssl_verify_upstream_trusted_ca`, nie `--ssl-insecure` na stałe |
-| adres z tokenem mógł wyciec | zatrzymaj proces i uruchom ponownie z nowym tokenem |
-
-## 20a. Czego nie robić z panelem
-
-- Nie zmieniaj `--web-host` na adres publiczny ani na `0.0.0.0`.
-- Nie przekazuj adresu z tokenem komunikatorom ani zgłoszeniom.
-- Nie zostawiaj panelu uruchomionego po diagnozie.
-- Nie używaj panelu do automatyzacji; do tego służy `mitmdump`.
-- Nie ufaj CA pośrednika w systemie, tylko w procesie klienta.
-
-## 21. Pliki paczki
+## 12. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

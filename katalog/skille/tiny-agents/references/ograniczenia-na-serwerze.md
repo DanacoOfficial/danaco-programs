@@ -83,7 +83,7 @@ Inference Providers (model zdalny) wymagają sieci i klucza `HF_TOKEN`. Bez nieg
 
 ## 6. Modele katalogu a wywoływanie narzędzi
 
-Polskie modele z katalogu (Bielik-Minitron 7B i Bielik 11B v3) uruchomione przez
+Polskie modele z katalogu (Bielik-Minitron 7B, wycofany 10.10.2026, i Bielik 11B v3) uruchomione przez
 `llama-server --jinja` na zapytanie z listą narzędzi odpowiadają tekstem: pole `tool_calls`
 jest puste (`None`), a wywołanie narzędzia model zmyśla w treści odpowiedzi. Agent z narzędziami
 potrzebuje modelu wytrenowanego do wywoływania funkcji. Na serwerze takiego pliku GGUF nie ma

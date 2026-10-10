@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/warianty-logo.py
 """Warianty kolorystyczne logo z jednego SVG (w krzywych) + kontrola kontrastu + plansza podglądu.
 
 Użycie:
@@ -129,3 +130,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

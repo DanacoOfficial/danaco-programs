@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<!-- skill: tailwindcss · danaco-id-1246 · program: tailwindcss · plik: assets/wzorce/formularz/index.html -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezerwacja wizyty – Pracownia Fizjoterapii Rdest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-tlo font-sans text-tresc text-tekst antialiased">
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="ostrzezenie" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5m0 3v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="zegar" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="tarcza" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Zm-3 9 2.2 2.2L15 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="border-b border-obrys bg-powierzchnia">
+  <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+    <a href="#" class="whitespace-nowrap font-display text-xl font-semibold">Pracownia Rdest</a>
+    <a href="tel:+48221234000" class="inline-flex min-h-11 items-center whitespace-nowrap text-pomoc font-medium text-akcent hover:text-akcent-najazd"><span class="hidden sm:inline">Wolisz zadzwonić?&nbsp;</span>22&nbsp;123&nbsp;40&nbsp;00</a>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-5 py-10 md:py-14">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+
+    <div>
+      <p class="text-pomoc font-medium uppercase tracking-[0.1em] text-akcent">Rezerwacja wizyty</p>
+      <h1 class="mt-3 font-display text-tytul font-medium">Umów wizytę u fizjoterapeuty</h1>
+      <p class="mt-4 max-w-[34rem] text-wstep text-przygaszony">Zajmie to około dwóch minut. Potwierdzenie z adresem gabinetu wyślemy SMS-em i e-mailem.</p>
+
+      <form novalidate class="mt-10 space-y-10" aria-describedby="podsumowanie-bledow">
+
+        <div id="podsumowanie-bledow" role="alert" class="flex gap-3 rounded-pole border border-blad/40 bg-blad-tlo p-4 text-blad">
+          <svg class="mt-0.5 size-5 shrink-0" aria-hidden="true"><use href="#ostrzezenie"/></svg>
+          <div>
+            <p class="font-semibold">Formularz wymaga dwóch poprawek</p>
+            <ul class="mt-1 list-inside list-disc">
+              <li><a href="#email" class="underline underline-offset-2">Adres e-mail</a> – brakuje znaku @</li>
+              <li><a href="#telefon" class="underline underline-offset-2">Telefon</a> – podaj numer, żebyśmy mogli potwierdzić termin</li>
+            </ul>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="text-sekcja">Rodzaj wizyty</legend>
+          <div class="mt-4 grid gap-3 sm:grid-cols-3">
+            <label class="relative flex min-h-16 cursor-pointer flex-col justify-between gap-1 sm:min-h-24 rounded-pole border border-obrys-pola bg-powierzchnia p-4 transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent-tlo has-[:checked]:ring-1 has-[:checked]:ring-akcent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien">
+              <input type="radio" name="rodzaj" value="pierwsza" checked class="peer sr-only">
+              <span class="font-medium">Pierwsza wizyta</span>
+              <span class="text-pomoc text-przygaszony">60 min · 220 zł</span>
+            </label>
+            <label class="relative flex min-h-16 cursor-pointer flex-col justify-between gap-1 sm:min-h-24 rounded-pole border border-obrys-pola bg-powierzchnia p-4 transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent-tlo has-[:checked]:ring-1 has-[:checked]:ring-akcent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien">
+              <input type="radio" name="rodzaj" value="kontrolna" class="peer sr-only">
+              <span class="font-medium">Wizyta kontrolna</span>
+              <span class="text-pomoc text-przygaszony">45 min · 180 zł</span>
+            </label>
+            <label class="relative flex min-h-16 cursor-pointer flex-col justify-between gap-1 sm:min-h-24 rounded-pole border border-obrys-pola bg-powierzchnia p-4 transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent-tlo has-[:checked]:ring-1 has-[:checked]:ring-akcent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien">
+              <input type="radio" name="rodzaj" value="terapia" class="peer sr-only">
+              <span class="font-medium">Terapia manualna</span>
+              <span class="text-pomoc text-przygaszony">50 min · 200 zł</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="text-sekcja">Termin</legend>
+          <p class="mt-1 text-pomoc text-przygaszony">Wolne terminy w czwartek, 16 października.</p>
+          <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            <label class="grid h-11 cursor-pointer place-items-center rounded-pole border border-obrys-pola bg-powierzchnia font-medium tabular-nums transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien"><input type="radio" name="godzina" class="sr-only">9:00</label>
+            <label class="grid h-11 cursor-not-allowed place-items-center rounded-pole border border-obrys bg-tlo font-medium tabular-nums text-przygaszony line-through decoration-1"><input type="radio" name="godzina" disabled class="sr-only"><span>10:00<span class="sr-only"> – zajęty</span></span></label>
+            <label class="grid h-11 cursor-pointer place-items-center rounded-pole border border-obrys-pola bg-powierzchnia font-medium tabular-nums transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien"><input type="radio" name="godzina" checked class="sr-only">11:30</label>
+            <label class="grid h-11 cursor-pointer place-items-center rounded-pole border border-obrys-pola bg-powierzchnia font-medium tabular-nums transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien"><input type="radio" name="godzina" class="sr-only">13:00</label>
+            <label class="grid h-11 cursor-pointer place-items-center rounded-pole border border-obrys-pola bg-powierzchnia font-medium tabular-nums transition-colors duration-150 hover:border-akcent has-[:checked]:border-akcent has-[:checked]:bg-akcent has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pierscien"><input type="radio" name="godzina" class="sr-only">16:15</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-5">
+          <legend class="text-sekcja">Twoje dane</legend>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="imie" class="block text-etykieta">Imię i nazwisko</label>
+              <input id="imie" name="imie" type="text" autocomplete="name" value="Joanna Wysocka" class="mt-1.5 h-12 w-full rounded-pole border border-obrys-pola bg-powierzchnia px-3.5 hover:border-przygaszony focus-visible:border-akcent focus-visible:shadow-pierscien-pola focus-visible:outline-none">
+            </div>
+            <div>
+              <label for="telefon" class="block text-etykieta">Telefon</label>
+              <input id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" aria-invalid="true" aria-describedby="telefon-blad" class="mt-1.5 h-12 w-full rounded-pole border-2 border-blad bg-powierzchnia px-3.5 focus-visible:shadow-pierscien-bledu focus-visible:outline-none">
+              <p id="telefon-blad" class="mt-1.5 flex items-start gap-1.5 text-pomoc text-blad"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#ostrzezenie"/></svg>Podaj numer telefonu, np. 600 123 456.</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="block text-etykieta">Adres e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="email-blad" value="joanna.wysocka.poczta.pl" class="mt-1.5 h-12 w-full rounded-pole border-2 border-blad bg-powierzchnia px-3.5 focus-visible:shadow-pierscien-bledu focus-visible:outline-none">
+            <p id="email-blad" class="mt-1.5 flex items-start gap-1.5 text-pomoc text-blad"><svg class="mt-0.5 size-4 shrink-0" aria-hidden="true"><use href="#ostrzezenie"/></svg>W adresie brakuje znaku @. Przykład: jan@poczta.pl.</p>
+          </div>
+
+          <div>
+            <label for="opis" class="flex items-baseline justify-between text-etykieta">Co Cię boli? <span class="text-pomoc font-normal text-przygaszony">opcjonalnie</span></label>
+            <textarea id="opis" name="opis" rows="4" aria-describedby="opis-pomoc" placeholder="Np. ból w dolnej części pleców po siedzeniu, od trzech tygodni" class="mt-1.5 w-full rounded-pole border border-obrys-pola bg-powierzchnia px-3.5 py-3 placeholder:text-przygaszony hover:border-przygaszony focus-visible:border-akcent focus-visible:shadow-pierscien-pola focus-visible:outline-none"></textarea>
+            <p id="opis-pomoc" class="mt-1.5 text-pomoc text-przygaszony">Fizjoterapeuta przeczyta to przed wizytą. Nie podawaj numeru PESEL.</p>
+          </div>
+        </fieldset>
+
+        <div class="space-y-5">
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" class="mt-0.5 size-5 shrink-0 rounded border-obrys-pola accent-akcent">
+            <span>Zgadzam się na przetwarzanie danych w celu umówienia wizyty. <a href="#" class="text-akcent underline underline-offset-2 hover:text-akcent-najazd">Informacja o danych osobowych</a></span>
+          </label>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button type="submit" class="inline-flex h-12 items-center justify-center gap-2 rounded-pole bg-akcent px-7 font-semibold text-white transition-colors duration-150 hover:bg-akcent-najazd focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:bg-obrys disabled:text-przygaszony">Zarezerwuj wizytę</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <aside class="lg:pt-24">
+      <div class="rounded-xl border border-obrys bg-powierzchnia p-6 lg:sticky lg:top-8">
+        <h2 class="text-sekcja">Twoja rezerwacja</h2>
+        <dl class="mt-4 divide-y divide-obrys">
+          <div class="py-3"><dt class="text-pomoc text-przygaszony">Wizyta</dt><dd class="mt-0.5 font-medium">Pierwsza wizyta, 60 min</dd></div>
+          <div class="py-3"><dt class="text-pomoc text-przygaszony">Termin</dt><dd class="mt-0.5 font-medium">czwartek, 16 października, 11:30</dd></div>
+          <div class="py-3"><dt class="text-pomoc text-przygaszony">Gabinet</dt><dd class="mt-0.5 font-medium">ul. Wiejska 8/12, Warszawa</dd></div>
+          <div class="flex items-baseline justify-between py-3"><dt class="text-pomoc text-przygaszony">Do zapłaty na miejscu</dt><dd class="font-display text-sekcja tabular-nums">220 zł</dd></div>
+        </dl>
+        <ul class="mt-2 space-y-3 text-pomoc text-przygaszony">
+          <li class="flex gap-2.5"><svg class="mt-0.5 size-4 shrink-0 text-akcent" aria-hidden="true"><use href="#zegar"/></svg>Bezpłatna zmiana terminu do 24 godzin przed wizytą.</li>
+          <li class="flex gap-2.5"><svg class="mt-0.5 size-4 shrink-0 text-akcent" aria-hidden="true"><use href="#tarcza"/></svg>Dane są dostępne wyłącznie dla fizjoterapeuty prowadzącego.</li>
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</main>
+</body>
+</html>
+<!-- ---
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/formularz/index.html` -->

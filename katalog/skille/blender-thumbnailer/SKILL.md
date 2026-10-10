@@ -2,7 +2,7 @@
 name: blender-thumbnailer
 description: "Wyciąga zapisaną w pliku .blend miniaturę podglądu (do 128 pikseli, zawsze PNG z kanałem alfa) bez uruchamiania Blendera i bez renderu, w kilkanaście milisekund, także z plików skompresowanych gzip i zstd. Sięgaj po blender-thumbnailer przy „miniatura pliku .blend”, „podgląd sceny do katalogu albo galerii”, „ikonki do biblioteki zasobów 3D”, „czy plik .blend ma podgląd”, „wsad miniatur z całego katalogu”. Plik bez miniatury (biblioteka, plik obcięty) kończy się kodem 6, plik niebędący plikiem Blendera kodem 9. Kadr w wybranej rozdzielczości to render blender -b, podgląd modeli glTF, STL i OBJ to f3d."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0010
   program: blender-thumbnailer
@@ -125,7 +125,7 @@ Nie wołaj pliku z katalogu `program/` wprost: polecenie z `/danaco-nexus/danaco
 Dzięki temu `blender-thumbnailer` działa tak samo z sesji konta admin, agent i z piaskownicy `run_program`.
 Warunek: dostęp do czytanego pliku `.blend` i do katalogu docelowego.
 Na pozostałych serwerach Danaco programu nie ma.
-Używaj go wyłącznie na danaco-nexus, bezpośrednio po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-3d`.
+Używaj go wyłącznie na danaco-nexus, bezpośrednio po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 
 ### Zasoby do ćwiczeń
 
@@ -280,7 +280,7 @@ k2=0; blender-thumbnailer tekst.blend b.png || k2=$?
 k3=0; blender-thumbnailer nie-ma.blend c.png || k3=$?
 k4=0; blender-thumbnailer >/dev/null || k4=$?
 echo "kody: $k1 $k2 $k3 $k4"
-ls *.png 2>/dev/null | wc -l
+find . -name '*.png' | wc -l
 # oczekiwane: kody: 6 9 1 255
 ```
 

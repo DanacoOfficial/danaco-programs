@@ -144,8 +144,7 @@ echo "kod=$?"
 ### Przepis 6: inspekcja nieistniejącego pliku kończy się błędem
 
 ```bash przepis
-audiocpp-audiocpp_gguf --inspect /danaco-nexus/danaco-cache/brak-takiego-pliku.gguf > /dev/null 2>&1
-echo "kod=$?"
+audiocpp-audiocpp_gguf --inspect /danaco-nexus/danaco-cache/brak-takiego-pliku.gguf > /dev/null 2>&1 || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 

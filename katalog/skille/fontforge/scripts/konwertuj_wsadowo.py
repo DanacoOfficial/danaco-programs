@@ -1,3 +1,4 @@
+# skill: fontforge · danaco-id: danaco-id-0557 · program: fontforge · plik: scripts/konwertuj_wsadowo.py
 # Konwersja wszystkich *.otf/*.ttf z katalogu do formatu docelowego (woff2, ttf, otf).
 # Użycie: fontforge -lang=py -script /ABS/konwertuj_wsadowo.py /ABS/wejscie /ABS/wyjscie woff2
 import fontforge, sys, glob, os
@@ -16,3 +17,4 @@ for p in pliki:
         print("BLAD", p, e)
 print(f"{ok} udanych, {len(pliki)-ok} bledow, {len(pliki)} plikow razem")
 sys.exit(0 if ok == len(pliki) else 1)
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/wektoryzuj-kolory.sh
 # Wektoryzacja logo WIELOBARWNEGO: kwantyzacja do N barw → maska każdej barwy → potrace →
 # jedno SVG (warstwy od najjaśniejszej). Kontrola: render SVG vs wejście (RMSE) + podgląd obok siebie.
 # Użycie: wektoryzuj-kolory.sh WEJ.png WYJ.svg [PALETA|N_BARW=4] [TURDSIZE=6]
@@ -42,3 +43,4 @@ echo "RMSE render vs wejście: $(awk -v r="$rmse" 'BEGIN{printf "%.2f", r*100}')
 magick "$T/o.png" "$T/r.png" +append -resize 1200x "${OUT%.svg}-porownanie.png"
 echo "podgląd: ${OUT%.svg}-porownanie.png (lewo wejście, prawo wektor)"
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

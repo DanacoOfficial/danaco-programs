@@ -94,7 +94,8 @@ Przepisy uruchamiane używają nazwanego serwera JACK ze sterownikiem dummy, zak
 ### Przepis 1: wersja programu
 
 ```bash przepis
-jalv --version 2>&1 | grep -o 'jalv 1.8.0'
+jalv --version > wersja.txt 2>&1 || true
+grep -o 'jalv 1.8.0' wersja.txt
 # oczekiwane: jalv 1.8.0
 ```
 
@@ -124,8 +125,7 @@ lv2info http://calf.sourceforge.net/plugins/Compressor | grep -o 'http://calf.so
 Wskazanie nieistniejącego serwera i zakaz jego uruchamiania daje błąd połączenia.
 
 ```bash przepis
-JACK_NO_START_SERVER=1 JACK_DEFAULT_SERVER=nie-ma-takiego-serwera timeout 10 jalv -i http://calf.sourceforge.net/plugins/Compressor < /dev/null > /dev/null 2>&1
-echo "kod=$?"
+JACK_NO_START_SERVER=1 JACK_DEFAULT_SERVER=nie-ma-takiego-serwera timeout 10 jalv -i http://calf.sourceforge.net/plugins/Compressor < /dev/null > /dev/null 2>&1 || echo "kod=$?"
 # oczekiwane: kod=1
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: pllum
-description: "Generuje i przeredagowuje tekst po polsku lokalnym modelem PLLuM 12B chat 2512 (GGUF Q4_K_M, llama.cpp na CPU, bez wysyłania danych poza serwer): formalny akapit oferty lub pisma, przeredagowanie na styl urzędowy, drugi wariant tekstu obok Bielika. Wolny: na współdzielonym serwerze od poniżej 1 do kilku tokenów na sekundę, minuty na akapit. Używaj, gdy tekst zawiera dane poufne lub osobowe, które nie mogą opuścić serwera, albo gdy praca ma działać offline — wtedy z kontrolą faktów skryptem paczki, bo model dopisuje lata, szablony [Nazwisko] i znaczniki [end of text]. Gdy dane mogą trafić do usługi zewnętrznej, pierwszym wyborem jest Claude. Pisownię sprawdza aspell lub hunspell, gramatykę LanguageTool, drugi model lokalny to bielik."
+description: "Generuje i przeredagowuje tekst po polsku lokalnym modelem PLLuM 12B chat 2512 (GGUF Q4_K_M, llama.cpp na CPU, bez wysyłania danych poza serwer): formalny akapit oferty lub pisma, przeredagowanie na styl urzędowy, drugi wariant tekstu obok Bielika. Wolny: na współdzielonym serwerze od poniżej 1 do kilku tokenów na sekundę, minuty na akapit. Używaj, gdy tekst zawiera dane poufne lub osobowe, które nie mogą opuścić serwera, albo gdy praca ma działać offline — wtedy z kontrolą faktów skryptem paczki, bo model dopisuje lata, szablony [Nazwisko] i znaczniki [end of text]. Gdy dane mogą trafić do usługi zewnętrznej, pierwszym wyborem jest Claude. Pisownię sprawdza hunspell lub hunspell, gramatykę LanguageTool, drugi model lokalny to bielik."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, CPU, model 7,5 GB w /danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -24,7 +24,7 @@ tekst nie opuszcza serwera — to jego jedyna przewaga nad Claude, który pisze 
 | tekst do przeredagowania może trafić do usługi zewnętrznej | Claude (pierwszy wybór) |
 | dane poufne lub osobowe, praca offline: pismo, oferta, przeredagowanie | `pllum` albo `bielik` |
 | drugi wariant tekstu poufnego do porównania | `pllum` obok `bielik` |
-| pisownia | `aspell`, `hunspell` |
+| pisownia | `hunspell` |
 | gramatyka i interpunkcja | LanguageTool |
 | podmiana stałego tekstu, szablon | szablon albo `sed`, nie model 12B |
 

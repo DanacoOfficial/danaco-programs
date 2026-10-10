@@ -27,7 +27,7 @@ Sprawdzone 02.10.2026.
 | `Error: Cannot use both budgets AND assertions` | `budgetsFile` + `assertions`/`preset` | asercje `resource-summary:<typ>:size|count` |
 | `Error: No assertions to use` (kod 1) | brak sekcji assert/presetu | dodaj asercje; w testach `--no-lighthouserc` |
 | `assert` „przechodzi”, choć nie powinien | wczytał stary `lighthouserc.json` z katalogu | czysty katalog roboczy (robi to `bramka-lhci.sh`) |
-| ✘ `errors-in-console`, „status of 404” | brak `favicon.ico` lub zasobu | dodaj zasób; sprawdź `audits['errors-in-console'].details.items` |
+| nieudany `errors-in-console`, „status of 404” | brak `favicon.ico` lub zasobu | dodaj zasób; sprawdź `audits['errors-in-console'].details.items` |
 | asercja na audycie „nie działa” | inny identyfikator w tej wersji (np. `viewport` vs `meta-viewport`) | lista `audits` z raportu JSON |
 | CLS 0 w mobile, a strona „skacze” | przesunięcie po oknie śladu | profil desktop + `$SKILL_DIR/scripts/cls-terenowy.mjs` |
 | `image-delivery-insight` mimo `srcset` | audyt porównuje z pikselami CSS, ignorując DPR | sprawdź wybór obrazu, ewentualnie `warn` z uzasadnieniem |

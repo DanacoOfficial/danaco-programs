@@ -358,9 +358,7 @@ jakich materiał trafił do projektu.
   zakazem odsprzedaży niezmienionego pliku i rejestracji jako znak towarowy; pełny regulamin:
   pixabay.com/service/license-summary/.
 
-Żaden z trzech programów nie zawiera modeli AI ani danych z osobną licencją — same wrappery API bez
-formalnej licencji open source (wewnętrzne narzędzia serwera Danaco); licencje dotyczą wyłącznie
-pobieranych przez nie materiałów. Warto też pamiętać, że regulaminy serwisów trzecich (Freesound,
+Regulaminy serwisów trzecich (Freesound,
 Pixabay, a nawet warunki API poszczególnych muzeów) mogą się zmieniać niezależnie od tych trzech
 wrapperów — kod skryptu pozostaje ten sam, ale warto od czasu do czasu zweryfikować aktualną treść
 regulaminu źródła przy długoterminowych projektach korzystających z tych narzędzi regularnie.

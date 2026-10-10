@@ -1,4 +1,16 @@
+---
+skill: logo3d
+danaco-id: danaco-id-0021
+program: logo3d
+plik: references/animacja.md
+temat: "Animacja logo 3D: typy ruchu, czasy, skrypt animuj.sh, kodowanie MP4 i WebM"
+---
+
 # Animacja logo 3D
+
+## Kiedy czytać ten plik
+
+Czytaj, gdy zlecenie dotyczy animacji logo 3D (intro, logo sting, pętla, reveal, obrót): wybór typu ruchu, liczby klatek, czasu renderu i kontroli płynności.
 
 Narzędzia: `scripts/animuj.sh` (logo3d → `.blend` → klatki → MP4 + WebM [+ GIF]) i
 `scripts/animacja-logo.py` (ruch w scenie). Typy:
@@ -49,5 +61,10 @@ dopiero po akceptacji; finał uruchamiaj w tle z `LIMIT` dopasowanym do liczby k
 2. Pas światła przed logo, skierowany na logo – prawie niewidoczny: pionowe czoło metalu odbija
    PODŁOGĘ przed sobą, a nie światło z przodu.
 3. Pas leżący na podłodze, świecący w górę + przygaszona blenda – smuga wyraźnie wędruje
-   (`examples/animacja-blysk-klatki.jpg`). Wniosek ogólny: ruch odblasku na metalu projektuje się
+   (`assets/animacja-blysk-klatki.jpg`). Wniosek ogólny: ruch odblasku na metalu projektuje się
    przez to, CO się odbija, nie przez to, co oświetla.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `logo3d` · danaco-id-0021 · plik `references/animacja.md`

@@ -170,9 +170,9 @@ i `-t 8`.
 ## Powiązane programy
 
 `pngquant` (stratna paleta przed `oxipng`), `cwebp`, `avifenc`, `cjxl` (formaty dla zdjęć),
-`magick`, `vips` (przetwarzanie przed optymalizacją). Programy `optipng` i `ect` wycofano z rejestru
-02.10.2026: `optipng -o2` był 3,4 raza wolniejszy i dawał większe pliki, `ect` 0.9.5 kończył się
-błędem segmentacji. Odpowiedniki opcji `optipng`: `-simulate` → `-d`, `-out`/`-dir` → `--out`/`--dir`,
+`magick`, `vips` (przetwarzanie przed optymalizacją), `ect` (PNG i JPEG w jednym wsadzie, pliki `.gz`;
+wyniki na PNG mieszane wobec `oxipng`, przy ważnych plikach porównaj oba). Program `optipng` wycofano
+z rejestru 02.10.2026: `optipng -o2` był 3,4 raza wolniejszy i dawał większe pliki. Odpowiedniki opcji `optipng`: `-simulate` → `-d`, `-out`/`-dir` → `--out`/`--dir`,
 `-fix` → `--fix`, `-preserve` → `-p`.
 
 ---

@@ -232,7 +232,7 @@ brakuje, a docelowy program AI (np. `whisperx`, środowisko `python-wiedza`) uż
 
 ```bash
 HF_HUB_OFFLINE=0 hf models info sdadas/polish-roberta-base-v2
-# id, sha 4a0bda6b…, pipeline_tag fill-mask, library_name transformers, gated False, license:apache-2.0
+# id, sha 4a0bda6b…, pipeline_tag fill-mask, library_name transformers, gated False
 # pliki: config.json, model.safetensors, pytorch_model.bin, tokenizer.json, …
 HF_HUB_OFFLINE=0 hf download sdadas/polish-roberta-base-v2 --dry-run
 # Will download 8 files … totalling 999.4M  (model.safetensors 498.0M + pytorch_model.bin 498.1M — te same wagi dwa razy)

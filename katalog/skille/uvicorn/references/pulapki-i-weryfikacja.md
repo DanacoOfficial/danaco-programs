@@ -59,8 +59,8 @@ P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20824 / ; echo "gotowosc: $?"
 kod=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:20824/)
 echo "http: $kod"
-kill $P; wait $P 2>/dev/null
-bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20824 / 3; echo "po zatrzymaniu: $?"
+kill $P; wait $P 2>/dev/null || true
+bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20824 / 3 || echo "po zatrzymaniu: $?"
 # oczekiwane: gotowosc: 0
 # oczekiwane: http: 200
 # oczekiwane: po zatrzymaniu: 1

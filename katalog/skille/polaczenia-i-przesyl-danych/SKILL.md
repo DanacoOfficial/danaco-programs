@@ -1,6 +1,7 @@
 ---
 name: polaczenia-i-przesyl-danych
 description: Przesył plików kodem słownym przez własny przekaźnik (croc), utrzymywanie tunelu SSH mimo zrywanych połączeń (autossh) i migracja/synchronizacja skrzynek pocztowych IMAP (imapsync) — trzy wąskie narzędzia do przenoszenia danych między maszynami.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Połączenia i przesył danych (croc, autossh, imapsync)
@@ -133,8 +134,3 @@ polecenia (widać w `ps` i w logu); szyfrowanie `--ssl1/--ssl2` (port 993) albo 
   `pkill -f wzorzec` (może trafić we własną powłokę lub cudzą instancję).
 - Porty tylko z puli zadania i tylko `127.0.0.1` przy próbach; po zakończeniu `ss -ltn` — wolne.
 - Sekrety (kody croc, hasła przekaźnika, IMAP) w plikach 0600, w poleceniach przez `$(< plik)`.
-
-## 6. Licencje
-
-croc — MIT; autossh — licencja BSD-podobna (autor Carson Harding); imapsync — „NO LIMIT PUBLIC
-LICENSE” (plik `LICENSE` instalacji; wcześniejsza wersja skilla błędnie podawała BSD).

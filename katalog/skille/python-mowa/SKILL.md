@@ -35,7 +35,7 @@ pośrednich i ok. dwa razy szybszy, gdy wystarcza sam tekst ze znacznikami słó
 | bardzo szybka transkrypcja na CPU (25 języków UE) | `parakeet` |
 | łączenie, przesuwanie i kontrola napisów SRT | `srt` |
 | odszumienie albo oddzielenie mowy przed transkrypcją | `deep-filter`, `demucs` |
-| tłumaczenie tekstu na inny język niż angielski | `python-tlumacz` |
+| tłumaczenie tekstu na inny język niż angielski | `madlad` (polski i angielski także `translateLocally`) |
 
 ## Opcje `transcribe()`
 

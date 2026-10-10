@@ -89,10 +89,12 @@ import cv2; from skimage import data
 img = cv2.cvtColor(data.astronaut(), cv2.COLOR_RGB2BGR)
 cv2.imwrite('rozmyte.png', cv2.resize(cv2.resize(img, (128, 128), interpolation=cv2.INTER_AREA), (512, 512), interpolation=cv2.INTER_CUBIC))"
 OMP_NUM_THREADS=4 python-twarze "$SKILL_DIR/scripts/popraw-twarze.py" rozmyte.png poprawione.png 2> log.txt
-for f in rozmyte.png poprawione.png; do magick "$f" -crop 110x140+170+50 +repage -colorspace gray -morphology Convolve Laplacian:0 -format "$f krawedzie=%[fx:standard_deviation*255 > 5 ? 1 : 0]\n" info:; done
+python-twarze -c "
+import cv2
+o = lambda p: cv2.Laplacian(cv2.cvtColor(cv2.imread(p)[50:190, 170:280], cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()
+print('ostrość wzrosła ponad 5 razy' if o('poprawione.png') > 5 * o('rozmyte.png') else 'bez poprawy')" 2>/dev/null
 # oczekiwane: poprawionych twarzy: 1
-# oczekiwane: rozmyte.png krawedzie=0
-# oczekiwane: poprawione.png krawedzie=1
+# oczekiwane: ostrość wzrosła ponad 5 razy
 ```
 
 Twarz pomniejszona do 128 px i powiększona z powrotem odzyskała ostre krawędzie (wariancja laplasjanu

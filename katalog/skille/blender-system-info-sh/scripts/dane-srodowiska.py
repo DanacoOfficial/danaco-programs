@@ -9,10 +9,15 @@ import sys
 import bpy
 
 scena = bpy.context.scene
-dostepne_silniki = [
-    wpis.identifier
-    for wpis in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
-]
+silnik_startowy = scena.render.engine
+dostepne_silniki = []
+for nazwa in ("CYCLES", "BLENDER_EEVEE", "BLENDER_WORKBENCH"):
+    try:
+        scena.render.engine = nazwa
+        dostepne_silniki.append(nazwa)
+    except TypeError:
+        pass
+scena.render.engine = silnik_startowy
 wersja_liczbowa = ".".join(str(czesc) for czesc in bpy.app.version)
 
 dane = [

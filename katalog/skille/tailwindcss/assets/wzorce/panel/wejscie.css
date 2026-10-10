@@ -1,0 +1,133 @@
+/*
+ * skill: tailwindcss
+ * danaco-id: danaco-id-1246
+ * program: tailwindcss
+ * plik: assets/wzorce/panel/wejscie.css
+ * Kierunek: narzędzie robocze. Chłodne, lekko niebieskawe neutralne, jeden akcent, tokeny semantyczne
+ * przełączane klasą .dark na <html>; klasy w HTML nie powtarzają wariantu dark:.
+ */
+@import "tailwindcss" source(none);
+@import "../../podstawy.css";
+@source "./index.html";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --tlo: #f4f6fa;
+  --powierzchnia: #ffffff;
+  --powierzchnia-wglebiona: #eef1f7;
+  --obrys: #dce1ec;
+  --obrys-mocny: #8b95ab;
+  --tekst: #121828;
+  --tekst-przygaszony: #465068;
+  --akcent: #3042c2;
+  --akcent-najazd: #26359f;
+  --akcent-na-akcencie: #ffffff;
+  --akcent-tekst: #28389f;
+  --akcent-tlo: #e6e9fb;
+  --ostrzezenie-tlo: #fdf0d2;
+  --ostrzezenie-tekst: #6b4200;
+  --blad-tlo: #fde4e1;
+  --blad-tekst: #8a160b;
+  --sukces-tlo: #dcf3e4;
+  --sukces-tekst: #14602f;
+  --info-tlo: #e1ecfb;
+  --info-tekst: #124a94;
+  --menu-tlo: #121828;
+  --menu-tekst: #c8cfe0;
+  --menu-aktywne-tlo: #232c45;
+  --menu-aktywne-tekst: #ffffff;
+  --cien: 0 1px 2px rgb(18 24 40 / 0.06);
+}
+
+.dark {
+  --tlo: #0c0f16;
+  --powierzchnia: #141925;
+  --powierzchnia-wglebiona: #101420;
+  --obrys: #242c3f;
+  --obrys-mocny: #5a657f;
+  --tekst: #e8ebf3;
+  --tekst-przygaszony: #cdd4e3;
+  --akcent: #4457d6;
+  --akcent-najazd: #5568e6;
+  --akcent-na-akcencie: #ffffff;
+  --akcent-tekst: #c0c9ff;
+  --akcent-tlo: #1c2344;
+  --ostrzezenie-tlo: #2f2410;
+  --ostrzezenie-tekst: #f8d98f;
+  --blad-tlo: #351a19;
+  --blad-tekst: #ffc2ba;
+  --sukces-tlo: #12301e;
+  --sukces-tekst: #bfe6cc;
+  --info-tlo: #14253f;
+  --info-tekst: #bcd8fb;
+  --menu-tlo: #090c13;
+  --menu-tekst: #ccd3e3;
+  --menu-aktywne-tlo: #1a2136;
+  --menu-aktywne-tekst: #ffffff;
+  --cien: 0 1px 2px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-tlo: var(--tlo);
+  --color-powierzchnia: var(--powierzchnia);
+  --color-wglebiona: var(--powierzchnia-wglebiona);
+  --color-obrys: var(--obrys);
+  --color-obrys-mocny: var(--obrys-mocny);
+  --color-tekst: var(--tekst);
+  --color-przygaszony: var(--tekst-przygaszony);
+  --color-akcent: var(--akcent);
+  --color-akcent-najazd: var(--akcent-najazd);
+  --color-na-akcencie: var(--akcent-na-akcencie);
+  --color-akcent-tekst: var(--akcent-tekst);
+  --color-akcent-tlo: var(--akcent-tlo);
+  --color-ostrzezenie-tlo: var(--ostrzezenie-tlo);
+  --color-ostrzezenie-tekst: var(--ostrzezenie-tekst);
+  --color-blad-tlo: var(--blad-tlo);
+  --color-blad-tekst: var(--blad-tekst);
+  --color-sukces-tlo: var(--sukces-tlo);
+  --color-sukces-tekst: var(--sukces-tekst);
+  --color-info-tlo: var(--info-tlo);
+  --color-info-tekst: var(--info-tekst);
+  --color-menu-tlo: var(--menu-tlo);
+  --color-menu-tekst: var(--menu-tekst);
+  --color-menu-aktywne-tlo: var(--menu-aktywne-tlo);
+  --color-menu-aktywne-tekst: var(--menu-aktywne-tekst);
+  --color-pierscien: var(--akcent-tekst);
+  --color-zaznaczenie: var(--akcent-tlo);
+  --shadow-karta: var(--cien);
+}
+
+@theme {
+  --text-mikro: 0.75rem;
+  --text-mikro--line-height: 1rem;
+  --text-mikro--letter-spacing: 0.06em;
+  --text-mikro--font-weight: 600;
+  --text-maly: 0.8125rem;
+  --text-maly--line-height: 1.25rem;
+  --text-tresc: 0.875rem;
+  --text-tresc--line-height: 1.375rem;
+  --text-podtytul: 1rem;
+  --text-podtytul--line-height: 1.5rem;
+  --text-podtytul--font-weight: 600;
+  --text-tytul: 1.5rem;
+  --text-tytul--line-height: 2rem;
+  --text-tytul--letter-spacing: -0.015em;
+  --text-tytul--font-weight: 650;
+  --text-kpi: 1.75rem;
+  --text-kpi--line-height: 2rem;
+  --text-kpi--letter-spacing: -0.02em;
+  --text-kpi--font-weight: 600;
+  --radius-pole: 0.5rem;
+}
+
+/*
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/panel/wejscie.css`
+*/

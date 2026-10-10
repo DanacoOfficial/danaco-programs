@@ -75,13 +75,13 @@ czas, siec albo pliki spoza modulu. Zasady:
 
 ## 5. Narzedzia tego skilla
 
-- **benchstat** (`golang.org/x/perf`, BSD-3): statystyczne porownanie `go test -bench`. Nie wnioskuj z
+- **benchstat** (`golang.org/x/perf`): statystyczne porownanie `go test -bench`. Nie wnioskuj z
   jednego pomiaru. `go test -bench=. -count=10 ./... > przed.txt`; po zmianie `> po.txt`;
   `benchstat przed.txt po.txt` (p-wartosc, przedzial).
 - **goda** (`github.com/loov/goda`): graf i waga zaleznosci pakietow. `goda graph ./...`,
   `goda tree ./...`, `goda cut ./...` (co odpadnie po usunieciu zaleznosci). Graf pakietow, nie wywolan
   (to `go-callvis`).
-- **mockery** (`github.com/vektra/mockery/v3`, BSD-3): atrapy interfejsow. Konfiguracja `.mockery.yaml`,
+- **mockery** (`github.com/vektra/mockery/v3`): atrapy interfejsow. Konfiguracja `.mockery.yaml`,
   `mockery` generuje do pakietu. Preferuj dyrektywe `tool` w `go.mod` (p. 4) zamiast wersji globalnej.
 
 ## 6. Czego nie robic

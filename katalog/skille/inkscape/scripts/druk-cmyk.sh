@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/druk-cmyk.sh
 # SVG → PDF do druku: tekst w krzywych, opcjonalny spad, konwersja RGB → CMYK (Ghostscript)
 # i kontrola: rozmiar strony, fonty, gradienty zamienione na obraz, średnie pokrycie farb, TAC.
 # Użycie: druk-cmyk.sh WEJ.svg WYJ.pdf [SPAD_MM=0]
@@ -55,3 +56,4 @@ if [ "$SPAD" != "0" ]; then
                                            || echo "spad:     zadrukowany (${brzeg%.*}% farby na górnej krawędzi)"
 fi
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

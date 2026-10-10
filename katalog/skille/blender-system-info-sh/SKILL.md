@@ -1,8 +1,8 @@
 ---
 name: blender-system-info-sh
-description: "Pomocnik z paczki Blendera 5.2.1: zbiera wersję Blendera, systemu i Pythona, buduje adres formularza zgłoszenia błędu na blender.org i próbuje otworzyć go w przeglądarce; na serwerze bez przeglądarki nic się nie otwiera, a wynik czytasz z wyjścia. Nie renderuje i nie tworzy grafiki. Sięgnij po ten skill, gdy trzeba zgłosić błąd Blendera twórcom, przygotować raport z wersją programu i systemu, odtworzyć błąd najmniejszą sceną albo ustalić, czy objaw to znana pułapka, a nie usterka. Sama wersja Blendera to blender --version, praca z modelem 3D to polecenie blender."
+description: "Pomocnik z paczki Blendera 5.2.1: zbiera wersję i commit Blendera oraz opis systemu, buduje adres formularza zgłoszenia błędu na blender.org i próbuje otworzyć go w przeglądarce; na serwerze bez przeglądarki adres wypisuje dopiero BROWSER=echo blender-system-info.sh. Nie renderuje i nie tworzy grafiki. Sięgnij po ten skill, gdy trzeba zgłosić błąd Blendera twórcom, przygotować raport z wersją programu i systemu, odtworzyć błąd najmniejszą sceną albo ustalić, czy objaw to znana pułapka, a nie usterka. Sama wersja Blendera to blender --version, praca z modelem 3D to polecenie blender."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0009
   program: blender-system-info.sh
@@ -16,15 +16,16 @@ metadata:
 ## Do czego służy i kiedy go użyć
 
 Polecenie `blender-system-info.sh` to pomocnik dołączony do paczki Blendera 5.2.1. Zbiera
-wersję Blendera, systemu i Pythona, buduje z nich adres formularza zgłoszenia błędu na
+wersję Blendera z gałęzią i skrótem commita oraz opis systemu, buduje z nich adres formularza zgłoszenia błędu na
 blender.org i próbuje otworzyć ten adres w przeglądarce. Na serwerze danaco-nexus nie ma
-przeglądarki, więc nic się nie otwiera; wynik odczytuje się z wyjścia polecenia.
+przeglądarki, więc samo polecenie wypisuje tylko „Collecting system information...”; adres
+z danymi wypisuje dopiero `BROWSER=echo blender-system-info.sh`.
 `blender-system-info.sh` niczego nie renderuje i nie tworzy grafiki.
 
 Używaj `blender-system-info.sh`, gdy:
 
 - zgłaszasz błąd Blendera do twórców i potrzebujesz kompletu danych o programie i systemie,
-- przygotowujesz raport o błędzie i chcesz mieć wersję Blendera, systemu i Pythona w jednym
+- przygotowujesz raport o błędzie i chcesz mieć wersję Blendera i systemu w jednym
   miejscu.
 
 Kiedy sięgnąć po inny program serwera:
@@ -55,15 +56,17 @@ zapisuje niczego w katalogu programów.
 
 ## Co robi i czego nie robi
 
-- Zbiera: wersję Blendera, system operacyjny i wersję Pythona.
+- Zbiera: wersję Blendera z gałęzią i commitem (`broken_version`) oraz system z jądrem i glibc
+  (`os`); w polu `gpu` wstawia tylko odnośnik do instrukcji. Wersję Pythona daje `dane-srodowiska.py`.
 - Buduje adres formularza zgłoszenia błędu z wypełnionymi danymi środowiska.
-- Próbuje otworzyć adres w przeglądarce; na serwerze bez przeglądarki nie dzieje się nic.
+- Przekazuje adres do przeglądarki z modułu `webbrowser` Pythona; zmienna `BROWSER=echo` zamienia
+  przeglądarkę na wypisanie adresu.
 - Nie renderuje, nie otwiera sceny, nie sprawdza poprawności projektów i nie wysyła zgłoszenia.
 - Nie diagnozuje błędu: dostarcza tylko dane o środowisku. Opis kroków do odtworzenia musisz
   przygotować sam (`references/minimalne-odtworzenie.md`).
 
 Zgłoszenie błędu składa człowiek w formularzu; adres z wypełnionymi danymi bierzesz z wyjścia
-polecenia. Szczegółowy przebieg i listę rzeczy do załączenia opisuje `references/zgloszenie-bledu.md`.
+`BROWSER=echo blender-system-info.sh`. Szczegółowy przebieg i listę rzeczy do załączenia opisuje `references/zgloszenie-bledu.md`.
 
 ## Model mentalny
 
@@ -137,30 +140,34 @@ test -s r0001.png && echo plik-utworzony
 # oczekiwane: plik-utworzony
 ```
 
-### Nazwy silników renderu
+### Adres formularza z danymi środowiska
 
 ```bash przepis
-blender -b --factory-startup --python-expr "import bpy; print('silniki:', [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items])" | grep silniki
-# oczekiwane: CYCLES
+BROWSER=echo blender-system-info.sh > adres.txt
+grep -o 'broken_version=[^&]*' adres.txt | python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote_plus(sys.stdin.read().strip()))'
+grep -c '^https://redirect.blender.org/?type=bug_report' adres.txt
+# oczekiwane: broken_version=5.2.1 LTS
+# oczekiwane: 1
 ```
 
-Jeśli w wyniku brakuje `CYCLES` albo pojawia się nazwa, której nie znasz, to jest dana do
-zgłoszenia.
+Adres zawiera pola `os`, `gpu` (tylko odnośnik do instrukcji: pomocnik nie zbiera danych karty
+graficznej) i `broken_version` z gałęzią i skrótem commita. Skopiuj go do zgłoszenia i dopisz dane
+z `dane-srodowiska.py`.
 
-### Zebranie danych do zgłoszenia błędu
+### Samo polecenie bez przeglądarki
 
-```bash przepis-bez-uruchomienia
-# powód: wynik zależy od systemu, a pomocnik próbuje otworzyć przeglądarkę, której serwer nie ma
-blender-system-info.sh
+```bash przepis
+env -u BROWSER blender-system-info.sh > samo.txt 2>&1
+cat samo.txt
+# oczekiwane: Collecting system information...
 ```
-
-Wynik odczytaj z wyjścia polecenia; adres formularza z wypełnionymi danymi skopiuj do
-zgłoszenia. Dopisz własne dane z `dane-srodowiska.py`.
 
 ## Najczęstsze pułapki
 
-- Polecenie próbuje otworzyć przeglądarkę, a na serwerze jej nie ma; brak okna nie jest błędem,
-  wynik czytaj z wyjścia.
+- Bez `BROWSER=echo` polecenie kończy się kodem 0 i wypisuje tylko „Collecting system
+  information...”: adres poszedł do nieistniejącej przeglądarki.
+- Pomocnik działa tylko przez nakładkę w `bin/` albo pełną ścieżkę programu: wyznacza katalog
+  Pythona z `$0`, więc kopia lub dowiązanie w innym miejscu daje „Failed to find Python executable”.
 - Samo `blender-system-info.sh` nie dowodzi usterki: najpierw sprawdź listę znanych pułapek.
 - Raport bez najmniejszej sceny odtwarzającej błąd jest trudny do zbadania; twórcy nie widzą
   Twoich plików.
@@ -169,7 +176,7 @@ zgłoszenia. Dopisz własne dane z `dane-srodowiska.py`.
 
 ## Weryfikacja wyniku
 
-1. Wyjście `blender-system-info.sh` zawiera wersję Blendera 5.2.1, system i wersję Pythona.
+1. Adres z `BROWSER=echo blender-system-info.sh` zawiera `os` i `broken_version=5.2.1+LTS`.
 2. Dane z `dane-srodowiska.py` zgadzają się z wyjściem pomocnika (wersja, system).
 3. Minimalna scena renderuje się na ustawieniach fabrycznych i daje niepusty plik (`test -s`).
 4. Opis zgłoszenia ma: oczekiwany wynik, rzeczywisty wynik, kroki odtworzenia i dane środowiska.

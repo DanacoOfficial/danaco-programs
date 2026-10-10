@@ -1,7 +1,7 @@
 ---
 name: serwery-jezyka-lsp
 description: "Paczka trzech serwerów języka (LSP — Language Server Protocol) — jdtls (Java, Eclipse JDT LS), bash-language-server (Bash) i yaml-language-server (YAML) — dających diagnostykę, definicje, odwołania, podpowiedzi i formatowanie przez ustandaryzowany protokół JSON-RPC. Sięgaj po tę paczkę, gdy agent (albo edytor, którego konfigurację agent przygotowuje) potrzebuje analizy semantycznej kodu Java/Bash/YAML wykraczającej poza prosty lint — nawigacja po symbolach, podpowiedzi kontekstowe, walidacja wg schematu. Do jednorazowej kontroli bez integracji edytora zwykle prostsze jest bezpośrednie narzędzie (shellcheck dla Bash, yamllint/spectral dla YAML) — patrz sekcja ”kiedy NIE używać”."
-license: jdtls — Eclipse Public License 2.0; bash-language-server — MIT; yaml-language-server — MIT. Wszystkie bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # serwery-jezyka-lsp — jdtls, bash-language-server, yaml-language-server
@@ -313,10 +313,3 @@ int`. Zimny start jdtls z indeksowaniem JDK trwa kilkadziesiąt sekund (cały pr
   na notyfikacje `textDocument/publishDiagnostics` przychodzące od serwera asynchronicznie — to
   wykracza poza minimalny klient z sekcji 3, ale ten sam schemat nagłówka `Content-Length` obsługuje
   pełną sekwencję.
-
-## 7. Licencja
-
-`jdtls` (Eclipse JDT Language Server) — **Eclipse Public License 2.0**. `bash-language-server` i
-`yaml-language-server` — **MIT**. Wszystkie trzy bez ograniczeń użycia komercyjnego; EPL 2.0 ma
-specyficzne (permisywne, ale odrębne od MIT/Apache) warunki dotyczące dystrybucji zmodyfikowanego
-kodu źródłowego samego `jdtls` — nie dotyczy to analizowanego nim kodu Java klienta.

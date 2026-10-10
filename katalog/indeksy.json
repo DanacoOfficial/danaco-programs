@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1261,
+  "nastepny": 1263,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -192,7 +192,7 @@
       "typ": "program",
       "nazwa": "bielik-minitron",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0033": {
       "typ": "program",
@@ -252,7 +252,7 @@
       "typ": "program",
       "nazwa": "moondream",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0043": {
       "typ": "program",
@@ -924,7 +924,7 @@
       "typ": "program",
       "nazwa": "normalizer",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0155": {
       "typ": "program",
@@ -2244,13 +2244,13 @@
       "typ": "program",
       "nazwa": "argos-translate",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0375": {
       "typ": "program",
       "nazwa": "aspell",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0376": {
       "typ": "program",
@@ -2658,7 +2658,7 @@
       "typ": "program",
       "nazwa": "python-tlumacz",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0444": {
       "typ": "program",
@@ -4032,7 +4032,7 @@
       "typ": "program",
       "nazwa": "codespell",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0673": {
       "typ": "program",
@@ -7581,6 +7581,18 @@
       "typ": "program",
       "nazwa": "decap-server",
       "dzial": "web",
+      "stan": "aktywny"
+    },
+    "danaco-id-1261": {
+      "typ": "program",
+      "nazwa": "ect",
+      "dzial": "obraz",
+      "stan": "aktywny"
+    },
+    "danaco-id-1262": {
+      "typ": "program",
+      "nazwa": "uvq",
+      "dzial": "wideo",
       "stan": "aktywny"
     }
   }

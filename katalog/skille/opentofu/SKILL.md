@@ -1,13 +1,13 @@
 ---
 name: opentofu
-description: "Zarządzanie infrastrukturą jako kodem poleceniem `tofu` (OpenTofu, otwarty fork Terraform): init, plan, apply, destroy, state i workspace na plikach .tf/.tofu. Sięgaj przy „postaw infrastrukturę”, „terraform/opentofu plan”, „wdroż zasoby chmurowe”, „zarządzaj stanem”, a także gdy skanery checkov/trivy zgłaszają pliki .tf, które trzeba zweryfikować planem. Kompatybilny z modułami i dostawcami Terraform, licencja MPL-2.0."
+description: "Zarządzanie infrastrukturą jako kodem poleceniem `tofu` (OpenTofu, otwarty fork Terraform): init, plan, apply, destroy, state i workspace na plikach .tf/.tofu. Sięgaj przy „postaw infrastrukturę”, „terraform/opentofu plan”, „wdroż zasoby chmurowe”, „zarządzaj stanem”, a także gdy skanery checkov/trivy zgłaszają pliki .tf, które trzeba zweryfikować planem. Kompatybilny z modułami i dostawcami Terraform."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # opentofu (tofu) — infrastruktura jako kod
 
 ## 1. Do czego i kiedy
-`tofu` to OpenTofu — otwarty, zgodny z Terraform silnik infrastruktury jako kodu (MPL-2.0).
+`tofu` to OpenTofu — otwarty, zgodny z Terraform silnik infrastruktury jako kodu.
 Czyta pliki `.tf`/`.tofu`, buduje graf zasobów i doprowadza infrastrukturę do stanu opisanego
 w kodzie. Używaj zamiast Terraform (którego na serwerze nie ma), również do weryfikacji planem
 plików Terraform wskazanych przez `checkov` i `trivy`.

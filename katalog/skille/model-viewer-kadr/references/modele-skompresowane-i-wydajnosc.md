@@ -27,7 +27,7 @@ Sięgnij po ten plik, gdy model przekazany poleceniu `model-viewer-kadr` został
 
 Od 1 października 2026 polecenie `model-viewer-kadr` ładuje dekodery lokalnie: dekoder Draco z biblioteki three (katalog `three/examples/jsm/libs/draco/gltf/`), dekoder Meshopt z modułu `meshopt_decoder.module.js` przez podkładkę, a ścieżka dla KTX2 jest ustawiona na `libs/basis/`. Dlatego modele z geometrią skompresowaną Draco lub Meshopt oraz z teksturami WebP lub AVIF kadrują się poprawnie. Wcześniej modele z Meshopt kończyły się niepowodzeniem ładowania (`blad: model-viewer: loadfailure`).
 
-Ścieżka KTX2 nie była testowana: do wytworzenia takiego pliku potrzebne jest narzędzie `toktx`, którego na serwerze brakuje. Nie obiecuj więc poprawnego kadru modelu z teksturami KTX2 bez próby na konkretnym pliku. Kopia pliku programu sprzed zmiany leży w katalogu weryfikacji z 1 października 2026 (`/danaco-nexus/danaco-programs/katalog/weryfikacja-2026-10-01/kopie-programow/model-viewer-kadr.mjs.przed`); to informacja historyczna, nie ścieżka do używania w pracy.
+Tekstury KTX2 (`KHR_texture_basisu`) kadrują się poprawnie: sprawdzone 10.10.2026 na modelu DamagedHelmet po `gltfpack -cc -tc -tl 512` (3,8 MB → 0,55 MB, kadr 512×512 w około 6 s). Plik KTX2 wytwarza na serwerze `gltfpack -tc` albo `-tu`.
 
 ## 2. Kontrola jakości kompresji
 
@@ -88,7 +88,7 @@ Zawsze `env -u DISPLAY`: bez tego wywołanie może próbować połączyć się z
 | Objaw | Prawdopodobna przyczyna | Co zrobić |
 |---|---|---|
 | niepowodzenie ładowania modelu | uszkodzony lub niezgodny ze specyfikacją plik | uruchom `gltf-waliduj` na tym samym pliku |
-| model poprawny w walidatorze, ale niepowodzenie w kadrze | rozszerzenie bez dostępnego dekodera (na przykład KTX2) | sprawdź `extensionsUsed`, zrób kadr wersji bez tej kompresji |
+| model poprawny w walidatorze, ale niepowodzenie w kadrze | rozszerzenie bez dostępnego dekodera | sprawdź `extensionsUsed`, zrób kadr wersji bez tej kompresji |
 | bardzo długi czas kadru | duży model lub tekstury | zmniejsz poleceniem `gltf-transform` albo `gltfpack`, potem powtórz |
 | wywołanie wisi | zajęty ekran wirtualny | użyj `env -u DISPLAY` |
 | pusty lub nieoczekiwany obraz | kamera nie obejmuje modelu albo model ma skalę nietypową | zmień `--orbita`, porównaj dwa kadry poleceniem `magick compare` |
@@ -97,7 +97,6 @@ Zawsze `env -u DISPLAY`: bez tego wywołanie może próbować połączyć się z
 ## 8. Ograniczenia
 
 - Brak trybu wsadowego w jednym procesie; koszt startu Chrome powtarza się przy każdym kadrze.
-- Ścieżka KTX2 nie była testowana (brak `toktx` na serwerze).
 - Efekty i mapa oświetlenia wydłużają czas kadru, a zmieniają wygląd w sposób, który wymaga oceny wzrokowej.
 - To podgląd w przeglądarce, nie renderer fotorealistyczny: szkło, złożone odbicia i światło studyjne wymagają `blender`.
 - Wskaźniki jakości (PSNR) mierzą różnicę obrazów, nie ich estetykę; ocena końcowa należy do człowieka.

@@ -1,0 +1,118 @@
+---
+name: glom
+description: "Wyciąga i przebudowuje zagnieżdżony JSON jedną deklaratywną specyfikacją (glom 25.12.0, CLI biblioteki Pythona): ścieżki z kropkami i indeksami list, mapowanie list, nowy słownik wynikowy, wartości domyślne (Coalesce), filtr (SKIP) i agregacja (sum, len) w trybie --spec-format python-full, --scalar do skryptów. Sięgaj po ten skill, gdy trzeba przemapować odpowiedź API na płaski słownik, zebrać pole z listy zagnieżdżonych obiektów, odczytać jedną głęboką wartość z dokładnym komunikatem o brakującym poziomie albo zapisać mapowanie API na model jako jedną specyfikację. Proste filtry i CSV to jq, szukanie ścieżki w nieznanym JSON to gron, YAML to yq."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0137
+  program: glom
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "25.12.0"
+---
+
+# glom
+
+Polecenie `glom` to CLI biblioteki glom 25.12.0 ze środowiska Pythona Semgrepa
+(`/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python`). Specyfikacja opisuje
+kształt wyniku: napis to ścieżka, krotka to kolejne kroki, lista to „dla każdego elementu”, słownik
+to nowy obiekt.
+
+## Kiedy glom, a kiedy inny program
+
+| Zadanie | Program |
+|---|---|
+| mapowanie zagnieżdżonego JSON na nowy słownik, jedna specyfikacja jako dokumentacja mapowania | `glom` |
+| filtr, selekcja, suma, eksport do CSV w potoku powłoki | `jq` |
+| „gdzie w tym JSON jest pole X” | `gron` |
+| YAML (glom nie ma tu PyYAML) i edycja konfiguracji | `yq` |
+| logika z więcej niż trzema lambdami | zwykły skrypt Pythona |
+
+## Składnia i tryby specyfikacji
+
+```bash
+glom [--target-file PLIK] [--spec-format python|python-full|json] [--indent N] [--scalar] SPEC
+```
+
+- Dane: stdin albo `--target-file`. Drugi argument pozycyjny to **tekst danych**, nie nazwa pliku —
+  `glom spec plik.json` kończy się `JSONDecodeError`.
+- Flagi przed specyfikacją; po niej CLI zgłasza `too many arguments`.
+- `--spec-format python` (domyślny) przyjmuje tylko literały: napisy, krotki, listy, słowniki.
+- `--spec-format python-full` wykonuje wyrażenie Pythona z dostępem do `Coalesce`, `SKIP`, `T`,
+  `sum`, `len`, `lambda` — tu robisz wartości domyślne, filtry i agregacje.
+- Wyjście JSON ma znaki spoza ASCII jako `Ł` (`Łódź` → `"Łódź"`); do czytania
+  przepuść przez `jq .` albo użyj `--scalar` dla pojedynczej wartości.
+- `--scalar` wypisuje gołą wartość **bez końca wiersza** — w pętli dopisz `; echo`.
+- Brak klucza: `PathAccessError: could not access 'telefon', part 1 of Path('klient', 'telefon')`,
+  kod 1; komunikat wskazuje poziom ścieżki, który zawiódł.
+
+## Przepisy
+
+### Pole z każdego elementu listy
+
+```bash przepis
+cat > d.json <<'JSON'
+{"pozycje":[{"produkt":{"nazwa":"Krzesło"},"ilosc":2},{"produkt":{"nazwa":"Stół"},"ilosc":3}]}
+JSON
+glom --indent 0 --target-file d.json '("pozycje", ["produkt.nazwa"])' | jq -c .
+# oczekiwane: ["Krzesło","Stół"]
+```
+
+### Nowy słownik z odpowiedzi API
+
+```bash przepis
+cat > api.json <<'JSON'
+{"klient":{"nazwa":"Łódzka Sp. z o.o.","adresy":[{"miasto":"Łódź","kod":"90-001"},{"miasto":"Kraków"}]}}
+JSON
+glom --indent 0 --target-file api.json '{"firma": "klient.nazwa", "miasta": ("klient.adresy", ["miasto"])}' | jq -c .
+# oczekiwane: {"firma":"Łódzka Sp. z o.o.","miasta":["Łódź","Kraków"]}
+```
+
+### Wartość domyślna, filtr i suma (python-full)
+
+```bash przepis
+cat > d.json <<'JSON'
+{"klient":{"adresy":[{"kod":"90-001"},{}]},"pozycje":[{"n":"A","ilosc":2},{"n":"B","ilosc":3}]}
+JSON
+glom --spec-format python-full --indent 0 --target-file d.json '("klient.adresy", [Coalesce("kod", default=None)])'
+glom --spec-format python-full --scalar --target-file d.json '("pozycje", ["ilosc"], sum)'; echo
+glom --spec-format python-full --indent 0 --target-file d.json '("pozycje", [lambda p: p if p["ilosc"] > 2 else SKIP], ["n"])'
+# oczekiwane: ["90-001", null]
+# oczekiwane: 5
+# oczekiwane: ["B"]
+```
+
+### Pojedyncza wartość w skrypcie i brakujący klucz
+
+```bash przepis
+echo '{"klient":{"adresy":[{"miasto":"Łódź"}]}}' > k.json
+miasto=$(glom --scalar --target-file k.json 'klient.adresy.0.miasto'); echo "miasto=$miasto"
+glom --target-file k.json 'klient.telefon' 2> blad.txt || echo "kod=$?"
+tail -1 blad.txt
+echo '{"a":{"b":1}}' | glom --scalar a.b; echo
+# oczekiwane: miasto=Łódź
+# oczekiwane: kod=1
+# oczekiwane: could not access 'telefon', part 1 of Path('klient', 'telefon')
+# oczekiwane: 1
+```
+
+## Pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `JSONDecodeError` przy `glom spec plik.json` | drugi argument to tekst danych | `--target-file plik.json` albo stdin |
+| `too many arguments` | flaga po specyfikacji | flagi przed specyfikacją |
+| `PathAccessError … 'Coalesce(…)'` | domyślny `--spec-format python` traktuje wyrażenie jak ścieżkę | `--spec-format python-full` |
+| `Ł` zamiast `Ł` | wyjście JSON w ASCII | `\| jq .` albo `--scalar` |
+| wartości sklejone w jednym wierszu | `--scalar` bez końca wiersza | `; echo` po wywołaniu |
+| `No YAML package found` | brak PyYAML w środowisku | najpierw `yq -o json` |
+
+Pola obowiązkowe zostaw bez `default`, żeby brak dał błąd z dokładną ścieżką; `Coalesce(…, default=None)`
+tylko dla pól naprawdę opcjonalnych — inaczej braki w danych przechodzą po cichu jako `null`.
+`--spec-format python-full` wykonuje dowolny kod Pythona: specyfikacja nigdy nie może pochodzić
+z danych od klienta.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `glom` · danaco-id-0137 · plik `SKILL.md`

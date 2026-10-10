@@ -1,0 +1,9 @@
+# skill: fontra · danaco-id: danaco-id-0559 · program: fontra · plik: assets/zrodlo-z-binarki.yaml
+steps:
+  - input: fontra-read
+    source: "{ZRODLO}"
+  - filter: subset-glyphs
+    glyphNames: "{GLIFY}"
+  - output: fontra-write
+    destination: "{CEL}"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

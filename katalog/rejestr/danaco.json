@@ -179,20 +179,21 @@
       "id": "danaco-id-0098",
       "sciezka": "/danaco-nexus/danaco-programs/bin/danaco-twarze",
       "dzial": "danaco",
-      "do_czego": "Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.",
+      "do_czego": "Python środowiska twarzy (nakładka danaco-twarze, wagi z /danaco-nexus/danaco-programs/modele/twarze, CPU): GFPGAN 1.4 do przywracania twarzy, facexlib do detekcji i anonimizacji, Real-ESRGAN do tła; CodeFormer niedostępny.",
       "kiedy_uzywac": [
         "popraw rozmytą albo starą twarz na zdjęciu",
-        "rekonstrukcja twarzy na zdjęciu archiwalnym",
-        "wykryj i wytnij twarze ze zdjęcia",
-        "skrypt Pythona z GFPGAN na CPU"
+        "wytnij twarze ze zdjęcia grupowego",
+        "zamaż twarze przed publikacją"
       ],
-      "wywolanie": "danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"",
+      "wywolanie": "nice -n 10 danaco-twarze /danaco-nexus/danaco-programs/katalog/skille/danaco-twarze/scripts/przywroc-twarze.py zdjecie.jpg --mieszanie 0.7 --wyjscie wyniki",
       "proba": "danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "twarze",
-      "krotki_opis": "Naprawia i wyostrza twarze na zdjęciach (GFPGAN 1.4, facexlib) z wagami z dysku, na CPU.",
-      "opis_szczegolowy": "Do czego: Python środowiska twarzy z wagami z dysku (bez sieci): GFPGAN 1.4 do naprawy i wyostrzania twarzy, facexlib (wykrywanie, wyrównanie, parsowanie), Real-ESRGAN, Segment Anything; CPU. Wagi CodeFormer są, ale sam CodeFormer nie jest zainstalowany.\nKiedy używać: popraw rozmytą albo starą twarz na zdjęciu; rekonstrukcja twarzy na zdjęciu archiwalnym; wykryj i wytnij twarze ze zdjęcia; skrypt Pythona z GFPGAN na CPU.\nKiedy nie używać: Powiększenie całego zdjęcia bez twarzy — realesrgan; usunięcie tła — rembg.\nWywołanie (przykład): danaco-twarze -c \"from gfpgan import GFPGANer; import cv2; r=GFPGANer(model_path='/danaco-nexus/danaco-programs/modele/twarze/GFPGANv1.4.pth', upscale=2); _,_,w=r.enhance(cv2.imread('twarz.jpg'), paste_back=True); cv2.imwrite('twarz-popr.jpg', w)\"\nTest działania: `danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: GFPGANer z GFPGANv1.4.pth na obrazie 256 px bez twarzy: 0 twarzy, wynik 512×512, offline, 4,9 s.\nPułapki:\n- Gdy detektor nie znajdzie twarzy, `enhance` zwraca 0 twarzy i tylko powiększone tło — sprawdzaj długość listy wyników.\n- Podawaj `model_path` z /danaco-nexus/danaco-programs/modele/twarze/; nazwa z internetu uruchomi pobieranie, które bez sieci się nie powiedzie.\n- CodeFormer nie jest zainstalowany (są tylko wagi codeformer.pth) — do naprawy twarzy używaj GFPGAN.\nPowiązane programy: realesrgan, rembg, magick.\nPełna instrukcja: skill „twarze” — /danaco-nexus/danaco-programs/katalog/skille/twarze/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "danaco-twarze",
+      "krotki_opis": "Python środowiska twarzy z wagami z dysku, bez sieci, na CPU: GFPGAN 1.4 przywraca i powiększa rozmyte, zaszumione i archiwalne twarze z zachowaniem tożsamości, facexlib wykrywa twarze do wycięcia albo zamazania, Real-ESRGAN powiększa tło. Skrypty paczki obsługują wiele zdjęć jednym procesem, siłę rekonstrukcji i anonimizację. Zdjęcie bez twarzy powiększy realesrgan, tło usunie rembg; interpretera bez tej nakładki nie używaj, bo próbuje pobierać wagi.",
+      "opis_szczegolowy": "Do czego: danaco-twarze uruchamia Pythona środowiska /danaco-nexus/danaco-programs/obraz/twarze z TORCH_HOME i FACEXLIB_CACHE_DIR ustawionymi na katalog wag, więc GFPGAN 1.3.8 (model v1.4), facexlib 0.3.0 i Real-ESRGAN działają offline na CPU. Paczka daje skrypty: przywracanie twarzy wielu zdjęć z mieszaniem siły, anonimizację z progiem i marginesem, zestawienie przed i po.\nKiedy używać: poprawa twarzy na słabym, starym lub rozmytym zdjęciu; portret i awatar; wycięcie twarzy ze zdjęcia grupowego; zamazanie twarzy na zdjęciu lub klatkach wideo.\nKiedy nie używać: zdjęcie bez twarzy — realesrgan; usunięcie tła — rembg; zamiana twarzy i animacja — programy awatarów; CodeFormer — brak kodu w środowisku.\nWejście i wyjście: pliki obrazów; PNG z przywróconym kadrem, opcjonalnie wycięte twarze 512×512, kod 2 przy braku twarzy.\nWywołanie (przykład): nice -n 10 danaco-twarze /danaco-nexus/danaco-programs/katalog/skille/danaco-twarze/scripts/przywroc-twarze.py zdjecie.jpg --mieszanie 0.7 --wyjscie wyniki\nTest działania: `danaco-twarze -c 'import gfpgan, facexlib' >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (portret 256 px → 512×512 z 1 twarzą w 1,9 s, zdjęcie grupowe 2 twarze, obraz bez twarzy kod 2, anonimizacja zamalowała 2 twarze, zestawienie wariantów 0,6 i 1,0).\nPułapki:\n- Interpreter środowiska bez nakładki (python-twarze) próbuje pobrać wagi detektora i kończy się błędem — zawsze danaco-twarze.\n- Brak wykrytej twarzy daje tylko powiększenie — sprawdzaj liczbę twarzy (kod 2 skryptu).\n- Parametr weight GFPGAN v1.4 nic nie zmienia; siłę ustala mieszanie z oryginałem.\n- GFPGAN poprawia tylko twarz; tło wymaga --tlo albo osobnego powiększenia.\nPowiązane programy: realesrgan, rembg, magick, ffmpeg.\nPełna instrukcja: skill danaco-twarze — /danaco-nexus/danaco-programs/katalog/skille/danaco-twarze/SKILL.md",
+      "wersja": "gfpgan 1.3.8, facexlib 0.3.0",
+      "standard": 2
     },
     {
       "polecenie": "danaco-web-katalog",

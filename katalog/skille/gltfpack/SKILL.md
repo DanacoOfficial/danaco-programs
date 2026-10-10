@@ -1,7 +1,7 @@
 ---
 name: gltfpack
 description: "Kompresuje i optymalizuje modele glTF, GLB i OBJ pod publikację w przeglądarce: geometria meshopt, tekstury KTX2 (BasisU) albo WebP, uproszczenie siatki, kwantyzacja wierzchołków i animacji, raport JSON z liczbami trójkątów i rozmiarem buforów. Jedyna droga do tekstur KTX2 na serwerze. OBOWIĄZKOWO użyj, gdy model 3D produktu, sceny, skanu albo awatara ma trafić na stronę lub do aplikacji, a plik GLB jest za duży, ma za dużo trójkątów albo zbyt ciężkie tekstury; przy zleceniach „zmniejsz model 3D”, „skompresuj GLB”, „tekstury do KTX2”, „uprość siatkę”, „zamień OBJ na GLB”, „model na landing page”. Kompresję Draco i edycję struktury modelu robi gltf-transform, geometrię i materiały edytuje blender."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gltfpack (część meshoptimizer): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0019
@@ -17,7 +17,7 @@ Ten skill opisuje program `gltfpack` w wersji 1.2 zainstalowany na serwerze dana
 kody wyjścia podane niżej pochodzą ze sprawdzeń na modelu próbnym tworzonym przez skrypty z paczki
 (`scripts/generuj-kule.py`, `scripts/generuj-scene.py`) oraz na modelach z zasobów serwera
 (`/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets`). Rdzeń paczki zawiera najważniejsze opcje i dziesięć
-przepisów. Pełny wykaz opcji, scenariusze pracy z budżetami rozmiaru i tablica diagnostyczna oraz przepisy
+przepisów. Pełny wykaz opcji z komunikatami błędów oraz przepisy
 dodatkowe leżą w plikach z katalogu `references/` (sekcja „Pliki paczki” na końcu).
 
 ## 1. Do czego służy `gltfpack` i kiedy go użyć
@@ -304,8 +304,8 @@ niewłaściwym plikiem.
 | Starszy czytnik bez meshopt | `-c -cf` | rzadko, kosztuje rozmiar |
 
 Kolumna „Kiedy” opisuje typowy przypadek. Wartości `-si`, `-se`, `-tl` i `-tq` są punktem wyjścia do
-iteracji na własnym modelu, nie wartościami gwarantowanymi. Szersze scenariusze z budżetami rozmiaru leżą w
-`references/scenariusze-i-diagnostyka.md`.
+iteracji na własnym modelu, nie wartościami gwarantowanymi. Zależności opcji i komunikaty błędów leżą w
+`references/opcje-i-parametry.md`.
 
 ## 6. Najczęstsze pułapki
 
@@ -368,19 +368,11 @@ rozszerzeń. Liczy się pusta sekcja błędów.
 4. `f3d` (podgląd z oryginału) → `gltfpack` → `gltf-transform validate`.
 5. `gltfpack` → strona z modelem → `lighthouse` albo `unlighthouse` (wpływ wagi modelu na wynik wydajności).
 
-## 9. Licencja programu
-
-`gltfpack` jest częścią projektu **meshoptimizer** Arseny'ego Kapoulkine'a, wydawanego na licencji **MIT**, która
-dopuszcza użycie komercyjne. Modele z `/danaco-nexus/danaco-programs/zasoby/3d/` mają własne licencje (zwykle CC0 albo
-CC-BY, zależnie od modelu); przed użyciem w materiale klienta sprawdź plik licencji dołączony do zasobu.
-Licencja skilla jest w polu `license` nagłówka.
-
-## 10. Pliki paczki
+## 9. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/opcje-i-parametry.md](references/opcje-i-parametry.md) | gdy trzeba pełnego wykazu opcji, ich zależności, wartości domyślnych i komunikatów błędów |
-| [references/scenariusze-i-diagnostyka.md](references/scenariusze-i-diagnostyka.md) | gdy dobierasz zestaw opcji do konkretnego modelu, budżet rozmiaru albo diagnozujesz błąd lub nieoczekiwany wynik |
 | [references/przepisy-dodatkowe.md](references/przepisy-dodatkowe.md) | gdy potrzebujesz przepisów 12 do 16: bufor zapasowy, ponowne przetwarzanie, podgląd `f3d`, kody wyjścia, pętla po plikach |
 | [scripts/generuj-kule.py](scripts/generuj-kule.py) | gdy przepis albo próba wymaga modelu OBJ z teksturą (kula, 4096 trójkątów) tworzonego w pustym katalogu |
 | [scripts/generuj-scene.py](scripts/generuj-scene.py) | gdy przepis albo próba wymaga sceny glTF z nazwanymi węzłami i animacją |

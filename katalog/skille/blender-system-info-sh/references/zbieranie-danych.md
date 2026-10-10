@@ -19,7 +19,7 @@ Plik zbiera polecenia, które te dane dają, i fakty sprawdzone na serwerze dana
 |---|---|
 | `blender` | program właściwy (`/danaco-nexus/danaco-programs/3d/blender/program/blender`) |
 | `blender --version` | sama wersja Blendera |
-| `blender-system-info.sh` | wersja Blendera, systemu i Pythona oraz adres formularza zgłoszenia |
+| `BROWSER=echo blender-system-info.sh` | adres formularza zgłoszenia z wersją Blendera i opisem systemu |
 | `blender-launcher` | start z własnym `lib` paczki i nowszą systemową TBB, przy konflikcie bibliotek |
 | `blender-thumbnailer plik.blend mini.png` | miniatura (około 128 px) zapisana w pliku, bez renderu |
 
@@ -112,7 +112,7 @@ zgłoszenia katalogu programów, nie Blendera.
 
 ## Zapis danych do raportu
 
-1. Zapisz wyjście `blender-system-info.sh` do pliku w `$TMPDIR` (adres formularza i dane).
+1. Zapisz wyjście `BROWSER=echo blender-system-info.sh` do pliku w `$TMPDIR` (adres formularza i dane).
 2. Dopisz wyjście `dane-srodowiska.py`.
 3. Dopisz wiersz poleceń, którym ujawnił się błąd, razem z opcjami.
 4. Dopisz czas wykonania i, jeśli to długi render, obciążenie serwera.

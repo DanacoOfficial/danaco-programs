@@ -313,6 +313,13 @@ remote `crypt` ze znanym hasłem.
 się zmieniać niezależnie, wymaga stanu początkowego (`--resync`) i późniejszej dyscypliny
 regularnych uruchomień, żeby nie zgubić śledzenia zmian.
 
+## 7. Dalsza dokumentacja (rclone, lftp)
+
+Pełna lista opcji: `rclone help flags`, `rclone COMMAND --help` (np. `rclone sync --help` pokazuje
+dziesiątki flag filtrowania: `--exclude`, `--include`, `--max-age`, `--min-size` — przydatne przy
+selektywnej synchronizacji tylko części dużego katalogu), `lftp -c "help POLECENIE"` (dokumentacja
+konkretnego polecenia wewnętrznego `lftp` z linii poleceń, bez opuszczania terminala).
+
 ## Polecenie aria2c – pobieranie wieloma połączeniami
 
 `aria2c` (aria2 1.37, `/danaco-nexus/danaco-programs/bin/aria2c`) pobiera pliki z HTTP/HTTPS, FTP, BitTorrent i Metalink, dzieląc plik na kilka połączeń i wznawiając przerwane pobieranie. Komunikaty są po polsku. Nie obsługuje adresów `file://` (błąd „Nierozpoznane URI lub nieobsługiwany protokół”).

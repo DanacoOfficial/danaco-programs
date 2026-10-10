@@ -42,7 +42,7 @@ niedopuszczalne.
 | Sytuacja | Wybór |
 |---|---|
 | podgląd ruchu HTTP(S) aplikacji w terminalu tmux | `mitmproxy` |
-| interaktywny przegląd zapisu ruchu | `mitmproxy -r plik` |
+| interaktywny przegląd zapisu ruchu | `mitmproxy -n -r plik` |
 | zatrzymanie i zmiana żądania do API przed wysłaniem | `mitmproxy` |
 | automatyczny zapis i filtrowanie bez interfejsu | `mitmdump` |
 | pokazanie ruchu człowiekowi w przeglądarce | `mitmweb` |
@@ -86,7 +86,7 @@ Zasady:
 
 1. Uruchamiaj `mitmproxy` w sesji tmux, żeby można było odłączyć się i wrócić.
 2. Zapis `-w ruch.mitm` zachowuje przepływy po zamknięciu interfejsu.
-3. Przegląd zapisu: `mitmproxy -r ruch.mitm`.
+3. Przegląd zapisu: `mitmproxy -n -r ruch.mitm` (`-n` — bez otwierania portu pośrednika).
 4. Zamknięcie interfejsu kończy proces pośrednika; sprawdź, że port jest wolny (`ss -ltn | grep :8080`).
 5. Pomoc opcji bez uruchamiania interfejsu: `mitmproxy --help`.
 
@@ -147,11 +147,15 @@ mitmproxy --version
 ### Przepis 2: pomoc opisuje tryb i zapis
 
 ```bash przepis
-mitmproxy --help 2>&1 | grep -q -- '--mode' && echo opcja-mode
-mitmproxy --help 2>&1 | grep -q -- '--listen-port' && echo opcja-listen-port
+mitmproxy --help > pomoc.txt 2>&1 || echo "pomoc konczy sie kodem $?"
+grep -q -- '--mode' pomoc.txt && echo opcja-mode
+grep -q -- '--listen-port' pomoc.txt && echo opcja-listen-port
 # oczekiwane: opcja-mode
 # oczekiwane: opcja-listen-port
 ```
+
+`mitmproxy --help` poza terminalem kończy się kodem 1 mimo pełnej pomocy — w skryptach z `set -e`
+zapisuj ją do pliku i nie oceniaj po kodzie.
 
 ### Przepis 3: zapis przepływu HTTPS do przeglądu
 
@@ -165,7 +169,7 @@ test -s ruch.mitm && echo zapis-gotowy-do-przegladu
 ```
 
 Skrypt `nagraj-przeplyw.sh` uruchamia lokalny cel HTTPS i `mitmdump` z zapisem `-w`, wykonuje jedno żądanie
-przez pośrednika i zatrzymuje oba procesy. Powstały plik otworzysz w terminalu poleceniem `mitmproxy -r ruch.mitm`.
+przez pośrednika i zatrzymuje oba procesy. Powstały plik otworzysz w terminalu poleceniem `mitmproxy -n -r ruch.mitm`.
 
 ### Przepis 4: odczyt zapisu offline z filtrem
 
@@ -190,12 +194,22 @@ echo po-masce=$(mitmdump -nr czyste.mitm --set flow_detail=3 | grep -c '"abc"' |
 
 Maskuj offline na kopii. Addon maskujący włączony na żywo zmieniłby też odpowiedzi widziane przez klienta.
 
-### Przepis 6: przegląd zapisu w interfejsie tekstowym
+### Przepis 6: przegląd zapisu w interfejsie tekstowym sterowanym przez tmux
 
-```bash przepis-bez-uruchomienia
-# powód: interfejs tekstowy wymaga terminala interaktywnego (na przykład tmux)
-tmux new-session -s mitm 'mitmproxy -r ruch.mitm'
+```bash przepis
+# limit: 300
+sh $SKILL_DIR/scripts/nagraj-przeplyw.sh 10066 10067 ruch.mitm > /dev/null 2>&1
+T="tmux -L mitm-$$"; trap '$T kill-server 2>/dev/null' EXIT
+$T new-session -d -s m -x 160 -y 40 "mitmproxy --set confdir=$PWD/konf -n -r ruch.mitm"
+for _ in $(seq 50); do $T capture-pane -p -t m | grep -q dane.json && break; sleep 0.2; done
+$T send-keys -t m Enter; sleep 1
+$T capture-pane -p -t m | grep -o -m1 'GET https://127.0.0.1:10067/dane.json'
+# oczekiwane: GET https://127.0.0.1:10067/dane.json
 ```
+
+`-n` wyłącza serwer pośrednika: bez niego `mitmproxy -r` otwiera też nasłuch na 8080 i kończy się
+błędem „address already in use”, gdy port jest zajęty. `Enter` otwiera szczegóły przepływu,
+`q` wraca, a `q` na liście z potwierdzeniem `y` zamyka program.
 
 ### Przepis 7: odwrotne proxy z interfejsem
 
@@ -218,6 +232,7 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 | port zajęty | pozostały proces | `ss -ltnp`, zatrzymaj po PID |
 | sekrety w zapisie | zapis zawiera nagłówki i treść | maskowanie offline |
 | `~/.mitmproxy` niezapisywalny | ograniczenie konta | `--set confdir=KATALOG` |
+| `mitmproxy -r` kończy się „address already in use” | przegląd zapisu otwiera też port 8080 | `-n` (bez serwera pośrednika) |
 
 ## 10. Weryfikacja wyniku
 
@@ -240,7 +255,7 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 
 ### Scenariusz B: przegląd zapisu
 
-1. Otwórz zapis: `mitmproxy -r ruch.mitm`.
+1. Otwórz zapis: `mitmproxy -n -r ruch.mitm`.
 2. Zawęź widok filtrem (na przykład `~m POST`).
 3. Fragmenty do raportu wyeksportuj tekstem: `mitmdump -nr ruch.mitm --set flow_detail=3`.
 4. Przed przekazaniem zamaskuj sekrety (przepis 5).
@@ -260,7 +275,7 @@ mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm
 
 ### Scenariusz E: bez terminala interaktywnego
 
-Użyj `mitmdump`, a zapis oglądaj później w `mitmproxy -r`.
+Użyj `mitmdump`, a zapis oglądaj później w `mitmproxy -n -r`.
 
 ## 12. Lista kontrolna
 
@@ -307,7 +322,7 @@ Po pracy:
 |---|---|
 | podglądać ruch na żywo | `mitmproxy --listen-host 127.0.0.1 -p 8080` |
 | zapisać ruch do pliku | `-w ruch.mitm` |
-| przejrzeć zapis | `mitmproxy -r ruch.mitm` |
+| przejrzeć zapis | `mitmproxy -n -r ruch.mitm` |
 | udawać serwer docelowy | `--mode reverse:http://127.0.0.1:3000` |
 | podmienić odpowiedź plikiem | `--map-local "\|regex-url\|ścieżka"` |
 | dopisać nagłówek odpowiedzi | `--modify-headers "/~s/Nagłówek/wartość"` |
@@ -341,7 +356,7 @@ mitmproxy --set confdir=$PWD/konf --listen-host 127.0.0.1 -p 8080 --mode reverse
 Przegląd zapisu:
 
 ```bash
-mitmproxy --set confdir=$PWD/konf -r ruch.mitm
+mitmproxy --set confdir=$PWD/konf -n -r ruch.mitm
 ```
 
 Klient łączący się przez zwykłe proxy, z zaufaniem CA:

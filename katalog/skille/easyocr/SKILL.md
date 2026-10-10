@@ -94,5 +94,5 @@ wyciągnij z pól wyniku, nie z `print(wynik)`.
 
 - liczby, kwoty, NIP, daty — zawsze drugi silnik albo reguła (suma kontrolna NIP, `biala-lista-vat`);
 - typowe pomyłki EasyOCR: `o`↔`0`, `z`↔`Z`↔`2`, `ł`→`l`, `Ś`→`S`, gubione ogonki w drobnym druku;
-- słowa spoza słownika: `aspell -l pl list < tekst.txt`;
+- słowa spoza słownika: `hunspell -d pl_PL -l tekst.txt`;
 - różnice dwóch silników: `difft a.txt b.txt` — miejsca różnic obejrzyj na obrazie (Read).

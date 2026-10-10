@@ -1,4 +1,16 @@
+---
+skill: logo3d
+danaco-id: danaco-id-0021
+program: logo3d
+plik: references/postprodukcja-i-ci.md
+temat: "Postprodukcja renderu, eksport na stronę i warianty do księgi znaku"
+---
+
 # Postprodukcja, eksport i workflow księgi znaku
+
+## Kiedy czytać ten plik
+
+Czytaj, gdy render logo trafia do dalszej obróbki (cień, blask, tło, WebP i AVIF), na stronę jako GLB albo do księgi znaku i mockupów.
 
 ## Postprodukcja (ImageMagick) – sprawdzone polecenia
 
@@ -44,3 +56,8 @@ na stronę wybieraj metale/plastik.
 PNG z alfą nakładasz na zdjęcie (szyld, recepcja, opakowanie); perspektywa: `magick … -distort
 Perspective '…'` albo render pod kątem zdjęcia (`--kat-x`, `--kat-z`, ogniskowa jak obiektyw zdjęcia).
 Złożone sceny produktowe – skill `blender` (`references/mockupy.md`).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `logo3d` · danaco-id-0021 · plik `references/postprodukcja-i-ci.md`

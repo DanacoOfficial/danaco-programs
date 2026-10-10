@@ -1,4 +1,17 @@
+---
+skill: inkscape
+danaco-id: danaco-id-0572
+program: inkscape
+plik: references/druk.md
+temat: "Druk z SVG – CMYK, spad, TAC, kontrola PDF"
+---
+
 # Druk z SVG – CMYK, spad, TAC, kontrola PDF
+
+## Kiedy czytać ten plik
+
+Czytaj ten plik przy przygotowaniu SVG do druku: CMYK przez profile ICC, spady, suma farb TAC, pułapki Ghostscripta z gradientami i dobór papieru.
+
 
 Czytaj, gdy wynik idzie do drukarni (wizytówki, ulotki, naklejki, opakowania, banery). Skrypt:
 `scripts/druk-cmyk.sh WEJ.svg WYJ.pdf [SPAD_MM]`.
@@ -22,7 +35,7 @@ po swojemu.
    i `--export-id`) – nie licz na nie. Skrypt sprawdza, czy pas spadu jest zadrukowany; „BIAŁY”
    przy grafice do krawędzi = tło w źródle nie wychodzi za format.
 3. **Tekst w krzywych** (`-T`) – `pdffonts` ma pokazać 0 fontów. Alternatywa: osadzenie fontów
-   (domyślne w PDF z Inkscape), ale krzywe są bezpieczniejsze dla kroju z nietypową licencją/OpenType.
+   (domyślne w PDF z Inkscape), ale krzywe są bezpieczniejsze dla kroju z nietypowymi funkcjami OpenType.
 4. **RGB → CMYK** Ghostscriptem (`-sColorConversionStrategy=CMYK -dProcessColorModel=/DeviceCMYK`).
    Uwaga, sprawdzone: **gradienty (shading) Ghostscript 10.06 zamienia przy konwersji na obraz CMYK
    ~360 ppi** (`pdfimages -list` pokazuje obraz) – jakościowo poprawne do druku, ale plik nie jest już
@@ -42,7 +55,7 @@ po swojemu.
 | Czerń apli | rich black np. C60 M40 Y40 K100 (TAC 240%) – głębsza niż 100K |
 | Najcieńsza linia | 0,25 pt (0,09 mm); w kontrze 0,5 pt |
 
-Zmierzone 01.10.2026 (`examples/04-wizytowka-druk.md`): tło #1E2A23 po konwersji bez profilu daje
+Zmierzone 01.10.2026 (`references/przyklad-wizytowka-druk.md`): tło #1E2A23 po konwersji bez profilu daje
 TAC 273% – mieści się w powlekanym, na granicy niepowlekanego. Wartości ink_cov wizytówki:
 C 70,7% M 55,3% Y 69,0% K 65,1% (średnio na stronę – ciemne tło na całej powierzchni).
 
@@ -79,3 +92,8 @@ przyjmie zwykły PDF CMYK z profilem, co w praktyce wystarcza większości druka
 | zbyt ciemne, „zamazane” aple, odbijanie | TAC > 300% | jaśniejsza barwa tła lub mniej CMY pod K |
 | drobny czarny tekst rozmyty kolorowo | rich black w tekście | tekst 100K |
 | barwy „wyblakłe” vs ekran | RGB poza gamutem CMYK (jaskrawa zieleń, błękit, róż) | uprzedź klienta; proof; ewentualnie Pantone |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `inkscape` · danaco-id-0572 · plik `references/druk.md`

@@ -1,172 +1,137 @@
 ---
 name: python-obrazy
-description: "Środowisko Pythona „obrazy” (python-obrazy): diffusers 0.40, torch 2.14 CPU, transformers 5.17, accelerate, safetensors. Fotorealistyczny obraz i przeróbka img2img modelem RealVisXL 5 (SDXL) przez diffusers na CPU — gotowy skrypt references/sdxl_realvis.py z lokalną konfiguracją potoku (bez niej from_single_file pada offline); 768×768 / 12 kroków ok. 5,6 min, 21 GB RAM. Ocena zgodności obrazu z opisem SigLIP (references/clipscore.py) i inspekcja checkpointów safetensors bez wczytywania wag. SDXL-Turbo wycofany 02.10.2026 — szybkie szkice robi sd-cpp (Z-Image 256 px ok. 24 s). Finalna jakość, Z-Image, FLUX.2, Qwen-Image → sd-cpp / comfyui; usuwanie tła → rembg; powiększanie → realesrgan."
+description: "Środowisko Pythona python-obrazy (diffusers 0.40, torch 2.14 CPU, transformers 5.17, accelerate, safetensors) do generowania i przeróbki obrazów modelami SDXL w diffusers bez sieci: szkice SDXL-Turbo w 1–4 krokach (512 px w około 10 s), fotorealistyczny finał i img2img RealVisXL 5, ocena zgodności wariantów z opisem przez SigLIP oraz rozpoznanie plików safetensors bez wczytywania wag; gotowe skrypty do każdego z tych zadań. Sięgaj po ten skill przy zleceniach: szybkie szkice obrazu, kilka wariantów kompozycji, fotorealistyczne zdjęcie produktu z opisu, przerób zdjęcie w stronę opisu, który wariant pasuje do opisu, co jest w tym pliku safetensors, własny potok diffusers na CPU. Z-Image, FLUX.2 i Qwen-Image to sd-cpp, łańcuchy z ControlNet comfyui, tło rembg, powiększanie realesrgan."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (CPU, offline); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0045
+  program: python-obrazy
+  dziedzina: ai
+  plik: SKILL.md
+  wersja-programu: "Python 3.13.15, diffusers 0.40.0"
 ---
 
-# python-obrazy — diffusers na CPU: fotorealizm SDXL, ocena SigLIP, komponenty modeli
+# python-obrazy — diffusers na CPU: szkice, fotorealizm, ocena
 
-Środowisko `/danaco-nexus/danaco-programs/obraz/python-obrazy/srodowisko` (Python 3.13), polecenie
-`python-obrazy` (nakładka `exec` na interpreter). Sprawdzone 02.10.2026 na danaco-nexus
-(CPU, 8 wątków, serwer obciążony przez inne zadania).
+`python-obrazy` uruchamia Pythona środowiska `obraz/python-obrazy/srodowisko` z bibliotekami do
+modeli generatywnych obrazu. Pracuje offline (`HF_HUB_OFFLINE=1`): modele wskazujesz ścieżką
+z `/danaco-nexus/danaco-programs/modele`, nie nazwą z Hub.
 
-## 1. Do czego, a czego nie
+## Na tym serwerze
 
-| Zadanie | Narzędzie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| fotorealistyczne zdjęcie produktu/wnętrza z opisu, z negatywnym promptem | **python-obrazy + RealVisXL 5** (przepis 1) |
-| przeróbka istniejącego obrazu „w stronę opisu” (img2img): tło, światło, materiał | **python-obrazy + RealVisXL 5** (przepis 2) |
-| ocena, który wariant pasuje do opisu; odsianie nietrafionych | **SigLIP** (przepis 3) |
-| odczyt/kontrola nieznanego checkpointu (klucze, typy, liczba parametrów) | **safetensors** (przepis 5) |
-| szybki szkic kompozycji, wiele pomysłów w kilka minut | `sd-cpp` z Z-Image-Turbo 256 px (ok. 24 s) |
-| obraz finalnej jakości z czytelnym napisem, FLUX.2, Qwen-Image, edycja poleceniem | `sd-cpp` (GGUF w C++) |
-| łańcuch: ControlNet, IP-Adapter, maski, kilka modeli | `comfyui` |
-| tekst na obrazie | tło z modelu + napis `magick`/`inkscape` (modele mylą litery) |
-| tło, wycinanie, powiększanie, retusz | `rembg`, `realesrgan`, `iopaint`, `magick` |
+| polecenie | `/danaco-nexus/danaco-programs/bin/python-obrazy` → interpreter środowiska (Python 3.13.15) |
+| biblioteki | diffusers 0.40.0, transformers 5.17.0, torch 2.14.0+cpu, accelerate 1.15.0, safetensors 0.8.0 |
+| modele diffusers | `modele/obraz/sdxl-turbo` (potok fp16, 6,5 GB), `modele/obraz/sdxl-realvisxl-5` (jeden plik 6,94 GB) |
+| ocena | `modele/ocena/siglip-so400m-patch14-384` |
+| alias | `diffusers-cli` (np. `diffusers-cli env` — wersje do zgłoszenia błędu) |
 
-**Wycofane 02.10.2026:** SDXL-Turbo (licencja niekomercyjna; model usunięty z dysku) i CLIP ViT-B/32
-(bez odwołań) — skrypty skilla z nich nie korzystają.
+## Kiedy python-obrazy, a kiedy inny program
 
-Modele: `/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors` (6,94 GB,
-jeden plik SDXL z wbudowanymi enkoderami i VAE). Pozostałe modele obrazu w `/danaco-nexus/danaco-programs/modele/obraz`
-to GGUF i pojedyncze pliki dla `sd-cpp`/`comfyui`; pełnych potoków diffusers dla nich nie ma.
+| Zadanie | Wybór |
+|---|---|
+| szybkie szkice i warianty kompozycji, przeróbka w kilka sekund | `scripts/sdxl-turbo.py` (tu) |
+| fotorealistyczne zdjęcie produktu lub wnętrza w jakości finalnej | `scripts/sdxl-realvis.py` (tu) |
+| wybór wariantu najlepiej pasującego do opisu | `scripts/clipscore.py` (tu) i oglądanie |
+| Z-Image, FLUX.2, Qwen-Image, czytelny napis, edycja poleceniem | `sd-cpp` (GGUF) |
+| ControlNet, IP-Adapter, maski, łańcuchy wielu modeli | `comfyui`, `comfyui-mcp` |
+| trening i dostrajanie skryptem | `accelerate` |
+| tło, powiększanie, retusz | `rembg`, `realesrgan`, `iopaint`, `magick` |
+| estetyka obrazu (HPS, ImageReward) | `python-ocena` |
 
-## 2. RealVisXL 5 w diffusers — co działa i z jakimi nastawami
+## Przepisy
 
-**Pułapka offline:** `StableDiffusionXLPipeline.from_single_file(plik)` pobiera konfigurację potoku
-(tokenizery, `config.json` UNetu, VAE, enkoderów) z huggingface.co. Przy `HF_HUB_OFFLINE=1` kończy się
-`OSError: We couldn't connect to 'https://huggingface.co'` — także z `original_config=…sd_xl_base.yaml`.
-Rozwiązanie: `config=` wskazuje lokalny katalog z samą konfiguracją SDXL (3,2 MB, bez wag)
-`references/sdxl-konfig/` — skrypt robi to sam.
+Generowanie zajmuje rdzenie: zawsze `nice` i `OMP_NUM_THREADS` najwyżej 8, jeden proces naraz.
 
-Nastawy (sprawdzone 02.10.2026, prompt „product photo of a white ceramic coffee mug on a wooden table,
-soft daylight”, ziarno 42):
+### Szkice SDXL-Turbo
 
-| Nastawa | Wartość | Dlaczego |
-|---|---|---|
-| sampler | DPM++ 2M Karras (`DPMSolverMultistepScheduler`, `use_karras_sigmas=True`) | dobra jakość już przy 12 krokach |
-| kroki | 12 (szkic 8, finał 20–25) | czas rośnie liniowo z krokami |
-| CFG | 5 | wyżej — przesycenie, niżej — rozmyte detale |
-| rozmiar | 768×768 (finał 1024 — ok. 1,8× dłużej na krok) | model uczony w 1024; 512 daje słabą geometrię |
-| negatywny prompt | `blurry, deformed, duplicate objects, extra handles, text, watermark` | SDXL używa go (CFG > 1) |
+```bash przepis
+# limit: 400
+OMP_NUM_THREADS=8 python-obrazy "$SKILL_DIR/scripts/sdxl-turbo.py" "product photo of a red ceramic coffee mug on a wooden table, soft daylight" -n 2 -o szkice > turbo.log 2>&1
+grep -c 'szkic_.*512x512' turbo.log
+ls szkice
+# oczekiwane: 2
+# oczekiwane: szkic_1.png
+```
 
-Wynik: wczytanie 4,6–5,5 s, **768×768 / 12 kroków: 337 s** (18–46 s na krok zależnie od obciążenia
-serwera), szczyt RAM **21 GB**; kubek poprawny, jedno ucho, fotorealistyczne światło i rekwizyty.
-Przed uruchomieniem `free -h` (≥ 25 GB wolne) i najwyżej jeden taki proces naraz.
+Jeden krok 512×512 trwa około 10 s, wczytanie potoku do 21 s. Zasady (bez CFG, 1–4 kroki, rozmiar
+512): `references/sdxl-turbo-szkice.md`.
 
-### Przepis 1. Obraz z opisu
+### Przeróbka obrazu w stronę opisu i ocena SigLIP
 
-```bash
-R=/danaco-nexus/danaco-programs/katalog/skille/python-obrazy/references
-OMP_NUM_THREADS=8 nice -n 19 timeout 1800 python-obrazy $R/sdxl_realvis.py \
+```bash przepis
+# limit: 600
+# opcja-spoza-pomocy: --obraz — opcja skryptu paczki sdxl-turbo.py
+# opcja-spoza-pomocy: --kroki — opcja skryptu paczki sdxl-turbo.py
+# opcja-spoza-pomocy: --sila — opcja skryptu paczki sdxl-turbo.py
+OMP_NUM_THREADS=8 python-obrazy "$SKILL_DIR/scripts/sdxl-turbo.py" "product photo of a red ceramic coffee mug on a wooden table, soft daylight" -o wej > a.log 2>&1
+OMP_NUM_THREADS=8 python-obrazy "$SKILL_DIR/scripts/sdxl-turbo.py" "product photo of a red ceramic coffee mug on a marble table, soft daylight" --obraz wej/szkic_1.png --kroki 2 --sila 0.5 -o przer > b.log 2>&1
+python-obrazy "$SKILL_DIR/scripts/clipscore.py" "red mug on a wooden table|a dog on grass" wej/szkic_1.png > ocena.txt 2>/dev/null
+grep -o 'red mug on a wooden table: kos 0\.[0-9]*' ocena.txt
+test -s przer/szkic_1.png && echo przerobka-gotowa
+# oczekiwane: red mug on a wooden table: kos 0.
+# oczekiwane: przerobka-gotowa
+```
+
+Siła 0,5 zmienia tło i światło, obiekt zostaje; kosinusy SigLIP czytaj tylko w porównaniu z opisami
+alternatywnymi (`references/ocena-i-checkpointy.md`).
+
+### Co jest w pliku safetensors
+
+```bash przepis
+python-obrazy "$SKILL_DIR/scripts/safetensors-info.py" /danaco-nexus/danaco-programs/modele/obraz/sdxl-turbo/vae/diffusion_pytorch_model.fp16.safetensors > info.txt
+cat info.txt
+# oczekiwane: tensorow 248
+# oczekiwane: decoder.up_blocks
+```
+
+### Środowisko i biblioteki
+
+```bash przepis
+python-obrazy -c "import diffusers, transformers, torch; print(diffusers.__version__, transformers.__version__, torch.__version__)"
+diffusers-cli env 2>/dev/null | grep -o 'Diffusers version: [0-9.]*'
+# oczekiwane: 0.40.0 5.17.0 2.14.0+cpu
+# oczekiwane: Diffusers version: 0.40.0
+```
+
+### Fotorealistyczny finał RealVisXL
+
+```bash przepis-bez-uruchomienia
+# powód: 768×768 przy 12 krokach to około 5,5 min i 21 GB RAM
+OMP_NUM_THREADS=8 nice -n 19 timeout 1800 python-obrazy "$SKILL_DIR/scripts/sdxl-realvis.py" \
   "product photo of a white ceramic coffee mug on a wooden table, soft daylight" -n 2 -o warianty
-# model 5,5 s; warianty/wariant_1.png, wariant_2.png (ziarna 1, 2), ok. 5–6 min na wariant 768 px
 ```
 
-Opis po angielsku, rzeczowo: obiekt, materiał, otoczenie, światło, ujęcie („product photo of …, soft
-daylight, shallow depth of field”). Ziarno zapisuj przy wariancie — ten sam opis i ziarno dają ten sam
-obraz. Kilka pomysłów naraz taniej sprawdzisz szkicem `sd-cpp` (Z-Image 256 px), a tu wygenerujesz
-wybrany.
+Nastawy (DPM++ 2M Karras, 12 kroków, CFG 5, 768 px), img2img i własny kod:
+`references/sdxl-realvis-fotorealizm.md`.
 
-### Przepis 2. Przeróbka obrazu (img2img)
-
-```bash
-OMP_NUM_THREADS=8 nice -n 19 python-obrazy $R/sdxl_realvis.py \
-  "product photo of a matte black ceramic coffee mug on a marble table, soft daylight" \
-  --obraz kubek.png --sila 0.6 --kroki 10 -o przerobka
-# sprawdzone: 160 s (6 wykonanych kroków), 21 GB RAM
-```
-
-Siła (`strength`) — jaka część obrazu jest przemalowana; wykonanych kroków = kroki × siła. Wynik próby
-przy sile 0,6: **ściana zmieniła się w marmur, kubek został biały**, a doniczka w tle dostała ucho jak
-kubek (artefakt: model „powielił” motyw). SigLIP potwierdził: „white mug on a wooden table” p = 0,49,
-„black mug on marble” p = 0,01. Decyzje:
-- światło, nastrój, faktura tła — siła 0,3–0,5;
-- zmiana koloru/materiału obiektu — siła ≥ 0,75 (przy 0,6 obiekt zostaje), ale kompozycja zaczyna się
-  rozjeżdżać; do zmiany samego obiektu z zachowaniem kształtu lepsze są maski (`iopaint`, `comfyui`)
-  albo edycja poleceniem w `sd-cpp` (Qwen-Image-Edit 2511 + Lightning);
-- po każdej przeróbce obejrzyj całe tło — img2img chętnie przenosi cechy obiektu na sąsiednie przedmioty.
-
-### Przepis 3. Ocena: SigLIP + oko
-
-```bash
-python-obrazy $R/clipscore.py "white ceramic coffee mug on a wooden table|two mugs|a dog on grass" warianty/*.png
-# rv768.png white ceramic coffee mug on a wooden table: kos 0.159 p 0.779 | two mugs: kos 0.110 p 0.014 | a dog on grass: kos 0.003 p 0.000
-```
-
-SigLIP so400m-patch14-384 (`/danaco-nexus/danaco-programs/modele/ocena/siglip-so400m-patch14-384`, 7,4 s na obraz
-z wczytaniem modelu). Skrypt wypisuje kosinus i prawdopodobieństwo sigmoid (`logit_scale`, `logit_bias`
-modelu). **Czytaj względnie:** kosinusy SigLIP są niskie (0,10–0,20 dla trafnego opisu), więc porównuj
-z opisami alternatywnymi; p > 0,5 dla opisu docelowego i p < 0,05 dla „two mugs”/„deformed” to dobry
-sygnał. Metryka nie wykrywa pewnie zdublowanych obiektów ani błędów anatomii (doniczka z uchem
-z przepisu 2 przeszła bez kary) — decyzja zawsze po obejrzeniu (narzędzie Read wyświetla PNG; siatka:
-`ffmpeg9 -i a.png -i b.png -i c.png -filter_complex hstack=3 siatka.png`).
-
-Uwaga: `ocena/clip-vit-l-14` to plik `ViT-L-14.pt` w formacie OpenAI CLIP, nie wczyta się przez
-`transformers`. Ocenę estetyki dają `ocena/aesthetic-predictor-v2-5`, `hpsv2`, `imagereward`.
-
-### Przepis 4. Własny kod z potokiem
-
-```python
-import torch
-from diffusers import StableDiffusionXLPipeline, DPMSolverMultistepScheduler
-torch.set_num_threads(8)
-K = '/danaco-nexus/danaco-programs/katalog/skille/python-obrazy/references/sdxl-konfig'
-pipe = StableDiffusionXLPipeline.from_single_file(
-    '/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors',
-    config=K, torch_dtype=torch.float32, local_files_only=True)
-pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, use_karras_sigmas=True)
-img = pipe(prompt='…', negative_prompt='blurry, deformed', num_inference_steps=12, guidance_scale=5.0,
-           height=768, width=768, generator=torch.Generator().manual_seed(7)).images[0]
-img.save('obraz.png')
-```
-
-- `torch_dtype=torch.float32` na CPU (wagi fp16 są podnoszone przy wczytaniu); obliczenia fp16/bf16
-  na CPU są wolne albo niestabilne.
-- Potok wczytuj raz i generuj w pętli — wczytanie to ok. 5 s, generacja minuty.
-- img2img: `StableDiffusionXLImg2ImgPipeline.from_single_file(…)` z tymi samymi argumentami.
-
-## 3. Komponenty i checkpointy
-
-### Przepis 5. Co jest w pliku `.safetensors` — bez wczytywania wag
-
-```python
-import math
-from safetensors import safe_open
-with safe_open('/danaco-nexus/danaco-programs/modele/obraz/sdxl-realvisxl-5/RealVisXL_V5.0_fp16.safetensors', 'pt') as s:
-    k = list(s.keys())
-    print(len(k), s.get_slice(k[0]).get_dtype(), s.metadata())
-    print(sum(math.prod(s.get_slice(x).get_shape()) for x in k) / 1e9, 'mld parametrów')
-# 2526 tensorów, F16, metadane None, 3,47 mld parametrów — 2,7 s; prefiksy: model.diffusion_model (1680,
-# UNet), conditioner.embedders (586, dwa enkodery CLIP), first_stage_model (VAE)
-```
-
-Zastosowania: rozpoznanie nieznanego pliku (UNet SDXL w formacie diffusers ma klucze `down_blocks.*`,
-w jednym pliku oryginalnym `model.diffusion_model.*`, enkodery `conditioner.embedders.*`, VAE `first_stage_model.*`; FLUX `double_blocks.*`; VAE `encoder.*`/`decoder.*`),
-szacunek pamięci (parametry × 4 B w float32: RealVisXL ≈ 13,9 GB — zgodne z 21 GB szczytu potoku), sprawdzenie typu przed decyzją, czy ładować. Serwer ma
-125 GB RAM — wąskim gardłem jest czas CPU, nie pamięć.
-
-## 4. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `OSError: We couldn't connect to 'https://huggingface.co'` przy `from_single_file` | brak lokalnej konfiguracji potoku | `config=…/references/sdxl-konfig`, `local_files_only=True` |
-| zdublowane obiekty, cechy obiektu na sąsiednich przedmiotach | img2img z dużą siłą, za mały rozmiar | siła ≤ 0,5 albo maska; rozmiar ≥ 768 |
-| obraz przesycony, „plastikowy” | CFG > 7 | CFG 4–6 |
-| obiekt nie zmienia koloru w img2img | siła < 0,75 | większa siła albo maska/edycja poleceniem |
-| `ModuleNotFoundError` mimo środowiska | interpreter bazowy | `python-obrazy` albo pełna ścieżka `…/srodowisko/bin/python` |
-| proces zajmuje wszystkie rdzenie | domyślne wątki torch | `torch.set_num_threads(8)`, `OMP_NUM_THREADS=8`, `nice` |
-| FLUX/Z-Image w diffusers „nie ma pliku” | na dysku tylko GGUF dla sd-cpp | `sd-cpp` |
+| `OSError: We couldn't connect to 'https://huggingface.co'` przy `from_single_file` | brak lokalnej konfiguracji potoku | `config=/danaco-nexus/danaco-programs/modele/obraz/sdxl-turbo`, `local_files_only=True` |
+| model wskazany nazwą z Hub się nie wczytuje | tryb offline | ścieżka z `/danaco-nexus/danaco-programs/modele` |
+| img2img Turbo nie zmienia obrazu | kroki × siła < 1 | `--kroki 2` przy sile 0,5 |
+| obiekt nie zmienia koloru w img2img | siła za mała | siła ≥ 0,75 albo maska (`iopaint`, `comfyui`) |
+| zdublowane obiekty, cechy obiektu na sąsiednich przedmiotach | img2img z dużą siłą | siła ≤ 0,5 albo maska |
+| `ModuleNotFoundError` mimo środowiska | interpreter bazowy | polecenie `python-obrazy` |
+| proces zajmuje wszystkie rdzenie | domyślne wątki torch | `OMP_NUM_THREADS=8`, `nice` |
+| FLUX albo Z-Image „nie ma pliku” w diffusers | na dysku tylko GGUF | `sd-cpp` |
 
-## 5. Łączenie z innymi programami
+## Pliki paczki
 
-Szkic `sd-cpp` (Z-Image 256 px) → wybór (SigLIP + oko) → finał fotorealistyczny RealVisXL (tu) albo
-Z-Image 512–1024 w `sd-cpp` → `realesrgan` (powiększenie) → `rembg` (tło) → `magick`/`inkscape`
-(tekst, logo) → `ffmpeg9`/`wideo-proceduralne` (ruch). Grafika dla klienta z modelu generatywnego:
-sprawdź wymogi oznaczenia treści AI (`c2patool`).
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| `references/sdxl-turbo-szkice.md` | szkice i szybkie przeróbki: kroki, siła, rozmiar, droga do finału |
+| `references/sdxl-realvis-fotorealizm.md` | finał fotorealistyczny, img2img, nastawy, własny kod potoku SDXL |
+| `references/ocena-i-checkpointy.md` | wybór wariantu SigLIP, rozpoznanie i szacunek pamięci pliku safetensors |
+| `scripts/sdxl-turbo.py` | szkice tekst → obraz i przeróbki img2img SDXL-Turbo |
+| `scripts/sdxl-realvis.py` | fotorealistyczny obraz albo img2img RealVisXL 5 |
+| `scripts/clipscore.py` | zgodność obrazów z kilkoma opisami (SigLIP) |
+| `scripts/safetensors-info.py` | zawartość i pamięć pliku safetensors bez wczytywania wag |
 
-## 6. Licencje
+---
 
-diffusers, transformers, accelerate — Apache-2.0; torch BSD. RealVisXL V5.0 — dostrojenie SDXL 1.0
-(licencja CreativeML Open RAIL++-M, dopuszcza użycie komercyjne z ograniczeniami użycia); na dysku brak
-karty modelu — przed płatną produkcją potwierdź warunki na stronie modelu. SigLIP — Apache-2.0.
-Konfiguracja w `references/sdxl-konfig` to pliki JSON/tokenizery CLIP (MIT) bez wag.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-obrazy` · danaco-id-0045 · plik `SKILL.md`

@@ -5,7 +5,6 @@
     "program": "lhci",
     "plik": "assets/lighthouserc-wzor.json"
   },
-  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `lhci` · danaco-id-1033 · plik `assets/lighthouserc-wzor.json`",
   "ci": {
     "collect": {
       "numberOfRuns": 3,
@@ -77,5 +76,6 @@
       "target": "filesystem",
       "outputDir": "wyniki/lhci"
     }
-  }
+  },
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `lhci` · danaco-id-1033 · plik `assets/lighthouserc-wzor.json`"
 }

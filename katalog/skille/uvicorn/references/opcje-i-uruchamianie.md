@@ -87,7 +87,7 @@ uvicorn minimalna:app --host 127.0.0.1 --port 20823 --reload --reload-dir kod --
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20823 /
 curl -s http://127.0.0.1:20823/; echo
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: asgi-ok
 ```
 

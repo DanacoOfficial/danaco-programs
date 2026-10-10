@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: inkscape · danaco-id: danaco-id-0572 · program: inkscape · plik: scripts/zestaw-logo.sh
 # Zestaw plików logo z jednego wzorca SVG: SVG w krzywych, SVG na WWW (svgo), PDF wektorowy,
 # PNG 1x/2x/3x, favicony (16–512 + .ico) z sygnetu i kontrola jakości każdego pliku.
 #
@@ -91,3 +92,4 @@ rm -r "$TMPF" >/dev/null 2>&1
 echo "---- pliki ----" >> "$R"; (cd "$OUT" && ls -l --time-style=+ | awk 'NR>1{print $5"\t"$NF}') >> "$R"
 [ "$BLEDY" -eq 0 ] && { echo "WYNIK: wszystkie kontrole przeszły" | tee -a "$R"; exit 0; } \
                     || { echo "WYNIK: $BLEDY kontroli nie przeszło" | tee -a "$R"; exit 1; }
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

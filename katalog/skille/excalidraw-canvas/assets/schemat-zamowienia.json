@@ -1,0 +1,40 @@
+{
+ "_plik": {
+  "skill": "excalidraw-canvas",
+  "danaco-id": "danaco-id-0550",
+  "program": "excalidraw-canvas",
+  "plik": "assets/schemat-zamowienia.json"
+ },
+ "elementy": [
+  {
+   "id": "a",
+   "type": "rectangle",
+   "x": 0,
+   "y": 0,
+   "width": 200,
+   "height": 80,
+   "backgroundColor": "#a5d8ff",
+   "text": "Zamówienie"
+  },
+  {
+   "id": "b",
+   "type": "rectangle",
+   "x": 320,
+   "y": 0,
+   "width": 200,
+   "height": 80,
+   "backgroundColor": "#b2f2bb",
+   "text": "Wysyłka"
+  },
+  {
+   "id": "s",
+   "type": "arrow",
+   "x": 200,
+   "y": 40,
+   "startElementId": "a",
+   "endElementId": "b",
+   "endArrowhead": "arrow"
+  }
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `excalidraw-canvas` · danaco-id-0550 · plik `assets/schemat-zamowienia.json`"
+}

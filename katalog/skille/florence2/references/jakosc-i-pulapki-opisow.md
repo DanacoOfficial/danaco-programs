@@ -18,7 +18,7 @@ sprzeczny, gdy fraza po polsku nie działa albo gdy opis trzeba przetłumaczyć 
 
 Opis z `florence2` jest po angielsku i ma charakter szkicu. Zanim trafi do publikacji:
 
-1. Przetłumacz go (`translateLocally -m en-pl-tiny` albo `argos-translate`) i przeredaguj.
+1. Przetłumacz go (`translateLocally -m en-pl-tiny` albo `madlad`) i przeredaguj.
 2. Skróć i usuń zwroty typu „The image shows” oraz „Obraz pokazuje”.
 3. Sprawdź kolory, liczby i nazwy własne na obrazie.
 4. Usuń nazwy marek, osób, miejsc i modeli produktów, chyba że potwierdza je brief zlecenia.

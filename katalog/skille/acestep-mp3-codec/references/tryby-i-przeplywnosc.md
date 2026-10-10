@@ -58,9 +58,8 @@ Polecenie nie zapisuje znaczników ID3 (tytuł, wykonawca), więc plik z polskim
 acestep-mp3-codec -i piosenka.mp3 -o piosenka.wav --format wav16
 ```
 
-Opcja `--format` wybiera głębię bitową WAV (16, 24 lub 32-bit według wpisu rejestru). Wartość `wav16` potwierdzono
-w praktyce; do miksu z materiałem 24-bit użyj wartości dla 24 bitów. Przy dekodowaniu bez `--format` powstaje WAV
-w domyślnej głębi polecenia.
+Opcja `--format` wybiera głębię bitową WAV: `wav16` (domyślnie), `wav24` albo `wav32` (pomoc programu,
+10.10.2026). Do miksu z materiałem 24-bit użyj `wav24`.
 
 ## 5. Częstotliwość próbkowania
 

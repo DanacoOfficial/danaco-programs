@@ -44,51 +44,6 @@
       "standard": 2
     },
     {
-      "polecenie": "argos-translate",
-      "id": "danaco-id-0374",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/argos-translate",
-      "dzial": "dokumenty",
-      "do_czego": "Tlumaczenie maszynowe offline pl->en i en->pl (Argos Translate, CTranslate2) bez wysylania tekstu poza serwer.",
-      "kiedy_uzywac": [
-        "przetlumacz tekst pl na en",
-        "przetlumacz tekst en na pl",
-        "tlumaczenie poufnego dokumentu"
-      ],
-      "wywolanie": "argos-translate --from pl --to en \"tekst\"",
-      "proba": "argos-translate --from pl --to en 'Dzien dobry.' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "argos-translate",
-      "kiedy_NIE_uzywac": "teksty prawne i marketingowe do publikacji - jakosc wymaga korekty",
-      "wersja": "1.11.0",
-      "krotki_opis": "Tłumaczy tekst offline między polskim a angielskim modelami Argos na CPU, bez wysyłania danych.",
-      "opis_szczegolowy": "Do czego: Tlumaczenie maszynowe offline pl->en i en->pl (Argos Translate, CTranslate2) bez wysylania tekstu poza serwer.\nKiedy używać: przetlumacz tekst pl na en; przetlumacz tekst en na pl; tlumaczenie poufnego dokumentu.\nKiedy nie używać: teksty prawne i marketingowe do publikacji - jakosc wymaga korekty\nWywołanie (przykład): argos-translate --from pl --to en \"tekst\"\nTest działania: `argos-translate --from pl --to en 'Dzien dobry.' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `argos-translate --from pl --to en 'Faktura zostanie wysłana jutro rano.'` zwrócił w 3 s „The invoice will be sent tomorrow morning.”.\nPułapki:\n- Na serwerze są tylko pary pl→en i en→pl; inne języki (`--to de`) kończą się błędem — sprawdź `argospm list` albo użyj madlad.\n- Pierwsze wywołanie ładuje model ok. 3 s; przy wielu krótkich tekstach tłumacz cały plik w jednym wywołaniu, nie w pętli po zdaniach.\nPowiązane programy: argospm, madlad, translateLocally.\nAliasy i polecenia pakietu (katalog/aliasy.json): argospm.\nWersja: 1.11.0.\nPełna instrukcja: skill „python-tlumacz” — /danaco-nexus/danaco-programs/katalog/skille/python-tlumacz/SKILL.md.",
-      "aliasy": [
-        "argospm"
-      ]
-    },
-    {
-      "polecenie": "aspell",
-      "id": "danaco-id-0375",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/aspell",
-      "dzial": "dokumenty",
-      "do_czego": "Sprawdzanie pisowni po polsku (slownik SJP.PL): lista slow spoza slownika i propozycje poprawek, w potoku.",
-      "kiedy_uzywac": [
-        "szybka kontrola literowek w tekscie strony",
-        "lista podejrzanych slow w pliku",
-        "brak polskich znakow w opisach"
-      ],
-      "wywolanie": "aspell -l pl list < tekst.txt | sort -u",
-      "proba": "echo klijenta | aspell -l pl list | grep -q klijenta",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-jezykowe-pl",
-      "kiedy_NIE_uzywac": "Gramatyka i interpunkcja - languagetool; kod i Markdown z wlasnym slownikiem - cspell.",
-      "wersja": "0.60.8.2 + pl 20250101",
-      "krotki_opis": "Wypisuje słowa spoza słownika polskiego i podpowiada poprawki, czytając tekst z potoku.",
-      "opis_szczegolowy": "Do czego: Sprawdzanie pisowni po polsku (slownik SJP.PL): lista slow spoza slownika i propozycje poprawek, w potoku.\nKiedy używać: szybka kontrola literowek w tekscie strony; lista podejrzanych slow w pliku; brak polskich znakow w opisach.\nKiedy nie używać: Gramatyka i interpunkcja - languagetool; kod i Markdown z wlasnym slownikiem - cspell.\nWywołanie (przykład): aspell -l pl list < tekst.txt | sort -u\nTest działania: `echo klijenta | aspell -l pl list | grep -q klijenta` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo 'Wysłałem klijentowi ofertę wczoraj.' | aspell -l pl list` wskazał tylko „klijentowi”, a `-a` podpowiedział „klientowi” jako pierwszą poprawkę.\nPułapki:\n- `aspell list` wypisuje każde wystąpienie osobno i w kolejności tekstu — do raportu dodaj `| sort -u`.\n- Dla HTML i Markdown dodaj `--mode=html` albo `--mode=markdown`, inaczej znaczniki i adresy trafią na listę błędów.\n- Bez ustawionego LANG (np. środowisko z samego /etc/environment) czyta UTF-8 jako 8-bit i zgłasza „Wys�”, „ofert�” — dodawaj `--encoding=utf-8` i zawsze `-l pl`.\nPowiązane programy: hunspell, languagetool, cspell, copy-sprawdz.\nWersja: 0.60.8.2 + pl 20250101.\nPełna instrukcja: skill „narzedzia-jezykowe-pl” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-jezykowe-pl/SKILL.md."
-    },
-    {
       "polecenie": "camelot",
       "id": "danaco-id-0376",
       "sciezka": "/danaco-nexus/danaco-programs/bin/camelot",
@@ -343,17 +298,18 @@
       "wywolanie": "copy-ton opis.txt --cel przyjazny-swobodny; copy-ton warianty.txt --warianty; copy-ton --tekst \"Tylko dziś -50%!\" --json",
       "proba": "copy-ton --tekst \"Świetna kawa, polecam!\" --bez-tonu --json >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "copy-ton",
-      "wersja": "1.0 (2026-10-01); modele HerBERT, bardsai, RoBERTa",
-      "krotki_opis": "Ton, sentyment i emocje tekstu PL/EN lokalnie (HerBERT, bardsai, RoBERTa) oraz profil tonu marki.",
-      "opis_szczegolowy": "Do czego: Ton, sentyment i emocje tekstu PL/EN lokalnie: modele HerBERT i bardsai (PL), RoBERTa i GoEmotions (EN), słownik plWordNet-emo (emocje i wartości słów) oraz profil 10 tonów marki na osadzeniach MMLW.\nKiedy używać: czy tekst brzmi przyjaźnie, luksusowo, urzędowo czy pilnie; sentyment i emocje opinii albo tekstu reklamowego; porównanie tonu wariantów nagłówka; które słowa niosą emocję tekstu.\nWywołanie (przykład): copy-ton opis.txt --cel przyjazny-swobodny; copy-ton warianty.txt --warianty; copy-ton --tekst \"Tylko dziś -50%!\" --json\nTest działania: `copy-ton --tekst \"Świetna kawa, polecam!\" --bez-tonu --json >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nZależności: transformers, sentence-transformers, spaCy pl_core_news_lg, MMLW.\nWersja: 1.0 (2026-10-01); modele HerBERT, bardsai, RoBERTa.\nPełna instrukcja: skill „copy-redakcja” — /danaco-nexus/danaco-programs/katalog/skille/copy-redakcja/SKILL.md.",
+      "wersja": "1.0",
+      "krotki_opis": "Ocenia brzmienie tekstu polskiego i angielskiego lokalnie, bez wysyłania go poza serwer: sentyment, emocje, profil dziesięciu tonów marki (od przyjaznego po urzędowy) i słowa nacechowane z wartościami. Sprawdza, czy tekst trafia w ton docelowy, porównuje ton wariantów nagłówka i mierzy tekst względem własnego profilu marki. Redakcję stylu robi copy-styl, czytelność czytelnosc, poprawność copy-sprawdz, a przepisanie tekstu w innym tonie model bielik.",
+      "opis_szczegolowy": "Do czego: copy-ton 1.0 (skrypt warsztatu copy, środowisko tresci/nlp-pl) ocenia, jak brzmi tekst: sentyment od −1 do +1, emocje (PL: HerBERT i bardsai, EN: RoBERTa i GoEmotions), z-wynik podobieństwa do dziesięciu tonów marki na osadzeniach MMLW i słowa nacechowane z plWordNet-emo. --cel TON mówi TRAFIA, gdy ton docelowy jest w pierwszych dwóch z z-wynikiem powyżej 0,5.\nKiedy używać: czy tekst brzmi przyjaźnie, luksusowo, urzędowo albo pilnie; ton wariantów nagłówka (--warianty); sentyment i emocje opinii klienta; które słowa niosą emocję; zgodność z tonem marki i własny profil tonu (--prototypy).\nKiedy nie używać: styl, urzędowość, frazesy — copy-styl; czytelność — czytelnosc; pisownia i gramatyka — copy-sprawdz, languagetool; claimy reklamowe — copy-claimy; typografia — typografia-pl; synonimy — synonimy; przepisanie w innym tonie — bielik, potem ponowny pomiar.\nWejście i wyjście: plik UTF-8, - albo --tekst; raport tekstowy albo --json.\nWywołanie (przykład): copy-ton opis.txt --cel przyjazny-swobodny\nTest działania: `copy-ton --tekst \"Tylko dziś -50% na wszystko! Kup teraz, zanim znikną.\"` — wynik weryfikacji 2026-10-10: sentyment +0,70, emocje radość 0,49, ton pilny-promocyjny +2,4; pierwsze uruchomienie ok. 57 s na obciążonym serwerze (ładowanie modeli); 10 przepisów paczki przechodzi (test 10.10.2026).\nPułapki:\n- Redakcja stylu nie zmienia tonu; ton przesuwają pytania, zwrot na „Ty” i potoczne zwroty.\n- Temat ciągnie ton (księgowość ma składnik urzędowy) — porównuj wersje tego samego tekstu, nie bezwzględne z-wyniki.\n- Ładowanie modeli trwa od kilku do kilkudziesięciu sekund i zajmuje pamięć — uruchamiaj kolejno; --bez-tonu przyspiesza.\n- Krótkie zdania dają niestabilne wyniki; słowa nacechowane tylko dla polskiego.\nPowiązane programy: copy-styl, czytelnosc, copy-sprawdz, copy-claimy, typografia-pl, synonimy, bielik, languagetool.\nPełna instrukcja: skill copy-ton — /danaco-nexus/danaco-programs/katalog/skille/copy-ton/SKILL.md",
       "zaleznosci": [
         "transformers",
         "sentence-transformers",
         "spaCy pl_core_news_lg",
         "MMLW"
-      ]
+      ],
+      "standard": 2
     },
     {
       "polecenie": "cspell",
@@ -735,7 +691,7 @@
       "status": "dziala",
       "zweryfikowano": "2026-10-10",
       "skill": "harper-cli",
-      "kiedy_NIE_uzywac": "Teksty polskie - languagetool, aspell -l pl; pelna gramatyka EN - languagetool.",
+      "kiedy_NIE_uzywac": "Teksty polskie - languagetool, hunspell -d pl_PL; pelna gramatyka EN - languagetool.",
       "wersja": "2.11.0",
       "krotki_opis": "Sprawdza offline gramatykę, pisownię i styl tekstów angielskich w Markdown i zwykłym tekście: 892 reguły, dialekty amerykański, brytyjski, australijski, kanadyjski i indyjski, słownik projektu, raport kompaktowy albo JSON i kod 1 przy uwagach. Wybierz go do szybkiego lintu angielskiego README, dokumentacji, oferty lub strony, także w CI. Znajduje mniej więcej dwie trzecie błędów, więc tekst do publikacji sprawdź też languagetool, który obsługuje również polski; styl firmy pilnuje vale.",
       "opis_szczegolowy": "Do czego: lint angielskiego tekstu offline (Harper 2.11.0, binarium Rust ze słownikiem): pisownia, typowe błędy gramatyczne (their/they're, it's/its, could of, then/than), styl; `lint` z `--format compact|json`, dialekt `-d us|uk|au|ca|in`, słownik `-u`, `--ignore` i `--only` reguł; `config` (892 reguły), `metadata`, `mine-words`.\nKiedy używać: angielski README, dokumentacja, opis produktu, oferta lub strona przed publikacją; bramka w CI dla plików Markdown; ujednolicenie pisowni brytyjskiej albo amerykańskiej.\nKiedy nie używać: tekst polski – `languagetool`; pełniejsza gramatyka angielska – razem z `languagetool`; przewodnik stylu i terminologia – `vale`; pisownia w kodzie – `cspell`.\nWywołanie (przykład): `harper-cli lint --format compact --quiet -d uk -u slownik-en.txt tekst.md`\nTest działania: przepisy paczki — wynik weryfikacji 2026-10-10: działa; wykrył `teh`, `recieve` i `Their going`, ale przepuścił „This are”; pisownia brytyjska 3 uwagi w `us`, 0 w `uk`; słownik projektu i `--ignore ExpandTimeShorthands` dały czysty wynik z kodem 0.\nPułapki:\n- Tylko angielski – na tekście polskim zgłasza bezsensowne uwagi.\n- Kod 1 przy uwagach; w skryptach z `set -e` to nie awaria.\n- Domyślny słownik leży w zamkniętym katalogu domowym – trzymaj słownik w projekcie i podawaj `-u`.\n- Markdown lintuj jako `.md`, żeby kod w backtickach nie był sprawdzany.\nPowiązane programy: languagetool, vale, cspell, pandoc.\nPełna instrukcja: skill harper-cli — /danaco-nexus/danaco-programs/katalog/skille/harper-cli/SKILL.md",
@@ -1038,7 +994,7 @@
       "id": "danaco-id-0418",
       "sciezka": "/danaco-nexus/danaco-programs/bin/marko",
       "dzial": "dokumenty",
-      "do_czego": "Marko 2.2 (środowisko dzwiek/glos): zamienia Markdown (CommonMark, z -e gfm tabele i przekreślenia w stylu GitHub) na HTML z pliku albo stdin; lekki parser w Pythonie z rozszerzeniami.",
+      "do_czego": "Marko 2.2.4 (środowisko dzwiek/glos): parser CommonMark w Pythonie, Markdown → fragment HTML z pliku albo stdin; rozszerzenia gfm, toc, footnote, codehilite, latex_renderer; renderery Markdown i AST; w API własne elementy składni.",
       "kiedy_uzywac": [
         "zamień Markdown na HTML",
         "README.md do HTML w skrypcie",
@@ -1047,11 +1003,13 @@
       "wywolanie": "marko -e gfm -o README.html README.md",
       "proba": "printf '# Test' | marko 2>/dev/null | grep -q h1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dokumenty-markdown-i-podpis",
+      "zweryfikowano": "2026-10-10",
+      "skill": "marko",
       "wersja": "2.2.4",
-      "krotki_opis": "Zamienia Markdown na HTML lekkim parserem w Pythonie, z rozszerzeniem tabel GitHuba (-e gfm).",
-      "opis_szczegolowy": "Do czego: Marko 2.2 (środowisko dzwiek/glos): zamienia Markdown (CommonMark, z -e gfm tabele i przekreślenia w stylu GitHub) na HTML z pliku albo stdin; lekki parser w Pythonie z rozszerzeniami.\nKiedy używać: zamień Markdown na HTML; README.md do HTML w skrypcie; Markdown w stylu GitHub (gfm) na stronę.\nKiedy nie używać: Pełny dokument HTML z szablonem, spisem treści lub konwersja do DOCX i PDF — pandoc.\nWywołanie (przykład): marko -e gfm -o README.html README.md\nTest działania: `printf '# Test' | marko 2>/dev/null | grep -q h1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `marko -e gfm m.md` zamienił tabelę GFM na `<table>` z `<thead>`, a `marko m.md` bez rozszerzenia zostawił ją w `<p>`.\nPułapki:\n- Bez `-e gfm` tabele i przekreślenia nie są rozpoznawane — zostają zwykłym tekstem w `<p>`.\n- Program leży w środowisku głosu (/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko); aktualizacja tego środowiska może go zmienić lub usunąć.\n- Daje sam fragment HTML bez szablonu strony i `<meta charset>`.\nPowiązane programy: markdown-it, pandoc.\nWersja: 2.2.4.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — skrypt marko pochodzi z zależności środowiska głosu (dzwiek/glos), nie jest osobno zainstalowanym programem katalogu; działa, ale jego dostępność zależy od tego środowiska) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dokumenty-markdown-i-podpis” — /danaco-nexus/danaco-programs/katalog/skille/dokumenty-markdown-i-podpis/SKILL.md."
+      "krotki_opis": "Zamienia Markdown na HTML lekkim parserem CommonMark w Pythonie, z pliku albo z wejścia standardowego, z rozszerzeniami tabel i list zadań GitHuba, spisu treści, przypisów i kolorowania kodu; w API pozwala dodać własny znacznik składni. Paczka daje skrypt pełnej strony HTML5 z ucieczką niezaufanego HTML. Wybierz do szybkiej zamiany README lub notatki na HTML w skrypcie. Dokument z szablonem, DOCX i PDF zrobi pandoc, Markdown w Node.js markdown-it.",
+      "opis_szczegolowy": "Do czego: marko 2.2.4 (bin/marko ze środowiska dzwiek/glos/srodowisko, tam też Python z biblioteką) parsuje Markdown według CommonMark: -e gfm (tabele, przekreślenia, listy zadań, autolinki), -e toc, -e footnote, -e codehilite, -r marko.md_renderer.MarkdownRenderer albo ASTRenderer, -o PLIK. Paczka daje strona-z-md.py (doctype, meta charset, tytuł, spis, styl, --bez-html) i styl CSS.\nKiedy używać: README albo notatka Markdown do HTML w skrypcie; tabele GitHuba; spis treści i przypisy; normalizacja zapisu Markdownu; drzewo dokumentu do wyciągnięcia nagłówków i linków; własny element składni w Pythonie.\nKiedy nie używać: dokument z szablonem, DOCX, PDF, EPUB, cytowania — pandoc; Markdown w aplikacji Node.js — markdown-it; Markdown z PDF albo DOCX — markitdown, docling; skład do druku — typst.\nWywołanie (przykład): marko -e gfm -o README.html README.md\nTest działania: `printf '# Test' | marko 2>/dev/null | grep -q h1` — wynik weryfikacji 2026-10-10: 2.2.4; bez -e gfm tabela zostaje w <p>, z gfm daje <table>, <del> i pola wyboru; toc nadał id zolty-rozdzial, render_toc dał spis; marko przepuścił <script>, a strona-z-md.py --bez-html zamienił go na tekst; 4 przepisy paczki przechodzą.\nPułapki:\n- Bez -e gfm tabele, przekreślenia i listy zadań zostają zwykłym tekstem, bez błędu.\n- Wynik to fragment bez meta charset — polskie litery wymagają strony z kodowaniem.\n- Surowy HTML z Markdownu przechodzi bez zmian — niezaufany tekst przez --bez-html.\n- -e toc dodaje tylko identyfikatory; sam spis daje API render_toc().\n- ASTRenderer w CLI wypisuje słownik Pythona, nie JSON.\nPowiązane programy: pandoc, markdown-it, markitdown, typst.\nPełna instrukcja: skill marko — /danaco-nexus/danaco-programs/katalog/skille/marko/SKILL.md",
+      "kiedy_NIE_uzywac": "Dokument z szablonem, DOCX, PDF, EPUB, cytowania — pandoc; Markdown w aplikacji Node.js — markdown-it; Markdown z PDF albo DOCX — markitdown, docling.",
+      "standard": 2
     },
     {
       "polecenie": "marp",
@@ -1106,7 +1064,7 @@
       "id": "danaco-id-0421",
       "sciezka": "/danaco-nexus/danaco-programs/bin/num2words",
       "dzial": "dokumenty",
-      "do_czego": "num2words 0.5.14: liczby słownie w 56 językach i wariantach, także po polsku (liczebniki główne, porządkowe, lata); w CLI --to currency podaje euro — kwotę w złotych daje tylko API Pythona z currency='PLN' (przykład w kiedy_NIE_uzywac).",
+      "do_czego": "num2words 0.5.14: liczby słownie w 56 językach; po polsku liczebniki główne, porządkowe i lata, a przez API Pythona kwoty w PLN, EUR i USD z odmianą. W wierszu poleceń --to currency daje euro — kwotę w złotych daje skrypt paczki kwota_slownie.py.",
       "kiedy_uzywac": [
         "liczba słownie po polsku",
         "kwota słownie na fakturze albo umowie",
@@ -1115,12 +1073,13 @@
       "wywolanie": "num2words 1234 --lang pl",
       "proba": "num2words 21 --lang pl | grep -q 'dwadzieścia jeden'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "chatterbox",
-      "kiedy_NIE_uzywac": "Kwota w złotych przez CLI (--to currency daje euro) - użyj: /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python -c \"from num2words import num2words; print(num2words(1234.56, lang='pl', to='currency', currency='PLN'))\"",
+      "zweryfikowano": "2026-10-10",
+      "skill": "num2words",
+      "kiedy_NIE_uzywac": "Typografia liczb w tekście (twarde spacje, zapis cyframi) — typograf; odmiana rzeczownika po liczebniku — odmiana; kwota w złotych z wiersza poleceń (--to currency daje euro) — skrypt kwota_slownie.py ze skilla num2words.",
       "wersja": "0.5.14",
-      "krotki_opis": "Zapisuje liczby słownie w 56 językach, po polsku liczebniki główne, porządkowe i lata.",
-      "opis_szczegolowy": "Do czego: num2words 0.5.14: liczby słownie w 56 językach i wariantach, także po polsku (liczebniki główne, porządkowe, lata); w CLI --to currency podaje euro — kwotę w złotych daje tylko API Pythona z currency='PLN' (przykład w kiedy_NIE_uzywac).\nKiedy używać: liczba słownie po polsku; kwota słownie na fakturze albo umowie; liczebnik porządkowy albo rok słownie.\nKiedy nie używać: Kwota w złotych przez CLI (--to currency daje euro) - użyj: /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python -c \"from num2words import num2words; print(num2words(1234.56, lang='pl', to='currency', currency='PLN'))\"\nWywołanie (przykład): num2words 1234 --lang pl\nTest działania: `num2words 21 --lang pl | grep -q 'dwadzieścia jeden'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `num2words 1234 --lang pl` → „tysiąc dwieście trzydzieści cztery”, `--to ordinal 3` → „trzeci”, `--to year 2026` → „dwa tysiące dwadzieścia sześć”.\nPułapki:\n- W CLI `--to currency` daje euro i centy („… euro, pięćdziesiąt sześć centów”) — kwotę w złotych daje tylko API Pythona z `currency='PLN'`.\n- Program leży w środowisku głosu (/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko); aktualizacja tego środowiska może go zmienić lub usunąć.\nPowiązane programy: typograf.\nWersja: 0.5.14.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — skrypt num2words pochodzi z zależności środowiska głosu (chatterbox), a nie z osobnej instalacji; przydatny, ale jego obecność zależy od tego środowiska) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „chatterbox” — /danaco-nexus/danaco-programs/katalog/skille/chatterbox/SKILL.md."
+      "krotki_opis": "Zapisuje liczby słownie w 56 językach, po polsku liczebniki główne, porządkowe i lata, a skryptem paczki kwoty w złotych, euro i dolarach z poprawną odmianą i zapisem groszy 56/100 do faktur i umów. Wybierz go do kwoty słownie na fakturze, w umowie lub przelewie i do przygotowania liczb w tekście dla lektora. Wiersz poleceń przy walucie podaje euro, a w API liczba całkowita to grosze. Typografię liczb robi typograf, a odmianę rzeczowników odmiana.",
+      "opis_szczegolowy": "Do czego: num2words 0.5.14 (bin/num2words ze środowiska dzwiek/glos/srodowisko, tam też Python z biblioteką) zamienia liczby na słowa: cardinal, ordinal, year, currency; po polsku waluty PLN, EUR i USD. Paczka daje kwota_slownie.py (Decimal, zaokrąglenie handlowe, spacje i przecinek na wejściu, --faktura dla zapisu NN/100, kwoty ujemne, --waluta) i opis odmiany liczebników w zdaniu oraz przygotowania liczb dla lektora.\nKiedy używać: kwota słownie na fakturze, w umowie albo przelewie; liczba, rok albo liczebnik porządkowy słownie; liczby, kwoty i daty w tekście dla lektora przed syntezą mowy.\nKiedy nie używać: typografia liczb w tekście — typograf; odmiana rzeczownika po liczebniku — odmiana; waluty spoza PLN, EUR, USD po polsku — nazwę waluty dopisz ręcznie.\nWywołanie (przykład): /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python $SKILL_DIR/scripts/kwota_slownie.py \"1 234,56\"\nTest działania: `num2words 21 --lang pl | grep -q 'dwadzieścia jeden'` — wynik weryfikacji 2026-10-10: 1234 tysiąc dwieście trzydzieści cztery, 22 porządkowo dwudziesty drugi, skrypt dał tysiąc dwieście trzydzieści cztery złote, pięćdziesiąt sześć groszy oraz 56/100; API z int 101 dało jeden złoty, jeden grosz; 4 przepisy paczki przechodzą.\nPułapki:\n- CLI --to currency podaje euro; złote tylko przez API (currency='PLN') albo skrypt paczki.\n- W to='currency' liczba całkowita to grosze, a float gubi grosz (1,005) — Decimal z dwoma miejscami.\n- Liczba ujemna: w CLI czytana jako opcja, w API polskim ValueError — skrypt dopisuje minus.\n- Porządkowe tylko w mianowniku męskim, --to ordinal_num po polsku nie działa.\n- Na stderr SyntaxWarning z docopt — nieszkodliwy, 2>/dev/null.\nPowiązane programy: typograf, odmiana, python-lektor-chatterbox, python-lektor-voxcpm, piper.\nPełna instrukcja: skill num2words — /danaco-nexus/danaco-programs/katalog/skille/num2words/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "ocr-vlm",
@@ -1220,7 +1179,7 @@
       "id": "danaco-id-0426",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pagedjs-cli",
       "dzial": "dokumenty",
-      "do_czego": "Paged.js: HTML + CSS Paged Media (@page, liczniki stron, przypisy) do PDF przez Chromium — księgi znaku, raporty, broszury składane jak strona WWW.",
+      "do_czego": "Paged.js 0.4.3 w Chromium bez okna: HTML z CSS Paged Media (@page, „Strona X z Y”, nagłówki bieżące, target-counter, przypisy, zakładki) do PDF — księgi znaku, raporty, broszury składane jak strona WWW. Rozmiar strony tylko z CSS.",
       "kiedy_uzywac": [
         "księga znaku z HTML do PDF",
         "raport lub broszura z numeracją stron"
@@ -1228,11 +1187,12 @@
       "wywolanie": "pagedjs-cli ksiega.html -o ksiega.pdf",
       "proba": "pagedjs-cli --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "pagedjs-cli",
       "wersja": "0.4.3",
-      "krotki_opis": "Składa HTML z CSS Paged Media (@page, numeracja, przypisy) do PDF przez Chromium.",
-      "opis_szczegolowy": "Do czego: Paged.js: HTML + CSS Paged Media (@page, liczniki stron, przypisy) do PDF przez Chromium — księgi znaku, raporty, broszury składane jak strona WWW.\nKiedy używać: księga znaku z HTML do PDF; raport lub broszura z numeracją stron.\nKiedy nie używać: HTML bez JavaScriptu i z wymogiem PDF/A – weasyprint (szybszy, bez Chromium); Markdown i książki – vivliostyle; dokument od zera – typst.\nWywołanie (przykład): pagedjs-cli ksiega.html -o ksiega.pdf\nTest działania: `pagedjs-cli --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pagedjs-cli t.html -o paged.pdf (CSS @page size A5 i licznik stron) dał PDF A5 z poprawnymi polskimi znakami w 1,9 s; działa też jako agent.\nPułapki:\n- Opcje `--page-size` i `--landscape` nie działają w tej wersji — rozmiar i orientację ustawiaj w CSS: `@page { size: A5 landscape }`.\n- `--blockRemote` potrafi zawiesić render, a `--forceTransparentBackground` kończy się `TypeError: page._client.send` — nie używaj ich.\n- Przeglądarkę wybiera nakładka (Chromium z /danaco-nexus/danaco-programs/web/playwright); własny PUPPETEER_EXECUTABLE_PATH działa tylko, gdy wskazuje istniejący plik.\nPowiązane programy: weasyprint, vivliostyle, typst, verapdf.\nWersja: 0.4.3.\nPełna instrukcja: skill „pagedjs-cli” — /danaco-nexus/danaco-programs/katalog/skille/pagedjs-cli/SKILL.md."
+      "krotki_opis": "Składa HTML z CSS Paged Media do PDF przez Chromium bez okna: rozmiar i marginesy z @page, numeracja „Strona X z Y”, nagłówki bieżące, spis treści z numerami stron, przypisy dolne, rozdziały od nowej strony i zakładki PDF. Wybierz go do księgi znaku, broszury albo raportu pisanego w HTML i CSS jak strona WWW. Rozmiar strony ustawiaj w CSS, bo opcje wiersza poleceń go nie zmieniają. Prosty HTML i PDF/A zrobi weasyprint, długie tabele i książki vivliostyle.",
+      "opis_szczegolowy": "Do czego: pagedjs-cli 0.4.3 (nakładka bin/pagedjs-cli, Chromium z web/playwright) dzieli HTML na strony według CSS Paged Media: @page (size, margin, :first, marginalia), counter(page) i counter(pages), string-set, target-counter, float: footnote, break-before; zakładki PDF z h1–h3 (--outline-tags zawęża), --style, -x (HTML po podziale), -t. Paczka daje szkielety księgi znaku i raportu oraz skrypt kontroli PDF (strony, rozmiar w mm, zakładki).\nKiedy używać: księga znaku, broszura, regulamin albo raport z numeracją składany z HTML i CSS; nagłówki bieżące i spis treści z numerami stron; diagnoza, dlaczego element trafia na złą stronę.\nKiedy nie używać: HTML do PDF bez numeracji, PDF/A, faktury — weasyprint; spis z kropkami prowadzącymi, tabele z powtarzanym nagłówkiem, książki — vivliostyle; skład od zera — typst; operacje na gotowym PDF — qpdf, pdfcpu.\nWywołanie (przykład): env -u DISPLAY pagedjs-cli ksiega.html -o ksiega.pdf -t 60000\nTest działania: `pagedjs-cli --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: księga 3 strony A4 ze stopką 2/3, raport ze spisem „str. 2”, przypisem i „Strona 3 z 3” w ok. 2 s; --landscape bez efektu, @page A5 landscape przez --style dał 210×148 mm; 5 przepisów paczki przechodzi.\nPułapki:\n- --landscape i --page-size nie działają, --width/--height dają złą skalę — rozmiar tylko w @page.\n- leader() unieważnia deklarację content; nagłówek tabeli nie powtarza się na kolejnych stronach.\n- --blockRemote i --forceTransparentBackground kończą się wyjątkiem — zasoby lokalnie, tło w CSS.\n- Brak --version; Chromium bez polskiego dzielenia wyrazów (hyphens: auto nie działa).\n- Uruchamiaj z env -u DISPLAY i -t, każdy przebieg startuje nowy Chromium (ok. 1,5 s).\nPowiązane programy: weasyprint, vivliostyle, typst, pdftotext, dziel-wyrazy, verapdf.\nPełna instrukcja: skill pagedjs-cli — /danaco-nexus/danaco-programs/katalog/skille/pagedjs-cli/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "pandoc",
@@ -1328,20 +1288,22 @@
       "id": "danaco-id-0431",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pdftk",
       "dzial": "dokumenty",
-      "do_czego": "Laczenie, dzielenie i obracanie stron PDF, wypelnianie formularzy PDF danymi FDF.",
+      "do_czego": "pdftk-java 3.3.3: składanie stron z wielu PDF (uchwyty A= B=), rozbijanie, obrót, przeplatanie skanów, papier firmowy (background, stamp), metadane i zakładki z polskimi znakami (update_info_utf8), formularze AcroForm (lista pól, fill_form, flatten), załączniki, hasła.",
       "kiedy_uzywac": [
-        "polacz pliki PDF",
-        "wypelnij formularz PDF",
-        "wytnij strony z PDF"
+        "nałóż papier firmowy na pismo PDF",
+        "ustaw tytuł i zakładki PDF",
+        "wypełnij i spłaszcz formularz PDF",
+        "złóż PDF ze stron kilku plików albo rozbij go na strony"
       ],
-      "wywolanie": "pdftk a.pdf b.pdf cat output c.pdf",
+      "wywolanie": "pdftk pismo.pdf background papier.pdf output pismo-firmowe.pdf",
       "proba": "pdftk --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "pdftk",
       "wersja": "3.3.3",
-      "krotki_opis": "Łączy, dzieli i obraca strony PDF oraz wypełnia formularze PDF danymi FDF lub XFDF.",
-      "opis_szczegolowy": "Do czego: Laczenie, dzielenie i obracanie stron PDF, wypelnianie formularzy PDF danymi FDF.\nKiedy używać: polacz pliki PDF; wypelnij formularz PDF; wytnij strony z PDF.\nKiedy nie używać: Łączenie, naprawa i szyfrowanie bez Javy – qpdf; stemple, walidacja i formularze z JSON – pdfcpu.\nWywołanie (przykład): pdftk a.pdf b.pdf cat output c.pdf\nTest działania: `pdftk --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pdftk t2.pdf t2.pdf t2.pdf t2.pdf cat output a4x4.pdf złożył 4-stronicowy PDF (pdfinfo: Pages 4) w 0,1 s.\nPułapki:\n- Pola formularza wypisuj `dump_data_fields_utf8` — wariant bez `_utf8` psuje polskie znaki.\n- Formularzy XFA (dynamicznych) nie wypełni; po `fill_form` dodaj `flatten`, jeśli pola mają być nieedytowalne.\n- PDF z hasłem otwiera tylko z `input_pw HASŁO` — bez niego kończy się „Failed to open input PDF file”.\nPowiązane programy: qpdf, pdfcpu, python-dokumenty-2, pdfimpose.\nWersja: 3.3.3.\nPełna instrukcja: skill „pdftk” — /danaco-nexus/danaco-programs/katalog/skille/pdftk/SKILL.md."
+      "krotki_opis": "Operuje na gotowych plikach PDF: składa strony z wielu plików, rozbija na strony, obraca, przeplata skany dwustronne, nakłada papier firmowy pod treść albo stempel na wierzch, ustawia tytuł i zakładki z polskimi znakami, wypełnia i spłaszcza formularze, dodaje załączniki i hasła. Formularze z polskimi danymi wypełniaj skryptem paczki, bo samo fill_form gubi polskie litery. Naprawę pliku i AES-256 zrobi qpdf, a numerację stron i znaki wodne pdfcpu.",
+      "opis_szczegolowy": "Do czego: pdftk-java 3.3.3 (JDK 21, start ok. 0,2 s): cat, shuffle, rotate, burst, background, multibackground, stamp, dump_data_utf8, update_info_utf8, dump_data_fields_utf8, generate_fdf, fill_form, flatten, attach_files, unpack_files, owner_pw i user_pw (AES-128). Paczka daje skrypt wypełniania formularza z JSON z polskimi znakami (pypdf + flatten), formularz próbny i wzorce papieru firmowego oraz pisma w typst.\nKiedy używać: papier firmowy pod pismem; tytuł i zakładki dokumentu; formularz AcroForm z danych i jego spłaszczenie; pakiet z wybranych stron kilku plików; rozbicie na strony; skan dwustronny z dwóch przebiegów.\nKiedy nie używać: naprawa, linearyzacja, AES-256 — qpdf; numeracja stron, znaki wodne tekstowe, spady — pdfcpu; logika i pętle na wielu PDF — python-dokumenty-2; podpis PAdES — pyhanko; formularze XFA — nieobsługiwane.\nWywołanie (przykład): pdftk pismo.pdf background papier.pdf output pismo-firmowe.pdf\nTest działania: `pdftk --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: 3.3.3; papier firmowy pod dwustronicową ofertą, tytuł i zakładka „Wstęp i zażółć”, składanie B1 A2 A1 z obrotem 90°, burst, hasło z input_pw; fill_form dał „Gdask”, skrypt paczki „Gdańsk”; 5 przepisów paczki przechodzi.\nPułapki:\n- fill_form zapisuje wartości, ale rysuje je krojem bez polskich liter — skrypt wypelnij-formularz.py --plaski.\n- Bez _utf8 (dump_data, update_info) polskie znaki się psują.\n- Wartość pola wyboru bierz z FieldStateOption; plik z hasłem wymaga input_pw.\n- Każda operacja przepisuje plik — podpis cyfrowy na samym końcu.\n- Hasło w argumentach widać w ps — PROMPT albo zmienna z pliku 600; szyfrowanie najwyżej AES-128.\nPowiązane programy: qpdf, pdfcpu, python-dokumenty-2, pyhanko, typst, pdftotext.\nPełna instrukcja: skill pdftk — /danaco-nexus/danaco-programs/katalog/skille/pdftk/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "pdftotext",
@@ -1536,20 +1498,21 @@
       "id": "danaco-id-0441",
       "sciezka": "/danaco-nexus/danaco-programs/bin/python-paddleocr",
       "dzial": "dokumenty",
-      "do_czego": "Python 3.13 z PaddleOCR 3.7 i PaddlePaddle 3.3 (CPU) do skryptów OCR: modele PP-OCRv6 medium (wykrywanie i rozpoznawanie) z dysku, tekst po polsku z ramkami i pewnością; zawsze enable_mkldnn=False, inne modele (np. PP-StructureV3) pobierają się przy pierwszym użyciu.",
+      "do_czego": "Python 3.13 z PaddleOCR 3.7 i PaddlePaddle 3.3 (CPU) do skryptów OCR: PaddleOCR i PPStructureV3, modele z dysku ładowane raz.",
       "kiedy_uzywac": [
-        "skrypt OCR wielu plikow",
-        "OCR z dalsza obrobka w Pythonie",
-        "OCR faktur po polsku w pętli"
+        "skrypt OCR wielu plików",
+        "OCR faktur po polsku w pętli",
+        "tekst z ramkami do dalszej obróbki"
       ],
-      "wywolanie": "python-paddleocr -c \"from paddleocr import PaddleOCR; o=PaddleOCR(lang='pl', enable_mkldnn=False, use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False); print(o.predict('skan.png')[0]['rec_texts'])\"",
+      "wywolanie": "python-paddleocr ocr_tekst.py skany/ --wyjscie teksty --watki 4",
       "proba": "python-paddleocr -c 'import paddleocr' >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "python-paddleocr",
       "wersja": "3.7.0",
-      "krotki_opis": "Uruchamia Pythona z PaddleOCR 3.7 do skryptów OCR modelami PP-OCRv6 z dysku, z ramkami i pewnością.",
-      "opis_szczegolowy": "Do czego: Python 3.13 z PaddleOCR 3.7 i PaddlePaddle 3.3 (CPU) do skryptów OCR: modele PP-OCRv6 medium (wykrywanie i rozpoznawanie) z dysku, tekst po polsku z ramkami i pewnością; zawsze enable_mkldnn=False, inne modele (np. PP-StructureV3) pobierają się przy pierwszym użyciu.\nKiedy używać: skrypt OCR wielu plikow; OCR z dalsza obrobka w Pythonie; OCR faktur po polsku w pętli.\nKiedy nie używać: Jednorazowy OCR z wiersza poleceń – paddleocr albo rapidocr; skan PDF do przeszukiwalnego PDF – ocrmypdf.\nWywołanie (przykład): python-paddleocr -c \"from paddleocr import PaddleOCR; o=PaddleOCR(lang='pl', enable_mkldnn=False, use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False); print(o.predict('skan.png')[0]['rec_texts'])\"\nTest działania: `python-paddleocr -c 'import paddleocr' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: PaddleOCR(lang='pl', enable_mkldnn=False, …).predict('obraz.png') zwrócił ['Zażółć gęślą jaźń', 'Faktura nr 12/2026 — kwota 1234,56 zł.'] w 14,6 s, także bez TMPDIR.\nPułapki:\n- Zawsze `enable_mkldnn=False` — z oneDNN predyktor pada błędem `NotImplementedError (Unimplemented)`.\n- Obiekt PaddleOCR twórz raz (ładowanie ok. 10 s), potem wołaj `predict()` w pętli; tekst jest w polu `rec_texts`.\n- Modele spoza PP-OCRv6 (np. PP-StructureV3) pobiera z sieci do $TMPDIR/paddlex-cache, czyszczonego po 2 dniach nieużywania.\nPowiązane programy: paddleocr, rapidocr, tesseract, ocrmypdf.\nWersja: 3.7.0.\nPełna instrukcja: skill „paddleocr” — /danaco-nexus/danaco-programs/katalog/skille/paddleocr/SKILL.md."
+      "krotki_opis": "Interpreter Pythona z PaddleOCR 3.7 i PaddlePaddle 3.3 do własnych skryptów OCR: klasy PaddleOCR (tekst z pewnością i ramką, obrót strony) i PPStructureV3 (dokument do Markdown, tabele do XLSX), modele z dysku ładowane raz na dowolną liczbę plików; gotowy skrypt OCR katalogu i PDF w kolejności czytania z JSONL. Wybierz do pętli po setkach faktur i do wyciągania pól z ramek linii. Jednorazowy OCR z wiersza poleceń robi paddleocr, szybki i lekki rapidocr.",
+      "opis_szczegolowy": "Do czego: python-paddleocr to interpreter środowiska dokumenty/paddleocr (Python 3.13, paddleocr 3.7.0, paddlepaddle 3.3.1 CPU, PaddleX 3.7.2) uruchamiany przez nakładkę z pamięcią modeli w $TMPDIR/paddlex-cache; API PaddleOCR(...).predict(), PPStructureV3, zapis save_to_json, save_to_markdown, save_to_xlsx.\nKiedy używać: OCR wielu plików w jednym procesie; wyciąganie NIP, kwot i dat z faktur w pętli; tekst z ramkami do anonimizacji; własna logika sortowania linii albo filtrowania pewności; skan do Markdown w skrypcie.\nKiedy nie używać: jednorazowy OCR z wiersza poleceń — paddleocr; szybki i lekki OCR obrazów — rapidocr; przeszukiwalny PDF — ocrmypdf; pismo odręczne — ocr-vlm.\nWejście i wyjście: skrypt .py albo -c; obrazy, PDF i katalogi w predict(); wyniki jako słowniki i pliki JSON, Markdown, XLSX.\nWywołanie (przykład): python-paddleocr ocr_tekst.py skany/ --wyjscie teksty --watki 4\nTest działania: skrypt paczki na zaszumionym skanie i fakturze z tabelą, JSONL z ramkami, własna pętla po dwóch plikach — wynik weryfikacji 2026-10-10: działa, faktura i tabela w kolejności czytania („2 Łyżeczki mosiężne 12 4,50 zł”), rekord NIP z ramką czteroelementową, pewność powyżej 0,9; 3 przepisy paczki przechodzą.\nPułapki:\n- Zawsze enable_mkldnn=False — z oneDNN NotImplementedError.\n- Bez cpu_threads biblioteka zajmuje kilka razy więcej rdzeni niż OMP_NUM_THREADS.\n- Obiekt PaddleOCR twórz raz; tworzony w pętli ładuje modele przy każdym pliku.\n- PPStructureV3 bez modeli PP-OCRv6 gubi polskie znaki.\n- W API use_doc_unwarping=False nie wyłącza wykrywania obrotu strony (inaczej niż w CLI).\nPowiązane programy: paddleocr, rapidocr, tesseract, ocrmypdf, docling.\nPełna instrukcja: skill python-paddleocr — /danaco-nexus/danaco-programs/katalog/skille/python-paddleocr/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "python-tekst-pl",
@@ -1571,26 +1534,6 @@
       "krotki_opis": "Uruchamia Pythona z Morfeuszem 2 (słownik SGJP) i Słowosiecią 4.2: lematy słów, generowanie form przez przypadki, synonimy, hiperonimy, antonimy i definicje po polsku, wszystko lokalnie, bez konfiguracji bazy. Wybierz go do własnych skryptów: lematy fraz kluczowych, odmiana nazwy produktu, synonimy do nagłówka z doborem znaczenia, kategorie sklepu. Szybkie synonimy z wiersza poleceń to tezaurus lub synonimy, odmiana całych fraz odmiana, składnia i encje python-nlp-pl.",
       "opis_szczegolowy": "Do czego: Python ze środowiskiem tekstu polskiego: morfeusz2 1.99.15 (słownik SGJP; analyse daje lematy i tagi, generate formy przez przypadki) oraz pakiet wn ze Słowosiecią (plWordNet) 4.2 — synonimy, hiperonimy, antonimy, definicje. Nakładka ustawia bazę Słowosieci, więc wn.Wordnet('plwn:4.2') działa od razu. Paczka ma skrypty lematy.py, formy.py i synsety.py.\nKiedy używać: lematy fraz kluczowych do zliczania SEO; odmiana pojedynczego rzeczownika przez przypadki; synonimy do tekstu reklamowego z wyborem znaczenia po definicji; kategorie nadrzędne do nawigacji sklepu; sprawdzenie, czy słowo zna słownik (tag ign).\nKiedy nie używać: synonimy z wiersza poleceń — tezaurus, synonimy w formie z tekstu z częstością — synonimy; odmiana fraz, liczebników, wołacza — odmiana; składnia, encje, tematy — python-nlp-pl; pisownia — hunspell.\nWywołanie (przykład): python-tekst-pl -c \"import wn; print(wn.Wordnet('plwn:4.2').synsets('dom')[1].lemmas())\"\nTest działania: `python-tekst-pl -c \"import morfeusz2, wn; morfeusz2.Morfeusz().analyse('dom'); assert wn.Wordnet('plwn:4.2').synsets('dom')\"` — wynik weryfikacji 2026-10-10: działa; „domami” → lemat „dom”, drugie znaczenie „dom” → lokum, chata, własny kąt; „Danaco” → ign; 22 przepisy paczki przechodzą.\nPułapki:\n- analyse zwraca wszystkie interpretacje; lemat x[2][1] bywa z dopiskiem rozróżniającym homonimy („zamek:Sm3~a”, „rok:Sm3~lata”) — odcinaj split(':')[0].\n- Synsety są w kolejności znaczeń, nie popularności: synsets('dom')[0] to nie musi być budynek — sprawdzaj definition().\n- Nakładka ignoruje WN_DATA_DIR z otoczenia; inną bazę wskaż przez TEKST_PL_WN_DATA_DIR.\n- generate odmienia pojedyncze słowo i zwraca też formy nierzeczownikowe — filtruj po tagu subst.\nPowiązane programy: tezaurus, synonimy, odmiana, python-nlp-pl, typograf, hunspell.\nPełna instrukcja: skill python-tekst-pl — /danaco-nexus/danaco-programs/katalog/skille/python-tekst-pl/SKILL.md",
       "standard": 2
-    },
-    {
-      "polecenie": "python-tlumacz",
-      "id": "danaco-id-0443",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/python-tlumacz",
-      "dzial": "dokumenty",
-      "do_czego": "Python 3.13 z Argos Translate 1.11 (CTranslate2, torch CPU): tłumaczenie maszynowe offline pl↔en w skryptach, modele z dysku, bez wysyłania tekstu poza serwer; jakość dobra dla krótkich zdań biznesowych.",
-      "kiedy_uzywac": [
-        "tlumaczenie w skrypcie bez wysylania tekstu na zewnatrz",
-        "przetłumacz opisy produktów pl na en w pętli",
-        "tłumaczenie offline en na pl w Pythonie"
-      ],
-      "wywolanie": "python-tlumacz -c \"import argostranslate.translate as t; print(t.translate('Faktura została wysłana wczoraj.', 'pl', 'en'))\"",
-      "proba": "python-tlumacz -c 'import argostranslate.translate' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-tlumacz",
-      "wersja": "3.13.15",
-      "krotki_opis": "Tłumaczy tekst pl↔en offline w skryptach Pythona (Argos Translate), bez wysyłania go poza serwer.",
-      "opis_szczegolowy": "Do czego: Python 3.13 z Argos Translate 1.11 (CTranslate2, torch CPU): tłumaczenie maszynowe offline pl↔en w skryptach, modele z dysku, bez wysyłania tekstu poza serwer; jakość dobra dla krótkich zdań biznesowych.\nKiedy używać: tlumaczenie w skrypcie bez wysylania tekstu na zewnatrz; przetłumacz opisy produktów pl na en w pętli; tłumaczenie offline en na pl w Pythonie.\nKiedy nie używać: Szybkie tłumaczenie plików z wiersza poleceń – translateLocally; tekst do publikacji – madlad (lepsza jakość).\nWywołanie (przykład): python-tlumacz -c \"import argostranslate.translate as t; print(t.translate('Faktura została wysłana wczoraj.', 'pl', 'en'))\"\nTest działania: `python-tlumacz -c 'import argostranslate.translate' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: t.translate('Faktura została wysłana wczoraj.', 'pl', 'en') → „The invoice was sent yesterday.”, a en→pl „Faktura została zapłacona wczoraj.” (2,5 s).\nPułapki:\n- Zainstalowane są tylko pary pl→en i en→pl (modele w /danaco-nexus/danaco-programs/modele/dokumenty/argos-translate); innych języków nie przetłumaczy.\n- Pierwsze tłumaczenie w procesie trwa ok. 2 s (ładowanie modelu) — tłumacz wiele tekstów w jednym procesie, nie w pętli powłoki.\n- Tekst dzieli na zdania (MINISBD); znaczniki Markdown i HTML potrafią się rozjechać — tłumacz czysty tekst i składaj formatowanie po fakcie.\nPowiązane programy: translateLocally, madlad, argos-translate, translate-toolkit.\nWersja: 3.13.15.\nPełna instrukcja: skill „python-tlumacz” — /danaco-nexus/danaco-programs/katalog/skille/python-tlumacz/SKILL.md."
     },
     {
       "polecenie": "qpdf",
@@ -1640,7 +1583,7 @@
       "id": "danaco-id-0446",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rapidocr",
       "dzial": "dokumenty",
-      "do_czego": "RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazu modelami PP-OCRv6 small z dysku (ok. 1 s na obraz), czyta też polskie znaki; wynik z ramkami i pewnością. Ten sam silnik jest domyślnym OCR w docling.",
+      "do_czego": "RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazów modelami PP-OCRv6 small, tekst z ramkami i pewnością; domyślny OCR docling.",
       "kiedy_uzywac": [
         "szybki OCR obrazu na CPU",
         "OCR zrzutu ekranu albo zdjęcia dokumentu",
@@ -1649,10 +1592,11 @@
       "wywolanie": "rapidocr -img skan.png",
       "proba": "rapidocr check >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "rapidocr",
-      "krotki_opis": "Odczytuje tekst z obrazów modelami PP-OCRv6 small na ONNX Runtime w ok. 1 s, z ramkami i pewnością.",
-      "opis_szczegolowy": "Do czego: RapidOCR 3.9 (ONNX Runtime, CPU): szybki OCR obrazu modelami PP-OCRv6 small z dysku (ok. 1 s na obraz), czyta też polskie znaki; wynik z ramkami i pewnością. Ten sam silnik jest domyślnym OCR w docling.\nKiedy używać: szybki OCR obrazu na CPU; OCR zrzutu ekranu albo zdjęcia dokumentu; tekst z obrazu z pozycjami i pewnością.\nKiedy nie używać: Najwyższa dokładność po polsku – paddleocr (PP-OCRv6 medium); skan PDF do przeszukiwalnego PDF – ocrmypdf.\nWywołanie (przykład): rapidocr -img skan.png\nTest działania: `rapidocr check >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: rapidocr -img obraz.png zwrócił „Zażółć gęślą jaźń” i „Faktura nr 12/2026 — kwota 1234,56 zł.” z pewnością 0,99 w 1,4 s.\nPułapki:\n- Wynik CLI to zrzut obiektu Pythona (boxes, txts, scores) — w skryptach używaj API `from rapidocr import RapidOCR` zamiast parsować tekst.\n- Zajmuje wszystkie rdzenie (test: 24 s czasu CPU w 1,4 s) — nie uruchamiaj wielu procesów naraz, tylko kolejkę.\n- Czyta tylko obrazy — PDF najpierw zamień na PNG (pypdfium2 render, pdftoppm).\nPowiązane programy: paddleocr, tesseract, docling, pypdfium2.\nPełna instrukcja: skill „paddleocr” — /danaco-nexus/danaco-programs/katalog/skille/paddleocr/SKILL.md."
+      "krotki_opis": "Odczytuje tekst z obrazów lokalnie na procesorze modelami PP-OCRv6 small uruchamianymi przez ONNX Runtime, w około półtorej sekundy na obraz, z pewnością i ramką każdej linii, opcjonalnie ramkami słów i podglądem z zaznaczeniami; czyta polskie znaki. Ten sam silnik jest domyślnym OCR w docling. Wybierz do szybkiego OCR zrzutów i wielu zdjęć. Obrót strony, tabele i najwyższą dokładność daje paddleocr, przeszukiwalny PDF ocrmypdf, pismo odręczne ocr-vlm.",
+      "opis_szczegolowy": "Do czego: RapidOCR 3.9.2 (onnxruntime 1.30.0) w środowisku dokumenty/python-dokumenty: wykrywanie i rozpoznawanie PP-OCRv6 small z modeli w pakiecie, polecenie rapidocr (-img, --text_score, -word, -vis, check) i API RapidOCR() zwracające txts, scores, boxes.\nKiedy używać: szybki OCR obrazu albo zrzutu ekranu; wiele zdjęć dokumentów w jednym procesie; tekst z pozycjami i pewnością do skryptu; lekki OCR tam, gdzie paddleocr ładuje się za długo.\nKiedy nie używać: obrócone strony, tabele, układ dokumentu, najwyższa dokładność po polsku — paddleocr; przeszukiwalny PDF — ocrmypdf; pismo odręczne — ocr-vlm; niezależna kontrola wyniku paddleocr — tesseract (rapidocr ma te same modele).\nWejście i wyjście: obraz (ścieżka, bajty, tablica numpy), bez PDF; CLI wypisuje obiekt Pythona, skrypt paczki JSONL.\nWywołanie (przykład): /danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python ocr_jsonl.py skan.png --watki 4\nTest działania: skrypt JSONL na zaszumionym skanie faktury i obrazie z polskim tekstem, CLI z -word, -vis i check — wynik weryfikacji 2026-10-10: działa, 4 linie faktury z pewnością 0,99, „Zażółć” 0,98, API 1,6 s z 4 wątkami, CLI 4 s na wszystkich rdzeniach; 3 przepisy paczki przechodzą.\nPułapki:\n- CLI zajmuje wszystkie rdzenie — w API ustaw intra_op_num_threads.\n- Wynik CLI to zrzut obiektu Pythona, nie JSON.\n- -vis bez --font_path kończy się PermissionError (próba pobrania kroju); katalog wyników musi istnieć.\n- Brak wykrywania obrotu strony i obsługi PDF.\n- Obraz bez tekstu daje txts None.\nPowiązane programy: paddleocr, python-paddleocr, docling, tesseract, ocrmypdf, pdftoppm.\nPełna instrukcja: skill rapidocr — /danaco-nexus/danaco-programs/katalog/skille/rapidocr/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "rymy",
@@ -1784,10 +1728,12 @@
       "wywolanie": "echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize  # profil TSV: kolumny Grapheme i IPA",
       "proba": "segments tokenize 'abc' >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "segments",
-      "krotki_opis": "Dzieli tekst na grafemy według profilu ortograficznego TSV i zamienia je na inne symbole, np. IPA.",
-      "opis_szczegolowy": "Do czego: segments 2.4 (środowisko dzwiek/glos): dzieli tekst na grafemy Unicode i według profilu ortograficznego (TSV) zamienia je na inne symbole, np. IPA; backend „segments” programu phonemize, do lingwistyki i własnych reguł wymowy.\nKiedy używać: podział tekstu na grafemy (dwuznaki sz, cz jako jedna jednostka); własny słownik grafem → fonem w pliku TSV.\nKiedy nie używać: Analiza językowa polskiego tekstu – python-nlp-pl; lematy i odmiana – python-tekst-pl.\nWywołanie (przykład): echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize  # profil TSV: kolumny Grapheme i IPA\nTest działania: `segments tokenize 'abc' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize dał „ʂ tʂ a v”.\nPułapki:\n- Bez `--profile` dzieli tylko na grafemy Unicode — dwuznaki „sz”, „cz” rozpozna dopiero z profilu TSV z kolumną Grapheme.\n- Kolumna z `--mapping IPA` musi istnieć w profilu; znaków spoza profilu nie zamieni na symbole, tylko oznaczy jako nieznane.\n- Pochodzi ze środowiska głosu (dzwiek/glos) — przebudowa tego środowiska może go zmienić albo usunąć.\nPowiązane programy: python-nlp-pl, python-tekst-pl, spacy.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu segments, zależności phonemizer w środowisku /danaco-nexus/danaco-programs/dzwiek/glos (Kokoro), nie osobno instalowany program katalogu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-nlp-pl” — /danaco-nexus/danaco-programs/katalog/skille/python-nlp-pl/SKILL.md."
+      "krotki_opis": "Dzieli tekst na grafemy Unicode i według profilu ortograficznego w pliku TSV zamienia je na inne symbole, na przykład na IPA; z profilem dwuznaki sz i cz stają się jedną jednostką, a bez profilu każdy znak jest osobny. Pochodzi ze środowiska lektorów i służy jako zaplecze programu phonemize. Wybierz go do lingwistyki, własnych reguł zapisu wymowy i przygotowania słowników wymowy dla lektora. Analizę gramatyczną tekstu robi python-nlp-pl, odmianę wyrazów python-tekst-pl.",
+      "opis_szczegolowy": "Do czego: segments 2.4 (bin/segments ze środowiska dzwiek/glos/srodowisko) dzieli tekst na grafemy Unicode, a z --profile PLIK.tsv (kolumna Grapheme i kolumny docelowe, np. IPA) łączy dwuznaki i zamienia je według --mapping. Paczka daje skrypty podziału tekstu i tworzenia profilu oraz opis formatu profilu ortograficznego.\nKiedy używać: podział słowa na grafemy; dwuznaki sz, cz, rz, ch jako jedna jednostka; własny słownik grafem → fonem w TSV; zamiana pisowni na IPA na potrzeby lektora albo badań; wyjaśnienie znaków zastępczych w wyniku.\nKiedy nie używać: analiza gramatyczna i lematy — python-nlp-pl, spacy; odmiana — python-tekst-pl; fonetyzacja całych zdań dla syntezy mowy — phonemize, espeak-ng.\nWywołanie (przykład): echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize\nTest działania: `segments tokenize 'abc' >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; szczaw bez profilu „s z c z a w”, z profilem i --mapping IPA „ʂ tʂ a v”, grafemy spoza profilu oznaczone znakiem zastępczym; 10 przepisów paczki przechodzi.\nPułapki:\n- Bez --profile dwuznaki są rozdzielane na pojedyncze litery.\n- Kolumna z --mapping musi istnieć w profilu; profil rozdzielany tabulatorami, nie spacjami.\n- Grafemy spoza profilu dostają znak zastępczy zamiast symbolu — uzupełnij profil.\n- --profile i --mapping podawaj przed podpoleceniem tokenize.\n- Program należy do środowiska głosu; przebudowa środowiska może go zmienić.\nPowiązane programy: phonemize, espeak-ng, python-nlp-pl, python-tekst-pl, spacy.\nPełna instrukcja: skill segments — /danaco-nexus/danaco-programs/katalog/skille/segments/SKILL.md",
+      "wersja": "2.4",
+      "standard": 2
     },
     {
       "polecenie": "slidev",
@@ -1958,7 +1904,7 @@
       "id": "danaco-id-0460",
       "sciezka": "/danaco-nexus/danaco-programs/bin/translate-toolkit",
       "dzial": "dokumenty",
-      "do_czego": "Konwertery i kontrola plikow tlumaczen: PO, XLIFF, JSON, YAML, properties, HTML, Markdown; statystyki i filtry.",
+      "do_czego": "Translate Toolkit 3.20.0: konwersje plików tłumaczeń (JSON, YAML, properties, HTML, Markdown, CSV, XLIFF ↔ PO), aktualizacja po zmianie źródła, statystyki i kontrola jakości.",
       "kiedy_uzywac": [
         "JSON i18n do PO i z powrotem",
         "ile tekstu zostalo do przetlumaczenia",
@@ -1967,10 +1913,12 @@
       "wywolanie": "translate-toolkit po2json -t en.json pl.po pl.json",
       "proba": "translate-toolkit pocount --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "tlumaczenia-i-i18n",
-      "krotki_opis": "Konwertuje i kontroluje pliki tłumaczeń: PO, XLIFF, JSON, YAML, properties, HTML i Markdown.",
-      "opis_szczegolowy": "Do czego: Konwertery i kontrola plikow tlumaczen: PO, XLIFF, JSON, YAML, properties, HTML, Markdown; statystyki i filtry.\nKiedy używać: JSON i18n do PO i z powrotem; ile tekstu zostalo do przetlumaczenia; kontrola jakosci tlumaczen pofilter.\nKiedy nie używać: Samo tłumaczenie treści – python-tlumacz albo translateLocally.\nWywołanie (przykład): translate-toolkit po2json -t en.json pl.po pl.json\nTest działania: `translate-toolkit pocount --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: json2po en.json en.po, tłumaczenie jednego hasła i po2json -t en.json pl.po pl.json dały {\"hello\": \"Cześć\", \"bye\": \"Goodbye\"}.\nPułapki:\n- Konwerter podawaj jako pierwszy argument (`translate-toolkit po2json …`); bez argumentów nakładka wypisuje listę poleceń.\n- po2json wstawia tekst źródłowy w miejsce nieprzetłumaczonych haseł — dodaj `--removeuntranslated`, gdy mają zniknąć.\n- Hasła oznaczone fuzzy są domyślnie pomijane (`--nofuzzy`); `--fuzzy` je uwzględnia.\nPowiązane programy: python-tlumacz, translateLocally, madlad.\nPełna instrukcja: skill „tlumaczenia-i-i18n” — /danaco-nexus/danaco-programs/katalog/skille/tlumaczenia-i-i18n/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "translate-toolkit",
+      "krotki_opis": "Konwertuje i kontroluje pliki tłumaczeń przez kilkadziesiąt poleceń: JSON, YAML, properties, HTML, Markdown, CSV i XLIFF do PO i z powrotem, aktualizacja tłumaczeń po zmianie źródła, statystyki postępu i kontrola jakości (zmienne, interpunkcja, fuzzy, liczba form mnogich dla polskiego). Wybierz go, gdy pliki i18n aplikacji idą do tłumacza i wracają albo przed wydaniem wersji językowej. Samo tłumaczenie treści to translateLocally, madlad lub eurollm.",
+      "opis_szczegolowy": "Do czego: Translate Toolkit 3.20.0 wywoływany jako translate-toolkit POLECENIE: konwertery json2po, yaml2po, prop2po, html2po, md2po, csv2po, xliff2po i odwrotne po2… z szablonem -t, pot2po (aktualizacja), pocount (statystyki, --csv), pofilter (kontrola jakości, --gnome, -t test, --language=pl), pomerge, pogrep, poterminology. Bez argumentów wypisuje 74 polecenia.\nKiedy używać: JSON i18n do PO dla tłumacza i z powrotem; arkusz CSV albo XLIFF dla biura tłumaczeń; nowe klucze w aplikacji bez utraty istniejących tłumaczeń; ile zostało do przetłumaczenia; bramka jakości przed wydaniem.\nKiedy nie używać: tłumaczenie maszynowe — translateLocally, madlad, eurollm; wyciąganie kluczy t() z kodu — i18next-cli; gettext w aplikacji Pythona — pybabel.\nWywołanie (przykład): translate-toolkit po2json --removeuntranslated -t en.json pl.po pl.json\nTest działania: `translate-toolkit pocount --help` — wynik weryfikacji 2026-10-10: działa, 3.20.0; JSON → PO → JSON z „Cześć”, pofilter wykrył printf, endpunc, isfuzzy, untranslated, -t nplurals --language=pl wykrył angielski nagłówek Plural-Forms, pot2po zachował tłumaczenie; 4 przepisy paczki przechodzą.\nPułapki:\n- Dyspozytor nie ma własnych opcji: translate-toolkit --version kończy się kodem 2.\n- po2json wstawia źródło w miejsce brakujących tłumaczeń — --removeuntranslated albo bramka pocount.\n- Wpisy fuzzy są pomijane domyślnie (--nofuzzy).\n- Nagłówek Plural-Forms z angielskiego daje „22 plików”; --gnome tego nie wykrywa, tylko -t nplurals --language=pl.\n- po2csv zapisuje CRLF, pocount bez --csv dodaje kolory ANSI; po2csv nie przyjmuje plików .pot.\nPowiązane programy: i18next-cli, pybabel, translateLocally, madlad, eurollm.\nPełna instrukcja: skill translate-toolkit — /danaco-nexus/danaco-programs/katalog/skille/translate-toolkit/SKILL.md",
+      "wersja": "3.20.0",
+      "standard": 2
     },
     {
       "polecenie": "translateLocally",

@@ -18,12 +18,13 @@ Blendera i chcesz przygotować zgłoszenie do twórców. Opisuje, co zbiera
    (`/danaco-nexus/danaco-programs/3d/blender/program/5.2/python/bin/python3.13`).
 2. Wczytuje moduł `url_prefill_startup.py` z katalogu
    `scripts/modules/_bpy_internal/system_info/` paczki Blendera.
-3. Moduł zbiera wersję Blendera, systemu i Pythona.
+3. Moduł zbiera wersję Blendera (z `blender --version`) i opis systemu.
 4. Z tych danych powstaje adres formularza zgłoszenia błędu na blender.org z wypełnionymi polami.
 5. Pomocnik próbuje otworzyć adres w przeglądarce.
 
-Na serwerze danaco-nexus nie ma przeglądarki, więc krok 5 nie ma skutku. Adres i dane
-odczytujesz z wyjścia polecenia. Pomocnik niczego nie wysyła: zgłoszenie składa człowiek w
+Na serwerze danaco-nexus nie ma przeglądarki, więc krok 5 nie ma skutku, a samo polecenie
+wypisuje tylko „Collecting system information...”. Adres z danymi dostajesz, podając jako
+przeglądarkę `echo`: `BROWSER=echo blender-system-info.sh`. Pomocnik niczego nie wysyła: zgłoszenie składa człowiek w
 formularzu, korzystając z adresu.
 
 ## Czego pomocnik nie zbiera
@@ -60,7 +61,7 @@ formularzu, korzystając z adresu.
 | Sekcja | Zawartość |
 |---|---|
 | tytuł | jedno zdanie: co się dzieje i w jakiej operacji |
-| środowisko | wersja Blendera, system, wersja Pythona (z pomocnika), silnik, urządzenie |
+| środowisko | wersja Blendera, system, wersja Pythona (z `dane-srodowiska.py`), silnik, urządzenie |
 | kroki odtworzenia | numerowana lista, od uruchomienia `blender` do objawu |
 | wynik oczekiwany | co powinno się stać |
 | wynik rzeczywisty | co się stało; pełny komunikat, ślad stosu, kod wyjścia |

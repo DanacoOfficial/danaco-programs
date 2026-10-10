@@ -1241,26 +1241,6 @@
       "standard": 2
     },
     {
-      "polecenie": "codespell",
-      "id": "danaco-id-0672",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/codespell",
-      "dzial": "kod",
-      "do_czego": "Literowki w kodzie, komentarzach i dokumentacji (slownik angielski); poprawianie -w.",
-      "kiedy_uzywac": [
-        "literowki w nazwach, komentarzach i README po angielsku",
-        "bramka literowek w CI"
-      ],
-      "wywolanie": "codespell src docs",
-      "proba": "codespell --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Teksty po polsku (copy-sprawdz, LanguageTool); nazwy identyfikatorow (typos).",
-      "wersja": "2.4.3",
-      "skill": "codespell",
-      "krotki_opis": "Wyszukuje typowe literówki angielskie w kodzie, komentarzach i dokumentacji, z opcją poprawy.",
-      "opis_szczegolowy": "Do czego: Literowki w kodzie, komentarzach i dokumentacji (slownik angielski); poprawianie -w.\nKiedy używać: literowki w nazwach, komentarzach i README po angielsku; bramka literowek w CI.\nKiedy nie używać: Teksty po polsku (copy-sprawdz, LanguageTool); nazwy identyfikatorow (typos).\nWywołanie (przykład): codespell src docs\nTest działania: `codespell --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `codespell sp.py` znalazł „teh” i „recieve” (kod 65); w polskim komentarzu fałszywie zgłosił „sie” i „te”.\nPułapki:\n- Polskie słowa bez znaków diakrytycznych traktuje jak literówki (np. „sie” → size, „te” → the); wyłączaj je `-L sie,te` albo pomijaj pliki `--skip`.\n- Kod wyjścia 65 oznacza znalezione literówki, nie awarię programu.\n- `-w` poprawia pliki bez pytania i przy kilku propozycjach wybiera pierwszą; używaj `-i 3` (pytanie) albo przeglądaj diff.\nPowiązane programy: typos, cspell, vale.\nWersja: 2.4.3.\nPełna instrukcja: skill „codespell” — /danaco-nexus/danaco-programs/katalog/skille/codespell/SKILL.md."
-    },
-    {
       "polecenie": "comby",
       "id": "danaco-id-0673",
       "sciezka": "/danaco-nexus/danaco-programs/bin/comby",
@@ -2895,7 +2875,7 @@
       "skill": "jdtls",
       "wersja": "1.61.0",
       "krotki_opis": "Serwer języka Java z Eclipse mówiący protokołem LSP po stdio: diagnostyka kompilacji bez Mavena i Gradle'a, symbole pliku, przejście do definicji, odwołania, opis typów, import projektów Maven i Gradle oraz refaktoryzacje dla edytora albo agenta. Wymaga katalogu obszaru roboczego -data; zimny start trwa około półtorej minuty. Pierwszy wybór do nawigacji po kodzie Javy z agenta. Samą kompilację robi javac lub gradle, reguły jakości pmd, Kotlin obsługuje kotlin-lsp.",
-      "opis_szczegolowy": "Do czego: jdtls (Eclipse JDT Language Server 1.61.0, skrypt Pythona uruchamiający Equinox na JDK 21) obsługuje LSP po stdio: publishDiagnostics z kompilatora JDT, documentSymbol, definition, references, hover, completion, rename i akcje kodu. Projekty Maven i Gradle importuje sam; pliki luźne trafiają do projektu domyślnego. Nakładka dopisuje -configuration w pamięci konta, bo ~/.eclipse jest niezapisywalny.\nKiedy używać: nawigacja po kodzie Javy z agenta albo edytora; diagnostyka błędów kompilacji bez uruchamiania budowy; lista użyć metody przed zmianą; sesja LSP dla dużego projektu Maven lub Gradle.\nKiedy nie używać: sama kompilacja — javac, gradle, mvn; reguły jakości i błędy logiczne — pmd, spotbugs, infer; styl — checkstyle; Kotlin — kotlin-lsp; indeks do wielokrotnych zapytań — scip-java.\nWejście i wyjście: JSON-RPC na stdio; -data KATALOG z indeksem projektu; paczka ma klienta scripts/lsp-sesja.py.\nWywołanie (przykład): python3 lsp-sesja.py src/Faktura.java --diagnostyka --czekaj 40 -- jdtls -data \"$DANACO_KONTO/jdtls/faktury\"\nTest działania: `lsp-sesja.py Faktura.java --symbole --definicja 4:27 --diagnostyka -- jdtls -data obszar` — wynik weryfikacji 2026-10-10: działa; symbole klasy, definicja Faktura.java:5:16, diagnostyka „Type mismatch: cannot convert from double to String”; zimny start 92 s, ponowny na tym samym -data 15 s; jdtls --version zawiesza się (timeout, kod 124).\nPułapki:\n- Brak --version: nieznana opcja startuje serwer i czeka bez końca — zawsze timeout.\n- Bez -data skrypt bierze ~/.cache/jdtls/jdtls-<skrót>; podawaj katalog jawnie.\n- Zimny start 30–90 s — czekaj na diagnostykę.\n- JVM z -Xms1G — jedna instancja naraz, zamykaj sesje.\n- Import Maven i Gradle pobiera zależności z sieci.\nPowiązane programy: javac, gradle, mvn, pmd, kotlin-lsp, scip-java.\nPełna instrukcja: skill jdtls — /danaco-nexus/danaco-programs/katalog/skille/jdtls/SKILL.md",
+      "opis_szczegolowy": "Do czego: jdtls (Eclipse JDT Language Server 1.61.0, skrypt Pythona uruchamiający Equinox na JDK 21) obsługuje LSP po stdio: publishDiagnostics z kompilatora JDT, documentSymbol, definition, references, hover, completion, rename i akcje kodu. Projekty Maven i Gradle importuje sam; pliki luźne trafiają do projektu domyślnego. Nakładka dopisuje -configuration w pamięci konta, bo ~/.eclipse jest niezapisywalny.\nKiedy używać: nawigacja po kodzie Javy z agenta albo edytora; diagnostyka błędów kompilacji bez uruchamiania budowy; lista użyć metody przed zmianą; sesja LSP dla dużego projektu Maven lub Gradle.\nKiedy nie używać: sama kompilacja — javac, gradle, mvn; reguły jakości i błędy logiczne — pmd, spotbugs, infer; styl — checkstyle; Kotlin — kotlin-lsp; indeks do wielokrotnych zapytań — scip-java.\nWejście i wyjście: JSON-RPC na stdio; -data KATALOG z indeksem projektu; paczka ma klienta scripts/lsp-sesja.py.\nWywołanie (przykład): python3 lsp-sesja.py src/Faktura.java --diagnostyka --czekaj 40 -- jdtls -data \"$DANACO_KONTO/jdtls/faktury\"\nTest działania: `lsp-sesja.py Faktura.java --symbole --definicja 4:27 --diagnostyka -- jdtls -data obszar` — wynik weryfikacji 2026-10-10: działa; symbole klasy, definicja Faktura.java:5:16, diagnostyka „Type mismatch: cannot convert from double to String”; zimny start 92 s, ponowny na tym samym -data 15 s; jdtls --version zawiesza się (timeout, kod 124).\nPułapki:\n- Brak --version: nieznana opcja startuje serwer i czeka bez końca — zawsze timeout.\n- -data poza katalogiem projektu — wewnątrz plik jest „non-project file” i nie ma błędów typów.\n- Zimny start 30–90 s — czekaj na diagnostykę.\n- JVM z -Xms1G — jedna instancja naraz, zamykaj sesje.\n- Import Maven i Gradle pobiera zależności z sieci.\nPowiązane programy: javac, gradle, mvn, pmd, kotlin-lsp, scip-java.\nPełna instrukcja: skill jdtls — /danaco-nexus/danaco-programs/katalog/skille/jdtls/SKILL.md",
       "proba_zapisu": "timeout 25 jdtls -data \"$PWD/ws\" </dev/null; true",
       "zapis_w_instalacji": {
         "zapisuje": false
@@ -3349,23 +3329,25 @@
       "id": "danaco-id-0767",
       "sciezka": "/danaco-nexus/danaco-programs/bin/kotlin-lsp",
       "dzial": "kod",
-      "do_czego": "Serwer jezyka Kotlin (JetBrains, intellij-server): definicje, odwolania, diagnostyka w projektach Gradle i Maven.",
+      "do_czego": "kotlin-lsp 263.6379.0-EAP (JetBrains, intellij-server z JBR): serwer LSP Kotlina po stdio — symbole, definicje, odwołania, hover; diagnostyka po imporcie projektu Gradle albo Maven; indeks w pamięci konta.",
       "kiedy_uzywac": [
-        "nawigacja po kodzie Kotlin",
-        "diagnostyka projektu Kotlin/Gradle"
+        "nawigacja po kodzie Kotlin z agenta albo edytora",
+        "diagnostyka projektu Kotlin/Gradle w LSP",
+        "kto używa tej funkcji Kotlin (odwołania)"
       ],
-      "wywolanie": "kotlin-lsp --stdio",
-      "proba": "kotlin-lsp --version >/dev/null 2>&1",
+      "wywolanie": "python3 lsp-sesja.py src/main/kotlin/Main.kt --definicja 6:13 --czekaj 20 -- kotlin-lsp --stdio",
+      "proba": "kotlin-lsp --version 2>/dev/null | grep -q 263.6379",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "serwery-jezykowe-dodatkowe",
-      "wersja": "263.4702.0-EAP (kotlin-server 0.0.12)",
-      "krotki_opis": "Serwer języka Kotlin od JetBrains: definicje, odwołania i diagnostyka w projektach Gradle i Maven.",
-      "opis_szczegolowy": "Do czego: Serwer jezyka Kotlin (JetBrains, intellij-server): definicje, odwolania, diagnostyka w projektach Gradle i Maven.\nKiedy używać: nawigacja po kodzie Kotlin; diagnostyka projektu Kotlin/Gradle.\nKiedy nie używać: Sama kompilacja i błędy — kotlinc lub gradle; styl kodu — ktlint; Java — jdtls.\nWywołanie (przykład): kotlin-lsp --stdio\nTest działania: `kotlin-lsp --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Żądanie LSP initialize przez stdio zwróciło \"capabilities\"; po naprawie systemPath=/danaco-nexus/danaco-cache/konta/<konto>/kotlin-lsp/<skrót> (admin i agent).\nPułapki:\n- Do 2026-10-01 indeksy szły do losowego /tmp/idea-system* przy każdym starcie; nakładka ustawia --system-path w /danaco-nexus/danaco-cache/konta/<konto>/kotlin-lsp/<skrót katalogu>.\n- Bez `--stdio` startuje serwer na 127.0.0.1:9999 i nie kończy się — agent zawsze używa `--stdio`.\n- Import projektu Gradle uruchamia Gradle i pobiera zależności — pierwsza odpowiedź może trwać minuty.\nPowiązane programy: kotlinc, gradle, ktlint, jdtls.\nWersja: 263.4702.0-EAP (kotlin-server 0.0.12).\nPełna instrukcja: skill „serwery-jezykowe-dodatkowe” — /danaco-nexus/danaco-programs/katalog/skille/serwery-jezykowe-dodatkowe/SKILL.md.",
+      "zweryfikowano": "2026-10-10",
+      "skill": "kotlin-lsp",
+      "wersja": "263.6379.0-EAP",
+      "krotki_opis": "Oficjalny serwer języka Kotlin od JetBrains z silnikiem IntelliJ, mówiący protokołem LSP po stdio: symbole pliku, przejście do definicji, odwołania i opis typów, a w projektach Gradle i Maven także diagnostyka kompilatora Kotlin. Indeks trzyma w pamięci konta osobno dla każdego projektu; pierwsza odpowiedź przychodzi po około minucie. Pierwszy wybór do nawigacji po kodzie Kotlin z agenta lub edytora. Kompilację robi gradle lub kotlinc, styl ktlint, Javę obsługuje jdtls.",
+      "opis_szczegolowy": "Do czego: kotlin-lsp 263.6379.0-EAP (intellij-server z własnym JBR) obsługuje LSP po --stdio: documentSymbol, definition, references, hover, completion; po imporcie projektu Gradle albo Maven publikuje diagnostykę kompilatora (push publishDiagnostics i pull textDocument/diagnostic). Nakładka ustawia --system-path w $DANACO_KONTO/kotlin-lsp/<skrót katalogu> (zmienna KOTLIN_LSP_SYSTEM_PATH).\nKiedy używać: nawigacja po kodzie Kotlin i Android z agenta albo edytora; odwołania przed zmianą funkcji; diagnostyka w projekcie Gradle bez pełnej budowy.\nKiedy nie używać: kompilacja i błędy w CI — gradle, kotlinc; styl — ktlint; zapachy kodu — detekt; Java — jdtls; skrypty .main.kts — kotlin.\nWejście i wyjście: JSON-RPC na stdio; uruchamiaj z katalogu głównego projektu; paczka ma klienta scripts/lsp-sesja.py.\nWywołanie (przykład): python3 lsp-sesja.py src/main/kotlin/Main.kt --definicja 6:13 --czekaj 20 -- kotlin-lsp --stdio\nTest działania: `lsp-sesja.py Main.kt --symbole --definicja 6:13 --hover 6:13 -- kotlin-lsp --stdio` — wynik weryfikacji 2026-10-10: działa; symbole dodaj i main, definicja Main.kt:3:5, hover „fun dodaj(a: Int, b: Int): Int” po ok. 60 s; w projekcie Gradle z kotlin(\"jvm\") 2.2.20 diagnostyka INITIALIZER_TYPE_MISMATCH po ok. 90 s; bez projektu brak diagnostyki.\nPułapki:\n- Bez --stdio startuje serwer TCP 127.0.0.1:9999 i nie kończy się.\n- Pierwsza sesja indeksuje — czekaj co najmniej 20 s, diagnostyka 90–120 s.\n- Diagnostyka tylko po imporcie projektu Gradle albo Maven (zależności w pamięci albo z sieci).\n- Indeks liczony od bieżącego katalogu — startuj z katalogu głównego projektu.\n- JVM do 2 GB — jedna instancja naraz.\nPowiązane programy: kotlinc, kotlin, gradle, ktlint, detekt, jdtls.\nPełna instrukcja: skill kotlin-lsp — /danaco-nexus/danaco-programs/katalog/skille/kotlin-lsp/SKILL.md",
       "proba_zapisu": "timeout 25 kotlin-lsp --stdio </dev/null; true",
       "zapis_w_instalacji": {
         "zapisuje": false
-      }
+      },
+      "standard": 2
     },
     {
       "polecenie": "kotlinc",
@@ -3602,10 +3584,11 @@
       "wywolanie": "make -j8 && make test",
       "proba": "make --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "make",
-      "krotki_opis": "Buduje projekty przyrostowo według reguł z Makefile, równolegle i z podglądem poleceń.",
-      "opis_szczegolowy": "Do czego: GNU Make 4.4.1: buduje przyrostowo według reguł cel-zależności z Makefile (tylko to, co się zmieniło, po czasach plików); -j równolegle, -n pokazuje polecenia bez wykonania. Czytelniejsze zadania projektu bez Makefile - just.\nKiedy używać: zbuduj projekt z Makefile (make -j); co zrobi make bez wykonania (make -n); projekt C z autotools (./configure && make).\nKiedy nie używać: Zadania projektu bez zależności plików — just; projekty CMake — cmake z ninja.\nWywołanie (przykład): make -j8 && make test\nTest działania: `make --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `make -n` wypisał `echo make-ok`, a `make` wykonał cel all.\nPułapki:\n- Wiersze poleceń w Makefile muszą zaczynać się tabulatorem, nie spacjami („missing separator”).\n- Przy `-j` błędy różnych celów się przeplatają — przy diagnozie powtórz bez `-j`.\n- Komunikaty są po polsku (LANG=pl_PL); przy parsowaniu wyjścia ustaw `LC_ALL=C`.\nPowiązane programy: just, cmake, ninja, gradle.\nPełna instrukcja: skill „make” — /danaco-nexus/danaco-programs/katalog/skille/make/SKILL.md."
+      "krotki_opis": "Buduje przyrostowo według reguł z Makefile: wykonuje tylko przepisy celów starszych od wymagań, równolegle (-j), z podglądem poleceń (-n), sprawdzeniem aktualności (-q) i wyjaśnieniem przyczyn przebudowy (--trace); reguły wzorcowe, zmienne automatyczne, .PHONY, .DELETE_ON_ERROR, wymagania tylko kolejności, jobserver dla ninja. Wybierz przy repozytorium z Makefile, ./configure && make i potokach plik z pliku. Projekt CMake buduje cmake z ninja, zadania bez plików just.",
+      "opis_szczegolowy": "Do czego: GNU Make 4.4.1 czyta reguły cel: wymagania z przepisem wciętym tabulatorem i wykonuje tylko to, co jest nieaktualne według czasów plików; reguły wzorcowe %, zmienne automatyczne $@ $< $^, funkcje wildcard i patsubst, .PHONY, .DELETE_ON_ERROR, .ONESHELL, .RECIPEPREFIX, wymagania tylko kolejności; -j, -l, -n, -q, --trace, --output-sync, -C, -f; jobserver FIFO.\nKiedy używać: budowa projektu z Makefile lub autotools; potok konwersji albo eksportu plików z przyrostowym pomijaniem gotowych wyników; podgląd poleceń cudzego Makefile przed uruchomieniem; diagnoza „make nic nie robi” albo „przebudowuje za dużo”.\nKiedy nie używać: projekt z CMakeLists.txt — cmake i ninja; gotowy build.ninja — ninja; Qt z .pro — qmake6 (generuje Makefile); zadania bez plików wynikowych — just; Rust, Go, Node — ich narzędzia.\nWywołanie (przykład): make -n && make -j 8 --output-sync=target && make test\nTest działania: `make` w projekcie wzorcowym — wynik weryfikacji 2026-10-10: cel help wypisał listę celów, -j4 zbudował program, test-ok, drugie wywołanie „Nothing to be done”; po touch licz.c --trace pokazał 2 polecenia; plik clean bez .PHONY zablokował cel; .DELETE_ON_ERROR usunął połowiczny wynik; trzy cele po 1 s z -j3 trwały 1 s.\nPułapki:\n- Przepis musi być wcięty tabulatorem („missing separator”).\n- Każda linia przepisu to osobna powłoka.\n- Cele niebędące plikami wymagają .PHONY.\n- Domyślne sh -c ignoruje błąd w potoku — ustaw .SHELLFLAGS := -euo pipefail -c.\n- Komunikaty są po polsku; do parsowania LC_ALL=C.\nPowiązane programy: cmake, ninja, just, qmake6, clang, ccache.\nPełna instrukcja: skill make — /danaco-nexus/danaco-programs/katalog/skille/make/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "makensis",
@@ -4231,20 +4214,23 @@
       "id": "danaco-id-0809",
       "sciezka": "/danaco-nexus/danaco-programs/bin/openrewrite",
       "dzial": "kod",
-      "do_czego": "Automatyczne refaktoryzacje i migracje Javy receptami OpenRewrite (Java 21, Spring Boot 3, JUnit 5) w projekcie Maven.",
+      "do_czego": "Automatyczne refaktoryzacje i migracje Javy receptami OpenRewrite (Java 21, Spring Boot 3, JUnit 5) w projekcie Maven; łatka w target/rewrite/rewrite.patch.",
       "kiedy_uzywac": [
         "migracja projektu na Java 21",
-        "aktualizacja Spring Boot",
+        "aktualizacja Spring Boot po jednej wersji",
+        "migracja JUnit 4 do 5",
         "masowe poprawki analizy statycznej w Javie"
       ],
       "wywolanie": "openrewrite dryRun -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21",
       "proba": "test -d /danaco-nexus/danaco-programs/kod/openrewrite/srodowisko/m2 && mvn -v",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "automatyczna-refaktoryzacja-kodu",
+      "zweryfikowano": "2026-10-10",
+      "skill": "openrewrite",
       "wersja": "rewrite-maven-plugin 6.46.1",
-      "krotki_opis": "Refaktoryzuje i migruje projekty Maven z Javą receptami OpenRewrite (Java 21, Spring Boot, JUnit 5).",
-      "opis_szczegolowy": "Do czego: Automatyczne refaktoryzacje i migracje Javy receptami OpenRewrite (Java 21, Spring Boot 3, JUnit 5) w projekcie Maven.\nKiedy używać: migracja projektu na Java 21; aktualizacja Spring Boot; masowe poprawki analizy statycznej w Javie.\nKiedy nie używać: Proste wyszukiwanie i zamiana wzorców w kodzie wielu języków — ast-grep albo comby; sama analiza bez zmian — pmd albo spotbugs.\nWywołanie (przykład): openrewrite dryRun -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21\nTest działania: `test -d /danaco-nexus/danaco-programs/kod/openrewrite/srodowisko/m2 && mvn -v` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `openrewrite dryRun -Drewrite.activeRecipes=org.openrewrite.staticanalysis.SimplifyBooleanExpression` na projekcie z `s.equals(\"x\") == true` dał BUILD SUCCESS i target/rewrite/rewrite.patch, jako admin i agent.\nPułapki:\n- Pierwszy argument to cel wtyczki (`dryRun`, `run`, `discover`); `openrewrite --help` jest traktowane jak cel i kończy się BUILD FAILURE.\n- Działa tylko w katalogu z pom.xml; projekty Gradle wymagają wtyczki rewrite w build.gradle.\n- `run` zmienia pliki w miejscu — zaczynaj od `dryRun` i przeglądaj target/rewrite/rewrite.patch.\n- Pamięć POM (RocksDB) idzie do /danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache (nakładka od 01.10.2026); wcześniej próbowała ~/.rewrite-cache i spadała na wolniejszą pamięć w RAM.\nPowiązane programy: mvn, ast-grep, comby, pmd.\nWersja: rewrite-maven-plugin 6.46.1.\nPełna instrukcja: skill „automatyczna-refaktoryzacja-kodu” — /danaco-nexus/danaco-programs/katalog/skille/automatyczna-refaktoryzacja-kodu/SKILL.md."
+      "krotki_opis": "Refaktoryzuje i migruje projekty Maven gotowymi przepisami OpenRewrite (rewrite-maven-plugin 6.46.1, Java 21): Java 8 do 11, 17 i 21, Spring Boot 3.x, JUnit 4 do 5, porządki analizy statycznej i własne zestawy w rewrite.yml. dryRun pokazuje łatkę, run zapisuje zmiany. Skrypt paczki pilnuje czystego gita, kompilacji przed i po oraz idempotencji. Proste wzorce w wielu językach to ast-grep i comby, samą analizę bez zmian pmd i spotbugs, projekty Gradle wymagają wtyczki.",
+      "opis_szczegolowy": "Do czego: Automatyczne refaktoryzacje i migracje Javy receptami OpenRewrite (Java 21, Spring Boot 3, JUnit 5) w projekcie Maven; łatka w target/rewrite/rewrite.patch.\nKiedy używać: migracja projektu na Java 21; aktualizacja Spring Boot po jednej wersji; migracja JUnit 4 do 5; masowe poprawki analizy statycznej w Javie.\nKiedy nie używać: Proste wyszukiwanie i zamiana wzorców w kodzie wielu języków — ast-grep albo comby; rename jednego symbolu — jdtls; sama analiza bez zmian — pmd albo spotbugs; projekt Gradle — wtyczka rewrite w build.gradle.\nWejście i wyjście: wejście: katalog z pom.xml (Maven) w repozytorium git i nazwa przepisu lub rewrite.yml; wyjście: łatka target/rewrite/rewrite.patch i (run) zmienione pliki źródłowe oraz pom.xml.\nWywołanie (przykład): openrewrite dryRun -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/openrewrite/scripts/refaktor-java.sh org.openrewrite.staticanalysis.CommonStaticAnalysis` — wynik weryfikacji 2026-10-10: działa; na projekcie próbnym łatka 1 plik +5 −8 wierszy, kompilacja przed i po OK, drugie uruchomienie bez zmian (idempotencja), całość w 42 s; discover wypisuje ponad 3000 wierszy z nazwami; 4 przepisy skilla przechodzą.\nPułapki:\n- Pierwszy argument to cel wtyczki (dryRun, run, discover, help); openrewrite --help traktowane jest jak cel i kończy się BUILD FAILURE — pomoc daje openrewrite help.\n- Działa tylko w katalogu z pom.xml; projekty Gradle wymagają wtyczki rewrite w build.gradle. Stary pakiet org.openrewrite.java.cleanup.* nie istnieje — org.openrewrite.staticanalysis.*.\n- run zmienia pliki w miejscu — zaczynaj od dryRun, przeglądaj target/rewrite/rewrite.patch (zmiany semantyczne: s.equals(\"\") na \"\".equals(s), final na polach) i zatwierdź jako osobny commit.\n- Duże migracje etapami (Java 8 do 11, 17, potem 21; Spring Boot po jednej wersji poprzecznej); po zmianie kompilacja, testy i sprawdzenie idempotencji.\n- Pamięć POM idzie do /danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache (nakładka); wcześniej próbowała ~/.rewrite-cache.\nPowiązane programy: mvn, ast-grep, comby, pmd, spotbugs, jscodeshift.\nPełna instrukcja: skill openrewrite — /danaco-nexus/danaco-programs/katalog/skille/openrewrite/SKILL.md",
+      "kiedy_NIE_uzywac": "Proste wyszukiwanie i zamiana wzorców w kodzie wielu języków — ast-grep albo comby; rename jednego symbolu — jdtls; sama analiza bez zmian — pmd albo spotbugs; projekt Gradle — wtyczka rewrite w build.gradle.",
+      "standard": 2
     },
     {
       "polecenie": "osslsigncode",
@@ -5688,19 +5674,22 @@
       "id": "danaco-id-0880",
       "sciezka": "/danaco-nexus/danaco-programs/bin/sg",
       "dzial": "kod",
-      "do_czego": "sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated”): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy); w skryptach pisz ast-grep.",
+      "do_czego": "sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated” na stderr): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy).",
       "kiedy_uzywac": [
         "instrukcja albo skrypt z poleceniem sg (ast-grep)",
-        "strukturalne wyszukiwanie wzorca kodu jak ast-grep"
+        "strukturalne wyszukiwanie wzorca kodu jak ast-grep",
+        "odczytanie wywołania sg run lub sg scan"
       ],
       "wywolanie": "sg run -p 'console.log($$$)' -l ts src/",
       "proba": "sg --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "ast-grep",
-      "kiedy_NIE_uzywac": "To ta sama binarka co `ast-grep` - w skryptach pisz pelna nazwe.",
-      "krotki_opis": "Wyszukuje i przepisuje wzorce kodu według drzewa składni (wycofywany alias ast-grep).",
-      "opis_szczegolowy": "Do czego: sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated”): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy); w skryptach pisz ast-grep.\nKiedy używać: instrukcja albo skrypt z poleceniem sg (ast-grep); strukturalne wyszukiwanie wzorca kodu jak ast-grep.\nKiedy nie używać: To ta sama binarka co `ast-grep` - w skryptach pisz pelna nazwe.\nWywołanie (przykład): sg run -p 'console.log($$$)' -l ts src/\nTest działania: `sg --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `sg run -p \"console.log($$$A)\" -l ts c.ts` znalazł wywołanie w wierszu 1, poprzedzone ostrzeżeniem o wycofaniu.\nPułapki:\n- Każde wywołanie wypisuje na stderr baner „WARNING: `sg` is deprecated” — w skryptach i potokach pisz `ast-grep`.\n- Przesłania systemowe /usr/bin/sg (uruchamianie z inną grupą) — gdy potrzebujesz tamtego, wołaj go pełną ścieżką.\n- Bez `-l <język>` przy wzorcu ze stdin albo nietypowym rozszerzeniu nie dopasuje niczego.\nPowiązane programy: ast-grep, comby, rg, sd.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Stary punkt wejścia pakietu @ast-grep/cli; ta sama binarka co ast-grep — lepiej jako alias pozycji ast-grep niż osobna pozycja) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „ast-grep” — /danaco-nexus/danaco-programs/katalog/skille/ast-grep/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "sg",
+      "kiedy_NIE_uzywac": "To ta sama binarka co ast-grep — w nowych skryptach pisz pełną nazwę; zwykły tekst — rg, sd; rename z typami — serena, gopls; języki bez gramatyki — comby.",
+      "krotki_opis": "Wyszukuje i przepisuje kod według drzewa składni, nie tekstu: wzorce z metazmiennymi $X i $$$A omijają komentarze i napisy, przepisywanie -r pokazuje diff, a -U zapisuje. To wycofywany alias ast-grep 0.45.3, ta sama binarka, z ostrzeżeniem sg is deprecated na stderr; w katalogu Danaco przesłania systemowe /usr/bin/sg (newgrp). W nowych skryptach pisz ast-grep, a tej nazwy używaj, gdy ktoś już ją wywołuje. Zwykły tekst szuka rg, rename z typami robi serena, a języki bez gramatyki comby.",
+      "opis_szczegolowy": "Do czego: sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated” na stderr): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy).\nKiedy używać: instrukcja albo skrypt z poleceniem sg (ast-grep); strukturalne wyszukiwanie wzorca kodu jak ast-grep; odczytanie wywołania sg run lub sg scan.\nKiedy nie używać: To ta sama binarka co ast-grep — w nowych skryptach pisz pełną nazwę; zwykły tekst — rg, sd; rename z typami — serena, gopls; języki bez gramatyki — comby.\nWejście i wyjście: wejście: wzorzec albo reguły YAML, ścieżki lub kod ze stdin (z --lang); wyjście: trafienia plik:wiersz, diff przy -r, JSON przy --json=stream; zapis w pliku tylko z -U.\nWywołanie (przykład): sg run -p 'console.log($$$)' -l ts src/\nTest działania: `sg run -p 'console.log($$$A)' -l ts src/ 2>/dev/null` — wynik weryfikacji 2026-10-10: działa; wzorzec console.log($$$A) znalazł 1 wywołanie z pominięciem komentarza i napisu, przepisanie var na let z -U, ostrzeżenie tylko na stderr, wersja ast-grep 0.45.3; 4 przepisy skilla przechodzą.\nPułapki:\n- Każde wywołanie wypisuje na stderr baner „WARNING: sg is deprecated” — w skryptach i potokach pisz ast-grep albo dodaj 2>/dev/null.\n- Przesłania systemowe /usr/bin/sg (uruchamianie z inną grupą, newgrp) — gdy potrzebujesz tamtego, wołaj go pełną ścieżką; wydruk „Składnia: sg <grupa>” oznacza, że zawołano systemowy.\n- Bez -l <język> przy wzorcu ze stdin albo nietypowym rozszerzeniu nie dopasuje niczego (kod 3 przy --stdin bez --lang); kod 1 z run to brak trafień.\n- -r bez -U tylko pokazuje diff; zamiennik bez średnika gubi średnik dopasowanego węzła; ast-grep nie zna typów ani importów, więc po codemodzie kompilator i testy.\nPowiązane programy: ast-grep, comby, rg, sd.\nPełna instrukcja: skill sg — /danaco-nexus/danaco-programs/katalog/skille/sg/SKILL.md",
+      "wersja": "0.45.3",
+      "standard": 2
     },
     {
       "polecenie": "shellcheck",

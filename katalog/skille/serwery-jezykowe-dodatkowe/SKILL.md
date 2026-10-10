@@ -1,6 +1,7 @@
 ---
 name: serwery-jezykowe-dodatkowe
 description: "Cztery dodatkowe serwery języka (LSP) spoza głównego zestawu edytorskiego — kotlin-lsp (Kotlin, silnik IntelliJ), lua-language-server (Lua, z trybem wsadowym diagnostyki bez edytora), marksman (Markdown — nagłówki, odnośniki, wiki-linki) i tailwindcss-language-server (klasy Tailwind CSS w HTML/JSX). Sięgaj po ten skill, gdy trzeba: uruchomić serwer języka dla edytora/agenta obsługującego Kotlin/Lua/Markdown/Tailwind; zdiagnozować cały projekt Lua wsadowo bez edytora (`lua-language-server --check`); sprawdzić linki i strukturę nagłówków w dokumentacji Markdown; albo skonfigurować podpowiedzi klas Tailwind. Do innych języków patrz osobne skille (`gopls`, `rust-analyzer`, `pyright`/`basedpyright`, `typescript-language-server` już w głównym rejestrze Nexusa)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # serwery-jezykowe-dodatkowe — kotlin-lsp, lua-language-server, marksman, tailwindcss-language-server
@@ -94,7 +95,7 @@ domyślnej/tej z edytora.
 
 `--stdio` — tryb potoku (bez tej flagi domyślnie nasłuchuje na gnieździe `--socket`). `--version` —
 wersja i zakończenie (bez uruchamiania serwera). `--show-eula`/`--reset-eula` — zarządzanie
-akceptacją licencji JetBrains (w tej instalacji `--show-eula` zwraca `Bundle is malformed: EULA.txt
+akceptacją EULA JetBrains (w tej instalacji `--show-eula` zwraca `Bundle is malformed: EULA.txt
 is missing` — drobna usterka pakowania tej konkretnej kopii, nie blokuje `--stdio`). `--system-path`
 — katalog własnych indeksów/cache (domyślnie tymczasowy, jak widać w logu startowym `idea.system.path`
 — warto ustawić na stały katalog przy wielokrotnym użyciu, żeby nie budować indeksu od zera za każdym
@@ -214,7 +215,7 @@ Wynik: `263.4702.0-EAP`.
 ```bash
 kotlin-lsp --show-eula
 ```
-Wynik: `Bundle is malformed: EULA.txt is missing.` — plik tekstu licencji faktycznie brakuje w tej
+Wynik: `Bundle is malformed: EULA.txt is missing.` — pliku EULA.txt faktycznie brakuje w tej
 zainstalowanej kopii. Nie blokuje trybu `--stdio` (przepis 11), tylko tę jedną diagnostyczną flagę.
 
 **11. Start w trybie stdio — najbogatsze logi startowe z czwórki**
@@ -304,8 +305,8 @@ wyjścia zawsze 0, parsuj JSON). **Kotlin** — kotlin-lsp potrzebuje projektu G
 ## 7. Łączenie z innymi programami i weryfikacja wyniku
 
 - **`lua-language-server --check` → CI/`lefthook`**: tryb wsadowy z wyjściem JSON (przepis 4) jako
-  krok `pre-commit`/pipeline dla projektów Lua — analogicznie do `reuse lint`/`taplo lint` w innych
-  skillach tej partii, ale dla Lua zamiast licencji/TOML.
+  krok `pre-commit`/pipeline dla projektów Lua — analogicznie do `taplo lint` w innych
+  skillach tej partii, ale dla Lua zamiast TOML.
   Parsuj JSON i traktuj niepustą listę diagnostyk o `severity` odpowiadającym `Error`/`Warning` jako
   sygnał do zablokowania scalenia.
 - **`marksman`/`tailwindcss-language-server`/`kotlin-lsp` → konfiguracja edytora/agenta**: praktyczna
@@ -326,17 +327,6 @@ wyjścia zawsze 0, parsuj JSON). **Kotlin** — kotlin-lsp potrzebuje projektu G
   koncepcyjnie należą do tej samej rodziny "serwer języka po stdio". Jeśli szukasz LSP dla języka
   niewymienionego tutaj, sprawdź najpierw, czy nie ma już własnego skilla, zanim założysz brak
   wsparcia na serwerze.
-
-## 8. Licencja
-
-`lua-language-server` — MIT — bez ograniczeń. `marksman` — GPL-3.0-only — narzędzie wiersza poleceń/
-serwer używany jako zewnętrzny proces (nie linkowany z kodem projektu), więc nie nakłada GPL na
-dokumentację, którą analizuje. `tailwindcss-language-server` — MIT (Tailwind Labs) — bez ograniczeń.
-`kotlin-lsp` — JetBrains, dystrybuowany z **własną umową licencyjną (EULA)** — w tej instalacji plik
-tekstu EULA jest technicznie uszkodzony/brakujący (przepis 10), co nie zmienia faktu, że użycie wciąż
-podlega warunkom JetBrains dla `kotlin-lsp`/silnika IntelliJ; przed użyciem w kontekście komercyjnym
-na większą skalę warto zweryfikować aktualne warunki u JetBrains, niezależnie od stanu pliku w tej
-kopii.
 
 ## Polecenie css-language-server
 

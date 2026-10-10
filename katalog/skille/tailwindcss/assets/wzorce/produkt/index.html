@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pl">
+<!-- skill: tailwindcss · danaco-id-1246 · program: tailwindcss · plik: assets/wzorce/produkt/index.html -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zapis – dziennik budowy w telefonie</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-beton font-sans text-tresc text-tusz antialiased">
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="ptak" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="aparat" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Zm8 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="strzalka" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a href="#tresc" class="absolute left-4 top-4 z-50 -translate-y-24 rounded-full bg-tusz px-5 py-3 font-semibold text-beton focus-visible:translate-y-0">Przejdź do treści</a>
+
+<header class="border-b border-linia">
+  <div class="mx-auto flex max-w-strona items-center justify-between gap-6 px-5 py-3 md:px-8">
+    <a href="#" class="flex min-h-11 items-center gap-2.5 font-extrabold tracking-tight">
+      <span class="grid size-7 place-items-center rounded-md bg-tusz text-beton" aria-hidden="true"><svg class="size-4"><use href="#ptak"/></svg></span>
+      <span class="text-xl">Zapis</span>
+    </a>
+    <nav aria-label="Główna" class="hidden items-center gap-1 text-drobny font-semibold md:flex">
+      <a href="#dzien" class="inline-flex min-h-11 items-center rounded-full px-4 hover:bg-beton-glebszy">Jak wygląda dzień</a>
+      <a href="#zasady" class="inline-flex min-h-11 items-center rounded-full px-4 hover:bg-beton-glebszy">Dlaczego Zapis</a>
+    </nav>
+    <a href="#start" class="inline-flex h-11 items-center rounded-full bg-tusz px-5 text-drobny font-semibold text-beton transition-colors duration-150 hover:bg-znacznik-tekst active:scale-[0.97]">Wypróbuj</a>
+  </div>
+</header>
+
+<main id="tresc">
+
+<section class="mx-auto max-w-strona px-5 pb-16 pt-14 md:px-8 md:pb-24 md:pt-24">
+  <p class="flex items-center gap-4 text-etykieta uppercase text-tusz-przygaszony"><span class="h-px w-10 bg-tusz-przygaszony" aria-hidden="true"></span>Dziennik budowy w telefonie</p>
+  <h1 class="mt-6">
+    <span class="liczby block text-godzina text-tusz">7:40</span>
+    <span class="mt-5 block max-w-[22ch] text-hasto text-tusz-przygaszony text-balance">Wpis z budowy jest w biurze, zanim ktoś zapyta.</span>
+  </h1>
+  <p class="mt-8 max-w-[36rem] text-wstep text-tusz-przygaszony">Kierownik robi zdjęcie, dyktuje trzy zdania i kończy. Inwestor, projektant i księgowa widzą ten sam wpis z godziną, miejscem i autorem.</p>
+  <div id="start" class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <a href="#" class="inline-flex h-14 items-center gap-2.5 rounded-full bg-tusz px-8 text-lg font-semibold text-beton transition-colors duration-150 hover:bg-znacznik-tekst active:scale-[0.97]">Załóż dziennik za darmo <svg class="size-5" aria-hidden="true"><use href="#strzalka"/></svg></a>
+    <a href="#dzien" class="inline-flex min-h-11 items-center font-semibold underline decoration-znacznik decoration-2 underline-offset-[6px] hover:text-znacznik-tekst">Zobacz dzień z budowy</a>
+  </div>
+</section>
+
+<section aria-label="Przykładowy dziennik" class="mx-auto max-w-strona px-5 pb-section md:px-8">
+  <div class="overflow-hidden rounded-winieta border border-linia bg-white shadow-winieta">
+    <div class="flex items-center gap-2 border-b border-linia px-5 py-3.5 text-drobny text-tusz-przygaszony">
+      <span class="size-2.5 rounded-full bg-linia" aria-hidden="true"></span><span class="size-2.5 rounded-full bg-linia" aria-hidden="true"></span><span class="size-2.5 rounded-full bg-linia" aria-hidden="true"></span>
+      <span class="ml-3 font-medium">Osiedle Lipowa, budynek B · czwartek, 9 października</span>
+    </div>
+    <ol class="divide-y divide-linia">
+      <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 px-5 py-5 sm:grid-cols-[5rem_1fr_auto] sm:px-7">
+        <time class="liczby font-extrabold tracking-tight text-podsekcja" datetime="07:40">7:40</time>
+        <div>
+          <p class="font-semibold">Beton C25/30 na strop nad parterem: 12 m³, dwie gruchy</p>
+          <p class="mt-1 text-drobny text-tusz-przygaszony">Tomasz Bielak, kierownik budowy · pogoda sucha, 11 °C</p>
+        </div>
+        <div class="col-start-2 flex items-center gap-2 sm:col-start-3">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-sukces-tlo px-3 py-1 text-drobny font-semibold text-sukces"><svg class="size-3.5" aria-hidden="true"><use href="#ptak"/></svg>Potwierdzone</span>
+          <span class="inline-flex items-center gap-1.5 text-drobny text-tusz-przygaszony"><svg class="size-4" aria-hidden="true"><use href="#aparat"/></svg>4</span>
+        </div>
+      </li>
+      <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 px-5 py-5 sm:grid-cols-[5rem_1fr_auto] sm:px-7">
+        <time class="liczby font-extrabold tracking-tight text-podsekcja" datetime="10:15">10:15</time>
+        <div>
+          <p class="font-semibold">Zbrojenie ściany osi C: brak odległościowników na długości 6 m</p>
+          <p class="mt-1 text-drobny text-tusz-przygaszony">Ewa Rogalska, inspektor nadzoru · zdjęcia i szkic w załączniku</p>
+        </div>
+        <div class="col-start-2 flex items-center gap-2 sm:col-start-3">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-oczekuje-tlo px-3 py-1 text-drobny font-semibold text-znacznik-tekst"><svg class="size-3.5" aria-hidden="true"><use href="#aparat"/></svg>Do poprawy</span>
+          <span class="inline-flex items-center gap-1.5 text-drobny text-tusz-przygaszony"><svg class="size-4" aria-hidden="true"><use href="#aparat"/></svg>2</span>
+        </div>
+      </li>
+      <li class="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 px-5 py-5 sm:grid-cols-[5rem_1fr_auto] sm:px-7">
+        <time class="liczby font-extrabold tracking-tight text-podsekcja" datetime="14:05">14:05</time>
+        <div>
+          <p class="font-semibold">Dostawa stali Ø16: 3,2 t, zgodna z zamówieniem ZM-0412</p>
+          <p class="mt-1 text-drobny text-tusz-przygaszony">Marek Wilk, magazynier · atesty dodane do wpisu</p>
+        </div>
+        <div class="col-start-2 flex items-center gap-2 sm:col-start-3">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-sukces-tlo px-3 py-1 text-drobny font-semibold text-sukces"><svg class="size-3.5" aria-hidden="true"><use href="#ptak"/></svg>Potwierdzone</span>
+          <span class="inline-flex items-center gap-1.5 text-drobny text-tusz-przygaszony"><svg class="size-4" aria-hidden="true"><use href="#aparat"/></svg>6</span>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="zasady" class="border-t border-linia py-sekcja">
+  <div class="mx-auto grid max-w-strona gap-12 px-5 md:px-8 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <p class="flex items-center gap-4 text-etykieta uppercase text-tusz-przygaszony"><span class="h-px w-10 bg-tusz-przygaszony" aria-hidden="true"></span>Dlaczego Zapis</p>
+      <h2 class="mt-5 text-sekcja text-balance">Dziennik, który <span class="bg-linear-to-t from-znacznik/45 from-35% to-transparent to-35% px-1 -mx-1">zapisuje się sam</span></h2>
+      <p class="mt-6 max-w-[30rem] text-tusz-przygaszony">Papierowy dziennik uzupełnia się wieczorem z pamięci. Zapis uzupełnia się na placu, w chwili, gdy coś się dzieje.</p>
+    </div>
+    <ul class="divide-y divide-linia border-y border-linia lg:col-span-7">
+      <li class="relative py-7 pl-8"><span class="absolute left-0 top-[2.35rem] size-2.5 rounded-full bg-znacznik" aria-hidden="true"></span><h3 class="text-podsekcja">Godzina, której nie da się poprawić</h3><p class="mt-2 text-tusz-przygaszony">Każdy wpis ma czas serwera i współrzędne. Gdy dochodzi do sporu, wiadomo, kto, kiedy i gdzie.</p></li>
+      <li class="relative py-7 pl-8"><span class="absolute left-0 top-[2.35rem] size-2.5 rounded-full bg-znacznik" aria-hidden="true"></span><h3 class="text-podsekcja">Zdjęcie przy zdaniu, nie w osobnym folderze</h3><p class="mt-2 text-tusz-przygaszony">Zbrojenie, szalunek, instalacja przed zalaniem: zdjęcie leży w tym samym wpisie, co opis.</p></li>
+      <li class="relative py-7 pl-8"><span class="absolute left-0 top-[2.35rem] size-2.5 rounded-full bg-znacznik" aria-hidden="true"></span><h3 class="text-podsekcja">Uwaga inspektora kończy się potwierdzeniem</h3><p class="mt-2 text-tusz-przygaszony">Wpis „do poprawy” zostaje na liście, dopóki wykonawca nie dołączy zdjęcia z poprawką.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="dzien" class="relative overflow-hidden bg-noc py-sekcja text-noc-tekst">
+  <div class="relative mx-auto max-w-strona px-5 md:px-8">
+    <p class="flex items-center gap-4 text-etykieta uppercase text-noc-przygaszony"><span class="h-px w-10 bg-noc-przygaszony" aria-hidden="true"></span>Jak wygląda dzień</p>
+    <h2 class="mt-5 max-w-[16ch] text-sekcja text-balance">Trzy godziny, które zamykają dzień</h2>
+    <ol class="mt-16 grid gap-14 lg:grid-cols-3 lg:gap-10">
+      <li class="relative border-t border-noc-tekst/25 pt-36 sm:pt-44">
+        <span class="liczby pointer-events-none absolute left-0 top-4 select-none text-[clamp(5rem,3rem+7vw,8.5rem)] font-extrabold leading-none tracking-[-0.05em] text-noc-tekst/[0.14]" aria-hidden="true">7:30</span>
+        <h3 class="relative text-podsekcja">Poranny wpis</h3>
+        <p class="relative mt-3 max-w-[22rem] text-noc-przygaszony">Kierownik opisuje plan dnia, liczbę ludzi i pogodę. Zajmuje to minutę, bo pola są już wypełnione wczorajszymi wartościami.</p>
+      </li>
+      <li class="relative border-t border-noc-tekst/25 pt-36 sm:pt-44">
+        <span class="liczby pointer-events-none absolute left-0 top-4 select-none text-[clamp(5rem,3rem+7vw,8.5rem)] font-extrabold leading-none tracking-[-0.05em] text-noc-tekst/[0.14]" aria-hidden="true">12:00</span>
+        <h3 class="relative text-podsekcja">Wpisy z odbiorów</h3>
+        <p class="relative mt-3 max-w-[22rem] text-noc-przygaszony">Inspektor dopisuje uwagi przy zdjęciach. Wykonawca dostaje powiadomienie z miejscem na planie.</p>
+      </li>
+      <li class="relative border-t border-noc-tekst/25 pt-36 sm:pt-44">
+        <span class="liczby pointer-events-none absolute left-0 top-4 select-none text-[clamp(5rem,3rem+7vw,8.5rem)] font-extrabold leading-none tracking-[-0.05em] text-noc-tekst/[0.14]" aria-hidden="true">16:30</span>
+        <h3 class="relative text-podsekcja">Zamknięcie dnia</h3>
+        <p class="relative mt-3 max-w-[22rem] text-noc-przygaszony">Zapis składa raport dobowy w PDF i wysyła go inwestorowi. Papier nie jest potrzebny.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="mx-auto max-w-strona px-5 py-sekcja md:px-8">
+  <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+    <h2 class="max-w-[18ch] text-sekcja text-balance">Pierwszy dziennik założysz, zanim wyjdziesz z samochodu</h2>
+    <a href="#start" class="inline-flex h-14 shrink-0 items-center gap-2.5 self-start rounded-full bg-tusz px-8 text-lg font-semibold text-beton transition-colors duration-150 hover:bg-znacznik-tekst active:scale-[0.97] md:self-auto">Załóż dziennik <svg class="size-5" aria-hidden="true"><use href="#strzalka"/></svg></a>
+  </div>
+</section>
+
+</main>
+
+<footer class="bg-noc text-noc-przygaszony">
+  <div class="mx-auto flex max-w-strona flex-col gap-2 px-5 py-10 text-drobny sm:flex-row sm:justify-between md:px-8">
+    <p>Zapis · Lipka Systemy sp. z o.o. · ul. Wspólna 9, 00-519 Warszawa</p>
+    <p>© 2026 Lipka Systemy</p>
+  </div>
+</footer>
+
+</body>
+</html>
+<!-- ---
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tailwindcss` · danaco-id-1246 · plik `assets/wzorce/produkt/index.html` -->

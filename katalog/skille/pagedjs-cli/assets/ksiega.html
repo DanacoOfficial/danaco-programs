@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- skill: pagedjs-cli | danaco-id: danaco-id-0426 | program: pagedjs-cli | plik: assets/ksiega.html -->
+<!-- Wzorzec księgi znaku: okładka, rozdziały od nowej strony, stopka „strona / liczba stron”, nagłówek bieżący. -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Księga znaku</title>
+<style>
+@page {
+  size: A4;
+  margin: 2cm;
+  @top-right { content: string(rozdzial); font: 9pt sans-serif; color: #666; }
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; }
+}
+@page :first { @top-right { content: none; } @bottom-center { content: none; } }
+body { font: 11pt/1.5 serif; }
+h1 { break-before: page; color: #1a2b6d; string-set: rozdzial content(); }
+h2 { color: #e0662a; }
+.okladka { break-after: page; text-align: center; padding-top: 8cm; }
+.okladka h1 { break-before: avoid; }
+</style>
+</head>
+<body>
+<div class="okladka"><h1>Danaco</h1><p>Księga znaku 2026</p></div>
+<h1>Rozdział 1 — Logo</h1>
+<p>Znak marki występuje w wersji podstawowej i uproszczonej. Pole ochronne wokół znaku ma szerokość litery „D”.</p>
+<h2>Warianty koloru</h2>
+<p>Wersja granatowa na jasnym tle, wersja biała na ciemnym tle, wersja jednobarwna do druku w odcieniach szarości.</p>
+<h1>Rozdział 2 — Typografia</h1>
+<p>Krój nagłówków i krój tekstu ciągłego, stopnie pisma, interlinia i zasady łamania tekstu w materiałach marki.</p>
+</body>
+</html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `pagedjs-cli` · danaco-id-0426 · plik `assets/ksiega.html` -->

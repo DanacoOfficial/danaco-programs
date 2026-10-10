@@ -308,20 +308,22 @@
       "id": "danaco-id-0251",
       "sciezka": "/danaco-nexus/danaco-programs/bin/bash",
       "dzial": "devops",
-      "do_czego": "Powloka GNU bash 5.3: skrypty laczace kilka programow w jedno wywolanie, petle po plikach, obsluga bledow.",
+      "do_czego": "Powłoka GNU bash 5.3.9: skrypty łączące kilka programów w jedno wywołanie, pętle po plikach, obsługa błędów (set -euo pipefail, trap), getopts, timeout i xargs -P.",
       "kiedy_uzywac": [
-        "kilka programow w jednym wywolaniu",
-        "petla po wielu plikach",
-        "potok z obsluga bledow"
+        "kilka programów w jednym wywołaniu z obsługą błędów",
+        "pętla po plikach o dowolnych nazwach",
+        "skrypt urywa się w połowie albo przechodzi mimo błędu"
       ],
-      "wywolanie": "bash -c 'set -euo pipefail; for f in *.png; do magick \"$f\" \"${f%.png}.webp\"; done'",
+      "wywolanie": "bash -c 'set -euo pipefail; find zdjecia -name \"*.png\" -print0 | xargs -0 -P 4 -I{} magick {} {}.webp'",
       "proba": "bash --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "bash",
       "kiedy_NIE_uzywac": "Do logiki z danymi (JSON, CSV, obliczenia) uzyj python3 albo jq/mlr zamiast dlugiego skryptu.",
-      "krotki_opis": "Uruchamia skrypty powłoki łączące kilka programów, pętle po plikach i potoki z obsługą błędów.",
-      "opis_szczegolowy": "Do czego: Powloka GNU bash 5.3: skrypty laczace kilka programow w jedno wywolanie, petle po plikach, obsluga bledow.\nKiedy używać: kilka programow w jednym wywolaniu; petla po wielu plikach; potok z obsluga bledow.\nKiedy nie używać: Do logiki z danymi (JSON, CSV, obliczenia) uzyj python3 albo jq/mlr zamiast dlugiego skryptu.\nWywołanie (przykład): bash -c 'set -euo pipefail; for f in *.png; do magick \"$f\" \"${f%.png}.webp\"; done'\nTest działania: `bash --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bash -c 'set -euo pipefail; for f in dane/a/*.txt; do echo ${f%.txt}; done'` → „dane/a/x” (admin i agent).\nPułapki:\n- Bez `set -euo pipefail` błąd w środku potoku przechodzi niezauważony; dodawaj go na początku każdego skryptu.\n- Nazwy plików ze spacjami: zawsze cytuj \"$f\" i iteruj globem (`for f in *.png`), nie wynikiem `ls`.\n- W sesji agenta `rm` to nakładka przenosząca do kosza /danaco-nexus/danaco-trash — `rm -rf` w pętli zapełnia kosz, a nie zwalnia miejsca od razu.\nPowiązane programy: shellcheck, shfmt, xargs, parallel, find.\nPełna instrukcja: skill „bash” — /danaco-nexus/danaco-programs/katalog/skille/bash/SKILL.md."
+      "krotki_opis": "Powłoka do skryptów sklejających kilka programów serwera w jedno wywołanie: kroki z obsługą błędów przez set -euo pipefail, sprzątanie i diagnoza przez trap, bezpieczne pętle po plikach o dowolnych nazwach, tablice, opcje getopts, limit czasu na krok i równoległość przez xargs. Pierwszy wybór, gdy trzeba złożyć kilka poleceń z warunkami albo przetworzyć listę plików. Kolumny tekstu i sumy robi awk, podmiany sed, a logikę na JSON i obliczenia python3 albo jq.",
+      "opis_szczegolowy": "Do czego: GNU bash 5.3.9 (/usr/bin/bash) wykonuje skrypty i polecenia -c, które sklejają programy serwera: kolejne kroki z warunkami, pętle po plikach, sprzątanie plików tymczasowych, opcje własnych skryptów, limity czasu kroków i równoległość z ograniczeniem liczby procesów.\nKiedy używać: kilka programów w jednym wywołaniu; pętla po plikach ze spacjami w nazwach; skrypt, który ma się zatrzymać na błędzie i posprzątać; diagnoza skryptu urywającego się w połowie.\nKiedy nie używać: kolumny, sumy, filtry liczbowe — awk, mlr; podmiana tekstu — sed; JSON i obliczenia — jq, python3; jakość skryptu — shellcheck, styl — shfmt.\nWywołanie (przykład): bash -c 'set -euo pipefail; find zdjecia -name \"*.png\" -print0 | xargs -0 -P 4 -I{} magick {} {}.webp'\nTest działania: `bash --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (GNU bash 5.3.9); 5 przepisów skilla przechodzi (pipefail i ((x++)) dały kod 1, find -print0 policzył 3 pliki z nową linią w nazwie, trap ERR przed EXIT, timeout kod 124, 6 zadań xargs -P 3 poniżej 1,2 s).\nPułapki:\n- Bez set -euo pipefail błąd w środku potoku przechodzi, a następny krok dostaje puste dane.\n- ((x++)) przy x=0 kończy skrypt pod set -e; grep bez trafień zwraca 1 — || true albo if grep -q.\n- for f in $(ls …) gubi nazwy ze spacjami — find -print0 i while read -d ''; zawsze \"$f\".\n- Polecenie czekające na wejście wisi do limitu — < /dev/null, -y, timeout.\n- Komunikaty powłoki są po polsku; rm w projekcie przenosi do kosza.\nPowiązane programy: shellcheck, shfmt, xargs, parallel, find, awk.\nPełna instrukcja: skill bash — /danaco-nexus/danaco-programs/katalog/skille/bash/SKILL.md",
+      "wersja": "5.3.9",
+      "standard": 2
     },
     {
       "polecenie": "buildah",
@@ -397,18 +399,21 @@
       "id": "danaco-id-0256",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cf-wrangler",
       "dzial": "devops",
-      "do_czego": "Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.",
+      "do_czego": "Tryb delegowany Wranglera 4.142.0 dla projektów z cloudflare.config.ts: dev (lokalny Worker na workerd: --local, --host, --port, --mode) i build (.cloudflare/output/v0); inne wywołania, także --help, dają kod 2. Projekty z wrangler.toml i wdrożenia: wrangler.",
       "kiedy_uzywac": [
-        "narzędzie Cloudflare wywołuje cf-wrangler dev albo build",
-        "sprawdzenie, czy zainstalowany Wrangler obsługuje tryb delegowany"
+        "projekt Cloudflare z cloudflare.config.ts zamiast wrangler.toml",
+        "lokalny Worker z KV i zmiennymi bez konta Cloudflare",
+        "budowa paczki wyjściowej Workera dla narzędzia nadrzędnego"
       ],
-      "wywolanie": "cf-wrangler dev --local --port 8787",
+      "wywolanie": "cf-wrangler dev --local --host 127.0.0.1 --port 18787 --mode staging",
       "proba": "cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "wdrozenia-jamstack-dns",
-      "krotki_opis": "Uruchamia Wranglera w trybie delegowanym: lokalny serwer Workera (dev) albo budowę (build).",
-      "opis_szczegolowy": "Do czego: Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.\nKiedy używać: narzędzie Cloudflare wywołuje cf-wrangler dev albo build; sprawdzenie, czy zainstalowany Wrangler obsługuje tryb delegowany.\nKiedy nie używać: Każdą pracę ręczną z Cloudflare (dev, deploy, KV, D1) wykonuj przez `wrangler`; strony statyczne na innych hostingach — `netlify` albo `vercel`.\nWywołanie (przykład): cf-wrangler dev --local --port 8787\nTest działania: `cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cf-wrangler` bez argumentów → „Usage: cf-wrangler <dev|build> [args]” z kodem 2, zgodnie z opisem.\nPułapki:\n- Każdy argument poza `dev` i `build`, także `--help`, kończy się kodem 2 — opcji szukaj w `wrangler --help`.\n- Nie do pracy ręcznej: wywołują go nadrzędne narzędzia Cloudflare; samodzielne wdrożenie Workera rób przez `wrangler deploy`.\nPowiązane programy: wrangler, wrangler2.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Pomocniczy plik wykonywalny instalowany razem z pakietem Wranglera dla narzędzi nadrzędnych (tylko dev i build); agent używa `wrangler`) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „wdrozenia-jamstack-dns” — /danaco-nexus/danaco-programs/katalog/skille/wdrozenia-jamstack-dns/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "cf-wrangler",
+      "krotki_opis": "Uruchamia lokalnie Worker Cloudflare na silniku workerd albo buduje jego paczkę wyjściową dla projektów w nowym formacie konfiguracji cloudflare.config.ts, bez konta i sieci; ma tylko podpolecenia dev i build, a każde inne wywołanie, także --help, kończy kodem 2. Wybierz go, gdy projekt ma cloudflare.config.ts albo woła go narzędzie nadrzędne Cloudflare do testu. Projekty z wrangler.toml, wdrożenia, sekrety, KV i D1 z wiersza poleceń obsługuje wrangler.",
+      "opis_szczegolowy": "Do czego: cf-wrangler (Wrangler 4.142.0, kod/node/lib/node_modules/wrangler/bin/cf-wrangler.js) zawsze czyta cloudflare.config.ts z bieżącego katalogu: worker.name, entrypoint, compatibilityDate, env (text, kv, secret, queue i inne), assets; plik może być funkcją trybu ({ mode }). dev uruchamia workerd lokalnie, build zapisuje .cloudflare/output/v0. Paczka daje skrypt serwera dev z wolnym portem i zatrzymaniem po PID oraz wzorce Workera i konfiguracji z KV.\nKiedy używać: projekt z cloudflare.config.ts; lokalna próba Workera z KV i zmiennymi bez konta; budowa paczki wyjściowej dla narzędzia nadrzędnego; przejście z wrangler.toml na nowy format.\nKiedy nie używać: projekty z wrangler.toml lub wrangler.jsonc, deploy, sekrety, KV i D1 z wiersza poleceń — wrangler; Netlify i Vercel — netlify, vercel; strona na serwerze Danaco — caddy.\nWywołanie (przykład): cf-wrangler dev --local --host 127.0.0.1 --port 18787 --mode staging\nTest działania: `cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'` — wynik weryfikacji 2026-10-10: Worker wzorcowy gotowy po ok. 3 s i odpowiedział JSON-em, KV zapisało i odczytało wartość, --mode staging trafił do konfiguracji, build dał worker.config.json; bez cloudflare.config.ts kod 1, --help kod 2; 5 przepisów paczki przechodzi.\nPułapki:\n- Bez cloudflare.config.ts kończy się błędem nawet przy obecnym wrangler.toml.\n- Schemat jest ścisły: main, vars i inne klucze ze starego formatu dają Unrecognized key (kod 1).\n- Nie ma --help ani --version (kod 2); opcje dev: --local, --host, --port, --mode.\n- Stan KV i D1 zostaje w .wrangler/state/v3 katalogu projektu.\n- Zatrzymuj po PID sygnałem SIGINT (zamyka też workerd), nigdy pkill -f.\nPowiązane programy: wrangler, netlify, vercel, caddy.\nPełna instrukcja: skill cf-wrangler — /danaco-nexus/danaco-programs/katalog/skille/cf-wrangler/SKILL.md",
+      "wersja": "wrangler 4.142.0",
+      "standard": 2
     },
     {
       "polecenie": "chmod",
@@ -894,38 +899,44 @@
       "id": "danaco-id-0281",
       "sciezka": "/danaco-nexus/danaco-programs/bin/htop",
       "dzial": "devops",
-      "do_czego": "htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.",
+      "do_czego": "htop 3.4.1: interaktywny podgląd procesów, rdzeni CPU, pamięci i obciążenia z sortowaniem (-s), filtrem (-F), drzewem (-t) i trybem --readonly; agent robi zrzut ekranu jako tekst skryptem paczki (htop -n 1 w pseudoterminalu).",
       "kiedy_uzywac": [
-        "interaktywna diagnoza obciążenia w terminalu (np. w tmux)",
-        "drzewo procesów użytkownika na żywo (-u, -t)"
+        "obserwacja obciążenia na żywo w terminalu albo tmux",
+        "obraz obłożenia każdego rdzenia w raporcie",
+        "drzewo procesów użytkownika (-u, -t)"
       ],
-      "wywolanie": "htop -u admin -t",
+      "wywolanie": "htop -u admin -t -s PERCENT_CPU",
       "proba": "htop --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "kiedy_NIE_uzywac": "Tryb interaktywny zawiesza sesje agenta; uzyj `ps` albo `top -b -n 1`.",
       "skill": "htop",
-      "krotki_opis": "Pokazuje interaktywnie procesy, użycie CPU i pamięci z sortowaniem, filtrem i drzewem procesów.",
-      "opis_szczegolowy": "Do czego: htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.\nKiedy używać: interaktywna diagnoza obciążenia w terminalu (np. w tmux); drzewo procesów użytkownika na żywo (-u, -t).\nKiedy nie używać: Tryb interaktywny zawiesza sesje agenta; uzyj `ps` albo `top -b -n 1`.\nWywołanie (przykład): htop -u admin -t\nTest działania: `htop --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `htop --version` → htop 3.4.1; trybu interaktywnego nie uruchamiano (zgodnie z ograniczeniem).\nPułapki:\n- Bez terminala (sesja agenta, potok) zawiesza się albo kończy błędem — do odczytu procesów `ps aux --sort=-%cpu | head` albo `top -b -n 1`.\n- Zapisuje ustawienia w ~/.config/htop/htoprc; na koncie z zamkniętym domem zmiany widoku nie przetrwają, gdy katalog nie istnieje.\nPowiązane programy: top, ps, free.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Wyłącznie interaktywny podgląd dla człowieka w terminalu, bez trybu wsadowego; agent używa ps albo top -b.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
+      "krotki_opis": "Pokazuje na żywo procesy, obłożenie każdego rdzenia CPU, pamięć, swap i obciążenie, z sortowaniem, filtrem nazwy, wyborem użytkownika lub PID, drzewem procesów i trybem tylko do odczytu. Dla człowieka w terminalu albo tmux; agent dostaje jeden ekran jako tekst przez skrypt paczki uruchamiający program w pseudoterminalu, bez zawieszania sesji. Liczby do skryptów dają ps i top -b, nasycenie zasobów pliki /proc/pressure, a historię obciążenia w czasie sar.",
+      "opis_szczegolowy": "Do czego: htop 3.4.1 rysuje pełnoekranowy widok procesów z paskami obłożenia każdego wątku CPU, pamięcią, swapem, średnim obciążeniem i czasem pracy. Opcje: -u użytkownik, -p PID, -F filtr, -t drzewo, -s kolumna sortowania, -d odświeżanie, -n liczba odświeżeń, --readonly bez zabijania procesów, -C -U -M dla czystego tekstu.\nKiedy używać: człowiek obserwuje serwer na żywo w terminalu lub tmux; zrzut obłożenia rdzeni i listy procesów do raportu (scripts/htop-ekran.sh); drzewo procesów konta.\nKiedy nie używać: liczby do skryptu — ps, top -b -n 1; nasycenie zasobów — /proc/pressure; historia obciążenia — sar; zatrzymanie procesu — kill po PID.\nWejście i wyjście: terminal interaktywny; bez terminala skrypt paczki wypisuje jeden ekran jako tekst.\nWywołanie (przykład): htop -u admin -t -s PERCENT_CPU\nTest działania: `htop --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (htop 3.4.1); 4 przepisy skilla przechodzą (lista kluczy sortowania, ekran z Load average i własnym procesem sleep 60, drzewo z dwoma dziećmi powłoki przez -t -F, migawka procesów bez htop).\nPułapki:\n- Uruchomiony wprost w sesji agenta lub potoku czeka na klawisze bez końca — tylko scripts/htop-ekran.sh albo ps i top -b.\n- Surowe wyjście pseudoterminala to sekwencje sterujące; skrypt paczki je czyści, szerokość ustawia KOLUMNY.\n- W trybie interaktywnym F9 zabija procesy — --readonly.\n- Kolumna Command pokazuje pełne argumenty, także hasła — przejrzyj zrzut przed raportem.\n- RES liczy pamięć współdzieloną w każdym procesie osobno.\nPowiązane programy: top, ps, kill, sar, free, tmux.\nPełna instrukcja: skill htop — /danaco-nexus/danaco-programs/katalog/skille/htop/SKILL.md",
+      "wersja": "3.4.1",
+      "standard": 2
     },
     {
       "polecenie": "httpx",
       "id": "danaco-id-0282",
       "sciezka": "/danaco-nexus/danaco-programs/bin/httpx",
       "dzial": "devops",
-      "do_czego": "httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.",
+      "do_czego": "httpx 0.28.1 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, parametry, nagłówki, JSON, formularz z plikami, Basic, przekierowania, limit czasu, --download, HTTP/2 i czytelny podgląd odpowiedzi; w Pythonie Client i AsyncClient. To nie skaner httpx z ProjectDiscovery.",
       "kiedy_uzywac": [
-        "czytelny podgląd odpowiedzi API z kolorowaniem JSON",
-        "żądanie POST z JSON z wiersza poleceń (-j)",
-        "czy serwer odpowiada przez HTTP/2 (--http2)"
+        "czytelny podgląd odpowiedzi API z nagłówkami",
+        "żądanie POST z JSON albo formularzem z wiersza poleceń",
+        "czy serwer odpowiada przez HTTP/2",
+        "skrypt Pythona pobierający wiele adresów naraz"
       ],
       "wywolanie": "httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects",
       "proba": "httpx --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-wiedza",
-      "krotki_opis": "Wysyła żądania HTTP z terminala z czytelnym, kolorowym podglądem odpowiedzi, JSON i HTTP/2.",
-      "opis_szczegolowy": "Do czego: httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.\nKiedy używać: czytelny podgląd odpowiedzi API z kolorowaniem JSON; żądanie POST z JSON z wiersza poleceń (-j); czy serwer odpowiada przez HTTP/2 (--http2).\nKiedy nie używać: W skryptach i potokach używaj `curl` (pewne kody wyjścia); testy API z asercjami — `hurl`.\nWywołanie (przykład): httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects\nTest działania: `httpx --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `httpx http://127.0.0.1:21300/a/x.txt` → nagłówki 200 i treść „linia testowa” (admin i agent).\nPułapki:\n- Nie myl ze skanerem httpx z ProjectDiscovery — tu to klient biblioteki Pythona; flagi skanera (`-l`, `-sc`) nie działają.\n- Domyślnie nie podąża za przekierowaniem — dodaj `--follow-redirects`; parametry zapytania przez `-p klucz wartość`.\nPowiązane programy: curl, hurl, jq.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt wejściowy biblioteki httpx ze środowiska python-wiedza (zależność innych pakietów), dubluje curl i hurl; działa, ale nie jest celowym programem katalogu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-wiedza” — /danaco-nexus/danaco-programs/katalog/skille/python-wiedza/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "httpx",
+      "krotki_opis": "Wysyła żądania HTTP z terminala i pokazuje całą odpowiedź czytelnie: status, nagłówki i sformatowane ciało, z parametrami, JSON, formularzem z plikami, logowaniem, przekierowaniami, limitem czasu, pobieraniem pliku i HTTP/2. Ta sama biblioteka w Pythonie pobiera wiele adresów naraz z ponowieniami. Wybierz do oglądania API i szybkich prób. Nie jest to skaner ProjectDiscovery; w potokach powłoki pewniejszy jest curl, testy API z asercjami robi hurl.",
+      "opis_szczegolowy": "Do czego: httpx 0.28.1 (bin/httpx ze środowiska kod/python/srodowiska/wiedza, z h2) wypisuje odpowiedź ze statusem, nagłówkami i sformatowanym JSON. Opcje: -m, -p, -h, -j, -c, -d, -f, --auth, --cookies, --follow-redirects, --timeout, --download, --http2, --proxy, -v. Paczka daje lokalny serwer prób (echo, przekierowanie, kod, opóźnienie) i skrypt równoległego pobierania z ponowieniami.\nKiedy używać: podgląd odpowiedzi API; POST z JSON albo formularzem z plikiem; sprawdzenie HTTP/2; skrypt Pythona (python-wiedza) z Client lub AsyncClient, limitami i ponowieniami.\nKiedy nie używać: skrypty powłoki i potoki — curl (rozróżnia błędy kodami); testy API z asercjami — hurl; obróbka JSON — jq; skaner usług ProjectDiscovery — nie ma go na serwerze.\nWywołanie (przykład): httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects\nTest działania: `httpx --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: 0.28.1; z serwerem próbnym parametry, nagłówki, JSON, multipart i Basic dochodzą poprawnie, 404 i 302 bez podążania dają kod 1, --timeout 1 daje ReadTimeout; api.nbp.pl odpowiada (HTTP/1.1), cloudflare.com przez HTTP/2; 5 przepisów paczki przechodzi.\nPułapki:\n- Kod wyjścia 1 dla każdego statusu poza 2xx i dla błędu sieci — w skryptach curl.\n- Przekierowań domyślnie nie śledzi — --follow-redirects.\n- Podgląd JSON pokazuje polskie litery jako kody \\u0141 — surowe ciało przez --download.\n- -v ujawnia nagłówek Authorization; Basic to tylko base64.\n- Biblioteka jest w python-wiedza, nie w domyślnym python3; transport retries ponawia tylko błędy połączenia.\nPowiązane programy: curl, hurl, jq, python-wiedza.\nPełna instrukcja: skill httpx — /danaco-nexus/danaco-programs/katalog/skille/httpx/SKILL.md",
+      "wersja": "0.28.1",
+      "standard": 2
     },
     {
       "polecenie": "id",
@@ -974,19 +985,22 @@
       "id": "danaco-id-0285",
       "sciezka": "/danaco-nexus/danaco-programs/bin/imapsync",
       "dzial": "devops",
-      "do_czego": "imapsync 2.314: migracja skrzynek między serwerami IMAP (folder po folderze, bez duplikatów), --dry na próbę, --justlogin, hasła z --passfile1/2, dziennik w LOG_imapsync/.",
+      "do_czego": "imapsync 2.314: migracja i synchronizacja poczty między dwoma serwerami IMAP folder po folderze bez duplikatów; --justlogin, --justfoldersizes, --dry, --automap, hasła z --passfile1/2, Gmail i Microsoft 365; dziennik LOG_imapsync/ z kodem zakończenia.",
       "kiedy_uzywac": [
-        "przenieś skrzynkę klienta na nowy serwer",
+        "przenieś skrzynkę klienta na nowy serwer poczty",
+        "druga synchronizacja po przełączeniu MX",
+        "liczba i rozmiar wiadomości w folderach przed i po migracji",
         "kopia skrzynki na inny serwer IMAP"
       ],
       "wywolanie": "imapsync --host1 a --user1 u --host2 b --user2 u --passfile1 p1 --passfile2 p2",
-      "proba": "imapsync --version >/dev/null 2>&1",
+      "proba": "imapsync --version 2>&1 | grep -q '2.314'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "polaczenia-i-przesyl-danych",
+      "zweryfikowano": "2026-10-10",
+      "skill": "imapsync",
       "wersja": "2.314",
-      "krotki_opis": "Przenosi pocztę między dwoma serwerami IMAP, skrzynka po skrzynce, z trybem próbnym.",
-      "opis_szczegolowy": "Do czego: imapsync 2.314: migracja skrzynek między serwerami IMAP (folder po folderze, bez duplikatów), --dry na próbę, --justlogin, hasła z --passfile1/2, dziennik w LOG_imapsync/.\nKiedy używać: przenieś skrzynkę klienta na nowy serwer; kopia skrzynki na inny serwer IMAP.\nKiedy nie używać: Kopia skrzynki do lokalnego Maildir — `mbsync`; odczyt i wysyłka pojedynczych listów — `himalaya`.\nWywołanie (przykład): imapsync --host1 a --user1 u --host2 b --user2 u --passfile1 p1 --passfile2 p2\nTest działania: `imapsync --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `imapsync --version` → 2.314 (admin i agent); migracji nie wykonano (wymaga dwóch serwerów IMAP).\nPułapki:\n- Zapisuje dziennik w LOG_imapsync/ w bieżącym katalogu — uruchamiaj z katalogu projektu, nie z katalogu programów.\n- Hasła tylko przez `--passfile1/--passfile2` (plik 600); `--password1` widać w liście procesów i w dzienniku.\n- Najpierw `--dry` i `--justlogin`; wynik czytaj z ostatniej linii dziennika „Exiting with return value N (NAZWA)”.\nPowiązane programy: mbsync, himalaya, openssl.\nWersja: 2.314.\nPełna instrukcja: skill „polaczenia-i-przesyl-danych” — /danaco-nexus/danaco-programs/katalog/skille/polaczenia-i-przesyl-danych/SKILL.md."
+      "krotki_opis": "Przenosi i synchronizuje pocztę między dwoma serwerami IMAP folder po folderze, bez duplikatów przy ponownym przebiegu, dzięki czemu migrację robi się przed i po przełączeniu MX. Sprawdza logowanie, liczy wiadomości w folderach, mapuje foldery specjalne, czyta hasła z plików i zapisuje dziennik z kodem wyniku. Wybierz go do zmiany serwera poczty klienta. Kopię skrzynki do plików Maildir zrobi mbsync, pojedyncze listy obsłuży himalaya, a plik PST readpst.",
+      "opis_szczegolowy": "Do czego: imapsync 2.314 (/danaco-nexus/danaco-programs/bin/imapsync) łączy się z host1 (źródło) i host2 (cel), kopiuje wiadomości z flagami i datami, pomija już skopiowane (Message-Id, Received), raportuje rozmiary folderów; dziennik w LOG_imapsync/ bieżącego katalogu kończy wiersz Exiting with return value N.\nKiedy używać: migracja skrzynek na nowy serwer; synchronizacja po przełączeniu MX; inwentaryzacja folderów przed i po; próba bez zmian (--dry); sprawdzenie danych logowania (--justlogin); migracja z Gmaila albo do Microsoft 365.\nKiedy nie używać: kopia do lokalnego Maildir — mbsync; odczyt i wysyłka listów — himalaya; poczta z PST — readpst; testowa skrzynka SMTP — mailpit.\nWywołanie (przykład): imapsync --host1 stary.pl --user1 jan --passfile1 p1 --host2 nowy.pl --user2 jan --passfile2 p2 --ssl1 --ssl2 --automap\nTest działania: `imapsync --version 2>&1 | grep -q '2.314'` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (--testslive bez błędów w 4 s, --justfoldersizes z liczbą wiadomości, kod 101 przy braku połączenia, hasło z --passfile nieobecne w dzienniku).\nPułapki:\n- Dziennik LOG_imapsync powstaje w bieżącym katalogu — uruchamiaj z katalogu zadania albo --logdir.\n- --password1 widać w ps i dzienniku — hasła tylko przez --passfile1 i --passfile2 (0600).\n- | tail podmienia kod wyjścia — czytaj ostatni wiersz dziennika.\n- --delete2 usuwa w celu to, czego nie ma w źródle — tylko po weryfikacji.\n- Port 993 tego serwera to produkcyjna poczta Nexusa — próby na --testslive.\nPowiązane programy: mbsync, himalaya, readpst, mailpit, openssl.\nPełna instrukcja: skill imapsync — /danaco-nexus/danaco-programs/katalog/skille/imapsync/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "install",
@@ -2417,20 +2431,22 @@
       "id": "danaco-id-0359",
       "sciezka": "/danaco-nexus/danaco-programs/bin/uvicorn",
       "dzial": "devops",
-      "do_czego": "uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).",
+      "do_czego": "uvicorn 0.53.0 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload, --workers, --proxy-headers i --limit-concurrency. Widzi tylko biblioteki tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).",
       "kiedy_uzywac": [
         "szybki podgląd aplikacji Starlette albo czystego ASGI",
         "serwer ASGI na 127.0.0.1 z przeładowaniem po zmianie",
-        "test aplikacji ASGI bez dodatkowych zależności"
+        "diagnoza blokowania pętli zdarzeń i dobór liczby procesów"
       ],
       "wywolanie": "uvicorn aplikacja:app --host 127.0.0.1 --port 8000 --reload",
       "proba": "uvicorn --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "uvicorn",
       "kiedy_NIE_uzywac": "Aplikacja z własnymi zależnościami (FastAPI, SQLAlchemy): uv run uvicorn w venv projektu; Django WSGI: gunicorn albo granian.",
-      "krotki_opis": "Uruchamia serwer ASGI dla aplikacji Pythona ze środowiska semgrep (Starlette bez FastAPI).",
-      "opis_szczegolowy": "Do czego: uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).\nKiedy używać: szybki podgląd aplikacji Starlette albo czystego ASGI; serwer ASGI na 127.0.0.1 z przeładowaniem po zmianie; test aplikacji ASGI bez dodatkowych zależności.\nKiedy nie używać: Aplikacja z własnymi zależnościami (FastAPI, SQLAlchemy): uv run uvicorn w venv projektu; Django WSGI: gunicorn albo granian.\nWywołanie (przykład): uvicorn aplikacja:app --host 127.0.0.1 --port 8000 --reload\nTest działania: `uvicorn --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: uvicorn asg:app --host 127.0.0.1 --port 20815 z minimalną aplikacją ASGI — curl zwrócił „asgi-ok”, proces zatrzymany.\nPułapki:\n- Nie widzi bibliotek projektu (FastAPI, SQLAlchemy) — aplikację uruchamiaj `uv run uvicorn` z venv projektu.\n- Domyślny port 8000 bywa zajęty przez inne projekty — podawaj `--port` powyżej 20000 i `--host 127.0.0.1`.\n- `--reload` obserwuje cały katalog roboczy; w dużym projekcie ogranicz `--reload-dir`.\nPowiązane programy: gunicorn, granian, uv, opentelemetry-instrument.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Polecenie ze środowiska semgrep (zależność), nie celowa instalacja serwera ASGI; dla projektów właściwy jest uvicorn z venv projektu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
+      "krotki_opis": "Uruchamia aplikacje asynchroniczne Pythona (ASGI: Starlette, czyste ASGI) jako serwer HTTP z przeładowaniem po zmianie i wieloma procesami. Wersja z katalogu pochodzi ze środowiska semgrep i widzi tylko jego biblioteki, więc FastAPI i projekty z własnymi zależnościami uruchamiaj przez uv run uvicorn w venv projektu. Wybierz do szybkiego podglądu aplikacji ASGI i diagnozy blokowania pętli zdarzeń. Aplikacje WSGI (Django, Flask) obsługuje gunicorn albo granian.",
+      "opis_szczegolowy": "Do czego: uvicorn 0.53.0 (bin/uvicorn → środowisko bezpieczenstwo/semgrep, Starlette 1.6, bez FastAPI) to serwer ASGI: --host, --port, --reload, --reload-dir, --workers, --proxy-headers, --limit-concurrency, --timeout-graceful-shutdown. Paczka daje aplikację minimalną i Starlette z endpointami async, blokującym, w puli wątków i CPU, skrypt czekania na gotowość i scenariusz obciążenia k6.\nKiedy używać: szybki podgląd aplikacji Starlette lub czystego ASGI; serwer z przeładowaniem po zmianie; diagnoza, dlaczego usługa async zwalnia; dobór liczby procesów; praca za caddy na 127.0.0.1.\nKiedy nie używać: FastAPI i aplikacje z własnymi zależnościami — uv run uvicorn w venv projektu; WSGI (Django, Flask) — gunicorn albo granian; serwer WWW z certyfikatem — caddy; testy obciążeniowe z rozbudowanym scenariuszem — k6, locust.\nWywołanie (przykład): uvicorn aplikacja:app --host 127.0.0.1 --port 20815 --reload --reload-dir src\nTest działania: `uvicorn --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: uvicorn 0.53.0 z CPython 3.13.15; aplikacja minimalna odpowiada asgi-ok, Starlette na 4 procesach odpowiada, endpoint async obsłużył wielokrotnie więcej żądań niż blokujący (k6, 20 użytkowników); 10 przepisów paczki przechodzi.\nPułapki:\n- Nie widzi bibliotek projektu (FastAPI, SQLAlchemy) — uv run uvicorn w venv projektu.\n- Zawsze --host 127.0.0.1 i port powyżej 20000; domyślny 8000 bywa zajęty.\n- Blokujące wywołanie w async def dzieli przepustowość; --workers tylko to maskuje.\n- --reload obserwuje cały katalog — ogranicz --reload-dir.\n- Zatrzymuj po PID (kill $P; wait $P || true), nigdy pkill -f — wzorzec trafia we własną powłokę.\nPowiązane programy: gunicorn, granian, uv, caddy, k6, opentelemetry-instrument.\nPełna instrukcja: skill uvicorn — /danaco-nexus/danaco-programs/katalog/skille/uvicorn/SKILL.md",
+      "wersja": "0.53.0",
+      "standard": 2
     },
     {
       "polecenie": "vdirsyncer",
@@ -2483,37 +2499,43 @@
       "id": "danaco-id-0362",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vncdo",
       "dzial": "devops",
-      "do_czego": "vncdo (vncdotool 1.4.2): wysyła polecenia do serwera VNC - ruch i klik myszy, wpisywanie tekstu, klawisze, zrzut całego ekranu albo fragmentu, porównanie z wzorcem (expect); w Pythonie przez python-automatyzacja.",
+      "do_czego": "vncdo (vncdotool 1.4.2): polecenia do serwera VNC — mysz, tekst, klawisze, zrzut całości i fragmentu (capture, rcapture), czekanie na zgodność ekranu (expect, rexpect), sekwencja z pliku, limit czasu -t.",
       "kiedy_uzywac": [
-        "zrzut ekranu zdalnego pulpitu przez VNC",
-        "automatyzacja aplikacji na pulpicie zdalnym VNC",
-        "wpisanie tekstu i klik w maszynie wirtualnej przez VNC"
+        "zrzut ekranu pulpitu przez VNC",
+        "klik i tekst w aplikacji okienkowej na Xvfb z x11vnc",
+        "czekanie, aż ekran pokaże oczekiwany stan"
       ],
-      "wywolanie": "vncdo -s 127.0.0.1::5901 move 400 300 click 1 type 'Jan Kowalski' key enter capture ekran.png",
+      "wywolanie": "vncdo -s 127.0.0.1::5901 -p \"$(cat vnc.haslo)\" -t 30 move 400 300 click 1 type 'Jan Kowalski' key enter pause 1 capture ekran.png",
       "proba": "vncdo --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "automatyzacja-przegladarki-i-pulpitu",
-      "krotki_opis": "Steruje serwerem VNC: ruch i klik myszy, wpisywanie tekstu, klawisze, zrzuty i porównanie ekranu.",
-      "opis_szczegolowy": "Do czego: vncdo (vncdotool 1.4.2): wysyła polecenia do serwera VNC - ruch i klik myszy, wpisywanie tekstu, klawisze, zrzut całego ekranu albo fragmentu, porównanie z wzorcem (expect); w Pythonie przez python-automatyzacja.\nKiedy używać: zrzut ekranu zdalnego pulpitu przez VNC; automatyzacja aplikacji na pulpicie zdalnym VNC; wpisanie tekstu i klik w maszynie wirtualnej przez VNC.\nKiedy nie używać: Na lokalnym ekranie X (:99) szybciej i pewniej steruje xdotool; strony WWW — playwright.\nWywołanie (przykład): vncdo -s 127.0.0.1::5901 move 400 300 click 1 type 'Jan Kowalski' key enter capture ekran.png\nTest działania: `vncdo --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na prywatnym Xvfb z x11vnc (port 20821): vncdo move 10 10 click 1 capture ekran.png — powstał PNG, kod 0.\nPułapki:\n- Adres z portem podawaj z dwoma dwukropkami (`127.0.0.1::5901`); jeden dwukropek oznacza numer ekranu VNC (5900+N).\n- Bez hasła VNC na serwerze x11vnc musi mieć `-nopw` i `-localhost`; hasło przekazuj `-p` ze zmiennej.\n- Kolejne polecenia nie czekają na odrysowanie aplikacji — wstaw `pause 1` przed `capture` i `expect`.\nPowiązane programy: x11vnc, xdotool, python-automatyzacja, websockify.\nPełna instrukcja: skill „automatyzacja-przegladarki-i-pulpitu” — /danaco-nexus/danaco-programs/katalog/skille/automatyzacja-przegladarki-i-pulpitu/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "vncdo",
+      "krotki_opis": "Steruje pulpitem przez protokół VNC z wiersza poleceń: ruch, klik i przeciąganie myszy, wpisywanie tekstu, klawisze i skróty, zrzut całego ekranu albo fragmentu oraz czekanie, aż ekran zgodzi się ze wzorcem, z limitem czasu i sekwencją poleceń z pliku. Dobry do zrzutów i klikania w aplikacji okienkowej na ekranie Xvfb wystawionym przez x11vnc albo w konsoli maszyny wirtualnej. Lokalny ekran bez VNC szybciej obsłuży xdotool, a strony WWW playwright.",
+      "opis_szczegolowy": "Do czego: vncdo z vncdotool 1.4.2 łączy się z serwerem VNC (adres HOST::PORT), wykonuje po kolei polecenia z argumentów albo z pliku i kończy pracę: move, click, drag, mousedown i mouseup, type i typefile, key, keydown i keyup, capture i rcapture, expect i rexpect, pause. Paczka daje skrypty własnego ekranu Xvfb i serwera x11vnc z hasłem w pliku.\nKiedy używać: zrzut ekranu aplikacji okienkowej na serwerze bez monitora; klik i tekst przez VNC, także w konsoli maszyny wirtualnej; skrypt czekający na stan ekranu.\nKiedy nie używać: lokalny ekran X bez VNC i polskie znaki — xdotool; serwer VNC — x11vnc; podgląd w przeglądarce — websockify; strony WWW — playwright; pulpit Windows — xfreerdp3.\nWywołanie (przykład): vncdo -s 127.0.0.1::5901 -p \"$(cat vnc.haslo)\" -t 30 move 400 300 click 1 type 'Jan Kowalski' key enter pause 1 capture ekran.png\nTest działania: `vncdo --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa (1.4.2); 3 przepisy skilla przechodzą (zrzut 800×600 i fragment 100×50, złe hasło kod 3, sekwencja z pliku wpisała Anna Nowak do okna Tk, expect z -t 4 przerwany kodem 40, zgodny wzorzec przeszedł).\nPułapki:\n- Port podawaj po dwóch dwukropkach (127.0.0.1::PORT); jeden dwukropek to numer ekranu 5900+N.\n- type wysyła tylko ASCII: Łódź dochodzi jako d — polskie znaki na lokalnym ekranie wpisuje xdotool.\n- expect bez -t czeka bez końca; wzorzec rób z --nocursor.\n- Polecenia nie czekają na odrysowanie — pause albo expect przed capture.\n- Hasło czytaj z pliku 0600, serwery VNC zatrzymuj po PID.\nPowiązane programy: x11vnc, xdotool, websockify, python-automatyzacja, xfreerdp3.\nPełna instrukcja: skill vncdo — /danaco-nexus/danaco-programs/katalog/skille/vncdo/SKILL.md",
+      "wersja": "1.4.2",
+      "standard": 2
     },
     {
       "polecenie": "websockify",
       "id": "danaco-id-0363",
       "sciezka": "/danaco-nexus/danaco-programs/bin/websockify",
       "dzial": "devops",
-      "do_czego": "Most WebSocket–TCP; z --web /usr/share/novnc serwuje klienta noVNC w przeglądarce.",
+      "do_czego": "Most WebSocket–TCP (websockify 0.13.0, pakiet systemowy): przeglądarka łączy się przez WebSocket z usługą TCP, najczęściej serwerem VNC; z --web /usr/share/novnc serwuje klienta noVNC 1.6 na tym samym porcie; tokeny kierują do wielu celów, --idle-timeout kończy proces po bezczynności.",
       "kiedy_uzywac": [
-        "noVNC w przegladarce",
-        "VNC przez WebSocket za Caddy"
+        "podgląd ekranu Xvfb albo aplikacji okienkowej w przeglądarce (noVNC)",
+        "VNC przez WebSocket za Caddy albo tunelem SSH",
+        "diagnoza: noVNC się nie łączy",
+        "kilka ekranów pod jednym portem według tokenu"
       ],
-      "wywolanie": "websockify --web /usr/share/novnc 127.0.0.1:6081 127.0.0.1:5931",
+      "wywolanie": "websockify --idle-timeout 600 --web /usr/share/novnc 127.0.0.1:16080 127.0.0.1:15900",
       "proba": "websockify --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pulpit-zdalny-x11",
-      "krotki_opis": "Przekazuje połączenia WebSocket do usługi TCP; z --web serwuje klienta noVNC w przeglądarce.",
-      "opis_szczegolowy": "Do czego: Most WebSocket–TCP; z --web /usr/share/novnc serwuje klienta noVNC w przeglądarce.\nKiedy używać: noVNC w przegladarce; VNC przez WebSocket za Caddy.\nKiedy nie używać: Do sterowania ekranem ze skryptu nie potrzeba noVNC — wystarczy vncdo lub xdotool; websockify tylko do podglądu w przeglądarce.\nWywołanie (przykład): websockify --web /usr/share/novnc 127.0.0.1:6081 127.0.0.1:5931\nTest działania: `websockify --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: websockify 127.0.0.1:20822 127.0.0.1:20821 przed x11vnc — odpowiedź HTTP 405 na zwykłe GET (WebSocket wymagany), proces zatrzymany.\nPułapki:\n- Domyślnie słucha na wszystkich adresach — podawaj `127.0.0.1:PORT` w adresie źródłowym.\n- Zwykłe żądanie HTTP bez `--web` dostaje 405 — to poprawne, endpoint przyjmuje tylko WebSocket.\n- Nie kończy się sam — zatrzymaj go po pracy; port wybierz wolny (powyżej 20000).\nPowiązane programy: x11vnc, vncdo, caddy.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "websockify",
+      "krotki_opis": "Przekazuje połączenia WebSocket do usługi TCP, dzięki czemu przeglądarka łączy się z serwerem VNC: na jednym porcie podaje klienta noVNC i most do x11vnc, kieruje do wielu celów według tokenu i sam kończy pracę po bezczynności. Pierwszy wybór, gdy człowiek ma zobaczyć ekran Xvfb lub aplikację okienkową w przeglądarce albo trzeba sprawdzić, czemu noVNC się nie łączy. Serwer VNC daje x11vnc, sterowanie ekranem ze skryptu xdotool lub vncdo, pośrednik HTTPS caddy.",
+      "opis_szczegolowy": "Do czego: websockify 0.13.0 (/usr/bin/websockify, Python systemowy) przyjmuje połączenie WebSocket i przepisuje ramki na strumień TCP do celu. Z --web /usr/share/novnc serwuje noVNC 1.6 na tym samym porcie (most pod ścieżką /websockify). --token-plugin TokenFile kieruje do celów z pliku według ?token=, --idle-timeout kończy proces po bezczynności, --cert/--key dają wss://.\nKiedy używać: człowiek ma zobaczyć ekran Xvfb albo aplikację okienkową w przeglądarce; VNC za Caddy lub tunelem SSH; diagnoza łańcucha noVNC → websockify → x11vnc; kilka ekranów pod jednym portem.\nKiedy nie używać: sterowanie ekranem ze skryptu — xdotool albo vncdo bez WebSocket; udostępnienie ekranu klientowi VNC — sam x11vnc; zrzut strony WWW — shot-scraper; certyfikat i nazwa domeny — caddy przed websockify.\nWejście i wyjście: port nasłuchu (zawsze 127.0.0.1:PORT) i cel host:port albo plik tokenów; dziennik na stderr lub --log-file.\nWywołanie (przykład): websockify --idle-timeout 600 --web /usr/share/novnc 127.0.0.1:16080 127.0.0.1:15900\nTest działania: `websockify --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; most do usługi TCP odpowiada 101 z podprotokołem binary, przez Xvfb + x11vnc przechodzi powitanie RFB 003.008, vnc.html daje 200, token kieruje do właściwego celu, --idle-timeout 2 kończy proces; 5 przepisów paczki przechodzi.\nPułapki:\n- Port bez adresu słucha na wszystkich interfejsach — podawaj 127.0.0.1:PORT.\n- Kod 200 dla vnc.html nie dowodzi działania mostu; dopiero 101 i RFB 003.008.\n- --web razem z --token-plugin zrywał połączenia WebSocket — tokeny w osobnym procesie.\n- Moduł websockify jest tylko w /usr/bin/python3, nie w domyślnym python3 katalogu programów.\n- Bez --idle-timeout proces żyje do zabicia; zatrzymuj go po PID, nigdy pkill.\nPowiązane programy: x11vnc, xdotool, vncdo, caddy, shot-scraper.\nPełna instrukcja: skill websockify — /danaco-nexus/danaco-programs/katalog/skille/websockify/SKILL.md",
+      "wersja": "0.13.0",
+      "standard": 2
     },
     {
       "polecenie": "wget",
@@ -2564,19 +2586,21 @@
       "id": "danaco-id-0366",
       "sciezka": "/danaco-nexus/danaco-programs/bin/wmctrl",
       "dzial": "devops",
-      "do_czego": "wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.",
+      "do_czego": "wmctrl 1.07: lista okien X11 z geometrią i klasą, przesunięcie i rozmiar (-e), stany okna (-b: maksymalizacja, pełny ekran), aktywacja (-a), zamknięcie jak przyciskiem X (-c), tytuł (-N), pulpity (-d, -s, -t) — przez menedżera okien EWMH (na serwerze openbox); na gołym Xvfb nie działa.",
       "kiedy_uzywac": [
-        "lista okien na pulpicie X11 z menedżerem okien",
-        "przenieś, zmaksymalizuj albo zamknij okna aplikacji",
-        "przełącz pulpit wirtualny"
+        "ułóż, zmaksymalizuj albo zamknij okna aplikacji na własnym ekranie Xvfb",
+        "lista okien z geometrią przed zrzutem lub nagraniem",
+        "przełącz pulpit wirtualny albo przenieś na niego okno"
       ],
-      "wywolanie": "wmctrl -l && wmctrl -r 'Firefox' -e 0,0,0,1280,800",
+      "wywolanie": ". $SKILL_DIR/scripts/ekran.sh && . $SKILL_DIR/scripts/menedzer.sh && wmctrl -r 'Raport' -e 0,0,0,1280,800",
       "proba": "wmctrl --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pulpit-zdalny-x11",
-      "krotki_opis": "Wypisuje, przełącza, przenosi i zamyka okna X11 przez menedżera okien zgodnego z EWMH.",
-      "opis_szczegolowy": "Do czego: wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.\nKiedy używać: lista okien na pulpicie X11 z menedżerem okien; przenieś, zmaksymalizuj albo zamknij okna aplikacji; przełącz pulpit wirtualny.\nKiedy nie używać: Na Xvfb bez menedżera okien zawsze xdotool; strony WWW automatyzuj playwright, nie przez okna.\nWywołanie (przykład): wmctrl -l && wmctrl -r 'Firefox' -e 0,0,0,1280,800\nTest działania: `wmctrl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na prywatnym Xvfb bez menedżera okien wmctrl -l — „Cannot get client list properties”, kod 1 (zgodnie z opisem wpisu).\nPułapki:\n- Na gołym Xvfb (także :99) bez menedżera okien kończy się „Cannot get client list properties” (kod 1) — użyj xdotool.\n- Bez DISPLAY i XAUTHORITY nie połączy się z ekranem — na serwerze :99 i /etc/danaco/ekran/ekran.xauth z /etc/environment.\n- Tytuły okien dopasowuje fragmentem — przy kilku pasujących zmienia pierwsze; precyzyjnie `-i -r 0xID`.\nPowiązane programy: xdotool, x11vnc, vncdo.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "wmctrl",
+      "krotki_opis": "Wypisuje, przesuwa, zmienia rozmiar, maksymalizuje, aktywuje i zamyka okna aplikacji X11 oraz przełącza pulpity wirtualne przez menedżera okien zgodnego z EWMH. Na serwerze wymaga własnego ekranu Xvfb z uruchomionym openbox — bez menedżera kończy się kodem 1, a lista okien pada, gdy żadne okno nie ma nazwy hosta (okna Tk). Wybierz do ułożenia, maksymalizacji i zamykania okien przed zrzutem lub nagraniem. Klik i tekst w oknie robi xdotool, podgląd ekranu x11vnc.",
+      "opis_szczegolowy": "Do czego: wmctrl 1.07 (pakiet systemowy) wysyła prośby do menedżera okien według EWMH: -l (-G geometria, -x klasa, -p PID), -r OKNO -e G,X,Y,W,H, -b add|remove|toggle,STAN, -a, -c, -N, -d, -s, -t, -Y. Paczka daje ekran.sh (własny Xvfb), menedzer.sh (openbox z czekaniem na gotowość), lista-okien.sh (lista przez xprop, gdy -l pada) i okno próbne Tk.\nKiedy używać: ułożenie, maksymalizacja albo pełny ekran okna przed zrzutem lub nagraniem; zamknięcie okna tak jak przyciskiem X; lista okien z geometrią; przełączenie pulpitu; aktywacja okna, gdy xdotool zgłasza brak _NET_ACTIVE_WINDOW.\nKiedy nie używać: klik, tekst, skróty — xdotool; pokazanie ekranu człowiekowi — x11vnc i websockify; program z trybem wsadowym — uruchom go bez okna; strony WWW — playwright.\nWywołanie (przykład): . $SKILL_DIR/scripts/ekran.sh && . $SKILL_DIR/scripts/menedzer.sh && wmctrl -r 'Raport' -e 0,0,0,1280,800\nTest działania: `wmctrl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: 1.07; bez menedżera kod 1, z openbox -m Name: Openbox, -e 0,300,200,400,150 dało obszar klienta 302,244 400×150, maksymalizacja, zmiana tytułu, pulpit i zamknięcie okna Tk działają; -l z samym oknem Tk pada (kod 139); 4 przepisy paczki przechodzą.\nPułapki:\n- Bez menedżera okien (goły Xvfb, także :99) każde polecenie daje kod 1 — najpierw openbox.\n- -l i -L padają (kod 139), gdy żadne okno nie ma WM_CLIENT_MACHINE (Tk) — lista przez lista-okien.sh.\n- Tytuł dopasowuje fragment i bierze pierwsze trafienie — -F albo -i 0xID.\n- Pozycja po -e różni się od obszaru klienta o ramkę openbox; -c to prośba, którą aplikacja może odrzucić.\n- Tytuł z polskimi literami w starym WM_NAME (xmessage) wyświetla się jako N/A — wskazuj -x albo -i.\nPowiązane programy: xdotool, x11vnc, websockify, openbox, xprop.\nPełna instrukcja: skill wmctrl — /danaco-nexus/danaco-programs/katalog/skille/wmctrl/SKILL.md",
+      "wersja": "1.07",
+      "standard": 2
     },
     {
       "polecenie": "wrangler",
@@ -2606,18 +2630,21 @@
       "id": "danaco-id-0368",
       "sciezka": "/danaco-nexus/danaco-programs/bin/x11vnc",
       "dzial": "devops",
-      "do_czego": "Udostępnia ekran X (Xvfb albo :99) przez VNC; z websockify i noVNC podgląd w przeglądarce.",
+      "do_czego": "Serwer VNC (x11vnc 0.9.17) udostępniający istniejący ekran X — własny Xvfb — klientom VNC, vncdo i przez websockify przeglądarce: hasło z pliku (-storepasswd, -rfbauth), nasłuch tylko na 127.0.0.1 (-localhost, -rfbportv6 -1), -viewonly, -shared, -forever, -timeout.",
       "kiedy_uzywac": [
-        "podglad ekranu wirtualnego w przegladarce",
-        "pokaz uzytkownikowi dzialajaca aplikacje okienkowa"
+        "podgląd ekranu Xvfb w kliencie VNC albo przez noVNC",
+        "pokaz klientowi działającej aplikacji okienkowej (-viewonly)",
+        "zrzut ekranu i sterowanie aplikacją przez vncdo"
       ],
-      "wywolanie": "x11vnc -display :99 -auth /etc/danaco/ekran/ekran.xauth -localhost -rfbport 5931 -bg",
+      "wywolanie": ". $SKILL_DIR/scripts/ekran.sh && bash $SKILL_DIR/scripts/vnc.sh start && . ./vnc.env && vncdo -s \"$VNC_SERWER\" -p \"$(cat vnc.haslo)\" capture ekran.png",
       "proba": "x11vnc -version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pulpit-zdalny-x11",
-      "krotki_opis": "Udostępnia istniejący ekran X (Xvfb, :99) przez VNC, także do podglądu przez noVNC.",
-      "opis_szczegolowy": "Do czego: Udostępnia ekran X (Xvfb albo :99) przez VNC; z websockify i noVNC podgląd w przeglądarce.\nKiedy używać: podglad ekranu wirtualnego w przegladarce; pokaz uzytkownikowi dzialajaca aplikacje okienkowa.\nKiedy nie używać: Do sterowania ekranem ze skryptu na tym samym serwerze nie potrzeba VNC — wystarczy xdotool z DISPLAY; VNC tylko do podglądu z zewnątrz.\nWywołanie (przykład): x11vnc -display :99 -auth /etc/danaco/ekran/ekran.xauth -localhost -rfbport 5931 -bg\nTest działania: `x11vnc -version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na prywatnym Xvfb: x11vnc -localhost -rfbport 20821 -nopw -bg — „PORT=20821”, vncdo wykonał zrzut ekranu, serwer zatrzymany.\nPułapki:\n- Zawsze `-localhost` i własny `-rfbport` powyżej 20000 — bez tego wystawia ekran na wszystkich interfejsach na 5900.\n- Do ekranu :99 potrzebny `-auth /etc/danaco/ekran/ekran.xauth`; do prywatnego xvfb-run — jego XAUTHORITY.\n- Z `-bg` działa po zakończeniu skryptu — zatrzymaj go po pracy (kill PID, nie `pkill -f`).\n- Bez `-nopw` albo `-rfbauth plik` wypisuje długie ostrzeżenie o braku hasła — w skrypcie podaj jedno z nich jawnie.\nPowiązane programy: websockify, vncdo, xdotool, wmctrl.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "x11vnc",
+      "krotki_opis": "Udostępnia istniejący ekran X, najczęściej własny wirtualny ekran Xvfb, przez protokół VNC: z hasłem z pliku, tylko na adresie lokalnym, w trybie samego oglądania albo z wieloma klientami naraz. Pierwszy wybór, gdy człowiek ma zobaczyć działającą aplikację okienkową z serwera bez monitora albo skrypt ma robić zrzuty i klikać przez vncdo. Lokalne klikanie bez VNC robi xdotool, podgląd w przeglądarce dodaje websockify, pulpit Windows obsługuje xfreerdp3.",
+      "opis_szczegolowy": "Do czego: x11vnc 0.9.17 (pakiet systemowy) podłącza się do działającego serwera X i wystawia go protokołem RFB. Paczka daje ekran.sh (własny Xvfb z ciasteczkiem), vnc.sh (serwer z hasłem losowym w pliku 0600 na wolnym porcie 127.0.0.1, zatrzymanie po PID), rfb.py (sprawdzenie powitania i metody uwierzytelnienia) i okno próbne Tk.\nKiedy używać: podgląd ekranu Xvfb w kliencie VNC albo przez noVNC (z websockify); pokaz klientowi aplikacji okienkowej w trybie -viewonly; zrzut ekranu, klik i tekst przez vncdo.\nKiedy nie używać: klikanie i tekst na lokalnym ekranie — xdotool (szybsze, bez hasła); podgląd w przeglądarce — websockify z noVNC przed x11vnc; pulpit Windows — xfreerdp3; strony WWW — playwright.\nWywołanie (przykład): . $SKILL_DIR/scripts/ekran.sh && bash $SKILL_DIR/scripts/vnc.sh start && . ./vnc.env && vncdo -s \"$VNC_SERWER\" -p \"$(cat vnc.haslo)\" capture ekran.png\nTest działania: `x11vnc -version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; na własnym Xvfb powitanie RFB 003.008 z metodą 2 (hasło), vncdo zrobił zrzut 800×600 i wpisał tekst do okna Tk, złe hasło dało kod 3, -viewonly zablokował wejście przy kodzie 0 vncdo, -timeout 3 zakończył serwer; 5 przepisów paczki przechodzi.\nPułapki:\n- Bez -localhost ekran jest dostępny z zewnątrz; bez -rfbportv6 -1 dochodzi nasłuch [::1]:5900.\n- -passwd pokazuje hasło w ps, a -nopw niczego nie zabezpiecza — hasło przez -storepasswd do pliku i -rfbauth.\n- VNC bierze 8 pierwszych znaków hasła; domyślne ~/.vnc/passwd leży w zamkniętym katalogu domowym.\n- Ekran :99 wymaga grupy ekran — zakładaj własny Xvfb.\n- Z -forever serwer żyje do zabicia — zatrzymuj po PID, nigdy pkill x11vnc.\nPowiązane programy: vncdo, websockify, xdotool, wmctrl, xfreerdp3.\nPełna instrukcja: skill x11vnc — /danaco-nexus/danaco-programs/katalog/skille/x11vnc/SKILL.md",
+      "wersja": "0.9.17",
+      "standard": 2
     },
     {
       "polecenie": "xargs",
@@ -2645,38 +2672,43 @@
       "id": "danaco-id-0370",
       "sciezka": "/danaco-nexus/danaco-programs/bin/xdotool",
       "dzial": "devops",
-      "do_czego": "xdotool 3.20160805: steruje myszą, klawiaturą i oknami w X11 - wyszukanie okna po nazwie, fokus, klik, wpisywanie tekstu, skróty, rozmiar ekranu; działa na gołym Xvfb bez menedżera okien (w przeciwieństwie do wmctrl).",
+      "do_czego": "xdotool 3.20160805: mysz, klawiatura i okna X11 na własnym ekranie Xvfb — search --sync, windowfocus, getwindowgeometry, mousemove, click, type, key; działa bez menedżera okien; paczka: skrypt ekranu z ciasteczkiem, okno próbne, schowek dla polskich znaków.",
       "kiedy_uzywac": [
-        "automatyzacja aplikacji okienkowej na Xvfb",
-        "klik i wpisanie tekstu w oknie programu",
-        "skrót klawiszowy wysłany do aplikacji X11"
+        "przeklikanie programu okienkowego na Xvfb",
+        "wpisanie tekstu i skrót klawiszowy w oknie aplikacji",
+        "klik w miejsce okna według geometrii",
+        "polski tekst do aplikacji X11 przez schowek"
       ],
-      "wywolanie": "xdotool search --name 'Formularz' windowfocus --sync type 'Jan Kowalski'",
+      "wywolanie": "xdotool windowfocus --sync \"$(xdotool search --sync --name 'Formularz' | head -1)\" && xdotool type 'Jan Kowalski'",
       "proba": "xdotool --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "xdotool",
-      "krotki_opis": "Steruje myszą, klawiaturą i oknami X11: wyszukanie okna, fokus, klik, wpisywanie tekstu, skróty.",
-      "opis_szczegolowy": "Do czego: xdotool 3.20160805: steruje myszą, klawiaturą i oknami w X11 - wyszukanie okna po nazwie, fokus, klik, wpisywanie tekstu, skróty, rozmiar ekranu; działa na gołym Xvfb bez menedżera okien (w przeciwieństwie do wmctrl).\nKiedy używać: automatyzacja aplikacji okienkowej na Xvfb; klik i wpisanie tekstu w oknie programu; skrót klawiszowy wysłany do aplikacji X11.\nKiedy nie używać: Przeglądarkę i strony WWW automatyzuj playwright (selektory zamiast współrzędnych); okna z menedżerem EWMH wygodniej przestawia wmctrl.\nWywołanie (przykład): xdotool search --name 'Formularz' windowfocus --sync type 'Jan Kowalski'\nTest działania: `xdotool --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: W xvfb-run -s \"-screen 0 800x600x24\": xdotool getdisplaygeometry → „800 600”, search --name . — kod 0.\nPułapki:\n- Działa na gołym Xvfb, ale `windowactivate` wymaga menedżera okien — bez niego używaj `windowfocus --sync`.\n- Domyślnie działa na DISPLAY=:99 wspólnym dla kont — do testów uruchamiaj w `xvfb-run -a`, by nie zakłócać innych.\n- `type` przy polskich znakach bywa zawodny w Xvfb bez układu klawiatury — sprawdź wynik zrzutem ekranu.\nPowiązane programy: wmctrl, x11vnc, vncdo, playwright.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
+      "krotki_opis": "Steruje myszą, klawiaturą i oknami aplikacji X11 na własnym wirtualnym ekranie bez monitora: wyszukuje okno po nazwie z czekaniem, ustawia fokus, odczytuje geometrię, klika w wyliczone miejsce, wpisuje tekst i wysyła skróty, także bez menedżera okien. Paczka daje skrypt ekranu z ciasteczkiem i obejście polskich znaków przez schowek. Wybierz do przeklikania programu okienkowego. Strony WWW automatyzuje playwright, sterowanie przez VNC vncdo, podgląd ekranu x11vnc.",
+      "opis_szczegolowy": "Do czego: xdotool 3.20160805.1 wysyła zdarzenia myszy i klawiatury na ekran X11 i odczytuje okna: search (--name, --class, --sync), windowfocus, getwindowgeometry --shell, mousemove, click, type, key. Paczka daje ekran.sh (własny Xvfb z ciasteczkiem MIT-MAGIC-COOKIE, wolny numer od :140, -noreset), okno próbne Tk i schowek.py do wklejania tekstu.\nKiedy używać: przeklikanie formularza, dialogu albo instalatora programu okienkowego; wpisanie tekstu i skrótu; klik według geometrii okna; zrzut skutku (import -window root); polski tekst przez schowek i ctrl+v.\nKiedy nie używać: strona WWW — playwright, shot-scraper; sterowanie przez VNC — vncdo; udostępnienie ekranu — x11vnc, podgląd w przeglądarce — websockify; przestawianie okien — wmctrl z openbox; tryb wsadowy programu; program terminalowy — tmux.\nWywołanie (przykład): . $SKILL_DIR/scripts/ekran.sh && xdotool windowfocus --sync \"$(xdotool search --sync --name Formularz | head -1)\" && xdotool type 'Jan Kowalski'\nTest działania: `xdotool --version` — wynik weryfikacji 2026-10-10: xdotool version 3.20160805.1; 4 przepisy skilla przechodzą (ekran 1280 800 i odmowa bez ciasteczka, tekst z Enterem w oknie Tk, klik według geometrii i zrzut, type gubi „Zażółć” do „Za”, schowek przenosi pełny tekst).\nPułapki:\n- Kod 0 nie znaczy, że zdarzenie dotarło — sprawdzaj skutek.\n- type i key w łańcuchu po search idą przez XSendEvent, który Tk ignoruje — osobne wywołania.\n- Polskie litery z type giną — schowek i ctrl+v.\n- Ekran :99 wymaga grupy ekran — zawsze własny Xvfb; bez -noreset stan znika między wywołaniami.\n- windowactivate wymaga menedżera okien; zatrzymuj tylko własne procesy po PID.\nPowiązane programy: vncdo, x11vnc, websockify, wmctrl, playwright, ffmpeg.\nPełna instrukcja: skill xdotool — /danaco-nexus/danaco-programs/katalog/skille/xdotool/SKILL.md",
+      "kiedy_NIE_uzywac": "strony WWW (playwright), sterowanie przez VNC (vncdo), programy z trybem wsadowym, programy terminalowe (tmux)",
+      "standard": 2
     },
     {
       "polecenie": "xfreerdp3",
       "id": "danaco-id-0371",
       "sciezka": "/danaco-nexus/danaco-programs/bin/xfreerdp3",
       "dzial": "devops",
-      "do_czego": "Klient pulpitu zdalnego RDP (FreeRDP 3) do Windows i serwerów RDP; na serwerze przez xvfb-run -a.",
+      "do_czego": "Klient pulpitu zdalnego RDP (FreeRDP 3.32.1): +auth-only sprawdza samo logowanie bez okna, pełna sesja na własnym Xvfb ze zrzutem, /drive, /app (RemoteApp), /gateway, /kbd, /sec, /cert; hasło przez /args-from:stdin|env|file albo /from-stdin zamiast /p.",
       "kiedy_uzywac": [
-        "polacz z pulpitem Windows uzytkownika",
-        "sprawdz logowanie RDP"
+        "sprawdź, czy login i hasło RDP klienta działają",
+        "dlaczego pulpit zdalny Windows się nie łączy",
+        "sesja Windows na serwerze bez monitora ze zrzutem ekranu"
       ],
-      "wywolanie": "xvfb-run -a xfreerdp3 /v:host /u:u /p:p /cert:tofu +auth-only",
+      "wywolanie": "RDP_HASLO_PLIK=haslo.txt bash $SKILL_DIR/scripts/rdp-logowanie.sh serwer.klienta.pl jan FIRMA",
       "proba": "xfreerdp3 --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pulpit-zdalny-x11",
-      "wersja": "3.32.0",
-      "krotki_opis": "Łączy się z pulpitem zdalnym Windows i serwerami RDP (FreeRDP 3), także bez sesji graficznej.",
-      "opis_szczegolowy": "Do czego: Klient pulpitu zdalnego RDP (FreeRDP 3) do Windows i serwerów RDP; na serwerze przez xvfb-run -a.\nKiedy używać: polacz z pulpitem Windows uzytkownika; sprawdz logowanie RDP.\nKiedy nie używać: Polecenia administracyjne na Windows bez pulpitu wykonasz pwsh przez SSH; podgląd ekranu Linuksa — x11vnc.\nWywołanie (przykład): xvfb-run -a xfreerdp3 /v:host /u:u /p:p /cert:tofu +auth-only\nTest działania: `xfreerdp3 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: xvfb-run -a xfreerdp3 /v:127.0.0.1:20823 … +auth-only na zamknięty port — ERRCONNECT_CONNECT_FAILED, kod 141.\nPułapki:\n- Bez `xvfb-run -a` łączy się z DISPLAY=:99 wspólnym dla kont albo kończy się błędem braku ekranu — w testach zawsze prywatny Xvfb.\n- `+auth-only` bez `/p:` kończy się komunikatem „no password set” (kod 136) — hasło podawaj ze zmiennej.\n- Kody wyjścia powyżej 128 to błędy połączenia FreeRDP (np. 141 przy odrzuconym połączeniu), nie sygnał — sprawdzaj log.\n- W piaskownicy agenta port 3389 nie przejdzie przez pośrednika HTTP — tylko z konta serwera.\nPowiązane programy: x11vnc, pwsh, ssh.\nWersja: 3.32.0.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "xfreerdp3",
+      "wersja": "3.32.1",
+      "krotki_opis": "Łączy się z pulpitem zdalnym Windows i innymi serwerami RDP: sprawdza samo logowanie bez okna, otwiera pełną sesję na wirtualnym ekranie ze zrzutem, przekazuje katalog, uruchamia pojedynczą aplikację zdalną i przechodzi przez bramę RD Gateway. Hasło podawaj przez stdin, zmienną albo plik, nie w argumentach. Pierwszy wybór do sprawdzenia danych logowania RDP klienta i diagnozy, czemu pulpit się nie łączy. Polecenia na Windows bez pulpitu wykonasz pwsh przez SSH.",
+      "opis_szczegolowy": "Do czego: xfreerdp3 (FreeRDP 3.32.1, pakiet freerdp3-x11) to klient RDP. +auth-only sprawdza logowanie NLA i kończy bez okna; pełna sesja potrzebuje ekranu X (xvfb-run -a albo ekran.sh). Paczka daje rdp-logowanie.sh (logowanie bez hasła w ps, z opisem kodu), ekran.sh, usługę TCP do prób i opisy opcji sesji oraz diagnozy.\nKiedy używać: sprawdzenie loginu i hasła RDP klienta; diagnoza połączenia (sieć, usługa pod portem, zabezpieczenia, certyfikat); sesja Windows na Xvfb ze zrzutem; przekazanie plików przez /drive; pojedyncza aplikacja przez /app.\nKiedy nie używać: polecenia na Windows bez pulpitu — pwsh przez SSH albo WinRM (python-automatyzacja); własna maszyna testowa Windows — danaco-srodowisko windows; podgląd ekranu Linuksa — x11vnc.\nWywołanie (przykład): RDP_HASLO_PLIK=haslo.txt bash $SKILL_DIR/scripts/rdp-logowanie.sh serwer.klienta.pl jan FIRMA\nTest działania: `xfreerdp3 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: FreeRDP 3.32.1; bez serwera RDP na danaco-nexus: zamknięty port kod 141, usługa nie-RDP kod 133, sesja bez ekranu kod 136, z xvfb-run dochodzi do połączenia (141), puste stdin 24, /args-from z innym argumentem 22; 4 przepisy paczki przechodzą, udana sesja opisana jako przepis bez uruchomienia.\nPułapki:\n- /p:hasło widać w ps — /args-from:stdin, env:, file: (600) albo /from-stdin:force.\n- /args-from musi być jedynym argumentem (kod 22).\n- Kod 141 to sieć, 133 to usługa lub tryb /sec, 136 brak ekranu albo hasła przy +auth-only.\n- Dziennik pisze „Authentication only, exit status 0” także przy błędzie — oceniaj kod wyjścia.\n- /cert:tofu zapisuje odcisk w ~/.config/freerdp; /cert:ignore tylko do prób.\nPowiązane programy: pwsh, ssh, x11vnc, xdotool, danaco-srodowisko.\nPełna instrukcja: skill xfreerdp3 — /danaco-nexus/danaco-programs/katalog/skille/xfreerdp3/SKILL.md",
+      "standard": 2
     }
   ]
 }
