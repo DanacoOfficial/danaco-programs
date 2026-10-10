@@ -3,7 +3,7 @@
 import sys
 from rembg.cli import main
 # Danaco 2026-10-09: bez jawnego -m/--model podstawiamy bria-rmbg - najlepszy z modeli na dysku w porownaniu
-# 09.10.2026 (przekazanie-2026-10-08/rembg-porownanie); jawne podstawienie chroni przed zmiana domyslnej w bibliotece.
+# 09.10.2026; jawne podstawienie chroni przed zmiana domyslnej w bibliotece.
 if len(sys.argv) > 1 and sys.argv[1] in ("i", "p", "b") and not any(
         a in ("-m", "--model") or a.startswith("--model=") for a in sys.argv[2:]):
     sys.argv[2:2] = ["-m", "bria-rmbg"]

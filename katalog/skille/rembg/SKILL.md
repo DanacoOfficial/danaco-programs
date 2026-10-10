@@ -141,7 +141,7 @@ masowym przygotowaniu miniatur/kafli produktowych w spójnym stylu.
 
 ### Przepis 6 — wybór modelu: domyślny `bria-rmbg`, szybki `isnet-general-use`
 
-Porównanie 09.10.2026 (`/danaco-server/danaco-projects/e-kancelaria-app/przekazanie-2026-10-08/rembg-porownanie/`):
+Porównanie 09.10.2026:
 16 prawdziwych zdjęć 1024 px (produkty, włosy, zwierzęta, szkło, rower, dokumenty) oceniono wizualnie
 na arkuszach, 8 kompozycji z wzorcową alfą (obiekty `fluent-emoji-3d` na teksturach) — IoU i MAE:
 

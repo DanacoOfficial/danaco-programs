@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie ping i tracepath, bez roota
 metadata:
   danaco-id: danaco-id-1210
   program: ping
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "iputils 20250605"
 ---

@@ -190,8 +190,6 @@
       "wersja": "3.2.0",
       "kiedy_NIE_uzywac": "Nie instaluj, nie usuwaj i nie aktualizuj pakietów: nowe instalacje blokuje straż pakietów (/etc/danaco/pakiety-dozwolone), pakiet zatwierdza właściciel poleceniem sudo danaco-zatwierdz-pakiet. Programy dla agentów są w /danaco-nexus/danaco-programs; pliki pakietu i ich sumy sprawdza dpkg.",
       "krotki_opis": "Pokazuje stan pakietów systemu: czekające aktualizacje, poprawki bezpieczeństwa, wersje i historię zmian.",
-      "opis_wykaz": "Pokazuje stan pakietów systemu bez zmieniania go: czekające aktualizacje, poprawki bezpieczeństwa, odroczone i wstrzymane pakiety, wersje ze źródeł oraz historię transakcji.",
-      "opis_pelny": "Diagnoza pakietów Ubuntu bez zmian w systemie: lista aktualizacji, symulacja apt-get -s upgrade z rozpoznaniem poprawek bezpieczeństwa (źródło -security), pakietów odroczonych przez phasing i wstrzymanych, wersje i priorytety (apt-cache policy, madison), wstrzymania (apt-mark showhold), historia (apt history-list, history.log), powód instalacji (apt why). Działa bez sudo; apt update bez roota daje kod 100. Instalacje blokuje straż pakietów.",
       "opis_szczegolowy": "Do czego: apt 3.2.0 (wraz z apt-get, apt-cache, apt-mark) w trybie tylko do odczytu: lista aktualizacji (apt list --upgradable), symulacja (apt-get -s upgrade, dist-upgrade) z poprawkami bezpieczeństwa, phasing i kept back, wersje i źródła (apt-cache policy, madison), wstrzymane (apt-mark showhold), historia transakcji (apt history-list, history-info, /var/log/apt/history.log), powód instalacji (apt why).\nKiedy używać: jakie aktualizacje czekają; czy są poprawki bezpieczeństwa; dlaczego pakiet się nie aktualizuje; kiedy zaktualizowano pakiet; porównanie wersji z danaco-server (ssh danaco-server).\nKiedy nie używać: instalacja, usuwanie i aktualizacja pakietów — straż pakietów i decyzja właściciela (sudo danaco-zatwierdz-pakiet); pliki pakietu — dpkg -L, dpkg -S, dpkg -V; restarty po aktualizacji — needrestart.\nWywołanie (przykład): LC_ALL=C apt-get -s upgrade | bash /danaco-nexus/danaco-programs/katalog/skille/apt/scripts/podsumuj-symulacje.sh\nTest działania: `apt --version 2>/dev/null | grep -q '^apt 3.2.0'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez sudo `apt list --upgradable` → 16 pakietów, kod 0 (nie 100); `apt-get -s upgrade` → 8 do aktualizacji, 0 bezpieczeństwa, 8 odroczonych przez phasing (m.in. openssh-server phased 20%); `apt update` i `apt-get check` bez roota → kod 100; `apt history-list` działa bez roota (126 transakcji); danaco-server: 7 aktualizacji, apt-check 0;0.\nPułapki:\n- apt w skryptach ostrzega na stderr o niestabilnym interfejsie; do parsowania apt-get i apt-cache z LC_ALL=C.\n- apt list wypisuje wiersz Listing... (Wypisywanie...) na stdout — dodaj -qq przed liczeniem.\n- Pakiety z phasing są na liście --upgradable, ale upgrade ich nie instaluje (deferred due to phasing).\n- apt update bez roota kończy się kodem 100 — lista jest tak świeża jak ostatni automat (update-success-stamp).\n- Nowa instalacja kończy się odmową straży pakietów; nie obchodź jej, przekaż właścicielowi.\nPowiązane programy: dpkg, needrestart, journalctl, unattended-upgrades.\nPełna instrukcja (skill): /danaco-nexus/danaco-programs/katalog/skille/apt/SKILL.md."
     },
     {
@@ -297,53 +295,6 @@
       "opis_szczegolowy": "Do czego: Powloka GNU bash 5.3: skrypty laczace kilka programow w jedno wywolanie, petle po plikach, obsluga bledow.\nKiedy używać: kilka programow w jednym wywolaniu; petla po wielu plikach; potok z obsluga bledow.\nKiedy nie używać: Do logiki z danymi (JSON, CSV, obliczenia) uzyj python3 albo jq/mlr zamiast dlugiego skryptu.\nWywołanie (przykład): bash -c 'set -euo pipefail; for f in *.png; do magick \"$f\" \"${f%.png}.webp\"; done'\nTest działania: `bash --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bash -c 'set -euo pipefail; for f in dane/a/*.txt; do echo ${f%.txt}; done'` → „dane/a/x” (admin i agent).\nPułapki:\n- Bez `set -euo pipefail` błąd w środku potoku przechodzi niezauważony; dodawaj go na początku każdego skryptu.\n- Nazwy plików ze spacjami: zawsze cytuj \"$f\" i iteruj globem (`for f in *.png`), nie wynikiem `ls`.\n- W sesji agenta `rm` to nakładka przenosząca do kosza /danaco-nexus/danaco-trash — `rm -rf` w pętli zapełnia kosz, a nie zwalnia miejsca od razu.\nPowiązane programy: shellcheck, shfmt, xargs, parallel, find.\nPełna instrukcja: skill „bash” — /danaco-nexus/danaco-programs/katalog/skille/bash/SKILL.md."
     },
     {
-      "polecenie": "bpftrace",
-      "id": "danaco-id-0252",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/bpftrace",
-      "dzial": "devops",
-      "do_czego": "bpftrace 0.25: jednolinijkowe sondy eBPF do śledzenia jądra i procesów (wywołania systemowe, otwierane pliki, opóźnienia dysku, histogramy). Wymaga roota lub CAP_BPF - na koncie admin nawet -l kończy się Permission denied; skrypt .bt uruchamia Operator.",
-      "kiedy_uzywac": [
-        "które procesy obciążają dysk albo otwierają pliki",
-        "histogram opóźnień wywołań systemowych",
-        "skrypt .bt dla Operatora do diagnozy jądra",
-        "nowe procesy (execve) w czasie rzeczywistym"
-      ],
-      "wywolanie": "sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf(\"%s %s\\n\", comm, str(args.filename)); }'",
-      "proba": "bpftrace --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "bpftrace",
-      "kiedy_NIE_uzywac": "Bez roota nie działa; do śledzenia własnych procesów wystarczy strace albo ltrace.",
-      "wersja": "0.25.0",
-      "krotki_opis": "Śledzi jądro i procesy sondami eBPF: wywołania systemowe, otwierane pliki, opóźnienia.",
-      "opis_szczegolowy": "Do czego: bpftrace 0.25: jednolinijkowe sondy eBPF do śledzenia jądra i procesów (wywołania systemowe, otwierane pliki, opóźnienia dysku, histogramy). Wymaga roota lub CAP_BPF - na koncie admin nawet -l kończy się Permission denied; skrypt .bt uruchamia Operator.\nKiedy używać: które procesy obciążają dysk albo otwierają pliki; histogram opóźnień wywołań systemowych; skrypt .bt dla Operatora do diagnozy jądra; nowe procesy (execve) w czasie rzeczywistym.\nKiedy nie używać: Bez roota nie działa; do śledzenia własnych procesów wystarczy strace albo ltrace.\nWywołanie (przykład): sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf(\"%s %s\\n\", comm, str(args.filename)); }'\nTest działania: `bpftrace --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bpftrace -l` jako admin i agent → Permission denied (zgodnie z opisem); `sudo -n bpftrace -e 'BEGIN { printf(\"ok\\n\"); exit(); }'` → „ok”.\nPułapki:\n- Bez roota nie działa nawet `-l`: „available_events (Permission denied)” — konto agent nie ma sudo, skrypt .bt przekaż Operatorowi.\n- Sondy `tracepoint:syscalls:*` na zajętym serwerze generują tysiące wierszy na sekundę — zawsze filtruj (`/comm == \"nazwa\"/`) i kończ `exit()` albo `timeout`.\nPowiązane programy: strace, perf, ltrace.\nWersja: 0.25.0.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Wymaga roota (CAP_BPF); konto agent nie ma sudo, więc w praktyce to narzędzie Operatora do diagnozy jądra — agent może co najwyżej przygotować skrypt .bt.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): gotowe narzędzia .bt z pakietu bpftrace, wszystkie przez sudo: execsnoop.bt, opensnoop.bt, statsnoop.bt, syncsnoop.bt, biolatency.bt, biosnoop.bt, bitesize.bt, writeback.bt, swapin.bt, vfsstat.bt, syscount.bt, runqlat.bt, runqlen.bt, pidpersec.bt, oomkill.bt, killsnoop.bt, capable.bt, tcpconnect.bt, tcpaccept.bt, tcplife.bt, tcpretrans.bt, tcpdrop.bt, gethostlatency.bt; opis: references/narzedzia-pakietu-bt.md w skillu bpftrace. Narzędzia bcc (*-bpfcc) na jądrze 7.0 nie kompilują się — używaj .bt.\nPełna instrukcja: skill „bpftrace” — /danaco-nexus/danaco-programs/katalog/skille/bpftrace/SKILL.md.",
-      "aliasy": [
-        "biolatency.bt",
-        "biosnoop.bt",
-        "bitesize.bt",
-        "capable.bt",
-        "execsnoop.bt",
-        "gethostlatency.bt",
-        "killsnoop.bt",
-        "oomkill.bt",
-        "opensnoop.bt",
-        "pidpersec.bt",
-        "runqlat.bt",
-        "runqlen.bt",
-        "statsnoop.bt",
-        "swapin.bt",
-        "syncsnoop.bt",
-        "syscount.bt",
-        "tcpaccept.bt",
-        "tcpconnect.bt",
-        "tcpdrop.bt",
-        "tcplife.bt",
-        "tcpretrans.bt",
-        "vfsstat.bt",
-        "writeback.bt"
-      ]
-    },
-    {
       "polecenie": "buildah",
       "id": "danaco-id-0253",
       "sciezka": "/danaco-nexus/danaco-programs/bin/buildah",
@@ -406,24 +357,6 @@
       "wersja": "5.6.3",
       "krotki_opis": "Uruchamia kolejkę zadań w tle dla aplikacji Pythona: worker, harmonogram beat i podgląd pracy.",
       "opis_szczegolowy": "Do czego: Celery 5.6.3 (środowisko python-web z Django 6.1): kolejka zadań w tle dla aplikacji Pythona - worker, harmonogram beat, podgląd pracy (inspect, status), wywołanie zadania; broker Valkey/Redis albo RabbitMQ uruchamiany dla projektu.\nKiedy używać: zadania w tle w Django (background jobs: e-maile, raporty); zadania cykliczne (celery beat); czy workery działają i co przetwarzają (inspect); długa praca poza żądaniem HTTP.\nKiedy nie używać: Projekt z własnymi zależnościami uruchamiaj celery z venv projektu (uv run celery) - to środowisko ma tylko pakiety python-web.\nWywołanie (przykład): celery -A projekt -b redis://127.0.0.1:6379/0 worker -l INFO -c 2\nTest działania: `celery --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `celery -A zad report` z aplikacją na brokerze memory:// → celery 5.6.3, kombu 5.6.2, py 3.13 (admin i agent).\nPułapki:\n- Wymaga działającego brokera — Valkey (`valkey-server`) albo RabbitMQ uruchom dla projektu na wolnym porcie; bez niego worker ponawia połączenie w nieskończoność.\n- Środowisko python-web nie zna pakietów projektu: `-A projekt` kończy się ImportError — uruchamiaj z venv projektu (`uv run celery`).\n- Worker to proces bez końca: na czas próby uruchom w tle z `--pool solo` i zatrzymaj, nie zostawiaj go po zadaniu.\nPowiązane programy: valkey-server, rabbitmq-server, gunicorn, uv.\nWersja: 5.6.3.\nPełna instrukcja: skill „python-web” — /danaco-nexus/danaco-programs/katalog/skille/python-web/SKILL.md."
-    },
-    {
-      "polecenie": "cf-wrangler",
-      "id": "danaco-id-0256",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/cf-wrangler",
-      "dzial": "devops",
-      "do_czego": "Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.",
-      "kiedy_uzywac": [
-        "narzędzie Cloudflare wywołuje cf-wrangler dev albo build",
-        "sprawdzenie, czy zainstalowany Wrangler obsługuje tryb delegowany"
-      ],
-      "wywolanie": "cf-wrangler dev --local --port 8787",
-      "proba": "cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "wdrozenia-jamstack-dns",
-      "krotki_opis": "Uruchamia Wranglera w trybie delegowanym: lokalny serwer Workera (dev) albo budowę (build).",
-      "opis_szczegolowy": "Do czego: Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.\nKiedy używać: narzędzie Cloudflare wywołuje cf-wrangler dev albo build; sprawdzenie, czy zainstalowany Wrangler obsługuje tryb delegowany.\nKiedy nie używać: Każdą pracę ręczną z Cloudflare (dev, deploy, KV, D1) wykonuj przez `wrangler`; strony statyczne na innych hostingach — `netlify` albo `vercel`.\nWywołanie (przykład): cf-wrangler dev --local --port 8787\nTest działania: `cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cf-wrangler` bez argumentów → „Usage: cf-wrangler <dev|build> [args]” z kodem 2, zgodnie z opisem.\nPułapki:\n- Każdy argument poza `dev` i `build`, także `--help`, kończy się kodem 2 — opcji szukaj w `wrangler --help`.\n- Nie do pracy ręcznej: wywołują go nadrzędne narzędzia Cloudflare; samodzielne wdrożenie Workera rób przez `wrangler deploy`.\nPowiązane programy: wrangler, wrangler2.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Pomocniczy plik wykonywalny instalowany razem z pakietem Wranglera dla narzędzi nadrzędnych (tylko dev i build); agent używa `wrangler`) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „wdrozenia-jamstack-dns” — /danaco-nexus/danaco-programs/katalog/skille/wdrozenia-jamstack-dns/SKILL.md."
     },
     {
       "polecenie": "chmod",
@@ -563,48 +496,6 @@
       "opis_szczegolowy": "Do czego: date (uutils coreutils 0.10): wypisuje i formatuje datę i czas (+%F, -Iseconds, -u), przelicza daty względne (-d '2026-10-01 +7 days') i znaczniki uniksowe (-d @1780000000). Zegar serwera działa w UTC.\nKiedy używać: znacznik czasu w nazwie pliku albo logu; data za 14 dni albo tydzień temu; zamiana znacznika uniksowego (timestamp) na datę; data w formacie ISO 8601.\nKiedy nie używać: Obliczenia na wielu datach z pliku (różnice, grupowanie) rób w `python3` albo `mlr`.\nWywołanie (przykład): date -d '2026-10-01 +14 days' +%F\nTest działania: `date -d '2026-01-01 +7 days' +%F | grep -qx 2026-01-08` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `date -d '2026-10-01 +14 days' +%F` → 2026-10-15; `date -d @1780000000 -u -Iseconds` → 2026-05-28T20:26:40+00:00.\nPułapki:\n- Zegar serwera działa w UTC; dla czasu polskiego dodaj `TZ=Europe/Warsaw date …`.\n- Nazwy dni i miesięcy zależą od LANG (w sesji po polsku, przez env -i po angielsku) — do nazw plików używaj formatów liczbowych `+%F` i `+%Y%m%d-%H%M%S`.\nPowiązane programy: touch, python3, mlr.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
     {
-      "polecenie": "df",
-      "id": "danaco-id-0264",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/df",
-      "dzial": "devops",
-      "do_czego": "df (GNU coreutils 9.7): wolne i zajęte miejsce na systemach plików - -h czytelnie, -i i-węzły, --output wybór kolumn, podana ścieżka zawęża wynik do jej dysku. Rozmiar konkretnych katalogów: du.",
-      "kiedy_uzywac": [
-        "ile wolnego miejsca zostało na dysku (disk free)",
-        "na którym dysku leży katalog i ile tam miejsca",
-        "czy nie kończą się i-węzły (-i)"
-      ],
-      "wywolanie": "df -h /danaco /",
-      "proba": "df -h / >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-pliki-katalogi",
-      "krotki_opis": "Pokazuje wolne i zajęte miejsce oraz i-węzły na systemach plików, także dla podanej ścieżki.",
-      "opis_szczegolowy": "Do czego: df (GNU coreutils 9.7): wolne i zajęte miejsce na systemach plików - -h czytelnie, -i i-węzły, --output wybór kolumn, podana ścieżka zawęża wynik do jej dysku. Rozmiar konkretnych katalogów: du.\nKiedy używać: ile wolnego miejsca zostało na dysku (disk free); na którym dysku leży katalog i ile tam miejsca; czy nie kończą się i-węzły (-i).\nKiedy nie używać: Ile zajmują konkretne katalogi, sprawdź `du`; listę dysków i partycji pokaże `lsblk`.\nWywołanie (przykład): df -h /danaco /\nTest działania: `df -h / >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `df -h --output=target,avail /danaco` → /danaco 324G wolne.\nPułapki:\n- Bez ścieżki wypisuje dziesiątki montowań Dockera i tmpfs; podawaj ścieżkę (`df -h /danaco`) albo `-x tmpfs -x overlay`.\n- Nagłówki kolumn zależą od LANG (po polsku „Rozm.”, „Użyte”) — w skryptach `--output=target,avail` i `LC_ALL=C`.\nPowiązane programy: du, lsblk, mount.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
-    },
-    {
-      "polecenie": "dig",
-      "id": "danaco-id-0265",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/dig",
-      "dzial": "devops",
-      "do_czego": "dig (BIND 9.20): zapytania DNS o rekordy A, AAAA, MX, TXT, CNAME, NS, CAA do wybranego serwera (@1.1.1.1); +short do skryptów, +trace od serwerów głównych - kontrola domeny, SPF, DKIM, DMARC i rozchodzenia się zmian.",
-      "kiedy_uzywac": [
-        "rekordy MX i SPF domeny klienta (DNS lookup)",
-        "czy zmiana DNS już się rozeszła (różne serwery)",
-        "rekord DKIM albo DMARC w TXT",
-        "serwery autorytatywne domeny (NS, +trace)"
-      ],
-      "wywolanie": "dig +short TXT _dmarc.example.pl @1.1.1.1",
-      "proba": "dig -v >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-archiwa-siec",
-      "krotki_opis": "Odpytuje DNS o rekordy A, MX, TXT, NS i inne na wybranym serwerze, także z pełną ścieżką +trace.",
-      "opis_szczegolowy": "Do czego: dig (BIND 9.20): zapytania DNS o rekordy A, AAAA, MX, TXT, CNAME, NS, CAA do wybranego serwera (@1.1.1.1); +short do skryptów, +trace od serwerów głównych - kontrola domeny, SPF, DKIM, DMARC i rozchodzenia się zmian.\nKiedy używać: rekordy MX i SPF domeny klienta (DNS lookup); czy zmiana DNS już się rozeszła (różne serwery); rekord DKIM albo DMARC w TXT; serwery autorytatywne domeny (NS, +trace).\nKiedy nie używać: Zmiany rekordów w strefie wprowadzaj przez `dnscontrol`; diagnozę trasy sieciowej rób `mtr`.\nWywołanie (przykład): dig +short TXT _dmarc.example.pl @1.1.1.1\nTest działania: `dig -v >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dig +short A example.com @1.1.1.1` → dwa adresy IPv4 (admin i agent).\nPułapki:\n- Bez `@serwer` pyta resolwer systemowy z pamięcią podręczną — przy sprawdzaniu rozchodzenia się zmian pytaj kilka serwerów (`@1.1.1.1`, `@8.8.8.8`) i autorytatywny.\n- Rekord DKIM to TXT pod `selektor._domainkey.domena`; bez znajomości selektora dig nic nie znajdzie.\nPowiązane programy: dnscontrol, mtr, idna, openssl.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): host — krótkie zapytanie DNS i odwrotne (host -t MX domena, host adres_IP).\nPełna instrukcja: skill „narzedzia-archiwa-siec” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-archiwa-siec/SKILL.md.",
-      "aliasy": [
-        "host"
-      ]
-    },
-    {
       "polecenie": "dirname",
       "id": "danaco-id-0266",
       "sciezka": "/danaco-nexus/danaco-programs/bin/dirname",
@@ -621,30 +512,6 @@
       "skill": "narzedzia-pliki-katalogi",
       "krotki_opis": "Zwraca katalog nadrzędny ścieżki pliku, np. katalog skryptu albo pliku wynikowego.",
       "opis_szczegolowy": "Do czego: dirname (uutils coreutils 0.10): zwraca katalog ze ścieżki pliku, czyli wszystko przed ostatnim ukośnikiem (dla kilku ścieżek kilka wierszy) - np. katalog, w którym leży skrypt: $(dirname \"$0\").\nKiedy używać: katalog, w którym leży skrypt albo plik; utwórz katalog nadrzędny dla pliku wynikowego.\nKiedy nie używać: Samą nazwę pliku wytnie `basename`; pełną ścieżkę bezwzględną da `realpath`.\nWywołanie (przykład): mkdir -p \"$(dirname wyniki/2026/09/raport.pdf)\"\nTest działania: `dirname /srv/wyniki/raport.pdf | grep -qx /srv/wyniki` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `dirname /srv/wyniki/raport.pdf` → /srv/wyniki.\nPułapki:\n- Nie rozwiązuje dowiązań ani ścieżek względnych — `dirname \"$0\"` może dać „.”; katalog skryptu pewnie da `dirname \"$(realpath \"$0\")\"`.\n- Ścieżka bez ukośnika zwraca „.”, a ukośnik końcowy jest ignorowany (`dirname a/b/` → a).\nPowiązane programy: basename, realpath, mkdir.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
-    },
-    {
-      "polecenie": "dmesg",
-      "id": "danaco-id-1212",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/dmesg",
-      "dzial": "devops",
-      "do_czego": "dmesg (util-linux 2.41.3): bufor komunikatów jądra — błędy dysków i sprzętu, OOM, segfault, karta sieciowa; czas ISO (--time-format iso), poziomy (--level=err+), JSON (-J), odczyt pliku (-F). Bez roota: Operacja niedozwolona (dmesg_restrict=1).",
-      "kiedy_uzywac": [
-        "czy jądro zgłasza błędy sprzętu albo dysku",
-        "kto zabił proces (OOM killer)",
-        "co jądro mówiło w ostatnich minutach",
-        "analiza bufora jądra przysłanego przez klienta"
-      ],
-      "wywolanie": "sudo dmesg --time-format iso --level=err+ | tail -n 40",
-      "proba": "dmesg -V | grep -q 'util-linux 2.41.3'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "dmesg",
-      "wersja": "util-linux 2.41.3",
-      "kiedy_NIE_uzywac": "Komunikaty jądra starsze niż bufor (256 KiB, na danaco-nexus około 90 minut) i z poprzednich rozruchów czytaj sudo journalctl -k -b albo -b -1; stan SMART dysku daje smartctl, temperatury sensors.",
-      "krotki_opis": "Wypisuje bufor komunikatów jądra z filtrami poziomu i źródła, czytelnym czasem i wynikiem JSON.",
-      "opis_wykaz": "Wypisuje bufor komunikatów jądra: błędy dysków i sprzętu, OOM killer, segfault, utrata łącza sieciowego; filtr poziomu, czas ISO i JSON. Bufor jądra czyta tylko root, plik z buforem każdy.",
-      "opis_pelny": "Odczyt bufora pierścieniowego jądra Linux do diagnozy sprzętu i niskiego poziomu: błędy we-wy dysków SATA i NVMe, systemy plików, OOM killer, segfault, zawieszenia, karta sieciowa. Filtry poziomu (--level=err+), źródła (-f), czas ISO, JSON (-J), śledzenie (-W z timeout). Bez roota kończy się Operacja niedozwolona; bufor zapisany do pliku czyta -F. Bufor jest krótki — starsze wpisy jądra daje journalctl -k.",
-      "opis_szczegolowy": "Do czego: dmesg (util-linux 2.41.3) wypisuje bufor komunikatów jądra: błędy dysków (ata, nvme, I/O error), systemów plików, sprzętu (mce, EDAC, AER), OOM killer, segfault, zawieszenia, karta sieciowa; czas ISO (--time-format iso), poziomy (--level=err+), JSON (-J), odczyt zapisanego bufora (-F plik).\nKiedy używać: czy jądro zgłasza błędy sprzętu albo dysku; kto zabił proces (OOM); co jądro mówiło w ostatnich minutach; analiza bufora przysłanego przez klienta.\nKiedy nie używać: zdarzenia jądra starsze niż bufor albo z poprzednich rozruchów — sudo journalctl -k -b; liczniki SMART — smartctl, nvme smart-log; temperatury — sensors.\nWywołanie (przykład): sudo dmesg --time-format iso | bash /danaco-nexus/danaco-programs/katalog/skille/dmesg/scripts/klasyfikuj-komunikaty.sh 2\nTest działania: `dmesg -V | grep -q 'util-linux 2.41.3'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez roota `dmesg` → „odczyt bufora jądra nie powiódł się: Operacja niedozwolona”, kod 1 (kernel.dmesg_restrict=1 na danaco-nexus i danaco-server); `sudo dmesg` → około 1270 wierszy od 17:03 UTC przy odczycie 18:33, z czego 860 odmów AppArmor (profil who) i 270 [UFW BLOCK]; `--level=err+` pusty, a `journalctl -k -b -p err` pokazał 3 błędy z rozruchu; `dmesg -F plik` działa bez roota.\nPułapki:\n- Bez roota Operacja niedozwolona i kod 1 — to nie pusty bufor; dopisz sudo.\n- Bufor 256 KiB sięga około 90 minut wstecz, bo wypierają go wpisy zapory i AppArmor; brak błędów w buforze nie znaczy brak błędów od rozruchu.\n- -T zależy od języka i bywa niedokładny po uśpieniu; na pliku -F czas zegarowy liczony jest od rozruchu bieżącej maszyny.\n- err+ to err i poważniejsze, +err to err i łagodniejsze.\n- -w bez timeout nie kończy się; -C i -c czyszczą bufor — tylko na polecenie właściciela.\nPowiązane programy: journalctl, smartctl, nvme, sensors, lshw.\nPełna instrukcja (skill): /danaco-nexus/danaco-programs/katalog/skille/dmesg/SKILL.md."
     },
     {
       "polecenie": "dnscontrol",
@@ -685,8 +552,6 @@
       "skill": "docker",
       "kiedy_NIE_uzywac": "Nie do zmian: docker rm, stop, restart, kill, system/volume/image prune, compose up/down tylko jako zalecenie dla Właściciela. Nie zakładaj kontenerów prób w demonie produkcyjnym — kontenery rootless bez demona to podman. Historii awarii nie czytaj z docker events (bufor ok. 256 zdarzeń), lecz z inspect i sudo journalctl -u docker.",
       "krotki_opis": "Pokazuje stan, dzienniki, zużycie zasobów i zajętość dysku kontenerów demona Docker.",
-      "opis_wykaz": "Diagnozuje kontenery demona Docker na hoście: stan, kod wyjścia, OOM, restarty, zdrowie, dzienniki, zużycie zasobów, zajętość dysku i projekty compose. Tylko odczyt.",
-      "opis_pelny": "Klient demona Docker do diagnozy kontenerów na danaco-nexus i przez SSH na danaco-server: lista z projektami compose, inspect (kod wyjścia, OOMKilled, RestartCount, zdrowie), logi z oknem czasu, stats, system df, events i compose config. Wejście: nazwy kontenerów i pliki compose; wyjście: tekst lub JSON. Tylko odczyt: zmiany opisuje się jako zalecenia. Kontenery rootless bez demona obsługuje podman.",
       "opis_szczegolowy": "Do czego: docker 29.1.3 (docker.io, Compose 2.40.3) — diagnoza kontenerów demona na danaco-nexus i przez SSH na danaco-server: ps -a z projektem compose, inspect (State.Status, ExitCode, OOMKilled, RestartCount, Health), logs --since/--tail, stats --no-stream, system df, events --since --until, compose ls/ps/config.\nKiedy używać: dlaczego kontener się restartuje albo padł; logi i zużycie zasobów kontenera; zajętość dysku przez obrazy i wolumeny; projekty compose i poprawność pliku compose.\nKiedy nie używać: zmiany (rm, stop, restart, kill, prune, compose up/down) tylko jako zalecenie; kontenery prób i rootless — podman; historia awarii — inspect i sudo journalctl -u docker.\nWywołanie (przykład): docker ps -a --format 'table {{.Names}}\\t{{.Status}}'; docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}' NAZWA; docker logs --since 30m --tail 100 -t NAZWA\nTest działania: `docker --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: `docker version` → klient i demon 29.1.3, API 1.52; 40 kontenerów, 13 działających, 4 projekty compose; 13 przepisów skilla zaliczonych przez danaco-skill-test.\nPułapki:\n- docker events sięga tylko bufora demona (ok. 256 zdarzeń); kontrole zdrowia zapełniają go w minutę — historia z inspect (FinishedAt) i journalctl -u docker (sudo).\n- docker events i logs -f bez warunku końca zawieszają sesję — zawsze --until albo --tail.\n- Kod 137 nie zawsze oznacza OOM; sprawdź State.OOMKilled. Zatrzymany kontener zachowuje ostatni stan unhealthy.\n- docker compose ls bez -a ukrywa zatrzymane projekty.\n- Porty opublikowane omijają ufw; demon ma \"ip\": \"127.0.0.1\", więc bez adresu słuchają lokalnie.\n- docker inspect zawiera Config.Env z sekretami — wybieraj pola szablonem --format.\nPowiązane programy: podman, nft, ufw, journalctl, dust, trivy.\nPełna instrukcja (skill): docker — /danaco-nexus/danaco-programs/katalog/skille/docker/SKILL.md."
     },
     {
@@ -709,52 +574,7 @@
       "wersja": "1.23.7",
       "kiedy_NIE_uzywac": "Dostępne aktualizacje i repozytoria zna apt (apt list --upgradable, apt-cache policy), nie dpkg. Instalacja, usuwanie (-r, -P), --configure i zmiany wyboru pakietów to zmiana systemu poza diagnostyką; straż pakietów blokuje tylko nowe instalacje, usuwanie przechodzi.",
       "krotki_opis": "Czyta bazę pakietów: stan i wersje, właściciela pliku, pliki pakietu, sumy plików i spójność.",
-      "opis_wykaz": "Odczytuje bazę pakietów Debiana i Ubuntu: stan i wersje pakietów, właściciela pliku, listę plików pakietu, weryfikację sum plików oraz pakiety uszkodzone. Do diagnozy, bez instalowania.",
-      "opis_pelny": "Odczyt bazy pakietów systemu: lista ze stanem (ii, rc, ic, iU), wersje i rekordy pakietów, właściciel pliku (-S), pliki pakietu (-L), weryfikacja sum MD5 plików wszystkich pakietów (-V) z klasyfikacją skryptem paczki oraz audyt spójności (--audit). Odczyt działa bez roota, wiarygodne -V daje sudo. Aktualizacje i repozytoria obsługuje apt, a instalacji i usuwania diagnostyka nie wykonuje.",
       "opis_szczegolowy": "Do czego: dpkg 1.23.7: odczyt bazy pakietów - stan i wersja (-l, -s, dpkg-query -W -f), właściciel pliku (-S), pliki pakietu (-L), weryfikacja sum MD5 plików zamiast debsums (-V), pakiety uszkodzone (--audit). Tylko odczyt; nowe instalacje blokuje straż pakietów.\nKiedy używać: jaka wersja pakietu jest zainstalowana; do którego pakietu należy plik albo program; czy pliki systemowe zostały zmienione (dpkg -V); pakiety uszkodzone, niedokończone albo z resztkami konfiguracji (rc, ic, iU).\nKiedy nie używać: Dostępne aktualizacje i repozytoria zna apt (apt list --upgradable, apt-cache policy), nie dpkg. Instalacja, usuwanie (-r, -P), --configure i zmiany wyboru pakietów to zmiana systemu poza diagnostyką; straż pakietów blokuje tylko nowe instalacje, usuwanie przechodzi.\nWywołanie (przykład): sudo dpkg -V > weryfikacja.txt; python3 /danaco-nexus/danaco-programs/katalog/skille/dpkg/scripts/ocen-weryfikacje.py --pakiety weryfikacja.txt\nTest działania: `dpkg -S /usr/sbin/smartctl | grep -q '^smartmontools:'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: `dpkg -S /usr/sbin/smartctl` → smartmontools; `dpkg --audit` → pusto, kod 0; stany: 2795 ii i 3 rc na danaco-nexus, 1362 ii i 1 ic na danaco-server; `dpkg -V` bez roota ok. 23 s i 24 wiersze (13 z braku uprawnień), `sudo dpkg -V` 11 wierszy; `dpkg -i` bez roota → `requested operation requires superuser privilege`, kod 2.\nPułapki:\n- Połączony /usr: `dpkg -S /bin/ls` nie znajduje pakietu - szukaj po `/usr/bin/ls` albo po `realpath`.\n- `dpkg -V` bez roota zgłasza `missing ... (Brak dostępu)` i `?????????` dla plików nieczytelnych - to nie są zmiany; wiarygodny wynik daje sudo.\n- Kod wyjścia `dpkg -V` jest 0 także przy różnicach - oceniaj wyjście.\n- Zmieniony plik z `c` to zwykle zamierzona konfiguracja; plik bez `c` z `5` (np. openssl.cnf Veeam) wymaga wyjaśnienia.\n- Lokalizacja pl_PL tłumaczy nagłówek `dpkg -l` i komunikaty - w skryptach LC_ALL=C albo dpkg-query -W -f.\n- Straż pakietów nie chroni przed `dpkg -r`/`-P` - w diagnostyce ich nie używaj.\nPowiązane programy: apt, dpkg-query, needrestart.\nAliasy: brak (dpkg-query opisane w skillu dpkg).\nPełna instrukcja (skill): skill „dpkg” — /danaco-nexus/danaco-programs/katalog/skille/dpkg/SKILL.md."
-    },
-    {
-      "polecenie": "du",
-      "id": "danaco-id-0268",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/du",
-      "dzial": "devops",
-      "do_czego": "du (uutils coreutils 0.10): zajętość dysku przez katalogi i pliki - -sh suma, -d 1 podkatalogi pierwszego poziomu, z sort -h ranking największych, -x bez wychodzenia poza system plików. Wolne miejsce na dysku: df.",
-      "kiedy_uzywac": [
-        "ile zajmuje katalog projektu",
-        "które podkatalogi zajmują najwięcej miejsca (disk usage)",
-        "największe katalogi przed porządkami"
-      ],
-      "wywolanie": "du -h -d 1 /danaco-nexus/danaco-projects/klient | sort -h | tail -10",
-      "proba": "du -s /etc/hostname >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-pliki-katalogi",
-      "krotki_opis": "Liczy zajętość dysku przez katalogi i pliki, z sumą, poziomem zagłębienia i rankingiem.",
-      "opis_szczegolowy": "Do czego: du (uutils coreutils 0.10): zajętość dysku przez katalogi i pliki - -sh suma, -d 1 podkatalogi pierwszego poziomu, z sort -h ranking największych, -x bez wychodzenia poza system plików. Wolne miejsce na dysku: df.\nKiedy używać: ile zajmuje katalog projektu; które podkatalogi zajmują najwięcej miejsca (disk usage); największe katalogi przed porządkami.\nKiedy nie używać: Wolne miejsce na całym dysku pokaże `df`; same duże pliki szybciej znajdzie `find -size +100M` albo `fd -S +100m`.\nWywołanie (przykład): du -h -d 1 /danaco-nexus/danaco-projects/klient | sort -h | tail -10\nTest działania: `du -s /etc/hostname >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `du -sh dane` → 24K (admin i agent).\nPułapki:\n- Na dużych drzewach (/danaco) liczy minutami — zawężaj `-d 1` i `-x`, a w sesji agenta dodaj `timeout`.\n- Katalogów innych kont nie odczyta i zgłasza „Permission denied” — suma jest wtedy zaniżona; odfiltruj błędy `2>/dev/null` świadomie.\nPowiązane programy: df, find, fd, czkawka_cli.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
-    },
-    {
-      "polecenie": "dust",
-      "id": "danaco-id-1217",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/dust",
-      "dzial": "devops",
-      "do_czego": "dust 1.2.6: drzewo największych katalogów i plików z udziałem procentowym, wielowątkowo i bez interakcji; -n, -d, -r, -F tylko pliki, -X wykluczenie, -x jeden system plików, -j JSON. Wolne miejsce: df.",
-      "kiedy_uzywac": [
-        "co zajmuje miejsce na dysku albo w katalogu projektu",
-        "ranking największych plików lub katalogów do raportu",
-        "dlaczego partycja się zapełnia i gdzie posprzątać",
-        "co przybyło w ostatnich dniach (-M -2)"
-      ],
-      "wywolanie": "nice -n 19 ionice -c3 dust -T 8 -c -b -P -x -r -d 1 /danaco-nexus/danaco-cache",
-      "proba": "dust --version | grep -q 'Dust 1.2.6' && dust -c -b -P -d 0 /etc/hostname >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "dust",
-      "wersja": "1.2.6",
-      "kiedy_NIE_uzywac": "Wolne miejsce całego systemu plików pokaże df, jedną sumę w skrypcie du -s, duplikaty czkawka_cli, miejsce Dockera docker system df. dust niczego nie kasuje; na danaco-server go nie ma (tam du).",
-      "krotki_opis": "Pokazuje drzewo największych katalogów i plików z rozmiarem i udziałem procentowym.",
-      "opis_wykaz": "Drzewo największych katalogów i plików z udziałem procentowym, liczone wielowątkowo: ranking do raportu, szukanie przyczyny zapełnienia partycji, JSON do skryptów. Wolne miejsce pokaże df.",
-      "opis_pelny": "Wielowątkowy odpowiednik du, który od razu pokazuje drzewo największych pozycji z rozmiarem i procentem: -n liczba pozycji, -d głębokość, -r od największych, -F tylko pliki, -D tylko katalogi, -X wykluczenie (ścieżka bezwzględna), -x jeden system plików, -s rozmiar pozorny, -o b bajty, -j JSON. Bez roota pomija katalogi zamknięte. Wolne miejsce: df; duplikaty: czkawka_cli; Docker: docker system df.",
-      "opis_szczegolowy": "Do czego: dust 1.2.6 (binarka statyczna z GitHub bootandy/dust) przechodzi drzewo równolegle i wypisuje największe pozycje jako drzewo z rozmiarem i udziałem w korzeniu skanu; domyślnie bloki na dysku (zgodne z du -s -B1), -s rozmiar pozorny, -o b bajty, -F/-D tylko pliki/katalogi, -e/-v filtry regex, -M/-A/-y filtry czasu, -f liczba plików, -t zestawienie rozszerzeń, -j JSON na stdout.\nKiedy używać: co zajmuje miejsce na dysku albo w katalogu projektu; ranking największych plików lub katalogów do raportu; dlaczego partycja się zapełnia i gdzie posprzątać; co przybyło w ostatnich dniach (-M -2).\nKiedy nie używać: wolne miejsce systemu plików — df; jedna suma w skrypcie — du -s; duplikaty — czkawka_cli; Docker — docker system df. dust niczego nie kasuje.\nWywołanie (przykład): nice -n 19 ionice -c3 dust -T 8 -c -b -P -x -r -d 1 /danaco-nexus/danaco-cache\nTest działania: `dust --version | grep -q 'Dust 1.2.6' && dust -c -b -P -d 0 /etc/hostname >/dev/null` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: drzewo, -F, -D, -X, -e, -z, -f, -M, -t, -j -o b na danych testowych; zgodność bloków z du -s -B1 (4026368 B); skan /danaco-nexus z -T 8 -x -d 1 w 39 s (980 GiB widoczne bez roota); 12 przepisów skilla przechodzi.\nPułapki:\n- -X ze ścieżką względną liczy ją względem skanowanego katalogu (dust d -X d/c nic nie wyklucza) — podawaj ścieżki bezwzględne.\n- Domyślnie wszystkie rdzenie: skan dużego drzewa daje kilkanaście minut czasu systemowego — -T 4..8, nice, ionice, timeout, -x, -d 1.\n- W sesji agenta zawsze -c (bez kolorów) i -P (bez postępu); do skryptów -j -o b, nie tekstowe drzewo.\n- Bez roota katalogi zamknięte są pomijane („Did not have permissions”), więc suma bywa dużo mniejsza niż df — --print-errors, sudo dust.\n- -n N to N największych pozycji z całego drzewa plus wiersz korzenia.\nPowiązane programy: du, df, find, ncdu, czkawka_cli, docker.\nNa danaco-server: brak dust; odpowiednik du (uutils 0.10) przez ssh danaco-server.\nPełna instrukcja: skill „dust” — /danaco-nexus/danaco-programs/katalog/skille/dust/SKILL.md."
     },
     {
       "polecenie": "find",
@@ -778,29 +598,6 @@
       "opis_szczegolowy": "Do czego: GNU find (findutils 4.10): przeszukuje drzewo katalogów według kryteriów - nazwa, typ, rozmiar, czas zmiany (-newermt, -mtime), prawa, właściciel - i wykonuje akcje (-exec, -print0). Szukanie po samej nazwie szybciej zrobi fd.\nKiedy używać: pliki zmienione w ostatniej dobie; pliki większe niż 100 MB; pliki z błędnymi prawami albo właścicielem; lista plików dla xargs (-print0).\nKiedy nie używać: Do szukania plików po nazwie użyj fd. Nie kasuj przez -delete (usuwa trwale, z pominięciem kosza /danaco-nexus/danaco-trash) - użyj -exec rm {} +.\nWywołanie (przykład): find . -type f -size +100M -mtime -7 -printf '%s\\t%p\\n'\nTest działania: `find /etc -maxdepth 1 -name hostname | grep -q hostname` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `find dane -type f -name '*.txt'` → 3 pliki (admin i agent).\nPułapki:\n- `-delete` kasuje trwale z pominięciem kosza /danaco-nexus/danaco-trash — używaj `-exec rm {} +`.\n- Kolejność wyrażeń ma znaczenie: `-delete` albo `-exec` przed testami działa na wszystko; testy zawsze przed akcją.\n- Nazwy ze spacjami w potoku do xargs: `-print0 | xargs -0`.\nPowiązane programy: fd, xargs, rg, du.\nPełna instrukcja: skill „find” — /danaco-nexus/danaco-programs/katalog/skille/find/SKILL.md."
     },
     {
-      "polecenie": "free",
-      "id": "danaco-id-0270",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/free",
-      "dzial": "devops",
-      "do_czego": "free (procps-ng 4.0.4): pamięć RAM i swap - razem, zajęta, bufory i cache, a przede wszystkim dostępna (available); -h czytelne jednostki, -s N odświeżanie co N sekund. Nagłówki po polsku (LANG=pl_PL).",
-      "kiedy_uzywac": [
-        "ile pamięci jest dostępne przed dużym zadaniem",
-        "czy serwer używa swapu",
-        "zużycie pamięci w skrypcie (free -b, kolumna available)"
-      ],
-      "wywolanie": "free -h",
-      "proba": "free -h >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "free",
-      "krotki_opis": "Pokazuje pamięć RAM i swap: zajętą, w buforach i podręcznej oraz faktycznie dostępną.",
-      "opis_szczegolowy": "Do czego: free (procps-ng 4.0.4): pamięć RAM i swap - razem, zajęta, bufory i cache, a przede wszystkim dostępna (available); -h czytelne jednostki, -s N odświeżanie co N sekund. Nagłówki po polsku (LANG=pl_PL).\nKiedy używać: ile pamięci jest dostępne przed dużym zadaniem; czy serwer używa swapu; zużycie pamięci w skrypcie (free -b, kolumna available).\nKiedy nie używać: Które procesy zużywają pamięć, pokaże `ps` (`ps aux --sort=-rss | head`) albo `top -b -n 1`.\nWywołanie (przykład): free -h\nTest działania: `free -h >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `free -h` → 125 GiB razem, ok. 105 GiB dostępne; jako admin nagłówki po polsku, jako agent (env -i) po angielsku.\nPułapki:\n- Nagłówki zależą od LANG: w sesji po polsku („razem”, „dostępne”), przez env -i po angielsku — w skryptach `LC_ALL=C free -b`.\n- Mała wartość „wolne/free” to nie brak pamięci — liczy się kolumna „dostępne/available” (bufory i cache są odzyskiwane).\nPowiązane programy: ps, top, df.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): vmstat — pamięć, wymiana, procesy w kolejce, wejście/wyjście i CPU co N sekund (vmstat 1 5); slabtop — pamięć slab jądra; wymaga sudo (sudo slabtop -o -s c).\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md.",
-      "aliasy": [
-        "slabtop",
-        "vmstat"
-      ]
-    },
-    {
       "polecenie": "glitchtip-manage",
       "id": "danaco-id-0271",
       "sciezka": "/danaco-nexus/danaco-programs/bin/glitchtip-manage",
@@ -820,31 +617,6 @@
       "wersja": "6.2.6 (backend Django 6.0.8, frontend An",
       "krotki_opis": "Wykonuje polecenia manage.py backendu GlitchTip: migracje, statyki, powłokę i worker instancji.",
       "opis_szczegolowy": "Do czego: GlitchTip 6.2.6 (zgodny z SDK Sentry): manage.py backendu Django dla instancji w katalogu projektu - migrate, createcachetable, collectstatic, shell, runworker; GLITCHTIP_DIR musi wskazywać kopię backendu, baza PostgreSQL. Zbieranie błędów i monitoring dostępności aplikacji klienta.\nKiedy używać: zbieranie błędów aplikacji klienta (SDK Sentry, error tracking); monitoring dostępności strony klienta; migracje bazy nowej instancji GlitchTip; projekt i klucz DSN przez glitchtip-manage shell.\nKiedy nie używać: Same metryki i pulpity — `grafana`; śledzenie rozproszonych żądań OpenTelemetry — `jaeger`.\nWywołanie (przykład): GLITCHTIP_DIR=$PWD/glitchtip/backend DATABASE_URL=postgres://glitchtip@127.0.0.1:5432/glitchtip SECRET_KEY=zmien-to VALKEY_URL= glitchtip-manage migrate\nTest działania: `GLITCHTIP_DIR=/danaco-nexus/danaco-programs/aplikacje/glitchtip/program/backend glitchtip-manage --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `GLITCHTIP_DIR=…/backend DATABASE_URL=postgres://x@127.0.0.1:1/x SECRET_KEY=x glitchtip-manage check` → „System check identified 2 issues”, bez błędu krytycznego (admin i agent).\nPułapki:\n- Bez GLITCHTIP_DIR uruchamia `./manage.py` z bieżącego katalogu i kończy się błędem — ustaw GLITCHTIP_DIR na kopię backendu projektu.\n- Wymaga DATABASE_URL (PostgreSQL) i SECRET_KEY; bez bazy działa tylko `check` i `--version`, a `migrate` pada przy połączeniu.\n- `--version` zwraca wersję Django (6.0.8), nie GlitchTip — wersję aplikacji sprawdzaj w katalogu kopii wzorcowej.\nPowiązane programy: psql, postgres, valkey-server, caddy, gunicorn.\nWersja: 6.2.6 (backend Django 6.0.8, frontend An.\nPełna instrukcja: skill „aplikacje-referencyjne” — /danaco-nexus/danaco-programs/katalog/skille/aplikacje-referencyjne/SKILL.md."
-    },
-    {
-      "polecenie": "goaccess",
-      "id": "danaco-id-1218",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/goaccess",
-      "dzial": "devops",
-      "wersja": "1.12",
-      "do_czego": "GoAccess 1.12: raporty HTML, JSON i CSV z dzienników dostępu WWW (Caddy JSON przez --log-format=CADDY, COMBINED): żądania, 404, kody, klienci, roboty, czas obsługi. Bez terminala zawsze -o i --no-progress; dzienniki Caddy czyta się przez sudo cat.",
-      "kiedy_uzywac": [
-        "raport ruchu witryny z dziennika Caddy",
-        "ile było błędów 4xx i 5xx w zadanym dniu",
-        "kto skanuje serwer i które adresy dają 404",
-        "ile ruchu to roboty, które adresy są wolne"
-      ],
-      "wywolanie": "sudo cat /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log | goaccess - --log-format=CADDY --no-progress --anonymize-ip -o raport.html",
-      "proba": "goaccess --version >/dev/null 2>&1",
-      "proba_zapisu": "printf '192.0.2.1 - - [01/Oct/2026:08:00:00 +0000] \"GET / HTTP/1.1\" 200 512 \"-\" \"curl/8.5.0\"\\n' > a.log && goaccess a.log --log-format=COMBINED --no-progress -o raport.html && test -s raport.html",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "goaccess",
-      "kiedy_NIE_uzywac": "Nie do dziennika systemowego ani kontenerów (journalctl, docker logs) i nie do pojedynczych wierszy (jq). Nie uruchamiaj przez sudo ani w trybie --real-time-html. Pliku .gz nie podawaj wprost (brak zlib) — gzip -dc | goaccess -. Czas obsługi z formatu CADDY jest zerowy; użyj skryptu raport-caddy.sh ze skilla. Na danaco-server programu nie ma.",
-      "krotki_opis": "Tworzy raporty HTML, JSON i CSV z dzienników dostępu serwerów WWW, także Caddy JSON.",
-      "opis_wykaz": "Liczy statystyki z dzienników dostępu WWW (Caddy JSON, COMBINED) i zapisuje raport HTML, JSON albo CSV: żądania, błędy 404 i 5xx, klienci, roboty, czasy obsługi.",
-      "opis_pelny": "Analizator dzienników dostępu serwerów WWW: z dzienników Caddy (format JSON) i COMBINED liczy żądania według dni, adresów, kodów odpowiedzi, klientów, przeglądarek i robotów, z wykluczeniem robotów i anonimizacją IP. Wejście: plik albo potok (sudo cat, gzip -dc, ssh); wyjście: HTML, JSON, CSV. Dzienniki zawierają dane osobowe. Pojedyncze wiersze lepiej czytać jq.",
-      "opis_szczegolowy": "Do czego: GoAccess 1.12 (zbudowany ze źródeł w /danaco-nexus/danaco-programs/devops/goaccess, bez GeoIP, TLS i zlib) — raporty HTML, JSON i CSV z dzienników dostępu: Caddy JSON (--log-format=CADDY) i COMBINED; żądania według dni, adresów, kodów, 404, klientów, przeglądarek, robotów, hostów i TLS.\nKiedy używać: raport ruchu witryny z dziennika Caddy; liczba błędów 4xx i 5xx w oknie dat; skanery i adresy 404; udział robotów (--ignore-crawlers, --crawlers-only); wolne adresy (skrypt raport-caddy.sh).\nKiedy nie używać: dziennik systemowy i kontenerów (journalctl, docker logs), pojedyncze wiersze (jq), tryb na żywo (--real-time-html otwiera port).\nWywołanie (przykład): sudo cat /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/produkcja/caddy/danaco-nexus.access.log | goaccess - --log-format=CADDY --no-progress --anonymize-ip -o raport.html\nTest działania: `goaccess --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: próbny dziennik Caddy JSON 30 wierszy → 30 poprawnych, raport HTML ok. 1,9 MB; prawdziwy dziennik 5138 wierszy w 0,11 s bez błędnych wierszy; 14 przepisów skilla zaliczonych.\nPułapki:\n- Bez -o program wypisuje raport HTML na wyjście, a w terminalu otwiera interfejs; w sesji agenta zawsze -o PLIK albo -o json i --no-progress (-o - nie wypisuje nic).\n- Format CADDY w 1.12 obcina ułamki sekund pola duration (czas obsługi 0) — skrypt raport-caddy.sh ze skilla przelicza na %D.\n- Brak filtra dat (--keep-last nie zmienia total_requests) — okno wycina filtr-dziennika.py ze skilla.\n- Pliku .gz nie czyta (brak zlib) — gzip -dc plik.gz | goaccess -.\n- Dzienniki Caddy na danaco-nexus mają prawa 0600 caddy — sudo cat i potok, goaccess bez sudo.\n- Konfiguracja instalacji wyłącza panel REFERRERS; daty w raporcie według LC_TIME.\n- Adresy IP to dane osobowe — raport dalej tylko z --anonymize-ip.\nPowiązane programy: jq, journalctl, ufw, caddy, gzip.\nDzienniki: danaco-nexus /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<produkt>/<środowisko>/caddy/<witryna>.access.log; danaco-server /danaco-server/danaco-services/logs/<projekt>/<środowisko>/caddy/<witryna>.access.log (na danaco-server programu nie ma — ssh … cat | goaccess -).\nPełna instrukcja (skill): goaccess — /danaco-nexus/danaco-programs/katalog/skille/goaccess/SKILL.md."
     },
     {
       "polecenie": "grafana",
@@ -1033,44 +805,6 @@
       "opis_szczegolowy": "Do czego: hostname 3.25: pokazuje nazwę maszyny (tu danaco-nexus), -f pełną nazwę domenową, -I wszystkie adresy IP (IPv4 i IPv6). Tylko odczyt - zmiana nazwy należy do Operatora.\nKiedy używać: na którym serwerze działa skrypt; adresy IP maszyny (-I); nazwa hosta do logu albo raportu.\nKiedy nie używać: Szczegóły interfejsów i tras sieciowych da `ip`; nazwy DNS z zewnątrz — `dig`.\nWywołanie (przykład): hostname -I\nTest działania: `hostname >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hostname; hostname -I` → danaco-nexus, 5.39.69.152 10.10.0.2 172.17.0.1 ….\nPułapki:\n- `hostname -I` wypisuje też adresy mostków Dockera (172.17–172.18.x) — publiczny adres to pierwszy z listy; do skryptów lepiej `ip -4 addr`.\n- Nie podawaj argumentu: `hostname NAZWA` próbuje zmienić nazwę systemu (bez roota błąd, a zmiana należy do Operatora).\nPowiązane programy: id, dig, ss.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
     {
-      "polecenie": "htop",
-      "id": "danaco-id-0281",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/htop",
-      "dzial": "devops",
-      "do_czego": "htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.",
-      "kiedy_uzywac": [
-        "interaktywna diagnoza obciążenia w terminalu (np. w tmux)",
-        "drzewo procesów użytkownika na żywo (-u, -t)"
-      ],
-      "wywolanie": "htop -u admin -t",
-      "proba": "htop --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Tryb interaktywny zawiesza sesje agenta; uzyj `ps` albo `top -b -n 1`.",
-      "skill": "htop",
-      "krotki_opis": "Pokazuje interaktywnie procesy, użycie CPU i pamięci z sortowaniem, filtrem i drzewem procesów.",
-      "opis_szczegolowy": "Do czego: htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.\nKiedy używać: interaktywna diagnoza obciążenia w terminalu (np. w tmux); drzewo procesów użytkownika na żywo (-u, -t).\nKiedy nie używać: Tryb interaktywny zawiesza sesje agenta; uzyj `ps` albo `top -b -n 1`.\nWywołanie (przykład): htop -u admin -t\nTest działania: `htop --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `htop --version` → htop 3.4.1; trybu interaktywnego nie uruchamiano (zgodnie z ograniczeniem).\nPułapki:\n- Bez terminala (sesja agenta, potok) zawiesza się albo kończy błędem — do odczytu procesów `ps aux --sort=-%cpu | head` albo `top -b -n 1`.\n- Zapisuje ustawienia w ~/.config/htop/htoprc; na koncie z zamkniętym domem zmiany widoku nie przetrwają, gdy katalog nie istnieje.\nPowiązane programy: top, ps, free.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Wyłącznie interaktywny podgląd dla człowieka w terminalu, bez trybu wsadowego; agent używa ps albo top -b.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
-    },
-    {
-      "polecenie": "httpx",
-      "id": "danaco-id-0282",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/httpx",
-      "dzial": "devops",
-      "do_czego": "httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.",
-      "kiedy_uzywac": [
-        "czytelny podgląd odpowiedzi API z kolorowaniem JSON",
-        "żądanie POST z JSON z wiersza poleceń (-j)",
-        "czy serwer odpowiada przez HTTP/2 (--http2)"
-      ],
-      "wywolanie": "httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects",
-      "proba": "httpx --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-wiedza",
-      "krotki_opis": "Wysyła żądania HTTP z terminala z czytelnym, kolorowym podglądem odpowiedzi, JSON i HTTP/2.",
-      "opis_szczegolowy": "Do czego: httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.\nKiedy używać: czytelny podgląd odpowiedzi API z kolorowaniem JSON; żądanie POST z JSON z wiersza poleceń (-j); czy serwer odpowiada przez HTTP/2 (--http2).\nKiedy nie używać: W skryptach i potokach używaj `curl` (pewne kody wyjścia); testy API z asercjami — `hurl`.\nWywołanie (przykład): httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects\nTest działania: `httpx --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `httpx http://127.0.0.1:21300/a/x.txt` → nagłówki 200 i treść „linia testowa” (admin i agent).\nPułapki:\n- Nie myl ze skanerem httpx z ProjectDiscovery — tu to klient biblioteki Pythona; flagi skanera (`-l`, `-sc`) nie działają.\n- Domyślnie nie podąża za przekierowaniem — dodaj `--follow-redirects`; parametry zapytania przez `-p klucz wartość`.\nPowiązane programy: curl, hurl, jq.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt wejściowy biblioteki httpx ze środowiska python-wiedza (zależność innych pakietów), dubluje curl i hurl; działa, ale nie jest celowym programem katalogu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-wiedza” — /danaco-nexus/danaco-programs/katalog/skille/python-wiedza/SKILL.md."
-    },
-    {
       "polecenie": "id",
       "id": "danaco-id-0283",
       "sciezka": "/danaco-nexus/danaco-programs/bin/id",
@@ -1147,55 +881,6 @@
       "opis_szczegolowy": "Do czego: install (uutils coreutils 0.10): kopiuje plik i od razu ustawia prawa (-m), właściciela (-o, -g) oraz zakłada brakujące katalogi (-D); -d tworzy same katalogi z prawami - wdrażanie skryptów i plików konfiguracyjnych.\nKiedy używać: wdrożenie skryptu z prawem wykonania do bin/; skopiuj plik konfiguracyjny z prawami 600; katalog z określonymi prawami (-d -m 750).\nKiedy nie używać: Zwykła kopia z zachowaniem atrybutów — `cp -a`; synchronizacja drzew — `rsync`.\nWywołanie (przykład): install -D -m 755 skrypty/kopia.sh bin/kopia.sh\nTest działania: `install --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `install -D -m 755 dane/a/x.txt cel/bin/x && stat -c %a cel/bin/x` → 755, katalogi utworzone (admin i agent).\nPułapki:\n- Domyślne prawa to 755 — dla plików konfiguracyjnych i z sekretami podawaj jawnie `-m 640` albo `-m 600`.\n- `-o` i `-g` wymagają roota; bez nich plik należy do wywołującego konta.\nPowiązane programy: cp, chmod, mkdir.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
     },
     {
-      "polecenie": "ip",
-      "id": "danaco-id-1209",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ip",
-      "dzial": "devops",
-      "do_czego": "ip z iproute2 6.19.0: odczyt stanu sieci bez roota — adresy (ip -br a), łącza (ip -br link), liczniki błędów i odrzuceń (ip -s link), wybór trasy (ip route get), sąsiedzi (ip neigh), JSON (ip -j). Zmiany wymagają roota i są ulotne.",
-      "kiedy_uzywac": [
-        "jaki adres i MTU ma interfejs serwera",
-        "którędy pójdzie ruch do hosta (ip route get)",
-        "czy karta sieciowa gubi pakiety albo ma błędy (ip -s link)",
-        "czy brama odpowiada na ARP/NDP (ip neigh)"
-      ],
-      "wywolanie": "ip -br a; ip route get 10.10.0.1; ip -s link show enp6s0",
-      "proba": "ip -br a show lo >/dev/null && ip route get 127.0.0.1 >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "ip",
-      "wersja": "iproute2-6.19.0",
-      "kiedy_NIE_uzywac": "Gniazda i połączenia: ss. Reguły zapory: ufw, nft. Pakiety: tcpdump. Osiągalność: ping. Zmiany (ip addr add, ip link set, ip route add) wymagają roota, działają natychmiast, znikają po restarcie i mogą odciąć sesję SSH — tylko jako ostrzeżenie dla właściciela; trwała konfiguracja jest w netplan i systemd-networkd.",
-      "krotki_opis": "Pokazuje adresy, łącza, liczniki błędów, trasy i sąsiadów sieci serwera, także w JSON.",
-      "opis_wykaz": "Odczyt stanu sieci serwera bez roota: adresy i MTU interfejsów, stan łączy, liczniki błędów i odrzuceń, wybór trasy do celu, sąsiedzi ARP i NDP oraz wynik JSON do skryptów.",
-      "opis_pelny": "Czyta konfigurację sieci jądra: adresy IPv4 i IPv6, stan i MTU łączy, typ interfejsu (WireGuard, most, veth), liczniki ruchu, błędów i odrzuceń, tablice tras, reguły i sąsiadów. Polecenie route get mówi, którym interfejsem i z jakiego adresu pójdzie pakiet. Wynik tekstowy, skrócony (-br) albo JSON (-j). Zmiany wymagają roota i są ulotne. Gniazda pokazuje ss, zaporę nft lub ufw, pakiety tcpdump.",
-      "opis_szczegolowy": "Do czego: ip z iproute2 6.19.0 (libbpf 1.6.3) czyta stan sieci: adresy (ip -br a), łącza i flagi (ip -br link, ip -d link), liczniki (ip -s link, ip -s -s link), trasy (ip route, ip -6 route, ip route get), reguły (ip rule), sąsiedzi (ip neigh), zdarzenia (ip monitor); -j daje JSON.\nKiedy używać: jaki adres i MTU ma interfejs; którędy pójdzie ruch do hosta; czy karta gubi pakiety; czy brama odpowiada na ARP/NDP.\nKiedy nie używać: gniazda — ss; zapora — ufw, nft; pakiety — tcpdump; osiągalność — ping. Zmiany tylko jako ostrzeżenie dla właściciela.\nWywołanie (przykład): ip -br a; ip route get 10.10.0.1; ip -s link show enp6s0\nTest działania: `ip -br a show lo >/dev/null && ip route get 127.0.0.1 >/dev/null` — wynik weryfikacji 2026-10-09: działa (kod 0). Sprawdzone w praktyce: odczyt bez roota na nexusie i danaco-server (ta sama wersja); `ip addr add` bez roota daje „RTNETLINK answers: Operation not permitted” (kod 2); zmiany w `unshare -rn` (dummy, adres, trasa, sąsiad PERMANENT) działają bez roota i nie dotykają sieci serwera; na nexusie danaco-vrack miał 397 TX errors na 2,7 mln pakietów, enp6s0 i enp7s0 zero błędów.\nPułapki:\n- Zmiany (addr add/del, link set, route add, flush) są natychmiastowe, ulotne i mogą odciąć serwer razem z SSH; trwała konfiguracja: /etc/netplan, /etc/systemd/network.\n- Liczniki errors i dropped narastają od startu systemu — oceniaj przyrost w czasie.\n- Mosty br-* Dockera bez kontenerów są DOWN z NO-CARRIER i mają adres — to normalne.\n- state UNKNOWN na lo i danaco-vrack jest normalny.\n- Do skryptów -j zamiast parsowania kolumn tekstu.\n- ip monitor nie kończy się sam — zawsze z timeout.\nPowiązane programy: ss, ping, tcpdump, iperf3, ufw, nft, networkctl.\nOdpowiednik na danaco-server: /usr/sbin/ip, iproute2-6.19.0 (odczyt bez sudo przez ssh danaco-server).\nPełna instrukcja: skill „ip” — /danaco-nexus/danaco-programs/katalog/skille/ip/SKILL.md."
-    },
-    {
-      "polecenie": "iperf3",
-      "id": "danaco-id-1219",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/iperf3",
-      "dzial": "devops",
-      "do_czego": "iperf 3.22 (zbudowany ze źródeł): pomiar przepustowości TCP i UDP między dwoma hostami — serwer -s -1, klient -c, -R, --bidir, -P, -t, -J (JSON), -B. Bez roota. Na danaco-server brak iperf3, a ufw nie przepuszcza 5201.",
-      "kiedy_uzywac": [
-        "zmierz przepustowość między nexusem a danaco-server",
-        "czy łącze ma retransmisje TCP albo utratę UDP pod obciążeniem",
-        "czy wolny transfer to wina sieci, czy serwera",
-        "porównaj sieć prywatną 10.10.0.0/24 z tunelem danaco-vrack"
-      ],
-      "wywolanie": "iperf3 -s -1 -D -p 5291 -B 127.0.0.1; sleep 0.5; iperf3 -c 127.0.0.1 -p 5291 -t 1 -b 500M -J",
-      "proba": "iperf3 --version | grep -q '^iperf 3.22'",
-      "proba_zapisu": "iperf3 -s -1 -p 5293 -B 127.0.0.1 >/dev/null 2>&1 & sleep 0.5; iperf3 -c 127.0.0.1 -p 5293 -t 1 -b 100M --logfile wynik.txt; wait; grep -q 'iperf Done' wynik.txt",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "iperf3",
-      "wersja": "3.22",
-      "kiedy_NIE_uzywac": "Osiągalność, strata i opóźnienie: ping, mtr. Bieżący ruch na karcie: ip -s link. Wydajność HTTP: k6. Test na 127.0.0.1 mierzy procesor, nie sieć. Pomiar do danaco-server wymaga decyzji właściciela (program na serwerze, reguła zapory na czas testu). Serwera bez -1 nie zostawiaj — to otwarty port.",
-      "krotki_opis": "Mierzy przepustowość TCP i UDP między dwoma hostami w trybie serwer i klient, z wynikiem JSON.",
-      "opis_wykaz": "Pomiar przepustowości sieci TCP i UDP między dwoma hostami: serwer jednorazowy i klient, kierunek odwrotny, strumienie równoległe, retransmisje, jitter i utrata, wynik w JSON.",
-      "opis_pelny": "Mierzy, ile danych na sekundę przechodzi między serwerem (-s -1) a klientem (-c) przez czas -t: przepustowość nadawcy i odbiorcy, retransmisje TCP, a dla UDP jitter i utratę. Obsługuje kierunek odwrotny, oba kierunki naraz, kilka strumieni i wynik JSON. Wymaga programu po obu stronach i otwartego portu u serwera, działa bez roota. Strata i opóźnienie to ping i mtr, ruch karty to ip -s link.",
-      "opis_szczegolowy": "Do czego: iperf 3.22 (cJSON 1.7.15), zbudowany ze źródeł w /danaco-nexus/danaco-programs/devops/iperf3, mierzy przepustowość TCP i UDP: serwer -s -1 (jednorazowy), klient -c, -R (serwer wysyła), --bidir, -P (strumienie), -t, -O (pominięcie rozbiegu), -u -b (UDP), -B/--bind-dev (adres, interfejs), -J i --json-stream.\nKiedy używać: przepustowość między nexusem a danaco-server; retransmisje lub utrata UDP pod obciążeniem; sieć czy serwer jako wąskie gardło; porównanie enp7s0 z tunelem danaco-vrack.\nKiedy nie używać: strata i opóźnienie — ping, mtr; ruch karty — ip -s link; HTTP — k6.\nWywołanie (przykład): iperf3 -s -1 -D -p 5291 -B 127.0.0.1; sleep 0.5; iperf3 -c 127.0.0.1 -p 5291 -t 1 -b 500M -J\nTest działania: `iperf3 --version | grep -q '^iperf 3.22'` — wynik weryfikacji 2026-10-09: działa (kod 0). Sprawdzone w praktyce: na 127.0.0.1 bez limitu 111–149 Gbit/s przy 100% CPU klienta (granica procesora); z -b 500M odbiorca 500,6 Mbit/s; w unshare -rn z tc netem rate 100mbit odbiorca 98–100 Mbit/s; UDP -b 50M bez utraty; brak serwera daje „Connection refused” i kod 1, a --connect-timeout 2000 do portu 5201 danaco-server „Connection timed out” po 2 s.\nPułapki:\n- Raportuj wiersz receiver (sum_received), nie sender.\n- Serwer bez -1 zostaje jako otwarty port; w unshare -rn demon -D nie znika — tam tylko -s -1.\n- Drugi klient dostaje „the server is busy running a test”.\n- UDP bez -b ma 1 Mbit/s, z -b 0 zalewa łącze.\n- Test na 127.0.0.1 mierzy procesor, nie sieć.\n- Na danaco-server brak iperf3 (apt: kandydat 3.20-2, nowa instalacja przez straż pakietów właściciela) i brak reguły ufw dla 5201; ufw na nexusie także deny incoming.\nPowiązane programy: ping, mtr, ip, tcpdump, ss.\nOdpowiednik na danaco-server: brak (wymaga pakietu iperf3 albo kopii binarki oraz reguły zapory na czas testu — decyzja właściciela).\nPełna instrukcja: skill „iperf3” — /danaco-nexus/danaco-programs/katalog/skille/iperf3/SKILL.md."
-    },
-    {
       "polecenie": "jaeger",
       "id": "danaco-id-0287",
       "sciezka": "/danaco-nexus/danaco-programs/bin/jaeger",
@@ -1213,30 +898,6 @@
       "wersja": "2.21.0",
       "krotki_opis": "Zbiera ślady OpenTelemetry (OTLP) i pokazuje je w interfejsie WWW do diagnozy opóźnień usług.",
       "opis_szczegolowy": "Do czego: Jaeger 2.21: zbiera ślady OpenTelemetry (OTLP gRPC/HTTP) i pokazuje je w interfejsie WWW; instancja per projekt z config.yaml na 127.0.0.1 — diagnostyka opóźnień usług.\nKiedy używać: slady OpenTelemetry z aplikacji; gdzie ginie czas w zadaniu HTTP.\nKiedy nie używać: Metryki i pulpity — `grafana`; zbieranie błędów aplikacji (wyjątki) — GlitchTip (`glitchtip-manage`).\nWywołanie (przykład): jaeger --config config.yaml\nTest działania: `jaeger version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `jaeger version` → v2.21.0 (admin i agent); serwera nie uruchamiano na domyślnych portach.\nPułapki:\n- Bez `--config` startuje all-in-one na stałych portach 4317, 4318 i 16686, które może zająć inny projekt — dla próby daj własny config.yaml z portami powyżej 20000.\n- Domyślny magazyn w pamięci traci ślady po zatrzymaniu; trwałość daje Badger w katalogu projektu.\n- API v3 wymaga `query.start_time_min` i `query.start_time_max` w formacie RFC3339, nie liczby nanosekund.\nPowiązane programy: grafana, glitchtip-manage, curl.\nWersja: 2.21.0.\nPełna instrukcja: skill „uslugi-zaplecza-na-zadanie” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-zaplecza-na-zadanie/SKILL.md."
-    },
-    {
-      "polecenie": "journalctl",
-      "id": "danaco-id-1201",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/journalctl",
-      "dzial": "devops",
-      "do_czego": "journalctl (systemd 259): odczyt dziennika systemd — błędy od rozruchu (-p err -b), dziennik usługi (-u), okno czasu (--since), jądro (-k), poprzednie rozruchy (--list-boots, -b -1), JSON (-o json), miejsce (--disk-usage). Bez sudo konto widzi tylko własne wpisy.",
-      "kiedy_uzywac": [
-        "co się psuło na serwerze od ostatniego restartu",
-        "dlaczego usługa nie wstaje albo pada",
-        "co działo się przed restartem albo awarią serwera",
-        "ile miejsca zajmują logi systemowe"
-      ],
-      "wywolanie": "sudo journalctl -q --no-pager -p err -b -o short-iso | tail -n 50",
-      "proba": "journalctl --version | grep -q '^systemd 259'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "journalctl",
-      "wersja": "systemd 259 (259.5-0ubuntu3.4)",
-      "kiedy_NIE_uzywac": "Logi aplikacji zapisywane do plików czytaj tail, lnav albo grep; stan usługi teraz pokazuje systemctl status; metryki z przeszłości daje sar. Bez sudo na danaco-nexus pusty wynik nie znaczy braku błędów — konto widzi tylko własne wpisy.",
-      "krotki_opis": "Czyta dziennik systemd z filtrami po usłudze, priorytecie, czasie, rozruchu i polach, także w JSON.",
-      "opis_wykaz": "Czyta dziennik systemd: błędy od rozruchu, logi usługi z okna czasu, komunikaty jądra i poprzednie rozruchy; pełny dziennik serwera wymaga sudo, bez niego widać tylko własne wpisy.",
-      "opis_pelny": "Odczyt dziennika systemd-journald na serwerach Linux: filtry po priorytecie (-p err), rozruchu (-b, -b -1, --list-boots), jednostce (-u), programie (-t), polach (_PID=, _SYSTEMD_UNIT=), oknie czasu (--since, --until) i treści (-g). Wynik w formacie ISO albo JSON do jq. Bez sudo konto admin na danaco-nexus widzi tylko własne wpisy; na danaco-server konto admin w grupie adm czyta całość. Bufor jądra bieżący daje też dmesg.",
-      "opis_szczegolowy": "Do czego: journalctl (systemd 259) czyta dziennik systemd: błędy od rozruchu (-p err -b), dziennik usługi (-u), okno czasu (--since, --until), komunikaty jądra (-k), poprzednie rozruchy (--list-boots, -b -1), filtry po polach (_PID=, _SYSTEMD_UNIT=, -t), wynik JSON (-o json) i miejsce dziennika (--disk-usage).\nKiedy używać: co się psuło od restartu; dlaczego usługa nie wstaje; co było przed awarią serwera; ile miejsca zajmują logi; błędy na danaco-server (ssh danaco-server, bez sudo).\nKiedy nie używać: logi aplikacji w plikach — tail, lnav, grep; stan bieżący usługi — systemctl status; metryki — sar.\nWywołanie (przykład): sudo journalctl -q --no-pager -p err -b -o json | bash /danaco-nexus/danaco-programs/katalog/skille/journalctl/scripts/podsumuj-bledy.sh 15\nTest działania: `journalctl --version | grep -q '^systemd 259'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez sudo `journalctl -p err -b` pokazał tylko wpisy konta admin i wskazówkę Hint; `sudo journalctl -p err -b` — 1388 wierszy, najczęstsze źródła danaco-diagnostic i danaco-nexus-chmura-cron.service; `--list-boots` i `--disk-usage` działają bez sudo (440.6M zamiast 1G z sudo).\nPułapki:\n- Bez sudo na danaco-nexus konto widzi tylko własne wpisy; -k i -u ssh wracają puste z kodem 0 — nie wnioskuj o braku błędów.\n- Wskazówka `Hint: You are currently not seeing messages...` idzie na stderr; w skryptach dodaj -q.\n- Domyślny format daty zależy od języka (paź 09); do raportów -o short-iso albo -o json.\n- -g bez dopasowania kończy się kodem 1, pusty wynik filtrów pól kodem 0.\n- --since przyjmuje słowa angielskie (yesterday, today), nie polskie.\n- -f bez timeout nie kończy się; --vacuum-* kasuje dziennik — tylko na polecenie właściciela.\nPowiązane programy: dmesg, needrestart, systemctl, jq, sar.\nPełna instrukcja (skill): /danaco-nexus/danaco-programs/katalog/skille/journalctl/SKILL.md."
     },
     {
       "polecenie": "khal",
@@ -1408,26 +1069,6 @@
       "opis_szczegolowy": "Do czego: ln (uutils coreutils 0.10): tworzy dowiązania symboliczne (-s) i twarde; -sfn podmienia istniejące dowiązanie do katalogu (np. przełączenie wydania „aktualne”), -r zapisuje ścieżkę względną.\nKiedy używać: dowiązanie symboliczne (symlink) do pliku albo katalogu; przełącz dowiązanie na nowe wydanie (ln -sfn); twarde dowiązanie zamiast kopii na tym samym dysku.\nKiedy nie używać: Niezależną kopię pliku zrób `cp`; przeniesienie — `mv`.\nWywołanie (przykład): ln -sfn wydania/2026-09-29 aktualne\nTest działania: `ln --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ln -sfn w1 akt; ln -sfn w2 akt; readlink akt` → w2, dowiązanie podmienione bez zagnieżdżenia w w1.\nPułapki:\n- Bez `-n` przy podmianie dowiązania do katalogu (`ln -sf nowy aktualne`) tworzy dowiązanie WEWNĄTRZ starego katalogu — zawsze `-sfn`.\n- Ścieżka celu dowiązania symbolicznego jest liczona od katalogu dowiązania, nie bieżącego — używaj `-r` albo ścieżek bezwzględnych.\nPowiązane programy: cp, readlink, realpath, ls.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
     },
     {
-      "polecenie": "lnav",
-      "id": "danaco-id-0296",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lnav",
-      "dzial": "devops",
-      "do_czego": "lnav 0.14.1: przegląda i analizuje dzienniki z automatycznym rozpoznaniem formatu (syslog, JSON, logi dostępu WWW) - scala wiele plików chronologicznie, filtruje i odpowiada na zapytania SQL; -n działa bez interfejsu (do skryptów), -r czyta katalogi rekursywnie.",
-      "kiedy_uzywac": [
-        "diagnoza awarii z kilku dzienników naraz (log viewer)",
-        "policz błędy w logu według poziomu (SQL)",
-        "logi z wybranego okresu (--since, --until)",
-        "przegląd logów dostępu Caddy w JSON"
-      ],
-      "wywolanie": "lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log",
-      "proba": "lnav -V >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "lnav",
-      "krotki_opis": "Przegląda i analizuje dzienniki z rozpoznaniem formatu, scala pliki i odpowiada na zapytania SQL.",
-      "opis_szczegolowy": "Do czego: lnav 0.14.1: przegląda i analizuje dzienniki z automatycznym rozpoznaniem formatu (syslog, JSON, logi dostępu WWW) - scala wiele plików chronologicznie, filtruje i odpowiada na zapytania SQL; -n działa bez interfejsu (do skryptów), -r czyta katalogi rekursywnie.\nKiedy używać: diagnoza awarii z kilku dzienników naraz (log viewer); policz błędy w logu według poziomu (SQL); logi z wybranego okresu (--since, --until); przegląd logów dostępu Caddy w JSON.\nKiedy nie używać: Proste filtrowanie jednego pliku zrobisz `rg` albo `tail -f`; analizę logów jako tabeli — `mlr`.\nWywołanie (przykład): lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log\nTest działania: `lnav -V >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log` → info 1, warning 1, error 1 (admin i agent).\nPułapki:\n- Bez `-n` otwiera interfejs pełnoekranowy i zawiesza sesję agenta — w skryptach zawsze `-n` z `-c ';SELECT …'`.\n- Bez plików otwiera /var/log/syslog, nieczytelny dla konta — zawsze podawaj pliki albo `-N`.\n- Dziennik JSON z polami ts/level/msg rozpoznaje jako caddy_log; dla własnego formatu przygotuj definicję formatu.\nPowiązane programy: rg, tail, mlr, logrotate.\nPełna instrukcja: skill „lnav” — /danaco-nexus/danaco-programs/katalog/skille/lnav/SKILL.md."
-    },
-    {
       "polecenie": "logrotate",
       "id": "danaco-id-0297",
       "sciezka": "/danaco-nexus/danaco-programs/bin/logrotate",
@@ -1464,77 +1105,6 @@
       "skill": "narzedzia-pliki-katalogi",
       "krotki_opis": "Wypisuje zawartość katalogu ze szczegółami, ukrytymi plikami i sortowaniem po dacie lub rozmiarze.",
       "opis_szczegolowy": "Do czego: ls (uutils coreutils 0.10): wypisuje zawartość katalogu - -la ze szczegółami i plikami ukrytymi, -h czytelne rozmiary, -t według czasu modyfikacji, -S według rozmiaru, -R rekursywnie, --time-style=long-iso daty ISO.\nKiedy używać: zawartość katalogu z prawami i rozmiarami; najnowsze pliki w katalogu (-t); największe pliki w katalogu (-S).\nKiedy nie używać: Drzewo z filtrowaniem i rozmiarami — `find` albo `fd`; szczegóły jednego pliku — `stat`.\nWywołanie (przykład): ls -lah --time-style=long-iso wyniki/\nTest działania: `ls -la / >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ls -lah --time-style=long-iso dane` → lista z datami ISO (admin: 4,0K, agent: 4.0K).\nPułapki:\n- Nie parsuj wyniku `ls` w skryptach (spacje, znaki nowej linii w nazwach) — używaj globów albo `find -print0`.\n- Format dat i separator dziesiętny zależą od LANG (4,0K po polsku, 4.0K po angielsku); do porównań `--time-style=long-iso` i `LC_ALL=C`.\nPowiązane programy: find, fd, stat, du.\nPełna instrukcja: skill „narzedzia-pliki-katalogi” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-pliki-katalogi/SKILL.md."
-    },
-    {
-      "polecenie": "lsblk",
-      "id": "danaco-id-0299",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lsblk",
-      "dzial": "devops",
-      "do_czego": "lsblk (util-linux 2.41): drzewo dysków, partycji, macierzy RAID (md) i punktów montowania z rozmiarem i systemem plików; -o wybór kolumn, -J wynik JSON. Tylko odczyt, działa bez roota.",
-      "kiedy_uzywac": [
-        "jakie dyski i partycje ma serwer",
-        "gdzie zamontowana jest partycja lub macierz RAID",
-        "rozmiary i systemy plików urządzeń w JSON (-J)"
-      ],
-      "wywolanie": "lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS",
-      "proba": "lsblk -J >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
-      "krotki_opis": "Wypisuje drzewo dysków, partycji, macierzy RAID i punktów montowania z rozmiarami i systemem plików.",
-      "opis_szczegolowy": "Do czego: lsblk (util-linux 2.41): drzewo dysków, partycji, macierzy RAID (md) i punktów montowania z rozmiarem i systemem plików; -o wybór kolumn, -J wynik JSON. Tylko odczyt, działa bez roota.\nKiedy używać: jakie dyski i partycje ma serwer; gdzie zamontowana jest partycja lub macierz RAID; rozmiary i systemy plików urządzeń w JSON (-J).\nKiedy nie używać: Wolne miejsce na systemach plików pokaże `df`; same zamontowane systemy plików — `mount`.\nWywołanie (przykład): lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS\nTest działania: `lsblk -J >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lsblk -J -o NAME,SIZE` → JSON z nvme1n1 894,3G i partycjami RAID (admin i agent).\nPułapki:\n- Rozmiary z `-J` są tekstem zależnym od LANG (894,3G); do obliczeń użyj `-b` (bajty) i `LC_ALL=C`.\n- Bez roota część kolumn (np. UUID, MODEL niektórych urządzeń) bywa pusta — nie wnioskuj z tego o braku danych.\nPowiązane programy: df, mount, du.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): lscpu — procesor: rdzenie, wątki, NUMA, pamięci podręczne, flagi (lscpu -J); findmnt — drzewo montowań z opcjami; findmnt -T ścieżka, --verify fstab.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md.",
-      "aliasy": [
-        "findmnt",
-        "lscpu"
-      ]
-    },
-    {
-      "polecenie": "lshw",
-      "id": "danaco-id-1213",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lshw",
-      "dzial": "devops",
-      "do_czego": "lshw 02.19: inwentarz sprzętu jako drzewo, -short, -businfo albo -json z filtrem -class (disk, memory, network…); pełne dane tylko przez sudo. Aliasy: lspci -nnk (sterowniki PCI), lsusb, dmidecode (RAM, płyta, BIOS; sudo).",
-      "kiedy_uzywac": [
-        "jaki sprzęt ma serwer (inwentarz do raportu)",
-        "ile i jakiej pamięci RAM, w których gniazdach",
-        "model i numer seryjny dysku lub karty do serwisu",
-        "jaki sterownik obsługuje urządzenie, wersja BIOS"
-      ],
-      "wywolanie": "sudo lshw -json -quiet -sanitize -class memory -class storage -class network > \"$TMPDIR/sprzet.json\"",
-      "proba": "lshw -json -quiet -class network 2>/dev/null | jq -e 'type == \"array\"' >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "lshw",
-      "wersja": "02.19.git.2021.06.19.996aaad9c7-2.1ubuntu3",
-      "kiedy_NIE_uzywac": "Dyski, partycje i montowanie pokaże lsblk, zdrowie dysku smartctl, temperatury sensors, stan łącza i adresy ip, szczegóły CPU lscpu. Bez roota nie wyciągaj wniosków o pamięci i płycie. Nie do monitoringu w pętli.",
-      "krotki_opis": "Wypisuje inwentarz sprzętu serwera: płytę, procesor, pamięć, dyski, karty sieciowe i sterowniki.",
-      "opis_wykaz": "Inwentarz sprzętu serwera: płyta, procesor, moduły RAM, kontrolery i dyski, karty sieciowe ze sterownikami, jako drzewo, tabela lub JSON. W pakiecie lspci, lsusb i dmidecode; pełne dane z sudo.",
-      "opis_pelny": "Zbiera opis sprzętu z jądra, PCI, USB, NVMe i SMBIOS i wypisuje go jako drzewo, tabelę (-short, -businfo), JSON lub XML, z filtrem klasy (-class memory, disk, network, storage). Bez roota ostrzega i pomija moduły pamięci, płytę i rdzenie — do inwentarza sudo. -sanitize usuwa numery seryjne. Aliasy: lspci -nnk (sterowniki, łącze PCIe), lsusb -t, dmidecode -t memory (wymaga sudo). Dyski i partycje: lsblk.",
-      "opis_szczegolowy": "Do czego: lshw 02.19 (pakiet 02.19.git.2021.06.19.996aaad9c7-2.1ubuntu3) buduje drzewo sprzętu: system i płyta, procesor (z sudo rdzenie i wątki), pamięć z modułami bank:N (z sudo), mosty PCI, kontrolery NVMe i SATA, przestrzenie nazw i partycje, karty sieciowe (sterownik, MAC, łącze, prędkość), grafika BMC. Formaty: drzewo, -short, -businfo, -json, -xml, -html; opcje -class (powtarzalna), -quiet, -sanitize, -numeric, -notime, -disable TEST.\nKiedy używać: jaki sprzęt ma serwer (inwentarz do raportu); ile i jakiej pamięci RAM, w których gniazdach; model i numer seryjny dysku lub karty do serwisu; jaki sterownik obsługuje urządzenie, wersja BIOS.\nKiedy nie używać: dyski, partycje i montowanie — lsblk; zdrowie dysku — smartctl, nvme; temperatury — sensors; stan łącza i adresy — ip; szczegóły CPU — lscpu.\nWywołanie (przykład): sudo lshw -json -quiet -sanitize -class memory -class storage -class network > \"$TMPDIR/sprzet.json\"\nTest działania: `lshw -json -quiet -class network 2>/dev/null | jq -e 'type == \"array\"' >/dev/null` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez roota i z sudo na danaco-nexus (B650D4U, Ryzen 9 9950X, 4 × 32 GiB DDR5, 2 × Samsung PM9A3, 2 × Intel I210), inwentarz danaco-server przez ssh; lspci -nnk, lspci -vv (LnkSta z sudo), lsusb -t, dmidecode -t memory (sudo) i kod 1 bez roota; 13 przepisów skilla przechodzi.\nPułapki:\n- Bez roota ostrzeżenie „WARNING: you should run this program as super-user.” na stderr, pamięć 130 GiB z /proc zamiast 128 GiB i brak modułów, płyty, rdzeni oraz partycji — do inwentarza sudo lshw.\n- lshw -version wypisuje pusty wiersz; wersja: dpkg-query -W lshw.\n- JSON bez -class to obiekt drzewa, z -class tablica — w jq użyj .. | objects.\n- Wynik zawiera numery seryjne i MAC; do raportów zewnętrznych -sanitize.\n- Polskie locale daje „(0,2 ns)” — do parsowania LC_ALL=C albo -json.\n- dmidecode bez roota kończy się kodem 1; płyta i BIOS bez roota w /sys/class/dmi/id.\nPowiązane programy: lsblk, lscpu, smartctl, nvme, sensors, ip.\nAliasy: lspci (urządzenia PCI, -nnk sterowniki, -vv łącze PCIe z sudo), lsusb (USB, -t drzewo), dmidecode (SMBIOS: -t memory, -t bios, -s bios-version; wymaga sudo). danaco-server: te same wersje lshw, pciutils 3.14.0, usbutils 019, dmidecode 3.6 przez ssh danaco-server.\nPełna instrukcja: skill „lshw” — /danaco-nexus/danaco-programs/katalog/skille/lshw/SKILL.md.",
-      "aliasy": [
-        "dmidecode",
-        "lspci",
-        "lsusb"
-      ]
-    },
-    {
-      "polecenie": "lsof",
-      "id": "danaco-id-0300",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lsof",
-      "dzial": "devops",
-      "do_czego": "lsof 4.99.4: otwarte pliki, gniazda i porty procesów (-i :PORT, -p PID, +D katalog). Bez roota widzi tylko procesy konta admin - cudzej usługi na porcie nie pokaże; wtedy ss -ltn (sam port) albo Operator.",
-      "kiedy_uzywac": [
-        "który mój proces zajmuje port 8080 (port in use)",
-        "kto trzyma otwarty plik albo skasowany log",
-        "otwarte pliki i połączenia procesu (PID)"
-      ],
-      "wywolanie": "lsof -nP -iTCP:8080 -sTCP:LISTEN",
-      "proba": "lsof -nP -p $$ >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
-      "krotki_opis": "Pokazuje otwarte pliki, gniazda i porty procesów, także kto trzyma plik albo słucha na porcie.",
-      "opis_szczegolowy": "Do czego: lsof 4.99.4: otwarte pliki, gniazda i porty procesów (-i :PORT, -p PID, +D katalog). Bez roota widzi tylko procesy konta admin - cudzej usługi na porcie nie pokaże; wtedy ss -ltn (sam port) albo Operator.\nKiedy używać: który mój proces zajmuje port 8080 (port in use); kto trzyma otwarty plik albo skasowany log; otwarte pliki i połączenia procesu (PID).\nKiedy nie używać: Same porty nasłuchujące na serwerze szybciej pokaże `ss -ltn`; procesy i zużycie zasobów — `ps`.\nWywołanie (przykład): lsof -nP -iTCP:8080 -sTCP:LISTEN\nTest działania: `lsof -nP -p $$ >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lsof -nP -p $$` → otwarte pliki bieżącej powłoki z ostrzeżeniem nsfs (admin i agent).\nPułapki:\n- Bez roota widzi tylko procesy własnego konta — cudzej usługi na porcie nie pokaże; wtedy `ss -ltnp` albo Operator.\n- Zawsze `-nP` (bez rozwiązywania nazw i portów), inaczej czeka na DNS; ostrzeżenia „can't stat() nsfs” od Dockera są nieszkodliwe.\nPowiązane programy: ss, ps, kill.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
     {
       "polecenie": "mailpit",
@@ -1698,27 +1268,6 @@
       "opis_szczegolowy": "Do czego: Wysyła pocztę przez SMTP z wiersza poleceń (zgodny z sendmail).\nKiedy używać: wyślij e-mail ze skryptu; powiadomienie mailowe z zadania cyklicznego.\nKiedy nie używać: Do skrzynki z odczytem IMAP i wysyłką w jednym narzędziu wybierz himalaya; do testów wysyłki bez prawdziwego serwera — mailpit jako odbiorca.\nWywołanie (przykład): msmtp -C msmtprc -a konto adres < wiad.eml\nTest działania: `msmtp --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: printf wiadomość | msmtp -C msmtprc -a konto b@x.pl do lokalnego mailpit na porcie 20841 — kod 0, wiadomość „Test msmtp” widoczna w API mailpit.\nPułapki:\n- Bez `-C plik` szuka ~/.msmtprc albo ~/.config/msmtp/config; brak pliku kończy się kodem 78 „account default not found”.\n- Kod wyjścia 75 (EX_TEMPFAIL) oznacza błąd połączenia — w skrypcie ponów później, nie poprawiaj konfiguracji.\n- Hasło tylko przez `passwordeval` (plik 600, zmienna), nigdy wprost w pliku konfiguracji przekazywanym jako wynik.\n- W piaskownicy agenta pośrednik przepuszcza tylko HTTP(S) — SMTP do zewnętrznych serwerów nie przejdzie; HTTP_PROXY nie pomaga.\nPowiązane programy: notmuch, mbsync, mailpit, himalaya, keepassxc-cli.\nWersja: 1.8.32.\nPełna instrukcja: skill „poczta-tekstowa” — /danaco-nexus/danaco-programs/katalog/skille/poczta-tekstowa/SKILL.md."
     },
     {
-      "polecenie": "mtr",
-      "id": "danaco-id-0309",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mtr",
-      "dzial": "devops",
-      "do_czego": "mtr 0.95: łączy traceroute i ping - pokazuje każdy przeskok do hosta ze stratami i opóźnieniami; raport -r -c N do skryptów, --json, TCP albo UDP zamiast ICMP (-T -P 443). Działa bez roota (cap_net_raw).",
-      "kiedy_uzywac": [
-        "wolne albo zrywane połączenie do serwera (packet loss)",
-        "gdzie po drodze giną pakiety (traceroute)",
-        "raport trasy dla dostawcy łącza",
-        "czy port TCP jest osiągalny po drodze (-T -P)"
-      ],
-      "wywolanie": "mtr -r -w -c 20 -n example.com",
-      "proba": "mtr -r -c 1 -G 0.3 -n 127.0.0.1 >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-archiwa-siec",
-      "wersja": "0.95",
-      "krotki_opis": "Śledzi trasę do hosta i mierzy straty oraz opóźnienia na każdym przeskoku (ICMP, TCP, UDP).",
-      "opis_szczegolowy": "Do czego: mtr 0.95: łączy traceroute i ping - pokazuje każdy przeskok do hosta ze stratami i opóźnieniami; raport -r -c N do skryptów, --json, TCP albo UDP zamiast ICMP (-T -P 443). Działa bez roota (cap_net_raw).\nKiedy używać: wolne albo zrywane połączenie do serwera (packet loss); gdzie po drodze giną pakiety (traceroute); raport trasy dla dostawcy łącza; czy port TCP jest osiągalny po drodze (-T -P).\nKiedy nie używać: Do samego sprawdzenia, czy usługa odpowiada na porcie HTTP, wystarczy curl; do rozwiązywania nazw — dig.\nWywołanie (przykład): mtr -r -w -c 20 -n example.com\nTest działania: `mtr -r -c 1 -G 0.3 -n 127.0.0.1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: mtr -r -c 2 -n 127.0.0.1 — raport z jednym przeskokiem, 0% strat, kod 0 (także jako agent).\nPułapki:\n- Bez `-r -c N` uruchamia interfejs pełnoekranowy i zawiesza skrypt — w automatyzacji zawsze tryb raportu.\n- Bez `-n` każdy przeskok czeka na odwrotne DNS, co wydłuża raport; `-n` daje same adresy IP.\n- Brak odpowiedzi pośrednich routerów (100% strat w środku trasy, 0% na końcu) to zwykle ich filtr ICMP, nie awaria.\nPowiązane programy: ss, dig, curl, wget.\nWersja: 0.95.\nPełna instrukcja: skill „narzedzia-archiwa-siec” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-archiwa-siec/SKILL.md."
-    },
-    {
       "polecenie": "mv",
       "id": "danaco-id-0310",
       "sciezka": "/danaco-nexus/danaco-programs/bin/mv",
@@ -1755,30 +1304,6 @@
       "wersja": "2.15.0",
       "krotki_opis": "Uruchamia lekki broker komunikatów NATS z JetStream (pub/sub, strumienie, kolejki, magazyn KV).",
       "opis_szczegolowy": "Do czego: Lekka szyna komunikatów pub/sub z JetStream (strumienie, kolejki, KV); usługa uruchamiana na żądanie w katalogu projektu.\nKiedy używać: komunikaty miedzy uslugami projektu; kolejka zadan z JetStream.\nKiedy nie używać: Gdy aplikacja wymaga AMQP, potwierdzeń dostawy z kolejkami kworum albo panelu administracyjnego, wybierz rabbitmq-server; do pamięci podręcznej i prostych kolejek — valkey-server.\nWywołanie (przykład): nats-server -js -a 127.0.0.1 -sd dane-js\nTest działania: `nats-server --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: nats-server -js -a 127.0.0.1 -p 20811 -m 20812 -sd ./js w tle — /jsz zwrócił stan JetStream, katalog js utworzony, proces zatrzymany.\nPułapki:\n- Bez `-a 127.0.0.1` nasłuchuje na wszystkich interfejsach — na współdzielonym serwerze zawsze wiąż z localhost.\n- Domyślne porty 4222 i 8222 mogą być zajęte przez inny projekt — podaj `-p` i `-m` z wolnymi numerami (sprawdź `ss -ltn`).\n- Bez `-sd katalog` JetStream zapisuje dane w katalogu tymczasowym systemu — dane strumieni giną; trzymaj je w projekcie.\n- Na serwerze nie ma klienta `nats` CLI — test pub/sub przez bibliotekę języka albo surowy protokół tekstowy po TCP.\nPowiązane programy: rabbitmq-server, valkey-server, ss.\nWersja: 2.15.0.\nPełna instrukcja: skill „uslugi-zaplecza-na-zadanie” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-zaplecza-na-zadanie/SKILL.md."
-    },
-    {
-      "polecenie": "needrestart",
-      "id": "danaco-id-1206",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/needrestart",
-      "dzial": "devops",
-      "do_czego": "needrestart 3.11: po aktualizacji pakietów wskazuje usługi, sesje i kontenery na starych bibliotekach oraz potrzebę rozruchu (jądro KSTA, mikrokod UCSTA); -b -r l tylko wypisuje, -p daje wynik Nagios. Pełny wynik wymaga sudo.",
-      "kiedy_uzywac": [
-        "czy po aktualizacji trzeba restartować usługi",
-        "czy serwer wymaga ponownego rozruchu (nowe jądro, mikrokod)",
-        "które usługi działają na starych bibliotekach",
-        "stan po nocnych unattended-upgrades na obu serwerach"
-      ],
-      "wywolanie": "sudo needrestart -b -r l",
-      "proba": "needrestart -b | grep -q '^NEEDRESTART-VER: 3.11'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "needrestart",
-      "wersja": "3.11 (3.11-1ubuntu2)",
-      "kiedy_NIE_uzywac": "Dostępne aktualizacje pokazuje apt list --upgradable, historię zmian apt history-list. Nie uruchamiaj bez -b (pytania, w haku apt Ubuntu restartuje automatycznie) ani z -r a; restart usług wykonuje się systemctl na polecenie właściciela.",
-      "krotki_opis": "Wskazuje usługi i sesje do restartu po aktualizacji oraz potrzebę rozruchu dla jądra i mikrokodu.",
-      "opis_wykaz": "Po aktualizacji pakietów wskazuje usługi, sesje i kontenery działające na starych bibliotekach oraz potrzebę rozruchu dla nowego jądra i mikrokodu; tryb wsadowy niczego nie restartuje.",
-      "opis_pelny": "Porównuje to, co działa, z tym, co zainstalowane: procesy z podmienionymi bibliotekami (wiersze NEEDRESTART-SVC, -SESS, -CONT), jądro uruchomione z najnowszym w /boot (KSTA 0–3) i mikrokod (UCSTA 0–2). Tryb wsadowy -b z -r l tylko wypisuje; -p daje wiersz Nagios z kodem 0–3, -o metryki OpenMetrics. Wymaga sudo: bez roota -b pokazuje tylko wersję, a -k fałszywy stan jądra. Aktualizacje do pobrania pokazuje apt.",
-      "opis_szczegolowy": "Do czego: needrestart 3.11 sprawdza po aktualizacji pakietów, które usługi (NEEDRESTART-SVC), sesje (-SESS) i kontenery LXC (-CONT) działają na starych bibliotekach oraz czy potrzebny jest rozruch: stan jądra NEEDRESTART-KSTA (1 aktualne, 2 i 3 czeka nowe) i mikrokodu NEEDRESTART-UCSTA (2 przestarzały). Tryb wsadowy -b -r l tylko wypisuje; -p wynik Nagios (kod 0–3), -o OpenMetrics.\nKiedy używać: czy po aktualizacji trzeba restartować usługi; czy serwer wymaga rebootu; które usługi działają na starych bibliotekach; stan po unattended-upgrades na danaco-nexus i danaco-server (ssh danaco-server 'sudo -n needrestart -b -r l').\nKiedy nie używać: dostępne aktualizacje — apt list --upgradable; historia — apt history-list; restart usług — systemctl na polecenie właściciela.\nWywołanie (przykład): sudo needrestart -b -r l | bash /danaco-nexus/danaco-programs/katalog/skille/needrestart/scripts/podsumuj-wynik.sh\nTest działania: `needrestart -b | grep -q '^NEEDRESTART-VER: 3.11'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: `sudo needrestart -b` na danaco-nexus → KSTA 1, UCSTA 1, SVC unattended-upgrades.service; na danaco-server dodatkowo danaco-ekran.service, networkd-dispatcher.service i sesja admin; bez roota `needrestart -b` → tylko NEEDRESTART-VER (kod 0), `-b -k` → fałszywe KSTA 2 (Permission denied na /boot/vmlinuz-*), `-p` → UNKN, kod 3.\nPułapki:\n- Bez sudo -b kończy się kodem 0 z samą wersją — wygląda jak „nic do zrobienia”.\n- Bez sudo -k zgłasza KSTA 2 przy aktualnym jądrze; stan jądra tylko z sudo.\n- Bez -b program pyta, a w haku apt Ubuntu (apt-pinvoke -m u) restartuje usługi automatycznie; asystent zawsze -b -r l.\n- Usługi z override_rc (docker, dbus, systemd-logind, unattended-upgrades) nie są restartowane automatycznie i wracają na listę.\n- Kontenery Docker są pomijane; NEEDRESTART-CONT dotyczy LXC i LXD.\nPowiązane programy: apt, journalctl, systemctl, uname.\nPełna instrukcja (skill): /danaco-nexus/danaco-programs/katalog/skille/needrestart/SKILL.md."
     },
     {
       "polecenie": "netlify",
@@ -1823,30 +1348,6 @@
       ],
       "krotki_opis": "Indeksuje skrzynki Maildir i przeszukuje pocztę pełnotekstowo z tagami, wątkami i wynikiem JSON.",
       "opis_szczegolowy": "Do czego: Indeksuje skrzynki Maildir i wyszukuje pocztę pełnotekstowo (tagi, wątki, JSON).\nKiedy używać: przeszukaj archiwum poczty; znajdź wątki od klienta z danego okresu.\nKiedy nie używać: Do pobrania poczty z serwera IMAP najpierw mbsync, a do pojedynczych operacji na skrzynce bez indeksu — himalaya.\nWywołanie (przykład): notmuch search --format=json 'from:klient'\nTest działania: `notmuch --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: NOTMUCH_CONFIG=nm.cfg notmuch new na Maildirze z jedną wiadomością, potem search --format=json from:klient — zwrócił wątek „Faktura 12”.\nPułapki:\n- Bez konfiguracji kończy się „could not locate database” — w projekcie podawaj NOTMUCH_CONFIG=plik z [database] path=Maildir.\n- `search` i `count` liczą domyślnie wątki, nie wiadomości — dokładne liczby: `notmuch count --output=messages`.\n- Po `notmuch new` porównaj `notmuch count '*'` z liczbą plików w cur/ i new/ — różnica to pliki pominięte jako niepoprawne.\nPowiązane programy: mbsync, himalaya, readpst, jq, msmtp.\nAliasy i polecenia pakietu (katalog/aliasy.json): notmuch-emacs-mua.\nWersja: 0.40.\nPełna instrukcja: skill „poczta-tekstowa” — /danaco-nexus/danaco-programs/katalog/skille/poczta-tekstowa/SKILL.md."
-    },
-    {
-      "polecenie": "nvme",
-      "id": "danaco-id-1205",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/nvme",
-      "dzial": "devops",
-      "do_czego": "nvme (nvme-cli 2.16): dyski NVMe - lista z modelem i firmware (nvme list bez roota), log SMART smart-log (percent_used, media_errors, critical_warning, temperatura w kelwinach), error-log, id-ctrl, JSON (-o json). Logi przez sudo; format i sanitize kasują dane.",
-      "kiedy_uzywac": [
-        "lista dysków NVMe serwera z modelem i firmware",
-        "zużycie i błędy nośnika SSD NVMe (smart-log)",
-        "błędy kontrolera NVMe po komunikatach w dzienniku jądra",
-        "progi temperatury i sloty firmware dysku (id-ctrl, fw-log)"
-      ],
-      "wywolanie": "sudo nvme smart-log /dev/nvme0 -o json > nvme0.json && python3 /danaco-nexus/danaco-programs/katalog/skille/nvme/scripts/ocen-nvme.py --prog-temp 80 nvme0.json",
-      "proba": "nvme list -o json | grep -q DevicePath",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "nvme",
-      "wersja": "2.16",
-      "kiedy_NIE_uzywac": "Werdykt zdrowia dla NVMe i SATA jednym poleceniem daje smartctl. Polecenia zapisu (format, sanitize, fw-download, fw-commit, delete-ns, write-zeroes, reset) niszczą dane albo zmieniają firmware - poza diagnostyką, tylko na polecenie właściciela. Na danaco-server programu brak (pakiet nvme-cli).",
-      "krotki_opis": "Wypisuje dyski NVMe i czyta ich logi: SMART, błędy, firmware, identyfikację kontrolera.",
-      "opis_wykaz": "Wypisuje dyski NVMe z modelem i firmware oraz czyta logi kontrolera: SMART (zużycie, błędy nośnika, temperatura), dziennik błędów i identyfikację. Logi przez sudo, lista bez roota.",
-      "opis_pelny": "Narzędzie nvme-cli do dysków NVMe: lista dysków i podsystemów (bez roota), log SMART/Health z percent_used, avail_spare, media_errors i critical_warning, dziennik błędów, firmware, testy własne i identyfikacja kontrolera z progami temperatury. Wyjście tekst albo JSON (temperatury w kelwinach), oceniane skryptem paczki. Logi wymagają sudo. Polecenia format i sanitize kasują dane, a werdykt dla SATA daje smartctl.",
-      "opis_szczegolowy": "Do czego: nvme (nvme-cli 2.16): dyski NVMe - lista z modelem i firmware (nvme list bez roota), log SMART smart-log (percent_used, media_errors, critical_warning, temperatura w kelwinach), error-log, id-ctrl, JSON (-o json). Logi przez sudo; format i sanitize kasują dane.\nKiedy używać: lista dysków NVMe serwera z modelem i firmware; zużycie i błędy nośnika SSD NVMe (smart-log); błędy kontrolera NVMe po komunikatach w dzienniku jądra; progi temperatury i sloty firmware dysku (id-ctrl, fw-log).\nKiedy nie używać: Werdykt zdrowia dla NVMe i SATA jednym poleceniem daje smartctl. Polecenia zapisu (format, sanitize, fw-download, fw-commit, delete-ns, write-zeroes, reset) niszczą dane albo zmieniają firmware - poza diagnostyką, tylko na polecenie właściciela. Na danaco-server programu brak (pakiet nvme-cli).\nWywołanie (przykład): sudo nvme smart-log /dev/nvme0 -o json > nvme0.json && python3 /danaco-nexus/danaco-programs/katalog/skille/nvme/scripts/ocen-nvme.py --prog-temp 80 nvme0.json\nTest działania: `nvme list -o json | grep -q DevicePath` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: `nvme list` bez sudo → /dev/nvme0n1 i /dev/nvme1n1 (SAMSUNG MZQL2960HCJR-00A07, firmware GDC5A02Q); `sudo nvme smart-log /dev/nvme0 -o json` → critical_warning 0, temperature 313 (40 °C), percent_used 0, media_errors 0; bez sudo → `{\"error\":\"/dev/nvme0: Permission denied\"}` i kod 1.\nPułapki:\n- Bez roota smart-log, error-log, id-ctrl kończą się `Permission denied` i kodem 1; przy `-o json` błąd trafia na stdout jako obiekt `error`.\n- Temperatura w JSON smart-log i progi wctemp/cctemp z id-ctrl są w kelwinach (313 K = 40 °C).\n- error-log wypisuje też puste wpisy (`error_count 0`) - liczbę błędów daje num_err_log_entries ze smart-log.\n- Kolumna Usage w nvme list to zajęte bloki przestrzeni nazw, nie zajętość systemów plików.\n- nvme list pokazuje numery seryjne bez roota - nie publikuj ich poza zespołem.\n- format, sanitize, fw-download/fw-commit, delete-ns, write-zeroes, reset niszczą dane albo zmieniają firmware.\nPowiązane programy: smartctl, lsblk, sensors, journalctl.\nAliasy: brak.\nPełna instrukcja (skill): skill „nvme” — /danaco-nexus/danaco-programs/katalog/skille/nvme/SKILL.md."
     },
     {
       "polecenie": "opentelemetry-bootstrap",
@@ -1943,33 +1444,6 @@
       "opis_szczegolowy": "Do czego: PHP-FPM 8.5: pule PHP per projekt za Caddy (php_fastcgi) dla WordPressa, Laravela i sklepów; konfiguracja -y fpm.conf w projekcie.\nKiedy używać: aplikacja PHP za Caddy na serwerze; pula PHP z limitem procesow dla projektu.\nKiedy nie używać: Prostą aplikację PHP bez osobnej puli uruchomisz frankenphp (serwer HTTP z wbudowanym PHP); skrypt PHP z wiersza poleceń — php.\nWywołanie (przykład): php-fpm8.5 -y fpm.conf\nTest działania: `php-fpm8.5 -v >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: php-fpm8.5 -t -y fpm.conf (pid, error_log i gniazdo w katalogu testu) — „configuration file fpm.conf test is successful”.\nPułapki:\n- Bez `-y plik` czyta systemową konfigurację /etc/php i próbuje pisać PID i logi w /run — dla projektu zawsze własny fpm.conf.\n- Najpierw `php-fpm8.5 -t -y fpm.conf` — sprawdza składnię pliku bez uruchamiania puli.\n- Komunikat „user directive is ignored when FPM is not running as root” jest informacyjny, nie oznacza błędu.\n- Słuchaj na gnieździe unix w katalogu projektu (`listen=…/fpm.sock`), nie na porcie 9000 wspólnym dla wszystkich.\nPowiązane programy: caddy, php, composer, frankenphp.\nWersja: 8.5.4 (apt), + php8.5-pcov 1.0.12.\nPełna instrukcja: skill „uslugi-zaplecza-na-zadanie” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-zaplecza-na-zadanie/SKILL.md."
     },
     {
-      "polecenie": "ping",
-      "id": "danaco-id-1210",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ping",
-      "dzial": "devops",
-      "do_czego": "ping z iputils 20250605: osiągalność hosta przez ICMP echo, strata i opóźnienia (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s. Działa bez sudo (cap_net_raw). Alias tracepath: przeskoki i PMTU bez roota.",
-      "kiedy_uzywac": [
-        "czy serwer albo brama odpowiada",
-        "czy sieć prywatna 10.10.0.0/24 lub tunel danaco-vrack gubi pakiety",
-        "jakie MTU przejdzie przez tunel (ping -M do -s)",
-        "którędy idą pakiety i jakie jest PMTU (tracepath)"
-      ],
-      "wywolanie": "ping -n -c 20 -i 0.2 -W 1 -q 10.77.0.1",
-      "proba": "ping -c 1 -W 1 127.0.0.1 >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "ping",
-      "wersja": "iputils 20250605",
-      "kiedy_NIE_uzywac": "Czy port TCP usługi odpowiada: nc, curl (ICMP nie mówi nic o usłudze). Na którym przeskoku giną pakiety: mtr. Przepustowość: iperf3. Bez -c ping działa do przerwania i zawiesza skrypt; częściowa strata daje kod 0, więc stratę ocenia się z podsumowania.",
-      "krotki_opis": "Sprawdza osiągalność hosta i mierzy straty, opóźnienia oraz MTU ścieżki pakietami ICMP.",
-      "opis_wykaz": "Sprawdzenie, czy host odpowiada, oraz pomiar strat i opóźnień pakietami ICMP echo w IPv4 i IPv6, z testem MTU ścieżki; alias tracepath pokazuje przeskoki i PMTU bez roota.",
-      "opis_pelny": "Wysyła pakiety ICMP echo i podsumowuje próbę: liczbę wysłanych i odebranych, procent strat oraz rtt min, avg, max i mdev. Z -M do i rozmiarem -s sprawdza, jaki pakiet przejdzie bez fragmentacji. Działa bez sudo, w IPv4 i IPv6. Polecenie tracepath z tego pakietu pokazuje przeskoki i PMTU. Nie sprawdza portów usług (nc, curl), strat na przeskokach (mtr) ani przepustowości (iperf3).",
-      "opis_szczegolowy": "Do czego: ping z iputils 20250605 (cap_net_raw, bez sudo) wysyła ICMP echo i podaje stratę oraz rtt min/avg/max/mdev; -M do -s testuje MTU; -6 dla IPv6; -D znaczniki czasu. Alias tracepath (iputils 20250605, GPL-2.0-or-later) pokazuje przeskoki UDP i PMTU bez roota.\nKiedy używać: czy serwer albo brama odpowiada; czy sieć prywatna lub tunel gubi pakiety; jakie MTU przejdzie przez tunel; którędy idą pakiety (tracepath).\nKiedy nie używać: port usługi — nc, curl; strata na przeskokach — mtr; przepustowość — iperf3.\nWywołanie (przykład): ping -n -c 20 -i 0.2 -W 1 -q 10.77.0.1\nTest działania: `ping -c 1 -W 1 127.0.0.1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-09: działa (kod 0). Sprawdzone w praktyce: do danaco-server rtt około 2 ms i 0% strat przez 10.77.0.1 (danaco-vrack) i 10.10.0.1 (enp7s0); MTU: enp7s0 9000 (-s 8972 przechodzi), danaco-vrack 1420 (-s 1392 przechodzi, 1393 daje +1 errors), Internet 1500; tracepath do danaco-server pokazuje pmtu i „no reply”, bo ufw celu odrzuca UDP; netem w unshare -rn odtwarza opóźnienia i straty bez roota.\nPułapki:\n- Zawsze -c i -W; bez -c ping nie kończy się sam.\n- Kod wyjścia: 0 także przy częściowej stracie, 1 przy 100% strat lub +1 errors, 2 przy błędzie nazwy — stratę czytaj z podsumowania.\n- Bez roota najmniejszy odstęp -i 0.002; -f kończy się „cannot flood”.\n- -s to dane ICMP: pakiet IPv4 = -s + 28, IPv6 = -s + 48.\n- Komunikaty błędów są po polsku (LANG pl_PL), podsumowanie po angielsku.\n- Brak odpowiedzi nie znaczy, że host nie działa: zapora może filtrować ICMP.\nPowiązane programy: mtr, ip, tcpdump, iperf3, nc.\nAliasy: tracepath (ścieżka i PMTU bez roota).\nOdpowiednik na danaco-server: /usr/bin/ping i /usr/bin/tracepath, iputils 20250605, cap_net_raw.\nPełna instrukcja: skill „ping” — /danaco-nexus/danaco-programs/katalog/skille/ping/SKILL.md.",
-      "aliasy": [
-        "tracepath"
-      ]
-    },
-    {
       "polecenie": "podman",
       "id": "danaco-id-0318",
       "sciezka": "/danaco-nexus/danaco-programs/bin/podman",
@@ -1988,30 +1462,6 @@
       "skill": "kontenery",
       "krotki_opis": "Uruchamia i zarządza kontenerami oraz obrazami OCI bez demona roota (rootless).",
       "opis_szczegolowy": "Do czego: podman 5.7.0 — uruchamianie i zarządzanie kontenerami oraz obrazami OCI, rootless i zgodnie z docker (Apache-2.0).\nKiedy używać: uruchamianie kontenerów rootless; budowa i publikacja obrazów; dostawca kontenerów dla klastra kind.\nKiedy nie używać: Do budowy obrazów bez demona warstwa po warstwie użyj buildah; podman uruchamia i zarządza.\nWywołanie (przykład): podman run --rm alpine echo ok; podman build -t moja-app:1.0 .; podman ps\nTest działania: `podman --version` — weryfikacja 2026-10-02: działa (5.7.0); próba rootless `podman run --rm alpine echo ok` → ok.\nPułapki:\n- porty <1024 rootless wymagają dodatkowej konfiguracji — używaj portów wysokich albo proxy\n- magazyn obrazów rootless jest per konto — obrazy admina i agenta są osobne\n- dla powtarzalnych budów taguj wersją i digestem zamiast `latest`\nPowiązane programy: buildah, docker, kind, kubectl, cosign, syft.\nPełna instrukcja: skill — /danaco-nexus/danaco-programs/katalog/skille/kontenery/SKILL.md."
-    },
-    {
-      "polecenie": "ps",
-      "id": "danaco-id-0319",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ps",
-      "dzial": "devops",
-      "do_czego": "ps (procps-ng 4.0.4): migawka procesów do skryptu - ps aux, własne kolumny (-eo pid,user,%cpu,%mem,etime,cmd), sortowanie (--sort=-%mem), wybór po PID (-p) albo nazwie (-C). Widzi procesy wszystkich kont.",
-      "kiedy_uzywac": [
-        "czy proces albo usługa działa",
-        "które procesy zużywają najwięcej pamięci",
-        "od kiedy działa proces (etime)",
-        "pełna linia poleceń procesu"
-      ],
-      "wywolanie": "ps -eo pid,user,%cpu,%mem,etime,cmd --sort=-%mem | head -15",
-      "proba": "ps -p 1 -o comm= >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
-      "krotki_opis": "Wypisuje migawkę procesów z wybranymi kolumnami, sortowaniem i filtrem po PID lub nazwie.",
-      "opis_szczegolowy": "Do czego: ps (procps-ng 4.0.4): migawka procesów do skryptu - ps aux, własne kolumny (-eo pid,user,%cpu,%mem,etime,cmd), sortowanie (--sort=-%mem), wybór po PID (-p) albo nazwie (-C). Widzi procesy wszystkich kont.\nKiedy używać: czy proces albo usługa działa; które procesy zużywają najwięcej pamięci; od kiedy działa proces (etime); pełna linia poleceń procesu.\nKiedy nie używać: Obciążenie na żywo pokaże top -b albo htop; otwarte pliki i porty procesu — lsof albo ss -p.\nWywołanie (przykład): ps -eo pid,user,%cpu,%mem,etime,cmd --sort=-%mem | head -15\nTest działania: `ps -p 1 -o comm= >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: ps -eo pid,user,comm --sort=-%mem | head -3 — lista procesów posortowana według pamięci.\nPułapki:\n- `ps aux | grep nazwa` znajduje też sam grep — używaj `ps -C nazwa` albo `pgrep -a`.\n- Na terminalu (np. w tmux) kolumna cmd jest obcinana do szerokości ekranu — pełne wiersze poleceń daje `-ww`.\n- Widzi procesy wszystkich kont, ale wiersze poleceń innych kont mogą zawierać sekrety — nie przepisuj ich do wyniku.\nPowiązane programy: top, htop, kill, lsof, ss.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): pgrep — PID procesów po nazwie lub wzorcu (-a pełne polecenie, -u konto); pkill — sygnał do procesów po nazwie; ostrożnie, najpierw pgrep -a z tym samym wzorcem.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md.",
-      "aliasy": [
-        "pgrep",
-        "pkill"
-      ]
     },
     {
       "polecenie": "pv",
@@ -2375,60 +1825,6 @@
       "opis_szczegolowy": "Do czego: rsync 3.4.1: synchronizuje katalogi lokalnie i przez SSH, przesyłając tylko różnice - zachowuje prawa i czasy (-a), usuwa w celu to, czego nie ma w źródle (--delete), -n próba na sucho, --link-dest kopie przyrostowe. Chmury (S3, Drive, OneDrive): rclone.\nKiedy używać: zsynchronizuj katalog z serwerem przez SSH; przyrostowa kopia zapasowa katalogu (incremental backup); wdrożenie zbudowanej strony na serwer z SSH; podgląd zmian przed synchronizacją (-n, dry run).\nKiedy nie używać: W piaskownicy agenta Nexusa SSH na porcie 22 jest zablokowane (pośrednik przepuszcza tylko 80 i 443) - tam rsync działa tylko lokalnie.\nWywołanie (przykład): rsync -az --delete dist/ wdrozenie@serwer.example.pl:/srv/www/strona/\nTest działania: `rsync -an /etc/hostname \"$TMPDIR/\" >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: rsync -a --delete a/ r/, potem rsync -ani a/ r/ — 0 różnic przy drugim przebiegu; ssh do danaco-server z BatchMode działa (kod 0).\nPułapki:\n- Ukośnik na końcu źródła ma znaczenie: `dist/` kopiuje zawartość, `dist` — sam katalog do środka celu.\n- `--delete` usuwa w celu pliki spoza źródła z pominięciem kosza — najpierw `-n` (próba na sucho) z `-i`.\n- W piaskownicy agenta SSH na port 22 jest blokowane przez pośrednika — tam rsync działa tylko lokalnie.\n- Na celu musi być zainstalowany rsync; inaczej „rsync: command not found” po stronie zdalnej.\nPowiązane programy: rclone, ssh, tar, cp.\nPełna instrukcja: skill „rsync” — /danaco-nexus/danaco-programs/katalog/skille/rsync/SKILL.md."
     },
     {
-      "polecenie": "sar",
-      "id": "danaco-id-1202",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/sar",
-      "dzial": "devops",
-      "do_czego": "sar (sysstat 12.7.7): historia obciążenia serwera z /var/log/sysstat co 10 min (CPU, load, PSI, pamięć, dyski, sieć) w oknie -s/-e i pomiar na żywo; aliasy iostat -x, pidstat, mpstat, sadf -j. Parsuj z LC_ALL=C.",
-      "kiedy_uzywac": [
-        "co obciążało serwer w nocy albo wczoraj o 14",
-        "kiedy był szczyt CPU lub load average",
-        "czy dysk był wąskim gardłem (%util, await)",
-        "który proces zjada CPU albo dysk teraz (pidstat)"
-      ],
-      "wywolanie": "LC_ALL=C sar -q -u -1 -s 02:00:00 -e 04:00:00",
-      "proba": "LC_ALL=C sar -V | grep -q 'sysstat version 12.7.7'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "sar",
-      "wersja": "12.7.7",
-      "kiedy_NIE_uzywac": "Zdarzenia i komunikaty usług pokaże journalctl, zdrowie dysku smartctl, temperatury sensors, zajętość miejsca df lub dust. Historia sar dotyczy całego serwera, nie procesów; pomiar na proces tylko na żywo (pidstat).",
-      "krotki_opis": "Pokazuje historię i bieżące obciążenie CPU, pamięci, dysków i sieci serwera z danych sysstat.",
-      "opis_wykaz": "Historia obciążenia serwera z plików sysstat co 10 minut: CPU, load, pamięć, dyski, sieć w dowolnym oknie czasu; z aliasami iostat, pidstat, mpstat i sadf także pomiar na żywo i eksport JSON.",
-      "opis_pelny": "Odczyt historii obciążenia serwera Linux z plików /var/log/sysstat (próbki co 10 minut, 7 dni wstecz): CPU, kolejka i load average, presja PSI, pamięć, wymiana, dyski i sieć, w oknie -s/-e albo na żywo. Aliasy: iostat -x (opóźnienia dysków), pidstat (procesy), mpstat (rdzenie), sadf (JSON, CSV). Polskie locale daje przecinek dziesiętny, więc parsuj z LC_ALL=C. Zdarzenia usług: journalctl.",
-      "opis_szczegolowy": "Do czego: sar (sysstat 12.7.7) czyta dane zbierane co 10 minut przez sysstat-collect.timer do /var/log/sysstat/saDD (HISTORY=7, SADC_OPTIONS=-S DISK, czas UTC) i pokazuje CPU (-u, -P ALL), kolejkę i load average (-q, PSI: -q ALL), pamięć (-r), wymianę (-S, -W), dyski (-d -p, -b) i sieć (-n DEV, -n EDEV) w oknie -s/-e, z dnia -f plik albo -1 (wczoraj); z interwałem mierzy na żywo, sar -o zapisuje własny plik.\nKiedy używać: co obciążało serwer w nocy albo wczoraj o 14; kiedy był szczyt CPU lub load average; czy dysk był wąskim gardłem (%util, await); który proces zjada CPU albo dysk teraz (pidstat).\nKiedy nie używać: zdarzenia i komunikaty usług — journalctl; zdrowie dysku — smartctl, nvme; temperatury — sensors; zajętość miejsca — df, dust. Historia sar nie wie, który proces obciążał serwer.\nWywołanie (przykład): LC_ALL=C sar -q -u -1 -s 02:00:00 -e 04:00:00\nTest działania: `LC_ALL=C sar -V | grep -q 'sysstat version 12.7.7'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: sar -u, -r, -q ALL, -d -p, -n DEV z plików sa08 i sa09; sar -o z odczytem -f; sadf -j i -d; iostat -dx -o JSON; pidstat -u/-r/-d; mpstat -P ALL; 14 przepisów skilla przechodzi (konto admin).\nPułapki:\n- Polskie locale: wiersz „Średnia:” i przecinek dziesiętny (3,55), także w sadf -d — do parsowania LC_ALL=C albo sadf -j (JSON zawsze z kropką).\n- W plikach dziennych nie ma -F, -n TCP ani -m (komunikat „Requested activities not available”) — na żywo sar -F 1 1 albo własny sar -o.\n- Pierwszy raport iostat i mpstat bez -y to średnia od startu systemu.\n- pidstat -d bez roota widzi tylko procesy własnego konta; pełny obraz: sudo pidstat -d.\n- Czas próbki to koniec przedziału 10-minutowego, w UTC; saDD sprzed miesiąca sprawdź sadf -H.\n- %util NVMe nie oznacza nasycenia — oceniaj await i aqu-sz.\nPowiązane programy: journalctl, smartctl, nvme, sensors, dust, htop, top.\nAliasy: iostat (dyski na żywo, -x), pidstat (CPU, dysk, pamięć na proces), mpstat (rdzenie, -P ALL), sadf (eksport JSON, CSV, XML) — ten sam pakiet sysstat. danaco-server: ten sam sysstat 12.7.7 w /usr/bin przez ssh danaco-server.\nPełna instrukcja: skill „sar” — /danaco-nexus/danaco-programs/katalog/skille/sar/SKILL.md.",
-      "aliasy": [
-        "iostat",
-        "mpstat",
-        "pidstat",
-        "sadf"
-      ]
-    },
-    {
-      "polecenie": "sensors",
-      "id": "danaco-id-1214",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/sensors",
-      "dzial": "devops",
-      "do_czego": "sensors (lm-sensors 3.6.2): temperatury procesora AMD (k10temp: Tctl, Tccd) i dysków NVMe (Composite z progami high/crit) z hwmon, bez roota; -j JSON, -u surowe, -c własne etykiety. sensors-detect nie uruchamiać.",
-      "kiedy_uzywac": [
-        "jaka jest temperatura procesora albo dysków",
-        "czy serwer lub NVMe się przegrzewa",
-        "monitoring temperatur do skryptu lub raportu (-j)",
-        "dlaczego procesor zwalnia pod obciążeniem"
-      ],
-      "wywolanie": "sensors -A 'k10temp-*' 'nvme-*'",
-      "proba": "sensors -v | grep -q 'sensors version 3.6.2' && sensors -j 'k10temp-*' >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "sensors",
-      "wersja": "3.6.2",
-      "kiedy_NIE_uzywac": "Historia przekroczeń temperatury dysku: smartctl albo nvme smart-log (sudo). Wentylatorów, napięć płyty i temperatury otoczenia jądro tu nie widzi (są w BMC). Obciążenie CPU: sar, mpstat. Na danaco-server programu nie ma — odczyt z /sys/class/hwmon.",
-      "krotki_opis": "Odczytuje temperatury procesora i dysków NVMe z czujników jądra, z progami i wynikiem JSON.",
-      "opis_wykaz": "Temperatury procesora AMD (Tctl, Tccd) i dysków NVMe z progami high i crit, odczytywane z jądra bez roota; wynik czytelny, surowy albo JSON do monitoringu i raportów o przegrzewaniu.",
-      "opis_pelny": "Odczyt czujników hwmon jądra przez lm-sensors 3.6.2: procesor AMD przez k10temp (Tctl, Tccd1, Tccd2, bez progów w jądrze — granica 95 °C ze specyfikacji) i dyski NVMe (Composite z progami high i crit z dysku). Działa bez roota, wynik tekstowy, surowy -u lub JSON -j, własne etykiety przez -c. Wentylatory i napięcia płyty są w BMC i ich tu nie ma. Historia przekroczeń dysku: smartctl.",
-      "opis_szczegolowy": "Do czego: sensors (lm-sensors 3.6.2 zbudowany ze źródeł w /danaco-nexus/danaco-programs/devops/lm-sensors, konfiguracja etc/sensors3.conf tamże) czyta /sys/class/hwmon: na danaco-nexus układy k10temp-pci-00c3 (Tctl, Tccd1, Tccd2) oraz nvme-pci-0100 i nvme-pci-0200 (Composite z high 79,85 °C i crit 82,85 °C, Sensor 1/2 bez progów). Wynik tekstowy, -u surowy, -j JSON (zawsze kropka dziesiętna), wybór układu wzorcem (k10temp-*, nvme-*), -A bez adaptera, -f Fahrenheit, -c własny plik konfiguracji (także - ze stdin).\nKiedy używać: jaka jest temperatura procesora albo dysków; czy serwer lub NVMe się przegrzewa; monitoring temperatur do skryptu lub raportu (-j); dlaczego procesor zwalnia pod obciążeniem.\nKiedy nie używać: historia przekroczeń dysku — sudo smartctl -A, sudo nvme smart-log; wentylatory i napięcia płyty — BMC (IPMI), jądro ich nie widzi; obciążenie — sar, mpstat.\nWywołanie (przykład): sensors -A 'k10temp-*' 'nvme-*'\nTest działania: `sensors -v | grep -q 'sensors version 3.6.2' && sensors -j 'k10temp-*' >/dev/null` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: Tctl 51–71 °C, NVMe Composite 40–41 °C na danaco-nexus; -u, -j, -c - z etykietą, -f; kod 1 dla nieznanego układu; 12 przepisów skilla przechodzi bez roota.\nPułapki:\n- k10temp nie ma progów high/crit — ocena Tctl względem specyfikacji AMD (95 °C dla Ryzen 9 9950X/9900X).\n- high = +65261.8°C i low = -273.1°C przy czujnikach NVMe to wartości zastępcze (brak progu), nie granice.\n- sensors-detect, pwmconfig i fancontrol z sbin/ nie uruchamiać: sondują sprzęt lub sterują wentylatorami; sterowniki są załadowane.\n- -c zastępuje domyślny plik konfiguracji w całości; katalog programu jest tylko do odczytu.\n- man sensors nie znajduje podręcznika: man -l /danaco-nexus/danaco-programs/devops/lm-sensors/man/man1/sensors.1.\nPowiązane programy: smartctl, nvme, sar, mpstat, lshw.\nNa danaco-server: brak sensors; te same układy k10temp i nvme w /sys/class/hwmon (skrypt skilla temperatury.sh w trybie sysfs przez ssh).\nPełna instrukcja: skill „sensors” — /danaco-nexus/danaco-programs/katalog/skille/sensors/SKILL.md."
-    },
-    {
       "polecenie": "sha256sum",
       "id": "danaco-id-0338",
       "sciezka": "/danaco-nexus/danaco-programs/bin/sha256sum",
@@ -2465,50 +1861,6 @@
       "kiedy_NIE_uzywac": "Nie zastepuj nim czekania na wynik - uruchom prace w tle i wroc po wynik.",
       "krotki_opis": "Wstrzymuje skrypt na podany czas, także ułamki sekund i jednostki m, h, d.",
       "opis_szczegolowy": "Do czego: sleep (uutils coreutils 0.10): wstrzymuje skrypt na podany czas, także ułamki i jednostki s, m, h, d (sleep 0.5, sleep 2m) - odstępy między kolejnymi próbami w pętli oczekiwania.\nKiedy używać: odstęp między kolejnymi próbami w pętli (retry); krótkie odczekanie na start usługi przed sprawdzeniem portu.\nKiedy nie używać: Nie zastepuj nim czekania na wynik - uruchom prace w tle i wroc po wynik.\nWywołanie (przykład): for i in $(seq 10); do curl -sf http://127.0.0.1:8000/ && break; sleep 2; done\nTest działania: `sleep 0.1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: sleep 0.2s && echo — zakończył się po ułamku sekundy; sleep 1m w tle przerwany kill.\nPułapki:\n- Nie używaj długiego sleep do czekania na wynik pracy — uruchom ją w tle i sprawdzaj stan w pętli z krótkim odstępem.\n- Pętlę oczekiwania zawsze ogranicz liczbą prób (`for i in $(seq 10)`), inaczej przy awarii usługi czeka bez końca.\nPowiązane programy: tmux, curl.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
-    },
-    {
-      "polecenie": "smartctl",
-      "id": "danaco-id-1204",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/smartctl",
-      "dzial": "devops",
-      "do_czego": "smartctl (smartmontools 7.5): zdrowie dysków NVMe i SATA z SMART - werdykt PASSED/FAILED, Percentage Used, Available Spare, Media and Data Integrity Errors, Critical Warning, temperatura, wynik JSON (-j). Odczyt urządzeń tylko przez sudo; bez roota działa --scan.",
-      "kiedy_uzywac": [
-        "sprawdź zdrowie i zużycie dysków serwera",
-        "czy dysk umiera: błędy nośnika, zapas bloków, Critical Warning",
-        "temperatura dysków i czas powyżej progów",
-        "raport stanu dysków do przeglądu serwera (JSON -j)"
-      ],
-      "wywolanie": "sudo smartctl -j -a /dev/nvme0 > nvme0.json && python3 /danaco-nexus/danaco-programs/katalog/skille/smartctl/scripts/ocen-smart.py nvme0.json",
-      "proba": "smartctl --version | grep -q 'smartctl 7.5'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "smartctl",
-      "wersja": "7.5",
-      "kiedy_NIE_uzywac": "Bez sudo nie odczyta urządzenia (Permission denied, kod 2) - wtedy tylko --scan albo temperatura z sysfs i sensors. Zajętość plików to df albo dust. Na danaco-server programu brak (pakiet smartmontools nie jest zainstalowany). Testy własne -t short/long zmieniają stan dysku - tylko na polecenie właściciela.",
-      "krotki_opis": "Odczytuje dane SMART dysków NVMe i SATA: werdykt zdrowia, zużycie, błędy nośnika, temperaturę.",
-      "opis_wykaz": "Odczytuje zdrowie dysków NVMe i SATA z danych SMART: werdykt, zużycie, zapas bloków, błędy nośnika i temperaturę, także w JSON. Pełny odczyt wymaga sudo; do przeglądu dysków serwera.",
-      "opis_pelny": "Diagnostyka dysków z samodiagnostyki SMART: werdykt PASSED albo FAILED, Percentage Used, Available Spare, Media and Data Integrity Errors, Critical Warning, temperatura, dziennik błędów i testów własnych. Wejście to urządzenie z --scan, wyjście tekst albo JSON (-j) oceniany skryptem paczki. Odczyt wymaga sudo, bez niego działa tylko lista urządzeń. Surowe logi NVMe daje nvme, zajętość plików df.",
-      "opis_szczegolowy": "Do czego: smartctl (smartmontools 7.5): zdrowie dysków NVMe i SATA z SMART - werdykt PASSED/FAILED, Percentage Used, Available Spare, Media and Data Integrity Errors, Critical Warning, temperatura, wynik JSON (-j). Odczyt urządzeń tylko przez sudo; bez roota działa --scan.\nKiedy używać: sprawdź zdrowie i zużycie dysków serwera; czy dysk umiera: błędy nośnika, zapas bloków, Critical Warning; temperatura dysków i czas powyżej progów; raport stanu dysków do przeglądu serwera (JSON -j).\nKiedy nie używać: Bez sudo nie odczyta urządzenia (Permission denied, kod 2) - wtedy tylko --scan albo temperatura z sysfs i sensors. Zajętość plików to df albo dust. Na danaco-server programu brak (pakiet smartmontools nie jest zainstalowany). Testy własne -t short/long zmieniają stan dysku - tylko na polecenie właściciela.\nWywołanie (przykład): sudo smartctl -j -a /dev/nvme0 > nvme0.json && python3 /danaco-nexus/danaco-programs/katalog/skille/smartctl/scripts/ocen-smart.py nvme0.json\nTest działania: `smartctl --version | grep -q 'smartctl 7.5'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: `sudo smartctl -H /dev/nvme0` → PASSED; `sudo smartctl -a` dla /dev/nvme0 i /dev/nvme1 (SAMSUNG MZQL2960HCJR-00A07): Percentage Used 0%, Available Spare 100%, Media and Data Integrity Errors 0, 40-41 °C; `smartctl -H /dev/nvme0` bez sudo → Permission denied, kod 2; `smartctl --scan` bez sudo działa.\nPułapki:\n- Bez roota: `Smartctl open device: /dev/nvme0 failed: Permission denied` i kod 2 - to bit 1 maski kodu, nie awaria dysku.\n- Kod wyjścia to maska bitów (bit 3 = DISK FAILING, bit 6 = wpisy w dzienniku błędów) - czytaj bity, nie samą wartość.\n- PASSED nie wystarcza: oceniaj Percentage Used, Available Spare, Media and Data Integrity Errors i Critical Warning.\n- Lokalizacja pl_PL wstawia separatory tysięcy (`43 284 388 [22,1 TB]`) - do skryptów `-j` albo `sudo env LC_ALL=C`.\n- `-t short`/`-t long` uruchamia test własny dysku (zmiana stanu) - tylko na polecenie właściciela.\n- Macierze md2, md3, md5 na danaco-nexus to RAID0 - awaria dowolnego z dwóch dysków niszczy ich dane.\nPowiązane programy: nvme, lsblk, sensors, journalctl, dmesg.\nAliasy: brak.\nPełna instrukcja (skill): skill „smartctl” — /danaco-nexus/danaco-programs/katalog/skille/smartctl/SKILL.md."
-    },
-    {
-      "polecenie": "ss",
-      "id": "danaco-id-0340",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ss",
-      "dzial": "devops",
-      "do_czego": "ss (iproute2 6.19): gniazda sieciowe i nasłuchujące porty - -ltn porty TCP, -lun UDP, -p proces (bez roota tylko własne), -s podsumowanie, filtry typu 'sport = :443'. Następca netstat.",
-      "kiedy_uzywac": [
-        "co nasłuchuje na porcie serwera (listening ports)",
-        "czy moja aplikacja otworzyła port",
-        "liczba połączeń TCP według stanu (-s)",
-        "połączenia do konkretnego portu (filtr)"
-      ],
-      "wywolanie": "ss -ltnp 'sport = :8080'",
-      "proba": "ss -ltn >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-archiwa-siec",
-      "krotki_opis": "Pokazuje gniazda sieciowe i porty nasłuchujące z filtrami, procesami i podsumowaniem.",
-      "opis_szczegolowy": "Do czego: ss (iproute2 6.19): gniazda sieciowe i nasłuchujące porty - -ltn porty TCP, -lun UDP, -p proces (bez roota tylko własne), -s podsumowanie, filtry typu 'sport = :443'. Następca netstat.\nKiedy używać: co nasłuchuje na porcie serwera (listening ports); czy moja aplikacja otworzyła port; liczba połączeń TCP według stanu (-s); połączenia do konkretnego portu (filtr).\nKiedy nie używać: Otwarte pliki i gniazda konkretnego procesu pokaże lsof; trasę do hosta — mtr.\nWywołanie (przykład): ss -ltnp 'sport = :8080'\nTest działania: `ss -ltn >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: ss -ltn 'sport = :22' — wypisał nasłuch sshd na 0.0.0.0:22; jako agent `ss -ltnp` działa.\nPułapki:\n- `-p` bez roota pokazuje proces tylko dla własnych gniazd — u innych kont kolumna jest pusta.\n- Filtr portu w apostrofach i ze spacjami: `ss -ltn 'sport = :8080'` — bez spacji wokół „=” zwraca błąd składni.\n- Przed uruchomieniem serwera testowego sprawdź `ss -ltn`, czy wybrany port jest wolny.\nPowiązane programy: lsof, mtr, ps, curl.\nPełna instrukcja: skill „narzedzia-archiwa-siec” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-archiwa-siec/SKILL.md."
     },
     {
       "polecenie": "ssh",
@@ -2611,35 +1963,6 @@
       "opis_szczegolowy": "Do czego: Syncthing 1.29.5: synchronizacja katalogów peer-to-peer między serwerem a urządzeniami użytkownika, szyfrowana, bez chmury pośredniczącej; instancja per użytkownik z własnym --home i panelem WWW na 127.0.0.1, nie jako stała usługa.\nKiedy używać: synchronizacja plików z komputerem użytkownika; katalog wspólny z telefonem; zamiennik Dropboxa bez usług trzecich (P2P sync).\nKiedy nie używać: nie wlaczac jako uslugi systemowej; parowanie tylko z inicjatywy uzytkownika\nWywołanie (przykład): syncthing serve --home=$PWD/syncthing --no-browser --gui-address=127.0.0.1:8384 --no-default-folder\nTest działania: `syncthing --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: syncthing generate --home=$PWD/st — utworzył cert.pem, config.xml, key.pem i Device ID; bez --no-default-folder config wskazał /danaco-nexus/danaco-user/admin/Sync.\nPułapki:\n- Bez `--no-default-folder` tworzy folder „Default” w ~/Sync — w zamkniętym domu zapisu nie będzie; zawsze ta flaga.\n- Stan i klucze podawaj przez `--home=katalog` projektu; config.xml i key.pem to sekrety — przekazuj tylko Device ID.\n- Panel tylko na `--gui-address=127.0.0.1:PORT` z wolnym portem; żywotność sprawdza `/rest/noauth/health`.\n- W piaskownicy agenta połączenia P2P nie przejdą — da się przygotować konfigurację, nie pokazać działającej synchronizacji.\nPowiązane programy: rsync, rclone, tailscale, curl.\nWersja: 1.29.5.\nPełna instrukcja: skill „syncthing” — /danaco-nexus/danaco-programs/katalog/skille/syncthing/SKILL.md."
     },
     {
-      "polecenie": "systemctl",
-      "id": "danaco-id-0346",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/systemctl",
-      "dzial": "devops",
-      "do_czego": "systemctl (systemd 259): stan usług i jednostek - status, is-active, list-units --failed, list-timers, show. Na tym serwerze agent tylko odczytuje stan (np. danaco-caddy); start, stop i restart usług należą do Operatora.",
-      "kiedy_uzywac": [
-        "czy usługa działa (is-active, status)",
-        "które usługi są w stanie failed",
-        "kiedy uruchomią się zaplanowane timery (list-timers)",
-        "ostatnie wpisy dziennika usługi (status -n 20)"
-      ],
-      "wywolanie": "systemctl status danaco-caddy --no-pager -n 20",
-      "proba": "systemctl --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Nie restartuj usług produkcyjnych bez zgody Operatora — tylko podgląd stanu.",
-      "skill": "narzedzia-system-procesy",
-      "krotki_opis": "Pokazuje stan usług i jednostek systemd: status, aktywność, nieudane jednostki, timery.",
-      "opis_szczegolowy": "Do czego: systemctl (systemd 259): stan usług i jednostek - status, is-active, list-units --failed, list-timers, show. Na tym serwerze agent tylko odczytuje stan (np. danaco-caddy); start, stop i restart usług należą do Operatora.\nKiedy używać: czy usługa działa (is-active, status); które usługi są w stanie failed; kiedy uruchomią się zaplanowane timery (list-timers); ostatnie wpisy dziennika usługi (status -n 20).\nKiedy nie używać: Nie restartuj usług produkcyjnych bez zgody Operatora — tylko podgląd stanu.\nWywołanie (przykład): systemctl status danaco-caddy --no-pager -n 20\nTest działania: `systemctl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: systemctl is-active danaco-caddy → active; status --no-pager -n 0 pokazał „active (running) since Mon 2026-09-28”.\nPułapki:\n- Agent tylko odczytuje stan; start, stop, restart i enable usług należą do Operatora.\n- W skryptach zawsze `--no-pager`, inaczej status otwiera less i zawiesza sesję.\n- `systemctl status` kończy się kodem 3 dla zatrzymanej usługi — do bramek używaj `is-active --quiet`.\n- Dziennik usługi bez sudo bywa niepełny — `-n 20` pokaże tylko wpisy dostępne dla konta.\nPowiązane programy: ps, ss, top, uptime.\nUwaga katalogowa: to nie jest narzędzie pracy agenta — Obsługa usług serwera — agent może wyłącznie odczytywać stan; zmiany usług wykonuje Operator.\nAliasy (polecenia pomocnicze, katalog/aliasy.json): systemd-analyze — czas rozruchu (blame, critical-chain), weryfikacja jednostek (verify), bezpieczeństwo usług (security); timedatectl — czas, strefa i synchronizacja NTP (timedatectl status, timesync-status); resolvectl — stan resolvera DNS systemd-resolved (status, query nazwa, statistics); loginctl — sesje i zalogowani użytkownicy (list-sessions, user-status); networkctl — stan łączy systemd-networkd (networkctl status, list); busctl — magistrala D-Bus: usługi i obiekty (busctl list, status).\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md.",
-      "aliasy": [
-        "busctl",
-        "loginctl",
-        "networkctl",
-        "resolvectl",
-        "systemd-analyze",
-        "timedatectl"
-      ]
-    },
-    {
       "polecenie": "tailscale",
       "id": "danaco-id-0347",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tailscale",
@@ -2702,31 +2025,6 @@
       "opis_szczegolowy": "Do czego: GNU tar 1.35: pakuje katalogi do archiwów .tar, .tar.gz (-z), .tar.xz (-J) i .tar.zst (--zstd) oraz je rozpakowuje; -C wybiera katalog, -t listuje zawartość bez rozpakowania, --exclude pomija pliki.\nKiedy używać: spakuj katalog do tar.gz (tarball); rozpakuj archiwum wydania do wybranego katalogu (-C); zawartość archiwum bez rozpakowania (-t); kopia projektu bez node_modules (--exclude).\nKiedy nie używać: Do paczki wydania w projekcie Node użyj `pnpm pack`.\nWywołanie (przykład): tar -C /danaco-nexus/danaco-projects/klient -czf klient-2026-09-29.tar.gz --exclude=node_modules strona\nTest działania: `tar -cf - -C /etc hostname | tar -tf - | grep -qx hostname` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: tar -czf a.tgz --exclude=sub a && tar -tzf a.tgz — w archiwum a/ i a/x.txt, katalog sub pominięty.\nPułapki:\n- Bez `-C katalog` zapisuje ścieżki tak, jak je podano — przy rozpakowaniu pliki trafiają w nieoczekiwane miejsca.\n- Rozpakowanie cudzego archiwum nadpisuje istniejące pliki — najpierw `-tf` (lista), potem `-xf` do pustego katalogu.\n- Kolejność ma znaczenie: `--exclude` przed nazwą katalogu, inaczej GNU tar ostrzega i może go zignorować.\nPowiązane programy: gzip, 7z, unzip, rsync, b3sum.\nPełna instrukcja: skill „tar” — /danaco-nexus/danaco-programs/katalog/skille/tar/SKILL.md."
     },
     {
-      "polecenie": "tcpdump",
-      "id": "danaco-id-1203",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpdump",
-      "dzial": "devops",
-      "do_czego": "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt pakietów z interfejsu z filtrem BPF (host, port, tcp[tcpflags]) i odczyt plików pcap. Przechwyt wymaga sudo; -D, -r i -d działają bez roota. Zawsze z -c, timeout, -nn i zapisem -w do $TMPDIR.",
-      "kiedy_uzywac": [
-        "czy pakiety do usługi w ogóle docierają do serwera (SYN na porcie)",
-        "kto zrywa połączenie (RST) albo czy wraca odpowiedź DNS",
-        "zapisz próbkę ruchu do pliku pcap i przeanalizuj ją",
-        "ruch na enp6s0, enp7s0, danaco-vrack albo docker0"
-      ],
-      "wywolanie": "sudo timeout 30 tcpdump -nn -i enp6s0 -c 200 -Z \"$USER\" -w \"$TMPDIR/ruch.pcap\" 'tcp port 443 and tcp[tcpflags] & (tcp-syn|tcp-rst) != 0'",
-      "proba": "tcpdump --version >/dev/null 2>&1 && tcpdump -D >/dev/null 2>&1",
-      "proba_zapisu": "printf '\\xd4\\xc3\\xb2\\xa1\\x02\\x00\\x04\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x04\\x00\\x01\\x00\\x00\\x00' > pusta.pcap && tcpdump -r pusta.pcap -w kopia.pcap && tcpdump -r kopia.pcap --count",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "tcpdump",
-      "wersja": "4.99.6",
-      "kiedy_NIE_uzywac": "Stan gniazd i połączeń bez pakietów: ss -tnp. Osiągalność i strata: ping, mtr. Przepustowość: iperf3. Treść ruchu TLS (HTTPS, SSH) jest szyfrowana, widać tylko adresy, porty i flagi. Przechwyt bez filtra i limitu na enp6s0 zapełnia dysk i zbiera dane poufne.",
-      "krotki_opis": "Przechwytuje i odczytuje pakiety sieciowe z filtrem BPF, zapisuje i analizuje pliki pcap.",
-      "opis_wykaz": "Przechwyt i odczyt pakietów sieciowych z filtrem BPF: czy ruch dociera do usługi, kto wysyła RST, czy wraca odpowiedź DNS. Przechwyt wymaga sudo, odczyt plików pcap działa bez roota.",
-      "opis_pelny": "Pokazuje pakiety przechodzące przez interfejs serwera albo zapisane w pliku pcap: adresy, porty, flagi TCP, zapytania DNS, komunikaty ICMP. Filtr BPF (host, port, net, tcp[tcpflags]) zawęża ruch w jądrze. Przechwyt z interfejsu wymaga sudo, odczyt -r, lista -D i kontrola filtra -d działają bez roota. Wynik to wiersze tekstu albo plik pcap. Stan gniazd daje ss, osiągalność ping, przepustowość iperf3.",
-      "opis_szczegolowy": "Do czego: tcpdump 4.99.6 z libpcap 1.10.6 przechwytuje pakiety z interfejsu (enp6s0 publiczny, enp7s0 sieć 10.10.0.0/24, danaco-vrack tunel WireGuard, docker0 i mosty br-*, any) i czyta pliki pcap; filtr BPF działa w jądrze.\nKiedy używać: czy pakiety do usługi docierają (SYN na porcie); kto zrywa połączenie (RST); czy wraca odpowiedź DNS; zapis próbki ruchu do pliku pcap i jego analiza.\nKiedy nie używać: stan gniazd — ss; osiągalność i strata — ping, mtr; przepustowość — iperf3; treść TLS jest szyfrowana.\nWywołanie (przykład): sudo timeout 30 tcpdump -nn -i enp6s0 -c 200 -Z \"$USER\" -w \"$TMPDIR/ruch.pcap\" 'tcp port 443 and tcp[tcpflags] & (tcp-syn|tcp-rst) != 0'\nTest działania: `tcpdump --version >/dev/null 2>&1 && tcpdump -D >/dev/null 2>&1` — wynik weryfikacji 2026-10-09: działa (kod 0). Sprawdzone w praktyce: bez sudo `tcpdump -i lo` kończy się „You don't have permission to perform this capture on that device”; `sudo tcpdump -i lo -c 2 icmp -w` zapisało 2 pakiety; `tcpdump -r` na pliku działa bez roota; przechwyt w `unshare -rn` z `-Z root --immediate-mode` działa bez sudo; na danaco-server `ssh danaco-server \"sudo -n timeout 5 tcpdump -nn -i danaco-vrack -c 4 -U -w - icmp\"` dało plik pcap z 4 pakietami.\nPułapki:\n- Przechwyt z interfejsu wymaga sudo; plik -w z sudo należy do konta tcpdump, a rotacja -G/-C w $TMPDIR kończy się Permission denied — zawsze -Z \"$USER\".\n- Bez -c i timeout przechwyt nie kończy się sam; bez -nn tcpdump odpytuje DNS o każdy adres.\n- Krótki przechwyt przerwany sygnałem bez --immediate-mode może dać „0 packets captured” (bufor TPACKET_V3).\n- Na danaco-vrack (WireGuard, link-type RAW) i na any nie ma nagłówka Ethernet: filtry ether nie działają.\n- Na zdalnym serwerze wyklucz własną sesję SSH: not port 22.\n- Plik pcap zawiera dane poufne (adresy klientów, DNS, treść protokołów bez TLS): tylko $TMPDIR lub katalog projektu, usunąć po diagnozie.\nPowiązane programy: ss, ip, ping, mtr, iperf3, bpftrace.\nOdpowiednik na danaco-server: /usr/bin/tcpdump 4.99.6 (przez ssh danaco-server, sudo -n).\nPełna instrukcja: skill „tcpdump” — /danaco-nexus/danaco-programs/katalog/skille/tcpdump/SKILL.md."
-    },
-    {
       "polecenie": "tmux",
       "id": "danaco-id-0350",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tmux",
@@ -2765,26 +2063,6 @@
       "skill": "opentofu",
       "krotki_opis": "Buduje i zmienia infrastrukturę jako kod wg plików .tf, z planem zmian i stanem.",
       "opis_szczegolowy": "Do czego: OpenTofu 1.13.1 — otwarty, zgodny z Terraform silnik infrastruktury jako kodu (MPL-2.0); doprowadza zasoby do stanu opisanego w plikach .tf/.tofu.\nKiedy używać: potrzebna infrastruktura jako kod (Terraform na serwerze nie ma); plan i wdrożenie zmian zasobów; weryfikacja planem plików .tf wskazanych przez checkov/trivy.\nKiedy nie używać: Do szybkiego skanu plików .tf bez wdrożenia użyj checkov/trivy; tofu uruchamiasz, gdy chcesz plan lub realne zmiany.\nWywołanie (przykład): tofu init && tofu plan -out=plan.tfplan && tofu apply plan.tfplan\nTest działania: `tofu version` — wynik weryfikacji 2026-10-02: działa (OpenTofu v1.13.1 on linux_amd64).\nPułapki:\n- apply bez pliku planu pyta interaktywnie — w skryptach podawaj zapisany plan albo świadomie -auto-approve\n- stan (terraform.tfstate) to źródło prawdy i dane wrażliwe — poza repozytorium publicznym, rozważ backend zdalny\n- pamięć wtyczek przekierowana na konto (TF_PLUGIN_CACHE_DIR), katalog instalacji pozostaje tylko do odczytu\n- sekrety dostawców przez zmienne środowiskowe albo sops, nigdy w .tf w repozytorium\nPowiązane programy: kubectl, helm, kind, cosign, syft, checkov, trivy.\nPełna instrukcja: skill — /danaco-nexus/danaco-programs/katalog/skille/opentofu/SKILL.md."
-    },
-    {
-      "polecenie": "top",
-      "id": "danaco-id-0352",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/top",
-      "dzial": "devops",
-      "do_czego": "top (procps-ng 4.0.4): obciążenie, pamięć i procesy na żywo; w skrypcie tryb wsadowy -b -n 1. Przy LANG=pl_PL nazwy pól są po polsku (%MEM to %PAM) - do sortowania -o używaj LC_ALL=C.",
-      "kiedy_uzywac": [
-        "migawka obciążenia serwera w skrypcie",
-        "procesy zużywające najwięcej CPU albo pamięci",
-        "średnie obciążenie i pamięć jednym poleceniem"
-      ],
-      "wywolanie": "LC_ALL=C top -b -n 1 -o %MEM | head -20",
-      "proba": "top -b -n 1 >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
-      "kiedy_NIE_uzywac": "W skrypcie użyj `top -b -n 1` albo `ps` — tryb interaktywny zawiesza sesję.",
-      "krotki_opis": "Pokazuje na żywo obciążenie, pamięć i procesy; w skrypcie działa w trybie wsadowym -b -n 1.",
-      "opis_szczegolowy": "Do czego: top (procps-ng 4.0.4): obciążenie, pamięć i procesy na żywo; w skrypcie tryb wsadowy -b -n 1. Przy LANG=pl_PL nazwy pól są po polsku (%MEM to %PAM) - do sortowania -o używaj LC_ALL=C.\nKiedy używać: migawka obciążenia serwera w skrypcie; procesy zużywające najwięcej CPU albo pamięci; średnie obciążenie i pamięć jednym poleceniem.\nKiedy nie używać: W skrypcie użyj `top -b -n 1` albo `ps` — tryb interaktywny zawiesza sesję.\nWywołanie (przykład): LC_ALL=C top -b -n 1 -o %MEM | head -20\nTest działania: `top -b -n 1 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: LC_ALL=C top -b -n1 -o %MEM — nagłówki angielskie, sortowanie według pamięci; bez LC_ALL nagłówki „UŻYTK.”, „%PAM”.\nPułapki:\n- Tryb interaktywny zawiesza sesję — w skrypcie zawsze `-b -n 1`.\n- Przy LANG=pl_PL nagłówki są po polsku (%MEM to %PAM) i `-o %MEM` nie działa — dodaj LC_ALL=C.\n- Pierwsza migawka %CPU jest liczona od startu procesu — do bieżącego obciążenia `-n 2 -d 1` i drugi wynik.\nPowiązane programy: ps, htop, uptime, free.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
     {
       "polecenie": "touch",
@@ -2886,45 +2164,6 @@
       "opis_szczegolowy": "Do czego: UnZip 6.00: rozpakowuje archiwa ZIP (-d katalog, -o nadpisuje bez pytania, -q cicho), -l listuje, -t testuje integralność, -O CP852 poprawia polskie nazwy z Windows. Szyfrowanie AES i inne formaty: 7z albo unar.\nKiedy używać: rozpakuj pobrane archiwum ZIP do katalogu; lista plików w ZIP bez rozpakowania (-l); sprawdź, czy ZIP nie jest uszkodzony (-t).\nKiedy nie używać: Archiwa 7z, RAR i ZIP szyfrowane AES rozpakuj 7z; nietypowe formaty — unar.\nWywołanie (przykład): unzip -q -o paczka.zip -d rozpakowane/\nTest działania: `unzip -v >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: unzip -q -o a.zip -d uz — rozpakował sub i x.txt; unzip -l a.zip — 3 pliki.\nPułapki:\n- Bez `-o` przy istniejącym pliku pyta interaktywnie i zawiesza skrypt — `-o` nadpisuje, `-n` pomija.\n- Polskie nazwy z archiwów Windows wychodzą krzaczkami — dodaj `-O CP852`.\n- Nie obsługuje szyfrowania AES ani ZIP64 z niektórych narzędzi — wtedy 7z albo unar.\nPowiązane programy: unar, 7z, tar.\nPełna instrukcja: skill „narzedzia-archiwa-siec” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-archiwa-siec/SKILL.md."
     },
     {
-      "polecenie": "uptime",
-      "id": "danaco-id-0358",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/uptime",
-      "dzial": "devops",
-      "do_czego": "uptime (procps-ng 4.0.4): jak długo działa system, liczba zalogowanych i średnie obciążenie z 1, 5 i 15 minut; -p czytelny czas pracy, -s data i godzina startu.",
-      "kiedy_uzywac": [
-        "średnie obciążenie serwera (load average)",
-        "czy i kiedy serwer był restartowany (-s)",
-        "szybka kontrola stanu przed cięższym zadaniem"
-      ],
-      "wywolanie": "uptime -s",
-      "proba": "uptime >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-system-procesy",
-      "krotki_opis": "Pokazuje czas pracy systemu, liczbę zalogowanych i średnie obciążenie z 1, 5 i 15 minut.",
-      "opis_szczegolowy": "Do czego: uptime (procps-ng 4.0.4): jak długo działa system, liczba zalogowanych i średnie obciążenie z 1, 5 i 15 minut; -p czytelny czas pracy, -s data i godzina startu.\nKiedy używać: średnie obciążenie serwera (load average); czy i kiedy serwer był restartowany (-s); szybka kontrola stanu przed cięższym zadaniem.\nKiedy nie używać: Szczegóły procesów obciążających serwer da top -b lub ps; pamięć — free.\nWywołanie (przykład): uptime -s\nTest działania: `uptime >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: uptime -s → „2026-09-28 04:40:12”; uptime -p → „up 3 days, 13 hours, 51 minutes”.\nPułapki:\n- Średnie obciążenie porównuj z liczbą rdzeni (`nproc`) — sama liczba nic nie mówi.\n- Wyjście domyślne jest zlokalizowane i zmienne — w skrypcie używaj `-s` (data startu) albo `-p`.\nPowiązane programy: top, ps, uname, free.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
-    },
-    {
-      "polecenie": "uvicorn",
-      "id": "danaco-id-0359",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/uvicorn",
-      "dzial": "devops",
-      "do_czego": "uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).",
-      "kiedy_uzywac": [
-        "szybki podgląd aplikacji Starlette albo czystego ASGI",
-        "serwer ASGI na 127.0.0.1 z przeładowaniem po zmianie",
-        "test aplikacji ASGI bez dodatkowych zależności"
-      ],
-      "wywolanie": "uvicorn aplikacja:app --host 127.0.0.1 --port 8000 --reload",
-      "proba": "uvicorn --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "uvicorn",
-      "kiedy_NIE_uzywac": "Aplikacja z własnymi zależnościami (FastAPI, SQLAlchemy): uv run uvicorn w venv projektu; Django WSGI: gunicorn albo granian.",
-      "krotki_opis": "Uruchamia serwer ASGI dla aplikacji Pythona ze środowiska semgrep (Starlette bez FastAPI).",
-      "opis_szczegolowy": "Do czego: uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).\nKiedy używać: szybki podgląd aplikacji Starlette albo czystego ASGI; serwer ASGI na 127.0.0.1 z przeładowaniem po zmianie; test aplikacji ASGI bez dodatkowych zależności.\nKiedy nie używać: Aplikacja z własnymi zależnościami (FastAPI, SQLAlchemy): uv run uvicorn w venv projektu; Django WSGI: gunicorn albo granian.\nWywołanie (przykład): uvicorn aplikacja:app --host 127.0.0.1 --port 8000 --reload\nTest działania: `uvicorn --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: uvicorn asg:app --host 127.0.0.1 --port 20815 z minimalną aplikacją ASGI — curl zwrócił „asgi-ok”, proces zatrzymany.\nPułapki:\n- Nie widzi bibliotek projektu (FastAPI, SQLAlchemy) — aplikację uruchamiaj `uv run uvicorn` z venv projektu.\n- Domyślny port 8000 bywa zajęty przez inne projekty — podawaj `--port` powyżej 20000 i `--host 127.0.0.1`.\n- `--reload` obserwuje cały katalog roboczy; w dużym projekcie ogranicz `--reload-dir`.\nPowiązane programy: gunicorn, granian, uv, opentelemetry-instrument.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Polecenie ze środowiska semgrep (zależność), nie celowa instalacja serwera ASGI; dla projektów właściwy jest uvicorn z venv projektu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
-    },
-    {
       "polecenie": "vdirsyncer",
       "id": "danaco-id-0360",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vdirsyncer",
@@ -2943,30 +2182,6 @@
       "wersja": "0.20.0",
       "krotki_opis": "Synchronizuje kalendarze i kontakty między serwerem CalDAV/CardDAV a katalogiem plików .ics i .vcf.",
       "opis_szczegolowy": "Do czego: vdirsyncer 0.20: synchronizuje kalendarze i kontakty między serwerem CalDAV/CardDAV (Radicale, Nextcloud, Google) a katalogiem plików .ics i .vcf, z którego korzystają khal i khard; pary w pliku -c, przed pierwszym sync polecenie discover.\nKiedy używać: synchronizuj kalendarz CalDAV z plikami .ics; kopia kontaktów CardDAV na dysk; dwustronna synchronizacja kontaktów z serwerem.\nKiedy nie używać: Do jednorazowego odczytu lub zmiany zdarzeń na serwerze CalDAV wystarczy skrypt python-komunikacja (caldav), bez lokalnej kopii.\nWywołanie (przykład): vdirsyncer -c vdirsyncer.conf discover kontakty && vdirsyncer -c vdirsyncer.conf sync kontakty\nTest działania: `vdirsyncer --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: vdirsyncer -c vds.conf discover kal && sync kal dla dwóch katalogów filesystem — skopiował 1.ics z a do b.\nPułapki:\n- Bez `-c plik` szuka ~/.config/vdirsyncer/config i kończy się błędem — w projekcie zawsze `-c`.\n- Przed pierwszym `sync` wymagane `discover` dla pary — inaczej błąd braku kolekcji.\n- Hasło CalDAV w konfiguracji przez `password.fetch = [\"command\", …]`, nie wpisane wprost.\n- `status_path` trzymaj w katalogu projektu — usunięcie stanu powoduje pełną synchronizację od nowa.\nPowiązane programy: radicale, khal, khard, python-komunikacja.\nWersja: 0.20.0.\nPełna instrukcja: skill „kalendarz-i-kontakty-caldav” — /danaco-nexus/danaco-programs/katalog/skille/kalendarz-i-kontakty-caldav/SKILL.md."
-    },
-    {
-      "polecenie": "veeamconfig",
-      "id": "danaco-id-1220",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/veeamconfig",
-      "dzial": "devops",
-      "do_czego": "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii - zadania, sesje ze stanem Success/Warning/Failed, dziennik sesji z przyczyną błędu, repozytoria, punkty przywracania, licencja. Tylko przez sudo (gniazdo veeamservice.sock); uruchamiania i zmian zadań nie wykonuj.",
-      "kiedy_uzywac": [
-        "czy nocna kopia serwera się udała",
-        "kiedy była ostatnia udana kopia i jakie są punkty przywracania",
-        "dlaczego kopia się nie powiodła (session log)",
-        "raport stanu kopii danaco-nexus i danaco-server"
-      ],
-      "wywolanie": "sudo veeamconfig session list --7 | python3 /danaco-nexus/danaco-programs/katalog/skille/veeamconfig/scripts/ocen-sesje-veeam.py sesje",
-      "proba": "veeamconfig --version 2>&1 | grep -qE 'v13\\.1\\.1\\.4|veeamservice\\.sock'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-09",
-      "skill": "veeamconfig",
-      "wersja": "13.1.1.4",
-      "kiedy_NIE_uzywac": "Bez sudo nie działa nic, także --version (Permission denied, kod 255). Uruchamianie (job start), zatrzymanie (session stop), edycja i usuwanie zadań, kopii i repozytoriów, przywracanie i mode reset zmieniają system kopii - poza diagnostyką; konfiguracją zarządza portal kopii (tryb Read-only). Nie uruchamiaj veeamconfig ui w sesji agenta.",
-      "krotki_opis": "Pokazuje stan kopii Veeam Agent for Linux: zadania, sesje i ich wynik, dziennik błędów, punkty przywracania.",
-      "opis_wykaz": "Pokazuje stan kopii zapasowych Veeam Agent for Linux: zadania, sesje z wynikiem, dziennik sesji z przyczyną błędu, repozytoria i punkty przywracania. Działa tylko przez sudo, wyłącznie odczyt.",
-      "opis_pelny": "Wiersz poleceń Veeam Agent for Linux do odczytu stanu kopii: zadania i harmonogram, sesje ze stanem Success, Warning albo Failed, szczegóły i dziennik sesji z przyczyną błędu (np. Snapshot overflow), repozytoria, kopie i punkty przywracania, licencja i tryb zarządzania. Wyjście to tabele tekstowe oceniane skryptem paczki. Wymaga sudo. Uruchamianie i zmiany zadań należą do portalu kopii i właściciela.",
-      "opis_szczegolowy": "Do czego: veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii - zadania, sesje ze stanem Success/Warning/Failed, dziennik sesji z przyczyną błędu, repozytoria, punkty przywracania, licencja. Tylko przez sudo (gniazdo veeamservice.sock); uruchamiania i zmian zadań nie wykonuj.\nKiedy używać: czy nocna kopia serwera się udała; kiedy była ostatnia udana kopia i jakie są punkty przywracania; dlaczego kopia się nie powiodła (session log); raport stanu kopii danaco-nexus i danaco-server.\nKiedy nie używać: Bez sudo nie działa nic, także --version (Permission denied, kod 255). Uruchamianie (job start), zatrzymanie (session stop), edycja i usuwanie zadań, kopii i repozytoriów, przywracanie i mode reset zmieniają system kopii - poza diagnostyką; konfiguracją zarządza portal kopii (tryb Read-only). Nie uruchamiaj veeamconfig ui w sesji agenta.\nWywołanie (przykład): sudo veeamconfig session list --7 | python3 /danaco-nexus/danaco-programs/katalog/skille/veeamconfig/scripts/ocen-sesje-veeam.py sesje\nTest działania: `veeamconfig --version 2>&1 | grep -qE 'v13\\.1\\.1\\.4|veeamservice\\.sock'` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez sudo każde wywołanie → `Permission denied`, `Failed to connect: /var/tmp/veeam/socket/veeamservice.sock.`, kod 255; `sudo veeamconfig session list` na danaco-nexus → Failed 06.10 i 07.10 (Snapshot overflow na md5, blksnap.log: error code 28), Success 08.10 22:00-09.10 03:43 (1,4 TB); na danaco-server (ssh, sudo -n) to samo zadanie dzienne 22:00, Success 08.10.\nPułapki:\n- Bez roota nic nie działa, nawet --version: gniazdo veeamservice.sock ma prawa root:veeam 0660; nie dopisuj kont do grupy veeam.\n- Tryb `Read-only` (Owner: Backup portal) - zadania, harmonogram i retencję zmienia portal kopii, nie lokalne polecenia.\n- job start, session stop, job/backup/repository delete, restore, mode reset zmieniają system kopii - tylko rekomendacja dla właściciela.\n- Lista sesji zawiera też sesje usuniętych zadań (na danaco-server zadanie 30d_retention) - porównuj z job list.\n- `veeamconfig ui` to interfejs pełnoekranowy - zawiesza sesję agenta.\n- Brak wyjścia JSON - tabele dzielone co najmniej dwiema spacjami; czasy w UTC.\nPowiązane programy: journalctl, systemctl, dpkg, df.\nAliasy: brak.\nPełna instrukcja (skill): skill „veeamconfig” — /danaco-nexus/danaco-programs/katalog/skille/veeamconfig/SKILL.md."
     },
     {
       "polecenie": "vercel",
@@ -3066,25 +2281,6 @@
       "opis_szczegolowy": "Do czego: which (debianutils): pokazuje, który plik zostanie uruchomiony dla polecenia z PATH; -a wszystkie trafienia (np. kilka python3 z różnych środowisk). Nie widzi funkcji i poleceń wbudowanych powłoki - do nich type albo command -v.\nKiedy używać: skąd pochodzi polecenie (nakładka czy /usr/bin); wszystkie kopie programu w PATH (-a); czy program jest zainstalowany.\nKiedy nie używać: Cel nakładki z /danaco-nexus/danaco-programs/bin rozwinie readlink -f; w skryptach bash do sprawdzenia istnienia polecenia lepsze jest command -v.\nWywołanie (przykład): which -a python3\nTest działania: `which sh >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: which -a python3 — pięć trafień, pierwsze /danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python3, ostatnie /usr/bin/python3.\nPułapki:\n- PATH sesji zawiera katalogi środowisk (głos, manim, python-obrazy) przed /usr/bin — `which -a python3` pokaże, który python3 naprawdę wygrywa.\n- Nie widzi funkcji, aliasów ani poleceń wbudowanych powłoki — do nich `type` albo `command -v`.\n- Nie ma opcji `--version` (debianutils) — kończy się „Illegal option”.\nPowiązane programy: readlink, realpath, uname.\nPełna instrukcja: skill „narzedzia-system-procesy” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-system-procesy/SKILL.md."
     },
     {
-      "polecenie": "wmctrl",
-      "id": "danaco-id-0366",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/wmctrl",
-      "dzial": "devops",
-      "do_czego": "wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.",
-      "kiedy_uzywac": [
-        "lista okien na pulpicie X11 z menedżerem okien",
-        "przenieś, zmaksymalizuj albo zamknij okna aplikacji",
-        "przełącz pulpit wirtualny"
-      ],
-      "wywolanie": "wmctrl -l && wmctrl -r 'Firefox' -e 0,0,0,1280,800",
-      "proba": "wmctrl --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pulpit-zdalny-x11",
-      "krotki_opis": "Wypisuje, przełącza, przenosi i zamyka okna X11 przez menedżera okien zgodnego z EWMH.",
-      "opis_szczegolowy": "Do czego: wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.\nKiedy używać: lista okien na pulpicie X11 z menedżerem okien; przenieś, zmaksymalizuj albo zamknij okna aplikacji; przełącz pulpit wirtualny.\nKiedy nie używać: Na Xvfb bez menedżera okien zawsze xdotool; strony WWW automatyzuj playwright, nie przez okna.\nWywołanie (przykład): wmctrl -l && wmctrl -r 'Firefox' -e 0,0,0,1280,800\nTest działania: `wmctrl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Na prywatnym Xvfb bez menedżera okien wmctrl -l — „Cannot get client list properties”, kod 1 (zgodnie z opisem wpisu).\nPułapki:\n- Na gołym Xvfb (także :99) bez menedżera okien kończy się „Cannot get client list properties” (kod 1) — użyj xdotool.\n- Bez DISPLAY i XAUTHORITY nie połączy się z ekranem — na serwerze :99 i /etc/danaco/ekran/ekran.xauth z /etc/environment.\n- Tytuły okien dopasowuje fragmentem — przy kilku pasujących zmienia pierwsze; precyzyjnie `-i -r 0xID`.\nPowiązane programy: xdotool, x11vnc, vncdo.\nPełna instrukcja: skill „pulpit-zdalny-x11” — /danaco-nexus/danaco-programs/katalog/skille/pulpit-zdalny-x11/SKILL.md."
-    },
-    {
       "polecenie": "wrangler",
       "id": "danaco-id-0367",
       "sciezka": "/danaco-nexus/danaco-programs/bin/wrangler",
@@ -3103,6 +2299,7 @@
       "krotki_opis": "Uruchamia lokalnie Cloudflare Workers i Pages na workerd oraz wdraża je tokenem API (D1, R2, KV).",
       "opis_szczegolowy": "Do czego: Cloudflare Workers, Pages, D1, R2: lokalny podgląd na workerd bez konta i wdrożenie z tokenem API (CLOUDFLARE_API_TOKEN).\nKiedy używać: Worker albo Pages dla klienta na Cloudflare; lokalny test Workera.\nKiedy nie używać: Projekt hostowany na Netlify obsłuż netlify, a na Vercel — vercel; rekordy DNS w Cloudflare zmieniaj dnscontrol.\nWywołanie (przykład): wrangler dev --ip 127.0.0.1\nTest działania: `wrangler --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: wrangler dev --ip 127.0.0.1 --port 20871 z minimalnym Workerem — curl zwrócił „dziala”, proces zakończony po teście.\nPułapki:\n- `wrangler dev` bez `--ip 127.0.0.1` może słuchać szerzej, a domyślny port 8787 koliduje — podawaj oba jawnie.\n- Lokalny tryb tworzy katalog .wrangler w projekcie (bazy D1/KV) — nie dziel go między projektami.\n- Wdrożenie tylko z CLOUDFLARE_API_TOKEN ze zlecenia; `--temporary` tworzy publiczny Worker bez konta.\n- `wrangler dev` nie kończy się sam — zapamiętaj PID i zatrzymaj `kill`, nie `pkill -f`.\nPowiązane programy: wrangler2, netlify, vercel, dnscontrol, curl.\nAliasy i polecenia pakietu (katalog/aliasy.json): wrangler2.\nWersja: 4.142.0 (workerd 1.20260926.1).\nPełna instrukcja: skill „wdrozenia-jamstack-dns” — /danaco-nexus/danaco-programs/katalog/skille/wdrozenia-jamstack-dns/SKILL.md.",
       "aliasy": [
+        "cf-wrangler",
         "wrangler2"
       ]
     },

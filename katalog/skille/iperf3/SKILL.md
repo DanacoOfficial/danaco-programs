@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-s
 metadata:
   danaco-id: danaco-id-1219
   program: iperf3
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "3.22"
 ---

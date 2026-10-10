@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie sar, iostat, pidstat, mpsta
 metadata:
   danaco-id: danaco-id-1202
   program: sar
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "12.7.7"
 ---

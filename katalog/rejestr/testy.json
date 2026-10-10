@@ -267,43 +267,11 @@
       "skill": "narzedzia",
       "kiedy_NIE_uzywac": "Nie zastepuje testow - mierzy tylko, co testy objely.",
       "krotki_opis": "Mierzy pokrycie kodu Pythona testami (wiersze, gałęzie) z raportem tekstowym, HTML, XML lub JSON.",
-      "opis_szczegolowy": "Do czego: Coverage.py 7.16.1 (środowisko narzedzia, Python 3.13): pokrycie kodu Pythona testami - wiersze i gałęzie (--branch), raport w terminalu, HTML, XML (Cobertura), JSON i LCOV, próg --fail-under. Pokrycie samych zmienionych wierszy - diff-cover.\nKiedy używać: pokrycie testami projektu Pythona; raport pokrycia HTML albo XML do CI; próg pokrycia w bramce jakości.\nKiedy nie używać: Nie zastepuje testow - mierzy tylko, co testy objely.\nWywołanie (przykład): coverage run --branch -m pytest && coverage report -m --fail-under=80 && coverage xml\nTest działania: `coverage --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage run --branch -m pytest -q tests` i `coverage report -m` — 87% pokrycia, brakujący wiersz 6; `coverage xml` zapisał cov.xml.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): `coverage run -m pytest` widzi tylko pakiety z tego środowiska — zależności projektu dodaj przez PYTHONPATH.\n- Dane trafiają do .coverage w bieżącym katalogu; przy `pytest -n` (xdist) użyj `--cov` z pytest-cov albo `coverage combine`.\n- `--fail-under` działa przy `coverage report`, nie przy `run` — próg sprawdzaj w osobnym kroku.\nPowiązane programy: pytest, diff-cover, mutmut.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md."
-    },
-    {
-      "polecenie": "coverage-3.13",
-      "id": "danaco-id-1011",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/coverage-3.13",
-      "dzial": "testy",
-      "do_czego": "Wycofywany alias polecenia coverage (Coverage.py 7.16.1, Python 3.13 ze środowiska narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zniknie. W skryptach używaj coverage.",
-      "kiedy_uzywac": [
-        "stary skrypt CI wywołujący coverage-3.13",
-        "pomiar pokrycia testami Pythona 3.13 (lepiej: coverage)"
-      ],
-      "wywolanie": "coverage-3.13 run -m pytest && coverage-3.13 report -m",
-      "proba": "coverage-3.13 --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia",
-      "krotki_opis": "Mierzy pokrycie kodu Pythona jak coverage, ale pod starą nazwą wycofywaną przez Coverage.py.",
-      "opis_szczegolowy": "Do czego: Wycofywany alias polecenia coverage (Coverage.py 7.16.1, Python 3.13 ze środowiska narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zniknie. W skryptach używaj coverage.\nKiedy używać: stary skrypt CI wywołujący coverage-3.13; pomiar pokrycia testami Pythona 3.13 (lepiej: coverage).\nKiedy nie używać: Zawsze, gdy da się wpisać `coverage` — to ten sam program bez ostrzeżeń.\nWywołanie (przykład): coverage-3.13 run -m pytest && coverage-3.13 report -m\nTest działania: `coverage-3.13 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage-3.13 report` — wypisał ostrzeżenie „This entry point is deprecated” i raport identyczny jak coverage.\nPułapki:\n- Przy każdym uruchomieniu wypisuje na stderr ostrzeżenie o usunięciu tej nazwy — w skryptach i CI używaj `coverage`.\n- To ten sam Coverage.py ze środowiska narzedzia; w nowej wersji pakietu ta nazwa zniknie bez zapowiedzi w katalogu.\nPowiązane programy: coverage, pytest.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — wycofywany punkt wejścia pakietu coverage (alias), nie osobny program; wystarczy wpis coverage z aliasem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md."
-    },
-    {
-      "polecenie": "coverage3",
-      "id": "danaco-id-1012",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/coverage3",
-      "dzial": "testy",
-      "do_czego": "Wycofywany alias polecenia coverage (Coverage.py 7.16.1, środowisko narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zostanie usunięta. W nowych skryptach używaj coverage.",
-      "kiedy_uzywac": [
-        "stary skrypt albo Makefile z poleceniem coverage3",
-        "pomiar pokrycia testami Pythona (lepiej: coverage)"
-      ],
-      "wywolanie": "coverage3 run -m pytest && coverage3 report -m",
-      "proba": "coverage3 --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia",
-      "krotki_opis": "Mierzy pokrycie kodu Pythona jak coverage, pod starą nazwą wycofywaną przez Coverage.py.",
-      "opis_szczegolowy": "Do czego: Wycofywany alias polecenia coverage (Coverage.py 7.16.1, środowisko narzedzia): działa tak samo, ale przy każdym uruchomieniu ostrzega, że nazwa zostanie usunięta. W nowych skryptach używaj coverage.\nKiedy używać: stary skrypt albo Makefile z poleceniem coverage3; pomiar pokrycia testami Pythona (lepiej: coverage).\nKiedy nie używać: Zawsze, gdy da się wpisać `coverage` — to ten sam program bez ostrzeżeń.\nWywołanie (przykład): coverage3 run -m pytest && coverage3 report -m\nTest działania: `coverage3 --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage3 --version` — Coverage.py 7.16.1 z ostrzeżeniem „This entry point is deprecated and will be removed”.\nPułapki:\n- Przy każdym uruchomieniu ostrzega na stderr, że nazwa zostanie usunięta — w nowych skryptach wpisuj `coverage`.\n- To Coverage.py ze środowiska narzedzia, nie systemowy python3-coverage; zależności projektu dodaj przez PYTHONPATH.\nPowiązane programy: coverage, pytest.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — wycofywany punkt wejścia pakietu coverage (alias), nie osobny program; wystarczy wpis coverage z aliasem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md."
+      "opis_szczegolowy": "Do czego: Coverage.py 7.16.1 (środowisko narzedzia, Python 3.13): pokrycie kodu Pythona testami - wiersze i gałęzie (--branch), raport w terminalu, HTML, XML (Cobertura), JSON i LCOV, próg --fail-under. Pokrycie samych zmienionych wierszy - diff-cover.\nKiedy używać: pokrycie testami projektu Pythona; raport pokrycia HTML albo XML do CI; próg pokrycia w bramce jakości.\nKiedy nie używać: Nie zastepuje testow - mierzy tylko, co testy objely.\nWywołanie (przykład): coverage run --branch -m pytest && coverage report -m --fail-under=80 && coverage xml\nTest działania: `coverage --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `coverage run --branch -m pytest -q tests` i `coverage report -m` — 87% pokrycia, brakujący wiersz 6; `coverage xml` zapisał cov.xml.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): `coverage run -m pytest` widzi tylko pakiety z tego środowiska — zależności projektu dodaj przez PYTHONPATH.\n- Dane trafiają do .coverage w bieżącym katalogu; przy `pytest -n` (xdist) użyj `--cov` z pytest-cov albo `coverage combine`.\n- `--fail-under` działa przy `coverage report`, nie przy `run` — próg sprawdzaj w osobnym kroku.\nPowiązane programy: pytest, diff-cover, mutmut.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md.",
+      "aliasy": [
+        "coverage-3.13",
+        "coverage3"
+      ]
     },
     {
       "polecenie": "diff-cover",
@@ -403,99 +371,6 @@
       "opis_szczegolowy": "Do czego: gotestsum 1.13.0: uruchamia go test -json i pokazuje czytelne podsumowanie (pkgname, testname, dots, testdox), zapisuje raport JUnit XML dla CI, ponawia niestabilne testy (--rerun-fails) i ma tryb --watch.\nKiedy używać: testy Go z czytelnym raportem; raport JUnit XML z testów Go do CI; ponowienie niestabilnych testów Go.\nKiedy nie używać: Ocena jakości testów — go-mutesting; testy innych języków — pytest, vitest, cargo-nextest.\nWywołanie (przykład): gotestsum --format testname --junitfile junit.xml -- -race ./...\nTest działania: `gotestsum --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gotestsum --format testname --junitfile junit.xml -- ./...` — 1 test PASS, junit.xml zapisany (admin i agent).\nPułapki:\n- Flagi dla go test podawaj po `--`, np. `gotestsum -- -race ./...`; bez `--` gotestsum potraktuje je jako własne.\n- `--rerun-fails` razem z flagami po `--` wymaga listy pakietów w `--packages=./...` — inaczej kończy się błędem.\n- Tryb `--watch` czeka bez końca — w skryptach agenta go nie używaj.\nPowiązane programy: go, go-mutesting, golangci-lint.\nPełna instrukcja: skill „gotestsum” — /danaco-nexus/danaco-programs/katalog/skille/gotestsum/SKILL.md."
     },
     {
-      "polecenie": "hfuzz-clang",
-      "id": "danaco-id-1018",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/hfuzz-clang",
-      "dzial": "testy",
-      "do_czego": "hfuzz-clang (honggfuzz 2.6): nakładka na clang 21 dodająca instrumentację pokrycia i bibliotekę libhfuzz - kompiluje programy C do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput (tryb persistent); pozostałe flagi jak w clang, np. -fsanitize=address.",
-      "kiedy_uzywac": [
-        "kompilacja programu C do fuzzingu honggfuzz",
-        "harness LLVMFuzzerTestOneInput dla parsera w C",
-        "fuzzing z AddressSanitizer"
-      ],
-      "wywolanie": "hfuzz-clang -O1 -g -fsanitize=address fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser",
-      "proba": "echo 'int main(void){return 0;}' | hfuzz-clang -x c -c - -o /dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "testy-fuzzingowe",
-      "krotki_opis": "Kompiluje programy C clangiem 21 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
-      "opis_szczegolowy": "Do czego: hfuzz-clang (honggfuzz 2.6): nakładka na clang 21 dodająca instrumentację pokrycia i bibliotekę libhfuzz - kompiluje programy C do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput (tryb persistent); pozostałe flagi jak w clang, np. -fsanitize=address.\nKiedy używać: kompilacja programu C do fuzzingu honggfuzz; harness LLVMFuzzerTestOneInput dla parsera w C; fuzzing z AddressSanitizer.\nKiedy nie używać: Projekt wymaga GCC — hfuzz-gcc; kod C++ — hfuzz-clang++; fuzzing AFL++ — afl-fuzz z afl-cc.\nWywołanie (przykład): hfuzz-clang -O1 -g -fsanitize=address fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser\nTest działania: `echo 'int main(void){return 0;}' | hfuzz-clang -x c -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-clang -O1 -g h.c -o h` z harnessem LLVMFuzzerTestOneInput, potem `honggfuzz -i we -W wy --run_time 15 -- ./h` — znaleziona awaria SIGILL zapisana w wy/.\nPułapki:\n- Działa przez pośrednika kod/honggfuzz/shim/kompilator, który wymaga clang w PATH — w środowisku bez /danaco-nexus/danaco-programs/bin kończy się kodem 127.\n- Harness LLVMFuzzerTestOneInput nie potrzebuje main() — libhfuzz dokłada własny; drugi main() w plikach daje błąd linkera.\n- Sanitizery (`-fsanitize=address,undefined`) podawaj przy kompilacji i linkowaniu, inaczej honggfuzz nie zobaczy błędów pamięci.\nPowiązane programy: honggfuzz, hfuzz-clang++, hfuzz-gcc, clang, afl-fuzz.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
-      "polecenie": "hfuzz-clang++",
-      "id": "danaco-id-1019",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/hfuzz-clang++",
-      "dzial": "testy",
-      "do_czego": "hfuzz-clang++ (honggfuzz 2.6): nakładka na clang++ 21 dodająca instrumentację pokrycia i libhfuzz - kompiluje programy i biblioteki C++ do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput; pozostałe flagi jak w clang++.",
-      "kiedy_uzywac": [
-        "kompilacja programu C++ do fuzzingu honggfuzz",
-        "harness LLVMFuzzerTestOneInput dla biblioteki C++",
-        "fuzzing kodu C++ z sanitizerami"
-      ],
-      "wywolanie": "hfuzz-clang++ -O1 -g -fsanitize=address,undefined fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json",
-      "proba": "echo 'int main(){return 0;}' | hfuzz-clang++ -x c++ -c - -o /dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "testy-fuzzingowe",
-      "krotki_opis": "Kompiluje kod C++ clangiem++ 21 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
-      "opis_szczegolowy": "Do czego: hfuzz-clang++ (honggfuzz 2.6): nakładka na clang++ 21 dodająca instrumentację pokrycia i libhfuzz - kompiluje programy i biblioteki C++ do fuzzingu honggfuzz, także harness LLVMFuzzerTestOneInput; pozostałe flagi jak w clang++.\nKiedy używać: kompilacja programu C++ do fuzzingu honggfuzz; harness LLVMFuzzerTestOneInput dla biblioteki C++; fuzzing kodu C++ z sanitizerami.\nKiedy nie używać: Kod C — hfuzz-clang; projekt wymagający GCC — hfuzz-g++; fuzzing AFL++ — afl-fuzz.\nWywołanie (przykład): hfuzz-clang++ -O1 -g -fsanitize=address,undefined fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json\nTest działania: `echo 'int main(){return 0;}' | hfuzz-clang++ -x c++ -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-clang++ -O1 -g -fsanitize=address h.cc -o hpp` z harnessem extern \"C\" — zbudowany plik wykonywalny.\nPułapki:\n- Harness w C++ deklaruj jako `extern \"C\" int LLVMFuzzerTestOneInput(...)` — bez extern \"C\" libhfuzz nie znajdzie funkcji.\n- Wymaga clang++ w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH bez /danaco-nexus/danaco-programs/bin kończy się kodem 127.\n- Sanitizery podawaj spójnie przy kompilacji i linkowaniu wszystkich plików.\nPowiązane programy: honggfuzz, hfuzz-clang, hfuzz-g++, clang.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
-      "polecenie": "hfuzz-g++",
-      "id": "danaco-id-1020",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/hfuzz-g++",
-      "dzial": "testy",
-      "do_czego": "hfuzz-g++ (honggfuzz 2.6): nakładka na g++ 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C++ do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang++).",
-      "kiedy_uzywac": [
-        "kompilacja projektu C++ budowanego tylko GCC do fuzzingu",
-        "harness LLVMFuzzerTestOneInput kompilowany g++"
-      ],
-      "wywolanie": "hfuzz-g++ -O1 -g fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json",
-      "proba": "echo 'int main(){return 0;}' | hfuzz-g++ -x c++ -c - -o /dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "testy-fuzzingowe",
-      "krotki_opis": "Kompiluje kod C++ kompilatorem g++ 15 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
-      "opis_szczegolowy": "Do czego: hfuzz-g++ (honggfuzz 2.6): nakładka na g++ 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C++ do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang++).\nKiedy używać: kompilacja projektu C++ budowanego tylko GCC do fuzzingu; harness LLVMFuzzerTestOneInput kompilowany g++.\nKiedy nie używać: Gdy projekt buduje się clangiem — hfuzz-clang++ (lepsza instrumentacja); kod C — hfuzz-gcc.\nWywołanie (przykład): hfuzz-g++ -O1 -g fuzz_json.cc json.cc -o fuzz_json && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_json\nTest działania: `echo 'int main(){return 0;}' | hfuzz-g++ -x c++ -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-g++ -O1 h.cc -o hgpp` i `honggfuzz -i we -W wy2 --run_time 8 -v -- ./hgpp` — awaria SIGILL zapisana w wy2/.\nPułapki:\n- Instrumentacja GCC jest słabsza niż clang (brak trace-cmp) — fuzzing wolniej znajduje porównania; wybieraj ją tylko, gdy kod nie buduje się clangiem.\n- Wymaga g++ w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH kończy się kodem 127.\n- Harness deklaruj jako `extern \"C\" int LLVMFuzzerTestOneInput(...)`.\nPowiązane programy: honggfuzz, hfuzz-clang++, hfuzz-gcc.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
-      "polecenie": "hfuzz-gcc",
-      "id": "danaco-id-1021",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/hfuzz-gcc",
-      "dzial": "testy",
-      "do_czego": "hfuzz-gcc (honggfuzz 2.6): nakładka na gcc 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang).",
-      "kiedy_uzywac": [
-        "kompilacja programu C budowanego tylko GCC do fuzzingu",
-        "harness LLVMFuzzerTestOneInput kompilowany gcc"
-      ],
-      "wywolanie": "hfuzz-gcc -O1 -g fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser",
-      "proba": "echo 'int main(void){return 0;}' | hfuzz-gcc -x c -c - -o /dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "testy-fuzzingowe",
-      "krotki_opis": "Kompiluje programy C kompilatorem gcc 15 z instrumentacją pokrycia i libhfuzz do fuzzingu honggfuzz.",
-      "opis_szczegolowy": "Do czego: hfuzz-gcc (honggfuzz 2.6): nakładka na gcc 15.2 dodająca instrumentację pokrycia i libhfuzz - kompiluje kod C do fuzzingu honggfuzz, gdy projekt wymaga GCC; przy wyborze kompilatora zwykle lepsza jest wersja clang (hfuzz-clang).\nKiedy używać: kompilacja programu C budowanego tylko GCC do fuzzingu; harness LLVMFuzzerTestOneInput kompilowany gcc.\nKiedy nie używać: Gdy projekt buduje się clangiem — hfuzz-clang; kod C++ — hfuzz-g++.\nWywołanie (przykład): hfuzz-gcc -O1 -g fuzz_parser.c parser.c -o fuzz_parser && honggfuzz -i wejscia -W wyniki --run_time 300 -- ./fuzz_parser\nTest działania: `echo 'int main(void){return 0;}' | hfuzz-gcc -x c -c - -o /dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hfuzz-gcc -O1 -g h.c -o hg` z harnessem LLVMFuzzerTestOneInput — zbudowany plik wykonywalny (164 KB).\nPułapki:\n- Instrumentacja GCC jest słabsza niż clang — używaj, gdy kod nie buduje się clangiem; w innym razie hfuzz-clang.\n- Wymaga gcc w PATH (pośrednik kod/honggfuzz/shim) — w okrojonym PATH kończy się kodem 127.\n- Harness LLVMFuzzerTestOneInput nie może mieć własnego main() — libhfuzz dokłada swój.\nPowiązane programy: honggfuzz, hfuzz-clang, hfuzz-g++.\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
-      "polecenie": "honggfuzz",
-      "id": "danaco-id-1022",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/honggfuzz",
-      "dzial": "testy",
-      "do_czego": "Fuzzing programow C/C++ sterowany pokryciem (hfuzz-clang, tryb LLVMFuzzerTestOneInput), zapis przypadkow awarii.",
-      "kiedy_uzywac": [
-        "fuzzing biblioteki albo parsera C/C++",
-        "szukanie awarii na znieksztalconych danych"
-      ],
-      "wywolanie": "honggfuzz -i wejscia -W wyniki --run_time 120 -- ./cel",
-      "proba": "honggfuzz --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "testy-fuzzingowe",
-      "wersja": "2.6 (git 940b958, 2026-09-25)",
-      "krotki_opis": "Fuzzuje programy C/C++, sterując pokryciem (także harness libFuzzera), i zapisuje awarie.",
-      "opis_szczegolowy": "Do czego: Fuzzing programow C/C++ sterowany pokryciem (hfuzz-clang, tryb LLVMFuzzerTestOneInput), zapis przypadkow awarii.\nKiedy używać: fuzzing biblioteki albo parsera C/C++; szukanie awarii na znieksztalconych danych.\nKiedy nie używać: Fuzzing AFL++ z bogatszymi trybami — afl-fuzz; Rust — cargo-fuzz; JVM — jazzer; same zniekształcone pliki — radamsa.\nWywołanie (przykład): honggfuzz -i wejscia -W wyniki --run_time 120 -- ./cel\nTest działania: `honggfuzz --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `honggfuzz -i we -W wy --run_time 15 -n 2 -- ./h` — w kilka sekund znalazł awarię (wejście „FUZ”), zapisał SIGILL.*.fuzz i raport.\nPułapki:\n- Cel buduj nakładkami hfuzz-clang/hfuzz-clang++ — bez instrumentacji honggfuzz działa na ślepo i rzadko znajduje błędy.\n- Bez `-v` rysuje interfejs terminala z kodami sterującymi — w logach agenta używaj `-v`; czas ogranicz `--run_time`.\n- Awarie zapisuje do katalogu `-W` (albo bieżącego) jako SIGSEGV.*/SIGILL.* i HONGGFUZZ.REPORT.TXT — czytaj raport, nie wyjście.\nPowiązane programy: hfuzz-clang, hfuzz-clang++, afl-fuzz, radamsa.\nWersja: 2.6 (git 940b958, 2026-09-25).\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
       "polecenie": "hurl",
       "id": "danaco-id-1023",
       "sciezka": "/danaco-nexus/danaco-programs/bin/hurl",
@@ -552,27 +427,6 @@
       "skill": "hyperfine",
       "krotki_opis": "Mierzy czas poleceń powłoki w wielu przebiegach i porównuje warianty (średnia, odchylenie).",
       "opis_szczegolowy": "Do czego: hyperfine 1.20.0: benchmark poleceń powłoki - wiele przebiegów z rozgrzewką, średnia, odchylenie, min/max, porównanie kilku wariantów naraz („x razy szybsze”) i eksport wyników do Markdown, JSON, CSV.\nKiedy używać: porównanie wydajności dwóch poleceń albo wersji programu; czas wykonania skryptu z rzetelną statystyką; benchmark przed i po optymalizacji.\nKiedy nie używać: Obciążenie serwera HTTP — autocannon albo k6; profilowanie, gdzie program traci czas — profilery z działu kod.\nWywołanie (przykład): hyperfine --warmup 3 --export-markdown wyniki.md 'node stary.js' 'node nowy.js'\nTest działania: `hyperfine --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `hyperfine --warmup 1 -r 5 --export-json hf.json 'sleep 0.01' 'sleep 0.02'` — „1.90 ± 0.04 times faster”, JSON zapisany.\nPułapki:\n- Polecenia uruchamia przez powłokę i odejmuje jej narzut — dla poleceń poniżej 5 ms dodaj `-N` (bez powłoki), inaczej wynik jest zaszumiony.\n- Na współdzielonym serwerze wyniki skaczą od obciążenia innych procesów — dodaj `--warmup 3` i `-r 10`, porównuj warianty w jednym uruchomieniu.\n- Polecenia z potokami i cudzysłowami ujmuj w apostrofy jako jeden argument.\nPowiązane programy: autocannon, k6.\nPełna instrukcja: skill „hyperfine” — /danaco-nexus/danaco-programs/katalog/skille/hyperfine/SKILL.md."
-    },
-    {
-      "polecenie": "hypothesis",
-      "id": "danaco-id-1026",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/hypothesis",
-      "dzial": "testy",
-      "do_czego": "Hypothesis - testy właściwości w Pythonie z minimalizacją kontrprzykładów: biblioteka w środowisku narzedzia (z pytest i pytest-xdist, import w testach). Polecenie /usr/bin/hypothesis (pakiet systemowy) to ghostwriter write/codemod, który bez pakietu black nie działa.",
-      "kiedy_uzywac": [
-        "testy właściwości w pytest (@given, strategies)",
-        "szukanie przypadków brzegowych parsera albo serializacji",
-        "minimalny kontrprzykład dla błędnej funkcji"
-      ],
-      "wywolanie": "python -c \"from hypothesis import given, strategies as st; given(st.integers())(lambda x: None)(); print('ok')\"",
-      "proba": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -c 'import hypothesis, xdist' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "wersja": "6.168.3",
-      "w_bramce": true,
-      "skill": "testy-mutacyjne-i-wlasciwosciowe",
-      "krotki_opis": "Testuje właściwości kodu Pythona na losowych danych i minimalizuje znalezione kontrprzykłady.",
-      "opis_szczegolowy": "Do czego: Hypothesis - testy właściwości w Pythonie z minimalizacją kontrprzykładów: biblioteka w środowisku narzedzia (z pytest i pytest-xdist, import w testach). Polecenie /usr/bin/hypothesis (pakiet systemowy) to ghostwriter write/codemod, który bez pakietu black nie działa.\nKiedy używać: testy właściwości w pytest (@given, strategies); szukanie przypadków brzegowych parsera albo serializacji; minimalny kontrprzykład dla błędnej funkcji.\nKiedy nie używać: Testy właściwości API z OpenAPI — schemathesis; ocena siły testów — mutmut.\nWywołanie (przykład): python -c \"from hypothesis import given, strategies as st; given(st.integers())(lambda x: None)(); print('ok')\"\nTest działania: `/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -c 'import hypothesis, xdist' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pytest -q -n 2 tests/` z testem `@given(st.integers(), st.integers())` przemienności dodawania — 2 passed.\nPułapki:\n- Używaj jako biblioteki w testach pytest (środowisko narzedzia); polecenie /usr/bin/hypothesis (ghostwriter) bez pakietu black kończy się błędem.\n- Baza przykładów .hypothesis/ powstaje w katalogu projektu — dodaj ją do .gitignore.\n- Domyślny limit 200 ms na przykład (`deadline`) daje fałszywe błędy na wolnym kodzie — ustaw `@settings(deadline=None)`.\nPowiązane programy: pytest, schemathesis, mutmut, coverage.\nWersja: 6.168.3.\nPełna instrukcja: skill „testy-mutacyjne-i-wlasciwosciowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-mutacyjne-i-wlasciwosciowe/SKILL.md."
     },
     {
       "polecenie": "infection",
@@ -989,24 +843,6 @@
       "opis_szczegolowy": "Do czego: Atrapa API (mock) z opisu OpenAPI i walidacja zadan/odpowiedzi wzgledem kontraktu.\nKiedy używać: front bez gotowego backendu; walidacja API wzgledem OpenAPI.\nKiedy nie używać: Testy prawdziwego API generowane z OpenAPI — schemathesis; lint opisu OpenAPI — spectral.\nWywołanie (przykład): prism mock api.yaml -h 127.0.0.1 -p 4010\nTest działania: `prism --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `prism mock api.yaml -h 127.0.0.1 -p 23414` w tle — GET /produkty/1 zwrócił przykład {\"id\":1,\"nazwa\":\"Stół\"}; serwer zatrzymany.\nPułapki:\n- Bez `-d` zwraca stałe przykłady z opisu (`example`); losowe dane według schematu daje dopiero `-d`/`--dynamic`.\n- Serwer działa do zatrzymania — w próbach uruchamiaj w tle na wolnym porcie > 20000 i zatrzymuj po PID.\n- Walidację prawdziwego API względem kontraktu daje tryb `prism proxy api.yaml http://upstream --errors`, nie `mock`.\nPowiązane programy: schemathesis, hurl, newman, spectral, openapi-generator.\nWersja: 5.16.0.\nPełna instrukcja: skill „narzedzia-web-pomocnicze” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-web-pomocnicze/SKILL.md."
     },
     {
-      "polecenie": "py.test",
-      "id": "danaco-id-1048",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/py.test",
-      "dzial": "testy",
-      "do_czego": "Stara nazwa polecenia pytest (pytest 9.1.1 ze środowiska narzedzia, Python 3.13) - działa identycznie jak pytest; w nowych skryptach i dokumentacji używaj pytest.",
-      "kiedy_uzywac": [
-        "stary skrypt CI albo tox wywołujący py.test",
-        "testy Pythona (lepiej: pytest)"
-      ],
-      "wywolanie": "py.test -q tests/",
-      "proba": "py.test --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia",
-      "krotki_opis": "Uruchamia testy Pythona tak jak pytest — stara nazwa polecenia zachowana dla zgodności.",
-      "opis_szczegolowy": "Do czego: Stara nazwa polecenia pytest (pytest 9.1.1 ze środowiska narzedzia, Python 3.13) - działa identycznie jak pytest; w nowych skryptach i dokumentacji używaj pytest.\nKiedy używać: stary skrypt CI albo tox wywołujący py.test; testy Pythona (lepiej: pytest).\nKiedy nie używać: Zawsze, gdy da się wpisać `pytest` — to ten sam program.\nWywołanie (przykład): py.test -q tests/\nTest działania: `py.test --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `py.test -q tests` — 2 passed, wynik identyczny z pytest.\nPułapki:\n- To ten sam pytest 9 ze środowiska narzedzia — w nowych skryptach wpisuj `pytest`; stara nazwa może zniknąć przy aktualizacji.\n- Zależności testowanego projektu muszą być w środowisku narzedzia albo w PYTHONPATH, inaczej import kończy się ModuleNotFoundError.\nPowiązane programy: pytest, coverage.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — stary punkt wejścia pakietu pytest (alias), nie osobny program; wystarczy alias wpisu pytest) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md."
-    },
-    {
       "polecenie": "pytest",
       "id": "danaco-id-1049",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pytest",
@@ -1027,7 +863,10 @@
       ],
       "w_bramce": true,
       "krotki_opis": "Uruchamia testy jednostkowe i integracyjne Pythona z fixtures, parametryzacją, -n auto i pokryciem.",
-      "opis_szczegolowy": "Do czego: pytest 9.1.1 (środowisko narzedzia, Python 3.13) z pytest-cov, pytest-xdist i hypothesis: testy jednostkowe i integracyjne Pythona, fixtures, parametryzacja, równoległość -n auto, pokrycie --cov. Zależności projektu muszą być w tym środowisku albo w PYTHONPATH.\nKiedy używać: testy jednostkowe projektu Pythona; testy Pythona równolegle z pokryciem kodu; testy właściwościowe z hypothesis.\nKiedy nie używać: Testy JS/TS — vitest; Rust — cargo-nextest; Go — gotestsum; ocena siły testów — mutmut.\nWywołanie (przykład): pytest -q -n auto --cov=src --cov-report=term-missing tests/\nTest działania: `pytest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pytest -q -n 2 tests/` z testem hypothesis — 2 passed w 0,36 s.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): zależności projektu muszą być w nim albo w PYTHONPATH; dla projektu z własnym venv uruchom jego `python -m pytest`.\n- Moduły z katalogu głównego projektu importuj przez `pythonpath = [\".\"]` w [tool.pytest.ini_options] — bez tego ModuleNotFoundError.\n- `-n auto` (xdist) bierze wszystkie rdzenie współdzielonego serwera — ogranicz do `-n 4`.\nPowiązane programy: coverage, hypothesis, mutmut, diff-cover, schemathesis.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md."
+      "opis_szczegolowy": "Do czego: pytest 9.1.1 (środowisko narzedzia, Python 3.13) z pytest-cov, pytest-xdist i hypothesis: testy jednostkowe i integracyjne Pythona, fixtures, parametryzacja, równoległość -n auto, pokrycie --cov. Zależności projektu muszą być w tym środowisku albo w PYTHONPATH.\nKiedy używać: testy jednostkowe projektu Pythona; testy Pythona równolegle z pokryciem kodu; testy właściwościowe z hypothesis.\nKiedy nie używać: Testy JS/TS — vitest; Rust — cargo-nextest; Go — gotestsum; ocena siły testów — mutmut.\nWywołanie (przykład): pytest -q -n auto --cov=src --cov-report=term-missing tests/\nTest działania: `pytest --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pytest -q -n 2 tests/` z testem hypothesis — 2 passed w 0,36 s.\nPułapki:\n- Działa w środowisku narzedzia (Python 3.13): zależności projektu muszą być w nim albo w PYTHONPATH; dla projektu z własnym venv uruchom jego `python -m pytest`.\n- Moduły z katalogu głównego projektu importuj przez `pythonpath = [\".\"]` w [tool.pytest.ini_options] — bez tego ModuleNotFoundError.\n- `-n auto` (xdist) bierze wszystkie rdzenie współdzielonego serwera — ogranicz do `-n 4`.\nPowiązane programy: coverage, hypothesis, mutmut, diff-cover, schemathesis.\nPełna instrukcja: skill „narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia/SKILL.md.",
+      "aliasy": [
+        "py.test"
+      ]
     },
     {
       "polecenie": "python-automatyzacja",
@@ -1067,26 +906,6 @@
       "wersja": "0.8a (git 5c32c29)",
       "krotki_opis": "Generuje zniekształcone warianty plików (JSON, XML, CSV) do testów odporności parserów i API.",
       "opis_szczegolowy": "Do czego: Generuje znieksztalcone warianty plikow wejsciowych (JSON, XML, CSV) do testow odpornosci parserow i API.\nKiedy używać: zmutowane dane testowe z przykladu; test odpornosci API na zle wejscie.\nKiedy nie używać: Fuzzing sterowany pokryciem — afl-fuzz, honggfuzz, cargo-fuzz lub jazzer; testy API z kontraktu — schemathesis.\nWywołanie (przykład): radamsa -n 100 -o wyniki/%n.json wzor.json\nTest działania: `radamsa --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `radamsa -n 5 -o rad/%n.json wzor.json` — 5 plików; `radamsa -s 7 wzor.json` — m.in. liczba 2 zamieniona na 65535535.\nPułapki:\n- Bez `-s <ziarno>` każde uruchomienie daje inne dane — do odtworzenia błędu zapisuj ziarno albo `-M meta.txt`.\n- Bez `-n` daje jeden wariant na stdout; dla wielu plików użyj `-o wyniki/%n.json` (katalog musi istnieć).\n- Sam nie wykrywa awarii — wyniki podawaj programowi w pętli i sprawdzaj kod wyjścia, albo użyj fuzzera z pokryciem (afl-fuzz).\nPowiązane programy: afl-fuzz, honggfuzz, schemathesis.\nWersja: 0.8a (git 5c32c29).\nPełna instrukcja: skill „testy-fuzzingowe” — /danaco-nexus/danaco-programs/katalog/skille/testy-fuzzingowe/SKILL.md."
-    },
-    {
-      "polecenie": "reg-cli",
-      "id": "danaco-id-1052",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/reg-cli",
-      "dzial": "testy",
-      "do_czego": "Porownanie katalogow zrzutow (przed/po) z raportem HTML roznic - regresja wizualna wielu stron (instalacja globalna Node).",
-      "kiedy_uzywac": [
-        "raport roznic wizualnych calego serwisu",
-        "czy zmiana CSS popsula wyglad",
-        "porownanie zrzutow przed i po"
-      ],
-      "wywolanie": "reg-cli po/ przed/ roznice/ -R raport.html -M 0.05",
-      "proba": "reg-cli --version >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "regresja-wizualna",
-      "wersja": "0.19.0-rc3",
-      "krotki_opis": "Porównuje katalogi zrzutów przed i po i tworzy raport HTML różnic dla wielu stron.",
-      "opis_szczegolowy": "Do czego: Porownanie katalogow zrzutow (przed/po) z raportem HTML roznic - regresja wizualna wielu stron (instalacja globalna Node).\nKiedy używać: raport roznic wizualnych calego serwisu; czy zmiana CSS popsula wyglad; porownanie zrzutow przed i po.\nKiedy nie używać: Dwa pojedyncze obrazy — odiff; zrzuty stron w wielu szerokościach od zera — backstop.\nWywołanie (przykład): reg-cli po/ przed/ roznice/ -R raport.html -M 0.05\nTest działania: `reg-cli --version >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `reg-cli po/ przed/ roznice/ -R raport.html -M 0.05` — „1 file(s) changed”, kod 1, obraz różnic i raport HTML.\nPułapki:\n- Kolejność argumentów: najpierw katalog aktualnych zrzutów, potem wzorcowych, potem różnic: `reg-cli po/ przed/ roznice/`.\n- `-M` to czułość koloru na piksel (YIQ), a dopuszczalny odsetek różnych pikseli ustawia `-T`; pomylenie ich daje fałszywe wyniki.\n- Kończy się kodem 1 przy zmianach; nowe i usunięte obrazy traktuje jako błąd dopiero z `-E`.\nPowiązane programy: odiff, backstop, playwright.\nWersja: 0.19.0-rc3.\nPełna instrukcja: skill „regresja-wizualna” — /danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna/SKILL.md."
     },
     {
       "polecenie": "schemathesis",

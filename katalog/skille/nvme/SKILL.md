@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie nvme, logi i identyfikacja 
 metadata:
   danaco-id: danaco-id-1205
   program: nvme
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "2.16"
 ---

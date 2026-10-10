@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer
 metadata:
   danaco-id: danaco-id-0270
   program: free
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "procps-ng 4.0.4"
 ---

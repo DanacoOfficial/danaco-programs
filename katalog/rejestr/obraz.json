@@ -258,26 +258,6 @@
       "opis_szczegolowy": "Do czego: djxl (libjxl 0.12.0): dekoduje JPEG XL do PNG, APNG, PPM, PFM albo JPEG — plik z cjxl --lossless_jpeg=1 odtwarza oryginalny JPEG bit w bit; wyciąga też metadane EXIF, XMP i JUMBF.\nKiedy używać: plik .jxl (JPEG XL) do PNG albo JPEG; odtwórz oryginalny JPEG z archiwum JPEG XL; wyciągnij EXIF z pliku JPEG XL.\nKiedy nie używać: Podgląd parametrów pliku bez dekodowania — jxlinfo; konwersja wielu formatów ze skalowaniem — vips.\nWywołanie (przykład): djxl zdjecie.jxl zdjecie-odtworzone.jpg\nTest działania: `djxl --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Odtworzenie JPEG działa tylko dla plików z cjxl `--lossless_jpeg=1` (jxlinfo: „JPEG bitstream reconstruction data available”); inne dekoduj do PNG.\n- Format wyjścia wybiera rozszerzenie — `.jpg` przy pliku bez danych rekonstrukcji koduje JPEG od nowa, ze stratą.\nPowiązane programy: cjxl, jxlinfo, magick, vips.\nPełna instrukcja: skill „kompresja-obrazow” — /danaco-nexus/danaco-programs/katalog/skille/kompresja-obrazow/SKILL.md."
     },
     {
-      "polecenie": "dssim",
-      "id": "danaco-id-0961",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/dssim",
-      "dzial": "obraz",
-      "do_czego": "Percepcyjna różnica obrazów (SSIM w Lab, wieloskalowo) — wybór najniższej jakości kompresji bez widocznej straty; mapa różnic.",
-      "kiedy_uzywac": [
-        "dobór jakości JPEG WebP AVIF",
-        "kontrola po kompresji zdjęć",
-        "mapa miejsc różnic dwóch obrazów"
-      ],
-      "wywolanie": "dssim oryginal.png q70.jpg q80.jpg",
-      "proba": "dssim 2>&1 | grep -q Usage",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "regresja-wizualna-obrazow",
-      "wersja": "3.4.0",
-      "krotki_opis": "Mierzy percepcyjną różnicę obrazów (SSIM w Lab) i zapisuje mapę miejsc różnic.",
-      "opis_szczegolowy": "Do czego: Percepcyjna różnica obrazów (SSIM w Lab, wieloskalowo) — wybór najniższej jakości kompresji bez widocznej straty; mapa różnic.\nKiedy używać: dobór jakości JPEG WebP AVIF; kontrola po kompresji zdjęć; mapa miejsc różnic dwóch obrazów.\nKiedy nie używać: Ocena w skali 0–100 do progów jakości — ssimulacra2; zrzuty stron w testach regresji wizualnej — odiff.\nWywołanie (przykład): dssim oryginal.png q70.jpg q80.jpg\nTest działania: `dssim 2>&1 | grep -q Usage` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Wynik 0 = identyczne, im więcej, tym gorzej (odwrotnie niż SSIMULACRA2); pierwszy argument to wzorzec, potem dowolnie wiele wariantów.\n- Obrazy muszą mieć te same wymiary; mapę różnic zapisuje tylko z `-o mapa.png` (przy jednym porównaniu).\nPowiązane programy: ssimulacra2, butteraugli, odiff, magick.\nWersja: 3.4.0.\nPełna instrukcja: skill „regresja-wizualna-obrazow” — /danaco-nexus/danaco-programs/katalog/skille/regresja-wizualna-obrazow/SKILL.md."
-    },
-    {
       "polecenie": "enfuse",
       "id": "danaco-id-0963",
       "sciezka": "/danaco-nexus/danaco-programs/bin/enfuse",
@@ -834,25 +814,6 @@
       "opis_szczegolowy": "Do czego: rembg 2.0.84: usuwa tło ze zdjęć lokalnymi modelami ONNX na CPU (bria-rmbg, birefnet-general i -portrait, isnet-general-use, u2net, u2netp, silueta, u2net_human_seg); plik, katalog, strumień albo serwer HTTP. Nakładka bez -m używa bria-rmbg (najlepszy w porównaniu 09.10.2026).\nKiedy używać: usuń tło ze zdjęcia produktu; produkt na przezroczystym tle do sklepu; wsadowo usuń tło z katalogu zdjęć; sama maska obiektu do dalszej obróbki (-om).\nKiedy nie używać: Włosy, szkło, cienkie krawędzie - transparent-background; szybki podgląd - -m isnet-general-use (bria-rmbg liczy ok. 17 s na obraz).\nWywołanie (przykład): rembg i -m isnet-general-use produkt.jpg produkt-bez-tla.png\nTest działania: `rembg --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Bez `-m` nakładka wybiera bria-rmbg (ok. 17 s i ok. 9,4 GB pamięci na obraz 1024 px); do szybkich prób podawaj `-m isnet-general-use`.\n- Na stderr pojawia się ostrzeżenie onnxruntime o telemetrii („Failed to persist telemetry device ID”) — niegroźne.\n- Mały obiekt na dużym tle bywa wycięty częściowo — sprawdź alfę wyniku; do włosów i szkła lepszy transparent-background.\nPowiązane programy: transparent-background, python-rembg, pymatting, iopaint.\nPełna instrukcja: skill „rembg” — /danaco-nexus/danaco-programs/katalog/skille/rembg/SKILL.md."
     },
     {
-      "polecenie": "rimage",
-      "id": "danaco-id-0992",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/rimage",
-      "dzial": "obraz",
-      "do_czego": "rimage 0.14.0: wsadowa optymalizacja i skalowanie zdjęć koderami MozJPEG, AVIF, WebP, JPEG XL, OxiPNG jednym poleceniem.",
-      "kiedy_uzywac": [
-        "paczka zdjęć klienta na stronę",
-        "zdjęcia w AVIF/WebP z przeskalowaniem"
-      ],
-      "wywolanie": "rimage mozjpeg -q 80 --resize 1920w -d wynik/ zdjecia/*.jpg",
-      "proba": "rimage --version >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "kompresja-obrazow",
-      "wersja": "0.14.0",
-      "krotki_opis": "Optymalizuje i skaluje wsadowo zdjęcia do MozJPEG, AVIF, WebP, JPEG XL lub OxiPNG.",
-      "opis_szczegolowy": "Do czego: rimage 0.14.0: wsadowa optymalizacja i skalowanie zdjęć koderami MozJPEG, AVIF, WebP, JPEG XL, OxiPNG jednym poleceniem.\nKiedy używać: paczka zdjęć klienta na stronę; zdjęcia w AVIF/WebP z przeskalowaniem.\nKiedy nie używać: Pełna kontrola jednego kodera — avifenc, cwebp, cjpegli; wsad do docelowego rozmiaru pliku — caesiumclt.\nWywołanie (przykład): rimage mozjpeg -q 80 --resize 1920w -d wynik/ zdjecia/*.jpg\nTest działania: `rimage --version >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Bez `-d katalog` zapisuje obok wejścia z rozszerzeniem kodera — przy JPEG→mozjpeg nadpisuje oryginał; używaj `-d` albo `-s przyrostek`.\n- Podkomenda (mozjpeg, avif, webp…) musi być pierwsza; opcje jakości i `--resize` są specyficzne dla podkomendy (`rimage mozjpeg --help`).\n- AVIF i WebP tylko statyczne — animacje są spłaszczane do pierwszej klatki.\nPowiązane programy: caesiumclt, vips, sharp, avifenc, cjxl.\nWersja: 0.14.0.\nPełna instrukcja: skill „kompresja-obrazow” — /danaco-nexus/danaco-programs/katalog/skille/kompresja-obrazow/SKILL.md."
-    },
-    {
       "polecenie": "sharp",
       "id": "danaco-id-0993",
       "sciezka": "/danaco-nexus/danaco-programs/bin/sharp",
@@ -891,52 +852,6 @@
       "opis_szczegolowy": "Do czego: SSIMULACRA 2: percepcyjna ocena jakości obrazu względem wzorca (100 = identyczny, >90 bardzo wysoka, <50 widoczne wady).\nKiedy używać: dobór jakości eksportu; kontrola kompresji obrazu.\nKiedy nie używać: Mapa miejsc różnic — dssim; maksymalna lokalna wada — butteraugli.\nWywołanie (przykład): ssimulacra2 wzor.png test.jpg\nTest działania: `ssimulacra2 2>&1 | grep -qi usage` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Wynik może być ujemny przy silnych wadach; kolejność: najpierw wzorzec, potem obraz testowany.\n- Obrazy muszą mieć te same wymiary; nie zna `--version` ani `--help` — wypisuje tylko składnię.\nPowiązane programy: butteraugli, dssim, benchmark_xl, cjpegli, avifenc.\nWersja: libjxl 0.12.0.\nPełna instrukcja: skill „jakosc-obrazu-metryki” — /danaco-nexus/danaco-programs/katalog/skille/jakosc-obrazu-metryki/SKILL.md."
     },
     {
-      "polecenie": "tifffile",
-      "id": "danaco-id-0995",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tifffile",
-      "dzial": "obraz",
-      "do_czego": "tifffile 2026.9.15 (środowisko dokumenty): wypisuje strukturę i tagi plików TIFF, BigTIFF i OME-TIFF (strony, serie, kompresja, DPI, metadane) bez okna; obrazów LZW i JPEG nie dekoduje (brak imagecodecs), podglądu brak (brak matplotlib).",
-      "kiedy_uzywac": [
-        "sprawdź tagi i strony pliku TIFF ze skanera",
-        "metadane skanu TIFF: DPI, kompresja, głębia",
-        "struktura wielostronicowego TIFF albo OME-TIFF"
-      ],
-      "wywolanie": "tifffile skan.tif",
-      "proba": "tifffile --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dokumenty-narzedzia",
-      "kiedy_NIE_uzywac": "Konwersja TIFF do innych formatów - magick albo vips; metadane EXIF i XMP - exiftool.",
-      "krotki_opis": "Wypisuje strukturę i tagi plików TIFF, BigTIFF i OME-TIFF bez okna.",
-      "opis_szczegolowy": "Do czego: tifffile 2026.9.15 (środowisko dokumenty): wypisuje strukturę i tagi plików TIFF, BigTIFF i OME-TIFF (strony, serie, kompresja, DPI, metadane) bez okna; obrazów LZW i JPEG nie dekoduje (brak imagecodecs), podglądu brak (brak matplotlib).\nKiedy używać: sprawdź tagi i strony pliku TIFF ze skanera; metadane skanu TIFF: DPI, kompresja, głębia; struktura wielostronicowego TIFF albo OME-TIFF.\nKiedy nie używać: Konwersja TIFF do innych formatów - magick albo vips; metadane EXIF i XMP - exiftool.\nWywołanie (przykład): tifffile skan.tif\nTest działania: `tifffile --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pliki skompresowane LZW lub JPEG zgłaszają błąd „requires the 'imagecodecs' package” — tagi są czytelne, piksele nie.\n- Na końcu próbuje podglądu i wypisuje „No module named 'matplotlib'” — to nie awaria; do podglądu użyj magick albo vips.\nPowiązane programy: exiftool, vips, magick, oiiotool.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — skrypt pakietu tifffile ze środowiska python-dokumenty (zależność innych bibliotek); bez imagecodecs nie dekoduje typowych TIFF-ów LZW) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dokumenty-narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/dokumenty-narzedzia/SKILL.md."
-    },
-    {
-      "polecenie": "transparent-background",
-      "id": "danaco-id-0996",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/transparent-background",
-      "dzial": "obraz",
-      "do_czego": "transparent-background 1.3.4 (InSPyReNet, CPU): usuwa tło z bardzo dokładnymi krawędziami (włosy, szkło, prześwity) z obrazów, katalogów i filmów; wynik RGBA, maska, zielone, białe albo rozmyte tło. Tryb base ok. 2,5 min z wczytaniem modelu, fast ok. 20 s.",
-      "kiedy_uzywac": [
-        "usuń tło z portretu z włosami",
-        "usuń tło z packshotu z trudnymi krawędziami",
-        "zielone albo białe tło za obiektem w filmie",
-        "maska obiektu (--type map) do kompozycji"
-      ],
-      "wywolanie": "transparent-background --source zdjecie.jpg --dest wynik/ --type rgba --mode fast",
-      "proba": "transparent-background --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "transparent-background",
-      "kiedy_NIE_uzywac": "Szybkie proste wycięcie wielu zdjęć - rembg.",
-      "wersja": "1.3.4",
-      "krotki_opis": "Usuwa tło z dokładnymi krawędziami (włosy, szkło) modelem InSPyReNet z obrazów i filmów.",
-      "opis_szczegolowy": "Do czego: transparent-background 1.3.4 (InSPyReNet, CPU): usuwa tło z bardzo dokładnymi krawędziami (włosy, szkło, prześwity) z obrazów, katalogów i filmów; wynik RGBA, maska, zielone, białe albo rozmyte tło. Tryb base ok. 2,5 min z wczytaniem modelu, fast ok. 20 s.\nKiedy używać: usuń tło z portretu z włosami; usuń tło z packshotu z trudnymi krawędziami; zielone albo białe tło za obiektem w filmie; maska obiektu (--type map) do kompozycji.\nKiedy nie używać: Szybkie proste wycięcie wielu zdjęć - rembg.\nWywołanie (przykład): transparent-background --source zdjecie.jpg --dest wynik/ --type rgba --mode fast\nTest działania: `transparent-background --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Tryb base trwa ok. 2,5 min z wczytaniem modelu — do serii używaj `--mode fast` (kilka sekund na obraz).\n- Wynik ma nazwę `<plik>_rgba.png` w katalogu `--dest` (tworzy go sam); inne typy (`--type map`, `green`) zapisuje jako JPEG `<plik>_map.jpg`.\n- Konfigurację trzyma w `.transparent-background` — nakładka kieruje ją do /danaco-nexus/danaco-cache/konta/<konto> (bez tego błąd Permission denied w ~).\nPowiązane programy: rembg, pymatting, iopaint, python-rembg.\nWersja: 1.3.4.\nPełna instrukcja: skill „transparent-background” — /danaco-nexus/danaco-programs/katalog/skille/transparent-background/SKILL.md.",
-      "proba_zapisu": "magick -size 128x128 gradient:red-blue o.png && transparent-background --source o.png --dest tb --type rgba --mode fast",
-      "zapis_w_instalacji": {
-        "zapisuje": false
-      }
-    },
-    {
       "polecenie": "vips",
       "id": "danaco-id-0997",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vips",
@@ -954,30 +869,6 @@
       "skill": "vips",
       "krotki_opis": "Przetwarza bardzo duże obrazy strumieniowo: miniatury, skalowanie, konwersje, kafelki DeepZoom.",
       "opis_szczegolowy": "Do czego: libvips 8.18 (vips, vipsthumbnail, vipsheader): bardzo szybka obróbka dużych obrazów strumieniowo przy małym zużyciu RAM — miniatury, skalowanie, konwersja (JPEG, PNG, WebP, AVIF i HEIF, JPEG XL, TIFF, PDF przez poppler), kafelki DeepZoom (dzsave).\nKiedy używać: miniatury z bardzo dużych zdjęć i skanów; konwersja do webp albo avif wielu zdjęć; kafelki DeepZoom do podglądu dużego skanu.\nKiedy nie używać: Tekst, znaki wodne i złożone kompozycje — magick; wsady z wiersza poleceń w Node — sharp.\nWywołanie (przykład): vips thumbnail zdjecie.jpg 'zdjecie-web.webp[Q=80]' 1600\nTest działania: `vips --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Opcje zapisu podaje się w nawiasach przy nazwie pliku (`'wynik.webp[Q=80,strip]'`) — w apostrofach, bo powłoka interpretuje nawiasy.\n- `vips thumbnail` przyjmuje szerokość docelową; do dopasowania wysokości dodaj `--height`, a do wycinania `--crop centre`.\n- PDF wczytuje przez poppler z 72 DPI — dla ostrości podaj `[dpi=300]` przy pliku wejściowym.\nPowiązane programy: sharp, magick, imgproxy, avifenc, cjxl.\nPełna instrukcja: skill „vips” — /danaco-nexus/danaco-programs/katalog/skille/vips/SKILL.md."
-    },
-    {
-      "polecenie": "zopflipng",
-      "id": "danaco-id-0998",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/zopflipng",
-      "dzial": "obraz",
-      "do_czego": "Najmocniejsza bezstratna kompresja PNG (zopflipng) i gzip (zopfli) — wolna; na grafikach płaskich zwykle mniejsze pliki niż oxipng.",
-      "kiedy_uzywac": [
-        "ostatnie zmniejszenie PNG przed publikacją",
-        "logo i ikony PNG na stronę",
-        "prekompresja css js svg do .gz"
-      ],
-      "wywolanie": "zopflipng -m -y wejscie.png wyjscie.png",
-      "proba": "command -v zopflipng zopfli >/dev/null",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "kompresja-obrazu-maksymalna",
-      "kiedy_NIE_uzywac": "Duże wsady na czas — oxipng; zmiana palety — najpierw pngquant.",
-      "wersja": "1.0.3",
-      "aliasy": [
-        "zopfli"
-      ],
-      "krotki_opis": "Bezstratnie i bardzo wolno dociska PNG algorytmem Zopfli; zopfli kompresuje do gzip.",
-      "opis_szczegolowy": "Do czego: Najmocniejsza bezstratna kompresja PNG (zopflipng) i gzip (zopfli) — wolna; na grafikach płaskich zwykle mniejsze pliki niż oxipng.\nKiedy używać: ostatnie zmniejszenie PNG przed publikacją; logo i ikony PNG na stronę; prekompresja css js svg do .gz.\nKiedy nie używać: Duże wsady na czas — oxipng; zmiana palety — najpierw pngquant.\nWywołanie (przykład): zopflipng -m -y wejscie.png wyjscie.png\nTest działania: `command -v zopflipng zopfli >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Bez `-y` pyta przed nadpisaniem istniejącego pliku wyjściowego i w skrypcie się zawiesza.\n- `-m` (więcej iteracji) wydłuża czas wielokrotnie; na zdjęciowych PNG zysk bywa mniejszy niż z oxipng — porównaj rozmiary.\n- Domyślnie zachowuje tylko podstawowe chunki — profil ICC zachowaj `--keepchunks=iCCP`.\nPowiązane programy: oxipng, pngquant.\nAliasy i polecenia pakietu (katalog/aliasy.json): zopfli.\nWersja: 1.0.3.\nPełna instrukcja: skill „kompresja-obrazu-maksymalna” — /danaco-nexus/danaco-programs/katalog/skille/kompresja-obrazu-maksymalna/SKILL.md."
     },
     {
       "polecenie": "oiiotool",

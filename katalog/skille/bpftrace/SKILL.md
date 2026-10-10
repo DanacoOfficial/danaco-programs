@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie bpftrace, wymaga roota (sud
 metadata:
   danaco-id: danaco-id-0252
   program: bpftrace
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "0.25.0"
 ---

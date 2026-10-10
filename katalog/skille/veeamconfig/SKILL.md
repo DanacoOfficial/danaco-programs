@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie pr
 metadata:
   danaco-id: danaco-id-1220
   program: veeamconfig
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "13.1.1.4"
 ---

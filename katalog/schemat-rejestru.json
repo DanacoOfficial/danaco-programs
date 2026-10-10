@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Rejestr programow serwera Danaco (/danaco-nexus/danaco-programs)",
-  "description": "Jeden plik na dzial: rejestr/<dzial>.json. Dzialy wedlug funkcji programu, opisy w dzialy.json. Wpis = jedno polecenie w PATH. Model widzi najpierw tylko `polecenie [dzial]: do_czego`, wiec do_czego musi samo wystarczyc do wyboru; krotki_opis to jedno zdanie (co robi), opis_szczegolowy - do czego, kiedy, wywolanie z przykladem, test dzialania i pulapki; pelna instrukcja - w skille/<skill>/SKILL.md. Nakladki bin/ bedace aliasem albo poleceniem pomocniczym pakietu pozycji glownej - katalog/aliasy.json (pole alias_of, $defs/alias). Walidacja: zbuduj_indeks.py (kod wyjscia 1 przy bledach).",
+  "description": "Jeden plik na dzial: rejestr/<dzial>.json. Dzialy wedlug funkcji programu, opisy w dzialy.json (450-500 znakow). Trzy poziomy informacji dla modelu: opis dziedziny (dzialy.json, narzedzie dzialy), krotki_opis (narzedzie lista), opis_szczegolowy z paczka skilla (narzedzie opis). Wpis = jedno polecenie w PATH; pelna instrukcja - jedna paczka skille/<nazwa-polecenia>/ (standard-skilli.md). Okres przejsciowy: wpis z polem standard=2 spelnia nowe dlugosci i uklad opisu, wpis bez tego pola - stare dlugosci (zbuduj_indeks.py tylko je liczy). Nakladki bin/ bedace aliasem albo poleceniem pomocniczym pakietu pozycji glownej - katalog/aliasy.json (pole alias_of, $defs/alias). Walidacja: zbuduj_indeks.py (kod wyjscia 1 przy bledach).",
   "type": "object",
   "required": [
     "dzial",
@@ -22,6 +22,7 @@
         "web",
         "dane",
         "devops",
+        "diagnostyka",
         "bezpieczenstwo",
         "ai",
         "mobilne",
@@ -143,7 +144,7 @@
           },
           "skill": {
             "type": "string",
-            "description": "nazwa katalogu skille/<skill>/SKILL.md z pelna instrukcja"
+            "description": "nazwa katalogu skille/<skill>/ z paczka skilla; w standardzie 2 zawsze wlasna paczka programu: nazwa polecenia malymi literami, znaki spoza a-z0-9 zamienione na -, + na plus"
           },
           "kiedy_NIE_uzywac": {
             "type": "string",
@@ -191,14 +192,14 @@
           "krotki_opis": {
             "type": "string",
             "minLength": 15,
-            "maxLength": 120,
-            "description": "jedno zdanie, do ok. 100 znakow: konkretnie co robi program (bez nazwy produktu na poczatku, bez reklamy)"
+            "maxLength": 500,
+            "description": "opis krotki w wykazie dziedziny (narzedzie lista serwera MCP): jeden akapit w jednym wierszu, po polsku, co program robi, czym sie wyroznia i kiedy go wybrac; bez nazwy programu na poczatku i bez reklamy. Standard 2: 450-500 znakow; wpis bez pola standard: przejsciowo 15-500"
           },
           "opis_szczegolowy": {
             "type": "string",
             "minLength": 300,
             "maxLength": 8000,
-            "description": "szczegolowy opis w punktach: Do czego; Kiedy uzywac; Kiedy nie; Wywolanie (przyklad); Test dzialania; Pulapki; Skill/powiazane programy"
+            "description": "opis pelny (narzedzie opis serwera MCP, wyswietlany razem z paczka skilla), wiersze w stalym ukladzie sekcji: Do czego:, Kiedy używać:, Kiedy nie używać:, Wywołanie (przykład):, Test działania:, Pułapki:, Powiązane programy:, Pełna instrukcja: (opcjonalnie Wejście i wyjście: po Kiedy nie używać:, Aliasy: przed Pełna instrukcja:). Standard 2: 1200-3000 znakow i uklad sprawdzany przez zbuduj_indeks.py"
           },
           "aliasy": {
             "type": "array",
@@ -276,17 +277,37 @@
             "pattern": "^danaco-id-[0-9]{4}$",
             "description": "stały indeks zasobu z katalog/indeksy.json (nadaje katalog/indeksy.py, nigdy nie używany ponownie)"
           },
-          "opis_wykaz": {
-            "type": "string",
-            "minLength": 160,
-            "maxLength": 200,
-            "description": "opis w wykazie programów dziedziny (serwer MCP danaco-<dziedzina>, narzędzie lista): co program robi i do czego go użyć"
-          },
-          "opis_pelny": {
-            "type": "string",
-            "minLength": 360,
-            "maxLength": 450,
-            "description": "pełny opis programu (narzędzie opis serwera MCP dziedziny): zastosowania, wejście i wyjście, ograniczenia, kiedy inny program"
+          "standard": {
+            "type": "integer",
+            "enum": [
+              2
+            ],
+            "description": "wersja standardu opisow i skilla wpisu (standard-skilli.md): 2 = przepisany wedlug decyzji wlasciciela z 10.10.2026 (krotki_opis 450-500, opis_szczegolowy 1200-3000 w ukladzie sekcji, wlasna paczka skilla skille/<nazwa-polecenia>/). Brak pola = wpis jeszcze nieprzepisany (okres przejsciowy)"
+          }
+        },
+        "if": {
+          "required": [
+            "standard"
+          ],
+          "properties": {
+            "standard": {
+              "const": 2
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "skill"
+          ],
+          "properties": {
+            "krotki_opis": {
+              "minLength": 450,
+              "maxLength": 500
+            },
+            "opis_szczegolowy": {
+              "minLength": 1200,
+              "maxLength": 3000
+            }
           }
         }
       }

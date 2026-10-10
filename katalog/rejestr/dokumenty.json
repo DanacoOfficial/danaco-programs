@@ -42,51 +42,6 @@
       "opis_szczegolowy": "Do czego: Wykrywa skanery sieciowe eSCL/AirScan (Avahi, DNS-SD) i WSD (WS-Discovery) w sieci lokalnej i wypisuje gotowy fragment pliku airscan.conf z adresami; bez CUPS i sterowników producenta — potem skanuje scanimage.\nKiedy używać: jakie skanery są w sieci; znajdź skaner sieciowy eSCL, AirScan albo WSD; adres skanera przed skanowaniem przez scanimage.\nKiedy nie używać: Gdy adres skanera jest znany, od razu skanuj przez scanimage; do drukarek IPP służą ipptool i lp.\nWywołanie (przykład): airscan-discover\nTest działania: `airscan-discover -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `timeout 30 airscan-discover` zakończył się po 5 s z pustą sekcją `[devices]` (w sieci serwera brak skanerów).\nPułapki:\n- Na danaco-nexus (serwer bez sieci biurowej) zwraca po ok. 5 s samo `[devices]` — pusta lista to brak skanerów w tej sieci, nie błąd programu.\n- Wykrywa tylko urządzenia w tym samym segmencie sieci (mDNS, WS-Discovery); skaner za VPN trzeba wpisać ręcznie adresem w airscan.conf.\nPowiązane programy: scanimage, ipptool, lp.\nWersja: 0.99.36 (sane-airscan).\nPełna instrukcja: skill „druk-i-skanowanie-sieciowa” — /danaco-nexus/danaco-programs/katalog/skille/druk-i-skanowanie-sieciowa/SKILL.md."
     },
     {
-      "polecenie": "argos-translate",
-      "id": "danaco-id-0374",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/argos-translate",
-      "dzial": "dokumenty",
-      "do_czego": "Tlumaczenie maszynowe offline pl->en i en->pl (Argos Translate, CTranslate2) bez wysylania tekstu poza serwer.",
-      "kiedy_uzywac": [
-        "przetlumacz tekst pl na en",
-        "przetlumacz tekst en na pl",
-        "tlumaczenie poufnego dokumentu"
-      ],
-      "wywolanie": "argos-translate --from pl --to en \"tekst\"",
-      "proba": "argos-translate --from pl --to en 'Dzien dobry.' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "argos-translate",
-      "kiedy_NIE_uzywac": "teksty prawne i marketingowe do publikacji - jakosc wymaga korekty",
-      "wersja": "1.11.0",
-      "krotki_opis": "Tłumaczy tekst offline między polskim a angielskim modelami Argos na CPU, bez wysyłania danych.",
-      "opis_szczegolowy": "Do czego: Tlumaczenie maszynowe offline pl->en i en->pl (Argos Translate, CTranslate2) bez wysylania tekstu poza serwer.\nKiedy używać: przetlumacz tekst pl na en; przetlumacz tekst en na pl; tlumaczenie poufnego dokumentu.\nKiedy nie używać: teksty prawne i marketingowe do publikacji - jakosc wymaga korekty\nWywołanie (przykład): argos-translate --from pl --to en \"tekst\"\nTest działania: `argos-translate --from pl --to en 'Dzien dobry.' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `argos-translate --from pl --to en 'Faktura zostanie wysłana jutro rano.'` zwrócił w 3 s „The invoice will be sent tomorrow morning.”.\nPułapki:\n- Na serwerze są tylko pary pl→en i en→pl; inne języki (`--to de`) kończą się błędem — sprawdź `argospm list` albo użyj madlad.\n- Pierwsze wywołanie ładuje model ok. 3 s; przy wielu krótkich tekstach tłumacz cały plik w jednym wywołaniu, nie w pętli po zdaniach.\nPowiązane programy: argospm, madlad, translateLocally.\nAliasy i polecenia pakietu (katalog/aliasy.json): argospm.\nWersja: 1.11.0.\nPełna instrukcja: skill „python-tlumacz” — /danaco-nexus/danaco-programs/katalog/skille/python-tlumacz/SKILL.md.",
-      "aliasy": [
-        "argospm"
-      ]
-    },
-    {
-      "polecenie": "aspell",
-      "id": "danaco-id-0375",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/aspell",
-      "dzial": "dokumenty",
-      "do_czego": "Sprawdzanie pisowni po polsku (slownik SJP.PL): lista slow spoza slownika i propozycje poprawek, w potoku.",
-      "kiedy_uzywac": [
-        "szybka kontrola literowek w tekscie strony",
-        "lista podejrzanych slow w pliku",
-        "brak polskich znakow w opisach"
-      ],
-      "wywolanie": "aspell -l pl list < tekst.txt | sort -u",
-      "proba": "echo klijenta | aspell -l pl list | grep -q klijenta",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-jezykowe-pl",
-      "kiedy_NIE_uzywac": "Gramatyka i interpunkcja - languagetool; kod i Markdown z wlasnym slownikiem - cspell.",
-      "wersja": "0.60.8.2 + pl 20250101",
-      "krotki_opis": "Wypisuje słowa spoza słownika polskiego i podpowiada poprawki, czytając tekst z potoku.",
-      "opis_szczegolowy": "Do czego: Sprawdzanie pisowni po polsku (slownik SJP.PL): lista slow spoza slownika i propozycje poprawek, w potoku.\nKiedy używać: szybka kontrola literowek w tekscie strony; lista podejrzanych slow w pliku; brak polskich znakow w opisach.\nKiedy nie używać: Gramatyka i interpunkcja - languagetool; kod i Markdown z wlasnym slownikiem - cspell.\nWywołanie (przykład): aspell -l pl list < tekst.txt | sort -u\nTest działania: `echo klijenta | aspell -l pl list | grep -q klijenta` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `echo 'Wysłałem klijentowi ofertę wczoraj.' | aspell -l pl list` wskazał tylko „klijentowi”, a `-a` podpowiedział „klientowi” jako pierwszą poprawkę.\nPułapki:\n- `aspell list` wypisuje każde wystąpienie osobno i w kolejności tekstu — do raportu dodaj `| sort -u`.\n- Dla HTML i Markdown dodaj `--mode=html` albo `--mode=markdown`, inaczej znaczniki i adresy trafią na listę błędów.\n- Bez ustawionego LANG (np. środowisko z samego /etc/environment) czyta UTF-8 jako 8-bit i zgłasza „Wys�”, „ofert�” — dodawaj `--encoding=utf-8` i zawsze `-l pl`.\nPowiązane programy: hunspell, languagetool, cspell, copy-sprawdz.\nWersja: 0.60.8.2 + pl 20250101.\nPełna instrukcja: skill „narzedzia-jezykowe-pl” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-jezykowe-pl/SKILL.md."
-    },
-    {
       "polecenie": "camelot",
       "id": "danaco-id-0376",
       "sciezka": "/danaco-nexus/danaco-programs/bin/camelot",
@@ -751,26 +706,6 @@
       "opis_szczegolowy": "Do czego: Zamienia PDF, DOCX, XLSX, PPTX, HTML i inne dokumenty na Markdown dla modeli jezykowych.\nKiedy używać: dokument do Markdown; tresc zalacznika do analizy przez model; arkusz lub prezentacja do tekstu.\nKiedy nie używać: Wierny układ strony, tabele i kolejność czytania z PDF — docling; zwykły tekst z PDF z zachowaniem kolumn — pdftotext -layout.\nWywołanie (przykład): markitdown plik.docx -o plik.md\nTest działania: `markitdown --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `markitdown a.docx` dał Markdown z nagłówkiem i tabelą (z pustym wierszem nagłówka); `markitdown a.pdf` — tekst bez tabeli Markdown.\nPułapki:\n- Z PDF wyciąga sam tekst — tabele tracą strukturę („Miesiąc Kwota” w jednym wierszu); dla tabel w PDF użyj docling lub camelot.\n- Z tabel DOCX robi tabelę z pustym pierwszym wierszem nagłówka, a właściwy nagłówek ląduje w danych — popraw przed dalszą obróbką.\n- Skany bez warstwy tekstu dają pusty wynik — najpierw ocrmypdf.\nPowiązane programy: docling, pdftotext, pandoc, ocrmypdf, camelot.\nWersja: 0.1.8.\nPełna instrukcja: skill „dokumenty-markdown-i-podpis” — /danaco-nexus/danaco-programs/katalog/skille/dokumenty-markdown-i-podpis/SKILL.md."
     },
     {
-      "polecenie": "marko",
-      "id": "danaco-id-0418",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/marko",
-      "dzial": "dokumenty",
-      "do_czego": "Marko 2.2 (środowisko dzwiek/glos): zamienia Markdown (CommonMark, z -e gfm tabele i przekreślenia w stylu GitHub) na HTML z pliku albo stdin; lekki parser w Pythonie z rozszerzeniami.",
-      "kiedy_uzywac": [
-        "zamień Markdown na HTML",
-        "README.md do HTML w skrypcie",
-        "Markdown w stylu GitHub (gfm) na stronę"
-      ],
-      "wywolanie": "marko -e gfm -o README.html README.md",
-      "proba": "printf '# Test' | marko 2>/dev/null | grep -q h1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dokumenty-markdown-i-podpis",
-      "wersja": "2.2.4",
-      "krotki_opis": "Zamienia Markdown na HTML lekkim parserem w Pythonie, z rozszerzeniem tabel GitHuba (-e gfm).",
-      "opis_szczegolowy": "Do czego: Marko 2.2 (środowisko dzwiek/glos): zamienia Markdown (CommonMark, z -e gfm tabele i przekreślenia w stylu GitHub) na HTML z pliku albo stdin; lekki parser w Pythonie z rozszerzeniami.\nKiedy używać: zamień Markdown na HTML; README.md do HTML w skrypcie; Markdown w stylu GitHub (gfm) na stronę.\nKiedy nie używać: Pełny dokument HTML z szablonem, spisem treści lub konwersja do DOCX i PDF — pandoc.\nWywołanie (przykład): marko -e gfm -o README.html README.md\nTest działania: `printf '# Test' | marko 2>/dev/null | grep -q h1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `marko -e gfm m.md` zamienił tabelę GFM na `<table>` z `<thead>`, a `marko m.md` bez rozszerzenia zostawił ją w `<p>`.\nPułapki:\n- Bez `-e gfm` tabele i przekreślenia nie są rozpoznawane — zostają zwykłym tekstem w `<p>`.\n- Program leży w środowisku głosu (/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko); aktualizacja tego środowiska może go zmienić lub usunąć.\n- Daje sam fragment HTML bez szablonu strony i `<meta charset>`.\nPowiązane programy: markdown-it, pandoc.\nWersja: 2.2.4.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — skrypt marko pochodzi z zależności środowiska głosu (dzwiek/glos), nie jest osobno zainstalowanym programem katalogu; działa, ale jego dostępność zależy od tego środowiska) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „dokumenty-markdown-i-podpis” — /danaco-nexus/danaco-programs/katalog/skille/dokumenty-markdown-i-podpis/SKILL.md."
-    },
-    {
       "polecenie": "marp",
       "id": "danaco-id-0419",
       "sciezka": "/danaco-nexus/danaco-programs/bin/marp",
@@ -898,25 +833,6 @@
       "opis_szczegolowy": "Do czego: OCR PaddleOCR 3 (PP-OCRv6) na CPU: tekst ze skanu lub zdjecia z polozeniem linii, takze po polsku.\nKiedy używać: odczytaj tekst ze skanu faktury; OCR zdjecia dokumentu po polsku; tekst z obrazu z pozycjami linii.\nKiedy nie używać: Szybki OCR obrazu – rapidocr (ok. 1 s); skan PDF do przeszukiwalnego PDF – ocrmypdf; prosty druk – tesseract.\nWywołanie (przykład): paddleocr ocr -i skan.png --lang pl --enable_mkldnn False --use_doc_orientation_classify False --use_doc_unwarping False --use_textline_orientation False\nTest działania: `paddleocr --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: paddleocr ocr -i obraz.png --lang pl --enable_mkldnn False (strona 200 dpi) zwrócił rec_texts ['Zażółć gęślą jaźń', 'Faktura nr 12/2026 — kwota 1234,56 zł.'] w 11,7 s, także jako agent.\nPułapki:\n- Zawsze `--enable_mkldnn False` — z oneDNN predyktor pada błędem `NotImplementedError (Unimplemented)`.\n- Wynik wypisuje jako słownik Pythona z tablicami numpy; tekst bierz z pola `rec_texts` albo zapisz JSON przez `--save_path katalog`.\n- Każde wywołanie ładuje modele od nowa (ok. 12 s na obraz); wiele plików przetwarzaj w jednym procesie python-paddleocr.\n- Inne potoki niż PP-OCRv6 (np. `pp_structurev3`) pobierają modele z sieci do $TMPDIR/paddlex-cache, czyszczonego po 2 dniach.\nPowiązane programy: python-paddleocr, rapidocr, tesseract, ocrmypdf, docling.\nWersja: 3.7.0.\nPełna instrukcja: skill „paddleocr” — /danaco-nexus/danaco-programs/katalog/skille/paddleocr/SKILL.md."
     },
     {
-      "polecenie": "pagedjs-cli",
-      "id": "danaco-id-0426",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pagedjs-cli",
-      "dzial": "dokumenty",
-      "do_czego": "Paged.js: HTML + CSS Paged Media (@page, liczniki stron, przypisy) do PDF przez Chromium — księgi znaku, raporty, broszury składane jak strona WWW.",
-      "kiedy_uzywac": [
-        "księga znaku z HTML do PDF",
-        "raport lub broszura z numeracją stron"
-      ],
-      "wywolanie": "pagedjs-cli ksiega.html -o ksiega.pdf",
-      "proba": "pagedjs-cli --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pagedjs-cli",
-      "wersja": "0.4.3",
-      "krotki_opis": "Składa HTML z CSS Paged Media (@page, numeracja, przypisy) do PDF przez Chromium.",
-      "opis_szczegolowy": "Do czego: Paged.js: HTML + CSS Paged Media (@page, liczniki stron, przypisy) do PDF przez Chromium — księgi znaku, raporty, broszury składane jak strona WWW.\nKiedy używać: księga znaku z HTML do PDF; raport lub broszura z numeracją stron.\nKiedy nie używać: HTML bez JavaScriptu i z wymogiem PDF/A – weasyprint (szybszy, bez Chromium); Markdown i książki – vivliostyle; dokument od zera – typst.\nWywołanie (przykład): pagedjs-cli ksiega.html -o ksiega.pdf\nTest działania: `pagedjs-cli --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pagedjs-cli t.html -o paged.pdf (CSS @page size A5 i licznik stron) dał PDF A5 z poprawnymi polskimi znakami w 1,9 s; działa też jako agent.\nPułapki:\n- Opcje `--page-size` i `--landscape` nie działają w tej wersji — rozmiar i orientację ustawiaj w CSS: `@page { size: A5 landscape }`.\n- `--blockRemote` potrafi zawiesić render, a `--forceTransparentBackground` kończy się `TypeError: page._client.send` — nie używaj ich.\n- Przeglądarkę wybiera nakładka (Chromium z /danaco-nexus/danaco-programs/web/playwright); własny PUPPETEER_EXECUTABLE_PATH działa tylko, gdy wskazuje istniejący plik.\nPowiązane programy: weasyprint, vivliostyle, typst, verapdf.\nWersja: 0.4.3.\nPełna instrukcja: skill „pagedjs-cli” — /danaco-nexus/danaco-programs/katalog/skille/pagedjs-cli/SKILL.md."
-    },
-    {
       "polecenie": "pandoc",
       "id": "danaco-id-0427",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pandoc",
@@ -997,26 +913,6 @@
       "wersja": "2.9.0",
       "krotki_opis": "Przestawia strony PDF na arkusze do druku: broszura zeszytowa, wizytówki, oprawa klejona, zin.",
       "opis_szczegolowy": "Do czego: Impozycja PDF do druku: broszura zeszytowa (saddle), wiele wizytowek na arkuszu (cards), oprawa klejona, zin.\nKiedy używać: broszura do druku zeszytowego; wizytowki lub ulotki na arkuszu A4/SRA3.\nKiedy nie używać: Łączenie i dzielenie bez impozycji – qpdf albo pdftk; n-up, boxy druku i walidacja – pdfcpu.\nWywołanie (przykład): pdfimpose saddle --signature 2x1 --output broszura-druk.pdf broszura.pdf\nTest działania: `pdfimpose --version >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pdfimpose saddle --signature 2x1 --output s2.pdf a4x4.pdf (4 strony A4) dał 2 arkusze A3 (1190×842 pt); to samo bez --signature – błąd „Incompatible source size”.\nPułapki:\n- `pdfimpose saddle plik.pdf` bez opcji kończy się błędem „Incompatible source size, outputsize, bind edge, or signature” (A4 i Letter, 4 i 8 stron) — podaj `--signature 2x1` albo `--format A3`.\n- Strony źródła muszą mieć jeden rozmiar — przy mieszanych wypisuje ostrzeżenie i daje błędny układ.\n- `--format` działa różnie w schematach (saddle, hardcover); rzeczywisty wymiar arkusza sprawdź `pdfinfo` przed wysłaniem do druku. Wynik wskaż `--output`.\nPowiązane programy: pdfcpu, qpdf, pdftk.\nWersja: 2.9.0.\nPełna instrukcja: skill „pdfimpose” — /danaco-nexus/danaco-programs/katalog/skille/pdfimpose/SKILL.md."
-    },
-    {
-      "polecenie": "pdftk",
-      "id": "danaco-id-0431",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pdftk",
-      "dzial": "dokumenty",
-      "do_czego": "Laczenie, dzielenie i obracanie stron PDF, wypelnianie formularzy PDF danymi FDF.",
-      "kiedy_uzywac": [
-        "polacz pliki PDF",
-        "wypelnij formularz PDF",
-        "wytnij strony z PDF"
-      ],
-      "wywolanie": "pdftk a.pdf b.pdf cat output c.pdf",
-      "proba": "pdftk --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "pdftk",
-      "wersja": "3.3.3",
-      "krotki_opis": "Łączy, dzieli i obraca strony PDF oraz wypełnia formularze PDF danymi FDF lub XFDF.",
-      "opis_szczegolowy": "Do czego: Laczenie, dzielenie i obracanie stron PDF, wypelnianie formularzy PDF danymi FDF.\nKiedy używać: polacz pliki PDF; wypelnij formularz PDF; wytnij strony z PDF.\nKiedy nie używać: Łączenie, naprawa i szyfrowanie bez Javy – qpdf; stemple, walidacja i formularze z JSON – pdfcpu.\nWywołanie (przykład): pdftk a.pdf b.pdf cat output c.pdf\nTest działania: `pdftk --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pdftk t2.pdf t2.pdf t2.pdf t2.pdf cat output a4x4.pdf złożył 4-stronicowy PDF (pdfinfo: Pages 4) w 0,1 s.\nPułapki:\n- Pola formularza wypisuj `dump_data_fields_utf8` — wariant bez `_utf8` psuje polskie znaki.\n- Formularzy XFA (dynamicznych) nie wypełni; po `fill_form` dodaj `flatten`, jeśli pola mają być nieedytowalne.\n- PDF z hasłem otwiera tylko z `input_pw HASŁO` — bez niego kończy się „Failed to open input PDF file”.\nPowiązane programy: qpdf, pdfcpu, python-dokumenty-2, pdfimpose.\nWersja: 3.3.3.\nPełna instrukcja: skill „pdftk” — /danaco-nexus/danaco-programs/katalog/skille/pdftk/SKILL.md."
     },
     {
       "polecenie": "pdftotext",
@@ -1198,26 +1094,6 @@
       "opis_szczegolowy": "Do czego: Python z Morfeuszem 2 (SGJP: lematy, odmiana przez przypadki) i Słowosiecią 4.2 w wn (synonimy, hiperonimy, antonimy, definicje po polsku); bazę Słowosieci wskazuje nakładka.\nKiedy używać: synonimy do tekstu reklamowego; odmiana nazwy firmy przez przypadki; lematy fraz kluczowych.\nKiedy nie używać: Szybkie synonimy z wiersza poleceń – tezaurus; składnia, encje i tematy – python-nlp-pl.\nWywołanie (przykład): python-tekst-pl -c \"import wn; print(wn.Wordnet('plwn:4.2').synsets('dom')[1].lemmas())\"\nTest działania: `python-tekst-pl -c \"import morfeusz2, wn; morfeusz2.Morfeusz().analyse('dom'); assert wn.Wordnet('plwn:4.2').synsets('dom')\"` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Morfeusz dla „domami” dał lemat „dom”; wn.Wordnet('plwn:4.2').synsets('dom')[1].lemmas() zwrócił m.in. „lokum”, „chata”, „własny kąt” — bez ustawiania WN_DATA_DIR.\nPułapki:\n- Morfeusz zwraca wszystkie interpretacje jako krotki; lemat to `x[2][1]` i bywa z dopiskiem po dwukropku (np. „mieć:v1”) — obcinaj go.\n- Nakładka zawsze ustawia WN_DATA_DIR na bazę Słowosieci programu (zmienna ze środowiska jest ignorowana); inną bazę wskażesz tylko przez TEKST_PL_WN_DATA_DIR.\n- Synsety są uporządkowane według znaczeń — `synsets('dom')[0]` nie musi być sensem „budynek”; sprawdzaj `definition()` i `lemmas()`.\nPowiązane programy: tezaurus, python-nlp-pl, typograf, hunspell.\nWersja: morfeusz2 1.99.15, plWN 4.2.\nPełna instrukcja: skill „narzedzia-tekstu-pl” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-tekstu-pl/SKILL.md."
     },
     {
-      "polecenie": "python-tlumacz",
-      "id": "danaco-id-0443",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/python-tlumacz",
-      "dzial": "dokumenty",
-      "do_czego": "Python 3.13 z Argos Translate 1.11 (CTranslate2, torch CPU): tłumaczenie maszynowe offline pl↔en w skryptach, modele z dysku, bez wysyłania tekstu poza serwer; jakość dobra dla krótkich zdań biznesowych.",
-      "kiedy_uzywac": [
-        "tlumaczenie w skrypcie bez wysylania tekstu na zewnatrz",
-        "przetłumacz opisy produktów pl na en w pętli",
-        "tłumaczenie offline en na pl w Pythonie"
-      ],
-      "wywolanie": "python-tlumacz -c \"import argostranslate.translate as t; print(t.translate('Faktura została wysłana wczoraj.', 'pl', 'en'))\"",
-      "proba": "python-tlumacz -c 'import argostranslate.translate' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-tlumacz",
-      "wersja": "3.13.15",
-      "krotki_opis": "Tłumaczy tekst pl↔en offline w skryptach Pythona (Argos Translate), bez wysyłania go poza serwer.",
-      "opis_szczegolowy": "Do czego: Python 3.13 z Argos Translate 1.11 (CTranslate2, torch CPU): tłumaczenie maszynowe offline pl↔en w skryptach, modele z dysku, bez wysyłania tekstu poza serwer; jakość dobra dla krótkich zdań biznesowych.\nKiedy używać: tlumaczenie w skrypcie bez wysylania tekstu na zewnatrz; przetłumacz opisy produktów pl na en w pętli; tłumaczenie offline en na pl w Pythonie.\nKiedy nie używać: Szybkie tłumaczenie plików z wiersza poleceń – translateLocally; tekst do publikacji – madlad (lepsza jakość).\nWywołanie (przykład): python-tlumacz -c \"import argostranslate.translate as t; print(t.translate('Faktura została wysłana wczoraj.', 'pl', 'en'))\"\nTest działania: `python-tlumacz -c 'import argostranslate.translate' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: t.translate('Faktura została wysłana wczoraj.', 'pl', 'en') → „The invoice was sent yesterday.”, a en→pl „Faktura została zapłacona wczoraj.” (2,5 s).\nPułapki:\n- Zainstalowane są tylko pary pl→en i en→pl (modele w /danaco-nexus/danaco-programs/modele/dokumenty/argos-translate); innych języków nie przetłumaczy.\n- Pierwsze tłumaczenie w procesie trwa ok. 2 s (ładowanie modelu) — tłumacz wiele tekstów w jednym procesie, nie w pętli powłoki.\n- Tekst dzieli na zdania (MINISBD); znaczniki Markdown i HTML potrafią się rozjechać — tłumacz czysty tekst i składaj formatowanie po fakcie.\nPowiązane programy: translateLocally, madlad, argos-translate, translate-toolkit.\nWersja: 3.13.15.\nPełna instrukcja: skill „python-tlumacz” — /danaco-nexus/danaco-programs/katalog/skille/python-tlumacz/SKILL.md."
-    },
-    {
       "polecenie": "qpdf",
       "id": "danaco-id-0444",
       "sciezka": "/danaco-nexus/danaco-programs/bin/qpdf",
@@ -1335,24 +1211,6 @@
       "skill": "druk-i-skanowanie-sieciowa",
       "krotki_opis": "Skanuje dokumenty ze skanerów SANE, także sieciowych eSCL/AirScan i WSD, do PNG, JPEG, TIFF lub PDF.",
       "opis_szczegolowy": "Do czego: Skanuje ze skanerow SANE, w tym sieciowych eSCL/AirScan i WSD (sane-airscan), do PNG/JPEG/TIFF/PDF.\nKiedy używać: skanuj dokument ze skanera sieciowego; skan do OCR.\nKiedy nie używać: Plik ze skanem już istnieje – od razu ocrmypdf albo tesseract.\nWywołanie (przykład): scanimage -d airscan:e0:Nazwa --format=png --resolution 300 -o skan.png\nTest działania: `scanimage --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: scanimage -L po 8,6 s zgłosił brak urządzeń (w sieci nie ma skanera) — skanu nie dało się wykonać.\nPułapki:\n- Najpierw `scanimage -L` (trwa ok. 8 s) i skopiuj dokładną nazwę urządzenia do `-d`; 1.10.2026 nie wykrył żadnego skanera.\n- Bez `-o plik` wysyła obraz na stdout — wywołanie bez przekierowania zaśmieca terminal.\n- Skaner spoza podsieci danaco-nexus trzeba dopisać w /etc/sane.d/airscan.conf — to zmiana /etc, wyłącznie na polecenie właściciela.\nPowiązane programy: tesseract, ocrmypdf, paddleocr, lp.\nPełna instrukcja: skill „druk-i-skanowanie-sieciowa” — /danaco-nexus/danaco-programs/katalog/skille/druk-i-skanowanie-sieciowa/SKILL.md."
-    },
-    {
-      "polecenie": "segments",
-      "id": "danaco-id-0452",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/segments",
-      "dzial": "dokumenty",
-      "do_czego": "segments 2.4 (środowisko dzwiek/glos): dzieli tekst na grafemy Unicode i według profilu ortograficznego (TSV) zamienia je na inne symbole, np. IPA; backend „segments” programu phonemize, do lingwistyki i własnych reguł wymowy.",
-      "kiedy_uzywac": [
-        "podział tekstu na grafemy (dwuznaki sz, cz jako jedna jednostka)",
-        "własny słownik grafem → fonem w pliku TSV"
-      ],
-      "wywolanie": "echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize  # profil TSV: kolumny Grapheme i IPA",
-      "proba": "segments tokenize 'abc' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "segments",
-      "krotki_opis": "Dzieli tekst na grafemy według profilu ortograficznego TSV i zamienia je na inne symbole, np. IPA.",
-      "opis_szczegolowy": "Do czego: segments 2.4 (środowisko dzwiek/glos): dzieli tekst na grafemy Unicode i według profilu ortograficznego (TSV) zamienia je na inne symbole, np. IPA; backend „segments” programu phonemize, do lingwistyki i własnych reguł wymowy.\nKiedy używać: podział tekstu na grafemy (dwuznaki sz, cz jako jedna jednostka); własny słownik grafem → fonem w pliku TSV.\nKiedy nie używać: Analiza językowa polskiego tekstu – python-nlp-pl; lematy i odmiana – python-tekst-pl.\nWywołanie (przykład): echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize  # profil TSV: kolumny Grapheme i IPA\nTest działania: `segments tokenize 'abc' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: echo 'szczaw' | segments --profile profil.tsv --mapping IPA tokenize dał „ʂ tʂ a v”.\nPułapki:\n- Bez `--profile` dzieli tylko na grafemy Unicode — dwuznaki „sz”, „cz” rozpozna dopiero z profilu TSV z kolumną Grapheme.\n- Kolumna z `--mapping IPA` musi istnieć w profilu; znaków spoza profilu nie zamieni na symbole, tylko oznaczy jako nieznane.\n- Pochodzi ze środowiska głosu (dzwiek/glos) — przebudowa tego środowiska może go zmienić albo usunąć.\nPowiązane programy: python-nlp-pl, python-tekst-pl, spacy.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu segments, zależności phonemizer w środowisku /danaco-nexus/danaco-programs/dzwiek/glos (Kokoro), nie osobno instalowany program katalogu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-nlp-pl” — /danaco-nexus/danaco-programs/katalog/skille/python-nlp-pl/SKILL.md."
     },
     {
       "polecenie": "slidev",

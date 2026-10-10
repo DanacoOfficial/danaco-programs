@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie lshw, lspci, lsusb, dmideco
 metadata:
   danaco-id: danaco-id-1213
   program: lshw
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "02.19"
 ---

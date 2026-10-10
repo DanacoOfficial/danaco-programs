@@ -1,3 +1,0 @@
-#!/bin/sh
-# fontra: edytor krojow w przegladarce (serwer lokalny) - fontra --http-port 8000 filesystem ./zrodla ; uruchamiac na czas pracy.
-exec /danaco-nexus/danaco-programs/grafika/fontra/srodowisko/bin/fontra "$@"

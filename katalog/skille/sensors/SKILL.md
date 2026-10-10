@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie sensors (bez roota); danaco
 metadata:
   danaco-id: danaco-id-1214
   program: sensors
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "3.6.2"
 ---

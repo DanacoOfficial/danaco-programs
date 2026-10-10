@@ -160,7 +160,11 @@
       "skill": "basedpyright",
       "kiedy_NIE_uzywac": "Gdy projekt ma juz konfiguracje mypy.",
       "krotki_opis": "Sprawdza typy w kodzie Pythona według ostrzejszych reguł niż pyright i zwraca listę błędów.",
-      "opis_szczegolowy": "Do czego: basedpyright 1.40.1 (fork pyright 1.40.1): sprawdza typy Pythona z ostrzejszymi domyślnymi regułami (tryb recommended: nieznane typy, Any, nieużyty wynik wywołania, brak adnotacji); ostrzeżenia też dają kod wyjścia 1; --outputjson, baseline błędów.\nKiedy używać: sprawdź typy w projekcie Pythona (type check) ostrzej niż mypy; wykryj Any, nieznane typy i brak adnotacji w nowym kodzie; zapisz baseline istniejących błędów typów przed porządkami (--writebaseline).\nKiedy nie używać: Gdy projekt ma juz konfiguracje mypy.\nWywołanie (przykład): basedpyright --pythonpath .venv/bin/python src/\nTest działania: `basedpyright --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `basedpyright t.py` wykrył zwrot `int` z funkcji typu `str` (reportReturnType) i zakończył się kodem 1.\nPułapki:\n- Bez `--pythonpath .venv/bin/python` (albo `venvPath` w pyproject) nie widzi pakietów projektu i masowo zgłasza `reportMissingImports`.\n- Tryb recommended kończy się kodem 1 także przy samych ostrzeżeniach; w CI ustaw `typeCheckingMode` w `[tool.basedpyright]` albo zapisz baseline `--writebaseline`.\n- Komunikaty są po polsku (locale systemu); do parsowania używaj `--outputjson`, nie tekstu.\nPowiązane programy: pyright, mypy, ruff, basedpyright-langserver, bramka.\nPełna instrukcja: skill „basedpyright” — /danaco-nexus/danaco-programs/katalog/skille/basedpyright/SKILL.md."
+      "opis_szczegolowy": "Do czego: basedpyright 1.40.1 (fork pyright 1.40.1): sprawdza typy Pythona z ostrzejszymi domyślnymi regułami (tryb recommended: nieznane typy, Any, nieużyty wynik wywołania, brak adnotacji); ostrzeżenia też dają kod wyjścia 1; --outputjson, baseline błędów.\nKiedy używać: sprawdź typy w projekcie Pythona (type check) ostrzej niż mypy; wykryj Any, nieznane typy i brak adnotacji w nowym kodzie; zapisz baseline istniejących błędów typów przed porządkami (--writebaseline).\nKiedy nie używać: Gdy projekt ma juz konfiguracje mypy.\nWywołanie (przykład): basedpyright --pythonpath .venv/bin/python src/\nTest działania: `basedpyright --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `basedpyright t.py` wykrył zwrot `int` z funkcji typu `str` (reportReturnType) i zakończył się kodem 1.\nPułapki:\n- Bez `--pythonpath .venv/bin/python` (albo `venvPath` w pyproject) nie widzi pakietów projektu i masowo zgłasza `reportMissingImports`.\n- Tryb recommended kończy się kodem 1 także przy samych ostrzeżeniach; w CI ustaw `typeCheckingMode` w `[tool.basedpyright]` albo zapisz baseline `--writebaseline`.\n- Komunikaty są po polsku (locale systemu); do parsowania używaj `--outputjson`, nie tekstu.\nPowiązane programy: pyright, mypy, ruff, basedpyright-langserver, bramka.\nPełna instrukcja: skill „basedpyright” — /danaco-nexus/danaco-programs/katalog/skille/basedpyright/SKILL.md.",
+      "aliasy": [
+        "pyright",
+        "pyright-langserver"
+      ]
     },
     {
       "polecenie": "basedpyright-langserver",
@@ -222,25 +226,6 @@
       "opis_szczegolowy": "Do czego: Wyswietlanie plikow z podswietlaniem skladni, numerami linii i znacznikami zmian git.\nKiedy używać: podglad pliku z numerami linii przy analizie bledu; zakres linii pliku: --line-range 40:80.\nKiedy nie używać: Przetwarzanie tekstu w potoku (cat, sed).\nWywołanie (przykład): bat --paging=never -n --line-range 40:80 plik.py\nTest działania: `bat --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bat --paging=never -n --line-range 1:2 t.py --color=never` wypisał dwa ponumerowane wiersze bez pagera.\nPułapki:\n- Bez `--paging=never` w terminalu uruchamia pager less i czeka na klawisz; agent zawsze dodaje `--paging=never` (albo `-P`).\n- Przy `--color=always` kody ANSI trafiają do potoku; do dalszego przetwarzania używaj `--color=never` albo `-p`.\n- Plik o nieznanym rozszerzeniu pokazuje bez podświetlania — wskaż język przez `-l` (np. `-l yaml`).\nPowiązane programy: delta, difft, fd, rg.\nWersja: 0.26.1.\nPełna instrukcja: skill „bat” — /danaco-nexus/danaco-programs/katalog/skille/bat/SKILL.md."
     },
     {
-      "polecenie": "bazel",
-      "id": "danaco-id-0638",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/bazel",
-      "dzial": "kod",
-      "do_czego": "Bazel przez Bazelisk 1.29 (to samo co bazelisk): budowa i testy monorepo z BUILD i MODULE.bazel; wersja z .bazelversion (bez pliku najnowsza, teraz 9.2.0), pobrane wersje we wspólnej /danaco-nexus/danaco-cache/bazelisk, JDK 21.",
-      "kiedy_uzywac": [
-        "zbuduj i przetestuj projekt z MODULE.bazel (bazel build //...)",
-        "monorepo wielojęzyczne budowane Bazelem",
-        "graf zależności celów budowy (bazel query)"
-      ],
-      "wywolanie": "bazel build //... && bazel test //... && bazel shutdown",
-      "proba": "USE_BAZEL_VERSION=9.2.0 bazel --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "bazelisk",
-      "krotki_opis": "Buduje i testuje monorepo opisane plikami BUILD i MODULE.bazel w wersji z .bazelversion.",
-      "opis_szczegolowy": "Do czego: Bazel przez Bazelisk 1.29 (to samo co bazelisk): budowa i testy monorepo z BUILD i MODULE.bazel; wersja z .bazelversion (bez pliku najnowsza, teraz 9.2.0), pobrane wersje we wspólnej /danaco-nexus/danaco-cache/bazelisk, JDK 21.\nKiedy używać: zbuduj i przetestuj projekt z MODULE.bazel (bazel build //...); monorepo wielojęzyczne budowane Bazelem; graf zależności celów budowy (bazel query).\nKiedy nie używać: Zwykły projekt C/C++ buduj przez cmake, Rust przez cargo, a Javę przez gradle lub mvn; Bazel opłaca się dopiero w wielojęzycznym monorepo.\nWywołanie (przykład): bazel build //... && bazel test //... && bazel shutdown\nTest działania: `USE_BAZEL_VERSION=9.2.0 bazel --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `bazel build //:g` z genrule w projekcie z `.bazelversion` 9.2.0 zbudował `bazel-bin/o.txt` w 9 s; baza wyjścia w `/danaco-nexus/danaco-cache/konta/admin/xdg/bazel`.\nPułapki:\n- Serwer Bazela zostaje w tle po każdym poleceniu i trzyma pamięć; na końcu pracy wykonaj `bazel shutdown`.\n- Bez `.bazelversion` pobiera najnowsze wydanie — przypnij wersję w projekcie, żeby wynik był powtarzalny.\n- Bazę wyjścia trzyma w `$XDG_CACHE_HOME/bazel` konta (kilka GB na projekt); czyść ją przez `bazel clean --expunge`, nie ręcznie.\nPowiązane programy: bazelisk, cmake, gradle, java.\nPełna instrukcja: skill „bazelisk” — /danaco-nexus/danaco-programs/katalog/skille/bazelisk/SKILL.md."
-    },
-    {
       "polecenie": "bazelisk",
       "id": "danaco-id-0639",
       "sciezka": "/danaco-nexus/danaco-programs/bin/bazelisk",
@@ -257,7 +242,10 @@
       "skill": "bazelisk",
       "wersja": "1.29.0 (Bazel 9.2.0 w /danaco-nexus/danaco-cache/bazelisk)",
       "krotki_opis": "Uruchamia Bazel w wersji zapisanej w .bazelversion projektu, pobierając ją przy pierwszym użyciu.",
-      "opis_szczegolowy": "Do czego: Uruchamia Bazel w wersji z .bazelversion projektu (pobiera ja sam); budowa wielojezycznych monorepo.\nKiedy używać: projekt budowany Bazelem; monorepo z BUILD/MODULE.bazel.\nKiedy nie używać: W poleceniach budowy używaj nazwy bazel (ten sam program); projekty bez Bazela buduj ich własnym narzędziem — cmake, cargo, gradle.\nWywołanie (przykład): bazel build //...\nTest działania: `USE_BAZEL_VERSION=9.2.0 bazelisk version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pobrane wydania Bazela trzyma wspólnie w `/danaco-nexus/danaco-cache/bazelisk`; nowa wersja wymaga sieci przy pierwszym wywołaniu.\n- To ten sam program co `bazel` — w skryptach projektu pisz `bazel`, a bazelisk wołaj tylko do `bazelisk version`.\n- Serwer Bazela zostaje w tle po budowie i trzyma pamięć; po pracy wykonaj `bazel shutdown`.\nPowiązane programy: bazel, cmake, gradle.\nWersja: 1.29.0 (Bazel 9.2.0 w /danaco-nexus/danaco-cache/bazelisk).\nPełna instrukcja: skill „bazelisk” — /danaco-nexus/danaco-programs/katalog/skille/bazelisk/SKILL.md."
+      "opis_szczegolowy": "Do czego: Uruchamia Bazel w wersji z .bazelversion projektu (pobiera ja sam); budowa wielojezycznych monorepo.\nKiedy używać: projekt budowany Bazelem; monorepo z BUILD/MODULE.bazel.\nKiedy nie używać: W poleceniach budowy używaj nazwy bazel (ten sam program); projekty bez Bazela buduj ich własnym narzędziem — cmake, cargo, gradle.\nWywołanie (przykład): bazel build //...\nTest działania: `USE_BAZEL_VERSION=9.2.0 bazelisk version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pobrane wydania Bazela trzyma wspólnie w `/danaco-nexus/danaco-cache/bazelisk`; nowa wersja wymaga sieci przy pierwszym wywołaniu.\n- To ten sam program co `bazel` — w skryptach projektu pisz `bazel`, a bazelisk wołaj tylko do `bazelisk version`.\n- Serwer Bazela zostaje w tle po budowie i trzyma pamięć; po pracy wykonaj `bazel shutdown`.\nPowiązane programy: bazel, cmake, gradle.\nWersja: 1.29.0 (Bazel 9.2.0 w /danaco-nexus/danaco-cache/bazelisk).\nPełna instrukcja: skill „bazelisk” — /danaco-nexus/danaco-programs/katalog/skille/bazelisk/SKILL.md.",
+      "aliasy": [
+        "bazel"
+      ]
     },
     {
       "polecenie": "bear",
@@ -733,25 +721,6 @@
       "opis_szczegolowy": "Do czego: ccache 4.12.3: pamięć podręczna wyników kompilacji C/C++ (gcc, clang) - przebudowa nie kompiluje ponownie niezmienionych plików; cache w /danaco-nexus/danaco-cache/konta/<konto>/xdg/ccache, statystyki trafień ccache -s, limit ccache -M.\nKiedy używać: szybsze ponowne budowy projektu C/C++; ccache w CMake (CMAKE_CXX_COMPILER_LAUNCHER); ile kompilacji trafia w cache (ccache -s).\nKiedy nie używać: Projekty Rust buforuje się przez sccache (brak w katalogu) albo inkrementalną kompilację cargo; Bazel ma własną pamięć podręczną.\nWywołanie (przykład): cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache && cmake --build build && ccache -s\nTest działania: `ccache --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Dwie kompilacje tego samego pliku przez `ccache clang -c` dały 1 trafienie na 2 (50%); katalog pamięci `/danaco-nexus/danaco-cache/konta/admin/xdg/ccache`.\nPułapki:\n- Pamięć trzyma w `$XDG_CACHE_HOME/ccache` konta; limit zależy od konta (admin ma 500 MB w `~/.config/ccache/ccache.conf`, domyślnie 5 GB) — zmieniaj go `ccache -M`.\n- Budowa w różnych katalogach daje chybienia przez inne ścieżki bezwzględne; ustaw `CCACHE_BASEDIR` na katalog projektu.\n- Działa tylko, gdy kompilator jest wywoływany przez ccache (`CMAKE_<LANG>_COMPILER_LAUNCHER=ccache` albo `CC=\"ccache clang\"`); sprawdzaj trafienia `ccache -s`.\nPowiązane programy: clang, cmake, ninja, make.\nWersja: 4.12.3.\nPełna instrukcja: skill „narzedzia-c-cpp” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-c-cpp/SKILL.md."
     },
     {
-      "polecenie": "cffi-gen-src",
-      "id": "danaco-id-0662",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/cffi-gen-src",
-      "dzial": "kod",
-      "do_czego": "cffi-gen-src (cffi 2.1.1, środowisko narzedzia): generuje plik źródłowy C modułu rozszerzenia CFFI bez kompilacji — ze skryptu Pythona z obiektem ffibuilder (exec-python) albo z plików cdef i prologu C (read-sources); do budowy przez meson lub setuptools.",
-      "kiedy_uzywac": [
-        "wygeneruj kod C wiązania CFFI do biblioteki C",
-        "rozszerzenie CFFI budowane przez meson zamiast setuptools",
-        "moduł Pythona wołający funkcje biblioteki .so"
-      ],
-      "wywolanie": "cffi-gen-src exec-python budowa_ffi.py _zegar.c",
-      "proba": "cffi-gen-src --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-rozszerzenia-natywne",
-      "krotki_opis": "Generuje plik źródłowy C modułu rozszerzenia CFFI ze skryptu Pythona lub plików cdef.",
-      "opis_szczegolowy": "Do czego: cffi-gen-src (cffi 2.1.1, środowisko narzedzia): generuje plik źródłowy C modułu rozszerzenia CFFI bez kompilacji — ze skryptu Pythona z obiektem ffibuilder (exec-python) albo z plików cdef i prologu C (read-sources); do budowy przez meson lub setuptools.\nKiedy używać: wygeneruj kod C wiązania CFFI do biblioteki C; rozszerzenie CFFI budowane przez meson zamiast setuptools; moduł Pythona wołający funkcje biblioteki .so.\nKiedy nie używać: Owijanie Fortranu robi f2py, a szybki moduł z kodu Pythona z adnotacjami — mypyc (brak w katalogu) lub nuitka; samo wywołanie biblioteki .so bez kompilacji daje ctypes.\nWywołanie (przykład): cffi-gen-src exec-python budowa_ffi.py _zegar.c\nTest działania: `cffi-gen-src --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `cffi-gen-src exec-python budowa_ffi.py _dod.c` wygenerował plik _dod.c (23 KB) z funkcją `dodaj` zadeklarowaną w cdef.\nPułapki:\n- Tryb `exec-python` wymaga w skrypcie obiektu `ffibuilder` z wywołanym `set_source()`; inna nazwa zmiennej kończy się błędem.\n- Tylko generuje plik .c — kompilację do modułu .so robi meson, setuptools albo kompilator C z nagłówkami Pythona.\n- Moduł zbudowany w środowisku `narzedzia` ładuj w tym samym interpreterze; systemowy python3 może nie mieć cffi.\nPowiązane programy: f2py, clang, nuitka.\nPełna instrukcja: skill „python-rozszerzenia-natywne” — /danaco-nexus/danaco-programs/katalog/skille/python-rozszerzenia-natywne/SKILL.md."
-    },
-    {
       "polecenie": "checkstyle",
       "id": "danaco-id-0663",
       "sciezka": "/danaco-nexus/danaco-programs/bin/checkstyle",
@@ -1165,26 +1134,6 @@
       "wersja": "1.0.4",
       "krotki_opis": "Analizuje historię git: gorące punkty zmian, pliki zmieniane razem i rozkład autorstwa.",
       "opis_szczegolowy": "Do czego: Analizuje historię git: gorące punkty, sprzężenia zmian, autorstwo.\nKiedy używać: które pliki zmieniają się najczęściej; pliki zawsze zmieniane razem.\nKiedy nie używać: Same statystyki rozmiaru i języków kodu daje scc, złożoność funkcji — lizard; gorące punkty bez historii git nie mają sensu.\nWywołanie (przykład): code-maat -l log.txt -c git2 -a coupling\nTest działania: `code-maat -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `code-maat -l log.txt -c git2 -a summary` na logu z małego repozytorium zwrócił CSV z liczbą commitów (1), plików (2) i autorów (1).\nPułapki:\n- Nie czyta repozytorium — potrzebuje logu w ściśle określonym formacie: `git log --all --numstat --date=short --pretty=format:'--%h--%ad--%aN' --no-renames` dla `-c git2`.\n- Duże logi przekraczają domyślną stertę JVM; przy OutOfMemoryError uruchom java z `-Xmx4g -jar` na pliku JAR.\n- Wynik jest CSV na stdout; analizy (`-a coupling`, `revisions`, `entity-ownership`) wybierasz pojedynczo.\nPowiązane programy: git, lizard, scc.\nWersja: 1.0.4.\nPełna instrukcja: skill „jakosc-i-bezpieczenstwo-repozytorium” — /danaco-nexus/danaco-programs/katalog/skille/jakosc-i-bezpieczenstwo-repozytorium/SKILL.md."
-    },
-    {
-      "polecenie": "codespell",
-      "id": "danaco-id-0672",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/codespell",
-      "dzial": "kod",
-      "do_czego": "Literowki w kodzie, komentarzach i dokumentacji (slownik angielski); poprawianie -w.",
-      "kiedy_uzywac": [
-        "literowki w nazwach, komentarzach i README po angielsku",
-        "bramka literowek w CI"
-      ],
-      "wywolanie": "codespell src docs",
-      "proba": "codespell --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Teksty po polsku (copy-sprawdz, LanguageTool); nazwy identyfikatorow (typos).",
-      "wersja": "2.4.3",
-      "skill": "codespell",
-      "krotki_opis": "Wyszukuje typowe literówki angielskie w kodzie, komentarzach i dokumentacji, z opcją poprawy.",
-      "opis_szczegolowy": "Do czego: Literowki w kodzie, komentarzach i dokumentacji (slownik angielski); poprawianie -w.\nKiedy używać: literowki w nazwach, komentarzach i README po angielsku; bramka literowek w CI.\nKiedy nie używać: Teksty po polsku (copy-sprawdz, LanguageTool); nazwy identyfikatorow (typos).\nWywołanie (przykład): codespell src docs\nTest działania: `codespell --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `codespell sp.py` znalazł „teh” i „recieve” (kod 65); w polskim komentarzu fałszywie zgłosił „sie” i „te”.\nPułapki:\n- Polskie słowa bez znaków diakrytycznych traktuje jak literówki (np. „sie” → size, „te” → the); wyłączaj je `-L sie,te` albo pomijaj pliki `--skip`.\n- Kod wyjścia 65 oznacza znalezione literówki, nie awarię programu.\n- `-w` poprawia pliki bez pytania i przy kilku propozycjach wybiera pierwszą; używaj `-i 3` (pytanie) albo przeglądaj diff.\nPowiązane programy: typos, cspell, vale.\nWersja: 2.4.3.\nPełna instrukcja: skill „codespell” — /danaco-nexus/danaco-programs/katalog/skille/codespell/SKILL.md."
     },
     {
       "polecenie": "comby",
@@ -2101,33 +2050,6 @@
       "opis_szczegolowy": "Do czego: Ocenia rozmiar repozytorium git: duże pliki, głębokość drzew, liczba commitów.\nKiedy używać: czy repozytorium jest za duże; przed migracją repozytorium.\nKiedy nie używać: Szczegółową listę największych ścieżek w historii daje git-filter-repo --analyze; do ich usunięcia — git-filter-repo.\nWywołanie (przykład): git-sizer --json --json-version=2\nTest działania: `git-sizer --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `git-sizer --json --json-version=2` w małym repozytorium zwrócił JSON z wpisem „The size of the largest blob object” (2 B).\nPułapki:\n- Bez `--json` pokazuje tylko wskaźniki powyżej progu ostrzeżeń — pełny obraz daje `-v` albo `--json --json-version=2`.\n- Działa w katalogu repozytorium (albo z `--git-dir`); na płytkim klonie wyniki są zaniżone.\nPowiązane programy: git, git-filter-repo, git-lfs.\nWersja: 1.5.0.\nPełna instrukcja: skill „jakosc-i-bezpieczenstwo-repozytorium” — /danaco-nexus/danaco-programs/katalog/skille/jakosc-i-bezpieczenstwo-repozytorium/SKILL.md."
     },
     {
-      "polecenie": "global",
-      "id": "danaco-id-0717",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/global",
-      "dzial": "kod",
-      "do_czego": "Wyszukuje definicje i odwołania symboli z indeksu gtags (C, C++, Java, PHP).",
-      "kiedy_uzywac": [
-        "gdzie zdefiniowana funkcja w C",
-        "kto wywołuje tę funkcję"
-      ],
-      "wywolanie": "gtags && global -rx symbol",
-      "proba": "global --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "przeszukiwanie-kodu-zrodlowego",
-      "wersja": "6.6.14",
-      "aliasy": [
-        "globash",
-        "gozilla",
-        "gtags",
-        "gtags-cscope",
-        "htags",
-        "htags-server"
-      ],
-      "krotki_opis": "Wyszukuje definicje i odwołania symboli w kodzie C, C++, Javy i PHP z indeksu gtags.",
-      "opis_szczegolowy": "Do czego: Wyszukuje definicje i odwołania symboli z indeksu gtags (C, C++, Java, PHP).\nKiedy używać: gdzie zdefiniowana funkcja w C; kto wywołuje tę funkcję.\nKiedy nie używać: Wyszukiwanie tekstu w dowolnym języku — rg; dopasowanie po drzewie składni — ast-grep; Go — gopls.\nWywołanie (przykład): gtags && global -rx symbol\nTest działania: `global --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `gtags && global -x licz && global -rx licz` w pliku C wskazał definicję (wiersz 1) i wywołanie w main (wiersz 2).\nPułapki:\n- Najpierw `gtags` w korzeniu projektu — tworzy pliki GTAGS, GRTAGS i GPATH w bieżącym katalogu; dopisz je do .gitignore.\n- Po zmianach w kodzie odśwież indeks `global -u`, inaczej wyniki są nieaktualne.\n- Domyślny parser nie zna Pythona, Go ani TS — dla nich użyj rg, ast-grep albo serwera LSP.\nPowiązane programy: rg, ast-grep, gopls.\nAliasy i polecenia pakietu (katalog/aliasy.json): globash, gozilla, gtags, gtags-cscope, htags, htags-server.\nWersja: 6.6.14.\nPełna instrukcja: skill „przeszukiwanie-kodu-zrodlowego” — /danaco-nexus/danaco-programs/katalog/skille/przeszukiwanie-kodu-zrodlowego/SKILL.md."
-    },
-    {
       "polecenie": "go",
       "id": "danaco-id-0718",
       "sciezka": "/danaco-nexus/danaco-programs/bin/go",
@@ -3015,25 +2937,6 @@
       "opis_szczegolowy": "Do czego: Statystyki działającej JVM z danych perfdata (JDK 21): zajętość generacji sterty, liczba i czas GC (-gcutil, -gc, -gccause), klasy, kompilacja JIT; próbkowanie co zadany interwał, np. co 1 s.\nKiedy używać: jak często i jak długo działa GC w aplikacji Java; zajętość sterty JVM na żywo co sekundę; presja pamięci w JVM przed OutOfMemoryError.\nKiedy nie używać: Szczegółowa analiza pauz GC z historią — nagranie JFR i jfr; zrzut sterty — jmap.\nWywołanie (przykład): jstat -gcutil -t 12345 1s 10\nTest działania: `jstat -options >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `jstat -gcutil PID 200 2` wypisał dwie próbki (O 77,78%, YGC 1) z przecinkiem dziesiętnym.\nPułapki:\n- Liczby mają przecinek dziesiętny (LANG=pl_PL) — przy parsowaniu ustaw `LC_ALL=C` albo zamieniaj przecinek.\n- Bez liczby próbek po interwale działa w nieskończoność — zawsze podawaj np. `1s 10`.\n- Widzi tylko JVM tego samego konta i z włączonym perfdata.\nPowiązane programy: jcmd, jfr, jps, jstatd.\nWersja: 21.0.12.1+1 (Temurin).\nPełna instrukcja: skill „jdk-21” — /danaco-nexus/danaco-programs/katalog/skille/jdk-21/SKILL.md."
     },
     {
-      "polecenie": "jstatd",
-      "id": "danaco-id-0761",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/jstatd",
-      "dzial": "kod",
-      "do_czego": "Demon RMI (JDK 21) udostępniający dane jstat lokalnych JVM zdalnym klientom (jstat, VisualVM). Wymaga pliku polityki bezpieczeństwa, a na tym serwerze także -J-Djava.rmi.server.hostname=127.0.0.1 (nazwa hosta wskazuje 127.0.1.1).",
-      "kiedy_uzywac": [
-        "zdalne monitorowanie JVM przez jstat albo VisualVM",
-        "statystyki GC wielu JVM z jednego miejsca"
-      ],
-      "wywolanie": "jstatd -J-Djava.security.policy=jstatd.policy -J-Djava.rmi.server.hostname=127.0.0.1 -p 1099",
-      "proba": "jstatd -h >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "jdk-narzedzia-diagnostyczne",
-      "wersja": "21.0.12.1+1 (Temurin)",
-      "krotki_opis": "Udostępnia przez RMI statystyki lokalnych JVM zdalnym klientom jstat i VisualVM.",
-      "opis_szczegolowy": "Do czego: Demon RMI (JDK 21) udostępniający dane jstat lokalnych JVM zdalnym klientom (jstat, VisualVM). Wymaga pliku polityki bezpieczeństwa, a na tym serwerze także -J-Djava.rmi.server.hostname=127.0.0.1 (nazwa hosta wskazuje 127.0.1.1).\nKiedy używać: zdalne monitorowanie JVM przez jstat albo VisualVM; statystyki GC wielu JVM z jednego miejsca.\nKiedy nie używać: Lokalne statystyki bez demona — jstat; jednorazowa diagnoza — jcmd.\nWywołanie (przykład): jstatd -J-Djava.security.policy=jstatd.policy -J-Djava.rmi.server.hostname=127.0.0.1 -p 1099\nTest działania: `jstatd -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `jstatd … -p 21099` w tle i `jps -l rmi://127.0.0.1:21099` wypisał lokalne JVM; demon zatrzymany.\nPułapki:\n- Wymaga pliku polityki (`-J-Djava.security.policy=…`) z uprawnieniami dla jrt:/jdk.jstatd i jrt:/jdk.internal.jvmstat.\n- Nasłuchuje na wszystkich interfejsach (`//:port`) — do testów wysoki port > 20000 i zatrzymanie po pracy.\n- Bez `-J-Djava.rmi.server.hostname=127.0.0.1` klient dostaje adres 127.0.1.1 i nie połączy się.\nPowiązane programy: jstat, jps, jcmd.\nWersja: 21.0.12.1+1 (Temurin).\nPełna instrukcja: skill „jdk-narzedzia-diagnostyczne” — /danaco-nexus/danaco-programs/katalog/skille/jdk-narzedzia-diagnostyczne/SKILL.md."
-    },
-    {
       "polecenie": "just",
       "id": "danaco-id-0762",
       "sciezka": "/danaco-nexus/danaco-programs/bin/just",
@@ -3197,26 +3100,6 @@
       "opis_szczegolowy": "Do czego: ktlint 1.8.0: linter i formater Kotlina (.kt, .kts) bez konfiguracji; styl ktlint_official, intellij_idea albo android_studio przez .editorconfig, -F poprawia, raporty plain, json, sarif, checkstyle, html.\nKiedy używać: styl kodu Kotlin przed commitem; automatyczne formatowanie plików Kotlin (ktlint -F); raport SARIF naruszeń stylu Kotlin.\nKiedy nie używać: Głębsza analiza statyczna Kotlina (złożoność, zapachy kodu) — detekt.\nWywołanie (przykład): ktlint -F 'src/**/*.kt' '!src/**/generated/**'\nTest działania: `ktlint --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ktlint -F zle.kt` przeformatował `fun  main( ) {println(1)}` do stylu ktlint_official.\nPułapki:\n- `-F` zmienia pliki na miejscu — uruchamiaj po commicie.\n- Reguła standard:filename wymaga, by plik z jedną klasą nosił jej nazwę — przy plikach testowych dostaniesz fałszywe alarmy.\n- Wzorce ścieżek podawaj w apostrofach (`'src/**/*.kt'`), inaczej rozwinie je powłoka.\nPowiązane programy: detekt, kotlinc, gradle, lefthook.\nWersja: 1.8.0.\nPełna instrukcja: skill „jakosc-i-bezpieczenstwo-repozytorium” — /danaco-nexus/danaco-programs/katalog/skille/jakosc-i-bezpieczenstwo-repozytorium/SKILL.md."
     },
     {
-      "polecenie": "lazygit",
-      "id": "danaco-id-0770",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lazygit",
-      "dzial": "kod",
-      "do_czego": "Terminalowy interfejs git: dodawanie fragmentow zmian, interaktywny rebase, rozwiazywanie konfliktow.",
-      "kiedy_uzywac": [
-        "reczna praca z historia git w terminalu",
-        "rozwiazywanie konfliktow scalania przez czlowieka"
-      ],
-      "wywolanie": "lazygit -p /sciezka/repo",
-      "proba": "lazygit --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Automatyzacja przez agenta - interfejs wymaga terminala; agent uzywa git.",
-      "wersja": "0.65.1",
-      "skill": "lazygit",
-      "krotki_opis": "Obsługuje git w terminalowym interfejsie: fragmenty zmian, rebase, konflikty scalania.",
-      "opis_szczegolowy": "Do czego: Terminalowy interfejs git: dodawanie fragmentow zmian, interaktywny rebase, rozwiazywanie konfliktow.\nKiedy używać: reczna praca z historia git w terminalu; rozwiazywanie konfliktow scalania przez czlowieka.\nKiedy nie używać: Automatyzacja przez agenta - interfejs wymaga terminala; agent uzywa git.\nWywołanie (przykład): lazygit -p /sciezka/repo\nTest działania: `lazygit --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lazygit --version` wypisał 0.65.1 (git 2.53.0); interfejsu nie uruchamiano — wymaga terminala.\nPułapki:\n- Interfejs pełnoekranowy wymaga prawdziwego terminala — agent nie może nim sterować; wynik daje git.\n- Konfiguracja w ~/.config/lazygit (katalog istnieje i jest zapisywalny); stan w XDG_STATE_HOME.\nPowiązane programy: git, delta.\nWersja: 0.65.1.\nPełna instrukcja: skill „lazygit” — /danaco-nexus/danaco-programs/katalog/skille/lazygit/SKILL.md."
-    },
-    {
       "polecenie": "lefthook",
       "id": "danaco-id-0771",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lefthook",
@@ -3324,25 +3207,6 @@
       ],
       "krotki_opis": "Debuguje programy C, C++, Rust i Swift w trybie wsadowym, ze skryptami Pythona.",
       "opis_szczegolowy": "Do czego: LLDB 21.1.8 (LLVM): debuger C, C++, Rust i Swift z trybem wsadowym (-b -o, -k po awarii) i skryptami Pythona; alternatywa dla gdb, naturalna dla binarek z clang (Rust: rust-lldb). ptrace_scope=1 blokuje -p do działającego procesu.\nKiedy używać: stos wywołań po awarii programu C/C++ (backtrace, SIGSEGV); debugowanie binarki zbudowanej clangiem albo Rustem; analiza zrzutu core w LLDB (--core).\nKiedy nie używać: Binarki z gcc i zdalny cel przez gdbserver — gdb; kod Go — dlv.\nWywołanie (przykład): lldb -b -o run -k bt -k quit -- ./app --config test.conf\nTest działania: `lldb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lldb -b -o run -k bt -k quit -- ./a` dla programu z NULL wypisał stos po awarii do _start.\nPułapki:\n- ptrace_scope=1 blokuje `lldb -p PID` — uruchamiaj program pod lldb albo użyj sudo.\n- Tryb wsadowy: `-b -o run -k bt -k quit`; bez `-k` polecenia po awarii się nie wykonają.\n- Do Rusta używaj rust-lldb (ładne wypisywanie typów), do binarek z gcc wygodniejszy bywa gdb.\nPowiązane programy: gdb, gdbserver, dlv, valgrind.\nAliasy i polecenia pakietu (katalog/aliasy.json): lldb-21, lldb-argdumper, lldb-argdumper-21, lldb-dap, lldb-dap-21, lldb-instr, lldb-instr-21, lldb-server, lldb-server-21.\nPełna instrukcja: skill „debugery-natywne” — /danaco-nexus/danaco-programs/katalog/skille/debugery-natywne/SKILL.md."
-    },
-    {
-      "polecenie": "ltrace",
-      "id": "danaco-id-0776",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ltrace",
-      "dzial": "kod",
-      "do_czego": "ltrace 0.7.91: śledzi wywołania funkcji bibliotek współdzielonych (malloc, fopen, getenv, libssl) przez PLT, z argumentami i wynikami; -c podsumowuje liczbę i czas. Nie widzi binarek statycznych i z -fno-plt; wywołania jądra śledzi strace.",
-      "kiedy_uzywac": [
-        "jakie funkcje bibliotek woła program (library calls)",
-        "ile razy program wywołuje malloc i free (ltrace -c)",
-        "skąd program bierze ustawienie (getenv, fopen)"
-      ],
-      "wywolanie": "ltrace -f -e malloc+free+getenv -o ltrace.log ./app",
-      "proba": "ltrace -V >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "sledzenie-i-profilowanie",
-      "krotki_opis": "Śledzi wywołania funkcji bibliotek współdzielonych z argumentami i wynikami.",
-      "opis_szczegolowy": "Do czego: ltrace 0.7.91: śledzi wywołania funkcji bibliotek współdzielonych (malloc, fopen, getenv, libssl) przez PLT, z argumentami i wynikami; -c podsumowuje liczbę i czas. Nie widzi binarek statycznych i z -fno-plt; wywołania jądra śledzi strace.\nKiedy używać: jakie funkcje bibliotek woła program (library calls); ile razy program wywołuje malloc i free (ltrace -c); skąd program bierze ustawienie (getenv, fopen).\nKiedy nie używać: Wywołania systemowe jądra — strace; profil czasu CPU — flamegraph lub perf.\nWywołanie (przykład): ltrace -f -e malloc+free+getenv -o ltrace.log ./app\nTest działania: `ltrace -V >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `ltrace -c ./a` podsumował wywołania biblioteki: 1× puts.\nPułapki:\n- Nie widzi binarek statycznych ani zbudowanych z `-fno-plt` (wiele programów Go i Rusta) — wtedy strace lub gdb.\n- Bez `-e` wypisuje każde wywołanie i mocno spowalnia program; zawężaj `-e malloc+free`.\n- `-p PID` blokuje ptrace_scope=1 — uruchamiaj program przez ltrace.\nPowiązane programy: strace, gdb, perf.\nPełna instrukcja: skill „sledzenie-i-profilowanie” — /danaco-nexus/danaco-programs/katalog/skille/sledzenie-i-profilowanie/SKILL.md."
     },
     {
       "polecenie": "lua-language-server",
@@ -3885,24 +3749,6 @@
       "opis_szczegolowy": "Do czego: Nuitka 4.2.2 (Python 3.13): kompiluje program Python do C i natywnej binarki - tryb accelerated, standalone (katalog) albo onefile (jeden plik); szybszy start i trudniejsza dekompilacja. Zależności programu muszą być w środowisku, z którego działa nuitka.\nKiedy używać: jedna binarka z programu Python (--mode=onefile); narzędzie Python dla klienta bez instalowania Pythona; utrudnienie dekompilacji kodu Python.\nKiedy nie używać: Szybkie spakowanie bez kompilacji C — pyinstaller; przyspieszenie pojedynczego modułu — mypyc.\nWywołanie (przykład): nuitka --mode=onefile --output-dir=wyn app.py\nTest działania: `nuitka --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `nuitka --mode=accelerated --remove-output h.py` dał h.bin, który wypisał „ok-nuitka”; jako agent też.\nPułapki:\n- Działa na Pythonie środowiska nuitka; zależności programu muszą być w tym środowisku, inaczej binarka padnie na ImportError dopiero u klienta — testuj wynik `--mode=standalone` przed `onefile`.\n- Bez `--output-dir` zapisuje h.bin i katalogi .build/.dist obok źródła; `--remove-output` usuwa pliki pośrednie.\n- Pierwsza kompilacja trwa minuty (C całego programu); pamięć podręczna idzie do ~/.cache/Nuitka, czyli przez dowiązanie do /danaco-nexus/danaco-cache/konta/<konto>/xdg/Nuitka.\n- Przy każdym starcie sprawdza w sieci dostępność nowej wersji (stan w pamięci podręcznej) — offline wypisze tylko ostrzeżenie.\nPowiązane programy: pyinstaller, mypyc.\nWersja: 4.2.2.\nPełna instrukcja: skill „nuitka” — /danaco-nexus/danaco-programs/katalog/skille/nuitka/SKILL.md."
     },
     {
-      "polecenie": "numpy-config",
-      "id": "danaco-id-0804",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/numpy-config",
-      "dzial": "kod",
-      "do_czego": "numpy-config (numpy 2.5.3, środowisko python-wiedza): wypisuje flagi kompilatora do nagłówków C NumPy (--cflags) i katalog pkg-config z numpy.pc (--pkgconfigdir) — do budowy rozszerzeń C i Cython korzystających z NumPy.",
-      "kiedy_uzywac": [
-        "ścieżka nagłówków NumPy do kompilacji rozszerzenia C",
-        "PKG_CONFIG_PATH dla numpy w budowie meson"
-      ],
-      "wywolanie": "PKG_CONFIG_PATH=$(numpy-config --pkgconfigdir) pkg-config --cflags numpy",
-      "proba": "numpy-config --cflags >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-rozszerzenia-natywne",
-      "krotki_opis": "Podaje flagi kompilatora do nagłówków C NumPy i katalog numpy.pc dla budowy rozszerzeń.",
-      "opis_szczegolowy": "Do czego: numpy-config (numpy 2.5.3, środowisko python-wiedza): wypisuje flagi kompilatora do nagłówków C NumPy (--cflags) i katalog pkg-config z numpy.pc (--pkgconfigdir) — do budowy rozszerzeń C i Cython korzystających z NumPy.\nKiedy używać: ścieżka nagłówków NumPy do kompilacji rozszerzenia C; PKG_CONFIG_PATH dla numpy w budowie meson.\nKiedy nie używać: Gdy budujesz rozszerzenie bez NumPy — niepotrzebne; kompilacja otypowanego Pythona do C to mypyc.\nWywołanie (przykład): PKG_CONFIG_PATH=$(numpy-config --pkgconfigdir) pkg-config --cflags numpy\nTest działania: `numpy-config --cflags >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `numpy-config --cflags` i `--pkgconfigdir` zwróciły katalogi numpy/_core/include i numpy/_core/lib/pkgconfig w środowisku python-wiedza.\nPułapki:\n- Ścieżki wskazują NumPy środowiska python-wiedza — rozszerzenie zbudowane z nimi ładuj tym samym Pythonem (python-wiedza), nie python3 środowiska narzedzia (bez numpy).\n- Meson szuka numpy przez pkg-config — ustaw `PKG_CONFIG_PATH=$(numpy-config --pkgconfigdir)` przed `meson setup`, inaczej zgłosi brak zależności numpy.\nPowiązane programy: python-wiedza, f2py, mypyc.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt wejścia pakietu numpy ze środowiska python-wiedza, wystawiony przy okazji; przydatny wyłącznie przy budowie rozszerzeń C — warto wiedzieć, ale to nie jest samodzielny program katalogu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-rozszerzenia-natywne” — /danaco-nexus/danaco-programs/katalog/skille/python-rozszerzenia-natywne/SKILL.md."
-    },
-    {
       "polecenie": "oapi-codegen",
       "id": "danaco-id-0805",
       "sciezka": "/danaco-nexus/danaco-programs/bin/oapi-codegen",
@@ -3959,27 +3805,6 @@
       "skill": "openapi-generator",
       "krotki_opis": "Generuje klientów, szkielety serwerów i dokumentację z opisu OpenAPI albo Swagger w wielu językach.",
       "opis_szczegolowy": "Do czego: OpenAPI Generator 7.11.0 (Java 21): generuje klientów, szkielety serwerów i dokumentację z opisu OpenAPI/Swagger - ok. 150 generatorów (TypeScript, Python, Java, Go, PHP, C#, Kotlin, Dart); validate sprawdza samą specyfikację.\nKiedy używać: klient API w TypeScript albo Pythonie z openapi.yaml; szkielet serwera z opisu OpenAPI; sprawdź poprawność specyfikacji OpenAPI (validate); lista dostępnych generatorów (list).\nKiedy nie używać: Kod Go — oapi-codegen (idiomatyczny wynik); sama kontrola stylu specyfikacji — spectral.\nWywołanie (przykład): openapi-generator generate -i openapi.yaml -g typescript-fetch -o klient-ts\nTest działania: `openapi-generator version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `openapi-generator validate -i s.yaml` na minimalnej specyfikacji 3.0 wypisał „No validation issues detected.”.\nPułapki:\n- Każde wywołanie startuje JVM (kilka sekund) — kilka generatorów naraz uruchamiaj w jednym skrypcie, a nie w pętli po plikach.\n- `generate` nadpisuje pliki w katalogu `-o` bez pytania; zmiany ręczne chroń wpisami w `.openapi-generator-ignore`.\n- Nazwę generatora sprawdź `openapi-generator list` — np. `typescript-fetch`, `python`, `go`; literówka kończy się błędem „Can't load config class”.\nPowiązane programy: oapi-codegen, kiota, spectral, java.\nPełna instrukcja: skill „openapi-generator” — /danaco-nexus/danaco-programs/katalog/skille/openapi-generator/SKILL.md."
-    },
-    {
-      "polecenie": "opengrok-indexer",
-      "id": "danaco-id-0808",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/opengrok-indexer",
-      "dzial": "kod",
-      "do_czego": "OpenGrok 1.14.19 (Java 21, Lucene): indeksuje bardzo duże drzewa kodu z historią VCS i ctags, a aplikacja WWW w Tomcat 10 daje przeglądarkę z odsyłaczami i API REST (definicje, pełny tekst). Ciężki - do zwykłego szukania zoekt albo rg.",
-      "kiedy_uzywac": [
-        "wyszukiwarka kodu z odsyłaczami dla ogromnego repozytorium",
-        "definicje i odwołania w wielu projektach przez API REST",
-        "przeglądarka kodu z historią zmian dla zespołu"
-      ],
-      "wywolanie": "opengrok-indexer -c /usr/bin/ctags -s /dane/zrodla -d /dane/opengrok -H -P -S -G -W /dane/opengrok/etc/configuration.xml",
-      "proba": "opengrok-indexer --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "przeszukiwanie-kodu-zrodlowego",
-      "kiedy_NIE_uzywac": "Zwykłe wyszukiwanie w repozytorium - zoekt, rg.",
-      "wersja": "1.14.19",
-      "krotki_opis": "Indeksuje bardzo duże drzewa kodu z historią VCS dla przeglądarki OpenGrok z odsyłaczami i API REST.",
-      "opis_szczegolowy": "Do czego: OpenGrok 1.14.19 (Java 21, Lucene): indeksuje bardzo duże drzewa kodu z historią VCS i ctags, a aplikacja WWW w Tomcat 10 daje przeglądarkę z odsyłaczami i API REST (definicje, pełny tekst). Ciężki - do zwykłego szukania zoekt albo rg.\nKiedy używać: wyszukiwarka kodu z odsyłaczami dla ogromnego repozytorium; definicje i odwołania w wielu projektach przez API REST; przeglądarka kodu z historią zmian dla zespołu.\nKiedy nie używać: Zwykłe wyszukiwanie w repozytorium - zoekt, rg.\nWywołanie (przykład): opengrok-indexer -c /usr/bin/ctags -s /dane/zrodla -d /dane/opengrok -H -P -S -G -W /dane/opengrok/etc/configuration.xml\nTest działania: `opengrok-indexer --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `opengrok-indexer -s src -d d -c /usr/bin/ctags` na katalogu z jednym plikiem C zakończył się „Indexer finished with success”, powstały katalogi index i xref.\nPułapki:\n- Opcja `--version` nie istnieje jako szybka odpowiedź — indeksator i tak loguje opcje; wersję czytaj z ostatniej linii („OpenGrok v1.14.19”).\n- Wymaga ścieżki do Universal Ctags (`-c /usr/bin/ctags`), bez niej nie ma definicji i odsyłaczy.\n- Domyślnie przydziela JVM 2 GB (`OPENGROK_JAVA_OPTS`); dla dużych repozytoriów zwiększ, a katalog danych `-d` trzymaj poza repozytorium.\nPowiązane programy: zoekt, zoekt-index, rg, ast-grep.\nWersja: 1.14.19.\nPełna instrukcja: skill „przeszukiwanie-kodu-zrodlowego” — /danaco-nexus/danaco-programs/katalog/skille/przeszukiwanie-kodu-zrodlowego/SKILL.md."
     },
     {
       "polecenie": "openrewrite",
@@ -4039,25 +3864,6 @@
       "skill": "eslint",
       "krotki_opis": "Lintuje JavaScript i TypeScript bardzo szybko regułami poprawności zgodnymi z ESLint.",
       "opis_szczegolowy": "Do czego: Bardzo szybki linter JavaScript/TypeScript w Rust (reguly correctness), uzywany w bramce zamiast eslint.\nKiedy używać: lint JS/TS w bramce; szybkie wykrywanie bledow w duzym repo JS/TS.\nKiedy nie używać: Reguły z wtyczek ESLint spoza oxlint (np. własne reguły projektu) — eslint; formatowanie kodu — prettier albo biome.\nWywołanie (przykład): oxlint .\nTest działania: `oxlint --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `oxlint a.js` z `debugger;` i `a == NaN` zgłosił no-debugger i use-isnan jako ostrzeżenia, kod wyjścia 0.\nPułapki:\n- Domyślnie zgłasza tylko ostrzeżenia i kończy się kodem 0 — w bramce dodaj `--deny-warnings` albo `-D correctness`.\n- Nie czyta `eslint.config.js`; konfiguracja to `.oxlintrc.json` (można ją wygenerować `oxlint --init`) — reguły z wtyczek ESLint spoza listy oxlint zostaną pominięte.\n- Bez ścieżki sprawdza cały bieżący katalog z node_modules wyłączonym przez .gitignore — w repozytorium bez .gitignore podaj `src/`.\nPowiązane programy: eslint, biome, prettier, tsc.\nWersja: 1.86.0.\nPełna instrukcja: skill „eslint” — /danaco-nexus/danaco-programs/katalog/skille/eslint/SKILL.md."
-    },
-    {
-      "polecenie": "perf",
-      "id": "danaco-id-0812",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/perf",
-      "dzial": "kod",
-      "do_czego": "perf 7.0 (Linux): profiler systemowy CPU dla każdego języka - próbkowanie ze stosem (record -g, report), liczniki sprzętowe (stat), śledzenie (trace). Na serwerze perf_event_paranoid=4: bez sudo kończy się błędem 'Access to performance monitoring ... is limited'.",
-      "kiedy_uzywac": [
-        "wąskie gardło CPU programu natywnego (perf record -g)",
-        "liczniki wydajności: cykle, cache-miss (perf stat)",
-        "dane do wykresu płomieniowego (perf script)"
-      ],
-      "wywolanie": "sudo perf record -g -o perf.data ./app && sudo perf report -i perf.data --stdio",
-      "proba": "perf --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "sledzenie-i-profilowanie",
-      "krotki_opis": "Profiluje CPU programów w każdym języku: próbkowanie ze stosem, liczniki sprzętowe i śledzenie.",
-      "opis_szczegolowy": "Do czego: perf 7.0 (Linux): profiler systemowy CPU dla każdego języka - próbkowanie ze stosem (record -g, report), liczniki sprzętowe (stat), śledzenie (trace). Na serwerze perf_event_paranoid=4: bez sudo kończy się błędem 'Access to performance monitoring ... is limited'.\nKiedy używać: wąskie gardło CPU programu natywnego (perf record -g); liczniki wydajności: cykle, cache-miss (perf stat); dane do wykresu płomieniowego (perf script).\nKiedy nie używać: Profil samego Pythona bez sudo — py-spy albo pyinstrument; profil Go — pprof; mikrobenchmark polecenia — hyperfine.\nWywołanie (przykład): sudo perf record -g -o perf.data ./app && sudo perf report -i perf.data --stdio\nTest działania: `perf --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `perf stat -e task-clock true` bez sudo: błąd perf_event_paranoid; `sudo -n perf stat -e task-clock true` wypisał czasy user/sys.\nPułapki:\n- Serwer ma perf_event_paranoid=4: bez sudo każde `perf stat/record` kończy się „Access to performance monitoring … is limited” — uruchamiaj `sudo perf …` (tylko konto admin).\n- Plik perf.data zapisany przez root należy do roota — czytaj go `sudo perf report -i perf.data --stdio` albo zmień właściciela.\n- Stosy Pythona, Javy i Node są nieczytelne bez wsparcia JIT (`python -X perf`, `node --perf-basic-prof`); kod natywny buduj z `-fno-omit-frame-pointer` albo użyj `--call-graph dwarf`.\nPowiązane programy: py-spy, pprof, hyperfine, bpftrace, valgrind.\nPełna instrukcja: skill „sledzenie-i-profilowanie” — /danaco-nexus/danaco-programs/katalog/skille/sledzenie-i-profilowanie/SKILL.md."
     },
     {
       "polecenie": "php",
@@ -4456,43 +4262,6 @@
       "opis_szczegolowy": "Do czego: Pyrefly 1.3.1 (Meta, silnik w Rust): bardzo szybka kontrola typów Pythona dla dużych repozytoriów, tryb LSP i migracja konfiguracji z mypy/pyright (init); bez pyrefly.toml podawaj --preset default, bo domyślny basic nie zgłasza błędów argumentów.\nKiedy używać: kontrola typów bardzo dużego repozytorium Python; szybka alternatywa dla mypy albo pyright w CI; błędy typów we fragmencie kodu (pyrefly snippet).\nKiedy nie używać: Zwykłe projekty - basedpyright.\nWywołanie (przykład): pyrefly check --preset default --output-format json src/\nTest działania: `pyrefly --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pyrefly check --preset default a.py` z wywołaniem `f(\"x\")` dla `f(a: int)` zgłosił 1 błąd typu argumentu.\nPułapki:\n- Bez pyrefly.toml domyślny preset `basic` nie zgłasza błędów argumentów — zawsze podawaj `--preset default` albo załóż konfigurację `pyrefly init`.\n- Zależności projektu widzi dopiero po wskazaniu interpretera (`--python-interpreter-path .venv/bin/python`).\n- Wyniki różnią się od mypy i basedpyright — nie łącz kilku sprawdzaczy w jednej bramce bez uzgodnienia reguł.\nPowiązane programy: basedpyright, mypy, ruff.\nWersja: 1.3.1.\nPełna instrukcja: skill „python-jakosc-kodu” — /danaco-nexus/danaco-programs/katalog/skille/python-jakosc-kodu/SKILL.md."
     },
     {
-      "polecenie": "pyright",
-      "id": "danaco-id-0832",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pyright",
-      "dzial": "kod",
-      "do_czego": "Alias basedpyright 1.40.1 (ten sam plik index.js), a nie pyright Microsoftu: sprawdza typy Pythona ostrzejszymi domyślnymi regułami basedpyright i w pomocy przedstawia się jako basedpyright. Łagodność pyrighta: typeCheckingMode = \"standard\" w konfiguracji.",
-      "kiedy_uzywac": [
-        "skrypt albo CI wołające pyright (uruchomi basedpyright)",
-        "sprawdź typy Pythona silnikiem pyright (jak Pylance) w trybie standard"
-      ],
-      "wywolanie": "pyright --pythonpath .venv/bin/python src/",
-      "proba": "pyright --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "basedpyright",
-      "kiedy_NIE_uzywac": "Gdy projekt ma juz konfiguracje mypy - dwa sprawdzacze typow daja sprzeczne wyniki.",
-      "krotki_opis": "Sprawdza typy Pythona silnikiem basedpyright, przyjmując polecenie pyright ze skryptów i edytorów.",
-      "opis_szczegolowy": "Do czego: Alias basedpyright 1.40.1 (ten sam plik index.js), a nie pyright Microsoftu: sprawdza typy Pythona ostrzejszymi domyślnymi regułami basedpyright i w pomocy przedstawia się jako basedpyright. Łagodność pyrighta: typeCheckingMode = \"standard\" w konfiguracji.\nKiedy używać: skrypt albo CI wołające pyright (uruchomi basedpyright); sprawdź typy Pythona silnikiem pyright (jak Pylance) w trybie standard.\nKiedy nie używać: Gdy projekt ma juz konfiguracje mypy - dwa sprawdzacze typow daja sprzeczne wyniki.\nWywołanie (przykład): pyright --pythonpath .venv/bin/python src/\nTest działania: `pyright --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pyright a.py` z `x: int = \"a\"` zgłosił błąd reportAssignmentType (po polsku przy LANG=pl, po angielsku jako agent bez LANG).\nPułapki:\n- To basedpyright pod nazwą pyright — domyślne reguły są ostrzejsze niż w pyright Microsoftu; dla zgodności ustaw `typeCheckingMode = \"standard\"` w pyproject.toml.\n- Komunikaty wychodzą po polsku, gdy LANG jest polski — w skryptach parsujących wynik ustaw `LANG=C` albo użyj `--outputjson`.\n- Biblioteki projektu widzi dopiero po `--pythonpath .venv/bin/python` albo `venvPath`/`venv` w konfiguracji.\nPowiązane programy: basedpyright, mypy, pyrefly, pyright-langserver.\nPełna instrukcja: skill „basedpyright” — /danaco-nexus/danaco-programs/katalog/skille/basedpyright/SKILL.md."
-    },
-    {
-      "polecenie": "pyright-langserver",
-      "id": "danaco-id-0833",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pyright-langserver",
-      "dzial": "kod",
-      "do_czego": "Alias basedpyright-langserver 1.40.1 (ten sam plik), a nie serwer pyright Microsoftu: LSP dla Pythona — diagnostyka typów, definicje, odwołania, hover — przez --stdio; bez opcji transportu kończy się błędem.",
-      "kiedy_uzywac": [
-        "edytor albo agent wymagający polecenia pyright-langserver",
-        "LSP dla Pythona (definicje, odwołania, diagnostyka typów)"
-      ],
-      "wywolanie": "pyright-langserver --stdio",
-      "proba": "m='{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"processId\":null,\"rootUri\":null,\"capabilities\":{}}}'; { printf 'Content-Length: %d\\r\\n\\r\\n%s' ${#m} \"$m\"; sleep 6; } | timeout 9 pyright-langserver --stdio | grep -q capabilities",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "basedpyright",
-      "krotki_opis": "Serwer LSP dla Pythona na silniku basedpyright: diagnostyka typów, definicje, odwołania.",
-      "opis_szczegolowy": "Do czego: Alias basedpyright-langserver 1.40.1 (ten sam plik), a nie serwer pyright Microsoftu: LSP dla Pythona — diagnostyka typów, definicje, odwołania, hover — przez --stdio; bez opcji transportu kończy się błędem.\nKiedy używać: edytor albo agent wymagający polecenia pyright-langserver; LSP dla Pythona (definicje, odwołania, diagnostyka typów).\nKiedy nie używać: Wsadowa kontrola typów w CI — basedpyright albo pyright (CLI); edytor znający basedpyright — basedpyright-langserver.\nWywołanie (przykład): pyright-langserver --stdio\nTest działania: `m='{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"processId\":null,\"rootUri\":null,\"capabilities\":{}}}'; { printf 'Content-Length: %d\\r\\n\\r\\n%s' ${#m} \"$m\"; sleep 6; } | timeout 9 pyright-langserver --stdio | grep -q capabilities` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Uruchomiony bez opcji zakończył się błędem transportu; próba katalogowa z `--stdio` i żądaniem initialize zwróciła capabilities.\nPułapki:\n- Bez `--stdio` (albo `--node-ipc`, `--socket`) kończy się błędem „Connection input stream is not set”.\n- To basedpyright-langserver pod starą nazwą — konfiguracja w sekcji `[tool.basedpyright]` albo `[tool.pyright]`, reguły ostrzejsze niż u Microsoftu.\n- Bez `rootUri` w initialize i bez konfiguracji projektu nie widzi venv — diagnostyka zgłasza brak importów.\nPowiązane programy: basedpyright-langserver, pyright, basedpyright.\nPełna instrukcja: skill „basedpyright” — /danaco-nexus/danaco-programs/katalog/skille/basedpyright/SKILL.md."
-    },
-    {
       "polecenie": "pyside6-rcc",
       "id": "danaco-id-0834",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pyside6-rcc",
@@ -4527,25 +4296,6 @@
       "skill": "pyside6",
       "krotki_opis": "Zamienia plik .ui z Qt Designer na kod klasy Pythona Ui_… dla PySide6.",
       "opis_szczegolowy": "Do czego: pyside6-uic (Qt User Interface Compiler 6.11.2, środowisko python-aplikacje): zamienia plik .ui z Qt Designer (albo XML ze stdin) na kod klasy Pythona Ui_… dla PySide6; -o zapisuje do pliku, --from-imports daje importy względne.\nKiedy używać: plik .ui z Qt Designer do kodu Pythona; wygeneruj klasę okna PySide6 z projektu interfejsu.\nKiedy nie używać: Ładowanie .ui w czasie działania bez generowania kodu — QUiLoader w python-aplikacje.\nWywołanie (przykład): pyside6-uic okno_glowne.ui -o ui_okno_glowne.py\nTest działania: `pyside6-uic --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `pyside6-uic f.ui` na minimalnym formularzu QWidget wypisał `class Ui_F(object):`.\nPułapki:\n- Wygenerowany plik nadpisuje się przy każdej kompilacji — logikę pisz w osobnej klasie dziedziczącej albo składającej Ui_…, nigdy w pliku wynikowym.\n- Bez `-o` wypisuje kod na stdout; w skryptach zawsze `-o ui_okno.py`.\n- Formularz korzystający z zasobów .qrc wymaga wcześniejszego `pyside6-rcc` i modułu `*_rc.py` dostępnego do importu.\nPowiązane programy: pyside6-rcc, python-aplikacje, pyinstaller.\nPełna instrukcja: skill „pyside6” — /danaco-nexus/danaco-programs/katalog/skille/pyside6/SKILL.md."
-    },
-    {
-      "polecenie": "python",
-      "id": "danaco-id-0836",
-      "sciezka": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python",
-      "dzial": "kod",
-      "do_czego": "python = Python 3.13.15 środowiska narzedzia (/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia): PyYAML, peewee, cbor2, python-dotenv, pytest, mypy — bez numpy, pandas i torch. Systemowy /usr/bin/python3 to 3.14.4; biblioteki dziedzinowe: python-dane, python-wiedza itd.",
-      "kiedy_uzywac": [
-        "uruchom skrypt pomocniczy Pythona",
-        "szybki kod z YAML, SQLite (peewee) albo plikiem .env",
-        "moduł z pakietów środowiska narzedzia (python -m pytest)"
-      ],
-      "wywolanie": "python skrypt.py --wejscie dane.yaml",
-      "proba": "python -c 'import yaml, peewee, cbor2, dotenv' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-narzedzia",
-      "krotki_opis": "Uruchamia skrypty w Pythonie 3.13 środowiska narzedzia z PyYAML, peewee, cbor2, dotenv i pytest.",
-      "opis_szczegolowy": "Do czego: python = Python 3.13.15 środowiska narzedzia (/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia): PyYAML, peewee, cbor2, python-dotenv, pytest, mypy — bez numpy, pandas i torch. Systemowy /usr/bin/python3 to 3.14.4; biblioteki dziedzinowe: python-dane, python-wiedza itd.\nKiedy używać: uruchom skrypt pomocniczy Pythona; szybki kod z YAML, SQLite (peewee) albo plikiem .env; moduł z pakietów środowiska narzedzia (python -m pytest).\nKiedy nie używać: Analiza danych i ML — python-dane, python-wiedza; własne środowisko projektu — uv; aplikacje Qt — python-aplikacje.\nWywołanie (przykład): python skrypt.py --wejscie dane.yaml\nTest działania: `python -c 'import yaml, peewee, cbor2, dotenv' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `python -c 'import yaml'` + wersja: 3.13.15, sys.prefix = /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia.\nPułapki:\n- Brak numpy, pandas i torch — skrypty danych uruchamiaj python-dane albo python-wiedza, nie doinstalowuj pakietów pip do tego środowiska.\n- Systemowy /usr/bin/python3 to 3.14 z innym zestawem pakietów — skrypt z `#!/usr/bin/python3` nie zobaczy PyYAML; używaj `#!/usr/bin/env python3`.\n- Pliki .pyc trafiają do PYTHONPYCACHEPREFIX tylko przy zmiennych z pam_env; w sesji bez nich powstają __pycache__ w katalogu skryptu.\nPowiązane programy: python3, python-narzedzia, uv, python-dane, python-wiedza.\nPełna instrukcja: skill „python-narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/python-narzedzia/SKILL.md."
     },
     {
       "polecenie": "python-aplikacje",
@@ -4607,25 +4357,6 @@
       "opis_szczegolowy": "Do czego: Python z debugpy, py-spy i Hypothesis: debugowanie DAP, profilowanie i testy wlasnosci.\nKiedy używać: debugger z punktami przerwania dla skryptu Pythona; testy oparte na wlasnosciach.\nKiedy nie używać: Zwykłe skrypty i pytest — python-narzedzia; profilowanie bez debugowania — py-spy lub pyinstrument.\nWywołanie (przykład): python-kod -m debugpy --listen 127.0.0.1:5678 --wait-for-client skrypt.py\nTest działania: `python-kod -c 'import debugpy, hypothesis' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Skrypt z testem `@given(st.integers())` uruchomiony `python-kod h.py` wypisał „hyp-ok”, bez katalogu .hypothesis w bieżącym katalogu.\nPułapki:\n- `-m debugpy --listen` otwiera port — używaj 127.0.0.1 i portu > 20000, a po sesji zatrzymaj proces.\n- `--wait-for-client` wstrzymuje program do podłączenia klienta DAP — w zadaniach wsadowych pomiń tę flagę.\n- Baza przykładów Hypothesis idzie do HYPOTHESIS_STORAGE_DIRECTORY z profile.d; bez niej powstaje `.hypothesis/` w katalogu roboczym.\nPowiązane programy: py-spy, python-narzedzia, pytest.\nWersja: 3.13.15.\nPełna instrukcja: skill „python-kod” — /danaco-nexus/danaco-programs/katalog/skille/python-kod/SKILL.md."
     },
     {
-      "polecenie": "python-narzedzia",
-      "id": "danaco-id-0840",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/python-narzedzia",
-      "dzial": "kod",
-      "do_czego": "Uruchamiacz Pythona 3.13.15 środowiska narzedzia — to samo co python i python3, ale jednoznaczny w skryptach: PyYAML, peewee (ORM na SQLite), cbor2, python-dotenv, packaging, pathspec, cffi, pytest, mypy, coverage; bez numpy i pandas.",
-      "kiedy_uzywac": [
-        "skrypt pomocniczy z YAML, SQLite (peewee) albo CBOR",
-        "jawne wskazanie środowiska narzedzia w skrypcie albo cron",
-        "pytest jako moduł tego środowiska (python-narzedzia -m pytest)"
-      ],
-      "wywolanie": "python-narzedzia -m pytest -q tests/",
-      "proba": "python-narzedzia -c 'import yaml, peewee, cbor2, dotenv, pytest' >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-narzedzia",
-      "krotki_opis": "Uruchamia Pythona 3.13 środowiska narzedzia jednoznacznie w skryptach: PyYAML, peewee, pytest, mypy.",
-      "opis_szczegolowy": "Do czego: Uruchamiacz Pythona 3.13.15 środowiska narzedzia — to samo co python i python3, ale jednoznaczny w skryptach: PyYAML, peewee (ORM na SQLite), cbor2, python-dotenv, packaging, pathspec, cffi, pytest, mypy, coverage; bez numpy i pandas.\nKiedy używać: skrypt pomocniczy z YAML, SQLite (peewee) albo CBOR; jawne wskazanie środowiska narzedzia w skrypcie albo cron; pytest jako moduł tego środowiska (python-narzedzia -m pytest).\nKiedy nie używać: Analiza danych — python-dane; modele i ML — python-wiedza; aplikacje Qt — python-aplikacje.\nWywołanie (przykład): python-narzedzia -m pytest -q tests/\nTest działania: `python-narzedzia -c 'import yaml, peewee, cbor2, dotenv, pytest' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `python-narzedzia -m pytest --version` wypisał pytest 9.1.1.\nPułapki:\n- To ten sam interpreter co python/python3 — w crontabie i skryptach podawaj pełną ścieżkę /danaco-nexus/danaco-programs/bin/python-narzedzia, bo cron nie ma PATH serwera.\n- Pakietów nie dokładaj `pip install` do tego środowiska (wspólne dla kont) — własne zależności w venv przez uv.\n- Brak numpy i pandas — do danych python-dane.\nPowiązane programy: python, python3, pytest, uv.\nPełna instrukcja: skill „python-narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/python-narzedzia/SKILL.md."
-    },
-    {
       "polecenie": "python3",
       "id": "danaco-id-0841",
       "sciezka": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3",
@@ -4644,6 +4375,8 @@
       "krotki_opis": "Uruchamia Pythona 3.13 środowiska narzedzia jako pierwszy python3 w PATH, zamiast systemowego 3.14.",
       "opis_szczegolowy": "Do czego: python3 = Python 3.13.15 środowiska narzedzia (pierwszy w PATH), nie systemowy /usr/bin/python3 3.14.4: PyYAML, peewee, cbor2, python-dotenv, pytest, mypy; bez numpy i pandas — do nich python-dane albo python-wiedza.\nKiedy używać: uruchom skrypt z #!/usr/bin/env python3; skrypt pomocniczy z YAML albo SQLite; który Python jest w PATH i z jakimi pakietami.\nKiedy nie używać: Dane i ML — python-dane, python-wiedza; projekty z własnymi zależnościami — uv.\nWywołanie (przykład): python3 skrypt.py\nTest działania: `python3 -c 'import yaml, peewee, pytest' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `python3 -c 'import sys; print(sys.executable)'` = /danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3.\nPułapki:\n- Skrypty z `#!/usr/bin/python3` trafiają do systemowego 3.14 bez PyYAML i pytest — w shebangu używaj `#!/usr/bin/env python3`.\n- Usługi systemd i cron nie mają PATH serwera — tam python3 oznacza /usr/bin/python3; podawaj ścieżkę bezwzględną.\n- `python3 -m venv` tworzy venv na 3.13 z dowiązaniem do uv-owego interpretera — nie przenoś takiego venv między maszynami.\nPowiązane programy: python, python-narzedzia, uv, python3.13.\nAliasy i polecenia pakietu (katalog/aliasy.json): python3.13.\nPełna instrukcja: skill „python-narzedzia” — /danaco-nexus/danaco-programs/katalog/skille/python-narzedzia/SKILL.md.",
       "aliasy": [
+        "python",
+        "python-narzedzia",
         "python3.13"
       ]
     },
@@ -4805,25 +4538,6 @@
       ],
       "krotki_opis": "Szuka wzorca regex w plikach całego drzewa, pomijając wpisy .gitignore, pliki ukryte i binarne.",
       "opis_szczegolowy": "Do czego: ripgrep 15.2 (PCRE2): szybko szuka wzorca regex w treści plików całego drzewa, domyślnie pomija wpisy z .gitignore, pliki ukryte i binarne; filtry typów (-t py), kontekst, wynik --json. Zamiast grep -r; pliki po nazwie szuka fd.\nKiedy używać: znajdź tekst, TODO albo nazwę funkcji w repozytorium; zamiast grep -r w dużym drzewie kodu; szukaj tylko w plikach danego języka (rg -t py).\nKiedy nie używać: Szukanie plików po nazwie — fd; wzorce w drzewie składni — ast-grep; ogromne repozytoria z indeksem — zoekt.\nWywołanie (przykład): rg -n -t py 'def oblicz_vat' src/\nTest działania: `rg --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rg -n bar` w katalogu z a.txt wypisał „a.txt:2:bar”; uruchomiony w skrypcie czytanym ze stdin nie wypisał nic (czytał stdin) — dlatego ścieżka jest obowiązkowa.\nPułapki:\n- Bez ścieżki, gdy stdin nie jest terminalem (potok, skrypt, agent), czyta stdin zamiast przeszukać katalog — zawsze podawaj ścieżkę, np. `rg -n wzorzec .`.\n- Pomija pliki z .gitignore i ukryte — gdy czegoś nie znajduje, dodaj `-uu` (albo `--hidden --no-ignore`).\n- Składnia regex to Rust, nie PCRE — lookahead i odwołania wsteczne wymagają `-P`.\nPowiązane programy: fd, ast-grep, zoekt, grep.\nPełna instrukcja: skill „rg” — /danaco-nexus/danaco-programs/katalog/skille/rg/SKILL.md."
-    },
-    {
-      "polecenie": "rmiregistry",
-      "id": "danaco-id-0850",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/rmiregistry",
-      "dzial": "kod",
-      "do_czego": "Rejestr nazw Java RMI (JDK 21): wiąże nazwy zdalnych obiektów na porcie (domyślnie 1099), z którego klienci pobierają stuby. Działa do przerwania; potrzebny tylko aplikacjom rozproszonym opartym na RMI.",
-      "kiedy_uzywac": [
-        "test aplikacji Java korzystającej z RMI",
-        "rejestr RMI dla usług zdalnych obiektów na własnym porcie"
-      ],
-      "wywolanie": "rmiregistry 1099",
-      "proba": "rmiregistry -J-version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "jdk-narzedzia-diagnostyczne",
-      "wersja": "21.0.12.1+1 (Temurin)",
-      "krotki_opis": "Uruchamia rejestr nazw Java RMI na porcie, z którego klienci pobierają zdalne obiekty.",
-      "opis_szczegolowy": "Do czego: Rejestr nazw Java RMI (JDK 21): wiąże nazwy zdalnych obiektów na porcie (domyślnie 1099), z którego klienci pobierają stuby. Działa do przerwania; potrzebny tylko aplikacjom rozproszonym opartym na RMI.\nKiedy używać: test aplikacji Java korzystającej z RMI; rejestr RMI dla usług zdalnych obiektów na własnym porcie.\nKiedy nie używać: Nowe aplikacje rozproszone — HTTP/gRPC (protoc, grpcurl) zamiast RMI.\nWywołanie (przykład): rmiregistry 1099\nTest działania: `rmiregistry -J-version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rmiregistry 23099 &` nasłuchiwał na porcie 23099 (ss), po `kill` zatrzymany.\nPułapki:\n- Działa do przerwania — w testach uruchamiaj w tle na porcie > 20000 i zatrzymuj `kill`; domyślny port 1099 może kolidować z innymi usługami.\n- Klasy zdalnych interfejsów muszą być na classpath rejestru (`-J-cp …` albo CLASSPATH) — inaczej bind kończy się ClassNotFoundException.\n- Przy starcie wypisuje ostrzeżenia o wycofaniu SecurityManagera (JDK 21) — to szum, nie błąd.\nPowiązane programy: java, jcmd, jshell.\nWersja: 21.0.12.1+1 (Temurin).\nPełna instrukcja: skill „jdk-narzedzia-diagnostyczne” — /danaco-nexus/danaco-programs/katalog/skille/jdk-narzedzia-diagnostyczne/SKILL.md."
     },
     {
       "polecenie": "rpm",
@@ -5367,25 +5081,10 @@
       "zweryfikowano": "2026-10-01",
       "skill": "serena",
       "krotki_opis": "Uruchamia serwer MCP z narzędziami symbolicznymi do kodu (LSP): symbole, odwołania, edycje.",
-      "opis_szczegolowy": "Do czego: Serena — narzędzia agenta do pracy z kodem przez serwery języka (LSP): symbole, odwołania, edycje na poziomie symboli; serena start-mcp-server uruchamia serwer MCP. Konfiguracja: /danaco-nexus/danaco-cache/konta/<konto>/serena.\nKiedy używać: praca w bardzo dużym repozytorium przez symbole, nie pliki; serwer MCP z wyszukiwaniem symboli dla agenta; odwołania do funkcji w całym projekcie.\nKiedy nie używać: Jednorazowe wyszukanie odwołań bez sesji MCP — rg albo indeks SCIP (scip-python, scip-typescript); edycja wzorcem w wielu plikach — ast-grep.\nWywołanie (przykład): serena start-mcp-server --project /danaco-nexus/danaco-projects/<projekt>\nTest działania: `timeout 10 serena --help 2>&1 | grep -q 'Usage: serena'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `serena start-mcp-server --project sp --transport stdio` odpowiedział na initialize i tools/list (52 narzędzia), uruchomił Pyright i panel na 127.0.0.1:24282.\nPułapki:\n- W konfiguracji konta (`$SERENA_HOME/serena_config.yml`) jest `web_dashboard_open_on_launch: true` — na serwerze ustaw false; panel i tak słucha na 127.0.0.1:24282.\n- Przy pierwszym użyciu języka pobiera serwer języka (np. Pyright przez uv) do `$SERENA_HOME/language_servers` — potrzebna sieć.\n- Zakłada katalog `.serena` w katalogu projektu (pamięci, konfiguracja) — dodaj go do .gitignore.\nPowiązane programy: serena-agent, serena-hooks, ast-grep, rg, scip.\nPełna instrukcja: skill „serena” — /danaco-nexus/danaco-programs/katalog/skille/serena/SKILL.md."
-    },
-    {
-      "polecenie": "serena-agent",
-      "id": "danaco-id-0877",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/serena-agent",
-      "dzial": "kod",
-      "do_czego": "serena-agent — to samo CLI Sereny pod drugą nazwą (start-mcp-server, config, project); konfiguracja w /danaco-nexus/danaco-cache/konta/<konto>/serena (SERENA_HOME).",
-      "kiedy_uzywac": [
-        "podłączenie Sereny do sesji agenta jako MCP",
-        "konfiguracja projektu Sereny"
-      ],
-      "wywolanie": "serena-agent start-mcp-server --project /danaco-nexus/danaco-projects/<projekt>",
-      "proba": "timeout 10 serena-agent --help 2>&1 | grep -q 'Usage: serena-agent'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "serena",
-      "krotki_opis": "Uruchamia to samo CLI Sereny pod drugą nazwą: serwer MCP, konfiguracja i projekty.",
-      "opis_szczegolowy": "Do czego: serena-agent — to samo CLI Sereny pod drugą nazwą (start-mcp-server, config, project); konfiguracja w /danaco-nexus/danaco-cache/konta/<konto>/serena (SERENA_HOME).\nKiedy używać: podłączenie Sereny do sesji agenta jako MCP; konfiguracja projektu Sereny.\nKiedy nie używać: W instrukcjach i skryptach używaj nazwy `serena` — to samo polecenie.\nWywołanie (przykład): serena-agent start-mcp-server --project /danaco-nexus/danaco-projects/<projekt>\nTest działania: `timeout 10 serena-agent --help 2>&1 | grep -q 'Usage: serena-agent'` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- To ta sama binarka co `serena` i ten sam SERENA_HOME — nie rejestruj obu jako osobnych serwerów MCP w jednej sesji.\n- Panel WWW startuje razem z serwerem na 127.0.0.1:24282, a w konfiguracji konta otwieranie przeglądarki jest włączone — ustaw web_dashboard_open_on_launch: false.\nPowiązane programy: serena, serena-hooks.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Drugi punkt wejścia pakietu serena (to samo CLI pod inną nazwą); wygodniej trzymać go jako alias pozycji serena) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „serena” — /danaco-nexus/danaco-programs/katalog/skille/serena/SKILL.md."
+      "opis_szczegolowy": "Do czego: Serena — narzędzia agenta do pracy z kodem przez serwery języka (LSP): symbole, odwołania, edycje na poziomie symboli; serena start-mcp-server uruchamia serwer MCP. Konfiguracja: /danaco-nexus/danaco-cache/konta/<konto>/serena.\nKiedy używać: praca w bardzo dużym repozytorium przez symbole, nie pliki; serwer MCP z wyszukiwaniem symboli dla agenta; odwołania do funkcji w całym projekcie.\nKiedy nie używać: Jednorazowe wyszukanie odwołań bez sesji MCP — rg albo indeks SCIP (scip-python, scip-typescript); edycja wzorcem w wielu plikach — ast-grep.\nWywołanie (przykład): serena start-mcp-server --project /danaco-nexus/danaco-projects/<projekt>\nTest działania: `timeout 10 serena --help 2>&1 | grep -q 'Usage: serena'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `serena start-mcp-server --project sp --transport stdio` odpowiedział na initialize i tools/list (52 narzędzia), uruchomił Pyright i panel na 127.0.0.1:24282.\nPułapki:\n- W konfiguracji konta (`$SERENA_HOME/serena_config.yml`) jest `web_dashboard_open_on_launch: true` — na serwerze ustaw false; panel i tak słucha na 127.0.0.1:24282.\n- Przy pierwszym użyciu języka pobiera serwer języka (np. Pyright przez uv) do `$SERENA_HOME/language_servers` — potrzebna sieć.\n- Zakłada katalog `.serena` w katalogu projektu (pamięci, konfiguracja) — dodaj go do .gitignore.\nPowiązane programy: serena-agent, serena-hooks, ast-grep, rg, scip.\nPełna instrukcja: skill „serena” — /danaco-nexus/danaco-programs/katalog/skille/serena/SKILL.md.",
+      "aliasy": [
+        "serena-agent"
+      ]
     },
     {
       "polecenie": "serena-hooks",
@@ -5423,25 +5122,6 @@
       "wersja": "21.0.12.1+1 (Temurin)",
       "krotki_opis": "Wylicza serialVersionUID klasy Serializable i wypisuje gotową deklarację pola Java.",
       "opis_szczegolowy": "Do czego: Wylicza serialVersionUID klasy Serializable (JDK 21) i wypisuje gotową deklarację pola do wklejenia w kod; klasy z -classpath albo JDK. Stały UID chroni deserializację zapisanych danych po zmianach klasy.\nKiedy używać: serialVersionUID dla klasy Serializable; zgodność serializacji między wersjami klasy Java.\nKiedy nie używać: Ostrzeżenie o brakującym serialVersionUID w całym projekcie — spotbugs (reguła SnVI).\nWywołanie (przykład): serialver -classpath klasy pl.danaco.Faktura\nTest działania: `serialver java.lang.String >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `serialver -classpath jv/k p.F` dla skompilowanej klasy Serializable wypisał `private static final long serialVersionUID = -2801031394486175974L;`.\nPułapki:\n- Czyta skompilowane klasy, nie źródła — najpierw `javac -d klasy`, potem `serialver -classpath klasy pakiet.Klasa`.\n- Podawaj pełną nazwę z pakietem; dla klasy zagnieżdżonej `Zewn$Wewn` w apostrofach, żeby powłoka nie rozwinęła `$`.\n- Wartość zależy od pól i metod klasy — licz ją z wersji już używanej w zapisanych danych, nie z wersji po zmianie.\nPowiązane programy: java, spotbugs, mvn.\nWersja: 21.0.12.1+1 (Temurin).\nPełna instrukcja: skill „jdk-narzedzia-diagnostyczne” — /danaco-nexus/danaco-programs/katalog/skille/jdk-narzedzia-diagnostyczne/SKILL.md."
-    },
-    {
-      "polecenie": "sg",
-      "id": "danaco-id-0880",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/sg",
-      "dzial": "kod",
-      "do_czego": "sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated”): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy); w skryptach pisz ast-grep.",
-      "kiedy_uzywac": [
-        "instrukcja albo skrypt z poleceniem sg (ast-grep)",
-        "strukturalne wyszukiwanie wzorca kodu jak ast-grep"
-      ],
-      "wywolanie": "sg run -p 'console.log($$$)' -l ts src/",
-      "proba": "sg --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "ast-grep",
-      "kiedy_NIE_uzywac": "To ta sama binarka co `ast-grep` - w skryptach pisz pelna nazwe.",
-      "krotki_opis": "Wyszukuje i przepisuje wzorce kodu według drzewa składni (wycofywany alias ast-grep).",
-      "opis_szczegolowy": "Do czego: sg — wycofywany alias ast-grep 0.45.3 (wypisuje ostrzeżenie „sg is deprecated”): wyszukiwanie i przepisywanie kodu po drzewie składni AST w ponad 20 językach. Przesłania systemowe /usr/bin/sg (zmiana grupy); w skryptach pisz ast-grep.\nKiedy używać: instrukcja albo skrypt z poleceniem sg (ast-grep); strukturalne wyszukiwanie wzorca kodu jak ast-grep.\nKiedy nie używać: To ta sama binarka co `ast-grep` - w skryptach pisz pelna nazwe.\nWywołanie (przykład): sg run -p 'console.log($$$)' -l ts src/\nTest działania: `sg --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `sg run -p \"console.log($$$A)\" -l ts c.ts` znalazł wywołanie w wierszu 1, poprzedzone ostrzeżeniem o wycofaniu.\nPułapki:\n- Każde wywołanie wypisuje na stderr baner „WARNING: `sg` is deprecated” — w skryptach i potokach pisz `ast-grep`.\n- Przesłania systemowe /usr/bin/sg (uruchamianie z inną grupą) — gdy potrzebujesz tamtego, wołaj go pełną ścieżką.\n- Bez `-l <język>` przy wzorcu ze stdin albo nietypowym rozszerzeniu nie dopasuje niczego.\nPowiązane programy: ast-grep, comby, rg, sd.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Stary punkt wejścia pakietu @ast-grep/cli; ta sama binarka co ast-grep — lepiej jako alias pozycji ast-grep niż osobna pozycja) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „ast-grep” — /danaco-nexus/danaco-programs/katalog/skille/ast-grep/SKILL.md."
     },
     {
       "polecenie": "shellcheck",
@@ -5649,25 +5329,6 @@
       "opis_szczegolowy": "Do czego: Go: zaawansowana analiza statyczna - bledy logiczne, martwy kod, uproszczenia, przestarzale API (reguly SA, S, ST, QF).\nKiedy używać: przeglad kodu Go przed scaleniem; wykrywanie bledow logicznych i martwego kodu w Go; pelny zestaw regul SA obok golangci-lint.\nKiedy nie używać: Wiele linterow Go naraz (golangci-lint); podatnosci zaleznosci (govulncheck).\nWywołanie (przykład): staticcheck ./...\nTest działania: `staticcheck -version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `staticcheck ./...` w module z nieużywaną funkcją zgłosił „func nieuzywana is unused (U1000)”.\nPułapki:\n- Najpierw musi się skompilować pakiet — błąd kompilacji (np. nieużyta zmienna) przesłania pozostałe ustalenia.\n- Moduł z zależnościami wymaga ich pobrania; GOMODCACHE /danaco-nexus/danaco-cache/go-mod należy do root — przy błędzie użyj tymczasowo `GOMODCACHE=$TMPDIR/gomod`.\n- Wzorca `./...` używaj w katalogu z go.mod; poza modułem nie znajdzie pakietów.\nPowiązane programy: golangci-lint, govulncheck, go, gopls.\nWersja: 2026.2.1.\nPełna instrukcja: skill „staticcheck” — /danaco-nexus/danaco-programs/katalog/skille/staticcheck/SKILL.md."
     },
     {
-      "polecenie": "strace",
-      "id": "danaco-id-0891",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/strace",
-      "dzial": "kod",
-      "do_czego": "strace 6.19: śledzi wywołania systemowe procesu - pliki, sieć, sygnały, procesy potomne (-f) - z czasami (-T), statystyką (-c) i stosem (-k); na serwerze ptrace_scope=1 blokuje -p do działającego procesu, więc uruchamiaj program pod strace.",
-      "kiedy_uzywac": [
-        "program wisi albo nie znajduje pliku (ENOENT)",
-        "jakie pliki i gniazda otwiera program (syscalls)",
-        "które wywołania systemowe zajmują najwięcej czasu (strace -c)"
-      ],
-      "wywolanie": "strace -f -tt -e trace=file,network -o strace.log ./app",
-      "proba": "strace -f -e trace=openat -o /dev/null true >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "sledzenie-i-profilowanie",
-      "krotki_opis": "Śledzi wywołania systemowe procesu: pliki, sieć, sygnały i procesy potomne.",
-      "opis_szczegolowy": "Do czego: strace 6.19: śledzi wywołania systemowe procesu - pliki, sieć, sygnały, procesy potomne (-f) - z czasami (-T), statystyką (-c) i stosem (-k); na serwerze ptrace_scope=1 blokuje -p do działającego procesu, więc uruchamiaj program pod strace.\nKiedy używać: program wisi albo nie znajduje pliku (ENOENT); jakie pliki i gniazda otwiera program (syscalls); które wywołania systemowe zajmują najwięcej czasu (strace -c).\nKiedy nie używać: Wywołania funkcji bibliotek — ltrace; profil czasu CPU — perf; śledzenie jądra całego systemu — bpftrace.\nWywołanie (przykład): strace -f -tt -e trace=file,network -o strace.log ./app\nTest działania: `strace -f -e trace=openat -o /dev/null true >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `strace -f -e trace=openat -o st.log cat /etc/hostname` zapisał 14 wywołań openat; `strace -c true` wypisał tabelę statystyk.\nPułapki:\n- ptrace_scope=1 blokuje `-p PID` do działającego procesu — uruchamiaj program pod strace.\n- Bez `-o plik` ślad miesza się ze stderr programu — zapisuj go do pliku i filtruj `-e trace=file,network`.\n- Bez `-f` nie śledzi procesów potomnych (np. w skryptach powłoki) — dodaj `-f`.\nPowiązane programy: ltrace, perf, bpftrace, gdb, valgrind.\nPełna instrukcja: skill „sledzenie-i-profilowanie” — /danaco-nexus/danaco-programs/katalog/skille/sledzenie-i-profilowanie/SKILL.md."
-    },
-    {
       "polecenie": "stubgen",
       "id": "danaco-id-0892",
       "sciezka": "/danaco-nexus/danaco-programs/bin/stubgen",
@@ -5791,25 +5452,6 @@
       "opis_szczegolowy": "Do czego: Tauri CLI 2.11.5: lekkie aplikacje desktopowe (i Android) z frontendem web i rdzeniem w Rust - systemowy WebView (webkit2gtk 4.1) zamiast wbudowanego Chromium, więc paczki są dużo mniejsze niż z Electron; init, dev, build, bundle.\nKiedy używać: lekka aplikacja desktopowa z frontendem React albo Vue; paczka deb, rpm albo AppImage aplikacji (tauri build --bundles); sprawdź środowisko Rust i webkit2gtk (tauri info); migracja projektu z Tauri 1 do 2 (tauri migrate).\nKiedy nie używać: Aplikacja desktopowa z backendem Go — wails; potrzebny wbudowany Chromium i Node w procesie głównym — electron.\nWywołanie (przykład): tauri init --ci -A Faktury -W Faktury -D ../dist -P http://localhost:5173 && tauri build --bundles deb\nTest działania: `tauri --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `tauri info` potwierdził webkit2gtk-4.1 2.52.6, rsvg2, rustc i cargo 1.98.1 oraz node 26.8.2 (pełnej budowy nie wykonano — długa kompilacja).\nPułapki:\n- Pierwsza budowa kompiluje setki crate'ów — jako agent pobranie ich zawodzi, bo CARGO_HOME (/danaco-nexus/danaco-programs/kod/rust/cargo) należy do root.\n- `tauri dev` otwiera okno — na serwerze tylko pod `xvfb-run -a`; paczki deb, rpm i AppImage buduje `tauri build --bundles`.\n- `tauri init` bez `--ci` pyta interaktywnie i blokuje agenta — podawaj `--ci` z kompletem opcji (-A, -W, -D, -P).\nPowiązane programy: cargo, wails, electron, vite, npm.\nPełna instrukcja: skill „tauri” — /danaco-nexus/danaco-programs/katalog/skille/tauri/SKILL.md."
     },
     {
-      "polecenie": "tqdm",
-      "id": "danaco-id-0898",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tqdm",
-      "dzial": "kod",
-      "do_czego": "tqdm 4.70.1 (środowisko python-wiedza) jako filtr potoku: przepuszcza dane ze stdin na stdout i pokazuje na stderr pasek postępu z tempem i ETA; --total, --bytes, --unit; w kodzie: from tqdm import tqdm (python-wiedza, python-jakosc).",
-      "kiedy_uzywac": [
-        "pasek postępu dla długiej operacji w potoku powłoki",
-        "postęp kompresji albo kopiowania dużego katalogu (--bytes)",
-        "licznik przetworzonych wierszy z ETA"
-      ],
-      "wywolanie": "tar -cf - dane/ | tqdm --bytes --total $(du -sb dane | cut -f1) | gzip > dane.tar.gz",
-      "proba": "seq 3 | tqdm >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "tqdm",
-      "krotki_opis": "Pokazuje pasek postępu z tempem i ETA dla danych płynących przez potok powłoki.",
-      "opis_szczegolowy": "Do czego: tqdm 4.70.1 (środowisko python-wiedza) jako filtr potoku: przepuszcza dane ze stdin na stdout i pokazuje na stderr pasek postępu z tempem i ETA; --total, --bytes, --unit; w kodzie: from tqdm import tqdm (python-wiedza, python-jakosc).\nKiedy używać: pasek postępu dla długiej operacji w potoku powłoki; postęp kompresji albo kopiowania dużego katalogu (--bytes); licznik przetworzonych wierszy z ETA.\nKiedy nie używać: Postęp i limit przepustowości strumienia w potoku powłoki — pv; w kodzie Pythona — biblioteka tqdm w środowisku projektu.\nWywołanie (przykład): tar -cf - dane/ | tqdm --bytes --total $(du -sb dane | cut -f1) | gzip > dane.tar.gz\nTest działania: `seq 3 | tqdm >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `seq 100000 | tqdm --total 100000` przepuścił 100000 wierszy na stdout i wypisał na stderr pasek 100% z tempem.\nPułapki:\n- Bez `--total` nie zna końca i pokazuje tylko licznik bez ETA — podaj liczbę wierszy albo bajtów.\n- Przy danych binarnych dodaj `--bytes`, inaczej liczy „wiersze” po znakach nowej linii.\n- Pasek idzie na stderr i w logu agenta zostawia setki odświeżeń — przekieruj stderr albo zwiększ `--mininterval`.\nPowiązane programy: pv.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu tqdm ze środowiska python-wiedza (zależność bibliotek ML), nie celowo instalowane narzędzie; instrukcja weryfikacji wymienia tqdm jako przykład artefaktu) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia-skryptowe-python” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-skryptowe-python/SKILL.md."
-    },
-    {
       "polecenie": "tree-sitter",
       "id": "danaco-id-0899",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tree-sitter",
@@ -5870,25 +5512,6 @@
       "skill": "typescript-language-server",
       "krotki_opis": "Uruchamia serwer analizy TypeScript z protokołem JSON na stdin: odwołania, zmiana nazwy, błędy.",
       "opis_szczegolowy": "Do czego: tsserver z TypeScript 6.0.3: serwer analizy TypeScript/JavaScript z własnym protokołem JSON na stdin (nie LSP) - definicje, odwołania, zmiana nazwy, diagnostyka; dla edytorów i agentów LSP jest typescript-language-server --stdio.\nKiedy używać: zasięg zmiany symbolu TypeScript: odwołania, zmiana nazwy; skrypt odpytujący analizę TS bez edytora (protokół tsserver); diagnostyka typów pliku TS przez protokół serwera.\nKiedy nie używać: Agent albo edytor mówiący LSP — typescript-language-server; samo sprawdzenie typów projektu — tsc --noEmit.\nWywołanie (przykład): tsserver --disableAutomaticTypingAcquisition < zapytania.jsonl\nTest działania: `printf '{\"seq\":1,\"type\":\"request\",\"command\":\"status\"}\\n' | timeout 10 tsserver --disableAutomaticTypingAcquisition 2>/dev/null | grep -q '\"version\"'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Sekwencja `open` i `semanticDiagnosticsSync` dla a.ts zwróciła „Type 'string' is not assignable to type 'number'.”.\nPułapki:\n- To nie LSP: żądania to wiersze JSON `{\"seq\",\"type\":\"request\",\"command\"}`; plik trzeba najpierw otworzyć poleceniem `open`.\n- Pochodzi z TypeScript 6.0.3 (ts-lsp), a globalny tsc to wersja 7 — przy rozbieżnościach sprawdzaj projekt jego lokalnym typescript.\n- Bez `--disableAutomaticTypingAcquisition` próbuje pobierać @types z sieci.\nPowiązane programy: typescript-language-server, tsc, node.\nPełna instrukcja: skill „typescript-language-server” — /danaco-nexus/danaco-programs/katalog/skille/typescript-language-server/SKILL.md."
-    },
-    {
-      "polecenie": "typer",
-      "id": "danaco-id-0902",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/typer",
-      "dzial": "kod",
-      "do_czego": "typer 0.27.2 (środowisko python-wiedza): uruchamia funkcję albo aplikację Typer ze skryptu Pythona jako polecenie z opcjami i pomocą, bez pakowania (typer plik.py run); utils docs generuje dokumentację CLI w Markdown.",
-      "kiedy_uzywac": [
-        "uruchom funkcję ze skryptu Pythona jako polecenie z argumentami",
-        "dokumentacja Markdown dla CLI napisanego w Typer",
-        "szybki prototyp narzędzia CLI w Pythonie"
-      ],
-      "wywolanie": "typer raport.py run 2026-09",
-      "proba": "typer --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "typer",
-      "krotki_opis": "Uruchamia funkcję ze skryptu Pythona jako polecenie z opcjami i generuje dokumentację CLI.",
-      "opis_szczegolowy": "Do czego: typer 0.27.2 (środowisko python-wiedza): uruchamia funkcję albo aplikację Typer ze skryptu Pythona jako polecenie z opcjami i pomocą, bez pakowania (typer plik.py run); utils docs generuje dokumentację CLI w Markdown.\nKiedy używać: uruchom funkcję ze skryptu Pythona jako polecenie z argumentami; dokumentacja Markdown dla CLI napisanego w Typer; szybki prototyp narzędzia CLI w Pythonie.\nKiedy nie używać: Narzędzie CLI w projekcie — typer jako zależność w uv i własny punkt wejścia (uv run).\nWywołanie (przykład): typer raport.py run 2026-09\nTest działania: `typer --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `typer tp.py run 2026-09 --n 3` wypisał „2026-09 3”, a `typer tp.py utils docs --name tp` wygenerował Markdown z sekcją Usage.\nPułapki:\n- Skrypt działa w środowisku python-wiedza — importy spoza niego się nie powiodą; do projektu dodaj typer przez uv.\n- Parametry z wartością domyślną stają się opcjami (`--n 3`), bez niej argumentami pozycyjnymi.\n- Podpolecenie `run` jest obowiązkowe: `typer plik.py run ARGUMENTY`.\nPowiązane programy: uv, uvx.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu typer ze środowiska python-wiedza (zależność innych bibliotek); działa, ale nie jest celowo instalowanym narzędziem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia-skryptowe-python” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-skryptowe-python/SKILL.md."
     },
     {
       "polecenie": "typescript-language-server",
@@ -6157,43 +5780,6 @@
       "opis_szczegolowy": "Do czego: watchexec 2.7.3: uruchamia polecenie przy każdej zmianie plików w katalogu (inotify) z filtrem rozszerzeń (-e), pomija pliki z .gitignore; -r restartuje długo działający proces, np. serwer deweloperski. Prostszy i szybszy niż watchmedo.\nKiedy używać: testy uruchamiane przy każdej zmianie kodu (watch mode); restart serwera deweloperskiego po zmianie plików (-r); przebuduj projekt po zapisie pliku.\nKiedy nie używać: Reakcja z kodu Pythona albo podgląd typów zdarzeń — watchmedo; jednorazowe uruchomienie testów — samo polecenie.\nWywołanie (przykład): watchexec -e py,toml -r -- pytest -q\nTest działania: `watchexec --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `watchexec -w wx -e txt --postpone -- \"echo ZMIANA\"` po utworzeniu wx/a.txt wypisał ZMIANA i „Command was successful”.\nPułapki:\n- Domyślnie uruchamia polecenie od razu po starcie — `--postpone` czeka na pierwszą zmianę.\n- Pomija pliki z .gitignore — zmiany w ignorowanych katalogach (np. wygenerowanych) nie wyzwolą polecenia.\n- Działa do przerwania — w pracy agenta uruchamiaj w tle z `timeout` albo zatrzymuj po zakończeniu.\nPowiązane programy: watchmedo, pytest, cargo.\nPełna instrukcja: skill „watchexec” — /danaco-nexus/danaco-programs/katalog/skille/watchexec/SKILL.md."
     },
     {
-      "polecenie": "watchmedo",
-      "id": "danaco-id-0914",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/watchmedo",
-      "dzial": "kod",
-      "do_czego": "watchmedo (watchdog 6.0, Python ze środowiska manim): obserwuje zmiany plików i wykonuje polecenie powłoki (shell-command) albo restartuje proces (auto-restart); wzorce -p, rekurencja -R, log zdarzeń. Do prostych pętli wygodniejszy watchexec.",
-      "kiedy_uzywac": [
-        "restart skryptu Python po zmianie plików (auto-restart)",
-        "polecenie powłoki przy zmianie plików według wzorca",
-        "podgląd zdarzeń systemu plików w katalogu (watchmedo log)"
-      ],
-      "wywolanie": "watchmedo auto-restart -d src -p '*.py' -R -- python serwer.py",
-      "proba": "watchmedo --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "watchmedo",
-      "krotki_opis": "Obserwuje zmiany plików i wykonuje polecenie powłoki albo restartuje proces (watchdog).",
-      "opis_szczegolowy": "Do czego: watchmedo (watchdog 6.0, Python ze środowiska manim): obserwuje zmiany plików i wykonuje polecenie powłoki (shell-command) albo restartuje proces (auto-restart); wzorce -p, rekurencja -R, log zdarzeń. Do prostych pętli wygodniejszy watchexec.\nKiedy używać: restart skryptu Python po zmianie plików (auto-restart); polecenie powłoki przy zmianie plików według wzorca; podgląd zdarzeń systemu plików w katalogu (watchmedo log).\nKiedy nie używać: Prosty restart lub testy po zmianie plików — watchexec (szybszy, rozumie .gitignore).\nWywołanie (przykład): watchmedo auto-restart -d src -p '*.py' -R -- python serwer.py\nTest działania: `watchmedo --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `watchmedo shell-command -p \"*.txt\" -c \"echo ZDARZENIE ${watch_event_type}\" wx` po zapisie pliku wypisał created, modified i closed.\nPułapki:\n- Zgłasza osobno created, modified i closed — polecenie wykona się kilka razy na jeden zapis; użyj `--drop` albo filtruj `${watch_event_type}`.\n- Bez `-R` nie obserwuje podkatalogów.\n- Pochodzi ze środowiska manim — w `auto-restart -- python` wskaż interpreter projektu, nie domyślny z PATH.\nPowiązane programy: watchexec.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu watchdog ze środowiska wideo/manim (zależność manim), nie celowo instalowane narzędzie) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „narzedzia-skryptowe-python” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-skryptowe-python/SKILL.md."
-    },
-    {
-      "polecenie": "weasel",
-      "id": "danaco-id-0915",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/weasel",
-      "dzial": "kod",
-      "do_czego": "Weasel 1.0 (Explosion, środowisko dzwiek/glos): zarządza projektami ML/NLP opisanymi w project.yml – klonuje szablony, pobiera zasoby (assets), uruchamia nazwane kroki i przepływy tylko po zmianie wejść, tworzy README i konfigurację DVC.",
-      "kiedy_uzywac": [
-        "uruchom przepływ projektu spaCy z project.yml",
-        "powtarzalny potok przygotowania danych i treningu modelu"
-      ],
-      "wywolanie": "weasel assets && weasel run all  # w katalogu projektu z project.yml",
-      "proba": "weasel --help >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "weasel",
-      "krotki_opis": "Uruchamia kroki projektu ML i NLP z project.yml, pomijając te bez zmian na wejściu.",
-      "opis_szczegolowy": "Do czego: Weasel 1.0 (Explosion, środowisko dzwiek/glos): zarządza projektami ML/NLP opisanymi w project.yml – klonuje szablony, pobiera zasoby (assets), uruchamia nazwane kroki i przepływy tylko po zmianie wejść, tworzy README i konfigurację DVC.\nKiedy używać: uruchom przepływ projektu spaCy z project.yml; powtarzalny potok przygotowania danych i treningu modelu.\nKiedy nie używać: Ogólny potok danych z wersjonowaniem — dvc; zadania budowy — just albo make.\nWywołanie (przykład): weasel assets && weasel run all  # w katalogu projektu z project.yml\nTest działania: `weasel --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `weasel run all` wykonał krok zapisujący wynik.txt, a drugie wywołanie pominęło go („Skipping 'krok': nothing changed”).\nPułapki:\n- `python` w poleceniach project.yml to interpreter środowiska dzwiek/glos, nie projektu — podawaj pełną ścieżkę interpretera.\n- Krok bez zmian w `deps` i `outputs` jest pomijany („nothing changed”) — wymuś `weasel run krok --force`.\n- `weasel assets` i `clone` pobierają dane i szablony z sieci (GitHub).\nPowiązane programy: spacy, just, make.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu weasel ze środowiska dzwiek/glos (zależność spaCy), nie celowo instalowane narzędzie; jeśli zostaje w katalogu — dział ai pasuje lepiej niż kod) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-nlp-pl” — /danaco-nexus/danaco-programs/katalog/skille/python-nlp-pl/SKILL.md."
-    },
-    {
       "polecenie": "wine",
       "id": "danaco-id-0916",
       "sciezka": "/danaco-nexus/danaco-programs/bin/wine",
@@ -6402,25 +5988,6 @@
       "skill": "yamllint",
       "krotki_opis": "Sprawdza składnię i styl plików YAML: CI, Kubernetes, Ansible i docker-compose.",
       "opis_szczegolowy": "Do czego: Skladnia i styl plikow YAML: CI, Kubernetes, Ansible, docker-compose.\nKiedy używać: walidacja YAML przed wdrozeniem; spojny styl konfiguracji w repozytorium.\nKiedy nie używać: Sprawdzenie semantyki manifestow Kubernetes (checkov, kube-linter).\nWywołanie (przykład): yamllint -s .github/ k8s/\nTest działania: `yamllint --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `yamllint -s y.yaml` zgłosił document-start, colons i commas oraz kod 1.\nPułapki:\n- Domyślne reguły zgłaszają brak `---` i długie wiersze — w repozytorium ustaw .yamllint (np. `extends: relaxed`).\n- `-s` (strict) zamienia ostrzeżenia w kod wyjścia 2 — w bramce CI świadomie, lokalnie bez niego.\nPowiązane programy: actionlint, checkov, yq, yaml-language-server.\nWersja: 1.38.0.\nPełna instrukcja: skill „yamllint” — /danaco-nexus/danaco-programs/katalog/skille/yamllint/SKILL.md."
-    },
-    {
-      "polecenie": "yapf",
-      "id": "danaco-id-0921",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/yapf",
-      "dzial": "kod",
-      "do_czego": "YAPF 0.43.0 (Google; Python 3.13 ze środowiska twarze): formater Pythona dla projektów z konfiguracją .style.yapf albo [tool.yapf], style pep8, google, facebook; -d pokazuje różnicę, -i zapisuje. W nowych projektach zwykle ruff format.",
-      "kiedy_uzywac": [
-        "projekt z yapf w konfiguracji (.style.yapf, pyproject)",
-        "sformatuj kod Python stylem google albo pep8",
-        "różnica formatowania bez zmiany pliku (yapf -d)"
-      ],
-      "wywolanie": "yapf -i -r --style google src/",
-      "proba": "yapf --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-typowanie-formatowanie",
-      "krotki_opis": "Formatuje kod Pythona stylami pep8, google albo facebook według .style.yapf.",
-      "opis_szczegolowy": "Do czego: YAPF 0.43.0 (Google; Python 3.13 ze środowiska twarze): formater Pythona dla projektów z konfiguracją .style.yapf albo [tool.yapf], style pep8, google, facebook; -d pokazuje różnicę, -i zapisuje. W nowych projektach zwykle ruff format.\nKiedy używać: projekt z yapf w konfiguracji (.style.yapf, pyproject); sformatuj kod Python stylem google albo pep8; różnica formatowania bez zmiany pliku (yapf -d).\nKiedy nie używać: Nowe projekty i projekty bez yapf w konfiguracji — ruff format.\nWywołanie (przykład): yapf -i -r --style google src/\nTest działania: `yapf --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `yapf -d --style google yp.py` pokazał różnicę `def f( a,b )` → `def f(a, b):` z wcięciem 4 spacji.\nPułapki:\n- Pochodzi ze środowiska twarze (Python 3.13) — nowsza składnia niż 3.13 może się nie sparsować.\n- Bez `-i` tylko wypisuje wynik; `-d` pokazuje różnicę, `-i -r` nadpisuje cały katalog.\n- Bez `--style` szuka .style.yapf albo [tool.yapf] w górę drzewa, a bez nich używa pep8.\nPowiązane programy: ruff.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (Skrypt pakietu yapf ze środowiska obraz/twarze (zależność bibliotek rozpoznawania twarzy); działa, ale nie jest celowo instalowanym formaterem) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-typowanie-formatowanie” — /danaco-nexus/danaco-programs/katalog/skille/python-typowanie-formatowanie/SKILL.md."
     },
     {
       "polecenie": "zig",

@@ -6,9 +6,9 @@ też indeks na dysku — nie trafia do żadnego `CLAUDE.md` ani kontekstu sesji.
 
 ```
 rejestr/<dział>.json   wpisy: polecenie, sciezka, dzial, do_czego, kiedy_uzywac, wywolanie, proba, status, skill,
-                       krotki_opis, opis_szczegolowy (od 2026-10-01 wymagane), aliasy
+                       krotki_opis, opis_szczegolowy, standard (2 = przepisany według standardu z 10.10.2026), aliasy
 aliasy.json            nakładki bin/ będące aliasem, wersją albo poleceniem pomocniczym pozycji głównej (alias_of)
-dzialy.json            jedno zdanie o każdym dziale
+dzialy.json            opis każdej dziedziny, 450–500 znaków (pokazywany modelowi w definicji narzędzia MCP)
 indeksy.json           indeksy danaco-id-NNNN wszystkich programów i maszyn (nadaje indeksy.py, numer nigdy nie wraca)
 indeksy.py             nadawanie, rezerwacja i kontrola indeksów (pole "id" wpisów rejestru)
 standard-skilli.md     wiążący wzór skilli i opisów; kontrola: danaco-skill-test, danaco-opisy-test
@@ -22,8 +22,9 @@ katalog/sciezki.sh          PATH programów: /danaco-nexus/danaco-services/claud
 
 ## Działy
 
-Według funkcji programu, nie miejsca instalacji. Piętnaście działów, bez działu „inne”:
+Według funkcji programu, nie miejsca instalacji. Szesnaście działów, bez działu „inne”:
 `3d`, `grafika`, `obraz`, `wideo`, `dzwiek`, `dokumenty`, `kod`, `testy`, `web`, `dane`, `devops`,
+`diagnostyka` (od 10.10.2026: stan i wydajność serwerów, wydzielona z `devops` i `kod`),
 `bezpieczenstwo`, `ai`, `mobilne`, `danaco`. Zakres każdego opisuje `dzialy.json`.
 
 ## Zakres
@@ -41,13 +42,24 @@ Pola według `schemat-rejestru.json`. Najważniejsze:
 - `wywolanie` — jeden działający przykład; `proba` — szybki test (do 10 s), tylko do odczytu;
 - `status` — `dziala` albo `nie-dziala`, wynik próby z dnia `zweryfikowano`;
 - `sciezka` — `/danaco-nexus/danaco-programs/bin/<polecenie>` (dowiązanie albo nakładka; od 03.10.2026 jedyny katalog programów w PATH);
-- `krotki_opis` — jedno zdanie (15–120 znaków, zwykle do 100): co program robi; bez nazwy i wersji na początku;
-- `opis_szczegolowy` — 300–8000 znaków w wierszach: Do czego, Kiedy używać, Kiedy nie używać, Wywołanie (przykład),
-  Test działania (z datą i wynikiem), Pułapki (lista), Powiązane programy, Aliasy, Pełna instrukcja (skill);
+- `krotki_opis` — opis w wykazie dziedziny (narzędzie `lista`): 450–500 znaków w jednym wierszu, co program robi
+  i kiedy go wybrać; bez nazwy programu na początku;
+- `opis_szczegolowy` — opis pełny (narzędzie `opis`, razem z paczką skilla): 1200–3000 znaków w stałym układzie
+  sekcji: Do czego, Kiedy używać, Kiedy nie używać, Wywołanie (przykład), Test działania (z datą i wynikiem),
+  Pułapki (lista), Powiązane programy, Pełna instrukcja (skill);
+- `skill` — własna paczka programu `skille/<nazwa-polecenia>/`;
+- `standard` — `2`, gdy wpis i paczka spełniają `standard-skilli.md`. Okres przejściowy (przebudowa katalogu od
+  10.10.2026): wpis bez tego pola ma stare długości (`krotki_opis` 15–500, `opis_szczegolowy` 300–8000) i nie jest
+  sprawdzany pod kątem układu; `zbuduj_indeks.py` podaje liczbę wpisów przepisanych;
 - `aliasy` — nazwy z `aliasy.json` wskazujące tę pozycję (`alias_of`).
 
-Pola `krotki_opis` i `opis_szczegolowy` czytają ludzie i narzędzie `opis` serwera MCP; indeks Nexusa ich nie używa
-(Nexus czyta `do_czego`, opcjonalnie `krotko` i `dziedzina`).
+Pola `opis_wykaz` i `opis_pelny` wycofano 10.10.2026 (dublowały `krotki_opis` i `opis_szczegolowy`).
+Pola `krotki_opis` i `opis_szczegolowy` czytają ludzie i narzędzia `lista` i `opis` serwera MCP; indeks Nexusa ich
+nie używa (Nexus czyta `do_czego`, opcjonalnie `krotko` i `dziedzina`).
+
+Zapis do rejestru wyłącznie przez `danaco-rejestr` (`wpis.py`: blokada, kontrola zmienianego wpisu, zapis
+atomowy; polecenia `pokaz`, `ustaw`, `usun-pole`, `zastap`, `dodaj`, `usun`, `przenies`, `alias`, `usun-alias`,
+`dzial`). Kontrola opisów: `danaco-opisy-test`, paczek skilli: `danaco-skill-test`.
 
 ## Dodanie programu
 
@@ -78,7 +90,10 @@ pole `kategoria` zastąpiło pole `dzial`, dopisano brakujące polecenia i usuni
 Każdy `skille/<id>/SKILL.md` zaczyna się poprawnym YAML-em: `name`, `description` jako **jednowierszowy**
 napis w cudzysłowie (`description: "…"`) — serwer MCP `danaco-programy` czyta frontmatter wierszami i bloku
 `>-` nie rozumie — oraz opcjonalnie `license`. `zbuduj_indeks.py` sprawdza to dla wszystkich skilli.
-Pełny wzór paczki skilla (nagłówek z `danaco-id`, stopka licencyjna, objętość, przepisy): `standard-skilli.md`.
+Pełny wzór paczki skilla (skill-creator, jedna paczka na program, nagłówek z `danaco-id`, stopka licencyjna,
+przepisy): `standard-skilli.md`. Pliki `skille/indeks.json`, `skille/lista.tsv` i `skille/stan-*.tsv` czyta Nexus
+(`programy_serwera.py`, `platforma/kontrole/indeks-skilli.py`) — zostają do czasu, aż Nexus przejdzie na zasadę
+„nazwa paczki = nazwa polecenia”.
 
 ## Repozytorium
 

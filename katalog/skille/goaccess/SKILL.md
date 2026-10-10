@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie goaccess (bez roota; dzienn
 metadata:
   danaco-id: danaco-id-1218
   program: goaccess
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "1.12"
 ---

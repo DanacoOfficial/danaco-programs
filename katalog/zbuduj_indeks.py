@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buduje z rejestru katalog/rejestr/<dzial>.json (15 dzialow, opisy w katalog/dzialy.json):
+"""Buduje z rejestru katalog/rejestr/<dzial>.json (16 dzialow, opisy w katalog/dzialy.json):
 - /danaco-nexus/danaco-programs/katalog/INDEKS.md - spis programow z opisami (dowiazanie: /danaco-nexus/danaco-programs/INDEKS.md;
   lezy w katalog/, bo katalog jest zapisywalny dla grupy programy-zapis),
 - /danaco-nexus/danaco-programs/katalog/sciezki.sh - PATH ze wszystkimi katalogami polecen programow
@@ -10,7 +10,10 @@
 Przed budowa sprawdza kazdy plik rejestru wedlug katalog/schemat-rejestru.json (pola wymagane,
 typy, dlugosci, wzorce, dozwolone wartosci, brak nieznanych pol) oraz katalog/aliasy.json
 (nakladki bin/ bedace aliasem albo czescia pakietu pozycji glownej - pole alias_of)
-oraz frontmatter kazdego skille/<id>/SKILL.md (poprawny YAML, name, jednowierszowy description).
+oraz frontmatter kazdego skille/<id>/SKILL.md (poprawny YAML, name, jednowierszowy description),
+opisy dziedzin w dzialy.json (450-500 znakow) i wpisy w standardzie 2 (pole standard: wlasna paczka skilla
+o nazwie polecenia, uklad sekcji opis_szczegolowy, krotki_opis w jednym wierszu). Wpisy bez pola standard
+(okres przejsciowy przebudowy katalogu) sa tylko liczone.
 Bledy walidacji: wypisane, indeks i tak powstaje (produkcja czyta rejestr na zywo), kod wyjscia 1.
 
 Wpis trafia do indeksu tylko wtedy, gdy jego sciezka istnieje na dysku.
@@ -50,9 +53,15 @@ POLA_LIMITOW = ("polecenie_maks_s", "przeslanie_maks_mb", "wyniki_maks_mb", "pro
 NAZWY_DZIALOW = {
     "3d": "3D", "grafika": "Grafika", "obraz": "Obraz (zdjecia)", "wideo": "Wideo", "dzwiek": "Dzwiek i mowa",
     "dokumenty": "Dokumenty i jezyk", "kod": "Kod", "testy": "Testy", "web": "Web", "dane": "Dane",
-    "devops": "DevOps i system", "bezpieczenstwo": "Bezpieczenstwo", "ai": "AI (modele)",
-    "mobilne": "Mobilne", "danaco": "Danaco i API urzedowe",
+    "devops": "DevOps i system", "diagnostyka": "Diagnostyka serwerow", "bezpieczenstwo": "Bezpieczenstwo",
+    "ai": "AI (modele)", "mobilne": "Mobilne", "danaco": "Danaco i API urzedowe",
 }
+DLUGOSC_OPISU_DZIALU = (450, 500)
+STANDARD = 2
+# Uklad opis_szczegolowy w standardzie 2: sekcje wymagane w tej kolejnosci, kazda od poczatku wiersza.
+SEKCJE_OPISU = ("Do czego:", "Kiedy używać:", "Kiedy nie używać:", "Wywołanie (przykład):", "Test działania:",
+                "Pułapki:", "Powiązane programy:", "Pełna instrukcja:")
+SEKCJE_OPCJONALNE = ("Wejście i wyjście:", "Aliasy:")
 
 ZASOBY = [
     ("modele", "modele AI: mowa/whisper, piper, kokoro, rembg, esrgan, clip, embedder, reranker, sdxl-turbo, twarze, lama"),
@@ -159,11 +168,59 @@ def wczytaj():
             polecenia[w["polecenie"]] = nazwa
             if w.get("skill") and not os.path.isfile(os.path.join(SKILLE, w["skill"], "SKILL.md")):
                 bledy.append(f"{nazwa}: {w['polecenie']}: skill {w['skill']!r} nie ma skille/{w['skill']}/SKILL.md")
+            if w.get("standard") == STANDARD:
+                bledy += [f"{nazwa}: {w['polecenie']}: {b}" for b in sprawdz_standard(w)]
             for zs in (w.get("zapis_w_instalacji") or {}).get("sciezki", []):
                 if not os.path.exists(zs):
                     bledy.append(f"{nazwa}: {w['polecenie']}: zapis_w_instalacji: brak sciezki {zs}")
             (wpisy if os.path.exists(w["sciezka"]) else pominiete).append(w)
     return wpisy, pominiete, bledy
+
+
+def nazwa_skilla(polecenie):
+    """Katalog paczki skilla programu: nazwa polecenia w zapisie kebab-case wymaganym przez skill-creator
+    (pg_dump -> pg-dump, MP4Box -> mp4box, hfuzz-g++ -> hfuzz-gplusplus)."""
+    s = re.sub(r"[^a-z0-9]+", "-", polecenie.lower().replace("+", "plus")).strip("-")
+    return re.sub(r"-+", "-", s)
+
+
+def sprawdz_standard(w):
+    """Wymagania standardu 2 poza dlugosciami (te sprawdza schemat): wlasna paczka skilla o nazwie polecenia,
+    krotki_opis w jednym wierszu, opis_szczegolowy w stalym ukladzie sekcji."""
+    bledy = []
+    oczekiwany = nazwa_skilla(w["polecenie"])
+    if w.get("skill") != oczekiwany:
+        bledy.append(f"standard 2: skill {w.get('skill')!r}, wymagana wlasna paczka {oczekiwany!r}")
+    if "\n" in w.get("krotki_opis", ""):
+        bledy.append("standard 2: krotki_opis musi byc jednym wierszem")
+    naglowki = [n for wiersz in w.get("opis_szczegolowy", "").splitlines()
+                for n in SEKCJE_OPISU + SEKCJE_OPCJONALNE if wiersz.startswith(n)]
+    wymagane = [n for n in naglowki if n in SEKCJE_OPISU]
+    if wymagane != list(SEKCJE_OPISU):
+        brak = [n for n in SEKCJE_OPISU if n not in wymagane]
+        bledy.append("standard 2: opis_szczegolowy bez ukladu sekcji "
+                     + (f"(brak: {', '.join(brak)})" if brak else "(zla kolejnosc albo powtorzenie)"))
+    return bledy
+
+
+def sprawdz_dzialy(schemat):
+    """dzialy.json: opis kazdego dzialu ze schematu, 450-500 znakow w jednym wierszu, bez dzialow spoza schematu."""
+    bledy = []
+    dozwolone = ((schemat or {}).get("$defs") or {}).get("dzial", {}).get("enum", list(NAZWY_DZIALOW))
+    opisy = opisy_dzialow()
+    od, do = DLUGOSC_OPISU_DZIALU
+    for dz in dozwolone:
+        opis = opisy.get(dz)
+        if not isinstance(opis, str):
+            bledy.append(f"dzialy.json: brak opisu dzialu {dz}")
+        elif not od <= len(opis) <= do or "\n" in opis:
+            bledy.append(f"dzialy.json: {dz}: opis ma {len(opis)} znakow, wymagane {od}-{do} w jednym wierszu")
+    for dz in set(opisy) - set(dozwolone):
+        bledy.append(f"dzialy.json: dzial {dz} spoza schematu")
+    for dz in dozwolone:
+        if dz not in NAZWY_DZIALOW:
+            bledy.append(f"zbuduj_indeks.py: dzial {dz} bez etykiety w NAZWY_DZIALOW")
+    return bledy
 
 
 PROBY_ZAPISU = os.path.join(KATALOG, "proby-zapisu.tsv")
@@ -496,6 +553,7 @@ def main():
     wpisy, pominiete, bledy = wczytaj()
     aliasy, bledy_aliasow = wczytaj_aliasy(wpisy)
     bledy += bledy_aliasow
+    bledy += sprawdz_dzialy(wczytaj_schemat())
     bledy += sprawdz_skille()
     maszyny, bledy_maszyn = zbuduj_maszyny(wpisy)
     bledy += bledy_maszyn
@@ -518,6 +576,9 @@ def main():
           f"{sum(len(v) for v in aliasy.values())}, znakow: {len(tresc)}")
     for w in pominiete:
         print(f"  brak: {w['polecenie']} {w['sciezka']}")
+    przepisane = sum(1 for w in wpisy + pominiete if w.get("standard") == STANDARD)
+    print(f"standard {STANDARD}: {przepisane} z {len(wpisy) + len(pominiete)} wpisow; "
+          f"pozostale w okresie przejsciowym (stare dlugosci opisow, bez kontroli ukladu)")
     if bledy:
         print(f"BLEDY WALIDACJI ({len(bledy)}) wedlug {SCHEMAT}:")
         for b in bledy[:300]:

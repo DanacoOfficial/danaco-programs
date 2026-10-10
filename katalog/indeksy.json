@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1221,
+  "nastepny": 1241,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -42,7 +42,7 @@
       "typ": "program",
       "nazwa": "blender-launcher",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0008": {
       "typ": "program",
@@ -54,13 +54,13 @@
       "typ": "program",
       "nazwa": "blender-system-info.sh",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0010": {
       "typ": "program",
       "nazwa": "blender-thumbnailer",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0011": {
       "typ": "program",
@@ -90,7 +90,7 @@
       "typ": "program",
       "nazwa": "freecad",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0016": {
       "typ": "program",
@@ -150,13 +150,13 @@
       "typ": "program",
       "nazwa": "pbrt",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0026": {
       "typ": "program",
       "nazwa": "pbrt-imgtool",
       "dzial": "3d",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0027": {
       "typ": "program",
@@ -180,7 +180,7 @@
       "typ": "program",
       "nazwa": "accelerate",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0031": {
       "typ": "program",
@@ -192,7 +192,7 @@
       "typ": "program",
       "nazwa": "bielik-minitron",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0033": {
       "typ": "program",
@@ -252,7 +252,7 @@
       "typ": "program",
       "nazwa": "moondream",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0043": {
       "typ": "program",
@@ -294,13 +294,13 @@
       "typ": "program",
       "nazwa": "tiny-agents",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0050": {
       "typ": "program",
       "nazwa": "torchfrtrace",
       "dzial": "ai",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0051": {
       "typ": "program",
@@ -432,13 +432,13 @@
       "typ": "program",
       "nazwa": "mitmproxy",
       "dzial": "bezpieczenstwo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0073": {
       "typ": "program",
       "nazwa": "mitmweb",
       "dzial": "bezpieczenstwo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0074": {
       "typ": "program",
@@ -504,7 +504,7 @@
       "typ": "program",
       "nazwa": "pysemgrep",
       "dzial": "bezpieczenstwo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0085": {
       "typ": "program",
@@ -588,7 +588,7 @@
       "typ": "program",
       "nazwa": "danaco-twarze",
       "dzial": "danaco",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0099": {
       "typ": "program",
@@ -708,43 +708,43 @@
       "typ": "program",
       "nazwa": "csv2rdf",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0119": {
       "typ": "program",
       "nazwa": "csvw2datasette",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0120": {
       "typ": "program",
       "nazwa": "csvw2json",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0121": {
       "typ": "program",
       "nazwa": "csvw2markdown",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0122": {
       "typ": "program",
       "nazwa": "csvw2sqlite",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0123": {
       "typ": "program",
       "nazwa": "csvwdescribe",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0124": {
       "typ": "program",
       "nazwa": "csvwvalidate",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0125": {
       "typ": "program",
@@ -822,7 +822,7 @@
       "typ": "program",
       "nazwa": "glom",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0138": {
       "typ": "program",
@@ -924,7 +924,7 @@
       "typ": "program",
       "nazwa": "normalizer",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0155": {
       "typ": "program",
@@ -966,7 +966,7 @@
       "typ": "program",
       "nazwa": "petl",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0162": {
       "typ": "program",
@@ -1170,13 +1170,13 @@
       "typ": "program",
       "nazwa": "pwiz",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0196": {
       "typ": "program",
       "nazwa": "pwmigrate",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0197": {
       "typ": "program",
@@ -1230,13 +1230,13 @@
       "typ": "program",
       "nazwa": "rdf2dot",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0206": {
       "typ": "program",
       "nazwa": "rdfgraphisomorphism",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0207": {
       "typ": "program",
@@ -1248,7 +1248,7 @@
       "typ": "program",
       "nazwa": "rdfs2dot",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0209": {
       "typ": "program",
@@ -1368,7 +1368,7 @@
       "typ": "program",
       "nazwa": "typesense-server",
       "dzial": "dane",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0229": {
       "typ": "program",
@@ -1511,7 +1511,7 @@
     "danaco-id-0252": {
       "typ": "program",
       "nazwa": "bpftrace",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0253": {
@@ -1536,7 +1536,7 @@
       "typ": "program",
       "nazwa": "cf-wrangler",
       "dzial": "devops",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0257": {
       "typ": "program",
@@ -1583,13 +1583,13 @@
     "danaco-id-0264": {
       "typ": "program",
       "nazwa": "df",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0265": {
       "typ": "program",
       "nazwa": "dig",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0266": {
@@ -1607,7 +1607,7 @@
     "danaco-id-0268": {
       "typ": "program",
       "nazwa": "du",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0269": {
@@ -1619,7 +1619,7 @@
     "danaco-id-0270": {
       "typ": "program",
       "nazwa": "free",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0271": {
@@ -1686,13 +1686,13 @@
       "typ": "program",
       "nazwa": "htop",
       "dzial": "devops",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0282": {
       "typ": "program",
       "nazwa": "httpx",
       "dzial": "devops",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0283": {
       "typ": "program",
@@ -1775,7 +1775,7 @@
     "danaco-id-0296": {
       "typ": "program",
       "nazwa": "lnav",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0297": {
@@ -1793,13 +1793,13 @@
     "danaco-id-0299": {
       "typ": "program",
       "nazwa": "lsblk",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0300": {
       "typ": "program",
       "nazwa": "lsof",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0301": {
@@ -1853,7 +1853,7 @@
     "danaco-id-0309": {
       "typ": "program",
       "nazwa": "mtr",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0310": {
@@ -1913,7 +1913,7 @@
     "danaco-id-0319": {
       "typ": "program",
       "nazwa": "ps",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0320": {
@@ -2039,7 +2039,7 @@
     "danaco-id-0340": {
       "typ": "program",
       "nazwa": "ss",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0341": {
@@ -2075,7 +2075,7 @@
     "danaco-id-0346": {
       "typ": "program",
       "nazwa": "systemctl",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0347": {
@@ -2111,7 +2111,7 @@
     "danaco-id-0352": {
       "typ": "program",
       "nazwa": "top",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0353": {
@@ -2147,14 +2147,14 @@
     "danaco-id-0358": {
       "typ": "program",
       "nazwa": "uptime",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0359": {
       "typ": "program",
       "nazwa": "uvicorn",
       "dzial": "devops",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0360": {
       "typ": "program",
@@ -2196,7 +2196,7 @@
       "typ": "program",
       "nazwa": "wmctrl",
       "dzial": "devops",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0367": {
       "typ": "program",
@@ -2244,13 +2244,13 @@
       "typ": "program",
       "nazwa": "argos-translate",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0375": {
       "typ": "program",
       "nazwa": "aspell",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0376": {
       "typ": "program",
@@ -2508,7 +2508,7 @@
       "typ": "program",
       "nazwa": "marko",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0419": {
       "typ": "program",
@@ -2556,7 +2556,7 @@
       "typ": "program",
       "nazwa": "pagedjs-cli",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0427": {
       "typ": "program",
@@ -2586,7 +2586,7 @@
       "typ": "program",
       "nazwa": "pdftk",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0432": {
       "typ": "program",
@@ -2658,7 +2658,7 @@
       "typ": "program",
       "nazwa": "python-tlumacz",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0444": {
       "typ": "program",
@@ -2712,7 +2712,7 @@
       "typ": "program",
       "nazwa": "segments",
       "dzial": "dokumenty",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0453": {
       "typ": "program",
@@ -2874,13 +2874,13 @@
       "typ": "program",
       "nazwa": "acestep-mp3-codec",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0480": {
       "typ": "program",
       "nazwa": "acestep-neural-codec",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0481": {
       "typ": "program",
@@ -2898,7 +2898,7 @@
       "typ": "program",
       "nazwa": "audacity",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0484": {
       "typ": "program",
@@ -2910,7 +2910,7 @@
       "typ": "program",
       "nazwa": "audiocpp-audiocpp_gguf",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0486": {
       "typ": "program",
@@ -2934,13 +2934,13 @@
       "typ": "program",
       "nazwa": "carla",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0490": {
       "typ": "program",
       "nazwa": "carla-single",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0491": {
       "typ": "program",
@@ -3006,13 +3006,13 @@
       "typ": "program",
       "nazwa": "jalv",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0502": {
       "typ": "program",
       "nazwa": "kokoro",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0503": {
       "typ": "program",
@@ -3048,7 +3048,7 @@
       "typ": "program",
       "nazwa": "lmms",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0509": {
       "typ": "program",
@@ -3138,7 +3138,7 @@
       "typ": "program",
       "nazwa": "python-lektor-f5",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0524": {
       "typ": "program",
@@ -3150,7 +3150,7 @@
       "typ": "program",
       "nazwa": "python-lektor-openvoice",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0526": {
       "typ": "program",
@@ -3174,7 +3174,7 @@
       "typ": "program",
       "nazwa": "rubberband",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0530": {
       "typ": "program",
@@ -3186,7 +3186,7 @@
       "typ": "program",
       "nazwa": "scsynth",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0532": {
       "typ": "program",
@@ -3216,7 +3216,7 @@
       "typ": "program",
       "nazwa": "zynaddsubfx",
       "dzial": "dzwiek",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0537": {
       "typ": "program",
@@ -3240,7 +3240,7 @@
       "typ": "program",
       "nazwa": "birdfont-export",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0541": {
       "typ": "program",
@@ -3252,7 +3252,7 @@
       "typ": "program",
       "nazwa": "colormind",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0543": {
       "typ": "program",
@@ -3288,7 +3288,7 @@
       "typ": "program",
       "nazwa": "eglinfo",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0549": {
       "typ": "program",
@@ -3300,7 +3300,7 @@
       "typ": "program",
       "nazwa": "excalidraw-canvas",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0551": {
       "typ": "program",
@@ -3354,13 +3354,13 @@
       "typ": "program",
       "nazwa": "fontra",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0560": {
       "typ": "program",
       "nazwa": "fontra-workflow",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0561": {
       "typ": "program",
@@ -3456,13 +3456,13 @@
       "typ": "program",
       "nazwa": "krita-mcp",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0577": {
       "typ": "program",
       "nazwa": "krita-mcp-krita",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0578": {
       "typ": "program",
@@ -3474,7 +3474,7 @@
       "typ": "program",
       "nazwa": "linkicc",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0580": {
       "typ": "program",
@@ -3570,7 +3570,7 @@
       "typ": "program",
       "nazwa": "psicc",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0596": {
       "typ": "program",
@@ -3702,7 +3702,7 @@
       "typ": "program",
       "nazwa": "tlo-svg",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0618": {
       "typ": "program",
@@ -3738,13 +3738,13 @@
       "typ": "program",
       "nazwa": "vpype-vsketch",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0624": {
       "typ": "program",
       "nazwa": "vsk",
       "dzial": "grafika",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0625": {
       "typ": "program",
@@ -3828,7 +3828,7 @@
       "typ": "program",
       "nazwa": "bazel",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0639": {
       "typ": "program",
@@ -3972,7 +3972,7 @@
       "typ": "program",
       "nazwa": "cffi-gen-src",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0663": {
       "typ": "program",
@@ -4032,7 +4032,7 @@
       "typ": "program",
       "nazwa": "codespell",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0673": {
       "typ": "program",
@@ -4302,7 +4302,7 @@
       "typ": "program",
       "nazwa": "global",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0718": {
       "typ": "program",
@@ -4566,7 +4566,7 @@
       "typ": "program",
       "nazwa": "jstatd",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0762": {
       "typ": "program",
@@ -4620,7 +4620,7 @@
       "typ": "program",
       "nazwa": "lazygit",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0771": {
       "typ": "program",
@@ -4655,7 +4655,7 @@
     "danaco-id-0776": {
       "typ": "program",
       "nazwa": "ltrace",
-      "dzial": "kod",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0777": {
@@ -4824,7 +4824,7 @@
       "typ": "program",
       "nazwa": "numpy-config",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0805": {
       "typ": "program",
@@ -4848,7 +4848,7 @@
       "typ": "program",
       "nazwa": "opengrok-indexer",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0809": {
       "typ": "program",
@@ -4871,7 +4871,7 @@
     "danaco-id-0812": {
       "typ": "program",
       "nazwa": "perf",
-      "dzial": "kod",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0813": {
@@ -4992,13 +4992,13 @@
       "typ": "program",
       "nazwa": "pyright",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0833": {
       "typ": "program",
       "nazwa": "pyright-langserver",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0834": {
       "typ": "program",
@@ -5016,7 +5016,7 @@
       "typ": "program",
       "nazwa": "python",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0837": {
       "typ": "program",
@@ -5040,7 +5040,7 @@
       "typ": "program",
       "nazwa": "python-narzedzia",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0841": {
       "typ": "program",
@@ -5100,7 +5100,7 @@
       "typ": "program",
       "nazwa": "rmiregistry",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0851": {
       "typ": "program",
@@ -5262,7 +5262,7 @@
       "typ": "program",
       "nazwa": "serena-agent",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0878": {
       "typ": "program",
@@ -5280,7 +5280,7 @@
       "typ": "program",
       "nazwa": "sg",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0881": {
       "typ": "program",
@@ -5345,7 +5345,7 @@
     "danaco-id-0891": {
       "typ": "program",
       "nazwa": "strace",
-      "dzial": "kod",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-0892": {
@@ -5388,7 +5388,7 @@
       "typ": "program",
       "nazwa": "tqdm",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0899": {
       "typ": "program",
@@ -5412,7 +5412,7 @@
       "typ": "program",
       "nazwa": "typer",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0903": {
       "typ": "program",
@@ -5484,13 +5484,13 @@
       "typ": "program",
       "nazwa": "watchmedo",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0915": {
       "typ": "program",
       "nazwa": "weasel",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0916": {
       "typ": "program",
@@ -5526,7 +5526,7 @@
       "typ": "program",
       "nazwa": "yapf",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0922": {
       "typ": "program",
@@ -5628,7 +5628,7 @@
       "typ": "program",
       "nazwa": "fastboot",
       "dzial": "mobilne",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0939": {
       "typ": "program",
@@ -5652,7 +5652,7 @@
       "typ": "program",
       "nazwa": "idevice_id",
       "dzial": "mobilne",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0943": {
       "typ": "program",
@@ -5766,7 +5766,7 @@
       "typ": "program",
       "nazwa": "dssim",
       "dzial": "obraz",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0962": {
       "typ": "program",
@@ -5952,7 +5952,7 @@
       "typ": "program",
       "nazwa": "rimage",
       "dzial": "obraz",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0993": {
       "typ": "program",
@@ -5970,13 +5970,13 @@
       "typ": "program",
       "nazwa": "tifffile",
       "dzial": "obraz",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0996": {
       "typ": "program",
       "nazwa": "transparent-background",
       "dzial": "obraz",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0997": {
       "typ": "program",
@@ -5988,7 +5988,7 @@
       "typ": "program",
       "nazwa": "zopflipng",
       "dzial": "obraz",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0999": {
       "typ": "program",
@@ -6066,13 +6066,13 @@
       "typ": "program",
       "nazwa": "coverage-3.13",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1012": {
       "typ": "program",
       "nazwa": "coverage3",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1013": {
       "typ": "program",
@@ -6108,31 +6108,31 @@
       "typ": "program",
       "nazwa": "hfuzz-clang",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1019": {
       "typ": "program",
       "nazwa": "hfuzz-clang++",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1020": {
       "typ": "program",
       "nazwa": "hfuzz-g++",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1021": {
       "typ": "program",
       "nazwa": "hfuzz-gcc",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1022": {
       "typ": "program",
       "nazwa": "honggfuzz",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1023": {
       "typ": "program",
@@ -6156,7 +6156,7 @@
       "typ": "program",
       "nazwa": "hypothesis",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1027": {
       "typ": "program",
@@ -6288,7 +6288,7 @@
       "typ": "program",
       "nazwa": "py.test",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1049": {
       "typ": "program",
@@ -6312,7 +6312,7 @@
       "typ": "program",
       "nazwa": "reg-cli",
       "dzial": "testy",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1053": {
       "typ": "program",
@@ -6450,7 +6450,7 @@
       "typ": "program",
       "nazwa": "designlang",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1076": {
       "typ": "program",
@@ -6474,7 +6474,7 @@
       "typ": "program",
       "nazwa": "flask",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1080": {
       "typ": "program",
@@ -6498,7 +6498,7 @@
       "typ": "program",
       "nazwa": "histoire",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1084": {
       "typ": "program",
@@ -6516,7 +6516,7 @@
       "typ": "program",
       "nazwa": "jwebserver",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1087": {
       "typ": "program",
@@ -6528,7 +6528,7 @@
       "typ": "program",
       "nazwa": "ladle",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1089": {
       "typ": "program",
@@ -6540,7 +6540,7 @@
       "typ": "program",
       "nazwa": "linkinator",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1091": {
       "typ": "program",
@@ -6552,7 +6552,7 @@
       "typ": "program",
       "nazwa": "mitosis",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1093": {
       "typ": "program",
@@ -6594,7 +6594,7 @@
       "typ": "program",
       "nazwa": "pwabuilder",
       "dzial": "web",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1100": {
       "typ": "program",
@@ -6738,7 +6738,7 @@
       "typ": "program",
       "nazwa": "NatronRenderer",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1124": {
       "typ": "program",
@@ -6792,7 +6792,7 @@
       "typ": "program",
       "nazwa": "ffmpeg9",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1133": {
       "typ": "program",
@@ -6804,7 +6804,7 @@
       "typ": "program",
       "nazwa": "ffprobe9",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1135": {
       "typ": "program",
@@ -6864,7 +6864,7 @@
       "typ": "program",
       "nazwa": "manimce",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1145": {
       "typ": "program",
@@ -6906,13 +6906,13 @@
       "typ": "program",
       "nazwa": "pencil2d",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1152": {
       "typ": "program",
       "nazwa": "pyav",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1153": {
       "typ": "program",
@@ -6954,7 +6954,7 @@
       "typ": "program",
       "nazwa": "python-awatar-liveportrait",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1160": {
       "typ": "program",
@@ -6966,13 +6966,13 @@
       "typ": "program",
       "nazwa": "python-awatar-sadtalker",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1162": {
       "typ": "program",
       "nazwa": "python-awatar-wav2lip",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1163": {
       "typ": "program",
@@ -6990,7 +6990,7 @@
       "typ": "program",
       "nazwa": "qt-faststart",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1166": {
       "typ": "program",
@@ -7014,7 +7014,7 @@
       "typ": "program",
       "nazwa": "shaka-mpd-generator",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1170": {
       "typ": "program",
@@ -7038,7 +7038,7 @@
       "typ": "program",
       "nazwa": "synfig",
       "dzial": "wideo",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-1174": {
       "typ": "program",
@@ -7224,37 +7224,37 @@
     "danaco-id-1201": {
       "typ": "program",
       "nazwa": "journalctl",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1202": {
       "typ": "program",
       "nazwa": "sar",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1203": {
       "typ": "program",
       "nazwa": "tcpdump",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1204": {
       "typ": "program",
       "nazwa": "smartctl",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1205": {
       "typ": "program",
       "nazwa": "nvme",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1206": {
       "typ": "program",
       "nazwa": "needrestart",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1207": {
@@ -7272,13 +7272,13 @@
     "danaco-id-1209": {
       "typ": "program",
       "nazwa": "ip",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1210": {
       "typ": "program",
       "nazwa": "ping",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1211": {
@@ -7290,19 +7290,19 @@
     "danaco-id-1212": {
       "typ": "program",
       "nazwa": "dmesg",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1213": {
       "typ": "program",
       "nazwa": "lshw",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1214": {
       "typ": "program",
       "nazwa": "sensors",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1215": {
@@ -7320,25 +7320,145 @@
     "danaco-id-1217": {
       "typ": "program",
       "nazwa": "dust",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1218": {
       "typ": "program",
       "nazwa": "goaccess",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1219": {
       "typ": "program",
       "nazwa": "iperf3",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
       "stan": "aktywny"
     },
     "danaco-id-1220": {
       "typ": "program",
       "nazwa": "veeamconfig",
-      "dzial": "devops",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1234": {
+      "typ": "program",
+      "nazwa": "biolatency-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1235": {
+      "typ": "program",
+      "nazwa": "biosnoop-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1227": {
+      "typ": "program",
+      "nazwa": "chronyc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1229": {
+      "typ": "program",
+      "nazwa": "cpupower",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1221": {
+      "typ": "program",
+      "nazwa": "danaco-diagnostic",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1224": {
+      "typ": "program",
+      "nazwa": "danaco-kosze",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1222": {
+      "typ": "program",
+      "nazwa": "danaco-porzadek-kontrola",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1223": {
+      "typ": "program",
+      "nazwa": "danaco-zapis-kontrola",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1225": {
+      "typ": "program",
+      "nazwa": "ethtool",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1233": {
+      "typ": "program",
+      "nazwa": "execsnoop-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1232": {
+      "typ": "program",
+      "nazwa": "mdadm",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1226": {
+      "typ": "program",
+      "nazwa": "nstat",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1230": {
+      "typ": "program",
+      "nazwa": "numastat",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1239": {
+      "typ": "program",
+      "nazwa": "offcputime-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1238": {
+      "typ": "program",
+      "nazwa": "runqlat-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1236": {
+      "typ": "program",
+      "nazwa": "tcplife-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1237": {
+      "typ": "program",
+      "nazwa": "tcpretrans-bpfcc",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1231": {
+      "typ": "program",
+      "nazwa": "trace-cmd",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1228": {
+      "typ": "program",
+      "nazwa": "turbostat",
+      "dzial": "diagnostyka",
+      "stan": "aktywny"
+    },
+    "danaco-id-1240": {
+      "typ": "program",
+      "nazwa": "danaco-rejestr",
+      "dzial": "danaco",
       "stan": "aktywny"
     }
   }

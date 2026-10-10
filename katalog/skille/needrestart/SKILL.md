@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie needrestart, pełny wynik p
 metadata:
   danaco-id: danaco-id-1206
   program: needrestart
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "3.11"
 ---

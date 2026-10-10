@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie journalctl, pełny dziennik
 metadata:
   danaco-id: danaco-id-1201
   program: journalctl
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "259"
 ---

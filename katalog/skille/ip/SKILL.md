@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie ip, odczyt bez roota; danac
 metadata:
   danaco-id: danaco-id-1209
   program: ip
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "iproute2-6.19.0"
 ---

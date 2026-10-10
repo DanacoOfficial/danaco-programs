@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie dmesg, bufor jądra tylko p
 metadata:
   danaco-id: danaco-id-1212
   program: dmesg
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "2.41.3"
 ---

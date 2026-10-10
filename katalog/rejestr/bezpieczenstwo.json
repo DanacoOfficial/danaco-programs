@@ -389,47 +389,11 @@
       "kiedy_NIE_uzywac": "nie zostawiac proxy uruchomionego na stale",
       "wersja": "12.2.3",
       "krotki_opis": "Przechwytuje ruch HTTP(S) jako proxy bez interfejsu: zapis, filtry, dodatki Pythona.",
-      "opis_szczegolowy": "Do czego: Proxy przechwytujace ruch HTTP(S): zapis i odczyt przeplywow, filtry, addony w Pythonie, odwrotne proxy (mitmproxy 12).\nKiedy używać: podglad zapytan aplikacji do API; zapis ruchu HTTP do analizy; modyfikacja odpowiedzi w tescie.\nKiedy nie używać: nie zostawiac proxy uruchomionego na stale\nWywołanie (przykład): mitmdump -p 8080 -w ruch.mitm\nTest działania: `mitmdump --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- HTTPS wymaga zaufania certyfikatowi CA mitmproxy po stronie klienta.\n- Nasłuchuj na 127.0.0.1; zapis przepływów zawiera dane logowania — chroń pliki.\nPowiązane programy: mitmproxy, mitmweb.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md."
-    },
-    {
-      "polecenie": "mitmproxy",
-      "id": "danaco-id-0072",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmproxy",
-      "dzial": "bezpieczenstwo",
-      "do_czego": "mitmproxy 12.2.3: proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux) - przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r). Certyfikat CA w ~/.config/mitmproxy; skrypty i CI - mitmdump, przeglądarka - mitmweb.",
-      "kiedy_uzywac": [
-        "podgląd ruchu HTTP(S) aplikacji w terminalu tmux",
-        "interaktywny przegląd zapisu ruchu .mitm",
-        "zatrzymaj i zmień żądanie do API przed wysłaniem"
-      ],
-      "wywolanie": "mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm",
-      "proba": "mitmproxy --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "mitmproxy",
-      "wersja": "12.2.3",
-      "krotki_opis": "Przegląda i edytuje ruch HTTP(S) na żywo w interfejsie tekstowym terminala.",
-      "opis_szczegolowy": "Do czego: mitmproxy 12.2.3: proxy HTTP(S) z interfejsem tekstowym w terminalu (tmux) - przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r). Certyfikat CA w ~/.config/mitmproxy; skrypty i CI - mitmdump, przeglądarka - mitmweb.\nKiedy używać: podgląd ruchu HTTP(S) aplikacji w terminalu tmux; interaktywny przegląd zapisu ruchu .mitm; zatrzymaj i zmień żądanie do API przed wysłaniem.\nKiedy nie używać: Automatyczny zapis i filtrowanie bez interfejsu: mitmdump.\nWywołanie (przykład): mitmproxy --mode reverse:http://127.0.0.1:3000 -p 8080 -w ruch.mitm\nTest działania: `mitmproxy --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Interfejs tekstowy wymaga terminala (tmux); w skryptach używaj mitmdump.\n- Certyfikat CA w katalogu konfiguracji konta — klient musi mu zaufać.\nPowiązane programy: mitmdump, mitmweb.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md."
-    },
-    {
-      "polecenie": "mitmweb",
-      "id": "danaco-id-0073",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmweb",
-      "dzial": "bezpieczenstwo",
-      "do_czego": "mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.",
-      "kiedy_uzywac": [
-        "interaktywny podgląd ruchu HTTP w przeglądarce",
-        "pokazanie użytkownikowi zapytań aplikacji do API",
-        "diagnoza zapytań frontendu przez odwrotne proxy"
-      ],
-      "wywolanie": "mitmweb --mode reverse:http://127.0.0.1:3000 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser",
-      "proba": "mitmweb --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "mitmweb",
-      "wersja": "12.2.3",
-      "krotki_opis": "Pokazuje przechwycony ruch HTTP(S) w interfejsie przeglądarkowym na 127.0.0.1.",
-      "opis_szczegolowy": "Do czego: mitmweb (mitmproxy 12.2.3): proxy HTTP(S) z interfejsem w przeglądarce (domyślnie 127.0.0.1:8081) - lista przepływów, podgląd, edycja i ponawianie żądań, eksport jako curl. Do pokazania ruchu człowiekowi; proxy uruchamiać tylko na czas diagnozy.\nKiedy używać: interaktywny podgląd ruchu HTTP w przeglądarce; pokazanie użytkownikowi zapytań aplikacji do API; diagnoza zapytań frontendu przez odwrotne proxy.\nKiedy nie używać: Praca w skrypcie bez człowieka: mitmdump.\nWywołanie (przykład): mitmweb --mode reverse:http://127.0.0.1:3000 -p 8080 --web-host 127.0.0.1 --web-port 8081 --no-web-open-browser\nTest działania: `mitmweb --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Interfejs na 127.0.0.1:8081 — dostęp z zewnątrz tylko tunelem SSH.\n- Ma token dostępu do interfejsu — nie udostępniaj adresu z tokenem.\nPowiązane programy: mitmproxy, mitmdump.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md."
+      "opis_szczegolowy": "Do czego: Proxy przechwytujace ruch HTTP(S): zapis i odczyt przeplywow, filtry, addony w Pythonie, odwrotne proxy (mitmproxy 12).\nKiedy używać: podglad zapytan aplikacji do API; zapis ruchu HTTP do analizy; modyfikacja odpowiedzi w tescie.\nKiedy nie używać: nie zostawiac proxy uruchomionego na stale\nWywołanie (przykład): mitmdump -p 8080 -w ruch.mitm\nTest działania: `mitmdump --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- HTTPS wymaga zaufania certyfikatowi CA mitmproxy po stronie klienta.\n- Nasłuchuj na 127.0.0.1; zapis przepływów zawiera dane logowania — chroń pliki.\nPowiązane programy: mitmproxy, mitmweb.\nWersja: 12.2.3.\nPełna instrukcja: skill „mitmproxy” — /danaco-nexus/danaco-programs/katalog/skille/mitmproxy/SKILL.md.",
+      "aliasy": [
+        "mitmproxy",
+        "mitmweb"
+      ]
     },
     {
       "polecenie": "mraptor",
@@ -489,8 +453,6 @@
       "skill": "nft",
       "kiedy_NIE_uzywac": "Nie zmieniaj reguł (nft add, delete, flush, -f na hoście; iptables -A, -D, -F, -P, -Z) — tablice należą do ufw i dockera. Bez roota odczyt kończy się Operation not permitted; składnię pliku .nft sprawdzaj w unshare -rn. Stan zapory w języku ufw (porty, polityki, dziennik) czytelniej daje ufw.",
       "krotki_opis": "Pokazuje reguły, łańcuchy, zbiory i liczniki zapory nftables, także w zapisie iptables.",
-      "opis_wykaz": "Odczytuje reguły zapory jądra nftables: tablice, łańcuchy z hakami i politykami, liczniki, zbiory, przekierowania dockera i tablice ufw. Alias iptables. Odczyt przez sudo.",
-      "opis_pelny": "Klient nftables do odczytu całej zapory jądra: tablice ufw (iptables-nft), dockera (filter, nat, raw), tablica inet danaco_nexus_runners i na danaco-server fail2ban; wynik tekstowy, JSON (-j) z licznikami i uchwytami (-a). Alias iptables daje zapis -S i -L -n -v. Odczyt hosta wymaga sudo, składnię pliku sprawdza się bez roota w unshare -rn. Polityki i porty w zapisie ufw daje ufw.",
       "aliasy": [
         "iptables"
       ],
@@ -664,24 +626,6 @@
       "opis_szczegolowy": "Do czego: Znane podatnosci (CVE, PYSEC, OSV) w zaleznosciach Pythona: requirements, pyproject, srodowisko.\nKiedy używać: audyt zaleznosci Pythona przed wdrozeniem; bramka CI blokujaca podatne pakiety.\nKiedy nie używać: Zaleznosci innych jezykow (osv-scanner, trivy).\nWywołanie (przykład): pip-audit -r requirements.txt\nTest działania: `pip-audit --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Audyt środowiska wymaga uruchomienia z jego interpretera (`python -m pip_audit`).\n- Wymaga sieci (PyPI/OSV).\nPowiązane programy: osv-scanner, bandit.\nWersja: 2.10.1.\nPełna instrukcja: skill „pip-audit” — /danaco-nexus/danaco-programs/katalog/skille/pip-audit/SKILL.md."
     },
     {
-      "polecenie": "pysemgrep",
-      "id": "danaco-id-0084",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pysemgrep",
-      "dzial": "bezpieczenstwo",
-      "do_czego": "pysemgrep: starsza, pythonowa implementacja CLI Semgrep 1.177.0, do której przekazuje część poleceń główny semgrep; wprost tylko do diagnozy. Nakładka trzyma dziennik i ustawienia w katalogu konta.",
-      "kiedy_uzywac": [
-        "diagnoza błędu semgrep ze śladem Pythona",
-        "wymuszenie starej, pythonowej ścieżki Semgrep (legacy)"
-      ],
-      "wywolanie": "pysemgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --metrics off src/",
-      "proba": "pysemgrep --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "semgrep",
-      "krotki_opis": "Uruchamia pythonową część Semgrep (diagnoza), zwykle wywoływaną przez semgrep.",
-      "opis_szczegolowy": "Do czego: pysemgrep: starsza, pythonowa implementacja CLI Semgrep 1.177.0, do której przekazuje część poleceń główny semgrep; wprost tylko do diagnozy. Nakładka trzyma dziennik i ustawienia w katalogu konta.\nKiedy używać: diagnoza błędu semgrep ze śladem Pythona; wymuszenie starej, pythonowej ścieżki Semgrep (legacy).\nKiedy nie używać: Skan kodu: semgrep.\nWywołanie (przykład): pysemgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --metrics off src/\nTest działania: `pysemgrep --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Na co dzień używaj `semgrep` — pysemgrep tylko do diagnozy.\n- Nakładka ustawia dziennik i ustawienia w katalogu konta (bez tego Permission denied).\nPowiązane programy: semgrep.\nPełna instrukcja: skill „semgrep” — /danaco-nexus/danaco-programs/katalog/skille/semgrep/SKILL.md."
-    },
-    {
       "polecenie": "rtfobj",
       "id": "danaco-id-0085",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rtfobj",
@@ -724,7 +668,10 @@
       "proba_zapisu": "mkdir src && echo 'print(1)' > src/a.py && semgrep scan --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python --metrics off --json -o s.json src",
       "zapis_w_instalacji": {
         "zapisuje": false
-      }
+      },
+      "aliasy": [
+        "pysemgrep"
+      ]
     },
     {
       "polecenie": "sops",
@@ -832,8 +779,6 @@
       "skill": "ufw",
       "kiedy_NIE_uzywac": "Nie wykonuj allow, deny, reject, limit, delete, insert, enable, disable, reload, reset, default ani logging — tylko opis w raporcie. Pełny zestaw reguł jądra, liczniki i łańcuchy dockera pokazuje nft (sudo); porty kontenerów omijają reguły ufw. Zablokowane adresy SSH na danaco-server: fail2ban-client.",
       "krotki_opis": "Pokazuje stan, polityki i reguły zapory ufw oraz pozwala ocenić blokady z dziennika.",
-      "opis_wykaz": "Odczytuje stan zapory ufw: czy działa, polityki domyślne, reguły z numerami i komentarzami, porty nasłuchujące oraz blokady z dziennika. Odczyt wymaga sudo, zmiany są zabronione.",
-      "opis_pelny": "Nakładka na zaporę netfilter w Ubuntu: przez sudo pokazuje stan, polityki, poziom logowania, reguły (status verbose, numbered, show added) i porty nasłuchujące, a dziennik /var/log/ufw.log daje adresy i porty blokad. Bez roota tylko wersja i pomoc. Zmiany reguł opisuje się z ryzykiem odcięcia SSH, bez wykonania. Reguły niskiego poziomu i łańcuchy dockera pokazuje nft.",
       "opis_szczegolowy": "Do czego: ufw 0.36.2 — odczyt stanu zapory Ubuntu na danaco-nexus i danaco-server: stan, polityki, poziom logowania, reguły (status verbose, status numbered, show added), porty nasłuchujące (show listening), surowe łańcuchy z licznikami (show raw) i blokady z /var/log/ufw.log lub journalctl -k.\nKiedy używać: czy port jest otwarty w zaporze; jakie reguły ma serwer; kto i na jakie porty się dobija; ocena ryzyka odcięcia SSH przed zmianą zapory; porównanie zapór obu serwerów.\nKiedy nie używać: zmiany (allow, deny, delete, enable, disable, reset, default, logging) — tylko zalecenie; łańcuchy dockera i pełne reguły jądra — nft; blokady SSH fail2ban — fail2ban-client na danaco-server.\nWywołanie (przykład): sudo ufw status verbose; sudo ufw status numbered; sudo ufw show added\nTest działania: `ufw --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-09: działa. Sprawdzone w praktyce: bez sudo `ufw status` → „ERROR: Skrypt wymaga uprawnień administracyjnych”, kod 1; z sudo stan aktywny, logowanie low, 19 reguł; ufw.log ok. 25,9 tys. wpisów [UFW BLOCK]; 12 przepisów skilla zaliczonych.\nPułapki:\n- Każde polecenie poza --version i --help wymaga roota; --dry-run też.\n- Docker publikuje porty z pominięciem reguł ufw (łańcuchy DOCKER w nat i FORWARD).\n- Reguły IPv4 i IPv6 (v6) są osobne; reguła „on INTERFEJS” obejmuje tylko ten interfejs.\n- Dziennik na poziomie low jest próbką (limit 3 wpisy na minutę) — liczbę odrzuconych pakietów daje licznik polityki w show raw.\n- Wynik status jest tłumaczony (pl_PL na danaco-nexus) — do porównań LANG=C albo show added.\n- Numery reguł zmieniają się po każdej zmianie.\n- Zmiana zapory przez SSH grozi odcięciem dostępu.\nPowiązane programy: nft, iptables, docker, journalctl, fail2ban-client (danaco-server), ss.\nPełna instrukcja (skill): ufw — /danaco-nexus/danaco-programs/katalog/skille/ufw/SKILL.md."
     },
     {

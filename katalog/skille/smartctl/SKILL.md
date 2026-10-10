@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie smartctl, odczyt urządzeń
 metadata:
   danaco-id: danaco-id-1204
   program: smartctl
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "7.5"
 ---

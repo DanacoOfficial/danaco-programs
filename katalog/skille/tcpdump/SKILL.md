@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie tcpdump, przechwyt z interf
 metadata:
   danaco-id: danaco-id-1203
   program: tcpdump
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "4.99.6"
 ---

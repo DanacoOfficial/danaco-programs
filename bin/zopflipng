@@ -1,5 +1,0 @@
-#!/bin/sh
-# zopflipng — zopfli + zopflipng (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/grafika/zopfli/program (2026-10-01).
-P=/danaco-nexus/danaco-programs/grafika/zopfli/program
-export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec "$P/usr/bin/zopflipng" "$@"

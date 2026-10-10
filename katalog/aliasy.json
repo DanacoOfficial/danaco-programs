@@ -6,30 +6,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/aapt2",
       "rodzaj": "polecenie-pakietu"
     },
-    "accelerate-config": {
-      "alias_of": "accelerate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-config",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
-    "accelerate-estimate-memory": {
-      "alias_of": "accelerate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-estimate-memory",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
-    "accelerate-launch": {
-      "alias_of": "accelerate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-launch",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
-    "accelerate-merge-weights": {
-      "alias_of": "accelerate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-merge-weights",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
     "afl-addseeds": {
       "alias_of": "afl-fuzz",
       "sciezka": "/danaco-nexus/danaco-programs/bin/afl-addseeds",
@@ -205,12 +181,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/apksigner",
       "rodzaj": "polecenie-pakietu"
     },
-    "argospm": {
-      "alias_of": "argos-translate",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/argospm",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
-    },
     "asan_symbolize": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/asan_symbolize",
@@ -277,10 +247,37 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/avdmanager",
       "rodzaj": "polecenie-pakietu"
     },
+    "bazel": {
+      "alias_of": "bazelisk",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/bazel",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
     "binaryen-unittests": {
       "alias_of": "wasm-opt",
       "sciezka": "/danaco-nexus/danaco-programs/bin/binaryen-unittests",
       "rodzaj": "polecenie-pakietu"
+    },
+    "biolatency.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/biolatency.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "histogram opóźnień operacji blokowych; sudo"
+    },
+    "biosnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/biosnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "każda operacja dyskowa z procesem i czasem; sudo"
+    },
+    "bitesize.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/bitesize.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "rozkład rozmiarów operacji dyskowych na proces; sudo"
     },
     "bugpoint": {
       "alias_of": "clang",
@@ -291,6 +288,13 @@
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/bugpoint-21",
       "rodzaj": "wersja"
+    },
+    "busctl": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/busctl",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "magistrala D-Bus: usługi i obiekty (busctl list, status)"
     },
     "c-index-test": {
       "alias_of": "clang",
@@ -312,10 +316,23 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/callgrind_control",
       "rodzaj": "polecenie-pakietu"
     },
+    "capable.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/capable.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "sprawdzenia uprawnień (capabilities); sudo"
+    },
     "cctiff": {
       "alias_of": "collink",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cctiff",
       "rodzaj": "polecenie-pakietu"
+    },
+    "cf-wrangler": {
+      "alias_of": "wrangler",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/cf-wrangler",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "cg_annotate": {
       "alias_of": "valgrind",
@@ -602,11 +619,29 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/colprof",
       "rodzaj": "polecenie-pakietu"
     },
+    "coverage-3.13": {
+      "alias_of": "coverage",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/coverage-3.13",
+      "rodzaj": "wersja",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "coverage3": {
+      "alias_of": "coverage",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/coverage3",
+      "rodzaj": "wersja",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
     "cspell-esm": {
       "alias_of": "cspell",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cspell-esm",
       "rodzaj": "alias",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-fairseq-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-fairseq-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
     },
     "ct2-marian-converter": {
       "alias_of": "python-mowa",
@@ -614,11 +649,23 @@
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
     },
+    "ct2-openai-gpt2-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-openai-gpt2-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
     "ct2-opennmt-py-converter": {
       "alias_of": "python-mowa",
       "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-opennmt-py-converter",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ct2-opennmt-tf-converter": {
+      "alias_of": "python-mowa",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-opennmt-tf-converter",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
     },
     "ct2-opus-mt-converter": {
       "alias_of": "python-mowa",
@@ -631,6 +678,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-transformers-converter",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "danaco-searxng": {
+      "alias_of": "danaco-szukaj",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/danaco-searxng",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "searxng",
+      "uwaga": "zarządza lokalną instancją SearXNG (start/stop/status/restart)"
     },
     "depcruise-wrap-stream-in-html": {
       "alias_of": "depcruise",
@@ -665,6 +719,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/diffusers-cli",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "dmidecode": {
+      "alias_of": "lshw",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/dmidecode",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "dmidecode",
+      "uwaga": "tablice SMBIOS: moduły RAM, płyta, BIOS (sudo dmidecode -t memory); skill lshw"
     },
     "docling-tools": {
       "alias_of": "docling",
@@ -793,11 +854,30 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/env_parallel.zsh",
       "rodzaj": "polecenie-pakietu"
     },
+    "execsnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/execsnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "nowe procesy (exec) z argumentami; sudo; skill bpftrace, plik references/narzedzia-pakietu-bt.md"
+    },
     "f2py": {
       "alias_of": "python-wiedza",
       "sciezka": "/danaco-nexus/danaco-programs/bin/f2py",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "ffmpeg9": {
+      "alias_of": "ffmpeg",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ffmpeg9",
+      "rodzaj": "wersja",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "ffprobe9": {
+      "alias_of": "ffprobe",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ffprobe9",
+      "rodzaj": "wersja",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "find-all-symbols": {
       "alias_of": "clang",
@@ -809,10 +889,23 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/find-all-symbols-21",
       "rodzaj": "wersja"
     },
+    "findmnt": {
+      "alias_of": "lsblk",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/findmnt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "util-linux",
+      "uwaga": "drzewo montowań z opcjami; findmnt -T ścieżka, --verify fstab"
+    },
     "fix_include": {
       "alias_of": "include-what-you-use",
       "sciezka": "/danaco-nexus/danaco-programs/bin/fix_include",
       "rodzaj": "polecenie-pakietu"
+    },
+    "freecad": {
+      "alias_of": "freecadcmd",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/freecad",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "function_grep.pl": {
       "alias_of": "wine",
@@ -849,6 +942,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/genpat",
       "rodzaj": "polecenie-pakietu"
     },
+    "gethostlatency.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gethostlatency.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "czas rozwiązywania nazw getaddrinfo; sudo"
+    },
     "git-clang-format": {
       "alias_of": "clang-format",
       "sciezka": "/danaco-nexus/danaco-programs/bin/git-clang-format",
@@ -859,29 +959,9 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/git-clang-format-21",
       "rodzaj": "wersja"
     },
-    "globash": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/globash",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "gozilla": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/gozilla",
-      "rodzaj": "polecenie-pakietu"
-    },
     "gstack": {
       "alias_of": "gdb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/gstack",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "gtags": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/gtags",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "gtags-cscope": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/gtags-cscope",
       "rodzaj": "polecenie-pakietu"
     },
     "heaptrack_print": {
@@ -899,15 +979,12 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/hmaptool-21",
       "rodzaj": "wersja"
     },
-    "htags": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/htags",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "htags-server": {
-      "alias_of": "global",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/htags-server",
-      "rodzaj": "polecenie-pakietu"
+    "host": {
+      "alias_of": "dig",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/host",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bind9-host",
+      "uwaga": "krótkie zapytanie DNS i odwrotne (host -t MX domena, host adres_IP)"
     },
     "hwasan_symbolize": {
       "alias_of": "clang",
@@ -1144,6 +1221,20 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/intercept-build-21",
       "rodzaj": "wersja"
     },
+    "iostat": {
+      "alias_of": "sar",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/iostat",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "sysstat",
+      "uwaga": "obciążenie i opóźnienia dysków oraz CPU (iostat -x 1 3); skill sar"
+    },
+    "iptables": {
+      "alias_of": "nft",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/iptables",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "iptables",
+      "uwaga": "reguły w składni iptables (backend nft); odczyt przez sudo: iptables -S, -L -n -v; skill nft"
+    },
     "iwyu": {
       "alias_of": "include-what-you-use",
       "sciezka": "/danaco-nexus/danaco-programs/bin/iwyu",
@@ -1154,10 +1245,23 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/iwyu_tool",
       "rodzaj": "polecenie-pakietu"
     },
+    "jrunscript": {
+      "alias_of": "java",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/jrunscript",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
     "keepassxc": {
       "alias_of": "keepassxc-cli",
       "sciezka": "/danaco-nexus/danaco-programs/bin/keepassxc",
       "rodzaj": "alias"
+    },
+    "killsnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/killsnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "sygnały kill: nadawca i odbiorca; sudo"
     },
     "knip-bun": {
       "alias_of": "knip",
@@ -1995,15 +2099,49 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/llvm-xray-21",
       "rodzaj": "wersja"
     },
+    "loginctl": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/loginctl",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "sesje i zalogowani użytkownicy (list-sessions, user-status)"
+    },
     "lsar": {
       "alias_of": "unar",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lsar",
       "rodzaj": "polecenie-pakietu"
     },
+    "lscpu": {
+      "alias_of": "lsblk",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/lscpu",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "util-linux",
+      "uwaga": "procesor: rdzenie, wątki, NUMA, pamięci podręczne, flagi (lscpu -J)"
+    },
+    "lspci": {
+      "alias_of": "lshw",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/lspci",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "pciutils",
+      "uwaga": "urządzenia PCI ze sterownikami (lspci -nnk); szczegóły łącza PCIe przez sudo; skill lshw"
+    },
     "lspst": {
       "alias_of": "readpst",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lspst",
       "rodzaj": "polecenie-pakietu"
+    },
+    "lsusb": {
+      "alias_of": "lshw",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/lsusb",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "usbutils",
+      "uwaga": "urządzenia USB (lsusb, lsusb -t); skill lshw"
+    },
+    "manimce": {
+      "alias_of": "manim",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/manimce",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "mbsync-get-cert": {
       "alias_of": "mbsync",
@@ -2015,6 +2153,18 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/mdconvert",
       "rodzaj": "polecenie-pakietu"
     },
+    "mitmproxy": {
+      "alias_of": "mitmdump",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmproxy",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "mitmweb": {
+      "alias_of": "mitmdump",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmweb",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
     "modularize": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/modularize",
@@ -2024,6 +2174,13 @@
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/modularize-21",
       "rodzaj": "wersja"
+    },
+    "mpstat": {
+      "alias_of": "sar",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/mpstat",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "sysstat",
+      "uwaga": "obciążenie poszczególnych rdzeni (mpstat -P ALL 1 1); skill sar"
     },
     "ms_print": {
       "alias_of": "valgrind",
@@ -2064,6 +2221,13 @@
       "alias_of": "wixl",
       "sciezka": "/danaco-nexus/danaco-programs/bin/msiinfo",
       "rodzaj": "polecenie-pakietu"
+    },
+    "networkctl": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/networkctl",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "stan łączy systemd-networkd (networkctl status, list)"
     },
     "niceload": {
       "alias_of": "parallel",
@@ -2127,6 +2291,20 @@
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
     },
+    "oomkill.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/oomkill.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "ofiary OOM killera; sudo"
+    },
+    "opensnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/opensnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "otwierane pliki z procesem i wynikiem; sudo"
+    },
     "opt": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/opt",
@@ -2143,6 +2321,12 @@
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
     },
+    "pandoc-server": {
+      "alias_of": "pandoc",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pandoc-server",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
+    },
     "parcat": {
       "alias_of": "parallel",
       "sciezka": "/danaco-nexus/danaco-programs/bin/parcat",
@@ -2157,6 +2341,13 @@
       "alias_of": "parallel",
       "sciezka": "/danaco-nexus/danaco-programs/bin/parsort",
       "rodzaj": "polecenie-pakietu"
+    },
+    "pgrep": {
+      "alias_of": "ps",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pgrep",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "procps",
+      "uwaga": "PID procesów po nazwie lub wzorcu (-a pełne polecenie, -u konto)"
     },
     "phar": {
       "alias_of": "php",
@@ -2173,11 +2364,32 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/php8.5",
       "rodzaj": "wersja"
     },
+    "pidpersec.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pidpersec.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "nowe procesy na sekundę; sudo"
+    },
+    "pidstat": {
+      "alias_of": "sar",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pidstat",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "sysstat",
+      "uwaga": "CPU, pamięć (-r) i dysk (-d) na proces; dysk procesów innych kont przez sudo; skill sar"
+    },
     "piper_phonemize": {
       "alias_of": "piper",
       "sciezka": "/danaco-nexus/danaco-programs/bin/piper_phonemize",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "pkill": {
+      "alias_of": "ps",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pkill",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "procps",
+      "uwaga": "sygnał do procesów po nazwie; ostrożnie, najpierw pgrep -a z tym samym wzorcem"
     },
     "pn": {
       "alias_of": "pnpm",
@@ -2210,6 +2422,42 @@
       "alias_of": "readpst",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pst2ldif",
       "rodzaj": "polecenie-pakietu"
+    },
+    "py.test": {
+      "alias_of": "pytest",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/py.test",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "pyright": {
+      "alias_of": "basedpyright",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pyright",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "pyright-langserver": {
+      "alias_of": "basedpyright",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pyright-langserver",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "pysemgrep": {
+      "alias_of": "semgrep",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pysemgrep",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "python": {
+      "alias_of": "python3",
+      "sciezka": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
+    "python-narzedzia": {
+      "alias_of": "python3",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/python-narzedzia",
+      "rodzaj": "alias",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "python3.13": {
       "alias_of": "python3",
@@ -2253,6 +2501,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/remotionb",
       "rodzaj": "alias",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "resolvectl": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/resolvectl",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "stan resolvera DNS systemd-resolved (status, query nazwa, statistics)"
     },
     "rpmbuild": {
       "alias_of": "rpm",
@@ -2319,6 +2574,12 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/rtmux",
       "rodzaj": "polecenie-pakietu"
     },
+    "rubberband": {
+      "alias_of": "rubberband-r3",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/rubberband",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
     "run-clang-tidy": {
       "alias_of": "clang-tidy",
       "sciezka": "/danaco-nexus/danaco-programs/bin/run-clang-tidy",
@@ -2334,10 +2595,31 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/run-clang-tidy-21.py",
       "rodzaj": "wersja"
     },
+    "runqlat.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/runqlat.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "opóźnienie kolejki procesora; sudo"
+    },
+    "runqlen.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/runqlen.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "długość kolejki procesora; sudo"
+    },
     "ruscreen": {
       "alias_of": "autossh",
       "sciezka": "/danaco-nexus/danaco-programs/bin/ruscreen",
       "rodzaj": "polecenie-pakietu"
+    },
+    "sadf": {
+      "alias_of": "sar",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/sadf",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "sysstat",
+      "uwaga": "eksport plików dziennych sar do JSON (-j) i CSV (-d); skill sar"
     },
     "sancov": {
       "alias_of": "clang",
@@ -2395,10 +2677,28 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/sem",
       "rodzaj": "polecenie-pakietu"
     },
+    "serena-agent": {
+      "alias_of": "serena",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/serena-agent",
+      "rodzaj": "alias"
+    },
+    "shaka-mpd-generator": {
+      "alias_of": "shaka-packager",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/shaka-mpd-generator",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
+    },
     "signal-rr-recording": {
       "alias_of": "rr",
       "sciezka": "/danaco-nexus/danaco-programs/bin/signal-rr-recording",
       "rodzaj": "polecenie-pakietu"
+    },
+    "slabtop": {
+      "alias_of": "free",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/slabtop",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "procps",
+      "uwaga": "pamięć slab jądra; wymaga sudo (sudo slabtop -o -s c)"
     },
     "smokehouse": {
       "alias_of": "lighthouse",
@@ -2480,6 +2780,20 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/stable-audio",
       "rodzaj": "polecenie-pakietu"
     },
+    "statsnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/statsnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "wywołania stat z procesem; sudo"
+    },
+    "swapin.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/swapin.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "procesy wczytujące strony z wymiany; sudo"
+    },
     "swift-build": {
       "alias_of": "swift",
       "sciezka": "/danaco-nexus/danaco-programs/bin/swift-build",
@@ -2505,6 +2819,62 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/swiftc",
       "rodzaj": "polecenie-pakietu"
     },
+    "syncsnoop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/syncsnoop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "wywołania sync; sudo"
+    },
+    "syscount.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/syscount.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "najczęstsze wywołania systemowe i procesy; sudo"
+    },
+    "systemd-analyze": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/systemd-analyze",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "czas rozruchu (blame, critical-chain), weryfikacja jednostek (verify), bezpieczeństwo usług (security)"
+    },
+    "tcpaccept.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpaccept.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "połączenia przychodzące TCP; sudo"
+    },
+    "tcpconnect.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpconnect.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "połączenia wychodzące TCP z procesem; sudo"
+    },
+    "tcpdrop.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpdrop.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "pakiety TCP odrzucone przez jądro; sudo"
+    },
+    "tcplife.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tcplife.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "czas życia i bajty połączeń TCP; sudo"
+    },
+    "tcpretrans.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpretrans.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "retransmisje TCP; sudo"
+    },
     "testssl": {
       "alias_of": "testssl.sh",
       "sciezka": "/danaco-nexus/danaco-programs/bin/testssl",
@@ -2514,6 +2884,13 @@
       "alias_of": "tippecanoe",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tile-join",
       "rodzaj": "polecenie-pakietu"
+    },
+    "timedatectl": {
+      "alias_of": "systemctl",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/timedatectl",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "systemd",
+      "uwaga": "czas, strefa i synchronizacja NTP (timedatectl status, timesync-status)"
     },
     "tippecanoe-decode": {
       "alias_of": "tippecanoe",
@@ -2540,6 +2917,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/torchrun",
       "rodzaj": "polecenie-pakietu",
       "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "tracepath": {
+      "alias_of": "ping",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tracepath",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "iputils-tracepath",
+      "uwaga": "ścieżka i MTU ścieżki bez roota (tracepath -n host); skill ping"
     },
     "ttfautohintGUI": {
       "alias_of": "ttfautohint",
@@ -2577,6 +2961,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/verify-uselistorder-21",
       "rodzaj": "wersja"
     },
+    "vfsstat.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/vfsstat.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "liczba wywołań VFS na sekundę; sudo"
+    },
     "vgdb": {
       "alias_of": "valgrind",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vgdb",
@@ -2586,6 +2977,13 @@
       "alias_of": "valgrind",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vgstack",
       "rodzaj": "polecenie-pakietu"
+    },
+    "vmstat": {
+      "alias_of": "free",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/vmstat",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "procps",
+      "uwaga": "pamięć, wymiana, procesy w kolejce, wejście/wyjście i CPU co N sekund (vmstat 1 5)"
     },
     "wasm-as": {
       "alias_of": "wasm-opt",
@@ -2809,6 +3207,13 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/wrc",
       "rodzaj": "polecenie-pakietu"
     },
+    "writeback.bt": {
+      "alias_of": "bpftrace",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/writeback.bt",
+      "rodzaj": "polecenie-pakietu",
+      "pakiet": "bpftrace",
+      "uwaga": "zdarzenia zapisu brudnych stron; sudo"
+    },
     "x86_64-w64-mingw32-addr2line": {
       "alias_of": "x86_64-w64-mingw32-gcc",
       "sciezka": "/danaco-nexus/danaco-programs/bin/x86_64-w64-mingw32-addr2line",
@@ -3028,363 +3433,6 @@
       "alias_of": "adb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/zipalign",
       "rodzaj": "polecenie-pakietu"
-    },
-    "zopfli": {
-      "alias_of": "zopflipng",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/zopfli",
-      "rodzaj": "polecenie-pakietu"
-    },
-    "danaco-searxng": {
-      "alias_of": "danaco-szukaj",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/danaco-searxng",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "searxng",
-      "uwaga": "zarządza lokalną instancją SearXNG (start/stop/status/restart)"
-    },
-    "pandoc-server": {
-      "alias_of": "pandoc",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pandoc-server",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
-    },
-    "jrunscript": {
-      "alias_of": "java",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/jrunscript",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
-    },
-    "ct2-fairseq-converter": {
-      "alias_of": "python-mowa",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-fairseq-converter",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
-    },
-    "ct2-openai-gpt2-converter": {
-      "alias_of": "python-mowa",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-openai-gpt2-converter",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
-    },
-    "ct2-opennmt-tf-converter": {
-      "alias_of": "python-mowa",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/ct2-opennmt-tf-converter",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "dodane 2026-10-03 (P5/C7): wczesniej tylko przez katalog programu w PATH"
-    },
-    "vmstat": {
-      "alias_of": "free",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/vmstat",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "procps",
-      "uwaga": "pamięć, wymiana, procesy w kolejce, wejście/wyjście i CPU co N sekund (vmstat 1 5)"
-    },
-    "slabtop": {
-      "alias_of": "free",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/slabtop",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "procps",
-      "uwaga": "pamięć slab jądra; wymaga sudo (sudo slabtop -o -s c)"
-    },
-    "pgrep": {
-      "alias_of": "ps",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pgrep",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "procps",
-      "uwaga": "PID procesów po nazwie lub wzorcu (-a pełne polecenie, -u konto)"
-    },
-    "pkill": {
-      "alias_of": "ps",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pkill",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "procps",
-      "uwaga": "sygnał do procesów po nazwie; ostrożnie, najpierw pgrep -a z tym samym wzorcem"
-    },
-    "systemd-analyze": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/systemd-analyze",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "czas rozruchu (blame, critical-chain), weryfikacja jednostek (verify), bezpieczeństwo usług (security)"
-    },
-    "timedatectl": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/timedatectl",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "czas, strefa i synchronizacja NTP (timedatectl status, timesync-status)"
-    },
-    "resolvectl": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/resolvectl",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "stan resolvera DNS systemd-resolved (status, query nazwa, statistics)"
-    },
-    "loginctl": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/loginctl",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "sesje i zalogowani użytkownicy (list-sessions, user-status)"
-    },
-    "networkctl": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/networkctl",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "stan łączy systemd-networkd (networkctl status, list)"
-    },
-    "busctl": {
-      "alias_of": "systemctl",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/busctl",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "systemd",
-      "uwaga": "magistrala D-Bus: usługi i obiekty (busctl list, status)"
-    },
-    "lscpu": {
-      "alias_of": "lsblk",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lscpu",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "util-linux",
-      "uwaga": "procesor: rdzenie, wątki, NUMA, pamięci podręczne, flagi (lscpu -J)"
-    },
-    "findmnt": {
-      "alias_of": "lsblk",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/findmnt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "util-linux",
-      "uwaga": "drzewo montowań z opcjami; findmnt -T ścieżka, --verify fstab"
-    },
-    "host": {
-      "alias_of": "dig",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/host",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bind9-host",
-      "uwaga": "krótkie zapytanie DNS i odwrotne (host -t MX domena, host adres_IP)"
-    },
-    "execsnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/execsnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "nowe procesy (exec) z argumentami; sudo; skill bpftrace, plik references/narzedzia-pakietu-bt.md"
-    },
-    "opensnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/opensnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "otwierane pliki z procesem i wynikiem; sudo"
-    },
-    "statsnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/statsnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "wywołania stat z procesem; sudo"
-    },
-    "syncsnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/syncsnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "wywołania sync; sudo"
-    },
-    "biolatency.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/biolatency.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "histogram opóźnień operacji blokowych; sudo"
-    },
-    "biosnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/biosnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "każda operacja dyskowa z procesem i czasem; sudo"
-    },
-    "bitesize.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/bitesize.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "rozkład rozmiarów operacji dyskowych na proces; sudo"
-    },
-    "writeback.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/writeback.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "zdarzenia zapisu brudnych stron; sudo"
-    },
-    "swapin.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/swapin.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "procesy wczytujące strony z wymiany; sudo"
-    },
-    "vfsstat.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/vfsstat.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "liczba wywołań VFS na sekundę; sudo"
-    },
-    "syscount.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/syscount.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "najczęstsze wywołania systemowe i procesy; sudo"
-    },
-    "runqlat.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/runqlat.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "opóźnienie kolejki procesora; sudo"
-    },
-    "runqlen.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/runqlen.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "długość kolejki procesora; sudo"
-    },
-    "pidpersec.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pidpersec.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "nowe procesy na sekundę; sudo"
-    },
-    "oomkill.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/oomkill.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "ofiary OOM killera; sudo"
-    },
-    "killsnoop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/killsnoop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "sygnały kill: nadawca i odbiorca; sudo"
-    },
-    "capable.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/capable.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "sprawdzenia uprawnień (capabilities); sudo"
-    },
-    "tcpconnect.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpconnect.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "połączenia wychodzące TCP z procesem; sudo"
-    },
-    "tcpaccept.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpaccept.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "połączenia przychodzące TCP; sudo"
-    },
-    "tcplife.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcplife.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "czas życia i bajty połączeń TCP; sudo"
-    },
-    "tcpretrans.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpretrans.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "retransmisje TCP; sudo"
-    },
-    "tcpdrop.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tcpdrop.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "pakiety TCP odrzucone przez jądro; sudo"
-    },
-    "gethostlatency.bt": {
-      "alias_of": "bpftrace",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/gethostlatency.bt",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "bpftrace",
-      "uwaga": "czas rozwiązywania nazw getaddrinfo; sudo"
-    },
-    "iostat": {
-      "alias_of": "sar",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/iostat",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "sysstat",
-      "uwaga": "obciążenie i opóźnienia dysków oraz CPU (iostat -x 1 3); skill sar"
-    },
-    "pidstat": {
-      "alias_of": "sar",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pidstat",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "sysstat",
-      "uwaga": "CPU, pamięć (-r) i dysk (-d) na proces; dysk procesów innych kont przez sudo; skill sar"
-    },
-    "mpstat": {
-      "alias_of": "sar",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mpstat",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "sysstat",
-      "uwaga": "obciążenie poszczególnych rdzeni (mpstat -P ALL 1 1); skill sar"
-    },
-    "sadf": {
-      "alias_of": "sar",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/sadf",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "sysstat",
-      "uwaga": "eksport plików dziennych sar do JSON (-j) i CSV (-d); skill sar"
-    },
-    "lspci": {
-      "alias_of": "lshw",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lspci",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "pciutils",
-      "uwaga": "urządzenia PCI ze sterownikami (lspci -nnk); szczegóły łącza PCIe przez sudo; skill lshw"
-    },
-    "lsusb": {
-      "alias_of": "lshw",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lsusb",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "usbutils",
-      "uwaga": "urządzenia USB (lsusb, lsusb -t); skill lshw"
-    },
-    "dmidecode": {
-      "alias_of": "lshw",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/dmidecode",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "dmidecode",
-      "uwaga": "tablice SMBIOS: moduły RAM, płyta, BIOS (sudo dmidecode -t memory); skill lshw"
-    },
-    "tracepath": {
-      "alias_of": "ping",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/tracepath",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "iputils-tracepath",
-      "uwaga": "ścieżka i MTU ścieżki bez roota (tracepath -n host); skill ping"
-    },
-    "iptables": {
-      "alias_of": "nft",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/iptables",
-      "rodzaj": "polecenie-pakietu",
-      "pakiet": "iptables",
-      "uwaga": "reguły w składni iptables (backend nft); odczyt przez sudo: iptables -S, -L -n -v; skill nft"
     }
   }
 }

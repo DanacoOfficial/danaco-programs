@@ -80,42 +80,6 @@
       "opis_szczegolowy": "Do czego: Analiza nagrania silnikiem C++ ACE-Step 1.5 (CPU, bez sieci): z WAV/MP3 odtwarza opis stylu (po angielsku), tekst, BPM, tonację, metrum i kody audio w JSON w formacie żądania acestep-ace-synth; ok. 11 s na 10 s nagrania.\nKiedy używać: opis stylu, tempo BPM i tonacja istniejącego utworu; rozpoznaj gatunek i instrumenty nagrania muzycznego; żądanie JSON z kodami audio do ponownego renderu.\nKiedy nie używać: Samo tempo BPM lub momenty uderzeń bez modelu AI — aubio (ułamek sekundy); rozpoznanie tekstu śpiewanego lub mówionego — whisperx.\nWywołanie (przykład): acestep-ace-understand --models /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf --src-audio utwor.mp3 -o opis.json\nTest działania: `acestep-ace-understand --help 2>&1 | grep -q -- --src-audio` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `acestep-ace-understand --src-audio podklad00.mp3 -o opis.json` w 15 s zwrócił BPM 125, tonację B♭ major i opis stylu (nietrafny dla 7-sekundowego fragmentu).\nPułapki:\n- Opis stylu bywa chybiony na krótkich fragmentach (podkład fortepianowy 7 s opisał jako fanfarę dętą) — analizuj co najmniej 30 s utworu.\n- Opis (`caption`) jest zawsze po angielsku; przed użyciem w materiale po polsku przetłumacz go albo przepisz.\n- Wynik `-o opis.json` ma format żądania acestep-ace-synth — przed ponownym renderem ustaw w nim `use_cot_caption: false`.\nPowiązane programy: acestep-ace-synth, acestep-ace-lm, aubio, python-dzwiek.\nPełna instrukcja: skill „acestep-cpp” — /danaco-nexus/danaco-programs/katalog/skille/acestep-cpp/SKILL.md."
     },
     {
-      "polecenie": "acestep-mp3-codec",
-      "id": "danaco-id-0479",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/acestep-mp3-codec",
-      "dzial": "dzwiek",
-      "do_czego": "Koder i dekoder MP3 z zestawu ACE-Step C++: WAV → MP3 z przepływnością -b (domyślnie 128 kb/s) albo MP3 → WAV 16/24/32-bit (--format); tryb według rozszerzenia pliku wyjściowego, bez ffmpeg, w milisekundach.",
-      "kiedy_uzywac": [
-        "zamień WAV na MP3 bez ffmpeg",
-        "MP3 z ACE-Step na WAV 24-bit do miksu"
-      ],
-      "wywolanie": "acestep-mp3-codec -i piosenka.wav -o piosenka.mp3 -b 192",
-      "proba": "acestep-mp3-codec --help 2>&1 | grep -q Bitrate",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "acestep-cpp",
-      "krotki_opis": "Koduje WAV do MP3 z wybraną przepływnością i dekoduje MP3 do WAV 16, 24 lub 32-bit.",
-      "opis_szczegolowy": "Do czego: Koder i dekoder MP3 z zestawu ACE-Step C++: WAV → MP3 z przepływnością -b (domyślnie 128 kb/s) albo MP3 → WAV 16/24/32-bit (--format); tryb według rozszerzenia pliku wyjściowego, bez ffmpeg, w milisekundach.\nKiedy używać: zamień WAV na MP3 bez ffmpeg; MP3 z ACE-Step na WAV 24-bit do miksu.\nKiedy nie używać: MP3 ze znacznikami ID3 i trybem VBR — lame; konwersje wielu formatów naraz z filtrami — ffmpeg albo sox.\nWywołanie (przykład): acestep-mp3-codec -i piosenka.wav -o piosenka.mp3 -b 192\nTest działania: `acestep-mp3-codec --help 2>&1 | grep -q Bitrate` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `acestep-mp3-codec -i ton.wav -o ton-ace.mp3 -b 192` i z powrotem do WAV — oba kierunki w ułamku sekundy, WAV 44,1 kHz 16-bit.\nPułapki:\n- Kierunek wybiera po rozszerzeniu pliku `-o` (`.mp3` koduje, `.wav` dekoduje) — literówka w rozszerzeniu daje nie ten tryb.\n- Nie zapisuje znaczników ID3 (tytuł, wykonawca); MP3 z polskimi znacznikami rób przez `lame --id3v2-utf16`.\n- Dekodowanie zachowuje częstotliwość źródła (MP3 44,1 kHz → WAV 44,1 kHz); resampling do 48 kHz zrób osobno `sox`.\nPowiązane programy: lame, sox, ffmpeg, acestep-ace-synth.\nPełna instrukcja: skill „acestep-cpp” — /danaco-nexus/danaco-programs/katalog/skille/acestep-cpp/SKILL.md."
-    },
-    {
-      "polecenie": "acestep-neural-codec",
-      "id": "danaco-id-0480",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/acestep-neural-codec",
-      "dzial": "dzwiek",
-      "do_czego": "Neuronowy kodek audio ACE-Step (VAE GGUF, CPU): koduje WAV/MP3 do latentu .vae (ok. 51 kb/s), .nac8 (ok. 13 kb/s) lub .nac4 (ok. 6,8 kb/s) i dekoduje z powrotem do WAV 48 kHz; do eksperymentów z latentami i bardzo silnej kompresji muzyki.",
-      "kiedy_uzywac": [
-        "bardzo silna kompresja nagrania muzycznego (7–13 kb/s)",
-        "latent VAE utworu do eksperymentów z ACE-Step"
-      ],
-      "wywolanie": "acestep-neural-codec --vae /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/vae-BF16.gguf --encode -i utwor.wav --q8  # powrót: --decode -i utwor.nac8",
-      "proba": "acestep-neural-codec --help 2>&1 | grep -q -- --encode",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "acestep-cpp",
-      "krotki_opis": "Kompresuje muzykę neuronowym kodekiem VAE do 7–51 kb/s i dekoduje ją z powrotem do WAV 48 kHz.",
-      "opis_szczegolowy": "Do czego: Neuronowy kodek audio ACE-Step (VAE GGUF, CPU): koduje WAV/MP3 do latentu .vae (ok. 51 kb/s), .nac8 (ok. 13 kb/s) lub .nac4 (ok. 6,8 kb/s) i dekoduje z powrotem do WAV 48 kHz; do eksperymentów z latentami i bardzo silnej kompresji muzyki.\nKiedy używać: bardzo silna kompresja nagrania muzycznego (7–13 kb/s); latent VAE utworu do eksperymentów z ACE-Step.\nKiedy nie używać: Zwykła kompresja nagrań do sieci — opusenc albo oggenc; archiwum bez straty jakości — flac.\nWywołanie (przykład): acestep-neural-codec --vae /danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/vae-BF16.gguf --encode -i utwor.wav --q8  # powrót: --decode -i utwor.nac8\nTest działania: `acestep-neural-codec --help 2>&1 | grep -q -- --encode` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `--encode -i ton.wav --q8` dał ton.nac8 (4,9 kB z 3 s stereo), `--decode -i ton.nac8` w 3,9 s odtworzył WAV 48 kHz — nadpisując źródłowy ton.wav.\nPułapki:\n- Dekodowanie bez `-o` zapisuje `utwor.wav` obok `utwor.nac8` i nadpisuje oryginalny WAV o tej nazwie — zawsze podawaj `-o`.\n- Kodek stratny i neuronowy: dekodowany dźwięk różni się od źródła (zmienia barwę); nie używaj go do archiwum ani materiału klienta.\n- Wynik dekodowania ma zawsze 48 kHz niezależnie od źródła; do miksu z materiałem 44,1 kHz przesampluj przez `sox`.\nPowiązane programy: opusenc, flac, acestep-ace-synth, sox.\nPełna instrukcja: skill „acestep-cpp” — /danaco-nexus/danaco-programs/katalog/skille/acestep-cpp/SKILL.md."
-    },
-    {
       "polecenie": "airwindows",
       "id": "danaco-id-0481",
       "sciezka": "/danaco-nexus/danaco-programs/bin/airwindows",
@@ -358,25 +322,6 @@
       "opis_szczegolowy": "Do czego: Wyszukiwanie i pobieranie efektów dźwiękowych CC0 z Freesound z plikiem licencji i autora. Klucz API czyta sam z /etc/danaco/klucze/freesound (jest na serwerze) albo z FREESOUND_API_KEY.\nKiedy używać: whoosh, klik UI, ambient z licencja CC0; efekt, ktorego nie ma w zasobach lokalnych.\nKiedy nie używać: Efekt wygenerowany z opisu bez sieci — python-stable-audio (small-sfx); efekty i zdjęcia z banków stock — stock-szukaj.\nWywołanie (przykład): freesound szukaj whoosh -n 10 --max-s 3\nTest działania: `freesound --help >/dev/null` — wynik weryfikacji 2026-10-08: działa. Sprawdzone w praktyce: `freesound szukaj whoosh -n 1` zwrócił wynik z freesound.org jako admin i jako agent (klucz z /etc/danaco/klucze/freesound).\nPułapki:\n- Klucz jest w `/etc/danaco/klucze/freesound`; komunikat „Brak klucza API” (kod 1) oznacza uruchomienie poza danaco-nexus albo w środowisku bez tego pliku — wtedy `FREESOUND_API_KEY_FILE`. Wartości klucza nie wypisuj.\n- Domyślnie zwraca tylko CC0; inne licencje (CC-BY) wymagają podania autora w materiale — zachowaj dołączony plik licencji.\n- Wyniki pobieraj do katalogu projektu, nie do `~` (katalog domowy zamknięty do zapisu).\nPowiązane programy: python-stable-audio, stock-szukaj, sox, ffmpeg-normalize.\nWersja: klient API.\nPełna instrukcja: skill „freesound” — /danaco-nexus/danaco-programs/katalog/skille/freesound/SKILL.md (przegląd źródeł: skill „wyszukiwanie-zasobow-cc0-i-stock”)."
     },
     {
-      "polecenie": "kokoro",
-      "id": "danaco-id-0502",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/kokoro",
-      "dzial": "dzwiek",
-      "do_czego": "Kokoro 0.9.4 (model 82M, środowisko dzwiek/glos): synteza mowy po angielsku i w kilku innych językach (es, fr, it, pt, hi, ja, zh) – bez polskiego. Wagi i głosy z modele/lektor/kokoro-82m są podpięte w pamięci HF (hexgrad/Kokoro-82M), więc działa offline.",
-      "kiedy_uzywac": [
-        "lektor po angielsku z gotowych głosów Kokoro (po pobraniu modelu)",
-        "lekka synteza mowy angielskiej na CPU"
-      ],
-      "wywolanie": "kokoro -m af_heart -t 'Welcome to our studio.' -o lektor-en.wav",
-      "proba": "/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python -c \"import importlib.util as u; from huggingface_hub import hf_hub_download as d; assert u.find_spec('kokoro'); [d('hexgrad/Kokoro-82M', f, local_files_only=True) for f in ('config.json', 'kokoro-v1_0.pth', 'voices/af_heart.pt')]\" >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Tekst po polsku – Kokoro nie ma polskiego; użyj piper (najszybszy), python-lektor-lekkie (Supertonic 3), python-lektor-voxcpm (głos z opisu) albo python-lektor-chatterbox (klon głosu).",
-      "skill": "kokoro",
-      "krotki_opis": "Syntetyzuje mowę po angielsku i w kilku innych językach gotowymi głosami Kokoro, bez polskiego.",
-      "opis_szczegolowy": "Do czego: Kokoro 0.9.4 (model 82M, środowisko dzwiek/glos): synteza mowy po angielsku i w kilku innych językach (es, fr, it, pt, hi, ja, zh) – bez polskiego. Wagi i głosy z modele/lektor/kokoro-82m są podpięte w pamięci HF (hexgrad/Kokoro-82M), więc działa offline.\nKiedy używać: lektor po angielsku z gotowych głosów Kokoro (po pobraniu modelu); lekka synteza mowy angielskiej na CPU.\nKiedy nie używać: Tekst po polsku – Kokoro nie ma polskiego; użyj piper (najszybszy), python-lektor-lekkie (Supertonic 3), python-lektor-voxcpm (głos z opisu) albo python-lektor-chatterbox (klon głosu).\nWywołanie (przykład): kokoro -m af_heart -t 'Welcome to our studio.' -o lektor-en.wav\nTest działania: `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python -c \"import importlib.util as u; from huggingface_hub import hf_hub_download as d; assert u.find_spec('kokoro'); [d('hexgrad/Kokoro-82M', f, local_files_only=True) for f in ('config.json', 'kokoro-v1_0.pth', 'voices/af_heart.pt')]\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `kokoro -m af_heart -t 'Welcome to our studio.' -o kok.wav` w 5 s dał WAV 24 kHz mono 2,02 s.\nPułapki:\n- Nie ma polskiego — tekst po polsku przeczyta angielską wymową; język wybiera `-l` (a, b, e, f, h, i, j, p, z).\n- Wynik to zawsze WAV 24 kHz mono; do MP3 lub Opus przekoduj (`lame`, `opusenc`).\n- Start z importem torch trwa kilka sekund — wiele zdań podawaj w jednym pliku `-i`, nie osobnymi wywołaniami.\nPowiązane programy: piper, python-lektor-lekkie, python-lektor-voxcpm, phonemize.\nPełna instrukcja: skill „kokoro” — /danaco-nexus/danaco-programs/katalog/skille/kokoro/SKILL.md."
-    },
-    {
       "polecenie": "lektor-audio8",
       "id": "danaco-id-0504",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lektor-audio8",
@@ -616,25 +561,6 @@
       "opis_szczegolowy": "Do czego: Chatterbox Multilingual (chatterbox-tts 0.1.7, 23 języki z polskim): lektor z klonem głosu z próbki i sterowaniem ekspresją (exaggeration), RTF ok. 3 na CPU. Nakładka ustawia PKUSEG_HOME=/danaco-nexus/danaco-cache/pkuseg (dane spacy_pkuseg poza zamkniętym katalogiem domowym).\nKiedy używać: lektor po polsku z ekspresją i emocją; klon głosu z próbki do finalnego nagrania.\nKiedy nie używać: Klon głosu do szybkiego szkicu: python-lektor-f5; głos z opisu: python-lektor-voxcpm.\nWywołanie (przykład): python-lektor-chatterbox -c \"from chatterbox import ChatterboxMultilingualTTS as C;import torchaudio as ta;m=C.from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox','cpu');ta.save('lektor.wav',m.generate('Dzień dobry.',language_id='pl',audio_prompt_path='probka.wav',exaggeration=0.6),m.sr)\"\nTest działania: `python-lektor-chatterbox -c \"import importlib.util as u, os; assert u.find_spec('chatterbox'); assert os.path.isfile(os.path.expanduser(os.getenv('PKUSEG_HOME', '~/.pkuseg')) + '/spacy_ontonotes.zip')\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `m.generate('Dzień dobry.', language_id='pl', audio_prompt_path='mowa.wav', exaggeration=0.6)` w 16 s (z ładowaniem) dał 1,28 s mowy klonem głosu z próbki.\nPułapki:\n- Ładuj model przez `from_local('/danaco-nexus/danaco-programs/modele/lektor/chatterbox', 'cpu')` — `from_pretrained` sięga do Hub.\n- Bez `PKUSEG_HOME` (ustawia je nakładka) `spacy_pkuseg` próbuje pisać do zamkniętego `~/.pkuseg` i kończy się PermissionError.\n- Zapisany WAV nie ma rozszerzonego nagłówka fmt (`soxi` ostrzega) — przy problemach w innych narzędziach przekoduj na `pcm_s16le`.\n- Liczby i skróty zapisuj słownie; bardzo krótkie zdania na obciążonym serwerze potrafią „stać” — łącz je i dawaj `timeout`.\nPowiązane programy: python-lektor-voxcpm, python-lektor-f5, deep-filter, ffmpeg-normalize.\nPełna instrukcja: skill „chatterbox” — /danaco-nexus/danaco-programs/katalog/skille/chatterbox/SKILL.md."
     },
     {
-      "polecenie": "python-lektor-f5",
-      "id": "danaco-id-0523",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/python-lektor-f5",
-      "dzial": "dzwiek",
-      "do_czego": "F5-TTS (F5TTS_v1_Base) dostrojony na polskim: męski głos „Marek” i klon barwy z próbki z transkrypcją; wolny (RTF 5–6 na CPU przy nfe_step=16). Wokoder charactr/vocos-mel-24khz jest w pamięci HF (offline); torchaudio.load wymaga obejścia torchcodec (soundfile).",
-      "kiedy_uzywac": [
-        "lektor po polsku męskim głosem Marek",
-        "klon głosu z próbki z transkrypcją (F5-TTS)",
-        "trzeci silnik lektora po polsku do porównania"
-      ],
-      "wywolanie": "python-lektor-f5 lektor_f5.py  # torchaudio.load=soundfile; F5TTS(model='F5TTS_v1_Base', ckpt_file='/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/model_205500.pt', vocab_file=…/vocab.txt).infer(ref_file=, ref_text=, gen_text=, file_wave=)",
-      "proba": "python-lektor-f5 -c \"import f5_tts; from huggingface_hub import hf_hub_download as d; d('charactr/vocos-mel-24khz', 'config.yaml', local_files_only=True)\" >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-lektor-f5",
-      "krotki_opis": "Czyta tekst po polsku modelem F5-TTS męskim głosem „Marek” albo klonem barwy z próbki.",
-      "opis_szczegolowy": "Do czego: F5-TTS (F5TTS_v1_Base) dostrojony na polskim: męski głos „Marek” i klon barwy z próbki z transkrypcją; wolny (RTF 5–6 na CPU przy nfe_step=16). Wokoder charactr/vocos-mel-24khz jest w pamięci HF (offline); torchaudio.load wymaga obejścia torchcodec (soundfile).\nKiedy używać: lektor po polsku męskim głosem Marek; klon głosu z próbki z transkrypcją (F5-TTS); trzeci silnik lektora po polsku do porównania.\nKiedy nie używać: Szybki szkic lektora — piper albo python-lektor-lekkie; klon z próbki bez transkrypcji — python-lektor-chatterbox; głos z opisu — python-lektor-voxcpm.\nWywołanie (przykład): python-lektor-f5 lektor_f5.py  # torchaudio.load=soundfile; F5TTS(model='F5TTS_v1_Base', ckpt_file='/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/model_205500.pt', vocab_file=…/vocab.txt).infer(ref_file=, ref_text=, gen_text=, file_wave=)\nTest działania: `python-lektor-f5 -c \"import f5_tts; from huggingface_hub import hf_hub_download as d; d('charactr/vocos-mel-24khz', 'config.yaml', local_files_only=True)\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: F5TTS(model='F5TTS_v1_Base', ckpt Marek) z próbką mowa.wav i jej transkrypcją dał „Zapraszamy na prezentację.” (1,55 s) w 58 s.\nPułapki:\n- `torchaudio.load` szuka CUDA przez torchcodec i pada — przed `infer()` podmień go na wczytywanie przez `soundfile` (przepis w skillu).\n- Parametr nazywa się `model='F5TTS_v1_Base'`, nie `model_type`; `ref_text` musi dokładnie odpowiadać próbce `ref_file`.\n- Bardzo wolny na CPU (58 s na 1,5 s mowy z ładowaniem) — dziel tekst na krótkie zdania i dawaj hojny `timeout`.\n- Wołaj nakładkę `python-lektor-f5`, nie dowiązanie do interpretera — dowiązanie gubi pakiety środowiska.\n- Model wielojęzyczny bazowy F5TTS_v1_Base jest na dysku w /danaco-nexus/danaco-programs/modele/lektor/f5-tts/F5TTS_v1_Base (model_1250000.safetensors + vocab.txt) — wczytaj go przez F5TTS(model=\"F5TTS_v1_Base\", ckpt_file=…, vocab_file=…) zamiast wag „Marek”, gdy potrzebny klon głosu w innym języku (sprawdzone 02.10.2026, RTF ok. 2,6 na CPU).\nPowiązane programy: python-lektor-voxcpm, python-lektor-chatterbox, piper.\nPełna instrukcja: skill „python-lektor-f5” — /danaco-nexus/danaco-programs/katalog/skille/python-lektor-f5/SKILL.md."
-    },
-    {
       "polecenie": "python-lektor-lekkie",
       "id": "danaco-id-0524",
       "sciezka": "/danaco-nexus/danaco-programs/bin/python-lektor-lekkie",
@@ -728,25 +654,6 @@
       "opis_szczegolowy": "Do czego: Stable Audio 3 small (small-music, small-sfx) na CPU: instrumentalna muzyka i efekty dźwiękowe z opisu do 120 s, przeróbka nagrania (--init-audio), wypełnienie i przedłużenie fragmentu; 4 s stereo 44,1 kHz w ok. 12 s. Bez wokalu.\nKiedy używać: muzyka z opisu: podkład, pętla albo dżingiel; efekt dźwiękowy z opisu (small-sfx); przedłuż albo popraw fragment nagrania muzycznego.\nKiedy nie używać: Piosenka z wokalem i tekstem: acestep-ace-lm i acestep-ace-synth.\nWywołanie (przykład): python-stable-audio -m stable_audio_3.cli --model small-music --device cpu -p 'calm piano and strings, 90 BPM' --duration 20 --steps 8 -o podklad.wav\nTest działania: `python-stable-audio -c 'import stable_audio_3' >/dev/null 2>&1 && test -d /danaco-nexus/danaco-programs/modele/muzyka/hf/hub/models--stabilityai--stable-audio-3-small-music` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `-m stable_audio_3.cli --model small-sfx -p 'short whoosh' --duration 3 --steps 8` dał 3 s WAV 44,1 kHz w 11 s — po naprawie bez ustawiania HF_HOME (admin i agent).\nPułapki:\n- Wynik to WAV 32-bit float bez rozszerzonego nagłówka (`soxi` ostrzega) — dla innych narzędzi przekoduj na `pcm_s16le`.\n- Do efektów (whoosh, kroki) wybieraj `--model small-sfx`, do podkładów `small-music`; żaden nie śpiewa.\n- Opis podawaj po angielsku i konkretnie (instrumenty, tempo, nastrój); generuj 2–3 warianty z różnym `--seed`.\n- Powyżej 120 s generuj segmentami i łącz z przenikaniem (`sox`, `ffmpeg`).\nPowiązane programy: acestep-ace-synth, freesound, ffmpeg-normalize, sox.\nAliasy i polecenia pakietu (katalog/aliasy.json): stable-audio.\nPełna instrukcja: skill „stable-audio” — /danaco-nexus/danaco-programs/katalog/skille/stable-audio/SKILL.md."
     },
     {
-      "polecenie": "rubberband",
-      "id": "danaco-id-0529",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/rubberband",
-      "dzial": "dzwiek",
-      "do_czego": "Rubber Band 4.0: zmienia tempo (długość) i wysokość nagrania niezależnie od siebie; -D ustawia dokładną długość w sekundach, -p przesuwa o półtony, -F zachowuje formanty głosu, -3 (albo rubberband-r3) daje silnik R3 wyższej jakości.",
-      "kiedy_uzywac": [
-        "dopasuj długość lektora do długości wideo",
-        "zmień tonację utworu bez zmiany tempa",
-        "przyspiesz nagranie bez efektu wiewiórki"
-      ],
-      "wywolanie": "rubberband -3 -D 30 lektor.wav lektor-30s.wav  # tonacja: rubberband -3 -p 2 -F wokal.wav wokal-plus2.wav",
-      "proba": "rubberband --version >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "rubberband",
-      "krotki_opis": "Zmienia tempo i wysokość nagrania niezależnie od siebie, np. dopasowuje lektora do długości wideo.",
-      "opis_szczegolowy": "Do czego: Rubber Band 4.0: zmienia tempo (długość) i wysokość nagrania niezależnie od siebie; -D ustawia dokładną długość w sekundach, -p przesuwa o półtony, -F zachowuje formanty głosu, -3 (albo rubberband-r3) daje silnik R3 wyższej jakości.\nKiedy używać: dopasuj długość lektora do długości wideo; zmień tonację utworu bez zmiany tempa; przyspiesz nagranie bez efektu wiewiórki.\nKiedy nie używać: Zmiana wysokości jako efekt w łańcuchu LV2 — lv2apply z rubberband.lv2; proste przyspieszenie mowy bez dużej jakości — sox `tempo`.\nWywołanie (przykład): rubberband -3 -D 30 lektor.wav lektor-30s.wav  # tonacja: rubberband -3 -p 2 -F wokal.wav wokal-plus2.wav\nTest działania: `rubberband --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rubberband -3 -D 6 mowa.wav rb.wav` wydłużył 4,46 s do dokładnie 6,00 s; `-p 2 -F` zachował długość 4,46 s.\nPułapki:\n- Przy głosie ludzkim zawsze `-F` (zachowanie formantów) — bez niego przesunięty głos brzmi jak inna osoba.\n- Bez `-3` używa silnika R2 (podgląd); do finalnego renderu `-3` albo `rubberband-r3`.\n- Postęp procentowy zalewa stderr — w skryptach `-q` albo `2>/dev/null`.\n- Wynik ma format wejścia (WAV); powyżej ±30–40% tempa i ±5–6 półtonów słychać artefakty.\nPowiązane programy: rubberband-r3, sox, lv2apply, ffmpeg.\nPełna instrukcja: skill „rubberband” — /danaco-nexus/danaco-programs/katalog/skille/rubberband/SKILL.md."
-    },
-    {
       "polecenie": "sfizz_render",
       "id": "danaco-id-0532",
       "sciezka": "/danaco-nexus/danaco-programs/bin/sfizz_render",
@@ -831,45 +738,6 @@
       }
     },
     {
-      "polecenie": "audacity",
-      "id": "danaco-id-0483",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/audacity",
-      "dzial": "dzwiek",
-      "do_czego": "Audacity 4.0 (AppImage): okienkowy edytor dźwięku dla człowieka — cięcie, efekty, odszumianie, eksport WAV/MP3/FLAC. Bez trybu wsadowego i bez mod-script-pipe; na serwerze tylko na własnym Xvfb, a operacje wsadowe robi się sox/ffmpeg (skill audacity).",
-      "kiedy_uzywac": [
-        "użytkownik chce sam poprawić nagranie w oknie (zdalny pulpit)",
-        "zrzut okna edytora z przebiegiem nagrania",
-        "zrób to jak w Audacity — przepisy wsadowe sox/ffmpeg w skillu"
-      ],
-      "wywolanie": "xvfb-run -a -s \"-screen 0 1600x1000x24\" audacity nagranie.wav   # tylko do pracy człowieka/zrzutu; wsadowo: sox, ffmpeg",
-      "proba": "QT_QPA_PLATFORM=offscreen timeout 10 audacity --version 2>&1 | grep -q Audacity",
-      "kiedy_NIE_uzywac": "Obróbka wsadowa bez okna (normalizacja, konwersja, przycinanie): sox albo ffmpeg9.",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "audacity",
-      "krotki_opis": "Edytuje nagrania w oknie: cięcie, efekty, odszumianie i eksport do WAV, MP3 lub FLAC.",
-      "opis_szczegolowy": "Do czego: Audacity 4.0 (AppImage): okienkowy edytor dźwięku dla człowieka — cięcie, efekty, odszumianie, eksport WAV/MP3/FLAC. Bez trybu wsadowego i bez mod-script-pipe; na serwerze tylko na własnym Xvfb, a operacje wsadowe robi się sox/ffmpeg (skill audacity).\nKiedy używać: użytkownik chce sam poprawić nagranie w oknie (zdalny pulpit); zrzut okna edytora z przebiegiem nagrania; zrób to jak w Audacity — przepisy wsadowe sox/ffmpeg w skillu.\nKiedy nie używać: Obróbka wsadowa bez okna (normalizacja, konwersja, przycinanie): sox albo ffmpeg9.\nWywołanie (przykład): xvfb-run -a -s \"-screen 0 1600x1000x24\" audacity nagranie.wav   # tylko do pracy człowieka/zrzutu; wsadowo: sox, ffmpeg\nTest działania: `QT_QPA_PLATFORM=offscreen timeout 10 audacity --version 2>&1 | grep -q Audacity` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `audacity mowa.wav` na :99 działał 20 s bez awarii; log zgłosił brak libavformat.so.63 i domyślne błędy pierwszego startu.\nPułapki:\n- Bez ekranu działa tylko na `DISPLAY=:99` (Xvfb); do sprawdzenia wersji wystarczy `QT_QPA_PLATFORM=offscreen`.\n- Brak bibliotek FFmpeg (`libavformat.so.63`) — import i eksport M4A, AAC i Opus przez FFmpeg nie działa; konwertuj wcześniej `ffmpeg`.\n- Pierwsze uruchomienie sypie błędami o brakujących `pluginsettings.cfg`, `plugins.json` i `~/Documents` — są nieszkodliwe.\nPowiązane programy: sox, ffmpeg, deep-filter, ffmpeg-normalize, carla.\nPełna instrukcja: skill „audacity” — /danaco-nexus/danaco-programs/katalog/skille/audacity/SKILL.md."
-    },
-    {
-      "polecenie": "lmms",
-      "id": "danaco-id-0508",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/lmms",
-      "dzial": "dzwiek",
-      "do_czego": "LMMS 1.2.2 (AppImage): sekwencer muzyczny (DAW) z syntezatorami, samplami i wtyczkami; projekt .mmp/.mmpz renderuje bez okna do WAV/OGG/MP3 poleceniem render.",
-      "kiedy_uzywac": [
-        "render projektu LMMS do pliku audio",
-        "podkład muzyczny z gotowego projektu .mmp",
-        "osobne ścieżki projektu (rendertracks)"
-      ],
-      "wywolanie": "lmms render projekt.mmpz -f wav -o podklad.wav",
-      "proba": "timeout 10 lmms --version 2>&1 | grep -q 'LMMS 1'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "lmms",
-      "krotki_opis": "Renderuje projekty sekwencera LMMS (.mmp, .mmpz) do WAV, OGG lub MP3 bez okna.",
-      "opis_szczegolowy": "Do czego: LMMS 1.2.2 (AppImage): sekwencer muzyczny (DAW) z syntezatorami, samplami i wtyczkami; projekt .mmp/.mmpz renderuje bez okna do WAV/OGG/MP3 poleceniem render.\nKiedy używać: render projektu LMMS do pliku audio; podkład muzyczny z gotowego projektu .mmp; osobne ścieżki projektu (rendertracks).\nKiedy nie używać: Podkład z samego pliku MIDI — fluidsynth albo sfizz_render; muzyka z opisu bez projektu — acestep-ace-synth lub python-stable-audio.\nWywołanie (przykład): lmms render projekt.mmpz -f wav -o podklad.wav\nTest działania: `timeout 10 lmms --version 2>&1 | grep -q 'LMMS 1'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `lmms render …/shorties/Skiessi-222.mmpz -f wav -o lmms.wav` dał 31,2 s audio — jako admin i jako agent, bez pliku ~/.lmmsrc.xml.\nPułapki:\n- Bez `-o` polecenie `render` nadpisuje plik projektu — zawsze podawaj `-o wynik.wav`.\n- `rendertracks -o katalog` wymaga istniejącego katalogu (inaczej „Could not open file … for writing”).\n- Pasek postępu idzie na stderr setkami linii — przekierowuj `2>/dev/null` lub do pliku.\n- Kod 0 nie dowodzi dźwięku ani braku przesteru — sprawdź `soxi -D` i `sox wynik.wav -n stats`; suma nie ma limitera.\n- `-f flac` mimo pomocy zwraca „Invalid output format flac.” — FLAC przez ffmpeg.\n- Import MIDI (`--import plik.mid -e`) bez okna zawiesza się — plik .mid renderuj fluidsynth; XML projektu bez ekranu daje `lmms upgrade p.mmpz p.mmp`.\n- Komunikaty o bibliotece Carla i priorytecie czasu rzeczywistego są nieszkodliwe; zawsze `-c ./lmmsrc`.\nPowiązane programy: fluidsynth, sfizz_render, sox, ffmpeg-normalize.\nPełna instrukcja: skill „lmms” — /danaco-nexus/danaco-programs/katalog/skille/lmms/SKILL.md."
-    },
-    {
       "polecenie": "audiocpp-audiocpp_cli",
       "id": "danaco-id-0484",
       "sciezka": "/danaco-nexus/danaco-programs/bin/audiocpp-audiocpp_cli",
@@ -912,63 +780,6 @@
       "opis_szczegolowy": "Do czego: Serwer HTTP audio.cpp (opcjonalnie z interfejsem --ui): trzyma modele GGUF w pamięci i obsługuje te same zadania co audiocpp-audiocpp_cli; limity pamięci i wyładowanie bezczynnych modeli.\nKiedy używać: usługa dźwiękowa AI dla aplikacji; wiele zadań pod rząd bez ponownego ładowania modelu; podgląd modeli audio.cpp w przeglądarce.\nKiedy nie używać: Jednorazowe zadanie — audiocpp-audiocpp_cli; usługa generowania muzyki z opisu w rozsądnym czasie — acestep-ace-server.\nWywołanie (przykład): audiocpp-audiocpp_server --host 127.0.0.1 --port 8090 --backend cpu --ui\nTest działania: `audiocpp-audiocpp_server --help 2>&1 | grep -q -- '--port'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Start `--port 20852 --backend cpu --ui`: `/` zwrócił 200, `/health` `{\"status\":\"ok\",\"backend\":\"cpu\",\"models\":0}`; bez `--ui` kończy się błędem.\nPułapki:\n- Bez `--config <server.json>` ani `--ui` kończy się od razu błędem „missing required --config argument”.\n- Domyślnie zakłada GPU — zawsze `--backend cpu`; port wybieraj wolny (>20000 na próby) i zatrzymuj serwer po pracy.\n- Zarządzanie modelami z interfejsu (`--ui-management`) nie jest wkompilowane — modele wskazuje plik konfiguracji.\nPowiązane programy: audiocpp-audiocpp_cli, acestep-ace-server, audiocpp-audiocpp_gguf.\nPełna instrukcja: skill „audiocpp” — /danaco-nexus/danaco-programs/katalog/skille/audiocpp/SKILL.md."
     },
     {
-      "polecenie": "audiocpp-audiocpp_gguf",
-      "id": "danaco-id-0485",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/audiocpp-audiocpp_gguf",
-      "dzial": "dzwiek",
-      "do_czego": "Konwerter i inspektor wag audio.cpp: zamienia wagi modeli dźwięku na GGUF z kwantyzacją (f16, bf16, q8_0, q4_k i inne) albo pokazuje zawartość pliku GGUF (--inspect).",
-      "kiedy_uzywac": [
-        "przygotowanie modelu dźwięku do audio.cpp",
-        "zmniejszenie modelu kwantyzacją",
-        "sprawdzenie zawartości pliku GGUF"
-      ],
-      "wywolanie": "audiocpp-audiocpp_gguf --inspect model.gguf",
-      "proba": "audiocpp-audiocpp_gguf --help 2>&1 | grep -q -- '--inspect'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "audiocpp-audiocpp-gguf",
-      "krotki_opis": "Zamienia wagi modeli dźwięku na GGUF z kwantyzacją albo wypisuje zawartość pliku GGUF.",
-      "opis_szczegolowy": "Do czego: Konwerter i inspektor wag audio.cpp: zamienia wagi modeli dźwięku na GGUF z kwantyzacją (f16, bf16, q8_0, q4_k i inne) albo pokazuje zawartość pliku GGUF (--inspect).\nKiedy używać: przygotowanie modelu dźwięku do audio.cpp; zmniejszenie modelu kwantyzacją; sprawdzenie zawartości pliku GGUF.\nKiedy nie używać: Podgląd lub kwantyzacja modeli językowych GGUF (llama.cpp) — narzędzia llama.cpp; model dźwięku w innym formacie niż audio.cpp — nie dotyczy.\nWywołanie (przykład): audiocpp-audiocpp_gguf --inspect model.gguf\nTest działania: `audiocpp-audiocpp_gguf --help 2>&1 | grep -q -- '--inspect'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `audiocpp-audiocpp_gguf --inspect …/minimax-music3-gguf/vocoder.gguf` wypisał tensors=121, bez osadzonych plików pomocniczych.\nPułapki:\n- Konwersja wymaga oryginalnych wag i specyfikacji rodziny modelu (`src/model_specs`); na serwerze nie ma innych wag niż MiniMax-Music3.\n- Wynik konwersji zapisuj w katalogu projektu albo `$TMPDIR` — `/danaco-nexus/danaco-programs/modele` wymaga uprawnień grupy programy-zapis.\n- Duże modele przy konwersji zajmują tyle RAM co pełne wagi — sprawdź `free -g` przed uruchomieniem.\nPowiązane programy: audiocpp-audiocpp_cli, audiocpp-audiocpp_server.\nPełna instrukcja: skill „audiocpp” — /danaco-nexus/danaco-programs/katalog/skille/audiocpp/SKILL.md."
-    },
-    {
-      "polecenie": "carla",
-      "id": "danaco-id-0489",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/carla",
-      "dzial": "dzwiek",
-      "do_czego": "Carla 2.5.10: host wtyczek audio (LV2, LADSPA, DSSI, VST2/VST3, SF2/SFZ) z oknem do budowy łańcucha efektów i instrumentów; bez okna: carla --no-gui projekt.carxp (potrzebny serwer JACK).",
-      "kiedy_uzywac": [
-        "ręczne ustawienie łańcucha wtyczek audio",
-        "podgląd wtyczki LV2 lub VST z oknem",
-        "złożona wtyczka, na której lv2apply się wywraca"
-      ],
-      "wywolanie": "DISPLAY=:99 carla projekt.carxp",
-      "proba": "QT_QPA_PLATFORM=offscreen timeout 10 carla --version 2>&1 | grep -q 'Carla version'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "carla",
-      "krotki_opis": "Hostuje wtyczki LV2, LADSPA, VST i SF2 w oknie, budując łańcuch efektów i instrumentów.",
-      "opis_szczegolowy": "Do czego: Carla 2.5.10: host wtyczek audio (LV2, LADSPA, DSSI, VST2/VST3, SF2/SFZ) z oknem do budowy łańcucha efektów i instrumentów; bez okna: carla --no-gui projekt.carxp (potrzebny serwer JACK).\nKiedy używać: ręczne ustawienie łańcucha wtyczek audio; podgląd wtyczki LV2 lub VST z oknem; złożona wtyczka, na której lv2apply się wywraca.\nKiedy nie używać: Efekt na pliku WAV bez JACK i bez okna — lv2apply; łańcuch VST3 w skrypcie — python-dawdreamer albo python-dzwiek (pedalboard).\nWywołanie (przykład): DISPLAY=:99 carla projekt.carxp\nTest działania: `QT_QPA_PLATFORM=offscreen timeout 10 carla --version 2>&1 | grep -q 'Carla version'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `carla` na :99 działał 10 s bez awarii; `carla --no-gui x.carxp` bez serwera JACK zakończył się błędem silnika (kod 1).\nPułapki:\n- Tryb `--no-gui` i każdy silnik audio wymagają działającego serwera JACK (`jackd -d dummy` w tle) — bez niego „Failed to create new JACK client”.\n- Okno otwiera się tylko na `DISPLAY=:99`; do prób bez ekranu używaj `QT_QPA_PLATFORM=offscreen`.\n- Wtyczki VST2/VST3 dla Windows nie działają; szukaj wersji LV2 (`lv2ls`).\nPowiązane programy: carla-single, lv2apply, lv2ls, jalv, python-dawdreamer.\nPełna instrukcja: skill „carla” — /danaco-nexus/danaco-programs/katalog/skille/carla/SKILL.md."
-    },
-    {
-      "polecenie": "carla-single",
-      "id": "danaco-id-0490",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/carla-single",
-      "dzial": "dzwiek",
-      "do_czego": "carla-single (Carla 2.5.10): uruchamia jedną wtyczkę (LV2, VST2/VST3, LADSPA, DSSI, SF2) jako osobny klient JACK; bez działającego serwera JACK (jackd) kończy się błędem.",
-      "kiedy_uzywac": [
-        "jedna wtyczka jako osobny program JACK",
-        "szybki test wtyczki VST lub LV2"
-      ],
-      "wywolanie": "LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb",
-      "proba": "timeout 10 carla-single 2>&1 | grep -q 'Possible archs'",
-      "kiedy_NIE_uzywac": "Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "carla-single",
-      "krotki_opis": "Uruchamia jedną wtyczkę LV2, VST, LADSPA lub SF2 jako osobnego klienta JACK.",
-      "opis_szczegolowy": "Do czego: carla-single (Carla 2.5.10): uruchamia jedną wtyczkę (LV2, VST2/VST3, LADSPA, DSSI, SF2) jako osobny klient JACK; bez działającego serwera JACK (jackd) kończy się błędem.\nKiedy używać: jedna wtyczka jako osobny program JACK; szybki test wtyczki VST lub LV2.\nKiedy nie używać: Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.\nWywołanie (przykład): LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb\nTest działania: `timeout 10 carla-single 2>&1 | grep -q 'Possible archs'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Z serwerem `jackd -d dummy` `carla-single lv2 …calf…/Reverb` działał do `timeout 8`; bez JACK kończy się kodem 1.\nPułapki:\n- Bez działającego serwera JACK kończy się „Failed to init temporary jack client”; na próby uruchom `jackd -n <nazwa> -d dummy` i `JACK_DEFAULT_SERVER=<nazwa>`.\n- Do wtyczek LV2 z systemu ustaw `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2`.\n- Działa do przerwania (klient na żywo) — w skryptach zawsze `timeout`, a po pracy zatrzymaj też `jackd`.\nPowiązane programy: carla, jalv, lv2apply, lv2ls.\nPełna instrukcja: skill „lv2apply” — /danaco-nexus/danaco-programs/katalog/skille/lv2apply/SKILL.md."
-    },
-    {
       "polecenie": "faust",
       "id": "danaco-id-0495",
       "sciezka": "/danaco-nexus/danaco-programs/bin/faust",
@@ -986,25 +797,6 @@
       "skill": "faust",
       "krotki_opis": "Kompiluje efekty i syntezatory z języka Faust (.dsp) do C++, C, Rusta lub WebAssembly.",
       "opis_szczegolowy": "Do czego: FAUST 2.81 — kompilator języka DSP Faust: efekt albo syntezator opisany w kodzie .dsp zamienia na C++, C, Rust, WebAssembly i inne; skrypty faust2* budują z niego wtyczki (LV2, VST) i programy.\nKiedy używać: własny efekt albo syntezator dźwięku z kodu; wtyczka LV2 lub VST z pliku .dsp; algorytm DSP do aplikacji w C++ lub WebAssembly.\nKiedy nie używać: Odsłuch efektu Faust bez kompilacji C++ — python-dawdreamer (make_faust_processor); synteza w skrypcie partytury — csound.\nWywołanie (przykład): faust -lang cpp efekt.dsp -o efekt.cpp\nTest działania: `faust --version 2>&1 | grep -q 'FAUST Version'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `faust -a sndfile.cpp filtr.dsp -o filtr.cpp && g++ -O2 -DFILE_MODE=INPUT_OUTPUT_FILE filtr.cpp -lsndfile -o filtr && ./filtr -czestotliwosc 300 we.wav wy.wav` przetworzył WAV stereo (RMS -31,2 → -41,2 dB); `faust -lang wasm` + Node: sinus 5 kHz stłumiony o 49 dB.\nPułapki:\n- faust2sndfile, faust2lv2, faust2ladspa i faust2wasm nie działają — program na plikach: `faust -a sndfile.cpp` + `g++ -DFILE_MODE=INPUT_OUTPUT_FILE … -lsndfile`; WASM: `faust -lang wasm`.\n- Opcje programów z hslider mają jeden myślnik (`-czestotliwosc 300`); długość generatora `-s próbki`.\n- Wyjście ma długość wejścia — przed pogłosem dopisz ciszę (`sox we.wav p.wav pad 0 3`); plik stereo do programu mono daje mono bez błędu.\n- Funkcje bibliotek w przestrzeniach nazw (`fi.`, `os.`, `re.`, `co.`) po `import(\"stdfaust.lib\");`; nieużywane definicje nie są sprawdzane.\n- faust2plot działa tylko dla programów bez wejść.\nPowiązane programy: python-dawdreamer, csound, lv2apply, lv2ls.\nPełna instrukcja: skill „faust” — /danaco-nexus/danaco-programs/katalog/skille/faust/SKILL.md."
-    },
-    {
-      "polecenie": "jalv",
-      "id": "danaco-id-0501",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/jalv",
-      "dzial": "dzwiek",
-      "do_czego": "jalv 1.8 — minimalny host LV2: uruchamia jedną wtyczkę LV2 (URI albo preset) jako aplikację JACK, z oknem albo w konsoli (-i); wymaga serwera JACK. Listę wtyczek daje lv2ls.",
-      "kiedy_uzywac": [
-        "uruchomienie jednej wtyczki LV2 na żywo",
-        "sterowanie wtyczką LV2 z konsoli"
-      ],
-      "wywolanie": "jalv -i http://calf.sourceforge.net/plugins/Compressor",
-      "proba": "jalv --version 2>&1 | grep -q 'jalv 1'",
-      "skill": "jalv",
-      "kiedy_NIE_uzywac": "Nałożenie efektu LV2 na plik WAV bez JACK: lv2apply.",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "krotki_opis": "Uruchamia jedną wtyczkę LV2 jako aplikację JACK, z oknem albo sterowaną z konsoli.",
-      "opis_szczegolowy": "Do czego: jalv 1.8 — minimalny host LV2: uruchamia jedną wtyczkę LV2 (URI albo preset) jako aplikację JACK, z oknem albo w konsoli (-i); wymaga serwera JACK. Listę wtyczek daje lv2ls.\nKiedy używać: uruchomienie jednej wtyczki LV2 na żywo; sterowanie wtyczką LV2 z konsoli.\nKiedy nie używać: Nałożenie efektu LV2 na plik WAV bez JACK: lv2apply.\nWywołanie (przykład): jalv -i http://calf.sourceforge.net/plugins/Compressor\nTest działania: `jalv --version 2>&1 | grep -q 'jalv 1'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: Z `jackd -d dummy` `jalv -i …calf…/Compressor` działał do `timeout 8`; bez JACK kończy się kodem 1.\nPułapki:\n- Bez serwera JACK kończy się „Failed to connect to audio system”; na próby `jackd -n <nazwa> -d dummy` i `JACK_DEFAULT_SERVER=<nazwa>`.\n- Tryb `-i` czeka na polecenia ze standardowego wejścia — w skryptach `timeout` i `</dev/null` albo przygotowany plik poleceń.\n- Nie zapisuje dźwięku do pliku; wynik trzeba nagrać z portów JACK (np. `jack_capture`, którego na serwerze nie ma).\nPowiązane programy: lv2apply, lv2ls, lv2info, carla-single.\nPełna instrukcja: skill „lv2apply” — /danaco-nexus/danaco-programs/katalog/skille/lv2apply/SKILL.md."
     },
     {
       "polecenie": "lame",
@@ -1081,62 +873,6 @@
       "opis_szczegolowy": "Do czego: opusdec (opus-tools 0.2) — dekoder Opus do WAV (16-bit, wybrana częstotliwość --rate); zamiana pliku .opus na WAV do dalszej obróbki.\nKiedy używać: zamiana pliku Opus na WAV; nagranie z komunikatora (.opus) do edycji.\nKiedy nie używać: Dekodowanie wielu formatów naraz z filtrami — ffmpeg albo sox.\nWywołanie (przykład): opusdec --rate 48000 mowa.opus mowa.wav\nTest działania: `opusdec --version 2>&1 | grep -q opus-tools` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `opusdec --quiet --rate 48000 mowa.opus mowa-dek.wav` dał WAV 48 kHz; bez `--rate` — 22,05 kHz jak źródło.\nPułapki:\n- Bez `--rate` odtwarza częstotliwość źródła z nagłówka Opus (tu 22,05 kHz) — do montażu wideo podaj `--rate 48000`.\n- Bez pliku wyjściowego próbuje grać na karcie i kończy się „Cannot open /dev/dsp” — zawsze podawaj nazwę `.wav`.\n- Nagrania głosowe z komunikatorów bywają w kontenerze innym niż Ogg (np. `.m4a`) — wtedy dekoduj `ffmpeg`.\nPowiązane programy: opusenc, ffmpeg, sox.\nPełna instrukcja: skill „kodeki-dzwieku” — /danaco-nexus/danaco-programs/katalog/skille/kodeki-dzwieku/SKILL.md."
     },
     {
-      "polecenie": "python-lektor-openvoice",
-      "id": "danaco-id-0525",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/python-lektor-openvoice",
-      "dzial": "dzwiek",
-      "do_czego": "OpenVoice V2 (MyShell, MIT) na CPU: przenosi barwę głosu z próbki na gotowe nagranie mowy (konwerter barwy), zachowując treść, język i rytm nagrania źródłowego. Zapis 22,05 kHz mono.",
-      "kiedy_uzywac": [
-        "ujednolicenie barwy lektora z różnych silników TTS",
-        "nadanie nagraniu barwy z próbki głosu"
-      ],
-      "wywolanie": "python-lektor-openvoice /danaco-nexus/danaco-programs/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py --zrodlo lektor.wav --wzor probka.wav --wyjscie wynik.wav",
-      "proba": "python-lektor-openvoice -c \"import openvoice\" >/dev/null 2>&1",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-02",
-      "krotki_opis": "Zmienia barwę głosu nagrania na barwę z próbki (konwerter OpenVoice V2) na CPU.",
-      "opis_szczegolowy": "Do czego: OpenVoice V2 (MyShell, MIT) — konwerter barwy na CPU: barwa z próbki wzorca nakładana na gotowe nagranie mowy; treść, język i rytm zostają ze źródła. To nie jest syntezator tekstu, lecz zmiana barwy istniejącego nagrania.\nKiedy używać: ujednolicenie barwy lektora z różnych silników; nadanie nagraniu barwy z próbki.\nKiedy nie używać: synteza z tekstu — lektor-audio8/-moss-nano/-omnivoice, python-lektor-f5, python-lektor-chatterbox.\nWywołanie (przykład): python-lektor-openvoice /danaco-nexus/danaco-programs/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py --zrodlo lektor.wav --wzor probka.wav --wyjscie wynik.wav\nTest działania: `python-lektor-openvoice -c \"import openvoice\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-02: działa. Sprawdzone w praktyce: konwersja barwy nagrania 3,5 s w ok. 1 s; potwierdzone na kontach agent i danaco-nexus.\nPułapki:\n- Wzorzec: 5–30 s czystej mowy; kilka wzorców = uśredniona barwa; --tau 0.1–1.0 (wyżej = mniej artefaktów, mniejsze podobieństwo).\n- Konwerter tworzony bez znaku wodnego wavmark (enable_watermark=False) — wavmark pobierałby model z sieci.\n- Interpreter wywołuj pełną ścieżką nakładki (venv szuka pyvenv.cfg obok pliku).\nPowiązane programy: python-lektor-chatterbox, python-lektor-f5, python-lektor-voxcpm.\nSkrypt zmiany barwy: /danaco-nexus/danaco-programs/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py.",
-      "skill": "python-lektor-openvoice"
-    },
-    {
-      "polecenie": "scsynth",
-      "id": "danaco-id-0531",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/scsynth",
-      "dzial": "dzwiek",
-      "do_czego": "scsynth 3.13 — serwer syntezy dźwięku SuperCollider; w trybie bez czasu rzeczywistego (-N) renderuje partyturę OSC do pliku WAV/AIFF bez karty dźwiękowej.",
-      "kiedy_uzywac": [
-        "synteza proceduralna dźwięku",
-        "render partytury SuperCollider do WAV bez karty dźwiękowej",
-        "efekty dźwiękowe generowane algorytmicznie"
-      ],
-      "wywolanie": "scsynth -N partytura.osc _ wynik.wav 48000 WAV int16 -o 2",
-      "proba": "scsynth -v 2>&1 | grep -q 'scsynth 3'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "scsynth",
-      "krotki_opis": "Renderuje partyturę OSC syntezy SuperCollider do WAV lub AIFF bez karty dźwiękowej.",
-      "opis_szczegolowy": "Do czego: scsynth 3.13 — serwer syntezy dźwięku SuperCollider; w trybie bez czasu rzeczywistego (-N) renderuje partyturę OSC do pliku WAV/AIFF bez karty dźwiękowej.\nKiedy używać: synteza proceduralna dźwięku; render partytury SuperCollider do WAV bez karty dźwiękowej; efekty dźwiękowe generowane algorytmicznie.\nKiedy nie używać: Synteza pisana tekstem bez ręcznego kodowania bajtów — csound; dżingiel w JavaScripcie — tone-render.\nWywołanie (przykład): scsynth -N partytura.osc _ wynik.wav 48000 WAV int16 -o 2\nTest działania: `scsynth -v 2>&1 | grep -q 'scsynth 3'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: biblioteka skilla references/scsyndef.py: SynthDef (Saw, LPF, EnvGen perc, Pan2) + partytura → `scsynth -D 0 -N demo.osc _ demo.wav 48000 WAV int16 -o 2` dał 2,5 s stereo (pk -17 dBFS) w 0,04 s; efekt FreeVerb na pliku WAV (-i 2 -o 2) z ogonem pogłosu.\nPułapki:\n- Na serwerze nie ma sclang — definicje buduje references/scsyndef.py w skillu (zamiast ręcznych bajtów).\n- Cisza bez komunikatu: efekt przed źródłem w kolejności węzłów (źródła dodawaj na początek grupy) albo zły numer szyny; zawsze `sox wynik.wav -n stats`.\n- Wejście pliku w NRT leży na szynach za wyjściami (przy `-o 2 -i 2` szyny 2–3); domyślne -o 8 przesuwa je na 8 — podawaj -i i -o jawnie.\n- Długość pliku = czas ostatniego pakietu partytury; częstotliwość pliku wejściowego musi równać się SR w -N (inaczej tylko ostrzeżenie i zmiana wysokości).\n- `-D 0` usuwa komunikat open directory failed …/synthdefs; `-V -1` ogranicza wypisywanie nextOSCPacket.\nPowiązane programy: csound, faust, tone-render, sox.\nPełna instrukcja: skill „scsynth” — /danaco-nexus/danaco-programs/katalog/skille/scsynth/SKILL.md."
-    },
-    {
-      "polecenie": "zynaddsubfx",
-      "id": "danaco-id-0536",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/zynaddsubfx",
-      "dzial": "dzwiek",
-      "do_czego": "ZynAddSubFX 3.0.6 — syntezator programowy (addytywny, subtraktywny, PAD) z 1318 brzmieniami w 32 bankach; bez okna (-U) sterowany OSC, renderuje do WAV wbudowanym rejestratorem /HDDRecorder bez JACK (-O null).",
-      "kiedy_uzywac": [
-        "akord, pad, bas albo dżingiel z gotowego brzmienia do pliku WAV",
-        "dźwięk powiadomienia do strony lub aplikacji",
-        "instrument sterowany po OSC"
-      ],
-      "wywolanie": "zynaddsubfx -U -O null -I null -P 47312 &   # potem OSC: /load_xiz, /HDDRecorder/preparefile, /HDDRecorder/start, /noteOn (skill)",
-      "proba": "timeout 10 zynaddsubfx --version 2>&1 | grep -q ZynAddSubFX",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "zynaddsubfx",
-      "krotki_opis": "Syntezator programowy z bankami brzmień, sterowany OSC; renderuje nuty do WAV bez JACK i karty.",
-      "opis_szczegolowy": "Do czego: ZynAddSubFX 3.0.6 — syntezator programowy (addytywny, subtraktywny, PAD) z 1318 brzmieniami w 32 bankach; bez okna (-U) sterowany OSC, renderuje do WAV wbudowanym rejestratorem /HDDRecorder bez JACK (-O null).\nKiedy używać: akord, pad, bas albo dżingiel z gotowego brzmienia do pliku WAV; dźwięk powiadomienia do strony lub aplikacji; instrument sterowany po OSC.\nKiedy nie używać: Odtworzenie gotowego pliku .mid — fluidsynth -F z bankiem SF2; brzmienia z próbek — sfizz; synteza kodem — scsynth lub csound.\nWywołanie (przykład): zynaddsubfx -U -O null -I null -P 47312 &   # potem OSC: /load_xiz, /HDDRecorder/preparefile, /HDDRecorder/start, /noteOn (skill)\nTest działania: `timeout 10 zynaddsubfx --version 2>&1 | grep -q ZynAddSubFX` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `zynaddsubfx -U -O null -I null -P 47312` + wiadomości OSC /load_xiz, /HDDRecorder/preparefile, /HDDRecorder/start, /noteOn, /noteOff, /HDDRecorder/stop dały akord.wav (44,1 kHz, 4,8 s, RMS 0,089) bez serwera JACK.\nPułapki:\n- Nagłówek WAV ostatniego nagrania powstaje dopiero przy zakończeniu procesu — po /HDDRecorder/stop zrób `kill` i `wait`, potem czytaj plik.\n- /load_xiz do części 1–15 jej nie włącza — wyślij /partN/Penabled z typem T.\n- Render trwa w czasie rzeczywistym; proces z -O null działa do przerwania — w skryptach zawsze kill albo timeout.\n- Ścieżkę banku z odstępem (`0001-Sine Pad.xiz`) bierz w cudzysłów; każdy egzemplarz na innym porcie -P.\n- Ostrzeżenia `Can not lock memory` i `AcquireSelfRealTime error` są nieszkodliwe.\nPowiązane programy: fluidsynth, sfizz, scsynth, lmms, carla, sox, ffmpeg.\nPełna instrukcja: skill „zynaddsubfx” — /danaco-nexus/danaco-programs/katalog/skille/zynaddsubfx/SKILL.md."
-    },
-    {
       "polecenie": "flac",
       "id": "danaco-id-0497",
       "sciezka": "/danaco-nexus/danaco-programs/bin/flac",
@@ -1189,7 +925,10 @@
       "status": "dziala",
       "zweryfikowano": "2026-10-01",
       "krotki_opis": "Zmienia tempo i wysokość nagrania silnikiem R3 Rubber Band w najwyższej jakości.",
-      "opis_szczegolowy": "Do czego: Rubber Band 4.0 z silnikiem R3 (najwyższa jakość, wolniej): niezależna zmiana tempa i wysokości nagrania — to samo co rubberband z przełącznikiem --fine.\nKiedy używać: dopasowanie długości lektora do wideo w najlepszej jakości; transpozycja wokalu bez zmiany tempa.\nKiedy nie używać: Szybki podgląd zmiany tempa — rubberband (R2); efekt w łańcuchu LV2 — lv2apply.\nWywołanie (przykład): rubberband-r3 -D 62.5 lektor.wav lektor-dopasowany.wav\nTest działania: `rubberband-r3 --version 2>&1 | grep -q '^4'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rubberband-r3 -D 3 mowa.wav rb3.wav` skrócił 4,46 s do dokładnie 3,00 s.\nPułapki:\n- To osobny plik wykonywalny R3 — opcje jak w `rubberband`, w tym `-D`, `-t`, `-p`, `-F`; przy głosie zawsze `-F`.\n- Wolniejszy od R2 — przy wsadzie wielu długich plików przetwarzaj je po jednym, nie równolegle.\n- Postęp procentowy idzie na stderr — w skryptach `-q`.\nPowiązane programy: rubberband, sox, ffmpeg.\nPełna instrukcja: skill „rubberband” — /danaco-nexus/danaco-programs/katalog/skille/rubberband/SKILL.md."
+      "opis_szczegolowy": "Do czego: Rubber Band 4.0 z silnikiem R3 (najwyższa jakość, wolniej): niezależna zmiana tempa i wysokości nagrania — to samo co rubberband z przełącznikiem --fine.\nKiedy używać: dopasowanie długości lektora do wideo w najlepszej jakości; transpozycja wokalu bez zmiany tempa.\nKiedy nie używać: Szybki podgląd zmiany tempa — rubberband (R2); efekt w łańcuchu LV2 — lv2apply.\nWywołanie (przykład): rubberband-r3 -D 62.5 lektor.wav lektor-dopasowany.wav\nTest działania: `rubberband-r3 --version 2>&1 | grep -q '^4'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: `rubberband-r3 -D 3 mowa.wav rb3.wav` skrócił 4,46 s do dokładnie 3,00 s.\nPułapki:\n- To osobny plik wykonywalny R3 — opcje jak w `rubberband`, w tym `-D`, `-t`, `-p`, `-F`; przy głosie zawsze `-F`.\n- Wolniejszy od R2 — przy wsadzie wielu długich plików przetwarzaj je po jednym, nie równolegle.\n- Postęp procentowy idzie na stderr — w skryptach `-q`.\nPowiązane programy: rubberband, sox, ffmpeg.\nPełna instrukcja: skill „rubberband” — /danaco-nexus/danaco-programs/katalog/skille/rubberband/SKILL.md.",
+      "aliasy": [
+        "rubberband"
+      ]
     },
     {
       "polecenie": "lv2info",

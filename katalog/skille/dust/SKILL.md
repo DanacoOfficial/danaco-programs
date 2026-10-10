@@ -6,7 +6,7 @@ compatibility: "danaco-nexus: uruchamianie po nazwie dust (bez roota, katalogi i
 metadata:
   danaco-id: danaco-id-1217
   program: dust
-  dziedzina: devops
+  dziedzina: diagnostyka
   plik: SKILL.md
   wersja-programu: "1.2.6"
 ---

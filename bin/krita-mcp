@@ -1,3 +1,0 @@
-#!/bin/sh
-# krita-mcp: serwer MCP (stdio, 15 narzedzi) malowania w Kricie - plotno, kolor, pedzel, pociagniecia, ksztalty, zapis. Krita: krita-mcp-krita.
-exec /danaco-nexus/danaco-programs/grafika/krita-mcp/srodowisko/bin/python /danaco-nexus/danaco-programs/grafika/krita-mcp/program/server.py "$@"

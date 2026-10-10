@@ -1,3 +1,0 @@
-#!/bin/sh
-# honggfuzz: fuzzer sterowany pokryciem (honggfuzz).
-exec /danaco-nexus/danaco-programs/kod/honggfuzz/program/bin/honggfuzz "$@"
