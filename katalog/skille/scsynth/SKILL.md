@@ -60,6 +60,13 @@ API biblioteki (`from scsyndef import *`):
 | `UGen("Nazwa", AR, [wejścia], n_wy)` | dowolny inny generator (kolejność wejść jak w dokumentacji SuperCollider) |
 | `Partytura()`, `.definicja(sd)`, `.nuta(t, "nazwa", **param)`, `.dodaj(t, msg(...))`, `.zapisz(plik, koniec)` | partytura |
 
+## Koncepcja przed syntezą
+
+Dźwięk z kodu ma coś znaczyć: najpierw funkcja (potwierdzenie, błąd, przejście, tło), potem kształt w czasie (obwiednia, wysokość),
+trzy kierunki różniące się ideą (interwał, tekstura, rytm), test na jednej nucie i ocena miarą oraz widmem. Banały do ominięcia:
+czysty sinus bez obwiedni, wszystkie dźwięki interfejsu o tej samej wysokości, szczyt blisko 0 dBFS. Szczegóły, czasy i poprawki:
+`references/koncepcja-i-ocena-dzwieku.md`.
+
 ## Przepisy
 
 Każdy render kończy się pomiarem: cisza nie daje żadnego komunikatu, a jest najczęstszym błędem.
@@ -116,6 +123,20 @@ Wejście pliku leży na szynach za wyjściami: przy `-o 2 -i 2` to szyny 2 i 3, 
 w `-N` musi równać się częstotliwości pliku wejściowego (inaczej scsynth tylko ostrzega i zmienia
 wysokość) — wcześniej `sox we.wav -r 48000 we48.wav`. `pad 0 3` zostawia miejsce na ogon pogłosu.
 
+### Ocena miarami: długość, szczyt, RMS, cisza na początku i końcu
+
+```bash przepis
+python3 $SKILL_DIR/scripts/przyklad-swish.py
+$SKILL_DIR/scripts/renderuj.sh swish.osc swish.wav > /dev/null
+bash $SKILL_DIR/scripts/ocena-dzwieku.sh swish.wav efekt || true
+# oczekiwane: dlugosc 1.0
+# oczekiwane: rodzaj: efekt
+# oczekiwane: uwagi:
+```
+
+Skrypt oznacza ciszę na początku „swish” jako uwagę, bo narastanie obwiedni trwa 0,1 s; dla przejść jest to zamierzone,
+dla kliknięcia — błąd. Rodzaje: `efekt`, `muzyka`, `mowa` (inne progi poziomu i ciszy).
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -136,6 +157,8 @@ Gęste partytury (tysiące nakładających się nut) wymagają `-n 8192`; nuty z
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `references/koncepcja-i-ocena-dzwieku.md` | projektujesz dźwięk z kodu: funkcja, kierunki, czasy dźwięków interfejsu, ocena miarą i widmem, poprawki |
+| `scripts/ocena-dzwieku.sh` | po renderze: szczyt, RMS, przesterowanie, DC, cisza na początku i końcu z uwagami |
 | `scripts/scsyndef.py` | zawsze przy budowie definicji i partytur; `python3 scsyndef.py demo.osc` zapisuje przykład |
 | `scripts/przyklad-swish.py`, `scripts/przyklad-kolejnosc.py`, `scripts/przyklad-poglos.py` | wzorce do przepisów w tym pliku; kopiuj i przerabiaj |
 | `scripts/renderuj.sh` | render partytury i pomiar wyniku (długość, szczyt, RMS, wykrycie ciszy) |

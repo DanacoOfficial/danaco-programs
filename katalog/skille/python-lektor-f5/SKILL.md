@@ -62,6 +62,12 @@ Skrypt `scripts/lektor_f5.py` spełnia warunki 1–3; warunki 4–5 dotyczą tek
 Do tego dokładna transkrypcja próbki (`--ref-text`): model wyrównuje ją z dźwiękiem, a próbki modelu same
 zawierają niedokładności, więc podawaj tekst, który faktycznie brzmi w nagraniu.
 
+## Koncepcja nagrania
+
+Rodzaj nagrania wyznacza ustawienia: narracja (`--pauza` 0,6–0,8 s), zapowiedź (0,3–0,4 s), e-learning (`--speed` 0,8). Próbka stylu
+przenosi nastrój. Test na jednym zdaniu z `--nfe 8` poprzedza całość. Banały do ominięcia: te same tempo i pauza dla zapowiedzi
+i narracji, liczby cyframi, wysyłka całości bez próby. Szczegóły: `references/przygotowanie-tekstu-i-ocena.md`.
+
 ## Przepisy
 
 Przepisy używają `--nfe 8`, żeby skrócić czas; do pracy właściwej zostaw domyślne 16.
@@ -106,6 +112,32 @@ i nastrój próbki, więc patetyczna próbka (`sample_pan_tadeusz.wav` z transkr
 daje patetyczną narrację. Klon cudzego głosu wyłącznie za zgodą jego właściciela; barwa obcych głosów przesuwa się
 w stronę „Marka”, o czym decyduje pomiar F0 z `references/kontrola-i-porownanie.md`.
 
+### Rozwinięcie liczb, kwot, dat i skrótów przed syntezą
+
+```bash przepis
+printf 'Ul. Kwiatowa 12, tel. 600 100 200, cena 49,99 zł. Zamówienie wysłano 20 września, otwarte do godz. osiemnaście.\n' > tekst.txt
+python3 $SKILL_DIR/scripts/przygotuj-tekst.py tekst.txt akapity.txt 2>&1
+cat akapity.txt
+# oczekiwane: nierozwiniete: godz.
+# oczekiwane: czterdzieści dziewięć złotych dziewięćdziesiąt dziewięć groszy
+# oczekiwane: dwudziestego września
+```
+
+Skrypt nie wymaga bibliotek (zwykły `python3`), więc działa przed ładowaniem modelu. Skrót `godz.` zostawia i zgłasza, bo jego odmiana
+zależy od zdania.
+
+### Ocena nagrania miarami (próba na tonie testowym)
+
+```bash przepis
+sox -n -r 24000 -c 1 ton.wav synth 2 sine 220 vol 0.9
+bash $SKILL_DIR/scripts/ocena-dzwieku.sh ton.wav mowa || echo "kod=$?"
+# oczekiwane: rodzaj: mowa
+# oczekiwane: RMS powyzej -16 dBFS
+# oczekiwane: kod=1
+```
+
+Przepis sprawdza sam skrypt oceny na sztucznym, zbyt głośnym nagraniu; przy lektorze użyj go na pliku z syntezy.
+
 ## Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
@@ -127,6 +159,9 @@ zamiast wag „Marek”, gdy potrzebny jest klon głosu w innym języku (RTF oko
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `scripts/przygotuj-tekst.py` | przed każdą syntezą: liczby, kwoty, daty, telefony i skróty słownie, podział na akapity do `--plik` |
+| `references/przygotowanie-tekstu-i-ocena.md` | rodzaje nagrań (tempo, pauza), zakres skryptu przygotowania tekstu, ocena nagrania miarami |
+| `scripts/ocena-dzwieku.sh` | po syntezie: poziom, przesterowanie, cisza na początku i końcu (rodzaj `mowa`) |
 | `scripts/lektor_f5.py` | każda synteza: zdanie, wsad akapitów, własna próbka; opcje `--tekst`, `--plik`, `-o`, `--ref`, `--ref-text`, `--speed`, `--nfe`, `--seed`, `--pauza` |
 | `references/kontrola-i-porownanie.md` | kontrola ASR i pomiar F0 wyniku, wybór liczby kroków, porównanie silników na jednym tekście |
 

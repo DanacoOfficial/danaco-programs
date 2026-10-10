@@ -872,6 +872,28 @@
       "standard": 2
     },
     {
+      "polecenie": "powieksz-spandrel",
+      "id": "danaco-id-1279",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/powieksz-spandrel",
+      "dzial": "obraz",
+      "do_czego": "Powiększanie obrazu 4× sieciami HAT, SwinIR, Real-ESRGAN i DAT2 (spandrel, CPU, kafelki): domyślnie Real HAT GAN, ostrzejszy od Real-ESRGAN na obrazach zdegradowanych JPEG.",
+      "kiedy_uzywac": [
+        "powiększ miniaturę lub klatkę z wideo 4 razy",
+        "Real-ESRGAN wychodzi rozmyty, potrzebny ostrzejszy model",
+        "seria obrazów z wyborem szybkości albo ostrości"
+      ],
+      "wywolanie": "powieksz-spandrel -i maly.png -o duzy.png --model hat-real-gan",
+      "proba": "powieksz-spandrel -h >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "powieksz-spandrel",
+      "kiedy_NIE_uzywac": "Zwykła zmiana rozmiaru — magick; wycięcie tła — rembg; usunięcie obiektu — iopaint; powiększenie z opisem — comfyui.",
+      "krotki_opis": "Powiększa obraz 4 razy sieciami HAT, SwinIR, Real-ESRGAN i DAT2 przez spandrel na CPU, kafelkami z zakładką, więc pamięć nie rośnie z rozmiarem. Domyślny Real HAT GAN dał na obrazie zdegradowanym JPEG ostrzejsze krawędzie oraz wyższe PSNR i SSIM niż Real-ESRGAN, w 22 s na 4 wątkach dla 512 × 320; Real-ESRGAN jest 6 razy szybszy do serii, DAT2 psuje wejście z JPEG blokami. Zwykłą zmianę rozmiaru robi magick, tło wycina rembg, powiększenie sterowane opisem comfyui.",
+      "opis_szczegolowy": "Do czego: polecenie /danaco-nexus/danaco-programs/bin/powieksz-spandrel ładuje model biblioteką spandrel 0.4.2 (python ComfyUI, torch CPU) i powiększa obraz 4 razy, kafelek 128 px z zakładką 16 px. Wagi w modele/obraz/powiekszanie (HAT, SwinIR, DAT2) i modele/esrgan (Real-ESRGAN).\nKiedy używać: miniatura, klatka z wideo lub obraz z sieci ma trafić na stronę albo do druku większy; Real-ESRGAN wychodzi rozmyty lub malarski; wsad obrazów z wyborem szybkości (realesrgan-x4plus) albo ostrości (hat-real-gan).\nKiedy nie używać: zwykła zmiana rozmiaru — magick; wycięcie tła — rembg; usunięcie obiektu — iopaint; powiększenie z dokładaniem treści sterowane opisem — comfyui (img2img).\nWejście i wyjście: PNG, JPEG, WebP → PNG, 4×; --model hat-real-gan (domyślny), swinir-realsr-gan, realesrgan-x4plus, dat2-nomos2; --kafel, --zakladka, --watki.\nWywołanie (przykład): powieksz-spandrel -i maly.png -o duzy.png --model hat-real-gan\nTest działania: `powieksz-spandrel -h | head -1` — wynik weryfikacji 2026-10-10: działa; obraz 128×80 po JPEG do 512×320 na 4 wątkach: Real-ESRGAN 3,7 s (PSNR 21,6, SSIM 0,641), HAT 22,5 s (22,2 dB, 0,660), SwinIR 12,1 s (21,4, 0,626), DAT2 15,3 s (21,7, 0,572, bloki); bicubic 22,9 dB i 0,654.\nPułapki:\n- DAT2 (4xNomos2) na obrazie z artefaktami JPEG daje bloki: dla czystych wejść; do zdjęć z kompresją HAT lub SwinIR.\n- PSNR nagradza rozmycie (bicubic ma wyższy niż Real-ESRGAN): oceniaj okiem i SSIM, porównaj w 100%.\n- HAT jest ok. 6 razy wolniejszy od Real-ESRGAN: do serii --model realesrgan-x4plus.\n- Pomiar dotyczy jednego obrazu: przy ważnym zleceniu sprawdź 2–3 próbki.\n- Kanał alfa jest pomijany: wytnij go osobno.\nPowiązane programy: realesrgan, magick, rembg, comfyui, iopaint.\nPełna instrukcja: skill powieksz-spandrel — /danaco-nexus/danaco-programs/katalog/skille/powieksz-spandrel/SKILL.md",
+      "standard": 2,
+      "wersja": "spandrel 0.4.2"
+    },
+    {
       "polecenie": "pymatting",
       "id": "danaco-id-0984",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pymatting",

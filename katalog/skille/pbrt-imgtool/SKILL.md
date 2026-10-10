@@ -1,6 +1,6 @@
 ---
 name: pbrt-imgtool
-description: "pbrt-imgtool (imgtool z pbrt-v4) obrabia obrazy HDR z renderu bez ponownego liczenia sceny: EXR do PNG z krzywą ACES albo mapowaniem Reinharda, usuwanie świetlików (--despike), przestrzenie barw sRGB, DCI-P3, Rec2020, ACES, kadrowanie, różnica z wzorcem w metrykach MAE, MSE, MRSE i FLIP z kodem wyjścia, średnia serii renderów, statystyki obrazu, mapa fałszywych barw i mapa nieba do oświetlenia sceny. Sięgaj po ten skill przy zleceniach: render pbrt z EXR do PNG, obraz z renderu wygląda płasko albo przepalony, usuń jasne piksele z renderu, porównaj render z wzorcem, ile próbek wystarczy, uśrednij kilka renderów, wygeneruj niebo do sceny pbrt. Ogólna obróbka PNG i JPEG to magick, EXR z OpenColorIO oiiotool."
+description: "pbrt-imgtool (imgtool z pbrt-v4) obrabia obrazy HDR z renderu bez ponownego liczenia sceny: EXR do PNG z krzywą ACES albo mapowaniem Reinharda, usuwanie świetlików (--despike), przestrzenie barw, kadrowanie, różnica z wzorcem w metrykach MAE, MSE, MRSE i FLIP, średnia serii renderów, statystyki, mapa fałszywych barw i mapa nieba do oświetlenia sceny. Paczka ocenia render, składa arkusz wariantów mapowania do obejrzenia i dobiera liczbę próbek miarą. Sięgaj po nią przy zleceniach: render pbrt z EXR do PNG, obraz płaski albo przepalony, usuń jasne piksele, porównaj render z wzorcem, ile próbek wystarczy, uśrednij kilka renderów, niebo do sceny pbrt. Ogólna obróbka PNG i JPEG to magick, EXR z OpenColorIO oiiotool."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (CPU, bez okna); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -16,6 +16,17 @@ metadata:
 `pbrt-imgtool` to `imgtool` z pbrt-v4: działa na obrazach z renderu (EXR, PNG, PFM), a nie na
 scenach. Zamienia HDR na obraz do pokazania, mierzy różnicę względem wzorca, uśrednia serie
 i przygotowuje mapę nieba dla `pbrt`. Nie odszumia — mniej szumu daje tylko więcej próbek.
+
+## Koncepcja przed obróbką
+
+O wyglądzie renderu decyduje obróbka EXR, nie tylko scena. Przed konwersją:
+
+1. Zmierz render (`scripts/ocena-renderu.sh`): maksimum, udział składowych ponad biel, ryzyko świetlików.
+2. Zdecyduj o charakterze obrazu: neutralny (bez mapowania, ekspozycja), fotograficzny (`--tonemap`) czy filmowy (`--aces-filmic`).
+3. Obejrzyj arkusz wariantów (`scripts/arkusz-tonow.sh`) i wybierz wzrokiem; ACES nie jest lepszy z zasady (pomiar w `references/mapowanie-tonow-i-barwa.md`).
+4. Liczbę próbek dobierz miarą (`scripts/dobor-spp.sh`), nie „na oko”.
+
+Banały do ominięcia: ACES na każdym renderze z przyzwyczajenia, `--despike` na szumie rozproszonym, niebo z domyślną wysokością słońca i bez obrotu osi.
 
 ## Na tym serwerze
 
@@ -109,6 +120,34 @@ pbrt-imgtool info niebo.exr > info.txt 2>&1; grep resolution info.txt | head -1
 W scenie: `LightSource "infinite" "string filename" "niebo.exr"`; do finału `--resolution 2048`
 (domyślna).
 
+### Ocena renderu i arkusz wariantów na scenie z niebem
+
+```bash przepis
+cp "$SKILL_DIR/assets/scena-niebo.pbrt" .
+pbrt-imgtool makesky --elevation 35 --turbidity 3 --resolution 256 --outfile niebo.exr > /dev/null 2>&1
+pbrt --nthreads 4 scena-niebo.pbrt > /dev/null 2>&1
+bash $SKILL_DIR/scripts/ocena-renderu.sh niebo-render.exr
+bash $SKILL_DIR/scripts/arkusz-tonow.sh niebo-render.exr arkusz.png
+# oczekiwane: rozdzielczosc 240x160
+# oczekiwane: zalecenie: pbrt-imgtool convert --aces-filmic
+# oczekiwane: zapisano arkusz.png
+```
+
+Niebo z `makesky` ma pionową oś Y, a scena oś Z: scena wzorcowa obraca światło o −90° wokół X, inaczej
+tło nad horyzontem jest czarne. Wynik arkusza obejrzyj przed wyborem mapowania.
+
+### Dobór liczby próbek miarą
+
+```bash przepis
+cp "$SKILL_DIR/assets/scena-niebo.pbrt" .
+pbrt-imgtool makesky --elevation 35 --turbidity 3 --resolution 256 --outfile niebo.exr > /dev/null 2>&1
+bash $SKILL_DIR/scripts/dobor-spp.sh scena-niebo.pbrt 2,8 > tabela.txt
+cat tabela.txt
+python3 -c 'import re; w = [float(x) for x in re.findall(r"^\s+\d+\s+([0-9.]+)", open("tabela.txt").read(), re.M)]; print("blad maleje" if w[1] < w[0] else "blad nie maleje")'
+# oczekiwane: wzorzec: 32 spp
+# oczekiwane: blad maleje
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -119,12 +158,21 @@ W scenie: `LightSource "infinite" "string filename" "niebo.exr"`; do finału `--
 | PNG płaski albo przepalony | brak mapowania tonów | `--aces-filmic` albo `--tonemap --maxluminance N` |
 | `denoise-optix` nie działa | wymaga GPU NVIDIA | więcej próbek w `pbrt`, średnia serii |
 | `average` nic nie znajduje | podano nazwę pliku zamiast prefiksu | prefiks wspólny dla serii (`seria-`) |
+| tło nad horyzontem czarne po `makesky` | mapa nieba ma oś Y, scena oś Z | `Rotate -90 1 0 0` w bloku światła `infinite` |
+| scena z niebem bardzo ciemna | maksimum mapy poniżej 1 | `"float scale" [12]` w świetle `infinite` |
+| `--despike` nic nie zmienia | szum rozproszony, nie pojedyncze świetliki | więcej próbek albo średnia serii |
 
 ## Pliki paczki
 
-| Plik | Kiedy po niego sięgnąć |
+| Plik | Kiedy sięgnąć |
 |---|---|
-| `assets/scena-kula.pbrt` | gdy potrzebujesz szybkiego renderu do prób obróbki, porównań i średniej |
+| `references/mapowanie-tonow-i-barwa.md` | wybór mapowania tonów, ekspozycja, przestrzenie barw, świetliki, zmierzone warianty |
+| `references/seria-niebo-i-porownanie.md` | dobór spp miarą, średnia serii, porównanie MSE i FLIP, niebo z `makesky` i jego pułapki |
+| `scripts/ocena-renderu.sh` | przed konwersją: maksimum, przepalenia, ryzyko świetlików, zalecane opcje |
+| `scripts/arkusz-tonow.sh` | cztery warianty obróbki jednego renderu na jednym obrazie do wyboru wzrokiem |
+| `scripts/dobor-spp.sh` | tabela MSE i czasu dla kolejnych liczb próbek względem wzorca |
+| `assets/scena-kula.pbrt` | szybki render do prób obróbki, porównań i średniej |
+| `assets/scena-niebo.pbrt` | scena z niebem z `makesky`, matową, metalową i szklaną kulą; wymaga `niebo.exr` w tym samym katalogu |
 
 ---
 

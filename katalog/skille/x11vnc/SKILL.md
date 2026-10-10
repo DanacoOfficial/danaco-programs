@@ -128,6 +128,18 @@ bash "$SKILL_DIR/scripts/vnc.sh" stop; ekran_stop
 Do pokazu klientowi uruchamiaj serwer z `-viewonly`: klawisze i klik klienta nie docierają do
 aplikacji, a `vncdo` mimo to kończy się kodem 0 — skutek sprawdzaj w aplikacji, nie po kodzie.
 
+### Opcje pokazu i strojenia w pomocy programu
+
+```bash przepis
+x11vnc -help > pomoc.txt 2>/dev/null || true
+grep -E '^-(clip|scale|input|speeds|defer|wait|viewpasswd|noxdamage) ' pomoc.txt | cut -c1-24
+# oczekiwane: -clip WxH+X+Y
+# oczekiwane: -scale fraction
+# oczekiwane: -speeds rd,bw,lat
+```
+
+Tabele opcji pokazu (`-input`, `-clip`, `-scale`) i strojenia wydajności: `references/opcje-pokazu-i-wydajnosci.md`.
+
 ### Koniec bez klienta (-timeout)
 
 ```bash przepis
@@ -164,6 +176,7 @@ uruchomiony z `-forever` żyje do zabicia — zatrzymuj go po PID (`vnc.sh stop`
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `references/opcje-pokazu-i-wydajnosci.md` | pokaz klientowi (tylko oglądanie, wycinek ekranu, ograniczenie wejścia) i strojenie wolnego obrazu |
 | `scripts/ekran.sh` | własny ekran Xvfb z ciasteczkiem (wczytaj `.`), sprzątanie `ekran_stop` |
 | `scripts/vnc.sh` | serwer VNC z hasłem losowym na wolnym porcie 127.0.0.1 i zatrzymanie po PID |
 | `scripts/rfb.py` | sprawdzenie, czy na porcie odpowiada serwer VNC i czy wymaga hasła |

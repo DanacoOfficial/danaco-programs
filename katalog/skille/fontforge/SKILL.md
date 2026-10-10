@@ -1,6 +1,6 @@
 ---
 name: fontforge
-description: "FontForge 20251009 edytuje kroje pisma skryptami Pythona bez okna (moduł fontforge, polecenie fontforge -lang=py -script): kontrola pokrycia polskich znaków i metryk, dobudowanie brakujących liter z bazy i akcentu, konwersje OTF, TTF, WOFF2, SVG i UFO, eksport konturu litery jako bazy logotypu, autohinting i wsadowa obróbka katalogów krojów. Używaj, gdy trzeba sprawdzić, czy krój ma ąćęłńóśźż przed użyciem w projekcie, skonwertować krój, naprawić kontury albo faktycznie zmienić strukturę fontu. Podgląd tekstu to hb-view, podzbiór i instancje kroju zmiennego to fonttools, kompilacja źródeł UFO to fontc, audyt jakości to fontspector."
+description: "FontForge 20251009 edytuje kroje pisma skryptami Pythona bez okna (moduł fontforge, polecenie fontforge -lang=py -script): kontrola pokrycia polskich znaków i metryk, dobudowanie brakujących liter z bazy i akcentu, konwersje OTF, TTF, WOFF2, SVG i UFO, wariant kroju (pochylenie, zwężenie), znak marki z SVG jako glif, eksport konturu litery, autohinting i wsadowa obróbka katalogów. Używaj, gdy trzeba sprawdzić, czy krój ma ąćęłńóśźż, skonwertować krój, zrobić krój pochodny dla marki, dodać znak firmowy do fontu albo zmienić strukturę fontu. Podgląd tekstu to hb-view, podzbiór i instancje fonttools, kompilacja UFO fontc, audyt jakości fontspector."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,6 +31,14 @@ formaty i poprawia hinting. Do samego odczytu i przycinania są prostsze `hb-sha
 Kiedy co innego: podgląd tekstu, kerning i ligatury — `hb-view`, `hb-shape`; podzbiór znaków bez edycji —
 `hb-subset`, `pyftsubset`; inspekcja tabel OpenType — `fonttools` (`ttx`); kompilacja UFO i designspace — `fontc`;
 audyt jakości kroju — `fontspector`; rysowanie liter od zera — edytor graficzny.
+
+## Koncepcja przed zmianą kroju
+
+Krój pochodny ma sens, gdy jedna cecha wyróżnia markę, a reszta zostaje czytelna: pochylenie, zwężenie albo własny znak,
+nie wszystko naraz. Dobierz krój wyjściowy do idei, zrób próbkę (`scripts/podglad-kroju.sh`) i porównaj z oryginałem
+na tym samym rozmiarze, zanim krój trafi do projektu. Banały do ominięcia: pochylenie „na kursywę” bez oględzin,
+zwężenie bez sprawdzenia odstępów, znak firmowy o innej wadze niż litery. Szczegóły i granice (kerning, zmiana grubości):
+`references/kroje-pochodne-i-glify-wlasne.md`.
 
 ## Przepisy
 
@@ -103,6 +111,24 @@ grep -o 'fill="currentColor"' litera_N.svg
 
 SVG ma jedną ścieżkę wektorową z konturem „N”; dalszą obróbkę prowadzi `inkscape`.
 
+### Wariant kroju, znak marki jako glif i próbka
+
+```bash przepis
+K=/danaco-nexus/danaco-programs/zasoby/kroje/fontshare/satoshi/Satoshi-Bold.otf
+fontforge -lang=py -c "import fontforge,sys; f=fontforge.open(sys.argv[1]); f['N'].export('znak.svg')" $K 2>/dev/null
+fontforge -lang=py -script $SKILL_DIR/scripts/wariant-kroju.py $K wariant.otf --pochylenie 10 --szerokosc 0.88 --nazwa "Satoshi Skos" 2>/dev/null
+fontforge -lang=py -script $SKILL_DIR/scripts/glif-z-svg.py wariant.otf marka.otf znak.svg --kod E000 --nazwa znak_n 2>/dev/null
+fontforge -lang=py -script $SKILL_DIR/scripts/kontrola_kroju.py marka.otf 2>/dev/null | grep -E 'braki|samoprz'
+bash $SKILL_DIR/scripts/podglad-kroju.sh marka.otf probka.png 64
+# oczekiwane: zapisano wariant.otf: 504 glifów
+# oczekiwane: glif znak_n U+E000
+# oczekiwane: braki PL/typografia: -
+# oczekiwane: zapisano probka.png
+```
+
+Pochylenie i zwężenie nie psują konturów (kontrola nie zgłasza samoprzecięć); zmiana grubości `--grubosc` tak,
+dlatego przepis jej nie używa. Obejrzyj `probka.png`: skos wspólny dla liter i cyfr, akcenty nad literami.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -115,6 +141,8 @@ SVG ma jedną ścieżkę wektorową z konturem „N”; dalszą obróbkę prowad
 | `Open failed` przy ścieżce względnej | stare wywołanie przez AppImage bez nakładki | ścieżki bezwzględne |
 | brak liter w podglądzie, choć `cmap` ich nie ma | HarfBuzz składa literę z bazy i akcentu | pokrycie sprawdzaj w `cmap`, nie wzrokiem |
 | ostrzeżenia „glyph named X is mapped to U+Y” | niezgodność nazwy glifu z mapowaniem | informacyjne, nie przerywaj |
+| po zmianie grubości samoprzecięcia i brak ekstremów | `changeWeight` na krzywych | grubość przez krój zmienny i `fonttools`; po zmianie `kontrola_kroju.py` |
+| zwężony krój ma luki w parach | kerning nie jest skalowany | zwężenie bliskie 1 albo ręczna poprawa par |
 
 Po konwersji OTF do TTF przelicz hinting (`autoHint()`, `autoInstr()`). Szczegóły walidacji konturów, metryk i edycji glifów
 leżą w pliku referencji. Łańcuchy: `kontrola_kroju.py` → `hb-subset` (przycięcie do używanych znaków) → wdrożenie; eksport
@@ -128,6 +156,10 @@ glifu do SVG → `inkscape` (znak marki); `hb-view` przed i po edycji.
 | `scripts/uzupelnij_pl.py` | dobudowanie brakujących polskich liter z bazy i akcentu oraz czyszczenie konturów |
 | `scripts/konwertuj_wsadowo.py` | konwersja całego katalogu OTF i TTF do WOFF2, TTF albo OTF |
 | `references/edycja-i-naprawa.md` | tabela API, dodanie glifu, autohinting, eksport glifu, naprawa konturów, odczyt bitów walidacji i metryk |
+| `references/kroje-pochodne-i-glify-wlasne.md` | krój marki z wariantu i znak firmowy jako glif: koncepcja, granice zmian, ocena obrazem |
+| `scripts/wariant-kroju.py` | pochylenie, zwężenie i nowa nazwa rodziny z czyszczeniem konturów |
+| `scripts/glif-z-svg.py` | kontur z SVG jako nowy glif w obszarze prywatnym Unicode |
+| `scripts/podglad-kroju.sh` | próbka kroju z polskimi znakami i znakiem własnym do PNG, do oględzin |
 
 ---
 

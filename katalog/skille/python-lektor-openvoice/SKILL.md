@@ -49,6 +49,12 @@ python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo lektor.wa
 Skrypt tworzy konwerter bez znaku wodnego wavmark: wersja OpenVoice z tego środowiska kończy się wtedy
 błędem `TypeError`, a wavmark pobierałby model z sieci. Używaj skryptu z paczki, nie przykładów z dokumentacji OpenVoice.
 
+## Koncepcja zmiany barwy
+
+Konwerter zmienia barwę, nie wymowę ani rytm: wynik jest tak dobry jak źródło i wzorzec. Wybierz wzorzec czysty, 5–30 s jednej osoby,
+sprawdź go skryptem oceny, zrób test na jednym nagraniu 8 s i dopiero potem serię z zapisanym wektorem barwy. Banały do
+ominięcia: wzorzec z muzyką w tle, próbka krótsza niż 5 s, `--tau` ustawione bez porównania. Szczegóły: `references/wzorzec-i-ocena.md`.
+
 ## Przepisy
 
 Dane wejściowe pochodzą z próbek modelu F5 (polska mowa, 24 kHz, około 7 s), które leżą na serwerze.
@@ -56,6 +62,7 @@ Dane wejściowe pochodzą z próbek modelu F5 (polska mowa, 24 kHz, około 7 s),
 ### Zmiana barwy jednego nagrania
 
 ```bash przepis
+# limit: 600
 P=/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples
 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $P/sample_deszcz.wav --wzor $P/sample_szymborska.wav --wyjscie wynik.wav 2>/dev/null
 soxi -r wynik.wav
@@ -67,6 +74,7 @@ soxi -c wynik.wav
 ### Zapis wektora barwy i użycie go bez próbki
 
 ```bash przepis
+# limit: 600
 P=/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples
 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $P/sample_deszcz.wav --wzor $P/sample_szymborska.wav --wyjscie a.wav --zapisz-wzor barwa.pth 2>/dev/null
 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $P/sample_mickiewicz2.wav --wzor - --wektor-wzoru barwa.pth --wyjscie b.wav 2>/dev/null
@@ -79,6 +87,7 @@ Wektor barwy liczy się raz; kolejne partie nagrań dostają dokładnie tę sam�
 ### Seria nagrań do katalogu i uśrednianie wzorców
 
 ```bash przepis
+# limit: 600
 P=/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples
 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $P/sample_deszcz.wav $P/sample_lokomotywa.wav --wzor $P/sample_szymborska.wav $P/sample_pan_tadeusz.wav --katalog wyniki --tau 0.5 2>/dev/null
 ls wyniki
@@ -89,10 +98,24 @@ ls wyniki
 ### Wiele źródeł bez katalogu kończy się błędem
 
 ```bash przepis
+# limit: 600
 P=/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples
 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $P/sample_deszcz.wav $P/sample_lokomotywa.wav --wzor $P/sample_szymborska.wav --wyjscie x.wav 2>&1 | grep -o 'wymaga --katalog' || true
 # oczekiwane: wymaga --katalog
 ```
+
+### Kontrola próbki wzorca miarami
+
+```bash przepis
+sox -n -r 22050 -c 1 wzorzec.wav synth 8 sine 200 vol 0.01
+bash $SKILL_DIR/scripts/ocena-dzwieku.sh wzorzec.wav mowa || echo "kod=$?"
+# oczekiwane: rodzaj: mowa
+# oczekiwane: RMS ponizej -30 dBFS
+# oczekiwane: kod=1
+```
+
+Przepis sprawdza skrypt oceny na sztucznej, zbyt cichej próbce; przy prawdziwym wzorcu uwagi oznaczają, że próbkę trzeba poprawić
+przed konwersją.
 
 ## Pułapki
 
@@ -112,6 +135,8 @@ nagranie wejściowe (kontrola ASR `whisperx`), potem zmieniaj barwę.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `references/wzorzec-i-ocena.md` | dobór próbki wzorca, kontrola wyniku miarami i długością, dobór `--tau` |
+| `scripts/ocena-dzwieku.sh` | kontrola próbki wzorca, źródła i wyniku: poziom, przesterowanie, cisza (rodzaj `mowa`) |
 | `scripts/openvoice_barwa.py` | każda zmiana barwy: jedno nagranie, seria, zapisany wektor barwy |
 
 ---

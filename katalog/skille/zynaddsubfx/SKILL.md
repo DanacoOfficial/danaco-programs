@@ -42,6 +42,13 @@ instrumenty z próbek — `sfizz`, `fluidsynth`; synteza kodem — `scsynth`, `f
 4. Nuty MIDI: C4 = 60, półton +1, oktawa +12 (A4 = 69 = 440 Hz); akord durowy `n, n+4, n+7`, molowy
    `n, n+3, n+7`, septymowy `n, n+4, n+7, n+10`; przy 120 BPM ćwierćnuta trwa 0,5 s.
 
+## Koncepcja przed renderem
+
+Wybór brzmienia wynika z funkcji dźwięku: `Plucked` i `Rhodes` na powiadomienia, `Pads` i `Strings` na tło, `Bass` na linię basową.
+Wyrenderuj ten sam krótki motyw (dwa-trzy tony) na trzech brzmieniach o różnym charakterze, zmierz i porównaj; ogon po ostatniej
+nucie przytnij. Banały do ominięcia: pierwsze brzmienie z listy, pad głośniejszy niż lektor. Szczegóły:
+`references/koncepcja-i-ocena-brzmienia.md`.
+
 ## Przepisy
 
 ### Akord z gotowego brzmienia
@@ -91,6 +98,19 @@ zcat cichy.xiz | grep -m1 -o 'name="volume" value="60"'
 Plik `.xiz` to gzip z XML; pierwszy parametr `volume` to głośność instrumentu 0–127. Własne brzmienia trzymaj
 w katalogu projektu, nie w `/usr/share/zynaddsubfx`.
 
+### Powiadomienie z banku i ocena miarami
+
+```bash przepis
+# limit: 120
+P=$((47000 + RANDOM % 900))
+python3 $SKILL_DIR/scripts/renderuj.py --xiz "/usr/share/zynaddsubfx/banks/Plucked/0001-Plucked 1.xiz" --nuty 79,84 --czas 0.4 --wybrzmienie 0.3 --wyjscie ping.wav --port $P > /dev/null 2>&1
+bash $SKILL_DIR/scripts/ocena-dzwieku.sh ping.wav efekt || true
+# oczekiwane: dlugosc
+# oczekiwane: rodzaj: efekt
+```
+
+Domyślny ogon (`--wybrzmienie 1.0`) zostawia w pliku nawet 1,4 s ciszy; dla powiadomienia ustaw krótszy i przytnij `sox`.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -111,6 +131,8 @@ Kilka renderów naraz to osobne procesy na różnych portach; proces bez nut zaj
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `references/koncepcja-i-ocena-brzmienia.md` | dobór brzmienia z banków do funkcji dźwięku, przycięcie wybrzmienia, ocena miarami |
+| `scripts/ocena-dzwieku.sh` | po renderze: szczyt, RMS, przesterowanie, DC, cisza na początku i końcu z uwagami |
 | `scripts/renderuj.py` | render akordu albo sekwencji nut z brzmienia `.xiz` do WAV (uruchamia i kończy syntezator) |
 | `scripts/przeglad-banku.py` | próbka każdego brzmienia banku do odsłuchu |
 | `scripts/osc.py` | własne skrypty OSC: `from osc import Zyn` |

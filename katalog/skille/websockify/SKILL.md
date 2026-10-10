@@ -146,6 +146,41 @@ grep -o 'exit due to --idle-timeout' ws.log
 Proces uruchomiony w tle bez `--idle-timeout` żyje do zabicia. Na współdzielonym koncie zatrzymuj
 go po PID (`kill $!`), nigdy `pkill websockify` — zabijesz mosty innych agentów.
 
+### Cały łańcuch jednym poleceniem i wskazanie uszkodzonej warstwy
+
+```bash przepis
+# limit: 120
+bash "$SKILL_DIR/scripts/podglad.sh" start 800x600x24 > start.txt
+K=$(sed -n 's/^katalog: //p' start.txt); . "$K/porty"
+bash "$SKILL_DIR/scripts/sprawdz-lancuch.sh" "$PORT_WS" "$PORT_VNC"
+bash "$SKILL_DIR/scripts/sprawdz-lancuch.sh" "$PORT_WS" 1 || echo "kod=$?"
+bash "$SKILL_DIR/scripts/podglad.sh" stop "$K"
+# oczekiwane: lancuch: dziala
+# oczekiwane: BRAK powitania RFB
+# oczekiwane: kod=1
+```
+
+### Most za Caddy pod prefiksem ścieżki
+
+```bash przepis
+# limit: 120
+python3 "$SKILL_DIR/scripts/echo-tcp.py" cel.port 30 &
+sleep 0.5
+W=$(python3 "$SKILL_DIR/scripts/wolny-port.py"); C=$(python3 "$SKILL_DIR/scripts/wolny-port.py")
+websockify --idle-timeout 20 "127.0.0.1:$W" "127.0.0.1:$(cat cel.port)" > ws.log 2>&1 &
+mkdir -p xdg
+printf '{\n\tadmin off\n\tauto_https off\n}\n\nhttp://127.0.0.1:%s {\n\thandle_path /ekran/* {\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n}\n' "$C" "$W" > Caddyfile
+caddy validate --config Caddyfile --adapter caddyfile 2>&1 | tail -n 1
+XDG_DATA_HOME="$PWD/xdg" XDG_CONFIG_HOME="$PWD/xdg" caddy run --config Caddyfile --adapter caddyfile > caddy.log 2>&1 &
+P=$!
+sleep 2
+/usr/bin/python3 "$SKILL_DIR/scripts/klient-ws.py" "ws://127.0.0.1:$C/ekran/websockify" "abc"
+kill $P; wait $P 2>/dev/null
+# oczekiwane: Valid configuration
+# oczekiwane: 101 Switching Protocols
+# oczekiwane: odebrano: ABC
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -166,6 +201,10 @@ go po PID (`kill $!`), nigdy `pkill websockify` — zabijesz mosty innych agent�
 | `scripts/podglad.sh` | gdy człowiek ma zobaczyć ekran w przeglądarce: Xvfb, x11vnc z hasłem i websockify z noVNC jednym poleceniem, sprzątanie `stop` |
 | `scripts/ekran.sh` | własny ekran Xvfb z ciasteczkiem (wczytywany przez `podglad.sh`, także osobno przez `.`) |
 | `scripts/klient-ws.py` | sprawdzenie mostu bez przeglądarki: status uzgodnienia, podprotokół, pierwsza ramka |
+| `scripts/sprawdz-lancuch.sh` | noVNC nie działa: sprawdza serwer VNC, stronę i most po kolei i wskazuje pierwszą uszkodzoną warstwę |
+| `references/diagnoza-lancucha.md` | objawy w przeglądarce, przyczyny, logi i kolejność działań przy diagnozie |
+| `references/dostep-przez-siec.md` | tunel SSH, Caddy pod prefiksem ścieżki, hasło we fragmencie adresu, tokeny, czas życia procesów |
+| `references/parametry-novnc.md` | parametry adresu noVNC (skalowanie, jakość, tylko oglądanie, ponowne łączenie) z wartościami domyślnymi |
 | `scripts/echo-tcp.py` | usługa TCP do prób mostu i tokenów |
 | `scripts/wolny-port.py` | wolny port na 127.0.0.1 bez zderzeń z innymi agentami |
 

@@ -1,0 +1,51 @@
+# skill: pbrt-imgtool
+# danaco-id: danaco-id-0026
+# program: pbrt-imgtool
+# plik: assets/scena-niebo.pbrt
+# Scena z niebem z pliku niebo.exr (pbrt-imgtool makesky): matowa kula, metalowa kula i szklana kula na płycie, 240x160, 16 spp.
+# Niebo ma słońce o wielokrotnie większej jasności niż reszta kadru, więc scena pokazuje różnicę między obcięciem a mapowaniem tonów.
+
+Integrator "volpath" "integer maxdepth" [6]
+Sampler "halton" "integer pixelsamples" [16]
+Film "rgb" "integer xresolution" [240] "integer yresolution" [160]
+     "string filename" "niebo-render.exr"
+PixelFilter "gaussian"
+
+LookAt 0 -7 2.2   0 0 0.8   0 0 1
+Camera "perspective" "float fov" [32]
+
+WorldBegin
+
+# mapa nieba z makesky ma pionową oś Y, a scena oś Z: obrót o -90 stopni wokół X stawia niebo nad horyzontem
+AttributeBegin
+  Rotate -90 1 0 0
+  LightSource "infinite" "string filename" "niebo.exr" "float scale" [12]
+AttributeEnd
+
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.45 0.45 0.42]
+  Shape "trianglemesh"
+    "integer indices" [0 1 2 0 2 3]
+    "point3 P" [-10 -10 0  10 -10 0  10 10 0  -10 10 0]
+AttributeEnd
+
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.7 0.2 0.15]
+  Translate -2.2 0 0.8
+  Shape "sphere" "float radius" [0.8]
+AttributeEnd
+
+AttributeBegin
+  Material "conductor" "spectrum eta" "metal-Au-eta" "spectrum k" "metal-Au-k" "float roughness" [0.03]
+  Translate 0 0 0.8
+  Shape "sphere" "float radius" [0.8]
+AttributeEnd
+
+AttributeBegin
+  Material "dielectric" "float eta" [1.5]
+  Translate 2.2 0 0.8
+  Shape "sphere" "float radius" [0.8]
+AttributeEnd
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `pbrt-imgtool` · danaco-id-0026 · plik `assets/scena-niebo.pbrt`

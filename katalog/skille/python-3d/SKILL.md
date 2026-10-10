@@ -27,6 +27,17 @@ TripoSR do rekonstrukcji modelu z jednego zdjęcia. Wszystko na CPU, bez okna.
 | 2D i podgląd | ezdxf 1.4.4, vtk 9.6.2 (bez `DISPLAY` przechodzi na EGL i renderuje poprawnie) |
 | TripoSR | kod `3d/triposr/program/run.py`, wagi `modele/3d/triposr`, torch 2.14 CPU, transformers 4.57.6 |
 
+## Koncepcja przed modelowaniem
+
+Model 3D z kodu ma sens, gdy wymiary się zmieniają albo część trzeba odtworzyć. Przed pierwszą linią kodu:
+
+1. Zapisz funkcję części i wymiary sztywne (rozstaw otworów, wymiar płytki) oddzielnie od swobodnych; sztywne trafiają do parametrów.
+2. Zdecyduj, czy wynikiem jest STEP (dalsza obróbka w CAD), STL (druk) czy GLB (strona); od tego zależą tolerancje i eksport.
+3. Zbuduj, wygeneruj podgląd PNG i obejrzyj go, zanim policzysz objętości; sprawdź szczelność STL.
+
+Banały do ominięcia: bryła bez zaokrągleń i zakładek, wymiary rozsiane po kodzie, eksport bez oględzin.
+Szczegóły i wzorzec obudowy: `references/cad-z-kodu.md`, `assets/obudowa-parametryczna.py`.
+
 ## Kiedy python-3d, a kiedy inny program
 
 | Zadanie | Program |
@@ -130,6 +141,39 @@ env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" czesc.stl podglad.p
 # oczekiwane: zapisano podglad.png 400x300
 ```
 
+### Obudowa parametryczna ze wzorca, kontrola druku i podgląd
+
+```bash przepis
+python-3d $SKILL_DIR/assets/obudowa-parametryczna.py --dlugosc 90 --szerokosc 55 --wyjscie ob
+python-3d $SKILL_DIR/scripts/kontrola-siatki.py ob-korpus.stl
+python-3d $SKILL_DIR/scripts/kontrola-siatki.py ob-pokrywa.stl | tail -n 1
+env -u DISPLAY python-3d $SKILL_DIR/scripts/podglad-vtk.py ob-korpus.stl ob.png --rozmiar 400x300 2>/dev/null
+# oczekiwane: korpus
+# oczekiwane: wymiary 90.0 x 55.0 x 25.0
+# oczekiwane: wynik: nadaje sie do druku
+# oczekiwane: zapisano ob.png 400x300
+```
+
+Słupki śrub wnikają w ściankę o 0,5 mm: styczność bez nakładania dawała siatkę nieszczelną.
+
+### Kontrola wykrywa nieszczelną siatkę i naprawia dziurę
+
+```bash przepis
+python-3d - <<'PY'
+import trimesh
+m = trimesh.creation.box((10, 10, 10))
+m.faces = m.faces[:-2]
+m.export("dziura.stl")
+PY
+python-3d $SKILL_DIR/scripts/kontrola-siatki.py dziura.stl || echo "kod=$?"
+python-3d $SKILL_DIR/scripts/kontrola-siatki.py dziura.stl --napraw naprawiona.stl | tail -n 1
+python-3d $SKILL_DIR/scripts/kontrola-siatki.py naprawiona.stl | tail -n 1
+# oczekiwane: siatka nieszczelna
+# oczekiwane: kod=1
+# oczekiwane: wynik: nie nadaje sie do druku
+# oczekiwane: wynik: nadaje sie do druku
+```
+
 ### Model 3D z jednego zdjęcia (TripoSR)
 
 ```bash przepis
@@ -165,14 +209,20 @@ atlas tekstury zamiast kolorów wierzchołków.
 | ostrzeżenie VTK „bad X server connection” | brak `DISPLAY` | informacja: VTK przechodzi na EGL i renderuje poprawnie |
 | obraz VTK z obciętymi narożnikami | zakres odcinania kamery po obrocie | `ResetCamera()` po `Azimuth`/`Elevation` (robi to skrypt paczki) |
 | xatlas zwiększa liczbę wierzchołków | duplikaty na szwach UV | zachowanie poprawne |
+| STL nieszczelny, choć CAD pokazuje bryłę poprawną | bryły styczne bez nakładania | zakładka kilku dziesiątych milimetra przy `union` (`references/cad-z-kodu.md`) |
 | boolean daje nieszczelny wynik | wejście nieszczelne | `trimesh.repair.fill_holes`, kontrola `is_watertight` |
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
+| `references/cad-z-kodu.md` | modelujesz część albo obudowę: kolejność operacji, selektory, tolerancje druku, błędy CadQuery |
+| `references/siatki-naprawa-i-kontrola.md` | masz cudzą siatkę: kontrola, naprawa, operacje logiczne, uproszczenie z miarą, UV, chmury punktów |
+| `references/model-ze-zdjecia.md` | robisz model z jednego zdjęcia: przygotowanie, ocena, wady i poprawki TripoSR |
+| `scripts/kontrola-siatki.py` | przed drukiem i operacją logiczną: szczelność, części, objętość, opcjonalna naprawa |
 | `scripts/dekymacja-hausdorff.py` | upraszczasz siatkę i musisz wiedzieć, ile kształtu tracisz |
 | `scripts/podglad-vtk.py` | potrzebujesz miniatury PNG siatki STL, OBJ, PLY albo GLB bez Blendera |
+| `assets/obudowa-parametryczna.py` | wzorzec obudowy z pokrywą do zmiany parametrów (korpus STEP i STL, pokrywa STL) |
 
 ---
 
