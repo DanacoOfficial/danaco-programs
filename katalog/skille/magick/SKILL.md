@@ -1,6 +1,6 @@
 ---
 name: magick
-description: "Obrabia obrazy rastrowe ImageMagick 7: konwersja formatów, skalowanie, kadrowanie, tekst i znaki wodne, kompozycje warstw, mogrify do wsadów, montage, compare, CMYK przez profile ICC, a z delegatem z paczki także JPEG XL; gotowe skrypty do responsywnych obrazów na stronę z jakością dobieraną metryką SSIMULACRA2, grafik social media z kontrolą kontrastu, mockupu w perspektywie i audytu plików przed publikacją. Używaj zawsze, gdy pada skonwertuj, zmniejsz, przytnij, dodaj napis lub logo, znak wodny, miniatury, arkusz podglądów, porównaj dwa obrazy, CMYK do druku, usuń GPS i metadane, grafika na Facebook lub Instagram, mockup logo na ścianie, a także gdy łańcuch potrzebuje kompozycji przed koderem (cwebp, avifenc, cjxl, oxipng). Bardzo duże obrazy i szybkie wsady miniatur oddaj vips."
+description: "Przygotowuje obrazy do publikacji i druku ImageMagickiem 7 z kontrolą wzrokiem i miarą: skalowanie z właściwym filtrem i wyostrzeniem, przycięcie do kompozycji (trójpodział, punkt zainteresowania), profile kolorów sRGB i CMYK (ICC) z symulacją wydruku, napisy z polskimi znakami, znaki wodne i ramki, arkusze porównawcze (montage) do oceny Read-em na PNG, wsady setek plików z pomiarem czasu, eksport do WebP, AVIF, JPEG XL i JPEG z jakością dobraną miarą SSIMULACRA2 albo butteraugli przy najmniejszym pliku, grafiki social z kontrolą kontrastu, mockup w perspektywie, audyt GPS i metadanych. Używaj zawsze, gdy pada skonwertuj, zmniejsz, przytnij, kadr 16:9 lub 1:1, dodaj napis lub logo, znak wodny, miniatury, arkusz podglądów, porównaj dwa obrazy, CMYK do druku, usuń GPS, grafika na Facebook lub Instagram, mockup, najmniejszy plik przy tej samej jakości. Obrazy ponad 256 MP i tysiące zdjęć oddaj vips, bezstratny PNG oxipng."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -17,6 +17,24 @@ ImageMagick to kombajn do rastrów: każda operacja z wiersza poleceń, łańcuc
 Najmocniejszy tam, gdzie trzeba coś złożyć: tekst, logo, gradient, maska, cień, arkusz miniatur,
 porównanie wersji. Do samego skalowania tysięcy zdjęć i do obrazów powyżej 256 MP jest wolniejszy
 i bardziej pamięciożerny niż libvips.
+
+## Jak myśleć o zadaniu obrazowym
+
+Obraz ocenia się oczami i miarą, a nie kodem wyjścia. Najczęstszy błąd agenta: polecenie przeszło, więc wynik „jest dobry”, choć zdjęcie leży na boku, kadr ucina twarz, napis ginie na chmurze, a plik ma trzy razy za dużo bajtów. Pętla pracy:
+
+1. **Cel** (strona, social, druk, archiwum): od niego zależą piksele, kolor, format i miara (`references/przeplyw-pracy.md`).
+2. **Kadr** wokół punktu zainteresowania, w pełnej rozdzielczości (`references/kadr-i-kompozycja.md`, `scripts/kadruj-trojpodzial.sh`).
+3. **Skalowanie** w świetle liniowym, filtrem Lanczos, z lekkim wyostrzeniem po zmniejszeniu (`references/skalowanie-i-ostrosc.md`).
+4. **Nakładki** na przeskalowanym obrazie: napis czytelny w najgorszym miejscu, znak wodny, ramka (`references/nakladki-i-tekst.md`, `scripts/nakladki.sh`).
+5. **Eksport**: najmniejszy plik, który przechodzi próg miary; format wybiera pomiar, nie przyzwyczajenie (`references/kodery-i-miary.md`, `scripts/dobierz-jakosc.sh`).
+6. **Oko**: arkusz porównawczy i `Read` na PNG, w tym wycinek 100% (`references/arkusze-i-ocena-wzrokiem.md`, `scripts/arkusz-porownawczy.sh`).
+7. **Kontrola pliku i raport z liczbami** (`scripts/kontrola-obrazu.sh`, `references/kryteria-jakosci.md`).
+
+Trzy fakty, które zmieniają wynik (zmierzone 10.10.2026):
+
+- Skalowanie w sRGB zmniejsza jasność drobnych jasnych detali (szachownica 1 px: 128 zamiast 188 w świetle liniowym).
+- Ranking formatów zależy od zdjęcia: JPEG XL był najmniejszy na dwóch z czterech zdjęć (−20…−40% wobec WebP), na gładkim zdjęciu z ziarnem ten sam próg dał plik sześć razy większy niż AVIF.
+- Osiem równoległych procesów skraca wsad 7×; wybór między `magick` a `vips` ma przy zdjęciach 2 Mpx znaczenie drugorzędne.
 
 ## Kiedy `magick`, a kiedy inny program
 
@@ -229,48 +247,103 @@ bash "$SKILL_DIR/scripts/kontrola-obrazu.sh" czyste.jpg | grep -c PRYWATNO || tr
 # oczekiwane: 0
 ```
 
+### 9. Kadr z trójpodziałem do trzech proporcji
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/1920/9KgxAnq7eD0.jpg foto.jpg
+bash "$SKILL_DIR/scripts/kadruj-trojpodzial.sh" foto.jpg k169.jpg 16:9
+bash "$SKILL_DIR/scripts/kadruj-trojpodzial.sh" foto.jpg k45.jpg 4:5 55 40
+magick identify -format '%wx%h\n' k169.jpg k45.jpg
+# oczekiwane: punkt zainteresowania
+# oczekiwane: odchyłka od przecięcia trójpodziału
+# oczekiwane: 1920x1080
+# oczekiwane: 1031x1289
+```
+
+Proporcje 16:9 wycinają największe możliwe okno; ręczny punkt (55% szerokości, 40% wysokości) przesuwa okno 4:5 tak, by punkt padł na przecięcie linii.
+
+### 10. Arkusz porównawczy z wycinkiem 100% i mapą różnic
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/00lywQVV1S8.jpg foto.jpg
+magick foto.jpg wzor.png
+magick wzor.png -quality 85 dobry.jpg
+magick wzor.png -quality 20 slaby.jpg
+KOLUMNY=3 SZER=240 WYCINEK=160x120+200+150 ROZNICE=1 bash "$SKILL_DIR/scripts/arkusz-porownawczy.sh" arkusz.png wzor.png dobry.jpg slaby.jpg
+test -s arkusz.png && echo arkusz-gotowy
+# oczekiwane: arkusz
+# oczekiwane: arkusz-gotowy
+```
+
+Potem `Read` na `arkusz.png`: pierwszy rząd to wycinki w skali 100% z podpisem rozmiaru pliku, drugi to mapy różnic ×8.
+
+### 11. Napis z polskimi znakami, znak wodny i ramka
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/00lywQVV1S8.jpg foto.jpg
+bash "$SKILL_DIR/scripts/nakladki.sh" napis foto.jpg napis.jpg "Zażółć gęślą jaźń" dol 6
+bash "$SKILL_DIR/scripts/nakladki.sh" znak foto.jpg znak.jpg "© Danaco" kafelki 25
+bash "$SKILL_DIR/scripts/nakladki.sh" ramka foto.jpg ramka.jpg 5
+magick identify -format '%f %wx%h\n' ramka.jpg
+# oczekiwane: napis.jpg 640x427
+# oczekiwane: znak.jpg 640x427
+# oczekiwane: ramka.jpg 682x469
+```
+
+### 12. Wsad z pomiarem czasu i jakość dobrana miarą
+
+```bash przepis
+Z=/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad
+mkdir -p we; for f in 00lywQVV1S8 0-B75Xgap10 0-9HeeTVUpU PdQz_pivZ44; do cp "$Z/$f.jpg" we/; done
+bash "$SKILL_DIR/scripts/wsad-z-pomiarem.sh" we wy 300 webp magick 2 80
+bash "$SKILL_DIR/scripts/wsad-z-pomiarem.sh" we wy 300 webp vips 2 80
+magick we/00lywQVV1S8.jpg -resize 320x wzor.png
+bash "$SKILL_DIR/scripts/dobierz-jakosc.sh" wzor.png jak 70 "webp jpg"
+# oczekiwane: magick: 4 z 4 plików
+# oczekiwane: vips: 4 z 4 plików
+# oczekiwane: najmniejszy:
+```
+
+Skrypt zwraca tabelę z jakością, miarą i rozmiarem dla każdego formatu i wskazuje najmniejszy plik spełniający próg 70.
+
 ## Wydajność
 
-Pomiary 10.10.2026 na danaco-nexus (32 rdzenie, obciążenie serwera 70–120 przez innych agentów, więc
-czasy są zawyżone). Zadanie: 20 zdjęć 1920 px (9,9 MB) → WebP 800 px, jakość 80.
-
-| Program | Sposób | Czas | Wynik |
-|---|---|---|---|
-| `magick` | pętla, proces na zdjęcie | 14,3 s (0,72 s/zdjęcie) | 1016 KB, PSNR 37,4 dB |
-| `vipsthumbnail` | pętla, proces na zdjęcie | 7,0 s | 1020 KB, PSNR 36,9 dB |
-| `vipsthumbnail` | 8 procesów równolegle | 0,8 s | jak wyżej |
-| `sharp` | jeden proces, wzorzec `-i` | 2,8 s | 964 KB, PSNR 36,8 dB |
-
-Jakość wyników jest praktycznie równa (różnica 0,6 dB), więc do wsadów wybieraj `vips` albo `sharp`,
-a `magick` tam, gdzie potrzebna jest kompozycja. Skrypt `obrazy-www.sh` na zdjęciu 1920×3417 z bogatą
-fakturą (2 szerokości × 3 formaty z wyszukiwaniem jakości) trwał 97 s; na zdjęciu 640 px z jednym
-formatem — 1,2 s. Zapis JPEG XL przez delegat: 2,1 s dla 1200×1800 (sam `cjxl` 2,6 s, `vips` 3,9 s
-pod tym samym obciążeniem). Na współdzielonym serwerze uruchamiaj wsady z `nice -n 10`.
+Wsad równoległy procesów skraca czas kilkukrotnie (7× przy ośmiu procesach); na zdjęciach 2 Mpx `magick` z `OMP_NUM_THREADS=1` dorównuje `vipsthumbnail`, a przewaga `vips` pojawia się przy obrazach rzędu dziesiątek megapikseli. Zapis JPEG XL przez delegat: 2,1 s dla 1200×1800 (sam `cjxl` 2,6 s). Tabele pomiarów i zasady dla wspólnego serwera: `references/wsady-i-pomiar-czasu.md`; wyszukiwanie jakości trwa 5–12 s na format dla zdjęcia 1000 px przy czterech wątkach (`references/kodery-i-miary.md`).
 
 ## Pliki paczki
 
-- `scripts/obrazy-www.sh` — uruchamiaj, gdy zdjęcie ma trafić na stronę w kilku szerokościach
-  i formatach z jakością dobraną metryką; wypisuje tabelę i znacznik `<picture>`.
-- `scripts/social-grafiki.sh` — uruchamiaj przy komplecie grafik OG, Instagram i story z jednego
-  zdjęcia, z nagłówkiem, logo i kontrolą kontrastu tekstu.
-- `scripts/wstaw-w-perspektywe.sh` — uruchamiaj przy mockupie: logo albo plakat wstawiony
-  w czworokąt na zdjęciu (ściana, szyld, ekran).
-- `scripts/kontrola-obrazu.sh` — uruchamiaj przed publikacją albo oddaniem plików: profil, CMYK,
-  orientacja, GPS, autor, przepalenia.
-- `assets/delegates.xml` — wskazuj zmienną `MAGICK_CONFIGURE_PATH`, gdy trzeba czytać lub zapisać
-  JPEG XL.
-- `references/obrazy-www.md` — czytaj przy doborze formatów, progów jakości i `sizes` do strony.
-- `references/kompozycja-i-social.md` — czytaj przy grafikach z tekstem na zdjęciu i formatach mediów
-  społecznościowych.
-- `references/kolor-i-druk.md` — czytaj przy CMYK, profilach ICC, TAC i podglądzie wydruku.
-- `references/operatory-zaawansowane.md` — czytaj, gdy potrzebujesz geometrii `-resize`, podwyrażeń,
-  trybów `-compose`, `-fx` albo generatorów teł.
-- `references/przepisy-podstawowe.md` — czytaj przy codziennych operacjach: skalowanie jakościowe,
-  cień, winieta, przezroczystość, PDF i SVG.
-- `references/jpeg-xl.md` — czytaj, gdy delegat JPEG XL zachowuje się inaczej niż oczekujesz albo
-  wybierasz między `magick`, `cjxl` i `vips`.
-- `references/bledy.md` — czytaj, gdy wynik jest obrócony, wyblakły, za duży albo polecenie kończy
-  się błędem.
+Skrypty (uruchamiaj po zmiennej `$SKILL_DIR`):
+
+- `scripts/kadruj-trojpodzial.sh` — uruchamiaj przy zmianie proporcji obrazu: kadr z punktem zainteresowania na przecięciu trójpodziału.
+- `scripts/nakladki.sh` — uruchamiaj przy napisie, znaku wodnym albo ramce: gradient pod tekstem, cień, rozmiar od szerokości.
+- `scripts/arkusz-porownawczy.sh` — uruchamiaj, gdy porównujesz warianty albo kończysz pracę: arkusz z podpisami, wycinkiem 100% i mapą różnic do `Read`.
+- `scripts/dobierz-jakosc.sh` — uruchamiaj przy eksporcie: najmniejszy plik WebP, AVIF, JPEG XL, JPEG przy progu SSIMULACRA2 albo butteraugli.
+- `scripts/wsad-z-pomiarem.sh` — uruchamiaj przy dziesiątkach i setkach plików: równolegle, z czasem i porównaniem silników.
+- `scripts/obrazy-www.sh` — uruchamiaj, gdy zdjęcie ma trafić na stronę w kilku szerokościach: tabela i znacznik `<picture>`.
+- `scripts/social-grafiki.sh` — uruchamiaj przy kompletach grafik OG, Instagram i story: nagłówek, logo, kontrola kontrastu.
+- `scripts/wstaw-w-perspektywe.sh` — uruchamiaj przy mockupie: logo albo plakat w czworokącie na zdjęciu.
+- `scripts/kontrola-obrazu.sh` — uruchamiaj przed publikacją: profil, CMYK, orientacja, GPS, autor, przepalenia.
+- `assets/delegates.xml` — wskazuj zmienną `MAGICK_CONFIGURE_PATH`, gdy trzeba czytać lub zapisać JPEG XL.
+
+Wiedza (czytaj według potrzeby):
+
+- `references/przeplyw-pracy.md` — czytaj na początku zadania: cel, kolejność operacji, decyzje.
+- `references/kryteria-jakosci.md` — czytaj przed oddaniem: progi liczbowe i lista kontrolna.
+- `references/bledy-typowe-agenta.md` — czytaj przed oddaniem i przy wątpliwościach: dwadzieścia błędów z naprawą.
+- `references/skalowanie-i-ostrosc.md` — czytaj przy zmniejszaniu i powiększaniu: światło liniowe, filtr, wyostrzenie.
+- `references/kadr-i-kompozycja.md` — czytaj przy kadrowaniu: trójpodział, proporcje, strefy, pułapki `-gravity`.
+- `references/nakladki-i-tekst.md` — czytaj przy napisach, znakach wodnych i ramkach: czytelność, polskie znaki.
+- `references/kompozycja-i-social.md` — czytaj przy grafikach z tekstem i formatach mediów społecznościowych.
+- `references/kolor-i-druk.md` — czytaj przy CMYK, profilach ICC, zamiarze renderowania, TAC, spadzie i symulacji wydruku.
+- `references/kodery-i-miary.md` — czytaj przy wyborze formatu i jakości: tabele pomiarów, SSIMULACRA2 i butteraugli.
+- `references/obrazy-www.md` — czytaj przy `srcset`, `sizes` i obrazie nad zgięciem strony.
+- `references/arkusze-i-ocena-wzrokiem.md` — czytaj, gdy oceniasz wzrokiem: jak patrzeć na arkusz.
+- `references/wsady-i-pomiar-czasu.md` — czytaj przy wsadach: równoległość, czasy, kontrola po wsadzie.
+- `references/integracje.md` — czytaj, gdy zadanie sięga po `python-ocena`, `sd-cpp`, `ffmpeg`, `vips`, `oxipng`, `ect`.
+- `references/operatory-zaawansowane.md` — czytaj, gdy potrzebujesz geometrii `-resize`, trybów `-compose`, `-fx`, generatorów teł.
+- `references/przepisy-podstawowe.md` — czytaj przy codziennych operacjach: cień, winieta, przezroczystość, PDF, SVG.
+- `references/jpeg-xl.md` — czytaj, gdy delegat JPEG XL zachowuje się inaczej niż oczekujesz.
+- `references/bledy.md` — czytaj, gdy wynik jest obrócony, wyblakły, za duży albo polecenie kończy się błędem.
 
 ## Powiązane programy
 
