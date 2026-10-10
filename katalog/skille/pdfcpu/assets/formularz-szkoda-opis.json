@@ -1,0 +1,54 @@
+{
+  "skill": "pdfcpu",
+  "danaco-id": "danaco-id-0429",
+  "program": "pdfcpu",
+  "plik": "assets/formularz-szkoda-opis.json",
+  "tytul": "Zgłoszenie szkody komunikacyjnej",
+  "podtytul": "Wypełnij pola, a następnie odeślij formularz na adres działu szkód.",
+  "pola": [
+    {
+      "typ": "tekst",
+      "nazwa": "imie_nazwisko",
+      "etykieta": "Imię i nazwisko zgłaszającego"
+    },
+    {
+      "typ": "tekst",
+      "nazwa": "numer_polisy",
+      "etykieta": "Numer polisy"
+    },
+    {
+      "typ": "lista",
+      "nazwa": "miasto",
+      "etykieta": "Miejsce zdarzenia",
+      "opcje": [
+        "Łódź",
+        "Kraków",
+        "Gdańsk",
+        "Wrocław",
+        "Poznań"
+      ]
+    },
+    {
+      "typ": "wybor",
+      "nazwa": "rodzaj_pojazdu",
+      "etykieta": "Rodzaj pojazdu",
+      "opcje": [
+        "osobowy",
+        "dostawczy"
+      ]
+    },
+    {
+      "typ": "wielowiersz",
+      "nazwa": "opis_zdarzenia",
+      "etykieta": "Opis zdarzenia"
+    },
+    {
+      "typ": "zgoda",
+      "nazwa": "zgoda_kontakt",
+      "etykieta": "Kontakt",
+      "opis": "Zgadzam się na kontakt telefoniczny w sprawie szkody."
+    }
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `pdfcpu` · danaco-id-0429 · plik `assets/formularz-szkoda-opis.json`"
+}

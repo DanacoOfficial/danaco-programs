@@ -21,44 +21,44 @@ Kiedy czytać ten plik: gdy potrzebujesz podkomendy spoza przepisów w `SKILL.md
 | `bookmarks` | listowanie/import/eksport/usuwanie zakładek | eksport do JSON, edycja, import z powrotem |
 | `certificates` | listowanie/inspekcja/import/reset certyfikatów | podpisy cyfrowe — rzadko potrzebne w materiałach marketingowych |
 | `changeopw` / `changeupw` | zmiana hasła właściciela/użytkownika | wymaga znajomości starego hasła |
-| `collect` | złożenie niestandardowej sekwencji stron | `pdfcpu collect out.pdf in.pdf "3,1,2,1"` — dowolna kolejność i powtórzenia |
+| `collect` | złożenie niestandardowej sekwencji stron | `pdfcpu collect -p "3,1,2,1" we.pdf wy.pdf` — dowolna kolejność i powtórzenia |
 | `completion` | skrypt uzupełniania powłoki | nieistotne w pracy automatycznej |
 | `config` | listowanie/reset konfiguracji | `-c disable` częściej wystarcza |
 | `create` | tworzenie PDF z JSON (formularze, prosta treść) | do prostych formularzy programowych, nie do składu wizualnego |
-| `crop` | ustawienie CropBox | `pdfcpu crop '5' in.pdf out.pdf` — margines 5pt ze wszystkich stron |
+| `crop` | ustawienie CropBox | `pdfcpu crop -u mm "10" we.pdf wy.pdf` — CropBox 10 mm do środka |
 | `cut` | cięcie stron poziomo/pionowo na części | przeciwieństwo `nup` |
-| `decrypt` | usunięcie hasła | patrz przepis 6 w SKILL.md |
-| `encrypt` | ustawienie hasła i szyfrowania | patrz przepis 6 i 13 |
+| `decrypt` | usunięcie hasła | `druk-i-zabezpieczenia.md` |
+| `encrypt` | ustawienie hasła i szyfrowania | `druk-i-zabezpieczenia.md` |
 | `extract` | wyciąganie obrazów/fontów/treści/stron/metadanych | `-mode image\|font\|content\|page\|meta` |
 | `fonts` | instalacja/lista/karty wzorcowe fontów | `pdfcpu fonts install ścieżka.ttf` — dorzuca font TTF do zasobów pdfcpu (np. gdy trzeba osadzić font z polskimi znakami do watermarku) |
 | `form` | listowanie/usuwanie pól/blokowanie/eksport/wypełnianie formularza z JSON lub CSV | `pdfcpu form fill formularz.pdf dane.json wynik.pdf` |
 | `grid` | siatka miniatur stron lub obrazów do przeglądu | dobry szybki podgląd wielostronicowego dokumentu bez renderowania każdej strony osobno |
 | `images` | listowanie/ekstrakcja/aktualizacja obrazów w PDF | `images update` podmienia konkretny obraz bez przebudowy całej strony |
 | `import` | konwersja obrazów do PDF | `pdfcpu import "form:A4" out.pdf zdjecie1.jpg zdjecie2.jpg` — szybkie „obrazy → PDF” bez ImageMagick |
-| `info` | informacje o pliku | patrz przepis 11 |
+| `info` | informacje o pliku | `pdfcpu info plik.pdf` |
 | `keywords` | listowanie/dodawanie/usuwanie słów kluczowych | metadane SEO/katalogowe dokumentu |
-| `merge` | łączenie PDF-ów | patrz przepis 2 |
+| `merge` | łączenie PDF-ów | `strony-laczenie-dzielenie.md` |
 | `ndown` | podział jednej strony symetrycznie na N stron | odwrotność `nup` z zachowaniem proporcji |
-| `nup` | układ N stron na arkusz | patrz przepis 8, zawsze z `form:` |
-| `optimize` | usuwanie zbędnych zasobów | patrz przepis 9 |
+| `nup` | układ N stron na arkusz | `druk-i-zabezpieczenia.md`, zawsze z `form:` |
+| `optimize` | usuwanie zbędnych zasobów | `walidacja-i-optymalizacja.md` |
 | `pagelayout` / `pagemode` | ustawienia widoku dokumentu (jednostronicowy/dwustronicowy, zakładki otwarte) | kosmetyka Acrobata/Preview, nie wpływa na treść |
-| `pages` | wstawianie/usuwanie wybranych stron | `pdfcpu pages remove in.pdf "2,4" out.pdf` |
+| `pages` | wstawianie/usuwanie wybranych stron | `pdfcpu pages remove -p 2,4 we.pdf wy.pdf` |
 | `paper` | lista obsługiwanych rozmiarów papieru | `pdfcpu paper` — pełna lista A0–A10, Letter, Legal, Tabloid itd. |
-| `permissions` | listowanie/ustawianie uprawnień dostępu | patrz przepis 13 |
+| `permissions` | listowanie/ustawianie uprawnień dostępu | `druk-i-zabezpieczenia.md` |
 | `portfolio` | listowanie/dodawanie/usuwanie/ekstrakcja wpisów portfolio PDF | rzadka funkcja, kolekcje plików w jednym PDF |
 | `poster` | podział strony na siatkę arkuszy do druku i sklejenia | duże plakaty z drukarki biurowej A4 |
 | `properties` | listowanie/dodawanie/usuwanie właściwości dokumentu | Title/Author/Subject — metadane widoczne w eksploratorze plików |
 | `resize` | skalowanie wybranych stron | `pdfcpu resize "scale:0.5" in.pdf out.pdf` |
-| `rotate` | obrót wybranych stron | patrz przepis 10, kąt = wielokrotność 90 |
+| `rotate` | obrót wybranych stron | `pdfcpu rotate -p 2 we.pdf 90 wy.pdf`, kąt = wielokrotność 90 |
 | `selectedpages` | wydruk definicji składni `-pages` | pomoc referencyjna, nie operacja |
 | `signatures` | usuwanie sygnatur/walidacja integralności | kontrola podpisów cyfrowych |
-| `split` | podział pliku | patrz przepis 5 |
-| `stamp` | pieczęć nad treścią strony | patrz przepis 4 |
+| `split` | podział pliku | `strony-laczenie-dzielenie.md` |
+| `stamp` | pieczęć nad treścią strony | `stemple-i-znaki-wodne.md` |
 | `trim` | wersja przycięta wg wybranych stron | tworzy nowy plik tylko z wybranymi stronami w zadanym boxie |
-| `validate` | kontrola zgodności ze specyfikacją | patrz przepis 1 |
+| `validate` | kontrola zgodności ze specyfikacją | `walidacja-i-optymalizacja.md` |
 | `version` | wypisanie wersji | `pdfcpu version` |
 | `viewerpref` | preferencje przeglądarki PDF (pełny ekran, tryb strony) | kosmetyka czytnika |
-| `watermark` | znak wodny pod treścią strony | patrz przepis 3 |
+| `watermark` | znak wodny pod treścią strony | `stemple-i-znaki-wodne.md` |
 | `zoom` | przybliżenie/oddalenie wybranych stron | zmiana efektywnego kadru bez zmiany rozmiaru strony |
 
 ## Składnia opisu (`description`) dla watermark/stamp
@@ -77,7 +77,7 @@ Ciąg `klucz:wartość` rozdzielony przecinkami, przekazywany jako **drugi** arg
 - `margins`, `border` — dodatkowa ramka wokół znaku.
 - `mode:ul` (underlay) domyślne dla `watermark`, `mode:ov` (overlay) domyślne dla `stamp` — rzadko trzeba nadpisywać, bo różnica jest już zaszyta w nazwie podkomendy.
 
-Przykład tekstu z numeracją stron w stopce: `pdfcpu stamp add --force "Strona %p z %P" "pos:bc, points:9, scale:1.0 abs, op:0.6" in.pdf out.pdf --mode text`.
+Przykład tekstu z numeracją stron w stopce: `pdfcpu stamp add -- "Strona %p z %P" "fontname:Roboto-Regular, points:9, pos:bc, scale:1 abs, op:0.6" we.pdf wy.pdf`.
 
 ## Składnia boxów (`boxes add`)
 
@@ -100,7 +100,7 @@ Pełna lista przez `pdfcpu paper` (dziesiątki pozycji); najczęściej używane 
 
 ## Kody wyjścia i parsowanie w skryptach agenta
 
-pdfcpu zwraca kod 0 przy sukcesie, niezerowy przy błędzie — ale (patrz pułapka w SKILL.md) niektóre komendy wypisują linię `writing outFile...` na stdout/stderr **przed** faktycznym zakończeniem operacji, więc sama obecność tej linii w logu nie jest dowodem sukcesu. Wzorzec bezpiecznego wywołania w skrypcie:
+pdfcpu zwraca kod 0 przy sukcesie, niezerowy przy błędzie — ale (patrz pułapka w SKILL.md) komunikat `writing wynik.pdf...` pojawia się **przed** operacją (także gdy kończy się błędem i pliku nie ma), więc sama obecność tej linii w logu nie jest dowodem sukcesu; dowodem jest kod 0 i plik, który przechodzi `kontrola-pdf.py`. Wzorzec bezpiecznego wywołania w skrypcie:
 
 ```bash
 if pdfcpu validate --mode strict --force -q wynik.pdf; then

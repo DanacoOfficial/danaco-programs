@@ -1,0 +1,44 @@
+{
+  "skill": "pdfcpu",
+  "danaco-id": "danaco-id-0429",
+  "program": "pdfcpu",
+  "plik": "assets/formularz-szkoda-dane.json",
+  "forms": [
+    {
+      "textfield": [
+        {
+          "name": "imie_nazwisko",
+          "value": "Zażółć Gęślą-Jaźń"
+        },
+        {
+          "name": "numer_polisy",
+          "value": "PL/2026/00417"
+        },
+        {
+          "name": "opis_zdarzenia",
+          "value": "Uszkodzony błotnik i wgniecenie lewych drzwi po zderzeniu na skrzyżowaniu. Świadek: Łukasz Żółć, telefon 600 700 800."
+        }
+      ],
+      "checkbox": [
+        {
+          "name": "zgoda_kontakt",
+          "value": true
+        }
+      ],
+      "radiobuttongroup": [
+        {
+          "name": "rodzaj_pojazdu",
+          "value": "dostawczy"
+        }
+      ],
+      "combobox": [
+        {
+          "name": "miasto",
+          "value": "Łódź"
+        }
+      ]
+    }
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `pdfcpu` · danaco-id-0429 · plik `assets/formularz-szkoda-dane.json`"
+}

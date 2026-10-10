@@ -1,8 +1,8 @@
 ---
 name: pdfcpu
-description: "pdfcpu 0.15 (Go) wykonuje szybkie operacje na gotowych PDF: walidacja relaxed i strict, scalanie i dzielenie, znaki wodne i stemple z numeracją stron (polskie znaki tylko z fontem TrueType, np. Roboto-Regular), ramki druku TrimBox i BleedBox w mm, n-up i broszura na A4, szyfrowanie AES-256 z uprawnieniami, formularze z JSON, optymalizacja, obrót i wyciąganie obrazów. Używaj zawsze, gdy pada: dodaj numerację stron albo znak wodny WERSJA ROBOCZA, ustaw spady i TrimBox pod drukarnię, 4 strony na arkuszu A4, broszura do zszycia, zabezpiecz PDF hasłem, sprawdź poprawność PDF przed wysyłką. Raster i redakcję robi mutool, CMYK i kompresję zdjęć gs, bezstratne scalanie z zakładkami qpdf."
+description: "pdfcpu 0.15 (Go) do codziennej pracy z gotowymi plikami PDF: formularze interaktywne AcroForm (lista pól, eksport i wypełnianie z JSON i CSV, seria z jednego wzorca, blokowanie, wypalenie wartości z polskimi znakami), edycja stron (usuń, wstaw, zbierz w nowej kolejności, obróć, przytnij), łączenie z zakładkami i dzielenie, stemple, znaki wodne i numeracja stron fontem Roboto-Regular, ramki druku TrimBox i BleedBox, n-up i broszura, hasła AES-256, walidacja i optymalizacja, a wynik zawsze kontrolowany zrzutem strony. Używaj zawsze, gdy zadanie dotyczy gotowego PDF: wypełnij formularz, wyeksportuj dane z formularza, zablokuj pola, usuń stronę, połącz, podziel, dodaj numerację albo znak wodny, sprawdź PDF przed wysyłką, także gdy nikt nie wspomina o pdfcpu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie pdfcpu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie pdfcpu; skrypty paczki przez python-dokumenty-2 (pypdf, Pillow); kontrola wzrokowa przez mutool; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0429
   program: pdfcpu
@@ -11,81 +11,191 @@ metadata:
   wersja-programu: "0.15.0"
 ---
 
-# pdfcpu — oznaczenia, ramki druku i przygotowanie PDF
+# pdfcpu: gotowe PDF bez okna, z kontrolą wyniku
 
-`pdfcpu` operuje na strukturze istniejącego PDF: strony, ramki, nakładki, szyfrowanie, metadane, formularze.
-Operacja na typowym dokumencie trwa kilkadziesiąt milisekund. Nie renderuje, nie zmienia kolorów i nie edytuje
-tekstu strony.
+Paczka uczy trzech rzeczy, których agent sam z siebie nie robi dobrze przy plikach PDF:
 
-## 1. Kiedy pdfcpu, a kiedy inny program
+1. **Pracować narzędziem na strukturze pliku, a nie przepisywać dokument.** Strona, pole formularza, stempel i ramka
+   druku to obiekty, które `pdfcpu` zmienia w kilkadziesiąt milisekund, bez utraty reszty dokumentu.
+2. **Dbać o polskie znaki w każdym miejscu, gdzie `pdfcpu` coś pisze**: stempel, numeracja, znak wodny i pole
+   formularza. Fonty standardowe PDF gubią ą, ę, ł, ś, ż, ź, ć, ń po cichu, a pole formularza z `WinAnsiEncoding`
+   pokazuje je jako puste albo nieczytelne (pomiar: `references/formularze-acroform.md`).
+3. **Oglądać wynik.** `Kod 0` i „validation ok” nie mówią, że formularz widać, a numer strony stoi w dobrym miejscu.
+   Każda operacja kończy się `scripts/kontrola-pdf.py` (walidacja, frazy, wartości pól, zrzuty PNG, arkusz) i odczytem
+   obrazu narzędziem Read.
 
-| Zadanie | Program |
+Trzecia oś katalogu (codzienna praca z gotowymi plikami): dokument z `libreoffice` (DOCX, XLSX, PPTX, ODT do PDF)
+trafia do `pdfcpu`, który go łączy, numeruje, oznacza i zabezpiecza; skan ze złą jakością tekstu idzie do `ocrmypdf`.
+
+## Kiedy co
+
+| Zadanie | Sięgnij po |
 |---|---|
-| znak wodny, stempel, numeracja stron, ramki druku, n-up, broszura, hasło, formularz | `pdfcpu` |
-| podgląd strony, redakcja danych | `mutool` |
-| zmniejszenie zdjęć, CMYK z profilem, PDF/A | `gs` |
-| scalanie z zachowaniem zakładek, linearyzacja, naprawa | `qpdf` |
-| impozycja zaawansowana (składki, arkusze drukarskie) | `pdfimpose` |
-| zgodność PDF/A i PDF/UA | `verapdf` |
+| lista pól, eksport danych, wypełnienie z JSON, seria z CSV, blokada pól | `pdfcpu form` (`references/formularze-acroform.md`) |
+| nowy formularz z opisu w JSON (do prób, wzorców, dokumentów własnych) | `scripts/buduj-formularz.py` |
+| formularz wypełniony ma wyglądać tak samo wszędzie i na wydruku | `scripts/wypal-formularz.py` |
+| usuń, wstaw, zbierz strony, obróć, przytnij, zmień kolejność | `pdfcpu pages`, `collect`, `rotate`, `crop` (`references/strony-laczenie-dzielenie.md`) |
+| połącz pliki, dziel po N stronach | `pdfcpu merge`, `split` |
+| numeracja „Strona 2 z 9”, POUFNE, KOPIA, WERSJA ROBOCZA | `pdfcpu stamp`, `watermark` (`references/stemple-i-znaki-wodne.md`) |
+| TrimBox, BleedBox, n-up, broszura, hasło AES-256 | `pdfcpu boxes`, `nup`, `booklet`, `encrypt` (`references/druk-i-zabezpieczenia.md`) |
+| plik się nie otwiera albo jest za duży | `pdfcpu validate`, `optimize` (`references/walidacja-i-optymalizacja.md`) |
+| ocena wyniku przed oddaniem | `scripts/kontrola-pdf.py` (`references/kryteria-jakosci.md`) |
+| redakcja danych osobowych, zrzut strony | `mutool` |
+| scalanie z zachowaniem zakładek i naprawa uszkodzonego pliku, linearyzacja | `qpdf` |
+| CMYK, PDF/A z profilem, zmniejszanie zdjęć | `gs`; zgodność PDF/A i PDF/UA: `verapdf` |
+| dokument Office do PDF | `libreoffice` (`references/integracje.md`) |
+| skan do tekstu | `ocrmypdf` |
 
-## 2. Uruchamianie
+## Jak myśleć o zadaniu
 
-- `pdfcpu version` (0.15.0). Konfiguracja i fonty użytkownika: `~/.config/pdfcpu/` (`config.yml`, `fonts/`).
-  Na kontach admin i agent jest font **Roboto-Regular** z polskimi znakami (`pdfcpu fonts list`).
-- Opisy (`"klucz:wartość, …"`) podawaj po `--`: `pdfcpu stamp add -- "tekst" "opis" we.pdf wy.pdf`. Klucze pisz
-  w pełni (`scale:`, `rot:`, `op:`); skrót `sc:` daje `ambiguous parameter prefix`. Tryb stempla to `-m text`.
-- Jednostki: domyślnie punkty; `-u mm` (także `cm`, `in`) dla ramek i marginesów. `"3mm"` w opisie to błąd.
-- Katalog docelowy `split` i `extract` musi istnieć.
-- Istniejący plik wyjściowy nie jest nadpisywany (`refusing to overwrite existing file`, kod 1); dodaj `--force`.
-- Komunikaty `writing …`, `optimizing…` idą na standardowe wyjście; w skryptach kieruj je do `/dev/null`.
+1. **Co ma zobaczyć i zrobić odbiorca.** Wypełniony formularz do dalszej edycji (zostaw pola), do archiwum lub druku
+   (wypal wartości, usuń pola), do rozesłania z danymi, których nikt nie ma zmieniać (wypal albo `form lock`).
+2. **Dane w JSON zamiast pisania po PDF.** Najpierw `form export`, potem edycja wartości, potem `form fill`.
+   JSON pisany ręcznie od zera myli typy pól (`checkbox` to `true`/`false`, `radiobuttongroup` to tekst opcji).
+3. **Jedna operacja, jeden plik, kontrola.** Łańcuch operacji prowadź plik po pliku (`we.pdf` → `etap1.pdf` →
+   `wynik.pdf`) i po każdej, która zmienia wygląd, odczytaj zrzut. Na końcu łańcucha jedno `optimize`.
+4. **Zacznij od zmierzenia pliku.** `pdfcpu info`, `form list`, `boxes list -u mm`: liczba stron, rozmiar, pola,
+   szyfrowanie. Operacja na złym założeniu (inne rozmiary stron, pola z innego wzorca) daje poprawny technicznie plik,
+   który jest zły.
+5. **Polskie znaki to osobny krok kontroli.** Fraza z ł, ż i ą musi się znaleźć w tekście strony po operacji
+   (`kontrola-pdf.py --fraza`) i być widoczna na zrzucie.
+6. **Obejrzyj.** `kontrola-pdf.py` zapisuje `strona-N.png` i `arkusz.png`; odczytaj je narzędziem Read. Maksymalnie
+   trzy iteracje poprawek, potem raport z uwagami.
+7. **Raport z dowodem:** polecenia, liczba stron, wynik kontroli, co zostało w pliku (pola, hasło, nakładki).
 
-## 3. Polskie znaki w nakładkach
+## Zasady każdego wywołania
 
-Znaki wodne i stemple domyślnie używają fontów standardowych PDF (Helvetica, Times, Courier) bez polskich liter:
-„KOPIA – zażółć” zamienia się po cichu w „KOPIA – za ó”. Każda nakładka z polskim tekstem musi mieć `fontname:`
-fontu TrueType z polskimi znakami (`fontname:Roboto-Regular` albo krój marki po `pdfcpu fonts install kroj.ttf`).
-Tekst nakładki odczytasz `mutool draw -F txt` (`pdftotext` go nie widzi).
+- `pdfcpu` nie nadpisuje istniejącego pliku wyjściowego (kod 1, `refusing to overwrite`); dodaj `--force` albo nową nazwę.
+- Komunikat `writing wynik.pdf...` pojawia się **przed** operacją. Sukces to kod 0 i plik, który przechodzi
+  `kontrola-pdf.py`. Przy błędzie walidacji danych wejściowych pliku wynikowego nie ma.
+- Opisy nakładek podajesz po `--`: `pdfcpu stamp add -- "tekst" "opis" we.pdf wy.pdf`. Klucze w pełni (`scale:`,
+  `rot:`, `op:`); jednostki flagą `-u mm`, nie w opisie.
+- Zakres stron to `-p 2-3` (`-p "3,1,1"` dla `collect`). Katalog docelowy `split` i `extract` musi istnieć.
+- Konfiguracja i fonty konta: `~/.config/pdfcpu` (`pdfcpu fonts list`; na koncie admin i agent jest Roboto-Regular).
+- Sekretów (hasła) nie wpisujesz do poleceń zapisywanych w raporcie; trzymaj je w zmiennej środowiskowej.
 
-## 4. Ramki druku i spady
+## Przepisy
 
-- **MediaBox** to cały arkusz pliku, **TrimBox** format netto po obcięciu, **BleedBox** obszar spadu.
-- Spad musi być w treści: dokument A4 przygotuj jako 216 × 303 mm (w typst `#set page(width: 216mm, height:
-  303mm)`), potem ustaw TrimBox 3 mm do środka. `trim:3` na zwykłym A4 daje format netto 204 × 291 mm — zły produkt.
-- Spad, margines bezpieczny i format podaje drukarnia.
-
-## 5. Przepisy
-
-### Przepis 1: bramka poprawności
+### Formularz od opisu do wypełnienia z polskimi znakami i kontroli pól
 
 ```bash przepis
-printf '#set text(lang: "pl")\n= Oferta\nTreść.\n' > o.typ
-typst compile o.typ oferta.pdf
-pdfcpu validate oferta.pdf
-pdfcpu validate --mode strict oferta.pdf 2>&1 | grep -o 'invalid date' || true
-# oczekiwane: validation ok
-# oczekiwane: invalid date
+python3 $SKILL_DIR/scripts/buduj-formularz.py $SKILL_DIR/assets/formularz-szkoda-opis.json formularz.pdf
+pdfcpu form list formularz.pdf | grep -c Textfield
+pdfcpu form fill formularz.pdf $SKILL_DIR/assets/formularz-szkoda-dane.json wypelniony.pdf > /dev/null
+python-dokumenty-2 $SKILL_DIR/scripts/kontrola-pdf.py wypelniony.pdf --katalog kw --pole "imie_nazwisko=Zażółć Gęślą-Jaźń" --pole rodzaj_pojazdu=dostawczy --pole miasto=Łódź
+# oczekiwane: 3
+# oczekiwane: pole imie_nazwisko: 'Zażółć Gęślą-Jaźń'
+# oczekiwane: podsumowanie: błędów 0
 ```
 
-Tryb relaxed traktuj jako twardą bramkę. Tryb strict zgłasza w plikach z typst i img2pdf daty w postaci
-`D:20261010…Z` (kod 1), choć są poprawne w PDF 2.0; uszkodzone obiekty, brak fontów i błędny xref naprawiaj
-(`qpdf`, `mutool clean`).
+Wartości w polach są poprawne w danych (`/V`), ale **wygląd pola z polskimi literami zależy od czytnika**: stworzone przez
+`pdfcpu` pole używa kodowania `WinAnsiEncoding`, w którym nie ma ą, ę, ł, ś, ż, ź, ć, ń. Dlatego do dokumentu, który
+ktoś ma przeczytać lub wydrukować, służy następny przepis.
 
-### Przepis 2: numeracja stron i stempel z polskimi znakami
+### Wypalenie wypełnionego formularza (wygląd niezależny od czytnika)
 
 ```bash przepis
-printf '= Raport\n#pagebreak()\n= Część druga\n' > r.typ
-typst compile r.typ raport.pdf
+python3 $SKILL_DIR/scripts/buduj-formularz.py $SKILL_DIR/assets/formularz-szkoda-opis.json formularz.pdf
+pdfcpu form fill formularz.pdf $SKILL_DIR/assets/formularz-szkoda-dane.json wypelniony.pdf > /dev/null
+python-dokumenty-2 $SKILL_DIR/scripts/wypal-formularz.py wypelniony.pdf stala.pdf
+python-dokumenty-2 $SKILL_DIR/scripts/kontrola-pdf.py stala.pdf --katalog kw --bez-pol --stron 1 --fraza "Zażółć Gęślą-Jaźń" --fraza "Łódź" --fraza "Łukasz Żółć"
+# oczekiwane: nadrukowano 6 pól, usunięto 6 pól interaktywnych
+# oczekiwane: fraza 'Łukasz Żółć': jest
+# oczekiwane: podsumowanie: błędów 0
+```
+
+Po wypaleniu obejrzyj `kw/strona-1.png` (Read): wartości stoją nad podkreśleniami, znacznik X przy wybranej opcji i
+zgodzie, brak pustych prostokątów po polach. Wzorcowy wynik opisuje `references/przyklady-rozpracowane.md`.
+
+### Seria formularzy z CSV (jeden plik wynikowy)
+
+```bash przepis
+python3 $SKILL_DIR/scripts/buduj-formularz.py $SKILL_DIR/assets/formularz-szkoda-opis.json wzor.pdf
+printf 'imie_nazwisko,numer_polisy,miasto\nZażółć Gęślą,PL/1,Łódź\nŁukasz Żółć,PL/2,Gdańsk\n' > serie.csv
+mkdir seria
+pdfcpu form multifill -m merge wzor.pdf serie.csv seria > /dev/null
+pdfinfo seria/wzor.pdf | grep Pages
+pdfcpu form list seria/wzor.pdf | grep -E 'imie_nazwisko|Łukasz' | cut -c1-110
+# oczekiwane: Pages:           2
+# oczekiwane: Łukasz Żółć
+```
+
+Pierwszy wiersz CSV to nazwy pól z `form export`; tryb `-m merge` daje jeden plik z kolejnymi instancjami (pola
+kolejnych instancji dostają przedrostek, np. `6.imie_nazwisko`, więc nazw nie szukaj po równości), tryb domyślny osobny
+plik na wiersz (`wzor_01.pdf`, `wzor_02.pdf`). Katalog docelowy musi istnieć.
+
+### Blokada pól po wypełnieniu
+
+```bash przepis
+python3 $SKILL_DIR/scripts/buduj-formularz.py $SKILL_DIR/assets/formularz-szkoda-opis.json wzor.pdf
+pdfcpu form fill wzor.pdf $SKILL_DIR/assets/formularz-szkoda-dane.json wypelniony.pdf > /dev/null
+pdfcpu form lock wypelniony.pdf zablokowany.pdf > /dev/null
+pdfcpu form export zablokowany.pdf dane-po-blokadzie.json > /dev/null
+grep -c '"locked": true' dane-po-blokadzie.json
+# oczekiwane: 6
+```
+
+`form lock` ustawia pola tylko do odczytu; nie jest zabezpieczeniem kryptograficznym. Dokument, którego treści nikt nie
+ma zmienić, dostaje dodatkowo hasło właściciela (`references/druk-i-zabezpieczenia.md`) albo jest wypalony.
+
+### Numeracja stron i stempel z polskimi znakami
+
+```bash przepis
+cat > r.json <<'EOF2'
+{"paper": "A4P", "pages": {
+ "1": {"content": {"text": [{"value": "Raport kwartalny", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}},
+ "2": {"content": {"text": [{"value": "Wyniki – zażółć gęślą jaźń", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}}}}
+EOF2
+pdfcpu create r.json raport.pdf > /dev/null
 pdfcpu stamp add -- "Strona %p z %P" "fontname:Roboto-Regular, points:9, pos:bc, off:0 20, scale:1 abs, rot:0" raport.pdf num.pdf > /dev/null
-pdfcpu stamp add -- "KOPIA – zażółć" "fontname:Roboto-Regular, scale:0.5 rel, rot:45, op:0.3" num.pdf kopia.pdf > /dev/null
-mutool draw -F txt -o - kopia.pdf 2>/dev/null | grep -E 'Strona 2 z 2|KOPIA' | sort -u
-# oczekiwane: Strona 2 z 2
-# oczekiwane: KOPIA – zażółć
+pdfcpu stamp add -p 2 -- "POUFNE – Łódź" "fontname:Roboto-Regular, points:14, pos:tr, off:-30 -30, scale:1 abs, rot:0, fillcolor:#B42318" num.pdf kopia.pdf > /dev/null
+python-dokumenty-2 $SKILL_DIR/scripts/kontrola-pdf.py kopia.pdf --katalog kw --fraza "Strona 2 z 2" --fraza "POUFNE – Łódź" --stron 2
+# oczekiwane: fraza 'Strona 2 z 2': jest
+# oczekiwane: fraza 'POUFNE – Łódź': jest
+# oczekiwane: podsumowanie: błędów 0
 ```
 
-`stamp` rysuje nad treścią, `watermark` pod treścią (zasłaniają go zdjęcia i tła). Nakładkę usuwa
-`pdfcpu stamp remove` albo `watermark remove`.
+`stamp` rysuje nad treścią, `watermark` pod treścią (zasłaniają go zdjęcia i tła). Nakładkę usuwa `stamp remove`.
 
-### Przepis 3: spady pod drukarnię
+### Strony: usuń, zbierz w nowej kolejności, połącz z zakładkami, podziel
+
+```bash przepis
+cat > s.json <<'EOF2'
+{"paper": "A4P", "pages": {
+ "1": {"content": {"text": [{"value": "Okładka", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}},
+ "2": {"content": {"text": [{"value": "Wstęp", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}},
+ "3": {"content": {"text": [{"value": "Aneks", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}}}}
+EOF2
+pdfcpu create s.json dokument.pdf > /dev/null
+pdfcpu pages remove -p 2 dokument.pdf bez-wstepu.pdf > /dev/null
+pdfcpu collect -p "3,1" dokument.pdf odwrotnie.pdf > /dev/null
+pdfcpu merge -b razem.pdf bez-wstepu.pdf odwrotnie.pdf > /dev/null
+mkdir czesci
+pdfcpu split razem.pdf czesci > /dev/null
+echo "bez=$(pdfinfo bez-wstepu.pdf | awk '/^Pages/ {print $2}') razem=$(pdfinfo razem.pdf | awk '/^Pages/ {print $2}') pliki=$(ls czesci | wc -l)"
+mutool draw -F txt -o - odwrotnie.pdf 2>/dev/null | head -1
+# oczekiwane: bez=2 razem=4 pliki=4
+# oczekiwane: Aneks
+```
+
+### Bramka poprawności
+
+```bash przepis
+cat > b.json <<'EOF2'
+{"paper": "A4P", "pages": {"1": {"content": {"text": [{"value": "Oferta", "anchor": "tl", "dx": 50, "dy": -60, "font": {"name": "Roboto-Regular", "size": 18}}]}}}}
+EOF2
+pdfcpu create b.json oferta.pdf > /dev/null
+pdfcpu validate oferta.pdf
+printf '%%PDF-1.7\nuszkodzony plik' > zly.pdf
+pdfcpu validate zly.pdf 2>&1 | tail -1 || true
+# oczekiwane: validation ok
+# oczekiwane: read context
+```
+
+Tryb `relaxed` jest twardą bramką. Tryb `strict` zgłasza w plikach z `typst` i `img2pdf` poprawne daty jako `invalid date`;
+nie traktuj tego jako uszkodzenia (`references/walidacja-i-optymalizacja.md`).
+
+### Spady pod drukarnię
 
 ```bash przepis
 printf '#set page(width: 216mm, height: 303mm)\n= Ulotka\n' > u.typ
@@ -95,93 +205,45 @@ pdfcpu boxes list -u mm ulotka-boxy.pdf | grep TrimBox
 # oczekiwane: w=210.00 h=297.00
 ```
 
-### Przepis 4: 4 strony na arkuszu i broszura
-
-```bash przepis
-printf '= 1\n#pagebreak()\n= 2\n#pagebreak()\n= 3\n#pagebreak()\n= 4\n' > c.typ
-typst compile c.typ katalog.pdf
-pdfcpu nup -- "form:A4, border:off, margin:5" podglad-4up.pdf 4 katalog.pdf > /dev/null
-pdfcpu booklet -- "formsize:A4" broszura.pdf 2 katalog.pdf > /dev/null
-echo "nup=$(pdfinfo podglad-4up.pdf | awk '/^Pages/ {print $2}') broszura=$(pdfinfo broszura.pdf | awk '/^Pages/ {print $2}')"
-# oczekiwane: nup=1 broszura=2
-```
-
-Zawsze podawaj format arkusza (`form:`, `formsize:`), inaczej pdfcpu weźmie wymiar pierwszej strony. Broszura
-wymaga liczby stron podzielnej przez 4 (dopełnij: `pdfcpu pages insert -p 4 -m after we.pdf wy.pdf`); strony A4
-na broszurze A4 są zmniejszane do A5.
-
-### Przepis 5: hasło dla klienta z prawem druku
-
-```bash przepis
-printf '= Oferta poufna\n' > p.typ
-typst compile p.typ oferta.pdf
-HASLO=odczyt-2026
-pdfcpu encrypt --key 256 --upw "$HASLO" --opw wlasciciel-2026 --perm print oferta.pdf oferta-haslo.pdf > /dev/null
-pdfcpu info --upw "$HASLO" oferta-haslo.pdf | grep Encrypted
-pdfcpu decrypt --upw "$HASLO" oferta-haslo.pdf oferta-jawna.pdf > /dev/null
-pdfcpu info oferta-jawna.pdf | grep Encrypted
-# oczekiwane: Encrypted: Yes
-# oczekiwane: Encrypted: No
-```
-
-Domyślne uprawnienia to `none`: klient otworzy plik, ale program może odmówić druku — szyfruj z `--perm print`
-albo `--perm all`. Hasła są opcjami długimi (`--upw`; `-upw` daje `unknown shorthand flag`). W pracy z klientem
-hasło trzymaj w zmiennej albo pliku 0600 i przekaż innym kanałem niż plik. Szyfrowanie po podpisie unieważnia podpis.
-
-### Przepis 6: scalanie z zakładkami i dzielenie
-
-```bash przepis
-printf '= A\n' > a.typ
-printf '= B\n#pagebreak()\n= C\n' > b.typ
-typst compile a.typ a.pdf
-typst compile b.typ b.pdf
-pdfcpu merge -- razem.pdf a.pdf b.pdf > /dev/null
-mkdir -p strony
-pdfcpu split razem.pdf strony > /dev/null
-echo "strony=$(pdfinfo razem.pdf | awk '/^Pages/ {print $2}') pliki=$(ls strony | wc -l)"
-# oczekiwane: strony=3 pliki=3
-```
-
-`merge` w tej wersji tworzy zakładki z nazw plików; `-m append` dokleja do istniejącego. Na końcu łańcucha operacji
-`pdfcpu optimize` usuwa zdublowane zasoby.
-
-### Przepis 7: formularze
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga formularza PDF klienta z polami AcroForm
-pdfcpu form list formularz.pdf
-pdfcpu form export formularz.pdf pola.json
-pdfcpu form fill formularz.pdf dane.json wypelniony.pdf
-pdfcpu form lock wypelniony.pdf zablokowany.pdf
-```
-
-Masowe wypełnianie z CSV: `pdfcpu form multifill`. Polskie znaki w polach wymagają fontu pola z tymi znakami;
-sprawdź wynik podglądem. Spłaszczenie pól do treści: `mutool bake`.
-
-## 6. Błędy
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| brak ż, ł, ć w znaku wodnym albo stemplu | font standardowy | `fontname:Roboto-Regular` lub `fonts install` |
-| znak wodny niewidoczny na zdjęciach | `watermark` jest pod treścią | `stamp … op:0.3` |
+| puste pole albo krzaki po `form fill` z ł, ż, ą | pole `WinAnsiEncoding` | wartości w `/V` są dobre; dla wyglądu `wypal-formularz.py` |
+| pola puste na zrzucie z `mutool` i `pdftoppm` | `pdfcpu create` nie rysuje pustego pola tekstowego bez wartości | to cecha plików pdfcpu; własną ramkę rysuje wzorzec (`buduj-formularz.py` stawia linie) |
+| brak ż, ł, ć w stemplu | font standardowy | `fontname:Roboto-Regular` |
+| `ambiguous parameter prefix` | skrót klucza (`sc:`) | pełny klucz: `scale:` |
 | `parsing "3mm": invalid syntax` | jednostka w opisie | `-u mm` i same liczby |
+| `refusing to overwrite existing file` | plik wyjściowy istnieje | `--force` |
+| `form fill` nic nie zmienia | nazwy pól z innego wzorca | `form list`, potem własny `form export` |
 | format netto 204 × 291 zamiast A4 | TrimBox na dokumencie bez spadu | dokument 216 × 303, potem `trim:3` |
 | n-up w rozmiarze pierwszej strony | brak `form:` | `form:A4` |
-| `refusing to overwrite existing file` | plik wyjściowy istnieje | `--force` albo nowa nazwa |
-| `mode must be one of` | `-mode text` | `-m text` |
-| strict: `invalid date` | pedantyczna kontrola dat | zwykle bez znaczenia (przepis 1) |
+| strict: `invalid date` | pedantyczna kontrola dat | relaxed jako bramka |
 
-## 7. Kontrola wyniku
+Szersza tabela z objawami i naprawami: `references/diagnoza.md`.
 
-1. Kod wyjścia 0, `pdfcpu info`: liczba i rozmiar stron, `Encrypted`, formularz.
-2. Podgląd strony z nakładką: `mutool draw -q -r 80 -o podglad.png wynik.pdf 1`.
-3. Numeracja i nakładki: `mutool draw -F txt -o - wynik.pdf`.
-4. Ramki: `pdfcpu boxes list -u mm` — TrimBox równy zamówionemu formatowi.
+## Pliki paczki
 
-## 8. Pliki paczki
-
-- `references/opisy-i-polecenia.md` — sięgnij po pełną tabelę podkomend (adnotacje, załączniki, zakładki, collect,
-  crop, poster, resize, properties) i dokładną składnię opisów nakładek, układów i ramek.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/przeplyw-pracy.md` | na początku zlecenia: wybór drogi, kolejność kroków, decyzje i pętla kontroli |
+| `references/formularze-acroform.md` | każde zadanie z polami interaktywnymi: typy pól, JSON, CSV, blokada, polskie znaki i ich pomiar |
+| `references/stemple-i-znaki-wodne.md` | numeracja, POUFNE, KOPIA, znak wodny, położenie, przezroczystość, kroje marki |
+| `references/strony-laczenie-dzielenie.md` | usuwanie, wstawianie, kolejność, obrót, przycięcie, łączenie z zakładkami, dzielenie, wyciąganie obrazów |
+| `references/druk-i-zabezpieczenia.md` | TrimBox, BleedBox, n-up, broszura, hasła AES-256 i uprawnienia |
+| `references/walidacja-i-optymalizacja.md` | plik budzi wątpliwości, jest za duży albo trzeba wybrać tryb walidacji |
+| `references/kryteria-jakosci.md` | przed oddaniem: progi i lista kontrolna dla każdego rodzaju wyniku |
+| `references/bledy-typowe-agenta.md` | gdy wynik „zapisał się”, a nie masz dowodu, że jest dobry |
+| `references/przyklady-rozpracowane.md` | pełne zlecenia: zgłoszenie szkody, seria umów, paczka dla klienta |
+| `references/diagnoza.md` | komunikat błędu albo dziwny wynik: objaw, przyczyna, naprawa |
+| `references/integracje.md` | potoki z libreoffice, qpdf, mutool, pdftk, verapdf, ocrmypdf, gs |
+| `references/opisy-i-polecenia.md` | pełna lista podkomend i składnia opisów nakładek, układów i ramek |
+| `scripts/buduj-formularz.py` | nowy formularz A4 z opisu JSON (wzorzec do prób, własne dokumenty) |
+| `scripts/wypal-formularz.py` | wypełniony formularz ma być stałym dokumentem z poprawnym wyglądem polskich liter |
+| `scripts/kontrola-pdf.py` | po każdej operacji: walidacja, frazy, pola, zrzuty PNG i arkusz do obejrzenia |
+| `assets/formularz-szkoda-opis.json` | wzorzec opisu formularza dla `buduj-formularz.py` |
+| `assets/formularz-szkoda.pdf` | gotowy formularz do prób `form list`, `export`, `fill`, `multifill`, `lock` |
+| `assets/formularz-szkoda-dane.json` | dane z polskimi znakami do `form fill` na formularzu wzorcowym |
 
 ---
 
