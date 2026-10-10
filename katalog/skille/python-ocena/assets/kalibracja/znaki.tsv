@@ -1,0 +1,20 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/znaki.tsv
+plik	zajetosc	iou_16	iou_32	kolory	kontrast	elementy	zgubione_32	werdykt
+ekancelaria-awatar-1024.png	0.16	0.27	0.55	4	5.23	3	0	odpada
+ekancelaria-icon-512.png	0.96	0.98	0.99	3	17.19	1	0	zalicza
+nexus-mark-dark.png	0.56	0.89	0.91	1	16.71	2	0	zalicza
+nexus-monogram.png	0.56	0.89	0.91	10	3.41	2	0	zalicza z uwagą
+nexus-symbol-mono.png	0.73	0.89	0.95	1	16.69	1	0	zalicza
+nexus-symbol.png	0.94	0.98	0.99	11	2.90	1	0	odpada
+slaby-30-drobnych-ksztaltow.png	0.10	0.38	0.63	5	3.88	25	1	odpada
+slaby-cienkie-kola.png	0.05	0.00	0.00	1	13.09	1	1	odpada
+slaby-drobny-napis.png	0.20	0.88	0.92	1	13.09	1	10	odpada
+slaby-niski-kontrast.png	0.29	0.91	0.95	1	1.28	1	0	odpada
+slaby-szczegolowy-herb.png	0.06	0.00	0.13	2	12.63	2	57	odpada
+slaby-teczowy-krag.png	0.46	0.94	0.96	7	3.01	1	0	zalicza z uwagą
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/znaki.tsv`

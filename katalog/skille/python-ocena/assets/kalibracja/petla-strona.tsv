@@ -1,0 +1,16 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/petla-strona.tsv
+plik	uwaga_naglowek	uwaga_cta	skupienie_uwagi	skala_pisma	przyciski	kolory_akcentu	kontrast_p10	tekst_ponizej_4_5	oddech	krawedzie	przepelnienie_px	uwagi
+p0-1280.png	4.76	12.41	0.19	2.73	1	0	1.31	1.00	0.96	0.008	0	kontrast,hierarchia,pustka
+p1-1280.png	5.99	11.99	0.44	2.44	1	0	11.84	0.00	0.91	0.024	0	hierarchia,pustka
+p2-1280.png	4.24	7.96	0.33	13.11	1	1	6.41	0.00	0.84	0.045	0	-
+p0-390.png	7.50	6.63	0.61	2.73	1	0	1.31	1.00	0.87	0.026	0	kontrast,pustka
+p1-390.png	2.31	7.61	0.40	2.44	1	1	11.92	0.00	0.75	0.073	55	przepelnienie
+p2-390.png	1.86	2.93	0.47	8.33	1	1	6.42	0.00	0.59	0.112	0	-
+p2cel-1280.png	2.20	7.96	0.43	13.11	1	1	6.41	0.00	0.84	0.045	0	-
+p2cel-390.png	1.24	2.93	0.44	8.33	1	1	6.42	0.00	0.59	0.112	0	-
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/petla-strona.tsv`

@@ -1,0 +1,16 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/regresja.tsv
+zmiana	zmienione	ramka_zmiany	ssim	ssimulacra2	werdykt
+v00	0.0000	-	1.000	100.0	identyczne
+v7-mala-zmiana	0.0011	595,36,559,16	1.000	68.3	drobna
+v2-kolor-przycisku	0.0142	221,38,933,702	1.000	76.1	wyraźna
+v6-szerszy-naglowek	0.0210	153,189,483,132	0.963	-54.5	wyraźna
+v1-pismo-1px	0.0634	104,151,1072,649	0.857	-64.2	układ
+v3-odstep-8px	0.1021	104,138,1072,662	0.781	-113.6	układ
+v4-przesuniecie-24px	0.1283	104,20,1072,780	0.751	-162.2	układ
+v5-brak-sekcji	0.1416	104,444,1072,356	0.829	-72.9	układ
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/regresja.tsv`

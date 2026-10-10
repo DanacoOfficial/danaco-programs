@@ -5,6 +5,7 @@
 # plik: scripts/metryki.py
 """Metryki pyiqa bez wzorca dla listy obrazów; każda metryka ładowana raz, wynik TSV na stdout."""
 import argparse
+import contextlib
 import sys
 
 import pyiqa
@@ -19,7 +20,8 @@ def main():
     wyniki = {}
     for nazwa in nazwy:
         try:
-            metryka = pyiqa.create_metric(nazwa, device="cpu")
+            with contextlib.redirect_stdout(sys.stderr):
+                metryka = pyiqa.create_metric(nazwa, device="cpu")
         except Exception as blad:
             sys.exit(f"metryka {nazwa}: {blad}")
         kierunek = "niżej lepiej" if metryka.lower_better else "wyżej lepiej"

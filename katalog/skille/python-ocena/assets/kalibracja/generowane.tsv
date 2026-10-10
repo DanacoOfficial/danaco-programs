@@ -1,0 +1,20 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/generowane.tsv
+plik	niqe	musiq	clipiqa	rozstep	gorsze	werdykt	v25	ir	clip
+banal-idea-kadr__banal.png	4.48	74.46	0.64	0.85	0	dobry	6.564	-1.588	0.156
+banal-idea-kadr__idea.png	7.06	54.40	0.56	0.76	1	uwaga	5.86	0.785	0.261
+banal-idea-kadr__kadr.png	6.35	51.47	0.61	0.80	1	uwaga	6.498	1.314	0.261
+jezyk-promptu__angielski.png	7.16	53.32	0.56	0.76	2	odpada	5.957	0.786	0.269
+jezyk-promptu__polski.png	6.61	74.98	0.72	0.75	1	uwaga	6.266	1.069	0.248
+kroki-4-8-12__12krokow.png	7.75	55.92	0.59	0.75	1	uwaga	5.945	0.752	0.251
+kroki-4-8-12__4kroki.png	7.22	57.60	0.59	0.75	1	uwaga	6.317	0.688	0.261
+kroki-4-8-12__8krokow.png	7.06	54.40	0.56	0.76	1	uwaga	5.86	0.785	0.261
+slowa-o-jakosci__opis-sceny.png	7.16	53.32	0.56	0.76	2	odpada	5.957	0.786	0.269
+slowa-o-jakosci__slowa-o-jakosci.png	6.94	52.48	0.49	0.53	3	odpada	6.663	1.321	0.267
+wlasne__cisza384.png	9.07	58.46	0.45	0.72	2	odpada		1.518	0.285
+wlasne__cisza576.png	7.70	53.35	0.46	0.79	3	odpada		1.394	0.272
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/generowane.tsv`

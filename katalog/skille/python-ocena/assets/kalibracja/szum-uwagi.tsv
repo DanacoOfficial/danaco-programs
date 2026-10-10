@@ -1,0 +1,35 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/szum-uwagi.tsv
+plik	uwaga_naglowek	uwaga_cta	skupienie_uwagi	skala_pisma	przyciski	kolory_akcentu	kontrast_p10	tekst_ponizej_4_5	oddech	krawedzie	przepelnienie_px	uwagi
+cennik-1280__j.png	2.52	2.58	0.47	5.43	1	1	6.75	0.04	0.63	0.078	0	-
+cennik-1280__o.png	2.54	2.59	0.47	5.43	1	1	6.87	0.04	0.63	0.078	0	-
+cennik-1280__s.png	2.64	2.74	0.47	5.43	1	1	6.87	0.04	0.60	0.078	0	-
+formularz-1280__j.png	3.43		0.21	2.75	0	0	5.25	0.00	0.58	0.083	0	hierarchia
+formularz-1280__o.png	3.42		0.21	2.75	0	0	5.01	0.00	0.58	0.083	0	hierarchia
+formularz-1280__s.png	3.64		0.22	2.75	0	0	5.01	0.00	0.58	0.083	0	hierarchia
+nexus-index-1280__j.png	1.98	3.68	0.70	11.52	2	0	5.76	0.00	0.75	0.046	0	-
+nexus-index-1280__o.png	1.99	3.67	0.71	11.52	2	0	5.73	0.00	0.75	0.046	0	-
+nexus-index-1280__s.png	2.01	2.96	0.72	11.52	2	0	5.73	0.00	0.74	0.046	0	-
+nexus-kontakt-1280__j.png	2.75	0.67	0.35	3.50	1	0	5.09	0.09	0.66	0.083	0	-
+nexus-kontakt-1280__o.png	2.72	0.70	0.35	3.50	1	0	5.14	0.09	0.66	0.083	0	-
+nexus-kontakt-1280__s.png	2.74	0.65	0.34	3.50	1	0	5.14	0.09	0.66	0.083	0	-
+panel-1280__j.png	0.58	1.42	0.00	2.00	5	1	4.92	0.05	0.45	0.080	0	przyciski,hierarchia
+panel-1280__o.png	0.59	1.40	0.00	2.00	5	1	5.00	0.05	0.45	0.079	0	przyciski,hierarchia
+panel-1280__s.png	0.71	1.26	0.00	2.00	5	1	5.00	0.05	0.40	0.081	0	przyciski,hierarchia
+produkt-1280__j.png	1.82	0.63	0.78	14.22	2	0	6.69	0.00	0.72	0.053	0	-
+produkt-1280__o.png	1.82	0.64	0.78	14.22	2	0	6.82	0.00	0.72	0.053	0	-
+produkt-1280__s.png	1.80	0.60	0.77	14.22	2	0	6.82	0.00	0.73	0.053	0	-
+slaby-b-1280__j.png	2.47	6.67	0.25	2.22	1	4	2.15	0.67	0.75	0.032	0	kontrast,kolory,hierarchia
+slaby-b-1280__o.png	2.43	6.87	0.24	2.22	1	4	2.12	0.67	0.76	0.032	0	kontrast,kolory,hierarchia
+slaby-b-1280__s.png	2.60	6.63	0.26	2.22	1	4	2.12	0.67	0.70	0.034	0	kontrast,kolory,hierarchia
+slaby-d-1280__j.png	4.66	12.70	0.19	2.73	1	0	1.29	1.00	0.96	0.009	0	kontrast,hierarchia,pustka
+slaby-d-1280__o.png	4.76	12.41	0.19	2.73	1	0	1.31	1.00	0.96	0.008	0	kontrast,hierarchia,pustka
+slaby-d-1280__s.png	4.79	13.34	0.19	2.73	1	0	1.36	1.00	0.96	0.008	0	kontrast,hierarchia,pustka
+stolarnia-1280__j.png	3.53	1.69	0.91	4.71	1	0	6.87	0.00	0.59	0.086	0	-
+stolarnia-1280__o.png	3.53	1.70	0.91	4.71	1	1	7.04	0.00	0.59	0.086	0	-
+stolarnia-1280__s.png	3.73	1.27	0.91	4.71	1	1	7.09	0.00	0.58	0.086	0	-
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/szum-uwagi.tsv`

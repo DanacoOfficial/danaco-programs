@@ -1,0 +1,19 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/ekrany-390.tsv
+plik	uwaga_naglowek	uwaga_cta	skupienie_uwagi	skala_pisma	przyciski	kolory_akcentu	kontrast_p10	tekst_ponizej_4_5	oddech	krawedzie	przepelnienie_px	uwagi
+cennik-390.png	1.89		0.31	3.43	0	0	6.74	0.00	0.47	0.128	0	-
+formularz-390.png	1.62		0.17	1.89	0	0	4.06	0.19	0.39	0.139	0	kontrast-sprawdz-w-DOM
+nexus-index-390.png	2.46	3.83	0.70	5.65	2	0	6.18	0.00	0.47	0.107	0	-
+nexus-kontakt-390.png	1.57	0.65	0.18	2.00	1	1	5.40	0.00	0.29	0.189	0	-
+panel-390.png	0.78	2.58	0.14	2.15	3	1	5.60	0.00	0.26	0.126	0	-
+produkt-390.png	1.58	1.45	0.40	7.40	2	0	6.82	0.00	0.38	0.140	0	-
+slaby-a-390.png	1.98	2.21	0.02	1.50	1	0	9.39	0.00	0.82	0.060	0	hierarchia
+slaby-b-390.png	2.70	5.99	0.65	2.22	1	4	2.08	0.71	0.62	0.070	375	kontrast,kolory,przepelnienie
+slaby-c-390.png	0.79	5.38	0.13	1.00	6	4	2.85	0.40	0.76	0.061	0	kontrast,kolory,przyciski,hierarchia
+slaby-d-390.png	7.50	6.63	0.61	2.73	1	0	1.31	1.00	0.87	0.026	0	kontrast,pustka
+stolarnia-390.png	1.79	2.61	0.46	2.23	1	1	6.90	0.00	0.39	0.141	0	-
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/ekrany-390.tsv`

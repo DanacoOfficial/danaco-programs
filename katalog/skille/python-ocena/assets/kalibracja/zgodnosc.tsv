@@ -1,0 +1,128 @@
+# skill: python-ocena
+# danaco-id: danaco-id-0985
+# program: python-ocena
+# plik: assets/kalibracja/zgodnosc.tsv
+plik	opis	ir	hps	clip	etykieta
+SJK01GnfZG4__ostre.png	assorted dried leaves	0.354	0.277	0.238	trafny
+SJK01GnfZG4__ostre.png	beige and gray wooden wood plank	-2.175	0.190	0.111	nietrafny
+r1BS0pzlr1M__ostre.png	One World signage	-0.022	0.255	0.241	trafny
+r1BS0pzlr1M__ostre.png	trees under starry skies	-2.278	0.135	0.055	nietrafny
+F-MppUAwM18__ostre.png	a bird is standing in the shallow water	-0.851	0.155	0.244	trafny
+F-MppUAwM18__ostre.png	thunder during nighttime	-2.275	0.112	0.145	nietrafny
+EopeznrRaZo__ostre.png	view of snowy mountain	1.271	0.246	0.226	trafny
+EopeznrRaZo__ostre.png	a close up of a black and white feather with white dots	-2.266	0.198	0.122	nietrafny
+vA0WVWmTB6Y__ostre.png	a close up of a flower	0.213	0.247	0.188	trafny
+vA0WVWmTB6Y__ostre.png	looking up at the night sky through the trees	-2.278	0.158	0.099	nietrafny
+TuplP0IQvw4__ostre.png	trees under galaxy	0.819	0.241	0.215	trafny
+TuplP0IQvw4__ostre.png	green leaves on white background	-2.277	0.152	0.081	nietrafny
+fkeoPkv6l6I__ostre.png	black and brown fish tank	-2.275	0.172	0.112	trafny
+fkeoPkv6l6I__ostre.png	woman near horse	-2.278	0.137	0.109	nietrafny
+xYYBo69fvQE__ostre.png	aerial view photography of house surrounding by trees under blue sky	-1.396	0.190	0.145	trafny
+xYYBo69fvQE__ostre.png	thunder during nighttime	-2.244	0.143	0.110	nietrafny
+k7WetNdaY6A__ostre.png	water droplets on glass during daytime	-2.272	0.164	0.076	trafny
+k7WetNdaY6A__ostre.png	grayscale photo of woman standing near seashore	-2.261	0.110	0.077	nietrafny
+Lza9A9l3rRs__ostre.png	brown and white bird	-0.839	0.205	0.175	trafny
+Lza9A9l3rRs__ostre.png	orange jellyfish	-2.277	0.148	0.018	nietrafny
+LVNAdgLzwtc__ostre.png	white american pitbull terrier puppy	-0.640	0.235	0.252	trafny
+LVNAdgLzwtc__ostre.png	One World signage	-2.269	0.129	0.091	nietrafny
+o_QTeyGVWjQ__ostre.png	focus photography of grey dog during daytime	1.649	0.242	0.258	trafny
+o_QTeyGVWjQ__ostre.png	woman near horse	-2.264	0.097	0.131	nietrafny
+2qXNT7LMfpY__ostre.png	brown rodent on brown wooden stick	-1.361	0.213	0.193	trafny
+2qXNT7LMfpY__ostre.png	blood moon during night	-2.278	0.149	0.093	nietrafny
+nI4OwVnz0dw__ostre.png	white and black puffin bird on gray rock during daytime	1.565	0.273	0.234	trafny
+nI4OwVnz0dw__ostre.png	high angle photography of ocean	-2.226	0.174	0.163	nietrafny
+X29UcYNM7Vc__ostre.png	brown tortoise in shallow focus photography	0.055	0.212	0.256	trafny
+X29UcYNM7Vc__ostre.png	mountain during daytime	-2.243	0.136	0.127	nietrafny
+aIG_jyVDd4Y__ostre.png	photo of snow-covered temple between pine trees	1.752	0.246	0.255	trafny
+aIG_jyVDd4Y__ostre.png	grayscale photo of woman standing near seashore	-2.255	0.135	0.097	nietrafny
+Eg3iyelG2iQ__ostre.png	mountain during daytime	-1.192	0.188	0.183	trafny
+Eg3iyelG2iQ__ostre.png	view of snowy mountain	-1.472	0.189	0.186	nietrafny
+clvr9zKeARA__ostre.png	trees under starry skies	0.599	0.220	0.195	trafny
+clvr9zKeARA__ostre.png	orange concrete building	-2.259	0.143	0.103	nietrafny
+C69YOsY9lYg__ostre.png	aerial view of cityscape	0.882	0.241	0.183	trafny
+C69YOsY9lYg__ostre.png	white american pitbull terrier puppy	-2.256	0.128	0.073	nietrafny
+420ha-HjGJY__ostre.png	red flowering plant	-0.334	0.234	0.176	trafny
+420ha-HjGJY__ostre.png	aerial view photography of house surrounding by trees under blue sky	-2.282	0.088	0.032	nietrafny
+zRe_7Yu5JP4__ostre.png	person in red jacket and black pants walking on snow covered mountain during daytime	0.732	0.247	0.198	trafny
+zRe_7Yu5JP4__ostre.png	person in grand canyon during daytime	-1.856	0.218	0.121	nietrafny
+Z03-fb7EwPQ__ostre.png	black pendant on palm	0.645	0.244	0.190	trafny
+Z03-fb7EwPQ__ostre.png	water dam at gloomy day	-2.279	0.139	0.081	nietrafny
+DlUyOdQxAlY__ostre.png	a group of benches sitting next to each other	-1.062	0.176	0.094	trafny
+DlUyOdQxAlY__ostre.png	silhouette photography of tent	-2.176	0.159	0.168	nietrafny
+jrDzerLmfW0__ostre.png	a close up of a black and white feather with white dots	1.452	0.303	0.342	trafny
+jrDzerLmfW0__ostre.png	photo of snow-covered temple between pine trees	-2.272	0.112	0.056	nietrafny
+OD9nNRAyVTY__ostre.png	person in grand canyon during daytime	-1.267	0.204	0.205	trafny
+OD9nNRAyVTY__ostre.png	people holding umbrella standing near pedestrian lane	-2.270	0.131	0.039	nietrafny
+sMP1im1Jbq4__ostre.png	people holding umbrella standing near pedestrian lane	0.852	0.267	0.210	trafny
+sMP1im1Jbq4__ostre.png	gray ocean water under white cloudy sky	-2.243	0.193	0.138	nietrafny
+7ykoAE-7Bxo__ostre.png	brown bear ceramic figurine on white surface	-1.253	0.196	0.131	trafny
+7ykoAE-7Bxo__ostre.png	black and brown fish tank	-2.256	0.169	0.083	nietrafny
+BVS5gwJDoH0__ostre.png	landscape photography of body of water near trees	0.497	0.238	0.239	trafny
+BVS5gwJDoH0__ostre.png	time lapse photography of assorted moon illustration	-2.111	0.174	0.123	nietrafny
+Jau-d_pZW6Y__ostre.png	A mountain peaks proudly under a clear blue sky.	-0.259	0.193	0.192	trafny
+Jau-d_pZW6Y__ostre.png	photo of snow-covered temple between pine trees	-2.283	0.110	0.090	nietrafny
+zi2zXhEFbiA__ostre.png	person wearing pair of black rain boots	0.063	0.229	0.263	trafny
+zi2zXhEFbiA__ostre.png	assorted dried leaves	-2.275	0.152	0.132	nietrafny
+GjwsHRIcQjU__ostre.png	blood moon during night	1.259	0.264	0.257	trafny
+GjwsHRIcQjU__ostre.png	waterfalls under white clouds	-2.277	0.127	0.110	nietrafny
+KMv7cYpgU4g__ostre.png	water dam at gloomy day	1.649	0.224	0.223	trafny
+KMv7cYpgU4g__ostre.png	white and black puffin bird on gray rock during daytime	-2.219	0.084	0.077	nietrafny
+lCPfh95L0nc__ostre.png	a black and white photo of vertical lines	0.495	0.267	0.258	trafny
+lCPfh95L0nc__ostre.png	brown bear ceramic figurine on white surface	-2.273	0.070	0.064	nietrafny
+Fy-qf6eIkHQ__ostre.png	golden hour at beach	-0.665	0.234	0.213	trafny
+Fy-qf6eIkHQ__ostre.png	trees under starry skies	-2.273	0.162	0.101	nietrafny
+b1Hy7vsdAEg__ostre.png	orange jellyfish	0.362	0.220	0.259	trafny
+b1Hy7vsdAEg__ostre.png	focus photography of grey dog during daytime	-2.278	0.070	0.124	nietrafny
+wLp6nZ602ns__ostre.png	gray ocean water under white cloudy sky	-0.776	0.212	0.171	trafny
+wLp6nZ602ns__ostre.png	aerial view of ocean wave	-1.982	0.184	0.136	nietrafny
+IljRc12rpYI__ostre.png	Two glowing jellyfish drift in the blue water.	0.422	0.271	0.227	trafny
+IljRc12rpYI__ostre.png	silhouette photography of tent	-2.281	0.145	0.130	nietrafny
+P9q5aGTt3FE__ostre.png	time lapse photography of assorted moon illustration	1.129	0.228	0.286	trafny
+P9q5aGTt3FE__ostre.png	high angle photography of ocean	-2.279	0.151	0.157	nietrafny
+C8Nwyo1XleA__ostre.png	mountain under blue sky	-1.464	0.199	0.158	trafny
+C8Nwyo1XleA__ostre.png	person in grand canyon during daytime	-1.826	0.155	0.091	nietrafny
+_M7BGSi_aRQ__ostre.png	long-fur brown cat standing near opened-door door	-0.430	0.268	0.254	trafny
+_M7BGSi_aRQ__ostre.png	white american pitbull terrier puppy	-2.273	0.176	0.117	nietrafny
+f3DHwgNhvxI__ostre.png	beige and gray wooden wood plank	-0.458	0.233	0.244	trafny
+f3DHwgNhvxI__ostre.png	glass water moist	-2.282	0.146	0.106	nietrafny
+5-oJafU0GZM__ostre.png	person in brown-and-black duck boots stands beside dog	0.106	0.267	0.313	trafny
+5-oJafU0GZM__ostre.png	snowy mountain surrounded with trees	-2.278	0.146	0.104	nietrafny
+GCtNrHxUvzU__ostre.png	grayscale photo of woman standing near seashore	-0.732	0.220	0.228	trafny
+GCtNrHxUvzU__ostre.png	a close up of a flower	-2.278	0.113	0.109	nietrafny
+kl22CsySpcw__ostre.png	person holding flowers	-0.095	0.255	0.190	trafny
+kl22CsySpcw__ostre.png	water droplets on glass during daytime	-2.274	0.142	0.100	nietrafny
+E_lIE17suKg__ostre.png	adult greyhound on forest during daytime	0.009	0.232	0.190	trafny
+E_lIE17suKg__ostre.png	long-fur brown cat standing near opened-door door	-2.271	0.154	0.104	nietrafny
+nhZqYi5hH58__ostre.png	green leaves on white background	0.254	0.228	0.254	trafny
+nhZqYi5hH58__ostre.png	long-fur brown cat standing near opened-door door	-2.279	0.074	0.080	nietrafny
+pirWeToS2mA__ostre.png	woman walking with shadow	0.663	0.250	0.272	trafny
+pirWeToS2mA__ostre.png	A mountain peaks proudly under a clear blue sky.	-2.282	0.093	0.082	nietrafny
+AEgvTRJXm-U__ostre.png	waterfalls under white clouds	0.331	0.234	0.171	trafny
+AEgvTRJXm-U__ostre.png	water droplets on glass during daytime	-2.164	0.182	0.114	nietrafny
+tJWZ3L9WLnE__ostre.png	thunder during nighttime	1.247	0.212	0.220	trafny
+tJWZ3L9WLnE__ostre.png	water droplets on glass during daytime	-2.193	0.153	0.086	nietrafny
+hrEV9Nippv4__ostre.png	glass water moist	-1.511	0.179	0.202	trafny
+hrEV9Nippv4__ostre.png	assorted dried leaves	-2.281	0.155	0.178	nietrafny
+AMuKRdPBuek__ostre.png	high angle photography of ocean	-0.801	0.213	0.212	trafny
+AMuKRdPBuek__ostre.png	silhouette photography of tent	-2.278	0.142	0.108	nietrafny
+--kGuWTwn48__ostre.png	looking up at the night sky through the trees	1.018	0.255	0.261	trafny
+--kGuWTwn48__ostre.png	assorted dried leaves	-2.209	0.180	0.162	nietrafny
+xAgvgQpYsf4__ostre.png	snowy mountain surrounded with trees	0.417	0.247	0.232	trafny
+xAgvgQpYsf4__ostre.png	white and black puffin bird on gray rock during daytime	-2.271	0.122	0.079	nietrafny
+yiWA9vNOER4__ostre.png	snow covered field under blue sky during daytime	-2.228	0.142	0.127	trafny
+yiWA9vNOER4__ostre.png	glass water moist	-2.186	0.124	0.106	nietrafny
+vLHPqCQ-GJI__ostre.png	woman near horse	1.112	0.275	0.237	trafny
+vLHPqCQ-GJI__ostre.png	white and black puffin bird on gray rock during daytime	-2.204	0.144	-0.017	nietrafny
+BywYl0Fp3pI__ostre.png	city skyline during night time	0.364	0.222	0.222	trafny
+BywYl0Fp3pI__ostre.png	white american pitbull terrier puppy	-2.260	0.119	0.079	nietrafny
+SF3E7T7ABzI__ostre.png	silhouette photography of tent	-0.794	0.198	0.212	trafny
+SF3E7T7ABzI__ostre.png	city skyline during night time	-2.277	0.141	0.103	nietrafny
+Gaat-zNJenE__ostre.png	aerial photography on pants	-1.000	0.184	0.198	trafny
+Gaat-zNJenE__ostre.png	white american pitbull terrier puppy	-2.267	0.098	0.067	nietrafny
+6Wad1bIYQ94__ostre.png	orange concrete building	-1.877	0.267	0.237	trafny
+6Wad1bIYQ94__ostre.png	aerial view of cityscape	-2.273	0.187	0.167	nietrafny
+tIgtXoWyOhE__ostre.png	aerial view of ocean wave	0.482	0.198	0.240	trafny
+tIgtXoWyOhE__ostre.png	person in red jacket and black pants walking on snow covered mountain during daytime	-2.280	0.077	0.104	nietrafny
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-ocena` · danaco-id-0985 · plik `assets/kalibracja/zgodnosc.tsv`

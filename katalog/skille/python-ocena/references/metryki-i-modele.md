@@ -3,69 +3,65 @@ skill: python-ocena
 danaco-id: danaco-id-0985
 program: python-ocena
 plik: references/metryki-i-modele.md
-temat: "Metryki pyiqa i modele zgodności z opisem w środowisku python-ocena: kierunki skal, koszty, HPSv2, CLIP, colour-science, kontrast, saliency"
+temat: "Metryki pyiqa, modele zgodności z opisem i estetyki w środowisku python-ocena: kierunki skal, koszt, API w Pythonie, pamięć, co mierzy która miara"
 ---
-
 # Metryki i modele środowiska
 
 ## Kiedy czytać ten plik
 
-Gdy wybierasz metrykę do serii wariantów, potrzebujesz HPSv2, CLIP, różnicy barw ΔE albo kontrastu
-planszy, planujesz pamięć i czas zestawu modeli albo interpretujesz rozbieżne wyniki.
+Sięgnij po ten plik, gdy piszesz własny kod oceny w Pythonie, planujesz pamięć i czas zestawu modeli albo wybierasz miarę do zadania, którego nie pokrywa żaden skrypt paczki. Progi dla miar
+są w `references/progi.md`, a ich pomiar w `references/kalibracja.md`.
 
-## Metryki bez wzorca (pyiqa 0.1.16)
+## Co mierzy która miara
 
-| Metryka | Charakter | Kierunek | Koszt (pierwsze użycie) |
-|---|---|---|---|
-| `niqe` | statystyczna naturalność | niżej lepiej | ok. 6 s, wagi 8 KB |
-| `brisque` | zniekształcenia percepcyjne | niżej lepiej | jak wyżej |
-| `musiq` | sieć, ogólna jakość | wyżej lepiej | ok. 17 s, 104 MB |
-| `clipiqa` | jakość i estetyka bez opisu | wyżej lepiej (0–1) | ok. 23 s, 244 MB |
-| `laion_aes` | estetyka (CLIP + głowica) | wyżej lepiej (1–10) | ok. 27 s, 890 MB |
+| Miara | Charakter | Kierunek | Wykrywa dobrze (AUC na pogorszeniach zdjęć) | Wykrywa słabo |
+|---|---|---|---|---|
+| `niqe` | statystyczna naturalność | niżej lepiej | rozmycie, szum, powiększenie (0,96–0,99) | płaski kontrast (0,65); karze też grain i gładkie gradienty obrazów z generatora |
+| `brisque` | zniekształcenia percepcyjne | niżej lepiej | rozmycie, powiększenie, JPEG (0,96–0,98) | płaski kontrast (0,61) |
+| `musiq` | sieć, ogólna jakość | wyżej lepiej | rozmycie, powiększenie (1,00), JPEG i szum (0,95) | płaski kontrast (0,62) |
+| `clipiqa` | jakość i estetyka bez opisu | wyżej lepiej (0–1) | JPEG (0,99), rozmycie i powiększenie (0,96–0,98) | szum (0,90) |
+| `laion_aes` | estetyka (CLIP i głowica) | wyżej lepiej (1–10) | rozmycie 5 px (0,99) | szum (0,76), rozmycie 2 px (0,92) |
+| `v25` (`ocena-estetyki`) | estetyka (SigLIP) | wyżej lepiej (1–10) | szum (0,98), JPEG i rozmycie 5 px (0,96) | płaski kontrast (0,72), rozmycie 2 px (0,78) |
 
-Wagi trafiają do wspólnej pamięci `torch.hub` (`/danaco-nexus/danaco-cache/torch/hub/pyiqa`), są już
-tam m.in. NIQE, BRISQUE, MUSIQ i LAION. Kierunek skali podaje `metryka.lower_better`. Na obrazie
-zdegenerowanym (płaski gradient, jednolite bloki) NIQE rzuca `torch._C._LinAlgError` — licz na
-prawdziwych obrazach. Stylizacja celowo obniża „naturalność” (NIQE, BRISQUE), MUSIQ karze ją mniej.
+Płaski kontrast (obraz bez głębi tonalnej) wychwytuje rozstęp jasności (`ocena-obrazu.py`, kolumna `rozstep`), nie sieci.
 
-Zasada odsiewu: tanio (NIQE, BRISQUE) całą serię, drogie sieci tylko na finalistach; finalnie dwie
-metryki różnego charakteru, a przy rozbieżności — decyzja człowieka.
+## Koszt i pamięć
 
-## Zgodność obrazu z opisem
+| Element | Koszt (pierwsze użycie) |
+|---|---|
+| NIQE, BRISQUE | kilka sekund, wagi 8 KB |
+| MUSIQ | ok. 17 s, 104 MB |
+| CLIP-IQA | ok. 23 s, 244 MB |
+| LAION aesthetic | ok. 27 s, 890 MB |
+| ImageReward | ładowanie ok. 40 s |
+| zestaw ImageReward, HPS i LAION naraz | ok. 12 GB RAM, ok. 2 min |
+| mapa uwagi UNISAL | ok. 6 s na proces, ułamek sekundy na obraz |
 
-- **ImageReward** (`scripts/zgodnosc-z-opisem.py`): skala ok. −3…+3. Zdjęcie palmy: „a palm tree
-  under blue sky” 0,57, „a red sports car” −2,28 (10.10.2026). Ładowanie ok. 40 s.
-- **HPSv2.1**: `from hpsv2 import img_score; img_score.score(["obraz.png"], "a chair",
-  cp="/danaco-nexus/danaco-programs/modele/ocena/hpsv2/HPS_v2.1_compressed.pt", hps_version="v2.1")` —
-  „a chair” 0,24 wobec 0,04 dla błędnego opisu. Wymaga RGB: PNG z alfą daje `expected input … to have
-  3 channels` — `Image.open(p).convert("RGB")`.
-- **CLIP** (`clip.load('ViT-B/32', device='cpu')`, softmax po liście opisów): silna korekta kolorów
-  potrafi go zmylić (przebarwiona kawa rozpoznana jako „a sports car”) — wynik orientacyjny.
+Czasy z serwera bez dużego obciążenia. Przy obciążonym serwerze kilka razy dłużej: 12 obrazów przez `ocena-obrazu.py` zajęło 4 min, a `zgodnosc.py` z trzema modelami dla trzech par ponad 5 min.
+Wagi pyiqa są we wspólnej pamięci `torch.hub` (`/danaco-nexus/danaco-cache/torch/hub/pyiqa`); wagi pozostałych modeli w `/danaco-nexus/danaco-programs/modele/ocena/`.
 
-Opisy zawsze po angielsku; `HF_HUB_OFFLINE=1` i jawne ścieżki wag z `/danaco-nexus/danaco-programs/modele/ocena/`.
-Zestaw ImageReward, HPS i LAION naraz zajmuje ok. 12 GB RAM i 2 min — sprawdź `free -g`.
-
-## Kolor i kontrast
+## API w Pythonie
 
 ```python
-import colour, numpy as np
-from PIL import Image
-from skimage import color
-print(colour.difference.delta_E([50, 2, 3], [50, 5, 7]))           # ΔE2000 dwóch kolorów Lab
-lum = color.rgb2gray(np.array(Image.open('plansza.png').convert('RGB')) / 255)
-print("RMS", lum.std(), "Michelson", (lum.max() - lum.min()) / (lum.max() + lum.min() + 1e-8))
+import contextlib, sys, pyiqa
+with contextlib.redirect_stdout(sys.stderr):          # pyiqa pisze komunikaty na stdout
+    metryka = pyiqa.create_metric("musiq", device="cpu")
+print(metryka.lower_better, float(metryka("obraz.png")))   # kierunek skali i wynik
 ```
 
-ΔE poniżej ok. 1 jest niezauważalne, 2–3 zauważalne przy zestawieniu, wyżej wyraźne — kryterium „czy to
-jeszcze kolor marki”. Kontrast planszy łącz z symulacją daltonizmu: dobry dla typowego widzenia może
-zniknąć po deuteranopii.
+ImageReward: `ImageReward.load(".../imagereward/ImageReward.pt", med_config=".../imagereward/med_config.json", device="cpu").score("a palm tree under blue sky", "obraz.png")`.
+Zakres ok. −3…+3; czyta tylko początek opisu (ok. 35 tokenów).
 
-## Mapa uwagi (UNISAL)
+HPSv2.1: `from hpsv2 import img_score; img_score.score(Image.open(p).convert("RGB"), "a chair", cp=".../hpsv2/HPS_v2.1_compressed.pt", hps_version="v2.1")`; wymaga RGB.
 
-`run.py predictions_from_folder --folder_path KATALOG --is_video False` czyta `KATALOG/images`, pisze
-mapy w skali szarości do `KATALOG/saliency` (te same nazwy, wymiary wejścia), ok. 4 s. Mapa pokazuje,
-gdzie pada wzrok w pierwszej sekundzie (kontrast, twarze, tekst) — test kompozycji banera: czy gorące
-punkty leżą na nagłówku i przycisku. Nałożenie: `magick obraz.png mapa.png -compose multiply -composite`.
+CLIP: `clip.load("ViT-L/14", device="cpu", download_root=".../clip-vit-l-14")`; podobieństwo to cosinus osadzeń obrazu i tekstu, opis do 77 tokenów.
+
+Wszystko po angielsku, `device="cpu"`, `HF_HUB_OFFLINE=1`, jawne ścieżki wag.
+
+## Ranking i odsiew
+
+Tanio (NIQE, MUSIQ, CLIP-IQA) całą serię, drogie sieci (ImageReward, LAION, `v25`) tylko ocalałych; finalnie dwie miary różnego charakteru, a przy rozbieżności decyzja oka.
+Wiele metryk w jednym procesie ładuje model raz: pętla po obrazach wewnątrz procesu, nigdy proces na obraz.
 
 ---
 
