@@ -1,0 +1,43 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/proxy-zdrowie.Caddyfile
+#
+# Odwrotne pośrednictwo na porcie 21393: równoważenie round_robin z aktywną kontrolą zdrowia,
+# ponawianie żądań na zdrowym zapleczu, limit treści na /wysylka (413) i WebSocket pod /ws (zaplecze 21396).
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:21393 {
+	bind 127.0.0.1
+
+	handle /ws {
+		reverse_proxy 127.0.0.1:21396
+	}
+
+	handle /wysylka {
+		request_body {
+			max_size 1KB
+		}
+		reverse_proxy 127.0.0.1:21390
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:21390 127.0.0.1:21391 127.0.0.1:21392 {
+			lb_policy round_robin
+			lb_try_duration 2s
+			lb_try_interval 250ms
+			health_uri /zdrowie
+			health_interval 1s
+			health_timeout 500ms
+			health_status 2xx
+			fail_duration 10s
+			max_fails 1
+		}
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/proxy-zdrowie.Caddyfile`

@@ -1,0 +1,64 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/witryna-statyczna.Caddyfile
+#
+# Witryna statyczna na ścieżce produkcyjnej, w wersji próbnej: HTTPS z certyfikatem wewnętrznym na porcie 21381,
+# przekierowanie z HTTP (21380), ścisłe CSP, HSTS, pliki pre-kompresowane (br, zstd, gzip) i odciski w nazwach zasobów.
+# Katalog treści: ./www (zmień root). Na produkcji usuń http_port, https_port, skip_install_trust i tls internal.
+{
+	admin off
+	http_port 21380
+	https_port 21381
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+(naglowki) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+}
+
+http://localhost:21380 {
+	redir https://localhost:21381{uri} permanent
+}
+
+www.localhost:21381 {
+	tls internal
+	redir https://localhost:21381{uri} permanent
+}
+
+localhost:21381 {
+	tls internal
+	root * www
+	import naglowki
+	encode zstd gzip
+
+	@odcisk path_regexp odcisk \.[0-9a-f]{6,}\.(js|css|woff2|svg|png|webp|avif)$
+	header @odcisk Cache-Control "public, max-age=31536000, immutable"
+	@bez_odcisku path /css/* /js/* /kroje/* /zasoby/*
+	header @bez_odcisku Cache-Control "public, max-age=3600"
+	@html path / *.html
+	header @html Cache-Control "no-cache"
+
+	redir /stara-strona /kontakt 301
+
+	try_files {path} {path}.html
+	file_server {
+		precompressed br zstd gzip
+	}
+
+	handle_errors {
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/witryna-statyczna.Caddyfile`

@@ -1,0 +1,36 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/zaplecze-zdrowie.Caddyfile
+#
+# Trzy zaplecza próbne (porty 21390, 21391, 21392). Zdrowie /zdrowie daje 200, gdy istnieje plik bN/zdrowy,
+# a 503, gdy go nie ma: usunięcie pliku psuje zaplecze bez zatrzymywania procesu.
+{
+	admin off
+	auto_https off
+}
+
+(zaplecze) {
+	root * {args[0]}
+	@zdrowy file /zdrowy
+	handle /zdrowie {
+		respond @zdrowy "ok" 200
+		respond "chore" 503
+	}
+	respond {args[1]}
+}
+
+http://127.0.0.1:21390 {
+	import zaplecze b1 zaplecze-1
+}
+
+http://127.0.0.1:21391 {
+	import zaplecze b2 zaplecze-2
+}
+
+http://127.0.0.1:21392 {
+	import zaplecze b3 zaplecze-3
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/zaplecze-zdrowie.Caddyfile`

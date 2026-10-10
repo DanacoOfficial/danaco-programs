@@ -1,0 +1,52 @@
+# skill: caddy
+# danaco-id: danaco-id-0254
+# program: caddy
+# plik: assets/witryna-spa.Caddyfile
+#
+# Aplikacja jednostronicowa (SPA) z API: pliki z odciskiem na rok, index.html zawsze sprawdzany,
+# nieznane ścieżki wracają do index.html, /api/ idzie do zaplecza, limity treści i czasów.
+# Port 21398, zaplecze API pod 127.0.0.1:21390. Katalog treści: ./www.
+{
+	admin off
+	auto_https off
+	servers {
+		max_header_size 16KB
+		timeouts {
+			read_header 5s
+			read_body 15s
+			write 30s
+			idle 2m
+		}
+	}
+}
+
+http://127.0.0.1:21398 {
+	bind 127.0.0.1
+	root * www
+	encode zstd gzip
+
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy 127.0.0.1:21390 {
+			health_uri /zdrowie
+			health_interval 5s
+			lb_try_duration 2s
+		}
+	}
+
+	handle {
+		@odcisk path_regexp odcisk \.[0-9a-f]{6,}\.(js|css|woff2|svg|png|webp|avif)$
+		header @odcisk Cache-Control "public, max-age=31536000, immutable"
+		@wejscie not path_regexp \.[0-9a-f]{6,}\.(js|css|woff2|svg|png|webp|avif)$
+		header @wejscie Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server {
+			precompressed br zstd gzip
+		}
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `caddy` · danaco-id-0254 · plik `assets/witryna-spa.Caddyfile`
