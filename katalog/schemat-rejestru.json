@@ -283,6 +283,10 @@
               2
             ],
             "description": "wersja standardu opisow i skilla wpisu (standard-skilli.md): 2 = przepisany wedlug decyzji wlasciciela z 10.10.2026 (krotki_opis 450-500, opis_szczegolowy 1200-3000 w ukladzie sekcji, wlasna paczka skilla skille/<nazwa-polecenia>/). Brak pola = wpis jeszcze nieprzepisany (okres przejsciowy)"
+          },
+          "skill_opcjonalny": {
+            "type": "boolean",
+            "description": "true = proste narzędzie o oczywistym działaniu (ls, cat, wc i podobne): przeczytanie opisu i skilla narzędziem opis przed pierwszym użyciem w sesji nie jest obowiązkowe (hook obowiązku opisu je pomija, lista i opis oznaczają je „[skill opcjonalny]”). Nie ustawiaj dla programów z pułapkami specyficznymi dla serwera: nakładek Danaco (rm z koszem), git, ssh, find, grep, sed i programów zależnych od sudo. Brak pola = obowiązek opisu. Przy zastap pole przenosi się ze starego wpisu."
           }
         },
         "if": {

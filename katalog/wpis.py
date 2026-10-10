@@ -12,7 +12,8 @@ Użycie:
   danaco-rejestr pokaz <polecenie>                          wpis programu (JSON)
   danaco-rejestr ustaw <polecenie> <pole> <wartość> [--json] pole wpisu; --json: wartość jako JSON (lista, liczba)
   danaco-rejestr usun-pole <polecenie> <pole>               usunięcie pola wpisu
-  danaco-rejestr zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian)
+  danaco-rejestr zastap <plik.json>                         cały wpis z pliku (polecenie, id i dzial bez zmian;
+                                                            skill_opcjonalny przeniesiony, gdy plik go nie podaje)
   danaco-rejestr dodaj <plik.json>                          nowy wpis (pole id = zarezerwowany danaco-id z indeksy.json)
   danaco-rejestr usun <polecenie>                           usunięcie wpisu; indeks dostaje stan "wycofany"
   danaco-rejestr przenies <polecenie> <dział>               przeniesienie wpisu do rejestr/<dział>.json (+ indeksy.json)
@@ -40,6 +41,9 @@ import zbuduj_indeks  # noqa: E402  (walidacja według schematu, ta sama co przy
 import indeksy  # noqa: E402
 
 POLA_STALE = ("polecenie", "id", "dzial")
+# Pola ustawiane poza przepisywaniem wpisu (decyzje właściciela): `zastap` przenosi je ze starego wpisu,
+# gdy nowy ich nie podaje.
+POLA_PRZENOSZONE = ("skill_opcjonalny",)
 
 
 def wczytaj_json(sciezka):
@@ -135,6 +139,9 @@ def zastap(plik):
     for pole in POLA_STALE:
         if nowy.get(pole) != stary.get(pole):
             return odrzuc(f"pole {pole} różni się od wpisu w rejestrze ({stary.get(pole)!r})")
+    for pole in POLA_PRZENOSZONE:
+        if pole in stary and pole not in nowy:
+            nowy[pole] = stary[pole]
     if zapisz_wpis(sciezka, dane, i, nowy):
         return 1
     print(f"{nowy['polecenie']}: wpis zastąpiony")
