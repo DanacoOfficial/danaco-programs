@@ -1,0 +1,33 @@
+# skill: ocrmypdf
+# danaco-id: danaco-id-0423
+# plik: assets/tekst-wzorcowy.txt
+UMOWA NAJMU LOKALU UŻYTKOWEGO nr 42/2026
+zawarta w Łodzi dnia 14 kwietnia 2026 r. pomiędzy Zakładem Usług Żółkiewski Sp. z o.o.
+z siedzibą przy ul. Świętokrzyskiej 18, 90-001 Łódź, NIP 727-000-12-34, zwanym dalej Wynajmującym,
+a Spółdzielnią Pracy „Źródło”, ul. Gęsia 7/3, 00-950 Warszawa, zwaną dalej Najemcą.
+§ 1. Przedmiotem najmu jest lokal o powierzchni 86,4 m², położony na pierwszym piętrze budynku.
+§ 2. Najemca zobowiązuje się płacić czynsz w wysokości 3 500,00 zł miesięcznie plus podatek VAT.
+§ 3. Czynsz płatny jest do dziesiątego dnia każdego miesiąca na rachunek PL 61 1090 1014 0000 0712 1981 2874.
+§ 4. Kaucja zabezpieczająca wynosi 10 500,00 zł i podlega zwrotowi w ciągu trzydziestu dni od wydania lokalu.
+§ 5. Umowa została zawarta na czas określony do 31 marca 2029 r. z możliwością przedłużenia.
+=====
+PROTOKÓŁ ODBIORU ROBÓT BUDOWLANYCH
+Inwestor: Gmina Miejska Kraków, plac Wszystkich Świętych 3-4, 31-004 Kraków.
+Wykonawca: Przedsiębiorstwo Budowlane „Węgiel i Żwir” S.A., ul. Mościckiego 25, 33-100 Tarnów.
+Odbiór dotyczy przebudowy drogi gminnej nr 1204K wraz z odwodnieniem i oświetleniem ulicznym.
+Stwierdzono wykonanie nawierzchni z betonu asfaltowego o grubości 8 cm na odcinku 1 240 metrów.
+Usterki: pęknięcie krawężnika w km 0+350, brak oznakowania poziomego przy przejściu dla pieszych.
+Termin usunięcia usterek: 21 dni od daty podpisania protokołu, czyli do 5 listopada 2026 r.
+Wartość robót wynosi 2 487 315,60 zł brutto, z czego 465 112,40 zł stanowi podatek VAT.
+Zatrzymano kwotę 124 365,78 zł tytułem zabezpieczenia należytego wykonania robót.
+=====
+Szanowni Państwo,
+w związku z pismem z dnia 2 września 2026 r. informujemy, że wniosek o dofinansowanie został rozpatrzony.
+Przyznano środki w kwocie 48 750,00 zł na zakup sprzętu laboratoryjnego oraz szkolenie pracowników.
+Beneficjent jest zobowiązany do złożenia sprawozdania w terminie czternastu dni po zakończeniu projektu.
+Brak sprawozdania skutkuje wstrzymaniem wypłaty kolejnej transzy w wysokości 12 187,50 zł.
+Pytania prosimy kierować do referenta: Ewa Łukaszewicz, tel. 42 555 01 87, ewa.lukaszewicz@urzad.example.pl.
+Z poważaniem,
+Zastępca Dyrektora Wydziału Funduszy Europejskich, Józef Dąbrowski
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ocrmypdf` · danaco-id-0423 · plik `assets/tekst-wzorcowy.txt`
