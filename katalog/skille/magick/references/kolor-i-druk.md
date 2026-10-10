@@ -1,4 +1,14 @@
+---
+skill: magick
+danaco-id: danaco-id-0976
+program: magick
+plik: references/kolor-i-druk.md
+temat: "Kolor: sRGB, profile ICC, CMYK"
+---
 # Kolor: sRGB, profile ICC, CMYK
+
+Kiedy czytać ten plik: obraz idzie do druku (CMYK, profil papieru, suma farb) albo plik w CMYK,
+P3 lub Adobe RGB ma trafić na stronę bez przesunięcia barw.
 
 ## Zasady
 
@@ -19,7 +29,7 @@ magick foto.jpg -profile /usr/share/color/icc/sRGB.icc -profile /usr/share/color
 # CMYK/P3/Adobe RGB → sRGB na WWW
 magick wej.jpg -profile /usr/share/color/icc/sRGB.icc -strip www.jpg   # gdy wej ma osadzony profil
 # TAC (maks. suma farb) pliku CMYK
-magick druk.tif -separate -evaluate-sequence mean -format '%[fx:maxima*400]\n' info:
+magick druk.tif -separate -evaluate-sequence mean -format '%[fx:maxima*400]\n' info:   # nie „sum” — sumę obcina do 100%
 ```
 Pierwszy `-profile` przypisuje profil źródła (gdy plik go nie ma), drugi – konwertuje.
 
@@ -33,4 +43,9 @@ Pierwszy `-profile` przypisuje profil źródła (gdy plik go nie ma), drugi – 
 | PSO_Uncoated | 300% | – |
 
 Wniosek: profil zmienia barwy tak, jak zmieni je druk (podgląd „soft proof” = powrót do sRGB);
-TAC ustawia profil, nie ręczna korekta. Wektorowe PDF do druku – skill `inkscape` (`druk-cmyk.sh`).
+TAC ustawia profil, nie ręczna korekta. Wektorowe PDF do druku przygotuj programem `inkscape`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `magick` · danaco-id-0976 · plik `references/kolor-i-druk.md`

@@ -3,7 +3,7 @@ skill: pmtiles
 danaco-id: danaco-id-0190
 program: pmtiles
 plik: references/budowa-i-publikacja-kafelkow.md
-temat: "Skąd archiwum PMTiles: tippecanoe, planetiler, MBTiles; bramka jakości, atrybucja ODbL, zawartość kafli, publikacja"
+temat: "Skąd archiwum PMTiles: tippecanoe, planetiler, MBTiles; bramka jakości, atrybucja, zawartość kafli, publikacja"
 ---
 
 # Budowa, kontrola i publikacja archiwów kafelków
@@ -38,14 +38,14 @@ convert` zamienia zapis w jedną stronę: MBTiles na PMTiles.
 1. `pmtiles verify archiwum.pmtiles` musi zakończyć się kodem 0.
 2. `pmtiles show archiwum.pmtiles` sprawdź: `tile type`, `min zoom`, `max zoom`, `bounds`.
 3. `pmtiles show archiwum.pmtiles --tilejson` sprawdź: `vector_layers[].fields` (czy oczekiwane atrybuty są) i
-   `attribution` (czy atrybucja ODbL jest zachowana).
+   `attribution` (czy tekst atrybucji jest w metadanych).
 4. Zawartość kafla: `tippecanoe-decode plik` czyta zarówno `.mbtiles`, jak i `.pmtiles` i wypisuje
    `FeatureCollection` z metadanymi (`generator_options`, `vector_layers`).
 
 ## Atrybucja
 
-Dane OpenStreetMap są na licencji ODbL i wymagają atrybucji „© OpenStreetMap contributors” przy każdej
-publikacji mapy. W archiwum atrybucja jest w metadanych. Po budowie sprawdź ją w `pmtiles show --tilejson`.
+Tekst atrybucji (dla danych OpenStreetMap „© OpenStreetMap contributors”) zapisuje w metadanych archiwum
+opcja `-A` tippecanoe albo `attribution` planetilera. Po budowie sprawdź ją w `pmtiles show --tilejson`.
 
 ## Podgląd lokalny
 

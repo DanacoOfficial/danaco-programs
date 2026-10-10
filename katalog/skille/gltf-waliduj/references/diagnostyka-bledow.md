@@ -94,7 +94,6 @@ Zasada ogólna: nie poprawiaj ręcznie binarnych danych modelu. Jeżeli jedyną 
 
 - Wydajności: waga pliku, liczba trójkątów i liczba wywołań rysowania nie są kryterium zgodności. Odczytasz je z `info` i porównasz z wymaganiami projektu.
 - Wyglądu: poprawny model może być brzydki, źle oświetlony lub w złej skali. Do oceny wyglądu użyj kadru z `model-viewer-kadr`.
-- Praw autorskich i licencji modelu: walidator o nich nic nie wie.
 - Zdolności dekodowania rozszerzeń po stronie odbiorcy.
 - Poprawności znaczeniowej: model przedstawiający coś innego niż zamówiono przejdzie walidację.
 

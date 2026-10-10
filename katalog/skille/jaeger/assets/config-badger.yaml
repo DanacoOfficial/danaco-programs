@@ -1,0 +1,48 @@
+# skill: jaeger
+# danaco-id: danaco-id-0287
+# program: jaeger
+# plik: assets/config-badger.yaml
+# Jaeger 2.21 all-in-one, ślady trwałe w Badger (katalog ./badger względem bieżącego katalogu).
+# Porty jak w config-pamiec.yaml; instancja.sh je przesuwa.
+service:
+  extensions: [jaeger_storage, jaeger_query]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+  telemetry:
+    metrics:
+      level: none
+    logs:
+      level: warn
+extensions:
+  jaeger_query:
+    storage:
+      traces: trwaly
+    http:
+      endpoint: 127.0.0.1:28686
+    grpc:
+      endpoint: 127.0.0.1:28685
+  jaeger_storage:
+    backends:
+      trwaly:
+        badger:
+          ephemeral: false
+          directories:
+            keys: ./badger/klucze
+            values: ./badger/wartosci
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:28317
+      http:
+        endpoint: 127.0.0.1:28318
+processors:
+  batch:
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: trwaly
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `jaeger` · danaco-id-0287 · plik `assets/config-badger.yaml`

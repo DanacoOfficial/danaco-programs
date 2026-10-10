@@ -1,7 +1,7 @@
 ---
 name: generatory-grafiki-web-marketingowej
 description: "Cztery narzędzia produkujące gotowe grafiki marketingowe przez lekki render webowy lub Chrome bez okna — walidacja modeli glTF/GLB wg specyfikacji Khronosa (`gltf-waliduj`), kadr produktu 3D z efektami przez model-viewer w Chrome (`model-viewer-kadr`), kod QR w stylu marki z logo (`qr-marka`) i edytor web zrzutów do App Store/Google Play serwowany na żądanie dla człowieka (`open-screenshot-generator`). Sięgaj po ten skill przy: „sprawdź model 3D od klienta przed publikacją\", „zrób kadr produktu 3D do sklepu\", „kod QR w kolorach marki z logo na opakowanie\", „przygotuj zrzuty ekranu aplikacji do App Store\"."
-license: gltf-waliduj, model-viewer-kadr, qr-marka, open-screenshot-generator — wszystkie MIT/Apache-2.0, wolne komercyjnie (open-screenshot-generator potwierdzone MIT, plik LICENSE w katalogu programu).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Generatory grafiki web i marketingowej: gltf-waliduj, model-viewer-kadr, qr-marka, open-screenshot-generator
@@ -353,13 +353,3 @@ skanowalności) → złożenie w układ druku (`scribus`/`weasyprint`, osobne sk
 - `qr-marka`: `zbarimg plik.png` **zawsze**, nie opcjonalnie — jedyna wiarygodna kontrola końcowa.
 - `open-screenshot-generator`: `curl -o /dev/null -w "%{http_code}"` (serwer żyje), zrzut Chrome
   headless (interfejs renderuje się poprawnie), `curl` po `kill` (port zwolniony).
-
-## 9. Licencja
-
-`gltf-waliduj` (Khronos glTF-Validator) — **Apache License 2.0**. `model-viewer-kadr` (oparty na
-komponencie `<model-viewer>` Google) — **Apache License 2.0**. `qr-marka` — zależnie od biblioteki
-bazowej stylizacji QR, zwykle **MIT** (zweryfikuj plik `LICENSE` konkretnej instalacji przed użyciem
-w materiale dla zewnętrznego klienta o restrykcyjnych wymogach licencyjnych). `open-screenshot-generator`
-— potwierdzone testem: **MIT License** (plik `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE`,
-© 2026 Idrees Khan) — wolne komercyjnie, bez ograniczeń. Brak modeli AI w żadnym z czterech, brak
-wymaganych kluczy API.

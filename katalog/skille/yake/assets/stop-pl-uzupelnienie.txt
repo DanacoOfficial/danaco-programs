@@ -1,0 +1,37 @@
+# skill: yake · danaco-id: danaco-id-1120 · program: yake · plik: assets/stop-pl-uzupelnienie.txt
+# Słowa stopu brakujące na liście polskiej YAKE (138 słów); dopisz własne, po jednym w wierszu.
+i
+w
+z
+o
+u
+a
+oraz
+lub
+we
+ze
+do
+od
+po
+przy
+przez
+nad
+pod
+jak
+jest
+są
+to
+też
+także
+który
+która
+które
+których
+naszych
+nasze
+nasz
+nasza
+oferujemy
+zapraszamy
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `yake` · danaco-id-1120 · plik `assets/stop-pl-uzupelnienie.txt`

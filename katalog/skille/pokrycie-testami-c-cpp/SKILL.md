@@ -1,7 +1,7 @@
 ---
 name: pokrycie-testami-c-cpp
 description: "Paczka dwóch narzędzi pokrycia kodu C/C++ — gcovr (raporty wieloformatowe: tekst, HTML, XML Cobertura, JSON, SonarQube) i lcov (klasyczny potok capture+genhtml z bibliotek GCC gcov). Sięgaj po tę paczkę, gdy trzeba zmierzyć, które linie/gałęzie/funkcje kodu C/C++ klienta faktycznie wykonują się podczas testów — bramka jakości przed wdrożeniem, raport do CI (Cobertura dla Jenkins/GitLab), albo wizualny przegląd pokrycia (HTML z podświetleniem linii)."
-license: gcovr — BSD 3-Clause; lcov — GPL-2.0. Oba bez ograniczeń użycia komercyjnego (lcov jako narzędzie wiersza poleceń, nie biblioteka wbudowywana).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # pokrycie-testami-c-cpp — gcovr i lcov
@@ -329,10 +329,3 @@ flagę do istniejącej konfiguracji CMake/Meson.
 3. Przepis 4.8 – projekt CMake/CTest z bramką gałęzi.
 4. Przepis 4.9 – pokrycie źródłowe LLVM (regiony, gałęzie w linii).
 5. Przepis 4.10 – łączenie przebiegów i linia bazowa zerowa.
-
-## 7. Licencja
-
-`gcovr` jest na licencji **BSD 3-Clause** — bez ograniczeń użycia komercyjnego. `lcov` jest na
-licencji **GPL-2.0** — jako samodzielne narzędzie wiersza poleceń przetwarzające dane pokrycia
-(nie biblioteka wbudowywana w kod klienta), użycie do generowania raportów nie nakłada zobowiązań
-licencyjnych na sam analizowany kod C/C++.

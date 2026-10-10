@@ -2,11 +2,12 @@
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Nakladka LilyPond: wlasny plik fontconfig z zapisywalna pamiecia czcionek konta
 # (bez niej "Fontconfig error: No writable cache directories" i wolniejszy start).
+# Plik jest odtwarzany, gdy wskazuje inny katalog pamieci niz biezacy (np. po zmianie ukladu katalogow).
 if [ -z "$FONTCONFIG_FILE" ]; then
   K="$DANACO_KONTO"
   C="${XDG_CACHE_HOME:-$K/xdg}/fontconfig"
   F="$K/lilypond/fonts.conf"
-  if [ ! -f "$F" ]; then
+  if [ ! -f "$F" ] || ! grep -qF "<cachedir>$C</cachedir>" "$F" 2>/dev/null; then
     mkdir -p "$K/lilypond" "$C" 2>/dev/null
     printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n  <cachedir>%s</cachedir>\n</fontconfig>\n' "$C" > "$F" 2>/dev/null
   fi

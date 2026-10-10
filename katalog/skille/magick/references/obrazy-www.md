@@ -1,4 +1,14 @@
+---
+skill: magick
+danaco-id: danaco-id-0976
+program: magick
+plik: references/obrazy-www.md
+temat: "Obrazy na stronę – formaty, jakość percepcyjna, srcset"
+---
 # Obrazy na stronę – formaty, jakość percepcyjna, srcset
+
+Kiedy czytać ten plik: przygotowujesz zdjęcia na stronę i musisz wybrać formaty, szerokości,
+progi jakości i atrybut `sizes`, albo interpretujesz tabelę ze `scripts/obrazy-www.sh`.
 
 ## Jak myśli specjalista od wydajności obrazów
 
@@ -34,7 +44,7 @@ Wnioski z pomiaru:
 |---|---|
 | zdjęcie, gradient | AVIF/WebP/JPEG jak wyżej |
 | zrzut ekranu, grafika z tekstem, płaskie barwy | PNG → `oxipng -o 4 --strip safe`; stratnie `pngquant --quality 70-90` (sprawdź ssimulacra2); WebP lossless |
-| logo, ikony | SVG (skill `inkscape`), raster tylko jako fallback |
+| logo, ikony | SVG (`inkscape`, `svgo`), raster tylko jako zapas |
 | obraz LCP (nad zgięciem) | bez `loading="lazy"`, `fetchpriority="high"`, preload |
 | miniatury galerii | próg 70, szerokości 320/640 |
 | tło dekoracyjne rozmyte | próg 60–70, AVIF |
@@ -44,3 +54,23 @@ Wnioski z pomiaru:
 `sizes` mówi przeglądarce, jak szeroki będzie obraz w CSS **zanim** pobierze CSS: np. kolumna
 treści max 720 px, pełna szerokość na telefonie → `sizes="(min-width: 760px) 720px, 100vw"`.
 Bez `sizes` przeglądarka zakłada 100vw i pobierze za duży plik na desktopie z wąską kolumną.
+
+## Skrypt: wywołanie i wynik
+
+```bash
+bash scripts/obrazy-www.sh zdjecie.jpg www "480 1200 2400" 80
+FORMATY="webp jpg" ROZMIAR_CSS="(min-width: 760px) 720px, 100vw" ALT="Opis" bash scripts/obrazy-www.sh foto.jpg www "480 960"
+```
+
+Skrypt nie powiększa (pomija szerokości większe od wzorca), skaluje w świetle liniowym z lekkim
+wyostrzeniem, usuwa metadane i zapisuje `www/<nazwa>.html` ze znacznikiem `<picture>`; `width`
+i `height` to wymiary wzorca (proporcje dla rezerwacji miejsca). Czas zależy od faktury zdjęcia:
+640 px, jeden format — 1,2 s; zdjęcie 1920×3417 z gęstą roślinnością, 2 szerokości × 3 formaty —
+97 s pod obciążeniem serwera (10.10.2026). Na tym zdjęciu próg 80 osiągnęły: 480 px AVIF q63
+(185 kB), WebP q82 (188 kB), JPEG q91 (237 kB) — faktura kosztuje, więc dla takich zdjęć rozważ
+próg 70.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `magick` · danaco-id-0976 · plik `references/obrazy-www.md`

@@ -1,7 +1,7 @@
 ---
 name: spacy
 description: "spacy: spaCy 3.8 CLI (3.8.16) ze środowiska dzwiek/glos (Kokoro) do treningu, oceny, pakowania i walidacji potoków NLP; podpolecenia info, validate, download, apply, assemble, convert, train, evaluate, package, pretrain, init, debug, benchmark, project. Zainstalowany jest tylko angielski model en_core_web_sm; polski model pl_core_news_lg jest w python-nlp-pl i uruchamia się przez python-nlp-pl -m spacy. Sięgaj po ten skill przy zleceniach: trening własnego modelu NER w spaCy, konfiguracja treningu spacy init config, sprawdź zainstalowane potoki spacy info, dane treningowe .spacy z przykładów. Analiza polskiego tekstu (lematy, encje) to python-nlp-pl."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program spacy (spaCy): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie spacy; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0454
@@ -38,7 +38,6 @@ szczegółów. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczk
 |---|---|---|
 | Analiza polskiego tekstu: lematy, części mowy, encje | `python-nlp-pl` | tam jest `pl_core_news_lg` i Stanza |
 | Polecenie spaCy z polskim modelem | `python-nlp-pl -m spacy ...` | środowisko z modelem polskim |
-| Grafemy i profile ortograficzne | `segments` | osobne polecenie |
 
 Wybierz `spacy`, gdy masz dane i chcesz wytrenować, ocenić lub spakować model.
 
@@ -53,7 +52,7 @@ Wybierz `spacy`, gdy masz dane i chcesz wytrenować, ocenić lub spakować model
 | Dział | dokumenty |
 | Wywołanie | `spacy init config config.cfg --lang pl --pipeline ner` |
 | Test działania | `spacy info >/dev/null 2>&1` |
-| Powiązane | `python-nlp-pl`, `segments` |
+| Powiązane | `python-nlp-pl` |
 | Serwer | tylko danaco-nexus |
 
 Polecenie przyszło jako zależność środowiska głosu i może zniknąć przy jego przebudowie. Wyniki i dane zapisuj w
@@ -447,14 +446,9 @@ napotkane pułapki oraz rekomendowany następny krok.
 4. Środowisko głosu pozostało bez zmian.
 5. Żaden plik roboczy nie leży w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
 
-## 31. Licencja programu
-
-- spaCy (polecenie `spacy`): licencja MIT.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
 ## 32. Powiązane polecenia
 
-Analiza polskiego tekstu i polski model: `python-nlp-pl`. Grafemy i profile ortograficzne: `segments`.
+Analiza polskiego tekstu i polski model: `python-nlp-pl`.
 
 ## 33. Pliki paczki
 

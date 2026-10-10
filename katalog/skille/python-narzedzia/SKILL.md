@@ -1,6 +1,7 @@
 ---
 name: python-narzedzia
 description: "Interpreter Pythona 3.13 środowiska „narzędzia” (polecenie python-narzedzia; po wczytaniu sciezki.sh także python/python3) — to samo środowisko co pytest, mypy i coverage. Ma PyYAML, peewee (SQLite bez serwera), cbor2, python-dotenv, packaging, pathspec, click, hypothesis, sortedcontainers. Sięgaj po ten skill przy własnym skrypcie pomocniczym: konfiguracja YAML, stan zadania w SQLite, porównanie wersji pakietów, reguły .gitignore w kodzie, małe CLI, testy własności — oraz gdy pojawia się ModuleNotFoundError, brak pip albo „database is locked”. Nie do numpy, pandas, PIL i requests (python-dane, python-obrazy, python-wiedza)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python-narzedzia — środowisko Pythona ogólnego przeznaczenia
@@ -387,11 +388,3 @@ pygmentize -L formatters | grep -c '^\*'             # 18 formatów wyjścia
 6. **Jakość:** przepis 13 — testy własności; potem skill `narzedzia` (pokrycie, typy).
 7. **Zaawansowane:** CBOR z własnymi typami (przepis 7), `cffi` (przepis 14), `mypyc` dla gorących
    fragmentów kodu, własne środowisko rozszerzające to przez `.pth` (przepis 11).
-
-## 11. Licencje
-
-`PyYAML` (MIT), `peewee` (MIT), `cbor2` (MIT), `python-dotenv` (BSD-3-Clause), `packaging`
-(Apache-2.0/BSD), `pathspec` (MPL-2.0 — obowiązek udostępnienia zmian dotyczy tylko zmodyfikowanych
-plików samej biblioteki; zwykły import w skrypcie go nie wywołuje), `click` (BSD-3-Clause),
-`sortedcontainers` (Apache-2.0), `hypothesis` (MPL-2.0, jak wyżej), `cffi` (MIT), `Pygments`
-(BSD-2-Clause). Wszystkie bez ograniczeń dla użytku wewnętrznego i w pracy dla klientów.

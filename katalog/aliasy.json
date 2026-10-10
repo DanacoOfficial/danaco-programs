@@ -6,6 +6,30 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/aapt2",
       "rodzaj": "polecenie-pakietu"
     },
+    "accelerate-config": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-config",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-estimate-memory": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-estimate-memory",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-launch": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-launch",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
+    "accelerate-merge-weights": {
+      "alias_of": "accelerate",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate-merge-weights",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
     "afl-addseeds": {
       "alias_of": "afl-fuzz",
       "sciezka": "/danaco-nexus/danaco-programs/bin/afl-addseeds",
@@ -181,6 +205,12 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/apksigner",
       "rodzaj": "polecenie-pakietu"
     },
+    "argospm": {
+      "alias_of": "argos-translate",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/argospm",
+      "rodzaj": "polecenie-pakietu",
+      "uwaga": "przeniesione z rejestru 2026-10-02 (audyt zbedne-i-slabe, 5.4)"
+    },
     "asan_symbolize": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/asan_symbolize",
@@ -327,12 +357,6 @@
       "alias_of": "collink",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cctiff",
       "rodzaj": "polecenie-pakietu"
-    },
-    "cf-wrangler": {
-      "alias_of": "wrangler",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/cf-wrangler",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "cg_annotate": {
       "alias_of": "valgrind",
@@ -901,12 +925,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/fix_include",
       "rodzaj": "polecenie-pakietu"
     },
-    "freecad": {
-      "alias_of": "freecadcmd",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/freecad",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
-    },
     "function_grep.pl": {
       "alias_of": "wine",
       "sciezka": "/danaco-nexus/danaco-programs/bin/function_grep.pl",
@@ -959,9 +977,29 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/git-clang-format-21",
       "rodzaj": "wersja"
     },
+    "globash": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/globash",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gozilla": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gozilla",
+      "rodzaj": "polecenie-pakietu"
+    },
     "gstack": {
       "alias_of": "gdb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/gstack",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gtags": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gtags",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "gtags-cscope": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gtags-cscope",
       "rodzaj": "polecenie-pakietu"
     },
     "heaptrack_print": {
@@ -985,6 +1023,16 @@
       "rodzaj": "polecenie-pakietu",
       "pakiet": "bind9-host",
       "uwaga": "krótkie zapytanie DNS i odwrotne (host -t MX domena, host adres_IP)"
+    },
+    "htags": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/htags",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "htags-server": {
+      "alias_of": "global",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/htags-server",
+      "rodzaj": "polecenie-pakietu"
     },
     "hwasan_symbolize": {
       "alias_of": "clang",
@@ -2153,18 +2201,6 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/mdconvert",
       "rodzaj": "polecenie-pakietu"
     },
-    "mitmproxy": {
-      "alias_of": "mitmdump",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmproxy",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
-    },
-    "mitmweb": {
-      "alias_of": "mitmdump",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/mitmweb",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
-    },
     "modularize": {
       "alias_of": "clang",
       "sciezka": "/danaco-nexus/danaco-programs/bin/modularize",
@@ -2441,12 +2477,6 @@
       "rodzaj": "polecenie-pakietu",
       "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
-    "pysemgrep": {
-      "alias_of": "semgrep",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/pysemgrep",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
-    },
     "python": {
       "alias_of": "python3",
       "sciezka": "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python",
@@ -2681,12 +2711,6 @@
       "alias_of": "serena",
       "sciezka": "/danaco-nexus/danaco-programs/bin/serena-agent",
       "rodzaj": "alias"
-    },
-    "shaka-mpd-generator": {
-      "alias_of": "shaka-packager",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/shaka-mpd-generator",
-      "rodzaj": "polecenie-pakietu",
-      "uwaga": "wpis usuniety z rejestru 2026-10-10 (audyt katalogu); nakladka zostaje"
     },
     "signal-rr-recording": {
       "alias_of": "rr",
@@ -3432,6 +3456,11 @@
     "zipalign": {
       "alias_of": "adb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/zipalign",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "zopfli": {
+      "alias_of": "zopflipng",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/zopfli",
       "rodzaj": "polecenie-pakietu"
     }
   }

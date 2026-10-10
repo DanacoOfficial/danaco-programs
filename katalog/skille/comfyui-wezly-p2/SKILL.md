@@ -1,6 +1,7 @@
 ---
 name: comfyui-wezly-p2
 description: "Węzły niestandardowe ComfyUI na serwerze Nexusa — ComfyUI_LayerStyle (~180 węzłów kompozycji warstw jak w Photoshopie: cień, obrys, blend, maski), ComfyUI-IC-Light (relighting — zmiana oświetlenia produktu/portretu), ComfyUI_IPAdapter_plus (przenoszenie stylu/tożsamości z obrazu referencyjnego), ComfyUI-GGUF (ładowanie modeli dyfuzyjnych skwantyzowanych .gguf), comfyui_controlnet_aux (preprocesory ControlNet: Canny, głębia, pozy) oraz ComfyUI-Manager w trybie ograniczonym do lokalnej listy węzłów (bez zapytań do GitHub). Sięgaj po ten skill, gdy w przepływie ComfyUI (skill `comfyui`) trzeba SKONKRETNIE jednego z tych węzłów — nazwy klas, wymagane wejścia, parametry, przykładowy graf; sam skill `comfyui` opisuje ogólne uruchamianie serwera i API, nie wnętrza tych pakietów."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # comfyui-wezly-p2 — LayerStyle, IPAdapter, controlnet_aux, GGUF, IC-Light, Manager
@@ -224,9 +225,3 @@ szczegóły produktu, więc porównaj z oryginałem przed oddaniem.
 Weryfikacja każdego grafu: `node_errors` puste → `GET /history/<id>` `status_str: success` → log
 serwera bez `skipped`/`Error` → `magick identify` (rozmiar) → porównanie z wariantem bazowym
 (`magick compare -metric AE`) albo plansza do oceny wzrokowej.
-
-## 9. Licencje
-
-Kod węzłów: LayerStyle — MIT; IC-Light, IPAdapter_plus, GGUF, controlnet_aux — Apache-2.0; Manager —
-GPL-3.0. **Wagi mają własne licencje** (RealVisXL, FLUX, Qwen-Image, IP-Adapter) — przed użyciem
-komercyjnym sprawdź `comfyui/references/licencje-modeli.md`.

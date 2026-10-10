@@ -1,7 +1,7 @@
 ---
 name: lancuch-dostaw
 description: "Bezpieczeństwo łańcucha dostaw oprogramowania: `cosign` podpisuje i weryfikuje obrazy kontenerów oraz artefakty (podpis bez klucza przez OIDC albo kluczem), `syft` generuje SBOM (wykaz składników) w formatach SPDX i CycloneDX z obrazu, katalogu lub archiwum. Sięgaj przy „podpisz obraz”, „zweryfikuj podpis”, „wygeneruj SBOM”, „co jest w tym obrazie”, „wykaz zależności do audytu”, „wymóg łańcucha dostaw / SLSA”. Wynik SBOM podajesz dalej do skanera `grype`/`trivy`."
-license: Apache-2.0 (cosign, syft)
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # lancuch-dostaw — cosign (podpis) + syft (SBOM)

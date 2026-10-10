@@ -1,6 +1,7 @@
 ---
 name: automatyzacja-zadan-repo
 description: "Automatyzacja w repozytorium: just 1.45 (justfile — zadania z zależnościami, argumentami, .env, bezpieczną powłoką i --list jako dokumentacją) i git-cliff 2.14 (CHANGELOG i następny numer wersji z historii Conventional Commits: --bump, --bumped-version, --unreleased, reguły dla wersji 0.x). Uczy, jak pisać czytelne zadania i porządny dziennik zmian, co psuje wynik (commity spoza konwencji, wersjonowanie 0.x). Sięgaj przy „zrób justfile/Makefile zadań”, „wygeneruj CHANGELOG”, „jaki będzie następny numer wersji”, „automatyzacja wydania”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # just i git-cliff — zadania i dziennik zmian
@@ -136,5 +137,3 @@ publikacja wydania (`gh release create`, goreleaser) — wyłącznie na zlecenie
 - `make` — gdy potrzebna budowa przyrostowa plików.
 - `goreleaser`, `cargo-pakowanie`, `gh` — dalsze kroki wydania.
 - `bramka` — szybkie testy w zadaniu `just test`.
-
-Licencje: just — CC0-1.0; git-cliff — MIT/Apache-2.0.

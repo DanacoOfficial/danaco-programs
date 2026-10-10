@@ -1,0 +1,33 @@
+# skill: bazelisk
+# danaco-id: danaco-id-0639
+# program: bazelisk
+# plik: assets/projekt/BUILD.bazel
+# test_z_data widzi powitanie.txt, test_bez_data nie — pokaz hermetyczności.
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+genrule(
+    name = "powitanie",
+    outs = ["powitanie.txt"],
+    cmd = "echo Witaj_z_Bazela > $@",
+)
+
+sh_test(
+    name = "test_z_data",
+    size = "small",
+    srcs = ["test_plik.sh"],
+    data = [":powitanie"],
+)
+
+sh_test(
+    name = "test_bez_data",
+    size = "small",
+    srcs = ["test_plik.sh"],
+)
+
+sh_binary(
+    name = "aplikacja",
+    srcs = ["aplikacja.sh"],
+)
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `bazelisk` · danaco-id-0639 · plik `assets/projekt/BUILD.bazel`

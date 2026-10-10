@@ -1,7 +1,7 @@
 ---
 name: sensors
 description: "sensors z lm-sensors 3.6.2: odczyt temperatur sprzętu z jądra (hwmon) bez roota: procesor AMD przez k10temp (Tctl, Tccd1, Tccd2) i dyski NVMe (Composite z progami high i crit), wynik tekstowy, surowy -u i JSON -j, wybór układu po nazwie, własne etykiety przez -c. Sięgaj po ten skill przy zleceniach: jaka jest temperatura procesora albo dysków, czy serwer się przegrzewa, czy NVMe zbliża się do progu, monitoring temperatur do raportu lub skryptu, porównanie temperatur danaco-nexus i danaco-server, dlaczego procesor zwalnia pod obciążeniem. sensors-detect nie jest potrzebny i nie wolno go uruchamiać; wentylatorów i napięć płyty jądro tu nie widzi."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program sensors (lm-sensors): GPL-2.0-or-later, biblioteka libsensors: LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie sensors (bez roota); danaco-server: brak sensors, te same czujniki w /sys/class/hwmon przez ssh danaco-server (skrypt paczki w trybie sysfs); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1214
@@ -433,14 +433,7 @@ Raport zawiera: serwer, czas pomiaru (UTC), obciążenie w tym czasie, temperatu
 - Nie instaluj pakietu `lm-sensors` na danaco-server — wystarczy tryb `sysfs`.
 - Nie wyciągaj wniosków z jednego odczytu przy zmiennym obciążeniu.
 
-## 24. Licencja programu
-
-- `sensors` (lm-sensors): GPL-2.0-or-later; tekst licencji GPL-2 w
-  `/danaco-nexus/danaco-programs/devops/lm-sensors/LICENSE`.
-- `libsensors`: LGPL-2.1-or-later (nagłówek `include/sensors/sensors.h`).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 25. Pliki paczki
+## 24. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

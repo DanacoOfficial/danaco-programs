@@ -1,6 +1,7 @@
 ---
 name: wektoryzacja
 description: "Zamiana rastra (PNG/JPG) na grafikę wektorową — autotrace (lokalny, natywny, darmowy, tryb konturowy i linia środkowa) do szkiców, podpisów i prostych rysunków kreskowych; vectorizer-ai (klient API Vectorizer.AI, płatny, wymaga kluczy) do precyzyjnej wektoryzacji trudnych logo klienta. Sięgaj po autotrace jako pierwszy wybór lokalny; po vectorizer-ai tylko gdy autotrace/potrace/vtracer nie dają wystarczającej jakości na złożonym logo, a klient zaakceptował koszt zewnętrznego API."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # wektoryzacja — autotrace, vectorizer-ai
@@ -307,15 +308,3 @@ akceptacji jakości `vectorizer-ai -t production` (finalne kredyty).
   jednak pułapka o `-corner-threshold`, rozmiar nie zawsze koreluje z jakością w oczywisty sposób).
 - Dla `vectorizer-ai`: kod wyjścia procesu (0 = sukces, 1 = błąd/brak klucza, potwierdzone
   w przepisie 14) jako pierwsza, automatyczna bramka przed jakąkolwiek dalszą obróbką wyniku.
-
-## 8. Licencja
-
-- **AutoTrace**: licencja **GNU GPL v2.0-or-later** — wolne oprogramowanie, użycie komercyjne
-  dozwolone; wyniki wektoryzacji (pliki SVG/EPS klienta) nie podlegają licencji programu, który je
-  wygenerował.
-- **vectorizer-ai** (skrypt kliencki serwera łączący się z zewnętrznym API):
-  sam skrypt nie mają odrębnej licencji ograniczającej użycie; **usługi**, z którymi się łączą
-  (Vectorizer.AI), działa na własnych, komercyjnych warunkach dostawcy — cennik,
-  prawa do wygenerowanej/przetworzonej grafiki i limity użycia reguluje umowa/regulamin danego
-  dostawcy API, nie licencja open source; przed komercyjnym wykorzystaniem wyniku dla klienta
-  sprawdź aktualny regulamin usługi (może się zmieniać niezależnie od tego skilla).

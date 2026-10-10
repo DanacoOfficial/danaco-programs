@@ -1,9 +1,0 @@
-id: ts-luzna-nierownosc
-snapshots:
-  if (a != 0) {}:
-    fixed: if (a !== 0) {}
-    labels:
-    - source: a != 0
-      style: primary
-      start: 4
-      end: 10

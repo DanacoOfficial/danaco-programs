@@ -1,203 +1,162 @@
 ---
 name: python-analiza
-description: "Środowisko `python-analiza` (Python 3.13, pandas 2.3, data_profiling 4.20, Streamlit 1.64, seaborn, altair, statsmodels): automatyczny profil zbioru danych (EDA) w HTML/JSON i proste aplikacje danych w Streamlit. Uczy czytać alerty profilu i zamieniać je na decyzje (stała kolumna, duplikaty, korelacja 1:1, braki, nadmiar zer, niezrównoważenie), budować aplikację z cache i filtrami, testować ją bez przeglądarki (AppTest), robić prawdziwy zrzut ekranu (WebdriverIO, nie chrome --screenshot) i bezpiecznie ją uruchamiać. Sięgaj, gdy pada: profil danych, EDA, raport eksploracyjny, ydata-profiling, pandas-profiling, Streamlit, dashboard w Pythonie, aplikacja z danymi dla klienta."
-license: "data_profiling (fg-data-profiling) — MIT; Streamlit — Apache-2.0; pandas, seaborn, statsmodels — BSD-3-Clause; altair — BSD-3-Clause."
+description: "Python 3.13 środowiska analiza (`python-analiza`) z data_profiling 4.20 (następca ydata-profiling) na pandas 2.3: automatyczny profil zbioru danych w HTML i JSON — typy, braki, rozkłady, korelacje, duplikaty i alerty. Używaj, gdy trzeba szybko rozpoznać nieznany plik CSV od klienta przed analizą, gdy pada „profil danych”, „EDA”, „raport eksploracyjny”, „ydata-profiling”, „pandas-profiling”, „sprawdź jakość danych”. Uczy zamieniać alerty profilu na decyzje (stała kolumna, duplikaty, korelacja 1:1, braki, nadmiar zer, rzadka klasa). Do zwykłej analizy, raportów Excel, wykresów i Streamlit używaj python-dane — to samo i więcej na pandas 3."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (python-analiza); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0197
+  program: python-analiza
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "Python 3.13.15, data_profiling 4.20.0, pandas 2.3.3"
 ---
 
-# python-analiza — profil danych (EDA) i aplikacje Streamlit
+# python-analiza
 
-## 1. Do czego służy i kiedy sięgać
+Osobne środowisko Pythona istniejące z jednego powodu: `data_profiling` (pakiet
+`fg-data-profiling`, następca `ydata-profiling`) wymaga `pandas<3`, a główne środowisko
+`python-dane` ma pandas 3. Do wszystkiego poza profilem zbioru używaj `python-dane`.
+
+## 1. Kiedy python-analiza, a kiedy inny program
 
 | Zadanie | Wybór |
 |---|---|
-| pierwsze rozpoznanie nieznanego zbioru: typy, braki, rozkłady, korelacje, duplikaty | **`data_profiling`** (ten skill) |
-| interaktywna aplikacja z filtrami dla klienta, prosty dashboard | **Streamlit** (ten skill) |
-| raport statyczny WWW z SQL i Markdown | `raporty-danych-statyczne` (Evidence, Observable) |
-| analiza i raporty xlsx/PNG w kodzie | `python-dane` (pandas 3, polars, duckdb) |
-| pulpity BI dla wielu użytkowników bez kodu | `metabase` |
-| wnioskowanie statystyczne | `rscript` |
+| pierwsze rozpoznanie nieznanego zbioru: typy, braki, rozkłady, korelacje, duplikaty | `python-analiza` (ten skill) |
+| czyszczenie, złączenia, raporty Excel, wykresy, modele | `python-dane` |
+| aplikacja z filtrami | `streamlit` (działa na środowisku python-dane) |
+| statystyka z interpretacją (testy, przedziały ufności) | `Rscript` albo statsmodels w `python-dane` |
+| szybkie statystyki kolumn CSV w powłoce | `qsv stats` |
 
-## 2. Na serwerze (sprawdzone 02.10.2026)
+## 2. Na serwerze (sprawdzone 10.10.2026)
 
-```bash
-python-analiza skrypt.py      # /danaco-nexus/danaco-programs/kod/python-analiza/srodowisko/bin/python
-streamlit run app.py …        # ten sam interpreter
-python-analiza -c "import data_profiling, pandas, streamlit; print(data_profiling.__version__, pandas.__version__, streamlit.__version__)"
-# 4.20.0 2.3.3 1.64.0
-```
+- Nakładka `python-analiza` → `/danaco-nexus/danaco-programs/kod/python-analiza/srodowisko/bin/python`, Python 3.13.15.
+- Pakiety: data_profiling 4.20.0, pandas **2.3.3**, numpy 2.3.5, scipy 1.16.3, matplotlib 3.10.0,
+  seaborn 0.13.2, altair 6.3.0, statsmodels 0.15.0, phik 0.12.5, numba 0.62.1, Streamlit 1.64.0.
+  Brak `pip`, plotly, scikit-learn, duckdb, openpyxl i xlsxwriter (są w `python-dane`).
+- `import data_profiling` to nazwa aktualna; `import ydata_profiling` działa, ale wypisuje
+  `DeprecationWarning` i nie dostaje poprawek.
+- Polecenie `streamlit` od 10.10.2026 działa na środowisku `python-dane`; Streamlit w tym
+  środowisku zostaje tylko jako zależność.
 
-- Środowisko jest zamknięte: brak `pip` (`No module named pip`); dostępne m.in. pandas **2.3.3**
-  (nie 3.x jak w `python-dane` — inny dtype tekstu i zachowanie przypisań), numpy, matplotlib,
-  seaborn, altair, scipy, statsmodels, pydeck; **brak plotly**.
-- `import data_profiling` (nowa nazwa); `import ydata_profiling` działa, ale wypisuje
-  `DeprecationWarning`. Pełna lista pakietów i API: `references/pakiety-i-api.md`.
-- Gotowce: `scripts/profil_csv.py` (raport z CSV), `scripts/app_demo.py` (aplikacja).
+## 3. Różnice pandas 2.3 wobec python-dane
 
-## 3. Profil danych: od alertów do decyzji
+Kod przenoszony między środowiskami zachowuje się inaczej:
 
-### 3.1 Generowanie
-
-```python
-import json, pandas as pd
-from data_profiling import ProfileReport
-df = pd.read_csv('sklep.csv')                       # 20 300 wierszy, 10 kolumn z celowymi wadami
-p = ProfileReport(df, title='Sklep — profil', minimal=False, progress_bar=False)
-p.to_file('profil.html')
-j = json.loads(p.to_json())
-print(*j['alerts'], sep='\n')
-print(j['table']['n_duplicates'], j['table']['p_cells_missing'])
-```
-
-| Wariant (20 300 × 10) | Czas | Plik HTML |
+| Zachowanie | python-analiza (pandas 2.3) | python-dane (pandas 3) |
 |---|---|---|
-| `minimal=True` | 1,7 s | 1,18 MB |
-| pełny | 3,6 s | 3,13 MB |
+| dtype kolumny tekstowej | `object` | `str` |
+| `df[warunek]['kol'] = x` | `SettingWithCopyWarning`, dane bez zmian | `ChainedAssignmentError`, dane bez zmian |
+| copy-on-write | wyłączone | zawsze włączone |
 
-`progress_bar=False` nie wycisza całego `tqdm` — kilka linii postępu i tak trafia na stderr;
-w skryptach przekieruj stderr do pliku. Do PDF: `weasyprint profil.html profil.pdf` (ostrzeżenia
-CSS są kosmetyczne; sprawdź rozmiar wyniku). Dla zbiorów > 100 tys. wierszy lub > 50 kolumn
-zacznij od `minimal=True` albo próbki `df.sample(50_000, random_state=1)` — raport jest wskazówką,
-nie ostatecznym wynikiem.
+Przygotowanie danych rób w `python-dane`, zapisuj Parquet albo CSV, a tu tylko profiluj.
 
-### 3.2 Alerty i co z nimi zrobić (sprawdzone na danych z celowymi wadami)
+## 4. Profil: od alertów do decyzji
 
-| Alert z raportu | Znaczenie | Decyzja |
+Profil to wskazówka, nie wynik. Każdy alert zamień na decyzję zapisaną w raporcie:
+
+| Alert | Znaczenie | Decyzja |
 |---|---|---|
-| `[kraj] has a constant value` | kolumna nie niesie informacji | usuń z analizy; sprawdź, czy filtr eksportu nie obciął danych |
-| `Dataset has 300 (1.5%) duplicate rows` | zdublowane wiersze (np. dwa eksporty) | ustal klucz; `drop_duplicates()` i podaj liczbę w raporcie |
-| `[cena] is highly overall correlated with [cena_brutto]` | jedna kolumna wylicza drugą | zostaw jedną; w modelach regresji obie naraz = współliniowość |
-| `[wiek] 3085 (15.2%) missing values` | braki | sprawdź, czy losowe (porównaj grupy z brakiem i bez), opisz; nie uzupełniaj średnią bez uzasadnienia |
-| `[rabat] has 18359 (90.4%) zeros` | zera dominują | to raczej „brak rabatu” niż wartość ciągła — analizuj osobno udział i wysokość rabatu |
-| `[ilosc] has 2742 (13.5%) zeros` | zamówienia z zerową ilością | błąd danych czy anulacje? — wyjaśnij przed sumowaniem |
-| `[zwrot] is highly imbalanced (0.80)` | klasa rzadka (3%) | do modeli: miary dla klasy rzadkiej, nie sama dokładność |
-| `[id] is uniformly distributed` | identyfikator | wyklucz z analizy statystycznej |
+| `[kraj] has a constant value` | kolumna nie niesie informacji | usuń z analizy; sprawdź, czy eksport nie obciął danych |
+| `Dataset has 300 (1.5%) duplicate rows` | zdublowane wiersze, np. dwa eksporty | ustal klucz, `drop_duplicates()`, podaj liczbę |
+| `[cena] is highly overall correlated with [cena_brutto]` | jedna kolumna wylicza drugą | zostaw jedną; obie w regresji to współliniowość |
+| `[wiek] 3005 (14.8%) missing values` | braki | sprawdź, czy losowe; opisz; nie uzupełniaj średnią bez uzasadnienia |
+| `[rabat] has 18279 (90.0%) zeros` | zero znaczy „brak rabatu” | analizuj osobno udział i wysokość rabatu |
+| `[ilosc] has 4656 (22.9%) zeros` | zamówienia z zerową ilością | błąd danych czy anulacje? wyjaśnij przed sumowaniem |
+| `[zwrot] is highly imbalanced (0.80…)` | klasa rzadka | w modelach miary dla klasy rzadkiej, nie sama dokładność |
+| `[id] is uniformly distributed` | identyfikator | wyklucz ze statystyk |
 
-Alerty, których profil **nie** zgłosi, a trzeba je sprawdzić: daty w przyszłości/sprzed startu
-firmy, ujemne ceny, waluty pomieszane w jednej kolumnie, kody pocztowe jako liczby (utrata zera
-wiodącego), wartości „b.d.”/„-” jako tekst w kolumnie liczbowej.
+Profil nie zgłosi: dat w przyszłości, ujemnych cen, pomieszanych walut, kodów pocztowych
+wczytanych jako liczby (utrata zera wiodącego), „b.d.” jako tekstu w kolumnie liczbowej. Te
+sprawdź sam. Klientowi oddaj 5–10 punktów streszczenia z decyzjami i plik HTML jako załącznik.
 
-Wynik profilu dla klienta: krótkie streszczenie (5–10 punktów: co jest w danych, jakie wady, co
-z nimi zrobiono) + plik HTML jako załącznik, nie sam HTML.
+## 5. Przepisy
 
-## 4. Streamlit: aplikacja danych
+### Przepis 1: wersje i nazwa modułu
 
-### 4.1 Szkielet dobrej aplikacji
-
-```python
-import pandas as pd, streamlit as st
-st.set_page_config(page_title='Sprzedaż', layout='wide')
-
-@st.cache_data                       # bez tego CSV czytany przy KAŻDEJ zmianie widżetu
-def wczytaj(sciezka: str) -> pd.DataFrame:
-    return pd.read_csv(sciezka)
-
-df = wczytaj('sklep.csv').drop_duplicates()
-miasta = st.multiselect('Miasta', sorted(df['miasto'].unique()), default=['Warszawa', 'Kraków'])
-min_cena = st.slider('Cena minimalna', 0, 500, 0)
-f = df[df['miasto'].isin(miasta) & (df['cena'] >= min_cena)]
-c1, c2 = st.columns(2)
-c1.metric('Zamówień', f'{len(f):,}'.replace(',', ' '))
-c2.metric('Przychód netto', f'{(f.cena * f.ilosc).sum():,.0f} zł'.replace(',', ' '))
-st.bar_chart(f.groupby('miasto')['cena'].sum())
-if f.empty:
-    st.warning('Brak danych dla wybranych filtrów')
+```bash przepis
+python-analiza -c 'import data_profiling, pandas; print("data_profiling", data_profiling.__version__, "pandas", pandas.__version__)'
+# oczekiwane: data_profiling 4.20.0 pandas 2.3.3
 ```
 
-Model działania: **cały skrypt wykonuje się od nowa przy każdej zmianie widżetu**. Stąd:
-`@st.cache_data` na wczytywaniu i ciężkich obliczeniach (wynik kopiowany — bezpieczny),
-`@st.cache_resource` na połączeniach i modelach (współdzielone), `st.session_state` na stan
-między przebiegami, `st.form` gdy kilka pól ma zatwierdzać się jednym przyciskiem. Puste wyniki
-filtrów obsłuż komunikatem — inaczej wykres i metryki pokazują mylące zera.
+### Przepis 2: pełny profil zbioru z wadami i odczyt alertów
 
-`st.bar_chart` formatuje osie po angielsku (`800,000`) — w aplikacji dla klienta użyj
-`st.altair_chart` z `alt.Axis(format=…)` albo `st.pyplot` z formatowaniem z `python-dane` §5.4.
+`scripts/dane-z-wadami.py` tworzy powtarzalny zbiór 20 300 × 9 z celowymi wadami,
+`scripts/profil-csv.py` zapisuje HTML, JSON i wypisuje alerty.
 
-### 4.2 Test aplikacji bez przeglądarki (AppTest)
-
-```python
-from streamlit.testing.v1 import AppTest
-at = AppTest.from_file('app.py', default_timeout=30).run()
-assert not at.exception
-print([(m.label, m.value) for m in at.metric])        # Zamówień 15 977 | Przychód netto 2 394 531 zł
-at.slider[0].set_value(400).run()                     # Zamówień 95 | 107 998 zł
-at.multiselect[0].set_value([]).run()
-print([w.value for w in at.warning])                  # ['Brak danych dla wybranych filtrów']
+```bash przepis
+python-analiza "$SKILL_DIR/scripts/dane-z-wadami.py" sklep.csv
+python-analiza "$SKILL_DIR/scripts/profil-csv.py" sklep.csv profil.html 2>/dev/null
+test -s profil.html && test -s profil.json && echo pliki-gotowe
+# oczekiwane: duplikaty=300
+# oczekiwane: alert: [kraj] has a constant value
+# oczekiwane: alert: [cena] is highly overall correlated with [cena_brutto]
+# oczekiwane: pliki-gotowe
+# limit: 300
 ```
 
-Cały test: 0,96 s. To najpewniejszy sposób sprawdzenia logiki aplikacji (filtry, przypadki
-brzegowe, wyjątki) — nie wymaga serwera ani portu. Uruchamiaj go przy każdej zmianie `app.py`.
+Czas: około 17 s, z czego większość to import (numba, phik); plik HTML około 2,7 MB.
 
-### 4.3 Uruchomienie i zrzut ekranu
+### Przepis 3: profil minimalny dla dużych zbiorów
 
-```bash
-nohup streamlit run app.py --server.port 17070 --server.address 127.0.0.1 --server.headless true \
-  --browser.gatherUsageStats false --server.fileWatcherType none > st.log 2>&1 &
-curl -s http://127.0.0.1:17070/_stcore/health          # ok (po ok. 1 s)
+```bash przepis
+python-analiza "$SKILL_DIR/scripts/dane-z-wadami.py" duzy.csv 50000
+python-analiza "$SKILL_DIR/scripts/profil-csv.py" duzy.csv duzy.html --minimalny 2>/dev/null
+# opcja-spoza-pomocy: --minimalny — opcja skryptu scripts/profil-csv.py
+# oczekiwane: tryb=minimalny
+# oczekiwane: duplikaty=nie-liczono
+# limit: 300
 ```
 
-`--server.headless true` wyłącza pytanie o e-mail przy pierwszym uruchomieniu (inaczej proces
-czeka); `--server.address 127.0.0.1` — tylko lokalnie. Zatrzymanie: PID z
-`ss -ltnp | /usr/bin/grep :17070` → `kill PID` (nie `pkill -f`).
+`--minimalny` pomija korelacje, interakcje i liczenie duplikatów (klucz `n_duplicates` znika
+z JSON — duplikaty policz wtedy sam: `df.duplicated().sum()`); plik HTML jest około trzy razy mniejszy. Przy ponad
+100 tys. wierszy albo 50 kolumnach zacznij od trybu minimalnego albo próbki
+`df.sample(50_000, random_state=1)`.
 
-**Zrzut ekranu**: `chrome --headless=new --screenshot --virtual-time-budget=8000 …` kończy się
-(1,8 s), ale zapisuje **szkielet ładowania** (szare prostokąty) — Streamlit dociąga treść przez
-WebSocket. Działa przeglądarka sterowana z czekaniem na element (sprawdzone):
+### Przepis 4: alerty z JSON bez otwierania HTML
 
-```js
-// zrzut.js — uruchom: env -u DISPLAY NODE_PATH=/danaco-nexus/danaco-programs/web/webdriverio/srodowisko/node_modules node zrzut.js URL PLIK
-const { remote } = require('webdriverio');
-const CHROME = require('child_process').execSync('readlink -f /danaco-nexus/danaco-programs/bin/chrome').toString().trim();
-(async () => {
-  const b = await remote({ logLevel: 'warn', capabilities: { browserName: 'chrome',
-    'goog:chromeOptions': { binary: CHROME, args: ['--headless=new', '--no-sandbox', '--window-size=1280,900'] },
-    'wdio:chromedriverOptions': { binary: '/danaco-nexus/danaco-programs/web/webdriverio/program/chromedriver' } } });
-  try {
-    await b.url(process.argv[2]);
-    await b.$('[data-testid="stMetricValue"]').waitForDisplayed({ timeout: 20000 });
-    await b.pause(500);                                  // dorysowanie wykresu
-    await b.saveScreenshot(process.argv[3]);
-  } finally { await b.deleteSession(); }
-})();
+```bash przepis
+python-analiza "$SKILL_DIR/scripts/dane-z-wadami.py" s.csv 3000
+python-analiza "$SKILL_DIR/scripts/profil-csv.py" s.csv p.html --minimalny >/dev/null 2>&1
+# opcja-spoza-pomocy: --minimalny — opcja skryptu scripts/profil-csv.py
+python-analiza -c "
+import json; d = json.load(open('p.json'))
+print('braki wiek:', d['variables']['wiek']['n_missing'], 'typ ceny:', d['variables']['cena']['type'])"
+# oczekiwane: typ ceny: Numeric
+# limit: 300
 ```
 
-Wynik: zrzut po 1,7 s z metrykami `15 977` i `2 394 531 zł`, filtrami i wykresem. Czekaj na
-element, który pojawia się na końcu renderowania (metryka, tabela `stDataFrame`), nie na stały czas.
+JSON ma klucze `table` (cały zbiór), `variables` (kolumny), `alerts`; używaj go, gdy decyzje
+podejmuje skrypt albo agent, a HTML zostaw dla człowieka.
 
-### 4.4 Wdrożenie dla klienta
+### Przepis 5: różnica zachowania pandas 2.3
 
-- Dostawa: `app.py` + `requirements.txt` (wersje z `python-analiza -m pip` niedostępne — wypisz
-  `streamlit==1.64.0`, `pandas==2.3.3` ręcznie) + instrukcja `streamlit run app.py`.
-- Stała usługa: za `caddy` (HTTPS), `--server.address 127.0.0.1`, `--server.enableXsrfProtection
-  true` (domyślnie), uwierzytelnienie przed aplikacją (Streamlit sam nie ma logowania), dane
-  wrażliwe nie w repozytorium (`st.secrets` z pliku `.streamlit/secrets.toml` poza kontrolą wersji).
-- Duże dane: agregacja w `duckdb` przed wysłaniem do przeglądarki — `st.dataframe` z milionem
-  wierszy zawiesza kartę.
+```bash przepis
+python-analiza -c "
+import pandas as pd
+df = pd.DataFrame({'a': [1, 2], 'b': ['x', 'y']})
+print('dtype', df['b'].dtype)" 2>&1
+# oczekiwane: dtype object
+```
 
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## 6. Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `No module named pip` / brak biblioteki (plotly) | środowisko zamknięte | wykresy altair/matplotlib; inne środowisko |
 | `DeprecationWarning: import ydata_profiling is deprecated` | stara nazwa modułu | `import data_profiling` |
-| linie `0%| …` w logu mimo `progress_bar=False` | `tqdm` w częściach renderowania | stderr do pliku |
-| raport bardzo wolny / ogromny | dużo kolumn, korelacje | `minimal=True`, próbka, `correlations=None` |
-| `streamlit run` wisi przy pierwszym starcie | pytanie o e-mail | `--server.headless true` |
-| aplikacja wolna przy każdym kliknięciu | brak cache, ponowne wczytywanie | `@st.cache_data` |
-| zrzut ekranu pokazuje szare prostokąty | treść przychodzi po WebSocket | WebdriverIO z czekaniem (§4.3) |
-| liczby na osiach po angielsku | format Vega w `st.bar_chart` | altair z formatem / matplotlib |
-| metryki „0” bez komentarza | filtr wyciął wszystko | obsługa `f.empty` |
-| port widoczny z sieci | brak `--server.address` | `127.0.0.1` |
+| linie `0%|…` w logu mimo `progress_bar=False` | tqdm w częściach renderowania | stderr do pliku albo `2>/dev/null` |
+| profil bardzo wolny, HTML ogromny | dużo kolumn, korelacje | `minimal=True`, próbka |
+| `No module named 'plotly'` / `'sklearn'` / `'duckdb'` | to środowisko ma tylko profilowanie | `python-dane` |
+| kod działa tu, a w python-dane nie (lub odwrotnie) | pandas 2.3 kontra 3 | tabela w rozdziale 3 |
+| `pd.read_excel` zgłasza brak openpyxl | brak silnika Excela | konwersja do CSV w `python-dane` |
 
-## 6. Weryfikacja przed oddaniem
+## 7. Pliki paczki
 
-- [ ] Profil: alerty przeczytane, każda decyzja (usunięcie, deduplikacja, opis braków) zapisana.
-- [ ] Aplikacja: test AppTest przechodzi (start, filtr skrajny, pusty wynik), brak `at.exception`.
-- [ ] Zrzut ekranu obejrzany; polskie formaty liczb; brak danych wrażliwych na ekranie.
-- [ ] Proces Streamlit zatrzymany, port wolny.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/profil-csv.py` | gdy trzeba profilu HTML i JSON z pliku CSV z wypisaniem alertów |
+| `scripts/dane-z-wadami.py` | gdy trzeba sprawdzić profil albo pokazać klientowi, co profil wykrywa |
 
-## 7. Łączenie z innymi programami
+---
 
-- `python-dane` / `duckdb` — przygotowanie i agregacja danych przed profilem i aplikacją.
-- `wdio` — zrzuty i testy klikane aplikacji (§4.3); `regresja-wizualna-obrazow` — porównanie zrzutów wersji.
-- `weasyprint` — PDF z raportu profilu; `caddy` — HTTPS przed aplikacją.
-- `rscript` — testy statystyczne hipotez, które profil podsunął (np. różnica między miastami).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-analiza` · danaco-id-0197 · plik `SKILL.md`

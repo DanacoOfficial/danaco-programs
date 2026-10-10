@@ -1,6 +1,7 @@
 ---
 name: python-3.12-3.13
 description: "Interpretery CPython 3.12.14 i 3.13.15 (a także 3.10/3.11) zarządzane przez `uv` — wybór konkretnej wersji Pythona dla nowego środowiska/venv, uruchomienie skryptu inną wersją niż domyślna, przypięcie wersji projektu (`.python-version`). Sięgaj po ten skill, gdy zadanie wymaga konkretnej wersji Pythona (np. „środowisko na 3.12”, „uruchom to na 3.13”, testowanie zgodności kodu z nową wersją) albo gdy trzeba założyć nowe, izolowane środowisko wirtualne przez `uv venv --python`. NIE dotyczy samego menedżera `uv` (instalacja pakietów, `uv sync`, `uv add`) ani żadnego konkretnego środowiska domenowego Danaco (`python-narzedzia`, `python-wiedza` itd.) — to osobne skille; ten skill dotyczy WYŁĄCZNIE wyboru/zarządzania samymi interpreterami bazowymi. UWAGA: `uv run`/`uv sync` uruchomione w dowolnym podkatalogu bez `--no-project` PNIE SIĘ W GÓRĘ drzewa katalogów szukając `pyproject.toml` i może po cichu użyć/zmienić WSPÓLNY `.venv` głównego repozytorium Danaco Nexus zamiast założyć lokalne środowisko testowe — patrz sekcja 5, kluczowa pułapka."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python 3.12 / 3.13 (uv-pythony) — interpretery CPython zarządzane przez uv
@@ -297,11 +298,3 @@ wersji nie wybiera się dla szybkości czystego Pythona, tylko dla zgodności bi
    --porcelain` przed i po każdej operacji `uv` wykonanej z wnętrza tego drzewa — zero wyjścia = brak zmian.
 5. **`.python-version`** (jeśli używany) faktycznie respektowany: `uv run python3 --version` w katalogu
    z pinem bez jawnego `--python` powinno zwrócić dokładnie przypiętą wersję.
-
-## 8. Licencja
-
-CPython (wszystkie zarządzane wersje: 3.10–3.13) jest udostępniany na licencji **Python Software
-Foundation License** — wolna, permisywna, w pełni kompatybilna z użyciem komercyjnym, bez ograniczeń.
-Samo narzędzie `uv` (menedżer pobierający/zarządzający tymi interpreterami) jest na licencji
-**Apache License 2.0 / MIT** (podwójna licencja, do wyboru) — również bez ograniczeń komercyjnych.
-Bezpieczne do pełnego użycia produkcyjnego w Danaco.

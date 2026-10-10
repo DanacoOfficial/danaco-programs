@@ -1,7 +1,7 @@
 ---
 name: pyside6
 description: "PySide6 6.11.2 (Qt for Python, Python 3.13, środowisko python-aplikacje) na serwerze Danaco — aplikacje okienkowe w Pythonie budowane i testowane bez ekranu: pyside6-uic (formularz .ui z Qt Designer → klasa Pythona), pyside6-rcc (zasoby .qrc → moduł Pythona albo binarny .rcc), uruchamianie z QT_QPA_PLATFORM=offscreen, testy interfejsu QTest (wpisywanie, klikanie), zrzuty okien grab(), tłumaczenia pyside6-lupdate/lrelease, QML i qmllint, pakowanie PyInstaller/Nuitka. Użyj, gdy pada „aplikacja desktopowa w Pythonie”, „okno Qt”, „skompiluj plik .ui”, „zasoby .qrc”, „przetestuj interfejs Qt bez ekranu”, „tłumaczenie aplikacji Qt”, „QML”. Aplikacje webowe w oknie — tauri/electron; mobilne — flutter; skrypty bez interfejsu — zwykły Python."
-license: "Qt for Python (PySide6) — LGPL-3.0 (biblioteki) i GPL dla części narzędzi; kod wygenerowany przez uic i rcc nie zmienia licencji aplikacji. Przy dystrybucji aplikacji z LGPL: dynamiczne łączenie i możliwość podmiany bibliotek Qt."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # PySide6 — aplikacje Qt w Pythonie: kompilacja interfejsu, zasoby, testy bez ekranu
@@ -355,7 +355,7 @@ W `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/` są takż
 - [ ] Testy QTest z `QT_QPA_PLATFORM=offscreen`, zrzuty okien do dokumentacji.
 - [ ] Długie operacje poza wątkiem GUI.
 - [ ] Polskie formaty (przecinek dziesiętny, daty, waluta) przez `QLocale`.
-- [ ] Pakiet budowany na systemie docelowym; licencja LGPL Qt opisana w dokumentacji aplikacji.
+- [ ] Pakiet budowany na systemie docelowym.
 
 ## 9. Ścieżka nauki
 
@@ -363,10 +363,3 @@ W `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/` są takż
 2. Przepisy 4–5 — uruchamianie i testy bez ekranu (podstawa pracy agenta na serwerze).
 3. Przepisy 6, 10–11 — tłumaczenia, wygląd, ustawienia.
 4. Przepisy 7–9, 12 — QML, pakowanie, wątki, struktura projektu.
-
-## 10. Licencja
-
-PySide6 i Qt — LGPL-3.0: aplikację zamkniętą można sprzedawać, jeśli Qt jest łączone dynamicznie
-(PyInstaller w trybie katalogu spełnia to w praktyce), użytkownik może podmienić biblioteki Qt, a w
-dokumentacji jest informacja o LGPL i źródłach Qt. Niektóre moduły Qt (np. Qt Charts w starszych
-wersjach, narzędzia projektowe) mają licencje GPL/komercyjne — sprawdź listę modułów przed dystrybucją.

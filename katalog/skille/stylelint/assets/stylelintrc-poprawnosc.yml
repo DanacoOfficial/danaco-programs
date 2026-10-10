@@ -1,0 +1,15 @@
+# skill: stylelint · danaco-id: danaco-id-1110 · program: stylelint · plik: assets/stylelintrc-poprawnosc.yml
+# Reguły poprawności bez zależności od pakietów npm; zapisz w projekcie jako .stylelintrc.yml.
+rules:
+  color-no-invalid-hex: true
+  declaration-block-no-duplicate-properties: true
+  no-duplicate-selectors: true
+  block-no-empty: true
+  property-no-unknown: true
+  unit-no-unknown: true
+  declaration-property-value-no-unknown: true
+  no-invalid-double-slash-comments: true
+  no-invalid-position-at-import-rule: true
+  named-grid-areas-no-invalid: true
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `stylelint` · danaco-id-1110 · plik `assets/stylelintrc-poprawnosc.yml`

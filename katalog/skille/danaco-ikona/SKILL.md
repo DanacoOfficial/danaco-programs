@@ -1,7 +1,7 @@
 ---
 name: danaco-ikona
-description: "Ikony SVG z lokalnego zbioru Iconify (222 zestawy, ponad 412 000 nazw, bez internetu): wyszukiwanie po angielskiej nazwie, podgląd licencji zestawu i zapis pojedynczej ikony jako czysty SVG z ustawialnym rozmiarem i kolorem. Sięgaj po danaco-ikona ZAWSZE, gdy budujesz stronę lub aplikację i potrzebujesz konkretnej ikony (strzałka, koszyk, użytkownik, ustawienia, logo marki), zamiast rysować SVG ręcznie albo pobierać ikonę z internetu. Słowa zlecenia: ikona do strony, znajdź ikonę, SVG w kolorze marki, licencja zestawu ikon, lucide, mdi, tabler."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program danaco-ikona: narzędzie wewnętrzne Danaco; licencje ikon zależą od zestawu"
+description: "Ikony SVG z lokalnego zbioru Iconify (222 zestawy, ponad 412 000 nazw, bez internetu): wyszukiwanie po angielskiej nazwie, wykaz zestawów i zapis pojedynczej ikony jako czysty SVG z ustawialnym rozmiarem i kolorem. Sięgaj po danaco-ikona ZAWSZE, gdy budujesz stronę lub aplikację i potrzebujesz konkretnej ikony (strzałka, koszyk, użytkownik, ustawienia, logo marki), zamiast rysować SVG ręcznie albo pobierać ikonę z internetu. Słowa zlecenia: ikona do strony, znajdź ikonę, SVG w kolorze marki, zestaw ikon do projektu, lucide, mdi, tabler."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0095
@@ -23,19 +23,18 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
 Polecenie `danaco-ikona` daje dostęp do lokalnego lustra Iconify.
 Zbiór liczy 222 zestawy i 412 503 nazwy z aliasami, a każda ikona jest czystym SVG.
 Samo wyjęcie ikony jest proste.
-Trudność leży gdzie indziej: jeden spójny zestaw na cały produkt, ikona zrozumiała bez podpisu albo z podpisem, dostępność i licencja.
+Trudność leży gdzie indziej: jeden spójny zestaw na cały produkt, ikona zrozumiała bez podpisu albo z podpisem, dostępność.
 Tego uczy ten skill.
 
 ### Kiedy użyć `danaco-ikona`
@@ -43,7 +42,6 @@ Tego uczy ten skill.
 - ikona do strony albo aplikacji (zestawy `lucide`, `mdi`, `tabler`);
 - znajdź ikonę strzałki, domu, koszyka po nazwie;
 - SVG ikony w kolorze marki do pliku;
-- sprawdzenie licencji zestawu ikon przed użyciem w pracy klienta.
 
 ### Kiedy nie używać
 
@@ -82,7 +80,7 @@ Tego uczy ten skill.
 
 | Podpolecenie | Do czego |
 |---|---|
-| `zestawy [--kategoria TEKST]` | wykaz zestawów: prefiks, liczba ikon, licencja SPDX, kategoria, nazwa |
+| `zestawy [--kategoria TEKST]` | wykaz zestawów: prefiks, liczba ikon, kategoria, nazwa |
 | `szukaj FRAZA [--zestaw P] [--limit N]` | podłańcuchowe szukanie po angielskiej nazwie i aliasie; domyślnie 40 wyników; ostatni wiersz `pokazano N z M` |
 | `svg ZESTAW:NAZWA [--rozmiar N] [--kolor CSS] [--wyjscie PLIK]` | jedna ikona; `--rozmiar` ustawia `width` i `height` (viewBox bez zmian) |
 | `indeksuj --wyjscie PLIK` | pełny indeks nazw w TSV (412 503 wiersze, mniej niż 1 s) do własnego `grep` lub wyrażenia regularnego |
@@ -127,15 +125,14 @@ danaco-ikona zestawy --kategoria "UI 24px"
 
 ## 5. Zasady doboru ikon
 
-Pełne omówienie: `references/wybor-zestawu-i-licencje.md` i `references/dobor-ikony-rozmiar-i-dostepnosc.md`.
+Pełne omówienie: `references/wybor-zestawu.md` i `references/dobor-ikony-rozmiar-i-dostepnosc.md`.
 
 - **Jeden zestaw podstawowy na cały produkt.** Mieszanie zestawów daje różne grubości linii i rogi.
-- **Domyślny wybór do aplikacji i stron:** `lucide` (licencja ISC, obrys 2 px).
+- **Domyślny wybór do aplikacji i stron:** `lucide` (obrys 2 px).
 - **Szukaj po angielsku.** „dom” znajduje `file-icons:dom`, „house” znajduje właściwe domy.
 - **Ikona bez podpisu** tylko dla powszechnie rozumianych motywów: dom, szukaj, menu, zamknij, koszyk, użytkownik, kosz, drukarka, telefon, mail.
 - **Kolor w CSS (`currentColor`)**, a `--kolor` tylko do plików statycznych (favicon, PDF, e-mail).
 - **Dostępność:** SVG z polecenia nie ma `aria-*`; dodaj je w HTML.
-- **Licencja:** przed użyciem w pracy klienta sprawdź `danaco-ikona zestawy` (MIT, CC BY i GPL wymagają różnych decyzji).
 
 ### Słownik najczęstszych funkcji interfejsu
 
@@ -214,7 +211,7 @@ danaco-ikona zestawy | awk '/lucide/'
 ### 6.4. Brak ikony daje kod 2
 
 ```bash przepis
-danaco-ikona svg lucide:nie-ma-takiej-ikony --wyjscie brak.svg > /dev/null 2>&1; echo "kod: $?"
+danaco-ikona svg lucide:nie-ma-takiej-ikony --wyjscie brak.svg > /dev/null 2>&1 || echo "kod: $?"
 # oczekiwane: kod: 2
 ```
 
@@ -273,35 +270,21 @@ svg-sprite --symbol --symbol-dest . --symbol-sprite ikony.svg src/ikony/*.svg -D
 | 0 wyników lub dziwne trafienia | polskie słowo lub podłańcuch | angielski temat, opcja `--zestaw` |
 | ikona rozmyta przy 16 px | gęsty motyw, ułamkowe położenie | prostszy motyw; rozmiary 16, 20, 24, bez 17 i 18 |
 | kod 2 `brak ikony` | nazwa z innego zestawu albo stara | wykonaj podpowiedziane `szukaj` |
-| licencja CC-BY bez przypisania w produkcie | nie sprawdzono kolumny licencji | zestaw MIT, ISC albo Apache, albo przypisanie autora |
 
 ## 8. Weryfikacja wyniku
 
 1. Wszystkie ikony pochodzą z jednego zestawu (wyjątki: logotypy, flagi).
 2. Jedna wartość `stroke-width` w ikonach obrysowych: `grep -ho 'stroke-width="[0-9.]*"' src/ikony/*.svg | sort | uniq -c`.
-3. Licencje użytych zestawów spisano w pliku licencji projektu.
-4. Każda ikona bez tekstu ma `aria-label` na elemencie interaktywnym; dekoracyjne mają `aria-hidden`.
-5. Arkusz obejrzano w docelowych rozmiarach i kolorze.
-6. Poprawny XML: `xmllint --noout src/ikony/*.svg`.
+3. Każda ikona bez tekstu ma `aria-label` na elemencie interaktywnym; dekoracyjne mają `aria-hidden`.
+4. Arkusz obejrzano w docelowych rozmiarach i kolorze.
+5. Poprawny XML: `xmllint --noout src/ikony/*.svg`.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-`danaco-ikona` to narzędzie wewnętrzne Danaco.
-Licencje ikon zależą od zestawu:
-
-- MIT, ISC, Apache-2.0 i CC0: użycie w produkcie klienta bez warunków przy ikonie;
-- CC-BY i CC-BY-SA: wymagają przypisania autora;
-- GPL: nie wstawiaj do zamkniętego produktu klienta;
-- `cbi` (CC-BY-NC-SA-4.0): nigdy w materiale komercyjnym.
-
-Szczegóły i liczby zestawów według licencji: `references/wybor-zestawu-i-licencje.md`.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Zestaw ikon dla nowego projektu
+### 9.1. Zestaw ikon dla nowego projektu
 
 1. Wypisz funkcje interfejsu wymagające ikon: nawigacja, akcje, statusy.
-2. Uruchom `danaco-ikona zestawy --kategoria "UI 24px"` i wybierz zestaw; sprawdź licencję.
+2. Uruchom `danaco-ikona zestawy --kategoria "UI 24px"` i wybierz zestaw.
 3. Dla każdej funkcji weź nazwę ze słownika w `references/dobor-ikony-rozmiar-i-dostepnosc.md` albo uruchom `danaco-ikona szukaj "TEMAT" --zestaw lucide --limit 10`.
 4. Zbuduj arkusz kandydatów (przepis 6.7) i oceń spójność w 16 i 24 px.
 5. Wygeneruj pliki i zapisz listę `funkcja → zestaw:nazwa` w projekcie, na przykład w `ikony.tsv`.
@@ -315,55 +298,48 @@ while IFS=$'\t' read -r funkcja id; do
 done < ikony.tsv
 ```
 
-### 10.2. Ikona w kolorze marki
+### 9.2. Ikona w kolorze marki
 
 1. Znajdź ikonę (`szukaj`) i sprawdź zestaw (`zestawy`).
 2. Zapisz SVG z `--kolor` i `--rozmiar`.
 3. Sprawdź atrybuty `width` i `stroke` albo `fill` w pliku.
 4. Dla logotypu marki użyj `simple-icons` z oficjalnym kolorem; nie przerabiaj kształtu.
 
-### 10.3. Ikona jako favicon
+### 9.3. Ikona jako favicon
 
 1. Zapisz SVG w rozmiarze 64 z kolorem marki.
 2. Wyrenderuj PNG w docelowym rozmiarze poleceniem `resvg`.
 3. Dla faviconu weź wariant wypełniony albo pogrubiony (`ph:house-bold`, `tabler:home-filled`).
 4. Sprawdź PNG 16 px wzrokiem.
 
-### 10.4. Szukanie wzorcem, którego `szukaj` nie obsługuje
+### 9.4. Szukanie wzorcem, którego `szukaj` nie obsługuje
 
 1. Zapisz indeks: `danaco-ikona indeksuj --wyjscie "$TMPDIR/ikony.tsv"`.
 2. Przeszukaj go wyrażeniem regularnym, na przykład wypełnione ikony `tabler`: `grep -P '^tabler:.*-filled\t' "$TMPDIR/ikony.tsv"`.
 3. Plik trzymaj w `$TMPDIR`.
 
-### 10.5. Sprawdzenie licencji przed użyciem
-
-1. Uruchom `danaco-ikona zestawy`.
-2. Odczytaj kolumnę licencji dla użytego zestawu.
-3. Zdecyduj według tabeli w rozdziale 9.
-4. Zapisz licencję w pliku licencji projektu.
-
-### 10.6. Przejęcie ikon do komponentu React
+### 9.5. Przejęcie ikon do komponentu React
 
 1. Zapisz wybrane ikony jako pliki SVG poleceniem `svg --wyjscie`.
 2. Przepuść je przez `svgr`, który zamieni SVG na komponenty.
 3. Jeśli projekt używa `lucide-react`, weź ten pakiet zamiast plików; rysunek jest ten sam, a pakiet daje tree-shaking.
 4. Pamiętaj, że nazwy różnią się zapisem: `trash-2` to `Trash2`.
 
-### 10.7. Sprite przy dużej liczbie ikon
+### 9.6. Sprite przy dużej liczbie ikon
 
 1. Zapisz ikony do `src/ikony/`.
 2. Złóż je poleceniem `svg-sprite` (przepis 6.9).
 3. Odwołuj się przez `<use href="/ikony.svg#house"/>`, gdzie `id` to nazwa pliku.
 4. Ustaw `aria-hidden="true"` na zewnętrznym `<svg>`, jeśli ikona jest dekoracyjna.
 
-### 10.8. Stan aktywny ikony
+### 9.7. Stan aktywny ikony
 
 1. Wybierz zestaw z wariantami stanu (`ph`, `tabler`).
 2. Dla stanu zwykłego użyj `ph:house`, dla aktywnego `ph:house-fill`.
 3. Dla `tabler`: `tabler:home` i `tabler:home-filled`.
 4. Nie mieszaj zestawów w obrębie jednej pary stanów.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -371,7 +347,6 @@ done < ikony.tsv
 | zestaw | grupa ikon jednego autora i stylu, np. `lucide` |
 | prefiks | skrót zestawu przed dwukropkiem w `zestaw:nazwa` |
 | alias | druga nazwa tej samej ikony |
-| SPDX | standardowy identyfikator licencji, np. MIT |
 | `currentColor` | kolor tekstu rodzica, przejmowany przez ikonę |
 | sprite | jeden plik SVG z wieloma ikonami |
 | viewBox | układ współrzędnych SVG, niezmieniany przez `--rozmiar` |
@@ -380,7 +355,7 @@ done < ikony.tsv
 | wariant | odmiana ikony w jednym zestawie, np. `-fill`, `-bold`, `-outline` |
 | TSV | plik tekstowy z kolumnami rozdzielonymi tabulatorem, format indeksu |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy program potrzebuje internetu?**
 Nie. Zbiór jest lokalny.
@@ -396,9 +371,6 @@ Zestaw `logos` ma kolory zaszyte w ikonie.
 
 **Jaki zestaw wybrać do aplikacji?**
 `lucide`, chyba że brakuje motywu; wtedy `tabler`, bardzo bliski styl.
-
-**Czy mogę użyć ikon z CC-BY w produkcie klienta?**
-Tak, z przypisaniem autora w materiale. Zwykle wygodniej wybrać zestaw MIT.
 
 **Czy SVG jest dostępny dla czytników ekranu?**
 Nie sam z siebie. Dodaj `aria-hidden`, `aria-label` albo `role="img"` w HTML.
@@ -421,10 +393,9 @@ Domyślnie 40 wyników; zmieniasz to opcją `--limit`.
 **Czy `svgo` jest potrzebny?**
 Nie. Na tym zbiorze daje około 0,3 %, bo pliki są już zoptymalizowane.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Wszystkie ikony z jednego zestawu podstawowego.
-- [ ] Licencje użytych zestawów sprawdzone i spisane.
 - [ ] Ikony niosące informację mają kontrast co najmniej 3:1.
 - [ ] Przyciski z samą ikoną mają `aria-label` i cel dotykowy co najmniej 24 × 24 px.
 - [ ] Kolor ustawiony w CSS albo świadomie na sztywno.
@@ -437,11 +408,11 @@ Nie. Na tym zbiorze daje około 0,3 %, bo pliki są już zoptymalizowane.
 - [ ] Wyniki zapisane w katalogu projektu, a próby w `$TMPDIR`.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wybor-zestawu-i-licencje.md](references/wybor-zestawu-i-licencje.md) | gdy wybierasz zestaw ikon dla projektu albo sprawdzasz, czy licencja zestawu pozwala na użycie w pracy klienta |
+| [references/wybor-zestawu.md](references/wybor-zestawu.md) | gdy wybierasz zestaw ikon dla projektu albo porównujesz zestawy |
 | [references/dobor-ikony-rozmiar-i-dostepnosc.md](references/dobor-ikony-rozmiar-i-dostepnosc.md) | gdy dobierasz ikonę do funkcji, ustalasz rozmiar, kolor i grubość, dbasz o dostępność albo składasz sprite i favicon |
 | [scripts/arkusz-ikon.sh](scripts/arkusz-ikon.sh) | gdy trzeba porównać kandydatów w trzech rozmiarach na jednym arkuszu PNG |
 

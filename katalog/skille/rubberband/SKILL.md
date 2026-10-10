@@ -1,6 +1,7 @@
 ---
 name: rubberband
 description: "Rubber Band 4.0 (rubberband = silnik R2, rubberband-r3 = R3) na serwerze Danaco: zmiana tempa bez zmiany wysokości, zmiana wysokości bez zmiany tempa (z zachowaniem formantów -F), dopasowanie długości do sekundy (-D), mapy czasu. Skill uczy wyboru narzędzia na podstawie pomiarów: muzyka → rubberband (Audiobox PQ 7,91–7,99 przy ×1,25, ffmpeg atempo 7,73), mowa → ffmpeg atempo (PQ 7,36 = jak oryginał; rubberband R3 6,84, R2 6,50), zrozumiałość mowy zachowana do ×1,5 (WER 4–5%); -F utrzymuje barwę głosu przy transpozycji (środek widma 1392 wobec 1430 Hz, bez -F 1511). Sięgaj przy „dopasuj lektora do długości ujęcia”, „przyspiesz/zwolnij nagranie bez efektu wiewiórki”, „transponuj podkład”, „zmień tempo muzyki”. Zamiana barwy głosu → seed-vc; odszumianie → deep-filter."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # rubberband — tempo i wysokość dźwięku
@@ -10,7 +11,7 @@ dwa polecenia w `/danaco-nexus/danaco-programs/bin`: `rubberband` (silnik R2 —
 (silnik R3 — dokładniejszy). Wersja 4.0.0, CPU, bez modeli i sieci.
 
 Wszystkie liczby sprawdzono 02.10.2026 na danaco-nexus: lektor XTTS — wycofany 02.10.2026, zamiast niego `python-lektor-chatterbox` (45 s, 24 kHz, męski głos,
-tekst 94 słów) i 60 s utworu „Cloud Dancer” (Kevin MacLeod, CC BY). Jakość mierzono Audiobox PQ
+tekst 94 słów) i 60 s utworu „Cloud Dancer” (Kevin MacLeod). Jakość mierzono Audiobox PQ
 (`ocena_aes.py` ze skilla `python-dzwiek`; skala ok. 1–10, spadek > 0,3 = słyszalna degradacja),
 zrozumiałość — WER z `whisperx` (`wer.py` ze skilla `whisperx`).
 
@@ -157,8 +158,3 @@ Lektor (`piper`, `chatterbox`, `python-lektor-*`) → `atempo`/`rubberband -D` �
 (`python-dzwiek`) → montaż `ffmpeg`/`melt`. Podkład (`stable-audio`, biblioteka) → tempo/tonacja →
 głośność pod lektorem. Wideo w zwolnionym tempie (`rife`): dźwięk ×0,5 przez `rubberband-r3 -t 2`
 (muzyka/otoczenie) albo `atempo=0.5` (mowa).
-
-## 7. Licencja
-
-Rubber Band Library — GPL-2.0-or-later (Particular Programs); przetworzony dźwięk nie jest objęty
-licencją programu. ffmpeg — GPL (build statyczny).

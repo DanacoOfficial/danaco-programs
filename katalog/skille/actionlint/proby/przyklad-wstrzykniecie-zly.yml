@@ -1,7 +1,0 @@
-name: CI4
-on: [issues]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Tytul ${{ github.event.issue.title }}"

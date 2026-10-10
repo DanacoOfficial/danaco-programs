@@ -1,6 +1,0 @@
-id: ts-luzna-nierownosc
-valid:
-  - "if (a !== b) {}"
-  - "if (x != null) {}"
-invalid:
-  - "if (a != 0) {}"

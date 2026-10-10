@@ -1,7 +1,7 @@
 ---
 name: osmium
 description: "osmium (osmium-tool 1.19.0) obrabia dane OpenStreetMap w plikach .osm, .osm.pbf i .osm.bz2: informacje o pliku, filtrowanie po tagach (budynki, drogi, kawiarnie), wycinanie regionu obwiednią lub wielokątem, konwersja formatów, sortowanie, łączenie plików i eksport do GeoJSON. Sięgaj po ten skill przy zleceniach: wytnij region z pliku OSM, wybierz same budynki albo same drogi, zamień OSM na GeoJSON, przygotuj dane pod kafelki map, napraw plik, który planetiler odrzuca jako nieposortowany. Trasowanie po wycinku to graphhopper, konwersje GeoJSON i GPKG oraz reprojekcja to ogr2ogr, kafelki to tippecanoe i planetiler."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program osmium (osmium-tool): GPL-3.0-or-later; dane OpenStreetMap: ODbL"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0159
@@ -64,7 +64,6 @@ Czego `osmium` nie robi:
 | wersja | 1.19.0 (libosmium 2.23.0) |
 | pakiet | apt `osmium-tool` |
 | dziedzina w rejestrze | dane |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | test działania | `osmium --version` |
 | powiązane programy | `graphhopper`, `ogr2ogr`, `tippecanoe`, `qgis_process` |
 
@@ -303,7 +302,6 @@ Przed uruchomieniem:
 Po uruchomieniu:
 
 - [ ] liczby obiektów zgodne z oczekiwaniem,
-- [ ] atrybucja OSM zachowana,
 - [ ] plik dla `planetiler` posortowany.
 
 ## 12. Słownik pojęć
@@ -318,7 +316,6 @@ Po uruchomieniu:
 | PBF | binarny format plików OSM |
 | `complete_ways` | strategia dociągająca całe drogi |
 | Geofabrik | serwis z ekstraktami regionów OSM |
-| ODbL | licencja danych OSM, wymaga atrybucji |
 
 ## 13. Łączenie z innymi programami
 
@@ -445,27 +442,20 @@ Zasady notatki:
 | duży plik wejściowy | najpierw `extract`, potem `tags-filter` |
 | format wejścia `.osm.bz2` | czytaj wprost albo `cat` do PBF |
 | plik odrzucany przez inny program | sprawdź sortowanie i użyj `sort` |
-| publikacja mapy | zachowaj atrybucję OSM |
 
 ## 19. Czego nie robić
 
 - Nie nadpisuj pliku wejściowego plikiem wynikowym.
 - Nie traktuj obwiedni z nagłówka pliku jako granicy administracyjnej.
 - Nie ekstrapoluj pamięci raportowanej przez `osmium` na duże pliki.
-- Nie pomijaj atrybucji OSM w publikacji.
 - Nie wypisuj długich dzienników na ekran w piaskownicy, tylko do pliku.
 
-## 20. Licencja programu
-
-`osmium-tool`: GPL-3.0 lub nowsza. Dane OpenStreetMap: Open Database License (ODbL), wymagana atrybucja
-„© OpenStreetMap contributors” przy każdej publikacji mapy zbudowanej z tych danych.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `references/podpolecenia-osmium.md` | gdy dobierasz podpolecenie, zapisujesz wyrażenie filtru albo oceniasz rozmiar wyniku |
-| `references/pulapki-dane-i-licencja.md` | gdy pobierasz ekstrakt, wynik jest inny niż oczekiwany albo przygotowujesz publikację |
+| `references/pulapki-i-dane-zrodlowe.md` | gdy pobierasz ekstrakt, wynik jest inny niż oczekiwany |
 | `assets/maly.osm` | gdy potrzebujesz małego pliku OSM do próby (przepisy 2 do 9) |
 
 ---

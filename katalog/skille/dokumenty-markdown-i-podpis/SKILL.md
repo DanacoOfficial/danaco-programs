@@ -1,7 +1,7 @@
 ---
 name: dokumenty-markdown-i-podpis
 description: "Zamiana dokumentów biurowych (PDF, DOCX, XLSX, PPTX, HTML, CSV) na Markdown dla modeli językowych (`markitdown`), podpis elektroniczny PDF w standardzie PAdES (B-B, B-T ze znacznikiem czasu, kolejne podpisy, widoczne pole) i walidacja podpisów z oceną zmian po podpisie (`pyhanko`), oraz środowisko `python-dokumenty-2` z `pypdf`, `pdfplumber` i `docxtpl` (szablony DOCX), a także `marko` (Markdown → HTML). Sięgaj po ten skill, gdy trzeba podpisać ofertę/umowę PDF, sprawdzić, czy podpis w PDF jest ważny i czy dokument nie był zmieniany, przygotować treść dokumentu jako kontekst dla modelu, wygenerować serię umów z szablonu DOCX."
-license: MarkItDown — MIT. pyHanko i pyhanko-certvalidator — MIT. pypdf — BSD-3-Clause. pdfplumber — MIT. docxtpl — BSD-2-Clause (python-docx — MIT). Marko — MIT.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dokumenty-markdown-i-podpis — Markdown z dokumentów i podpis PAdES

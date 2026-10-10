@@ -1,7 +1,7 @@
 ---
 name: rabbitmqctl
 description: "rabbitmqctl (RabbitMQ 4.3.6): główne narzędzie administracyjne węzła brokera – status, zatrzymanie (stop, shutdown), użytkownicy i uprawnienia (add_user, set_permissions), vhosty, kolejki (list_queues), polityki (set_policy), await_startup. Węzeł projektu podawaj jawnie (-n projekt@localhost); po pracy zatrzymaj go. Sięgaj po rabbitmqctl przy „zatrzymaj węzeł RabbitMQ projektu”, „użytkownik i uprawnienia dla aplikacji”, „lista kolejek z liczbą komunikatów”, „poczekaj na start węzła w skrypcie”, „Target node is not running”. Samą kontrolę stanu bez zmian wykonuje rabbitmq-diagnostics, start węzła rabbitmq-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmqctl (RabbitMQ): MPL-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0329
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -207,7 +206,7 @@ rabbitmqctl version > /dev/null 2>&1 && echo ctl-dziala
 ### 6.3. Brak węzła: domyślny węzeł nie istnieje
 
 ```bash przepis
-rabbitmqctl status 2>&1 | awk '/Target node is not running/ {print "wezel-nie-dziala"; exit}'
+{ rabbitmqctl status 2>&1 || echo "kod wyjścia $?"; } | awk '/Target node is not running/ && !n++ {print "wezel-nie-dziala"}'
 # oczekiwane: wezel-nie-dziala
 ```
 
@@ -297,25 +296,16 @@ rabbitmqctl -q await_startup
 - Po `shutdown` porty węzła są wolne (`ss -ltn`).
 - Pliki z hasłem mają prawa 600 i nie zostały wypisane na ekran.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-RabbitMQ jest udostępniany na licencji Mozilla Public License 2.0 (od 4.x; wcześniej także Apache 2.0 dla części).
-Biblioteki klienckie: Apache 2.0, MPL lub BSD.
-Erlang/OTP: Apache 2.0.
-
-Użycie komercyjne bez ograniczeń.
-Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla zmienionych plików.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Węzeł do prób
+### 9.1. Węzeł do prób
 
 1. W katalogu zadania uruchom `sh "$SKILL_DIR/scripts/wezel-projektu.sh" start NAZWA PORT`.
 2. Wczytaj środowisko: `. ./rabbit.env`.
 3. Sprawdź nasłuch: `rabbitmq-diagnostics -q listeners`; wszystkie adresy powinny być na 127.0.0.1.
 4. Po pracy: `sh "$SKILL_DIR/scripts/wezel-projektu.sh" stop`.
 
-### 10.2. Użytkownik dla aplikacji
+### 9.2. Użytkownik dla aplikacji
 
 1. Wygeneruj hasło do pliku 600 (`umask 077`).
 2. Wczytaj je do zmiennej przez `read`.
@@ -323,27 +313,27 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. Dla dostępu do panelu: `set_user_tags UZYTKOWNIK management`.
 5. Sprawdź `list_users` i `list_permissions`.
 
-### 10.3. Diagnoza kolejki
+### 9.3. Diagnoza kolejki
 
 1. `rabbitmq-diagnostics -q check_running` – czy węzeł działa.
 2. `rabbitmqctl list_queues name messages consumers` – stan kolejek.
 3. Dla kolejki kworum odczekaj kilka sekund na odświeżenie statystyk.
 4. Dla szczegółów kworum użyj `rabbitmq-queues quorum_status`.
 
-### 10.4. Polityka limitu
+### 9.4. Polityka limitu
 
 1. `set_policy NAZWA 'WZORZEC' 'DEFINICJA_JSON' --apply-to queues`.
 2. Sprawdź `list_queues name policy`.
 3. Polityka działa bez restartu i bez ponownego tworzenia kolejek.
 
-### 10.5. Zatrzymanie
+### 9.5. Zatrzymanie
 
 1. Wczytaj środowisko węzła.
 2. `rabbitmqctl shutdown` i poczekaj na `successfully shut down`.
 3. Sprawdź, że porty są zwolnione.
 4. Dane zostają w `baza/`; usunięcie węzła to `rm -r baza` (kosz).
 
-### 10.6. Odczyt stanu bez zmian
+### 9.6. Odczyt stanu bez zmian
 
 1. Sprawdź, czy węzeł działa: `rabbitmq-diagnostics -q check_running`.
 2. Sprawdź alarmy: `rabbitmq-diagnostics -q check_alarms`.
@@ -351,7 +341,7 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. Wypisz vhosty i użytkowników: `list_vhosts`, `list_users`.
 5. Nie wykonuj żadnego polecenia zmieniającego stan.
 
-### 10.7. Zakładanie vhosta dla nowej aplikacji
+### 9.7. Zakładanie vhosta dla nowej aplikacji
 
 1. `rabbitmqctl -q add_vhost NAZWA`.
 2. Utwórz użytkownika (procedura 10.2).
@@ -359,14 +349,14 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. Sprawdź `list_permissions -p NAZWA`.
 5. Zapisz nazwę vhosta i użytkownika w konfiguracji aplikacji; hasło trzymaj w pliku 600.
 
-### 10.8. Poczekanie na start w skrypcie
+### 9.8. Poczekanie na start w skrypcie
 
 1. Uruchom węzeł: `rabbitmq-server -detached`.
 2. Poczekaj pętlą na `rabbitmq-diagnostics -q check_running` z limitem prób.
 3. Alternatywnie `rabbitmqctl -q await_startup`.
 4. Dopiero potem wykonuj polecenia administracyjne.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -380,7 +370,7 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 | kolejka kworum | trwała, replikowana kolejka z logiem Raft |
 | `guest` | domyślny użytkownik, tylko z localhost |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Dlaczego `Target node is not running`?**
 Łączysz się z domyślnym węzłem, którego nie ma. Podaj `-n projekt@localhost`.
@@ -424,7 +414,7 @@ Do odczytu tak, jeśli masz dostęp; polecenia zmieniające stan tylko na własn
 **Co oznacza kod wyjścia niezerowy z `check_running`?**
 Węzeł nie działa albo polecenie nie widzi węzła (zła nazwa lub ciasteczko).
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Węzeł podany jawnie (`-n` lub `rabbit.env`).
 - [ ] Polecenia zmieniające stan tylko na własnym węźle.
@@ -438,7 +428,7 @@ Węzeł nie działa albo polecenie nie widzi węzła (zła nazwa lub ciasteczko)
 - [ ] Ciasteczko Erlanga pochodzi z tego samego konta co serwer.
 - [ ] Pliki próbne i `erl_crash.dump` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

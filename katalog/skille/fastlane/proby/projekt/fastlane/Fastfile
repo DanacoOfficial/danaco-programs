@@ -1,8 +1,0 @@
-default_platform(:android)
-
-platform :android do
-  desc "Test lanes/docs"
-  lane :info do
-    UI.message("Fastlane ok")
-  end
-end

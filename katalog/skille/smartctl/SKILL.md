@@ -1,7 +1,7 @@
 ---
 name: smartctl
 description: "smartctl (smartmontools 7.5): odczyt zdrowia dysków NVMe, SATA i SAS z danych SMART - werdykt PASSED albo FAILED, zużycie Percentage Used, zapas Available Spare, błędy Media and Data Integrity Errors, Critical Warning, temperatura, dzienniki błędów i testów własnych, wynik JSON (-j) do automatycznej oceny. Wymaga roota: bez sudo otwarcie urządzenia kończy się Permission denied, działa tylko --scan. Sięgaj po ten skill przy zleceniach: sprawdź zdrowie dysków serwera, czy dysk się zużywa albo umiera, ile zostało trwałości SSD, skąd błędy wejścia-wyjścia w dzienniku jądra, temperatura dysków, raport stanu dysków do przeglądu serwera, przed wymianą dysku w macierzy RAID."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program smartctl (smartmontools): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie smartctl, odczyt urządzeń przez sudo; danaco-server: programu brak (pakiet smartmontools nie jest zainstalowany)"
 metadata:
   danaco-id: danaco-id-1204
@@ -433,14 +433,7 @@ zamknięcia (twarde restarty). Warto ją zestawić z historią restartów serwer
 | `smartd` | demon smartmontools monitorujący dyski w tle |
 | maska bitów | kod wyjścia, w którym każdy bit oznacza inną kategorię problemu |
 
-## 20. Licencja programu
-
-- `smartctl` (smartmontools 7.5): GNU General Public License w wersji 2 lub późniejszej
-  (`GPL-2+` dla `Files: *` w `/usr/share/doc/smartmontools/copyright`; pojedyncze pliki źródłowe na
-  licencjach BSD-2-Clause i LGPL-2.1+). Bez ograniczeń komercyjnych przy używaniu programu.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

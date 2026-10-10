@@ -1,202 +1,200 @@
 ---
 name: git
-description: "Git 2.53 na danaco-nexus: archeologia historii (log -S/-G, blame -C -M, log --follow, bisect run), bezpieczna praca z historią (reflog i odzyskiwanie, rebase bez terminala, range-diff, push --force-with-lease), duże repozytoria (partial clone + sparse-checkout, shallow, worktree), dobre commity i podsumowania zmian. Pułapki serwera: ~ zamknięty (git config --global nie działa), GIT_EDITOR=true. Sięgaj przy „kto i kiedy zmienił tę linię”, „który commit wprowadził błąd”, „cofnij/odzyskaj commit”, „sklonuj tylko część repo”, „posprzątaj historię przed PR”."
+description: "Git 2.53 na danaco-nexus: archeologia historii (log -S i -G, blame, log --follow, bisect run), odzyskiwanie zgubionych commitów przez reflog, rebase bez terminala i range-diff, klony częściowe i sparse-checkout dużych repozytoriów, worktree do pracy na kilku gałęziach, podsumowania zmian (diff --stat, shortlog). Używaj zawsze, gdy pada „kto i kiedy zmienił tę linię”, „który commit wprowadził błąd”, „cofnij albo odzyskaj commit”, „sklonuj tylko część repozytorium”, „posprzątaj historię przed PR”, a także przy każdej pracy z lokalnym repozytorium, bo na tym serwerze katalog domowy jest zamknięty i git config --global nie działa."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/usr/bin/git, pakiet systemowy), bez okna; operacje zdalne wymagają sieci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0712
+  program: git
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "2.53.0"
 ---
 
 # git — historia, gałęzie i duże repozytoria
 
-## 1. Kiedy git, a kiedy inne narzędzie
+Git 2.53.0 z pakietu systemowego (`/usr/bin/git`). Ten skill obejmuje pracę lokalną: czytanie
+historii, szukanie regresji, bezpieczne przepisywanie i odzyskiwanie commitów, klony dużych
+repozytoriów. GitHub (PR, Actions, wydania) obsługuje `gh`.
 
-| Zadanie | Narzędzie |
+## Kiedy sięgać, a kiedy po inny program
+
+| Zadanie | Program |
 |---|---|
-| Kto/kiedy/dlaczego zmienił kod, który commit zepsuł | git (sekcje 3–4) |
-| Sekrety w historii | `gitleaks git .` (skille `gitleaks`, `trufflehog`), usunięcie — `git-filter-repo` |
-| Duże pliki binarne | `git-lfs` |
-| Czytelny diff dla człowieka | `delta`, `difft` |
-| Konflikt scalania w kodzie strukturalnym | `mergiraf` |
-| GitHub: PR, Actions, wydania | `gh` |
-| Interaktywna praca człowieka | `lazygit` |
-| Szukanie w bieżącym stanie dużego repo | `git grep` (jednorazowo), `rg` |
+| kto, kiedy i dlaczego zmienił kod; który commit zepsuł | `git` (ten skill) |
+| PR, przebiegi Actions, wydania, poświadczenia GitHub | `gh` |
+| trwałe usunięcie pliku albo sekretu z całej historii | `git-filter-repo` |
+| duże pliki binarne wersjonowane w repozytorium | `git-lfs` |
+| czy repozytorium jest rozdęte (największe bloby, liczba referencji) | `git-sizer` |
+| czytelny diff dla człowieka / diff według składni | `delta` / `difft` |
+| konflikt scalania w kodzie strukturalnym | `mergiraf` |
+| gorące punkty i pliki zmieniane razem | `code-maat` |
+| dziennik zmian z Conventional Commits | `git-cliff` |
 
-## 2. Warunki na danaco-nexus (sprawdzone 02.10.2026)
+## Warunki na danaco-nexus
 
-- `git version 2.53.0`, `/usr/bin/git`.
-- **`~` jest zamknięty do zapisu:** `git config --global …` kończy się „nie można zablokować pliku
-  konfiguracyjnego …/.gitconfig: Brak dostępu”. Tożsamość i opcje ustawiaj:
-  per repozytorium (`git config user.name …` — zapis w `.git/config`), jednorazowo
-  (`git -c user.name=… -c user.email=… commit …`) albo zmiennymi `GIT_AUTHOR_NAME`,
-  `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL`. Nie twórz plików w `~`.
-- **`GIT_EDITOR=true` jest ustawione globalnie:** `git commit` bez `-m` dostaje pusty komunikat i
-  się przerywa; `rebase -i` bez `GIT_SEQUENCE_EDITOR` przyjmuje listę bez zmian. Zawsze `-m`/`-F`,
-  a dla `rebase -i` — `GIT_SEQUENCE_EDITOR` (sekcja 4.3).
-- Operacje sieciowe po HTTPS z repozytoriami wymagającymi logowania: `GIT_TERMINAL_PROMPT=0`,
-  inaczej git czeka na hasło bez terminala. Poświadczenia GitHub — przez `gh auth` (skill `gh`).
-- Sieć jest bezpośrednia (bez pośrednika).
-- Repozytoria współdzielone przez kilka sesji: nie przełączaj gałęzi we wspólnym katalogu —
-  `git worktree add` (sekcja 5.3). Nie uruchamiaj `git gc`/`prune` na cudzym drzewie.
+- **`~` jest zamknięty do zapisu**: `git config --global user.name x` kończy się „nie można zablokować
+  pliku konfiguracyjnego …/.gitconfig: Brak dostępu”, kod 255. Tożsamość ustaw w repozytorium
+  (`git config user.name …` zapisuje do `.git/config`), jednorazowo (`git -c user.name=… -c
+  user.email=… commit`) albo zmiennymi `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`,
+  `GIT_COMMITTER_EMAIL`. Bez tożsamości commit kończy się „nie można wykryć automatycznie adresu e-mail”.
+- **`GIT_EDITOR=true` jest ustawione dla wszystkich kont**: `git commit` bez `-m` dostaje pusty
+  komunikat i się przerywa; podawaj `-m` albo `-F plik`. `rebase -i` steruj przez `GIT_SEQUENCE_EDITOR`.
+- **Komunikaty są po polsku** (`LANG=pl_PL.UTF-8`). Gdy skrypt szuka tekstu w wyjściu, ustaw `LC_ALL=C`.
+- Operacje HTTPS na prywatnych repozytoriach bez pomocnika poświadczeń wiszą na pytaniu o hasło —
+  ustaw `GIT_TERMINAL_PROMPT=0`; poświadczenia GitHub daje `gh` (`-c credential.helper='!gh auth git-credential'`).
+- Próby i klony robocze trzymaj w `$TMPDIR` albo w katalogu projektu. `rm` przenosi do kosza
+  `/danaco-nexus/danaco-trash`, więc usunięte repozytorium próbne nadal zajmuje miejsce przez dobę.
+- We wspólnym katalogu repozytorium nie przełączaj gałęzi pod inną sesją — użyj `git worktree add`.
 
-Repozytorium próbne do ćwiczeń: `scripts/generuj-repo-probne.sh <katalog>` (74 commity, plik
-przeniesiony, zaplanowana regresja, gałąź `galaz-funkcji`, tagi `v0.1`, `v0.2`, `zdalne.git` z
-`uploadpack.allowFilter`).
+Repozytorium do ćwiczeń tworzy `scripts/repo-probne.sh <katalog>`: 20 commitów, regresja
+w commicie 13, plik przeniesiony `git mv`, tag `v0.1`, gałąź `funkcja` i gołe `zdalne.git`.
 
-## 3. Archeologia historii
+## Archeologia historii
 
-### 3.1 Kiedy pojawił się / zniknął tekst — `-S` czy `-G`
+`-S tekst` szuka commitów, które zmieniły **liczbę wystąpień** napisu (dodanie, usunięcie); `-G wzorzec`
+— commitów, w których zmieniona linia pasuje do wzorca. Zmiana `enabled=false` na `enabled=true`
+nie zmienia liczby wystąpień „enabled”, więc `-S` jej nie znajdzie, a `-G` tak.
 
-```bash
-git log --oneline -S "enabled" -- plik.txt   # zmiana LICZBY wystąpień (dodanie/usunięcie)
-git log --oneline -G "enabled" -- plik.txt   # każda zmieniona linia pasująca do wzorca
+```bash przepis
+export GIT_AUTHOR_NAME=Ala GIT_AUTHOR_EMAIL=ala@example.com GIT_COMMITTER_NAME=Ala GIT_COMMITTER_EMAIL=ala@example.com
+git init -q -b main . && printf 'enabled=false\n' > k.txt && git add k.txt && git commit -qm start
+sed -i s/false/true/ k.txt && git commit -qam "wlacz funkcje"
+echo "S: $(git log --format=%s -S enabled -- k.txt | tr '\n' ',')"
+echo "G: $(git log --format=%s -G enabled -- k.txt | tr '\n' ',')"
+# oczekiwane: S: start,
+# oczekiwane: G: wlacz funkcje,start,
 ```
 
-`enabled=false` → `enabled=true`: `-S` nie znajdzie nic (liczba wystąpień 1 → 1), `-G` znajdzie oba
-commity. Szukasz usunięcia funkcji — `-S nazwa`; zmiany wartości — `-G`. `--all` przeszukuje też
-inne gałęzie, `-p` pokazuje diff.
+Historia pliku po zmianie nazwy wymaga `--follow`; bez niego urywa się na `git mv`. `git blame` sam
+śledzi przeniesienie całego pliku (pokazuje starą ścieżkę); `-C -M` jest potrzebne dopiero dla
+fragmentów kodu przeniesionych między plikami, `-w` pomija zmiany białych znaków,
+`--ignore-revs-file .git-blame-ignore-revs` — commity „formatowanie całości”.
 
-### 3.2 Kto napisał linię
-
-```bash
-git blame --date=short -L 40,60 -- plik.c          # zakres linii
-git blame -w -C -M -- plik.c                       # pomija zmiany białych znaków, śledzi kod przeniesiony między plikami
-git blame --ignore-revs-file .git-blame-ignore-revs -- plik.c   # pomija commity „formatowanie całości”
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p/repo
+echo "z follow: $(git log --oneline --follow -- modul-b/opis.txt | wc -l)"
+echo "bez follow: $(git log --oneline -- modul-b/opis.txt | wc -l)"
+git blame --date=short modul-b/opis.txt
+# oczekiwane: z follow: 2
+# oczekiwane: bez follow: 1
+# oczekiwane: modul-a/opis.txt (Ala Nowak
 ```
 
-Sprawdzone: zwykły `blame` po `git mv` całego pliku **już** pokazuje oryginalną ścieżkę i autorów
-(13 linii z `modul-c/plik.txt`, 1 z nowej ścieżki) — przenosiny całego pliku git śledzi sam. `-C`
-i `-M` są potrzebne, gdy fragmenty kodu przeniesiono **między** plikami lub w obrębie pliku. Commit
-z blame to dopiero początek: `git show <hash>` i opis commita/PR odpowiadają na „dlaczego”.
+Commit z `blame` to dopiero początek — „dlaczego” mówi `git show <hash>` i opis PR.
 
-### 3.3 Historia pliku przez zmianę nazwy
+## Który commit wprowadził błąd — bisect run
 
-```bash
-git log --oneline --follow -- modul-c/podkatalog/przeniesiony.txt   # 14 commitów
-git log --oneline -- modul-c/podkatalog/przeniesiony.txt            # 1 — historia urywa się na git mv
+Test zwraca 0 dla dobrego commita, 1–124 i 126–127 dla złego, 125 dla „pomiń” (nie da się zbudować).
+Trzymaj skrypt testu **poza** repozytorium: w starych commitach go nie ma, a brak pliku daje kod 127,
+który bisect uzna za „zły”. Kończ zawsze `git bisect reset`, inaczej repozytorium zostaje
+w odłączonym HEAD.
+
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p/repo
+printf '#!/bin/sh\ngrep -q blad=0 stan.txt\n' > ../test.sh && chmod +x ../test.sh
+git bisect start HEAD v0.1 >/dev/null
+git bisect run ../test.sh >/dev/null
+git log -1 --format='pierwszy zly: %s' refs/bisect/bad
+git bisect reset >/dev/null 2>&1 && git status -sb | head -1
+# oczekiwane: pierwszy zly: modul-b: zmiana 13
+# oczekiwane: ## main
 ```
 
-### 3.4 Który commit wprowadził błąd — `bisect run`
+Liczba kroków to około log₂ zakresu (20 commitów — 4–5 uruchomień testu). Test ma być szybki,
+deterministyczny i mieć własny `timeout`.
 
-```bash
-git bisect start HEAD v0.1               # zły, dobry
-git bisect run ./modul-d/licz.sh         # test: 0 = dobry, 1–124/126–127 = zły, 125 = pomiń
-git bisect reset                         # ZAWSZE na końcu
+## Odzyskiwanie: reflog
+
+Reflog zapisuje każde przesunięcie HEAD (lokalnie, domyślnie przez 90 dni). Commity „zgubione” przez
+`reset --hard`, rebase albo `branch -D` odzyskasz stamtąd; zmian nigdy niezacommitowanych — nie.
+
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p/repo
+przed=$(git rev-parse HEAD)
+git reset -q --hard HEAD~3
+git reflog -1 | cat
+git reset -q --hard 'HEAD@{1}'
+[ "$(git rev-parse HEAD)" = "$przed" ] && echo "odzyskano wszystkie commity"
+# oczekiwane: reset: moving to HEAD~3
+# oczekiwane: odzyskano wszystkie commity
 ```
 
-Wynik: „45fc9b8… is the first bad commit” po kilku krokach (log₂ zakresu; 74 commity → ≤ 7).
-Zasady testu: szybki, deterministyczny, z `timeout` w środku; commit, którego nie da się zbudować z
-innej przyczyny → `exit 125`; test, którego plik nie istnieje w starych commitach, zwraca 127
-(„zły”) i myli wynik — trzymaj skrypt testu **poza** repozytorium (`$TMPDIR/test.sh`).
+Przed każdą operacją przepisującą historię załóż tani punkt powrotu: `git branch kopia-$(date +%H%M)`.
+Rebase bez terminala, `range-diff`, `cherry-pick` i zasady publikacji przepisanej historii:
+`references/historia-i-odzyskiwanie.md`.
 
-## 4. Bezpieczna praca z historią
+## Duże repozytoria: klon częściowy, sparse, płytki, worktree
 
-### 4.1 Zasady
+`--filter=blob:none` pobiera całą historię bez treści plików (bloby dociągane na żądanie, więc
+`log`, `blame`, `bisect` działają, ale potrzebują dostępu do źródła); `--sparse` z `sparse-checkout set`
+zostawia w drzewie tylko wskazane katalogi. `--depth 1` daje tylko bieżący stan — nie nadaje się do
+`bisect`, `blame` ani `log -S` (`git fetch --unshallow` dociąga resztę). Serwer źródłowy musi mieć
+`uploadpack.allowFilter` (GitHub i GitLab mają).
 
-- Historię **opublikowaną** (wypchniętą, z której inni korzystają) przepisuj tylko za zgodą i
-  zawsze `git push --force-with-lease` (odmówi, jeśli ktoś w międzyczasie coś dopchnął), nigdy
-  `--force`.
-- Przed każdą operacją przepisującą: `git branch kopia-$(date +%H%M)` — tani punkt powrotu.
-- Commit atomowy: jedna zmiana logiczna, przechodzące testy, komunikat „co i dlaczego” (konwencja
-  i jej kontrola: skill `commitlint`). Formatowanie, przenosiny plików i zmiany logiki — w osobnych
-  commitach (blame i przegląd pozostają czytelne).
-
-### 4.2 Odzyskiwanie: reflog
-
-```bash
-git reset --hard HEAD~3            # „zgubione” 3 commity
-git reflog -3                      # HEAD@{0}: reset: moving to HEAD~3 …
-git reset --hard 'HEAD@{1}'        # powrót — sprawdzone: hash identyczny z wyjściowym
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p
+git clone -q --filter=blob:none --sparse "file://$PWD/zdalne.git" czesc
+git -C czesc sparse-checkout set modul-b
+echo "w drzewie: $(ls czesc | tr '\n' ' ')"
+echo "filtr: $(git -C czesc config remote.origin.partialclonefilter)"
+git clone -q --depth 1 "file://$PWD/zdalne.git" plytki
+echo "commitow w plytkim: $(git -C plytki rev-list --count HEAD)"
+# oczekiwane: w drzewie: modul-b stan.txt
+# oczekiwane: filtr: blob:none
+# oczekiwane: commitow w plytkim: 1
 ```
 
-Reflog jest lokalny i wygasa (domyślnie 90 dni); commit „usunięty” rebase'em, resetem albo
-`branch -D` zwykle da się odzyskać tak samo. Zmiany nigdy niezacommitowane — nie (stąd: commituj
-często, przepisuj potem).
+Kilka gałęzi naraz bez przełączania (testy na starym tagu, porównanie wersji, praca kilku sesji):
 
-### 4.3 Rebase bez terminala i sprawdzenie wyniku
-
-```bash
-git branch kopia
-GIT_SEQUENCE_EDITOR="sed -i '2s/^pick/squash/'" git rebase -i HEAD~3     # 74 → 73 commity
-git range-diff kopia~3..kopia HEAD~2..HEAD                                  # co się zmieniło w treści commitów
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p/repo
+git worktree add -q ../druga funkcja
+echo "drzew: $(git worktree list | wc -l)"
+LC_ALL=C git worktree add ../trzecia funkcja 2>&1 | tail -1 || true
+git worktree remove ../druga && echo "usunieto worktree"
+# oczekiwane: drzew: 2
+# oczekiwane: is already used by worktree
+# oczekiwane: usunieto worktree
 ```
 
-`range-diff` porównuje serie commitów przed i po rebase — dowód, że przepisanie zmieniło tylko to,
-co miało (komunikaty, łączenie), a nie treść. Komunikat połączonego commita: z `GIT_EDITOR=true`
-git zostawia sklejone komunikaty; własny — `git commit --amend -m "…"` po rebase.
+## Podsumowanie zmian dla człowieka i programu
 
-### 4.4 cherry-pick
-
-```bash
-git cherry-pick <hash>                       # na bieżącą gałąź
-git cherry-pick --abort                      # przy konflikcie, gdy commit zależy od wcześniejszych
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-probne.sh" p >/dev/null && cd p/repo
+git diff --stat v0.1 HEAD | tail -1
+git diff --numstat v0.1 HEAD -- stan.txt
+echo "commitow od v0.1: $(git log --oneline --no-merges v0.1..HEAD | wc -l)"
+git shortlog -sn v0.1..HEAD | cat
+# oczekiwane: 3 files changed
+# oczekiwane: 1	1	stan.txt
+# oczekiwane: commitow od v0.1: 19
+# oczekiwane: 19	Ala Nowak
 ```
 
-`git cherry-pick -q` nie istnieje (komunikat „„-q” nie jest prawidłowym zapisem”, kod 129) — to nie
-błąd gita. Przy konflikcie: `git status`, rozwiązanie (skill `mergiraf` dla kodu i plików
-strukturalnych), `git add`, `git cherry-pick --continue`.
+`--numstat` (liczby rozdzielone tabulatorem) nadaje się do dalszej obróbki, `--stat` do odpowiedzi
+dla człowieka. `git grep -n wzorzec -- '*.py'` przeszukuje tylko pliki śledzone w bieżącym stanie.
 
-## 5. Duże repozytoria
+## Pułapki
 
-### 5.1 Ile waży, zanim sklonujesz
+- `git cherry-pick -q` i `git bisect reset -q` nie istnieją — „„-q” nie jest prawidłowym zapisem”, kod 129.
+- Komunikat „Przerwano składanie z powodu pustego komunikatu zapisu” oznacza commit bez `-m` przy
+  `GIT_EDITOR=true`, nie błąd repozytorium.
+- `git log -- plik` kończy się na przeniesieniu — dodaj `--follow` (działa dla jednego pliku).
+- Nie uruchamiaj `git gc --prune=now` ani `reflog expire` na cudzym repozytorium — kasuje jedyną
+  drogę odzyskania commitów.
+- Historię opublikowaną przepisuj tylko za zgodą właściciela repozytorium i wyłącznie
+  `push --force-with-lease`, nigdy `--force`.
 
-`git count-objects -vH` (lokalnie) / rozmiar w API hostingu (skill `gh`). Duże `.git` przy małej
-liczbie plików tekstowych → binaria w historii (`git-lfs`, `git-filter-repo`, `git-sizer` w skillu
-`jakosc-i-bezpieczenstwo-repozytorium`).
+## Pliki paczki
 
-### 5.2 Tylko potrzebna część
+- `scripts/repo-probne.sh` — uruchom, gdy potrzebujesz powtarzalnego repozytorium do prób (bisect,
+  follow, klony częściowe, worktree); tworzy `<katalog>/repo` i `<katalog>/zdalne.git`.
+- `references/historia-i-odzyskiwanie.md` — czytaj przed przepisywaniem historii (rebase bez
+  terminala, squash, range-diff, cherry-pick, publikacja z `--force-with-lease`) i przy diagnozie
+  typowych błędów gita na tym serwerze.
 
-```bash
-git clone --filter=blob:none --sparse URL praca      # cała historia, treść plików na żądanie
-git -C praca sparse-checkout set modul-a modul-d     # w drzewie tylko te katalogi
-git clone --depth 1 URL podglad                      # tylko bieżący stan
-```
+---
 
-Sprawdzone na repo próbnym: partial + sparse → `.git` 232 KB, w drzewie tylko `modul-a`,
-`modul-d`; `log`, `blame` i `bisect` działają (bloby pobierane w razie potrzeby, więc wymagają
-sieci). `--depth` nie nadaje się do `bisect`, `blame` ani `log -S` (historii nie ma);
-`git fetch --unshallow` dociąga resztę. Serwer źródłowy musi mieć `uploadpack.allowFilter`
-(GitHub, GitLab — tak).
-
-### 5.3 Kilka gałęzi naraz: worktree
-
-```bash
-git worktree add ../praca-funkcja galaz-funkcji
-git worktree list
-git worktree remove ../praca-funkcja
-```
-
-Ta sama gałąź nie może być w dwóch worktree: „fatal: 'galaz-funkcji' is already used by worktree
-at …” (sprawdzone). Wzorzec dla porównań dwóch wersji, testów na starym tagu i pracy kilku sesji na
-jednym repozytorium.
-
-## 6. Podsumowanie zmian dla człowieka i programu
-
-```bash
-git diff --stat v0.1 v0.2 | tail -1        # „3 files changed, 12 insertions(+)” — do odpowiedzi
-git diff --numstat v0.1 v0.2               # liczby oddzielone tabulatorem — do awk/jq
-git log --oneline --no-merges v0.1..v0.2   # lista commitów wydania
-git shortlog -sn v0.1..v0.2                # kto ile
-git grep -n "TODO" -- '*.py'               # stan bieżący, tylko pliki śledzone
-```
-
-## 7. Typowe błędy: objaw → przyczyna → naprawa
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `nie można zablokować pliku konfiguracyjnego …/.gitconfig` | `~` zamknięty | `git config` lokalnie, `-c`, zmienne `GIT_*` |
-| „Przerwano składanie z powodu pustego komunikatu zapisu” | `GIT_EDITOR=true`, brak `-m` | `-m`/`-F plik` |
-| `fatal: unable to auto-detect email address` | brak tożsamości | `-c user.email=…` lub zmienne |
-| git „wisi” przy clone/fetch | czeka na hasło | `GIT_TERMINAL_PROMPT=0`, `gh auth setup-git` |
-| bisect wskazuje bzdurny commit | test zwraca 127/1 z innego powodu | test poza repo, `exit 125` dla niebudowalnych |
-| repo w stanie „bisecting”/odłączony HEAD | brak `bisect reset` | `git bisect reset` |
-| `log -- plik` kończy się na przeniesieniu | brak `--follow` | `--follow` |
-| `! [rejected] … (stale info)` przy push | ktoś dopchnął — `--force-with-lease` zadziałał | `fetch`, `range-diff`, decyzja |
-| zgubione commity po reset/rebase | — | `git reflog`, `reset --hard 'HEAD@{n}'` |
-
-## 8. Łączenie z innymi programami
-
-- `gh` — PR, Actions, wydania, poświadczenia.
-- `git-filter-repo`, `git-lfs`, `mergiraf`, `delta`, `difft`, `lazygit`, `commitlint`.
-- `automatyzacja-zadan-repo` — `git-cliff` (dziennik zmian z historii).
-- `jakosc-i-bezpieczenstwo-repozytorium` — `git-sizer`, `code-maat` (gorące punkty z historii).
-- `lefthook` — haki pre-commit/commit-msg.
-- `bramka` — szybkie testy zmienionych plików przed commitem.
-
-Licencja: Git — GPL-2.0.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `git` · danaco-id-0712 · plik `SKILL.md`

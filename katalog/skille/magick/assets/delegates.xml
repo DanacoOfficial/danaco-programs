@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- skill: magick · danaco-id: danaco-id-0976 · program: magick · plik: assets/delegates.xml -->
+<!-- Delegaty JPEG XL dla ImageMagick 7 bez wbudowanego kodera JXL (pakiet Ubuntu bez libjxl).
+     Włączenie: MAGICK_CONFIGURE_PATH=<katalog z tym plikiem> magick … plik.jxl
+     Odczyt: djxl do PNG (zachowuje profil ICC i 16 bitów). Zapis: magick przekazuje obraz jako PAM
+     (bez kompresji, z kanałem alfa i 16 bitami), cjxl koduje z jakością z -quality (bez niej 85
+     albo jakość odczytana z wejściowego JPEG). -->
+<delegatemap>
+  <delegate decode="jxl" command="&quot;djxl&quot; &quot;%i&quot; &quot;%o.png&quot; --quiet &amp;&amp; /bin/mv &quot;%o.png&quot; &quot;%o&quot;"/>
+  <delegate decode="pam" encode="jxl" command="q=%Q; [ &quot;$q&quot; -gt 0 ] 2&gt;/dev/null || q=85; &quot;cjxl&quot; &quot;%i&quot; &quot;%o&quot; -q &quot;$q&quot; --quiet"/>
+</delegatemap>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `magick` · danaco-id-0976 · plik `assets/delegates.xml` -->

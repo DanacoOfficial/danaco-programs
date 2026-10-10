@@ -1,7 +1,7 @@
 ---
 name: dust
 description: "dust 1.2.6: zajętość dysku jako drzewo największych katalogów i plików z udziałem procentowym, bez interakcji i wielowątkowo; -n liczba pozycji, -d głębokość, -r od największych, -F tylko pliki, -D tylko katalogi, -X wykluczenie ścieżki, -x jeden system plików, -s rozmiar pozorny, -o b bajty, -j JSON. Sięgaj po ten skill przy zleceniach: co zajmuje miejsce na dysku, które katalogi lub pliki są największe, dlaczego partycja się zapełnia, gdzie posprzątać, ranking największych plików do raportu, zajętość katalogu projektu lub dzienników, porównanie z du. Na dużych drzewach ogranicz zakres (-d, -x, -T, timeout); wolne miejsce całego systemu plików pokazuje df."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dust: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie dust (bez roota, katalogi innych kont przez sudo); danaco-server: brak dust, odpowiednik du przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1217
@@ -54,7 +54,6 @@ Ten plik jest rdzeniem paczki. Szczegóły i skrypt wymienia sekcja „Pliki pac
 | Program | `/danaco-nexus/danaco-programs/devops/dust/program/dust` (binarka statyczna musl) |
 | Wersja | `dust --version` → `Dust 1.2.6` (plik `WERSJA` obok programu) |
 | Źródło | wydanie GitHub bootandy/dust |
-| Licencja | Apache-2.0 (`program/LICENSE`) |
 | Konfiguracja | brak pliku; opcja `--config PLIK` przyjmuje własny plik ustawień |
 | Uprawnienia | bez roota; katalogi niedostępne są pomijane z komunikatem |
 | danaco-server | brak `dust`; odpowiednik `du` (`/usr/bin/du`) przez `ssh danaco-server` |
@@ -437,12 +436,7 @@ korzenia, ranking największych pozycji w bajtach, pominięte katalogi (brak upr
 - Nie parsuj tekstowego drzewa z paskami; do skryptów `-j -o b` albo skrypt paczki.
 - Nie zapisuj JSON ani raportów w katalogu domowym; użyj `$TMPDIR` albo katalogu projektu.
 
-## 24. Licencja programu
-
-- `dust` (bootandy/dust): Apache-2.0, tekst w `/danaco-nexus/danaco-programs/devops/dust/program/LICENSE`.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 25. Pliki paczki
+## 24. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

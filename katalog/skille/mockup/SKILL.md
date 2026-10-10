@@ -1,7 +1,7 @@
 ---
 name: mockup
 description: "Biblioteka scen mockupów na silniku BlenderProc (zasoby/sceny-mockupow): grafika klienta nałożona na nośnik z folią i tłoczeniem, blat z tekstury PBR, render PNG bez okna; obecnie scena wizytówki. Sięgaj po ten skill, gdy zlecenie dotyczy wizytówki klienta z folią i tłoczeniem, planszy prezentacji identyfikacji wizualnej, gotowego mockupu bez pisania kodu albo gdy kolor marki w prezentacji ma pozostać wierny księdze znaku (opcje --widok i --ekspozycja). Nie używaj go do mockupów innych nośników niż wizytówka (własna scena w blenderproc lub blender-produkt) ani do serii danych syntetycznych z mapami głębi."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mockup (sceny): własność Danaco; silnik BlenderProc: GPL-3.0; Blender 4.2.1: GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0022
@@ -42,7 +42,7 @@ Powiązane programy: `blenderproc` (silnik), `deepbump` (mapa normalnych), `logo
 - Scena wizytówki: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/wizytowka.py`.
 - Przykładowe wejścia: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka/` (`front.png`,
   `tyl.png`, `folia.png`, `normal.png`).
-- Tekstury blatu: `/danaco-nexus/danaco-programs/zasoby/3d/ambientcg` (CC0).
+- Tekstury blatu: `/danaco-nexus/danaco-programs/zasoby/3d/ambientcg`.
 - Programy Danaco działają na danaco-nexus. Z innych serwerów używaj narzędzia `uruchom` serwera MCP
   `danaco-programy`.
 
@@ -398,7 +398,6 @@ podgląd wykonaj od razu z wartościami domyślnymi:
 - Sprawdź wymiary przed przekazaniem: `magick identify -format '%wx%h\n' wynik.png`.
 - Przekaż wraz z wynikiem ustawienia, które odbiegają od domyślnych (widok, ekspozycja, kąt, kolor folii,
   blat), żeby wynik dało się odtworzyć.
-- Prezentacja nie zmienia praw do grafiki: grafika klienta pozostaje jego własnością.
 
 ## 17. Słownik pojęć użytych w skillu
 
@@ -431,13 +430,7 @@ podgląd wykonaj od razu z wartościami domyślnymi:
 | `pdftoppm` | PDF na obraz 508 ppi | gdy front pochodzi z PDF drukarni |
 | `magick` | wymiary, pipeta koloru, progowanie maski | kontrola wejść i wyniku |
 
-## 18. Licencja programu
-
-Sceny `mockup` są własnością Danaco. Silnik: BlenderProc GPL-3.0, Blender 4.2.1 GPL-2.0-or-later;
-licencje dotyczą kodu, nie wyrenderowanych obrazów. Tekstury ambientCG: CC0. Grafika klienta pozostaje
-jego własnością; mockup do prezentacji klientowi nie ma ograniczeń.
-
-## 19. Pliki paczki
+## 18. Pliki paczki
 
 - `references/opcje-sceny-wizytowka.md` — sięgnij po niego, gdy trzeba ustawić konkretną opcję sceny wizytówki lub ustalić, która opcja odpowiada za efekt.
 - `references/przygotowanie-wejsc.md` — sięgnij po niego przed pierwszym renderem z grafiką klienta: front, maska folii, mapa normalnych, wejścia testowe.

@@ -3,7 +3,7 @@ skill: python-copy
 danaco-id: danaco-id-0437
 program: python-copy
 plik: references/dane-warsztatu-i-kolokacje.md
-temat: "Dane warsztatu copywritera: baza kolokacji, tabele, wzorce, skala Zipfa, ścieżki, licencje; zapytania SQL z Pythona"
+temat: "Dane warsztatu copywritera: baza kolokacji, tabele, wzorce, skala Zipfa, ścieżki; zapytania SQL z Pythona"
 ---
 
 # Dane warsztatu i baza kolokacji
@@ -11,7 +11,7 @@ temat: "Dane warsztatu copywritera: baza kolokacji, tabele, wzorce, skala Zipfa,
 ## Kiedy czytać ten plik
 
 Czytaj go, gdy własny skrypt ma zapytać bazę kolokacji, sprawdzić częstość słowa, wyciągnąć listę przymiotników
-albo czasowników związanych ze słowem, gdy trzeba ustalić, skąd pochodzą dane i na jakiej licencji, oraz gdy
+albo czasowników związanych ze słowem, gdy trzeba ustalić, skąd pochodzą dane, oraz gdy
 funkcja `baza()` zgłasza brak pliku.
 
 ## Ścieżki
@@ -80,19 +80,6 @@ skrypt z parametrami: `scripts/zestawienie-kolokacji.py`.
 
 W tekstach dla szerokiego odbiorcy celuj w słowa o Zipf co najmniej 3,5. Funkcja: `copylib.wspolne.zipf(słowo)`.
 Częstości pochodzą z biblioteki `wordfreq` (lista „large”, język polski).
-
-## Pochodzenie danych i licencje
-
-| Zasób | Licencja |
-|---|---|
-| FineWeb-2 (korpus kolokacji) | ODC-BY 1.0; baza zawiera statystyki i próbkę akapitów do analizy, nie przenoś akapitów do tekstów |
-| Wikisłownik | CC BY-SA 3.0 oraz GFDL; przy publikowaniu fragmentów danych podaj źródło |
-| Słowosieć (plWordNet) 4.2 | licencja plWordNet, użycie komercyjne dozwolone |
-| Morfeusz 2 i SGJP | BSD-2-Clause |
-| wordfreq | Apache-2.0 (dane CC BY-SA 4.0) |
-| tezaurus mythes-pl | LGPL-2.1 |
-
-W samych tekstach reklamowych korzystasz z wiedzy o języku, nie z utworu źródłowego.
 
 ## Typowe błędy
 

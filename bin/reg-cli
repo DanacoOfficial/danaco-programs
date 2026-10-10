@@ -1,0 +1,3 @@
+#!/bin/sh
+# reg-cli: porownanie zrzutow ekranu (regresja wizualna) z raportem HTML.
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/kod/node/lib/node_modules/reg-cli/dist/cli.mjs "$@"

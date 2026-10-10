@@ -1,6 +1,7 @@
 ---
 name: cargo-audyt-zaleznosci
 description: "Polityka zależności projektu Rust: cargo-deny 0.20 (licencje z listą dozwolonych, podatności RustSec, zakazane i zdublowane wersje, dozwolone źródła) i cargo-machete 0.9 (nieużywane zależności, --fix). Uczy budowy deny.toml (jakie licencje dopuścić, co z copyleft, duplikaty), czytania zgłoszeń i decyzji wyjątków. Sięgaj przy „sprawdź licencje zależności Rust”, „czy możemy to wydać komercyjnie”, „usuń nieużywane crate'y”, „bramka zależności w CI dla Rusta”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # cargo-deny i cargo-machete — polityka zależności Rust
@@ -147,4 +148,4 @@ Gotowe wzorce `deny.toml` (firmowy rejestr, wyjątki, `skip-tree`):
 - `osv-scanner`, `trivy` — podatności w repozytorium wielojęzycznym i obrazach.
 - `knip` (JS), `deadcode` (Go) — odpowiedniki „nieużywanych zależności/kodu” w innych językach.
 
-Licencje: cargo-deny — MIT/Apache-2.0; cargo-machete — MIT/Apache-2.0.
+

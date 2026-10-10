@@ -1,7 +1,7 @@
 ---
 name: qpdf
-description: "qpdf 12.3.2 przekształca strukturę PDF bez zmiany treści i bez utraty jakości: łączenie i wybór stron (--pages), podział, obrót, przeplatanie skanów dwustronnych, znak wodny i papier firmowy (overlay, underlay), szyfrowanie AES-256 z uprawnieniami i zdejmowanie haseł, naprawa uszkodzonych plików, kontrola (--check), linearyzacja do szybkiego podglądu w WWW, załączniki, zrzut struktury do JSON. Sięgaj po ten skill przy zleceniach: połącz PDF, wytnij strony, hasło na PDF, zdejmij hasło, napraw PDF, znak wodny w PDF, linearyzacja. Stemple i walidacja strict to pdfcpu, formularze FDF to pdftk, impozycja to pdfimpose. Profil AppArmor ogranicza qpdf do plików .pdf, .qdf i .json w wybranych katalogach."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qpdf: Apache-2.0"
+description: "qpdf 12.3.2 przekształca strukturę PDF bez zmiany treści i bez utraty jakości: łączenie i wybór stron (--pages), podział, obrót, przeplatanie skanów dwustronnych, znak wodny i papier firmowy (overlay, underlay), szyfrowanie AES-256 z uprawnieniami i zdejmowanie haseł, naprawa uszkodzonych plików, kontrola (--check), linearyzacja do szybkiego podglądu w WWW, załączniki, zrzut struktury do JSON. Sięgaj po ten skill przy zleceniach: połącz PDF, wytnij strony, hasło na PDF, zdejmij hasło, napraw PDF, znak wodny w PDF, linearyzacja. Stemple, formularze i walidacja strict to pdfcpu, impozycja to pdfimpose. Profil AppArmor ogranicza qpdf do plików .pdf, .qdf i .json w wybranych katalogach."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0444
@@ -50,7 +50,7 @@ Czego `qpdf` nie robi:
 | linearyzacja do szybkiego otwierania w przeglądarce | `qpdf --linearize` |
 | zmniejszenie PDF ze zdjęciami | `gs -dPDFSETTINGS=/ebook` |
 | stemple, znaki wodne i walidacja strict | `pdfcpu` |
-| wypełnianie formularzy FDF | `pdftk` |
+| wypełnianie formularzy (JSON) | `pdfcpu form fill` |
 | impozycja | `pdfimpose` |
 | tekst, obrazy, podgląd strony | `pdftotext`, `pdfimages`, `pdftoppm`, `pdfinfo` |
 | logika w Pythonie, pliki spoza katalogów AppArmor | `python-druk` (pikepdf) |
@@ -62,11 +62,10 @@ Czego `qpdf` nie robi:
 | polecenie | `qpdf` |
 | ścieżka | `/danaco-nexus/danaco-programs/bin/qpdf` (`/usr/bin/qpdf`, pakiet systemowy) |
 | wersja | `qpdf --version` zwraca 12.3.2 |
-| licencja | `qpdf --copyright`: Apache-2.0 |
 | dziedzina w rejestrze | dokumenty |
 | stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | pomoc | `qpdf --help`, `--help=all`, `--help=--opcja`, `--help=exit-status` |
-| powiązane programy | `pdfcpu`, `pdftk`, `pdfimpose`, `verapdf` |
+| powiązane programy | `pdfcpu`, `pdfimpose`, `verapdf` |
 
 Gdzie działa:
 
@@ -164,7 +163,7 @@ find . -maxdepth 1 -name 'cz-*.pdf' | wc -l
 cp $SKILL_DIR/assets/wejscie.pdf .
 qpdf --encrypt --user-password=klient1 --owner-password=wlasciciel9 --bits=256 --print=none -- wejscie.pdf szyfr.pdf
 qpdf --show-encryption --password=klient1 szyfr.pdf
-qpdf --check szyfr.pdf 2>&1 | grep -o 'invalid password'
+{ qpdf --check szyfr.pdf 2>&1 || true; } | grep -o 'invalid password'
 printf 'klient1\n' | qpdf --password-file=- --decrypt szyfr.pdf odszyfrowany.pdf
 echo odszyfrowany=$(qpdf --show-npages odszyfrowany.pdf)
 # oczekiwane: R = 6
@@ -177,7 +176,8 @@ echo odszyfrowany=$(qpdf --show-npages odszyfrowany.pdf)
 ```bash przepis
 cp $SKILL_DIR/assets/wejscie.pdf .
 qpdf --encrypt --owner-password=tylkowlasciciel --bits=256 --print=none -- wejscie.pdf ograniczony.pdf
-qpdf --requires-password ograniczony.pdf; echo kod=$?
+qpdf --requires-password ograniczony.pdf && kod=0 || kod=$?
+echo kod=$kod
 qpdf --decrypt ograniczony.pdf wolny.pdf
 qpdf --show-encryption wolny.pdf
 # oczekiwane: kod=3
@@ -440,7 +440,7 @@ Sprawdzone 29.09.2026:
 - `pdftoppm`, `pdftotext`, `pdfinfo`: kontrola wyniku.
 - `python-druk` (pikepdf): logika w Pythonie, pliki poza AppArmor.
 - `jq`: raporty z `--json`.
-- `pdfcpu`, `pdftk`, `pdfimpose`, `verapdf`: operacje, których `qpdf` nie obejmuje.
+- `pdfcpu`, `pdfimpose`, `verapdf`: operacje, których `qpdf` nie obejmuje.
 
 ## 20. Przykładowe zlecenia i sposób wykonania
 
@@ -462,12 +462,7 @@ Po każdym zleceniu zapisz w raporcie: polecenie bez haseł, kod wyjścia, liczb
 4. `qpdf --check` wyniku, liczba stron, podgląd.
 5. Przenieś wynik do projektu.
 
-## 22. Licencja programu
-
-`qpdf`: Apache-2.0 (`qpdf --copyright`), użycie komercyjne wolne. `pikepdf`: MPL-2.0. Przetwarzane dokumenty
-niczego nie dziedziczą.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

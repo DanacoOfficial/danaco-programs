@@ -1,4 +1,6 @@
 #!/bin/sh
 # advertools ze srodowiska SEO (/danaco-nexus/danaco-programs/web/seo). Katalog bin srodowiska w PATH (advertools crawl uruchamia scrapy).
+# SyntaxWarning z pakietu (docstringi z \*, \_) zasmiecal stderr przy kazdym wywolaniu; pliki .pyc w katalogu programow nie powstaja.
 PATH="/danaco-nexus/danaco-programs/web/seo/srodowisko/bin:$PATH"; export PATH
+PYTHONWARNINGS="ignore::SyntaxWarning${PYTHONWARNINGS:+,$PYTHONWARNINGS}"; export PYTHONWARNINGS
 exec /danaco-nexus/danaco-programs/web/seo/srodowisko/bin/advertools "$@"

@@ -1,7 +1,7 @@
 ---
 name: matomo
 description: "Matomo — wydanie wzorcowe analityki odwiedzin stron (odpowiednik Google Analytics, dane u siebie, zgodność z RODO). Sięgaj po ten skill, gdy klient potrzebuje własnej, niezależnej analityki bez przekazywania danych odwiedzających do zewnętrznych usług. Instalację prowadzi kreator WWW oparty na zwykłych formularzach POST (da się go przejść `curl`-em, bez przeglądarki); ten skill pokazuje kolejne kroki, ustawienia prywatności zgodne z RODO, archiwizację raportów, kod śledzenia i API raportowe."
-license: Matomo — GPL-3.0 (rdzeń/Core, potwierdzone w repozytorium projektu); wolna, użycie komercyjne bez ograniczeń. Niektóre wtyczki premium z Matomo Marketplace mają osobne, komercyjne licencje.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # matomo — analityka odwiedzin u siebie (wydanie wzorcowe 5.14.0)
@@ -136,8 +136,3 @@ Czas „dzisiaj” odświeża się co `time_before_today_archive_considered_outd
 | `--format json` nie parsuje się | ostrzeżenie o braku configu przed JSON-em | utwórz config albo `sed -n '/^[{\[]/,$p'` |
 | panel wolny | archiwizacja w przeglądarce | sekcja 5 |
 | wszystkie wizyty z jednego IP | proxy bez `proxy_client_headers` | sekcja 6 |
-
-## 8. Licencja
-
-Rdzeń Matomo — GPL-3.0: hostowanie dla klientów bez ograniczeń; rozpowszechnianie zmienionego kodu
-na GPL-3.0. Wtyczki z Marketplace mają własne (czasem komercyjne) licencje — sprawdzaj każdą.

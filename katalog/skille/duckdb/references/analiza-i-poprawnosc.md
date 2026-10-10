@@ -41,14 +41,15 @@ miesiące bez sprzedaży, zdublowane wiersze.
 SELECT miasto, count(*) AS n, sum(kwota) AS suma FROM 'sprzedaz.csv' GROUP BY ALL ORDER BY suma DESC;
 SELECT produkt, data, kwota, sum(kwota) OVER (PARTITION BY produkt ORDER BY data) AS narastajaco FROM 'sprzedaz.csv';
 SELECT * FROM 'sprzedaz.csv' QUALIFY row_number() OVER (PARTITION BY produkt ORDER BY kwota DESC) = 1;
-PIVOT 'sprzedaz.csv' ON miasto USING sum(kwota);
+PIVOT (SELECT miasto, kwota FROM 'sprzedaz.csv') ON miasto USING sum(kwota);
 ```
 
 - `GROUP BY ALL` grupuje po wszystkich kolumnach niezagregowanych, więc zmiana listy kolumn nie
   wymaga poprawiania grupowania.
 - `QUALIFY` filtruje po funkcji okna bez podzapytania; przykład wybiera najlepszą sprzedaż każdego
   produktu.
-- `PIVOT ... ON miasto USING sum(kwota)` robi z wartości miasta osobne kolumny.
+- `PIVOT ... ON miasto USING sum(kwota)` robi z wartości miasta osobne kolumny i grupuje po wszystkich
+  pozostałych kolumnach źródła; dla jednego wiersza sum podaj podzapytanie z samymi `miasto` i `kwota`.
 
 Dla danych próbnych z `dane-przykladowe.sh`: suma `Warszawa` to 33600, `Krakow` 12000, `Gdansk`
 3800, `Wroclaw` 9500, razem 58900. Sumy narastające `Strona WWW`: 4500, 8300, 12400.

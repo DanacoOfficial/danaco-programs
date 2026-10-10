@@ -1,132 +1,164 @@
 ---
 name: pdftotext
-description: "Wyciąganie tekstu, metadanych, czcionek, obrazów i pojedynczych stron z plików PDF (pakiet Poppler: pdftotext, pdfinfo, pdftoppm, pdfimages, pdffonts, pdfseparate, pdfunite). Sięgaj po ten skill, gdy trzeba szybko wydobyć czysty tekst z PDF do analizy/wyszukiwania, zachować układ kolumn (`-layout`), pobrać współrzędne słów (`-tsv`/`-bbox`), sprawdzić liczbę stron/ metadane/szyfrowanie, wyrenderować strony jako PNG, wyciągnąć osadzone obrazy, sprawdzić osadzenie czcionek albo rozdzielić/połączyć strony. Wyzwalacze: „tekst z PDF\", „ile stron ma PDF\", „PDF do PNG\", „czy czcionki osadzone\", „PDF zaszyfrowany hasłem\". Nie do skanów bez warstwy tekstu (najpierw OCR — `tesseract`) ani do edycji struktury/szyfrowania (`qpdf`)."
+description: "Wyciąga tekst z PDF z warstwą tekstu (Poppler 26.01): tekst ciągły, układ kolumn i tabel (-layout), kolejność strumienia (-raw), zakres stron, wycinek strony i pozycje słów (-tsv, -bbox-layout), a obok pdfinfo, pdffonts, pdfimages i pdftoppm do diagnozy pliku. Używaj zawsze, gdy trzeba wydobyć tekst faktury, umowy albo raportu PDF do analizy, wyszukiwania lub modelu językowego, sprawdzić, czy PDF to skan, ile ma stron i czy kroje są osadzone. Skan bez warstwy tekstu najpierw przez ocrmypdf albo tesseract, dokument do Markdown ze strukturą przez docling, tabele do danych przez camelot."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie pdftotext (/usr/bin, pakiet poppler-utils); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0432
+  program: pdftotext
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "26.01.0"
 ---
 
-# pdftotext i Poppler — tekst z PDF we właściwej kolejności, z diagnozą pliku
+# pdftotext — tekst z PDF we właściwej kolejności
 
-Poppler 26.01.0 (pakiet systemowy, `/usr/bin`): `pdftotext`, `pdfinfo`, `pdffonts`, `pdfimages`,
-`pdftoppm`, `pdfseparate`, `pdfunite`. Wersja: `pdftotext -v` (`--version` zwraca kod 1). Bez sieci,
-bez stanu; `pdftotext` ok. 7 ms/stronę. Sprawdzone 02.10.2026 na danaco-nexus na PDF z dwiema
-kolumnami, tabelą, nagłówkiem i stopką strony oraz na skanach (pliki próbne w `$TMPDIR`).
+PDF nie przechowuje akapitów, tylko glify na pozycjach. `pdftotext` odtwarza kolejność czytania heurystycznie,
+więc wynik zależy od trybu i od tego, czy plik ma warstwę tekstu z poprawną mapą znaków Unicode. Najpierw
+diagnoza, potem wybór trybu, na końcu kontrola.
 
-PDF nie przechowuje „tekstu” — tylko glify na pozycjach. Kolejność czytania, akapity, tabele i
-przeniesienia `pdftotext` odtwarza heurystycznie; jakość wyniku zależy od wybranego trybu i od
-tego, czy plik w ogóle ma warstwę tekstową z poprawną mapą znaków.
+## 1. Kiedy pdftotext, a kiedy inny program
 
-## 1. Najpierw diagnoza: czy z tego pliku da się wyciągnąć tekst
+| Zadanie | Program |
+|---|---|
+| tekst z PDF wygenerowanego programem (umowa, faktura, raport) | `pdftotext` |
+| skan bez warstwy tekstu | `ocrmypdf -l pol`, potem `pdftotext`; pojedyncze obrazy `tesseract` |
+| dokument do Markdown z nagłówkami i tabelami | `docling`, `markitdown` |
+| tabele z PDF do CSV | `camelot`, `docling` |
+| tekst z DOCX, XLSX, e-maili i egzotycznych formatów | `tika`, `markitdown` |
+| struktura PDF, hasła, łączenie | `qpdf` |
+| render strony w Pythonie, 20× szybszy | `pypdfium2` |
 
-```bash
-/danaco-nexus/danaco-programs/katalog/skille/pdftotext/references/diagnoza_pdf.sh plik.pdf [hasło]
-```
-Wypisuje strony, producenta, szyfrowanie, rozmiar strony; kroje (nieosadzone, bez mapy Unicode);
-znaki na stronę, strony bez tekstu, odsetek zwykłych znaków i znaków zastępczych/prywatnych;
-obrazy z ppi — i zalecenie. Sprawdzone:
+## 2. Polecenia pakietu Poppler
 
-| Plik | Wynik | Zalecenie |
-|---|---|---|
-| raport z WeasyPrint | 1444 znaki/stronę, 98% zwykłych | TEKST |
-| obraz z ImageMagick zapisany jako PDF | 0 znaków, brak krojów, obraz 72 ppi | SKAN → OCR |
-| PDF z warstwą OCR Tesseracta | 67 znaków/stronę, 100% | TEKST (warstwa OCR) |
+Wersja: `pdftotext -v` (26.01.0; `--version` kończy się kodem 1). Bez sieci, około 7 ms na stronę.
 
-Rozstrzygnięcia:
-- **SKAN** (strony bez tekstu) → `ocrmypdf -l pol --deskew` (skill `ocrmypdf`) albo `pdftoppm -r 300` +
-  `tesseract -l pol`; 72 ppi to za mało na OCR — poproś o lepszy skan (300 ppi).
-- **ZŁE ZNAKI** (kroje bez mapy Unicode, znaki `�` lub z obszaru prywatnego — typowe dla starych
-  PDF-ów z polskimi znakami i „zabezpieczonych” generatorów) → tekst będzie śmieciem w każdym
-  trybie; OCR strony mimo obecnej warstwy tekstu (`ocrmypdf --force-ocr`).
-- **MIESZANY** → `ocrmypdf --skip-text` doda tekst tylko stronom-skanom.
-- Szyfrowany: `pdfinfo` → `Encrypted: yes`; hasło użytkownika `-upw`, właściciela `-opw`.
+| Polecenie | Do czego |
+|---|---|
+| `pdftotext [opcje] plik.pdf -` | tekst na standardowe wyjście (bez `-` zapisze `plik.txt` obok PDF) |
+| `pdfinfo plik.pdf` | strony, rozmiar strony, producent, szyfrowanie |
+| `pdffonts plik.pdf` | kroje: `emb` osadzony, `uni` mapa Unicode |
+| `pdfimages -list plik.pdf` | obrazy z wymiarami i ppi |
+| `pdftoppm -r 300 -png plik.pdf str` | strony jako PNG (do OCR 300 ppi) |
+| `pdfseparate`, `pdfunite` | rozdzielenie i połączenie stron |
 
-## 2. Wybór trybu — zmierzone
+## 3. Wybór trybu
 
-Raport A4: dwie kolumny wyjustowane z dzieleniem wyrazów, akapity 1–4 w lewej i 5–8 w prawej
-kolumnie, tabela 4 × 4, nagłówek i stopka strony:
+| Tryb | Kiedy |
+|---|---|
+| domyślny | tekst ciągły z prostego dokumentu; sprawdź kolejność w dokumentach wielokolumnowych |
+| `-layout` | tabele, faktury, wyciągi, formularze: kolumny wyrównane spacjami |
+| `-raw` | kolejność, w jakiej generator zapisał tekst; zwykle logiczna dla PDF z edytorów, LaTeX, typst, WeasyPrint |
+| `-tsv` | każde słowo z numerem strony, bloku, wiersza i współrzędnymi (pt) |
+| `-bbox-layout` | XHTML z blokami, wierszami i słowami ze współrzędnymi |
+| `-x -y -W -H` | wycinek strony (pt przy domyślnym `-r 72`), na przykład bez nagłówka i stopki |
+| `-f N -l M` | zakres stron |
+| `-nopgbrk` | bez znaku `\f` między stronami |
+| `-upw`, `-opw` | hasło użytkownika albo właściciela |
 
-| Tryb | Kolejność akapitów | Tabela | Nagłówek/stopka |
-|---|---|---|---|
-| domyślny | **1 5 2 6 3 7 4 8 — przeplata kolumny** | każda komórka w osobnym wierszu | nagłówek na początku |
-| `-layout` | 1 5 2 6… (kolumny obok siebie w jednym wierszu) | **wiersze tabeli zachowane, kolumny wyrównane** | na miejscu |
-| `-raw` (kolejność strumienia PDF) | **1 2 3 4 5 6 7 8** | wiersze zachowane, kolumny rozdzielone spacjami | na końcu strony |
+Przy kolumnach o wyrównanych akapitach tryb domyślny potrafi przeplatać kolumny zdanie po zdaniu. Zawsze sprawdź
+kolejność na znanym fragmencie (numery rozdziałów, akapitów); przy złej kolejności użyj `-raw`, przytnij kolumny
+osobno albo sięgnij po `docling`, który rozpoznaje układ.
 
-Wnioski:
-- Domyślny tryb przy kolumnach o wyrównanych akapitach **przeplata kolumny** — tekst wygląda
-  poprawnie zdanie po zdaniu, ale kolejność jest zła. Zawsze sprawdź kolejność na znanym fragmencie
-  (numery akapitów, nagłówki rozdziałów).
-- `-raw` oddaje kolejność, w jakiej generator zapisał tekst — dla PDF-ów z edytorów, LaTeX-a,
-  WeasyPrint zwykle logiczną; dla PDF-ów składanych ręcznie (DTP, skany z OCR) bywa dowolna.
-- `-layout` — do tabel, formularzy, faktur, wyciągów (kolumny liczb), gdzie liczy się położenie.
-- Tekst ciągły do wyszukiwania/LLM z dokumentu wielokolumnowego: `-raw`; jeśli kolejność zła —
-  przytnij kolumny osobno (`-x -y -W -H`) albo użyj `docling` (skill `python-dokumenty`), który
-  rozpoznaje układ.
+## 4. Przepisy
 
-**Przycięcie nagłówka i stopki** (pt przy domyślnym `-r 72`; A4 = 595 × 842):
-```bash
-pdftotext -raw -x 0 -y 60 -W 596 -H 720 raport.pdf -    # sprawdzone: „Raport roczny…” i „Strona 1” znikają
-```
-Granice znajdziesz w `-tsv` (kolumny `left top width height` w pt) albo `-bbox-layout`.
+### Przepis 1: tabela z zachowaniem kolumn
 
-**Przeniesienia wyrazów** zostają jako `Przedsię‐` + nowy wiersz (znak U+2010):
-```python
-import re
-t = re.sub(r"(\w)[‐­-]\n(\w)", r"\1\2", t)          # scal przeniesienia (uwaga: także „biało-\nczerwony”)
-t = re.sub(r"(?<!\n)\n(?!\n)", " ", t)               # wiersze → akapity (bez -layout)
+```bash przepis
+cat > f.typ <<'TYP'
+#set text(lang: "pl")
+= Faktura 12/2026
+#table(columns: 3, [Towar], [Ilość], [Cena], [Usługa A], [2], [1500,00 zł], [Usługa B], [1], [800,00 zł])
+TYP
+typst compile f.typ faktura.pdf
+pdftotext -layout faktura.pdf - | grep 'Usługa A'
+# oczekiwane: 1500,00 zł
 ```
 
-## 3. Przepisy
+### Przepis 2: diagnoza, czy PDF to skan
 
-```bash
-pdfinfo plik.pdf                                   # strony, rozmiar, producent, szyfrowanie
-pdftotext -raw -nopgbrk plik.pdf wynik.txt         # tekst ciągły, bez znaków \f między stronami
-pdftotext -layout -f 3 -l 5 plik.pdf -             # strony 3–5 z układem
-pdftotext -tsv plik.pdf slowa.tsv                  # każde słowo z page/block/line/left/top/width/height
-pdftotext -bbox-layout plik.pdf uklad.html         # bloki, wiersze, słowa ze współrzędnymi (XHTML)
-pdffonts plik.pdf                                  # emb (osadzony), sub (podzbiór), uni (mapa Unicode)
-pdfimages -list plik.pdf                           # obrazy: wymiary, kolor, x-ppi/y-ppi
-pdfimages -all -f 2 -l 2 plik.pdf obraz            # obrazy w oryginalnym formacie (bez ponownego kodowania)
-pdftoppm -r 150 -png -f 1 -l 1 plik.pdf podglad    # podgląd; 300 ppi do OCR
-pdfseparate -f 2 -l 4 plik.pdf strona-%d.pdf; pdfunite a.pdf b.pdf razem.pdf
+```bash przepis
+printf '#set text(lang: "pl")\n= Umowa\nZażółć gęślą jaźń. Wykonawca przygotuje dokumentację techniczną w terminie trzydziestu dni.\n' > u.typ
+typst compile u.typ umowa.pdf
+pdftoppm -r 100 -png umowa.pdf obraz
+convert obraz-1.png skan.pdf
+bash $SKILL_DIR/scripts/diagnoza-pdf.sh umowa.pdf | tail -1
+bash $SKILL_DIR/scripts/diagnoza-pdf.sh skan.pdf | tail -1
+# oczekiwane: ZALECENIE: TEKST
+# oczekiwane: ZALECENIE: SKAN
 ```
 
-Wsadowo z kontrolą, które pliki są skanami:
-```bash
-for f in *.pdf; do
-  n=$(pdftotext -raw "$f" - 2>/dev/null | tr -d '[:space:]' | wc -m)
-  [ "$n" -lt 100 ] && echo "SKAN: $f" || pdftotext -raw -nopgbrk "$f" "${f%.pdf}.txt"
-done
+Skrypt sprawdza strony bez tekstu, kroje bez mapy Unicode i znaki zastępcze. Pusty wynik `pdftotext` na skanie
+nie jest błędem programu (kod 0), dlatego diagnoza poprzedza wyciąganie tekstu.
+
+### Przepis 3: zakres stron i pozycje słów
+
+```bash przepis
+printf '= Strona pierwsza\n#pagebreak()\n= Strona druga\nKwota: 2300,00 zł\n' > s.typ
+typst compile s.typ dwie.pdf
+pdftotext -f 2 -l 2 dwie.pdf -
+pdftotext -tsv -f 2 -l 2 dwie.pdf - | awk -F'\t' '$12=="Kwota:" {print "strona=" $2, "lewo=" int($7)}'
+# oczekiwane: Strona druga
+# oczekiwane: strona=2 lewo=70
 ```
 
-Tabela z `-tsv` do CSV: grupuj słowa po `page, block, line`, kolumny wyznacz z `left` (progi z
-nagłówka tabeli). Przy tabelach z liniami — `camelot` (skill `python-biuro`) albo `docling`.
+Kolumny `-tsv`: `level page_num par_num block_num line_num word_num left top width height conf text`.
 
-## 4. Kontrola jakości wyciągniętego tekstu
+### Przepis 4: wycięcie nagłówka i stopki
 
-1. Liczba znaków na stronę ≈ oczekiwana (strona tekstu A4: 1500–3500); strony z < 50 — skany.
+```bash przepis
+cat > n.typ <<'TYP'
+#set page(header: [Nagłówek firmowy], footer: [Strona 1])
+Treść właściwa dokumentu.
+TYP
+typst compile n.typ n.pdf
+pdftotext -x 0 -y 60 -W 596 -H 720 n.pdf - | tr -s '\n'
+# oczekiwane: Treść właściwa dokumentu.
+```
+
+Granice wycinka znajdziesz w `-tsv` (kolumny `left`, `top`). Jednostki to punkty przy domyślnym `-r 72`.
+
+### Przepis 5: kroje i polskie znaki
+
+```bash przepis
+printf '#set text(lang: "pl")\nŻółć gęślą jaźń.\n' > z.typ
+typst compile z.typ z.pdf
+pdffonts z.pdf | awk 'NR>2 {print "emb=" $(NF-4), "uni=" $(NF-2)}' | sort -u
+pdftotext z.pdf - | grep -c '[ąęłńóśźżć]'
+# oczekiwane: emb=yes uni=yes
+# oczekiwane: 1
+```
+
+`uni=no` albo znaki `�` w wyniku oznaczają złą mapę znaków: tekst będzie śmieciem w każdym trybie, pomoże tylko
+OCR (`ocrmypdf --force-ocr`).
+
+## 5. Kontrola wyciągniętego tekstu
+
+1. Liczba znaków na stronę zgodna z oczekiwaniem (strona tekstu A4: 1500–3500); strony poniżej 50 znaków to skany.
 2. Kolejność: znane punkty kontrolne (numery rozdziałów, akapitów) w dobrej kolejności.
-3. Polskie znaki: `grep -c '[ąęłńóśźżć]'` > 0 w polskim dokumencie; `�` lub dziwne litery
-   w miejscu ogonków = zła mapa znaków → OCR.
-4. Przeniesienia scalone (`grep -c '‐$'` = 0), brak powtarzanych nagłówków/stopek co stronę.
-5. Liczby z tabel zgodne z PDF (sprawdź 3–5 wartości ręcznie albo sumy kontrolne).
+3. Polskie znaki obecne; `�` albo dziwne litery zamiast ogonków to zła mapa znaków.
+4. Przeniesienia wyrazów (`Przedsię‐` + nowy wiersz, znak U+2010) scalone, nagłówki i stopki usunięte.
+5. Liczby z tabel porównane z PDF w 3–5 miejscach.
 
-## 5. Typowe błędy
+## 6. Błędy
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| pusty wynik | skan bez warstwy tekstowej | OCR (sekcja 1) |
-| zdania z obu kolumn na przemian | domyślny tryb przy kolumnach | `-raw` albo przycięcie kolumn |
-| komórki tabeli jedna pod drugą | domyślny tryb | `-layout` |
-| `Incorrect password` | PDF zaszyfrowany | `-upw` / `-opw` |
+| pusty wynik, kod 0 | skan bez warstwy tekstu | OCR (`ocrmypdf -l pol`) |
+| zdania z obu kolumn na przemian | tryb domyślny przy kolumnach | `-raw` albo wycinki kolumn |
+| komórki tabeli jedna pod drugą | tryb domyślny | `-layout` |
+| `Incorrect password` | PDF zaszyfrowany | `-upw HASŁO` |
 | śmieci zamiast polskich liter | krój bez mapy Unicode | `pdffonts` (kolumna `uni`), OCR |
-| znaki `\f` w tekście | separator stron | `-nopgbrk` |
-| nagłówek i stopka w środku tekstu | elementy strony | przycięcie `-y`/`-H` |
-| `-x -y -W -H` daje pusto | współrzędne przy innym `-r` | jednostki = piksele przy `-r` (domyślnie 72 = pt) |
-| `--version` kończy się kodem 1 | Poppler używa `-v` | `pdftotext -v` |
-| `pdftoppm` zapełnia dysk | 300 ppi × setki stron | `-f/-l`, pliki w `$TMPDIR`, sprzątanie |
+| `\f` w tekście | separator stron | `-nopgbrk` |
+| plik `.txt` pojawił się obok PDF | brak `-` jako wyjścia | podaj `-` albo nazwę wyjścia |
+| `pdftoppm` zapełnia dysk | 300 ppi × setki stron | `-f`/`-l`, pliki w `$TMPDIR` |
 
-## 6. Łączenie z innymi programami
+## 7. Pliki paczki
 
-`ocrmypdf`, `tesseract`, `paddleocr` (OCR), `python-dokumenty` (docling — struktura dokumentu),
-`dokumenty-narzedzia` (pypdfium2 — 20× szybszy render, ten sam problem kolejności), `qpdf`/`pdfcpu`
-(struktura, szyfrowanie), `verapdf` (PDF/A), `languagetool` (korekta wyciągniętego tekstu).
+- `scripts/diagnoza-pdf.sh` — uruchom przed wyciąganiem tekstu z nieznanego PDF (także z hasłem jako drugim
+  argumentem): wypisze strony, kroje, znaki na stronę, obrazy i zalecenie TEKST, SKAN, ZLE ZNAKI albo MIESZANY.
 
-Licencja: Poppler — GPL-2.0/GPL-3.0; wyniki (tekst, obrazy) nie podlegają licencji narzędzia.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pdftotext` · danaco-id-0432 · plik `SKILL.md`

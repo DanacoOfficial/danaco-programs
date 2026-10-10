@@ -1,6 +1,7 @@
 ---
 name: easyocr
 description: "EasyOCR 1.7.2 (PyTorch, CPU) jako biblioteka i opcjonalny silnik OCR w docling (`docling convert --ocr-engine easyocr`), w środowisku python-dokumenty, modele w /danaco-nexus/danaco-programs/modele/docling/EasyOcr. Polecenie `easyocr` wycofano z rejestru 02.10.2026: w próbie porównawczej był słabszy od rapidocr, paddleocr i tesseract (rozbijał wiersze, „Z 0.0.”, „Swiętokrzyska”, 1 GB RAM). Sięgaj po ten skill, gdy w kodzie lub konfiguracji docling pojawia się EasyOCR, gdy trzeba zdecydować o silniku OCR w docling albo utrzymać stary skrypt `import easyocr`. Nowy OCR obrazu → rapidocr / tesseract / paddleocr; pismo odręczne → ocr-vlm; dokument ze strukturą → docling (domyślnie RapidOCR)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # easyocr — biblioteka i silnik OCR w docling (polecenie wycofane 02.10.2026)
@@ -95,9 +96,3 @@ wyciągnij z pól wyniku, nie z `print(wynik)`.
 - typowe pomyłki EasyOCR: `o`↔`0`, `z`↔`Z`↔`2`, `ł`→`l`, `Ś`→`S`, gubione ogonki w drobnym druku;
 - słowa spoza słownika: `aspell -l pl list < tekst.txt`;
 - różnice dwóch silników: `difft a.txt b.txt` — miejsca różnic obejrzyj na obrazie (Read).
-
-## 5. Licencja
-
-EasyOCR 1.7.2 — Apache-2.0; modele `latin_g2`, `english_g2` — Apache-2.0 (wydania projektu);
-detektor `craft_mlt_25k.pth` — CRAFT (NAVER Clova AI, MIT). PyTorch — BSD-3-Clause, OpenCV — Apache-2.0.
-docling — MIT. Użycie komercyjne dozwolone.

@@ -1,7 +1,7 @@
 ---
 name: journalctl
 description: "journalctl (systemd 259): odczyt dziennika systemd na serwerach Linux: błędy od rozruchu (-p err -b), dziennik jednej usługi (-u), okno czasowe (--since, --until), komunikaty jądra (-k), wynik JSON do jq (-o json), filtry po polach (_SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), poprzednie rozruchy (--list-boots, -b -1) i miejsce zajęte przez dziennik (--disk-usage). Bez sudo konto widzi tylko własne wpisy (komunikat Hint o grupach adm i systemd-journal). Sięgaj po ten skill przy zleceniach: co się psuło od restartu, dlaczego usługa nie wstaje, logi usługi z ostatniej godziny, co było przed awarią i restartem serwera, ile miejsca zajmują logi, błędy na danaco-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program journalctl (systemd): LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie journalctl, pełny dziennik przez sudo; danaco-server: /usr/bin/journalctl przez ssh danaco-server (konto admin w grupach adm i systemd-journal widzi cały dziennik bez sudo)"
 metadata:
   danaco-id: danaco-id-1201
@@ -429,13 +429,7 @@ wyklucza identyfikator).
 | pole | para `NAZWA=wartość` we wpisie; pola z `_` na początku nadaje journald |
 | kursor | położenie wpisu w dzienniku (`__CURSOR`), do wznawiania odczytu |
 
-## 20. Licencja programu
-
-- `journalctl` należy do systemd; według `/usr/share/doc/systemd/copyright` licencja `Files: *` to
-  LGPL-2.1+ (LGPL-2.1-or-later).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

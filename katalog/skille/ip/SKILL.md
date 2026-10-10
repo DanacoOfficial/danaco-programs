@@ -1,7 +1,7 @@
 ---
 name: ip
 description: "ip z iproute2 6.19.0: odczyt stanu sieci serwera Linux, czyli adresy (ip -br a), łącza i ich stan (ip -br link), liczniki błędów i odrzuceń (ip -s link), trasy i wybór trasy do celu (ip route get), sąsiedzi ARP i NDP (ip neigh), reguły trasowania, wyjście JSON (ip -j) do skryptów. Odczyt działa bez roota na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: jaki adres ma serwer, czy interfejs działa, którędy idzie ruch do hosta, czy są błędy lub odrzucone pakiety na karcie, jakie MTU ma tunel, brak łączności z bramą, sprawdź sieć na danaco-server. Zmiany (ip addr add, ip link set, ip route add) są ulotne i wymagają roota: opisuj je wyłącznie jako ostrzeżenie."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ip (iproute2): GPL-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie ip, odczyt bez roota; danaco-server: /usr/sbin/ip z iproute2-6.19.0 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1209
@@ -58,7 +58,7 @@ paczki”.
 |---|---|
 | Polecenie | `ip`, dowiązanie `/danaco-nexus/danaco-programs/bin/ip` do `/usr/sbin/ip` |
 | Wersja | `ip utility, iproute2-6.19.0, libbpf 1.6.3` (`ip -V`) |
-| Pakiet | systemowy `iproute2`, licencja w `/usr/share/doc/iproute2/copyright` |
+| Pakiet | systemowy `iproute2` |
 | Dział | devops |
 | Odczyt bez roota | `ip a`, `ip link`, `ip -s link`, `ip route`, `ip route get`, `ip neigh`, `ip rule`, `ip -d link`, `ip -j` |
 | Zmiana bez roota | `RTNETLINK answers: Operation not permitted`, kod 2 |
@@ -431,12 +431,7 @@ dostawcy, a brama leży poza podsiecią `/64`; `onlink` każe jądru uznać ją 
 | przestrzeń nazw sieci | osobny zestaw interfejsów, tras i zapory (`ip netns`, `unshare -n`) |
 | `altname` | druga nazwa interfejsu nadana przez udev |
 
-## 20. Licencja programu
-
-- `ip` (iproute2): GNU GPL w wersji 2 (`/usr/share/doc/iproute2/copyright`).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -2,27 +2,75 @@
   "dzial": "ai",
   "narzedzia": [
     {
+      "polecenie": "accelerate",
+      "id": "danaco-id-0030",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/accelerate",
+      "dzial": "ai",
+      "do_czego": "Hugging Face Accelerate (środowisko python-obrazy, torch CPU): uruchamia skrypty trenowania i inferencji PyTorch na CPU, wielu GPU lub maszynach bez zmian w kodzie; podpolecenia config, env, launch, estimate-memory, merge-weights, test.",
+      "kiedy_uzywac": [
+        "uruchom skrypt treningu PyTorch przez accelerate launch",
+        "wersje torch i accelerate do zgłoszenia błędu (accelerate env)",
+        "oszacuj pamięć potrzebną na model z Hugging Face"
+      ],
+      "wywolanie": "accelerate launch --cpu --num_processes 1 trening.py",
+      "proba": "accelerate env >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "python-obrazy",
+      "krotki_opis": "Uruchamia skrypty PyTorch na CPU lub wielu urządzeniach bez zmian w kodzie treningu.",
+      "opis_szczegolowy": "Do czego: Hugging Face Accelerate (środowisko python-obrazy, torch CPU): uruchamia skrypty trenowania i inferencji PyTorch na CPU, wielu GPU lub maszynach bez zmian w kodzie; podpolecenia config, env, launch, estimate-memory, merge-weights, test.\nKiedy używać: uruchom skrypt treningu PyTorch przez accelerate launch; wersje torch i accelerate do zgłoszenia błędu (accelerate env); oszacuj pamięć potrzebną na model z Hugging Face.\nKiedy nie używać: Zwykła inferencja jednego modelu nie potrzebuje Accelerate — wystarczy python-obrazy albo python-wiedza.\nWywołanie (przykład): accelerate launch --cpu --num_processes 1 trening.py\nTest działania: `accelerate env >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Serwer nie ma GPU: zawsze `--cpu`; bez tego Accelerate szuka CUDA i kończy się błędem.\n- Środowisko python-obrazy działa offline (HF_HUB_OFFLINE=1): modele wskazuj ścieżką z /danaco-nexus/danaco-programs/modele, nie nazwą z Hub.\nPowiązane programy: accelerate-launch, torchrun, python-obrazy.\nAliasy i polecenia pakietu (katalog/aliasy.json): accelerate-config, accelerate-estimate-memory, accelerate-launch, accelerate-merge-weights.\nPełna instrukcja: skill „python-obrazy” — /danaco-nexus/danaco-programs/katalog/skille/python-obrazy/SKILL.md.",
+      "aliasy": [
+        "accelerate-config",
+        "accelerate-estimate-memory",
+        "accelerate-launch",
+        "accelerate-merge-weights"
+      ]
+    },
+    {
       "polecenie": "bielik",
       "id": "danaco-id-0031",
       "sciezka": "/danaco-nexus/danaco-programs/bin/bielik",
       "dzial": "ai",
-      "do_czego": "Bielik 11B v3.0 Instruct (GGUF Q4_K_M, llama.cpp na CPU): lokalny copywriting po polsku — hasła, nagłówki, opisy; ok. 6 tokenów/s, bez API.",
+      "do_czego": "Bielik 11B v3.0 Instruct (GGUF Q4_K_M, llama.cpp na CPU): krótkie teksty po polsku bez chmury — hasła, nagłówki, opisy, korekta, odpowiedź z kontekstu, ekstrakcja do JSON; prompt systemowy i limit przez zmienne BIELIK_*.",
       "kiedy_uzywac": [
-        "szkic tekstu reklamowego po polsku bez chmury",
-        "warianty haseł i nagłówków"
+        "krótki tekst po polsku, gdy treść nie może opuścić serwera",
+        "warianty haseł i nagłówków",
+        "odpowiedź wyłącznie na podstawie podanego kontekstu",
+        "ekstrakcja danych z tekstu do JSON ze schematem"
       ],
       "wywolanie": "bielik \"Napisz trzy hasła dla piekarni z Krakowa.\"",
       "proba": "bielik --help >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "bielik",
-      "kiedy_NIE_uzywac": "Ciężkie (7 GB RAM, kilkanaście s-minut): tylko pojedynczo, gdy model w chmurze jest niedostępny.",
+      "kiedy_NIE_uzywac": "długie teksty wieloakapitowe (za wolno na CPU), ustalanie faktów; wiele zapytań pod rząd — llama-server",
       "wersja": "11B v3.0 Q4_K_M",
       "zaleznosci": [
         "llama-cli"
       ],
-      "krotki_opis": "Pisze krótkie teksty po polsku lokalnym modelem Bielik 11B na CPU, bez API.",
-      "opis_szczegolowy": "Do czego: Bielik 11B v3.0 Instruct (GGUF Q4_K_M, llama.cpp na CPU): lokalny copywriting po polsku — hasła, nagłówki, opisy; ok. 6 tokenów/s, bez API.\nKiedy używać: szkic tekstu reklamowego po polsku bez chmury; warianty haseł i nagłówków.\nKiedy nie używać: Ciężkie (7 GB RAM, kilkanaście s-minut): tylko pojedynczo, gdy model w chmurze jest niedostępny.\nWywołanie (przykład): bielik \"Napisz trzy hasła dla piekarni z Krakowa.\"\nTest działania: `bielik --help >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Ok. 6 tokenów/s — długie teksty trwają minuty; ogranicz `-n`.\n- Model bywa kreatywny w faktach — sprawdzaj nazwy własne i liczby.\nPowiązane programy: bielik-minitron, pllum, llama-server.\nZależności: llama-cli.\nWersja: 11B v3.0 Q4_K_M.\nPełna instrukcja: skill „bielik” — /danaco-nexus/danaco-programs/katalog/skille/bielik/SKILL.md."
+      "krotki_opis": "Pisze krótkie teksty po polsku lokalnym modelem Bielik 11B v3.0 Instruct na CPU, bez chmury i klucza API: hasła, nagłówki, opisy, korekta, odpowiedź na podstawie podanego kontekstu i ekstrakcja danych do JSON ze schematem. Prompt systemowy, limit długości i wątki ustawiasz zmiennymi, a znacznik końca pozwala wykryć ucięcie. Wybierz, gdy treść nie może opuścić serwera. Drugi polski model to pllum, wiele zapytań pod rząd obsłuży llama-server, inne modele GGUF llama-cli.",
+      "opis_szczegolowy": "Do czego: nakładka bielik na llama-completion (llama.cpp) z modelem Bielik 11B v3.0 Instruct Q4_K_M (6,7 GB) sama buduje prompt ChatML, wyłącza tryb rozmowy i wypisuje samą odpowiedź zakończoną znacznikiem [end of text]. Zmienne: BIELIK_SYSTEM (rola), BIELIK_TOKENY (limit, domyślnie 400), BIELIK_WATKI (domyślnie 16), BIELIK_LOG.\nKiedy używać: hasło, nagłówek, krótki opis lub warianty po polsku, gdy brief z danymi klienta nie może trafić do chmury; korekta krótkiego tekstu; odpowiedź tylko z podanego kontekstu; ekstrakcja danych do JSON (--json-schema).\nKiedy nie używać: długie teksty — model w chmurze, jeśli treść może tam trafić; porównanie z innym polskim modelem — pllum; wiele zapytań pod rząd i API zgodne z OpenAI — llama-server; inny model GGUF — llama-cli; fakty, ceny, prawo — źródło danych.\nWejście i wyjście: treść zapytania jako argument, dodatkowe opcje llama-completion po niej; odpowiedź na stdout ze znacznikiem [end of text].\nWywołanie (przykład): BIELIK_WATKI=4 BIELIK_TOKENY=60 nice -n 10 bielik \"Napisz jedno hasło dla kawiarni z Krakowa.\"\nTest działania: `bielik --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 10 przepisów skilla przechodzi, w tym trzy z wczytaniem modelu (hasło z rolą, odpowiedź z kontekstu „ósmej”, wykrycie ucięcia przy BIELIK_TOKENY=5).\nPułapki:\n- Ok. 12 GB pamięci i 2–6 tokenów/s; pierwsze wczytanie do 2 min — jeden proces naraz, nice i timeout.\n- Limit ucina bez ostrzeżenia: brak [end of text] = odpowiedź ucięta (scripts/sprawdz-odpowiedz.sh).\n- Bez kontekstu zmyśla adresy, lata i liczby.\n- Każde wywołanie to nowa rozmowa; BIELIK_SYSTEM widać na liście procesów.\nPowiązane programy: pllum, llama-server, llama-cli, hunspell.\nPełna instrukcja: skill bielik — /danaco-nexus/danaco-programs/katalog/skille/bielik/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "bielik-minitron",
+      "id": "danaco-id-0032",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/bielik-minitron",
+      "dzial": "ai",
+      "do_czego": "Bielik Minitron 7B lokalnie (llama.cpp, CPU): szybszy od bielik 11B polski model do krotkich tekstow reklamowych.",
+      "kiedy_uzywac": [
+        "szkic hasel i naglowkow po polsku bez API",
+        "krotkie przeredagowanie tekstu"
+      ],
+      "wywolanie": "bielik-minitron \"Trzy hasla dla piekarni\"",
+      "proba": "bielik-minitron --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "bielik-minitron",
+      "kiedy_NIE_uzywac": "dlugie i trudne teksty - bielik (11B)",
+      "wersja": "7B v3.0 Q5_K_M",
+      "krotki_opis": "Pisze krótkie teksty reklamowe po polsku mniejszym, szybszym modelem Bielik 7B.",
+      "opis_szczegolowy": "Do czego: Bielik Minitron 7B lokalnie (llama.cpp, CPU): szybszy od bielik 11B polski model do krotkich tekstow reklamowych.\nKiedy używać: szkic hasel i naglowkow po polsku bez API; krotkie przeredagowanie tekstu.\nKiedy nie używać: dlugie i trudne teksty - bielik (11B)\nWywołanie (przykład): bielik-minitron \"Trzy hasla dla piekarni\"\nTest działania: `bielik-minitron --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Szybszy od bielik 11B kosztem jakości — do haseł i wariantów, nie do dłuższych tekstów.\n- Bez API i sieci: wynik zależy od promptu, warto podać przykład stylu.\nPowiązane programy: bielik, pllum.\nWersja: 7B v3.0 Q5_K_M.\nPełna instrukcja: skill „bielik-minitron” — /danaco-nexus/danaco-programs/katalog/skille/bielik-minitron/SKILL.md."
     },
     {
       "polecenie": "comfyui-mcp",
@@ -52,20 +100,23 @@
       "id": "danaco-id-0034",
       "sciezka": "/danaco-nexus/danaco-programs/bin/florence2",
       "dzial": "ai",
-      "do_czego": "Florence-2 large lokalnie: szczegolowy opis obrazu, obiekty z ramkami, OCR, ramka dla frazy - alt, katalogowanie zdjec.",
+      "do_czego": "Florence-2 large lokalnie na CPU: opis obrazu w trzech długościach, obiekty z ramkami, ramka dla frazy (grounding), opisy regionów i OCR z ramkami; wynik po angielsku, ramki w JSON.",
       "kiedy_uzywac": [
-        "alt i opis zdjec do strony lub katalogu",
-        "znalezienie logo lub obiektu na zdjeciu"
+        "szkic alt-tekstu i opisów do katalogu zdjęć",
+        "znajdź na zdjęciu produkt lub logo i podaj ramkę",
+        "ramki obiektów do kadrowania albo podpowiedź dla sam3",
+        "OCR z ramkami napisów na banerach i zrzutach"
       ],
       "wywolanie": "florence2 zdjecie.jpg --zadanie od",
       "proba": "florence2 --help >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "florence2",
-      "kiedy_NIE_uzywac": "fakty historyczne o obiekcie (zmysla)",
+      "kiedy_NIE_uzywac": "polski OCR (paddleocr, tesseract -l pol), pytania o obraz (moondream), rozpoznawanie marek i osób — model zmyśla nazwy własne",
       "wersja": "Florence-2 large",
-      "krotki_opis": "Opisuje obraz, wykrywa obiekty z ramkami i odczytuje tekst modelem Florence-2 lokalnie.",
-      "opis_szczegolowy": "Do czego: Florence-2 large lokalnie: szczegolowy opis obrazu, obiekty z ramkami, OCR, ramka dla frazy - alt, katalogowanie zdjec.\nKiedy używać: alt i opis zdjec do strony lub katalogu; znalezienie logo lub obiektu na zdjeciu.\nKiedy nie używać: fakty historyczne o obiekcie (zmysla)\nWywołanie (przykład): florence2 zdjecie.jpg --zadanie od\nTest działania: `florence2 --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Opis jest po angielsku — do alt po polsku przetłumacz (argos-translate) albo przeredaguj.\n- Pierwsze uruchomienie ładuje model kilka–kilkanaście sekund.\nPowiązane programy: moondream, ocr-vlm, argos-translate.\nWersja: Florence-2 large.\nPełna instrukcja: skill „florence2” — /danaco-nexus/danaco-programs/katalog/skille/florence2/SKILL.md."
+      "krotki_opis": "Opisuje obraz w trzech długościach, wykrywa obiekty z ramkami, znajduje ramkę dla podanej frazy i czyta tekst z ramkami, lokalnie na CPU modelem Florence-2 large, bez sieci i klucza. Wyniki po angielsku, ramki w JSON w pikselach oryginału. Wybierz do szkiców alt-tekstów, katalogowania zdjęć i ramek do kadrowania lub masek. Polski OCR robią paddleocr i tesseract, pytania o obraz moondream, maski piksel po pikselu sam3; nazw własnych z opisów nie przyjmuj na wiarę.",
+      "opis_szczegolowy": "Do czego: nakładka florence2 uruchamia model Florence-2 large (0,77 mld parametrów) w środowisku python-obrazy (transformers 5.17, torch 2.14 CPU) offline. Jedno polecenie realizuje zadania: krotki-opis, opis, dlugi-opis (domyślne), od (obiekty z ramkami), regiony, fraza (ramka dla frazy z --tekst), ocr i ocr-ramki.\nKiedy używać: szkic alt-tekstu i opisów do katalogowania zdjęć; znalezienie produktu, logo albo elementu na zdjęciu i podanie współrzędnych; ramki do automatycznego kadrowania (magick -crop) i podpowiedzi dla sam3 lub iopaint; OCR z ramkami linii na plakatach i zrzutach ekranu.\nKiedy nie używać: polski tekst ze skanu — paddleocr, tesseract -l pol, ocr-vlm; pytania o treść obrazu — moondream; dokumenty z układem i tabelami — docling; maski piksel po pikselu — sam3, rembg; ocena estetyki — ocena-estetyki; rozpoznawanie marek, osób i miejsc — żaden program, model zmyśla nazwy.\nWejście i wyjście: obraz rastrowy dowolnej wielkości (model widzi go przeskalowany do 768 × 768); tekst albo JSON (bboxes, labels, quad_boxes) na stdout, czas zadania na stderr.\nWywołanie (przykład): florence2 zdjecie.jpg --zadanie fraza --tekst \"red mug\" 2>/dev/null | jq '.bboxes'\nTest działania: `florence2 --help >/dev/null` — wynik weryfikacji 2026-10-10: działa; 8 przepisów skilla przechodzi (opisy, od, fraza, OCR z ramkami, wsad).\nPułapki:\n- OCR gubi polskie znaki (Wyprzedaż → Wyprzedaz).\n- Frazy dla zadania fraza tylko po angielsku; ramka na ponad 90% obrazu znaczy, że frazy nie znaleziono.\n- Skalowanie do 768 × 768 bez proporcji niszczy drobny tekst w długich paskach — tnij na kafle.\n- Około 5 GB pamięci na proces; uruchamiaj pojedynczo.\n- Brak --version; wynik deterministyczny dla tego samego obrazu.\nPowiązane programy: moondream, paddleocr, tesseract, sam3, translateLocally, exiftool, magick.\nPełna instrukcja: skill florence2 — /danaco-nexus/danaco-programs/katalog/skille/florence2/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "flux-kontext",
@@ -90,7 +141,7 @@
       "id": "danaco-id-0036",
       "sciezka": "/danaco-nexus/danaco-programs/bin/gradio",
       "dzial": "ai",
-      "do_czego": "Uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu: interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio + rembg).",
+      "do_czego": "Gradio 6.15.1 w środowisku rembg: interfejs WWW do funkcji Pythona lub modelu ML, start z przeładowaniem (gradio app.py), test programowy klientem gradio_client.",
       "kiedy_uzywac": [
         "szybki interfejs WWW do modelu ML dla klienta",
         "demo usuwania tła albo innego modelu w przeglądarce",
@@ -99,104 +150,139 @@
       "wywolanie": "gradio app.py",
       "proba": "gradio --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "gradio",
-      "krotki_opis": "Uruchamia aplikację Gradio z interfejsem WWW do modelu lub funkcji Pythona.",
-      "opis_szczegolowy": "Do czego: Uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu: interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio + rembg).\nKiedy używać: szybki interfejs WWW do modelu ML dla klienta; demo usuwania tła albo innego modelu w przeglądarce; podgląd aplikacji Gradio z przeładowaniem po zmianie.\nKiedy nie używać: Prosty interfejs danych: streamlit; jednorazowy wynik — zwykły skrypt bez serwera.\nWywołanie (przykład): gradio app.py\nTest działania: `gradio --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Domyślnie nasłuchuje na 127.0.0.1:7860 — nie zmieniaj na 0.0.0.0; zatrzymaj po pracy.\n- Interpreter środowiska rembg: inne biblioteki trzeba mieć w tym środowisku.\nPowiązane programy: streamlit, rembg.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
+      "krotki_opis": "Buduje interfejs WWW do funkcji Pythona albo modelu uczenia maszynowego i uruchamia aplikację Gradio z przeładowaniem po każdej zmianie kodu (gradio app.py); w tym samym środowisku są rembg, FastAPI i klient gradio_client do testów bez przeglądarki. Wybierz do demo modelu dla klienta i prostych narzędzi do wypróbowania bez terminala. Panel z tabelami i wykresami zrób w streamlit, jednorazowy wynik zwykłym skryptem, a aplikację wystawianą publicznie postaw za caddy.",
+      "opis_szczegolowy": "Do czego: polecenie gradio uruchamia plik aplikacji Gradio 6.15.1 interpreterem środowiska rembg (/danaco-nexus/danaco-programs/obraz/rembg/srodowisko) i przeładowuje ją po zmianie kodu. Z jednej funkcji i deklaracji pól powstaje ekran z wejściem, przyciskiem i wynikiem; gradio_client wywołuje aplikację z kodu.\nKiedy używać: demo modelu ML albo usuwania tła w przeglądarce; narzędzie dla osoby nietechnicznej; podgląd aplikacji Gradio w trakcie pisania; automatyczny test aplikacji Gradio; błąd Cannot find a function with api_name.\nKiedy nie używać: panel z danymi i wykresami — streamlit; samo usuwanie tła z linii poleceń — rembg; serwer protokołu MCP — mcp; frontend o własnym wyglądzie — aplikacja WWW z własnym API; wynik jednorazowy — zwykły skrypt Pythona.\nWejście i wyjście: plik app.py z obiektem demo; serwer HTTP na 127.0.0.1:7860 (albo server_port), API pod /gradio_api/call/<nazwa>.\nWywołanie (przykład): env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False gradio app.py\nTest działania: `gradio --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 7 przepisów skilla przechodzi (kalkulator VAT wywołany klientem zwrócił VAT 20.00 zł, brutto 270.00 zł; port zwolniony po zatrzymaniu).\nPułapki:\n- Nazwa endpointu to nazwa funkcji, nie /predict — sprawdź view_api() albo nadaj api_name.\n- Protokół 6.x działa przez SSE; zwykły POST na /api/predict daje Not Found — używaj gradio_client.\n- server_name=\"0.0.0.0\" albo share=True wystawia aplikację do sieci; zostaw 127.0.0.1.\n- Telemetria jest domyślnie włączona — GRADIO_ANALYTICS_ENABLED=False.\n- Zatrzymuj aplikację po PID (kill $P), nie pkill -f; w set -e dopisz || true do wait.\n- Pakiety spoza środowiska rembg nie są widoczne — własne środowisko w katalogu projektu.\nPowiązane programy: streamlit, rembg, mcp, caddy.\nPełna instrukcja: skill gradio — /danaco-nexus/danaco-programs/katalog/skille/gradio/SKILL.md",
+      "kiedy_NIE_uzywac": "panel danych (streamlit), jednorazowy wynik bez ekranu (zwykły skrypt), publiczna usługa bez caddy",
+      "standard": 2
     },
     {
       "polecenie": "hf",
       "id": "danaco-id-0037",
       "sciezka": "/danaco-nexus/danaco-programs/bin/hf",
       "dzial": "ai",
-      "do_czego": "Hugging Face Hub CLI (huggingface_hub 1.31, środowisko wiedza): pobieranie i wysyłanie modeli i zbiorów, cache, logowanie, repozytoria, zadania. Na serwerze HF_HUB_OFFLINE=1 - pobieranie wymaga HF_HUB_OFFLINE=0.",
+      "do_czego": "Klient Hugging Face Hub (huggingface_hub 1.31, środowisko wiedza): przegląd wspólnego cache, plik z cache bez sieci, kontrola integralności, ocena modelu (parametry, typ wag, pamięć), rozpoznanie i pobranie z Hub; serwer pracuje z HF_HUB_OFFLINE=1.",
       "kiedy_uzywac": [
-        "pobierz model albo zbiór danych z Hugging Face",
-        "jakie modele są już w cache Hugging Face",
-        "wyślij model albo zbiór danych na Hub"
+        "czy model jest już na serwerze i ile zajmuje",
+        "ile pamięci zajmie model po wczytaniu",
+        "rozmiar kwantyzacji GGUF przed pobraniem",
+        "pobierz model albo zbiór danych z Hugging Face"
       ],
       "wywolanie": "HF_HUB_OFFLINE=0 hf download Qwen/Qwen3-0.6B --local-dir ./qwen3-0.6b",
       "proba": "hf version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "hf",
-      "krotki_opis": "Pobiera i wysyła modele oraz zbiory z Hugging Face Hub i zarządza pamięcią podręczną.",
-      "opis_szczegolowy": "Do czego: Hugging Face Hub CLI (huggingface_hub 1.31, środowisko wiedza): pobieranie i wysyłanie modeli i zbiorów, cache, logowanie, repozytoria, zadania. Na serwerze HF_HUB_OFFLINE=1 - pobieranie wymaga HF_HUB_OFFLINE=0.\nKiedy używać: pobierz model albo zbiór danych z Hugging Face; jakie modele są już w cache Hugging Face; wyślij model albo zbiór danych na Hub.\nKiedy nie używać: Model już jest na dysku: sprawdź /danaco-nexus/danaco-programs/modele i README tam, zanim cokolwiek pobierzesz.\nWywołanie (przykład): HF_HUB_OFFLINE=0 hf download Qwen/Qwen3-0.6B --local-dir ./qwen3-0.6b\nTest działania: `hf version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Na serwerze HF_HUB_OFFLINE=1 — pobieranie tylko z `HF_HUB_OFFLINE=0`.\n- Duże modele pobieraj z `--local-dir` do /danaco-nexus/danaco-programs/modele (pobrania >10 GB wymagają zgody właściciela).\nPowiązane programy: transformers, python-wiedza.\nPełna instrukcja: skill „hf” — /danaco-nexus/danaco-programs/katalog/skille/hf/SKILL.md."
+      "krotki_opis": "Sprawdza, jakie modele leżą już we wspólnej pamięci podręcznej Hugging Face serwera, podaje ścieżkę do pliku z cache bez sieci, kontroluje integralność pobranych plików, ocenia model przed użyciem (parametry, typ wag, pamięć po wczytaniu) i pobiera modele lub zbiory z Hub. Serwer pracuje offline, więc zapytania do Hub wymagają jawnego HF_HUB_OFFLINE=0. Modele uruchamiaj poleceniami dziedzinowymi (bielik, florence2, llama-cli), a w kodzie Pythona przez transformers.",
+      "opis_szczegolowy": "Do czego: hf 1.31.0 (huggingface_hub, środowisko Pythona wiedza) obsługuje repozytoria Hugging Face: wspólny cache w /danaco-nexus/danaco-cache/huggingface/hub, metadane modeli, pobieranie plików. Paczka dokłada skrypty: zbadaj-model.py (parametry, typy wag i pamięć z nagłówków safetensors i GGUF bez wczytywania wag) i sprawdz-blobs.sh (integralność cache bez sieci).\nKiedy używać: czy model jest już na serwerze; ile pamięci zajmie po wczytaniu; rozmiar wybranej kwantyzacji GGUF przed pobraniem (--dry-run); ścieżka do pliku z cache dla programu; podejrzenie uszkodzonego pobrania; pobranie modelu do katalogu modeli.\nKiedy nie używać: uruchamianie modelu — bielik, pllum, florence2, llama-cli, sd-cpp; ładowanie modelu w kodzie — transformers; hf auth, hf upload, hf jobs, hf endpoints — tylko na polecenie właściciela.\nWywołanie (przykład): HF_HUB_OFFLINE=0 hf download ORG/MODEL --include \"*Q4_K_M*\" --dry-run\nTest działania: `hf version` — wynik weryfikacji 2026-10-10: version=1.31.0; 6 przepisów skilla przechodzi (cache list, plik z cache przez --quiet, zbadaj-model.py, wykrycie uszkodzonego bloba, --dry-run z siecią: model.safetensors 440.4M).\nPułapki:\n- Globalne HF_HUB_OFFLINE=1: każde zapytanie do Hub kończy się offline mode is enabled — dopisz HF_HUB_OFFLINE=0.\n- hf cache list nie widzi modeli z /danaco-nexus/danaco-programs/modele — sprawdzaj oba miejsca.\n- --local-dir offline nie kopiuje z cache; bierz ścieżkę z hf download … --quiet.\n- Każdy wzorzec osobnym --include.\n- hf cache verify offline nie działa — sprawdz-blobs.sh liczy skróty lokalnie.\n- Pobrania powyżej 10 GB tylko po zgodzie właściciela; nie czyść wspólnego cache (prune, rm).\nPowiązane programy: transformers, python-wiedza, llama-cli, bielik, florence2.\nPełna instrukcja: skill hf — /danaco-nexus/danaco-programs/katalog/skille/hf/SKILL.md",
+      "kiedy_NIE_uzywac": "uruchamianie modeli (bielik, florence2, llama-cli, transformers), logowanie i wysyłanie na Hub bez polecenia właściciela",
+      "standard": 2
     },
     {
       "polecenie": "llama-cli",
       "id": "danaco-id-0038",
       "sciezka": "/danaco-nexus/danaco-programs/bin/llama-cli",
       "dzial": "ai",
-      "do_czego": "llama.cpp na CPU: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API (na dysku m.in. Bielik 11B i 7B, PLLuM 12B w /danaco-nexus/danaco-programs/modele); -st kończy po jednej odpowiedzi.",
+      "do_czego": "llama.cpp 0.5.0-dev na CPU: jedna odpowiedź (-st) albo rozmowa z lokalnym modelem GGUF bez API (Bielik 11B, PLLuM 12B, EuroLLM 22B w /danaco-nexus/danaco-programs/modele/tekst); -sys, -f, -n, -c, --temp.",
       "kiedy_uzywac": [
         "zapytaj lokalny model językowy bez wysyłania danych",
-        "test modelu GGUF przed wdrożeniem",
-        "krótka generacja tekstu w skrypcie bez sieci"
+        "test modelu GGUF przed wdrożeniem (czy się wczytuje, jak odpowiada, jak szybko)",
+        "porównanie polskich modeli na tym samym poleceniu"
       ],
-      "wywolanie": "llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf -p 'Wymień trzy stolice Europy.' -n 200 -st -t 8",
-      "proba": "llama-cli --version >/dev/null 2>&1",
+      "wywolanie": "llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf -p 'Podaj stolicę Polski jednym słowem.' -n 8 -c 512 -st -t 4 --simple-io",
+      "proba": "llama-cli --version 2>&1 | grep -q '0.5.0'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "llama-cli",
-      "krotki_opis": "Generuje tekst lokalnym modelem GGUF na CPU w llama.cpp, bez API.",
-      "opis_szczegolowy": "Do czego: llama.cpp na CPU: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API (na dysku m.in. Bielik 11B i 7B, PLLuM 12B w /danaco-nexus/danaco-programs/modele); -st kończy po jednej odpowiedzi.\nKiedy używać: zapytaj lokalny model językowy bez wysyłania danych; test modelu GGUF przed wdrożeniem; krótka generacja tekstu w skrypcie bez sieci.\nKiedy nie używać: Wiele zapytań do tego samego modelu: llama-server (model ładowany raz).\nWywołanie (przykład): llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf -p 'Wymień trzy stolice Europy.' -n 200 -st -t 8\nTest działania: `llama-cli --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Bez `-st` (single-turn) wchodzi w tryb rozmowy i czeka na wejście — w skryptach zawsze `-st` lub `-no-cnv`.\n- Ogranicz `-n` i `-c`; duże modele (12B) generują kilka tokenów na sekundę.\nPowiązane programy: llama-server, bielik, pllum.\nPełna instrukcja: skill „llama-cpp” — /danaco-nexus/danaco-programs/katalog/skille/llama-cpp/SKILL.md."
+      "krotki_opis": "Generuje tekst lokalnym modelem językowym GGUF na CPU, bez API i bez wysyłania danych poza serwer: jedna odpowiedź na prompt z limitem tokenów, prompt systemowy i prompt z pliku, a w terminalu rozmowa. Na dysku są Bielik 11B, PLLuM 12B i EuroLLM 22B. Wybierz go do pojedynczego pytania, próby modelu i pomiaru szybkości przed wdrożeniem. Wiele zapytań i API zgodne z OpenAI daje llama-server, pytania o obraz llama-mtmd-cli, a gotowe teksty po polsku z czystym wyjściem bielik i pllum.",
+      "opis_szczegolowy": "Do czego: llama-cli (llama.cpp 0.5.0-dev, CPU) wczytuje model GGUF i odpowiada raz (-st) albo prowadzi rozmowę w terminalu. Opcje: -m model, -p albo -f prompt, -sys albo -sysf prompt systemowy, -n limit tokenów, -c kontekst, --temp, --seed, -rea, -t wątki, --simple-io. Wyjście zawiera baner, echo promptu, odpowiedź i statystyki szybkości. Modele: Bielik 11B v3.0 Q4_K_M, PLLuM 12B chat, EuroLLM 22B Instruct w /danaco-nexus/danaco-programs/modele/tekst.\nKiedy używać: jedno pytanie do lokalnego modelu o dane, które nie mogą opuścić serwera; sprawdzenie, czy model GGUF się wczytuje i jak odpowiada po polsku; porównanie modeli i pomiar tokenów na sekundę przed wdrożeniem.\nKiedy nie używać: wiele zapytań do jednego modelu, API zgodne z OpenAI, osadzenia — llama-server; pytania o obraz — llama-mtmd-cli; teksty po polsku z czystym wyjściem — bielik, pllum; rozumowanie samego agenta — model agenta.\nWywołanie (przykład): llama-cli -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf -p 'Podaj stolicę Polski jednym słowem.' -n 8 -c 512 -st -t 4 --simple-io\nTest działania: 4 przepisy paczki llama-cli — wynik weryfikacji 2026-10-10: wersja 0.5.0-dev z opcją --single-turn; Bielik 11B odpowiedział „Warszawa” w 27 s (prompt 15,8 t/s, generowanie 2,2 t/s przy 4 wątkach i obciążonym serwerze, 11,8 GB pamięci); z -sys i -f odpowiedział „8” na pytanie o nogi pająka; -no-cnv odrzucone jako invalid argument.\nPułapki:\n- Bez -st wchodzi w rozmowę i czeka na wejście; w skryptach -st, -n i timeout. Opcji -no-cnv w tej wersji nie ma.\n- Wyjście zawiera baner i statystyki; odpowiedź wyciągaj wzorcem albo użyj bielik lub llama-server.\n- Domyślne -c 0 bierze pełny kontekst modelu i dużo pamięci; podawaj -c 512–4096.\n- Model Bielik-Minitron 7B usunięto z dysku — starsze przykłady z nim nie działają.\n- Jeden ciężki model naraz, nice -n 10 i 4–8 wątków na współdzielonym serwerze.\nPowiązane programy: llama-server, llama-mtmd-cli, bielik, pllum, hf.\nPełna instrukcja: skill llama-cli — /danaco-nexus/danaco-programs/katalog/skille/llama-cli/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "llama-mtmd-cli",
       "id": "danaco-id-0039",
       "sciezka": "/danaco-nexus/danaco-programs/bin/llama-mtmd-cli",
       "dzial": "ai",
-      "do_czego": "llama.cpp multimodalny na CPU: pytania o obraz modelem wizyjnym GGUF z projektorem --mmproj (na dysku Qwen3-VL 8B, Qwen2.5-VL 7B, PaddleOCR-VL, Moondream 2); silnik polecenia ocr-vlm.",
+      "do_czego": "llama.cpp 0.5.0-dev multimodalny na CPU: pytania o obraz modelem wizyjnym GGUF z projektorem --mmproj (Qwen2.5-VL 7B, Qwen3-VL 8B, DeepSeek-OCR, PaddleOCR-VL); --image, -p, -n, --jinja; silnik polecenia ocr-vlm.",
       "kiedy_uzywac": [
         "opisz zdjęcie lokalnym modelem wizyjnym bez API",
         "odczytaj tekst albo tabelę z obrazu modelem VLM",
-        "pytanie o zawartość grafiki po polsku"
+        "pytanie o zawartość grafiki"
       ],
-      "wywolanie": "llama-mtmd-cli -m /danaco-nexus/danaco-programs/modele/dokumenty/ocr-dokladny-gguf/Qwen3VL-8B-Instruct-Q4_K_M.gguf --mmproj /danaco-nexus/danaco-programs/modele/dokumenty/ocr-dokladny-gguf/mmproj-Qwen3VL-8B-Instruct-F16.gguf --image zdjecie.jpg -p 'Opisz zdjęcie po polsku.'",
-      "proba": "llama-mtmd-cli --version >/dev/null 2>&1",
+      "wywolanie": "llama-mtmd-cli -m /danaco-nexus/danaco-programs/modele/obraz/enkodery/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf --mmproj /danaco-nexus/danaco-programs/modele/obraz/enkodery/mmproj-F16.gguf --image zdjecie.jpg -p 'Opisz zdjęcie po polsku.' -n 200 -t 8",
+      "proba": "llama-mtmd-cli --version 2>&1 | grep -q '0.5.0'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "llama-cpp",
-      "krotki_opis": "Odpowiada na pytania o obraz lokalnym modelem wizyjnym GGUF z projektorem mmproj.",
-      "opis_szczegolowy": "Do czego: llama.cpp multimodalny na CPU: pytania o obraz modelem wizyjnym GGUF z projektorem --mmproj (na dysku Qwen3-VL 8B, Qwen2.5-VL 7B, PaddleOCR-VL, Moondream 2); silnik polecenia ocr-vlm.\nKiedy używać: opisz zdjęcie lokalnym modelem wizyjnym bez API; odczytaj tekst albo tabelę z obrazu modelem VLM; pytanie o zawartość grafiki po polsku.\nKiedy nie używać: Sam OCR dokumentu: ocrmypdf/tesseract albo ocr-vlm (gotowe ustawienia).\nWywołanie (przykład): llama-mtmd-cli -m /danaco-nexus/danaco-programs/modele/dokumenty/ocr-dokladny-gguf/Qwen3VL-8B-Instruct-Q4_K_M.gguf --mmproj /danaco-nexus/danaco-programs/modele/dokumenty/ocr-dokladny-gguf/mmproj-Qwen3VL-8B-Instruct-F16.gguf --image zdjecie.jpg -p 'Opisz zdjęcie po polsku.'\nTest działania: `llama-mtmd-cli --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Model i --mmproj muszą pochodzić z tej samej rodziny — inaczej błąd albo bzdury.\n- Na CPU obraz w dużej rozdzielczości to minuty — zmniejsz go wcześniej (vips, magick).\nPowiązane programy: ocr-vlm, florence2, moondream.\nPełna instrukcja: skill „llama-cpp” — /danaco-nexus/danaco-programs/katalog/skille/llama-cpp/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "llama-mtmd-cli",
+      "krotki_opis": "Odpowiada na pytania o obraz lokalnym modelem wizyjnym GGUF na CPU, bez wysyłania pliku poza serwer: opis zdjęcia, pytanie o treść grafiki, odczyt tekstu i tabel z obrazu własnym promptem. Na dysku są Qwen2.5-VL 7B, Qwen3-VL 8B, szybki model OCR DeepSeek i PaddleOCR-VL do tabel. Wybierz go, gdy potrzebny jest model wizyjny z dowolnym poleceniem. Gotowy odczyt dokumentu z ustawieniami to ocr-vlm, klasyczny OCR ocrmypdf i tesseract, a podpisy i wykrywanie obiektów florence2.",
+      "opis_szczegolowy": "Do czego: llama-mtmd-cli (llama.cpp 0.5.0-dev, CPU) łączy model językowy GGUF z projektorem wizyjnym --mmproj, koduje obraz (--image, także kilka) i generuje odpowiedź na prompt -p z limitem -n. Modele: Qwen2.5-VL 7B (enkodery obrazu), Qwen3-VL 8B (ocr-dokladny), DeepSeek-OCR (ocr-szybki, wymaga --jinja), PaddleOCR-VL (ocr-tabele) w /danaco-nexus/danaco-programs/modele.\nKiedy używać: opis zdjęcia albo grafiki; pytanie o konkretny element obrazu; odczyt tekstu lub tabeli z obrazu własnym promptem; próba modelu wizyjnego przed wdrożeniem.\nKiedy nie używać: odczyt dokumentu z gotowymi ustawieniami i PDF — ocr-vlm; klasyczny OCR skanu i warstwa tekstowa PDF — ocrmypdf, tesseract; podpisy, wykrywanie obiektów i ramki — florence2; sam tekst — llama-cli albo llama-server.\nWywołanie (przykład): llama-mtmd-cli -m /danaco-nexus/danaco-programs/modele/obraz/enkodery/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf --mmproj /danaco-nexus/danaco-programs/modele/obraz/enkodery/mmproj-F16.gguf --image zdjecie.jpg -p 'Opisz zdjęcie po polsku.' -n 200 -t 8\nTest działania: 3 przepisy paczki llama-mtmd-cli — wynik weryfikacji 2026-10-10: Qwen2.5-VL 7B odpowiedział „Blue” o niebieskie koło na czerwonym tle w ok. 17 s; DeepSeek-OCR z --jinja odczytał „FAKTURA 2026” w ok. 15 s; bez --jinja ten sam model przerwał pracę (kod 134, „this custom template is not supported, try using --jinja”).\nPułapki:\n- Modele z własnym szablonem rozmowy (DeepSeek-OCR, Qwen3-VL) wymagają --jinja, inaczej zrzut pamięci z kodem 134.\n- Model i --mmproj muszą pochodzić z tej samej rodziny.\n- Duży obraz to minuty na CPU; zmniejsz go do 768–1280 px dłuższego boku.\n- Bez -p program czeka na wejście; w skryptach -p, -n i timeout.\n- Odczyt tekstu porównuj z oryginałem — modele VLM potrafią dopisać słowa; po polsku proś wprost w prompcie.\nPowiązane programy: ocr-vlm, florence2, ocrmypdf, tesseract, llama-cli, magick.\nPełna instrukcja: skill llama-mtmd-cli — /danaco-nexus/danaco-programs/katalog/skille/llama-mtmd-cli/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "llama-server",
       "id": "danaco-id-0040",
       "sciezka": "/danaco-nexus/danaco-programs/bin/llama-server",
       "dzial": "ai",
-      "do_czego": "Serwer HTTP llama.cpp z API zgodnym z OpenAI (/v1/chat/completions, /v1/embeddings) i czatem w przeglądarce dla modelu GGUF na CPU; domyślnie 127.0.0.1:8080.",
+      "do_czego": "Serwer HTTP llama.cpp 0.5.0-dev z API zgodnym z OpenAI (/v1/chat/completions, /v1/embeddings, /v1/rerank, /tokenize, /health) dla modelu GGUF na CPU; model wczytany raz, klucz API, sloty równoległe.",
       "kiedy_uzywac": [
-        "lokalny endpoint zgodny z OpenAI dla aplikacji albo agenta",
-        "serwer embeddingów z modelu GGUF",
-        "czat w przeglądarce z Bielikiem bez API"
+        "lokalny punkt końcowy zgodny z OpenAI dla aplikacji albo skryptu",
+        "wiele zapytań do Bielika lub PLLuM bez wysyłania danych",
+        "pomiar tokenów na sekundę przy wielu zapytaniach"
       ],
-      "wywolanie": "llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 4096",
-      "proba": "llama-server --version >/dev/null 2>&1",
+      "wywolanie": "llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf --host 127.0.0.1 --port 17499 -c 4096 -np 2 -t 8 --api-key-file klucz",
+      "proba": "llama-server --version 2>&1 | grep -q '0.5.0'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "llama-cpp",
-      "krotki_opis": "Uruchamia lokalny serwer czatu i osadzeń zgodny z API OpenAI dla modeli GGUF.",
-      "opis_szczegolowy": "Do czego: Serwer HTTP llama.cpp z API zgodnym z OpenAI (/v1/chat/completions, /v1/embeddings) i czatem w przeglądarce dla modelu GGUF na CPU; domyślnie 127.0.0.1:8080.\nKiedy używać: lokalny endpoint zgodny z OpenAI dla aplikacji albo agenta; serwer embeddingów z modelu GGUF; czat w przeglądarce z Bielikiem bez API.\nKiedy nie używać: Pojedyncze zapytanie: llama-cli (bez serwera).\nWywołanie (przykład): llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 4096\nTest działania: `llama-server --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Nasłuchuj tylko na 127.0.0.1 i wybierz wolny port powyżej 20000 (8080 bywa zajęty).\n- Kontekst `-c` zwiększa zużycie RAM; `-np` wiele równoległych slotów dzieli kontekst.\nPowiązane programy: llama-cli, tiny-agents, bielik.\nPełna instrukcja: skill „llama-cpp” — /danaco-nexus/danaco-programs/katalog/skille/llama-cpp/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "llama-server",
+      "krotki_opis": "Uruchamia lokalny serwer HTTP dla modelu GGUF na CPU z API zgodnym z OpenAI: rozmowa, uzupełnianie, osadzenia i reranking dla modeli w GGUF, liczenie tokenów, kontrola gotowości, klucz API, równoległe sloty. Model wczytuje się raz, więc nadaje się do wielu zapytań z aplikacji lub skryptu bez wysyłania danych poza serwer (Bielik 11B, PLLuM 12B, EuroLLM 22B). Jedno pytanie bez serwera to llama-cli, obraz llama-mtmd-cli, a osadzenia po polsku liczy python-wiedza lub osadzenia-pl.",
+      "opis_szczegolowy": "Do czego: llama-server (llama.cpp 0.5.0-dev, CPU) trzyma model GGUF w pamięci i obsługuje /v1/chat/completions, /v1/completions, /v1/models, /health, /tokenize, a z opcjami --embedding i --reranking także /v1/embeddings i /v1/rerank. Opcje: --host, --port, -c, -np (sloty dzielące kontekst), -t, --api-key albo --api-key-file, -a, --no-webui, --metrics. Paczka ma skrypt startu z czekaniem na /health i wykrywaniem błędu wczytania.\nKiedy używać: aplikacja lub skrypt wysyła wiele zapytań do lokalnego modelu; potrzebny punkt końcowy zgodny z klientem OpenAI bez chmury; pomiar tempa generowania przy kilku slotach; liczenie tokenów tekstu.\nKiedy nie używać: jedno pytanie albo próba modelu — llama-cli; pytanie o obraz — llama-mtmd-cli; osadzenia po polsku (MMLW, bge-m3 nie są w GGUF) — python-wiedza albo osadzenia-pl; rozumowanie samego agenta — model agenta.\nWywołanie (przykład): llama-server -m /danaco-nexus/danaco-programs/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf --host 127.0.0.1 --port 17499 -c 4096 -np 2 -t 8 --api-key-file klucz\nTest działania: 3 przepisy paczki llama-server — wynik weryfikacji 2026-10-10: Bielik 11B na 127.0.0.1:17441 zgłosił /health ok po kilku sekundach i odpowiedział „Warszawa” przez /v1/chat/completions (1,3 tokenu/s przy 4 wątkach na obciążonym serwerze); z --api-key-file zapytanie bez klucza dało 401, /tokenize policzył 12 tokenów; plik Qwen3-Embedding z pakietu ACE-Step nie wczytał się (key general.file_type has wrong type), a skrypt zakończył się od razu kodem 1.\nPułapki:\n- Nasłuch tylko na 127.0.0.1 i klucz API w pliku 600; bez klucza model jest dostępny dla każdego procesu.\n- Przed pierwszym zapytaniem czekaj na /health = ok (503 podczas wczytywania).\n- Sloty -np dzielą kontekst -c; bez max_tokens odpowiedź trwa do końca kontekstu.\n- Serwer trzyma model w RAM (Bielik 11B ok. 12 GB) — zatrzymuj po pracy, jeden ciężki model naraz.\n- Modele osadzeń na dysku nie są w GGUF; osadzenia licz w python-wiedza.\nPowiązane programy: llama-cli, llama-mtmd-cli, bielik, pllum, python-wiedza, osadzenia-pl, jq.\nPełna instrukcja: skill llama-server — /danaco-nexus/danaco-programs/katalog/skille/llama-server/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "mcp",
       "id": "danaco-id-0041",
       "sciezka": "/danaco-nexus/danaco-programs/bin/mcp",
       "dzial": "ai",
-      "do_czego": "CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.",
+      "do_czego": "Pakiet Python MCP 1.29 (FastMCP): pisanie, uruchamianie (mcp run) i testowanie klientem stdio własnych serwerów narzędzi dla modeli.",
       "kiedy_uzywac": [
-        "serwer FastMCP z pliku w trybie deweloperskim (mcp dev)",
-        "wpis serwera MCP do konfiguracji aplikacji desktopowej z klientem MCP (mcp install)"
+        "napisz własny serwer MCP",
+        "przetestuj serwer MCP prawdziwym klientem",
+        "dlaczego model źle wywołuje moje narzędzie MCP",
+        "wpis serwera do konfiguracji klienta MCP"
       ],
-      "wywolanie": "mcp dev serwer.py",
+      "wywolanie": "mcp run serwer.py",
       "proba": "mcp version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "mcp",
-      "krotki_opis": "Uruchamia i testuje serwery MCP napisane w FastMCP (dev, run, install).",
-      "opis_szczegolowy": "Do czego: CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.\nKiedy używać: serwer FastMCP z pliku w trybie deweloperskim (mcp dev); wpis serwera MCP do konfiguracji aplikacji desktopowej z klientem MCP (mcp install).\nKiedy nie używać: Gotowe serwery MCP Danaco są w katalogu; własny serwer najlepiej pisać według skilla mcp-builder.\nWywołanie (przykład): mcp dev serwer.py\nTest działania: `mcp version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Pochodzi ze środowiska semgrep — aktualizacja semgrep może je zmienić lub usunąć.\n- `mcp dev` uruchamia inspektora w przeglądarce — na serwerze używaj `mcp run`.\nPowiązane programy: uvx, python-web.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (CLI pakietu mcp ze środowiska semgrep) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
+      "krotki_opis": "Wiersz poleceń pakietu Python MCP 1.29 (Model Context Protocol) z biblioteką FastMCP: uruchamia własny serwer narzędzi dla modeli (mcp run), pozwala go napisać z kilku funkcji z adnotacjami typów i przetestować prawdziwym klientem stdio: lista narzędzi ze schematami, wywołanie, błąd isError, zasób. Wybierz przy budowie i diagnozie własnego serwera MCP. Gotowe serwery to playwright-mcp, comfyui-mcp i inkscape-mcp, zwykłe API REST buduje python-web, a interfejs WWW gradio.",
+      "opis_szczegolowy": "Do czego: polecenie mcp (pakiet Python MCP SDK 1.29.0) ze środowiska semgrep: podpolecenia version, run, dev, install oraz biblioteka FastMCP do pisania serwerów narzędzi i zasobów dla modeli i klient stdio do testów.\nKiedy używać: piszesz własny serwer MCP; sprawdzasz, jakie opisy i schematy narzędzi zobaczy model; diagnozujesz, dlaczego model źle wywołuje narzędzie albo dostaje isError; przygotowujesz wpis serwera do konfiguracji klienta MCP.\nKiedy nie używać: gotowe serwery MCP Danaco — playwright-mcp, comfyui-mcp, inkscape-mcp, figma-mcp, excalidraw-mcp; zwykłe API HTTP — python-web; interfejs WWW do funkcji — gradio; izolowane narzędzia Pythona — uvx.\nWejście i wyjście: plik serwera .py z obiektem FastMCP; serwer rozmawia z klientem przez stdin i stdout (stdio).\nWywołanie (przykład): mcp run serwer.py\nTest działania: `mcp version` oraz klient stdio paczki (scripts/test-mcp.py) na serwerze kalkulator-vat — wynik weryfikacji 2026-10-10: działa, MCP version 1.29.0 (0,9 s); lista narzędzi ze schematem, wynik brutto 123.0 z isError False, błędna stawka z isError True, odczyt zasobu; 7 przepisów paczki przechodzi.\nPułapki:\n- stdout należy do protokołu: print w narzędziu ginie albo zrywa sesję; logi przez logging na stderr.\n- mcp dev uruchamia Inspector przez npx i wymaga przeglądarki — na serwerze używaj mcp run i klienta testowego.\n- mcp install zapisuje do katalogu domowego, zamkniętego do zapisu na serwerze — wpis rób na komputerze użytkownika.\n- Polecenie pochodzi ze środowiska semgrep: nie instaluj tam pakietów, a przebudowa semgrep może je zmienić.\n- Serwer stdio uruchomiony ręcznie bez klienta czeka na wejście bez końca.\nPowiązane programy: playwright-mcp, comfyui-mcp, inkscape-mcp, uvx, python-web, gradio.\nPełna instrukcja: skill mcp — /danaco-nexus/danaco-programs/katalog/skille/mcp/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "moondream",
+      "id": "danaco-id-0042",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/moondream",
+      "dzial": "ai",
+      "do_czego": "Maly model wizyjno-jezykowy Moondream 2 na CPU: odpowiedz po angielsku o obraz - opis, kolory, czytelnosc, uklad.",
+      "kiedy_uzywac": [
+        "szybka samokontrola kompozycji projektu",
+        "czy logo jest czytelne na tle",
+        "szkic opisu alternatywnego zdjecia"
+      ],
+      "wywolanie": "moondream projekt.png 'Is the logo readable on the background?'",
+      "proba": "moondream --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "modele-obrazu-specjalistyczne",
+      "kiedy_NIE_uzywac": "Odczyt tekstu z obrazu - tesseract, easyocr; dokladna ocena - Qwen2.5-VL.",
+      "wersja": "2025-04-14",
+      "zaleznosci": [
+        "llama-mtmd-cli"
+      ],
+      "krotki_opis": "Odpowiada po angielsku na pytania o obraz małym modelem Moondream 2 na CPU.",
+      "opis_szczegolowy": "Do czego: Maly model wizyjno-jezykowy Moondream 2 na CPU: odpowiedz po angielsku o obraz - opis, kolory, czytelnosc, uklad.\nKiedy używać: szybka samokontrola kompozycji projektu; czy logo jest czytelne na tle; szkic opisu alternatywnego zdjecia.\nKiedy nie używać: Odczyt tekstu z obrazu - tesseract, easyocr; dokladna ocena - Qwen2.5-VL.\nWywołanie (przykład): moondream projekt.png 'Is the logo readable on the background?'\nTest działania: `moondream --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Odpowiada tylko po angielsku i krótko — do oceny projektu, nie do opisów do publikacji.\n- Dokładne liczenie obiektów i drobny tekst bywają błędne.\nPowiązane programy: florence2, llama-mtmd-cli.\nZależności: llama-mtmd-cli.\nWersja: 2025-04-14.\nPełna instrukcja: skill „modele-obrazu-specjalistyczne” — /danaco-nexus/danaco-programs/katalog/skille/modele-obrazu-specjalistyczne/SKILL.md."
     },
     {
       "polecenie": "osadzenia-pl",
@@ -226,24 +312,25 @@
       "id": "danaco-id-0044",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pllum",
       "dzial": "ai",
-      "do_czego": "Polski model PLLuM 12B chat (GGUF, CPU): tekst w rejestrze formalnym, warianty i przeredagowanie - drugi glos obok Bielika.",
+      "do_czego": "Lokalny polski model PLLuM 12B chat 2512 (GGUF i1-Q4_K_M, llama.cpp na CPU): formalny tekst, przeredagowanie na styl urzędowy, wariant obok Bielika — bez wysyłania danych poza serwer; zmienne PLLUM_SYSTEM, PLLUM_TOKENY, PLLUM_WATKI, PLLUM_LOG.",
       "kiedy_uzywac": [
-        "formalny akapit oferty lub pisma",
-        "drugi wariant tekstu do porownania z Bielikiem",
-        "przeredagowanie na styl urzedowy"
+        "przeredagowanie tekstu z danymi poufnymi, które nie mogą opuścić serwera",
+        "formalny akapit oferty lub pisma offline",
+        "drugi lokalny wariant tekstu obok Bielika"
       ],
-      "wywolanie": "pllum 'Napisz formalny akapit oferty dla spolki z o.o.'",
-      "proba": "pllum --help >/dev/null",
+      "wywolanie": "PLLUM_WATKI=8 PLLUM_TOKENY=400 nice -n 10 timeout 1800 pllum 'Przeredaguj na formalne pismo. Tekst: …' --temp 0 > pismo.txt",
+      "proba": "pllum --help | grep -q PLLUM_WATKI",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "narzedzia-jezykowe-pl",
+      "zweryfikowano": "2026-10-10",
+      "skill": "pllum",
       "kiedy_NIE_uzywac": "Szybkie odpowiedzi przy pelnym obciazeniu CPU - ponizej 1 tok/s.",
-      "wersja": "2512 i1-Q4_K_M",
+      "wersja": "PLLuM-12B-chat-2512 i1-Q4_K_M",
       "zaleznosci": [
         "llama-cli"
       ],
-      "krotki_opis": "Pisze formalne teksty po polsku lokalnym modelem PLLuM 12B na CPU.",
-      "opis_szczegolowy": "Do czego: Polski model PLLuM 12B chat (GGUF, CPU): tekst w rejestrze formalnym, warianty i przeredagowanie - drugi glos obok Bielika.\nKiedy używać: formalny akapit oferty lub pisma; drugi wariant tekstu do porownania z Bielikiem; przeredagowanie na styl urzedowy.\nKiedy nie używać: Szybkie odpowiedzi przy pelnym obciazeniu CPU - ponizej 1 tok/s.\nWywołanie (przykład): pllum 'Napisz formalny akapit oferty dla spolki z o.o.'\nTest działania: `pllum --help >/dev/null` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Wolny na CPU (12B) — krótkie zadania, ogranicz długość odpowiedzi.\n- Dobry do rejestru urzędowego; faktów nie sprawdza.\nPowiązane programy: bielik, llama-cli.\nZależności: llama-cli.\nWersja: 2512 i1-Q4_K_M.\nPełna instrukcja: skill „narzedzia-jezykowe-pl” — /danaco-nexus/danaco-programs/katalog/skille/narzedzia-jezykowe-pl/SKILL.md."
+      "krotki_opis": "Pisze i przeredagowuje teksty po polsku lokalnym modelem PLLuM 12B na CPU, bez wysyłania danych poza serwer: formalne pismo, oferta, styl urzędowy, drugi wariant obok Bielika. Wolny, pod obciążeniem poniżej tokenu na sekundę, dopisuje fakty i szablony, więc wynik zawsze sprawdzaj skryptem kontroli faktów z paczki. Używaj tylko dla danych poufnych i pracy offline; gdy tekst może trafić do usługi zewnętrznej, pierwszym wyborem jest Claude. Pisownię sprawdza aspell, gramatykę LanguageTool.",
+      "opis_szczegolowy": "Do czego: pllum to nakładka na llama-completion (llama.cpp) z modelem PLLuM-12B-chat-2512 (CYFRAGOVPL, kwantyzacja i1-Q4_K_M, 7,5 GB): jedno polecenie na wejściu, odpowiedź na wyjściu, kontekst 4096 tokenów. Zmienne: PLLUM_SYSTEM (polecenie systemowe), PLLUM_TOKENY (limit, domyślnie 400), PLLUM_WATKI (domyślnie 16), PLLUM_LOG=1 (dziennik); dodatkowe opcje llama.cpp po poleceniu, np. --temp 0.\nKiedy używać: tekst z danymi poufnymi lub osobowymi, które nie mogą opuścić serwera; praca offline; formalny akapit oferty, pismo, przeredagowanie notatki na styl urzędowy; drugi lokalny wariant obok bielik.\nKiedy nie używać: dane mogą trafić do usługi zewnętrznej — Claude (lepszy i szybszy); pisownia — aspell, hunspell; gramatyka — LanguageTool; stały tekst — szablon; źródło faktów — nigdy, model nie zna bieżących danych.\nWywołanie (przykład): PLLUM_WATKI=8 PLLUM_TOKENY=400 nice -n 10 timeout 1800 pllum 'Przeredaguj na formalne pismo. Tekst: …' --temp 0 > pismo.txt\nTest działania: `PLLUM_WATKI=4 PLLUM_TOKENY=12 pllum 'Podaj stolicę Polski.' --temp 0` — wynik weryfikacji 2026-10-10: „Warszawa. [end of text]” w 22 s; przeredagowanie e-maila z fakturą (120 tokenów, 4 wątki, obciążenie serwera ok. 70) trwało 3 min 16 s, numer 12/09/2026 i kwota 1230 zostały, ale model dopisał rok, temat i szablon [Nazwisko] — kontrola-faktow.py zgłosiła ślady modelu (kod 2); dziennik PLLUM_LOG=1: n_threads = 4, n_ctx = 4096, generowanie 0,75 tokenu na sekundę.\nPułapki:\n- Szybkość od poniżej 1 do kilku tokenów na sekundę zależnie od obciążenia: zawsze timeout i PLLUM_WATKI najwyżej 8.\n- Odpowiedź kończy się [end of text]; model dopisuje fakty, szablony i zmienia sens — kontrola-faktow.py i lektura ze źródłem.\n- PLLUM_TOKENY tnie bez ostrzeżenia; bez polecenia „zwróć tylko tekst” model dodaje komentarze.\n- Model 7,5 GB w pamięci: nie uruchamiaj dwóch modeli naraz.\nPowiązane programy: bielik, llama-cli, aspell, hunspell, languagetool.\nPełna instrukcja: skill pllum — /danaco-nexus/danaco-programs/katalog/skille/pllum/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "python-obrazy",
@@ -273,7 +360,7 @@
       "id": "danaco-id-0046",
       "sciezka": "/danaco-nexus/danaco-programs/bin/python-wiedza",
       "dzial": "ai",
-      "do_czego": "Python 3.13.15 środowiska wiedza: embeddingi (sentence-transformers, fastembed ONNX), qdrant-client (baza wektorowa, też :memory:), transformers i torch na CPU, scikit-learn, sympy, psycopg; polski model mmlw-retrieval-roberta-large na dysku — RAG i klasyfikacja.",
+      "do_czego": "Python 3.13.15 środowiska wiedza (CPU, offline): sentence-transformers z polskim MMLW i bge-m3, reranker bge-reranker-v2-m3, qdrant-client (:memory:), transformers 5.17 i torch 2.14 CPU, scikit-learn, sympy, psycopg — własne skrypty RAG i klasyfikacji.",
       "kiedy_uzywac": [
         "embeddingi tekstu po polsku do wyszukiwania semantycznego",
         "prototyp RAG z bazą Qdrant w pamięci",
@@ -283,15 +370,16 @@
       "wywolanie": "python-wiedza -c \"from sentence_transformers import SentenceTransformer as S; m=S('/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large'); print(m.encode(['zapytanie: faktura VAT']).shape)\"",
       "proba": "python-wiedza -c \"import importlib.util as u, fastembed, qdrant_client, psycopg; assert all(u.find_spec(m) for m in ('sentence_transformers', 'torch', 'transformers', 'sklearn', 'sympy'))\" >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "python-wiedza",
-      "krotki_opis": "Uruchamia Pythona z osadzeniami, Qdrant i transformers do RAG i klasyfikacji na CPU.",
-      "opis_szczegolowy": "Do czego: Python 3.13.15 środowiska wiedza: embeddingi (sentence-transformers, fastembed ONNX), qdrant-client (baza wektorowa, też :memory:), transformers i torch na CPU, scikit-learn, sympy, psycopg; polski model mmlw-retrieval-roberta-large na dysku — RAG i klasyfikacja.\nKiedy używać: embeddingi tekstu po polsku do wyszukiwania semantycznego; prototyp RAG z bazą Qdrant w pamięci; klasyfikacja tekstu scikit-learn albo transformers na CPU; obliczenia symboliczne sympy.\nKiedy nie używać: Proste grupowanie fraz: osadzenia-pl (gotowe polecenie).\nWywołanie (przykład): python-wiedza -c \"from sentence_transformers import SentenceTransformer as S; m=S('/danaco-nexus/danaco-programs/modele/tekst/mmlw-retrieval-roberta-large'); print(m.encode(['zapytanie: faktura VAT']).shape)\"\nTest działania: `python-wiedza -c \"import importlib.util as u, fastembed, qdrant_client, psycopg; assert all(u.find_spec(m) for m in ('sentence_transformers', 'torch', 'transformers', 'sklearn', 'sympy'))\" >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Model polski mmlw-retrieval-roberta-large wskazuj ścieżką z /danaco-nexus/danaco-programs/modele/tekst.\n- qdrant-client w trybie :memory: nie zapisuje danych — do trwałych zbiorów serwer qdrant.\nPowiązane programy: osadzenia-pl, qdrant, transformers.\nAliasy i polecenia pakietu (katalog/aliasy.json): f2py, onnxruntime_test, torchrun.\nPełna instrukcja: skill „python-wiedza” — /danaco-nexus/danaco-programs/katalog/skille/python-wiedza/SKILL.md.",
+      "krotki_opis": "Uruchamia Pythona środowiska wiedza (CPU, offline) do własnych skryptów na modelach tekstowych z dysku: osadzenia po polsku (MMLW, bge-m3), reranker, Qdrant w pamięci, transformers i torch, scikit-learn, sympy, psycopg. Wybierz go, gdy trzeba napisać wyszukiwanie semantyczne lub prototyp RAG, ocenić modele wyszukiwania na danych klienta albo wytrenować klasyfikator tekstu. Gotowe grupowanie fraz bez kodu to osadzenia-pl, serwer API modelu transformers, pobieranie modeli hf, obrazy python-obrazy.",
+      "opis_szczegolowy": "Do czego: python-wiedza to interpreter środowiska /danaco-nexus/danaco-programs/kod/python/srodowiska/wiedza (Python 3.13.15, torch 2.14.0+cpu, transformers 5.17.0, sentence-transformers 6.0.1, qdrant-client 1.19.0, scikit-learn 1.9.1, sympy 1.14.0, psycopg 3.3.5). Modele w /danaco-nexus/danaco-programs/modele/tekst: mmlw-retrieval-roberta-large (1024 wym., zapytanie z przedrostkiem „zapytanie: ”), bge-m3, bge-reranker-v2-m3. Paczka ma gotowy skrypt wyszukiwania z Qdrant w pamięci i filtrem kategorii oraz skrypt oceny modeli (trafienie@1, MRR).\nKiedy używać: własny skrypt wyszukiwania semantycznego lub RAG po polsku; wybór modelu wyszukiwania na parach pytanie–fragment klienta; klasyfikator zgłoszeń (TF-IDF, regresja logistyczna); obliczenia symboliczne sympy; zapis wektorów do PostgreSQL z Pythona.\nKiedy nie używać: grupowanie fraz albo ranking bez pisania kodu — osadzenia-pl; model generatywny jako serwer API — transformers serve; czat z dużym modelem — llama-server albo bielik; trwała baza wektorowa — qdrant; pobieranie modeli — hf; obrazy — python-obrazy.\nWywołanie (przykład): OMP_NUM_THREADS=8 nice -n 19 python-wiedza skrypt.py\nTest działania: 5 przepisów paczki python-wiedza — wynik weryfikacji 2026-10-10: pytanie „po jakim czasie przychodzi dokument księgowy” trafiło fragment o fakturach (MMLW + Qdrant w pamięci), filtr kategorii zwrócił 2 wyniki, klasyfikator dał ['faktury', 'awaria'], sympy policzył sqrt(pi), aliasy f2py, torchrun i onnxruntime_test działają.\nPułapki:\n- HF_HUB_OFFLINE=1 i TRANSFORMERS_OFFLINE=1: model podawaj ścieżką z dysku, nazwa z Hub kończy się OSError.\n- fastembed nie ma modeli w pamięci podręcznej (Could not load model); do osadzeń używaj sentence-transformers.\n- Wczytanie MMLW trwa od kilku sekund do ponad minuty; ogranicz wątki (OMP_NUM_THREADS=8) i wczytuj model raz.\n- Qdrant :memory: znika z procesem; wymiar VectorParams musi równać się wymiarowi wektora.\n- Nie doinstalowuj pakietów — środowisko jest wspólne dla hf, transformers i osadzenia-pl.\nPowiązane programy: osadzenia-pl, transformers, qdrant, hf, python-obrazy, llama-server.\nAliasy: f2py, onnxruntime_test, torchrun.\nPełna instrukcja: skill python-wiedza — /danaco-nexus/danaco-programs/katalog/skille/python-wiedza/SKILL.md",
       "aliasy": [
         "f2py",
         "onnxruntime_test",
         "torchrun"
-      ]
+      ],
+      "standard": 2
     },
     {
       "polecenie": "sd-cpp",
@@ -334,20 +422,58 @@
       "id": "danaco-id-1195",
       "sciezka": "/danaco-nexus/danaco-programs/bin/skill-creator",
       "dzial": "ai",
-      "do_czego": "skill-creator (Anthropic, Apache-2.0): metoda budowy skilli Claude (SKILL.md z opisem i przykładami) oraz skrypty walidacji frontmattera i pakowania paczki skilla do pliku .skill.",
+      "do_czego": "Metoda Anthropic budowy skilli Claude ze skryptami: walidacja frontmattera (skill-creator waliduj), pakowanie paczki do pliku .skill, przypadki testowe evals.json, przeglądarka wyników i pętla optymalizacji opisu wyzwalającego.",
       "kiedy_uzywac": [
         "budujesz albo przebudowujesz skill programu",
         "sprawdź frontmatter skilla przed zapisem",
+        "przypadki testowe i porównanie wyników ze skillem i bez niego",
         "spakuj skill do pliku .skill"
       ],
       "wywolanie": "skill-creator waliduj /danaco-nexus/danaco-programs/katalog/skille/jq",
       "proba": "skill-creator sciezka | grep -q skill-creator",
       "status": "dziala",
-      "zweryfikowano": "2026-10-07",
+      "zweryfikowano": "2026-10-10",
       "kiedy_NIE_uzywac": "Pełną kontrolę skilla według standardu Danaco (nagłówek, stopka, objętość, przepisy) robi danaco-skill-test; skill-creator sprawdza tylko budowę.",
-      "krotki_opis": "Buduje skille Claude według metody Anthropic, waliduje ich frontmatter i pakuje je do plików .skill.",
-      "opis_szczegolowy": "Do czego: skill-creator (Anthropic, Apache-2.0): metoda budowy skilli Claude (SKILL.md z opisem i przykładami) oraz skrypty walidacji frontmattera i pakowania paczki skilla do pliku .skill.\nKiedy używać: budujesz albo przebudowujesz skill programu; sprawdź frontmatter skilla przed zapisem; spakuj skill do pliku .skill.\nKiedy nie używać: Pełną kontrolę skilla według standardu Danaco robi danaco-skill-test.\nWywołanie (przykład): skill-creator waliduj /danaco-nexus/danaco-programs/katalog/skille/jq\nTest działania: `skill-creator sciezka` wypisuje katalog programu.\nPułapki:\n- Dozwolone klucze frontmattera: name, description, license, compatibility, metadata, allowed-tools; pola własne tylko w metadata.\n- name małymi literami z myślnikami, do 64 znaków; description bez znaków < i >, do 1024 znaków.\nPowiązane programy: danaco-skill-test.\nPełna instrukcja: skill „skill-creator” — /danaco-nexus/danaco-programs/katalog/skille/skill-creator/SKILL.md.",
-      "skill": "skill-creator"
+      "krotki_opis": "Prowadzi budowę skilli Claude metodą Anthropic: szkic SKILL.md z opisem wyzwalającym i przykładami, przypadki testowe, porównanie wyników ze skillem i bez niego, optymalizacja opisu, a skryptami waliduje frontmatter i pakuje paczkę do pliku .skill. Wybierz go zawsze, gdy powstaje nowy skill albo przebudowujesz istniejący, także paczki katalogu programów Danaco. Pełną kontrolę według standardu Danaco z uruchomieniem przepisów robi danaco-skill-test, opisy w rejestrze danaco-opisy-test.",
+      "opis_szczegolowy": "Do czego: skill-creator to metoda budowy skilli Claude opracowana przez Anthropic wraz ze skryptami w /danaco-nexus/danaco-programs/agenci/skill-creator/app. Nakładka skill-creator wypisuje katalog programu (sciezka) i waliduje frontmatter paczki (waliduj KATALOG: dozwolone klucze, nazwa, opis bez < i >, do 1024 znaków). Skrypty programu pakują paczkę do pliku .skill (scripts.package_skill), budują przeglądarkę wyników ewaluacji (eval-viewer) i uruchamiają pętlę optymalizacji opisu wyzwalającego (scripts.run_loop, wymaga dostępu do API Claude).\nKiedy używać: nowy skill programu albo przebudowa istniejącego; kontrola frontmattera przed zapisem; przygotowanie evals.json i zestawu zapytań should_trigger; porównanie wyników ze skillem i bez niego; spakowanie skilla do przekazania.\nKiedy nie używać: pełna kontrola paczki według standardu Danaco (nagłówki, stopki, przepisy uruchamiane) — danaco-skill-test; kontrola opisów w rejestrze — danaco-opisy-test; zapis wpisu rejestru — danaco-rejestr.\nWywołanie (przykład): skill-creator waliduj /danaco-nexus/danaco-programs/katalog/skille/jq\nTest działania: `skill-creator sciezka` i `skill-creator waliduj moj-skill` — wynik weryfikacji 2026-10-10: ścieżka zawiera skill-creator, szkic paczki z poprawnym frontmatterem przeszedł walidację (walidacja-ok); evals.json, metadane iteracji, zestaw uruchamiania (2 z 3 zapytań should_trigger) i opis do 1024 znaków bez < i > przeszły kontrolę struktury; danaco-skill-test: paczka ZGODNA, 6 przepisów zaliczonych.\nPułapki:\n- Frontmatter: tylko `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`; pola Danaco wyłącznie w metadata.\n- name małymi literami z myślnikami do 64 znaków; description w jednym wierszu, bez < i >, do 1024 znaków (bloki >- i | psują czytnik MCP).\n- Walidacja skill-creator nie uruchamia przepisów ani nie sprawdza stopek — zawsze dodatkowo danaco-skill-test.\n- Pętla optymalizacji opisu wywołuje model przez API (koszt, klucz); na serwerze uruchamiaj ją tylko na polecenie.\nPowiązane programy: danaco-skill-test, danaco-opisy-test, danaco-rejestr.\nPełna instrukcja: skill skill-creator — /danaco-nexus/danaco-programs/katalog/skille/skill-creator/SKILL.md",
+      "skill": "skill-creator",
+      "standard": 2
+    },
+    {
+      "polecenie": "tiny-agents",
+      "id": "danaco-id-0049",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/tiny-agents",
+      "dzial": "ai",
+      "do_czego": "Lekki agent Hugging Face w terminalu: model przez Inference Providers albo endpoint zgodny z OpenAI (np. llama-server) plus narzędzia z serwerów MCP; konfiguracja w agent.json.",
+      "kiedy_uzywac": [
+        "prosty agent z narzędziami MCP na lokalnym llama-server",
+        "prototyp agenta bez pisania kodu"
+      ],
+      "wywolanie": "tiny-agents run ./agent.json",
+      "proba": "tiny-agents --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "tiny-agents",
+      "krotki_opis": "Uruchamia lekkiego agenta Hugging Face z modelem i narzędziami z serwerów MCP.",
+      "opis_szczegolowy": "Do czego: Lekki agent Hugging Face w terminalu: model przez Inference Providers albo endpoint zgodny z OpenAI (np. llama-server) plus narzędzia z serwerów MCP; konfiguracja w agent.json.\nKiedy używać: prosty agent z narzędziami MCP na lokalnym llama-server; prototyp agenta bez pisania kodu.\nKiedy nie używać: Zadania agentowe wykonuje Nexus — to narzędzie do prób własnych agentów.\nWywołanie (przykład): tiny-agents run ./agent.json\nTest działania: `tiny-agents --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Z lokalnym modelem wskazuj endpoint llama-server w agent.json; Inference Providers wymagają sieci i klucza.\n- Małe modele lokalne słabo wywołują narzędzia.\nPowiązane programy: llama-server, mcp.\nPełna instrukcja: skill „uslugi-python-w-piaskownicy” — /danaco-nexus/danaco-programs/katalog/skille/uslugi-python-w-piaskownicy/SKILL.md."
+    },
+    {
+      "polecenie": "torchfrtrace",
+      "id": "danaco-id-0050",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/torchfrtrace",
+      "dzial": "ai",
+      "do_czego": "Analizator zrzutów PyTorch Flight Recorder: czyta ślady operacji zbiorczych (NCCL) z każdego procesu i wskazuje niezgodne albo zawieszone wywołania w treningu rozproszonym.",
+      "kiedy_uzywac": [
+        "diagnoza zawieszonego treningu rozproszonego PyTorch",
+        "analiza śladów flight recorder z wielu procesów"
+      ],
+      "wywolanie": "torchfrtrace ./slady -p nccl_trace_rank_",
+      "proba": "torchfrtrace --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-01",
+      "skill": "torch-onnx-uruchamianie",
+      "krotki_opis": "Analizuje zrzuty Flight Recorder PyTorch z treningu rozproszonego.",
+      "opis_szczegolowy": "Do czego: Analizator zrzutów PyTorch Flight Recorder: czyta ślady operacji zbiorczych (NCCL) z każdego procesu i wskazuje niezgodne albo zawieszone wywołania w treningu rozproszonym.\nKiedy używać: diagnoza zawieszonego treningu rozproszonego PyTorch; analiza śladów flight recorder z wielu procesów.\nKiedy nie używać: Profilowanie na CPU: torch.profiler albo py-spy.\nWywołanie (przykład): torchfrtrace ./slady -p nccl_trace_rank_\nTest działania: `torchfrtrace --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Przydatne tylko przy NCCL/wielu GPU — na tym serwerze (CPU) praktycznie bez zastosowania.\n- Pochodzi ze środowiska wiedza.\nPowiązane programy: torchrun.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (skrypt pakietu torch) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „torch-onnx-uruchamianie” — /danaco-nexus/danaco-programs/katalog/skille/torch-onnx-uruchamianie/SKILL.md."
     },
     {
       "polecenie": "transformers",
@@ -373,19 +499,20 @@
       "id": "danaco-id-0052",
       "sciezka": "/danaco-nexus/danaco-programs/bin/vectorizer-ai",
       "dzial": "ai",
-      "do_czego": "Klient Vectorizer.AI: dokladna wektoryzacja logo z rastra do SVG/PDF/EPS/DXF (tryb test darmowy ze znakiem wodnym). Platne.",
+      "do_czego": "Klient płatnego API Vectorizer.AI: raster na SVG, PDF, EPS, DXF; tryb test ze znakiem wodnym, production płatny; wymaga kluczy konta (brak na serwerze).",
       "kiedy_uzywac": [
-        "logo klienta tylko w PNG/JPG",
-        "wektor do druku"
+        "logo klienta tylko jako zdjęcie lub skan, lokalna wektoryzacja zawodzi",
+        "wektor do druku po akceptacji kosztu"
       ],
-      "wywolanie": "vectorizer-ai logo.png -t production -o logo.svg",
+      "wywolanie": "vectorizer-ai logo.png -t test -o logo-test.svg",
       "proba": "vectorizer-ai --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "vectorizer-ai",
       "kiedy_NIE_uzywac": "proste ksztalty - vtracer/potrace; bez VECTORIZER_AI_ID/SECRET",
-      "krotki_opis": "Wektoryzuje logo z rastra do SVG/PDF/EPS przez płatne API Vectorizer.AI.",
-      "opis_szczegolowy": "Do czego: Klient Vectorizer.AI: dokladna wektoryzacja logo z rastra do SVG/PDF/EPS/DXF (tryb test darmowy ze znakiem wodnym). Platne.\nKiedy używać: logo klienta tylko w PNG/JPG; wektor do druku.\nKiedy nie używać: proste ksztalty - vtracer/potrace; bez VECTORIZER_AI_ID/SECRET\nWywołanie (przykład): vectorizer-ai logo.png -t production -o logo.svg\nTest działania: `vectorizer-ai --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa.\nPułapki:\n- Tryb test jest darmowy, ale dodaje znak wodny; production jest płatny.\n- Najlepiej na czystych grafikach o płaskich kolorach.\nPowiązane programy: autotrace, potrace, inkscape.\nPełna instrukcja: skill „wektoryzacja” — /danaco-nexus/danaco-programs/katalog/skille/wektoryzacja/SKILL.md."
+      "krotki_opis": "Klient płatnego API Vectorizer.AI: zamienia raster PNG, JPG albo WebP na wektor SVG, PDF, EPS lub DXF z dokładnością trudną do osiągnięcia lokalnie, zwłaszcza dla logo ze skanu albo zdjęcia; tryb test daje znak wodny, production zużywa kredyty. Na serwerze brak kluczy konta, więc dziś każde wywołanie kończy się kodem 1. Najpierw zawsze lokalnie: autotrace, potrace albo vtracer; płatne API dopiero po ich porażce i zgodzie klienta na koszt i wysyłkę pliku.",
+      "opis_szczegolowy": "Do czego: vectorizer-ai to skrypt kliencki Danaco do API Vectorizer.AI: raster (plik albo adres http/https) na SVG, PDF, EPS, DXF lub PNG; tryby -t test (znak wodny), test_preview, preview, production (kredyty); --kolory N ogranicza paletę, --opcja KLUCZ=WARTOSC przekazuje surowy parametr API.\nKiedy używać: logo klienta istnieje tylko jako zdjęcie lub skan niskiej jakości, a autotrace, potrace i vtracer dają postrzępiony kontur; wektor do druku albo plotera, gdy klient zaakceptował koszt i przekazanie pliku dostawcy.\nKiedy nie używać: proste kształty i ostre narożniki — potrace; ilustracje wielobarwne — vtracer; szkice i podpisy jako linie — autotrace -centerline; uproszczenie istniejącego SVG — svgo; nowa grafika z opisu — comfyui albo sd-cpp, potem inkscape.\nWejście i wyjście: PNG, JPG, WebP albo adres URL; plik -o (domyślnie <obraz>.<format>), format -f.\nWywołanie (przykład): vectorizer-ai logo.png -t test -o logo-test.svg\nTest działania: `vectorizer-ai --help` i wywołanie bez kluczy — wynik weryfikacji 2026-10-10: klient działa, pomoc wypisuje formaty i tryby; brak VECTORIZER_AI_ID, VECTORIZER_AI_SECRET i pliku /etc/danaco/klucze/vectorizer-ai, więc wywołanie API kończy się kodem 1 („brak danych Vectorizer.AI”); 8 przepisów lokalnych paczki przechodzi.\nPułapki:\n- Bez kluczy konta nie działa nawet darmowy tryb test — program sprawdza klucze przed trybem.\n- Tryb test dodaje znak wodny; wynik dla klienta tylko z production, który zużywa kredyty przy każdym wywołaniu.\n- Plik trafia do zewnętrznego dostawcy — potrzebna zgoda klienta na wysyłkę i koszt.\n- Sieć tylko przez pośrednika (HTTPS_PROXY); czas odpowiedzi zależy od dostawcy.\n- Nazwy parametrów --opcja bierz z dokumentacji API, nie zgaduj.\nPowiązane programy: autotrace, potrace, inkscape, svgo, resvg, magick.\nPełna instrukcja: skill vectorizer-ai — /danaco-nexus/danaco-programs/katalog/skille/vectorizer-ai/SKILL.md",
+      "standard": 2
     }
   ]
 }

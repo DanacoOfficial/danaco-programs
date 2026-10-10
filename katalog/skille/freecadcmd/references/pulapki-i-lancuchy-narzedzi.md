@@ -25,7 +25,7 @@ gotowego modelu.
 | zbyt gruba siatka STL | kanciaste otwory i walce | odchylenia 0.05 / 0.1 do druku |
 | `FreeCADGui` w skrypcie | moduł niedostępny bez okna | tylko `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku |
 | długi skrypt w `-c` | kłopotliwe cytowanie, trudna diagnoza | zapisz do pliku `.py` |
-| praca w oknie | `freecadcmd` nie ma interfejsu | do okna użyj `freecad` z ekranem |
+| praca w oknie | `freecadcmd` nie ma interfejsu | plik `.FCStd` otwórz w FreeCAD na stacji roboczej |
 
 Odczyt pułapki z flush: `freecadcmd` zamyka proces tak, że niezapisany bufor się gubi, więc
 brak wydruku nie oznacza błędu modelu. Po wykonaniu skryptu zawsze sprawdź też, że pliki

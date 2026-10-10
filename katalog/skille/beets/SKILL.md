@@ -1,6 +1,7 @@
 ---
 name: beets
 description: "Porządkuje bibliotekę muzyczną (polecenie `beet`, beets 2.14) — import plików audio do jednolitej struktury katalogów, poprawa/uzupełnienie znaczników (artysta, album, gatunek, numer utworu), zmiana nazw plików według szablonu, wyszukiwanie i masowa edycja metadanych, baza SQLite całej kolekcji. Sięgaj po ten skill, gdy trzeba uporządkować zbiór utworów/podkładów — ujednolicić nazwy plików i katalogów, poprawić/dopisać znaczniki ID3/Vorbis, przeszukać kolekcję zapytaniem, albo masowo zmienić metadane. Wyzwalacze: „uporządkuj muzykę\", „popraw tagi ID3\", „zmień nazwy plików audio wg wzoru\", „baza metadanych kolekcji\". Dopasowanie do MusicBrainz wymaga sieci; bez niej import `-A` (as-is)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # beets — zarządzanie biblioteką muzyczną (polecenie `beet`)
@@ -155,7 +156,7 @@ rozjechać po ręcznej edycji.
 beet -c beets.yaml import zrodlo/             # BEZ -A: interaktywne dopasowanie do MusicBrainz
 ```
 Bez `-A` beets pyta MusicBrainz o dopasowanie i proponuje poprawione metadane (interaktywnie: apply/
-skip/…). Wymaga sieci przez pośrednika piaskownicy. Dla materiału publicznego (komercyjne albumy) daje
+skip/…). Wymaga sieci przez pośrednika piaskownicy. Dla wydanych albumów daje
 poprawną pisownię, rok, numery — dla podkładów/nagrań własnych nic nie znajdzie, więc wtedy `-A`.
 
 ### Przepis 10 — dostępne pola zapytań (`fields`) — WZORZEC
@@ -397,9 +398,3 @@ musisz przepisywać całości — wystarczą klucze, które zmieniasz.
 6. **Format i eksport.** Przepis 11 (`--format-item`) do raportów/CSV.
 7. **Granice i integracja.** Sekcja 1/6: `chroma` nie działa (→ `fpcalc`), dźwięk → `ffmpeg`/`sox`,
    baza → `sqlite3`. beets to metadane i organizacja, nie sygnał audio.
-
-## Licencja
-
-beets (polecenie `beet`): **MIT** — bez ograniczeń użycia komercyjnego. Dane z MusicBrainz są na licencji otwartej
-(CC0 dla danych podstawowych); przy komercyjnym wykorzystaniu bazy sprawdź warunki MusicBrainz dla
-danych rozszerzonych.

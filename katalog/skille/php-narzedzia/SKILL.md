@@ -1,7 +1,7 @@
 ---
 name: php-narzedzia
 description: "PHP 8.5 CLI (z imagick, soap, redis, intl, gd, pgsql, mysqli), Composer 2.9 (menedżer zależności PHP — Laravel, Symfony, Sylius, PrestaShop, EspoCRM) i PHPStan 2.2 (statyczna analiza kodu PHP, poziomy 0–10, wykrywa nieistniejące metody, błędne typy, martwy kod). Sięgaj po ten skill przy każdym zadaniu dotyczącym kodu PHP na serwerze Nexusa — uruchamianie skryptów i wbudowanego serwera testowego, instalacja zależności projektu (`composer.json`), sprawdzenie jakości/poprawności kodu PHP przed dostarczeniem klientowi. Programy do FAKTYCZNEGO hostowania aplikacji PHP w produkcji (FrankenPHP, Caddy) to osobne skille — ten skupia się na pracy z kodem: uruchamianiu, zależnościach i analizie statycznej."
-license: PHP — PHP License 3.01, wolne oprogramowanie bez ograniczeń komercyjnych. Composer — MIT. PHPStan — MIT. Pakiety pobierane przez composer (np. monolog/monolog w przepisach) mają WŁASNE, osobne licencje — sprawdzaj indywidualnie przy dystrybucji.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # php-narzedzia — PHP CLI, Composer, PHPStan
@@ -466,13 +466,3 @@ jakości (przepis 12) → w razie długu technicznego istniejącego kodu: `--gen
 zamiast blokowania całości (przepis 14) → `composer validate` jako ostatnia bramka metadanych
 przed przekazaniem (przepis 10) → `php -S` do szybkiej, ręcznej demonstracji działania klientowi
 bez pełnego wdrożenia produkcyjnego (przepis 4).
-
-## 7. Licencja
-
-**PHP** — **PHP License 3.01**, wolne oprogramowanie, bez ograniczeń użycia komercyjnego.
-**Composer** — licencja **MIT**. **PHPStan** — licencja **MIT**. Wszystkie trzy w pełni
-dozwolone do użycia komercyjnego, w tym jako część pracy nad kodem klienta. Pakiety pobierane
-PRZEZ `composer` (np. `monolog/monolog`, `psr/log`, `psr/container` z przepisów w tym skillu) mają
-WŁASNE, niezależne licencje poszczególnych projektów — przy dostarczaniu klientowi gotowego
-katalogu `vendor/` (nie tylko `composer.json`), sprawdź licencję KAŻDEJ faktycznie użytej
-zależności z osobna, szczególnie przy projektach zamkniętych/komercyjnych klienta.

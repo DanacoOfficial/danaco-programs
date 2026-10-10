@@ -1,0 +1,14 @@
+# skill: shot-scraper · danaco-id: danaco-id-1103 · program: shot-scraper · plik: assets/zestaw.yml
+# Wzór serii zrzutów: PORT zamień na numer portu, katalog www musi zawierać stronę.
+- server: exec python3 -m http.server PORT --bind 127.0.0.1 --directory www
+- output: telefon.png
+  url: http://127.0.0.1:PORT/
+  width: 390
+- output: tablet.png
+  url: http://127.0.0.1:PORT/
+  width: 768
+- output: karta.png
+  url: http://127.0.0.1:PORT/
+  selector: .siatka .karta
+  padding: 8
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

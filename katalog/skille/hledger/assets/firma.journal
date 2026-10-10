@@ -1,0 +1,25 @@
+; skill: hledger · danaco-id-0142 · plik: assets/firma.journal
+; Dziennik wzorcowy: typy kont głównych (dwie spacje przed średnikiem), polskie kwoty, asercja salda.
+
+account Aktywa        ; type: A
+account Pasywa        ; type: L
+account Kapitał       ; type: E
+account Przychody     ; type: R
+account Koszty        ; type: X
+account Aktywa:Bank   ; type: C
+
+2026-01-05 Sprzedaż usługi  ; klient:Acme
+    Aktywa:Bank            1230,00 zł
+    Przychody:Usługi      -1000,00 zł
+    Pasywa:VAT należny     -230,00 zł
+
+2026-01-10 Zakup materiałów
+    Koszty:Materiały        200,00 zł
+    Aktywa:VAT naliczony     46,00 zł
+    Aktywa:Bank            -246,00 zł
+
+2026-01-31 Saldo kontrolne z wyciągu
+    Aktywa:Bank   0 = 984,00 zł
+
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+; Skill `hledger` · danaco-id-0142 · plik `assets/firma.journal`

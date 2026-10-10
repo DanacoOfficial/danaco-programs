@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: magick · danaco-id: danaco-id-0976 · program: magick · plik: scripts/wstaw-w-perspektywe.sh
 # Mockup ze zdjęcia: grafika (logo, plakat, ekran) wstawiona w płaszczyznę na zdjęciu przez
 # przekształcenie perspektywiczne 4 narożników + przejęcie światła i faktury podłoża.
 # Użycie: wstaw-w-perspektywe.sh ZDJECIE GRAFIKA "x1,y1 x2,y2 x3,y3 x4,y4" WYJ [TRYB=nadruk] [SILA=0.85]
@@ -46,3 +47,5 @@ magick "$T/w2.png" -channel A -evaluate multiply "$S" +channel "$T/w3.png"
 magick "$Z[0]" "$T/w3.png" -compose over -composite -quality 90 "$OUT"
 echo "zapisano $OUT (tryb $TRYB, krycie $S, średnie światło podłoża ×$(printf '%.2f' "$sr"))"
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `magick` · danaco-id-0976 · plik `scripts/wstaw-w-perspektywe.sh`

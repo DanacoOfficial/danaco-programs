@@ -5,7 +5,7 @@
 # plik: scripts/zasoby-szukaj.sh
 #
 # Obejście na wypadek awarii danaco-zasoby (np. nieaktualne ścieżki manifestów): jedno zapytanie
-# po wszystkich manifestach zasobów bezpośrednio przez jq. Wynik: rodzaj, id, licencja (tabulatory).
+# po wszystkich manifestach zasobów bezpośrednio przez jq. Wynik: rodzaj, id, ścieżka (tabulatory).
 # Użycie: zasoby-szukaj.sh FRAZA
 
 FRAZA="$1"
@@ -25,7 +25,7 @@ for wpis in \
   plik="${reszta%%:*}"
   klucz="${reszta##*:}"
   jq -r --arg f "$FRAZA" --arg r "$rodzaj" \
-    "$klucz[]? | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.licencja // \"\")" \
+    "$klucz[]? | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.sciezka // \"\")" \
     "$plik" 2>/dev/null
 done
 

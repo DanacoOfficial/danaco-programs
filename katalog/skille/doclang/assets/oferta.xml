@@ -1,0 +1,70 @@
+<!-- skill: doclang -->
+<!-- danaco-id: danaco-id-0391 -->
+<!-- program: doclang -->
+<!-- plik: assets/oferta.xml -->
+<!-- Znaczniki DocLang 0.7 z docling-serialize (oferta: nagłówek, akapit, lista, tabela) z przestrzenią nazw. -->
+<doclang xmlns="https://www.doclang.ai/ns/v0" version="0.7">
+  <heading level="2">
+    <location value="77"/>
+    <location value="67"/>
+    <location value="184"/>
+    <location value="74"/>
+    Oferta dla klienta
+  </heading>
+  <text>
+    <location value="77"/>
+    <location value="78"/>
+    <location value="163"/>
+    <location value="83"/>
+    Zakres prac obejmuje:
+  </text>
+  <list>
+    <ldiv>
+      <marker>·</marker>
+    </ldiv>
+    <location value="77"/>
+    <location value="90"/>
+    <location value="155"/>
+    <location value="96"/>
+    analizę wymagań,
+    <ldiv>
+      <marker>·</marker>
+    </ldiv>
+    <location value="77"/>
+    <location value="99"/>
+    <location value="128"/>
+    <location value="105"/>
+    wdrożenie.
+  </list>
+  <table>
+    <location value="199"/>
+    <location value="115"/>
+    <location value="313"/>
+    <location value="145"/>
+    <ched/>
+    Pakiet
+    <ched/>
+    Cena netto
+    <nl/>
+    <fcel/>
+    Podstawowy
+    <fcel/>
+    1 200,00 zł
+    <nl/>
+    <fcel/>
+    Rozszerzony
+    <fcel/>
+    2 400,00 zł
+    <nl/>
+  </table>
+  <page_footer>
+    <layer value="furniture"/>
+    <location value="254"/>
+    <location value="474"/>
+    <location value="258"/>
+    <location value="479"/>
+    1
+  </page_footer>
+</doclang>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `doclang` · danaco-id-0391 · plik `assets/oferta.xml` -->

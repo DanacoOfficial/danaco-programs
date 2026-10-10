@@ -1,0 +1,25 @@
+# skill: hadolint
+# danaco-id: danaco-id-0728
+# program: hadolint
+# plik: assets/Dockerfile.wzorcowy
+# Wieloetapowy Dockerfile bez zgłoszeń hadolint 2.15.1: przypięte obrazy, absolutny WORKDIR,
+# sprzątanie list apt w tym samym RUN, pip bez cache, COPY zamiast ADD, numeryczny użytkownik, CMD w JSON.
+FROM python:3.13-slim AS budowa
+WORKDIR /src
+COPY requirements.txt .
+# hadolint ignore=DL3008
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc \
+ && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+
+FROM python:3.13-slim
+WORKDIR /app
+COPY --from=budowa /src /app
+RUN useradd -r -u 10001 aplikacja
+USER 10001
+EXPOSE 8000
+CMD ["python", "-m", "serwer"]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `hadolint` · danaco-id-0728 · plik `assets/Dockerfile.wzorcowy`

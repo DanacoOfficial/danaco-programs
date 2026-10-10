@@ -1,4 +1,14 @@
+---
+skill: ast-grep
+danaco-id: danaco-id-0631
+program: ast-grep
+plik: references/opcje-i-srodowisko.md
+temat: "Ścieżki, alias sg, pliki tymczasowe, podkomendy, opcje run i scan, kody wyjścia, pola reguły YAML"
+---
+
 # ast-grep – ścieżki, środowisko, opcje, kody wyjścia (sprawdzone 29.09.2026, 0.45.3)
+
+Kiedy czytać ten plik: gdy potrzebna jest opcja spoza `SKILL.md`, znaczenie kodu wyjścia, lista języków, pola reguły YAML albo wiedza, gdzie ast-grep zapisuje pliki.
 
 ## Ścieżki na serwerze
 
@@ -8,8 +18,8 @@
 | Program | `/danaco-nexus/danaco-programs/kod/node/lib/node_modules/@ast-grep/cli/ast-grep` — ELF x86-64, 52 MB (wszystkie gramatyki w środku) |
 | Alias `sg` | `/danaco-nexus/danaco-programs/kod/node/bin/sg` → osobna mała binarka (439 KB) z tego samego pakietu; wypisuje na stderr `WARNING: sg is deprecated. Use ast-grep instead.` i działa jak `ast-grep` |
 | Systemowe `sg` | `/usr/bin/sg` → `newgrp` (zmiana grupy). Katalog `kod/node/bin` stoi w PATH przed `/usr/bin`, więc w sesji z `sciezki.sh` wygrywa ast-grep; w PATH bez programów Danaco `sg` to `newgrp` — w skryptach pisz `ast-grep` |
-| Wersja | `ast-grep --version` → `ast-grep 0.45.3` (pakiet `@ast-grep/cli` 0.45.3, licencja MIT) |
-| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`: wpisy `ast-grep` (wywołanie `ast-grep run -p 'wzorzec' -l ts`, `obowiazkowy_dla: kod, praca-rownolegla`) i `sg` (`kiedy_NIE_uzywac`: w skryptach pełna nazwa) |
+| Wersja | `ast-grep --version` → `ast-grep 0.45.3` (pakiet `@ast-grep/cli` 0.45.3) |
+| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `ast-grep` (`obowiazkowy_dla: kod, praca-rownolegla`); `sg` nie ma wpisu ani polecenia w `/danaco-nexus/danaco-programs/bin` |
 | Konfiguracja projektu | `sgconfig.yml` w katalogu projektu lub wyżej (szukany w górę od katalogu bieżącego) albo `-c ŚCIEŻKA`; ścieżki `ruleDirs` liczone względem pliku konfiguracji |
 | Języki (`-l`) | Bash, C, Cpp, CSharp, Css, Dart, Elixir, Go, Haskell, Hcl, Html, Java, JavaScript, Json, Kotlin, Lua, Markdown, Nix, Php, Python, Ruby, Rust, Scala, Solidity, Swift, Tsx, TypeScript, Yaml; akceptowane też skróty (`ts`, `py`, `js`) i nazwy małymi literami |
 
@@ -25,7 +35,7 @@
 - `ast-grep new project -y` wpisuje do `sgconfig.yml` **ścieżki bezwzględne** katalogu, w którym go
   uruchomiono (sprawdzone: `ruleDirs: - /danaco-nexus/danaco-cache/.../rules`). Szkielet założony w `$TMPDIR`
   i przeniesiony do projektu wskazywałby katalog, który za 2 dni zniknie — zamień na względne
-  (`rules`, `rule-tests`, `utils`), przepis 9.
+  (`rules`, `rule-tests`, `utils`), przepis 9 w `references/przepisy.md`.
 - Wynik do dalszej obróbki (JSON, SARIF) zapisuj w `$TMPDIR` albo w katalogu artefaktów projektu,
   nie obok źródeł.
 
@@ -51,7 +61,7 @@ Najważniejsze opcje `run` i `scan` (z `--help` wersji 0.45.3):
 | `-i, --interactive` | przegląd zmian po kolei w trybie pełnoekranowym — tylko dla człowieka przy terminalu |
 | `-l, --lang` | język wzorca; wymagany przy `--stdin` i `--debug-query` |
 | `-k, --kind` | szukaj po typie węzła gramatyki (`class_declaration`, `call_expression`…) |
-| `--selector KIND` | z wzorca z kontekstem wybierz węzeł danego typu (przepis 5) |
+| `--selector KIND` | z wzorca z kontekstem wybierz węzeł danego typu (przepis 5 w `references/przepisy.md`) |
 | `--strictness` | `cst`, `smart` (domyślna), `ast`, `relaxed`, `signature`, `template` — jak ściśle porównywać |
 | `--debug-query=ast\|cst\|pattern\|sexp` | drzewo wzorca — nauka nazw węzłów |
 | `--json[=pretty\|stream\|compact]` | wynik strukturalny; `stream` — jeden obiekt w linii |
@@ -76,3 +86,7 @@ Pola reguły YAML: `id`, `language`, `rule` (reguły atomowe `pattern`, `kind`, 
 `constraints` (warunki na meta-zmienne), `message`, `note`, `severity` (`error`, `warning`, `info`,
 `hint`, `off`; bez pola raport pokazuje `help`), `fix`, `utils`, `files`/`ignores`.
 
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ast-grep` · danaco-id-0631 · plik `references/opcje-i-srodowisko.md`

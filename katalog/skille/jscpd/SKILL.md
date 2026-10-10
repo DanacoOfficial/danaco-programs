@@ -1,330 +1,177 @@
 ---
 name: jscpd
-description: "jscpd 5.2.0 (silnik w Rust, gotowa binarka) — wykrywa powielony kod copy-paste w 224 językach: klony dokładne (Type-1), różniące się tylko nazwami identyfikatorów (Type-2, `--ignore-identifiers`) i zbliżone AST-owo funkcje JS/TS (Type-3, `--similarity`). Raporty: konsola, JSON, HTML, SARIF, Markdown, CSV, badge. Bramki CI: `--threshold` (max % duplikacji), `--exit-code`, `--baseline`/`--fail-on-new-clones`. Sięgaj po ten skill przy „ile jest zduplikowanego kodu\", „znajdź copy-paste\", „czy ta refaktoryzacja nie skopiowała bloku\", „bramka duplikacji w CI\", „raport duplikacji HTML\", „nie dopuść nowych klonów względem main\"."
-license: jscpd — MIT — bez ograniczeń użycia komercyjnego.
+description: "Wykrywa powielony kod (copy-paste) w ponad 200 językach i liczy odsetek duplikacji (jscpd 5.4.0, silnik w Rust): klony dokładne, przemianowane (--ignore-identifiers), zbliżone funkcje JS i TS (--similarity), klony między JS a TS (--cross-formats js-ts); raporty konsola, JSON, HTML, SARIF, Markdown; bramki CI --threshold, --exit-code i linia bazowa nowych klonów. Używaj zawsze, gdy pada „znajdź skopiowany kod”, „ile jest duplikacji”, „czy ktoś skopiował ten moduł i pozmieniał nazwy”, „bramka duplikacji w CI”, „nie wpuszczaj nowych klonów względem main”, przed refaktoryzacją i wydzielaniem wspólnej funkcji."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0756
+  program: jscpd
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "5.4.0"
 ---
 
-# jscpd — wykrywanie powielonego kodu (copy-paste)
+# jscpd
 
-## 1. Do czego służy, kiedy sięgać, a kiedy nie
+Wykrywacz powielonego kodu. Tnie pliki na tokeny i szuka powtarzających się ciągów, więc znajduje
+kopie niezależnie od formatowania i komentarzy. Odpowiada na pytanie „co jest skopiowane i ile tego
+jest”, a nie „co jest nieużywane” ani „kto kogo importuje”.
 
-`jscpd` skanuje kod i wskazuje **powielone bloki** (klony) — fragmenty skopiowane między plikami albo w
-obrębie pliku. Wersja 5.2.0 to reimplementacja w Rust: szybka, 224 języki, z trzema klasami klonów:
-**Type-1** (dokładne), **Type-2** (różnią się tylko nazwami zmiennych/funkcji — `--ignore-identifiers`)
-i **Type-3** (zbliżone funkcje JS/TS po drzewie składni — `--similarity`). Wynik służy do decyzji „czy
-to wyekstrahować do wspólnej funkcji" i jako bramka jakości: „nie dopuść, by duplikacja przekroczyła X%".
+## 1. Kiedy jscpd, a kiedy inny program
 
-**Trzy klasy klonów (warto rozumieć przed strojeniem):** **Type-1** to kod skopiowany dosłownie (różni
-się co najwyżej białymi znakami i komentarzami) — to domyślne wykrywanie. **Type-2** to ten sam kod z
-pozmienianymi nazwami zmiennych, funkcji czy typów — najczęstszy realny copy-paste w projekcie, wykrywany
-dopiero z `--ignore-identifiers`. **Type-3** to fragmenty zbliżone, ale nie identyczne (dodana/usunięta
-linia, inna kolejność) — dla JS/TS łapie je porównanie drzewa składni `--similarity`. Domyślnie jscpd
-widzi tylko Type-1, więc na pytanie „czy ktoś skopiował ten moduł i pozmieniał nazwy" trzeba świadomie
-włączyć Type-2/Type-3, inaczej raport fałszywie pokaże „czysto".
-
-**Mocne strony na tym serwerze:**
-- Jedno narzędzie dla całego stosu (JS/TS, Go, Rust, Python, CSS, HTML i dalej — 224 formaty).
-- Bramki CI: `--threshold` (procent), `--exit-code`, oraz baseline nowych klonów względem gałęzi.
-- Bogate raporty: konsola, JSON (do `jq`), HTML (dla człowieka), SARIF/codeclimate (dla CI/GitLab).
-- Wykrywanie klonów Type-2/Type-3, nie tylko dosłownych kopii — łapie „skopiowane i przemianowane".
-
-**Kiedy NIE używać i czym zastąpić:**
-- **Porównanie dwóch konkretnych wersji pliku** → `difft` (diff strukturalny); jscpd szuka powtórzeń w
-  zbiorze, nie różnicy między dwoma plikami.
-- **Testy i lint jakości** → `bramka` (pytest/ruff/oxlint/…); jscpd nie testuje ani nie lintuje, tylko
-  mierzy duplikację — to komplementarne, nie zastępcze narzędzia.
-- **Refaktoryzacja/przepisanie kodu** → to decyzja człowieka na podstawie raportu jscpd; samo narzędzie
-  niczego nie zmienia.
-- **Wyszukanie wzorca tekstu** → `rg`; jscpd operuje na tokenach kodu, nie na dowolnym tekście.
-
-## 2. Ścieżki na serwerze
-
-```
-jscpd --version        # jscpd 5.2.0
-command -v jscpd         # /danaco-nexus/danaco-programs/kod/node/bin/jscpd
-```
-
-Mimo nazwy katalogu (`node/bin`) to **gotowa binarka Rust**, nie pakiet npm — nie wymaga Node do
-działania. Jest na PATH przez `sciezki.sh` (katalog `node/bin` jest w `DANACO_PROGRAMY_PATH`), więc wołaj
-po prostu `jscpd`. Brak osobnej nakładki w `/danaco-nexus/danaco-programs/bin`. Rejestr:
-`/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, dział `kod`, próba `jscpd --version`.
-
-## 3. Pliki tymczasowe, cache i .gitignore
-
-- jscpd **nie ma pamięci podręcznej**. Raporty plikowe (`json`, `html`, `sarif`…) zapisuje do katalogu
-  z `-o/--output`; bez niego pisze tylko na konsolę. Kieruj `--output` do `$TMPDIR` albo katalogu roboczego projektu.
-- **Domyślnie respektuje `.gitignore`** — pliki ignorowane przez git nie są skanowane (`--no-gitignore`
-  wyłącza). To częsta przyczyna „za mało plików w raporcie".
-- **Baseline** (`--baseline plik.json`) to trwały plik odcisków klonów, który sam wskazujesz — trzymaj
-  go w repozytorium projektu (jest wersjonowany), nie w `$TMPDIR`.
-- Domyślnie **pomija pliki > 1 MB** (`--max-size`) i używa wielu wątków (`--workers`).
-- Próby i raporty testowe trzymaj w `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/$USER/tmp`), nie w projekcie ani `~`.
-- **Baseline to trwały stan, nie plik tymczasowy.** `.jscpd-baseline.json` zawiera odciski (fingerprinty)
-  obecnych klonów; commituj go do repozytorium, żeby cały zespół i CI porównywali się do tego samego
-  punktu odniesienia. `--update-baseline` przepisuje go z bieżącego przebiegu i drukuje liczbę dodanych/
-  usuniętych odcisków — rób to świadomie, gdy zaakceptowany dług się zmienił, a nie przy każdym uruchomieniu.
-- Reporter `console`/`console-full` nie tworzy plików; dopiero `json`/`html`/`sarif`/`markdown`/`badge`/
-  `openmetrics` zapisują do `--output`. Bez `--output` reportery plikowe nie mają gdzie pisać — pamiętaj o nim.
-
-## 4. Przegląd opcji
-
-| Opcja | Działanie |
+| Zadanie | Wybór |
 |---|---|
-| `-k, --min-tokens N` | minimalna liczba tokenów uznawana za klon (klucz czułości; za wysokie = 0 klonów) |
-| `-l/-x, --min-lines/--max-lines` | progi w liniach |
-| `--mode mild/weak/strict` | tryb; `--skip-comments` = alias `weak` (pomija komentarze) |
-| `--similarity R` | Type-3: pary funkcji JS/TS o podobieństwie AST ≥ R (0<R≤1; 1 = tylko dokładne) |
-| `--ignore-identifiers` | Type-2: klony różniące się tylko nazwami zmiennych/funkcji/typów |
-| `--ignore-literals` | klony różniące się tylko wartościami literałów |
-| `--ignore-annotations` | pomija adnotacje/dekoratory (`@Name`) |
-| `-f, --format LISTA` | ogranicz do formatów (np. `javascript,typescript`) |
-| `-i, --ignore GLOB` | pomiń pliki (np. `**/node_modules/**`) |
-| `--ignore-pattern REGEX` | pomiń tokeny (np. `//\s*cpd-disable`) |
-| `-r, --reporters LISTA` | `console,json,xml,csv,html,markdown,badge,sarif,codeclimate,openmetrics,ai,silent` |
-| `-o, --output DIR` | katalog raportów plikowych |
-| `-t, --threshold P` | maks. % duplikacji przed exit 1 |
-| `--exit-code [N]` | exit N (domyślnie 1), gdy są klony |
-| `--baseline FILE` / `--update-baseline` | plik odcisków; klony spoza niego = nowe / przepisz plik |
-| `--fail-on-new-clones [N]` | exit 1, gdy > N nowych klonów (wymaga baseline) |
-| `--baseline-from-ref REF` | efemeryczny baseline z drzewa gałęzi git (np. `origin/main`) |
-| `-b, --blame` | wzbogać klony o `git blame` |
-| `-z, --max-size` / `--workers` | limit rozmiaru pliku / liczba wątków |
+| skopiowane bloki kodu, odsetek duplikacji, bramka „nie więcej niż X%” | `jscpd` |
+| nieużywane pliki, eksporty i zależności `package.json` w JS i TS | `knip` |
+| reguły architektury: kto może importować co, cykle jako błąd CI | `depcruise` |
+| szybki graf importów i lista cykli bez konfiguracji | `madge` |
+| złożoność cyklomatyczna funkcji | `lizard`, `radon` |
+| różnica między dwiema wersjami jednego pliku | `difft` |
+| wyszukanie konkretnego tekstu lub wzorca | `rg`, `ast-grep` |
 
-## 5. Przepisy krok po kroku (sprawdzone 29.09.2026)
+jscpd 5.4 ma też analizy poboczne (`--dead-code`, `--complexity`, `--health`). Do martwego kodu JS
+i TS pierwszym wyborem zostaje `knip`, bo rozumie wtyczki frameworków i `package.json`; `--dead-code`
+jscpd bez punktów wejścia (`--entry`) zgłasza każdy plik jako nieużywany.
 
-Pliki próbne: `src/a.js`, `src/b.js` (ten sam blok funkcji `przetworz` + linia różnicy), `src/c.js`
-(ten sam algorytm, inne nazwy zmiennych).
+## 2. Instalacja na serwerze
 
-### Przepis 1. Podstawowy skan katalogu (konsola)
-```bash
-jscpd src/ --min-tokens 20 --reporters console
-```
-Sprawdzono: **2 pliki, 1 klon, 8 zduplikowanych linii (44,44%), 42 tokeny (50%)**, czas ~45 ms.
-Konsola pokazuje tabelę zbiorczą i lokalizacje klonów. To pierwszy krok oceny — ile w ogóle jest duplikacji.
-
-### Przepis 2. Dobór czułości `--min-tokens`
-```bash
-jscpd src/ --min-tokens 50 --reporters console     # tylko duże, znaczące klony
-jscpd src/ --min-tokens 15 --reporters console     # także drobne powtórzenia
-```
-**Kluczowa pułapka:** za wysoki `--min-tokens` daje „0 klonów" na kodzie, który jednak się powtarza —
-mały blok (kilka krótkich linii) może nie osiągnąć progu. Sprawdzono: dwuwierszowa funkcja nie została
-wykryta przy 15 tokenach. Zacznij od 50 (znaczące klony), zejdź do 20–30 przy audycie drobnej duplikacji.
-
-### Przepis 3. Raport JSON do dalszej obróbki (`jq`)
-```bash
-jscpd src/ --min-tokens 20 --reporters json --output rap
-jq '.statistics.total | {clones, duplicatedLines, percentage}' rap/jscpd-report.json
-```
-Sprawdzono: `jscpd-report.json` zawiera `statistics.total` z `clones`, `duplicatedLines`, `percentage`
-oraz listę `duplicates` z lokalizacjami. To pomost do skryptów i własnych bramek (skill `jq`).
-
-### Przepis 4. Raport HTML dla człowieka
-```bash
-jscpd src/ --min-tokens 20 --reporters html --output raport-jscpd
-```
-Generuje przeglądarkowy raport z podświetlonymi, powiązanymi blokami klonów — najczytelniejszy do
-przeglądu z zespołem, kiedy trzeba wspólnie zdecydować, co wyekstrahować.
-
-### Przepis 5. Bramka procentowa (`--threshold`)
-```bash
-jscpd src/ --min-tokens 20 --threshold 10 --reporters silent; echo $?    # 1: 50% > 10%
-jscpd src/ --min-tokens 20 --threshold 60 --reporters silent; echo $?    # 0: 50% < 60%
-```
-Sprawdzono: `--threshold P` daje **exit 1**, gdy duplikacja przekracza P%, inaczej **0**. To najprostsza
-bramka CI: „nie wpuszczaj kodu z duplikacją powyżej progu". `--reporters silent` wycisza wyjście, zostaje sam kod.
-
-### Przepis 6. Klony Type-2 — skopiowane i przemianowane (`--ignore-identifiers`)
-```bash
-jscpd src/a.js src/c.js --min-tokens 20 --reporters console                       # 0 klonów
-jscpd src/a.js src/c.js --min-tokens 20 --ignore-identifiers --reporters console  # 1 klon "renamed"
-```
-Sprawdzono: `a.js` i `c.js` mają ten sam algorytm, ale inne nazwy zmiennych — bez flagi jscpd nie widzi
-klonu, z `--ignore-identifiers` wykrywa go jako `javascript, renamed` (44,44% linii). To łapie
-najczęstszy realny copy-paste: skopiowany blok z pozmienianymi nazwami.
-
-### Przepis 7. Klony różniące się tylko literałami (`--ignore-literals`)
-```bash
-jscpd src/ --min-tokens 20 --ignore-literals --reporters console
-```
-Traktuje wszystkie stałe tekstowe i liczbowe jak równe, więc wykrywa bloki różniące się tylko wartościami
-(np. dwie prawie identyczne konfiguracje różniące się liczbami). Łączy się z `--ignore-identifiers`.
-
-### Przepis 8. Zbliżone funkcje JS/TS po AST (Type-3, `--similarity`)
-```bash
-jscpd src/ -f javascript,typescript --similarity 0.85 --min-tokens 20 --reporters console
-```
-`--similarity 0.85` zgłasza pary funkcji JS/TS, których drzewa składni są w ≥85% podobne — near-miss
-klony, które nie są dosłowną kopią, ale to samo z drobnymi zmianami. Domyślne `1` = tylko dokładne.
-Działa dla JS/TS (wymaga parsera AST tych języków).
-
-### Przepis 9. Pomijanie komentarzy i tryby (`--mode`)
-```bash
-jscpd src/ --min-tokens 20 --skip-comments --reporters console   # = --mode weak
-jscpd src/ --min-tokens 20 --mode strict --reporters console
-```
-`--skip-comments` (alias `--mode weak`) nie liczy tokenów komentarzy — dwa bloki różniące się tylko
-komentarzem są klonem. `strict` jest najostrzejszy. Wybór trybu zmienia, co jest „takim samym" kodem.
-
-### Przepis 10. Baseline — utrwalenie stanu i wykrywanie NOWYCH klonów
-```bash
-jscpd src/ --min-tokens 20 --baseline .jscpd-baseline.json --update-baseline    # zapisz stan
-# ...później, po zmianach:
-jscpd src/ --min-tokens 20 --baseline .jscpd-baseline.json --fail-on-new-clones 0
-```
-`--update-baseline` zapisuje odciski obecnych klonów do pliku (wersjonowanego w repo). Kolejny przebieg z
-`--fail-on-new-clones 0` daje exit 1 tylko dla klonów **nieobecnych w baseline** — pozwala żyć z istniejącym
-długiem, ale blokować nowy. Standardowe podejście do wprowadzania jscpd w starym projekcie.
-
-### Przepis 11. Baseline z gałęzi git (`--baseline-from-ref`)
-```bash
-jscpd src/ --min-tokens 20 --baseline-from-ref origin/main --fail-on-new-clones 0
-```
-Buduje efemeryczny baseline, skanując drzewo `origin/main` tą samą konfiguracją, i zgłasza klony nieobecne
-w gałęzi bazowej. Nie wymaga trzymania pliku baseline — idealne do bramki pull requesta („czy ta gałąź
-dodała duplikację względem main").
-
-### Przepis 12. Wzbogacenie o `git blame`
-```bash
-jscpd src/ --min-tokens 20 --blame --reporters json --output rap
-```
-`--blame` dokłada do klonów informację, kto i kiedy wprowadził dany fragment (z `git blame`) — przydatne
-przy ustalaniu, która kopia jest oryginałem, a która wklejeniem.
-
-### Przepis 13. Ograniczenie formatów i pomijanie ścieżek
-```bash
-jscpd . -f javascript,typescript -i "**/node_modules/**,**/dist/**" --min-tokens 30 --reporters console
-```
-`-f` skanuje tylko wskazane języki, `-i` pomija katalogi (glob, po przecinku). Bez tego jscpd może liczyć
-duplikację w wygenerowanym/zewnętrznym kodzie i zawyżać wynik.
-
-### Przepis 14. Wyłączanie fragmentu z detekcji (`--ignore-pattern`)
-```bash
-jscpd src/ --min-tokens 20 --ignore-pattern "//\\s*cpd-disable" --reporters console
-```
-Tokeny pasujące do wzorca (tu znacznik `// cpd-disable` w kodzie) są pomijane — sposób, by świadomie
-wyłączyć z raportu blok, którego duplikacja jest zamierzona (np. wygenerowany boilerplate).
-
-### Przepis 15. Raport SARIF dla CI i codeclimate/GitLab
-```bash
-jscpd src/ --min-tokens 20 --reporters sarif --output rap
-jscpd src/ --min-tokens 20 --reporters codeclimate --output rap    # alias: gitlab
-jscpd src/ --min-tokens 20 --sarif-error-tokens 100 --reporters sarif --output rap
-```
-SARIF wczytują systemy przeglądu kodu (GitHub Code Scanning); `codeclimate` (alias `gitlab`) pasuje do
-raportów jakości GitLaba. `--sarif-error-tokens 100` podnosi duże klony do poziomu „error" zamiast „warning".
-
-### Przepis 16. Badge i Markdown do dokumentacji
-```bash
-jscpd src/ --min-tokens 20 --reporters badge,markdown --output rap
-```
-`badge` generuje odznakę z procentem duplikacji (do README), `markdown` tabelę do wklejenia w dokumentację
-albo komentarz PR. Kilka reporterów naraz podaje się po przecinku.
-
-### Przepis 17. Skan całego projektu z realistycznym progiem
-```bash
-jscpd . -f javascript,typescript,python -i "**/node_modules/**,**/.venv/**,**/dist/**" \
-  --min-tokens 50 --reporters console,html,json --output raport-jscpd --threshold 5
-```
-Typowe użycie produkcyjne: skanuj cały projekt, pomiń zależności, próg 5% jako granica akceptacji, trzy
-raporty naraz (konsola dla logu, HTML dla człowieka, JSON dla automatu). Exit 1 przy przekroczeniu progu.
-
-### Przepis 18. Duży plik i wątki
-```bash
-jscpd src/ --min-tokens 30 --max-size 2mb --workers 8 --reporters console
-```
-`--max-size` podnosi domyślny limit 1 MB (pliki większe są pomijane), `--workers` ustawia liczbę wątków.
-Na tym 16-rdzeniowym CPU domyślne auto zwykle wystarcza; ustawiaj ręcznie, gdy dzielisz maszynę z innym procesem.
-
-### Przepis 19. Plik konfiguracyjny `.jscpd.json` (jeden zestaw ustawień dla projektu)
-```bash
-cat > .jscpd.json <<'JSON'
-{ "minTokens": 20, "ignore": ["**/node_modules/**","**/dist/**"], "reporters": ["console","html"], "threshold": 5 }
-JSON
-jscpd src/ -c .jscpd.json
-```
-Sprawdzono: `-c .jscpd.json` wczytuje `minTokens`, `ignore`, `reporters`, `threshold` z pliku — jscpd
-wypisuje `Using config from .jscpd.json`. To sposób na jeden, wersjonowany zestaw ustawień dla projektu,
-zamiast powtarzać długą listę flag w każdym wywołaniu i w CI. Flagi z wiersza poleceń nadpisują config.
-
-### Przepis 20. Metryki OpenMetrics/Prometheus i Markdown do PR
-```bash
-jscpd src/ --min-tokens 20 -r openmetrics --output rap    # rap/jscpd-metrics.txt (Prometheus)
-jscpd src/ --min-tokens 20 -r markdown --output rap        # rap/*.md do komentarza PR
-```
-Sprawdzono: `openmetrics` generuje `jscpd-metrics.txt` w formacie Prometheusa (do zbierania trendu
-duplikacji w czasie), a `markdown` czytelny raport z nagłówkiem `Found N exact clones with …%`. Reporterów
-podaje się kilka po przecinku i wszystkie trafiają do `--output`.
-
-## 6. Integracja z innymi programami serwera
-
-| Program | Połączenie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| `bramka` | **komplementarne**: bramka uruchamia testy i lint (ruff/oxlint/go vet/cargo) na zmianie; jscpd mierzy duplikację, której bramka nie sprawdza. W CI puszczaj oba: bramka na poprawność, jscpd `--threshold`/`--baseline-from-ref` na dług copy-paste |
-| `git` | `--baseline-from-ref origin/main` i `--blame` (przepisy 11–12) — bramka duplikacji dla pull requesta |
-| `jq` | obróbka `--reporters json` (przepis 3) do własnych progów i zestawień |
-| `difft` | porównanie dwóch konkretnych wersji; jscpd szuka powtórzeń w zbiorze (rozłączne zadania) |
-| `rg` | szybkie wyszukanie wzorca tekstu; jscpd operuje na tokenach kodu |
-| CI (SARIF/codeclimate) | raporty do GitHub Code Scanning i GitLab (przepis 15) |
+| polecenie | `/danaco-nexus/danaco-programs/bin/jscpd` → `kod/node/bin/jscpd` → `kod/node/lib/node_modules/jscpd/run-jscpd.js` |
+| silnik | gotowy plik wykonywalny Rust dobierany przez `run-jscpd.js` do platformy; Node tylko go uruchamia |
+| wersja | `jscpd --version` → `jscpd 5.4.0` |
+| pamięć podręczna | brak przy zwykłym skanie; modele `--semantic` trafiłyby do `XDG_CACHE_HOME` (`/danaco-nexus/danaco-cache/konta/<konto>/xdg`) |
+| raporty | tylko do katalogu z `-o`; bez `-o` reportery plikowe nie mają gdzie pisać |
 
-## 7. Wydajność
+## 3. Zasady pracy
 
-- Silnik Rust: skan przykładowego katalogu **~45 ms**, JSON **~18 ms**. Na realnych projektach jscpd jest
-  szybki i wielowątkowy (`--workers`, domyślnie auto na wszystkich rdzeniach).
-- **`--min-tokens` to główny regulator** czasu i liczby wyników: niższy próg = więcej par do porównania =
-  wolniej i więcej (często błahych) klonów. 50 to rozsądny start dla znaczącej duplikacji.
-- `--similarity` (Type-3, AST) jest droższe niż detekcja tokenowa — włączaj świadomie dla JS/TS, nie na cały skan.
-- Domyślne pomijanie plików > 1 MB (`--max-size`) i respektowanie `.gitignore` chronią przed skanowaniem
-  wygenerowanego/zewnętrznego kodu, który zawyżałby duplikację i czas.
-- **Interpretacja wyniku ważniejsza niż sama liczba.** Wysoki procent duplikacji nie zawsze znaczy zły
-  kod: powtarzalne testy, wygenerowane modele, boilerplate frameworka bywają „duplikacją" z natury. Dlatego
-  zaczynaj od `--min-tokens 50` (znaczące bloki), pomijaj wygenerowane ścieżki `-i`, a zamierzoną
-  duplikację wyłączaj `--ignore-pattern`/`cpd-disable`. Cel to wychwycić realny copy-paste do ekstrakcji,
-  nie ścigać każdy powtórzony wiersz.
-- W trybie bramki na starym projekcie **nie zaczynaj od zerowego progu** — ustal baseline (przepis 10)
-  albo próg wyższy niż obecny stan i dokręcaj z czasem, inaczej pierwszy przebieg zablokuje wszystko.
+1. Do odczytu przez agenta używaj `-r json -o <katalog>` albo `--no-colors`: konsola ma kody ANSI
+   i ramki tabel. Raport JSON: `statistics.total` (`clones`, `duplicatedLines`, `percentage`) i lista
+   `duplicates` z polami `kind`, `firstFile`, `secondFile`, `lines`, `tokens`.
+2. Domyślnie jscpd widzi tylko kopie dosłowne. Kopie z pozmienianymi nazwami wymagają
+   `--ignore-identifiers`, różniące się stałymi `--ignore-literals`, zbliżone funkcje JS i TS
+   `--similarity 0.8`, a kopia JS przeniesiona do pliku TS `--cross-formats js-ts`. Raport „czysto”
+   bez tych opcji nie znaczy, że nikt niczego nie skopiował.
+3. `--min-tokens` (domyślnie 50) to główny regulator: wyżej — tylko znaczące klony, niżej — więcej
+   szumu. Za wysoki próg daje „0 klonów” na małych blokach.
+4. Zakres skanu ogranicz `-i "**/node_modules/**,**/dist/**"` i `-f`; `.gitignore` jest respektowany
+   domyślnie (`--no-gitignore` wyłącza). Wygenerowany kod zawyża wynik.
+5. W starym projekcie nie zaczynaj od progu 0: zapisz linię bazową (`--baseline --update-baseline`),
+   a w CI blokuj tylko nowe klony (`--fail-on-new-clones`). Plik linii bazowej trzymaj w repozytorium.
+6. Kody wyjścia: 0 — brak przekroczeń; 1 — `--threshold` przekroczony, `--exit-code` przy dowolnym
+   klonie albo nowe klony ponad `--fail-on-new-clones`. Bez tych opcji kod jest 0 mimo klonów.
+7. Pliki próbne i raporty trzymaj w `$TMPDIR` (w nim `rm` kasuje od razu), nie w `~` (zamknięty do zapisu).
 
-## 8. Typowe błędy: objaw → przyczyna → naprawa
+## 4. Przepisy
+
+### Przepis 1: skan katalogu i raport JSON
+
+```bash przepis
+mkdir -p src
+printf 'export function przetworz(lista) {\n  const wynik = [];\n  for (const z of lista) {\n    if (z.kwota > 100 && z.status === "nowe") {\n      wynik.push({ id: z.id, brutto: z.kwota * 1.23, klient: z.klient });\n    }\n  }\n  return wynik.sort((a, b) => a.brutto - b.brutto);\n}\n' > src/a.js
+cp src/a.js src/b.js
+jscpd src --min-tokens 20 -r json -o rap --no-colors > /dev/null
+python3 -c "import json; t=json.load(open('rap/jscpd-report.json'))['statistics']['total']; print('klony', t['clones'], 'procent', round(t['percentage']))"
+# oczekiwane: klony 1 procent 50
+```
+
+### Przepis 2: kopia z pozmienianymi nazwami (Type-2)
+
+```bash przepis
+printf 'function suma(ceny) {\n  let wynik = 0;\n  for (const c of ceny) {\n    if (c > 0) {\n      wynik += c * 1.23;\n    }\n  }\n  return Math.round(wynik * 100) / 100;\n}\n' > a.js
+sed 's/suma/razem/; s/ceny/kwoty/g; s/wynik/acc/g; s/\bc\b/k/g' a.js > b.js
+jscpd a.js b.js --min-tokens 15 --no-colors | grep -E '^Found'
+jscpd a.js b.js --min-tokens 15 --ignore-identifiers --no-colors | grep -E 'Clone found'
+# oczekiwane: Found 0 clones.
+# oczekiwane: Clone found (javascript, renamed)
+```
+
+Bez `--ignore-identifiers` ta sama funkcja z innymi nazwami jest niewidoczna. To najczęstszy realny
+copy-paste, więc w audycie włączaj tę opcję świadomie.
+
+### Przepis 3: zbliżone funkcje TS (Type-3) i kopia między JS a TS
+
+```bash przepis
+printf 'export function sumaKoszyka(p: {c:number; n:number}[]): number {\n  let s = 0;\n  for (const x of p) { s += x.c * x.n; }\n  if (s > 1000) { s = s * 0.95; }\n  return Math.round(s * 100) / 100;\n}\n' > e.ts
+printf 'export function wartosc(l: {c:number; n:number}[]): number {\n  let r = 0;\n  for (const y of l) { r += y.c * y.n; }\n  if (r > 2000) { r = r * 0.9; }\n  console.log(r);\n  return Math.round(r * 100) / 100;\n}\n' > f.ts
+jscpd e.ts f.ts --min-tokens 10 --similarity 0.8 --no-colors | grep 'Clone found'
+mkdir -p mix && cp e.ts mix/a.ts && sed 's/: {c:number; n:number}\[\]//; s/): number/)/' e.ts > mix/b.js
+jscpd mix --min-tokens 10 --cross-formats js-ts --no-colors | grep -E '^Found'
+# oczekiwane: similar (ast)
+# oczekiwane: Found 1 clones.
+```
+
+`--similarity` porównuje drzewa składni funkcji JS i TS (kosztowniejsze niż zwykły skan). Bez
+`--cross-formats js-ts` plik `.js` i `.ts` nigdy nie są ze sobą porównywane.
+
+### Przepis 4: bramka procentowa
+
+```bash przepis
+mkdir -p src
+printf 'export function f(a, b) {\n  const w = [];\n  for (const x of a) {\n    if (x.k > b && x.s === "n") {\n      w.push({ i: x.i, v: x.k * 2 });\n    }\n  }\n  return w.sort((p, q) => p.v - q.v);\n}\n' > src/a.js
+cp src/a.js src/b.js && printf 'export const stala = 1;\n' > src/c.js
+jscpd src --min-tokens 20 --threshold 10 -r silent > /dev/null 2>&1 || echo "prog 10%: kod=$?"
+jscpd src --min-tokens 20 --threshold 90 -r silent > /dev/null 2>&1 && echo "prog 90%: kod=$?"
+# oczekiwane: prog 10%: kod=1
+# oczekiwane: prog 90%: kod=0
+```
+
+### Przepis 5: linia bazowa — blokuj tylko nowe klony
+
+```bash przepis
+mkdir -p src
+printf 'export function f(a, b) {\n  const w = [];\n  for (const x of a) {\n    if (x.k > b && x.s === "n") {\n      w.push({ i: x.i, v: x.k * 2 });\n    }\n  }\n  return w.sort((p, q) => p.v - q.v);\n}\n' > src/a.js
+cp src/a.js src/b.js
+jscpd src --min-tokens 20 --baseline .jscpd-baseline.json --update-baseline --no-colors > /dev/null
+jscpd src --min-tokens 20 --baseline .jscpd-baseline.json --fail-on-new-clones -r silent > /dev/null 2>&1 && echo "stary dług: kod=$?"
+cp src/a.js src/c.js
+jscpd src --min-tokens 20 --baseline .jscpd-baseline.json --fail-on-new-clones --no-colors > wynik.txt 2>&1 || echo "nowy klon: kod=$?"
+grep 'not in the baseline' wynik.txt
+# oczekiwane: stary dług: kod=0
+# oczekiwane: nowy klon: kod=1
+# oczekiwane: 1 new clones not in the baseline
+```
+
+W pull requeście zamiast pliku działa `--baseline-from-ref origin/main --fail-on-new-clones`: jscpd
+skanuje drzewo gałęzi bazowej tą samą konfiguracją (wymaga repozytorium git z tą gałęzią).
+
+### Przepis 6: raporty dla ludzi i CI
+
+```bash przepis
+mkdir -p src
+printf 'export function f(a, b) {\n  const w = [];\n  for (const x of a) {\n    if (x.k > b && x.s === "n") {\n      w.push({ i: x.i, v: x.k * 2 });\n    }\n  }\n  return w.sort((p, q) => p.v - q.v);\n}\n' > src/a.js
+cp src/a.js src/b.js
+jscpd src --min-tokens 20 -r html,sarif,markdown,badge -o rap --no-colors > /dev/null
+ls rap
+# oczekiwane: jscpd-report.html
+# oczekiwane: jscpd-report.sarif
+```
+
+SARIF wczytuje GitHub Code Scanning (`--sarif-error-tokens 100` podnosi duże klony do „error”),
+`codeclimate` (alias `gitlab`) — raport jakości GitLaba, `markdown` — komentarz do PR.
+
+## 5. Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| „0 klonów", choć kod się powtarza | za wysoki `--min-tokens` (mały blok poniżej progu) | zejdź do 20–30 (przepis 2) |
-| za mało plików w raporcie | domyślne respektowanie `.gitignore` | `--no-gitignore` albo popraw `.gitignore` |
-| duplikacja zawyżona | skanowane `node_modules`/`dist`/wygenerowane | `-i "**/node_modules/**,…"`, `-f` na właściwe języki |
-| „skopiowane i przemianowane" nie wykryte | domyślnie tylko Type-1 (dokładne) | `--ignore-identifiers` (Type-2, przepis 6) |
-| near-miss JS/TS nie wykryte | `--similarity` domyślnie 1 (tylko dokładne) | `--similarity 0.85` (przepis 8) |
-| bramka nie przerywa mimo klonów | brak `--threshold`/`--exit-code` | dodaj `--threshold P` lub `--exit-code` |
-| baseline nie działa | brak pliku albo `--fail-on-new-clones` bez baseline | najpierw `--update-baseline`, potem porównuj |
-| duży plik pominięty | domyślny limit `--max-size 1mb` | `--max-size 2mb` (przepis 18) |
+| „Found 0 clones”, choć kod się powtarza | za wysoki `--min-tokens` albo kopia przemianowana | obniż do 20–30; `--ignore-identifiers` |
+| kopia `.js` → `.ts` niewykryta | formaty porównywane osobno | `--cross-formats js-ts` |
+| w wyjściu sekwencje `^[[90m` | kolory ANSI w konsoli | `--no-colors` albo `-r json -o katalog` |
+| za mało plików w raporcie | respektowany `.gitignore`, limit 1 MB | `--no-gitignore`, `--max-size 2mb` |
+| duplikacja zawyżona | skanowane `node_modules`, `dist`, kod generowany | `-i "**/node_modules/**,**/dist/**"`, `-f` |
+| bramka CI przechodzi mimo klonów | brak `--threshold`, `--exit-code` | dodaj jedną z tych opcji |
+| `--fail-on-new-clones` bez skutku | brak `--baseline` albo `--baseline-from-ref` | najpierw `--update-baseline` |
+| `-r silent` nadal wypisuje wiersz podsumowania | tak działa reporter `silent` | przekieruj wyjście do `/dev/null` |
+| `--semantic` pobiera 548 MB | model osadzeń ściągany z sieci | nie używaj w CI; do klonów wystarczą Type-1–3 |
+| `--dead-code` zgłasza wszystkie pliki | brak punktów wejścia | `--entry "src/main.*"` albo `knip` |
 
-## 9. Checklista
+## 6. Pliki paczki
 
-- [ ] `--min-tokens` dobrany (start 50; niżej przy audycie drobnej duplikacji).
-- [ ] Zakres skanu ograniczony: `-f` właściwe języki, `-i` bez `node_modules`/`dist`/`.venv`.
-- [ ] Klony przemianowane/near-miss: rozważ `--ignore-identifiers` i `--similarity` (JS/TS).
-- [ ] Bramka CI: `--threshold P` lub `--baseline-from-ref origin/main --fail-on-new-clones 0`.
-- [ ] Raport dla ludzi (HTML) i dla automatu (JSON/SARIF) — `--output` do `$TMPDIR`/projektu.
-- [ ] Baseline (jeśli używany) wersjonowany w repo, nie w `$TMPDIR`.
-- [ ] jscpd obok `bramka` (poprawność), nie zamiast; wynik → decyzja o ekstrakcji przez człowieka.
-- [ ] Próby i raporty w `$TMPDIR`, nie w projekcie ani `~`.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/opcje-i-wdrozenie.md` | pełna tabela opcji, plik `.jscpd.json`, wdrożenie w starym projekcie i w CI, analizy poboczne (`--summary`, `--complexity`, `--history`) |
 
-## 10. Ścieżka nauki
+---
 
-1. **Skan i czułość (10 min).** Przepisy 1–2: konsola, `--min-tokens`, pułapka „0 klonów".
-2. **Raporty.** Przepisy 3–4, 16: JSON+`jq`, HTML, badge/markdown.
-3. **Bramki CI.** Przepisy 5, 17: `--threshold`, `--exit-code`, skan całego projektu z progiem.
-4. **Klasy klonów.** Przepisy 6–9: Type-2 (`--ignore-identifiers`), literały, Type-3 (`--similarity`), tryby.
-5. **Baseline i git.** Przepisy 10–12: baseline, `--fail-on-new-clones`, `--baseline-from-ref`, `--blame`.
-6. **Zakres, config i CI.** Przepisy 13–15, 18–20, sekcja 6: `-f`/`-i`, `--ignore-pattern`,
-   `.jscpd.json`, SARIF/codeclimate/openmetrics, `--max-size`/`--workers`; jscpd obok `bramka` w potoku.
-
-Dobra kolejność wdrożenia w projekcie: (1) jednorazowy skan `--reporters console,html` dla oceny stanu;
-(2) ustalenie `.jscpd.json` z rozsądnym `minTokens` i `ignore`; (3) baseline istniejącego długu; (4) w
-CI `--baseline-from-ref origin/main --fail-on-new-clones 0`, żeby blokować nowy copy-paste bez walki ze
-starym; (5) okresowy przegląd raportu HTML z zespołem i ekstrakcja największych klonów do wspólnego kodu.
-
-## 11. Licencja
-
-jscpd — **MIT**: bez ograniczeń użycia komercyjnego, dowolna modyfikacja i redystrybucja pod warunkiem
-zachowania noty. Wersja 5.2.0 (silnik Rust) na tym serwerze obsługuje pełny zakres reporterów i klas
-klonów użytych w przepisach powyżej.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `jscpd` · danaco-id-0756 · plik `SKILL.md`

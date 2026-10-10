@@ -3,7 +3,7 @@ skill: python-tekst-pl
 danaco-id: danaco-id-0442
 program: python-tekst-pl
 plik: references/morfeusz-i-slowosiec.md
-temat: "Morfeusz 2 (analiza, generowanie, tagi, ign) i Słowosieć 4.2 w pakiecie wn: struktura wyników, pułapki, zmienne środowiska, licencje"
+temat: "Morfeusz 2 (analiza, generowanie, tagi, ign) i Słowosieć 4.2 w pakiecie wn: struktura wyników, pułapki, zmienne środowiska"
 ---
 
 # Morfeusz 2 i Słowosieć 4.2 w Pythonie
@@ -23,7 +23,6 @@ października 2026).
 4. Słowosieć w pakiecie wn
 5. Zmienne środowiska i nakładka
 6. Zastosowania w tekstach
-7. Licencje
 
 ## 1. Morfeusz: analiza
 
@@ -36,7 +35,7 @@ m.analyse("kotami")
 `analyse` zwraca listę krotek `(początek, koniec, interpretacja)`. Interpretacja to krotka
 `(forma, lemat, tag, nazwy, kwalifikatory)`, więc lemat to `x[2][1]`, a tag `x[2][2]`. Morfeusz podaje wszystkie
 możliwe interpretacje: pierwsza bywa nietypowa (dla „kotami” pierwsza to `('kotami', 'kota', 'subst:pl:inst:f')`),
-dlatego przejrzyj wszystkie, zamiast brać `[0]`. Lemat bywa z dopiskiem po dwukropku (na przykład „mieć:v1”): obcinaj go
+dlatego przejrzyj wszystkie, zamiast brać `[0]`. Lemat bywa z dopiskiem po dwukropku (na przykład „zamek:Sm3~a”): obcinaj go
 poleceniem `lemat.split(":")[0]`. Dla „domami” lematem jest „dom”.
 
 ## 2. Morfeusz: generowanie form
@@ -87,12 +86,6 @@ a próba nadpisania `WN_DATA_DIR` nie ma efektu.
 - Dobór synonimu do nagłówka: synsety w zamierzonym znaczeniu (`scripts/synsety.py`), a gotowe synonimy w formie z tekstu daje
   program `synonimy`.
 - Kategorie nadrzędne do nawigacji sklepu: `hypernyms()`.
-
-## 7. Licencje
-
-Morfeusz 2 i słownik SGJP: licencja BSD-podobna z zachowaniem informacji o autorach. Słowosieć (plWordNet) 4.2: licencja plWordNet
-(odrębna, z możliwością użycia komercyjnego); cytując definicje w materiale, podaj źródło. Dobór słowa bez cytowania nie rodzi
-obowiązków.
 
 ---
 

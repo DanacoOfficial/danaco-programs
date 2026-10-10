@@ -83,16 +83,10 @@ wychodzi wyłącznie przez pośrednika na portach 80 i 443. Bezpośrednie połą
 - Argument `OBRAZ` może być adresem `http` lub `https`; wtedy pobranie obrazu też idzie przez pośrednika.
 - `autotrace` i inne lokalne wektoryzatory nie potrzebują sieci w ogóle.
 
-Limity środowiska `run_program`: 600 s domyślnie, 40 plików i 1,5 GB wyników. Dla `vectorizer-ai` istotny jest
+Wywołanie przez narzędzie `uruchom` serwera MCP ma domyślny limit 3600 s. Dla `vectorizer-ai` istotny jest
 czas, który zależy od odpowiedzi zewnętrznego API, a nie od serwera Nexusa.
 
-## 5. Warunki usługi i wynik dla klienta
-
-Sam skrypt kliencki nie ma odrębnej licencji ograniczającej użycie. Usługa, z którą się łączy (Vectorizer.AI),
-działa na własnych, komercyjnych warunkach dostawcy. Cennik, prawa do przetworzonej grafiki i limity użycia
-reguluje umowa lub regulamin dostawcy, a nie licencja otwartego oprogramowania. Przed komercyjnym
-wykorzystaniem wyniku dla klienta sprawdź aktualny regulamin usługi, bo może się zmieniać niezależnie od tego
-skilla.
+## 5. Wynik dla klienta
 
 Pliki wynikowe w trybie `test` mają znak wodny i nie nadają się do materiałów klienta. Do identyfikacji
 wizualnej używaj wyniku z trybu `production` po akceptacji jakości.

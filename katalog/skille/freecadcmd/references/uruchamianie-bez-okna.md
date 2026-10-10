@@ -21,7 +21,7 @@ skryptów opisuje `skrypty-part-i-partdesign.md`.
 parametryczny system CAD sterowany skryptami Pythona. W skryptach dostępne są moduły `Part`,
 `PartDesign`, `Mesh` i `Draft` (bez widoku). Moduły interfejsu (`FreeCADGui`) są niedostępne,
 bo nie ma okna. Polecenie nie wymaga serwera ekranu ani `xvfb-run`: wszystkie próby na serwerze
-Danaco działały bezpośrednio. Do pracy w oknie służy osobne polecenie `freecad` (skill `freecad`).
+Danaco działały bezpośrednio. Nakładka `freecad` z oknem leży w `bin/`, ale nie jest programem katalogu.
 
 Z rejestru: wersja sprawdza się poleceniem `freecadcmd --version`, a próba działania to
 `freecadcmd --version >/dev/null 2>&1`; wynik weryfikacji z 2026-10-01 to „działa”.
@@ -52,7 +52,7 @@ wyniki (na serwerze `$TMPDIR` albo katalog projektu), nie w `/danaco-nexus/danac
 Skrypt odczytuje zmienne przez `os.environ.get(NAZWA, domyslna)`, więc wywołanie jest jednowierszowe:
 
 ```bash
-PREFIKS=wariant-a DLUGOSC=120 freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
+PREFIKS=wariant-a DLUGOSC=120 bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py
 ```
 
 Zmienne tej paczki:

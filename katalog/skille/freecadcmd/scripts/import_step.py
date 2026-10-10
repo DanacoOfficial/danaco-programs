@@ -6,7 +6,7 @@
 otaczającego.
 
 Zmienna środowiskowa: PLIK_STEP (domyślnie produkt.step w katalogu bieżącym).
-Uruchomienie: freecadcmd $SKILL_DIR/scripts/import_step.py
+Uruchomienie: bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/import_step.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

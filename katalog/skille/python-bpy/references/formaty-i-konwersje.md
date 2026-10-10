@@ -11,13 +11,13 @@ temat: "Import, eksport i konwersje formatów 3D w bpy: glTF, GLB, STL, OBJ; kom
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy zamieniasz format modelu 3D w potoku, importujesz model klienta
-przed renderem, eksportujesz GLB pod dalszą obróbkę albo widzisz w logu ostrzeżenia o Draco i
+przed renderem, eksportujesz GLB pod dalszą obróbkę, kompresujesz go Draco albo widzisz ostrzeżenia o Draco i
 MeshOptimizer. Operatory z tabelami wartości są w `references/opcje-api-bpy.md`.
 
 ## Spis treści
 
 1. Obsługiwane formaty
-2. Ostrzeżenia o Draco i MeshOptimizer
+2. Kompresja Draco i MeshOptimizer
 3. Eksport sceny do GLB i STL
 4. Konwersja STL do GLB
 5. Kontrola modelu po imporcie
@@ -36,16 +36,18 @@ potrzeba zewnętrznych konwerterów. Operatory użyte i opisane w paczce:
 | STL | `bpy.ops.wm.stl_import` | `bpy.ops.wm.stl_export` |
 | OBJ | `bpy.ops.wm.obj_import` | operator `wm` o analogicznej nazwie, po sprawdzeniu `hasattr` |
 
-## 2. Ostrzeżenia o Draco i MeshOptimizer
+## 2. Kompresja Draco i MeshOptimizer
 
-W log pojawiają się wiersze `Draco is not available` i `MeshOptimizer is not available`, w tym
-jako `ERROR` w wyjściu wtyczki `io_scene_gltf2`. Oznaczają, że w tym środowisku `bpy` brakuje
-bibliotek kompresji geometrii. Eksport mimo to się udaje, ale plik GLB jest większy niż byłby z
-kompresją.
+Pakiet `bpy` nie zawierał bibliotek pomostowych `libbf_intern_draco_bridge.so` i
+`libbf_intern_meshopt_bridge.so`, więc wtyczka `io_scene_gltf2` wypisywała `Draco is not available`
+i `MeshOptimizer is not available` i eksportowała bez kompresji. 10.10.2026 skopiowano je z
+Blendera 5.2.1 tej samej kompilacji (`build hash 9e2066aef7ef`) do `bpy/lib` środowiska. Teraz
+`export_draco_mesh_compression_enable=True` działa: kula 64×32 ma 40 988 B zamiast 282 828 B, a
+plik skompresowany importuje się z powrotem. Gdy ostrzeżenia wrócą (np. po aktualizacji `bpy`),
+sprawdź obecność obu plików w `bpy/lib`.
 
-Gdy potrzebny jest skompresowany GLB pod web, wyeksportuj go z `bpy` bez kompresji, a kompresję
-dodaj później na gotowym pliku programami `gltf-transform` albo `gltfpack`. Nie szukaj w
-skrypcie opcji kompresji eksportera: bez bibliotek nie zadziała.
+Do pełnej optymalizacji pod web (tekstury KTX2, upraszczanie siatki, łączenie węzłów) używaj
+`gltf-transform` albo `gltfpack` na gotowym pliku.
 
 ## 3. Eksport sceny do GLB i STL
 
@@ -78,14 +80,14 @@ nazwie, nazwij plik wejściowy tak, jak ma się nazywać obiekt.
 python-bpy $SKILL_DIR/scripts/konwersje-3d.py kontrola --model out/kula_roundtrip.glb
 ```
 
-Wynik zmierzony: `OBIEKT PO REIMPORCIE: kula MESH 2018`. To liczba wierzchołków po przejściu
+Wynik zmierzony: `OBIEKT PO REIMPORCIE: kula MESH 2020`. To liczba wierzchołków po przejściu
 STL → GLB → import (jest większa niż liczba wierzchołków kuli
 przed konwersją, więc nie porównuj jej z siatką wyjściową). Import glTF trwał `0.00s` według logu wtyczki.
 
 Sens kontroli: policz obiekty i wierzchołki zaraz po imporcie, zanim zaczniesz kosztowny render
 Cycles. Jeśli plik od klienta wczytał się z inną liczbą obiektów niż oczekujesz albo z zerem
 wierzchołków, naprawa pliku jest tańsza przed renderem niż po nim. Porównuj liczby z wartościami
-oczekiwanymi dla danego modelu, nie z liczbą 2018, która dotyczy kuli próbnej.
+oczekiwanymi dla danego modelu, nie z liczbą 2020, która dotyczy kuli próbnej.
 
 ## 6. Import modelu klienta i render
 

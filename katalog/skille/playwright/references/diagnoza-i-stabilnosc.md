@@ -1,4 +1,16 @@
+---
+skill: playwright
+danaco-id: danaco-id-1046
+program: playwright
+plik: references/diagnoza-i-stabilnosc.md
+temat: "Diagnoza czerwonych i niestabilnych testów, analiza śladu bez GUI, silnik, który nie startuje"
+---
+
 # Diagnoza porażek i stabilność testów
+
+## Kiedy czytać ten plik
+
+Gdy test jest czerwony albo „czasem nie przechodzi”, gdy silnik przeglądarki nie startuje, albo gdy trzeba przeczytać ślad trace.zip w wierszu poleceń.
 
 Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0).
 
@@ -11,10 +23,10 @@ Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0).
    `node_modules/.bin/playwright test plik.spec.mjs -g "tytuł" --repeat-each=20`.
    0/20 porażek → nie odtwarza się (zależność od kolejności/danych – patrz §3); 20/20 → deterministyczny
    (najpewniej błąd aplikacji albo nieaktualny test); kilka/20 → test niestabilny (§2).
-3. **Ślad bez GUI – `playwright trace`** (sprawdzone na śladzie z `examples/02-flaky-diagnoza`):
+3. **Ślad bez GUI – `playwright trace`** (sprawdzone na śladzie z `assets/niestabilny`):
    ```bash
    node_modules/.bin/playwright trace open test-results/<test>/trace.zip
-   node_modules/.bin/playwright trace actions        # oś czasu kroków z czasami i ✗ przy porażce
+   node_modules/.bin/playwright trace actions        # oś czasu kroków z czasami i (porażka) przy porażce
    node_modules/.bin/playwright trace errors         # błąd ze stosem, oczekiwane/otrzymane
    node_modules/.bin/playwright trace requests       # sieć: statusy, czasy
    node_modules/.bin/playwright trace console        # konsola przeglądarki
@@ -22,7 +34,7 @@ Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0).
    node_modules/.bin/playwright trace close
    ```
    Przykład z oś czasu: `Click 39ms` → `Wait for timeout 303ms` → `Get text content 3ms` →
-   `Expect "toBe" ✗` (Expected "1", Received "0") – od razu widać sen zamiast asercji web-first.
+   `Expect "toBe" (porażka)` (Expected "1", Received "0") – od razu widać sen zamiast asercji web-first.
    Pełny podgląd GUI: `playwright show-trace --host 127.0.0.1 --port 19011 trace.zip` + tunel SSH.
 4. **Napraw przyczynę, potem potwierdź** tym samym `--repeat-each=20`. Zmiana `timeout` na większy
    to naprawa tylko wtedy, gdy operacja naprawdę trwa długo (raport z przetwarzania, eksport PDF).
@@ -73,3 +85,8 @@ PWDEBUG=console node_modules/.bin/playwright test -g "tytuł"           # obiekt
 ```
 `--debug`, `--ui`, `codegen` wymagają ekranu – na serwerze nie działają (UI mode da się wystawić:
 `--ui-host 127.0.0.1 --ui-port 19012` + tunel SSH, ale to rzadko potrzebne, skoro jest `playwright trace`).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `playwright` · danaco-id-1046 · plik `references/diagnoza-i-stabilnosc.md`

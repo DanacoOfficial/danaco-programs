@@ -1,7 +1,7 @@
 ---
 name: python-copy
-description: "python-copy to Python 3.12 warsztatu copywritera z bibliotekami morfeusz2, wordfreq, pronouncing, pyphen, textstat, trafilatura, fonttools, scipy i copylib (fonetyka polska, odmiana fraz przez przypadki i liczebniki, zdania, frekwencje, baza kolokacji) do własnych skryptów. Sięgaj po ten skill przy zleceniach: własny skrypt z odmianą nazw produktów w szablonie, masowa analiza fonetyczna lub frekwencyjna słów, generator wariantów z odmianą i rymami, dostęp do bazy kolokacji z kodu, liczebniki w koszyku, wołacz w mailingu. Gotowe polecenia dla jednej czynności to synonimy, kolokacje, odmiana, rymy i rytm; rozbudowana redakcja tekstu to copy-redakcja."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Python: PSF; Morfeusz 2 i SGJP: BSD-2-Clause; wordfreq: Apache-2.0; biblioteka copylib: własność Danaco"
+description: "Uruchamia Python 3.12 warsztatu copywritera z bibliotekami morfeusz2, wordfreq, pronouncing, pyphen, textstat, trafilatura, fonttools, scipy i copylib (fonetyka polska, odmiana fraz przez przypadki i liczebniki, zdania, frekwencje, baza kolokacji) do własnych skryptów. Sięgaj po ten skill przy zleceniach: własny skrypt z odmianą nazw produktów w szablonie, masowa analiza fonetyczna lub frekwencyjna słów, generator wariantów z odmianą i rymami, dostęp do bazy kolokacji z kodu, liczebniki w koszyku, wołacz w mailingu. Gotowe polecenia dla jednej czynności to synonimy, kolokacje, odmiana, rymy i rytm; redakcja stylu i typografii to copy-styl, czytelnosc i typografia-pl."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0437
@@ -36,7 +36,7 @@ Czego `python-copy` nie robi:
 
 - nie jest gotowym poleceniem do jednej czynności (do tego `synonimy`, `kolokacje`, `odmiana`, `rymy`, `rytm`),
 - nie sprawdza pisowni i interpunkcji (to `copy-sprawdz`, `languagetool`),
-- nie ocenia całego tekstu (to `copy-redakcja`),
+- nie ocenia całego tekstu (to `copy-styl` i `czytelnosc`),
 - nie ma dostępu do sieci poza tym, co udostępnia piaskownica.
 
 ## 2. Kiedy użyć `python-copy`, a kiedy innego programu
@@ -51,7 +51,7 @@ Czego `python-copy` nie robi:
 | jedno słowo: z czym się łączy | `kolokacje` |
 | jedna fraza: odmiana | `odmiana` |
 | rymy, rytm, slogany | `rymy`, `rytm` (skill `copy-slogany-naglowki`) |
-| redakcja całego tekstu | `copy-redakcja` |
+| redakcja całego tekstu | `copy-styl`, `czytelnosc`, `typografia-pl` |
 
 ## 3. Instalacja i ścieżki
 
@@ -94,7 +94,7 @@ python-copy -c "from copylib.odmiana import odmien_fraze; print(odmien_fraze('no
 | `fonetyka.liczba_sylab`, `akcent`, `klucz_rymu`, `podzial_na_sylaby` | fonetyka polska |
 
 Szczegóły odmiany, liczebników, nazw obcych i wołacza: `references/copylib-odmiana-i-szablony.md`. Dane,
-tabele bazy kolokacji, skala Zipfa i licencje: `references/dane-warsztatu-i-kolokacje.md`.
+tabele bazy kolokacji i skala Zipfa: `references/dane-warsztatu-i-kolokacje.md`.
 
 ## 5. Zasady działania
 
@@ -105,7 +105,6 @@ tabele bazy kolokacji, skala Zipfa i licencje: `references/dane-warsztatu-i-kolo
 4. W formalnej korespondencji używaj wołacza („Szanowna Pani Anno”), nie mianownika.
 5. Dane są tylko do odczytu. Własne zestawienia zapisuj w katalogu zadania.
 6. Mocne słowa (idealny, najlepszy) w tekście reklamowym sprawdź prawnie (`copy-claimy`).
-7. Dane źródłowe (Wikisłownik, FineWeb-2) mają licencje wymagające atrybucji przy publikowaniu fragmentów.
 
 ## 6. Przepisy
 
@@ -173,6 +172,7 @@ python-copy -c "from copylib.wspolne import zipf; print('zipf-ok' if zipf('kawa'
 
 ```bash przepis
 python-copy $SKILL_DIR/scripts/zestawienie-kolokacji.py smak --limit 10
+# opcja-spoza-pomocy: --limit — opcja skryptu scripts/zestawienie-kolokacji.py
 # oczekiwane: słodki
 ```
 
@@ -294,6 +294,8 @@ Zestawienie kolokacji czasowników z rzeczownikiem:
 
 ```bash
 python-copy scripts/zestawienie-kolokacji.py oferta --wzorzec czas+rzecz --limit 10
+# opcja-spoza-pomocy: --wzorzec — opcja skryptu scripts/zestawienie-kolokacji.py
+# opcja-spoza-pomocy: --limit — opcja skryptu scripts/zestawienie-kolokacji.py
 ```
 
 Częstość listy słów z pliku:
@@ -442,18 +444,12 @@ Odpowiedzi przesądzają o przypadkach, liczebnikach, progu częstości i miejsc
 
 Wzorzec: `scripts/opisy-z-odmiana.py`.
 
-## 22. Licencja programu
-
-Python: licencja PSF. Morfeusz 2 i SGJP: BSD-2-Clause. wordfreq: Apache-2.0 (dane CC BY-SA 4.0). Biblioteka
-`copylib`: własność Danaco. Dane warsztatu: Wikisłownik CC BY-SA 3.0 i GFDL, FineWeb-2 ODC-BY 1.0, plWordNet
-(użycie komercyjne dozwolone).
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `references/copylib-odmiana-i-szablony.md` | gdy piszesz szablon z odmianą, liczebnikami, markami obcymi lub wołaczem |
-| `references/dane-warsztatu-i-kolokacje.md` | gdy zapytujesz bazę kolokacji, sprawdzasz częstość słów albo licencje danych |
+| `references/dane-warsztatu-i-kolokacje.md` | gdy zapytujesz bazę kolokacji, albo sprawdzasz częstość słów |
 | `scripts/opisy-z-odmiana.py` | gdy potrzebujesz wzorca generatora opisów z odmianą i zgodnym orzeczeniem (przepisy 7 i 10) |
 | `scripts/zestawienie-kolokacji.py` | gdy potrzebujesz zestawienia kolokacji słowa z bazy (przepis 9) |
 

@@ -1,7 +1,7 @@
 ---
 name: mmdc
 description: "Polecenie mmdc (Mermaid CLI 11.17.0) renderuje diagramy Mermaid (flowchart, sekwencji, klas, ER, stanów, Gantta, wykres kołowy, mindmap) z pliku mmd albo z bloków mermaid w Markdown do SVG, PNG i PDF, uruchamiając Chromium w tle przez Puppeteer, w około sekundę na diagram. Sięgaj po ten skill, gdy pada: zrób diagram z tekstu, diagram przepływu lub sekwencji, diagram Gantta harmonogramu, bloki mermaid z README zamień na obrazy, diagram w ciemnym motywie z przezroczystym tłem, diagram w kolorach marki, SVG z diagramem do PDF, błąd Chromium w piaskownicy agenta (no-sandbox, pcfg.json), puste prostokąty w SVG po konwersji (foreignObject)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program Mermaid CLI i biblioteka Mermaid: licencja MIT; Puppeteer: Apache-2.0; Chromium: licencje BSD i pokrewne"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0582
@@ -255,10 +255,11 @@ ls gladki.svg
 ```bash przepis
 echo 'to nie jest poprawny mermaid {{{' > zly.mmd
 echo '{"args":["--no-sandbox"]}' > pcfg.json
-mmdc -p pcfg.json -i zly.mmd -o zly.svg > log.txt 2>&1
-echo "kod=$?"
-ls zly.svg 2>/dev/null | wc -l
+kod=0; mmdc -p pcfg.json -i zly.mmd -o zly.svg > log.txt 2>&1 || kod=$?
+echo "kod=$kod"
+if [ -e zly.svg ]; then echo "plik powstał"; else echo "brak pliku"; fi
 # oczekiwane: kod=1
+# oczekiwane: brak pliku
 ```
 
 ### Przepis 10: motyw marki bez foreignObject
@@ -270,7 +271,7 @@ flowchart LR
 KONIEC
 sh $SKILL_DIR/scripts/przygotuj-konfiguracje.sh konfiguracja
 mmdc -q -p konfiguracja/pcfg.json -c konfiguracja/motyw-marki.json -b '#0B0D14' -i marka.mmd -o marka.svg
-grep -c foreignObject marka.svg
+grep -c foreignObject marka.svg || true
 # oczekiwane: 0
 ```
 
@@ -393,21 +394,7 @@ Wzorzec ma zawsze część stałą i część wyboru:
 - konfiguracja: `-c` (motyw marki, kształt krawędzi),
 - Markdown: wejście `.md` i wyjście `.md` z obrazami obok.
 
-## 14. Szablon notatki do zlecenia
-
-Przy zleceniu na diagramy zapisz w notatce zadania (nie w repozytorium):
-
-| Pole | Wartość |
-|---|---|
-| typ diagramu | flowchart, sekwencja, klasy, ER, stan, Gantt, pie |
-| źródło | ścieżka pliku `.mmd` lub `.md` |
-| format wyniku | SVG, PNG, PDF |
-| motyw i tło | opcje `-t`, `-b` albo plik konfiguracji |
-| skala i rozmiar | `-s`, `-w`, `-H` |
-| kontrola | kod wyjścia, liczba `foreignObject`, obejrzenie |
-| pliki | ścieżki wyników |
-
-## 15. Czego nie robić
+## 14. Czego nie robić
 
 - Nie uruchamiaj `mmdc` w piaskownicy agenta bez `-p pcfg.json`.
 - Nie ufaj samemu istnieniu pliku wyjściowego: sprawdzaj kod wyjścia.
@@ -417,7 +404,7 @@ Przy zleceniu na diagramy zapisz w notatce zadania (nie w repozytorium):
 - Nie wstawiaj diagramu klientowi bez obejrzenia wyniku.
 - Nie zapisuj wyników w `~`.
 
-## 17. Pytania do zleceniodawcy
+## 15. Pytania do zleceniodawcy
 
 Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 
@@ -427,7 +414,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 4. Czy źródło ma zostać w repozytorium obok obrazu?
 5. Jakie są oczekiwane rozmiar i format?
 
-## 18. Pomiary
+## 16. Pomiary
 
 | Operacja | Wynik |
 |---|---|
@@ -436,7 +423,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 | błędne źródło | kod wyjścia 1, brak pliku |
 | Markdown z jednym blokiem | komunikat o jednym znalezionym diagramie, SVG około 12 KB |
 
-## 19. Lista kontrolna przed oddaniem wyniku
+## 17. Lista kontrolna przed oddaniem wyniku
 
 - [ ] Wywołanie miało `-p pcfg.json`.
 - [ ] Kod wyjścia równy 0, plik niepusty.
@@ -446,7 +433,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 - [ ] Liczba obrazów z Markdown zgodna z liczbą bloków.
 - [ ] Wyniki w katalogu projektu; nic w `~`.
 
-## 20. Scenariusze zleceń
+## 18. Scenariusze zleceń
 
 ### Dokumentacja z diagramami w repo
 
@@ -472,7 +459,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 2. SVG lub PNG do dokumentu projektowego.
 3. Dla złożonych harmonogramów użyj narzędzia zarządzania projektem.
 
-## 21. Pojęcia
+## 19. Pojęcia
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -485,7 +472,7 @@ Pytaj tylko wtedy, gdy odpowiedzi nie da się ustalić ze zlecenia:
 | motyw `base` | jedyny motyw respektujący `themeVariables` |
 | `-s` | skala renderowania PNG |
 
-## 22. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

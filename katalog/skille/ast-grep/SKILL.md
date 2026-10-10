@@ -1,117 +1,173 @@
 ---
 name: ast-grep
-description: "Pakiet kompetencji refaktoryzacji strukturalnej: ast-grep 0.45.3 (alias `sg` wycofywany) – wyszukiwanie i przepisywanie kodu po drzewie składni (tree-sitter), nie po tekście: wzorce z meta-zmiennymi `$X`/`$$$ARGS`, 28 języków, reguły YAML z komunikatem, wagą, `fix` i testami, JSON/SARIF/adnotacje GitHub, `outline`; gotowe skrypty: bezpieczny codemod w git (raport trafień, podgląd, zapis, kontrola kompilatorem/testami i automatyczne cofnięcie przy porażce), mapa występowania wzorca z rozkładem wariantów przed migracją, przetestowany zestaw reguł Danaco dla TS/JS, Pythona i Go (luźna równość, console.log, await w pętli, == None, goły except, mutowalne wartości domyślne, defer i sklejanie Sprintf w pętli). Sięgaj po ten skill przy „refaktoryzacja wzorca”, „zmień wywołanie/sygnaturę w całym repo”, „migracja przestarzałego API”, „znajdź wszystkie użycia konstrukcji”, „zakaż wzorca regułą”, „grep bez trafień w komentarzach i napisach”, „codemod bez pisania wtyczki”, „ten sam błąd w innych miejscach”, a także gdy skrypt woła `sg`."
+description: "Wyszukuje i przepisuje kod po drzewie składni (tree-sitter), nie po tekście (ast-grep 0.45.3): wzorce z metazmiennymi $X i $$$ARGS w 28 językach, przepisywanie -r z zapisem -U, reguły YAML z komunikatem, wagą, fix i testami, raporty JSON, SARIF i adnotacje GitHub, mapa symboli outline; w paczce skrypt bezpiecznego codemodu z cofnięciem, mapa wariantów wzorca i przetestowany zestaw reguł Danaco dla TS, Pythona i Go. Używaj zawsze przy „zmień wywołanie albo sygnaturę w całym repozytorium”, „migracja przestarzałego API”, „znajdź wszystkie użycia konstrukcji”, „zakaż wzorca regułą w CI”, „ten sam błąd w innych miejscach”, gdy grep łapie komentarze i napisy."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/ast-grep), offline, bez okna; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0631
+  program: ast-grep
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "0.45.3"
 ---
 
-# ast-grep – pakiet refaktoryzacji strukturalnej i reguł kodu
+# ast-grep — wyszukiwanie i refaktoryzacja po drzewie składni
 
-## Kiedy i po co
+ast-grep parsuje pliki gramatyką tree-sitter i dopasowuje **wzorzec, który wygląda jak kod**:
+`$X` to jeden węzeł, `$$$X` dowolnie wiele węzłów, `$_` węzeł bez przechwytywania. Dzięki temu nie
+trafia w komentarze ani napisy i rozumie zagnieżdżenia. Bez sieci, bez pamięci podręcznej; pliki
+zapisuje tylko przy `-U`.
 
-Gdy zmiana albo wyszukiwanie dotyczy KONSTRUKCJI języka w wielu miejscach: migracja API, zmiana
-sygnatury, zakaz wzorca w CI, znalezienie „tego samego błędu gdzie indziej” po debugowaniu,
-szybki przegląd repozytorium wielojęzycznego. ast-grep parsuje kod (tree-sitter), więc nie trafia
-w komentarze i napisy (sprawdzone: 21 wywołań, 0 trafień w komentarzu i napisie).
+## Kiedy sięgać, a kiedy po inny program
 
-Nie używaj do: zwykłego tekstu (`rg`, `sd`), zmian zależnych od typów i zakresu – rename symbolu
-(LSP: skill `serena`, `gopls rename`), skanów bezpieczeństwa z gotowymi zestawami (`semgrep`),
-reguł, które już ma linter języka (ruff, eslint, golangci-lint – znają typy).
+- Konstrukcja języka w wielu miejscach: migracja API, zmiana sygnatury, zakaz wzorca, „ten sam błąd
+  gdzie indziej” — `ast-grep`.
+- Języki bez gramatyki (szablony, konfiguracje), szybka zamiana „tekstu z nawiasami” — `comby`.
+- Zwykły tekst — `rg` do szukania, `sd` do zamiany.
+- Zmiana zależna od typów i zakresu (rename symbolu z odwołaniami) — `serena` albo `gopls rename`.
+- Gotowe zestawy reguł bezpieczeństwa — `semgrep`; reguły, które już ma linter języka (`ruff`,
+  `eslint`, `golangci-lint`), zostaw linterowi — zna typy.
+- Codemody JS/TS wymagające logiki w JavaScript — `jscodeshift`.
 
-## Model mentalny specjalisty
+## Zasady
 
-1. **Wzorzec to kod z dziurami** – `$X` jeden węzeł, `$$$X` dowolnie wiele, `$_` bez przechwytywania.
-   Gdy nie trafia – nie zgaduj, obejrzyj drzewo (`--debug-query=ast`) i nazwy węzłów.
-2. **Relacje domyślnie patrzą o jeden poziom** – `inside`/`has` prawie zawsze z `stopBy`.
-3. **Najpierw mapa, potem zmiana** – ile trafień, gdzie, jakie warianty; od wzorców szczegółowych
-   do ogólnych.
-4. **ast-grep nie zna typów** – każdy codemod kończy się kompilatorem/testami; zły zamiennik bez
-   tego przechodzi bez ostrzeżenia (sprawdzone: odwrócone argumenty złapał dopiero `tsc`).
-5. **Reguła = kontrakt z testami** – przykłady dobre i złe, kontrola negatywna, komunikat uczący.
-6. **Jedna transformacja = jeden commit** z poleceniem w opisie – zmiana odtwarzalna i do cofnięcia.
+1. **Najpierw mapa, potem zmiana**: ile trafień, gdzie, jakie warianty (`scripts/raport-wzorca.sh`).
+2. **Przepisanie najpierw bez `-U`** — sam diff; `-U` dopiero po przejrzeniu.
+3. **ast-grep nie zna typów ani importów** — po każdym codemodzie kompilator, testy i formater.
+4. **Wzorzec nie trafia? Nie zgaduj** — `--debug-query=ast --lang …` pokazuje drzewo i nazwy węzłów.
+5. **Relacje `inside`/`has` domyślnie patrzą o jeden poziom** — prawie zawsze dopisz `stopBy: end`.
+6. **W skryptach pisz `ast-grep`, nie `sg`** — `sg` jest wycofywanym aliasem, a bez PATH Danaco
+   `/usr/bin/sg` to `newgrp`.
 
-## Uruchamianie
+Kody wyjścia: `run` 0 — są trafienia, 1 — brak; `scan` 1 — jest diagnostyka `error`; `test` 4 —
+nieudany test; 3 — błąd użycia (np. `--stdin` bez `--lang`).
 
-`ast-grep` (`/danaco-nexus/danaco-programs/bin/ast-grep` → `@ast-grep/cli` 0.45.3, bez sieci, bez cache).
-W skryptach zawsze `ast-grep`, nie `sg` (`sg` wypisuje ostrzeżenie o wycofaniu, a bez PATH Danaco
-`/usr/bin/sg` to `newgrp`). Kody wyjścia: `run` 0 = są trafienia, 1 = brak; `scan` 1 = są błędy
-`error`; `test` 4 = test nieudany; 3 = błąd użycia. Pełne opcje: `references/opcje-i-srodowisko.md`.
+## Sposób użycia
 
-## Przepisy
-
-### A. Znajdź konstrukcję / „gdzie jeszcze?”
-```bash
-ast-grep run -l ts -p 'console.log($$$A)' src
-ast-grep run -l py -p '$X not in $L' --json=stream . | jq -r '.file' | sort | uniq -c
-bash scripts/raport-wzorca.sh -l ts -p 'api.$M($$$A)' -m M src        # mapa + rozkład $M
+```bash przepis
+mkdir src && cat > src/serwis.ts <<'KOD'
+// console.log("w komentarzu")
+const s = "console.log(ukryte)";
+var licznik = 0;
+console.log("start", licznik);
+KOD
+echo "trafienia: $(ast-grep run -p 'console.log($$$A)' src/ --json=stream | wc -l)"
+ast-grep run -p 'var $N = $V' -r 'let $N = $V' src/serwis.ts --color never | grep '│+'
+ast-grep run -p 'var $N = $V;' -r 'let $N = $V;' -U src/ && grep -n licznik src/serwis.ts | head -1
+# oczekiwane: trafienia: 1
+# oczekiwane: +let licznik = 0
+# oczekiwane: 3:let licznik = 0;
 ```
 
-### B. Migracja API / zmiana sygnatury (codemod)
-```bash
-bash scripts/refaktor-bezpieczny.sh -l ts -p 'api.get($URL, $OPC)' -r "api.request('GET', \$URL, \$OPC)" -s "tsc -p ." .
-git commit -am "codemod: api.get(u, o) → api.request('GET', u, o)"
+Komentarz i napis nie zostały dopasowane. Pułapka średnika: wzorzec bez `;` dopasował węzeł ze
+średnikiem, a zamiennik go nie miał — diff pokazał `let licznik = 0` bez średnika. Ze średnikiem we
+wzorcu i zamienniku zapis jest poprawny.
+
+### Mapa wzorca przed migracją
+
+```bash przepis
+mkdir src && printf 'api.get("/a");\napi.get("/b", o);\napi.post("/c", d);\n' > src/k.ts
+bash "$SKILL_DIR/scripts/raport-wzorca.sh" -l ts -p 'api.$M($$$A)' -m M src
+# oczekiwane: trafienia: 3, pliki: 1
+# oczekiwane: 2  get
 ```
-Decyzje: czyste drzewo git (skrypt wymusza); kolejność od szczegółowych wzorców; `-s` = kompilator
-+ testy + formater; przy porażce skrypt cofa zmienione pliki. Przykład: `examples/01-migracja-api-ts.md`
-(21 wywołań w 3 krokach, kontrola negatywna). Python: `-s "ruff check . && pytest -q"`; Go:
-`-s "gofmt -l . && go build ./... && go test ./..."`.
 
-### C. Reguły projektu (linter deklaratywny w CI)
-```bash
-cp -r /danaco-nexus/danaco-programs/katalog/skille/ast-grep/scripts/reguly-danaco .ast-grep
-ast-grep test -c .ast-grep/sgconfig.yml
-ast-grep scan -c .ast-grep/sgconfig.yml --format github .     # CI; --format sarif – raport
+Skrypt liczy trafienia na katalog i plik oraz rozkład wartości metazmiennej (`-m M` — które metody).
+Brak trafień: kod 1. Warianty wzorca migruj od najbardziej szczegółowych (`api.get($U, $O)` przed
+`api.get($U)`), inaczej ogólny wzorzec z `$$$` zgubi rozróżnienie.
+
+### Bezpieczny codemod z kontrolą i cofnięciem
+
+```bash przepis
+git init -q && printf 'def f():\n    g()\n' > a.py && git add a.py
+git -c user.email=a@example.com -c user.name=a commit -qm start
+SPR='python3 -c "import ast; ast.parse(open(\"a.py\").read())"'
+bash "$SKILL_DIR/scripts/refaktor-bezpieczny.sh" -l py -p 'g()' -r 'g(' -s "$SPR" . || echo "kod $?"
+git status --short | wc -l
+bash "$SKILL_DIR/scripts/refaktor-bezpieczny.sh" -l py -p 'g()' -r 'h()' -s "$SPR" . | tail -2
+# oczekiwane: SPRAWDZENIE NIEUDANE
+# oczekiwane: kod 4
+# oczekiwane: 0
+# oczekiwane: SPRAWDZENIE OK
 ```
-10 przetestowanych reguł (TS 4, Python 4, Go 2), z `fix` tam, gdzie zamiana zawsze poprawna.
-Nowa reguła – proces w `references/projektowanie-regul.md`; przykład `examples/02-reguly-danaco-skan.md`.
 
-### D. Reguły złożone, `--selector`, `constraints`, `outline`, `--stdin`, SARIF, wydmuszki testów
-`references/przepisy.md` (16 przepisów sprawdzonych 29.09.2026), pułapki `$$$` z `constraints`,
-`inside` bez `stopBy`, średnik przy przepisywaniu.
+`refaktor-bezpieczny.sh` wymaga repozytorium git bez niezatwierdzonych zmian (inaczej kod 2), liczy
+trafienia (powyżej `MAKS`, domyślnie 200 — kod 3), pokazuje podgląd, zapisuje, uruchamia polecenie
+`-s` (kompilator, testy, formater) i przy porażce cofa tylko zmienione pliki (kod 4). Przykłady `-s`:
+`"npx tsc --noEmit && npx vitest run"`, `"ruff check . && pytest -q"`,
+`"gofmt -l . && go build ./... && go test ./..."`. Reguła z polem `fix`: `--regula plik.yml`.
+Po sukcesie: `git diff`, jeden commit na transformację z poleceniem w opisie.
 
-### E. Język bez gramatyki / zamiana „tekst z nawiasami”
-`comby` – `references/comby.md`.
+### Reguły Danaco w projekcie i w CI
 
-## Kryteria jakości efektu
+```bash przepis
+cp -r "$SKILL_DIR/assets/reguly-danaco" .ast-grep
+ast-grep test -c .ast-grep/sgconfig.yml --skip-snapshot-tests | tail -1
+printf 'def f(x, l=[]):\n    if x == None:\n        return 1\n' > a.py
+ast-grep scan -c .ast-grep/sgconfig.yml --report-style short . || echo "bledy, kod $?"
+ast-grep scan -c .ast-grep/sgconfig.yml --filter py-porownanie-z-none -U . && grep -c 'x is None' a.py
+# oczekiwane: test result: ok. 10 passed; 0 failed;
+# oczekiwane: error[py-mutowalny-domyslny]
+# oczekiwane: bledy, kod 1
+# oczekiwane: 1
+```
 
-| Kryterium | Próg / dowód |
+Zestaw ma 10 reguł: TS (luźna równość i nierówność z `fix`, `console.log` poza `catch`, `await`
+w pętli), Python (`== None` i `!= None` z `fix`, goły `except`, mutowalna wartość domyślna), Go
+(`defer` w pętli, `+= fmt.Sprintf` w pętli). `fix` jest tylko tam, gdzie zamiana jest zawsze
+poprawna. W CI: `ast-grep scan -c .ast-grep/sgconfig.yml --format github .`; raport:
+`--format sarif`. Po dopisaniu własnej reguły zapisz snapshoty `ast-grep test -U` i przejrzyj je —
+`-U` akceptuje wszystko.
+
+## Najważniejsze opcje
+
+| Opcja | Działanie |
 |---|---|
-| wzorzec | liczba trafień zgodna z oczekiwaną; 0 w komentarzach/napisach; 10 losowych trafień przejrzanych |
-| codemod | czyste drzewo przed, kompilator + testy po, jeden commit na transformację, raport przed/po |
-| reguła | testy `valid`/`invalid` z przypadkami podchwytliwymi, kontrola negatywna, snapshoty `fix` |
-| komunikat | co, dlaczego, jak poprawić; waga adekwatna (error = poprawność/bezpieczeństwo) |
-| `fix` | tylko gdy zamiana zawsze poprawna; inaczej instrukcja w komunikacie |
-| zgodność z linterem | nie dubluj reguł ruff/eslint w projektach, które je mają |
+| `run -p WZORZEC -l JĘZYK` | jednorazowe wyszukanie; `-r ZAMIENNIK` diff, `-U` zapis |
+| `scan -r PLIK.yml` / `--inline-rules TEKST` / `-c sgconfig.yml` | reguły z pliku, tekstu albo projektu |
+| `--json=stream` | jeden obiekt na wiersz: `file`, `range` (od 0), `text`, `metaVariables` |
+| `--selector KIND`, `-k KIND` | wybór węzła z wzorca w kontekście / szukanie po typie węzła |
+| `--debug-query=ast` | drzewo wzorca (wymaga `--lang`) |
+| `--globs '!**/gen/**'`, `--no-ignore vcs` | zakres plików; `.gitignore` działa tylko w repozytorium git |
+| `--stdin --lang py` | kod z potoku |
+| `-j N` | wątki; na współdzielonym serwerze `-j 2`–`-j 4` |
+| `outline PLIK` | symbole pliku (klasy, funkcje, importy, sygnatury) |
 
-## Lista kontrolna
+## Pułapki
 
-- [ ] Mapa trafień (`raport-wzorca.sh`) przed zmianą; warianty `$M` przejrzane.
-- [ ] Codemod przez `refaktor-bezpieczny.sh` z `-s` (typy/testy); commit z poleceniem.
-- [ ] Formatowanie po przepisaniu (prettier/biome, gofmt, ruff format).
-- [ ] Reguły: `ast-grep test` zielony, kontrola negatywna, ścieżki w `sgconfig.yml` względne.
-- [ ] Skan w CI (`--format github`) i hak przed commitem, jeśli reguła ma chronić na stałe.
+- W Go `fmt.Println($$$A)` parsuje się jako konwersja typu i nie trafia; użyj kontekstu
+  `-p 'func f() { fmt.Println($$$A) }' --selector call_expression`. Po przepisaniu importów pilnuje
+  `goimports -w`.
+- `-i` (tryb interaktywny) w automatyzacji zawiesza skrypt — tylko podgląd i `-U`.
+- `constraints` filtrują po dopasowaniu, a `$$$` nie próbuje kolejnych argumentów — celuj w węzeł
+  (`kind: keyword_argument` z `has`).
+- `ast-grep new project -y` wpisuje do `sgconfig.yml` ścieżki bezwzględne — zamień na względne.
+- Próby i kopie kodu trzymaj w `$TMPDIR`; `~` jest zamknięty do zapisu.
 
-## Łańcuchy z innymi programami katalogu
+## Pliki paczki
 
-`debugowanie` (po znalezieniu przyczyny: ten sam wzorzec w całym kodzie), `profilery-wydajnosci`
-(antywzorce wydajności jako reguły: `go-sklejanie-sprintf`, `ts-await-w-petli`), `serena` (zmiany
-zależne od typów i odwołań), `semgrep`/`eslint` (bramki), `tsc`/`ruff`/`go` (kontrola po codemodzie),
-`difft` (przegląd diffu po składni), `lefthook` (hak), bramka `bramka --jakosc` (wydmuszki testów JS/TS
-– `references/przepisy.md`, przepis 16).
+- `scripts/raport-wzorca.sh` — uruchamiaj przed każdą migracją, żeby znać liczbę trafień i warianty
+  metazmiennej.
+- `scripts/refaktor-bezpieczny.sh` — uruchamiaj do każdego codemodu w repozytorium git (podgląd,
+  zapis, kontrola, cofnięcie).
+- `assets/reguly-danaco/sgconfig.yml` — konfiguracja zestawu reguł; kopiuj cały katalog do
+  `.ast-grep` projektu.
+- `assets/reguly-danaco/rules/reguly-danaco.yml` — 10 reguł Danaco; czytaj, gdy dostosowujesz
+  komunikat, wagę albo wyjątki.
+- `assets/reguly-danaco/rule-tests/testy-regul.yml` — testy `valid`/`invalid` zestawu; dopisuj tu
+  przypadki przy zmianie reguły.
+- `assets/wydmuszki-testow.yml` — reguły na testy bez asercji i tautologie w TypeScript (przepis 16
+  w `references/przepisy.md`).
+- `references/przepisy.md` — czytaj, gdy potrzebujesz przepisów dla Pythona i Go, reguł z relacjami
+  i `constraints`, testów ze snapshotami, `outline`, `--stdin`, SARIF albo kontroli zakresu skanu.
+- `references/projektowanie-regul.md` — czytaj przed napisaniem nowej reguły i przed dużym
+  codemodem.
+- `references/opcje-i-srodowisko.md` — czytaj, gdy potrzebujesz pełnej listy opcji, kodów wyjścia,
+  języków albo pól reguły YAML.
+- `references/integracja-wydajnosc-bledy.md` — czytaj przy wpinaniu w hak gita i CI, przy wolnym
+  skanie i gdy program zwraca niezrozumiały błąd.
 
-## Nawigacja po pakiecie
+---
 
-| Sytuacja | Plik |
-|---|---|
-| mapa wzorca przed zmianą | `scripts/raport-wzorca.sh` |
-| codemod z kontrolą i cofnięciem | `scripts/refaktor-bezpieczny.sh`, `examples/01-migracja-api-ts.md` |
-| gotowe reguły z testami | `scripts/reguly-danaco/` (`sgconfig.yml`, `rules/`, `rule-tests/`), `examples/02-…` |
-| jak napisać dobrą regułę, kiedy linter, zasady codemodu | `references/projektowanie-regul.md` |
-| 16 przepisów (wzorce, relacje, constraints, JSON, outline, SARIF, wydmuszki) | `references/przepisy.md` |
-| opcje, ścieżki, kody wyjścia, pliki tymczasowe | `references/opcje-i-srodowisko.md` |
-| integracja, wydajność, typowe błędy, ścieżka nauki | `references/integracja-wydajnosc-bledy.md` |
-| comby | `references/comby.md` |
-
-Skrypty i przykłady uruchomione na tym serwerze 02.10.2026; przepisy z `references/przepisy.md` – 29.09.2026.
-
-## Licencja
-
-ast-grep – MIT (`@ast-grep/cli` 0.45.3); użycie komercyjne dozwolone.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ast-grep` · danaco-id-0631 · plik `SKILL.md`

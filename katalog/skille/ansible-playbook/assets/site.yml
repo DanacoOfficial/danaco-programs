@@ -1,0 +1,37 @@
+# skill: ansible-playbook
+# danaco-id: danaco-id-0245
+# program: ansible-playbook
+# plik: assets/site.yml
+# Wzorcowy playbook: szablon pliku, handler, tagi, odczyt w trybie --check.
+- name: Konfiguracja aplikacji
+  hosts: web
+  gather_facts: false
+  vars:
+    port_aplikacji: 8080
+  tasks:
+    - name: Plik konfiguracyjny aplikacji
+      ansible.builtin.copy:
+        content: "port={{ port_aplikacji }}\n"
+        dest: "{{ katalog_docelowy | default(playbook_dir) }}/app.conf"
+        mode: "0644"
+      notify: Przeladuj aplikacje
+      tags: [konfiguracja]
+
+    - name: Odczyt wersji jadra (bez zmiany stanu, także przy --check)
+      ansible.builtin.command: uname -r
+      register: jadro
+      changed_when: false
+      check_mode: false
+      tags: [odczyt]
+
+    - name: Raport
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: jadro {{ jadro.stdout }}"
+      tags: [odczyt]
+
+  handlers:
+    - name: Przeladuj aplikacje
+      ansible.builtin.debug:
+        msg: "handler: konfiguracja zmieniona"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ansible-playbook` · danaco-id-0245 · plik `assets/site.yml`

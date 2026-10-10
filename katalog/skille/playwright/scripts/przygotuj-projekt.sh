@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: playwright
+# danaco-id: danaco-id-1046
+# program: playwright
+# plik: scripts/przygotuj-projekt.sh
 # Przygotowuje katalog projektu do `playwright test` na Nexusie:
 #  - package.json (type: module), lokalny @playwright/test w TEJ SAMEJ wersji co globalny (1.63.0),
 #    bo globalna binarka + lokalny moduł = błąd „two different versions of @playwright/test”;
@@ -45,3 +49,6 @@ EOF
 fi
 echo "gotowe: $(pwd) – @playwright/test $(node -p "require('./node_modules/@playwright/test/package.json').version")"
 echo "uruchom: cd $(pwd) && PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright node_modules/.bin/playwright test"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `playwright` · danaco-id-1046 · plik `scripts/przygotuj-projekt.sh`

@@ -1,11 +1,12 @@
 ---
 name: unisal
 description: "UNISAL na serwerze Danaco (środowisko python-ocena, CPU) — przewiduje mapę uwagi widza (saliency): gdzie w kadrze skupi się wzrok w pierwszych sekundach, dla obrazów (banery, plansze, zrzuty stron) i sekwencji klatek wideo (model z pamięcią czasową). Wagi SALICON, DHF1K, Hollywood, UCFSports i dostrojone MIT1003 są na dysku. Mapa w skali szarości w rozmiarze oryginału, liczbowy udział uwagi w obszarze (np. przycisk CTA) i kolorowa nakładka do przeglądu. Sięgaj po ten skill przy „mapa uwagi (saliency): czy wzrok trafia w nagłówek i CTA”, „który wariant banera lepiej eksponuje przycisk”, „czy logo w reklamie jest zauważalne”, „mapa cieplna uwagi dla strony albo filmu”. Nie ocenia estetyki ani jakości obrazu — to python-ocena (pyiqa, CLIP) i ocena-estetyki."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # UNISAL — mapa uwagi widza (saliency) na CPU
 
-UNISAL (Unified Image and Video Saliency Modeling, licencja Apache-2.0) to sieć, która przewiduje rozkład
+UNISAL (Unified Image and Video Saliency Modeling) to sieć, która przewiduje rozkład
 uwagi wzrokowej na podstawie danych z eye-trackingu. Na serwerze Danaco to skrypt `run.py` (interfejs
 python-fire) uruchamiany interpreterem środowiska `python-ocena`, z wagami w katalogu programu.
 
@@ -343,9 +344,3 @@ zrzucie) jest zniekształcany proporcjonalnie — zrzuty stron rób w wysokości
 5. **Strony i wideo.** Przepisy 5–7: klatki filmu, film porównawczy, zrzut strony z ramką przycisku.
 6. **Automatyzacja.** Przepisy 8–10: kontrola struktury katalogów, pętla po zestawach, raport wariantów
    dla kampanii.
-
-## 11. Licencja
-
-UNISAL — Apache License 2.0 (`/danaco-nexus/danaco-programs/obraz/unisal/program/LICENSE`). Wagi trenowane na zbiorach
-akademickich (SALICON, DHF1K, Hollywood-2, UCF Sports, MIT1003) — przed komercyjnym wykorzystaniem wyników
-w raportach dla klienta sprawdź warunki tych zbiorów (niesprawdzone na serwerze).

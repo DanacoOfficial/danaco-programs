@@ -3,7 +3,7 @@ skill: acestep-mp3-codec
 danaco-id: danaco-id-0479
 program: acestep-mp3-codec
 plik: references/ograniczenia-i-alternatywy.md
-temat: "Ograniczenia acestep-mp3-codec, kiedy użyć lame, ffmpeg albo sox, pochodzenie polecenia i licencja"
+temat: "Ograniczenia acestep-mp3-codec, kiedy użyć lame, ffmpeg albo sox i pochodzenie polecenia"
 ---
 
 # Ograniczenia i alternatywy dla acestep-mp3-codec
@@ -11,15 +11,14 @@ temat: "Ograniczenia acestep-mp3-codec, kiedy użyć lame, ffmpeg albo sox, poch
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy potrzebujesz znaczników ID3, trybu VBR, wielu formatów naraz albo filtrów, gdy wybierasz
-między `acestep-mp3-codec`, `lame`, `ffmpeg` i `sox`, albo gdy pytasz o pochodzenie polecenia i licencję.
+między `acestep-mp3-codec`, `lame`, `ffmpeg` i `sox`, albo gdy pytasz o pochodzenie polecenia.
 
 ## Spis treści
 
 1. Co polecenie robi i czego nie robi
 2. Dobór narzędzia
 3. Pochodzenie
-4. Licencja
-5. Typowe błędy
+4. Typowe błędy
 
 ## 1. Co polecenie robi i czego nie robi
 
@@ -44,12 +43,7 @@ Polecenie należy do zestawu ACE-Step C++ (`acestep.cpp`, wersja b7ba6d9 z 2026-
 wyniki `acestep-ace-synth`. Polecenia zestawu leżą w `/danaco-nexus/danaco-programs/bin`, a modele muzyczne w
 `/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf`; sam koder MP3 nie wymaga modeli.
 
-## 4. Licencja
-
-Silnik `acestep.cpp` jest na licencji MIT. Zapis MP3 z własnych nagrań nie nakłada dodatkowych ograniczeń; przy cudzych
-nagraniach obowiązują prawa do utworu.
-
-## 5. Typowe błędy
+## 4. Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|

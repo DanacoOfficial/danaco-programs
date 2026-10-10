@@ -21,7 +21,7 @@ na jakim modelu się opiera i kiedy jej nie ufać.
 4. Profil tonu
 5. Słowa nacechowane
 6. Wartości
-7. Modele i licencje
+7. Modele
 8. Granice interpretacji
 9. Typowe błędy
 
@@ -70,18 +70,18 @@ przywoływać piękno i szczęście, opis usługi B2B użyteczność i wiedzę, 
 „przed”: użyteczność (6), dobro (3), wiedza (3). Brak słów nacechowanych oznacza tekst emocjonalnie płaski:
 dobry dla specyfikacji, słaby dla strony docelowej.
 
-## 7. Modele i licencje
+## 7. Modele
 
-| Model | Zastosowanie | Licencja |
-|---|---|---|
-| `herbert-sentyment-pl` (Voicelab) | sentyment PL | CC BY 4.0 |
-| `emocje-pl-bardsai` (bardsai) | emocje PL | CC BY 4.0 |
-| `roberta-sentyment-en` (Cardiff NLP) | sentyment EN | CC BY 4.0 |
-| `roberta-go-emotions-en` (SamLowe) | emocje EN | MIT |
-| `mmlw-retrieval-roberta-large` (sdadas) | profil tonu | Apache-2.0 |
+| Model | Zastosowanie |
+|---|---|
+| `herbert-sentyment-pl` (Voicelab) | sentyment PL |
+| `emocje-pl-bardsai` (bardsai) | emocje PL |
+| `roberta-sentyment-en` (Cardiff NLP) | sentyment EN |
+| `roberta-go-emotions-en` (SamLowe) | emocje EN |
+| `mmlw-retrieval-roberta-large` (sdadas) | profil tonu |
 
 Modele leżą w `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/`. Słownik: `warsztat-copy/dane/leksykon.sqlite`
-(Słowosieć 4.2, plWordNet-emo; użycie komercyjne dozwolone).
+(Słowosieć 4.2, plWordNet-emo).
 
 ## 8. Granice interpretacji
 

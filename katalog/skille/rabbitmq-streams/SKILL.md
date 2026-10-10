@@ -1,7 +1,7 @@
 ---
 name: rabbitmq-streams
 description: "rabbitmq-streams (RabbitMQ 4.3.6): zarządzanie strumieniami (stream queues) – stan strumienia i offsety konsumentów (stream_status --tracking), dodawanie i usuwanie replik, restart zawieszonego strumienia, status koordynatora Raft; węzeł podawaj przez -n projekt@localhost. Sięgaj po rabbitmq-streams przy „stan strumienia RabbitMQ i jego replik”, „offsety konsumentów strumienia”, „restart zawieszonego strumienia”, „Target node is not running”. Strumienia samo polecenie nie tworzy: zakłada się go jako kolejkę x-queue-type=stream. Kolejki kworum obsługuje rabbitmq-queues, ogólną listę kolejek rabbitmqctl list_queues."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmq-streams (RabbitMQ): MPL-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0327
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -189,7 +188,7 @@ rabbitmq-streams help 2>&1 | awk '/stream_status|coordinator_status|add_replica|
 ### 6.3. Domyślny węzeł nie istnieje
 
 ```bash przepis
-rabbitmq-streams stream_status zdarzenia 2>&1 | awk '/not running/ {print "wezel-nie-dziala"; exit}'
+{ rabbitmq-streams stream_status zdarzenia 2>&1 || echo "kod wyjścia $?"; } | awk '/not running/ && !n++ {print "wezel-nie-dziala"}'
 # oczekiwane: wezel-nie-dziala
 ```
 
@@ -198,7 +197,7 @@ Bez `-n` polecenie łączy się z węzłem `rabbit@danaco-nexus`, którego nie m
 ### 6.4. Nieistniejący węzeł projektu
 
 ```bash przepis
-rabbitmq-streams -n brak@localhost stream_status zdarzenia 2>&1 | awk '/not running/ {print "wezel-nie-dziala"; exit}'
+{ rabbitmq-streams -n brak@localhost stream_status zdarzenia 2>&1 || echo "kod wyjścia $?"; } | awk '/not running/ && !n++ {print "wezel-nie-dziala"}'
 # oczekiwane: wezel-nie-dziala
 ```
 
@@ -286,32 +285,23 @@ rabbitmq-streams -n projekt@localhost restart_stream zdarzenia
 - Po `restart_stream` ponownie sprawdź `stream_status`.
 - Po pracy `shutdown` i porty wolne.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-RabbitMQ jest udostępniany na licencji Mozilla Public License 2.0.
-Biblioteki klienckie: Apache 2.0, MPL lub BSD.
-Erlang/OTP: Apache 2.0.
-
-Użycie komercyjne bez ograniczeń.
-Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla zmienionych plików.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Węzeł do prób
+### 9.1. Węzeł do prób
 
 1. Uruchom `sh "$SKILL_DIR/scripts/wezel-projektu.sh" start NAZWA PORT`.
 2. Wczytaj środowisko: `. ./rabbit.env`.
 3. Sprawdź nasłuch: `rabbitmq-diagnostics -q listeners` (127.0.0.1).
 4. Po pracy: `sh "$SKILL_DIR/scripts/wezel-projektu.sh" stop`.
 
-### 10.2. Założenie strumienia
+### 9.2. Założenie strumienia
 
 1. Utwórz kolejkę z argumentem `x-queue-type=stream` przez klienta AMQP albo API panelu.
 2. Przez API: `PUT /api/queues/WHOST/NAZWA` z `{"durable":true,"arguments":{"x-queue-type":"stream"}}`; sukces to kod 201.
 3. Sprawdź typ: `rabbitmqctl -q list_queues name type`.
 4. Sprawdź stan: `rabbitmq-streams stream_status NAZWA`.
 
-### 10.3. Diagnoza strumienia
+### 9.3. Diagnoza strumienia
 
 1. `rabbitmq-diagnostics -q check_running` – czy węzeł działa.
 2. `rabbitmq-streams stream_status NAZWA` – stan i repliki.
@@ -319,53 +309,53 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. `rabbitmq-streams coordinator_status` – stan koordynatora Raft.
 5. Jeśli strumień się zawiesił, rozważ `restart_stream` na własnym węźle.
 
-### 10.4. Offsety konsumentów
+### 9.4. Offsety konsumentów
 
 1. Uruchom `stream_status NAZWA --tracking`.
 2. Odczytaj offsety konsumentów i porównaj z końcem strumienia.
 3. Dla skryptu dodaj `-q --formatter json`, jeśli podpolecenie go obsługuje.
 
-### 10.5. Restart zawieszonego strumienia
+### 9.5. Restart zawieszonego strumienia
 
 1. Upewnij się, że to własny węzeł projektu.
 2. Zapisz stan: `stream_status NAZWA`.
 3. Wykonaj `restart_stream NAZWA`.
 4. Sprawdź stan ponownie i potwierdź, że klienci wrócili.
 
-### 10.6. Zatrzymanie
+### 9.6. Zatrzymanie
 
 1. Wczytaj środowisko węzła.
 2. `rabbitmqctl shutdown` i poczekaj na `successfully shut down`.
 3. Sprawdź, że porty są zwolnione.
 
-### 10.7. Dodanie lub usunięcie repliki
+### 9.7. Dodanie lub usunięcie repliki
 
 1. Upewnij się, że pracujesz w klastrze; na pojedynczym węźle jest tylko writer.
 2. Sprawdź pomoc: `rabbitmq-streams help add_replica`.
 3. Wykonaj `add_replica` albo `delete_replica` z nazwą strumienia i węzła.
 4. Sprawdź `stream_status NAZWA` i potwierdź nową liczbę replik.
 
-### 10.8. Odczyt stanu koordynatora
+### 9.8. Odczyt stanu koordynatora
 
 1. Uruchom `rabbitmq-streams -n projekt@localhost coordinator_status`.
 2. Odczytaj stan Raft.
 3. W razie wątpliwości sprawdź dziennik w `baza/log`.
 
-### 10.9. Skrypt monitorujący strumień
+### 9.9. Skrypt monitorujący strumień
 
 1. Sprawdź węzeł: `rabbitmq-diagnostics -q check_running`.
 2. Pobierz stan w JSON: `rabbitmq-streams -q -n projekt@localhost --formatter json stream_status NAZWA`.
 3. Przetwórz wynik narzędziem `jq`.
 4. Przy błędzie połączenia sprawdź nazwę węzła i ciasteczko.
 
-### 10.10. Porządki po pracy
+### 9.10. Porządki po pracy
 
 1. Zatrzymaj węzeł: `rabbitmqctl shutdown`.
 2. Sprawdź porty: `ss -ltn`.
 3. Usuń dane próbne: `rm -r baza` (kosz).
 4. Usuń `erl_crash.dump`, jeśli powstał.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -382,7 +372,7 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 | vhost | wirtualny host: odrębna przestrzeń kolejek |
 | klaster | kilka węzłów brokera działających razem |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy `rabbitmq-streams` tworzy strumienie?**
 Nie. Strumień zakładasz jako kolejkę z `x-queue-type=stream`.
@@ -429,7 +419,7 @@ W katalogu danych węzła (`baza/mnesia`).
 **Czy `rabbitmq-streams` zadziała z innego konta?**
 Tylko z tym samym ciasteczkiem Erlanga co serwer.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Węzeł podany jawnie (`-n` lub `rabbit.env`).
 - [ ] Strumień założony jako kolejka `x-queue-type=stream`.
@@ -439,7 +429,7 @@ Tylko z tym samym ciasteczkiem Erlanga co serwer.
 - [ ] Węzeł zatrzymany `shutdown`, porty wolne.
 - [ ] Pliki próbne i `erl_crash.dump` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

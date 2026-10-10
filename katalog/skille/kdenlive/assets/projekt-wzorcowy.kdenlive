@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- skill: kdenlive | danaco-id: danaco-id-1140 | program: kdenlive | plik: assets/projekt-wzorcowy.kdenlive | @KATALOG@ zastąp katalogiem z plikiem klip.mp4 -->
+<mlt LC_NUMERIC="C" version="7.22.0" producer="main_bin" root="@KATALOG@">
+  <profile frame_rate_den="1" sample_aspect_den="1" frame_rate_num="25" height="360" display_aspect_num="16" colorspace="709" display_aspect_den="9" description="automatic" sample_aspect_num="1" width="640" progressive="1" />
+  <producer id="producer0">
+    <property name="length">00:00:03.640</property>
+    <property name="eof">continue</property>
+    <property name="resource">black</property>
+    <property name="mlt_service">color</property>
+    <property name="kdenlive:playlistid">black_track</property>
+    <property name="mlt_image_format">rgba</property>
+    <property name="aspect_ratio">1</property>
+  </producer>
+  <chain id="chain0">
+    <property name="resource">@KATALOG@/klip.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="vstream">0</property>
+    <property name="astream">0</property>
+    <property name="set.test_audio">0</property>
+    <property name="set.test_video">1</property>
+    <property name="kdenlive:id">4</property>
+  </chain>
+  <playlist id="playlist0">
+    <property name="kdenlive:audio_track">1</property>
+    <entry producer="chain0" out="00:00:01.680" in="00:00:00.000">
+      <property name="kdenlive:id">4</property>
+    </entry>
+    <entry producer="chain0" out="00:00:04.680" in="00:00:02.800">
+      <property name="kdenlive:id">4</property>
+    </entry>
+  </playlist>
+  <playlist id="playlist1">
+    <property name="kdenlive:audio_track">1</property>
+  </playlist>
+  <tractor id="tractor0" out="00:00:03.640" in="00:00:00.000">
+    <property name="kdenlive:audio_track">1</property>
+    <property name="kdenlive:timeline_active">1</property>
+    <property name="kdenlive:audio_rec" />
+    <track producer="playlist0" hide="video" />
+    <track producer="playlist1" hide="video" />
+  </tractor>
+  <chain id="chain1">
+    <property name="resource">@KATALOG@/klip.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="vstream">0</property>
+    <property name="astream">0</property>
+    <property name="set.test_audio">1</property>
+    <property name="set.test_video">0</property>
+    <property name="kdenlive:id">4</property>
+  </chain>
+  <playlist id="playlist2">
+    <entry producer="chain1" out="00:00:01.680" in="00:00:00.000">
+      <property name="kdenlive:id">4</property>
+    </entry>
+    <entry producer="chain1" out="00:00:04.680" in="00:00:02.800">
+      <property name="kdenlive:id">4</property>
+    </entry>
+  </playlist>
+  <playlist id="playlist3" />
+  <tractor id="tractor1" out="00:00:03.640" in="00:00:00.000">
+    <property name="kdenlive:timeline_active">1</property>
+    <track producer="playlist2" hide="audio" />
+    <track producer="playlist3" hide="audio" />
+  </tractor>
+  <chain id="chain2">
+    <property name="resource">@KATALOG@/klip.mp4</property>
+    <property name="mlt_service">avformat-novalidate</property>
+    <property name="audio_index">1</property>
+    <property name="video_index">0</property>
+    <property name="vstream">0</property>
+    <property name="astream">0</property>
+    <property name="kdenlive:id">4</property>
+  </chain>
+  <tractor id="{65de49ca-7eb6-4171-b01c-312f356d1eca}" out="00:00:00.000" in="00:00:00.000">
+    <property name="kdenlive:uuid">{65de49ca-7eb6-4171-b01c-312f356d1eca}</property>
+    <property name="kdenlive:clipname">Sequence 1</property>
+    <property name="kdenlive:sequenceproperties.groups">[
+    {
+        "children": [
+            {
+                "data": "0:0",
+                "leaf": "clip",
+                "type": "Leaf"
+            },
+            {
+                "data": "1:0",
+                "leaf": "clip",
+                "type": "Leaf"
+            }
+        ],
+        "type": "Normal"
+    },
+    {
+        "children": [
+            {
+                "data": "0:43",
+                "leaf": "clip",
+                "type": "Leaf"
+            },
+            {
+                "data": "1:43",
+                "leaf": "clip",
+                "type": "Leaf"
+            }
+        ],
+        "type": "Normal"
+    }
+]</property>
+    <track producer="producer0" />
+    <track producer="tractor0" />
+    <track producer="tractor1" />
+  </tractor>
+  <playlist id="main_bin">
+    <property name="kdenlive:docproperties.uuid">{65de49ca-7eb6-4171-b01c-312f356d1eca}</property>
+    <property name="kdenlive:docproperties.version">1.1</property>
+    <property name="kdenlive:docproperties.profile">atsc_720p_25</property>
+    <property name="xml_retain">1</property>
+    <entry producer="{65de49ca-7eb6-4171-b01c-312f356d1eca}" out="00:00:00.000" in="00:00:00.000" />
+    <entry producer="chain2" in="00:00:00.000" />
+  </playlist>
+  <tractor id="tractor2" out="00:00:03.640" in="00:00:00.000">
+    <property name="kdenlive:projectTractor">1</property>
+    <track producer="{65de49ca-7eb6-4171-b01c-312f356d1eca}" out="00:00:03.640" in="00:00:00.000" />
+  </tractor>
+</mlt>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `kdenlive` · danaco-id-1140 · plik `assets/projekt-wzorcowy.kdenlive` -->

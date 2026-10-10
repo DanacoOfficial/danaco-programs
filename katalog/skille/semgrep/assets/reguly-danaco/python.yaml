@@ -1,0 +1,72 @@
+# skill: semgrep · danaco-id-0086 · program: semgrep · plik: assets/reguly-danaco/python.yaml
+rules:
+  - id: danaco-sekret-w-kodzie
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Sekret zapisany wprost w kodzie. Przenieś wartość do zmiennej środowiska / menedżera sekretów
+      (os.environ[...]) i unieważnij ujawnioną wartość (historia gita – gitleaks).
+    metadata:
+      cwe: ["CWE-798"]
+      category: security
+      owasp: ["A07:2021"]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: $NAZWA = "$WART"
+                  - pattern: $OBJ.$NAZWA = "$WART"
+              - metavariable-regex:
+                  metavariable: $NAZWA
+                  regex: (?i).*(haslo|hasło|password|passwd|secret|token|api_?key|klucz).*
+          - patterns:
+              - pattern: $OBJ[$KLUCZ] = "$WART"
+              - metavariable-regex:
+                  metavariable: $KLUCZ
+                  regex: (?i).*(haslo|password|secret|token|api_?key|klucz).*
+      - metavariable-regex:
+          metavariable: $WART
+          regex: ^.{8,}$
+  - id: danaco-sql-z-danych-zadania
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Dane z żądania HTTP trafiają do zapytania SQL bez parametryzacji (SQL injection).
+      Użyj parametrów: execute("... WHERE numer = ?", (numer,)).
+    metadata: {cwe: ["CWE-89"], category: security, owasp: ["A03:2021"]}
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.args.get(...)
+          - pattern: flask.request.form.get(...)
+          - pattern: flask.request.args[...]
+          - pattern: flask.request.form[...]
+          - pattern: flask.request.get_json(...)
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: int(...)
+          - pattern: float(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.execute($Q, ...)
+              - pattern: $C.executemany($Q, ...)
+              - pattern: $C.executescript($Q)
+          - focus-metavariable: $Q
+  - id: danaco-requests-bez-timeout
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Wywołanie requests.$M bez timeout – przy awarii zewnętrznego API wątek zawiśnie bez końca.
+      Dodaj timeout=(3.05, 30) albo podobny.
+    metadata: {category: reliability}
+    patterns:
+      - pattern: requests.$M($...ARGS)
+      - pattern-not: requests.$M(..., timeout=$T, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(get|post|put|patch|delete|head|request)$
+    fix: requests.$M($...ARGS, timeout=30)
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `semgrep` · danaco-id-0086 · plik `assets/reguly-danaco/python.yaml`

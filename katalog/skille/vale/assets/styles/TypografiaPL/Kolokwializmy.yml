@@ -1,0 +1,12 @@
+# skill: vale · danaco-id: danaco-id-0468 · program: vale · plik: assets/styles/TypografiaPL/Kolokwializmy.yml
+extends: substitution
+message: "Napisz „%s” zamiast „%s”."
+level: warning
+ignorecase: true
+swap:
+  'w każdym bądź razie': 'w każdym razie'
+  'ilość osób': 'liczba osób'
+  'w/w': 'wyżej wymienione'
+  'póki co': 'na razie'
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `vale` · danaco-id-0468 · plik `assets/styles/TypografiaPL/Kolokwializmy.yml`

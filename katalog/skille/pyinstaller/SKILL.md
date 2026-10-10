@@ -1,255 +1,205 @@
 ---
 name: pyinstaller
-description: "Paczka pyinstaller (pakuje program Pythona z zależnościami w jeden plik/katalog wykonywalny, bez instalacji Pythona na maszynie docelowej) i python-aplikacje (środowisko Python z PySide6/Qt6 do budowy aplikacji desktopowych z interfejsem graficznym). Sięgaj po ten skill przy \"spakuj ten skrypt Python do samodzielnego programu .exe/binarki\", \"zbuduj aplikację desktopową w Pythonie z GUI\", \"przygotuj dystrybucję programu Python dla użytkownika bez zainstalowanego Pythona\". Razem dają pełną ścieżkę: napisz aplikację z GUI w PySide6 → spakuj przez PyInstaller w jeden plik do wysłania klientowi."
+description: "Pakuje program Pythona razem z interpreterem i zależnościami w jeden plik wykonywalny (--onefile) albo katalog (--onedir) dla Linuksa (PyInstaller 6.22.3, środowisko python-aplikacje z PySide6): podpowiedzi --hidden-import i --add-data, plik .spec, podgląd zawartości pyi-archive_viewer, kontrola wymogu glibc. Używaj zawsze, gdy pada „zrób z tego skryptu binarkę”, „program dla klienta bez Pythona”, „spakuj aplikację PySide6”, „jeden plik wykonywalny”, „ModuleNotFoundError dopiero po spakowaniu”, „plik .spec”, także gdy użytkownik nie wymienia PyInstallera."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0829
+  program: pyinstaller
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "6.22.3"
 ---
 
-# pyinstaller + python-aplikacje (PySide6) — pakowanie aplikacji Python do dystrybucji
+# pyinstaller
 
-## 1. Do czego służą i co odróżnia dobrą paczkę
+Analizuje importy programu i pakuje go razem z interpreterem Pythona w katalog albo jeden plik.
+Odbiorca nie potrzebuje Pythona, ale binarka działa tylko na systemie tego samego rodzaju co budujący
+(tu: Linux x86_64) i z glibc nie starszą niż wymagana przez spakowane biblioteki.
 
-- **pyinstaller 6.22.3** — analizuje importy programu i pakuje go razem z interpreterem Pythona w
-  katalog (`--onedir`, domyślnie) albo jeden plik (`--onefile`). Odbiorca nie potrzebuje Pythona.
-- **python-aplikacje** — Python 3.13.15 z **PySide6 6.11.2** (Qt 6) i PyInstallerem; do aplikacji
-  desktopowych z GUI.
+## 1. Kiedy pyinstaller, a kiedy inny program
 
-**Dobra paczka:**
-1. uruchamia się na **czystej** maszynie docelowej (sprawdzone w kontenerze, nie tylko tutaj);
-2. zawiera wszystko, czego program potrzebuje — także moduły ładowane dynamicznie i pliki danych —
-   i niczego ponad to (rozmiar świadomy);
-3. odczytuje pliki danych przez ścieżkę zależną od `sys._MEIPASS`, nie od katalogu bieżącego;
-4. jest budowana powtarzalnie z pliku `.spec` w repozytorium, w środowisku z przypiętymi wersjami;
-5. zachowuje się identycznie jak `python program.py` (ten sam wynik i kod wyjścia).
-
-**Kiedy NIE używać:**
-- Program działa tylko na serwerze → zwykły interpreter, ewentualnie `uv run --script` (skill `uv`).
-- Potrzebny `.exe` dla Windows → PyInstaller **nie** buduje krzyżowo; budowa na Windows (skill
-  `windows-krzyzowo-z-linuksa` dotyczy C/C++, nie Pythona).
-- Liczy się szybkość działania lub ukrycie kodu źródłowego → skill `nuitka` (kompilacja do C);
-  PyInstaller przechowuje kod bajtowy `.pyc`, łatwy do odczytania.
-- Paczka systemowa `.deb`/`.rpm` z zależnościami dystrybucji → skill `pakowanie-wydan`;
-  Flatpak/briefcase → skill `pakowanie-aplikacji`.
-
-## 2. Uruchamianie na serwerze Nexusa
-
-| Polecenie | Co to jest (sprawdzone 01.10.2026) |
+| Zadanie | Wybór |
 |---|---|
-| `pyinstaller` | nakładka → `/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyinstaller` (6.22.3) |
-| `python-aplikacje` | Python 3.13.15 tego środowiska: PySide6 6.11.2, PyInstaller; **bez** numpy, requests itp. |
-| `…/srodowisko/bin/pyi-archive_viewer`, `pyi-makespec` | narzędzia pomocnicze (poza `PATH` — pełna ścieżka) |
+| program Pythona dla odbiorcy bez Pythona, szybka budowa, szeroka zgodność glibc | `pyinstaller` |
+| kompilacja do C: trudniejsza dekompilacja, umiarkowane przyspieszenie | `nuitka` |
+| instalator `.deb` z metadanymi i stroną man dla aplikacji Pythona | `briefcase` |
+| napisanie i przetestowanie aplikacji Qt przed pakowaniem | `python-aplikacje` |
+| narzędzie dla programistów, którzy mają Pythona | `uv tool install`, wheel (`uv build`) |
+| `.exe` dla Windows albo `.app` dla macOS | budowa na tym systemie — PyInstaller nie buduje krzyżowo |
 
-**Kluczowa zasada:** PyInstaller pakuje moduły z interpretera, **w którym sam działa**. Polecenie
-`pyinstaller` widzi wyłącznie pakiety środowiska `python-aplikacje`. Program z innymi zależnościami
-(httpx, numpy, pandas) buduj PyInstallerem zainstalowanym w **jego własnym** środowisku (przepis 5).
+## 2. Instalacja na serwerze
 
-Praca bez ekranu: aplikacje Qt uruchamiaj z `QT_QPA_PLATFORM=offscreen` (natywny tryb Qt, bez
-`xvfb-run`). Budowa to praca CPU: 8 s prosty skrypt, ok. 21 s aplikacja PySide6.
-
-## 3. Wiedza, która decyduje o jakości
-
-### 3.1 `--onefile` czy `--onedir` — decyzja z pomiaru
-Pomiar `hyperfine` 01.10.2026 tego samego programu (import dynamiczny + plik danych):
-
-| Wariant | Czas startu | Rozmiar |
-|---|---|---|
-| `python3 main.py` | 16,6 ms | — |
-| `--onedir` | 29,1 ms | 34 MB (katalog, bez kompresji) |
-| `--onefile` | 114,2 ms | 12 MB (jeden plik, skompresowany) |
-
-`--onefile` przy każdym starcie rozpakowuje się do `$TMPDIR/_MEIxxxxxx` (sprawdzone: `sys._MEIPASS`
-wskazuje ten katalog) — stąd ~4× wolniejszy start. Wybór:
-- narzędzie CLI wywoływane wiele razy, aplikacja z Qt (rozpakowywanie ~74 MB przy każdym starcie) →
-  `--onedir`, przekazane jako archiwum `tar.gz`/`zip`;
-- program uruchamiany rzadko, wygoda „jednego pliku" ważniejsza niż start → `--onefile`.
-
-### 3.2 Zgodność z systemem docelowym (glibc)
-Binarka działa na systemach z glibc **nie starszą** niż najwyższa wersja symbolu wymagana przez
-spakowane biblioteki. Sprawdzone 01.10.2026:
-- program bez bibliotek natywnych z `python-aplikacje` (Python z python-build-standalone):
-  maksymalnie `GLIBC_2.17` → działa na praktycznie każdym Linuksie z ostatniej dekady;
-- biblioteki Qt z PySide6 6.11: `GLIBC_2.34` (`libQt6Core`, `libQt6Gui`) → wymaga m.in. Debiana 12+,
-  Ubuntu 22.04+, RHEL 9+.
-Sprawdzenie: `objdump -T plik | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1` dla binarki i każdego
-`.so` w `--onedir`. Python systemowy (3.14, glibc 2.43) dałby paczkę wymagającą bardzo nowego
-systemu — buduj na interpreterze z python-build-standalone (środowiska uv na serwerze takie są).
-
-### 3.3 Czego analiza importów nie widzi
-PyInstaller czyta `import` statycznie. Nie zobaczy: `importlib.import_module(f"…{zmienna}")`,
-`__import__`, wtyczek z `entry_points`, plików danych (szablony, modele, `.json`), bibliotek ładowanych
-przez `ctypes.CDLL`. Objaw: `python main.py` działa, spakowany program kończy się
-`ModuleNotFoundError` albo `FileNotFoundError`. Lekarstwa: `--hidden-import`, `--collect-submodules`,
-`--collect-data`, `--add-data`, `--add-binary` lub hak (`hookspath`).
-
-### 3.4 Ścieżki do plików danych
-Pliki z `--add-data "źródło:cel"` lądują w katalogu `sys._MEIPASS` (onefile: katalog tymczasowy;
-onedir: `_internal/`). Wzorzec, który działa w obu trybach i bez pakowania:
-```python
-import sys
-from pathlib import Path
-def zasob(wzgledna: str) -> Path:
-    baza = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-    return baza / wzgledna
-```
-Dane **zapisywane** przez program (ustawienia, wyniki) nigdy nie do `_MEIPASS` (znika po zakończeniu
-`--onefile`) — do katalogu użytkownika (`platformdirs`) albo wskazanego argumentem.
-
-## 4. Przegląd opcji istotnych w praktyce
-
-| Opcja | Znaczenie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| `--onedir` / `--onefile` | katalog (domyślnie) / jeden plik |
-| `--name NAZWA`, `--distpath D`, `--workpath W` | nazwa wyniku, katalogi wyniku i roboczy |
-| `--noconfirm` | nadpisz `dist/` bez pytania (konieczne w automatyzacji) |
-| `--clean` | wyczyść cache analizy przed budową |
-| `--hidden-import M` | dołącz moduł niewidoczny dla analizy |
-| `--collect-submodules P`, `--collect-data P`, `--collect-all P` | podmoduły / dane / wszystko z pakietu |
-| `--add-data "źródło:cel"`, `--add-binary "źródło:cel"` | pliki danych / biblioteki (separator `:` na Linuksie, `;` na Windows) |
-| `--exclude-module M` | usuń zbędną bibliotekę (rozmiar) |
-| `--paths KATALOG` | dodatkowe ścieżki wyszukiwania importów |
-| `--windowed` | bez konsoli (efekt na Windows/macOS; na Linuksie bez znaczenia) |
-| `--log-level WARN`, `--debug imports` | ciszej przy budowie / śledzenie importów w czasie działania |
-| plik `.spec` | pełna konfiguracja (`Analysis`, `PYZ`, `EXE`, `COLLECT`) do wersjonowania |
+| polecenie | `/danaco-nexus/danaco-programs/bin/pyinstaller` (nakładka) → `kod/python-aplikacje/srodowisko/bin/pyinstaller` |
+| wersja | `6.22.3`, hooki `pyinstaller-hooks-contrib 2026.7` |
+| interpreter | Python 3.13.15 (python-build-standalone) z PySide6 6.11.2; bez numpy, requests, pandas |
+| narzędzia pomocnicze | `pyi-makespec`, `pyi-archive_viewer`, `pyi-bindepend` — tylko pełną ścieżką z `kod/python-aplikacje/srodowisko/bin/` |
+| rozpakowanie `--onefile` | przy każdym starcie do `$TMPDIR/_MEI<losowe>`, usuwane po zakończeniu |
+| UPX | brak na serwerze — `--upx-dir` nie zadziała |
 
-## 5. Przepisy krok po kroku (sprawdzone 01.10.2026 w `$TMPDIR`)
+PyInstaller pakuje moduły z interpretera, w którym sam działa. Polecenie `pyinstaller` widzi tylko
+pakiety środowiska python-aplikacje, więc program z innymi zależnościami buduj PyInstallerem
+zainstalowanym w jego własnym venv (przepis 7).
 
-**Przepis 1 — pierwsza paczka i porównanie z oryginałem.**
-```bash
-python3 main.py csv                          # netto=100 Danaco - stopka
-pyinstaller --onefile --noconfirm --log-level WARN main.py     # 8,0 s
-cd / && "$OLDPWD/dist/main" csv              # uruchom z INNEGO katalogu
+## 3. Zasady pracy
+
+1. Kieruj pliki pośrednie do katalogu pracy: `--distpath`, `--workpath`, `--specpath`. Bez nich
+   powstają `build/`, `dist/` i `<nazwa>.spec` w bieżącym katalogu — w repozytorium do `.gitignore`
+   trafiają `build/` i `dist/`, plik `.spec` zostaje w repozytorium.
+2. W skryptach zawsze `--noconfirm` (nadpisanie `dist/` bez pytania) i `--log-level WARN`.
+3. Analiza importów jest statyczna. Nie widzi `importlib.import_module(f"…{zmienna}")`, wtyczek
+   z `entry_points`, plików danych ani bibliotek ładowanych przez `ctypes`. Lekarstwa: `--hidden-import`,
+   `--add-data "źródło:cel"`, `--add-binary`, `--collect-all` dla pakietów zainstalowanych.
+4. Pliki danych czytaj przez `sys._MEIPASS` (funkcja `zasob()` w `scripts/projekt-formaty.sh`), nie
+   od katalogu bieżącego. Danych zapisywanych nigdy nie kładź w `_MEIPASS` — w `--onefile` znika.
+5. Testuj binarkę z innego katalogu niż źródła: z katalogu projektu program znajdzie pliki obok
+   i ukryje brak w paczce.
+6. `--onedir` dla aplikacji Qt i narzędzi wywoływanych często (start ok. 4 razy szybszy, brak
+   rozpakowania); `--onefile` dla rzadko uruchamianych, gdy liczy się jeden plik.
+7. Budowa to praca CPU: prosty skrypt ok. 10 s, aplikacja PySide6 ok. 22 s; powtórna budowa
+   z istniejącym katalogiem roboczym trwa poniżej sekundy, po zmianie zależności dodaj `--clean`.
+
+## 4. Przepisy
+
+### Przepis 1: pierwsza binarka i uruchomienie z innego katalogu
+
+```bash przepis
+printf 'import sys\nprint("ok", sys.argv[1:])\n' > witaj.py
+pyinstaller --onefile --noconfirm --log-level WARN --distpath dist --workpath build --specpath . witaj.py
+(cd / && "$OLDPWD/dist/witaj" alfa "beta gamma")
+ls witaj.spec
+# oczekiwane: ok ['alfa', 'beta gamma']
+# oczekiwane: witaj.spec
 ```
-Program (`main.py`) ładuje moduł formatu dynamicznie (`importlib.import_module(f"formaty.{fmt}")`) i
-czyta `szablony/stopka.txt`. Wynik paczki: `ModuleNotFoundError: No module named 'formaty'` i
-`Failed to execute script 'main'` — typowy obraz z sekcji 3.3. Test z innego katalogu jest
-obowiązkowy: z katalogu źródeł program mógłby przypadkiem znaleźć pliki obok.
 
-**Przepis 2 — naprawa importów dynamicznych i plików danych.**
-```bash
-pyinstaller --onefile --noconfirm --log-level WARN \
-  --hidden-import formaty.csv --hidden-import formaty.json \
-  --add-data "szablony:szablony" main.py
-cd / && "$OLDPWD/dist/main" csv              # netto=100 Danaco - stopka
-```
-Obserwacja z 01.10.2026: dla pakietu lokalnego obok skryptu `--collect-submodules formaty` z wiersza
-poleceń **nie** dołączył podmodułów (nadal `ModuleNotFoundError`), choć
-`collect_submodules("formaty")` w Pythonie zwraca `['formaty', 'formaty.csv', 'formaty.json']`.
-Jawne `--hidden-import` zadziałało. Dla pakietów zainstalowanych w środowisku
-`--collect-submodules`/`--collect-all` jest wygodniejsze. Zawsze weryfikuj wynikiem uruchomienia,
-nie samą flagą.
+`sys.argv`, kody wyjścia i strumienie działają jak w `python3 witaj.py`. Binarka waży ok. 12 MB.
 
-**Przepis 3 — co naprawdę jest w paczce.**
-```bash
-/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-archive_viewer -r -l dist/main | grep formaty
-cat build/main/warn-main.txt          # moduły, których analiza nie znalazła
-```
-`-r` rekurencyjnie wchodzi w archiwum PYZ. Plik `warn-*.txt` ma dużo szumu (moduły innych
-platform) — szukaj w nim nazw **własnych** pakietów i bibliotek, których używasz.
+### Przepis 2: import dynamiczny i plik danych — objaw i naprawa
 
-**Przepis 4 — onedir i pomiar startu.**
-```bash
-pyinstaller --onedir --noconfirm --log-level WARN --distpath dist-dir \
-  --hidden-import formaty.csv --hidden-import formaty.json --add-data "szablony:szablony" main.py
-hyperfine -w 2 -r 10 'dist/main csv' 'dist-dir/main/main csv' 'python3 main.py csv'
+```bash przepis
+"$SKILL_DIR/scripts/projekt-formaty.sh" .
+pyinstaller --onefile --noconfirm --log-level WARN main.py 2>/dev/null
+(cd / && "$OLDPWD/dist/main" csv) || echo "kod=$?"
+pyinstaller --onefile --noconfirm --log-level WARN --hidden-import formaty.csv \
+  --add-data "szablony:szablony" main.py 2>/dev/null
+(cd / && "$OLDPWD/dist/main" csv)
+# oczekiwane: ModuleNotFoundError: No module named 'formaty'
+# oczekiwane: kod=1
+# oczekiwane: netto=100 | stopka Danaco
 ```
-Wynik: 114,2 ms / 29,1 ms / 16,6 ms (tabela w 3.1); `du -sh dist-dir` → 34 MB.
 
-**Przepis 5 — program z zależnościami spoza python-aplikacje.**
-```bash
-uv venv -q --python 3.13 .venv
-uv pip install -q --python .venv/bin/python pyinstaller httpx
-.venv/bin/pyinstaller --onefile --noconfirm --log-level WARN klient.py    # 8,5 s
-./dist/klient                                                             # httpx 0.28.1
-.venv/bin/pyi-archive_viewer -r -l dist/klient | grep -c httpx            # 23 wpisy
-```
-W projekcie z `pyproject.toml`: `uv add --dev pyinstaller` i `uv run pyinstaller …` — wersje
-zależności z `uv.lock`, więc budowa jest powtarzalna. Interpreter 3.13 z uv (python-build-standalone)
-utrzymuje niski wymóg glibc (3.2).
+Budowa kończy się sukcesem także wtedy, gdy paczka jest niepełna — błąd wychodzi dopiero przy
+uruchomieniu. Dla lokalnego pakietu obok skryptu `--collect-submodules formaty` (także z `--paths .`)
+nie dołączył podmodułów (sprawdzone 10.10.2026); jawne `--hidden-import` działa.
 
-**Przepis 6 — test na czystym systemie (kontener).**
-```bash
-podman run --rm --network=none -v "$PWD/dist:/app:ro,Z" docker.io/library/debian:trixie /app/main csv
-```
-Wynik: `netto=100 Danaco - stopka`, kod 0 (Debian 13, glibc 2.41, bez Pythona). `--network=none`
-dodatkowo ujawnia ukryte pobieranie czegoś z sieci przy starcie. Obraz `debian:trixie` jest w
-lokalnym magazynie podmana; starszy system docelowy (np. RHEL 8) wymaga pobrania jego obrazu.
+### Przepis 3: co naprawdę jest w paczce
 
-**Przepis 7 — wymóg glibc paczki.**
-```bash
-objdump -T dist/main | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1              # GLIBC_2.17
-find dist-dir -name '*.so*' -exec objdump -T {} \; 2>/dev/null \
-  | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1
+```bash przepis
+"$SKILL_DIR/scripts/projekt-formaty.sh" .
+pyinstaller --onefile --noconfirm --log-level WARN --hidden-import formaty.csv --add-data "szablony:szablony" main.py 2>/dev/null
+V=/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-archive_viewer
+"$V" -r -b dist/main | grep -E 'formaty|stopka'
+grep -c 'missing module' build/main/warn-main.txt
+# oczekiwane: formaty.csv
+# oczekiwane: szablony/stopka.txt
 ```
-Wynik porównaj z najstarszym systemem klienta (`ldd --version` u klienta).
 
-**Przepis 8 — aplikacja PySide6 bez ekranu, test logiki i paczka.**
-```python
-import os, sys
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtWidgets import QApplication, QMainWindow, QPushButton
-app = QApplication(sys.argv)
-okno = QMainWindow(); okno.setWindowTitle("Danaco Test")
-przycisk = QPushButton("Kliknij"); licznik = []
-przycisk.clicked.connect(lambda: licznik.append(1))
-okno.setCentralWidget(przycisk); przycisk.click(); przycisk.click()
-print("kliknięć:", len(licznik))
-```
-```bash
-python-aplikacje qt_app.py                     # kliknięć: 2
-pyinstaller --onedir --noconfirm qt_app.py     # ok. 21 s; hak pyi_rth_pyside6 wykrywany sam
-QT_QPA_PLATFORM=offscreen ./dist/qt_app/qt_app
-```
-Sygnały/sloty i `.click()` działają w trybie `offscreen` — logikę interfejsu testuj w ten sposób
-przed pakowaniem. Paczka Qt w `--onefile` waży ok. 74 MB (pomiar 28.09.2026), dlatego dla GUI
-wybieraj `--onedir`. Wtyczki Qt (formaty obrazów, platformy) dołącza hak PyInstallera; brak wtyczki
-objawia się komunikatem `Could not find the Qt platform plugin`.
+`-r` wchodzi rekurencyjnie w archiwum PYZ, `-b` wypisuje same nazwy. W `build/<nazwa>/warn-<nazwa>.txt`
+jest dużo szumu (moduły innych systemów) — szukaj w nim nazw własnych pakietów. Przed wydaniem
+sprawdź, czy w paczce nie ma `.env`, kluczy ani danych testowych.
 
-**Przepis 9 — plik `.spec` jako źródło prawdy.**
-```bash
-/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-makespec --onedir \
-  --hidden-import formaty.csv --add-data "szablony:szablony" main.py
-pyinstaller --noconfirm main.spec      # powtórna budowa bez zmian: 0,15 s (cache w build/)
-```
-Do repozytorium: `main.spec` (nie `build/`, nie `dist/`). Zmiany konfiguracji rób w `.spec`
-(`hiddenimports=[…]`, `datas=[…]`, `excludes=[…]`), nie przez coraz dłuższą linię poleceń. Po
-zmianie zależności: `--clean`.
+### Przepis 4: tryb katalogu i wymóg glibc
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+```bash przepis
+"$SKILL_DIR/scripts/projekt-formaty.sh" .
+pyinstaller --onedir --noconfirm --log-level WARN --hidden-import formaty.csv --add-data "szablony:szablony" main.py 2>/dev/null
+ls dist/main
+dist/main/main csv
+find dist/main -name '*.so*' -exec objdump -T {} \; 2>/dev/null | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1
+# oczekiwane: _internal
+# oczekiwane: netto=100 | stopka Danaco
+# oczekiwane: GLIBC_2.17
+```
+
+Program bez bibliotek natywnych wymaga glibc 2.17 (praktycznie każdy Linux z ostatniej dekady), bo
+interpreter pochodzi z python-build-standalone. Biblioteki Qt z PySide6 6.11 podnoszą wymóg do
+`GLIBC_2.34` (Debian 12+, Ubuntu 22.04+, RHEL 9+). Systemowy Python 3.14 serwera (glibc 2.43) dałby
+paczkę działającą tylko na najnowszych systemach — nie buduj na nim.
+
+### Przepis 5: plik `.spec` jako źródło prawdy
+
+```bash przepis
+"$SKILL_DIR/scripts/projekt-formaty.sh" .
+S=/danaco-nexus/danaco-programs/kod/python-aplikacje/srodowisko/bin/pyi-makespec
+"$S" --onefile --name raport --hidden-import formaty.csv --add-data "szablony:szablony" main.py
+grep -E 'hiddenimports|datas=' raport.spec
+pyinstaller --noconfirm --log-level WARN raport.spec 2>/dev/null
+./dist/raport csv
+# oczekiwane: hiddenimports=['formaty.csv']
+# oczekiwane: netto=100 | stopka Danaco
+```
+
+Przy budowie z `.spec` nie podawaj opcji `--onefile`, `--hidden-import` itd. — konfiguracja jest
+w pliku (`Analysis(hiddenimports=…, datas=…, excludes=…)`). Wzorce: `references/wzorce-produkcyjne.md`.
+
+### Przepis 6: aplikacja PySide6 bez ekranu, test logiki i paczka
+
+```bash przepis
+# limit: 300
+"$SKILL_DIR/scripts/okno-qt.sh" okno.py
+python-aplikacje okno.py
+pyinstaller --onedir --noconfirm --log-level WARN okno.py 2>/dev/null
+./dist/okno/okno
+du -sh dist/okno | cut -f1
+# oczekiwane: kliknięć: 2
+```
+
+Hak `pyi_rth_pyside6` i wtyczki platform Qt dołączane są same. Paczka zajmuje ok. 195 MB (cały Qt);
+`--exclude-module PySide6.QtNetwork` i podobne zmniejszają ją o kilka do kilkudziesięciu MB. Dla GUI
+wybieraj `--onedir`: `--onefile` rozpakowywałby cały Qt przy każdym starcie.
+
+### Przepis 7: program z zależnościami spoza python-aplikacje
+
+```bash przepis
+# limit: 300
+export UV_LINK_MODE=copy
+uv venv -q -p 3.13 .venv
+uv pip install -q --python .venv/bin/python pyinstaller tomli_w
+printf 'import tomli_w\nprint(tomli_w.dumps({"wersja": 2}).strip())\n' > konfig.py
+.venv/bin/pyinstaller --onefile --noconfirm --log-level WARN konfig.py 2>/dev/null
+./dist/konfig
+# oczekiwane: wersja = 2
+```
+
+Pakiety pobierane są z PyPI albo ze wspólnej pamięci `/danaco-nexus/danaco-cache/uv`. W projekcie
+z `pyproject.toml`: `uv add --dev pyinstaller` i `uv run pyinstaller …` — wersje z `uv.lock` dają
+powtarzalną budowę, a interpreter 3.13 z uv utrzymuje niski wymóg glibc.
+
+## 5. Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ModuleNotFoundError` tylko w paczce | import dynamiczny / wtyczka | `--hidden-import`, `--collect-submodules` (przepis 2) |
-| `ModuleNotFoundError: numpy` przy budowie lub starcie | budowa `pyinstaller` z python-aplikacje | PyInstaller we własnym środowisku (przepis 5) |
-| `FileNotFoundError` dla szablonu/modelu | brak `--add-data` albo ścieżka od `cwd` | `--add-data` + funkcja `zasob()` (3.4) |
-| `GLIBC_2.xx not found` u klienta | budowa na zbyt nowym systemie/bibliotece | interpreter python-build-standalone, sprawdzenie (przepis 7), test w kontenerze |
-| `Could not find the Qt platform plugin "xcb"` | brak wtyczek lub brak ekranu | hak PyInstallera (nie wyłączaj), na serwerze `QT_QPA_PLATFORM=offscreen` |
-| bardzo wolny start | `--onefile` z dużymi bibliotekami | `--onedir` (3.1) |
-| paczka ogromna | ciągnięte zbędne biblioteki | `--exclude-module`, osobne lekkie środowisko budowy, przegląd `pyi-archive_viewer` |
-| antywirus na Windows blokuje plik | heurystyki na bootloader `--onefile` | `--onedir`, podpis kodu (`osslsigncode`, skill `pakowanie-wydan`) |
-| `dist/` nie nadpisany w skrypcie | pytanie o potwierdzenie | `--noconfirm` |
+| `ModuleNotFoundError` tylko w paczce | import dynamiczny, wtyczka, lokalny pakiet | `--hidden-import` (przepis 2) |
+| `ModuleNotFoundError: numpy` | budowa poleceniem `pyinstaller` z python-aplikacje | PyInstaller w venv projektu (przepis 7) |
+| `FileNotFoundError` dla szablonu | brak `--add-data` albo ścieżka od katalogu bieżącego | `--add-data` i `sys._MEIPASS` |
+| `GLIBC_2.xx not found` u klienta | budowa na zbyt nowym interpreterze lub bibliotece | Python z python-build-standalone, kontrola (przepis 4), test w kontenerze |
+| `Could not find the Qt platform plugin "xcb"` | brak ekranu | `QT_QPA_PLATFORM=offscreen` na serwerze; u klienta wtyczki dołącza hak |
+| wolny start | `--onefile` z dużymi bibliotekami | `--onedir` |
+| skrypt CI czeka na odpowiedź | `dist/` istnieje, brak `--noconfirm` | `--noconfirm` |
+| zmiany zależności nie trafiają do paczki | stara analiza w katalogu roboczym | `--clean` |
+| antywirus na Windows blokuje `.exe` | heurystyki na bootloader `--onefile` | `--onedir`, podpis kodu |
 
-## 7. Łączenie z innymi programami i weryfikacja wyniku
+## 6. Pliki paczki
 
-**Lista kontrolna przed przekazaniem paczki:**
-1. Testy programu przechodzą przed pakowaniem (`pytest`, a dla GUI test w `offscreen`).
-2. Paczka uruchomiona z **innego** katalogu daje ten sam wynik i kod wyjścia co `python main.py`.
-3. Test w kontenerze bez Pythona i bez sieci (przepis 6).
-4. Wymóg glibc zapisany w instrukcji dla klienta (przepis 7).
-5. `pyi-archive_viewer -r -l` — brak plików, które nie powinny wyjść (`.env`, klucze, dane testowe).
-6. Licencje dołączonych bibliotek zebrane (skill `zgodnosc-licencyjna-kodu`); dla PySide6 (LGPL)
-   dołącz informację o licencji i możliwość podmiany bibliotek Qt (dlatego `--onedir`).
-7. Archiwum wydania z sumą `sha256sum`; dla Windows/macOS podpis kodu.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/okno-qt.sh` | gdy potrzebna najmniejsza aplikacja PySide6 do sprawdzenia, czy pakowanie Qt działa (przepis 6) |
+| `scripts/projekt-formaty.sh` | gdy potrzebny mały program z importem dynamicznym i plikiem danych do prób pakowania (przepisy 2–5) |
+| `references/wzorce-produkcyjne.md` | fragmenty `.spec`, ikony, test w kontenerze, procedura diagnostyczna i lista kontrolna przed wydaniem |
 
-**Powiązane skille:** `uv` (środowisko budowy z lockfile'em), `nuitka` (alternatywa kompilowana),
-`pakowanie-wydan` (`.deb`/`.rpm` z gotowej paczki onedir, podpis Authenticode), `hyperfine` (czas
-startu), `qmake6` (Qt w C++).
+---
 
-## 8. Licencja
-
-PyInstaller — GPL v2+ z wyjątkiem dla bootloadera: spakowane programy można rozpowszechniać na
-dowolnej licencji. PySide6 — LGPL v3 (lub licencja komercyjna Qt): w programie zamkniętym trzymaj
-Qt jako osobne biblioteki dynamiczne podmienialne przez użytkownika i dołącz tekst licencji. Pozostałe
-zależności zachowują własne licencje.
-
-## 9. Materiały uzupełniające
-
-`references/wzorce-produkcyjne.md` — fragmenty `.spec` (`datas`, `hiddenimports`, `excludes`), ikony
-Windows/macOS, UPX (na serwerze **brak** `upx` — sprawdzone 01.10.2026), procedura diagnostyczna.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pyinstaller` · danaco-id-0829 · plik `SKILL.md`

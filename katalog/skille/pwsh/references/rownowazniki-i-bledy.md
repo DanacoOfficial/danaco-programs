@@ -1,4 +1,17 @@
-# pwsh — tabela równoważników bash/PowerShell i głębsza obsługa błędów
+---
+skill: pwsh
+danaco-id: danaco-id-0321
+program: pwsh
+plik: references/rownowazniki-i-bledy.md
+temat: "Równoważniki bash i PowerShell, $? kontra $LASTEXITCODE, poziomy obsługi błędów, szkielet skryptu, Test-Json, XML"
+---
+
+# Równoważniki bash i PowerShell oraz obsługa błędów
+
+## Kiedy czytać ten plik
+
+Gdy tłumaczysz skrypt klienta z bash na PowerShell albo odwrotnie, przeglądasz obsługę błędów
+w cudzym `.ps1`, walidujesz JSON od klienta schematem albo czytasz konfigurację XML.
 
 ## Tabela równoważników dla szybkiego przejścia między powłokami
 
@@ -60,7 +73,7 @@ to inny mechanizm dla programów zewnętrznych).
 ## Głębsza obsługa błędów — trzy poziomy
 
 1. **`-ErrorAction`** na pojedynczym wywołaniu cmdletu (`Stop`, `Continue` — domyślny, `SilentlyContinue`,
-   `Ignore`) — kontrola punktowa, patrz przepis 5.4 głównego pliku.
+   `Ignore`) — kontrola punktowa, patrz przepis „Błędy niekrytyczne” w `SKILL.md`.
 2. **`$ErrorActionPreference`** — zmienna globalna dla CAŁEGO skryptu, gdy nie chcesz dodawać
    `-ErrorAction Stop` do każdego wywołania osobno:
    ```powershell
@@ -90,7 +103,7 @@ try {
     Write-Output "Zapisano: $Wyjscie"
     exit 0
 } catch {
-    Write-Error "Blad: $($_.Exception.Message)"
+    [Console]::Error.WriteLine("Blad: $($_.Exception.Message)")
     exit 1
 }
 ```
@@ -139,11 +152,14 @@ zwykłą notację właściwości (`$dokument.katalog.produkt`) — bez `xmllint`
 przydatne przy pracy nad starszymi konfiguracjami klienta wciąż opartymi o XML (typowe dla
 środowisk Windows/.NET, z którymi PowerShell naturalnie koresponduje).
 
-## Dlaczego `-NoLogo -NoProfile` zawsze w automatyzacji
+## Dlaczego `-NoLogo -NoProfile -NonInteractive` w automatyzacji
 
-Bez `-NoProfile` PowerShell próbuje wczytać profil użytkownika (`$PROFILE`, zwykle nieistniejący w
-piaskownicy zadania, ale próba wczytania to dodatkowy narzut czasu i potencjalne zależności od stanu
-katalogu domowego). Bez `-NoLogo` każde wywołanie z pliku wynikowego zadania niepotrzebnie zawiera
-baner powitalny w przechwyconym stdout. Oba dodawaj rutynowo w KAŻDYM wywołaniu `pwsh` z poziomu
-skryptu/automatyzacji agenta — nigdy nie mają negatywnych skutków ubocznych, tylko czystszy,
-szybszy, bardziej przewidywalny wynik.
+Bez `-NoProfile` PowerShell wczytuje profil użytkownika (`$PROFILE`), co wydłuża start i uzależnia
+wynik od stanu konta. Bez `-NoLogo` interaktywny baner trafia do przechwyconego wyjścia. Bez
+`-NonInteractive` brak parametru obowiązkowego zatrzymuje skrypt na pytaniu zamiast zakończyć go
+błędem. Wszystkie trzy dodawaj w każdym wywołaniu ze skryptu.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pwsh` · danaco-id-0321 · plik `references/rownowazniki-i-bledy.md`

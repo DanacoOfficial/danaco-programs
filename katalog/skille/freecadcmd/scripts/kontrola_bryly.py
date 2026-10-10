@@ -7,7 +7,7 @@ objętość, masa, szczelność siatki.
 
 Ścieżki bezwzględne w zmiennej MODELE, rozdzielone dwukropkiem. Kod wyjścia 1 oznacza model
 nieprzydatny do druku ani wymiany.
-Uruchomienie: MODELE=/abs/a.step:/abs/b.stl freecadcmd $SKILL_DIR/scripts/kontrola_bryly.py
+Uruchomienie: MODELE=/abs/a.step:/abs/b.stl bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/kontrola_bryly.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

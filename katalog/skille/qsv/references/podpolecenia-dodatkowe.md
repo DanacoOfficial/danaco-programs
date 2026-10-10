@@ -3,12 +3,12 @@ skill: qsv
 danaco-id: danaco-id-0204
 program: qsv
 plik: references/podpolecenia-dodatkowe.md
-temat: "Dodatkowe podpolecenia qsv: apply, select z wykluczeniem, schema, stats --everything, index, raport jakości, porównanie z alternatywami, kolejność kroków potoku"
+temat: "Dodatkowe podpolecenia qsv: apply, select z wykluczeniem, schema, stats --everything, index, raport jakości, kolejność kroków potoku"
 ---
 
 # Dodatkowe podpolecenia qsv
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz czyszczenia tekstu w kolumnie bez skryptu (`apply`), wykluczenia kolumn (`select '!kolumna'`), pełnej statystyki rozkładu (`stats --everything`), automatycznego schematu (`schema`), indeksu dla dużego pliku albo gdy decydujesz, czy zadanie pasuje do `qsv`, czy do innego narzędzia. Wyniki sprawdzono na tym serwerze (qsv 23.0.1).
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz czyszczenia tekstu w kolumnie bez skryptu (`apply`), wykluczenia kolumn (`select '!kolumna'`), pełnej statystyki rozkładu (`stats --everything`), automatycznego schematu (`schema`), indeksu dla dużego pliku. Wyniki sprawdzono na tym serwerze (qsv 23.0.1).
 
 ## `apply`: transformacje wartości kolumny
 
@@ -84,18 +84,6 @@ Skrypt `scripts/raport-jakosci.sh` łączy kilka podpoleceń w jeden raport:
 4. liczba wierszy przed i po usunięciu duplikatów całych wierszy.
 
 Użycie: `sh scripts/raport-jakosci.sh plik.csv`. To standardowy pierwszy krok przy otrzymaniu nowego pliku CSV od klienta, zanim dane trafią do importu.
-
-## Porównanie z alternatywami na serwerze
-
-| Potrzeba | `qsv` | Alternatywa |
-|---|---|---|
-| szybka statystyka, filtr, sortowanie pojedynczego CSV | pierwszy wybór | `python-dane` z biblioteką do ramek danych: wolniejszy start, większa elastyczność |
-| trwała baza z wieloma powiązanymi tabelami | nie, plik płaski za każdym razem | `sqlite-utils`, `datasette`: import raz, potem zapytania SQL |
-| złożone złączenia i agregacje na wielu plikach | częściowo (`sqlp`, `joinp`) | `duckdb` |
-| przekształcenia rekordów w strumieniu | częściowo | `mlr` |
-| dane w JSON | konwersje `json`, `jsonl`, `tojsonl` | `jq` |
-| arkusze z formułami i stylami | tylko dane | narzędzia Excela |
-| wykres z danych | ograniczone | skrypt Pythona z biblioteką do wykresów |
 
 ## Kolejność kroków w potoku
 

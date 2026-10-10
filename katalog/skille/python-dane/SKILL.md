@@ -1,236 +1,223 @@
 ---
 name: python-dane
-description: "Środowisko Pythona „dane” (`python-dane`): pandas 3.0, polars 1.44, duckdb 1.5, pyarrow, numpy, scipy, matplotlib, openpyxl — analiza danych tabelarycznych i raporty bez okna. Uczy wczytywać polskie pliki z Excela (CP1250, średnik, przecinek dziesiętny, daty dd.mm.rrrr — bez date_format pandas czyta 05.03 jako 3 maja), unikać cichych błędów pandas 3 (przypisanie łańcuchowe nic nie zmienia, groupby gubi NaN, merge mnoży wiersze, float w kwotach), robić raport .xlsx z formatami liczb, zamrożonym nagłówkiem i filtrem oraz czytelny wykres z polskimi etykietami; dobór pandas/polars/duckdb z pomiarami. Sięgaj, gdy pada: pandas, polars, analiza CSV lub Excela w Pythonie, raport xlsx, wykres matplotlib, Parquet, czyszczenie danych."
-license: "pandas, numpy — BSD-3-Clause; polars, duckdb, openpyxl — MIT; pyarrow — Apache-2.0; scipy — BSD; matplotlib — licencja PSF-pochodna. Wszystkie dopuszczają użycie komercyjne."
+description: "Python 3.13 środowiska dane (`python-dane`): pandas 3, polars, duckdb, pyarrow, raporty Excel (xlsxwriter z formatowaniem, openpyxl, odczyt fastexcel), wykresy plotly z eksportem PNG/SVG przez kaleido i matplotlib, tabele great_tables do HTML, walidacja ramek pandera, modele statsmodels i scikit-learn, seaborn, altair i Streamlit. Używaj zawsze, gdy trzeba w Pythonie wczytać, oczyścić, połączyć albo podsumować CSV, Excel lub Parquet, oddać klientowi sformatowany plik .xlsx, wykres albo tabelę HTML, sprawdzić dane schematem, policzyć regresję lub prosty model — także gdy użytkownik mówi tylko „przeanalizuj ten plik” albo „zrób zestawienie w Excelu”. Uczy pułapek pandas 3 i polskich plików z Excela (CP1250, średnik, przecinek dziesiętny, daty dd.mm.rrrr)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (python-dane); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom. Eksport plotly do PNG/SVG wymaga Chrome z PATH (/danaco-nexus/danaco-programs/bin/chrome)"
+metadata:
+  danaco-id: danaco-id-0198
+  program: python-dane
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "Python 3.13.15, pandas 3.0.6"
 ---
 
-# python-dane — pandas, polars, duckdb, raporty
+# python-dane
 
-## 1. Do czego służy i kiedy sięgać
+Interpreter Pythona 3.13 ze stosem do danych tabelarycznych i raportów. Typowe zlecenie: klient
+przysyła CSV albo Excel, trzeba policzyć zestawienia i oddać sformatowany `.xlsx`, wykres lub
+tabelę HTML. Skrypty z tej paczki są gotowymi, sprawdzonymi wzorcami takich raportów.
 
-`python-dane` to interpreter Pythona 3.13 ze stosem do danych tabelarycznych. Typowe zadanie:
-klient przysyła CSV/Excel, trzeba policzyć sumy, trendy, zestawienia i oddać `.xlsx` lub wykres.
+## 1. Kiedy python-dane, a kiedy inny program
 
 | Zadanie | Wybór |
 |---|---|
-| jednorazowa agregacja/złączenie plików (także GB) | `duckdb.sql(...)` w Pythonie lub CLI `duckdb` |
-| wieloetapowe czyszczenie z logiką w kodzie | pandas (powszechny) lub polars (szybszy, ścisłe typy) |
-| raport `.xlsx` z formatowaniem | pandas + openpyxl (§5.3) |
-| wykres statyczny PNG/SVG | matplotlib (`Agg`) (§5.4) |
-| testy statystyczne z interpretacją | `rscript` (pełny zestaw testów) lub `scipy.stats` |
-| profil EDA, aplikacja WWW | `python-analiza` (data_profiling, streamlit) |
-| notatnik wykonywany wsadowo | `python-notatniki`, `marimo` |
-| ML, embeddingi | `python-wiedza` (tu nie ma torch) |
+| czyszczenie, złączenia, agregacje w kodzie | `python-dane` (pandas albo polars) |
+| jedno zapytanie SQL na dużym CSV lub Parquet bez Pythona | `duckdb` (to samo duckdb jest tu jako moduł) |
+| raport Excel z formatowaniem, wykres PNG/SVG, tabela HTML | `python-dane` + `scripts/` tej paczki |
+| automatyczny profil zbioru w HTML (alerty, korelacje) | `python-analiza` (data_profiling wymaga pandas 2) |
+| aplikacja WWW z filtrami | `streamlit` (działa na tym samym środowisku) |
+| notatnik `.ipynb` | `papermill` / `jupyter` z jądrem wskazującym to środowisko |
+| wnioskowanie statystyczne z pełną diagnostyką | `Rscript` albo `statsmodels` tutaj |
+| embeddingi, torch, modele językowe | `python-wiedza` |
 
-## 2. Na serwerze (sprawdzone 02.10.2026)
+## 2. Na serwerze (sprawdzone 10.10.2026)
 
-```bash
-python-dane skrypt.py          # = /danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python
-python-dane -c "import pandas, polars; print(pandas.__version__, polars.__version__)"   # 3.0.5 1.44.2
+`python-dane` to nakładka na `/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python`
+(Python 3.13.15). Środowisko nie ma `pip`; pakiety doinstalowuje administrator przez `uv pip`.
+
+| Grupa | Pakiety i wersje |
+|---|---|
+| ramki i SQL | pandas 3.0.6, polars 1.44.2, duckdb 1.5.5, pyarrow 25.0.1, numpy 2.5.3 |
+| Excel | xlsxwriter 3.2.9 (zapis z formatowaniem), openpyxl 3.1.5 (odczyt i edycja), fastexcel 0.21.0 (szybki odczyt, silnik `calamine` w `polars.read_excel`) |
+| wykresy i tabele | plotly 7.1.0 + kaleido 1.5.0, matplotlib 3.11.2, seaborn 0.13.2, altair 6.3.0, great_tables 1.0.0 |
+| statystyka i modele | scipy 1.18.1, statsmodels 0.15.0, scikit-learn 1.9.1 |
+| walidacja i aplikacje | pandera 0.34.1, streamlit 1.65.0 |
+
+kaleido 1.x rysuje przez przeglądarkę: znajduje `chrome` w `PATH`. Bez `/danaco-nexus/danaco-programs/bin`
+w `PATH` (np. w usłudze systemd) `write_image` zawodzi — wtedy ustaw `PATH` albo użyj matplotlib
+(`scripts/wykres.py` robi to sam).
+
+## 3. Zasady rzetelnej analizy
+
+1. Po wczytaniu sprawdź typy i braki (`df.dtypes`, `df.isna().sum()`): kwota ma być liczbą, data
+   datą. Błędny typ wykryty na końcu oznacza powtórkę całej pracy.
+2. Licz wiersze przed i po każdym `merge`, filtrze i `drop_duplicates`; każdą różnicę wyjaśnij.
+3. Suma po grupach musi równać się sumie całości (`groupby(..., dropna=False)`), inaczej wiersze
+   z pustym kluczem znikają z raportu bez śladu.
+4. Kwoty zapisuj do Excela jako liczby z formatem, nie jako tekst „1 234,50 zł” — klient musi móc
+   je sumować.
+5. Wynik dla człowieka: polskie formaty liczb i dat, jednostka i okres w tytule, źródło danych.
+
+Pułapki pandas 3 (copy-on-write, typ `str`, `groupby`, `merge`, zaokrąglenia) z dowodami:
+`references/pandas3-i-polskie-pliki.md`.
+
+## 4. Przepisy
+
+### Przepis 1: wersje pakietów
+
+```bash przepis
+python-dane -c 'import pandas, polars, duckdb, xlsxwriter, plotly, sklearn, statsmodels, pandera, great_tables; print("pandas", pandas.__version__, "polars", polars.__version__, "sklearn", sklearn.__version__)'
+# oczekiwane: pandas 3.0
 ```
 
-Wersje: Python 3.13.15, pandas **3.0.5**, polars 1.44.2, duckdb 1.5.5, pyarrow 25.0.1,
-numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, openpyxl 3.1.5. Środowisko zawiera też fontTools
-(skill `dane`). Do pracy bez okna: `matplotlib.use("Agg")` **przed** `import matplotlib.pyplot`.
+### Przepis 2: polski CSV z Excela (CP1250, średnik, przecinek, daty)
 
-## 3. Co odróżnia rzetelną analizę od przypadkowej
+Bez `date_format` pandas czyta `05.03.2026` jako 3 maja. Zawsze podawaj format daty.
 
-1. **Typy po wczytaniu sprawdzone** (`df.dtypes`, `df.isna().sum()`): daty jako daty, kwoty jako
-   liczby, braki policzone i opisane.
-2. **Liczność kontrolowana**: liczba wierszy przed i po każdym `merge`, filtrze, `dropna`,
-   `drop_duplicates` — każda zmiana wyjaśniona.
-3. **Sumy kontrolne**: suma po grupach = suma całości (z grupą „brak” włącznie).
-4. **Kwoty bez błędów zaokrągleń**: grosze jako liczby całkowite albo `Decimal` przy
-   rozliczeniach; zaokrąglanie raz, na końcu, regułą uzgodnioną z klientem.
-5. **Wynik dla człowieka**: polskie formaty liczb i dat, jednostki, tytuł z okresem, źródło danych.
-6. **Powtarzalność**: skrypt w pliku, dane wejściowe nienadpisane, wersje bibliotek w raporcie.
-
-## 4. Wczytywanie i czyszczenie (pułapki sprawdzone 02.10.2026)
-
-### 4.1 Polski CSV z Excela
-
-Plik w CP1250: `Data;Klient;Kwota`, `05.03.2026;Żabka;1 234,50`, `01.04.2026;Ruch;b.d.`
-
-```python
-pd.read_csv('excel.csv')
-# UnicodeDecodeError: 'utf-8' codec can't decode byte 0xaf …
+```bash przepis
+printf 'Data;Klient;Kwota\n05.03.2026;Żabka;1 234,50\n01.04.2026;Ruch;b.d.\n' | iconv -f utf-8 -t cp1250 > excel.csv
+python-dane -c "
+import pandas as pd
 d = pd.read_csv('excel.csv', sep=';', encoding='cp1250', decimal=',', thousands=' ',
                 na_values=['b.d.'], parse_dates=['Data'], date_format='%d.%m.%Y')
-# Data datetime64, Klient str, Kwota float64: 2026-03-05 | Żabka | 1234.50 ; Ruch → NaN
-pd.read_csv('excel.csv', sep=';', encoding='cp1250', parse_dates=['Data'])['Data'][:2]
-# 2026-05-03, 2026-12-03  ← BEZ date_format pandas przyjął miesiąc/dzień (amerykański)!
+print(d['Data'].dt.strftime('%Y-%m-%d').tolist(), d['Kwota'].sum(), int(d['Kwota'].isna().sum()))"
+# oczekiwane: ['2026-03-05', '2026-04-01'] 1234.5 1
 ```
 
-Zawsze `date_format` (lub `dayfirst=True` i kontrola zakresu dat). Separator tysięcy bywa
-twardą spacją (`\xa0`) — wtedy `thousands='\xa0'` albo czyszczenie `str.replace`. Excel
-z polskimi ustawieniami zapisuje CSV w CP1250 albo UTF-8 z BOM (`encoding='utf-8-sig'`).
+### Przepis 3: raport Excel z formatowaniem (xlsxwriter) i odczyt kontrolny (fastexcel)
 
-### 4.2 pandas 3: przypisanie łańcuchowe nic nie zmienia
+`scripts/raport-excel.py` zapisuje arkusz z nagłówkiem, formatem `#,##0.00 "zł"` i `0.0%`,
+szerokościami kolumn, zamrożonym wierszem, filtrem, paskami danych i czerwonym wyróżnieniem ujemnej
+marży, a potem czyta plik przez `polars.read_excel` i porównuje sumy ze źródłem.
 
-```python
-df[df['status'] == 'anul']['kwota'] = 0          # ChainedAssignmentError (ostrzeżenie), dane BEZ ZMIAN
-df.loc[df['status'] == 'anul', 'kwota'] = 0      # poprawnie
+```bash przepis
+python-dane "$SKILL_DIR/scripts/raport-excel.py" raport.xlsx
+python-dane -c "
+import openpyxl; ws = openpyxl.load_workbook('raport.xlsx')['Sprzedaż']
+print(ws['C2'].number_format, ws['D2'].number_format, ws.freeze_panes, ws.auto_filter.ref)"
+# oczekiwane: zgodna_ze_zrodlem=True
+# oczekiwane: #,##0.00 "zł" 0.0% A2 A1:D6
 ```
 
-Od pandas 3 obowiązuje Copy-on-Write: wynik indeksowania to zawsze nowa ramka. Kod z
-internetu pisany pod pandas 1.x/2.x, który „działał”, tu po cichu nic nie robi — szukaj
-`ChainedAssignmentError` w logu i stosuj `.loc`. Kolumny tekstowe mają dtype `str`
-(nie `object`): sprawdzaj `pd.api.types.is_string_dtype(s)`.
+Własne dane: `python-dane raport-excel.py wynik.xlsx dane.csv` (kolumny `miasto`, `produkt`,
+`kwota`, `marza`). Do edycji istniejącego pliku klienta używaj openpyxl — xlsxwriter tylko tworzy
+nowe pliki.
 
-### 4.3 `groupby` pomija braki
+### Przepis 4: wykres PNG i SVG (plotly + kaleido, zapas matplotlib)
 
-```python
-df.groupby('miasto')['kwota'].sum()                 # {'Kraków': 20, 'Łódź': 10}   (suma całości 60!)
-df.groupby('miasto', dropna=False)['kwota'].sum()   # {'Kraków': 20, 'Łódź': 10, nan: 30}
+```bash przepis
+python-dane "$SKILL_DIR/scripts/wykres.py" sprzedaz
+file sprzedaz.png | grep -o '1200 x 675'
+grep -c '<svg' sprzedaz.svg
+# oczekiwane: silnik=plotly+kaleido
+# oczekiwane: 1200 x 675
+# limit: 240
 ```
 
-Domyślne `dropna=True` wyrzuca wiersze z pustym kluczem — zestawienie nie sumuje się do całości.
-W raportach `dropna=False` i jawna etykieta („brak miasta”), albo uzupełnienie przed grupowaniem.
+Pierwszy eksport trwa 3–6 s (start Chrome). Przy wielu wykresach eksportuj w jednym procesie —
+każdy nowy proces płaci ten koszt od nowa. `separators=", "` w `update_layout` daje przecinek
+dziesiętny i spację tysięcy na osiach.
 
-### 4.4 `merge` mnoży wiersze
+### Przepis 5: tabela great_tables do HTML
 
-```python
-op = pd.DataFrame({'miasto': ['Łódź', 'Łódź', 'Kraków'], 'opiekun': ['A', 'B', 'C']})
-len(df), len(df.merge(op, on='miasto', how='left'))          # 4 → 6
-df.merge(op, on='miasto', how='left', validate='many_to_one')
-# MergeError: Merge keys are not unique in right dataset; not a many-to-one merge
-df.merge(op.drop_duplicates('miasto'), on='miasto', how='left', indicator=True)['_merge'].value_counts()
-# both 3, left_only 1 — jeden wiersz bez dopasowania
+```bash przepis
+python-dane "$SKILL_DIR/scripts/tabela-html.py" tabela.html
+grep -o '4 210 500,50 zł' tabela.html
+grep -o '+15,3%' tabela.html
+# oczekiwane: 4 210 500,50 zł
+# oczekiwane: +15,3%
 ```
 
-Każdy `merge` ze słownikiem: `validate='many_to_one'` (wybucha, zamiast mnożyć) i `indicator=True`
-(widać niedopasowane). W raporcie podaj liczbę `left_only`.
+`fmt_currency(currency="PLN", locale="pl")` stawia „zł” przed liczbą, dlatego skrypt używa
+`fmt_number(..., pattern="{x} zł")`. `as_raw_html(inline_css=True)` wymaga brakującego pakietu
+`css-inline`; zwykłe `as_raw_html()` daje samodzielny plik ze znacznikiem `<style>`.
 
-### 4.5 Kwoty i zaokrąglenia
+### Przepis 6: walidacja ramki schematem pandera
 
-```python
-0.1 + 0.2                    # 0.30000000000000004
-round(2.675, 2)              # 2.67  (float 2.675 to naprawdę 2.67499…; do tego zaokrąglenie „do parzystej”)
-Decimal('2.675').quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)   # 2.68
+```bash przepis
+python-dane -c "
+import pandas as pd, pandera.pandas as pa
+s = pa.DataFrameSchema({'nip': pa.Column(str, pa.Check.str_matches(r'^\d{10}$')),
+                        'kwota': pa.Column(float, pa.Check.ge(0))})
+df = pd.DataFrame({'nip': ['5250001009', '12-34'], 'kwota': [100.0, -5.0]})
+try:
+    s.validate(df, lazy=True)
+except pa.errors.SchemaErrors as e:
+    print(e.failure_cases[['column', 'failure_case']].to_string(index=False))"
+# oczekiwane: 12-34
+# oczekiwane: -5.0
 ```
 
-Sumy i porównania kwot na float mogą się różnić o grosz od księgowości. Liczenie w groszach
-(`int`) albo `Decimal`; do prezentacji formatowanie (`f'{x:,.2f}'.replace(',', ' ').replace('.', ',')`).
+`lazy=True` zbiera wszystkie naruszenia naraz zamiast przerywać na pierwszym, więc klient dostaje
+pełną listę błędów w jednym przebiegu. Schematy dla ramek polars: `pandera.polars`.
 
-### 4.6 Typy mieszane i braki
+### Przepis 7: regresja statsmodels i walidacja krzyżowa scikit-learn
 
-Kolumna z wartościami `10`, `20.5`, ``, `brak_danych` wczytuje się jako tekst (pandas `str`,
-polars `String`). Konwersja z kontrolą: `pd.to_numeric(s, errors='coerce')`, potem
-`s.isna().sum()` — ile wartości nie przeszło. polars bez `infer_schema_length=None` zgaduje typ
-z pierwszych 100 wierszy; przy błędzie podaj `schema_overrides={...}`.
-
-## 5. Przepisy
-
-### 5.1 Agregacja: pandas, polars, duckdb
-
-```python
-agg = df.groupby('miasto', dropna=False)['kwota'].agg(['sum', 'mean', 'count']).sort_values('sum', ascending=False)
-aggp = pl.read_csv('sprzedaz.csv').group_by('miasto').agg(pl.col('kwota').sum(), pl.col('kwota').mean().alias('srednia'))
-res = duckdb.sql("SELECT miasto, sum(kwota) AS suma FROM 'sprzedaz.csv' GROUP BY ALL ORDER BY suma DESC").df()
-duckdb.sql("SELECT produkt, avg(kwota) FROM df GROUP BY ALL").df()     # SQL na ramce pandas z bieżącego zasięgu
+```bash przepis
+python-dane -c "
+import numpy as np, pandas as pd, statsmodels.formula.api as smf
+from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+r = np.random.default_rng(1); x = r.uniform(0, 10, 200)
+m = smf.ols('y ~ x', data=pd.DataFrame({'x': x, 'y': 3 + 2*x + r.normal(0, 1, 200)})).fit()
+print('nachylenie', round(m.params['x'], 2), 'R2', round(m.rsquared, 3))
+X, y = make_classification(n_samples=500, random_state=0)
+print('cv', round(cross_val_score(LogisticRegression(max_iter=500), X, y, cv=5).mean(), 3))"
+# oczekiwane: nachylenie 1.99 R2 0.974
+# oczekiwane: cv 0.798
 ```
 
-Pomiary (1 mln wierszy z Parquet, `groupby` sumy): pandas 0,075 s, polars 0,053 s,
-**duckdb 0,016 s**; przy 50 tys. wierszy CSV pandas 0,041 s (wczytanie + agregacja), duckdb
-0,098 s (narzut startu). Wniosek: małe dane — co wygodniej; duże pliki i SQL — duckdb.
+W raporcie podawaj przedział ufności (`m.conf_int()`), nie samo p. Model klasyfikacyjny oceniaj
+walidacją krzyżową, nigdy wynikiem na danych uczących.
 
-### 5.2 Formaty pośrednie
+### Przepis 8: SQL duckdb na ramce i na pliku
 
-```python
-df.to_parquet('etap1.parquet', compression='zstd')   # 2 027 316 B CSV → 373 014 B (−82%), typy zachowane
-ds.write_dataset(table, 'partycje', format='parquet',
-                 partitioning=ds.partitioning(pa.schema([('miasto', pa.string())]), flavor='hive'))
+```bash przepis
+python-dane -c "
+import duckdb, pandas as pd
+df = pd.DataFrame({'miasto': ['Łódź', 'Kraków', 'Łódź'], 'kwota': [10, 20, 30]})
+df.to_parquet('s.parquet')
+print(duckdb.sql('SELECT miasto, sum(kwota) AS suma FROM df GROUP BY ALL ORDER BY suma DESC').fetchall())
+print(duckdb.sql(\"SELECT count(*) FROM 's.parquet'\").fetchone()[0])"
+# oczekiwane: [('Łódź', 40), ('Kraków', 20)]
 ```
 
-Partycje „hive” zapisują polskie znaki w nazwach katalogów jako `%C5%81…` (`miasto=Krak%C3%B3w`) —
-`pyarrow`/`duckdb` dekodują same, `ls` pokaże zakodowane. CSV dla klienta: `encoding='utf-8-sig'`
-(BOM `EF BB BF`, Excel rozpozna UTF-8) i `sep=';'`, `decimal=','` dla polskiego Excela.
+duckdb widzi ramki ze zmiennych bieżącego zasięgu; w funkcji przekaż ramkę jawnie
+(`duckdb.from_df(df)`). Na dużych plikach duckdb jest kilkukrotnie szybszy od pandas.
 
-### 5.3 Raport `.xlsx`, który nie wymaga poprawek
-
-```python
-from openpyxl.styles import Font, PatternFill
-from openpyxl.utils import get_column_letter
-with pd.ExcelWriter('raport.xlsx', engine='openpyxl') as xw:
-    df.to_excel(xw, sheet_name='Sprzedaż', index=False)
-    ws = xw.sheets['Sprzedaż']
-    for c in ws[1]:
-        c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='1F4E78')
-    for (kol, fmt) in [(2, '#,##0.00 "zł"'), (3, '0.0%')]:
-        for (c,) in ws.iter_rows(min_row=2, min_col=kol, max_col=kol):
-            c.number_format = fmt
-    for i, col in enumerate(df.columns, 1):
-        ws.column_dimensions[get_column_letter(i)].width = max(len(col), *(len(f'{v:,.2f}') if isinstance(v, float) else len(str(v)) for v in df[col])) + 4
-    ws.freeze_panes = 'A2'
-    ws.auto_filter.ref = ws.dimensions
-```
-
-Sprawdzone odczytem `load_workbook`: `B2 = 1234567.5` z formatem `#,##0.00 "zł"` (liczba zostaje
-liczbą — sumy w Excelu działają; separator tysięcy i przecinek wyświetli Excel według ustawień
-regionalnych odbiorcy), `C2` `0.0%`, zamrożony wiersz `A2`, filtr `A1:C5`. Nie zapisuj kwot jako
-tekstu `"1 234,50 zł"` — klient nie policzy z nich sumy. Kontrola: `pd.read_excel('raport.xlsx')`
-i porównanie sum z danymi źródłowymi.
-
-### 5.4 Wykres do raportu
-
-```python
-import matplotlib; matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
-fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)                    # 1200×675 px
-ax.barh(df['Miasto'][::-1], df['Sprzedaż'][::-1], color='#1F4E78')     # słupki poziome: długie nazwy czytelne
-ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x/1e6:.1f} mln zł'.replace('.', ',')))
-ax.set_title('Sprzedaż według miast, I kw. 2026')
-ax.spines[['top', 'right']].set_visible(False)
-for i, v in enumerate(df['Sprzedaż'][::-1]):
-    ax.text(v, i, f' {v/1e6:.2f}'.replace('.', ','), va='center')    # wartości przy słupkach
-fig.tight_layout(); fig.savefig('wykres.png'); fig.savefig('wykres.svg')
-```
-
-Sprawdzone: PNG 1200×675, polskie znaki (Łódź, Gdańsk) poprawne domyślną czcionką DejaVu Sans,
-oś w „mln zł” z przecinkiem. Zasady czytelnego wykresu: sortuj kategorie według wartości, oś
-słupków od zera, jednostka na osi lub w tytule, okres w tytule, jeden kolor dla jednej serii,
-bez efektów 3D; SVG do druku i prezentacji, PNG 150 dpi do dokumentów.
-
-### 5.5 Trend i test
-
-```python
-from scipy import stats
-r = stats.linregress(x_dni, y_suma)      # nachylenie, R², p; dane losowe: R²=0.011, p=0.34 — brak trendu
-```
-
-Przy p > 0,05 raportuj „brak wykrywalnego trendu w tym okresie”, nie „sprzedaż stabilna”.
-Pełniejsze wnioskowanie (założenia, efekt, moc) — skill `rscript`.
-
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+## 5. Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `UnicodeDecodeError: 'utf-8' codec can't decode byte 0x…` | plik CP1250 | `encoding='cp1250'` |
-| daty z zamienionym dniem i miesiącem | brak `date_format` | `date_format='%d.%m.%Y'` (§4.1) |
-| kwoty jako tekst | przecinek dziesiętny, spacje tysięcy, „b.d.” | `decimal`, `thousands`, `na_values` |
-| przypisanie „nie działa”, `ChainedAssignmentError` | pandas 3 Copy-on-Write | `.loc[warunek, kolumna] = …` |
-| suma grup ≠ suma całości | `groupby` pomija NaN | `dropna=False` |
-| więcej wierszy po `merge` | powtórzony klucz w słowniku | `validate='many_to_one'`, deduplikacja |
-| różnica o grosz z księgowością | float, `round` bankierski | grosze `int` / `Decimal` |
-| kod sprawdzający `dtype == object` nie działa | pandas 3: dtype `str` | `is_string_dtype` |
-| „krzaki” w CSV otwartym w Excelu | UTF-8 bez BOM | `encoding='utf-8-sig'` |
-| pusty lub brak pliku wykresu, błąd backendu | `pyplot` przed `matplotlib.use('Agg')` | kolejność importów |
-| `duckdb.sql('… FROM df')` nie widzi ramki | ramka poza zasięgiem wywołania | przekaż jawnie: `duckdb.from_df(df)` |
+| `UnicodeDecodeError: 'utf-8' codec can't decode byte` | plik CP1250 z Excela | `encoding='cp1250'` |
+| dzień i miesiąc zamienione | brak `date_format` | `date_format='%d.%m.%Y'` |
+| przypisanie nic nie zmienia, `ChainedAssignmentError` | copy-on-write w pandas 3 | `df.loc[warunek, 'kol'] = …` |
+| suma grup mniejsza od całości | `groupby` pomija klucz pusty | `dropna=False` |
+| więcej wierszy po `merge` | powtórzony klucz po prawej | `validate='many_to_one'` |
+| `write_image` zawodzi lub wisi | brak `chrome` w `PATH` albo bardzo długi `TMPDIR` | `PATH` z katalogiem `bin`, krótszy `TMPDIR`; zapas matplotlib |
+| `ImportError: css_inline` | `as_raw_html(inline_css=True)` | `as_raw_html()` |
+| „krzaki” w CSV otwartym w Excelu | UTF-8 bez BOM | `to_csv(..., encoding='utf-8-sig', sep=';', decimal=',')` |
+| matplotlib próbuje otworzyć okno | ustawione `DISPLAY` | `MPLBACKEND=Agg`, `savefig()` zamiast `show()` |
+| `No module named 'ydata_profiling'` | profilowanie jest tylko w `python-analiza` | użyj `python-analiza` |
 
-## 7. Weryfikacja przed oddaniem
+## 6. Weryfikacja przed oddaniem
 
-- [ ] `dtypes` i liczby braków po wczytaniu zapisane w notatce do wyniku.
-- [ ] Liczba wierszy: wejście → po czyszczeniu → po złączeniach; różnice wyjaśnione.
-- [ ] Suma kontrolna wyniku = suma źródła (z grupą „brak”).
-- [ ] `.xlsx` otwarty ponownie (`read_excel`), liczby są liczbami, formaty ustawione.
-- [ ] Wykres obejrzany (plik PNG), polskie znaki i jednostki poprawne.
+- Typy i braki po wczytaniu zapisane; liczba wierszy na każdym etapie wyjaśniona.
+- Suma kontrolna wyniku równa sumie źródła.
+- `.xlsx` przeczytany ponownie (`polars.read_excel` albo openpyxl): liczby są liczbami, formaty ustawione.
+- Wykres i tabela obejrzane jako obraz (polskie znaki, jednostki, okres w tytule).
 
-## 8. Łączenie z innymi programami
+## 7. Pliki paczki
 
-- `duckdb` (CLI) — te same zapytania z powłoki; `qsv`/`mlr` — szybki podgląd CSV przed wczytaniem.
-- `rscript` — testy statystyczne; `python-analiza` — profil EDA i aplikacja Streamlit.
-- `postgresql` — dane do bazy (`\copy` z CSV) lub z bazy (`pd.read_sql` przez sterownik — tu brak
-  `psycopg`, eksportuj CSV z `psql`).
-- `soffice` (z `timeout -k 3`) — `.xlsx` → PDF do wysyłki.
-- `raporty-danych-statyczne` — interaktywny raport WWW zamiast pliku.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/raport-excel.py` | gdy trzeba oddać arkusz Excel z formatowaniem liczb, filtrem i formatowaniem warunkowym |
+| `scripts/wykres.py` | gdy potrzebny jest wykres PNG/SVG do dokumentu; wzór polskich formatów osi w plotly |
+| `scripts/tabela-html.py` | gdy wynik ma być tabelą HTML do maila, strony albo raportu |
+| `references/pandas3-i-polskie-pliki.md` | gdy kod z internetu „nie działa” w pandas 3, przy polskich CSV i przy kwotach |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-dane` · danaco-id-0198 · plik `SKILL.md`

@@ -1,8 +1,8 @@
 ---
 name: rymy
 description: "rymy: rymy do sloganów i haseł – polskie z zapisu fonetycznego i akcentu (dokładne, męskie, przybliżone, asonanse; 228 tys. słów według częstości) oraz angielskie z CMUdict (--en). Sięgaj po rymy przy „rym do sloganu lub hasła”, „nazwa produktu, która się rymuje”, „asonans do rytmicznego hasła”, „rymy angielskie do claimu EN”, „wymyśl slogan z rymem”. Opcje: --rodzaj, --klasa (rzeczownik, przymiotnik, czasownik, przysłówek), --sylaby, --min-zipf, --limit, --nazwy, --obce, --json, --en. Brzmienie gotowego hasła ocenia rytm, ranking nagłówków copy-naglowki, prawną stronę claimów copy-claimy."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rymy (warsztat-copy): kod na potrzeby Danaco; dane: wordfreq (Apache-2.0, dane CC BY-SA 4.0), Morfeusz 2 (BSD), CMUdict (BSD-2-Clause)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0447
   program: rymy
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -57,7 +56,7 @@ Wszystko działa lokalnie i w czasie krótszym niż sekunda.
 
 - Ocena brzmienia gotowego hasła: `rytm`.
 - Ranking nagłówków pod kanał: `copy-naglowki`.
-- Dobór pojedynczego słowa, synonimy, odmiana: `copy-slowo`.
+- Dobór pojedynczego słowa, synonimy, odmiana: `synonimy`, `odmiana`.
 - Prawna ocena claimu: `copy-claimy`.
 
 ## 2. Kiedy inny program
@@ -66,7 +65,7 @@ Wszystko działa lokalnie i w czasie krótszym niż sekunda.
 |---|---|---|
 | ocena brzmienia hasła (sylaby, metrum, aliteracje) | `rytm` | osobny skill |
 | ranking nagłówków, tematów e-maili, tytułów | `copy-naglowki` | osobny skill |
-| synonimy i dobór słowa | `copy-slowo` | do wyrównania liczby sylab |
+| synonimy i dobór słowa | `synonimy` | do wyrównania liczby sylab |
 | prawna ocena claimu | `copy-claimy` | każdy finalista |
 | limity znaków kanału | `copy-limity` | przed publikacją |
 | ton marki | `copy-ton` | zgodność wariantów |
@@ -86,7 +85,7 @@ Wszystko działa lokalnie i w czasie krótszym niż sekunda.
 ### Gdzie działa
 
 - Program działa wyłącznie na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dokumenty`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 
 ## 4. Opcje i wzorce wywołań
 
@@ -294,17 +293,9 @@ rymy Aroma --nazwy --rodzaj dokladne przyblizone asonanse --limit 15
 - Slogan mieści się w limicie kanału (`copy-limity`).
 - Wybrano 2–4 warianty różnych kątów do testu.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-Słownik rymów pochodzi z list wordfreq (Apache-2.0, dane CC BY-SA 4.0) i Morfeusza 2 (BSD).
-CMUdict (BSD-2-Clause) jest używany przez pakiet pronouncing (BSD).
-Kod warsztatu powstał na potrzeby Danaco.
-
-Wygenerowane rymy nie są chronione licencją tych źródeł.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Rym do sloganu
+### 9.1. Rym do sloganu
 
 1. Ustal obietnicę i dwa lub trzy słowa kluczowe.
 2. Dla każdego słowa: `rymy SŁOWO --rodzaj dokladne --limit 20`.
@@ -313,7 +304,7 @@ Wygenerowane rymy nie są chronione licencją tych źródeł.
 5. Oceń: `rytm "slogan"`.
 6. Sprawdź claim: `copy-claimy`.
 
-### 10.2. Nazwa produktu, która się rymuje
+### 9.2. Nazwa produktu, która się rymuje
 
 1. Wybierz słowo opisujące produkt.
 2. Znajdź rymy: `rymy SŁOWO --rodzaj dokladne przyblizone --limit 30`.
@@ -321,32 +312,32 @@ Wygenerowane rymy nie są chronione licencją tych źródeł.
 4. Sprawdź, czy nazwa nie jest zajęta (rejestry znaków, domena).
 5. Przeczytaj nazwę na głos.
 
-### 10.3. Rym angielski do claimu
+### 9.3. Rym angielski do claimu
 
 1. Uruchom `rymy SŁOWO --en --limit 12`.
 2. Sprawdź akcent i naturalność frazy.
 3. Oceń brzmienie: `rytm "claim" --en`.
 
-### 10.4. Rym z marką
+### 9.4. Rym z marką
 
 1. Znajdź rymy do nazwy marki (`--nazwy`, `--obce` przy nazwach spoza słownika).
 2. Dokładne rymy dają najsilniejszy efekt, asonanse słabszy, ale dopuszczalny.
 3. Sprawdź, czy marka stoi w miejscu akcentowanym.
 4. Oceń hasło: `rytm "hasło" --marka MARKA`.
 
-### 10.5. Seria wariantów do wyboru
+### 9.5. Seria wariantów do wyboru
 
 1. Zapisz warianty w pliku, jeden w wierszu.
 2. Oceń je: `rytm --plik warianty.txt --sortuj`.
 3. Wybierz 2–4 różne kąty do testu.
 
-### 10.6. Zapis rymów do dalszej obróbki
+### 9.6. Zapis rymów do dalszej obróbki
 
 1. Użyj `--json`.
 2. Przekaż wynik do `jq` lub skryptu.
 3. Filtruj według liczby sylab lub części mowy opcjami `--sylaby` i `--klasa`.
 
-### 10.7. Hasło kampanii sezonowej
+### 9.7. Hasło kampanii sezonowej
 
 1. Zapisz ideę kampanii w jednym zdaniu (sezon, premiera, oferta).
 2. Wybierz dwa słowa niosące sens i znajdź rymy dokładne.
@@ -354,21 +345,21 @@ Wygenerowane rymy nie są chronione licencją tych źródeł.
 4. Oceń `rytm`, popraw symetrię krótszym lub dłuższym słowem.
 5. Sprawdź, czy hasło nie zawiera claimu bez pokrycia.
 
-### 10.8. Rym, gdy brakuje dokładnego
+### 9.8. Rym, gdy brakuje dokładnego
 
 1. Zacznij od `--rodzaj przyblizone`.
 2. Dodaj `asonanse` i zmniejsz `--min-zipf`, by dopuścić rzadsze słowa.
 3. Spróbuj rymu męskiego (`--rodzaj meskie`) dla krótszego, mocniejszego zakończenia.
-4. Zmień słowo kluczowe na synonim i szukaj ponownie (`synonimy` w `copy-slowo`).
+4. Zmień słowo kluczowe na synonim i szukaj ponownie (`synonimy`).
 
-### 10.9. Kontrola poprawności rymu na głos
+### 9.9. Kontrola poprawności rymu na głos
 
 1. Przeczytaj oba człony na głos, z naturalnym akcentem.
 2. Sprawdź, czy akcent pada na rymowane sylaby.
 3. Upewnij się, że rym nie jest „gramatyczny” (te same końcówki).
 4. Porównaj z oceną `rytm` i wybierz wariant, który brzmi najlepiej.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -382,7 +373,7 @@ Wygenerowane rymy nie są chronione licencją tych źródeł.
 | CMUdict | słownik wymowy angielskiej |
 | asonans a rym | asonans zgadza samogłoski, rym także spółgłoski |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Jak znaleźć rym do słowa?**
 `rymy SŁOWO`; dla ostrzejszego wyboru dodaj `--rodzaj`.
@@ -429,7 +420,7 @@ Nie, tylko opcji `--en`.
 **Gdzie zapisać wybrane warianty?**
 W pliku w katalogu projektu, jeden wariant w wierszu, do oceny `rytm --plik`.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Rym dobrany do słów niosących sens.
 - [ ] Wybrano właściwy rodzaj rymu (dokładny przed asonansem).
@@ -440,7 +431,7 @@ W pliku w katalogu projektu, jeden wariant w wierszu, do oceny `rytm --plik`.
 - [ ] Wyniki zapisane w katalogu projektu.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

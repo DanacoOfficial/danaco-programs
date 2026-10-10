@@ -1,7 +1,7 @@
 ---
 name: narzedzia-tekstu-polskiego
 description: "Paczka dwóch offline'owych, jednofunkcyjnych narzędzi do pracy z polskim tekstem — dziel-wyrazy (miękkie dzielenie wyrazów po polsku, U+00AD, w tekście i HTML) i tezaurus (synonimy po polsku z tezaurusa OpenOffice.org, bez sieci). Sięgaj po ten skill, gdy pada „dodaj miękkie dzielenie do tekstu na stronę\", „popraw wyjustowane akapity z dziurami\", „znajdź synonim polskiego słowa\", „urozmaić powtarzające się słowo w tekście reklamowym\" — czyli drobne, częste zadania copywritingu i typografii tekstu polskiego, każde zbyt wąskie na osobny, głęboki skill."
-license: dziel-wyrazy — narzędzie własne Danaco (bez formalnej licencji redystrybucyjnej), oparte na algorytmie dzielenia wyrazów biblioteki hyphen/hyphenation-pl. tezaurus — dane z tezaurusa OpenOffice.org (mythes-pl), licencja LGPL — użycie komercyjne bez ograniczeń, wymaga zachowania noty licencyjnej przy redystrybucji samych danych słownikowych.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Narzędzia tekstu polskiego: dziel-wyrazy, tezaurus
@@ -329,23 +329,3 @@ a dalej `baśniowy`, `tajemniczy`, `mistrzowski` – to nie są zamienniki w ka�
   na rejestr stylistyczny, sekcja 4) → podmiana w tekście z zachowaniem oryginalnej odmiany (liczby,
   przypadka) — to ostatni krok wymaga dodatkowej pracy, bo `tezaurus` zwraca formę podstawową synonimu, nie
   automatycznie odmienioną do kontekstu zdania.
-
-## 6. Licencje
-
-- **dziel-wyrazy**: wewnętrzny skrypt Danaco (`.mjs`) — algorytm dzielenia sylabowego oparty na regułach/
-  bibliotece dzielenia polskiego tekstu (wzorce Knutha-Liang, standard używany też w LibreOffice/TeX dla
-  języka polskiego); sam skrypt bez formalnej licencji redystrybucyjnej (narzędzie wewnętrzne serwera).
-- **tezaurus**: dane słownikowe z **tezaurusa OpenOffice.org** (`mythes-pl`), licencja **LGPL** — użycie
-  (w tym komercyjne) bez ograniczeń; przy redystrybucji **samych danych** słownikowych (nie wyników
-  pojedynczych zapytań w tekście klienta) zachowaj notę licencyjną pakietu `mythes-pl`. Wyniki pojedynczych
-  zapytań (lista synonimów wstawiona do tekstu reklamowego) nie niosą żadnych dodatkowych zobowiązań
-  licencyjnych — to standardowe wykorzystanie słownika języka, analogiczne do sprawdzenia słowa w
-  drukowanym tezaurusie leżącym na biurku redaktora, tylko szybsze i w pełni zautomatyzowane w skrypcie
-  agenta pracującego nad tekstem klienta.
-
-Żaden z dwóch programów nie zawiera modeli AI — czysto słownikowe/algorytmiczne narzędzia offline,
-działające identycznie niezależnie od obciążenia serwera (w przeciwieństwie do narzędzi opartych na
-headless Chromium z innych skilli tej partii), w pełni deterministyczne (to samo słowo/tekst wejściowy zawsze da identyczny wynik, bez losowości ani zależności od
-kontekstu poza samym słownikiem/regułami językowymi) — przewidywalność cenna przy budowaniu powtarzalnych
-skryptów redakcyjnych, gdzie wynik nie powinien się zmieniać między kolejnymi uruchomieniami na tych samych
-danych.

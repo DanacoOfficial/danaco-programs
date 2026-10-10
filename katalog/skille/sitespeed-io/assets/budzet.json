@@ -1,0 +1,9 @@
+{
+  "_naglowek": "skill: sitespeed-io · danaco-id: danaco-id-1054 · program: sitespeed.io · plik: assets/budzet.json",
+  "budget": {
+    "googleWebVitals": {"largestContentfulPaint": 2500, "cumulativeLayoutShift": 0.1, "totalBlockingTime": 200, "firstContentfulPaint": 300, "timeToFirstByte": 800},
+    "requests": {"total": 60},
+    "transferSize": {"total": 1500000, "javascript": 350000}
+  },
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill sitespeed-io · danaco-id-1054 · plik assets/budzet.json"
+}

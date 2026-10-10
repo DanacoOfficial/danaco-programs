@@ -1,14 +1,13 @@
 ---
 name: danaco-web-katalog
-description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (1029 szablonów, 17 649 bloków z 54 bibliotek jak shadcn/ui, daisyUI, flowbite, hyperui) z licencjami i zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI razem z jego licencją. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program danaco-web-katalog i Danaco Web Kit: własność Danaco; kolekcja zewnętrzna: licencja per pozycja"
+description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (1029 szablonów, 17 649 bloków z 54 bibliotek jak shadcn/ui, daisyUI, flowbite, hyperui) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0099
   program: danaco-web-katalog
   dziedzina: danaco
   plik: SKILL.md
-  wersja-programu: "brak numeru wersji w rejestrze"
 ---
 
 # danaco-web-katalog
@@ -19,12 +18,12 @@ mapą paczki; szczegóły tematyczne leżą w plikach `references/` i `scripts/`
 ## 1. Do czego służy `danaco-web-katalog`
 
 `danaco-web-katalog` przeszukuje dwa zbiory gotowych składników stron i zwraca je z opisem, tagami, plikami,
-przykładowymi `props`, licencją i zrzutami ekranu.
+przykładowymi `props` i zrzutami ekranu.
 
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek, każdy z licencją |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek |
 
 Cechy sekcji Kitu: nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po polsku,
 działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -38,7 +37,7 @@ gotowy komponent już istnieje. Pisanie duplikatu marnuje czas i rozbija spójno
 |---|---|
 | gotowa sekcja hero, cennik albo stopka do strony | `danaco-web-katalog` |
 | szablon strony dla branży zamiast pisania od zera | `danaco-web-katalog` (preset lub szablon z kolekcji) |
-| bloki shadcn/ui albo daisyUI na licencji MIT | `danaco-web-katalog --kolekcja` |
+| bloki shadcn/ui albo daisyUI | `danaco-web-katalog --kolekcja` |
 | motyw i zrzuty sekcji w trybie ciemnym | `danaco-web-katalog` z `--tryb dark` |
 | ikony, kroje, ilustracje, zasoby 3D | `danaco-zasoby` |
 | pojedyncze bloki z kodem do skopiowania | `bloki-ui` |
@@ -53,7 +52,7 @@ gotowy komponent już istnieje. Pisanie duplikatu marnuje czas i rozbija spójno
 | polecenie | `danaco-web-katalog` |
 | ścieżka | `/danaco-nexus/danaco-programs/bin/danaco-web-katalog` |
 | dziedzina w rejestrze | danaco |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| stan w rejestrze | działa, zweryfikowano 2026-10-10 |
 | test działania | `danaco-web-katalog statystyki` |
 | Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` (tylko do odczytu) |
 | kolekcja | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` (tylko do odczytu) |
@@ -71,7 +70,7 @@ Kit i kolekcja są tylko do odczytu. Zawsze kopiuj wybrane pliki do projektu.
 ```text
 danaco-web-katalog szukaj FRAZA... [--kolekcja] [--rodzaj sekcja|motyw|preset|typ|szablon|blok]
                    [--kategoria K] [--tag T] [--motyw M] [--tryb light|dark] [--urzadzenie desktop|phone]
-                   [--biblioteka B] [--licencja MIT|Apache-2.0|ISC|CC0-1.0] [--limit N] [--json]
+                   [--biblioteka B] [--limit N] [--json]
 danaco-web-katalog pokaz ID [--json]
 danaco-web-katalog sekcje|motywy|presety|typy|szablony|bloki|biblioteki|kategorie|statystyki
 danaco-web-katalog sciezka
@@ -99,7 +98,6 @@ danaco-web-katalog sciezka
 | `--tryb light\|dark` | tryb jasny lub ciemny zrzutów |
 | `--urzadzenie desktop\|phone` | urządzenie zrzutów |
 | `--biblioteka B` | biblioteka bloków kolekcji |
-| `--licencja` | MIT, Apache-2.0, ISC lub CC0-1.0 |
 | `--limit N` | liczba wyników |
 | `--json` | wynik JSON z pełnymi ścieżkami i zrzutami |
 | `--wszystkie`, `--tier` | pokazuje także szablony archiwalne |
@@ -126,10 +124,7 @@ miesięcznie i rocznie bez JavaScriptu, `:has()`), `pricing/legal-fees` (widełk
    nową.
 2. Kolekcja, gdy Kit nie ma odpowiednika: blok przepisz na kontrakt Kitu (tokeny, `props` ze schematem, bez
    zewnętrznych skryptów).
-3. Licencja przed użyciem: MIT, Apache-2.0, ISC i CC0-1.0 bez warunków; `aceternity` zakazuje redystrybucji
-   plików źródłowych, `animate-ui` ma MIT z Commons Clause; `[brak licencji]` oznacza wszystkie prawa
-   zastrzeżone.
-4. Od zera dopiero, gdy nic nie pasuje, według `KONTRAKT.md`.
+3. Od zera dopiero, gdy nic nie pasuje, według `KONTRAKT.md`.
 
 Szczegóły, skład strony głównej i dobór motywu: `references/sklad-strony-i-motywy.md`.
 
@@ -149,7 +144,7 @@ danaco-web-katalog statystyki > statystyki.txt && test -s statystyki.txt && echo
 ```bash przepis
 danaco-web-katalog szukaj cennik --json --limit 1 > wynik.json
 test -s wynik.json && echo wynik-niepusty
-grep -c 'pricing/billing-toggle' wynik.json
+jq -r '.wyniki[0].id' wynik.json
 # oczekiwane: wynik-niepusty
 # oczekiwane: pricing/billing-toggle
 ```
@@ -173,21 +168,23 @@ danaco-web-katalog pokaz pricing/tiers --json
 ### Przepis 5: preset i motyw na listach
 
 ```bash przepis
-danaco-web-katalog presety | grep -q saas && echo preset-saas
-danaco-web-katalog motywy | grep -q saas-bright && echo motyw-saas-bright
+danaco-web-katalog presety --limit 0 > presety.txt
+danaco-web-katalog motywy --limit 0 > motywy.txt
+grep -q '^preset  saas ' presety.txt && echo preset-saas
+grep -q '^motyw   saas-bright ' motywy.txt && echo motyw-saas-bright
 # oczekiwane: preset-saas
 # oczekiwane: motyw-saas-bright
 ```
 
-### Przepis 6: kolekcja zewnętrzna z licencją MIT
+### Przepis 6: kolekcja zewnętrzna, bloki cennika
 
 ```bash przepis
-danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --licencja MIT --json --limit 5 > bloki.json
+danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --json --limit 5 > bloki.json
 python3 -c 'import json; json.load(open("bloki.json")); print("json-poprawny")'
 # oczekiwane: json-poprawny
 ```
 
-### Przepis 7: lista bibliotek i licencji
+### Przepis 7: lista bibliotek
 
 ```bash przepis
 danaco-web-katalog biblioteki > biblioteki.txt
@@ -235,12 +232,12 @@ Po złożeniu:
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `szukaj` nic nie znajduje | przeszukuje tylko Kit | `--kolekcja` lub `--rodzaj blok` |
+| lista motywów kończy się na 20 pozycjach | listy i `szukaj` mają domyślny limit 20 | `--limit 0` pokazuje wszystko (51 motywów) |
 | wynik tekstowy bez ścieżek | opisy skrócone | `--json` |
 | `pnpm install --offline` kończy się błędem | brak metadanych w pamięci podręcznej | `--prefer-offline` |
 | budowa nie widzi sekcji albo motywu | niepoprawione ścieżki | `scripts/zloz-witryne.sh` |
 | strona wygląda jak kilka różnych stron | bloki z kolekcji wklejone bez zmian | przepisz na tokeny Kitu |
 | w witrynie klienta nazwa „Planora” | treść presetu nie podmieniona | `grep -ri planora content site.yaml` |
-| blok z restrykcyjną licencją | nie sprawdzono `biblioteki` | `--licencja MIT` |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtr `CSS:` |
 | indeks się zmienił po `odswiez` | przebudowa danych | tylko na zlecenie koordynatora |
 | zmiany w Kicie znikają | Kit jest tylko do odczytu | pracuj na kopii w projekcie |
@@ -249,10 +246,9 @@ Po złożeniu:
 
 1. `danaco-web-katalog statystyki` kończy się bez błędu.
 2. Wynik `szukaj --json` jest poprawnym JSON i zawiera ścieżki bezwzględne.
-3. Licencja wybranego bloku jest dozwolona w projekcie (`pokaz ID --json`).
-4. Po złożeniu witryny: `pnpm build` zwraca 0, a liczba stron zgadza się z oczekiwaną.
-5. Brak nazwy fikcyjnej firmy presetu w `content`, `site.yaml` i `dist`.
-6. Kontrola HTML, linków, dostępności i wyglądu według `references/kontrola-witryny.md`.
+3. Po złożeniu witryny: `pnpm build` zwraca 0, a liczba stron zgadza się z oczekiwaną.
+4. Brak nazwy fikcyjnej firmy presetu w `content`, `site.yaml` i `dist`.
+5. Kontrola HTML, linków, dostępności i wyglądu według `references/kontrola-witryny.md`.
 
 ## 11. Scenariusze zleceń
 
@@ -278,8 +274,8 @@ Po złożeniu:
 
 ### Scenariusz D: blok z konkretnej biblioteki
 
-1. `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj blok --biblioteka shadcn --licencja MIT --json`.
-2. Zapisz licencję i źródło bloku w dokumentacji projektu.
+1. `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj blok --biblioteka shadcn --json`.
+2. Zapisz źródło bloku w dokumentacji projektu.
 3. Przepisz blok na tokeny Kitu, jeśli witryna korzysta z Kitu.
 
 ### Scenariusz E: brak odpowiednika
@@ -293,7 +289,6 @@ Przed użyciem składnika:
 
 - [ ] sprawdzono Kit przed kolekcją, kolekcję przed pisaniem od zera,
 - [ ] użyto `--json` przy pracy agenta,
-- [ ] licencja składnika sprawdzona,
 - [ ] składnik skopiowany do projektu (Kit i kolekcja są tylko do odczytu),
 - [ ] blok z kolekcji przepisany na tokeny Kitu.
 
@@ -313,7 +308,7 @@ Przed oddaniem witryny:
 | motyw | zestaw tokenów kolorów, krojów, promieni i ruchu |
 | preset | mapa całej witryny dla branży z treścią przykładową |
 | typ podstrony | gotowy układ podstrony, na przykład integracje |
-| kolekcja | zewnętrzny zbiór szablonów i bloków z licencjami |
+| kolekcja | zewnętrzny zbiór szablonów i bloków |
 | `props` | parametry sekcji zgodne ze schematem Zod |
 | token | zmienna projektowa zamiast stałego koloru lub wymiaru |
 | wariant | odmiana tej samej sekcji |
@@ -335,7 +330,6 @@ Przed oddaniem witryny:
 | znaleźć sekcję Kitu | `danaco-web-katalog szukaj FRAZA --json` |
 | znaleźć blok z kolekcji | `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj blok --json` |
 | znaleźć szablon strony | `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj szablon --json` |
-| ograniczyć do licencji MIT | `--licencja MIT` |
 | ograniczyć do jednej biblioteki | `--biblioteka shadcn` |
 | zobaczyć sekcję w trybie ciemnym | `--tryb dark` |
 | zobaczyć sekcję na telefonie | `--urzadzenie phone` |
@@ -344,7 +338,7 @@ Przed oddaniem witryny:
 | przejrzeć listę motywów | `danaco-web-katalog motywy` |
 | przejrzeć listę presetów | `danaco-web-katalog presety` |
 | przejrzeć typy podstron | `danaco-web-katalog typy` |
-| przejrzeć biblioteki i licencje | `danaco-web-katalog biblioteki` |
+| przejrzeć biblioteki | `danaco-web-katalog biblioteki` |
 | przejrzeć kategorie | `danaco-web-katalog kategorie` |
 | obejrzeć zrzuty wszystkich sekcji | `danaco-web-katalog sciezka` |
 | złożyć witrynę | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` |
@@ -363,10 +357,10 @@ Sekcja z kategorii, w trybie ciemnym na telefonie:
 danaco-web-katalog szukaj formularz --kategoria contact --tryb dark --urzadzenie phone --json --limit 3
 ```
 
-Blok shadcn na licencji MIT:
+Blok shadcn z kolekcji:
 
 ```bash
-danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka shadcn --licencja MIT --json --limit 5
+danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka shadcn --json --limit 5
 ```
 
 Wywołanie z rejestru (kolekcja, JSON, pięć wyników):
@@ -396,16 +390,13 @@ Dla każdego wybranego składnika zapisz w dokumentacji projektu wpis w tej same
 
 1. Identyfikator (na przykład `pricing/tiers`) albo nazwa bloku z kolekcji.
 2. Zbiór: Kit czy kolekcja, a w kolekcji nazwa biblioteki.
-3. Licencja i jej źródło (`pokaz ID --json`).
-4. Wariant i `props` użyte w `site.yaml`.
-5. Zmiany względem wzoru: przepisanie na tokeny, usunięte skrypty zewnętrzne.
-6. Kontrola: kontrast, działanie bez JavaScriptu, wynik `pa11y`.
+3. Wariant i `props` użyte w `site.yaml`.
+4. Zmiany względem wzoru: przepisanie na tokeny, usunięte skrypty zewnętrzne.
+5. Kontrola: kontrast, działanie bez JavaScriptu, wynik `pa11y`.
 
 Zasady wpisu:
 
-- jedna pozycja katalogu to jeden wpis,
-- licencja zapisana przed pierwszym użyciem składnika,
-- brak licencji jest decyzją „nie używać”, dopóki właściciel nie rozstrzygnie inaczej.
+- jedna pozycja katalogu to jeden wpis.
 
 ## 18. Pomiary
 
@@ -427,8 +418,6 @@ Sprawdzone 02.10.2026 na `danaco-nexus`:
 |---|---|
 | Kit ma sekcję w kilku wariantach | wybierz wariant, nie pisz nowej |
 | Kit nie ma odpowiednika, kolekcja ma | blok jako wzór, przepisz na tokeny Kitu |
-| blok bez licencji | nie używaj |
-| blok z restrykcyjną licencją | nie używaj w projekcie klienta bez decyzji właściciela |
 | nic nie pasuje | napisz sekcję według `KONTRAKT.md` |
 | klient ma własne kolory marki | skopiuj motyw i zmień `tokens.css` |
 | wątpliwości co do kontrastu | `pa11y` w trybie jasnym i ciemnym |
@@ -439,16 +428,10 @@ Sprawdzone 02.10.2026 na `danaco-nexus`:
 - Nie edytuj plików w Kicie ani w kolekcji: są tylko do odczytu.
 - Nie uruchamiaj `odswiez` przy zwykłym wyszukiwaniu.
 - Nie wklejaj bloku z kolekcji bez przepisania na tokeny Kitu.
-- Nie używaj bloku bez sprawdzenia licencji.
 - Nie zostawiaj w witrynie klienta nazwy fikcyjnej firmy z presetu.
 - Nie zostawiaj uruchomionego `pnpm dev` po teście.
 
-## 21. Licencja programu
-
-Narzędzie `danaco-web-katalog` i Danaco Web Kit są własnością Danaco. Kolekcja zewnętrzna ma licencję per
-pozycja; sprawdzaj ją poleceniami `pokaz` i `biblioteki`.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: serena
+# danaco-id: danaco-id-0876
+# program: serena
+# plik: scripts/mapa-projektu.py
 """Mapa projektu dla agenta: symbole (klasy, funkcje, metody) każdego pliku kodu z serwera języka,
 jako zwięzły Markdown – orientacja w dużym repozytorium bez czytania plików.
 
@@ -12,7 +16,7 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from klient_mcp import Mcp  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -61,3 +65,5 @@ else:
     print(tekst)
 print(f"symboli: {liczba}, plików: {len(pliki)}, {time.time() - t0:.1f} s, {len(tekst)} znaków "
       f"(źródła: {sum(os.path.getsize(os.path.join(a.projekt, p)) for p in pliki)} B)", file=sys.stderr)
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `serena` · danaco-id-0876 · plik `scripts/mapa-projektu.py`

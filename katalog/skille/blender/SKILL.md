@@ -1,8 +1,8 @@
 ---
 name: blender
 description: "Blender 5.2.1 LTS bez okna na serwerze: render sceny 3D (Cycles na CPU, EEVEE przez llvmpipe, Workbench) z pliku .blend albo skryptu Pythona bpy, packshot produktu z modelu glb, obj, stl lub fbx w gotowym studiu, obrót 360° do MP4 i WebM, szacunek czasu renderu, mockupy identyfikacji, eksport glTF, GLB, STL i OBJ, animacja kluczami w API 5.x. Sięgnij po ten skill zawsze, gdy zlecenie dotyczy renderu 3D, sceny budowanej kodem, zdjęcia produktu z modelu, turntable, mockupu wizytówki lub opakowania, konwersji modelu 3D albo pytania, ile potrwa render, nawet jeśli nie pada nazwa Blender. Logo 3D robi logo3d, sam moduł bpy to python-bpy."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program Blender: GPL-2.0-or-later (licencja dotyczy programu, nie wyrenderowanych grafik i modeli)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0006
   program: blender
@@ -35,8 +35,8 @@ Kiedy sięgnąć po inny program serwera:
 - dodatki do renderu produktów: `blender-produkt`, sceny biblioteczne mockupów: `blenderproc`,
 - grafika 2D: `magick`, `inkscape`; wideo z klatek: `ffmpeg`.
 
-Polecenia `blender-launcher` i `blender-system-info.sh` pochodzą z paczki Blendera i mają
-własne skille; zwykła praca i render idą przez `blender`.
+Polecenia `blender-launcher`, `blender-system-info.sh` i `blender-thumbnailer` w `bin/` pochodzą
+z paczki Blendera i nie są potrzebne do pracy bez okna; render i skrypty idą przez `blender`.
 
 ## Instalacja i ścieżki na serwerze
 
@@ -161,12 +161,24 @@ Workbench 64×64 i renderuje klatki 1–3 do `k_0001.png` i kolejnych.
 ### Nazwy silników renderu
 
 ```bash przepis
-blender -b --factory-startup --python-expr "import bpy; print('silniki:', [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items])" | grep silniki
-# oczekiwane: CYCLES
+blender -b --factory-startup --python-expr "
+import bpy
+s = bpy.context.scene
+try:
+    s.render.engine = 'BLENDER_EEVEE_NEXT'
+except TypeError as e:
+    print('odrzucono:', e)
+s.render.engine = 'CYCLES'
+print('silnik:', s.render.engine)" > silniki.txt 2>&1
+grep -E 'odrzucono|silnik:' silniki.txt
+# oczekiwane: ('BLENDER_EEVEE', 'BLENDER_WORKBENCH', 'CYCLES')
+# oczekiwane: silnik: CYCLES
 ```
 
 Nazwa `BLENDER_EEVEE_NEXT` z Blendera 4.2 w wersji 5.2.1 nie istnieje: w Pythonie daje
-`TypeError`, a w opcji `-E` render po cichu idzie domyślnym silnikiem.
+`TypeError` z listą poprawnych nazw, a w opcji `-E` render po cichu idzie domyślnym silnikiem.
+Lista `RenderSettings.bl_rna.properties['engine'].enum_items` pokazuje tylko silniki wbudowane
+(bez `CYCLES`, który rejestruje się jako dodatek) — nie sprawdzaj nią dostępności Cycles.
 
 ### Packshot produktu z modelu glb
 
@@ -207,12 +219,6 @@ Brak błędu nie dowodzi, że wynik jest dobry. Po każdym renderze:
    produktu względem wzoru (różnica powyżej 15 jednostek RGB wymaga korekty).
 4. Dla wideo sprawdź `ffprobe` (kodek h264, `yuv420p`, liczba klatek) oraz szew pętli.
 5. Zachowaj plik `.blend` sceny w projekcie, a próby z `$TMPDIR` usuń przez `rm`.
-
-## Licencja programu
-
-Blender jest wydany na licencji GPL-2.0-or-later. Licencja dotyczy programu, nie wyników jego
-pracy: wyrenderowane grafiki, animacje i modele należą do zleceniodawcy. Modele, tekstury i HDRI
-z katalogu zasobów mają własne licencje; przy każdym modelu sprawdź warunki użycia pliku.
 
 ## Pliki paczki
 

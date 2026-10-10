@@ -1,6 +1,7 @@
 ---
 name: dokumenty-narzedzia
 description: "Pięć bibliotek Pythona ze środowiska „dokumenty\" (`srodowisko-dokumenty`), każda z małym, jednofunkcyjnym poleceniem CLI obok głównego użycia jako biblioteka — `filetype` (rozpoznanie typu pliku po sygnaturze bajtowej, nie po rozszerzeniu), `latex2mathml`/`latex2text` (LaTeX na MathML albo na czysty tekst Unicode), `pypdfium2` (renderowanie stron PDF do obrazu, ekstrakcja tekstu i metadanych przez silnik PDFium Google'a), `tifffile` (odczyt obrazów i metadanych wielostronicowych plików TIFF). Sięgaj po ten skill, gdy trzeba: sprawdzić prawdziwy typ pliku bez ufania rozszerzeniu, wstawić wzór matematyczny z LaTeX-a do strony HTML (MathML) albo do zwykłego tekstu/raportu, szybko wyciągnąć tekst/metadane/podgląd PNG z PDF-a bez zewnętrznego procesu, albo odczytać wymiary/liczbę stron/typ danych pliku TIFF (skan, mikroskopia, grafika techniczna) z poziomu Pythona."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dokumenty-narzedzia — typ pliku, wzory, szybki PDF, TIFF
@@ -217,6 +218,3 @@ CLI `tifffile PLIK` wymaga `matplotlib` (brak) — kończy się `ImportError` z 
 | tekst z PDF | brak `‐\n`, liczba znaków na stronę > 0 (inaczej skan → OCR) |
 | render PDF | wymiary = DPI × rozmiar strony / 72; `pdfinfo` ma tyle stron, ile plików |
 | TIFF | dpi ≥ 300 dla tekstu, kompresja bezstratna, liczba stron zgodna |
-
-Licencje: filetype, latex2mathml, pylatexenc — MIT; pypdfium2 — Apache-2.0/BSD-3-Clause, PDFium
-BSD-3-Clause; tifffile — BSD-3-Clause.

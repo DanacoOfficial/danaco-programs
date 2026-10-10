@@ -1,6 +1,7 @@
 ---
 name: kalendarz-i-kontakty-caldav
 description: "Paczka trzech narzędzi CalDAV/CardDAV w wierszu poleceń oparta na wspólnym formacie vdir — khal (kalendarz: dodawanie i listowanie zdarzeń z plików .ics), khard (kontakty: lista, wyszukiwanie, wizytówki vCard) i vdirsyncer (synchronizacja obu z serwerem CalDAV/CardDAV albo między dwoma katalogami lokalnymi). Sięgaj po ten skill przy \"dodaj spotkanie do kalendarza z wiersza poleceń\", \"wypisz kontakty klienta\", \"zsynchronizuj lokalne wizytówki z serwerem CalDAV\" — praktyczne zarządzanie terminarzem/książką adresową bez interfejsu graficznego, np. do integracji z automatyzacją agenta."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # khal + khard + vdirsyncer — kalendarz i kontakty CalDAV/CardDAV z wiersza poleceń
@@ -197,8 +198,3 @@ system klienta), w przeciwnym razie zostaw błąd i rozstrzygnij ręcznie. Po us
 - Własny serwer → `radicale` + przepis C.
 - Bramki: `sprawdz_vdir.py` rc=0; liczba plików vdir = liczba rekordów źródła; po `sync` liczba
   `BEGIN:VEVENT`/`BEGIN:VCARD` na serwerze = lokalnie; ponowny `vdirsyncer sync` nic nie kopiuje.
-
-## 8. Licencje
-
-khal i vdirsyncer — BSD-3-Clause, khard — GPL-3.0+, icalendar — BSD, vobject — Apache-2.0.
-Narzędzia nie przetwarzają danych poza plikami użytkownika.

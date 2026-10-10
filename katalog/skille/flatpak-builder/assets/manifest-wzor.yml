@@ -1,0 +1,21 @@
+# Wzorcowy manifest aplikacji Flatpak (skill flatpak-builder, danaco-id-0705).
+# Identyfikator w odwróconej domenie właściciela; nazwa pliku = identyfikator + .yml.
+id: pl.danaco.Demo
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: demo.sh
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+modules:
+  - name: demo
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 demo.sh /app/bin/demo.sh
+    sources:
+      - type: file
+        path: demo.sh
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `flatpak-builder` · danaco-id-0705 · plik `assets/manifest-wzor.yml`

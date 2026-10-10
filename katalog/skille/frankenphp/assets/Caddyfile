@@ -1,0 +1,22 @@
+# skill: frankenphp · danaco-id: danaco-id-1080 · program: frankenphp · plik: assets/Caddyfile
+# Instancja projektu na 127.0.0.1 za głównym Caddy: bez panelu admin, bez prób certyfikatu, ograniczone wątki.
+# PORT ustaw zmienną środowiskową; ścieżki względem katalogu, z którego startuje frankenphp run.
+{
+	admin off
+	auto_https off
+	frankenphp {
+		num_threads 4
+		worker {
+			file ./wk/index.php
+			num 2
+		}
+	}
+}
+
+http://127.0.0.1:{$PORT} {
+	root * wk
+	encode zstd gzip
+	php_server
+}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `frankenphp` · danaco-id-1080 · plik `assets/Caddyfile`

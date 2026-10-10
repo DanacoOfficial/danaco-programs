@@ -1,3 +1,0 @@
-{ "kolor": { "iris":   { "500": { "$value": "#7C5CFF", "$type": "color" }, "700": { "$value": "#4B3BFF", "$type": "color" } },
-             "szary":  { "50":  { "$value": "#F6F6FA", "$type": "color" }, "900": { "$value": "#0B0D14", "$type": "color" } } },
-  "odstep": { "1": { "$value": "4px", "$type": "dimension" }, "4": { "$value": "16px", "$type": "dimension" } } }

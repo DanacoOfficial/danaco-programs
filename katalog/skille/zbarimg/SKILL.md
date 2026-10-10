@@ -1,8 +1,8 @@
 ---
 name: zbarimg
 description: "zbarimg (ZBar 0.23): odczyt kodów QR, EAN, UPC, Code 128 i Code 39 z plików obrazów, także kilku kodów na jednym obrazie, z wynikiem surowym (opcja raw) lub z typem kodu i z kodem wyjścia 4, gdy niczego nie znaleziono. OBOWIĄZKOWO użyj, gdy trzeba odczytać lub zweryfikować kod QR albo kreskowy z PNG, JPG lub skanu, sprawdzić, że wygenerowany kod zawiera właściwy adres, zbudować bramkę kontrolną przed drukiem albo wyłuskać treść kodu ze zdjęcia. Czyta wyłącznie obrazy (PDF najpierw przez pdftoppm), nie czyta Micro QR ani kodów odwróconych. Generowanie kodów to qrencode, zint, segno i qr-marka, a odczyt w Pythonie to python-formaty (zxing-cpp)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ZBar: GNU LGPL w wersji 2.1 lub nowszej"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0474
   program: zbarimg
@@ -130,8 +130,8 @@ zbarimg -q kod.png
 
 ```bash przepis
 qrencode -o kod.png "https://danaco-group.pl/oferta"
-zbarimg --raw -q kod.png > /dev/null
-echo "kod=$?"
+zbarimg --raw -q kod.png > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=0
 ```
 
@@ -139,8 +139,8 @@ echo "kod=$?"
 
 ```bash przepis
 magick -size 200x200 xc:white pusty.png
-zbarimg --raw -q pusty.png > /dev/null
-echo "kod=$?"
+zbarimg --raw -q pusty.png > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=4
 ```
 
@@ -148,8 +148,8 @@ echo "kod=$?"
 
 ```bash przepis
 qrencode --foreground=FFFFFF --background=000000 -o odwrocony.png "https://danaco-group.pl/oferta"
-zbarimg --raw -q odwrocony.png > /dev/null
-echo "kod=$?"
+zbarimg --raw -q odwrocony.png > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=4
 ```
 
@@ -166,8 +166,8 @@ zbarimg --raw -q poprawny.png
 
 ```bash przepis
 qrencode -M -o micro.png "12345"
-zbarimg --raw -q micro.png > /dev/null
-echo "kod=$?"
+zbarimg --raw -q micro.png > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=4
 ```
 
@@ -177,7 +177,7 @@ echo "kod=$?"
 qrencode -o a.png "https://danaco-group.pl/a"
 qrencode -o b.png "https://danaco-group.pl/b"
 magick a.png b.png +append dwa.png
-zbarimg --raw -q dwa.png | sort
+zbarimg --raw -q dwa.png | sort | paste -sd' '
 # oczekiwane: https://danaco-group.pl/a https://danaco-group.pl/b
 ```
 
@@ -452,11 +452,6 @@ Skrypt `scripts/odczytaj-kody.sh` dostarcza dwie pierwsze kolumny, a zgodność 
 - `references/diagnostyka-i-integracje.md`: sięgnij po nią, gdy odczyt zawodzi (kod wyjścia 4), gdy trzeba przygotować obraz przed odczytem, budujesz bramkę w skrypcie
   albo łączysz odczyt z generatorami kodów.
 - `scripts/odczytaj-kody.sh`: uruchom go z listą obrazów, żeby dostać wiersz `plik: treść` dla każdego kodu i błąd, gdy któryś obraz nie dał odczytu.
-
-## Licencja programu
-
-ZBar jest wydawany na licencji GNU LGPL w wersji 2.1 lub nowszej. Wywoływanie `zbarimg` jako zewnętrznego procesu na serwerze nie nakłada ograniczeń na odczytywane obrazy
-ani na wyniki odczytu.
 
 ---
 

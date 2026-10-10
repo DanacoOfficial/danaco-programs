@@ -1,6 +1,7 @@
 ---
 name: platformy-budowy
 description: "Mapa platforma -> polecenie budowy na danaco-nexus i zasada: nie twierdz, ze brak srodowiska, bez uruchomienia danaco-platformy --sprawdz (realne proby w TMPDIR: budowy krzyzowe Go, wykrycie dotnet/cargo-xwin/flutter/NDK/maszyna-windows). Windows x64: Go, .NET, Rust (cargo xwin), C/C++ (clang-cl+MSVC, mingw, zig), instalatory (makensis, wixl, osslsigncode) buduja sie z Linuksa; WinUI/MAUI/Flutter Windows/MSIX przez strefe maszyna-windows. Android AAB/APK: .NET/MAUI, Flutter (NDK 28.2.13676358 jest), Gradle, bubblewrap (TWA) - podpis kluczem przesylania, nie debug. iOS: interfejs wymaga Xcode = tylko macOS (Codemagic, EAS, dzierzawiony Mac), z Linuksa legalnie tylko podpis rcodesign i wysylka przez App Store Connect API. Buduj tylko platformy z polecenia albo z .danaco/platformy.toml; nie dodawaj Linuksa samowolnie. Siegaj przy: na jakie platformy to zbudujemy, brak srodowiska Windows/Android, AAB, APK, build iOS z Linuksa, kompilacja krzyzowa, publikacja w sklepie."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # platformy-budowy — co i czym budujesz na tym serwerze
@@ -70,9 +71,8 @@ Strefa startuje z czystego wzorca i znika po `stop` — pobierz artefakt wczesni
 - Z Linuksa legalnie: podpis (`rcodesign sign`), notaryzacja, **wysylka buildu** przez App Store Connect
   Build Upload API albo Apple Transporter, metadane i zrzuty przez App Store Connect API.
 - Budowa iOS, od najszybszego: Expo EAS Build (RN/Expo), Codemagic (Flutter, natywne, KMP), Xcode Cloud,
-  runner macOS w GitHub Actions, dzierzawiony Mac mini jako `maszyna-macos` (licencja Apple: dzierzawa min.
-  24 h). xtool (SwiftPM na Linuksie) wymaga SDK z Xcode — licencja Xcode dopuszcza tylko sprzet Apple, wiec
-  nie do pracy dla klientow.
+  runner macOS w GitHub Actions, dzierzawiony Mac mini jako `maszyna-macos` (dzierzawa min.
+  24 h). xtool (SwiftPM na Linuksie) wymaga SDK z Xcode.
 
 ## .danaco/platformy.toml (opcjonalny, w projekcie)
 

@@ -1,0 +1,6 @@
+/* skill: starlight-nowy · danaco-id: danaco-id-1107 · program: starlight-nowy · plik: assets/marka.css */
+/* Kolor akcentu marki w motywie ciemnym (domyślny :root) i jasnym. */
+:root { --sl-color-accent-low: #3b2a20; --sl-color-accent: #c08552; --sl-color-accent-high: #f3e9dc; }
+:root[data-theme='light'] { --sl-color-accent-low: #f3e9dc; --sl-color-accent: #895737; --sl-color-accent-high: #3b2a20; }
+/* © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+   Skill `starlight-nowy` · danaco-id-1107 · plik `assets/marka.css` */

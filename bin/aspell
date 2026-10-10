@@ -1,0 +1,5 @@
+#!/bin/sh
+# aspell (program systemowy): UTF-8 takze bez LANG (bez tego polskie znaki czytane jako latin1: "Wys?") (weryfikacja katalogu 2026-10-01).
+case "${LC_ALL:-${LANG:-}}" in *UTF-8*|*utf8*) ;; *) export LC_ALL=C.UTF-8 ;; esac
+for d in /usr/bin /usr/local/bin; do [ -x "$d/aspell" ] && exec "$d/aspell" "$@"; done
+echo "aspell: brak programu w /usr/bin" >&2; exit 127

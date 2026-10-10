@@ -1,8 +1,8 @@
 ---
 name: lektor-moss-nano
-description: "lektor-moss-nano: najlżejszy lektor offline z klonem głosu, model MOSS-TTS-Nano 100M (OpenMOSS, licencja Apache-2.0, 19 języków z polskim), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 48 kHz, zużywa około 1 GB pamięci i syntezuje szybciej niż czas rzeczywisty (RTF około 0,85); klonuje głos z próbki (--voice-ref z --reference-text). Sięgaj po lektor-moss-nano przy „szybki lektor po polsku”, „sklonuj głos z próbki za zgodą jego właściciela”, „lektor na słabszej maszynie”, „nagranie do filmu bez opłat licencyjnych”. Bez --voice-ref głos jest losowy, więc do powtarzalnego lektora zawsze podawaj próbkę, a --out w katalogu roboczym. Do komercji wybieraj ten program albo lektor-audio8, nie lektor-omnivoice (wagi CC-BY-NC)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model MOSS-TTS-Nano 100M: Apache-2.0"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+description: "lektor-moss-nano: najlżejszy lektor offline z klonem głosu, model MOSS-TTS-Nano 100M (OpenMOSS, 19 języków z polskim), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 48 kHz, zużywa około 1 GB pamięci i syntezuje szybciej niż czas rzeczywisty (RTF około 0,85); klonuje głos z próbki (--voice-ref z --reference-text). Sięgaj po lektor-moss-nano przy „szybki lektor po polsku”, „sklonuj głos z próbki za zgodą jego właściciela”, „lektor na słabszej maszynie”, „nagranie lektora do filmu”. Bez --voice-ref głos jest losowy, więc do powtarzalnego lektora zawsze podawaj próbkę, a --out w katalogu roboczym."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0505
   program: lektor-moss-nano
@@ -22,7 +22,7 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
+9. Zgoda na klon głosu
 10. Procedury krok po kroku
 11. Słownik pojęć
 12. Najczęstsze pytania
@@ -33,20 +33,19 @@ metadata:
 
 `lektor-moss-nano` zamienia tekst na mowę.
 Jest nakładką na `audiocpp_cli --task tts --backend cpu` z modelem MOSS-TTS-Nano 100M (OpenMOSS).
-Wynikiem jest plik WAV 48 kHz.
+Wynikiem jest plik WAV 48 kHz stereo (dwa jednakowe kanały).
 Model obsługuje 19 języków, w tym polski.
 Praca odbywa się lokalnie, na procesorze, bez sieci.
 
 Program jest jednym z trzech lektorów silnika audio.cpp.
 Pozostałe to `lektor-audio8` i `lektor-omnivoice`.
-Wspólny silnik opisuje skill `audiocpp`.
+Wspólny silnik to polecenie `audiocpp-audiocpp_cli` (wszystkie opcje silnika i tryb serwera).
 
 ### Kiedy użyć `lektor-moss-nano`
 
 - lektor po polsku, gdy liczy się mała pamięć (około 1 GB);
 - synteza szybsza niż czas rzeczywisty (RTF około 0,85);
 - klon głosu z krótkiej próbki, za zgodą właściciela głosu;
-- głos z wolną licencją wag (Apache-2.0), więc praca komercyjna;
 - praca bez internetu i bez opłat za znaki.
 
 ### Kiedy nie używać
@@ -54,7 +53,7 @@ Wspólny silnik opisuje skill `audiocpp`.
 - Lektor z modelu o wyniku 44,1 kHz mono: `lektor-audio8`.
 - Rzadki język albo głos opisany słowami: `lektor-omnivoice`.
 - Najszybszy lektor polski bez klonu: `piper`.
-- Zmiana barwy gotowego nagrania: `python-lektor-openvoice`.
+- Zmiana barwy gotowego nagrania: `python-glos-konwersja`.
 
 ## 2. Kiedy inny program
 
@@ -63,12 +62,11 @@ Wspólny silnik opisuje skill `audiocpp`.
 | lektor z klonem, model większy | `lektor-audio8` | WAV 44,1 kHz mono, RTF około 1,3 |
 | lektor w ponad 600 językach, głos z opisu | `lektor-omnivoice` | WAV 24 kHz mono, RTF około 3 |
 | najszybszy lektor polski bez klonu | `piper` | brak klonowania |
-| inny silnik lektora z klonem | `python-lektor-f5` | osobne środowisko Pythona |
-| większy MOSS-TTS | `moss-tts` | przez llama.cpp |
-| zmiana barwy gotowego nagrania | `python-lektor-openvoice` | działa na istniejącym pliku |
+| lektor z klonem i kontrolą ekspresji | `python-lektor-chatterbox` | osobne środowisko Pythona |
+| zmiana barwy gotowego nagrania | `python-glos-konwersja` | działa na istniejącym pliku |
 | głośność dostawy | `ffmpeg-normalize` | normalizacja do LUFS |
 | barwa i pogłos lektora | `airwindows` | przed normalizacją |
-| mówiąca głowa z nagrania | skill `awatary-portretowe` | wejście: plik lektora |
+| mówiąca głowa z nagrania | `python-awatar-ditto` | wejście: plik lektora |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -79,13 +77,13 @@ Wspólny silnik opisuje skill `audiocpp`.
 | Wagi i tokenizer | `/danaco-nexus/danaco-programs/modele/lektor/moss-tts-nano` (safetensors) |
 | Specyfikacja modelu | `audio-cpp/src/model_specs/moss_tts_nano.json` |
 | Silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` |
-| Skill silnika | `audiocpp` |
+| Polecenie silnika | `audiocpp-audiocpp_cli` |
 | Opis w rejestrze | `danaco-id-0505`, dział `dzwiek` |
 
 ### Gdzie działa
 
 - Program działa na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Katalog programu jest tylko do odczytu.
 - Plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
 - Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
@@ -152,7 +150,6 @@ lektor-moss-nano --help
 - **Dokładna transkrypcja próbki.** Przy `--voice-ref` podaj `--reference-text` słowo w słowo.
 - **Próbka to czysta mowa.** Kilka sekund bez muzyki i pogłosu.
 - **Normalizacja na końcu.** Wynik ma 48 kHz; przy normalizacji podaj `-ar 48000`, bo bez niego częstotliwość rośnie.
-- **Do pracy komercyjnej ten model.** Wagi MOSS-TTS-Nano mają licencję Apache-2.0.
 - **Długie teksty dziel na zdania.** Pliki numeruj i łącz po obróbce.
 
 ### Jak działa synteza
@@ -186,78 +183,68 @@ Wartość poniżej 1 oznacza syntezę szybszą niż czas rzeczywisty.
 
 ## 6. Przepisy
 
-Przepisy tworzą dane same, tekstem w wywołaniu.
-Pliki WAV powstają w katalogu roboczym uruchomienia.
-Do kontroli służą `sox`, `awk` i `ffmpeg-normalize`.
+Przepisy tworzą dane same, tekstem w wywołaniu, i ograniczają obliczenia do 4 wątków (`LEKTOR_WATKI=4`),
+bo serwer pracuje równolegle. Przy 4 wątkach i dużym obciążeniu zdanie trwa kilka sekund.
 
 ### 6.1. Próba działania z rejestru
 
 ```bash przepis
 # opcja-spoza-pomocy: --help — próba działania z rejestru
-lektor-moss-nano --help > /dev/null 2>&1 && echo lektor-dziala
-# oczekiwane: lektor-dziala
+lektor-moss-nano --help | head -n 1
+# oczekiwane: Lektor MOSS-TTS-Nano 100M
 ```
 
-### 6.2. Częstotliwość wyniku
+### 6.2. Synteza, format i miary czasu
 
 ```bash przepis
-lektor-moss-nano --text "Dzień dobry." --out lektor.wav > /dev/null 2>&1
-echo "czestotliwosc: $(sox --i -r lektor.wav)"
+# limit: 600
+# opcja-spoza-pomocy: --metrics — opcja audiocpp_cli przekazywana przez nakładkę
+LEKTOR_WATKI=4 lektor-moss-nano --text "Dzień dobry, to jest próba lektora." --out lektor.wav --metrics > miary.txt 2>&1
+echo "czestotliwosc: $(sox --i -r lektor.wav) kanaly: $(sox --i -c lektor.wav)"
+sox --i -D lektor.wav | awk '{print ($1 > 1) ? "dlugosc-dodatnia" : "za-krotki"}'
+grep -q 'metrics.rtf=' miary.txt && echo rtf-zmierzony
+# oczekiwane: czestotliwosc: 48000 kanaly: 2
+# oczekiwane: dlugosc-dodatnia
+# oczekiwane: rtf-zmierzony
+```
+
+Kanały są dwa, ale jednakowe; do lektora mono dodaj przy normalizacji `-ac 1` w `ffmpeg` albo zostaw stereo.
+
+### 6.3. Lektor po normalizacji
+
+```bash przepis
+# limit: 600
+LEKTOR_WATKI=4 lektor-moss-nano --text "Dzień dobry, to jest próba lektora." --out lektor.wav > /dev/null 2>&1
+ffmpeg-normalize lektor.wav -o lektor_n.wav -t -16 -tp -1.5 -ar 48000 -f > /dev/null 2>&1
+echo "czestotliwosc: $(sox --i -r lektor_n.wav)"
 # oczekiwane: czestotliwosc: 48000
 ```
 
-### 6.3. Wynik ma niezerową długość
+Bez `-ar` `ffmpeg-normalize` podnosi częstotliwość (filtr loudnorm pracuje w 192 kHz).
+
+### 6.4. Seria zdań w jednym katalogu
 
 ```bash przepis
-lektor-moss-nano --text "Dzień dobry, to jest próba lektora." --out lektor.wav > /dev/null 2>&1
-sox --i -D lektor.wav | awk '{print ($1 > 0) ? "dlugosc-dodatnia" : "pusty"}'
-# oczekiwane: dlugosc-dodatnia
-```
-
-### 6.4. Zapis z miarami czasu
-
-```bash przepis
-lektor-moss-nano --text "Dzień dobry." --out miary.wav --metrics > /dev/null 2>&1
-test -s miary.wav && echo plik-gotowy
-# oczekiwane: plik-gotowy
-```
-
-### 6.5. Lektor po normalizacji do 44,1 kHz
-
-```bash przepis
-lektor-moss-nano --text "Dzień dobry, to jest próba lektora." --out lektor.wav > /dev/null 2>&1
-ffmpeg-normalize lektor.wav -o lektor_n.wav -t -16 -tp -1.5 -ar 44100 -f > /dev/null 2>&1
-echo "czestotliwosc: $(sox --i -r lektor_n.wav)"
-# oczekiwane: czestotliwosc: 44100
-```
-
-### 6.6. Seria zdań w jednym katalogu
-
-```bash przepis
+# limit: 600
 mkdir -p seria
-lektor-moss-nano --text "Pierwsze zdanie." --out seria/zdanie-1.wav > /dev/null 2>&1
-lektor-moss-nano --text "Drugie zdanie." --out seria/zdanie-2.wav > /dev/null 2>&1
+printf 'Pierwsze zdanie.\nDrugie zdanie.\n' > zdania.txt
+n=0; while IFS= read -r zdanie; do n=$((n+1))
+  LEKTOR_WATKI=4 lektor-moss-nano --text "$zdanie" --out "seria/zdanie-$n.wav" > /dev/null 2>&1
+done < zdania.txt
 ls seria | awk 'END {print "plikow: " NR}'
 # oczekiwane: plikow: 2
 ```
 
-### 6.7. Dwa pliki z tym samym tekstem mają tę samą częstotliwość
+W prawdziwej serii podawaj w każdym wywołaniu tę samą próbkę `--voice-ref`, bo bez niej każde zdanie ma inny głos.
 
-```bash przepis
-lektor-moss-nano --text "Dzień dobry." --out pierwszy.wav > /dev/null 2>&1
-lektor-moss-nano --text "Dzień dobry." --out drugi.wav > /dev/null 2>&1
-test "$(sox --i -r pierwszy.wav)" = "$(sox --i -r drugi.wav)" && echo ta-sama-czestotliwosc
-# oczekiwane: ta-sama-czestotliwosc
-```
-
-### 6.8. Klon głosu z próbki
+### 6.5. Klon głosu z próbki
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga próbki głosu i zgody jego właściciela
 lektor-moss-nano --text "Dzień dobry." --out klon.wav --voice-ref probka.wav --reference-text "dokładna transkrypcja próbki"
 ```
 
-### 6.9. Łączenie lektora z filmem
+### 6.6. Łączenie lektora z filmem
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga filmu klienta jako wejścia
@@ -287,14 +274,9 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 - Po normalizacji głośność mieści się w celu platformy.
 - Przy klonie nagranie porównano z próbką.
 
-## 9. Licencja programu
+## 9. Zgoda na klon głosu
 
-Model MOSS-TTS-Nano 100M ma licencję Apache-2.0.
-Licencja zezwala na dowolne użycie, w tym komercyjne.
-Silnik audio.cpp i nakładka działają lokalnie.
-
-Licencja nie dotyczy głosów osób trzecich.
-Klon głosu wymaga zgody osoby, do której głos należy.
+Głos osoby trzeciej klonujesz wyłącznie za jej zgodą; zgodę i próbkę przechowuj tylko przez czas zlecenia.
 
 ## 10. Procedury krok po kroku
 
@@ -394,9 +376,6 @@ Klon głosu wymaga zgody osoby, do której głos należy.
 
 **Czy program działa bez internetu?**
 Tak. Model leży na serwerze, a synteza odbywa się lokalnie.
-
-**Czy mogę używać wyniku komercyjnie?**
-Tak. Wagi MOSS-TTS-Nano mają licencję Apache-2.0.
 
 **Jakie języki obsługuje model?**
 Dziewiętnaście języków, w tym polski.

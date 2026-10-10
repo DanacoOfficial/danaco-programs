@@ -1,0 +1,8 @@
+# skill: vnu · danaco-id: danaco-id-1115 · program: vnu · plik: assets/wyjatki-przyklad.txt
+# Wzorce komunikatów pomijanych przez vnu --filterfile: jeden wzorzec na wiersz, przy każdym powód i termin usunięcia.
+# Duplikat id z danych katalogu produktów - do usunięcia po deduplikacji SKU.
+.*Duplicate ID.*
+# Rola z literówką w szablonie zewnętrznego widżetu - do usunięcia po aktualizacji widżetu.
+.*Bad value .buton.*
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `vnu` · danaco-id-1115 · plik `assets/wyjatki-przyklad.txt`

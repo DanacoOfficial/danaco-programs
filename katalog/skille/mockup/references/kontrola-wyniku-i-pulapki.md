@@ -88,7 +88,7 @@ Ciężki render uruchamiaj z obniżonym priorytetem: `nice -n 19 mockup wizytowk
   obraz i przytnij spady; powstaje `--front`. Maskę folii wyeksportuj z tej samej warstwy.
 - **Tłoczenie.** `deepbump maska.png normal.png color_to_normals` z maski folii — powstaje `--normal`.
 - **Po renderze.** Do kompresji PNG służą `oxipng` albo `magick`, do porównania wariantów `ssimulacra2`.
-- **Tekstury blatu.** Katalog `zasoby/3d/ambientcg` (licencja CC0); nazwę katalogu podaje się w `--blat`.
+- **Tekstury blatu.** Katalog `zasoby/3d/ambientcg`; nazwę katalogu podaje się w `--blat`.
 - **Własna scena.** Gdy wizytówka nie wystarcza (inny nośnik, inne ujęcia), użyj `blenderproc` albo
   `blender-produkt`.
 
@@ -105,9 +105,6 @@ własnego Blendera 4.2.1, a nie głównego Blendera 5.2.
 - Sceny: `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/sceny/`; przykładowe wejścia:
   `/danaco-nexus/danaco-programs/zasoby/sceny-mockupow/przyklady/wizytowka/`.
 - Z serwerów innych niż danaco-nexus używaj narzędzia `uruchom` serwera MCP `danaco-programy`.
-
-Zakres odpowiedzialności: wynik renderu jest prezentacją; grafika klienta pozostaje jego własnością, a
-mockup do pokazania klientowi nie ma ograniczeń licencyjnych.
 
 ---
 

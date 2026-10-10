@@ -1,0 +1,3 @@
+#!/bin/sh
+# MDN HTTP Observatory: ocena naglowkow bezpieczenstwa i CSP strony (tylko wlasne cele).
+exec /danaco-nexus/danaco-programs/bezpieczenstwo/mdn-http-observatory/node_modules/.bin/mdn-http-observatory-scan "$@"

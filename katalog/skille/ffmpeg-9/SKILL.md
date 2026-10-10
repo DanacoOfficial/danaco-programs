@@ -1,6 +1,7 @@
 ---
 name: ffmpeg-9
 description: "FFmpeg 9.0 (ffmpeg9/ffprobe9) na serwerze Danaco — od 02.10.2026 także domyślny ffmpeg/ffprobe w PATH (FFmpeg 7 usunięto), do tekstu wypalonego w obraz (drawtext z fontfile=), kodera AV1 SVT-AV1, VVC, JPEG XL i libplacebo. Skill uczy pracy dostawczej: wyboru kodeka i CRF na podstawie VMAF (zmierzone na 1080p: H.264 CRF 23 = VMAF 95 przy 1,7 Mb/s, AV1 preset 6 CRF 30 = VMAF 95,7 przy 1,1 Mb/s), parametrów pod platformy (yuv420p, faststart, 48 kHz), typografii drawtext (rozmiar względem wysokości, cień/tło, płynne wejście, plik tekstu zamiast cytowania), napisów SRT (FontSize względem 288 linii – w pionie 1,8× większe), formatów 9:16 i 1:1 (rozmyte tło zamiast ucinania), dwuprzebiegowego loudnorm i diagnostyki. Sięgaj przy „wypal napis”, „przygotuj wersję na Reels/TikTok”, „zakoduj do AV1/H.264 dla web”, „jaki CRF”, „porównaj jakość”. Same metadane kontenera → mkvtoolnix/MP4Box; automatyczne szukanie CRF → ab-av1; GIF → gifski."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # FFmpeg 9.0 — kodowanie dostawcze, tekst i formaty społecznościowe
@@ -26,7 +27,7 @@ działa, sprawdź filtr: `ffmpeg9 -filters | grep NAZWA`.
 Szczegółowa konfiguracja budowy: `references/filtry-i-porownanie.md`.
 
 Wszystkie liczby sprawdzono 01–02.10.2026 na danaco-nexus na 10 s fragmencie zwiastuna „Big Buck
-Bunny” 1080p25 (Blender Foundation, CC BY 3.0, Wikimedia Commons), przekodowanym bezstratnie do FFV1
+Bunny” 1080p25 (Blender Foundation, Wikimedia Commons), przekodowanym bezstratnie do FFV1
 jako wzorzec. W skryptach zawsze `-nostdin` (bez niego ffmpeg w pętli `while read` zjada
 wejście pętli).
 
@@ -263,10 +264,3 @@ dopiero potem całość.
 `wideo-metryki-i-pakowanie` (VMAF/SSIM serii) · `shaka-packager` (HLS/DASH) · `gifski` (GIF) ·
 `napisy-srt`, `whisperx`, `pycaps` (napisy) · `ffmpeg-normalize` (głośność) · `melt`/`shotcut`
 (montaż) · `c2patool` (oznaczenie treści AI, gdy wymagane).
-
-## 10. Licencja
-
-Build BtbN n9.0.2 z `--enable-gpl --enable-version3` (bez `nonfree`): GPLv3 jako całość
-(x264, x265 — GPL; SVT-AV1 — BSD-2-Clause-Patent; dav1d, opus — BSD). Kodowanie materiałów
-klientów nie nakłada licencji na wynik. Materiał testowy „Big Buck Bunny” — CC BY 3.0, © Blender
-Foundation (przy publikacji wymaga atrybucji).

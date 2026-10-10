@@ -1,7 +1,7 @@
 ---
 name: free
 description: "free (procps-ng 4.0.4) pokazuje pamięć RAM i swap: razem, zajętą, wolną, współdzieloną, w buforach i podręcznej oraz przede wszystkim dostępną (available); -h daje czytelne jednostki, -b bajty, -s N odświeżanie co N sekund; nagłówki zależą od LANG. Sięgaj po ten skill przy zleceniach: ile pamięci jest dostępne przed dużym zadaniem, czy serwer używa swapu, zużycie pamięci w skrypcie, czy mogę puścić model AI lub render, serwer zwolnił. Które procesy zużywają pamięć pokaże ps (ps aux --sort=-rss) albo top -b -n 1, zajętość dysku to df."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program free (procps-ng): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0270
@@ -439,11 +439,7 @@ Odpowiedzi przesądzają o progu (`available`), o ograniczeniu wątków i o tym,
 | nagłówki po polsku w skrypcie | skrypt nie znajduje wiersza `Mem:` |
 | uruchomienie zadania bez marginesu | zabicie procesu przez OOM-killer |
 
-## 22. Licencja programu
-
-procps-ng (w tym `free`): GPL-2.0-or-later, bez ograniczeń użycia komercyjnego.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

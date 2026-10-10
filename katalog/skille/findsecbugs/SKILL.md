@@ -1,7 +1,7 @@
 ---
 name: findsecbugs
 description: "findsecbugs (Find Security Bugs 1.14.0 na SpotBugs) wykrywa podatności OWASP w skompilowanym kodzie bajtowym Javy i Kotlina: wstrzyknięcia SQL, LDAP i XPath, dostęp do plików ze ścieżki z parametru, słabą kryptografię, przewidywalny Random, XSS; zgłoszenia ogólne SpotBugs dodaje do tego samego raportu. Sięgaj po ten skill przy zleceniach: audyt bezpieczeństwa aplikacji Java, SQL injection w kodzie Java, sprawdź podatności w klasach lub JAR, odczytaj kody SEC, wyłącz fałszywe alarmy kryptografii testowej. Źródła bez kompilacji to semgrep z regułami Java, zwykłe błędy poprawności to spotbugs."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program findsecbugs: LGPL-3.0 (wtyczka Find Security Bugs); SpotBugs: LGPL-2.1"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0060
@@ -62,7 +62,7 @@ skompilować, wybierz `semgrep` na źródłach.
 | ścieżka | `/danaco-nexus/danaco-programs/bin/findsecbugs` |
 | wersja | 1.14.0 |
 | dziedzina w rejestrze | bezpieczenstwo |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| stan w rejestrze | działa, zweryfikowano 2026-10-10 |
 | test działania | `findsecbugs -version` |
 | powiązane programy | `spotbugs`, `codeql`, `semgrep` |
 | biblioteka Kotlina | `/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
@@ -81,7 +81,7 @@ findsecbugs [opcje] KATALOG_KLAS_LUB_JAR
 ```
 
 Nakładka `findsecbugs` sama dodaje tryb tekstowy. Dopisanie `-textui` kończy się błędem (stwierdzone 02.10.2026).
-Wywołanie z rejestru zawiera `-textui` w opisie przykładu, ale w tej instalacji należy go pominąć:
+Poprawne wywołanie bez `-textui`:
 
 ```bash
 findsecbugs -low -quiet klasy
@@ -208,12 +208,14 @@ findsecbugs -low -quiet klasy
 cp $SKILL_DIR/assets/Faktury.java .
 mkdir klasy
 javac -d klasy Faktury.java
-n=$(findsecbugs -low -quiet klasy | grep -cE '^[HML] ')
-echo zgloszen=$n
-# oczekiwane: zgloszen=12
+n=$(findsecbugs -low -quiet klasy | grep -cE '^[HML] S ')
+echo zgloszen-bezpieczenstwa=$n
+# oczekiwane: zgloszen-bezpieczenstwa=5
 ```
 
-Pomiar z 02.10.2026: 12 zgłoszeń w 1,4 s, z czego 9 ogólnych i 3 dotyczące bezpieczeństwa.
+Pomiar z 10.10.2026: 18 zgłoszeń, z czego 5 kategorii `S` (`SECSQLIJDBC`, `SQL`, `SECPR`, dwa `SECPTI`).
+Łączna liczba zgłoszeń zmienia się z wersją reguł SpotBugs (02.10.2026 było ich 12), dlatego bramki
+opieraj na kategorii `S`, nie na sumie.
 
 ### Przepis 5: typy bezpieczeństwa w klasie Faktury
 
@@ -383,7 +385,7 @@ Pomiar z 02.10.2026 na klasie `Faktury`:
 | Wywołanie | Czas | Zgłoszenia |
 |---|---|---|
 | `spotbugs -textui -effort:max -low klasy` | 2,5 s | 9 |
-| `findsecbugs -low -quiet klasy` | 1,4 s | 12 |
+| `findsecbugs -low -quiet klasy` | 1,4 s | 12 (10.10.2026: 18, w tym 5 kategorii `S`) |
 | `pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache` | 1,3 s | 6, kod wyjścia 4 |
 
 Wnioski:
@@ -434,14 +436,7 @@ Gdy analiza ma wejść do stałego procesu:
 Zasada: wątpliwość rozstrzyga człowiek z dostępem do kodu i kontekstu użycia, a decyzję zapisujesz w
 raporcie razem z uzasadnieniem.
 
-## 21. Licencja programu
-
-- Find Security Bugs (wtyczka w `findsecbugs`): LGPL-3.0.
-- SpotBugs (silnik): LGPL-2.1.
-
-Licencje dotyczą programów, nie raportów z ich użycia.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

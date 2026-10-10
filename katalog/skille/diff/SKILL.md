@@ -1,8 +1,8 @@
 ---
 name: diff
 description: "GNU diff 3.12 (diffutils) porównuje pliki albo całe katalogi wiersz po wierszu: -u daje łatkę unified dla patch i git apply, -r porównuje katalogi, -N obejmuje nowe i usunięte pliki, -q mówi tylko, czy się różnią, --strip-trailing-cr i -w ignorują końce wierszy i białe znaki. Sięgaj po ten skill, gdy zlecenie brzmi: pokaż różnice między dwiema wersjami pliku, zrób łatkę z dwóch katalogów projektu, sprawdź czy dwa pliki lub katalogi są identyczne, porównaj wynik programu z oczekiwanym wzorcem, zastosuj lub cofnij łatkę. Zmianę kodu według składni pokazuje difft, czytelny podgląd diffu git to delta, a porównanie w repozytorium to git diff."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program diff (GNU diffutils): GPL-3.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie diff; pozostałe serwery: serwer MCP danaco-kod, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie diff; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0689
   program: diff
@@ -189,9 +189,9 @@ Wiersz 2 pierwszego pliku został zmieniony na wiersz 2 drugiego.
 printf '%s\n' alfa beta gamma > a.txt
 printf '%s\n' alfa BETA gamma > b.txt
 cp a.txt a2.txt
-diff -q a.txt b.txt > /dev/null; echo rozne=$?
-diff -q a.txt a2.txt > /dev/null; echo identyczne=$?
-diff a.txt nie-ma.txt > /dev/null 2>&1; echo blad=$?
+diff -q a.txt b.txt > /dev/null && echo rozne=0 || echo rozne=$?
+diff -q a.txt a2.txt > /dev/null && echo identyczne=0 || echo identyczne=$?
+diff a.txt nie-ma.txt > /dev/null 2>&1 && echo blad=0 || echo blad=$?
 # oczekiwane: rozne=1
 # oczekiwane: identyczne=0
 # oczekiwane: blad=2
@@ -310,8 +310,8 @@ bash $SKILL_DIR/scripts/raport-roznic.sh stary nowy
 ```bash przepis
 printf 'a\r\nb\r\n' > crlf.txt
 printf 'a\nb\n' > lf.txt
-diff -q crlf.txt lf.txt > /dev/null; echo bez=$?
-diff -q --strip-trailing-cr crlf.txt lf.txt > /dev/null; echo z=$?
+diff -q crlf.txt lf.txt > /dev/null && echo bez=0 || echo bez=$?
+diff -q --strip-trailing-cr crlf.txt lf.txt > /dev/null && echo z=0 || echo z=$?
 # oczekiwane: bez=1
 # oczekiwane: z=0
 ```
@@ -323,8 +323,8 @@ Pliki z Windows różnią się w każdym wierszu. `--strip-trailing-cr` ignoruje
 ```bash przepis
 printf 'a  b\n' > s1.txt
 printf 'a b\n' > s2.txt
-diff -q s1.txt s2.txt > /dev/null; echo bez=$?
-diff -w s1.txt s2.txt > /dev/null; echo z_w=$?
+diff -q s1.txt s2.txt > /dev/null && echo bez=0 || echo bez=$?
+diff -w s1.txt s2.txt > /dev/null && echo z_w=0 || echo z_w=$?
 # oczekiwane: bez=1
 # oczekiwane: z_w=0
 ```
@@ -335,8 +335,8 @@ diff -w s1.txt s2.txt > /dev/null; echo z_w=$?
 mkdir d1 d2
 echo 1 > d1/x.log; echo 2 > d2/x.log
 echo takie-samo > d1/f; echo takie-samo > d2/f
-diff -rq d1 d2 > /dev/null; echo bez=$?
-diff -rq -x '*.log' d1 d2; echo z_x=$?
+diff -rq d1 d2 > /dev/null && echo bez=0 || echo bez=$?
+diff -rq -x '*.log' d1 d2 && echo z_x=0 || echo z_x=$?
 # oczekiwane: bez=1
 # oczekiwane: z_x=0
 ```
@@ -356,7 +356,7 @@ Podstawienie procesu `<(...)` porównuje wynik polecenia z plikiem wzorcowym bez
 ```bash przepis
 printf '%s\n' alfa beta gamma > a.txt
 printf '%s\n' alfa BETA gamma > b.txt
-bash -c 'set -e; diff a.txt b.txt > /dev/null; echo dalej'; echo bez_true=$?
+bash -c 'set -e; diff a.txt b.txt > /dev/null; echo dalej' && echo bez_true=0 || echo bez_true=$?
 bash -c 'set -e; diff a.txt b.txt > /dev/null || true; echo dalej'
 # oczekiwane: bez_true=1
 # oczekiwane: dalej
@@ -445,12 +445,7 @@ Brakuje `-N`. Bez niego `diff -r` zgłasza tylko „Only in …”.
 - `cmp`, `sha256sum`: porównanie bajtowe i sumy kontrolne plików binarnych.
 - `duckdb`, `mlr`, `qsv`: porównanie danych tabelarycznych według kolumn.
 
-## 11. Licencja programu
-
-GNU diffutils (diff, cmp, diff3, sdiff): GPL-3.0-or-later. Wolne oprogramowanie; użycie komercyjne jest dozwolone.
-Licencja narzędzia nie obejmuje porównywanych plików ani wygenerowanych łatek.
-
-## 12. Pliki paczki
+## 11. Pliki paczki
 
 - `references/formaty-wyjscia.md` — sięgnij, gdy trzeba dobrać format różnic do odbiorcy albo rozpoznać format cudzej łatki.
 - `references/lataki-i-katalogi.md` — sięgnij przy porównywaniu drzew, robieniu, sprawdzaniu, stosowaniu i cofaniu łatek oraz przy doborze `-p`.

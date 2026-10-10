@@ -1,128 +1,154 @@
 ---
 name: photopea
-description: "photopea — steruje edytorem Photopea (zgodny z formatem PSD, w przeglądarce) skryptem w języku Photoshop JS (ExtendScript-podobny), bez okna: otwiera PSD/obrazy, wykonuje skrypt (`app.activeDocument...`), eksportuje PNG/JPG/WebP/PSD/PDF przez `saveToOE(...)`. Zawiera przetestowane skrypty: lista warstw z wymiarami, wstawienie projektu w ekran mockupu urządzenia (MacBook, iPhone), zmiana tła mockupu. WAŻNE: narzędzie ładuje żywą stronę `https://www.photopea.com` w headless Chromium przy każdym uruchomieniu — wymaga dostępu do internetu (działa z kont admin i agent). Sięgaj po ten skill przy „wstaw projekt/zrzut ekranu w mockup PSD”, „zmień warstwę w pliku PSD skryptem”, „otwórz PSD klienta i wyeksportuj do PNG/WebP/PDF”, „oddaj zmieniony plik nadal jako PSD”."
-license: Photopea — usługa własna (proprietary) firmy Photopea s.r.o., dostępna bezpłatnie do użytku z reklamami/limitami API; ten wrapper korzysta z publicznej strony przez postMessage, nie z licencjonowanego SDK — patrz sekcja 8.
+description: "Edytuje pliki PSD skryptem Photoshop JS w edytorze Photopea uruchamianym w Chromium bez okna: lista warstw z prostokątami, wstawienie projektu lub zrzutu strony w ekran mockupu urządzenia (33 mockupy PSD na serwerze), ukrywanie i przesuwanie warstw, zmiana tła, eksport do PNG, JPG, WebP, PDF i z powrotem do PSD. Używaj zawsze, gdy trzeba zmienić warstwę w pliku PSD, wstawić projekt w mockup PSD, otworzyć PSD klienta bez Photoshopa albo oddać wynik nadal jako PSD. Wymaga internetu (strona photopea.com)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie, wymaga dostępu do internetu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0590
+  program: photopea
+  dziedzina: grafika
+  plik: SKILL.md
+  wersja-programu: "photopea.com (strona bieżąca), nakładka photopea.mjs"
 ---
 
-# photopea — PSD sterowany skryptem (mockupy, warstwy, eksport)
+# photopea — PSD sterowany skryptem
 
-## 1. Co to jest i kiedy po to sięgać
+Nakładka otwiera w Chromium bez okna żywą stronę www.photopea.com, przekazuje pliki przez
+`postMessage` (przetwarzanie w przeglądarce, pliki nie trafiają na serwer Photopea), wykonuje skrypt
+w języku Photoshop JS i odbiera pliki zapisane `saveToOE`. Dzięki temu warstwy PSD zmieniasz bez
+Photoshopa i bez ręcznego składania obrazu w `magick`.
 
-`/danaco-nexus/danaco-programs/bin/photopea` → `node …/web/biblioteki-dodatki/program/photopea.mjs`: headless
-Chromium otwiera **żywą stronę www.photopea.com** w ramce, przekazuje pliki przez `postMessage`
-(lokalnie w przeglądarce, nie na serwer Photopea), wykonuje skrypt Photoshop JS i odbiera pliki z
-`saveToOE`. Wymaga internetu; sprawdzone 02.10.2026 z kont **admin i agent** (eksport PSD 2,26 MB →
-PNG w 1,3–2,0 s).
+## Na tym serwerze
 
-| Zadanie | Narzędzie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| wstawić projekt w mockup PSD, ukryć/przesunąć warstwy, zachować PSD | **photopea** |
-| mockup bez PSD (scena 3D, wizytówka z folią) | `blenderproc` (`mockup`), `blender-produkt` |
-| konwersja/skalowanie rastrów, PSD spłaszczony do PNG bez edycji | `magick`/`vips` (lokalnie, szybciej) |
-| retusz, malowanie, offline | `gimp`, `krita` |
+| polecenie | `photopea` → `node …/web/biblioteki-dodatki/program/photopea.mjs` |
+| wymaganie | internet (strona ładowana przy każdym uruchomieniu) |
+| czas | lista warstw PSD 0,8 MB: ok. 7 s; wstawienie projektu z kadrowaniem: ok. 20 s |
+| mockupy PSD | `/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups/` (MacBook, iPhone, iPad, Galaxy, Surface, TV i inne) |
 
-Mockupy PSD na serwerze: `/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups/`
-(MacBook, iPhone, iPad, Galaxy, Surface, TV… — 33 pliki PSD w zasobach). Warstwa na treść nazywa się
-zwykle „PUT YOUR DESIGN/SCREEN HERE”.
+Kiedy co innego: konwersja i skalowanie rastra albo PSD spłaszczony do PNG bez edycji — `magick`
+albo `vips` (lokalnie, szybciej); retusz i malowanie offline — `gimp`, `krita`; odczyt warstw PSD
+w Pythonie — `python-druk` (psd-tools); mockup bez PSD, scena 3D — `blender-produkt`.
 
-## 2. Uruchamianie
+## Wywołanie
 
 ```bash
 photopea [obraz.png …] plik.psd -s 'SKRYPT' | -f skrypt.js [-o katalog] [-n nazwa] [--limit 180]
 ```
-- Pliki otwierają się po kolei, **ostatni jest aktywny** (`app.activeDocument`); wcześniejsze są w
-  `app.documents[0…]`. Do wstawiania: projekt PIERWSZY, mockup OSTATNI.
-- Wynik powstaje **tylko** z `app.activeDocument.saveToOE("png" | "jpg:0.9" | "webp" | "psd" | "pdf")`;
-  kilka wywołań = kilka plików `nazwa-1.png`, `nazwa-2.jpg`…; bez `-n` nazwa `wynik.*`.
-- Skrypt bez `saveToOE` → kod 1 i `Photopea nie zwrocila pliku - czy skrypt wywoluje saveToOE?`.
-- `app.echoToOE("tekst")` → wiersz `[photopea] tekst` na wyjściu (diagnostyka).
-- Na stderr zawsze `[blad strony] Cannot read properties of undefined (reading 'U')` — nieszkodliwe.
-- `DISPLAY` czyści wrapper sam. Limit domyślny 180 s — duże PSD: `--limit 600`.
-- Konto `agent` w powłoce bez profilu: pełna ścieżka `/danaco-nexus/danaco-programs/bin/photopea`.
 
-## 3. Przepis główny: projekt w ekranie mockupu (sprawdzone 02.10.2026)
+- Pliki otwierają się po kolei, **ostatni jest aktywny** (`app.activeDocument`), wcześniejsze są
+  w `app.documents[0…]`. Przy wstawianiu projekt podaj pierwszy, mockup ostatni.
+- Plik wynikowy powstaje tylko z `app.activeDocument.saveToOE("png" | "jpg:0.9" | "webp" | "psd" | "pdf")`.
+  Kilka wywołań daje `nazwa-1.png`, `nazwa-2.jpg`…; bez `-n` nazwa to `wynik.*`.
+- Skrypt bez `saveToOE` kończy się kodem 1 i komunikatem „Photopea nie zwrocila pliku”. Przy samym
+  odczycie (lista warstw) to stan oczekiwany.
+- `app.echoToOE("tekst")` wypisuje wiersz `[photopea] tekst` — jedyna droga diagnostyki.
+- Na stderr zawsze pojawia się `[blad strony] Cannot read properties of undefined (reading 'U')`;
+  komunikat jest nieszkodliwy, o wyniku świadczy plik.
+- Duże PSD (setki MB): `--limit 600`.
 
-```bash
-R=/danaco-nexus/danaco-programs/katalog/skille/photopea/references
-M=/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
-# 1. rozpoznanie: nazwy warstw i prostokąt celu w pikselach
-photopea "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd" -f $R/listuj.js -o tmp -n x 2>&1 | /usr/bin/grep photopea
-#   [photopea] PUT YOUR DESIGN HERE :: ArtLayer kind=1 [349,105,706,738]     ← 357×633 px
-# 2. projekt w proporcjach celu (wypełnij i przytnij środek)
-magick projekt.png -resize 357x633^ -gravity center -extent 357x633 projekt_tel.png
-# 3. wstawienie: w skrypcie ustaw nazwę warstwy-celu
-sed 's/var CEL = "PUT YOUR SCREEN HERE";/var CEL = "PUT YOUR DESIGN HERE";/' $R/wstaw_projekt.js > wstaw.js
-photopea projekt_tel.png "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd" -f wstaw.js -o wynik -n telefon
+## Przepisy
+
+Przepisy wymagają internetu. Zmienna `M` wskazuje zbiór mockupów na serwerze.
+
+### Pomoc nakładki
+
+```bash przepis
+photopea -h
+# oczekiwane: saveToOE
+# oczekiwane: --limit
 ```
-Wyniki: MacBook Silver (cel 1440×900 w dokumencie 1916×1102) i iPhone w dłoni (cel 357×633, dok.
-846×1340) — projekt dokładnie w prostokącie ekranu (`wklejone: 238,81,1678,981` = cel), ~2 s.
-`wstaw_projekt.js`: kopiuje projekt (`selection.selectAll(); copy()`), wkleja nad warstwę-cel,
-skaluje `resize(sx, sy, AnchorPosition.TOPLEFT)` do wymiarów celu i przesuwa `translate`.
 
-Zasady jakości:
-- **Proporcje projektu = proporcje celu** — skrypt skaluje osobno w poziomie i pionie, więc inne
-  proporcje = rozciągnięty obraz. Kadruj wcześniej `magick -resize WxH^ -extent WxH`.
-- **Rozdzielczość projektu ≥ wymiary celu** (najlepiej 2× i eksport mockupu w 2×) — pomniejszanie
-  jest bezpieczne, powiększanie rozmywa.
-- Ekrany pod kątem (perspektywa) wymagają inteligentnego obiektu albo przekształcenia perspektywicznego —
-  ten skrypt obsługuje tylko prostokąty na wprost; sprawdź `listuj.js`, czy cel to prostokąt.
-- Zawartość ekranu: zrzut strony w tej samej rozdzielczości co urządzenie (np. `shot-scraper`,
-  Playwright) zamiast skalowanej grafiki.
+### Lista warstw mockupu (nazwy i prostokąty celu)
 
-## 4. Inne sprawdzone operacje na warstwach
+```bash przepis
+M=/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
+bash "$SKILL_DIR/scripts/listuj-warstwy.sh" "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd"
+# oczekiwane: PUT YOUR DESIGN HERE :: ArtLayer kind=1 [349,105,706,738]
+# oczekiwane: DOKUMENT 846x1340
+```
+
+Prostokąt `[x0,y0,x1,y1]` to granice warstwy w pikselach dokumentu; tu cel ma 357×633 px.
+`[ukryta]` oznacza warstwę niewidoczną, a grupa (`LayerSet`) zawsze ma `[0,0,0,0]` — wymiary bierz
+z warstw w środku grupy.
+
+### Projekt w ekranie telefonu
+
+```bash przepis
+# limit: 240
+M=/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
+magick -size 800x600 gradient:'#1D4ED8-#F59E0B' projekt.png
+bash "$SKILL_DIR/scripts/wstaw-w-mockup.sh" projekt.png "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd" "PUT YOUR DESIGN HERE" wynik telefon
+magick identify -format '%wx%h\n' wynik/telefon.png
+# oczekiwane: wklejone: 349,105,706,738
+# oczekiwane: 846x1340
+```
+
+Skrypt sam odczytuje prostokąt celu, kadruje projekt do jego proporcji (wypełnia i przycina środek)
+i dopiero wkleja, bo wklejona warstwa jest skalowana osobno w poziomie i w pionie — projekt w innych
+proporcjach zostałby rozciągnięty. Wiersz `wklejone` równy prostokątowi celu potwierdza trafienie.
+
+### Zmiana tła mockupu na kolor marki
+
+```bash przepis
+# limit: 240
+M=/danaco-nexus/danaco-programs/zasoby/grafika/mockupy/html5-device-mockups/device-mockups
+bash "$SKILL_DIR/scripts/zmien-tlo.sh" "$M/iPhone7Hand_2/iphone 7 mockup PSD.psd" E8E6F0 "Bg|Rechteck 1" wynik tlo
+magick wynik/tlo.png -format '%[hex:p{5,5}]\n' info:
+# oczekiwane: ukryta: Bg
+# oczekiwane: E8E6F0
+```
+
+## Inne operacje na warstwach
 
 | Operacja | Kod | Wynik próby |
 |---|---|---|
-| ukrycie warstwy/grupy | `znajdz(d.layers,"legs").visible = false` | działa (TV bez nóżek, inny plik) |
+| ukrycie warstwy lub grupy | `znajdz(d.layers,"legs").visible = false` | działa |
 | przesunięcie | `warstwa.translate(50, 0)` | działa |
-| skalowanie | `warstwa.resize(sx, sy, AnchorPosition.TOPLEFT)` (w %) | działa (w `wstaw_projekt.js`) |
-| **zmiana koloru tła** | nowa warstwa + `selection.fill(SolidColor)` + przeniesienie na spód + ukrycie starej | działa — `zmien_tlo.js`, róg #E8E6F0 |
-| zmiana koloru warstwy wypełnienia („Color Fill”) przez `foregroundColor` + menu | — | **nie działa** (plik bez zmian, bez błędu) |
-| eksport kilku formatów w jednym uruchomieniu | kilka `saveToOE` | `-1.png`, `-2.jpg`, `-3.pdf` |
-| zapis z powrotem do PSD | `saveToOE("psd")` | PSD 1056×682, 5 kanałów (2,05 MB z 2,26 MB — struktura równoważna, nie bajtowo identyczna) |
+| skalowanie w procentach | `warstwa.resize(sx, sy, AnchorPosition.TOPLEFT)` | działa |
+| kilka formatów naraz | kolejne `saveToOE("png")`, `saveToOE("jpg:0.9")`, `saveToOE("pdf")` | pliki `-1.png`, `-2.jpg`, `-3.pdf` |
+| zapis z powrotem do PSD | `saveToOE("psd")` | PSD równoważny strukturą, nie bajtowo |
+| kolor warstwy wypełnienia przez `foregroundColor` | — | **nie działa**, plik bez zmian i bez błędu; użyj `zmien-tlo.sh` |
 
-Wnioski: właściwości warstwy (`visible`, `opacity`, `translate`, `resize`, `move`) i operacje na
-zaznaczeniu działają przewidywalnie; parametry warstw specjalnych (wypełnienia, korekcyjne, style)
-— obejście przez nową warstwę albo sprawdź API w dokumentacji Photopea (photopea.com/learn/scripts).
-`bounds` to obiekty `UnitValue` — liczby przez `.value`; dla grup Photopea zwraca `[0,0,0,0]` —
-wymiary bierz z warstw w środku.
+Funkcję `znajdz` (rekurencyjne szukanie warstwy po nazwie) skopiuj z `scripts/zmien-tlo.sh`.
+`bounds` to obiekty `UnitValue` — liczby przez `.value`.
 
-Szkielet wyszukiwania warstwy (rekurencyjnie):
-```js
-function znajdz(w, n){ for (var i=0;i<w.length;i++){ if (w[i].name==n) return w[i];
-  if (w[i].layers){ var r=znajdz(w[i].layers,n); if (r) return r; } } return null; }
-```
+## Praca z PSD klienta
 
-## 5. Kontrola wyniku
+1. Eksport podglądu: `photopea klient.psd -s 'app.activeDocument.saveToOE("png")' -o pod` — sprawdza
+   też łączność.
+2. `scripts/listuj-warstwy.sh` — drzewo, ukryte warstwy, prostokąty. Nazwy bywają w innych językach
+   („Ebene 1”, „Rechteck 1”) i powtarzają się (dwie warstwy „Hand”) — `znajdz` bierze pierwszą.
+3. Zmiana jednego elementu, podgląd, dopiero potem pełny skrypt.
+4. Oddanie: PNG lub WebP do publikacji (`oxipng`, `cwebp`), PSD, gdy klient będzie dalej edytował.
 
-```bash
-magick identify wynik/telefon.png                          # wymiary = wymiary dokumentu PSD
-magick wynik/telefon.png -format "%[hex:p{5,5}]\n" info:     # np. kolor tła po zmianie
-magick wynik/telefon.png -resize 30% podglad.png            # obejrzyj: projekt w ekranie, bez rozciągnięcia
-```
-Cicha porażka = plik identyczny jak eksport bez zmian (porównaj rozmiar/sumę `md5sum` z eksportem
-przed modyfikacją). Zawsze obejrzyj podgląd: przesunięcie o kilka pikseli, zła warstwa (ta sama nazwa
-występuje wiele razy — np. dwie „Hand”) i odwrócona kolejność plików to najczęstsze błędy.
+Kontrola wyniku: wymiary pliku = wymiary dokumentu; cicha porażka to plik identyczny z eksportem
+bez zmian (porównaj `md5sum`). Zawsze obejrzyj pomniejszony podgląd — przesunięcie o kilka pikseli,
+zła warstwa o powtórzonej nazwie i odwrócona kolejność plików to najczęstsze błędy.
 
-## 6. Scenariusz: PSD od klienta
+## Pułapki
 
-1. Eksport podglądu (`-s 'app.activeDocument.saveToOE("png")'`) — sprawdza też łączność.
-2. `listuj.js` — drzewo warstw, ukryte warstwy, prostokąty; nazwy z PSD bywają w innych językach
-   („Ebene 1”, „Rechteck 1” — niemieckie).
-3. Zmiana na jednym elemencie → podgląd → dopiero potem cały skrypt.
-4. Oddanie: PNG/WebP do publikacji (`oxipng`, `cwebp`), PSD gdy klient będzie dalej edytował.
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| projekt rozciągnięty | proporcje projektu inne niż celu | `scripts/wstaw-w-mockup.sh` (kadruje sam) |
+| rozmyty ekran | projekt mniejszy niż cel | projekt co najmniej w wymiarach celu, najlepiej 2× |
+| ekran pod kątem źle wypełniony | cel jest w perspektywie albo inteligentnym obiektem | skrypt obsługuje tylko prostokąty na wprost; perspektywa — `magick -distort Perspective` |
+| kod 1 bez pliku | brak `saveToOE` albo błąd skryptu | `app.echoToOE` w kolejnych krokach, sprawdź nazwy warstw |
+| przekroczony czas | brak internetu albo duży PSD | sprawdź sieć, `--limit 600` |
 
-## 7. Ograniczenia
+Zależność od zewnętrznej strony: zmiana Photopea może zmienić zachowanie, a bez internetu narzędzie
+nie działa. Przy ściśle poufnych plikach rozważ `gimp` offline, bo skrypty strony są pobierane z sieci.
 
-- Zależność od zewnętrznej strony: zmiana Photopea może zmienić zachowanie; brak internetu = brak
-  narzędzia. Dane klienta nie są wysyłane na serwer Photopea (przetwarzanie w przeglądarce), ale
-  strona i jej skrypty są pobierane z sieci — przy ściśle poufnych plikach rozważ `gimp` offline.
-- Inteligentne obiekty i perspektywa: ten skill ich nie testował; nie obiecuj klientowi podmiany
-  inteligentnego obiektu bez próby na jego pliku.
+## Pliki paczki
 
-## 8. Licencja
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [scripts/listuj-warstwy.sh](scripts/listuj-warstwy.sh) | zawsze na początku pracy z nieznanym PSD: nazwy warstw, ukrycie, prostokąty |
+| [scripts/wstaw-w-mockup.sh](scripts/wstaw-w-mockup.sh) | gdy projekt lub zrzut strony ma trafić w ekran mockupu (kadrowanie i wklejenie); wzór skryptu wklejania w Photoshop JS |
+| [scripts/zmien-tlo.sh](scripts/zmien-tlo.sh) | gdy tło mockupu ma dostać kolor marki; wzór funkcji `znajdz` |
 
-Photopea: usługa własnościowa (Photopea s.r.o.), bezpłatna z ograniczeniami; wrapper używa publicznej
-strony przez `postMessage`, nie licencjonowanego SDK — przy dużej skali automatyzacji sprawdź
-warunki (photopea.com). Mockupy `html5-device-mockups`: kod zbioru MIT (`LICENSE.txt`), same PSD to darmowe
-materiały różnych autorów z Dribbble (`CREDITS.txt`) — warunki każdego autora sprawdź przed użyciem komercyjnym; znaki towarowe urządzeń (Apple, Samsung) — tylko prezentacja.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `photopea` · danaco-id-0590 · plik `SKILL.md`

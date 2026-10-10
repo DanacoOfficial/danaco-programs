@@ -1,6 +1,7 @@
 ---
 name: debugowanie
 description: "Pakiet kompetencji debugowania: metoda od objawu do przyczyny (odtworzenie, zawężenie, hipoteza, test regresji, potwierdzenie pomiarem) i narzędzia na serwerze Danaco – gdb i lldb (C, C++, Rust, watchpointy zamiast niedostępnego rr), valgrind i AddressSanitizer z symbolizerem, dlv i detektor wyścigów (Go), py-spy i pdb (Python); gotowe skrypty: pomiar częstości błędu niedeterministycznego z przedziałem ufności i powtarzalnym ziarnem, zrzut stosów działającego procesu z oceną „zawieszenie czy pętla” (Python, Go, natywne, z obejściem ptrace_scope), minimalizacja wejścia wywołującego błąd (delta debugging), automatyczna bisekcja git z pomijaniem niebudujących się commitów, analiza awarii natywnej trzema instrumentami. Stosuj, gdy program się wysypuje (segfault, panic, wyjątek), zawiesza, zjada 100% CPU, cieknie pamięcią, daje zły wynik, test pada „czasem”, „wczoraj działało”, ogromne wejście wywołuje błąd, a także przy „dlaczego to nie działa”, „gdzie to się wiesza”, „core dump”, „zrzut stosu”, „podłącz debugger”, „wyścig”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Debugowanie – metoda i narzędzia

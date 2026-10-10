@@ -1,14 +1,17 @@
+---
+skill: ast-grep
+danaco-id: danaco-id-0631
+program: ast-grep
+plik: references/przepisy.md
+temat: "16 przepisów: wzorce, przepisywanie, Python i Go, reguły YAML, relacje, JSON, testy reguł, constraints, outline, stdin, SARIF, zakres skanu, wydmuszki"
+---
+
 # ast-grep – przepisy krok po kroku (sprawdzone 29.09.2026 na 0.45.3)
 
+Kiedy czytać ten plik: gdy przepis z `SKILL.md` nie wystarcza — wzorce w Go, reguły z relacjami i `constraints`, testy reguł ze snapshotami, mapa symboli `outline`, raporty dla CI i kontrola zakresu skanu.
 
-Przepisy sprawdzono 29.09.2026 na ast-grep 0.45.3, na małym projekcie w `$TMPDIR` z plikami
-TypeScript (`src/serwis.ts`, `src/api.ts`), Python (`py/rabaty.py`) i Go (`go/main.go`).
-Przygotowanie katalogu na próby:
-
-```bash
-mkdir -p "$TMPDIR/sg-proba" && cd "$TMPDIR/sg-proba"
-cp -r /sciezka/do/projektu/src .        # albo małe pliki napisane ręcznie
-```
+Przepisy sprawdzono na małym projekcie w `$TMPDIR` z plikami TypeScript (`src/serwis.ts`, `src/api.ts`),
+Python (`py/rabaty.py`) i Go (`go/main.go`); próby rób na kopii kodu w `$TMPDIR`.
 
 ### Przepis 1. Pierwsze wyszukiwanie wzorca
 
@@ -271,31 +274,19 @@ Sprawdzone: `.gitignore` z wpisem `build/` działa **tylko w repozytorium git** 
 `--globs '!…'` wyklucza ścieżki (tu: 0 trafień, kod 1). `--inspect summary` pisze na stderr
 `scannedFileCount=757,skippedFileCount=5` — szybka kontrola, czy skan objął to, co trzeba.
 
-### Przepis 16. Testy-wydmuszki JS/TS tak jak w bramce (`--inline-rules`)
+### Przepis 16. Testy-wydmuszki JS/TS (`assets/wydmuszki-testow.yml`)
 
 ```bash
-REG='id: bez-asercji
-language: typescript
-rule:
-  any:
-    - pattern: it($N, $$$)
-    - pattern: test($N, $$$)
-  not:
-    has:
-      stopBy: end
-      any:
-        - pattern: expect($$$)
-        - pattern: assert($$$)
----
-id: tautologia
-language: typescript
-rule:
-  pattern: expect($A).toBe($A)'
-ast-grep scan --inline-rules "$REG" --json=stream testy/rabat.test.ts | jq -r '[.ruleId, .range.start.line+1] | @tsv'
+ast-grep scan -r "$SKILL_DIR/assets/wydmuszki-testow.yml" --json=stream testy/rabat.test.ts \
+  | jq -r '[.ruleId, .range.start.line+1] | @tsv'
 ```
 
-Wynik na pliku z trzema testami: `bez-asercji 9` (test `dziala` tylko wywołuje funkcję)
-i `tautologia 15` (`expect(a).toBe(a)`); poprawny test z `expect(w).toBe(90)` nie został zgłoszony.
-Kilka reguł w jednym tekście oddziela `---`. Tak samo `bramka --jakosc` szuka wydmuszek w zmienionych
-plikach testów JS/TS (sekcja 6).
+Plik zawiera dwie reguły rozdzielone `---`: `bez-asercji` (`it`/`test` bez `expect` ani `assert`
+w głębi) i `tautologia` (`expect(a).toBe(a)`). Na pliku z trzema testami zgłosił `bez-asercji`
+i `tautologia`, a poprawny test z `expect(w).toBe(90)` pominął. Tę samą treść można podać bez pliku
+przez `--inline-rules "$(cat plik.yml)"` — tak robi `bramka --jakosc` dla zmienionych plików testów.
 
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ast-grep` · danaco-id-0631 · plik `references/przepisy.md`

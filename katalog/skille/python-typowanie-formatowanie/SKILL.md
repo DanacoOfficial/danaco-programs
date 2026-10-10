@@ -1,6 +1,7 @@
 ---
 name: python-typowanie-formatowanie
 description: "Cztery narzędzia jakości kodu Python uzupełniające `mypy`/`pytest`/`coverage` (skill `narzedzia`) — `dmypy` (mypy jako demon w tle, drugie i kolejne sprawdzenie tego samego projektu nawet dziesięciokrotnie szybsze), `stubgen` (generuje szkielet plików `.pyi` z adnotacjami typów z istniejącego kodu albo modułu skompilowanego), `stubtest` (sprawdza, czy ręcznie pisany/generowany plik `.pyi` zgadza się z faktyczną implementacją w runtime — łapie rozjazd stubu z kodem), `yapf` (formater kodu Google z czterema gotowymi stylami i trybem różnicowym). Sięgaj po ten skill, gdy: `mypy` jest zbyt wolne przy wielokrotnym sprawdzaniu tego samego, dużego projektu (dmypy), trzeba wygenerować adnotacje typów dla nieotypowanego kodu albo biblioteki bez stubów (stubgen), trzeba zweryfikować że plik `.pyi` faktycznie opisuje bieżącą implementację (stubtest), albo trzeba sformatować kod Pythona w konkretnym, nazwanym stylu (yapf) — jako uzupełnienie/alternatywa dla `ruff format`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python-typowanie-formatowanie — dmypy, stubgen, stubtest, yapf
@@ -422,13 +423,13 @@ najpierw.
 
 **Przykład realnego błędu z tego przebiegu** (`glowny.py:165`, `[arg-type]`):
 ```python
-if licencje.powod(lic):
-    powody.append(licencje.powod(lic))   # str | None → list[str]
+if reguly.powod(regula):
+    powody.append(reguly.powod(regula))   # str | None → list[str]
 ```
 Funkcja wywołana dwa razy: mypy nie zawęża typu drugiego wywołania (mogłoby zwrócić `None`).
 Naprawa i zarazem jedno wywołanie mniej:
 ```python
-if (powod := licencje.powod(lic)) is not None:
+if (powod := reguly.powod(regula)) is not None:
     powody.append(powod)
 ```
 
@@ -442,7 +443,7 @@ if (powod := licencje.powod(lic)) is not None:
    warn_unreachable = true
    strict_equality = true
    [[tool.mypy.overrides]]
-   module = ["bramka.licencje", "bramka.glowny"]
+   module = ["bramka.reguly", "bramka.glowny"]
    disallow_untyped_defs = true
    ```
 4. `disallow_any_generics` (`list` → `list[str]`), na końcu `strict = true` globalnie.
@@ -492,10 +493,3 @@ Liczbę błędów każdej kategorii zapisuj przed i po
   `mypy`); `stubtest moduł` z kodem wyjścia `0` = stub zgodny z implementacją (bramka programowa gotowa
   do CI); `yapf -d plik.py` z **pustym** wyjściem = plik już jest sformatowany zgodnie z wybranym stylem
   (przydatne jako szybki test „czy trzeba w ogóle formatować" bez modyfikowania pliku).
-
-## 7. Licencja
-
-`dmypy`/`stubgen`/`stubtest` — część projektu **mypy**, licencja **MIT** (ta sama co `mypy` w skillu
-`narzedzia`). `yapf` — licencja **Apache License 2.0** (projekt Google). Wszystkie cztery: wolne użycie
-komercyjne bez ograniczeń, brak modeli AI ani danych z osobną licencją — narzędzia operują wyłącznie na
-kodzie źródłowym dostarczonym przez użytkownika/agenta.

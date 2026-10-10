@@ -1,6 +1,7 @@
 ---
 name: acestep-cpp
 description: "Natywny silnik C++ (ggml/llama.cpp) do generowania muzyki z opisu tekstowego — jedyny silnik ACE-Step 1.5 na serwerze (wersję PyTorch `python-muzyka-ace` i skill `ace-step` wycofano 02.10.2026), w dwuetapowym potoku `acestep-ace-lm` (tekst→teksty piosenki+kody audio) → `acestep-ace-synth` (kody→dźwięk, MP3/WAV). Sięgaj po ten skill do generowania podkładów/piosenek gdy liczy się przewidywalna, zmierzona wydajność CPU i mniejszy narzut startowy niż pełny stos Python; użyj `acestep-ace-server` do stałej usługi HTTP zamiast wywoływania CLI za każdym razem; cover i repaint (poprawka fragmentu) przez `acestep-ace-synth --src-audio`. WAŻNE: domyślnie (`use_cot_caption: true`) model językowy potrafi twórczo PRZEPISAĆ podany opis stylu na zupełnie inny (potwierdzone testem) — ustaw `use_cot_caption: false`, żeby zachować dosłowny opis."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # acestep-cpp — natywny silnik C++ generowania muzyki (ACE-Step, ggml)
@@ -327,7 +328,7 @@ odsłuchuje człowiek; (3) krótkie `duration` mieści tylko refren.
 - [ ] `duration` dopasowane do długości tekstu (ok. 30–60 s na zwrotkę z refrenem).
 - [ ] `nice -n 19 ionice -c3 timeout …`, jeden proces modelu naraz; serwer tylko na 127.0.0.1 i zatrzymany po pracy.
 - [ ] Kontrola `piosenka0.json` (caption, lyrics, bpm) przed syntezą; po syntezie `ffprobe`, LUFS, transkrypcja wokalu.
-- [ ] Odsłuch przez człowieka przed użyciem; licencja modelu i informacja o treści wygenerowanej przez AI.
+- [ ] Odsłuch przez człowieka przed użyciem; informacja o treści wygenerowanej przez AI.
 - [ ] Pliki pośrednie (`*0.json`, latenty, dzienniki) w katalogu projektu; nic w `~`.
 
 ## Łączenie z innymi programami i weryfikacja wyniku
@@ -342,11 +343,3 @@ odsłuchuje człowiek; (3) krótkie `duration` mieści tylko refren.
   porównaj `caption` faktycznie użyty w `request0.json` (przepis 3) z zamierzonym opisem, żeby
   wychwycić ewentualną kreatywną reinterpretację (pułapka `use_cot_caption`) zanim popłynie do
   klienta.
-
-## Licencja
-
-Silnik `acestep.cpp` – **MIT** (`/danaco-nexus/danaco-programs/dzwiek/muzyka/acestep-cpp/program/src/LICENSE`, „Copyright (c)
-2023-2026 The acestep.cpp authors”). Modele GGUF ACE-Step 1.5 – według karty modelu `license: mit`
-(`/danaco-nexus/danaco-programs/modele/muzyka/ace-step-1.5-gguf/README.md` i `LICENSE`) – użycie komercyjne dozwolone.
-Wygenerowana muzyka: sprawdź zasady platformy publikacji dotyczące treści z AI (oznaczanie) i nie
-naśladuj chronionych utworów ani głosów konkretnych wykonawców w opisie (`caption`) i tekście.

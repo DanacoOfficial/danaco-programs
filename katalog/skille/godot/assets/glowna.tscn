@@ -1,0 +1,26 @@
+; skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: assets/glowna.tscn
+[gd_scene format=3]
+
+[node name="Glowna" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Tlo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.1, 0.3, 0.7, 1)
+
+[node name="Napis" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 600.0
+offset_bottom = 120.0
+text = "Zażółć gęślą jaźń"
+
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+; Skill `godot` · danaco-id-0020 · plik `assets/glowna.tscn`

@@ -1,6 +1,7 @@
 ---
 name: narzedzia-go-dodatkowe
 description: "Trzy narzędzia ekosystemu Go: oapi-codegen 2.8 (kod Go z OpenAPI 3 — modele, klient, serwer net/http w trybie strict, konfiguracja YAML, test klient↔serwer), go-callvis 0.7 (graf wywołań SVG/PNG przez Graphviz, -focus, -nostd, grupowanie) i fyne 1.7 (aplikacje desktop Go: budowa cgo, testy widżetów bez ekranu, fyne package). Sięgaj przy „wygeneruj klienta/serwer Go z OpenAPI”, „narysuj graf wywołań pakietu Go”, „aplikacja okienkowa w Go”, „spakuj aplikację Fyne”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # oapi-codegen, go-callvis, fyne
@@ -163,4 +164,3 @@ hosta (skill `appimage-budowanie`).
 - `d2`/Graphviz — własne diagramy architektury obok grafu wywołań.
 - `aplikacje-desktop-wails-dioxus-avalonia` — inne frameworki desktop.
 
-Licencje: oapi-codegen — Apache-2.0; go-callvis — MIT; Fyne — BSD-3-Clause.

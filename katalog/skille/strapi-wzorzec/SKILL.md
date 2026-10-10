@@ -1,7 +1,7 @@
 ---
 name: strapi-wzorzec
 description: "Wzorzec wdrożenia Strapi 5.55 (headless CMS w Node.js) z szablonu /danaco-nexus/danaco-programs/aplikacje/strapi: kopia z naprawą dowiązania node_modules, sekrety .env, model treści w kodzie (schema.json, kontroler, trasy), uprawnienia roli Public nadawane w bootstrap, tokeny API o minimalnych uprawnieniach, REST z filtrami, sortowaniem i stronicowaniem, szkice i publikacja (z luką: rola publiczna czyta szkice przez ?status=draft — i poprawką), walidacja, eksport i import danych, przejście na PostgreSQL. Sięgaj, gdy pada: Strapi, headless CMS, panel treści dla klienta, API treści dla frontendu, typ treści, Content-Type Builder, token API Strapi, kopia zapasowa Strapi."
-license: "Strapi Community Edition — MIT (funkcje Enterprise/Cloud poza zakresem)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # strapi-wzorzec — instancja Strapi 5 z szablonu
@@ -262,8 +262,3 @@ i przechowuj klucz osobno. `strapi configuration:dump -f konf.json` / `configura
 - `meilisearch` — wyszukiwanie pełnotekstowe po treściach (synchronizacja z REST albo hakami).
 - `wdio`/`playwright` — test frontendu korzystającego z API.
 - `faker` — dane próbne do zasilenia typów treści przed demonstracją.
-
-## 8. Licencja
-
-Strapi Community Edition — MIT, użycie komercyjne i hostowanie dla klienta bez opłat.
-SSO, dziennik audytu i rozbudowane role są w płatnych planach Enterprise/Cloud.

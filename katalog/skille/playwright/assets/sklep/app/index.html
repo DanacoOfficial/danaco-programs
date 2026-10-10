@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- skill: playwright -->
+<!-- danaco-id: danaco-id-1046 -->
+<!-- program: playwright -->
+<!-- plik: assets/sklep/app/index.html -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sklep Danaco</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; }
+  ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
+  li { border: 1px solid #ccc; border-radius: 6px; padding: .5rem; display: flex; justify-content: space-between; }
+  [role=alert] { color: #a00; }
+  [role=status] { color: #060; }
+</style>
+</head>
+<body>
+<h1>Sklep Danaco</h1>
+<p id="ladowanie">Ładowanie produktów…</p>
+<ul id="lista" aria-label="Produkty"></ul>
+<form id="zamowienie" hidden>
+  <label>Adres e-mail <input name="email" type="text" autocomplete="email"></label>
+  <input type="hidden" name="produkt">
+  <button type="submit">Zamów</button>
+</form>
+<div id="komunikat"></div>
+<script>
+const lista = document.getElementById('lista');
+const form = document.getElementById('zamowienie');
+const kom = document.getElementById('komunikat');
+fetch('/api/produkty').then(r => {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}).then(produkty => {
+  document.getElementById('ladowanie').remove();
+  for (const p of produkty) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${p.nazwa} – ${p.cena.toFixed(2).replace('.', ',')} zł</span>`;
+    const b = document.createElement('button');
+    b.textContent = 'Wybierz';
+    b.setAttribute('aria-label', 'Wybierz ' + p.nazwa);
+    b.onclick = () => { form.hidden = false; form.produkt.value = p.id; form.email.focus(); };
+    li.append(b);
+    lista.append(li);
+  }
+}).catch(() => {
+  document.getElementById('ladowanie').textContent = 'Nie udało się pobrać produktów. Spróbuj ponownie.';
+  document.getElementById('ladowanie').setAttribute('role', 'alert');
+});
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/zamowienie', { method: 'POST',
+    body: JSON.stringify({ email: form.email.value, produkt: Number(form.produkt.value) }) });
+  const d = await r.json();
+  kom.setAttribute('role', r.ok ? 'status' : 'alert');
+  kom.textContent = r.ok ? `Przyjęto zamówienie ${d.numer}` : d.blad;
+};
+</script>
+</body>
+</html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `playwright` · danaco-id-1046 · plik `assets/sklep/app/index.html` -->

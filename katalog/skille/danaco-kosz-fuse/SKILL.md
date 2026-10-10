@@ -1,14 +1,14 @@
 ---
 name: danaco-kosz-fuse
-description: "Warstwa FUSE kosza serwera Danaco (danaco-kosz-fuse, Go, źródło w /danaco-nexus/danaco-services/trash-fs): przechwytuje każde unlink i rmdir w zamontowanym drzewie i przenosi plik lub pusty katalog do kosza /danaco-nexus/danaco-trash zamiast usuwać go trwale, niezależnie od tego, czy kasuje rm, find -delete, os.remove, SFTP czy inny program. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca No such file or directory albo Invalid cross-device link), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam dysk) albo zmienić jej kod. Zwykłe kasowanie to nakładka rm, nie ten program."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program danaco-kosz-fuse: kod własny Danaco; biblioteka go-fuse: BSD-3-Clause"
-compatibility: "danaco-nexus: uruchamianie po nazwie danaco-kosz-fuse; montaż wymaga roota i zgodnego z AppArmor punktu; pozostałe serwery: serwer MCP danaco-danaco, narzędzie uruchom"
+description: "Warstwa FUSE kosza serwera Danaco (danaco-kosz-fuse, Go, źródło w /danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse): przechwytuje każde unlink i rmdir w zamontowanym drzewie i przenosi plik lub pusty katalog do kosza /danaco-nexus/danaco-trash zamiast usuwać go trwale, niezależnie od tego, czy kasuje rm, find -delete, os.remove, SFTP czy inny program. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca No such file or directory albo Invalid cross-device link), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam dysk) albo zmienić jej kod. Zwykłe kasowanie to nakładka rm, nie ten program."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie danaco-kosz-fuse; montaż wymaga roota i zgodnego z AppArmor punktu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0096
   program: danaco-kosz-fuse
   dziedzina: danaco
   plik: SKILL.md
-  wersja-programu: "kod w /danaco-nexus/danaco-services/trash-fs"
+  wersja-programu: "kod w /danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse"
 ---
 
 # danaco-kosz-fuse — kosz na poziomie systemu plików
@@ -16,7 +16,7 @@ metadata:
 ## 1. Do czego służy i jak współpracuje z nakładką rm
 
 `danaco-kosz-fuse` to demon FUSE (jednoplikowy program Go na bibliotece `hanwen/go-fuse/v2`, binarka 4,4 MB,
-źródło ok. 180 wierszy w `/danaco-nexus/danaco-services/trash-fs/main.go`). Montuje się nad katalogiem danych i przepuszcza
+źródło ok. 180 wierszy w `/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse/main.go`). Montuje się nad katalogiem danych i przepuszcza
 przez siebie wszystkie operacje systemu plików, przechwytując tylko dwie: usunięcie pliku (`unlink`) i usunięcie
 pustego katalogu (`rmdir`). Zamiast kasować, przenosi element do kosza `/danaco-nexus/danaco-trash`. Węzeł dziedziczy
 `fs.LoopbackNode`, więc odczyt, zapis, tworzenie i zmiana nazwy idą do źródła bez zmian.
@@ -38,16 +38,20 @@ trafił do kosza dwa razy.
 
 ## 2. Stan na serwerze danaco-nexus
 
-Według sprawdzenia z 1 października 2026 warstwa FUSE nie jest wdrożona:
+Według sprawdzenia z 10 października 2026 warstwa FUSE nie jest wdrożona:
 
-- katalog `/danaco-nexus/danaco-projects` nie istnieje;
+- `/danaco-nexus/danaco-projects` to zwykły katalog, bez montażu `fuse.danaco-kosz` w `/proc/self/mounts`;
 - nie ma jednostki systemd montującej `danaco-kosz-fuse`;
 - `mount` nie pokazuje żadnego `fuse.danaco-kosz`;
 - działają tylko `danaco-kosz-czysc.timer` (codzienne czyszczenie) i `danaco-kosze.timer` (uzgadnianie koszy co
   15 minut).
 
 Wniosek praktyczny: na tym serwerze `find -delete`, `os.remove()` i `/usr/bin/rm` kasują bezpowrotnie. Ochronę
-zapewnia dziś wyłącznie nakładka `rm`. Stałe wdrożenie warstwy to decyzja właściciela (jednostka systemd, reguła
+zapewniają dziś nakładka `rm` i biblioteka `danaco-kosz-sftp.so` dla kasowania przez SFTP.
+
+Binarkę przebudowano 10 października 2026 z bieżącego `main.go`: poprzednia (z 14 września) miała zaszyte dawne
+ścieżki (`/danaco/programy`, `/danaco/kosz`), więc nie odmawiała montażu nad `/danaco-nexus/danaco-programs`
+i domyślnie celowała w nieistniejący kosz. Stałe wdrożenie warstwy to decyzja właściciela (jednostka systemd, reguła
 AppArmor, katalogi kosza).
 
 Program jest elementem obsługi serwera, a nie narzędziem pracy agenta nad zleceniem. Agent nie montuje go na
@@ -196,7 +200,9 @@ i przywracanie na symulowanym koszu. Skrypty pomocnicze leżą w `$SKILL_DIR/scr
 **Przepis 1. Brak wymaganych argumentów**
 
 ```bash przepis
-danaco-kosz-fuse 2>&1 | head -n 1
+danaco-kosz-fuse > wynik.txt 2>&1 || echo "kod=$?"
+head -n 1 wynik.txt
+# oczekiwane: kod=1
 # oczekiwane: wymagane: -zrodlo oraz -punkt
 ```
 
@@ -207,7 +213,8 @@ Program kończy działanie natychmiast, z kodem 1 i bez próby montażu. Nie ma 
 
 ```bash przepis
 for punkt in / /danaco /danaco-nexus/danaco-user /danaco-nexus/danaco-programs /danaco-nexus/danaco-trash; do
-  danaco-kosz-fuse -zrodlo /tmp -punkt "$punkt" 2>&1 | grep -o "odmowa montazu nad [^ ]*"
+  danaco-kosz-fuse -zrodlo /tmp -punkt "$punkt" > wynik.txt 2>&1 || true
+  grep -o "odmowa montazu nad [^ ]*" wynik.txt
 done
 # oczekiwane: odmowa montazu nad /danaco-nexus/danaco-programs
 # oczekiwane: odmowa montazu nad /danaco-nexus/danaco-trash
@@ -219,14 +226,16 @@ i jest reakcją na realną wcześniejszą awarię serwera.
 **Przepis 3. Końcowy ukośnik nie omija zakazu**
 
 ```bash przepis
-danaco-kosz-fuse -zrodlo /tmp -punkt /danaco-nexus/danaco-programs/ 2>&1 | grep -o "odmowa montazu nad [^ ]*"
+danaco-kosz-fuse -zrodlo /tmp -punkt /danaco-nexus/danaco-programs/ > wynik.txt 2>&1 || true
+grep -o "odmowa montazu nad [^ ]*" wynik.txt
 # oczekiwane: odmowa montazu nad /danaco-nexus/danaco-programs
 ```
 
 **Przepis 4. Niedostępny katalog źródłowy**
 
 ```bash przepis
-danaco-kosz-fuse -zrodlo /nie/ma/takiego -punkt /tmp/cokolwiek 2>&1 | head -n 1
+danaco-kosz-fuse -zrodlo /nie/ma/takiego -punkt /tmp/cokolwiek > wynik.txt 2>&1 || true
+head -n 1 wynik.txt
 # oczekiwane: katalog zrodlowy niedostepny
 ```
 
@@ -236,9 +245,10 @@ a nie generyczny komunikat FUSE.
 **Przepis 5. Flagi na liście pomocy**
 
 ```bash przepis
-danaco-kosz-fuse -h 2>&1 | grep -q -- -punkt && echo pomoc-ok
+danaco-kosz-fuse -h > pomoc.txt 2>&1 || true
+grep -q -- -punkt pomoc.txt && echo pomoc-ok
 for flaga in -zrodlo -punkt -kosz -gadaj; do
-  danaco-kosz-fuse -h 2>&1 | grep -q -- "$flaga" && echo "flaga $flaga"
+  grep -q -- "$flaga" pomoc.txt && echo "flaga $flaga"
 done
 # oczekiwane: pomoc-ok
 # oczekiwane: flaga -gadaj
@@ -435,13 +445,7 @@ trafia do logu, po `SIGTERM` polecenie `mount` nie pokazuje punktu.
 - `journalctl -k`: odmowy AppArmor.
 - `find`: wyjaśnia, dlaczego `find -delete` omija nakładkę `rm`.
 
-## 14. Licencja programu
-
-Kod własny Danaco (źródło w `/danaco-nexus/danaco-services/trash-fs/main.go`), bez osobnej licencji otwartoźródłowej. Biblioteka
-`github.com/hanwen/go-fuse/v2`, na której jest zbudowany, ma licencję BSD-3-Clause (użycie komercyjne bez
-ograniczeń).
-
-## 15. Pliki paczki
+## 14. Pliki paczki
 
 - `references/wdrozenie-apparmor-systemd.md` — sięgnij przy planowaniu stałego wdrożenia, przy `Permission denied` mimo `sudo`, przy komunikacie o `user_allow_other` i gdy trzeba znać cykl życia kosza po stronie usług.
 - `references/odzysk-i-uklad-kosza.md` — sięgnij, gdy trzeba znaleźć i przywrócić skasowany plik, odtworzyć drzewo skasowane rekurencyjnie albo wyjaśnić różnicę między koszem nakładki `rm` a koszem warstwy FUSE.

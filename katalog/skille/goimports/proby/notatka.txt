@@ -1,1 +1,0 @@
-test - patrz modul/go dla przykladow zrodlowych

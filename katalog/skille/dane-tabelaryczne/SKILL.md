@@ -1,7 +1,7 @@
 ---
 name: dane-tabelaryczne
 description: "Przyjmowanie, sprawdzanie i opisywanie plików tabelarycznych (CSV, TSV, XLSX, JSON) na serwerze Danaco: rozpoznanie kodowania polskich plików (chardetect + iconv), opis i walidacja według schematu z regułami (frictionless: typy, wymagane pola, zakresy, wzorce, unikalność, klucz główny, raport JSON), przekształcenia wyrażeniami (petl: filtr, złączenie, agregacja, konwersja typów), wydruk tabel w Markdown/HTML/LaTeX (tabulate) oraz standard W3C CSV on the Web (csvwdescribe, csvwvalidate, csvw2json, csvw2sqlite, csvw2datasette, csvw2markdown) i zamiana CSV na RDF (csv2rdf). Użyj, gdy pada „sprawdź ten plik CSV od klienta”, „krzaki zamiast polskich liter”, „zwaliduj dane według reguł”, „opisz zbiór danych”, „zrób tabelę w Markdown”, „metadane CSVW”, „CSV do SQLite”, „CSV na RDF”. Szybkie zapytania SQL i duże pliki: duckdb, qsv, mlr (osobne skille)."
-license: frictionless — MIT; petl — MIT; tabulate — MIT; chardet — LGPL-2.1; csvw — Apache-2.0; rdflib (csv2rdf) — BSD-3-Clause. Użycie komercyjne dozwolone.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Dane tabelaryczne — kodowanie, schemat, walidacja, przekształcenia, CSVW
@@ -363,8 +363,3 @@ for blad in raport.flatten(["rowNumber", "fieldName", "type", "note"]):
 3. Przepisy 5–6 (petl, tabulate) do poprawek i raportów.
 4. Przepisy 7–8 (CSVW, RDF) przy otwartych danych i publikacji zbiorów.
 5. Przepis 9 jako stała procedura przyjęcia danych.
-
-## 10. Licencja
-
-frictionless, petl, tabulate — MIT; chardet — LGPL-2.1; csvw — Apache-2.0; rdflib — BSD-3-Clause.
-Dane klienta podlegają jego umowie i RODO — nie wysyłaj ich do usług zewnętrznych, pracuj lokalnie.

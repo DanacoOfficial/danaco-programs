@@ -1,7 +1,7 @@
 ---
 name: mraptor
 description: "mraptor (MacroRaptor, oletools 0.60): szybkie sito, które ocenia, czy makra VBA w plikach Office (Word, Excel, PowerPoint, formaty OLE2 i OOXML) są złośliwe. Heurystyka flag A (autostart), W (zapis), X (uruchamianie); kod wyjścia 20 oznacza podejrzany plik, 2 makro bez oznak, 0 brak makr. OBOWIĄZKOWO użyj, gdy trzeba ocenić załącznik Office od klienta lub nieznanego nadawcy, przesiać wiele dokumentów w katalogu albo zbudować bramkę w skrypcie opartą na kodzie wyjścia. Pełny kod makr i dekodowanie zaciemnienia to olevba, a łącza DDE bez makr wykrywa msodde."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mraptor (oletools): BSD 2-Clause"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0074
@@ -74,7 +74,7 @@ werdyktu i przejdź do `olevba` po treść.
 | Ścieżka | `/danaco-nexus/danaco-programs/bin/mraptor` |
 | Typ | nakładka wywołująca środowisko Pythona oletools |
 | Środowisko | `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko` |
-| Wersja | oletools 0.60 |
+| Wersja | oletools 0.60.2 (baner programu podaje wersję modułu: `MacroRaptor 0.56.2`) |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `mraptor --help` (nie ładuje dokumentów) |
 
@@ -124,9 +124,9 @@ Opcje spoza tej tabeli sprawdź w pomocy programu przed użyciem.
 
 ## Przepisy
 
-Przepisy uruchamiane nie wymagają prawdziwego dokumentu z makrem. Tworzą pliki tekstowe, które
-`mraptor` rozpoznaje jako „makra bez oznak” (kod 2), oraz sprawdzają skrypty paczki. Przepisy z
-dokumentem zawierającym makro są oznaczone jako bez uruchomienia.
+Przepisy uruchamiane nie wymagają prawdziwego dokumentu z makrem: kod VBA zapisany w pliku tekstowym
+`mraptor` ocenia tak samo jak makro wyjęte z dokumentu, a dokument OOXML bez makr przepis buduje sam.
+Przepisy z prawdziwym dokumentem `.xlsm` lub `.docm` i archiwum z hasłem są oznaczone jako bez uruchomienia.
 
 ### Przepis 1: pomoc programu bez ładowania dokumentów
 
@@ -136,17 +136,33 @@ test -s pomoc.txt && echo pomoc-wypisana
 # oczekiwane: pomoc-wypisana
 ```
 
-### Przepis 2: werdykt dla kodu 20
+### Przepis 2: makro z autostartem, zapisem i uruchomieniem daje kod 20
+
+`mraptor` czyta także sam kod VBA zapisany w pliku tekstowym (typ `TXT:`), więc heurystykę da się
+sprawdzić bez dokumentu Office. Makro `AutoOpen` z `Open … For Output` i `Shell` dostaje flagi `AWX`.
 
 ```bash przepis
-sh "$SKILL_DIR/scripts/ocena-kodu-mraptor.sh" 20
+printf 'Sub AutoOpen()\n  Open "C:\\\\x.bat" For Output As #1\n  Shell "cmd /c x.bat"\nEnd Sub\n' > makro.vba
+kod=0
+mraptor -m makro.vba > wynik.txt 2>&1 || kod=$?
+grep -o 'SUSPICIOUS|AWX' wynik.txt
+sh "$SKILL_DIR/scripts/ocena-kodu-mraptor.sh" "$kod"
+# oczekiwane: SUSPICIOUS|AWX
 # oczekiwane: PODEJRZANE
 ```
 
-### Przepis 3: werdykt dla kodu 0
+### Przepis 3: dokument OOXML bez makr daje kod 0
 
 ```bash przepis
-sh "$SKILL_DIR/scripts/ocena-kodu-mraptor.sh" 0
+python3 -I -c '
+import zipfile
+with zipfile.ZipFile("pismo.docx", "w") as z:
+    z.writestr("[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>")
+    z.writestr("word/document.xml", "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"/>")
+'
+kod=0
+mraptor pismo.docx > wynik.txt 2>&1 || kod=$?
+sh "$SKILL_DIR/scripts/ocena-kodu-mraptor.sh" "$kod"
 # oczekiwane: BRAK-MAKR
 ```
 
@@ -157,8 +173,9 @@ dowodzi, że plik jest dokumentem Office.
 
 ```bash przepis
 printf 'To jest zwykły tekst, nie dokument Office.\n' > notatka.txt
-mraptor notatka.txt > wynik.txt 2>&1
-echo "kod=$?"
+kod=0
+mraptor notatka.txt > wynik.txt 2>&1 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=2
 ```
 
@@ -177,7 +194,7 @@ echo "koniec=$?"
 mkdir -p zalaczniki
 printf 'Pierwszy plik.\n' > zalaczniki/pierwszy.txt
 printf 'Drugi plik.\n' > zalaczniki/drugi.txt
-mraptor -m -r 'zalaczniki/*' > raport.txt 2>&1
+mraptor -m -r 'zalaczniki/*' > raport.txt 2>&1 || true
 test -s raport.txt && echo raport-zapisany
 # oczekiwane: raport-zapisany
 ```
@@ -442,13 +459,6 @@ jakie dodatkowe kroki są potrzebne.
   werdykt.
 - `scripts/bramka-makr.sh`: uruchom go na liście plików, żeby dostać wiersz werdyktu na plik i kod
   wyjścia dla całości.
-
-## Licencja programu
-
-`mraptor` należy do pakietu oletools wydawanego na licencji BSD 2-Clause (autor Philippe Lagadec,
-decalage.info). Licencja jest wolna, a użycie komercyjne dozwolone bez ograniczeń. Projekt jest
-rozwijany, a baner programu oznacza go jako „work in progress”, co dotyczy rozwoju wykrywania, a nie
-stabilności interfejsu.
 
 ---
 

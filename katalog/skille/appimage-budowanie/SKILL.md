@@ -1,6 +1,7 @@
 ---
 name: appimage-budowanie
 description: "Budowa AppImage (jeden plik uruchamialny na wielu dystrybucjach Linuksa) z programu ELF: linuxdeploy (AppDir, dołączanie bibliotek, .desktop, ikona, RUNPATH) i appimagetool (squashfs zstd + runtime, przypięty --runtime-file). Kluczowe: zgodność glibc — budowa w kontenerze najstarszej docelowej dystrybucji (podman), test uruchomienia na starszym systemie. Sięgaj przy „zrób AppImage”, „spakuj program dla klienta na Linuksa jako jeden plik”, „AppImage nie startuje u klienta: GLIBC_2.xx not found”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # AppImage: linuxdeploy + appimagetool
@@ -111,9 +112,7 @@ system): `ARCH=x86_64 linuxdeploy --appdir AppDir -e licz -d licz.desktop -i lic
    Categories= key”); `desktop-file-validate` nie ma na serwerze.
 5. Nazwa pliku `Nazwa-wersja-architektura.AppImage`; obok suma `sha256sum`.
 6. Runtime przypięty (`--runtime-file`), wersje narzędzi zapisane w README wydania.
-7. Licencje dołączonych bibliotek (`usr/lib`) zgodne z dystrybucją: LGPL wymaga możliwości podmiany
-   biblioteki — dynamiczne dołączenie w AppDir to spełnia.
-8. Opcjonalnie podpis `appimagetool --sign` (gpg) i informacja o aktualizacjach `-u` (zsync).
+7. Opcjonalnie podpis `appimagetool --sign` (gpg) i informacja o aktualizacjach `-u` (zsync).
 
 ## 5. Pułapki sprawdzone na serwerze
 
@@ -138,4 +137,4 @@ system): `ARCH=x86_64 linuxdeploy --appdir AppDir -e licz -d licz.desktop -i lic
 - `jdk-21` — `jpackage` (instalator z runtime Javy) jako alternatywa dla aplikacji JVM.
 
 Sprzątanie: `rm -r AppDir squashfs-root` (kosz); obrazy kontenerów zostają w pamięci podman
-konta (`podman images`). Licencje: linuxdeploy, appimagetool, runtime — MIT.
+konta (`podman images`).

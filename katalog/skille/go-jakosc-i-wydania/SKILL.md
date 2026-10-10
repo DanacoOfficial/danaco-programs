@@ -1,6 +1,7 @@
 ---
 name: go-jakosc-i-wydania
 description: "Jakość i wydania programów Go: nilaway (Uber) — statyczne wykrywanie przepływów nil prowadzących do paniki, z czytaniem ścieżki i decyzją, jak naprawić; goreleaser 2.18 — wydanie na wiele systemów (archiwa, sumy SHA-256, wersja wstrzykiwana ldflags), tryb --snapshot do prób, check, build --single-target. Sięgaj przy „czy ten kod Go może spanikować na nil”, „przygotuj wydanie Go na Linux/Windows/macOS”, „wersja w binarce Go”, „goreleaser snapshot nie widzi tagu”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # nilaway i goreleaser — jakość i wydania Go
@@ -140,4 +141,3 @@ Co sprawdzić w wyniku:
 - `cargo-pakowanie`, `appimage-budowanie` — inne formaty dystrybucji; `nfpms` goreleasera dla `.deb`.
 - `gh` — publikacja wydania na GitHub (na zlecenie).
 
-Licencje: nilaway — Apache-2.0; goreleaser (OSS) — MIT.

@@ -1,0 +1,33 @@
+# Wzorcowa konfiguracja nfpm (skill nfpm, danaco-id-0794). Ścieżki src są względne wobec
+# katalogu, z którego uruchamiasz nfpm, nie wobec tego pliku. ${WERSJA} pochodzi ze środowiska.
+name: demo
+arch: amd64
+platform: linux
+version: ${WERSJA}
+release: 1
+section: utils
+priority: optional
+maintainer: "Zespół Danaco <wydania@example.com>"
+description: |-
+  Program przykładowy.
+  Opis rozszerzony w drugim wierszu.
+vendor: Danaco
+homepage: https://example.com/demo
+license: MIT
+depends:
+  - curl
+contents:
+  - src: ./demo
+    dst: /usr/bin/demo
+    file_info:
+      mode: 0755
+  - src: ./demo.conf
+    dst: /etc/demo/demo.conf
+    type: config|noreplace
+    file_info:
+      mode: 0644
+scripts:
+  postinstall: ./postinst.sh
+  postremove: ./postrm.sh
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `nfpm` · danaco-id-0794 · plik `assets/nfpm-wzor.yaml`

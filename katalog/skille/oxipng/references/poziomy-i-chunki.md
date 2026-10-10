@@ -1,4 +1,14 @@
+---
+skill: oxipng
+danaco-id: danaco-id-0982
+program: oxipng
+plik: references/poziomy-i-chunki.md
+temat: "oxipng — tabela poziomów kompresji i przewodnik po chunkach PNG"
+---
 # oxipng — tabela poziomów kompresji i przewodnik po chunkach PNG
+
+Kiedy czytać ten plik: gdy dobierasz poziom `-o` do konkretnej grafiki albo sprawdzasz, które chunki PNG
+(profil barw, animacja, EXIF) usuwa `-s`, a które `--strip all`.
 
 ## Pełna tabela poziomów `-o` (zmierzona na tym serwerze)
 
@@ -22,7 +32,7 @@ wygrywa (kompresja to przeszukiwanie heurystyczne, nie monotoniczna funkcja).
 
 Na małych plikach (ikony, favicony) dodaj `-z`/`--zopfli` do najlepszego poziomu — koszt czasowy (sekundy)
 jest akceptowalny dla plików serwowanych z każdej strony, a Zopfli bije zwykły DEFLATE nawet na `max`
-(patrz SKILL.md, przepis 4: 25,73% zysku na już małej ikonie).
+(na ikonie 64×64 kilka procent zysku ponad `-o max`).
 
 ## Chunki PNG — co `oxipng` może usunąć, a czego nie rusza
 
@@ -54,8 +64,12 @@ ikony interfejsu w sRGB bez animacji).
 
 ## Format porównawczy: `oxipng` vs `optipng` (kontekst)
 
-W rejestrze programów jest tylko `oxipng`: `optipng` i `ect` wycofano 02.10.2026 (próba w przepisie 13
-`SKILL.md`), `pngcrush` nie jest zainstalowany; systemowy `/usr/bin/optipng` jeszcze leży na dysku.
+W rejestrze programów jest tylko `oxipng`: `optipng` i `ect` wycofano 02.10.2026, `pngcrush` nie jest zainstalowany; systemowy `/usr/bin/optipng` jeszcze leży na dysku.
 `oxipng` to nowsza implementacja tej samej idei (przeszukiwanie strategii filtrów + kompresor DEFLATE),
 napisana w Rust, wielowątkowa z automatu i z opcjonalnym silnikiem Zopfli — nie ma powodu sięgać po
 starsze narzędzia równoległe, których i tak nie ma na tym serwerze.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `oxipng` · danaco-id-0982 · plik `references/poziomy-i-chunki.md`

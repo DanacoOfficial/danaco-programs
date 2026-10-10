@@ -1,6 +1,7 @@
 ---
 name: kompresja-obrazow
 description: "Nowoczesne kodery obrazu z projektu libjxl (cjxl — JPEG XL, cjpegli — jpegli/JPEG nowej generacji) i wsadowy koder wieloformatowy rimage (MozJPEG, WebP, AVIF, OxiPNG, JPEG XL, QOI) do przygotowania zdjęć i grafiki pod stronę WWW, e-mail albo archiwum bez utraty jakości. Sięgaj po ten skill, gdy trzeba: dociążyć zdjęcia klienta na stronę mniejszymi plikami niż zwykły JPEG/PNG przy tej samej jakości, bezstratnie przepakować istniejące JPEG-i (mniejszy plik, ten sam bit po dekompresji), wsadowo przeskalować i skonwertować cały katalog zdjęć do AVIF/WebP jednym poleceniem, albo dobrać docelowy format i jakość dla nowego eksportu grafiki. Nie do poprawy jakości już skompresowanego, zniszczonego pliku (kompresja jest zawsze stratna w jedną stronę) — do tego brak narzędzia na tym serwerze poza ręczną korektą w `gimp`/`magick`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # kompresja-obrazow — cjxl, cjpegli, rimage
@@ -409,16 +410,3 @@ automatyzowalne bez oglądania obrazów.
   bez odniesienia) — osobny skill `jakosc-obrazu-metryki`; to *jedyny* wiarygodny sposób
   automatycznego sprawdzenia „czy ten plik nadal wygląda jak oryginał”, oglądanie miniatur okiem nie
   wystarcza przy setkach plików.
-
-## 8. Licencja
-
-- **libjxl** (`cjxl`, `djxl`, `cjpegli`, `djpegli`, `jxlinfo`): licencja BSD-3-Clause (plik
-  `LICENSE.jpeg-xl` w katalogu programu, „Copyright (c) the JPEG XL Project Authors”) — wolna,
-  komercyjne użycie bez ograniczeń. Zależności wbudowane w projekt (brotli, highway, libpng,
-  libjpeg, zlib, skcms) mają własne, permisywne licencje (BSD/MIT/zlib) — bez wpływu na możliwość
-  użycia samego kodera w materiałach komercyjnych.
-- **rimage**: projekt open source publikowany na crates.io (rejestr pakietów Rust) na podwójnej
-  licencji **MIT / Apache-2.0** (do wyboru), potwierdzone w README programu na serwerze — wolne,
-  komercyjne użycie bez ograniczeń niezależnie od wybranego wariantu.
-- Żaden z trzech programów nie zawiera modeli AI ani danych z osobną licencją — to samodzielne
-  kodery działające wyłącznie na dostarczonych plikach obrazu.

@@ -1,8 +1,7 @@
 ---
 name: python-jakosc-kodu
 description: "Kontrola jakości kodu Python dwoma szybkimi narzędziami: `pyrefly` (kontrola typów od Meta, silnik w Rust — alternatywa dla mypy/pyright/basedpyright nastawiona na szybkość na dużych repozytoriach) i `deptry` (wykrywa brakujące, nieużywane i „ukryte tranzytywne\" zależności projektu, porównując `pyproject.toml`/`requirements.txt` z faktycznymi importami w kodzie). Sięgaj po ten skill przy „sprawdź typy w tym projekcie Python\", „dlaczego import się nie powiódł mimo zainstalowanego pakietu\", „czego brakuje w zależnościach\", „posprzątaj pyproject.toml\", „ten typecheck jest za wolny na dużym repo\", „waliduj kod Python przed commitem/wydaniem\"."
-license: pyrefly — MIT (Meta Platforms). deptry — MIT. Obie licencje zweryfikowane w metadanych
-  zainstalowanych pakietów na serwerze (patrz sekcja 8).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python-jakosc-kodu (pyrefly, deptry) — kontrola typów i zależności Python
@@ -444,13 +443,3 @@ przenieść istniejącą konfigurację mypy/pyright.
   był profilowany pod kątem wydajności, rozważ ponowny przebieg `scalene`/`0x` (skill
   `profilery-wydajnosci`) — poprawki typów czasem zmieniają kształt kodu na tyle, że warto potwierdzić,
   że wydajność się nie pogorszyła.
-
-## 8. Licencja
-
-- **`pyrefly`**: **MIT** (Meta Platforms, Inc.) — zweryfikowane w
-  `pyrefly-1.3.1.dist-info/METADATA` (`Classifier: License :: OSI Approved :: MIT License`) na
-  serwerze. Bez ograniczeń użycia komercyjnego.
-- **`deptry`**: **MIT** — zweryfikowane w `deptry-0.25.1.dist-info/METADATA`
-  (`License-Expression: MIT`). Bez ograniczeń użycia komercyjnego.
-- Żaden z dwóch programów nie korzysta z modeli AI ani zasobów o odrębnej licencji — oba analizują
-  wyłącznie kod/metadane pakietów wskazane przez użytkownika.

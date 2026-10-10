@@ -1,8 +1,8 @@
 ---
 name: audiocpp-audiocpp-server
 description: "audiocpp-audiocpp_server: serwer HTTP silnika audio.cpp (ggml, wagi GGUF, tylko CPU) z opcjonalnym interfejsem WWW (ui), który trzyma modele dźwięku w pamięci i obsługuje te same zadania co wiersz poleceń: synteza i rozpoznawanie mowy, wykrywanie mowy, separacja, a także limity pamięci i wyładowanie bezczynnych modeli. Użyj, gdy pada: uruchom lokalny serwer modeli dźwięku audio.cpp, usługa dźwiękowa AI dla aplikacji, wiele zadań pod rząd bez ponownego ładowania modelu, podgląd modeli audio.cpp w przeglądarce, sprawdź health serwera audio.cpp. Zawsze z backend cpu i na adresie lokalnym, bez uwierzytelniania. Pakiet MiniMax Music 3 przez serwer nie działa, a muzykę generuje audiocpp-audiocpp_cli. Szybka muzyka z opisu to acestep-ace-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program audio.cpp: licencja projektu w src/LICENSE (zgodna z MIT); wagi każdego modelu mają własną licencję (docs/model_licenses.md)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0486
   program: audiocpp-audiocpp_server
@@ -121,7 +121,8 @@ audiocpp-audiocpp_server --help 2>&1 | grep -o -e '--config' | sort -u
 ### Przepis 4: start bez konfiguracji i bez interfejsu
 
 ```bash przepis
-timeout 20 audiocpp-audiocpp_server --backend cpu 2>&1 | grep -o 'missing required --config'
+timeout 20 audiocpp-audiocpp_server --backend cpu > start.log 2>&1 || true
+grep -o 'missing required --config' start.log
 # oczekiwane: missing required --config
 ```
 
@@ -340,7 +341,6 @@ pozostawionego procesu przeważają.
 3. `lazy_load: true` skraca start i zmniejsza zajętość pamięci, ale pierwsze żądanie jest wolniejsze.
 4. `threads` ustaw według wolnych rdzeni; przy obciążonym serwerze 8.
 5. Konfigurację trzymaj w katalogu projektu i nie wpisuj do niej sekretów.
-6. Przed pierwszym użyciem sprawdź licencję modelu.
 
 ## Plan awaryjny
 
@@ -366,7 +366,6 @@ pozostawionego procesu przeważają.
 2. Podaj odpowiedź `/health` i listę modeli.
 3. Zaznacz, że serwer jest zatrzymany albo że ma działać stale z wyraźnym powodem.
 4. Wskaż ograniczenia: brak uwierzytelniania, brak zarządzania modelami, brak pakietu MiniMax Music 3.
-5. Wskaż licencję wag załadowanych modeli.
 
 ## Granice odpowiedzialności wykonawcy
 
@@ -437,11 +436,6 @@ Serwer jest współdzielony z innymi usługami, więc nie zajmuj wszystkich wąt
 - `references/konfiguracja-serwera.md`: sięgnij po nią, gdy uruchamiasz serwer z interfejsem lub plikiem konfiguracji, ustawiasz limity pamięci albo analizujesz błąd startu.
 - `references/eksploatacja-i-diagnostyka.md`: sięgnij po nią, gdy sprawdzasz stan serwera, wybierasz port, zatrzymujesz serwer albo diagnozujesz błędy.
 - `scripts/serwer-probny.sh`: uruchom go, żeby wystartować serwer próbny na adresie lokalnym, odczytać stan i zatrzymać serwer.
-
-## Licencja programu
-
-audio.cpp jest wydawany na licencji projektu (plik `src/LICENSE`, zgodna z MIT). Każdy model ma własną licencję w `src/docs/model_licenses.md`; sprawdź ją przed użyciem
-komercyjnym.
 
 ---
 

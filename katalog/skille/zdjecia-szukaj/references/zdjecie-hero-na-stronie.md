@@ -48,7 +48,7 @@ Zalecane szerokości dla hero: 2560, 1920, 1280 i 768 px; formaty `avif`, `webp`
 | Szerokość | Źródło |
 |---|---|
 | 1920 px, JPG | kopia lokalna zbioru, bez sieci |
-| inne szerokości i formaty | Unsplash, wymagana sieć (w piaskownicy agenta jej nie ma) |
+| inne szerokości i formaty | Unsplash, wymagana sieć |
 
 Skrypt `scripts/pobierz-zdjecie.sh` pobiera wiele par szerokość i format jednym wywołaniem, na przykład
 `1920`, `1280:avif`, `768:webp`.
@@ -86,7 +86,7 @@ adres zdjęcia są w pliku `.licencja.txt` oraz w indeksie (kolumny `fotograf` i
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `--pobierz` zwraca błąd | zdjęcie usunięto z Unsplash po wydaniu zbioru | wybierz inne zdjęcie |
-| błąd przy innej szerokości | brak sieci w piaskownicy | użyj 1920 px albo wykonaj pobranie na koncie z siecią |
+| błąd przy innej szerokości | brak sieci w miejscu uruchomienia | użyj 1920 px albo pobierz na danaco-nexus |
 | hero ładuje się wolno | za duży plik lub brak `srcset` | kilka szerokości, `avif`, `fetchpriority` |
 | tekst nieczytelny na zdjęciu | zbyt złożone tło | kadr z miejscem na tekst, nakładka |
 | miniatury na stronie | skopiowano `podglad/` | tylko plik z `--pobierz` |

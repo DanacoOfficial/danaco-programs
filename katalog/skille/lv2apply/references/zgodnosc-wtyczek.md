@@ -45,8 +45,8 @@ wersje z sidechainem `sc_*` (segfault); x42 `dpl` (limiter true peak), `fil4` (k
 ## Wniosek wyboru
 
 `lv2apply` jest dobry do efektów modulacyjnych, opóźnień, filtrów i pogłosu splotowego oraz do kilku kompresorów i limiterów z listy działających. Kompresję,
-limitowanie i korekcję z wtyczek LSP rób przez `pedalboard` z wtyczkami VST3 (skill `python-dzwiek`), efekty Airwindows przez program `airwindows`, a łańcuch z oknem
-przez `carla`. Przed zbudowaniem łańcucha uruchom wtyczkę na 1 s pliku i sprawdź kod wyjścia.
+limitowanie i korekcję z wtyczek LSP rób przez `pedalboard` z wtyczkami VST3 (skill `python-dzwiek`), efekty Airwindows przez program `airwindows`, a graf wielu efektów
+przez `python-dawdreamer`. Przed zbudowaniem łańcucha uruchom wtyczkę na 1 s pliku i sprawdź kod wyjścia.
 
 ## Rozpoznanie wtyczki problematycznej bez uruchamiania
 

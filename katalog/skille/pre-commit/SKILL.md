@@ -1,385 +1,133 @@
 ---
 name: pre-commit
-description: "pre-commit 4.6.2 — menedżer haków git z pliku .pre-commit-config.yaml: formatery i lintery uruchamiane przed commitem (lub pushem, przy komunikacie commitu), z własnymi środowiskami instalowanymi z repozytoriów hooków (sieć, cache w XDG) albo z narzędziami serwera (language: system, pygrep). Użyj, gdy projekt ma .pre-commit-config.yaml, gdy zespół chce wspólnych haków niezależnych od systemu, do jednorazowego przebiegu na całym repozytorium (run --all-files) i przy aktualizacji wersji hooków (autoupdate). Szybkie haki bez instalowania środowisk — lefthook; bramka testów — bramka."
+description: "Menedżer haków git z pliku .pre-commit-config.yaml (framework pre-commit): formatery i lintery przed commitem, przy komunikacie commitu albo przed push, każdy hak we własnym środowisku instalowanym z repozytorium haków (wersja przypięta w rev, cache konta) albo z narzędziami serwera (language: system, pygrep); przebieg na całym repozytorium (run --all-files), pomijanie haków (SKIP), aktualizacja wersji (autoupdate). Używaj zawsze, gdy projekt ma .pre-commit-config.yaml, gdy pada „uruchom pre-commit”, „zaktualizuj haki pre-commit”, „dlaczego hak pre-commit nie działa”, także w repozytoriach klientów z ekosystemu Pythona. Nowe projekty Danaco dostają lefthook, zadania ręczne just, bramkę testów bramka."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/pre-commit); haki z repozytoriów wymagają sieci przy pierwszej instalacji, language: system działa offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0821
+  program: pre-commit
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "4.6.2"
 ---
 
-# pre-commit — haki git z pliku konfiguracji
+# pre-commit
 
-## 1. Do czego służy i kiedy sięgać
+`pre-commit install` zapisuje hak w `.git/hooks/`, który przy commicie woła `pre-commit run` na
+plikach z indeksu. Dla haka z zewnętrznego repozytorium (`repo: https://…`, `rev: v1.2.3`) program
+klonuje je i buduje środowisko (Python, Node, Go…) w swoim cache — wersje narzędzi są takie same u
+wszystkich. Haki `repo: local` z `language: system` używają poleceń z `PATH` serwera, bez instalacji.
 
-pre-commit czyta `.pre-commit-config.yaml` z listą repozytoriów hooków i hooków w nich, instaluje każdemu
-hookowi **własne środowisko** (Python, Node, Go, Rust…) w swoim cache, a potem uruchamia hooki na plikach
-z indeksu git — przy `git commit` (po `pre-commit install`) albo ręcznie (`pre-commit run`).
-Zalety:
-- jednakowe wersje narzędzi u wszystkich (wersja zapisana jako `rev` w konfiguracji);
-- ogromny ekosystem gotowych hooków (`pre-commit-hooks`, ruff, black, prettier, codespell…);
-- filtrowanie plików po typie (`types: [yaml]`), ścieżce (`files`, `exclude`) i etapie (`stages`);
-- hooki naprawiające pliki (np. `trailing-whitespace`) — wtedy hook „zawodzi”, a poprawione pliki
-  trzeba dodać ponownie.
+## Na tym serwerze
 
-Na serwerze sprawdzone: hooki `local` z narzędziami serwera (codespell, yamllint, wzorzec `pygrep`) —
-0,36 s na przebieg; hook z sieci (`pre-commit/pre-commit-hooks`) — pierwsze pobranie i instalacja
-środowiska 3,8 s, cache 8,8 MB.
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| wersja | pre-commit 4.6.2 |
+| cache | `$XDG_CACHE_HOME/pre-commit` w pamięci konta; inny: `PRE_COMMIT_HOME` |
+| sieć | potrzebna przy pierwszej instalacji haka z repozytorium; `language: system` i `pygrep` — offline |
+| tożsamość gita | `git -c user.name=… -c user.email=…` (`~/.gitconfig` nie powstanie) |
 
-### Czym różni się od podobnych narzędzi na serwerze
+Kiedy co innego: nowy projekt Danaco — `lefthook` (wzorzec w `zasoby/wzorce`, bez instalowania
+środowisk); zadania uruchamiane ręcznie — `just`; testy i pełna kontrola przed scaleniem — `bramka`.
 
-| Narzędzie | Różnica | Kiedy wybrać |
-|---|---|---|
-| `pre-commit` | instaluje środowiska hooków z sieci, wersje w `rev`, `autoupdate`, gotowe repozytoria hooków | projekt ma `.pre-commit-config.yaml`; zespół na różnych systemach |
-| `lefthook` 2.1.14 (`/danaco-nexus/danaco-programs/bin/lefthook`) | pojedyncza binarka Go, uruchamia **istniejące** polecenia, równolegle, `{staged_files}`, `glob`; niczego nie instaluje | serwer Danaco i projekty, gdzie narzędzia i tak są w `PATH` — szybszy start, mniej zależności od sieci |
-| `bramka` | testy dotknięte zmianą, lint, pokrycie, mutacje | obowiązkowa bramka jakości; hak nie zastępuje bramki |
-| `commitlint` | tylko komunikat commitu | etap `commit-msg` (przez pre-commit lub lefthook) |
+## Przepisy
 
-Konflikt: oba narzędzia instalują się jako `.git/hooks/pre-commit`. Sprawdzone: `lefthook install` w
-repozytorium z hakiem pre-commit **przemianował** go na `.git/hooks/pre-commit.old` i założył własny.
-W jednym repozytorium wybierz jedno.
+Przepisy używają haków lokalnych, więc działają bez sieci.
 
-### Współpraca z `bramka`
+### Hak blokuje commit, SKIP go pomija
 
-`bramka` nie czyta `.pre-commit-config.yaml`, a `.bramka.toml` nie przyjmuje własnych poleceń. Najczęstszy
-układ: pre-commit (lub lefthook) — szybkie formatowanie i lintery na plikach z indeksu; `bramka` — testy
-dotknięte zmianą przed pushem lub w CI. Bramkę można podpiąć jako hook lokalny etapu `pre-push`:
-```yaml
-  - repo: local
-    hooks:
-      - id: bramka
-        name: bramka (testy dotknięte zmianą)
-        entry: bramka
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
+```bash przepis
+export PRE_COMMIT_HOME="$PWD/cache"
+git init -q r && cd r
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: bez-breakpoint\n        name: bez breakpoint\n        entry: "breakpoint\\\\("\n        language: pygrep\n        types: [python]\n' > .pre-commit-config.yaml
+pre-commit install >/dev/null
+echo 'x = breakpoint()' > a.py && git add -A
+git -c user.name=A -c user.email=a@example.com commit -qm test > wynik.log 2>&1 || echo "commit zatrzymany kod=$?"
+grep -o 'a.py:1:x = breakpoint()' wynik.log
+SKIP=bez-breakpoint git -c user.name=A -c user.email=a@example.com commit -qm wyjatek >/dev/null 2>&1 && git log --oneline | grep -c wyjatek
+# oczekiwane: commit zatrzymany kod=1
+# oczekiwane: a.py:1:x = breakpoint()
+# oczekiwane: 1
 ```
 
-## 2. Instalacja i ścieżki na serwerze
+`pygrep` to hak-wyrażenie regularne bez żadnego środowiska — dobry do zakazanych wzorców
+(`breakpoint(`, `console.log`, klucze w kodzie). `SKIP=id` pomija wskazane haki — tylko wyjątkowo
+i z adnotacją w raporcie.
 
-| Element | Wartość |
-|---|---|
-| Polecenie | `pre-commit` → nakładka `/danaco-nexus/danaco-programs/bin/pre-commit` → środowisko `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko` |
-| Wersja | `pre-commit 4.6.2` |
-| Rejestr | `/danaco-nexus/danaco-programs/katalog/rejestr/kod.json`, wpis `"polecenie": "pre-commit"`, wywołanie `pre-commit run --all-files`; `kiedy_NIE_uzywac`: projekty z lefthook, obowiązkowa bramka jakości |
-| Cache | `$XDG_CACHE_HOME/pre-commit` = `/danaco-nexus/danaco-cache/konta/$USER/xdg/pre-commit` (`README`, `db.db`, katalogi `repo…`); inny: `PRE_COMMIT_HOME` |
-| Hak w repozytorium | `.git/hooks/pre-commit` (skrypt „File generated by pre-commit”) po `pre-commit install` |
+### Narzędzie serwera i przebieg na całym repozytorium
 
-## 3. Pliki tymczasowe i cache
-
-- Środowiska hooków i klony repozytoriów trafiają do `$XDG_CACHE_HOME/pre-commit` (per konto, w cache
-  serwera, nie w `~`). Sprawdzone: po jednym repozytorium hooków 8,8 MB.
-- `PRE_COMMIT_HOME="$TMPDIR/pc-home"` — osobny cache (np. do prób albo CI); `pre-commit clean` usuwa
-  cały katalog cache (sprawdzone: „Cleaned …/pc-home.”), `pre-commit gc` — tylko nieużywane repozytoria.
-- Instalacja hooków z sieci wymaga dostępu do GitHuba/PyPI (na serwerze przez pośrednika — działa).
-- Hooki naprawiające **zmieniają pliki w katalogu roboczym** — pracuj na czystym drzewie albo przeglądaj
-  `git diff` po przebiegu.
-
-## 4. Pełny przegląd poleceń
-
-| Polecenie | Działanie |
-|---|---|
-| `pre-commit install [-t pre-push -t commit-msg] [-f]` | zakłada skrypt(y) w `.git/hooks`; `-f` nadpisuje istniejący |
-| `pre-commit install --install-hooks` | od razu instaluje środowiska wszystkich hooków |
-| `pre-commit install-hooks` | tylko instalacja środowisk |
-| `pre-commit uninstall` | usuwa skrypt haka |
-| `pre-commit run [HOOK_ID]` | uruchamia hooki na plikach z indeksu |
-| `pre-commit run --all-files` / `-a` | na wszystkich plikach repozytorium |
-| `pre-commit run --files PLIKI` | na wskazanych plikach |
-| `pre-commit run --hook-stage ETAP` | hooki danego etapu (`pre-commit`, `pre-push`, `commit-msg`, `prepare-commit-msg`, `post-checkout`, `post-commit`, `post-merge`, `post-rewrite`, `pre-merge-commit`, `pre-rebase`, `manual`) |
-| `pre-commit run --from-ref A --to-ref B` | pliki zmienione między rewizjami (CI, pre-push) |
-| `--show-diff-on-failure`, `--fail-fast`, `-v`, `--color`, `-c PLIK` | diff po niepowodzeniu, stop po pierwszym błędzie, szczegóły, kolory, inny plik konfiguracji |
-| `pre-commit autoupdate [--repo URL] [--freeze]` | podnosi `rev` do najnowszych tagów (zmienia plik konfiguracji!) |
-| `pre-commit validate-config [PLIK]`, `validate-manifest` | walidacja konfiguracji / manifestu hooków |
-| `pre-commit sample-config` | przykładowy plik |
-| `pre-commit migrate-config` | migracja starego formatu |
-| `pre-commit try-repo REPO [HOOK]` | próba hooków z repozytorium bez dopisywania do konfiguracji |
-| `pre-commit gc`, `pre-commit clean` | sprzątanie cache |
-| `pre-commit init-templatedir KATALOG` | hak dla `git config init.templateDir` (nowe repozytoria) |
-
-Zmienne: `SKIP=id1,id2` (pomija hooki), `PRE_COMMIT_HOME` (cache), `PRE_COMMIT_ALLOW_NO_CONFIG=1`
-(brak pliku konfiguracji nie blokuje commitu).
-
-**Kod wyjścia:** 1, gdy którykolwiek hook zawiódł lub zmienił pliki; 0, gdy wszystkie „Passed”/„Skipped”.
-
-## 5. Konfiguracja `.pre-commit-config.yaml` — elementy
-
-| Klucz hooka | Znaczenie |
-|---|---|
-| `id`, `name`, `entry`, `language` | identyfikator, nazwa w wyniku, polecenie, język (`system`, `python`, `node`, `golang`, `rust`, `docker_image`, `pygrep`, `fail`…) — dla `local` wszystkie wymagane (walidator: `Missing required key: name`) |
-| `files`, `exclude` | wyrażenia regularne ścieżek |
-| `types`, `types_or`, `exclude_types` | typy plików (`text`, `yaml`, `python`, `markdown`…) |
-| `args` | dodatkowe argumenty |
-| `pass_filenames: false` | nie przekazuj listy plików (np. dla `bramka`, testów) |
-| `stages` | etapy, na których działa hook |
-| `additional_dependencies` | dodatkowe pakiety środowiska hooka |
-| `always_run`, `require_serial`, `verbose` | uruchamiaj bez pasujących plików, bez równoległości, pokazuj wynik zawsze |
-
-Na poziomie pliku: `default_stages`, `default_language_version`, `exclude` (globalne), `fail_fast`,
-`minimum_pre_commit_version`, `ci` (dla usługi pre-commit.ci).
-
-## 6. Przepisy krok po kroku (sprawdzone 29.09.2026)
-
-Repozytorium próbne `$TMPDIR/pc` z `src/a.py` (`print("debug")  # teh`), `k.yaml` (`a: yes`).
-
-### Przepis 1. Hooki lokalne z narzędziami serwera (bez sieci)
-```yaml
+```bash przepis
+export PRE_COMMIT_HOME="$PWD/cache"
+git init -q r && cd r
+cat > .pre-commit-config.yaml <<'EOF'
 repos:
   - repo: local
     hooks:
-      - id: codespell
-        name: codespell (EN)
-        entry: codespell
+      - id: koniec-wiersza
+        name: koniec wiersza
+        entry: python3 dopisz.py
         language: system
-        types: [text]
-        exclude: ^docs/pl/
-      - id: yamllint
-        name: yamllint
-        entry: yamllint -s
-        language: system
-        types: [yaml]
-      - id: zakaz-print
-        name: brak print() w src
-        entry: 'print\('
-        language: pygrep
-        files: ^src/.*\.py$
+        files: '\.txt$'
+EOF
+printf 'import sys\nfor p in sys.argv[1:]:\n    if not open(p).read().endswith("\\n"):\n        open(p, "a").write("\\n")\n' > dopisz.py
+printf 'bez nowej linii' > a.txt && printf 'ok' > b.md && git add -A
+pre-commit run --all-files > wynik.log 2>&1 || echo "poprawiono pliki kod=$?"
+grep -o 'files were modified by this hook' wynik.log || cat wynik.log
+tail -c 1 a.txt | od -An -c | tr -d ' '
+tail -c 1 b.md
+pre-commit run --all-files 2>&1 | grep -o 'Passed'
+# oczekiwane: poprawiono pliki kod=1
+# oczekiwane: files were modified by this hook
+# oczekiwane: \n
+# oczekiwane: Passed
 ```
-```bash
-pre-commit validate-config; echo $?      # 0
-pre-commit run --all-files
-# src/a.py:2: teh ==> the
-# yamllint.............Failed  - exit code: 2  (ostrzeżenia z -s)
-# brak print() w src...Failed  - exit code: 1  src/a.py:2:    print("debug")  # teh
-```
-`language: system` używa polecenia z `PATH` (tu nakładek z `/danaco-nexus/danaco-programs/bin`), `pygrep` — wyrażenia
-regularnego jako zakazu (trafienie = porażka) bez żadnego programu. Czas: 0,36 s.
 
-### Przepis 2. Hooki z repozytorium (sieć, cache)
+Hak, który zmienia pliki, kończy przebieg kodem 1 („files were modified”) — zmiany trzeba
+przejrzeć i dodać do indeksu, a drugi przebieg przechodzi. `files` (regex) i `types` wybierają
+pliki; `run` bez `--all-files` sprawdza tylko pliki z indeksu.
+
+### Kontrola konfiguracji i sprzątanie cache
+
+```bash przepis
+export PRE_COMMIT_HOME="$PWD/cache"
+git init -q r && cd r
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: echo\n        name: echo\n        entry: "true"\n        language: system\n' > .pre-commit-config.yaml
+pre-commit validate-config && echo "konfiguracja poprawna"
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: zly\n' > zly.yaml
+pre-commit validate-config zly.yaml >/dev/null 2>&1 || echo "zla konfiguracja kod=$?"
+pre-commit clean 2>&1 | grep -o 'Cleaned'
+# oczekiwane: konfiguracja poprawna
+# oczekiwane: zla konfiguracja kod=1
+# oczekiwane: Cleaned
+```
+
+## Haki z repozytoriów
+
 ```yaml
+repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-added-large-files
-        args: [--maxkb=500]
-```
-```bash
-pre-commit run --all-files trailing-whitespace
-# [INFO] This may take a few minutes...
-# trim trailing whitespace.....Failed
-# - files were modified by this hook
-# Fixing src/b.py
-```
-Pierwsze uruchomienie klonuje repozytorium i buduje środowisko (3,8 s, 8,8 MB w cache). Hook naprawił
-plik (`x = 1   ` → `x = 1`), a wynik to „Failed” — celowo: zmiany trzeba przejrzeć i dodać (`git add`).
-
-### Przepis 3. Instalacja w repozytorium i zachowanie przy commicie
-```bash
-pre-commit install          # pre-commit installed at .git/hooks/pre-commit
-git add -A && git commit -m test
-# codespell (EN)....Failed / yamllint....Failed / brak print() w src....Failed / trim trailing whitespace....Failed
-# Fixing src/b.py               ← commit NIE powstał
-```
-Pułapka: hook naprawiający zmienił plik w katalogu roboczym, ale **nie w indeksie**. Po poprawkach
-`git add` ponownie i commit jeszcze raz.
-
-### Przepis 4. Pominięcie hooków na jeden raz
-```bash
-SKIP=trailing-whitespace,zakaz-print,yamllint,codespell git commit -m test2
-# codespell (EN)....Skipped / yamllint....Skipped / … / fix end of files....Passed / check for added large files....Passed
-```
-`SKIP` pomija wskazane identyfikatory; `git commit --no-verify` pomija wszystkie haki (także te, które
-chronią przed sekretami — używaj wyjątkowo).
-
-### Przepis 5. Tylko wskazane pliki i diff po porażce
-```bash
-pre-commit run --files src/c.py --show-diff-on-failure trailing-whitespace
-# diff --git a/src/c.py b/src/c.py
-# -z = 3
-# +z = 3                  ← widać, co hook poprawił
+      - id: check-yaml
 ```
 
-### Przepis 6. Hooki na etapie push i commit-msg
-```yaml
-      - id: bramka
-        entry: bramka
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
-      - id: commitlint
-        entry: commitlint --edit
-        language: system
-        stages: [commit-msg]
-```
-```bash
-pre-commit install -t pre-commit -t pre-push -t commit-msg
-pre-commit run --hook-stage pre-push --all-files
-```
-Każdy etap wymaga osobnego skryptu w `.git/hooks` (`-t`). Hooki bez `stages` działają na wszystkich
-etapach zadeklarowanych w `default_stages`.
+Pierwsze uruchomienie klonuje repozytorium i buduje środowisko (sekundy, kilka MB w cache).
+`pre-commit autoupdate` podnosi `rev` do najnowszych tagów (`--freeze` — skróty commitów); po
+aktualizacji uruchom `run --all-files`, bo nowa wersja formatera potrafi zmienić całe
+repozytorium. W CI ustaw `PRE_COMMIT_HOME` na katalog zachowywany między przebiegami.
 
-### Przepis 7. Aktualizacja wersji hooków
-```bash
-cp .pre-commit-config.yaml "$TMPDIR/kopia.yaml"
-pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks
-# [https://github.com/pre-commit/pre-commit-hooks] updating v5.0.0 -> v6.0.0
-git diff .pre-commit-config.yaml        # rev: v6.0.0
-```
-`autoupdate` zmienia plik konfiguracji — po nim `pre-commit run --all-files` i przegląd, czy nowa
-wersja nie zmienia formatowania całego repozytorium. `--freeze` zapisuje skrót commitu zamiast tagu.
-
-### Przepis 8. Walidacja konfiguracji w CI
-```bash
-pre-commit validate-config zla.yaml
-# ==> At key: hooks
-# ==> At Hook(id='x')
-# =====> Missing required key: name
-```
-
-### Przepis 9. Własny cache (CI, próby) i sprzątanie
-```bash
-PRE_COMMIT_HOME="$TMPDIR/pc-home" pre-commit run --all-files end-of-file-fixer
-ls "$TMPDIR/pc-home"          # README  db.db  repo…
-PRE_COMMIT_HOME="$TMPDIR/pc-home" pre-commit clean     # Cleaned …/pc-home.
-pre-commit gc                 # 0 repo(s) removed.   ← usuwa tylko repozytoria nieużywane w żadnej konfiguracji
-```
-W CI zapamiętuj katalog `PRE_COMMIT_HOME` między zadaniami (klucz: suma `.pre-commit-config.yaml`).
-
-### Przepis 10. Przebieg w CI na zmianach gałęzi
-```bash
-pre-commit run --from-ref origin/main --to-ref HEAD --show-diff-on-failure --color never
-```
-Sprawdza tylko pliki zmienione w gałęzi — szybciej niż `--all-files`, a równie skutecznie dla nowych zmian.
-
-### Przepis 11. Przejście z pre-commit na lefthook (lub odwrotnie)
-```bash
-lefthook install
-# Renamed …/.git/hooks/pre-commit to …/.git/hooks/pre-commit.old
-# sync hooks: ✔️(pre-commit)
-lefthook uninstall && pre-commit install -f      # powrót
-```
-Odpowiedniki: `repo: local` + `language: system` ↔ `commands:` w `lefthook.yml`; `files`/`types` ↔
-`glob`; lista plików ↔ `{staged_files}`; `stages` ↔ sekcje `pre-commit:`, `pre-push:`, `commit-msg:`.
-Hooki z repozytoriów (środowiska instalowane przez pre-commit) w lefthook trzeba zastąpić
-narzędziami z `PATH` serwera.
-
-### Przepis 12. Plik startowy
-```bash
-pre-commit sample-config > .pre-commit-config.yaml
-# repos:
-# -   repo: https://github.com/pre-commit/pre-commit-hooks
-#     rev: v3.2.0          ← stara wersja w szablonie — od razu `pre-commit autoupdate`
-#     hooks: [trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files]
-```
-
-### Przepis 13. Niezatwierdzone zmiany obok indeksu — co robi pre-commit
-Gdy w katalogu roboczym są zmiany **niedodane** do indeksu, pre-commit przed uruchomieniem hooków
-odkłada je jako łatkę do swojego cache, sprawdza wyłącznie to, co jest w indeksie, i przywraca łatkę.
-Sprawdzone w repozytorium próbnym (niedodana poprawka w `src/c.py` + hook naprawiający ten sam plik):
-```
-Fixing src/c.py
-…
-[WARNING] Stashed changes conflicted with hook auto-fixes... Rolling back fixes...
-[INFO] Restored changes from /danaco-nexus/danaco-cache/konta/admin/xdg/pre-commit/patch1790675765-1535057.
-```
-Poprawki hooka zostały **wycofane**, a Twoje zmiany przywrócone — nic nie ginie, ale plik nie jest
-poprawiony. Rozwiązanie: dodaj lub odłóż (`git stash`) własne zmiany w tym pliku i uruchom ponownie.
-Łatki `patch…` zostają w cache jako kopia bezpieczeństwa.
-
-### Przepis 14. Dziennik błędów pre-commit
-```bash
-head -5 "$XDG_CACHE_HOME/pre-commit/pre-commit.log"
-# ### version information
-# pre-commit version: 4.6.2
-# git --version: git version 2.53.0
-# …
-```
-Przy błędzie samego pre-commit (nie hooka) wynik kończy się `Check the log at …/pre-commit.log` —
-w pliku jest wersja, system, pełny ślad wyjątku i polecenie git, które zawiodło (np. przy `--from-ref`
-wskazującym nieistniejącą rewizję, jak `HEAD~1` w repozytorium z jednym commitem).
-
-### Przepis 15. Własne repozytorium hooków dla zespołu
-```yaml
-# hooki-danaco/.pre-commit-hooks.yaml
-- id: brak-todo-bez-zgloszenia
-  name: TODO musi mieć numer zgłoszenia
-  entry: "TODO(?!\\(#[0-9]+\\))"
-  language: pygrep
-  types: [text]
-```
-```bash
-cd hooki-danaco && git add -A && git commit -m hooki
-pre-commit validate-manifest .pre-commit-hooks.yaml; echo $?        # 0
-cd ../projekt
-pre-commit try-repo ../hooki-danaco brak-todo-bez-zgloszenia --files src/e.py
-# - exit code: 1
-# src/e.py:1:# TODO poprawić          ← „TODO(#123) zaplanowane” w linii 2 przeszło
-```
-`try-repo` sprawdza hook z lokalnego (albo zdalnego) repozytorium **bez** dopisywania go do
-konfiguracji — do testowania przed publikacją. Repozytorium hooków musi mieć commit (pre-commit
-klonuje wskazaną rewizję). W projektach dopisujesz je jak każde inne: `repo: https://…/hooki-danaco`,
-`rev: v1.0.0`, `hooks: [{id: brak-todo-bez-zgloszenia}]`.
-
-## 7. Integracja z innymi programami serwera
-
-- **`lefthook`** — alternatywa (przepis 11); nie instaluj obu naraz.
-- **`bramka`** — hook `pre-push` z `pass_filenames: false` (sekcja 1).
-- **`codespell`**, **`yamllint`**, **`hadolint`**, **`staticcheck`**, **`ruff`**, **`shellcheck`** — jako
-  hooki `local` z `language: system` (bez pobierania).
-- **`commitlint`** — etap `commit-msg` (przepis 6).
-- **`gitleaks`**, **`trufflehog`** — hooki wykrywające sekrety (przed commitem gitleaks, przed pushem trufflehog).
-- **`git`** — `SKIP`, `--no-verify`, `git diff` po hookach naprawiających.
-
-## 8. Wydajność
-
-- Hooki lokalne: ~0,36 s dla trzech narzędzi na małym repozytorium; czas zależy od samych narzędzi.
-- Pierwsze uruchomienie hooków z repozytoriów: klonowanie i instalacja środowisk (sekundy–minuty);
-  kolejne — z cache. W CI przechowuj `PRE_COMMIT_HOME`.
-- pre-commit dzieli listę plików na partie i może uruchamiać hook równolegle (`require_serial: true`
-  wyłącza) — przy narzędziach z własnym cache (np. mypy) bywa to konieczne.
-- Na co dzień hook na plikach z indeksu; `--all-files` przy zmianie konfiguracji i w CI.
-
-## 9. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| Commit nie powstaje, „files were modified by this hook” | hook naprawił pliki | `git add` i commit ponownie |
-| Poprawki hooka nie trafiły do commitu | zmiana tylko w katalogu roboczym | `git add` po przebiegu |
-| `Missing required key: name` | niepełny hook `local` | uzupełnij `name`, `entry`, `language` |
-| Długie „This may take a few minutes…” | pierwsza instalacja środowiska z sieci | poczekaj / cache w CI / hook `local` |
-| Hook pre-commit „zniknął” | `lefthook install` przemianował go na `.old` | jedno narzędzie; `pre-commit install -f` |
-| Hook nie działa na `git push` | brak `-t pre-push` przy instalacji lub brak `stages` | `pre-commit install -t pre-push` |
-| Hook bramki dostaje listę plików | domyślnie przekazywane pliki | `pass_filenames: false` |
-| Różne wyniki u różnych osób | `language: system` zależy od wersji w `PATH` | na serwerze wspólne nakładki; poza nim hook z `rev` |
-| Po `autoupdate` całe repozytorium do przeformatowania | nowa wersja formatera | osobny commit „format”, przegląd |
-| `Stashed changes conflicted with hook auto-fixes... Rolling back fixes...` | niedodane zmiany w tym samym pliku co poprawka hooka | `git add`/`git stash` własnych zmian, ponowny przebieg (przepis 13) |
-| `Check the log at …/pre-commit.log` | błąd pre-commit lub git (np. zła rewizja) | przeczytaj dziennik (przepis 14) |
+| commit przechodzi mimo konfiguracji | brak `pre-commit install` w tym klonie | `pre-commit install` |
+| nowy plik nie jest sprawdzany | poza indeksem | `git add` albo `run --all-files` |
+| pierwsze uruchomienie wisi albo pada | pobieranie repozytorium haka bez sieci | `language: system` / `pygrep` albo sieć |
+| `files were modified by this hook`, kod 1 | hak naprawił pliki | przejrzyj, `git add`, ponów commit |
+| zniknął hak lefthook | `pre-commit install` nadpisał `.git/hooks/pre-commit` | jeden menedżer haków na repozytorium |
 
-## 10. Checklista
+---
 
-- [ ] `.pre-commit-config.yaml` przechodzi `pre-commit validate-config`.
-- [ ] Na serwerze preferowane hooki `local` z `language: system`; z repozytoriów — tylko gdy potrzebne.
-- [ ] `pre-commit install` z właściwymi etapami (`-t pre-push`, `-t commit-msg`).
-- [ ] Po hookach naprawiających — `git diff`, `git add`.
-- [ ] `SKIP`/`--no-verify` wyjątkowo, nigdy dla haków od sekretów.
-- [ ] `autoupdate` w osobnym commicie z przebiegiem `--all-files`.
-- [ ] `bramka` nadal uruchamiana (hook `pre-push` albo CI).
-- [ ] Jedno narzędzie haków w repozytorium (pre-commit **albo** lefthook).
-- [ ] Przed przebiegiem z hookami naprawiającymi — brak niedodanych zmian w tych samych plikach (przepis 13).
-- [ ] Reguły zespołu (np. TODO z numerem zgłoszenia) w osobnym repozytorium hooków, testowane `try-repo`.
-
-## 11. Ścieżka nauki
-
-1. **Start:** przepis 1 — hooki lokalne, `run --all-files`, czytanie wyniku.
-2. **Ekosystem:** przepis 2 i 12 — repozytoria hooków, cache, `sample-config`.
-3. **Codzienność:** przepisy 3, 4, 5 — instalacja, commit, pomijanie, diff.
-4. **Etapy:** przepis 6 — pre-push (bramka), commit-msg (commitlint).
-5. **Utrzymanie:** przepisy 7, 8, 9 — autoupdate, walidacja, cache.
-6. **Zaawansowane:** przepis 10 (CI na zmianach), przepis 11 (lefthook), `try-repo` przy tworzeniu
-   własnych hooków i `additional_dependencies` dla hooków w Pythonie/Node.
-
-### Wdrożenie w istniejącym repozytorium
-1. `pre-commit validate-config` i `pre-commit run --all-files` na osobnej gałęzi — jednorazowe
-   formatowanie całego kodu w jednym commicie „format”.
-2. `pre-commit install -t pre-commit -t pre-push` u każdej osoby (albo `init-templatedir`).
-3. W CI ten sam plik: `pre-commit run --from-ref origin/main --to-ref HEAD`.
-
-## 12. Licencja
-
-pre-commit — licencja **MIT**; swobodne użycie komercyjne. Hooki z repozytoriów mają własne licencje.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pre-commit` · danaco-id-0821 · plik `SKILL.md`

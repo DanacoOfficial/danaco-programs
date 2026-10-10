@@ -1,171 +1,142 @@
 ---
 name: fontc
-description: "fontc — kompilator krojów pisma napisany w Ruście (projekt Google Fonts): zamienia źródła UFO, designspace (wiele wzorców, osie wagi/szerokości) i pliki .glyphs na gotowy plik TTF, także zmienny, w ułamku sekundy (Oswald, 883 glify, font zmienny: 0,11 s). Sięgaj po ten skill przy poleceniach „skompiluj krój z UFO/designspace/.glyphs do TTF”, „zbuduj font zmienny z wzorców”, „szybka alternatywa dla fontmake”, „przygotuj krój z źródeł do publikacji/WWW” — razem z kontrolą fontspector, poprawkami gftools, instancjami statycznymi, hintingiem i WOFF2. Kompiluje WYŁĄCZNIE do TrueType (glyf) — nie edytuje glifów, nie generuje CFF, nie robi subsettingu (pyftsubset)."
-license: fontc — licencja Apache License 2.0 lub MIT (projekt oferuje podwójne licencjonowanie, do wyboru przez użytkownika). Użycie komercyjne bez ograniczeń.
+description: "Kompiluje źródła krojów pisma do TrueType (fontc 1.0.0, kompilator Google Fonts w Ruście): pojedyncze UFO, designspace z wieloma wzorcami i plik .glyphs do kroju statycznego albo zmiennego (fvar, gvar, STAT), z kerningiem i cechami OpenType, w ułamku sekundy (Oswald, 883 glify: 0,11 s). Używaj zawsze, gdy trzeba skompilować krój marki z UFO, designspace lub .glyphs od projektanta, zbudować krój zmienny z wzorców, szybko przebudowywać krój w pętli pracy nad źródłem albo sprawdzić, czy źródło się kompiluje, także gdy użytkownik nie wymienia programu. Kompiluje wyłącznie do glyf (bez CFF); poprawki metadanych robi gftools fix-font, pełną rodzinę z WOFF2 gftools builder, kontrolę fontspector, edycję fontparts."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie, bez sieci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0556
+  program: fontc
+  dziedzina: grafika
+  plik: SKILL.md
+  wersja-programu: "1.0.0"
 ---
 
-# fontc — kompilacja krojów ze źródeł do gotowych plików
+# fontc — kompilacja krojów ze źródeł
 
-## 1. Miejsce w procesie i kiedy sięgać
+`fontc ŹRÓDŁO -o wynik.ttf -b katalog_budowy`. Wejście to `.ufo`, `.designspace` albo `.glyphs`;
+gotowy TTF lub OTF nie jest źródłem (`ERROR … Unrecognized source`, kod 1).
 
-```
-źródło (.glyphs / .designspace + UFO / .ufo)
-  → fontc                     kompilacja do TTF (statyczny albo zmienny)
-  → gftools fix-font          poprawki metadanych (gasp/prep, nazwy instancji, STAT…)
-  → fontspector               kontrola jakości (FAIL = 0)
-  → fonttools varLib.instancer / ttfautohint   (opcjonalnie) statyczne wagi, hinting
-  → pyftsubset --flavor=woff2  podzbiór znaków i WOFF2 do WWW
-  → hb-view / hb-shape        kontrola wzrokowa i kształtowania (polskie znaki, kerning)
-```
-- Edycja glifów: `fontforge`, `fontra` (skille `fontforge`, `narzedzia-krojow`).
-- `fontmake` **nie jest zainstalowany** — fontc jest jedynym kompilatorem źródeł na serwerze.
-- Prawdziwy CFF/OTF: fontc go nie zrobi (`-o x.otf` daje nadal `glyf`); jeśli klient wymaga CFF —
-  `fontforge` (skrypt `generate("x.otf")`) albo zgłoś potrzebę `fontmake`.
+## Na tym serwerze
 
-Wersja: `fontc 1.0.0` (`fontc --vv`: rustc 1.98.1, release). Binarium Rust, offline, CPU.
-
-## 2. Uruchamianie
-
-```bash
-fontc ZRODLO.glyphs|.designspace|.ufo -o wynik.ttf -b katalog_budowy
-```
-- **Logi (WARN/INFO) idą na stdout**, nie stderr — przekierowuj `> log.txt`, inaczej zaleją wyjście
-  (Oswald: 370 linii ostrzeżeń).
-- `-b` — katalog budowy (domyślnie `build/`, plik domyślny `build/font.ttf`); osobny `-b` dla każdego
-  równoległego wariantu.
-- Źródła z `/danaco-nexus/danaco-programs` (tylko do odczytu) najpierw skopiuj do katalogu zadania.
-- Kody wyjścia: 0 sukces, 1 kontrolowany błąd (komunikat `ERROR fontc: …`), **101 = panika Rusta**
-  (nieobsłużony przypadek w źródle — patrz sekcja 6).
-
-## 3. Opcje istotne w praktyce (`fontc --help`)
-
-| Opcja | Kiedy |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| `--flatten-components` | **zawsze do publikacji** — zagnieżdżone komponenty to FAIL w fontspector |
-| `--decompose-transformed-components` | **zawsze do publikacji** — obrócone/odbite komponenty źle się hintują (FAIL) |
-| `--skip-features` | szybki test samej geometrii (bez GSUB/GPOS) |
-| `--no-production-names` | zostawia nazwy robocze glifów (debug); domyślnie nazwy produkcyjne |
-| `--keep-direction` | nie odwracaj kierunku konturów (rzadko potrzebne) |
-| `--emit-timing` | `trace.json` (Chrome trace) — gdzie ucieka czas przy dużych rodzinach |
-| `--log debug` | pełny graf budowy — który etap padł |
-| `-g REGEX` | **nie** ogranicza zestawu glifów w wyniku (sprawdzone: plik identyczny) — subsetting rób `pyftsubset` |
+| polecenie | `fontc` → `/danaco-nexus/danaco-programs/bin/fontc` (binarium Rust) |
+| wersja | 1.0.0 |
+| czas | małe źródło kilkadziesiąt ms, Oswald (883 glify, krój zmienny) 0,11 s |
+| kody wyjścia | 0 sukces; 1 kontrolowany błąd (`ERROR fontc: …`); 101 panika Rusta na nieobsłużonej konstrukcji źródła |
 
-## 4. Przepis główny: od źródła .glyphs do fontu na stronę (sprawdzone 02.10.2026)
+Kiedy co innego: rodzina z poprawkami, krojami statycznymi i WOFF2 według `config.yaml` —
+`gftools builder` (używa fontmake ze swojego środowiska, przyjmuje też `--experimental-fontc`);
+poprawki metadanych — `gftools fix-font`; kontrola — `fontspector`; edycja źródeł — `fontparts`,
+`fontforge`; podzbiór i WOFF2 — `pyftsubset`; prawdziwy CFF (OTF z krzywymi PostScript) — `fontforge`.
 
-Źródło próbne: `Oswald.glyphs` (repozytorium googlefonts/OswaldFont, 1,2 MB, oś `wght` 200–700,
-883 glify, łacina + cyrylica).
+## Opcje
 
-```bash
-# 1. kompilacja zmiennego TTF
-fontc Oswald.glyphs -o Oswald-VF.ttf -b bld --flatten-components --decompose-transformed-components > fontc.log
-#    0,11 s, 56 MB RAM, 165 844 B; tablice: GDEF GPOS GSUB HVAR OS/2 STAT avar cmap fvar glyf gvar …
-
-# 2. poprawki metadanych w stylu Google Fonts
-gftools fix-font Oswald-VF.ttf -o Oswald-VF-fix.ttf
-#    dodaje gasp+prep (font bez hintingu), nameID 25 (prefiks nazw PS instancji), instancje fvar
-
-# 3. kontrola jakości
-fontspector -J 8 Oswald-VF-fix.ttf > qa.txt; tail -1 qa.txt
-```
-
-Wynik kontroli `fontspector` (profil `universal`, 0,9 s):
-
-| Etap | FAIL | WARN | Co zgłoszono |
-|---|---|---|---|
-| fontc bez flag | 8 | 6 | `missing-ps-name` ×6 (instancje fvar bez nazw PostScript), `found-nested-components`, `transformed-components` |
-| fontc + `--flatten-components --decompose-transformed-components` | 6 | 6 | tylko `missing-ps-name` |
-| + `gftools fix-font` | **0** | 6 | WARN: `fsselection_wws`, `contour_count`, `math_signs_width`, `unreachable_glyphs`, `suspicious_sidebearings` — do przeglądu, nie blokują |
-
-```bash
-# 4. kontrola kształtowania: kerning i polskie znaki
-hb-shape Oswald-VF-fix.ttf "AVATAR"                 # 1+453|198+466… (z kerningiem)
-hb-shape Oswald-VF-fix.ttf "AVATAR" --features=-kern # 1+492|198+505… (bez) → kerning działa
-hb-shape Oswald-VF-fix.ttf "ąęłźżśćńóĄĘŁŹŻŚĆŃÓ"     # brak .notdef / gid0
-hb-view Oswald-VF-fix.ttf "Zażółć gęślą jaźń" --variations=wght=200 --font-size=64 -O png -o lekki.png
-hb-view Oswald-VF-fix.ttf "Zażółć gęślą jaźń" --variations=wght=700 --font-size=64 -O png -o gruby.png
-
-# 5. WOFF2 z podzbiorem łacina + PL
-U="U+0000-00FF,U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C,U+2013-2014,U+2018-201E,U+20AC"
-pyftsubset Oswald-VF-fix.ttf --unicodes="$U" --layout-features='*' --flavor=woff2 --output-file=Oswald-VF-pl.woff2
-```
-
-Rozmiary WOFF2 (zmierzone):
-
-| Plik | Rozmiar |
+| Opcja | Działanie |
 |---|---|
-| zmienny, pełny zestaw (883 glify) | 68 536 B |
-| **zmienny, łacina + PL** | **26 016 B** — wszystkie wagi 200–700 |
-| statyczny Bold (instancja), łacina + PL | 11 340 B |
-| statyczny Bold + `ttfautohint`, łacina + PL | 17 844 B (+57%) |
+| `-o plik.ttf` | wynik; bez tej opcji `build/font.ttf` w bieżącym katalogu |
+| `-b katalog` | katalog budowy (osobny dla każdego równoległego wariantu) |
+| `--flatten-components[=true]` | spłaszcza zagnieżdżone komponenty — do publikacji (inaczej FAIL w fontspector) |
+| `--decompose-transformed-components` | komponenty obrócone lub odbite zamienia na kontury — do publikacji |
+| `--decompose-components` | rozkłada wszystkie komponenty |
+| `--skip-features` | sama geometria, bez GSUB i GPOS — szybki test |
+| `--no-production-names`, `--keep-direction` | nazwy robocze glifów; bez odwracania konturów |
+| `--emit-timing`, `--log debug` | ślad czasu, pełny dziennik etapów |
 
-Decyzja: strona używa ≥ 3 wag → jeden plik zmienny (26 KB < 3 × 11 KB); 1–2 wagi → instancje
-statyczne. Hinting (`ttfautohint`) tylko gdy odbiorcy to Windows z małymi stopniami pisma; na
-współczesnych ekranach HiDPI i macOS/Android bywa zbędny, a kosztuje ~+50% rozmiaru.
+Dziennik (WARN, INFO) idzie na **stdout** — przekieruj go do pliku, bo duże źródło daje setki wierszy.
+`-g REGEX` nie ogranicza zestawu glifów w wyniku; podzbiór rób `pyftsubset`.
 
-```bash
-# instancja statyczna (bez --update-name-table: fontc nie zapisuje wartości osi w STAT,
-# opcja kończy się „Cannot update name table since there are no STAT Axis Values”)
-fonttools varLib.instancer Oswald-VF-fix.ttf wght=700 -o Oswald-Bold.ttf
-ttfautohint Oswald-Bold.ttf Oswald-Bold-h.ttf
+## Przepisy
+
+Źródła próbne tworzy `scripts/zrodla-probne.py` (interpreter `fontparts`): wzorce Light 300 i Bold 700
+z glifami I, A, V, kerningiem A–V i plikiem `Proba.designspace` z osią `wght`.
+
+### 1. Krój zmienny z designspace
+
+```bash przepis
+fontparts "$SKILL_DIR/scripts/zrodla-probne.py" zrodla
+fontc zrodla/Proba.designspace -o Proba-VF.ttf -b budowa > fontc.log
+fontparts -c "
+from fontTools.ttLib import TTFont
+t = TTFont('Proba-VF.ttf')
+print('oś:', [(a.axisTag, a.minValue, a.maxValue) for a in t['fvar'].axes], 'glyf:', 'glyf' in t, 'GPOS:', 'GPOS' in t)"
+# oczekiwane: źródła: Proba-Bold.ufo, Proba-Light.ufo, Proba.designspace
+# oczekiwane: oś: [('wght', 300.0, 700.0)] glyf: True GPOS: True
 ```
-Nazwy w instancji zostają od fontu zmiennego — przed dystrybucją ustaw je (`gftools gen-static`
-albo `fonttools ttLib` + edycja tablicy `name`), inaczej system pokaże „Oswald Regular” dla Bolda.
 
-## 5. Kryteria jakości skompilowanego kroju
+### 2. Interpolacja i kerning w kształtowaniu
 
-| Kryterium | Jak sprawdzić | Próg |
+Szerokość glifu I rośnie między wzorcami 260 i 380 jednostek; kerning A–V −60 działa w każdej grubości.
+
+```bash przepis
+fontparts "$SKILL_DIR/scripts/zrodla-probne.py" zrodla > /dev/null
+fontc zrodla/Proba.designspace -o Proba-VF.ttf -b budowa > fontc.log
+hb-shape Proba-VF.ttf "I" --variations=wght=500
+hb-shape Proba-VF.ttf "I" --variations=wght=700
+hb-shape Proba-VF.ttf "AV"
+# oczekiwane: [I=0+320]
+# oczekiwane: [I=0+380]
+# oczekiwane: [A=0+540|V=1+600]
+```
+
+### 3. Pojedynczy UFO, domyślne wyjście i rozszerzenie .otf
+
+`-o x.otf` nie zmienia formatu — wynik nadal ma tabelę `glyf`, nie `CFF`.
+
+```bash przepis
+fontparts "$SKILL_DIR/scripts/zrodla-probne.py" zrodla > /dev/null
+fontc zrodla/Proba-Light.ufo > /dev/null
+ls build/font.ttf
+fontc zrodla/Proba-Light.ufo -o Proba.otf -b budowa > /dev/null
+fontparts -c "from fontTools.ttLib import TTFont; t = TTFont('Proba.otf'); print('glyf:', 'glyf' in t, 'CFF:', 'CFF ' in t)"
+# oczekiwane: build/font.ttf
+# oczekiwane: glyf: True CFF: False
+```
+
+### 4. Błędy: różne features.fea we wzorcach i gotowy TTF na wejściu
+
+```bash przepis
+fontparts "$SKILL_DIR/scripts/zrodla-probne.py" zle --rozne-fea > /dev/null
+kod=0; fontc zle/Proba.designspace -o z.ttf -b b1 > zle.log 2>&1 || kod=$?
+sed 's/\x1b\[[0-9;]*m//g' zle.log | grep -o 'feature files are non-identical' | sed -n 1p; echo "kod: $kod"
+cp "/danaco-nexus/danaco-programs/zasoby/kroje/Figtree[wght].ttf" gotowy.ttf
+kod=0; fontc gotowy.ttf -o x.ttf -b b2 > tt.log 2>&1 || kod=$?
+sed 's/\x1b\[[0-9;]*m//g' tt.log | grep -o 'Unrecognized source' | sed -n 1p; echo "kod: $kod"
+# oczekiwane: feature files are non-identical
+# oczekiwane: kod: 1
+# oczekiwane: Unrecognized source
+```
+
+## Po kompilacji
+
+1. `gftools fix-font wynik.ttf -o wynik-fix.ttf` — nazwy PostScript instancji, `gasp`/`prep`.
+2. `fontspector -J 4 wynik-fix.ttf` — FAIL = 0.
+3. `hb-shape` i `hb-view` — kerning, polskie znaki, skrajne wartości osi.
+4. `pyftsubset … --flavor=woff2` — krój na stronę.
+
+Pełny proces z pomiarami na Oswald, kryteria jakości i znane błędy złożonych źródeł:
+`references/publikacja-i-bledy-zrodel.md`.
+
+## Pułapki
+
+| Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| kontrola zgodności | `fontspector -J 8 plik.ttf` | FAIL = 0; każdy WARN przejrzany |
-| pokrycie znaków języka | `hb-shape` na zestawie znaków; `pyftsubset` nie doda brakujących | brak `.notdef` |
-| kerning działa | `hb-shape` z i bez `--features=-kern` | różne przesunięcia dla par AV, To, Ty |
-| interpolacja | `hb-view --variations=wght=MIN/MAX` + wartości pośrednie | brak wykręconych konturów, zapadnięć |
-| metryki pionowe | `ttx -t OS/2 -t hhea` | `sTypoAscender`/`usWinAscent` obejmują akcenty (Ż, Ó); brak przycinania |
-| osie | `ttx -t fvar` | zakres zgodny z projektem (Oswald: 200/400/700) |
-| rozmiar | `ls -l` WOFF2 | strona: < 30–40 KB na plik kroju tekstu |
+| plik `build/font.ttf` w projekcie | brak `-o` | zawsze `-o` i `-b` |
+| setki wierszy WARN w terminalu | dziennik na stdout | `> fontc.log` |
+| `feature files are non-identical`, kod 1 | różne `features.fea` we wzorcach | ujednolić pliki |
+| `Unrecognized source`, kod 1 | TTF/OTF na wejściu | to nie źródło; zmiany w `fontTools`, `fontforge` |
+| kod 101, `Option::unwrap()` | konstrukcja źródła nieobsługiwana w 1.0.0 | upraszczaj designspace albo `gftools builder` |
+| FAIL nested/transformed components | komponenty w źródle | `--flatten-components --decompose-transformed-components` |
+| klient chce CFF | fontc robi tylko `glyf` | `fontforge` albo `gftools builder` (fontmake) |
 
-Ostrzeżenia fontc typu `Invalid kern side: @MMK_R_c, no group Side2("c")` (Oswald: ~370) oznaczają
-klasy kerningu w źródle bez członków — dotyczą par, które i tak nie zadziałają; kerning reszty działa
-(sprawdzone `hb-shape`). Zgłoś projektantowi, nie blokuje budowy.
+## Pliki paczki
 
-## 6. Błędy i pułapki źródeł
+- `scripts/zrodla-probne.py` — buduje małe źródła (dwa wzorce UFO i designspace) do prób kompilacji,
+  interpolacji i błędu różnych `features.fea`; użyj, gdy sprawdzasz zachowanie fontc bez źródeł klienta.
+- `references/publikacja-i-bledy-zrodel.md` — proces od `.glyphs` do WOFF2 z pomiarami, kryteria jakości,
+  błędy złożonych źródeł; czytaj przy oddawaniu prawdziwej rodziny i przy panice kompilatora.
 
-- **Różne `features.fea` we wzorcach designspace** → `ERROR fontc: feature files are non-identical`
-  (exit 1). Ujednolić pliki (`cp A.ufo/features.fea B.ufo/features.fea`) — wtedy prosty 2-wzorcowy
-  designspace z osią `wght` buduje się poprawnie (8 644 B).
-- **Panika `exit 101`** na `MutatorSans.designspace` (testowy zestaw fontra:
-  `/danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/mutatorsans/`) — `ufo2fontir … toir.rs:189:
-  called Option::unwrap() on a None value`, powtarzalna (sprawdzone ponownie 02.10.2026). Źródło łączy
-  reguły podmian (`<rules>`), oś dyskretną `ital`, nieliniowe mapowanie osi i warstwy pomocnicze
-  („sparse masters”). Postępowanie: zbuduj każdy UFO osobno (działa, ~4 ms), potem upraszczaj
-  designspace (usuń warstwy pomocnicze, potem reguły), aż zbuduje się — znajdziesz konstrukcję, której
-  fontc 1.0.0 nie obsługuje. Zgłoś to klientowi; bez `fontmake` nie ma obejścia na serwerze.
-- **`unknown custom parameter`** (np. `Remove Glyphs`, `Write lastChange` w .glyphs) — fontc ignoruje
-  parametry Glyphs, których nie zna; sprawdź, czy parametr wpływał na wynik (np. `Remove Glyphs` —
-  usunięte glify trafią do fontu; usuń je potem `pyftsubset`).
-- **`.otf` w nazwie nie zmienia formatu** — zawsze `glyf` (`ttx -l wynik.otf | grep -E "glyf|CFF"`).
-- **Brak nazw PS instancji** (`missing-ps-name`) i brak `gasp/prep` — standardowo naprawia `gftools fix-font`.
+---
 
-## 7. Iteracyjna praca nad źródłem
-
-Kompilacja trwa ułamek sekundy, więc pętla „zmiana źródła → kompilacja → `hb-view` próbki” może się
-wykonywać przy każdej zmianie:
-```bash
-watchexec -w Oswald.glyphs -- 'fontc Oswald.glyphs -o podglad.ttf -b bld > /dev/null &&
-  hb-view podglad.ttf "Hamburgefonstiv Zażółć" --variations=wght=700 -O png -o podglad.png'
-```
-(`watchexec` — skill o tej nazwie.) Próbka kontrolna: „Hamburgefonstiv” (proporcje i rytm),
-pary kerningowe „AVATAR To Ty”, polskie znaki z ogonkami i kreską.
-
-## 8. Łączenie z innymi programami
-
-- Kontrola: `fontspector` (szybki następca fontbakery; `fontbakery` niezainstalowany), `gftools`
-  (fix-font, gen-stat, gen-static) — skill `narzedzia-krojow`.
-- Subsetting/WOFF2/kształtowanie: `pyftsubset`, `hb-shape`, `hb-view`, `hb-subset` — skille `hb-view`, `dane`.
-- Edycja źródeł: `fontra`, `fontparts` (skill `narzedzia-krojow`), `fontforge`.
-- Kroje ikon/emoji z SVG: `nanoemoji` (skill `narzedzia-krojow-pisma`).
-
-## 9. Licencja
-
-fontc: Apache-2.0 lub MIT. Plik wynikowy ma licencję **źródła** (np. Oswald — OFL-1.1: wolno
-modyfikować i osadzać, ale zmieniony krój pod zastrzeżoną nazwą „Reserved Font Name” wymaga zmiany
-nazwy — sprawdź `OFL.txt` źródła). Pobrane do testu źródło usuń po pracy.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `fontc` · danaco-id-0556 · plik `SKILL.md`

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- skill: ketos · danaco-id: danaco-id-0407 · program: ketos · plik: assets/wiersz-gt.xml -->
+<!-- Wzorcowy PAGE-XML z jedną linią i transkrypcją dla obrazu wiersz.png 709 x 107 px (scripts/wiersz_proba.sh). -->
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15">
+  <Metadata>
+    <Creator>danaco</Creator>
+    <Created>2026-10-10T12:00:00+00:00</Created>
+    <LastChange>2026-10-10T12:00:00+00:00</LastChange>
+  </Metadata>
+  <Page imageFilename="wiersz.png" imageWidth="709" imageHeight="107">
+    <TextRegion id="r1" custom="type {type:text;}">
+      <Coords points="10,10 700,10 700,100 10,100"/>
+      <TextLine id="l1">
+        <Coords points="20,25 690,25 690,85 20,85"/>
+        <Baseline points="20,68 690,68"/>
+        <TextEquiv>
+          <Unicode>Please confirm the delivery date.</Unicode>
+        </TextEquiv>
+      </TextLine>
+    </TextRegion>
+  </Page>
+</PcGts>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `ketos` · danaco-id-0407 · plik `assets/wiersz-gt.xml` -->

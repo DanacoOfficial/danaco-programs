@@ -1,5 +1,14 @@
+---
+skill: serena
+danaco-id: danaco-id-0876
+program: serena
+plik: references/przepisy.md
+temat: "Dziesięć przepisów Sereny: projekt, klient MCP, zmiana nazwy, diagnostyka, TypeScript, pamięć, konteksty, HTTP, klient, usuwanie"
+---
+
 # Serena – przepisy (sprawdzone 01.10.2026)
 
+Kiedy czytać ten plik: gdy potrzebujesz konkretnego wywołania narzędzia Sereny z kodu Pythona (klient MCP) z zapisanym wynikiem, projektu TypeScript, pamięci projektu, trybu tylko do odczytu albo serwera HTTP.
 
 Projekt próbny: repozytorium git z pakietem Pythona `pakiet/kwoty.py` (funkcja `brutto`, klasa
 `Faktura` z metodą `suma_brutto`) i `pakiet/raport.py` (import i użycie obu).
@@ -22,12 +31,12 @@ wersjonować (wspólna konfiguracja i wiedza o projekcie dla zespołu i agentów
 ### Przepis 2. Wywoływanie narzędzi Sereny ze skryptu (klient MCP)
 
 ```python
-import sys; sys.path.insert(0, "/danaco-nexus/danaco-programs/katalog/skille/serena/references")
+import sys; sys.path.insert(0, "/danaco-nexus/danaco-programs/katalog/skille/serena/scripts")
 from klient_mcp import Mcp
 SERENA = ["serena", "start-mcp-server", "--project", "projekt", "--enable-web-dashboard", "false",
           "--enable-gui-log-window", "false", "--log-level", "WARNING"]
 with Mcp(SERENA) as m:
-    print(len(m.narzedzia()))                                                    # 29
+    print(len(m.narzedzia()))                                                    # 28 (10.10.2026)
     print(m.call("get_symbols_overview", {"relative_path": "pakiet/kwoty.py"}))
     # {"Function": ["brutto"], "Class": ["Faktura"]}
     print(m.call("find_symbol", {"name_path_pattern": "Faktura/suma_brutto", "include_body": True}))
@@ -186,3 +195,7 @@ pierwszego poziomu dla funkcji modułu. **Nazwy argumentów różnią się międ
 a `rename_symbol`/`replace_symbol_body` – `name_path`. Schemat każdego narzędzia zwraca `tools/list`
 (pole `inputSchema`) – sprawdzaj go zamiast zgadywać.
 
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `serena` · danaco-id-0876 · plik `references/przepisy.md`

@@ -1,0 +1,14 @@
+// skill: headscale
+// danaco-id: danaco-id-0277
+// program: headscale
+// plik: assets/polityka.hujson
+// Wzorzec: administratorzy (grupa) dochodzą do serwerów (tag) wyłącznie na jeden port.
+{
+  "groups": { "group:admini": ["anna@"] },
+  "tagOwners": { "tag:serwer": ["group:admini"] },
+  "acls": [
+    { "action": "accept", "src": ["group:admini"], "dst": ["tag:serwer:38799"] }
+  ]
+}
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `headscale` · danaco-id-0277 · plik `assets/polityka.hujson`

@@ -1,7 +1,7 @@
 ---
 name: veeamconfig
-description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram, licencja i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus i danaco-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program veeamconfig (Veeam Agent for Linux): licencja komercyjna Veeam Software Group GmbH (EULA w /usr/share/veeam/EULA)"
+description: "veeamconfig (Veeam Agent for Linux 13.1.1.4): odczyt stanu kopii zapasowych serwera - zadania (job list, job info), sesje kopii i ich wynik Success, Warning albo Failed (session list, session info), dziennik sesji z przyczyną błędu (session log), repozytoria, kopie i punkty przywracania, harmonogram i tryb zarządzania. Wymaga sudo: bez niego Permission denied przy gnieździe veeamservice.sock. Uruchamianie, zatrzymywanie, edycja i usuwanie zadań, kopii i repozytoriów to zmiana systemu kopii - nie wykonujesz ich. Sięgaj po ten skill przy zleceniach: czy kopia serwera się udała, kiedy była ostatnia udana kopia, dlaczego kopia nocna się nie powiodła, jakie punkty przywracania są dostępne, raport stanu kopii danaco-nexus i danaco-server."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie veeamconfig, wyłącznie przez sudo; danaco-server: /usr/bin/veeamconfig 13.1.1.4 przez ssh danaco-server i sudo -n"
 metadata:
   danaco-id: danaco-id-1220
@@ -33,7 +33,7 @@ Ten plik jest rdzeniem paczki. Pliki tematyczne są wymienione w sekcji „Pliki
 - Konfiguracja zadania: obiekty, kompresja, retencja, harmonogram (`job info`, `schedule show`).
 - Repozytorium i jego dostępność (`repository list`, kolumna `Accessible`).
 - Kopie i punkty przywracania (`backup list`, `point list`).
-- Licencja i tryb zarządzania (`license show`, `mode info`).
+- Tryb zarządzania (`mode info`).
 
 ## 2. Kiedy inny program zamiast `veeamconfig`
 
@@ -69,7 +69,6 @@ należy tylko konto `veeam-usr-vspc-agent` (agent zarządzający portalu). Nie d
 | Gniazda | `/var/tmp/veeam/socket/veeamservice.sock`, `events.sock` |
 | Konfiguracja | `/etc/veeam/veeam.ini` (plik konfiguracyjny pakietu, zmieniony lokalnie) |
 | Dzienniki | `/var/log/veeam/` (`drwxrws--- root veeam`): `Backup/`, `blksnap.log`, `bdevfilter.log`, `veeaminstaller.*.log.gz` |
-| Licencja | `/usr/share/veeam/EULA`, `/usr/share/doc/veeam/copyright` |
 | Dział | devops |
 | Powiązane | `journalctl`, `systemctl`, `dpkg`, `df` |
 
@@ -85,7 +84,6 @@ należy tylko konto `veeam-usr-vspc-agent` (agent zarządzający portalu). Nie d
 | kompresja, blok | `Lz4`, 1024 KB | — |
 | ponowienia | `Retries are not allowed` | — |
 | tryb | `Owner: Backup portal (Management Agent)`, `Mode: Read-only` | to samo |
-| licencja | `License source: administrator`, `Mode: Workstation` | to samo |
 
 Tryb `Read-only` oznacza, że zadaniami i harmonogramem zarządza portal kopii (Veeam Service Provider
 Console dostawcy); lokalnie tylko je odczytujesz.
@@ -129,7 +127,6 @@ błędów i zakończenie.
 | `veeamconfig backup info --id ID` | szczegóły kopii |
 | `veeamconfig point list --backupId ID` | punkty przywracania: data, rodzaj (`Full`), `Is corrupt` |
 | `veeamconfig schedule show --jobName NAZWA` | harmonogram zadania |
-| `veeamconfig license show` | źródło i tryb licencji |
 | `veeamconfig mode info` | właściciel konfiguracji i tryb (`Read-only`) |
 
 Każde z nich poprzedzasz `sudo`. Pełne opcje: `references/polecenia-i-opcje.md`.
@@ -150,7 +147,7 @@ plus zapas) to ALARM; ostatnia sesja inna niż `Success` albo nieudane sesje na 
 ## 10. Przepisy
 
 Przepisy uruchamiane nie używają roota: sprawdzają zachowanie bez uprawnień, prawa gniazda, wersję
-pakietu, licencję oraz skrypt oceny na danych w formacie `session list` i `session log` (wiersze
+pakietu oraz skrypt oceny na danych w formacie `session list` i `session log` (wiersze
 z serwerów Danaco). Odczyt agenta jest w przepisach bez uruchomienia. `SKILL_DIR` wskazuje paczkę.
 
 ### Przepis 1: bez roota agent jest niedostępny
@@ -177,16 +174,7 @@ dpkg-query -W -f='${Package} ${Version}\n' veeam veeam-libs blksnap
 # oczekiwane: blksnap 13.1.1.4
 ```
 
-### Przepis 4: licencja programu
-
-```bash przepis
-grep -E '^License' /usr/share/doc/veeam/copyright
-test -s /usr/share/veeam/EULA && head -1 /usr/share/veeam/EULA
-# oczekiwane: License: Proprietary
-# oczekiwane: END USER LICENSE AGREEMENT
-```
-
-### Przepis 5: ocena listy sesji (dane z danaco-nexus)
+### Przepis 4: ocena listy sesji (dane z danaco-nexus)
 
 ```bash przepis
 cat > sesje.txt <<'TXT'
@@ -202,7 +190,7 @@ python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje sesje.txt --teraz '2026-10-
 # oczekiwane: kod-1
 ```
 
-### Przepis 6: brak udanej kopii w oknie
+### Przepis 5: brak udanej kopii w oknie
 
 ```bash przepis
 cat > sesje.txt <<'TXT'
@@ -217,7 +205,7 @@ python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje sesje.txt --teraz '2026-10-
 # oczekiwane: kod-2
 ```
 
-### Przepis 7: przyczyna nieudanej sesji z dziennika
+### Przepis 6: przyczyna nieudanej sesji z dziennika
 
 ```bash przepis
 cat > log.txt <<'TXT'
@@ -235,7 +223,7 @@ python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py log log.txt || echo "kod-$?"
 # oczekiwane: kod-2
 ```
 
-### Przepis 8: dziennik udanej sesji
+### Przepis 7: dziennik udanej sesji
 
 ```bash przepis
 cat > log.txt <<'TXT'
@@ -248,7 +236,7 @@ python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py log log.txt
 # oczekiwane: werdykt: OK
 ```
 
-### Przepis 9: tekst spoza veeamconfig jest odrzucany
+### Przepis 8: tekst spoza veeamconfig jest odrzucany
 
 ```bash przepis
 veeamconfig session list > brak.txt 2>&1 || true
@@ -257,7 +245,7 @@ python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje brak.txt || echo "kod-$?"
 # oczekiwane: kod-3
 ```
 
-### Przepis 10: zadania, sesje i ocena (wymaga roota)
+### Przepis 9: zadania, sesje i ocena (wymaga roota)
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga roota (sudo); gniazdo veeamservice.sock dostępne tylko dla root i grupy veeam
@@ -265,7 +253,7 @@ sudo veeamconfig job list
 sudo veeamconfig session list --7 | python3 $SKILL_DIR/scripts/ocen-sesje-veeam.py sesje
 ```
 
-### Przepis 11: szczegóły i dziennik sesji (wymaga roota)
+### Przepis 10: szczegóły i dziennik sesji (wymaga roota)
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga roota (sudo)
@@ -273,7 +261,7 @@ sudo veeamconfig session info --id 336de46c-a036-4c58-81b9-8f0c964bba32
 sudo veeamconfig session log --id 336de46c-a036-4c58-81b9-8f0c964bba32 | tail -5
 ```
 
-### Przepis 12: stan kopii na danaco-server (wymaga roota i SSH)
+### Przepis 11: stan kopii na danaco-server (wymaga roota i SSH)
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga roota (sudo) na innym serwerze przez SSH
@@ -294,7 +282,6 @@ Tych poleceń asystent diagnostyczny nie uruchamia. Rekomendację przekazuje wł
 | `veeamconfig repository create`, `edit`, `delete`, `rescan` | zmienia repozytoria |
 | `veeamconfig backup delete` | usuwa kopię z bazy albo dysku |
 | `veeamconfig backup mount`, `restore`, `point restore` | montuje albo przywraca dane (nadpisanie woluminów) |
-| `veeamconfig license install`, `remove` | zmienia licencję |
 | `veeamconfig mode reset` | przełącza agenta w tryb samodzielny, odłącza od portalu |
 | `veeamconfig config import`, `config export` | importuje albo zapisuje konfigurację |
 | `veeamconfig grabLogs`, `patchIso`, `downloadIso` | zapisuje duże pliki na dysku |
@@ -310,7 +297,7 @@ zarządzania nawet wtedy, gdy program je przyjmie. Szczegóły: `references/upra
 | pakiety | `veeam`, `veeam-libs`, `blksnap` 13.1.1.4, `veeamma` 9.3.0.35057 |
 | bez roota | `Permission denied`, `Failed to connect: /var/tmp/veeam/socket/veeamservice.sock.` |
 | zadanie | `vspc-tenant-cc1-878952-danaco-server-14d_retention`, codziennie 22:00 |
-| tryb, licencja | `Read-only`, `Workstation` |
+| tryb | `Read-only` |
 
 Polecenia: `ssh -o BatchMode=yes danaco-server 'sudo -n veeamconfig <polecenie>'`.
 
@@ -431,18 +418,7 @@ Montowanie i przywracanie punktu (`point mount`, `point restore`) to operacje po
 | niezmienność (immutability) | okres, w którym kopii nie da się usunąć ani zmienić (4 dni) |
 | portal kopii | konsola dostawcy zarządzająca agentem (`Read-only` lokalnie) |
 
-## 23. Licencja programu
-
-- Veeam Agent for Linux 13.1.1.4 (`veeamconfig`): oprogramowanie komercyjne, `License: Proprietary`
-  w `/usr/share/doc/veeam/copyright` (© Veeam Software Group GmbH). Używanie wymaga akceptacji umowy
-  licencyjnej `/usr/share/veeam/EULA` (END USER LICENSE AGREEMENT, aktualizacja 11.04.2025). Licencja
-  agenta na serwerach: `License source: administrator`, `Mode: Workstation`.
-- Komponenty firm trzecich: `/usr/share/veeam/3rdPartyNotices.txt`. `sudo veeamconfig agreement show`
-  na danaco-nexus: `Veeam End User Software license agreement accepted: yes` i to samo dla licencji
-  komponentów firm trzecich.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 24. Pliki paczki
+## 23. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -1,235 +1,222 @@
 ---
 name: gs
-description: "Ghostscript 10.06 (`gs`, `ps2pdf`) – przetwarzanie całych stron PDF/PostScript: zmniejszanie PDF z kontrolą jakości zdjęć, konwersja RGB→CMYK z profilem ICC (ISO Coated v2, PSO Uncoated – są na serwerze) i czysto czarnym tekstem, pokrycie farbą (inkcov), PDF/A-2b do archiwum, skala szarości, rasteryzacja do PNG/JPEG/TIFF z wygładzaniem, scalanie, wycinanie stron, ratowanie uszkodzonych plików. Sięgaj po ten skill przy „zmniejsz PDF do maila”, „przygotuj PDF do drukarni (CMYK)”, „PDF/A do archiwum”, „podgląd stron jako obrazy”, „połącz/wytnij strony”, „PDF się nie otwiera”. Ekstrakcja tekstu – pdftotext/mutool; bezstratne scalanie i szyfrowanie – qpdf; boxy i spady – pdfcpu."
+description: "Ghostscript 10.06 przetwarza całe strony PDF i PostScript: zmniejsza PDF z kontrolą rozdzielczości i jakości zdjęć, konwertuje RGB do CMYK z profilem ICC drukarni i czystą czernią tekstu, mierzy pokrycie farbą (inkcov), robi PDF/A-2b do archiwum, skalę szarości, rasteryzuje strony do PNG, JPEG i TIFF, wycina zakresy stron i ratuje uszkodzone pliki. Używaj zawsze, gdy pada: zmniejsz PDF do maila, przygotuj PDF do drukarni w CMYK, PDF/A do archiwum lub urzędu, podgląd stron jako obrazy, ile farby zużyje strona, PDF się nie otwiera. Bezstratne łączenie i hasła robi qpdf, spady i stemple pdfcpu, tekst z PDF pdftotext, a PostScript do PDF jednym poleceniem ps2pdf."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie gs (/usr/bin/gs, pakiet systemowy); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0403
+  program: gs
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "10.06.0"
 ---
 
-# gs (Ghostscript) — przetwarzanie stron PDF i PostScript
+# gs — Ghostscript: strony PDF i PostScript od nowa
 
-## 1. Co robi i czym różni się od reszty narzędzi PDF
+Ghostscript **interpretuje każdą stronę i zapisuje ją od nowa** (urządzenie `pdfwrite`) albo rasteryzuje ją
+(`png16m`, `jpeg`, `tiff…`). Dlatego potrafi zmienić to, czego narzędzia strukturalne nie ruszają (rozdzielczość
+i kompresję zdjęć, przestrzeń barw, wersję PDF, zgodność z PDF/A), ale zawsze przepisuje plik: gubi zakładki,
+część linków i pól formularzy, unieważnia podpis cyfrowy i ponownie koduje JPEG-i.
 
-Ghostscript **interpretuje** każdą stronę i **zapisuje ją od nowa** (urządzenie `pdfwrite`) albo
-rasteryzuje (urządzenia `png16m`, `jpeg`, `tiff…`). Z tego wynika wszystko inne:
+## 1. Kiedy gs, a kiedy inny program
 
-- może zmienić to, czego narzędzia strukturalne nie ruszają: rozdzielczość i kompresję zdjęć,
-  przestrzeń barw, czcionki, wersję PDF, zgodność z PDF/A;
-- **zawsze przepisuje plik**: zmienia `Producer`, może zgubić zakładki, linki, formularze, warstwy,
-  podpisy cyfrowe (podpis po `gs` jest zawsze nieważny);
-- przy konwersji kolorów i zmianie rozdzielczości **ponownie koduje JPEG-i** (strata jakości).
-
-| Zadanie | Narzędzie |
+| Zadanie | Program |
 |---|---|
-| zmniejszyć zdjęcia, CMYK, PDF/A, szarość, raster | **gs** |
-| scalić, podzielić, obrócić, zaszyfrować bez zmiany treści | `qpdf` (bezstratnie), `pdfcpu` |
-| spady, TrimBox/BleedBox, impozycja | `pdfcpu`, `pdfimpose` |
-| szybki podgląd strony, wyciągnięcie fontów i obrazów | `mutool` |
-| sprawdzenie PDF/A, PDF/UA | `verapdf` |
-| tekst z PDF | `pdftotext`, `mutool`, `docling` |
+| mniejszy PDF ze zdjęciami, CMYK, PDF/A, szarość, raster stron | `gs` |
+| łączenie, dzielenie, obrót, hasło bez zmiany treści | `qpdf` (bezstratnie) |
+| spady, TrimBox, stemple, formularze | `pdfcpu` |
+| impozycja (broszura, n-up) | `pdfimpose` |
+| szybki podgląd strony, wyciąganie fontów i obrazów | `mutool` |
+| walidacja PDF/A i PDF/UA | `verapdf` |
+| tekst z PDF | `pdftotext` |
+| PostScript lub EPS do PDF jednym poleceniem | `ps2pdf` |
+| preflight pliku dla drukarni | `danaco-preflight` |
 
-## 2. Uruchamianie
+## 2. Uruchamianie i pliki na serwerze
 
-- `gs` → `/usr/bin/gs` (GPL Ghostscript 10.06.0, pakiet systemowy), `ps2pdf` (skrypt na `gs`).
-- **Żadne zmienne nie są potrzebne.** Sprawdzone 01.10.2026: `env -i PATH=/usr/bin:/bin gs …` działa,
-  kod 0. Wcześniejsza informacja o obowiązkowym `GS_LIB` jest nieaktualna.
-- Tryb `-dSAFER` jest domyślny: Ghostscript nie czyta plików spoza wejścia. Plik profilu ICC lub
-  definicji PDF/A trzeba zezwolić: `--permit-file-read=/usr/share/color/icc/*` (z gwiazdką albo pełna
-  ścieżka pliku; sam katalog z ukośnikiem na końcu nie wystarczył – sprawdzone).
-- Profile ICC na serwerze (sprawdzone 01.10.2026), katalog `/usr/share/color/icc/`:
+- `gs` → `/usr/bin/gs`, Ghostscript 10.06.0. Zmienne środowiskowe nie są potrzebne (`GS_LIB` nie jest wymagane).
+- Wzorzec: `gs -q -sDEVICE=… [opcje] -o wyjście wejście`; `-o` włącza `-dBATCH -dNOPAUSE`.
+- `-dSAFER` jest domyślny: gs nie czyta plików spoza wejścia. Profil ICC trzeba zezwolić:
+  `"--permit-file-read=/usr/share/color/icc/*"` (z gwiazdką; sam katalog nie wystarcza).
+- Profile CMYK w `/usr/share/color/icc/`: `ISOcoated_v2_300_bas.ICC` (offset powlekany, FOGRA39, limit 300%,
+  bezpieczny domyślny), `ISOcoated_v2_bas.ICC` (330%), `PSO_Coated_300_NPscreen_ISO12647_bas.ICC` (FOGRA43),
+  `PSO_Uncoated_ISO12647_bas.ICC` (niepowlekany), `ISOnewspaper_v4_26_bas.ICC` (gazeta).
+  sRGB dla PDF/A: `/usr/share/color/icc/ghostscript/srgb.icc`. Profil podany przez drukarnię ma pierwszeństwo.
+- Definicja PDF/A: `/usr/share/ghostscript/10.06.0/lib/PDFA_def.ps` (kopiuj i podmieniaj ścieżkę profilu).
 
-| Plik | Do czego |
-|---|---|
-| `ISOcoated_v2_300_bas.ICC` | offset, papier powlekany, limit farby 300% (FOGRA39) – bezpieczny wybór domyślny |
-| `ISOcoated_v2_bas.ICC` | offset powlekany, limit 330% |
-| `PSO_Coated_NPscreen_ISO12647_bas.ICC`, `PSO_Coated_300_NPscreen_ISO12647_bas.ICC` | nowszy standard powlekany (FOGRA43) |
-| `PSO_Uncoated_ISO12647_bas.ICC` | papier niepowlekany (offsetowy, ulotki ekonomiczne) |
-| `ISOnewspaper_v4_26_bas.ICC` | gazeta |
-| `ghostscript/srgb.icc`, `sRGB.icc` | sRGB dla PDF/A i ekranu |
+## 3. Rozmiar a jakość zdjęć
 
-  Profil podany przez drukarnię ma pierwszeństwo – zapytaj o niego przed konwersją.
-
-## 3. Wiedza: rozmiar a jakość zdjęć
-
-Rozmiar PDF to prawie zawsze zdjęcia. O jakości decydują dwie liczby: **efektywna rozdzielczość
-zdjęcia na stronie** (ppi, `pdfimages -list` kolumny `x-ppi y-ppi`) i **jakość JPEG**.
+Rozmiar PDF to prawie zawsze zdjęcia. Sprawdź je przed kompresją: `pdfimages -list plik.pdf` (kolumny `x-ppi`,
+`y-ppi`, `color`). Na dokumencie bez zdjęć gs niczego nie zyska.
 
 | Przeznaczenie | Docelowe ppi | Ustawienie |
 |---|---|---|
-| podgląd w mailu, telefon | 100–150 | `/ebook` albo własne 150 |
-| oferta, katalog do czytania na ekranie i wydruku biurowego | 200 | własne 200 ppi, `JPEGQ=85` |
-| druk biurowy | 300 | `/printer` |
-| drukarnia | 300 (min. 240 przy rastrze 150 lpi) | `/prepress` lub bez zmian |
+| mail, telefon | 150 | przepis 2 (własne 150 ppi, JPEG q85) albo `-dPDFSETTINGS=/ebook` |
+| oferta czytana na ekranie i drukowana w biurze | 200 | przepis 2 z `ColorImageResolution=200` |
+| druk biurowy | 300 | `-dPDFSETTINGS=/printer` |
+| drukarnia | bez zmian | `/prepress` albo bez `PDFSETTINGS` |
 
-Pomiar 01.10.2026: katalog 3 strony z trzema zdjęciami 1920 px (271–452 ppi), **2,74 MB**. Strona 2
-porównana z oryginałem po rasteryzacji 150 dpi (SSIM z `magick compare -metric SSIM`, które w
-ImageMagick 7.1.2 wypisuje **1−SSIM**):
+`/ebook` obniża zdjęcia do około 150 ppi, ale przy niskiej jakości JPEG; ustawienia własne dają porównywalny
+rozmiar przy wyraźnie lepszym obrazie (pomiar z 01.10.2026: 2,74 MB → 547 KB przy 200 ppi i SSIM 0,97, a `/ebook`
+410 KB przy SSIM 0,89). `ColorImageDownsampleThreshold=1.0` zmniejsza każde zdjęcie powyżej celu; domyślny próg
+1,5 zostawia zdjęcia do 1,5 × cel nietknięte.
 
-| Wariant | Rozmiar | ppi | SSIM | Czas |
-|---|---|---|---|---|
-| `/screen` | 125 KB | 72 | 0,88 | 1,3 s |
-| `/ebook` | 410 KB | 150 | 0,89 | 1,4 s |
-| własne 200 ppi, JPEG q85 | 547 KB | 200 | 0,97 | ok. 1 s |
-| `/printer` | 2,22 MB | 271–300 | 1,00 | 0,3 s |
-| `/prepress` | 2,47 MB | bez zmian | – | 0,2 s |
-| bez `-dPDFSETTINGS` | 2,74 MB | bez zmian | – | 0,2 s |
+## 4. CMYK do druku
 
-Wniosek: `/ebook` daje 6,7× mniejszy plik, ale jakość spada mocniej niż wynikałoby z samej
-rozdzielczości (niska jakość JPEG profilu). Gdy plik ma być mały **i** porządny – ustawienia własne
-(przepis 2): 5× mniej przy SSIM 0,97. `/printer` i `/prepress` prawie nie zmniejszają, gdy zdjęcia
-mają ≤300 ppi. Na dokumencie bez zdjęć gs nic nie zyska – sprawdź najpierw `pdfimages -list`.
-
-## 4. Wiedza: CMYK do druku
-
-- Ekran to RGB, offset to CMYK. Konwersję robi **profil ICC drukarni** – od niego zależy rozkład farb.
-  Sprawdzone 01.10.2026 dla prawie czarnego RGB(5,5,5) i granatu RGB(0,40,120):
-
-| Profil | Czerń C/M/Y/K, suma | Granat C/M/Y/K |
-|---|---|---|
-| bez profilu (wbudowany) | 72/67/67/87 = 293% | 100/94/23/13 |
-| ISOcoated_v2_300 | 76/67/59/91 = 293% | 100/89/10/5 |
-| PSO_Uncoated_ISO12647 | 77/59/55/95 = 286% | 100/100/3/12 |
-
-- **Suma farb (TAC)** ma nie przekraczać limitu drukarni (zwykle 300–330% na powlekanym, 260–300%
-  na niepowlekanym). Zdjęcia i ciemne tła sprawdzaj po konwersji (przepis 6).
-- **Czarny tekst ze źródła RGB staje się czernią czterofarbową** (C=M=Y=K). Drobny tekst z czterech
-  farb rozmazuje się przy niedokładnym pasowaniu. `-dBlackText` wymusza 100% K: sprawdzone `inkcov`
-  strony tekstowej – bez opcji `0.00228 0.00228 0.00228 0.00228`, z opcją `0.00000 0.00000 0.00000
-  0.00228`. Analogicznie `-dBlackVector` dla linii i kształtów.
-- PDF/X (formalny standard wymiany z drukarnią) wymaga OutputIntent i metadanych. `-dPDFX` bez
-  przygotowanego `PDFX_def.ps` daje plik „prawie PDF/X”. Gdy drukarnia wymaga PDF/X-1a/X-4 i ma
-  preflight – wyślij próbkę na ich preflight; zgodności PDF/X nie sprawdzisz tu `verapdf`
-  (obsługuje PDF/A i PDF/UA).
+- Konwersję RGB → CMYK robi profil ICC drukarni; od niego zależy rozkład farb i suma farb (TAC). Limit sumy
+  (zwykle 300–330% na powlekanym, 260–300% na niepowlekanym) podaje drukarnia.
+- Czarny tekst z RGB staje się czernią czterofarbową. `-dBlackText` i `-dBlackVector` wymuszają 100% K dla tekstu
+  i grafiki wektorowej (linie tabel); sprawdzone `inkcov`: z obiema opcjami C=M=Y=0 na stronie tekstowej (przepis 3).
+- Samo `-dPDFX` nie daje zgodnego PDF/X — potrzebny `PDFX_def.ps` z profilem wyjściowym. `verapdf` nie sprawdza
+  PDF/X; zgodność PDF/X potwierdza preflight drukarni.
+- gs nie dodaje spadów ani TrimBox; sprawdź je przed konwersją (`pdfcpu boxes list`).
 
 ## 5. Przepisy
 
-Wzorzec: `gs -q -dNOPAUSE -dBATCH -sDEVICE=… [opcje] -o wyjście wejście` (`-o` zawiera już NOPAUSE
-i BATCH). Zawsze sprawdzaj **kod wyjścia** – przy błędzie gs bywa, że zostawia częściowy plik.
+Przepisy tworzą dane same (typst, ImageMagick `convert`) i działają w pustym katalogu.
 
-### Przepis 1. Szybkie zmniejszenie do maila
-```bash
-pdfimages -list we.pdf | head          # czy są zdjęcia i ile mają ppi
-gs -q -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o wy.pdf we.pdf
+### Przepis 1: wersja
+
+```bash przepis
+# opcja-spoza-pomocy: --version — dokumentacja Ghostscript, Use.htm
+gs --version
+# oczekiwane: 10.06
 ```
 
-### Przepis 2. Mniejszy plik z kontrolowaną jakością (polecany)
-```bash
-gs -q -sDEVICE=pdfwrite -o wy.pdf \
-  -dDownsampleColorImages=true -dColorImageResolution=200 -dColorImageDownsampleType=/Bicubic \
+### Przepis 2: mniejszy PDF z kontrolowaną jakością zdjęć
+
+```bash przepis
+convert -size 1800x1200 gradient:navy-orange zdjecie.jpg
+printf '#set text(lang: "pl")\n= Katalog\nZażółć gęślą jaźń.\n#image("zdjecie.jpg", width: 100%%)\n' > k.typ
+typst compile k.typ katalog.pdf
+gs -q -sDEVICE=pdfwrite -o maly.pdf \
+  -dDownsampleColorImages=true -dColorImageResolution=150 -dColorImageDownsampleType=/Bicubic \
   -dColorImageDownsampleThreshold=1.0 -dAutoFilterColorImages=false -dColorImageFilter=/DCTEncode \
-  -dJPEGQ=85 \
-  -dDownsampleGrayImages=true -dGrayImageResolution=200 -dGrayImageDownsampleThreshold=1.0 \
-  we.pdf
+  -dJPEGQ=85 katalog.pdf
+pdfimages -list maly.pdf | awk 'NR==3 {print "ppi=" $13}'
+# oczekiwane: ppi=150
 ```
-Sprawdzone: 2,74 MB → 547 KB, ppi 200, SSIM 0,97. `Threshold=1.0` zmniejsza każde zdjęcie powyżej
-200 ppi (domyślnie 1,5 – zdjęcia do 300 ppi zostałyby nietknięte). Skany czarno-białe:
-`-dMonoImageResolution=300 -dMonoImageDownsampleType=/Subsample`.
 
-### Przepis 3. CMYK pod drukarnię z profilem i czystą czernią tekstu
-```bash
-gs -q -sDEVICE=pdfwrite -o druk-cmyk.pdf \
+Zdjęcie 286 ppi spadło do 150 ppi. Do druku biurowego ustaw 200–300 i sprawdź podgląd (przepis 5).
+
+### Przepis 3: CMYK z profilem drukarni i czystą czernią tekstu
+
+```bash przepis
+# opcja-spoza-pomocy: --permit-file-read — dokumentacja Ghostscript, Use.htm (SAFER)
+printf '#set text(lang: "pl")\n= Oferta\nCzarny tekst do druku offsetowego.\n#table(columns: 2, [A], [B])\n' > o.typ
+typst compile o.typ oferta.pdf
+gs -q -sDEVICE=pdfwrite -o oferta-cmyk.pdf \
   -sColorConversionStrategy=CMYK -dProcessColorModel=/DeviceCMYK \
   -sOutputICCProfile=/usr/share/color/icc/ISOcoated_v2_300_bas.ICC \
-  "--permit-file-read=/usr/share/color/icc/*" -dBlackText -dBlackVector \
-  we.pdf
-pdfimages -list druk-cmyk.pdf          # kolumna color: cmyk
+  "--permit-file-read=/usr/share/color/icc/*" -dBlackText -dBlackVector oferta.pdf
+gs -q -o - -sDEVICE=inkcov oferta-cmyk.pdf
+# oczekiwane:  0.00000  0.00000  0.00000
+# oczekiwane: CMYK OK
 ```
-Sprawdzone 01.10.2026: 1,6 s, zdjęcia `cmyk`, tekst 100% K. Przed konwersją sprawdź, czy dokument
-ma spady i TrimBox (`pdfcpu boxes list`, `mutool pages`) – gs ich nie doda.
 
-### Przepis 4. PDF/A-2b do archiwum
-```bash
-sed -e 's#(srgb.icc)#(/usr/share/color/icc/ghostscript/srgb.icc)#' \
-    -e 's#/Title (Title)#/Title (Umowa 12-2026)#' \
-    /usr/share/ghostscript/10.06.0/lib/PDFA_def.ps > PDFA_def_pl.ps
+Kolumny `inkcov` to średnie pokrycie C, M, Y, K na stronie (1.0 = 100% pola). Zera w C, M i Y potwierdzają
+tekst i linie wyłącznie farbą K.
+
+### Przepis 4: PDF/A-2b z walidacją
+
+```bash przepis
+# limit: 240
+# opcja-spoza-pomocy: --permit-file-read — dokumentacja Ghostscript, Use.htm (SAFER)
+printf '#set text(lang: "pl")\n= Umowa 12/2026\nZawarta w Gdańsku.\n' > u.typ
+typst compile u.typ umowa.pdf
+sed -e 's#(srgb.icc)#(/usr/share/color/icc/ghostscript/srgb.icc)#' -e 's#/Title (Title)#/Title (Umowa 12-2026)#' \
+  /usr/share/ghostscript/10.06.0/lib/PDFA_def.ps > PDFA_def_pl.ps
 gs -q -dPDFA=2 -dPDFACompatibilityPolicy=1 -sColorConversionStrategy=RGB -sDEVICE=pdfwrite \
-   "--permit-file-read=/usr/share/color/icc/*" -o umowa-pdfa.pdf PDFA_def_pl.ps umowa.pdf
-verapdf -f 2b umowa-pdfa.pdf | grep -o 'isCompliant="[a-z]*"'
-```
-Sprawdzone 01.10.2026: plik źródłowy z typst `isCompliant="false"`, po konwersji `isCompliant="true"`,
-`failedRules="0"`. **Pułapka:** gdy gs nie może przeczytać profilu, wypisuje `Failed to open the
-supplied ICCProfile… PDF/A processing aborted, output may not be a PDF/A file.`, ale kończy się
-**kodem 0** i zapisuje plik. Dlatego zawsze `verapdf` po konwersji. Konwersja przekodowała JPEG-i
-(994 KB → 510 KB zdjęcia) – przy dokumentach ze zdjęciami dodaj `-dJPEGQ=95`. PDF ze źródeł, które
-same umieją PDF/A (`typst --pdf-standard a-2b`, LibreOffice), lepiej tworzyć od razu jako PDF/A.
-
-### Przepis 5. Podgląd stron jako obrazy (z wygładzaniem)
-```bash
-gs -q -sDEVICE=png16m -r150 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -o strona_%02d.png we.pdf
-gs -q -sDEVICE=png16m -r50 -dFirstPage=1 -dLastPage=1 -dTextAlphaBits=4 -o miniatura.png we.pdf
-gs -q -sDEVICE=jpeg -r300 -dJPEGQ=90 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -o podglad_%02d.jpg we.pdf
-```
-**Bez `-dTextAlphaBits=4` tekst jest poszarpany**: sprawdzone 01.10.2026 – wycinek tekstu przy
-100 dpi miał 2 odcienie szarości, z wygładzaniem 16. Do OCR i druku stron jako obrazów używaj
-`pnggray`/`tiffgray` 300 dpi. A4 przy 150 dpi = 1240×1754 px, przy 300 dpi = 2480×3508 px.
-
-### Przepis 6. Kontrola farby po konwersji
-```bash
-gs -q -o - -sDEVICE=inkcov druk-cmyk.pdf
-#  0.77196  0.77196  0.77196  0.76841 CMYK OK      ← udział C M Y K na stronie (1.0 = 100% pola)
-```
-`inkcov` mierzy średnie pokrycie strony (koszt farby, puste strony = same zera, tekst nie
-czysto czarny = niezerowe C/M/Y). Maksymalny TAC sprawdzisz na raster CMYK:
-```bash
-pdfimages -tiff druk-cmyk.pdf obr        # obrazy CMYK z PDF
-magick obr-000.tif -crop 10x10+X+Y -format '%[pixel:p{0,0}]\n' info:   # cmyk(…) w skali 0–255
+  "--permit-file-read=/usr/share/color/icc/*" -o umowa-pdfa.pdf PDFA_def_pl.ps umowa.pdf
+verapdf --flavour 2b umowa-pdfa.pdf 2>/dev/null | grep -o 'isCompliant="[a-z]*"'
+# oczekiwane: isCompliant="true"
 ```
 
-### Przepis 7. Skala szarości (druk biurowy, faks, archiwum)
-```bash
-gs -q -sDEVICE=pdfwrite -sColorConversionStrategy=Gray -dProcessColorModel=/DeviceGray -o szary.pdf we.pdf
+Gdy gs nie przeczyta profilu, wypisuje `Failed to open the supplied ICCProfile… PDF/A processing aborted`, ale
+kończy się kodem 0 i zapisuje plik. Dlatego `verapdf` po konwersji jest obowiązkowy. Dokumenty, które powstają
+w typst, LibreOffice albo WeasyPrint, twórz od razu jako PDF/A — gs przekodowuje zdjęcia.
+
+### Przepis 5: podgląd stron jako PNG z wygładzaniem
+
+```bash przepis
+printf '= Strona testowa\nTekst do podglądu.\n' > p.typ
+typst compile p.typ p.pdf
+gs -q -sDEVICE=png16m -r150 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -o strona_%02d.png p.pdf
+file strona_01.png
+# oczekiwane: 1240 x 1754
 ```
 
-### Przepis 8. Scalanie, zakres stron, wersja PDF
-```bash
-gs -q -sDEVICE=pdfwrite -o razem.pdf a.pdf b.pdf c.pdf                 # kolejność = kolejność plików
-gs -q -sDEVICE=pdfwrite -dFirstPage=2 -dLastPage=5 -o str2-5.pdf we.pdf
-gs -q -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -o pdf14.pdf we.pdf  # stare RIP-y; spłaszcza przezroczystości
-ps2pdf -sPAPERSIZE=a4 plik.ps plik.pdf                                 # PostScript/EPS → PDF
-```
-Scalanie i cięcie przez gs przepisuje treść (ostrzeżenie `Outline has invalid link that was
-discarded`, utrata zakładek). Gdy treść ma zostać nietknięta – `qpdf --empty --pages a.pdf b.pdf --
-razem.pdf`.
+A4 przy 150 dpi to 1240 × 1754 px, przy 300 dpi 2480 × 3508 px. Bez `-dTextAlphaBits=4` tekst jest poszarpany.
+Do OCR: `-sDEVICE=pnggray -r300`.
 
-### Przepis 9. Ratowanie uszkodzonego PDF
-Kolejność: `qpdf --check` → `qpdf we.pdf naprawiony.pdf` (odbudowa xref) → `mutool clean -gggz` →
-dopiero gs:
-```bash
-gs -q -sDEVICE=pdfwrite -dPDFSTOPONERROR=false -o naprawiony.pdf uszkodzony.pdf; echo $?
-```
-gs odbuduje strony z uszkodzoną strukturą, ale nie odzyska danych obciętych w środku strumienia
-(`Unrecoverable error`, kod 1). Porównaj liczbę stron przed i po (`pdfinfo`).
+### Przepis 6: skala szarości
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+```bash przepis
+convert -size 600x400 gradient:red-blue kolor.jpg
+printf '#image("kolor.jpg", width: 50%%)\n' > s.typ
+typst compile s.typ kolor.pdf
+gs -q -sDEVICE=pdfwrite -sColorConversionStrategy=Gray -dProcessColorModel=/DeviceGray -o szary.pdf kolor.pdf
+pdfimages -list szary.pdf | awk 'NR==3 {print "kolor=" $6}'
+# oczekiwane: kolor=gray
+```
+
+### Przepis 7: zakres stron i kontrola, czy plik się otwiera
+
+```bash przepis
+printf '= Jeden\n#pagebreak()\n= Dwa\n#pagebreak()\n= Trzy\n' > t.typ
+typst compile t.typ trzy.pdf
+gs -q -sDEVICE=pdfwrite -dFirstPage=2 -dLastPage=3 -o dwie.pdf trzy.pdf 2>/dev/null
+pdfinfo dwie.pdf | grep Pages
+head -c 300 trzy.pdf > uciety.pdf
+gs -q -dPDFSTOPONERROR -sDEVICE=nullpage -o /dev/null uciety.pdf >/dev/null 2>&1 && echo caly || echo uszkodzony
+# oczekiwane: Pages:           2
+# oczekiwane: uszkodzony
+```
+
+Bez `-dPDFSTOPONERROR` urządzenie `nullpage` kończy się kodem 0 nawet na uciętym pliku.
+
+### Przepis 8: ratowanie uszkodzonego PDF
+
+```bash przepis-bez-uruchomienia
+# powód: wynik zależy od rodzaju uszkodzenia konkretnego pliku klienta
+qpdf --check uszkodzony.pdf
+qpdf uszkodzony.pdf naprawiony-qpdf.pdf
+gs -q -sDEVICE=pdfwrite -o naprawiony.pdf uszkodzony.pdf
+pdfinfo naprawiony.pdf | grep Pages
+```
+
+Kolejność: najpierw `qpdf` (bezstratna odbudowa xref), dopiero potem gs. Porównaj liczbę stron przed i po.
+
+## 6. Błędy: objaw, przyczyna, naprawa
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| plik po kompresji prawie tej samej wielkości | brak zdjęć albo zdjęcia ≤ progu (`Threshold` 1,5) | `pdfimages -list`; przepis 2 z `Threshold=1.0` |
-| zdjęcia rozmyte, „brudne” krawędzie | `/screen` lub `/ebook` | przepis 2 (200 ppi, q85) |
-| `Failed to open the supplied ICCProfile` | `-dSAFER` blokuje odczyt | `--permit-file-read=/usr/share/color/icc/*` |
-| PDF/A „gotowy”, verapdf odrzuca | konwersja przerwana mimo kodu 0 | czytaj komunikaty gs, sprawdzaj `verapdf` |
-| drukarnia zgłasza czerń 4-farbową w tekście | RGB → CMYK bez `-dBlackText` | przepis 3 |
-| drukarnia zgłasza przekroczony TAC | profil bez limitu, ciemne zdjęcia | profil `…_300_…` drukarni, przepis 6 |
-| poszarpany tekst w podglądach | brak wygładzania | `-dTextAlphaBits=4 -dGraphicsAlphaBits=4` |
-| zniknęły zakładki, linki, pola formularza | pdfwrite przepisuje dokument | operacje strukturalne przez `qpdf`/`pdfcpu` |
-| podpis cyfrowy nieważny | każda zmiana gs unieważnia podpis | podpisuj po wszystkich konwersjach (`pyhanko`) |
-| czcionka podmieniona w podglądzie | font nieosadzony w źródle | `pdffonts we.pdf` (kolumna `emb`), popraw źródło |
+| plik po kompresji prawie tej samej wielkości | brak zdjęć albo zdjęcia poniżej progu | `pdfimages -list`; przepis 2 z `Threshold=1.0` |
+| rozmyte zdjęcia | `/screen` albo `/ebook` | przepis 2 (150–200 ppi, q85) |
+| `Failed to open the supplied ICCProfile` | `-dSAFER` blokuje odczyt profilu | `--permit-file-read=/usr/share/color/icc/*` |
+| PDF/A „gotowy”, `verapdf` odrzuca | konwersja przerwana mimo kodu 0 | czytaj komunikaty gs, waliduj zawsze |
+| drukarnia zgłasza czerń czterofarbową | brak `-dBlackText -dBlackVector` | przepis 3 |
+| drukarnia zgłasza przekroczony TAC | profil bez limitu, ciemne zdjęcia | profil `…_300_…` lub profil drukarni |
+| zniknęły zakładki, linki, pola | `pdfwrite` przepisuje dokument | operacje strukturalne przez `qpdf` |
+| podpis cyfrowy nieważny | każda zmiana gs | podpisuj na końcu (`pyhanko`) |
+| `Outline has invalid link that was discarded` | wycięcie stron, do których prowadzą zakładki | ostrzeżenie; do cięcia bez strat `qpdf --pages` |
+| podmieniona czcionka | font nieosadzony w źródle | `pdffonts` (kolumna `emb`), popraw źródło |
 
 ## 7. Kontrola wyniku
 
-- Kod wyjścia 0 **i** komunikaty bez `Error`/`aborted`.
-- `pdfinfo` – liczba stron i rozmiar papieru jak w źródle.
-- `pdfimages -list` – ppi i przestrzeń barw zdjęć zgodne z celem.
-- `pdffonts` – wszystkie kroje `emb yes` (warunek druku i PDF/A).
-- `verapdf -f 2b` dla PDF/A; `gs -sDEVICE=inkcov` dla CMYK.
-- Podgląd strony (przepis 5) obejrzany – zwłaszcza po CMYK i kompresji.
+1. Kod wyjścia 0 i komunikaty bez `Error` i `aborted`.
+2. `pdfinfo`: liczba stron i rozmiar papieru jak w źródle.
+3. `pdfimages -list`: ppi i przestrzeń barw zdjęć zgodne z celem.
+4. `pdffonts`: wszystkie kroje `emb yes` (warunek druku i PDF/A).
+5. `verapdf --flavour 2b` dla PDF/A; `gs -sDEVICE=inkcov` dla CMYK.
+6. Podgląd strony (przepis 5) obejrzany, zwłaszcza po CMYK i kompresji.
 
-## 8. Łańcuchy
+## 8. Pliki paczki
 
-- `typst`/`pandoc`/`weasyprint` → PDF → przepis 2 (wersja do maila) i przepis 3 (wersja do drukarni).
-- Skan → `ocrmypdf` (sam robi PDF/A i kompresję przez gs) → `verapdf`.
-- `pdfcpu boxes add` (spady) → przepis 3 (CMYK) → `pdfcpu validate` → wysyłka.
-- Podglądy stron (przepis 5) → `oxipng`/`magick` → strona WWW.
+- `references/urzadzenia-i-opcje.md` — sięgnij, gdy potrzebujesz innego urządzenia wyjściowego (TIFF, JPEG,
+  `pdfimage24`), ujednolicenia rozmiaru stron, `ps2write`/`eps2write` albo zmiennych środowiskowych Ghostscriptu.
 
-## 9. Licencja
+---
 
-GPL Ghostscript – AGPL-3.0. Użycie jako narzędzia przetwarzającego pliki na serwerze nie nakłada
-obowiązków na dokumenty klientów; wbudowanie Ghostscriptu w rozpowszechniany produkt wymaga AGPL
-albo licencji komercyjnej Artifex.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `gs` · danaco-id-0403 · plik `SKILL.md`

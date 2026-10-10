@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: playwright
+# danaco-id: danaco-id-1046
+# program: playwright
+# plik: scripts/bramka-e2e.sh
 # Bramka E2E: uruchamia `playwright test` lokalną binarką projektu, czyta raport JSON
 # i zwraca werdykt. Kod wyjścia: 0 = zielono, 1 = testy nieudane, 2 = testy niestabilne (flaky)
 # przy --flaky-blokuje, 3 = brak testów / błąd konfiguracji.
@@ -46,3 +50,6 @@ PY
 WERDYKT=$?
 echo "raport JSON: $RAPORT"
 exit $WERDYKT
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `playwright` · danaco-id-1046 · plik `scripts/bramka-e2e.sh`

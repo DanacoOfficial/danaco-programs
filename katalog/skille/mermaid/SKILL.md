@@ -1,6 +1,7 @@
 ---
 name: mermaid
 description: "Mermaid CLI (mmdc) — rysuje diagramy z tekstowego opisu do SVG/PNG/PDF, dokładnie tym samym silnikiem, którego używają GitHub, GitLab, Notion i większość edytorów Markdown do renderowania bloków ```mermaid```. Polecenie `mmdc` (wersja 11.17.0) na serwerze Danaco. Użyj, gdy treść docelowa MA trafić do Markdown/dokumentacji/repo, gdzie inne narzędzia (GitHub, czytniki dokumentacji) już renderują bloki mermaid natywnie — wtedy diagram w składni Mermaid jest bardziej przenośny niż w innym języku diagramowym; obsługuje flowchart, sekwencję, Gantt, ER, klasy UML, stan, pie chart, mindmap. Konkuruje z `d2` (opisanym w osobnym skillu) — d2 ma ładniejszy domyślny layout i więcej formatów eksportu, ale mermaid wygrywa gdy diagram ma żyć jako kod w pliku .md renderowany przez docelową platformę, nie tylko jako gotowy obraz."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # mermaid / mmdc — diagramy z tekstu (silnik Mermaid)
@@ -345,9 +346,3 @@ do PNG/PDF tak przewidywalnie. Najczęściej potrzebne: `primaryColor` (wypełni
   zgadzać się z oczekiwaną liczbą bloków ```mermaid``` w dokumencie źródłowym.
 - **Kontrola wizualna** — szczególnie ważna przy diagramach z dużą liczbą węzłów, gdzie layout może
   nieoczekiwanie nałożyć etykiety na siebie; zawsze obejrzyj wynik przed wstawieniem do materiału klienckiego.
-
-## 7. Licencja
-
-Mermaid (biblioteka i CLI) jest wydawany na licencji **MIT** — pełne użycie komercyjne bez ograniczeń.
-Puppeteer i Chromium używane pod spodem do renderowania również na licencjach wolnych (Apache 2.0 / BSD),
-bez dodatkowych ograniczeń dla użycia jako narzędzie przetwarzania wsadowego na serwerze.

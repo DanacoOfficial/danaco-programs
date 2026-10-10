@@ -1,6 +1,7 @@
 ---
 name: struktura-rust-i-toml
 description: "Analiza struktury skrzyni Rust (cargo-modules — drzewo modułów, graf zależności między nimi, wykrywanie plików niepodpiętych pod drzewo) i formatowanie/walidacja/serwer języka dla plików TOML (taplo — Cargo.toml, pyproject.toml, dowolna konfiguracja TOML). Sięgaj po ten skill, gdy trzeba zrozumieć organizację nieznanej skrzyni Rust przed refaktoryzacją, znaleźć osierocone pliki źródłowe zapomniane po scaleniu gałęzi, narysować graf zależności modułów do przeglądu architektury, albo ujednolicić/zwalidować pliki TOML w projekcie (niekoniecznie Rust — taplo działa z każdym TOML-em). Nie mylić z `depcruise`/`madge` (to samo dla JavaScript/TypeScript) ani z `cargo doc` (dokumentacja API, nie struktura wewnętrzna)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # struktura-rust-i-toml — cargo-modules, taplo
@@ -353,9 +354,3 @@ w repozytorium.
   tree`) brzmi jak "taki moduł nie istnieje", a w rzeczywistości oznacza tylko "wzorzec ścieżki jest
   niekompletny" — zanim uznasz, że nazwa modułu jest błędna, spróbuj dodać nazwę skrzyni albo
   `crate::` na początku wzorca.
-
-## 8. Licencja
-
-`cargo-modules` — MIT OR Apache-2.0 (podwójna licencja, typowa dla ekosystemu Rust) — bez ograniczeń
-użycia komercyjnego. `taplo` — MIT — bez ograniczeń. Oba w pełni open source, bez modeli AI ani
-danych z osobną licencją.

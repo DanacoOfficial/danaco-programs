@@ -22,7 +22,7 @@ Do sprawdzenia dowolnej innej funkcji przed założeniem, że jest/nie jest dost
 ## Pełna konfiguracja budowy ffmpeg9 (skrócona do istotnych flag)
 
 ```
---enable-gpl --enable-version3          # licencja GPLv3 (komponenty GPL włączone)
+--enable-gpl --enable-version3          # komponenty GPL i v3 włączone
 --enable-libx264 --enable-libx265       # H.264/H.265
 --enable-libsvtav1 --enable-libaom      # AV1 (SVT-AV1 szybszy, libaom wolniejszy/dokładniejszy)
 --enable-librav1e                       # trzeci koder AV1 (Rust)

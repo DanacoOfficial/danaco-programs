@@ -1,374 +1,146 @@
 ---
 name: vale
-description: Sprawdza styl, terminologię i jakość prozy w dokumentacji (Markdown, AsciiDoc, reStructuredText, HTML) według reguł zapisanych w plikach YAML — nie ortografię pojedynczych słów (do tego `typos`/`hunspell`), tylko wzorce typu strona bierna, słowa-wypełniacze, zakazane sformułowania, wymagana terminologia marki, zbyt długie zdania. Sięgaj po ten skill, gdy trzeba wymusić spójny głos marki i słownik terminów w dokumentacji Danaco (np. „agent" zamiast „agent AI", „ustawienia" zamiast „setup"), przy przeglądzie tekstu przed publikacją, oraz gdy trzeba zbudować własny, wielokrotnego użytku zestaw reguł stylu działający też na polskim tekście (reguły oparte na wzorcach `substitution`/`existence` są niezależne od języka — gotowe pakiety `write-good` i `proselint` są za to tylko angielskie).
+description: "vale 3.19 to linter prozy według reguł YAML dla Markdown, AsciiDoc, reStructuredText i HTML: terminologia marki (zamień X na Y), zakazane zwroty, polska typografia (półpauza, cudzysłowy „”, podwójne spacje), kolokwializmy, spójność zapisu, powtórzenia; pomija bloki kodu, wynik tekstowy albo JSON z kodem wyjścia dla bramki publikacji. Używaj zawsze, gdy trzeba wymusić słownik terminów i typografię w dokumentacji albo tekstach marketingowych, sprawdzić prozę przed publikacją, wpiąć kontrolę tekstu w commit lub CI, albo sprawdzić angielski tekst stylem write-good i proselint. Pisownię polską sprawdza hunspell, gramatykę languagetool, typografię poprawia typograf."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0468
+  program: vale
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "3.19.0"
 ---
 
-# vale — linter prozy i stylu dokumentacji
+# vale
 
-## Do czego służy i mocne strony
+Vale nie zna języka — dopasowuje wzorce z reguł YAML, więc reguły własne działają tak samo na
+polskim i angielskim tekście. Gotowe pakiety na dysku są wyłącznie angielskie; do polskiej prozy
+użyj stylów z `assets/styles`.
 
-`vale` to linter tekstu — jak `eslint` dla kodu, tylko dla prozy: reguły stylu zapisane w plikach
-YAML, każda reguła to osobny, czytelny plik, który można włączać/wyłączać per katalog czy typ pliku.
-Rozumie strukturę dokumentów (Markdown, AsciiDoc, reStructuredText, HTML, XML) — pomija bloki kodu,
-adresy URL, YAML front matter, więc nie fałszuje alarmów na rzeczach, które nie są prozą do czytania.
+## Na tym serwerze
 
-Mocne strony:
-- **Reguły są deklaratywne i własne** — nie trzeba pisać kodu, żeby dodać nową regułę; typ
-  `substitution` (zamień X na Y), `existence` (zgłoś obecność wzorca), `occurrence` (za dużo
-  powtórzeń), `consistency` (niespójny wybór między dwoma wariantami w tym samym dokumencie).
-- **Niezależność od języka dla reguł własnych** — reguły oparte na wyrażeniach regularnych działają
-  na dowolnym tekście, w tym polskim. Przetestowano na tym serwerze: reguła `substitution` złapała
-  „agent AI", „customowy" i „setup" w polskim zdaniu i podała gotową poprawkę z własnym komunikatem
-  po polsku.
-- **Dwa gotowe pakiety open source na dysku** (`write-good`, `proselint`) — kontrola pisarstwa
-  angielskiego (strona bierna, słowa-wypełniacze typu „very"/„really", frazesy, hiperbola). **Uwaga:
-  oba pakiety są wyłącznie angielskie** — na polskim tekście reguły oparte na słowach angielskich
-  (np. „was"/„is") nie znajdą nic sensownego; do polskiej prozy trzeba napisać własne reguły (patrz
-  przepis 5).
-- **Filtrowanie i poziomy alarmu** — `--minAlertLevel`, `--filter` pozwalają np. blokować publikację
-  tylko na `error`, a `warning`/`suggestion` traktować jako informację.
-- **Szybkość** — pojedynczy plik wykonywalny Go, skan pojedynczego dokumentu w ułamku sekundy.
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `vale` (plik wykonywalny Go) |
+| wersja | vale version 3.19.0 |
+| pakiety angielskie | `write-good`, `proselint` w `/danaco-nexus/danaco-programs/dokumenty/vale/program/styles` |
+| style polskie w paczce | `assets/styles/TypografiaPL` (Pauza, Cudzyslow, Spacje, Kolokwializmy), `assets/styles/Marka` (Terminologia) |
+| kody wyjścia | 0 brak alertów na poziomie `error`; 1 są błędy; 2 błąd konfiguracji (`E100`, `E201`) |
+| czas | ok. 0,01 s na plik |
 
-## Kiedy NIE używać i czym zastąpić
+Kiedy co innego: pisownia polska — `hunspell`, `cspell`; gramatyka i interpunkcja — `languagetool`;
+automatyczna poprawa typografii — `typograf`; literówki w kodzie — `codespell`; styl kodu —
+lintery języka.
 
-- **Literówki pojedynczych słów** (np. „recieve") — to `typos` (angielski) albo `hunspell -d pl_PL`
-  (polski). `vale` domyślnie nie ma słownika ortograficznego (choć da się dopiąć regułę `spelling`
-  z własnym słownikiem — rzadko warto, bo `hunspell`/`languagetool` robią to lepiej).
-  W testowanym zdaniu polskim vale nie zgłosiło błędu w słowie z literówką — to nie jego zadanie.
-- **Gramatyka i odmiana polska** (przypadki, zgoda rodzaju) — `vale` nie rozumie gramatyki, tylko
-  dopasowuje wzorce tekstowe. Do gramatyki polskiej: `languagetool`/`languagetool-server`.
-- **Kontrola stylu kodu źródłowego** — to `eslint`/`ruff`/`stylelint`/`biome`, nie `vale` (który
-  celowo pomija bloki kodu w dokumentach Markdown).
-- **Jednorazowe, ad hoc sprawdzenie jednego zdania bez configu** — `vale` bez pliku `.vale.ini`
-  (albo `--config`) i bez `BasedOnStyles` nic nie zrobi (zero reguł załadowanych) — zawsze potrzebny
-  minimalny config, patrz przepis 1.
+## Konfiguracja i opcje
 
-## Uruchamianie na serwerze Nexusa
+Bez `.vale.ini` (w katalogu bieżącym lub wyżej) albo `--config` program kończy się `E100 [.vale.ini
+not found]` i kodem 2. Minimalny plik:
 
-Polecenie: `vale` (katalog `dokumenty/vale` w nowym układzie, plik wykonywalny w
-`/danaco-nexus/danaco-programs/bin`, jest w `PATH`). Zweryfikowana wersja: `vale --version` →
-**vale version 3.19.0**.
-
-Pakiety stylów na dysku (`/danaco-nexus/danaco-programs/dokumenty/vale/program/styles`):
-- `styles/write-good/` — 8 reguł (Cliches, E-Prime, Illusions, Passive, So, ThereIs, TooWordy, Weasel).
-- `styles/proselint/` — ok. 30 reguł (Airlinese, AnimalLabels, Annotations, Apologizing, Archaisms,
-  But, Cliches, CorporateSpeak, Currency, Cursing, DateCase/Midnight/Redundancy/Spacing,
-  DenizenLabels, Diacritical, GenderBias, GroupTerms, Hedging, Hyperbole i inne).
-
-Oba pakiety trzeba wskazać w `.vale.ini` przez `StylesPath` (katalog `styles/`) i `BasedOnStyles`.
-Vale nie ma żadnych modeli AI ani danych zewnętrznych do pobierania — całość to statyczne pliki YAML
-+ jeden plik wykonywalny, praca w pełni offline, tylko CPU, bez okna.
-
-## Przegląd opcji istotnych w praktyce
-
-```
-vale [OPCJE] [wejście...]           # plik, kilka plików, katalog, albo `-` dla stdin
-```
-
-- `--config ŚCIEŻKA` — inny plik configu niż domyślny `.vale.ini` w katalogu bieżącym/nadrzędnym.
-  Przydatne przy kilku profilach (np. `.vale-marketing.ini` z ostrzejszymi regułami niż
-  `.vale-wewnetrzne.ini` do notatek roboczych).
-- `--output=JSON` — pełny wynik jako JSON (do przetwarzania przez `jq` albo przez agenta).
-  Domyślny `--output=line` to zwięzła tabela tekstowa do czytania przez człowieka.
-- `--minAlertLevel=error|warning|suggestion` — próg wyświetlania. Przetestowano:
-  `--minAlertLevel=error` na dokumencie z samymi `warning`/`suggestion` dał „0 errors, 0 warnings
-  and 0 suggestions" — użyteczne jako bramka „czy blokować publikację", bo `warning`/`suggestion`
-  nie wpływają wtedy na kod wyjścia.
-- `--glob='*.{md,txt}'` — filtr rozszerzeń przy skanowaniu katalogu. Przetestowano na katalogu z
-  plikiem `.md` i `.txt` — `--glob='*.md'` sprawdził tylko plik Markdown.
-- `--filter='WYRAŻENIE'` — filtr po polu wyniku, np. `--filter='.Name == "write-good.Weasel"'`
-  pokazuje tylko alerty z jednej konkretnej reguły — przydatne przy debugowaniu nowej reguły albo
-  przy chwilowym wyciszeniu reszty.
-- `--no-exit` — zawsze kod wyjścia 0, nawet przy błędach — do trybu „tylko informacyjnie", gdy nie
-  ma blokować niczego automatycznego.
-- `--ignore-syntax` — sprawdza plik linia po linii bez parsowania formatu (np. plik `.txt` bez
-  struktury Markdown) — omija czasem mylące założenia parsera o strukturze dokumentu.
-- `-v`, `--version` / `-h`, `--help`.
-
-## Format pliku reguły (typ `substitution` — najbardziej praktyczny dla terminologii marki)
-
-```yaml
-# styles/Danaco/Terminologia.yml
-extends: substitution
-message: "Użyj '%s' zamiast '%s' (słownik terminów Danaco)."
-level: error
-ignorecase: true
-swap:
-  'agent AI': 'agent'
-  'setup': 'ustawienia'
-  'customowy': 'niestandardowy'
-```
-Przetestowano na tym serwerze na polskim zdaniu „Ten agent AI wymaga customowy setup przed pierwszym
-uruchomieniem." — `vale` zwrócił trzy błędy `error` z gotową poprawką dla każdego, po polsku, kod
-wyjścia 1 (bo `level: error` i domyślny próg wyświetlania obejmuje błędy). To **kluczowy wzorzec** dla
-Danaco: `vale` sam nie zna polskiego, ale reguła `substitution` to zwykłe dopasowanie tekstu (z opcją
-`ignorecase`), więc działa identycznie na polskim i angielskim.
-
-Inne przydatne typy reguł: `existence` (zgłoś każde wystąpienie wzorca, bez sugerowanej poprawki —
-np. zakazane słowa bez zamiennika), `occurrence` (zgłoś, gdy dany wzorzec powtarza się w dokumencie
-więcej niż `max` razy — np. to samo słowo kluczowe cztery razy w jednym akapicie), `consistency`
-(zgłoś niespójność, gdy dokument miesza dwa warianty tej samej rzeczy, np. „e-mail" i „email").
-
-## Przepisy krok po kroku (przetestowane na tym serwerze)
-
-**1. Minimalny config i pierwsze uruchomienie na angielskim tekście**
 ```ini
-# .vale.ini
-StylesPath = /danaco-nexus/danaco-programs/dokumenty/vale/program/styles
-MinAlertLevel = suggestion
-
-[*.md]
-BasedOnStyles = write-good
-```
-```bash
-vale przyklad.md
-```
-Wynik próby: 9 alertów (6 warning + 3 suggestion) na 2-zdaniowym akapicie ze stroną bierną i słowami-
--wypełniaczami — `vale` poprawnie znalazł `E-Prime` (użycie „is"/„was"), `Illusions`+`Weasel` (powtórzone
-„very"), `TooWordy` („it was"), `Passive` (dwa zdania w stronie biernej). Kod wyjścia 0, bo
-`MinAlertLevel = suggestion` nie ustawia `level: error` na żadnej regule z `write-good`.
-
-**2. Wynik jako JSON do przetwarzania**
-```bash
-vale --output=JSON przyklad.md | jq '.[] | length'
-```
-Wynik próby: JSON z listą alertów per plik, każdy wpis z polami `Check`, `Line`, `Message`,
-`Severity` — gotowe do zbudowania raportu albo do zliczenia alertów per reguła.
-
-**3. Bramka „blokuj publikację tylko na błędach krytycznych"**
-```bash
-vale --minAlertLevel=error dokument.md; echo "kod: $?"
-```
-Wynik próby: na dokumencie z samymi `warning`/`suggestion` (żadnego `error`) polecenie zwróciło
-„0 errors" i kod wyjścia 0 — bezpieczne do wpięcia w proces publikacji materiałów portalu: `error`
-blokuje, `warning`/`suggestion` tylko informują.
-
-**4. Reguła terminologii marki po polsku (`substitution`)** — patrz sekcja wyżej, pełny test z
-komunikatem po polsku i kodem wyjścia 1 przy złamaniu reguły.
-```bash
-vale --config=.vale-danaco.ini polski.md
-```
-
-**5. Własny pakiet stylu tylko dla polskiego tekstu Danaco**
-```
-styles-danaco/
-└── Danaco/
-    └── Terminologia.yml
-```
-```ini
-# .vale-danaco.ini
-StylesPath = styles-danaco
+StylesPath = styles
 MinAlertLevel = suggestion
 [*.md]
-BasedOnStyles = Danaco
-```
-To wzorzec do zbudowania pełnego przewodnika stylu Danaco: każda reguła to osobny plik YAML w
-katalogu `Danaco/`, dodawanie nowej reguły = nowy plik, bez zmiany kodu.
-
-**6. Filtrowanie po nazwie reguły (debugowanie jednej reguły naraz)**
-```bash
-vale --config=.vale.ini --filter='.Name == "write-good.Weasel"' przyklad.md
-```
-Wynik próby: tylko 2 alerty `Weasel` (oba wystąpienia „very"), reszta reguł wyciszona — przydatne przy
-strojeniu nowej reguły bez szumu z pozostałych.
-
-**7. Skan całego katalogu z filtrem rozszerzeń**
-```bash
-vale --config=.vale.ini --glob='*.md' .
-```
-Wynik próby: w katalogu z plikiem `.md` i `.txt` o tej samej treści, `--glob='*.md'` sprawdził tylko
-plik Markdown — `.txt` pominięty mimo identycznej zawartości.
-
-**8. Łączenie dwóch pakietów stylu naraz (angielski tekst międzynarodowy)**
-```ini
-[*.md]
-BasedOnStyles = write-good, proselint
-```
-Daje szerszy zestaw reguł (styl + pisarstwo) na raz — dla treści, które mają iść po angielsku (np.
-strona produktowa dla klientów zagranicznych), zanim trafią do tłumaczenia.
-
-**9. Reguła `existence` — zakaz konkretnych sformułowań bez zamiennika**
-```yaml
-extends: existence
-message: "Unikaj obietnic bez pokrycia: '%s'."
-level: warning
-ignorecase: true
-tokens:
-  - 'gwarantujemy 100%'
-  - 'zawsze działa bezbłędnie'
-```
-Przydatne do reguł prawnych/marketingowych („nieuzasadnione twierdzenia" z przeglądu marki) —
-`existence` zgłasza samo wystąpienie, bez sugerowania konkretnej poprawki (bo nie ma jednej dobrej).
-
-**10. Reguła `occurrence` — za dużo powtórzeń tego samego słowa**
-```yaml
-extends: occurrence
-message: "Słowo '%s' powtórzone %d razy — rozważ synonimy."
-level: suggestion
-scope: paragraph
-ignorecase: true
-max: 3
-token: '\bagent\b'
-```
-Kontroluje monotonię tekstu (jedno słowo kluczowe użyte zbyt wiele razy w jednym akapicie) — dobre
-dla dłuższych materiałów portalu.
-
-**11. `--no-exit` do trybu czysto informacyjnego (bez blokowania procesu)**
-```bash
-vale --no-exit --config=.vale.ini katalog_dokumentacji/
-```
-Kod wyjścia zawsze 0, niezależnie od liczby i wagi alertów — użyj w krokach, które tylko mają
-wypisać raport (np. do logu agenta), a nie przerwać dalszy proces.
-
-**12. Sprawdzenie tylko zmienionych plików w gicie (wzorzec analogiczny do `typos`)**
-```bash
-git diff --name-only --diff-filter=ACMR -- '*.md' | xargs -r vale --config=.vale.ini --output=JSON \
-  | jq -s 'add'
-```
-Sprawdza tylko zmienione pliki Markdown w danym commicie/PR zamiast całej dokumentacji za każdym
-razem — szybsze w dużym repo (skala projektów www Danaco: 200+ podstron).
-
-**13. Pakiet stylu „TypografiaPL” – polska typografia i kolokwializmy (sprawdzone 01.10.2026)**
-
-Gotowe reguły w skillu: `/danaco-nexus/danaco-programs/katalog/skille/vale/references/TypografiaPL/` – `Pauza.yml`
-(dywiz ze spacjami → półpauza), `Cudzyslow.yml` (`"…"` → `„…”`), `Spacje.yml` (podwójna spacja, błąd),
-`Kolokwializmy.yml` (substitution: „w każdym bądź razie”, „ilość osób”, „w/w”, „póki co”).
-```bash
-mkdir -p styles && cp -r /danaco-nexus/danaco-programs/katalog/skille/vale/references/TypografiaPL styles/
-printf 'StylesPath = styles\nMinAlertLevel = suggestion\n[*.md]\nBasedOnStyles = TypografiaPL\n' > .vale.ini
-vale --output=line tekst.md          # 0,013 s, kod 1
-# tekst.md:3:1:TypografiaPL.Kolokwializmy:Napisz „w każdym razie” zamiast „W każdym bądź razie”.
-# tekst.md:3:37:TypografiaPL.Spacje:Podwójna spacja.
-# tekst.md:3:57:TypografiaPL.Pauza:Użyj półpauzy „–” zamiast dywizu ze spacjami.
-# tekst.md:4:1:TypografiaPL.Kolokwializmy:Napisz „liczba osób” zamiast „Ilość osób”.
-# tekst.md:4:48:TypografiaPL.Cudzyslow:Polskie cudzysłowy: „tekst”, nie "tekst".
-```
-```yaml
-# Pauza.yml – wzorzec reguły typu existence z dosłownym ciągiem
-extends: existence
-message: "Użyj półpauzy „–” zamiast dywizu ze spacjami."
-level: warning
-nonword: true
-tokens:
-  - ' - '
-```
-W regule `substitution` kolejność w komunikacie to **najpierw zamiennik, potem znalezisko**
-(`message: "Napisz „%s” zamiast „%s”."`) – pierwsza wersja z odwrotną kolejnością dawała mylące
-„Zamiast »w każdym razie« napisz »W każdym bądź razie«”. `nonword: true` – wzorzec dopasowuje znaki,
-nie całe słowa (potrzebne dla spacji, dywizów, cudzysłowów). Blok kodu Markdown (```` ``` ````) jest
-pomijany automatycznie – `echo "kod - nie sprawdzaj"` nie dał alertu.
-
-**14. Pisownia polska: Vale tylko częściowo – używaj hunspella**
-```yaml
-# Pisownia.yml – reguła spelling z polskim słownikiem
-extends: spelling
-message: "Nieznane słowo: „%s”."
-dicpath: /ścieżka/slowniki          # słownik w UTF-8 (patrz niżej)
-dictionaries: [pl_PL]
-```
-Próby: (1) słownik systemowy `/usr/share/hunspell/pl_PL.aff` jest w **ISO-8859-2** – Vale kończy się
-`E201:unable to compile [^dsz]n��$`; po konwersji (`iconv -f ISO-8859-2 -t UTF-8` obu plików i zmianie
-`SET ISO8859-2` na `SET UTF-8`) reguła działa, ale (2) **wykrywa tylko słowa bez polskich liter**
-(„Kozystamy”, „materialow”), a „Kożystamy” i „ksiązek” przechodzą bez uwag, (3) każde uruchomienie z
-regułą pisowni trwa **7,7 s** (wczytanie słownika) zamiast 0,013 s. Pisownię sprawdzaj więc osobno:
-```bash
-hunspell -d /usr/share/hunspell/pl_PL -l < tekst.md      # Kożystamy / ksiązek
-aspell --lang=pl list < tekst.md                         # to samo (skill aspell)
+BasedOnStyles = TypografiaPL, Marka
 ```
 
-**15. Wyłączanie reguł w tekście (cytaty, nazwy własne, przykłady błędów)**
-```markdown
-<!-- vale TypografiaPL.Pauza = NO -->
-Cytat - zostawiamy.
-<!-- vale TypografiaPL.Pauza = YES -->
+| Opcja | Działanie |
+|---|---|
+| `--config=PLIK` | inny plik konfiguracji (profil) |
+| `--output=line` / `JSON` | wiersz na alert / JSON do `jq` |
+| `--minAlertLevel=error` | tylko błędy — bramka publikacji |
+| `--glob='*.{md,mdx}'` | filtr plików przy katalogu |
+| `--filter='.Name == "Marka.Terminologia"'` | tylko wybrana reguła |
+| `--no-exit` | zawsze kod 0 (raport informacyjny) |
 
-<!-- vale off -->
-Całość  - wyłączona.
-<!-- vale on -->
+## Przepisy
+
+### Polski tekst: typografia, kolokwializmy i terminologia
+
+```bash przepis
+cp -r $SKILL_DIR/assets/styles .
+printf 'StylesPath = styles\nMinAlertLevel = suggestion\n[*.md]\nBasedOnStyles = TypografiaPL, Marka\n' > .vale.ini
+F='```'
+printf '# Oferta\n\nW każdym bądź razie  agent AI wymaga setup - prosto.\nIlość osób w zespole to "pięć".\n\n%s\necho "kod - nie sprawdzaj"\n%s\n' "$F" "$F" > t.md
+vale --output=line t.md || echo kod=$?
+# oczekiwane: t.md:3:1:TypografiaPL.Kolokwializmy:Napisz „w każdym razie” zamiast „W każdym bądź razie”.
+# oczekiwane: TypografiaPL.Spacje:Podwójna spacja.
+# oczekiwane: Marka.Terminologia:Użyj „agent” zamiast „agent AI”
+# oczekiwane: TypografiaPL.Pauza:Użyj półpauzy
+# oczekiwane: TypografiaPL.Cudzyslow:Polskie cudzysłowy
+# oczekiwane: kod=1
 ```
-Z czterech linii z dywizem alert dał tylko pierwszy, zwykły akapit (`kom.md:1:6`). Komentarze HTML są
-niewidoczne po renderowaniu Markdown, a wyjątek jest jawny w źródle – lepsze niż obniżanie poziomu
-reguły dla całego projektu.
 
-**16. Vale w bramce dokumentacji (lefthook, CI)**
-```yaml
-# fragment lefthook.yml
-pre-commit:
-  jobs:
-    - name: proza
-      glob: "*.{md,mdx,txt}"
-      run: vale --minAlertLevel=error {staged_files}
+Blok kodu Markdown jest pomijany (dywiz w `echo` nie dał alertu). Kod 1 wynika z reguł na poziomie
+`error` (Spacje, Terminologia). Słownik terminów klienta wpisujesz w `styles/Marka/Terminologia.yml`.
+
+### Bramka publikacji i raport JSON
+
+```bash przepis
+cp -r $SKILL_DIR/assets/styles .
+printf 'StylesPath = styles\n[*.md]\nBasedOnStyles = TypografiaPL, Marka\n' > .vale.ini
+printf 'Tekst - z dywizem i "cudzysłowem".\n' > ostrzezenia.md
+printf 'Agent AI  wymaga zmian.\n' > bledy.md
+vale --minAlertLevel=error ostrzezenia.md > /dev/null && echo bramka-przepuszcza
+vale --minAlertLevel=error bledy.md > /dev/null || echo bramka-blokuje
+vale --output=JSON ostrzezenia.md bledy.md > raport.json || true; jq '[.[] | .[]] | length' raport.json
+# oczekiwane: bramka-przepuszcza
+# oczekiwane: bramka-blokuje
+# oczekiwane: 4
 ```
-```bash
-vale --output=JSON tekst.md | jq '[.[]|.[]] | length'      # 5 – liczba alertów do raportu
-vale --minAlertLevel=error docs/                           # kod 1 tylko przy błędach
-# sprawdzone: z 5 alertów tekstu testowego został jeden – tekst.md:3:37:TypografiaPL.Spacje:Podwójna spacja.
+
+O kodzie wyjścia decyduje `level` reguł, nie liczba alertów: 20 ostrzeżeń daje 0, jeden `error`
+daje 1. W hooku commitów zostaw `--minAlertLevel=error`, resztę w raporcie redakcyjnym.
+
+### Wyjątki w tekście i tekst angielski
+
+```bash przepis
+cp -r $SKILL_DIR/assets/styles .
+printf 'StylesPath = styles\n[*.md]\nBasedOnStyles = TypografiaPL\n' > .vale.ini
+printf '<!-- vale TypografiaPL.Pauza = NO -->\nCytat - zostawiamy.\n<!-- vale TypografiaPL.Pauza = YES -->\n\nTekst - tu alert.\n' > k.md
+vale --output=line k.md || true
+printf 'StylesPath = /danaco-nexus/danaco-programs/dokumenty/vale/program/styles\n[*.md]\nBasedOnStyles = write-good\n' > en.ini
+printf 'This document was written by the team. It is very very good.\n' > en.md
+vale --config=en.ini --output=line en.md | cut -d: -f4 | sort -u
+# oczekiwane: k.md:5:6:TypografiaPL.Pauza
+# oczekiwane: write-good.Passive
+# oczekiwane: write-good.Weasel
 ```
-W bramce commitów zostaw tylko `error` (szybko, mało szumu), ostrzeżenia (`warning`) – w przeglądzie
-redakcyjnym i raporcie. Reguły pisowni (7,7 s) nie wpinaj w każdy commit – uruchamiaj `hunspell -l` na
-zmienionych plikach albo raz przed publikacją.
 
-## Jakość, wydajność, limity i pułapki
+Komentarz HTML wyłącza regułę tylko dla fragmentu (cytaty, nazwy własne, przykłady błędów) i jest
+niewidoczny po renderowaniu. `write-good` i `proselint` uruchamiaj tylko na tekstach angielskich.
 
-- **Czas**: pakiet reguł typu `existence`/`substitution` – 0,013 s na plik; reguła `spelling` z polskim
-  słownikiem – 7,7 s na każde uruchomienie (wczytanie i kompilacja słownika), niezależnie od długości tekstu.
-- **Słowniki systemowe w ISO-8859-2** (`/usr/share/hunspell/pl_PL.*`) – Vale wymaga UTF-8 (przepis 14);
-  hunspell i aspell czytają je bez konwersji.
+### Brak konfiguracji
 
-- **Pakiety gotowe są tylko angielskie.** Największa pułapka: uruchomienie `write-good`/`proselint`
-  na polskim tekście da fałszywe poczucie bezpieczeństwa („0 alertów") — bo reguły szukają
-  angielskich słów, których po prostu nie ma. Dla polskiej dokumentacji Danaco **zawsze** dopisz
-  własny pakiet reguł (`substitution`/`existence`/`occurrence`/`consistency`) albo traktuj
-  `write-good`/`proselint` wyłącznie jako narzędzie do treści anglojęzycznych.
-- **Brak configu = brak wyniku, nie błąd.** Uruchomienie `vale plik.md` bez żadnego `.vale.ini` w
-  drzewie katalogów nie zgłasza błędu — po prostu nic nie sprawdza (zero załadowanych reguł). Zawsze
-  sprawdzaj, czy plik configu faktycznie się znalazł (np. przez celowy błąd w ścieżce `StylesPath`
-  i obserwację komunikatu).
-- **Wydajność**: pojedynczy skan pliku to ułamek sekundy — nie wymaga `nice`/`ionice` z zasad
-  ZLECENIA (lekki program, nie model AI).
-- **Kod wyjścia zależy od `level` reguł, nie od samej ich liczby** — dokument z 20 alertami typu
-  `suggestion` zwróci 0, dokument z 1 alertem `error` zwróci 1. Projektując bramkę publikacji, dobierz
-  `level` reguł świadomie (co naprawdę ma blokować, a co tylko doradzać).
-- **`ignorecase` domyślnie `false`** w regułach `substitution`/`existence` — bez jawnego
-  `ignorecase: true` reguła terminologii nie złapie wariantu z wielkiej litery na początku zdania.
+```bash przepis
+printf 'Tekst.\n' > a.md
+vale a.md 2>&1 | grep -o 'E100 \[.vale.ini not found\]' || true
+vale a.md > /dev/null 2>&1 || echo kod=$?
+# oczekiwane: E100 [.vale.ini not found]
+# oczekiwane: kod=2
+```
 
-## Łączenie z innymi programami i weryfikacja wyniku
+## Pułapki
 
-- **Z `typos`**: `typos` łapie literówki pojedynczych angielskich słów, `vale` pilnuje stylu i
-  terminologii na poziomie zdania/dokumentu — uruchamiaj oba w pełnym przeglądzie tekstu.
-- **Z `hunspell`/`languagetool`**: ortografia i gramatyka polska — `vale` ich nie zastępuje.
-- **Z `git`**: wzorzec z przepisu 12 — sprawdzanie tylko zmienionych plików w PR.
-- **Z `jq`**: `--output=JSON` + `jq` do agregacji wyników w raport (np. liczba alertów per reguła,
-  per plik, do rankingu „które strony wymagają poprawek przed publikacją").
-- **Weryfikacja wyniku**: po dodaniu nowej reguły zawsze testuj ją najpierw `--filter` na małym
-  przykładzie z celowym złamaniem i celowym poprawnym zdaniem obok — potwierdź, że reguła łapie
-  jedno, a nie drugie (fałszywe pozytywy są łatwe przy niedopracowanym wyrażeniu regularnym).
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| „0 alertów” na polskim tekście | pakiety `write-good`, `proselint` są angielskie | style z `assets/styles` albo własne |
+| reguła nie łapie wyrazu na początku zdania | brak `ignorecase: true` | dodaj w regule |
+| `E201 Invalid value` przy `StylesPath` | kilka katalogów z dwukropkiem w jednym wierszu | powtórz klucz `StylesPath` |
+| komunikat „Napisz X zamiast Y” odwrócony | w `substitution` pierwszy `%s` to zamiennik | „Napisz „%s” zamiast „%s”.” |
+| reguła na spacje i znaki nie działa | dopasowanie całych słów | `nonword: true` |
+| literówki przechodzą | Vale nie sprawdza pisowni polskiej | `hunspell -d pl_PL -l` |
 
-## Checklista
+## Pliki paczki
 
-- [ ] `.vale.ini` w repozytorium, `StylesPath` z pakietami w repozytorium (np. `styles/TypografiaPL`,
-      `styles/Danaco` z terminologią marki), osobne sekcje dla `*.md`, `*.txt`, `*.html`.
-- [ ] Poziomy: `error` blokuje (spacje, zakazane słowa), `warning` – do poprawy przy redakcji, `suggestion` – informacyjnie.
-- [ ] Komunikaty reguł po polsku, z podaniem poprawnej formy; `substitution` w kolejności „zamiennik, znalezisko”.
-- [ ] Pisownia osobno (`hunspell`/`aspell` z `pl_PL`), nie regułą `spelling` Vale (pomija słowa z polskimi
-      literami).
-- [ ] Pakiet stylu wersjonowany razem z dokumentacją; zmiana reguły = przegląd wszystkich dokumentów.
-- [ ] Wyjątki w tekście komentarzami `<!-- vale … -->`, nie przez wyłączanie reguł globalnie.
-- [ ] W CI `--output=JSON` jako artefakt; kod wyjścia 1 = alerty na poziomie progu, 2 = błąd konfiguracji/reguły.
+- `assets/styles/TypografiaPL/Pauza.yml` — dywiz ze spacjami zamiast półpauzy; kopiuj z całym katalogiem do `styles/` projektu.
+- `assets/styles/TypografiaPL/Cudzyslow.yml` — proste cudzysłowy zamiast „”; kopiuj jak wyżej.
+- `assets/styles/TypografiaPL/Spacje.yml` — podwójne spacje (poziom `error`, blokuje bramkę); kopiuj jak wyżej.
+- `assets/styles/TypografiaPL/Kolokwializmy.yml` — kolokwializmy z gotowym zamiennikiem; rozszerzaj o zwroty klienta.
+- `assets/styles/Marka/Terminologia.yml` — wzór słownika terminów marki (`substitution`); uzupełnij terminami klienta.
+- `references/pakiety-i-reguly.md` — sięgnij przy tekstach angielskich, pisaniu własnych reguł (typy, pola) i łączeniu katalogów stylów.
 
-## Ścieżka nauki
+---
 
-1. Przepisy 1–3 – pierwsza konfiguracja, wynik JSON, bramka.
-2. Przepisy 4–5, 9–10, 13 – reguły po polsku: terminologia, zakazy, powtórzenia, typografia.
-3. Przepisy 6–8, 11–12, 15 – filtrowanie, katalogi, pakiety, tryb informacyjny, wyjątki w tekście.
-4. Przepisy 14, 16 – pisownia i bramka w hookach/CI.
-
-Zasada: Vale pilnuje tego, co da się opisać regułą (terminologia, typografia, zakazane zwroty);
-styl, ton i poprawność merytoryczną ocenia redaktor – raport Vale to lista kandydatów, nie wyrok.
-
-## Licencja
-
-`vale` — licencja MIT, open source, bez ograniczeń komercyjnych. Pakiety stylów na dysku:
-`write-good` — MIT; `proselint` — BSD-3-Clause. Żaden komponent nie jest modelem AI (statyczne
-reguły YAML + silnik Go) — brak ograniczeń licencyjnych do zaznaczania klientowi poza standardowymi
-notami open source w stopce projektu, jeśli wymagana.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `vale` · danaco-id-0468 · plik `SKILL.md`

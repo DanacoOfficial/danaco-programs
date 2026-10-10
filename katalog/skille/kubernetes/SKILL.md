@@ -1,7 +1,7 @@
 ---
 name: kubernetes
-description: "Praca z Kubernetes bez chmury: `kubectl` (zarządzanie zasobami klastra), `helm` (instalacja i aktualizacja aplikacji z wykresów) oraz `kind` (lokalny klaster w kontenerach podman/docker do testów). Sięgaj przy „wdroż na Kubernetes”, „postaw lokalny klaster”, „zainstaluj wykres Helm”, „kubectl apply/get/logs”, „przetestuj manifesty k8s lokalnie”, „debuguj poda”. Trzy narzędzia Apache-2.0 tworzące komplet do lokalnych wdrożeń i testów."
-license: Apache-2.0 (kubectl, Helm, kind)
+description: "Praca z Kubernetes bez chmury: `kubectl` (zarządzanie zasobami klastra), `helm` (instalacja i aktualizacja aplikacji z wykresów) oraz `kind` (lokalny klaster w kontenerach podman/docker do testów). Sięgaj przy „wdroż na Kubernetes”, „postaw lokalny klaster”, „zainstaluj wykres Helm”, „kubectl apply/get/logs”, „przetestuj manifesty k8s lokalnie”, „debuguj poda”. Trzy narzędzia tworzące komplet do lokalnych wdrożeń i testów."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # kubernetes — kubectl, helm, kind

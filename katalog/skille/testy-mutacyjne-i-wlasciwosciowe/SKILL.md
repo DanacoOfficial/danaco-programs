@@ -1,7 +1,7 @@
 ---
 name: testy-mutacyjne-i-wlasciwosciowe
 description: "Ocena i wzmacnianie testów ponad pokrycie linii: testy mutacyjne (cargo-mutants 27.1 dla Rust, StrykerJS 10 z vitest dla JS/TS) i testy właściwościowe (fast-check w JS/TS, Hypothesis 6.168 w Pythonie). Uczy czytać przeżyłe mutanty i dopisywać brakujące asercje, odróżniać mutanty równoważne, ustawiać progi i bramki CI (kody wyjścia), dobierać właściwości (round-trip, niezmiennik, monotoniczność, wyrocznia) i generatory skupione na granicach, korzystać ze shrinkingu i ziarna. Sięgaj, gdy pada: czy testy coś sprawdzają, mutation score, testy mutacyjne, przeżyłe mutanty, property-based testing, testy właściwościowe, fast-check, Hypothesis, stryker, cargo mutants, pokrycie 100% a błędy."
-license: "cargo-mutants — MIT/Apache-2.0; StrykerJS — Apache-2.0; fast-check — MIT; Hypothesis — MPL-2.0."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Testy mutacyjne i właściwościowe — czy testy naprawdę łapią błędy

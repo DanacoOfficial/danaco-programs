@@ -1,7 +1,7 @@
 ---
 name: narzedzia-system-procesy
 description: "Diagnoza stanu serwera i zarządzanie procesami podstawowymi narzędziami (ps, top, free, uptime, lsof, lsblk, kill, date, id, uname, which, sync, sleep, hostname) oraz /proc/pressure: czy serwer jest przeciążony przed ciężkim zadaniem, co zjada CPU, pamięć i dysk, kto trzyma plik albo port, jak bezpiecznie zatrzymać proces w tle, jak liczyć daty i strefy czasowe. Sięgaj po ten skill przy „serwer zwolnił”, „ile mam wolnej pamięci”, „czy mogę puścić model”, „który proces”, „plik zajęty”, „dysk pełny, a du nie widzi”, „zabij proces”, „jaka data za 7 dni / w Warszawie”."
-license: "GNU coreutils, util-linux, procps-ng, lsof — GPL-2.0/GPL-3.0-or-later; użycie komercyjne bez ograniczeń."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-system-procesy — diagnoza serwera i procesów
@@ -226,9 +226,3 @@ Potrzebne przed odłączeniem nośnika, przed twardym restartem i przed zrobieni
 - `narzedzia-archiwa-siec` — `ss`, `mtr`, `dig` dla problemów sieciowych.
 - `lnav` — przegląd dzienników (`journalctl -o short-iso > log.txt`) po diagnozie.
 - `shell-potoki-rownolegle` — dobór `-j` w `parallel` według przepisu 1.
-
-## 6. Licencja
-
-GNU coreutils (`date`, `sleep`, `sync`, `uname`, `id`, `hostname`), util-linux (`lsblk`, `findmnt`,
-`kill`), procps-ng (`ps`, `top`, `free`, `uptime`, `vmstat`), lsof — licencje GPL, bez ograniczeń
-użycia komercyjnego.

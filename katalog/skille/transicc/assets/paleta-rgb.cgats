@@ -1,0 +1,18 @@
+KolorMarki
+# skill: transicc
+# danaco-id: danaco-id-0618
+# program: transicc
+# plik: assets/paleta-rgb.cgats
+NUMBER_OF_FIELDS 4
+BEGIN_DATA_FORMAT
+SAMPLE_ID RGB_R RGB_G RGB_B
+END_DATA_FORMAT
+NUMBER_OF_SETS 3
+BEGIN_DATA
+Iris 75 59 255
+Zielen 0 166 81
+Tlo 11 11 15
+END_DATA
+# ---
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `transicc` · danaco-id-0618 · plik `assets/paleta-rgb.cgats`

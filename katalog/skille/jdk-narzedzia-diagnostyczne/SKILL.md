@@ -1,6 +1,7 @@
 ---
 name: jdk-narzedzia-diagnostyczne
 description: "Rzadziej używane narzędzia JDK 21: jdeprscan (audyt użycia API przestarzałego i przeznaczonego do usunięcia przed migracją Javy, także w cudzych JAR-ach), jhsdb (agent serwisowy: stos, sterta i zakleszczenia z żywej JVM przez sudo albo z pliku core), jstatd i rmiregistry (zdalne statystyki JVM), jmod i jimage (moduły JPMS, obraz modułów, okrojony runtime przez jlink), serialver (serialVersionUID). Sięgaj przy „czy ta biblioteka zadziała na nowszej Javie”, „JVM wisi i jstack nie pomaga”, „analiza zrzutu core procesu Javy”, „zbuduj moduł / mały runtime”, „zgodność serializacji klasy”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # jdk-narzedzia-diagnostyczne — jdeprscan, jhsdb, jstatd, jmod, jimage, serialver
@@ -205,4 +206,3 @@ Javy — JSON/Protobuf (skill `buf`).
 - `analiza-statyczna-java-kotlin` — SpotBugs/PMD po jdeprscan, gdy migracja obejmuje też porządki w kodzie.
 - `kotlinc` — kod Kotlina skanuje się jdeprscan tak samo (to bajtkod JVM).
 
-Licencja: Temurin JDK 21 — GPLv2 z Classpath Exception.

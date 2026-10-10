@@ -1,8 +1,8 @@
 ---
 name: qrencode
-description: "qrencode 4.1.1: zwykły kod QR, także Micro QR, z tekstu lub adresu do PNG, SVG, EPS albo w terminalu (ASCII, UTF8), z poziomem korekcji od L do H, rozmiarem modułu, marginesem, DPI oraz kolorem planu i tła. OBOWIĄZKOWO użyj, gdy materiał (ulotka, wizytówka, opakowanie, plakat, strona, prezentacja) ma zawierać kod QR prowadzący do adresu lub tekstu, do kodu QR z adresem strony w PNG lub SVG, czarno-białego kodu na druk i do podglądu kodu w terminalu. Format wybiera opcja t, a nie rozszerzenie pliku; kod zawsze weryfikuj odczytem zbarimg. Kody w kolorach marki z logo daje qr-marka, wektorowe z osobnym kolorem wzorców segno, a EAN i DataMatrix zint."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qrencode: biblioteka LGPL-2.1-or-later, narzędzie GPL-2.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-grafika, narzędzie uruchom"
+description: "Koduje tekst lub adres w zwykły kod QR, także Micro QR (qrencode 4.1.1), z tekstu lub adresu do PNG, SVG, EPS albo w terminalu (ASCII, UTF8), z poziomem korekcji od L do H, rozmiarem modułu, marginesem, DPI oraz kolorem planu i tła. OBOWIĄZKOWO użyj, gdy materiał (ulotka, wizytówka, opakowanie, plakat, strona, prezentacja) ma zawierać kod QR prowadzący do adresu lub tekstu, do kodu QR z adresem strony w PNG lub SVG, czarno-białego kodu na druk i do podglądu kodu w terminalu. Format wybiera opcja t, a nie rozszerzenie pliku; kod zawsze weryfikuj odczytem zbarimg. Kody w kolorach marki z logo daje qr-marka, wektorowe z osobnym kolorem wzorców segno, a EAN i DataMatrix zint."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0603
   program: qrencode
@@ -156,8 +156,9 @@ identify -format '%wx%h\n' duzy.png
 
 ```bash przepis
 qrencode -d 300 -s 10 -o dpi300.png "https://danaco-group.pl/oferta"
-identify -format 'dpi=%x\n' dpi300.png
-# oczekiwane: dpi=118.11
+identify -format 'dpi=%x %U\n' dpi300.png
+# oczekiwane: dpi=118.1
+# oczekiwane: PixelsPerCentimeter
 ```
 
 ### Przepis 8: rozszerzenie nie decyduje o formacie
@@ -187,10 +188,15 @@ qrencode -t UTF8 -m 1 "https://danaco-group.pl/oferta" | wc -l | grep -qv '^0$' 
 
 ### Przepis 11: treść ze standardowego wejścia
 
+Treść czytana jest ze standardowego wejścia tylko wtedy, gdy nie podasz jej argumentem. Myślnik `-` na końcu nie oznacza wejścia: `qrencode` zakoduje znak „-” jako treść kodu (sprawdzone 10.10.2026), a potok zostanie pominięty.
+
 ```bash przepis
-echo -n "https://danaco-group.pl/z/A001" | qrencode -o stdin.png -
+echo -n "https://danaco-group.pl/z/A001" | qrencode -o stdin.png
 zbarimg --raw -q stdin.png
+echo -n "https://danaco-group.pl/z/A001" | qrencode -o mysl.png -
+zbarimg --raw -q mysl.png | sed 's/^/z myślnikiem: /'
 # oczekiwane: https://danaco-group.pl/z/A001
+# oczekiwane: z myślnikiem: -
 ```
 
 ### Przepis 12: adres ze znakami specjalnymi przez plik
@@ -224,8 +230,8 @@ Jasny kod na ciemnym tle nie daje odczytu, a `zbarimg` kończy się kodem 4.
 
 ```bash przepis
 qrencode --foreground=FFFFFF --background=0B0D14 -o odwrocony.png "https://danaco-group.pl/oferta"
-zbarimg --raw -q odwrocony.png > /dev/null
-echo "kod=$?"
+kod=0; zbarimg --raw -q odwrocony.png > /dev/null || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=4
 ```
 
@@ -462,11 +468,6 @@ Skrypt nie nadpisuje listy ani nie usuwa wyników; powtórne uruchomienie w tym 
 - `references/weryfikacja-i-alternatywy.md`: sięgnij po nią, gdy weryfikujesz kod odczytem, nakładasz go na tło, potrzebujesz logo, wektorowych wzorców lub kodów
   kreskowych, albo diagnozujesz nieskanowalny kod.
 - `scripts/generuj-i-sprawdz.sh`: uruchom go z listą treści i katalogiem wynikowym, żeby wygenerować kody i sprawdzić każdy odczytem.
-
-## Licencja programu
-
-Biblioteka `libqrencode` jest wydawana na licencji GNU LGPL w wersji 2.1 lub nowszej, a narzędzie wiersza poleceń na licencji GNU GPL w wersji 2 lub nowszej. Wywoływanie
-go jako zewnętrznego procesu na serwerze nie nakłada ograniczeń na wygenerowane obrazy.
 
 ---
 

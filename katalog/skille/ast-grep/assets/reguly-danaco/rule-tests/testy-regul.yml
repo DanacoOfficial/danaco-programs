@@ -1,0 +1,136 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly-danaco/rule-tests/testy-regul.yml
+# Testy valid/invalid wszystkich reguł zestawu; dokumenty YAML rozdziela ---.
+id: go-defer-w-petli
+valid:
+  - |
+    func f(pliki []string) {
+    	for _, p := range pliki {
+    		func() {
+    			h, _ := os.Open(p)
+    			defer h.Close()
+    		}()
+    	}
+    }
+  - |
+    func g() {
+    	h, _ := os.Open("a")
+    	defer h.Close()
+    }
+invalid:
+  - |
+    func f(pliki []string) {
+    	for _, p := range pliki {
+    		h, _ := os.Open(p)
+    		defer h.Close()
+    	}
+    }
+---
+id: go-sklejanie-sprintf
+valid:
+  - |
+    func f(l []float64) string {
+    	var b strings.Builder
+    	for _, v := range l {
+    		b.WriteString(fmt.Sprintf("%.2f", v))
+    	}
+    	return b.String()
+    }
+  - |
+    func g(v float64) string {
+    	s := "x"
+    	s += fmt.Sprintf("%.2f", v)
+    	return s
+    }
+invalid:
+  - |
+    func f(l []float64) string {
+    	s := ""
+    	for _, v := range l {
+    		s += fmt.Sprintf("%.2f;", v)
+    	}
+    	return s
+    }
+---
+id: py-goly-except
+valid:
+  - |
+    try:
+        f()
+    except ValueError:
+        pass
+  - |
+    try:
+        f()
+    except Exception as e:
+        log(e)
+invalid:
+  - |
+    try:
+        f()
+    except:
+        pass
+---
+id: py-mutowalny-domyslny
+valid:
+  - "def f(a, b=None): pass"
+  - "def f(a, b=(1, 2)): pass"
+  - "def f(a, n: int = 0): pass"
+invalid:
+  - "def f(a, b=[]): pass"
+  - "def f(a, opcje={}): pass"
+  - "def f(a, b: list = []): pass"
+  - "def f(widziane=set()): pass"
+---
+id: py-porownanie-z-none
+valid:
+  - "if x is None: pass"
+  - "if x == 0: pass"
+invalid:
+  - "if x == None: pass"
+  - "ok = [v for v in l if v == None]"
+---
+id: py-rozne-od-none
+valid:
+  - "if x is not None: pass"
+invalid:
+  - "if x != None: pass"
+---
+id: ts-await-w-petli
+valid:
+  - "async function f(l) { await Promise.all(l.map(x => pobierz(x))) }"
+  - "async function f(l) { for (const x of l) { zadania.push(async () => { await pobierz(x) }) } }"
+invalid:
+  - "async function f(l) { for (const x of l) { await pobierz(x) } }"
+  - "async function f() { while (true) { const r = await kolejka.next(); if (!r) break } }"
+---
+id: ts-console-log
+valid:
+  - "logger.info('start')"
+  - "// console.log('w komentarzu')"
+  - "const s = 'console.log(x)'"
+  - "try { f() } catch (e) { console.log(e) }"
+invalid:
+  - "console.log('debug', x)"
+  - "function f() { console.log() }"
+---
+id: ts-luzna-nierownosc
+valid:
+  - "if (a !== b) {}"
+  - "if (x != null) {}"
+invalid:
+  - "if (a != 0) {}"
+---
+id: ts-luzna-rownosc
+valid:
+  - "if (a === b) {}"
+  - "if (x == null) {}"
+  - "if (undefined == y) {}"
+invalid:
+  - "if (a == b) {}"
+  - "const ok = wiek == '18'"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly-danaco/rule-tests/testy-regul.yml`

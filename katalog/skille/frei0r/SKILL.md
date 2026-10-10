@@ -1,6 +1,7 @@
 ---
 name: frei0r
 description: "Ponad 100 efektów i przejść wideo frei0r (glow, cartoon, vignette, pixelizacja, kluczowanie, korekcje kolorów, przejścia miksujące dwa obrazy) w /usr/lib/frei0r-1, wywoływanych przez filtr `frei0r` w ffmpeg9 (nie w domyślnym ffmpeg 7) albo przez `melt`/Kdenlive/Shotcut jako usługi `frei0r.<nazwa>`. Sięgaj po ten skill, gdy potrzebny jest gotowy efekt/przejście wideo bez pisania własnego filtra shader/GLSL — pojedynczy efekt (blur, glow, winieta, pixelizacja, detekcja krawędzi) na jednym klipie albo przejście/blend między dwoma klipami w projekcie MLT."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # frei0r — biblioteka efektów i przejść wideo (ffmpeg9, melt)
@@ -225,9 +226,3 @@ zobaczysz. Ostateczna bramka to podgląd klatki ze środka ujęcia w pełnej roz
   (`alphamerge` + efekt frei0r na tle).
 - `lutgen` (program) — gradacja kolorystyczna produkcji zamiast łańcucha korekt frei0r.
 - `ffmpeg-quality-metrics` (program) — VMAF/SSIM po efekcie, gdy wynik idzie do finalnego kodowania.
-
-## 8. Licencja
-
-`frei0r-plugins`: w większości GPL-2.0-or-later (pojedyncze wtyczki MIT/LGPL). Licencja dotyczy
-kodu wtyczek, nie wyprodukowanego wideo — użycie w materiałach klienckich jest bezpieczne.
-`ffmpeg9` i MLT: GPL-2.0-or-later.

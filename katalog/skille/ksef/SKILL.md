@@ -1,166 +1,173 @@
 ---
 name: ksef
-description: "Krajowy System e-Faktur (KSeF 2.0) z wiersza poleceń — `ksef` (ksef-client, pełny klient: profile środowisk TEST/DEMO/PROD, uwierzytelnienie tokenem, wysyłka i pobieranie faktur ustrukturyzowanych FA(3), UPO, status publiczny Latarni) oraz `ksef-narzedzia` (walidacja plików XML faktur wobec oficjalnego XSD FA(3) całkowicie offline, plus logowanie i generowanie tokenu na środowisku TEST wbudowanym certyfikatem testowym, bez żadnego klucza klienta). Sięgaj po ten skill przy: przygotowaniu integracji fakturowania z KSeF dla klienta, walidacji wygenerowanych faktur XML przed wysyłką, sprawdzeniu bieżącego stanu/awarii systemu KSeF, oraz przy nauce pełnego cyklu (uwierzytelnienie → wysyłka → UPO) na bezpiecznym środowisku testowym Ministerstwa Finansów, bez ryzyka dla rzeczywistych danych podatkowych klienta."
-license: "`ksef` (pakiet `ksef-client` 0.17.1) i `ksef-narzedzia` (skrypt własny korzystający z biblioteki `ksef2`) — bez ograniczeń licencyjnych blokujących użycie. Sam Krajowy System e-Faktur to usługa państwowa (Ministerstwo Finansów), bezpłatna, obowiązkowa dla podatników VAT od 2026/2027 — korzystanie podlega przepisom prawa podatkowego, nie regulaminowi komercyjnemu."
+description: "Obsługuje Krajowy System e-Faktur KSeF 2.0 z wiersza poleceń (ksef-client 0.17.1): profile środowisk TEST, DEMO i PROD, logowanie tokenem albo podpisem XAdES, wysyłka faktur FA(3) online i wsadowo z czekaniem na status i UPO, lista i pobieranie faktur, sesje wznawialne, eksport, status awarii w Latarni, wynik JSON. Używaj zawsze, gdy zadanie brzmi: wyślij fakturę do KSeF i pobierz UPO, pobierz faktury zakupowe firmy z KSeF, sprawdź, czy KSeF ma awarię, skonfiguruj integrację fakturowania klienta z KSeF, przećwicz cykl logowanie, wysyłka, UPO na środowisku testowym."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie, wymaga dostępu do api-test.ksef.mf.gov.pl (TEST) albo środowiska klienta; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0102
+  program: ksef
+  dziedzina: danaco
+  plik: SKILL.md
+  wersja-programu: "ksef-cli 0.17.1"
 ---
 
-# ksef — e-faktury FA(3): poprawne merytorycznie, wysłane, potwierdzone
+# ksef — klient KSeF 2.0
 
-Dwa polecenia: `ksef` (ksef-cli 0.17.1 — profile, logowanie, wysyłka, pobieranie, UPO, Latarnia)
-i `ksef-narzedzia` (walidacja XSD FA(3) offline, logowanie i token na TEST certyfikatem testowym).
-Plus `references/kontrola_fa3.py` — kontrola merytoryczna, której XSD nie robi.
+`ksef` (ksef-cli 0.17.1 z pakietu `ksef-client`, środowisko `dokumenty/api-pl/srodowisko`) prowadzi pełny cykl:
+profil środowiska, uwierzytelnienie, wysyłka faktury, status i UPO, odczyt faktur. Przygotowanie i kontrolę XML
+przed wysyłką robi osobny program `ksef-narzedzia` (walidacja XSD i skrypt kontroli merytorycznej w jego skillu).
 
-**Najważniejsza lekcja, sprawdzona 02.10.2026 na KSeF TEST:** faktura z błędną kwotą brutto
-(`P_15=1203.00` zamiast 1230.00) przeszła `ksef-narzedzia waliduj` (OK) i została **przyjęta przez
-KSeF** (`status_code: 200`, `Sukces`, nadany numer KSeF). KSeF sprawdza tylko schemat. Faktury
-przyjętej do KSeF nie da się usunąć ani podmienić — błąd naprawia wyłącznie faktura korygująca.
-Dlatego kontrola merytoryczna **przed** wysyłką jest obowiązkowym krokiem.
+**KSeF sprawdza tylko schemat.** Faktura z błędną kwotą zostaje przyjęta i dostaje numer KSeF (sprawdzone
+02.10.2026 na TEST), a przyjętej faktury nie da się usunąć — tylko skorygować. Przed `ksef send` zawsze
+kontrola merytoryczna i `ksef-narzedzia waliduj`.
 
-## 1. Wiedza dziedzinowa
+## Kiedy ten program, a kiedy inny
 
-**Obowiązek (stan prawny po nowelizacji ustawy o VAT z 2025 r.; przed wdrożeniem u klienta sprawdź
-komunikaty MF na ksef.podatki.gov.pl):** od 1.02.2026 — podatnicy ze sprzedażą powyżej 200 mln zł
-w 2024 r.; od 1.04.2026 — pozostali czynni podatnicy VAT; najmniejsi (sprzedaż dokumentowana
-fakturami do 10 000 zł brutto miesięcznie) — od 1.01.2027; kary za naruszenia — od 2027 r.
+| Zadanie | Program |
+|---|---|
+| wysyłka faktury, status, UPO | `ksef send online` |
+| lista i pobieranie faktur sprzedaży i zakupu | `ksef invoice list`, `ksef invoice download` |
+| awaria KSeF | `ksef lighthouse status` |
+| walidacja XML wobec XSD, kontrola sum, token TEST | `ksef-narzedzia` |
+| status VAT nabywcy, kurs do faktury w walucie | `biala-lista-vat`, `nbp-kursy do-faktury` |
+| własny kod integracji | `python-api-pl` (biblioteki `ksef_client`, `ksef2`) |
 
-**Skutki prawne, które wpływają na integrację:**
-- Faktura wysłana online jest wystawiona w dniu przesłania do KSeF, a otrzymana przez nabywcę w dniu
-  nadania numeru KSeF — nie w dniu z pola `P_1` ani dniu wysłania PDF-u mailem.
-- Nie ma „anulowania”. Błąd → faktura korygująca (`RodzajFaktury` = `KOR`) z `DaneFaKorygowanej`
-  (numer i numer KSeF faktury pierwotnej).
-- Tryby awaryjne: offline24 (wystawienie poza KSeF, przesłanie najpóźniej następnego dnia roboczego),
-  awaria ogłoszona przez MF w Latarni (dłuższy termin dosłania), awaria całkowita. Faktura
-  przekazywana nabywcy poza KSeF (wydruk, PDF) musi mieć kod QR weryfikacji; w trybie offline także
-  kod z certyfikatem wystawcy. To wymaga certyfikatu KSeF klienta — na TEST nie sprawdzone.
-- Konsument (nabywca bez NIP) nie odbiera faktur z KSeF — dostaje wizualizację z kodem QR.
+## Przygotowanie sesji
 
-**Budowa FA(3)** (schemat `http://crd.gov.pl/wzor/2025/06/25/13775/`, `KodFormularza
-kodSystemowy="FA (3)" wersjaSchemy="1-0E"`):
-
-| Element | Zawartość | Na co uważać |
-|---|---|---|
-| `Naglowek` | kod formularza, `DataWytworzeniaFa`, `SystemInfo` | data wytworzenia nie może być z przyszłości |
-| `Podmiot1` | sprzedawca: `NIP`, `Nazwa`, `Adres` | NIP = NIP kontekstu logowania (inaczej brak uprawnień) |
-| `Podmiot2` | nabywca: NIP lub `BrakID`/`KodUE`+`NrVatUE`, adres, **`JST`, `GV`** (1/2 — czy jednostka samorządu, czy członek grupy VAT) | `JST` i `GV` są wymagane po `Adres` — ich brak to częsty błąd XSD |
-| `Podmiot3` | inni uczestnicy (odbiorca, płatnik, JST podrzędna) | opcjonalny |
-| `Fa` | `KodWaluty`, `P_1` data, `P_2` numer, sumy `P_13_x`/`P_14_x`, `P_15`, `Adnotacje`, `RodzajFaktury`, `FaWiersz`, `Platnosc` | sumy liczone według stawek, nie wierszy |
-
-Pola sum według stawki `P_12` (z XSD): 23/22 → `P_13_1`/`P_14_1`; 8/7 → `P_13_2`/`P_14_2`; 5 →
-`P_13_3`/`P_14_3`; 4/3 (ryczałt taksówek) → `P_13_4`; `0 KR` → `P_13_6_1`; `0 WDT` → `P_13_6_2`;
-`0 EX` → `P_13_6_3`; `zw` → `P_13_7`; `np I` → `P_13_8`; `np II` → `P_13_9`; `oo` (odwrotne
-obciążenie) → `P_13_10`; marża → `P_13_11`. `P_15` = suma wszystkich `P_13_x` + `P_14_x`.
-VAT liczy się od sumy netto danej stawki (zaokrąglenie do grosza), nie jako suma VAT z wierszy.
-
-`RodzajFaktury`: `VAT`, `KOR`, `ZAL` (zaliczkowa), `ROZ` (rozliczająca zaliczki), `UPR`
-(uproszczona do 450 zł/100 EUR), `KOR_ZAL`, `KOR_ROZ`. `FormaPlatnosci`: 1 gotówka, 2 karta,
-3 bon, 4 czek, 5 kredyt, 6 przelew, 7 mobilna. `Adnotacje` (`P_16`…`P_23`, `PMarzy`, `Zwolnienie`)
-są wymagane zawsze — wartości 1/2 lub „N” oznaczają tak/nie.
-
-Wzór kompletnej faktury: `/danaco-nexus/danaco-programs/dokumenty/api-pl/program/przyklad-fa3.xml`.
-
-## 2. Przepis główny — od danych do UPO
+`~` jest zamknięte do zapisu, a profil i sesja trafiają do `$HOME/.config/ksef-cli`. Keyringu brak, więc bez
+`KSEF_CLI_TOKEN_STORE_KEY` sesja nie przetrwa do następnego wywołania (`has_tokens: False`).
 
 ```bash
-export HOME=$TMPDIR/ksef-dom KSEF_CLI_TOKEN_STORE_KEY='fraza-lokalna-zadania'   # ~ jest zamknięte do zapisu
+export HOME=$TMPDIR/ksef-dom KSEF_CLI_TOKEN_STORE_KEY='fraza-lokalna-zadania'
 mkdir -p "$HOME"
-R=/danaco-nexus/danaco-programs/katalog/skille/ksef/references
+```
 
-# 1. kontrola merytoryczna i schematu — obie muszą dać OK
-python3 $R/kontrola_fa3.py faktura.xml && ksef-narzedzia waliduj faktura.xml
+## Cykl od faktury do UPO
 
-# 2. profil i logowanie (TEST: token z certyfikatu testowego; PROD: token klienta w zmiennej KSEF_TOKEN)
-ksef-narzedzia test-token --nip 5261040828 --opis "integracja-proba" --zapisz "$TMPDIR/tok.txt"   # plik 600
+```bash
+ksef-narzedzia test-token --nip 5261040828 --opis "integracja-proba" --zapisz "$TMPDIR/tok.txt"
 ksef init --name t --env TEST --context-type nip --context-value 5261040828 --non-interactive --set-active
-KSEF_TOKEN=$(cat "$TMPDIR/tok.txt") ksef auth login-token        # → Authentication successful, saved: True
-
-# 3. wysyłka z czekaniem na status i UPO
+KSEF_TOKEN=$(cat "$TMPDIR/tok.txt") ksef auth login-token
 ksef send online --invoice faktura.xml --wait-status --wait-upo --save-upo upo.xml
 ```
-Sprawdzone 02.10.2026: token 3,9 s, wysyłka ze statusem i UPO 3,1 s → `status_code: 200`,
-`ksef_number: 5261040828-20261002-1A3868C00000-09`, `upo.xml` 5460 B.
 
-Ważne szczegóły:
-- `--opis` tokenu musi mieć co najmniej 5 znaków (`g10` → `ValidationError … string_too_short`).
-- Token **nigdy** jako `--ksef-token` w argumencie (widoczny w `ps`; program sam ostrzega) —
-  zmienna `KSEF_TOKEN` albo ukryty monit.
-- Bez `KSEF_CLI_TOKEN_STORE_KEY` (brak keyringu) sesja nie przetrwa do następnego wywołania:
-  `ksef auth status` → `has_tokens: False`.
-- `HOME` przestaw na katalog zadania — profil i sesja trafiają do `$HOME/.config/ksef-cli`.
-- 5261040828 (GUS) to NIP powszechnie używany na publicznym, współdzielonym TEST — widać tam cudze
-  faktury (`E2E-VAT`, `E2E-KOR-KSEF`).
+Sprawdzone 02.10.2026: wysyłka ze statusem i UPO 3,1 s → `status_code: 200`, numer KSeF, `upo.xml` 5460 B.
+10.10.2026: token 4 s, logowanie, `health check` PASS, lista faktur.
 
-**Wynik jest dobry, gdy:** kontrola merytoryczna i XSD dały OK, `status_code` 200, UPO zapisane na
-dysku, numer KSeF zapisany w systemie sprzedaży przy fakturze (będzie potrzebny do korekty).
+- Token klienta (PROD) tylko w zmiennej `KSEF_TOKEN`, nigdy jako `--ksef-token` w argumencie (widoczny w `ps`).
+- NIP `Podmiot1` faktury musi być NIP kontekstu logowania, inaczej brak uprawnień.
+- Numer KSeF zapisuj przy fakturze w systemie sprzedaży — jest potrzebny do korekty.
 
-## 3. Kontrola merytoryczna (`references/kontrola_fa3.py`)
+## Przepisy
 
-Sprawdza: sumy kontrolne NIP stron, ilość × cena = wartość wiersza, suma wierszy danej stawki =
-`P_13_x`, `P_14_x` = netto × stawka (±0,01), `P_15` = netto + VAT, `P_1` nie z przyszłości, termin
-płatności ≥ `P_1`, suma kontrolna IBAN rachunku, `DaneFaKorygowanej` dla korekt. Kod 0 — OK, 2 — błędy.
+Każdy przepis ustawia `HOME` na katalog przepisu, więc nie zostawia profili w koncie.
 
-Sprawdzone na wzorze z czterema wprowadzonymi błędami (XSD dla tego pliku: `OK`):
+### Wersja
+
+```bash przepis
+export HOME=$PWD
+ksef --version
+# oczekiwane: ksef-cli 0.17.1
 ```
-BLAD	zla.xml
-  blad:  wiersz 1: ilosc 2.0000 x cena 1000.00 != wartosc 1000.00
-  blad:  P_14_1=230.50, a 1000.00 x 23% = 230.00
-  blad:  P_15=1203.00, a suma netto + VAT = 1230.50
-  blad:  termin platnosci 2026-09-01 przed data wystawienia 2026-09-28
+
+### Status Latarni w JSON
+
+```bash przepis
+export HOME=$PWD
+ksef --json lighthouse status | jq -r '"ok=\(.ok) status=\(.data.status != null)"'
+# oczekiwane: ok=true status=true
 ```
-Wiersze w cenach brutto (`P_11A`) skrypt tylko zgłasza jako uwagę — sumy liczy wtedy system
-klienta inaczej. Czego skrypt nie sprawdza (decyzja księgowa): czy stawka pasuje do towaru,
-czy wymagany jest mechanizm podzielonej płatności (`P_18A`), czy nabywca jest czynnym podatnikiem
-VAT (`biala-lista-vat` ze skilla `api-pl`).
 
-## 4. Walidacja XSD (`ksef-narzedzia waliduj`)
+### Profil środowiska TEST
 
-```bash
-ksef-narzedzia waliduj a.xml b.xml        # wiersz OK/BLAD na plik; kod 1, gdy którykolwiek błędny; bez sieci
+```bash przepis
+export HOME=$PWD KSEF_CLI_TOKEN_STORE_KEY=fraza-przepisu
+ksef init --name t --env TEST --context-type nip --context-value 5261040828 --non-interactive --set-active > /dev/null
+ksef --json profile list | jq -r '.data.profiles[0] | "\(.name) \(.env) \(.base_url)"'
+# oczekiwane: t TEST https://api-test.ksef.mf.gov.pl
 ```
-Komunikat wskazuje dokładne naruszenie, np. NIP spoza wzorca
-`[1-9]((\d[1-9])|([1-9]\d))\d{7}` albo `Element 'Podmiot2': Missing child element(s). Expected is one
-of (AdresKoresp, DaneKontaktowe, NrKlienta, IDNabywcy, JST)` — ten drugi pojawia się, gdy przy
-kopiowaniu bloków zgubisz `JST`/`GV` z `Podmiot2`. Przy zamianie stron faktury zamieniaj tylko
-`DaneIdentyfikacyjne` i `Adres`.
 
-## 5. Odczyt faktur i diagnostyka
+### Polecenie bez logowania: AUTH_ERROR i kod 3
 
-```bash
-ksef invoice list --from 2026-07-01 --to 2026-09-28 --page-size 50      # zakres najwyżej 100 dni
-ksef --json invoice list --from … --to …   # {ok, command, profile, data:{items:[{ksefNumber, invoiceHash, seller, buyer, netAmount, grossAmount}]}, errors, meta}
-ksef invoice download --ksef-number NUMER --out f.xml --overwrite         # sha256_base64 = invoiceHash z listy
-ksef health check                                                         # base_url, auth, token_store
-ksef lighthouse status; ksef lighthouse messages                         # komunikaty o awariach
-ksef-narzedzia test-logowanie --nip 5261040828                           # limity: 1 MB/fakturę (3 MB z załącznikiem), 10 000 faktur w sesji
+```bash przepis
+export HOME=$PWD KSEF_CLI_TOKEN_STORE_KEY=fraza-przepisu
+ksef init --name t --env TEST --context-type nip --context-value 5261040828 --non-interactive --set-active > /dev/null
+ksef --json invoice list --from 2026-10-01 --to 2026-10-10 > wynik.json || echo "kod=$?"
+jq -r '.errors[0].code' wynik.json
+# oczekiwane: kod=3
+# oczekiwane: AUTH_ERROR
 ```
-- Zakres > 100 dni → lokalny `VALIDATION_ERROR` — dziel na okresy.
-- Latarnia na TEST wciąż pokazuje 02.10.2026 `TOTAL_FAILURE` z 31.01.2026 i `end: null` — patrz na
-  daty `start`/`published`; świeży wpis bez `end` traktuj jako trwającą awarię (tryb awaryjny).
-- `ksef send batch`, `ksef session` (sesje wznawialne), `ksef iz` (identyfikator zbiorczy, do 500
-  faktur), `ksef export` — dostępne, nie sprawdzane w tym skillu; zacznij od `--help` i limitów.
 
-## 6. Typowe błędy
+### Pełny cykl na TEST: token, logowanie, diagnostyka, lista
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| faktura przyjęta, a kwoty złe | KSeF sprawdza tylko schemat | `kontrola_fa3.py` przed wysyłką; po fakcie — korekta KOR |
-| `Missing child element(s) … JST` | brak `JST`/`GV` w `Podmiot2` | dodaj po `Adres` (`2`/`2` dla zwykłej firmy) |
-| `has_tokens: False` w kolejnym wywołaniu | brak zapisu sesji | `KSEF_CLI_TOKEN_STORE_KEY` + `HOME` zadania |
-| `KSeF token is required` | `KSEF_TOKEN` pusty | sprawdź plik tokenu (`--zapisz` nie tworzy pliku przy błędzie) |
-| `string_too_short` przy tokenie | `--opis` krótszy niż 5 znaków | dłuższy opis |
-| `Permission denied` w `~/.config` | `~` zamknięte do zapisu | `HOME=$TMPDIR/…` |
-| `Date range exceeds KSeF limit` | > 100 dni | porcje ≤ 100 dni |
-| brak uprawnień przy wysyłce | NIP `Podmiot1` ≠ kontekst logowania | ten sam NIP w profilu i fakturze |
+```bash przepis
+# limit: 300
+export HOME=$PWD KSEF_CLI_TOKEN_STORE_KEY=fraza-przepisu
+ksef-narzedzia test-token --nip 5261040828 --opis "przepis-skilla-ksef" --zapisz "$PWD/tok.txt" > /dev/null
+ksef init --name t --env TEST --context-type nip --context-value 5261040828 --non-interactive --set-active > /dev/null
+KSEF_TOKEN=$(cat tok.txt) ksef auth login-token | grep -o 'saved: True'
+ksef --json health check | jq -r .data.overall
+ksef --json invoice list --from 2026-10-01 --to 2026-10-10 --page-size 10 | jq -r '"ok=\(.ok) has_more_typ=\(.data.has_more | type)"'
+# oczekiwane: saved: True
+# oczekiwane: PASS
+# oczekiwane: ok=true has_more_typ=boolean
+```
 
-## 7. Łączenie z innymi programami
+### Zakres dat powyżej 100 dni
 
-- `api-pl` (skill): karta kontrahenta z KRS, `biala-lista-vat` (status VAT i rachunek nabywcy),
-  `nbp-kursy do-faktury` (kurs z dnia poprzedzającego dla faktur w walucie, pola `P_14_xW`).
-- `xmllint --format` — czytelny podgląd XML; `jq` — wynik `ksef --json`.
-- `carbone-render`/`weasyprint` — wizualizacja faktury dla nabywcy bez KSeF (pamiętaj o kodzie QR).
-- Odoo (`/danaco-nexus/danaco-programs/aplikacje/odoo`, moduł `l10n_pl_edi`) — gdy klient potrzebuje pełnego
-  systemu fakturowania zamiast skryptów.
+```bash przepis
+# limit: 300
+export HOME=$PWD KSEF_CLI_TOKEN_STORE_KEY=fraza-przepisu
+ksef-narzedzia test-token --nip 5261040828 --opis "przepis-skilla-ksef" --zapisz "$PWD/tok.txt" > /dev/null
+ksef init --name t --env TEST --context-type nip --context-value 5261040828 --non-interactive --set-active > /dev/null
+KSEF_TOKEN=$(cat tok.txt) ksef auth login-token > /dev/null
+ksef invoice list --from 2026-01-01 --to 2026-10-10 2>&1 || echo "kod=$?"
+# oczekiwane: Date range exceeds KSeF limit
+# oczekiwane: kod=2
+```
 
-## 8. Licencja
+### Wysyłka faktury z UPO
 
-`ksef-client` 0.17.1 i `ksef-narzedzia` (na bibliotece `ksef2`) — użycie komercyjne bez ograniczeń.
-KSeF — bezpłatna usługa Ministerstwa Finansów; środowisko TEST służy wprost do testów integracji.
+```bash przepis-bez-uruchomienia
+# powód: tworzy fakturę z numerem KSeF we współdzielonym środowisku TEST przy każdym uruchomieniu
+ksef send online --invoice faktura.xml --wait-status --wait-upo --save-upo upo.xml
+```
+
+### Pobranie faktury i logowanie podpisem
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga numeru KSeF faktury dostępnej w kontekście; logowanie XAdES wymaga certyfikatu klienta
+ksef invoice download --ksef-number NUMER_KSEF --out faktura.xml --overwrite
+ksef auth login-xades --help
+```
+
+## Pułapki
+
+1. **Bez `KSEF_CLI_TOKEN_STORE_KEY`** sesja nie jest zapisywana; każde polecenie po logowaniu kończy się
+   `AUTH_ERROR` (kod 3).
+2. **`HOME`** przestaw na katalog zadania — `~` jest zamknięte do zapisu.
+3. **Zakres `invoice list`** najwyżej 100 dni (`VALIDATION_ERROR`, kod 2); dziel okres na części.
+   Kontrola uprawnień (`AUTH_ERROR`, kod 3) jest wcześniej niż kontrola zakresu.
+4. **`--page-size`** przyjmuje 10–250.
+5. **PROD wysyła prawdziwe faktury** — ćwicz na `--env TEST`; TEST jest publiczny, z cudzymi fakturami próbnymi.
+6. **Latarnia** pokazuje też stare komunikaty bez `end`; oceniaj daty `start` i `published`.
+7. **`--json`** stoi przed podpoleceniem (`ksef --json invoice list`); wynik ma pola `ok`, `command`, `profile`,
+   `data`, `errors`, `meta`.
+8. **`send batch`, `session`, `iz`, `export`** są dostępne, ale nie sprawdzone w tej paczce; zacznij od
+   `--help` i limitów (`ksef-narzedzia test-logowanie`).
+
+## Wynik jest dobry, gdy
+
+Kontrola merytoryczna i XSD dały OK, `status_code` 200, UPO zapisane na dysku, numer KSeF zapisany przy fakturze,
+a środowisko (TEST albo PROD) podane w raporcie.
+
+## Pliki paczki
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/obowiazek-i-tryby-awaryjne.md](references/obowiazek-i-tryby-awaryjne.md) | gdy ustalasz terminy obowiązku klienta, skutki prawne wysyłki, korektę albo postępowanie przy awarii KSeF |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ksef` · danaco-id-0102 · plik `SKILL.md`

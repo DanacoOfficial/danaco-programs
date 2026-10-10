@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: semgrep
+# danaco-id: danaco-id-0086
+# program: semgrep
+# plik: scripts/bramka-sast.sh
 # Bramka SAST (semgrep, lokalne reguły, offline): sam dobiera zestawy reguł do języków i frameworków
 # wykrytych w katalogu, dokłada generic/secrets i reguły własne Danaco, skanuje także pliki
 # nieśledzone przez git, scala trafienia wielu reguł w tej samej linii, wypisuje podsumowanie.
@@ -11,7 +15,7 @@ set -uo pipefail
 KAT="${1:?podaj katalog}"; shift
 R=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly
 TU="$(dirname "$(realpath "$0")")"
-BLOKUJ=ERROR; WLASNE="$TU/reguly-danaco"; BASE=""; SARIF=""; WYN="wyniki/semgrep"; POKAZ=0
+BLOKUJ=ERROR; WLASNE="$TU/../assets/reguly-danaco"; BASE=""; SARIF=""; WYN="wyniki/semgrep"; POKAZ=0
 while [ $# -gt 0 ]; do case "$1" in
   --blokuj) BLOKUJ="$2"; shift 2;; --wlasne) WLASNE="$2"; shift 2;; --bez-wlasnych) WLASNE=""; shift;;
   --baseline) BASE="$2"; shift 2;; --sarif) SARIF="$2"; shift 2;; --wyniki) WYN="$2"; shift 2;;
@@ -72,3 +76,6 @@ for e in d["errors"][:5]:
     print(f"  [błąd] {e.get('type')}: {str(e.get('message'))[:150]}")
 sys.exit(1 if any(WAGA[m["waga"]] >= WAGA[blokuj] for m in miejsca.values()) else 0)
 PY
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `semgrep` · danaco-id-0086 · plik `scripts/bramka-sast.sh`

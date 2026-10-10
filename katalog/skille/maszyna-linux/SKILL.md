@@ -4,7 +4,7 @@ description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez g
 strefa: linux
 system: "Debian 13"
 opis_maszyny: "Debian 13 bez grafiki, z sudo i internetem: budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt), kontenery podman, przeróbki programów serwera i kod wymagający roota."
-license: "Debian 13 – wolne licencje pakietów (DFSG); QEMU – GPL v2; obraz dockur jako nośnik QEMU – MIT."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # maszyna-linux — Debian 13 strefy środowisk

@@ -1,6 +1,7 @@
 ---
 name: rust
 description: "Łańcuch narzędzi Rust 1.98.1 na serwerze Danaco (toolchain stable przez rustup 1.29.1): cargo (build, run, test, check, doc, add, clippy, fmt, nextest i inne wtyczki), rustc (edycja domyślna 2015!), rustdoc, rustfmt 1.9.0, clippy 0.1.98, rust-analyzer (LSP i diagnostyka całego projektu z wiersza poleceń), debugery rust-gdb (GDB 17.1) i rust-lldb (LLDB 21.1.8) w trybie wsadowym. Nie działają: rls, cargo miri (brak nightly), rust-gdbgui (brak gdbgui). CARGO_HOME jest tylko do odczytu — 412 crate'ów z pamięci podręcznej działa offline, nowe wymagają CARGO_HOME konta. Sięgaj po ten skill przy „zbuduj projekt Rust”, „uruchom testy cargo”, „clippy i fmt przed commitem”, „dodaj zależność z crates.io”, „Permission denied w registry cargo”, „skompiluj jeden plik .rs”, „debuguj program Rust”, „diagnostyka rust-analyzer bez edytora”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Rust 1.98.1 — cargo, rustc, clippy, rustfmt, rust-analyzer, debugery
@@ -34,7 +35,7 @@ uruchamiają narzędzia z `…/rustup/toolchains/stable-x86_64-unknown-linux-gnu
 |---|---|
 | Testy dotknięte zmianą i testy mutacyjne w repozytorium | `bramka` (dla Rusta: `cargo nextest`/`cargo test` na zmienionych pakietach, `cargo-mutants --in-diff`) |
 | Paczki `.deb`, instalatory, kompilacja krzyżowa, SBOM | wtyczki `cargo deb`, `cargo packager`, `cargo zigbuild`, `cargo xwin` — skill `cargo-pakowanie` |
-| Audyt zależności i licencji | `cargo audit`, `cargo deny`, `osv-scanner`, `trivy` |
+| Audyt zależności | `cargo audit`, `cargo deny`, `osv-scanner`, `trivy` |
 | Pokrycie kodu | `cargo llvm-cov` |
 | Wykrywanie UB w `unsafe` | na serwerze brak (miri wymaga nightly) — testy, `debug_assert!`, przegląd `unsafe` |
 | Formatowanie innych języków | `prettier`, `ruff format`, `gofmt` |
@@ -349,12 +350,6 @@ nightly, którego instalacja należy do właściciela serwera.
    ślad stosu przy panice (`RUST_BACKTRACE=1 cargo run`).
 7. **Produkcja.** Przepis 14 i skill `cargo-pakowanie`: release, rozmiar binarki, paczki; bramka `--jakosc`
    z mutacjami na zmianach.
-
-## 11. Licencja
-
-Rust, cargo, rustfmt, clippy, rust-analyzer, rustup — podwójna licencja MIT lub Apache-2.0; teksty licencji
-i praw autorskich leżą w `/danaco-nexus/danaco-programs/kod/rust/rustup/toolchains/stable-x86_64-unknown-linux-gnu/share/doc/rust/`
-(`COPYRIGHT.html`, katalog `licenses/`). GDB (GPL-3.0) i LLDB (Apache-2.0 z wyjątkiem LLVM) to pakiety systemowe.
 
 ## Polecenie cargo-nextest
 

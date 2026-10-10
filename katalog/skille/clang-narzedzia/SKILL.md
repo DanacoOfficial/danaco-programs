@@ -1,6 +1,7 @@
 ---
 name: clang-narzedzia
 description: "Analiza statyczna i styl kodu C/C++: bear (compile_commands.json — na serwerze trzeba odfiltrować wpisy -cc1), clang-tidy 21 z plikiem .clang-tidy i run-clang-tidy, cppcheck 2.19 (projektowo, --error-exitcode), scan-build (tylko pliki faktycznie kompilowane — make clean!), clang-format z bramką --dry-run --Werror i git clang-format dla zmienionych linii, clangd --check. Sięgaj przy „przejrzyj kod C/C++ analizatorem”, „ustaw clang-tidy w projekcie”, „formatowanie C++ w CI”, „scan-build nic nie znalazł”, „compile_commands.json”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # clang-narzedzia — bear, clang-tidy, cppcheck, scan-build, clang-format, clangd
@@ -168,5 +169,3 @@ edytorem i agentem: skill `serwery-jezyka-lsp`.
 - `jakosc-i-bezpieczenstwo-repozytorium` — include-what-you-use (porządki w `#include`).
 - `lefthook` — `git clang-format --diff` jako hak pre-commit.
 - `semgrep`, `ast-grep` — własne reguły wzorców dla C/C++.
-
-Licencje: narzędzia LLVM — Apache-2.0 z wyjątkami LLVM; cppcheck — GPL-3.0; bear — GPL-3.0.

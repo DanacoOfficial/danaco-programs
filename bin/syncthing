@@ -1,1 +1,5 @@
-/usr/bin/syncthing
+#!/bin/sh
+# Syncthing 2.1.5: synchronizacja katalogów P2P. Stan instancji zawsze w --home=katalog projektu;
+# samoczynne aktualizacje wyłączone, bo katalog programu jest tylko do odczytu.
+export STNOUPGRADE=1
+exec /danaco-nexus/danaco-programs/devops/syncthing/program/syncthing "$@"

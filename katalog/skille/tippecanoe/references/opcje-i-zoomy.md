@@ -21,7 +21,7 @@ weryfikację archiwum opisuje `references/potok-osm-i-weryfikacja.md`, a podstaw
 | `-o plik.pmtiles` lub `plik.mbtiles` | plik wyjściowy; format wynika z rozszerzenia |
 | `-l NAZWA` | nazwa warstwy w kafelku; bez niej nazwa pliku wejściowego |
 | `-n`, `--name` | nazwa archiwum w metadanych |
-| `-A`, `--attribution` | atrybucja w metadanych; dla danych OSM wymagana licencją ODbL |
+| `-A`, `--attribution` | tekst atrybucji w metadanych |
 | `-zg` | automatyczny dobór maksymalnego przybliżenia według gęstości danych |
 | `-z N` | jawne maksymalne przybliżenie |
 | `-Z N` | jawne minimalne przybliżenie |

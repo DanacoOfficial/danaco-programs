@@ -30,7 +30,7 @@ Jak to czytać:
 Pomiar potrzebuje trzech składników z paczki: serwera ASGI, klienta `requests` i skryptu czekającego na gotowość.
 
 1. Skopiuj `scripts/minimalna.py`, `scripts/klient-http.py` i `scripts/czekaj-na-gotowosc.sh` do katalogu roboczego.
-2. Uruchom `uvicorn minimalna:app --host 127.0.0.1 --port 20830 --log-level warning &` i zapamiętaj numer procesu.
+2. Uruchom `$S/python -m uvicorn minimalna:app --host 127.0.0.1 --port 20830 --log-level warning &` i zapamiętaj numer procesu.
 3. Poczekaj na gotowość: `bash czekaj-na-gotowosc.sh 20830 /`.
 4. Zmierz wariant bez instrumentacji: `$S/python klient-http.py 500 20830 /`.
 5. Zmierz wariant z instrumentacją i wyłączonym eksporterem.
@@ -44,13 +44,13 @@ Skrypt `klient-http.py` wypisuje wiersz w postaci `500 żądań: 0.256 ms/żąda
 # limit: 180
 S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
-uvicorn minimalna:app --host 127.0.0.1 --port 20830 --log-level warning &
+$S/python -m uvicorn minimalna:app --host 127.0.0.1 --port 20830 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20830 /
 $S/python klient-http.py 50 20830 /
 OTEL_SERVICE_NAME=pomiar OTEL_TRACES_EXPORTER=none OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none \
   opentelemetry-instrument $S/python klient-http.py 50 20830 /
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: 50 żądań
 ```
 

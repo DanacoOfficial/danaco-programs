@@ -1,6 +1,14 @@
+---
+skill: pdfcpu
+danaco-id: danaco-id-0429
+program: pdfcpu
+plik: references/opisy-i-polecenia.md
+temat: "Pełna tabela podkomend pdfcpu 0.15 i składnia opisów nakładek, układów i ramek"
+---
+
 # pdfcpu — pełna tabela podkomend i składnia opisów
 
-Materiał uzupełniający do `SKILL.md`. Czytaj, gdy potrzebujesz komendy spoza 13 przepisów w głównym pliku, albo dokładnej składni ciągu `opis` używanego przez `watermark`, `stamp`, `nup`, `booklet`, `boxes`, `poster`.
+Kiedy czytać ten plik: gdy potrzebujesz podkomendy spoza przepisów w `SKILL.md` albo dokładnej składni ciągu opisu używanego przez `watermark`, `stamp`, `nup`, `booklet`, `boxes` i `poster`.
 
 ## Pełna lista podkomend (`pdfcpu help`, wersja 0.15.0)
 
@@ -102,3 +110,8 @@ else
   exit 1
 fi
 ```
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pdfcpu` · danaco-id-0429 · plik `references/opisy-i-polecenia.md`

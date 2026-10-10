@@ -1,13 +1,7 @@
 ---
 name: jakosc-i-bezpieczenstwo-repozytorium
 description: "Siedem niezależnych narzędzi do statycznej i historycznej kontroli jakości oraz bezpieczeństwa repozytorium kodu, każde dla innego języka lub innej warstwy: `zizmor` (luki w workflow GitHub Actions — wstrzyknięcia przez szablon, nadmiarowe uprawnienia, niebezpieczne wyzwalacze jak `pull_request_target`), `checkstyle` (styl kodu Java wg reguł Google/Sun/własnych), `ktlint` (lint i automatyczne formatowanie Kotlina), `code-maat` (analiza historii git — gorące punkty, sprzężenia zmian między plikami, autorstwo, wiek modułów), `git-sizer` (czy repozytorium git jest za duże — wielkie pliki, głęboka historia, przed migracją/klonowaniem), `include-what-you-use`/`iwyu` (brakujące i zbędne `#include` w C/C++), `squawk` (migracje PostgreSQL pod kątem blokad tabel i niebezpiecznych zmian schematu). Sięgaj po ten skill, gdy zadanie klienta Nexusa to: „sprawdź nasze workflow CI pod kątem bezpieczeństwa”, „popraw styl tego kodu Java/Kotlin przed scaleniem”, „które pliki w tym repo zmieniają się razem/najczęściej”, „czy to repozytorium nie jest rozdęte przed przeniesieniem”, „uporządkuj nagłówki w tym pliku C++”, „sprawdź tę migrację SQL zanim pójdzie na produkcję”."
-license: >
-  Mieszane, sprawdzone bezpośrednio na serwerze (nie z pamięci) — szczegóły w sekcji 8. zizmor: MIT.
-  ktlint: MIT. git-sizer: MIT (nie Apache — częsta pomyłka, zweryfikowano plikiem LICENSE.md).
-  squawk: Apache-2.0. include-what-you-use: licencja University of Illinois/NCSA (BSD-podobna).
-  checkstyle: LGPL-2.1 — copyleft słaby, dotyczy kodu SAMEGO checkstyle. code-maat: GPL-3.0 — copyleft
-  silny, dotyczy kodu SAMEGO code-maat. Żadna z tych licencji nie ogranicza analizowania cudzych
-  repozytoriów tymi narzędziami ani nie nakłada obowiązków na wynik analizy (raporty, CSV, JSON).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Jakość i bezpieczeństwo repozytorium — siedem narzędzi statycznej i historycznej analizy
@@ -324,7 +318,7 @@ ktlint "src/**/*.kt"
 języków: `standard:class-signature` (sygnatura z więcej niż jednym parametrem MUSI się rozbić na
 wiele linii), `standard:function-expression-body` (funkcja z pojedynczym `return` powinna być
 zapisem wyrażeniowym `fun x(): T = ...`, nie blokiem). Kod wyjścia **1** (zweryfikowane osobno, bez
-zakłócenia przez potok — patrz pułapka 6.3).
+zakłócenia przez potok — patrz pułapka 6.2).
 
 ### 5.7 ktlint — autoformat i weryfikacja idempotencji
 
@@ -571,23 +565,12 @@ zwraca kod samego kompilatora (zwykle `0`, nawet z sugestiami) — sprawdzaj tek
 `git-sizer` i `code-maat` to narzędzia czysto raportujące, nie bramki — nie polegaj na ich kodzie
 wyjścia jako sygnale pass/fail.
 
-**6.2 Pliki LICENSE wewnątrz uber-jarów bywają mylące — zweryfikowano na tym serwerze.** Wewnątrz
-`checkstyle-14.3.0-all.jar` plik `META-INF/LICENSE.txt` to w rzeczywistości **Apache License 2.0**
-(bo to jar-parasol zawierający dziesiątki zależności, każda z własną licencją zebraną przez wtyczkę
-budującą) — to NIE jest licencja samego Checkstyle, która jest LGPL-2.1 (potwierdzone niezależnie
-notatką instalacyjną serwera). Ten sam efekt w `code-maat-1.0.4-standalone.jar`: plik `LICENSE.txt`
-w korzeniu archiwum to licencja BSD biblioteki testowej Hamcrest (przypadkowo dołączonej przez
-narzędzie budujące na sam wierzch archiwum), nie licencja GPL-3.0 samego code-maat. **Wniosek
-praktyczny**: przy uber-jarach nie ufaj pierwszemu znalezionemu `LICENSE*` w archiwum — sprawdzaj
-źródło projektu (README instalacyjne, stronę projektu) dla licencji WŁAŚCIWEGO programu, jar-pliki z
-zależnościami pokazują tylko przypadkową licencję jednej z wielu wbudowanych bibliotek.
-
-**6.3 Kody wyjścia sprawdzaj bez pośrednictwa potoku.** `polecenie | tee plik.txt; echo $?` sprawdza
+**6.2 Kody wyjścia sprawdzaj bez pośrednictwa potoku.** `polecenie | tee plik.txt; echo $?` sprawdza
 kod wyjścia **`tee`** (prawie zawsze `0`), nie polecenia właściwego — łatwa do przeoczenia pułapka
 przy pierwszym kontakcie z tymi narzędziami w skrypcie. Do sprawdzenia prawdziwego kodu wyjścia: uruchom bez
 potoku (`polecenie > plik 2>&1; echo $?`) albo czytaj `${PIPESTATUS[0]}` w bashu.
 
-**6.4 `ktlint` w wersji 1.x jest z domyślnym stylem bardzo rygorystyczny.** Styl `standard`
+**6.3 `ktlint` w wersji 1.x jest z domyślnym stylem bardzo rygorystyczny.** Styl `standard`
 (następca `ktlint_official`) wymaga rozbicia sygnatury funkcji/konstruktora na wiele linii, gdy ma
 więcej niż jeden parametr (niezależnie od długości linii w naszym teście — sekcja 5.6/5.7), i
 preferuje zapis wyrażeniowy zamiast bloku z pojedynczym `return`. Zespół przyzwyczajony do
@@ -597,30 +580,30 @@ złagodzić, jedyna droga to `.editorconfig` z jawnym wyłączeniem konkretnych 
 intellij_idea`; nie zakładaj, że `ktlint` bez konfiguracji da wynik zgodny z „przeciętnym” stylem
 Kotlina sprzed kilku lat.
 
-**6.5 `code-maat` — progi domyślne odcinają małe repozytoria, i to jest zamierzone.** Sekcja 5.12
+**6.4 `code-maat` — progi domyślne odcinają małe repozytoria, i to jest zamierzone.** Sekcja 5.12
 pokazuje pustą odpowiedź `coupling` z progami domyślnymi na 6-commitowym repo. To nie błąd — na
 prawdziwym repozytorium klienta (setki/tysiące commitów) próg domyślny 5 wspólnych rewizji właśnie
 odsiewa przypadkowe, jednorazowe zbiegi okoliczności i zostawia tylko powtarzalne wzorce. Obniżaj
 progi wyłącznie do testów/małych repozytoriów, nie kopiuj obniżonych wartości wprost do analizy
 repozytorium produkcyjnego klienta.
 
-**6.6 `code-maat` — ostatnie wydanie z 2023, ale format logu jest stabilny.** Brak rozwoju od kilku
+**6.5 `code-maat` — ostatnie wydanie z 2023, ale format logu jest stabilny.** Brak rozwoju od kilku
 lat (potwierdzone notatką instalacyjną: „Ostatnie wydanie 2023 — stabilne, bez rozwoju”) oznacza, że
 nowsze opcje `git log` (np. zmiany w obsłudze `--follow` dla przenoszonych plików) mogą nie być
 uwzględnione — trzymaj się dokładnie udokumentowanego formatu eksportu z sekcji 4/5.9, nie
 eksperymentuj z własnym formatem `--pretty`.
 
-**6.7 `include-what-you-use` wymaga kodu, który się kompiluje — sekcja 5.14 to nie ciekawostka,
+**6.6 `include-what-you-use` wymaga kodu, który się kompiluje — sekcja 5.14 to nie ciekawostka,
 tylko codzienna pułapka.** Prawdziwy projekt klienta ma zwykle własne katalogi nagłówków (`-I`),
 makra warunkowe (`-D`) i standard języka inny niż domyślny Clanga — bez podania tych samych flag,
 jakich używa prawdziwy kompilator projektu, `iwyu` zgłosi błędy kompilacji zamiast sensownych
 sugestii. Stąd zalecenie z 5.16: dla realnego projektu zawsze przez `iwyu_tool -p KATALOG_BUILD` z
 prawdziwym `compile_commands.json`, nie ręcznie zgadywane flagi.
 
-**6.8 `git-sizer` sam niczego nie naprawia.** Po zdiagnozowaniu problemu (np. `levelOfConcern` > 1
+**6.7 `git-sizer` sam niczego nie naprawia.** Po zdiagnozowaniu problemu (np. `levelOfConcern` > 1
 na `maxBlobSize`) naprawa to osobny krok innym narzędziem — patrz sekcja 7.
 
-**6.9 Wydajność.** Cztery natywne binarki (`zizmor`, `git-sizer`, `include-what-you-use`, `squawk`)
+**6.8 Wydajność.** Cztery natywne binarki (`zizmor`, `git-sizer`, `include-what-you-use`, `squawk`)
 odpowiadają w pojedynczych milisekundach do ok. 0,2 s nawet z narzutem uruchomienia procesu. Trzy
 narzędzia na JVM (`checkstyle`, `ktlint`, `code-maat`) mają narzut startu maszyny wirtualnej rzędu
 0,8–2 s **niezależny od rozmiaru wejścia** przy małych plikach testowych — na realnym repozytorium
@@ -652,7 +635,7 @@ analizy.
   jest ryzyko”.
 
 **Weryfikacja wyniku bez otwierania edytora:**
-- `checkstyle`/`ktlint`: kod wyjścia (uważając na pułapkę 6.1/6.3) plus `-f xml`/`--reporter=json` do
+- `checkstyle`/`ktlint`: kod wyjścia (uważając na pułapkę 6.1/6.2) plus `-f xml`/`--reporter=json` do
   zliczenia naruszeń skryptem (`python3 -c "import json;print(len(json.load(open('r.json'))))"`).
 - `zizmor`: `--format json` + `jq 'length'` albo analogiczny skrypt Pythona; SARIF (5.2) dla
   narzędzi, które umieją go wyświetlić.
@@ -665,47 +648,7 @@ analizy.
 - `squawk`: `--reporter json` + `rule_name` per ustalenie; ostateczna weryfikacja migracji to zawsze
   próba na kopii bazy, nie sam wynik lintu.
 
-## 8. Licencja
-
-Każda z poniższych zweryfikowana bezpośrednio na serwerze (plik LICENSE obok instalacji,
-plik README instalacyjny dołączony przez instalator paczki, `--version`/`--help`) — nie z pamięci.
-
-- **zizmor** — **MIT**. Plik `LICENSE` wewnątrz `zizmor-1.30.1.dist-info/licenses/LICENSE` zawiera
-  wprost tekst „The MIT License (MIT), Copyright (c) 2024 William Woodruff”. Bez ograniczeń użycia
-  komercyjnego.
-- **checkstyle** — **LGPL-2.1**. Potwierdzone notatką instalacyjną serwera. **To copyleft słaby** —
-  dotyczy rozpowszechniania zmodyfikowanej wersji SAMEGO Checkstyle (biblioteki), nie nakłada żadnych
-  wymagań na kod, który Checkstyle jedynie analizuje, ani na raporty, które produkuje. Uwaga
-  praktyczna: plik `META-INF/LICENSE.txt` wewnątrz dystrybuowanego jara `-all` pokazuje Apache-2.0 —
-  to licencja jednej z wielu bibliotek wbudowanych w uber-jar, nie licencja samego Checkstyle (patrz
-  pułapka 6.2).
-- **ktlint** — **MIT**. Potwierdzone notatką instalacyjną serwera (dystrybucja binarna nie zawiera
-  osobnego pliku LICENSE obok instalacji — źródłem jest oficjalne repozytorium projektu pinterest/
-  ktlint). Bez ograniczeń komercyjnych.
-- **code-maat** — **GPL-3.0**. Potwierdzone notatką instalacyjną serwera. **To copyleft silny** —
-  dotyczy dystrybucji zmodyfikowanej wersji SAMEGO code-maat; używanie go do analizy cudzego
-  repozytorium i publikowanie wyników tej analizy (CSV, raporty) nie jest objęte GPL. Ostrożność
-  potrzebna wyłącznie, gdyby ktoś chciał wziąć i redystrybuować sam zmodyfikowany kod code-maat.
-- **git-sizer** — **MIT**, nie Apache-2.0 (częste błędne skojarzenie z uwagi na autora GitHub).
-  Zweryfikowane wprost plikiem `LICENSE.md` obok binarki: „MIT License, Copyright (c) 2018 GitHub”.
-  Osobno dołączona biblioteka `spf13/pflag` (`LICENSE-spf13-pflag`) ma licencję BSD — dotyczy tylko
-  tej wewnętrznej zależności, nie zmienia licencji samego `git-sizer`.
-- **include-what-you-use** — licencja **University of Illinois/NCSA** (BSD-podobna, ten sam typ
-  licencji co LLVM/Clang, na których iwyu jest zbudowane). Zweryfikowane plikiem
-  `/danaco-nexus/danaco-programs/kod/iwyu/program/usr/share/doc/iwyu/copyright` (pakiet Ubuntu `iwyu` 8.23-1build1): „Copyright: Google and others
-  2010–2013, License: U-OF-I-BSD-LIKE”. Bez ograniczeń komercyjnych, wymaga zachowania informacji o
-  prawach autorskich.
-- **squawk** — **Apache-2.0**. Potwierdzone notatką instalacyjną serwera; dystrybucja binarna nie
-  niesie osobnego pliku LICENSE obok instalacji (pojedyncza binarka Rust bez metadanych
-  licencyjnych wbudowanych w czytelnej formie tekstowej — sprawdzono `strings`/`--help`, bez wyniku),
-  źródłem faktycznym jest oficjalne repozytorium `sbdchd/squawk`. Bez ograniczeń komercyjnych.
-
-**Wniosek dla pracy z klientem**: żadna z siedmiu licencji nie ogranicza używania tych narzędzi do
-analizy repozytorium klienta ani nie nakłada warunków na wynik tej analizy (raport, CSV, JSON, plik
-poprawiony przez `-F`/`--fix`) — copyleft LGPL-2.1/GPL-3.0 dotyczy wyłącznie ewentualnej dystrybucji
-zmodyfikowanego kodu SAMYCH `checkstyle`/`code-maat`, co jest poza zakresem typowego zadania Nexusa.
-
-## 9. Materiały uzupełniające
+## 8. Materiały uzupełniające
 
 `references/porownanie-i-konfiguracje.md` — tabela „który problem repozytorium → które narzędzie”
 (rozszerzona o sąsiednie narzędzia serwera dla kontrastu: `eslint`, `ruff`, `golangci-lint`, `clippy`

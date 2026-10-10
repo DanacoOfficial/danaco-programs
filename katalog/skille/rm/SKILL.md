@@ -1,7 +1,7 @@
 ---
 name: rm
-description: "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco-nexus/danaco-trash z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco-nexus/danaco-mail/server, odmawia usunięcia punktu montowania; kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba. Sięgaj po ten skill zawsze, gdy trzeba usunąć plik lub katalog na serwerze Nexusa, posprzątać pliki tymczasowe, odzyskać skasowany plik z kosza (mv z powrotem), usunąć plik o nazwie zaczynającej się od myślnika. Nie omijaj nakładki przez /usr/bin/rm, sudo rm ani find -delete: kasują trwale."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rm (nakładka Danaco): własność Danaco; wywołuje GNU coreutils (GPL-3.0-or-later)"
+description: "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco-nexus/danaco-trash z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco-nexus/danaco-mail/server, odmawia usunięcia punktu montowania; kosz czyści się codziennie o 21:45 UTC z wpisów starszych niż doba. Sięgaj po ten skill zawsze, gdy trzeba usunąć plik lub katalog na serwerze Nexusa, posprzątać pliki tymczasowe, odzyskać skasowany plik z kosza (mv z powrotem), usunąć plik o nazwie zaczynającej się od myślnika. Nie omijaj nakładki przez /usr/bin/rm, sudo rm ani find -delete: kasują trwale."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0336
@@ -94,7 +94,7 @@ Opcje, kody wyjścia, `sudo` i skrypty: `references/skrypty-sudo-i-opcje.md`. Ko
 1. W `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`), `/tmp`, `~/tmp` i `/danaco-nexus/danaco-mail/server` `rm` kasuje od razu, bez
    kosza: tam nie ma czego przywracać.
 2. W projektach i katalogu domowym wszystko trafia do kosza.
-3. Kosz czyści się codziennie o 00:00 UTC z wpisów starszych niż doba: odzyskuj w ciągu 24 do 48 godzin.
+3. Kosz czyści się codziennie o 21:45 UTC z wpisów starszych niż doba: odzyskuj w ciągu 24 do 48 godzin.
 4. Nie omijaj nakładki: `/usr/bin/rm`, `sudo rm`, `find -delete` kasują trwale. Pliki roota z koszem:
    `sudo /danaco-nexus/danaco-programs/bin/rm`.
 5. Nazwy zaczynające się od myślnika: `rm -- -plik` albo `rm ./-plik`.
@@ -206,7 +206,7 @@ Pierwsze wywołanie używa `/usr/bin/rm` (trwale), drugie nakładki (z koszem).
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | pliku nie ma w koszu | usunięty w `$TMPDIR`, `/tmp` lub katalogu `tmp` konta | tam kasowanie jest prawdziwe |
-| nie ma czego przywrócić po dwóch dobach | czyszczenie kosza o 00:00 UTC | odzyskuj w 24 do 48 godzin |
+| nie ma czego przywrócić po dwóch dobach | czyszczenie kosza o 21:45 UTC | odzyskuj w 24 do 48 godzin |
 | `rm -- -plik` zgłasza „brak argumentów” | stara wersja nakładki | od 01.10.2026 poprawione; `rm ./-plik` |
 | `-i` nie pyta | opcje pytające ignorowane | sprawdź listę przed `rm` |
 | `sudo rm` usunął trwale | `sudo` używa `/usr/bin/rm` | `sudo /danaco-nexus/danaco-programs/bin/rm` |
@@ -327,7 +327,7 @@ df -h /danaco
 ## 14. Diagnoza problemów w kolejności kontroli
 
 1. **Plik zniknął, a w koszu go nie ma.** Sprawdź, czy ścieżka była w wyjątku (`$TMPDIR`, `/tmp`, `tmp` konta).
-2. **Plik był w koszu, ale zniknął.** Minęła doba po czyszczeniu o 00:00 UTC; odzyskaj z kopii zapasowej lub gita.
+2. **Plik był w koszu, ale zniknął.** Minęła doba po czyszczeniu o 21:45 UTC; odzyskaj z kopii zapasowej lub gita.
 3. **`rm` odmawia.** Punkt montowania albo brak miejsca w koszu przy kopii międzydyskowej.
 4. **`mv` z kosza nadpisało plik.** Użyj `mv -n`.
 5. **Nazwa z myślnikiem nie działa.** `rm -- -plik` albo `rm ./-plik`.
@@ -453,12 +453,7 @@ serwerze (dane osobowe, klucze), samo `rm` w projekcie nie wystarczy: dane leż�
 poproś właściciela o trwałe usunięcie wpisu (`sudo /usr/bin/rm -rf /danaco-nexus/danaco-trash/<wpis>` na jego wyraźne
 polecenie). Dane wrażliwe Nexusa w katalogach roboczych aplikacji są kasowane od razu, bez kosza.
 
-## 22. Licencja programu
-
-Nakładka `rm` jest własnością Danaco (skrypt wewnętrzny). Wywołuje programy GNU coreutils (`mv`, `rm`, `stat`,
-`du`, `df`, `realpath`) i `mountpoint` z util-linux; nakładka ich nie rozpowszechnia, tylko wywołuje.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

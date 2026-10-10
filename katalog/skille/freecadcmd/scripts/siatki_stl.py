@@ -7,7 +7,7 @@
 Zmienne środowiskowe: FCSTD (plik, domyślnie produkt.FCStd) i OBIEKT (domyślnie Wynik).
 Wyniki w katalogu bieżącym: podglad.stl (odchylenia 0.5 / 0.5) i druk.stl (0.05 / 0.1);
 drukuje liczbę trójkątów każdej siatki.
-Uruchomienie: freecadcmd $SKILL_DIR/scripts/siatki_stl.py
+Uruchomienie: bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/siatki_stl.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

@@ -1,0 +1,3 @@
+#!/bin/sh
+# linkinator: sprawdza odnosniki (404, przekierowania) w katalogu strony albo pod adresem URL.
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/web/kontrola-stron/program/node_modules/.bin/linkinator "$@"

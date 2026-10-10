@@ -1,8 +1,8 @@
 ---
 name: faker
 description: "Generator realistycznych danych testowych (Faker 40.39, środowisko python-dokumenty): imiona, adresy, firmy, e-maile, telefony, IBAN, a z lokalizacją pl_PL także NIP, PESEL i REGON z poprawną sumą kontrolną; opcje -r (liczba rekordów), --seed (powtarzalność), -o (zapis do pliku), generator profile jako słownik Pythona. Sięgaj po faker zawsze, gdy trzeba wypełnić makietę, formularz, bazę demo albo test jednostkowy lub API realistycznymi, ale fikcyjnymi danymi osobowymi lub firmowymi, zamiast wymyślać dane ręcznie albo używać prawdziwych danych klienta. Lokalizację -l pl_PL podawaj jawnie."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program faker (biblioteka Faker): MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0133
   program: faker
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -92,7 +91,7 @@ Są dwa sposoby użycia:
 ### Gdzie działa
 
 - Program działa wyłącznie na danaco-nexus.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dane`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Jest to lekka operacja obliczeniowa; `nice`, `ionice` i `timeout` nie są potrzebne.
 
 ## 4. Wywołania i opcje
@@ -256,14 +255,14 @@ test -s nazwiska.txt && echo plik-utworzony
 ### 6.6. Błędny generator daje kod 1
 
 ```bash przepis
-faker nieistniejacyprovider > /dev/null 2>&1; echo "kod: $?"
+faker nieistniejacyprovider > /dev/null 2>&1 || echo "kod: $?"
 # oczekiwane: kod: 1
 ```
 
 ### 6.7. Błędna lokalizacja daje kod 2
 
 ```bash przepis
-faker -l xx_XX name > /dev/null 2>&1; echo "kod: $?"
+faker -l xx_XX name > /dev/null 2>&1 || echo "kod: $?"
 # oczekiwane: kod: 2
 ```
 
@@ -319,21 +318,9 @@ faker -l pl_PL -s '' profile name,mail,address
 - Powtarzalność: dwa uruchomienia z tym samym `--seed` dają to samo.
 - Wynik zawiera tylko dane fikcyjne.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-Biblioteka Faker (autor: joke2k i społeczność) jest udostępniana na licencji MIT.
-
-Licencja zezwala na:
-
-- dowolne użycie, w tym komercyjne;
-- modyfikację;
-- redystrybucję.
-
-Brak modeli AI i danych chronionych prawem autorskim: wszystkie wzorce to syntetycznie generowane kombinacje, nie kopie rzeczywistych rejestrów.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Lista fikcyjnych klientów z NIP i adresem
+### 9.1. Lista fikcyjnych klientów z NIP i adresem
 
 1. Uruchom `PY=/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/python3`.
 2. Wykonaj `$PY "$SKILL_DIR/scripts/generuj-klientow.py"` w katalogu projektu.
@@ -341,45 +328,45 @@ Brak modeli AI i danych chronionych prawem autorskim: wszystkie wzorce to syntet
 4. Sprawdź sumy kontrolne NIP skryptem `sprawdz-nip.py`.
 5. Nie przekazuj wyniku jako prawdziwych kontrahentów.
 
-### 10.2. Dane do makiety lub demo
+### 9.2. Dane do makiety lub demo
 
 1. Ustal lokalizację (`pl_PL`) i potrzebne pola.
 2. Ustaw stałe `--seed`, żeby makieta wyglądała tak samo przy kolejnych budowach.
 3. Wygeneruj dane poleceniem z `-s ''`.
 4. Zapisz wynik do pliku w projekcie, nie generuj go przy każdym odświeżeniu.
 
-### 10.3. Powtarzalne dane do testu jednostkowego
+### 9.3. Powtarzalne dane do testu jednostkowego
 
 1. Wygeneruj zbiór ze stałym ziarnem.
 2. Zapisz go do pliku (JSON lub CSV) w repozytorium testów.
 3. W teście wczytuj plik zamiast generować dane, bo ziarno gwarantuje powtarzalność tylko w tej samej wersji biblioteki.
 
-### 10.4. Zbiór z unikalnymi kluczami
+### 9.4. Zbiór z unikalnymi kluczami
 
 1. Użyj skryptu z biblioteką, nie polecenia.
 2. Dla pól unikalnych wywołuj `f.unique.nip()`, `f.unique.email()` i podobne.
 3. Zweryfikuj brak duplikatów (`sort | uniq -d`).
 
-### 10.5. PESEL spójny z datą urodzenia i płcią
+### 9.5. PESEL spójny z datą urodzenia i płcią
 
 1. W skrypcie ustal datę urodzenia i płeć rekordu.
 2. Wywołaj `f.pesel(date_of_birth=data, sex='F')` albo `'M'`.
 3. Wiek wylicz z tej samej daty.
 
-### 10.6. CSV z kwotami i datami
+### 9.6. CSV z kwotami i datami
 
 1. Wykonaj `$PY "$SKILL_DIR/scripts/generuj-zamowienia.py"`.
 2. Wczytaj plik w `duckdb`: `SELECT count(*) FROM read_csv_auto('zamowienia.csv')`.
 3. Dla statystyk kolumn użyj `qsv stats zamowienia.csv`.
 
-### 10.7. Dane w obcej lokalizacji
+### 9.7. Dane w obcej lokalizacji
 
 1. Wybierz kod lokalizacji, na przykład `de_DE` albo `en_GB`.
 2. Uruchom `faker -l KOD -r N -s '' GENERATOR`.
 3. Pamiętaj, że pola `nip`, `pesel` i `regon` istnieją tylko dla `pl_PL`.
 4. Przy błędnym kodzie polecenie wypisze listę poprawnych i zakończy się kodem 2.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -392,7 +379,7 @@ Brak modeli AI i danych chronionych prawem autorskim: wszystkie wzorce to syntet
 | provider | moduł biblioteki dostarczający zestaw generatorów |
 | fixture | zapisany zbiór danych testowych |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Dlaczego dostaję angielskie dane?**
 Brakuje `-l pl_PL`, a domyślna lokalizacja w piaskownicy to `en_US`.
@@ -421,7 +408,7 @@ Niekoniecznie. Zapisz zbiór do pliku.
 **Jak uzyskać JSON z `profile`?**
 W Pythonie z `json.dumps`; polecenie wypisuje słownik Pythona.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Lokalizacja `-l pl_PL` podana jawnie.
 - [ ] Separator `-s ''` w potokach i plikach.
@@ -437,7 +424,7 @@ W Pythonie z `json.dumps`; polecenie wypisuje słownik Pythona.
 - [ ] Wygenerowane dane nie trafiły do usług zewnętrznych ani do prawdziwych kontrahentów.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

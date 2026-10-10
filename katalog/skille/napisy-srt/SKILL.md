@@ -1,13 +1,14 @@
 ---
 name: napisy-srt
-description: Osiem poleceń biblioteki `srt` (Python, pakiet `srt` 3.5.3, MIT) do obróbki plików napisów SubRip (.srt) z wiersza poleceń, bez pisania własnego skryptu — usuwanie duplikatów (`srt-deduplicate`), przesunięcie czasu o stałą wartość (`srt-fixed-timeshift`) albo liniowa korekta dryfu między dwoma punktami (`srt-linear-timeshift`), filtrowanie linii wg wzorca (`srt-lines-matching`), łączenie kilku plików w napisy dwujęzyczne (`srt-mux`), naprawa źle sformatowanego pliku (`srt-normalise`), podgląd czasowy w terminalu (`srt-play`) i dowolne przekształcenie tekstu kodem Python (`srt-process`) — oraz jedno polecenie-rozdzielacz `srt` (w PATH przez `/danaco-nexus/danaco-programs/bin/srt`), które wywołuje te same osiem operacji jako `srt deduplicate`, `srt mux` itd., bez potrzeby pamiętania pełnych ścieżek do ośmiu osobnych binarek. Sięgaj po ten skill zawsze, gdy trzeba poprawić, przesunąć w czasie, oczyścić, scalić albo przetworzyć napisy `.srt` — np. po transkrypcji `whisperx` z dryfującym czasem, przy przygotowaniu napisów dwujęzycznych do wideo klienta, albo przy usuwaniu powielonych linii z automatycznego rozpoznawania mowy.
+description: Osiem poleceń biblioteki `srt` (Python, pakiet `srt` 3.5.3) do obróbki plików napisów SubRip (.srt) z wiersza poleceń, bez pisania własnego skryptu — usuwanie duplikatów (`srt-deduplicate`), przesunięcie czasu o stałą wartość (`srt-fixed-timeshift`) albo liniowa korekta dryfu między dwoma punktami (`srt-linear-timeshift`), filtrowanie linii wg wzorca (`srt-lines-matching`), łączenie kilku plików w napisy dwujęzyczne (`srt-mux`), naprawa źle sformatowanego pliku (`srt-normalise`), podgląd czasowy w terminalu (`srt-play`) i dowolne przekształcenie tekstu kodem Python (`srt-process`) — oraz jedno polecenie-rozdzielacz `srt` (w PATH przez `/danaco-nexus/danaco-programs/bin/srt`), które wywołuje te same osiem operacji jako `srt deduplicate`, `srt mux` itd., bez potrzeby pamiętania pełnych ścieżek do ośmiu osobnych binarek. Sięgaj po ten skill zawsze, gdy trzeba poprawić, przesunąć w czasie, oczyścić, scalić albo przetworzyć napisy `.srt` — np. po transkrypcji `whisperx` z dryfującym czasem, przy przygotowaniu napisów dwujęzycznych do wideo klienta, albo przy usuwaniu powielonych linii z automatycznego rozpoznawania mowy.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # napisy-srt — osiem poleceń biblioteki `srt` do obróbki napisów `.srt`
 
 ## 1. Do czego służy i kiedy sięgać
 
-Pakiet Pythona `srt` (autor: cdown, wersja **3.5.3**, licencja **MIT**) instaluje bibliotekę
+Pakiet Pythona `srt` (autor: cdown, wersja **3.5.3**) instaluje bibliotekę
 programistyczną (`import srt`) **oraz** osiem gotowych poleceń wiersza poleceń — jedno narzędzie na
 jedną typową operację na pliku `.srt`, bez potrzeby pisania własnego skryptu Pythona. Wszystkie osiem
 żyje w tym samym środowisku wirtualnym co Manim (`wideo/manim/srodowisko`) — to zbieg instalacyjny
@@ -145,7 +146,7 @@ trzeba wywołać z pominięciem PATH:
 
 Wersja pakietu (sprawdzona, ns341156, 2026-09-28): **`srt` 3.5.3** — brak jednego, wspólnego
 `--version` na poziomie „paczki poleceń”; każde polecenie ma swój `--help`, żaden nie ma osobnego
-`--version` (sam plik `.dist-info` w site-packages potwierdza numer wersji, patrz sekcja 7).
+`--version` (sam plik `.dist-info` w site-packages potwierdza numer wersji).
 
 **Wszystkie osiem to lekkie operacje czysto tekstowe** (żadne nie ładuje modelu AI, żadne nie dotyka
 sieci) — `nice`/`ionice`/`timeout` z zasad dla ciężkich programów nie są tu potrzebne; jedyny wyjątek to
@@ -494,12 +495,3 @@ srt-normalise -i brzydki.srt | srt-deduplicate -t 800 | srt-process -f 'lambda s
   przedwcześnie ani nie wykraczają poza koniec materiału.
 - Podgląd treści bez czekania na czas rzeczywisty: zwykłe `cat plik.srt`/`head -20 plik.srt` zamiast
   `srt-play` do szybkiej kontroli treści (patrz pułapka w przepisie 7).
-
-## 7. Licencja
-
-Pakiet `srt` (autor: cdown) — **licencja MIT**, potwierdzone `importlib.metadata` w zainstalowanym
-środowisku (`Development Status :: 5 - Production/Stable`) — wolne użycie, w tym komercyjne, bez
-ograniczeń. Osiem poleceń tego skilla to część tego samego pakietu (moduł `srt_tools`), ta sama
-licencja dotyczy wszystkich ośmiu. Brak modeli AI ani danych z osobną licencją — czysto tekstowe
-narzędzie, zero zależności od materiału chronionego prawem autorskim poza samą treścią napisów, którą
-dostarcza użytkownik/klient.

@@ -1,8 +1,8 @@
 ---
 name: evidence-nowy
 description: "Evidence 40, generator raportów danych w SQL i Markdown (polecenie evidence-nowy zakłada projekt z szablonu serwera): zapytania na DuckDB, CSV albo PostgreSQL i komponenty BarChart, LineChart, DataTable, Value, Dropdown budują statyczną stronę z wykresami do wystawienia bez serwera aplikacji. Sięgaj po ten skill, gdy zlecenie brzmi: zrób raport sprzedaży jako stronę, pulpit danych z SQL, statyczny raport do wysłania klientowi, strona z wykresami z CSV, Evidence. Uczy wykrywać ciche błędy zapytań (build kończy się kodem 0 mimo błędów) i formatować liczby po polsku. Raport z JavaScriptem i Observable Plot to observable, interaktywny pulpit z logowaniem to metabase."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program Evidence: MIT; DuckDB-WASM: MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie evidence-nowy, budowa przez npm w katalogu projektu; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie evidence-nowy, budowa przez npm w katalogu projektu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0131
   program: evidence-nowy
@@ -307,7 +307,7 @@ bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh build.log && echo log-czysty
 **Przepis 10. Bramka: brak pliku logu to błąd narzędzia**
 
 ```bash przepis
-bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh nie-ma.log 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/sprawdz-log-budowy.sh nie-ma.log 2>&1 || echo "kod=$?"
 # oczekiwane: brak pliku
 # oczekiwane: kod=2
 ```
@@ -324,7 +324,7 @@ python3 $SKILL_DIR/scripts/format-pl.py 1234567 --miejsca 0 --jednostka szt.
 **Przepis 12. Wejście, które nie jest liczbą**
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/format-pl.py abc 2>&1; echo kod=$?
+python3 $SKILL_DIR/scripts/format-pl.py abc 2>&1 || echo "kod=$?"
 # oczekiwane: nie jest liczbą: abc
 # oczekiwane: kod=1
 ```
@@ -434,12 +434,7 @@ Evidence ma gotowe komponenty. Pełną kontrolę w JS daje `observable`.
 - `caddy`: hostowanie statyczne z HTTPS.
 - `observable`: gdy potrzebna jest pełna kontrola w JavaScripcie.
 
-## 11. Licencja programu
-
-Evidence: MIT. DuckDB-WASM: MIT. Licencja programów nie obejmuje wygenerowanych raportów ani danych klienta, które
-pozostają jego własnością.
-
-## 12. Pliki paczki
+## 11. Pliki paczki
 
 - `references/zrodla-i-polecenia-npm.md` — sięgnij przy dodawaniu źródła danych, wyborze skryptu npm, naprawie katalogu HOME dla DuckDB, hostowaniu i aktualizacji danych.
 - `scripts/sprawdz-log-budowy.sh` — liczy błędy zapytań i brakujące tabele w logu budowy; użyj po każdym `npm run build`.

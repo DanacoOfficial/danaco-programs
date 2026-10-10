@@ -1,6 +1,7 @@
 ---
 name: narzedzia-plikow-uzupelniajace
 description: "Dwa uzupełniające narzędzia plikowe na serwerze Danaco — `b3sum` (sumy kontrolne BLAKE3, wielowątkowo, wielokrotnie szybciej niż SHA-256 na dużych plikach, z `--check`, `--length`, `--raw`) oraz `unar`/`lsar` (silnik XADMaster: rozpakowanie i podgląd rzadkich/starych archiwów — LZH, ARJ, StuffIt, stare RAR, ZIP — z poprawnym kodowaniem nazw, także polskich). Sięgaj po ten skill przy „policz/zweryfikuj sumę kontrolną (integralność) plików\", „szybszy hash niż sha256sum\", „rozpakuj nietypowe/stare archiwum\", „podejrzyj zawartość archiwum bez rozpakowania\", „archiwum z krzaczącymi się polskimi nazwami\". Do popularnych archiwów (zip/tar/7z) wystarczą `7z`/`unzip`/`tar`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # b3sum + unar/lsar — sumy kontrolne BLAKE3 i rozpakowywanie rzadkich archiwów
@@ -316,8 +317,3 @@ wyniku klientowi dokładasz manifest `b3sum`, zamykając pętlę integralności 
 5. **Formaty i wsad.** Przepisy 14–15: rzadkie formaty (LZH/ARJ/StuffIt), `-f`, pętla po archiwach.
 6. **Integracja.** Przepisy 16, 18, sekcja 6: b3sum + unar (integralność po rozpakowaniu), manifest eksportu,
    `jq` na `lsar -j`, `find`/`xargs`, kiedy `7z`/`sha256sum` zamiast tych narzędzi.
-
-## 11. Licencja
-
-`b3sum` (implementacja referencyjna BLAKE3) — do wyboru **CC0-1.0** albo **Apache-2.0**: bez ograniczeń
-użycia komercyjnego. `unar`/`lsar` (XADMaster) — **LGPL-2.1**: swobodne użycie, w tym komercyjne. Sumy kontrolne i wypakowane pliki są wynikiem operacji na Twoich danych — narzędzia nie nakładają ograniczeń na treść. BLAKE3 jako algorytm jest w domenie publicznej, więc format sumy i manifestu możesz swobodnie stosować w dowolnym procesie.

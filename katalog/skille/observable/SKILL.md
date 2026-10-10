@@ -1,8 +1,8 @@
 ---
 name: observable
 description: "Observable Framework 1.13.4, generator statycznych raportów i pulpitów danych z Markdown i JavaScriptu (Observable Plot, D3, DuckDB-WASM, ładowarki danych w Pythonie, R, SQL), uruchamiany poleceniem observable: build zamienia katalog src na statyczną stronę w dist bez serwera aplikacji. Sięgaj po ten skill, gdy zlecenie brzmi: interaktywny raport danych jako strona, pulpit z wykresami bez backendu, nietypowa wizualizacja w Plot lub D3, strona z danymi przygotowanymi skryptem, Observable Framework. Raport oparty na SQL z gotowymi komponentami wykresów szybciej zrobi evidence-nowy, interaktywny pulpit z logowaniem to metabase."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program Observable Framework: ISC; Observable Plot i D3: ISC; DuckDB-WASM: MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie observable, budowa wymaga sieci do cdn.jsdelivr.net; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie observable, budowa wymaga sieci do cdn.jsdelivr.net; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0156
   program: observable
@@ -249,7 +249,7 @@ Bez opcji `base` linki i dane nie załadują się pod podkatalogiem.
 ```bash przepis
 printf '%s\n' 'miasto,kwota' 'Opole,100' > zamowienia.csv
 mkdir raport
-bash $SKILL_DIR/scripts/nowy-projekt.sh raport "Raport" zamowienia.csv 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/nowy-projekt.sh raport "Raport" zamowienia.csv 2>&1 || echo "kod=$?"
 # oczekiwane: katalog juz istnieje
 # oczekiwane: kod=2
 ```
@@ -259,7 +259,7 @@ bash $SKILL_DIR/scripts/nowy-projekt.sh raport "Raport" zamowienia.csv 2>&1; ech
 ```bash przepis
 cp $SKILL_DIR/assets/miasta.csv.py .
 printf '%s\n' 'a,b' '1,2' > zamowienia.csv
-python3 miasta.csv.py 2>&1; echo kod=$?
+python3 miasta.csv.py 2>&1 || echo "kod=$?"
 # oczekiwane: brakuje kolumn: miasto, kwota
 # oczekiwane: kod=1
 ```
@@ -269,7 +269,7 @@ python3 miasta.csv.py 2>&1; echo kod=$?
 ```bash przepis
 cp $SKILL_DIR/assets/miasta.csv.py .
 printf '%s\n' 'miasto,kwota' 'Opole,abc' > zamowienia.csv
-python3 miasta.csv.py 2>&1; echo kod=$?
+python3 miasta.csv.py 2>&1 || echo "kod=$?"
 # oczekiwane: kwota nie jest liczbą: abc
 # oczekiwane: kod=1
 ```
@@ -287,7 +287,7 @@ To ten sam wynik, który wyrażenie `d3.format` z zamianami daje na stronie.
 
 ```bash przepis
 printf '%s\n' 'miasto,kwota' 'Opole,100' > zamowienia.csv
-bash $SKILL_DIR/scripts/nowy-projekt.sh raport 'Raport "tajny"' zamowienia.csv 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/nowy-projekt.sh raport 'Raport "tajny"' zamowienia.csv 2>&1 || echo "kod=$?"
 # oczekiwane: tytul nie moze zawierac cudzyslowu
 # oczekiwane: kod=2
 ```
@@ -297,7 +297,7 @@ Cudzysłów w tytule zepsułby plik `observablehq.config.js`, więc skrypt odmaw
 **Przepis 11. Brak pliku danych**
 
 ```bash przepis
-bash $SKILL_DIR/scripts/nowy-projekt.sh raport "Raport" nie-ma.csv 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/nowy-projekt.sh raport "Raport" nie-ma.csv 2>&1 || echo "kod=$?"
 # oczekiwane: brak pliku danych
 # oczekiwane: kod=2
 test ! -e raport && echo nic-nie-zalozono
@@ -308,7 +308,7 @@ test ! -e raport && echo nic-nie-zalozono
 ```bash przepis
 cp $SKILL_DIR/assets/miasta.csv.py .
 printf '%s\n' 'miasto,kwota' > zamowienia.csv
-python3 miasta.csv.py 2>&1; echo kod=$?
+python3 miasta.csv.py 2>&1 || echo "kod=$?"
 # oczekiwane: nie zawiera danych
 # oczekiwane: kod=1
 ```
@@ -436,12 +436,7 @@ Katalog `dist/` na dowolnym serwerze statycznym, na przykład `caddy file-server
 - `caddy`: hostowanie statyczne z HTTPS.
 - `evidence-nowy`: raporty oparte na SQL.
 
-## 14. Licencja programu
-
-Observable Framework: ISC. Observable Plot i D3: ISC. DuckDB-WASM: MIT. Licencje programów nie obejmują
-wygenerowanych raportów ani danych klienta, które pozostają jego własnością.
-
-## 15. Pliki paczki
+## 14. Pliki paczki
 
 - `references/konfiguracja-i-hostowanie.md` — sięgnij przy pisaniu ładowarek w różnych językach, błędach budowy z powodu sieci i pamięci podręcznej importów, podglądzie na żywo oraz przy poleceniach wysyłających dane do chmury.
 - `scripts/nowy-projekt.sh` — zakłada projekt bez kreatora z konfiguracją, stroną i ładowarką; użyj go zamiast `observable create`.

@@ -1,6 +1,7 @@
 ---
 name: dane
-description: "fontTools na serwerze Nexusa (polecenia fonttools/pyftsubset/ttx — fontTools 4.66 z brotli, WOFF2 działa; API także w środowisku Pythona „dane\", fontTools 4.65 bez brotli) — subsetting krojów pisma do rzeczywiście używanych znaków (polskie diakrytyki, konkretny tekst), konwersja TTF/OTF do WOFF/WOFF2 pod stronę WWW, wyciąganie statycznej wagi z fontu zmiennego (variable font instancing), inspekcja struktury fontu przez ttx (nazwy, licencja, osie), weryfikacja renderowania przez hb-view. Sięgaj po ten skill zawsze, gdy trzeba przygotować krój pisma na stronę WWW, zmniejszyć wagę fontu, wyciąć jeden statyczny wariant z fontu zmiennego (variable font), sprawdzić metadane/licencję czcionki albo gdy pada „font\", „krój pisma\", „WOFF2\", „subsetting\", „fonttools\", „pyftsubset\" — częste zadanie przy każdym nowym projekcie web Danaco, bo obcięcie fontu jest obowiązkowe przed publikacją (patrz pole `obowiazkowy_dla` = `web` w rejestrze programów)."
+description: "fontTools na serwerze Nexusa (polecenia fonttools/pyftsubset/ttx — fontTools 4.66 z brotli, WOFF2 działa; API także w środowisku Pythona „dane\", fontTools 4.65 bez brotli) — subsetting krojów pisma do rzeczywiście używanych znaków (polskie diakrytyki, konkretny tekst), konwersja TTF/OTF do WOFF/WOFF2 pod stronę WWW, wyciąganie statycznej wagi z fontu zmiennego (variable font instancing), inspekcja struktury fontu przez ttx (nazwy, osie, tabele), weryfikacja renderowania przez hb-view. Sięgaj po ten skill zawsze, gdy trzeba przygotować krój pisma na stronę WWW, zmniejszyć wagę fontu, wyciąć jeden statyczny wariant z fontu zmiennego (variable font), sprawdzić metadane czcionki albo gdy pada „font\", „krój pisma\", „WOFF2\", „subsetting\", „fonttools\", „pyftsubset\" — częste zadanie przy każdym nowym projekcie web Danaco, bo obcięcie fontu jest obowiązkowe przed publikacją (patrz pole `obowiazkowy_dla` = `web` w rejestrze programów)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Środowisko „dane" (fontTools) na serwerze Nexusa
@@ -19,7 +20,7 @@ Sięgaj po to środowisko, gdy zadanie to:
 - **konwersja do WOFF/WOFF2** — format webowy zamiast surowego TTF/OTF,
 - **wyciągnięcie statycznego wariantu z fontu zmiennego** (np. „chcę tylko Inter Bold 700", a mam plik
   zmienny z osią `wght` 100–900) — `varLib.instancer`,
-- **inspekcja fontu** — nazwa, foundry, licencja, lista osi zmiennych, liczba glifów — przez `ttx` albo
+- **inspekcja fontu** — nazwa, foundry, lista osi zmiennych, liczba glifów — przez `ttx` albo
   bezpośrednio przez API `fontTools.ttLib.TTFont` w Pythonie,
 - **weryfikacja renderowania** po obróbce — czy font nadal poprawnie składa polskie znaki diakrytyczne.
 
@@ -148,7 +149,7 @@ domyślna 14,0; `wght` (Weight) zakres **100,0–900,0**, domyślna 400,0. Zawsz
 przepisem 5 — wartość spoza zakresu osi (np. `wght=950`) zostanie po cichu przycięta (clamp) do maksimum
 bez błędu, co może dać nieoczekiwany, zbyt lekki/ciężki wynik bez żadnego ostrzeżenia.
 
-### 7. Inspekcja tabeli `name` — właściciel, licencja, wersja fontu
+### 7. Inspekcja tabeli `name` — właściciel, wersja i teksty fontu
 
 ```bash
 fonttools ttx -t name -o nazwy.ttx font.ttf
@@ -157,14 +158,11 @@ albo programowo (szybsze do jednorazowego sprawdzenia w skrypcie):
 ```python
 from fontTools.ttLib import TTFont
 f = TTFont("IBMPlexMono-Regular.ttf")
-print(f["name"].getDebugName(13))   # tekst licencji
+print(f["name"].getDebugName(13))   # nameID 13
 print(f["name"].getDebugName(0))    # copyright
 ```
-Wynik próby dla IBM Plex Mono: nameID 13 (tekst licencji) = *„This Font Software is licensed under the SIL
-Open Font License, Version 1.1...”*, nameID 0 (copyright) = *„Copyright 2017 IBM Corp. All rights reserved.”*
-— to jedyny pewny sposób, żeby **przed użyciem fontu w projekcie klienta** sprawdzić jego rzeczywistą
-licencję zamiast polegać na nazwie katalogu; rób to jako pierwszy krok dla każdego nowego kroju
-z nieznanym pochodzeniem trafiającego do `/danaco-nexus/danaco-programs/zasoby/kroje`.
+Wynik próby dla IBM Plex Mono: nameID 0 (copyright) = *„Copyright 2017 IBM Corp. All rights reserved.”*.
+Tabela `name` mówi o pochodzeniu kroju więcej niż nazwa katalogu w `/danaco-nexus/danaco-programs/zasoby/kroje`.
 
 ### 8. Weryfikacja liczby glifów przed/po (kontrola, że subsetting nie ucięło za dużo)
 
@@ -302,18 +300,3 @@ as="font" type="font/woff2" crossorigin>` (bez `crossorigin` przeglądarka pobie
   tekstu na ścieżki w Inkscape zamiast dociągania całego pliku fontu na stronę.
 - **Weryfikacja wagi pliku w CI/skrypcie budowania strony** — `stat -c %s wynik.woff2` i porównanie z
   budżetem wagi ustalonym dla projektu (typowo pojedyncze–kilkanaście KB na wariant przy dobrym subsettingu).
-
-## Licencja
-
-Sam pakiet **fontTools — MIT** (wolne oprogramowanie, bez ograniczeń). Licencja **konkretnego kroju pisma
-jest osobną sprawą** — sprawdzaj ją zawsze przez tabelę `name` (przepis 7) przed użyciem w projekcie
-komercyjnym. Fonty w `/danaco-nexus/danaco-programs/zasoby/kroje` pochodzą głównie z Fontshare, Velvetyne i Google Fonts —
-w większości SIL Open Font License 1.1 (wolna, komercyjne użycie dozwolone, zakaz sprzedaży samego fontu
-osobno) — ale to reguła ogólna, nie zwalnia z weryfikacji per plik.
-
-**Wyjątek ważny dla subsettingu — Fontshare FFL** (katalog `kroje/fontshare/`, plik `FFL.txt` obok kroju:
-Satoshi, Clash, General Sans, Cabinet Grotesk…): sekcja 02 licencji zabrania bez pisemnej zgody ITF
-**subsettingu, konwersji formatu** i zmiany metadanych (sprawdzone 01.10.2026 w `fontshare/satoshi/FFL.txt`).
-Własną stronę wolno nimi składać i hostować pliki samemu, ale tylko w postaci oficjalnej (WOFF2 pobrane z
-Fontshare). Przepisy 1–5 i 10 stosuj więc do krojów OFL (`fontsource/`, Google Fonts, Velvetyne, Inter, IBM
-Plex), a dla Fontshare — oficjalne pliki webowe bez obróbki.

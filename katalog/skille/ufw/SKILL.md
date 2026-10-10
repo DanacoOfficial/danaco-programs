@@ -1,7 +1,7 @@
 ---
 name: ufw
 description: "ufw: nakładka na zaporę netfilter w Ubuntu (ufw 0.36.2, zapora aktywna na danaco-nexus i danaco-server) — odczyt stanu zapory i reguł (sudo ufw status verbose, status numbered, show added, show listening, show raw), domyślnych polityk, poziomu logowania i blokad z dziennika /var/log/ufw.log albo journalctl -k. Sięgaj po ten skill przy zleceniach: czy port jest otwarty w zaporze, jakie reguły ma serwer, kto i na jakie porty próbuje się łączyć, ile jest blokad, czy po zmianie zapory nie odetnie się SSH, porównaj zaporę na dwóch serwerach. Bez roota ufw kończy się komunikatem „Skrypt wymaga uprawnień administracyjnych”. Zmiany reguł (allow, deny, delete, enable, disable, reset) wolno tylko opisać z ryzykiem odcięcia SSH, nie wykonywać; reguły niskiego poziomu i łańcuchy dockera pokazuje nft."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ufw: GPL-3.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: polecenie ufw po nazwie, odczyt reguł wymaga sudo; danaco-server: ssh danaco-server sudo -n ufw (ta sama wersja 0.36.2, tam także fail2ban); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1207
@@ -170,7 +170,8 @@ wszystkich oraz próbki z `assets/` (dane sztuczne, adresy z zakresów dokumenta
 
 ```bash przepis
 # opcja-spoza-pomocy: --version — podręcznik ufw(8), sekcja OPTIONS
-ufw --version | head -n 1
+ufw --version > wersja.txt
+head -n 1 wersja.txt
 # oczekiwane: ufw 0.36.2
 ```
 
@@ -431,12 +432,7 @@ plik reguł bez zapisu; wymaga roota i nadal nie jest zmianą zapory.
 **Dlaczego wynik jest po polsku na jednym serwerze, a po angielsku na drugim?** Program tłumaczy wynik
 według lokalizacji konta; danaco-nexus ma `pl_PL.UTF-8`, danaco-server — angielską.
 
-## 22. Licencja programu
-
-- `ufw`: GPL-3.0 (`/usr/share/doc/ufw/copyright`, © Canonical Ltd.); pliki tłumaczeń na licencji BSD-3-Clause.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

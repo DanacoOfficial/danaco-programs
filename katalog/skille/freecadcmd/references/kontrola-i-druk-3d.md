@@ -71,7 +71,7 @@ główna przewaga FreeCAD sterowanego kodem nad ręcznym modelowaniem.
 
 1. Zbuduj model skryptem i zapisz STEP (`Part.export`).
 2. Wyeksportuj STL z siatką 0.05 / 0.1 (`eksport-i-siatki-stl.md`).
-3. Uruchom kontrolę: `MODELE=$PWD/model.step:$PWD/model.stl freecadcmd $SKILL_DIR/scripts/kontrola_bryly.py`.
+3. Uruchom kontrolę: `MODELE=$PWD/model.step:$PWD/model.stl bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/kontrola_bryly.py`.
 4. Przy kodzie 1 napraw model (scalenie brył, zamknięcie powłoki) i powtórz.
 5. Oddaj STEP dostawcy albo STL drukarni zgodnie z tabelą formatów.
 

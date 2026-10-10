@@ -1,6 +1,7 @@
 ---
 name: cargo-kompilacja-krzyzowa
 description: "Kompilacja Rust z Linuksa na inne cele: cargo-xwin 0.23 (Windows x86_64-pc-windows-msvc z SDK MSVC, uruchamianie i testy .exe przez wine) i cargo-zigbuild (zig jako linker — binarki Linux ze starszym glibc, np. .2.17 dla starych serwerów klienta). Uczy, jakie cele są zainstalowane na serwerze (gnu i windows-msvc; reszta wymaga właściciela), jak sprawdzić wynik (file, objdump GLIBC, wine) i typowe awarie. Sięgaj przy „zbuduj .exe dla Windows z Rusta”, „binarka ma działać na CentOS 7/starym Debianie”, „GLIBC_2.xx not found u klienta”, „kompilacja krzyżowa Rust”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Kompilacja krzyżowa Rust: cargo-xwin i cargo-zigbuild
@@ -39,8 +40,6 @@ na Linuksie.
 
 Decyzje i jakość:
 
-- **Licencja SDK MSVC:** pobranie oznacza akceptację licencji Microsoft (dozwolone do budowy
-  własnego oprogramowania; nie redystrybuuj samego SDK).
 - **Testy pod wine ≠ test na Windows.** wine wystarcza do logiki i większości API; ścieżki,
   rejestr, usługi, GUI i sterowniki sprawdź na prawdziwym Windows (skill `maszyna-windows`) przed
   wydaniem. Inne języki na Windows z Linuksa: skill `windows-krzyzowo-z-linuksa`.
@@ -97,5 +96,3 @@ albo buduj w kontenerze starej dystrybucji.
   mianownika: `references/zig-jako-wspolny-mianownik.md`.
 - `cargo-narzedzia-jakosci` — testy i pokrycie przed wydaniem.
 
-Licencje: cargo-xwin, cargo-zigbuild — MIT; zig — MIT; SDK MSVC — licencja Microsoft (tylko
-budowa, bez redystrybucji SDK).

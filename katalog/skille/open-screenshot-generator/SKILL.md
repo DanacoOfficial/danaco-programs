@@ -1,8 +1,8 @@
 ---
 name: open-screenshot-generator
 description: "Edytor webowy zrzutów ekranu do App Store i Google Play (ramki urządzeń, napisy, tłumaczenia, eksport PNG i MP4), który open-screenshot-generator serwuje lokalnie na wskazanym porcie dla człowieka pracującego w przeglądarce. Sięgaj po ten skill, gdy grafik albo klient przygotowuje zrzuty do sklepu z aplikacjami lub materiały promocyjne aplikacji, gdy trzeba uruchomić i sprawdzić serwer edytora, udostępnić go człowiekowi przez tunel SSH, zrobić podgląd interfejsu w Chrome bez okna albo uczciwie ocenić, ile da się zautomatyzować bez człowieka. Nie nadaje się do automatycznych kadrów bez człowieka: wtedy hyperframes albo playwright ze stroną HTML."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program open-screenshot-generator: MIT (© 2026 Idrees Khan)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-mobilne, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0943
   program: open-screenshot-generator
@@ -40,7 +40,7 @@ Sięgnij po `open-screenshot-generator`, gdy zlecenie brzmi tak:
 
 | Sytuacja | Właściwy program |
 |---|---|
-| Automatyczne kadry ekranów bez człowieka | `hyperframes` albo `playwright` ze stroną HTML |
+| Automatyczne kadry ekranów bez człowieka | `scripts/zrzut-sklepowy.sh` tej paczki (szablon HTML w Chrome), przy animacji `hyperframes` |
 | Zrzut dowolnej strony WWW do pliku | `shot-scraper` albo `playwright` |
 | Zrzut ekranu z urządzenia lub emulatora Android | `adb` (patrz `references/praca-z-czlowiekiem.md`) |
 | Serwowanie statycznych plików na dłużej niż jedno zadanie | `caddy` |
@@ -56,12 +56,11 @@ grafiki na wyjściu” po samym uruchomieniu polecenia.
 |---|---|
 | polecenie (nakładka w `PATH`) | `/danaco-nexus/danaco-programs/bin/open-screenshot-generator` |
 | strona edytora | `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/strona/index.html` |
-| licencja programu | `/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE` |
 | wersja w rejestrze | 0.1.33 |
 | dział rejestru | mobilne |
 
 Program działa wyłącznie na serwerze danaco-nexus. Na pozostałych serwerach Danaco używaj serwera MCP
-dziedziny i narzędzia `uruchom`. Nie zapisuj niczego w katalogu programu: `/danaco-nexus/danaco-programs` jest
+`danaco-programy` i narzędzia `uruchom`. Nie zapisuj niczego w katalogu programu: `/danaco-nexus/danaco-programs` jest
 szafką tylko do odczytu, a edytor niczego tam nie potrzebuje, bo projekt trzyma w przeglądarce.
 
 Wpis rejestru zawiera próbę działania, którą wykonuje obsługa serwera, nie agent pracujący nad
@@ -190,6 +189,39 @@ KONIEC
 
 Więcej o podglądzie, rozmiarach okna i granicach automatyzacji: `references/podglad-i-automatyzacja.md`.
 
+## Zrzuty sklepowe bez człowieka (przepis dla agenta)
+
+Gdy zlecenie wymaga gotowych plików PNG bez pracy w edytorze, nie uruchamiaj edytora. Złóż kadr
+z szablonu HTML i wyrenderuj go w Chrome bez okna w dokładnym rozmiarze sklepu:
+`$SKILL_DIR/scripts/zrzut-sklepowy.sh <zrzut.png> "<napis>" <wynik.png> [SZERxWYS] [tło] [kolor napisu]`.
+Skrypt osadza zrzut aplikacji w ramce telefonu pod napisem, a szablon ma polskie znaki i krój Inter.
+
+| Sklep i urządzenie | Rozmiar (pion) |
+|---|---|
+| Google Play, telefon | 1080x1920 (proporcje 9:16, boki 320–3840 px) |
+| App Store, iPhone 6,9″ i 6,7″ | 1290x2796 |
+| App Store, iPhone 6,5″ | 1242x2688 |
+| App Store, iPad 13″ | 2064x2752 |
+
+Wymagania sklepów zmieniają się co roku — przed wysyłką porównaj rozmiary z App Store Connect
+i Konsolą Google Play. Zrzut aplikacji do środka kadru zrób z emulatora (`adb exec-out screencap -p`),
+z wersji web aplikacji (`chrome --screenshot`) albo dostarcza go klient.
+
+```bash przepis
+magick -size 1080x2340 xc:'#f2b632' ekran.png
+bash "$SKILL_DIR/scripts/zrzut-sklepowy.sh" ekran.png 'Zamów kawę w 10 sekund' play.png 1080x1920 >/dev/null
+bash "$SKILL_DIR/scripts/zrzut-sklepowy.sh" ekran.png 'Zamów kawę w 10 sekund' iphone.png 1290x2796 >/dev/null
+magick identify -format '%wx%h\n' play.png iphone.png
+magick play.png -format '%[pixel:p{20,20}]\n' info:
+# oczekiwane: 1080x1920
+# oczekiwane: 1290x2796
+# oczekiwane: srgb(18,17,42)
+```
+
+Kontrola przed oddaniem: obejrzyj każdy kadr (napis nie może zachodzić na ramkę, długie napisy
+skróć do dwóch wierszy), sprawdź rozmiar `magick identify` i zachowaj ten sam układ we wszystkich
+językach. Wariant językowy to osobne wywołanie z przetłumaczonym napisem.
+
 ## Najczęstsze pułapki
 
 - Edytor to aplikacja dla człowieka. Agent nie wyeksportuje zrzutów bez sterowania interfejsem, a
@@ -222,13 +254,6 @@ Więcej o podglądzie, rozmiarach okna i granicach automatyzacji: `references/po
 Nie raportuj „zrzuty gotowe”, dopóki człowiek nie wyeksportował ich z interfejsu: agent potwierdza
 dostępność edytora, nie jakość kompozycji.
 
-## Licencja programu
-
-`open-screenshot-generator`: licencja MIT, © 2026 Idrees Khan. Pełny tekst leży w pliku
-`/danaco-nexus/danaco-programs/web/open-screenshot-generator/program/LICENSE`. Licencja pozwala na użycie
-komercyjne bez ograniczeń. Program nie zawiera modeli AI i nie wymaga kluczy API. Treść tej paczki
-jest własnością Danaco Holding Group Sp. z o.o.
-
 ## Pliki paczki
 
 - `references/serwer-i-dostep.md` — sięgnij, gdy trzeba wybrać port, otworzyć dostęp człowiekowi z innego komputera przez tunel SSH, zatrzymać serwer albo zdiagnozować zajęty port.
@@ -236,6 +261,7 @@ jest własnością Danaco Holding Group Sp. z o.o.
 - `references/praca-z-czlowiekiem.md` — sięgnij, gdy przygotowujesz materiały wejściowe dla grafika, przekazujesz mu edytor, planujesz ochronę danych w przeglądarce albo wybierasz program pokrewny.
 - `scripts/uruchom-serwer.sh` — sięgnij, gdy trzeba uruchomić serwer edytora w tle na wolnym porcie i poznać numer portu oraz procesu.
 - `scripts/zatrzymaj-serwer.sh` — sięgnij, gdy trzeba zatrzymać uruchomiony serwer i potwierdzić zwolnienie portu.
+- `scripts/zrzut-sklepowy.sh` — sięgnij, gdy agent ma sam przygotować zrzuty do sklepu w wymaganym rozmiarze, bez edytora i bez człowieka.
 - `scripts/podglad-interfejsu.sh` — sięgnij, gdy trzeba zrobić zrzut interfejsu edytora w Chrome bez okna o zadanych wymiarach.
 
 ---

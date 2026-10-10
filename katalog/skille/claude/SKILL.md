@@ -1,6 +1,7 @@
 ---
 name: claude
 description: "Klient Claude Code w wierszu poleceń na danaco-nexus (jedna instalacja kont admin i agent: /danaco-nexus/danaco-services/claude-code, polecenie bin/claude; tę samą uruchamia aplikacja Claude przez ~/.claude/remote/ccd-cli) — programowe uruchomienie kolejnej instancji Claude ze skryptu w trybie `-p`/`--print` z wyjściem text/JSON/stream-json. Sięgaj po ten skill, gdy zadanie wymaga wywołania Claude jako podprocesu (druga opinia, sesja pomocnicza o zawężonych uprawnieniach, wsad promptów) — NIE gdy zadanie samo JEST już sesją Claude Code. Zweryfikowane 03.10.2026: które `claude` trafia do PATH (sesja aplikacji desktop vs logowanie), gdzie jest konfiguracja konta (~/.claude, ~/.claude.json, ustawienia zarządzane /etc/claude-code), stan logowania samodzielnego `claude -p` na kontach admin i agent (sprawdzaj `claude auth status` przed planowaniem `-p`)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # claude — Claude Code jako podproces z wiersza poleceń
@@ -318,8 +319,3 @@ warunek na tym JSON-ie, nie „wrażenie" z odpowiedzi.
 6. **Sesje.** Przepisy 11–12: tło (`--bg`), kontynuacja/rozgałęzienie.
 7. **Miejsce w ekosystemie.** Sekcja 6: `orkiestracja-agentow` (role/budżety), `claude-api` (modele),
    `bramka` (kontrola kodu). Wołaj `claude` jako podproces świadomie, nie rekurencyjnie.
-
-## Licencja
-
-Claude Code to oprogramowanie Anthropic udostępniane na warunkach jego licencji użytkowej; korzystanie
-z API wymaga uwierzytelnienia konta (sekcja 2).

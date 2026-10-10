@@ -1,7 +1,7 @@
 ---
 name: f3d
 description: "Renderuje modele 3D (glTF/GLB, OBJ, STL, FBX, DAE, 3MF, DXF, STEP/IGES, PLY, 3DS i inne) do obrazu PNG bez okna: szybki podgląd, miniatura produktu z oświetleniem HDRI (mapy Poly Haven na serwerze), kontrola techniczna siatki (krawędzie, osie, grid, liczba punktów, wymiary), materiały PBR, kamera perspektywiczna i ortograficzna, serie klatek turntable, test regresji obrazu. Program f3d 3.2.0 (silnik VTK). OBOWIĄZKOWO użyj, gdy zlecenie dotyczy miniatury, podglądu albo kontroli pliku modelu 3D bez Blendera, sprawdzenia wyniku eksportu z FreeCAD, Blendera lub COLMAP albo automatycznej kontroli geometrii. Nie do modelowania i edycji (blender, freecad), nie do fotorealizmu (Cycles w blender) i nie do modeli skompresowanych Draco, Meshopt lub WebP, których f3d nie otwiera."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program f3d: BSD-3-Clause (VTK i assimp: BSD)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie f3d; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0014
@@ -27,10 +27,10 @@ najważniejsze i jak sprawdzić wynik. Szczegóły tematyczne leżą w plikach z
 |---|---|
 | podgląd albo miniatura modelu w około sekundę, kontrola po eksporcie | `f3d` |
 | test regresji: czy model nadal wygląda jak zatwierdzony wzorzec | `f3d` z opcją `--reference` |
-| liczba punktów, wymiary i oś „w górę” bez oglądania modelu | `f3d` z opcją `--verbose=debug` |
+| liczba punktów, wymiary i oś „w górę” bez oglądania modelu | `f3d --no-render --verbose=debug` (`scripts/kontrola-modelu.sh`) |
 | packshot fotorealistyczny, cienie, kolor marki | `blender` (Cycles) albo `python-mitsuba` |
 | model po kompresji Draco, Meshopt lub WebP (WWW) | `model-viewer-kadr` |
-| edycja i naprawa siatki | `blender`, `freecad` |
+| edycja i naprawa siatki | `blender`, `freecadcmd` |
 | kompresja i uproszczenie modelu glTF | `gltf-transform` |
 
 Wersja: F3D 3.2.0, VTK 9.5.2. Moduły: ImGui włączony, OpenEXR wyłączony, Raytracing wyłączony.
@@ -117,12 +117,20 @@ magick identify -format "%wx%h\n" miniatura.png
 # oczekiwane: 400x400
 ```
 
-**Kontrola techniczna: punkty, wielokąty i obwiednia sceny**
+**Kontrola techniczna: obwiednia, wymiary i odrzucenie pustego eksportu**
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/kontrola-modelu.sh" "$SKILL_DIR/assets/prostopadloscian.obj"
-# oczekiwane: Number of points
+: > pusty.obj
+bash "$SKILL_DIR/scripts/kontrola-modelu.sh" pusty.obj || echo "kod=$?"
+# oczekiwane: Wymiary (x, y, z): 2 x 1 x 3
+# oczekiwane: model pusty
+# oczekiwane: kod=2
 ```
+
+Dla glTF, GLB, STL i PLY skrypt wypisuje też `Number of points` i `Number of polygons`; czytnik OBJ
+w f3d 3.2 tych liczb nie podaje, dlatego pusty model rozpoznaje się po odwróconej obwiedni
+(`1,-1,1,-1,1,-1`), a nie po liczbie punktów.
 
 **Krawędzie siatki, osie i grid**
 
@@ -203,11 +211,6 @@ ciemnym i brak czarnych plam na metalu; krawędzie bez schodków przy powiększe
 - Ocena obrazu: `ssimulacra2`.
 - Modele próbne: `/danaco-nexus/danaco-programs/zasoby/3d/gltf-sample-assets/Models/*/glTF-Binary/*.glb` oraz
   zbiór Kenney.
-
-## 9. Licencja programu
-
-F3D: BSD-3-Clause. VTK i assimp: BSD. Mapy HDRI Poly Haven: CC0. Modele z `gltf-sample-assets` mają
-licencje per model, część to CC-BY 4.0 z wymaganym podpisem autora; sprawdź `README.md` modelu.
 
 ## Pliki paczki
 

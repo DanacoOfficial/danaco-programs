@@ -1,7 +1,7 @@
 ---
 name: skill-creator
-description: "Metoda Anthropic (Apache-2.0) budowy skilli Claude oraz skrypty do walidacji frontmattera i pakowania paczki skilla do pliku .skill. Sięgaj po ten skill zawsze, gdy ktoś chce stworzyć skill od zera, przebudować lub ulepszyć istniejący, napisać SKILL.md z opisem i przykładami, sprawdzić frontmatter przed zapisem, przygotować przypadki testowe i asercje, porównać wyniki z skillem i bez niego, zmierzyć skuteczność skilla albo zoptymalizować opis, żeby skill uruchamiał się trafniej. Pełną kontrolę według standardu Danaco (nagłówek, stopka, objętość, przepisy) robi danaco-skill-test, nie skill-creator."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program skill-creator: Apache-2.0 (Anthropic)"
+description: "Metoda Anthropic budowy skilli Claude oraz skrypty do walidacji frontmattera i pakowania paczki skilla do pliku .skill. Sięgaj po ten skill zawsze, gdy ktoś chce stworzyć skill od zera, przebudować lub ulepszyć istniejący, napisać SKILL.md z opisem i przykładami, sprawdzić frontmatter przed zapisem, przygotować przypadki testowe i asercje, porównać wyniki z skillem i bez niego, zmierzyć skuteczność skilla albo zoptymalizować opis, żeby skill uruchamiał się trafniej. Pełną kontrolę według standardu Danaco (nagłówek, stopka, objętość, przepisy) robi danaco-skill-test, nie skill-creator."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie skill-creator; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1195
@@ -15,7 +15,7 @@ metadata:
 
 ## 1. Do czego służy i kiedy go użyć
 
-`skill-creator` to metoda budowy skilli Claude opracowana przez Anthropic (licencja Apache-2.0) razem ze
+`skill-creator` to metoda budowy skilli Claude opracowana przez Anthropic razem ze
 skryptami pomocniczymi. Na serwerze polecenie `skill-creator` jest nakładką, która wskazuje katalog programu
 i uruchamia walidację frontmattera. Rdzeniem programu jest plik `SKILL.md` z opisem metody; leży w katalogu
 `/danaco-nexus/danaco-programs/agenci/skill-creator/app/`.
@@ -35,7 +35,7 @@ Kiedy innego programu:
 | pełna kontrola skilla według standardu Danaco: nagłówek, stopka, objętość, przepisy | `danaco-skill-test` |
 | sama budowa skilla i sprawdzenie frontmattera | `skill-creator` |
 
-`skill-creator` sprawdza tylko budowę skilla. Zgodność ze standardem Danaco (stopka licencyjna, minimalna
+`skill-creator` sprawdza tylko budowę skilla. Zgodność ze standardem Danaco (stopka praw autorskich, minimalna
 objętość, przepisy sprawdzalne) kontroluje wyłącznie `danaco-skill-test`, więc po `skill-creator waliduj`
 zawsze uruchom też tamten test.
 
@@ -476,13 +476,7 @@ Po zbudowaniu skilla: uruchom `skill-creator waliduj <katalog>`, a potem `danaco
 Pierwsze potwierdza budowę frontmattera, drugie zgodność ze standardem Danaco. Oba muszą zwrócić sukces,
 zanim paczka trafi do repozytorium.
 
-## 9. Licencja programu
-
-`skill-creator` pochodzi od Anthropic i jest udostępniony na licencji Apache-2.0. Treść tego skilla jest
-własnością Danaco Holding Group Sp. z o.o.; licencja programu nie obejmuje treści skilli zbudowanych jego
-metodą.
-
-## 10. Pliki paczki
+## 9. Pliki paczki
 
 - `references/ewaluacja-i-przegladanie.md` — sięgnij po zakończeniu przebiegów: zakładki przeglądarki, uwagi użytkownika, poprawianie skilla, pętla iteracji i porównanie ślepe.
 - `references/optymalizacja-opisu.md` — sięgnij, gdy poprawiasz trafność uruchamiania: zestaw 20 zapytań, pętla optymalizacji, jak działa wywoływanie skilla.

@@ -6,9 +6,13 @@
 # bledem "could not create a folder to store your sketchbook"). Zmiana 2026-10-01 (weryfikacja katalogu).
 KP="$DANACO_KONTO"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$KP/processing-ustawienia}"
-if [ ! -s "$XDG_CONFIG_HOME/processing/preferences.txt" ]; then
-  mkdir -p "$XDG_CONFIG_HOME/processing" "$KP/processing" 2>/dev/null
-  printf 'sketchbook.path.four=%s\n' "$KP/processing" > "$XDG_CONFIG_HOME/processing/preferences.txt" 2>/dev/null
+# Szkicownik ustawiany za każdym razem, gdy wpis wskazuje inny katalog: preferencje zapisane przed zmianą
+# układu katalogów (/danaco/cache/...) blokowały start komunikatem "You forgot your sketchbook" (2026-10-10).
+PREF="$XDG_CONFIG_HOME/processing/preferences.txt"
+mkdir -p "$XDG_CONFIG_HOME/processing" "$KP/processing" 2>/dev/null
+if ! grep -qxF "sketchbook.path.four=$KP/processing" "$PREF" 2>/dev/null; then
+  [ -f "$PREF" ] && sed -i '/^sketchbook\.path\.four=/d' "$PREF" 2>/dev/null
+  printf 'sketchbook.path.four=%s\n' "$KP/processing" >> "$PREF" 2>/dev/null
 fi
 if [ -n "$PROCESSING_EKRAN" ]; then exec /danaco-nexus/danaco-programs/grafika/processing/program/Processing/bin/Processing cli "$@"; fi
 exec xvfb-run -a /danaco-nexus/danaco-programs/grafika/processing/program/Processing/bin/Processing cli "$@"

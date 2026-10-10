@@ -1,0 +1,21 @@
+# skill: weasel
+# danaco-id: danaco-id-0915
+# program: weasel
+# plik: assets/project-probny.yml
+#
+# Najmniejszy projekt do prób: jeden krok zapisujący wynik.txt i przepływ "all" z tym krokiem.
+# Drugie uruchomienie "weasel run all" pomija krok, bo wejścia i wyjścia się nie zmieniły.
+title: "Projekt próbny"
+commands:
+  - name: krok
+    help: "Zapisuje plik wynik.txt"
+    script:
+      - "python -c \"open('wynik.txt', 'w').write('ok')\""
+    outputs:
+      - "wynik.txt"
+workflows:
+  all:
+    - krok
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `weasel` · danaco-id-0915 · plik `assets/project-probny.yml`

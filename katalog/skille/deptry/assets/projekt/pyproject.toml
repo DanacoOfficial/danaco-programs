@@ -1,0 +1,14 @@
+# skill: deptry
+# danaco-id: danaco-id-0687
+# program: deptry
+# plik: assets/projekt/pyproject.toml
+[project]
+name = "sklep"
+version = "0.1.0"
+dependencies = ["click", "requests", "PyYAML"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `deptry` · danaco-id-0687 · plik `assets/projekt/pyproject.toml`

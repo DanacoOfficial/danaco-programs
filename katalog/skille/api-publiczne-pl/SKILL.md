@@ -1,7 +1,7 @@
 ---
 name: api-publiczne-pl
 description: "Trzy klienty polskich publicznych API danych biznesowych — Biała lista VAT Ministerstwa Finansów (status VAT i rachunki bankowe kontrahenta, `biala-lista-vat`), baza REGON GUS (dane rejestrowe, PKD, forma prawna, `gus-regon`), kursy walut i cena złota NBP (`nbp-kursy`) — plus wspólne środowisko Python `python-api-pl` z bibliotekami klienckimi tych i pokrewnych usług (KSeF, Przelewy24). Sięgaj po ten skill przy: „sprawdź, czy kontrahent jest czynnym podatnikiem VAT i czy rachunek z faktury jest na białej liście przed przelewem\", „pobierz dane firmy po NIP do umowy/faktury\", „przelicz fakturę walutową na PLN kursem z właściwego dnia\"."
-license: "biala-lista-vat, gus-regon, nbp-kursy — skrypty własne (napisane na serwerze) korzystające z publicznych, bezpłatnych API rządowych (wl-api.mf.gov.pl, GUS BIR, api.nbp.pl) — brak ograniczeń licencyjnych samych skryptów; korzystanie z API podlega regulaminom właściwych instytucji (MF, GUS, NBP), bez opłat dla typowego użycia. python-api-pl: RegonAPI (MIT), zeep (MIT), httpx (BSD), ksef-client/ksef2/przelewy24 — sprawdź licencję konkretnego pakietu przy wątpliwościach."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # API publiczne PL: Biała lista VAT, GUS REGON, kursy NBP
@@ -365,15 +365,3 @@ ustrukturyzowanych (KSeF) ta paczka dostarcza tylko dane pomocnicze (status VAT,
 — samo wystawienie i wysyłkę faktury obsługuje osobny skill `ksef`. Do pełnej analizy finansowej
 spółki (bilans, sprawozdania) `gus-regon`/`biala-lista-vat` nie wystarczą — to rejestry statusu i
 tożsamości, nie źródła danych finansowych szczegółowych.
-
-## 9. Licencja
-
-Same skrypty `biala-lista-vat`/`gus-regon`/`nbp-kursy` — napisane na serwerze, bez zewnętrznej
-licencji ograniczającej. Korzystanie z bazowych API podlega regulaminom właściwych instytucji:
-wl-api.mf.gov.pl (Ministerstwo Finansów), GUS BIR (Główny Urząd Statystyczny), api.nbp.pl (Narodowy
-Bank Polski) — wszystkie trzy są **bezpłatnymi, publicznymi** rejestrami/API bez opłat za typowe
-użycie. `python-api-pl`: `RegonAPI` (MIT), `zeep` (MIT), `httpx` (BSD-3-Clause) — biblioteki
-`ksef-client`/`ksef2`/`przelewy24` mają własne, niezależne licencje — sprawdź konkretny pakiet przed
-komercyjną redystrybucją kodu opartego na nich (samo użycie do integracji projektu klienta jest
-typowym, bezpiecznym zastosowaniem). Brak wymaganego klucza dla żadnego z trzech narzędzi w
-podstawowym trybie przetestowanym w tym skillu.

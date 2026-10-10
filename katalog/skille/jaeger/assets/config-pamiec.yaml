@@ -1,0 +1,45 @@
+# skill: jaeger
+# danaco-id: danaco-id-0287
+# program: jaeger
+# plik: assets/config-pamiec.yaml
+# Jaeger 2.21 all-in-one, ślady w pamięci (giną po zatrzymaniu); wszystkie porty tylko na 127.0.0.1.
+# Porty: 28686 interfejs WWW i API, 28685 API gRPC, 28317 OTLP gRPC, 28318 OTLP HTTP (instancja.sh je przesuwa).
+service:
+  extensions: [jaeger_storage, jaeger_query]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+  telemetry:
+    metrics:
+      level: none
+    logs:
+      level: warn
+extensions:
+  jaeger_query:
+    storage:
+      traces: pamiec
+    http:
+      endpoint: 127.0.0.1:28686
+    grpc:
+      endpoint: 127.0.0.1:28685
+  jaeger_storage:
+    backends:
+      pamiec:
+        memory:
+          max_traces: 10000
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:28317
+      http:
+        endpoint: 127.0.0.1:28318
+processors:
+  batch:
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: pamiec
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `jaeger` · danaco-id-0287 · plik `assets/config-pamiec.yaml`

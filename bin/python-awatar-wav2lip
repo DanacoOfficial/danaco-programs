@@ -1,0 +1,11 @@
+#!/bin/sh
+# Interpreter Wav2Lip (synchronizacja ust filmu albo zdjecia z nagraniem, CPU): Python 3.10 srodowiska MuseTalk
+# (torch 2.2.2+cpu) z librosa 0.9.2 z wideo/awatary/wav2lip/biblioteki (PYTHONPATH; kod Wav2Lip wymaga starego API librosa).
+# Inference.py zapisuje pliki posrednie do ./temp, wiec uruchamiaj z wlasnego katalogu roboczego z podkatalogiem temp:
+#   mkdir -p temp && python-awatar-wav2lip /danaco-nexus/danaco-programs/wideo/awatary/wav2lip/program/inference.py \
+#     --checkpoint_path /danaco-nexus/danaco-programs/modele/wideo/wav2lip/wav2lip_gan.pth --face film.mp4 --audio lektor.wav --outfile wynik.mp4
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-$DANACO_KONTO/numba}"
+PYTHONPATH="/danaco-nexus/danaco-programs/wideo/awatary/wav2lip/biblioteki${PYTHONPATH:+:$PYTHONPATH}"
+export NUMBA_CACHE_DIR PYTHONPATH
+exec /danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko/bin/python "$@"

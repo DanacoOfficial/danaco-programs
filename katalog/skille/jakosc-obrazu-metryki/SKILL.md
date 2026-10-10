@@ -1,6 +1,7 @@
 ---
 name: jakosc-obrazu-metryki
 description: "Trzy narzędzia do liczbowej oceny obrazu bez oglądania go okiem — butteraugli i ssimulacra2 (oba z projektu libjxl) mierzą różnicę względem wzorca po kompresji/przetworzeniu, ocena-estetyki (Aesthetic Predictor V2.5 na SigLIP albo LAION na CLIP ViT-L/14) ocenia samą estetykę obrazu w skali 1–10 bez żadnego wzorca. Sięgaj po ten skill, gdy trzeba: automatycznie sprawdzić, czy skompresowany/przeskalowany/wygenerowany obraz nadal wygląda jak oryginał (bramka jakości w skrypcie, bez ręcznego oglądania setek plików), dobrać najniższą akceptowalną jakość eksportu (JPEG/WebP/AVIF/JXL) do zadanego progu, albo odsiać najsłabsze warianty z wielu wygenerowanych obrazów (np. z modeli generatywnych) przed pokazaniem ich klientowi."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # jakosc-obrazu-metryki — butteraugli, ssimulacra2, ocena-estetyki
@@ -343,18 +344,3 @@ metryki z tej paczki mają sens wyłącznie przy porównaniach **stratnych**.
 użyciu na nowym serwerze/wersji binarium — `butteraugli` musi zwrócić dokładnie 0, `ssimulacra2`
 dokładnie 100; odchylenie od tych wartości przy identycznym pliku oznacza problem z narzędziem albo
 formatem wejścia (np. różne przestrzenie barw mimo identycznych pikseli), nie z materiałem.
-
-## 8. Licencja
-
-- **libjxl** (`butteraugli`, `ssimulacra2`): licencja **BSD-3-Clause** — ten sam projekt i ta sama
-  licencja co `cjxl`/`cjpegli` (skill `kompresja-obrazow`), wolne użycie komercyjne bez ograniczeń.
-- **Wagi modeli `ocena-estetyki`**: SigLIP (Google) i LAION aesthetic — licencja **Apache License
-  2.0** (potwierdzone plikami `LICENSE`/metadanymi w katalogach wag na dysku:
-  `/danaco-nexus/danaco-programs/modele/ocena/laion-aesthetic/LICENSE`,
-  `.../siglip-so400m-patch14-384/README.md`). Głowica Aesthetic Predictor V2.5 (projekt
-  `discus0434/aesthetic-predictor-v2-5`) publikowana jest na licencji MIT. Wszystkie trzy komponenty
-  mają licencje permisywne — **niekomercyjnych ograniczeń brak**, ale warto to zaznaczyć w
-  dokumentacji projektu, jeśli klient pyta o pochodzenie wag użytych do automatycznej selekcji
-  materiału.
-- Same programy `butteraugli`/`ssimulacra2` nie zawierają żadnych danych treningowych — to
-  deterministyczne algorytmy percepcyjne, nie modele uczone.

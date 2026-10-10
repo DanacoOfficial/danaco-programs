@@ -1,7 +1,7 @@
 ---
 name: postgresql-rozszerzenia
 description: "Rozszerzenia PostgreSQL 18 dostarczane jako osobne pakiety poza główną instalacją — pgvector (wektory, wyszukiwanie semantyczne KNN, indeksy HNSW/IVFFlat) i PostGIS (geometrie, odległości geograficzne, indeksy przestrzenne GIST), włączane przez ustawienie klastra `extension_control_path`, nie przez standardową ścieżkę systemową. Sięgaj po ten skill, gdy trzeba dodać wyszukiwanie semantyczne (embeddingi) albo dane przestrzenne DO ISTNIEJĄCEJ bazy PostgreSQL zamiast trzymać je w osobnym silniku (Qdrant dla wektorów, plik SHP dla geometrii) — jedna baza, jedno źródło prawdy, zapytania SQL łączące dane biznesowe z wektorami/geometrią w jednym `SELECT`."
-license: "pgvector — licencja PostgreSQL License (permisywna, zbliżona do MIT/BSD). PostGIS — licencja GNU GPLv2 (silnik), z komponentami na licencjach pochodnych (GEOS: LGPL, PROJ: MIT). Oba wolne, bez ograniczeń komercyjnych typowych dla użycia jako rozszerzenie bazy danych klienta."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # postgresql-rozszerzenia — pgvector i PostGIS w PostgreSQL 18
@@ -343,19 +343,3 @@ gdy rekord usunięto z bazy głównej, ale zapomniano usunąć odpowiadający mu
 transakcyjność PostgreSQL obejmuje WSZYSTKO naraz. Osobny silnik (`qdrant`) ma sens dopiero przy
 skali/wymaganiach wydajnościowych przekraczających to, co rozsądnie obsłuży rozszerzona tym sposobem
 relacyjna baza danych.
-
-## 7. Licencja
-
-Pełna lista funkcji/operatorów obu rozszerzeń: `\dx+ vector` i `\dx+ postgis` w `psql` (po
-`CREATE EXTENSION`) wypisują wszystkie obiekty (typy, funkcje, operatory) dostarczone przez dane
-rozszerzenie — przydatne przy zadaniu wymagającym funkcji nieopisanej w sekcji 3 tego skilla, zamiast
-zgadywania nazwy z pamięci albo szukania w zewnętrznej dokumentacji za każdym razem od nowa.
-`SELECT * FROM pg_extension_update_paths('vector');` pokazuje dostępne ścieżki aktualizacji między
-wersjami rozszerzenia, przydatne przy migracji istniejącej bazy klienta na nowszą wersję pgvector
-bez utraty już zbudowanych indeksów, zgromadzonych przez lata statystyk planera i wcześniej wprowadzonych, cennych i praktycznie niemożliwych do łatwego odtworzenia danych produkcyjnych klienta.
-
-pgvector: **licencja PostgreSQL** (permisywna, zbliżona do MIT/BSD) — bez ograniczeń komercyjnych.
-PostGIS: **GNU GPLv2** (silnik) z zależnościami GEOS (**LGPL**) i PROJ (**MIT**) — używanie jako
-rozszerzenie bazy danych klienta (w tym w usłudze komercyjnej) nie podlega ograniczeniom GPL
-dotyczącym dystrybucji zmodyfikowanego kodu źródłowego samego PostGIS. Brak modeli AI, brak
-zależności od danych objętych osobną licencją.

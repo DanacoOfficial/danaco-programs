@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// skill: pa11y
+// danaco-id: danaco-id-1042
+// program: pa11y
+// plik: scripts/test-klawiatury.mjs
 // Test obsługi klawiaturą (czego pa11y/axe nie sprawdzają): przechodzi Tab-em po stronie i raportuje
 //  - kolejność fokusu (rola, nazwa, pozycja),
 //  - fokus niewidoczny (styl elementu z fokusem nie różni się od stanu bez fokusu: outline, box-shadow, tło, ramka),
@@ -97,3 +101,6 @@ for (const k of kolejnosc) console.log('  ' + k);
 for (const pr of problemy) console.log('  ✘ ' + pr);
 await b.close();
 process.exit(problemy.length ? 1 : 0);
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `pa11y` · danaco-id-1042 · plik `scripts/test-klawiatury.mjs`

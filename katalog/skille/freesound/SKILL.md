@@ -1,8 +1,8 @@
 ---
 name: freesound
-description: "freesound (klient API Danaco): wyszukiwanie i pobieranie efektów dźwiękowych z serwisu Freesound, domyślnie na licencji CC0, z plikiem .json z licencją, autorem, adresem i tagami; wymaga darmowego klucza FREESOUND_API_KEY (zmienna, plik z FREESOUND_API_KEY_FILE albo /etc/danaco/klucze/freesound). Sięgaj po freesound przy „whoosh do animacji”, „klik interfejsu CC0”, „ambient bez opłat licencyjnych”, „efekt, którego nie ma w zasobach lokalnych”. Pobrany podgląd HQ (MP3) ma przypadkową głośność i ciszę na początku, więc przed montażem zawsze przytnij i znormalizuj; inne licencje niż CC0 sprawdzaj w pliku .json. Efekt z opisu bez sieci wygeneruje python-stable-audio, efekty z banków stock znajdzie stock-szukaj."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program freesound: własny klient API Danaco; pobrane dźwięki mają licencje wskazane w pliku .json"
-compatibility: "danaco-nexus: uruchamianie po nazwie; wymaga sieci i klucza API"
+description: "freesound (klient API Danaco): wyszukiwanie i pobieranie efektów dźwiękowych z serwisu Freesound z plikiem .json z autorem, adresem i tagami; wymaga darmowego klucza FREESOUND_API_KEY (zmienna, plik z FREESOUND_API_KEY_FILE albo /etc/danaco/klucze/freesound). Sięgaj po freesound przy „whoosh do animacji”, „klik interfejsu”, „ambient do filmu”, „efekt, którego nie ma w zasobach lokalnych”. Pobrany podgląd HQ (MP3) ma przypadkową głośność i ciszę na początku, więc przed montażem zawsze przytnij i znormalizuj. Efekt z opisu bez sieci wygeneruje python-stable-audio, efekty z banków stock znajdzie stock-szukaj."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie, wymaga sieci i klucza API (na serwerze jest w /etc/danaco/klucze/freesound); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0500
   program: freesound
@@ -10,7 +10,7 @@ metadata:
   plik: SKILL.md
 ---
 
-# freesound — efekty dźwiękowe CC0 z Freesound
+# freesound — efekty dźwiękowe z Freesound
 
 ## Spis treści
 
@@ -22,18 +22,16 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
 `freesound` wyszukuje i pobiera efekty dźwiękowe z serwisu Freesound.
-Domyślnie zwraca wyłącznie dźwięki na licencji CC0.
-Obok każdego pobranego pliku zapisuje plik `.json` z licencją, autorem, adresem i tagami.
+Obok każdego pobranego pliku zapisuje plik `.json` z autorem, adresem i tagami.
 Jest cienkim klientem API w wersji Danaco, nie zawiera modeli ani własnych danych.
 
 Program należy do rodziny wyszukiwania gotowych zasobów zamiast generowania nowych.
@@ -41,10 +39,10 @@ Pozostałe programy rodziny to `muzea-cc0` i `pixabay`.
 
 ### Kiedy użyć `freesound`
 
-- whoosh, klik interfejsu, przejście albo ambient na licencji CC0;
+- whoosh, klik interfejsu, przejście albo ambient;
 - efekt, którego nie ma w zasobach lokalnych;
 - krótki sygnał do animacji (opcja `--max-s` zawęża długość);
-- zasób z dokumentem pochodzenia i licencji, gdy materiał idzie do klienta.
+- zasób z zapisem pochodzenia (autor, adres), gdy materiał idzie do klienta.
 
 ### Kiedy nie używać
 
@@ -72,12 +70,12 @@ Pozostałe programy rodziny to `muzea-cc0` i `pixabay`.
 | Wersja | klient API |
 | Klucz API | zmienna `FREESOUND_API_KEY`, plik z `FREESOUND_API_KEY_FILE` albo `/etc/danaco/klucze/freesound` |
 | Opis w rejestrze | `danaco-id-0500`, dział `dzwiek` |
-| Rodzina | wyszukiwanie zasobów CC0 i stock |
+| Rodzina | wyszukiwanie gotowych zasobów |
 
 ### Gdzie działa
 
 - Program działa na danaco-nexus i wymaga dostępu do sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Klucz czyta sam; nie wypisuj klucza na ekran ani do plików poza miejscami o prawach 0600.
 - Wyniki pobieraj do katalogu projektu lub `$TMPDIR`, nie do katalogu domowego.
 
@@ -86,7 +84,7 @@ Pozostałe programy rodziny to `muzea-cc0` i `pixabay`.
 - Klucz jest darmowy; rejestracja nie wymaga karty płatniczej.
 - Bez klucza program kończy się komunikatem `Brak klucza API` i kodem 1.
 - Z kluczem nieprawidłowym zwraca `Freesound: blad HTTP 401` z `Invalid token`.
-- Szczegóły: `references/klucz-licencje-i-bledy.md`.
+- Szczegóły: `references/klucz-i-bledy.md`.
 
 ## 4. Opcje i wzorce wywołań
 
@@ -99,14 +97,14 @@ freesound pobierz ID [-o KATALOG]
 |---|---|
 | `szukaj FRAZA` | wyszukuje dźwięki po frazie |
 | `-n LICZBA` | liczba wyników |
-| `--licencja cc0\|cc-by\|wszystkie` | filtr licencji; domyślnie CC0 |
+| `--licencja cc0\|cc-by\|wszystkie` | kryterium wyszukiwania; domyślnie `wszystkie` |
 | `--max-s SEKUNDY` | maksymalna długość dźwięku |
 | `pobierz ID` | pobiera dźwięk o podanym identyfikatorze |
 | `-o KATALOG` | katalog zapisu pobrania |
 | `--help` | skrót opcji |
 
 Pomiary, głośność i obróbkę opisuje `references/pomiary-i-obrobka-efektow.md`.
-Klucz, licencje i błędy: `references/klucz-licencje-i-bledy.md`.
+Klucz i błędy: `references/klucz-i-bledy.md`.
 
 ### Wzorce wywołań
 
@@ -116,13 +114,13 @@ Wyszukanie krótkich efektów:
 freesound szukaj whoosh -n 10 --max-s 3
 ```
 
-Wyszukanie z jawnym filtrem CC0:
+Wyszukanie innej frazy z większą liczbą wyników:
 
 ```
-freesound szukaj "door knock" -n 5 --licencja cc0
+freesound szukaj "door knock" -n 5
 ```
 
-Pobranie dźwięku z plikiem licencji:
+Pobranie dźwięku z plikiem metadanych:
 
 ```
 freesound pobierz 347142 -o efekty
@@ -136,8 +134,7 @@ ffmpeg -i efekt.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,lou
 
 ## 5. Zasady pracy
 
-- **Domyślnie CC0.** Inne licencje wybieraj świadomie i sprawdzaj w pliku `.json`.
-- **Zachowaj plik `.json`.** To dowód źródła i licencji z dnia pobrania; dołącz go do dokumentacji projektu.
+- **Zachowaj plik `.json`.** To zapis źródła z dnia pobrania (autor, adres, tagi); dołącz go do dokumentacji projektu.
 - **Surowego pobrania nie wstawiaj do montażu.** Głośność jest przypadkowa, na początku bywa cisza, a w MP3 przester.
 - **Efekty interfejsu: −20…−18 LUFS.** W miksie z mową efekt ma być 6–10 LU ciszej niż głos.
 - **Wynik pobieraj do projektu.** Katalog domowy jest zamknięty do zapisu.
@@ -150,12 +147,12 @@ ffmpeg -i efekt.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,lou
 | Plik | Zawartość |
 |---|---|
 | `ID.mp3` (nazwa zależna od serwisu) | podgląd HQ: MP3 44,1 kHz stereo, około 200 kb/s |
-| plik `.json` | licencja, autor, adres strony, tagi |
+| plik `.json` | autor, adres strony, tagi, identyfikator |
 
 ### Jak działa wyszukiwanie
 
-1. Program składa zapytanie do API Freesound z frazą, limitem wyników i filtrem licencji.
-2. Odpowiedź jest wypisywana jako lista: identyfikator, długość, licencja, autor, nazwa.
+1. Program składa zapytanie do API Freesound z frazą, limitem wyników i kryteriami.
+2. Odpowiedź jest wypisywana jako lista: identyfikator, długość, rodzaj, autor, nazwa.
 3. Polecenie `pobierz` pobiera podgląd HQ i zapisuje obok plik `.json` z metadanymi.
 
 ### Cele głośności efektów
@@ -168,8 +165,8 @@ ffmpeg -i efekt.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,lou
 
 ## 6. Przepisy
 
-Przepisy sprawdzają opcje programu i obróbkę efektu na dźwięku wygenerowanym przez `sox`.
-Wyszukiwanie i pobieranie wymaga klucza i sieci, więc jest opisane jako przepis bez uruchomienia.
+Przepisy sprawdzają opcje programu, prawdziwe wyszukiwanie i pobieranie z serwisu (klucz leży na
+serwerze w `/etc/danaco/klucze/freesound`) oraz obróbkę efektu na dźwięku wygenerowanym przez `sox`.
 
 ### 6.1. Próba działania z rejestru
 
@@ -185,10 +182,10 @@ freesound --help 2>&1 | awk '/szukaj/ {a = 1} /pobierz/ {b = 1} END {print (a &&
 # oczekiwane: szukaj-i-pobierz
 ```
 
-### 6.3. Pomoc wyszukiwania opisuje filtr licencji i długość
+### 6.3. Pomoc wyszukiwania opisuje liczbę wyników i długość
 
 ```bash przepis
-freesound szukaj --help 2>&1 | awk '/licencja/ {a = 1} /max-s/ {b = 1} END {print (a && b) ? "filtry-opisane" : "brak"}'
+freesound szukaj --help 2>&1 | awk '/-n N/ {a = 1} /max-s/ {b = 1} END {print (a && b) ? "filtry-opisane" : "brak"}'
 # oczekiwane: filtry-opisane
 ```
 
@@ -230,17 +227,27 @@ ffmpeg -nostats -i szum.wav -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v = $2} E
 
 ### 6.8. Wyszukiwanie krótkich efektów
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga klucza API i dostępu do sieci
-freesound szukaj whoosh -n 10 --max-s 3
+Wynik to wiersze rozdzielone tabulatorem: identyfikator, długość, rodzaj, autor, nazwa.
+
+```bash przepis
+# limit: 120
+freesound szukaj whoosh -n 3 --max-s 3 > wyniki.tsv
+awk -F'\t' '{d = $2; sub(/s$/, "", d); if (d + 0 > 3) zle++} END {print (NR > 0 && zle == 0) ? "krotkie-efekty" : "za-dlugie"}' wyniki.tsv
+# oczekiwane: krotkie-efekty
 ```
 
-### 6.9. Pobranie dźwięku z plikiem licencji
+### 6.9. Pobranie dźwięku z plikiem metadanych
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga klucza API i dostępu do sieci
-freesound pobierz 347142 -o efekty
+```bash przepis
+# limit: 120
+freesound pobierz 347142 -o efekty > /dev/null
+jq -r '.username' efekty/freesound-347142.json
+ffprobe -v error -show_entries stream=codec_name -of csv=p=0 efekty/freesound-347142.mp3
+# oczekiwane: Mediaman57
+# oczekiwane: mp3
 ```
+
+Pliki mają nazwy `freesound-ID.mp3` i `freesound-ID.json`.
 
 ## 7. Najczęstsze pułapki
 
@@ -251,14 +258,12 @@ freesound pobierz 347142 -o efekty
 | efekt za cichy lub za głośny | przypadkowa głośność nagrań | normalizacja do −20 LUFS |
 | przester w pobranym MP3 | szczyt do +1,1 dBFS | `loudnorm` z `TP=-1.5` |
 | cisza na początku efektu | nagranie z ciszą do 0,7 s | `silenceremove` |
-| inna licencja niż CC0 | filtr `cc-by` lub `wszystkie` | sprawdź `.json`, podaj autora |
 | brak oryginału WAV | wymagana autoryzacja OAuth2 | użyj podglądu HQ |
 | `Permission denied` przy zapisie | zapis w katalogu domowym | `-o` w katalogu projektu |
 
 ## 8. Weryfikacja wyniku
 
 - Obok pliku audio leży plik `.json`.
-- Pole licencji w `.json` odpowiada wybranemu filtrowi.
 - Efekt po obróbce ma 48 kHz (`sox --i -r`).
 - Głośność efektu mieści się w celu (`ebur128`).
 - Szczyt nie przekracza −1,5 dBTP.
@@ -266,25 +271,9 @@ freesound pobierz 347142 -o efekty
 - Efekt przesłuchano w kontekście miksu.
 - Klucz nie pojawił się w żadnym pliku ani logu.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-`freesound` jest klientem API napisanym w Danaco.
-Nie zawiera modeli ani danych z osobną licencją.
-
-Licencje dotyczą pobranych dźwięków:
-
-| Licencja | Skutek |
-|---|---|
-| CC0 | zero ograniczeń, atrybucja niewymagana |
-| CC-BY | wymaga wymienienia autora |
-| inne (opcja `wszystkie`) | mogą zabraniać użycia komercyjnego |
-
-Regulamin serwisu może się zmieniać niezależnie od programu.
-Zapis `.json` z dnia pobrania jest dowodem warunków, na jakich dźwięk trafił do projektu.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Efekt do animacji
+### 9.1. Efekt do animacji
 
 1. Wybierz frazę w języku angielskim, np. `whoosh`.
 2. Uruchom `freesound szukaj whoosh -n 10 --max-s 3`.
@@ -292,7 +281,7 @@ Zapis `.json` z dnia pobrania jest dowodem warunków, na jakich dźwięk trafił
 4. Przytnij ciszę i znormalizuj do −20 LUFS z `-ar 48000`.
 5. Dopasuj głośność do miksu i zachowaj plik `.json`.
 
-### 10.2. Zestaw dźwięków interfejsu
+### 9.2. Zestaw dźwięków interfejsu
 
 1. Wyszukaj osobno klik, przełącznik i powiadomienie.
 2. Pobierz po kilka kandydatów dla każdego.
@@ -300,61 +289,53 @@ Zapis `.json` z dnia pobrania jest dowodem warunków, na jakich dźwięk trafił
 4. Znormalizuj wszystkie tym samym poleceniem, żeby miały równą głośność.
 5. Zapisz zestaw i pliki `.json` w katalogu projektu.
 
-### 10.3. Użycie licencji innej niż CC0
-
-1. Uruchom wyszukiwanie z `--licencja cc-by`.
-2. Pobierz dźwięk i odczytaj licencję i autora z `.json`.
-3. Dodaj autora do materiału końcowego.
-4. Zapisz decyzję w raporcie dostawy.
-
-### 10.4. Brak klucza API
+### 9.3. Brak klucza API
 
 1. Odczytaj komunikat `Brak klucza API`.
 2. Sprawdź, czy ustawiono `FREESOUND_API_KEY_FILE`.
 3. Jeśli klucza nie ma, poproś właściciela o klucz i podaj, że jest darmowy.
 4. Do czasu otrzymania klucza rozważ `python-stable-audio` albo `stock-szukaj`.
 
-### 10.5. Przygotowanie efektu do montażu
+### 9.4. Przygotowanie efektu do montażu
 
 1. Uruchom `ffmpeg` z `silenceremove` i `loudnorm=I=-20:TP=-1.5`.
 2. Ustaw `-ar 48000`.
 3. Zmierz wynik: `ffmpeg -nostats -i efekt_norm.wav -af ebur128=peak=true -f null -`.
 4. Odczytaj głośność i szczyt z podsumowania.
 
-### 10.6. Efekt pod mową
+### 9.5. Efekt pod mową
 
 1. Znormalizuj mowę do celu platformy.
 2. Znormalizuj efekt do −20 LUFS.
 3. Obniż efekt o dalsze 6–10 LU względem głosu.
 4. Zmiksuj i zmierz całość.
 
-### 10.7. Dokumentacja pochodzenia
+### 9.6. Dokumentacja pochodzenia
 
 1. Skopiuj zawartość `.json` do dokumentacji projektu.
 2. Zapisz datę pobrania.
-3. Zapisz wybraną licencję i autora.
-4. Przy zmianie regulaminu serwisu ten zapis dowodzi dawnych warunków.
+3. Zapisz autora i adres strony dźwięku.
 
-### 10.8. Zamiast wyszukiwania: generowanie
+### 9.7. Zamiast wyszukiwania: generowanie
 
 1. Gdy nie ma klucza albo sieci, użyj `python-stable-audio` w trybie `small-sfx`.
 2. Opisz efekt słowami.
 3. Znormalizuj wynik tym samym łańcuchem co pobrane efekty.
 
-### 10.9. Kontrola przed oddaniem
+### 9.8. Kontrola przed oddaniem
 
 1. Przesłuchaj każdy efekt w kontekście miksu.
 2. Zmierz głośność i szczyt.
 3. Sprawdź, czy każdy plik ma towarzyszący `.json`.
 4. Zapisz parametry w raporcie dostawy.
 
-### 10.10. Sprzątanie
+### 9.9. Sprzątanie
 
 1. Usuń pliki próbne i surowe pobrania niepotrzebne po obróbce poleceniem `rm`.
 2. Zostaw efekty końcowe wraz z plikami `.json`.
 3. Usuń plik z kluczem próbnym, jeśli powstał.
 
-### 10.11. Wybór frazy wyszukiwania
+### 9.10. Wybór frazy wyszukiwania
 
 1. Opisz dźwięk jednym lub dwoma słowami po angielsku.
 2. Zacznij od frazy ogólnej, np. `door`, i zawęź ją, np. `door knock`.
@@ -362,7 +343,7 @@ Zapis `.json` z dnia pobrania jest dowodem warunków, na jakich dźwięk trafił
 4. Zwiększ `-n`, gdy wyników jest za mało do wyboru.
 5. Zmień frazę na bliskoznaczną, gdy wyniki nie pasują.
 
-### 10.12. Seria efektów jednym poleceniem obróbki
+### 9.11. Seria efektów jednym poleceniem obróbki
 
 1. Zbierz pobrane pliki w jednym katalogu.
 2. Zastosuj to samo polecenie `ffmpeg` do każdego pliku.
@@ -370,34 +351,26 @@ Zapis `.json` z dnia pobrania jest dowodem warunków, na jakich dźwięk trafił
 4. Zmierz losowo wybrane pliki.
 5. Zapisz parametry obróbki w raporcie dostawy.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
-| Freesound | serwis z dźwiękami na wolnych licencjach |
-| CC0 | zrzeczenie się praw autorskich, brak ograniczeń |
-| CC-BY | licencja wymagająca podania autora |
+| Freesound | serwis z nagranymi dźwiękami i efektami |
 | podgląd HQ | MP3 w dobrej jakości dostępny po samym kluczu |
 | OAuth2 | pełna autoryzacja potrzebna do pobrania oryginału |
 | LUFS | jednostka głośności całkowitej |
 | dBTP | jednostka szczytu po interpolacji |
 | `silenceremove` | filtr ffmpeg usuwający ciszę |
 | `loudnorm` | filtr ffmpeg normalizujący głośność |
-| plik `.json` | metadane pobrania: licencja, autor, adres, tagi |
+| plik `.json` | metadane pobrania: autor, adres, tagi |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy program wymaga klucza?**
 Tak. Klucz jest darmowy.
 
 **Gdzie podać klucz?**
 W zmiennej `FREESOUND_API_KEY`, w pliku wskazanym przez `FREESOUND_API_KEY_FILE` albo w `/etc/danaco/klucze/freesound`.
-
-**Jaką licencję mają wyniki?**
-Domyślnie CC0. Opcja `--licencja` zmienia filtr.
-
-**Czy muszę podać autora?**
-Przy CC0 nie. Przy CC-BY tak.
 
 **W jakim formacie dostaję dźwięk?**
 Podgląd HQ w MP3 44,1 kHz stereo, około 200 kb/s.
@@ -415,7 +388,7 @@ Głośność nagrań jest przypadkowa. Znormalizuj ją przed montażem.
 W katalogu projektu, nie w katalogu domowym.
 
 **Co robi plik `.json`?**
-Przechowuje licencję, autora, adres i tagi pobranego dźwięku.
+Przechowuje autora, adres i tagi pobranego dźwięku.
 
 **Co zrobić bez klucza?**
 Poproś właściciela o klucz albo użyj `python-stable-audio`.
@@ -426,12 +399,10 @@ Efekty opisuje się zwykle po angielsku, np. `whoosh`, `door knock`.
 **Czy program działa bez sieci?**
 Nie. Wymaga dostępu do API Freesound.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Klucz nie został ujawniony w żadnym pliku ani logu.
-- [ ] Wybrano właściwy filtr licencji.
 - [ ] Obok każdego efektu jest plik `.json`.
-- [ ] Autorzy z licencji CC-BY są wymienieni w materiale.
 - [ ] Efekty przycięto i znormalizowano.
 - [ ] Częstotliwość 48 kHz dla wideo.
 - [ ] Szczyt nie przekracza −1,5 dBTP.
@@ -440,12 +411,12 @@ Nie. Wymaga dostępu do API Freesound.
 - [ ] Parametry zapisano w raporcie dostawy.
 - [ ] Pliki próbne usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [references/pomiary-i-obrobka-efektow.md](references/pomiary-i-obrobka-efektow.md) | gdy przygotowujesz pobrany efekt do montażu albo oceniasz wynik pobrania |
-| [references/klucz-licencje-i-bledy.md](references/klucz-licencje-i-bledy.md) | gdy program zgłasza błąd klucza, wybierasz licencję lub źródło efektu |
+| [references/klucz-i-bledy.md](references/klucz-i-bledy.md) | gdy program zgłasza błąd klucza albo wybierasz źródło efektu |
 
 ---
 

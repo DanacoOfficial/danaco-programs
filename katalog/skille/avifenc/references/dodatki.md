@@ -1,4 +1,14 @@
+---
+skill: avifenc
+danaco-id: danaco-id-0947
+program: avifenc
+plik: references/dodatki.md
+temat: "avifenc — materiały dodatkowe"
+---
+
 # avifenc — materiały dodatkowe
+
+Kiedy czytać ten plik: stroisz koder aom pod konkretny materiał (`-a tune=ssim`, ostrość, ziarno), kodujesz klatkę z wideo przez Y4M, podmieniasz profil ICC albo dobierasz zakres `-q` do zastosowania.
 
 ## Parametry zaawansowane aom (`-a klucz=wartość`)
 
@@ -23,7 +33,7 @@ avifenc -q 78 -s 3 -y 444 -a tune=ssim -a sharpness=3 zrodlo.png wynik_studyjny.
 klatkę z materiału wideo bez konwersji przez PNG (zachowuje oryginalną przestrzeń kolorów i zakres
 bez podwójnej reprodukcji):
 ```bash
-ffmpeg9 -i material.mp4 -vf "select=eq(n\,120)" -vframes 1 -pix_fmt yuv420p klatka.y4m
+ffmpeg -i material.mp4 -vf "select=eq(n\,120)" -vframes 1 -pix_fmt yuv420p klatka.y4m
 avifenc -q 80 klatka.y4m miniatura.avif
 ```
 Dla Y4M głębia i zakres są dziedziczone z pliku wejściowego — flagi `-d`/`-r` są wtedy ignorowane
@@ -60,15 +70,12 @@ zawartości (płaska grafika znosi niższe `-q` niż zdjęcie z teksturą/szumem
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| Kod wyjścia 2, przerwanie po pierwszej klatce sekwencji | niezgodne wymiary/format klatek animacji lub siatki | ujednolić przez `magick -resize WxH!` przed kodowaniem |
+| `ERROR: Image sequence dimensions mismatch`, kod wyjścia 1 | niezgodne wymiary klatek animacji lub siatki | ujednolić przez `magick -resize WxH!` przed kodowaniem |
 | Plik AVIF większy niż PNG źródłowy | źródło to prosta grafika wektorowa/mało szczegółów — PNG już blisko optimum | dla takiej grafiki zostań przy PNG (`oxipng`) albo SVG, AVIF/WebP wygrywają na zdjęciach |
-| `--target-size` nie trafia dokładnie w limit | algorytm dociąga skokowo (kilka prób jakości), nie ma gwarancji trafienia dokładnie w bajt | zaakceptuj wynik ≤ limit (nigdy nie przekracza) albo zawęź ręcznie `-q` metodą prób |
+| `--target-size` nie trafia dokładnie w limit | algorytm próbuje kilku jakości i wybiera najbliższą; wynik może przekroczyć limit o kilka procent (15 000 → 15 215 B) | przy twardym limicie podaj cel o 5% niższy i sprawdź `stat -c %s` |
 | Obraz wygląda nieobrócony mimo `--irot` | odtwarzacz/przeglądarka nie honoruje metadanej orientacji | obróć piksele przed kodowaniem (`magick -rotate`) zamiast polegać na metadanej |
 
-## Licencja — szczegóły
+---
 
-`libavif`: BSD-2-Clause, Copyright Joe Drago i współtwórcy — pełna swoboda użycia komercyjnego.
-Koder/dekoder `aom` (AV1): rozwijany przez Alliance for Open Media (Google, Netflix, Amazon, Apple,
-Microsoft, Mozilla i inni) na licencji BSD-2-Clause z dołączonym jawnym grantem patentowym
-obejmującym wszystkich członków sojuszu — brak ryzyka opłat licencyjnych przy użyciu komercyjnym,
-w przeciwieństwie do historycznych wątpliwości wokół H.264/HEVC.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `avifenc` · danaco-id-0947 · plik `references/dodatki.md`

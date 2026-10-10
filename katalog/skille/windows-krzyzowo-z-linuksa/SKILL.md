@@ -1,6 +1,7 @@
 ---
 name: windows-krzyzowo-z-linuksa
 description: "Paczka czterech narzędzi do budowania i pakowania oprogramowania Windows na Linuksie — x86_64-w64-mingw32-gcc (kompilator krzyżowy C/C++ do PE/EXE/DLL), wine (uruchamia i testuje wynikowe programy Windows bez maszyny wirtualnej), makensis (instalator .exe ze skryptu NSIS) i wixl (instalator .msi z pliku WiX, msitools). Sięgaj po ten skill przy \"skompiluj to na Windows z Linuksa\", \"zbuduj instalator .exe/.msi dla klienta\", \"sprawdź, czy ten .exe w ogóle się uruchamia\" — kompletny łańcuch: źródło C/C++ → binarka Windows → przetestowana pod Wine → zapakowana w instalator."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # mingw-w64, wine, makensis, wixl — tworzenie oprogramowania Windows na Linuksie
@@ -20,14 +21,14 @@ konkurencyjnych formatach, NSIS i MSI):
   bez wirtualizacji całego systemu operacyjnego — najszybszy sposób sprawdzenia na tym serwerze,
   czy zbudowany program w ogóle działa, zanim trafi do rąk klienta z prawdziwym Windows.
 - **makensis** — kompilator skryptów NSIS (Nullsoft Scriptable Install System) do klasycznego
-  instalatora `.exe` z kreatorem (strony, licencja, wybór katalogu, skróty) — format używany m.in.
+  instalatora `.exe` z kreatorem (strony powitania i umowy, wybór katalogu, skróty) — format używany m.in.
   przez Danaco do dystrybucji własnych narzędzi klienckich.
 - **wixl** (część `msitools`) — budowniczy plików `.msi` z deklaratywnego opisu WiX (XML) — format
   preferowany w środowiskach korporacyjnych/Active Directory (instalacja cicha przez `msiexec`,
   wdrażanie przez GPO), alternatywa dla NSIS gdy klient wymaga konkretnie MSI.
 
 **Mocne strony całego łańcucha:**
-- Zero potrzeby maszyny wirtualnej Windows czy licencji Windows do budowy i wstępnego testu —
+- Bez maszyny wirtualnej Windows do budowy i wstępnego testu —
   cały cykl mieści się w piaskownicy Linux tego serwera.
 - `wine` pozwala **natychmiast** zweryfikować, że binarka faktycznie się uruchamia i drukuje
   oczekiwane wyjście, zanim poświęci się czas na pakowanie w instalator.
@@ -498,13 +499,3 @@ cross-compilingu w CMake: narzędzia pomocnicze (generatory kodu uruchamiane **p
 szuka się w systemie hosta (Linux), a biblioteki/nagłówki wyłącznie w drzewie docelowym
 (Windows/mingw) — pomieszanie tych dwóch przestrzeni to częste źródło błędów „znaleziono
 niewłaściwą architekturę biblioteki” przy pierwszych próbach cross-compilingu z CMake.
-
-## 7. Licencja
-
-`mingw-w64` (nagłówki i biblioteki runtime): licencja zezwalająca (zbiór licencji MIT/BSD-podobnych
-i domeny publicznej, część komponentów pod LGPL, w praktyce bez ograniczeń dla dystrybucji
-skompilowanych programów — sam **wynikowy** `.exe` nie dziedziczy LGPL biblioteki runtime, chyba że
-program faktycznie linkuje LGPL-owe fragmenty statycznie w sposób wymagający ujawnienia kodu, co
-dla typowego linkowania dynamicznego z `msvcrt` nie ma zastosowania). `wine`: **LGPL v2.1+**. NSIS
-(`makensis`): **zlib/libpng license** — bardzo liberalna, użycie komercyjne bez ograniczeń.
-`msitools`/`wixl`: **LGPL v2.1+**.

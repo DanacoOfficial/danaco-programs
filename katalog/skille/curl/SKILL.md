@@ -1,8 +1,8 @@
 ---
 name: curl
 description: "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API, czyli nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie, pobieranie pod wybraną nazwą, ciasteczka, ponowienia i limity czasu; także FTP, SFTP, SMTP i file://. Sięgaj po ten skill zawsze, gdy trzeba pobrać plik lub stronę z internetu, odpytać API REST, sprawdzić czy adres odpowiada i jakim kodem, zmierzyć czas odpowiedzi, wysłać dane formularzem lub JSON-em albo ustalić, dlaczego curl w run_program nie łączy się z adresem (pośrednik sieci Danaco). Rekurencyjne pobieranie całych stron to wget, duże pliki wieloma połączeniami to aria2c, testy API z asercjami to hurl."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program curl: licencja curl (permisywna, typu MIT i ISC)"
-compatibility: "danaco-nexus: uruchamianie po nazwie curl; w run_program ruch HTTP(S) idzie przez pośrednika sieci na portach 80 i 443; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie curl; w run_program ruch HTTP(S) idzie przez pośrednika sieci na portach 80 i 443; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0261
   program: curl
@@ -131,7 +131,7 @@ W skrypcie z `set -e` taki `curl` „udaje się” nawet wtedy, gdy pobrał stro
 
 ```bash przepis
 . "$SKILL_DIR/scripts/serwer-testowy.sh"
-curl -sS -f -o /dev/null "$URL/nie-istnieje" 2>&1; echo kod=$?
+curl -sS -f -o /dev/null "$URL/nie-istnieje" 2>&1 || echo "kod=$?"
 # oczekiwane: returned error: 404
 # oczekiwane: kod=22
 ```
@@ -140,7 +140,7 @@ curl -sS -f -o /dev/null "$URL/nie-istnieje" 2>&1; echo kod=$?
 
 ```bash przepis
 . "$SKILL_DIR/scripts/serwer-testowy.sh"
-curl -sS --fail-with-body "$URL/blad" 2>&1; echo kod=$?
+curl -sS --fail-with-body "$URL/blad" 2>&1 || echo "kod=$?"
 # opcja-spoza-pomocy: --fail-with-body — opcja z rejestru programu (pułapka kodów 404 i 500)
 # oczekiwane: blad serwera
 # oczekiwane: kod=22
@@ -262,7 +262,7 @@ deterministycznie zwraca zły kod.
 
 ```bash przepis
 . "$SKILL_DIR/scripts/serwer-testowy.sh"
-curl -sS --max-time 1 -o /dev/null "$URL/wolny" 2>&1; echo kod=$?
+curl -sS --max-time 1 -o /dev/null "$URL/wolny" 2>&1 || echo "kod=$?"
 # opcja-spoza-pomocy: --max-time — opcja z dotychczasowego skilla curl
 # oczekiwane: Operation timed out
 # oczekiwane: kod=28
@@ -271,7 +271,7 @@ curl -sS --max-time 1 -o /dev/null "$URL/wolny" 2>&1; echo kod=$?
 **Przepis 17. Połączenie odrzucone**
 
 ```bash przepis
-NO_PROXY='*' curl -sS http://127.0.0.1:1/ 2>&1; echo kod=$?
+NO_PROXY='*' curl -sS http://127.0.0.1:1/ 2>&1 || echo "kod=$?"
 # oczekiwane: Failed to connect
 # oczekiwane: kod=7
 ```
@@ -279,7 +279,7 @@ NO_PROXY='*' curl -sS http://127.0.0.1:1/ 2>&1; echo kod=$?
 **Przepis 18. Brak nazwy w DNS**
 
 ```bash przepis
-NO_PROXY='*' curl -sS http://nie-istnieje.invalid/ 2>&1; echo kod=$?
+NO_PROXY='*' curl -sS http://nie-istnieje.invalid/ 2>&1 || echo "kod=$?"
 # oczekiwane: kod=6
 ```
 
@@ -288,7 +288,7 @@ NO_PROXY='*' curl -sS http://nie-istnieje.invalid/ 2>&1; echo kod=$?
 ```bash przepis
 . "$SKILL_DIR/scripts/serwer-testowy.sh"
 printf '1\n' > czesciowy.bin
-curl -sS -C - -o czesciowy.bin "$URL/liczby.txt" 2>&1; echo kod=$?
+curl -sS -C - -o czesciowy.bin "$URL/liczby.txt" 2>&1 || echo "kod=$?"
 # oczekiwane: byte ranges
 # oczekiwane: kod=33
 ```
@@ -434,12 +434,7 @@ Tylko z plikiem ciasteczek: `-c` zapisuje, `-b` odczytuje.
 - `api-pl`: gotowe polskie API urzędowe zamiast ręcznego `curl`.
 - `hurl`: testy API z asercjami.
 
-## 10. Licencja programu
-
-`curl`: licencja curl, permisywna (typu MIT i ISC), bez ograniczeń komercyjnych. Brak modeli i komponentów o licencji
-niekomercyjnej. Licencja nie obejmuje pobieranych danych, które mają własne warunki.
-
-## 11. Pliki paczki
+## 10. Pliki paczki
 
 - `references/opcje-i-kody-wyjscia.md` — sięgnij przy doborze opcji do zadania, przygotowaniu raportu `-w` i rozpoznawaniu przyczyny po kodzie wyjścia.
 - `references/siec-i-bezpieczenstwo.md` — sięgnij, gdy `curl` w `run_program` nie łączy się z adresem, przy zapisie plików, poświadczeniach, TLS i ciasteczkach.

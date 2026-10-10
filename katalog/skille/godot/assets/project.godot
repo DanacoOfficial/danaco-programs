@@ -1,0 +1,16 @@
+; skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: assets/project.godot
+config_version=5
+
+[application]
+config/name="Gra"
+run/main_scene="res://glowna.tscn"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+; Skill `godot` · danaco-id-0020 · plik `assets/project.godot`

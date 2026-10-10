@@ -1,6 +1,7 @@
 ---
 name: soffice
 description: Pakiet biurowy LibreOffice (26.2.5.2) w trybie bez okna — konwertuje dokumenty między formatami (docx/odt/pdf/txt, xlsx/ods/csv, pptx/odp), renderuje PDF z dokumentów Worda/Calc/Impress, i wsadowo przetwarza całe katalogi jednym poleceniem. Sięgaj po ten skill, gdy trzeba zamienić dokument biurowy na PDF (oferta, umowa, raport), zaimportować/wyeksportować arkusz CSV z poprawnymi separatorami polskimi, albo przetworzyć wiele plików Office naraz bez otwierania interfejsu graficznego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # soffice (LibreOffice) — konwersja dokumentów biurowych bez okna
@@ -309,9 +310,3 @@ akceptacji klienta i klatki do wideo (`ffmpeg -framerate 1/5 -i slajd-%d.png …
 
 Zasada: LibreOffice bez okna to potężny (dokumenty, arkusze, prezentacje, PDF/A), ale kapryśny konwerter – zawsze z limitem czasu i własnym
 profilem, a wynik weryfikuj osobnym narzędziem.
-
-## 8. Licencja
-
-LibreOffice jest open source na licencji **MPL 2.0** (Mozilla Public License) — bez ograniczeń użycia
-komercyjnego, w tym konwersji dokumentów klienckich na serwerze produkcyjnym. Brak modeli AI ani danych
-z osobną licencją w tym programie — samo przetwarzanie jest deterministyczne i lokalne.

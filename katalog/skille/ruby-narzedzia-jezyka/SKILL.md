@@ -1,7 +1,7 @@
 ---
 name: ruby-narzedzia-jezyka
 description: "Narzędzia jakości kodu Ruby — `rubocop` (linter i formater z autokorektą stylu/błędów/złożoności) i `ruby-lsp` (serwer języka Ruby dla edytora/agenta: definicje, diagnostyka). Sięgaj po ten skill przy pracy nad kodem Ruby (w tym projektami Rails, skill `rails`) — sprawdzanie stylu przed commitem, automatyczna korekta formatowania, diagnostyka edytorowa. Do budowy/generowania aplikacji Rails użyj skilla `rails`, do samego języka/gemów — skilla `ruby`; ta paczka odpowiada wyłącznie za jakość i wsparcie edytorowe kodu Ruby."
-license: RuboCop — MIT; Ruby LSP (Shopify) — MIT; wolne, użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # ruby-narzedzia-jezyka — RuboCop i Ruby LSP
@@ -386,10 +386,3 @@ uwierzytelniania. Jeśli projekt korzysta z prywatnego źródła gemów (np. wew
 Danaco), poświadczenia do niego skonfiguruj zgodnie z ogólną zasadą serwera (zmienna
 środowiskowa, plik `<ZMIENNA>_FILE`, `/etc/danaco/klucze/<nazwa>`) w pliku `~/.gemrc`/`bundle
 config` — nietestowane w tej sesji, bo nie było potrzeby dostępu do źródła prywatnego.
-
-## 7. Licencja
-
-RuboCop: **MIT**. Ruby LSP (Shopify): **MIT**. Obie wolne licencje permisywne, użycie komercyjne
-bez ograniczeń, bez wpływu na status prawny analizowanego kodu klienta, wymagają jedynie
-zachowania informacji o prawach autorskich przy redystrybucji
-kodu źródłowego samych narzędzi.

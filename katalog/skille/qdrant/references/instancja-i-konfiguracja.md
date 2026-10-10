@@ -28,8 +28,10 @@ konfigurację zmiennymi środowiska albo sprzątasz po próbach.
 
 Qdrant nie jest stałą usługą serwera. Uruchamiasz własną instancję dla projektu, z własnym plikiem
 konfiguracji, katalogiem danych i portami, na czas pracy, i zatrzymujesz po niej. Port 6333 (REST) i
-6334 (gRPC) są domyślne i mogą być zajęte przez inną instancję z danymi innego projektu. Nie zakładaj,
-że są wolne, i nigdy nie łącz się testowo z instancją, której sam nie uruchomiłeś.
+6334 (gRPC) są domyślne i mogą być zajęte przez inną instancję z danymi innego projektu. Usługi
+Nexusa mają produkcyjne instancje na `127.0.0.1:6335`/`6336` i staging na `6345`/`6346` (stan
+z 2026-10-10). Nie zakładaj, że port jest wolny, i nigdy nie łącz się testowo z instancją, której
+sam nie uruchomiłeś.
 
 ## 2. Własny plik config
 
@@ -37,8 +39,8 @@ konfiguracji, katalogiem danych i portami, na czas pracy, i zatrzymujesz po niej
 storage:
   storage_path: /danaco-nexus/danaco-projects/wiedza/qdrant/przechowywanie
 service:
-  http_port: 25353
-  grpc_port: 25354
+  http_port: 17490
+  grpc_port: 17491
   host: 127.0.0.1
 log_level: WARN
 ```
@@ -69,7 +71,7 @@ działania programu przeszedł na serwerze z użyciem zmiennych `QDRANT__*` na p
 ## 5. Skrypty uruchom-qdrant.sh i zatrzymaj-qdrant.sh
 
 ```
-bash $SKILL_DIR/scripts/uruchom-qdrant.sh 25353 25354 instancja
+bash $SKILL_DIR/scripts/uruchom-qdrant.sh 17490 17491 instancja
 bash $SKILL_DIR/scripts/zatrzymaj-qdrant.sh instancja
 ```
 
@@ -89,7 +91,7 @@ pliku i czeka na koniec procesu (kod 1, gdy proces nadal działa).
 
 1. Zatrzymaj instancję po PID (`zatrzymaj-qdrant.sh`). Nie używaj `pkill -f` ani `pgrep -f` z luźnym
    wzorcem: dopasują niepowiązany proces, a nawet własną powłokę.
-2. Sprawdź, że port jest wolny: `ss -ltn | grep ':25353 '` nie zwraca wierszy.
+2. Sprawdź, że port jest wolny: `ss -ltn | grep ':17490 '` nie zwraca wierszy.
 3. Katalog danych usuń przez `rm` (trafia do kosza; miejsce zwalnia się po opróżnieniu kosza),
    jeśli nie jest częścią wyniku.
 4. Potwierdź, że instancja produkcyjna innego projektu (jeśli istnieje) pozostała nietknięta.

@@ -1,6 +1,8 @@
-// Wlasny skrypt postScript do ghidra-headless: eksportuje liste funkcji (nazwa, adres, rozmiar
-// w bajtach, liczba parametrow) do pliku tekstowego w prostym formacie TSV - do dalszego
-// przetwarzania przez narzedzia tekstowe serwera (awk, cut, grep) bez potrzeby parsowania JSON.
+// skill: ghidra-headless
+// danaco-id: danaco-id-0061
+// program: ghidra-headless
+// plik: scripts/ListaFunkcji.java
+// Eksport listy funkcji (nazwa, adres, rozmiar w bajtach, liczba parametrów) do TSV; pierwszy argument skryptu to ścieżka wyniku.
 //@category Nexus
 
 import ghidra.app.script.GhidraScript;
@@ -30,3 +32,6 @@ public class ListaFunkcji extends GhidraScript {
         }
     }
 }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `ghidra-headless` · danaco-id-0061 · plik `scripts/ListaFunkcji.java`

@@ -1,6 +1,7 @@
 ---
 name: python-rozszerzenia-natywne
 description: "Cztery narzędzia do łączenia Pythona z kodem natywnym (C/Fortran) i przyspieszania go kompilacją — `f2py` (owija podprogramy Fortranu jako moduł Pythona, kompiluje przez gfortran), `mypyc` (kompiluje otypowany kod Pythona do rozszerzenia C, realne przyspieszenie bez zmiany ani jednej linii logiki), `cffi-gen-src` (generuje kod źródłowy C wiążący Pythona z biblioteką C z definicji CFFI), `numpy-config` (wypisuje ścieżki nagłówków/flagi kompilacji NumPy, potrzebne przy budowaniu własnych rozszerzeń C korzystających z tablic NumPy). Sięgaj po ten skill, gdy trzeba: przyspieszyć wąskie gardło czystego Pythona (rekurencja, pętle numeryczne) bez przepisywania na inny język, użyć istniejącej biblioteki/podprogramu Fortranu z Pythona, wygenerować gotowy kod C dla własnego wiązania CFFI, albo skompilować własne rozszerzenie C korzystające z C-API NumPy."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python-rozszerzenia-natywne — f2py, mypyc, cffi-gen-src, numpy-config
@@ -444,13 +445,3 @@ architektury — `cpython-313-x86_64-linux-gnu`).
   poprawność składniową/typową. Dla `f2py` dodatkowo sprawdź `intent(out)`/`intent(in)` w sygnaturze
   (`sygnatura.pyf`, przepis 2) — najczęstsza pomyłka to argument, który miał być zwracany, a trafił do
   listy argumentów wejściowych wywołania w Pythonie.
-
-## 7. Licencja
-
-`f2py` i `numpy-config` — część **NumPy**, licencja **BSD-3-Clause** — wolne użycie komercyjne.
-`mypyc` — część projektu **mypy**, licencja **MIT**. `cffi-gen-src` — narzędzie wokół biblioteki
-**CFFI**, licencja **MIT**. Kompilatory systemowe (`gfortran`, `cc`/`gcc`) — **GPL**/**GPL z wyjątkiem
-runtime** (GCC Runtime Library Exception) — dotyczy samego kompilatora, nie skompilowanego przez niego
-kodu wynikowego (skompilowany plik `.so` nie dziedziczy licencji GPL kompilatora, to standardowe
-wyjątki licencyjne GCC dla bibliotek runtime). Wszystkie cztery narzędzia: brak modeli AI ani danych z
-osobną licencją.

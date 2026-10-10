@@ -1,6 +1,7 @@
 ---
 name: facefusion
 description: "FaceFusion 3.9.0 na serwerze Danaco (polecenie python-awatar-facefusion, CPU, ONNX) — zamiana twarzy (face_swapper, model lokalny hyperswap_1a_256), diagnostyka wykrycia twarzy (face_debugger), a po pobraniu modeli przez właściciela serwera także synchronizacja ust (lip_syncer), poprawa twarzy (face_enhancer), usuwanie tła, kolorowanie i powiększanie klatek; sterowane `facefusion.py headless-run` z obowiązkowymi `--jobs-path` i `--temp-path` w $TMPDIR. TYLKO ZA PISEMNĄ ZGODĄ osoby, której wizerunek jest przetwarzany — sięgaj po ten skill wyłącznie, gdy taka zgoda została jawnie potwierdzona przez użytkownika/klienta, nigdy domyślnie; wynik oznaczaj jako zmodyfikowany przez AI. Przy potwierdzonej zgodzie: zamiana twarzy w materiale reklamowym, dubbing z synchronizacją ust, poprawa jakości twarzy w starym materiale."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # FaceFusion 3.9.0 — przetwarzanie twarzy na CPU (wyłącznie za zgodą)
@@ -294,7 +295,7 @@ tylko materiały objęte zgodą i tylko przez okres, na który zgoda została ud
 
 ## 10. Ścieżka nauki
 
-1. **Zasady.** Przeczytaj zasadę nadrzędną i licencję (sekcja 11); ustal z klientem wzór zgody i sposób
+1. **Zasady.** Przeczytaj zasadę nadrzędną (początek paczki); ustal z klientem wzór zgody i sposób
    oznaczania wyników.
 2. **Uruchomienie.** Przepisy 1 i 8: pomoc, lista modeli lokalnych, katalog zadań, dziennik zadań.
 3. **Analiza bez zmiany tożsamości.** Przepisy 2 i 5: debugger na zdjęciu i próbce filmu, ocena warunków
@@ -303,9 +304,3 @@ tylko materiały objęte zgodą i tylko przez okres, na który zgoda została ud
    przy potwierdzonej zgodzie — na materiale klienta; wybór osoby w kadrze (przepis 6).
 5. **Granice serwera.** Przepis 7: rozpoznanie braku modelu, zamienniki z modelami na dysku.
 6. **Odpowiedzialne wydanie.** Przepisy 11–12: oznaczenie, metadane zgody, sprzątanie.
-
-## 11. Licencja
-
-FaceFusion — licencja OpenRAIL-AS (`/danaco-nexus/danaco-programs/wideo/awatary/facefusion/program/LICENSE.md`, © 2026 Henry Ruhs):
-licencja z ograniczeniami użycia (m.in. zakaz wykorzystania do szkodliwych celów). Modele (hyperswap, wav2lip,
-codeformer i inne) mają własne licencje.

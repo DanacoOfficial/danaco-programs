@@ -85,15 +85,13 @@ W polu `command` podaj pełną ścieżkę interpretera, który ma pakiet `mcp`, 
   bo nie jest samodzielnym programem, tylko zależnością tego środowiska.
 - Interpreter środowiska `semgrep` jest współdzielony. Nie instaluj w nim pakietów; własne
   zależności serwera umieszczaj w osobnym środowisku projektu.
-- Środowisko `wiedza`, z którego działa `tiny-agents`, nie ma pakietu `mcp`. Szczegóły w skillu `tiny-agents`.
 
 ## 7. Kiedy zamiast mcp użyć innego programu
 
 | Potrzeba | Program |
 |---|---|
 | gotowe serwery MCP Danaco | katalog programów (serwery dziedzin `danaco-programy`) |
-| własny serwer, od projektu do wdrożenia | skill `mcp-builder` |
-| lekki agent korzystający z narzędzi MCP | `tiny-agents` |
+| gotowy serwer przeglądarki albo grafiki | `playwright-mcp`, `comfyui-mcp`, `inkscape-mcp` |
 | uruchamianie narzędzi Pythona w izolowanym środowisku | `uvx` |
 | serwer HTTP z endpointami REST | `python-web` |
 

@@ -1,0 +1,18 @@
+# skill: hadolint
+# danaco-id: danaco-id-0728
+# program: hadolint
+# plik: assets/hadolint.yaml
+# Wzorcowa konfiguracja projektu: skopiuj do korzenia repozytorium jako .hadolint.yaml.
+failure-threshold: warning
+ignored:
+  - DL3059
+override:
+  error:
+    - DL3008
+trustedRegistries:
+  - docker.io
+label-schema:
+  maintainer: email
+strict-labels: false
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `hadolint` · danaco-id-0728 · plik `assets/hadolint.yaml`

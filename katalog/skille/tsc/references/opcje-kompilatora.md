@@ -1,116 +1,109 @@
-# Opcje `strict*` i wzorce tsconfig.json — pogłębienie
+---
+skill: tsc
+danaco-id: danaco-id-0900
+program: tsc
+plik: references/opcje-kompilatora.md
+temat: "Flagi strict, stopniowe zaostrzanie, wzorce tsconfig.json, budowa przyrostowa -b, najczęstsze kody błędów TS"
+---
 
-## Co dokładnie włącza `"strict": true`
+# Opcje kompilatora i wzorce tsconfig.json
 
-`strict` to parasol nad kilkoma niezależnymi flagami. Warto znać je osobno, bo czasem trzeba włączyć
-tylko część (np. przy stopniowym zaostrzaniu istniejącego projektu):
+## Kiedy czytać ten plik
 
-- `noImplicitAny` — parametr/zmienna bez adnotacji typu i bez możliwości wywnioskowania typu z
-  kontekstu staje się błędem zamiast cichego `any`. Największe źródło błędów przy pierwszym włączeniu
-  `strict` na starym kodzie.
-- `strictNullChecks` — `null`/`undefined` nie są już automatycznie akceptowane wszędzie; trzeba
-  jawnie obsłużyć przypadek braku wartości (`if (x !== null)`, `x?.pole`, `x!` gdy jesteś pewien).
-  Drugie największe źródło błędów przy włączaniu na starym kodzie, ale też najbardziej wartościowe —
-  łapie realne błędy runtime typu „Cannot read property of undefined".
-- `strictFunctionTypes` — kontrawariantne sprawdzanie typów parametrów funkcji (bezpieczniejsze przy
-  przekazywaniu callbacków).
-- `strictBindCallApply` — sprawdza typy argumentów przy `.bind()`/`.call()`/`.apply()`.
-- `strictPropertyInitialization` — pola klasy muszą być zainicjalizowane w konstruktorze albo mieć
-  jawny typ dopuszczający `undefined` — częsty konflikt z polami wypełnianymi przez framework
-  (np. dekoratory) poza konstruktorem; rozwiązanie to `!` po nazwie pola (`pole!: string;`) jako
-  świadoma deklaracja „framework to wypełni".
-- `noImplicitThis` — `this` bez możliwości wywnioskowania typu jest błędem.
-- `alwaysStrict` — emituje `"use strict"` i sprawdza kod pod kątem trybu ścisłego JS.
-- `useUnknownInCatchVariables` — zmienna w `catch (e)` ma typ `unknown` zamiast `any` (trzeba zawęzić
-  typ przed użyciem — bezpieczniejsze, bo wymusza sprawdzenie, czym faktycznie jest złapany wyjątek).
+Czytaj, gdy zaostrzasz kontrolę typów w istniejącym projekcie, zakładasz `tsconfig.json` dla
+biblioteki, aplikacji Node albo aplikacji budowanej przez Vite, łączysz projekty przez `references`
+albo szukasz znaczenia kodu `TSxxxx`.
 
-## Stopniowe włączanie strict na dużym istniejącym projekcie
+## Co włącza "strict": true
 
-Zamiast `"strict": true` naraz (lawina błędów nie do ogarnięcia w jednym PR), rozważ kolejność:
-1. `strictNullChecks` — najwięcej realnej wartości, zacznij od tego.
-2. `noImplicitAny` — wymusza jawne typy w miejscach, gdzie wcześniej był cichy `any`.
-3. Reszta flag `strict*` — zwykle mniej błędów niż pierwsze dwie.
+- `noImplicitAny` — parametr bez typu i bez możliwości wywnioskowania jest błędem (`TS7006`).
+- `strictNullChecks` — `null` i `undefined` trzeba obsłużyć jawnie; najwięcej realnych błędów.
+- `strictFunctionTypes`, `strictBindCallApply` — typy parametrów callbacków i `bind`/`call`/`apply`.
+- `strictPropertyInitialization` — pola klasy inicjalizowane w konstruktorze albo `pole!: typ`.
+- `noImplicitThis`, `alwaysStrict`, `useUnknownInCatchVariables` (`catch (e)` ma typ `unknown`).
 
-`tsconfig.json` z częściowym zestawem:
+Poza `strict` (trzeba włączyć osobno): `noUncheckedIndexedAccess` (`TS2532` przy odczycie po
+indeksie), `exactOptionalPropertyTypes` (`TS2375`), `erasableSyntaxOnly` (`TS1294`),
+`noImplicitOverride`, `noFallthroughCasesInSwitch`, `noUnusedLocals` (`TS6133`).
+
+## Stopniowe zaostrzanie
+
+1. Policz błędy każdej opcji z wiersza poleceń, nie zmieniając pliku:
+   `tsc -p . --noEmit --pretty false --noUncheckedIndexedAccess | grep -oE 'error TS[0-9]+' | sort | uniq -c`.
+2. Włączaj najpierw opcję z najmniejszą liczbą błędów; każdą osobnym commitem z liczbą błędów w opisie.
+3. W starym kodzie bez `strict`: najpierw `strictNullChecks`, potem `noImplicitAny`, potem reszta.
+4. Setki błędów: osobny `tsconfig.strict.json` (`extends` głównego, dodatkowe opcje, `include` tylko
+   nowych katalogów) uruchamiany w bramce obok głównego.
+5. Nie zasypuj `TS2532` operatorem `!` — sprawdź wartość albo użyj `Map.get` z obsługą braku.
+
+## Wzorce tsconfig.json
+
+Biblioteka z deklaracjami:
+
 ```json
 {
   "compilerOptions": {
-    "strictNullChecks": true,
-    "noImplicitAny": true,
-    "skipLibCheck": true
-  }
-}
-```
-
-## Wzorce `tsconfig.json` dla typowych celów projektów Danaco
-
-**Biblioteka publikowana do innych projektów wewnętrznych** (potrzebne `.d.ts`, deterministyczne
-wyjście):
-```json
-{
-  "compilerOptions": {
-    "target": "es2022",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "declaration": true,
-    "declarationMap": true,
-    "outDir": "dist",
-    "strict": true,
-    "skipLibCheck": true
+    "target": "es2022", "module": "esnext", "moduleResolution": "bundler",
+    "declaration": true, "declarationMap": true, "outDir": "dist",
+    "strict": true, "skipLibCheck": true
   },
   "include": ["src/**/*.ts"]
 }
 ```
 
-**Aplikacja Node (serwer, skrypt) — bez bundlowania, `nodenext` dopasowuje się do `package.json`:**
+Aplikacja Node bez bundlera (`nodenext` dopasowuje się do pola `type` w `package.json`; wymaga
+`npm install -D @types/node`):
+
 ```json
 {
   "compilerOptions": {
-    "target": "es2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "outDir": "dist",
-    "strict": true,
-    "skipLibCheck": true,
-    "types": ["node"]
+    "target": "es2022", "module": "nodenext", "moduleResolution": "nodenext",
+    "outDir": "dist", "strict": true, "skipLibCheck": true, "types": ["node"]
   },
   "include": ["src/**/*.ts"]
 }
 ```
-Wymaga `npm install -D @types/node`, żeby `types: ["node"]` znalazło deklaracje globalnych API
-Node (`process`, `Buffer`, moduły `node:*`).
 
-**Aplikacja przeglądarkowa budowana przez Vite** — `tsc` służy tu **tylko** do sprawdzania typów
-(`noEmit: true`), bundlowanie robi Vite:
+Aplikacja przeglądarkowa budowana przez Vite (`tsc` tylko sprawdza typy):
+
 ```json
 {
   "compilerOptions": {
-    "target": "es2022",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "lib": ["es2022", "dom", "dom.iterable"],
-    "noEmit": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "jsx": "react-jsx"
+    "target": "es2022", "module": "esnext", "moduleResolution": "bundler",
+    "lib": ["es2022", "dom", "dom.iterable"], "noEmit": true,
+    "strict": true, "skipLibCheck": true, "jsx": "react-jsx"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
 ```
-`"lib": ["dom", ...]` jest konieczne, gdy kod odwołuje się do API przeglądarki (`document`, `window`)
-— bez tego `tsc` zgłosi `Cannot find name 'document'`, mimo że kod faktycznie działa w przeglądarce
-(Node sam z siebie nie zna DOM, więc bez jawnej `lib` TS zakłada środowisko bez DOM).
 
-## Najczęstsze kody błędów `TSxxxx` w praktyce (skrócony przewodnik)
+## Budowa przyrostowa (monorepo)
+
+```json
+{ "references": [{ "path": "./pakiet-a" }, { "path": "./pakiet-b" }], "files": [] }
+```
+
+`tsc -b` buduje podprojekty w kolejności zależności i tylko to, co się zmieniło (stan w
+`.tsbuildinfo`); każdy podprojekt potrzebuje `"composite": true`. Pojedynczy projekt przyspiesza
+`--incremental` (drugi przebieg bez zmian trwa ułamek pierwszego).
+
+## Najczęstsze kody błędów
 
 | Kod | Znaczenie | Typowa naprawa |
 |---|---|---|
-| `TS2322` | Typ nie pasuje do przypisania/zwrotu | Popraw typ zmiennej/funkcji albo wartość przypisywaną |
-| `TS2339` | Właściwość nie istnieje na danym typie | Literówka w nazwie pola, albo brak rozszerzenia typu/interfejsu o to pole |
-| `TS2345` | Argument nie pasuje do parametru funkcji | Sprawdź sygnaturę wywoływanej funkcji, dopasuj typ przekazywanej wartości |
-| `TS2307` | Nie znaleziono modułu ani jego typów | Brak `npm install`, brak `@types/nazwa`, albo zła ścieżka importu |
-| `TS2531` / `TS2532` / `TS18048` | Możliwy `null`/`undefined` w miejscu wymagającym wartości | Dodaj sprawdzenie (`if`), operator `?.`, albo asercję `!`, jeśli masz pewność |
-| `TS7006` | Niejawny `any` na parametrze | Dodaj jawną adnotację typu parametru |
-| `TS2393` | Zduplikowana implementacja funkcji | Dwa pliki bez `export`/`import` dzielą zasięg globalny — dodaj `export {}` |
-| `TS5112` | `tsconfig.json` obecny, ale pliki podano w wierszu poleceń | Użyj `-p .` albo `--ignoreConfig` |
-| `TS6133` | Zmienna zadeklarowana, ale nieużywana (przy `noUnusedLocals`) | Usuń zmienną albo poprzedź `_` w konwencji „celowo nieużywane" |
+| `TS2322` | typ nie pasuje do przypisania albo zwrotu | popraw typ albo wartość |
+| `TS2339` | właściwość nie istnieje na typie | literówka albo rozszerzenie interfejsu |
+| `TS2345` | argument nie pasuje do parametru | dopasuj typ przekazywanej wartości |
+| `TS2307` | nie znaleziono modułu ani typów | `npm install`, `@types/nazwa`, ścieżka importu |
+| `TS2531`, `TS2532`, `TS18048` | możliwy `null` lub `undefined` | `if`, `?.`, jawna obsługa braku |
+| `TS7006` | niejawny `any` parametru | adnotacja typu |
+| `TS2393` | zduplikowana implementacja | `export {}` w plikach-skryptach |
+| `TS1294` | składnia niewymazywalna przy `erasableSyntaxOnly` | obiekt `as const` zamiast `enum` |
+| `TS2375` | jawne `undefined` przy `exactOptionalPropertyTypes` | pomiń pole albo dopisz `| undefined` |
+| `TS5112` | pliki w wierszu poleceń przy `tsconfig.json` | `-p .` albo `--ignoreConfig` |
+| `TS6133` | nieużywana zmienna (`noUnusedLocals`) | usuń albo nazwij z `_` |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tsc` · danaco-id-0900 · plik `references/opcje-kompilatora.md`

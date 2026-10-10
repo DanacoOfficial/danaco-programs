@@ -1,6 +1,0 @@
-extends: existence
-message: "Użyj półpauzy „–” zamiast dywizu ze spacjami."
-level: warning
-nonword: true
-tokens:
-  - ' - '

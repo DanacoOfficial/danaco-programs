@@ -8,13 +8,13 @@ temat: "Polecenie lektor-moss-nano jako nakładka na audiocpp_cli: opcje, LEKTOR
 
 # Nakładka lektor-moss-nano i opcje audiocpp_cli
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--seed`, `--metrics`, `--max-tokens`, `--temperature`), chcesz ustawić liczbę wątków, sprawdzić położenie wag modelu albo ocenić czas syntezy i zużycie pamięci. Fakty z rejestru (MOSS-TTS-Nano 100M, zweryfikowano 2026-10-02) i opisu rodziny `lektor-audiocpp`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--seed`, `--metrics`, `--max-tokens`, `--temperature`), chcesz ustawić liczbę wątków, sprawdzić położenie wag modelu albo ocenić czas syntezy i zużycie pamięci. Fakty z rejestru (MOSS-TTS-Nano 100M, zweryfikowano 2026-10-02).
 
 ## Co robi polecenie
 
 - `lektor-moss-nano` to nakładka na `audiocpp_cli --task tts --backend cpu` z właściwą rodziną i modelem MOSS-TTS-Nano 100M (OpenMOSS).
 - Zamienia tekst na plik WAV 48 kHz.
-- Model obsługuje 19 języków, w tym polski, na licencji Apache-2.0, więc nadaje się do prac komercyjnych.
+- Model obsługuje 19 języków, w tym polski.
 - Jest najlżejszym lektorem z klonem głosu: zużywa około 1 GB pamięci.
 - Praca odbywa się na procesorze, lokalnie i bez sieci.
 - Pozostałe opcje `audiocpp_cli` przechodzą bez zmian.
@@ -42,7 +42,7 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 | polecenie | `/danaco-nexus/danaco-programs/bin/lektor-moss-nano` |
 | wagi (safetensors) i tokenizer | `/danaco-nexus/danaco-programs/modele/lektor/moss-tts-nano` |
 | specyfikacja modelu | `audio-cpp/src/model_specs/moss_tts_nano.json` w katalogu silnika |
-| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (polecenie `audiocpp-audiocpp_cli`) |
 
 Wagi leżą w formacie safetensors razem z tokenizerem, a nie w pakiecie GGUF jak w `lektor-audio8`.
 

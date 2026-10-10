@@ -1,6 +1,7 @@
 ---
 name: geoprzestrzenne-dane-i-kafelki
 description: Pięć programów do przetwarzania danych geoprzestrzennych OpenStreetMap i budowy własnych kafelków map — `osmium` (filtrowanie, wycinanie i eksport danych OSM), `tippecanoe` (kafelki wektorowe z GeoJSON), `planetiler` (kafelki wektorowe wprost z pliku .osm.pbf), `pmtiles` (archiwa kafelków PMTiles — metadane, wycinanie, konwersja, lokalny serwer) i `qgis_process` (algorytmy GIS bez okna — bufor, centroid, reprojekcja, przecięcie). Sięgaj po tę paczkę przy zapytaniach typu „wytnij fragment mapy OpenStreetMap”, „zbuduj własne kafelki mapy bez dostawcy zewnętrznego (Google Maps, Mapbox)”, „przefiltruj dane OSM po tagu — same budynki albo same drogi”, „sprawdź albo wytnij region z archiwum PMTiles” oraz „wykonaj operację GIS (bufor, reprojekcja, przecięcie) na pliku wektorowym”.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # geoprzestrzenne-dane-i-kafelki — OSM, kafelki wektorowe, GIS bez okna
@@ -171,7 +172,7 @@ i `grass:`, mimo zainstalowanych pakietów `qgis-provider-grass`/`python3-qgis`.
 |---|---|
 | `-o plik.pmtiles`/`.mbtiles` | format wyjścia rozpoznawany z rozszerzenia |
 | `-l NAZWA` | nazwa warstwy w kafelku (bez tego — nazwa pliku wejściowego) |
-| `-n`/`--name`, `-A`/`--attribution` | metadane archiwum — atrybucja **wymagana prawnie** dla danych OSM (ODbL, patrz sekcja 7) |
+| `-n`/`--name`, `-A`/`--attribution` | metadane archiwum: nazwa i tekst atrybucji |
 | `-zg` | automatyczny dobór maksymalnego przybliżenia na podstawie gęstości danych |
 | `-z N`, `-Z N` | jawny zakres przybliżeń (maks., min.) zamiast automatu |
 | `--drop-densest-as-needed` | upuszczaj obiekty w gęsto zapełnionych kafelkach, żeby zmieścić limit rozmiaru |
@@ -769,30 +770,4 @@ do `tippecanoe`/`planetiler` jako kolejna warstwa kafelków.
   `vector_layers` — pełna lista pól); potwierdzone identycznym wynikiem na obu formatach zbudowanych
   z tego samego źródła (przepis 8).
 - Metadane TileJSON: `pmtiles show plik.pmtiles --tilejson` — sprawdź `vector_layers[].fields`
-  (czy oczekiwane atrybuty faktycznie tam są) i `attribution` (czy ODbL jest zachowana — sekcja 7).
-
-## 7. Licencja
-
-- **osmium-tool** — GPL-3.0 lub nowsza (`GPL-3+`, potwierdzone w
-  `/usr/share/doc/osmium-tool/copyright`, własny kod Jochena Topfa 2013–2026). Kod testowy pakietu
-  (`catch.hpp`) jest pod BSL-1.0, ale to nie dotyczy działania samego narzędzia.
-- **tippecanoe** — BSD-2-Clause (potwierdzone w `/usr/share/doc/tippecanoe/copyright`, © Protomaps
-  LLC / Mapbox Inc.). Kilka wbudowanych bibliotek trzecich ma inne licencje własne: `flatbuffers`
-  (Apache-2.0), nagłówki `mapbox/geometry.hpp` (ISC), fragmenty biblioteki Wagyu (BSL-1.0) — to
-  zależności statycznie wlinkowane w binarkę, nie warunki dla samych wyników działania programu.
-- **planetiler** — Apache License 2.0 (potwierdzone dwukrotnie: plik `LICENSE` wewnątrz
-  `planetiler.jar`, 11 357 B standardowego tekstu Apache-2.0, oraz README instalacji na serwerze).
-  Bez ograniczeń użycia komercyjnego.
-- **pmtiles (go-pmtiles CLI)** — BSD-3-Clause (potwierdzone pełną treścią pliku `LICENSE` w
-  katalogu programu — © 2021 Protomaps LLC, klauzula non-endorsement w punkcie 3).
-- **qgis_process (QGIS)** — GPL-2.0 lub nowsza (potwierdzone wpisem `License: GPL-2+` w
-  `/usr/share/doc/qgis/copyright` dla głównego kodu; sam plik copyright dokumentuje też dziesiątki
-  licencji dla dołączonych zasobów kartograficznych/przykładowych — domena publiczna, różne warianty
-  CC-BY-SA, licencje rządowe typu OGL — te dotyczą konkretnych plików danych przykładowych
-  dołączonych do dystrybucji QGIS, nie samego silnika Processing używanego w tej paczce).
-- **Dane OpenStreetMap** (źródło wszystkich przykładów w tej paczce) — Open Database License
-  (ODbL) — **wymaga atrybucji** „© OpenStreetMap contributors” przy każdej publikacji mapy/kafelków
-  zbudowanych z tych danych. Potwierdzone praktycznie: pole `attribution` w schemacie `planetiler`
-  (przepis 11) i flaga `-A` w `tippecanoe` (przepisy 7, 9) obie poprawnie trafiają do metadanych
-  wynikowego archiwum PMTiles/MBTiles (widoczne w `pmtiles show --tilejson`, przepis 13, i w
-  `tippecanoe-decode`, sekcja 6) — nie pomijaj tych flag przy budowie kafelków do publikacji.
+  (czy oczekiwane atrybuty faktycznie tam są) i `attribution` (czy tekst atrybucji jest w metadanych).

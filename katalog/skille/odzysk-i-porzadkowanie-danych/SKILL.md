@@ -1,6 +1,7 @@
 ---
 name: odzysk-i-porzadkowanie-danych
 description: Paczka dwóch narzędzi do porządkowania i odzyskiwania danych ze starych/bałaganiarskich źródeł — czkawka_cli (szuka duplikatów plików, pustych katalogów, największych plików) i readpst (rozpakowuje archiwa poczty Outlook PST/OST do zwykłych plików EML/mbox/vCard). Sięgaj po ten skill przy "znajdź duplikaty w tym katalogu klienta", "posprzątaj stare archiwum przed migracją", "wyciągnij pocztę/kontakty z pliku .pst" — typowe zadania porządkowe przy przejmowaniu/migracji danych klienta, nie codzienna praca nad kodem czy treścią.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # czkawka_cli + readpst — porządkowanie plików i odzysk poczty Outlook
@@ -116,7 +117,3 @@ miejsce (`df -h`) przed startem; archiwum wielogigabajtowe rozpakowuj na partycj
 Zamienniki POSIX (gdy trzeba bez czkawki): największe pliki `find D -type f -printf '%s %p\n' |
 sort -rn | head`; puste `find D -type f -empty`; wspólne pliki dwóch katalogów — `sha256sum` obu i
 `join`. Więcej w `references/skrypty-pomocnicze.md`.
-
-## 5. Licencje
-
-czkawka — MIT; libpst/readpst — GPL-2.0+ (dotyczy kodu programu, nie rozpakowanych wiadomości).

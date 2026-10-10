@@ -1,7 +1,7 @@
 ---
 name: rabbitmq-plugins
 description: "rabbitmq-plugins: włącza, wyłącza i wypisuje wtyczki węzła RabbitMQ 4.3.6 (panel rabbitmq_management, MQTT, STOMP); --offline zmienia plik enabled_plugins bez działającego węzła. Domyślny plik leży w katalogu programu tylko do odczytu, więc ustaw RABBITMQ_ENABLED_PLUGINS_FILE w projekcie. Sięgaj po ten skill przy zleceniach: włącz panel WWW RabbitMQ, obsługa MQTT albo STOMP w brokerze projektu, które wtyczki są włączone, EACCES przy rabbitmq-plugins, Invalid options przy list --offline, panel słucha na wszystkich adresach. Stan węzła i kolejek sprawdza rabbitmq-diagnostics, a wtyczki to wyłącznie konfiguracja brokera."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmq-plugins (RabbitMQ): MPL-2.0; Erlang/OTP: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie rabbitmq-plugins; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0324
@@ -130,7 +130,7 @@ Zmiana trafia do pliku projektu. Panel dodaje dwie wtyczki zależne, razem trzy.
 mkdir -p rabbit
 RABBITMQ_ENABLED_PLUGINS_FILE=$PWD/rabbit/enabled_plugins rabbitmq-plugins --offline enable rabbitmq_management
 grep -q rabbitmq_management rabbit/enabled_plugins && echo plik-zawiera-panel
-# oczekiwane: Set 3 plugins
+# oczekiwane: set 3 plugins
 # oczekiwane: plik-zawiera-panel
 # limit: 300
 ```
@@ -398,8 +398,6 @@ zawsze własny, wolny port.
 **Jak sprawdzić, że panel nie jest dostępny z sieci?** `rabbitmq-diagnostics -q listeners`: wiersz `http` ma
 interfejs `127.0.0.1`, a nie `[::]` ani `0.0.0.0`.
 
-**Czy wtyczki mają własne licencje?** Wtyczki dostarczane z brokerem podlegają licencji RabbitMQ (MPL 2.0); wtyczki
-zewnętrzne sprawdź osobno.
 
 ## 20. Kolejność działań przy każdym zleceniu
 
@@ -440,12 +438,7 @@ zewnętrzne sprawdź osobno.
 | `rabbitmq-queues` | kolejki kworum zarządzane także przez panel |
 | `curl` | odpytywanie API HTTP panelu |
 
-## 24. Licencja programu
-
-- RabbitMQ (w tym `rabbitmq-plugins`): Mozilla Public License 2.0; Erlang/OTP: Apache 2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 25. Pliki paczki
+## 24. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

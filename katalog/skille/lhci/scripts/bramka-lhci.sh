@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
+# skill: lhci
+# danaco-id: danaco-id-1033
+# program: lhci
+# plik: scripts/bramka-lhci.sh
 # Bramka Lighthouse CI: N przebiegów, mediana, progi (assert), raport filesystem + podsumowanie:
 # kategorie, Core Web Vitals (LCP, CLS, TBT, FCP, SI), waga strony, nieudane asercje, główne okazje.
 # Użycie: bramka-lhci.sh (--dist KATALOG | --url URL [--url URL…]) [--config lighthouserc.json]
 #         [--profil mobile|desktop] [--przebiegi 3] [--wyniki wyniki/lhci]
-# Bez --config używa scripts/lighthouserc-wzor.json. Kody: 0 progi spełnione, 1 asercje nieudane,
+# Bez --config używa assets/lighthouserc-wzor.json. Kody: 0 progi spełnione, 1 asercje nieudane,
 # 2 błąd uruchomienia/konfiguracji.
 set -uo pipefail
 TU="$(dirname "$(realpath "$0")")"
-CONFIG="$TU/lighthouserc-wzor.json"; PROFIL=mobile; N=3; WYNIKI="wyniki/lhci"; DIST=""; URLS=()
+CONFIG="$TU/../assets/lighthouserc-wzor.json"; PROFIL=mobile; N=3; WYNIKI="wyniki/lhci"; DIST=""; URLS=()
 while [ $# -gt 0 ]; do case "$1" in
   --dist) DIST="$2"; shift 2;; --url) URLS+=("$2"); shift 2;; --config) CONFIG="$2"; shift 2;;
   --profil) PROFIL="$2"; shift 2;; --przebiegi) N="$2"; shift 2;; --wyniki) WYNIKI="$2"; shift 2;;
@@ -55,3 +59,6 @@ PY
 WERDYKT=$?
 rm -r "$ROB"
 exit $WERDYKT
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `lhci` · danaco-id-1033 · plik `scripts/bramka-lhci.sh`

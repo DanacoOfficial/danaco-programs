@@ -1,7 +1,7 @@
 ---
 name: ebooki
 description: "Produkcja i kontrola e-booków — konwersja między formatami (EPUB, AZW3/Kindle, MOBI, PDF, DOCX) i zarządzanie metadanymi (Calibre `ebook-convert`/`ebook-meta`), oraz formalna walidacja pliku EPUB przed wysyłką do dystrybutora (`epubcheck`). Sięgaj po ten skill, gdy trzeba zamienić dokument (HTML, DOCX, tekst) w e-book, ustawić/poprawić tytuł-autora-okładkę-ISBN gotowego pliku, przygotować wersję na czytnik Kindle albo sprawdzić, czy plik EPUB przejdzie kontrolę jakości sklepu (Legimi, Publio, Amazon KDP, Empik) przed wysyłką."
-license: Calibre (`ebook-convert`, `ebook-meta`) — licencja GNU GPLv3, użycie komercyjne dozwolone (produkcja i sprzedaż e-booków klienta nie podlega ograniczeniom GPL, o ile nie redystrybuuje się zmodyfikowanego kodu Calibre). EPUBCheck — licencja BSD-3-Clause (W3C/DAISY/Adobe), bez ograniczeń komercyjnych.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # ebooki — produkcja e-booka, który przejdzie sklep i spełni wymogi dostępności
@@ -148,9 +148,3 @@ nie same. Zabezpieczenie: znak wodny lub DRM nakłada dystrybutor, nie wydawca w
 - `magick` — okładka: `magick okladka.png -resize 1600x2560^ -gravity center -extent 1600x2560 -quality 90 okladka.jpg`.
 - `vips`, `oxipng`, `jpegoptim` — zmniejszenie obrazów przed wstawieniem.
 - `verapdf` — gdy obok e-booka powstaje PDF do archiwum (PDF/A).
-
-## 8. Licencja
-
-Calibre — GPLv3 (produkcja i sprzedaż e-booków bez ograniczeń; GPL dotyczy kodu Calibre).
-EPUBCheck — BSD-3-Clause. Pandoc — GPLv2+. Ace — MIT. Kroje osadzane w EPUB muszą mieć licencję
-pozwalającą na osadzanie w e-bookach (OFL — tak; kroje systemowe komercyjne — zwykle nie).

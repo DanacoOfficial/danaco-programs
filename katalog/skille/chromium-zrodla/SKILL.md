@@ -1,6 +1,7 @@
 ---
 name: chromium-zrodla
 description: "Wspólne źródła Chromium 154 i depot_tools serwera (/danaco-nexus/danaco-programs/kod/chromium) oraz polecenie chromium-drzewo, które zakłada projektowi drzewo budowy przeglądarki z twardych dowiązań. Użyj przy budowie przeglądarki opartej na Chromium (Nexus One), zakładaniu drzewa budowy dla nowego projektu albo przy nakładaniu poprawek projektu na Chromium. Nie dla uruchamiania stron (chrome, playwright)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Źródła Chromium i drzewa budowy

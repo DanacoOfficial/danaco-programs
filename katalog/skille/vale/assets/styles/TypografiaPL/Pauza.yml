@@ -1,0 +1,9 @@
+# skill: vale · danaco-id: danaco-id-0468 · program: vale · plik: assets/styles/TypografiaPL/Pauza.yml
+extends: existence
+message: "Użyj półpauzy „–” zamiast dywizu ze spacjami."
+level: warning
+nonword: true
+tokens:
+  - ' - '
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `vale` · danaco-id-0468 · plik `assets/styles/TypografiaPL/Pauza.yml`

@@ -1,5 +1,7 @@
 #!/bin/sh
 # scrcpy — scrcpy (pakiet Ubuntu 26.04) z /danaco-nexus/danaco-programs/kod/scrcpy/program (2026-10-01).
+# Pakiet Ubuntu nie zawiera serwera urządzenia; scrcpy-server v3.3.4 z wydania GitHub (SHA-256 zgodny), 2026-10-10.
 P=/danaco-nexus/danaco-programs/kod/scrcpy/program
 export LD_LIBRARY_PATH="$P/usr/lib/x86_64-linux-gnu:$P/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export SCRCPY_SERVER_PATH="${SCRCPY_SERVER_PATH:-$P/usr/share/scrcpy/scrcpy-server}"
 exec "$P/usr/bin/scrcpy" "$@"

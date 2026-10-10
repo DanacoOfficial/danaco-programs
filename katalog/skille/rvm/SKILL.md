@@ -1,7 +1,7 @@
 ---
 name: rvm
 description: "RobustVideoMatting (RVM) — usuwa tło z filmu z osobą bez green screenu na CPU, generując maskę alfa, sam pierwszy plan i gotową kompozycję na nowym tle, klatka po klatce ze spójnością czasową. Nazwa NIE ma nic wspólnego z Ruby Version Manager (RVM z ekosystemu Ruby) — to sieć neuronowa do segmentacji wideo. Sięgaj po ten skill, gdy trzeba wyciąć osobę z materiału wideo bez studyjnego tła (nagranie z domu/biura), zrobić przezroczyste tło do kompozycji w edytorze, albo podmienić tło filmu na inne bez sprzętu do green screenu."
-license: RobustVideoMatting (kod i wagi modelu) — GPL-3.0 (sekcja 9).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # rvm (RobustVideoMatting) — maska alfa i usuwanie tła z wideo
@@ -258,10 +258,3 @@ granicach i przetwórz każde ujęcie osobno — to poprawia pierwsze klatki po 
 4. Podgląd na czerwonym tle 3 klatek + wycinek włosów 1:1 (przepis 5).
 5. Dla plików z alfą: `magick identify -format %[channels]` → `srgba`; ProRes → `yuva444p…`;
    WebM → `alpha_mode=1` i odczyt dekoderem `libvpx-vp9`.
-
-## 9. Licencja
-
-Kod i wagi: **GPL-3.0** (plik `LICENSE` w katalogu programu). Przetwarzanie materiału klienta bez
-dystrybucji samego kodu nie rodzi dodatkowych obowiązków; dystrybucja zmodyfikowanego RVM wymaga
-udostępnienia źródeł na tej samej licencji. Odczyt historii repozytorium (`git log`) w
-`/danaco-nexus/danaco-programs/wideo/rvm/program` kończy się `dubious ownership` — `LICENSE` czytaj zwykłym `head`.

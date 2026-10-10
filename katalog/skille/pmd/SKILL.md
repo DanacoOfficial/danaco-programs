@@ -1,8 +1,8 @@
 ---
 name: pmd
-description: "PMD 7.28.0 analizuje źródła Javy, Apex i innych języków regułami dobrych praktyk (polecenie pmd check z zestawem reguł, na przykład rulesets/java/quickstart.xml) oraz wykrywa skopiowany kod w wielu językach (pmd cpd). Sięgaj po ten skill przy zleceniach: przegląd jakości kodu Java, znajdź skopiowany kod, reguły Apex Salesforce, PMD w CI, wyłącz regułę lub zgłoszenie komentarzem NOPMD, ustaw pamięć podręczną analizy, odczytaj kod wyjścia 4. Błędy bajtkodu i podatności to spotbugs i findsecbugs, styl Kotlina to detekt lub ktlint, automatyczne poprawki to openrewrite."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program pmd: BSD (styl BSD-4-Clause)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+description: "Analizuje statycznie źródła Javy, Apex, Kotlina i kilkunastu innych języków regułami dobrych praktyk (PMD 7.28: pmd check z zestawem reguł, np. rulesets/java/quickstart.xml albo category/java/errorprone.xml) i wykrywa skopiowany kod w wielu językach (pmd cpd). Raporty text, xml, sarif, csv; kod 4 przy naruszeniach, wyjątki NOPMD, pamięć podręczna dla CI. Używaj zawsze, gdy pada „pmd”, „przegląd jakości kodu Java”, „niezamknięte zasoby”, „znajdź skopiowany kod”, „duplikaty kodu”, „reguły Apex Salesforce”, „PMD w CI”, „wyłącz zgłoszenie NOPMD”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/pmd); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0817
   program: pmd
@@ -11,442 +11,132 @@ metadata:
   wersja-programu: "7.28.0"
 ---
 
-# pmd
+# pmd — reguły jakości kodu i wykrywanie duplikatów
 
-Skill programu `pmd`: analiza statyczna źródeł i wykrywanie skopiowanego kodu. Ten plik jest rdzeniem i mapą
-paczki; szczegóły tematyczne leżą w plikach `references/` i `assets/`, opisanych w sekcji „Pliki paczki”.
+PMD czyta źródła (bez kompilacji) i stosuje zestawy reguł: dobre praktyki, podatne na błędy
+konstrukcje, projekt klas, wydajność. `pmd cpd` szuka powielonych fragmentów kodu. Bajtkodu nie
+analizuje — to robi `spotbugs`.
 
-## 1. Do czego służy `pmd`
+## Na tym serwerze
 
-`pmd` 7.28.0 czyta źródła, bez kompilacji, i stosuje do nich zestawy reguł. Polecenie `pmd check` raportuje
-naruszenia reguł, a `pmd cpd` (copy-paste detector) znajduje powielone fragmenty kodu w wielu językach.
-
-Co robi `pmd`:
-
-- sprawdza dobre praktyki Javy: projekt klasy, zasoby, `equals`, nieużywane zmienne,
-- stosuje reguły Apex (Salesforce),
-- obsługuje wiele języków poleceniem `pmd cpd`,
-- działa na samych źródłach, więc nie wymaga budowy projektu,
-- zapisuje raport w formacie tekstowym i do pliku,
-- obsługuje analizę przyrostową z pamięcią podręczną.
-
-Czego `pmd` nie robi:
-
-- nie widzi bajtkodu (do tego `spotbugs`),
-- nie wykrywa podatności OWASP w skompilowanym kodzie (do tego `findsecbugs`),
-- nie analizuje Kotlina w tym skillu: styl Kotlina to `detekt` i `ktlint`,
-- nie poprawia kodu automatycznie (do tego `openrewrite`).
-
-## 2. Kiedy użyć `pmd`, a kiedy innego programu
-
-| Zadanie | Wybór |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| przegląd jakości kodu Java na źródłach | `pmd check` |
-| znajdź skopiowany kod | `pmd cpd` |
-| reguły Apex Salesforce | `pmd check` z zestawem Apex |
-| błędy w skompilowanych klasach lub JAR | `spotbugs` |
-| podatności OWASP | `findsecbugs` |
-| formatowanie Javy | `checkstyle` |
-| styl i zapachy Kotlina | `detekt`, `ktlint` |
-| automatyczne poprawki | `openrewrite` |
-| powielony kod w wielu językach naraz | `jscpd` |
+| polecenie | `pmd` → nakładka `bin/pmd` (JDK 21) → `kod/pmd/program/pmd-bin-7.28.0/bin/pmd` |
+| wersja | PMD 7.28.0 |
+| języki | moduły m.in. java, apex, kotlin, javascript, xml, plsql, swift, scala; CPD także cpp, cs, go, python, ruby, rust, php, lua, dart |
+| czas | ok. 1,5–3 s na małym katalogu (start JVM) |
 
-Reguła: przegląd pełny to `spotbugs` i `findsecbugs` na klasach oraz `pmd` na źródłach. Porównanie narzędzi:
-`references/porownanie-narzedzi-jvm.md`.
+Kody wyjścia: **0** brak naruszeń, **1** wyjątek, **2** błędne wywołanie, **4** naruszenia,
+**5** błędy przetwarzania plików (np. nieparsowalny plik).
 
-## 3. Instalacja i ścieżki
+## Przepisy
 
-| Element | Wartość |
-|---|---|
-| polecenie | `pmd` |
-| ścieżka | `/danaco-nexus/danaco-programs/bin/pmd` |
-| wersja | 7.28.0 |
-| dziedzina w rejestrze | kod |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
-| test działania | `pmd --version` |
-| powiązane programy | `spotbugs`, `checkstyle`, `detekt`, `openrewrite` |
-
-Gdzie działa:
-
-- na `danaco-nexus` polecenie `pmd` uruchamiasz po nazwie,
-- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
-
-## 4. Składnia
-
-```bash
-pmd check -d src -R rulesets/java/quickstart.xml
-pmd cpd --minimum-tokens 50 -d src --language java
-pmd --version
-```
-
-### Opcje `pmd check`
-
-| Opcja | Znaczenie |
-|---|---|
-| `-d ścieżka` | plik albo katalog ze źródłami |
-| `-R zestaw` | zestaw reguł, obowiązkowy; przykład `rulesets/java/quickstart.xml` |
-| `-f text` | format raportu tekstowy |
-| `-r plik` | zapis raportu do pliku |
-| `--no-cache` | wyłącza analizę przyrostową |
-| `--cache plik` | pamięć podręczna analizy przyrostowej |
-
-Zestaw reguł jest obowiązkowy. Bez `-R` polecenie kończy się błędem.
-
-### Opcje `pmd cpd`
-
-| Opcja | Znaczenie |
-|---|---|
-| `--minimum-tokens n` | minimalna długość powielonego fragmentu w tokenach |
-| `-d ścieżka` | katalog ze źródłami |
-| `--language język` | język źródeł, na przykład `java` |
-
-### Kody wyjścia
-
-| Kod | Znaczenie |
-|---|---|
-| 0 | brak naruszeń |
-| 1 | błąd narzędzia |
-| 4 | znaleziono naruszenia |
-
-Kod 4 w CI oznacza, że bramka nie przeszła. Pełny opis zestawów reguł, wyjątków i CPD:
-`references/zestawy-regul-wyjatki-i-cpd.md`.
-
-## 5. Zestaw reguł `quickstart`
-
-`rulesets/java/quickstart.xml` jest zestawem szybkiego startu. Zawiera także reguły stylu, dlatego kod
-poprawny funkcjonalnie może mimo to dawać kod wyjścia 4.
-
-Zasady doboru zestawu:
-
-1. Do pierwszego przeglądu użyj `quickstart`.
-2. Gdy zgłoszeń jest za dużo, przygotuj własny zestaw XML: kopię `quickstart.xml` bez reguł, których zespół
-   nie stosuje.
-3. Własny zestaw trzymaj w repozytorium projektu i przekazuj opcją `-R`.
-4. Nie wyłączaj reguł komentarzami `NOPMD` zamiast decyzji o zestawie.
-
-Przykład z rejestru: `pmd check -d A.java -R rulesets/java/quickstart.xml --no-cache` zgłosił `NoPackage` i
-`UnusedLocalVariable` („Found 2 violations”).
-
-## 6. Pamięć podręczna i raport
-
-- Bez `--no-cache` i bez `--cache plik` `pmd` wypisuje ostrzeżenie o braku analizy przyrostowej.
-- W CI podaj `--cache $TMPDIR/pmd.cache`, żeby kolejne uruchomienia analizowały tylko zmienione pliki.
-- Raport na standardowe wyjście wyłącza pasek postępu z ostrzeżeniem. Do pliku zapisuj `-r raport.txt`.
-
-```bash
-pmd check -d src -R rulesets/java/quickstart.xml -f text --cache pmd.cache -r raport.txt
-```
-
-## 7. Wyjątki
-
-| Sposób | Użycie |
-|---|---|
-| komentarz `// NOPMD - powód` w wierszu | pojedyncze uzasadnione naruszenie |
-| własny zestaw reguł XML | reguły, których zespół nie stosuje |
-
-Zasady:
-
-- zawsze podawaj powód po `NOPMD`,
-- wyjątek obejmuje jeden wiersz, nie cały plik,
-- reguły, których zespół nie stosuje w ogóle, usuń z własnego zestawu.
-
-## 8. Duplikaty kodu: `pmd cpd`
-
-```bash
-pmd cpd --minimum-tokens 50 -d src --language java
-```
-
-Progi: 50 do 100 tokenów dla przeglądu, w CI raczej 100, bo daje mniej szumu. Dla wielu języków naraz w
-jednym przebiegu użyj `jscpd`. `pmd cpd` raportuje powielone fragmenty z lokalizacją; decyzja, czy
-wydzielić wspólną funkcję, należy do właściciela kodu.
-
-## 9. Przepisy
-
-Wszystkie przepisy uruchamiaj w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej paczki.
-
-### Przepis 1: wersja programu
-
-```bash przepis
-pmd --version
-# oczekiwane: 7.28.0
-```
-
-### Przepis 2: klasa bez deklaracji pakietu
+### Zestaw quickstart na klasie z wadami
 
 ```bash przepis
 mkdir src
-cp $SKILL_DIR/assets/Przyklad.java src/
-pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache; echo kod=$?
+cp "$SKILL_DIR/assets/Faktury.java" src/
+# opcja-spoza-pomocy: --no-progress — pomoc pmd check podaje ją jako --[no-]progress
+pmd check -d src -R rulesets/java/quickstart.xml --no-cache --no-progress -r raport.txt || echo "kod=$?"
+cut -f2 raport.txt | sort | uniq -c
+# oczekiwane: kod=4
+# oczekiwane: CloseResource
+# oczekiwane: UseEqualsToCompareStrings
 # oczekiwane: NoPackage
-# oczekiwane: kod=4
 ```
 
-### Przepis 3: klasa z wieloma wadami, liczba naruszeń
+`-R` jest obowiązkowe. Zestawy: gotowy `rulesets/java/quickstart.xml` albo kategorie
+`category/<język>/<kategoria>.xml` (`bestpractices`, `codestyle`, `design`, `documentation`,
+`errorprone`, `multithreading`, `performance`, `security`), kilka po przecinku.
+
+### Kategorie, SARIF i bramka bez przerywania
 
 ```bash przepis
 mkdir src
-cp $SKILL_DIR/assets/Faktury.java src/
-pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache > wynik.txt; echo kod=$?
-for regula in CloseResource UseEqualsToCompareStrings NoPackage; do
-  grep -q "$regula" wynik.txt && echo "znaleziono-$regula"
+cp "$SKILL_DIR/assets/Faktury.java" src/
+# opcja-spoza-pomocy: --no-progress — pomoc pmd check podaje ją jako --[no-]progress
+pmd check -d src -R category/java/errorprone.xml,category/java/bestpractices.xml \
+  -f sarif -r pmd.sarif --no-cache --no-progress --no-fail-on-violation && echo "kod=0"
+python3 -c "import json; r=json.load(open('pmd.sarif'))['runs'][0]['results']; print('wyniki', len(r))"
+# oczekiwane: kod=0
+# oczekiwane: wyniki
+```
+
+`--no-fail-on-violation` daje kod 0 mimo naruszeń — gdy krok CI ma tylko zapisać raport, a decyzję
+podejmuje inne narzędzie (np. code scanning czytający SARIF). `--minimum-priority 1..5` odcina
+reguły niższej wagi.
+
+### Duplikaty kodu (CPD)
+
+```bash przepis
+mkdir src
+for n in A B; do
+  printf 'public class %s {\n  int policz(int[] t) {\n    int s = 0;\n    for (int i = 0; i < t.length; i++) {\n      if (t[i] > 10) { s += t[i] * 2; } else { s -= t[i]; }\n      if (s > 1000) { s = s / 2; }\n    }\n    return s;\n  }\n}\n' "$n" > "src/$n.java"
 done
+pmd cpd --minimum-tokens 30 -d src --language java > cpd.txt || echo "kod=$?"
+head -1 cpd.txt
 # oczekiwane: kod=4
-# oczekiwane: znaleziono-CloseResource
-# oczekiwane: znaleziono-UseEqualsToCompareStrings
-# oczekiwane: znaleziono-NoPackage
+# oczekiwane: duplication in the following files
 ```
 
-Pomiar z 02.10.2026: 6 zgłoszeń w 1,3 s, w tym `CloseResource` trzy razy.
+Próg 50–100 tokenów do przeglądu, w CI raczej 100 (mniej szumu). `--format csv` albo `xml` daje
+raport do skryptu. Duplikaty w wielu językach naraz z raportem HTML — `jscpd`.
 
-### Przepis 4: klasa z deklaracją pakietu
+### Wyjątek NOPMD i pamięć podręczna
 
 ```bash przepis
-mkdir src
-cp $SKILL_DIR/assets/Pakiet.java src/
-n=$(pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache | grep -c NoPackage || true)
-echo nopackage=$n
-# oczekiwane: nopackage=0
+printf 'public class P {\n  void m() { int x = 1; } // NOPMD - zmienna dla debugera\n  void n() { int y = 2; }\n}\n' > P.java
+# opcja-spoza-pomocy: --no-progress — pomoc pmd check podaje ją jako --[no-]progress
+pmd check -d P.java -R category/java/bestpractices.xml --cache pmd.cache --no-progress -r r.txt || true
+grep -c UnusedLocalVariable r.txt
+test -s pmd.cache && echo "cache zapisany"
+# oczekiwane: 1
+# oczekiwane: cache zapisany
 ```
 
-### Przepis 5: raport zapisany do pliku
+`// NOPMD - powód` wycisza zgłoszenia w jednym wierszu; reguły, których zespół nie stosuje, usuń we
+własnym zestawie XML zamiast mnożyć komentarze. `--cache PLIK` przyspiesza kolejne przebiegi w CI;
+bez `--cache` ani `--no-cache` PMD ostrzega o braku analizy przyrostowej.
 
-```bash przepis
-mkdir src
-cp $SKILL_DIR/assets/Faktury.java src/
-pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache -r raport.txt; echo kod=$?
-test -s raport.txt && echo raport-zapisany
-# oczekiwane: raport-zapisany
+## Własny zestaw reguł
+
+```xml
+<?xml version="1.0"?>
+<ruleset name="zespol" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+  <description>Reguły zespołu</description>
+  <rule ref="rulesets/java/quickstart.xml">
+    <exclude name="NoPackage"/>
+  </rule>
+  <rule ref="category/java/design.xml/CyclomaticComplexity">
+    <properties><property name="methodReportLevel" value="15"/></properties>
+  </rule>
+</ruleset>
 ```
 
-### Przepis 6: pamięć podręczna analizy przyrostowej
+Trzymaj go w repozytorium projektu i podawaj `-R zespol.xml`.
 
-```bash przepis
-mkdir src
-cp $SKILL_DIR/assets/Faktury.java src/
-pmd check -d src -R rulesets/java/quickstart.xml -f text --cache pmd.cache > /dev/null; echo kod=$?
-test -f pmd.cache && echo cache-zapisany
-# oczekiwane: cache-zapisany
-```
+## Pułapki
 
-### Przepis 7: wykrywanie duplikatów
+- **Raport na stdout** wyłącza pasek postępu z ostrzeżeniem — zapisuj `-r PLIK` albo dodaj `--no-progress`.
+- **`quickstart` zawiera reguły stylu**, więc poprawny funkcjonalnie kod też daje kod 4.
+- **Kotlin bez `--aux-classpath`** — reguły wymagające typów nie działają (ostrzeżenie w logu);
+  styl i zapachy Kotlina lepiej sprawdza `detekt`.
+- **Kod 5** oznacza pliki, których PMD nie sparsował — sprawdź `--use-version` języka albo kodowanie `-e`.
+- **Nie wykrywa przepływu między metodami** (np. `null` zwrócony z jednej metody i użyty w drugiej) —
+  do tego `infer` albo `spotbugs`.
 
-```bash przepis-bez-uruchomienia
-# powód: wynik pmd cpd dla przykładowych źródeł nie jest potwierdzony w źródłach skilla
-pmd cpd --minimum-tokens 50 -d src --language java
-```
+## Kiedy nie pmd
 
-## 10. Najczęstsze pułapki
+- błędy w skompilowanych klasach i JAR bez źródeł — `spotbugs`; podatności — `findsecbugs`;
+- styl i formatowanie Javy — `checkstyle`; Kotlin — `detekt`, `ktlint`;
+- automatyczne poprawki — `openrewrite`; duplikaty wielojęzyczne z raportem HTML — `jscpd`.
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `pmd check` kończy się błędem | brak opcji `-R` | podaj zestaw reguł |
-| kod wyjścia 4 przy „czystym” kodzie | zestaw zawiera reguły stylu | własny zestaw reguł |
-| ostrzeżenie o braku analizy przyrostowej | brak `--no-cache` i `--cache` | `--no-cache` albo `--cache plik` |
-| brak paska postępu przy raporcie na ekran | raport na stdout wyłącza pasek | `-r raport.txt` |
-| `NoPackage` w próbkach | plik bez deklaracji pakietu | dodaj `package` w kodzie produkcyjnym |
-| `pmd` nie widzi błędu w Kotlinie | analiza dotyczy źródeł Javy | `detekt`, `ktlint` |
-| `pmd` nie widzi niezamkniętego zasobu w wywołaniu | brak analizy przepływu bajtkodu | `spotbugs` |
-| za dużo duplikatów w CI | niski próg tokenów | `--minimum-tokens 100` |
-| `NOPMD` bez powodu | brak uzasadnienia | dopisz `- powód` |
+## Pliki paczki
 
-## 11. Weryfikacja wyniku
-
-1. `pmd --version` wypisuje 7.28.0.
-2. Polecenie `pmd check` podaje zestaw `-R`.
-3. Kod wyjścia jest zgodny z oczekiwaniem: 0 brak naruszeń, 4 naruszenia, 1 błąd narzędzia.
-4. Raport zawiera nazwy reguł i lokalizacje (plik, wiersz).
-5. Każdy wyjątek `NOPMD` ma powód.
-6. Po naprawie powtórz analizę i sprawdź, że zgłoszenie zniknęło.
-
-## 12. Scenariusze zleceń
-
-### Scenariusz A: przegląd jakości kodu Javy
-
-1. Wskaż katalog źródeł.
-2. Uruchom `pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache`.
-3. Pogrupuj zgłoszenia według reguły i pliku.
-4. Dopisz `spotbugs` na klasach, jeśli przegląd ma obejmować błędy bajtkodu.
-
-### Scenariusz B: PMD w CI
-
-1. Zapisz własny zestaw reguł w repozytorium.
-2. Uruchom `pmd check -d src -R zestaw.xml -f text --cache $TMPDIR/pmd.cache -r raport.txt`.
-3. Bramka: kod 4 oznacza naruszenia, kod 1 oznacza błąd uruchomienia.
-4. Zapisz `raport.txt` jako artefakt budowy.
-
-### Scenariusz C: skopiowany kod
-
-1. Uruchom `pmd cpd --minimum-tokens 50 -d src --language java`.
-2. W CI podnieś próg do 100 tokenów.
-3. Dla wielu języków naraz użyj `jscpd`.
-
-### Scenariusz D: wyjątek od reguły
-
-1. Zdecyduj, czy reguła ma być wyłączona w całym projekcie (własny zestaw) czy dla jednego wiersza.
-2. Dla jednego wiersza dopisz `// NOPMD - powód`.
-3. Uruchom ponownie i sprawdź, że znikło tylko to zgłoszenie.
-
-### Scenariusz E: reguły Apex
-
-1. Wybierz zestaw reguł Apex z instalacji `pmd`.
-2. Uruchom `pmd check -d katalog-apex -R zestaw-apex.xml -f text --no-cache`.
-3. Nazwę zestawu sprawdź w instalacji, zanim ją przekażesz.
-
-## 13. Lista kontrolna
-
-Przed analizą:
-
-- [ ] wskazano źródła opcją `-d`,
-- [ ] podano zestaw reguł opcją `-R`,
-- [ ] wybrano `--no-cache` albo `--cache plik`,
-- [ ] raport trafia do pliku opcją `-r`, jeśli jest dłuższy niż ekran.
-
-Po analizie:
-
-- [ ] kod wyjścia odczytany (0, 1 albo 4),
-- [ ] zgłoszenia pogrupowane według reguł,
-- [ ] wyjątki `NOPMD` mają powód,
-- [ ] analiza powtórzona po naprawach.
-
-## 14. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| zestaw reguł | plik XML z listą reguł, który `pmd` stosuje |
-| `quickstart` | zestaw szybkiego startu dla Javy |
-| naruszenie | zgłoszenie reguły dla konkretnego wiersza |
-| `NOPMD` | komentarz wyłączający zgłoszenie w wierszu |
-| CPD | wykrywanie skopiowanego kodu |
-| token | jednostka leksykalna kodu, miara długości powielenia |
-| analiza przyrostowa | pomijanie plików niezmienionych od poprzedniej analizy |
-| `NoPackage` | reguła zgłaszana dla pliku bez deklaracji pakietu |
-
-## 15. Łączenie z innymi programami
-
-- `spotbugs`: błędy w skompilowanym kodzie.
-- `findsecbugs`: podatności OWASP w bajtkodzie.
-- `checkstyle`: formatowanie Javy.
-- `detekt`, `ktlint`: styl Kotlina.
-- `openrewrite`: automatyczne poprawki części zgłoszeń.
-- `jscpd`: duplikaty w wielu językach naraz.
-
-## 16. Mapa: czego chcesz i której opcji użyć
-
-| Cel | Opcja lub polecenie | Uwaga |
-|---|---|---|
-| sprawdzić wersję | `pmd --version` | test działania z rejestru |
-| przeanalizować źródła Javy | `pmd check -d src -R zestaw` | zestaw reguł obowiązkowy |
-| zapisać raport do pliku | `-r raport.txt` | wyłącza ostrzeżenie o pasku postępu |
-| uniknąć ostrzeżenia o cache | `--no-cache` | jednorazowe uruchomienie |
-| przyspieszyć kolejne uruchomienia w CI | `--cache plik` | analiza przyrostowa |
-| format tekstowy | `-f text` | |
-| znaleźć duplikaty | `pmd cpd --minimum-tokens n -d src --language java` | 50 do 100 tokenów |
-| ograniczyć szum duplikatów | `--minimum-tokens 100` | zalecane w CI |
-| wyłączyć jedno naruszenie | `// NOPMD - powód` | jeden wiersz |
-| wyłączyć regułę w projekcie | własny zestaw XML | kopia `quickstart.xml` bez reguły |
-
-## 17. Pomiary czasu
-
-Pomiar z 02.10.2026 na klasie `Faktury`:
-
-| Wywołanie | Czas | Wynik |
-|---|---|---|
-| `pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache` | 1,3 s | 6 zgłoszeń, kod 4 |
-| `spotbugs -textui -effort:max -low klasy` | 2,5 s | 9 zgłoszeń |
-| `findsecbugs -low -quiet klasy` | 1,4 s | 12 zgłoszeń |
-
-Wnioski:
-
-1. `pmd` na małej klasie kończy się w ułamku czasu potrzebnego na kompilację projektu.
-2. `pmd` nie wymaga budowy, więc nadaje się do szybkiej kontroli przed kompilacją.
-3. Wszystkie trzy narzędzia można uruchomić pod rząd w jednym przeglądzie.
-
-## 18. Wzorce wywołań
-
-Pojedynczy plik, bez cache:
-
-```bash
-pmd check -d Klasa.java -R rulesets/java/quickstart.xml -f text --no-cache
-```
-
-Katalog źródeł z raportem w pliku:
-
-```bash
-pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache -r raport.txt
-```
-
-Katalog źródeł w CI, z pamięcią podręczną:
-
-```bash
-pmd check -d src -R rulesets/java/quickstart.xml -f text --cache $TMPDIR/pmd.cache -r raport.txt
-```
-
-Własny zestaw reguł:
-
-```bash
-pmd check -d src -R zestaw-zespolu.xml -f text --no-cache
-```
-
-Duplikaty w przeglądzie i w CI:
-
-```bash
-pmd cpd --minimum-tokens 50 -d src --language java
-pmd cpd --minimum-tokens 100 -d src --language java
-```
-
-## 19. Szablon wpisu raportu o naruszeniu
-
-Dla każdego naruszenia zapisz wpis w tej samej kolejności pól:
-
-1. Nazwa reguły (na przykład `CloseResource`).
-2. Plik i numer wiersza.
-3. Opis naruszenia z raportu.
-4. Decyzja: naprawa, wyjątek `NOPMD` z powodem albo zmiana zestawu reguł.
-5. Sprawdzenie po naprawie: powtórna analiza bez tego zgłoszenia.
-
-Zasady raportu:
-
-- grupuj zgłoszenia według reguły, żeby jedna naprawa zamykała całą grupę,
-- opisuj tylko to, co potwierdza raport,
-- nie traktuj reguł stylu jako błędów funkcjonalnych,
-- jedno naruszenie to jeden wpis.
-
-## 20. Przeglądy cykliczne
-
-Gdy analiza ma wejść do stałego procesu:
-
-1. Ustal własny zestaw reguł zespołu i trzymaj go w repozytorium.
-2. Uruchamiaj `pmd check` z `--cache` po każdej zmianie źródeł.
-3. Zapisz stan wyjściowy zgłoszeń i blokuj tylko nowe względem niego.
-4. Raz na jakiś czas przejrzyj wyjątki `NOPMD`; wyjątek bez powodu usuń.
-5. Uruchamiaj `pmd cpd` z progiem 100 tokenów i przeglądaj nowe duplikaty.
-
-## 21. Decyzje przy niejednoznacznym zgłoszeniu
-
-| Sytuacja | Decyzja |
-|---|---|
-| reguła stylu, której zespół nie stosuje | usuń z własnego zestawu |
-| uzasadnione pojedyncze naruszenie | `// NOPMD - powód` |
-| zgłoszenie w kodzie wygenerowanym | wyłącz katalog z analizy albo zestaw reguł |
-| duplikat w testach | oceń, czy wydzielenie pomocnika poprawia czytelność |
-| duplikat w kodzie produkcyjnym | wydziel wspólną funkcję |
-| wątpliwość co do reguły | przeczytaj opis reguły w dokumentacji `pmd` |
-
-Zasada: decyzję podejmuje człowiek znający kod, a ustalenie zapisujesz razem z powodem.
-
-## 22. Licencja programu
-
-`pmd`: licencja BSD (styl BSD-4-Clause). Licencja dotyczy programu, nie raportów z jego użycia.
-
-## 23. Pliki paczki
-
-| Plik | Kiedy sięgnąć |
-|---|---|
-| `references/zestawy-regul-wyjatki-i-cpd.md` | gdy trzeba ustawić zestaw reguł, wyjątki, pamięć podręczną, odczytać kod wyjścia albo użyć `pmd cpd` |
-| `references/porownanie-narzedzi-jvm.md` | gdy wybierasz narzędzie analizy JVM albo ustalasz, czy dany problem wykryje `pmd` |
-| `assets/Faktury.java` | gdy potrzebujesz klasy z wieloma wadami do próby analizy (przepisy 3, 5 i 6) |
-| `assets/Przyklad.java` | gdy potrzebujesz małej klasy bez pakietu (przepis 2) |
-| `assets/Pakiet.java` | gdy potrzebujesz klasy z deklaracją pakietu (przepis 4) |
+- `assets/Faktury.java` — klasa z niezamkniętymi zasobami, `String ==`, SQL z parametru i nieużywanym
+  polem; użyj jej do próby reguł albo porównania narzędzi.
+- `references/porownanie-narzedzi-jvm.md` — który problem wykryje PMD, SpotBugs, findsecbugs, infer
+  (pomiar na `Faktury.java`); czytaj przy wyborze narzędzia do przeglądu kodu JVM.
 
 ---
 

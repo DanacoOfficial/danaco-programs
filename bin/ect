@@ -1,0 +1,3 @@
+#!/bin/sh
+# ECT: najsilniejsza bezstratna kompresja PNG i JPEG (ect -9 -strip plik).
+exec /danaco-nexus/danaco-programs/grafika/ect/program/ect "$@"

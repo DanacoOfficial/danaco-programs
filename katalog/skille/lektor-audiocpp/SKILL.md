@@ -1,7 +1,7 @@
 ---
 name: lektor-audiocpp
-description: "Lektor (synteza mowy z tekstu) przez audio.cpp na CPU, trzy modele z polskim: lektor-audio8 (Audio8 TTS 0.6B, Apache-2.0, 44,1 kHz, klon głosu z próbki), lektor-moss-nano (MOSS-TTS-Nano 100M, Apache-2.0, 48 kHz, najlżejszy klon głosu, ok. 1 GB RAM) i lektor-omnivoice (OmniVoice, ponad 600 języków, głos z opisu --instruct albo klon). Sięgaj, gdy pada „nagraj lektora”, „przeczytaj tekst głosem”, „sklonuj głos z próbki”, „lektor w rzadkim języku”. Zmiana barwy gotowego nagrania — python-lektor-openvoice; inne silniki lektora — piper, python-lektor-f5, moss-tts."
-license: audio.cpp – licencja projektu (zgodna z MIT); wagi – Audio8 TTS i MOSS-TTS-Nano Apache-2.0, OmniVoice k2-fsa.
+description: "Lektor (synteza mowy z tekstu) przez audio.cpp na CPU, trzy modele z polskim: lektor-audio8 (Audio8 TTS 0.6B, 44,1 kHz, klon głosu z próbki), lektor-moss-nano (MOSS-TTS-Nano 100M, 48 kHz, najlżejszy klon głosu, ok. 1 GB RAM) i lektor-omnivoice (OmniVoice, ponad 600 języków, głos z opisu --instruct albo klon). Sięgaj, gdy pada „nagraj lektora”, „przeczytaj tekst głosem”, „sklonuj głos z próbki”, „lektor w rzadkim języku”. Zmiana barwy gotowego nagrania — python-lektor-openvoice; inne silniki lektora — piper, python-lektor-f5, moss-tts."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Lektor przez audio.cpp: Audio8, MOSS-TTS-Nano, OmniVoice

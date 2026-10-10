@@ -1,7 +1,7 @@
 ---
 name: postgresql
 description: "PostgreSQL 18.6 na serwerze Nexusa: klaster próbny na własnym gnieździe i porcie, polskie sortowanie (ICU pl-PL), a przede wszystkim praca jak administrator i projektant bazy — czytanie EXPLAIN ANALYZE, dobór indeksów (B-tree, częściowy, wyrażeniowy, GIN dla JSONB i trigramów) z pomiarami, blokady i bezpieczne migracje (lock_timeout, kolejka za ALTER TABLE, CREATE INDEX CONCURRENTLY), UPSERT, pg_stat_statements, martwe krotki i VACUUM, kopie pg_dump/pg_restore równolegle i pg_basebackup z weryfikacją, pgbench. Sięgaj, gdy pada: PostgreSQL, postgres, psql, wolne zapytanie, indeks, EXPLAIN, migracja schematu, blokada tabeli, kopia zapasowa bazy, pg_dump, odtworzenie bazy, VACUUM."
-license: "PostgreSQL License (permisywna, jak BSD/MIT)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # PostgreSQL 18 — klaster próbny, wydajność, migracje, kopie

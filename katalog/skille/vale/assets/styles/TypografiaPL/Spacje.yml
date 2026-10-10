@@ -1,0 +1,9 @@
+# skill: vale · danaco-id: danaco-id-0468 · program: vale · plik: assets/styles/TypografiaPL/Spacje.yml
+extends: existence
+message: "Podwójna spacja."
+level: error
+nonword: true
+tokens:
+  - '[^\n ]  +[^\n ]'
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `vale` · danaco-id-0468 · plik `assets/styles/TypografiaPL/Spacje.yml`

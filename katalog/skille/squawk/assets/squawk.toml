@@ -1,0 +1,13 @@
+# skill: squawk
+# danaco-id: danaco-id-0889
+# program: squawk
+# plik: assets/squawk.toml
+# Konfiguracja projektu: skopiuj do korzenia repozytorium jako .squawk.toml.
+# Wersja PostgreSQL produkcji: część reguł zależy od wersji (np. ADD COLUMN z DEFAULT od 11).
+pg_version = "16.0"
+# Narzędzie migracji (np. Flyway, Alembic, golang-migrate) owija każdy plik w transakcję.
+assume_in_transaction = true
+# Reguły świadomie wyłączone w projekcie; każdą wyłączoną regułę uzasadnij w opisie repozytorium.
+excluded_rules = ["prefer-bigint-over-int"]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `squawk` · danaco-id-0889 · plik `assets/squawk.toml`

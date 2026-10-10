@@ -1,7 +1,7 @@
 ---
 name: florence2
-description: "Florence-2 large (Microsoft, MIT) lokalnie na CPU: model wizyjny do opisu obrazu (krótki, szczegółowy, bardzo szczegółowy), wykrywania obiektów z ramkami, znajdowania ramki dla frazy (grounding), opisów regionów i OCR z ramkami. Wyniki po angielsku, ramki w JSON we współrzędnych oryginalnego obrazu. OBOWIĄZKOWO użyj przy zleceniach: opisz zdjęcie, zrób alt-tekst, co jest na obrazie, katalogowanie i tagowanie zdjęć, znajdź na zdjęciu logo albo produkt i podaj współrzędne, ramki obiektów do kadrowania. Działa bez chmury i bez klucza. Nie do polskiego OCR (paddleocr, tesseract), nie do pytań o obraz (moondream), nie do rozpoznawania marek i osób, bo model zmyśla nazwy własne."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model Florence-2 large: MIT; transformers: Apache-2.0; PyTorch: BSD-3-Clause"
+description: "Florence-2 large (Microsoft) lokalnie na CPU: model wizyjny do opisu obrazu (krótki, szczegółowy, bardzo szczegółowy), wykrywania obiektów z ramkami, znajdowania ramki dla frazy (grounding), opisów regionów i OCR z ramkami. Wyniki po angielsku, ramki w JSON we współrzędnych oryginalnego obrazu. OBOWIĄZKOWO użyj przy zleceniach: opisz zdjęcie, zrób alt-tekst, co jest na obrazie, katalogowanie i tagowanie zdjęć, znajdź na zdjęciu logo albo produkt i podaj współrzędne, ramki obiektów do kadrowania. Działa bez chmury i bez klucza. Nie do polskiego OCR (paddleocr, tesseract), nie do pytań o obraz (moondream), nie do rozpoznawania marek i osób, bo model zmyśla nazwy własne."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie florence2; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0034
@@ -220,14 +220,6 @@ Alt-teksty dla strony: wsad opisów, tłumaczenie `translateLocally -m en-pl-tin
 `alt`. Katalogowanie: `krotki-opis` jako tytuł, `od` jako lista obiektów, zapis metadanych przez
 `exiftool`. Kadrowanie na produkt: ramka z `fraza`, potem `magick -crop`. Maski: ramka z `fraza`,
 potem `sam3`. Szczegóły: `references/wsad-wydajnosc-integracje.md`.
-
-## 8. Licencja programu
-
-Model Florence-2 large (`microsoft/Florence-2-large`, wariant `-hf` natywny dla transformers): MIT
-(karta modelu na dysku: `license: mit`). Użycie komercyjne jest dozwolone; przy redystrybucji wag
-zachowaj informację o licencji. transformers: Apache-2.0, PyTorch: BSD-3-Clause. Wygenerowane
-opisy nie podlegają ograniczeniom licencyjnym, ale za ich prawdziwość (nazwy marek, osób)
-odpowiada użytkownik.
 
 ## Pliki paczki
 

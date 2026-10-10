@@ -1,4 +1,14 @@
+---
+skill: ast-grep
+danaco-id: danaco-id-0631
+program: ast-grep
+plik: references/projektowanie-regul.md
+temat: "Proces budowy reguły z testami, wybór między regułą ast-grep a linterem, zasady bezpiecznego codemodu"
+---
+
 # Projektowanie reguł i codemodów – jak myśli autor reguł
+
+Kiedy czytać ten plik: gdy piszesz nową regułę projektu, zastanawiasz się, czy regułę ma już linter języka, albo planujesz codemod na wielu plikach.
 
 ## Proces (od przykładu do reguły z testami)
 
@@ -15,8 +25,8 @@
    `hint` – sugestia.
 7. **`fix` tylko, gdy zamiana jest zawsze poprawna** (`== None` → `is None`); gdy wymaga decyzji
    (goły `except`, mutowalna wartość domyślna) – bez `fix`, komunikat z instrukcją.
-8. **Testy**: `rule-tests/<id>-test.yml` (`valid`/`invalid`), `ast-grep test -U` zapisuje snapshoty
-   (także wynik `fix`). Kontrola negatywna: dopisz celowo zły przypadek i sprawdź, że test pada
+8. **Testy**: `rule-tests/<id>-test.yml` (`valid`/`invalid`; kilka testów w jednym pliku rozdziela `---`),
+   `ast-grep test -U` zapisuje snapshoty (także wynik `fix`) — przejrzyj je przed zatwierdzeniem. Kontrola negatywna: dopisz celowo zły przypadek i sprawdź, że test pada
    (sprawdzone: `FAIL ts-console-log N.....`).
 9. **Skan prawdziwego kodu**: liczba trafień, przejrzyj 10 losowych – fałszywe trafienia = poprawka
    reguły, nie wyłączenie.
@@ -27,9 +37,9 @@
 |---|---|
 | reguła istnieje w ruff / eslint / golangci-lint / staticcheck (np. E711 `== None`, E722 goły except, B006 mutowalny domyślny, eqeqeq, no-console, no-await-in-loop, gocritic deferInLoop) | linter języka – zna typy i ma wyjątki dopracowane latami |
 | zasada projektu (własne API, zakazane wywołanie, konwencja, migracja) | ast-grep |
-| jeden mechanizm dla kilku języków (szybki przegląd repozytorium wielojęzycznego) | ast-grep (`scripts/reguly-danaco`) |
+| jeden mechanizm dla kilku języków (szybki przegląd repozytorium wielojęzycznego) | ast-grep (`assets/reguly-danaco`) |
 | bezpieczeństwo z gotowymi zestawami (SQLi, XSS, sekrety) | `semgrep` |
-| zmiana zależna od typów / zakresu (rename symbolu) | LSP (skill `serena`, `gopls rename`) |
+| zmiana zależna od typów / zakresu (rename symbolu) | serwer języka: `serena`, `gopls rename` |
 
 Sprawdzone 02.10.2026: po naprawie `== None` regułą z `fix`, `ruff --select E711,E722,B006` zgłaszał
 jeszcze 2 błędy – dokładnie te, które nasze reguły wskazały jako wymagające decyzji (bez `fix`).
@@ -47,3 +57,8 @@ Zestawy się pokrywają; w projektach z ruff/eslint traktuj reguły Danaco jako 
 - `MAKS` trafień na krok (domyślnie 200) – duże migracje dziel `--globs`.
 - ast-grep nie zna typów: `obj.get(x)` na mapie i na kliencie HTTP to ta sama składnia – zawęź
   wzorzec (nazwa obiektu, import) albo przejrzyj raport `$M`/`$OBJ`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ast-grep` · danaco-id-0631 · plik `references/projektowanie-regul.md`

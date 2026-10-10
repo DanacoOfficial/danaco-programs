@@ -1,6 +1,7 @@
 ---
 name: ikony-qr-web
 description: "Cztery lekkie generatory małych grafik dla stron i druku z jednego pliku źródłowego — favicons (pełny zestaw ikon strony/PWA z jednego SVG/PNG), segno (kody QR i Micro QR w kolorach marki do SVG/PNG/PDF/EPS), tvg-svg2png (bardzo szybki render SVG do PNG dowolnej rozdzielczości silnikiem ThorVG) i tvg-lottie2gif (render animacji Lottie do GIF tym samym silnikiem). Sięgaj po tę paczkę, gdy trzeba: wygenerować komplet favicon.ico/apple-touch/android/manifest dla nowej strony z jednego znaku marki, dorobić kod QR na wizytówkę/opakowanie/plakat w kolorach identyfikacji, wyeksportować logo SVG do PNG w bardzo dużej rozdzielczości, albo szybko podejrzeć animację Lottie jako GIF do wiadomości bez uruchamiania przeglądarki."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # ikony-qr-web — favicons, segno, tvg-svg2png, tvg-lottie2gif
@@ -339,12 +340,3 @@ podaną w `--tlo`, a `name`/`short_name` wartością z `--nazwa`. Przed wdrożen
 doprecyzować w nim jeszcze `start_url` i `display` (np. `standalone` dla aplikacji PWA pełnoekranowej
 bez paska adresu) — te dwa pola `favicons` ustawia na rozsądne wartości domyślne, ale zależą od
 konkretnego routingu i trybu wyświetlania danej strony, którego generator nie zna z samego SVG.
-
-## 8. Licencja
-
-- **favicons** (`favicons-cli`/`favicons`): licencja **MIT** — wolne użycie komercyjne.
-- **segno**: licencja **BSD-3-Clause**.
-- **ThorVG** (`tvg-svg2png`, `tvg-lottie2gif`): projekt fundacji Samsung/LVGL, licencja
-  **MIT** — wolne użycie komercyjne bez ograniczeń.
-- Żaden z czterech programów nie zawiera modeli AI ani danych z osobną licencją — wszystkie
-  operują wyłącznie na dostarczonych plikach źródłowych (SVG/PNG/JSON) bez treningowych zbiorów danych.

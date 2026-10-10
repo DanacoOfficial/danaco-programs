@@ -1,7 +1,7 @@
 ---
 name: narzedzia-systemu-projektowego-web
 description: "Pięć narzędzi systemu projektowego frontendu: katalogi komponentów `ladle` (React, bez konfiguracji) i `histoire` (Vue/Svelte), kompilator jednego komponentu do wielu frameworków `mitosis`, motyw shadcn/ui z koloru marki `motyw-shadcn` (z kontrolą kontrastu `references/kontrast_motywu.py`) i reguła kroju zastępczego `kroj-zastepczy` (mniej przeskoku układu przy ładowaniu fontu). Uczy, jakie warianty i stany pokazać w katalogu, jak sprawdzić motyw pod WCAG (biały tekst na jasnym kolorze marki: 3,13:1), dlaczego `mitosis compile -t vue` daje wadliwy kod, a `mitosis build` poprawny, i dlaczego `local(\"Arial\")` nie działa na Linuksie (zmierzone: 483 vs 525 px). Sięgaj po ten skill przy „katalog komponentów dla klienta”, „ten sam komponent w React i Vue”, „motyw shadcn w kolorach marki”, „strona skacze przy ładowaniu fontu (CLS)”. Duży katalog z dodatkami → `storybook`; instalacja komponentów → `shadcn`; ekstrakcja systemu ze strony → `designlang`."
-license: histoire, ladle, mitosis, fontaine/capsize — MIT; presety tweakcn — MIT.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Narzędzia systemu projektowego web
@@ -205,8 +205,3 @@ Sprawdzenie u siebie: wysokość bloku tekstu z samym krojem zastępczym vs z do
 | `shot-scraper`, `odiff` | zrzuty wariantów z katalogu i regresja wizualna |
 | `designlang`, `apca-kontrast` | tokeny ze strony klienta, kontrast APCA |
 | `vite`, `lighthouse` | budowa projektu, pomiar CLS całej strony |
-
-## 6. Licencje
-
-histoire, ladle, mitosis, fontaine, capsize — MIT; presety tweakcn — MIT. Kroje: licencje ich
-autorów (Inter — SIL OFL 1.1, Liberation Sans — SIL OFL 1.1).

@@ -66,10 +66,10 @@ i ludzi przy pracy jest mało, więc przy takich tematach używaj `--online`.
 | Źródło | Jak | Klucz |
 |---|---|---|
 | Openverse, Wikimedia Commons, Pexels, Unsplash (API) | `szukaj-zdjec` albo `zdjecia-szukaj --online` | `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY` |
-| Pixabay | `pixabay szukaj "..."` | `PIXABAY_API_KEY` |
+| Pixabay | `pixabay szukaj "..."` | klucz serwera w `/etc/danaco/klucze/pixabay` (działa) |
 | Openverse obrazy i audio, NASA, Jamendo | `stock-szukaj openverse-obrazy "forest" --komercyjne`, `stock-szukaj nasa "apollo"` | zależnie od źródła |
 
-Tryb online wymaga sieci, której w piaskownicy agenta nie ma. Klucze trzymaj w zmiennych środowiskowych, nigdy w
+Tryb online wymaga sieci. Klucze trzymaj w zmiennych środowiskowych, nigdy w
 plikach projektu.
 
 ## 5. Licencje zdjęć

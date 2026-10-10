@@ -1,8 +1,8 @@
 ---
 name: qr-marka
 description: "Tworzy kod QR w stylu marki: kształt punktów i narożników, kolory, gradient dwukolorowy, logo w środku, wynik jako SVG do druku albo PNG. OBOWIĄZKOWO użyj go, gdy kod QR ma trafić na ulotkę, wizytówkę lub opakowanie, gdy ma mieć kolory marki i logo, albo gdy potrzebujesz wektorowego QR do drukarni. Po każdym stylizowanym kodzie sprawdź odczyt poleceniem zbarimg. Zwykły czarno-biały QR bez stylizacji robi szybciej i prościej qrencode."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qr-marka: licencja biblioteki stylizacji QR nie jest podana w rejestrze, sprawdź plik LICENSE instalacji przed użyciem w materiale dla klienta o rygorystycznych wymaganiach licencyjnych"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (nakładka /danaco-nexus/danaco-programs/bin/qr-marka, Node.js z qr-code-styling, canvas i jsdom); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0602
   program: qr-marka
@@ -143,10 +143,6 @@ Po każdym kodzie zrób trzy kontrole. Po pierwsze, istnienie i wymiary: `test -
 - `references/czytelnosc-i-druk.md` — sięgnij po niego, gdy kod ma trafić do druku albo na ciemny materiał, gdy dodajesz logo, gdy kod się nie odczytuje i trzeba ustalić dlaczego, oraz gdy planujesz łańcuch z innymi programami.
 - `scripts/sprawdz-odczyt.sh` — sprawdza, czy `zbarimg` odczytuje z pliku dokładnie oczekiwaną treść; wypisuje `odczyt-zgodny` albo `odczyt-niezgodny`.
 - `assets/znak-przyklad.svg` — przykładowe logo do przepisu z logo i do prób stylizacji.
-
-## Licencja programu
-
-Polecenie `qr-marka` korzysta z biblioteki stylizacji kodów QR. Rejestr nie podaje jej licencji; sprawdź plik `LICENSE` konkretnej instalacji, zanim użyjesz kodu w materiale dla klienta o rygorystycznych wymaganiach licencyjnych. Polecenie nie zawiera modeli AI i nie wymaga kluczy API. Treść tego skilla jest własnością Danaco Holding Group Sp. z o.o.
 
 ---
 

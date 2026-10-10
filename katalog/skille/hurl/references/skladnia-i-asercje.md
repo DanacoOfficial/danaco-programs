@@ -1,6 +1,16 @@
+---
+skill: hurl
+danaco-id: danaco-id-1023
+program: hurl
+plik: references/skladnia-i-asercje.md
+temat: "Składnia pliku .hurl: sekcje wpisu, ciała, zmienne i sekrety, zapytania, filtry, predykaty, konwersje curl"
+---
+
 # Składnia pliku .hurl, zapytania, filtry, predykaty
 
-Wszystkie konstrukcje poniżej sprawdzone 01.10.2026 na hurl 8.0.1 (testy `examples/01-api-klienci`
+Kiedy czytać ten plik: gdy piszesz albo czytasz plik .hurl i potrzebujesz dokładnej składni: kolejności sekcji, rodzajów ciała, zapytań (jsonpath, xpath, header, certificate), filtrów, predykatów, maskowania sekretów i zamiany poleceń curl.
+
+Wszystkie konstrukcje poniżej sprawdzone 01.10.2026 na hurl 8.0.1 (testy `assets/testy`
 i plik prób filtrów: 6 żądań w 205 ms, wszystkie asercje zielone).
 
 ## 1. Budowa wpisu (kolejność sekcji ma znaczenie)
@@ -84,3 +94,8 @@ przekierowaniu: `[Options] location: true` (sprawdzone na `/stara-sciezka` → 2
 - `hurl --curl kurle.txt plik.hurl` – każde wykonane żądanie jako polecenie `curl` (sekrety jako `***`);
   w trybie `--error-format long` polecenie curl nieudanego żądania jest w komunikacie błędu.
 - `hurlfmt --out json` / `--out html` – reprezentacja do przetwarzania / podgląd.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `hurl` · danaco-id-1023 · plik `references/skladnia-i-asercje.md`

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Argos Translate: menedzer pakietow jezykowych (instalacja do katalogu modeli wymaga root).
+export ARGOS_PACKAGES_DIR="${ARGOS_PACKAGES_DIR:-/danaco-nexus/danaco-programs/modele/dokumenty/argos-translate}" ARGOS_DEVICE_TYPE="${ARGOS_DEVICE_TYPE:-cpu}" ARGOS_CHUNK_TYPE="${ARGOS_CHUNK_TYPE:-MINISBD}"
+exec /danaco-nexus/danaco-programs/tresci/python-tlumacz/srodowisko/bin/argospm "$@"

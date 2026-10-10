@@ -1,0 +1,27 @@
+# skill: ipptool
+# danaco-id: danaco-id-0406
+# program: ipptool
+# plik: assets/druk-a4-dwustronnie.test
+# Print-Job z atrybutami zadania. Zmienne: -f PLIK, -d media=…, -d sides=…, -d copies=…, -d job=…
+{
+    NAME "Druk z atrybutami"
+    OPERATION Print-Job
+    GROUP operation-attributes-tag
+    ATTR charset attributes-charset utf-8
+    ATTR naturalLanguage attributes-natural-language pl
+    ATTR uri printer-uri $uri
+    ATTR name requesting-user-name $user
+    ATTR mimeMediaType document-format application/pdf
+    ATTR name job-name $job
+    GROUP job-attributes-tag
+    ATTR integer copies $copies
+    ATTR keyword sides $sides
+    ATTR keyword media $media
+    FILE $filename
+    STATUS successful-ok
+    STATUS successful-ok-ignored-or-substituted-attributes
+    EXPECT job-id
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ipptool` · danaco-id-0406 · plik `assets/druk-a4-dwustronnie.test`

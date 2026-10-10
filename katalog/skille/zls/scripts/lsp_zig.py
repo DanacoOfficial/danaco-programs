@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
+# skill: zls
+# danaco-id: danaco-id-0923
+# program: zls
+# plik: scripts/lsp_zig.py
 """Minimalny klient LSP dla zls do pracy bez edytora.
 Użycie (z katalogu projektu Zig, tam gdzie build.zig):
   python3 lsp_zig.py diag [PLIK.zig ...]          diagnostyka wszystkich (lub podanych) plików .zig
   python3 lsp_zig.py def  PLIK LINIA KOLUMNA        definicja symbolu pod pozycją (1-indeksowane)
-  python3 lsp_zig.py refs PLIK LINIA KOLUMNA        odwołania (wywołuj z pozycji UŻYCIA symbolu)
+  python3 lsp_zig.py refs PLIK LINIA KOLUMNA        odwołania z deklaracją
   python3 lsp_zig.py hover PLIK LINIA KOLUMNA       typ i dokumentacja
   python3 lsp_zig.py rename PLIK LINIA KOLUMNA NOWA  podgląd zmian (nic nie zapisuje)
 Zmienne: ZLS_CZEKAJ (s, domyślnie 4) – ile czekać na diagnostykę; ZLS_START (s, domyślnie 2) – ile czekać
-przed zapytaniem o pozycję; ZLS_LOG=plik – zapis dziennika zls do pliku (zls najpierw uruchamia build.zig, żeby poznać moduły; bez tego import
-modułu z build.zig jest nierozwiązany i zapytania zwracają pustkę)."""
+przed zapytaniem o pozycję; ZLS_LOG=plik – zapis dziennika zls do pliku.
+zls.json w katalogu projektu jest przekazywany przez --config-path (np. enable_build_on_save)."""
 import json, os, pathlib, subprocess, sys, time, threading, queue
 
 def uri(p): return pathlib.Path(p).resolve().as_uri()
 
 class Klient:
     def __init__(self, katalog):
-        self.p = subprocess.Popen(["zls", "--enable-stderr-logs", "--log-level", "debug"] if os.environ.get("ZLS_LOG") else ["zls"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        polecenie = ["zls"]
+        if os.environ.get("ZLS_LOG"):
+            polecenie += ["--enable-stderr-logs", "--log-level", "debug"]
+        konfiguracja = os.path.join(katalog, "zls.json")
+        if os.path.exists(konfiguracja):   # zls sam szuka zls.json tylko w ~/.config i /etc
+            polecenie += ["--config-path", konfiguracja]
+        self.p = subprocess.Popen(polecenie, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=open(os.environ["ZLS_LOG"], "w") if os.environ.get("ZLS_LOG") else subprocess.DEVNULL, cwd=katalog)
         self.n = 0; self.odp = {}; self.diag = {}; self.q = queue.Queue()
         threading.Thread(target=self._czytaj, daemon=True).start()
@@ -103,3 +113,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zls` · danaco-id-0923 · plik `scripts/lsp_zig.py`

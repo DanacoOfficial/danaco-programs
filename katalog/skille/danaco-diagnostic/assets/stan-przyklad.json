@@ -1,0 +1,67 @@
+{
+ "_plik": {
+  "skill": "danaco-diagnostic",
+  "danaco-id": "danaco-id-1221",
+  "program": "danaco-diagnostic",
+  "plik": "assets/stan-przyklad.json"
+ },
+ "wersja_kontraktu": 1,
+ "wygenerowano": "2026-10-10T04:40:28Z",
+ "zrodlo": "danaco-nexus",
+ "progi": {
+  "dysk_proc": [
+   85,
+   95
+  ],
+  "obciazenie_na_watek": [
+   1.0,
+   2.0
+  ]
+ },
+ "serwery": {
+  "danaco-nexus": {
+   "serwer": "danaco-nexus",
+   "osiagalny": true,
+   "procesor": {
+    "watki": 32,
+    "uzycie_proc": 93.5,
+    "obciazenie": [
+     72.73,
+     75.67,
+     73.72
+    ]
+   },
+   "pamiec": {
+    "razem_b": 134647803904,
+    "dostepne_b": 88519843840
+   },
+   "dyski": [
+    {
+     "punkt": "/",
+     "urzadzenie": "/dev/md3",
+     "uzycie_proc": 54.5,
+     "inody_proc": 17.8
+    }
+   ],
+   "alarmy": [
+    {
+     "id": "procesor:obciazenie:krytyczny",
+     "poziom": "krytyczny",
+     "obszar": "procesor",
+     "tekst": "Procesor jest przeciążony: na każdy jego wątek przypada średnio 2,3 programu chcącego pracować (ostatnia minuta), więc część programów czeka w kolejce.",
+     "od": "2026-10-10T04:39:39Z",
+     "cel": null,
+     "rada": "Sprawdź Procesor › Najbardziej zajęte procesy."
+    }
+   ]
+  },
+  "danaco-system": {
+   "serwer": "danaco-system",
+   "osiagalny": false,
+   "wylaczony": true,
+   "powod": "Serwer danaco-system jest wyłączony.",
+   "ostatni_stan": null
+  }
+ },
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `danaco-diagnostic` · danaco-id-1221 · plik `assets/stan-przyklad.json`"
+}

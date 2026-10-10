@@ -1,10 +1,7 @@
 ---
 name: poczta-tekstowa
 description: "Trzy narzędzia tekstowej obsługi poczty: `mbsync` (isync 1.5.1 — synchronizacja IMAP do lokalnego Maildira), `msmtp` (1.8.32 — wysyłka SMTP z linii poleceń, zgodny z sendmail), `notmuch` (0.40 — indeksowanie i pełnotekstowe przeszukiwanie Maildira: tagi, wątki, JSON). W piaskownicy agenta Nexusa (sieć tylko przez pośrednik na portach 80/443) mbsync/msmtp NAJPEWNIEJ NIE POŁĄCZĄ się z prawdziwym serwerem IMAP/SMTP (inne porty) — ten skill dokumentuje to uczciwie na podstawie testów i skupia się na tym, co realnie działa: przygotowanie/walidacja konfiguracji mbsync i msmtp, oraz W PEŁNI DZIAŁAJĄCE, w 100% lokalne indeksowanie i przeszukiwanie Maildira przez notmuch. Sięgaj po ten skill przy zadaniach „przeszukaj skrzynkę pocztową klienta\", „wyciągnij wątek z Maildira\", „przygotuj konfigurację synchronizacji IMAP/wysyłki SMTP\", „otaguj/posegreguj pocztę tekstowo\"."
-license: >
-  isync/mbsync — GPL-2.0-or-later. msmtp — GPL-3.0-or-later. notmuch — GPL-3.0-or-later (biblioteka
-  `libnotmuch` — LGPL-3.0-or-later). Wszystkie trzy to silny copyleft — istotne przy dystrybucji
-  zmodyfikowanych binarek, bez znaczenia dla zwykłego uruchamiania gotowych pakietów przez agenta.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # poczta-tekstowa — mbsync + msmtp + notmuch (pobieranie, wysyłka, przeszukiwanie)
@@ -378,12 +375,3 @@ Zatrzymanie Mailpit po PID z `ss -ltnp 'sport = :16041'`.
 - **`exiftool`** — jeśli wiadomość ma załączniki, `notmuch show --format=json` daje też metadane
   załączników (nazwa, typ MIME) do dalszej ekstrakcji przez `notmuch show --part=N` i analizy przez
   odpowiednie narzędzie z rejestru (np. `exiftool` dla obrazów, `pdftotext` dla PDF).
-
-## 8. Licencja
-
-`isync`/`mbsync` — **GPL-2.0-or-later**. `msmtp` — **GPL-3.0-or-later** (potwierdzone w komunikacie
-`msmtp --version`: „This is free software. You may redistribute copies of it under the terms of the
-GNU General Public License"). `notmuch` i biblioteka `libnotmuch` — **GPL-3.0-or-later** (narzędzie),
-**LGPL-3.0-or-later** (biblioteka). Wszystkie trzy to silny copyleft — ma znaczenie przy dystrybucji
-zmodyfikowanych binarek, bez wpływu na zwykłe uruchamianie gotowych pakietów przez agenta ani na
-status prawny danych (wiadomości e-mail), które te programy przetwarzają.

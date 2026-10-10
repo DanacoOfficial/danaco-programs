@@ -1,4 +1,14 @@
+---
+skill: serena
+danaco-id: danaco-id-0876
+program: serena
+plik: references/integracja-wydajnosc-bledy.md
+temat: "Integracja Sereny z innymi programami, czasy działania i typowe błędy"
+---
+
 # Serena – integracja, wydajność, typowe błędy
+
+Kiedy czytać ten plik: gdy Serena zwraca błąd, działa wolno albo trzeba ją połączyć z testami, lintem i hakami.
 
 ## Integracja z innymi programami serwera
 
@@ -35,3 +45,7 @@
 | `Cannot delete, the symbol … is referenced in` | `safe_delete_symbol` znalazł użycia | najpierw usuń/zmień odwołania (lista wierszy w komunikacie) |
 | `relative_path` nie znaleziony | ścieżka względem katalogu głównego projektu, nie bieżącego | ścieżki od korzenia projektu (`pakiet/kwoty.py`) |
 
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `serena` · danaco-id-0876 · plik `references/integracja-wydajnosc-bledy.md`

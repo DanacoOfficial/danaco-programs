@@ -1,7 +1,7 @@
 ---
 name: narzedzia-jezykowe-pl
 description: "Dwa narzędzia tekstu polskiego z przeciwnych końców spektrum złożoności — klasyczny sprawdzacz pisowni ze słownikiem SJP.PL działający w mikrosekundach (`aspell`) i 12-miliardowy model czatu PLLuM generujący/przeredagowujący tekst w rejestrze formalnym na CPU (`pllum`, wolny — realistycznie kilka tokenów/s, w skrajnym obciążeniu serwera poniżej 1 tok/s). Sięgaj po ten skill przy: „sprawdź literówki w tekście strony\", „dodaj markę/termin branżowy do słownika, żeby nie był zgłaszany jako błąd\", „napisz/przeredaguj formalny akapit oferty lub pisma\", „drugi wariant tekstu do porównania z Bielikiem\"."
-license: aspell — GNU GPL (silnik) + słownik polski SJP.PL na licencji GPL/LGPL (zależnie od wydania — sprawdź plik licencji słownika przy wątpliwościach), wolne komercyjnie. PLLuM — licencja modelu (zespół PLLuM, instytucje publiczne PL) zwykle Apache-2.0/CC z warunkami zbliżonymi do otwartych, ale zawsze zweryfikuj dokładną kartę modelu przed komercyjną redystrybucją samych wag (użycie na serwerze do generowania tekstu dla klienta to nie to samo co redystrybucja wag).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # aspell i pllum — pisownia polska i redakcja tekstu modelem, z kontrolą wyniku
@@ -152,9 +152,3 @@ w stylu.
 | zapis słownika: Permission denied | `--home-dir` domyślnie `~` | `--home-dir` i `--personal` w projekcie |
 | znaczniki HTML jako błędy | brak `--mode=html` | `--mode=html` |
 | serwer zwalnia innym | 16 wątków domyślnie | `PLLUM_WATKI=8`, `nice`, `ionice` |
-
-## 7. Licencja
-
-aspell — GPL, słownik SJP.PL — GPL/LGPL/MPL (wielolicencyjny), wolne komercyjnie. PLLuM — sprawdź
-kartę modelu w `/danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-gguf` przed redystrybucją wag;
-generowanie tekstu na serwerze dla klienta to zwykłe użycie.

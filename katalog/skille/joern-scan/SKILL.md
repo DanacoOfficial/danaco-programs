@@ -1,7 +1,7 @@
 ---
 name: joern-scan
 description: "joern-scan: skan podatności na grafie kodu (Joern CPG) gotowymi zapytaniami, Joern 4.0.640, kod C/C++, Java, JS, Python, Go, PHP, C#. Wypisuje zgłoszenia z wagą i lokalizacją plik:linia:funkcja; filtry --names i --tags, lista reguł --list-query-names, przebudowa grafu --overwrite. Sięgaj po ten skill przy zleceniach: podatności w kodzie C/C++, przepływ danych od wejścia do niebezpiecznej funkcji, audyt kodu źródłowego klienta, który wskazuje strcpy gets exec, uruchom konkretną regułę skanera. Uwaga: domyślny skan nie uruchamia wszystkich reguł. Szeroki skan SAST to zadanie dla semgrep lub codeql, własne zapytania dla joern."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program joern-scan (Joern): Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie joern-scan; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0068
@@ -440,12 +440,7 @@ pokrycia reguł; użyj narzędzi dla Javy (sekcja 8).
 **Jak szybko zrobić skan wielu reguł?** Skrypt `skan-regul.sh` uruchamia je kolejno; kolejne
 uruchomienia korzystają z zapisanego grafu, ale każde płaci narzut startu JVM.
 
-## 21. Licencja programu
-
-- Joern (w tym `joern-scan`): Apache License 2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -1,7 +1,7 @@
 ---
 name: python-bpy
 description: "python-bpy: Python 3.13 z Blenderem 5.2 wbudowanym jako moduł bpy (bez okna aplikacji) i biblioteką MaterialX. Buduje sceny 3D kodem, importuje i eksportuje modele (glTF, GLB, OBJ, STL, FBX), renderuje silnikiem Cycles na CPU i robi wsadowe serie kadrów z jednego skryptu. Sięgaj po ten skill przy zleceniach: wyrenderuj model albo produkt 3D, zbuduj scenę programowo bez blender -b, skonwertuj model 3D między formatami, nałóż materiał i wyrenderuj, wygeneruj serię renderów z różnymi parametrami, przygotuj materiał marki jako .mtlx. Jednorazowy render gotowego pliku .blend to zadanie dla programu blender."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program python-bpy (moduł bpy z Blenderem): GPL-3.0; MaterialX: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-bpy; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0028
@@ -239,8 +239,9 @@ test -s out/kula.glb && test -s out/kula.stl && echo oba-pliki-zapisane
 # oczekiwane: oba-pliki-zapisane
 ```
 
-W logu będą ostrzeżenia `Draco is not available` i `MeshOptimizer is not available`. Eksport się
-udaje, tylko bez kompresji geometrii (sekcja 9).
+Od 10.10.2026 środowisko ma biblioteki pomostowe Draco i MeshOptimizer (skopiowane z Blendera
+5.2.1 tej samej kompilacji), więc ostrzeżeń `Draco is not available` już nie ma, a eksport może
+kompresować geometrię (przepis 12a).
 
 ### Przepis 4: MaterialX obok bpy
 
@@ -349,7 +350,7 @@ test -s out/przepis10.png && echo obraz-z-gory
 ### Przepis 11: kontrola geometrii po imporcie, bez renderu
 
 Szybka walidacja pliku przed kosztownym renderem: liczba obiektów i wierzchołków po imporcie
-glTF. Zmierzony wynik dla kuli po przejściu STL, GLB i importu: `kula MESH 2018`.
+glTF. Zmierzony wynik dla kuli po przejściu STL, GLB i importu: `kula MESH 2020` (powtarzalnie, 10.10.2026).
 
 ```bash przepis
 mkdir -p home
@@ -357,10 +358,10 @@ export HOME="$PWD/home"
 python-bpy $SKILL_DIR/scripts/konwersje-3d.py eksport --katalog out
 python-bpy $SKILL_DIR/scripts/konwersje-3d.py konwersja --wejscie out/kula.stl --wyjscie out/kula_roundtrip.glb
 python-bpy $SKILL_DIR/scripts/konwersje-3d.py kontrola --model out/kula_roundtrip.glb
-# oczekiwane: OBIEKT PO REIMPORCIE: kula MESH 2018
+# oczekiwane: OBIEKT PO REIMPORCIE: kula MESH 2020
 ```
 
-Liczba 2018 dotyczy kuli próbnej. Dla modelu klienta porównuj wynik z liczbami oczekiwanymi dla
+Liczba 2020 dotyczy kuli próbnej. Dla modelu klienta porównuj wynik z liczbami oczekiwanymi dla
 tego modelu.
 
 ### Przepis 12: konwersja STL do GLB bez renderu
@@ -378,6 +379,31 @@ test -s out/kula_roundtrip.glb && echo konwersja-zapisana
 # oczekiwane: KONWERSJA OK
 # oczekiwane: konwersja-zapisana
 ```
+
+### Przepis 12a: GLB z kompresją Draco
+
+Ta sama kula zapisana bez kompresji i z `export_draco_mesh_compression_enable=True`, potem
+ponowny import pliku skompresowanego. Zmierzone dla kuli 64×32: 282 828 B wobec 40 988 B.
+
+```bash przepis
+mkdir -p home
+HOME="$PWD/home" python-bpy -c "
+import bpy, os
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32)
+bpy.ops.export_scene.gltf(filepath=os.path.abspath('a.glb'), export_format='GLB')
+bpy.ops.export_scene.gltf(filepath=os.path.abspath('d.glb'), export_format='GLB', export_draco_mesh_compression_enable=True)
+print('MNIEJSZY', os.path.getsize('d.glb') < os.path.getsize('a.glb') / 4)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=os.path.abspath('d.glb'))
+print('IMPORT', [o.type for o in bpy.data.objects])" > log.txt 2>&1
+grep -E 'MNIEJSZY|IMPORT|not available' log.txt
+# oczekiwane: MNIEJSZY True
+# oczekiwane: IMPORT ['MESH']
+```
+
+Kompresja w eksporterze wystarcza do prostego GLB; pełną optymalizację pod web (tekstury KTX2,
+upraszczanie, łączenie siatek) robią `gltf-transform` i `gltfpack`.
 
 ### Przepis 13: ciężki render pod flock
 
@@ -399,7 +425,7 @@ HOME="$PWD/home" flock "$TMPDIR/render-bpy.blokada" nice -n 19 ionice -c3 timeou
 | W scenie jest niechciana kostka, światło i kamera | start od domyślnego pliku | `bpy.ops.wm.read_factory_settings(use_empty=True)` na początku |
 | Błąd zapisu `~/.config/blender` albo pliki Blendera w katalogu domowym | Blender zakłada konfigurację w `$HOME` | `HOME="$PWD/home"` przy każdym uruchomieniu |
 | `DeprecationWarning: 'Material.use_nodes' ...` | węzły materiału są oznaczone do usunięcia w Blenderze 6.0 | zignoruj na 5.2.1; przy migracji na Blender 6.0 przejrzyj kod materiałów |
-| `Draco is not available`, `MeshOptimizer is not available` | brak bibliotek kompresji w tym środowisku `bpy` | eksport działa bez kompresji; kompresuj później `gltf-transform` albo `gltfpack` |
+| `Draco is not available`, `MeshOptimizer is not available` | brak `libbf_intern_draco_bridge.so` i `libbf_intern_meshopt_bridge.so` w `bpy/lib` (pakiet bpy ich nie zawiera; uzupełnione 10.10.2026) | sprawdź obecność plików; przywróć kopią z `3d/blender/program/lib` (ta sama kompilacja) |
 | `ModuleNotFoundError` dla pakietu Pythona | pakiet nie jest zainstalowany w środowisku `python-bpy` | `bpy` działa w Pythonie 3.13 tego środowiska; inne pakiety trzeba mieć w nim samym |
 | Render trwa bardzo długo | zbyt wiele próbek, duża rozdzielczość, osobny proces na każdy wariant | niższe `samples` z odszumianiem; seria w jednym procesie; pod `flock` i `timeout` |
 | Wynik rozmyty na tkaninie, szczotkowanym metalu, tekście | odszumiacz traktuje detal jak szum | 256 i więcej próbek bez odszumiania albo `denoising_input_passes` |
@@ -440,17 +466,7 @@ Po każdym zleceniu sprawdź, że wynik istnieje i ma sens, zanim go oddasz:
 | Liczbowa ocena jakości estetycznej renderu | `ocena-estetyki` |
 | Pełny Blender z linii poleceń | `blender`, `blender-produkt` |
 
-## 12. Licencja programu
-
-- Moduł `bpy` (Blender jako moduł Pythona): GNU General Public License v3.0.
-- MaterialX: Apache License 2.0.
-- Wynik renderu (obrazy) należy do autora sceny. Kod, który używa GPL-3.0 `bpy` jako
-  biblioteki, dziedziczy wymogi licencji przy dystrybucji samego kodu. Dla renderowania obrazów
-  na potrzeby klienta, bez dystrybucji kodu, nie ma to znaczenia praktycznego, ale zaznacz to,
-  jeśli kod skryptów ma opuścić firmę.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

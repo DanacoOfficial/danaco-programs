@@ -3,7 +3,7 @@ skill: bielik
 danaco-id: danaco-id-0031
 program: bielik
 plik: references/wydajnosc-i-czasy.md
-temat: "Wydajność bielik na CPU: tempo generacji, zimny i ciepły cache, budżet czasu, wątki, porównanie z Minitron 7B"
+temat: "Wydajność bielik na CPU: tempo generacji, zimny i ciepły cache, budżet czasu, wątki, pamięć"
 ---
 
 # Wydajność i czasy `bielik`
@@ -11,8 +11,7 @@ temat: "Wydajność bielik na CPU: tempo generacji, zimny i ciepły cache, budż
 ## Kiedy czytać ten plik
 
 Czytaj ten plik, gdy planujesz wywołanie `bielik` w zadaniu z limitem czasu, gdy wywołanie trwa dłużej,
-niż oczekiwano, gdy trzeba dobrać `BIELIK_TOKENY` albo `BIELIK_WATKI`, albo gdy wybierasz między modelem
-11B a mniejszym modelem 7B. Pomiary pochodzą z serwera danaco-nexus z 01–02.10.2026.
+niż oczekiwano, gdy trzeba dobrać `BIELIK_TOKENY` albo `BIELIK_WATKI`, albo gdy planujesz pamięć. Pomiary pochodzą z serwera danaco-nexus z 01–02.10.2026.
 
 ## Spis treści
 
@@ -22,7 +21,6 @@ niż oczekiwano, gdy trzeba dobrać `BIELIK_TOKENY` albo `BIELIK_WATKI`, albo gd
 4. Reguła planowania limitu czasu
 5. Liczba wątków
 6. Pamięć i uruchamianie ciężkiego procesu
-7. Bielik 11B czy Minitron 7B
 
 ## 1. Tempo generacji i przetwarzania promptu
 
@@ -117,23 +115,12 @@ Blokada `flock` zapewnia, że ciężki proces jest jeden naraz, a `nice` i `ioni
 wobec innych zadań. Domyślny limit uruchomienia w piaskownicy agenta wynosi 600 s, więc zimne pierwsze
 wywołanie (136 s) mieści się w nim z zapasem.
 
-## 7. Bielik 11B czy Minitron 7B
+## 7. Pomiar przy obciążonym serwerze
 
-Porównanie z 02.10.2026 (8 wątków, obciążenie serwera 3–11) modelu `bielik` (11B Q4_K_M) z
-mniejszym `bielik-minitron` (7B Q5_K_M):
-
-| Zadanie | Bielik 11B Q4_K_M | Minitron 7B Q5_K_M |
-|---|---|---|
-| generacja | 4,4 tok/s | 5,4 tok/s |
-| przetwarzanie promptu | 71 tok/s | 39 tok/s |
-| wczytanie (ciepła pamięć) | 1,7 s | 0,4 s |
-| korekta pięciu błędów | 5/5 | 5/5 (lepszy styl) |
-| odmowa bez danych w kontekście | tak | tak (z dopiskiem) |
-| zmyślanie faktów bez kontekstu | tak | tak |
-
-Długie konteksty, na przykład streszczanie dokumentów, lepiej powierzyć modelowi 11B: szybciej czyta prompt
-i lepiej trzyma wątek. Krótkie generacje w pętli wykona szybciej `bielik-minitron`. Na tym serwerze oba
-modele dają kilka tokenów na sekundę.
+10.10.2026, `BIELIK_WATKI=4`, średnie obciążenie serwera 56: odpowiedź kilku tokenów razem z
+wczytaniem (ciepła pamięć podręczna) trwała ok. 25 s, generacja 2,2 tokenu/s. Na współdzielonym
+serwerze ustawiaj 4–8 wątków i licz się z tempem 2–5 tokenów/s. Mniejszy model Bielik-Minitron 7B
+został usunięty z dysku; do wielu zapytań pod rząd użyj `llama-server` z modelem 11B.
 
 ---
 

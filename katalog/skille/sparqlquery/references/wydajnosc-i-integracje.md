@@ -22,7 +22,7 @@ Składnia i formaty są w `references/skladnia-i-formaty.md`.
 | środowisko Pythona z poleceniem | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6, dostarczony jako zależność) |
 | rdflib w Pythonie do własnych skryptów | środowisko `python-web` (`python-web skrypt.py`) |
 | konwersja formatów | `rdfpipe` |
-| izomorfizm grafów | `rdfgraphisomorphism` |
+| izomorfizm grafów | `rdflib.compare.isomorphic` w Pythonie środowiska |
 
 Polecenie pochodzi z zależności środowiska głosu: działa, ale może zniknąć albo zmienić wersję przy przebudowie
 tego środowiska. Do skryptów produkcyjnych używaj `python-web`. W środowisku `python-web` nie ma biblioteki
@@ -39,7 +39,6 @@ Zmierzone na grafie 200 000 trójek (100 tys. osób), jeden rdzeń:
 |---|---|---|
 | `sparqlquery` z `COUNT` i `AVG` | 4,3 s | 282 MB |
 | `rdfpipe` N-Triples na Turtle | 6,1 s | 329 MB |
-| `rdfgraphisomorphism` dwóch takich plików | 13,4 s | 528 MB |
 
 Wynik zapytania `SELECT (COUNT(?s)) (AVG(?w))` na tym grafie to `100000,54.04`. Czas i pamięć rosną liniowo z liczbą
 trójek, a pamięć wynosi około 2 do 3 KB na trójkę. Do kilku milionów trójek rdflib jest wystarczający. Dla
@@ -86,7 +85,7 @@ grep -F '<http://przyklad.pl/imie>' a.nt | wc -l
 
 Pułapka: `sort` i `comm` w polskiej lokalizacji porządkują inaczej niż bajtowo, więc bez `LC_ALL=C` `comm` zgłasza
 „file 1 is not in sorted order”. Przy węzłach pustych `comm` widzi różnice tam, gdzie ich nie ma (inne etykiety
-`_:b0`); wtedy użyj porównania przez izomorfizm (`rdfgraphisomorphism --format=nt a.nt b.nt`).
+`_:b0`); wtedy użyj porównania przez izomorfizm: `rdflib.compare.isomorphic` w Pythonie środowiska (`rdfgraphisomorphism` z rdflib 7.6.0 kończy się wyjątkiem `TypeError`).
 
 ## Integracje
 
@@ -95,7 +94,7 @@ Pułapka: `sort` i `comm` w polskiej lokalizacji porządkują inaczej niż bajto
 | `jq` | obróbka wyniku JSON: `jq '.results.bindings[].i.value'` |
 | `duckdb`, `qsv` | analiza wyniku CSV z `-f csv` |
 | `rdfpipe` | konwersja i nadanie prefiksów wynikowi CONSTRUCT |
-| `rdfgraphisomorphism` | kontrola, że przekształcenie nie zmieniło grafu |
+| `rdflib.compare.isomorphic` | kontrola, że przekształcenie nie zmieniło grafu |
 | `rdf2dot`, `rdfs2dot`, `dot` | rysunki grafu i schematu |
 | `csv2rdf` | budowa RDF z CSV przed zapytaniem |
 | `datasette` | publikacja tabel wynikowych jako przeglądarka WWW |

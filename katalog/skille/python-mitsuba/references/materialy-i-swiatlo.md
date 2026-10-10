@@ -38,7 +38,7 @@ Materiały połyskliwe (metal, szkło, lakier) pokazują to, co odbijają. Emite
 "env": {"type": "envmap", "filename": ".../brown_photostudio_02_2k.hdr", "scale": 1.0}
 ```
 
-Na serwerze leży 997 map Poly Haven 2K (licencja CC0) w katalogu `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/`; mapy studyjne mają w nazwie `photostudio` albo `studio`. Obrót mapy ustawia `"to_world": mi.ScalarTransform4f().rotate([0,1,0], kąt)`. Pliki `.exr` Mitsuba też czyta (inaczej niż `f3d`). W `produkt.py` inną mapę wskazujesz opcją `--hdri`.
+Na serwerze leży 997 map Poly Haven 2K w katalogu `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/`; mapy studyjne mają w nazwie `photostudio` albo `studio`. Obrót mapy ustawia `"to_world": mi.ScalarTransform4f().rotate([0,1,0], kąt)`. Pliki `.exr` Mitsuba też czyta (inaczej niż `f3d`). W `produkt.py` inną mapę wskazujesz opcją `--hdri`.
 
 ## Szkło: max_depth decyduje, czy w ogóle widać szkło
 

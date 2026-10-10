@@ -1,7 +1,7 @@
 ---
 name: copy-sprawdz
 description: "copy-sprawdz: sprawdza pisownię, gramatykę i interpunkcję polskiego tekstu w lokalnym LanguageTool (port 8010, wersja 6.6, język pl-PL) i wypisuje uwagi z propozycjami poprawek; tekst nie wychodzi poza serwer. OBOWIĄZKOWO użyj do korekty językowej tekstu copywriterskiego przed publikacją, do hurtowego sprawdzenia opisów produktowych oraz do kontroli tekstu reklamowego, opisu produktu i strony WWW. Kończy się kodem 1, gdy są uwagi, i 3, gdy usługa nie odpowiada, więc w skryptach z set -e przechwyć kod. Ocenę stylu i czytelności robi copy-analiza, a szkielety tekstów daje copy-szablon."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program copy-sprawdz: narzędzie wewnętrzne Danaco; LanguageTool: LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, wymaga usługi danaco-nexus-languagetool na 127.0.0.1:8010; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0383
@@ -114,81 +114,59 @@ Opcji spoza tej tabeli nie dopisuj z pamięci; sprawdź je w pomocy polecenia. O
 
 Przepisy uruchamiane korzystają z działającej usługi LanguageTool na serwerze i ze skryptu `scripts/sprawdz-katalog.sh`.
 
-### Przepis 1: tekst bez uwag
+Przepisy działają z `set -e -o pipefail`, więc kod 1 („są uwagi”) przechwytuj jawnie — tak samo
+rób w swoich skryptach.
+
+### Przepis 1: tekst bez uwag, także z jawnym językiem
 
 ```bash przepis
-echo 'To jest test.' | copy-sprawdz - > /dev/null
-echo "kod=$?"
+if echo 'To jest test.' | copy-sprawdz - > /dev/null; then echo "kod=0"; else echo "kod=$?"; fi
+if echo 'To jest test.' | copy-sprawdz - --jezyk pl-PL > /dev/null; then echo "jawny język: kod=0"; else echo "kod=$?"; fi
 # oczekiwane: kod=0
+# oczekiwane: jawny język: kod=0
 ```
 
-### Przepis 2: poprawka proponowana dla błędu
+### Przepis 2: poprawka, identyfikator reguły i kod wyjścia przy uwagach
 
 ```bash przepis
-echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - | grep -o 'Poszedłem' | sort -u
+if echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - > wynik.txt; then echo "kod=0"; else echo "kod=$?"; fi
+grep -o 'Poszedłem' wynik.txt | sort -u
+grep -o 'PL_SIMPLE_REPLACE' wynik.txt | sort -u
+# oczekiwane: kod=1
 # oczekiwane: Poszedłem
-```
-
-### Przepis 3: identyfikator reguły
-
-```bash przepis
-echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - | grep -o 'PL_SIMPLE_REPLACE' | sort -u
 # oczekiwane: PL_SIMPLE_REPLACE
 ```
 
-### Przepis 4: kod wyjścia przy uwagach
+### Przepis 3: wynik JSON
 
 ```bash przepis
-echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - > /dev/null
-echo "kod=$?"
-# oczekiwane: kod=1
-```
-
-### Przepis 5: wynik JSON
-
-```bash przepis
-echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - --json | jq -e . > /dev/null && echo json-poprawny
+echo 'Poszłem do sklepu wczoraj.' | copy-sprawdz - --json > wynik.json || true
+jq -e . wynik.json > /dev/null && echo json-poprawny
 # oczekiwane: json-poprawny
 ```
 
-### Przepis 6: jawny język
+### Przepis 4: brak usługi daje kod 3 (opcja i zmienna środowiskowa)
 
 ```bash przepis
-echo 'To jest test.' | copy-sprawdz - --jezyk pl-PL > /dev/null
-echo "kod=$?"
-# oczekiwane: kod=0
+if echo 'Test.' | copy-sprawdz - --adres http://127.0.0.1:9 > /dev/null 2>&1; then echo "kod=0"; else echo "adres: kod=$?"; fi
+if echo 'Test.' | COPY_LT_ADRES=http://127.0.0.1:9 copy-sprawdz - > /dev/null 2>&1; then echo "kod=0"; else echo "zmienna: kod=$?"; fi
+# oczekiwane: adres: kod=3
+# oczekiwane: zmienna: kod=3
 ```
 
-### Przepis 7: brak usługi daje kod 3
-
-```bash przepis
-echo 'Test.' | copy-sprawdz - --adres http://127.0.0.1:9 > /dev/null 2>&1
-echo "kod=$?"
-# oczekiwane: kod=3
-```
-
-### Przepis 8: adres usługi ze zmiennej środowiskowej
-
-```bash przepis
-echo 'Test.' | COPY_LT_ADRES=http://127.0.0.1:9 copy-sprawdz - > /dev/null 2>&1
-echo "kod=$?"
-# oczekiwane: kod=3
-```
-
-### Przepis 9: sprawdzenie katalogu hurtem
+### Przepis 5: sprawdzenie katalogu hurtem
 
 ```bash przepis
 mkdir -p teksty
 echo 'To jest test.' > teksty/dobry.txt
 echo 'Poszłem do sklepu wczoraj.' > teksty/zly.txt
-sh "$SKILL_DIR/scripts/sprawdz-katalog.sh" teksty
-echo "koniec=$?"
+if sh "$SKILL_DIR/scripts/sprawdz-katalog.sh" teksty; then echo "koniec=0"; else echo "koniec=$?"; fi
 # oczekiwane: dobry.txt: OK
 # oczekiwane: zly.txt: UWAGI
 # oczekiwane: koniec=1
 ```
 
-### Przepis 10: korekta tekstu klienta
+### Przepis 6: korekta tekstu klienta
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga pliku opis.txt z tekstem zamawiającego w katalogu projektu
@@ -439,11 +417,6 @@ branżowy) albo przeoczyć błąd, który wymaga zrozumienia kontekstu. Jeżeli 
 - `references/languagetool-i-kody-wyjscia.md`: sięgnij po nią, gdy `copy-sprawdz` kończy się kodem 3, skrypt przerywa po kodzie 1, zmieniasz adres usługi,
   sprawdzasz pliki hurtem albo potrzebujesz zamiennika.
 - `scripts/sprawdz-katalog.sh`: uruchom go na katalogu z plikami `.txt`, żeby dostać werdykt na plik (OK, UWAGI, USLUGA-NIEDOSTEPNA) i kod wyjścia dla całości.
-
-## Licencja programu
-
-`copy-sprawdz` jest narzędziem wewnętrznym Danaco napisanym w Pythonie i korzystającym wyłącznie z biblioteki standardowej. LanguageTool jest wydawany na
-licencji LGPL-2.1 lub nowszej. Teksty sprawdzane przez narzędzie należą do zamawiającego.
 
 ---
 

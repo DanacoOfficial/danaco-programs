@@ -1,14 +1,14 @@
 ---
 name: python-api-pl
 description: "python-api-pl: Python środowiska api-pl do własnych integracji z polskimi usługami: ksef-client i ksef2 (KSeF 2.0, faktury FA(3)), RegonAPI i zeep (GUS BIR), przelewy24-python, signxml i xmlsec (podpis XAdES), httpx, pydantic, xsdata. Sięgaj po ten skill przy zleceniach: skrypt integracji z KSeF w projekcie klienta, prototyp klienta GUS REGON albo Przelewy24 w Pythonie, podpis XAdES dokumentu XML, pobranie kursu NBP w programie, kurs do faktury walutowej, kontrola kontrahenta w kodzie, ModuleNotFoundError przy importach bibliotek API. Gotowe zapytania bez pisania kodu to api-pl, gus-regon, biala-lista-vat, nbp-kursy, ksef."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program python-api-pl: biblioteki środowiska mają własne licencje (RegonAPI: MIT, zeep: MIT, httpx: BSD-3-Clause; ksef-client, ksef2, przelewy24-python: sprawdź licencję pakietu)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-api-pl; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0105
   program: python-api-pl
   dziedzina: danaco
   plik: SKILL.md
-  wersja-programu: "nie podano w rejestrze"
+  wersja-programu: "Python 3.13.15"
 ---
 
 # python-api-pl — Python do integracji z polskimi usługami
@@ -227,6 +227,7 @@ python-api-pl $SKILL_DIR/scripts/kurs-nbp.py eur
 Dla EUR z 2026-09-25 NBP opublikował tabelę 187/A/NBP/2026 z kursem 4.375.
 
 ```bash przepis
+# opcja-spoza-pomocy: --data — opcja skryptu scripts/kurs-nbp.py, nie interpretera
 python-api-pl $SKILL_DIR/scripts/kurs-nbp.py eur --data 2026-09-25
 # oczekiwane: tabela: 187/A/NBP/2026
 # oczekiwane: kurs: 4.375
@@ -429,18 +430,7 @@ Istnienie i status podmiotu sprawdza biała lista VAT albo GUS.
 **Czy mogę podpisać dokument produkcyjny kluczem testowym?** Nie. Klucze testowe i produkcyjne
 trzymaj osobno.
 
-## 20. Licencja programu
-
-- `python-api-pl` jest interpreterem ze środowiska `api-pl`; biblioteki mają własne licencje:
-  RegonAPI (MIT), zeep (MIT), httpx (BSD-3-Clause).
-- `ksef-client`, `ksef2`, `przelewy24-python`: sprawdź licencję konkretnego pakietu przed
-  komercyjną redystrybucją kodu opartego na nim. Samo użycie do integracji projektu klienta jest
-  typowym zastosowaniem.
-- Korzystanie z API NBP, MF i GUS podlega regulaminom tych instytucji; użycie typowe jest
-  bezpłatne.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

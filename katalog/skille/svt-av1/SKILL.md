@@ -1,7 +1,7 @@
 ---
 name: svt-av1
 description: "Kodowanie wideo do AV1 koderem SVT-AV1 na serwerze Danaco (CPU, AVX-512): samodzielny SvtAv1EncApp 2.3 (Y4M/YUV → IVF) oraz — zalecane — biblioteka SVT-AV1 4.2 w ffmpeg9 (libsvtav1: MP4/MKV/WebM z dźwiękiem Opus/AAC). Dobór presetu (szybkość ↔ rozmiar), CRF i 10 bitów, strojenie VQ/PSNR/SSIM, synteza ziarna filmowego, ograniczony bitrate (capped CRF), VBR/CBR, GOP i klatki kluczowe pod strumieniowanie, szybkie dekodowanie, pomiar jakości VMAF/XPSNR, wsad i archiwizacja. Użyj, gdy pada „zakoduj do AV1”, „najmniejszy plik wideo na stronę”, „AV1 do WebM/MP4”, „archiwum filmów w AV1”, „jakość VMAF”, „który preset”, „film grain”. Dobór CRF automatycznie do progu VMAF — ab-av1; H.264/H.265 dla zgodności — ffmpeg9 (libx264/libx265); obraz AVIF — avifenc; strumień HLS/DASH — shaka-packager."
-license: SVT-AV1 — BSD-3-Clause + grant patentowy Alliance for Open Media (AV1 bez opłat licencyjnych); FFmpeg — LGPL/GPL.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # SVT-AV1 — kodowanie wideo do AV1
@@ -350,9 +350,3 @@ właściwego materiału — liczby z tabel w tym skillu są punktem startu, nie 
 2. Przepis 4 i 7 — dobór jakości i limitu bitrate (oraz 13–14: porównanie kodeków, CRF do treści).
 3. Przepisy 5, 9, 10 — strona, strumieniowanie, warianty.
 4. Przepisy 6, 11, 12 — archiwum, wsad, nagrania ekranu.
-
-## 11. Licencja
-
-SVT-AV1 — BSD-3-Clause z grantem patentowym AOMedia; kodek AV1 jest wolny od opłat licencyjnych
-(w przeciwieństwie do H.265). FFmpeg — LGPL/GPL (zależnie od kompilacji). Treści wideo — prawa autorskie
-i wizerunek według materiału klienta.

@@ -1,6 +1,7 @@
 ---
 name: kosz-fuse
-description: "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-services/trash-fs/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SFTP. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca „No such file” albo „Invalid cross-device link”), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam system plików) albo zmienić jej kod. Nie jest to polecenie do codziennego kasowania — w pracy używa się zwykłego `rm` (nakładka kosza)."
+description: "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SFTP. Sięgaj po ten skill, gdy trzeba zrozumieć lub zdiagnozować kosz serwera (gdzie trafił skasowany plik, jak go przywrócić, dlaczego kasowanie zwraca „No such file” albo „Invalid cross-device link”), zaplanować wdrożenie warstwy nad katalogiem projektów (AppArmor, systemd, ten sam system plików) albo zmienić jej kod. Nie jest to polecenie do codziennego kasowania — w pracy używa się zwykłego `rm` (nakładka kosza)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # kosz-fuse (`danaco-kosz-fuse`) — kosz na poziomie systemu plików
@@ -239,7 +240,3 @@ zakładanie brakującego katalogu kosza zamiast `ENOENT`, odmowa startu na już 
 
 Łączenie z innymi programami: `fusermount3`, `mount`/`findmnt` (stan montażu), `journalctl -k`
 (odmowy AppArmor), `systemctl` (jednostki kosza), skill `find` (dlaczego `find -delete` omija nakładkę).
-
-## 9. Licencja
-
-Kod własny Danaco. Zależność `github.com/hanwen/go-fuse/v2` — BSD-3-Clause.

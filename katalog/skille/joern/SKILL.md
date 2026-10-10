@@ -1,7 +1,7 @@
 ---
 name: joern
 description: "joern: konsola Scala (CPGQL) do zapytań o graf własności kodu (Code Property Graph, CPG) zbudowany przez joern-parse, wersja 4.0.640. Własne analizy przepływu danych od źródeł do ujść w C/C++, Java, JS/TS, Python, Go, PHP, C#, tryb skryptu joern --script i serwer REST. Sięgaj po ten skill przy zleceniach: własne zapytanie o przepływ danych w kodzie (taint), kto wywołuje niebezpieczną funkcję (strcpy, eval, exec), prześledź dane od wejścia użytkownika do niebezpiecznego miejsca, skrypt analizy grafu CPG w Scali, Joern jako serwer zapytań. Gotowe reguły bez pisania zapytań to joern-scan albo semgrep."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program joern: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie joern; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0066
@@ -239,16 +239,15 @@ joern --script $SKILL_DIR/scripts/skrypt-operatory.sc < /dev/null
 
 ### Przepis 5: serwer REST, pełny cykl
 
-Serwer startuje w tle, skrypt wysyła `1+1` i odbiera wynik, serwer jest zatrzymywany po PID.
+Serwer startuje w tle, skrypt ponawia połączenie do czasu startu serwera, wysyła `1+1` i odbiera wynik, serwer jest zatrzymywany po PID. Pole `stdout` odpowiedzi zawiera kody kolorów ANSI konsoli Scala, dlatego wynik przechodzi przez `sed`, zanim porównasz go z tekstem.
 
 ```bash przepis
 joern --server --server-host 127.0.0.1 --server-port 14150 < /dev/null >serwer.log 2>&1 &
 SERWER=$!
-sleep 25
-python3 $SKILL_DIR/scripts/zapytanie-rest.py "1+1" --port 14150 --limit 120
-kill $SERWER; wait $SERWER 2>/dev/null
+python3 $SKILL_DIR/scripts/zapytanie-rest.py "1+1" --port 14150 --limit 120 | sed 's/\x1b\[[0-9;]*m//g'
+kill $SERWER; wait $SERWER 2>/dev/null || true
 echo koniec-przepisu
-# oczekiwane: val res0: Int = 2
+# oczekiwane: : Int = 2
 # oczekiwane: koniec-przepisu
 # limit: 600
 ```
@@ -286,7 +285,7 @@ flock "$TMPDIR/joern.blokada" nice -n 19 ionice -c3 timeout 1800 joern --script 
 ## 10. Serwer REST w skrócie
 
 API jest asynchroniczne: `POST /query` zwraca `uuid` (nie wynik), a `GET /result/<uuid>` zwraca
-wynik w polu `stdout`. Zapytanie `1+1` daje w nim wiersz `val res0: Int = 2`. `GET /query` bez
+wynik w polu `stdout`. Zapytanie `1+1` daje w nim wiersz `val resN: Int = 2` (numer N rośnie z każdym zapytaniem w sesji serwera, pierwszy bywa `res3`), z kodami kolorów ANSI. `GET /query` bez
 POST zwraca kod 405. Serwer wykonuje dowolny kod Scali, więc nasłuchuje wyłącznie na `127.0.0.1`.
 Uruchomienie, cykl i zatrzymanie: `references/serwer-rest.md`.
 
@@ -430,12 +429,7 @@ wyniku. Zawsze sprawdzaj źródło i cel osobno, zanim uznasz pusty wynik za dow
     sprawdzić każde znalezisko w źródle.
 13. Znaleziska poza zakresem zlecenia opisano w raporcie, ale nie naprawiano ich w kodzie.
 
-## 20. Licencja programu
-
-- Joern: Apache License 2.0; narzędzie otwarte, bez ograniczeń użycia komercyjnego w audytach.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

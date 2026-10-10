@@ -8,7 +8,7 @@ temat: "Polecenie lektor-omnivoice jako nakładka na audiocpp_cli: opcje, --inst
 
 # Nakładka lektor-omnivoice i opcje audiocpp_cli
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--instruct`, `--text-chunk-size`, `--request-option speed=…`), chcesz ustawić liczbę wątków, sprawdzić położenie modelu albo ocenić czas syntezy. Fakty z rejestru (OmniVoice, k2-fsa, zweryfikowano 2026-10-02) i opisu rodziny `lektor-audiocpp`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--instruct`, `--text-chunk-size`, `--request-option speed=…`), chcesz ustawić liczbę wątków, sprawdzić położenie modelu albo ocenić czas syntezy. Fakty z rejestru (OmniVoice, k2-fsa, zweryfikowano 2026-10-02).
 
 ## Co robi polecenie
 
@@ -54,7 +54,7 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/lektor-omnivoice` |
 | model OmniVoice | `/danaco-nexus/danaco-programs/modele/lektor/omnivoice` |
-| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (polecenie `audiocpp-audiocpp_cli`) |
 
 ## Zapis wyniku
 

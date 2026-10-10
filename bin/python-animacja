@@ -1,5 +1,6 @@
 #!/bin/sh
 # Uruchamiacz srodowiska python-animacja. Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
 # Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo
-# bazowy interpreter bez pakietow srodowiska.
+# bazowy interpreter bez pakietow srodowiska. TEXMFHOME: pakiety standalone i preview dla MathTex/Tex.
+export TEXMFHOME=/danaco-nexus/danaco-programs/wideo/manim/texmf
 exec /danaco-nexus/danaco-programs/wideo/manim/srodowisko/bin/python "$@"

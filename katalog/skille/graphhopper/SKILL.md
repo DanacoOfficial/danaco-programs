@@ -1,8 +1,8 @@
 ---
 name: graphhopper
 description: "GraphHopper 11, serwer trasowania na danych OpenStreetMap (plik osm.pbf) uruchamiany poleceniem graphhopper: trasy, czasy przejazdu i instrukcje po polsku dla samochodu, pieszego i roweru, trasy alternatywne, izochrony, dopasowanie śladu GPS do dróg, modele własne (bez autostrad, ciężarówka). Graf budowany jest poleceniem import, instancja działa per projekt i nie na stałe. Sięgaj po ten skill, gdy zlecenie brzmi: policz trasę lub czas dojazdu między punktami, wygeneruj instrukcje nawigacji po polsku, zaplanuj trasy dostaw, wyznacz strefę dojazdu w minutach, dopasuj ślad GPS do dróg. Adresy na współrzędne to photon, rysowanie map to osmium i QGIS."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program graphhopper: Apache-2.0; dane OpenStreetMap: ODbL 1.0"
-compatibility: "danaco-nexus: uruchamianie po nazwie graphhopper; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom; wymaga Javy i pliku osm.pbf"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie graphhopper; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; wymaga Javy i pliku osm.pbf"
 metadata:
   danaco-id: danaco-id-0138
   program: graphhopper
@@ -265,7 +265,7 @@ Nie na tym serwerze. Instancja działa per projekt i jest zatrzymywana po pracy;
 Powiększyć wycinek `.osm.pbf`. Przesunięcie punktu zafałszuje wynik.
 
 **Czy wynik można pokazać klientowi na mapie?**
-Tak, z atrybucją „© OpenStreetMap contributors” (sekcja 12).
+Tak; tekst atrybucji danych GraphHopper zwraca w `info.copyrights`.
 
 ## 7. Wydajność
 
@@ -412,8 +412,7 @@ Czego nie robić:
 - nie zatrzymuj procesów poleceniem `pkill`, tylko po PID odczytanym z `ss`;
 - nie podawaj klientowi czasu przejazdu swobodnego jako gwarantowanego;
 - nie przesuwaj punktu poza wycinek danych, tylko powiększ wycinek;
-- nie mieszaj kolejności `lat,lon` w GET i `[lon,lat]` w POST;
-- nie pokazuj map z danymi OSM bez atrybucji.
+- nie mieszaj kolejności `lat,lon` w GET i `[lon,lat]` w POST.
 
 ## 10. Weryfikacja wyniku
 
@@ -423,8 +422,7 @@ Czego nie robić:
 4. Przy modelu własnym: `details.road_class` nie zawiera wykluczonej klasy.
 5. Czasy: opisz jako przejazd swobodny; dla klienta dodaj narzut uzasadniony ruchem.
 6. Brak połączenia (puste `paths`): zapisz jawnie, nie jako zero.
-7. Atrybucja danych: każda mapa lub lista tras pokazywana użytkownikom niesie „© OpenStreetMap contributors”
-   (GraphHopper zwraca ją w `info.copyrights`).
+7. Tekst z `info.copyrights` przekazany razem z mapą lub listą tras.
 
 ## 11. Łączenie z innymi programami
 
@@ -435,13 +433,7 @@ Czego nie robić:
 - `tippecanoe`, `pmtiles`, `qgis_process`: izochrony i trasy jako warstwy mapy.
 - `jq`: wyciąganie pól z odpowiedzi; `ogr2ogr`: konwersja GeoJSON do GPKG lub Shapefile dla klienta.
 
-## 12. Licencja programu
-
-GraphHopper i jego zależności: Apache-2.0. Dane OpenStreetMap: ODbL 1.0, co wymaga uznania autorstwa
-„© OpenStreetMap contributors” przy pokazywaniu map, tras i list wyników. Udostępnienie samej bazy pochodnej
-(na przykład tabeli wszystkich wyników jako zbioru danych) podlega share-alike. Zaznacz to klientowi.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/dane-i-konfiguracja.md` — sięgnij przy wyborze obszaru i źródła danych, szacowaniu kosztu importu, pisaniu `config.yml`, wyborze trybu CH lub LM oraz przy błędach startu serwera.
 - `assets/config.yml` — szablon konfiguracji dla car, foot i bike; użyj go przez `przygotuj-konfiguracje.sh`.

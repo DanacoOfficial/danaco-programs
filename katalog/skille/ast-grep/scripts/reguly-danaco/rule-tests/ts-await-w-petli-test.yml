@@ -1,7 +1,0 @@
-id: ts-await-w-petli
-valid:
-  - "async function f(l) { await Promise.all(l.map(x => pobierz(x))) }"
-  - "async function f(l) { for (const x of l) { zadania.push(async () => { await pobierz(x) }) } }"
-invalid:
-  - "async function f(l) { for (const x of l) { await pobierz(x) } }"
-  - "async function f() { while (true) { const r = await kolejka.next(); if (!r) break } }"

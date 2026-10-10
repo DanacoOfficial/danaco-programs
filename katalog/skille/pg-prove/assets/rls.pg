@@ -1,0 +1,15 @@
+-- skill: pg-prove · danaco-id-1044 · program: pg_prove · plik: assets/rls.pg
+BEGIN;
+SELECT plan(3);
+SET LOCAL ROLE aplikacja;
+SET LOCAL app.klient = 'acme';
+SELECT results_eq($$SELECT kwota FROM zamowienia ORDER BY kwota$$,
+                  $$VALUES (50.00::numeric(12,2)), (100.00)$$, 'acme widzi tylko swoje');
+SELECT is((SELECT count(*) FROM zamowienia WHERE klient = 'beta'), 0::bigint, 'beta niewidoczna');
+UPDATE zamowienia SET kwota = 0 WHERE klient = 'beta';
+RESET ROLE;
+SELECT is((SELECT kwota FROM zamowienia WHERE klient = 'beta'), 70.00, 'cudzy wiersz bez zmian');
+SELECT * FROM finish();
+ROLLBACK;
+-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+-- Skill `pg-prove` · danaco-id-1044 · plik `assets/rls.pg`

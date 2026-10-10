@@ -1,6 +1,7 @@
 ---
 name: dotnet-sdk
 description: "Polecenie `dotnet` (.NET SDK 10) — tworzenie, budowanie, testowanie i publikowanie zwykłych (niemobilnych) projektów C#/.NET — konsola, biblioteka klas, ASP.NET Core, testy xUnit, wieloprojektowe rozwiązania. Sięgaj po ten skill przy „stwórz/zbuduj projekt .NET/C#”, „napisz i uruchom testy jednostkowe w .NET”, „opublikuj samodzielną (self-contained) aplikację .NET dla Linuksa”, „dodaj pakiet NuGet”, „sformatuj kod C#”, „prosta aplikacja WWW ASP.NET Core (minimal API)”. Do MAUI/Android, serwera języka C# (csharp-ls) i debugera .NET (netcoredbg) osobny skill `dotnet` — ten dotyczy zwykłego polecenia `dotnet`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dotnet-sdk — .NET SDK 10 (konsola, biblioteki, testy, ASP.NET Core)
@@ -362,8 +363,3 @@ run this application … .NET location: Not found`. Uruchamiaj ją `dotnet K.dll
 - **Debugowanie opublikowanej aplikacji**: skompilowany self-contained plik z przepisu 10 to
   dokładnie ten rodzaj artefaktu, który podłącza `netcoredbg` (skill `dotnet`) do ustawienia
   pułapki i sprawdzenia zmiennych bez własnego kodu diagnostycznego.
-
-## 7. Licencja
-
-.NET SDK: **licencja MIT** (.NET Foundation and Contributors) — w pełni wolne, otwarte
-oprogramowanie, bez ograniczeń użycia komercyjnego w projektach Danaco.

@@ -18,7 +18,7 @@ zdjecia=$1
 praca=$2
 dopasowanie=${3:-exhaustive}
 limit_czasu=${LIMIT_CZASU:-900}
-watki=${LICZBA_WATKOW:-8}
+watki=${LICZBA_WATKOW:-4}
 
 if [ ! -d "$zdjecia" ]; then
   echo "brak katalogu zdjęć: $zdjecia" >&2

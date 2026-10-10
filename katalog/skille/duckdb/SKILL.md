@@ -1,7 +1,7 @@
 ---
 name: duckdb
 description: "duckdb: DuckDB 1.5.5 z wiersza poleceń, analityczny SQL wprost na plikach CSV, Parquet, JSON, Excel i bazach SQLite oraz PostgreSQL bez importu: agregacje, złączenia między formatami, funkcje okienkowe, PIVOT, SUMMARIZE, zapis do Parquet, eksport bazy. Uczy wczytywać brudne dane (polski CSV, daty, odrzucone wiersze), pilnować poprawności wyniku (rozmnożenie wierszy po JOIN, NULL w NOT IN) i dobierać format oraz zasoby. Sięgaj, gdy pada: analiza dużego pliku CSV lub Parquet, raport z danych klienta, zapytanie SQL na pliku, konwersja CSV do Parquet, złączenie plików."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program duckdb i jego rozszerzenia (parquet, json, httpfs, sqlite_scanner): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie duckdb; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0130
@@ -101,7 +101,7 @@ Szczegóły i przykłady: `references/analiza-i-poprawnosc.md`.
 ## 7. Wczytywanie danych w skrócie
 
 - Autodetekcja typów z próbki pliku: sprawdź `DESCRIBE` i `SUMMARIZE`.
-- Tekst w kolumnie liczbowej: `read_csv(..., types={...}, store_rejects=true, ignore_errors=true)` i
+- Tekst w kolumnie liczbowej: `CREATE TABLE t AS FROM read_csv(..., types={...}, store_rejects=true)` i
   odczyt `reject_errors` w tej samej sesji.
 - Polski CSV: `delim=';'`, `decimal_separator=','`, `dateformat='%d.%m.%Y'`.
 - Daty niejednoznaczne są zgadywane po cichu; zawsze podawaj `dateformat`.
@@ -180,11 +180,13 @@ duckdb -csv -c "SELECT * FROM 'sprzedaz.csv' QUALIFY row_number() OVER (PARTITIO
 
 ### Przepis 6: PIVOT
 
-Wartości miast stają się kolumnami.
+Wartości miast stają się kolumnami. `PIVOT` grupuje po wszystkich pozostałych kolumnach źródła, więc
+z całym plikiem dałby wiersz na każdą datę i produkt; jeden wiersz sum wymaga podzapytania z samymi
+kolumnami `miasto` i `kwota`.
 
 ```bash przepis
 bash $SKILL_DIR/scripts/dane-przykladowe.sh
-duckdb -csv -c "PIVOT 'sprzedaz.csv' ON miasto USING sum(kwota)"
+duckdb -csv -c "PIVOT (SELECT miasto, kwota FROM 'sprzedaz.csv') ON miasto USING sum(kwota)"
 # oczekiwane: Gdansk,Krakow,Warszawa,Wroclaw
 # oczekiwane: 3800,12000,33600,9500
 ```
@@ -225,11 +227,13 @@ duckdb -csv -c "SELECT * FROM read_csv('polski.csv', delim=';', decimal_separato
 ### Przepis 10: odrzucone wiersze
 
 Plik ma 20 poprawnych wierszy i jeden z tekstem w kolumnie liczbowej. Zapytania wykonuje jedna sesja,
-bo `reject_errors` istnieje tylko w niej.
+bo `reject_errors` istnieje tylko w niej. Wczytaj całe wiersze (`CREATE TABLE ... AS FROM read_csv`):
+samo `count(*)` nie czyta kolumny `kwota`, więc nie wykrywa błędu konwersji i zwraca 21 wierszy przy
+pustej tabeli odrzuconych.
 
 ```bash przepis
 bash $SKILL_DIR/scripts/brudny-csv.sh 20 brudne.csv
-duckdb -csv -c "SELECT count(*) AS wczytane FROM read_csv('brudne.csv', types={'kwota':'DOUBLE'}, store_rejects=true, ignore_errors=true); SELECT line, error_type FROM reject_errors ORDER BY line"
+duckdb -csv -c "CREATE TABLE t AS FROM read_csv('brudne.csv', types={'kwota':'DOUBLE'}, store_rejects=true); SELECT count(*) AS wczytane FROM t; SELECT line, error_type FROM reject_errors ORDER BY line"
 # oczekiwane: 20
 # oczekiwane: 22,CAST
 ```
@@ -321,6 +325,7 @@ Pomiary i szczegóły: `references/wydajnosc-i-zasoby.md`. Zapis wyników: `refe
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `Conversion Error: CSV Error on Line: N` | tekst w kolumnie wykrytej jako liczba | `types=` i `store_rejects` |
+| `reject_errors` pusta, a błędny wiersz policzony | `count(*)` nie czyta kolumn, konwersja się nie wykonuje | wczytaj całe wiersze: `CREATE TABLE t AS FROM read_csv(...)` |
 | `not possible to automatically detect the CSV parsing dialect` | wiersze o różnej liczbie pól | `delim`, `quote`, `header` jawnie; `ignore_errors` |
 | Jedna kolumna zamiast kilku, liczby jako tekst | polski CSV | `delim=';'`, `decimal_separator=','` |
 | Zamienione dni i miesiące | zgadnięty format daty | `dateformat='%d.%m.%Y'` |
@@ -380,7 +385,7 @@ Raport dla właściciela zawiera:
 | statystyki kolumn | `SUMMARIZE SELECT * FROM 'plik.csv'` |
 | grupowanie po wszystkim, co niezagregowane | `GROUP BY ALL` |
 | filtr po funkcji okna | `QUALIFY row_number() OVER (...) = 1` |
-| kolumny z wartości | `PIVOT 'plik.csv' ON kolumna USING sum(kwota)` |
+| kolumny z wartości | `PIVOT (SELECT kolumna, kwota FROM 'plik.csv') ON kolumna USING sum(kwota)` |
 | wiele plików jako jedna tabela | `FROM 'dane/*.csv'` |
 | skąd pochodzi wiersz | `read_csv('dane/*.csv', filename=true)` |
 | łączenie po nazwach kolumn | `UNION ALL BY NAME` |
@@ -427,12 +432,7 @@ wymaga sieci. Prościej wyeksportować arkusz do CSV.
 **Skąd wiem, że wynik jest dobry?** Z kontroli w sekcji 12: typy, liczności, sumy kontrolne,
 niezależne źródło.
 
-## 18. Licencja programu
-
-- DuckDB: licencja MIT; rozszerzenia (`parquet`, `json`, `httpfs`, `sqlite_scanner`): MIT.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 19. Pliki paczki
+## 18. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

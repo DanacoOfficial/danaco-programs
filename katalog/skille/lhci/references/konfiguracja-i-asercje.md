@@ -1,4 +1,14 @@
+---
+skill: lhci
+danaco-id: danaco-id-1033
+program: lhci
+plik: references/konfiguracja-i-asercje.md
+temat: "Polecenia lhci, lighthouserc.json, zbieranie z serwerem i logowaniem, asercje, preset, budżet zasobów, assertMatrix, agregacja"
+---
+
 # Konfiguracja lighthouserc, asercje, presety, budżety
+
+Kiedy czytać ten plik: gdy piszesz albo poprawiasz `lighthouserc.json`: zbieranie (adresy, serwer, logowanie), asercje i presety, budżet zasobów, różne progi dla podstron, agregację przebiegów.
 
 Sprawdzone 28.09.2026 (przepisy podstawowe) i 02.10.2026 (lhci 0.15.1, Lighthouse 12.6.1 w środku).
 
@@ -37,7 +47,7 @@ zawieszony). Wyniki w `.lighthouseci/` katalogu bieżącego – uruchamiaj w kat
   proces po teście (sprawdzone: port wolny po zakończeniu).
 - Strony za logowaniem: `puppeteerScript` (skrypt logujący przed audytem) + `settings.disableStorageReset: true`.
 - `--collect.X` / `--assert.X` / `--upload.X` w wierszu poleceń nadpisują plik (używa tego
-  `scripts/bramka-lhci.sh`).
+  `$SKILL_DIR/scripts/bramka-lhci.sh`).
 
 ## 3. Asercje
 
@@ -67,7 +77,7 @@ zawieszony). Wyniki w `.lighthouseci/` katalogu bieżącego – uruchamiaj w kat
   `font`, `media`, `other`, `third-party`). `budgetsFile` samodzielnie działa (sprawdzone: `image.size`
   33027 > 20480 → kod 1).
 - **Preset = lista decyzji.** Po pierwszym przebiegu każdy czerwony audyt: napraw albo obniż/wyłącz
-  z komentarzem w PR, dlaczego (przykład 02: 5 przebiegów do zielonej bramki).
+  z komentarzem w PR, dlaczego.
 - Identyfikatory audytów zmieniają się między wersjami Lighthouse (12.x: `viewport` = brak meta
   viewport; `meta-viewport` = blokowanie powiększania; nowe `*-insight`). Sprawdź listę:
   `python3 -c "import json;print(list(json.load(open('lhr.json'))['audits']))"`.
@@ -81,3 +91,8 @@ zawieszony). Wyniki w `.lighthouseci/` katalogu bieżącego – uruchamiaj w kat
 - `manifest.json` z `isRepresentativeRun` powstaje przy `upload` (filesystem), nie przy `collect`.
 - Nie sprawdzaj kodu wyjścia przez potok (`lhci … | tail`) – dostaniesz kod `tail`.
 - `--method psi` (PageSpeed Insights) wymaga publicznego URL i klucza API – nie dla buildów lokalnych.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `lhci` · danaco-id-1033 · plik `references/konfiguracja-i-asercje.md`

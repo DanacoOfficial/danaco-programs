@@ -1,6 +1,7 @@
 ---
 name: wiedza
 description: Klient wiersza poleceń Hugging Face Hub (`hf`, dawniej `huggingface-cli`) — pobieranie i zarządzanie modelami/zbiorami danych z Hugging Face, przegląd lokalnego cache modeli (który na tym serwerze trzyma dziesiątki gigabajtów wag — Whisper, HTDemucs, Stable Audio i inne), sprawdzanie metadanych repozytorium bez pobierania całości. Sięgaj po ten skill zawsze, gdy trzeba pobrać/zaktualizować model albo zbiór danych z Hugging Face, sprawdzić co już jest w lokalnym cache (żeby nie pobierać ponownie tego, co jest na dysku), pobrać tylko pojedynczy plik z repozytorium zamiast całości, albo wymusić tryb w pełni offline. UWAGA — na tym serwerze programy AI (whisperx, python-wiedza i inne) czytają modele z `HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf`, NIE z domyślnej lokalizacji `hf` — zawsze ustawiaj `HF_HOME` jawnie, inaczej `hf cache list`/`hf download` operuje na innym, pustym/nieużywanym katalogu cache.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # wiedza (hf — klient Hugging Face Hub)
@@ -25,7 +26,7 @@ starsza nazwa polecenia `huggingface-cli` nadal działa jako alias tego samego p
   (kilkaset bajtów) zamiast całego modelu (dziesiątki MB) w 0,34 s — oszczędza czas i dysk, gdy potrzebny
   jest tylko fragment (np. sama konfiguracja/tokenizer bez wag).
 - **Metadane repozytorium bez pobierania** (`hf models info`) — sprawdzone: pełny opis modelu (typ,
-  liczba parametrów, licencja, lista plików) jako JSON, zero transferu wag.
+  liczba parametrów, lista plików) jako JSON, zero transferu wag.
 - **Twardy tryb offline** (`HF_HUB_OFFLINE=1`) — sprawdzone: przy tej zmiennej narzędzie NIE próbuje
   nawet sprawdzić dostępności repozytorium w sieci, tylko natychmiast zwraca czytelny błąd, jeśli danych
   nie ma lokalnie — bezpieczny bezpiecznik do skryptów, które mają nigdy nie sięgać do sieci.
@@ -40,9 +41,9 @@ starsza nazwa polecenia `huggingface-cli` nadal działa jako alias tego samego p
 - **Do pobierania dużych modeli „na wszelki wypadek”** — zgodnie z zasadami serwera (dysk zajęty
   w 91–92%, zakaz pobierania dużych modeli bez wyraźnej potrzeby zadania) — zawsze najpierw `hf cache
   list`/`hf models info`, żeby sprawdzić, czy potrzebny model już jest na dysku, zanim rozważysz pobranie.
-- **Do modeli bramkowanych (gated) bez tokenu i bez wcześniejszej akceptacji licencji** — repozytoria
+- **Do modeli bramkowanych (gated) bez tokenu i bez wcześniejszej akceptacji warunków** — repozytoria
   wymagające akceptacji warunków (np. niektóre modele Meta/Mistral) zwrócą błąd dostępu bez `hf auth
-  login` i tokenu z odpowiednimi uprawnieniami — to świadoma decyzja licencyjna właściciela repozytorium,
+  login` i tokenu z odpowiednimi uprawnieniami — to ustawienie właściciela repozytorium,
   nie błąd narzędzia.
 - **Do zarządzania zbiorami danych/kodem repozytorium git w typowy sposób** — `hf` ma własne polecenia
   (`hf repos`, `hf datasets`) nakładające się częściowo z `git`/`git-lfs`, ale repozytoria Hugging Face
@@ -86,7 +87,7 @@ Zasady wynikające z tego stanu:
 | `hf cache prune` | Usuwa niekompletne pobrania i „odłączone” rewizje (niepowiązane z żadną gałęzią) — bezpieczne czyszczenie bez ryzyka usunięcia aktywnie używanych wersji. |
 | `hf cache rm REPO` | Usuwa konkretne repozytorium z cache — świadoma, ręczna decyzja (w przeciwieństwie do `prune`, które czyści tylko oczywiste śmieci). |
 | `hf cache verify REPO` | Sprawdza sumy kontrolne pobranych plików względem tego, co deklaruje repozytorium — wykrywa uszkodzone/niekompletne pobrania. |
-| `hf models info REPO` | Metadane modelu (JSON): typ, liczba parametrów, licencja, lista plików, autor, liczba pobrań — bez pobierania samych wag. |
+| `hf models info REPO` | Metadane modelu (JSON): typ, liczba parametrów, lista plików, autor, liczba pobrań — bez pobierania samych wag. |
 | `hf auth whoami` | Sprawdza, czy narzędzie jest zalogowane (i jako kto) — sprawdzone: `Error: Not logged in` bez tokenu skonfigurowanego. |
 | `hf auth login` | Loguje się tokenem Hugging Face (interaktywnie albo `--token`) — potrzebne do repozytoriów prywatnych/bramkowanych i wyższych limitów zapytań. |
 | `hf repos create NAZWA` | Zakłada nowe repozytorium na Hugging Face Hub (do publikacji własnych modeli/zbiorów danych Danaco, jeśli taka potrzeba się pojawi). |
@@ -120,9 +121,9 @@ na dysku (inne zadanie/agent mógł go wcześniej pobrać).
 ```bash
 HF_HOME=/danaco-nexus/danaco-programs/modele/muzyka/hf hf models info hf-internal-testing/tiny-random-bert
 ```
-Wynik próby: JSON z `model_type`, liczbą parametrów (`"total": 126851`), licencją, pełną listą plików
+Wynik próby: JSON z `model_type`, liczbą parametrów (`"total": 126851`), pełną listą plików
 repozytorium (`siblings`), liczbą pobrań i polubień. Użyteczne do oceny „czy ten model faktycznie mi
-pasuje” (rozmiar, architektura, licencja) PRZED podjęciem decyzji o pobraniu wielogigabajtowych wag.
+pasuje” (rozmiar, architektura) PRZED podjęciem decyzji o pobraniu wielogigabajtowych wag.
 
 ### Przepis 3 — pobrać całe repozytorium do lokalnego katalogu
 
@@ -204,7 +205,7 @@ HF_HOME=... hf models info NAZWA/REPO | python3 -c "import json,sys; d=json.load
 ```
 Pole `"gated"` w metadanych (przepis 2) informuje, czy repozytorium wymaga akceptacji warunków przed
 pobraniem (`false` dla testowego modelu w próbie) — sprawdź to PRZED próbą `hf download`, żeby uniknąć
-błędu dostępu i wiedzieć z góry, czy potrzebne będzie logowanie (`hf auth login`) i akceptacja licencji
+błędu dostępu i wiedzieć z góry, czy potrzebne będzie logowanie (`hf auth login`) i akceptacja warunków
 na stronie modelu.
 
 ### Przepis 11 — pobranie z ograniczeniem wzorca plików (duże repozytorium, potrzebny podzbiór)
@@ -241,9 +242,7 @@ HF_HUB_OFFLINE=0 hf download sdadas/polish-roberta-base-v2 --exclude "*.bin" \
 ```
 
 Lista kontrolna przed pobraniem:
-1. **Licencja** (`license:` w tagach) zgodna z zastosowaniem — komercyjne użycie u klienta
-   wyklucza m.in. licencje „non-commercial”/„research only”; modele `gated` wymagają akceptacji
-   warunków i tokenu.
+1. **Dostęp:** modele `gated` wymagają akceptacji warunków i tokenu.
 2. **Rozmiar** z `--dry-run`; wybierz jeden format wag: `*.safetensors` (bezpieczny — bez
    wykonywania kodu przy ładowaniu), wyklucz `*.bin`, `*.h5`, `*.msgpack`, `*.onnx`, jeśli nie są
    potrzebne — tu oszczędność 498 MB (50%).
@@ -274,7 +273,7 @@ Lista kontrolna przed pobraniem:
   dla nowego, nieznanego repozytorium.
 - **Repozytoria bramkowane wymagają ręcznej akceptacji na stronie WWW modelu** ORAZ tokenu z
   odpowiednimi uprawnieniami — `hf auth login`/`HF_TOKEN` samo w sobie nie omija wymogu akceptacji
-  licencji na stronie Hugging Face.
+  warunków na stronie Hugging Face.
 
 ## 6. Łączenie z innymi programami serwera
 
@@ -301,11 +300,3 @@ Lista kontrolna przed pobraniem:
    biblioteki/narzędzia, które ma z modelu skorzystać (np. `whisperx --model_cache_only True` po
    pobraniu modelu Whisper tym narzędziem) — sama obecność plików w cache nie gwarantuje, że biblioteka
    je poprawnie rozpozna (patrz też pułapka `HF_HOME` przy `whisperx`).
-
-## 8. Licencja
-
-Klient `hf` (pakiet `huggingface_hub`) jest udostępniony na licencji **Apache License 2.0** (wolna,
-permisywna, bez ograniczeń komercyjnych). **Modele i zbiory danych pobierane przez to narzędzie mają
-WŁASNE, NIEZALEŻNE licencje** — od w pełni otwartych (Apache/MIT) po restrykcyjne
-niekomercyjne/badawcze albo wymagające akceptacji warunków (gated) — zawsze sprawdzaj pole licencji w
-`hf models info` (albo kartę modelu na stronie Hugging Face) PRZED pobraniem nowego modelu.

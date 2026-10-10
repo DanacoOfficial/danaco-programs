@@ -10,11 +10,19 @@ import urllib.error
 import urllib.request
 
 
-def wyslij_zapytanie(adres, zapytanie):
+def wyslij_zapytanie(adres, zapytanie, limit_sekund):
+    """Serwer Joern startuje kilkadziesiąt sekund, więc odmowę połączenia ponawiamy do limitu czasu."""
     tresc = json.dumps({"query": zapytanie}).encode("utf-8")
-    zadanie = urllib.request.Request(f"{adres}/query", data=tresc, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(zadanie, timeout=30) as odpowiedz:
-        return json.load(odpowiedz)["uuid"]
+    koniec = time.monotonic() + limit_sekund
+    while True:
+        zadanie = urllib.request.Request(f"{adres}/query", data=tresc, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(zadanie, timeout=30) as odpowiedz:
+                return json.load(odpowiedz)["uuid"]
+        except (urllib.error.URLError, ConnectionError):
+            if time.monotonic() >= koniec:
+                raise
+            time.sleep(1)
 
 
 def pobierz_wynik(adres, identyfikator, limit_sekund):
@@ -38,7 +46,7 @@ def main():
     parser.add_argument("--limit", type=int, default=60, help="czas oczekiwania na wynik w sekundach")
     argumenty = parser.parse_args()
     adres = f"http://127.0.0.1:{argumenty.port}"
-    identyfikator = wyslij_zapytanie(adres, argumenty.zapytanie)
+    identyfikator = wyslij_zapytanie(adres, argumenty.zapytanie, argumenty.limit)
     wynik = pobierz_wynik(adres, identyfikator, argumenty.limit)
     if wynik is None:
         sys.exit("BŁĄD: brak wyniku w limicie czasu")

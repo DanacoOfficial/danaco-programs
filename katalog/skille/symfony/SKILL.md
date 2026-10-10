@@ -1,204 +1,126 @@
 ---
 name: symfony
-description: "Symfony CLI 5.20 (binarium Go) i praca z projektem Symfony 8.1 na serwerze Danaco: `symfony new --webapp` (9 s), `check:requirements`, `check:security` (baza podatności, formaty JSON/JUnit), lokalny serwer `server:start`, nakładki `symfony console/php/composer`. Uczy aplikacji Symfony zrobionej dobrze: encja Doctrine z ograniczeniami i walidacją, migracje i `doctrine:schema:validate`, `lint:container`, testy funkcjonalne PHPUnit (2 testy, 0,5 s), produkcja (`composer dump-env prod`, cache) i serwowanie przez FrankenPHP — tryb worker natywnie w `symfony/runtime` (1 536 → 21 431 żądań/s na tym samym endpoincie). Pułapki: stara gałąź `--version=7.2` daje niepełny projekt z kodem 0, SQLite gubi skalę `DECIMAL`. Sięgaj po ten skill przy „nowy projekt Symfony”, „podatności zależności PHP”, „wdrożenie Symfony”, „przyspiesz aplikację Symfony”. Serwer PHP i Laravel → `frankenphp`; gotowe aplikacje PHP → `aplikacje-referencyjne`."
-license: Symfony CLI — AGPL-3.0; framework Symfony generowany w projekcie — MIT.
+description: "Zakłada i obsługuje projekty Symfony 8 narzędziem Symfony CLI 5.20: symfony new --webapp bez pytań, check:requirements, check:security (podatności zależności z composer.lock, formaty JSON i JUnit do CI), lokalny serwer deweloperski server:start, nakładki symfony console, php i composer; uczy encji Doctrine z migracjami, testów funkcjonalnych, przygotowania produkcji i serwowania przez FrankenPHP w trybie worker. Używaj zawsze, gdy zadanie brzmi: nowy projekt Symfony, podatności zależności PHP, wdrożenie albo przyspieszenie aplikacji Symfony, także gdy użytkownik nie wymienia Symfony CLI."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; new i check:security wymagają sieci"
+metadata:
+  danaco-id: danaco-id-1112
+  program: symfony
+  dziedzina: web
+  plik: SKILL.md
+  wersja-programu: "5.20.0"
 ---
 
 # symfony — Symfony CLI i projekt Symfony
 
-## 1. Co to jest
+`symfony` to narzędzie w Go, nie framework: zakłada projekty (`new` = `composer create-project`
+z Flex), sprawdza środowisko i podatności zależności, uruchamia lokalny serwer deweloperski i dobiera
+PHP dla `symfony console`, `symfony php`, `symfony composer`. Framework (Symfony 8.1) instaluje się
+w projekcie przez Composer; PHP to `php` 8.5 z pakietów, Composer 2.9 z cache w
+`/danaco-nexus/danaco-cache`. Stan CLI (logi serwera, cache bazy podatności) leży w
+`~/.config/symfony-cli`.
 
-`symfony` to **narzędzie** (Go), nie framework: zakłada projekty (`new` = `composer create-project`
-+ Flex), sprawdza środowisko i podatności, uruchamia lokalny serwer deweloperski, dobiera PHP dla
-`symfony console/php/composer`. Framework instaluje się w projekcie przez Composer.
+## Kiedy symfony, a kiedy inny program
 
-| Element | Wartość (sprawdzone 02.10.2026) |
+- **symfony** — nowy projekt Symfony, kontrola podatności `composer.lock`, serwer deweloperski
+  z profilerem.
+- **frankenphp** — serwowanie produkcyjne i tryb worker (Symfony Runtime wykrywa go sam).
+- **laravel** — projekt Laravel; **composer** — same zależności (`composer audit`).
+
+## Zasady pracy
+
+1. **Wersja `stable` albo `lts`, nigdy stara gałąź.** `symfony new --version=7.2` kończy się
+   `[OK] Your project is now ready` i kodem 0, ale bez `bin/console`, `.env` i `src/` — Composer 2.9
+   (`audit.block-insecure`) odmawia wydań z doradztwami bezpieczeństwa. Po `new` zawsze
+   `test -f bin/console`.
+2. **W automatyzacji `--no-interaction --no-git`** (bez `--no-git` potrzebny skonfigurowany
+   `git user.name`).
+3. **Domyślne `DATABASE_URL` wskazuje PostgreSQL `app:!ChangeMe!@127.0.0.1:5432`** — nadpisz
+   w `.env.local`; sekrety poza repozytorium (`.env.local`, `secrets:set`), w produkcji
+   `composer dump-env prod`.
+4. **`check:security` w CI** — kod różny od 0 przy podatnościach, `--format=junit|json`, bez sieci
+   `--update-cache` wcześniej i `--local`.
+5. **Kod 404 nie mówi o awarii.** Strona powitalna nowego projektu w trybie dev ma status 404
+   („Welcome to Symfony!”); sprawdzaj treść odpowiedzi i `server:status`.
+6. **`server:start -d` przeżywa powłokę** — zawsze `server:stop`; tylko do pracy lokalnej
+   (`--no-tls --listen-ip=127.0.0.1 --port=N`). Produkcja: FrankenPHP za głównym Caddy.
+7. **Pieniądze nie w SQLite `DECIMAL`** — SQLite nie trzyma skali (`1299.00` wraca jako `1299`);
+   PostgreSQL albo grosze w `int`.
+
+## Przepisy
+
+Wersja CLI i wymagania środowiska PHP:
+
+```bash przepis
+symfony version --no-ansi | grep -o 'Symfony CLI version [0-9.]*'
+symfony check:requirements --no-ansi | grep -o '\[OK\]'
+php --version | head -1 | grep -o 'PHP 8\.5'
+# oczekiwane: Symfony CLI version 5.20.0
+# oczekiwane: [OK]
+# oczekiwane: PHP 8.5
+```
+
+Nowy projekt `--webapp` bez pytań: kontrola kompletności, kontenera i podatności zależności:
+
+```bash przepis
+# limit: 400
+timeout 300 nice -n 10 symfony new demo --version=stable --no-git --webapp --no-interaction > new.log 2>&1
+cd demo && test -f bin/console && echo "bin/console jest"
+php bin/console --version | grep -o 'Symfony v8\.[0-9]*'
+php bin/console lint:container > /dev/null && echo "kontener poprawny"
+timeout 120 symfony check:security --no-ansi | grep -o 'No packages have known vulnerabilities'
+# oczekiwane: bin/console jest
+# oczekiwane: Symfony v8.1
+# oczekiwane: kontener poprawny
+# oczekiwane: No packages have known vulnerabilities
+```
+
+Serwer deweloperski w tle i serwowanie przez FrankenPHP: strona powitalna ze statusem 404:
+
+```bash przepis
+# limit: 400
+timeout 300 nice -n 10 symfony new demo --version=stable --no-git --webapp --no-interaction > new.log 2>&1 && cd demo
+P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+# opcja-spoza-pomocy: --no-tls — symfony server:start --help
+# opcja-spoza-pomocy: --port — symfony server:start --help
+# opcja-spoza-pomocy: --listen-ip — symfony server:start --help
+symfony server:start --no-tls --port="$P" --listen-ip=127.0.0.1 -d > start.log 2>&1
+curl -s "http://127.0.0.1:$P/" | grep -o '<title>Welcome to Symfony!'
+symfony server:stop --no-ansi > /dev/null 2>&1; symfony server:status --no-ansi | grep -o 'Not Running'
+frankenphp php-server --listen "127.0.0.1:$P" --root public > fr.log 2>&1 & SRV=$!
+trap 'kill $SRV' EXIT; sleep 2
+curl -s -o /dev/null -w 'frankenphp %{http_code}\n' "http://127.0.0.1:$P/"
+# oczekiwane: <title>Welcome to Symfony!
+# oczekiwane: Not Running
+# oczekiwane: frankenphp 404
+```
+
+## Polecenia
+
+| Polecenie | Działanie |
 |---|---|
-| `symfony version` | Symfony CLI 5.20.0 |
-| PHP i Composer w PATH | `/danaco-nexus/danaco-programs/bin/php` (PHP 8.5.4, przenośny, z OPcache, pdo_pgsql/sqlite) i `/danaco-nexus/danaco-programs/bin/composer` (2.9.5); cache Composera w `/danaco-nexus/danaco-cache` |
-| Stan CLI | `~/.config/symfony-cli` (logi serwera lokalnego, cache podatności) |
-| Serwowanie produkcyjne | `frankenphp` (skill `frankenphp`), nie `symfony server:start` |
+| `new NAZWA --version=stable\|lts --webapp --no-git --no-interaction` | projekt z Doctrine, Twig, formularzami, security, makerem, PHPUnit |
+| `check:requirements` | wymagania PHP i `php.ini` |
+| `check:security [--format=json\|junit\|markdown\|yaml] [--no-dev] [--local] [--update-cache]` | podatności z `composer.lock` |
+| `server:start --no-tls --port=N --listen-ip=127.0.0.1 -d`, `server:status`, `server:log`, `server:stop` | serwer deweloperski |
+| `symfony console …`, `symfony php …`, `symfony composer …` | polecenia z PHP wybranym przez CLI |
+| `local:php:list` | dostępne PHP; `.php-version` przypina wersję |
 
-Kiedy NIE: uruchomienie gotowej aplikacji PHP (FrankenPHP); same zależności (`composer`);
-Laravel (`laravel` w skillu `frankenphp`).
+Encje Doctrine, migracje, testy funkcjonalne, produkcja i tryb worker z pomiarami:
+`references/projekt-i-produkcja.md`.
 
-## 2. Zasady dobrego projektu Symfony
+## Weryfikacja wyniku
 
-1. Wersja `stable` albo `lts` — nie stare gałęzie bez wsparcia (rozdz. 4.1).
-2. Encje z ograniczeniami w bazie (`UniqueConstraint`, typy, długości) **i** walidacją
-   (`Assert\…`) — formularz pokaże błąd, baza go nie przepuści.
-3. Każda zmiana encji → `doctrine:migrations:diff` + przejrzana migracja w repozytorium;
-   `doctrine:schema:validate` → „in sync”.
-4. `lint:container` i testy (`bin/phpunit`) po każdej zmianie; `check:security` w CI.
-5. Sekrety poza repozytorium: `.env.local`/zmienne środowiska albo `secrets:set` (vault Symfony);
-   w produkcji `composer dump-env prod`.
-6. Pieniądze: `DECIMAL` na PostgreSQL albo liczby całkowite w groszach (SQLite nie ma typu dziesiętnego).
-7. Produkcja za Caddy na FrankenPHP; tryb worker po sprawdzeniu, że kod nie trzyma stanu żądania
-   w serwisach (skill `frankenphp`, przepis 4).
+`test -f bin/console`, `php bin/console about`, `lint:container` z kodem 0, `doctrine:schema:validate`
+„in sync”, `php bin/phpunit` przechodzi, `check:security` bez podatności, odpowiedź serwera
+sprawdzona po treści, serwer deweloperski zatrzymany.
 
-## 3. Przepis główny: od `new` do produkcji (sprawdzone 02.10.2026)
+## Pliki paczki
 
-### 3.1 Projekt
+- `references/projekt-i-produkcja.md` — czytaj, gdy budujesz encje i migracje Doctrine, piszesz
+  testy funkcjonalne, przygotowujesz produkcję albo włączasz tryb worker FrankenPHP.
 
-```bash
-nice -n 19 symfony new demo --version=stable --no-git --webapp --no-interaction     # 9,1 s, 94 MB
-cd demo && php bin/console --version      # Symfony v8.1.8 (env: dev, debug: true)
-symfony check:requirements                # [OK] Your system is ready to run Symfony projects
-```
+---
 
-`--webapp` dokłada Doctrine, Twig, formularze, security, maker (`make:entity`, `make:crud`,
-`make:controller`), Messenger, PHPUnit. Domyślne `DATABASE_URL` wskazuje PostgreSQL
-`app:!ChangeMe!@127.0.0.1:5432` — nadpisz w `.env.local` (próba: SQLite
-`sqlite:///%kernel.project_dir%/var/data.db`; produkcja: PostgreSQL z hasłem z sekretów).
-
-### 3.2 Encja, migracja, kontroler
-
-```php
-#[ORM\Entity(repositoryClass: ProduktRepository::class)]
-#[ORM\UniqueConstraint(name: 'uniq_produkt_nazwa', columns: ['nazwa'])]
-class Produkt
-{
-    #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
-    #[ORM\Column(length: 200)] #[Assert\NotBlank, Assert\Length(max: 200)] private string $nazwa = '';
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)] #[Assert\PositiveOrZero] private string $cena = '0.00';
-    // gettery/settery
-}
-// kontroler: #[Route('/produkty', name: 'produkty', methods: ['GET'])] → $this->json(...)
-```
-
-```bash
-php bin/console doctrine:migrations:diff -n && php bin/console doctrine:migrations:migrate -n
-php bin/console doctrine:schema:validate          # [OK] The database schema is in sync with the mapping files.
-php bin/console lint:container; echo $?           # 0
-php bin/console debug:router | grep produkty      # produkty  GET  /produkty
-```
-
-`make:entity`, `make:crud` generują to samo interaktywnie (w automatyzacji pisz klasy wprost albo
-podawaj odpowiedzi przez stdin). Doctrine trzyma `DECIMAL` jako `string` — nie konwertuj na `float`.
-
-### 3.3 Testy
-
-```php
-final class ProduktTest extends WebTestCase
-{
-    public function testListaProduktow(): void
-    {
-        $client = static::createClient();
-        $em = static::getContainer()->get(EntityManagerInterface::class);
-        $t = new SchemaTool($em); $meta = $em->getMetadataFactory()->getAllMetadata();
-        $t->dropSchema($meta); $t->createSchema($meta);
-        $em->persist((new Produkt())->setNazwa('Aroma 3000')->setCena('1299.00')); $em->flush();
-        $client->request('GET', '/produkty');
-        self::assertResponseIsSuccessful();
-        self::assertJsonStringEqualsJsonString('[{"nazwa":"Aroma 3000","cena":"1299.00"}]', $client->getResponse()->getContent());
-    }
-    public function testWalidacja(): void
-    {
-        self::bootKernel();
-        $bledy = static::getContainer()->get(ValidatorInterface::class)->validate((new Produkt())->setNazwa('')->setCena('-5'));
-        self::assertCount(2, $bledy);
-    }
-}
-```
-
-```bash
-printf 'DATABASE_URL="sqlite:///%%kernel.project_dir%%/var/test.db"\n' > .env.test.local
-php bin/phpunit          # OK (2 tests, 5 assertions), 0,5 s
-```
-
-**Pułapka sprawdzona — SQLite i `DECIMAL`:** przez ORM test zwrócił `"1299.00"`, ale rekord
-wstawiony surowym SQL (`INSERT … VALUES ('Aroma 3000','1299.00')`) wraca jako `"1299"` — SQLite
-nie ma typu dziesiętnego i nie trzyma skali. Testy pieniędzy na PostgreSQL albo kwoty w groszach.
-
-### 3.4 Podatności zależności
-
-```bash
-symfony check:security                       # [OK] No packages have known vulnerabilities. (0,4 s)
-symfony check:security --format=junit > podatnosci.xml      # do CI; także json, markdown, yaml
-symfony check:security --update-cache && symfony check:security --local     # drugi bez sieci
-symfony check:security --no-dev --disable-exit-code         # raport bez przerywania potoku
-```
-
-Kod wyjścia ≠ 0 przy znalezionych podatnościach. Baza: FriendsOfPHP/security-advisories (pobierana
-z GitHuba przez HTTPS; Composer i CLI honorują `HTTPS_PROXY`). Komplementarnie `composer audit`.
-
-### 3.5 Produkcja i FrankenPHP (klasyczny vs worker)
-
-```bash
-composer dump-env prod                        # .env.local.php — szybsze ładowanie konfiguracji
-APP_ENV=prod APP_DEBUG=0 php bin/console cache:clear
-frankenphp php-server --listen 127.0.0.1:18160 --root public                          # klasyczny
-frankenphp php-server --listen 127.0.0.1:18161 --root public --worker public/index.php,4   # worker
-```
-
-| `/produkty` (Doctrine, SQLite), k6 8×6 s | Średni czas | p95 | Żądania/s |
-|---|---|---|---|
-| klasyczny | 5,15 ms | 12,15 ms | 1 536 |
-| worker ×4 | 0,36 ms | 0,53 ms | 21 431 (0 błędów) |
-
-`symfony/runtime` w Symfony 8 sam wykrywa FrankenPHP (`FRANKENPHP_WORKER`) i używa
-`FrankenPhpWorkerRunner` — **bez dodatkowego pakietu**. Restart pracownika po
-`worker_loop_max` żądaniach (domyślnie 500, zmienna `FRANKENPHP_LOOP_MAX`);
-`FRANKENPHP_RESET_KERNEL` klonuje jądro po każdym żądaniu (bezpieczniej dla serwisów ze stanem,
-wolniej). Przed włączeniem: przejrzyj serwisy pod kątem stanu żądania (właściwości z danymi
-użytkownika, cache w polach statycznych) i uruchom testy w trybie worker.
-
-## 4. Pozostałe przepisy
-
-### 4.1 Stara gałąź: `--version=7.2` — kod 0, projekt niepełny
-
-`symfony new projekt --version=7.2 --no-git --no-interaction` kończy się `[OK] Your project is now
-ready` i kodem 0, ale katalog ma tylko `composer.json`, `composer.lock`, `vendor/` — bez
-`bin/console`, `.env`, `src/`. Composer 2.9 (`audit.block-insecure`) odmawia instalacji wydań
-gałęzi z doradztwami bezpieczeństwa, więc przepisy Flex się nie wykonały (pełny powód:
-`--debug`). Zawsze `test -f bin/console` po `new`. Świadome obejście (z decyzją klienta na piśmie):
-`composer config audit.block-insecure false && composer update -n` — Composer wypisuje wtedy
-`Found 10 security vulnerability advisories affecting 5 packages`. Lepsza droga: `--version=lts`.
-
-### 4.2 Lokalny serwer deweloperski
-
-```bash
-symfony server:start --no-tls --port=18162 --listen-ip=127.0.0.1 -d     # w tle; PHP CLI 8.5.4 z PATH
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18162/produkty  # 200
-symfony server:status && symfony server:stop
-```
-
-Tylko do pracy lokalnej (profiler, logi `symfony server:log`); `--no-tls` bez instalowania CA.
-Zawsze `server:stop` po pracy — proces w tle przeżywa powłokę.
-
-### 4.3 Diagnostyka projektu
-
-```bash
-php bin/console about                 # wersje, środowisko, ścieżki cache/logów
-php bin/console lint:yaml config      # składnia konfiguracji
-php bin/console debug:container --env-vars
-php bin/console debug:config doctrine
-symfony local:php:list                # dostępne PHP; `.php-version` przypina wersję w projekcie
-```
-
-## 5. Typowe błędy
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| po `new` brak `bin/console`, kod 0 | stara gałąź blokowana przez audyt Composera | `--version=stable/lts`; `test -f bin/console` |
-| błąd połączenia z bazą przy `doctrine:*` | domyślne `DATABASE_URL` (PostgreSQL :5432, `!ChangeMe!`) | `.env.local` z właściwym adresem |
-| `schema:validate` — not in sync | brak migracji po zmianie encji | `migrations:diff` + `migrate` |
-| kwoty bez groszy | SQLite i `DECIMAL` | PostgreSQL albo grosze w `int` |
-| dane jednego użytkownika u drugiego (worker) | stan w serwisach | `FRANKENPHP_RESET_KERNEL=1` albo poprawka serwisu; tryb klasyczny |
-| `check:security` bez sieci pada | brak cache | `--update-cache` wcześniej, potem `--local` |
-| interaktywne pytania `make:*` w skrypcie | maker pyta o pola | pisz klasy wprost |
-
-## 6. Łączenie z innymi programami
-
-| Program / skill | Rola |
-|---|---|
-| `frankenphp` | serwowanie produkcyjne, tryb worker, Caddyfile |
-| `php`, `composer` | narzędzia projektu (`composer audit`, `check-platform-reqs`) |
-| PostgreSQL (`initdb`, `pg_ctl`) | baza produkcyjna i testowa |
-| `k6` | pomiar przed/po zmianie trybu |
-| `playwright-mcp`, `vnu` | test interfejsu Twig, poprawność HTML |
-
-## 7. Licencja
-
-Symfony CLI — **AGPL-3.0** (narzędzie; nie trafia do aplikacji klienta). Framework Symfony
-i komponenty w projekcie — MIT. Pakiety projektu — licencje własne (`composer licenses`).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `symfony` · danaco-id-1112 · plik `SKILL.md`

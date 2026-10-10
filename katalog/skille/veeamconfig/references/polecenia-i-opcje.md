@@ -33,7 +33,6 @@ sudo veeamconfig <grupa> <polecenie> --help
 | `backup` | kopie w repozytoriach | `list`, `info`, `show` | `delete`, `import`, `mount`, `restore`, `export`, `rescan` |
 | `point` | punkty przywracania | `list` | `mount`, `restore`, `export` |
 | `schedule` | harmonogram zadań | `show` | `enable`, `disable`, `set`, `activefull`, `synthfull` |
-| `license` | licencja agenta | `show` | `install`, `remove` |
 | `mode` | tryb pracy i zarządzanie z portalu | `info` | `reset`, `setVbrSettings`, `syncNow`, `exportDebugLogs` |
 | `config` | przeniesienie konfiguracji | — | `import`, `export` |
 | `vbrServer` | połączenia z serwerami Veeam Backup and Replication | `list`, `info` | `add`, `edit`, `resync`, `delete` |
@@ -42,7 +41,6 @@ sudo veeamconfig <grupa> <polecenie> --help
 | `healthcheck` | kontrola zdrowia kopii | `show` | `enable`, `disable`, `set` |
 | `gfs` | retencja długoterminowa GFS | `show` | `set`, `enable`, `disable` |
 | `aap` | przetwarzanie spójne z aplikacjami | `show` | `set`, `disable`, `disableAll` |
-| `agreement` | akceptacja umów licencyjnych | `show` | `acceptEula`, `acceptThirdPartyLicenses` |
 | `grabLogs` | paczka dzienników dla wsparcia producenta | — | zapisuje paczkę dzienników |
 | `patchIso`, `downloadIso` | obraz nośnika odzyskiwania | — | zapisują obrazy ISO |
 | `ui` | interfejs tekstowy | — | interfejs pełnoekranowy |
@@ -60,7 +58,7 @@ sudo veeamconfig <grupa> <polecenie> --help
 | `backup info` | `--id <value>` |
 | `point list` | `--backupId <value>` |
 | `schedule show` | `--jobId <value>`, `--jobName <value>` |
-| `repository list`, `license show`, `mode info` | bez opcji |
+| `repository list`, `mode info` | bez opcji |
 
 Identyfikatory można podawać z nawiasami klamrowymi (`{336de46c-...}`) i bez nich.
 
@@ -84,7 +82,7 @@ Identyfikatory można podawać z nawiasami klamrowymi (`{336de46c-...}`) i bez n
 
 Program nie ma wyjścia JSON. Wyniki to tabele z kolumnami oddzielonymi wieloma spacjami
 (`job list`, `session list`, `repository list`, `backup list`, `point list`) albo bloki `Pole: wartość`
-z wcięciami (`job info`, `session info`, `license show`, `mode info`). Do oceny w skrypcie służy
+z wcięciami (`job info`, `session info`, `mode info`). Do oceny w skrypcie służy
 `scripts/ocen-sesje-veeam.py`, który dzieli wiersze po co najmniej dwóch spacjach.
 
 ## 7. Przykłady
@@ -96,7 +94,6 @@ sudo veeamconfig session list --24
 sudo veeamconfig session log --id 94f2a449-b5d7-4b6c-a88a-f50f3e5e66c4 | grep -F '[error]'
 sudo veeamconfig backup list
 sudo veeamconfig point list --backupId b4fa9aed-5ae7-4157-963d-43d8603ce3c8
-sudo veeamconfig license show
 sudo veeamconfig mode info
 ```
 
@@ -114,7 +111,6 @@ Każde wywołanie (także odczyt) jest zapisywane w `/var/log/veeam/config/veeam
 | czy repozytorium jest osiągalne | `repository list` (kolumna dostępności) |
 | z której chwili można odtworzyć serwer | `backup list`, potem `point list --backupId` |
 | kto zarządza agentem i czy wolno zmieniać lokalnie | `mode info` |
-| czy umowa licencyjna jest zaakceptowana | `agreement show` |
 
 Zawsze zaczynaj od listy sesji: jeśli ostatnia sesja jest udana i świeża, dalsze polecenia służą
 tylko do raportu. Gdy jest nieudana, kolejność to dziennik sesji, szczegóły sesji, dziennik modułu

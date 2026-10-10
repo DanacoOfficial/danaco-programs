@@ -1,193 +1,157 @@
 ---
 name: darktable-mcp
-description: "darktable-mcp — serwer MCP (stdio, domyślnie) udostępniający 54 narzędzia sterujące darktable: eksport wsadowy bez okna przez darktable-cli, ekstrakcja podglądów RAW, oceny/tagi zapisywane bezpośrednio do sidecarów XMP — oraz, dla żywej sesji darktable z wtyczką Lua, pełną kontrolę ciemni (moduły, maski, LUT-y, retusz, viewport). Sięgaj po ten skill przy „wyeksportuj wsadowo zdjęcia z darktable”, „wyciągnij podglądy JPEG z plików RAW”, „oceń/otaguj zdjęcia w bibliotece darktable”. WAŻNE: narzędzia edycji ciemni wymagają łatanego darktable (darktable-agentic), którego na serwerze nie ma; biblioteka (oceny, tagi, style) wymaga żywej sesji darktable z wtyczką Lua — bez niej wywołania kończą się po 15–30 s komunikatem o przekroczeniu czasu."
-license: "darktable-mcp 0.3.0 — MIT (metadane pakietu); darktable — GPL-3.0. Wyniki (eksporty, XMP) należą do właściciela zdjęć."
+description: "Serwer MCP darktable-mcp 0.3.0 (stdio, 54 narzędzia) dla agenta pracującego na zdjęciach RAW: bez okna działają tylko wyciąganie osadzonych podglądów JPEG, oceny zapisywane wsadowo do sidecarów XMP i eksport przez darktable-cli z edycją z XMP. Używaj, gdy agent ma przez MCP zrobić selekcję i dostawę serii RAW: „wyciągnij podglądy z plików RAW”, „oceń zdjęcia i zapisz oceny w XMP”, „wyeksportuj wybrane RAW-y do JPEG”. Narzędzia biblioteki (tagi, notatki, style, arkusz) wymagają żywej sesji darktable z wtyczką Lua, a około 40 narzędzi edycji modułami wymaga łatanego darktable-agentic, którego na serwerze nie ma — nie obiecuj korekt modułami. Eksport wsadowy bez MCP, 16 bit i style robi darktable-cli, precyzyjną obróbkę RAW z profilem rawtherapee-cli."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: serwer MCP po stdio (polecenie darktable-mcp) dla klienta MCP; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0958
+  program: darktable-mcp
+  dziedzina: obraz
+  plik: SKILL.md
+  wersja-programu: "0.3.0 (darktable 5.6.1)"
 ---
 
-# darktable-mcp — selekcja, oceny i eksport RAW przez MCP
+# darktable-mcp — podglądy, oceny i eksport RAW przez MCP
 
-## 1. Co działa na tym serwerze (sprawdzone 02.10.2026)
+Przez MCP zrobisz **selekcję i dostawę** serii RAW: podglądy do przeglądu, oceny w XMP, eksport
+wybranych. Nie zrobisz precyzyjnej obróbki modułami — narzędzia ciemni wymagają łatanego darktable,
+którego tu nie ma (audyt R3:15).
 
-`darktable-mcp` 0.3.0 (`/danaco-nexus/danaco-programs/bin/darktable-mcp`, środowisko
-`/danaco-nexus/danaco-programs/grafika/darktable-mcp/srodowisko`) — serwer MCP po stdio (opcjonalnie `--http`),
-54 narzędzia. Darktable na serwerze: **5.6.1** (wydanie oficjalne, AppImage). Test na prawdziwym
-pliku RAW (Canon EOS 550D, CR2 22 MB, 5184×3456, z raw.pixls.us) w izolowanym `HOME`:
+## Na tym serwerze
 
-| Klasa | Narzędzia | Wymaga | Stan na serwerze |
-|---|---|---|---|
-| A. pliki | `extract_previews`, `apply_ratings_batch`, `export_images`, `import_from_camera` | nic (A1: zależności `vision`) | **działa**; `extract_previews` naprawione 02.10 (brakowało `rawpy`, `pyexiv2`) |
-| B. biblioteka | `view_photos`, `rate_photos`, `tag_photo`, `set/get_photo_note`, `list_collections`, `list_photos_in_collection`, `import_batch`, `list_styles`, `apply_preset`, `get_contact_sheet` | żywa sesja darktable z wtyczką Lua | **działa** w sesji `xvfb-run` (przepis 4) |
-| C. ciemnia | `list_modules`, `get/set_params`, `enable_module`, `*_mask*`, `retouch_*`, `*_viewport`, `get_preview`, LUT-y, `add_instance` … | łatany darktable z API `darktable.develop` (projekt rfordinal/darktable-agentic) | **nie działa**: `Plugin error: This editing tool requires patched darktable with the darktable.develop API` |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `darktable-mcp` (środowisko `/danaco-nexus/danaco-programs/grafika/darktable-mcp/srodowisko`) |
+| wersje | darktable-mcp 0.3.0, darktable 5.6.1 (oficjalny, bez API `darktable.develop`) |
+| transport | stdio (domyślnie); `--http` na `127.0.0.1:8787` |
+| narzędzia | 54; bez sesji działają `extract_previews`, `apply_ratings_batch`, `export_images`, `import_from_camera` |
+| izolacja | każde zadanie z własnym `HOME` i `XDG_*` — `~` konta jest zamknięty do zapisu |
 
-Wniosek dla planowania: przez MCP zrobisz **selekcję i dostawę** (podglądy, oceny, tagi, notatki,
-style, eksport), ale **nie** precyzyjną obróbkę modułami. Indywidualną korektę zdjęć zrób stylem
-(`apply_preset`) albo przygotowanym XMP (przepis 6), a obróbkę pikselową — `rawtherapee-cli`,
-`magick`, `gmic`.
+| Zadanie | Program |
+|---|---|
+| podglądy, oceny w XMP, eksport serii przez agenta MCP | `darktable-mcp` |
+| eksport wsadowy bez MCP, 16 bit, style | `darktable-cli` |
+| tagi, notatki, arkusz, style w bibliotece | `darktable-mcp` z sesją (`references/sesja-i-biblioteka.md`) |
+| obróbka RAW profilem `.pp3` | `rawtherapee-cli` |
+| odczyt i zapis metadanych XMP poza darktable | `exiftool` |
 
-## 2. Wiedza dziedzinowa: co jest dobrym wynikiem pracy z RAW
+## Przepisy
 
-1. **Podgląd ≠ wywołanie.** `extract_previews` wyciąga JPEG osadzony w RAW przez aparat (gotowy
-   „wygląd aparatu”, 1024 px, ułamek sekundy). `export_images` wywołuje RAW od zera w darktable.
-   Do selekcji używaj podglądów; do dostawy — eksportu.
-2. **Eksport bez edycji to punkt wyjścia, nie efekt końcowy.** Domyślny potok darktable (scene-referred)
-   daje obraz spokojniejszy od JPEG z aparatu. Zmierzone na tym samym kadrze (motyl na astrach):
-   podgląd z aparatu — jasność 91, nasycenie 35,2%; eksport darktable bez edycji — jasność 95,
-   nasycenie 34,7%, wyraźnie bardziej płaski wizualnie. Klient porównujący z podglądem w aparacie
-   może uznać go za „wyblakły”.
-3. **Style aparatów działają jak „look”, ale trzeba je sprawdzić.** Styl `EOS 60D` (dla 550D nie ma
-   własnego) nałożony przez `apply_preset`: nasycenie 34,7% → **43,3%**, ale jasność 95 → **70** —
-   obraz ciemniejszy niż zamierzony (styl dokłada krzywą do już ustawionego potoku). Zawsze porównaj
-   eksport ze stylem z podglądem z aparatu i z eksportem bez stylu, zanim zastosujesz styl do serii.
-4. **Spójność serii** liczy się bardziej niż pojedyncze zdjęcie: ten sam styl/XMP na całym ujęciu,
-   te same wymiary i jakość JPEG, ta sama przestrzeń barw (sRGB do sieci).
-5. **Kryteria kontroli eksportu** (sekcja 7): wymiary, przestrzeń barw, odsetek przepalonych
-   i zalanych czernią pikseli, średnia jasność i nasycenie względem podglądu, podgląd wizualny.
-6. **Oceny i tagi to dane klienta** — trafiają do sidecarów `.xmp` obok RAW-ów. `force: true` w
-   `apply_ratings_batch` nadpisuje cały sidecar razem z historią edycji — tylko na wyraźne polecenie.
+Klient `scripts/mcp-wywolaj.py KATALOG_DOMOWY NARZĘDZIE 'JSON'` uruchamia serwer z izolowanym `HOME`,
+wykonuje `initialize`, wywołuje narzędzie i kończy się kodem 1, gdy w treści jest wzorzec błędu —
+serwer zwraca `isError: false` także przy niepowodzeniu.
 
-## 3. Uruchamianie i izolacja
+### Przepis 1. Serwer i lista narzędzi
 
-Klient MCP po stdio: `initialize` → `notifications/initialized` → `tools/list`/`tools/call`.
-Gotowy skrypt testowy z izolowanym `HOME`: zmienne środowiska jak niżej, wywołanie
-`python3 klient.py NARZĘDZIE '{json}'` (wzorzec w `proby/mcp_test_initialize.py`).
-
-Gdzie serwer i wtyczka zapisują stan (z kodu `bridge/client.py`, `cli_wrapper.py`):
-- wtyczka Lua: `$HOME/.config/darktable/lua/darktable_mcp.lua` + `require "darktable_mcp"` w `luarc`
-  (zapisuje `darktable-mcp install-plugin`);
-- most z darktable: pliki `request-*.json`/`response-*.json` w `$XDG_CACHE_HOME/darktable-mcp/`;
-- `export_images`: osobny katalog konfiguracji darktable-cli `$XDG_CACHE_HOME/darktable-mcp/cli-config`
-  (żeby nie walczyć o blokadę `library.db` z GUI).
-
-Dlatego każde zadanie uruchamiaj z własnym, tymczasowym katalogiem domowym — `~` konta jest zamknięty
-do zapisu, a wspólna konfiguracja psuje pracę równoległą:
-```bash
-D=$TMPDIR/dt-zadanie/dom; mkdir -p "$D"
-export HOME=$D XDG_CONFIG_HOME=$D/.config XDG_CACHE_HOME=$D/.cache XDG_DATA_HOME=$D/.local/share
-darktable-mcp install-plugin          # tylko dla klasy B
+```bash przepis
+python3 "$SKILL_DIR/scripts/mcp-wywolaj.py" dom lista
+# oczekiwane: narzędzi: 54
 ```
 
-## 4. Przepisy
+### Przepis 2. Oceny wsadowo do XMP bez okna
 
-### Przepis 1 — podglądy do selekcji (klasa A)
-```json
-extract_previews {"source_dir": "/proj/raw", "output_dir": "/proj/podglady", "max_dim": 1024, "thumb_dim": 384, "max_workers": 4}
+```bash przepis
+mkdir raw
+magick /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg -depth 8 z.ppm
+python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm raw/IMG_0001.dng > /dev/null
+cp raw/IMG_0001.dng raw/IMG_0002.dng
+python3 "$SKILL_DIR/scripts/mcp-wywolaj.py" dom apply_ratings_batch \
+  "{\"source_dir\": \"$PWD/raw\", \"ratings\": {\"IMG_0001\": 5, \"IMG_0002\": -1}}"
+grep -h -o '<xmp:Rating>[^<]*' raw/IMG_0001.dng.xmp raw/IMG_0002.dng.xmp
+# oczekiwane: applied: 2, errors: 0
+# oczekiwane: <xmp:Rating>5
+# oczekiwane: <xmp:Rating>-1
 ```
-Sprawdzone: 3 CR2 → 3 JPEG 1024×683 + miniatury w `thumb/`, **0,67 s**; ponowne wywołanie
-`extracted: 0, skipped: 3` w 0,12 s (bez `overwrite` pomija gotowe). Szczegóły i EXIF każdego
-pliku — `.extract_previews.jsonl` w katalogu wyjściowym. Przed naprawą 02.10.2026 narzędzie zwracało
-`Vision-rating tools require optional deps … (missing: pyexiv2)` — doinstalowano `rawpy 0.27.1`
-i `pyexiv2 2.16.0` do środowiska programu.
 
-### Przepis 2 — oceny wsadowe do XMP bez otwierania darktable (klasa A)
-```json
-apply_ratings_batch {"source_dir": "/proj/raw", "ratings": {"IMG_4047": 5, "IMG_4048": -1, "IMG_4049": 3}}
+Klucze to **rdzeń nazwy RAW** (`IMG_0001`, nie `IMG_0001.jpg`); dziennik `ratings.jsonl` powstaje obok.
+`force: true` nadpisuje cały sidecar razem z historią edycji — tylko na wyraźne polecenie. darktable
+uruchomiony później wczytuje te oceny przy imporcie.
+
+### Przepis 3. Eksport do dostawy
+
+```bash przepis
+mkdir raw
+magick /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg -depth 8 z.ppm
+python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm raw/IMG_0001.dng > /dev/null
+OMP_NUM_THREADS=4 nice -n 10 python3 "$SKILL_DIR/scripts/mcp-wywolaj.py" dom export_images \
+  "{\"photo_ids\": [\"$PWD/raw/IMG_0001.dng\"], \"output_path\": \"$PWD/eksport\", \"format\": \"jpeg\", \"quality\": 90, \"max_width\": 400}"
+vipsheader eksport/IMG_0001.jpg
+# oczekiwane: exported: 1, failed: 0
+# oczekiwane: eksport/IMG_0001.jpg: 400x266
 ```
-Sprawdzone: `applied: 3, errors: 0`, powstały `IMG_4047.CR2.xmp` itd. z `<xmp:Rating>` oraz dziennik
-`ratings.jsonl`. Darktable uruchomiony później wczytał te oceny przy imporcie (`view_photos` →
-5 gwiazdek, 3 gwiazdki, odrzucone). Klucze to **rdzeń nazwy pliku RAW** (`IMG_4047`, nie
-`IMG_4047.jpg`); katalog bez RAW → `no raw file found for stem …`. Ten sam rdzeń w kilku podkatalogach
-→ podaj ścieżkę względną (`podkatalog/IMG_4047`).
 
-### Przepis 3 — eksport do dostawy (klasa A)
-```json
-export_images {"photo_ids": ["/proj/raw/IMG_4047.CR2", "/proj/raw/IMG_4048.CR2"],
-               "output_path": "/proj/eksport", "format": "jpeg", "quality": 90, "max_width": 2048}
+- `output_path` to katalog; plik zachowuje nazwę RAW.
+- Edycje pochodzą **wyłącznie z sidecarów XMP** (osobna, pusta biblioteka darktable-cli); kilka wersji
+  zdjęcia — `xmp_paths` w kolejności `photo_ids`.
+- Eksport **nie filtruje ocen** — listę plików zbuduj z `<xmp:Rating>`.
+- `max_width` bywa zaokrąglone w dół (2048 → 2047 na CR2); TIFF i PNG z narzędzia są zawsze 8-bit —
+  16 bit robi `darktable-cli … --conf plugins/imageio/format/tiff/bpp=16`.
+- Czas: ok. 2,7 s na RAW 18 Mpx.
+
+### Przepis 4. Podglądy: RAW bez osadzonego JPEG
+
+```bash przepis
+mkdir raw
+magick /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg -depth 8 z.ppm
+python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm raw/IMG_0001.dng > /dev/null
+kod=0; python3 "$SKILL_DIR/scripts/mcp-wywolaj.py" dom extract_previews \
+  "{\"source_dir\": \"$PWD/raw\", \"output_dir\": \"$PWD/podglady\", \"max_dim\": 512}" > wynik.txt || kod=$?
+grep -o 'extracted: 0, skipped: 0, errors: 1' wynik.txt; echo "kod=$kod"
+jq -r .error podglady/.extract_previews.jsonl
+# oczekiwane: extracted: 0, skipped: 0, errors: 1
+# oczekiwane: kod=1
+# oczekiwane: LibRawNoThumbnailError
 ```
-Sprawdzone: 2 pliki w **5,3 s** (≈ 2,7 s/RAW 18 Mpx), TIFF pełnej rozdzielczości 4,2 s. Ustalenia:
-- `output_path` to **katalog**; plik zachowuje nazwę RAW (`IMG_4047.jpg`). Inną nazwę nadaj `mv`.
-- `max_width: 2048` dało **2047×1364** — darktable zaokrągla w dół; jeśli klient wymaga dokładnie
-  2048 px, dopisz `magick … -resize 2048x` albo eksportuj większy i zmniejsz.
-- Pełny rozmiar to **5196×3462** (więcej niż 5184×3456 z EXIF — darktable bierze cały użyteczny sensor).
-- TIFF i PNG z `export_images` są zawsze **8-bitowe** (narzędzie wymusza `bpp=8`); do druku/dalszej
-  obróbki użyj `darktable-cli` wprost: `darktable-cli RAW wyj.tif --hq true --core --configdir
-  $D/cli16 --conf plugins/imageio/format/tiff/bpp=16` (sprawdzone: 5196×3462, 16 bit, 4 s).
-- Eksport **nie filtruje ocen** — zdjęcie odrzucone (-1) też się wyeksportuje. Listę plików do
-  eksportu zbuduj z ocen (`view_photos` albo odczyt `<xmp:Rating>` z sidecarów).
-- Edycje są brane **wyłącznie z sidecarów XMP** (osobna, pusta biblioteka darktable-cli). Gdy zdjęcie
-  ma kilka wersji (duplikaty), podaj `xmp_paths` w tej samej kolejności co `photo_ids`.
 
-### Przepis 4 — żywa sesja darktable dla klasy B
-```bash
-# HOME/XDG_* jak w sekcji 3, wtyczka zainstalowana
-nohup nice -n 19 timeout 900 xvfb-run -a darktable --configdir "$D/.config/darktable" \
-  --cachedir "$D/.cache/darktable" /proj/raw > gui.log 2>&1 &
-sleep 25        # import stylów aparatów i folderu trwa kilkanaście sekund
+`extract_previews` wyciąga JPEG osadzony przez aparat (na CR2: 3 pliki 1024×683 w 0,67 s, ponowne
+wywołanie pomija gotowe). DNG z konwertera albo generatora nie ma podglądu — wtedy wywołaj RAW
+eksportem (przepis 3). Szczegóły i EXIF każdego pliku: `.extract_previews.jsonl` w katalogu wyjściowym.
+
+### Przepis 5. Narzędzie biblioteki bez sesji
+
+```bash przepis
+kod=0; timeout 120 python3 "$SKILL_DIR/scripts/mcp-wywolaj.py" dom list_styles '{}' > wynik.txt || kod=$?
+cat wynik.txt; echo "kod=$kod"
+# oczekiwane: darktable-mcp plugin not installed
+# oczekiwane: kod=1
 ```
-Sprawdzone: po 25 s `list_styles` (0,3 s, **534 style**, lista obcięta do 50 + „… and 484 more”),
-`view_photos` (0,15 s, 3 zdjęcia z ocenami z przepisu 2), `get_contact_sheet` (4 s, obraz JPEG
-w odpowiedzi), `rate_photos`, `tag_photo` (tag hierarchiczny `klient|wybor` utworzony), 
-`set_photo_note` — wszystkie zmiany od razu zapisane w XMP. Identyfikatory zdjęć to ID biblioteki
-z `view_photos` (`"1"`, `"2"`), nie ścieżki. Ostrzeżenie `ALSA … /dev/snd/seq failed` — nieszkodliwe.
-Zatrzymanie: `kill` PID procesu `timeout` (z `ps -eo pid,cmd`), nigdy `pkill`.
 
-### Przepis 5 — styl na serię i kontrola efektu
-```json
-apply_preset {"photo_ids": ["3"], "preset_name": "_l10n_darktable|_l10n_camera styles|Canon|EOS...|EOS 60D"}
-```
-Nazwa musi być dokładna (z `list_styles`; pliki stylów:
-`/danaco-nexus/danaco-programs/grafika/darktable/program/app/usr/share/darktable/styles/darktable_<Marka>_<Model>.dtstyle`).
-Sprawdzone: sidecar urósł z 1,6 KB do 10,2 KB (historia: `basecurve`, `colorbalancergb`, `sigmoid`,
-`filmicrgb`, `exposure`…); po eksporcie nasycenie 43,3% zamiast 34,7%, jasność 70 zamiast 95.
-Decyzja: styl stosuj do całej serii dopiero po akceptacji jednego zdjęcia testowego (eksport +
-porównanie z podglądem). Lista stylów w odpowiedzi jest obcięta — szukaj nazwy w plikach `.dtstyle`.
+Z zainstalowaną wtyczką, ale bez działającej sesji, odpowiedź przychodzi dopiero po 15–120 s
+(`darktable not running, or plugin not loaded`). Sesję opisuje `references/sesja-i-biblioteka.md`.
 
-### Przepis 6 — ta sama edycja na wielu zdjęciach bez ciemni
-Darktable czyta edycję z XMP. Gdy fotograf przygotował jedno zdjęcie w GUI na swoim komputerze,
-skopiuj jego sidecar jako wzorzec i podaj go w `xmp_paths` dla wszystkich zdjęć z tego samego ujęcia
-(te same warunki światła). Zdjęcia z innym światłem wymagają innego wzorca — balans bieli i
-ekspozycja w XMP są bezwzględne.
+## Zlecenie „200 RAW-ów: selekcja i dostawa”
 
-### Przepis 7 — typowe zlecenie „200 RAW-ów: selekcja i dostawa”
-1. `extract_previews` (przepis 1) → przegląd podglądów (agent lub klient), lista ocen.
-2. `apply_ratings_batch` → oceny w XMP (bez GUI).
-3. Opcjonalnie: sesja z przepisu 4 → `get_contact_sheet {"filter": "rated"}` jako arkusz dla klienta,
-   `tag_photo`, `set_photo_note`, styl z przepisu 5 na zdjęciu testowym.
-4. Lista plików z oceną ≥ próg → `export_images` (przepis 3), partiami po kilkadziesiąt (≈ 3 s/RAW).
-5. Kontrola jakości (sekcja 7), raport: ile wybrano, ile wyeksportowano, ile błędów (`.export_images.jsonl`).
+1. `extract_previews` → przegląd podglądów, lista ocen.
+2. `apply_ratings_batch` → oceny w XMP.
+3. Lista plików z oceną ≥ próg (z `<xmp:Rating>`) → `export_images` partiami po kilkadziesiąt.
+4. Kontrola: wymiary i sRGB (`magick identify -format "%f %wx%h %[colorspace]\n" eksport/*.jpg`),
+   przepalone piksele, jasność względem podglądu; raport z `.export_images.jsonl`.
 
-## 5. Pułapki
+Eksport bez edycji jest spokojniejszy niż JPEG z aparatu (na CR2 nasycenie 34,7% wobec 35,2% i
+płaskszy kontrast) — klient porównujący z podglądem może uznać go za wyblakły; uprzedź albo zastosuj
+zaakceptowany styl w XMP.
 
-- **Klasa C nie działa** na zwykłym darktable 5.6.1 — nie obiecuj klientowi korekt modułami przez MCP.
-- **Brak sesji = 15–30 s czekania**, nie zawieszenie: most czeka na plik odpowiedzi (`list_styles`
-  15 s, `view_photos`/`rate_photos` 30 s, `import_batch`/`apply_preset` 120 s), potem zwraca
-  `… exceeded its 15s bridge timeout …` albo `darktable not running, or plugin not loaded`. Zewnętrzny
-  `timeout` ustawiaj powyżej tych wartości.
-- **Bez wtyczki** od razu: `darktable-mcp plugin not installed. Run: darktable-mcp install-plugin`.
-- **`isError: false` przy każdym niepowodzeniu** — błędy są w treści tekstu. Wykrywaj wzorce:
-  `Error:`, `Plugin error`, `not installed`, `not running`, `timeout`, `failed: [1-9]`, `errors: [1-9]`.
-- **Polski interfejs**: `open_image_in_darkroom` zgłasza `Failed to enter darkroom … still in view
-  'ciemnia'` — wtyczka porównuje nazwę widoku z angielską. Przy potrzebie tego narzędzia uruchamiaj
-  darktable z `LANGUAGE=en LANG=C.UTF-8`.
-- **`--http` bez tokenu** loguje `HTTP endpoint is UNAUTHENTICATED. Anyone who can reach it controls
-  darktable and the local disk.` — zawsze `DTMCP_BEARER_TOKEN` i `127.0.0.1`; domyślny port 8787
-  (używaj portu z puli zadania).
-- **`install-plugin` bez izolacji** pisze do `~/.config/darktable` konta — współdzielone przez wszystkie
-  sesje konta (na koncie admin wtyczka jest tam już od 28.09.2026).
+## Pułapki
 
-## 6. Łączenie z innymi programami katalogu
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `Plugin error: … requires patched darktable` | narzędzie ciemni (klasa C) | styl, XMP, `rawtherapee-cli` |
+| `plugin not installed` | brak wtyczki Lua | `darktable-mcp install-plugin` w izolowanym `HOME` |
+| odpowiedź po 15–120 s | brak sesji darktable | sesja `xvfb-run` albo narzędzia klasy A |
+| `isError: false` przy błędzie | właściwość serwera | szukaj `Error:`, `errors: [1-9]`, `failed: [1-9]` |
+| `LibRawNoThumbnailError` | RAW bez osadzonego JPEG | eksport zamiast podglądu |
+| `no raw file found for stem` | klucz oceny z rozszerzeniem | rdzeń nazwy pliku |
+| wtyczka i baza w `~` | brak izolacji | `HOME` i `XDG_*` zadania |
 
-- `darktable-cli` — eksport 16-bit, `--hq true`, `--style NAZWA` bez warstwy MCP.
-- `rawtherapee-cli` — alternatywne wywołanie RAW z profilem `.pp3`, gdy potrzebna precyzyjna korekta
-  bez GUI.
-- `magick` — kontrola jakości eksportu (sekcja 7), dokładne wymiary, znak wodny, arkusz `montage`.
-- `exiftool` — odczyt/zapis ocen i tagów w XMP poza darktable, weryfikacja metadanych dostawy.
+## Pliki paczki
 
-## 7. Kontrola jakości wyniku
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| `scripts/mcp-wywolaj.py` | każde wywołanie narzędzia z powłoki lub skryptu z izolowanym `HOME` i wykrywaniem błędów |
+| `scripts/dng-z-obrazu.py` | próbny DNG z mozaiką Bayera z obrazu PPM do testu potoku bez prawdziwego RAW |
+| `references/sesja-i-biblioteka.md` | tagi, notatki, style, arkusz kontaktowy — sesja darktable z wtyczką Lua i podział narzędzi na klasy |
 
-```bash
-magick identify -format "%f %wx%h %[colorspace] %z-bit\n" eksport/*.jpg
-for f in eksport/*.jpg; do
-  magick "$f" -resize 1024x -colorspace gray -format "$f jasność=%[fx:mean*255] kontrast=%[fx:standard_deviation*255] " info:
-  magick "$f" -resize 1024x -colorspace gray -threshold 99% -format "przepalone=%[fx:mean*100]%% " info:
-  magick "$f" -resize 1024x -colorspace HSL -channel G -separate +channel -format "nasycenie=%[fx:mean*100]%%\n" info:
-done
-```
-Progi orientacyjne: przepalone > 1% kadru — sprawdź światła; jasność poza 70–150 lub różnica > 20
-względem podglądu z aparatu — sprawdź ekspozycję/styl; rozrzut jasności w serii z tego samego ujęcia
-> 10 — niespójna seria. Wymiary i `sRGB` zgodne z zamówieniem. Na koniec porównanie wizualne:
-`magick podglad.jpg eksport.jpg -resize 640x +append por.jpg`.
+---
 
-## 8. Licencja
-
-darktable — GPL-3.0; darktable-mcp — **MIT** (`License: MIT` w `darktable_mcp-0.3.0.dist-info/METADATA`).
-Licencje narzędzi nie dotyczą wyników — eksporty i XMP należą do właściciela zdjęć.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `darktable-mcp` · danaco-id-0958 · plik `SKILL.md`

@@ -1,7 +1,7 @@
 ---
 name: kontrola-jakosci-stron-web
 description: "Paczka dwóch lekkich narzędzi kontroli jakości strony przed publikacją — apca-kontrast (kontrast tekstu i tła wg nowoczesnego algorytmu APCA, uzupełnienie WCAG 2) i html-validate (walidacja poprawności, dostępności i stylu HTML dla wielu plików naraz, wynik JSON do CI). Sięgaj po ten skill, gdy pada „sprawdź kontrast kolorów tekstu i tła\", „czy ta para kolorów marki jest czytelna\", „zwaliduj HTML przed publikacją\", „sprawdź dostępność strony automatycznie\" — czyli szybkie, statyczne bramki jakości bez renderowania całej strony w przeglądarce (do pełnego audytu wydajności/SEO/a11y żywej strony służy `lhci`)."
-license: "apca-kontrast — narzędzie własne Danaco implementujące otwarty algorytm APCA (licencja algorytmu: W3C/Myndex, użycie w projektowaniu bez ograniczeń, formalny status w WCAG 3 wciąż w toku). html-validate — MIT."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Kontrola jakości stron: apca-kontrast, html-validate
@@ -309,18 +309,3 @@ więc w praktyce nigdy nie trzeba samodzielnie porównywać surowej wartości z 
   linii/kolumn i linkami do wyjaśnień reguł) można wprost wkleić do raportu/dokumentu przekazywanego
   klientowi jako dowód kontroli jakości przed odbiorem strony — czytelniejszy niż surowy JSON w kontekście
   komunikacji nietechnicznej.
-
-## 6. Licencje
-
-- **apca-kontrast**: wewnętrzny skrypt Danaco implementujący algorytm **APCA** — sam algorytm
-  opublikowany przez Myndex/grupę roboczą W3C dla przyszłego WCAG 3, dostępny do swobodnego użycia w
-  projektowaniu (nie jest opatentowany do celów blokujących zwykłe zastosowanie); status **formalny**
-  jako część standardu WCAG 3 wciąż w opracowaniu — traktuj wynik jako wskazówkę projektową wysokiej
-  jakości, nie jako automatyczny dowód zgodności z aktualnie obowiązującym prawem/normą, jeśli ta wprost
-  wymaga WCAG 2.1.
-- **html-validate**: licencja **MIT** — użycie komercyjne bez ograniczeń, dowolna liczba plików i
-  wywołań, brak jakichkolwiek limitów licencyjnych.
-
-Żaden z dwóch programów nie zawiera modeli AI ani danych z osobną licencją. Oba generują wyłącznie tekst
-diagnostyczny (raporty walidacji, wartości kontrastu) — same wyniki nie są plikami podlegającymi żadnej
-dodatkowej licencji, można je swobodnie kopiować do dokumentacji projektu czy raportu dla klienta.

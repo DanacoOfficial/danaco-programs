@@ -1,6 +1,18 @@
+---
+skill: playwright
+danaco-id: danaco-id-1046
+program: playwright
+plik: references/lokatory-i-asercje.md
+temat: "Lokatory, asercje web-first, mock sieci, API, zegar, ARIA snapshot i axe w testach"
+---
+
 # Lokatory i asercje – jak pisać testy odporne na zmiany
 
-Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0, `examples/01-e2e-sklep`,
+## Kiedy czytać ten plik
+
+Gdy piszesz lub poprawiasz test: wybór lokatora, asercji, mock sieci przez page.route, testy API, sterowanie zegarem, snapshot ARIA albo audyt axe w teście.
+
+Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0, `assets/sklep`,
 `tests/zaawansowane.spec.mjs` w kopii roboczej: 5/5 zielonych).
 
 ## 1. Hierarchia lokatorów (od najlepszego)
@@ -40,7 +52,7 @@ do `expect.timeout` (domyślnie 5 s). Zwykłe `expect(wartosc).toBe(...)` sprawd
 | `expect(await list.count()).toBe(2)` | `await expect(list).toHaveCount(2)` |
 | `await page.waitForTimeout(500)` | asercja na stanie, na który czekasz |
 
-Pomiar w `examples/02-flaky-diagnoza`: wzorzec z lewej kolumny – 12/40 porażek (30 %), z prawej – 0/40.
+Pomiar w `assets/niestabilny`: wzorzec z lewej kolumny – 12/40 porażek (30 %), z prawej – 0/40.
 
 Najczęściej używane: `toBeVisible`, `toBeHidden`, `toBeEnabled/Disabled`, `toBeChecked`,
 `toHaveText` (dokładny/regex), `toContainText`, `toHaveValue`, `toHaveAttribute`, `toHaveClass`,
@@ -127,3 +139,8 @@ expect(w.violations).toEqual([]);
 ```
 Uruchamiaj PO załadowaniu treści dynamicznej (asercja na liście przed `analyze()`), inaczej axe
 sprawdzi pusty szkielet. Audyt całych witryn i raporty WCAG – skill `pa11y`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `playwright` · danaco-id-1046 · plik `references/lokatory-i-asercje.md`

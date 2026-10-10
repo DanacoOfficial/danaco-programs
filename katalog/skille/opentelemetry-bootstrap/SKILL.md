@@ -1,7 +1,7 @@
 ---
 name: opentelemetry-bootstrap
 description: "Wykrywa biblioteki Pythona zainstalowane we własnym środowisku i wypisuje pasujące pakiety instrumentacji OpenTelemetry (opentelemetry-bootstrap 0.58b0 ze środowiska semgrep, opcja -a requirements). Sięgaj po opentelemetry-bootstrap przy „lista pakietów opentelemetry-instrumentation do requirements”, „które biblioteki Pythona mają gotową instrumentację OpenTelemetry”, „czego brakuje, by aplikacja miała ślady”. Zależności projektu nie widzi, a -a install pisze do katalogu root: dla projektu zainstaluj opentelemetry-distro i opentelemetry-exporter-otlp w jego venv i uruchom polecenie stamtąd."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program opentelemetry-bootstrap: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0314
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -316,36 +315,23 @@ Wynik uznaj za sprawdzony, gdy:
 
 Polecenia kontrolne i lista kontrolna: `references/pulapki-i-weryfikacja.md`.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-`opentelemetry-bootstrap` i pakiety OpenTelemetry są udostępniane na licencji Apache 2.0.
-
-Licencja zezwala na:
-
-- dowolne użycie, w tym komercyjne;
-- modyfikację;
-- redystrybucję.
-
-Warunki: zachowanie noty licencyjnej i informacji o zmianach.
-Licencja dotyczy programu, nie list ani śladów, które wytwarzasz.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Sprawdzenie, które biblioteki mają instrumentację
+### 9.1. Sprawdzenie, które biblioteki mają instrumentację
 
 1. Uruchom `opentelemetry-bootstrap -a requirements`.
 2. Przekieruj wynik do pliku, jeśli chcesz go przeglądać lub porównywać.
 3. Odczytaj wiersze `opentelemetry-instrumentation-*`.
 4. Pamiętaj, że to lista środowiska `semgrep`.
 
-### 10.2. Lista dla aplikacji z własnym venv
+### 9.2. Lista dla aplikacji z własnym venv
 
 1. Przejdź do katalogu projektu i aktywuj jego venv.
 2. Dodaj pakiety śledzenia: `uv add opentelemetry-distro opentelemetry-exporter-otlp`.
 3. Uruchom `opentelemetry-bootstrap -a requirements` z venv i porównaj listę z zależnościami.
 4. Zainstaluj brakujące: `opentelemetry-bootstrap -a install` z venv.
 
-### 10.3. Włączenie śledzenia aplikacji
+### 9.3. Włączenie śledzenia aplikacji
 
 1. Wykonaj procedurę 10.2.
 2. Ustaw `OTEL_SERVICE_NAME`.
@@ -353,13 +339,13 @@ Licencja dotyczy programu, nie list ani śladów, które wytwarzasz.
 4. Uruchom `opentelemetry-instrument python aplikacja.py` z venv projektu.
 5. Sprawdź ślady w odbiorcy lub na konsoli.
 
-### 10.4. Wyniki do pliku wymagań
+### 9.4. Wyniki do pliku wymagań
 
 1. Uruchom `opentelemetry-bootstrap -a requirements > wymagania-otel.txt` w venv projektu.
 2. Sprawdź `test -s wymagania-otel.txt`.
 3. Przekaż plik menedżerowi pakietów projektu.
 
-### 10.5. Diagnoza listy niezgodnej z aplikacją
+### 9.5. Diagnoza listy niezgodnej z aplikacją
 
 1. Ustal, z jakiego środowiska uruchomiono polecenie: `PATH` (środowisko `semgrep`) czy venv projektu.
 2. Jeśli z `PATH`, powtórz odczyt z venv projektu.
@@ -367,7 +353,7 @@ Licencja dotyczy programu, nie list ani śladów, które wytwarzasz.
 4. Brakujące instrumentacje doinstaluj trybem `-a install` z venv projektu.
 5. Uruchom aplikację pod `opentelemetry-instrument` tym samym interpreterem i sprawdź spany.
 
-### 10.6. Zasady bezpiecznej pracy
+### 9.6. Zasady bezpiecznej pracy
 
 - Z `PATH` uruchamiaj wyłącznie tryb `-a requirements`.
 - Nie próbuj obchodzić błędu uprawnień przy `-a install`; zmień miejsce uruchomienia na venv projektu.
@@ -375,7 +361,7 @@ Licencja dotyczy programu, nie list ani śladów, które wytwarzasz.
 - Pliki wynikowe zapisuj w `$TMPDIR` albo w katalogu projektu.
 - Nie traktuj listy z `PATH` jako opisu zależności aplikacji.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -387,7 +373,7 @@ Licencja dotyczy programu, nie list ani śladów, które wytwarzasz.
 | ślad, span | zapis przebiegu żądania i jego pojedyncza operacja |
 | OTLP | protokół wysyłki śladów do odbiorcy |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy `-a requirements` coś instaluje?**
 Nie. To tylko odczyt.
@@ -425,7 +411,7 @@ Zainstaluj `opentelemetry-distro` w venv projektu i używaj poleceń stamtąd.
 **Do czego służy `opentelemetry-exporter-otlp`?**
 Wysyła ślady protokołem OTLP, na przykład do Jaegera.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Wiadomo, z jakiego środowiska pochodzi lista.
 - [ ] Do aplikacji użyto polecenia z jej venv.
@@ -439,7 +425,7 @@ Wysyła ślady protokołem OTLP, na przykład do Jaegera.
 - [ ] Ślady sprawdzono na konsoli lub w odbiorcy.
 - [ ] Pliki próbne usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

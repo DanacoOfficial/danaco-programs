@@ -31,7 +31,7 @@ Pułapki:
 - `sort` i `comm` w polskiej lokalizacji (`pl_PL.UTF-8`) porządkują inaczej niż bajtowo. Bez `LC_ALL=C` `comm`
   zgłasza „file 1 is not in sorted order”.
 - Przy węzłach pustych `comm` widzi różnice tam, gdzie ich nie ma (inne etykiety `_:b0`). Wtedy porównuj
-  grafy programem `rdfgraphisomorphism` albo funkcją `graph_diff` z Pythona.
+  grafy skryptem `scripts/ten-sam-graf.py` paczki albo funkcją `graph_diff` z Pythona (`rdfgraphisomorphism` z rdflib 7.6.0 kończy się wyjątkiem).
 
 ## JSON-LD i dane strukturalne stron
 
@@ -45,7 +45,7 @@ Wyciąganie JSON-LD ze stron realizuje program `extruct`.
 
 `rdfpipe -o json-ld` daje pełne IRI w kluczach. Dla aplikacji lepszy bywa zapis z kontekstem (`@context`),
 który skraca nazwy. Generuje się go w Pythonie przez `Graph.serialize(format="json-ld", context=ctx)`.
-Kontekst nie zmienia grafu: `rdfgraphisomorphism` potwierdzi, że to ten sam graf (po zamianie obu stron na `nt`).
+Kontekst nie zmienia grafu: `scripts/ten-sam-graf.py` potwierdzi, że to ten sam graf.
 
 ## Grafy nazwane
 
@@ -69,7 +69,6 @@ Pomiar (200 000 trójek N-Triples, jeden rdzeń):
 |---|---|---|
 | `rdfpipe` N-Triples na Turtle | 6,1 s | 329 MB |
 | `sparqlquery` COUNT i AVG | 4,3 s | 282 MB |
-| `rdfgraphisomorphism` dwóch takich plików | 13,4 s | 528 MB |
 
 Wniosek: do kilku milionów trójek `rdflib` jest w porządku (około 2 do 3 KB pamięci na trójkę). Dla większych
 plików dziel je (`split -l 1000000 duzy.nt czesc_`), filtruj `grep` po predykacie albo przenieś dane do bazy.
@@ -80,11 +79,6 @@ Parsowanie N-Triples jest najszybsze, a RDF/XML i JSON-LD wolniejsze.
 Przed oddaniem zbioru RDF zapisz: liczbę trójek (`rdfpipe -o nt plik | wc -l`), listę klas z liczebnością,
 liczbę literałów bez typu i języka oraz wynik reguł jakości. Literały bez typu i języka (zwykłe napisy) mogą
 być pomyłką, na przykład liczby zapisane jako napisy, które psują filtry porównujące liczby.
-
-## Licencje danych
-
-Biblioteka `rdflib` ma licencję BSD-3-Clause. Dane RDF mają własne licencje (Wikidata CC0, DBpedia CC BY-SA);
-sprawdź je przed publikacją połączonych zbiorów.
 
 ---
 

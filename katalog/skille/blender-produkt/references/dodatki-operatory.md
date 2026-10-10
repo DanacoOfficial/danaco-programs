@@ -55,7 +55,7 @@ Poprawiono to, owijając zapis w `try/except OSError`. Presety dodatku BAM leż�
 | `add_camera_rigs` | rig kamery (dolly, crane) | `bpy.ops.object.build_camera_rig()` |
 | `camera_aspect_ratio_guides` | prowadnice kadru | `bpy.ops.camera_guides.add_guide()`, wymaga aktywnej kamery |
 | `turntable_camera` | kamera obrotowa | panele UI na `OBJECT_PG_turntable`; programowo prościej animować obrót produktu |
-| `ambientcg_material_importer` | materiał PBR z ambientcg.com (CC0, sieć) | właściwości sceny + `bpy.ops.material.fetch_and_create()` |
+| `ambientcg_material_importer` | materiał PBR z ambientcg.com (sieć) | właściwości sceny + `bpy.ops.material.fetch_and_create()` |
 | `bas_relief` | płaskorzeźba z obrazu | `basrelief.create_depth_map`, potem `basrelief.run_bas_relief` |
 | `BAM_Decalit` | naklejki i etykiety na siatce | `bam_decalit.create_decal_collection`, potem `bam_decalit.add_decal` |
 | `BAM` | AutoMat, materiał z kompletu tekstur | operatory `bam.*` |
@@ -80,7 +80,7 @@ Poprawiono to, owijając zapis w `try/except OSError`. Presety dodatku BAM leż�
 
 ## 4. Materiał z ambientCG
 
-Dodatek `ambientcg_material_importer` pobiera materiał PBR z ambientcg.com na licencji CC0. Wymaga sieci.
+Dodatek `ambientcg_material_importer` pobiera materiał PBR z ambientcg.com. Wymaga sieci.
 Operator nie przyjmuje argumentów, czyta trzy właściwości sceny:
 
 ```python

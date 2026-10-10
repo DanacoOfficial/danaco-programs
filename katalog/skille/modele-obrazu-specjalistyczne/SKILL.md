@@ -1,7 +1,7 @@
 ---
 name: modele-obrazu-specjalistyczne
 description: "Dwa małe, wyspecjalizowane modele AI działające na CPU, każdy do jednej wąskiej funkcji na pojedynczym obrazie — mały model wizyjno-językowy odpowiadający po angielsku na pytania o obraz (`moondream`: opis, kolory, kompozycja) i koloryzacja archiwalnych zdjęć czarno-białych modelem DDColor (`koloryzuj`). Sięgaj po ten skill przy: „opisz ten projekt/zdjęcie\", „jakie kolory dominują w tym obrazie\", „ożyw kolorami stare zdjęcie firmowe do historii/kroniki\". Zawiera ważne, uczciwie przetestowane ograniczenie: `moondream` przy pytaniach o kontrast/czytelność bywa niewiarygodny (halucynuje opis niezgodny z rzeczywistością) — patrz sekcja 3."
-license: moondream — Apache License 2.0 (wagi modelu, licencja Moondream). koloryzuj (DDColor) — MIT (kod), sprawdź warunki wag modelu przy planach dystrybucji poza serwer (typowe dla modeli akademickich ICCV — używanie na serwerze do usługi dla klienta nie jest tym samym co redystrybucja wag).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Modele obrazu specjalistyczne: moondream i koloryzuj
@@ -325,9 +325,3 @@ ograniczeniem sekcji 3) → tłumaczenie/redakcja przez człowieka lub `bielik`/
 - `koloryzuj`: `magick ... -colorspace HSB -channel G -separate -format "%[fx:mean*255]" info:`
   (sekcja 4, przepis 3) jako automatyczna bramka „czy w ogóle doszło do koloryzacji"; poza tym zawsze
   przegląd wizualny człowieka dla materiałów publikowanych.
-
-## 7. Licencja
-
-**moondream** — wagi i kod na licencji **Apache License 2.0** (projekt Moondream) — wolne
-komercyjnie. **koloryzuj (DDColor)** — kod referencyjny na licencji **MIT**; DDColor to praca
-akademicka (ICCV 2023). Brak wymaganych kluczy API dla obu narzędzi, praca w pełni offline.

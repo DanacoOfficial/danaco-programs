@@ -1,7 +1,7 @@
 ---
 name: copy-analiza
 description: "copy-analiza: analiza polskiego tekstu marketingowego: czytelność FOG-PL i indeks Pisarka, długość zdań, strona bierna, wypełniacze i puste slogany, anglicyzmy, wezwania do działania (CTA), perspektywa Ty i my, frazy SEO z gęstością oraz długość title i meta description. OBOWIĄZKOWO użyj do oceny czytelności opisu produktu lub strony WWW, do kontroli gęstości fraz SEO i długości title i meta, do przeglądu tekstu reklamowego przed oddaniem klientowi oraz do porównania wersji tekstu. Raport tekstowy jest bez polskich znaków, więc do przetwarzania użyj opcji json. Program nie sprawdza pisowni ani gramatyki: do tego służy copy-sprawdz."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program copy-analiza: narzędzie wewnętrzne Danaco"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0379
@@ -445,11 +445,6 @@ oceny skuteczności sprzedażowej, zgłoś zamawiającemu, że potrzebny jest te
 - `references/odczyt-wyniku.md`: sięgnij po nią, gdy czytasz raport, odróżniasz błąd od sygnału, interpretujesz FOG-PL lub porównujesz wersje.
 - `references/seo-i-title-meta.md`: sięgnij po nią, gdy oceniasz frazy SEO, gęstość, długość title i meta lub strukturę treści pod SEO.
 - `references/poprawianie-tekstu.md`: sięgnij po nią, gdy zamieniasz uwagi programu na poprawki tekstu i przechodzisz listę kontrolną przed oddaniem.
-
-## Licencja programu
-
-`copy-analiza` jest narzędziem wewnętrznym Danaco napisanym w Pythonie i korzystającym wyłącznie z biblioteki standardowej. Analizowane teksty
-należą do zamawiającego.
 
 ---
 

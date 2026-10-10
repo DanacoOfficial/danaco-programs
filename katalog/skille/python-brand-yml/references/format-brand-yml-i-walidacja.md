@@ -23,7 +23,6 @@ pola marki odczytuje biblioteka `brand_yml` w wersji 0.2.0.
 5. Typografia
 6. Odczyt w kodzie
 7. Błędy walidacji
-8. Licencja
 
 ## 1. Czym jest _brand.yml
 
@@ -113,11 +112,6 @@ Wynik dla pliku z paletą „fiolet” i „granat”: nazwa `full='Danaco'`, pa
 
 Błąd walidacji jest techniczny, ale dokładny: wskazuje ścieżkę pola. Walidacja przy wczytaniu wychwytuje literówki,
 które inaczej wyszłyby dopiero w dalszym kodzie.
-
-## 8. Licencja
-
-Biblioteka `brand_yml` (projekt Posit) jest na licencji MIT, więc użycie komercyjne jest wolne. Sam standard
-`_brand.yml` to otwarta specyfikacja bez ograniczeń użycia.
 
 ---
 

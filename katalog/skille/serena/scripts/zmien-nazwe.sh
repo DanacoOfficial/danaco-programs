@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: serena
+# danaco-id: danaco-id-0876
+# program: serena
+# plik: scripts/zmien-nazwe.sh
 # Zmiana nazwy symbolu w całym projekcie przez serwer języka (Serena rename_symbol) z kontrolą:
 # czyste drzewo git → rename → diagnostyka zmienionych plików → pozostałe wystąpienia TEKSTOWE
 # starej nazwy (komentarze, napisy, dokumentacja – LSP ich nie zmienia) → testy → cofnięcie przy porażce.
@@ -32,3 +36,5 @@ if [ -n "$TEST" ]; then
   if bash -c "$TEST" > "${TMPDIR:-/tmp}/zmien-nazwe.$$.log" 2>&1; then echo "TESTY OK: $TEST"
   else echo "TESTY NIEUDANE – cofam ($(tail -1 "${TMPDIR:-/tmp}/zmien-nazwe.$$.log"))"; echo "$zm" | xargs git checkout --; exit 4; fi
 fi
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `serena` · danaco-id-0876 · plik `scripts/zmien-nazwe.sh`

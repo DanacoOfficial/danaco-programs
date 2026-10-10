@@ -1,8 +1,8 @@
 ---
 name: aubio
 description: "aubio analizuje dźwięk na niskim poziomie: wykrywa początki dźwięków (onset), tempo w BPM i uderzenia (beat), wysokość dźwięku w Hz, MIDI lub centach, transkrybuje proste melodie jednogłosowe do nut, znajduje przejścia cisza-hałas i liczy współczynniki MFCC, a aubiocut tnie plik w wykrytych punktach. Sięgaj po ten skill przy zleceniach: tempo BPM utworu, momenty uderzeń do cięć montażu w rytm muzyki, dobór podkładu do tempa materiału, wysokość dźwięku, prosta transkrypcja melodii, lista znaczników czasu z analizy audio. Wszystko liczy lokalnie na procesorze w ułamku sekundy. Rozdzielanie na wokal, bas i perkusję to demucs, analiza w kodzie Pythona razem z miksem to python-dzwiek, opis stylu i tonacji utworu to acestep-ace-understand."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program aubio: GPL-3.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie aubio; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie aubio; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0482
   program: aubio
@@ -222,7 +222,7 @@ reprezentatywnym dla zlecenia.
 ```bash przepis
 sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
 aubio mfcc ton440.wav
-# oczekiwane: -11.94
+# oczekiwane: -11.9396
 ```
 
 **Przepis 13. Energie w pasmach melowych**
@@ -255,7 +255,7 @@ Bez `-c` program wypisuje znaczniki i kończy bez błędu, a katalog wyjściowy 
 
 ```bash przepis
 sh $SKILL_DIR/scripts/material-testowy.sh > /dev/null
-aubio onset -O hfc klikniecia.wav 2>&1; echo kod=$?
+kod=0; aubio onset -O hfc klikniecia.wav 2>&1 || kod=$?; echo kod=$kod
 # oczekiwane: unrecognized arguments
 # oczekiwane: kod=2
 ```
@@ -277,7 +277,7 @@ python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt
 
 ```bash przepis
 printf '%s\n' 1.0 2.0 > uderzenia.txt
-python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt 2>&1; echo kod=$?
+kod=0; python3 $SKILL_DIR/scripts/tempo-z-uderzen.py uderzenia.txt 2>&1 || kod=$?; echo kod=$kod
 # oczekiwane: za mało uderzeń do oceny tempa: 2
 # oczekiwane: kod=1
 ```
@@ -298,7 +298,7 @@ python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py znaczniki.txt --co 2 --dlugos
 
 ```bash przepis
 printf '%s\n' 1.0 0.5 > znaczniki.txt
-python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py znaczniki.txt 2>&1; echo kod=$?
+kod=0; python3 $SKILL_DIR/scripts/odcinki-z-znacznikow.py znaczniki.txt 2>&1 || kod=$?; echo kod=$kod
 # oczekiwane: znaczniki czasu muszą rosnąć
 # oczekiwane: kod=1
 ```
@@ -435,13 +435,8 @@ Liczby w przykładzie zastąp wartościami z analizy.
 - `demucs`: rozdzielenie ścieżek przed analizą, gdy tempo ma wynikać tylko z perkusji.
 - `acestep-ace-understand`: opis stylu i tonacji utworu.
 
-## 17. Licencja programu
 
-`aubio` i `libaubio` mają licencję GPL-3.0. Wywoływanie programu jako osobnego procesu wiersza poleceń nie nakłada GPL na projekt,
-który korzysta z jego wyniku. Linkowanie `libaubio` bezpośrednio z własnym programem, na przykład przez wiązania Pythona,
-podlega warunkom GPL-3.0 i wymaga odrębnej analizy przed użyciem w zamkniętym produkcie dystrybuowanym klientowi.
-
-## 18. Pliki paczki
+## 17. Pliki paczki
 
 - `references/opcje-podkomend.md` — sięgnij, gdy trzeba dostroić analizę (próg, metoda onsetu lub wysokości, jednostki), zrozumieć format wyjścia podkomend albo uniknąć pomyłki flag między `aubio` a `aubiocut`.
 - `references/muzyka-i-montaz-na-rytm.md` — sięgnij przy analizie prawdziwej muzyki, ocenie wiarygodności tempa i przy montażu wideo w rytm; zawiera porównanie z innymi metodami i kontrolę odsłuchową.

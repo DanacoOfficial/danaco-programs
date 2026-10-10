@@ -113,7 +113,7 @@ Samo `webp` zmienia format i nie rusza rozdzielczości.
 1. `gltf-transform inspect wynik.glb` — w sekcji `TEXTURES` typ obrazu ma być `image/webp` (albo
    `image/avif`), a `gpuSize` zgodny z oczekiwaną rozdzielczością.
 2. Render oryginału i wyniku w docelowym rozmiarze kadru, PSNR co najmniej 35 dB
-   (`references/kontrola-wizualna.md`).
+   (render przez `model-viewer-kadr`, porównanie `magick compare -metric PSNR`).
 3. Dla tekstur z szumem szczegółów (skany, mapy normalnych) oceniaj render powiększony, bo
    zbyt agresywne zmniejszenie psuje oświetlenie z mapy normalnych bardziej niż kolor bazowy.
 

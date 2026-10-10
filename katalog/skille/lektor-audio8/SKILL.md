@@ -1,8 +1,8 @@
 ---
 name: lektor-audio8
-description: "lektor-audio8: lektor offline po polsku z modelu Audio8 TTS Preview 0.6B (GGUF Q8_0, licencja Apache-2.0, 11 języków), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 44,1 kHz mono, opcjonalnie klonuje głos z próbki (--voice-ref z --reference-text). Sięgaj po lektor-audio8 przy „przeczytaj ten tekst po polsku”, „lektor do filmu klienta”, „nagraj głos do reklamy bez opłat licencyjnych”, „sklonuj głos z próbki za zgodą jego właściciela”. Zawsze podawaj --out w katalogu roboczym (katalog programu jest tylko do odczytu) i --seed dla powtarzalnego wyniku. Do komercji wybieraj ten program albo lektor-moss-nano, nie lektor-omnivoice (wagi CC-BY-NC); szybki szkic bez klonu daje piper."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model Audio8 TTS Preview 0.6B: Apache-2.0"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+description: "lektor-audio8: lektor offline po polsku z modelu Audio8 TTS Preview 0.6B (GGUF Q8_0, 11 języków), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 44,1 kHz mono, opcjonalnie klonuje głos z próbki (--voice-ref z --reference-text). Sięgaj po lektor-audio8 przy „przeczytaj ten tekst po polsku”, „lektor do filmu klienta”, „nagraj głos do reklamy”, „sklonuj głos z próbki za zgodą jego właściciela”. Zawsze podawaj --out w katalogu roboczym (katalog programu jest tylko do odczytu) i --seed dla powtarzalnego wyniku. Szybki szkic bez klonu daje piper."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0504
   program: lektor-audio8
@@ -22,7 +22,7 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
+9. Zgoda na klon głosu
 10. Procedury krok po kroku
 11. Słownik pojęć
 12. Najczęstsze pytania
@@ -39,12 +39,11 @@ Praca odbywa się lokalnie, na procesorze, bez sieci.
 
 Program jest jednym z trzech lektorów silnika audio.cpp.
 Pozostałe to `lektor-moss-nano` i `lektor-omnivoice`.
-Wspólny silnik opisuje skill `audiocpp`.
+Wspólny silnik to polecenie `audiocpp-audiocpp_cli` (wszystkie opcje silnika i tryb serwera).
 
 ### Kiedy użyć `lektor-audio8`
 
 - lektor po polsku do filmu, reklamy albo prezentacji klienta;
-- głos, który ma wolną licencję wag (Apache-2.0), więc nadaje się do prac komercyjnych;
 - klon głosu z krótkiej próbki, za zgodą właściciela głosu;
 - powtarzalny wynik: ten sam tekst i to samo ziarno `--seed`;
 - praca bez internetu i bez opłat za znaki.
@@ -54,7 +53,7 @@ Wspólny silnik opisuje skill `audiocpp`.
 - Najlżejszy klon głosu (około 1 GB pamięci): `lektor-moss-nano`.
 - Rzadki język albo głos opisany słowami: `lektor-omnivoice`.
 - Najszybszy lektor polski bez klonu: `piper`.
-- Zmiana barwy gotowego nagrania: `python-lektor-openvoice`.
+- Zmiana barwy gotowego nagrania: `python-glos-konwersja`.
 
 ## 2. Kiedy inny program
 
@@ -63,11 +62,11 @@ Wspólny silnik opisuje skill `audiocpp`.
 | lektor z klonem, model lekki | `lektor-moss-nano` | WAV 48 kHz, około 1 GB pamięci |
 | lektor w ponad 600 językach, głos z opisu | `lektor-omnivoice` | WAV 24 kHz mono, RTF około 3 |
 | najszybszy lektor polski bez klonu | `piper` | brak klonowania |
-| inny silnik lektora z klonem | `python-lektor-f5` | osobne środowisko Pythona |
-| zmiana barwy gotowego nagrania | `python-lektor-openvoice` | działa na istniejącym pliku |
+| lektor z klonem i kontrolą ekspresji | `python-lektor-chatterbox` | osobne środowisko Pythona |
+| zmiana barwy gotowego nagrania | `python-glos-konwersja` | działa na istniejącym pliku |
 | głośność dostawy | `ffmpeg-normalize` | normalizacja do LUFS |
 | barwa i pogłos lektora | `airwindows` | przed normalizacją |
-| mówiąca głowa z nagrania | skill `awatary-portretowe` | wejście: plik lektora |
+| mówiąca głowa z nagrania | `python-awatar-ditto` | wejście: plik lektora |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -77,13 +76,13 @@ Wspólny silnik opisuje skill `audiocpp`.
 | Model | Audio8 TTS Preview 0.6B, pakiet GGUF Q8_0 |
 | Katalog modelu | `/danaco-nexus/danaco-programs/modele/lektor/audio8-tts-0.6b/gguf` |
 | Silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` |
-| Skill silnika | `audiocpp` |
+| Polecenie silnika | `audiocpp-audiocpp_cli` |
 | Opis w rejestrze | `danaco-id-0504`, dział `dzwiek` |
 
 ### Gdzie działa
 
 - Program działa na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Katalog programu jest tylko do odczytu.
 - Plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
 - Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
@@ -156,7 +155,6 @@ lektor-audio8 --help
 - **Próbka to czysta mowa.** Kilka sekund bez muzyki i pogłosu.
 - **Bez próbki głos dobiera model.** Dla stałego głosu serii zawsze podawaj `--voice-ref`.
 - **Normalizacja na końcu.** Wynik ma 44,1 kHz; do wideo normalizuj z `-ar 48000`.
-- **Do pracy komercyjnej ten model.** Wagi Audio8 mają licencję Apache-2.0.
 - **Długie teksty dziel na zdania.** Synteza jest wolniejsza niż czas rzeczywisty (RTF około 1,3).
 
 ### Jak działa synteza
@@ -190,85 +188,73 @@ Wartość powyżej 1 oznacza syntezę wolniejszą niż czas rzeczywisty.
 
 ## 6. Przepisy
 
-Przepisy tworzą dane same, tekstem w wywołaniu.
-Pliki WAV powstają w katalogu roboczym uruchomienia.
-Do kontroli służą `sox`, `awk` i `ffmpeg-normalize`.
+Przepisy tworzą dane same, tekstem w wywołaniu, i ograniczają obliczenia do 4 wątków (`LEKTOR_WATKI=4`),
+bo serwer pracuje równolegle. Przy 4 wątkach i dużym obciążeniu jedno zdanie trwa ok. 30 s; na wolnym
+serwerze z domyślnymi 16 wątkami RTF wynosi ok. 1,3.
 
 ### 6.1. Próba działania z rejestru
 
 ```bash przepis
 # opcja-spoza-pomocy: --help — próba działania z rejestru
-lektor-audio8 --help > /dev/null 2>&1 && echo lektor-dziala
-# oczekiwane: lektor-dziala
+lektor-audio8 --help | head -n 1
+# oczekiwane: Lektor Audio8 TTS Preview 0.6B
 ```
 
-### 6.2. Częstotliwość wyniku
+### 6.2. Synteza i format wyniku
 
 ```bash przepis
-lektor-audio8 --text "Dzień dobry." --out lektor.wav --seed 42 > /dev/null 2>&1
-echo "czestotliwosc: $(sox --i -r lektor.wav)"
-# oczekiwane: czestotliwosc: 44100
-```
-
-### 6.3. Wynik jest mono
-
-```bash przepis
-lektor-audio8 --text "Dzień dobry." --out lektor.wav --seed 42 > /dev/null 2>&1
-echo "kanaly: $(sox --i -c lektor.wav)"
-# oczekiwane: kanaly: 1
-```
-
-### 6.4. Wynik ma niezerową długość
-
-```bash przepis
-lektor-audio8 --text "Dzień dobry, to jest próba lektora." --out lektor.wav --seed 42 > /dev/null 2>&1
-sox --i -D lektor.wav | awk '{print ($1 > 0) ? "dlugosc-dodatnia" : "pusty"}'
+# limit: 600
+LEKTOR_WATKI=4 lektor-audio8 --text "Dzień dobry, to jest próba lektora." --out lektor.wav --seed 42 > /dev/null 2>&1
+echo "czestotliwosc: $(sox --i -r lektor.wav) kanaly: $(sox --i -c lektor.wav)"
+sox --i -D lektor.wav | awk '{print ($1 > 1) ? "dlugosc-dodatnia" : "za-krotki"}'
+# oczekiwane: czestotliwosc: 44100 kanaly: 1
 # oczekiwane: dlugosc-dodatnia
 ```
 
-### 6.5. Zapis z miarami czasu
+### 6.3. Miary czasu i temperatura modelu
 
 ```bash przepis
-lektor-audio8 --text "Dzień dobry." --out miary.wav --seed 42 --metrics > /dev/null 2>&1
-test -s miary.wav && echo plik-gotowy
-# oczekiwane: plik-gotowy
+# limit: 600
+LEKTOR_WATKI=4 lektor-audio8 --text "Dzień dobry." --out miary.wav --seed 42 --metrics --request-option temperature=0.7 > miary.txt 2>&1
+grep -E 'metrics\.(sample_rate|channels)=' miary.txt
+grep -q 'metrics.rtf=' miary.txt && echo rtf-zmierzony
+# oczekiwane: metrics.sample_rate=44100
+# oczekiwane: metrics.channels=1
+# oczekiwane: rtf-zmierzony
 ```
 
-### 6.6. Temperatura modelu
+`metrics.rtf` to czas syntezy podzielony przez długość nagrania; wartość powyżej 1 oznacza syntezę wolniejszą
+niż czas rzeczywisty.
+
+### 6.4. Lektor po normalizacji do 48 kHz
 
 ```bash przepis
-lektor-audio8 --text "Dzień dobry." --out temperatura.wav --seed 42 --request-option temperature=0.7 > /dev/null 2>&1
-test -s temperatura.wav && echo plik-gotowy
-# oczekiwane: plik-gotowy
-```
-
-### 6.7. Lektor po normalizacji do 48 kHz
-
-```bash przepis
-lektor-audio8 --text "Dzień dobry, to jest próba lektora." --out lektor.wav --seed 42 > /dev/null 2>&1
+# limit: 600
+LEKTOR_WATKI=4 lektor-audio8 --text "Dzień dobry, to jest próba lektora." --out lektor.wav --seed 42 > /dev/null 2>&1
 ffmpeg-normalize lektor.wav -o lektor_n.wav -t -16 -tp -1.5 -ar 48000 -f > /dev/null 2>&1
 echo "czestotliwosc: $(sox --i -r lektor_n.wav)"
 # oczekiwane: czestotliwosc: 48000
 ```
 
-### 6.8. Seria zdań w jednym katalogu
+### 6.5. Seria zdań w jednym katalogu
 
-```bash przepis
+Dla serii podawaj to samo `--seed` (albo stałą próbkę `--voice-ref`) i numeruj pliki:
+
+```bash
 mkdir -p seria
-lektor-audio8 --text "Pierwsze zdanie." --out seria/zdanie-1.wav --seed 42 > /dev/null 2>&1
-lektor-audio8 --text "Drugie zdanie." --out seria/zdanie-2.wav --seed 42 > /dev/null 2>&1
-ls seria | awk 'END {print "plikow: " NR}'
-# oczekiwane: plikow: 2
+n=0; while IFS= read -r zdanie; do n=$((n+1))
+  lektor-audio8 --text "$zdanie" --out "seria/zdanie-$(printf %02d $n).wav" --seed 42 > /dev/null 2>&1
+done < zdania.txt
 ```
 
-### 6.9. Klon głosu z próbki
+### 6.6. Klon głosu z próbki
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga próbki głosu i zgody jego właściciela
 lektor-audio8 --text "Nowe zdanie." --out klon.wav --voice-ref probka.wav --reference-text "dokładna transkrypcja próbki"
 ```
 
-### 6.10. Łączenie lektora z filmem
+### 6.7. Łączenie lektora z filmem
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga filmu klienta jako wejścia
@@ -298,14 +284,9 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 - Po normalizacji głośność mieści się w celu platformy.
 - Przy kloni nagranie porównano z próbką.
 
-## 9. Licencja programu
+## 9. Zgoda na klon głosu
 
-Model Audio8 TTS Preview 0.6B ma licencję Apache-2.0.
-Licencja zezwala na dowolne użycie, w tym komercyjne.
-Silnik audio.cpp i nakładka działają lokalnie.
-
-Licencja nie dotyczy głosów osób trzecich.
-Klon głosu wymaga zgody osoby, do której głos należy.
+Głos osoby trzeciej klonujesz wyłącznie za jej zgodą; zgodę i próbkę przechowuj tylko przez czas zlecenia.
 
 ## 10. Procedury krok po kroku
 
@@ -403,9 +384,6 @@ Klon głosu wymaga zgody osoby, do której głos należy.
 
 **Czy program działa bez internetu?**
 Tak. Model leży na serwerze, a synteza odbywa się lokalnie.
-
-**Czy mogę używać wyniku komercyjnie?**
-Tak. Wagi Audio8 mają licencję Apache-2.0.
 
 **Jakie języki obsługuje model?**
 Jedenaście języków, w tym polski.

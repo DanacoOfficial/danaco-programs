@@ -1,7 +1,7 @@
 ---
 name: typograf
 description: "typograf (typograf-cli 6.2.1) poprawia typografię polskiego tekstu: twarde spacje po jednoliterowych słowach (sierotki), polskie cudzysłowy „”, wielokropek, spacje przy liczbach i jednostkach, encje HTML dla twardych spacji. Zawsze z opcją -l pl, bo bez niej stosuje reguły rosyjskie i cudzysłowy «». Sięgaj po ten skill przy zleceniach: sierotki i cudzysłowy w treści strony, końcowa obróbka tekstu przed składem, półpauzy w zakresach, twarde spacje po skrótach i przy jednostkach (skrypt uzupełniający), kontrola typografii pliku. Pisownia i gramatyka to languagetool albo hunspell, styl i terminologia to vale, adres URL z tytułu to slugify."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program typograf (typograf-cli): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0462
@@ -151,7 +151,7 @@ typograf -l pl --no-color --html-entity-type name t.txt
 ### Przepis 7: standardowe wejście nie jest obsługiwane
 
 ```bash przepis
-echo test | typograf -l pl --no-color - 2>&1 | grep -qi 'no such file' && echo stdin-nieobslugiwane
+{ echo test | typograf -l pl --no-color - 2>&1 || true; } | grep -qi 'no such file' && echo stdin-nieobslugiwane
 # oczekiwane: stdin-nieobslugiwane
 ```
 
@@ -175,9 +175,9 @@ typograf -l pl --no-color z.txt | python3 $SKILL_DIR/scripts/typografia_pl.py
 
 ```bash przepis
 printf 'W latach 2020-2026 firma urosła.\n' > z.txt
-python3 $SKILL_DIR/scripts/typografia_pl.py --sprawdz < z.txt > /dev/null; echo kod=$?
+python3 $SKILL_DIR/scripts/typografia_pl.py --sprawdz < z.txt > /dev/null || echo kod=$?
 typograf -l pl --no-color z.txt | python3 $SKILL_DIR/scripts/typografia_pl.py > gotowy.txt
-python3 $SKILL_DIR/scripts/typografia_pl.py --sprawdz < gotowy.txt > /dev/null; echo po-poprawie=$?
+python3 $SKILL_DIR/scripts/typografia_pl.py --sprawdz < gotowy.txt > /dev/null && echo po-poprawie=0
 # oczekiwane: kod=1
 # oczekiwane: po-poprawie=0
 ```
@@ -435,11 +435,7 @@ fragmentów. Dla języków innych niż polski i angielski sprawdź listę język
 5. Rozbieżność z oczekiwaną regułą: porównaj z `references/zasady-typografii-polskiej.md`.
 6. Dalsze problemy: sprawdź wersję `typograf --version` (6.2.1).
 
-## 22. Licencja programu
-
-`typograf` (typograf-cli): MIT, bez ograniczeń użycia komercyjnego.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

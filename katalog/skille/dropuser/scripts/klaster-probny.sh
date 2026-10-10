@@ -3,38 +3,28 @@
 # danaco-id: danaco-id-0129
 # program: dropuser
 # plik: scripts/klaster-probny.sh
-#
-# Zakłada i uruchamia klaster próbny PostgreSQL w podanym katalogu albo go zatrzymuje.
-# start: initdb (superużytkownik test, uwierzytelnianie trust), uruchomienie na gnieździe w KATALOG/sock
-#        bez TCP, port losowy z zakresu 55100-55499 zapisany w KATALOG/port. Dodatkowe argumenty
-#        po KATALOG trafiają do initdb.
-# stop:  zatrzymanie klastra w trybie fast.
-# Użycie: klaster-probny.sh start KATALOG_ABSOLUTNY [ARGUMENTY_INITDB...]
-#         klaster-probny.sh stop KATALOG_ABSOLUTNY
-
+# Klaster próbny PostgreSQL 18: dane w KATALOG/dane, gniazdo w samym KATALOG (krótka ścieżka),
+# bez TCP, ICU pl-PL, superużytkownik admin z trust. Użycie: start KATALOG PORT | stop KATALOG.
+set -e
 akcja="$1"
 katalog="$2"
-
-if [ "$#" -lt 2 ]; then
-  echo "Użycie: klaster-probny.sh {start|stop} KATALOG_ABSOLUTNY [ARGUMENTY_INITDB...]" >&2
-  exit 64
-fi
-shift 2
-
+port="$3"
 case "$akcja" in
   start)
-    mkdir -p "$katalog/sock"
-    initdb -D "$katalog/dane" -U test --auth=trust "$@" > "$katalog/initdb.log" 2>&1 || exit 1
-    losowa=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
-    port=$((55100 + losowa % 400))
-    echo "$port" > "$katalog/port"
-    pg_ctl -D "$katalog/dane" -o "-k $katalog/sock -p $port -h ''" -l "$katalog/pg.log" -w start > /dev/null || exit 1
+    if [ "${#katalog}" -gt 85 ]; then
+      echo "klaster-probny.sh: ścieżka $katalog jest za długa na gniazdo (limit 107 bajtów)" >&2
+      exit 65
+    fi
+    shift 3
+    initdb -D "$katalog/dane" -U admin --auth=trust --locale-provider=icu --icu-locale=pl-PL -E UTF8 "$@" \
+      > "$katalog/initdb.log" 2>&1
+    pg_ctl -D "$katalog/dane" -l "$katalog/serwer.log" -o "-p $port -k $katalog -h ''" -w start > /dev/null
     ;;
   stop)
     pg_ctl -D "$katalog/dane" -m fast -w stop > /dev/null
     ;;
   *)
-    echo "Nieznana akcja: $akcja" >&2
+    echo "użycie: klaster-probny.sh start KATALOG PORT [OPCJE_INITDB...] | stop KATALOG" >&2
     exit 64
     ;;
 esac

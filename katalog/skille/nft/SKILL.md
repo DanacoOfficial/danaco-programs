@@ -1,7 +1,7 @@
 ---
 name: nft
 description: "nft: narzędzie nftables 1.1.6 do odczytu reguł zapory jądra Linux na danaco-nexus i danaco-server — cały zestaw reguł (sudo nft list ruleset), tablice i łańcuchy, wynik JSON (-j), uchwyty reguł (-a), liczniki pakietów, zbiory, tabela inet danaco_nexus_runners, reguły dockera (DOCKER, DOCKER-USER, nat, raw) i łańcuchy ufw; w tym samym skillu alias iptables (iptables-nft 1.8.11): sudo iptables -S, -L -n -v. Sięgaj po ten skill przy zleceniach: pokaż wszystkie reguły zapory, które reguły dopuszczają ruch na porcie, ile pakietów odrzuca polityka, jak docker przekierowuje porty, co blokuje tabela dla runnerów CI, czy plik reguł .nft ma poprawną składnię. Tylko odczyt: bez roota nft kończy się Operation not permitted; składnię pliku sprawdza się bez roota w izolowanej przestrzeni nazw (unshare -rn). Zmiany reguł nie są dozwolone; wysokopoziomowy stan zapory pokazuje ufw."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program nft (nftables): GPL-2.0; alias iptables (iptables): GPL-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: polecenia nft i iptables po nazwie, odczyt reguł hosta wymaga sudo; danaco-server: ssh danaco-server sudo -n nft (ta sama wersja 1.1.6, tam także tablica fail2ban); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1208
@@ -429,14 +429,7 @@ iptables-nft; zmiana `nft` nie zostałaby uwzględniona w ich stanie.
 **Skąd wiadomo, czyje są UID 1400–1402?** Z `getent passwd`: `nexus-ci`, `nexus-releases`,
 `nexus-build` (runnery potoku Nexus 2.0).
 
-## 21. Licencja programu
-
-- `nft` (nftables): GPL-2.0 (`/usr/share/doc/nftables/copyright`), część plików GPL-2.0-or-later.
-- Alias `iptables` (iptables): GPL-2.0 (`/usr/share/doc/iptables/copyright`), część plików
-  GPL-2.0-or-later.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

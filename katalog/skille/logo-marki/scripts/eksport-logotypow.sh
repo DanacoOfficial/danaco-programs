@@ -7,7 +7,7 @@
 # Eksportuje logotypy poleceniem logo-marki --svg do KATALOGU, po jednym pliku SVG na odniesienie.
 # ODNIESIENIE ma postać iconify:<zestaw>:<nazwa> albo jest ścieżką pliku SVG z biblioteki.
 # Opcjonalny KOLOR (na przykład #FF5A00) nadaje logo kolor marki zamiast currentColor.
-# Na końcu wypisuje wykaz plików SVG i plików z licencją, które powstały obok nich.
+# Na końcu wypisuje wykaz plików, które powstały w KATALOGU.
 set -e
 katalog="$1"
 shift

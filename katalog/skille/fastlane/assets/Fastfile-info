@@ -1,0 +1,12 @@
+# skill: fastlane · danaco-id: danaco-id-0939 · program: fastlane · plik: assets/Fastfile-info
+default_platform(:android)
+platform :android do
+  desc "Parametry i numer wersji"
+  lane :info do |options|
+    UI.message("Parametr wersja: #{options[:wersja] || 'brak'}")
+    UI.message("versionCode: #{number_of_commits}")
+    UI.message("Środowisko: #{ENV['DANACO_SRODOWISKO'] || 'brak'}")
+    UI.message("Katalog: #{File.basename(Dir.pwd)}")
+  end
+end
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

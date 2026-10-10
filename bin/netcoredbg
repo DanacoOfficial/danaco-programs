@@ -1,3 +1,5 @@
 #!/bin/sh
 # netcoredbg: debuger .NET (cli, MI, DAP).
+# DOTNET_ROOT: apphost uruchamiany przez debuger (MI, DAP) szuka bez niej runtime w /usr/share/dotnet i konczy sie bledem.
+export DOTNET_ROOT="${DOTNET_ROOT:-/danaco-nexus/danaco-programs/kod/dotnet-maui/program}"
 exec /danaco-nexus/danaco-programs/kod/netcoredbg/program/netcoredbg/netcoredbg "$@"

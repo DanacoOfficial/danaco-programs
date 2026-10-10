@@ -2,12 +2,12 @@
 # StrykerJS 10: testy mutacyjne JS/TS (runner vitest w @stryker-mutator/vitest-runner).
 # 01.10.2026: vitest-runner 10.0.0 z vitest 5.x uruchamia 0 testow na mutanta -> wszystkie mutanty
 # "Survived", wynik 0 % (falszywy). Dziala z vitest 4.1.x w projekcie (npm i -D vitest@4.1.10).
-# Ostrzezenie ponizej; procedura: skill testy-mutacyjne-i-pokrycie, scripts/mutacje-js.sh.
+# Ostrzezenie ponizej; procedura: skill stryker.
 export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
 if cat stryker.conf* stryker.config.* 2>/dev/null | grep -q 'vitest'; then
   V=$(node -e "try{const r=require('module').createRequire(process.cwd()+'/package.json');console.log(r('vitest/package.json').version)}catch{console.log('brak')}" 2>/dev/null)
   case "$V" in 4.*) ;; *)
-    echo "UWAGA stryker: vitest w projekcie = $V; vitest-runner 10 dziala tylko z vitest 4.1.x (z 5.x wynik 0 % jest falszywy). Uzyj: npm i -D vitest@4.1.10 albo scripts/mutacje-js.sh (skill testy-mutacyjne-i-pokrycie)." >&2 ;;
+    echo "UWAGA stryker: vitest w projekcie = $V; vitest-runner 10 dziala tylko z vitest 4.1.x (z 5.x wynik 0 % jest falszywy). Uzyj: npm i -D vitest@4.1.10 (skill stryker)." >&2 ;;
   esac
 fi
 exec /danaco-nexus/danaco-programs/kod/node/bin/stryker "$@"

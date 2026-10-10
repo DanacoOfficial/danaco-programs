@@ -1,7 +1,7 @@
 ---
 name: php-narzedzia-jakosci
 description: "Paczka trzech narzędzi jakości kodu PHP — php-cs-fixer (formatowanie wg PSR-12/Symfony), psalm (analiza statyczna typów, wykrywanie błędów bez uruchamiania kodu) i phpactor (serwer refaktoryzacji/nawigacji, też jako LSP). Sięgaj po tę paczkę przy każdej pracy nad kodem PHP klienta — formatowanie przed commitem, wykrycie błędów typów przed wdrożeniem, nawigacja/podpowiedzi bez pełnego IDE. To odpowiednik zestawu ruff+mypy+jedi dla PHP zamiast Pythona."
-license: php-cs-fixer — MIT; psalm — MIT; phpactor — MIT. Wszystkie bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # php-narzedzia-jakosci — php-cs-fixer, psalm, phpactor
@@ -329,8 +329,3 @@ pokusa sprawdzenia WSZYSTKIEGO jednym poleceniem nie ma tu odpowiednika; systema
 jakości kodu PHP klienta to zawsze kolejność: styl (`php-cs-fixer`) → typy (`psalm`) → nawigacja/
 refaktoryzacja punktowa (`phpactor`), w tej kolejności, bo poprawienie stylu jako pierwsze ułatwia
 czytanie diffu z kolejnych, semantycznych zmian.
-
-## 7. Licencja
-
-Wszystkie trzy narzędzia (`php-cs-fixer`, `psalm`, `phpactor`) są na licencji **MIT** — bez
-ograniczeń użycia komercyjnego.

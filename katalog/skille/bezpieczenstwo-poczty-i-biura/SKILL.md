@@ -1,6 +1,7 @@
 ---
 name: bezpieczenstwo-poczty-i-biura
 description: "Paczka trzech narzędzi kontroli bezpieczeństwa \"przed otwarciem/wysyłką\" — checkdmarc (SPF, DMARC, MX, STARTTLS, DNSSEC, BIMI domeny pocztowej, wynik JSON) oraz oleid i olevba z oletools (wykrywanie i dekodowanie makr VBA w dokumentach Office: Word, Excel, PowerPoint). Sięgaj po ten skill przy \"sprawdź konfigurację poczty tej domeny klienta\", \"czy ten załącznik od klienta jest bezpieczny\", \"wyciągnij i przeanalizuj makro z tego pliku .xls/.doc/.ppt\" — pierwsza linia kontroli przed zaufaniem domenie albo otwarciem nieznanego pliku biurowego."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # checkdmarc + oleid/olevba — bezpieczeństwo domeny pocztowej i dokumentów Office
@@ -397,13 +398,6 @@ MTA-STS `enforce` → DNSSEC. Każdą zmianę DNS przygotuj w `dnscontrol` z pod
   - `oleid`/`olevba`: parsuj JSON (`-j`), nie tekstowy raport, do automatycznych bramek — pola
     `type` w `analysis` (`AutoExec`, `Suspicious`, `IOC`) są stabilnym kontraktem między wersjami,
     tekstowy format konsolowy nie jest.
-
-## 7. Licencja
-
-`checkdmarc`: **licencja MIT** — w pełni wolne, użycie komercyjne bez ograniczeń. `oletools`
-(`oleid`, `olevba`): **licencja BSD 2-Clause** — w pełni wolne, użycie komercyjne bez ograniczeń;
-projekt aktywnie rozwijany (Philippe Lagadec, decalage.info), oznaczony w banerze jako „WORK IN
-PROGRESS" (nie oznacza niestabilności API narzędzia, tylko ciągły rozwój nowych detekcji).
 
 ## Polecenia oletools: mraptor, msodde, oleobj, rtfobj
 

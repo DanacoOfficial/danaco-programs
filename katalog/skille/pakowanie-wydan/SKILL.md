@@ -1,7 +1,7 @@
 ---
 name: pakowanie-wydan
 description: "Budowa i podpisywanie paczek wydań oprogramowania — nfpm (buduje .deb, .rpm, .apk, archlinux i msix z jednego pliku YAML, bez rpmbuild/dpkg), rpm (podgląd, budowa i podpisywanie GPG paczek RPM) i osslsigncode (podpis Authenticode plików .exe/.msi certyfikatem klienta, ze znacznikiem czasu, z Linuksa). Sięgaj po ten skill, gdy trzeba spakować gotowy program/skrypt klienta do formatu instalowalnego przez menedżer pakietów systemu (Debian/Ubuntu, Fedora/RHEL, Alpine, Arch) albo podpisać plik wykonywalny Windows tak, by system nie ostrzegał przed „niezaufanym wydawcą”."
-license: nfpm — MIT. rpm — GPLv2+/LGPLv2+ (narzędzia RPM same w sobie wolne, bez ograniczeń komercyjnych użycia do budowy własnych paczek). osslsigncode — GPLv3. Wszystkie trzy bez ograniczeń użycia komercyjnego dla paczek/podpisów WŁASNEGO oprogramowania klienta.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # pakowanie-wydan — nfpm, rpm, osslsigncode
@@ -411,13 +411,3 @@ UWAGA na pułapkę makr RPM 6.x) → `rpm --checksig` jako ostatnia bramka (prze
 plików Windows: `osslsigncode sign` z PRAWDZIWYM certyfikatem klienta i znacznikiem czasu
 (przepisy 7 i 10, nigdy bez `-t` w produkcji) → `osslsigncode verify` jako bramka końcowa
 (przepis 8, z prawdziwym certyfikatem łańcuch zweryfikuje się w pełni, nie tylko zgodność skrótów).
-
-## 7. Licencja
-
-**nfpm** — licencja **MIT**. **rpm** (narzędzia RPM) — **GPLv2+/LGPLv2+**, wolne oprogramowanie.
-**osslsigncode** — **GPLv3**. Wszystkie trzy bez ograniczeń użycia komercyjnego do budowy,
-podpisywania i dystrybucji WŁASNEGO oprogramowania klienta (albo oprogramowania, do którego klient
-ma prawa) — te licencje dotyczą samych NARZĘDZI, nie nakładają żadnych warunków na paczki/pliki,
-które nimi zbudujesz lub podpiszesz. Certyfikat code-signing i klucz GPG użyte w PRODUKCJI to
-własność/licencja klienta (zakupiony certyfikat od urzędu certyfikacji, wygenerowany klucz GPG
-wydania) — przechowuj je jak każdy sekret, nigdy w repozytorium kodu ani w logach zadania.

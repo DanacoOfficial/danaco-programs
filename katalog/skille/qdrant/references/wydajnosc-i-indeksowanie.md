@@ -49,7 +49,7 @@ porównaj `indexed_vectors_count` z `points_count` w `GET /collections/NAZWA` i 
 ## 3. Wymuszenie budowy indeksu
 
 ```
-bash $SKILL_DIR/scripts/api.sh 25353 PATCH /collections/dok '{"optimizers_config":{"indexing_threshold":1000}}'
+bash $SKILL_DIR/scripts/api.sh 17490 PATCH /collections/dok '{"optimizers_config":{"indexing_threshold":1000}}'
 ```
 
 Obniżenie progu powoduje zbudowanie HNSW dla mniejszych segmentów. Po zmianie poczekaj na optymalizator i
@@ -58,7 +58,7 @@ sprawdź `indexed_vectors_count`. Trafność mierz zawsze po tej zmianie.
 ## 4. Indeks pola payload
 
 ```
-bash $SKILL_DIR/scripts/api.sh 25353 PUT /collections/dok/index '{"field_name":"klient","field_schema":"integer"}'
+bash $SKILL_DIR/scripts/api.sh 17490 PUT /collections/dok/index '{"field_name":"klient","field_schema":"integer"}'
 ```
 
 Indeks pola przyspieszył filtr z 3,7 ms do 0,5 ms (7 razy) bez utraty wyników. Dla izolacji danych
@@ -81,7 +81,7 @@ danych: rozkład wektorów wpływa na trafność.
 ## 7. Skrypt obciazenie-qdrant.py
 
 ```
-python3 $SKILL_DIR/scripts/obciazenie-qdrant.py --port 25353 --punkty 2000 --wymiar 32 --zapytania 20 --k 10
+python3 $SKILL_DIR/scripts/obciazenie-qdrant.py --port 17490 --punkty 2000 --wymiar 32 --zapytania 20 --k 10
 ```
 
 | Opcja | Domyślnie | Znaczenie |

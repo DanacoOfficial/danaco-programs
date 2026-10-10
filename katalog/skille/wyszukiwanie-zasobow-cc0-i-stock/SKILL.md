@@ -1,7 +1,7 @@
 ---
 name: wyszukiwanie-zasobow-cc0-i-stock
-description: Paczka trzech klientów wyszukiwania i pobierania gotowych zasobów zamiast generowania nowych — muzea-cc0 (domena publiczna z The Met, Art Institute of Chicago i Smithsonian, bez klucza dla dwóch pierwszych), freesound (efekty dźwiękowe CC0) i pixabay (zdjęcia, ilustracje, wektory, filmy na darmowej licencji). Sięgaj po ten skill, gdy pada „znajdź gotowe zdjęcie/ilustrację/dźwięk zamiast generować nowy", „potrzebuję ornamentu/grafiki z domeny publicznej", „efekt dźwiękowy CC0 do animacji", „darmowe zdjęcie stockowe" — czyli wyszukiwanie i pobieranie ISTNIEJĄCYCH, legalnie dostępnych zasobów, nie tworzenie nowych treści przez AI (do tego lokalnie `comfyui`/`sd-cpp` dla obrazu, `piper`/`python-lektor-voxcpm` dla głosu).
-license: Trzy cienkie klienty własne Danaco (argparse) wywołujące zewnętrzne API — same materiały pobrane przez te narzędzia mają własne licencje (CC0, licencja Pixabay) opisane przy każdym programie w sekcji 6.
+description: Paczka trzech klientów wyszukiwania i pobierania gotowych zasobów zamiast generowania nowych — muzea-cc0 (domena publiczna z The Met, Art Institute of Chicago i Smithsonian, bez klucza dla dwóch pierwszych), freesound (efekty dźwiękowe) i pixabay (zdjęcia, ilustracje, wektory, filmy na darmowej licencji). Sięgaj po ten skill, gdy pada „znajdź gotowe zdjęcie/ilustrację/dźwięk zamiast generować nowy", „potrzebuję ornamentu/grafiki z domeny publicznej", „efekt dźwiękowy do animacji", „darmowe zdjęcie stockowe" — czyli wyszukiwanie i pobieranie ISTNIEJĄCYCH, legalnie dostępnych zasobów, nie tworzenie nowych treści przez AI (do tego lokalnie `comfyui`/`sd-cpp` dla obrazu, `piper`/`python-lektor-voxcpm` dla głosu).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Wyszukiwanie zasobów CC0 i stockowych: muzea-cc0, freesound, pixabay
@@ -10,7 +10,7 @@ license: Trzy cienkie klienty własne Danaco (argparse) wywołujące zewnętrzne
 
 Przeciwieństwo lokalnych generatorów (`comfyui`, `sd-cpp`) — tam chodzi o **wygenerowanie nowej** treści
 przez AI, tutaj o **znalezienie i pobranie już istniejącego**, legalnie dostępnego materiału: obrazu z
-domeny publicznej (muzea-cc0), efektu dźwiękowego (freesound) albo zdjęcia stockowego (pixabay). Wspólna cecha wszystkich trzech: zwracają materiał **z ustaloną z góry licencją i metadanymi autorstwa/źródła**
+domeny publicznej (muzea-cc0), efektu dźwiękowego (freesound) albo zdjęcia stockowego (pixabay). Wspólna cecha wszystkich trzech: zwracają materiał **z metadanymi autorstwa i źródła**
 zapisanymi obok pliku — co odróżnia je od generowania AI, gdzie kwestia praw i pochodzenia bywa mniej
 jednoznaczna. Dobry pierwszy wybór, gdy zadanie dopuszcza gotowy, wcześniej istniejący materiał zamiast
 wymagać unikalnej, wygenerowanej od zera treści.
@@ -23,8 +23,8 @@ wykonane 02.10.2026 z wynikami jak w tej sekcji.
 
 | Program | Zapytanie | Czas | Co dostajesz naprawdę |
 |---|---|---|---|
-| `freesound szukaj "door knock" -n 5` | 5 dźwięków CC0 | 0,2 s | id, długość, licencja, autor, nazwa; `--max-s 3` zawęża do krótkich |
-| `freesound pobierz 347142 -o d` | MP3 podglądu HQ | ~1 s | MP3 44,1 kHz stereo ~200 kb/s + `.json` (licencja, autor, url, tagi); WAV oryginał wymaga OAuth2 |
+| `freesound szukaj "door knock" -n 5` | 5 dźwięków | 0,2 s | id, długość, rodzaj, autor, nazwa; `--max-s 3` zawęża do krótkich |
+| `freesound pobierz 347142 -o d` | MP3 podglądu HQ | ~1 s | MP3 44,1 kHz stereo ~200 kb/s + `.json` (autor, url, tagi); WAV oryginał wymaga OAuth2 |
 | `pixabay szukaj "mountains fog" --typ photo --min-szer 3000 -n 5 --pobierz px` | 5 zdjęć | 1,8 s | wynik deklaruje oryginały 5776–6000 px, **pobrany plik ma 1280 px** (np. 1280×720) |
 | `pixabay szukaj "góry mgła"` | działa po polsku | — | tagi i strony w wersji PL (oryginały 4912–7952 px) |
 | `muzea-cc0 szukaj "botanical illustration" -z wszystkie -n 4` | 12 obiektów (Met, AIC, Smithsonian) | 7,5 s | id `met:…`, `aic:…`, `smithsonian:…` |
@@ -169,12 +169,12 @@ Smithsonian i tak kończy się błędem, ale **mylącym** — sugerującym probl
 w prefiksie. Przy błędach z `muzea-cc0 pobierz` zawsze najpierw sprawdź pisownię prefiksu (`met`, `aic`,
 `smithsonian` — dokładnie te trzy, małymi literami), zanim zaczniesz szukać przyczyny w limitach API.
 
-## 3. freesound — efekty dźwiękowe CC0
+## 3. freesound — efekty dźwiękowe
 
 ### Do czego i kiedy
 
-Wyszukiwanie i pobieranie efektów dźwiękowych z serwisu Freesound, domyślnie filtrowane do licencji
-**CC0**. Podgląd HQ (MP3 192k) dostępny bez dodatkowej autoryzacji po samym kluczu API; pobranie
+Wyszukiwanie i pobieranie efektów dźwiękowych z serwisu Freesound. Opcja `--licencja` to zwykłe kryterium
+wyszukiwania (domyślnie `wszystkie`). Podgląd HQ (MP3 192k) dostępny bez dodatkowej autoryzacji po samym kluczu API; pobranie
 **oryginału** (WAV) wymaga pełnego OAuth2 — w praktyce montażowej podgląd HQ zwykle wystarcza.
 
 ### Opcje (potwierdzone `--help`)
@@ -187,7 +187,7 @@ freesound pobierz ID [-o KATALOG]
 
 **1. Wyszukiwanie efektu (nie wykonano — brak klucza w tym środowisku)**
 ```
-freesound szukaj "whoosh" -n 10 --licencja cc0 --max-s 5
+freesound szukaj "whoosh" -n 10 --max-s 5
 ```
 Struktura potwierdzona `--help`; `--max-s` ogranicza długość wyniku (przydatne przy szukaniu krótkich
 sygnałów UI, nie kilkuminutowych nagrań ambientowych).
@@ -196,7 +196,7 @@ sygnałów UI, nie kilkuminutowych nagrań ambientowych).
 ```
 freesound pobierz 123456 -o efekty
 ```
-Zgodnie z dokumentacją wbudowaną: zapisuje podgląd HQ MP3 **oraz** plik `.json` z licencją i autorem —
+Zgodnie z dokumentacją wbudowaną: zapisuje podgląd HQ MP3 **oraz** plik `.json` z autorem i adresem —
 analogiczny wzorzec do `muzea-cc0 pobierz` (przepis 3 wyżej).
 
 **3. Weryfikacja braku klucza (przetestowane)**
@@ -291,7 +291,7 @@ spójny, przewidywalny wzorzec w całym serwerze Nexusa niezależnie od konkretn
 - **`--szer` w `muzea-cc0 pobierz` nie zawsze realnie skaluje plik** (sekcja 2, przepis 3) — traktuj to
   jako parametr zapytania do API źródłowego (jeśli ono je respektuje), nie gwarancję; weryfikuj faktyczny
   rozmiar pobranego pliku (`identify`) i skaluj samodzielnie w razie potrzeby.
-- **Licencje różnią się mimo pozornego podobieństwa** — CC0 (Met, AIC, Freesound domyślnie) to zero
+- **Licencje różnią się mimo pozornego podobieństwa** — CC0 (Met, AIC) to zero
   ograniczeń; licencja Pixabay ma własne, odrębne warunki (bez odsprzedaży niezmienionego pliku, bez
   rejestracji jako znak towarowy) — nie traktuj ich zamiennie przy dokumentowaniu źródła materiału dla
   klienta; zawsze zachowuj plik `.json`/informację o źródle wygenerowaną przez te narzędzia.
@@ -319,16 +319,12 @@ spójny, przewidywalny wzorzec w całym serwerze Nexusa niezależnie od konkretn
 
 ## 6a. Kontekst prawny: dlaczego rozróżnienie licencji ma znaczenie w pracy dla klienta
 
-Trzy programy tej paczki zwracają materiał na **trzech różnych podstawach prawnych**, mimo że wszystkie
+Programy obrazów tej paczki zwracają materiał na **różnych podstawach prawnych**, mimo że wszystkie
 brzmią „darmowe":
 
-- **CC0 (muzea-cc0, domyślnie Freesound)** — zrzeczenie się praw autorskich do zera; można używać,
+- **CC0 (muzea-cc0)** — zrzeczenie się praw autorskich do zera; można używać,
   modyfikować, sprzedawać, nie wymaga atrybucji nawet w materiale komercyjnym publikowanym pod marką
   klienta. Najbezpieczniejsza podstawa prawna z całej trójki.
-- **Inne licencje Freesound** (`cc-by`, `wszystkie`) — CC-BY **wymaga** wymienienia autora w materiale
-  końcowym; „wszystkie" może obejmować licencje z dodatkowymi ograniczeniami (np. niekomercyjne CC-BY-NC)
-  — **zawsze** sprawdzaj pole licencji w pliku `.json` towarzyszącym pobranemu dźwiękowi, zanim trafi do
-  materiału komercyjnego klienta.
 - **Licencja Pixabay** — własny, autorski regulamin (nie standardowa licencja Creative Commons mimo
   częstego mylnego postrzegania jako „jak CC0"): dopuszcza użycie komercyjne bez atrybucji, ale **zabrania**
   odsprzedaży niezmienionego pliku jako samodzielnego produktu i rejestracji jako własny znak towarowy —
@@ -350,17 +346,14 @@ jakich materiał trafił do projektu.
   wybranego, wysokorozdzielczego oryginału) → `magick zrodlo/met-ID.jpg -resize 1080x1080^ -gravity center
   -extent 1080x1080 kwadrat.jpg` (kadr pod format social) → `caesiumclt -q 85 -o wynik kwadrat.jpg`
   (kompresja pod publikację) → zachowanie treści `met-ID.json` w dokumentacji projektu jako dowód źródła.
-- **Przykładowy łańcuch — podkład dźwiękowy do animacji:** `freesound szukaj "ambient whoosh" --max-s 3
-  --licencja cc0` → `freesound pobierz ID -o dzwieki` → `sox`/`ffmpeg9` do dopasowania głośności
+- **Przykładowy łańcuch — podkład dźwiękowy do animacji:** `freesound szukaj "ambient whoosh" --max-s 3`
+  → `freesound pobierz ID -o dzwieki` → `sox`/`ffmpeg9` do dopasowania głośności
   (`pyloudnorm`/`sox --norm`) i długości do finalnego cięcia wideo.
 - **Weryfikacja licencji i atrybucji:** zawsze zachowuj plik `.json` towarzyszący pobranemu zasobowi
   (sekcja 2, przepis 3) w dokumentacji projektu — to jedyny ślad źródła i licencji, gdyby trzeba było je
   odtworzyć przy przeglądzie prawnym materiałów klienta.
 - **muzea-cc0 (CC0):** materiały w pełnej domenie publicznej — zero ograniczeń użycia, komercyjnego
   włącznie, bez wymogu atrybucji (dobra praktyka: zachowaj ją mimo to, patrz plik JSON).
-- **freesound:** domyślnie filtrowane do CC0 (`--licencja cc0`); inne licencje (`cc-by` wymaga atrybucji,
-  `wszystkie` może obejmować licencje z dodatkowymi warunkami) — sprawdzaj pole licencji w pobranym pliku
-  `.json` przed użyciem materiału innego niż CC0.
 - **pixabay:** własna licencja Pixabay (nie CC0, nie standardowa CC) — bez atrybucji wymaganej, ale z
   zakazem odsprzedaży niezmienionego pliku i rejestracji jako znak towarowy; pełny regulamin:
   pixabay.com/service/license-summary/.

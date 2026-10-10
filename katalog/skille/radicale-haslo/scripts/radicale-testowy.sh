@@ -27,7 +27,7 @@ RADICALE_PID=$!
 trap 'kill "$RADICALE_PID" 2>/dev/null' EXIT
 
 for _ in $(seq 1 50); do
-    kod="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$URL/")"
+    kod="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$URL/" || true)"
     if [ "$kod" != "000" ]; then
         return 0 2>/dev/null || exit 0
     fi

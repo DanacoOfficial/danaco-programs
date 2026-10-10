@@ -40,7 +40,7 @@ Wnioski z tabeli:
 
 ### Mapy HDRI na serwerze
 
-Na serwerze leży 997 map HDRI Poly Haven w rozdzielczości 2K (licencja CC0):
+Na serwerze leży 997 map HDRI Poly Haven w rozdzielczości 2K:
 
 ```text
 /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/*.hdr

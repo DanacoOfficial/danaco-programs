@@ -1,7 +1,7 @@
 ---
 name: opentelemetry-instrument
 description: "Uruchamia program Pythona z automatycznym śledzeniem OpenTelemetry (opentelemetry-instrument 0.58b0 ze środowiska semgrep): ślady trafiają przez OTLP do kolektora albo na konsolę, bez zmian w kodzie aplikacji. Sięgaj po opentelemetry-instrument przy „ślady OpenTelemetry aplikacji Pythona”, „tracing bez zmian w kodzie”, „wysyłka śladów do Jaegera przez OTLP”, „ile kosztuje instrumentacja”, „dlaczego w Jaegerze jest unknown_service”. Działa tylko z interpreterem środowiska semgrep; aplikacja w innym Pythonie wymaga opentelemetry-distro w swoim venv."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program opentelemetry-instrument: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0315
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Narzut instrumentacji i pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -59,7 +58,7 @@ Może więc zniknąć przy przebudowie tego środowiska.
 | Podgląd i przeszukiwanie śladów | `jaeger` | odbiorca OTLP |
 | Aplikacja w venv projektu | `opentelemetry-instrument` z tego venv | wersja z `PATH` działa tylko z interpreterem środowiska `semgrep` |
 | Zarządzanie venv i zależnościami projektu | `uv` | `uv add opentelemetry-distro opentelemetry-exporter-otlp` |
-| Serwer ASGI obsługujący aplikację | `uvicorn` | osobny skill |
+| Serwer ASGI obsługujący aplikację | `granian` albo `gunicorn` z workerem ASGI | osobne skille |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -166,7 +165,7 @@ Listę brakujących pokaże `opentelemetry-bootstrap -a requirements` (tylko odc
 
 ## 6. Przepisy
 
-Przepisy używają interpretera środowiska `semgrep` (`$S`), serwera `uvicorn` ze skryptu `minimalna.py` i klienta `klient-http.py`.
+Przepisy używają interpretera środowiska `semgrep` (`$S`), serwera `uvicorn` uruchamianego modułem z tego samego środowiska (`$S/python -m uvicorn`, polecenia `uvicorn` nie ma w `PATH`) dla skryptu `minimalna.py` i klienta `klient-http.py`.
 Wszystkie pliki robocze powstają w bieżącym katalogu.
 
 ### 6.1. Instrumentacja skryptu: konsola i próba dostawcy
@@ -188,14 +187,14 @@ Pod `opentelemetry-instrument` jest to `TracerProvider`; ta sama kontrola jest p
 # limit: 180
 S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
-uvicorn minimalna:app --host 127.0.0.1 --port 20826 --log-level warning &
+$S/python -m uvicorn minimalna:app --host 127.0.0.1 --port 20826 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20826 /
 OTEL_SERVICE_NAME=klient-test OTEL_TRACES_EXPORTER=console OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none \
   opentelemetry-instrument $S/python klient-http.py 20 20826 / > otel.out
 echo "spany: $(grep -c '"trace_id"' otel.out)"
 grep -o 'klient-test' otel.out | sort -u
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: spany: 20
 # oczekiwane: klient-test
 ```
@@ -208,13 +207,13 @@ Dwadzieścia żądań `requests` daje dwadzieścia spanów, każdy z nazwą usł
 # limit: 180
 S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
-uvicorn minimalna:app --host 127.0.0.1 --port 20827 --log-level warning &
+$S/python -m uvicorn minimalna:app --host 127.0.0.1 --port 20827 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20827 /
 OTEL_TRACES_EXPORTER=console OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none \
   opentelemetry-instrument $S/python klient-http.py 1 20827 / > otel.out
 grep -o 'unknown_service' otel.out | sort -u
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: unknown_service
 ```
 
@@ -226,13 +225,13 @@ Bez `OTEL_SERVICE_NAME` ślady trafiają pod nazwę `unknown_service` (w Jaegerz
 # limit: 180
 S=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin
 cp "$SKILL_DIR/scripts/minimalna.py" "$SKILL_DIR/scripts/klient-http.py" .
-uvicorn minimalna:app --host 127.0.0.1 --port 20828 --log-level warning &
+$S/python -m uvicorn minimalna:app --host 127.0.0.1 --port 20828 --log-level warning &
 P=$!
 bash "$SKILL_DIR/scripts/czekaj-na-gotowosc.sh" 20828 /
 OTEL_SERVICE_NAME=klient-test OTEL_TRACES_EXPORTER=none OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none \
   opentelemetry-instrument $S/python klient-http.py 5 20828 / > otel.out
 echo "spany: $(grep -c '"trace_id"' otel.out || true)"
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 # oczekiwane: spany: 0
 ```
 
@@ -339,29 +338,16 @@ Instrumentację uznaj za działającą, gdy:
 Przy wysyłce OTLP sprawdź ślady w odbiorcy pod właściwą nazwą usługi.
 Polecenia i lista kontrolna: `references/pulapki-i-weryfikacja.md`.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-`opentelemetry-instrument` i pakiety OpenTelemetry (distro, instrumentacje) są udostępniane na licencji Apache 2.0.
-
-Licencja zezwala na:
-
-- dowolne użycie, w tym komercyjne;
-- modyfikację;
-- redystrybucję.
-
-Warunki: zachowanie noty licencyjnej i informacji o zmianach.
-Licencja dotyczy programu, nie śladów, które generujesz.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Pierwsza próba śledzenia skryptu
+### 9.1. Pierwsza próba śledzenia skryptu
 
 1. Skopiuj `scripts/skrypt-probny.py` do bieżącego katalogu.
 2. Uruchom go pod `opentelemetry-instrument` z eksporterem `console`, wyłączonymi metrykami i logami.
 3. Sprawdź, że wypisał `hej` oraz `TracerProvider`.
 4. Jeśli widzisz `brak opentelemetry`, uruchomiłeś niewłaściwy interpreter.
 
-### 10.2. Podgląd spanów aplikacji
+### 9.2. Podgląd spanów aplikacji
 
 1. Ustaw `OTEL_SERVICE_NAME` na nazwę aplikacji.
 2. Ustaw `OTEL_TRACES_EXPORTER=console` oraz `OTEL_METRICS_EXPORTER=none` i `OTEL_LOGS_EXPORTER=none`.
@@ -369,7 +355,7 @@ Licencja dotyczy programu, nie śladów, które generujesz.
 4. Policz spany: `grep -c '"trace_id"' plik`.
 5. Sprawdź atrybuty HTTP i nazwę usługi w pliku.
 
-### 10.3. Wysyłka do Jaegera
+### 9.3. Wysyłka do Jaegera
 
 1. Upewnij się, że odbiorca OTLP nasłuchuje (przykład z rejestru: `http://127.0.0.1:4318`).
 2. Ustaw `OTEL_SERVICE_NAME` i `OTEL_EXPORTER_OTLP_ENDPOINT`.
@@ -377,21 +363,21 @@ Licencja dotyczy programu, nie śladów, które generujesz.
 4. Znajdź ślady w odbiorcy pod nazwą usługi.
 5. Jeśli widzisz `unknown_service`, popraw `OTEL_SERVICE_NAME`.
 
-### 10.4. Przejście na venv projektu
+### 9.4. Przejście na venv projektu
 
 1. W katalogu projektu: `uv add opentelemetry-distro opentelemetry-exporter-otlp`.
 2. Z venv projektu: `opentelemetry-bootstrap -a install`.
 3. Z venv projektu: `OTEL_SERVICE_NAME=nazwa opentelemetry-instrument python aplikacja.py`.
 4. Zweryfikuj ślady jak w rozdziale 8.
 
-### 10.5. Ocena kosztu śledzenia
+### 9.5. Ocena kosztu śledzenia
 
 1. Wykonaj pomiar z `references/narzut-i-pomiary.md` na własnym kodzie.
 2. Porównaj czas na żądanie bez instrumentacji i z eksporterem `none`.
 3. Dodaj eksporter docelowy i porównaj ponownie.
 4. Gdy narzut jest za duży, włącz próbkowanie albo wyłącz śledzenie.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -405,7 +391,7 @@ Licencja dotyczy programu, nie śladów, które generujesz.
 | próbkowanie | zapisywanie tylko części śladów |
 | `semgrep` | środowisko Pythona, z którego pochodzi polecenie |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy muszę zmieniać kod aplikacji?**
 Nie. Instrumentacja jest automatyczna.
@@ -428,7 +414,7 @@ Około 0,03–0,08 ms na wywołanie; w pomiarze +13 % z eksporterem `none` i +30
 **Czy to polecenie przetrwa przebudowę środowiska?**
 Niekoniecznie; jest zależnością środowiska `semgrep`.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Użyto interpretera środowiska `semgrep` albo venv z distro.
 - [ ] Ustawiono `OTEL_SERVICE_NAME`.
@@ -438,7 +424,7 @@ Niekoniecznie; jest zależnością środowiska `semgrep`.
 - [ ] Serwery próbne zatrzymano po numerze procesu.
 - [ ] Pliki próbne usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -1,7 +1,7 @@
 ---
 name: generatory-i-kontrola-ikon-svg
 description: "Pięć narzędzi Node.js tworzących pełny łańcuch produkcji ikon z plików SVG — poprawa ikon rysowanych obrysem do wypełnień (`oslllo-svg-fixer`), kontrola jakości SVG wg reguł (`svglint`), sprite SVG do jednego pliku (`svg-sprite`), font ikon WOFF2/CSS/HTML (`fantasticon`) i komplet ikon/ekranów startowych aplikacji Android/iOS/PWA z jednego logo (`capacitor-assets`). Sięgaj po ten skill przy: „mam ikony liniowe (Lucide/Tabler), trzeba z nich zrobić font ikon\", „sprawdź zestaw ikon marki przed wydaniem\", „jeden plik sprite zamiast dziesiątek SVG na stronie\", „ikony aplikacji Capacitor/Ionic/PWA z jednego logo 1024 px\"."
-license: oslllo-svg-fixer, svglint, svg-sprite, fantasticon, capacitor-assets — wszystkie MIT, wolne komercyjnie.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Generatory i kontrola ikon SVG
@@ -396,9 +396,3 @@ kompresja sprite'u).
   nie kwadraciki „brak glifu".
 - `capacitor-assets`: `magick identify -format "%wx%h %[pixel:p{5,5}]" plik.webp` na próbce
   wygenerowanych rozmiarów — potwierdza wymiar i kolor tła zgodnie z parametrami wywołania.
-
-## 10. Licencja
-
-Wszystkie pięć narzędzi (`oslllo-svg-fixer`, `svglint`, `svg-sprite`, `fantasticon`,
-`capacitor-assets`) — licencja **MIT**, wolne do użytku komercyjnego bez ograniczeń. Brak modeli AI,
-brak wymaganych kluczy API, praca w pełni offline na plikach lokalnych.

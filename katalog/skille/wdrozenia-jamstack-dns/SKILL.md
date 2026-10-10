@@ -1,6 +1,7 @@
 ---
 name: wdrozenia-jamstack-dns
 description: "Strefy DNS jako kod (dnscontrol 5.2: import istniejącej strefy, check, preview, push, SPF/DMARC/CAA) oraz lokalny build i test stron JAMstack przed wdrożeniem na Cloudflare Workers/Pages (wrangler 4.142 z silnikiem workerd), Netlify (netlify-cli 27.10) i Vercel (CLI 60.1). Sięgaj po ten skill, gdy trzeba przygotować lub zmienić rekordy DNS domeny klienta z podglądem różnic, przenieść strefę do repozytorium, sprawdzić stronę statyczną z nagłówkami bezpieczeństwa w lokalnym Workerze, zbudować projekt Netlify/Vercel bez konta albo ocenić, co jest potrzebne do prawdziwego wdrożenia (tokeny)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Wdrożenia JAMstack i DNS jako kod
@@ -215,8 +216,3 @@ DNS: `dnscontrol preview` = 0 zmian po `push`; `dig` u serwera autorytatywnego i
 `checkdmarc` (skill `bezpieczenstwo-poczty-i-biura`) dla SPF/DMARC; `testssl-sh` po zmianie CAA lub
 adresu. Strony: `curl -sI` (statusy, nagłówki), `chrome-for-testing` (zrzut), `lighthouse`/`pa11y`.
 Hosting na własnym serwerze — skill `caddy`.
-
-## 8. Licencja
-
-dnscontrol — MIT; wrangler i workerd — Apache-2.0/MIT; netlify-cli — MIT; vercel CLI — Apache-2.0.
-Konta i usługi platform podlegają ich własnym regulaminom.

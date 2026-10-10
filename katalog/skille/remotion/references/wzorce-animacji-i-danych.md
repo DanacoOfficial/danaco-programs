@@ -1,4 +1,14 @@
+---
+skill: remotion
+danaco-id: danaco-id-1166
+program: remotion
+plik: references/wzorce-animacji-i-danych.md
+temat: "interpolate i spring, Sequence i Series, masowa generacja wariantów, pakiety dodatkowe szablonu, debugowanie klatkami"
+---
+
 # Wzorce animacji, masowa generacja i pakiety dodatkowe — pogłębienie
+
+Kiedy czytać ten plik: gdy budujesz własną kompozycję (dobór interpolate albo spring, kolejne sceny), generujesz serię filmów z CSV lub JSON albo szukasz pakietu `@remotion/*` z szablonu (przejścia, Lottie, three.js, napisy).
 
 ## `interpolate` vs `spring` — dwa podstawowe narzędzia animacji
 
@@ -111,6 +121,11 @@ for klatka in 0 10 20 30; do
 done
 ```
 
-Każde wywołanie `still` to ~2 s (patrz przepis 4 głównego pliku) — znacznie szybsza pętla iteracji niż
+Każde wywołanie `still` to kilka sekund (przepis „Klatka kontrolna” w SKILL.md) — znacznie szybsza pętla iteracji niż
 pełny render 2-sekundowego klipu (2,8 s) przy każdej drobnej korekcie krzywej animacji, a przy
 dłuższych/bardziej złożonych kompozycjach różnica rośnie proporcjonalnie do całkowitej liczby klatek.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `remotion` · danaco-id-1166 · plik `references/wzorce-animacji-i-danych.md`

@@ -1,62 +1,96 @@
-# resvg — pełna tabela flag i checklisty diagnostyczne
+---
+skill: resvg
+danaco-id: danaco-id-0604
+program: resvg
+plik: references/flagi-i-diagnostyka.md
+temat: "Pełna tabela opcji resvg 0.48.1, diagnoza znikającego tekstu, porównanie rendererów, kompresja PNG"
+---
 
-Materiał uzupełniający do `SKILL.md`. Wersja programu: 0.48.1.
+# resvg — opcje i diagnostyka
 
-## Pełna tabela flag (`resvg --help`)
+Kiedy czytać ten plik: gdy przepisy z `SKILL.md` nie wystarczają — potrzebna jest opcja spoza
+głównej tabeli, napis zniknął albo wygląda inaczej niż w projekcie, dwa renderery dają różny obraz
+albo PNG trzeba przygotować do publikacji. Liczby pochodzą z prób na serwerze z 01.10 i 10.10.2026.
 
-| Flaga | Domyślna wartość | Znaczenie praktyczne |
+## Pełna tabela opcji (`resvg --help`, wersja 0.48.1)
+
+| Opcja | Domyślnie | Uwagi praktyczne |
 |---|---|---|
-| `-w`, `--width` | — (natywny rozmiar `viewBox`) | szerokość docelowa w px, wysokość skaluje się proporcjonalnie |
-| `-h`, `--height` | — | analogicznie dla wysokości |
-| `-z`, `--zoom` | 1.0 | mnożnik rozmiaru natywnego, niezależny od `viewBox` |
-| `--dpi` | 96 | rozdzielczość dla jednostek fizycznych (mm/cm/in) w SVG |
-| `--background` | brak (przezroczyste) | kolor tła: nazwa CSS, `#rgb`, `#rrggbb` |
-| `--stylesheet` | brak | wstrzykuje arkusz CSS przy rozwiązywaniu stylów — przydatne do podmiany kolorów marki bez edycji źródła SVG |
-| `--languages` | `en` | lista języków dla `systemLanguage` (SVG z wariantami tekstu per język) |
-| `--shape-rendering` | `geometricPrecision` | `optimizeSpeed` przy dużych plikach, gdy jakość krawędzi nieistotna |
-| `--text-rendering` | `optimizeLegibility` | wpływa na kerning/ligatury |
-| `--image-rendering` | `optimizeQuality` | `pixelated` do zachowania ostrych pikseli (np. ikony 1-bitowe powiększane) |
-| `--resources-dir` | katalog pliku wejściowego | wymuś inny katalog bazowy dla ścieżek względnych — obowiązkowe przy `stdin` |
-| `--font-family` | Times New Roman | font domyślny gdy SVG nie deklaruje `font-family` |
-| `--font-size` | 12 | rozmiar domyślny |
-| `--serif-family` / `--sans-serif-family` / `--cursive-family` / `--fantasy-family` / `--monospace-family` | Times New Roman / Arial / Comic Sans MS / Impact / Courier New | mapowanie generycznych rodzin CSS — **na tym serwerze te domyślne nazwy też mogą się nie mapować, jeśli fontconfig nie ma dokładnie takiej nazwy; zawsze podawaj realną nazwę z `fc-list`** |
-| `--use-font-file` | — | wielokrotna, ładuje konkretny plik fontu |
-| `--use-fonts-dir` | — | wielokrotna, ładuje cały katalog (np. `/danaco-nexus/danaco-programs/zasoby/kroje`) |
-| `--skip-system-fonts` | wyłączone | pomija skanowanie systemu — szybsze, deterministyczne, wymaga jawnych fontów |
-| `--list-fonts` | — | wypisuje załadowane fonty, nie renderuje |
-| `--query-all` | — | lista ID + bbox, nie renderuje |
-| `--export-id` | — | renderuj tylko wskazany element |
-| `--export-area-page` | wyłączone | przy `--export-id`: zachowaj rozmiar całej strony |
-| `--export-area-drawing` | wyłączone | przytnij do faktycznej treści (nie działa razem z `--export-id`) |
-| `--perf` | wyłączone | czasy faz: Reading, XML Parsing, FontDB, SVG Parsing, Rendering, Saving |
-| `--quiet` | wyłączone | wycisza ostrzeżenia — **nie używaj przy pierwszym teście nowego pliku** |
+| `-w`, `--width`; `-h`, `--height` | rozmiar z pliku | jedna z nich skaluje proporcjonalnie; obie naraz mieszczą rysunek w ramce bez dopełnienia |
+| `-z`, `--zoom` | 1 | mnożnik rozmiaru z pliku |
+| `--dpi` | 96 | zakres 10–4000; tylko dla wymiarów w `mm`, `cm`, `in` |
+| `--background` | przezroczyste | nazwa CSS albo `#rgb`, `#rrggbb` |
+| `--stylesheet` | — | dodatkowy CSS przy rozwiązywaniu stylów; warianty kolorów marki bez edycji pliku |
+| `--languages` | `en` | wybór gałęzi `<switch systemLanguage>` |
+| `--shape-rendering` | `geometricPrecision` | `crispEdges` wyłącza wygładzanie krawędzi kształtów (piksel-art, siatki) |
+| `--text-rendering` | `optimizeLegibility` | także `optimizeSpeed`, `geometricPrecision` |
+| `--image-rendering` | `optimizeQuality` | `pixelated` przy powiększaniu osadzonych bitmap bez rozmycia |
+| `--resources-dir` | katalog pliku wejściowego | obowiązkowe przy czytaniu ze stdin, gdy SVG ma `<image>` z plikiem |
+| `--font-family` | Times New Roman | krój dla elementów bez `font-family` |
+| `--font-size` | 12 | zakres 1–192 |
+| `--serif-family`, `--sans-serif-family`, `--cursive-family`, `--fantasy-family`, `--monospace-family` | Times New Roman, Arial, Comic Sans MS, Impact, Courier New | żadnego z tych krojów nie ma na serwerze |
+| `--use-font-file`, `--use-fonts-dir` | — | wielokrotne; dokładają kroje do bazy |
+| `--skip-system-fonts` | wyłączone | bez skanowania systemu; szybciej i powtarzalnie, ale wtedy tylko kroje podane jawnie |
+| `--list-fonts` | — | lista wczytanych krojów i mapowań ogólnych |
+| `--query-all` | — | `id,x,y,szer,wys` każdego elementu z `id`; bez renderu |
+| `--export-id` | — | jeden element, PNG przycięty do jego ramki |
+| `--export-area-page` | wyłączone | z `--export-id`: płótno całej strony, element w swoim miejscu |
+| `--export-area-drawing` | wyłączone | render całej sceny przycięty do treści; z `--export-id` ignorowane z ostrzeżeniem |
+| `--perf` | — | czasy faz: Reading, XML Parsing, FontDB, SVG Parsing, Rendering, Saving |
+| `--quiet` | — | wycisza ostrzeżenia, czyli jedyny sygnał zgubionego tekstu i błędnych kolorów |
+| `-c` | — | PNG na stdout (potoki do `magick png:-`) |
 
-## Checklista diagnostyczna „tekst zniknął z renderu”
+## Napis zniknął albo ma inny krój — lista kontrolna
 
-1. `resvg --query-all plik.svg` — czy ID elementu tekstowego w ogóle jest na liście? Jeśli nie: font się nie zmapował, element wypadł z drzewa.
-2. `grep -o 'font-family="[^"]*"' plik.svg` — jakie nazwy fontów są w pliku? Czy to nazwy generyczne (`sans-serif`, `serif`) czy konkretne?
-3. `fc-list | grep -i "NAZWA_Z_PLIKU"` — czy fontconfig zna dokładnie tę nazwę? Uwaga: nazwy w plikach zmiennoprzecinkowych (`Inter[opsz,wght].ttf`) rejestrują się pod nazwą rodziny bez nawiasu (np. po prostu „Inter”), sprawdź faktyczny wpis w `fc-list`.
-4. Jeśli nazwa się nie zgadza: albo popraw `font-family` w źródle SVG na potwierdzoną nazwę, albo wymuś przez `--sans-serif-family "Nazwa"` (gdy SVG używa generycznej rodziny) lub `--use-font-file ścieżka.ttf --skip-system-fonts` (pełna kontrola, pomija fontconfig).
-5. Uruchom ponownie z `--list-fonts` i porównaj z oczekiwaną nazwą — `--list-fonts` pokazuje realnie załadowane rodziny/warianty.
-6. Renderuj ponownie i sprawdź `--query-all` — element tekstowy powinien się teraz pojawić z niezerowym bboxem.
+1. `resvg --query-all plik.svg` — czy `id` elementu tekstowego jest na liście? Brak oznacza, że
+   krój się nie dopasował i element wypadł z drzewa.
+2. `grep -o 'font-family="[^"]*"' plik.svg` — nazwa ogólna (`sans-serif`, `serif`) czy konkretna?
+3. `fc-list : family | grep -i 'nazwa'` — czy fontconfig zna tę nazwę dokładnie? Kroje zmienne
+   (`Inter[opsz,wght].ttf`) rejestrują się pod nazwą rodziny bez nawiasu.
+4. Naprawa: prawdziwa nazwa w pliku; albo `--sans-serif-family "Noto Sans"` przy nazwie ogólnej;
+   albo `--use-font-file krój.ttf --skip-system-fonts` dla pełnej kontroli.
+5. Uwaga na mapowanie `--serif-family`: resvg używa kroju szeryfowego jako zastępstwa za każdy
+   nieznaleziony krój. Gdy `serif` wskazuje istniejący krój, literówka w nazwie kroju marki nie daje
+   już ostrzeżenia, tylko inny krój w PNG (sprawdzone: „Brak Kroju” wyrenderowany Noto Serif).
+6. W logo zamień napis na krzywe (`hb-view --output-format=svg`, `inkscape --export-text-to-path`)
+   — wtedy żaden renderer nie zależy od krojów na maszynie.
 
-## Skrypt pomocniczy: wsadowy eksport ikon z arkusza SVG
+## Porównanie rendererów na tym samym pliku
 
-`scripts/wytnij_ikony.sh` w tym skillu wycina wszystkie elementy najwyższego poziomu z atrybutem `id` z jednego pliku „arkusza” SVG (np. eksport zestawu ikon z jednym `viewBox` i wieloma `<g id="...">`) do osobnych plików PNG o zadanej szerokości. Użycie:
+Logo 400×200 z gradientem i tekstem, render do 800 px (01.10.2026):
 
-```
-scripts/wytnij_ikony.sh arkusz.svg katalog-wyjsciowy 128
-```
+| Renderer | Czas | PNG | PSNR wobec resvg |
+|---|---|---|---|
+| `resvg -w 800` | 0,05 s | 58 986 B | — |
+| `rsvg-convert -w 800` | 0,04 s | 53 775 B | 50,1 dB |
+| `inkscape --export-width=800` | 0,21 s | 217 325 B | 49,5 dB |
+| `tvg-svg2png -r 800x400` | 0,03 s | 11 155 B | napis pominięty |
 
-Skrypt najpierw woła `--query-all`, żeby uzyskać listę ID, potem dla każdego ID woła `--export-id` z `--export-area-page`, żeby zachować spójną pozycję elementów względem siebie (przydatne przy siatkach ikon, gdzie pozycja ma znaczenie w dalszym montażu).
+PSNR około 50 dB to różnice tylko w wygładzaniu krawędzi. Wybieraj renderer po funkcjach (PDF —
+`rsvg-convert`, filtry i `--query-all` — resvg, edycja — `inkscape`), a różnicę ponad 1% pikseli
+(`magick compare -metric AE -fuzz 5%`) traktuj jako błąd w pliku (brak kroju, nieobsługiwany filtr).
 
-## Porównanie z alternatywami na serwerze
+## Kompresja PNG po renderze
 
-| Zadanie | Najlepsze narzędzie | Dlaczego nie resvg |
+| Wariant | Rozmiar | Jakość |
 |---|---|---|
-| Szybki podgląd bez wymogu wierności (np. miniatura w liście plików) | `rsvg-convert` | nieco szybszy start, wystarczająco wierny dla miniatur |
-| Optymalizacja kodu SVG przed publikacją web | `svgo` | resvg nie modyfikuje źródła |
-| Edycja geometrii, tekstu, warstw SVG | `inkscape` (wiersz poleceń) | resvg tylko renderuje |
-| SVG z animacją (SMIL/CSS) — zrzut animowanej klatki | `chrome --headless --screenshot` / Playwright | resvg nie wykonuje animacji ani JS |
-| Rasteryzacja strony PDF | `mutool draw` / `pdftoppm` | to nie jest SVG |
-| Wektoryzacja bitmapy do SVG (kierunek odwrotny) | `potrace`, `vtracer` (w `python-druk`) | resvg tylko SVG→PNG, nie odwrotnie |
+| resvg, surowy | 58 986 B | — |
+| `oxipng -o 3 --strip safe` | 16 130 B | bezstratnie |
+| `pngquant --quality 80-95` | 10 697 B | PSNR 45,6 dB |
+| `cwebp -q 90` | 9 984 B | PSNR 46,0 dB |
+
+Logo i ikony: `oxipng` zawsze, `pngquant` przy publikacji na stronie. Przezroczystość zachowują
+wszystkie trzy.
+
+## Wydajność
+
+- Logo i ikony: 2–60 ms na plik; najdroższa jest budowa bazy krojów (ok. 12 ms, `--perf`, faza
+  FontDB), ponoszona przez każdy proces osobno.
+- resvg nie ma trybu wsadowego. Setki plików: `parallel -j 8 resvg -w 128 {} {.}.png ::: *.svg`
+  albo `--skip-system-fonts --use-font-file …`, które pomija skanowanie systemu.
+- Render 8000 px szerokości logo trwa ułamek sekundy; ogranicza pamięć, nie czas.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `resvg` · danaco-id-0604 · plik `references/flagi-i-diagnostyka.md`

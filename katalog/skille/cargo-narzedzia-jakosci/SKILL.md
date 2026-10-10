@@ -1,6 +1,7 @@
 ---
 name: cargo-narzedzia-jakosci
 description: "Bramki jakości projektu Rust: cargo-audit (podatności i nieutrzymywane paczki z bazy RustSec w Cargo.lock), cargo-llvm-cov (pokrycie regionów i progi --fail-under-*), cargo-fuzz (libFuzzer na stabilnym rustc, minimalizacja crasha, test regresyjny) i cargo-binstall (gotowe binarki narzędzi zamiast kompilacji). Sięgaj przy „sprawdź zależności Rust pod kątem podatności”, „ile kodu pokrywają testy”, „sfuzzuj parser”, „zainstaluj narzędzie cargo bez kompilowania”, „przygotuj CI dla projektu Rust”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # cargo-narzedzia-jakosci — audit, llvm-cov, fuzz, binstall
@@ -14,7 +15,7 @@ description: "Bramki jakości projektu Rust: cargo-audit (podatności i nieutrzy
 | Czy parser/dekoder wytrzyma dowolne dane? | `cargo fuzz` | crash z plikiem reprodukującym | nie sprawdza poprawności wyniku, tylko awarie i asercje |
 | Narzędzie CLI z crates.io bez kompilacji | `cargo binstall` | binarka w sekundy | — |
 
-Polityka licencji, duplikaty wersji, dozwolone źródła i nieużywane zależności: skill
+Polityka zależności, duplikaty wersji, dozwolone źródła i nieużywane zależności: skill
 `cargo-audyt-zaleznosci` (cargo-deny, cargo-machete). Projekt wielojęzyczny: `osv-scanner`,
 `trivy`.
 
@@ -224,12 +225,10 @@ regresyjnymi).
 
 ## 9. Łączenie z innymi programami
 
-- `cargo-audyt-zaleznosci` — cargo-deny (licencje, bany, źródła), cargo-machete.
+- `cargo-audyt-zaleznosci` — cargo-deny (bany, źródła, polityka zależności), cargo-machete.
 - `testy-mutacyjne-i-pokrycie` — `cargo mutants`, diff-cover na lcov z sekcji 4.
 - `testy-mutacyjne-i-wlasciwosciowe` — proptest zamiast fuzzingu dla logiki.
 - `clang` — te same mechanizmy LLVM (libFuzzer, llvm-cov) dla C/C++.
 - `osv-scanner`, `trivy` — audyt repozytorium wielojęzycznego, obrazy kontenerów.
 - `bramka` — szybkie testy i pokrycie zmian w pętli pracy agenta.
 
-Licencje: cargo-audit, cargo-llvm-cov, cargo-fuzz — MIT/Apache-2.0; cargo-binstall — GPL-3.0
-(samo narzędzie); baza RustSec — CC0.

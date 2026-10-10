@@ -25,7 +25,7 @@ sprawdzić stan wdrożenia. Plan wdrożenia i kandydaci na poprawki kodu są w `
 
 ## 1. Uprawnienia: dlaczego root
 
-Program montuje z opcją `AllowOther`, wpisaną na stałe w kodzie źródłowym (`/danaco-nexus/danaco-services/trash-fs/main.go`),
+Program montuje z opcją `AllowOther`, wpisaną na stałe w kodzie źródłowym (`/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse/main.go`),
 a nie jako flaga wiersza poleceń. Jądro wymaga do tego roota albo wpisu `user_allow_other` w `/etc/fuse.conf`.
 Na serwerze wpis jest zakomentowany. Konto zwykłe kończy próbę montażu komunikatem:
 
@@ -86,9 +86,9 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 
 ## 4. Stan wdrożenia i współpraca z nakładką rm
 
-Stan sprawdzony 1 października 2026 na danaco-nexus: warstwa FUSE nie jest wdrożona. Katalog `/danaco-nexus/danaco-projects`
-nie istnieje, nie ma jednostki systemd montującej `danaco-kosz-fuse`, a `mount` nie pokazuje żadnego
-`fuse.danaco-kosz`. Działają jedynie `danaco-kosz-czysc.timer` i `danaco-kosze.timer`.
+Stan sprawdzony 10 października 2026 na danaco-nexus: warstwa FUSE nie jest wdrożona. `/danaco-nexus/danaco-projects`
+to zwykły katalog, nie ma jednostki systemd montującej `danaco-kosz-fuse`, a `/proc/self/mounts` nie pokazuje żadnego
+`fuse.danaco-kosz`. Kasowanie przez SFTP chroni osobno biblioteka `/usr/local/lib/danaco-kosz-sftp.so`. Działają jedynie `danaco-kosz-czysc.timer` i `danaco-kosze.timer`.
 
 Dopóki warstwa nie jest zamontowana, ochronę zapewnia tylko nakładka `/danaco-nexus/danaco-programs/bin/rm`, działająca
 wyłącznie dla polecenia `rm` wywołanego przez `PATH`. `find -delete`, `unlink()`, programy kasujące wprost,

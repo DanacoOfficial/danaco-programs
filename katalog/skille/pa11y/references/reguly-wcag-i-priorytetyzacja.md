@@ -1,4 +1,16 @@
+---
+skill: pa11y
+danaco-id: danaco-id-1042
+program: pa11y
+plik: references/reguly-wcag-i-priorytetyzacja.md
+temat: "Wymogi prawne dostępności, kryteria WCAG 2.2 poza zasięgiem automatu, priorytety napraw, błędne przekonania"
+---
+
 # Reguły WCAG, priorytety napraw, wymogi prawne
+
+Kiedy czytać ten plik: gdy piszesz raport dostępności dla klienta, ustalasz kolejność napraw,
+odpowiadasz na pytanie, czy strona musi spełniać WCAG (ustawa o dostępności cyfrowej, Europejski
+Akt o Dostępności), albo wybierasz między samodzielnym pa11y a axe-core w teście Playwright.
 
 ## Wymogi prawne i standard (stan na 10.2026)
 
@@ -15,9 +27,9 @@
 
 | Kryterium | Wymóg | Jak sprawdzić |
 |---|---|---|
-| 2.4.11 Fokus niezasłonięty (min.) | element z fokusem nie jest całkowicie zakryty (przyklejony nagłówek, baner cookies) | Tab po stronie, zrzuty; `scripts/test-klawiatury.mjs` + oglądanie |
+| 2.4.11 Fokus niezasłonięty (min.) | element z fokusem nie jest całkowicie zakryty (przyklejony nagłówek, baner cookies) | Tab po stronie, zrzuty; `$SKILL_DIR/scripts/test-klawiatury.mjs` + oglądanie |
 | 2.5.7 Przeciąganie | każda operacja przeciągania ma alternatywę jednym wskazaniem | ręcznie (suwaki, sortowanie) |
-| 2.5.8 Rozmiar celu (min.) | cele dotyku ≥ 24×24 px (lub odstęp) | axe `target-size` (częściowo), `playwright/scripts/przeglad-responsywny.mjs` |
+| 2.5.8 Rozmiar celu (min.) | cele dotyku ≥ 24×24 px (lub odstęp) | axe `target-size` (częściowo), pomiar elementów w programie `playwright` |
 | 3.2.6 Spójna pomoc | pomoc/kontakt w tym samym miejscu na stronach | ręcznie |
 | 3.3.7 Zbędne ponowne wpisywanie | nie każ wpisywać drugi raz tych samych danych | ręcznie (koszyk, adresy) |
 | 3.3.8 Dostępne uwierzytelnianie (min.) | logowanie bez testów poznawczych (przepisywanie kodu dozwolone z wklejaniem, menedżery haseł) | ręcznie: `autocomplete`, wklejanie w polach hasła/kodu |
@@ -31,8 +43,7 @@ Praktyczna kolejność priorytetów, od najbardziej blokujących:
 1. **Brak alternatywy tekstowej dla treści nietekstowej** (`alt` na obrazach, transkrypcje dla
    audio/wideo) — bez tego użytkownik czytnika ekranu **w ogóle nie wie**, co jest na stronie w danym
    miejscu. Najwyższy priorytet, zwykle też najłatwiejsze do naprawienia.
-2. **Formularze bez etykiet** — użytkownik czytnika ekranu nie wie, co ma wpisać w pole (zweryfikowane
-   w przepisach 2–4 głównego pliku jako jeden z czterech znalezionych problemów). Blokuje całkowicie
+2. **Formularze bez etykiet** — użytkownik czytnika ekranu nie wie, co ma wpisać w pole. Blokuje całkowicie
    możliwość wypełnienia formularza (zamówienie, kontakt, logowanie) — krytyczne dla stron
    transakcyjnych.
 3. **Niewystarczający kontrast** — nie blokuje całkowicie, ale czyni treść nieczytelną dla osób
@@ -67,7 +78,7 @@ Praktyczna kolejność priorytetów, od najbardziej blokujących:
 
 ## Audyt wielu podstron
 
-Zamiast ręcznej pętli: `scripts/audyt-a11y.sh --lista adresy.txt` (albo `--sitemap URL`) – oba silniki,
+Zamiast ręcznej pętli: `$SKILL_DIR/scripts/audyt-a11y.sh --lista adresy.txt` (albo `--sitemap URL`) – oba silniki,
 JSON per strona, raport po polsku z deduplikacją (jeden wiersz na element), priorytetami i oznaczeniem
 problemów powtarzających się na wielu stronach („[na N stronach]” = komponent wspólny, naprawa raz).
 Wybieraj reprezentatywne szablony: strona główna, lista i karta produktu, koszyk, formularze, logowanie,
@@ -75,8 +86,8 @@ artykuł – nie wszystkie 200 podstron.
 
 ## Różnica względem testu dostępności wewnątrz Playwright
 
-Skill `playwright` (sekcja references) pokazuje integrację `@axe-core/playwright` bezpośrednio w
-teście funkcjonalnym — różnica względem samodzielnego `pa11y`:
+Program `playwright` pozwala wpiąć `@axe-core/playwright` bezpośrednio w
+teście funkcjonalnym. Różnica względem samodzielnego `pa11y`:
 
 | | `pa11y` samodzielnie | `axe-core` w teście Playwright |
 |---|---|---|
@@ -89,3 +100,8 @@ Dla pełnego przekonania o dostępności złożonej aplikacji (nie tylko strony 
 interaktywnych: otwarte menu, rozwinięty formularz wieloetapowy) warto łączyć oba podejścia — `pa11y`
 dla stanu spoczynkowego każdej podstrony, `axe-core` w Playwright dla konkretnych stanów interakcji
 nieosiągalnych przez samo załadowanie strony.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pa11y` · danaco-id-1042 · plik `references/reguly-wcag-i-priorytetyzacja.md`

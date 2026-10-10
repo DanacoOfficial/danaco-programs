@@ -1,208 +1,135 @@
 ---
 name: rails
-description: "Ruby on Rails 8.1.4 (Ruby 3.4.11, 66 gemów lokalnie) — nowe aplikacje i praca w projektach Rails: generatory, migracje, modele, kontrolery, testy, `runner`, tryb produkcyjny. Uczy aplikacji, która trzyma dane w ryzach: walidacje w modelu i ograniczenia w bazie (`null: false`, `add_check_constraint`, unikalne indeksy), polskie nazwy tabel przez inflektor (`kategorie`, `produkty`), testy wykrywające N+1 (21 zapytań → 2) i `strict_loading`, pułapka fixture'ów z generatora przy unikalnym indeksie, produkcja (`SECRET_KEY_BASE`, baza SQLite w `storage/`, `assume_ssl`/`force_ssl`, HSTS 2 lata, `/up`). Najważniejsza pułapka serwera: wywołuj `rails …`, nie `bin/rails …`. Sięgaj po ten skill przy „aplikacja Rails”, „model/migracja/scaffold”, „ActiveRecord”, „wdrożenie Rails”. Ruby bez frameworka → `ruby`; Django → `python-web`; PHP → `symfony`/`frankenphp`."
-license: Ruby on Rails — MIT.
+description: "Zakłada aplikacje Ruby on Rails 8.1 (Ruby 3.4) i pracuje w projektach Rails: generatory, migracje z ograniczeniami w bazie, modele z walidacją, testy Minitest, rails runner zamiast konsoli, tryb produkcyjny z SQLite w storage, HSTS i /up. Uczy polskich nazw tabel przez inflektor, wykrywania N+1 testem i pułapek serwera (rails zamiast bin/rails, fixture'y z generatora przy unikalnym indeksie). Używaj zawsze, gdy zadanie brzmi: aplikacja Rails, model, migracja albo scaffold, ActiveRecord, testy Rails, wdrożenie Rails, także gdy użytkownik nie wymienia Rails z nazwy."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1101
+  program: rails
+  dziedzina: web
+  plik: SKILL.md
+  wersja-programu: "8.1.4"
 ---
 
 # rails — Ruby on Rails 8 na serwerze
 
-## 1. Do czego i kiedy
+Rails to framework MVC z ORM (ActiveRecord), migracjami, generatorami, testami (Minitest) i zestawem
+produkcyjnym (Propshaft, Puma, Solid Queue, Cache i Cable w pełnej instalacji). Nakładka `rails`
+uruchamia Ruby 3.4.11 z gemami środowiska `kod/rails/srodowisko` i `GEM_HOME` konta.
 
-Rails to framework MVC z ORM (ActiveRecord), migracjami, generatorami, testami (Minitest) i
-domyślnym zestawem produkcyjnym Rails 8 (Propshaft, Puma, Solid Queue/Cache/Cable w pełnej
-instalacji). Dobre dla aplikacji CRUD z logiką biznesową, paneli i API. Gotowe narzędzie zamiast
-własnej aplikacji: zadania → `vikunja`, projekty → OpenProject (`aplikacje-referencyjne`).
+## Kiedy rails, a kiedy inny program
 
-## 2. Uruchamianie na serwerze — pułapka `bin/rails`
+- **rails** — aplikacja CRUD z logiką biznesową, panel, API (`rails new --api`).
+- **laravel**, **symfony** — PHP; **python-web**, **django-admin** — Django.
+- **openproject-run** — gotowy system projektów na Rails; **vikunja** — zadania bez własnej aplikacji.
 
-| Element | Wartość (sprawdzone 02.10.2026) |
-|---|---|
-| `rails` | nakładka `/danaco-nexus/danaco-programs/bin/rails`: Ruby 3.4.11, gemy z `/danaco-nexus/danaco-programs/kod/rails/srodowisko` + `GEM_HOME` konta |
-| `rails --version` | `Rails 8.1.4` |
-| `rails new app --minimal --skip-git --quiet` | 3,2 s, bez sieci |
+## Zasady pracy
 
-**Zawsze `rails …`, nigdy `bin/rails …`.** Binstub projektu nie zna ścieżek gemów serwera:
-`bin/rails --version` → `Could not find rails-8.1.4, actioncable-8.1.4, … (Bundler::GemNotFound)`.
-`bundle exec rails …` zadziałało na koncie `admin` (w `GEM_HOME` konta są już gemy z wcześniejszych
-instalacji); na świeżym koncie może dać ten sam błąd — wtedy `rails`.
+1. **Zawsze `rails …`, nigdy `bin/rails …`.** Binstub projektu nie zna ścieżek gemów serwera:
+   `bin/rails --version` kończy się `Bundler::GemNotFound`.
+2. **`RUBYOPT=-W0` wycisza szum** `warning: already initialized constant RDoc::…` (dwie wersje
+   `rdoc`: w środowisku Rails i w `GEM_HOME` konta).
+3. **Polskie nazwy tabel ustaw w inflektorze przed pierwszym generatorem.** Domyślny inflektor robi
+   z `Kategoria` tabelę `kategoria`, z `Klient` — `klients`. `scripts/nowa-aplikacja.sh` dopisuje
+   wyjątki (`kategorie`, `produkty`, `zamowienia`, `klienci`).
+4. **Dane pilnuje baza, nie tylko model:** `null: false`, unikalne indeksy,
+   `add_check_constraint`, klucze obce; walidacje modelu dają komunikaty, ograniczenia bazy —
+   gwarancję (także przy `save(validate: false)` i imporcie SQL).
+5. **Fixture'y z generatora łamią unikalne indeksy.** `rails g model Kategoria nazwa:string:uniq`
+   tworzy dwa rekordy `nazwa: MyString` — każdy test pada z `RecordNotUnique`. Popraw je na sensowne
+   dane albo usuń.
+6. **Typ z nawiasami w cudzysłowie:** `'cena:decimal{10,2}'` — bez niego powłoka rozwija nawiasy
+   (`unknown type 'decimal10'`). Pieniądze `decimal`, nie `float`; kwoty formatuj jawnie
+   (`BigDecimal#to_s` daje `"1299.0"`).
+7. **W skryptach `rails runner -` ze standardowego wejścia** zamiast interaktywnej konsoli.
+8. **Produkcja:** `SECRET_KEY_BASE` albo `credentials`, jawna ścieżka bazy w `production`
+   (`--minimal` ma ją zakomentowaną: `No database file specified`), nasłuch tylko 127.0.0.1 za Caddy
+   z TLS. `assume_ssl` i `force_ssl` dają nagłówek HSTS na 2 lata z `includeSubDomains` — uzgodnij to
+   z właścicielem domeny.
 
-Szum przy każdym poleceniu: `warning: already initialized constant RDoc::…` (dwie wersje `rdoc`:
-w środowisku Rails i w `GEM_HOME` konta) — nieszkodliwe; `export RUBYOPT=-W0` je wycisza.
+## Przepisy
 
-## 3. Zasady dobrej aplikacji Rails
+Nowa aplikacja z inflektorem, pułapka `bin/rails` i polskie nazwy tabel:
 
-1. **Dane pilnuje baza, nie tylko model**: `null: false`, `default`, unikalne indeksy,
-   `add_check_constraint`, klucze obce (`references … foreign_key: true`). Walidacje modelu dają
-   czytelne komunikaty, ograniczenia bazy — gwarancję (także przy `save(validate: false)`,
-   `update_column`, imporcie SQL).
-2. **Nazwy po polsku poprawnie albo po angielsku konsekwentnie**: domyślny inflektor robi z
-   `Kategoria` tabelę `kategoria`, z `Klient` — `klients`. Polskie nazwy → wyjątki w
-   `config/initializers/inflections.rb` **przed** pierwszym generatorem.
-3. **Żadnych N+1**: `includes`/`preload` przy listach z relacjami; test liczy zapytania;
-   `strict_loading` w miejscach krytycznych.
-4. **Usuwanie z historią**: `dependent: :restrict_with_error` zamiast kaskadowego kasowania danych
-   biznesowych.
-5. **Pieniądze** `decimal` z `precision`/`scale`, nie `float`.
-6. **Testy uruchamiane po każdej zmianie** (`rails test`) — także ścieżek błędów.
-7. **Produkcja**: sekrety z `credentials` albo środowiska, baza z jawną ścieżką, aplikacja tylko
-   na 127.0.0.1 za Caddy, `/up` do monitoringu.
-
-## 4. Przepis główny (sprawdzone 02.10.2026)
-
-### 4.1 Polskie nazwy tabel
-
-```ruby
-# config/initializers/inflections.rb  — przed generatorami
-ActiveSupport::Inflector.inflections(:en) do |inflect|
-  inflect.irregular "kategoria", "kategorie"
-  inflect.irregular "produkt", "produkty"
-  inflect.irregular "zamowienie", "zamowienia"
-end
+```bash przepis
+# limit: 300
+export RUBYOPT=-W0
+# opcja-spoza-pomocy: --version — rails --help pokazuje tylko listę poleceń
+rails --version
+bash "$SKILL_DIR/scripts/nowa-aplikacja.sh" app && cd app
+bin/rails --version > bin.log 2>&1 || grep -m1 -o 'Bundler::GemNotFound' bin.log
+echo 'puts "Kategoria".tableize, "Klient".tableize' | rails runner - | tr '\n' ' '; echo
+rails g model Produkt nazwa:string 'cena:decimal{10,2}' | grep -o 'create_produkty'
+# oczekiwane: Rails 8.1.4
+# oczekiwane: Bundler::GemNotFound
+# oczekiwane: kategorie klienci
+# oczekiwane: create_produkty
 ```
 
-```bash
-echo 'puts "Kategoria".tableize, "Produkt".tableize, "kategorie".classify' | rails runner -   # kategorie, produkty, Kategoria
-rails g model Kategoria nazwa:string:uniq
-rails g model Produkt nazwa:string 'cena:decimal{10,2}' kategoria:references aktywny:boolean
-# → db/migrate/…_create_kategorie.rb, …_create_produkty.rb; klucz obcy do tabeli kategorie
+Fixture'y z generatora przy unikalnym indeksie: błąd każdego testu i naprawa danymi:
+
+```bash przepis
+# limit: 300
+export RUBYOPT=-W0
+bash "$SKILL_DIR/scripts/nowa-aplikacja.sh" app > /dev/null && cd app
+rails g model Kategoria nazwa:string:uniq > /dev/null && rails db:migrate > /dev/null
+cp "$SKILL_DIR/scripts/kategoria_test.rb" test/models/kategoria_test.rb
+rails test > t1.log 2>&1 || grep -m1 -o 'UNIQUE constraint failed: kategorie.nazwa' t1.log
+printf 'kawa:\n  nazwa: Kawa ziarnista\nherbata:\n  nazwa: Herbata\n' > test/fixtures/kategorie.yml
+rails test 2>&1 | grep -oE '[0-9]+ runs, [0-9]+ assertions, 0 failures, 0 errors'
+# oczekiwane: UNIQUE constraint failed: kategorie.nazwa
+# oczekiwane: 2 runs, 2 assertions, 0 failures, 0 errors
 ```
 
-Bez inflektora ten sam generator utworzył `create_table :kategoria`. `'cena:decimal{10,2}'` musi
-być w cudzysłowie — bez niego powłoka rozwija nawiasy i generator zgłasza `unknown type
-'decimal10'`. Niechciany model cofasz `rails destroy model Nazwa`.
+Tryb produkcyjny: brak ścieżki bazy, poprawka, serwer na 127.0.0.1, `/up` i HSTS:
 
-### 4.2 Migracja z ograniczeniami i model
-
-```ruby
-create_table :produkty do |t|
-  t.string :nazwa, null: false
-  t.decimal :cena, precision: 10, scale: 2, null: false
-  t.references :kategoria, null: false, foreign_key: true
-  t.boolean :aktywny, null: false, default: true
-  t.timestamps
-end
-add_check_constraint :produkty, "cena >= 0", name: "cena_nieujemna"
-add_index :produkty, :aktywny
-```
-
-```ruby
-class Produkt < ApplicationRecord
-  belongs_to :kategoria
-  validates :nazwa, presence: true, length: { maximum: 200 }
-  validates :cena, numericality: { greater_than_or_equal_to: 0 }
-  scope :aktywne, -> { where(aktywny: true) }
-end
-class Kategoria < ApplicationRecord
-  has_many :produkty, dependent: :restrict_with_error
-  validates :nazwa, presence: true, uniqueness: true
-end
-```
-
-### 4.3 Testy, które wykrywają realne błędy
-
-```ruby
-test "ograniczenie w bazie dziala nawet z pominieciem walidacji" do
-  assert_raises(ActiveRecord::StatementInvalid) { Produkt.new(nazwa: "X", cena: -1, kategoria: @kawa).save!(validate: false) }
-end
-test "bez N+1: dwa zapytania zamiast 21" do
-  zapytania = 0
-  licznik = ->(*, p) { zapytania += 1 unless p[:name] == "SCHEMA" }
-  ActiveSupport::Notifications.subscribed(licznik, "sql.active_record") do
-    Produkt.aktywne.includes(:kategoria).each { |p| p.kategoria.nazwa }
-  end
-  assert_equal 2, zapytania
-end
-test "strict_loading wykrywa leniwe ladowanie" do
-  assert_raises(ActiveRecord::StrictLoadingViolationError) { Produkt.strict_loading.first.kategoria }
-end
-test "kategorii z produktami nie da sie usunac" do
-  assert_not @kawa.destroy
-end
-```
-
-```bash
-rails db:migrate && rails test        # 5 runs, 9 assertions, 0 failures (1 s)
-```
-
-Ta sama pętla bez `includes` wykonała **21 zapytań** (1 + 20 kategorii), z `includes` — 2.
-
-**Pułapka sprawdzona:** generator modelu tworzy `test/fixtures/kategorie.yml` z dwoma rekordami
-`nazwa: MyString` — przy unikalnym indeksie **każdy** test pada z `RecordNotUnique: UNIQUE
-constraint failed: kategorie.nazwa` (fixture'y ładują się przed każdym testem). Popraw fixture'y
-na sensowne dane albo usuń je, jeśli testy tworzą dane same.
-
-### 4.4 Kontroler JSON
-
-```ruby
-class ProduktyController < ApplicationController
-  def index
-    render json: Produkt.aktywne.includes(:kategoria).map { |p|
-      { nazwa: p.nazwa, cena: format("%.2f", p.cena), kategoria: p.kategoria.nazwa } }
-  end
-end
-# config/routes.rb: root "produkty#index"
-```
-
-`BigDecimal#to_s` daje `"1299.0"` — kwoty formatuj jawnie. Pełne API bez widoków: `rails new
-api_app --api --minimal` (scaffold zwraca JSON, brak `app/views`).
-
-### 4.5 Produkcja
-
-```bash
+```bash przepis
+# limit: 300
+export RUBYOPT=-W0
+bash "$SKILL_DIR/scripts/nowa-aplikacja.sh" app > /dev/null && cd app
 export RAILS_ENV=production SECRET_KEY_BASE=$(openssl rand -hex 64)
-# config/database.yml, sekcja production:  database: storage/production.sqlite3
-rails db:prepare
-rails assets:precompile                  # 0,4 s, public/assets/application-<hash>.css
-rails server -b 127.0.0.1 -p 18130 -P tmp/pids/prod.pid
+rails db:prepare > p1.log 2>&1 || grep -m1 -o 'No database file specified' p1.log
+sed -i '/^production:/,$ s|^  <<: \*default$|  <<: *default\n  database: storage/production.sqlite3|' config/database.yml
+rails db:prepare > /dev/null
+P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+rails server -b 127.0.0.1 -p "$P" -P tmp/pids/prod.pid > serwer.log 2>&1 &
+trap 'kill $(cat tmp/pids/prod.pid)' EXIT; sleep 10
+curl -s -D - -o /dev/null "http://127.0.0.1:$P/up" | grep -iE '^HTTP|strict-transport' | tr -d '\r'
+# oczekiwane: No database file specified
+# oczekiwane: HTTP/1.1 200 OK
+# oczekiwane: strict-transport-security: max-age=63072000; includeSubDomains
 ```
 
-Sprawdzone zachowanie szablonu `--minimal`:
-- bez ścieżki bazy w `production` `db:prepare` kończy się `ArgumentError: No database file
-  specified` — w `--minimal` linia `database:` jest zakomentowana;
-- `config.assume_ssl = true` + `config.force_ssl = true`: aplikacja **zakłada**, że stoi za
-  proxy z TLS — żądanie `http://` bez nagłówka dostało 200 (bez przekierowania), a odpowiedzi
-  mają `Strict-Transport-Security: max-age=63072000; includeSubDomains` (2 lata, z subdomenami).
-  Dlatego: nasłuch tylko 127.0.0.1, przed nią Caddy z TLS; HSTS z `includeSubDomains` uzgodnij
-  z właścicielem domeny (subdomeny bez HTTPS przestaną działać w przeglądarkach);
-- nagłówki domyślne: `x-frame-options: SAMEORIGIN`, `x-content-type-options: nosniff`,
-  `referrer-policy: strict-origin-when-cross-origin`;
-- `/up` → 200 (sprawdzenie dla monitoringu i Caddy).
+## Polecenia na co dzień
 
-Sekrety aplikacji: `rails credentials:edit` (szyfrowany `config/credentials.yml.enc`, klucz
-`config/master.key` — nigdy w repozytorium); odczyt bez edytora: `EDITOR=cat rails credentials:show`.
-
-## 5. Praca agenta z aplikacją
-
-- `rails runner -` ze stdin (heredoc) zamiast interaktywnego `rails console`.
-- `rails routes | grep produkty`, `rails db:migrate:status`, `rails db:rollback` przed poprawką
-  migracji, która nie trafiła jeszcze na produkcję (na produkcji — nowa migracja, nie edycja starej).
-- `rails test` po każdej zmianie; przy PostgreSQL w produkcji testuj na PostgreSQL
-  (`rails new --database=postgresql`, klaster próbny jak w skillu `python-web`).
-
-## 6. Typowe błędy
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `Bundler::GemNotFound … rails-8.1.4` | `bin/rails` | `rails …` |
-| `unknown type 'decimal10'` | nawiasy rozwinięte przez powłokę | `'cena:decimal{10,2}'` |
-| tabela `kategoria`/`klients` | inflektor angielski | `inflections.rb` przed generatorem |
-| wszystkie testy: `RecordNotUnique` | fixture'y `MyString` × 2 | popraw/usuń fixture'y |
-| `No database file specified` (production) | `--minimal` bez ścieżki | `database: storage/production.sqlite3` |
-| lista strony wolna, setki zapytań w logu | N+1 | `includes`, test z licznikiem |
-| `StrictLoadingViolationError` | leniwe ładowanie w trybie strict | `includes` w zapytaniu |
-| dane łamią reguły mimo walidacji | brak ograniczeń w bazie | `null: false`, `check_constraint` |
-| `warning: already initialized constant RDoc` | dwie wersje rdoc | `RUBYOPT=-W0` |
-
-## 7. Łączenie z innymi programami
-
-| Program / skill | Rola |
+| Polecenie | Działanie |
 |---|---|
-| `ruby`, `bundle` | interpreter i zależności spoza Rails |
-| `caddy` | TLS przed Pumą (`reverse_proxy 127.0.0.1:PORT`) |
-| `playwright-mcp`, `vnu` | test interfejsu i poprawność HTML |
-| PostgreSQL (`initdb`, `pg_ctl`) | baza produkcyjna i próbna |
-| `vite`, `shadcn` | osobny frontend dla `rails new --api` |
+| `rails new app --minimal --skip-git` (`--api`, `--database=postgresql`) | nowa aplikacja |
+| `rails g model\|controller\|scaffold …`, `rails destroy …` | generatory i ich cofnięcie |
+| `rails db:migrate`, `db:rollback`, `db:migrate:status`, `db:prepare` | migracje |
+| `rails test` | testy Minitest |
+| `rails runner -` | kod Ruby w aplikacji ze standardowego wejścia |
+| `rails routes`, `rails credentials:edit` | trasy, szyfrowane sekrety |
+| `rails server -b 127.0.0.1 -p N -P plik.pid` | serwer Puma |
 
-## 8. Licencja
+Wzorcowa aplikacja (migracje z ograniczeniami, modele, testy N+1 i `strict_loading`, kontroler
+JSON, sekrety): `references/aplikacja-wzorcowa.md`.
 
-Ruby on Rails — MIT; gemy mają własne licencje (`bundle licenses` w projekcie).
+## Weryfikacja wyniku
+
+`rails test` bez błędów (także ścieżek błędów), `rails db:migrate:status` bez oczekujących migracji,
+lista z relacjami bez N+1 (test z licznikiem zapytań), w produkcji `/up` 200 za Caddy, serwer
+zatrzymany po próbie.
+
+## Pliki paczki
+
+- `scripts/nowa-aplikacja.sh <katalog> [opcje]` — minimalna aplikacja z polskim inflektorem; użyj
+  zamiast gołego `rails new`, gdy nazwy modeli są po polsku.
+- `scripts/kategoria_test.rb` — test modelu z unikalną nazwą, do sprawdzenia fixture'ów.
+- `references/aplikacja-wzorcowa.md` — czytaj przy projektowaniu modeli, migracji, testów
+  i kontrolerów aplikacji klienta.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `rails` · danaco-id-1101 · plik `SKILL.md`

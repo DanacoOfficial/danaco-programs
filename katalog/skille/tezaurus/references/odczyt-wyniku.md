@@ -64,7 +64,7 @@ czasowników, mianownik rodzaju męskiego dla przymiotników).
 | fraza wielowyrazowa (`zwrot pieniędzy`) | nieobsługiwana |
 
 Kody wyjścia w skryptach mogą się różnić (w pomiarach raz 1, raz 0), więc w skryptach sprawdzaj treść odpowiedzi ("brak w tezaurusie"), a nie sam kod.
-Formę podstawową uzyskasz lematyzatorem (Morfeusz, spaCy) ze skilla `python-tekst-pl` lub `python-nlp-pl`.
+Formę podstawową uzyskasz lematyzatorem (Morfeusz, spaCy) w programach `python-tekst-pl` lub `python-nlp-pl`.
 
 ## Format JSON
 

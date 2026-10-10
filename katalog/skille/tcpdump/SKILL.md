@@ -1,7 +1,7 @@
 ---
 name: tcpdump
 description: "tcpdump 4.99.6 (libpcap 1.10.6): przechwyt i odczyt pakietów sieciowych z filtrem BPF na serwerach Linux danaco-nexus i danaco-server. Przechwyt z interfejsu wymaga sudo (tcpdump -D, odczyt pliku -r i kompilacja filtra -d działają bez roota). Sięgaj po ten skill obowiązkowo, gdy zlecenie brzmi: co przychodzi na port, czy pakiety docierają do serwera, kto łączy się z usługą, dlaczego połączenie jest zrywane (RST), czy działa DNS, zapisz ruch do pliku pcap, przeanalizuj plik pcap, sprawdź ruch na enp6s0, enp7s0, danaco-vrack albo docker0. Zawsze z limitem -c i timeout, z filtrem host/port/tcp[tcpflags], z -nn i zapisem -w do TMPDIR; ruch jest poufny."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program tcpdump: BSD-3-Clause (biblioteka libpcap: BSD-3-Clause)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie tcpdump, przechwyt z interfejsu przez sudo; danaco-server: /usr/bin/tcpdump 4.99.6 przez ssh danaco-server z sudo -n; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1203
@@ -75,7 +75,7 @@ w przepisach bez uruchomienia z powodem „wymaga roota (sudo)”. Szczegóły: 
 |---|---|
 | Polecenie | `tcpdump`, dowiązanie `/danaco-nexus/danaco-programs/bin/tcpdump` do `/usr/bin/tcpdump` |
 | Wersja | `tcpdump version 4.99.6`, `libpcap version 1.10.6 (64-bit time_t, with TPACKET_V3)` |
-| Pakiet | systemowy `tcpdump` (Ubuntu), licencja w `/usr/share/doc/tcpdump/copyright` |
+| Pakiet | systemowy `tcpdump` (Ubuntu) |
 | Dział | devops |
 | danaco-server | `/usr/bin/tcpdump` 4.99.6, przez `ssh danaco-server` i `sudo -n` |
 | Pliki pcap | `$TMPDIR` (`/danaco-nexus/danaco-cache/konta/<konto>/tmp`) albo katalog projektu |
@@ -433,13 +433,7 @@ pełnych sesji z filtrem na jeden port, zwykle poniżej 2000 pakietów.
 | `any` | pseudointerfejs zbierający ruch ze wszystkich interfejsów |
 | GSO/GRO | sklejanie segmentów przez jądro, stąd pakiety większe niż MTU |
 
-## 19. Licencja programu
-
-- `tcpdump`: licencja BSD 3-klauzulowa (`/usr/share/doc/tcpdump/copyright`), bez ograniczeń komercyjnych.
-- `libpcap`: licencja BSD 3-klauzulowa.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 20. Pliki paczki
+## 19. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

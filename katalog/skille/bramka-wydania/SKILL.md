@@ -1,6 +1,7 @@
 ---
 name: bramka-wydania
 description: "Zasada: pelna budowa oficjalna i publikacja dopiero po skonczonej pracy, nigdy w trakcie. Szybka petla (domyslnie, po kazdej edycji): cele dotkniete zmiana, profil testing/debug, bramka - sekundy. Pelna bramka (raz, na koncu, gdy wlasciciel wpisal /wydanie): profil oficjalny, wszystkie platformy, -race, E2E, pakowanie i wydanie. Trzy elementy: program danaco-bramka-wydania sprawdza gotowosc (czysty git, zielona bramka --przed-scaleniem, brak otwartych pozycji - [ ] w planie z .danaco/wydanie.toml); hook hak-wydanie (UserPromptSubmit /wydanie zaklada znacznik 12 h, PreToolUse blokuje gh release create, npm/cargo publish, goreleaser release, fastlane supply track:production, gn gen release, autoninja na profilu oficjalnym bez znacznika i gotowosci); skill to zasady i lista gotowosci. Znacznik ustawia tylko wlasciciel na czacie - model go nie sfalszuje. Siegaj przy: wydanie, release, czy mozna wydac, pelna budowa, nie wydawaj przed koncem, bramka wydania, /wydanie, zielone testy przed publikacja."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # bramka-wydania — wydanie dopiero po skonczonej pracy

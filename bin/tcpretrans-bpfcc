@@ -1,1 +1,10 @@
-/usr/sbin/tcpretrans-bpfcc
+#!/bin/sh
+# tcpretrans-bpfcc: retransmisje TCP przez skrypt bpftrace /usr/sbin/tcpretrans.bt. Wersja Pythona z pakietu
+# bpfcc-tools nie kompiluje się na jądrze 7.0, a libbpf-tools z bcc 0.35.0 nie ma odpowiednika tcpretrans.
+case "$1" in
+  -h|--help) echo "Użycie: tcpretrans-bpfcc (bez opcji; Ctrl-C albo timeout -s INT kończy śledzenie)."; echo "Wypisuje retransmisje TCP: TIME PID LADDR:LPORT RADDR:RPORT STATE (skrypt /usr/sbin/tcpretrans.bt)."; exit 0 ;;
+  "") ;;
+  *) echo "tcpretrans-bpfcc: opcja $1 nieobsługiwana (nakładka na tcpretrans.bt przyjmuje tylko -h)" >&2; exit 2 ;;
+esac
+[ "$(id -u)" -eq 0 ] || exec sudo -n "$0" "$@"
+exec /usr/bin/bpftrace /usr/sbin/tcpretrans.bt

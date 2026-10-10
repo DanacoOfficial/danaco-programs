@@ -35,7 +35,7 @@ temat: "bat 0.26.1: pełny przegląd opcji, składnia zakresów linii, komponent
 | `--strip-ansi auto\|never\|always` | usuwanie kodów ANSI z wejścia |
 | `--binary no-printing\|as-text` | zachowanie dla plików binarnych |
 | `-L`, `--list-languages` | języki i rozszerzenia |
-| `--completion SHELL`, `--acknowledgements`, `--diagnostic` | uzupełnianie powłoki, licencje, diagnostyka |
+| `--completion SHELL`, `--acknowledgements`, `--diagnostic` | uzupełnianie powłoki, podziękowania dla autorów zależności, diagnostyka |
 | `bat cache --build [--source DIR] [--target DIR] [--blank]`, `bat cache --clear` | budowa i czyszczenie cache składni i motywów |
 
 ## Składnia zakresu -r

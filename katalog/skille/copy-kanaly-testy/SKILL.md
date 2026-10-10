@@ -1,6 +1,7 @@
 ---
 name: copy-kanaly-testy
 description: "Teksty pod kanały i testowanie wariantów na serwerze Danaco — `copy-limity` (limity znaków 47 kanałów: Google Ads RSA i Performance Max, Meta, LinkedIn, X z liczeniem ważonym, Threads, Bluesky, TikTok, YouTube, Pinterest, e-mail temat i preheader, SMS z segmentami GSM-7/UCS-2 i wersją bez ogonków, push, Allegro, OLX, Amazon, Profil Firmy w Google, og:title, App Store i Google Play; pakiet całej kampanii z JSON) oraz `copy-ab` (statystyka testów A/B: wielkość próby i czas testu przed startem, wynik z p-wartością, przedziałem i prawdopodobieństwem bayesowskim, test wielu wariantów z poprawką Holma). Sięgaj po ten skill przy „czy zmieści się w Google Ads”, „limit znaków na Instagramie/LinkedIn/X”, „SMS z polskimi znakami”, „ile segmentów ma SMS”, „temat i preheader”, „tytuł oferty Allegro”, „sprawdź całą kampanię”, „ile ruchu na test A/B”, „czy wariant B wygrał”, „test trzech tematów e-maila”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # copy-kanaly-testy — tekst, który mieści się w kanale, i decyzja oparta na danych
@@ -320,8 +321,3 @@ planuj próbę z `--warianty 3` (próba rośnie) i patrz na p(Holm).
 - [ ] E-mail: temat + preheader razem, CTA powyżej zgięcia, rezygnacja.
 - [ ] Test: hipoteza, metryka, próba z `copy-ab proba`, pełne tygodnie, bez podglądania.
 - [ ] Wynik: p, przedział, P(B > A), oczekiwana strata; przy 3+ wariantach p(Holm).
-
-## 9. Licencje
-
-regex (Apache-2.0 / PSF), scipy i numpy (BSD); limity platform zebrane z dokumentacji publicznych (stan
-październik 2026) — orientacyjne.

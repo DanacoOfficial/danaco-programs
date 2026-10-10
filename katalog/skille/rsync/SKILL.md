@@ -1,8 +1,8 @@
 ---
 name: rsync
 description: "rsync 3.4.1: synchronizuje katalogi lokalnie i przez SSH, przesyłając tylko różnice; opcja a zachowuje prawa i czasy, delete usuwa w celu to, czego nie ma w źródle, n to próba na sucho, link-dest buduje kopie przyrostowe z twardych dowiązań. OBOWIĄZKOWO użyj do synchronizacji katalogu z serwerem, przyrostowej kopii zapasowej katalogu, wdrożenia zbudowanej strony i podglądu zmian przed synchronizacją. Zawsze zacznij od próby na sucho, pamiętaj o ukośniku na końcu źródła i nie używaj delete na pustym źródle. W piaskownicy agenta Nexusa SSH na porcie 22 jest zablokowane, więc tam rsync działa tylko lokalnie; chmury obsługuje rclone."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rsync: GPL-3.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0337
   program: rsync
@@ -60,7 +60,7 @@ chmura lub archiwum, wybierz inne narzędzie.
 | Element | Wartość |
 |---|---|
 | Polecenie | `rsync` |
-| Ścieżka | `/usr/bin/rsync` (w PATH, bez nakładki) |
+| Ścieżka | `/danaco-nexus/danaco-programs/bin/rsync` → `/usr/bin/rsync` (pakiet systemowy) |
 | Wersja | 3.4.1, protokół 32 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | `rsync -an /etc/hostname "$TMPDIR/"` |
@@ -191,7 +191,7 @@ test -e dst/node_modules || echo wykluczony
 ### Przepis 8: migawka przyrostowa współdzieli pliki
 
 ```bash przepis
-mkdir -p src
+mkdir -p src migawki
 echo A > src/a.txt
 rsync -a src/ migawki/2026-09-29/
 rsync -a --link-dest="$PWD/migawki/2026-09-29" src/ migawki/2026-09-30/
@@ -319,6 +319,9 @@ rsync -a --delete --dry-run -i dist/ wdrozenie@serwer.example.pl:/srv/www/strona
 8. **Zmiana treści bez zmiany czasu i rozmiaru.** Wykryje ją tylko `-c`.
 9. **Cel w katalogu domowym.** `Permission denied`; użyj `$TMPDIR` lub katalogu projektu.
 10. **Kompresja lokalnie.** `-z` obciąża CPU bez zysku.
+11. **Brak katalogu nadrzędnego celu.** `rsync` zakłada tylko ostatni katalog ścieżki celu; `migawki/2026-09-29/`
+    bez istniejącego `migawki/` kończy się kodem 11 (`mkdir … failed: No such file or directory`). Załóż go `mkdir -p`
+    albo dodaj `--mkpath`.
 
 ## Tablica objawów i napraw
 
@@ -423,12 +426,6 @@ Nie. Źródło jest tylko czytane; zmiany dotyczą celu (i katalogu kopii przy `
 - **Inode:** identyfikator pliku w systemie plików.
 - **Delta:** przesyłanie tylko zmienionych bloków pliku.
 
-## Granice zastosowania
-
-`rsync` wykonuje synchronizację zgodnie z poleceniem i nie ocenia, czy kierunek, cel lub lustro są właściwe. Odpowiedzialność za
-kierunek i za to, że cel można nadpisać lub opróżnić, leży po stronie wykonawcy. Jeżeli zlecenie wymaga zsynchronizowania danych
-produkcyjnych klienta, a nie ma pewności co do celu, zgłoś zamawiającemu potrzebę potwierdzenia i wykonaj najpierw próbę na sucho.
-
 ## Pliki paczki
 
 - `references/opcje-i-filtry.md`: sięgnij po nią, gdy układasz wywołanie, wątpisz w ukośnik na źródle, filtrujesz pliki,
@@ -440,11 +437,6 @@ produkcyjnych klienta, a nie ma pewności co do celu, zgłoś zamawiającemu pot
 - `scripts/wdrozenie-lokalne.sh`: uruchom go, żeby bezpiecznie wdrożyć katalog lokalnie (źródło niepuste, plan, kopia,
   weryfikacja).
 - `scripts/migawka-dzienna.sh`: uruchom go, żeby utworzyć migawkę katalogu z `--link-dest` do najnowszej wcześniejszej.
-
-## Licencja programu
-
-`rsync` jest wydawany na licencji GNU GPL w wersji 3 lub nowszej. Wywoływanie go jako zewnętrznego procesu na serwerze nie
-nakłada ograniczeń na synchronizowane dane, które pozostają w całości własnością zleceniodawcy.
 
 ---
 

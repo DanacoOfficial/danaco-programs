@@ -1,7 +1,7 @@
 ---
 name: nuclei
-description: "nuclei 3.11.1: skaner podatności i błędnych konfiguracji oparty na deklaratywnych szablonach YAML. Wysyła żądania HTTP, DNS, TCP i SSL do wskazanego celu i sprawdza odpowiedź względem reguł: odsłonięte pliki wrażliwe (.env, kopie zapasowe, .git), ujawnione wersje technologii w nagłówkach, błędne konfiguracje. OBOWIĄZKOWO użyj do audytu bezpieczeństwa własnej witryny lub aplikacji klienta przed wdrożeniem, do pisania własnych szablonów i wyciągania wersji z odpowiedzi. Skanuj tylko własne zasoby albo za pisemną zgodą właściciela; zawsze z opcją duc, bo bez niej program pobiera około 85 MB szablonów."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program nuclei: MIT"
+description: "nuclei 3.11.1: skaner podatności i błędnych konfiguracji oparty na deklaratywnych szablonach YAML. Wysyła żądania HTTP, DNS, TCP i SSL do wskazanego celu i sprawdza odpowiedź względem reguł: odsłonięte pliki wrażliwe (.env, kopie zapasowe, .git), znane CVE, panele, ujawnione wersje technologii, błędne konfiguracje. Na serwerze leży ponad 13 tysięcy szablonów społeczności. OBOWIĄZKOWO użyj do audytu bezpieczeństwa własnej witryny lub aplikacji klienta przed wdrożeniem, do pisania własnych szablonów i wyciągania wersji z odpowiedzi. Skanuj tylko własne zasoby albo za pisemną zgodą właściciela, zawsze z opcją duc i zawężonym zestawem szablonów."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0076
@@ -22,9 +22,10 @@ danaco-nexus. Program sprawdza żywą usługę sieciową szablonami YAML i zgła
 w szablonach YAML. Szablon opisuje, czego szukać (ścieżka, metoda, nagłówki), i jak rozpoznać trafienie
 (dopasowanie słowa, wyrażenia regularnego, kodu statusu). Są dwa tryby pracy:
 
-- **Szablony społeczności** (`nuclei-templates`): tysiące gotowych reguł na znane CVE, domyślne
-  poświadczenia i ujawnione panele. Pobranie repozytorium to około 85 MB, więc na tym serwerze nie
-  pobieramy go bez potrzeby.
+- **Szablony społeczności** (`nuclei-templates`): 13 622 gotowe reguły na znane CVE, domyślne
+  poświadczenia, ujawnione pliki i panele. Leżą we wspólnej pamięci
+  `/danaco-nexus/danaco-cache/nuclei-templates` (klon git z 10.10.2026); nakładka `nuclei` wskazuje je
+  zmienną `NUCLEI_TEMPLATES_DIR`, więc `-id`, `-tags` i `-severity` działają bez `-t`.
 - **Własne szablony**: reguły napisane pod konkretną aplikację klienta, na przykład sprawdzenie, czy plik
   `.env`, kopia bazy lub panel deweloperski nie wyciekły do publicznego dostępu po wdrożeniu. To
   najpraktyczniejsze zastosowanie na tym serwerze.
@@ -80,26 +81,30 @@ wybierz inny program.
 | Ścieżka | `/danaco-nexus/danaco-programs/bin/nuclei` |
 | Wersja | Nuclei Engine v3.11.1 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
-| Konfiguracja | `~/.config/nuclei` |
+| Konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` (zmienna `NUCLEI_CONFIG_DIR` z nakładki) |
+| Szablony społeczności | `/danaco-nexus/danaco-cache/nuclei-templates` (zmienna `NUCLEI_TEMPLATES_DIR`) |
 | Pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` |
 | Test działania | `nuclei -version` |
 
 `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu
-albo w `$TMPDIR`. Program nie korzysta z modeli AI ani z zasobów serwera poza własną, opcjonalną bazą
-szablonów społeczności.
+albo w `$TMPDIR`. Szablony społeczności aktualizuje administrator poleceniem
+`git -C /danaco-nexus/danaco-cache/nuclei-templates pull`, nie sam program.
 
 ## Krytyczna pułapka: opcja duc
 
-Przy pierwszym uruchomieniu `nuclei` automatycznie pobiera repozytorium `nuclei-templates` (około 85 MB,
-ponad 10 000 plików), nawet gdy uruchamiasz tylko `-validate` na jednym własnym pliku. Zawsze dodawaj
-jako pierwszą opcję `-duc` (`--disable-update-check`):
+Bez `-duc` (`--disable-update-check`) `nuclei` przy każdym uruchomieniu łączy się z serwerami
+ProjectDiscovery i próbuje sam zaktualizować szablony we wspólnym katalogu, także przy `-validate`
+jednego pliku. Wspólne szablony zmienia tylko `git pull` administratora, więc zawsze dodawaj `-duc`
+jako pierwszą opcję:
 
 ```bash
-nuclei -duc -u https://cel -t szablon.yaml
+nuclei -duc -u https://cel -id git-config        # szablon społeczności po identyfikatorze
+nuclei -duc -u https://cel -t szablon.yaml       # własny szablon
 ```
 
-Z `-duc` niczego się nie pobiera, a silnik normalnie skanuje wskazanymi własnymi szablonami. Szczegóły
-konfiguracji: `references/opcje-i-konfiguracja.md`.
+Bez `-t`, `-id` i `-tags` skan obejmuje wszystkie 13 622 szablony społeczności, czyli tysiące żądań do
+celu. Na celu klienta zawsze zawężaj zestaw (`-tags`, `-severity`, `-id`). Szczegóły konfiguracji:
+`references/opcje-i-konfiguracja.md`.
 
 ## Zasady uruchamiania
 
@@ -260,21 +265,49 @@ sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" spa -t "$SKILL_DIR/assets/env-od
 # oczekiwane: 1 matches found
 ```
 
-### Przepis 13: skan witryny klienta
+### Przepis 13: szablon społeczności po identyfikatorze
+
+Cel próbny w trybie `klasyczny` odsłania `/.git/config`; szablon `git-config` pochodzi z katalogu
+społeczności, bez opcji `-t`.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -id git-config -silent 2>&1 | grep -o 'git-config' | sort -u
+# oczekiwane: git-config
+```
+
+### Przepis 14: wykaz szablonów społeczności według tagu
+
+```bash przepis
+nuclei -duc -tl -tags git 2>/dev/null > wykaz.txt
+grep -x 'http/exposures/configs/git-config.yaml' wykaz.txt
+# oczekiwane: http/exposures/configs/git-config.yaml
+```
+
+### Przepis 15: zestaw zawężony tagiem na celu próbnym
+
+Tag `git` obejmuje 21 szablonów; na celu próbnym trafia tylko ujawniony `/.git/config`.
+
+```bash przepis
+sh "$SKILL_DIR/scripts/skan-na-celu-probnym.sh" klasyczny -tags git -silent -jsonl -o git.jsonl >/dev/null 2>&1
+jq -r '."template-id"' git.jsonl | sort -u
+# oczekiwane: git-config
+```
+
+### Przepis 16: skan witryny klienta
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga adresu witryny klienta w zmiennej CEL oraz pisemnej zgody właściciela na skan
 nuclei -duc -silent -rl 10 -c 5 -timeout 10 -u "$CEL" -t "$SKILL_DIR/assets/env-odsloniety.yaml" -jsonl -o wynik-klienta.jsonl
 ```
 
-### Przepis 14: lista celów z pliku zakresu
+### Przepis 17: lista celów z pliku zakresu
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga pliku zakres.txt z listą hostów objętych pisemną zgodą klienta
 nuclei -duc -silent -rl 10 -l zakres.txt -t "$SKILL_DIR/assets/ujawnione-wersje.yaml" -jsonl -o wersje.jsonl
 ```
 
-### Przepis 15: podgląd własnych szablonów
+### Przepis 18: podgląd własnych szablonów
 
 ```bash przepis-bez-uruchomienia
 # powód: lista szablonów w tej wersji wypisuje także nagłówek o katalogu szablonów społeczności, a wynik zależy od środowiska
@@ -332,7 +365,7 @@ jest krytyczny niezależnie od `severity` w szablonie.
 
 ## Najczęstsze pułapki
 
-1. **Brak `-duc`.** Program pobiera około 85 MB szablonów.
+1. **Brak `-duc`.** Program łączy się z siecią i próbuje aktualizować wspólne szablony.
 2. **Szablon z samym statusem.** Aplikacje jednostronicowe zwracają 200 wszędzie, więc daje fałszywe
    trafienia (przepis 11). Dopasowuj treść.
 3. **Zepsuty szablon znika po cichu.** Zawsze `-validate`, zwłaszcza przed `-silent`.
@@ -397,8 +430,8 @@ jest krytyczny niezależnie od `severity` w szablonie.
 ## Najczęstsze pytania
 
 **Czy mogę użyć szablonów społeczności?**
-Można, ale to świadoma decyzja: pobranie to około 85 MB i wymaga zgody na ruch sieciowy. Domyślnie
-pracuj z własnymi szablonami i opcją `-duc`.
+Tak. Leżą w `/danaco-nexus/danaco-cache/nuclei-templates` i są widoczne bez `-t`. Zawężaj je `-tags`,
+`-severity` albo `-id`, bo pełny zestaw to tysiące żądań do celu.
 
 **Dlaczego skan nie zgłasza nic, a wiem, że plik jest dostępny?**
 Najczęściej szablon się nie wczytał (zepsuta składnia, np. tagi z przecinkiem) albo matcher nie pasuje
@@ -444,14 +477,6 @@ konfiguracji, test aplikacji skanerem `zap`, audyt TLS `testssl.sh`).
   negatywnym matcherem HTML.
 - `assets/ujawnione-wersje.yaml`: szablon wyciągający wersje z nagłówków `Server` i `X-Powered-By`.
 - `assets/naiwny-status.yaml`: przykład złego szablonu do porównania z odpornym.
-
-## Licencja programu
-
-`nuclei` jest wydawany na licencji MIT (ProjectDiscovery), bez ograniczeń użycia komercyjnego. Szablony
-społeczności `nuclei-templates` mają własną otwartą licencję (sprawdź plik `LICENSE.md` repozytorium przy
-świadomym pobraniu) i są utrzymywane przez społeczność bez gwarancji kompletności ani aktualności wobec
-najnowszych CVE. Przy pracy wyłącznie z własnymi szablonami nie ma zależności od sieci poza kontaktem z
-celem skanowania.
 
 ---
 

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: serena
+# danaco-id: danaco-id-0876
+# program: serena
+# plik: scripts/serena-cli.py
 """Wywoływanie narzędzi Sereny z powłoki – jedna sesja serwera MCP, wiele wywołań, wynik JSON.
 
 Użycie:
@@ -16,7 +20,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from klient_mcp import Mcp  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -67,3 +71,5 @@ with Mcp(polecenie) as m:
         print(json.dumps({"narzedzie": nazwa, "wynik": w}, ensure_ascii=False))
         if a.czas:
             print(f"{nazwa}: {time.time() - t:.2f} s", file=sys.stderr)
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `serena` · danaco-id-0876 · plik `scripts/serena-cli.py`

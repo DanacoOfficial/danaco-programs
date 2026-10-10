@@ -1,10 +1,7 @@
 ---
 name: pakowanie-aplikacji
 description: "Dwa narzędzia pakowania aplikacji do dystrybucji: `briefcase` (BeeWare 0.4.5 — aplikacje Python do natywnych formatów Linux/Windows/macOS/Android/iOS/web) i `flatpak-builder` (1.4.8 — buduje pakiet Flatpak z manifestu YAML/JSON dla dowolnego języka). Użyj tego skilla, gdy zadanie klienta wymaga przygotowania dystrybucyjnego pakietu aplikacji: szkielet nowego projektu Python do spakowania, manifest Flatpak dla istniejącej aplikacji, albo diagnozy błędu budowy pakietu. Pełna budowa końcowego pakietu (AppImage/Flatpak/deb z prawdziwym środowiskiem uruchomieniowym) zwykle wymaga pobrania sporych zależności systemowych — ten skill pokazuje uczciwie, co da się zrobić w piaskownicy agenta Nexusa (szkielet, manifest, walidacja, diagnostyka), a co wymaga dokończenia poza nią."
-license: >
-  Briefcase (BeeWare) — BSD-3-Clause. flatpak-builder — LGPL-2.1-or-later (biblioteka i narzędzie).
-  Szablon domyślny `briefcase-template` — BSD-3-Clause. Aplikacje spakowane tymi narzędziami zachowują
-  własną, niezależną licencję kodu klienta — pakowanie nie zmienia licencji zawartości.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # pakowanie-aplikacji — briefcase (Python) i flatpak-builder (Flatpak)
@@ -19,7 +16,7 @@ manifestem i buduje z niego pakiet Flatpak — uniwersalny, sandboxowany format 
 
 **Mocne strony:**
 - `briefcase new` generuje kompletny, działający szkielet projektu (struktura katalogów, `pyproject.
-  toml` z metadanymi, testy, licencja) w niecałe 3 sekundy — dobry start dla klienta bez własnego
+  toml` z metadanymi, testy) w niecałe 3 sekundy — dobry start dla klienta bez własnego
   szablonu.
 - `briefcase` sam potrafi wywołać `flatpak-builder` jako jeden z trzech obsługiwanych formatów
   linuksowych (`appimage`, `flatpak`, `system`) — dla projektu Python nie trzeba pisać manifestu
@@ -68,7 +65,7 @@ Decyduje: (1) **kto instaluje** – administrator (pakiet systemowy), użytkowni
 duży plik, niezależny); (3) **aktualizacje** – repozytorium apt/Flathub aktualizuje samo, AppImage nie.
 
 **Kryteria dobrej paczki (sprawdzaj każdą):** poprawne metadane (nazwa, wersja, opiekun z prawdziwym
-adresem, opis bez szablonowego „My first application”), licencja w paczce, zależności jawne i minimalne,
+adresem, opis bez szablonowego „My first application”), zależności jawne i minimalne,
 brak plików z katalogu budowy (`.git`, `__pycache__`, testy), uruchamia się na czystym systemie
 docelowym, odinstalowuje się bez śladów, rozmiar uzasadniony.
 
@@ -89,7 +86,7 @@ docelowym, odinstalowuje się bez śladów, rozmiar uzasadniony.
 - `new --no-input -Q klucz=wartość` — tworzenie projektu bez interakcji, wszystkie pola przez `-Q`.
   **Pułapka:** pole `license` wymaga DOKŁADNEGO klucza SPDX z ustalonej listy (`BSD-3-Clause`, `MIT`,
   `Apache-2.0`, `GPL-2.0`, `GPL-2.0+`, `GPL-3.0`, `GPL-3.0+`, `LicenseRef-Proprietary`,
-  `LicenseRef-Other`), NIE opisowej etykiety jak „BSD license" — patrz przepis 2 (błąd) i 3 (poprawka).
+  `LicenseRef-Other`), NIE opisowej etykiety jak `BSD license` — patrz przepis 2 (błąd) i 3 (poprawka).
 - `dev` — uruchamia aplikację w wirtualnym środowisku deweloperskim (tworzy `venv-dev`, instaluje
   zależności) — najszybszy sposób sprawdzenia czy kod się w ogóle importuje/startuje.
 - `build <platforma> <format>` / `package <platforma> <format>` — pełna budowa/spakowanie; dla Linuksa
@@ -235,15 +232,15 @@ więc **Briefcase pobiera WŁASNĄ, odrębną instancję SDK** (`Downloading
 commandlinetools-linux-13114758_latest.zip...`) do własnego katalogu danych — NIE dotyka
 `/danaco-nexus/danaco-programs` (zgodne z zasadą nienaruszania współdzielonych programów serwera). Proces kończy
 się na: `7 of 7 SDK package licenses not accepted` — Briefcase wymaga INTERAKTYWNEGO potwierdzenia
-licencji Android SDK (`Review licenses... (y/N)?`), którego `--no-input` NIE automatyzuje dla tego
+warunków Android SDK (`Review licenses... (y/N)?`), którego `--no-input` NIE automatyzuje dla tego
 konkretnego kroku (w przeciwieństwie do pól projektu z przepisu 3). Polecenie kończy się komunikatem
 `You did not accept the Android SDK licenses`. **Sprzątanie:** po nieudanym kroku żaden większy plik
 nie pozostał na dysku (`du -sh` katalogu projektu: 224 KB, sprawdzono `find` w typowych katalogach
 cache — brak śladu pobranego archiwum, Briefcase czyści niedokończoną instalację SDK przy przerwaniu).
 
 **Wniosek koryguje wcześniejsze założenie:** budowa Android przez `briefcase` na tym serwerze wymaga
-ALBO zaakceptowania licencji Android SDK w sposób nieinteraktywny (Briefcase/`sdkmanager` wspierają to
-zwykle przez plik z góry zaakceptowanych hashy licencji w katalogu `licenses/` własnej instancji SDK
+ALBO zaakceptowania warunków Android SDK w sposób nieinteraktywny (Briefcase/`sdkmanager` wspierają to
+zwykle przez pliki z góry zaakceptowanych hashy w katalogu `licenses/` własnej instancji SDK
 Briefcase — do przygotowania z wyprzedzeniem, jeśli zadanie klienta tego wymaga), ALBO wskazania
 Briefcase'owi kompatybilnej wersji Command-Line Tools we wspólnym `$ANDROID_HOME`. Zgłoś to klientowi
 wprost jako dodatkowy krok przygotowawczy, nie próbuj obejść interaktywnego promptu zgadywaniem.
@@ -260,7 +257,7 @@ briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=
   -Q description="Liczy słowa w plikach tekstowych" -Q url="https://example.com/licznik"
 cd licznik            # kod w src/licznik/app.py, funkcja main()
 # uzupełnij long_description w pyproject.toml (domyślnie szablonowe „More details about the app…”)
-briefcase build linux system --no-input        # 1,1 s: venv, bootstrap (binarka C), man, licencja
+briefcase build linux system --no-input        # 1,1 s: venv, bootstrap (binarka C), man, copyright
 briefcase package linux system --no-input      # 0,4 s → dist/licznik_0.0.1-1~ubuntu-resolute_amd64.deb (64 KB)
 ```
 **Aplikacja bez GUI:** `-Q bootstrap="Console"` (w `pyproject.toml` pojawia się `console_app = true`,
@@ -270,7 +267,7 @@ znika Toga i problem GTK z przepisu 4). `-Q gui_framework="None"` **nie działa*
 **Kontrola paczki:**
 ```bash
 dpkg-deb -f dist/*.deb Package Version Maintainer Depends Description   # metadane
-dpkg-deb -c dist/*.deb                     # 48 wpisów: /usr/bin/licznik, /usr/lib/licznik/app/…, man, licencja
+dpkg-deb -c dist/*.deb                     # 48 wpisów: /usr/bin/licznik, /usr/lib/licznik/app/…, man, copyright
 mkdir rozp && dpkg-deb -x dist/*.deb rozp && echo "ala ma kota i psa" | rozp/usr/bin/licznik    # → 5
 lintian --tag-display-limit 0 dist/*.deb
 ```
@@ -331,16 +328,7 @@ Co wyszło w próbie i co z tym zrobić:
   `runtime-version`) czasem ujawnia subtelny błąd składni YAML (wcięcia, cudzysłowy), który sam parser
   YAML by przepuścił bez błędu, ale zinterpretował inaczej niż zamierzono.
 
-## 8. Licencja
-
-**Briefcase** (BeeWare) — **BSD-3-Clause**, w pełni permisywna. Domyślny szablon
-`briefcase-template` — również **BSD-3-Clause**. **flatpak-builder** — **LGPL-2.1-or-later** (weak
-copyleft na poziomie biblioteki/narzędzia, bez wpływu na licencję aplikacji klienta pakowanej tym
-narzędziem). Aplikacja klienta zachowuje WŁASNĄ licencję kodu źródłowego niezależnie od licencji
-narzędzi pakujących — `license = "..."` w `pyproject.toml` (przepis 3) czy licencja modułów w
-manifeście Flatpak dotyczy TYLKO metadanych opisowych, nie zmienia rzeczywistych praw do kodu.
-
-## 9. Materiały uzupełniające
+## 8. Materiały uzupełniające
 
 `references/android-i-alternatywy.md` — połączenie briefcase z istniejącym Android SDK serwera
 (`briefcase create/build/package android gradle`, realna szansa pełnej budowy dzięki brakowi bariery

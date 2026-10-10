@@ -1,7 +1,7 @@
 ---
 name: deepfilternet
 description: DeepFilterNet 0.5.6 (`deep-filter`) na serwerze Danaco — odszumianie nagrań mowy siecią neuronową (nie prosty filtr pasmowy), z modelem WBUDOWANYM w plik wykonywalny (nie trzeba wskazywać `-m`), bardzo szybkie na CPU (real-time factor rzędu 0,05–0,1). Sięgaj po ten skill, gdy nagranie głosu ma stały szum tła (wentylator, ulica, pomieszczenie, syczenie mikrofonu) do usunięcia przed publikacją albo przed dalszą obróbką (transkrypcja, lektor, podkład), albo gdy pada „odszum nagranie", „usuń szum z głosu", „oczyść próbkę głosu przed klonowaniem", „deep-filter", „DeepFilterNet".
-license: DeepFilterNet — MIT lub Apache-2.0 (do wyboru) — bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # DeepFilterNet — neuronowe odszumianie mowy
@@ -51,7 +51,6 @@ command -v deep-filter
   katalog `/danaco-nexus/danaco-programs/modele/audio/deepfilternet/`, gdzie intuicyjnie szukałoby się wag, jest
   **pusty**, i to nie jest błąd instalacji. Flaga `-m/--model` jest opcjonalna; program odszumia
   poprawnie bez jej podawania. `-m plik.tar.gz` zostaw na wypadek podmiany na dostrojony model.
-- Licencje `LICENSE-MIT` i `LICENSE-APACHE` leżą obok binarki w katalogu `program/`.
 - Praca w pełni lokalna na plikach WAV, zero sieci, wyłącznie CPU.
 
 ## 3. Pliki tymczasowe i cache
@@ -321,9 +320,3 @@ sygnale rzadziej myli słowa w miejscach, gdzie szum tła maskował końcówki w
 7. **Potok produkcyjny.** Ustal miejsce DeepFilterNet w łańcuchu audio serwera: przed `whisperx`,
    przed klonowaniem głosu (`python-lektor-chatterbox`), przed `pyloudnorm`; rozgraniczenie z `demucs`.
    Zaawansowane strojenie progów ERB/DF (sekcja „Jak działa") tylko gdy `-a`/`--pf` nie wystarczają.
-
-## 11. Licencja
-
-DeepFilterNet — do wyboru **MIT** albo **Apache-2.0** (pliki `LICENSE-MIT` i `LICENSE-APACHE` w katalogu
-programu). Wolne, użycie komercyjne bez ograniczeń, modyfikacja i redystrybucja pod warunkiem zachowania
-noty. Model wkompilowany w binarkę podlega tej samej licencji.

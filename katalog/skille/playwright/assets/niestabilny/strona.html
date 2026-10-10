@@ -1,0 +1,21 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Koszyk</title></head>
+<!-- skill: playwright -->
+<!-- danaco-id: danaco-id-1046 -->
+<!-- program: playwright -->
+<!-- plik: assets/niestabilny/strona.html -->
+<body>
+<button id="dodaj">Dodaj do koszyka</button>
+<p>W koszyku: <output id="licznik">0</output></p>
+<script>
+// Licznik aktualizuje się po losowym czasie 50–450 ms (jak odpowiedź API).
+document.getElementById('dodaj').onclick = () => {
+  setTimeout(() => {
+    const o = document.getElementById('licznik');
+    o.textContent = String(Number(o.textContent) + 1);
+  }, 50 + Math.random() * 400);
+};
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `playwright` · danaco-id-1046 · plik `assets/niestabilny/strona.html` -->

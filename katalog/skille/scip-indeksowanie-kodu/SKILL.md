@@ -1,7 +1,7 @@
 ---
 name: scip-indeksowanie-kodu
 description: "Paczka indekserów SCIP (SCIP Code Intelligence Protocol) — scip-go, scip-java, scip-python, scip-typescript, scip-clang budują precyzyjny indeks definicji/odwołań/typów dla swojego języka, a generyczne polecenie `scip` odczytuje, waliduje i przelicza statystyki dowolnego takiego indeksu. Sięgaj po tę paczkę, gdy trzeba zbudować dokładny graf ”co jest zdefiniowane gdzie i kto się do tego odwołuje” dla dużego repozytorium klienta (Go, Java, Python, TypeScript, C/C++) — jako dane wejściowe do własnego narzędzia analizy, do wyszukiwania semantycznego zamiast tekstowego, albo do zasilenia serwera code intelligence (Sourcegraph i podobne). To głębsza, precyzyjniejsza alternatywa dla `rg`/`ast-grep`, kosztem konieczności realnej kompilacji/rozwiązania zależności projektu."
-license: Apache-2.0 dla wszystkich pięciu indekserów i generycznego CLI `scip` — bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # scip-indeksowanie-kodu — indeksy SCIP dla Go, Javy, Pythona, TypeScriptu i C/C++
@@ -379,10 +379,3 @@ pod liniami źródła – gdy przy wywołaniu brak adnotacji, typ odbiorcy jest 
 6. **Aktualność.** Indeks to migawka — przebudowa po zmianach; do żywej nawigacji LSP.
 7. **Integracja.** Sourcegraph/własne narzędzia analizy dużego repo; komplementarny do LSP
    (typescript-language-server) i `rg`/`ast-grep`.
-
-## 11. Licencja
-
-Wszystkie pięć indekserów (`scip-go`, `scip-java`, `scip-python`, `scip-typescript`, `scip-clang`)
-oraz generyczne CLI `scip` są na licencji **Apache License 2.0** — bez ograniczeń użycia
-komercyjnego. `scip-clang` dodatkowo korzysta z komponentów LLVM/Clang (licencja Apache-2.0 z
-wyjątkami LLVM, również permisywna).

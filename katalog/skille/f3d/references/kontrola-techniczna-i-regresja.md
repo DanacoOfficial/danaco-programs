@@ -17,11 +17,11 @@ nie zmienił się względem zatwierdzonego wzorca.
 
 ## Statystyki sceny bez oglądania modelu
 
-Opcja `--verbose=debug` wypisuje statystyki sceny. Przy wyjściu do `/dev/null` i minimalnej
-rozdzielczości `f3d` nie traci czasu na obraz:
+Opcja `--verbose=debug` wypisuje statystyki sceny, a `--no-render` kończy pracę zaraz po wczytaniu,
+bez obrazu:
 
 ```bash
-f3d --output=/dev/null --resolution=10,10 --verbose=debug model.glb 2>&1 | \
+f3d --no-render --verbose=debug model.glb 2>&1 | \
   /usr/bin/grep -E "Number of (points|polygons)|bounding box"
 # Number of points: 14556
 # Number of polygons: 15452
@@ -29,9 +29,10 @@ f3d --output=/dev/null --resolution=10,10 --verbose=debug model.glb 2>&1 | \
 ```
 
 Wartości z przykładu pochodzą z modelu DamagedHelmet.glb. Obwiednia ma kolejność
-xmin, xmax, ymin, ymax, zmin, zmax. Gotowe narzędzie to `$SKILL_DIR/scripts/kontrola-modelu.sh`:
-wypisuje te trzy wiersze i kończy się kodem 1, gdy `f3d` nie wczytał modelu, oraz kodem 2, gdy
-model nie ma punktów.
+xmin, xmax, ymin, ymax, zmin, zmax. Liczby punktów i wielokątów podają czytniki glTF, GLB, STL i
+PLY; czytnik OBJ w f3d 3.2 ich nie wypisuje. Pusty model ma obwiednię odwróconą `1,-1,1,-1,1,-1`.
+Gotowe narzędzie to `$SKILL_DIR/scripts/kontrola-modelu.sh`: wypisuje statystyki i wymiary, kończy
+się kodem 1, gdy `f3d` nie wczytał modelu, oraz kodem 2, gdy model jest pusty.
 
 ### Jak czytać wynik
 

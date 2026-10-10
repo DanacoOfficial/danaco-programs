@@ -1,4 +1,16 @@
+---
+skill: mergiraf
+danaco-id: danaco-id-0784
+program: mergiraf
+plik: references/konfiguracja-i-diagnostyka.md
+temat: "Znaczniki sterownika git, zmienne środowiska, rozpoznawanie języka, diagnostyka i wydajność"
+---
+
 # mergiraf — pełna konfiguracja sterownika, diagnostyka, FAQ
+
+Kiedy czytać ten plik: gdy konfigurujesz sterownik scalania i chcesz wiedzieć, co oznaczają znaczniki
+`%O %A %B …`, gdy mergiraf trzeba wyłączyć albo ograniczyć, gdy rozpoznaje zły język, albo gdy
+scalanie dużych plików jest wolne.
 
 ## Znaczenie placeholderów w konfiguracji sterownika git
 
@@ -91,3 +103,8 @@ niż zwykły algorytm liniowy bez wyraźnej korzyści (te pliki rzadko mają sen
 fragmenty do scalenia — zwykle jeden aktualny stan wygrywa całościowo). Dla takich plików rozważ
 jawne wykluczenie z `.gitattributes` (`package-lock.json merge=ours` albo pozostawienie domyślnego
 mechanizmu) zamiast automatycznego objęcia całej listy z `mergiraf languages --gitattributes`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `mergiraf` · danaco-id-0784 · plik `references/konfiguracja-i-diagnostyka.md`

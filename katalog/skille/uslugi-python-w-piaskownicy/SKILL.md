@@ -1,6 +1,7 @@
 ---
 name: uslugi-python-w-piaskownicy
 description: "Sześć narzędzi Pythona, które albo stawiają serwer/usługę (`uvicorn` — serwer ASGI, `gradio` — szybki interfejs WWW z pojedynczej funkcji Pythona), albo dotyczą łączenia z zewnętrznymi usługami/protokołami (`mcp` — biblioteka i CLI Model Context Protocol, `tiny-agents` — lekkie agenty AI korzystające z MCP), albo obserwują takie usługi (`opentelemetry-bootstrap`/`opentelemetry-instrument` — automatyczne śledzenie/telemetria aplikacji Pythona). Sięgaj po ten skill, gdy trzeba: postawić tymczasowy serwer HTTP/ASGI i zmierzyć jego wydajność (k6), uniknąć blokowania pętli zdarzeń, zbudować szybki interaktywny podgląd WWW funkcji dla klienta i przetestować go programowo, napisać i przetestować własny serwer MCP prawdziwym klientem, uruchomić agenta z narzędziami MCP, albo dodać śledzenie wywołań do aplikacji Pythona i zmierzyć jego narzut. Serwery uruchamiaj efemerycznie: na porcie 127.0.0.1, z czekaniem na gotowość i zatrzymaniem po teście."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Usługi Pythona: uvicorn, gradio, mcp, tiny-agents, OpenTelemetry
@@ -156,8 +157,3 @@ własnym `uv venv` projektu. Produkcyjnie: `OTEL_TRACES_EXPORTER=otlp` +
 - Gradio: `view_api()` pokazuje oczekiwane nazwy, `predict` zwraca poprawny wynik dla przykładów.
 - MCP: `test_mcp.py` – lista narzędzi z opisem i schematem, wywołanie poprawne i błędne (`isError`).
 - Telemetria: liczba spanów = liczba operacji, atrybuty HTTP obecne.
-
-## 8. Licencja
-
-uvicorn – BSD-3-Clause; gradio, huggingface_hub, OpenTelemetry – Apache 2.0; mcp SDK – MIT; k6 – AGPL-3.0
-(narzędzie testowe, nie dystrybuuj zmodyfikowanego). Modele wywoływane przez agentów – własne licencje.

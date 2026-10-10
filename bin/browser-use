@@ -1,7 +1,10 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
-# browser-use 0.13: agent przegladarki sterowany modelem jezykowym (wymaga klucza API modelu, np. ANTHROPIC_API_KEY).
-# Katalog stanu browser-use: $XDG_STATE_HOME, nie ~/.config (etap2).
+# browser-use 0.13 (CLI browser-harness 0.1.13): kod Pythona ze stdin wykonywany w Chrome przez CDP; klucz API modelu
+# potrzebny tylko bibliotece agenta browser_use, nie temu CLI.
+# Katalog stanu browser-use: $XDG_STATE_HOME, nie ~/.config (etap2). browser-harness (konfiguracja, gniazda demonow,
+# dzienniki) domyslnie pisze do ~/.config/browser-harness, dlatego BH_HOME wskazuje katalog stanu (2026-10-10);
+# BH_UPDATE_CHECK=0 wylacza sprawdzanie nowej wersji w sieci przy kazdym wywolaniu.
 export CHROME_BIN="${CHROME_BIN:-/danaco-nexus/danaco-programs/web/chrome/program/linux-153.0.8010.36/chrome-linux64/chrome}"
 export CHROMEDRIVER="${CHROMEDRIVER:-/danaco-nexus/danaco-programs/web/axe-core/program/chromedriver}"
 export FIREFOX_BIN="${FIREFOX_BIN:-/danaco-nexus/danaco-programs/web/playwright/firefox-1543/firefox/firefox}"
@@ -9,4 +12,5 @@ export GECKODRIVER="${GECKODRIVER:-/danaco-nexus/danaco-programs/web/python-auto
 export SE_OFFLINE="${SE_OFFLINE:-true}" ANONYMIZED_TELEMETRY="${ANONYMIZED_TELEMETRY:-false}"
 S="${XDG_STATE_HOME:-$DANACO_KONTO/local/state}"
 export BROWSER_USE_CONFIG_DIR="${BROWSER_USE_CONFIG_DIR:-$S/browseruse}"
+export BH_HOME="${BH_HOME:-$S/browser-harness}" BH_UPDATE_CHECK="${BH_UPDATE_CHECK:-0}"
 exec /danaco-nexus/danaco-programs/web/python-automatyzacja/srodowisko/bin/browser-use "$@"

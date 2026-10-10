@@ -1,7 +1,7 @@
 ---
 name: dpkg
 description: "dpkg (1.23.7): odczyt bazy pakietów Debiana i Ubuntu w diagnostyce serwera - lista pakietów ze stanem (ii, rc, iU, hi), do którego pakietu należy plik (-S), jakie pliki ma pakiet (-L), szczegóły i wersja (-s, dpkg-query -W -f), weryfikacja sum MD5 plików pakietów zamiast debsums (-V), pakiety uszkodzone lub niedokończone (--audit). Tylko odczyt: instalację nowych pakietów blokuje straż pakietów, a usuwanie i konfiguracja pakietów to zmiana systemu poza diagnostyką. Sięgaj po ten skill przy zleceniach: jaka wersja pakietu jest zainstalowana, skąd pochodzi plik albo program, czy pliki systemowe zostały zmienione, które pakiety są uszkodzone albo zostały po nich pliki konfiguracyjne, porównanie pakietów między serwerami."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dpkg: GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie dpkg (odczyt bez roota, pełna weryfikacja -V przez sudo); danaco-server: /usr/bin/dpkg 1.23.7 przez ssh danaco-server"
 metadata:
   danaco-id: danaco-id-1216
@@ -428,14 +428,7 @@ Lista danaco-nexus liczy 2798 wierszy, danaco-server 1363.
 | połączony `/usr` | `/bin`, `/sbin`, `/lib` to dowiązania do katalogów w `/usr` |
 | straż pakietów | hooki serwera blokujące nowe instalacje spoza listy dozwolonych |
 
-## 22. Licencja programu
-
-- `dpkg` 1.23.7: GNU General Public License w wersji 2 lub późniejszej (`GPL-2+` dla `Files: *`
-  w `/usr/share/doc/dpkg/copyright`; pojedyncze pliki w domenie publicznej). Bez ograniczeń
-  komercyjnych przy używaniu programu.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

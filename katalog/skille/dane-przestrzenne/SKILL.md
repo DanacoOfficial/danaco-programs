@@ -1,7 +1,7 @@
 ---
 name: dane-przestrzenne
 description: "Dane przestrzenne (GIS) na serwerze: rastry (`gdalwarp`, `gdal_translate`, `gdaldem`, `gdalinfo`), wektory (`ogr2ogr`, `ogrinfo` z SQL) i Python `python-geo` (geopandas, rasterio, pyproj, shapely, folium, osmnx, contextily). Uczy dobierać układ współrzędnych do zadania (EPSG:2180 i strefy układu 2000 dla Polski, nigdy obliczeń w 4326 ani 3857), pilnować kolejności osi, wybierać resampling (najbliższy sąsiad dla klas, dwuliniowy dla wartości ciągłych), naprawiać geometrie, łączyć przestrzennie bez cichych zer, zapisywać COG i GeoPackage zamiast Shapefile; z pomiarami. Sięgaj, gdy pada: współrzędne, reprojekcja, układ 1992, układ 2000, GeoTIFF, Shapefile, GeoJSON, KML, odległość, powierzchnia działki, punkty w poligonach, mapa, NMT, ortofotomapa."
-license: "GDAL/OGR — MIT; geopandas, rasterio, pyproj, shapely, folium, contextily — BSD-3-Clause; osmnx — MIT. Dane OpenStreetMap — ODbL: przy publikacji wymagana atrybucja „© OpenStreetMap contributors”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dane-przestrzenne — rastry, wektory, układy współrzędnych

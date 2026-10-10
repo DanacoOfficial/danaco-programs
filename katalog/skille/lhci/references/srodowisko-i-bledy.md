@@ -1,4 +1,14 @@
+---
+skill: lhci
+danaco-id: danaco-id-1033
+program: lhci
+plik: references/srodowisko-i-bledy.md
+temat: "Wersje i czasy lhci na serwerze, typowe błędy: objaw, przyczyna, naprawa"
+---
+
 # Środowisko Nexusa i typowe błędy (objaw → przyczyna → naprawa)
+
+Kiedy czytać ten plik: gdy lhci zawiesza się, kończy się błędem konfiguracji, asercja zachowuje się inaczej niż oczekujesz albo wyniki skaczą między przebiegami.
 
 Sprawdzone 02.10.2026.
 
@@ -19,8 +29,13 @@ Sprawdzone 02.10.2026.
 | `assert` „przechodzi”, choć nie powinien | wczytał stary `lighthouserc.json` z katalogu | czysty katalog roboczy (robi to `bramka-lhci.sh`) |
 | ✘ `errors-in-console`, „status of 404” | brak `favicon.ico` lub zasobu | dodaj zasób; sprawdź `audits['errors-in-console'].details.items` |
 | asercja na audycie „nie działa” | inny identyfikator w tej wersji (np. `viewport` vs `meta-viewport`) | lista `audits` z raportu JSON |
-| CLS 0 w mobile, a strona „skacze” | przesunięcie po oknie śladu | profil desktop + `scripts/cls-terenowy.mjs` |
+| CLS 0 w mobile, a strona „skacze” | przesunięcie po oknie śladu | profil desktop + `$SKILL_DIR/scripts/cls-terenowy.mjs` |
 | `image-delivery-insight` mimo `srcset` | audyt porównuje z pikselami CSS, ignorując DPR | sprawdź wybór obrazu, ewentualnie `warn` z uzasadnieniem |
 | wyniki skaczą o 5–10 pkt | współdzielony CPU, 1 przebieg | 3–5 przebiegów, mediana, progi z zapasem |
 | raport z kodem 0 „przez potok” | `lhci … | tail` zwraca kod `tail` | `${PIPESTATUS[0]}` lub zapis do pliku |
 | publiczny link do raportu klienta | `upload.target: temporary-public-storage` | `filesystem` (raporty zostają lokalnie) |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `lhci` · danaco-id-1033 · plik `references/srodowisko-i-bledy.md`

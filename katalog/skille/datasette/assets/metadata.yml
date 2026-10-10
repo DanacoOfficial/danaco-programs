@@ -1,0 +1,21 @@
+# skill: datasette
+# danaco-id: danaco-id-0126
+# program: datasette
+# plik: assets/metadata.yml
+# Wzór metadanych publikacji: tytuł, wyłączony SQL ad-hoc, zapisane zapytanie z parametrem,
+# opis i domyślne sortowanie tabeli. Nazwę bazy (z) zastąp nazwą pliku bazy bez rozszerzenia.
+title: Zamówienia
+databases:
+  z:
+    allow_sql: false
+    queries:
+      wg_klienta:
+        title: Zamówienia klienta
+        sql: select nr, kwota from zam where klient = :klient order by kwota desc
+    tables:
+      zam:
+        description: Zamówienia klientów
+        sort_desc: kwota
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `datasette` · danaco-id-0126 · plik `assets/metadata.yml`

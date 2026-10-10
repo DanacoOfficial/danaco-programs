@@ -1,0 +1,22 @@
+// Skill x86-64-w64-mingw32-gcc · danaco-id-0918 · plik assets/wersja.rc
+1 VERSIONINFO
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041504E2"
+    BEGIN
+      VALUE "CompanyName", "Danaco"
+      VALUE "FileDescription", "Faktury"
+      VALUE "FileVersion", "1.2.0.0"
+      VALUE "ProductName", "Faktury"
+      VALUE "ProductVersion", "1.2.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x415, 1250
+  END
+END
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

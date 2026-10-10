@@ -1,0 +1,14 @@
+# skill: direnv
+# danaco-id: danaco-id-0691
+# program: direnv
+# plik: assets/envrc
+# Wzorcowy .envrc projektu: skopiuj do korzenia repozytorium jako .envrc i zatwierdź (direnv allow).
+# Do .gitignore dopisz .env.lokalne i .direnv/.
+strict_env
+source_up_if_exists
+dotenv_if_exists .env.lokalne
+watch_file .env.lokalne
+PATH_add bin
+export APP_TRYB="${APP_TRYB:-dev}"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `direnv` · danaco-id-0691 · plik `assets/envrc`

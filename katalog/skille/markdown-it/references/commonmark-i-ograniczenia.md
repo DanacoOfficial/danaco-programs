@@ -11,7 +11,7 @@ temat: "Zakres markdown-it: czysty CommonMark, fragment HTML bez szablonu, brak 
 ## Kiedy czytać ten plik
 
 Sięgnij po ten plik, gdy `markdown-it` nie zamienia tabeli, wisi bez końca w pętli `>>>`, daje HTML bez nagłówka strony
-albo gdy wybierasz między `markdown-it`, `marko` i `pandoc`.
+albo gdy wybierasz między `markdown-it` i `pandoc`.
 
 ## Spis treści
 
@@ -47,7 +47,7 @@ kodu i cytaty. Zmierzone dla pliku z nagłówkiem, akapitem z pogrubieniem i lin
 ## 3. Tabele GFM
 
 Rozszerzenia GitHub Flavored Markdown nie są włączone. Tabela zapisana potokami (`|a|b|`) zostaje zwykłym akapitem
-`<p>`. Do tabel użyj `marko -e gfm` albo `pandoc`. Podobnie nie ma automatycznego linkowania gołych adresów ani list
+`<p>`. Do tabel użyj `pandoc -f gfm` albo `pandoc`. Podobnie nie ma automatycznego linkowania gołych adresów ani list
 zadań.
 
 ## 4. Fragment, nie strona
@@ -85,7 +85,7 @@ zadbaj o `<meta charset="utf-8">`, inaczej przeglądarka może zniekształcić l
 | Potrzeba | Narzędzie |
 |---|---|
 | Markdown do HTML bez pandoc, fragment | `markdown-it` |
-| tabele GFM, listy zadań | `marko -e gfm` |
+| tabele GFM, listy zadań | `pandoc -f gfm` |
 | pełne dokumenty, DOCX, PDF, szablony | `pandoc` |
 | kontrola jakości Markdown | `markdownlint-cli2` |
 | render w kodzie Pythona | biblioteka `markdown_it` w środowisku `wiedza` |
@@ -94,7 +94,7 @@ zadbaj o `<meta charset="utf-8">`, inaczej przeglądarka może zniekształcić l
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| tabela jako akapit | brak rozszerzenia GFM | `marko -e gfm` albo `pandoc` |
+| tabela jako akapit | brak rozszerzenia GFM | `pandoc -f gfm` albo `pandoc` |
 | nieskończone `>>>` | brak `--stdin` i plików | `--stdin`, `timeout` |
 | brak `<html>` w wyniku | sam fragment | `strona-z-markdown.sh` |
 | zniekształcone polskie litery w przeglądarce | brak deklaracji kodowania | `<meta charset="utf-8">` |

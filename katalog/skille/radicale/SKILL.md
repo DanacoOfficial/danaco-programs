@@ -1,7 +1,7 @@
 ---
 name: radicale
 description: "Radicale 3.8.1, lekki serwer kalendarzy i kontaktów CalDAV/CardDAV do postawienia tymczasowo w katalogu projektu klienta na 127.0.0.1: wspólny kalendarz zespołu, książka adresowa, test integracji aplikacji obsługujących CalDAV i CardDAV (Thunderbird, Apple Calendar i Contacts, DAVx5, biblioteki klienckie). Dane to zwykłe pliki ics i vcf, konta w pliku htpasswd z bcrypt zakłada radicale-haslo. Sięgaj po ten skill, gdy zlecenie brzmi: potrzebny wspólny kalendarz lub książka adresowa dla projektu klienta, przetestuj integrację CalDAV lub CardDAV aplikacji, ustaw uprawnienia kalendarza zespołu. Pełny groupware z pocztą jest poza zakresem."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program Radicale: GPL-3.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie radicale, instancja per projekt na 127.0.0.1 i porcie powyżej 20000; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0330
@@ -302,7 +302,7 @@ curl -sS -o /dev/null -w "well-known=%{http_code}\n" "$URL/.well-known/caldav"
 bash $SKILL_DIR/scripts/zdarzenie-ics.sh zdarzenie.ics test-1@danaco Spotkanie
 curl -sS -u "jan:$RADICALE_HASLO" -X MKCALENDAR -o /dev/null "$URL/jan/kal/"
 curl -sS -u "jan:$RADICALE_HASLO" -X PUT --data-binary @zdarzenie.ics -o /dev/null "$URL/jan/kal/test-1.ics"
-radicale --storage-filesystem-folder ./radicale-test/dane --verify-storage 2>&1; echo kod=$?
+radicale --storage-filesystem-folder ./radicale-test/dane --verify-storage 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: Verified
 # oczekiwane: kod=0
 # opcja-spoza-pomocy: --data-binary — opcja curl z dotychczasowego skilla radicale
@@ -325,7 +325,7 @@ Plik ma jedenaście wierszy zakończonych CRLF. Dlatego `PUT` wymaga `--data-bin
 **Przepis 13. Skrypt odrzuca błędną datę**
 
 ```bash przepis
-bash $SKILL_DIR/scripts/zdarzenie-ics.sh zdarzenie.ics uid-1@danaco Test 2026-11-05 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/zdarzenie-ics.sh zdarzenie.ics uid-1@danaco Test 2026-11-05 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: POCZATEK_UTC musi miec postac
 # oczekiwane: kod=2
 ```
@@ -437,12 +437,7 @@ Dane, kopie, limity i wdrożenie u klienta: `references/dane-kopie-wdrozenie.md`
 - `caddy`: HTTPS przed trwałą instancją.
 - `keepassxc-cli`: bezpieczny kanał przekazania haseł użytkownikom.
 
-## 12. Licencja programu
-
-Radicale: GNU GPLv3. Uruchamianie usługi dla klienta (także płatnej) nie nakłada dodatkowych obowiązków; copyleft
-dotyczy rozpowszechniania zmienionego kodu. Dane kalendarza i kontaktów pozostają własnością klienta.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/dane-kopie-wdrozenie.md` — sięgnij przy kopii i przywracaniu danych, kontroli spójności, limitach, wdrożeniu u klienta za `caddy` oraz bramkach przed oddaniem.
 - `assets/prawa-zespol.ini` — gotowy plik reguł dla wspólnego kalendarza zespołu; użyj go jako punktu wyjścia.

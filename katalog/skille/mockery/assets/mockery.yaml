@@ -1,0 +1,13 @@
+# skill: mockery · danaco-id-0787 · program: mockery · plik: assets/mockery.yaml
+# Konfiguracja mockery v3: atrapa w pliku testowym obok interfejsu, szablon testify.
+all: false
+dir: '{{.InterfaceDir}}'
+filename: mocks_test.go
+pkgname: '{{.SrcPackageName}}'
+structname: '{{.Mock}}{{.InterfaceName}}'
+template: testify
+packages:
+  przyklad.pl/sklep/platnosci:
+    interfaces:
+      Bramka: {}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

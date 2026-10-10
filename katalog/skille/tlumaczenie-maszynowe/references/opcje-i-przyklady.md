@@ -85,7 +85,7 @@ zawiera m.in.:
 | `vocab.plen.spm` | model SentencePiece wspólny dla pary językowej |
 | `config.intgemm8bitalpha.yml` | konfiguracja marian-nmt opisująca dokładnie ten wariant kwantyzacji |
 | `model_info.json` | opis pary językowej i typu modelu (`tiny`) — czytelny dla człowieka |
-| `catalog-entry.yml` | **źródło prawdy o licencji** tego konkretnego modelu (patrz `SKILL.md` sekcja 8) |
+| `catalog-entry.yml` | wpis katalogowy modelu: nazwa, wersja i pochodzenie |
 | `speed.cpu.intgemm8bitalpha.sh` | skrypt referencyjny benchmarku upstream (nieużywany bezpośrednio przez `translateLocally`, ale dokumentuje, jak twórcy modelu mierzyli wydajność) |
 
 „tiny11” w nazwie oznacza wariant architektury (11 warstw enkodera+dekodera w konfiguracji

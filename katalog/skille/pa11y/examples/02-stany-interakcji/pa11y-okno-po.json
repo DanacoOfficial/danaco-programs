@@ -1,4 +1,0 @@
-{
-  "runners": ["axe", "htmlcs"],
-  "actions": ["click element #usun-konto", "wait for element #okno to be visible"]
-}

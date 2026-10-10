@@ -1,0 +1,18 @@
+# skill: openapi-generator
+# danaco-id: danaco-id-0807
+# program: openapi-generator
+# plik: assets/sklep-api.yaml
+openapi: 3.0.3
+info: {title: Sklep API, version: 1.0.0}
+paths:
+  /produkty/{id}:
+    get:
+      operationId: pobierzProdukt
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: Produkt, content: {application/json: {schema: {$ref: '#/components/schemas/Produkt'}}}}
+components:
+  schemas:
+    Produkt: {type: object, required: [id, nazwa], properties: {id: {type: integer}, nazwa: {type: string}}}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `openapi-generator` · danaco-id-0807 · plik `assets/sklep-api.yaml`

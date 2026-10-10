@@ -1,7 +1,7 @@
 ---
 name: sledzenie-i-profilowanie
 description: "Obserwacja i profilowanie działających procesów na Linuksie — śledzenie wywołań systemowych (`strace`) i bibliotecznych (`ltrace`), pełny zestaw Valgrind (`valgrind`: wycieki pamięci memcheck, wyścigi wątków helgrind, profil sterty massif, profil czasu callgrind), oraz profiler systemowy `perf` i generator wykresów płomieniowych `flamegraph`/`cargo-flamegraph` — TE OSTATNIE TRZY NIE DZIAŁAJĄ w obecnej konfiguracji serwera bez sudo (potwierdzone testem, sekcja 2). Sięgaj po ten skill, gdy trzeba zobaczyć, jakie pliki/sieć/blokady otwiera program (bez modyfikowania kodu), znaleźć wyciek pamięci albo wyścig wątków w kodzie C/C++, albo zmierzyć podstawowe zużycie CPU/pamięci procesu. Do profilowania Pythona użyj `py-spy` (skill `python-kod`, działa bez tych ograniczeń uprawnień)."
-license: strace — licencja LGPL-2.1+. ltrace — GNU GPLv2+. Valgrind — GNU GPLv2+ (silnik) z częściami BSD. perf — GNU GPLv2 (część jądra Linux). flamegraph (crate Rust) — MIT/Apache-2.0. Wszystkie wolne, bez ograniczeń komercyjnych.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # sledzenie-i-profilowanie — strace, ltrace, valgrind, perf, flamegraph
@@ -355,15 +355,3 @@ odpowiedź to od razu zaproponowanie `valgrind --tool=callgrind`** (przepis 9) j
 funkcjonalnego zamiennika, z jasnym zastrzeżeniem o większym spowolnieniu — zamiast najpierw próbować
 `perf`, dostawać przewidywalny błąd, i dopiero potem szukać alternatywy. Ta wiedza z góry oszczędza
 co najmniej jedną nieudaną próbę przy każdym takim zadaniu.
-
-## 7. Licencja
-
-Pełna lista opcji każdego narzędzia: `strace -h`, `ltrace --help`, `valgrind --help --tool=NAZWA`
-(opcje specyficzne per narzędzie Valgrind), `perf --help` — wszystkie działają bez żadnych
-ograniczeń uprawnień (tylko samo URUCHOMIENIE profilowania sprzętowego jest zablokowane).
-
-`strace`: **LGPL-2.1+**. `ltrace`: **GNU GPLv2+**. `valgrind`: **GNU GPLv2+** (część komponentów na
-licencjach BSD-podobnych). `perf`: **GNU GPLv2** (dystrybuowany jako część narzędzi jądra Linux).
-`flamegraph` (crate Rust używany przez `cargo flamegraph`/samodzielne polecenie `flamegraph`):
-**MIT/Apache-2.0** (dual). Wszystkie wolne, użycie komercyjne (diagnostyka kodu klienta) bez
-ograniczeń. Brak modeli AI, brak zależności od danych objętych osobną licencją.

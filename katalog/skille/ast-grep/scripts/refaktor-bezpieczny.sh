@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: ast-grep | danaco-id: danaco-id-0631 | program: ast-grep | plik: scripts/refaktor-bezpieczny.sh
 # Bezpieczny codemod ast-grep w repozytorium git: liczba trafień i plików → podgląd → zapis →
 # formater/kompilator/testy → przy porażce cofnięcie TYLKO zmienionych plików. Raport na końcu.
 # Użycie: refaktor-bezpieczny.sh -l JĘZYK -p 'WZORZEC' -r 'ZAMIENNIK' [-s "polecenie sprawdzające"] [ŚCIEŻKA=.]
@@ -43,3 +44,6 @@ if [ -n "$S" ]; then
 fi
 echo "dalej: git diff, przegląd, commit „codemod: …” z poleceniem ast-grep w opisie"
 rm -f "${TMPDIR:-/tmp}/codemod.$$.json"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `scripts/refaktor-bezpieczny.sh`

@@ -1,6 +1,7 @@
 ---
 name: regresja-wizualna
 description: "Pakiet kompetencji: wykrywanie niezamierzonych zmian wyglądu stron, komponentów i dokumentów przez porównanie zrzutów na serwerze Danaco Nexus – BackstopJS 6.3 (scenariusze, viewporty, selektory, raport JUnit/JSON), Playwright toHaveScreenshot (wzorce per silnik, maski, stały czas, stany hover/focus), reg-cli i odiff (porównanie dowolnych katalogów obrazów, także PDF wyrenderowanych do PNG). Uczy stabilizacji zrzutów (czas, animacje, fonty, treści losowe), doboru progów (czułość piksela vs liczba pikseli, wymiary), pułapki pomijania wygładzania krawędzi (zmiana promienia niewidoczna w zrzucie sekcji), zarządzania wzorcami i przeglądu różnic. Zawiera skrypty: stabilne zrzuty stron, porównanie katalogów z obszarem zmiany i trybem ścisłym, bramkę BackstopJS z podsumowaniem i zatwierdzaniem. Użyj po zmianie CSS/layoutu/motywu/szablonu, przy przeglądzie PR ze zmianami wizualnymi, porównaniu wersji strony lub wydruku PDF. Nie mylić z lhci/pa11y (jakość, dostępność) ani vnu (walidacja HTML)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Regresja wizualna – czy nic się nie przesunęło
@@ -120,6 +121,3 @@ Nie poprawiaj wzorców punktowo: przejrzyj raport, zatwierdź cały zestaw osobn
 | BackstopJS: strona, stabilizacja, regresja paddingu | `examples/01-backstop-strona/` |
 | Playwright: strona, sekcja, stany, lekcja wygładzania | `examples/02-playwright-komponenty/` |
 | PDF faktury: render i porównanie | `examples/03-pdf-faktura/` |
-
-Licencje: BackstopJS MIT, reg-cli MIT, odiff MIT, Playwright Apache 2.0; Chrome for Testing – warunki
-Google (użycie do zrzutów bez ograniczeń dla wyników).

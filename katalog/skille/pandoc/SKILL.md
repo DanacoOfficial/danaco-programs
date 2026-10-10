@@ -1,265 +1,211 @@
 ---
 name: pandoc
-description: "Pandoc 3.9 – konwersja dokumentów przez wspólne drzewo (AST): Markdown ↔ DOCX/ODT/HTML/EPUB/PPTX/LaTeX/Typst, PDF przez silnik typst, tectonic lub weasyprint, odczyt DOCX ze śledzonymi zmianami i obrazami, CSV/XLSX → tabela, cytowania (--citeproc), filtry Lua, szablon stylów Word (--reference-doc) i pliki ustawień (-d). Sięgaj po ten skill przy „zamień Markdown na Word/PDF”, „raport dla klienta z Markdown”, „odczytaj DOCX klienta do edycji”, „firmowy szablon dokumentu”, „bibliografia i przypisy”, „polskie cudzysłowy w dokumencie”. Nie czyta PDF (do tego pdftotext/docling) i nie robi składu precyzyjnego od zera (typst, weasyprint bezpośrednio)."
----
-
-# pandoc — konwersja dokumentów, która zachowuje strukturę
-
-## 1. Jak pandoc myśli (to wyjaśnia prawie każdy problem)
-
-Pandoc czyta plik do **drzewa dokumentu** (AST: `Header`, `Para`, `Table`, `Quoted`, `Note`, `Image`…)
-i z niego pisze format wyjściowy. Przenosi więc **strukturę i semantykę**, a nie wygląd:
-
-- przechodzi: nagłówki z poziomami, akapity, listy, tabele, przypisy, cytaty, odnośniki, obrazy,
-  wzory, metadane (tytuł, autor, data, język), style własne oznaczone w źródle;
-- ginie lub się upraszcza: kroje, kolory, odstępy, układ strony z DOCX (wraca dopiero z szablonu),
-  pola Worda, pola formularzy, SmartArt, komentarze (tylko w `--track-changes=all`), scalone komórki
-  w formatach, które ich nie mają (Markdown GFM).
-
-Wygląd wyniku pochodzi z **szablonu formatu docelowego**: `--reference-doc` (DOCX/ODT/PPTX),
-zmienne `-V` (typst, LaTeX), `--css` (HTML, weasyprint). Gdy coś „zniknęło”, zajrzyj w drzewo:
-`pandoc plik -t native | less` pokazuje, co pandoc faktycznie przeczytał.
-
-Kiedy NIE pandoc:
-
-| Zadanie | Narzędzie |
-|---|---|
-| PDF jako źródło (pandoc nie ma czytnika PDF) | `pdftotext -layout`, `docling`, `markitdown`, OCR: `ocrmypdf` |
-| skład od zera z pełną kontrolą strony | `typst` bezpośrednio |
-| strona HTML/CSS „co do piksela” → PDF | `weasyprint`, `vivliostyle`, `pagedjs-cli` |
-| dokument z szablonu DOCX z polami danych (umowa, oferta) | `carbone-render` |
-| wierna konwersja DOCX↔PDF z zachowaniem układu Worda | `unoserver`/`soffice` |
-| operacje na gotowym PDF | `qpdf`, `pdfcpu`, `mutool` |
-
-## 2. Uruchamianie na tym serwerze
-
-- `pandoc` 3.9 (Lua 5.4) w `/danaco-nexus/danaco-programs/bin` → `/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc`.
-  Obok: `pandoc-lua` (interpreter filtrów) i `pandoc-crossref` 0.3.24 (numeracja rysunków/tabel –
-  skill `narzedzia-dokumentow-dodatkowe`).
-- `pandoc-server` usunięto z katalogu 30.09.2026 (zrywał połączenia); każdą konwersję wołaj jako proces.
-- Wejście (51 formatów): m.in. `markdown`, `gfm`, `commonmark_x`, `docx`, `odt`, `html`, `epub`,
-  `pptx`, `xlsx`, `csv`, `tsv`, `latex`, `typst`, `rst`, `org`, `ipynb`, `bibtex`. Wyjście: 75 formatów
-  (`pandoc --list-output-formats`).
-- **Silnik PDF zawsze jawnie.** Bez `--pdf-engine` pandoc woła `/usr/bin/pdflatex`, któremu brakuje
-  pakietów: sprawdzone 01.10.2026 – `Error producing PDF. ! LaTeX Error: File 'xcolor.sty' not found.`
-
-| Silnik | Czas (dokument testowy, 01.10.2026) | Kiedy |
-|---|---|---|
-| `--pdf-engine=typst` | 0,19 s | domyślny wybór: raporty, oferty, polskie znaki i cudzysłowy bez zabiegów |
-| `--pdf-engine=weasyprint` (z `-s`) | 0,66 s | wygląd z własnego CSS (`--css firma.css`) |
-| `--pdf-engine=tectonic` | 1,4 s (ciepła pamięć), ~10 s przy pierwszym pakiecie | dużo matematyki, wymóg LaTeX; pakiety z `/danaco-nexus/danaco-cache/tectonic` |
-
-Pliki robocze i wyniki trzymaj w katalogu projektu lub `$TMPDIR`, nie w `~`.
-
-Dialekt wejścia wybieraj świadomie (`-f`): `markdown` (domyślny, pandocowy) zna metadane YAML,
-przypisy `[^1]`, atrybuty `{#id .klasa}`, bloki `:::`, cytowania `[@klucz]`, tabele siatkowe i
-podpisy tabel `: Podpis`. `gfm` to Markdown GitHuba (tabele potokowe, listy zadań, bez cytowań i
-atrybutów). `commonmark_x` – ścisła składnia CommonMark z rozszerzeniami. Tekst pisany przez agenta
-dla pandoca pisz w `markdown`; plik z GitHuba czytaj jako `-f gfm`, żeby nie zinterpretować
-przypadkowo `@słowo` jako cytowania.
-
-## 3. Pułapki domyślnych ustawień – sprawdzone 01.10.2026
-
-1. **Papier Letter.** `pandoc d.md -o d.pdf --pdf-engine=typst` dało `612 x 792 pts (letter)`; tak samo
-   tectonic. Dla polskiego odbiorcy zawsze `-V papersize=a4` (wynik: `595.276 x 841.89 pts (A4)`).
-   weasyprint daje A4 z domyślnego CSS.
-2. **Angielskie cudzysłowy mimo `lang: pl-PL`.** Pandoc zamienia `"tekst"` na element `Quoted`; DOCX i
-   HTML dostają `“tekst”`, tectonic też `“…”`. Tylko typst przy `lang: pl` składa `„tekst”`. Naprawa:
-   filtr `references/pl-cudzyslowy.lua` (sprawdzony: DOCX `„cudzysłowem”`, wewnętrzne `«tak»`) albo
-   w tectonic `-V csquotes=true`. Rozszerzenie `smart` zamienia też `--` na półpauzę `–`, a `...` na `…` –
-   to jest pożądane.
-3. **Kroje motywu Office w DOCX.** Domyślny `reference.docx` pandoca 3.9 korzysta z krojów motywu
-   (Aptos). Na Linuksie LibreOffice podstawia NotoSerif; u klienta z nowym Office wygląda inaczej niż
-   u nas. Ustal krój w szablonie (przepis 3).
-4. **GFM a złożone tabele i ryciny.** `-t gfm` nie ma scalonych komórek ani podpisów rycin – pandoc
-   wstawia wtedy surowy HTML (`<table>`, `<td colspan="2">`, `<figure>`). Treść jest, ale edycja
-   trudniejsza. Sprawdź `grep -c '<table' wynik.md`; potrzebujesz czystego Markdownu z komórkami
-   scalonymi – użyj `-t markdown` (tabele siatkowe).
-5. **Ostrzeżenie to nie błąd.** Brakujący obraz daje `[WARNING] Could not fetch resource …` i kod 0.
-   W skryptach dodawaj `--fail-if-warnings` (sprawdzone: kod 3).
-
-## 4. Przepisy
-
-### Przepis 1. Raport Markdown → PDF A4 po polsku
-
-```markdown
----
-title: "Raport kwartalny"
-author: "Danaco"
-date: 2026-10-01
-lang: pl-PL
----
-```
-```bash
-pandoc raport.md -o raport.pdf --pdf-engine=typst \
-  -V papersize=a4 -V mainfont="DejaVu Sans" -V fontsize=10pt \
-  -V section-numbering=1.1 --toc --fail-if-warnings
-```
-Sprawdzone 01.10.2026: A4, spis treści z numeracją `1 Wstęp`, `1.1 Tabela`, osadzone kroje
-`DejaVuSans`, `„cudzysłowy”`, `–`, `…`, przypis dolny. Bez `mainfont` typst bierze Libertinus Serif.
-
-### Przepis 2. Ustawienia w jednym pliku (`-d`) – powtarzalne budowanie
-
-```yaml
-# domyslne.yaml
-from: markdown
-to: pdf
-pdf-engine: typst
-filters:
-  - pl-cudzyslowy.lua
-variables:
-  papersize: a4
-  fontsize: 11pt
-  mainfont: DejaVu Sans
+description: "Konwertuje dokumenty przez wspólne drzewo struktury (Pandoc 3.9): Markdown ↔ DOCX, ODT, HTML, EPUB, PPTX, LaTeX, Typst i dziesiątki innych formatów, PDF przez silnik typst, weasyprint albo tectonic, DOCX klienta do Markdown ze śledzonymi zmianami i obrazami, CSV i XLSX do tabeli, bibliografia (--citeproc), filtry Lua, firmowy szablon Word (--reference-doc), pliki ustawień (-d). Używaj zawsze, gdy pada: zamień Markdown na Word lub PDF, raport dla klienta z Markdown, odczytaj DOCX do edycji, szablon dokumentu firmy, przypisy i bibliografia, polskie cudzysłowy w dokumencie. PDF jako źródło czytają pdftotext i docling, wierną konwersję Worda do PDF robi libreoffice, skład od zera typst."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (bez sieci); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
-  lang: pl-PL
-```
-```bash
-pandoc -d domyslne.yaml raport.md -o raport.pdf
-```
-Sprawdzone: 0,22 s, A4. Klucz filtrów to `filters:` – `lua-filter:` kończy się
-`Unknown option "lua-filter"`. Plik ustawień trzymaj w repozytorium projektu razem ze źródłem.
+  danaco-id: danaco-id-0427
+  program: pandoc
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "3.9"
+---
 
-### Przepis 3. Firmowy szablon Word bez otwierania Worda
+# pandoc
 
-```bash
+Pandoc czyta plik do **drzewa dokumentu** (`Header`, `Para`, `Table`, `Quoted`, `Note`, `Image`…)
+i z niego pisze format docelowy. Przenosi strukturę i semantykę, nie wygląd:
+
+- przechodzą: nagłówki z poziomami, akapity, listy, tabele, przypisy, cytaty, odnośniki, obrazy,
+  wzory, metadane (tytuł, autor, data, język), style własne oznaczone w źródle;
+- giną albo się upraszczają: kroje, kolory, odstępy, układ strony z DOCX, pola Worda i formularzy,
+  SmartArt, komentarze, scalone komórki w formatach, które ich nie znają.
+
+Wygląd wyniku pochodzi z szablonu formatu docelowego: `--reference-doc` (DOCX, ODT, PPTX), zmienne
+`-V` (typst, LaTeX), `--css` (HTML, weasyprint). Gdy coś „zniknęło”, sprawdź drzewo:
+`pandoc plik -t native | less`.
+
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `/danaco-nexus/danaco-programs/bin/pandoc` → `dokumenty/pandoc/program/bin/pandoc` |
+| wersja | pandoc 3.9, Lua 5.4; 51 formatów wejścia, 75 wyjścia (`--list-input-formats`, `--list-output-formats`) |
+| polecenia pakietu | `pandoc-lua` (interpreter skryptów Lua z modułem `pandoc`), `pandoc-server` (nie działa, niżej) |
+| silniki PDF | `typst` 0,2–0,6 s (pierwszy wybór), `weasyprint` (wygląd z CSS), `tectonic` (dużo matematyki, pierwsze użycie pakietu około 10 s) |
+
+## Kiedy nie pandoc
+
+| Zadanie | Program |
+|---|---|
+| PDF jako źródło (pandoc nie czyta PDF) | `pdftotext -layout`, `docling`, `markitdown`; skan: `ocrmypdf` |
+| skład od zera z pełną kontrolą strony | `typst` |
+| HTML i CSS co do piksela → PDF | `weasyprint`, `vivliostyle` |
+| dokument z szablonu DOCX z polami danych | `carbone-render` |
+| wierna konwersja DOCX, XLSX, PPTX → PDF z układem Worda | `libreoffice`, `unoconvert` |
+| operacje na gotowym PDF | `qpdf`, `pdfcpu`, `mutool` |
+| raport z wykonywanym kodem | `quarto` |
+| numeracja rysunków i tabel z odsyłaczami | `pandoc-crossref` jako filtr (`-F pandoc-crossref`) |
+
+## Pułapki domyślnych ustawień
+
+1. **Bez `--pdf-engine` pada.** Pandoc woła systemowy `pdflatex`, któremu brakuje pakietów:
+   „LaTeX Error: File `xcolor.sty' not found”, kod 43. Zawsze `--pdf-engine=typst`.
+2. **Papier Letter.** typst i tectonic dają 612 × 792 pt; dla polskiego odbiorcy `-V papersize=a4`.
+3. **Angielskie cudzysłowy mimo `lang: pl-PL`.** DOCX, HTML i tekst dostają `“…”`; typst składa
+   `„…”` tylko dla podwójnych (pojedyncze wychodzą `’…’`). Naprawa: filtr
+   `scripts/pl-cudzyslowy.lua`. Rozszerzenie `smart` zamienia też `--` na `–` i `...` na `…`.
+4. **Kroje motywu Office w DOCX.** Domyślny `reference.docx` korzysta z krojów motywu (Aptos):
+   u klienta z nowym Office dokument wygląda inaczej niż w podglądzie. Ustal krój szablonem
+   (`scripts/styl_ref.py`).
+5. **GFM a złożone tabele.** `-t gfm` nie zna scalonych komórek ani podpisów rycin — pandoc wstawia
+   surowy HTML (`<table>`, `<figure>`); czysty Markdown z tabelą siatkową daje `-t markdown`.
+6. **Ostrzeżenie to nie błąd.** Brakujący obraz to `[WARNING] Could not fetch resource` i kod 0;
+   w skryptach `--fail-if-warnings` (kod 3).
+7. **`pandoc-server` nie działa**: każde zapytanie HTTP kończy się zerwaniem połączenia, a w logu
+   „TimerManager requires linking against the threaded runtime” (sprawdzone 10.10.2026). Każdą
+   konwersję uruchamiaj jako proces `pandoc`.
+
+Dialekt wejścia wybieraj świadomie (`-f`): `markdown` (pandocowy: YAML, przypisy `[^1]`, atrybuty
+`{#id .klasa}`, bloki `:::`, cytowania `[@klucz]`), `gfm` (Markdown GitHuba — czytaj tak pliki
+z GitHuba, żeby `@słowo` nie stało się cytowaniem), `commonmark_x`.
+
+## Przepisy
+
+### Markdown → PDF A4 po polsku
+
+```bash przepis
+printf -- '---\ntitle: "Raport kwartalny"\nlang: pl-PL\n---\n\n# Wstęp\n\nKlient mówi "tak" -- a my...\n' > raport.md
+pandoc raport.md -o raport.pdf --pdf-engine=typst -V papersize=a4 -V mainfont="DejaVu Sans" --toc --fail-if-warnings
+pdfinfo raport.pdf | grep 'Page size'
+pdftotext raport.pdf - | grep mówi
+# oczekiwane: 595.276 x 841.89 pts (A4)
+# oczekiwane: Klient mówi „tak” – a my…
+```
+
+Bez `mainfont` typst bierze Libertinus Serif. Numeracja rozdziałów: `-V section-numbering=1.1`.
+
+### Plik ustawień `-d` z filtrem polskich cudzysłowów → DOCX
+
+```bash przepis
+printf 'Mówi "nie" i '"'"'tak'"'"'.\n' > tekst.md
+printf 'from: markdown\nto: docx\nfilters:\n  - %s\nmetadata:\n  lang: pl-PL\n' "$SKILL_DIR/scripts/pl-cudzyslowy.lua" > ustawienia.yaml
+pandoc -d ustawienia.yaml tekst.md -o tekst.docx
+unzip -p tekst.docx word/document.xml | grep -o '„nie”\|«tak»'
+pandoc tekst.md -t plain
+# oczekiwane: „nie”
+# oczekiwane: «tak»
+# oczekiwane: Mówi “nie” i ‘tak’.
+```
+
+Ostatni wiersz pokazuje wynik bez filtra. Klucz filtrów w pliku ustawień to `filters:`; plik
+ustawień trzymaj w repozytorium projektu razem ze źródłem.
+
+### Firmowy szablon Word bez Worda
+
+```bash przepis
 pandoc -o reference.docx --print-default-data-file reference.docx
-python-biuro references/styl_ref.py reference.docx szablon-firmy.docx "DejaVu Sans"
-pandoc raport.md --reference-doc szablon-firmy.docx --lua-filter references/pl-cudzyslowy.lua -o raport.docx
+python-biuro "$SKILL_DIR/scripts/styl_ref.py" reference.docx szablon-firmy.docx "DejaVu Sans"
+printf '# Oferta\n\n::: {custom-style="Ramka"}\nWarunki specjalne.\n:::\n' > oferta.md
+pandoc oferta.md --reference-doc szablon-firmy.docx -o oferta.docx
+unzip -p oferta.docx word/document.xml | grep -o '<w:pgSz[^>]*>\|w:val="Ramka"' | sort -u
+# oczekiwane: szablon: szablon-firmy.docx
+# oczekiwane: w:w="11906"
+# oczekiwane: w:val="Ramka"
 ```
-`styl_ref.py` (python-docx 1.2.0) ustawia krój we wszystkich stylach i usuwa odwołania do krojów
-motywu, nadaje rozmiar i kolor nagłówkom, A4 i marginesy 2,5 cm, dodaje styl akapitu `Ramka`.
-Sprawdzone 01.10.2026: `<w:pgSz w:h="16838" w:w="11906"/>` (A4); po konwersji `soffice` do PDF w
-`pdffonts` tylko DejaVuSans (przed usunięciem krojów motywu był jeszcze NotoSerif).
 
-Nazwy stylów, które pandoc nadaje treści – je zmieniasz w szablonie: `Title`, `Author`, `Date`,
-`Heading 1…9`, `First Paragraph`, `Body Text`, `Compact` (krótkie listy), `Table Caption`,
-`Image Caption`, `Block Text` (cytat blokowy), `Source Code`, `Footnote Text`, `Hyperlink`.
-Własny styl akapitu z Markdownu:
+Style, które pandoc nadaje treści, zmieniasz w szablonie: `Title`, `Author`, `Date`,
+`Heading 1…9`, `First Paragraph`, `Body Text`, `Compact`, `Table Caption`, `Image Caption`,
+`Block Text`, `Source Code`, `Footnote Text`, `Hyperlink`. Blok `::: {custom-style="Nazwa"}`
+nadaje akapitom styl własny; brakujący w szablonie styl pandoc tworzy jako pusty.
 
-```markdown
-::: {custom-style="Ramka"}
-Akapit w stylu własnym.
-:::
+### DOCX klienta → Markdown: śledzone zmiany
+
+```bash przepis
+printf 'Tekst [DOPISANE]{.insertion author="Jan Nowak" date="2026-10-10T10:00:00Z"} i [USUNIĘTE]{.deletion author="Jan Nowak" date="2026-10-10T10:00:00Z"} koniec.\n' > zmiany.md
+pandoc zmiany.md -o klient.docx
+pandoc klient.docx --track-changes=accept -t gfm --wrap=none
+pandoc klient.docx --track-changes=reject -t gfm --wrap=none
+pandoc klient.docx --track-changes=all -t gfm --wrap=none | grep -o 'author="Jan Nowak"' | head -1
+# oczekiwane: Tekst DOPISANE i koniec.
+# oczekiwane: Tekst i USUNIĘTE koniec.
+# oczekiwane: author="Jan Nowak"
 ```
-Sprawdzone: w DOCX pojawia się `w:pStyle w:val="Ramka"`; gdy szablon nie ma tego stylu, pandoc tworzy
-pusty styl dziedziczący po domyślnym.
 
-### Przepis 4. DOCX od klienta → Markdown do edycji
+Przy prawdziwym DOCX dodaj `--extract-media=.` — obrazy trafią do `./media/`, bez tej opcji
+przepadają. `--wrap=none` daje akapit w jednym wierszu (czytelne różnice w git). Liczbę fragmentów
+w HTML sprawdzisz `grep -c '<table\|<figure' klient.md`.
 
-```bash
-pandoc klient.docx --track-changes=accept --extract-media=. -t gfm --wrap=none -o klient.md
-grep -c '<table\|<figure' klient.md      # ile fragmentów zostało w HTML
+### CSV, bibliografia i ostrzeżenie jako błąd
+
+```bash przepis
+printf 'Nazwa,Cena\nUsługa,"1 200,00 zł"\n' > cennik.csv
+pandoc cennik.csv -f csv -t gfm
+printf '@book{kowalski2024,\n author = {Kowalski, Jan},\n title = {Typografia polska w praktyce},\n publisher = {Wydawnictwo Danaco},\n year = {2024}\n}\n' > zrodla.bib
+printf -- '---\nlang: pl-PL\nbibliography: zrodla.bib\n---\nJak pisze Kowalski [@kowalski2024, s. 12], zasady są proste.\n' > praca.md
+pandoc praca.md --citeproc -t plain
+printf '![logo](brak.png)\n' > obraz.md
+pandoc obraz.md -o obraz.docx --fail-if-warnings 2>&1 || echo "kod=$?"
+# oczekiwane: | Usługa | 1 200,00 zł |
+# oczekiwane: (Kowalski 2024, 12)
+# oczekiwane: Kowalski, Jan. 2024. Typografia polska w praktyce.
+# oczekiwane: Could not fetch resource brak.png
+# oczekiwane: kod=3
 ```
-Decyzje:
-- `--track-changes`: `accept` (domyślnie, stan „po zmianach”), `reject` (stan „przed”), `all` (zmiany
-  jako `<span class="insertion" author=… date=…>` – do przeglądu, kto co zmienił). Sprawdzone 01.10.2026
-  na DOCX z `w:ins`/`w:del`: accept → `DOPISANE Tekst…`, reject → `USUNIĘTE Tekst…`, all → oba z autorem.
-- `--extract-media=.` zapisuje obrazy do `./media/` i podmienia ścieżki (sprawdzone: `./media/rId9.jpg`).
-  Bez tej opcji obrazy z DOCX przepadają.
-- `--wrap=none` – akapit w jednym wierszu, czytelne różnice w git.
-- Tabele ze scalonymi komórkami wracają jako HTML (pułapka 4); chcesz Markdown – `-t markdown`.
 
-### Przepis 5. Arkusz i CSV → tabela
+Domyślny styl cytowań to Chicago author-date; wymagany przez uczelnię lub wydawcę podaj plikiem
+`csl:` (katalog nie ma polskiej kolekcji CSL). XLSX czyta `pandoc cennik.xlsx -t gfm` (każdy arkusz
+jako sekcja), ale plik zapisany przez openpyxl kończy się „Failed to parse XLSX” — przepuść go przez
+`unoconvert` albo czytaj w Pythonie (`python-dane`).
 
-```bash
-pandoc dane.csv -f csv -t gfm -o dane.md
-pandoc cennik.xlsx -t gfm                  # każdy arkusz jako sekcja ## Nazwa
+### Błąd domyślnego silnika PDF
+
+```bash przepis
+printf '# Test\n' > t.md
+pandoc t.md -o t.pdf 2>&1 | grep -o "File .xcolor.sty' not found" || true
+pandoc t.md -o t.pdf > /dev/null 2>&1 || echo "kod=$?"
+# oczekiwane: xcolor.sty' not found
+# oczekiwane: kod=43
 ```
-Sprawdzone 01.10.2026: XLSX zapisany przez LibreOffice → `## Cennik` i tabela z wyliczoną formułą
-(`25.0`). XLSX zapisany przez openpyxl → `Failed to parse XLSX: Entry not found: xl//xl/worksheets/
-sheet1.xml`. Czytnik XLSX jest wrażliwy na budowę pliku: gdy zawiedzie, przepuść plik przez
-`soffice --headless --convert-to xlsx` albo czytaj go w Pythonie (`python-dane`, `python-biuro`).
-Liczby wychodzą z kropką dziesiętną – do polskiego dokumentu sformatuj je wcześniej.
 
-### Przepis 6. Bibliografia i cytowania
-
-```markdown
----
-lang: pl-PL
-bibliography: zrodla.bib
-csl: styl.csl          # opcjonalnie; domyślnie Chicago author-date
----
-Jak pisze Kowalski [@kowalski2024, s. 12], zasady są proste.
-
-# Bibliografia
-```
-```bash
-pandoc praca.md --citeproc -o praca.docx
-```
-Sprawdzone: `Jak pisze Kowalski (Kowalski 2024, 12)…` i wpis `Kowalski, Jan. 2024. Typografia polska
-w praktyce. Wydawnictwo Danaco.` Bibliografia trafia na koniec dokumentu (pod ostatni nagłówek).
-Styl CSL wymagany przez uczelnię lub wydawcę podaj plikiem `csl:` – katalog nie ma polskiej
-kolekcji CSL, plik trzeba dostarczyć z zadaniem.
-
-### Przepis 7. Filtr Lua – reguła redakcyjna w trakcie konwersji
-
-Filtr dostaje elementy drzewa i zwraca zmienione. Wzorzec z `references/pl-cudzyslowy.lua`:
-
-```lua
-function Quoted(el)
-  local otw, zam = '„', '”'
-  if el.quotetype == 'SingleQuote' then otw, zam = '«', '»' end
-  local wynik = pandoc.Inlines{pandoc.Str(otw)}
-  wynik:extend(el.content)
-  wynik:insert(pandoc.Str(zam))
-  return wynik
-end
-```
-Sprawdzone: `Mówi 'tak' i "nie".` → `Mówi «tak» i „nie”.` Inne typowe filtry: usunięcie obrazów
-przed eksportem do tekstu (`function Image() return {} end`), podniesienie poziomu nagłówków,
-zamiana bloku `::: uwaga` na styl. Filtry stosuj w kolejności podania; `pandoc-crossref` przed `--citeproc`.
-
-### Przepis 8. Inne formaty wyjścia
+## Inne formaty wyjścia
 
 | Wyjście | Polecenie | Uwaga |
 |---|---|---|
-| HTML samodzielny | `pandoc d.md -s --metadata title="…" -o d.html` | bez `-s` tylko fragment `<body>`; `--embed-resources` wkleja obrazy i CSS |
-| EPUB | `pandoc d.md -o d.epub --metadata title="…"` | dostępność sprawdź `ace`, poprawność `epubcheck` (skill `ebooki`) |
-| PPTX | `pandoc slajdy.md -o slajdy.pptx --reference-doc szablon.pptx` | slajd = nagłówek poziomu 2; ładniejsze slajdy: `marp`, `slidev` |
+| HTML samodzielny | `pandoc d.md -s --metadata title="…" -o d.html` | bez `-s` tylko fragment; `--embed-resources` wkleja obrazy i CSS |
+| EPUB | `pandoc d.md -o d.epub --metadata title="…"` | poprawność `epubcheck`, dostępność `ace` |
+| PPTX | `pandoc slajdy.md -o slajdy.pptx --reference-doc szablon.pptx` | slajd = nagłówek 2. poziomu; ładniejsze: `marp`, `slidev` |
 | ODT | `pandoc d.md -o d.odt --reference-doc szablon.odt` | dla klientów na LibreOffice |
-| Typst (źródło) | `pandoc d.md -t typst -o d.typ` | potem ręczne dopracowanie składu w `typst` |
-| Markdown ścisły | `-t markdown_strict` / `-t commonmark` | gdy odbiorca nie zna rozszerzeń pandoca |
+| Typst | `pandoc d.md -t typst -o d.typ` | dalszy skład w `typst` |
+| PDF z CSS | `pandoc d.md -s -o d.pdf --pdf-engine=weasyprint --css firma.css` | A4 z domyślnego CSS |
 
-## 5. Kontrola jakości wyniku
+Filtr Lua dostaje elementy drzewa i zwraca zmienione (wzór: `scripts/pl-cudzyslowy.lua`). Typowe
+filtry: usunięcie obrazów (`function Image() return {} end`), podniesienie poziomu nagłówków, zamiana
+bloku `::: uwaga` na styl. Kolejność: `pandoc-crossref` przed `--citeproc`. Samodzielny skrypt na
+module `pandoc` uruchamia `pandoc-lua skrypt.lua`.
 
-| Co | Jak | Oczekiwany wynik |
+## Kontrola wyniku
+
+| Co | Jak | Oczekiwane |
 |---|---|---|
-| konwersja bez ostrzeżeń | `--fail-if-warnings` | kod 0 |
-| format papieru | `pdfinfo w.pdf \| grep 'Page size'` | `595.x x 841.89 pts (A4)` |
-| polskie znaki i cudzysłowy | `pdftotext w.pdf - \| grep -c '„'` | > 0, brak `“` |
-| kroje osadzone | `pdffonts w.pdf` | `emb yes` dla wszystkich, właściwy krój |
-| DOCX: style i papier | `unzip -p w.docx word/document.xml \| grep -o '<w:pgSz[^>]*>'` | `w:w="11906"` |
-| DOCX otwiera się poprawnie | `soffice --headless --convert-to pdf w.docx` + podgląd strony | brak pustych stron |
-| kompletność odczytu DOCX | liczba nagłówków/tabel w źródle i w `.md` (`grep -c '^#'`) | zgodna |
+| bez ostrzeżeń | `--fail-if-warnings` | kod 0 |
+| papier | `pdfinfo w.pdf \| grep 'Page size'` | `595.276 x 841.89 pts (A4)` |
+| cudzysłowy | `pdftotext w.pdf - \| grep -c '“'` | 0 |
+| kroje | `pdffonts w.pdf` | `emb yes`, właściwy krój |
+| DOCX: papier | `unzip -p w.docx word/document.xml \| grep -o '<w:pgSz[^>]*>'` | `w:w="11906"` |
+| kompletność odczytu DOCX | liczba nagłówków i tabel w źródle i w `.md` | zgodna |
 | wygląd | `pdftoppm -png -r 80 -f 1 -l 1 w.pdf podglad` i obejrzenie | układ zgodny z zamiarem |
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+## Pliki paczki
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `File 'xcolor.sty' not found` | brak `--pdf-engine`, użyto systemowego pdflatex | `--pdf-engine=typst` |
-| PDF w formacie Letter | domyślny papier szablonu | `-V papersize=a4` |
-| `“…”` w polskim DOCX | `Quoted` pisany po angielsku | filtr `pl-cudzyslowy.lua` |
-| inny krój u klienta niż w podglądzie | kroje motywu (Aptos) w szablonie | `styl_ref.py` |
-| obrazy zniknęły po DOCX → MD | brak `--extract-media` | `--extract-media=.` |
-| `<table>` w Markdownie | scalone komórki/podpisy w GFM | `-t markdown` lub uproszczenie tabeli |
-| `Unknown option "lua-filter"` w `-d` | zła nazwa klucza | `filters:` |
-| `Failed to parse XLSX` | plik z biblioteki o nietypowej budowie | `soffice --convert-to xlsx` albo Python |
-| HTML bez stylu i tytułu | brak `-s` | `-s --metadata title=…` |
-| tectonic: `File 'X.sty' not found` przy pierwszym użyciu | pakietu brak we wspólnej pamięci | jednorazowa kompilacja z siecią na koncie admin, potem offline |
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/pl-cudzyslowy.lua` | każdy polski dokument DOCX, HTML, ODT, EPUB albo tekst — zamienia `“…”` na `„…”` i `‘…’` na `«…»` |
+| `scripts/styl_ref.py` | firmowy szablon `--reference-doc`: krój bez motywu Office, nagłówki, A4, marginesy, styl `Ramka` (uruchamiaj `python-biuro`) |
 
-## 7. Łańcuchy z innymi programami
+Łańcuchy: DOCX klienta → Markdown → redakcja (`languagetool`, `hunspell`) → PDF i DOCX z jednego
+źródła; skan → `ocrmypdf` albo `docling` → Markdown → pandoc; PDF do archiwum → typst
+z `--pdf-standard a-2b` i kontrola `verapdf`.
 
-- Klient przysyła DOCX → przepis 4 → redakcja (`copy-redakcja`, `languagetool`, `hunspell`) →
-  przepis 1 (PDF) i przepis 3 (DOCX) z tego samego Markdownu.
-- Skan lub PDF jako źródło → `ocrmypdf`/`docling`/`markitdown` → Markdown → pandoc.
-- Raport techniczny z numeracją rysunków → `pandoc --filter pandoc-crossref --citeproc`.
-- PDF do archiwum → typst `--pdf-standard a-2b` (skill `typst`) lub `verapdf` do kontroli.
-- Pliki pomocnicze: `references/pl-cudzyslowy.lua`, `references/styl_ref.py` (oba sprawdzone 01.10.2026).
+---
 
-## 8. Licencja
-
-Pandoc – GPL-2.0-or-later. Użycie jako zewnętrznego programu do konwersji dokumentów klienta nie
-nakłada obowiązków na treść dokumentów; obowiązki GPL dotyczą tylko rozpowszechniania zmienionego
-kodu pandoca.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `pandoc` · danaco-id-0427 · plik `SKILL.md`

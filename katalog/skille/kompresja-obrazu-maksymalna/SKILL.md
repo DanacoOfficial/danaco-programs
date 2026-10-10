@@ -1,7 +1,7 @@
 ---
 name: kompresja-obrazu-maksymalna
 description: "Maksymalna, wolniejsza kompresja obrazów wykraczająca poza standardowe narzędzia serwera — koder JPEG mozjpeg (`mozjpeg-cjpeg`, `mozjpeg-jpegtran`: trellis, lepsza kwantyzacja, 5–15% mniejszy plik niż zwykły libjpeg przy tej samej jakości) i najmocniejsza bezstratna kompresja PNG/gzip Google (`zopflipng`, `zopfli`: często mniejsze pliki niż `oxipng` kosztem znacznie dłuższego czasu; `optipng` wycofany 02.10.2026). Sięgaj po ten skill, gdy `jpegoptim`/`cwebp`/`oxipng`/`pngquant` już zrobiły swoje, a trzeba wycisnąć ostatnie kilka–kilkanaście procent z **finalnych, niewielu** plików hero/logo/kluczowych zdjęć marki, albo gdy trzeba przygotować statyczne pliki `.css`/`.js`/`.svg` jako prekompresowane `.gz` dla serwera WWW. NIE do wsadowego przetwarzania setek plików pod presją czasu — tam zostań przy szybszych narzędziach (`jpegoptim`, `oxipng`)."
-license: mozjpeg — modyfikowana licencja BSD (IJG + zlib), wolna komercyjnie. zopflipng/zopfli — Apache License 2.0, wolna komercyjnie. Brak modeli AI, brak ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Kompresja obrazu maksymalna — mozjpeg i zopflipng
@@ -197,7 +197,7 @@ Wynik próby: **oba dały dokładnie 4054 B**, identycznie jak przepis 2 (domyś
 czego optymalizować inaczej — różnice między `-tune-ssim`/`-tune-psnr`/domyślnym ujawniają się na
 materiale ze szczegółową teksturą (włosy, tkanina, drobny wzór), nie na czystym gradiencie. Do
 realnego zdjęcia produktowego/portretowego testuj obie opcje i porównuj `compare -metric SSIM`
-(sekcja 8), zamiast zakładać z góry, która wygra.
+(sekcja 7), zamiast zakładać z góry, która wygra.
 
 **4. Porównanie z domyślnym koderem JPEG serwera (`magick`, libjpeg-turbo) przy tym samym `-quality`.**
 ```bash
@@ -323,7 +323,7 @@ pokazałby < 1% i oszczędziłby 13 s na nic).
 zopflipng -y --keepchunks=tEXt,iTXt logo-z-notatka.png logo-czysty-ale-z-notatka.png
 ```
 Domyślnie zopflipng usuwa wszystkie chunki poza strukturalnie niezbędnymi (IHDR/PLTE/tRNS/IDAT/IEND)
-— jeśli plik musi zachować np. notatkę tekstową o licencji/autorze (`tEXt`), wskaż to jawnie, inaczej
+— jeśli plik musi zachować np. notatkę tekstową, np. o autorze (`tEXt`), wskaż to jawnie, inaczej
 zniknie bezpowrotnie przy pierwszej optymalizacji.
 
 ## Gdzie mozjpeg stoi wobec innych koderów — pomiar przy równej jakości (sprawdzone 02.10.2026)
@@ -351,7 +351,7 @@ Bezstratne `jpegtran`/`zopflipng` z tej paczki działają już po wyborze kodera
 - **Poziom studyjny**: dla materiałów marki Nexus (`/danaco/nexus/repozytorium/{logo,landing,motion,promocja}`)
   stosuj mozjpeg z domyślnymi ustawieniami (`-optimize -progressive`, trellis włączony) przy
   `-quality` 82–90 dla zdjęć heroicznych, 75–82 dla zdjęć pomocniczych w treści; zawsze porównaj
-  wizualnie (sekcja 8) pierwszy plik danego źródła przed zastosowaniem do całej serii.
+  wizualnie (sekcja 7) pierwszy plik danego źródła przed zastosowaniem do całej serii.
 - **Wydajność mozjpeg**: kodowanie pojedynczego obrazu rzędu 1 MPx to ułamki sekund (< 30 ms w
   testach) — praktycznie tej samej klasy co zwykły libjpeg-turbo, różnica jest w **rozmiarze
   wyniku**, nie w czasie kodowania. Bez potrzeby `nice`/`timeout` dla pojedynczych plików.
@@ -405,15 +405,3 @@ entropijne, **tylko** dla pojedynczych plików hero, patrz przepis 8) → `exift
 - Test dekodowalności w przeglądarce docelowej: dla plików krytycznych (favicon, logo w stopce)
   otwórz wynikowy plik w headless Chrome (`chrome --headless=new --screenshot=podglad.png plik.png`)
   jako ostateczne potwierdzenie, że żaden edge case kompresji nie zepsuł renderowania.
-
-## 8. Licencja
-
-**mozjpeg** (cjpeg, jpegtran): zmodyfikowana licencja BSD łącząca licencję IJG (Independent JPEG
-Group) i zlib — wolna, bez ograniczeń użycia komercyjnego, wymaga zachowania informacji o prawach
-autorskich w dystrybuowanym kodzie źródłowym (nie dotyczy samego używania binarium na serwerze).
-
-**zopflipng / zopfli**: Apache License 2.0 (projekt Google) — wolna, bez ograniczeń użycia
-komercyjnego.
-
-Brak modeli AI, brak danych z osobną licencją — cztery samodzielne binaria operujące wyłącznie na
-podanym pliku wejściowym.

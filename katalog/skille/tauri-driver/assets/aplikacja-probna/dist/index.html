@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- skill: tauri-driver -->
+<!-- danaco-id: danaco-id-1056 -->
+<!-- program: tauri-driver -->
+<!-- plik: assets/aplikacja-probna/dist/index.html -->
+<html lang="pl"><head><meta charset="utf-8"><title>Próbna</title></head>
+<body>
+<button id="licznik" onclick="this.dataset.n = (+this.dataset.n || 0) + 1; this.textContent = 'Kliknięto ' + this.dataset.n + ' razy'">Kliknij</button>
+<input id="imie" aria-label="Imię">
+<button id="przywitaj">Przywitaj</button>
+<p id="wynik"></p>
+<script>
+document.getElementById('przywitaj').addEventListener('click', async () => {
+  const imie = document.getElementById('imie').value;
+  document.getElementById('wynik').textContent = await window.__TAURI__.core.invoke('przywitaj', { imie });
+});
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `tauri-driver` · danaco-id-1056 · plik `assets/aplikacja-probna/dist/index.html` -->

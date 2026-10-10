@@ -7,7 +7,7 @@
 Zapisuje PREFIKS.FCStd, PREFIKS.step i PREFIKS.stl w katalogu bieżącym i drukuje objętość.
 Zmienne środowiskowe (wartości domyślne): PREFIKS (produkt), DLUGOSC (100), SZEROKOSC (60),
 WYSOKOSC (30), PROMIEN_OTWORU (10); wymiary w milimetrach.
-Uruchomienie: freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
+Uruchomienie: bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

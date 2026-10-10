@@ -1,8 +1,8 @@
 ---
 name: audiocpp-audiocpp-cli
-description: "audiocpp-audiocpp_cli: polecenie silnika audio.cpp (ggml, wagi GGUF, tylko CPU) do zadań dźwiękowych wybieranych opcją task: generowanie muzyki z opisu i tekstu (gen, model MiniMax Music 3), rozpoznawanie mowy (asr), wykrywanie mowy (vad), diaryzacja, separacja ścieżek, synteza i klonowanie głosu, konwersja głosu, MIDI, a także opis pakietu bez uruchamiania modelu (inspect) i pomiar wydajności (audiocpp-model_perf). Użyj, gdy pada: wygeneruj muzykę z opisu na CPU modelem MiniMax Music 3, opisz pakiet wag audio.cpp, zmierz RTF modelu dźwięku. Zawsze z backend cpu. Szybsza muzyka z polskim tekstem to acestep-cpp, lektor to lektor-audio8, transkrypcja to whisperx, separacja to demucs, a serwer HTTP i konwersja wag mają osobne skille."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program audio.cpp: licencja projektu w src/LICENSE (zgodna z MIT); wagi każdego modelu mają własną licencję (docs/model_licenses.md)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+description: "Wiersz poleceń silnika audio.cpp (ggml, wagi GGUF, tylko CPU) do zadań dźwiękowych wybieranych opcją task: generowanie muzyki z opisu i tekstu (gen, model MiniMax Music 3), rozpoznawanie mowy (asr), wykrywanie mowy (vad), diaryzacja, separacja ścieżek, synteza i klonowanie głosu, konwersja głosu, MIDI, a także opis pakietu bez uruchamiania modelu (inspect) i pomiar wydajności (audiocpp-model_perf). Użyj, gdy pada: wygeneruj muzykę z opisu na CPU modelem MiniMax Music 3, opisz pakiet wag audio.cpp, zmierz RTF modelu dźwięku. Zawsze z backend cpu. Szybsza muzyka z polskim tekstem to acestep-cpp, lektor to lektor-audio8, transkrypcja to whisperx, separacja to demucs, a serwer HTTP i konwersja wag mają osobne skille."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0484
   program: audiocpp-audiocpp_cli
@@ -67,7 +67,6 @@ opis pakietu lub pomiar. Do zwykłej muzyki z polskim tekstem, lektora i transkr
 | Specyfikacje rodzin | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/model_specs/<rodzina>.json` |
 | Przypadki pomiarowe | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp/src/tests/perf/model_perf_cases.json` (21 przypadków) |
 | Pakiet MiniMax Music 3 | `/danaco-nexus/danaco-programs/modele/muzyka/minimax-music3-gguf/` |
-| Licencje modeli | `src/docs/model_licenses.md` |
 
 Zawartość pakietu MiniMax Music 3: `language_model_q4_k.gguf` (7,2 GB), `transformer_q4_k.gguf` (1,4 GB), `rvq_depth_decoder_q4_k.gguf` (406 MB), `vocoder.gguf` (217 MB),
 `condition_encoder.gguf` (101 MB), `config.json` oraz katalog `tokenizer/`.
@@ -135,8 +134,8 @@ Przepisy uruchamiane nie ładują modeli i trwają ułamki sekundy. Przepisy bez
 ### Przepis 1: tryb sprzętowy programu
 
 ```bash przepis
-audiocpp-audiocpp_cli --version 2>&1 | grep -o 'CPU' | sort -u
-# oczekiwane: CPU
+audiocpp-audiocpp_cli --version 2>&1 | grep 'backends'
+# oczekiwane: backends: cpu
 ```
 
 ### Przepis 2: lista urządzeń
@@ -172,8 +171,10 @@ echo "kod=$?"
 ### Przepis 6: model nieistniejącej rodziny kończy się błędem
 
 ```bash przepis
-audiocpp-audiocpp_cli --task gen --family nie_ma_takiej_rodziny --model /danaco-nexus/danaco-cache/brak --backend cpu --inspect > /dev/null 2>&1
-echo "kod=$?"
+kod=0
+audiocpp-audiocpp_cli --task gen --family nie_ma_takiej_rodziny --model /danaco-nexus/danaco-cache/brak --backend cpu --inspect 2>&1 || kod=$?
+echo "kod=$kod"
+# oczekiwane: model path does not exist
 # oczekiwane: kod=1
 ```
 
@@ -320,7 +321,7 @@ ffmpeg -hide_banner -i muzyka.wav -af volumedetect -f null - 2>&1 | grep -E 'mea
 | Parametry | opis, tekst, seed, długość, wątki |
 | Metryki | czas ścienny, długość dźwięku, RTF, szczyt pamięci |
 | Wynik | ścieżka pliku i jego parametry |
-| Uwagi | ograniczenia, licencja wag |
+| Uwagi | ograniczenia |
 
 ## Rozstrzyganie niejasności w zleceniu
 
@@ -343,9 +344,6 @@ Przy tych samych parametrach tak; zapisuj seed z plikiem.
 
 **Dlaczego `--inspect` ostrzega o ignorowanej opcji?**
 Inspekcja nie używa backendu; to nie błąd.
-
-**Czy wygenerowaną muzykę wolno użyć komercyjnie?**
-Zależy od licencji modelu; sprawdź `docs/model_licenses.md`.
 
 ## Słownik pojęć
 
@@ -411,8 +409,7 @@ takim zakończeniu plik wynikowy może nie istnieć, a w dzienniku brakuje wiers
 1. Oddaj plik wynikowy wraz z parametrami (opis, tekst, seed, długość, kwantyzacja, liczba wątków).
 2. Podaj zmierzone RTF i czas, aby zamawiający mógł zaplanować kolejne zlecenia.
 3. Podaj poziom głośności i informację, czy wykonano normalizację.
-4. Wskaż licencję modelu i ograniczenia użycia komercyjnego.
-5. Zaznacz, że ocena artystyczna należy do człowieka; narzędzia mierzą tylko parametry techniczne.
+4. Zaznacz, że ocena artystyczna należy do człowieka; narzędzia mierzą tylko parametry techniczne.
 
 ## Jak program wypada na tle sąsiednich narzędzi
 
@@ -432,7 +429,6 @@ opis pakietu lub pomiar, wybierz to polecenie.
 
 - Wykonawca odpowiada za parametry techniczne wyniku i za rzetelny raport z pomiarów.
 - Wykonawca nie obiecuje jakości artystycznej: to ocena zamawiającego po odsłuchu.
-- Wykonawca nie zastępuje licencji: odpowiedzialność za użycie wyniku zgodnie z licencją modelu ponosi zamawiający.
 - Wykonawca zgłasza zamawiającemu, że czas obliczeń na CPU jest długi, zanim uruchomi zadanie docelowe.
 
 ## Pliki paczki
@@ -441,11 +437,6 @@ opis pakietu lub pomiar, wybierz to polecenie.
 - `references/muzyka-minimax-music3.md`: sięgnij po nią, gdy generujesz muzykę, układasz tekst z sekcjami, planujesz czas według RTF i obrabiasz wynik.
 - `references/pomiar-i-diagnostyka.md`: sięgnij po nią, gdy mierzysz wydajność narzędziem `audiocpp-model_perf`, planujesz zasoby serwera lub czytasz metryki.
 - `scripts/generuj-muzyke-w-tle.sh`: uruchom go, żeby wystartować generowanie muzyki w tle z niskim priorytetem, limitem czasu i dziennikiem.
-
-## Licencja programu
-
-audio.cpp jest wydawany na licencji projektu (plik `src/LICENSE`, zgodna z MIT), ggml na licencji MIT. Każdy model ma własną licencję w `src/docs/model_licenses.md`;
-wygenerowana muzyka podlega warunkom licencji modelu, a część modeli zabrania użycia komercyjnego albo wymaga oznaczenia treści jako wygenerowanej.
 
 ---
 

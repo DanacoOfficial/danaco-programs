@@ -1,7 +1,7 @@
 ---
 name: druk-i-skanowanie-sieciowa
 description: "Druk i skanowanie sieciowe bez sterowników producenta: scanimage i airscan-discover (SANE, skanery eSCL/AirScan i WSD), ipptool (IPP/IPP Everywhere: atrybuty drukarki, druk bezpośredni, diagnoza), lp/lpstat/lpoptions (klient CUPS) oraz wirtualny skaner SANE „test” i wirtualna drukarka ippeveprinter do prób na serwerze. Sięgaj po ten skill przy „zeskanuj dokument do PDF”, „jaką rozdzielczość skanu wybrać”, „wydrukuj na drukarce sieciowej”, „drukarka nie drukuje A4/dwustronnie”, „sprawdź, co obsługuje drukarka”, „przygotuj polecenia skanowania/druku dla klienta”. Serwer nie widzi urządzeń w sieci biurowej klienta – polecenia sprawdza się na urządzeniach wirtualnych, a u klienta podstawia się adres."
-license: airscan-discover, scanimage (SANE, sane-airscan) – GPL-2.0-or-later; ipptool, lp, ippeveprinter (CUPS 2.4) – Apache-2.0. Bez ograniczeń użycia jako narzędzia wiersza poleceń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # druk-i-skanowanie-sieciowa — skanowanie (SANE/eSCL) i druk (IPP/CUPS)

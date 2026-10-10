@@ -1,6 +1,7 @@
 ---
 name: shell-potoki-rownolegle
 description: "Paczka dwóch klasycznych narzędzi powłoki do pracy wsadowej — GNU `parallel` (uruchamianie wielu poleceń naraz na wielu plikach/argumentach, z logiem zadań i limitem wątków) oraz `pv` (pomiar postępu i przepustowości strumienia danych w potoku, throttling). Sięgaj po ten skill, gdy trzeba „przetworzyć te 200 plików równolegle zamiast w pętli po kolei”, „zobaczyć ile jeszcze zostało w długiej konwersji/archiwizacji”, „ograniczyć szybkość kopiowania, żeby nie zapchać dysku współdzielonego serwera” albo „zbudować potok z licznikiem postępu do dziennika zadania agenta”. To narzędzia-spoiwo do łączenia z innymi programami serwera (magick, ffmpeg, tar), nie samodzielne przetwarzanie danych."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # GNU parallel + pv — równoległość i postęp w potokach powłoki
@@ -330,11 +331,3 @@ zakończenia.
   oczekiwanym (`rozmiar_danych / stawka_L`) — jeśli czas jest znacząco krótszy, throttling nie
   zadziałał (częsty błąd: `-L` podane w bajtach zamiast megabajtach, sprawdź jednostkę `m`/`k`/`g`
   w wartości).
-
-## 7. Licencja
-
-GNU parallel: **GPL v3+** (z opcjonalną, rzadziej używaną alternatywą Artistic License 2.0 dla
-niektórych zastosowań komercyjnych bez cytowania — w praktyce dla wewnętrznego użycia w Danaco
-najprostsze jest trzymanie się GPL i/lub jednorazowe potwierdzenie `--citation`) — wolne, bez
-ograniczeń użycia wewnętrznego. `pv`: **licencja ISC/BSD-podobna** (Andrew Wood) — w pełni wolna,
-bez ograniczeń komercyjnych, brak jakichkolwiek modeli czy danych z osobną licencją.

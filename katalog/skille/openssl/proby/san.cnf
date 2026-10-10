@@ -1,8 +1,0 @@
-[req]
-distinguished_name = dn
-x509_extensions = ext
-prompt = no
-[dn]
-CN = nexus.danaco-group.pl
-[ext]
-subjectAltName = DNS:nexus.danaco-group.pl,DNS:www.danaco-group.pl,IP:127.0.0.1

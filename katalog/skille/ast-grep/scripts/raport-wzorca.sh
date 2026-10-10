@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: ast-grep | danaco-id: danaco-id-0631 | program: ast-grep | plik: scripts/raport-wzorca.sh
 # Mapa występowania wzorca w kodzie przed migracją/refaktorem: trafienia na katalog i plik,
 # rozkład wartości meta-zmiennej (np. które metody, które argumenty) – do planowania i wyceny pracy.
 # Użycie: raport-wzorca.sh -l JĘZYK -p 'WZORZEC' [-m META (bez $)] [ŚCIEŻKA=.]
@@ -28,3 +29,6 @@ if m:
     for k, n in w.most_common(15): print(f"  {n:5d}  {k}")
 PY
 rm -f "$J"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `scripts/raport-wzorca.sh`

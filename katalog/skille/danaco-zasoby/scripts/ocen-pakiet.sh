@@ -4,7 +4,7 @@
 # program: danaco-zasoby
 # plik: scripts/ocen-pakiet.sh
 #
-# Karta pakietu z półki web-biblioteki: wersja, licencja, peerDependencies, typy, rozmiar, ESM,
+# Karta pakietu z półki web-biblioteki: wersja, peerDependencies, typy, rozmiar, ESM,
 # liczba zależności. Użycie: ocen-pakiet.sh ID [ID ...]  (ID jak w danaco-zasoby, np. react:recharts)
 
 MANIFEST=/danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json
@@ -16,7 +16,7 @@ for id in "$@"; do
   typy=$(jq -r 'if (.types // .typings) then "tak" elif (.exports|tostring|test("\\.d\\.ts")) then "tak" else "?" end' "$plik_pakietu")
   [ "$typy" = "?" ] && [ -d "$(dirname "$sciezka")/@types/$(basename "$sciezka")" ] && typy="@types"
   echo "== $id"
-  jq -r '"wersja:     \(.version)\nlicencja:   \(.license // "BRAK POLA")\nesm:        \(if .type=="module" or .module or (.exports|tostring|test("import")) then "tak" else "nie (CJS)" end)\nzaleznosci: \((.dependencies // {})|length)\npeer:       \((.peerDependencies // {})|to_entries|map("\(.key)@\(.value)")|join(", "))"' "$plik_pakietu"
+  jq -r '"wersja:     \(.version)\nesm:        \(if .type=="module" or .module or (.exports|tostring|test("import")) then "tak" else "nie (CJS)" end)\nzaleznosci: \((.dependencies // {})|length)\npeer:       \((.peerDependencies // {})|to_entries|map("\(.key)@\(.value)")|join(", "))"' "$plik_pakietu"
   echo "typy TS:    $typy"
   echo "rozmiar:    $(du -shL "$sciezka" 2>/dev/null | cut -f1) (sam pakiet, bez zaleznosci)"
 done

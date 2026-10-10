@@ -1,0 +1,15 @@
+# skill: reuse
+# danaco-id: danaco-id-0848
+# program: reuse
+# plik: assets/REUSE.toml
+# Zbiorcze oznaczenie plików bez miejsca na komentarz (obrazy, dane, pliki generowane).
+# Skopiuj do korzenia repozytorium jako REUSE.toml i popraw ścieżki, właściciela i licencję.
+version = 1
+
+[[annotations]]
+path = ["*.png", "*.svg", "dane/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Danaco Holding Group Sp. z o.o."
+SPDX-License-Identifier = "LicenseRef-Danaco-Wlasnosciowa"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `reuse` · danaco-id-0848 · plik `assets/REUSE.toml`

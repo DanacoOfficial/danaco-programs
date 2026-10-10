@@ -1,7 +1,7 @@
 ---
 name: narzedzia
 description: "Narzędzia programistyczne domeny „narzędzia”: testy Pythona (pytest 9.1 z pytest-cov, pytest-xdist, Hypothesis), pokrycie (coverage 7.16 z gałęziami i progiem), typy (mypy 2.3) oraz wyszukiwarki zasobów Danaco (danaco-ikona — ikony Iconify offline, danaco-zasoby — biblioteki, szablony, kroje, 3D). Uczy pisać testy, które coś sprawdzają (parametryzacja z identyfikatorami, przypadki brzegowe, pytest.raises z match, Decimal zamiast float), mierzyć pokrycie gałęzi zamiast linii, ustawić bramkę --fail-under, znać kody wyjścia (0/1/2/4/5), przyspieszać testy (-n, --durations) i obejść globalne wyłączenie cache pytest (--lf nie działa). Sięgaj, gdy pada: pytest, testy jednostkowe Pythona, pokrycie kodu, coverage, mypy, sprawdzanie typów, ikona SVG, gotowa biblioteka JS."
-license: "pytest, pytest-xdist, pytest-cov — MIT; coverage — Apache-2.0; mypy — MIT; Hypothesis — MPL-2.0; zestawy ikon Iconify — licencje zestawów (MIT, ISC, Apache-2.0, CC-BY-4.0 — sprawdzaj przy użyciu)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia — testy, pokrycie, typy i zasoby Danaco
@@ -169,9 +169,8 @@ danaco-zasoby statystyki                                         # razem 3362 (b
 danaco-zasoby szukaj wykres --rodzaj biblioteka --limit 3 --json # 39 trafień: @mantine/charts, @mui/x-charts, recharts
 ```
 
-Licencja ikony decyduje o użyciu: CC-BY-4.0 wymaga podania autora w materiale; MIT/ISC/Apache —
-nie. Zestawy obrysowe (Lucide) kolorują `stroke`, wypełniane (Material Symbols) — `fill`. Zanim
-dodasz bibliotekę z `danaco-zasoby` do projektu, sprawdź `sciezka` z JSON (`ls`) i licencję.
+Zestawy obrysowe (Lucide) kolorują `stroke`, wypełniane (Material Symbols) — `fill`. Zanim
+dodasz bibliotekę z `danaco-zasoby` do projektu, sprawdź `sciezka` z JSON (`ls`).
 
 ## 6. Typowe błędy: objaw → przyczyna → naprawa
 

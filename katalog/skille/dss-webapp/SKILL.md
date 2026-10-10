@@ -1,182 +1,138 @@
 ---
 name: dss-webapp
-description: "EU DSS (Digital Signature Services) 6.5 — oficjalna aplikacja demonstracyjna Komisji Europejskiej do tworzenia i walidacji podpisów elektronicznych (XAdES, PAdES, CAdES, JAdES, ASiC) z listami zaufania UE, uruchamiana jako własna, tymczasowa instancja Apache Tomcat 11 (interfejs webowy formularzowy + usługi SOAP z pełnym WSDL pod `/services/soap/...`). To NIE jest zwykłe polecenie CLI — to pełnoprawna aplikacja webowa, którą trzeba jawnie uruchomić (`start`) i zatrzymać (`stop`) w ramach jednego zadania agenta. Sięgaj po ten skill, gdy trzeba zwalidować podpis kwalifikowany albo plik `.xades`/`.pades`/`.asice` względem prawdziwych list zaufania UE, sprawdzić strukturę/ważność certyfikatu, albo zademonstrować klientowi proces walidacji zgodny z eIDAS — i gdy trzeba zrozumieć, jak bezpiecznie uruchomić, odpytać i posprzątać po takiej tymczasowej instancji webowej w piaskownicy agenta."
-license: "Rdzeń biblioteki DSS (dss-*.jar) — LGPLv3 (bezpieczne do osadzenia we własnej, także zamkniętej aplikacji klienta, z zachowaniem warunków LGPL dotyczących możliwości podmiany biblioteki). Sama aplikacja demonstracyjna (ten pakiet, dss-demo-webapp) — GPLv3 (silniejszy copyleft; dotyczy dystrybucji zmodyfikowanego kodu samej aplikacji demo, nie samego jej uruchamiania/używania jako narzędzia). Zależności trzecie w pakiecie: Apache License 2.0, MIT (w tym Bouncy Castle), Mozilla Public License 1.1 — zgodnie z plikami w katalogu `license/` dystrybucji."
+description: "Uruchamia tymczasową instancję EU DSS 6.5 (Komisja Europejska, Tomcat 11 na 127.0.0.1) i waliduje podpisy elektroniczne PAdES, XAdES, CAdES, JAdES i ASiC według list zaufania UE przez REST, z raportem Indication, poziomu kwalifikacji i formatu. Używaj zawsze, gdy trzeba sprawdzić, czy podpis kwalifikowany w PDF lub XML jest ważny, czy dokument zmieniono po podpisaniu, zweryfikować plik .xades, .asice albo .p7s, przygotować raport walidacji zgodny z eIDAS, także gdy użytkownik nie wymienia DSS. Szybki podpis i walidacja techniczna bez list UE to pyhanko."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0395
+  program: dss-webapp
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "6.5"
 ---
 
-# dss-webapp — walidacja podpisów elektronicznych (eIDAS) przez EU DSS
+# dss-webapp
 
-EU DSS to referencyjny silnik Komisji Europejskiej do podpisów XAdES, PAdES, CAdES, JAdES i ASiC,
-walidujący je względem unijnych list zaufania (LOTL i 31 list krajowych). Uruchomienie serwera to
-minuta pracy; trudniejsze jest **przeczytanie raportu**: co znaczy INDETERMINATE, czym różni się
-„podpis kwalifikowany” od „zaawansowanego”, kiedy podpis jest ważny, a kiedy tylko nienaruszony.
-Ten skill uczy obu rzeczy.
+To nie jest polecenie jednorazowe, tylko serwer: uruchom instancję, zwaliduj pliki przez REST,
+zatrzymaj i usuń katalog (1,3 GB). Trudniejsze od uruchomienia jest przeczytanie raportu —
+INDETERMINATE nie znaczy „podpis zły”.
 
-Sprawdzone 02.10.2026 na danaco-nexus (port 11100): start 12 s, listy zaufania pobrane po ok. 2 s
-od startu (63 × TOTAL_PASSED na `/tl-info`, LOTL z 24.09.2026), walidacja PDF przez REST 0,35 s,
-`stop` 1,1 s, instancja na dysku 1,3 GB.
+## Na tym serwerze
 
-## 1. Pojęcia, bez których raportu nie da się ocenić
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `dss-webapp KATALOG_INSTANCJI run\|start\|stop [PORT]` → nakładka w `/danaco-nexus/danaco-programs/bin` |
+| program | `/danaco-nexus/danaco-programs/dokumenty/eu-dss/program/dss-demo-bundle-6.5` (Tomcat 11.0.25, JDK 21, `ROOT.war` 533 MB, 94 biblioteki `dss-*-6.5.jar`) |
+| nasłuch | tylko `127.0.0.1`, port zarządzania wyłączony |
+| czas | start 9–17 s; listy zaufania (63 × TOTAL_PASSED) po około 20 s; walidacja PDF 1–2 s; stop 2 s |
+| dysk | instancja około 1,3 GB w podanym katalogu |
+| usługi | `http://127.0.0.1:PORT/services/` — 12 usług REST i SOAP; stan list `/tl-info` |
 
-**Trzy wymiary podpisu** (raport podaje każdy osobno):
+Port trafia do `conf/server.xml` tylko przy pierwszym utworzeniu katalogu instancji. Inny port na
+istniejącym katalogu nic nie zmieni — użyj nowego katalogu.
 
-| Wymiar | Pole w SimpleReport | Wartości | Pytanie, na które odpowiada |
-|---|---|---|---|
-| Wynik walidacji | `Indication` / `SubIndication` | TOTAL_PASSED, INDETERMINATE, TOTAL_FAILED | czy podpis jest technicznie ważny teraz |
-| Kwalifikacja prawna | `SignatureLevel` | QESig, QESeal, AdESig-QC, AdESig, N/A… | czy to podpis kwalifikowany (równoważny własnoręcznemu, art. 25 eIDAS) |
-| Poziom formatu | `SignatureFormat` | PAdES-BASELINE-B / -T / -LT / -LTA | jak długo da się go zweryfikować |
+## Przepisy
 
-**Indication:**
-- `TOTAL_PASSED` — podpis matematycznie poprawny, łańcuch do zaufanego punktu, certyfikat ważny
-  w chwili podpisu, polityka spełniona.
-- `TOTAL_FAILED` — dowód, że podpis jest zły. Najważniejsze subindykacje: `HASH_FAILURE`
-  (dokument zmieniony po podpisie), `SIG_CRYPTO_FAILURE` (podpis nie pasuje do klucza), `REVOKED`
-  (certyfikat unieważniony przed podpisem).
-- `INDETERMINATE` — brak danych do rozstrzygnięcia, **nie** „podpis zły”. Najczęstsze:
-  `NO_CERTIFICATE_CHAIN_FOUND` (wystawca spoza list zaufania — np. certyfikat firmowy, testowy,
-  spoza UE), `TRY_LATER`/`REVOCATION_OUT_OF_BOUNDS_NO_POE` (brak aktualnego OCSP/CRL),
-  `OUT_OF_BOUNDS_NO_POE` (certyfikat wygasł, a brak znacznika czasu dowodzącego, że podpis powstał
-  wcześniej), `NO_POE`.
+### Pełny cykl: start, walidacja trzech plików, zatrzymanie
 
-**Poziomy formatu (baseline):**
-- **B** — sam podpis z certyfikatem. Czas podpisu deklaruje podpisujący (można go podać dowolnie).
-- **T** — plus znacznik czasu z TSA: dowód, że podpis istniał w danej chwili.
-- **LT** — plus dane do walidacji (łańcuch, OCSP/CRL) w pliku — da się zweryfikować po wygaśnięciu
-  certyfikatu i wyłączeniu OCSP.
-- **LTA** — plus znacznik archiwalny, odnawialny — do archiwów długoterminowych (umowy, akty).
-Dokument podpisany na lata (umowa, uchwała) powinien mieć co najmniej **LT**; B wystarcza na bieżący obieg.
-
-**Zakres podpisu (`SignatureScope`)** w PAdES: `Full PDF` — podpis obejmuje cały plik; `Partial PDF`
-— po podpisie dopisano coś do pliku (aktualizacja przyrostowa). Sprawdzone: plik podpisany i z
-dopisanym jednym wierszem na końcu wciąż daje tę samą Indication, ale zakres zmienia się na
-`Partial PDF` — **to, co dopisano, nie jest podpisane**. Kolejne podpisy i znaczniki są poprawnym
-przypadkiem `Partial`; nowa treść strony — nie.
-
-## 2. Cykl życia instancji
-
-```bash
-I=$TMPDIR/dss-inst                                # katalog instancji (tworzony przy pierwszym starcie)
-nice -n 19 ionice -c3 dss-webapp "$I" start 11100  # w tle; port wpisywany do server.xml TYLKO przy tworzeniu katalogu
-for i in $(seq 60); do curl -s -m 2 -o /dev/null -w '%{http_code}' http://127.0.0.1:11100/ | grep -q 200 && break; sleep 3; done
-# … praca …
-dss-webapp "$I" stop 11100                          # catalina.sh stop 20 -force
-ss -ltn | /usr/bin/grep ':11100 '                   # pusto = zatrzymany
-rm -r "$I"                                          # 1,3 GB — zawsze usuń (trafia do kosza)
+```bash przepis
+# limit: 600
+bash "$SKILL_DIR/scripts/pliki-probne.sh"
+port=$((18400 + RANDOM % 500))
+bash "$SKILL_DIR/scripts/uruchom-i-czekaj.sh" "$PWD/inst" "$port" 400
+for f in umowa.pdf podp.pdf zmieniony.pdf; do
+  bash "$SKILL_DIR/scripts/waliduj.sh" "$f" "$port" | jq -r -f "$SKILL_DIR/scripts/podsumuj.jq"
+done
+bash "$SKILL_DIR/scripts/zatrzymaj-i-usun.sh" "$PWD/inst" "$port"
+# oczekiwane: pliki próbne: umowa.pdf podp.pdf zmieniony.pdf
+# oczekiwane: DSS gotowy na 127.0.0.1:
+# oczekiwane: Dokument: umowa.pdf  podpisów: 0
+# oczekiwane: Jan Testowy | INDETERMINATE/NO_CERTIFICATE_CHAIN_FOUND | poziom: N/A | format: PAdES-BASELINE-B
+# oczekiwane: TOTAL_FAILED/HASH_FAILURE
+# oczekiwane: DSS zatrzymany, port
 ```
 
-- Nasłuch tylko `127.0.0.1`, port zarządzania wyłączony — nakładka ustawia to sama.
-- **Port zmienia się tylko przy pierwszym utworzeniu katalogu.** Ponowny `start` z innym portem na
-  istniejącym katalogu nasłuchuje na starym — przy zmianie portu usuń katalog instancji.
-- `start` kończy się od razu napisem `Tomcat started.`; aplikacja odpowiada po ok. 12 s na wolnym
-  serwerze, dłużej pod obciążeniem. Nie ponawiaj `start` przed sprawdzeniem `ss -ltn` — druga
-  instancja na tym samym katalogu skończy się konfliktem portu.
-- Gdy `stop` nie zadziała: PID z `$I/tomcat.pid`, `kill PID` (nie `pkill -f`).
-- Instancji nie zwracaj jako wyniku zadania — kopiuj tylko raporty.
+Certyfikat samopodpisany nie ma łańcucha do list UE, więc nienaruszony podpis daje INDETERMINATE,
+a zmiana jednego bajtu treści — TOTAL_FAILED/HASH_FAILURE z błędem „The reference data object is
+not intact!”. Skrypty: `uruchom-i-czekaj.sh` odmawia startu na zajętym porcie i czeka na odpowiedź
+strony, `zatrzymaj-i-usun.sh` zatrzymuje Tomcata (w razie potrzeby po PID), sprawdza port i usuwa
+katalog do kosza.
 
-## 3. Walidacja przez REST (najprostsza droga)
+### Wersja bibliotek DSS bez uruchamiania serwera
 
-Wszystkie usługi: `http://127.0.0.1:PORT/services/` — 12 REST (`/services/rest/…`) i ich
-bliźniaki SOAP (`/services/soap/…`), każda z OpenAPI (`…/openapi.json`) lub WSDL. Walidacja
-podpisu: `POST /services/rest/validation/validateSignature`, JSON z dokumentem w base64.
-
-Gotowe skrypty (`references/`):
-```bash
-R=/danaco-nexus/danaco-programs/katalog/skille/dss-webapp/references
-$R/waliduj.sh umowa.pdf 11100 > raport.json         # JSON: SimpleReport, DetailedReport, DiagnosticData
-jq -r -f $R/podsumuj.jq raport.json                  # jeden wiersz na podpis + błędy
+```bash przepis
+python3 -c "
+import zipfile
+w = '/danaco-nexus/danaco-programs/dokumenty/eu-dss/program/dss-demo-bundle-6.5/apache-tomcat-11.0.25/webapps/ROOT.war'
+n = sorted(x for x in zipfile.ZipFile(w).namelist() if x.startswith('WEB-INF/lib/dss-'))
+print(len(n), n[0].split('/')[-1])"
+# oczekiwane: 94 dss-alert-6.5.jar
 ```
 
-Wyniki sprawdzone 02.10.2026 (certyfikat samopodpisany „Jan Testowy”, podpisy `pyhanko`):
+### Nakładka bez argumentów i jej składnia
 
-| Plik | Wynik `podsumuj.jq` |
-|---|---|
-| PDF bez podpisu | `podpisow: 0` |
-| PAdES-B | `INDETERMINATE/NO_CERTIFICATE_CHAIN_FOUND`, poziom N/A, format PAdES-BASELINE-B, zakres Full PDF |
-| PAdES-T (TSA DigiCert) | jak wyżej, format PAdES-BASELINE-T |
-| PAdES-B z 1 bajtem zmienionym w treści | **`TOTAL_FAILED/HASH_FAILURE`** + „The reference data object is not intact!” |
-| PAdES-B z dopisanym wierszem po podpisie | INDETERMINATE, zakres **Partial PDF** |
+```bash przepis
+dss-webapp 2>&1 || true
+# oczekiwane: uzycie: dss-webapp <katalog_instancji> run|start|stop [port]
+```
 
-Podpis odłączony (`.p7s`, `.xades` obok pliku): pole `originalDocuments` w JSON musi zawierać plik
-źródłowy (`[{"bytes":"<base64>","name":"umowa.txt"}]`). Sprawdzone: `.p7s` z `openssl cms -sign` bez
-oryginału → `INDETERMINATE/SIGNED_DATA_NOT_FOUND` („The reference data object has not been found!”),
-z oryginałem → `NO_CERTIFICATE_CHAIN_FOUND`, zakres `umowa.txt`. Format takiego podpisu to
-`CMS-NOT-ETSI` — zwykły CMS z OpenSSL nie jest podpisem zaawansowanym CAdES (brak atrybutu
-signing-certificate); do CAdES użyj `pyhanko … --detach` lub DSS.
+Działanie `run` trzyma Tomcata na pierwszym planie i nigdy się nie kończy — w zadaniu agenta używaj
+tylko `start` i `stop`.
 
-Formularz webowy (`/validation`) wymaga tokenu `_csrf` z sesji i pola `validationLevel`
-(`<select>`, domyślnie `ARCHIVAL_DATA`; brak pola → HTTP 500 „The validation level is missing”).
-Do automatyzacji używaj REST — bez CSRF i bez parsowania HTML.
+### Podpis odłączony: oryginał w żądaniu
 
-## 4. Przepis — ocena podpisanej umowy od kontrahenta
+```bash przepis-bez-uruchomienia
+# powód: wymaga działającej instancji (pełny cykl jest w pierwszym przepisie); pokazuje tylko wywołanie
+bash "$SKILL_DIR/scripts/waliduj.sh" umowa.txt.p7s 18431 umowa.txt | jq -r -f "$SKILL_DIR/scripts/podsumuj.jq"
+```
 
-1. Start instancji (sekcja 2), sprawdź listy zaufania: `curl -s http://127.0.0.1:11100/tl-info | grep -c TOTAL_PASSED` > 0.
-   Puste listy lub `Cannot retrieve data from url [https://ec.europa.eu/tools/lotl/eu-lotl.xml]` w
-   `$I/logs/catalina.out` przy kolejnych próbach = brak sieci; wynik będzie INDETERMINATE dla każdego
-   podpisu kwalifikowanego — nie wysyłaj go klientowi jako oceny.
-2. `waliduj.sh umowa.pdf 11100 | tee raport.json | jq -r -f podsumuj.jq`.
-3. Decyzja według tabeli:
+Bez trzeciego argumentu podpis `.p7s` lub `.xades` obok dokumentu kończy się
+`INDETERMINATE/SIGNED_DATA_NOT_FOUND`.
 
-| Wynik | Ocena dla klienta |
-|---|---|
-| TOTAL_PASSED + QESig + Full PDF | podpis kwalifikowany, ważny, obejmuje cały dokument — skutek jak podpis własnoręczny |
-| TOTAL_PASSED + AdESig-QC / AdESig | podpis ważny, ale **nie kwalifikowany** — skuteczny tam, gdzie forma elektroniczna nie jest wymagana z mocy prawa |
-| TOTAL_PASSED + Partial PDF (z treścią dopisaną po podpisie) | podpis ważny tylko dla wersji sprzed dopisku — porównaj wersje (np. `pyhanko sign validate --pretty-print`, `qpdf --show-npages`, wyciąg rewizji) |
-| INDETERMINATE / NO_CERTIFICATE_CHAIN_FOUND | wystawca spoza list UE (podpis firmowy, testowy, zagraniczny) — nie kwalifikowany; ustal, czy strony umówiły się na taki podpis |
-| INDETERMINATE / brak OCSP, NO_POE | powtórz później; jeśli certyfikat wygasł, a podpis jest B (bez znacznika czasu) — nie da się wykazać, że podpisano w czasie ważności |
-| TOTAL_FAILED / HASH_FAILURE | dokument zmieniony po podpisaniu — **nie akceptować** |
-| TOTAL_FAILED / REVOKED | certyfikat unieważniony — nie akceptować |
+## Praca z instancją
 
-4. Do raportu dla klienta: nazwa pliku, podpisujący (`SignedBy`), czas podpisu i czy jest
-   potwierdzony znacznikiem (format -T lub wyższy), wszystkie trzy wymiary z sekcji 1, data i godzina
-   walidacji, wersja LOTL (Issue Date z `/tl-info`). Pełny raport ETSI zachowaj obok (`DetailedReport`).
-5. `stop`, `rm -r` instancji.
+1. Katalog instancji w `$TMPDIR` albo w katalogu zadania, nigdy w `~`. Wolny port sprawdź
+   `ss -ltn`.
+2. Po starcie sprawdź listy zaufania: `curl -s http://127.0.0.1:PORT/tl-info | grep -c TOTAL_PASSED`.
+   Zero przez dłużej niż minutę albo `Cannot retrieve data from url` w `KATALOG/logs/catalina.out`
+   oznacza brak sieci — wtedy każdy podpis kwalifikowany wyjdzie INDETERMINATE i taki wynik nie jest
+   oceną dla klienta.
+3. Waliduj przez REST (`scripts/waliduj.sh`), nie przez formularz — formularz `/validation` wymaga
+   tokenu `_csrf` i pola `validationLevel` (bez niego HTTP 500 „The validation level is missing”).
+4. Ocena raportu: `references/ocena-raportu.md`.
+5. Zawsze `scripts/zatrzymaj-i-usun.sh` — instancji nie zwracaj jako wyniku, kopiuj tylko raporty.
 
-**Częsty błąd oceny:** „certyfikat jest ważny, więc podpis jest ważny”. Podpis ocenia się na chwilę
-złożenia (z dowodem czasu), certyfikat — na chwilę podpisu, nie dzisiejszą. I odwrotnie:
-podpis zaufany (Profil Zaufany) i podpis osobisty (e-dowód) to podpisy krajowe, nie kwalifikowane
-w rozumieniu eIDAS — DSS nie pokaże dla nich QESig; ich ważność sprawdza usługa weryfikacji na gov.pl
-(nie sprawdzone na serwerze — brak próbki).
+Inne usługi REST: `certificate-validation` (sam certyfikat), `timestamp-service` (znacznik testowy),
+`signature/one-document` (podpis w dwóch krokach), `server-signing` (klucz testowy serwera). Podpisy
+z instancji demonstracyjnej są testowe, nie kwalifikowane.
 
-## 5. Pozostałe usługi
-
-| Usługa REST | Do czego |
-|---|---|
-| `certificate-validation` | ocena samego certyfikatu (łańcuch, kwalifikacja, OCSP/CRL); wejście: certyfikat w base64 |
-| `timestamp-service` | znacznik czasu dokumentu (demo — TSA testowe, nie kwalifikowane) |
-| `signature/one-document` | budowa podpisu w dwóch krokach (`getDataToSign` → podpis skrótu zewnętrznie → `signDocument`) |
-| `server-signing` | podpisywanie kluczem po stronie serwera (`/keys` — jeden testowy alias `certificate`) |
-
-Podpisy z instancji demo są testowe (nie kwalifikowane) — do podpisywania dokumentów klienta służy
-jego własny środek (karta, chmura QTSP). Lokalny podpis PDF do testów: `pyhanko sign addsig --use-pades
-[--timestamp-url http://timestamp.digicert.com] pkcs12 plik.pdf wynik.pdf klucz.p12` (sprawdzone).
-
-## 6. Typowe błędy
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| każdy podpis kwalifikowany INDETERMINATE | listy zaufania niepobrane (brak sieci, za wcześnie) | `/tl-info`, log `catalina.out`; odczekaj, sprawdź ponownie |
-| HTTP 500 „validation level is missing” | formularz bez pola `<select>` | REST zamiast formularza |
-| `SIGNED_DATA_NOT_FOUND` | podpis odłączony bez oryginału | `originalDocuments` w żądaniu |
-| instancja odpowiada na innym porcie niż podany | katalog utworzony wcześniej z innym portem | nowy katalog instancji |
-| `/lote-info` „Nothing to display” | to lista podmiotów zaufanych (LoTE), nie listy zaufania | stan TL sprawdzaj na `/tl-info` |
-| dysk zapełniony | instancje 1,3 GB nieusunięte | `rm -r` po każdym `stop` |
+| każdy podpis kwalifikowany INDETERMINATE | listy zaufania niepobrane | `/tl-info`, log, odczekaj |
+| instancja na innym porcie niż podany | katalog utworzony wcześniej | nowy katalog |
+| `SIGNED_DATA_NOT_FOUND` | podpis odłączony bez oryginału | trzeci argument `waliduj.sh` |
+| HTTP 500 z formularza | brak `validationLevel` | REST |
+| dysk zapełniony | instancje po 1,3 GB | `zatrzymaj-i-usun.sh` po każdej pracy |
+| polecenie wisi | użyto `run` | `start` w tle, `stop` na końcu |
 
-## 7. Łączenie z innymi programami
+Kiedy co innego: podpis PDF i szybka walidacja techniczna bez list UE — `pyhanko`; podgląd
+certyfikatu — `openssl x509 -noout -text`; zgodność PDF/A przed podpisem — `verapdf`. Integracja
+w systemie klienta: biblioteki `dss-*.jar`, nie ta aplikacja demonstracyjna.
 
-- `pyhanko` — podpisy testowe i szybka walidacja lokalna bez list UE (`pyhanko sign validate`).
-- `verapdf` — zgodność PDF/A dokumentu przed podpisem (podpis PAdES na PDF/A do archiwum).
-- `qpdf --check`, `pdfinfo` — integralność pliku przed walidacją.
-- `openssl x509 -in cert.pem -noout -text` — podgląd certyfikatu (bez oceny kwalifikacji).
-- Raport dla klienta: `jq` → Markdown → `pandoc`/`weasyprint`.
-- Integracja trwała w systemie klienta: biblioteki `dss-*.jar` (LGPL) zamiast tej aplikacji demo (GPL).
+## Pliki paczki
 
-Rekonesans nieznanej aplikacji Java bez uruchamiania: `unzip ROOT.war 'WEB-INF/classes/…/*.class'`
-i `javap -v … | grep -A3 RequestMapping` ujawnia ścieżki kontrolerów Spring (tak ustalono np.
-`/server-sign`, `/pivot-changes/{lotlId}`).
+- `scripts/pliki-probne.sh` — gdy trzeba sprawdzić instancję na znanych plikach (bez podpisu,
+  z podpisem, z podpisem i zmienioną treścią).
+- `scripts/uruchom-i-czekaj.sh` — zawsze do startu instancji (sprawdza port, czeka na stronę,
+  podaje liczbę list zaufania).
+- `scripts/waliduj.sh` — walidacja pliku przez REST, także podpisu odłączonego z oryginałem.
+- `scripts/podsumuj.jq` — jeden wiersz na podpis z raportu JSON wraz z błędami.
+- `scripts/zatrzymaj-i-usun.sh` — zawsze na końcu pracy.
+- `references/ocena-raportu.md` — czytaj przed opisaniem wyniku klientowi.
 
-## 8. Licencja
+---
 
-Rdzeń DSS (`dss-*.jar`) — LGPLv3: wolno osadzić w zamkniętej aplikacji klienta przy zachowaniu
-możliwości podmiany biblioteki. Aplikacja demonstracyjna — GPLv3 (dotyczy dystrybucji jej
-zmodyfikowanego kodu, nie raportów wytworzonych za jej pomocą). Zależności: Apache-2.0, MIT
-(Bouncy Castle), MPL-1.1 — `license/` w `/danaco-nexus/danaco-programs/dokumenty/eu-dss/program/dss-demo-bundle-6.5`.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `dss-webapp` · danaco-id-0395 · plik `SKILL.md`

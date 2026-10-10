@@ -1,6 +1,7 @@
 ---
 name: narzedzia-web-pomocnicze
 description: "Pięć niezależnych narzędzi pomocniczych do wytwarzania stron/aplikacji webowych — pwabuilder (szkielet i budowa Progresywnej Aplikacji Webowej z manifestem i Service Workerem), chrome-webstore-upload (publikacja rozszerzenia w Chrome Web Store), decap-server (lokalne zaplecze API dla panelu treści Decap CMS), prism (atrapa/mock serwera API z pliku OpenAPI, z walidacją żądań), puppeteer-node (Node ze skonfigurowanym puppeteer-core i Chrome do własnych skryptów automatyzacji przeglądarki). Sięgaj po ten skill, gdy trzeba: zbudować instalowalną, działającą offline aplikację webową od szablonu (pwabuilder); opublikować rozszerzenie Chrome (chrome-webstore-upload, wymaga kluczy API); dać frontendowi CMS-a lokalne zaplecze plikowe (decap-server); podać frontendowi działające API zanim backend istnieje, wg opisu OpenAPI (prism); albo napisać własny skrypt zrzutu ekranu/PDF/scrapowania strony (puppeteer-node). Nie mylić z `backstop`/`reg-cli` (regresja wizualna, skill osobny) ani z `wdio`/`appium` (testy end-to-end, nie automatyzacja jednorazowa)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-web-pomocnicze — pwabuilder, chrome-webstore-upload, decap-server, prism, puppeteer-node
@@ -354,11 +355,3 @@ skrypty dla `puppeteer-node` jako `.cjs`/`require()`, nigdy `.mjs`/`import`.**
   zwykła strona); `prism`/`decap-server` — kod HTTP odpowiedzi (`200`/`201`/`404`/`422`) jako
   jednoznaczny sygnał; `puppeteer-node` — `file`/`identify` na wygenerowanym pliku (PNG/PDF) plus
   kod wyjścia procesu, nigdy samo "proces się zakończył" jako dowód poprawności zrzutu.
-
-## 8. Licencja
-
-`pwabuilder` — MIT (Microsoft) — bez ograniczeń. `chrome-webstore-upload` (CLI, pakiet
-`chrome-webstore-upload-cli`) — MIT. `decap-server` (część projektu Decap CMS) — MIT. `prism`
-(Stoplight) — Apache License 2.0. `puppeteer-core` — Apache License 2.0 (Google). Wszystkie pięć bez
-ograniczeń użycia komercyjnego; `chrome-webstore-upload` wymaga własnego konta dewelopera Chrome Web
-Store (jednorazowa opłata rejestracyjna Google, niezależna od licencji samego narzędzia CLI).

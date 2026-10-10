@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// skill: playwright
+// danaco-id: danaco-id-1046
+// program: playwright
+// plik: scripts/przeglad-responsywny.mjs
 // Przegląd responsywności strony: zrzuty w kilku szerokościach i silnikach + automatyczne
 // wykrywanie typowych usterek: poziomy pasek przewijania (overflow), błędy konsoli/JS,
 // nieudane żądania, odpowiedzi HTTP >= 400, obrazy bez wymiarów (CLS), małe cele dotyku.
@@ -76,3 +80,6 @@ for (const r of raport) {
 }
 console.log(`razem usterek: ${suma}; zrzuty i raport.json w ${katalog}/`);
 process.exit(suma ? 1 : 0);
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `playwright` · danaco-id-1046 · plik `scripts/przeglad-responsywny.mjs`

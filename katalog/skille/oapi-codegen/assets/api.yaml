@@ -1,0 +1,38 @@
+# skill: oapi-codegen · danaco-id-0805 · program: oapi-codegen · plik: assets/api.yaml
+# Kontrakt próbny OpenAPI 3.0: GET /faktury/{id} z odpowiedzią 200 albo 404.
+openapi: 3.0.3
+info:
+  title: Faktury
+  version: 1.0.0
+paths:
+  /faktury/{id}:
+    get:
+      operationId: pobierzFakture
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Faktura
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faktura"
+        "404":
+          description: Brak faktury
+components:
+  schemas:
+    Faktura:
+      type: object
+      required: [numer, kwota]
+      properties:
+        numer:
+          type: string
+        kwota:
+          type: number
+        uwagi:
+          type: string
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

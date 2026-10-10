@@ -1,8 +1,8 @@
 ---
 name: cspell
-description: "cspell 10.3 sprawdza pisownię w plikach projektu po polsku i angielsku naraz, ze słownikiem pl_PL z odmianą (SGJP); bez własnej konfiguracji nakładka używa gotowego pliku cspell-pl. Dobrze nadaje się do Markdown, MDX, Astro, TSX, HTML, kodu i komentarzy, bo pozwala dopisać własny słownik terminów. Sięgaj po ten skill, gdy zlecenie brzmi: sprawdź literówki w tekstach strony przed publikacją, korekta pisowni w plikach MDX, Astro, TSX i Markdown, bramka pisowni w CI, dopisz nazwy własne do słownika, dlaczego polskie słowa są zgłaszane jako błędy. Gramatykę i interpunkcję po polsku sprawdza languagetool, a pojedyncze słowa w potoku aspell i hunspell."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program cspell: MIT; słownik pl_PL (SJP, hunspell): licencja słownika, wolna komercyjnie"
-compatibility: "danaco-nexus: uruchamianie po nazwie cspell (alias cspell-esm bez nakładki); pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+description: "cspell 10.3 sprawdza pisownię w plikach projektu po polsku i angielsku naraz, ze słownikiem pl_PL z odmianą (SGJP); bez własnej konfiguracji nakładka używa gotowego pliku cspell-pl. Dobrze nadaje się do Markdown, MDX, Astro, TSX, HTML, kodu i komentarzy, bo pozwala dopisać własny słownik terminów. Sięgaj po ten skill, gdy zlecenie brzmi: sprawdź literówki w tekstach strony przed publikacją, korekta pisowni w plikach MDX, Astro, TSX i Markdown, bramka pisowni w CI, dopisz nazwy własne do słownika, dlaczego polskie słowa są zgłaszane jako błędy. Gramatykę i interpunkcję po polsku sprawdza languagetool, a pojedyncze słowa w potoku hunspell."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie cspell (alias cspell-esm bez nakładki); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0387
   program: cspell
@@ -32,9 +32,9 @@ Użyj `cspell`, gdy:
 | Pytanie | Program |
 |---|---|
 | gramatyka i interpunkcja po polsku | `languagetool` |
-| pojedyncze słowa lub tekst z potoku | `aspell`, `hunspell` |
+| pojedyncze słowa lub tekst z potoku | `hunspell` |
 | styl i ton zgodny z przewodnikiem marki | `vale` |
-| typografia (cudzysłowy, twarde spacje, półpauzy) | `typograf` i skrypt z skilla `narzedzia-tekstu-pl` |
+| typografia (cudzysłowy, twarde spacje, półpauzy) | `typografia-pl`, `typograf` |
 | zrozumiałość tekstu | `fog-pl` |
 | lematy i odmiana | `python-tekst-pl` |
 | projekt z własną konfiguracją i samymi słownikami angielskimi | `cspell-esm` |
@@ -117,7 +117,7 @@ cspell --version
 
 ```bash przepis
 printf '%s\n' 'Zażółć gęślą jaźń. Klijent kupił ekspress.' > t.md
-cspell lint --no-progress t.md; echo kod=$?
+cspell lint --no-progress t.md && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: Klijent
 # oczekiwane: ekspress
 # oczekiwane: kod=1
@@ -129,7 +129,7 @@ Zgłoszone są tylko „Klijent” i „ekspress”. Polskie słowa „Zażół�
 
 ```bash przepis
 printf '%s\n' 'Zażółć gęślą jaźń. Klient kupił ekspres.' > ok.md
-cspell lint --no-progress ok.md; echo kod=$?
+cspell lint --no-progress ok.md && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: kod=0
 ```
 
@@ -137,10 +137,11 @@ cspell lint --no-progress ok.md; echo kod=$?
 
 ```bash przepis
 printf '%s\n' 'Zażółć gęślą jaźń. Klijent kupił ekspress.' > t.md
-bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md
+bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md || echo "kod=$?"
 # oczekiwane: bledy=2 unikalnych=2
 # oczekiwane: Klijent
 # oczekiwane: ekspress
+# oczekiwane: kod=1
 ```
 
 Skrypt kończy się kodem 1, gdy są zgłoszenia, więc nadaje się jako bramka w CI.
@@ -151,7 +152,7 @@ Skrypt kończy się kodem 1, gdy są zgłoszenia, więc nadaje się jako bramka 
 mkdir projekt
 bash $SKILL_DIR/scripts/konfiguracja-projektu.sh projekt Danaco Kubernetes
 printf '%s\n' 'Danaco kupił ekspress.' > projekt/t.md
-(cd projekt && bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md)
+(cd projekt && bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md || true)
 # oczekiwane: zapisano projekt/cspell.json
 # oczekiwane: bledy=1 unikalnych=1
 # oczekiwane: ekspress
@@ -166,8 +167,8 @@ mkdir domyslna angielska
 printf '%s\n' 'Zażółć gęślą jaźń. Klijent kupił ekspress.' > domyslna/t.md
 cp domyslna/t.md angielska/t.md
 printf '%s\n' '{"version":"0.2","language":"en"}' > angielska/cspell.json
-domyslne=$(cd domyslna && cspell lint --no-progress --no-summary t.md 2>&1 | grep -c 'Unknown word')
-angielskie=$(cd angielska && cspell lint --no-progress --no-summary t.md 2>&1 | grep -c 'Unknown word')
+domyslne=$(cd domyslna && cspell lint --no-progress --no-summary t.md 2>&1 | grep -c 'Unknown word' || true)
+angielskie=$(cd angielska && cspell lint --no-progress --no-summary t.md 2>&1 | grep -c 'Unknown word' || true)
 echo "domyslne=$domyslne angielskie=$angielskie"
 [ "$angielskie" -gt "$domyslne" ] && echo wiecej-zgloszen-z-angielska-konfiguracja
 # oczekiwane: wiecej-zgloszen-z-angielska-konfiguracja
@@ -186,7 +187,7 @@ cspell suggestions usugi
 
 ```bash przepis
 printf '%s\n' 'Nasze uslugi sa dobre.' > t.md
-cspell lint --no-progress t.md
+cspell lint --no-progress t.md || true
 # oczekiwane: uslugi
 ```
 
@@ -198,7 +199,7 @@ Taki wynik w dużej liczbie oznacza utratę kodowania w źródle. Napraw kodowan
 mkdir -p src/pod
 printf '%s\n' 'Klijent kupił ekspress.' > src/pod/a.md
 printf '%s\n' 'Poprawny tekst.' > src/b.mdx
-cspell lint --no-progress "src/**/*.{md,mdx}"; echo kod=$?
+cspell lint --no-progress "src/**/*.{md,mdx}" && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: a.md
 # oczekiwane: kod=1
 ```
@@ -209,7 +210,7 @@ Wzorzec w cudzysłowie obejmuje podkatalogi i oba rozszerzenia; plik `b.mdx` jes
 
 ```bash przepis
 mkdir projekt
-bash $SKILL_DIR/scripts/konfiguracja-projektu.sh projekt 'zle"slowo' 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/konfiguracja-projektu.sh projekt 'zle"slowo' 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: niedozwolony znak w słowie
 # oczekiwane: kod=2
 ```
@@ -227,7 +228,7 @@ Plik leży w jednym z dwóch miejsc: pod nazwą działu `tresci` albo `dokumenty
 
 ```bash przepis
 printf '%s\n' 'Zażółć gęślą jaźń. Klient kupił ekspres.' > ok.md
-bash $SKILL_DIR/scripts/zlicz-bledy.sh ok.md; echo kod=$?
+bash $SKILL_DIR/scripts/zlicz-bledy.sh ok.md && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: bledy=0 unikalnych=0
 # oczekiwane: kod=0
 ```
@@ -236,7 +237,7 @@ bash $SKILL_DIR/scripts/zlicz-bledy.sh ok.md; echo kod=$?
 
 ```bash przepis
 printf '%s\n' 'Klijent kupił ekspres.' 'Drugi Klijent też kupił.' > t.md
-bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md
+bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md || true
 # oczekiwane: bledy=2 unikalnych=1
 # oczekiwane: Klijent
 ```
@@ -249,14 +250,14 @@ Liczba zgłoszeń mówi, ile razy trzeba poprawić tekst, a liczba unikalnych s�
 printf '%s\n' 'Klijent kupił ekspres.' > a.md
 printf '%s\n' 'Poprawny tekst.' > b.md
 printf '%s\n' 'Ekspress działa.' > c.md
-bash $SKILL_DIR/scripts/zlicz-bledy.sh a.md b.md c.md
+bash $SKILL_DIR/scripts/zlicz-bledy.sh a.md b.md c.md || true
 # oczekiwane: bledy=2 unikalnych=2
 ```
 
 **Przepis 15. Brak argumentów to błąd użycia**
 
 ```bash przepis
-bash $SKILL_DIR/scripts/zlicz-bledy.sh 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/zlicz-bledy.sh 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: Użycie: zlicz-bledy.sh
 # oczekiwane: kod=2
 ```
@@ -299,7 +300,7 @@ Plik ma wersję konfiguracji 0.2, listę dwóch słów i bezwzględny import pol
 mkdir projekt
 bash $SKILL_DIR/scripts/konfiguracja-projektu.sh projekt Danaco > /dev/null
 printf '%s\n' 'Danaco przygotowuje ekspres do kawy dla klienta.' > projekt/t.md
-(cd projekt && bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md; echo kod=$?)
+(cd projekt && bash $SKILL_DIR/scripts/zlicz-bledy.sh t.md && kod=0 || kod=$?; echo kod=$kod)
 # oczekiwane: bledy=0 unikalnych=0
 # oczekiwane: kod=0
 ```
@@ -436,18 +437,13 @@ CSpell bez nakładki, z samymi słownikami angielskimi. Do projektów z własną
 ## 11. Łączenie z innymi programami
 
 - `languagetool`: gramatyka i interpunkcja po polsku.
-- `hunspell`, `aspell`: pojedyncze słowa i tekst z potoku.
+- `hunspell`: pojedyncze słowa i tekst z potoku.
 - `vale`: przewodnik stylu marki.
 - `fog-pl`: zrozumiałość tekstu po korekcie.
 - `typograf`: typografia jako ostatni krok.
 - `python-tekst-pl`: lematy i odmiana, gdy trzeba ustalić formę słowa.
 
-## 12. Licencja programu
-
-cspell: MIT. Słownik `@cspell/dict-pl_pl` działa na licencji słownika SJP i hunspell, wolnej komercyjnie. Słownik SGJP w
-Morfeuszu 2: BSD. Wyniki sprawdzania pisowni są zwykłym tekstem bez ograniczeń licencyjnych.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/konfiguracja-i-slowniki.md` — sięgnij przy własnym `cspell.json`, słowach własnych, trace i suggestions, zgubionych ogonkach i aliasie `cspell-esm`.
 - `scripts/konfiguracja-projektu.sh` — zapisuje `cspell.json` z importem polskiej konfiguracji i słowami własnymi.

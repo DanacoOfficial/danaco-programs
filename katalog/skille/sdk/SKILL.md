@@ -1,6 +1,7 @@
 ---
 name: sdk
 description: "Android SDK — build-tools (aapt2, d8, apksigner, zipalign, aidl), platform-tools (adb, fastboot) i cmdline-tools. Sięgaj po ten skill zawsze, gdy trzeba zdiagnozować/zainstalować APK na urządzeniu Android (`adb`), podpisać albo zweryfikować podpis APK (`apksigner`), sprawdzić wyrównanie/metadane APK (`zipalign`, `aapt2 dump badging`), ocenić APK przed wydaniem (podpis, uprawnienia, strony 16 KB), albo gdy zadanie dotyczy budowy/dystrybucji aplikacji Android Danaco (np. `nexus-android.apk`). NIE uruchamiaj `sdkmanager` na tym serwerze — jest przestarzały i przy pierwszym wywołaniu automatycznie pobiera z sieci NOWE narzędzie „Android CLI” z własnym JRE (ok. 250 MB do `~/.android/`), czego nie da się uniknąć samą flagą; sprawdzaj zainstalowane pakiety bezpośrednio przez `ls` w katalogach SDK zamiast przez `sdkmanager --list_installed`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # sdk — Android SDK: kontrola, podpis i wydanie APK
@@ -155,5 +156,3 @@ tylko dla debug), `INSTALL_PARSE_FAILED_NO_CERTIFICATES` (niepodpisany), `INSTAL
 - `dekompilacja-android` (apktool, jadx) — analiza cudzego APK; `fastlane` — wydanie do Play.
 - `rcodesign` — odpowiednik dla aplikacji Apple.
 
-Licencja: Android SDK — Android Software Development Kit License Agreement (Google), bezpłatne
-użycie do tworzenia aplikacji; bundletool — Apache-2.0; JDK — GPL-2.0 z wyjątkiem Classpath.

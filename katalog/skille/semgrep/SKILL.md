@@ -1,134 +1,165 @@
 ---
 name: semgrep
-description: "Pakiet kompetencji: statyczna analiza bezpieczeństwa (SAST) Semgrep 1.177 na serwerze Danaco Nexus – w pełni offline z lokalnym lustrem 2191 reguł (Python, JS/TS, PHP, Go, Java, Ruby, Rust, C#, Dockerfile, Terraform, sekrety) i własnymi regułami Danaco. Uczy dobrać zestaw reguł do języków i frameworków (mniej duplikatów), czytać i scalać trafienia (SQL injection, command injection, SSTI/XSS, deserializacja, SSRF/TLS, open redirect, sekrety), naprawiać przyczyny zamiast objawów, poprawnie wyciszać (nosemgrep w linii początku dopasowania), pisać reguły ze wzorcami, trybem taint i autopoprawką oraz testować je (semgrep --test), uruchamiać tryb PR (baseline: tylko nowe trafienia), SARIF i bramkę CI. Zawiera bramkę z automatycznym doborem reguł i zestaw przetestowanych reguł Danaco. Użyj przed scaleniem lub wdrożeniem kodu (własnego, cudzego, wygenerowanego), przy audycie bezpieczeństwa aplikacji klienta, przy pisaniu reguły dla powtarzającego się błędu. Sekrety w historii gita – gitleaks; podatne zależności – osv-scanner/trivy; działająca aplikacja – zap."
+description: "Statyczna analiza bezpieczeństwa kodu (SAST) Semgrep 1.177.0 w pełni offline: wzorce składni i przepływ danych od źródła do ujścia w ponad 30 językach (Python, JS/TS, PHP, Go, Java, Ruby, Rust, C#, Dockerfile, Terraform), lokalne lustro reguł, własne reguły YAML z testami i autopoprawką, tryb PR (tylko nowe trafienia), SARIF i bramka CI. Używaj zawsze przed scaleniem lub wdrożeniem kodu własnego, cudzego albo wygenerowanego, przy audycie bezpieczeństwa aplikacji klienta (SQL injection, wstrzyknięcie poleceń, SSTI, XSS, deserializacja, SSRF, open redirect, sekrety w kodzie) oraz gdy powtarzający się błąd ma zamienić się w regułę. Sekrety w historii git to gitleaks, podatne zależności osv-scanner i trivy, działająca aplikacja zap."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie semgrep (nakładka: dziennik w katalogu konta, bez metryk i sprawdzania wersji); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0086
+  program: semgrep
+  dziedzina: bezpieczenstwo
+  plik: SKILL.md
+  wersja-programu: "1.177.0"
 ---
 
-# Semgrep – statyczna analiza bezpieczeństwa (SAST)
+# semgrep — statyczna analiza bezpieczeństwa kodu
 
-Semgrep dopasowuje wzorce do drzewa składni (nie tekstu) i śledzi przepływ danych od źródła (np.
-`request.args`) do ujścia (np. `cursor.execute`). Na Nexusie: `semgrep` 1.177.0 (nakładka: dziennik
-i ustawienia w `/danaco-nexus/danaco-cache/konta/<konto>/semgrep`, bez metryk i sprawdzania wersji), reguły
-offline w `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly` (2191 plików), reguły Danaco w
-`scripts/reguly-danaco/`.
+Semgrep dopasowuje wzorce do drzewa składni, nie do tekstu, a w trybie taint śledzi dane od źródła
+(`request.args`) do ujścia (`cursor.execute`) w obrębie funkcji. Wersja OSS, bez konta i funkcji Pro.
 
-## 1. Kiedy i po co
+## Na tym serwerze
 
-| Zadanie | Narzędzie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| Podatności i niebezpieczne wzorce w kodzie źródłowym | **semgrep** (`scripts/bramka-sast.sh`) |
-| Konwencja/zakaz specyficzny dla projektu, „ten błąd już nigdy więcej” | **semgrep** – własna reguła z testem |
-| Bramka PR bez blokowania starym długiem | **semgrep** `--baseline` |
-| Sekrety w historii commitów | `gitleaks`, `trufflehog` (semgrep widzi tylko bieżące pliki) |
-| Znane CVE w zależnościach/obrazach | `osv-scanner`, `trivy`, `pip-audit`, `govulncheck` |
-| Głębsza analiza międzyproceduralna (Java/C/Go) | `codeql`, `joern` |
-| Styl i jakość kodu | `eslint`, `ruff`, `golangci-lint` (semgrep – tylko reguły bezpieczeństwa/konwencji) |
-| Działająca aplikacja (DAST) | `zap`, `nuclei` |
-| Refaktoryzacja strukturalna | `ast-grep` |
+| polecenie | `semgrep` → nakładka `/danaco-nexus/danaco-programs/bin/semgrep` (dziennik i ustawienia w `/danaco-nexus/danaco-cache/konta/<konto>/semgrep`, metryki wyłączone) |
+| alias | `pysemgrep` — to samo środowisko, wersja 1.177.0 |
+| reguły offline | `/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/<język>/<zestaw>` (np. `python/lang`, `python/flask`, `javascript/browser`, `generic/secrets`, `dockerfile/security`) |
+| reguły własne z testami | `$SKILL_DIR/assets/reguly-danaco/` (sekrety w kodzie, SQL z danych żądania w trybie taint, `requests` bez `timeout` z autopoprawką, `innerHTML`) |
+| kody wyjścia | `semgrep scan` bez `--error` zwraca **0 mimo trafień**; z `--error` 1 przy trafieniu; 2 i więcej — błąd |
 
-## 2. Model mentalny specjalisty
+Kiedy co innego: sekrety w historii commitów — `gitleaks`, `trufflehog`; CVE zależności i obrazów —
+`osv-scanner`, `trivy`; analiza międzyproceduralna Java, C, Go — `codeql`, `joern`; ten sam format
+reguł w otwartym forku — `opengrep`; styl i jakość — `ruff`, `eslint`; działająca aplikacja — `zap`;
+masowa refaktoryzacja wzorcem — `ast-grep`.
 
-1. **Źródło → ujście → sanityzacja.** Każde trafienie bezpieczeństwa czytaj jako przepływ: skąd dane
-   (żądanie, plik, env), dokąd (SQL, powłoka, HTML, deserializacja, przekierowanie, żądanie sieciowe),
-   co je czyści po drodze. Bez źródła kontrolowanego przez atakującego to zwykle nie podatność.
-2. **Miejsce, nie reguła.** Kilka reguł w jednej linii = jedna usterka; raportuj miejsca (14), nie
-   trafienia (27).
-3. **Naprawiaj przyczynę.** Parametry SQL zamiast „escape”, lista argumentów zamiast powłoki, lista
-   dozwolonych wartości, `safe_load`, szablon z pliku. `shell=False` na sklejonym poleceniu to kosmetyka.
-4. **Precyzja bramki > czułość.** W bramce blokującej (ERROR) reguły o wysokiej pewności; reguły
-   audytowe jako WARNING do przeglądu. Fałszywe alarmy uczą ignorować narzędzie.
-5. **Wyciszenie to decyzja z uzasadnieniem**, w linii początku dopasowania, z identyfikatorem reguły.
-6. **Zielony SAST ≠ bezpieczna aplikacja.** Semgrep nie widzi logiki autoryzacji, konfiguracji
-   serwera ani zależności – to część większego łańcucha (§7).
+## Zasady
 
-## 3. Środowisko Nexusa (sprawdzone 02.10.2026)
+- Zawsze lokalne reguły (`--config ŚCIEŻKA`); `--config auto` offline kończy się błędem `Cannot create
+  auto config when metrics are off`.
+- Kod nieśledzony przez git skanuj z `--no-git-ignore`, inaczej wynik „Nothing to scan” wygląda jak czysty.
+- Dobieraj zestawy do języka i frameworka (`<język>/lang` + wykryte frameworki + `generic/secrets` +
+  reguły własne). Cały `python` na aplikacji Flask dokłada reguły Django i SQLAlchemy — duplikaty.
+- `--jobs 4` (domyślnie wszystkie rdzenie); `--timeout 30` chroni przed plikami zminifikowanymi.
+- `check_id` reguł lokalnych ma prefiks ścieżki (`danaco.programy.bezpieczenstwo.semgrep.reguly.python.flask…`);
+  w raportach i `nosemgrep` używaj sufiksu (`python.flask.security.open-redirect`).
+- Raportuj miejsca, nie trafienia: kilka reguł w jednej linii to jedna usterka.
+- `--experimental` (osemgrep) jest wielokrotnie szybszy, ale pomija część trafień — tylko do iteracji
+  nad regułą, nigdy w bramce.
 
-- Zawsze lokalne reguły (`--config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/<język>/…`);
-  `--config auto` nie działa offline (`Cannot create auto config when metrics are off`).
-- `--no-git-ignore` przy kodzie nieśledzonym przez git – inaczej „Nothing to scan” (najczęstszy fałszywy zero).
-- `semgrep scan` bez `--error` kończy się kodem **0** mimo trafień – bramkę buduj na `--error` albo JSON.
-- Domyślnie wszystkie rdzenie (user 1 min 43 s przy 10 s ściennego) – na Nexusie `--jobs 4` (bramka ustawia).
-- `--experimental` (osemgrep) 25× szybszy, ale pominął 2 z 24 trafień – nie do bramek
-  (`references/srodowisko-opcje-przepisy.md` §4).
-- `check_id` reguł lokalnych ma prefiks ścieżki (`danaco.programy.bezpieczenstwo.semgrep.reguly.python.flask…`).
+## Przepisy
 
-## 4. Przepisy
+Przepisy używają aplikacji próbnej z `assets/aplikacja-probna.py` (Flask: SQL z f-stringa, `subprocess`
+z `shell=True`, `requests` bez `timeout`).
 
-### A. Audyt bezpieczeństwa kodu (aplikacja klienta, kod wygenerowany)
-1. `scripts/bramka-sast.sh KATALOG --pokaz` – sprawdź dobrane zestawy (język, frameworki, sekrety,
-   reguły Danaco). Brakujący framework dodaj ręcznie `--config`.
-2. `scripts/bramka-sast.sh KATALOG` → lista miejsc z wagą, CWE, regułami i komunikatem.
-3. Triage każdego miejsca (`references/triage-i-ci.md` §2): przepływ, kontekst, prawdziwe/fałszywe.
-4. Poprawki przyczyn (tabela §4D), ponowny skan; wyjątki – `nosemgrep` z uzasadnieniem.
-5. Raport: miejsca przed/po, CWE, co poprawiono, co świadomie zostawiono i dlaczego.
-   Wzorzec: `examples/01-audyt-aplikacji` (14 miejsc → 0).
+### Skan zestawem reguł frameworka z kodem wyjścia bramki
 
-### B. Bramka w PR / CI
-`scripts/bramka-sast.sh . --baseline origin/main --blokuj ERROR --sarif $PWD/semgrep.sarif`
-– tylko nowe trafienia (przykład 02: 1 nowe z 15), SARIF do platformy, kod 1 przy ERROR. Pełny skan
-cyklicznie (np. nocą) na dług techniczny.
+```bash przepis
+mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
+R=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly
+semgrep scan --metrics off --no-git-ignore --jobs 4 -q --config $R/python/flask --error --json -o wynik.json app || echo "kod=$?"
+jq -r '.results[] | "\(.start.line) \(.check_id | split(".") | .[-1]) \(.extra.severity)"' wynik.json
+# oczekiwane: kod=1
+# oczekiwane: 10 tainted-sql-string ERROR
+# oczekiwane: 11 subprocess-injection ERROR
+```
 
-### C. Własna reguła dla powtarzającego się błędu
-1. Szkic wzorca: `semgrep scan --metrics off --no-git-ignore -e 'requests.$M(...)' --lang python kod/`.
-2. Reguła YAML w `reguly-<projekt>/` (wzorce lub `mode: taint`), komunikat naprawczy po polsku,
-   `metadata.cwe`, ewentualnie `fix`.
-3. Plik testowy z `# ruleid:` / `# ok:` (+ `.fixed.<ext>` dla poprawki) → `semgrep scan --test reguly-<projekt>/`.
-4. Dołącz katalog do bramki (`--wlasne`). Szczegóły i pułapki: `references/pisanie-regul.md`.
+### Bramka z automatycznym doborem reguł i scalaniem miejsc
 
-### D. Typowe poprawki (z przykładu 01)
-| Problem (CWE) | Poprawka |
+```bash przepis
+mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
+"$SKILL_DIR/scripts/bramka-sast.sh" app --wyniki wyniki || echo "kod=$?"
+# oczekiwane: miejsca=3 (ERROR 2, WARNING 1
+# oczekiwane: danaco-sql-z-danych-zadania
+# oczekiwane: kod=1
+# limit: 600
+```
+
+`bramka-sast.sh KATALOG [--blokuj ERROR|WARNING|INFO] [--wlasne KATALOG|--bez-wlasnych]
+[--baseline REF] [--sarif PLIK] [--wyniki KATALOG] [--pokaz]` wykrywa języki i frameworki (Flask,
+Django, FastAPI, Express, Laravel, Spring…), dokłada `generic/secrets` i reguły z
+`assets/reguly-danaco/`, skanuje pliki nieśledzone, scala trafienia w miejsca z wagą i CWE. Kody:
+0 — brak miejsc o wadze ≥ `--blokuj`, 1 — są, 3 — błąd uruchomienia. `--pokaz` wypisuje tylko
+dobrane zestawy.
+
+### Tryb PR: tylko nowe trafienia względem gałęzi bazowej
+
+```bash przepis
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+git init -q r && cd r && cp "$SKILL_DIR/assets/aplikacja-probna.py" app.py && git add . && git commit -qm baza
+printf '\ndef sprzatanie(x):\n    import os\n    os.system("rm " + x)\n' >> app.py && git commit -qam zmiana
+semgrep scan --metrics off -q --jobs 4 --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/lang/security --baseline-commit HEAD~1 --json -o pr.json .
+jq -r '.results[] | "\(.start.line) \(.check_id | split(".") | .[-1])"' pr.json
+# oczekiwane: 20 dangerous-system-call-audit
+```
+
+Stary `shell=True` z linii 11 nie jest zgłoszony — PR blokują tylko nowe problemy, dług prowadź
+pełnym skanem cyklicznym. `--baseline-commit` wymaga repozytorium git z zatwierdzoną bazą.
+
+### Wyciszenie z identyfikatorem i uzasadnieniem
+
+```bash przepis
+mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
+sed -i 's|    subprocess.run("ping " + n, shell=True)|    subprocess.run("ping " + n, shell=True)  # nosemgrep: python.flask.security.injection.subprocess-injection -- n walidowane wyżej|' app/app.py
+semgrep scan --metrics off --no-git-ignore -q --config /danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly/python/flask --json -o w.json app
+jq -r '[.results[].check_id | split(".") | .[-1]] | join(" ")' w.json
+# oczekiwane: tainted-sql-string
+```
+
+Komentarz `nosemgrep` musi stać w linii, w której **zaczyna się dopasowanie** (`start.line` w JSON),
+nie w linii wizualnie winnej. Goły `# nosemgrep` wycisza wszystkie reguły w linii — zawsze podawaj
+identyfikator i powód. Nie wyciszaj tego, co da się poprawić prostą zmianą.
+
+### Wzorzec ad hoc z wiersza poleceń
+
+```bash przepis
+mkdir app && cp "$SKILL_DIR/assets/aplikacja-probna.py" app/app.py
+semgrep scan --metrics off --no-git-ignore -q --json -e 'requests.$M(...)' --lang python app | jq -r '.results[] | "\(.path):\(.start.line)"'
+# oczekiwane: app/app.py:12
+```
+
+W JSON wersji OSS pole `extra.lines` ma wartość „requires login” — treść linii czytaj z pliku po `path` i `start.line`.
+Szybka pętla przy pisaniu reguły: wzorzec z `-e`, potem plik YAML z `patterns`, `pattern-not`,
+`metavariable-regex` albo `mode: taint`, testy `# ruleid:` i `# ok:` i `semgrep scan --test KATALOG`
+(pod obciążeniem serwera trwa minuty). Szczegóły w `references/pisanie-regul.md`.
+
+## Typowe poprawki
+
+| Problem (CWE) | Poprawka przyczyny |
 |---|---|
-| SQL z f-stringa/konkatenacji (89) | parametry `execute("… = ?", (x,))`; ORM; `int()` dla liczb |
-| `os.system`, `shell=True` (78) | `subprocess.run([...])` bez powłoki + lista dozwolonych wartości |
-| `render_template_string` z danymi (96/79) | `render_template("plik.html", zmienne)` (autoescape) |
-| `yaml.load`, `pickle.loads` z danych (502) | `yaml.safe_load`, JSON; nigdy pickle z sieci |
-| `verify=False` (295) | weryfikacja domyślna, `cacert` dla wewnętrznego CA; `timeout` |
+| SQL z f-stringa lub konkatenacji (89) | parametry `execute("… = ?", (x,))`, ORM, `int()` dla liczb |
+| `os.system`, `shell=True` (78) | `subprocess.run([...])` bez powłoki i lista dozwolonych wartości |
+| `render_template_string` z danymi (96, 79) | `render_template("plik.html", …)` z autoescape |
+| `yaml.load`, `pickle.loads` z danych (502) | `yaml.safe_load`, JSON |
+| `verify=False` (295) | weryfikacja domyślna, `cacert` dla wewnętrznego CA, `timeout` |
 | `redirect(param)` (601) | tylko ścieżki lokalne (`urlparse().netloc` puste) albo lista dozwolonych |
-| `debug=True`, `0.0.0.0` (489) | z konfiguracji środowiska; produkcja za serwerem WSGI |
-| sekrety w kodzie (798) | `os.environ`/menedżer sekretów + unieważnienie wycieku (`gitleaks` na historię) |
-| `innerHTML = dane` (79) | `textContent`, sanityzacja `DOMPurify` |
-| `eval` (95) | parser/`Number()`/mapa dozwolonych operacji |
-| `exec` z szablonem (78) | `execFile` z tablicą argumentów + walidacja |
+| sekret w kodzie (798) | zmienna środowiskowa lub menedżer sekretów i unieważnienie klucza (`gitleaks` na historii) |
+| `innerHTML = dane` (79) | `textContent`, sanityzacja DOMPurify |
+| `eval` (95) | parser, `Number()`, mapa dozwolonych operacji |
 
-## 5. Kryteria jakości efektu
+`shell=False` przy wciąż sklejanym poleceniu to kosmetyka, nie poprawka. Zielony SAST nie oznacza
+bezpiecznej aplikacji: semgrep nie widzi logiki autoryzacji, konfiguracji serwera ani zależności.
 
-- Zestaw reguł dopasowany do języków i frameworków (lista podana); skan na tym serwerze, offline.
-- Wynik w miejscach z wagą i CWE; każde miejsce sklasyfikowane (poprawione / wyjątek z uzasadnieniem).
-- Poprawki usuwają przyczynę; ponowny skan potwierdza 0 miejsc ERROR (liczby z bieżącego przebiegu).
-- Wyciszenia z identyfikatorem i uzasadnieniem; brak gołego `# nosemgrep`.
-- Reguły własne mają testy `ruleid/ok` (+ `fixed`) i przechodzą `semgrep scan --test`.
+## Pliki paczki
 
-## 6. Lista kontrolna przed oddaniem pracy
+- `scripts/bramka-sast.sh` — bramka z doborem reguł, scalaniem miejsc, trybem PR i SARIF; użyj w audycie i CI.
+- `assets/reguly-danaco/python.yaml`, `assets/reguly-danaco/javascript.yaml` — reguły własne (sekret w kodzie, SQL z danych żądania w trybie taint, `requests` bez `timeout` z autopoprawką, `innerHTML`); dołącza je bramka, sięgnij po nie jako wzór nowej reguły.
+- `assets/reguly-danaco/python.py`, `assets/reguly-danaco/python.fixed.py`, `assets/reguly-danaco/javascript.js` — przypadki testowe `# ruleid:`/`# ok:` i oczekiwany wynik autopoprawki; uruchom `semgrep scan --test assets/reguly-danaco` po każdej zmianie reguł.
+- `assets/aplikacja-probna.py` — mała podatna aplikacja Flask do przepisów i sprawdzania reguł.
+- `references/pisanie-regul.md` — czytaj, gdy piszesz regułę: klocki wzorców, taint, `fix`, testy, pułapki YAML.
+- `references/triage-i-ci.md` — czytaj przy ocenie wyników, wyciszaniu, wdrażaniu trybu PR i CI, wydajności.
 
-- [ ] `--no-git-ignore` (lub baseline w repo), lokalne reguły, `--metrics off`.
-- [ ] Kod wyjścia bramki sprawdzony (nie samo `semgrep scan` bez `--error`).
-- [ ] Wyniki przed/po wklejone (miejsca, wagi, czas); SARIF/JSON zachowany przy CI.
-- [ ] Sekrety znalezione w kodzie – zgłoszone do unieważnienia + `gitleaks` na historii.
-- [ ] Zależności sprawdzone osobno (`osv-scanner`/`trivy`).
-- [ ] Pliki prób usunięte (`rm -r`), żadnych sekretów w raportach.
+## Pułapki
 
-## 7. Łańcuchy z innymi programami katalogu
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| „Nothing to scan” | pliki nieśledzone przez git | `--no-git-ignore` |
+| bramka zawsze zielona | brak `--error` | `--error` albo analiza JSON (`bramka-sast.sh`) |
+| `Cannot create auto config when metrics are off` | `--config auto` offline | lokalna ścieżka reguł |
+| `nosemgrep` nie działa | komentarz w złej linii | linia `start.line` dopasowania |
+| autopoprawka wstawia dosłownie `$...ARGS` | metazmienna niezwiązana we wzorcu | zwiąż ją w `pattern` |
+| `Must occur directly under a patterns:` | `metavariable-regex` w `pattern-either` | opakuj w `patterns` |
+| skan zajmuje wszystkie rdzenie | domyślne `--jobs` | `--jobs 4` |
 
-- **Bezpieczeństwo kodu:** `gitleaks`/`trufflehog` (historia) → **semgrep** (kod) → `osv-scanner`,
-  `trivy`, `pip-audit`, `cargo-audyt-zaleznosci` (zależności) → `zap`, `nuclei` (działająca aplikacja) →
-  `testssl-sh` (TLS).
-- **Jakość:** `eslint` (+ `eslint-plugin-security`), `ruff` (reguły `S` = bandit) – szybkie, w edytorze;
-  **semgrep** – głębsze reguły i taint w CI.
-- **Głębiej:** `codeql`, `joern` – analizy międzyproceduralne; `opengrep` – otwarty fork z tym samym
-  formatem reguł (reguły Danaco są przenośne).
-- **Refaktoryzacja po audycie:** `ast-grep` (masowe zmiany wzorców), `debugowanie`.
-- **Raport:** SARIF → platforma Git; JSON → `jq`/`duckdb`.
+---
 
-## 8. Nawigacja po pakiecie
-
-| Sytuacja | Plik |
-|---|---|
-| Uruchamianie, katalogi reguł, opcje, 8 sprawdzonych przepisów (auto offline, git-ignore, łączenie zestawów, nosemgrep, JSON, autofix), tryb experimental, pysemgrep | `references/srodowisko-opcje-przepisy.md` |
-| Pisanie reguł: klocki, taint, `fix`, testy `--test`, pułapki YAML, kryteria dobrej reguły | `references/pisanie-regul.md` |
-| Dobór reguł, triage, `nosemgrep` (gdzie i jak), tryb PR, CI/SARIF/kody, wydajność | `references/triage-i-ci.md` |
-| Bramka z automatycznym doborem reguł | `scripts/bramka-sast.sh KATALOG [--blokuj ERROR] [--wlasne DIR | --bez-wlasnych] [--baseline REF] [--sarif PLIK] [--wyniki W] [--pokaz]` |
-| Reguły Danaco z testami (sekrety, SQL taint, requests bez timeout + fix, innerHTML) | `scripts/reguly-danaco/` (`semgrep scan --test scripts/reguly-danaco/`) |
-| Audyt aplikacji Flask + JS: 14 miejsc → 0 | `examples/01-audyt-aplikacji/` |
-| Tryb PR: tylko nowe problemy | `examples/02-tryb-pr/` |
-
-Licencje: semgrep OSS LGPL-2.1 (tryb lokalny, bez funkcji Pro i konta), reguły `semgrep-rules`
-LGPL-2.1 / Semgrep Rules License (użycie wewnętrzne do audytu bez ograniczeń).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `semgrep` · danaco-id-0086 · plik `SKILL.md`

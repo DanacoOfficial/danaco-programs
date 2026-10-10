@@ -1,96 +1,155 @@
-# Konfiguracja dla TS/React, reguły z typami, wdrożenie w starym kodzie, szybkie alternatywy
+---
+skill: eslint
+danaco-id: danaco-id-0701
+program: eslint
+plik: references/konfiguracja-typy-wdrozenie.md
+temat: "Szablon eslint.config.mjs dla JS, TS i React, reguły z typami, tłumienia masowe w starym kodzie, monorepo, wspólna konfiguracja"
+---
 
-Sprawdzone 02.10.2026 (ESLint 10.10.0, typescript-eslint 8.71, react-hooks 7.1.1, jsx-a11y 6.10.2).
+# Konfiguracja, reguły z typami i wdrożenie w starym kodzie
 
-## 1. Szablon konfiguracji (`scripts/przygotuj-eslint.sh` generuje go automatycznie)
+## Kiedy czytać ten plik
+
+Czytaj, gdy zakładasz `eslint.config.mjs` od zera albo ręcznie (bez `scripts/przygotuj-eslint.sh`),
+włączasz reguły typescript-eslint z informacją o typach, wpinasz React i dostępność JSX, wprowadzasz
+ESLint do starego projektu bez blokowania zespołu albo porządkujesz konfigurację w monorepo.
+
+## 1. Szablon konfiguracji płaskiej
+
+Sprawdzone 10.10.2026: ESLint 10.12.0, `@eslint/js` 10.0.1, `globals` 17.13.0, `typescript-eslint`
+8.71.0, TypeScript 6.0.3, `eslint-plugin-react-hooks` 7.1.1, `eslint-plugin-jsx-a11y` 6.10.2.
 
 ```js
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+
 export default [
   { ignores: ["dist/**", "build/**", "coverage/**", "**/*.min.js"] },
   { files: ["**/*.{js,mjs,cjs,jsx}"], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } },
   js.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,                       // albo .recommended (bez typów)
+  ...tseslint.configs.recommendedTypeChecked,
   { languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } } },
   { files: ["**/*.js", "**/*.mjs", "**/*.cjs"], ...tseslint.configs.disableTypeChecked },
   {
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.browser, ...globals.node } },
     linterOptions: { reportUnusedDisableDirectives: "error" },
-    rules: { eqeqeq: ["error", "smart"], "no-eval": "error", "prefer-const": "error", "no-var": "error",
-             "no-console": ["warn", { allow: ["warn", "error"] }] },
+    rules: { eqeqeq: ["error", "smart"], "no-eval": "error", "prefer-const": "error", "no-var": "error" },
   },
 ];
 ```
-- `@eslint/js` ma własną numerację (10.0.x) – `@eslint/js@10.10.0` nie istnieje (`ETARGET`); instaluj `@eslint/js@^10`.
-- **`files` decyduje, co jest lintowane:** ESLint 9+ bierze pliki inne niż `.js/.mjs/.cjs` (np. `.jsx`,
-  `.vue`) tylko, gdy pasują do `files` któregoś obiektu. Bez tego `eslint .` kończy się kodem 0 bez
-  żadnego problemu, a jawne wskazanie pliku daje `File ignored because no matching configuration was supplied`
-  (przykład 03). `.ts/.tsx` dodaje `typescript-eslint`.
-- **Blok z `sourceType: "commonjs"` bez `files`** obejmuje też `eslint.config.mjs` → `Parsing error:
-  'import' and 'export' may appear only with 'sourceType: module'` (przykład 02).
-- `globals` – bez nich `console`, `process`, `window` to `no-undef`.
-- Kolejność obiektów ma znaczenie: późniejszy nadpisuje wcześniejszy dla pasujących plików;
-  `eslint --print-config plik` pokazuje wynik (np. 96 aktywnych reguł dla `zamowienia.ts`).
 
-## 2. Reguły świadome typów – kiedy warto
+- Moduły z `import` (`@eslint/js`, `globals`, wtyczki) są rozwiązywane względem pliku konfiguracji,
+  więc muszą leżeć w `node_modules` projektu. Globalny `eslint` z katalogu programów ich nie ma, ale
+  poprawnie używa wtyczek zainstalowanych lokalnie w projekcie.
+- `@eslint/js` ma własną numerację (10.0.x). `npm install @eslint/js@10.12.0` kończy się `ETARGET`;
+  instaluj `@eslint/js@^10`.
+- Bez pakietu `globals` deklaruj zmienne środowiska wprost:
+  `globals: { console: "readonly", process: "readonly" }`, inaczej `no-undef` zgłosi `console`.
+- Kolejność obiektów ma znaczenie: późniejszy nadpisuje wcześniejszy dla pasujących plików.
+  `eslint --print-config plik` pokazuje wynik scalenia.
 
-`recommendedTypeChecked` + `projectService: true` (czyta `tsconfig.json`) łapie błędy, których nie
-widzi ani `tsc`, ani ESLint bez typów (przykład 01: 4 → 11 problemów):
-`no-floating-promises` (obietnica bez `await`/`catch`), `no-misused-promises` (obietnica w `if`,
-`async` w `forEach`/handlerze), `no-unsafe-*` (operacje na `any`), `require-await`, `await-thenable`,
-`restrict-template-expressions`. Koszt: na małym projekcie +0,17 s; na dużym kilka–kilkanaście razy
-wolniej niż bez typów – w CI tak, w haku pre-commit rozważ wariant bez typów + `--cache`.
-`disableTypeChecked` dla plików JS (config, skrypty) – inaczej błąd „file not in project”.
+## 2. Pułapki `files` i `sourceType`
 
-## 3. React i dostępność
+- Pliki inne niż `.js`, `.mjs`, `.cjs` (np. `.jsx`, `.vue`) są lintowane tylko wtedy, gdy pasują do
+  `files` któregoś obiektu. Inaczej `eslint .` kończy się kodem 0 bez problemów, a jawne
+  `eslint plik.jsx` daje ostrzeżenie `File ignored because no matching configuration was supplied`.
+  `.ts` i `.tsx` dodaje konfiguracja `typescript-eslint`.
+- Obiekt z `sourceType: "commonjs"` bez `files` obejmuje też `eslint.config.mjs` i kończy się
+  `Parsing error: 'import' and 'export' may appear only with 'sourceType: module'`. Ogranicz go:
+  `files: ["src/**/*.js"]`.
+- ESLint szuka konfiguracji osobno dla katalogu każdego pliku. Osierocony `eslint.config.mjs`
+  w podkatalogu (np. po próbie bez `node_modules`) wywraca lint całego drzewa błędem
+  `ERR_MODULE_NOT_FOUND`.
 
-- `eslint-plugin-react-hooks` (`rules-of-hooks` – error, `exhaustive-deps` – warn): łapie hook w `if`
-  i brakujące zależności efektu.
+## 3. Reguły świadome typów
+
+`recommendedTypeChecked` z `projectService: true` czyta `tsconfig.json` i łapie błędy, których nie
+widzi ani `tsc`, ani ESLint bez typów. Na `assets/zamowienia.ts` (sprawdzone 10.10.2026): `tsc` 1
+błąd, ESLint `recommended` 4 problemy, ESLint z typami 11 problemów, w tym:
+
+| Reguła | Co łapie |
+|---|---|
+| `@typescript-eslint/no-floating-promises` | wywołanie funkcji `async` bez `await` i bez `catch` — błąd ginie po cichu |
+| `@typescript-eslint/no-misused-promises` | obietnica w `if` (zawsze prawda), `async` w `forEach` |
+| `@typescript-eslint/no-unsafe-member-access` | operacje na `any` |
+| `@typescript-eslint/require-await` | `async` bez `await` |
+
+Koszt: pierwszy przebieg z `projectService` trwa kilka sekund (start serwera TypeScriptu), w dużym
+repozytorium wielokrotnie dłużej niż bez typów. W CI włączaj, w haku pre-commit rozważ wariant bez
+typów z `--cache`. `disableTypeChecked` dla plików JS (konfiguracja, skrypty) usuwa błąd „file not
+in project”.
+
+## 4. React i dostępność JSX
+
+- `eslint-plugin-react-hooks`: `rules-of-hooks` (hook w warunku, błąd) i `exhaustive-deps`
+  (brakujące zależności `useEffect`, ostrzeżenie).
 - `eslint-plugin-jsx-a11y` (`flatConfigs.recommended`): `alt-text`, `anchor-is-valid`,
-  `click-events-have-key-events`, `no-static-element-interactions`, `label-has-associated-control`…
-  Pod ESLint 10 wymaga `npm i --legacy-peer-deps` (peer `eslint ≤ 9` w 6.10.2), działa poprawnie.
-- `react/jsx-key` (brak `key` w liście) jest w `eslint-plugin-react`, nie w powyższych – dołóż ją.
-- jsx-a11y sprawdza kod źródłowy; stronę wyrenderowaną (kontrast, stany) sprawdza `pa11y`.
+  `click-events-have-key-events`, `no-static-element-interactions`, `label-has-associated-control`.
+  Wersja 6.10.2 deklaruje peer `eslint` do 9: instaluj z `--legacy-peer-deps`, działa pod 10.
+- Brak `key` w liście (`react/jsx-key`) zgłasza `eslint-plugin-react`, nie powyższe. Na
+  `assets/Koszyk.jsx` obie wtyczki dają 6 problemów, brak `key` nie jest wśród nich.
+- jsx-a11y sprawdza kod źródłowy; kontrast i stany wyrenderowanej strony sprawdza `pa11y`.
 
-## 4. Wdrożenie w istniejącym kodzie – tłumienia masowe (ESLint ≥ 9.24, sprawdzone w 10.10)
+## 5. Stary kod: tłumienia masowe i zapadka
 
 ```bash
-npx eslint . --suppress-all                 # eslint-suppressions.json: liczniki per plik i reguła (tylko błędy)
-npx eslint . --suppress-rule no-var         # tylko wybrana reguła
-npx eslint .                                # nowe naruszenia ponad licznik → kod 1 (pokazane WSZYSTKIE wystąpienia reguły w pliku)
-npx eslint . --prune-suppressions           # po naprawie: zmniejsz liczniki (bez tego kod 2: „suppressions left that do not occur anymore”)
+npx eslint . --suppress-all            # eslint-suppressions.json: liczniki błędów per plik i reguła
+npx eslint . --suppress-rule no-var    # tylko wybrana reguła
+npx eslint .                           # nowe naruszenie ponad licznik: kod 1, pokazuje wszystkie wystąpienia reguły w pliku
+npx eslint . --prune-suppressions      # po naprawie zmniejsza liczniki
 ```
-To zapadka: dług może tylko maleć, nowy kod od razu spełnia pełne reguły. Plik
-`eslint-suppressions.json` trzymaj w repozytorium. Lepsze niż `--max-warnings 999`, obniżanie reguł
-do `warn` czy `/* eslint-disable */` na górze plików.
 
-Kolejność wdrożenia: (1) config i `files`, (2) `--fix` dla reguł naprawialnych (osobny commit),
-(3) `--suppress-all`, (4) bramka w CI z kodem wyjścia, (5) plan spłaty długu (najpierw reguły
-bezpieczeństwa: `no-eval`, `no-implied-eval`, potem logiczne).
+- Tłumione są tylko błędy (`error`); ostrzeżenia zostają widoczne.
+- Po naprawie starego naruszenia ESLint kończy się kodem 2 z komunikatem o tłumieniach, które już
+  nie występują — `--prune-suppressions` w tym samym commicie. `--pass-on-unpruned-suppressions`
+  wyłącza tę kontrolę (tylko przejściowo).
+- `eslint-suppressions.json` trzymaj w repozytorium; `--suppressions-location` zmienia ścieżkę.
+- Kolejność wdrożenia: konfiguracja i `files` → `--fix` reguł naprawialnych (osobny commit) →
+  `--suppress-all` → bramka w CI → spłata długu od reguł bezpieczeństwa (`no-eval`,
+  `no-implied-eval`), potem logicznych.
 
-## 5. Szybkość: cache, współbieżność, hak
+Tłumienia są lepsze niż `--max-warnings 999`, obniżanie reguł do `warn` albo `/* eslint-disable */`
+na górze plików: nowy kod od razu spełnia pełne reguły, a dług może tylko maleć.
 
-- `--cache --cache-location wyniki/.eslintcache` – drugi przebieg tylko zmienione pliki (bramka robi to sama).
-- `--concurrency auto` (ESLint 10) – wątki dla dużych repozytoriów; na małych bez zysku.
-- Hak pre-commit (`lefthook`/`pre-commit`): `eslint --cache --max-warnings 0 {staged_files}`.
-- `--fix-type problem,suggestion` – tylko poprawki merytoryczne, bez układu.
+## 6. Szybkość
 
-## 6. Monorepo i wspólna konfiguracja
+- `--cache --cache-location "$TMPDIR/eslint-<projekt>"` — drugi przebieg tylko zmienione pliki;
+  nie zostawiaj `.eslintcache` w repozytorium.
+- `--concurrency auto` — wątki dla dużych repozytoriów (32 rdzenie CPU); na małych bez zysku.
+- Hak pre-commit (lefthook, pre-commit): `eslint --cache --max-warnings 0 {staged_files}`.
+- `--fix-type problem,suggestion` — tylko poprawki merytoryczne, bez układu.
 
-Jeden `eslint.config.mjs` w korzeniu z obiektami `files: ["packages/api/**"]` itd. albo wspólny
-pakiet konfiguracji importowany przez projekty (`references/reguly-i-wtyczki.md`). Uwaga na
-osierocone `eslint.config.*` w podkatalogach – ESLint szuka configu dla każdego katalogu osobno
-(`ERR_MODULE_NOT_FOUND` z cudzego configu).
+## 7. Monorepo i wspólna konfiguracja
 
-## 7. Szybkie alternatywy: oxlint i biome
+Jeden `eslint.config.mjs` w korzeniu z obiektami `files: ["packages/api/**"]` albo wspólny moduł
+importowany przez projekty:
 
-| Narzędzie | Wersja | Czas na `src/` z przykładu 02 | Uwagi |
-|---|---|---|---|
-| `oxlint` | 1.86.0 | 0,05 s | reguły „correctness” domyślnie jako ostrzeżenia (np. `no-unused-vars`, `no-eval`), konfiguracja `.oxlintrc.json`; używany w szybkim trybie `bramka` |
-| `biome` | 2.5.14 | 0,04 s | lint + formatowanie w jednym (`biome check --write`); bez `biome.json` – ustawienia domyślne, kod ≠ 0 przy błędach |
-| ESLint | 10.10.0 | 0,3–0,8 s | pełny ekosystem wtyczek (TS z typami, React, a11y, bezpieczeństwo) |
+```js
+// eslint-bazowy.mjs
+export const bazowy = [
+  { ignores: ["dist/**", "build/**"] },
+  { rules: { "no-unused-vars": "error", "no-undef": "error", eqeqeq: "error", "no-eval": "error" } },
+];
+```
 
-oxlint/biome jako szybki filtr w edytorze/haku; ESLint jako bramka projektu. Nie zastępuj reguł
-projektu klienta innym narzędziem bez zgody właściciela repozytorium.
+```js
+// eslint.config.mjs projektu
+import { bazowy } from "../wspolne/eslint-bazowy.mjs";
+import tseslint from "typescript-eslint";
+export default [...bazowy, ...tseslint.configs.recommended];
+```
+
+Przy wielu projektach opublikuj moduł jako mały pakiet npm z numerem wersji, żeby kopie się nie
+rozjeżdżały.
+
+## 8. Formatowanie a ESLint
+
+Reguły stylistyczne (`indent`, `quotes`, `semi`) wyniesiono z rdzenia do `@stylistic/eslint-plugin`.
+Formatowanie zostaw programowi `prettier` albo `biome format`; gdy projekt ma starsze reguły
+stylistyczne, dodaj `eslint-config-prettier` jako ostatni obiekt konfiguracji.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `eslint` · danaco-id-0701 · plik `references/konfiguracja-typy-wdrozenie.md`

@@ -1,7 +1,7 @@
 ---
 name: narzedzia-krojow-pisma
 description: "Sześć wąskich narzędzi inżynierii krojów pisma uzupełniających `fonttools`/`fontc` — porównanie dwóch wersji kroju przed wydaniem (`diffenator2`), kolorowy font z plików SVG, np. emoji/ikony marki (`nanoemoji`: COLRv1, COLRv0, OT-SVG, CBDT), zamrażanie funkcji OpenType jako domyślnych dla programów biurowych (`pyftfeatfreeze`), prosty font z ręcznie narysowanych liter SVG (`birdfont-export`/`birdfont-import`), automatyczny hinting TrueType pod małe stopnie (`ttfautohint`) i zgadywanie kroju z obrazu napisu (`rozpoznaj-kroj`, mało wiarygodne). Sięgaj po ten skill przy: „co się zmieniło w nowej wersji kroju marki”, „emoji/ikony marki jako znaki fontu”, „alternatywne cyfry/zestaw stylistyczny domyślnie w Wordzie”, „szybki font z narysowanych liter”, „krój ostry w małych rozmiarach na Windows”, „z jakiego kroju jest ten szyld/logo klienta”."
-license: diffenator2, nanoemoji, pyftfeatfreeze — Apache License 2.0. birdfont-export/import — GNU GPLv2. ttfautohint — FreeType License (FTL) lub GNU GPLv2 (wybór licencjobiorcy). rozpoznaj-kroj — model klasyfikatora open source (gaborcselle/font-identifier), do potwierdzenia dokładna licencja wag przy komercyjnym rozpowszechnianiu modelu (samo użycie na serwerze bez ograniczeń).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Narzędzia inżynierii krojów pisma
@@ -19,8 +19,8 @@ license: diffenator2, nanoemoji, pyftfeatfreeze — Apache License 2.0. birdfont
 
 Polecenia `diffenator2`, `nanoemoji`, `pyftfeatfreeze` dzielą środowisko
 `/danaco-nexus/danaco-programs/grafika/kroje-python/srodowisko/`; `birdfont-*`, `ttfautohint` — pakiety systemowe.
-Wszystko offline, CPU. Pełny cykl budowy kroju: skill `fontc`; ocena i licencje krojów: skill
-`narzedzia-krojow` (najpierw sprawdź, czy licencja pozwala modyfikować krój — FFL Fontshare nie pozwala).
+Wszystko offline, CPU. Pełny cykl budowy kroju: skill `fontc`; ocena krojów: skill
+`narzedzia-krojow`.
 
 ## 2. diffenator2 — co się zmieniło między wersjami
 
@@ -99,10 +99,7 @@ nazwa rodziny „IBM Plex Serif Biuro”, 0,06 s. `-f onum` (tagu brak w kroju) 
 bez zmian, **bez ostrzeżenia**. Działa tylko dla podstawień 1:1 (`ss01`–`ss20`, `zero`, `onum`,
 `lnum`, `tnum`, `smcp`, `case`), nie dla ligatur.
 
-Licencja: to modyfikacja kroju. OFL pozwala, ale zmieniony plik nie może nosić zastrzeżonej nazwy
-(„Reserved Font Name”; IBM Plex zastrzega „Plex” — przy przekazaniu klientowi zmień nazwę rodziny
-całkowicie: `-S -U` tylko dopisuje sufiks). FFL Fontshare i większość licencji komercyjnych —
-zabrania. Instaluj obok oryginału (inna nazwa rodziny = brak konfliktu).
+`-S -U` dopisuje sufiks do nazwy rodziny. Instaluj obok oryginału (inna nazwa rodziny = brak konfliktu).
 
 ## 5. ttfautohint — hinting dla Windows i małych stopni
 
@@ -162,10 +159,3 @@ hb-view wynik.ttf "Zażółć gęślą jaźń 0123" -O png -o probka.png
 diffenator2 diff -fb oryginal.ttf -fa wynik.ttf -o d --no-diffbrowsers   # co faktycznie zmieniono
 ```
 Zachowuj oryginał; zmieniony krój zawsze pod inną nazwą rodziny.
-
-## 9. Licencje
-
-diffenator2, nanoemoji, pyftfeatfreeze: Apache-2.0; birdfont: GPL-2.0; ttfautohint: FTL lub
-GPL-2.0; rozpoznaj-kroj: model gaborcselle/font-identifier (licencja wag do potwierdzenia przy
-redystrybucji). Twemoji (grafiki testowe): CC-BY 4.0 — wymaga podpisu przy użyciu. Licencja kroju
-wejściowego decyduje, czy wolno go modyfikować.

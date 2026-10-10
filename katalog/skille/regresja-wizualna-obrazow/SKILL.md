@@ -1,7 +1,7 @@
 ---
 name: regresja-wizualna-obrazow
 description: Paczka trzech narzędzi do automatycznego wykrywania różnic wizualnych między obrazami — odiff (bardzo szybkie porównanie piksel po pikselu z obrazem różnic i kodem wyjścia do CI), dssim (percepcyjna różnica SSIM w przestrzeni Lab, wieloskalowo, czuła na to, co faktycznie widzi człowiek) i reg-cli (porównanie całych katalogów zrzutów ekranu „przed/po" z raportem HTML). Sięgaj po ten skill, gdy pada „sprawdź, czy wygląd strony/grafiki się nie zepsuł po zmianie", „regresja wizualna", „porównaj dwa zrzuty ekranu", „czy te dwa obrazy są identyczne", „zbuduj bramkę jakości dla wielu stron naraz" — czyli automatycznej weryfikacji „czy coś się wizualnie zmieniło" bez ręcznego oglądania każdego pliku.
-license: Trzy niezależne licencje open source — szczegóły przy każdym programie w sekcji 6. Wszystkie dopuszczają użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Regresja wizualna: odiff, dssim, reg-cli
@@ -343,16 +343,3 @@ do bramek na wielu stronach odiff, dssim do oceny percepcyjnej wybranych par.
 - **Integracja z CI/skryptami:** kod wyjścia `odiff` (0/21/22) i `reg-cli` (0/1) nadaje się bezpośrednio do
   `&&`/`||` w skrypcie powłoki albo jako warunek w dalszej logice agenta — nie trzeba parsować tekstu
   wyjścia do prostej decyzji „przejść dalej czy zatrzymać się i zgłosić różnicę".
-
-## 7. Licencje
-
-- **odiff**: projekt open source (dmtrKovalenko/odiff), licencja **MIT** — użycie komercyjne bez ograniczeń.
-- **dssim** 3.4.0: projekt Kornela Lesińskiego (github.com/kornelski/dssim), **AGPL-3.0** (potwierdzone
-  `/danaco-nexus/danaco-programs/grafika/dssim/program/copyright`). AGPL wymaga udostępnienia kodu źródłowego **także
-  przy udostępnianiu programu jako usługi sieciowej** (nie tylko przy dystrybucji binarium) — użycie
-  wewnętrzne na serwerze Nexusa jako bramka jakości we własnym procesie pracy (bez oferowania `dssim`
-  jako usługi stronom trzecim) nie napotyka praktycznych ograniczeń, ale warto mieć świadomość tego
-  warunku, gdyby narzędzie miało kiedyś zasilać publicznie dostępną usługę.
-- **reg-cli**: część ekosystemu reg-suit, licencja **MIT** — użycie komercyjne bez ograniczeń.
-
-Żaden z trzech programów nie zawiera modeli AI ani danych z osobną licencją.

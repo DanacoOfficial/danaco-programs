@@ -64,12 +64,6 @@ done
 3. Długość: pogłos ma pełny ogon, początek nieucięty.
 4. Odsłuch A/B przy wyrównanej głośności.
 
-## Licencje
-
-- Kod efektów Airwindows (Chris Johnson): MIT.
-- Wtyczka Consolidated zbudowana na JUCE: GPL-3.0; dotyczy rozpowszechniania samej wtyczki, nie przetworzonego dźwięku.
-- Przetworzony dźwięk można dostarczać klientom bez dodatkowych obowiązków; nie rozpowszechniaj plików wtyczki poza serwerem.
-
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

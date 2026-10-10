@@ -1,7 +1,7 @@
 ---
 name: serwery-obrazow-i-ikon
 description: "Dwa lekkie serwery HTTP na żądanie, uruchamiane lokalnie na czas potrzeby — imgproxy (skalowanie, kadrowanie ze smart crop, znak wodny, konwersja AVIF/WebP obrazów przez adres URL z opcjami przetwarzania) i iconify-api (lokalny odpowiednik api.iconify.design na 243 zestawach ikon z dysku, bez internetu: wyszukiwanie, pojedyncze SVG z kolorem, dane JSON do komponentów). Sięgaj po ten skill przy: „responsywne obrazy sklepu/serwisu bez generowania wariantów przy buildzie\", „strona w budowie z komponentami Iconify bez dostępu do api.iconify.design\", „wyszukaj ikonę pasującą do opisu przez HTTP\"."
-license: imgproxy — MIT (wersja open source), libvips — LGPL-2.1. iconify-api (iconify/api) — MIT; poszczególne zestawy ikon serwowane przez nią mają własne licencje (MIT, ISC, Apache-2.0, CC-BY, Open Font License…) widoczne w polu `license` odpowiedzi `/collections` dla każdego zestawu z osobna.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Serwery obrazów i ikon na żądanie: imgproxy, iconify-api
@@ -191,7 +191,7 @@ musi mieć klucz i sól, a adresy podpisywane po stronie aplikacji (ścieżka `/
 |---|---|
 | `GET /search?query=TEKST&limit=N&prefixes=zestaw1,zestaw2` | Wyszukiwanie ikon po nazwie w opisach zestawów. |
 | `GET /ZESTAW/NAZWA.svg?color=%23HEX&height=N&width=N` | Pojedyncza ikona jako gotowy SVG z zastosowanym kolorem/rozmiarem. |
-| `GET /collections` | Metadane **wszystkich** 243 zestawów: nazwa, liczba ikon, wersja, autor, **licencja** (tytuł, SPDX, URL), przykładowe ikony, kategoria. |
+| `GET /collections` | Metadane **wszystkich** 243 zestawów: nazwa, liczba ikon, wersja, autor, przykładowe ikony, kategoria. |
 | `GET /ZESTAW.json?icons=nazwa1,nazwa2,...` | Dane JSON wielu ikon naraz (format natywny biblioteki Iconify — `body` z `currentColor`) do komponentów `@iconify/react`/`iconify-icon`. |
 
 ### Przepisy przetestowane
@@ -220,17 +220,13 @@ Wynik: `<svg ... width="48" height="48" viewBox="0 0 24 24"><g fill="none" strok
 zapisania wprost jako plik `.svg` projektu bez dalszej obróbki (parametr `color` w URL musi być
 URL-encoded — `#` jako `%23`).
 
-**3. Metadane wszystkich zestawów — licencje per zestaw.**
+**3. Metadane wszystkich zestawów.**
 ```bash
 curl http://127.0.0.1:3187/collections
 ```
 Wynik: obiekt JSON z 243 kluczami (jeden na zestaw), każdy z polami `name`, `total` (liczba ikon w
-zestawie), `version`, `author` (nazwa + URL), **`license`** (`title`, `spdx`, `url`), `samples`
-(przykładowe nazwy ikon), `height`/`displayHeight`, `category`. **Kluczowe dla zgodności prawnej**:
-pole `license.spdx` per zestaw pozwala **automatycznie** sprawdzić w skrypcie agenta, czy wybrany
-zestaw ikon ma licencję zgodną z wymogami projektu klienta (np. odrzuć zestawy z licencją inną niż
-lista dozwolonych `["MIT", "Apache-2.0", "ISC", "CC0-1.0"]`), zamiast sprawdzać ręcznie dla każdego
-wybranego zestawu osobno.
+zestawie), `version`, `author` (nazwa + URL), `samples`
+(przykładowe nazwy ikon), `height`/`displayHeight`, `category`.
 
 **4. Dane JSON wielu ikon naraz — format natywny do komponentów.**
 ```bash
@@ -319,7 +315,7 @@ soli (`openssl rand -hex 32`, dwa razy) → jednostka systemd z `IMGPROXY_KEY`/`
 aplikacji.
 
 **Łańcuch wyboru ikon do systemu projektowego**: `iconify-api PORT &` → `/search?query=...` (szkic
-kandydatów) → `/collections` (sprawdzenie licencji wybranego zestawu, sekcja 4 przepis 3) →
+kandydatów) → `/collections` (metadane wybranego zestawu, sekcja 4 przepis 3) →
 `/ZESTAW/nazwa.svg?color=...` (pojedyncze pliki do przeglądu wizualnego) albo `/ZESTAW.json?icons=...`
 (dane do komponentu) → `svgo`/`svglint` (skill `generatory-i-kontrola-ikon-svg`, optymalizacja i
 kontrola jakości finalnych plików) → `kill` serwera.
@@ -327,20 +323,7 @@ kontrola jakości finalnych plików) → `kill` serwera.
 **Weryfikacja wyniku**:
 - `imgproxy`: `magick identify plik` (wymiary/format zgodne z żądaniem), `curl -w "%{http_code}"`
   (200 = sukces, 404 z polem `error` = problem z opcją/plikiem).
-- `iconify-api`: `curl -w "%{http_code}"` (200/404), dla zestawu wybranego do produkcji —
-  automatyczne sprawdzenie `license.spdx` z `/collections` względem listy dozwolonych licencji
-  projektu (sekcja 4, przepis 3) jako bramka przed włączeniem zestawu do repozytorium klienta.
+- `iconify-api`: `curl -w "%{http_code}"` (200/404).
 - Oba: `curl -m 2 http://127.0.0.1:PORT/...` **po** `kill` jako potwierdzenie czystego zatrzymania —
   `curl: (7) Failed to connect` = sukces (port zwolniony), jakakolwiek odpowiedź = proces nadal żyje,
   wymaga dodatkowej interwencji (`ps aux | grep`, ręczny `kill` po PID).
-
-## 7. Licencja
-
-`imgproxy` (wersja open source) — **MIT**; `libvips` (zależność) — **LGPL-2.1** (dynamiczne
-linkowanie, nie nakłada obowiązków na kod korzystający z gotowego binarium). `iconify-api`
-(`iconify/api`) — **MIT**. Poszczególne **zestawy ikon** serwowane przez `iconify-api` mają **własne,
-zróżnicowane** licencje (MIT, ISC, Apache-2.0, CC-BY, SIL Open Font License i inne) — zawsze
-weryfikuj pole `license` z `/collections` dla **konkretnego** wybranego zestawu przed użyciem w
-materiale komercyjnym klienta, nie zakładaj z góry jednej wspólnej licencji dla wszystkich 243
-zestawów naraz. Brak wymaganych kluczy API, praca w pełni offline (poza teoretycznym trybem
-aktualizacji `iconify-api`, wyłączonym w tej instalacji przez `ALLOW_UPDATE=false`).

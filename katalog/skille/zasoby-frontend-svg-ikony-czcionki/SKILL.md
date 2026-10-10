@@ -1,7 +1,7 @@
 ---
 name: zasoby-frontend-svg-ikony-czcionki
 description: Paczka trzech narzędzi Node do przygotowania zasobów graficznych strony/aplikacji web — svgr (pliki SVG jako komponenty React/TypeScript), pwa-asset-generator (pełny komplet ikon PWA, favicon i ekranów startowych iOS z jednego źródła) i glyphhanger (wykrycie znaków faktycznie użytych na stronie i obcięcie kroju do podzbioru WOFF2). Sięgaj po ten skill, gdy pada „zamień te ikony SVG na komponenty React", „wygeneruj komplet ikon aplikacji PWA/favicon", „zrób ekrany startowe pod iPhone'a", „obetnij czcionkę do tylko używanych znaków" — czyli ostatni etap przygotowania zasobów graficznych/typograficznych przed wdrożeniem frontendu.
-license: Trzy niezależne licencje open source — szczegóły przy każdym programie w sekcji 5. Wszystkie MIT, użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Zasoby frontendu: svgr, pwa-asset-generator, glyphhanger
@@ -41,7 +41,7 @@ Pułapki sprawdzone przy tej próbie:
   ustaw `--path`/`--path-override` na ścieżkę publiczną strony.
 
 ### Kroje: podzbiór dokładny czy zakres językowy
-Figtree[wght] (OFL), strona z polskim nagłówkiem i akapitem (35 różnych znaków):
+Figtree[wght], strona z polskim nagłówkiem i akapitem (35 różnych znaków):
 
 | Wariant WOFF2 | Rozmiar | Kiedy |
 |---|---|---|
@@ -340,18 +340,3 @@ spójny z resztą jego działania na pojedynczym URL.
 - **Test end-to-end ikon PWA:** `lighthouse`/`lhci` (skill osobny) ma wbudowany audyt „Installable"/
   „PWA Optimized", sprawdzający m.in. obecność wymaganych rozmiarów ikon w manifest — dobra automatyczna
   bramka po wygenerowaniu kompletu tym skillem.
-
-## 8. Licencje
-
-- **svgr**: projekt open source (gregberge/svgr), licencja **MIT** — użycie komercyjne bez ograniczeń.
-- **pwa-asset-generator**: projekt open source (onderceylan/pwa-asset-generator), licencja **MIT**.
-- **glyphhanger**: projekt open source (filamentgroup/glyphhanger), licencja **MIT**. Wewnętrznie
-  wykorzystuje `fonttools`/`pyftsubset` (licencja MIT) do właściwego cięcia plików czcionek.
-
-Żaden z trzech programów nie zawiera modeli AI ani danych z osobną licencją — czyste narzędzia
-programistyczne operujące na plikach/stronach przekazanych przez użytkownika. Krój pisma podawany na
-wejście `glyphhanger --subset` (np. DejaVu Sans w przepisie 4) ma **własną, niezależną licencję** —
-zawsze sprawdź warunki licencyjne konkretnego kroju źródłowego przed dystrybucją obciętego pliku WOFF2 na
-stronie klienta; obcięcie liczby glifów nie zmienia ani nie unieważnia licencji samego kroju — kroje z katalogu
-`/danaco-nexus/danaco-programs/zasoby/kroje` mają manifest z jawnymi warunkami użycia, więc to naturalny punkt startowy przy
-doborze materiału wejściowego dla `glyphhanger --subset` w pracy dla klienta.

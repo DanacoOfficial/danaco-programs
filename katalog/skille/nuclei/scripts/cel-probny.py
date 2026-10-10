@@ -20,6 +20,10 @@ STRONA_SPA = (
     b'<body><div id="app"></div></body></html>'
 )
 KONFIGURACJA_JSON = b'{"debug": true, "version": "1.3.0-dev"}'
+KONFIGURACJA_GIT = (
+    b"[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n"
+    b'[remote "origin"]\n\turl = https://git.example.invalid/nexus/app.git\n'
+)
 
 
 class ObslugaKlasyczna(http.server.BaseHTTPRequestHandler):
@@ -39,6 +43,10 @@ class ObslugaKlasyczna(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(KONFIGURACJA_JSON)
+        elif self.path == "/.git/config":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(KONFIGURACJA_GIT)
         else:
             self.send_response(404)
             self.end_headers()

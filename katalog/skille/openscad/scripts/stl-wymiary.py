@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
+# skill: openscad · danaco-id: danaco-id-0024 · program: openscad · plik: scripts/stl-wymiary.py
 # skill: openscad
-# danaco-id: danaco-id-0024
 # program: openscad
 # plik: scripts/stl-wymiary.py
 """Odczytuje binarny albo tekstowy STL i wypisuje JSON z kontrolą bryły.

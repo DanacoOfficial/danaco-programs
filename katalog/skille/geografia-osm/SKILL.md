@@ -1,7 +1,7 @@
 ---
 name: geografia-osm
 description: "Dwa serwery geograficzne oparte na danych OpenStreetMap, w Javie: `graphhopper` (trasowanie — wyznaczanie tras, czasów przejazdu i instrukcji krok po kroku PO POLSKU dla samochodu, pieszego i roweru z pliku `.osm.pbf`) oraz `photon` (geokoder — zamiana adresu na współrzędne i odwrotnie, z tolerancją literówek, na podstawie zaimportowanej bazy Nominatim/zrzutu JSON). Sięgaj po ten skill przy: „policz trasę/czas dojazdu między punktami”, „wygeneruj instrukcje nawigacji po polsku”, „zamień adres na współrzędne”, „znajdź adres mimo literówki”, „geokoduj listę adresów klienta”. Oba wymagają przygotowanych danych (graf tras / indeks adresów) zanim odpowiedzą na pierwsze zapytanie — to najważniejsza różnica względem programów, które działają od razu na podanym pliku."
-license: "graphhopper i photon — Apache-2.0; dane OpenStreetMap — ODbL 1.0 (uznanie „© OpenStreetMap contributors”, share-alike przy redystrybucji bazy)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # geografia-osm — graphhopper (trasy) i photon (geokodowanie)
@@ -316,10 +316,3 @@ wejściowych (pomieszane kolumny, skrócone nazwy ulic).
   kontrola współczynnika objazdu.
 - `tippecanoe`/`pmtiles`/`qgis_process` — izochrony i trasy jako warstwy mapy.
 - `jq` — wyciąganie pól z odpowiedzi; `ogr2ogr` — konwersja GeoJSON ↔ GPKG/Shapefile dla klienta.
-
-## 9. Licencja i atrybucja
-
-GraphHopper, Photon i wbudowany OpenSearch — Apache-2.0. Dane OSM — **ODbL 1.0**: każda mapa, trasa
-czy lista wyników pokazywana użytkownikom końcowym musi nieść „© OpenStreetMap contributors”
-(GraphHopper zwraca ją w `info.copyrights`). Udostępnienie samej bazy pochodnej (np. tabeli wszystkich
-zgeokodowanych adresów jako zbioru danych) podlega share-alike — zaznacz to klientowi.

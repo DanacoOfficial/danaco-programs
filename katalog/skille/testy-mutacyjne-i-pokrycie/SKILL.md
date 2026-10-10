@@ -1,6 +1,7 @@
 ---
 name: testy-mutacyjne-i-pokrycie
 description: "Pakiet kompetencji: mierzenie, czy testy NAPRAWDĘ łapią błędy – testy mutacyjne StrykerJS (JS/TS z vitest), mutmut (Python), go-mutesting (Go), infection (PHP), pitest (Java), cargo-mutants (Rust) oraz pokrycie gałęzi (vitest/coverage.py/kcov dla skryptów powłoki). Uczy czytać przetrwałe mutanty jako brakujące wymagania i pisać testy, które je zabijają, rozpoznawać mutanty równoważne (sygnał zbędnego kodu), ustawiać progi i tryb PR (tylko zmienione pliki), raportować wynik z kierunkiem skali. Zawiera skrypty: mutacje JS w izolowanej kopii (obejście fałszywego 0 % Strykera z vitest 5), mutacje Pythona z diffami, scalone pokrycie skryptu bash z listą niepokrytych linii. Użyj przed oddaniem projektu klientowi, przy ocenie jakości cudzych testów, gdy pokrycie jest wysokie, a błędy przechodzą, przy ustalaniu bramki jakości testów w CI. Nie mylić z fuzzingiem (testy-fuzzingowe zmienia dane, nie kod)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Testy mutacyjne i pokrycie – czy testy łapią błędy
@@ -145,7 +146,3 @@ narzędzie i wersja, czas. Nigdy sama liczba bez kierunku skali.
 | Wzorzec Python: słabe asercje, mutant równoważny, refaktor | `examples/02-mutmut-nip/` |
 | Wzorzec bash: scalone przebiegi, martwa gałąź | `examples/03-kcov-skrypt/` |
 | Ta sama luka w Go/PHP/Java/Rust | `examples/04-go-php-java-rust/` |
-
-Licencje: StrykerJS Apache 2.0, mutmut BSD-3, go-mutesting MIT, infection BSD-3, pitest Apache 2.0
-(płatne „Arcmutate” niepotrzebne), cargo-mutants MIT, kcov GPL-2.0 (narzędzie zewnętrzne – nie
-narzuca licencji projektowi).

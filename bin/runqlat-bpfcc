@@ -1,1 +1,5 @@
-/usr/sbin/runqlat-bpfcc
+#!/bin/sh
+# runqlat-bpfcc: narzędzie libbpf-tools (CO-RE) z bcc 0.35.0. Wersja Pythona z pakietu bpfcc-tools
+# (/usr/sbin/runqlat-bpfcc) nie kompiluje programu BPF na jądrze 7.0, dlatego nakładka uruchamia binarkę CO-RE.
+[ "$(id -u)" -eq 0 ] || exec sudo -n "$0" "$@"
+exec /danaco-nexus/danaco-programs/diagnostyka/bcc-libbpf/bin/runqlat "$@"

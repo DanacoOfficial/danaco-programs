@@ -1,8 +1,8 @@
 ---
 name: python-mitsuba
 description: "Mitsuba 3.9.1 w Pythonie (wariant llvm_ad_rgb na CPU): fizycznie poprawny render produktu ze szkła, metalu i tworzyw sztucznych, scena jako słownik Pythona (mi.load_dict) albo plik XML (mi.load_file). Sięgaj po python-mitsuba przy „packshot szkła”, „render metalu z realistycznymi odbiciami”, „lakier, plastik, materiał marki w kolorze #HEX”, „render kontrolny materiału”, „seria wariantów koloru tego samego ujęcia”, „oświetlenie HDRI w renderze z kodu”. Nie do scen z gotowymi dodatkami produktowymi i animacją (to blender), nie do samego podglądu modelu (to f3d)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program python-mitsuba (Mitsuba 3 i Dr.Jit): BSD-3-Clause"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0029
   program: python-mitsuba
@@ -22,12 +22,11 @@ metadata:
 5. Przepisy
 6. Najczęstsze pułapki
 7. Łączenie z innymi programami i weryfikacja wyniku
-8. Licencja programu
-9. Procedury krok po kroku
-10. Słownik pojęć
-11. Najczęstsze pytania
-12. Lista kontrolna przed oddaniem
-13. Pliki paczki
+8. Procedury krok po kroku
+9. Słownik pojęć
+10. Najczęstsze pytania
+11. Lista kontrolna przed oddaniem
+12. Pliki paczki
 
 ## 1. Kiedy Mitsuba, a kiedy inny program
 
@@ -215,7 +214,7 @@ Powierzchnie matowe, tkaniny, skóra, papier:
 ### 4.2. Oświetlenie i format wyniku
 
 - Do połyskliwych materiałów użyj emitera `envmap` z mapą HDRI zamiast świateł punktowych.
-- Mapy HDRI Poly Haven 2K (licencja CC0) leżą w `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/`.
+- Mapy HDRI Poly Haven 2K leżą w `/danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/`.
 - Film `hdrfilm` daje liniowy obraz HDR.
 - `write_bitmap("x.exr", img)` zachowuje cały zakres, więc nadaje się do korekty i kompozycji.
 - `.png` to sRGB 8-bitowy z przycięciem jasnych miejsc, więc odblaski mogą się prześwietlić.
@@ -332,27 +331,10 @@ Najważniejsze:
 - Odczyt średniej jasności i zakresu wartości przez `python-mitsuba -c` z numpy (`arr.mean()`, `arr.min()`, `arr.max()`) wykrywa całkowicie czarną lub białą klatkę po błędzie sceny.
 - Przed przekazaniem pliku dalej poczekaj na zakończenie procesu Pythona (albo `time.sleep(1)` po ostatnim `write_bitmap`).
 
-## 8. Licencja programu
 
-**Mitsuba 3** i **Dr.Jit** (silnik JIT pod spodem) mają licencję **BSD 3-Clause** (Wenzel Jakob, EPFL).
-Licencję potwierdzono wprost z pliku `LICENSE` w obu pakietach.
+## 8. Procedury krok po kroku
 
-Licencja pozwala na:
-
-- dowolne użycie, w tym komercyjne;
-- modyfikację;
-- redystrybucję.
-
-Warunki:
-
-- zachowanie noty o prawach autorskich;
-- brak używania nazwy autora do promocji pochodnych produktów bez zgody.
-
-Renderów wygenerowanych tym narzędziem nie dotyczą żadne ograniczenia komercyjnego użycia.
-
-## 9. Procedury krok po kroku
-
-### 9.1. Próba materiału
+### 8.1. Próba materiału
 
 1. Wybierz materiał z tabeli w rozdziale 3 (`szklo`, `metal`, `plastik`, `mat`).
 2. Uruchom `python-mitsuba "$SKILL_DIR/scripts/produkt.py" MATERIAL wynik.png --spp 64 --szer 400 --wys 300`.
@@ -360,33 +342,33 @@ Renderów wygenerowanych tym narzędziem nie dotyczą żadne ograniczenia komerc
 4. Sprawdź `test -s wynik.png` i `file wynik.png`.
 5. Obejrzyj obraz; dopiero potem zwiększ spp.
 
-### 9.2. Kolor marki w lakierze
+### 8.2. Kolor marki w lakierze
 
 1. Przelicz kolor hex na liniowy: `python-mitsuba "$SKILL_DIR/scripts/produkt.py" --kolor-liniowy '#E30613'`.
 2. Użyj `plastik:#E30613:0.05` w skrypcie albo wartości liniowych we własnej scenie `load_dict`.
 3. Porównaj wynik z wzorem kolorystycznym klienta.
 
-### 9.3. Szacowanie czasu finału
+### 8.3. Szacowanie czasu finału
 
 1. Wyrenderuj próbę przy 16–64 spp i zmierz czas z wymuszeniem ewaluacji.
 2. Przeskaluj czas liniowo do docelowej liczby próbek i pikseli.
 3. Dobierz `timeout` z zapasem.
 4. Uruchom finał pod `nice -n 19 ionice -c3`.
 
-### 9.4. Seria wariantów koloru
+### 8.4. Seria wariantów koloru
 
 1. Załaduj scenę raz przez `mi.load_dict`.
 2. Pobierz parametry przez `mi.traverse(scene)`.
 3. Zmieniaj kolor w parametrach i renderuj kolejne obrazy bez przeładowania geometrii.
 4. Zapisuj każdy obraz osobnym `write_bitmap` i poczekaj na koniec procesu.
 
-### 9.5. Szkło bez szumu
+### 8.5. Szkło bez szumu
 
 1. Ustaw `max_depth` na co najmniej 12.
 2. Użyj co najmniej 1024 spp, bo odszumiacza nie ma.
 3. Przy błędzie `RuntimeError` dla bardzo wysokiego spp zrób kilka mniejszych renderów i uśrednij je w numpy.
 
-### 9.6. Diagnoza nieudanego renderu
+### 8.6. Diagnoza nieudanego renderu
 
 1. Obraz całkowicie czarny albo biały: policz `arr.mean()`, `arr.min()`, `arr.max()` i sprawdź scenę.
 2. Górna połowa szklanej kuli czarna: podnieś `max_depth` do 12.
@@ -397,7 +379,7 @@ Renderów wygenerowanych tym narzędziem nie dotyczą żadne ograniczenia komerc
 7. `RuntimeError` przy bardzo wysokim spp: podziel render na kilka mniejszych i uśrednij w numpy.
 8. Ziarnistość szkła: zwiększ spp do 1024 lub więcej, odszumiacza nie ma.
 
-## 10. Słownik pojęć
+## 9. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -410,7 +392,7 @@ Renderów wygenerowanych tym narzędziem nie dotyczą żadne ograniczenia komerc
 | leniwy tensor | wynik `mi.render()`, obliczany dopiero przy ewaluacji |
 | `mi.traverse` | dostęp do parametrów załadowanej sceny |
 
-## 11. Najczęstsze pytania
+## 10. Najczęstsze pytania
 
 **Czy mogę użyć GPU?**
 Nie. Warianty `cuda_*` są wkompilowane, ale serwer nie ma GPU.
@@ -433,7 +415,7 @@ Nie bez konwersji. Sceny XML Mitsuby są inne niż sceny Blendera.
 **Do czego użyć Blendera, a do czego Mitsuby?**
 Packshot z gotowymi rigami światła i animacja to `blender`; wierny materiał z kodu to `python-mitsuba`.
 
-## 12. Lista kontrolna przed oddaniem
+## 11. Lista kontrolna przed oddaniem
 
 - [ ] Wariant ustawiony przed `load_dict` i `load_file`.
 - [ ] Liczba wątków ograniczona, proces pod `nice` i `timeout`.
@@ -444,7 +426,7 @@ Packshot z gotowymi rigami światła i animacja to `blender`; wierny materiał z
 - [ ] Obraz obejrzany, a nie tylko zmierzony.
 - [ ] Pliki próbne usunięte poleceniem `rm`.
 
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

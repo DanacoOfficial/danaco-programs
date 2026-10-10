@@ -1,6 +1,7 @@
 ---
 name: copy-redakcja
 description: "Redakcja tekstów reklamowych, produktowych i sprzedażowych po polsku (i angielsku) na serwerze Danaco — od surowej wersji do tekstu gotowego do publikacji: `copy-styl` (powtórzenia na lematach, styl urzędowy, pleonazmy, kalki i błędy, frazesy marketingowe, osłabiacze, strona bierna, „my” kontra „Ty”, rejestr, monotonia, wykrzykniki — z podpowiedzią poprawki i oceną 0–100), `czytelnosc` (FOG-PL, Pisarek, klasa Jasnopisu, słowa rzadkie, nominalizacje, akapity; EN: Flesch, FK, SMOG), `copy-ton` (sentyment, emocje, słowa nacechowane plWordNet-emo, profil 10 tonów marki, zgodność z docelowym tonem) i `typografia-pl` (cudzysłowy „”, półpauzy, twarde spacje, liczby, jednostki). Sięgaj po ten skill przy „popraw ten tekst”, „zredaguj opis”, „tekst jest za trudny”, „brzmi urzędowo”, „powtórzenia”, „czy to brzmi przyjaźnie/luksusowo”, „sprawdź ton marki”, „przygotuj tekst do publikacji”, „twarde spacje”, „polskie cudzysłowy”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # copy-redakcja — od wersji roboczej do tekstu, który się czyta
@@ -39,8 +40,8 @@ ten skill idzie głębiej (lematy, rejestr, ton, typografia).
   Morfeusz 2, wordfreq, textstat), < 1 s.
 - `copy-ton`: środowisko `tresci/nlp-pl` (torch CPU, transformers 5.17, sentence-transformers, spaCy
   `pl_core_news_lg`), modele w `/danaco-nexus/danaco-programs/modele/tekst/copy-ton/`:
-  `herbert-sentyment-pl` (Voicelab, CC BY 4.0), `emocje-pl-bardsai` (bardsai, CC BY 4.0),
-  `roberta-sentyment-en` (Cardiff NLP, CC BY 4.0), `roberta-go-emotions-en` (SamLowe, MIT); profil tonu na
+  `herbert-sentyment-pl` (Voicelab), `emocje-pl-bardsai` (bardsai),
+  `roberta-sentyment-en` (Cardiff NLP), `roberta-go-emotions-en` (SamLowe); profil tonu na
   `mmlw-retrieval-roberta-large`. Pierwsze uruchomienie 5–10 s (ładowanie modeli), potem ~1 s na tekst.
 - Reguły (rozszerzalne, JSON): `warsztat-copy/dane/reguly/styl-pl.json` (urzędowy 34, pleonazmy 26, błędy
   i kalki 35, frazesy 30, osłabiacze 11), `ton-prototypy.json` (10 tonów × 6–7 wzorcowych zdań).
@@ -381,11 +382,3 @@ z plików `--json` — pokazuje wartość redakcji liczbami.
 - [ ] `copy-sprawdz` bez błędów (nazwy własne pomijasz świadomie).
 - [ ] `copy-claimy` bez wag wysokich (albo z dowodami i informacjami wymaganymi prawem).
 - [ ] `typografia-pl` zastosowana na końcu.
-
-## 12. Licencje
-
-Modele: HerBERT sentiment (Voicelab, CC BY 4.0), bardsai twitter-emotion-pl-base (CC BY 4.0),
-cardiffnlp twitter-roberta-base-sentiment-latest (CC BY 4.0), SamLowe roberta-base-go_emotions (MIT),
-MMLW (sdadas, Apache-2.0); Słowosieć/plWordNet-emo — licencja plWordNet (komercyjnie dozwolone);
-textstat (MIT), wordfreq (Apache-2.0, dane CC BY-SA 4.0), Morfeusz 2 (BSD), spaCy (MIT) + pl_core_news_lg (GPL-3.0 —
-używany lokalnie jako narzędzie, bez rozpowszechniania).

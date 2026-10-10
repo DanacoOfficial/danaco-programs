@@ -1,21 +1,21 @@
 ---
 name: gltf-transform
 description: "Inspekcja, walidacja i optymalizacja modeli 3D w formacie glTF i GLB poleceniem gltf-transform (glTF Transform, Node): raport zawartości modelu, kompresja geometrii Draco albo Meshopt, tekstury WebP i AVIF, zmniejszanie rozdzielczości tekstur, upraszczanie siatki, deduplikacja, scalanie modeli, gzip. OBOWIĄZKOWO sięgnij po ten skill przy każdym pliku .glb lub .gltf, który ma trafić na stronę, do konfiguratora albo do przeglądarki, oraz gdy zlecenie brzmi: mniejszy model 3D, kompresja draco, kompresja meshopt, tekstury modelu do WebP, co zawiera model GLB, dlaczego optymalizacja powiększyła plik. Tekstur KTX2 to polecenie nie robi (brak toktx) — wtedy gltfpack."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gltf-transform: MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0017
   program: gltf-transform
   dziedzina: 3d
   plik: SKILL.md
-  wersja-programu: "4.5"
+  wersja-programu: "4.5.1"
 ---
 
 # gltf-transform
 
 ## Do czego służy i kiedy go użyć
 
-`gltf-transform` to wiersz poleceń biblioteki glTF Transform (wersja 4.5, środowisko Node). Pracuje
+`gltf-transform` to wiersz poleceń biblioteki glTF Transform (wersja 4.5.1, środowisko Node). Pracuje
 na gotowych plikach glTF 2.0 (`.gltf` z plikami obok oraz binarne `.glb`) i nie wymaga okna ani GPU:
 przekształca dane zapisane w pliku. Trzy rodzaje zadań:
 
@@ -53,9 +53,8 @@ glTF już istnieje.
 ## Instalacja i ścieżki na serwerze
 
 - Polecenie: `gltf-transform` w `/danaco-nexus/danaco-programs/bin/gltf-transform`; uruchamiasz je po nazwie.
-- Wersja zweryfikowana w rejestrze: 4.5 (wpis z 2026-10-01, status: działa).
-- Program działa wyłącznie na danaco-nexus. Na innych serwerach wywołujesz go przez serwer MCP
-  dziedziny `3d` (narzędzie `uruchom`).
+- Wersja: 4.5.1 (`gltf-transform --version`, sprawdzone 10.10.2026).
+- Program działa wyłącznie na danaco-nexus; z innych serwerów przez serwer MCP `danaco-programy`.
 - Praca tylko na CPU. Wyniki zapisuj w katalogu projektu lub w `$TMPDIR`, nie w katalogu domowym
   ani w `/danaco-nexus/danaco-programs`.
 - Dekoder Draco po stronie przeglądarki ładuje strona (w three.js `DRACOLoader`), dekoder Meshopt
@@ -89,7 +88,7 @@ Pełny wykaz poleceń i opcji z opisem: `references/opcje-wiersza-polecen.md`.
 | `gltf-transform webp we.glb wy.glb` | sama konwersja tekstur do WebP |
 | `gltf-transform draco we.glb wy.glb` | sama kompresja geometrii Draco |
 | `gltf-transform merge a.glb b.glb wy.glb` | łączy modele w jeden plik |
-| `gltf-transform gzip we.glb wy.glb.gz` | bezstratny gzip całego pliku |
+| `gltf-transform gzip we.glb` | bezstratny gzip całego pliku, wynik `we.glb.gz` obok (jeden argument) |
 | `gltf-transform center we.glb wy.glb` | przesuwa scenę do początku układu współrzędnych |
 | `gltf-transform instance we.glb wy.glb` | zamienia powtórzone siatki na instancje |
 
@@ -102,6 +101,7 @@ Pełny wykaz poleceń i opcji z opisem: `references/opcje-wiersza-polecen.md`.
 | `--texture-compress webp` | tekstury do WebP: domyślny, bezpieczny wybór |
 | `--texture-compress avif` | tekstury do AVIF: mniejsze pliki, ale kodowanie wielokrotnie wolniejsze |
 | `--texture-size 1024` | ogranicza dłuższy bok tekstur do podanej liczby pikseli |
+| `--simplify-ratio 0.25`, `--simplify-error 0.001` | docelowy udział wierzchołków i dopuszczalny błąd upraszczania |
 | `--simplify false` | wyłącza upraszczanie siatki (domyślnie jest włączone) |
 
 Opcje podawaj jawnie. Samo `optimize` bez `--compress` i `--texture-compress` nie kompresuje ani
@@ -116,134 +116,107 @@ tekstur, ani geometrii, a na bardzo małych modelach potrafi powiększyć plik (
 3. Wybierz opcje według miejsca wagi: przy ciężkich teksturach `--texture-compress` i
    `--texture-size`, przy gęstej geometrii `--compress` i `simplify`.
 4. Zmierz rozmiar przed i po (`wc -c`). Nie zakładaj, że `optimize` zmniejsza plik.
-5. `gltf-transform validate` po zmianach i kontrola wizualna renderu przed i po
-   (`references/kontrola-wizualna.md`).
+5. `gltf-transform validate` po zmianach i kontrola wizualna renderu przed i po (przepis 7).
 
-Liczby z pomiaru na realnym modelu (plik, czas, VRAM, PSNR) i orientacyjny budżet strony są w
-`references/pomiary-na-realnym-modelu.md`. Dobór Draco albo Meshopt: `references/kompresja-geometrii.md`.
-Dobór formatu i rozmiaru tekstur: `references/tekstury.md`. Strategie dla produktu, sceny i skanu
-fotogrametrycznego oraz kolejność operacji: `references/strategie-per-typ-modelu.md`.
+Liczby z pomiaru na realnym modelu oraz strategie dla produktu, sceny i skanu fotogrametrycznego
+z kolejnością operacji: `references/strategie-i-kolejnosc.md`. Dobór Draco albo Meshopt:
+`references/kompresja-geometrii.md`. Dobór formatu i rozmiaru tekstur: `references/tekstury.md`.
 
 ## Przepisy sprawdzalne
 
-Każdy przepis działa w pustym katalogu i sam tworzy model wejściowy skryptem
-`$SKILL_DIR/scripts/utworz-model-probny.sh` (jeden trójkąt zapisany w pliku `.gltf`). To model
-najmniejszy z możliwych, więc przepisy sprawdzają, że polecenia przechodzą i zapisują plik, a nie
-dają obserwacji o proporcjach oszczędności (te są w `references/pomiary-na-realnym-modelu.md`).
+Każdy przepis działa w pustym katalogu i tworzy model wejściowy skryptem
+`$SKILL_DIR/scripts/generuj-model.py` (kula UV z teksturą PNG, bez zależności spoza biblioteki
+standardowej Pythona). Domyślnie 24 segmenty i tekstura 256 px: 625 wierzchołków, 186 KB.
 
 ### 1. Wersja programu
 
 ```bash przepis
 gltf-transform --version
-# oczekiwane: 4.5
+# oczekiwane: 4.5.1
 ```
 
-### 2. Konwersja glTF na GLB
+### 2. Inspekcja: wierzchołki i tekstury w CSV
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-test -s model.glb && echo plik-utworzony
-# oczekiwane: plik-utworzony
+python3 "$SKILL_DIR/scripts/generuj-model.py" kula.glb > /dev/null
+gltf-transform inspect kula.glb --format csv > raport.csv
+grep -A3 '^ SCENES' raport.csv | tail -n 1
+grep -A3 '^ TEXTURES' raport.csv | tail -n 1
+# oczekiwane: kula-0,"-1, -1, -1","1, 1, 1",3456,625,625
+# oczekiwane: image/png,,256x256
 ```
 
-### 3. Walidacja modelu
+### 3. Optymalizacja z Draco i WebP, walidacja wyniku
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform validate model.glb
-echo walidacja-zakonczona
-# oczekiwane: walidacja-zakonczona
+python3 "$SKILL_DIR/scripts/generuj-model.py" kula.glb --tekstura 1024 > /dev/null
+gltf-transform optimize kula.glb kula-web.glb --compress draco --texture-compress webp > /dev/null
+gltf-transform inspect kula-web.glb --format csv > raport.csv
+grep -o 'KHR_draco_mesh_compression' raport.csv | head -n 1
+grep -o 'image/webp' raport.csv | head -n 1
+gltf-transform validate kula-web.glb > walidacja.txt 2>&1; grep -c 'error' walidacja.txt || true
+# oczekiwane: KHR_draco_mesh_compression
+# oczekiwane: image/webp
 ```
 
-### 4. Inspekcja modelu do pliku raportu
+### 4. Zmniejszenie tekstur i upraszczanie siatki
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform inspect model.glb > raport.txt
-test -s raport.txt && echo raport-utworzony
-# oczekiwane: raport-utworzony
+python3 "$SKILL_DIR/scripts/generuj-model.py" kula.glb > /dev/null
+gltf-transform resize kula.glb male.glb --width 64 --height 64 > /dev/null
+gltf-transform simplify male.glb prosta.glb --ratio 0.25 --error 0.01 > /dev/null
+gltf-transform inspect prosta.glb --format csv > raport.csv
+grep -A3 '^ TEXTURES' raport.csv | tail -n 1
+grep -A3 '^ SCENES' raport.csv | tail -n 1
+# oczekiwane: 64x64
+# oczekiwane: 1413,260,260
 ```
 
-### 5. Optymalizacja z kompresją Draco i teksturami WebP
+`resize` zmniejsza pamięć GPU (tu `gpuSize` 21 844 B zamiast 349 524 B), czego sama kompresja
+WebP nie robi. `simplify --ratio 0.25` zostawił 260 z 625 wierzchołków — `--error` hamuje redukcję.
+
+### 5. Meshopt zamiast Draco
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform optimize model.glb model-web.glb --compress draco --texture-compress webp
-test -s model-web.glb && echo plik-utworzony
-# oczekiwane: plik-utworzony
+python3 "$SKILL_DIR/scripts/generuj-model.py" kula.glb > /dev/null
+gltf-transform optimize kula.glb kula-meshopt.glb --compress meshopt --texture-compress webp > /dev/null
+gltf-transform inspect kula-meshopt.glb --format csv > raport.csv
+grep -o 'EXT_meshopt_compression' raport.csv | head -n 1
+# oczekiwane: EXT_meshopt_compression
 ```
 
-### 6. Optymalizacja z kompresją Meshopt
+### 6. Scalanie modeli, porządkowanie i gzip
 
 ```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform optimize model.glb model-meshopt.glb --compress meshopt --texture-compress webp
-test -s model-meshopt.glb && echo plik-utworzony
-# oczekiwane: plik-utworzony
+python3 "$SKILL_DIR/scripts/generuj-model.py" a.glb > /dev/null
+python3 "$SKILL_DIR/scripts/generuj-model.py" b.glb --segmenty 12 > /dev/null
+gltf-transform merge a.glb b.glb razem.glb > /dev/null
+gltf-transform dedup razem.glb po-dedup.glb > /dev/null
+gltf-transform prune po-dedup.glb czysty.glb > /dev/null
+gltf-transform gzip czysty.glb > /dev/null
+python3 -c "import gzip; print('gzip-bajtow', len(gzip.open('czysty.glb.gz').read()))"
+gltf-transform inspect czysty.glb --format csv > raport.csv
+grep -A5 '^ SCENES' raport.csv | tail -n 2
+grep -A4 '^ TEXTURES' raport.csv | tail -n 2
+# oczekiwane: gzip-bajtow
+# oczekiwane: 1,b,kula-0
+# oczekiwane: 0,,,baseColorTexture,1,image/png
 ```
 
-### 7. Łańcuch bezstratnego porządkowania: prune, dedup
+`merge` dokłada scenę drugiego pliku jako osobną scenę; `dedup` scala identyczne tekstury obu kul
+w jedną (195,5 KB → 185,7 KB).
 
-```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform prune model.glb po-prune.glb
-gltf-transform dedup po-prune.glb po-dedup.glb
-test -s po-dedup.glb && echo lancuch-gotowy
-# oczekiwane: lancuch-gotowy
-```
-
-### 8. Scalanie dwóch modeli w jeden plik
-
-```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" a.gltf wariant-a
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" b.gltf wariant-b
-gltf-transform copy a.gltf a.glb
-gltf-transform copy b.gltf b.glb
-gltf-transform merge a.glb b.glb polaczony.glb
-test -s polaczony.glb && echo modele-polaczone
-# oczekiwane: modele-polaczone
-```
-
-### 9. Gzip gotowego pliku i sprawdzenie archiwum
-
-```bash przepis
-bash "$SKILL_DIR/scripts/utworz-model-probny.sh" model.gltf
-gltf-transform copy model.gltf model.glb
-gltf-transform gzip model.glb model.glb.gz
-gzip -t model.glb.gz && echo gzip-poprawny
-# oczekiwane: gzip-poprawny
-```
-
-### 10. Tekstury modelu do WebP (wymaga modelu z teksturami)
+### 7. Render do porównania przed i po kompresji
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga modelu z teksturami; przepisy uruchamiane tworzą tylko model bez tekstur
-gltf-transform webp model-z-teksturami.glb model-webp.glb
-gltf-transform inspect model-webp.glb
-```
-
-### 11. Zmniejszenie rozdzielczości tekstur i upraszczanie siatki
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga modelu z teksturami i gęstą siatką; skutku nie da się sprawdzić na trójkącie
-gltf-transform resize model-z-teksturami.glb mniejsze-tekstury.glb --width 1024 --height 1024
-gltf-transform simplify mniejsze-tekstury.glb uproszczony.glb --ratio 0.5 --error 0.001
-```
-
-### 12. Render do porównania przed i po kompresji
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga przeglądarki bezgłowej programu model-viewer-kadr i modelu z oryginałem do porównania
+# powód: wymaga przeglądarki bezgłowej programu model-viewer-kadr i dłuższego czasu niż limit testu
 env -u DISPLAY model-viewer-kadr oryginal.glb -o przed.png --szer 512 --wys 512
 env -u DISPLAY model-viewer-kadr wynik.glb -o po.png --szer 512 --wys 512
 magick compare -metric PSNR przed.png po.png null:
 ```
+
+Próg akceptacji: PSNR co najmniej 35 dB i brak widocznych zmian sylwetki. `f3d` renderuje tylko
+oryginał — modeli z Draco, Meshopt i WebP nie otwiera.
 
 ## Najczęstsze pułapki
 
@@ -261,9 +234,8 @@ magick compare -metric PSNR przed.png po.png null:
 - **Dekoder po stronie odbiorcy.** Strona bez `DRACOLoader` albo `MeshoptDecoder` nie pokaże
   modelu.
 - **Kolejność kroków.** Kompresja ma być ostatnia; `optimize` sam trzyma kolejność, ręczne
-  łańcuchy układaj według `references/strategie-per-typ-modelu.md`.
+  łańcuchy układaj według `references/strategie-i-kolejnosc.md`.
 
-Wszystkie pułapki wraz z diagnozą i naprawą: `references/pulapki.md`.
 
 ## Weryfikacja wyniku
 
@@ -271,13 +243,8 @@ Wszystkie pułapki wraz z diagnozą i naprawą: `references/pulapki.md`.
 2. `wc -c oryginal.glb wynik.glb` — plik mniejszy; jeśli większy, wróć do pułapki pierwszej.
 3. `gltf-transform inspect wynik.glb` — sprawdź typ tekstur (`image/webp`), obecność rozszerzenia
    kompresji i liczbę wierzchołków.
-4. Render oryginału i wyniku w tym samym kadrze oraz PSNR; próg akceptacji z pomiarów to 35 dB
-   i brak widocznych zmian sylwetki (`references/kontrola-wizualna.md`).
-
-## Licencja programu
-
-glTF Transform (`@gltf-transform/cli` i pakiety biblioteki): licencja MIT, wolna do użytku
-komercyjnego. Kodek Draco (Google): Apache 2.0. Meshopt: MIT.
+4. Render oryginału i wyniku w tym samym kadrze oraz PSNR (przepis 7); próg akceptacji 35 dB
+   i brak widocznych zmian sylwetki.
 
 ## Pliki paczki
 
@@ -287,16 +254,11 @@ komercyjnego. Kodek Draco (Google): Apache 2.0. Meshopt: MIT.
   tłumaczysz klientowi, dlaczego model wymaga dekodera.
 - `references/tekstury.md` — sięgnij po niego, gdy dobierasz format (WebP, AVIF, KTX2) i
   rozdzielczość tekstur albo liczysz zużycie pamięci GPU.
-- `references/strategie-per-typ-modelu.md` — sięgnij po niego, gdy model to produkt, scena albo skan
-  fotogrametryczny, i gdy układasz własny łańcuch poleceń zamiast `optimize`.
-- `references/pomiary-na-realnym-modelu.md` — sięgnij po niego, gdy potrzebujesz liczb: rozmiaru,
-  czasu, VRAM i PSNR dla poszczególnych wariantów oraz budżetu strony.
-- `references/kontrola-wizualna.md` — sięgnij po niego, gdy sprawdzasz jakość modelu po kompresji
-  renderem i PSNR.
-- `references/pulapki.md` — sięgnij po niego, gdy wynik jest większy, zdeformowany, rozmyty albo
-  walidacja zgłasza błędy.
-- `scripts/utworz-model-probny.sh` — sięgnij po niego, gdy potrzebujesz najmniejszego poprawnego
-  modelu glTF do przepisu lub próby polecenia na pustym katalogu.
+- `references/strategie-i-kolejnosc.md` — sięgnij po niego, gdy model to produkt, scena albo skan
+  fotogrametryczny, gdy układasz własny łańcuch poleceń zamiast `optimize` albo potrzebujesz liczb
+  z pomiaru na realnym modelu.
+- `scripts/generuj-model.py` — sięgnij po niego, gdy potrzebujesz modelu GLB z teksturą do przepisu
+  albo próby polecenia (kula, liczba segmentów, rozmiar tekstury, węzły, animacja).
 
 ---
 

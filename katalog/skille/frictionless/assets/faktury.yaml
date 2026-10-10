@@ -1,0 +1,13 @@
+# skill: frictionless · danaco-id-0135 · plik: assets/faktury.yaml
+name: faktury
+path: faktury.csv
+dialect: {csv: {delimiter: ';'}}
+schema:
+  fields:
+    - {name: nip, type: string, constraints: {required: true, pattern: '\d{10}'}}
+    - {name: data, type: date, format: '%d.%m.%Y'}
+    - {name: kwota, type: number, decimalChar: ',', groupChar: ' '}
+    - {name: miasto, type: string}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `frictionless` · danaco-id-0135 · plik `assets/faktury.yaml`

@@ -1,177 +1,177 @@
 ---
 name: enfuse
-description: "enfuse/enblend 4.2 i align_image_stack (Hugin 2025.0.1) — fuzja ekspozycji (naturalny „HDR” z bracketingu bez tonemappingu), stos ostrości (focus stacking) i wyrównanie klatek zrobionych z ręki, bez okna. Użyj, gdy pada „połącz zdjęcia z bracketingu”, „okno i wnętrze naraz poprawnie naświetlone”, „stos ostrości makro/produktu”, „klatki z ręki są przesunięte”. Uczy doboru wag (exposure/contrast/saturation, hard-mask) z pomiarem: jasność, odsetek wypalonych i zaczernionych pikseli, ssimulacra2 dla stosu ostrości, korelacja krawędzi przed i po wyrównaniu (skrypt w references). Pułapki: wynik ma kanał alfa, align wymaga detali i tych samych wymiarów, domyślne wyjście a.tif. Wywołanie RAW-ów: rawtherapee/darktable; tonemapping prawdziwego HDR: poza zakresem."
+description: "Łączy serię zdjęć tej samej sceny w jedno metodą fuzji w piramidzie Laplace'a (Enfuse 4.2): fuzja ekspozycji z bracketingu bez tonemappingu i pliku HDR, czyli naturalnie wyglądające wnętrze z oknem albo krajobraz pod światło, oraz stos ostrości (focus stacking) dla makro i packshotu ostrego na całej głębi. Używaj zawsze, gdy pada „połącz zdjęcia z bracketingu”, „okno i wnętrze naraz poprawnie naświetlone”, „zdjęcie produktu ostre od przodu do tyłu”, „stos ostrości”, „połącz klatki z różną ostrością”. Klatki z ręki najpierw wyrównaj align_image_stack, panoramę z kadrów skleja enblend po rzutowaniu w hugin_executor, a pojedyncze RAW z zapasem w światłach wywołaj w rawtherapee albo darktable-cli."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0963
+  program: enfuse
+  dziedzina: obraz
+  plik: SKILL.md
+  wersja-programu: "4.2"
 ---
 
-# enfuse, enblend, align_image_stack — fuzja ekspozycji i stos ostrości
+# enfuse
 
-## 1. Do czego służy, kiedy sięgać, a kiedy nie
+Z każdej klatki bierze piksele najlepsze według wag: dobrze naświetlone (`exposure`), nasycone
+(`saturation`), ostre (`contrast`), bogate w detal (`entropy`), i miesza je w piramidzie Laplace'a,
+więc przejścia są gładkie. Wynik ma zwykły zakres (8 albo 16 bitów), dlatego wygląda naturalnie,
+bez „efektu HDR”.
 
-`enfuse` łączy kilka zdjęć tej samej sceny w jedno, biorąc z każdej klatki piksele „najlepsze” wg wag:
-dobrze naświetlone (`exposure`), nasycone (`saturation`), ostre (`contrast`), bogate w detal
-(`entropy`). Mieszanie odbywa się w piramidzie Laplace'a, więc przejścia są gładkie. Wynik to obraz
-zwykłego zakresu (8/16 bit) — **bez tonemappingu i bez pliku HDR**, dlatego wygląda naturalnie.
-`align_image_stack` (z Hugina) wyrównuje klatki przesunięte lub obrócone; `enblend` skleja panoramy
-z maskami szwów (rzadziej potrzebny).
+## Kiedy `enfuse`, a kiedy inny program
 
-Kiedy sięgać:
-- wnętrza z oknem, architektura, krajobraz pod światło — bracketing −2/0/+2 EV;
-- makro i packshot z głębią ostrości większą niż daje obiektyw — seria z przesuwaną ostrością;
-- seria z ręki (drobne przesunięcia) — najpierw wyrównanie.
+| Sytuacja | Wybór |
+|---|---|
+| bracketing −2/0/+2 EV ze statywu | `enfuse` |
+| ta sama seria z ręki | `align_image_stack -a`, potem `enfuse` |
+| makro, packshot z serią przesuwanej ostrości | `enfuse` z wagami stosu ostrości |
+| panorama z wielu kadrów | `hugin_executor` (rzutowanie), `enblend` (szwy) |
+| jedno zdjęcie RAW z zapasem w światłach | `rawtherapee-cli`, `darktable-cli` |
+| ruch w scenie (ludzie, liście) | jedna klatka i korekta lokalna — fuzja da duchy |
 
-Kiedy NIE — i czym:
+## Na tym serwerze
 
-| Sytuacja | Narzędzie | Dlaczego |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `enfuse` → `/danaco-nexus/danaco-programs/bin/enfuse` (pakiet `enfuse`) |
+| wersja | `enfuse --version` → `enfuse 4.2` |
+| wejście | TIFF, PNG, JPEG o identycznych wymiarach; najlepiej TIFF 16-bit wywołany z RAW jednym profilem |
+| wyjście | domyślnie `a.tif` — zawsze podawaj `-o`; wynik ma kanał alfa (`srgba`) |
+| czas | 3 klatki 600×400: 0,2 s; wielowątkowy (OpenMP) — ustaw `OMP_NUM_THREADS=4` |
+
+## Wagi
+
+| Zadanie | Opcje | Dlaczego |
 |---|---|---|
-| jedno zdjęcie RAW z zapasem w światłach | `rawtherapee` (`HLRecovery`, krzywa) / `darktable` | często wystarcza bez bracketingu |
-| ruchome obiekty między klatkami (ludzie, liście) | jedna klatka + korekta lokalna | fuzja da „duchy” |
-| panorama z wielu kadrów | `hugin`/`enblend` z punktami kontrolnymi | inna geometria |
-| zwykła korekta jasności | `vips`, `magick` | bez serii |
+| fuzja ekspozycji | domyślne (`--exposure-weight=1 --saturation-weight=0.2 --contrast-weight=0`) | wygrywają piksele bliskie środkowej szarości |
+| jaśniejszy wynik, wnętrza | `--exposure-optimum=0.6` | przesuwa „ideał” ekspozycji w górę |
+| stos ostrości | `--exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask` | lokalnie wygrywa najostrzejsza klatka, bez uśredniania |
+| detal faktur | `--entropy-weight=0.2…0.5` | uzupełnienie, nie podstawa |
+| mniejszy TIFF | `--compression=deflate` | bezstratnie |
 
-## 2. Uruchamianie na serwerze
+Wszystkie wagi na 1 dają szary, mdły obraz i półprzezroczyste nakładanie nieostrych fragmentów.
 
-| Element | Wartość (sprawdzone 02.10.2026) |
-|---|---|
-| Polecenia | `enfuse`, `enblend`, `align_image_stack` w `/danaco-nexus/danaco-programs/bin` |
-| Wersje | `enfuse --version` → `enfuse 4.2`; `align_image_stack` 2025.0.1 (nie zna `--version` — numer w `--help`) |
-| Wejście | TIFF/PNG/JPEG o **identycznych wymiarach**; najlepiej TIFF 16-bit z wywołania RAW |
-| Wyjście | domyślnie `a.tif` — zawsze `-o`; TIFF 16-bit **RGBA (4 pasma, z kanałem alfa)** |
-| Zasoby | 3 klatki 2000×1333 16-bit: 0,6 s, 2,4 s CPU, 175 MB RAM (`OMP_NUM_THREADS=8`); `align_image_stack` 3 klatki: 1,0 s, 82 MB |
+## Zasady
 
-Wielowątkowy (OpenMP) — ustaw `OMP_NUM_THREADS=8`, przy wsadach `nice -n 19`.
+1. **Oceniaj liczbami.** `scripts/ocena.sh` podaje jasność, odsetek wypalonych i zaczernionych
+   pikseli, kontrast i kanały. Dobra fuzja: wypalonych i zaczernionych blisko 0%, kontrast nie
+   niższy od klatki 0 EV o więcej niż kilka punktów (spadek to „mdły HDR”). Potem obejrzyj wycinek
+   100% przy krawędziach okien i sylwetek — tam widać aureole i duchy.
+2. **Kanał alfa w wyniku.** Przed JPEG spłaszcz: `magick wynik.tif -alpha off …` albo `vips flatten`.
+3. **Te same wymiary klatek** — inaczej błąd; sprawdź serię `magick identify` przed fuzją.
+4. **Klatki z ręki wyrównaj.** Bez `align_image_stack` krawędzie się dublują.
+5. **Wywołaj RAW-y jednym profilem** (ten sam balans bieli i krzywa) do TIFF 16-bit; klatki 8-bit
+   JPEG działają, ale cienie po fuzji mają mniej tonów.
+6. **Domyślny `a.tif` nadpisuje poprzedni wynik** — `-o` w każdym wywołaniu.
 
-## 3. Wiedza dziedzinowa: wagi i ocena wyniku
+## Przepisy
 
-| Zadanie | Wagi | Dlaczego |
+Przepisy budują serię bracketingu z próbnego zdjęcia skryptem `scripts/seria-ekspozycji.sh`
+(mnożenie w świetle liniowym: −2 EV = ×0,25, +2 EV = ×4, TIFF 16-bit).
+
+### 1. Fuzja ekspozycji
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg zdjecie.jpg
+bash "$SKILL_DIR/scripts/seria-ekspozycji.sh" zdjecie.jpg ev
+OMP_NUM_THREADS=4 nice -n 10 enfuse -o fuzja.tif ev-2.tif ev0.tif ev+2.tif 2>/dev/null
+bash "$SKILL_DIR/scripts/ocena.sh" ev0.tif ev+2.tif fuzja.tif
+# oczekiwane: ev+2.tif jasnosc=216 wypalone=1.93%
+# oczekiwane: fuzja.tif jasnosc=135 wypalone=0.00%
+# oczekiwane: kanaly=srgba
+```
+
+Klatka +2 EV ma 1,93% wypalonych pikseli (niebo), fuzja żadnych, przy jasności i kontraście
+klatki 0 EV (133 / 20,3 wobec 135 / 19,2).
+
+### 2. Jaśniejsza fuzja do wnętrz
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg zdjecie.jpg
+bash "$SKILL_DIR/scripts/seria-ekspozycji.sh" zdjecie.jpg ev >/dev/null
+OMP_NUM_THREADS=4 enfuse --exposure-optimum=0.6 -o jasna.tif ev-2.tif ev0.tif ev+2.tif 2>/dev/null
+bash "$SKILL_DIR/scripts/ocena.sh" jasna.tif
+# oczekiwane: jasna.tif jasnosc=153 wypalone=0.00% czarne=0.01%
+```
+
+### 3. Stos ostrości
+
+```bash przepis
+Z=/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg
+magick "$Z" \( +clone -crop 640x214+0+0 +repage -blur 0x4 \) -geometry +0+0 -composite ostry-dol.png
+magick "$Z" \( +clone -crop 640x213+0+214 +repage -blur 0x4 \) -geometry +0+214 -composite ostra-gora.png
+OMP_NUM_THREADS=4 enfuse -o domyslnie.tif ostry-dol.png ostra-gora.png 2>/dev/null
+OMP_NUM_THREADS=4 enfuse --exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask -o stos.tif ostry-dol.png ostra-gora.png 2>/dev/null
+for f in ostry-dol.png domyslnie.tif stos.tif; do
+  magick "$f" -alpha off ocena.png
+  echo "$f $(magick compare -metric PSNR "$Z" ocena.png null: 2>&1 | awk '{printf "%.0f dB", $1}')"
+done
+# oczekiwane: ostry-dol.png 30 dB
+# oczekiwane: domyslnie.tif 32 dB
+# oczekiwane: stos.tif 48 dB
+```
+
+Domyślne wagi prawie nie pomagają (uśredniają ostre z nieostrym); `--contrast-weight=1` bez
+`--hard-mask` dało 42 dB. Przy prawdziwym makro zmiana ostrości zmienia też powiększenie —
+wyrównaj klatki `align_image_stack -m`.
+
+### 4. Seria z ręki: wyrównanie i fuzja
+
+```bash przepis
+Z=/danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg
+i=0
+for k in "+0+0 0.25" "+7+4 1" "+13+9 4"; do
+  set -- $k
+  magick "$Z" -crop "600x400$1" +repage -colorspace RGB -evaluate multiply "$2" -colorspace sRGB k$i.jpg
+  i=$((i+1))
+done
+OMP_NUM_THREADS=4 align_image_stack -a wyr_ -C -c 30 k0.jpg k1.jpg k2.jpg 2>/dev/null | tail -n 1
+OMP_NUM_THREADS=4 enfuse -o fuzja.tif wyr_*.tif 2>/dev/null
+magick identify -format '%w x %h\n' fuzja.tif
+# oczekiwane: Written aligned images to files with prefix "wyr_"
+# oczekiwane: 584 x 389
+```
+
+`-C` przycina do części wspólnej (600×400 → 584×389). Bez wyrównania krawędzie palmy się dublują.
+
+### 5. Wynik na stronę
+
+```bash przepis
+cp /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSsolbivo.jpg zdjecie.jpg
+bash "$SKILL_DIR/scripts/seria-ekspozycji.sh" zdjecie.jpg ev >/dev/null
+OMP_NUM_THREADS=4 enfuse --compression=deflate -o fuzja.tif ev-2.tif ev0.tif ev+2.tif 2>/dev/null
+magick fuzja.tif -alpha off -depth 8 -quality 85 fuzja.jpg
+magick identify -format '%m %[channels] %[depth]\n' fuzja.tif fuzja.jpg
+# oczekiwane: TIFF srgba
+# oczekiwane: JPEG srgb
+```
+
+16-bit TIFF zostaw do retuszu; na stronę JPEG albo WebP z kompresją dobraną metryką.
+
+## Pułapki
+
+| Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| fuzja ekspozycji (domyślnie) | `--exposure-weight=1 --saturation-weight=0.2 --contrast-weight=0` | piksele bliskie środkowej szarości wygrywają |
-| jaśniejszy wynik | `--exposure-optimum=0.6` (domyślnie 0.5) | przesuwa „ideał” ekspozycji w górę |
-| stos ostrości | `--exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask` | wygrywa lokalnie najostrzejsza klatka, bez uśredniania |
-| detal w teksturach | `--entropy-weight` 0,2–0,5 | uzupełnienie, nie podstawa |
+| duchy postaci, gałęzi | ruch między klatkami | jedna klatka w tym obszarze albo `--hard-mask` i kontrola wycinka |
+| podwójne krawędzie | klatki z ręki | `align_image_stack -a` przed fuzją |
+| mdły, szary obraz | wszystkie wagi ustawione na 1 | wagi z tabeli |
+| przezroczyste brzegi, czarne tło w JPEG | kanał alfa wyniku | `-alpha off` albo `vips flatten` |
+| `Warning: TIFFDecoder: no TIFFTAG_SAMPLEFORMAT` | TIFF z magick bez znacznika | nieszkodliwe; przekieruj `2>/dev/null` |
 
-Mieszanie wag „wszystko na 1” daje szarawe, bez wyrazu wyniki i półprzezroczyste nakładanie
-nieostrych fragmentów.
+## Pliki paczki
 
-**Ocena liczbami** (miniatura 600 px; „wypalone” = jasność > 99%, „zaczernione” = < 3%):
+- `scripts/seria-ekspozycji.sh` — próbna seria −2/0/+2 EV z jednego zdjęcia; do przepisów i do
+  sprawdzenia wag przed pracą na prawdziwym bracketingu.
+- `scripts/ocena.sh` — jasność, wypalone, zaczernione, kontrast i kanały; uruchamiaj na klatce 0 EV
+  i na każdym wariancie fuzji.
 
-```bash
-st(){ vips thumbnail "$1" m.jpg 600 2>/dev/null
-  echo "$1 jasnosc=$(vips avg m.jpg 2>/dev/null)" \
-    "wypalone%=$(magick m.jpg -colorspace Gray -threshold 99% -format '%[fx:mean*100]' info:)" \
-    "zaczernione%=$(magick m.jpg -colorspace Gray -negate -threshold 97% -format '%[fx:mean*100]' info:)" \
-    "kontrast=$(magick m.jpg -colorspace Gray -format '%[fx:standard_deviation*255]' info:)"; }
-```
+## Powiązane programy
 
-Dobra fuzja: wypalonych i zaczernionych ~0%, jasność bliska klatce 0 EV albo nieco wyższa, kontrast
-nie mniejszy niż w klatce środkowej o więcej niż kilka punktów (spadek = efekt „mdłego HDR”). Do tego
-wycinek 100% przy krawędziach okien i sylwetek — tam widać aureole i duchy.
+`align_image_stack` (wyrównanie), `enblend` (szwy panoram), `hugin_executor` (panorama),
+`rawtherapee-cli`, `darktable-cli` (wywołanie RAW), `magick`, `vips` (spłaszczenie, eksport),
+`ssimulacra2` (porównanie wariantów).
 
-## 4. Przepisy krok po kroku (sprawdzone 02.10.2026)
+---
 
-Bracketing przygotowany z prawdziwego RAW (Fujifilm X-T20, raw.pixls.us, CC0) przez RawTherapee:
-`[Exposure] Compensation=-2/0/+2`, dłuższy bok 2000 px, TIFF 16-bit (skill `rawtherapee`).
-
-### Przepis 1. Fuzja ekspozycji
-
-```bash
-export OMP_NUM_THREADS=8
-enfuse -o fuzja.tif ev-2.tif ev0.tif ev2.tif
-st ev0.tif; st fuzja.tif
-```
-
-| Plik | jasność | wypalone % | zaczernione % | kontrast |
-|---|---|---|---|---|
-| −2 EV | 46 | 0 | 2,47 | — |
-| 0 EV | 93,7 | 0,01 | 0,17 | 49,0 |
-| +2 EV | 165 | 15,9 | 0 | — |
-| `enfuse` domyślnie | 105,3 | 0 | 0,02 | 46,3 |
-| `--exposure-optimum=0.6` | 119,9 | 0 | 0 | 50,6 |
-| `--contrast-weight=0.3 --saturation-weight=0` | 103,4 | 0 | 0,03 | 45,7 |
-
-Fuzja usunęła zarówno wypalone, jak i zaczernione piksele. `exposure-optimum=0.6` dał jaśniejszy
-obraz bez utraty kontrastu — dobry punkt startu dla wnętrz. Scena próbna miała umiarkowaną
-rozpiętość tonalną; przy oknie w ciemnym wnętrzu różnice będą większe.
-
-### Przepis 2. Wyrównanie klatek z ręki
-
-```bash
-align_image_stack -a wyr_ -m -C -c 30 ev-2.tif ev0.tif ev2.tif     # wyr_0000.tif …
-enfuse -o fuzja.tif wyr_*.tif
-```
-
-Test: klatki przesunięte względem siebie o 4–10 px (wycinki z przesunięciem). Zgodność krawędzi
-(korelacja map gradientu, `references/zgodnosc-krawedzi.py`) między klatkami −2 i +2 EV:
-
-| Stan | zgodność krawędzi |
-|---|---|
-| bez wyrównania | 0,084 |
-| `align_image_stack` (domyślnie 8 punktów kontrolnych) | 0,662 |
-| `align_image_stack -c 30` | 0,723 |
-
-```bash
-PY=/danaco-nexus/danaco-programs/obraz/transparent-background/srodowisko/bin/python
-for f in wyr_0000 wyr_0002; do vips colourspace $f.tif t.v srgb; vips extract_band t.v t1.v 0 --n 3; vips colourspace t1.v g-$f.png b-w; done
-$PY /danaco-nexus/danaco-programs/katalog/skille/enfuse/references/zgodnosc-krawedzi.py g-wyr_0000.png g-wyr_0002.png
-```
-
-Log `align_image_stack -v` podaje `Number of good matches: 8, bad matches: 32` — przy klatkach o
-różnej ekspozycji wiele dopasowań odpada; `-c 30` (więcej punktów) poprawia wynik. `-C` przycina do
-części wspólnej (tu 1980×1320 → 1968×1312). Obrazy bez detali (gładkie płaszczyzny) kończą się
-`No Feature Points` — wtedy statyw albo ręczne przesunięcie (`vips crop`). Klatki ze statywu:
-pomiń wyrównanie.
-
-### Przepis 3. Stos ostrości
-
-```bash
-enfuse --exposure-weight=0 --saturation-weight=0 --contrast-weight=1 --hard-mask -o stos.tif f1.png f2.png
-```
-
-Test: dwie klatki tego samego zdjęcia, w jednej rozmyta górna połowa, w drugiej dolna (σ=4).
-ssimulacra2 względem ostrego oryginału:
-
-| Wariant | ssimulacra2 |
-|---|---|
-| jedna klatka (pół rozmyte) | 6,9 |
-| `enfuse` z wagami domyślnymi | 39,0 |
-| `--contrast-weight=1` (miękka maska) | 61,8 |
-| `--contrast-weight=1 --hard-mask` | **63,8** |
-
-Domyślne wagi nie nadają się do stosu ostrości (uśredniają ostre z nieostrym). Przy prawdziwym makro
-zmiana ostrości zmienia też lekko powiększenie — wyrównaj z `align_image_stack -m` (optymalizacja pola
-widzenia) przed `enfuse`.
-
-### Przepis 4. Wynik do dalszej pracy i do publikacji
-
-```bash
-vipsheader fuzja.tif                      # 2000x1333 ushort, 4 bands, rgb16 — z kanałem alfa
-vips flatten fuzja.tif plaski.tif         # usuń alfę (krawędzie po -C bywają przezroczyste)
-vips colourspace plaski.tif web.v srgb && vips copy web.v web.jpg[Q=85,strip]
-```
-
-16-bit TIFF zostaw do retuszu; na stronę — 8-bit sRGB i kompresja z pomiarem (skille `cwebp`,
-`avifenc`, `jpegoptim`). `--compression=deflate` zmniejsza TIFF bezstratnie.
-
-## 5. Pułapki
-
-- **Ruch w scenie** → duchy (półprzezroczyste postacie, gałęzie). Wybierz jedną klatkę dla tego
-  obszaru albo `--hard-mask` (ostrzejsze przejścia) i sprawdź wycinek.
-- **Różne wymiary klatek** → natychmiastowy błąd; `vipsheader` na całej serii przed fuzją.
-- **Brak punktów kontrolnych** (`No Feature Points`, `good matches: 0`) przy obrazach bez tekstury.
-- **Domyślny plik `a.tif`** nadpisuje wynik poprzedniej serii — zawsze `-o`.
-- **Kanał alfa w wyniku** — przed JPEG `vips flatten`.
-- **Klatki 8-bit JPEG** łączą się poprawnie, ale cienie po fuzji mają mniej tonów — przy możliwości
-  wywołaj RAW-y do 16-bit TIFF jednym profilem (te same balans bieli i krzywa).
-- **Ostrzeżenia `VIPS-WARNING … Copyright contains null byte`** przy odczycie TIFF z RawTherapee —
-  nieszkodliwe (przekieruj `2>/dev/null`).
-
-## 6. Łączenie z innymi programami
-
-- `rawtherapee`/`darktable` — wywołanie bracketingu jednym profilem do TIFF 16-bit (wejście).
-- `exiftool` — kontrola, że klatki to jedna seria (`-ExposureCompensation`, `-DateTimeOriginal`).
-- `jakosc-obrazu-metryki` (`ssimulacra2`) — porównanie wariantów wag.
-- `cwebp`/`avifenc`/`jpegoptim` — publikacja.
-
-## 7. Licencja
-
-enblend/enfuse — GPL-2.0-or-later; align_image_stack (Hugin) — GPL-2.0-or-later. Wyniki należą do
-właściciela zdjęć.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `enfuse` · danaco-id-0963 · plik `SKILL.md`

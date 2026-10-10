@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: hurl
+# danaco-id: danaco-id-1023
+# program: hurl
+# plik: scripts/bramka-api.sh
 # Bramka testów API: (opcjonalnie) uruchamia serwer, czeka na gotowość, wykonuje `hurl --test`
 # na plikach .hurl, zapisuje raporty JUnit/HTML/JSON, podsumowuje porażki (plik:linia, oczekiwane/
 # otrzymane) i zawsze zatrzymuje serwer po PID.
@@ -57,3 +61,6 @@ for blok in re.split(r"\n(?=error: )", log):
 print(f"  raporty: {wyn}/junit.xml, {wyn}/html/index.html, {wyn}/json/report.json, log {wyn}/hurl.log")
 PY
 exit $KOD
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `hurl` · danaco-id-1023 · plik `scripts/bramka-api.sh`

@@ -15,7 +15,7 @@ Briefcase sprawdza DOKŁADNĄ wersję Android SDK Command-Line Tools (wymaga 19.
 jej nie ma — Briefcase zgłasza `WARNING: Incompatible Command-Line Tools Version` i **pobiera WŁASNĄ,
 odrębną kopię SDK** do swojego katalogu danych, zamiast korzystać ze wspólnej instalacji. To zresztą
 DOBRZE z punktu widzenia zasady „nie zmieniaj niczego w /danaco-nexus/danaco-programs" — Briefcase i tak by nie
-ruszał wspólnego SDK. Proces zatrzymuje się na kroku akceptacji licencji Android SDK, który wymaga
+ruszał wspólnego SDK. Proces zatrzymuje się na kroku akceptacji warunków Android SDK, który wymaga
 INTERAKCJI (`Review licenses... (y/N)?`) niezależnie od `--no-input`.
 
 **Co to oznacza praktycznie dla zadania klienta „spakuj aplikację Python na Androida":**
@@ -24,7 +24,7 @@ INTERAKCJI (`Review licenses... (y/N)?`) niezależnie od `--no-input`.
    sieciowej (HTTPS/443) i w rozsądnym limicie czasu, ALE dodaje realne obciążenie sieciowe/dyskowe
    przy KAŻDYM nowym projekcie Android na tym serwerze (pierwsza budowa danego projektu na nowym
    klonie/koncie).
-2. Licencje SDK trzeba zaakceptować JEDNORAZOWO — albo interaktywnie (poza zasięgiem agenta), albo
+2. Warunki SDK trzeba zaakceptować JEDNORAZOWO — albo interaktywnie (poza zasięgiem agenta), albo
    przez przygotowanie z góry katalogu `licenses/` z odpowiednimi plikami hash akceptacji (mechanizm
    `sdkmanager --licenses`/pliki `android-sdk-license` — do przygotowania i przetestowania OSOBNO,
    jeśli dane zlecenie klienta rzeczywiście wymaga pełnej budowy APK, nie tylko przygotowania kodu).
@@ -33,7 +33,7 @@ INTERAKCJI (`Review licenses... (y/N)?`) niezależnie od `--no-input`.
    instalacji, co jest bezpieczne dla współdzielonego serwera nawet przy powtarzanych próbach.
 
 **Wniosek:** NIE obiecuj klientowi pełnej budowy APK jako pewnej w pierwszym podejściu — zawsze zacznij
-od `briefcase create android gradle --no-input` i zgłoś DOKŁADNIE ten komunikat o licencjach jako
+od `briefcase create android gradle --no-input` i zgłoś DOKŁADNIE ten komunikat o akceptacji warunków jako
 kolejny krok wymagający jednorazowej decyzji (Operatora albo klienta), zanim przejdziesz do `build`/
 `package`.
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- skill: weasyprint · danaco-id: danaco-id-0471 · program: weasyprint · plik: assets/faktura.html -->
+<!-- Szablon dokumentu A4: tytuł PDF z <title>, stopka „Strona X z Y”, tabela z powtarzanym nagłówkiem, kwoty do prawej. -->
+<html lang="pl"><head><meta charset="utf-8"><title>Faktura FV/1/2026</title>
+<style>
+@page { size: A4; margin: 20mm; @bottom-center { content: "Strona " counter(page) " z " counter(pages); font-size: 9pt; } }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; }
+h1 { font-size: 16pt; margin: 0 0 6mm; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #999; padding: 4px 6px; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td.kwota, th.kwota { text-align: right; white-space: nowrap; }
+img { image-rendering: crisp-edges; }
+</style></head>
+<body>
+<h1>Faktura FV/1/2026</h1>
+<p>Nabywca: Łódź Sp. z o.o., NIP 5261040828</p>
+<table>
+<thead><tr><th>Pozycja</th><th class="kwota">Netto</th><th class="kwota">Brutto</th></tr></thead>
+<tbody>
+<tr><td>Usługa projektowa</td><td class="kwota">1 015,85 zł</td><td class="kwota">1 249,50 zł</td></tr>
+</tbody>
+</table>
+</body></html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `weasyprint` · danaco-id-0471 · plik `assets/faktura.html` -->

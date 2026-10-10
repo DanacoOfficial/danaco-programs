@@ -1,6 +1,7 @@
 ---
 name: jdk-21
 description: "Zestaw narzędzi Java Development Kit 21.0.12.1 (Eclipse Temurin LTS) — kompilacja (javac), uruchamianie (java, w tym pojedynczego pliku .java bez kompilacji, jshell), pakowanie (jar, jlink, jpackage, jmod), podpisywanie i klucze (keytool, jarsigner), analiza (javap, jdeps, javadoc, jdeprscan) oraz diagnostyka działającej JVM (jps, jcmd, jstack, jmap, jstat, jinfo, jfr, jdb). Użyj tego skilla ZAWSZE przy pracy z kodem Java lub gdy narzędzie wymaga JVM — Gradle i budowa/podpisywanie aplikacji Android w Danaco wymagają dokładnie JDK 21. Wyzwalacze: „skompiluj Javę\", „uruchom .jar\", „podpisz JAR/keystore\", „zrzut sterty/wątków JVM\", „zbuduj mały runtime Java\", „REPL Javy\", „javadoc\". `java`/`javac` w PATH Danaco to już JDK 21; `/usr/bin/java` to osobny OpenJDK 25 (tylko JRE, bez javac)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # JDK 21 (Temurin) — zestaw narzędzi Java
@@ -332,9 +333,3 @@ insecurely?” (30.09.2026; przyczyna nieustalona), choć sam JMX przez Attach A
    umiejętność przy „usługa Java wisi/zżera pamięć".
 7. **Zgodność i integracja.** Sekcja 6/8: dwie Javy na serwerze, JDK 21 dla Gradle/Android, granica
    z `bramka` (Java poza jej zakresem), `apksigner`/`jadx` tam, gdzie JDK nie wystarcza.
-
-## Licencja
-
-OpenJDK/Temurin: **GPLv2 z wyjątkiem Classpath (GPLv2+CPE)** — wyjątek Classpath pozwala uruchamiać
-i linkować własny (także zamknięty) kod z runtime bez obowiązku publikacji; bez ograniczeń dla
-typowego użycia (kompilacja, uruchamianie, pakowanie aplikacji).

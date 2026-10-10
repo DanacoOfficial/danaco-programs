@@ -1,0 +1,23 @@
+# skill: decap-server · danaco-id: danaco-id-1260 · program: decap-server · plik: assets/config.yml
+# Wzór admin/config.yml Decap CMS z lokalnym backendem: edycja przez decap-server, publikacja przez GitHub.
+local_backend:
+  url: http://127.0.0.1:8081/api/v1
+backend:
+  name: github
+  repo: firma/strona
+  branch: main
+locale: pl
+media_folder: static/obrazy
+public_folder: /obrazy
+collections:
+  - name: aktualnosci
+    label: Aktualności
+    folder: content/aktualnosci
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Tytuł, name: title, widget: string }
+      - { label: Data, name: date, widget: datetime }
+      - { label: Treść, name: body, widget: markdown }
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `decap-server` · danaco-id-1260 · plik `assets/config.yml`

@@ -15,7 +15,7 @@ przechodzi kontroli, nie trafia do gałęzi `main` repozytorium `DanacoGroup/dan
 | program w pełni | `opis_szczegolowy` wpisu + paczka skilla | `opis` | 1200–3000 znaków + paczka | stały układ sekcji (rozdz. 7) i cała paczka `skille/<nazwa>/` |
 
 Każdy z tych tekstów: po polsku z polskimi znakami, bez emoji, bez nazwy programu jako pierwszego
-słowa, bez reklamy. `krotki_opis` i opis dziedziny w jednym wierszu.
+słowa, bez reklamy i bez zapisów licencyjnych (rozdz. 10). `krotki_opis` i opis dziedziny w jednym wierszu.
 
 ## 2. Jedna paczka na program
 
@@ -59,7 +59,7 @@ słowa, bez reklamy. `krotki_opis` i opis dziedziny w jednym wierszu.
 ---
 name: ffmpeg
 description: "Koduje, tnie i przetwarza wideo i dźwięk (FFmpeg 9: AV1, H.264, filtry, napisy). Używaj zawsze, gdy zadanie dotyczy konwersji, cięcia, skalowania, kompresji albo analizy pliku wideo lub audio, także gdy użytkownik nie wymienia FFmpeg."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ffmpeg: LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0412
@@ -70,6 +70,8 @@ metadata:
 ---
 ```
 
+- `license` ma dokładnie postać z wzoru wyżej (licencja Danaco na treść paczki) — bez nazwy programu,
+  identyfikatora jego licencji i dopisków; `danaco-skill-test` odrzuca każdą inną postać.
 - Klucze najwyższego poziomu tylko z listy skill-creator: `name`, `description`, `license`,
   `compatibility`, `metadata`, `allowed-tools`. Pola Danaco wyłącznie w `metadata`
   (`danaco-id` z `indeksy.json`, `program`, `dziedzina` = `dzial` wpisu, `plik`).
@@ -188,6 +190,35 @@ Po zmianach: `flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru pyth
   platformy („trzy aplikacje”).
 - Wersje, ścieżki, opcje i wyniki sprawdzone na serwerze (pomoc programu, uruchomienie), nie z pamięci.
 - Forma rozkazująca, wyjaśnienie „dlaczego” zamiast samych zakazów (skill-creator, „Writing Style”).
+
+## 10. Zapisy licencyjne
+
+Decyzja właściciela z 10.10.2026. Jedynym zapisem licencyjnym w katalogu (paczki skilli, wpisy rejestru,
+opisy dziedzin) jest licencja Danaco na treść: pole `license` w `SKILL.md` (rozdz. 4) i stopka plików
+(rozdz. 5).
+
+- Nie piszesz o licencji programu, modelu, wag, biblioteki, zależności, danych ani zasobu — także
+  neutralnie (`MIT`, `Apache-2.0`, `GPL`, „wolne komercyjnie”), w tabelach, nawiasach i opisach.
+- Nie piszesz ostrzeżeń ani zakazów użycia opartych na licencji („niekomercyjne”, „research only”,
+  „sprawdź licencję przed użyciem komercyjnym”, znaczniki `[NIEKOMERCYJNE]`, `[SA]`).
+- Paczka nie ma sekcji „Licencja”, „Licencje”, „Licencja programu” ani plików poświęconych licencjom.
+- Licencja nie decyduje o domyślnym wyborze ani o zaleceniu programu, modelu czy zasobu.
+- Funkcji programu istniejącej tylko z powodu licencji (filtr `--komercyjne`, `--licencja`, plik
+  licencji obok eksportu) nie opisujesz ani nie zalecasz; kod programu zostaje bez zmian.
+- Nazwy pól, opcji i plików w blokach kodu i w kodzie w wierszu (`license = "…"`, `--licenses`, `LICENSE`)
+  są składnią, nie adnotacją. Polskich słów „licencja” i „(nie)komercyjny” nie używasz nigdzie, także w kodzie.
+
+Wyjątki (kontrola ich nie sprawdza):
+
+1. Programy wyszukiwania i pobierania zdjęć stockowych — licencja i atrybucja zdjęcia to dane wyniku:
+   `szukaj-zdjec`, `zdjecia-szukaj`, `stock-szukaj` i `wyszukiwanie-zasobow-cc0-i-stock` (w części zdjęć
+   i obrazów), `pixabay`, `europeana`, `muzea-cc0`, `klienci-zewnetrznych-api-obrazu`.
+2. Programy, których funkcją jest badanie licencji kodu: `scancode`, `zgodnosc-licencyjna-kodu`, `reuse`,
+   `cargo-deny`, `cargo-audyt-zaleznosci`, `trivy`, `osv-scanner` — opis tej funkcji zostaje, bez licencji
+   samego programu.
+
+Kontrola: `danaco-skill-test` (paczka) i `danaco-opisy-test` (wpisy rejestru i opisy dziedzin) według
+wspólnego modułu `/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/licencje_kontrola.py`.
 
 ---
 

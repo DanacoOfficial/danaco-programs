@@ -106,10 +106,6 @@ nazwy plików w `src/model_specs`; opcja `--list-loaders` bez modelu kończy si�
 | `missing model package file 'dit_base_config'` | katalog wag w innym układzie niż pakiet audio.cpp | program dedykowany, na przykład `acestep-cpp` |
 | błąd inicjalizacji CUDA | domyślny backend | `--backend cpu` |
 
-## Licencje
-
-Licencja programu leży w `src/LICENSE`, a każdy model ma własną licencję w `src/docs/model_licenses.md`.
-
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

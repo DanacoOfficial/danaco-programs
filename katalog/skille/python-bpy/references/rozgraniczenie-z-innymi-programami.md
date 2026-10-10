@@ -90,8 +90,8 @@ spektralnym. Gdy liczą się kaustyki albo dokładne dane optyczne metali, wyren
 
 ## 7. Optymalizacja i walidacja glTF
 
-Środowisko `bpy` na serwerze nie ma bibliotek kompresji Draco i MeshOptimizer, więc GLB z
-eksportu jest większy niż mógłby być. Kompresję i optymalizację wykonaj na gotowym pliku:
+Eksporter `bpy` kompresuje geometrię Draco (`export_draco_mesh_compression_enable=True`), ale
+pełną optymalizację pod web wykonaj na gotowym pliku:
 
 - `gltf-transform` i `gltfpack` kompresują i optymalizują GLB pod web;
 - `gltf-waliduj` sprawdza plik glTF przed przekazaniem dalej.

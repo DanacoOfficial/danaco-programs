@@ -58,7 +58,6 @@ kopię.
 | budowa nie widzi sekcji albo motywu | niepoprawione ścieżki w `global.css`, `tsconfig.json`, `danaco.config.mjs` | przepis ze skryptu `zloz-witryne.sh` |
 | strona wygląda jak kilka różnych stron | bloki z kolekcji bez przepisania na tokeny | przepisz na kontrakt Kitu |
 | w witrynie klienta nazwa „Planora” | treść presetu nie podmieniona | `grep -ri` przed oddaniem |
-| blok z licencją restrykcyjną u klienta | nie sprawdzono `biblioteki` | `--licencja MIT` przy szukaniu |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtruj `CSS:` |
 
 ---

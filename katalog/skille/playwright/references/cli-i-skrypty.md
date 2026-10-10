@@ -1,4 +1,16 @@
+---
+skill: playwright
+danaco-id: danaco-id-1046
+program: playwright
+plik: references/cli-i-skrypty.md
+temat: "Zrzut i PDF z wiersza poleceń, skrypty Node z biblioteką playwright, skrobanie SPA, kontrola PDF"
+---
+
 # CLI (zrzut, PDF) i skrypty biblioteki `playwright`
+
+## Kiedy czytać ten plik
+
+Gdy potrzebujesz jednorazowego zrzutu lub PDF bez pisania testu, skryptu Node sterującego przeglądarką (skrobanie strony z JavaScriptem) albo kontroli jakości wygenerowanego PDF.
 
 Sprawdzone 01.10.2026 na danaco-nexus.
 
@@ -71,3 +83,8 @@ CSS druku, który robi różnicę: `@page { size: A4; margin: 15mm }`, `thead { 
 Agent może sterować przeglądarką interaktywnie przez `playwright mcp --headless --isolated
 --output-dir KATALOG --browser=chromium` (skill `playwright-mcp`). Do powtarzalnych kontroli lepszy
 jest test lub skrypt z tego pakietu – da się go uruchomić ponownie i wpiąć w CI.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `playwright` · danaco-id-1046 · plik `references/cli-i-skrypty.md`

@@ -1,6 +1,7 @@
 ---
 name: profilowanie-aplikacji
 description: Cztery profilery wydajności do różnych języków i warstw — `heaptrack` (wycieki i szczyty pamięci C/C++ ze stosem alokacji), `memray` (zużycie pamięci Pythona linia po linii, wykres płomieniowy), `asprof`/async-profiler (profil CPU, alokacji i blokad JVM) oraz `samply` (profiler próbkujący dla programów natywnych — niedziałający w tej piaskownicy, z udokumentowanym zamiennikiem). Sięgaj po ten skill przy „znajdź wyciek pamięci w tym programie C”, „sprawdź co zużywa najwięcej pamięci w tym skrypcie Pythona”, „zrób profil CPU tej aplikacji Javy”, „dlaczego ten proces zużywa tyle RAM-u”, „profiluj natywny program bez rekompilacji”, „która funkcja trzyma najwięcej pamięci”, „znajdź rywalizację o blokadę w wielowątkowym kodzie Javy”.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # profilowanie-aplikacji — heaptrack, memray, asprof, samply
@@ -602,23 +603,3 @@ przez `python -m memray` z innej, domenowej instalacji Pythona z rejestru serwer
   weryfikacja bez otwierania przeglądarki.
   Rozmiar plików wynikowych HTML (`stat -c%s plik.html`) jako szybki test przytomności przed
   ewentualnym przesłaniem klientowi — patrz różnica 121 KB / 4,55 MB w sekcji 5.
-
-## 7. Licencje
-
-- **`samply`** — MIT OR Apache-2.0 (podwójna licencja projektu, zgodnie z jego publicznym
-  repozytorium/wpisem na crates.io); ten serwer instaluje program przez `cargo install`, które **nie
-  kopiuje lokalnie pliku LICENSE** do katalogu binarki — nie znaleziono więc lokalnego pliku licencji
-  do zacytowania wprost, powyższe pochodzi z metadanych publicznego pakietu, nie z pliku na dysku
-  serwera. Bez ograniczeń komercyjnych w obu wariantach.
-- **`heaptrack`** — **LGPL-2.1+** dla rdzenia (potwierdzone `/danaco-nexus/danaco-programs/kod/heaptrack/program/usr/share/doc/heaptrack/copyright` na
-  serwerze), część plików (interpreter stosu, obsługa DWARF/symboli w `src/interpret/`) na
-  **GPL-2+**. Wolne oprogramowanie, użycie (w tym komercyjne, jako narzędzie deweloperskie
-  uruchamiane lokalnie, nie linkowane statycznie do produktu) bez ograniczeń praktycznych dla tego
-  zastosowania.
-- **`asprof` (async-profiler)** — **Apache License 2.0** (potwierdzony lokalny plik `LICENSE` w
-  katalogu programu). Bez ograniczeń użycia komercyjnego.
-- **`memray`** — **Apache License 2.0** (potwierdzone polem `License:` w metadanych pakietu
-  zainstalowanego na serwerze, projekt Bloomberg). Bez ograniczeń użycia komercyjnego.
-
-Żadna z licencji nie blokuje pracy agenta ani klienta do II połowy 2027 r. Żaden z czterech programów
-nie wymaga klucza API ani nie łączy się z siecią przy normalnej pracy.

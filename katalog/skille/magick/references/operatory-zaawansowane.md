@@ -1,15 +1,21 @@
+---
+skill: magick
+danaco-id: danaco-id-0976
+program: magick
+plik: references/operatory-zaawansowane.md
+temat: "magick – operatory zaawansowane (geometria, kompozycja, tryby mieszania, -fx, generatory)"
+---
 # magick – operatory zaawansowane (geometria, kompozycja, tryby mieszania, -fx, generatory)
 
-## Pełna lista formatów potwierdzonych działających na tym serwerze
+Kiedy czytać ten plik: potrzebujesz wariantów geometrii `-resize`, kompozycji wielowarstwowej
+w jednym poleceniu, trybów mieszania, mini-języka `-fx`, odczytu pól `-format` albo generatorów teł.
 
-Testem bezpośrednim (zapis + odczyt/identify) potwierdzono działanie: PNG, JPEG, WEBP, GIF, TIFF,
-SVG (przez delegat Inkscape), AVIF (koder wbudowany, bez potrzeby zewnętrznego `avifenc`), PDF
-(zapis i – od naprawy Ghostscriptu – odczyt; sprawdzone ponownie 02.10.2026). Z
-`-list format` (deklaracja skompilowanych delegatów, nie gwarancja działania w tym konkretnym
-środowisku) dodatkowo dostępne: HEIC/HEIF (odczyt), PSD/PSB (Photoshop), BMP, ICO, PNM/PGM/PPM, EXR,
-DjVu. Przed poleganiem na formacie spoza potwierdzonej listy zawsze zrób szybki test zapis+odczyt na
-małym pliku próbnym — sama deklaracja wsparcia w `-list format` nie gwarantuje działania delegata
-(PDF przez kilka dni nie czytał się z powodu niekompletnego Ghostscriptu).
+## Formaty sprawdzone na serwerze (10.10.2026)
+
+Zapis i odczyt: PNG, JPEG, WebP, GIF, TIFF, AVIF i HEIC (libheif), JPEG 2000, OpenEXR, PDF (Ghostscript),
+SVG (odczyt przez delegat). JPEG XL tylko przez delegat z `assets/delegates.xml`. Format spoza tej listy
+sprawdź zapisem i odczytem małego pliku — sama obecność w `magick -list format` nie gwarantuje, że
+zewnętrzny delegat działa.
 
 ## Operator `-resize` — warianty geometrii, których warto używać świadomie
 
@@ -50,7 +56,7 @@ przestrzenią dysku, gdzie warto minimalizować niepotrzebne zapisy tymczasowe.
 | Tryb | Efekt |
 |---|---|
 | `Over` (domyślny) | zwykłe nałożenie z uwzględnieniem przezroczystości |
-| `DstIn` | maskowanie — zachowuje piksele tła tylko tam, gdzie nakładka jest nieprzezroczysta (użyte w przepisie 4.12 SKILL.md do zaokrąglonych rogów) |
+| `DstIn` | maskowanie — zachowuje piksele tła tylko tam, gdzie nakładka jest nieprzezroczysta (np. zaokrąglone rogi: maska z `roundrectangle` i `-compose DstIn`) |
 | `Multiply` | mnożenie kolorów — cienie, teksturowanie bez utraty szczegółów tła |
 | `Screen` | odwrotność Multiply — rozjaśnienie, blaski, poświaty |
 | `Overlay` | kombinacja Multiply/Screen zależna od jasności tła — kontrast dekoracyjny |
@@ -94,31 +100,9 @@ przydatne do przygotowania tła/tekstury/maski bez potrzeby osobnego pliku źró
 wykorzystane w testach tego skilla właśnie w tym celu (obraz źródłowy `gradient:`, tło banera
 `xc:`, szum testowy `plasma:fractal`).
 
-## Rozwiązywanie typowych błędów — rozszerzona tabela
+Typowe błędy i naprawy: `references/bledy.md`.
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `Can't find initialization file gs_init.ps` | niekompletny Ghostscript (stan sprzed 02.10.2026 – obecnie odczyt PDF działa) | gdyby wrócił: `pdftoppm -png -r 150` |
-| Obraz po `-crop` ma dziwny, za duży rozmiar canvas w kolejnej operacji | brak `+repage` po `-crop` | dodaj `+repage` zaraz po każdym `-crop` |
-| Zdjęcie po `-auto-orient -strip` (w tej kolejności odwróconej) wychodzi obrócone | `-strip` usunięty przed `-auto-orient` zdążył zadziałać | zawsze `-auto-orient` **przed** `-strip` w łańcuchu |
-| `mogrify` „zjadł” oryginalne pliki katalogu | brak `-format` przy pierwszym użyciu | zawsze `-format` albo praca na kopii katalogu |
-| Tekst z polskimi znakami wygląda źle/brak niektórych znaków | domyślny font bez pełnego wsparcia diakrytyków | jawny `-font Figtree-Bold` / `DejaVu-Sans` (lista: `magick -list font`) |
-| SVG po rasteryzacji ma postrzępione krawędzie po powiększeniu | brak `-density` przy renderowaniu wektora | ustaw `-density` na wartość odpowiednią do docelowej skali (150–300 typowo) |
-| Bardzo duży plik przetwarza się wolno/zawiesza | zbliżenie do limitów `policy.xml` (256 MP, 1 GiB pamięci) | rozważ `vips` albo wstępne zmniejszenie rozdzielczości |
+---
 
-## Licencja — szczegóły
-
-ImageMagick: **Apache License 2.0** — pełna swoboda użycia komercyjnego, modyfikacji, redystrybucji,
-z wymogiem zachowania noty licencyjnej i informacji o zmianach przy redystrybucji zmodyfikowanego
-kodu (standardowe warunki Apache 2.0, nieuciążliwe dla zwykłego korzystania z narzędzia).
-
-Delegaty zewnętrzne wywoływane przez `magick` dla niektórych formatów mają **własne, niezależne
-licencje**, niezwiązane z licencją samego ImageMagick:
-- Ghostscript (PDF/PS) — AGPL-3.0.
-- Inkscape (SVG) — GNU GPL v3.
-- LibreOffice (formaty dokumentów biurowych jako źródło konwersji) — Mozilla Public License 2.0.
-
-To rozróżnienie ma znaczenie, jeśli materiał wynikowy albo proces jego wytworzenia miałby być
-przedmiotem dystrybucji samego oprogramowania (nie samych wygenerowanych obrazów) — zwykłe
-korzystanie z `magick` jako narzędzia do przetworzenia plików graficznych na tym serwerze nie rodzi
-żadnych dodatkowych zobowiązań licencyjnych wobec tych delegatów.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `magick` · danaco-id-0976 · plik `references/operatory-zaawansowane.md`

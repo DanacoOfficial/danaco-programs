@@ -1,7 +1,7 @@
 ---
 name: narzedzia-archiwa-siec
 description: "Archiwa i diagnoza sieci podstawowymi narzędziami: gzip/gunzip i unzip (bezpieczne rozpakowanie archiwum od klienta, polskie nazwy z Windows, bomby kompresyjne, test integralności) oraz dig, mtr, ss i wget (rekordy DNS domeny — A, MX, SPF, DMARC, CAA, odwrotny; trasa i straty do hosta; co nasłuchuje na porcie; pobieranie z kodami błędów). Sięgaj po ten skill przy „rozpakuj zip od klienta”, „krzaki w nazwach plików”, „czy archiwum jest całe”, „domena nie działa / poczta nie dochodzi”, „sprawdź DNS”, „gdzie giną pakiety”, „co słucha na porcie”, „pobierz plik”."
-license: "gzip (GPL-3.0-or-later), Info-ZIP unzip (licencja Info-ZIP), GNU Wget (GPL-3.0-or-later), dig z BIND (MPL-2.0), mtr (GPL-2.0-or-later), ss z iproute2 (GPL-2.0-or-later); użycie komercyjne bez ograniczeń."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-archiwa-siec — archiwa od klienta i diagnoza sieci
@@ -194,8 +194,3 @@ rozszerzeniach, `find -xtype l` (martwe linki). Po diagnozie sieci: wynik potwie
 miejsca (inny resolver `@1.1.1.1`, `curl -w` z czasami, `mtr` w przeciwnym kierunku z serwera
 docelowego, jeśli masz dostęp — `ssh danaco-web mtr -rwc 10 …`). Powiązane skille: `tar`, `7z`,
 `curl`, `testssl-sh`, `bezpieczenstwo-poczty-i-biura`, `narzedzia-system-procesy`.
-
-## 7. Licencja
-
-gzip, wget — GPL-3.0-or-later; unzip — licencja Info-ZIP (permisywna); dig (BIND 9) — MPL-2.0;
-mtr, ss (iproute2) — GPL-2.0-or-later. Użycie komercyjne bez ograniczeń.

@@ -23,7 +23,7 @@ qrencode -r tresc.txt -o zpliku.png
 zbarimg --raw -q zpliku.png
 ```
 
-Pomiar: odczyt zwrócił dokładnie zakodowany adres. Alternatywa to treść ze standardowego wejścia: `echo -n "https://danaco-group.pl/z/$ID" | qrencode -o kod.png -`; `echo -n` nie
+Pomiar: odczyt zwrócił dokładnie zakodowany adres. Alternatywa to treść ze standardowego wejścia: `echo -n "https://danaco-group.pl/z/$ID" | qrencode -o kod.png` (bez myślnika na końcu — `-` zostałby zakodowany jako treść); `echo -n` nie
 dopisuje znaku nowej linii. Wieloliniowe treści (vCard) podawaj zawsze przez `-r`.
 
 ## Wi-Fi

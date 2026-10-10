@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: pa11y
+# danaco-id: danaco-id-1042
+# program: pa11y
+# plik: scripts/raport-a11y.py
 """Raport dostępności po polsku z wyników pa11y (--reporter json) dla jednej lub wielu stron.
 
 - łączy wyniki obu silników (htmlcs + axe) i usuwa duplikaty (to samo kryterium WCAG + ten sam element),
@@ -103,3 +107,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `pa11y` · danaco-id-1042 · plik `scripts/raport-a11y.py`

@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- skill: wdio -->
+<!-- danaco-id: danaco-id-1060 -->
+<!-- program: wdio -->
+<!-- plik: assets/projekt/formularz.html -->
+<html lang="pl"><head><meta charset="utf-8"><title>Zamówienie</title></head>
+<body>
+<form id="zamowienie">
+  <label>E-mail <input id="email" type="email" required></label>
+  <label>Ilość <input id="ilosc" type="number" min="1" max="10" value="1"></label>
+  <button type="submit" data-testid="zamow">Zamów</button>
+</form>
+<p id="komunikat"></p>
+<script>
+document.getElementById('zamowienie').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const k = document.getElementById('komunikat');
+  k.textContent = 'Przetwarzanie…';
+  setTimeout(() => { k.textContent = 'Zamówiono ' + document.getElementById('ilosc').value + ' szt.'; }, 800);
+});
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `wdio` · danaco-id-1060 · plik `assets/projekt/formularz.html` -->

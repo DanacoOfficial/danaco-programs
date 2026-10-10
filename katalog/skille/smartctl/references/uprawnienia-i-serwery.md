@@ -34,7 +34,7 @@ surowych danych całego dysku z pominięciem praw plików.
 
 | Polecenie | Wynik |
 |---|---|
-| `smartctl --version` | wersja i licencja, kod 0 |
+| `smartctl --version` | wersja, kod 0 |
 | `smartctl --scan` | `/dev/nvme0 -d nvme # /dev/nvme0, NVMe device` i tak samo `nvme1`, kod 0 |
 | `smartctl -j --scan` | ta sama lista w JSON (`devices[].name`, `type`, `protocol`) |
 | `smartctl -d test /dev/nvme0` | `Device of type 'nvme' [NVMe] detected`, potem błąd otwarcia, kod 2 |

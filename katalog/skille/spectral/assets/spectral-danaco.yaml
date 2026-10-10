@@ -1,0 +1,26 @@
+# skill: spectral
+# danaco-id: danaco-id-0885
+# program: spectral
+# plik: assets/spectral-danaco.yaml
+extends: [[spectral:oas, recommended]]
+functions: [bezPolskichZnakowWSciezkach]
+rules:
+  operation-id-camel:
+    description: operationId w camelCase (nazwy metod klientów)
+    message: "operationId „{{value}}” nie jest camelCase"
+    severity: error
+    given: "$.paths.*[get,put,post,delete,patch].operationId"
+    then: {function: casing, functionOptions: {type: camel}}
+  opis-po-polsku:
+    description: każda operacja ma opis (summary)
+    severity: warn
+    given: "$.paths.*[get,put,post,delete,patch]"
+    then: {field: summary, function: truthy}
+  sciezki-ascii:
+    description: ścieżki URL bez polskich znaków
+    message: "{{error}}"
+    severity: error
+    given: "$.paths"
+    then: {field: "@key", function: bezPolskichZnakowWSciezkach}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `spectral` · danaco-id-0885 · plik `assets/spectral-danaco.yaml`

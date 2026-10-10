@@ -1,7 +1,7 @@
 ---
 name: sitespeed.io
 description: "Pomiar wydajności strony w Chrome bez okna (sitespeed.io 42.7, Browsertime, Coach): wiele przebiegów z medianą i zmiennością, Core Web Vitals (LCP, CLS, TBT, FCP, TTFB), porady Coach, budżet wydajności jako bramka CI (kod wyjścia 1), dane JSON do automatycznej analizy, statystyczne porównanie z pomiarem bazowym (Mann-Whitney, delta Cliffa), dławienie CPU. Uczy diagnozować przyczynę złego wyniku (skrypt blokujący przed FCP vs długie zadania po FCP, przesunięcia układu, waga obrazów) i raportować wynik klientowi względem progów. Sięgaj, gdy pada: zmierz szybkość strony, Core Web Vitals, porównaj przed i po optymalizacji, budżet wydajności, regresja wydajności, LCP, CLS, TBT."
-license: "sitespeed.io, Browsertime, Coach — MIT."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # sitespeed.io — pomiar wydajności strony z wielu przebiegów

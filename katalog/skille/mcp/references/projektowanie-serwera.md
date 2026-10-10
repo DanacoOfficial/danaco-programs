@@ -99,7 +99,7 @@ serwerem. Dlatego:
 `serwer.run()` bez argumentów uruchamia serwer w trybie stdio: proces uruchamia klient i
 rozmawia z nim przez standardowe wejście i wyjście. Dlatego serwera stdio nie startuje się
 ręcznie bez klienta, bo proces będzie czekał na wejście. Ten tryb wystarcza dla klientów
-lokalnych, które uruchamiają serwer jako proces potomny (aplikacja desktopowa, `tiny-agents`,
+lokalnych, które uruchamiają serwer jako proces potomny (aplikacja desktopowa, Claude Code,
 test z paczki).
 
 ## 9. Wzorzec z paczki

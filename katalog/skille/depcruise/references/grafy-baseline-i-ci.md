@@ -3,77 +3,91 @@ skill: depcruise
 danaco-id: danaco-id-0684
 program: depcruise
 plik: references/grafy-baseline-i-ci.md
-temat: "dependency-cruiser 18.3.1: formaty wyjścia, grafy dot mermaid archi przez Graphviz, linia bazowa znanych naruszeń i --ignore-known, kod wyjścia w CI, typowe błędy, madge i knip"
+temat: "dependency-cruiser 18.5.0: formaty wyjścia i filtry grafu, linia bazowa i jej tryby, bramka CI, porównanie z madge i knip"
 ---
 
-# Grafy, linia bazowa i CI w depcruise
+# Grafy, linia bazowa i CI
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy rysujesz graf zależności, wprowadzasz reguły w starym projekcie z istniejącymi naruszeniami, wpinasz kontrolę w CI albo diagnozujesz nierozwiązane moduły. Pomiary z 02.10.2026 na projekcie próbnym (cztery moduły) oraz fakty z rejestru z 01.10.2026.
+## Kiedy czytać ten plik
 
-## Kod wyjścia
+Czytaj, gdy dobierasz format wyjścia albo filtr grafu, wprowadzasz reguły w starym projekcie przez linię
+bazową, wpinasz kontrolę w CI lub hak przed commitem albo wybierasz między depcruise, madge i knip.
+Pomiary z 10.10.2026, dependency-cruiser 18.5.0, Graphviz 14.1.2.
 
-- Kod wyjścia `depcruise` równa się liczbie naruszeń o poziomie `error`; ostrzeżenia go nie zmieniają.
-- W próbie projekt z jednym błędem warstwy i jednym cyklem dał podsumowanie `x 3 dependency violations (2 errors, 1 warnings). 4 modules, 4 dependencies cruised.` i kod 2.
-- W CI wystarczy `depcruise src`; wyniku nie trzeba parsować.
-- Czas analizy małego projektu: około 0,25 s.
+## Formaty wyjścia (`-T`)
 
-## Formaty wyjścia (-T, --output-type)
-
-| Format | Zastosowanie |
-|---|---|
-| `err` (domyślny) | naruszenia w tekście |
-| `json` | pełny wynik do dalszej obróbki, także dla `depcruise-fmt` |
-| `dot` | graf dla Graphviz |
-| `archi` | graf zwinięty do katalogów (warstwy) |
-| `mermaid` | graf w języku Mermaid |
-| `baseline` | lista znanych naruszeń do zapisu w pliku |
-| `err-html` | raport HTML |
-
-Grafy dot wymagają Graphviz (`dot -T svg`); sam `depcruise` nie tworzy obrazów.
-
-## Grafy
-
-```
-depcruise src --include-only '^src' --output-type dot | dot -Tsvg -o graf.svg
-depcruise src --output-type archi | dot -Tsvg -o warstwy.svg
-```
-
-- Dla pięciu modułów graf `dot` miał około 8 KB i był czytelny.
-- Przy dużym projekcie ogranicz graf: `--include-only`, `--collapse '^src/[^/]+'` albo graf jednej funkcji.
-- Graf `archi` (zwinięty do katalogów) nadaje się do dokumentacji; regeneruj go jako część wydania.
-
-## Linia bazowa znanych naruszeń
-
-Stary projekt ma zwykle dziesiątki naruszeń; nie naprawisz ich naraz, ale możesz zablokować nowe.
-
-```
-depcruise src --output-type baseline > .dependency-cruiser-known-violations.json
-depcruise src --ignore-known
-```
-
-- Pierwsze polecenie zapisuje obecne naruszenia; plik dołącz do repozytorium.
-- Drugie zgłasza tylko nowe naruszenia: w próbie wypisało `3 known violations ignored` i zakończyło się kodem 0; po dodaniu nowego zakazanego importu zgłosiło 1 naruszenie i kod 1.
-- Plik domyślnie nazywa się `.dependency-cruiser-known-violations.json` i leży w katalogu uruchomienia.
-- Zmniejszaj linię bazową przy każdej naprawie: wygeneruj ją ponownie i zatwierdź mniejszy plik.
-- Osobne polecenie `depcruise-baseline` (wycofywany alias) w pomiarze z 02.10.2026 zapisało pusty plik, który potem psuł `--ignore-known`; w rejestrze z 01.10.2026 zapisało plik z wykrytym cyklem. Po użyciu sprawdź, czy plik nie jest pusty (`test -s`).
-
-## Typowe błędy
-
-| Objaw | Przyczyna | Naprawa |
+| Format | Zastosowanie | Kod wyjścia przy naruszeniach |
 |---|---|---|
-| reguła nie łapie importu | `path` to wyrażenie regularne względem katalogu uruchomienia | `^src/…`, uruchamiaj z korzenia projektu |
-| moduły TypeScript nierozwiązane (`unresolvable`) | brak `tsConfig` albo aliasy ścieżek | `options.tsConfig.fileName` lub `--ts-config` |
-| CI przechodzi mimo naruszeń | `severity: 'warn'` | `error` dla obowiązujących reguł |
-| `known-violations … should be valid json` | pusty plik linii bazowej | wygeneruj plik poleceniem `--output-type baseline` |
-| graf nieczytelny | za dużo modułów | `--include-only`, `--collapse`, `archi` |
-| brak sprawdzania reguł | brak pliku konfiguracji | `depcruise --init oneshot` albo `--config` |
+| `err` (domyślny) | lista naruszeń i podsumowanie | liczba błędów (`error`) |
+| `err-long` | jak `err`, z komentarzami reguł | liczba błędów |
+| `err-html` | raport HTML dla ludzi | 0 |
+| `json` | pełny wynik; `summary.error`, `summary.warn`, `summary.violations`; wejście `depcruise-fmt` | 0 |
+| `text` | `a → b`, po jednej zależności w wierszu | 0 |
+| `dot`, `ddot` | graf modułów albo katalogów dla Graphviz | 0 |
+| `archi` | graf zwinięty do warstw | 0 |
+| `mermaid`, `d2` | graf do dokumentacji w Markdown lub D2 | 0 |
+| `flat` | graf dot bez grupowania w katalogi (dla dużych, płaskich projektów) | 0 |
+| `baseline` | lista naruszeń w formacie linii bazowej | 0 |
 
-## Narzędzia pokrewne
+`-f PLIK` zapisuje wynik do pliku zamiast na stdout. Bramka CI musi używać `err` albo czytać
+`summary.error` z JSON.
 
-- `madge` (8.0.0): szybkie rozpoznanie cykli i grafu bez reguł; domyślnie tylko `.js`, dla TypeScript `--extensions ts,tsx`.
-- `knip`: nieużywane pliki, eksporty i zależności.
-- `lefthook`: `depcruise src --ignore-known` przed commitem.
-- `d2` i Graphviz: dokumentacja architektury obok grafu z kodu.
+## Filtry grafu
+
+| Opcja | Działanie |
+|---|---|
+| `-I, --include-only REGEX` | tylko pasujące moduły |
+| `-x, --exclude REGEX` | pomija moduły |
+| `-X, --do-not-follow REGEX` | moduł jest w grafie, jego zależności nie |
+| `-F, --focus REGEX`, `--focus-depth N` | moduły i sąsiedzi do głębokości N |
+| `-R, --reaches REGEX` | moduły i wszystko, co do nich sięga („co dotknie zmiana”) |
+| `-A, --affected [REWIZJA]` | pliki zmienione od rewizji (domyślnie `main`) i ich zależni — wymaga gita |
+| `-H, --highlight REGEX` | wyróżnia moduły w grafie |
+| `-S, --collapse REGEX\|CYFRA` | zwija moduły do katalogów, np. `2` albo `"^pakiety/[^/]+/"` |
+
+Rysowanie: `depcruise src -T dot | dot -Tsvg -o graf.svg`; strona z podświetlaniem ścieżek:
+`… | dot -Tsvg | depcruise-wrap-stream-in-html > graf.html`. Przy setkach modułów najpierw `archi`
+albo `--collapse`, potem szczegóły jednej części przez `--focus`.
+
+## Linia bazowa
+
+```
+depcruise src --baseline                                 # zapis .dependency-cruiser-known-violations.json
+depcruise src --ignore-known                             # zgłasza tylko nowe naruszenia
+depcruise src --baseline --baseline-mode shrink-only     # usuwa naprawione, nie dopisuje nowych
+```
+
+- Sprawdzone: `--baseline` wypisuje `baseline  : 3 violations` i `new / same / stale`; `--ignore-known`
+  kończy się kodem 0 z komunikatem `3 known violations ignored`, a nowy zakazany import daje kod 1.
+- `--baseline-mode`: `full` (domyślnie, zastępuje wszystko), `shrink-only` (tylko zmniejsza — do CI po
+  naprawach), `format` (przepisuje bez zmiany zawartości).
+- Plik leży w katalogu uruchomienia; dołącz go do repozytorium. Przegląd zmian w pliku: lista ma się
+  skracać, nowe wpisy to pogorszenie.
+- Wycofywany alias `depcruise-baseline` robi to samo (w 18.5.0 zapisuje poprawny plik); w nowych
+  skryptach używaj `depcruise --baseline`.
+
+## Bramka CI i hak przed commitem
+
+```
+depcruise src --ignore-known                          # kod > 0 przy nowym błędzie
+depcruise src -T json -f wynik.json || true           # artefakt do raportów
+depcruise-fmt wynik.json -T err-html -f raport.html   # raport HTML bez ponownej analizy
+```
+
+W haku przed commitem (lefthook, pre-commit) ogranicz analizę do zmian: `depcruise src --affected
+origin/main --ignore-known`. Pamięć podręczna `--cache` przyspiesza powtórki, ale zakłada
+`node_modules/.cache/dependency-cruiser` w projekcie — dopisz go do `.gitignore`.
+
+## depcruise, madge, knip — podział pracy
+
+| Pytanie | Narzędzie |
+|---|---|
+| czy import jest dozwolony, czy warstwy są szczelne | `depcruise` |
+| czy są cykle — jako błąd bramki z regułą i wyjątkami | `depcruise` |
+| czy są cykle — szybki przegląd bez konfiguracji, obraz grafu | `madge --circular`, `madge -i` |
+| kto zależy od pliku | `madge --depends`, `depcruise --reaches` |
+| czy plik, eksport albo zależność jest nieużywana | `knip` |
+| czy kod jest skopiowany | `jscpd` |
 
 ---
 

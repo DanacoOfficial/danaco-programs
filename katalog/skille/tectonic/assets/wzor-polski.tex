@@ -1,0 +1,20 @@
+% skill: tectonic · danaco-id: danaco-id-0456 · program: tectonic · plik: assets/wzor-polski.tex
+% Wzorzec dokumentu po polsku: A4, krój z polskimi glifami, babel, mikrotypografia,
+% liczby i jednostki w zapisie polskim, metadane PDF.
+\documentclass[a4paper,11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\usepackage[polish]{babel}
+\usepackage{microtype}
+\usepackage[locale=PL]{siunitx}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Raport},pdfauthor={Danaco},pdflang={pl-PL}]{hyperref}
+\widowpenalty=10000 \clubpenalty=10000 \emergencystretch=2em
+\begin{document}
+\section{Wstęp}
+Zażółć gęślą jaźń. Wartość \num{1234567.891}, masa \SI{3.5}{\kilo\gram}, data \today.
+Zakres stron 10--12, cytat „w~cudzysłowie”.
+\end{document}
+% © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+% Skill `tectonic` · danaco-id-0456 · plik `assets/wzor-polski.tex`

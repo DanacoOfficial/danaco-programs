@@ -1,7 +1,7 @@
 ---
 name: kompresja-i-formaty-obrazow-publikacja
 description: "Paczka jednofunkcyjnych narzędzi do końcowego przygotowania obrazów przed publikacją lub wysyłką — gifsicle (optymalizacja i edycja animowanych GIF), heif-dec/heif-enc/heif-convert (odczyt i zapis HEIC/HEIF/AVIF, format zdjęć z iPhone'a), caesiumclt (wsadowa kompresja JPEG/PNG/WebP/TIFF do zadanej jakości albo rozmiaru) oraz bezstratne dociśnięcie PNG/JPEG (oxipng -o max, jpegtran; ect wycofany 02.10.2026). Sięgaj po ten skill, gdy pada „zmniejsz rozmiar tych zdjęć„, „skonwertuj zdjęcia z iPhone'a (HEIC) do JPG/PNG”, „skompresuj animowany GIF„, „dociśnij PNG bez utraty jakości”, „przygotuj katalog zdjęć do publikacji na stronie\" — czyli ostatni etap potoku obróbki obrazu, gdy treść wizualna jest już gotowa i chodzi wyłącznie o rozmiar/format pliku wynikowego."
-license: Niezależne licencje open source w jednym pakiecie — szczegóły przy każdym programie w sekcji 7. Wszystkie dopuszczają użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Kompresja i formaty obrazów do publikacji (gifsicle, heif-dec, caesiumclt, oxipng/jpegtran)
@@ -349,7 +349,7 @@ stratne `caesiumclt -q`/`cjpegli` — z kontrolą jakości. Szczegóły opcji i 
   `flock`/`nice`/`timeout` przy typowych rozmiarach materiału marketingowego.
 - **Domyślne usuwanie EXIF w `caesiumclt`** — bez `-e/--exif` metadane znikają przy okazji kompresji; to
   zaleta przy przygotowaniu do publikacji (patrz też `mat2`), ale niespodzianka, jeśli ktoś oczekuje
-  zachowania danych autorskich/licencyjnych — dodaj `-e` świadomie, gdy metadane mają zostać.
+  zachowania danych autorskich — dodaj `-e` świadomie, gdy metadane mają zostać.
 
 ## 7. Łączenie z innymi programami i weryfikacja wyniku
 
@@ -370,23 +370,3 @@ stratne `caesiumclt -q`/`cjpegli` — z kontrolą jakości. Szczegóły opcji i 
 - **Kontrola kodu wyjścia w pętli wsadowej:** `for f in *.png; do oxipng -q -o 2 "$f" || echo "AWARIA:
   $f"; done` — `oxipng` kończy się kodem 1 m.in. przy błędnym CRC (sprawdzone 02.10.2026); pojedyncza
   awaria nie powinna przejść niezauważona ani przerwać całej pętli.
-
-## 8. Licencje
-
-- **gifsicle** 1.96: **GPL wersji 2** (LCDF, Eddie Kohler) — pełny tekst `/usr/share/doc/gifsicle/
-  copyright na serwerze wskazuje warunki GPL-2 z pewnymi wyjątkami dla poszczególnych komponentów
-  historycznych (LZW). Użycie komercyjne dozwolone.
-- **libheif** (heif-dec/heif-enc/heif-convert) 1.21.2: licencja **permisywna, mieszana w obrębie pakietu**
-  (BSD-2-Clause, BSD-3-Clause, Expat/MIT, Boost Software License — zależnie od modułu kodeka, pełny wykaz
-  `/usr/share/doc/libheif1/copyright`). Użycie komercyjne bez ograniczeń; **uwaga patentowa historyczna**
-  dla kodeka HEVC/H.265 (patenty na sam kodek, nie na `libheif`) — praktycznie nieistotna dla zwykłego
-  użycia wewnętrznego/agencyjnego, ale warta odnotowania przy komercyjnej dystrybucji oprogramowania
-  wykorzystującego dekodowanie HEVC na dużą skalę.
-- **caesiumclt**: licencja open source projektu Caesium (sprawdź plik LICENSE w repozytorium przed
-  zastosowaniem w kontekście wymagającym formalnej zgodności licencyjnej — pakiet na serwerze nie
-  eksponuje jawnego pliku copyright w standardowej lokalizacji Debiana).
-- **oxipng** 10.2.1: MIT; **jpegtran**/**jpegoptim**: licencje libjpeg-turbo (IJG, BSD-3-Clause, zlib) i GPL-2.0+
-  (jpegoptim 1.4.7) — użycie komercyjne dozwolone.
-
-Żaden z programów nie zawiera modeli AI ani danych z osobną licencją — to czyste narzędzia
-programistyczne operujące na plikach przekazanych przez użytkownika.

@@ -1,7 +1,7 @@
 ---
 name: mitmproxy
 description: "mitmproxy 12.2.3 to pośrednik HTTP(S) z interfejsem tekstowym w terminalu (tmux): przeglądanie, filtrowanie, zatrzymywanie, edycja i ponawianie żądań na żywo albo z zapisu (-r), tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: podejrzyj interaktywnie ruch HTTP(S) aplikacji w terminalu, przejrzyj zapis ruchu .mitm, zatrzymaj i zmień żądanie do API przed wysłaniem, ustaw zaufanie certyfikatowi CA po stronie klienta. Wyłącznie własny ruch i cele lokalne. Skrypty i CI to mitmdump, panel w przeglądarce to mitmweb. Interfejs wymaga terminala, w skryptach używaj mitmdump."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mitmproxy: MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0072
@@ -438,12 +438,7 @@ Zasady:
    `--mode reverse:`.
 6. Filtr w widoku ukrywa przepływy; usuń filtr i sprawdź listę ponownie.
 
-## 21. Licencja programu
-
-`mitmproxy`: MIT, bez ograniczeń użycia komercyjnego. Wygenerowane CA (`confdir`) to materiał kluczowy
-instalacji: nie kopiuj go poza zadanie i nie instaluj jako zaufanego w systemie.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

@@ -1,107 +1,144 @@
 ---
 name: serena
-description: "Pakiet kompetencji pracy z kodem przez symbole: Serena 1.7.0 – serwer MCP analizy semantycznej na serwerach języka (LSP: Pyright, typescript-language-server i inne) – przegląd symboli, wyszukiwanie symbolu z ciałem, odwołania w całym projekcie, zmiana nazwy we wszystkich plikach (z importami, bez trafiania w inne symbole o tej samej nazwie), edycje na poziomie symboli, bezpieczne usuwanie, diagnostyka typów, pamięć projektu; gotowe skrypty: klient z powłoki (wiele wywołań w jednej sesji, tryb wsadowy, schemat argumentów narzędzi), zmiana nazwy z kontrolą (diagnostyka, pozostałe wystąpienia tekstowe, testy, cofnięcie), mapa symboli całego repozytorium dla agenta; polecenia serena / serena-agent / serena-hooks, konteksty i tryb tylko do odczytu, serwer HTTP. Użyj przy pracy w dużym repozytorium przez symbole zamiast całych plików, przy zmianie nazw funkcji/metod/klas w całym projekcie, przy pytaniu „kto używa tej funkcji”, przy orientacji w nieznanym kodzie i przy podłączaniu Sereny do sesji agenta. Małe projekty – rg i zwykły odczyt; zmiany kształtu wywołań i reguły – ast-grep."
-license: "Serena – MIT. Serwery języka uruchamiane przez Serenę mają własne licencje (Pyright – MIT, typescript-language-server – Apache 2.0/MIT)."
+description: "Serena 1.7 to serwer MCP pracy z kodem przez symbole na serwerach języka (Pyright, typescript-language-server i inne): mapa symboli, symbol z ciałem, odwołania w całym projekcie, zmiana nazwy we wszystkich plikach z importami bez trafiania w inne symbole o tej samej nazwie, edycje na poziomie symboli, bezpieczne usuwanie, diagnostyka typów, pamięć projektu. Paczka ma klienta z powłoki, zmianę nazwy z kontrolą (diagnostyka, wystąpienia tekstowe, testy, cofnięcie) i mapę repozytorium. Używaj zawsze w dużym repozytorium zamiast czytania całych plików, przy „kto używa tej funkcji”, „zmień nazwę w całym projekcie”, „gdzie to jest zdefiniowane”, orientacji w nieznanym kodzie. Małe projekty to rg, zmiany kształtu wywołań ast-grep."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (serena, serena-agent); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0876
+  program: serena
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "1.7.0"
 ---
 
-# Serena – praca z kodem przez symbole (LSP przez MCP)
-
-## Kiedy i po co
+# serena
 
 Serena daje agentowi to, co IDE daje programiście: listę symboli pliku, „przejdź do definicji”,
-„znajdź odwołania”, „zmień nazwę” – liczone przez serwer języka, więc z rozumieniem zakresów, importów
-i typów. Sięgaj po nią w repozytoriach, których nie da się przeczytać w całości, i przy zmianach
-nazw, gdzie tekstowe/składniowe podmiany są niebezpieczne.
+„znajdź odwołania”, „zmień nazwę” — liczone przez serwer języka, więc z rozumieniem zakresów,
+importów i typów. Działa jako serwer MCP; z powłoki wywołuje się ją skryptem `serena-cli.py`
+(jedna sesja serwera, wiele wywołań, wynik JSON).
 
-Nie używaj do: kilku plików (`rg`, odczyt), zmian kształtu wywołań w setkach miejsc i reguł CI
-(`ast-grep`), tekstu i konfiguracji (`rg`), języków bez serwera LSP.
+## Na tym serwerze
 
-## Model mentalny specjalisty
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenia | `serena` i `serena-agent` (alias) → nakładka ustawia `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena`; `serena-hooks` — osobny skill |
+| wersja | Serena 1.7.0; 28 narzędzi MCP w kontekście `agent` |
+| serwery języka | Pyright gotowy; inne języki (np. TypeScript, 26 MB) pobierane przy pierwszym projekcie, osobno dla każdego konta |
+| projekt | `.serena/` w katalogu projektu: `project.yml` i `memories/` do repozytorium, `cache/` i `project.local.yml` nie |
+| czasy | projekt i indeks 4 s; jedno wywołanie przez `serena-cli.py` 4 s (start serwera i Pyright); zmiana nazwy z testami 12 s |
 
-1. **Najpierw mapa, potem ciało jednego symbolu** – nie czytaj plików w całości (mapa `bramka`:
-   ~4% objętości kodu).
-2. **Zasięg przed zmianą** – `find_referencing_symbols` to lista miejsc do sprawdzenia i testów.
-3. **Semantyka > składnia przy nazwach** – ta sama nazwa w innej klasie to inny symbol (ast-grep
-   trafiłby 5 miejsc, LSP zmienił właściwe 4 + definicję).
-4. **LSP nie widzi tekstu** – komentarze, napisy, dokumentacja i konstrukcje dynamiczne (`getattr`)
-   zostają; przejrzyj je `rg -w`.
-5. **Każda edycja kończy się diagnostyką, `git diff` i testami.**
+Kiedy co innego: kilka plików albo tekst, komentarze, konfiguracja — `rg`; zmiana kształtu
+wywołań w setkach miejsc i reguły CI — `ast-grep`; wyszukiwanie w wielu repozytoriach — `zoekt`;
+jednorazowe odwołania w Zig — `zls`; języki bez serwera LSP — `rg`.
 
-## Uruchamianie
+## Kolejność pracy
 
-`serena` / `serena-agent` (nakładki – ustawiają `SERENA_HOME=/danaco-nexus/danaco-cache/konta/<konto>/serena`),
-`serena-hooks`. Projekt: `serena project create --language python --index --log-level WARNING . < /dev/null`.
-Wywołania ze skryptu: `scripts/serena-cli.py` (klient MCP z `references/klient_mcp.py`).
-Szczegóły CLI, narzędzia, konteksty: `references/srodowisko-i-cli.md`.
+1. **Mapa** (`scripts/mapa-projektu.py`) — symbole wszystkich plików zamiast czytania całości.
+2. **Lokalizacja** — `find_symbol` z `include_body: false`, potem ciało tylko potrzebnego symbolu.
+3. **Zasięg** — `find_referencing_symbols` przed każdą zmianą: to lista miejsc do testów.
+4. **Edycja symboliczna** — `rename_symbol`, `replace_symbol_body`, `insert_after_symbol`,
+   `safe_delete_symbol` zamiast edycji wierszy.
+5. **Kontrola** — `get_diagnostics_for_file`, `git diff`, testy; LSP nie zmienia komentarzy,
+   napisów ani konstrukcji dynamicznych (`getattr`) — przejrzyj je `rg -w`.
 
 ## Przepisy
 
-### A. Orientacja w nieznanym repozytorium
-```bash
-serena project create --language python --index --log-level WARNING . < /dev/null
-python3 scripts/mapa-projektu.py . -o $TMPDIR/mapa.md
-python3 scripts/serena-cli.py . find_symbol '{"name_path_pattern": "main", "include_body": true}'
+Przepisy pracują na repozytorium ze `scripts/projekt-probny.sh`: `sklep/ceny.py` (funkcja
+`brutto`), `sklep/koszyk.py` (klasa `Koszyk` z metodą `wartosc`), test i projekt Sereny z indeksem.
+
+### Mapa projektu
+
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
+python3 "$SKILL_DIR/scripts/mapa-projektu.py" . -o mapa.md 2>&1 | grep -o 'symboli: [0-9]*'
+grep -E 'function `brutto`|method `wartosc`' mapa.md
+# oczekiwane: symboli: 7
+# oczekiwane: - function `brutto`
+# oczekiwane:   - method `wartosc`
 ```
 
-### B. „Kto tego używa?” przed zmianą
-```bash
-python3 scripts/serena-cli.py . find_referencing_symbols '{"name_path": "Koszyk/wartosc", "relative_path": "sklep/koszyk.py"}'
+### Kto używa funkcji
+
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
+python3 "$SKILL_DIR/scripts/serena-cli.py" . find_referencing_symbols '{"name_path": "brutto", "relative_path": "sklep/ceny.py"}' 2>/dev/null > odw.json
+python3 -c "import json; w=json.load(open('odw.json'))['wynik']; print(sorted(w)); print([s['name_path'] for s in w['sklep/koszyk.py']['Method']])"
+# oczekiwane: ['sklep/koszyk.py']
+# oczekiwane: ['Koszyk/wartosc']
 ```
 
-### C. Zmiana nazwy w całym projekcie
-```bash
-bash scripts/zmien-nazwe.sh . sklep/ceny.py brutto cena_brutto "python3 -m pytest -q -p no:cacheprovider"
+Odpowiedź grupuje odwołania według pliku i rodzaju symbolu, z fragmentem kodu wokół
+(`content_around_reference`) i zakresem wierszy liczonym od 0.
+
+### Zmiana nazwy z kontrolą
+
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
+bash "$SKILL_DIR/scripts/zmien-nazwe.sh" . sklep/ceny.py brutto cena_brutto "python3 -m pytest -q -p no:cacheprovider" 2>&1
+grep -c 'cena_brutto' sklep/koszyk.py
+# oczekiwane: Successfully renamed 'brutto' to 'cena_brutto' (2 changes applied)
+# oczekiwane: diagnostyka: bez błędów
+# oczekiwane: tekst: ./sklep/ceny.py:5:    """Cena brutto z ceny netto."""
+# oczekiwane: TESTY OK
+# oczekiwane: 2
 ```
-Czyste drzewo git → rename → diagnostyka → wystąpienia tekstowe (komentarze ALBO inne symbole) →
-testy → cofnięcie przy porażce. `examples/01-…` (funkcja), `examples/02-…` (metoda vs ast-grep).
 
-### D. Edycje symboliczne, diagnostyka, bezpieczne usuwanie (wiele kroków w jednej sesji)
-```bash
-python3 scripts/serena-cli.py . --schemat replace_symbol_body           # nazwy argumentów
-python3 scripts/serena-cli.py . --wsad kroki.jsonl                       # {"narzedzie": …, "argumenty": {…}} w liniach
+Skrypt wymaga czystego drzewa git, zmienia nazwę przez serwer języka, sprawdza diagnostykę
+zmienionych plików, wypisuje pozostałe wystąpienia tekstowe (tu docstring — słowo, nie symbol)
+i uruchamia testy; przy porażce testów cofa zmiany (kod 4).
+
+### Argumenty narzędzia i bezpieczne usuwanie
+
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p > /dev/null && cd p
+python3 "$SKILL_DIR/scripts/serena-cli.py" . --schemat safe_delete_symbol 2>/dev/null | grep -o '"name_path_pattern"' | head -1
+python3 "$SKILL_DIR/scripts/serena-cli.py" . safe_delete_symbol '{"name_path_pattern": "brutto", "relative_path": "sklep/ceny.py"}' 2>/dev/null | grep -o 'Cannot delete, the symbol brutto is referenced in'
+# oczekiwane: "name_path_pattern"
+# oczekiwane: Cannot delete, the symbol brutto is referenced in
 ```
-`safe_delete_symbol` odmawia usunięcia używanego symbolu i podaje wiersze odwołań. Przepisy 3–4,
-10: `references/przepisy.md`.
 
-### E. TypeScript i inne języki, pamięć projektu, tryb tylko do odczytu, serwer HTTP, podłączenie do klienta
-`references/przepisy.md` (przepisy 5–9). Konfiguracji Claude kont nie zmieniaj – wzorzec `.mcp.json`
-przekaż właścicielowi.
+Nazwy argumentów różnią się między narzędziami (`safe_delete_symbol` — `name_path_pattern`,
+`rename_symbol` — `name_path`); sprawdzaj `--schemat`, zamiast zgadywać. Wiele wywołań w jednej
+sesji: pary `NARZĘDZIE 'JSON'` jedna po drugiej albo `--wsad plik.jsonl`.
 
-## Kryteria jakości efektu
+## Pułapki
 
-| Kryterium | Dowód |
-|---|---|
-| zmiana nazwy kompletna | diagnostyka bez błędów, testy zielone, `git diff` obejmuje definicję, importy i wywołania |
-| zmiana nazwy nienadmiarowa | inne symbole o tej samej nazwie nietknięte (wypisane jako wystąpienia tekstowe) |
-| komentarze/dokumentacja | przejrzane wystąpienia tekstowe starej nazwy; poprawione tam, gdzie opisują symbol |
-| orientacja | mapa + ciała tylko potrzebnych symboli (nie całe pliki) |
-| bezpieczeństwo | czyste drzewo przed, commit po; usuwanie tylko `safe_delete_symbol` |
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `Enable vue …? [y/N]` i `Aborted!` | `project create` pyta o języki bez terminala | `--language …` i `< /dev/null` |
+| `1 validation error … Field required` | zła nazwa argumentu narzędzia | `serena-cli.py . --schemat NARZĘDZIE` |
+| `Tool 'rename_symbol' is not active` | `read_only: true` w `project.yml` albo tryb bez edycji | świadoma zmiana konfiguracji projektu |
+| brak `read_file` i `execute_shell_command` | kontekst `claude-code` albo `ide` | pełny zestaw: `--context agent` |
+| `Permission denied` w `~/.serena` | binarka ze środowiska zamiast nakładki | `/danaco-nexus/danaco-programs/bin/serena` |
+| zmiana nazwy pominęła miejsca | komentarze, napisy, konstrukcje dynamiczne | `rg -w stara_nazwa`, testy |
+| odwołania tylko z jednego pliku | zapytanie z miejsca deklaracji w niezaindeksowanym projekcie | `project create --index`; kontrola `rg` |
+| `relative_path` nie znaleziony | ścieżka od bieżącego katalogu zamiast od korzenia projektu | ścieżka od korzenia (`sklep/ceny.py`) |
 
-## Lista kontrolna
+Konfiguracji Claude kont nie zmieniaj; wzorzec `.mcp.json` i hooków przekaż właścicielowi
+(`references/przepisy.md`, przepis 9).
 
-- [ ] Repozytorium git, czyste drzewo; projekt Sereny z `--language` i `< /dev/null`.
-- [ ] Argumenty narzędzi z `--schemat`, nie z pamięci.
-- [ ] Po edycjach: diagnostyka, `rg -w stara_nazwa`, testy, `git diff`.
-- [ ] Procesy serwera zakończone (klient kończy sesję sam; serwer HTTP – zatrzymaj po PID).
-- [ ] `.serena/project.yml`, `memories/` – do repozytorium (bez sekretów); `cache/` – nie.
+## Pliki paczki
 
-## Łańcuchy z innymi programami katalogu
+- `scripts/serena-cli.py` — wywołanie dowolnego narzędzia z powłoki (`--lista`, `--schemat`,
+  pary narzędzie–JSON, `--wsad`, `--kontekst`, `--czas`); używaj przy każdym pytaniu do Sereny.
+- `scripts/klient_mcp.py` — klient MCP (JSON-RPC przez stdio) importowany przez skrypty; sięgnij,
+  gdy piszesz własny skrypt w Pythonie.
+- `scripts/zmien-nazwe.sh` — zmiana nazwy z diagnostyką, testami i cofnięciem.
+- `scripts/mapa-projektu.py` — mapa symboli repozytorium w Markdown.
+- `scripts/projekt-probny.sh` — repozytorium próbne do przepisów i sprawdzenia, czy Serena działa.
+- `references/praca-agenta.md` — czytaj przed pracą w dużym repozytorium i przy wyborze Serena
+  kontra ast-grep; zawiera sprawdzone przykłady.
+- `references/przepisy.md` — czytaj, gdy potrzebny jest kod klienta MCP dla konkretnego narzędzia,
+  TypeScript, pamięć projektu, tryb tylko do odczytu, serwer HTTP albo wzorzec `.mcp.json`.
+- `references/srodowisko-i-cli.md` — czytaj przy poleceniach CLI, kontekstach i liście narzędzi.
+- `references/integracja-wydajnosc-bledy.md` — czytaj przy błędzie Sereny i przy łączeniu z testami.
 
-`ast-grep` (zmiany kształtu i reguły po tym, jak Serena wskaże miejsca), `debugowanie` (nawigacja do
-definicji i odwołań podczas szukania przyczyny), `basedpyright`/`tsc`/`ruff`/`pytest`/`vitest`
-(pełne sprawdzenie po serii zmian), `rg` (tekst), `zoekt` (wiele repozytoriów), `lefthook`.
+---
 
-## Nawigacja po pakiecie
-
-| Sytuacja | Plik |
-|---|---|
-| wywołanie dowolnego narzędzia z powłoki, schemat argumentów, tryb wsadowy | `scripts/serena-cli.py` |
-| zmiana nazwy z kontrolą | `scripts/zmien-nazwe.sh`, `examples/01-…`, `examples/02-…` |
-| mapa repozytorium | `scripts/mapa-projektu.py`, `examples/03-mapa-duzego-projektu.md` |
-| jak pracować przez symbole, Serena vs ast-grep | `references/praca-agenta.md` |
-| 10 przepisów (projekt, odczyt, rename, diagnostyka, TS, pamięć, konteksty, HTTP, klient MCP, usuwanie) | `references/przepisy.md` |
-| instalacja, CLI, narzędzia MCP | `references/srodowisko-i-cli.md` |
-| integracja, wydajność, typowe błędy | `references/integracja-wydajnosc-bledy.md` |
-| klient MCP w Pythonie (biblioteka) | `references/klient_mcp.py` |
-
-Skrypty i przykłady uruchomione na tym serwerze 02.10.2026; przepisy w `references/przepisy.md` – 01.10.2026.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `serena` · danaco-id-0876 · plik `SKILL.md`

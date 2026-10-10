@@ -1,7 +1,7 @@
 ---
 name: analiza-tresci-i-stron-www
 description: "Trzy narzędzia analizy gotowej strony i tekstu — wykrywanie zepsutych odnośników rekurencyjnie w katalogu lub pod adresem (`linkinator`), drugi, niezależny od axe audyt dostępności WCAG 2.2 regułami IBM Equal Access (`achecker`), i statystyczna ekstrakcja fraz kluczowych z tekstu bez modelu, także po polsku (`yake`). Sięgaj po ten skill przy: „sprawdź, czy są zepsute linki przed publikacją\", „drugi, niezależny audyt dostępności obok axe/pa11y\", „szybkie słowa kluczowe z tekstu klienta do meta opisu\"."
-license: linkinator, achecker, yake — wszystkie licencje wolne (odpowiednio Apache-2.0, Apache-2.0, MIT), bez ograniczeń komercyjnych.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Analiza treści i stron WWW: linkinator, achecker, yake
@@ -370,11 +370,3 @@ gotowy tekst do publikacji bez przeglądu).
   albo parsuj JSON z `.achecker.yml` (`policies`/`failLevels` dostosowane do progu akceptacji klienta).
 - `yake` — brak automatycznej bramki (to narzędzie eksploracyjne/szkicowe, nie kontrola jakości z
   kodem wyjścia); wynik zawsze przechodzi przez przegląd człowieka przed publikacją.
-
-## 8. Licencja
-
-`linkinator` — **Apache License 2.0**. `achecker` (IBM Equal Access) — **Apache License 2.0**.
-`yake` — **MIT (Creative Commons/MIT, w zależności od dystrybucji pakietu)**, projekt akademicki
-(INESC TEC), wolny do użytku komercyjnego. Brak modeli AI (yake jest metodą czysto statystyczną, bez
-sieci neuronowej), brak wymaganych kluczy API. `achecker`/`linkinator` mogą łączyć się z sięcią przy
-audycie zewnętrznych URL — w piaskownicy tylko przez pośrednika na portach 80/443.

@@ -28,7 +28,7 @@ precyzja pozycji wierzchołków ma znaczenie.
 Wynik pomiaru na realnym modelu (hełm, 14 556 wierzchołków, tekstury WebP): Draco dało plik
 1 340 320 B, Meshopt 1 443 004 B. Różnica około 8 procent na korzyść Draco przy 15 tysiącach
 wierzchołków. Przy tak małej geometrii kompresja geometrii w ogóle jest drobiazgiem w porównaniu z
-teksturami (patrz `references/pomiary-na-realnym-modelu.md`), więc o wyborze decyduje bardziej
+teksturami (patrz `references/strategie-i-kolejnosc.md`), więc o wyborze decyduje bardziej
 dekoder i animacja niż kilkadziesiąt kilobajtów.
 
 ## Jak wybrać
@@ -72,7 +72,7 @@ wczytania w docelowej bibliotece i render. Reguła z tabeli jest punktem wyjści
   Dekodery powinny być ładowane lokalnie z paczki projektu, a nie z obcego CDN.
 - `f3d` (podgląd na serwerze) nie otwiera plików z Draco ani Meshopt; kończy się komunikatem
   o nieudanym wczytaniu sceny. Do kontroli wizualnej służy `model-viewer-kadr`
-  (`references/kontrola-wizualna.md`).
+  z porównaniem PSNR (`magick compare -metric PSNR przed.png po.png null:`).
 
 ## Strata dokładności
 

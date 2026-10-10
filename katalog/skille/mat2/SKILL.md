@@ -1,7 +1,7 @@
 ---
 name: mat2
 description: "MAT2 (Metadata Anonymisation Toolkit 2) usuwa ukryte metadane (autor, GPS, oprogramowanie, komentarze, znaczniki czasu) z ponad 30 formatów plików naraz: zdjęcia (JPEG, PNG, TIFF, WebP, HEIC), PDF, dokumenty biurowe (DOCX, XLSX, PPTX, ODT, ODS, ODP), audio (MP3, FLAC, OGG, WAV), wideo (MP4, AVI) i archiwa. Sięgaj po ten skill przed wysyłką dowolnego pliku do klienta albo publikacją materiału na zewnątrz, gdy pada zlecenie: usuń metadane lub dane osobowe z pliku, wyczyść EXIF przed wysyłką, sprawdź czy plik nie zdradza lokalizacji lub autora, przygotuj plik do publikacji bez śladów wewnętrznych. Selektywną edycję pojedynczych pól robi exiftool."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mat2: LGPL-3.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie mat2; pozostałe serwery: serwer MCP danaco-bezpieczenstwo, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0070
@@ -153,7 +153,7 @@ strukturze kontenera i nie transkoduje treści.
 | „przygotuj paczkę materiałów” | `bash $SKILL_DIR/scripts/czysc-katalog.sh katalog` |
 | „PDF bez autora” | `mat2 oferta.pdf`, weryfikacja `exiftool` |
 | „szybka kosmetyka dużej liczby plików” | `mat2 --lightweight pliki` |
-| „zostaw tylko licencję, usuń resztę” | nie `mat2`; `exiftool` z listą pól |
+| „zostaw tylko autora, usuń resztę” | nie `mat2`; `exiftool` z listą pól |
 | „czy ten format jest obsługiwany” | `mat2 -l` |
 | „plik chroniony hasłem” | zdjąć hasło, `mat2`, nałożyć hasło (przepis 14) |
 
@@ -351,7 +351,7 @@ czegokolwiek.
 
 ```bash przepis
 echo tekst > plik.xyz123
-mat2 plik.xyz123 2>&1 | grep -o "is not supported"
+mat2 plik.xyz123 2>&1 | grep -o "is not supported" || true
 # oczekiwane: is not supported
 ```
 
@@ -428,16 +428,7 @@ Pełny opis każdej pułapki: `references/pulapki-i-przygotowanie-plikow.md`.
 6. Zawartość widoczna: otwórz wynik i sprawdź, że nie zniknęły warstwy ani komentarze, na których klientowi
    zależy. Niektóre formaty tracą przy czyszczeniu takie elementy.
 
-## 10. Licencja programu
-
-`mat2` (pakiet Debian i Ubuntu 0.14.0-1ubuntu1) jest udostępniony na licencji LGPL w wersji 3 lub późniejszej;
-pełny tekst w `/usr/share/doc/mat2/copyright`. Bibliotekę `libmat2` można używać i linkować swobodnie także w
-oprogramowaniu komercyjnym. Warunki LGPL o udostępnianiu zmian dotyczą modyfikacji samej biblioteki, a nie
-programu, który ją wywołuje jako zewnętrzne narzędzie, tak jak robi to serwer Nexus. Biblioteki systemowe, z
-których korzysta `mat2` (Poppler, Mutagen, GdkPixbuf, Cairo), mają własne, niezależne licencje otwarte. Pliki
-wynikowe są zwykłymi plikami użytkownika bez dodatkowych zastrzeżeń.
-
-## 11. Pliki paczki
+## 10. Pliki paczki
 
 - `references/formaty-i-opcje.md` — sięgnij, gdy trzeba ustalić, czy format klienta jest obsługiwany, wybrać tryb pełny lub lekki, kopię lub nadpisanie, albo politykę dla nierozpoznanych składników archiwów.
 - `references/pulapki-i-przygotowanie-plikow.md` — sięgnij przy planowaniu całego procesu przed wysyłką, przy błędzie bez opisu, przy zaszyfrowanym PDF i gdy trzeba uzasadnić czyszczenie względem danych osobowych.

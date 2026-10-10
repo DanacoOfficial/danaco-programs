@@ -1,0 +1,25 @@
+# skill: yamllint
+# danaco-id: danaco-id-0920
+# program: yamllint
+# plik: assets/yamllint.yaml
+# Konfiguracja projektu: skopiuj do korzenia repozytorium jako .yamllint.
+extends: default
+ignore: |
+  vendor/
+  node_modules/
+  *.generated.yaml
+rules:
+  line-length:
+    max: 120
+    level: warning
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  document-start: disable
+  comments:
+    min-spaces-from-content: 1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `yamllint` · danaco-id-0920 · plik `assets/yamllint.yaml`

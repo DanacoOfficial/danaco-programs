@@ -1,7 +1,7 @@
 ---
 name: dembrandt
 description: "Polecenie dembrandt (0.37.0) wyciąga tokeny projektowe z działającej strony przez prawdziwą przeglądarkę: kolory z rolami, typografię, odstępy, cienie, komponenty i logo, z eksportem do JSON, W3C DTCG, Tailwind v4, shadcn i DESIGN.md oraz z wykrywaniem dryfu wizualnego i kontrolą kontrastu WCAG. Sięgaj po ten skill, gdy pada: audyt identyfikacji strony klienta, motyw nowej strony na bazie obecnej, porównanie z konkurencją, wyciągnij kolory i fonty ze strony, tokeny DTCG ze strony, motyw Tailwind lub shadcn ze strony, czy wygląd strony się zmienił, EXTRACTION_FAILED, no-sandbox w piaskownicy. Ten sam silnik jako narzędzie agenta to dembrandt-mcp."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dembrandt: narzędzie z płatnym poziomem synchronizacji z kontem usługi; pełna ekstrakcja lokalna i eksporty działają bez klucza (sprawdź aktualny regulamin dostawcy przed użyciem na dużą skalę)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1073
@@ -66,7 +66,7 @@ użyj `python-brand-yml`.
 | wersja | `dembrandt --version` |
 | silnik | Node.js z Chromium |
 | dziedzina w rejestrze | web |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| stan w rejestrze | działa, zweryfikowano 2026-10-10 |
 | powiązane programy | `dembrandt-mcp`, `designlang`, `motyw-shadcn`, `shot-scraper` |
 
 Gdzie działa:
@@ -147,7 +147,9 @@ dembrandt --version
 # limit: 300
 sh $SKILL_DIR/scripts/uruchom-na-stronie-lokalnej.sh $SKILL_DIR/assets/strona-testowa.html --json-only > tokeny.json 2> log.txt
 grep -o '"colors"' tokeny.json | head -n 1
+grep -o '#7c5cff' tokeny.json | head -n 1
 # oczekiwane: "colors"
+# oczekiwane: #7c5cff
 ```
 
 Strona testowa ma tło `#0b0d14`, tekst `#e8e6f0` i akcent `#7c5cff`; wynik zawiera role `background`, `text`,
@@ -213,9 +215,10 @@ sh $SKILL_DIR/scripts/uruchom-na-stronie-lokalnej.sh $SKILL_DIR/assets/strona-te
 # limit: 400
 sh $SKILL_DIR/scripts/uruchom-na-stronie-lokalnej.sh $SKILL_DIR/assets/strona-testowa.html --json-only > baza.json 2> log.txt
 sed 's/#7c5cff/#ff0000/g' $SKILL_DIR/assets/strona-testowa.html > zmieniona.html
-sh $SKILL_DIR/scripts/uruchom-na-stronie-lokalnej.sh zmieniona.html --compare baza.json > wynik.txt 2>&1
-echo "kod=$?"
+if sh $SKILL_DIR/scripts/uruchom-na-stronie-lokalnej.sh zmieniona.html --compare baza.json > wynik.txt 2>&1; then echo "kod=0"; else echo "kod=$?"; fi
+grep -a -o 'Drift vs baza.json (local): drift' wynik.txt
 # oczekiwane: kod=1
+# oczekiwane: drift
 ```
 
 ### Przepis 10: przyjęcie nowej bazy
@@ -271,6 +274,7 @@ dembrandt https://klient.pl --stealth --no-sandbox
 | niepełne dane na wolnej stronie | za krótkie limity | `--slow` |
 | brak kolorów wersji ciemnej | przebieg jasny | `--dark-mode` |
 | `--compare` zwraca kod 2 | nieczytelna baza | odtwórz bazę |
+| tokeny nie pasują do strony (obce kolory, np. SearXNG) | stały port lokalnego serwera zajęty przez inną usługę | wolny port od systemu (skrypt paczki), sprawdź `<title>` |
 | shadcn wypełnia sloty domyślnymi | slotów nie wykryto | uzupełnij ręcznie wymienione sloty |
 
 ## 10. Mapa: cel i polecenie

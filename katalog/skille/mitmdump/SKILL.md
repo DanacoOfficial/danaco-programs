@@ -1,7 +1,7 @@
 ---
 name: mitmdump
 description: "mitmdump (mitmproxy 12.2.3) to pośrednik HTTP(S) bez interfejsu do podglądu, nagrywania i modyfikacji własnego ruchu: zapis przepływów do pliku, odczyt z filtrem, odwrotne proxy, odtwarzanie nagrań jako atrapa serwera, podmiana odpowiedzi i nagłówków bez kodu (--map-local, --modify-headers), addony Pythona do awarii, opóźnień i maskowania sekretów, eksport HAR. Sięgaj po ten skill przy zleceniach: podejrzyj, co aplikacja wysyła do API, nagraj ruch do testów, atrapa API offline, zasymuluj błąd 503 lub wolną sieć, HAR dla klienta. Wyłącznie własny ruch i cele lokalne. Interfejs w terminalu to mitmproxy, panel w przeglądarce to mitmweb."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mitmdump (mitmproxy): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0071
@@ -456,12 +456,7 @@ Sprawdzone 02.10.2026:
 | panel `mitmweb` bez tokenu | 403 |
 | HAR | format 1.2, `log.creator.name` równe `mitmproxy` |
 
-## 18. Licencja programu
-
-`mitmdump` jako część mitmproxy: MIT, bez ograniczeń użycia komercyjnego. Wygenerowane CA (`confdir`) to
-materiał kluczowy instalacji: nie kopiuj go poza zadanie i nie instaluj jako zaufanego w systemie.
-
-## 19. Pliki paczki
+## 18. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

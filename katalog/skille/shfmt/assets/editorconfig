@@ -1,0 +1,15 @@
+# skill: shfmt
+# danaco-id: danaco-id-0882
+# program: shfmt
+# plik: assets/editorconfig
+# Wzorcowy .editorconfig dla skryptów powłoki: skopiuj do korzenia repozytorium jako .editorconfig.
+# shfmt czyta klucze indent_style, indent_size oraz własne: switch_case_indent, space_redirects, binary_next_line.
+root = true
+
+[*.{sh,bash}]
+indent_style = space
+indent_size = 2
+switch_case_indent = true
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `shfmt` · danaco-id-0882 · plik `assets/editorconfig`

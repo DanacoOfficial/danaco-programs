@@ -1,8 +1,8 @@
 ---
 name: tippecanoe
 description: "tippecanoe 2.53.0: buduje kafelki wektorowe (PMTiles albo MBTiles) z plików GeoJSON, z automatycznym doborem przybliżeń i upraszczaniem geometrii, tak by duże warstwy nie puchły na mapie internetowej. OBOWIĄZKOWO użyj, gdy warstwa GeoJSON ma trafić na mapę w przeglądarce, gdy punktów, linii lub wieloboków jest dużo, albo gdy trzeba zbudować własne kafelki bez zewnętrznego dostawcy map. Dane muszą być w EPSG:4326, a istniejący plik wyjściowy wymaga opcji force. Gdy źródłem jest plik osm.pbf, użyj planetiler; do wycinania i podglądu gotowych archiwów służy pmtiles, a do analizy przestrzennej qgis_process."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program tippecanoe: BSD-2-Clause"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0225
   program: tippecanoe
@@ -29,7 +29,7 @@ Najważniejsze cechy:
 - opcja `-zg` dobiera maksymalne przybliżenie z gęstości danych,
 - `--drop-densest-as-needed` upuszcza obiekty w najgęstszych kafelkach, żeby zmieścić limit rozmiaru,
 - `--simplification=N` reguluje siłę uproszczenia linii i wieloboków,
-- metadane (`-n`, `-A`) trafiają do archiwum, w tym atrybucja wymagana licencją ODbL dla danych OSM,
+- metadane (`-n`, `-A`) trafiają do archiwum, w tym tekst atrybucji,
 - w metadanych zostaje dosłowne polecenie budowy i statystyki upuszczonych obiektów,
 - praca odbywa się na CPU, bez sieci.
 
@@ -275,7 +275,7 @@ sh "$SKILL_DIR/scripts/buduj-kafelki.sh" warstwa.pmtiles warstwa warstwa.geojson
 2. **GeoJSON poza EPSG:4326.** Kafelki w złym miejscu albo puste.
 3. **Zalany ekran.** Kilkanaście tysięcy znaków logu; przekieruj do pliku.
 4. **Pliki tymczasowe w `/tmp`.** Przy dużych warstwach wskaż `-t`.
-5. **Brak atrybucji dla OSM.** Licencja ODbL jej wymaga; dodaj `-A`.
+5. **Brak tekstu atrybucji w metadanych.** Dodaj `-A`.
 6. **Mieszane typy geometrii.** Eksport z OSM bez `--geometry-types` zawiera punkty obok wieloboków.
 7. **MBTiles zamiast PMTiles dla małych zbiorów.** Większy plik przez narzut kontenera.
 8. **Nazwa warstwy z nazwy pliku.** Ustaw `-l`, żeby klient mapy znał nazwę warstwy.
@@ -377,7 +377,6 @@ Przed budową sprawdź plik GeoJSON:
 - „Mapa ma być szybka”: kafelki wektorowe w PMTiles dają szybkie ładowanie przy hostingu statycznym.
 - „Warstwa ma być widoczna od daleka”: ustaw niski `-Z`, ale sprawdź, czy przy dużej liczbie obiektów
   nie potrzeba `--drop-densest-as-needed`.
-- „Dodaj dane OSM”: pamiętaj o atrybucji ODbL.
 - „Zrób podgląd”: archiwum podglądasz `pmtiles serve` na lokalnym porcie z `--public-url`.
 
 ## Raport z budowy kafelków
@@ -423,7 +422,6 @@ Nie; opcja `-zg` dobiera maksymalne przybliżenie z gęstości danych.
 - **PMTiles:** archiwum kafelków w jednym pliku, wygodne do hostingu statycznego.
 - **MBTiles:** archiwum kafelków w bazie SQLite.
 - **Przybliżenie (zoom):** poziom skali mapy; wyższy numer to większe szczegóły.
-- **ODbL:** licencja danych OpenStreetMap wymagająca atrybucji.
 - **Warstwa w kafelku:** nazwany zbiór obiektów w kafelku.
 
 ## Pliki paczki
@@ -435,14 +433,6 @@ Nie; opcja `-zg` dobiera maksymalne przybliżenie z gęstości danych.
 - `scripts/dane-probne.sh`: uruchom go, żeby zapisać dwie małe warstwy GeoJSON do prób i przepisów.
 - `scripts/buduj-kafelki.sh`: uruchom go, żeby zbudować kafelki z dziennikiem w pliku i krótkim podsumowaniem
   na ekranie.
-
-## Licencja programu
-
-`tippecanoe` jest wydany na licencji BSD-2-Clause (według `/usr/share/doc/tippecanoe/copyright`, © Protomaps
-LLC i Mapbox Inc.). Kilka wbudowanych bibliotek ma własne licencje: `flatbuffers` (Apache-2.0), nagłówki
-`mapbox/geometry.hpp` (ISC) i fragmenty Wagyu (BSL-1.0). Są to zależności wlinkowane w binarkę, a nie warunki
-dla wyników programu. Dane OpenStreetMap, z których zwykle budowane są kafelki, mają licencję ODbL i wymagają
-atrybucji „© OpenStreetMap contributors” przy publikacji.
 
 ---
 

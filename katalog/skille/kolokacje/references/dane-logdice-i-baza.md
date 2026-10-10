@@ -3,7 +3,7 @@ skill: kolokacje
 danaco-id: danaco-id-0408
 program: kolokacje
 plik: references/dane-logdice-i-baza.md
-temat: "Dane kolokacji: korpus FineWeb-2, miara logDice, wzorce, tabele bazy SQLite, Wikisłownik, próbka akapitów do konkordancji, licencje"
+temat: "Dane kolokacji: korpus FineWeb-2, miara logDice, wzorce, tabele bazy SQLite, Wikisłownik, próbka akapitów do konkordancji"
 ---
 
 # Dane kolokacji, logDice i baza SQLite
@@ -21,8 +21,7 @@ dotyczy programu `kolokacje` w wersji 1.0 (warsztat-copy z 1 października 2026)
 3. Wzorce kolokacji
 4. Baza SQLite
 5. Próbka akapitów do konkordancji
-6. Licencje i atrybucja
-7. Błędy związane z danymi
+6. Błędy związane z danymi
 
 ## 1. Źródła danych
 
@@ -87,18 +86,7 @@ Konkordancje (`--konkordancja N`) pochodzą z próbki około 350 tys. akapitów 
 Rzadkie frazy mogą nie dać trafień. Wzorzec może być wyrażeniem regularnym, na przykład `"\bwygodn\w+ but"`. Zdań z
 konkordancji nie kopiuje się do tekstów: to materiał badawczy, a prawa należą do autorów.
 
-## 6. Licencje i atrybucja
-
-| Zasób | Licencja |
-|---|---|
-| FineWeb-2 (HuggingFaceFW) | ODC-BY 1.0; baza zawiera statystyki (liczby, pary słów) i próbkę akapitów do analizy |
-| Wikisłownik | CC BY-SA 3.0 (także GFDL) |
-| Morfeusz 2 i SGJP | BSD-2-Clause |
-| wordfreq | Apache-2.0 (dane CC BY-SA 4.0) |
-
-Nie przenoś akapitów z korpusu do tekstów. Przy publikowaniu fragmentów Wikisłownika (definicji, przykładów) podaj źródło.
-
-## 7. Błędy związane z danymi
+## 6. Błędy związane z danymi
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|

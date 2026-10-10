@@ -1,4 +1,27 @@
-# Wzorce konfiguracji Vite dla projektów Danaco — pogłębienie
+---
+skill: vite
+danaco-id: danaco-id-1114
+program: vite
+plik: references/wzorce-konfiguracji.md
+temat: "Wtyczki frameworków, podział kodu w Vite 8 (rolldownOptions), proxy i tryby, optimizeDeps, kilka aplikacji pod podścieżkami, diagnoza różnic dev i build"
+---
+
+# Wzorce konfiguracji Vite
+
+Kiedy czytać ten plik: gdy projekt potrzebuje wtyczki frameworka (React, Vue, Svelte), ręcznego
+podziału kodu, proxy do backendu, trybów `.env`, kontroli pre-bundlowania zależności, wdrożenia kilku
+aplikacji pod podścieżkami albo gdy coś działa w `vite`, a nie działa w `vite preview`.
+
+## Proxy do backendu i tryby
+
+```js
+export default defineConfig({
+  server: { proxy: { '/api': 'http://127.0.0.1:9999' } },
+});
+```
+
+Żądania `/api/…` do serwera deweloperskiego trafiają do backendu bez problemów CORS. `vite build
+--mode staging` wczytuje `.env.staging` (po `.env`), a `import.meta.env.MODE` ma wartość `staging`.
 
 ## Wtyczki frameworkowe (instalowane per projekt)
 
@@ -72,12 +95,12 @@ export default defineConfig({
 
 Objaw problemu, który to rozwiązuje: błąd „does not provide an export named X" dla pakietu, który w
 rzeczywistości ten eksport ma — zwykle mieszanka CommonJS/ESM źle wykryta automatycznie; `--force`
-(przepis 11 głównego pliku) czyści cache tego mechanizmu, `optimizeDeps.include`/`exclude` kontroluje
+(opcja `--force`) czyści cache tego mechanizmu, `optimizeDeps.include`/`exclude` kontroluje
 go na stałe w configu.
 
 ## Wdrożenie wielu aplikacji Vite pod różnymi podścieżkami jednej domeny
 
-Typowy wzorzec przy skali ~30 projektów Danaco, gdzie kilka mniejszych aplikacji SPA dzieli jedną
+Wzorzec, gdy kilka mniejszych aplikacji SPA dzieli jedną
 domenę (np. `danaco.pl/panel/`, `danaco.pl/raporty/`):
 
 1. Każda aplikacja ma własny `vite.config.js` z `base` odpowiadającym jej podścieżce
@@ -102,3 +125,8 @@ Kolejność diagnostyki:
 4. Otwórz konsolę przeglądarki na stronie serwowanej przez `vite preview` (nie dev) — błędy specyficzne
    dla minifikacji/code splittingu (np. odwołanie do zmiennej usuniętej przez tree-shaking, jeśli kod
    polegał na efekcie ubocznym importu, który bundler uznał za nieużywany) pojawiają się tylko tu.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `vite` · danaco-id-1114 · plik `references/wzorce-konfiguracji.md`

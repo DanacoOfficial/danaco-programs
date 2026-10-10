@@ -16,7 +16,7 @@ fi
 
 wynik=$(tezaurus --json "$1" 2>&1)
 
-if ! printf '%s' "$wynik" | jq -e 'type == "array"' > /dev/null 2>&1; then
+if ! printf '%s' "$wynik" | jq -e 'type == "array" and length > 0' > /dev/null 2>&1; then
   echo "brak-w-tezaurusie"
   exit 1
 fi

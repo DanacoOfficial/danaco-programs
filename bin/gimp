@@ -1,1 +1,8 @@
-/usr/bin/gimp
+#!/bin/sh
+# GIMP 3.2.2 z pakietu Ubuntu (/usr/bin/gimp). Wtyczki Pythona GIMP-a (Python-Fu, python-fu-eval) startuja
+# przez "#!/usr/bin/env python3" i potrzebuja systemowego Pythona z PyGObject (modul gi); Python Danaco,
+# ktory jest pierwszy w PATH, go nie ma - stad /usr/bin na poczatku PATH tylko dla tego procesu.
+# Zmiana 2026-10-10 (przebudowa katalogu, zakres A11): wczesniej dowiazanie do /usr/bin/gimp.
+PATH="/usr/bin:$PATH"
+export PATH
+exec /usr/bin/gimp "$@"

@@ -1,0 +1,23 @@
+# skill: autossh
+# danaco-id: danaco-id-0248
+# program: autossh
+# plik: assets/tunel-autossh.service
+# Wzór jednostki systemd trwałego tunelu: port 5433 lokalnie → PostgreSQL klienta 127.0.0.1:5432.
+# Zmień Description, User, ścieżkę klucza, porty i alias hosta; klucz ma w authorized_keys serwera
+# ograniczenie: restrict,port-forwarding,permitopen="127.0.0.1:5432".
+[Unit]
+Description=Tunel SSH do bazy klienta
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=agent
+Environment=AUTOSSH_GATETIME=0
+ExecStart=/danaco-nexus/danaco-programs/bin/autossh -M 0 -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o BatchMode=yes -i /etc/danaco/tunele/klient-baza.key -L 127.0.0.1:5433:127.0.0.1:5432 tunel@baza.klient.pl
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `autossh` · danaco-id-0248 · plik `assets/tunel-autossh.service`

@@ -1,6 +1,7 @@
 ---
 name: cargo-pakowanie
 description: "Pakowanie aplikacji Rust do dystrybucji: cargo-deb 3.8 (.deb z automatycznymi zależnościami, metadane, changelog, kontrola lintian, test instalacji w kontenerze) i cargo-packager 0.11 (wiele formatów naraz: deb, AppImage, NSIS/MSI, dmg; podpis aktualizacji). Uczy, jak wygląda porządny pakiet, czym różnią się wyniki obu narzędzi i jak je sprawdzić. Sięgaj przy „zrób pakiet .deb z programu Rust”, „instalator dla klienta”, „lintian zgłasza błędy”, „cargo-deb czy cargo-packager”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Pakowanie Rust: cargo-deb i cargo-packager
@@ -130,13 +131,12 @@ Pełna konfiguracja (NSIS, WiX, dmg, pliki zasobów): `references/konfiguracja-p
 ## 4. Lista kontrolna pakietu
 
 1. Nazwa, wersja (semver z `Cargo.toml`), architektura, opis krótki i długi.
-2. `Maintainer` z adresem, `copyright`, licencja zgodna z `license` w `Cargo.toml`.
+2. `Maintainer` z adresem i `copyright` zgodne z metadanymi `Cargo.toml`.
 3. `Depends` zgodne z najstarszym wspieranym systemem (glibc!).
 4. Pliki w standardowych miejscach (`/usr/bin`, `/usr/share/doc/<nazwa>`, `/etc/<nazwa>` jako conffiles).
 5. `lintian` bez `E:`.
 6. Instalacja, uruchomienie i odinstalowanie (`dpkg -r`) w czystym kontenerze systemu docelowego.
 7. Suma `sha256sum` i changelog wydania.
-8. Licencje zależności — `cargo deny list` (skill `cargo-audyt-zaleznosci`) do dokumentacji pakietu.
 
 ## 5. Typowe błędy: objaw → przyczyna → naprawa
 
@@ -154,7 +154,5 @@ Pełna konfiguracja (NSIS, WiX, dmg, pliki zasobów): `references/konfiguracja-p
 
 - `cargo-kompilacja-krzyzowa` — binarki dla starszych glibc i Windows przed pakowaniem.
 - `appimage-budowanie` — AppImage ręcznie, kontrola glibc.
-- `cargo-audyt-zaleznosci` — licencje zależności do pliku `copyright`.
 - `podman` / kontenery — test instalacji w czystym systemie.
 
-Licencje: cargo-deb — MIT; cargo-packager — MIT/Apache-2.0.

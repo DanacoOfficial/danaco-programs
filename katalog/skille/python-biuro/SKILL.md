@@ -1,162 +1,164 @@
 ---
 name: python-biuro
-description: "Środowisko Pythona 3.13 z bibliotekami biurowymi na serwerze Danaco Nexus: `camelot` (wyciąganie tabel z PDF do CSV/Excel/JSON/Markdown), `docxcompose` (łączenie wielu plików DOCX z zachowaniem stylów i numeracji), `extract_msg` (odczyt wiadomości Outlook .msg — treść, nagłówki, załączniki) i `vobject` (wizytówki vCard i zdarzenia iCalendar). Sięgaj po ten skill, gdy zadanie mówi „wyciągnij tabelę z PDF do Excela/CSV”, „połącz te pliki Worda w jeden”, „otwórz/przeczytaj plik .msg z Outlooka”, „zaimportuj kontakty z pliku vCard/.vcf” albo „przeczytaj zdarzenie z pliku .ics”."
-license: >
-  camelot-py — MIT. docxcompose i python-docx (biblioteka pomocnicza) — MIT. vobject — Apache-2.0.
-  extract-msg — GNU GPL-3.0, silny copyleft — zaznaczone wyraźnie w sekcji 6.
+description: "Python 3.13 ze środowiskiem biurowym: camelot (tabele z PDF), docxcompose i python-docx (DOCX), extract-msg (poczta Outlook .msg), vobject (vCard i iCalendar), msoffcrypto-tool (pliki Office z hasłem), oletools, pandas i openpyxl. Używaj zawsze, gdy piszesz własny skrypt na tych bibliotekach: import kontaktów z CSV do vCard, zaproszenie .ics na spotkanie, odczyt wizytówek .vcf, odszyfrowanie DOCX lub XLSX z hasłem, tabele z PDF prosto do pandas, także gdy użytkownik nie wymienia środowiska. Gotowe polecenia mają własne skille: camelot, docxcompose, extract_msg."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0436
+  program: python-biuro
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "3.13.15"
 ---
 
-# python-biuro — tabele z PDF, łączenie DOCX, poczta .msg, vCard/iCalendar
+# python-biuro
 
-`python-biuro` → `/danaco-nexus/danaco-programs/dokumenty/python-biuro/srodowisko/bin/python` (3.13.15).
-Biblioteki: camelot-py 2.0.0 (+ opencv), docxcompose 2.2.0, python-docx 1.2.0, extract-msg 0.56.1,
-vobject 0.9.9. Polecenia `camelot`, `docxcompose`, `extract_msg` są też w PATH. Brak `pip` —
-wersje: `python-biuro -c "import importlib.metadata as m; print(m.version('camelot-py'))"`.
-Sprawdzone 02.10.2026 na danaco-nexus (pliki próbne w `$TMPDIR`).
+Interpreter Pythona z bibliotekami do dokumentów biurowych. Sięgaj po niego, gdy gotowe polecenie
+nie wystarcza i potrzebny jest własny skrypt. Środowisko nie ma `pip` — nie doinstalujesz w nim
+pakietu; brakująca biblioteka oznacza inne środowisko (`python-dokumenty-2`, `python-formaty`).
 
-## 1. Tabele z PDF — camelot
+## Na tym serwerze
 
-### Wiedza: co decyduje o jakości wyniku
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `python-biuro` → `/danaco-nexus/danaco-programs/dokumenty/python-biuro/srodowisko/bin/python` |
+| wersja | Python 3.13.15 |
+| biblioteki | camelot-py 2.0.0, docxcompose 2.2.0, python-docx 1.2.0, extract-msg 0.56.1, vobject 0.9.9, msoffcrypto-tool 6.0.0, oletools 0.60.2, pandas 3.0.6, openpyxl 3.1.5, pypdfium2 5.13.0, pytz, python-dateutil |
+| polecenia środowiska w PATH | `camelot`, `docxcompose`, `extract_msg` (osobne skille) |
+| brak | `pip`, matplotlib, reportlab, pypdf |
 
-- **PDF musi mieć warstwę tekstową.** Skan → `page-1 is image-based`, `Found 0 tables`, **kod 0**.
-  Najpierw OCR (`ocrmypdf -l pol`, skill `ocrmypdf`), diagnoza: `diagnoza_pdf.sh` ze skilla `pdftotext`.
-- **Tryb według tabeli:** `lattice` — tabele z liniami siatki (faktury, zestawienia z Excela/Worda),
-  najdokładniejszy; `network`/`stream` — tabele bez linii (wyrównanie tekstu); bez wskazania
-  obszaru łapią sąsiedni tekst (tytuł, „Razem”, inne tabele) jako wiersze.
-- **Tabela wielostronicowa** to dla camelot osobna tabela na każdej stronie, z powtórzonym
-  nagłówkiem (jeśli dokument go powtarza) — trzeba skleić i usunąć powtórzenia.
-- **Liczby w zapisie polskim** (`1 234,56`, twarde spacje) zostają tekstem — przed analizą zamiana.
-- **Miara jakości** — `parsing_report`: `accuracy` (≥ 95 dobrze), `whitespace` (odsetek pustych
-  komórek; wysoki = źle rozpoznane kolumny). Najmocniejsza kontrola: **suma kolumny = kwota „Razem”
-  z dokumentu**.
+Wersję biblioteki sprawdzisz tak:
+`python-biuro -c "import importlib.metadata as m; print(m.version('vobject'))"`.
 
-### Przepis główny — `references/tabele_pdf.py`
+## Przepisy
 
-```bash
-R=/danaco-nexus/danaco-programs/katalog/skille/python-biuro/references
-python-biuro $R/tabele_pdf.py zestawienie.pdf wynik.xlsx --suma "Wartość [zł]=1001608,37"
-```
-Czyta wszystkie strony (`--strony 1-end`), `lattice` z automatycznym przejściem na `network`, gdy 0
-tabel; pierwszy wiersz = nagłówek; usuwa powtórzone nagłówki; skleja tabele o tym samym nagłówku;
-zamienia liczby polskie na liczby (całkowite bez `.0`); wypisuje `accuracy/whitespace` każdej
-strony i porównuje sumę. Kod 0 — OK, 1 — ostrzeżenia, 2 — brak tabel.
+### Wizytówka vCard: zapis i kontrola odczytu
 
-Sprawdzone (PDF z WeasyPrint, 90 pozycji na 3 stronach, nagłówek powtarzany na każdej stronie):
-```
-strona 1: 44x4, accuracy 100.0, whitespace 0.0
-strona 2: 47x4, accuracy 100.0, whitespace 0.0
-strona 3: 2x4, accuracy 100.0, whitespace 0.0
-suma Wartość [zł]: 1001608.37 vs 1001608.37 -> ZGODNA
-zapisano wynik.csv: 90 wierszy, kolumny: ['Lp.', 'Produkt', 'Ilość', 'Wartość [zł]']
-```
-Czas 3 s.
-
-**Tabela bez linii** — wskaż obszar. Współrzędne słów weź z `pdftotext -tsv` (`left`, `top` w pt od
-**góry**), camelot liczy od **dołu**: `y = wysokość_strony − top`.
-```bash
-pdftotext -f 3 -l 3 -tsv plik.pdf - | awk -F'\t' '$12=="Miasto"||$12=="Łódź"{print $12,$7,$8,$10}'
-#  Miasto 65.69 153.73 …  Łódź 65.69 197.65 11.64    → obszar x1=60, y1=842−150, x2=540, y2=842−212
-python-biuro $R/tabele_pdf.py plik.pdf tab.csv --strony 3 --tryb network --obszar 60,692,540,630
-```
-Sprawdzone: bez `--obszar` network złapał 8 × 3 z końcówką poprzedniej tabeli, „Razem” i tytułem
-(accuracy 95, whitespace 25); z obszarem — czyste 3 wiersze × 3 kolumny, accuracy 100.
-
-CLI camelot (szybki podgląd): `camelot lattice -p 1-end -o wynik.csv plik.pdf` (każda tabela w
-osobnym pliku `wynik-page-1-table-1.csv`), `camelot network -T x1,y1,x2,y2 …`. W CLI nagłówek nie
-jest promowany — w pandas: `df.columns = df.iloc[0]; df = df[1:]`.
-
-## 2. Łączenie DOCX — docxcompose
-
-```bash
-docxcompose -o razem.docx umowa.docx zalacznik1.docx zalacznik2.docx   # pierwszy = master (style)
-```
-Sprawdzone 0,14 s; style nagłówków i numeracja list z każdego pliku zachowane. Czego **nie** robi:
-- numeracja list **nie jest ciągła** między plikami (druga lista zaczyna od 1.) — sprawdzone
-  `soffice → pdftotext`; ciągłość trzeba ustawić po scaleniu (Word: „Kontynuuj numerację” albo
-  `python-docx` — ten sam `w:numId`);
-- nie wstawia podziału strony — użyj API:
-```python
-from docx import Document; from docx.enum.text import WD_BREAK; from docxcompose.composer import Composer
-m = Document("umowa.docx"); c = Composer(m)
-for p in ["zalacznik1.docx", "zalacznik2.docx"]:
-    m.add_paragraph().add_run().add_break(WD_BREAK.PAGE); c.append(Document(p))
-c.save("razem.docx")
-```
-- style o tej samej nazwie, a innej definicji (np. „Normal” z innym krojem) przyjmują wygląd
-  mastera; `--preserve-styles` zachowuje wygląd dołączanych (kosztem mieszanych krojów).
-Bez `-o` pierwszy argument jest masterem — `docxcompose razem.docx a.docx` szuka nieistniejącego
-`razem.docx`.
-
-**Kontrola:** `soffice --headless --convert-to pdf razem.docx` + `pdftotext -layout razem.pdf -`
-(kolejność, numeracja, podziały stron), `python-docx`: liczba akapitów ≈ suma źródeł.
-
-## 3. Poczta Outlook .msg — extract_msg (tylko odczyt)
-
-```bash
-extract_msg --use-filename --out wynik wiadomosc.msg          # treść, nagłówki, załączniki do wynik/wiadomosc/
-extract_msg --json --out wynik wiadomosc.msg                   # treść i nagłówki jako JSON
-extract_msg --attachments-only --out zal wiadomosc.msg         # tylko załączniki
-extract_msg --dump-stdout wiadomosc.msg                        # treść na ekran
-```
-```python
-import extract_msg
-with extract_msg.openMsg("wiadomosc.msg") as m:
-    print(m.subject, m.sender, m.date)
-    typ = {1: "Do", 2: "DW", 3: "UDW"}
-    odbiorcy = {(r.email, typ.get(r.type)) for r in m.recipients}   # deduplikacja — próbka testowa miała 5 wpisów dla 3 osób
-    for a in m.attachments: a.save(customPath="zalaczniki")
-```
-- Bez `--use-filename` katalog wyniku nazywa się od daty i tematu (dla wiadomości bez daty:
-  `00-00-00_0000 MSG Test File`) — przy wielu plikach zawsze `--use-filename`.
-- `.msg` z treścią RTF/HTML: `m.body` (tekst), `m.htmlBody`; załączniki osadzone `.msg` to
-  zagnieżdżone wiadomości.
-- Dane osobowe (RODO): wyniki w katalogu zadania, nie w `~`; usuń po pracy.
-- `.eml` (standard MIME) czytaj modułem `email` z biblioteki standardowej, nie tą biblioteką.
-
-## 4. vCard i iCalendar — vobject
-
-```python
+```bash przepis
+python-biuro - <<'EOF'
 import vobject
-karty = list(vobject.readComponents(open("kontakty.vcf", encoding="utf-8").read()))   # wiele wizytówek
-k = karty[0]
-k.fn.value                      # 'Jan Kowalski' — pole proste: str
-k.org.value                     # ['Danaco Sp. z o.o.'] — pole strukturalne: lista
-k.n.value.family, k.n.value.given
-c = vobject.vCard()             # nowa wizytówka → VERSION:3.0 (sprawdzone)
-c.add("fn").value = "Anna Nowak"
+c = vobject.vCard()
 c.add("n").value = vobject.vcard.Name(family="Nowak", given="Anna")
+c.add("fn").value = "Anna Nowak"
 t = c.add("tel"); t.value = "+48601111222"; t.type_param = "CELL"
+c.add("org").value = ["Łódzka Spółka"]
 open("anna.vcf", "w", encoding="utf-8").write(c.serialize())
-ev = vobject.readOne(open("spotkanie.ics", encoding="utf-8").read()).vevent
-ev.summary.value, ev.dtstart.value, ev.location.value           # data ze strefą czasową
+k = vobject.readOne(open("anna.vcf", encoding="utf-8").read())
+print(k.fn.value, k.org.value, k.tel.value)
+EOF
+head -2 anna.vcf
+# oczekiwane: Anna Nowak ['Łódzka Spółka'] +48601111222
+# oczekiwane: VERSION:3.0
 ```
-Dobra wizytówka do importu (Google, Outlook, telefony): vCard 3.0, UTF-8, `FN` **i** `N` (bez `N`
-część klientów pokazuje pustą nazwę), telefon w formacie E.164 (`+48…` bez spacji), typ
-(`CELL`, `WORK`), e-mail z `type_param="WORK"`. Kontrola: odczytaj zapisany plik z powrotem
-(`vobject.readOne`) i porównaj pola. Wydarzenie `.ics` dla klienta: `DTSTART` ze strefą
-(`Europe/Warsaw`), `UID` unikalny, `SUMMARY`, `LOCATION`.
 
-## 5. Typowe błędy
+Wizytówka do importu potrzebuje `FN` i `N` (bez `N` część klientów pokazuje pustą nazwę), telefonu
+w zapisie E.164 i typu (`CELL`, `WORK`). Pole `org` jest listą, `fn` napisem — `k.org.value.lower()`
+kończy się `AttributeError`.
+
+### Kontakty z CSV do pliku .vcf
+
+```bash przepis
+printf 'imie,nazwisko,telefon,email,firma\nAnna,Nowak,601 111 222,anna@example.pl,Łódzka Spółka\nJan,Żółć,0048601222333,,\n' > k.csv
+python-biuro "$SKILL_DIR/scripts/kontakty_csv_do_vcf.py" k.csv kontakty.vcf
+grep -c BEGIN:VCARD kontakty.vcf
+grep TEL kontakty.vcf
+# oczekiwane: zapisano 2 wizytówek do kontakty.vcf, pominięto 0
+# oczekiwane: TEL;TYPE=CELL:+48601222333
+```
+
+Skrypt normalizuje numery do `+48…`, pomija wiersze bez imienia i nazwiska (kod 1, opis na stderr)
+i każdą wizytówkę sprawdza odczytem.
+
+### Zaproszenie .ics ze strefą Europe/Warsaw
+
+```bash przepis
+python-biuro - <<'EOF'
+import datetime, pytz, vobject
+cal = vobject.iCalendar()
+ev = cal.add("vevent")
+ev.add("uid").value = "spotkanie-2026-10-12@danaco"
+ev.add("summary").value = "Spotkanie w Łodzi"
+ev.add("location").value = "Łódź, ul. Piotrkowska 1"
+waw = pytz.timezone("Europe/Warsaw")
+ev.add("dtstart").value = waw.localize(datetime.datetime(2026, 10, 12, 9, 0))
+ev.add("dtend").value = waw.localize(datetime.datetime(2026, 10, 12, 10, 0))
+open("spotkanie.ics", "w", encoding="utf-8").write(cal.serialize())
+EOF
+grep DTSTART spotkanie.ics
+# oczekiwane: DTSTART;TZID=Europe/Warsaw:20261012T090000
+```
+
+Strefę podawaj przez `pytz`. `zoneinfo.ZoneInfo("Europe/Warsaw")` i `dateutil.tz.gettz` dają
+w vobject `TZID=CET` — kalendarz odbiorcy może wtedy źle przeliczyć godzinę po zmianie czasu.
+
+### Plik Office z hasłem: odszyfrowanie
+
+```bash przepis
+python-biuro - <<'EOF'
+import msoffcrypto; from docx import Document
+from msoffcrypto.format.ooxml import OOXMLFile
+d = Document(); d.add_paragraph("Poufne"); d.save("jawny.docx")
+with open("jawny.docx", "rb") as src, open("haslo.docx", "wb") as out:
+    OOXMLFile(src).encrypt("tajne", out)
+plik = msoffcrypto.OfficeFile(open("haslo.docx", "rb"))
+print("zaszyfrowany:", plik.is_encrypted())
+plik.load_key(password="tajne")
+with open("odszyfrowany.docx", "wb") as out:
+    plik.decrypt(out)
+print(Document("odszyfrowany.docx").paragraphs[0].text)
+EOF
+# oczekiwane: zaszyfrowany: True
+# oczekiwane: Poufne
+```
+
+Działa dla DOCX, XLSX i PPTX z hasłem otwarcia oraz starszych DOC i XLS. Hasło podaje
+właściciel pliku — trzymaj je w zmiennej środowiskowej, nie w skrypcie.
+
+### Tabele z PDF prosto do pandas
+
+```bash przepis
+cat > t.typ <<'EOF'
+#table(columns: 2, stroke: 0.5pt, [Pozycja], [Kwota], [Usługa], [100,00])
+EOF
+typst compile --ignore-system-fonts t.typ t.pdf
+python-biuro -c "
+import camelot
+df = camelot.read_pdf('t.pdf', pages='1-end')[0].df
+df.columns = df.iloc[0]; df = df[1:]
+print(df.iloc[0]['Pozycja'])"
+# oczekiwane: Usługa
+```
+
+Pełne zasady trybów, sklejania tabel wielostronicowych i kontroli sumy opisuje skill `camelot`.
+
+## Inne biblioteki środowiska
+
+- `docxcompose.composer.Composer` z `python-docx` — scalanie DOCX w skrypcie (skill `docxcompose`).
+- `extract_msg.openMsg("plik.msg")` — poczta Outlook (skill `extract_msg`).
+- `oletools`: `olevba plik.docm` wypisuje makra VBA, `oleid plik.doc` ocenia ryzyko pliku —
+  szersza analiza makr należy do dziedziny bezpieczeństwa.
+- `openpyxl` i `pandas` — zapis wyników do XLSX (`df.to_excel`).
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `Found 0 tables`, kod 0 | skan bez tekstu albo tabela bez linii | OCR / `--tryb network --obszar` |
-| tytuł, „Razem” w tabeli | `network` bez obszaru | `--obszar` |
-| 3 tabele zamiast jednej | tabela wielostronicowa | `tabele_pdf.py` (skleja) |
-| kolumna liczb jako tekst | zapis `1 234,56` | `tabele_pdf.py` albo `str.replace` przed `to_numeric` |
-| suma ≠ „Razem” | zgubiony/zdublowany wiersz, zła kolumna | `parsing_report`, podgląd strony `pdftoppm` |
-| numeracja w scalonym DOCX od 1 | docxcompose nie łączy liczników | popraw po scaleniu |
-| `file not found razem.docx` | brak `-o` | `docxcompose -o WYNIK MASTER …` |
-| dziwne nazwy katalogów z `.msg` | domyślne nazewnictwo po dacie i temacie | `--use-filename` |
-| `AttributeError` na `org.value.lower()` | pole strukturalne to lista | `k.org.value[0]` |
+| `No module named pip` | środowisko zamknięte | inne środowisko z potrzebną biblioteką |
+| `TZID=CET` w pliku .ics | strefa z `zoneinfo` albo `dateutil` | `pytz.timezone("Europe/Warsaw").localize(...)` |
+| pusta nazwa po imporcie vCard | brak pola `N` | dodaj `N` i `FN` |
+| `AttributeError` na `org.value` | pole strukturalne to lista | `k.org.value[0]` |
+| `msoffcrypto.exceptions.InvalidKeyError` | złe hasło | sprawdź hasło; plik bez hasła ma `is_encrypted()` = False |
+| `ModuleNotFoundError: matplotlib` | brak w środowisku | wykresy w `python-dane` |
 
-## 6. Łączenie z innymi programami i licencje
+Kiedy co innego: tabele z położeniem słów i tekst PDF — `python-dokumenty-2`; XLSX, ODS i inne
+formaty danych — `python-formaty`; konwersja dokumentów — `pandoc` albo `libreoffice`.
 
-`pdftotext` (diagnoza PDF, współrzędne `-tsv`), `ocrmypdf`/`tesseract` (OCR przed camelot),
-`python-dokumenty` (docling — tabele w dokumentach o złożonym układzie), `duckdb`/`python-dane`
-(analiza wyniku), `soffice` (konwersje DOCX↔PDF), `pandoc` (DOCX z Markdown).
+## Pliki paczki
 
-Licencje: camelot-py, docxcompose, python-docx — MIT; vobject — Apache-2.0; **extract-msg —
-GPL-3.0**: używanie jako narzędzia do odczytu jest swobodne, ale kodu, który importuje
-`extract_msg`, nie wolno rozpowszechniać w zamkniętym produkcie klienta (wtedy tylko jako osobny
-proces albo inna biblioteka).
+- `scripts/kontakty_csv_do_vcf.py` — sięgnij przy imporcie listy kontaktów z CSV lub arkusza do
+  telefonu, Google albo Outlooka.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-biuro` · danaco-id-0436 · plik `SKILL.md`

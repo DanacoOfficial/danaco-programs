@@ -17,6 +17,7 @@ Program instaluje się tutaj w wersji przenośnej (archiwum producenta, `uv`/`pn
 | `aplikacje/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. |
 | `bezpieczenstwo/` | Skanery podatności, sekretów i zależności oraz testy bezpieczeństwa. |
 | `bin/` | Polecenia uruchamiane po nazwie: dowiązania i nakładki do programów z pozostałych katalogów (pierwszy katalog PATH). |
+| `diagnostyka/` | Programy przenośne diagnostyki serwera (fio, stress-ng) zbudowane ze źródeł; narzędzia systemowe diagnostyki są w `bin/` jako dowiązania. |
 | `dokumenty/` | Formaty dokumentów: konwersja, PDF, OCR, EPUB, prezentacje i skład. |
 | `dzwiek/` | Nagrania, mowa, lektor i muzyka: przetwarzanie i synteza dźwięku. |
 | `grafika/` | Grafika wektorowa, projekt, kroje pisma, kolor i diagramy. |

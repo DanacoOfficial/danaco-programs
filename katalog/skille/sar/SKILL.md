@@ -1,7 +1,7 @@
 ---
 name: sar
 description: "sar z pakietu sysstat 12.7.7: historia obciążenia serwera Linux z plików /var/log/sysstat (CPU, pamięć, kolejka i load average, dyski, sieć, PSI) w dowolnym oknie czasu oraz pomiar na żywo; w paczce także iostat -x (wykorzystanie i opóźnienia dysków), pidstat (CPU, dysk i pamięć na proces), mpstat -P ALL (rdzenie) i sadf (eksport JSON i CSV). Sięgaj po ten skill przy zleceniach: co obciążało serwer w nocy albo wczoraj o 14, kiedy był szczyt CPU lub load average, czy dysk był wąskim gardłem (%util, await), który proces zjada CPU albo dysk, raport obciążenia z ostatnich dni, porównanie danaco-nexus i danaco-server. Liczby w polskim locale mają przecinek: do parsowania LC_ALL=C albo sadf -j."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program sar (sysstat): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie sar, iostat, pidstat, mpstat, sadf (bez roota); danaco-server: ten sam sysstat 12.7.7 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1202
@@ -239,7 +239,7 @@ LC_ALL=C sar -f dane.sa -q | grep -E 'runq-sz|Average:'
 ### Przepis 4: polskie locale zmienia zapis liczb
 
 ```bash przepis
-sar -o dane.sa 1 1 > /dev/null
+sar -o dane.sa 1 2 > /dev/null
 LC_ALL=pl_PL.UTF-8 sar -f dane.sa -u | tail -1
 LC_ALL=C sar -f dane.sa -u | tail -1
 # oczekiwane: Średnia:
@@ -435,13 +435,7 @@ aktywności w plikach, restart w ciągu dnia, dane tylko co 10 minut) i rekomend
 - Nie oceniaj NVMe po samym `%util`.
 - Nie zostawiaj `sar -o` w tle bez limitu próbek.
 
-## 23. Licencja programu
-
-- sysstat (`sar`, `iostat`, `pidstat`, `mpstat`, `sadf`, `sadc`): GPL-2.0-or-later
-  (`/usr/share/doc/sysstat/copyright`, autor Sébastien Godard).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 24. Pliki paczki
+## 23. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

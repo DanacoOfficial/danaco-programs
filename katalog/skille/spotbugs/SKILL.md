@@ -1,7 +1,7 @@
 ---
 name: spotbugs
 description: "SpotBugs 4.10.4 analizuje skompilowany kod bajtowy Javy i Kotlina (pliki .class, katalogi klas, JAR): dereferencje null, niezamknięte zasoby, błędne porównania, zła obsługa wyjątków, problemy współbieżności; raporty tekstowe, XML, HTML i SARIF dla CI. Sięgaj po ten skill przy zleceniach: przejrzyj kod Javy lub Kotlina analizatorem, znajdź błędy w klasach albo JAR bez źródeł, dodaj SpotBugs do CI, odczytaj kody zgłoszeń, wyłącz fałszywe alarmy, popraw wynik dla Kotlina. Podatności OWASP w tym samym kodzie to findsecbugs, reguły stylu na źródłach to pmd lub detekt."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program spotbugs: LGPL-2.1"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0886
@@ -65,7 +65,7 @@ Reguła: przegląd zaczynaj od `spotbugs`, potem `findsecbugs` na tych samych kl
 | ścieżka | `/danaco-nexus/danaco-programs/bin/spotbugs` |
 | wersja | 4.10.4 |
 | dziedzina w rejestrze | kod |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
+| stan w rejestrze | działa, zweryfikowano 2026-10-10 |
 | test działania | `spotbugs -textui -version` |
 | powiązane programy | `findsecbugs`, `pmd`, `detekt`, `mvn`, `gradle` |
 | biblioteka Kotlina | `/danaco-nexus/danaco-programs/kod/kotlin/program/kotlinc/lib/kotlin-stdlib.jar` |
@@ -256,11 +256,12 @@ mkdir klasy
 javac -d klasy Faktury.java
 n=$(spotbugs -textui -effort:max -low klasy | grep -cE '^[HML] ')
 echo zgloszen=$n
-# oczekiwane: zgloszen=9
+# oczekiwane: zgloszen=14
 ```
 
 Klasa `Faktury` zawiera SQL sklejany z parametru, niezamknięte zasoby, `String ==`, `new Random().nextInt()` i
-pole nigdy nieprzypisane. Pomiar z 02.10.2026: 9 zgłoszeń w 2,5 s.
+pole nigdy nieprzypisane. Pomiar z 10.10.2026 (SpotBugs 4.10.4, javac 21): 14 zgłoszeń w 5 s, w tym 4 typu
+`THROWS` o niskiej pewności (zbyt ogólne `throws Exception`).
 
 ### Przepis 4: kod wyjścia bez bramki i z bramką
 
@@ -269,7 +270,7 @@ cp $SKILL_DIR/assets/Przyklad.java .
 mkdir klasy
 javac -d klasy Przyklad.java
 spotbugs -textui -low -quiet klasy > /dev/null; echo bez-flagi=$?
-spotbugs -textui -low -quiet -exitcode klasy > /dev/null; echo z-flaga=$?
+spotbugs -textui -low -quiet -exitcode klasy > /dev/null || echo z-flaga=$?
 # oczekiwane: bez-flagi=0
 # oczekiwane: z-flaga=1
 ```
@@ -386,38 +387,7 @@ spotbugs -textui -effort:max -low -html -output spotbugs.html target/classes
 2. Dołącz `-auxclasspath` z zależnościami, jeśli raport zgłasza brakujące klasy.
 3. Numery wierszy w raporcie pojawią się tylko wtedy, gdy JAR zawiera informację debug.
 
-## 15. Lista kontrolna
-
-Przed analizą:
-
-- [ ] kod jest skompilowany świeżo,
-- [ ] wskazano katalog klas albo JAR,
-- [ ] zależności podano przez `-auxclasspath`,
-- [ ] próg dobrano do celu (`-high`, `-medium`, `-low`),
-- [ ] dla Kotlina nie użyto jaru z `-include-runtime`.
-
-Po analizie:
-
-- [ ] kod wyjścia zgodny z oczekiwaniem (z `-exitcode` w CI),
-- [ ] zgłoszenia kategorii `S` i `B` o pewności `H` przejrzane,
-- [ ] wyjątki zawężone i uzasadnione,
-- [ ] raport zapisany (SARIF, XML lub HTML).
-
-## 16. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| bajtkod | skompilowana postać kodu JVM, plik `.class` |
-| pewność | `H`, `M`, `L`: pewność wykrycia wzorca |
-| kategoria | grupa tematyczna zgłoszenia, jedna litera |
-| triage | wstępny podział zgłoszeń według ważności |
-| SARIF | format wymiany wyników analizy statycznej |
-| filtr | plik `FindBugsFilter` z regułami dopasowania |
-| baza zgłoszeń | zapisany stan zgłoszeń, od którego blokuje się tylko nowe |
-| `-auxclasspath` | ścieżka zależności, których `spotbugs` nie analizuje |
-| fałszywy alarm | zgłoszenie, które po przeglądzie okazało się błędne |
-
-## 17. Łączenie z innymi programami
+## 15. Łączenie z innymi programami
 
 - `findsecbugs`: ta sama analiza z wtyczką bezpieczeństwa.
 - `pmd`: reguły na źródłach, duplikaty (`pmd cpd`).
@@ -428,15 +398,7 @@ Po analizie:
 - `semgrep`: własne reguły bezpieczeństwa na źródle.
 - `mvn`, `gradle`: budowa projektu przed analizą.
 
-## 18. Licencja programu
-
-- `spotbugs`: LGPL-2.1.
-- Find Security Bugs (osobny program `findsecbugs`): LGPL-3.0.
-- `pmd` (osobny program): BSD (styl BSD-4-Clause).
-
-Licencje dotyczą programów, nie raportów z ich użycia.
-
-## 19. Pliki paczki
+## 16. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

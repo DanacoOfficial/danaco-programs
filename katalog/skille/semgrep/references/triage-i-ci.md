@@ -1,10 +1,20 @@
+---
+skill: semgrep
+danaco-id: danaco-id-0086
+program: semgrep
+plik: references/triage-i-ci.md
+temat: "Dobór reguł, triage trafień, nosemgrep, tryb PR, CI i wydajność"
+---
+
 # Triage trafień, wyciszanie, tryb PR, CI
 
-Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/bramka-sast.sh`, `examples/01` i `examples/02`).
+Kiedy czytać ten plik: gdy masz wynik skanu do oceny (scalanie miejsc, prawdziwe i fałszywe trafienia, wyciszanie), wdrażasz bramkę w PR lub CI albo skan dużego repozytorium trwa za długo.
+
+Sprawdzone 02.10.2026 (semgrep 1.177.0, `scripts/bramka-sast.sh`, aplikacja próbna Flask + JS).
 
 ## 1. Dobór reguł – mniej szumu, te same znaleziska
 
-| Zestaw | Aplikacja Flask + JS z przykładu 01 | Czas |
+| Zestaw | Aplikacja próbna Flask + JS | Czas |
 |---|---|---|
 | cały `python` + cały `javascript` + `generic/secrets` | 29 trafień; m.in. reguły **Django i SQLAlchemy** na kodzie Flask (duplikaty) | 10,4 s |
 | `python/lang,flask,requests` + `javascript/lang,browser` + `generic/secrets` | 24 trafienia w 13 miejscach, te same podatności | 7,2 s |
@@ -24,8 +34,8 @@ rejestr – reguły innych frameworków dublują i mylą.
    deserializacja), czy po drodze jest walidacja.
 4. **Klasyfikuj:** prawdziwe → poprawka; fałszywe → `nosemgrep` z uzasadnieniem albo poprawka reguły
    własnej (+ przypadek `ok` w teście); „akceptowane ryzyko” → decyzja z datą przeglądu.
-5. **Poprawka usuwa przyczynę, nie objaw:** `shell=False` przy wciąż sklejanym poleceniu to nadal błąd
-   (przykład autopoprawki w `srodowisko-opcje-przepisy.md`); docelowo lista argumentów + lista dozwolonych wartości.
+5. **Poprawka usuwa przyczynę, nie objaw:** `shell=False` przy wciąż sklejanym poleceniu to nadal błąd;
+   docelowo lista argumentów + lista dozwolonych wartości.
 
 ## 3. Wyciszanie `nosemgrep`
 
@@ -71,3 +81,8 @@ semgrep scan … --severity ERROR   # tylko reguły o wadze ERROR
 - `--exclude node_modules --exclude .venv --exclude dist --exclude vendor` (bramka robi to sama).
 - `--timeout 30` na regułę/plik – chroni przed patologicznymi plikami (wygenerowane, zminifikowane).
 - Tryb PR (`--baseline`) skraca czas o tyle, ile plików się nie zmieniło.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `semgrep` · danaco-id-0086 · plik `references/triage-i-ci.md`

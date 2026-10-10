@@ -71,7 +71,7 @@ materiałów jako ostatnia bramka jakości. To przegląd tekstowy bez ryzyka prz
 | `plik.cleaned.cleaned.jpg` | wzorzec `*.jpg` dopasował wynik poprzedniego uruchomienia | `scripts/czysc-katalog.sh` albo filtr `.cleaned.` we wzorcu |
 | oryginał zniknął | użyto `--inplace` | brak cofnięcia; kopia przed operacją, wykonana własnym narzędziem |
 | zostały dane o autorze w PDF | czyszczenie tylko słownika Info | `mat2` czyści jednocześnie słownik Info i strumień XMP; inne narzędzia mogą tylko jedno |
-| nie da się zachować jednego pola (licencja, prawa autorskie) | `mat2` działa binarnie | `exiftool` z jawną listą pól do usunięcia |
+| nie da się zachować jednego pola (np. prawa autorskie) | `mat2` działa binarnie | `exiftool` z jawną listą pól do usunięcia |
 | `something went wrong` bez opisu | PDF zaszyfrowany hasłem | sekcja 5 |
 | `format (None) is not supported` | format spoza listy | inne narzędzie dla tego pliku |
 | brak wyjścia JSON | `--show` drukuje tekst | parsuj format `klucz: wartość`; plik od pliku oddziela nagłówek `[+] Metadata for ...:` |

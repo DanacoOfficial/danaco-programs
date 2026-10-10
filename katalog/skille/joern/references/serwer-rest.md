@@ -52,7 +52,7 @@ API jest asynchroniczne:
 1. `POST /query` z treścią `{"query": "1+1"}` zwraca natychmiast `{"success":true,"uuid":"..."}`.
    Zwracany jest tylko identyfikator, nie wynik.
 2. `GET /result/<uuid>` zwraca wynik: `{"success":true,"uuid":"...","stdout":"...val res0: Int = 2\n"}`.
-   Wynik zapytania `1+1` to wiersz `val res0: Int = 2` w polu `stdout`.
+   Wynik zapytania `1+1` to wiersz `val resN: Int = 2` w polu `stdout` (numer N zależy od liczby wcześniejszych wyrażeń, z kodami kolorów ANSI).
 3. `GET /query` (bez POST) zwraca kod HTTP 405 (Method Not Allowed).
 
 Przykład z `curl`:

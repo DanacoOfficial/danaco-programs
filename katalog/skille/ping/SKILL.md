@@ -1,7 +1,7 @@
 ---
 name: ping
 description: "ping z iputils 20250605: sprawdzenie osiągalności hosta przez ICMP echo, pomiar strat i opóźnień (rtt min/avg/max/mdev), IPv4 i IPv6, test MTU ścieżki z -M do -s, oraz tracepath z tego samego pakietu: ścieżka i PMTU bez roota. Działa bez sudo (cap_net_raw) na danaco-nexus i danaco-server. Sięgaj po ten skill obowiązkowo przy zleceniach: czy serwer odpowiada, czy sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack działa, gubi pakiety, rosną opóźnienia, jaka jest strata do bramy, jakie MTU przejdzie przez tunel, którędy idą pakiety do hosta, porównanie z mtr. Zawsze z limitem -c i -W, wynik oceniaj po podsumowaniu, nie po pojedynczym pakiecie."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ping (iputils): BSD-3-Clause; tracepath (iputils): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie ping i tracepath, bez roota; danaco-server: /usr/bin/ping i /usr/bin/tracepath z iputils 20250605 przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1210
@@ -433,13 +433,7 @@ przy krótkiej próbie jeden zgubiony pakiet na początku nie świadczy o proble
 **Czy mogę pingować adres rozgłoszeniowy?** Tylko z `-b`; w diagnozie serwerów nie ma takiej potrzeby,
 a odpowiedzi wielu hostów zaciemniają wynik (`DUP!`).
 
-## 20. Licencja programu
-
-- `ping` (iputils): licencja BSD 3-klauzulowa (`/usr/share/doc/iputils-ping/copyright`).
-- `tracepath` (iputils): GNU GPL w wersji 2 lub późniejszej (`/usr/share/doc/iputils-tracepath/copyright`).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

@@ -1,0 +1,10 @@
+# skill: oapi-codegen · danaco-id-0805 · program: oapi-codegen · plik: assets/cfg.yaml
+# Modele, klient i serwer net/http w trybie strict do jednego pliku.
+package: faktury
+output: faktury/gen.go
+generate:
+  models: true
+  client: true
+  std-http-server: true
+  strict-server: true
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

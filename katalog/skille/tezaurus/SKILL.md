@@ -1,8 +1,8 @@
 ---
 name: tezaurus
 description: "tezaurus (mythes-pl 1.5): synonimy polskich słów z tezaurusa OpenOffice.org, pogrupowane według znaczeń, z pojęciami nadrzędnymi i podrzędnymi oraz kwalifikatorami rejestru; działa offline, bez sieci i modeli, wynik tekstowy albo JSON (opcja json). OBOWIĄZKOWO użyj do znalezienia zamiennika powtarzanego słowa, wariantów przymiotników w haśle lub tekście reklamowym i do urozmaicenia tekstu. Przyjmuje wyłącznie formę podstawową pojedynczego słowa: odmienione słowo daje brak w tezaurusie, a synonimy wymagają odmiany do formy ze zdania. Synonimy z hierarchią znaczeń i definicjami daje python-tekst-pl (Słowosieć 4.2)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program tezaurus: narzędzie wewnętrzne Danaco; dane tezaurusa OpenOffice.org (mythes-pl): LGPL"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0458
   program: tezaurus
@@ -41,10 +41,10 @@ program wymaga formy podstawowej.
 | warianty przymiotników w haśle | `tezaurus` | sprawdź rejestr |
 | lista synonimów bez kwalifikatorów | `scripts/lista-synonimow.sh` | gotowa lista |
 | synonimy z hierarchią znaczeń i definicjami | `python-tekst-pl` | Słowosieć 4.2 |
-| rankowane synonimy z częstością | `synonimy` (skill `copy-slowo`) | bogatszy wynik |
+| rankowane synonimy z częstością | `synonimy` | bogatszy wynik |
 | lematyzacja słowa odmienionego | `python-tekst-pl`, `python-nlp-pl` | przed `tezaurus` |
-| odmiana zamiennika | `odmiana` (skill `copy-slowo`) | po wyborze |
-| naturalne połączenia wyrazów | `kolokacje` (skill `copy-slowo`) | po wyborze |
+| odmiana zamiennika | `odmiana` | po wyborze |
+| naturalne połączenia wyrazów | `kolokacje` | po wyborze |
 | podobieństwo znaczeniowe zdań | `sentence-transformers` | miary, nie słownik |
 | korekta pisowni | `copy-sprawdz`, `hunspell` | po podmianie |
 
@@ -80,7 +80,7 @@ Program niczego nie zapisuje na dysku i nie wymaga sieci. Wynik kieruj do pliku 
 4. **Rejestr.** Do tekstu firmowego bierz słowa bez kwalifikatorów.
 5. **Pojęcia podrzędne to nie zamienniki.** Są węższe znaczeniowo.
 6. **Odmiana po stronie użytkownika.** Zamiennik odmień do formy ze zdania.
-7. **Treść zamiast kodu wyjścia.** Kod wyjścia dla "brak w tezaurusie" bywa różny; sprawdzaj treść odpowiedzi.
+7. **Treść zamiast kodu wyjścia.** Dla słowa spoza tezaurusa tryb tekstowy kończy się kodem 1, a `--json` zwraca `[]` z kodem 0; sprawdzaj treść odpowiedzi (pustą tablicę).
 
 ## Wywołania
 
@@ -103,8 +103,8 @@ Przepisy uruchamiane nie wymagają plików ani sieci. Korzystają z danych syste
 ### Przepis 1: kod wyjścia dla słowa w tezaurusie
 
 ```bash przepis
-tezaurus 'piękny' > /dev/null
-echo "kod=$?"
+tezaurus 'piękny' > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=0
 ```
 
@@ -132,7 +132,7 @@ tezaurus szybki | grep -o 'pojęcie podrzędne' | sort -u
 ### Przepis 5: forma odmieniona nie jest znajdowana
 
 ```bash przepis
-tezaurus domu 2>&1 | grep -o 'brak w tezaurusie' | sort -u
+(tezaurus domu 2>&1 || true) | grep -o 'brak w tezaurusie' | sort -u
 # oczekiwane: brak w tezaurusie
 ```
 
@@ -153,7 +153,7 @@ tezaurus Oferta 2>&1 | grep -c 'brak w tezaurusie' || true
 ### Przepis 8: słowo nieistniejące
 
 ```bash przepis
-tezaurus xyzzynieistniejeslowo 2>&1 | grep -o 'brak w tezaurusie' | sort -u
+(tezaurus xyzzynieistniejeslowo 2>&1 || true) | grep -o 'brak w tezaurusie' | sort -u
 # oczekiwane: brak w tezaurusie
 ```
 
@@ -344,7 +344,7 @@ Program działa lokalnie i nie wysyła słów na zewnątrz. Teksty klientów zap
 ## Łączenie z innymi programami
 
 1. `python-tekst-pl` i `python-nlp-pl` lematyzują słowa i zapewniają odmianę.
-2. `copy-slowo` (`synonimy`, `kolokacje`, `odmiana`) uzupełnia wybór zamiennika.
+2. `synonimy`, `kolokacje` i `odmiana` uzupełniają wybór zamiennika.
 3. `copy-analiza` wykrywa wypełniacze, a `copy-sprawdz` kontroluje poprawność.
 4. `dziel-wyrazy` jest ostatnim krokiem przed składem.
 5. `jq` przetwarza wynik w formacie JSON.
@@ -412,7 +412,7 @@ Tak, ale każdy sprawdź pod kątem rejestru i łączliwości; zbyt wiele różn
 Nie. Puste słowo należy zastąpić faktem lub liczbą; synonim zachowuje pustkę w innej formie.
 
 **Gdzie szukać odmiany zamiennika?**
-W narzędziach `python-tekst-pl` i `odmiana` ze skilla `copy-slowo`.
+W narzędziach `python-tekst-pl` i `odmiana`.
 
 ## Słownik pojęć
 
@@ -437,12 +437,6 @@ zamawiającemu, że potrzebny jest dodatkowy krok lematyzacji, odmiany i kontrol
   albo ustalasz rejestr i odmianę zamiennika.
 - `scripts/lista-synonimow.sh`: uruchom go z formą podstawową słowa, żeby dostać posortowaną listę synonimów bez wpisów z kwalifikatorami lub komunikat
   `brak-w-tezaurusie`.
-
-## Licencja programu
-
-`tezaurus` jest narzędziem wewnętrznym Danaco. Dane słownikowe pochodzą z tezaurusa OpenOffice.org (`mythes-pl`) na licencji LGPL; użycie komercyjne jest
-dozwolone, a przy redystrybucji samych danych słownikowych trzeba zachować notę licencyjną pakietu. Wyniki pojedynczych zapytań wstawione do tekstu nie
-niosą dodatkowych zobowiązań licencyjnych.
 
 ---
 

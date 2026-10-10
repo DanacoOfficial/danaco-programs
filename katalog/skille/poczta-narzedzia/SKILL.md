@@ -1,7 +1,7 @@
 ---
 name: poczta-narzedzia
 description: Narzędzia poczty i kalendarza — testowy przechwytywacz SMTP z podglądem i REST API (`mailpit`), klient poczty CLI dla IMAP/SMTP/JMAP/Maildir z wynikiem JSON (`himalaya`), oraz środowisko `python-komunikacja` z bibliotekami IMAPClient, caldav, icalendar i recurring-ical-events. Sięgaj po ten skill, gdy trzeba przetestować wysyłkę poczty transakcyjnej aplikacji klienta BEZ ryzyka wysłania czegokolwiek na prawdziwy adres, przygotować/odczytać wiadomość w lokalnym formacie Maildir, albo wygenerować/rozwinąć cykliczne zdarzenie kalendarzowe (iCalendar/RRULE) w pełni offline.
-license: Mailpit — licencja MIT. Himalaya — licencja MIT. IMAPClient — licencja New BSD. caldav — licencja GNU GPLv3. icalendar — licencja BSD-2-Clause. recurring-ical-events — licencja LGPL-3.0. Wszystkie wolne, bez ograniczeń komercyjnych.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # poczta-narzedzia — mailpit, himalaya, python-komunikacja
@@ -166,8 +166,3 @@ pomiar: skill `kalendarz-i-kontakty-caldav`, sekcja 2). Zaproszenie mailem: plik
 
 IMAP (`imapclient`) i CalDAV (`caldav`) wymagają serwera: CalDAV sprawdzisz lokalnie na `radicale`;
 dla IMAP na tym serwerze nie ma instancji testowej — kod przygotuj, uruchom u klienta.
-
-## 6. Licencje
-
-Mailpit, himalaya — MIT; IMAPClient — BSD; caldav — GPL-3.0; icalendar — BSD-2-Clause;
-recurring-ical-events — LGPL-3.0.

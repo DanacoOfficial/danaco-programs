@@ -61,9 +61,12 @@ Trzy wyjścia z błędu konwersji, wybierz świadomie:
 **a) Jawne typy i zapis odrzuconych wierszy (zalecane):**
 
 ```sql
-SELECT count(*) FROM read_csv('brudne.csv', types={'kwota':'DOUBLE'}, store_rejects=true, ignore_errors=true);
+CREATE TABLE t AS FROM read_csv('brudne.csv', types={'kwota':'DOUBLE'}, store_rejects=true);
 SELECT line, error_type, csv_line FROM reject_errors ORDER BY line;
 ```
+
+Samo `SELECT count(*) FROM read_csv(...)` nie czyta kolumn, więc konwersja się nie wykonuje, błędny
+wiersz jest liczony, a `reject_errors` zostaje pusta (sprawdzone w DuckDB 1.5.5).
 
 Tabela `reject_errors` istnieje tylko w tej samej sesji, więc oba zapytania wykonaj w jednym
 wywołaniu `duckdb -c "...; ..."`. Typowe typy błędów to `CAST` (zła konwersja) i `TOO MANY COLUMNS`

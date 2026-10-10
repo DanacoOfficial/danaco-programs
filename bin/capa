@@ -1,0 +1,3 @@
+#!/bin/sh
+# capa (Mandiant): rozpoznaje mozliwosci plikow wykonywalnych PE, ELF i .NET wedlug wbudowanych regul.
+exec /danaco-nexus/danaco-programs/bezpieczenstwo/capa/program/capa "$@"

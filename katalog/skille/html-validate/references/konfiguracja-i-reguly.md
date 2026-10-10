@@ -8,11 +8,11 @@ temat: "html-validate 11.16.1: preset recommended, plik .htmlvalidate.json z ext
 
 # Konfiguracja i reguły html-validate
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy chcesz wyłączyć lub dodać regułę, wynik różni się od validator.w3.org albo nie wiesz, które reguły są aktywne dla pliku. Fakty z rejestru (html-validate 11.16.1, zweryfikowano 2026-10-01) i z prób.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy chcesz wyłączyć lub dodać regułę, wynik różni się od validator.w3.org albo nie wiesz, które reguły są aktywne dla pliku. Fakty z prób html-validate 11.16.1 (2026-10-10).
 
 ## Preset domyślny
 
-- Bez pliku `.htmlvalidate.json` działa preset `html-validate:recommended` z regułami WCAG.
+- Bez pliku `.htmlvalidate.json` działa preset `html-validate:recommended` z regułami WCAG. Inne presety (`-p` albo `extends`): `standard`, `a11y`, `document`, `prettier`; kilka naraz po przecinku.
 - Wyniki różnią się od validator.w3.org, który sprawdza zgodność ze specyfikacją WHATWG; zgodność ze specyfikacją sprawdzaj programem `vnu`.
 - Domyślny preset nie wychwytuje wszystkiego: w próbie plik z dwoma nagłówkami `<h1>` i obsługą zdarzenia `onclick` w atrybucie nie dał zgłoszeń z tych powodów.
 
@@ -36,9 +36,9 @@ Zapisz plik `.htmlvalidate.json` w katalogu projektu (albo wskaż inny opcją `-
 
 ## Pułapka: pojedyncza flaga --rule
 
-- W próbie polecenie z flagą `--rule "wcag/h37:off"` wyłączyło oba zgłaszane błędy (kod wyjścia 0, brak zgłoszeń), choć flaga dotyczyła jednej reguły.
-- Pojedyncza flaga może nie scalać się z presetem `recommended` tak, jak się spodziewasz.
-- Do precyzyjnego nadpisywania reguł używaj pliku konfiguracyjnego z jawnym `extends`.
+- `--rule` bez `-p` zastępuje cały preset: `--rule "wcag/h37:off"` dało kod 0 i brak zgłoszeń, bo poza wyłączoną regułą nie została żadna inna.
+- Z jawnym presetem flaga się scala: `-p recommended --rule "wcag/h37:off"` zostawiło błąd o brakującym `lang`.
+- Na stałe nadpisuj reguły w pliku konfiguracyjnym z jawnym `extends`.
 
 ## Podgląd efektywnej konfiguracji
 

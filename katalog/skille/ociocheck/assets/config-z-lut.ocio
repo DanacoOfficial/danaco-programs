@@ -1,0 +1,18 @@
+ocio_profile_version: 2
+# skill: ociocheck · danaco-id: danaco-id-0585 · program: ociocheck · plik: assets/config-z-lut.ocio
+# Minimalna konfiguracja OCIO z jednym plikiem LUT (luts/marka.cube) w widoku wyświetlania.
+search_path: luts
+roles:
+  default: liniowa
+  scene_linear: liniowa
+displays:
+  sRGB:
+    - !<View> {name: Standard, colorspace: wyswietlacz}
+colorspaces:
+  - !<ColorSpace>
+    name: liniowa
+  - !<ColorSpace>
+    name: wyswietlacz
+    from_scene_reference: !<FileTransform> {src: marka.cube, interpolation: tetrahedral}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ociocheck` · danaco-id-0585 · plik `assets/config-z-lut.ocio`

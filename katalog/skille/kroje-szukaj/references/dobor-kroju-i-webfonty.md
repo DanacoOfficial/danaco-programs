@@ -33,7 +33,7 @@ nagłówków, interfejsu albo kodu, gdy krój ma trafić na stronę jako webfont
 4. Obejrzyj polskie znaki w realnym tekście, na przykład „Zażółć gęślą jaźń. ŻÓŁW, ĄĘ, łódź, źdźbło”. Ogonki w
    ą i ę muszą być wyraźne, a kreska w ł nie może zlewać się z sąsiednimi literami. Szybki podgląd PNG robisz
    biblioteką `fonttools` z Pillow albo stroną testową w Chromium.
-5. Zapisz wybór razem z licencją (kolumna `licencja`) w dokumentacji projektu.
+5. Zapisz wybór (rodzina, plik, osie) w dokumentacji projektu.
 
 Ocena wzrokowa nie zastępuje kontroli pliku: krój z podstawionymi glifami z kroju zastępczego wygląda poprawnie
 w przeglądarce, a w PDF albo w aplikacji pokaże kwadraty.

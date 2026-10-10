@@ -1,7 +1,7 @@
 ---
 name: docker
 description: "docker: klient demona Docker 29.1.3 (docker.io) do diagnozy kontenerów na hoście danaco-nexus i przez SSH na danaco-server: lista i stan kontenerów (ps -a --format), inspect (State, RestartCount, Health, OOMKilled, kod wyjścia), dzienniki kontenera (logs --since --tail), zużycie zasobów (stats --no-stream), zajętość dysku (system df), zdarzenia (events --since --until) i projekty Compose (compose ls, compose ps, compose config). Sięgaj po ten skill przy zleceniach: dlaczego kontener się restartuje, kontener niezdrowy albo zabity przez OOM, co zajmuje miejsce w dockerze, pokaż logi kontenera, które projekty compose działają, sprawdź plik compose. Operacje zmieniające (rm, prune, restart, stop, compose down) wolno tylko opisać jako ostrzeżenie, nie wykonywać; kontenery rootless bez demona to osobny program podman."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program docker (docker.io, Moby): Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie docker, konto admin w grupie docker (bez sudo); danaco-server: ssh danaco-server docker (ta sama wersja 29.1.3); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1211
@@ -266,6 +266,7 @@ docker compose -f $SKILL_DIR/assets/compose-proba.yaml config | grep -E 'host_ip
 ```bash przepis
 docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}' | head -n 8
 echo "próbka stats zakończona"
+# oczekiwane: próbka stats zakończona
 ```
 
 ### Przepis 12: ostatnie wiersze dziennika z czasem
@@ -274,6 +275,7 @@ echo "próbka stats zakończona"
 nazwa=$(docker ps --format '{{.Names}}' | head -n 1)
 [ -n "$nazwa" ] && docker logs --since 30m --tail 3 -t "$nazwa" 2>&1 | cut -c1-160
 echo "odczyt dziennika zakończony"
+# oczekiwane: odczyt dziennika zakończony
 ```
 
 ### Przepis 13: wynik ostatnich kontroli zdrowia
@@ -284,6 +286,7 @@ if [ -n "$nazwa" ]; then
   docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}' "$nazwa" | head -n 3
 fi
 echo "zdrowie sprawdzone"
+# oczekiwane: zdrowie sprawdzone
 ```
 
 ### Przepis 14: ten sam przegląd na danaco-server
@@ -441,14 +444,7 @@ kontenerów demona `docker`.
 **Jak sprawdzić, który plik Compose uruchomił projekt?** `docker compose ls -a --format json`, pole
 `ConfigFiles`; po kilku wdrożeniach lista może zawierać pliki kilku wersji.
 
-## 22. Licencja programu
-
-- `docker` (Docker Engine, projekt Moby, pakiet `docker.io`): Apache-2.0; części zależności na
-  licencjach Expat (MIT), BSD-2-Clause i BSD-3-Clause (`/usr/share/doc/docker.io/copyright`).
-- Wtyczka Compose (`docker-compose-v2`): Apache-2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

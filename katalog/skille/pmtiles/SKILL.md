@@ -1,7 +1,7 @@
 ---
 name: pmtiles
 description: "pmtiles (go-pmtiles 1.31.2) obsługuje archiwa kafelków PMTiles: podgląd metadanych (show, TileJSON), weryfikacja spójności nagłówka (verify), wycinanie regionu z większego archiwum (extract), konwersja z MBTiles (convert) i lokalny serwer kafli Z/X/Y (serve). Sięgaj po ten skill przy zleceniach: wytnij region z PMTiles, sprawdź plik kafelków, zamień MBTiles na PMTiles, podejrzyj metadane i atrybucję mapy, uruchom lokalny podgląd kafelków, napraw błąd MinZoom nie zgadza się z kafelkami. Sam pmtiles kafelków nie tworzy: z GeoJSON buduje je tippecanoe, z danych OSM planetiler."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program pmtiles (go-pmtiles): BSD-3-Clause; dane OpenStreetMap: ODbL"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0190
@@ -57,7 +57,6 @@ Czego `pmtiles` nie robi:
 | binarka | `/danaco-nexus/danaco-programs/kod/pmtiles/program/pmtiles` (statyczna, Go) |
 | wersja | 1.31.2 |
 | dziedzina w rejestrze | dane |
-| stan w rejestrze | działa, zweryfikowano 2026-10-01 |
 | test działania | `pmtiles version` (nie `--version`) |
 | powiązane programy | `tippecanoe`, `planetiler`, `caddy` |
 
@@ -149,7 +148,7 @@ pmtiles verify mapa.pmtiles && echo archiwum-spojne
 sh $SKILL_DIR/scripts/zbuduj-archiwa.sh
 pmtiles extract mapa.pmtiles wycinek.pmtiles --bbox=7.415,43.725,7.425,43.735
 test -s wycinek.pmtiles && echo wycinek-gotowy
-pmtiles extract mapa.pmtiles wycinek.pmtiles --bbox=7.415,43.725,7.425,43.735 --force 2>&1 | grep -o 'unknown flag --force'
+{ pmtiles extract mapa.pmtiles wycinek.pmtiles --bbox=7.415,43.725,7.425,43.735 --force 2>&1 || true; } | grep -o 'unknown flag --force'
 # limit: 300
 # oczekiwane: wycinek-gotowy
 # oczekiwane: unknown flag --force
@@ -290,7 +289,7 @@ Sprawdzone 02.10.2026:
 | Operacja | Wynik |
 |---|---|
 | `verify` poprawnego archiwum | 46 µs, kod 0 |
-| `verify` bez `--minzoom` w budowie | kod 1, `header MinZoom=0 does not match min tile z 8` |
+| `verify` bez `--minzoom` w budowie | kod 1, `header MinZoom=0 does not match min tile z 8` (na `assets/maly.osm` z 9) |
 | `convert` MBTiles (11 kafli) | 2,24 ms |
 | `extract` regionu | 0,43 ms |
 | `serve` z `--public-url` | `/NAZWA.json` 200, TileJSON 841 B |
@@ -429,12 +428,7 @@ Zasady notatki:
 - Po zatrzymaniu procesu sprawdź, że port jest wolny.
 - Nie serwuj katalogu domowego ani katalogów z innymi danymi niż archiwa przeznaczone do podglądu.
 
-## 21. Licencja programu
-
-`pmtiles` (go-pmtiles): BSD-3-Clause, © 2021 Protomaps LLC. Dane OpenStreetMap w kafelkach: ODbL, wymagana
-atrybucja „© OpenStreetMap contributors”.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

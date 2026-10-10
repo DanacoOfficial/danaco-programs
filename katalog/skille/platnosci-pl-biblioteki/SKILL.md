@@ -1,7 +1,7 @@
 ---
 name: platnosci-pl-biblioteki
 description: "Biblioteki (nie samodzielne polecenia CLI) do integracji z polskimi bramkami płatności — `platnosci-pl (npm)` (Node/TypeScript: Przelewy24 przez `@mrboombastic/node-przelewy24`, PayU przez `@ingameltd/payu` i `@fanth/payu-sdk`, Tpay przez `@fanth/tpay-sdk` i `tpay-webhook-auth`) oraz `platnosci-pl (php)` (PHP/Composer: PayU oficjalne `openpayu/openpayu`, Tpay oficjalne `tpay-com/tpay-openapi-php`, Przelewy24 `mnastalski/przelewy24-php`). Sięgaj po ten skill, gdy projekt klienta (sklep, panel rezerwacji, aplikacja) ma przyjmować płatności online jedną z trzech polskich bramek — do wyboru biblioteki, weryfikacji podpisu/sumy kontrolnej powiadomienia (webhook), oraz zrozumienia, co z każdej biblioteki da się sprawdzić bez zakładania konta sandbox u dostawcy."
-license: "Wszystkie pakiety npm — MIT. PHP: `openpayu/openpayu` (MIT), `tpay-com/tpay-openapi-php` (MIT), `mnastalski/przelewy24-php` (sprawdź plik LICENSE pakietu przy wątpliwościach — pakiet społecznościowy, nie oficjalny SDK Przelewy24). Wszystkie trzy bramki płatności to usługi komercyjne rozliczane na koncie klienta — biblioteki same są bezpłatne i open source."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # platnosci-pl-biblioteki — biblioteki bramek płatności PL (npm i PHP)
@@ -331,14 +331,3 @@ wcześniejsze kroki eliminują większość błędów integracji jeszcze przed t
   buduj wokół nich testy jednostkowe projektu klienta; (3) każde realne wywołanie sieciowe do sandboxa
   dostawcy — sprawdzaj kod błędu/komunikat **dosłownie** (np. `invalid_client` konkretnie nazywa
   problem z `clientId`, nie ogólny błąd sieci) przed założeniem, że integracja jest zepsuta.
-
-## 7. Licencja
-
-Wszystkie pięć pakietów npm — **MIT**: `@mrboombastic/node-przelewy24` 2.6.2, `@ingameltd/payu` 1.0.5,
-`@fanth/payu-sdk` 0.1.6, `@fanth/tpay-sdk` 0.1.0, `tpay-webhook-auth` 1.0.1 — bez ograniczeń użycia
-komercyjnego. PHP: `openpayu/openpayu` (oficjalny SDK PayU, MIT) i `tpay-com/tpay-openapi-php`
-(oficjalny SDK Tpay, MIT) — obie wspierane bezpośrednio przez dostawcę; `mnastalski/przelewy24-php` to
-pakiet **społecznościowy** (nieoficjalny) — sprawdź plik LICENSE konkretnej wersji przed
-redystrybucją, mimo że samo użycie do integracji projektu klienta jest typowym, bezpiecznym
-zastosowaniem. Wszystkie trzy bramki płatności same w sobie są usługami **komercyjnymi**, rozliczanymi
-na koncie klienta — biblioteki klienckie są jedynie darmowym, open source'owym połączeniem z nimi.

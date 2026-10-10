@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: ocr-vlm
+# danaco-id: danaco-id-0422
+# program: ocr-vlm
+# plik: scripts/sprawdz-liczby.py
 """Porownuje ciagi cyfr (daty, kwoty, numery spraw, numery telefonow) miedzy
 dwoma odczytami OCR tej samej strony (np. ocr-vlm i tesseract) i ostrzega
 o rozbieznosciach. Liczby to jedyne miejsce, gdzie model VLM potrafi
@@ -52,3 +56,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ocr-vlm` · danaco-id-0422 · plik `scripts/sprawdz-liczby.py`

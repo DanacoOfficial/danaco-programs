@@ -1,12 +1,7 @@
 ---
 name: tlumaczenie-maszynowe
 description: "Dwa silniki tłumaczenia maszynowego offline na serwerze Danaco Nexus, o przeciwstawnych kompromisach: `madlad` (model MADLAD-400 3B, CTranslate2 int8, CPU — 493 kody języków docelowych w słowniku, dobra jakość, ale wywołanie liczone w sekundach, rząd wielkości wolniej niż translateLocally) i `translateLocally` (silnik Bergamot/Firefox Translations, modele en-pl-tiny/ pl-en-tiny — tłumaczenie polsko-angielskie w ułamku sekundy, ale tylko ta jedna para językowa na tym serwerze). Sięgaj po ten skill przy: „przetłumacz ten tekst/dokument na polski/angielski\", „przetłumacz ofertę/e-mail/stronę offline bez wysyłania danych na zewnątrz\", „szybkie tłumaczenie robocze dużej ilości tekstu PL↔EN\" (`translateLocally`), „dokładne tłumaczenie na rzadki język albo z rzadkiego języka, gdzie liczy się jakość bardziej niż czas\" (`madlad`)."
-license: >
-  madlad — skrypt Nexusa na CTranslate2 (MIT) i SentencePiece (Apache-2.0); model MADLAD-400 3B —
-  Apache-2.0 (karta modelu). translateLocally — program Bergamot: MIT (deklaracja instalatora, plik
-  LICENSE nie jest zainstalowany w drzewie); zainstalowane modele en-pl-tiny/pl-en-tiny —
-  **CC-BY-SA-4.0** (potwierdzone `catalog-entry.yml` modeli — wymaga uznania autorstwa i udostępnienia
-  na tej samej licencji przy redystrybucji/modyfikacji SAMEGO MODELU, nie dotyczy wyników tłumaczenia).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # tlumaczenie-maszynowe — madlad, translateLocally
@@ -367,31 +362,7 @@ standardowe wyjście – podawaj plik wynikowy. Kontrola liczb po tłumaczeniu i
   (`difflib`/przegląd ręczny) — nie jest to dowód poprawności, ale tani sygnał ostrzegawczy przy
   tekstach o krytycznym znaczeniu (umowy, dane liczbowe).
 
-## 8. Licencja
-
-- **madlad**: skrypt Nexusa (kilkanaście linii) korzysta z **CTranslate2** (**MIT**, potwierdzone
-  `ctranslate2-4.8.2.dist-info/METADATA`) i **SentencePiece** (**Apache-2.0**, potwierdzone
-  `sentencepiece-0.2.2.dist-info/METADATA`). Model **MADLAD-400 3B**: **Apache-2.0** wg karty modelu
-  (`/danaco-nexus/danaco-programs/modele/dokumenty/madlad400-3b-mt-ct2-int8/README.md`, pole `license: apache-2.0`)
-  — bez ograniczeń użycia komercyjnego.
-- **translateLocally**: program (Bergamot, `XapaJIaMnu/translateLocally`) — **MIT** wg deklaracji
-  README instalacji Nexusa; plik `LICENSE` **nie jest zainstalowany** w drzewie programu na tym
-  serwerze i nie udało się go potwierdzić bezpośrednio z artefaktu binarnego — traktuj to jako
-  wiarygodną, ale nie w 100% zweryfikowaną z pierwszej ręki deklarację.
-- **Modele `en-pl-tiny`/`pl-en-tiny`**: **CC-BY-SA-4.0** — potwierdzone bezpośrednio z
-  `catalog-entry.yml` obu modeli na dysku (`/danaco-nexus/danaco-programs/modele/dokumenty/bergamot/
-  translateLocally/{enpl,plen}.student.tiny11.../catalog-entry.yml`, kurator Ulrich Germann,
-  University of Edinburgh; **nie** ogólne „MPL-2.0”, jak sugeruje README instalacji — to rozbieżność
-  między opisem instalatora a rzeczywistą, per-modelową deklaracją licencji, rozstrzygnięta tutaj na
-  korzyść źródła bardziej szczegółowego). **CC-BY-SA-4.0 pozwala na użycie komercyjne, ale wymaga
-  uznania autorstwa i udostępnienia na tej samej licencji przy redystrybucji lub modyfikacji SAMYCH
-  PLIKÓW MODELU** — nie dotyczy to zwykłego używania modelu do produkowania tłumaczeń (wynik
-  tłumaczenia nie jest „utworem zależnym” od modelu w rozumieniu prawa autorskiego w tym sensie, w
-  jakim byłby nim np. zmodyfikowany i redystrybuowany plik modelu), ale **jeśli Nexus miałby
-  kiedykolwiek redystrybuować sam plik modelu** (np. jako część produktu wysyłanego klientowi), trzeba
-  dołączyć informację o autorstwie i tej samej licencji.
-
-## 9. Materiały uzupełniające
+## 8. Materiały uzupełniające
 
 `references/opcje-i-przyklady.md` — pełna lista wykrytych kodów językowych `madlad` (493 tokeny,
 przykładowa lista i skrypt do sprawdzenia, czy dany kod istnieje przed wywołaniem), rozszerzony

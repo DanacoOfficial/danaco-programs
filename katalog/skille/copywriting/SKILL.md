@@ -1,6 +1,7 @@
 ---
 name: copywriting
 description: "Tworzenie i redakcja polskich treści copywriterskich — teksty na strony WWW, opisy produktowe, teksty marketingowe, reklamowe i promocyjne, e-maile, posty i reklamy Google/Meta. Metodyka (brief, odbiorca, obietnica), formuły AIDA, PAS, FAB, 4U, BAB, ton marki, SEO copy, limity znaków platform, checklisty, przykłady przed/po i typowe błędy polszczyzny. Narzędzia serwera — `copy-analiza` (czytelność FOG-PL, strona bierna, wypełniacze, anglicyzmy, CTA, frazy SEO, title/meta), `copy-sprawdz` (lokalny LanguageTool pl-PL) i `copy-szablon` (szkielety i limity). Sięgaj po ten skill przy: „napisz opis produktu\", „tekst na stronę główną\", „reklama na Facebooka\", „nagłówki do Google Ads\", „popraw ten tekst marketingowy\", „meta description\", „newsletter promocyjny\", „landing page\"."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Copywriting po polsku — metodyka, formuły, narzędzia

@@ -1,6 +1,7 @@
 ---
 name: twenty-wzorzec
 description: "Twenty CRM 2.41.0 (kopia wzorcowa źródeł — TS/React/NestJS/PostgreSQL) — nowoczesny, otwarty CRM: firmy, osoby, szanse, lejki sprzedaży, zadania, poczta i kalendarz, API REST/GraphQL, webhooki. Sięgaj po ten skill, gdy klient potrzebuje modernego, lekkiego CRM webowego (nie enterprise/ERP) i akceptuje samodzielne wdrożenie (server+worker+front, własna baza PostgreSQL). Do CRM na platformie Frappe (głębsza integracja z ERP/HR/księgowością) użyj skilla `bench`/Frappe CRM — inny stos technologiczny, inny kompromis. Na serwerze leży TYLKO archiwum źródeł (nie zbudowane) — budowa (`nx build`) trwa 5–20 min i potrzebuje 4–8 GB RAM na wydanie; nie buduj bez wyraźnej potrzeby na tym współdzielonym serwerze."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # twenty-wzorzec — CRM Twenty 2.41.0 (kopia wzorcowa źródeł, TS/React/NestJS)
@@ -38,8 +39,8 @@ Twenty to open-source CRM budowany na nowoczesnym stosie webowym: **NestJS** (ba
   4–8 GB RAM per wydanie na współdzielonym serwerze produkcyjnym to realny koszt; testuj/planuj na
   podstawie samego archiwum źródeł (konfiguracja, model danych, skrypty) bez budowania, dopóki nie jest
   to konkretne zadanie wdrożeniowe z przydzielonym oknem czasowym/zasobami.
-- **Gdy klient wymaga wsparcia komercyjnego/SLA** — Twenty ma płatny plan Cloud/Enterprise (poza
-  zakresem tej kopii wzorcowej, która jest czystym AGPL-3.0 self-hosted).
+- **Gdy klient wymaga płatnego wsparcia/SLA** — Twenty ma płatny plan Cloud/Enterprise (poza
+  zakresem tej kopii wzorcowej self-hosted).
 - **Do integracji telefonii/WhatsApp „z pudełka”** — sprawdzone we `.env.example`: obsługiwane są
   Gmail/Microsoft (poczta, kalendarz) i SMTP/IMAP/CalDAV ogólnie, BRAK gotowej integracji telefonii/
   WhatsApp widocznej w zmiennych środowiskowych bazowego wydania (w odróżnieniu np. od Frappe CRM, który
@@ -285,12 +286,3 @@ ok. 1,2 GB + worker ok. 0,5–1 GB + baza – planuj VPS z co najmniej 4 GB RAM.
 
 Zasada: najpierw pełny przebieg lokalnie (jak w przepisie 7), potem ten sam zestaw poleceń na serwerze
 klienta – bez improwizacji przy produkcji.
-
-## 8. Licencja
-
-Twenty CRM — licencja **AGPL-3.0**. To licencja typu copyleft z klauzulą sieciową: jeśli zmodyfikowana
-wersja Twenty jest udostępniana użytkownikom przez sieć (np. jako usługa SaaS dla wielu klientów), kod
-źródłowy modyfikacji musi być również udostępniony na tej samej licencji. Dla wdrożenia jednoklienckiego
-(instancja dedykowana jednemu klientowi, bez dalszej redystrybucji jako produkt) to zwykle nie stanowi
-praktycznego problemu, ale warto to zaznaczyć klientowi PRZED wyborem tej platformy, szczególnie jeśli
-planuje własne, zamknięte modyfikacje kodu Twenty oferowane dalej jako usługa.

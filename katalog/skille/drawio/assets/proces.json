@@ -1,0 +1,68 @@
+{
+ "_skill": "drawio · danaco-id-0547 · plik assets/proces.json",
+ "wezly": [
+  [
+   "start",
+   "Zamówienie złożone",
+   "start"
+  ],
+  [
+   "plat",
+   "Płatność OK?",
+   "decyzja"
+  ],
+  [
+   "mag",
+   "Kompletacja\nw magazynie",
+   "proces"
+  ],
+  [
+   "wys",
+   "Wysyłka kurierem",
+   "proces"
+  ],
+  [
+   "anul",
+   "Anulowanie i zwrot",
+   "proces"
+  ],
+  [
+   "kon",
+   "Koniec",
+   "start"
+  ]
+ ],
+ "krawedzie": [
+  [
+   "start",
+   "plat",
+   ""
+  ],
+  [
+   "plat",
+   "mag",
+   "tak"
+  ],
+  [
+   "plat",
+   "anul",
+   "nie"
+  ],
+  [
+   "mag",
+   "wys",
+   ""
+  ],
+  [
+   "wys",
+   "kon",
+   ""
+  ],
+  [
+   "anul",
+   "kon",
+   ""
+  ]
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `drawio` · danaco-id-0547 · plik `assets/proces.json`"
+}

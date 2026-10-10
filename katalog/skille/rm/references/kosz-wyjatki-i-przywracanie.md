@@ -52,11 +52,11 @@ Punktu montowania `rm` odmawia usunąć (błąd „to punkt montowania”, kod 1
 
 | Jednostka | Kiedy | Co robi |
 |---|---|---|
-| `danaco-kosz-czysc.timer` | codziennie 00:00 UTC | kasuje wpisy leżące w koszu ponad dobę |
+| `danaco-kosz-czysc.timer` | codziennie 21:45 UTC | kasuje wpisy leżące w koszu ponad dobę |
 | `danaco-kosze.timer` | co 15 minut | uzgadnia kosze `.danaco-kosz` na innych dyskach |
 
-Okno na odzyskanie to od około 24 do 48 godzin: wpis usunięty tuż po północy UTC przetrwa prawie dwie doby, a
-usunięty o 23:59 UTC minimum dobę. Kosz jest siatką bezpieczeństwa, nie archiwum; ważne dane chroni kopia
+Okno na odzyskanie to od około 24 do 48 godzin: wpis usunięty tuż po 21:45 UTC przetrwa prawie dwie doby, a
+usunięty tuż przed 21:45 UTC nieco ponad dobę. Kosz jest siatką bezpieczeństwa, nie archiwum; ważne dane chroni kopia
 zapasowa i git. Natychmiastowe opróżnienie wpisu na wyraźne polecenie właściciela: `sudo /usr/bin/rm -rf
 /danaco-nexus/danaco-trash/<wpis>`.
 

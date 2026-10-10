@@ -1,8 +1,8 @@
 ---
 name: airwindows
 description: "airwindows: 524 efekty Airwindows Consolidated (taśma, konsola, saturacja, kompresja, de-esser, pogłos, dither) na plikach audio bez okna – polecenia lista, parametry i zastosuj (łańcuch efektów -e „Efekt:param=wartość”). Sięgaj po airwindows przy „ciepło taśmy lub pogłos na lektorze”, „obróbka muzyki do reklamy”, „dobierz efekt do brzmienia”. Wynik zawsze 16 bit (przester), pogłos jest ucinany na długości wejścia, domyślny pogłos Galactic ma 100% wet, parametry w skali 0–1. Kompresor lub limiter na lektorze to lv2apply, normalizacja do LUFS to ffmpeg-normalize, łańcuch VST3 w kodzie to python-dzwiek (pedalboard)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program airwindows (Airwindows Consolidated): kod efektów MIT, wtyczka na JUCE GPL-3.0"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0481
   program: airwindows
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -75,7 +74,7 @@ To narzędzie ostatniego etapu obróbki gotowego pliku: nadaje charakter, a gło
 ### Gdzie działa
 
 - Program działa wyłącznie na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Operacje są lekkie: 5,5 s mowy przez Galactic zajmuje 0,18 s.
 
 ## 4. Polecenia i opcje
@@ -235,7 +234,8 @@ echo "dlugosc: $(sox --i -D wynik.wav)"
 
 ```bash przepis
 sox -n -r 48000 -b 16 sinus.wav synth 1 sine 1000 vol -12dB
-airwindows zastosuj sinus.wav x.wav -e NieIstniejacyEfekt 2>&1 | awk '/nieznany efekt/ {print "czytelny-blad"; exit}'
+airwindows zastosuj sinus.wav x.wav -e NieIstniejacyEfekt > log.txt 2>&1 || true
+awk '/nieznany efekt/ {print "czytelny-blad"; exit}' log.txt
 # oczekiwane: czytelny-blad
 ```
 
@@ -243,7 +243,8 @@ airwindows zastosuj sinus.wav x.wav -e NieIstniejacyEfekt 2>&1 | awk '/nieznany 
 
 ```bash przepis
 sox -n -r 48000 -b 16 sinus.wav synth 1 sine 1000 vol -12dB
-airwindows zastosuj sinus.wav x.wav -e "Galactic:big=0.3" 2>&1 | awk '/KeyError/ {print "surowy-keyerror"; exit}'
+airwindows zastosuj sinus.wav x.wav -e "Galactic:big=0.3" > log.txt 2>&1 || true
+awk '/KeyError/ {print "surowy-keyerror"; exit}' log.txt
 # oczekiwane: surowy-keyerror
 ```
 
@@ -290,17 +291,10 @@ Pełne omówienie: `references/wyjscie-16-bit-i-ogon-poglosu.md`.
 - Wersje do porównania wyrównano głośnościowo.
 - Głośność dostawy ustawiono osobno (`ffmpeg-normalize`).
 
-## 9. Licencja programu
 
-Kod efektów Airwindows (Chris Johnson) jest udostępniany na licencji MIT.
-Wtyczka Consolidated zbudowana na JUCE ma licencję GPL-3.0; dotyczy to rozpowszechniania samej wtyczki, a nie przetworzonego dźwięku.
+## 9. Procedury krok po kroku
 
-Przetworzony dźwięk można dostarczać klientom bez dodatkowych obowiązków.
-Nie rozpowszechniaj plików wtyczki poza serwerem.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Barwa na lektorze
+### 9.1. Barwa na lektorze
 
 1. Przygotuj zapas: `sox we.wav we_f.wav gain -3 pad 0 1`.
 2. Wybierz jeden efekt barwy (na przykład `ToTape8`) i ewentualnie `DeBess`.
@@ -309,14 +303,14 @@ Nie rozpowszechniaj plików wtyczki poza serwerem.
 5. Zmierz skutek skryptem pomiaru.
 6. Ustaw głośność dostawy normalizacją.
 
-### 10.2. Pogłos z zachowanym ogonem
+### 9.2. Pogłos z zachowanym ogonem
 
 1. Dopełnij ciszą: `sox we.wav we_pad.wav pad 0 3`.
 2. Zastosuj pogłos z `dry_wet` 0,1–0,25.
 3. Przytnij ciszę za ogonem: `sox wy.wav wy_trim.wav reverse silence 1 0.02 -60d reverse`.
 4. Sprawdź długość wyniku.
 
-### 10.3. Dobór efektu do opisu klienta
+### 9.3. Dobór efektu do opisu klienta
 
 1. Zapisz opis brzmienia klienta własnymi słowami.
 2. Wybierz kategorię i kandydatów z tabeli w `references/wybor-efektu-i-parametry.md`.
@@ -324,27 +318,27 @@ Nie rozpowszechniaj plików wtyczki poza serwerem.
 4. Wypróbuj dwóch lub trzech kandydatów na tym samym fragmencie.
 5. Porównaj przy wyrównanej głośności.
 
-### 10.4. Pomiar skutku efektu
+### 9.4. Pomiar skutku efektu
 
 1. Zastosuj efekt na kopii nagrania.
 2. Uruchom `python-dzwiek scripts/pomiar-efektu.py przed.wav po.wav`.
 3. Odczytaj zmianę głośności, true peak, widma i crest.
 4. Dla sygnału testowego dodaj argument `sinus` i odczytaj THD.
 
-### 10.5. Seria nagrań
+### 9.5. Seria nagrań
 
 1. Wybierz łańcuch efektów na jednym nagraniu.
 2. Przetwórz resztę pętlą z tym samym łańcuchem.
 3. Wyrównaj głośność całej serii jednym poleceniem normalizacji.
 4. Sprawdź losowe pliki odsłuchem.
 
-### 10.6. Diagnoza „efekt nic nie robi”
+### 9.6. Diagnoza „efekt nic nie robi”
 
 1. Sprawdź parametry: `airwindows parametry EFEKT`.
 2. Porównaj wartości domyślne z neutralnymi (DeBess `intense=0`, Air4 `ratio=0`).
 3. Ustaw wartości inne niż neutralne i zmierz skutek.
 
-### 10.7. Podkład muzyczny do reklamy
+### 9.7. Podkład muzyczny do reklamy
 
 1. Sprawdź utwór (true peak, głośność) przed obróbką.
 2. Efekty barwy na muzyce gotowej stosuj oszczędnie, najlepiej wcale.
@@ -352,28 +346,28 @@ Nie rozpowszechniaj plików wtyczki poza serwerem.
 4. Zmierz skutek i porównaj przy równej głośności.
 5. Ustaw głośność pod lektora normalizacją.
 
-### 10.8. De-essing lektora
+### 9.8. De-essing lektora
 
 1. Użyj `DeBess` (Recommended).
 2. Domyślnie `intense=0` nic nie robi, więc ustaw `intense` na wartość z zakresu 0–1.
 3. Zacznij od 0,3 i słuchaj sybilantów.
 4. Zmierz zmianę widma skryptem pomiaru.
 
-### 10.9. Ścięcie szczytów przed normalizacją
+### 9.9. Ścięcie szczytów przed normalizacją
 
 1. Użyj `ClipOnly3` albo `ADClip9`.
 2. Zmierz true peak przed i po (spada o około 0,7–0,8 dBTP).
 3. Sprawdź, że głośność nie zmieniła się.
 4. Dopiero potem normalizuj.
 
-### 10.10. Wybór efektu dla klienta
+### 9.10. Wybór efektu dla klienta
 
 1. Zapytaj o przykład brzmienia, które klient ma na myśli.
 2. Wybierz trzy efekty z różnych kategorii.
 3. Przygotuj próbki z tym samym fragmentem nagrania.
 4. Wyrównaj głośność i prześlij klientowi do odsłuchu.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -387,7 +381,7 @@ Nie rozpowszechniaj plików wtyczki poza serwerem.
 | `raw_value` | surowa wartość parametru w skali 0–1 |
 | ogon | wybrzmiewanie pogłosu po końcu sygnału |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Dlaczego wynik jest 16-bitowy?**
 Tak zapisuje `airwindows zastosuj`; użyj zapasu na wejściu i ustaw głośność normalizacją.
@@ -434,7 +428,7 @@ Ustaw `intense` powyżej 0 i zmierz środek widma przed i po.
 **Czy pogłos można nałożyć na muzykę?**
 Można, ale zwykle nie ma takiej potrzeby; na muzyce liczy się głośność dostawy.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Zapas 3 dB na wejściu i brak obciętych próbek.
 - [ ] Pogłos ma pełny ogon (dopełnienie ciszą, przycięcie za ogonem).
@@ -445,7 +439,7 @@ Można, ale zwykle nie ma takiej potrzeby; na muzyce liczy się głośność dos
 - [ ] Częstotliwość próbkowania zgodna z zamówieniem.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

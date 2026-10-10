@@ -1,7 +1,7 @@
 ---
 name: rdflib
 description: "Dane powiązane (RDF, linked data) na serwerze Danaco z rdflib 7.6 — polecenia rdfpipe (zamiana formatów Turtle, N-Triples, N-Quads, RDF/XML, JSON-LD, TriG, TriX, HexT), sparqlquery (SPARQL SELECT, ASK, CONSTRUCT, DESCRIBE na plikach i punktach końcowych, wynik JSON/CSV/XML/Turtle), rdf2dot i rdfs2dot (rysunek grafu i ontologii przez Graphviz) oraz rdfgraphisomorphism (czy dwa pliki to ten sam graf, niezależnie od kolejności trójek i węzłów pustych), a także API Pythona (python-web): budowa grafu, zapytania, różnice grafów. Użyj, gdy pada „przekonwertuj Turtle na JSON-LD”, „zapytanie SPARQL do pliku”, „narysuj ontologię”, „czy po konwersji nic nie zginęło”, „dane strukturalne schema.org”, „porównaj dwie wersje grafu”, „wyciągnij z RDF tabelę CSV”. CSV→RDF: csv2rdf (skill dane-tabelaryczne); duże bazy trójek (dziesiątki milionów) — nie rdflib w pamięci."
-license: rdflib — BSD-3-Clause; bez ograniczeń użycia komercyjnego. Graphviz (dot) — EPL-1.0.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # rdflib — konwersja, zapytania SPARQL, porównanie i rysunki grafów RDF
@@ -397,8 +397,3 @@ literałów bez typu i języka oraz wynik reguł jakości z przepisu 9.
 3. Przepis 9 (reguły jakości) i 7 (proste wnioskowanie).
 4. Przepisy 11–12 (Python i różnice wersji) — automatyzacja.
 5. Przepis 13 — dane strukturalne stron (SEO).
-
-## 11. Licencja
-
-rdflib — BSD-3-Clause (użycie komercyjne bez ograniczeń). Dane RDF mają własne licencje (np. Wikidata
-CC0, DBpedia CC BY-SA) — sprawdź przed publikacją połączonych zbiorów.

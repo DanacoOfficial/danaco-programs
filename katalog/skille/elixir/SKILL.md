@@ -1,140 +1,119 @@
 ---
 name: elixir
-description: "Elixir 1.18 na Erlang/OTP 27: projekty mix (new, compile --warnings-as-errors, test z doctestami i pokryciem z progiem), formatowanie, Credo (analiza stylu i projektu, dodawana jako zależność z hex.pm), serwer języka expert, rebar3 dla Erlanga. Kluczowa pułapka skryptów: BEAM zjada stdin — zawsze < /dev/null. Sięgaj przy „uruchom/przetestuj projekt Elixir”, „dodaj Credo”, „pokrycie testami w Elixirze”, „skrypt .exs”, „projekt Erlang z rebar3”."
+description: "Interpreter Elixir 1.18.3 na Erlang/OTP 27 (BEAM z JIT): wyrażenia elixir -e, skrypty .exs z argumentami, kody wyjścia System.halt, kompilacja plików .ex (elixirc), interaktywna konsola iex. Używaj zawsze, gdy pada „uruchom kod Elixir”, „skrypt .exs”, „elixir -e”, „iex”, „sprawdź, co zwraca funkcja Elixira”, „BEAM”, „Erlang/OTP”, także gdy skrypt powłoki z elixirem gubi dalsze polecenia (BEAM zjada stdin). Projekty, zależności i testy prowadzi mix, nawigację po kodzie expert."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/elixir); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0699
+  program: elixir
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "1.18.3"
 ---
 
-# Elixir, mix, Credo, expert, rebar3
+# elixir — interpreter Elixira
 
-## 1. Narzędzia i ich rola
+## Na tym serwerze
 
-| Zadanie | Polecenie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| Uruchomienie wyrażenia lub skryptu | `elixir -e '…'`, `elixir skrypt.exs` |
-| Projekt: zależności, kompilacja, testy, formatowanie | `mix` |
-| Styl, złożoność, spójność kodu | `mix credo` (zależność projektu) |
-| Serwer języka (LSP) dla edytora/agenta | `expert` |
-| Projekty Erlang | `rebar3` |
-| Interaktywnie (człowiek) | `iex -S mix` — nie w skryptach |
+| polecenie | `elixir` → nakładka `bin/elixir` → `/usr/bin/elixir` (pakiet systemowy) |
+| wersja | Elixir 1.18.3 (compiled with Erlang/OTP 27), erts 15.2.7.4, JIT, 32 schedulery |
+| zmienne | nakładka ustawia `MIX_HOME`, `HEX_HOME` w `/danaco-nexus/danaco-cache/konta/<konto>` i `LC_ALL=C.UTF-8`, gdy brak UTF-8 |
+| alias | `iex` — konsola interaktywna (ta sama instalacja) |
 
-Wersje (02.10.2026): `Elixir 1.18.3 (compiled with Erlang/OTP 27)`, `Mix 1.18.3`, `expert`
-(`/danaco-nexus/danaco-programs/bin/expert`), `rebar3 3.26`. `MIX_HOME=/danaco-nexus/danaco-cache/konta/<konto>/mix`,
-`HEX_HOME=/danaco-nexus/danaco-cache/konta/<konto>/hex` (z profile.d; archiwum `hex-2.5.1` zainstalowane) — nic
-nie trafia do `~`. Sieć bezpośrednia (hex.pm).
+## Pułapka numer jeden: BEAM czyta stdin
 
-## 2. Pułapka numer jeden: BEAM czyta stdin
+Maszyna BEAM przy starcie czyta standardowe wejście. W skrypcie powłoki, potoku albo pętli `while read`
+`elixir` bez przekierowania zjada dalsze polecenia — znikają bez błędu. Do każdego `elixir`, `mix`,
+`iex` i `expert` w automacie dopisuj `< /dev/null`, chyba że świadomie przekazujesz dane przez stdin.
 
-Maszyna wirtualna BEAM przy starcie czyta standardowe wejście. Sprawdzone 02.10.2026:
+## Przepisy
 
-```bash
-printf 'elixir -e "IO.puts(1)"\necho DALEJ\n' | bash               # wypisuje 1 — „DALEJ” znika
-printf 'elixir -e "IO.puts(1)" < /dev/null\necho DALEJ\n' | bash   # 1, DALEJ
+### stdin: skrypt traci polecenia bez przekierowania
+
+```bash przepis
+printf 'elixir -e "IO.puts(1)"\necho DALEJ-1\n' | bash
+printf 'elixir -e "IO.puts(2)" < /dev/null\necho DALEJ-2\n' | bash
+# oczekiwane: DALEJ-2
 ```
 
-W każdym skrypcie, potoku, heredocu i w pętli `while read` dodawaj **`< /dev/null`** do `elixir`,
-`mix`, `rebar3`, `expert`, chyba że świadomie przekazujesz dane przez stdin.
+Pierwszy potok wypisuje tylko `1` — `echo DALEJ-1` został przeczytany przez BEAM. Drugi wypisuje `2`
+i `DALEJ-2`.
 
-## 3. Przepis: projekt z testami, pokryciem i Credo (sprawdzone 02.10.2026)
+### Wyrażenia i skrypt .exs z argumentami
 
-```bash
-mix new sklep < /dev/null && cd sklep
+```bash przepis
+elixir -e 'IO.puts(Enum.sum(1..10)); IO.inspect(String.upcase("łódź"))' < /dev/null
+cat > raport.exs <<'EXS'
+[plik | _] = System.argv()
+wiersze = plik |> File.stream!() |> Stream.drop(1) |> Stream.map(&String.trim/1)
+suma = wiersze |> Stream.map(&(&1 |> String.split(",") |> List.last() |> String.to_integer())) |> Enum.sum()
+IO.puts("suma groszy: #{suma}")
+EXS
+printf 'pozycja,grosze\nA,1250\nB,99\n' > dane.csv
+elixir raport.exs dane.csv < /dev/null
+# oczekiwane: 55
+# oczekiwane: "ŁÓDŹ"
+# oczekiwane: suma groszy: 1349
 ```
 
-```elixir
-# lib/sklep.ex
-defmodule Sklep do
-  @moduledoc "Ceny i rabaty."
+`String.upcase/1` obsługuje Unicode (inaczej niż `ascii_upcase` w wielu narzędziach). Skrypty `.exs`
+nie zapisują plików `.beam` — kompilują się w pamięci przy każdym uruchomieniu.
 
-  @doc "Cena po rabacie w groszach; rabat 0..100."
-  @spec cena_z_rabatem(non_neg_integer(), 0..100) :: non_neg_integer()
-  def cena_z_rabatem(cena, rabat) when rabat in 0..100, do: div(cena * (100 - rabat), 100)
+### Kody wyjścia
 
-  def kategoria(cena) when cena > 10_000, do: :droga
-  def kategoria(cena) when cena > 1_000, do: :srednia
-  def kategoria(_), do: :tania
-end
+```bash przepis
+elixir -e 'raise ArgumentError, "zła kwota"' < /dev/null 2> blad.txt || echo "wyjątek: kod $?"
+grep -o 'ArgumentError' blad.txt | head -1
+elixir -e 'System.halt(3)' < /dev/null || echo "halt: kod $?"
+# oczekiwane: wyjątek: kod 1
+# oczekiwane: ArgumentError
+# oczekiwane: halt: kod 3
 ```
 
-```elixir
-# test/sklep_test.exs
-defmodule SklepTest do
-  use ExUnit.Case, async: true
-  doctest Sklep
-  test "rabat 10%", do: assert(Sklep.cena_z_rabatem(1000, 10) == 900)
-  test "rabat spoza zakresu" do
-    assert_raise FunctionClauseError, fn -> Sklep.cena_z_rabatem(1000, 150) end
-  end
-end
+Nieobsłużony wyjątek daje kod 1, `System.halt(n)` — dowolny kod; w skryptach narzędziowych zgłaszaj
+błąd przez `System.halt(1)` po wypisaniu komunikatu na stderr (`IO.puts(:stderr, …)`).
+
+### Konsola iex bez terminala
+
+```bash przepis
+printf 'x = Enum.map(1..3, &(&1 * 2))\nEnum.sum(x)\n' | iex --dot-iex /dev/null 2>&1 | grep -E '^iex'
+# oczekiwane: iex(1)> [2, 4, 6]
+# oczekiwane: iex(2)> 12
 ```
 
-```bash
-mix test --cover < /dev/null              # 2 tests, 0 failures (0,7 s); pokrycie Sklep 33,33 %
-mix format --check-formatted < /dev/null  # kod 0 = sformatowane
-```
+`iex` jest dla człowieka; w agencie wyrażenia licz przez `elixir -e`. Z kodem projektu Mix:
+`iex -S mix` (w katalogu projektu), a w automacie `mix run -e '…' < /dev/null`.
 
-Pokrycie 33 % pokazało, że `kategoria/1` nie ma testu — testy przechodzą, ale nie sprawdzają
-połowy modułu. Próg w `mix.exs`:
+## Opcje warte zapamiętania
 
-```elixir
-def project do
-  [ …, test_coverage: [summary: [threshold: 90]] ]
-end
-```
+| Opcja | Kiedy |
+|---|---|
+| `-e KOD` | wyrażenie bez pliku |
+| `-r PLIK`, `-pa KATALOG` | wczytanie pliku przed kodem, dopisanie ścieżki z `.beam` |
+| `--erl "+S 4"` | ograniczenie schedulerów BEAM (domyślnie 32 na tym serwerze) |
+| `--no-halt` | proces nie kończy się po skrypcie (serwery, procesy w tle) |
+| `--sname NAZWA`, `--cookie` | węzeł rozproszony — tylko świadomie, otwiera port EPMD |
 
-Przy pokryciu poniżej progu `mix test --cover` kończy się **kodem 3** (sprawdzone) — gotowa bramka CI.
-Raport HTML w `cover/`.
+## Pułapki
 
-### Credo
+- **stdin** — zawsze `< /dev/null` w automatach (przepis 1).
+- **32 schedulery** — obliczenia równoległe zajmą wszystkie rdzenie; na wspólnym serwerze
+  `elixir --erl "+S 4" …` i `nice -n 10`.
+- **Plik `~/.erlang.cookie`** istnieje i jest tylko do odczytu — nie uruchamiaj węzłów rozproszonych
+  bez potrzeby.
+- **Kodowanie** — bez UTF-8 w locale Elixir ostrzega i źle wypisuje polskie znaki; nakładka ustawia
+  `C.UTF-8`, ale wywołanie `/usr/bin/elixir` wprost tego nie robi.
 
-```elixir
-# mix.exs, defp deps
-{:credo, "~> 1.7", only: [:dev, :test], runtime: false}
-```
+## Kiedy nie elixir
 
-```bash
-mix deps.get < /dev/null          # 0,8 s (credo, bunt, file_system, jason z hex.pm)
-mix credo --strict < /dev/null    # 4,9 s z kompilacją; kod ≠ 0 przy zgłoszeniach
-mix credo explain lib/sklep.ex:11:15
-```
+- projekt z `mix.exs`: kompilacja, zależności Hex, testy ExUnit, formatowanie — `mix`;
+- definicje, odwołania i diagnostyka w edytorze — `expert`;
+- projekty czysto erlangowe — `rebar3`;
+- jednorazowe przetwarzanie danych bez wymogu Elixira — `python3`, `jq`, `awk`.
 
-Na wersji z zagnieżdżonymi `if` i literałem `10000` Credo `--strict` zgłosiło „[R] Numbers larger
-than 9999 should be written with underscores: 10_000” (kod 4). Zagnieżdżonych `if` nie zgłosiło —
-idiomatyczną poprawką są i tak klauzule funkcji ze strażnikami (`when`), jak wyżej — po niej Credo
-`--strict`: „6 mods/funs, found no issues”, a `mix compile --warnings-as-errors` przechodzi.
+---
 
-## 4. Jakość kodu Elixir — na co patrzeć
-
-- **Klauzule i dopasowanie wzorców zamiast zagnieżdżonych `if`/`cond`** — czytelniej i testowalnie
-  (każda klauzula = przypadek testowy).
-- **Strażniki (`when`) na granicach** — błędne dane kończą się `FunctionClauseError` w miejscu
-  wywołania, nie błędnym wynikiem dalej.
-- **`@spec` i `@doc` dla funkcji publicznych**; przykłady w `@doc` jako `iex>` stają się testami
-  (`doctest`).
-- **`{:ok, wynik}` / `{:error, powód}`** zamiast wyjątków w przewidywalnych błędach; `with` do
-  łańcuchów takich wywołań.
-- Kompilacja w CI: `mix compile --warnings-as-errors` (Elixir 1.18 zgłasza też część błędów typów).
-- Procesy i OTP: stan w `GenServer`, nadzór (`Supervisor`) — testy procesów z `start_supervised!/1`.
-
-## 5. Serwer języka i Erlang
-
-- `expert` — serwer LSP (definicje, odwołania, diagnostyka) uruchamiany w katalogu projektu Mix
-  przez klienta LSP; samodzielnie nic nie wypisze.
-- `rebar3 new app nazwa`, `rebar3 compile`, `rebar3 eunit`, `rebar3 dialyzer` — projekty Erlang
-  (Dialyzer w Elixirze wymaga zależności `dialyxir`, nie ma go globalnie).
-
-## 6. Typowe błędy: objaw → przyczyna → naprawa
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| reszta skryptu „znika” po `elixir`/`mix` | BEAM czyta stdin | `< /dev/null` |
-| `mix credo` → „The task "credo" could not be found” | Credo nie jest w zależnościach projektu | `{:credo, …}` + `mix deps.get` |
-| `mix test --cover` kod 3 | pokrycie poniżej `threshold` | testy dla brakujących funkcji |
-| `FunctionClauseError` w testach | dane spoza strażnika | test na błąd (`assert_raise`) albo poprawka danych |
-| zapis do `~/.mix` / `~/.hex` | sesja bez zmiennych profile.d | `. /etc/profile.d/51-danaco-cache.sh` |
-| `iex` w skrypcie wisi | interaktywna powłoka | `elixir -e`, `mix run` |
-
-## 7. Łączenie z innymi programami
-
-- `lefthook` — `mix format --check-formatted` przed commitem; `automatyzacja-zadan-repo` — `just test`.
-- `jscpd` — duplikaty kodu (obsługuje Elixir).
-
-Licencje: Elixir — Apache-2.0; Erlang/OTP — Apache-2.0; Credo — MIT; rebar3 — Apache-2.0.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `elixir` · danaco-id-0699 · plik `SKILL.md`

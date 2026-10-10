@@ -26,7 +26,7 @@ procedurę kontroli odsłuchowej i przebieg montażu na rytm.
 
 ## 1. Porównanie z innymi metodami
 
-Na sześćdziesięciosekundowych fragmentach pięciu utworów Kevina MacLeoda (licencja CC BY, sprawdzone 2 października 2026)
+Na sześćdziesięciosekundowych fragmentach pięciu utworów Kevina MacLeoda (sprawdzone 2 października 2026)
 porównano tempo z `aubio tempo`, `aubio beat`, biblioteką essentia (`RhythmExtractor2013`) i siecią `beat_this` z programu
 `python-dzwiek`. Kolumna F to zgodność uderzeń `aubio` z uderzeniami `beat_this` przy tolerancji 70 ms (1 oznacza
 identyczne).
@@ -38,8 +38,6 @@ identyczne).
 | Spy Groove (funk) | 115,4 | 114,4 | 116,6 | 114,9 | 0,96 |
 | Slow Jam (swing, synkopy) | 142,9 | 147,6 | 152,5 | 150,0 | 0,81 |
 | Feather Waltz (walc 3/4, rubato) | 48,8 | 132,8 | 134,0 | 117,6 | 0,18 |
-
-Licencja CC BY wymaga podania autora, gdy nagrania trafią do publicznego użycia.
 
 ## 2. Wnioski z porównania
 

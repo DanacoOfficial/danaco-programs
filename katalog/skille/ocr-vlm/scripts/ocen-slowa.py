@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: ocr-vlm
+# danaco-id: danaco-id-0422
+# program: ocr-vlm
+# plik: scripts/ocen-slowa.py
 """Ocena odsetka poprawnych polskich slow w tekscie (wg hunspell pl_PL).
 Uzycie: ocen-slowa.py plik.txt [plik2.txt ...]
 Male slowa (1-2 znaki) i liczby sa pomijane - licza sie tylko tokeny >=3 znakow
@@ -46,3 +50,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ocr-vlm` · danaco-id-0422 · plik `scripts/ocen-slowa.py`

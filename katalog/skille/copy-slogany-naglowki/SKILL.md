@@ -1,6 +1,7 @@
 ---
 name: copy-slogany-naglowki
 description: "Warsztat sloganów, haseł i nagłówków po polsku (i angielsku) na serwerze Danaco — od kąta komunikacji przez dziesiątki wariantów do zwycięzcy testu. Narzędzia: `rymy` (rymy dokładne, męskie, przybliżone i asonanse z fonetyki i akcentu, 228 tys. słów; angielskie z CMUdict), `rytm` (sylaby, akcenty, metrum, aliteracje, rymy wewnętrzne, symetria członów, ocena zapamiętywalności 0–100), `copy-naglowki` (ranking wariantów nagłówków hero, SEO, Google Ads, tematów e-maili i tytułów: długość pod kanał, 4U, korzyść, konkret, „Ty”, jasność, brzmienie, fraza, ostrzeżenia prawne, podobieństwo wariantów). Sięgaj po ten skill przy „wymyśl slogan”, „hasło kampanii”, „nagłówek hero”, „H1 strony głównej”, „temat newslettera”, „nagłówki do Google Ads”, „claim pod logo”, „rym do…”, „który nagłówek lepszy”, „czy to dobrze brzmi”, „tagline marki”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # copy-slogany-naglowki — slogany, hasła i nagłówki, które się czyta i pamięta
@@ -340,8 +341,3 @@ Na koniec `copy-claimy` („wysoka ocena” wymaga źródła oceny — skill `co
 - [ ] Ton zgodny z marką (`copy-ton --warianty`).
 - [ ] Claimy z pokryciem (`copy-claimy`).
 - [ ] 2–4 warianty różnych kątów do testu (`copy-ab proba`).
-
-## 12. Licencje
-
-Słownik rymów z list wordfreq (Apache-2.0, dane CC BY-SA 4.0) i Morfeusza 2 (BSD); CMUdict (BSD-2-Clause)
-przez pronouncing (BSD); pyphen (LGPL/GPL/MPL — wzorce dzielenia); kod warsztatu — na potrzeby Danaco.

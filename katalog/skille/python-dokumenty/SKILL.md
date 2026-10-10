@@ -1,6 +1,7 @@
 ---
 name: python-dokumenty
 description: "Docling 2.129 (środowisko python-dokumenty) – zamiana PDF, skanów, DOCX, PPTX, XLSX, HTML i obrazów na ustrukturyzowany Markdown/JSON: nagłówki, listy, tabele (także ze scalonymi komórkami), OCR po polsku (RapidOCR, Tesseract, EasyOCR), podział na fragmenty do RAG (--to chunks), tabele do pandas przez API. Polecenia docling, docling-serialize, docling-view, doclang; w tym samym środowisku EasyOCR i Faker (osobne skille easyocr i faker). Sięgaj po ten skill przy „wyciągnij treść i tabele z PDF do Markdown”, „przygotuj dokumenty do wyszukiwarki/RAG”, „odczytaj skan oferty/cennika”, „zamień DOCX/PPTX na Markdown”, „tabela z PDF do Excela”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # python-dokumenty — Docling: dokument → struktura
@@ -192,8 +193,3 @@ warstwy tekstu (pusty `pdftotext`) przetwarzaj osobno z OCR.
 - `docling … --to chunks` → model osadzeń → baza wektorowa.
 - `docling` (API, tabele) → pandas → `xlsx` (skill `python-formaty`) albo wykres.
 - Skan → `ocrmypdf` (PDF z tekstem do archiwum) + `docling --no-ocr` (struktura z warstwy OCR).
-
-## 11. Licencje
-
-Docling i Docling Core – MIT; model układu `docling-layout-heron` – Apache-2.0, modele tabel
-`docling-models` – CDLA-Permissive-2.0 (karty modeli w `/danaco-nexus/danaco-programs/modele/docling/*/README.md`); RapidOCR – Apache-2.0; EasyOCR – Apache-2.0; Faker – MIT.

@@ -1,7 +1,7 @@
 ---
 name: testy-fuzzingowe
 description: "Fuzzing sterowany pokryciem i generowanie zniekształconych danych wejściowych — honggfuzz (programy natywne C/C++ kompilowane z instrumentacją, wykrywanie awarii pamięci razem z ASan/UBSan), jazzer (kod JVM: Java, Kotlin — coverage-guided fuzzing metod i parserów) i radamsa (uniwersalny mutator plików, bez kompilacji, do dowolnego programu czytającego plik/stdin). Sięgaj po ten skill, gdy trzeba sprawdzić odporność własnego parsera/biblioteki na zepsute lub złośliwe dane wejściowe, znaleźć przepełnienie bufora lub wyjątek w nieoczywistym miejscu, przygotować regresyjny zestaw „złych” plików testowych, albo wygenerować losowo zniekształcone warianty pliku (JSON, konfiguracja, format binarny) do testów odporności API czy CLI. Nie mylić z testami mutacyjnymi kodu (skill `testy-mutacyjne-i-pokrycie`) ani ze skanerem podatności gotowych usług (`nuclei`)."
-license: honggfuzz — Apache License 2.0. jazzer — Apache License 2.0 (Code Intelligence GmbH). radamsa — kod własny University of Oulu (OUSPG), licencja permisywna zbliżona do MIT (patrz plik LICENSE w źródłach projektu). Żadne z trzech narzędzi nie ma ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # testy-fuzzingowe — honggfuzz, jazzer, radamsa
@@ -50,7 +50,7 @@ do zestawu testów regresyjnych.
 - **Testowany kod nie czyta żadnych zewnętrznych/niezaufanych danych** (czysta logika biznesowa bez
   parsowania) → fuzzing niewiele wniesie, lepszy zwrot z testów jednostkowych i property-based.
 - **Cel to analiza statyczna bez uruchamiania kodu** → `semgrep`/`pysemgrep` (wzorce podatności w
-  kodzie źródłowym) albo `scancode` (licencje) — fuzzing zawsze **uruchamia** program.
+  kodzie źródłowym) albo `scancode` (pochodzenie kodu) — fuzzing zawsze **uruchamia** program.
 - **Trzeba przetestować bibliotekę Python/Node** zamiast C/C++/JVM → żadne z tych trzech narzędzi nie
   fuzzuje bezpośrednio Pythona/Node; najbliższy odpowiednik na tym serwerze to własny harness z
   `radamsa` (generuje pliki, Twój skrypt Pythona/Node je czyta i zgłasza błąd kodem wyjścia ≠0 —
@@ -391,15 +391,6 @@ rozbija porównania (`memcmp`, stałe całkowite) — przechodzi warunki krok po
   50 plików) — po zakończeniu zadania zostaw w wyniku tylko faktyczne zgłoszenia awarii i plik
   źródłowy celu, resztę (`.cov`, korpusy pośrednie, skompilowane binarki) usuń, jak przy każdym innym
   programie w tej piaskownicy.
-
-## 8. Licencja
-
-`honggfuzz` — Apache License 2.0 (Google, obecnie rozwijany pod egidą projektów bezpieczeństwa
-Google), pełna swoboda użycia komercyjnego. `jazzer` — Apache License 2.0 (Code Intelligence GmbH) —
-tak samo bez ograniczeń, choć część powiązanych usług komercyjnych firmy (CI Fuzz) to osobny produkt
-poza zakresem samego narzędzia CLI zainstalowanego tutaj. `radamsa` — projekt akademicki fińskiego
-OUSPG (Oulu University Secure Programming Group), licencja permisywna (MIT-podobna) — bez ograniczeń
-użycia komercyjnego, bez telemetrii, bez zależności od sieci.
 
 ## Wrappery hfuzz w praktyce – próba kompilacji
 

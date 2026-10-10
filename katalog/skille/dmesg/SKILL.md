@@ -1,7 +1,7 @@
 ---
 name: dmesg
 description: "dmesg (util-linux 2.41.3): odczyt bufora komunikatów jądra Linux: błędy sprzętu i dysków (ata, nvme, I/O error), system plików, OOM killer, segfault i zawieszenia, karta sieciowa, czytelny czas (-T, --time-format iso), poziomy (--level err+), wynik JSON (-J) i odczyt zapisanego bufora z pliku (-F). Na danaco-nexus i danaco-server bez roota kończy się komunikatem Operacja niedozwolona (kernel.dmesg_restrict=1), więc bufor czyta się przez sudo; bufor ma 256 KiB i sięga tylko około półtorej godziny wstecz. Sięgaj po ten skill przy zleceniach: czy jądro zgłasza błędy, czy dysk się sypie, kto zabił proces (OOM), czemu serwer zwalnia, co pokazał dmesg, błędy sprzętowe po restarcie."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dmesg (util-linux): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie dmesg, bufor jądra tylko przez sudo (bez roota działa odczyt pliku -F); danaco-server: /usr/bin/dmesg 2.41.3 przez ssh danaco-server i sudo"
 metadata:
   danaco-id: danaco-id-1212
@@ -436,13 +436,7 @@ zawiera strefę.
 | `dmesg_restrict` | ustawienie jądra: 1 — bufor czyta tylko root (`CAP_SYSLOG`) |
 | OOM killer | mechanizm jądra zabijający proces przy braku pamięci |
 
-## 20. Licencja programu
-
-- `dmesg` należy do util-linux; według `/usr/share/doc/util-linux/copyright` pliki bez osobnego wpisu
-  (`Files: *`, w tym `dmesg`) są na licencji GPL-2+ (GPL-2.0-or-later).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

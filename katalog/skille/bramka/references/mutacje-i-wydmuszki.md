@@ -1,0 +1,124 @@
+---
+skill: bramka
+danaco-id: danaco-id-0643
+program: bramka
+plik: references/mutacje-i-wydmuszki.md
+temat: "Tryb jakości bramki: pokrycie zmian, operatory mutacji, czytanie przeżyłych mutantów, wydmuszki i układ JSON"
+---
+
+# Pokrycie, mutacje i wydmuszki
+
+Kiedy czytać ten plik: gdy `bramka --jakosc` zgłasza niepokryte linie, przeżyłe mutanty albo
+wydmuszki i trzeba dopisać właściwy test; gdy mutant wydaje się równoważny; gdy agent czyta
+wynik `--json`.
+
+## Pokrycie zmienionych linii
+
+Liczone są tylko zmienione linie wykonywalne (początki instrukcji z kodem). Puste linie,
+komentarze, docstringi, same nawiasy, `else:`, bloki `if TYPE_CHECKING:`,
+`if __name__ == "__main__":` i instrukcje z `# pragma: no cover` nie wchodzą do mianownika.
+Próg domyślny 100%: każdą zmienioną linię musi wykonać co najmniej jeden test. Pomiar:
+Python — wtyczka bramki z `sys.monitoring` (pokrycie per test); JS/TS — `vitest --coverage`
+z dostawcą v8 bramki; Go — `go test -coverprofile`; Rust — bez pomiaru pokrycia. Pokrycie to
+warunek konieczny: linia wykonana przez test bez asercji jest „pokryta”, dlatego zaraz po nim
+idą mutacje.
+
+## Operatory mutacji
+
+| Rodzaj | Python (AST) | JS/TS, Go (tokeny) | Co wykrywa zabicie |
+|---|---|---|---|
+| granica | `>`↔`>=`, `<`↔`<=` | to samo | test dokładnie na progu |
+| negacja | `==`↔`!=`, `is`↔`is not`, `in`↔`not in` | `===`↔`!==`, `==`↔`!=` | test obu gałęzi |
+| arytmetyka | `+`↔`-`, `*`↔`/`, `//`→`/`, `%`→`//`, `**`→`*`, przesunięcia, `+=`↔`-=` | `+`↔`-`, `*`↔`/`, `%`→`*` | dokładna wartość wyniku |
+| logika | `and`↔`or`, usunięcie `not`, `-x`→`x` | `&&`↔`\|\|`, `??`→`\|\|`, usunięcie `!` | każdy człon warunku złożonego |
+| stała | `n`→`n+1`, `n`→`0`, `x`→`x+1.0`, `True`↔`False` | liczby, `true`↔`false` | konkretne wartości |
+| warunek | `if c:`→`if not (c):` | — | gałęzie `if` i `else` |
+| zwrot | `return x`→`return None` | — | wartość zwracana |
+| instrukcja | wywołanie-instrukcja → `pass` | — | efekt uboczny |
+| pętla | `break`↔`continue` | — | przerwanie pętli |
+
+Bez mutacji: wywołania logowania, f-napisy, docstringi, literały napisowe (włącza
+`[jakosc] napisy = true`), asercje w kodzie produkcyjnym, oczywiste równoważniki, linie
+z `# pragma: no mutate` albo `# bramka: bez-mutacji`. W JS/TS i Go operator jest mutowany tylko
+między spacjami (styl prettier/gofmt), więc generyki, JSX i `=>` nie dają mutantów
+nieskładniowych.
+
+Uruchamianie: Python — każdy mutant uruchamia tylko testy, które wykonały jego linię, w osobnym
+procesie z hakiem importu (nic nie trafia na dysk); JS/TS — `vitest related --bail=1` z wtyczką
+vite podmieniającą źródło; Go — `go test -overlay`; Rust — `cargo-mutants --in-diff`. Limit
+czasu mutanta: 4 × czas jego testów + 3 s, nie mniej niż 5 s; przekroczenie liczy się jako
+zabity. Przed mutantami idzie próba zerowa — niezmieniony kod tą samą drogą musi przejść;
+inaczej wynik byłby fałszywy i bramka zgłasza błąd.
+
+Statusy: `zabity` i `timeout` — zabite; `przezyl` i `niepokryty` — przeżyłe; `blad` — poza
+wynikiem (w Pythonie oblewa krok). Wynik = zabite / (zabite + przeżyłe + niepokryte), próg 80%,
+limit 400 mutantów na przebieg (nadmiar próbkowany deterministycznie).
+
+## Przeżyły mutant → test
+
+```
+PRZEŻYŁ <plik>:<linia>  test nie wykrył: <zmiana> (<n> testów przeszło)   | <treść linii>
+PRZEŻYŁ <plik>:<linia>  <zmiana> - ŻADEN test nie wykonuje tej linii      | <treść linii>
+```
+
+Zapytaj: „dla jakiego wejścia obecny kod i kod z mutacją dają różny wynik?”. To wejście jest
+przypadkiem testowym, a oczekiwana wartość pochodzi z wymagań, nie z wyniku funkcji.
+
+| Przeżyły mutant | Brakujący test | Przykład |
+|---|---|---|
+| `zamiana >= na >` | wartość dokładnie na progu | `rabat(100) == 90.0` |
+| `zamiana > na >=` | wartość na progu, która nie łapie się na warunek | `czy_duzy(1000) is False` |
+| `zamiana stałej 100 na 101` / `na 0` | wartości tuż pod i nad progiem | `rabat(99.99) == 99.99` |
+| `zamiana stałej 2 na 3` w `round(x, 2)` | wynik z więcej niż dwoma miejscami po przecinku | `rabat(123.45) == 111.11` |
+| `zamiana + na -` | sprawdzenie wartości, nie typu | `assert wynik == 42` |
+| `zamiana and na or` | jeden człon prawdziwy, drugi fałszywy | `dostep(admin=True, aktywny=False) is False` |
+| `zwrot None zamiast …` | asercja na wartość zwracaną | `assert f(x) == …` |
+| `usunięcie wywołania lista.append(x)` | sprawdzenie efektu ubocznego | `assert koszyk.pozycje == [x]` |
+| `… ŻADEN test nie wykonuje tej linii` | test wchodzący w tę gałąź | wejście spełniające jej warunek |
+
+Mutant równoważny (nie zmienia zachowania dla żadnego możliwego wejścia) oznacz komentarzem
+`# bramka: bez-mutacji — <uzasadnienie>` na końcu linii (`//` w JS/TS i Go). Najpierw sprawdź,
+czy wejście na granicy naprawdę jest niemożliwe.
+
+## Wydmuszki
+
+Analizowane są tylko testy zmienione lub dodane w diffie. Waga `blad` oblewa bramkę.
+
+| Kategoria | Waga | Wzorce | Naprawa |
+|---|---|---|---|
+| test bez asercji | blad | brak `assert`, `pytest.raises`, `expect(`, `t.Error` itd. | asercja na konkretną wartość |
+| asercja tautologiczna | blad | `assert True`, `assert x == x`, `expect(true).toBe(true)` | porównanie z wartością z wymagań |
+| assert na krotce | blad | `assert (warunek, "komunikat")` | `assert warunek, "komunikat"` |
+| mock testowanej jednostki | blad | `patch` na funkcji, którą test sam wywołuje; `vi.mock("./x")` w `x.test.ts` | mockuj zależności, nie testowany kod |
+| dodane pominięcie | blad | `skip`, `skipif`, `xfail`, `it.only`, `t.Skip` w zmienionych liniach | napraw test albo kod |
+| połykanie wyjątków | blad | `try: … except Exception: pass` w teście | `pytest.raises(KonkretnyBlad)` |
+| `expect(x)` bez dopasowania | blad | `expect(wynik);` | dopisz `.toBe…` |
+| hurtowe snapshoty | blad | 5 i więcej zmienionych plików snapshotów naraz | przejrzyj każdy |
+| tylko słabe asercje | ostrzeżenie | `assert x`, `is not None`, `isinstance` | sprawdź wartość |
+
+Świadomy wyjątek (test dymny): `# bramka: wydmuszka-ok — <powód>` w linii `def test_…`.
+
+## Propozycje testów własności
+
+`bramka --jakosc --propozycje` uruchamia `hypothesis write` dla zmienionych funkcji czystych
+i wypisuje ścieżkę szkicu w pamięci bramki. To szkic: popraw strategie, dodaj własności
+(idempotencja, odwracalność, monotoniczność) i przenieś do `tests/`.
+
+## Układ `--json`
+
+```json
+{"bramka": "2.0", "katalog": "/…", "od": "HEAD", "tryb": "szybki+jakosc", "zmienione_pliki": 2,
+ "czas_s": 1.9, "ok": false, "powody": ["python:mutacje"], "kod": 1,
+ "jezyki": [{"jezyk": "python",
+   "kroki": [{"nazwa": "pytest", "ok": true, "opis": "5 testów, 0 nieudanych", "log": ""}],
+   "testy": {"wszystkie": 5, "uruchomione": 5, "z_cache": 0, "pominiete": 0, "nieudane": []},
+   "pokrycie": {"linie": 4, "pokryte": 4, "procent": 100.0, "prog": 100.0, "niepokryte": []},
+   "mutacje": {"narzedzie": "bramka-ast", "wygenerowane": 9, "zabite": 9, "wynik": 100.0,
+               "lista": [{"plik": "…", "linia": 6, "zmiana": "zamiana >= na >", "status": "przezyl"}]},
+   "wydmuszki": [], "propozycje": []}]}
+```
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `bramka` · danaco-id-0643 · plik `references/mutacje-i-wydmuszki.md`

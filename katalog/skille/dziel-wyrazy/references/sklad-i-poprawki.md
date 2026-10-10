@@ -23,7 +23,7 @@ Bez łączników długie polskie złożenia przechodzą w całości do następne
 ## Kiedy nie wstawiać łączników
 
 Dzielenie przy składzie PDF wykonują same `typst` i `weasyprint` (reguła `hyphens: auto` z `lang="pl"`), więc tam nie wstawiaj U+00AD. Chromium nie dzieli
-polskich wyrazów samo, dlatego przy składzie PDF z HTML w przeglądarce (na przykład przez `vivliostyle` lub `pagedjs-cli`) `dziel-wyrazy` jest potrzebne.
+polskich wyrazów samo, dlatego przy składzie PDF z HTML w przeglądarce (na przykład przez `vivliostyle`) `dziel-wyrazy` jest potrzebne.
 W nagłówkach i krótkich wierszach nie dziel wcale (`hyphens: manual` w CSS i brak U+00AD w tych elementach).
 
 ## Co psuje się po dzieleniu

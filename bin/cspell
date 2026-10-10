@@ -5,7 +5,7 @@ for N in /danaco-nexus/danaco-programs/kod/node /danaco-nexus/danaco-programs/ko
 C="$N/lib/node_modules/cspell/bin.mjs"
 KONF=/danaco-nexus/danaco-programs/tresci/cspell-pl/cspell.json
 case " $* " in *" -c "*|*" --config"*|*" -V "*|*" --version "*|*" -h "*|*" --help "*) exec "$N/bin/node" "$C" "$@" ;; esac
-case "$1" in link|init|dictionaries|suggestions|help) exec "$N/bin/node" "$C" "$@" ;; esac
+case "$1" in link|init|dictionaries|help) exec "$N/bin/node" "$C" "$@" ;; esac
 for f in cspell.json .cspell.json cspell.config.json .cspell.config.json cspell.config.yaml cspell.config.yml \
          cspell.yaml cspell.yml cspell.config.js cspell.config.mjs cspell.config.cjs .vscode/cspell.json; do
   [ -f "$f" ] && exec "$N/bin/node" "$C" "$@"

@@ -1,5 +1,0 @@
-{
-  "runners": ["axe", "htmlcs"],
-  "actions": ["click element #otworz-menu", "wait for element #menu to be visible"],
-  "viewport": {"width": 390, "height": 844, "isMobile": true}
-}

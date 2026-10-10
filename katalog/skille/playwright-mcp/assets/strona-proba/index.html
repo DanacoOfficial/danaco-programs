@@ -1,0 +1,32 @@
+<!-- skill: playwright-mcp · danaco-id: danaco-id-1096 · program: playwright-mcp · plik: assets/strona-proba/index.html -->
+<!DOCTYPE html>
+<html lang="pl">
+<head><meta charset="utf-8"><title>Zapis na warsztaty</title></head>
+<body>
+<h1>Zapis na warsztaty</h1>
+<img src="brak.png">
+<form id="formularz">
+  <label for="imie">Imię</label> <input id="imie" name="imie" required>
+  <label for="email">E-mail</label> <input id="email" name="email" type="email" required>
+  <label for="termin">Termin</label>
+  <select id="termin" name="termin"><option>12.10</option><option>19.10</option></select>
+  <label><input id="zgoda" type="checkbox" required> Zgoda na kontakt</label>
+  <button type="submit">Wyślij</button>
+</form>
+<p id="wynik"></p>
+<button id="usun" type="button">Usuń zapis</button>
+<script>
+document.getElementById('formularz').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const odp = await fetch('api.json');
+  const dane = await odp.json();
+  setTimeout(() => { document.getElementById('wynik').textContent = dane.komunikat; }, 800);
+  console.error('test-blad-konsoli');
+});
+document.getElementById('usun').addEventListener('click', () => {
+  document.getElementById('wynik').textContent = confirm('Na pewno?') ? 'Usunięto' : 'Anulowano';
+});
+</script>
+</body>
+</html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill playwright-mcp · danaco-id-1096 · plik assets/strona-proba/index.html -->

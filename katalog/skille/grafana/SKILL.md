@@ -1,7 +1,7 @@
 ---
 name: grafana
 description: "grafana 13.2.2 (Grafana OSS): pulpity metryk i logów, wykresy szeregów czasowych i alerty progowe z Prometheusa, PostgreSQL, Loki i innych źródeł; instancja per projekt z własnym grafana.ini i danymi w katalogu projektu, nasłuch na 127.0.0.1, pulpity i alerty jako pliki provisioning YAML i JSON. OBOWIĄZKOWO użyj, gdy zadanie brzmi pulpit monitoringu strony lub sklepu klienta, wykresy z bazy PostgreSQL dla klienta, alert po przekroczeniu progu metryki albo trzeba przygotować źródła danych i pulpity jako pliki zamiast klikać w interfejsie. Nie uruchamiaj na stałe na serwerze; ustaw paths data, logs i plugins oraz wyłącz preinstalację wtyczek."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program grafana: AGPL-3.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0272
@@ -438,13 +438,6 @@ zgłoś zamawiającemu, że instancja jest tymczasowa i wskaż klienta jako miej
 - `assets/testdata.yaml`: źródło danych TestData do prób.
 - `assets/dashboards.yaml`: dostawca pulpitów z plików JSON; podmień ścieżkę przed startem.
 - `assets/reguly-sklep.yaml`: wzorzec punktu kontaktowego, polityki i reguły alertu.
-
-## Licencja programu
-
-Grafana OSS jest wydawana na licencji AGPL-3.0 od kwietnia 2021 (wcześniej Apache-2.0); tekst licencji znajduje się w
-pliku `LICENSE` instalacji. Uruchomienie niezmodyfikowanej Grafany dla klienta i konfiguracja przez provisioning i
-API nie rodzą dodatkowych obowiązków. Zmodyfikowany kod udostępniany przez sieć wymaga publikacji źródeł zmian.
-Wtyczki spoza rdzenia mają własne licencje; sprawdzaj `plugin.json` każdej dodawanej.
 
 ---
 

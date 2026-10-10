@@ -110,7 +110,7 @@ env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14120 || kill $P
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14120
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 ss -ltn | grep -c ':14120 '
 ```
 

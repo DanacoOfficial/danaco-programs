@@ -34,8 +34,8 @@ Domyślne ustawienia programu to cel −23 (telewizja) i `-tp` −2,0. Przy inny
 
 ### Częstotliwość próbkowania
 
-- Bez `-ar` wynik ma 192 kHz, bo tryb dynamiczny podnosi częstotliwość (plik 4 razy większy).
-- Sprawdzone: wejście 44,1 kHz dało wyjście 192000.
+- Bez `-ar` wynik w trybie dynamicznym ma 192 kHz (plik 4 razy większy); przy normalizacji liniowej zostaje częstotliwość wejścia.
+- Sprawdzone 10.10.2026: wejście 44,1 kHz w trybie dynamicznym dało 192000.
 - W filmie bez `-ar` ścieżka AAC wyszła 96 kHz.
 - Zawsze podawaj `-ar 48000` (wideo) albo `-ar 44100` (muzyka).
 
@@ -68,7 +68,7 @@ Domyślne ustawienia programu to cel −23 (telewizja) i `-tp` −2,0. Przy inny
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| wynik 192 kHz albo AAC 96 kHz | brak `-ar` | `-ar 48000` |
+| wynik 192 kHz albo AAC 96 kHz | brak `-ar` przy trybie dynamicznym | `-ar 48000` |
 | dynamiczny utwór „spłaszczony” | tryb dynamiczny loudnorm | niższy cel plus `--keep-lra-above-loudness-range-target` albo `mastering.py` |
 | true peak ponad wymaganiem | loudnorm dynamiczny nie trzyma sufitu co do 0,3 dB | `-tp` o 0,5 dB niżej, kontrola raportem |
 | wynik w `normalized/*.mkv` | brak `-o` i `-ext` | `-o plik.wav` albo `-ext wav` |

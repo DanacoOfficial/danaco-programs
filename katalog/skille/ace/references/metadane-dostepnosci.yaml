@@ -1,5 +1,0 @@
-accessModes: [textual, visual]
-accessModeSufficient: [textual]
-accessibilityFeatures: [alternativeText, readingOrder, structuralNavigation, tableOfContents]
-accessibilityHazards: [none]
-accessibilitySummary: "Publikacja z nawigacją po nagłówkach i spisem treści; ilustracje mają opisy alternatywne; tabela ma nagłówki kolumn."

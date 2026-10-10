@@ -1,7 +1,7 @@
 ---
 name: nvme
 description: "nvme (nvme-cli 2.16): diagnostyka dysków NVMe - lista dysków z modelem, firmware i zajętością (nvme list działa bez roota), log SMART przez smart-log z percent_used, avail_spare, media_errors, critical_warning i temperaturą w kelwinach, dziennik błędów error-log, identyfikacja kontrolera id-ctrl, log firmware i testów własnych, wynik JSON (-o json). Odczyt logów wymaga sudo, bez niego Permission denied. Polecenia zapisu (format, sanitize, fw-download, fw-commit, delete-ns) niszczą dane i są poza zakresem diagnostyki. Sięgaj po ten skill przy zleceniach: lista dysków NVMe serwera, zużycie i zdrowie SSD NVMe, temperatura dysków NVMe, błędy kontrolera NVMe w dzienniku, wersja firmware dysków, raport stanu dysków do przeglądu."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program nvme (nvme-cli): GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie nvme, logi i identyfikacja przez sudo, nvme list bez roota; danaco-server: programu brak (pakiet nvme-cli nie jest zainstalowany)"
 metadata:
   danaco-id: danaco-id-1205
@@ -431,14 +431,7 @@ Skrypt paczki czyta nazwy z `nvme`; dla wyniku `smartctl -j` użyj skilla `smart
 | `wctemp`, `cctemp` | progi temperatury ostrzegawczej i krytycznej w kelwinach |
 | slot firmware | miejsce na obraz firmware; `afi` wskazuje aktywny |
 
-## 21. Licencja programu
-
-- `nvme` (nvme-cli 2.16): GNU General Public License w wersji 2 lub późniejszej (`GPL-2+` dla
-  `Files: *` w `/usr/share/doc/nvme-cli/copyright`; część plików GPL-2 i LGPL-2.1+). Bez ograniczeń
-  komercyjnych przy używaniu programu.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

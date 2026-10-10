@@ -1,105 +1,151 @@
 ---
 name: bazelisk
-description: "Bazelisk/Bazel 9.2: odtwarzalna, przyrostowa budowa monorepo wielojęzycznego — wersja Bazela z .bazelversion, zależności w MODULE.bazel (Bzlmod; w Bazelu 9 reguły sh_*, cc_*, java_* wymagają bazel_dep na moduły rules_*), cele w BUILD.bazel, hermetyczne testy (data, size), pamięć wyników i testów, query grafu, shutdown serwera. Sięgaj przy „zbuduj/przetestuj projekt z MODULE.bazel”, „dlaczego test Bazela nie widzi pliku”, „bazel test kod 3”, „wersja Bazela dla projektu”."
+description: "Bazelisk 1.29 uruchamia Bazel w wersji przypiętej w .bazelversion (tu Bazel 9.2) i pobiera ją sam: przyrostowa, hermetyczna budowa i testy monorepo wielojęzycznego z MODULE.bazel i BUILD.bazel, pamięć wyników testów, query grafu zależności. W Bazelu 9 reguły sh_*, cc_*, java_*, py_* wymagają bazel_dep na moduły rules_*. Używaj zawsze, gdy projekt ma MODULE.bazel, WORKSPACE albo BUILD.bazel, gdy pada „bazel build”, „bazel test kod 3”, „test Bazela nie widzi pliku”, „name 'sh_test' is not defined”, „jakiej wersji Bazela używa projekt”. Pojedynczy projekt jednego języka buduj jego narzędziem: cargo, go, gradle, cmake."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (bazelisk albo bazel); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0639
+  program: bazelisk
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "1.29.0"
 ---
 
-# Bazelisk i Bazel — budowa monorepo
+# bazelisk
 
-## 1. Kiedy Bazel, a kiedy nie
+Bazelisk czyta `.bazelversion`, w razie potrzeby pobiera tę wersję Bazela i przekazuje jej
+wszystkie argumenty. `bazel` na serwerze to ta sama nakładka, więc polecenia projektu z `bazel`
+działają bez zmian. Ten plik opisuje Bazel 9 tak, jak zachowuje się tutaj.
 
-| Sytuacja | Wybór |
+## Na tym serwerze
+
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| Projekt ma `MODULE.bazel`/`WORKSPACE` | `bazelisk` (albo `bazel` — ta sama nakładka) |
-| Duże monorepo wielojęzyczne, potrzebna budowa przyrostowa i cache wyników między maszynami | Bazel |
-| Pojedynczy projekt jednego języka | natywne narzędzie: `cargo`, `go`, `gradle`/`mvn`, `cmake` — Bazel to duży narzut |
-| Proste zadania projektu | `just`/`make` (skill `automatyzacja-zadan-repo`) |
+| polecenie | `bazelisk` i `bazel` → nakładka z JDK 21 i `BAZELISK_HOME=/danaco-nexus/danaco-cache/bazelisk` (wspólne pobrane wersje) |
+| wersje | Bazelisk v1.29.0, Bazel 9.2.0 (w pamięci; inne wersje pobiera z `releases.bazel.build`) |
+| wyniki budowy | `output_base` w `/danaco-nexus/danaco-cache/konta/<konto>/xdg/bazel/_bazel_<konto>/<skrót katalogu>` |
+| czasy | pierwsza budowa projektu próbnego 6–7 s (17 akcji), ponowna — ułamek sekundy |
+| serwer | każdy katalog projektu startuje proces serwera Bazela, który zostaje w pamięci — kończ pracę `shutdown` |
 
-Wersje (02.10.2026): Bazelisk 1.29.0 uruchamia Bazel 9.2.0 (JDK 21). Pamięć Bazela:
-`/danaco-nexus/danaco-cache/konta/<konto>/xdg/bazel` (na koncie admin 636 MB) , pobrane wersje Bazela
-— wspólne `/danaco-nexus/danaco-cache/bazelisk` (`BAZELISK_HOME` z nakładki, zapis grupy `programy-zapis`; sprawdzone
-02.10.2026 `sh -x bazelisk version` → Bazel 9.2.0); stary katalog `…/xdg/bazelisk` (125 MB) nie jest już
-używany. Gdy wspólny katalog nie przyjmuje zapisu (piaskownica Nexusa), pomocnik `bin/.zapis-konta.sh`
-przestawia `BAZELISK_HOME` na `$DANACO_KONTO/bazelisk` w katalogu zadania (bez sieci nowej wersji tam nie pobierzesz). Sieć bezpośrednia: pierwsze użycie wersji z `.bazelversion`
-pobiera ją z `releases.bazel.build`, zależności z Bazel Central Registry.
+Kiedy co innego: projekt jednego języka bez Bazela — `cargo`, `go`, `gradle`, `mvn`, `cmake`;
+zadania projektu (lint, format, uruchomienie) — `just` albo `make`.
 
-## 2. Model, który trzeba rozumieć
+## Model w pięciu zdaniach
 
-- **`.bazelversion`** przypina wersję Bazela (bazelisk ją pobiera); bez pliku — najnowsza (zmienna
-  `USE_BAZEL_VERSION` nadpisuje). W repozytorium klienta zawsze przypięta.
-- **`MODULE.bazel`** — nazwa modułu i zależności (`bazel_dep`). **Bazel 9 nie ma już wbudowanych
-  reguł językowych**: `sh_binary`, `sh_test` → `bazel_dep(name = "rules_shell", …)` i `load(...)` w
-  BUILD; podobnie `rules_cc`, `rules_java`, `rules_python`.
-- **`BUILD.bazel`** w każdym pakiecie (katalogu) — cele; etykieta `//ścieżka:nazwa`, `//...` = wszystko.
-- **Hermetyczność:** akcja (budowa, test) widzi tylko zadeklarowane wejścia. Plik, który test czyta,
-  musi być w `data`; inaczej test nie ma go w swoim katalogu roboczym.
-- **Serwer:** pierwszy `bazel …` w katalogu uruchamia proces serwera, który zostaje w pamięci —
-  po pracy `bazelisk shutdown`.
+- `.bazelversion` przypina wersję Bazela; `USE_BAZEL_VERSION` ją nadpisuje.
+- `MODULE.bazel` (Bzlmod) to nazwa modułu i zależności `bazel_dep` z Bazel Central Registry;
+  `MODULE.bazel.lock` trzymaj w repozytorium.
+- Bazel 9 nie ma wbudowanych reguł językowych: `sh_*` z `rules_shell`, `cc_*` z `rules_cc`,
+  `java_*` z `rules_java`, `py_*` z `rules_python` — `bazel_dep` w module i `load(…)` w BUILD.
+- Pakiet to katalog z `BUILD.bazel`; etykieta `//ścieżka:cel`, `//...` — wszystko.
+- Akcja widzi tylko zadeklarowane wejścia: plik czytany przez test musi być w `data`.
 
-## 3. Przepis: build, test, query (sprawdzone 02.10.2026)
+## Przepisy
 
-```python
-# MODULE.bazel
-module(name = "nexus_demo", version = "1.0")
-bazel_dep(name = "rules_shell", version = "0.5.0")
+Przepisy budują `assets/projekt/` z `--output_base` obok projektu, żeby nie zostawiać wyników
+w pamięci konta, i kończą się `shutdown`. W pracy na projekcie klienta `--output_base` pomiń.
+Katalog `output_base` nie może leżeć wewnątrz projektu („infinite symlink expansion”).
+
+### Budowa, testy i kod wyjścia 3
+
+```bash przepis
+# limit: 300
+cp -r "$SKILL_DIR/assets/projekt" . && cd projekt && echo 9.2.0 > .bazelversion
+O="--output_base=$PWD/../wynik"
+# opcja-spoza-pomocy: --jobs — bazel help build
+bazelisk $O build --jobs=4 //... 2>&1 | grep -o 'Build completed successfully'
+bazelisk $O test --jobs=4 //... > ../t.log 2>&1 || echo "kod=$?"
+grep -o -E '//:test_(z|bez)_data +(PASSED|FAILED)' ../t.log | tr -s ' '
+bazelisk $O shutdown
+# oczekiwane: Build completed successfully
+# oczekiwane: kod=3
+# oczekiwane: //:test_z_data PASSED
+# oczekiwane: //:test_bez_data FAILED
 ```
 
-```python
-# BUILD.bazel
-load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+Oba testy uruchamiają ten sam skrypt czytający `powitanie.txt`; przechodzi tylko ten, który ma
+`data = [":powitanie"]`. Kody wyjścia: 0 sukces, 1 błąd budowy, 3 budowa się udała, a test nie,
+4 brak testów do uruchomienia, 8 przerwanie. W CI odróżniaj 1 od 3.
 
-genrule(name = "powitanie", outs = ["powitanie.txt"], cmd = "echo Czesc_z_Bazela > $@")
-sh_test(name = "test_ok", srcs = ["test_ok.sh"], data = [":powitanie"], size = "small")
-sh_test(name = "test_zly", srcs = ["test_zly.sh"])
-sh_binary(name = "aplikacja", srcs = ["aplikacja.sh"])
+### Wynik testu z pamięci i uruchomienie programu
+
+```bash przepis
+# limit: 300
+cp -r "$SKILL_DIR/assets/projekt" . && cd projekt && echo 9.2.0 > .bazelversion
+O="--output_base=$PWD/../wynik"
+# opcja-spoza-pomocy: --jobs — bazel help build
+bazelisk $O test --jobs=4 //:test_z_data > /dev/null 2>&1
+bazelisk $O test --jobs=4 //:test_z_data 2>&1 | grep -o '(cached) PASSED'
+bazelisk $O run //:aplikacja -- raport 2025 2>/dev/null
+bazelisk $O shutdown
+# oczekiwane: (cached) PASSED
+# oczekiwane: aplikacja: raport 2025
 ```
 
-```bash
-echo 9.2.0 > .bazelversion
-nice -n 19 bazelisk build //...      # zimno 6,3 s (17 akcji), ponownie 0,18 s (nic do zrobienia)
-bazelisk test //... --test_output=errors   # 1 pass, 1 fail → kod wyjścia 3
-bazelisk test //:test_ok             # drugi raz: „(cached) PASSED” — test nie uruchamia się ponownie
-bazelisk query 'deps(//:aplikacja)'  # //:aplikacja, //:aplikacja.sh, @rules_shell//…, @@platforms//…
-bazelisk info output_base            # /danaco-nexus/danaco-cache/konta/admin/xdg/bazel/_bazel_admin/<skrót>
-bazelisk shutdown
+Niezmieniony test nie uruchamia się drugi raz. Wymuszenie: `--nocache_test_results`. Argumenty
+programu podawaj po `--`.
+
+### Graf zależności i błędne cele
+
+```bash przepis
+# limit: 300
+cp -r "$SKILL_DIR/assets/projekt" . && cd projekt && echo 9.2.0 > .bazelversion
+O="--output_base=$PWD/../wynik"
+# opcja-spoza-pomocy: --jobs — bazel help build
+bazelisk $O query 'deps(//:aplikacja)' 2>/dev/null > deps.txt && grep -x '//:aplikacja' deps.txt
+bazelisk $O test //:aplikacja > /dev/null 2>&1 || echo "test na programie: kod=$?"
+bazelisk $O build //:nie_ma > /dev/null 2>&1 || echo "brak celu: kod=$?"
+bazelisk $O shutdown
+# oczekiwane: //:aplikacja
+# oczekiwane: test na programie: kod=4
+# oczekiwane: brak celu: kod=1
 ```
 
-Hermetyczność w praktyce: `test_ok.sh` szuka `powitanie.txt`. **Bez `data = [":powitanie"]` test
-padł (FAILED), z nim przeszedł** — Bazel udostępnia testowi tylko zadeklarowane pliki.
+`query 'rdeps(//..., //:cel)'` pokazuje, co zależy od celu — zasięg zmiany przed edycją.
 
-Kody wyjścia: 0 sukces, **1 błąd budowy**, **3 testy nie przeszły** (budowa się udała), 4 brak testów (sprawdzone: `test` na celu `sh_binary`)
-do uruchomienia, 8 przerwanie. W CI odróżniaj 1 od 3.
+### Wersja Bazela
 
-## 4. Dobre praktyki BUILD
+```bash przepis
+USE_BAZEL_VERSION=9.2.0 bazelisk version 2>/dev/null | grep -E 'Bazelisk version|Build label'
+# oczekiwane: Bazelisk version: v1.29.0
+# oczekiwane: Build label: 9.2.0
+```
 
-- **Małe cele, jawne zależności** — każdy pakiet ma `visibility` ograniczone do tego, kto naprawdę
-  go używa; szerokie `//visibility:public` to dziura w architekturze.
-- **`size`/`timeout` testów** — bez nich Bazel zakłada `medium` i ostrzega „tests whose specified
-  size is too big”; prawidłowy rozmiar przyspiesza harmonogram i łapie zawieszone testy.
-- **Bez sieci i stanu w testach** — test, który czyta coś spoza `data` albo z internetu, jest
-  niehermetyczny: raz przechodzi, raz nie, a wynik trafia do cache.
-- **Przypięte wersje** w `MODULE.bazel` + `MODULE.bazel.lock` w repozytorium.
-- Formatowanie i lint plików BUILD: `buildifier` (jeśli projekt go używa — nie ma go w katalogu
-  serwera; uruchom przez Bazel z modułu `buildifier_prebuilt`).
+`bazelisk version` poza projektem nie startuje serwera, więc nie wymaga `shutdown`.
 
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## Ograniczanie zasobów
+
+| Opcja | Działanie |
+|---|---|
+| `--jobs=4` | najwyżej 4 równoległe akcje |
+| `--local_resources=cpu=4` | Bazel 9: limit rdzeni dla planisty (`--local_cpu_resources` usunięto — „Unrecognized option”) |
+| `--test_output=errors` | log tylko z testów, które padły; pełny log w `bazel-testlogs/…/test.log` |
+| `shutdown` | kończy serwer projektu |
+| `clean --expunge` | usuwa cały `output_base` projektu |
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ERROR: name 'sh_test' is not defined (did you mean 'cc_test'?)` (Bazel 9, sprawdzone 28.09.2026) | reguła usunięta z rdzenia | `bazel_dep` na `rules_shell` + `load(...)` |
-| test nie widzi pliku, choć obok leży | brak `data` | `data = [":cel"]` |
-| `bazel test` kod 3 | co najmniej jeden test FAILED | `--test_output=errors`, log w `bazel-testlogs/…/test.log` |
-| test „przechodzi” bez uruchamiania | wynik z cache (`(cached) PASSED`) | to zamierzone; wymuszenie: `--nocache_test_results` |
-| `Downloading …/99.99.99… not found` | błędna wersja w `.bazelversion` | poprawna wersja |
-| po pracy w tle zostaje proces `bazel` | serwer Bazela | `bazelisk shutdown` |
-| dysk rośnie | `output_base` i cache repozytoriów | `bazelisk clean --expunge` w projekcie |
+| `name 'sh_test' is not defined` | Bazel 9 bez wbudowanych reguł | `bazel_dep(name = "rules_shell", …)` i `load(…)` |
+| test nie widzi pliku obok | brak `data` | `data = [":cel"]` |
+| `kod=3` | co najmniej jeden test FAILED | `--test_output=errors` |
+| test „przechodzi” natychmiast | `(cached) PASSED` | zamierzone; `--nocache_test_results` |
+| `could not download Bazel … not found` | błędna wersja w `.bazelversion` | istniejąca wersja (sprawdzona: 9.2.0) |
+| po pracy w tle zostaje proces Javy | serwer Bazela | `bazelisk shutdown` w katalogu projektu |
+| `infinite symlink expansion` | `--output_base` wewnątrz projektu | katalog poza projektem |
+| dysk konta rośnie | `output_base` każdego katalogu | `clean --expunge` po pracy |
 
-## 6. Łączenie z innymi programami
+Formatowanie i lint plików BUILD robi `buildifier` — nie ma go w katalogu serwera; projekt może
+go dostać jako moduł `buildifier_prebuilt` w `MODULE.bazel`.
 
-- `cmake`, `go`, `cargo-*`, `jdk-21` — natywne systemy budowy, gdy Bazel to przesada.
-- `automatyzacja-zadan-repo` — `just build` jako jedno wejście niezależne od systemu budowy.
-- `bramka` — szybkie testy w pętli pracy agenta.
+## Pliki paczki
 
-Pliki projektu próbnego: `proby/` (MODULE.bazel, BUILD.bazel, aplikacja.sh, log).
+- `assets/projekt/MODULE.bazel`, `assets/projekt/BUILD.bazel`, `assets/projekt/test_plik.sh`,
+  `assets/projekt/aplikacja.sh` — projekt próbny z `genrule`, dwoma testami i programem; kopiuj go
+  jako wzór Bzlmod dla Bazela 9 albo do sprawdzenia, czy Bazel działa.
 
-Licencje: Bazel, Bazelisk — Apache-2.0.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `bazelisk` · danaco-id-0639 · plik `SKILL.md`

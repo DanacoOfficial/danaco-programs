@@ -1,0 +1,13 @@
+# skill: wrangler
+# danaco-id: danaco-id-0367
+# program: wrangler
+# plik: assets/wrangler.toml
+name = "proba"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `wrangler` · danaco-id-0367 · plik `assets/wrangler.toml`

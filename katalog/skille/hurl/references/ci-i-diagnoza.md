@@ -1,4 +1,14 @@
+---
+skill: hurl
+danaco-id: danaco-id-1023
+program: hurl
+plik: references/ci-i-diagnoza.md
+temat: "Kody wyjścia hurl, polecenie dla CI, raporty JUnit/HTML/JSON, diagnoza porażek, monitoring witryn"
+---
+
 # Uruchamianie w CI, raporty, diagnoza porażek
+
+Kiedy czytać ten plik: gdy uruchamiasz testy w CI, czytasz kody wyjścia i raporty, diagnozujesz czerwony test („Assert failure”, „Undefined variable”, „Filter error”) albo ustawiasz cykliczną kontrolę witryny.
 
 Sprawdzone 01.10.2026, hurl 8.0.1 (libcurl 8.18.0).
 
@@ -23,7 +33,7 @@ hurl --test --jobs 4 --error-format long --no-color \
      --report-junit wyniki/junit.xml --report-html wyniki/html --report-json wyniki/json \
      testy/*.hurl
 ```
-Na Nexusie: `scripts/bramka-api.sh testy --env … --sekrety … --serwer 'polecenie' --zdrowie URL`
+Na Nexusie: `$SKILL_DIR/scripts/bramka-api.sh testy --env … --sekrety … --serwer 'polecenie' --zdrowie URL`
 (uruchamia i zatrzymuje serwer, podsumowuje porażki `plik:linia` z oczekiwanym/otrzymanym).
 - `--test` uruchamia pliki równolegle (`--jobs N`; `--jobs 1` = po kolei).
 - `--error-format long` dodaje do błędu pełną odpowiedź i polecenie `curl` do odtworzenia.
@@ -53,6 +63,11 @@ Na Nexusie: `scripts/bramka-api.sh testy --env … --sekrety … --serwer 'polec
 
 ## 4. Kontrola cykliczna (monitoring syntetyczny)
 
-`examples/03-kontrola-witryny/witryna.hurl` + cron/systemd timer lub CI w harmonogramie:
+`assets/witryna.hurl` + cron/systemd timer lub CI w harmonogramie:
 `hurl --test --continue-on-error --variable domena=klient.pl witryna.hurl --report-junit …`.
 Kod ≠ 0 → powiadomienie. Kontrole tylko do odczytu (GET/HEAD), z rozsądnym odstępem (≥ 5 min).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `hurl` · danaco-id-1023 · plik `references/ci-i-diagnoza.md`

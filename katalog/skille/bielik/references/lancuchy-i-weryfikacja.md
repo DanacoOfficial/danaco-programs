@@ -28,7 +28,6 @@ zadanie wykracza poza jego możliwości.
 
 | Program | Kiedy zamiast `bielik` albo razem z nim |
 |---|---|
-| `bielik-minitron` | krótkie generacje w pętli; model 7B jest szybszy, ale gorzej czyta długi prompt |
 | `pllum` | inny polski model językowy do porównania wyniku |
 | `llama-server` | gdy potrzebna jest usługa z wieloma zapytaniami zamiast jednorazowego wywołania |
 | `llama-cli` | zależność: silnik `llama.cpp`, z którego korzysta wrapper |
@@ -110,7 +109,7 @@ jest tu.”.
 |---|---|
 | krótkie hasło, nagłówek, opis po polsku, treść nie może opuścić serwera | `bielik` |
 | dłuższy tekst, treść może trafić do chmury | model w chmurze |
-| wiele krótkich generacji | `bielik-minitron` |
+| wiele krótkich generacji | `llama-server` z modelem Bielik 11B (wczytany raz) |
 | usługa z wieloma zapytaniami | `llama-server` |
 | fakty, ceny, dane prawne | nie model; źródło danych lub kontekst z dokumentu |
 

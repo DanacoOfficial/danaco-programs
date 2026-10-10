@@ -1,106 +1,136 @@
 ---
 name: tesseract
-description: "Tesseract 5.5 (LSTM, CPU) — OCR pojedynczych obrazów (PNG, JPG, TIFF) do czystego tekstu, hOCR, TSV z pewnością rozpoznania każdego słowa albo PDF z niewidoczną warstwą tekstu do wyszukiwania. Modele `pol`, `eng`, `osd` w `/usr/share/tesseract-ocr/5/tessdata` (znajdowane bez `TESSDATA_PREFIX`). Sięgaj po ten skill przy „odczytaj tekst ze skanu/zdjęcia\", „OCR faktury/dokumentu po polsku\", „zrób PDF przeszukiwalny z obrazu\", „wyciągnij tekst z fragmentu ekranu\", „TSV z pozycjami i pewnością słów\", „rozpoznaj orientację strony\", „zmierz jakość OCR (CER)\". Do OCR całych wielostronicowych PDF-ów łączy się z narzędziami PDF; do tekstu z PDF-a natywnie cyfrowego użyj `pdftotext`, nie OCR."
-license: Tesseract — Apache-2.0 — bez ograniczeń użycia komercyjnego.
+description: "tesseract 5.5.0 (LSTM, CPU, modele pol, eng, osd) rozpoznaje tekst na obrazach PNG, JPG i TIFF: czysty tekst, TSV z położeniem i pewnością każdego słowa, hOCR, ALTO albo PDF z niewidoczną warstwą tekstu, a także orientację strony. Używaj zawsze, gdy pada: odczytaj tekst ze skanu, zdjęcia albo zrzutu ekranu, OCR faktury po polsku, odczytaj NIP lub kwotę z wycinka, pozycje słów do formularza, sprawdź orientację strony, zmierz jakość OCR (CER). Skan PDF do przeszukiwalnego PDF to ocrmypdf, trudne zdjęcia i układy paddleocr, pismo odręczne kraken lub ocr-vlm, PDF z tekstem cyfrowym pdftotext."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0457
+  program: tesseract
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "5.5.0"
 ---
 
-# tesseract — OCR po polsku: jakość zależy od obrazu, nie od flag
+# tesseract
 
-Tesseract 5.5.0 (Leptonica 1.86), pakiet systemowy; modele `pol`, `eng`, `osd` w
-`/usr/share/tesseract-ocr/5/tessdata`. Sprawdzone 02.10.2026 na danaco-nexus: tekst umowy
-(493 znaki, 37 polskich liter) złożony do PDF, zrasteryzowany w różnych rozdzielczościach,
-z szumem, rozmyciem i obrotem; jakość mierzona CER/WER skryptem `references/cer.py`.
+Jakość OCR zależy od obrazu bardziej niż od opcji: 300 dpi w odcieniach szarości, prosta strona,
+jedna kolumna i język `pol`. Strona A4 w 300 dpi to ok. 0,2–0,4 s.
 
-## 1. Co decyduje o jakości — zmierzone
+## Na tym serwerze
 
-| Obraz | CER | WER | Uwagi |
-|---|---|---|---|
-| czysty, 100 / 150 / 200 / 300 dpi | 0,2 / 0,2 / 0,6 / 0,4% | 1,3–2,6% | czysty druk czyta się dobrze już od 150 dpi |
-| szum + rozmycie + obrót 1,5°, **150 dpi** | **15,2%** | 19,5% | **zgubione całe wiersze** (66 słów zamiast 77), brak 8 polskich liter |
-| to samo, 300 dpi | 0,6% | 2,6% | rozdzielczość ratuje słaby skan |
-| zaszumiony 150 dpi po `-deskew 40%` | 0,4% | 1,3% | **prostowanie usunęło prawie cały błąd** |
-| po `-deskew` i powiększeniu 2× | 0,2% | 1,3% | |
-| `-threshold 60%` (progowanie na sztywno) | 100% | 100% | obraz wyczyszczony do bieli — nie progój „na oko” |
-| czysty 300 dpi, `-l eng` zamiast `pol` | 8,5% | 31,2% | wszystkie 37 polskich liter zgubione |
-| dwie kolumny, `--psm 3/4/6` | 80–84% | 91–96% | **wiersze obu kolumn sklejone** w jeden wiersz |
-| dwie kolumny, każda kolumna osobno | 0,6% | 2,6% | wycięcie kolumn przed OCR |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `tesseract` (pakiet systemowy), Leptonica 1.86.0 |
+| wersja | tesseract 5.5.0 |
+| modele | `pol`, `eng`, `osd` w `/usr/share/tesseract-ocr/5/tessdata` (bez `TESSDATA_PREFIX`) |
+| wejście | obrazy; PDF nie — strony najpierw `pdftoppm -r 300 -gray` albo od razu `ocrmypdf` |
 
-Wnioski:
-1. **Skan: 300 dpi, odcienie szarości.** 150 dpi wystarcza tylko dla czystego wydruku.
-2. **Prostowanie (deskew) przed OCR** — przekrzywienie nawet o 1–2° gubi wiersze.
-3. **Język `pol`** zawsze dla polskiego (dla mieszanego `pol+eng`).
-4. **Układ wielokolumnowy** Tesseract potrafi przeplatać — dziel obraz na kolumny albo użyj OCR
-   z analizą układu (`paddleocr`, `python-dokumenty`/docling), dla PDF — `ocrmypdf`.
-5. **Pewność słów nie wykrywa braków**: na obrazie z CER 15% średnia pewność słów wynosiła
-   93,1 (tylko 2 słowa < 80), bo zgubione wiersze nie mają pewności. Kontroluj liczbę słów/znaków
-   względem oczekiwanej (np. ze sąsiednich stron), nie tylko `conf`.
-6. Typowe pomyłki na czystym druku: `o.o.` → `0.0.`, `z` → `Z` po kropce — sprawdzaj skróty i
-   liczby w danych, które idą dalej (NIP, kwoty).
+Kiedy co innego: PDF ze skanu do przeszukiwalnego PDF (prostowanie, PDF/A) — `ocrmypdf`; zdjęcia,
+paragony, trudne układy — `paddleocr`, `rapidocr`; pismo odręczne — `kraken`, `ocr-vlm`; struktura
+dokumentu z tabelami — `docling`; PDF z tekstem cyfrowym — `pdftotext` (bez OCR).
 
-## 2. Przepis główny — skan do tekstu
+## Wywołanie i tryby
 
-```bash
-magick skan.jpg -colorspace Gray -deskew 40% -statistic Median 3x3 -resize 200% przygotowany.png
-tesseract przygotowany.png wynik -l pol --dpi 300            # → wynik.txt (0,3–0,4 s/stronę A4 300 dpi)
-```
-- `-statistic Median 3x3` usuwa drobny szum (stara opcja `-median` jest zastąpiona).
-- `-resize 200%` tylko przy obrazach < 300 dpi; podaj wtedy `--dpi` równe rozdzielczości po
-  powiększeniu (inaczej Tesseract zgaduje i ostrzega `Invalid resolution`).
-- Obrót o 90/180°: `tesseract obraz.png - -l osd --psm 0` → `Rotate: 270`, potem
-  `magick obraz.png -rotate 270 …` (sprawdzone na stronie obróconej o 90°: `Orientation in degrees: 90`).
-  `--psm 0` z `-l pol` kończy się `OSD requires a model for the legacy engine` — używaj `-l osd`.
+`tesseract OBRAZ WYJŚCIE [opcje] [formaty]` — `WYJŚCIE` to nazwa bez rozszerzenia (`wynik` →
+`wynik.txt`), `-` wypisuje na stdout. Formaty: `txt` (domyślnie), `tsv`, `hocr`, `alto`, `pdf`,
+kilka naraz w jednym przebiegu.
 
-## 3. Formaty wyniku i tryby
+| `--psm` | Kiedy |
+|---|---|
+| 3 | domyślny: automatyczny układ strony |
+| 4 | jedna kolumna tekstu o różnej wielkości |
+| 6 | jeden jednolity blok tekstu |
+| 7 | jeden wiersz (pole formularza, kwota, NIP) |
+| 11 | tekst rozrzucony bez kolejności (paragony, etykiety) |
+| 0 | tylko orientacja i pismo (z `-l osd`) |
 
-```bash
-tesseract obraz.png wynik -l pol txt pdf tsv hocr             # kilka formatów w jednym przebiegu
-tesseract obraz.png - -l pol --psm 7                          # jedna linia (pole, etykieta)
-tesseract obraz.png - -l pol --psm 6                          # jeden blok tekstu (bez analizy układu)
-tesseract obraz.png - --psm 7 -c tessedit_char_whitelist=0123456789-   # tylko cyfry i kreska (NIP, kod)
-tesseract obraz.png wynik -l pol alto                          # ALTO XML (biblioteki, archiwa)
-```
-- `pdf` — obraz z niewidoczną warstwą tekstu (przeszukiwalny), jedna strona na obraz; wiele
-  stron: plik listy obrazów (`tesseract lista.txt wynik -l pol pdf`) albo lepiej `ocrmypdf`.
-- `tsv` — słowa z pozycją (`left top width height`), numerem bloku/akapitu/wiersza i `conf`
-  (0–100, −1 dla elementów struktury) — do wycinania pól z formularza i do kontroli pewności.
-- `--psm`: 3 (domyślny, automatyczny układ), 4 (jedna kolumna różnej wielkości), 6 (jednolity
-  blok), 7 (linia), 8 (słowo), 11 (tekst rozrzucony, bez kolejności) — 11 dla paragonów i etykiet.
+## Przepisy
 
-Fragment obrazu (pole formularza, kwota na fakturze):
-```bash
-magick faktura.png -crop 600x80+1200+340 +repage pole.png && tesseract pole.png - -l pol --psm 7
+### Język pol a eng
+
+```bash przepis
+printf '#set page(width: 16cm, height: auto, margin: 8mm)\n#set text(size: 14pt, lang: "pl")\nZażółć gęślą jaźń.\n\nFaktura nr 12/2026 — kwota 1234,56 zł.\n' > t.typ
+typst compile --ignore-system-fonts t.typ t.png --ppi 300
+tesseract t.png - -l pol 2>/dev/null > pol.txt; cat pol.txt
+tesseract t.png - -l eng 2>/dev/null | head -1
+printf 'Zażółć gęślą jaźń.\nFaktura nr 12/2026 — kwota 1234,56 zł.\n' > wzorzec.txt
+python3 $SKILL_DIR/scripts/cer.py wzorzec.txt pol.txt
+# oczekiwane: Zażółć gęślą jaźń.
+# oczekiwane: Faktura nr 12/2026 — kwota 1234,56 zł.
+# oczekiwane: Zazotc gesla jazn.
+# oczekiwane: CER 0.00%
 ```
 
-## 4. Mierzenie jakości — `references/cer.py`
+Bez `-l pol` Tesseract używa `eng` i gubi wszystkie polskie litery (tu CER 17,5%, WER 40%).
+`scripts/cer.py` mierzy CER, WER i zgubione polskie litery względem wzorca przepisanego ręcznie.
 
-```bash
-python3 /danaco-nexus/danaco-programs/katalog/skille/tesseract/references/cer.py wzorzec.txt wynik.txt [--bez-wielkosci] [--bez-interpunkcji]
-# CER 0.41%  WER 1.30%  znakow 493  polskich liter 37, brakuje 0
+### Pozycje i pewność słów (TSV), kilka formatów naraz
+
+```bash przepis
+printf '#set page(width: 16cm, height: auto, margin: 8mm)\n#set text(size: 14pt)\nZażółć gęślą jaźń.\n' > t.typ
+typst compile --ignore-system-fonts t.typ t.png --ppi 300
+tesseract t.png wynik -l pol txt tsv pdf 2>/dev/null; ls wynik.*
+awk -F'\t' 'NR > 1 && $12 != "" && $11 >= 0 { printf "%s %d\n", $12, $11 }' wynik.tsv | head -1
+pdftotext wynik.pdf - | head -1
+# oczekiwane: wynik.pdf
+# oczekiwane: wynik.tsv
+# oczekiwane: Zażółć 9
+# oczekiwane: Zażółć gęślą jaźń.
 ```
-Gdy zlecenie dotyczy wielu podobnych dokumentów (np. 500 faktur jednego dostawcy): przepisz ręcznie
-2–3 strony jako wzorzec, zmierz CER dla kilku wariantów przygotowania obrazu i dopiero
-najlepszy uruchom na całości. Progi: CER < 1% — dobry; 1–3% — poprawny do wyszukiwania; > 5% —
-popraw obraz (rozdzielczość, prostowanie, kolumny) albo inny silnik (`paddleocr`, `ocr-vlm`).
 
-## 5. Typowe błędy
+Kolumny TSV: poziom, strona, blok, akapit, wiersz, słowo, `left top width height`, `conf` (0–100,
+−1 dla elementów struktury), tekst. Pewność nie wykrywa zgubionych wierszy — na słabym skanie średnia
+`conf` 93 przy CER 15% — więc kontroluj też liczbę słów względem oczekiwanej.
+
+### Pole liczbowe w jednym wierszu
+
+```bash przepis
+printf '#set page(width: 8cm, height: auto, margin: 3mm)\n#set text(size: 20pt)\n526-104-08-28\n' > n.typ
+typst compile --ignore-system-fonts n.typ n.png --ppi 300
+# opcja-spoza-pomocy: --psm — tesseract --help-extra
+tesseract n.png - --psm 7 -c tessedit_char_whitelist=0123456789- 2>/dev/null
+tesseract n.png - --psm 7 -l pol -c tessedit_char_whitelist=0123456789- 2>/dev/null
+# oczekiwane: 926-104-08-28
+# oczekiwane: 526-104-08-28
+```
+
+Nawet dla samych cyfr model `eng` pomylił 5 z 9. Pola liczbowe czytaj z `-l pol`, `--psm 7`
+i listą dozwolonych znaków, a wynik sprawdzaj regułą (suma kontrolna NIP, format kwoty).
+
+### Orientacja strony
+
+```bash przepis
+printf '#set page(width: auto, height: auto, margin: 8mm)\n#set text(size: 14pt, lang: "pl")\n#rotate(90deg, reflow: true)[#block(width: 14cm)[Umowa współpracy zawarta w dniu dziesiątego października pomiędzy stronami. Strony ustalają zakres prac, terminy oraz wynagrodzenie płatne przelewem w terminie czternastu dni.]]\n' > r.typ
+typst compile --ignore-system-fonts r.typ r.png --ppi 300
+# opcja-spoza-pomocy: --psm — tesseract --help-extra
+tesseract r.png - -l osd --psm 0 2>/dev/null | grep -E 'Orientation in degrees|Rotate'
+tesseract r.png - -l pol --psm 0 > osd.txt 2>&1 || grep -o 'OSD requires a model for the legacy engine' osd.txt
+# oczekiwane: Orientation in degrees: 90
+# oczekiwane: Rotate: 270
+# oczekiwane: OSD requires a model for the legacy engine
+```
+
+`Rotate` podaje kąt obrotu zgodnie z ruchem wskazówek zegara, który prostuje stronę; po obróceniu
+obrazu uruchom zwykły OCR. `--psm 0` działa tylko z `-l osd`.
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| brak polskich liter | `-l eng` (domyślnie) | `-l pol` |
-| zgubione wiersze, wysoka pewność reszty | przekrzywienie, niska rozdzielczość | `-deskew 40%`, 300 dpi |
-| wiersze z dwóch kolumn sklejone | analiza układu łączy kolumny | wytnij kolumny (`magick -crop 50%x100%`) |
-| pusty wynik po obróbce | zbyt agresywne progowanie | bez `-threshold`; szarość + mediana |
-| `Invalid resolution 0 dpi` | obraz bez metadanych DPI | `--dpi N` |
+| brak polskich liter, błędne cyfry | domyślny `-l eng` | `-l pol` (mieszany tekst: `pol+eng`) |
+| `wynik.txt.txt` | rozszerzenie w nazwie wyjścia | nazwa bez rozszerzenia albo `-` |
+| zgubione wiersze przy wysokiej pewności reszty | przekrzywienie, niska rozdzielczość | 300 dpi, prostowanie (`references/przygotowanie-obrazu.md`) |
+| wiersze dwóch kolumn sklejone | analiza układu łączy kolumny | wytnij kolumny przed OCR albo `paddleocr`, `docling` |
+| `Invalid resolution 0 dpi` | obraz bez metadanych DPI | `--dpi 300` |
 | `OSD requires a model for the legacy engine` | `--psm 0` z `-l pol` | `-l osd` |
-| `0.0.` zamiast `o.o.`, cyfra zamiast litery | podobne kształty | słownik/regex po OCR, whitelist dla pól liczbowych |
-| tekst z PDF cyfrowego przez OCR | zbędny OCR | `pdftotext` (diagnoza: skill `pdftotext`) |
+| `0.0.` zamiast `o.o.` | podobne kształty | słownik lub reguła po OCR |
 
-## 6. Łączenie z innymi programami
+## Pliki paczki
 
-- `ocrmypdf` — OCR całych PDF (prostowanie, warstwa tekstu, PDF/A) — pierwszy wybór dla skanów PDF.
-- `pdftoppm -r 300 -gray` — strony PDF do obrazów; `magick` — przygotowanie obrazu.
-- `paddleocr`, `ocr-vlm` — trudne układy, zdjęcia, pismo odręczne; `python-dokumenty` (docling) — struktura.
-- `languagetool`, `hunspell -d pl_PL -l` — wychwycenie zniekształconych słów po OCR.
-- `python-biuro` (camelot) — tabele z PDF po OCR.
+- `scripts/cer.py` — CER, WER i zgubione polskie litery względem wzorca; użyj przed masowym OCR, żeby wybrać najlepsze przygotowanie obrazu.
+- `references/przygotowanie-obrazu.md` — sięgnij przy słabych skanach: zmierzony wpływ rozdzielczości, szumu, przekrzywienia, progowania i kolumn oraz przepis przygotowania obrazu.
 
-Licencja: Tesseract — Apache-2.0; modele tessdata — Apache-2.0.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `tesseract` · danaco-id-0457 · plik `SKILL.md`

@@ -1,0 +1,21 @@
+# skill: ninja · danaco-id-0796 · program: ninja · plik: assets/projekt/build.ninja
+ninja_required_version = 1.10
+builddir = build
+cflags = -O2 -Wall -Isrc
+
+rule cc
+  command = cc $cflags -MD -MF $out.d -c $in -o $out
+  depfile = $out.d
+  deps = gcc
+  description = CC $out
+
+rule link
+  command = cc $in -o $out
+  description = LINK $out
+
+build build/licz.o: cc src/licz.c
+build build/main.o: cc src/main.c
+build build/program: link build/main.o build/licz.o
+default build/program
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

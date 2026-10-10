@@ -1,0 +1,18 @@
+# skill: cargo-packager · danaco-id: danaco-id-0658 · program: cargo-packager · plik: assets/Cargo-packager.toml
+# Wzorcowy Cargo.toml programu licz z konfiguracją cargo-packager.
+[package]
+name = "licz"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Licznik przykładowy"
+
+[dependencies]
+
+[package.metadata.packager]
+product-name = "Licz"
+identifier = "pl.danaco.licz"
+before-packaging-command = "cargo build --release"
+out-dir = "dist"
+icons = ["ikony/32x32.png", "ikony/128x128.png"]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

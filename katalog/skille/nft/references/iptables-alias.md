@@ -21,7 +21,7 @@ iptables na nftables albo wyjaśnić ostrzeżenie o tablicach iptables-legacy.
 | Polecenie katalogu | `/danaco-nexus/danaco-programs/bin/iptables` → `/usr/sbin/iptables` |
 | Alternatywa | `/etc/alternatives/iptables` → `/usr/sbin/iptables-nft` (tryb auto) |
 | Wersja | `iptables v1.8.11 (nf_tables)` |
-| Pakiet | `iptables` (licencja GPL-2.0) |
+| Pakiet | `iptables` |
 | Pozostałe polecenia | `ip6tables`, `iptables-save`, `iptables-restore`, `iptables-translate`, `iptables-restore-translate`, `iptables-legacy`, `iptables-apply` |
 
 `iptables-nft` zapisuje reguły jako reguły nftables w tablicach `ip filter`, `ip nat`, `ip raw` (i

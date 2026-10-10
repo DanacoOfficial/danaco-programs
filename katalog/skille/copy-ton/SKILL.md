@@ -1,14 +1,14 @@
 ---
 name: copy-ton
 description: "copy-ton: ton, sentyment i emocje tekstu PL/EN lokalnie: modele HerBERT i bardsai (PL), RoBERTa i GoEmotions (EN), słownik plWordNet-emo (emocje i wartości słów) oraz profil 10 tonów marki na osadzeniach MMLW. Sięgaj po ten skill przy zleceniach: czy tekst brzmi przyjaźnie, luksusowo, urzędowo czy pilnie, sentyment i emocje opinii albo tekstu reklamowego, porównanie tonu wariantów nagłówka, które słowa niosą emocję tekstu, sprawdź ton marki, zmień ton tekstu, własny profil tonu marki. Redakcję stylu robi copy-styl, czytelność czytelnosc, typografię typografia-pl."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program copy-ton: skrypt własny; modele HerBERT, bardsai, RoBERTa (CC BY 4.0), GoEmotions (MIT), MMLW (Apache-2.0); plWordNet-emo wg licencji plWordNet"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie copy-ton; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0386
   program: copy-ton
   dziedzina: dokumenty
   plik: SKILL.md
-  wersja-programu: "1.0 (2026-10-01); modele HerBERT, bardsai, RoBERTa"
+  wersja-programu: "1.0"
 ---
 
 # copy-ton — ton, sentyment i emocje tekstu
@@ -42,7 +42,7 @@ Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczki” na końcu.
 | Poprawność językowa | `copy-sprawdz`, `languagetool` | pisownia i gramatyka |
 | Zgodność z prawem reklamy | `copy-claimy` | ryzykowne claimy |
 | Typografia (cudzysłowy, twarde spacje) | `typografia-pl` | wykończenie |
-| Wybór słowa, synonimy | `copy-slowo` | pojedyncze słowa |
+| Wybór słowa, synonimy | `synonimy` | pojedyncze słowa |
 | Przepisanie tekstu w innym tonie | `bielik` | model językowy (potem sprawdź `copy-ton`) |
 
 Wybierz `copy-ton`, gdy pytanie dotyczy brzmienia i emocji tekstu, nie jego poprawności.
@@ -304,16 +304,7 @@ Raport dla właściciela zawiera: wersje tekstów i polecenia, ton docelowy, mie
 sentyment i emocje, słowa nacechowane i wartości, zastosowane zabiegi przesuwające ton, wyniki kontrolne `copy-styl`
 i `czytelnosc` oraz zastrzeżenia (długość próbek, wpływ tematu).
 
-## 14. Licencje
-
-- Modele: HerBERT sentiment (Voicelab) i bardsai twitter-emotion-pl-base (CC BY 4.0), cardiffnlp
-  twitter-roberta-base-sentiment-latest (CC BY 4.0), SamLowe roberta-base-go_emotions (MIT), MMLW (sdadas,
-  Apache-2.0).
-- Słowosieć/plWordNet-emo: licencja plWordNet (użycie komercyjne dozwolone).
-- spaCy (MIT) z modelem `pl_core_news_lg` (GPL-3.0, używany lokalnie jako narzędzie, bez rozpowszechniania).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 15. Miejsce w procesie redakcji
+## 14. Miejsce w procesie redakcji
 
 | Krok | Polecenie | Pytanie |
 |---|---|---|
@@ -327,9 +318,9 @@ i `czytelnosc` oraz zastrzeżenia (długość próbek, wpływ tematu).
 `copy-ton` to trzeci krok: ton ocenia się po tym, jak styl i czytelność są poprawne. Typografię robi się na końcu,
 po wszystkich zmianach treści.
 
-## 16. Scenariusze krok po kroku
+## 15. Scenariusze krok po kroku
 
-### 16.1. Ton opisu usługi
+### 15.1. Ton opisu usługi
 
 1. `bash $SKILL_DIR/scripts/przyklady-tekstow.sh` (albo własny tekst).
 2. `copy-ton opis-uslugi.txt --cel przyjazny-swobodny`: zapisz miejsce tonu i z-wynik.
@@ -338,27 +329,27 @@ po wszystkich zmianach treści.
 5. Uruchom `copy-styl` i `czytelnosc`, żeby sprawdzić, czy zmiana tonu nie pogorszyła stylu.
 6. Zapisz obie wersje i wyniki w raporcie.
 
-### 16.2. Wybór nagłówka
+### 15.2. Wybór nagłówka
 
 1. Zapisz warianty nagłówka, jeden w wierszu.
 2. `copy-ton warianty.txt --warianty`.
 3. Wybierz wariant, którego ton główny zgadza się z marką; sprawdź sentyment.
 4. Nagłówek marki premium nie powinien mieć tonu pilnego-promocyjnego.
 
-### 16.3. Własny profil marki
+### 15.3. Własny profil marki
 
 1. Zbierz 6–10 zdań z najlepszych tekstów marki (różne tematy), jedno w wierszu.
 2. `python3 $SKILL_DIR/scripts/przygotuj-prototypy.py zdania.txt nazwa-marki ton-marki.json`.
 3. `copy-ton nowy.txt --prototypy ton-marki.json --cel nazwa-marki`.
 4. Jeśli wyniki są niestabilne, dodaj zdania i tony kontrastowe.
 
-### 16.4. Emocje i wartości opisu
+### 15.4. Emocje i wartości opisu
 
 1. `copy-ton opis.txt`: sekcje emocji i słów nacechowanych.
 2. Porównaj wartości (użyteczność, dobro, piękno, szczęście) z kategorią produktu.
 3. Brak słów nacechowanych oznacza tekst emocjonalnie płaski; dla strony docelowej dodaj konkret emocjonalny.
 
-## 17. Zasady redakcji tekstu sprzedażowego (ściąga)
+## 16. Zasady redakcji tekstu sprzedażowego (ściąga)
 
 1. Jedna myśl w zdaniu, średnio 10–15 słów.
 2. Czasownik zamiast rzeczownika (dokonać zakupu → kupić).
@@ -373,7 +364,7 @@ po wszystkich zmianach treści.
 11. Jeden wykrzyknik (w wezwaniu do działania) albo żaden.
 12. Typografia polska na końcu.
 
-## 18. Pytania i odpowiedzi
+## 17. Pytania i odpowiedzi
 
 **Czy `copy-ton` poprawia tekst?** Nie, tylko ocenia ton. Poprawki robi redaktor, a styl sprawdza `copy-styl`.
 
@@ -399,7 +390,7 @@ liczby.
 **Czy mogę dodać własny ton obok dziesięciu?** Tak, w pliku wzorców przekazanym przez `--prototypy`, razem z tonami
 kontrastowymi.
 
-## 19. Dane i miejsca zapisu
+## 18. Dane i miejsca zapisu
 
 | Rzecz | Gdzie |
 |---|---|
@@ -409,7 +400,7 @@ kontrastowymi.
 | katalog domowy konta `~` | zamknięty do zapisu |
 | `/danaco-nexus/danaco-programs` | tylko odczyt |
 
-## 20. Ryzyka
+## 19. Ryzyka
 
 - Wyniki modeli to szacunki; nie zastępują oceny redaktora.
 - Teksty klienta są poufne; nie wklejaj ich do usług zewnętrznych.
@@ -421,7 +412,7 @@ kontrastowymi.
 - Wynik dla tekstu z samymi liczbami, cenami i symbolami jest mało wiarygodny: modele oceniają zdania, nie dane.
 - Przepisanie tekstu modelem językowym (`bielik`) wymaga ponownego pomiaru tonu, bo model może zmienić ton.
 
-## 21. Czego nie robić
+## 20. Czego nie robić
 
 - Nie traktuj wyniku jako dowodu skuteczności sprzedażowej; opisuje brzmienie tekstu.
 - Nie oceniaj tonu na jednym krótkim zdaniu.
@@ -430,7 +421,7 @@ kontrastowymi.
 - Nie modyfikuj plików wzorców programu; własne wzorce zapisuj w projekcie.
 - Nie zostawiaj plików `NAZWA.ton.txt` w katalogu klienta po pracy.
 
-## 22. Lista kontrolna przed oddaniem wyniku
+## 21. Lista kontrolna przed oddaniem wyniku
 
 1. Ton docelowy ustalony z briefu marki.
 2. Pomiar przed i po zmianach zapisany.
@@ -439,7 +430,7 @@ kontrastowymi.
 5. Własne wzorce tonu (jeśli użyte) zawierają ton marki i tony kontrastowe.
 6. Pliki pośrednie usunięte przez `rm`.
 
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

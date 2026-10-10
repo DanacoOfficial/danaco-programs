@@ -1,6 +1,7 @@
 ---
 name: llama-cpp
 description: "Zestaw narzędzi silnika llama.cpp (0.5.0-dev) na CPU serwera Danaco — (1) MOSS-TTS: lektor do długich nagrań/dialogów z klonem głosu, uruchamiany jako moduł Pythona `moss_tts_delay.llama_cpp`; (2) `llama-cli`/`llama-server`/`llama-mtmd-cli`: silnik lokalnych modeli GGUF (Bielik 11B i 7B, PLLuM 12B, bge-m3, bge-reranker; Qwen3-4B-Instruct-2507 i llama-tts wycofane 02.10.2026) do generowania tekstu, API zgodnego z OpenAI, osadzeń, rerankingu i modeli wielomodalnych — bez wysyłania danych poza serwer. Sięgaj po MOSS-TTS do długiej narracji/audiobooka/dialogu po polsku, a po `llama-server` do lokalnego API LLM/osadzeń/rerankingu w aplikacji Danaco. UWAGA: do WŁASNEGO rozumowania agent używa swojego modelu docelowego, nie słabego lokalnego Qwen3-4B — lokalny LLM to funkcja produktu (offline), nie kanał myślenia agenta."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # llama-cpp — silnik llama.cpp: MOSS-TTS, llama-cli/server/tts/mtmd
@@ -277,9 +278,3 @@ korzystającej z `llama-server` już podlega bramce jak każdy inny projekt.
 5. **RAG offline.** Przepisy 7–8: osadzenia bge-m3, reranking bge-reranker — stos wektorowy bez chmury.
 6. **Wielomodalność i modele.** Przepisy 9–10, sekcja 6: llama-mtmd-cli (obraz), wybór modelu, integracja
    z `bielik-minitron`, `deepfilternet`, `python-dzwiek`, RAG aplikacji Danaco.
-
-## 11. Licencja
-
-llama.cpp (silnik) — **MIT**. MOSS-TTS — karta modelu/punktu kontrolnego GGUF (OpenMOSS/ResembleAI).
-Qwen3-4B — Apache-2.0/Qwen (karta modelu). Bielik i PLLuM — karty modeli (skill `bielik-minitron` dla
-Bielika-minitron); bge-m3/bge-reranker — MIT/Apache (karta modelu).

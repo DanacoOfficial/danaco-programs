@@ -1,8 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "Nexus Demo Extension",
-  "version": "1.0.0",
-  "description": "Przykladowe rozszerzenie testowe",
-  "action": {"default_title": "Nexus Demo"},
-  "permissions": ["activeTab"]
-}

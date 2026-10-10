@@ -1,193 +1,163 @@
 ---
 name: meilisearch
-description: "Meilisearch 1.54 — wyszukiwarka pełnotekstowa z tolerancją literówek dla sklepów i serwisów: izolowana instancja z kluczem głównym, import i zadania asynchroniczne (HTTP 202 nie znaczy sukces — zadanie bywa failed), ustawienia indeksu (searchableAttributes, filtry, sortowanie, fasety, synonimy, reguły rankingu, typoTolerance), klucze API tylko do wyszukiwania dla frontendu, stronicowanie i limit 1000. Uczy jakości wyszukiwania po polsku: litera ł nie jest sprowadzana do l („lodz” nie znajduje „Łódź”), brak odmiany („kubków”), kody SKU dzielone na słowa — z poprawkami sprawdzonymi na serwerze. Sięgaj, gdy pada: wyszukiwarka, Meilisearch, wyszukiwanie w sklepie, literówki w wyszukiwaniu, fasety, filtrowanie wyników, search-as-you-type."
-license: "Meilisearch Community Edition — MIT."
+description: "Uruchamia i konfiguruje wyszukiwarkę pełnotekstową Meilisearch 1.54 sterowaną REST API (JSON): import dokumentów jako zadania asynchroniczne (202 nie znaczy sukces), ustawienia indeksu (atrybuty przeszukiwane, filtry, sortowanie, fasety, synonimy, tolerancja literówek, reguły rankingu), wyszukiwanie z filtrem, sortowaniem, podświetleniem i stronicowaniem, klucze API tylko do wyszukiwania dla frontendu. Instancja per projekt na 127.0.0.1 z kluczem głównym. Używaj zawsze, gdy zlecenie brzmi: wyszukiwarka w sklepie lub serwisie, wyszukiwanie z literówkami, search-as-you-type, fasety i filtry wyników, albo gdy po imporcie brak dokumentów, „lodz” nie znajduje „Łódź”, filtr zgłasza invalid_search_filter lub frontend dostaje invalid_api_key. Wyszukiwanie znaczeniowe to qdrant, pełny tekst w jednej bazie bez serwera to SQLite FTS5 albo PostgreSQL."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie, usługa w tle na 127.0.0.1 na czas pracy projektu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0150
+  program: meilisearch
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "1.54.0"
 ---
 
-# meilisearch — wyszukiwarka z tolerancją literówek
+# meilisearch
 
-## 1. Do czego służy i kiedy sięgać
+Meilisearch 1.54.0 trzyma kopię danych przygotowaną do wyszukiwania „w trakcie pisania”: wyniki w
+milisekundach, literówki, fasety i filtry. Dane źródłowe zostają w bazie sklepu lub CMS, a do Meilisearch
+trafiają przez REST API. Każdy zapis (dokumenty, ustawienia, usunięcie) to zadanie w kolejce — odpowiedź 202
+oznacza tylko przyjęcie.
 
-Meilisearch to serwer wyszukiwania (REST/JSON) zoptymalizowany pod wyszukiwanie „w trakcie
-pisania”: wyniki w milisekundach, literówki, fasety, filtry. Dane źródłowe zostają w bazie
-sklepu/CMS; Meilisearch trzyma kopię przygotowaną do wyszukiwania.
+## Kiedy meilisearch, a kiedy inny program
 
-| Potrzeba | Wybór |
+| Zadanie | Wybór |
 |---|---|
-| wyszukiwarka produktów/artykułów dla użytkowników, literówki, fasety | **Meilisearch** |
-| wyszukiwanie znaczeniowe („coś na prezent dla mamy”), RAG | `qdrant` (wektory) |
-| proste `LIKE` w panelu administracyjnym | PostgreSQL `pg_trgm` (skill `postgresql`) |
+| wyszukiwarka produktów lub artykułów dla użytkowników, literówki, fasety | `meilisearch` |
+| wyszukiwanie znaczeniowe, RAG | `qdrant` |
+| pełny tekst w bazie aplikacji bez osobnego serwera | SQLite FTS5 (`sqlite3`), PostgreSQL (`psql`) |
 | analityka i agregacje | `duckdb`, PostgreSQL |
 
-## 2. Na serwerze (sprawdzone 02.10.2026)
+## Uruchomienie
 
 ```bash
-meilisearch --version                       # meilisearch 1.54.0
-MK=$(openssl rand -hex 16); echo "$MK" > .mk; chmod 600 .mk     # klucz główny ≥ 16 bajtów, nigdy na ekran
-nohup meilisearch --db-path ./dane --http-addr 127.0.0.1:17090 --master-key "$MK" \
-  --no-analytics --env development > ms.log 2>&1 &
-curl -s http://127.0.0.1:17090/health      # {"status":"available"} po ~1 s
+umask 077; head -c 24 /dev/urandom | base64 > klucz          # klucz główny ≥ 16 bajtów, plik 0600
+MEILI_MASTER_KEY="$(cat klucz)" meilisearch --db-path ./dane --http-addr 127.0.0.1:17090 \
+  --env production --no-analytics --max-indexing-threads 2 > meilisearch.log 2>&1 &
+curl -s --noproxy '*' http://127.0.0.1:17090/health          # {"status":"available"}
 ```
 
-Port z własnego zakresu, nasłuch `127.0.0.1`, dane w katalogu roboczym (100 tys. prostych
-dokumentów ≈ 51 MB). Zatrzymanie: PID z `ss -ltnp | /usr/bin/grep :17090`. `--env production`
-wymaga klucza głównego i wyłącza podgląd w przeglądarce.
+| Opcja | Znaczenie |
+|---|---|
+| `--db-path` | katalog danych; bez opcji `./data.ms` w bieżącym katalogu |
+| `--http-addr 127.0.0.1:PORT` | tylko lokalnie, port powyżej 17000 z własnego zakresu |
+| `MEILI_MASTER_KEY` | klucz główny zmienną środowiskową (opcja `--master-key` widoczna w `ps`) |
+| `--env production` | wymusza klucze na każdym żądaniu, wyłącza podgląd w przeglądarce |
+| `--max-indexing-threads N`, `--max-indexing-memory` | ograniczenie obciążenia współdzielonego serwera |
+| `--dump-dir`, `--import-dump` | zrzut i odtworzenie, także między wersjami |
 
-W przykładach: `A="Authorization: Bearer $(cat .mk)"`, `U=http://127.0.0.1:17090`.
+## Najważniejsze wywołania API
 
-## 3. Co odróżnia dobrą wyszukiwarkę
+| Żądanie | Znaczenie |
+|---|---|
+| `POST /indexes/I/documents?primaryKey=id` | import dokumentów (JSON, NDJSON, CSV) — zwraca `taskUid` |
+| `GET /tasks/UID` | stan zadania: `enqueued`, `processing`, `succeeded`, `failed` z `error.code` |
+| `PATCH /indexes/I/settings` | `searchableAttributes`, `filterableAttributes`, `sortableAttributes`, `synonyms`, `typoTolerance`, `rankingRules` |
+| `POST /indexes/I/search` | `q`, `filter`, `sort`, `facets`, `attributesToHighlight`, `limit`/`offset` albo `hitsPerPage`/`page` |
+| `POST /keys` | klucz o wybranych akcjach i indeksach |
+| `GET /indexes/I/stats` | `numberOfDocuments` do kontroli importu |
 
-1. **Trafność sprawdzona zestawem zapytań** (prawdziwe frazy użytkowników: bez polskich znaków,
-   z literówką, w innej odmianie, kod produktu) z oczekiwanymi wynikami na pierwszych miejscach —
-   uruchamianym po każdej zmianie ustawień.
-2. **Jawne `searchableAttributes` w kolejności ważności** (nazwa przed opisem) i
-   `displayedAttributes` bez danych wewnętrznych.
-3. **Filtry i sortowanie zadeklarowane** przed użyciem; fasety do panelu filtrów.
-4. **Frontend tylko z kluczem `search`** ograniczonym do indeksu; klucz główny wyłącznie na serwerze.
-5. **Każda operacja zapisu potwierdzona statusem zadania**, nie kodem HTTP.
+## Zasady i pułapki
 
-## 4. Przepisy (sprawdzone 02.10.2026)
+- Po każdym zapisie czekaj na `succeeded` (`scripts/czekaj-na-zadanie.sh`): dokument bez klucza głównego
+  daje 202, a zadanie kończy się `failed` (`index_primary_key_no_candidate_found` albo
+  `missing_document_id`). Zapytanie wysłane przed końcem zadania ustawień daje wyniki sprzed zmiany.
+- Filtr i sortowanie działają tylko po atrybutach zadeklarowanych w ustawieniach; inaczej
+  `invalid_search_filter` z nazwą atrybutu.
+- Litera ł nie jest sprowadzana do l: „lodz” nie znajduje „Łódź”. Brak też odmiany („kubków” nie znajduje
+  „kubek”). Poprawki — pole ASCII i synonimy w obie strony (`references/trafnosc-i-klucze.md`).
+- Kody produktów są dzielone na słowa (`KUB-300` pasuje do wszystkich `KUB-…`): dokładne wyszukanie kodu
+  filtrem `sku = "…"`.
+- Wyszukiwanie sięga najwyżej 1000 trafień (`maxTotalHits`); eksport całości przez API dokumentów.
+- Frontend dostaje wyłącznie klucz z akcją `search` dla właściwego indeksu; klucz główny tylko na serwerze,
+  w pliku 0600. Klucze nie trafiają na ekran ani do dziennika.
+- Instancja działa na czas pracy projektu: po zakończeniu zatrzymaj proces, nie zostawiaj usług bez właściciela.
 
-### 4.1 Import i zadania asynchroniczne
+## Przepisy
 
-```bash
-curl -s -X POST "$U/indexes/produkty/documents?primaryKey=id" -H "$A" -H 'Content-Type: application/json' --data-binary @produkty.json
-# HTTP 202 {"taskUid":0,…,"status":"enqueued"}
-curl -s $U/tasks/0 -H "$A"      # status: succeeded, duration PT0.28S
+Przepisy uruchamiają instancję próbną skryptem `scripts/instancja-probna.sh` (dane i losowy klucz w katalogu
+bieżącym, 127.0.0.1, `--env production`) i zatrzymują ją pułapką `trap`. Dane: `scripts/produkty-probne.sh`.
+
+Import z kontrolą zadania, nieudany import bez klucza głównego i pułapka litery ł:
+
+```bash przepis
+sh "$SKILL_DIR/scripts/instancja-probna.sh" start "$PWD" 17601
+trap 'sh "$SKILL_DIR/scripts/instancja-probna.sh" stop "$PWD"' EXIT
+U=http://127.0.0.1:17601; A="Authorization: Bearer $(cat klucz)"
+sh "$SKILL_DIR/scripts/produkty-probne.sh" produkty.json
+echo "import: $(sh "$SKILL_DIR/scripts/importuj.sh" "$U" klucz produkty produkty.json)"
+T=$(curl -s --noproxy '*' -X POST "$U/indexes/inne/documents" -H "$A" -H 'Content-Type: application/json' -d '[{"nazwa":"bez id"}]' \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["taskUid"])')
+echo "bez klucza: $(sh "$SKILL_DIR/scripts/czekaj-na-zadanie.sh" "$U" klucz "$T")"
+for q in Łodz lodz; do
+  curl -s --noproxy '*' -X POST "$U/indexes/produkty/search" -H "$A" -H 'Content-Type: application/json' -d "{\"q\":\"$q\"}" \
+    | python3 -c "import json, sys; print('$q:', [h['id'] for h in json.load(sys.stdin)['hits']])"
+done
+# oczekiwane: import: succeeded
+# oczekiwane: bez klucza: failed index_primary_key_no_candidate_found
+# oczekiwane: Łodz: [1]
+# oczekiwane: lodz: []
 ```
 
-Każdy zapis (dokumenty, ustawienia, usunięcie) to **zadanie w kolejce**. Odpowiedź 202 oznacza
-tylko przyjęcie. Sprawdzone: dokument bez pola `id` → **HTTP 202**, a zadanie →
-`failed`, `error.code = missing_document_id`. Skrypt musi odpytywać `GET /tasks/{uid}` do stanu
-`succeeded`/`failed`:
+Ustawienia: pole ASCII, synonimy w obie strony, filtr z sortowaniem i fasety; zestaw kontrolny trafności:
 
-```bash
-czekaj(){ while :; do s=$(curl -s $U/tasks/$1 -H "$A" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['status'],(d.get('error') or {}).get('code',''))"); case $s in succeeded*|failed*) echo "$s"; break;; esac; sleep 0.3; done; }
+```bash przepis
+sh "$SKILL_DIR/scripts/instancja-probna.sh" start "$PWD" 17603
+trap 'sh "$SKILL_DIR/scripts/instancja-probna.sh" stop "$PWD"' EXIT
+U=http://127.0.0.1:17603; A="Authorization: Bearer $(cat klucz)"; Z="$SKILL_DIR/scripts/czekaj-na-zadanie.sh"
+sh "$SKILL_DIR/scripts/produkty-probne.sh" zrodlo.json
+python3 "$SKILL_DIR/scripts/dodaj-pole-ascii.py" zrodlo.json produkty.json nazwa opis
+sh "$SKILL_DIR/scripts/importuj.sh" "$U" klucz produkty produkty.json
+sh "$Z" "$U" klucz "$(curl -s --noproxy '*' -X PATCH "$U/indexes/produkty/settings" -H "$A" -H 'Content-Type: application/json' -d '{"searchableAttributes":["nazwa","sku","opis","szukaj_ascii"],"filterableAttributes":["kategoria","cena","sku"],"sortableAttributes":["cena"],"synonyms":{"kubek":["kubki","kubków"],"kubki":["kubek"],"kubków":["kubek"]}}' | python3 -c 'import json, sys; print(json.load(sys.stdin)["taskUid"])')"
+curl -s --noproxy '*' -X POST "$U/indexes/produkty/search" -H "$A" -H 'Content-Type: application/json' -d '{"q":"kubek","filter":"cena < 50","sort":["cena:asc"],"facets":["kategoria"]}' \
+  | python3 -c 'import json, sys; d = json.load(sys.stdin); print("tanie kubki:", [h["id"] for h in d["hits"]], d["facetDistribution"])'
+printf 'lodz\t1\nkubków\t1\nmagnes\t6\nfortepian\t-\n' > zapytania.tsv
+sh "$SKILL_DIR/scripts/kontrola-trafnosci.sh" "$U" klucz produkty zapytania.tsv
+# oczekiwane: tanie kubki: [5, 1] {'kategoria': {'kubki': 2}}
+# oczekiwane: OK   lodz
+# oczekiwane: OK   kubków
+# oczekiwane: OK   fortepian
 ```
 
-Import 100 000 dokumentów (8,8 MB JSON) jednym żądaniem: zadanie **12,8 s**; potem zapytanie
-4 ms. Duże katalogi wysyłaj partiami (np. 10–50 tys.), każdą z kontrolą statusu; klucz główny
-indeksu ustal przy pierwszym imporcie (`primaryKey`).
+Klucz tylko do wyszukiwania w jednym indeksie: wyszukiwanie tak, zapis i inny indeks nie, bez klucza 401:
 
-### 4.2 Ustawienia indeksu
-
-```bash
-curl -s -X PATCH $U/indexes/produkty/settings -H "$A" -H 'Content-Type: application/json' -d '{
-  "searchableAttributes": ["nazwa", "sku", "opis", "szukaj_ascii"],
-  "displayedAttributes": ["id", "nazwa", "cena", "kategoria", "sku"],
-  "filterableAttributes": ["kategoria", "cena", "sku"],
-  "sortableAttributes": ["cena"],
-  "typoTolerance": {"disableOnAttributes": ["sku"]},
-  "synonyms": {"kubek": ["kubki", "kubków"], "kubki": ["kubek"], "kubków": ["kubek"]}
-}'
-```
-
-Zmiana `searchableAttributes`, `filterableAttributes` i synonimów przebudowuje indeks — na dużych
-zbiorach to minuty; czekaj na zadanie. Filtr lub sortowanie po atrybucie niezadeklarowanym kończy
-się błędem z nazwą brakującego ustawienia.
-
-### 4.3 Polski: litera ł, odmiana, kody
-
-Katalog 6 produktów („Kubek ceramiczny Łódź”, „Kubki termiczne stalowe”, „Żółty kubek…”, …),
-ustawienia domyślne:
-
-| Zapytanie | Wynik (id) | Dlaczego |
-|---|---|---|
-| `Łódź`, `Łodz` | [1] | dokładne / ó→o normalizowane |
-| `lodz`, `Lodz`, `lodzki` | **[]** | **ł nie jest sprowadzane do l**, a 4 litery to za mało na literówkę |
-| `krakow`, `bawelna` | [3] | ó, ł w dłuższych słowach ratuje tolerancja 1 literówki (≥ 5 znaków) |
-| `Wroclaw` | [6] | jak wyżej |
-| `kubków` | [2] | **brak odmiany** — tylko dokument z tą formą w opisie |
-| `KUB-300` | [1, 2, 5] | kod dzielony na `KUB` i `300`; `KUB` pasuje do wszystkich kubków |
-
-Poprawki (sprawdzone):
-- **Pole ASCII**: przy imporcie dodaj `szukaj_ascii` = nazwa + opis z zamianą
-  `ąćęłńóśźż→acelnoszz` i umieść je na końcu `searchableAttributes` → `lodz` znajduje [1].
-- **Synonimy dla form fleksyjnych** najważniejszych słów (nazwy kategorii, typy produktów) →
-  `kubków` i `kubek` dają [1, 5, 2]. Synonimy działają od słowa w zapytaniu do słowa w dokumencie
-  — dla symetrii wpisz oba kierunki (sprawdzone wcześniej: `{"agenta":["asystenta"]}` nie sprawia,
-  że zapytanie „asystenta” znajdzie „agenta”).
-- **Kod produktu**: dokładne wyszukanie filtrem `"filter": "sku = \"KUB-300-LDZ\""` → [1];
-  `typoTolerance.disableOnAttributes: ["sku"]` zapobiega dopasowaniu kodu z literówką, ale nie
-  dzieleniu na słowa.
-
-### 4.4 Zapytania: filtr, sortowanie, fasety, podświetlenie
-
-```bash
-curl -s -X POST $U/indexes/produkty/search -H "$A" -H 'Content-Type: application/json' \
-  -d '{"q":"kubek","filter":"cena < 50","sort":["cena:asc"]}'          # [[5,19.9],[1,39.99]]
-  -d '{"q":"","facets":["kategoria"]}'                                  # facetDistribution: {"kubki":3,…}
-  -d '{"q":"kubek","attributesToHighlight":["nazwa"]}'                  # _formatted.nazwa z <em>…</em>
-  -d '{"q":"","hitsPerPage":2,"page":2}'                                # totalHits 6, totalPages 3, page 2
-```
-
-Dwa tryby stronicowania: `limit`/`offset` zwraca `estimatedTotalHits` (szacunek, do „przewijania
-w nieskończoność”), `hitsPerPage`/`page` — dokładne `totalHits` i `totalPages` (do numerowanych
-stron). Domyślnie `maxTotalHits = 1000` — dalej nie da się przejść; eksport całości przez
-`GET /indexes/{i}/documents?limit=…&offset=…`, nie przez wyszukiwanie. Wiele indeksów jednym
-żądaniem: `POST /multi-search`.
-
-### 4.5 Reguły rankingu
-
-Domyślnie: `words, typo, proximity, attribute, sort, exactness`. Promowanie produktów:
-dodaj atrybut liczbowy (np. `popularnosc`) i regułę `"popularnosc:desc"` na końcu — po trafności
-tekstowej. Przesunięcie `sort` na początek sprawia, że jawne sortowanie wygrywa z trafnością
-(np. „od najtańszych” pokaże tani, słabo pasujący produkt przed dokładnym trafieniem).
-
-### 4.6 Klucze API
-
-```bash
-curl -s $U/keys -H "$A"      # domyślne: Default Search API Key (search, *), Default Admin API Key (*, *), Read-Only Admin, Chat
-curl -s -X POST $U/keys -H "$A" -H 'Content-Type: application/json' \
+```bash przepis
+sh "$SKILL_DIR/scripts/instancja-probna.sh" start "$PWD" 17605
+trap 'sh "$SKILL_DIR/scripts/instancja-probna.sh" stop "$PWD"' EXIT
+U=http://127.0.0.1:17605; A="Authorization: Bearer $(cat klucz)"
+sh "$SKILL_DIR/scripts/produkty-probne.sh" produkty.json
+sh "$SKILL_DIR/scripts/importuj.sh" "$U" klucz produkty produkty.json > /dev/null
+curl -s --noproxy '*' -X POST "$U/keys" -H "$A" -H 'Content-Type: application/json' \
   -d '{"name":"frontend-sklep","actions":["search"],"indexes":["produkty"],"expiresAt":null}' \
-  | python3 -c "import sys,json; open('.fk','w').write(json.load(sys.stdin)['key'])"; chmod 600 .fk
+  | python3 -c 'import json, sys; open("klucz-frontend", "w").write(json.load(sys.stdin)["key"])'
+F="Authorization: Bearer $(cat klucz-frontend)"
+curl -s --noproxy '*' -o /dev/null -w 'wyszukiwanie: %{http_code}\n' -X POST "$U/indexes/produkty/search" -H "$F" -H 'Content-Type: application/json' -d '{"q":"kubek"}'
+curl -s --noproxy '*' -o /dev/null -w 'zapis: %{http_code}\n' -X POST "$U/indexes/produkty/documents" -H "$F" -H 'Content-Type: application/json' -d '[{"id":9}]'
+curl -s --noproxy '*' -o /dev/null -w 'bez klucza: %{http_code}\n' -X POST "$U/indexes/produkty/search" -H 'Content-Type: application/json' -d '{"q":"kubek"}'
+# oczekiwane: wyszukiwanie: 200
+# oczekiwane: zapis: 403
+# oczekiwane: bez klucza: 401
 ```
 
-Sprawdzone z kluczem `frontend-sklep`: wyszukiwanie w `produkty` → 200; dodanie dokumentu →
-`invalid_api_key`; wyszukiwanie w innym indeksie → `invalid_api_key`. Klucz zapisuj do pliku 600,
-nie wypisuj. Dla danych per klient (multi-tenant) — tokeny tenant z filtrem zaszytym w tokenie.
-
-## 5. Zestaw kontrolny trafności
-
-Plik `zapytania.tsv`: `fraza<TAB>oczekiwane_id_na_1_miejscu`. Po każdej zmianie ustawień:
+Instancja projektu (ilustracja, wartości ze zlecenia; klucz w pliku 0600 projektu):
 
 ```bash
-while IFS=$'\t' read -r q oczek; do
-  pierwszy=$(curl -s -X POST $U/indexes/produkty/search -H "$A" -H 'Content-Type: application/json' \
-    -d "{\"q\":\"$q\",\"limit\":1,\"attributesToRetrieve\":[\"id\"]}" | python3 -c "import sys,json;h=json.load(sys.stdin)['hits'];print(h[0]['id'] if h else '-')")
-  [ "$pierwszy" = "$oczek" ] && echo "OK   $q" || echo "ŹLE  $q → $pierwszy (oczekiwano $oczek)"
-done < zapytania.tsv
+MEILI_MASTER_KEY="$(cat /danaco-nexus/danaco-projects/sklep/meili/klucz)" meilisearch \
+  --db-path /danaco-nexus/danaco-projects/sklep/meili/dane --http-addr 127.0.0.1:17700 --env production --no-analytics &
 ```
 
-W zestawie zawsze: frazy bez polskich znaków, z literówką, w liczbie mnogiej/dopełniaczu, kod
-produktu, fraza bez wyników (oczekiwane `-`).
+## Pliki paczki
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/instancja-probna.sh` | gdy potrzebna jest instancja do próby: `start KATALOG PORT`, `stop KATALOG`; klucz w `KATALOG/klucz` |
+| `scripts/czekaj-na-zadanie.sh` | po każdym zapisie: `czekaj-na-zadanie.sh ADRES PLIK_KLUCZA UID [LIMIT_S]` wypisuje `succeeded` albo `failed KOD` |
+| `scripts/dodaj-pole-ascii.py` | gdy wyszukiwanie ma działać bez polskich znaków: `dodaj-pole-ascii.py WEJŚCIE WYJŚCIE POLE…` dodaje `szukaj_ascii` |
+| `scripts/kontrola-trafnosci.sh` | po każdej zmianie ustawień: zestaw fraz z oczekiwanym pierwszym wynikiem, kod 1 przy błędzie |
+| `scripts/importuj.sh` | import pliku JSON z czekaniem na zadanie: `importuj.sh ADRES PLIK_KLUCZA INDEKS PLIK.json` |
+| `scripts/produkty-probne.sh` | katalog próbny do prób i testów trafności: 6 produktów z polskimi nazwami, kodami SKU, cenami, kategoriami |
+| `references/trafnosc-i-klucze.md` | gdy chodzi o trafność po polsku, reguły rankingu, stronicowanie za 1000, klucze API, duże importy i zrzuty |
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| HTTP 202, a dokumentów nie ma | zadanie `failed` (np. `missing_document_id`) | sprawdź `/tasks/{uid}` |
-| filtr działa „raz tak, raz nie” | zapytanie przed końcem zadania ustawień | czekaj na `succeeded` |
-| `invalid_search_filter` / atrybut nie jest filtrowalny | brak w `filterableAttributes` | §4.2 |
-| „lodz”, „lodzki” bez wyników | ł nie jest normalizowane | pole ASCII (§4.3) |
-| odmiana słowa nie znajduje | brak stemmingu polskiego | synonimy / pole z formą podstawową |
-| kod produktu zwraca wiele pozycji | podział na słowa | filtr `sku = "…"` |
-| nie da się przejść za 1000. wynik | `maxTotalHits` | API dokumentów do eksportu; zmiana ustawienia `pagination` świadomie |
-| `invalid_api_key` z frontendu | klucz bez uprawnień do indeksu/akcji | klucz `search` dla właściwego indeksu |
-| synonim działa tylko w jedną stronę | kierunek mapowania | oba kierunki |
+---
 
-## 7. Weryfikacja przed oddaniem
-
-- [ ] Każde zadanie importu i ustawień zakończone `succeeded`; liczba dokumentów
-      (`GET /indexes/{i}/stats` → `numberOfDocuments`) zgodna ze źródłem.
-- [ ] Zestaw kontrolny trafności (§5) — wszystkie `OK`.
-- [ ] Frontend ma wyłącznie klucz `search`; klucz główny w pliku 600 / menedżerze sekretów.
-- [ ] Instancja próbna zatrzymana, katalog `dane` usunięty.
-
-## 8. Łączenie z innymi programami
-
-- `postgresql` / `strapi-wzorzec` / `payload-wzorzec` / `shopware` — źródło dokumentów;
-  synchronizacja przy zmianie (hak, kolejka) albo pełny reindeks nocą.
-- `qdrant` — wyszukiwanie znaczeniowe obok pełnotekstowego.
-- `newman`/`hurl` — zestaw kontrolny trafności jako testy API w CI.
-- `jq` — przegląd odpowiedzi (nie dla kluczy — te tylko do pliku).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `meilisearch` · danaco-id-0150 · plik `SKILL.md`

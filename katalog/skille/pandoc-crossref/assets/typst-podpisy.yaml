@@ -1,0 +1,10 @@
+# skill: pandoc-crossref
+# danaco-id: danaco-id-0428
+# program: pandoc-crossref
+# plik: assets/typst-podpisy.yaml
+# Do PDF przez --pdf-engine=typst: podpis bez numeru, bo typst sam dodaje „Rysunek 1:” i „Tabela 1:”.
+figureTemplate: $$t$$
+tableTemplate: $$t$$
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `pandoc-crossref` · danaco-id-0428 · plik `assets/typst-podpisy.yaml`

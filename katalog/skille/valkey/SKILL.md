@@ -1,13 +1,14 @@
 ---
 name: valkey
-description: Serwer Valkey 9 (zgodny z Redis, fork po przejęciu Redis na licencję niewolną) i klient `valkey-cli` — magazyn klucz-wartość w pamięci do pamięci podręcznej (cache), kolejek zadań, liczników, sesji, rankingów (sorted set) i prostego pub/sub. Sięgaj po ten skill zawsze, gdy zadanie mówi o „cache", „Redis", „Valkey", „kolejka zadań w pamięci", „sesje użytkowników", „licznik odsłon/rate limiting" albo trzeba szybko odczytać/zapisać dane z bardzo niskim opóźnieniem bez pełnej bazy SQL. Nie używaj jako głównego magazynu trwałych danych biznesowych (do tego PostgreSQL) — Valkey to warstwa pamięci podręcznej/efemeryczna, nawet z włączoną trwałością na dysk.
+description: Serwer Valkey 9 (zgodny z Redis, otwarty fork Redis) i klient `valkey-cli` — magazyn klucz-wartość w pamięci do pamięci podręcznej (cache), kolejek zadań, liczników, sesji, rankingów (sorted set) i prostego pub/sub. Sięgaj po ten skill zawsze, gdy zadanie mówi o „cache", „Redis", „Valkey", „kolejka zadań w pamięci", „sesje użytkowników", „licznik odsłon/rate limiting" albo trzeba szybko odczytać/zapisać dane z bardzo niskim opóźnieniem bez pełnej bazy SQL. Nie używaj jako głównego magazynu trwałych danych biznesowych (do tego PostgreSQL) — Valkey to warstwa pamięci podręcznej/efemeryczna, nawet z włączoną trwałością na dysk.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # valkey — magazyn klucz-wartość w pamięci (zamiennik Redis)
 
 ## 1. Do czego służy, mocne strony, kiedy NIE używać
 
-Valkey to fork Redis (powstały po zmianie licencji Redis na niewolną w 2024), w pełni kompatybilny
+Valkey to fork Redis (powstały w 2024), w pełni kompatybilny
 protokołem (RESP) i poleceniami z klientami/bibliotekami pisanymi pod Redis — każda biblioteka „redis”
 w dowolnym języku (Python `redis-py`, Node `ioredis`, PHP `predis`) łączy się z Valkey bez zmian w kodzie
 klienta, zmienia się tylko adres serwera. Wersja na serwerze: **Valkey 9.1.2** (`valkey-server --version`).
@@ -339,11 +340,3 @@ pojedynczych wywołań.
    `maxmemory` — pierwszy krok diagnozowania problemów z pojemnością.
 5. **Po restarcie z trwałością:** `DBSIZE` i próbkowe `GET` na znanych kluczach, żeby potwierdzić, że
    migawka/AOF faktycznie się wczytała (log startu serwera też to potwierdza — „Done loading RDB”).
-
-## 8. Licencja
-
-Valkey jest udostępniony na licencji **BSD 3-Clause** (wolna, permisywna) — projekt Linux Foundation
-powstały jako otwarty fork Redis po zmianie licencji Redis na niewolną (dwuklauzulowa RSALv2/SSPLv1) w
-marcu 2024. W przeciwieństwie do obecnego Redis, Valkey nie ma ograniczeń w użyciu komercyjnym ani w
-oferowaniu jako usługi zarządzanej — bezpieczne, w pełni otwarte narzędzie do użycia produkcyjnego
-w Danaco bez zastrzeżeń licencyjnych.

@@ -1,7 +1,7 @@
 ---
 name: lshw
 description: "lshw 02.19 (Hardware Lister): inwentarz sprzętu serwera jako drzewo, lista ścieżek (-short), adresy magistral (-businfo) albo JSON i XML, z filtrem klasy (-class disk, memory, network, storage, processor, system); pełne dane (moduły pamięci, płyta, liczba rdzeni) tylko przez sudo, bez roota ostrzeżenie i dane niepełne. W paczce także lspci (urządzenia PCI i sterowniki, -nnk), lsusb (USB, -t) i dmidecode (SMBIOS: RAM, płyta, BIOS, wymaga sudo, -t memory, -s klucz). Sięgaj po ten skill przy zleceniach: jaki sprzęt ma serwer, ile i jakiej pamięci RAM, jaki model dysku i karty sieciowej, jaki sterownik obsługuje urządzenie, wersja BIOS, numery seryjne do zgłoszenia serwisowego, porównanie sprzętu danaco-nexus i danaco-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program lshw: GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie lshw, lspci, lsusb, dmidecode (pełne dane lshw i dmidecode przez sudo); danaco-server: te same wersje w /usr/bin i /usr/sbin przez ssh danaco-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1213
@@ -430,13 +430,7 @@ różnice wobec drugiego serwera i uwagi (numery seryjne usunięte lub nie).
 - Nie porównuj pamięci z dwóch serwerów, gdy jeden wynik jest z `sudo`, a drugi bez.
 - Nie uruchamiaj `lshw` w pętli monitorującej — skan trwa i nie daje stanu zmiennego w czasie.
 
-## 23. Licencja programu
-
-- `lshw`: GPL-2.0-or-later (`/usr/share/doc/lshw/copyright`, autor Lyonel Vincent).
-- `lspci` (pciutils), `lsusb` (usbutils), `dmidecode`: GPL-2.0-or-later (`/usr/share/doc/<pakiet>/copyright`).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 24. Pliki paczki
+## 23. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

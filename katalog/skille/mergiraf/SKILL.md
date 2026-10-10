@@ -1,6 +1,14 @@
 ---
 name: mergiraf
-description: "mergiraf 0.20: rozwiązywanie konfliktów scalania git według drzewa składni (tree-sitter, 49 języków i formatów: Python, JS/TS, Rust, Go, Java, Kotlin, C/C++, JSON, YAML, TOML, Markdown…) — jako sterownik scalania w repozytorium albo jednorazowo `mergiraf solve` na pliku z konfliktem. Uczy, kiedy ufać automatowi, czego nie scali (dwie nowe rzeczy w tym samym miejscu), jak sprawdzić wynik. Sięgaj przy „konflikt przy merge/rebase”, „dwie gałęzie dodały importy/klucze i git się kłóci”, „rozwiąż konflikty w tym repozytorium”."
+description: "Rozwiązuje konflikty scalania git według drzewa składni (tree-sitter: Python, JavaScript i TypeScript, Rust, Go, Java, Kotlin, C i C++, JSON, YAML, TOML, Markdown i inne) — jako sterownik scalania w repozytorium albo jednorazowo poleceniem mergiraf solve na pliku z konfliktem; scala dwie niezależne zmiany obok siebie (importy, klucze), zostawia prawdziwe konflikty człowiekowi i pozwala przejrzeć swoje decyzje. Używaj zawsze, gdy pada „konflikt przy merge albo rebase”, „dwie gałęzie dopisały importy lub klucze i git się kłóci”, „rozwiąż konflikty w tym repozytorium”, „ustaw scalanie składniowe”. Podgląd różnic daje difft i delta, historię git."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/mergiraf), offline; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0784
+  program: mergiraf
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "0.20.0"
 ---
 
 # mergiraf — konflikty scalania na poziomie składni
@@ -28,39 +36,69 @@ Nie używaj mergirafa do: podglądu różnic (`difft`, `delta`), masowych przeks
 Wersja: `mergiraf 0.20.0` (`/danaco-nexus/danaco-programs/bin/mergiraf`); działa lokalnie, bez sieci, w
 ułamku sekundy (scalenie z próby: 0,22 s razem z gitem). `mergiraf languages` — 49 pozycji.
 
-## 2. Tryb 1: sterownik scalania w repozytorium
+## 2. Przepisy
 
-```bash
+Repozytorium z trzema konfliktami (importy, nowe funkcje na końcu pliku, klucze JSON) tworzy
+`scripts/repo-z-konfliktem.sh`. Tożsamość gita podawaj zmiennymi albo `-c` — `~/.gitconfig` na
+serwerze nie powstanie.
+
+### Tryb jednorazowy: mergiraf solve na plikach w konflikcie
+
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-z-konfliktem.sh" repo >/dev/null && cd repo
+git -c user.name=A -c user.email=a@example.com merge -q druga >/dev/null 2>&1 || git diff --name-only --diff-filter=U
+mergiraf solve conf.json 2>&1 | grep -o 'Solved all conflicts' ; python3 -m json.tool conf.json | grep -c '"'
+mergiraf solve app.py >/dev/null 2>&1 || echo "app.py kod=$?"
+grep -c '^<<<<<<<' app.py
+git status --porcelain | grep -o '?? [a-z.]*orig'
+# oczekiwane: app.py
+# oczekiwane: conf.json
+# oczekiwane: Solved all conflicts
+# oczekiwane: app.py kod=2
+# oczekiwane: 1
+# oczekiwane: ?? app.py.orig
+```
+
+`solve` czyta trzy wersje z indeksu gita i zostawia kopię `plik.orig` — **usuń ją przed
+commitem**. Kod 0 — wszystko rozwiązane, 2 — zostały konflikty (mniejsze, ze znacznikami): tu dwie
+nowe funkcje dopisane w tym samym miejscu, bo ich kolejność jest decyzją człowieka. Komunikat
+„Cannot solve conflicts in diff2 style…” to informacja, nie błąd.
+
+### Tryb stały: sterownik scalania w repozytorium
+
+```bash przepis
+bash "$SKILL_DIR/scripts/repo-z-konfliktem.sh" repo >/dev/null && cd repo
 git config merge.mergiraf.driver 'mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L'
-mergiraf languages --gitattributes >> .gitattributes
-git add .gitattributes && git commit -m "Scalanie składniowe (mergiraf)"
+mergiraf languages --gitattributes > .gitattributes
+git check-attr merge conf.json
+git -c user.name=A -c user.email=a@example.com merge -q druga >/dev/null 2>&1 || git diff --name-only --diff-filter=U
+grep -c 'import' app.py
+python3 -c 'import json; print(sorted(json.load(open("conf.json"))))'
+# oczekiwane: conf.json: merge: mergiraf
+# oczekiwane: app.py
+# oczekiwane: ['port', 'tryb', 'wersja']
 ```
 
-Od tej chwili `merge`, `rebase`, `cherry-pick`, `revert` przechodzą przez mergirafa dla plików z
-`.gitattributes`. Uwagi:
+Po skonfigurowaniu `merge`, `rebase`, `cherry-pick` i `revert` przechodzą przez mergirafa dla plików z
+`.gitattributes`: JSON scalił się sam, w `app.py` zostaje tylko konflikt nowych funkcji. `git config`
+bez `--global` pisze do `.git/config`; `.gitattributes` warto zacommitować, ale sterownik każdy
+członek zespołu ustawia u siebie — bez niego git scala po staremu, nic się nie psuje. Repozytorium
+klienta, którego konfiguracji nie zmieniasz → tryb jednorazowy.
 
-- `git config` bez `--global` (zapis w `.git/config`) — na serwerze `~` jest zamknięty, a zmiany
-  globalne dotknęłyby cudzych repozytoriów.
-- `.gitattributes` w repozytorium działa u każdego, ale sterownik (`merge.mergiraf.driver`) każdy
-  musi mieć w swojej konfiguracji; bez niego git ignoruje wpis i scala po staremu — nic się nie psuje.
-- Repozytorium klienta, którego konfiguracji nie zmieniasz → tryb 2.
+### Trzy pliki bez gita
 
-## 3. Tryb 2: jednorazowo na pliku z konfliktem
-
-```bash
-git merge druga                         # konflikty: app.py (2 miejsca), conf.json (1)
-git diff --name-only --diff-filter=U    # lista plików w konflikcie
-mergiraf solve conf.json; echo $?       # „Solved all conflicts.”, kod 0
-mergiraf solve app.py; echo $?          # „1 conflict remaining.”, kod 2 — reszta dla człowieka
+```bash przepis
+printf 'a = 1\nb = 2\n' > baza.py
+printf 'a = 10\nb = 2\n' > lewa.py
+printf 'a = 1\nb = 20\n' > prawa.py
+mergiraf merge baza.py lewa.py prawa.py -o wynik.py
+cat wynik.py
+mergiraf languages | grep -c .
+# oczekiwane: a = 10
+# oczekiwane: b = 20
 ```
 
-`solve` czyta trzy wersje z indeksu gita (znaczniki w stylu diff2 nie zawierają przodka — log
-„Cannot solve conflicts in diff2 style. Merging the original conflict sides from scratch instead.”
-to normalna informacja). Zostawia kopię `plik.orig` — **usuń ją przed commitem**
-(`git status` pokazuje `?? app.py.orig`). Kod wyjścia: 0 — wszystko rozwiązane, 2 — zostały
-konflikty (plik nadal ze znacznikami, ale mniejszymi).
-
-## 4. Procedura rozwiązywania konfliktów (z mergirafem i bez)
+## 3. Procedura rozwiązywania konfliktów (z mergirafem i bez)
 
 1. **Zrozum obie strony, nie tylko znaczniki:** `git log --oneline --left-right HEAD...MERGE_HEAD`
    i `git diff MERGE_BASE…` — po co każda gałąź zmieniała ten fragment.
@@ -79,25 +117,34 @@ konflikty (plik nadal ze znacznikami, ale mniejszymi).
 6. `git add`, `git merge --continue` (lub `rebase --continue`), w opisie commita wymień ręcznie
    rozstrzygnięte miejsca.
 
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## 4. Typowe błędy: objaw → przyczyna → naprawa
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | sterownik skonfigurowany, a konflikty jak zwykle | brak wpisu w `.gitattributes` dla rozszerzenia, albo wpis bez `merge=mergiraf` | `mergiraf languages --gitattributes`, `git check-attr merge plik` |
-| `1 conflict remaining`, kod 2 | dwa nowe elementy w tym samym miejscu albo prawdziwy konflikt | rozstrzygnij ręcznie (sekcja 4) |
+| `1 conflict remaining`, kod 2 | dwa nowe elementy w tym samym miejscu albo prawdziwy konflikt | rozstrzygnij ręcznie (sekcja 3) |
 | `?? plik.orig` po rozwiązaniu | kopia zapasowa `solve` | `rm plik.orig` przed commitem |
 | scalony plik się nie kompiluje | semantyczna kolizja (np. dwie definicje tej samej nazwy) | kompilator/testy, ręczna poprawka |
 | `fatal: … adresu e-mail` przy `git merge` | brak tożsamości (na serwerze `~` zamknięty) | zmienne `GIT_AUTHOR_*`/`GIT_COMMITTER_*` albo `git -c` |
 | mergiraf nie rusza pliku binarnego | formaty binarne nie mają drzewa składni | wybór strony `--ours`/`--theirs` |
 
-Konfiguracja zaawansowana (timeout, `MERGIRAF_DISABLE`, rozpoznawanie języka) i diagnostyka:
-`references/konfiguracja-i-diagnostyka.md`.
 
-## 6. Łączenie z innymi programami
+
+## 5. Łączenie z innymi programami
 
 - `git` — `merge`, `rebase`, `range-diff`, reflog przy odwrocie.
 - `difft` — przegląd scalonego pliku względem obu stron (`difft plik.orig plik`).
 - `lazygit` — rozwiązywanie konfliktów przez człowieka w terminalu.
 - `bramka` — szybkie testy zmienionych plików po scaleniu.
 
-Licencja: GPL-3.0 (dotyczy samego programu, nie scalanych plików).
+## Pliki paczki
+
+- `scripts/repo-z-konfliktem.sh` — uruchom, gdy potrzebujesz repozytorium z typowymi konfliktami
+  (importy, klucze JSON, nowe funkcje) do prób obu trybów.
+- `references/konfiguracja-i-diagnostyka.md` — czytaj przy konfiguracji sterownika (znaczenie
+  `%O %A %B …`), wyłączaniu mergirafa, złym rozpoznaniu języka i wolnym scalaniu dużych plików.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `mergiraf` · danaco-id-0784 · plik `SKILL.md`

@@ -1,6 +1,7 @@
 ---
 name: chrome-for-testing
 description: "Google Chrome for Testing 153 w trybie bezgłowym (`chrome --headless=new`) — zrzuty ekranu i eksport do PDF gotowych stron HTML, wyciąganie wyrenderowanego DOM po wykonaniu JavaScriptu, oraz serwer protokołu CDP (`--remote-debugging-port`) do sterowania przeglądarką z zewnątrz. Sięgaj po ten skill, gdy trzeba szybko zrobić zrzut ekranu strony/materiału HTML, wygenerować PDF z HTML z wiersza poleceń (bez `weasyprint`, np. gdy strona ma JS, który musi się wykonać przed wydrukiem), albo sprawdzić wyrenderowany wynik strony wygenerowanej przez skrypty materiałów marki Danaco. Do automatyzacji interakcji z przeglądarką (klikanie, wypełnianie formularzy, testy end-to-end, Lighthouse) użyj zamiast tego **`playwright`** — ma własny, zarządzany Chromium i wyższopoziomowe API; ten skill dotyczy WYŁĄCZNIE bezpośredniego, jednorazowego wywołania samego binarium Chrome z flagami wiersza poleceń."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # chrome-for-testing — Chrome bezgłowy z wiersza poleceń
@@ -304,12 +305,3 @@ tekst wyszukiwalny (`pdftotext` zwraca treść, a nie pusty wynik), treść JS o
 5. **Kontrola wizualna materiałów klienta**: zawsze bezpośredni podgląd zrzutu przed publikacją — zgodnie
    z zasadą jakości Nexusa (czytelność w 100% i 2×, brak „kiczowatych, płaskich” wyników) automatyczne
    metryki nie wykrywają złego doboru układu/kontrastu/typografii.
-
-## 8. Licencja
-
-Google Chrome for Testing jest udostępniany na tych samych zasadach co Google Chrome — **własnościowa
-licencja Google** dla samej przeglądarki (bezpłatna w użyciu, w tym komercyjnym, ale nie open source),
-zbudowana na otwartym silniku **Chromium** (licencja BSD). Do celów automatyzacji/testowania (do czego
-ta dystrybucja jest dedykowana) użycie jest w pełni dozwolone bez opłat — nie dystrybuuj samego binarium
-Chrome for Testing jako części produktu klienta bez sprawdzenia aktualnych warunków Google dla tej
-dystrybucji.

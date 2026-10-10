@@ -1,8 +1,8 @@
 ---
 name: lektor-omnivoice
 description: "lektor-omnivoice: lektor offline w ponad 600 językach (w tym polskim), model OmniVoice (k2-fsa), nakładka na audiocpp_cli z silnikiem audio.cpp; zamienia tekst na plik WAV 24 kHz mono, głos dobiera opisem słownym (--instruct \"male, low pitch\") albo klonuje z próbki (--voice-ref z --reference-text). Sięgaj po lektor-omnivoice przy „lektor w rzadkim języku”, „głos z opisu bez próbki”, „przeczytaj tekst w języku, którego nie ma w innych modelach”, „klon głosu z próbki”. --instruct przyjmuje tylko znane cechy (nieznana kończy się błędem), długi tekst dziel opcją --text-chunk-size, --out zapisuj w katalogu roboczym."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Model OmniVoice: k2-fsa"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0506
   program: lektor-omnivoice
@@ -22,7 +22,7 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
+9. Zgoda na klon głosu
 10. Procedury krok po kroku
 11. Słownik pojęć
 12. Najczęstsze pytania
@@ -40,7 +40,7 @@ Praca odbywa się lokalnie, na procesorze, bez sieci.
 
 Program jest jednym z trzech lektorów silnika audio.cpp.
 Pozostałe to `lektor-audio8` i `lektor-moss-nano`.
-Wspólny silnik opisuje skill `audiocpp`.
+Wspólny silnik to polecenie `audiocpp-audiocpp_cli` (wszystkie opcje silnika i tryb serwera).
 
 ### Kiedy użyć `lektor-omnivoice`
 
@@ -52,22 +52,23 @@ Wspólny silnik opisuje skill `audiocpp`.
 
 ### Kiedy nie używać
 
+- Lektor polski z klonem w wyższej częstotliwości: `lektor-audio8` albo `lektor-moss-nano`.
 - Najlżejszy klon (około 1 GB pamięci): `lektor-moss-nano`.
 - Najszybszy lektor polski bez klonu: `piper`.
-- Zmiana barwy gotowego nagrania: `python-lektor-openvoice`.
+- Zmiana barwy gotowego nagrania: `python-glos-konwersja`.
 
 ## 2. Kiedy inny program
 
 | Zadanie | Narzędzie | Uwaga |
 |---|---|---|
-| lektor polski z klonem, 44,1 kHz | `lektor-audio8` | WAV 44,1 kHz mono, wagi Apache-2.0 |
-| najlżejszy klon głosu | `lektor-moss-nano` | WAV 48 kHz, wagi Apache-2.0 |
+| lektor polski z klonem, 44,1 kHz | `lektor-audio8` | WAV 44,1 kHz mono |
+| najlżejszy klon głosu | `lektor-moss-nano` | WAV 48 kHz |
 | najszybszy lektor polski bez klonu | `piper` | brak klonowania |
-| inny silnik lektora z klonem | `python-lektor-f5` | osobne środowisko Pythona |
-| zmiana barwy gotowego nagrania | `python-lektor-openvoice` | działa na istniejącym pliku |
+| lektor z klonem i kontrolą ekspresji | `python-lektor-chatterbox` | osobne środowisko Pythona |
+| zmiana barwy gotowego nagrania | `python-glos-konwersja` | działa na istniejącym pliku |
 | głośność dostawy | `ffmpeg-normalize` | normalizacja do LUFS |
 | barwa i pogłos lektora | `airwindows` | przed normalizacją |
-| mówiąca głowa z nagrania | skill `awatary-portretowe` | wejście: plik lektora |
+| mówiąca głowa z nagrania | `python-awatar-ditto` | wejście: plik lektora |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -77,13 +78,13 @@ Wspólny silnik opisuje skill `audiocpp`.
 | Model | OmniVoice (k2-fsa) |
 | Katalog modelu | `/danaco-nexus/danaco-programs/modele/lektor/omnivoice` |
 | Silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` |
-| Skill silnika | `audiocpp` |
+| Polecenie silnika | `audiocpp-audiocpp_cli` |
 | Opis w rejestrze | `danaco-id-0506`, dział `dzwiek` |
 
 ### Gdzie działa
 
 - Program działa na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Katalog programu jest tylko do odczytu.
 - Plik WAV zapisuj w katalogu roboczym albo w katalogu projektu.
 - Zapis do katalogu konta działa z kont `agent` i `danaco-nexus`.
@@ -188,83 +189,55 @@ Wartość 3 oznacza, że minuta mowy powstaje około trzech minut.
 
 ## 6. Przepisy
 
-Przepisy tworzą dane same, tekstem w wywołaniu.
-Pliki WAV powstają w katalogu roboczym uruchomienia.
-Do kontroli służą `sox`, `awk` i `ffmpeg-normalize`.
+Przepisy tworzą dane same, tekstem w wywołaniu, i ograniczają obliczenia do 4 wątków (`LEKTOR_WATKI=4`),
+bo serwer pracuje równolegle.
 
 ### 6.1. Próba działania z rejestru
 
 ```bash przepis
 # opcja-spoza-pomocy: --help — próba działania z rejestru
-lektor-omnivoice --help > /dev/null 2>&1 && echo lektor-dziala
-# oczekiwane: lektor-dziala
+lektor-omnivoice --help | head -n 1
+# oczekiwane: OmniVoice
 ```
 
-### 6.2. Częstotliwość wyniku
+### 6.2. Głos z opisu i format wyniku
 
 ```bash przepis
-lektor-omnivoice --text "Dzień dobry." --out lektor.wav > /dev/null 2>&1
-echo "czestotliwosc: $(sox --i -r lektor.wav)"
-# oczekiwane: czestotliwosc: 24000
+# limit: 600
+LEKTOR_WATKI=4 lektor-omnivoice --text "Dzień dobry." --out opis.wav --instruct "male, low pitch" > /dev/null 2>&1
+echo "czestotliwosc: $(sox --i -r opis.wav) kanaly: $(sox --i -c opis.wav)"
+# oczekiwane: czestotliwosc: 24000 kanaly: 1
 ```
 
-### 6.3. Wynik jest mono
+### 6.3. Nieznana cecha głosu kończy się błędem
 
 ```bash przepis
-lektor-omnivoice --text "Dzień dobry." --out lektor.wav > /dev/null 2>&1
-echo "kanaly: $(sox --i -c lektor.wav)"
-# oczekiwane: kanaly: 1
-```
-
-### 6.4. Głos z opisu
-
-```bash przepis
-lektor-omnivoice --text "Dzień dobry." --out opis.wav --instruct "male, low pitch" > /dev/null 2>&1
-test -s opis.wav && echo plik-gotowy
-# oczekiwane: plik-gotowy
-```
-
-### 6.5. Nieznana cecha głosu kończy się błędem
-
-```bash przepis
-lektor-omnivoice --text "Dzień dobry." --out blad.wav --instruct "nieznana cecha" > /dev/null 2>&1 || echo blad-oczekiwany
+k=0; LEKTOR_WATKI=4 lektor-omnivoice --text "Dzień dobry." --out blad.wav --instruct "nieznana cecha" > /dev/null 2>&1 || k=$?
+test "$k" -ne 0 && echo blad-oczekiwany
 # oczekiwane: blad-oczekiwany
 ```
 
-### 6.6. Tempo mowy
+### 6.4. Długi tekst w fragmentach, wolniejsze tempo i normalizacja
 
 ```bash przepis
-lektor-omnivoice --text "Dzień dobry." --out wolno.wav --request-option speed=0.9 > /dev/null 2>&1
-test -s wolno.wav && echo plik-gotowy
-# oczekiwane: plik-gotowy
-```
-
-### 6.7. Długi tekst w fragmentach
-
-```bash przepis
+# limit: 900
 printf '%s\n' "Pierwsze zdanie próby." "Drugie zdanie próby." "Trzecie zdanie próby." > dlugi.txt
-lektor-omnivoice --text "$(cat dlugi.txt)" --out dlugi.wav --text-chunk-size 160 > /dev/null 2>&1
-sox --i -D dlugi.wav | awk '{print ($1 > 0) ? "dlugosc-dodatnia" : "pusty"}'
+LEKTOR_WATKI=4 lektor-omnivoice --text "$(cat dlugi.txt)" --out dlugi.wav --text-chunk-size 160 --request-option speed=0.9 > /dev/null 2>&1
+sox --i -D dlugi.wav | awk '{print ($1 > 2) ? "dlugosc-dodatnia" : "za-krotki"}'
+ffmpeg-normalize dlugi.wav -o dlugi_n.wav -t -16 -tp -1.5 -ar 48000 -f > /dev/null 2>&1
+echo "czestotliwosc: $(sox --i -r dlugi_n.wav)"
 # oczekiwane: dlugosc-dodatnia
-```
-
-### 6.8. Lektor po normalizacji do 48 kHz
-
-```bash przepis
-lektor-omnivoice --text "Dzień dobry, to jest próba lektora." --out lektor.wav > /dev/null 2>&1
-ffmpeg-normalize lektor.wav -o lektor_n.wav -t -16 -tp -1.5 -ar 48000 -f > /dev/null 2>&1
-echo "czestotliwosc: $(sox --i -r lektor_n.wav)"
 # oczekiwane: czestotliwosc: 48000
 ```
 
-### 6.9. Klon głosu z próbki
+### 6.5. Klon głosu z próbki
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga próbki głosu i zgody jego właściciela
 lektor-omnivoice --text "Dzień dobry." --out klon.wav --voice-ref probka.wav --reference-text "dokładna transkrypcja próbki"
 ```
 
-### 6.10. Łączenie lektora z filmem
+### 6.6. Łączenie lektora z filmem
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga filmu klienta jako wejścia
@@ -293,13 +266,9 @@ ffmpeg -i film.mp4 -i lektor_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192
 - Wymowa nazw własnych i liczb jest poprawna.
 - Po normalizacji głośność mieści się w celu platformy.
 
-## 9. Licencja programu
+## 9. Zgoda na klon głosu
 
-Model OmniVoice pochodzi od k2-fsa.
-Silnik audio.cpp i nakładka działają lokalnie.
-
-Licencja nie dotyczy głosów osób trzecich.
-Klon głosu wymaga zgody osoby, do której głos należy.
+Głos osoby trzeciej klonujesz wyłącznie za jej zgodą; zgodę i próbkę przechowuj tylko przez czas zlecenia.
 
 ## 10. Procedury krok po kroku
 

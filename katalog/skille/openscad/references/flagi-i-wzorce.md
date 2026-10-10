@@ -1,6 +1,15 @@
+---
+skill: openscad
+danaco-id: danaco-id-0024
+program: openscad
+plik: references/flagi-i-wzorce.md
+temat: "OpenSCAD — pełna tabela flag i wzorce kodu"
+---
 # OpenSCAD — pełna tabela flag i wzorce kodu
 
-Materiał uzupełniający do `SKILL.md`. Wersja: 2026.09.23.
+Kiedy czytać ten plik: gdy potrzebujesz flagi spoza tabeli w `SKILL.md`, wybierasz format eksportu,
+piszesz plik `.scad` przeznaczony do wariantów przez `-D` albo rozstrzygasz, czy zadanie należy do
+OpenSCAD, czy do innego programu CAD i 3D. Opcje sprawdzone w `openscad --help` wersji 2026.09.23.
 
 ## Pełna tabela flag CLI istotnych w automatyzacji
 
@@ -24,7 +33,8 @@ Materiał uzupełniający do `SKILL.md`. Wersja: 2026.09.23.
 | `--summary all` + `--summary-file plik\|-` | statystyki JSON | jedyny wiarygodny sposób odczytu wymiarów bez otwierania pliku wynikowego |
 | `-q` / `--quiet` | wycisz wszystko poza błędami | do skryptów, gdzie interesuje tylko kod wyjścia |
 | `--hardwarnings` | przerwij na pierwszym ostrzeżeniu | bramka jakości przed automatycznym dopuszczeniem modelu |
-| `--check-parameter-ranges=true\|false` | kontrola zakresów parametrów wbudowanych | zostaw `true` (domyślne) w produkcji |
+| `--check-parameters=true\|false`, `--check-parameter-ranges=true\|false` | kontrola parametrów modułów użytkownika i zakresów modułów wbudowanych | zostaw `true` (domyślne) w produkcji |
+| `--animate_sharding K/N` | tylko K-ta z N części klatek animacji | równoległe liczenie długiej animacji |
 | `-d plik.deps` | plik zależności make | do budowania potoków `make` z wieloma modelami zależnymi od wspólnych bibliotek `.scad` |
 
 ## Wzorzec: model z bezpiecznymi parametrami do nadpisania przez `-D`
@@ -49,29 +59,12 @@ szerokosc = 40;
 szerokosc = szerokosc * 2;  // to przypisanie ZAWSZE wygrywa, -D nie ma znaczenia
 ```
 
-## Wzorzec: bramka jakości w skrypcie powłoki
+## Wzorzec: bramka jakości w automatyzacji
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-OSC=/danaco-nexus/danaco-programs/bin/openscad
-
-"$OSC" -o model.stl --export-format binstl \
-       --summary all --summary-file wymiary.json \
-       --hardwarnings \
-       -D "szerokosc=${1:-40}" model.scad
-
-python3 - "$@" <<'PY'
-import json, sys
-d = json.load(open("wymiary.json"))
-g = d["geometry"]
-assert g["simple"], "geometria niepoprawna (samoprzecięcia)"
-assert g["dimensions"] == 3, "oczekiwano bryły 3D"
-w, gl, wy = g["bounding_box"]["size"]
-assert w > 0 and gl > 0 and wy > 0, "zerowy wymiar — model pusty"
-print(f"OK: {w:.1f} x {gl:.1f} x {wy:.1f} mm, {g['facets']} scian")
-PY
-```
+Skrypt `scripts/bramka-modelu.sh model.scad wynik.stl [SZER GL WYS] [-- -D 'x=1']` najpierw
+wykonuje przebieg `echo` z `--hardwarnings` (ostrzeżenia trafiają do pliku eksportu, przy `-q` znikają),
+potem eksportuje binarny STL z `--summary all` i porównuje obwiednię z oczekiwanymi wymiarami
+(tolerancja 0,01 mm). Kod 0 — model poprawny, 1 — ostrzeżenie albo niezgodne wymiary.
 
 ## Formaty eksportu — pełna lista i zastosowanie
 
@@ -89,14 +82,20 @@ PY
 | `echo`/`ast`/`term` | tekst | diagnostyka wartości zmiennych (`echo()`) i struktury kodu, nie geometria |
 | `nef3`/`nefdbg` | 3D | wewnętrzna reprezentacja CGAL Nef, do zaawansowanego debugowania geometrii |
 | `param` | — | eksport zestawu parametrów do pliku customizera |
-| `pov` | 3D | scena dla POV-Ray (rzadko potrzebne na tym serwerze, brak POV-Ray w rejestrze) |
+| `pov` | 3D | scena dla POV-Ray (rzadko potrzebna) |
 
 ## Porównanie z alternatywami CAD/3D na serwerze
 
 | Zadanie | Najlepsze narzędzie | Dlaczego nie OpenSCAD |
 |---|---|---|
 | Model organiczny/rzeźbiarski, materiały fotorealistyczne | `blender` | OpenSCAD to bryły parametryczne, nie swobodna siatka ani PBR |
+| Mockup produktu, logo 3D w scenie studyjnej | `blender-produkt`, `logo3d` | gotowe sceny i światło studyjne |
 | Model 3D ze zdjęć | `colmap` + `openmvs` | fotogrametria, nie modelowanie z kodu |
 | CAD z pełnią Pythona, integracja z danymi zewnętrznymi | `python-3d` (build123d/CadQuery) | ten sam duch co OpenSCAD, ale język Python zamiast DSL |
 | Złożenia, tolerancje, natywny STEP | `freecadcmd` | OpenSCAD nie ma pojęcia asemblacji ani STEP |
 | Szybki podgląd gotowego pliku bez modyfikacji | `f3d` | szybszy start, nie modeluje |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `openscad` · danaco-id-0024 · plik `references/flagi-i-wzorce.md`

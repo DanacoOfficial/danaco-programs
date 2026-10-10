@@ -1,6 +1,7 @@
 ---
 name: narzedzia-tekstu-pl
 description: "Cztery narzędzia do kontroli i analizy polskiego tekstu przed publikacją — cspell (pisownia PL/EN w plikach projektu ze słownikiem SGJP), typograf (twarde spacje po spójnikach, polskie cudzysłowy „”, wielokropek), fog-pl (wskaźnik mglistości FOG-PL — czy tekst jest zrozumiały) i python-tekst-pl (Morfeusz 2 — lematy i pełna odmiana, Słowosieć 4.2 — synonimy, hiperonimy, antonimy, definicje). Sięgaj po tę paczkę przy redakcji tekstów strony, reklam i treści marketingowych po polsku: korekta literówek, poprawna typografia przed składem, ocena zrozumiałości tekstu dla odbiorcy, odmiana nazwy firmy przez przypadki, dobór synonimów do nagłówka."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-tekstu-pl — pisownia, typografia, zrozumiałość i słownictwo polskiego tekstu
@@ -172,10 +173,3 @@ Dobry slug: krótki (3–6 słów), bez spójników, bez dat, które się zdezak
 - `ebooki` — filtr `sierotki.lua` dla pandoc (twarde spacje przy budowie EPUB).
 - `pandoc`, `weasyprint`, `typst` — skład po korekcie; w CSS `hyphens: auto` i `lang="pl"`.
 - `vale` — przewodnik stylu marki.
-
-## 9. Licencja
-
-cspell, typograf, python-slugify — MIT. Słownik `@cspell/dict-pl_pl` — na licencji słownika
-SJP/hunspell (wolny komercyjnie). Morfeusz 2 (SGJP) — licencja BSD-podobna z zachowaniem informacji
-o autorach. Słowosieć — licencja plWordNet (CC BY-SA/odrębna) — cytując definicje w materiale,
-podaj źródło; dobór słowa bez cytowania nie rodzi obowiązków. fog-pl — skrypt wewnętrzny.

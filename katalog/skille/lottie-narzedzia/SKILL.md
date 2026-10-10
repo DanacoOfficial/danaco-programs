@@ -1,7 +1,7 @@
 ---
 name: lottie-narzedzia
 description: "Pakiet kompetencji animacji Lottie na bazie python-lottie (lottie-convert, python-lottie): animacja logo z SVG gotowymi stylami ruchu (wejście ze staggerem i przestrzeleniem, rysowanie konturu, kołysanie, puls – pętle bez szwu), podgląd klatek i porównanie z prawdziwym odtwarzaczem webowym, audyt zgodności i wagi z bezpiecznym odchudzaniem, eksport do wideo (H.264, WebM z alfą, ProRes 4444), naklejki Telegram TGS 512×512, konwersje Lottie ↔ SVG/TGS/dotLottie/GIF/WebP/PNG, budowa animacji kodem. Sięgaj po ten skill, gdy pada „animowane logo na stronę”, „animacja logo Lottie”, „logo reveal”, „loader z logo”, „przekonwertuj Lottie na GIF/MP4/WebP”, „naklejka Telegram”, „zmniejsz plik Lottie”, „czy ta animacja zadziała na iOS/Androidzie”, „wygeneruj animację Lottie kodem”; w odróżnieniu od pakowania wielu animacji w jeden plik (`lottie-pakuj`) i logo 3D (`logo3d`)."
-license: python-lottie (biblioteka i lottie-convert) — licencja MIT. Użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Lottie – pakiet animacji logo i konwersji

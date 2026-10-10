@@ -1,7 +1,7 @@
 ---
 name: olevba
 description: "Wykrywa, wyciąga i dekoduje makra VBA w dokumentach Office (Word, Excel, PowerPoint; formaty OLE2 .doc .xls .ppt oraz OOXML .docm .xlsm .pptm) bez uruchamiania Office, z automatyczną klasyfikacją słów kluczowych: AutoExec, Suspicious, IOC, oraz dekodowaniem zaciemnienia (Hex, Base64, StrReverse, Dridex). Wynik tekstowy albo JSON do bramek automatycznych. Program olevba z pakietu oletools 0.60.2. OBOWIĄZKOWO użyj, gdy zlecenie brzmi: czy załącznik ma makra, przeanalizuj podejrzany dokument Word lub Excel, wyciągnij kod makra z pliku, zbadaj złośliwy docm lub xlsm, sprawdź załącznik od klienta przed otwarciem. Pierwszy szybki przegląd robi oleid; ocenę złośliwości mraptor; pliki RTF obsługuje rtfobj."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program olevba (oletools): BSD-2-Clause"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie olevba; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0079
@@ -202,12 +202,6 @@ Szczegółowy katalog pułapek: `references/falszywe-wskazania-i-pulapki.md`.
 Kolejność przy załączniku od klienta: `file` (typ), `oleid` (szybka ocena), `olevba -j` (pełna
 analiza i archiwum decyzji), a dalej `mraptor` (ocena złośliwości), `msodde` (DDE), `oleobj`
 (osadzone obiekty), `rtfobj` (RTF). Całość procesu opisuje `references/proces-kwarantanny-zalacznika.md`.
-
-## 9. Licencja programu
-
-`oletools`, w tym `olevba` i `oleid`: BSD-2-Clause, w pełni wolne, użycie komercyjne bez
-ograniczeń. Projekt rozwija Philippe Lagadec (decalage.info); baner z napisem „WORK IN PROGRESS”
-oznacza ciągły rozwój nowych detekcji, nie niestabilność narzędzia.
 
 ## Pliki paczki
 

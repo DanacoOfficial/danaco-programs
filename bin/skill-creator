@@ -3,13 +3,20 @@
 # skill-creator waliduj <katalog-skilla>       - quick_validate.py (frontmatter, nazwa, opis)
 # skill-creator pakuj <katalog-skilla> [wyj]   - package_skill.py (plik .skill)
 # skill-creator sciezka                        - katalog programu (SKILL.md z metodą budowy skilli)
+# Skrypty programu uruchamiane są z katalogu APP, więc ścieżki względne zamieniane są na bezwzględne.
 APP=/danaco-nexus/danaco-programs/agenci/skill-creator/app
 PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3
 polecenie=${1:-}
 [ $# -gt 0 ] && shift
+bezwzgledna() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 case "$polecenie" in
-  waliduj) cd "$APP" && exec "$PY" -m scripts.quick_validate "$@" ;;
-  pakuj)   cd "$APP" && exec "$PY" -m scripts.package_skill "$@" ;;
+  waliduj)
+    [ $# -ge 1 ] && set -- "$(bezwzgledna "$1")"
+    cd "$APP" && exec "$PY" -m scripts.quick_validate "$@" ;;
+  pakuj)
+    if [ $# -ge 2 ]; then set -- "$(bezwzgledna "$1")" "$(bezwzgledna "$2")"
+    elif [ $# -eq 1 ]; then set -- "$(bezwzgledna "$1")" "$PWD"; fi
+    cd "$APP" && exec "$PY" -m scripts.package_skill "$@" ;;
   sciezka) echo "$APP" ;;
   *) echo "użycie: skill-creator waliduj <katalog-skilla> | pakuj <katalog-skilla> [katalog-wyjścia] | sciezka" >&2; exit 2 ;;
 esac

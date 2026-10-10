@@ -1,0 +1,14 @@
+# skill: dx
+# danaco-id: danaco-id-0697
+# program: dx
+# plik: assets/Cargo.toml
+# Manifest projektu Dioxus 0.7 dla aplikacji desktopowej (zamiast dx new, które wymaga terminala).
+[package]
+name = "licznik"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "0.7", features = ["desktop"] }
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `dx` · danaco-id-0697 · plik `assets/Cargo.toml`

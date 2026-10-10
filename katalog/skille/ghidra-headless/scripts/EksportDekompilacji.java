@@ -1,6 +1,8 @@
-// Wlasny skrypt postScript do ghidra-headless: eksportuje dekompilacje (pseudo-C) wszystkich
-// funkcji programu do jednego pliku tekstowego. Sciezka pliku wyjsciowego - pierwszy argument
-// skryptu (po nazwie skryptu w -postScript), domyslnie dekompilacja.txt w katalogu biezacym.
+// skill: ghidra-headless
+// danaco-id: danaco-id-0061
+// program: ghidra-headless
+// plik: scripts/EksportDekompilacji.java
+// Eksport dekompilacji (pseudo-C) wszystkich funkcji do jednego pliku tekstowego; pierwszy argument skryptu to ścieżka wyniku.
 //@category Nexus
 
 import ghidra.app.decompiler.DecompInterface;
@@ -40,3 +42,6 @@ public class EksportDekompilacji extends GhidraScript {
         println("Zapisano dekompilacje " + policzone + " funkcji do " + sciezkaWyjscia);
     }
 }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `ghidra-headless` · danaco-id-0061 · plik `scripts/EksportDekompilacji.java`

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: magick · danaco-id: danaco-id-0976 · program: magick · plik: scripts/kontrola-obrazu.sh
 # Audyt pliku graficznego przed publikacją lub oddaniem: wymiary, MP, przestrzeń barw i profil ICC,
 # głębia, alfa, orientacja EXIF, GPS i dane osobowe w metadanych, jakość JPEG, prześwietlenia/czernie,
 # waga na piksel. Użycie: kontrola-obrazu.sh PLIK [PLIK…]
@@ -29,3 +30,5 @@ for F in "$@"; do
   [ "$W" -gt 3000 ] || [ "$H" -gt 3000 ] && echo "   INFO: > 3000 px – na WWW zmniejsz (obrazy-www.sh)"
 done
 true
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `magick` · danaco-id-0976 · plik `scripts/kontrola-obrazu.sh`

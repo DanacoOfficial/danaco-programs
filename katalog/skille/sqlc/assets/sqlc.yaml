@@ -1,0 +1,13 @@
+# skill: sqlc
+# danaco-id: danaco-id-0887
+# program: sqlc
+# plik: assets/sqlc.yaml
+version: "2"
+sql:
+  - engine: sqlite
+    schema: schema.sql
+    queries: queries.sql
+    gen:
+      go: {package: db, out: db}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `sqlc` · danaco-id-0887 · plik `assets/sqlc.yaml`

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# skill: pa11y
+# danaco-id: danaco-id-1042
+# program: pa11y
+# plik: scripts/audyt-a11y.sh
 # Audyt WCAG wielu stron: pa11y z dwoma silnikami (htmlcs + axe), widok desktop i telefon,
 # wyniki JSON per strona, potem raport po polsku (scripts/raport-a11y.py: deduplikacja, priorytety,
 # problemy wspólne dla szablonu, Markdown + CSV).
@@ -28,7 +32,7 @@ json.dump(k, open(p, "w"))
 PY
 BLEDY_URUCH=0
 for u in "${URLS[@]}"; do
-  nazwa=$(echo "$u" | sed -E 's#^https?://##; s#[/:?&=]+#_#g; s#_$##')
+  nazwa=$(echo "$u" | sed -E 's#^(https?|file)://##; s#[/:?&=]+#_#g; s#^[._]+##; s#_$##')
   [ "$TELEFON" = 1 ] && nazwa="$nazwa.telefon"
   env -u DISPLAY nice -n 10 pa11y --config "$KONF" --reporter json "$u" > "$WYNIKI/$nazwa.json" 2> "$WYNIKI/$nazwa.err"
   k=$?
@@ -42,3 +46,6 @@ KOD=$?
 echo "  raporty: $WYNIKI/raport.md, $WYNIKI/zadania.csv, JSON per strona"
 [ "$BLEDY_URUCH" -gt 0 ] && exit 3
 exit $KOD
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `pa11y` · danaco-id-1042 · plik `scripts/audyt-a11y.sh`

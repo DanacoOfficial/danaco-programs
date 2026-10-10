@@ -1,0 +1,24 @@
+# skill: zap · danaco-id-0091 · program: zap · plik: assets/plan-pasywny.yaml
+# Plan Automation Framework: pająk, skan pasywny, raporty JSON i Markdown, kod wyjścia (bez ataków).
+# Przed użyciem podmień ADRES_CELU i KATALOG_RAPORTU (ścieżka bezwzględna).
+env:
+  contexts:
+    - name: cel
+      urls: ["ADRES_CELU"]
+  parameters:
+    failOnError: true
+    progressToStdout: false
+jobs:
+  - type: spider
+    parameters: {context: cel, maxDuration: 1}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: report
+    parameters: {template: traditional-md, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: exitStatus
+    parameters: {errorLevel: High, warnLevel: Medium}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/plan-pasywny.yaml`

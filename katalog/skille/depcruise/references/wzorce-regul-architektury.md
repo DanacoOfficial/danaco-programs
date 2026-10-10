@@ -3,21 +3,25 @@ skill: depcruise
 danaco-id: danaco-id-0684
 program: depcruise
 plik: references/wzorce-regul-architektury.md
-temat: "dependency-cruiser 18.3.1: gotowe wzorce reguł forbidden dla warstw UI logika dane, modułów funkcjonalnych, monorepo, zakazanych pakietów i modułów osieroconych, opcje options"
+temat: "dependency-cruiser 18.5.0: wzorce reguł forbidden dla warstw, granic funkcji, monorepo, zakazanych pakietów, devDependencies i sierot; najważniejsze opcje options"
 ---
 
-# Wzorce reguł architektury w depcruise
+# Wzorce reguł architektury
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy piszesz własne reguły w `.dependency-cruiser.js` (lub `.cjs`) dla warstw, modułów funkcjonalnych, monorepo albo zakazanych pakietów. Wzorce oparte na dokumentacji dependency-cruiser 18.3.1; reguła warstw `ui-nie-do-danych` została sprawdzona na projekcie próbnym paczki (`assets/projekt-probny`).
+## Kiedy czytać ten plik
 
-## Zasady pisania reguł
+Czytaj, gdy piszesz albo poprawiasz reguły w `.dependency-cruiser.js` (`.cjs`): warstwy, granice
+funkcji, pakiety monorepo, zakazane biblioteki, sieroty, a także gdy ustawiasz `options` dla
+TypeScriptu. Reguły warstw i granic funkcji (`$1`) sprawdzono 10.10.2026 na dependency-cruiser 18.5.0.
 
-- Każda reguła ma `name`, `severity` (`error`, `warn`, `info`), `comment` wyjaśniający powód oraz części `from` i `to`.
-- Wartości `path` to wyrażenia regularne dopasowywane do ścieżki względem katalogu uruchomienia, więc uruchamiaj z korzenia projektu i pisz `^src/…`.
-- `error` stosuj tylko dla reguł, które zespół respektuje; nowe reguły zaczynaj jako `warn`.
-- Komentarz jest komunikatem dla autora zmiany: napisz w nim, dlaczego zależność jest zakazana.
+## Budowa reguły
 
-## Warstwy UI, logika, dane
+Każda reguła w `forbidden` ma `name`, `severity` (`error`, `warn`, `info`, `ignore`), `comment` oraz
+`from` i `to`. Warunki ścieżek (`path`, `pathNot`) to wyrażenia regularne na ścieżce względnej do
+katalogu uruchomienia. Inne warunki `to`: `circular`, `orphan` (w `from`), `dependencyTypes`
+(`npm-dev`, `npm-optional`, `core`, `local`, `type-only`…), `couldNotResolve`, `reachable`, `moreThanOneDependencyType`.
+
+## Warstwy UI → logika → dane
 
 ```js
 module.exports = {
@@ -25,97 +29,103 @@ module.exports = {
     {
       name: "ui-tylko-przez-logike",
       severity: "error",
-      comment: "Prezentacja nie może pomijać warstwy logiki biznesowej.",
+      comment: "Prezentacja nie sięga do danych z pominięciem logiki biznesowej.",
       from: { path: "^src/ui" },
-      to: { path: "^src/dane", pathNot: "^src/logika" },
+      to: { path: "^src/dane" },
     },
     {
-      name: "dane-nie-zaleza-od-ui",
+      name: "dane-nie-znaja-ui",
       severity: "error",
       comment: "Warstwa danych nie może zależeć od prezentacji.",
       from: { path: "^src/dane" },
       to: { path: "^src/ui" },
     },
-    {
-      name: "no-circular",
-      severity: "error",
-      from: {},
-      to: { circular: true },
-    },
+    { name: "no-circular", severity: "error", comment: "Cykle psują inicjalizację i testy.", from: {}, to: { circular: true } },
   ],
-  options: {
-    doNotFollow: { path: "node_modules" },
-    tsPreCompilationDeps: true,
-  },
+  options: { doNotFollow: { path: "node_modules" }, tsPreCompilationDeps: true },
 };
 ```
 
-`tsPreCompilationDeps: true` każe traktować importy typów w TypeScript jako zależności, co pozwala ograniczyć także źródła samych typów.
-
-## Moduły funkcjonalne
-
-Dla projektów podzielonych na funkcje biznesowe moduły jednej funkcji nie powinny sięgać do wnętrza innej:
+## Granice funkcji (odwołanie do grupy)
 
 ```js
 {
-  name: "funkcje-bez-zaleznosci-bezposrednich",
-  severity: "warn",
-  comment: "Funkcje komunikują się przez warstwę wspólną.",
+  name: "funkcje-osobno",
+  severity: "error",
+  comment: "Funkcje biznesowe rozmawiają przez warstwę wspólną, nie przez swoje wnętrza.",
   from: { path: "^src/funkcje/([^/]+)/" },
   to: { path: "^src/funkcje/([^/]+)/", pathNot: "^src/funkcje/$1/" },
 }
 ```
 
-Odwołanie `$1` do grupy z `from.path` pochodzi z dokumentacji dependency-cruiser; nie sprawdzono go na serwerze.
+`$1` w `to` oznacza grupę złapaną w `from.path`. Sprawdzone: `koszyk/index.js` → `platnosci/api.js`
+zgłoszone, `koszyk/index.js` → `koszyk/pomoc.js` nie.
 
-## Monorepo
+## Monorepo: tylko publiczne API pakietu
 
 ```js
 {
-  name: "pakiet-ui-tylko-przez-index",
+  name: "pakiety-przez-index",
   severity: "error",
-  comment: "Współdzielenie kodu między pakietami tylko przez eksportowane API.",
-  from: { path: "^pakiety/panel-klienta" },
-  to: { path: "^pakiety/serwer-api/src", pathNot: "^pakiety/serwer-api/src/index" },
+  comment: "Między pakietami tylko przez eksportowane API (src/index).",
+  from: { path: "^pakiety/([^/]+)/" },
+  to: { path: "^pakiety/([^/]+)/src/", pathNot: ["^pakiety/$1/", "^pakiety/[^/]+/src/index\\."] },
 }
 ```
 
-## Zakazane pakiety
-
-Reguły obejmują także zależności od pakietów npm:
+## Zakazane pakiety i devDependencies
 
 ```js
 {
-  name: "brak-moment",
-  severity: "error",
-  comment: "Pakiet moment jest przestarzały; użyj natywnego Intl.",
+  name: "bez-moment",
+  severity: "warn",
+  comment: "moment jest przestarzały; użyj Intl albo date-fns.",
   from: {},
   to: { path: "^node_modules/moment" },
+},
+{
+  name: "produkcja-bez-dev-dep",
+  severity: "error",
+  comment: "Kod wydawany nie może importować devDependencies.",
+  from: { path: "^src", pathNot: "\\.(spec|test)\\.[jt]s$" },
+  to: { dependencyTypes: ["npm-dev"] },
 }
 ```
 
-## Wbudowane reguły z --init oneshot
+Na czas migracji z zakazanego pakietu zostaw `warn`, po migracji podnieś do `error`.
 
-| Reguła | Cel |
-|---|---|
-| `no-circular` | zakaz cykli |
-| `no-orphans` | moduły bez połączeń |
-| `not-to-spec` | produkcja nie importuje testów |
-| `not-to-dev-dep` | kod wydawany nie używa `devDependencies` |
-
-## Moduły osierocone
+## Sieroty z wyjątkami
 
 ```js
 {
   name: "no-orphans",
   severity: "warn",
   comment: "Plik bez importów i bez importujących jest prawdopodobnie martwy.",
-  from: { orphan: true, pathNot: ["^src/index\\.", "\\.test\\.", "\\.config\\."] },
+  from: { orphan: true, pathNot: ["\\.d\\.ts$", "(^|/)\\.[^/]+\\.(js|cjs|mjs|ts|json)$", "\\.config\\.", "^src/index\\."] },
   to: {},
 }
 ```
 
-Reguła daje dodatkowy sygnał przy okazji sprawdzania architektury. Dokładną analizę nieużywanych plików, eksportów i zależności wykona `knip`, który zna punkty wejścia frameworków.
+Reguła daje sygnał przy okazji. Dokładną listę nieużywanych plików, eksportów i zależności poda `knip`,
+bo zna punkty wejścia frameworków.
+
+## Reguły z `depcruise --init oneshot`
+
+`no-circular` (warn), `no-orphans`, `no-deprecated-core`, `not-to-deprecated`, `no-non-package-json`,
+`not-to-unresolvable`, `no-duplicate-dep-types`, `not-to-spec`, `not-to-dev-dep`, `optional-deps-used`,
+`peer-deps-used`. Własne reguły dopisuj na początku `forbidden`, a `no-circular` podnieś do `error`.
+
+## Najważniejsze `options`
+
+| Opcja | Znaczenie |
+|---|---|
+| `doNotFollow: { path: "node_modules" }` | pakiety są węzłami, ale ich wnętrza się nie śledzi |
+| `exclude: { path: "…" }` | moduły całkowicie pomijane (np. wygenerowany kod) |
+| `includeOnly: "^src"` | tylko moduły pasujące do wzorca |
+| `tsConfig: { fileName: "tsconfig.json" }` | aliasy ścieżek i rozwiązywanie modułów TypeScript |
+| `tsPreCompilationDeps: true` | importy samych typów też są zależnościami |
+| `enhancedResolveOptions` | `exportsFields`, `conditionNames`, `extensions` dla nietypowych pakietów |
+| `reporterOptions.archi.collapsePattern` | zwijanie modułów w grafie `archi` |
 
 ---
 

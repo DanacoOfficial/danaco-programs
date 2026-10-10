@@ -1,11 +1,7 @@
 ---
 name: protobuf-grpc
 description: "Kompilator protokołu `protoc` (definicje `.proto` → kod wielu języków: Python, C++, Java, C#, Kotlin, Ruby, PHP, Rust wbudowane; Go i gRPC przez doinstalowane wtyczki `protoc-gen-go`/`protoc-gen-go-grpc`) oraz `grpcurl` (wywoływanie usług gRPC z wiersza poleceń jak `curl` — JSON na wejściu i wyjściu, lista usług, opis schematu, z lub bez API refleksji serwera). Sięgaj po ten skill przy: „wygeneruj kod z pliku .proto”, „zbuduj klienta/serwer gRPC”, „sprawdź działającą usługę gRPC”, „wywołaj metodę gRPC z JSON-em”, „odzyskaj schemat z działającego serwera”, „opisz usługę bez uruchamiania serwera”."
-license: >
-  protoc — BSD-3-Clause (Google, protocolbuffers/protobuf). grpcurl — MIT (Fullstory,
-  potwierdzone plikiem LICENSE obok binarki). Doinstalowane wtyczki Go: protoc-gen-go — BSD-3-Clause
-  (część google.golang.org/protobuf), protoc-gen-go-grpc i biblioteka uruchomieniowa grpc-go —
-  Apache-2.0 (google.golang.org/grpc).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # protobuf-grpc — protoc, grpcurl
@@ -420,20 +416,7 @@ starym schematem (stary klient): `numer`, `kwota_groszy`, nowe pole jako nieznan
 - **Dokumentacja API dla zespołu bez dostępu do repozytorium**: `grpcurl ... describe` +
   `-proto-out-dir` (5.10) na działającej usłudze odtwarza wystarczający `.proto` do dalszej integracji.
 
-## 8. Licencja
-
-- **protoc**: **BSD-3-Clause** (Google, `protocolbuffers/protobuf`) — wolne użycie komercyjne. Plik
-  `readme.txt` obok binarki na serwerze nie zawiera pełnego tekstu licencji (tylko opis pakietu), ale
-  licencja projektu jest publicznie znana i jednoznaczna; brak ograniczeń.
-- **grpcurl**: **MIT** — potwierdzone bezpośrednio treścią pliku `/danaco-nexus/danaco-programs/kod/grpcurl/program/LICENSE`
-  na serwerze („The MIT License (MIT), Copyright (c) 2017 Fullstory, Inc”). Wolne użycie komercyjne.
-- **Doinstalowane wtyczki Go** (potrzebne tylko do generowania kodu Go, nie do samego `protoc`):
-  `protoc-gen-go` — **BSD-3-Clause** (część `google.golang.org/protobuf`, ta sama rodzina licencyjna co
-  `protoc`); `protoc-gen-go-grpc` i biblioteka uruchomieniowa `google.golang.org/grpc`, od której zależy
-  skompilowany serwer — **Apache-2.0**. Obie wolne komercyjnie, bez copyleft.
-- Żaden z dwóch głównych programów nie korzysta z modeli AI ani danych z osobną licencją.
-
-## 9. Materiały uzupełniające
+## 8. Materiały uzupełniające
 
 `references/serwer-i-generowany-kod.md` — pełny kod źródłowy testowego serwera Go (`main.go` z
 przełącznikiem `WITH_REFLECTION`), pełna treść wygenerowanego pliku `echo_grpc.pb.go` i odzyskanego

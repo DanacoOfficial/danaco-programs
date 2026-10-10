@@ -1,6 +1,7 @@
 ---
 name: ocena
 description: "Środowisko Pythona „ocena\" na serwerze Danaco (python-ocena, Python 3.12, torch CPU) do obiektywnej oceny grafiki: metryki jakości bez odniesienia (pyiqa 0.1.16 — NIQE, BRISQUE, MUSIQ, CLIP-IQA), estetyka (LAION aesthetic), zgodność obrazu z opisem (ImageReward, HPSv2.1, CLIP), symulacja daltonizmu (daltonlens), nauka o kolorze (colour-science) oraz mapa uwagi widza/saliency (UNISAL, `run.py`). Sięgaj po ten skill przy „wybierz najlepszy wariant grafiki z AI\", „oceń jakość/estetykę obrazu\", „czy wzrok trafia w nagłówek i CTA (saliency)\", „symulacja daltonizmu palety\", „czy obraz zgadza się z opisem (ImageReward/HPS)\", „pomiar kontrastu planszy\". Do generowania obrazu użyj `sd-cpp`/`comfyui`, do edycji `gimp`/`magick`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # ocena (python-ocena) — obiektywna, mierzalna ocena grafiki
@@ -311,9 +312,3 @@ uniwersalnego progu, kalibruj na materiałach zaakceptowanych wcześniej przez k
 4. **Dostępność i kolor.** Przepisy 10–11, 15: daltonizm, kontrast, colour-science (ΔE, przestrzenie barw).
 5. **Uwaga widza.** Przepis 9: saliency UNISAL — czy wzrok trafia w nagłówek/CTA.
 6. **Decyzja.** Przepisy 12–13, 16, sekcja 6: wybór z serii, łączenie metryk, bramka jakości, integracja z `sd-cpp`/`comfyui`/`ffmpeg`.
-
-## 11. Licencja
-
-Środowisko łączy pakiety o różnych licencjach: pyiqa (MIT/Apache), ImageReward (Apache-2.0), HPSv2
-(Apache-2.0), CLIP (MIT), daltonlens (MIT/BSD), colour-science (BSD-3-Clause), UNISAL (karta repozytorium). Same **wyniki oceny** (liczby, mapy saliency, symulacje) są Twoje.
-Modele oceniają, nie generują treści.

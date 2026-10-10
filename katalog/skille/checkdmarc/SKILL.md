@@ -1,7 +1,7 @@
 ---
 name: checkdmarc
 description: "checkdmarc: kontrola konfiguracji poczty domeny w DNS (wersja 6.0.3): SPF, DMARC, MX, STARTTLS, DNSSEC, MTA-STS i BIMI, wynik JSON albo CSV, wiele domen naraz, DNS-over-HTTPS. OBOWIĄZKOWO użyj, gdy trzeba sprawdzić, czy SPF i DMARC domeny są poprawne, dlaczego poczta trafia do spamu, przeprowadzić audyt domeny pocztowej klienta albo skontrolować domenę przed kampanią e-mail. Nie sprawdza DKIM, reputacji adresu IP ani treści wiadomości; audyt TLS serwera WWW to testssl.sh, makra w dokumentach Office to mraptor i olevba."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program checkdmarc: MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0057
@@ -438,11 +438,6 @@ diagnozę trzeba prowadzić innymi środkami.
   diagnozie spamu i planie wdrożenia SPF, DKIM, DMARC, MTA-STS i DNSSEC.
 - `scripts/raport-domen.sh`: uruchom go, żeby dostać jeden wiersz podsumowania na domenę i listę
   ostrzeżeń, dla jednej domeny albo wielu.
-
-## Licencja programu
-
-`checkdmarc` jest wydany na licencji MIT; użycie komercyjne jest dozwolone bez ograniczeń. Licencja `jq` i `dig`
-jest odrębna i nie dotyczy tego skilla.
 
 ---
 

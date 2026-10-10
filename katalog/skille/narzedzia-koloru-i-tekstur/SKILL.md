@@ -1,6 +1,7 @@
 ---
 name: narzedzia-koloru-i-tekstur
 description: "Pięć małych, szybkich narzędzi CLI do pracy z kolorem i teksturą bez otwierania edytora graficznego — deepbump (mapa normalnych/wysokości/krzywizny z tekstury, ONNX na CPU), okolors (dominująca paleta ze zdjęcia w przestrzeni OKLab), pastel (konwersje i manipulacje kolorem HEX/RGB/HSL/Lab/OKLCh, gradienty), lutgen (tablice Hald CLUT z palety, nakładane na zdjęcia/wideo) i python-kolor (colour-science do DeltaE/OKLCH/CAM16 oraz inkex do skryptowej edycji SVG), plus przetestowane skrypty: kontrola palety (ΔE2000, kontrast WCAG) i mapa normalnych z maski logo. Sięgaj po tę paczkę, gdy trzeba: wyciągnąć paletę marki ze zdjęcia, sprawdzić odróżnialność i kontrast kolorów, zgodność koloru (DeltaE), zbudować gradację (LUT) pod markę, przygotować mapę normalnych do tłoczenia/folii na mockupie albo zmienić kolor w SVG programowo."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-koloru-i-tekstur — deepbump, okolors, pastel, lutgen, python-kolor
@@ -210,10 +211,3 @@ Sprawdzone 02.10.2026: zmienia zarówno atrybut `fill`, jak i `style="fill:…"`
   lub węzeł Normal Map w `blender-produkt`.
 - Gradacja wideo: LUT → `ffmpeg9 … haldclut`.
 - Druk i profile ICC: skill `transicc`; kontrast i dostępność całej strony: `kontrola-jakosci`.
-
-## 9. Licencje
-
-deepbump: GPL-3.0 (mapy wynikowe bez ograniczeń); okolors, pastel: MIT/Apache-2.0; lutgen: MIT;
-colour-science: BSD-3-Clause; inkex: GPL-2.0+ (własne skrypty wewnętrzne bez obowiązków). Skrypty
-w `references/` — Danaco. Zdjęcia Unsplash Lite: licencja Unsplash (użycie komercyjne, bez sprzedaży
-samych zdjęć).

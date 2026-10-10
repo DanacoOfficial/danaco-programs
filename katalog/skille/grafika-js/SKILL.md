@@ -1,6 +1,7 @@
 ---
 name: grafika-js
 description: Jedenaście bibliotek JavaScript do grafiki i koloru zainstalowanych razem w jednym katalogu node_modules (nie osobne polecenia, tylko `require`/`import` z poziomu własnego skryptu Node) — culori i colorjs.io (nauka o kolorze, kontrast, konwersje), material-color-utilities i leonardo-contrast-colors (systemy kolorystyczne z gwarantowanym kontrastem WCAG), satori (JSX/HTML do SVG/PNG bez przeglądarki), opentype.js (odczyt krojów pisma programowo), paper i roughjs (grafika wektorowa/szkicowa bez DOM), pdf-lib (tworzenie PDF od zera), ag-psd (odczyt/zapis plików Photoshop PSD), vtracer (rastr do wektora). Sięgaj po ten skill, gdy potrzebny jest fragment funkcjonalności JS w skrypcie Node bez instalowania pakietów — kontrast dostępności, paleta z gwarantowaną czytelnością, obraz z JSX, odczyt kroju/PSD, wektoryzacja.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # grafika-js — kolor, obrazy z kodu, PDF i wektoryzacja w Node
@@ -195,10 +196,3 @@ Kontrola: `resvg -w 512 wynik.svg r.png` → `magick compare -metric RMSE orygin
 - **Logo z rastra klienta**: powiększenie ×2 (`magick -resize 200%`) → vtracer z `palette` →
   napis złożony krojem → `svgo` → kontrola jak w sekcji 6.
 - **PDF z danymi**: `pdf-polskie-znaki.mjs` jako baza, kontrola `pdffonts`/`pdftotext`.
-
-## 9. Licencje
-
-MIT: culori, colorjs.io, opentype.js, paper, roughjs, pdf-lib, ag-psd, vtracer (biblioteka);
-Apache-2.0: leonardo-contrast-colors, material-color-utilities; MPL-2.0: satori (dotyczy zmian w
-kodzie biblioteki, nie generowanych obrazów); resvg-js — MPL-2.0. Kroje: licencja każdego kroju
-osobno (Satoshi — Fontshare FFL, `FFL.txt` w katalogu kroju).

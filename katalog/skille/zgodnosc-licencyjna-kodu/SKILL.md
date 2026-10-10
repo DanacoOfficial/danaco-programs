@@ -1,6 +1,7 @@
 ---
 name: zgodnosc-licencyjna-kodu
 description: "Zgodność licencyjna kodu przed oddaniem klientowi — reuse (dodaje i sprawdza nagłówki SPDX-FileCopyrightText/SPDX-License-Identifier wg specyfikacji REUSE, generuje raport SPDX) i scancode (wykrywa licencje, prawa autorskie i deklarowane zależności pakietów w istniejącym, nieoznakowanym kodzie — także cudzym). Sięgaj po ten skill przed wysyłką projektu do klienta lub publikacją repozytorium: żeby dodać brakujące nagłówki licencyjne, sprawdzić, czy w projekcie nie ma nieoznaczonego lub niekompatybilnego kodu obcego pochodzenia, albo wygenerować SBOM/SPDX do dokumentacji dostawy. Nie mylić z `gitleaks`/`trufflehog` (sekrety, nie licencje) ani z `syft`/`trivy` (podatności i SBOM zależności binarnych, nie licencje w kodzie źródłowym)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # zgodnosc-licencyjna-kodu — reuse, scancode
@@ -413,10 +414,3 @@ to dokumenty projektu, nie licencja kodu.
   nie wykryto, nie błąd), `package_data[].declared_license_expression` dla zależności,
   `headers[0].errors` (lista błędów skanu — pusta = brak problemów z samym uruchomieniem, niezależnie
   od tego, co wykryto).
-
-## 8. Licencja
-
-`reuse` — GPL-3.0-or-later (sam program FSFE) — narzędzie wiersza poleceń używane jako zewnętrzny
-proces, nie linkowane z własnym kodem, więc nie nakłada GPL na projekt, który nim tylko oznaczasz.
-`scancode` — Apache License 2.0 (silnik) z bazą danych licencji CC-BY-4.0/CC0 (dane referencyjne, nie
-kod) — oba bez ograniczeń użycia komercyjnego jako narzędzia audytu.

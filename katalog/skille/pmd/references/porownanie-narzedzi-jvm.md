@@ -17,7 +17,7 @@ istnieje, oraz gdy trzeba ustalić, czy dany problem wykryje `pmd`, `spotbugs` c
 
 | Narzędzie | Wejście | Mocna strona | Słabsza |
 |---|---|---|---|
-| `pmd check` | źródła `.java`, bez kompilacji | dobre praktyki, projekt klasy, zasoby, `equals`; reguły Apex | bajtkod, Kotlin w tej instalacji |
+| `pmd check` | źródła `.java`, bez kompilacji | dobre praktyki, projekt klasy, zasoby, `equals`; reguły Apex i podstawowe reguły Kotlina | bajtkod, przepływ między metodami |
 | `pmd cpd` | źródła w wielu językach | skopiowany kod | |
 | `spotbugs` | skompilowane `.class` lub `.jar` | przepływ w bajtkodzie: zasoby, `==` na `String`, pola nigdy nieprzypisane, wyjątki | styl, nazwy |
 | `findsecbugs` | jak `spotbugs` z wtyczką bezpieczeństwa | wstrzyknięcia SQL, LDAP i XPath, ścieżki plików, słaba kryptografia | |
@@ -35,7 +35,7 @@ Klasa `assets/Faktury.java` zawiera zapytanie SQL sklejane z parametru, `Stateme
 
 | Wywołanie | Czas | Zgłoszenia |
 |---|---|---|
-| `pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache` | 1,3 s | 6, kod wyjścia 4 |
+| `pmd check -d src -R rulesets/java/quickstart.xml -f text --no-cache` | 1,3 s | 7, kod wyjścia 4 (pomiar 10.10.2026) |
 | `spotbugs -textui -effort:max -low klasy` | 2,5 s | 9 |
 | `findsecbugs -low -quiet klasy` | 1,4 s | 12 |
 
@@ -44,12 +44,12 @@ Klasa `assets/Faktury.java` zawiera zapytanie SQL sklejane z parametru, `Stateme
 | Problem | PMD | SpotBugs | findsecbugs |
 |---|---|---|---|
 | niezamknięte zasoby | `CloseResource` trzy razy | `ODR`, `OS`, `OBL` | jak SpotBugs |
-| `String ==` | `UseEqualsToCompareStrings` | `H B ES` | jak SpotBugs |
+| `String ==` | `UseEqualsToCompareStrings`, `CompareObjectsWithEquals` | `H B ES` | jak SpotBugs |
 | brak pakietu | `NoPackage` | nie | nie |
 | SQL sklejany z parametru | nie | `H S SQL` | dodatkowo `SECSQLIJDBC` |
 | ścieżka pliku z parametru | nie | nie | `SECPTI` |
 | `java.util.Random` | nie | `H B DMI` | dodatkowo `SECPR` |
-| pole nigdy nieprzypisane | nie | `UwF`, `NP` | jak SpotBugs |
+| pole nigdy nieprzypisane | `UnusedPrivateField` (`ostatniaNazwa`) | `UwF`, `NP` | jak SpotBugs |
 
 Nie zgłosił nikt: `nazwa(id).length()` przy metodzie `nazwa()` zwracającej `null`. To zadanie dla `infer`
 albo adnotacji `@Nullable`.

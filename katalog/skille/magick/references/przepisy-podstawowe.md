@@ -1,4 +1,14 @@
+---
+skill: magick
+danaco-id: danaco-id-0976
+program: magick
+plik: references/przepisy-podstawowe.md
+temat: "magick – przepisy podstawowe (sprawdzone na serwerze)"
+---
 # magick – przepisy podstawowe (sprawdzone na serwerze)
+
+Kiedy czytać ten plik: wykonujesz codzienną operację (skalowanie jakościowe, kadr, cień, winieta,
+przezroczystość, odczyt PDF lub SVG) i chcesz gotowy zapis sprawdzony na serwerze.
 
 ImageMagick 7.1.2-18 Q16 (`/usr/bin/magick`, pakiet systemowy). Polecenia: `magick`, `magick
 identify`, `magick mogrify`, `magick montage`, `magick compare`. Kolejność operacji = kolejność
@@ -6,7 +16,7 @@ w poleceniu (od lewej).
 
 ## Limity (`magick -list resource`, sprawdzone 02.10.2026)
 
-Szerokość/wysokość 32 000 px, obszar 256 MP, pamięć 1 GiB, map 2 GiB, dysk 2 GiB, wątki 31.
+Szerokość i wysokość 32 000 px, obszar 256 MP, pamięć 1 GiB, map 2 GiB, dysk 2 GiB, wątki 31.
 Polityka blokuje odczyt z URL/HTTP/HTTPS i składnię `@plik` (lista plików) – świadome
 zabezpieczenie. `-limit memory 64MiB` może tylko OBNIŻYĆ limit (przy wielu procesach naraz).
 Obrazy > 256 MP albo bardzo długie serie dużych plików → `vips` (strumieniowo, mała pamięć).
@@ -42,3 +52,8 @@ Obrazy > 256 MP albo bardzo długie serie dużych plików → `vips` (strumienio
 
 Więcej (warianty `-resize`, podwyrażenia, tryby `-compose`, `-fx`, generatory teł):
 `references/operatory-zaawansowane.md`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `magick` · danaco-id-0976 · plik `references/przepisy-podstawowe.md`

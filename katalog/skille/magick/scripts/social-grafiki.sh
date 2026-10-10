@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: magick · danaco-id: danaco-id-0976 · program: magick · plik: scripts/social-grafiki.sh
 # Komplet grafik do mediów społecznościowych z jednego zdjęcia: kadr „cover” wokół punktu
 # zainteresowania, gradient pod tekst, nagłówek z łamaniem, logo, strefy bezpieczne; kontrola
 # kontrastu tekstu (WCAG) w każdym formacie.
@@ -72,3 +73,5 @@ done
 magick montage "$OUT"/*.jpg -geometry 300x300+6+6 -background '#222' "$OUT/przeglad.jpg" 2>/dev/null
 echo "przegląd: $OUT/przeglad.jpg"
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `magick` · danaco-id-0976 · plik `scripts/social-grafiki.sh`

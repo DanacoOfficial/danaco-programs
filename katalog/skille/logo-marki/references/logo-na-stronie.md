@@ -23,7 +23,6 @@ ujednolicić wygląd logotypów o różnych proporcjach.
 5. Wyrównanie optyczne
 6. Dostępność
 7. Czego nie robić
-8. Pliki z licencją
 
 ## 1. Procedura dla paska integracji
 
@@ -31,8 +30,8 @@ ujednolicić wygląd logotypów o różnych proporcjach.
    wariantu.
 2. Wyeksportuj pliki do katalogu projektu: `logo-marki --svg iconify:simple-icons:<slug> -o public/logos/<slug>.svg`.
    Wiele marek naraz eksportuje `scripts/eksport-logotypow.sh`.
-3. Brak lokalnie: `logo-marki <marka> --online`. Z Commons bierz SVG z licencją „Public domain” albo CC0 lub
-   CC BY i zanotuj licencję w opcji `--licencja`. Z kluczem działa `logo-marki --domena <domena>`.
+3. Brak lokalnie: `logo-marki <marka> --online`, potem `logo-marki --pobierz <URL> -o plik.svg`. Z kluczem
+   działa `logo-marki --domena <domena>`.
 4. Wstaw logotypy do HTML (sekcja 4), nadaj stałe wymiary i tekst alternatywny.
 5. Sprawdź wytyczne marki przed zmianą koloru lub układu.
 
@@ -87,13 +86,7 @@ jednakowe pudełka. Logo kwadratowe wymaga mniejszej wysokości niż wordmark, b
 
 - Nie modyfikuj kształtu logo ani nie łącz go z własnym znakiem.
 - Nie używaj logo w nazwie produktu klienta.
-- Nie używaj logo z bazy [NIEKOMERCYJNE] w materiałach klienta; do prac komercyjnych `logo-marki <marka> --komercyjne`.
 - Nie osadzaj logo w kolorze innym niż kolor marki bez sprawdzenia wytycznych.
-
-## 8. Pliki z licencją
-
-Obok każdego eksportu powstaje plik z licencją. Zostaw go w repozytorium projektu, ale poza katalogiem publicznym,
-jeśli nie chcesz go serwować. Przy licencjach z atrybucją (CC BY) umieść podpis w stopce strony.
 
 ---
 

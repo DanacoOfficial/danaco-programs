@@ -1,6 +1,7 @@
 ---
 name: narzedzia-skryptowe-python
 description: "Sześć drobnych narzędzi Pythona przydatnych przy pisaniu i uruchamianiu własnych skryptów — `tqdm` (pasek postępu, jako biblioteka w pętli i jako filtr potoku powłoki), `dotenv` (wczytywanie/odczyt/zapis zmiennych z pliku `.env` bez pisania własnego parsera), `watchmedo` (uruchamia polecenie automatycznie przy zmianie plików — obserwator katalogu), `typer` (uruchamia gotowy skrypt zbudowany na bibliotece Typer jako CLI i generuje z niego dokumentację Markdown), `markdown-it` (Markdown → HTML z linii poleceń, bez pisania kodu), `pygmentize` (kolorowanie składni kodu — do terminala, HTML albo innych formatów wyjścia). Sięgaj po ten skill, gdy trzeba: pokazać postęp długiej pętli/potoku bez pisania własnego licznika, wczytać sekrety/konfigurację z `.env` w skrypcie powłoki (nie tylko w Pythonie), uruchomić automatyczną akcję przy edycji pliku (np. przebudowę podglądu), przetestować gotowy skrypt CLI oparty o Typer albo wygenerować dla niego dokumentację, przekonwertować notatkę Markdown na HTML do wysłania/osadzenia, albo podświetlić kod źródłowy do dokumentacji/strony bez przepisywania go ręcznie w znacznikach `<span>`."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-skryptowe-python — tqdm, dotenv, watchmedo, typer, markdown-it, pygmentize
@@ -425,10 +426,3 @@ Jeden arkusz na stronę zamiast `-O full` w każdym fragmencie (powtarza CSS w k
   otwierania pliku ręcznie; `cat log_zmian.txt` po teście `watchmedo` (przepis 5) potwierdza, że
   zdarzenia faktycznie dotarły; `wc -l kolorowy.html`/otwarcie w przeglądarce po `pygmentize -f html`
   potwierdza poprawność wygenerowanego dokumentu.
-
-## 7. Licencja
-
-`tqdm` — **MIT** (i MPL-2.0 dual, do wyboru). `python-dotenv` (polecenie `dotenv`) — **BSD-3-Clause**.
-`watchdog` (polecenie `watchmedo`) — **Apache License 2.0**. `typer` — **MIT**. `markdown-it-py` —
-**MIT**. `Pygments` — **BSD-2-Clause**. Wszystkie sześć: wolne użycie komercyjne bez ograniczeń, brak
-modeli AI ani danych z osobną licencją.

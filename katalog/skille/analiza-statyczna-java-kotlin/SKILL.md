@@ -1,6 +1,7 @@
 ---
 name: analiza-statyczna-java-kotlin
 description: "Analiza statyczna kodu JVM: SpotBugs 4.10 (wzorce błędów w bajtkodzie Javy i Kotlina — zasoby, porównania, null, wydajność), Find Security Bugs (SQL injection, ścieżki plików, przewidywalny Random) i PMD 7 (reguły na źródle Javy, CPD — duplikaty). Uczy czytania kodów zgłoszeń (priorytet, kategoria), triage, wyjątków, kodów wyjścia i SARIF do CI, pułapki Kotlina (-include-runtime). Sięgaj przy „przejrzyj kod Javy/Kotlina analizatorem”, „sprawdź bezpieczeństwo aplikacji Java”, „SpotBugs/PMD w CI”, „duplikaty kodu Java”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # SpotBugs, Find Security Bugs, PMD — analiza kodu JVM
@@ -117,5 +118,3 @@ Próg: 50–100 tokenów dla przeglądu, w CI raczej 100 (mniej szumu). Dla wiel
 - `automatyczna-refaktoryzacja-kodu` — OpenRewrite naprawia część zgłoszeń automatycznie
   (`staticanalysis.*`).
 - `semgrep` — własne reguły bezpieczeństwa na źródle.
-
-Licencje: SpotBugs — LGPL-2.1; Find Security Bugs — LGPL-3.0; PMD — BSD-4-Clause (styl BSD).

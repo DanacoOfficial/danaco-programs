@@ -1,6 +1,7 @@
 ---
 name: sfizz
-description: Renderuje plik MIDI na realistyczny dźwięk WAV przy użyciu bibliotek instrumentów SFZ (fortepian koncertowy Salamander, orkiestra symfoniczna Sonatina, VSCO-2, VCSL, perkusja Virtuosity) — polecenie `sfizz_render` na serwerze Danaco. Użyj, gdy trzeba zamienić partyturę/kompozycję MIDI (własną, wygenerowaną programowo, albo eksportowaną z `musescore`/`lilypond`) w realistycznie brzmiące audio bez żywych muzyków ani drogich bibliotek komercyjnych — podkład fortepianowy, smyczki, dęte, perkusja orkiestrowa do materiału wideo/reklamy/prezentacji. Nie do syntezy ogólnego General MIDI z prostym SoundFontem (od tego `fluidsynth` z GeneralUser GS — szybsze, ale mniej realistyczne brzmienie), nie do generowania samej kompozycji/nut (od tego `musescore`/`lilypond`/`music21`), nie do miksowania/masteringu gotowego audio (od tego `sox`/`pedalboard` w `python-dzwiek`).
+description: Renderuje plik MIDI na realistyczny dźwięk WAV przy użyciu bibliotek instrumentów SFZ (fortepian koncertowy Salamander, orkiestra symfoniczna Sonatina, VSCO-2, VCSL, perkusja Virtuosity) — polecenie `sfizz_render` na serwerze Danaco. Użyj, gdy trzeba zamienić partyturę/kompozycję MIDI (własną, wygenerowaną programowo, albo eksportowaną z `musescore`/`lilypond`) w realistycznie brzmiące audio bez żywych muzyków — podkład fortepianowy, smyczki, dęte, perkusja orkiestrowa do materiału wideo/reklamy/prezentacji. Nie do syntezy ogólnego General MIDI z prostym SoundFontem (od tego `fluidsynth` z GeneralUser GS — szybsze, ale mniej realistyczne brzmienie), nie do generowania samej kompozycji/nut (od tego `musescore`/`lilypond`/`music21`), nie do miksowania/masteringu gotowego audio (od tego `sox`/`pedalboard` w `python-dzwiek`).
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # sfizz_render — render MIDI przez biblioteki instrumentów SFZ
@@ -237,28 +238,3 @@ instrumentów grających razem) buduje się przez osobny render każdej partii n
   dalszym przetwarzaniem.
 - **Kontrola wzrokowa/słuchowa spektrogramu** — `sox wynik.wav -n spectrogram -o spektrogram.png` do
   szybkiej kontroli, że nagranie nie jest ciszą/klipuje (widoczne przycięcie szczytów na spektrogramie).
-
-## 7. Licencja
-
-Sfizz (silnik) jest wydawany na licencji **BSD 2-Clause** — pełne użycie komercyjne bez ograniczeń.
-Biblioteki instrumentów mają **zróżnicowane i nierównoważne** licencje — sprawdzone bezpośrednio w plikach
-`LICENSE` każdej biblioteki na serwerze:
-
-- **Salamander Grand Piano** — Creative Commons **Attribution 3.0 (CC-BY 3.0)** — użycie komercyjne
-  dozwolone, ale **wymaga uznania autorstwa** (podania źródła próbek) w materiale, w którym są użyte.
-- **VSCO-2 Community Edition** — **CC0 1.0** (domena publiczna, bez żadnych ograniczeń, bez wymogu
-  atrybucji).
-- **VCSL (Versilian Community Sample Library)** — **CC0 1.0** (domena publiczna).
-- **Virtuosity Drums** — **CC0 1.0** (domena publiczna).
-- **Sonatina Symphonic Orchestra** — ⚠️ **Creative Commons Sampling Plus 1.0**, NIE CC0/CC-BY. Ta licencja
-  jest istotnie węższa: pozwala swobodnie próbkować, remiksować i tworzyć na jej podstawie nowe utwory
-  (także komercyjnie), ale **nie daje jasnego, ogólnego prawa do komercyjnego wykorzystania renderu
-  odtwarzającego niezmieniony/rozpoznawalny fragment biblioteki jako gotowy podkład** (np. wprost jako
-  ścieżka dźwiękowa reklamy bez przetworzenia) — traktuj SSO jako **wymagające dodatkowej weryfikacji
-  prawnej przed użyciem w materiale komercyjnym klienta**, w odróżnieniu od pozostałych czterech bibliotek
-  na tym serwerze, które są bezpiecznie CC0/CC-BY. Do bezpiecznego komercyjnego podkładu orkiestrowego
-  pierwszym wyborem powinno być **VSCO-2** lub **VCSL** (obie CC0), nie SSO.
-
-**Zawsze sprawdź plik `LICENSE` w konkretnym katalogu biblioteki** (`/danaco-nexus/danaco-programs/zasoby/media/
-instrumenty/<biblioteka>/LICENSE`) przed dostawą materiału klientowi — nie zakładaj, że wszystkie biblioteki
-SFZ na serwerze mają tę samą, prostą licencję.

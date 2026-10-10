@@ -1,7 +1,7 @@
 ---
 name: kodeki-dzwieku
 description: "Kodery i dekodery dźwięku z wiersza poleceń na serwerze Danaco: lame 3.101 (MP3), oggenc 1.4.3 (Ogg Vorbis), opusenc/opusdec 0.2 z libopus 1.6.1 (Opus – mowa od 16–24 kb/s, muzyka 96–128 kb/s), flac 1.5 (FLAC bezstratny, test integralności) i metaflac (znaczniki, okładka, ReplayGain bez ponownego kodowania), plus vorbiscomment, opusinfo, ogginfo. Skill zawiera zmierzoną tabelę rozmiarów i czasów dla muzyki i mowy, dobór formatu do zastosowania (strona WWW, podcast, archiwum, gra, e-mail), znaczniki z polskimi literami i okładką w MP3/Ogg/Opus/FLAC, kontrolę integralności, bezprzerwowe dekodowanie i równoległe przetwarzanie katalogów. Użyj, gdy pada: zamień WAV na MP3/Opus/Ogg/FLAC, mały plik dźwięku na stronę, nagranie lektora, archiwum bez strat, ustaw tytuł i wykonawcę, okładka, ReplayGain, sprawdź uszkodzony plik. Złożone operacje (cięcie, efekty, AAC/M4A, wideo) – ffmpeg i sox."
-license: "LAME – LGPL; vorbis-tools (oggenc, vorbiscomment, ogginfo) oraz flac i metaflac (programy) – GPL, biblioteki libvorbis i libFLAC – BSD; opus-tools i libopus – BSD. Pliki wynikowe bez ograniczeń; patenty MP3 wygasły (2017)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Kodeki dźwięku – lame, oggenc, opusenc/opusdec, flac, metaflac
@@ -313,7 +313,7 @@ do muzyki z blachami perkusji i nagrań przestrzennych wybieraj MP3 `-V 2` lub O
 - [ ] Kontrola: `flac -t`, `ogginfo`, `opusinfo`, `ffmpeg -v error … -f null -` z pustym stderr, `soxi -D` (długość).
 - [ ] Katalogi kodowane równolegle z ograniczeniem `-P`; wyniki w katalogu projektu.
 
-## 10. Ścieżka nauki i licencja
+## 10. Ścieżka nauki
 
 1. Sekcja 4 (pomiary) i przepis 5 – wybór formatu i przepływności.
 2. Przepisy 1–3 – znaczniki, okładki, ReplayGain, archiwum FLAC.
@@ -321,8 +321,3 @@ do muzyki z blachami perkusji i nagrań przestrzennych wybieraj MP3 `-V 2` lub O
 4. Przepisy 7, 9 – praca wsadowa i prywatność.
 
 Zasada: koduj raz, ze źródła bezstratnego, i zawsze sprawdzaj wynik (długość, znaczniki, kontrola błędów).
-
-Licencje: LAME – LGPL; programy `flac`/`metaflac`/`oggenc` – GPL, biblioteki libFLAC/libvorbis – BSD;
-opus-tools i libopus – BSD (Opus bez opłat patentowych). Patenty MP3 wygasły w 2017 r. – MP3 można
-swobodnie tworzyć i rozpowszechniać. Pliki wynikowe należą do autora nagrania; licencje programów nie
-dotyczą zakodowanych plików.

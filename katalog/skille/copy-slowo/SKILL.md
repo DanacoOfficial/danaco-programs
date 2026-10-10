@@ -1,6 +1,7 @@
 ---
 name: copy-slowo
 description: "Warsztat słowa copywritera po polsku na serwerze Danaco — dobór słowa, które sprzedaje: `synonimy` (Słowosieć 4.2 + Wikisłownik + tezaurus, synonimy w formie pasującej do zdania, z częstością, rejestrem i emocją, wyrazy węższe zamiast ogólników), `kolokacje` (z czym słowo łączy się w polszczyźnie: przymiotniki, czasowniki, dopełnienia z korpusu 1 mld słów, frazeologia z Wikisłownika, zdania-przykłady), `odmiana` (nazwy produktów, kategorii i firm przez przypadki, liczebniki „5 produktów”, wołacz „Pani Anno”) i `python-copy` (biblioteka do własnych skryptów). Sięgaj po ten skill przy „znajdź synonim”, „to słowo się powtarza”, „mocniejszy przymiotnik”, „jak opisać smak/zapach/fakturę”, „co się robi z ofertą”, „odmień nazwę produktu”, „5 produkt czy produktów”, „wołacz w mailu”, „szablon opisu z odmianą nazw”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # copy-slowo — warsztat słowa: synonimy, kolokacje, odmiana
@@ -29,23 +30,23 @@ Wszystkie działają lokalnie (tekst klienta nie wychodzi z serwera), bez kluczy
 - frazy, o które pytają klienci w Google → skill `copy-seo-badanie` (`copy-podpowiedzi`);
 - metodyka całego tekstu (brief, AIDA, PAS) → skill `copywriting`.
 
-## 2. Ścieżki, dane, licencje
+## 2. Ścieżki i dane
 
 - Program: `/danaco-nexus/danaco-programs/tresci/warsztat-copy/program/` (`synonimy.py`, `kolokacje.py`, `odmiana_cli.py`,
   biblioteka `copylib/`), środowisko `…/warsztat-copy/srodowisko` (uv, Python 3.12, morfeusz2 1.99.15,
   wordfreq 3.1.1), nakładki w `/danaco-nexus/danaco-programs/bin`.
 - Dane (`/danaco-nexus/danaco-programs/tresci/warsztat-copy/dane`, tylko do odczytu):
   - `kolokacje.sqlite` (353 MB) — 3,22 mln kolokacji z 1,06 mld słów korpusu **FineWeb-2** (polski internet,
-    plik `pol_Latn/train/000_00000.parquet`, licencja ODC-BY 1.0), miara logDice, tabele `lemat` i `forma`
+    plik `pol_Latn/train/000_00000.parquet`), miara logDice, tabele `lemat` i `forma`
     (frekwencje);
   - `korpus-probka.txt.gz` (88 MB) — ~350 tys. akapitów do konkordancji (zdania z danym słowem);
-  - `wikislownik.sqlite` (76 MB) — 122 396 haseł polskiego **Wikisłownika** (CC BY-SA 3.0): kolokacje,
+  - `wikislownik.sqlite` (76 MB) — 122 396 haseł polskiego **Wikisłownika**: kolokacje,
     związki frazeologiczne, synonimy, antonimy, IPA, kwalifikatory;
   - `leksykon.sqlite` (8 MB) — z **Słowosieci 4.2**: 10 991 jednostek z adnotacją emocji plWordNet-emo
     i 108 011 z kwalifikatorem rejestru (pot., książk., specj., urz., daw., posp., wulg.).
-- Słowosieć 4.2 (synsety, relacje): `/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`
-  (licencja plWordNet — dopuszcza użycie komercyjne). Tezaurus OpenOffice: `/usr/share/mythes/th_pl_PL_v2.*` (LGPL).
-- Częstości słów: **wordfreq** (pl, lista „large”, skala Zipfa). Morfologia: **Morfeusz 2** ze słownikiem SGJP (BSD).
+- Słowosieć 4.2 (synsety, relacje): `/danaco-nexus/danaco-programs/tresci/tekst-pl/dane/slowosiec-4.2.sqlite`.
+  Tezaurus OpenOffice: `/usr/share/mythes/th_pl_PL_v2.*`.
+- Częstości słów: **wordfreq** (pl, lista „large”, skala Zipfa). Morfologia: **Morfeusz 2** ze słownikiem SGJP.
 - Budowa danych (do odtworzenia): `program/budowa/{korpus_kolokacje.py,slowniki.py,rymy_slownik.py}`.
 
 **Skala Zipfa (wordfreq)** — wszędzie, gdzie widzisz „zipf”: 7 = „i, w”; 6 = „dom, czas”; 5 = „kawa,
@@ -459,13 +460,3 @@ Dodatkowe kryteria (w razie remisu):
 - [ ] Nazwy produktów i kategorii poprawnie odmienione; marki obce po rzeczowniku pospolitym.
 - [ ] Liczebniki zgodne („2 produkty”, „5 produktów”), wołacz w formalnych zwrotach.
 - [ ] Mocne słowa (idealny, najlepszy) sprawdzone prawnie (`copy-claimy`).
-
-## 11. Licencje i atrybucja
-
-- Słowosieć (plWordNet) 4.2 — licencja plWordNet (wzorowana na WordNet; użycie komercyjne dozwolone),
-  CLARIN-PL. plWordNet-emo — część Słowosieci.
-- Wikisłownik — CC BY-SA 3.0 (oraz GFDL): przy publikowaniu fragmentów danych (definicji, przykładów)
-  podaj źródło; w samych tekstach reklamowych korzystasz z wiedzy o języku, nie z utworu.
-- FineWeb-2 — ODC-BY 1.0 (HuggingFaceFW); baza zawiera statystyki (liczby, pary słów) i próbkę akapitów do
-  analizy — nie przenoś akapitów do tekstów.
-- Morfeusz 2 + SGJP — BSD-2-Clause; wordfreq — Apache-2.0 (dane CC BY-SA 4.0); mythes-pl — LGPL-2.1.

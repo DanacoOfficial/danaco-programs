@@ -1,7 +1,7 @@
 ---
 name: wideo-metryki-i-pakowanie
 description: "Dwa narzędzia post-produkcji technicznej wideo uzupełniające `ffmpeg9` — obiektywne metryki jakości VMAF/PSNR/SSIM/VIF/MSAD nagrania względem wzorca do doboru CRF/bitrate i porównania koderów (`ffmpeg-quality-metrics`), oraz pełne pakowanie/przygotowanie kontenera MP4 przez GPAC — napisy jako ścieżka, fast start, fragmentacja, DASH (`MP4Box`). Sięgaj po ten skill przy: „dobierz CRF filmu promocyjnego bez utraty widocznej jakości\", „porównaj x264 z AV1 liczbowo, nie na oko\", „dodaj napisy jako ścieżkę MP4 zamiast wypalać w obrazie\", „przygotuj streaming DASH/HLS na stronę\". Zawiera przetestowane, potwierdzone ograniczenie: łączenie metryk `vif`+`msad` w jednym wywołaniu `ffmpeg-quality-metrics` KOŃCZY SIĘ AWARIĄ — patrz sekcja 3."
-license: ffmpeg-quality-metrics — MIT (VMAF, biblioteka Netflix libvmaf, BSD-2-Clause). MP4Box (GPAC) — GNU LGPL v2.1+, wolne komercyjnie.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Metryki jakości i pakowanie wideo: ffmpeg-quality-metrics, MP4Box
@@ -161,7 +161,7 @@ wariantu przed publikacją.
 
 ### Jak czytać wyniki na prawdziwym materiale (sprawdzone 02.10.2026)
 
-10 s zwiastuna „Big Buck Bunny” 1080p (CC BY, Blender Foundation), wzorzec bezstratny FFV1, pięć
+10 s zwiastuna „Big Buck Bunny” 1080p (Blender Foundation), wzorzec bezstratny FFV1, pięć
 zakodowanych wariantów (skill `ffmpeg-9`, tabela kodeków); `ffmpeg-quality-metrics DIST REF -m psnr
 ssim vmaf -t 8` — 8–9 s na wariant:
 
@@ -363,11 +363,3 @@ wybrać język.
 - Dla wyników DASH: otwarcie `manifest.mpd` w prostym odtwarzaczu testowym (np. stronie HTML z
   `dash.js`) albo choćby walidacja składni XML (`xmllint --noout manifest.mpd`, skill `xmllint`)
   jako szybka kontrola przed wdrożeniem na serwer produkcyjny klienta, zanim odeślesz link do zatwierdzenia przez klienta.
-
-## 7. Licencja
-
-`ffmpeg-quality-metrics` — **MIT**; wbudowana biblioteka **libvmaf** (Netflix) — **BSD-2-Clause
-Patent** — obie wolne komercyjnie. `MP4Box` (GPAC) — **GNU LGPL v2.1+** — wolne komercyjnie do
-używania gotowego binarium; warunki kopyleft LGPL dotyczą dystrybucji zmodyfikowanego kodu **samego
-GPAC**, nie plików wideo przez nie przepakowanych. Brak modeli AI, brak wymaganych kluczy API, praca
-w pełni lokalna.

@@ -47,7 +47,7 @@ Wszystkie przykłady używają skryptu `$SKILL_DIR/scripts/api.sh PORT METODA SC
 ## 2. Kolekcja i metryka
 
 ```
-bash $SKILL_DIR/scripts/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
+bash $SKILL_DIR/scripts/api.sh 17490 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
 ```
 
 Metryki: `Cosine`, `Euclid`, `Dot`, `Manhattan`. `Cosine` jest bezpiecznym wyborem dla większości modeli

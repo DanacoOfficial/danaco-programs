@@ -1,0 +1,7 @@
+#!/bin/sh
+# eas: EAS CLI (Expo Application Services) - budowa Android/iOS w chmurze Expo, wysyłka do sklepów, aktualizacje OTA.
+# Sesja logowania (~/.expo/state.json) trzyma w HOME, a dom konta jest zamknięty do zapisu - HOME tylko dla eas wskazuje katalog konta.
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+[ -w "${HOME:-/nonexistent}" ] || { HOME="$DANACO_KONTO/expo-dom"; mkdir -p "$HOME"; export HOME; }
+exec /danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/kod/expo/eas/node_modules/eas-cli/bin/run "$@"

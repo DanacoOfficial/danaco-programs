@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: ocr-vlm
+# danaco-id: danaco-id-0422
+# program: ocr-vlm
+# plik: scripts/wykryj-petle.py
 """Wykrywa zapetlenie modelu VLM (zwlaszcza dokladny) na trudnym obrazie: model
 zamiast konczyc generowanie, powtarza w kolko ten sam wiersz albo fraze az
 do limitu --tokeny. Objaw zaobserwowany na mocno zabrudzonych kserokopiach
@@ -54,3 +58,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ocr-vlm` · danaco-id-0422 · plik `scripts/wykryj-petle.py`

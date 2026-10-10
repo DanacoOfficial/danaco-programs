@@ -1,8 +1,8 @@
 ---
 name: vectorizer-ai
 description: "Klient płatnego API Vectorizer.AI do dokładnej wektoryzacji rastra (PNG, JPG) do SVG, PDF, EPS, DXF lub PNG, uruchamiany poleceniem vectorizer-ai; tryb test jest darmowy co do kredytów, ale dodaje znak wodny, tryb production zużywa kredyty konta. Wymaga kluczy VECTORIZER_AI_ID i VECTORIZER_AI_SECRET. Sięgaj po ten skill, gdy logo klienta istnieje tylko jako zdjęcie lub skan niskiej jakości i lokalne autotrace, potrace oraz vtracer dają widocznie gorszy wynik, a klient zaakceptował koszt i wysłanie pliku do zewnętrznego dostawcy. Proste kształty to vtracer lub potrace, szkice i podpisy jako linie środkowe to autotrace."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program vectorizer-ai: skrypt kliencki serwera; usługa Vectorizer.AI na warunkach komercyjnych dostawcy"
-compatibility: "danaco-nexus: uruchamianie po nazwie vectorizer-ai; pozostałe serwery: serwer MCP danaco-ai, narzędzie uruchom; wymaga sieci przez pośrednika i kluczy konta"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie vectorizer-ai; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; wymaga sieci przez pośrednika i kluczy konta"
 metadata:
   danaco-id: danaco-id-0052
   program: vectorizer-ai
@@ -52,7 +52,7 @@ Zasada nadrzędna: `vectorizer-ai` jest ostatnim, a nie pierwszym krokiem. Najpi
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/vectorizer-ai` |
 | rodzaj | skrypt kliencki w Pythonie, bez własnej wersji programu |
-| serwer | wyłącznie danaco-nexus; na pozostałych serwerach przez serwer MCP `danaco-ai` |
+| serwer | wyłącznie danaco-nexus; na pozostałych serwerach przez serwer MCP `danaco-programy` (narzędzie `uruchom`) |
 | klucze | zmienne `VECTORIZER_AI_ID` i `VECTORIZER_AI_SECRET` albo plik `/etc/danaco/klucze/vectorizer-ai` |
 | sieć | tylko przez pośrednika na portach 80 i 443 |
 | test działania | `vectorizer-ai --help >/dev/null 2>&1` |
@@ -216,7 +216,7 @@ Wywołania w krokach 6 i 8 wysyłają plik do zewnętrznego dostawcy i dlatego s
 | polecenie `vectorizer-ai`, parsowanie opcji, komunikaty | serwer danaco-nexus |
 | przechowanie kluczy w `/etc/danaco/klucze/vectorizer-ai` | właściciel serwera |
 | czas odpowiedzi, dostępność, kolejki | dostawca Vectorizer.AI |
-| cennik, kredyty, regulamin, prawa do wyniku | dostawca Vectorizer.AI |
+| cennik i kredyty | dostawca Vectorizer.AI |
 | jakość wektoryzacji | dostawca Vectorizer.AI |
 
 Czas odpowiedzi, dostępność i cennik mogą się zmieniać niezależnie od konfiguracji lokalnej. Przy zadaniu z
@@ -242,7 +242,7 @@ Gdy klient nie ma rastra, a ma tylko brief, `vectorizer-ai` nie jest pierwszym k
 2. `autotrace` albo `vtracer`;
 3. poprawki w `inkscape`;
 4. `svgo`;
-5. `pastel` albo `python-kolor` (skill `narzedzia-koloru-i-tekstur`) do kontroli zgodności kolorów z paletą marki.
+5. `pastel` albo `python-kolor` do kontroli zgodności kolorów z paletą marki.
 
 Klient API `recraft` został usunięty z serwera 2 października 2026, więc nie jest alternatywą.
 
@@ -404,18 +404,18 @@ vectorizer-ai https://przyklad.example/logo.png -t test -o logo-z-adresu.svg
 
 - Czas wywołania zależy od odpowiedzi zewnętrznego API, a nie od serwera Nexusa. Nie ma tu stałej wartości
   do podania.
-- Limity środowiska `run_program`: 600 s domyślnie, 40 plików i 1,5 GB wyników.
+- Wywołanie przez narzędzie `uruchom` serwera MCP ma domyślny limit 3600 s.
 - Koszt: tryb `production` zużywa kredyty konta. Zanim go uruchomisz, wykonaj tryb `test` i oceń jakość.
 - Każde wywołanie `production` na tym samym pliku zużywa kredyty od nowa, więc nie powtarzaj go bez zmiany
   wejścia lub parametrów.
-- Dostępność, cennik i regulamin usługi mogą się zmieniać niezależnie od konfiguracji lokalnej.
+- Dostępność i cennik usługi mogą się zmieniać niezależnie od konfiguracji lokalnej.
 - Żaden program rodziny nie upraszcza istniejącego pliku wektorowego ani nie generuje nowej grafiki z opisu.
 
 ## 10. Co zakomunikować klientowi
 
 Przed pierwszym wywołaniem płatnego API poinformuj zleceniodawcę o czterech sprawach:
 
-1. plik zostanie wysłany do zewnętrznego dostawcy (Vectorizer.AI) i podlega jego regulaminowi;
+1. plik zostanie wysłany do zewnętrznego dostawcy (Vectorizer.AI);
 2. tryb `test` jest darmowy co do kredytów, ale wymaga konta z kluczami;
 3. wynik testowy ma znak wodny i służy tylko do oceny jakości;
 4. wersja produkcyjna zużywa kredyty konta, więc potrzebna jest zgoda na koszt.
@@ -429,7 +429,7 @@ Bez tej zgody wykonaj pracę narzędziami lokalnymi i opisz w raporcie, że wari
 2. Rozmiar i obecność pliku: `test -s wynik.svg`.
 3. Podgląd: `resvg wynik.svg podglad.png -w 1200` i oględziny konturu, proporcji i kolorów.
 4. Liczba ścieżek: `grep -o "<path" wynik.svg | wc -l`; porównaj z lokalnym kandydatem.
-5. Kolory: porównaj z paletą marki (`pastel` albo `python-kolor`, skill `narzedzia-koloru-i-tekstur`).
+5. Kolory: porównaj z paletą marki (`pastel` albo `python-kolor`).
 6. Znak wodny: w wyniku produkcyjnym go nie powinno być.
 7. Optymalizacja: `svgo` na końcowym pliku SVG.
 
@@ -446,14 +446,7 @@ Tabela kontroli bez interfejsu graficznego:
 Granice rodziny programów do wektoryzacji: żaden z nich nie upraszcza istniejącego pliku wektorowego (to
 zadanie `svgo` i `picosvg`), a szkice i podpisy jako pojedyncze ścieżki to zadanie `autotrace -centerline`.
 
-## 12. Licencja programu
-
-Skrypt kliencki `vectorizer-ai` nie ma odrębnej licencji ograniczającej użycie. Usługa Vectorizer.AI działa na
-własnych, komercyjnych warunkach dostawcy: cennik, prawa do przetworzonej grafiki i limity użycia reguluje
-regulamin dostawcy, a nie licencja otwartego oprogramowania. Przed komercyjnym wykorzystaniem wyniku dla klienta
-sprawdź aktualny regulamin usługi. Prawa do logo pozostają przy kliencie.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/klucze-siec-i-bledy.md` — sięgnij, gdy wywołanie kończy się kodem 1, brakuje kluczy, sieć nie działa albo trzeba ustalić, czego klient musi dostarczyć przed płatnym zapytaniem.
 - `scripts/generuj-rysunki.py` — generuje `szkic.png` i `logo.png` dla przepisów; użyj go, gdy potrzebujesz wejścia bez zewnętrznych plików.

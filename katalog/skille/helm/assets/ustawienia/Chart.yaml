@@ -1,0 +1,12 @@
+# skill: helm
+# danaco-id: danaco-id-0278
+# program: helm
+# plik: assets/ustawienia/Chart.yaml
+apiVersion: v2
+name: ustawienia
+description: Wykres wzorcowy - ConfigMap z ustawieniami sklepu
+type: application
+version: 0.1.0
+appVersion: "1.0"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `helm` · danaco-id-0278 · plik `assets/ustawienia/Chart.yaml`

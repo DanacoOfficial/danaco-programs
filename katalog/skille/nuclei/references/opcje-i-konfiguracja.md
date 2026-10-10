@@ -10,46 +10,45 @@ temat: "Opcje wiersza poleceń nuclei, pobieranie szablonów i opcja -duc, konfi
 
 ## Kiedy czytać ten plik
 
-Czytaj go, gdy układasz wywołanie `nuclei`, program niespodziewanie pobiera dane, chcesz zmienić format
+Czytaj go, gdy układasz wywołanie `nuclei`, program próbuje coś pobierać, szukasz szablonów społeczności, chcesz zmienić format
 wyjścia, szukasz pola w wyniku `-jsonl` albo diagnozujesz brak trafień. Składnia szablonów jest w
 `references/szablony-i-matchery.md`, a zasady audytu w `references/metodyka-audytu.md`.
 
-## Krytyczna pułapka: automatyczne pobieranie szablonów
+## Szablony społeczności i opcja -duc
 
-Przy pierwszym uruchomieniu `nuclei` automatycznie pobiera oficjalne repozytorium `nuclei-templates`.
-Dzieje się tak nawet wtedy, gdy uruchamiasz tylko `-validate` na własnym, pojedynczym szablonie:
+Szablony społeczności (13 622 pliki YAML, około 100 MB) leżą w
+`/danaco-nexus/danaco-cache/nuclei-templates` jako płytki klon git. Nakładka `bin/nuclei` ustawia:
 
-```
-[INF] nuclei-templates are not installed, installing...
-[INF] Successfully installed nuclei-templates at ~/nuclei-templates
-```
+| Zmienna | Wartość | Skutek |
+|---|---|---|
+| `NUCLEI_TEMPLATES_DIR` | `/danaco-nexus/danaco-cache/nuclei-templates` | `-id`, `-tags`, `-severity` i skan bez `-t` korzystają z tych szablonów |
+| `NUCLEI_CONFIG_DIR` | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | konfiguracja konta poza zamkniętym katalogiem domowym |
 
-Rozmiar to około 85 MB (ponad 10 000 plików). Zasada serwera zabrania pobierania dużych danych bez potrzeby,
-więc zawsze dodawaj jako pierwszą opcję `-duc` (skrót od `--disable-update-check`):
+Obie zmienne można nadpisać przed wywołaniem (np. własny katalog szablonów projektu). Plik
+`.templates-config.json` w katalogu konfiguracji zapisuje czasem ścieżkę zależną od katalogu bieżącego;
+przy ustawionej zmiennej `NUCLEI_TEMPLATES_DIR` nie ma on wpływu na skan.
+
+Bez `-duc` program przy każdym starcie łączy się z serwerami ProjectDiscovery i próbuje aktualizować
+szablony. Wspólny katalog aktualizuje wyłącznie administrator:
 
 ```bash
-nuclei -duc -u https://cel -t szablon.yaml
+git -C /danaco-nexus/danaco-cache/nuclei-templates pull --depth 1
 ```
 
-Z opcją `-duc` powtórne uruchomienie niczego nie pobiera, silnik normalnie skanuje wskazanymi własnymi
-szablonami, a zamiast numeru najnowszej wersji wypisuje informację `(unknown) - remove '-duc' flag to
-enable update checks`.
-
-Nagłówek „Listing available vX.Y.Z nuclei templates for ~/nuclei-templates” pojawia się przy `-tl` zawsze,
-także gdy katalog nie istnieje. To stały tekst interfejsu, a nie dowód, że szablony społeczności zostały
-pobrane lub użyte.
+Dlatego zawsze zaczynaj od `nuclei -duc`. Nagłówek `Listing available nuclei templates for …` przy `-tl`
+pokazuje katalog, z którego program czyta szablony.
 
 ## Konfiguracja i pamięć podręczna
 
 | Element | Ścieżka | Uwaga |
 |---|---|---|
-| konfiguracja | `~/.config/nuclei` | |
+| konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | ustawia nakładka |
 | pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
-| szablony społeczności | `~/nuclei-templates` | katalog domowy jest zamknięty do zapisu; bez `-duc` nie należy ich pobierać |
+| szablony społeczności | `/danaco-nexus/danaco-cache/nuclei-templates` | aktualizacja `git pull`, nie przez program |
 | `.pdcp` | integracja z chmurą ProjectDiscovery | nieużywana lokalnie, można ją ignorować |
 
-Praca odbywa się na CPU, a sieć służy wyłącznie do kontaktu z celem skanowania (przez pośrednika, jeśli
-cel jest adresem publicznym). Z opcją `-duc` nie ma ruchu telemetrycznego.
+Praca odbywa się na CPU, a sieć służy wyłącznie do kontaktu z celem skanowania. Z opcją `-duc` nie ma
+ruchu telemetrycznego ani aktualizacji.
 
 ## Opcje podstawowe
 

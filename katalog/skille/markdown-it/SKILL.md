@@ -1,7 +1,7 @@
 ---
 name: markdown-it
-description: "markdown-it: markdown-it-py 4.2 (środowisko wiedza) zamienia Markdown w standardzie CommonMark na HTML na standardowe wyjście, z plików albo ze standardowego wejścia (--stdin); daje sam fragment HTML, bez szablonu strony i bez innych formatów (do tego pandoc). Sięgaj po ten skill przy zleceniach: Markdown do HTML bez pandoc, fragment HTML z pliku README.md, szybki podgląd Markdown jako HTML, strona HTML z notatki, dlaczego tabela nie została zamieniona, markdown-it wypisuje nieskończone znaki zachęty, czy Markdown od użytkownika jest bezpieczny. Tabele GitHuba obsługuje marko -e gfm, pełne dokumenty DOCX i PDF obsługuje pandoc."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program markdown-it (markdown-it-py): MIT"
+description: "markdown-it: markdown-it-py 4.2 (środowisko wiedza) zamienia Markdown w standardzie CommonMark na HTML na standardowe wyjście, z plików albo ze standardowego wejścia (--stdin); daje sam fragment HTML, bez szablonu strony i bez innych formatów (do tego pandoc). Sięgaj po ten skill przy zleceniach: Markdown do HTML bez pandoc, fragment HTML z pliku README.md, szybki podgląd Markdown jako HTML, strona HTML z notatki, dlaczego tabela nie została zamieniona, markdown-it wypisuje nieskończone znaki zachęty, czy Markdown od użytkownika jest bezpieczny. Tabele GitHuba obsługuje pandoc -f gfm, pełne dokumenty DOCX i PDF obsługuje pandoc."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie markdown-it; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0416
@@ -36,7 +36,7 @@ szukać szczegółów. Pliki tematyczne i skrypty są wymienione w sekcji „Pli
 
 | Zadanie | Program | Dlaczego |
 |---|---|---|
-| Tabele GitHuba, listy zadań | `marko -e gfm` | `markdown-it` to czysty CommonMark |
+| Tabele GitHuba, listy zadań | `pandoc -f gfm` | `markdown-it` to czysty CommonMark |
 | Pełne dokumenty, DOCX, PDF, szablony | `pandoc` | `markdown-it` daje tylko fragment HTML |
 | Kontrola jakości Markdown | `markdownlint-cli2` | linter |
 | HTML do PDF | `weasyprint` | `markdown-it` nie robi PDF |
@@ -54,7 +54,7 @@ Wybierz `markdown-it`, gdy wystarczy szybki fragment HTML z zaufanego Markdowna.
 | Dział | dokumenty |
 | Wywołanie | `markdown-it README.md > readme.html` |
 | Sprawdzenie działania | `echo '# a' \| markdown-it --stdin \| grep -q h1` |
-| Powiązane | `marko`, `pandoc`, `markdownlint-cli2` |
+| Powiązane | `pandoc`, `markdownlint-cli2` |
 | Serwer | tylko danaco-nexus |
 
 Wyniki zapisuj w katalogu projektu albo w `$TMPDIR`. Katalog domowy konta jest zamknięty do zapisu, a
@@ -83,7 +83,7 @@ W potokach i skryptach zawsze `--stdin` i `timeout`. Szczegóły zakresu CommonM
 
 ## 6. Cztery pułapki
 
-1. **Czysty CommonMark.** Tabela GFM zostaje akapitem; do tabel `marko -e gfm` lub `pandoc`.
+1. **Czysty CommonMark.** Tabela GFM zostaje akapitem; do tabel `pandoc -f gfm` lub `pandoc`.
 2. **Tryb interaktywny.** Brak `--stdin` i plików powoduje pętlę `>>>`.
 3. **Sam fragment.** Brak `<html>`, `<head>` i kodowania; do strony dodaj szablon z `<meta charset="utf-8">`.
 4. **Surowy HTML bez sanityzacji.** `<script>alert(1)</script>` przechodzi bez zmian; treści niezaufane renderuj z
@@ -199,6 +199,7 @@ printf '# Witaj\n\nTreść strony.\n' > notatka.md
 bash $SKILL_DIR/scripts/strona-z-markdown.sh notatka.md strona.html "Moja notatka"
 grep -c 'meta charset="utf-8"' strona.html
 grep -c '<h1>Witaj</h1>' strona.html
+grep -o '<title>.*</title>' strona.html
 # oczekiwane: zapisano strona.html
 # oczekiwane: <title>Moja notatka</title>
 # limit: 300
@@ -231,7 +232,7 @@ markdown-it
 | strona z szablonem | `bash $SKILL_DIR/scripts/strona-z-markdown.sh PLIK.md WYJSCIE.html "Tytuł"` |
 | bezpieczny render | `$PY $SKILL_DIR/scripts/render-bezpieczny.py PLIK.md` |
 | test obecności nagłówka | `... \| markdown-it --stdin \| grep -q h1` |
-| tabele GFM | `marko -e gfm plik.md` |
+| tabele GFM | `pandoc -f gfm -t html plik.md` |
 | PDF, DOCX | `pandoc` |
 
 ## 11. Najczęstsze pułapki
@@ -239,7 +240,7 @@ markdown-it
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | Nieskończone `>>>` | brak `--stdin` i plików | `--stdin`, `timeout` |
-| Tabela jako akapit | brak GFM | `marko -e gfm`, `pandoc` |
+| Tabela jako akapit | brak GFM | `pandoc -f gfm`, `pandoc` |
 | Brak `<html>` | sam fragment | `strona-z-markdown.sh` |
 | Zniekształcone polskie litery | brak `<meta charset="utf-8">` | szablon strony |
 | `<script>` w wyniku | surowy HTML bez sanityzacji | `html: False` w bibliotece |
@@ -262,7 +263,7 @@ markdown-it
 |---|---|
 | „Zamień README na HTML” | `markdown-it README.md > readme.html` |
 | „Zrób stronę z notatki” | `strona-z-markdown.sh notatka.md strona.html "Tytuł"` |
-| „Tabele nie działają” | `marko -e gfm` albo `pandoc` |
+| „Tabele nie działają” | `pandoc -f gfm` albo `pandoc` |
 | „Narzędzie się zawiesiło na >>>” | zabij proces, użyj `--stdin` i `timeout` |
 | „Renderuj komentarze użytkowników” | `render-bezpieczny.py` (bez surowego HTML) |
 | „Potrzebuję PDF” | `pandoc` albo HTML i `weasyprint` |
@@ -284,7 +285,7 @@ skrypt `strona-z-markdown.sh`, który zapisuje całą stronę i wypisuje liczbę
 ### Dlaczego tabela wygląda jak zwykły tekst?
 
 Polecenie działa w trybie czystego CommonMark. Tabele GitHuba są rozszerzeniem, które nie jest włączone, więc
-wiersze z potokami zostają akapitem. Do tabel służy `marko -e gfm` albo `pandoc`.
+wiersze z potokami zostają akapitem. Do tabel służy `pandoc -f gfm` albo `pandoc`.
 
 ### Dlaczego polecenie nie wraca po uruchomieniu bez argumentów?
 
@@ -358,7 +359,7 @@ tylko do odczytu.
 | Krok | Pytanie | Odpowiedź |
 |---|---|---|
 | 1 | Czy źródło to zaufany tekst własny? | jeśli nie, tryb bezpieczny |
-| 2 | Czy w źródle są tabele GFM? | jeśli tak, `marko -e gfm` albo `pandoc` |
+| 2 | Czy w źródle są tabele GFM? | jeśli tak, `pandoc -f gfm` albo `pandoc` |
 | 3 | Czy ma powstać kompletna strona? | jeśli tak, `strona-z-markdown.sh` |
 | 4 | Czy plik wejściowy jest w UTF-8? | jeśli nie, najpierw konwersja kodowania |
 | 5 | Czy w potoku użyto `--stdin`? | bez tego grozi pętla |
@@ -402,7 +403,7 @@ tylko do odczytu.
 
 | Program | Rola obok `markdown-it` |
 |---|---|
-| `marko` | konwersja z rozszerzeniami GitHuba, w tym tabelami |
+| `pandoc -f gfm` | konwersja z rozszerzeniami GitHuba, w tym tabelami |
 | `pandoc` | dokumenty z szablonem, DOCX, PDF i inne formaty |
 | `markdownlint-cli2` | kontrola jakości źródła Markdown przed konwersją |
 | `weasyprint` | HTML do PDF |
@@ -454,16 +455,11 @@ wymaga takiej opcji, sprawdź pomoc programu w katalogu programów, zamiast ją 
 6. Po konwersji obejrzyj kilka pierwszych wierszy wyniku, aby potwierdzić nagłówki i listy.
 7. Nie przepisuj ręcznie wyniku: jeśli coś jest źle, popraw źródło Markdown i powtórz konwersję.
 
-## 25. Licencja programu
-
-- markdown-it-py (polecenie `markdown-it`): licencja MIT.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 26. Pliki paczki
+## 25. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/commonmark-i-ograniczenia.md](references/commonmark-i-ograniczenia.md) | gdy tabela nie działa, narzędzie wisi na `>>>` albo wybierasz między `markdown-it`, `marko` i `pandoc` |
+| [references/commonmark-i-ograniczenia.md](references/commonmark-i-ograniczenia.md) | gdy tabela nie działa, narzędzie wisi na `>>>` albo wybierasz między `markdown-it` i `pandoc` |
 | [references/bezpieczenstwo-html.md](references/bezpieczenstwo-html.md) | gdy renderujesz treści niezaufane albo pytasz o `<script>` w wyniku |
 | [references/strony-i-potoki.md](references/strony-i-potoki.md) | gdy budujesz stronę, łączysz pliki lub potoki albo przechodzisz do PDF |
 | [scripts/strona-z-markdown.sh](scripts/strona-z-markdown.sh) | gdy potrzebujesz kompletnej strony HTML z Markdowna |

@@ -1,0 +1,17 @@
+// skill: markdownlint-cli2
+// danaco-id: danaco-id-0781
+// program: markdownlint-cli2
+// plik: assets/markdownlint-cli2.jsonc
+// Konfiguracja projektu dla dokumentacji po polsku: skopiuj do korzenia repozytorium jako .markdownlint-cli2.jsonc.
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 120, "code_blocks": false, "tables": false },
+    "MD024": { "siblings_only": true },
+    "MD059": { "prohibited_texts": ["tutaj", "kliknij", "więcej", "link", "here", "click here", "more"] }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", "vendor/**"]
+}
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `markdownlint-cli2` · danaco-id-0781 · plik `assets/markdownlint-cli2.jsonc`

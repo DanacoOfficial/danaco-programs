@@ -1,7 +1,7 @@
 ---
 name: tailscale-headscale
 description: Własna sieć mesh VPN (WireGuard) między serwerami i urządzeniami klienta — headscale to otwarty, samodzielnie hostowany serwer koordynujący (zamiennik SaaS login.tailscale.com), tailscale/tailscaled to klient i demon łączący maszynę z tą siecią. Sięgaj po ten skill, gdy trzeba połączyć kilka maszyn klienta (serwery, laptopy, urządzenia) w jedną prywatną, szyfrowaną sieć z własną kontrolą nad kontami, kluczami i regułami dostępu (ACL), bez płacenia za konto w chmurze Tailscale i bez przechodzenia ruchu przez infrastrukturę firmy trzeciej. W piaskownicy agenta cały mechanizm (serwer + rejestracja węzłów + realne połączenie peer-to-peer + Taildrop) działa w pełni lokalnie na jednej maszynie (pętla zwrotna, zero zależności od internetu) — to zarówno użyteczny wzorzec sam w sobie (mesh testowy/deweloperski), jak i sposób na sprawdzenie mechaniki przed wdrożeniem prawdziwego headscale na docelowym, stale działającym serwerze z publiczną domeną.
-license: headscale — licencja BSD 3-Clause (projekt społecznościowy github.com/juanfont/headscale, NIE jest oficjalnym produktem firmy Tailscale Inc.). Klient tailscale/tailscaled — licencja BSD 3-Clause (otwarta część kodu z github.com/tailscale/tailscale, potwierdzone poleceniem `tailscale licenses`). Oba składniki bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # tailscale-headscale — własna sieć mesh VPN (headscale 0.29.4, tailscale 1.102.4)
@@ -175,10 +175,3 @@ ACL z sekcji 3; Taildrop (`tailscale file cp plik wezel-b:` → `tailscale file 
 zgodna.
 Sprzątanie: `tailscale --socket=… down` dla każdego węzła, `kill` PID-ów demonów i headscale,
 `ss -ltnu` — porty wolne, `rm -r` katalogu próby.
-
-## 7. Licencja
-
-headscale — BSD-3-Clause (projekt społecznościowy, niezależny od Tailscale Inc.); tailscale i
-tailscaled — BSD-3-Clause (`tailscale licenses`). Własny headscale nie korzysta z usługi SaaS
-Tailscale — nie obowiązują jej limity ani cenniki; jedyną różnicą po stronie klienta jest
-`--login-server=`.

@@ -1,7 +1,7 @@
 ---
 name: freecad
 description: "FreeCAD 1.1.3 z oknem (AppImage, Qt) na serwerze Danaco: parametryczny CAD, szkice, złożenia, rysunki techniczne, otwieranie projektów .FCStd, a przez nakładkę także dołączone gmsh (siatki MES), ccx (solver CalculiX) i python. Użyj, gdy zlecenie dotyczy pracy w oknie FreeCAD na ekranie, otwarcia projektu FCStd w interfejsie graficznym, siatki MES albo obliczeń CalculiX, a także gdy trzeba wybrać między oknem a skryptem. Do pracy agenta, skryptów, brył z wymiarów, pomiarów i eksportu STEP, IGES, STL, DXF użyj freecadcmd, nie freecad. Nie do rzeźbienia organicznego (blender) ani samego podglądu modelu (f3d)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program freecad: LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (okno wymaga ekranu :99 albo xvfb-run); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0015
@@ -190,12 +190,6 @@ Pełny katalog pułapek i łańcuchów narzędzi: `references/pulapki-i-lancuchy
 3. Dla PartDesign `isValid()` zwraca `True`.
 4. Przed drukiem, wyceną i wysyłką: `scripts/kontrola_bryly.py`, kod 0 (`references/kontrola-i-druk-3d.md`).
 5. Liczba trójkątów siatki (`CountFacets`) odpowiada zamierzonej gęstości.
-
-## Licencja programu
-
-FreeCAD jest wydawany na licencji GNU LGPL w wersji 2.1 lub nowszej. Użycie komercyjne jest
-dozwolone bez ograniczeń, a model wygenerowany albo przetworzony programem pozostaje własnością
-projektu. Dołączone gmsh i CalculiX mają własne licencje; sprawdź je przed redystrybucją paczki.
 
 ## Pliki paczki
 

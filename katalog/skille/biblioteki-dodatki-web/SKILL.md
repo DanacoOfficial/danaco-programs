@@ -1,7 +1,7 @@
 ---
 name: biblioteki-dodatki-web
 description: "Paczka czterech małych, jednofunkcyjnych skryptów Node z rodziny „biblioteki-dodatki” — anim-klatki (klatki PNG z animacji Rive/Lottie/dotLottie), lottie-pakuj (pliki Lottie do paczki .lottie/dotLottie), tone-render (dźwięk z kodu Tone.js do WAV) i excalidraw-eksport (scena Excalidraw do SVG/PNG). Sięgaj po ten skill, gdy pada „wyciągnij klatki z animacji Lottie/Rive”, „spakuj kilka animacji Lottie w jeden plik”, „wygeneruj dźwięk/sygnał marki z kodu”, „wyeksportuj szkic/diagram Excalidraw do obrazu” — czyli drobne, wyspecjalizowane zadania konwersji/renderowania w headless Chromium, każde zbyt wąskie na osobny skill."
-license: Cztery niezależne projekty open source wywoływane przez własne skrypty Danaco — szczegóły licencyjne bibliotek renderujących w sekcji 8. Wszystkie dopuszczają użycie komercyjne.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Biblioteki-dodatki-web: anim-klatki, lottie-pakuj, tone-render, excalidraw-eksport
@@ -323,12 +323,3 @@ monospace) — szkic traci charakter. Decyzja:
 - przezroczystość w H.264 = czarne tło;
 - SVG z Excalidraw w rsvg traci krój — do PDF dawaj PNG;
 - `.lottie` dla jednej małej animacji jest większy niż JSON.
-
-## 8. Licencje
-
-- lottie-web (MIT), Rive runtime (MIT), `@dotlottie/dotlottie-js` (MIT), Tone.js (MIT),
-  `@excalidraw/utils` (MIT) — użycie komercyjne bez ograniczeń.
-- Krój Excalifont osadzany w SVG: OFL-1.1 (wolno osadzać w dokumentach).
-- Skrypty `.mjs` to wewnętrzne narzędzia Danaco. Wygenerowane pliki (PNG, WAV, `.lottie`, SVG) nie mają
-  dodatkowych zastrzeżeń; licencja animacji źródłowej (np. z LottieFiles) obowiązuje dalej — sprawdź ją
-  w `zasoby/motion/lottie/*/LICENSE` lub w indeksie zasobów.

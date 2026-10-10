@@ -1,0 +1,24 @@
+# skill: php-fpm8-5
+# danaco-id: danaco-id-0317
+# program: php-fpm8.5
+# plik: assets/Caddyfile
+# Caddy przed pulą PHP-FPM projektu: tylko 127.0.0.1, bez API administracyjnego i bez HTTPS (próba).
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:{$PORT} {
+	root * {$KATALOG}/www
+	@stan path /fpm-status /fpm-ping
+	reverse_proxy @stan unix/{$KATALOG}/fpm.sock {
+		transport fastcgi {
+			env SCRIPT_NAME {path}
+			env SCRIPT_FILENAME {path}
+		}
+	}
+	php_fastcgi unix/{$KATALOG}/fpm.sock
+	file_server
+}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `php-fpm8-5` · danaco-id-0317 · plik `assets/Caddyfile`

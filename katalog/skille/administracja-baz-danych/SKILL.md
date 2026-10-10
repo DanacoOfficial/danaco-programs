@@ -1,7 +1,7 @@
 ---
 name: administracja-baz-danych
 description: "Paczka trzech narzędzi administracji bazami SQL — dbmate (migracje schematu niezależne od języka aplikacji, sterowniki PostgreSQL/MySQL/SQLite/ClickHouse), usql (jeden klient wiersza poleceń do PostgreSQL/MySQL/SQLite/SQL Server/Oracle/ClickHouse/DuckDB) i pgbadger (raport HTML/tekstowy/JSON z dziennika PostgreSQL — najwolniejsze zapytania, blokady, pliki tymczasowe). Sięgaj po tę paczkę przy zarządzaniu schematem bazy klienta, szybkiej inspekcji danych bez GUI, eksporcie wyników do CSV/JSON, albo audycie wydajności zapytań z realnego dziennika serwera. Wyzwalacze: „migracja schematu bazy\", „up/down migracji\", „klient SQL z wiersza poleceń\", „jeden klient do wielu baz\", „raport wolnych zapytań PostgreSQL\", „analiza dziennika Postgresa\"."
-license: dbmate (MIT), usql (MIT), pgbadger (PostgreSQL License, zbliżona do MIT/BSD) — bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # administracja-baz-danych — dbmate, usql, pgbadger
@@ -439,8 +439,3 @@ status = 'nowe')` → po indeksie `Bitmap Index Scan on zam_kwota_idx`.
 8. Hasła nie w gołym URL (prompt `-W` albo nazwane połączenia).
 9. Schemat (`schema.sql`) i migracje w repozytorium (widoczne dla `bramka` i przeglądu).
 10. Klaster testowy zatrzymany (`pg_ctl stop -m fast`) i usunięty.
-
-## Licencja
-
-`dbmate` (MIT), `usql` (MIT), `pgbadger` (PostgreSQL License — permisywna, zbliżona do BSD/MIT) —
-wszystkie bez ograniczeń użycia komercyjnego.

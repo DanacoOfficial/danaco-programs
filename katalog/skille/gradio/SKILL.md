@@ -1,7 +1,7 @@
 ---
 name: gradio
 description: "gradio: uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu i buduje interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio 6.15.1 razem z rembg i gradio_client). Sięgaj po ten skill przy zleceniach: szybki interfejs WWW do modelu ML dla klienta, demo usuwania tła albo innego modelu w przeglądarce, podgląd aplikacji Gradio z przeładowaniem, test aplikacji Gradio z kodu bez przeglądarki, błąd Cannot find a function with api_name. Prosty interfejs danych to zadanie dla streamlit, jednorazowy wynik to zwykły skrypt bez serwera."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gradio: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie gradio; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0036
@@ -171,7 +171,7 @@ Wynik dla domyślnych argumentów: `wynik: VAT 20.00 zł, brutto 270.00 zł`.
 Zatrzymanie to część testu, nie dodatek:
 
 ```bash
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 ss -ltn | grep -c ':14120 '
 ```
 
@@ -208,7 +208,7 @@ env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14120 || kill $P
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14120
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 echo koniec-przepisu
 # oczekiwane: wynik: VAT 20.00 zł, brutto 270.00 zł
 # oczekiwane: koniec-przepisu
@@ -225,7 +225,7 @@ env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14121 || kill $P
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14121
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 echo koniec-przepisu
 # oczekiwane: endpointy: ['/oblicz_brutto']
 # oczekiwane: koniec-przepisu
@@ -241,7 +241,7 @@ env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14122 || kill $P
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14122 --endpoint /oblicz --netto 100 --stawka 23
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 echo koniec-przepisu
 # oczekiwane: endpointy: ['/oblicz']
 # oczekiwane: wynik: VAT 23.00 zł, brutto 123.00 zł
@@ -258,7 +258,7 @@ env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14123 || kill $P
 $G $SKILL_DIR/scripts/klient-gradio.py --port 14123 --netto -5 --stawka 23
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 echo koniec-przepisu
 # oczekiwane: błąd klienta
 ```
@@ -272,7 +272,7 @@ G=/danaco-nexus/danaco-programs/obraz/rembg/srodowisko/bin/python
 env -u DISPLAY GRADIO_ANALYTICS_ENABLED=False $G $SKILL_DIR/scripts/demo-gradio.py --port 14124 >/dev/null 2>&1 &
 P=$!
 bash $SKILL_DIR/scripts/czekaj-na-port.sh 14124 || kill $P
-kill $P; wait $P 2>/dev/null
+kill $P; wait $P 2>/dev/null || true
 sleep 1
 echo "wiersze-portu: $(ss -ltn | grep -c ':14124 ' || true)"
 # oczekiwane: wiersze-portu: 0
@@ -437,12 +437,6 @@ Zasady bezpieczeństwa z `references/uruchamianie-i-bezpieczenstwo.md` obowiązu
 6. Test klientem programowym przechodzi dla przykładów i dla przypadku błędu.
 7. Proces zatrzymany, port wolny.
 8. Zlecenie nie zostawiło plików w `~` ani w `/danaco-nexus/danaco-programs`.
-
-## 18. Licencja programu
-
-- gradio i gradio_client: Apache License 2.0.
-- rembg w tym samym środowisku ma własną licencję; sprawdź ją przed dystrybucją wyników.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
 
 ## 19. Pliki paczki
 

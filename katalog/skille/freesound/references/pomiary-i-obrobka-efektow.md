@@ -14,11 +14,11 @@ temat: "Freesound: wyniki pomiarów wyszukiwania i pobierania, format pobranego 
 
 | Polecenie | Czas | Wynik |
 |---|---|---|
-| `freesound szukaj "door knock" -n 5` | 0,2 s | 5 dźwięków CC0: identyfikator, długość, licencja, autor, nazwa |
+| `freesound szukaj "door knock" -n 5` | 0,2 s | 5 dźwięków: identyfikator, długość, rodzaj, autor, nazwa |
 | `freesound szukaj … --max-s 3` | jak wyżej | wynik zawężony do krótkich dźwięków |
 | `freesound pobierz 347142 -o d` | około 1 s | podgląd HQ w MP3 44,1 kHz stereo, około 200 kb/s, oraz plik `.json` |
 
-Plik `.json` zawiera licencję, autora, adres strony i tagi.
+Plik `.json` zawiera autora, adres strony, tagi i identyfikator.
 Oryginał w WAV wymaga pełnej autoryzacji OAuth2, której klient nie obsługuje, więc dostajesz podgląd HQ.
 
 ## Głośność pobranych efektów jest przypadkowa
@@ -66,10 +66,9 @@ Do serii efektów użyj `ffmpeg-normalize` z jawnym `-ar 48000`.
 ## Co sprawdzić po pobraniu
 
 1. Obok pliku audio leży plik `.json`; zachowaj go w dokumentacji projektu.
-2. Pole licencji w `.json` zgadza się z oczekiwaniem (CC0, a przy innej licencji także autor w materiale).
-3. Długość nagrania odpowiada potrzebie (`--max-s` zawęża wyszukiwanie).
-4. Szczyt po obróbce nie przekracza sufitu.
-5. Cisza początkowa jest usunięta.
+2. Długość nagrania odpowiada potrzebie (`--max-s` zawęża wyszukiwanie).
+3. Szczyt po obróbce nie przekracza sufitu.
+4. Cisza początkowa jest usunięta.
 
 ---
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<!-- skill: glaxnimate · danaco-id-1136 · plik assets/smil-anim.svg -->
+  <circle cx="256" cy="256" r="80" fill="#2E7D4F">
+    <animate attributeName="r" values="80;140;80" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <rect x="226" y="40" width="60" height="60" fill="#1E2A23">
+    <animateTransform attributeName="transform" type="rotate" from="0 256 70" to="360 256 70" dur="2s" repeatCount="indefinite"/>
+  </rect>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `glaxnimate` · danaco-id-1136 · plik `assets/smil-anim.svg` -->
+</svg>

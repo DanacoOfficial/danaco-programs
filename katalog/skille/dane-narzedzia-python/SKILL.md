@@ -1,6 +1,7 @@
 ---
 name: dane-narzedzia-python
 description: "Sześć bibliotek Pythona do kodowania, przekształcania i przechowywania danych, każda z własnym poleceniem CLI — `glom` (dostęp i przekształcanie zagnieżdżonych struktur danych jedną specyfikacją zamiast łańcucha `dict.get()`), `cbor2` (binarne kodowanie CBOR, zwięźlejsze niż JSON, z narzędziem do walidacji/podglądu), `normalizer` (wykrywanie kodowania znaków nieznanego pliku tekstowego), `idna` (kodowanie/dekodowanie międzynarodowych nazw domen Unicode ↔ ASCII), `pwiz` (generuje gotowy kod modeli ORM Peewee z istniejącej bazy danych), `pwmigrate` (migracje schematu bazy danych dla Peewee — tworzenie, stosowanie, cofanie). Sięgaj po ten skill, gdy trzeba: wyciągnąć/przekształcić dane z głęboko zagnieżdżonego JSON-a bez pisania pętli, zapisać dane zwięźlej niż JSON w formacie binarnym, ustalić kodowanie pliku tekstowego od klienta bez znanego pochodzenia, zakodować polską/międzynarodową nazwę domeny do ASCII (punycode), wygenerować kod Pythona z istniejącego schematu bazy SQLite/PostgreSQL/MySQL, albo założyć i zastosować migrację schematu bazy bez ręcznego pisania SQL ALTER TABLE."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dane-narzedzia-python — glom, cbor2, normalizer, idna, pwiz, pwmigrate
@@ -210,7 +211,3 @@ Sprawdzone: `up` → kolumna i indeks `klienci_nip`; `down` → schemat jak prze
 - Bramki przed oddaniem: kodowanie potwierdzone przepisem A i 0 znaków-śmieci po konwersji;
   `glom` bez cichych `None` w polach obowiązkowych; CBOR round-trip `True`; `pwmigrate status` same
   `[x]` i `diff` = `schema matches models.`.
-
-## 8. Licencje
-
-glom, idna — BSD-3-Clause; cbor2, charset-normalizer, peewee — MIT. Wolne użycie komercyjne.

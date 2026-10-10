@@ -1,8 +1,7 @@
 ---
 name: narzedzia-dokumentow-dodatkowe
 description: "Dwa wąskie, uzupełniające narzędzia pracy z dokumentami na serwerze Danaco Nexus: `diff-pdf` (wizualne porównanie dwóch plików PDF strona po stronie, wynik jako PDF z zaznaczonymi różnicami — kontrola składu po poprawkach, „co się zmieniło między wersjami”) i `pandoc-crossref` (filtr do pandoc dodający automatyczną numerację rysunków, tabel i równań oraz odsyłaczy do nich w dokumentach Markdown/DOCX/PDF/HTML — „ponumeruj rysunki i tabele w raporcie”, „dodaj odsyłacz «zob. rys. 3»”). Trzecie narzędzie paczki, `trocr` (odczyt wiersza pisma), wycofano 02.10.2026 — pismo odręczne czyta `ocr-vlm`, druk `tesseract`/`paddleocr`. Sięgaj po ten skill przy kontroli wersji PDF przed wysyłką do klienta i przy przygotowaniu raportu z numerowanymi rysunkami, tabelami, wzorami i odsyłaczami."
-license: >
-  diff-pdf — GPL-2.0. pandoc-crossref — GPL-2.0.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-dokumentow-dodatkowe — diff-pdf, pandoc-crossref
@@ -370,18 +369,7 @@ załączenia w raporcie dla klienta albo do dalszej automatycznej kontroli progu
   wzorca (pamiętaj, że ekstrakcja tekstu z PDF normalizuje twardą spację do zwykłej, w przeciwieństwie
   do surowego HTML, patrz pułapka 5.2).
 
-## 8. Licencja
-
-- **diff-pdf**: **GPL-2.0** (potwierdzone README instalacji Nexusa, budowa ze źródeł `vslavik/diff-pdf`
-  v0.5.3 z `wxWidgets` 3.2 i `poppler-glib`). Copyleft silny — dotyczy dystrybucji zmodyfikowanego
-  kodu samego `diff-pdf`, nie plików PDF, które przez niego przechodzą; używanie binarki jako
-  narzędzia wewnętrznego serwera (bez redystrybucji zmodyfikowanego kodu) nie rodzi obowiązków
-  względem klienta.
-- **pandoc-crossref**: **GPL-2.0** (potwierdzone README instalacji, wydanie `lierdakil/pandoc-crossref`
-  v0.3.24a). Ta sama uwaga co wyżej — używanie jako filtra pandoc w pracy wewnętrznej/dla klienta nie
-  wymaga niczego dodatkowego; dystrybucja zmodyfikowanego kodu samego filtra podlegałaby GPL-2.0.
-
-## 9. Materiały uzupełniające
+## 8. Materiały uzupełniające
 
 `references/opcje-i-przyklady.md` — pełna tabela kluczy YAML `pandoc-crossref` (numeracja wieloczęściowa,
 `chapters`, `autoSectionLabels`, grupowanie odsyłaczy `[@fig:a; @fig:b]`) i pełna lista opcji `diff-pdf`.

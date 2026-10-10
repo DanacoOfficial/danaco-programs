@@ -1,175 +1,144 @@
 ---
 name: marimo
-description: "marimo 0.25 — reaktywne notatniki Pythona zapisywane jako zwykłe pliki `.py`: zasady grafu zależności (jedna definicja nazwy, mutacje niewidoczne dla reaktywności, widżety `mo.ui`), kontrola `marimo check` (kod 1 przy błędach krytycznych, `--strict`, `--fix`), wykonanie jako skrypt, eksport HTML (kod 1, gdy komórki zawiodą), Markdown, skrypt i WASM, aplikacja `marimo run` na 127.0.0.1 ze zrzutem ekranu. Środowisko marimo NIE ma pandas ani numpy — sprawdzone podpięcie bibliotek `python-dane` przez PYTHONPATH. Sięgaj, gdy pada: marimo, notatnik reaktywny, notatnik jako plik py, aplikacja z notatnika, alternatywa dla Jupytera."
-license: "marimo — Apache-2.0."
+description: "Reaktywne notatniki Pythona zapisywane jako zwykłe pliki .py (marimo 0.25.0): graf zależności zamiast kolejności komórek, kontrola marimo check (kod 1 przy błędach krytycznych, --strict, --fix), wykonanie jak skrypt, eksport do HTML z kodem i bez kodu (kod 1, gdy komórki zawiodą), Markdown, skryptu i WASM, aplikacja marimo run z widżetami. Używaj zawsze, gdy powstaje nowa analiza z narracją, która ma być powtarzalna i czytelna w git, gdy trzeba zrobić raport HTML z kodu Pythona albo prostą aplikację z filtrami z notatnika. Istniejące .ipynb wykonuje papermill, konwertuje jupyter; aplikacja z wieloma widokami to streamlit."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0149
+  program: marimo
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "0.25.0"
 ---
 
-# marimo — reaktywne notatniki jako pliki `.py`
+# marimo
 
-## 1. Do czego służy i kiedy sięgać
+Notatnik marimo to moduł Pythona: każda komórka to funkcja `@app.cell`, która w argumentach deklaruje,
+czego potrzebuje, a w `return` — co udostępnia. marimo wykonuje komórki według grafu zależności, więc
+nie ma ukrytego stanu, a plik daje czytelne różnice w git.
 
-Notatnik marimo to moduł Pythona: każda komórka jest funkcją `@app.cell`, która deklaruje, czego
-potrzebuje (argumenty) i co udostępnia (`return`). marimo buduje z tego graf i wykonuje komórki
-w kolejności zależności; zmiana wartości odświeża wszystkie komórki zależne. Skutki: brak
-ukrytego stanu, czytelne diffy w git, notatnik da się uruchomić jak skrypt albo jako aplikację WWW.
+## Na tym serwerze
 
-| Zadanie | Wybór |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| nowa analiza z narracją, która ma być powtarzalna i w git | **marimo** |
-| istniejący `.ipynb` od klienta, raport wsadowy z parametrami | `python-notatniki` (papermill) |
-| aplikacja z filtrami dla klienta | marimo (`run`) albo Streamlit (`python-analiza`) |
-| raport statyczny bez Pythona po stronie odbiorcy | `marimo export html` / `html-wasm` |
-| skrypt bez narracji | zwykły `.py` w `python-dane` |
+| polecenie | `marimo` → `/danaco-nexus/danaco-programs/kod/marimo/srodowisko/bin/marimo` |
+| wersja | `marimo --version` → `0.25.0`, Python 3.13.15 |
+| brak w środowisku | pandas, polars, numpy, matplotlib, altair, duckdb, nbformat |
+| biblioteki danych | `PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages` (ten sam Python 3.13) |
+| interpreter środowiska | `/danaco-nexus/danaco-programs/kod/marimo/srodowisko/bin/python notatnik.py` wykonuje graf jak skrypt |
+| opcje globalne | `-y`, `-q`, `-d` przed podpoleceniem: `marimo -y run …` |
 
-## 2. Na serwerze (sprawdzone 02.10.2026)
+Kiedy co innego: notatnik `.ipynb` od klienta, seria raportów z parametrami — `papermill`, konwersja —
+`jupyter`; aplikacja z wieloma stronami i formularzami — `streamlit`; skrypt bez narracji — `python-dane`;
+statyczny raport z SQL — `evidence-nowy`.
 
-- `marimo --version` → `0.25.0`; nakładka → `/danaco-nexus/danaco-programs/kod/marimo/srodowisko/bin/marimo`,
-  Python 3.13.15.
-- **Środowisko nie ma bibliotek danych**: pandas, polars, numpy, matplotlib, altair, duckdb,
-  plotly, nbformat — brak. Notatnik z `import pandas` kończy się `ModuleNotFoundError`. Sprawdzone
-  obejście (ten sam Python 3.13): biblioteki z `python-dane` przez `PYTHONPATH`:
+## Zasady reaktywności
 
-```bash
-export PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages
-marimo export html analiza.py -o analiza.html       # pandas 3.0.5, polars, duckdb, matplotlib dostępne
+1. **Każda nazwa globalna w dokładnie jednej komórce.** Druga definicja to `critical[multiple-definitions]`
+   w `check` i `MultipleDefinitionError` przy wykonaniu. Zmienne robocze nazywaj z podkreśleniem (`_tmp`) —
+   są lokalne dla komórki.
+2. **Mutacje nie są śledzone.** `df["nowa"] = …` w innej komórce niż utworzenie `df` nie przeliczy komórek
+   zależnych. Twórz nowy obiekt (`df2 = df.assign(nowa=…)`) albo mutuj w komórce, w której obiekt powstał.
+3. **Widżety** (`mo.ui.slider`, `dropdown`, `table`) zwracaj z komórki, a `.value` czytaj w innej.
+4. **Ciężkie obliczenia:** `@mo.cache`; warunkowe zatrzymanie dalszych komórek: `mo.stop(warunek, mo.md("…"))`.
+5. **Ostatnie wyrażenie komórki jest jej wynikiem** (tabela, wykres, `mo.md`).
+
+## Przepisy
+
+### Kontrola i błąd podwójnej definicji
+
+```bash przepis
+$SKILL_DIR/scripts/notatnik-probny.py dobry.py
+$SKILL_DIR/scripts/notatnik-probny.py zly.py --blad-definicji
+marimo check dobry.py && echo dobry-ok
+marimo check zly.py 2>&1 | head -1 || true
+marimo check zly.py >/dev/null 2>&1 || echo "kod=$?"
+# oczekiwane: dobry-ok
+# oczekiwane: critical[multiple-definitions]: Variable 'miasta' is defined in multiple cells
+# oczekiwane: kod=1
 ```
 
-- `marimo edit` wymaga przeglądarki u użytkownika — na serwerze pracuj na pliku `.py` i używaj
-  `check`, `export`, `run`. Opcje globalne (`-y`, `-q`, `-d`) przed podkomendą: `marimo -y run …`.
+`--strict` kończy się kodem 1 także przy ostrzeżeniach (np. brak `__generated_with`), `--fix` poprawia
+formatowanie. W automatach używaj `--strict`.
 
-## 3. Zasady reaktywności — co odróżnia działający notatnik
+### Raport HTML i wykonanie jak skrypt
 
-1. **Każda nazwa globalna definiowana w dokładnie jednej komórce.** Dwie komórki z `x = …`:
-   `marimo check` → `critical[multiple-definitions]: Variable 'x' is defined in multiple cells`
-   (kod 1), wykonanie → `MultipleDefinitionError … can't be run`. Zmienne robocze nazywaj z
-   podkreśleniem (`_tmp`) — są lokalne dla komórki.
-2. **Mutacje nie są śledzone.** `df["nowa"] = …` w innej komórce niż utworzenie `df` nie
-   uruchomi ponownie komórek zależnych od `df`, a kolejność wykonania wobec innych komórek
-   czytających `df` nie jest gwarantowana. Twórz nowe obiekty (`df2 = df.assign(nowa=…)`) albo
-   mutuj w tej samej komórce, w której obiekt powstał.
-3. **Widżety** (`mo.ui.slider`, `dropdown`, `table`, `text`) zwracaj z komórki i czytaj `.value`
-   w innej komórce — zmiana widżetu przelicza tylko zależne komórki.
-4. **Ciężkie obliczenia**: `@mo.cache` / `mo.persistent_cache`, a warunkowe zatrzymanie
-   dalszych komórek: `mo.stop(warunek, mo.md("…"))`.
-5. **Ostatnie wyrażenie komórki jest jej wynikiem** (tabela, wykres, `mo.md`) — jak w Jupyterze.
-
-Szkielet (sprawdzony; uruchomiony jako aplikacja pokazał suwak „Próg kwoty” i tabelę 2 wierszy):
-
-```python
-import marimo
-__generated_with = "0.25.0"
-app = marimo.App(width="medium")
-
-@app.cell
-def _():
-    import marimo as mo
-    import pandas as pd
-    return mo, pd
-
-@app.cell
-def _(mo):
-    prog = mo.ui.slider(0, 100, value=20, label="Próg kwoty")
-    prog
-    return (prog,)
-
-@app.cell
-def _(pd):
-    df = pd.DataFrame({"miasto": ["Łódź", "Kraków", "Gdańsk"], "kwota": [10, 50, 90]})
-    return (df,)
-
-@app.cell
-def _(df, prog):
-    wynik = df[df.kwota >= prog.value]
-    wynik
-    return (wynik,)
-
-if __name__ == "__main__":
-    app.run()
+```bash przepis
+$SKILL_DIR/scripts/notatnik-probny.py raport.py
+marimo export html raport.py -o raport.html 2>/dev/null
+grep -o 'Suma: 150' raport.html | head -1
+marimo export html --no-include-code raport.py -o bez-kodu.html 2>/dev/null && test -s bez-kodu.html && echo bez-kodu
+/danaco-nexus/danaco-programs/kod/marimo/srodowisko/bin/python raport.py && echo skrypt-ok
+# oczekiwane: Suma: 150
+# oczekiwane: bez-kodu
+# oczekiwane: skrypt-ok
 ```
 
-## 4. Przepisy (sprawdzone 02.10.2026)
+Eksport wykonuje cały kod notatnika — także pobieranie danych i ciężkie obliczenia.
 
-### 4.1 Kontrola przed oddaniem
+### Brak pandas: kod 1, choć plik HTML powstaje
 
-```bash
-marimo check notatnik.py              # kod 1 przy błędach krytycznych (np. multiple-definitions)
-marimo check --strict notatnik.py     # kod 1 także przy ostrzeżeniach
-marimo check --fix notatnik.py        # poprawia formatowanie (np. brak __generated_with)
-marimo check --format json notatnik.py
+```bash przepis
+$SKILL_DIR/scripts/notatnik-probny.py dane.py --pandas
+marimo export html dane.py -o dane.html > log.txt 2>&1 || echo "kod=$?"
+test -s dane.html && echo plik-jest
+tail -1 log.txt
+PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages \
+  marimo export html dane.py -o dane.html 2>/dev/null && echo z-pandas-ok
+# oczekiwane: kod=1
+# oczekiwane: plik-jest
+# oczekiwane: Export was successful, but some cells failed to execute.
+# oczekiwane: z-pandas-ok
 ```
 
-Sprawdzone: plik bez `__generated_with` → `warning[general-formatting]`, kod 0, ze `--strict` →
-kod 1, po `--fix` czysto. W CI: `--strict`.
+Sprawdzaj kod wyjścia, nie obecność pliku: raport z błędem zawiera tracebacki.
 
-### 4.2 Wykonanie i raport HTML
+### Inne formaty
 
-```bash
-python notatnik.py                    # interpreter środowiska marimo (+ PYTHONPATH z §2): wykonuje graf, kod 0/1
-marimo export html notatnik.py -o raport.html          # wykonuje i zapisuje wyniki (26 KB)
-marimo export html --no-include-code notatnik.py -o raport.html   # raport bez kodu dla odbiorcy
+```bash przepis
+$SKILL_DIR/scripts/notatnik-probny.py n.py
+marimo export script n.py -o plaski.py 2>/dev/null && grep -c '^# %%' plaski.py
+marimo export md n.py -o n.md 2>/dev/null && grep -c 'python {.marimo}' n.md
+marimo export ipynb n.py -o n.ipynb 2>&1 | grep -o 'nbformat' | head -1 || true
+# oczekiwane: 3
+# oczekiwane: 3
+# oczekiwane: nbformat
 ```
 
-Sprawdzone: gdy komórka zawiedzie (brak pandas), eksport wypisuje `MarimoExceptionRaisedError: An
-ancestor raised an exception (ModuleNotFoundError)` i `Error: Export was successful, but some cells
-failed to execute.` — **kod wyjścia 1, ale plik HTML powstaje** (z błędami w treści). Zawsze
-sprawdzaj kod wyjścia, nie samą obecność pliku. Polskie znaki są w HTML zapisane jako `ó`
-(dane osadzone w JSON) — szukając tekstu w pliku, nie licz na dosłowne `Kraków`.
+`export script` daje bloki `# %%` (format Jupytext), `export md` — Markdown z blokami `python {.marimo}`,
+który `marimo convert` zamienia z powrotem. `export ipynb` nie działa bez nbformat — gdy klient wymaga
+`.ipynb`, pracuj od początku w `python-notatniki`. `export html-wasm` daje stronę z Pythonem w przeglądarce
+(Pyodide) — pakiety muszą być dostępne w Pyodide.
 
-### 4.3 Inne formaty
-
-```bash
-marimo export script notatnik.py -o plaski.py      # komórki jako bloki "# %%" (format Jupytext)
-marimo export md notatnik.py -o notatnik.md        # Markdown z blokami ```python {.marimo}
-marimo convert notatnik.md -o odtworzony.py        # z powrotem do marimo (także z .ipynb i .py)
-marimo export html-wasm notatnik.py -o katalog     # statyczna strona z Pythonem w przeglądarce (Pyodide)
-marimo export session notatnik.py                  # zrzut wyników do __marimo__/session/ (bez -o)
-marimo export ipynb notatnik.py -o n.ipynb         # NIE działa: „nbformat is required”
-```
-
-`html-wasm` nie potrzebuje serwera Pythona, ale pakiety muszą być dostępne w Pyodide (pandas tak,
-biblioteki z rozszerzeniami C spoza Pyodide — nie); pierwsze ładowanie pobiera środowisko
-w przeglądarce odbiorcy. `.ipynb` potrzebny klientowi: `export md` + `jupytext`/ręcznie, albo
-pracuj od początku w `python-notatniki`.
-
-### 4.4 Aplikacja i zrzut ekranu
+## Aplikacja
 
 ```bash
 PYTHONPATH=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages \
-  nohup marimo run notatnik.py --headless --host 127.0.0.1 --port 17080 > run.log 2>&1 &
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:17080/      # 200
+  marimo run notatnik.py --headless --host 127.0.0.1 --port 27080 > run.log 2>&1 &
 ```
 
-`run` pokazuje wyniki i widżety bez kodu. Zrzut: WebdriverIO `remote()` jak w skillu
-`python-analiza` §4.3 — ale treść marimo leży w Shadow DOM, więc warunek
-`document.body.innerText.includes('…')` nigdy się nie spełnia (sprawdzone: przekroczenie 30 s).
-Czekaj na element selektorem `>>>` (przebija Shadow DOM): `await b.$('>>>td').waitForExist()` —
-sprawdzone: komórki tabeli `Kraków | 50 | Gdańsk | 90` po 1,6 s; zrzut pokazał suwak i tabelę
-„2 rows, 2 columns”. Zatrzymanie: PID z `ss -ltnp | /usr/bin/grep :17080`.
+`run` pokazuje wyniki i widżety bez kodu. Port powyżej 20000, adres 127.0.0.1, po pracy zatrzymaj proces.
+`marimo edit` wymaga przeglądarki użytkownika — na serwerze pracuj na pliku `.py`. Treść strony aplikacji
+leży w Shadow DOM: przy zrzucie ekranu czekaj na element selektorem przebijającym Shadow DOM (`>>>td`
+w WebdriverIO), nie na `document.body.innerText`.
 
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'pandas'` | środowisko marimo bez bibliotek danych | `PYTHONPATH` z §2 |
-| `MultipleDefinitionError` / `critical[multiple-definitions]` | ta sama nazwa w dwóch komórkach | jedna definicja; zmienne robocze `_nazwa` |
-| komórki nie przeliczają się po zmianie danych | mutacja obiektu w innej komórce | nowy obiekt zamiast mutacji |
-| eksport „udany”, a w HTML tracebacki | komórki zawiodły, kod 1 | sprawdzaj kod wyjścia |
-| `error: unexpected argument '-y' found` | opcja globalna po podkomendzie | `marimo -y run …` |
-| `nbformat is required to convert … to ipynb` | brak pakietu | `export md`/`script` |
-| `export session -o …` → nieznany argument | składnia pozycyjna | `marimo export session plik.py` |
-| zrzut aplikacji pusty / czekanie w nieskończoność | Shadow DOM | selektor `>>>` lub stały czas |
+| `ModuleNotFoundError: No module named 'pandas'` | środowisko bez bibliotek danych | `PYTHONPATH` bibliotek `python-dane` |
+| `MultipleDefinitionError` | ta sama nazwa w dwóch komórkach | jedna definicja, zmienne robocze `_nazwa` |
+| komórki nie przeliczają się | mutacja obiektu w innej komórce | nowy obiekt zamiast mutacji |
+| eksport „udany”, w HTML tracebacki | komórki zawiodły, kod 1 | sprawdzaj kod wyjścia |
+| `unexpected argument '-y'` | opcja globalna po podpoleceniu | `marimo -y run …` |
+| polskie litery w HTML jako `\u…` | dane osadzone w JSON | szukaj tekstu w wyrenderowanym widoku albo eksporcie md |
+| plik `.py` uruchomiony systemowym `python3` | brak modułu marimo | interpreter środowiska marimo |
 
-## 6. Weryfikacja przed oddaniem
+## Pliki paczki
 
-- [ ] `marimo check --strict` → kod 0.
-- [ ] `marimo export html` → kod 0; raport obejrzany (bez tracebacków).
-- [ ] Brak mutacji obiektów między komórkami; widżety mają sensowne wartości domyślne.
-- [ ] Wymagane biblioteki opisane (PYTHONPATH albo docelowe środowisko odbiorcy).
-- [ ] Proces `marimo run` zatrzymany.
+- `scripts/notatnik-probny.py` — zapisuje notatnik próbny (wariant poprawny, z podwójną definicją, z importem pandas); do prób kontroli i eksportu.
 
-## 7. Łączenie z innymi programami
+---
 
-- `python-dane` — biblioteki (§2) i logika wydzielona do modułów.
-- `python-notatniki` — gdy wymagany jest format `.ipynb` i papermill.
-- `python-analiza` — Streamlit jako alternatywa aplikacji; wzorzec zrzutu ekranu.
-- `weasyprint` — PDF z raportu HTML (`--no-include-code`).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `marimo` · danaco-id-0149 · plik `SKILL.md`

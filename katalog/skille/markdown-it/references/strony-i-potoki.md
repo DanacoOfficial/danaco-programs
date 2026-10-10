@@ -69,7 +69,7 @@ W potokach zawsze `--stdin` (inaczej pętla `>>>`) i limit czasu `timeout` w skr
 ## 5. Przejście do PDF i innych formatów
 
 `markdown-it` nie produkuje innych formatów niż HTML. Gdy potrzebny jest PDF, DOCX albo dokument z szablonem, użyj
-`pandoc`. Z gotowego HTML do PDF prowadzi `weasyprint`. Dla tabel GFM `marko -e gfm`.
+`pandoc`. Z gotowego HTML do PDF prowadzi `weasyprint`. Dla tabel GFM `pandoc -f gfm`.
 
 ## 6. Podgląd
 
@@ -92,7 +92,7 @@ zrzutów ekranu z działu web. Sam fragment bez stylów wygląda surowo; to ocze
 | polskie litery zniekształcone | brak deklaracji kodowania | `strona-z-markdown.sh` |
 | `>>>` bez końca | brak `--stdin` | `--stdin`, `timeout` |
 | rozdziały w złej kolejności | kolejność argumentów | popraw kolejność |
-| tabele jako akapity | brak GFM | `marko -e gfm`, `pandoc` |
+| tabele jako akapity | brak GFM | `pandoc -f gfm`, `pandoc` |
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: kontenery
-description: "Budowa i uruchamianie kontenerów bez demona roota: `podman` (uruchamianie, rootless, zgodny z poleceniami docker) i `buildah` (budowa obrazów OCI z Dockerfile albo skryptem, bez demona); na serwerze jest też `docker`. Sięgaj przy „zbuduj obraz”, „uruchom kontener”, „podman/docker run”, „spakuj aplikację do obrazu OCI”, „rootless kontener”, „obraz do Kubernetes/kind”. Narzędzia Apache-2.0; podman rootless działa na koncie admin bez dodatkowej konfiguracji."
-license: Apache-2.0 (podman, buildah); docker — Apache-2.0 (klient)
+description: "Budowa i uruchamianie kontenerów bez demona roota: `podman` (uruchamianie, rootless, zgodny z poleceniami docker) i `buildah` (budowa obrazów OCI z Dockerfile albo skryptem, bez demona); na serwerze jest też `docker`. Sięgaj przy „zbuduj obraz”, „uruchom kontener”, „podman/docker run”, „spakuj aplikację do obrazu OCI”, „rootless kontener”, „obraz do Kubernetes/kind”. Podman rootless działa na koncie admin bez dodatkowej konfiguracji."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # kontenery — podman, buildah (i docker)

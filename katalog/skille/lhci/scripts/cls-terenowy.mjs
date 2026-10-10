@@ -1,3 +1,7 @@
+// skill: lhci
+// danaco-id: danaco-id-1033
+// program: lhci
+// plik: scripts/cls-terenowy.mjs
 // CLS mierzony w prawdziwej przeglądarce (PerformanceObserver layout-shift) przez N ms po załadowaniu –
 // uzupełnienie Lighthouse, który w profilu mobilnym (symulowane dławienie) może nie zarejestrować późnych przesunięć.
 // Użycie: node cls-terenowy.mjs URL [ms=2500]
@@ -9,3 +13,6 @@ await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => {
 await p.goto(process.argv[2]); await p.waitForTimeout(Number(process.argv[3] || 2500));
 console.log(`CLS (PerformanceObserver, po ${process.argv[3] || 2500} ms):`, (await p.evaluate(() => window.__cls)).toFixed(3));
 await b.close();
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `lhci` · danaco-id-1033 · plik `scripts/cls-terenowy.mjs`

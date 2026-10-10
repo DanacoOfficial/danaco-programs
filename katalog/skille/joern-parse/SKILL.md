@@ -1,7 +1,7 @@
 ---
 name: joern-parse
 description: "joern-parse: buduje z kodu źródłowego graf własności kodu CPG (plik cpg.bin) dla konsoli joern, Joern 4.0.640 na JDK 21. Frontendy C/C++, Java, Kotlin, JS/TS, Python, Go, PHP, C#, Ruby, Swift, Rust, LLVM oraz binariów przez Ghidrę, lista przez --list-languages. Sięgaj po ten skill przy zleceniach: zbuduj graf kodu CPG przed zapytaniami w joern, jednorazowa analiza dużego repozytorium a potem wiele zapytań, wymuś frontend języka (--language pythonsrc), przygotuj cpg.bin w skrypcie lub CI bez interaktywnej powłoki. Szybki skan wzorcami to zadanie dla semgrep, gotowe reguły dla joern-scan."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program joern-parse (Joern): Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie joern-parse; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0067
@@ -431,12 +431,7 @@ JVM. Na serwerze współdzielonym uruchamiaj budowy kolejno przez `flock`, nie r
 - Nie zapisuj grafów w `~`, w `/danaco-nexus/danaco-programs` ani w katalogach współdzielonych.
 - Grafy zbędne po pracy usuń przez `rm`.
 
-## 24. Licencja programu
-
-- Joern (w tym `joern-parse`): Apache License 2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 25. Pliki paczki
+## 24. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

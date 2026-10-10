@@ -1,7 +1,7 @@
 ---
 name: directus-wzorzec
 description: Szablon gotowej instancji Directus 12 — panel danych na dowolną bazę SQL (PostgreSQL w produkcji, SQLite do testów), z automatycznym REST/GraphQL API dla każdej tabeli, przepływami (automatyzacje bez kodu) i zarządzaniem plikami. Sięgaj po ten skill, gdy trzeba przygotować/przetestować dla klienta panel administracyjny NAD ISTNIEJĄCĄ LUB nową bazą danych, z gotowym API bez pisania backendu. Katalog `/danaco-nexus/danaco-programs/aplikacje/directus/program` to READ-ONLY szablon — wdrożenie zaczyna się od skopiowania go do własnego katalogu, PLUS (krytyczne, patrz sekcja 2) od użycia Node.js w wersji zgodnej z natywnym modułem `isolated-vm`, inaczej Directus w ogóle się nie uruchomi.
-license: Directus 12 — MSCL-1.0-GPL (Monospace Sustainable Core License) — wolno używać wewnętrznie i wdrażać/hostować dla klienta w ramach usług; zakaz „Competing Use” (odsprzedaż Directusa jako konkurencyjnej usługi) i obchodzenia funkcji za kluczem licencyjnym; po 4 latach od wydania danej wersji dodatkowo GPL-3.0 — patrz sekcja 9.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # directus-wzorzec — szablon instancji Directus 12.4.1
@@ -19,7 +19,7 @@ przebudowy schematu (przepis E).
 - Złożona logika domenowa (rozliczenia, reguły biznesowe) → własny backend (skill `kodowanie`),
   Directus najwyżej jako panel podglądu.
 - Potrzebne uprawnienia do **pojedynczych pól lub wierszy** (np. handlowiec widzi tylko swoich
-  klientów) → w wersji bez klucza licencyjnego **niedostępne** (sekcja 5) — rozważ inne narzędzie
+  klientów) → w wersji bez klucza **niedostępne** (sekcja 5) — rozważ inne narzędzie
   albo osobne kolekcje.
 
 ## 2. Uruchomienie (sprawdzone 01.10.2026)
@@ -127,21 +127,21 @@ Kryteria dobrego zapytania:
 - Login daje token JWT ważny **900 000 ms (15 min)** + `refresh_token` — skrypt działający dłużej
   musi odświeżać (`POST /auth/refresh`) albo użyć tokenu statycznego (sekcja 5).
 
-## 5. Uprawnienia (Directus 11+: polityki) i ograniczenie licencyjne
+## 5. Uprawnienia (Directus 11+: polityki) i ograniczenie instancji bez klucza
 
 Model: **polityka** (`/policies`) zawiera **uprawnienia** (`/permissions`: kolekcja + akcja
 `create/read/update/delete` + pola + filtr wierszy), politykę przypisuje się roli, użytkownikowi
 albo dostępowi publicznemu (`POST /access {"role": null, "policy": ID}`).
 
-**Ograniczenie zmierzone 01.10.2026 (instancja bez klucza licencyjnego):**
+**Ograniczenie zmierzone 01.10.2026 (instancja bez klucza):**
 - uprawnienie z `fields: ["*"]` i bez filtra — **działa** (200);
 - `fields: ["nazwa","miasto"]` albo dowolny filtr `permissions` → **403
   `custom_permission_rules_enabled is a restricted resource.`** (`RESOURCE_RESTRICTED`).
 
-Konsekwencja: bez licencji uprawnienie obejmuje **całą kolekcję, wszystkie pola, wszystkie
+Konsekwencja: bez klucza uprawnienie obejmuje **całą kolekcję, wszystkie pola, wszystkie
 wiersze**. Sprawdzone: publiczny odczyt `klienci` ujawnił też `nip`. Projektuj kolekcje pod ten
 podział: dane publiczne w osobnej kolekcji (np. `oferta_publiczna`), dane wrażliwe w osobnej,
-której publicznie nie udostępniasz. Nie obchodź ograniczenia — licencja zakazuje obchodzenia klucza.
+której publicznie nie udostępniasz.
 
 ### Przepis B — publiczny odczyt i token integracji (sprawdzone)
 ```python
@@ -197,12 +197,3 @@ $NODE22 ./node_modules/.bin/directus schema apply --yes schemat.yaml
 - Bramki przed oddaniem: `ping` → `pong`; `schema apply --dry-run` na pustej bazie bez błędów;
   testy uprawnień z sekcji 5; zapytanie z `fields` i `limit` zwraca oczekiwane dane; konto admina
   klienta z prawdziwym adresem, hasło przekazane bezpiecznym kanałem (`keepassxc-cli`).
-
-## 9. Licencja
-
-Plik `node_modules/directus/license`: **MSCL-1.0-GPL** (wcześniejsza wersja skilla błędnie podawała
-BUSL). Dozwolone: użytek wewnętrzny, edukacja, badania oraz **usługi profesjonalne dla licencjobiorcy**
-— wdrożenie i hosting Directusa dla klienta. Zakazane: „Competing Use” (udostępnianie oprogramowania
-jako konkurencji dla płatnej oferty Monospace) i obchodzenie funkcji za kluczem licencyjnym
-(dotyczy m.in. reguł uprawnień z sekcji 5). Po 4 latach od wydania danej wersji — dodatkowo GPL-3.0.
-Model wielu niezależnych klientów na jednej platformie — przed wdrożeniem do oceny prawnej.

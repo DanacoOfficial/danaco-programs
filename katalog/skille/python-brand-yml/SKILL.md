@@ -1,7 +1,7 @@
 ---
 name: python-brand-yml
 description: "Polecenie python-brand-yml to interpreter Pythona ze środowiska z biblioteką brand_yml 0.2.0 (standard Posit brand.yml), który wczytuje i waliduje jeden plik _brand.yml z identyfikacją marki: paletą, rolami kolorów, krojami i logo, i jest źródłem tokenów CSS oraz motywów. Sięgaj po ten skill, gdy pada: opisz markę klienta w jednym pliku, odczytaj kolory i kroje marki, zwaliduj plik _brand.yml, zrób tokeny CSS lub DTCG z pliku marki, rola primary zwraca nazwę zamiast koloru, błąd ValidationError w typography, potok z _brand.yml do style-dictionary. Nie służy do wyciągania tokenów z działającej strony (to dembrandt)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Biblioteka brand_yml (Posit): licencja MIT; standard _brand.yml jest otwartą specyfikacją bez ograniczeń użycia"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0599
@@ -216,8 +216,10 @@ typography:
       source: file
       files: [Satoshi-Regular.otf]
 KONIEC
-python-brand-yml -c "from brand_yml import Brand; Brand.from_yaml('zly.yml')" 2>&1 | grep -o 'ValidationError' | head -n 1
+kod=0; python-brand-yml -c "from brand_yml import Brand; Brand.from_yaml('zly.yml')" > blad.txt 2>&1 || kod=$?
+grep -o 'ValidationError' blad.txt | sed -n 1p; echo "kod=$kod"
 # oczekiwane: ValidationError
+# oczekiwane: kod=1
 ```
 
 ### Przepis 11: interaktywny interpreter (nie uruchamiać)

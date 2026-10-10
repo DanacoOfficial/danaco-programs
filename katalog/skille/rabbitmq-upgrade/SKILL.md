@@ -1,7 +1,7 @@
 ---
 name: rabbitmq-upgrade
 description: "rabbitmq-upgrade (RabbitMQ 4.3.6): bezpieczna aktualizacja węzła – tryb serwisowy (drain) i powrót do pracy (revive), czekanie na zapas kworum kolejek przed wyłączeniem (await_online_quorum_plus_one), zadania po aktualizacji (post_upgrade); węzeł podawaj przez -n projekt@localhost. Sięgaj po rabbitmq-upgrade przy „węzeł RabbitMQ w tryb serwisowy przed aktualizacją”, „powrót węzła do pracy po aktualizacji”, „czy wyłączenie węzła nie zerwie kworum kolejek”. Węzeł projektu na tym serwerze zwykle po prostu zatrzymaj (rabbitmqctl shutdown) i uruchom ponownie; rabbitmq-upgrade ma sens przy klastrze. Drain odcina klientów, więc tylko na własnym węźle."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmq-upgrade (RabbitMQ): MPL-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0328
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -175,7 +174,7 @@ rabbitmq-upgrade help post_upgrade 2>&1 | grep -q post_upgrade && echo pomoc-pos
 ### 6.4. Węzeł nie istnieje
 
 ```bash przepis
-rabbitmq-upgrade -n brak@localhost await_online_quorum_plus_one -t 2 2>&1 | awk '/not running/ {print "wezel-nie-dziala"; exit}'
+{ rabbitmq-upgrade -n brak@localhost await_online_quorum_plus_one -t 2 2>&1 || echo "kod wyjścia $?"; } | awk '/not running/ && !n++ {print "wezel-nie-dziala"}'
 # oczekiwane: wezel-nie-dziala
 ```
 
@@ -290,24 +289,16 @@ rabbitmq-upgrade -n projekt@localhost revive
 - Po aktualizacji `check_running` i `check_alarms` zwracają kod 0.
 - Po zatrzymaniu własnego węzła porty są wolne.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-RabbitMQ jest udostępniany na licencji Mozilla Public License 2.0.
-Erlang/OTP: Apache 2.0.
-
-Użycie komercyjne bez ograniczeń.
-Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla zmienionych plików.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Węzeł do prób
+### 9.1. Węzeł do prób
 
 1. Uruchom `sh "$SKILL_DIR/scripts/wezel-projektu.sh" start NAZWA PORT`.
 2. Wczytaj środowisko: `. ./rabbit.env`.
 3. Sprawdź nasłuch: `rabbitmq-diagnostics -q listeners` (127.0.0.1).
 4. Po pracy: `sh "$SKILL_DIR/scripts/wezel-projektu.sh" stop`.
 
-### 10.2. Aktualizacja pojedynczego węzła projektu
+### 9.2. Aktualizacja pojedynczego węzła projektu
 
 1. Poinformuj klientów o przerwie.
 2. Zatrzymaj węzeł: `rabbitmqctl shutdown`.
@@ -315,34 +306,34 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. Poczekaj na start: `rabbitmqctl -q await_startup`.
 5. Sprawdź `rabbitmq-diagnostics -q check_running` i `check_alarms`.
 
-### 10.3. Przygotowanie węzła klastra do wyłączenia
+### 9.3. Przygotowanie węzła klastra do wyłączenia
 
 1. Sprawdź stan: `rabbitmq-diagnostics -q check_running`.
 2. Poczekaj na zapas kworum: `rabbitmq-upgrade -n WĘZEŁ await_online_quorum_plus_one -t SEKUNDY`.
 3. Przełącz w tryb serwisowy: `rabbitmq-upgrade -n WĘZEŁ drain`.
 4. Wyłącz i zaktualizuj węzeł.
 
-### 10.4. Powrót węzła do pracy
+### 9.4. Powrót węzła do pracy
 
 1. Poczekaj na start węzła (`await_startup`).
 2. Wykonaj `rabbitmq-upgrade -n WĘZEŁ revive`.
 3. Wykonaj `post_upgrade`, jeśli aktualizacja tego wymaga.
 4. Sprawdź `check_running` i `check_alarms`.
 
-### 10.5. Sprawdzenie rozmiaru klastra
+### 9.5. Sprawdzenie rozmiaru klastra
 
 1. Uruchom `rabbitmq-upgrade -n WĘZEŁ has_reached_target_cluster_size`.
 2. Odczytaj wynik i kod wyjścia.
 3. Jeśli klaster nie osiągnął rozmiaru, poczekaj lub sprawdź dołączanie węzłów.
 
-### 10.6. Porządki po pracy
+### 9.6. Porządki po pracy
 
 1. Zatrzymaj własny węzeł: `rabbitmqctl shutdown`.
 2. Sprawdź porty: `ss -ltn`.
 3. Usuń dane próbne: `rm -r baza` (kosz).
 4. Usuń `erl_crash.dump`, jeśli powstał.
 
-### 10.7. Diagnoza „Target node is not running”
+### 9.7. Diagnoza „Target node is not running”
 
 1. Sprawdź, czy podano `-n projekt@localhost` albo wczytano `rabbit.env`.
 2. Sprawdź, czy węzeł działa: `rabbitmq-diagnostics -n projekt@localhost -q check_running`.
@@ -350,14 +341,14 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 4. Przeczytaj dziennik węzła w `baza/log`.
 5. Jeśli węzła nie ma, uruchom go (`rabbitmq-server -detached`) i poczekaj na `check_running`.
 
-### 10.8. Bezpieczny test trybu serwisowego
+### 9.8. Bezpieczny test trybu serwisowego
 
 1. Uruchom własny węzeł próbny (procedura 10.1).
 2. Wykonaj `drain` i sprawdź, że klienci zostali odcięci.
 3. Wykonaj `revive` i sprawdź, że węzeł wrócił do pracy.
 4. Zatrzymaj węzeł i sprawdź porty.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -378,7 +369,7 @@ Modyfikacje samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla 
 | `-detached` | start brokera w tle |
 | `await_startup` | polecenie `rabbitmqctl` czekające na start węzła |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy muszę używać `rabbitmq-upgrade` na pojedynczym węźle?**
 Nie. Zatrzymaj węzeł (`rabbitmqctl shutdown`) i uruchom ponownie.
@@ -428,7 +419,7 @@ W klastrze po `drain` i zapasie kworum; na pojedynczym węźle nie.
 **Jak długo czeka `await_online_quorum_plus_one`?**
 Do czasu ustalonego opcją `-t SEKUNDY`.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Węzeł podany jawnie (`-n` lub `rabbit.env`).
 - [ ] `drain` użyto tylko na własnym węźle.
@@ -444,7 +435,7 @@ Do czasu ustalonego opcją `-t SEKUNDY`.
 - [ ] Dane węzła projektu zostały w `baza/` albo usunięte świadomie.
 - [ ] Pliki próbne i `erl_crash.dump` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

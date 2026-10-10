@@ -1,7 +1,7 @@
 ---
 name: biblioteki-npm-do-osadzenia
 description: "Cztery biblioteki JavaScript instalowane do projektu klienta (nie samodzielne polecenia CLI) — syntezator wideo GLSL w przeglądarce (`hydra-synth`), ziarno filmowe/faktura papieru dla szkiców p5.js (`p5.grain`), wzorce muzyczne TidalCycles w przeglądarce (`strudel`/`@strudel/web`) i kreator stron/maili przeciągnij-upuść (`grapesjs`, z wtyczką MJML). Sięgaj po ten skill przy: „animowane tło strony z kodu (nie plik wideo)\", „ziarno/faktura na plakacie generatywnym p5.js\", „interaktywna muzyka generowana kodem na stronie\", „edytor newslettera/landing page do panelu klienta bez programisty\". Pokazuje metodę weryfikacji bibliotek przeglądarkowych bez frameworka testowego: serwer lokalny + headless Chrome (zrzut ekranu dla grafiki, zrzut DOM dla wyniku logiki)."
-license: p5.grain — MIT. grapesjs + grapesjs-mjml — BSD-3-Clause. hydra-synth — AGPL-3.0. @strudel/web — AGPL-3.0-or-later. Dwie ostatnie wymagają uwagi przy usłudze sieciowej opartej na nich — patrz sekcja 8.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Biblioteki JS do osadzenia: hydra-synth, p5.grain, strudel, grapesjs
@@ -298,14 +298,4 @@ Lista kontrolna przed oddaniem:
 2. Dla ziarna: zmierzona amplituda mieści się w przedziale dla zastosowania (sekcja 4).
 3. Dla wzorca muzycznego: asercje liczby i czasów zdarzeń po sortowaniu.
 4. Dla maila: `bledy:0`, filtrowany `vnu` pusty, rozmiar < 102 kB, `lang`, tytuł, preheader.
-5. Licencja AGPL zgłoszona klientowi, jeśli użyto hydry lub Strudela.
-6. Serwer `http.server` zatrzymany (`kill $SRV`), pliki próbne usunięte `rm`.
-
-## 8. Licencje
-
-`p5.grain` — MIT; `grapesjs` + `grapesjs-mjml` — BSD-3-Clause: wolne komercyjnie.
-`hydra-synth` — AGPL-3.0; `@strudel/web` — AGPL-3.0-or-later. AGPL wymaga udostępnienia źródeł
-także przy udostępnianiu programu **jako usługi sieciowej**. Na statycznej stronie kod biblioteki i
-tak trafia do przeglądarki odbiorcy, więc ryzyko jest niskie; uwagi prawnej wymaga (a) zmieniona
-wersja biblioteki wystawiona bez publikacji zmian, (b) zamknięty produkt SaaS zbudowany wokół tych
-bibliotek. Zawsze zgłoś AGPL klientowi przy przekazaniu projektu — decyzja o ryzyku należy do niego.
+5. Serwer `http.server` zatrzymany (`kill $SRV`), pliki próbne usunięte `rm`.

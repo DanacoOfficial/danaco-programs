@@ -1,7 +1,7 @@
 ---
 name: medusa-wzorzec
 description: "Szablon gotowej instancji Medusa 2 — silnik sklepu internetowego (Node/TypeScript): produkty, warianty i ceny wielowalutowe, koszyk, zamówienia, promocje, regiony, podatki, zwroty, panel administracyjny React, pełne REST Admin/Store API. Sięgaj po ten skill, gdy klient potrzebuje silnika e-commerce HEADLESS (bez narzuconego frontendu, np. pod własny sklep Next.js/Astro) zamiast WordPress+WooCommerce albo płatnego SaaS (Shopify). Katalog `/danaco-nexus/danaco-programs/aplikacje/medusa/program` to READ-ONLY szablon `medusa-starter-default` — wdrożenie wymaga skopiowania, własnej bazy PostgreSQL (Redis OPCJONALNY — bez niego Medusa używa zastępczego mechanizmu w pamięci) i budowy przez własne narzędzie `medusa build`."
-license: Medusa — licencja MIT, bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # medusa-wzorzec — silnik sklepu headless Medusa 2.18
@@ -122,7 +122,3 @@ PostgreSQL trwały (`postgresql-rozszerzenia`), Valkey, `npm run build` w CI, st
 `.medusa/server`, `caddy` z HTTPS przed panelem (`/app`) i API, osobna domena frontendu w
 `STORE_CORS`. Płatności (moduł dostawcy, np. Stripe/PayU) i wysyłka — moduły Medusy wymagające
 kluczy klienta; klucze w zmiennych środowiskowych, nigdy w repozytorium.
-
-## 6. Licencja
-
-Medusa — MIT, bez ograniczeń komercyjnych.

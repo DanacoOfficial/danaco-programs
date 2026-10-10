@@ -1,6 +1,7 @@
 ---
 name: moss-tts
 description: "MOSS-TTS — lektor (synteza mowy, TTS) po polsku na CPU przez llama.cpp z klonem głosu z krótkiej próbki WAV, sterowaniem długością nagrania i stabilnym czytaniem długich tekstów; wynik WAV 24 kHz mono. Sięgaj po niego, gdy potrzebne jest nagranie lektorskie PL (narracja, dialog kilku głosów sklejany z kwestii, voice-over do filmu, zapowiedź) w konkretnej barwie głosu z próbki albo o zadanej długości w sekundach — offline, bez klucza API; do szybkich szkiców wybierz piper/lekkie."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # moss-tts — lektor PL z klonem głosu (MOSS-TTS, llama.cpp, CPU)
@@ -33,7 +34,7 @@ głowice w NumPy, koder/dekoder audio w ONNX Runtime — wyłącznie CPU, bez si
 | finalny lektor PL z ekspresją/emocją | `chatterbox` | parametr `exaggeration`, mocna jakość PL |
 | głos z samego opisu (bez próbki), 48 kHz studyjnie | `python-lektor-voxcpm` | tryb „głos z opisu” |
 | inna barwa męska PL do porównania | `python-lektor-f5` (dostrojony „Marek”) | model dostrojony na polskim |
-| klon z 6 s, 23 języki, przeniesienie głosu między językami | `chatterbox` | MIT; w próbie 02.10.2026 PQ 7,96 wobec 7,78 MOSS, 2× szybciej (XTTS wycofany 02.10.2026) |
+| klon z 6 s, 23 języki, przeniesienie głosu między językami | `chatterbox` | w próbie 02.10.2026 PQ 7,96 wobec 7,78 MOSS, 2× szybciej (XTTS wycofany 02.10.2026) |
 | zamiana głosu w istniejącym nagraniu | `seed-vc` (środowisko glos-konwersja: Seed-VC, Applio/RVC) | to konwersja, nie TTS |
 
 Nie używaj też: do klonowania głosu **bez zgody właściciela** (zasada serwera), do tekstów, w których
@@ -285,13 +286,3 @@ błąd „Prompt length … >= n_ctx”); `max_new_tokens 3072` ≈ 4 min mowy n
   "[1:a]volume=0.15[m];[0:a][m]amix=inputs=2:duration=first"` albo sidechain (`sidechaincompress`).
 - **Kontrola:** `ffprobe` (24 kHz mono), `ffmpeg -af ebur128` (LUFS), `silencedetect` (pauzy),
   `sprawdz-mowe.py` / `whisperx` (treść), `audiowaveform` (obraz fali do akceptacji klienta).
-
-## 8. Licencja
-
-- **Modele MOSS-TTS** (szkielet GGUF, embeddingi, głowice) i **MOSS-Audio-Tokenizer**: **Apache License 2.0**
-  (karta `moss-tts-gguf/README.md`: `license: apache-2.0`; README repozytorium: „Models in MOSS-TTS Family
-  are licensed under the Apache License 2.0”) — użycie komercyjne dozwolone.
-- **Kod** `moss-tts` (OpenMOSS): Apache-2.0 (`src/LICENSE`); **llama.cpp**: MIT; **ONNX Runtime**: MIT.
-- **Klon głosu**: licencja modelu nie zastępuje zgody osoby, której głos jest klonowany — na serwerze
-  obowiązuje zasada „głos z próbki tylko za zgodą właściciela”; zachowaj zgodę w dokumentacji projektu.
-  Rozważ oznaczenie nagrania jako wygenerowanego (`c2patool`).

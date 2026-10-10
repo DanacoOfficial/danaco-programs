@@ -1,7 +1,7 @@
 ---
 name: bpftrace
 description: "bpftrace: jednolinijkowe sondy eBPF do śledzenia jądra i procesów na żywo (bpftrace 0.25.0): kto otwiera jakie pliki, histogramy opóźnień odczytów i dysku, nowe procesy, sygnały, kody błędów connect, czas nawiązania i retransmisje TCP, profil CPU. Wymaga roota lub CAP_BPF: na koncie admin nawet -l kończy się Permission denied, skrypt .bt uruchamia Operator lub sesja z sudo. Sięgaj po ten skill przy zleceniach: które procesy obciążają dysk albo otwierają pliki, histogram opóźnień wywołań systemowych, kto zabija proces, dlaczego połączenia są wolne, skrypt .bt dla Operatora do diagnozy jądra. Bez roota do własnych procesów wystarczy strace albo ltrace."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program bpftrace: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie bpftrace, wymaga roota (sudo); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0252
@@ -417,12 +417,7 @@ zaczniesz obserwację.
 **Czy wynik sondy jest dokładny?** Jest dokładny dla zdarzeń, które sonda złapała. Okno obserwacji
 bywa krótkie, więc opisz je w raporcie i powtórz pomiar w innym momencie, jeśli wynik jest graniczny.
 
-## 19. Licencja programu
-
-- `bpftrace`: Apache License 2.0 (pakiet systemowy `bpftrace`); bez ograniczeń komercyjnych.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 20. Pliki paczki
+## 19. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

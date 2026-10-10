@@ -1,7 +1,7 @@
 ---
 name: leantime
 description: "Leantime — wydanie wzorcowe (referencyjne, PHP na Laravel) narzędzia do zarządzania projektami dla małych zespołów bez dedykowanego kierownika projektu: zadania, cele, tablice, czas pracy. Sięgaj po ten skill, gdy klient potrzebuje pełnego narzędzia do zarządzania projektami z celami/OKR i śledzeniem czasu (nie tylko prostej listy zadań — do tego `vikunja`), i gdy trzeba przygotować/przetestować instancję na własnej bazie danych przed przekazaniem Operatorowi do wdrożenia produkcyjnego."
-license: Leantime — AGPL-3.0; wolna, użycie komercyjne dozwolone z obowiązkiem udostępnienia kodu źródłowego zmodyfikowanej wersji, w tym przy udostępnieniu jako usługa sieciowa.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # leantime — zarządzanie projektami dla małych zespołów (wydanie wzorcowe 3.10.0)
@@ -134,8 +134,3 @@ Lista dla Operatora: `config/.env` (bez haseł w treści zgłoszenia — przekaz
 osobnym użytkownikiem, `db:backup` w harmonogramie, `caddy` przed PHP-FPM, limity `LEAN_RATELIMIT_*`
 zostawione domyślnie. Wydania wzorcowe `matomo`, `suitecrm`, `shopware` mają ten sam schemat
 (kopia → baza w katalogu zadania → instalacja CLI → weryfikacja CLI + HTTP → sprzątanie).
-
-## 7. Licencja
-
-AGPL-3.0: zmodyfikowany kod udostępniany użytkownikom przez sieć wymaga publikacji źródeł zmian;
-sama konfiguracja i dane klienta — bez dodatkowych obowiązków.

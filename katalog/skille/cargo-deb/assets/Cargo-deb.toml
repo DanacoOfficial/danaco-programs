@@ -1,0 +1,22 @@
+# skill: cargo-deb · danaco-id: danaco-id-0652 · program: cargo-deb · plik: assets/Cargo-deb.toml
+# Wzorcowy Cargo.toml programu licz z metadanymi pakietu .deb.
+[package]
+name = "licz"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Licznik przykładowy"
+
+[dependencies]
+
+[package.metadata.deb]
+maintainer = "Danaco <biuro@example.com>"
+copyright = "2026, Danaco"
+extended-description = "Narzędzie przykładowe."
+section = "utils"
+assets = [
+  ["target/release/licz", "usr/bin/", "755"],
+  ["licz.conf", "etc/licz/licz.conf", "644"],
+]
+conf-files = ["/etc/licz/licz.conf"]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

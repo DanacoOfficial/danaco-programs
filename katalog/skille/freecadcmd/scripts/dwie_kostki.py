@@ -7,7 +7,7 @@
 Zmienna środowiskowa BOK (domyślnie 10, milimetry). Zapisuje dwie.step i dwie.stl;
 kontrola_bryly.py zgłasza w pliku STEP dwie bryły, a w siatce brak szczelności.
 Naprawa: a.fuse(b).removeSplitter() daje jedną bryłę.
-Uruchomienie: freecadcmd $SKILL_DIR/scripts/dwie_kostki.py
+Uruchomienie: bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/dwie_kostki.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

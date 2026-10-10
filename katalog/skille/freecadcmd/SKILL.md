@@ -1,7 +1,7 @@
 ---
 name: freecadcmd
 description: "FreeCAD 1.1.3 bez okna (freecadcmd): skrypty Pythona z modułami Part, PartDesign i Mesh, czyli bryły parametryczne z wymiarów, pomiary (objętość, masa, pole powierzchni, wymiary), import i eksport STEP, IGES, STL, DXF, siatki STL o kontrolowanej gęstości i kontrola modelu przed drukiem. Użyj, gdy trzeba wygenerować model produktu (opakowanie, obudowa, uchwyt) z parametrów, policzyć objętość albo pole bryły ze STEP, skonwertować STEP do STL, sprawdzić wymiary pliku od klienta albo zrobić CAD skryptem bez okna. Nie do pracy w oknie (freecad), prostych brył z kodu (openscad, python-3d), rzeźbienia organicznego (blender) ani samego podglądu (f3d)."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program freecadcmd: LGPL-2.1-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, bez ekranu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0016
@@ -27,7 +27,7 @@ się opakowania, obudowy, uchwyty i proste mechanizmy. Mocne strony:
 - import istniejących plików CAD do pomiaru, modyfikacji i konwersji;
 - bardzo szybki przebieg: 0,2 do 0,3 s dla typowego modelu z pełnym eksportem.
 
-Do pracy w oknie służy polecenie `freecad` (osobny skill). Dokument `.FCStd` jest wspólny dla obu.
+FreeCAD z oknem nie jest programem katalogu (serwer nie ma ekranu); dokument `.FCStd` z `freecadcmd` otworzy FreeCAD na stacji roboczej.
 
 ## Kiedy `freecadcmd`, a kiedy inny program
 
@@ -37,7 +37,7 @@ Do pracy w oknie służy polecenie `freecad` (osobny skill). Dokument `.FCStd` j
 | objętość albo pole powierzchni bryły z pliku STEP | `freecadcmd` | `scripts/import_step.py`, `scripts/pomiary.py` |
 | konwersja STEP do STL w skrypcie | `freecadcmd` | `references/eksport-i-siatki-stl.md` |
 | kontrola dostarczonego modelu przed drukiem | `freecadcmd` | `scripts/kontrola_bryly.py` |
-| praca w oknie, ręczna edycja szkiców | `freecad` | wymaga ekranu |
+| praca w oknie, ręczna edycja szkiców | FreeCAD na stacji roboczej | serwer nie ma ekranu |
 | proste bryły z kodu | `openscad` albo `python-3d` (CadQuery) | lżejsze |
 | rzeźbienie, postacie, sceny artystyczne | `blender` | FreeCAD to precyzja wymiarowa |
 | sam podgląd albo render gotowego modelu | `f3d` | szybszy do tego jednego zadania |
@@ -56,7 +56,8 @@ Do pracy w oknie służy polecenie `freecad` (osobny skill). Dokument `.FCStd` j
 
 | Wywołanie | Działanie |
 |---|---|
-| `freecadcmd skrypt.py` | wykonuje skrypt Pythona |
+| `freecadcmd skrypt.py` | wykonuje skrypt Pythona (zostawia `__pycache__/` obok skryptu) |
+| `bash $SKILL_DIR/scripts/uruchom.sh skrypt.py` | to samo przez `runpy`, bez `__pycache__/` |
 | `freecadcmd -c "kod"` | wykonuje krótki kod Pythona |
 | `freecadcmd --version` | wypisuje wersję |
 | `ZMIENNA=wartosc freecadcmd skrypt.py` | przekazuje dane skryptowi przez środowisko |
@@ -97,7 +98,7 @@ freecadcmd --version 2>&1 | grep '^FreeCAD'
 ### Model produktu: prostopadłościan z otworem
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py
 test -s produkt.step && test -s produkt.stl && test -s produkt.FCStd && echo pliki-utworzone
 # oczekiwane: objetosc 170575.22 mm3
 # oczekiwane: pliki-utworzone
@@ -106,8 +107,8 @@ test -s produkt.step && test -s produkt.stl && test -s produkt.FCStd && echo pli
 ### Pomiary geometrii z dokumentu FCStd
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/pomiary.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/pomiary.py
 # oczekiwane: pole 22856.64 mm2
 # oczekiwane: bbox 100.00 x 60.00 x 30.00 mm
 ```
@@ -115,8 +116,8 @@ freecadcmd $SKILL_DIR/scripts/pomiary.py
 ### Dwie siatki STL: podgląd i druk
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/siatki_stl.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/siatki_stl.py
 test -s podglad.stl && test -s druk.stl && echo siatki-utworzone
 # oczekiwane: dokladna: 520 trojkatow
 # oczekiwane: siatki-utworzone
@@ -133,15 +134,15 @@ test -s pudelko.step && echo plik-utworzony
 ### Import STEP i pomiar
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/import_step.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/import_step.py
 # oczekiwane: bbox 100.00 x 60.00 x 30.00 mm
 ```
 
 ### PartDesign: Body, szkic, Pad
 
 ```bash przepis
-freecadcmd $SKILL_DIR/scripts/wyciagniecie_walca.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/wyciagniecie_walca.py
 # oczekiwane: poprawne True
 # oczekiwane: objetosc 35342.92 mm3
 ```
@@ -149,20 +150,21 @@ freecadcmd $SKILL_DIR/scripts/wyciagniecie_walca.py
 ### Kontrola modelu przed drukiem
 
 ```bash przepis
-PREFIKS=ok freecadcmd $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
-freecadcmd $SKILL_DIR/scripts/dwie_kostki.py
+PREFIKS=ok bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py > /dev/null
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/dwie_kostki.py
 MODELE=$PWD/ok.step:$PWD/dwie.step:$PWD/dwie.stl \
-  freecadcmd $SKILL_DIR/scripts/kontrola_bryly.py 2>&1 \
-  | tr -s '\t' '\n' | grep -v -e '%)' -e '^\s*$' -e Checking
+  bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/kontrola_bryly.py > kontrola.log 2>&1 || echo "kod=$?"
+tr -s '\t' '\n' < kontrola.log | grep -v -e '%)' -e '^\s*$' -e Checking
 # oczekiwane: solids=1
 # oczekiwane: solids=2
 # oczekiwane: nonmanifold=True
+# oczekiwane: kod=1
 ```
 
 ### Wariant parametryczny przez zmienne
 
 ```bash przepis
-PREFIKS=wariant DLUGOSC=120 SZEROKOSC=80 freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
+PREFIKS=wariant DLUGOSC=120 SZEROKOSC=80 bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py
 test -s wariant.step && echo wariant-utworzony
 # oczekiwane: wariant-utworzony
 ```
@@ -171,7 +173,7 @@ test -s wariant.step && echo wariant-utworzony
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga programu f3d poza zakresem tego skilla; wynik zależy od jego renderera
-freecadcmd $SKILL_DIR/scripts/model_z_otworem.py
+bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/model_z_otworem.py
 f3d --output=podglad.png --resolution=400,300 produkt.stl
 ```
 
@@ -179,6 +181,9 @@ f3d --output=podglad.png --resolution=400,300 produkt.stl
 
 - Brak `doc.recompute()` daje nieaktualne `Shape.Volume`.
 - `sys.exit()` w skrypcie gubi wydruki; przed nim `sys.stdout.flush()`.
+- Wynik `Part::Cut` po ponownym otwarciu dokumentu to `Compound` bez `CenterOfMass` (FreeCAD 1.1.3); środek masy licz z `Shape.Solids`.
+- `kontrola_bryly.py` kończy się kodem 1, gdy znajdzie problem — w potoku z `pipefail` zapisz wynik do pliku.
+- `freecadcmd plik.py` importuje skrypt jak moduł i zapisuje `__pycache__/` obok niego (także w cudzym katalogu); `scripts/uruchom.sh` uruchamia przez `runpy` bez tego śladu.
 - `Compound` z kilku brył daje nieszczelny STL (`nonmanifold=True`); scal `fuse()` i `removeSplitter()`.
 - `FreeCADGui` jest niedostępny; tylko `Part`, `PartDesign`, `Mesh`, `Draft` bez widoku.
 - Zbyt gruba siatka STL daje kanciaste otwory: do druku odchylenia 0.05 / 0.1.
@@ -194,13 +199,6 @@ Pełny katalog pułapek i łańcuchów narzędzi: `references/pulapki-i-lancuchy
 4. Przed drukiem, wyceną i wysyłką: `scripts/kontrola_bryly.py`, kod 0 (`references/kontrola-i-druk-3d.md`).
 5. Liczba trójkątów siatki (`CountFacets`) odpowiada zamierzonej gęstości.
 
-## Licencja programu
-
-FreeCAD jest wydawany na licencji GNU LGPL w wersji 2.1 lub nowszej. Użycie komercyjne jest
-dozwolone bez ograniczeń (LGPL pozwala używać programu jako narzędzia w projektach komercyjnych
-bez obowiązku publikacji własnego kodu), a model wygenerowany albo przetworzony programem pozostaje
-własnością projektu.
-
 ## Pliki paczki
 
 - [references/uruchamianie-bez-okna.md](references/uruchamianie-bez-okna.md) — sięgnij, gdy uruchamiasz `freecadcmd`, przekazujesz dane zmiennymi, diagnozujesz brak wydruku albo wybierasz między `freecadcmd` a `freecad`.
@@ -208,6 +206,7 @@ własnością projektu.
 - [references/eksport-i-siatki-stl.md](references/eksport-i-siatki-stl.md) — sięgnij, gdy wybierasz format oddania albo gęstość siatki STL.
 - [references/kontrola-i-druk-3d.md](references/kontrola-i-druk-3d.md) — sięgnij przed drukiem, wyceną lub wysyłką modelu i przy projektowaniu pod FDM.
 - [references/pulapki-i-lancuchy-narzedzi.md](references/pulapki-i-lancuchy-narzedzi.md) — sięgnij, gdy wynik jest nieaktualny albo łączysz FreeCAD z innym programem.
+- [scripts/uruchom.sh](scripts/uruchom.sh) — uruchamia każdy skrypt `.py` w freecadcmd bez zostawiania `__pycache__` w katalogu skryptu; używaj go zamiast `freecadcmd skrypt.py`.
 - [scripts/model_z_otworem.py](scripts/model_z_otworem.py) — buduje korpus z otworem i zapisuje FCStd, STEP, STL.
 - [scripts/pomiary.py](scripts/pomiary.py) — mierzy objętość, pole, wymiary i środek masy dokumentu FCStd.
 - [scripts/siatki_stl.py](scripts/siatki_stl.py) — tworzy siatkę grubą i dokładną z jednej bryły.

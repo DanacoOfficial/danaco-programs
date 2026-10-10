@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
+# skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: scripts/uruchom-skrypt.sh
 # skill: godot
-# danaco-id: danaco-id-0020
 # program: godot
 # plik: scripts/uruchom-skrypt.sh
 #

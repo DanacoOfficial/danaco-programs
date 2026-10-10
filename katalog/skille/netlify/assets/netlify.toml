@@ -1,0 +1,19 @@
+# skill: netlify
+# danaco-id: danaco-id-0312
+# program: netlify
+# plik: assets/netlify.toml
+[build]
+publish = "public"
+command = "echo budowa"
+
+[[headers]]
+for = "/*"
+[headers.values]
+X-Frame-Options = "DENY"
+
+[[redirects]]
+from = "/stara"
+to = "/"
+status = 301
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `netlify` · danaco-id-0312 · plik `assets/netlify.toml`

@@ -1,0 +1,12 @@
+# skill: vale · danaco-id: danaco-id-0468 · program: vale · plik: assets/styles/Marka/Terminologia.yml
+# Wzór słownika terminów marki: zamień listę na terminy klienta.
+extends: substitution
+message: "Użyj „%s” zamiast „%s” (słownik terminów)."
+level: error
+ignorecase: true
+swap:
+  'agent AI': 'agent'
+  'setup': 'ustawienia'
+  'customowy': 'niestandardowy'
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `vale` · danaco-id-0468 · plik `assets/styles/Marka/Terminologia.yml`

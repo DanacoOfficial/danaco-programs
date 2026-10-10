@@ -1,6 +1,7 @@
 ---
 name: uslugi-zaplecza-na-zadanie
 description: Sześć usług zaplecza uruchamianych na żądanie, per projekt, tylko na 127.0.0.1 — śledzenie OpenTelemetry (jaeger), szyna komunikatów (nats-server), broker AMQP (rabbitmq-server), REST z PostgreSQL (postgrest), wyszukiwarka pełnotekstowa (typesense-server) i PHP FastCGI (php-fpm8.5) za Caddy.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Usługi zaplecza na żądanie (jaeger, nats-server, rabbitmq-server, postgrest, typesense-server, php-fpm8.5)
@@ -394,16 +395,3 @@ nie zachowanie `ack`/`nack` klienta.
   („wyszukiwarka produktów w sklepie") pasuje bezpośrednio do kolekcji
   `produkty` użytej w tym skillu; import wsadowy JSONL nadaje się do
   regularnej synchronizacji katalogu produktów z bazy danych źródłowej.
-
-## Licencja
-
-- **jaeger** — Apache-2.0.
-- **nats-server** — Apache-2.0.
-- **rabbitmq-server** — MPL-2.0.
-- **postgrest** — MIT.
-- **typesense-server** — GPL-3.0.
-- **php-fpm8.5** — PHP License 3.01 (pakiet apt `php8.5-fpm`).
-
-Żadna z sześciu usług nie wymaga konta zewnętrznego ani klucza licencyjnego do
-uruchomienia opisanego w tym skillu — klucz API Typesense jest własny,
-definiowany lokalnie przy starcie, nie sekretem żadnej usługi chmurowej.

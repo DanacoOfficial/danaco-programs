@@ -1,1 +1,5 @@
-/usr/sbin/tcplife-bpfcc
+#!/bin/sh
+# tcplife-bpfcc: narzędzie libbpf-tools (CO-RE) z bcc 0.35.0. Wersja Pythona z pakietu bpfcc-tools
+# (/usr/sbin/tcplife-bpfcc) nie kompiluje programu BPF na jądrze 7.0, dlatego nakładka uruchamia binarkę CO-RE.
+[ "$(id -u)" -eq 0 ] || exec sudo -n "$0" "$@"
+exec /danaco-nexus/danaco-programs/diagnostyka/bcc-libbpf/bin/tcplife "$@"

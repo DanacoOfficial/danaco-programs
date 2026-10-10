@@ -12,7 +12,7 @@ temat: "Uprawnienia veeamconfig (gniazdo veeamservice.sock, grupa veeam), praca 
 
 Sięgnij po ten plik, gdy `veeamconfig` zgłasza `Permission denied` albo nie łączy się z usługą, gdy
 pracujesz na danaco-server przez SSH, oraz zawsze, gdy zlecenie dotyczy uruchomienia, zatrzymania,
-zmiany albo usunięcia zadania, kopii, repozytorium, licencji lub trybu agenta.
+zmiany albo usunięcia zadania, kopii, repozytorium lub trybu agenta.
 
 ## 1. Dlaczego potrzebny jest root
 
@@ -74,7 +74,6 @@ błędem zamiast zawiesić sesję. Bez `sudo` na danaco-server wynik jest taki s
 | `backup restore`, `point restore` | nadpisuje woluminy danymi z punktu | nie |
 | `backup mount`, `point mount` | montuje kopię w systemie plików | tak (odmontowanie) |
 | `schedule disable` | zatrzymuje kopie nocne | tak |
-| `license remove` | agent przestaje działać w trybie licencjonowanym | wymaga ponownej instalacji licencji |
 | `grabLogs`, `downloadIso`, `patchIso` | zapis dużych plików na dysku | usunięcie plików |
 
 Asystent diagnostyczny tych poleceń nie wykonuje. W raporcie opisuje rekomendację, skutek i koszt;
@@ -82,7 +81,7 @@ decyzję podejmuje właściciel.
 
 ## 6. Odczyt bez skutków ubocznych
 
-Polecenia `list`, `info`, `show`, `log`, `mode info`, `license show`, `agreement show` tylko czytają
+Polecenia `list`, `info`, `show`, `log`, `mode info` tylko czytają
 bazę agenta. Każde wywołanie dopisuje wiersze do `/var/log/veeam/config/veeamconfig.log` (rotowany
 przez agenta), co nie wpływa na kopie.
 

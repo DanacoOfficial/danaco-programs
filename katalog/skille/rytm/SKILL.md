@@ -1,8 +1,8 @@
 ---
 name: rytm
-description: "rytm: analiza brzmienia sloganu i nagłówka po polsku i angielsku – sylaby z akcentem, metrum (trochej, jamb, daktyl, amfibrach, anapest), aliteracje, rymy wewnętrzne, asonanse, symetria członów i ocena zapamiętywalności 0–100. Sięgaj po rytm przy „czy slogan dobrze brzmi i łatwo go zapamiętać”, „porównanie wariantów hasła pod kątem rytmu”, „zderzenia akcentów i nierówne człony”, „ranking sloganów z pliku”. Opcje: --plik, --sortuj, --marka, --en, --json. Rymy do hasła podaje rymy, ranking nagłówków pod kanał copy-naglowki, prawną ocenę claimów copy-claimy."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rytm (warsztat-copy): kod na potrzeby Danaco; zależności: pronouncing (BSD, CMUdict BSD-2-Clause), pyphen (LGPL, GPL lub MPL)"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+description: "Analizuje brzmienie sloganu i nagłówka po polsku i angielsku – sylaby z akcentem, metrum (trochej, jamb, daktyl, amfibrach, anapest), aliteracje, rymy wewnętrzne, asonanse, symetria członów i ocena zapamiętywalności 0–100. Sięgaj po rytm przy „czy slogan dobrze brzmi i łatwo go zapamiętać”, „porównanie wariantów hasła pod kątem rytmu”, „zderzenia akcentów i nierówne człony”, „ranking sloganów z pliku”. Opcje: --plik, --sortuj, --marka, --en, --json. Rymy do hasła podaje rymy, ranking nagłówków pod kanał copy-naglowki, prawną ocenę claimów copy-claimy."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0448
   program: rytm
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -85,7 +84,7 @@ Potrafi też uszeregować wiele wariantów z pliku od najlepszego.
 ### Gdzie działa
 
 - Program działa wyłącznie na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dokumenty`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Wynik pojawia się w czasie krótszym niż sekunda.
 
 ## 4. Opcje i wzorce wywołań
@@ -291,16 +290,9 @@ rytm --plik hasla-klienta.txt --sortuj
 - Slogan mieści się w limicie kanału (`copy-limity`).
 - Ranking zapisano w katalogu projektu razem z datą.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-Program `rytm` powstał na potrzeby Danaco.
-Korzysta z pakietu pronouncing (BSD) z CMUdict (BSD-2-Clause) oraz z pyphen (LGPL, GPL lub MPL), który dostarcza wzorce dzielenia na sylaby.
-
-Wynik analizy nie podlega licencjom zależności.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Ocena jednego hasła
+### 9.1. Ocena jednego hasła
 
 1. Zapisz hasło w cudzysłowie.
 2. Uruchom `rytm "hasło"`.
@@ -308,7 +300,7 @@ Wynik analizy nie podlega licencjom zależności.
 4. Znajdź zderzenia akcentów (XX) i nierówne człony.
 5. Popraw hasło i oceń ponownie.
 
-### 10.2. Ranking wariantów
+### 9.2. Ranking wariantów
 
 1. Zapisz warianty w pliku, jeden w wierszu.
 2. Uruchom `rytm --plik warianty.txt --sortuj`.
@@ -316,7 +308,7 @@ Wynik analizy nie podlega licencjom zależności.
 4. Dla pozostałych sprawdź rymy (`rymy`) i synonimy.
 5. Wybierz 2–4 warianty różnych kątów.
 
-### 10.3. Poprawa brzmienia
+### 9.3. Poprawa brzmienia
 
 1. Sprawdź, które składniki oceny są niskie.
 2. Dla niskiej symetrii wyrównaj liczbę sylab w członach.
@@ -324,20 +316,20 @@ Wynik analizy nie podlega licencjom zależności.
 4. Dla niskiego rytmu usuń zderzenie akcentów.
 5. Zapisz ocenę przed i po poprawce.
 
-### 10.4. Hasło z marką
+### 9.4. Hasło z marką
 
 1. Uruchom `rytm "hasło" --marka MARKA`.
 2. Sprawdź wiersz „marka: jest”.
 3. Szukaj rymów do marki: `rymy MARKA --rodzaj dokladne przyblizone asonanse`.
 4. Umieść markę w miejscu akcentowanym.
 
-### 10.5. Slogan angielski
+### 9.5. Slogan angielski
 
 1. Uruchom `rytm "slogan" --en`.
 2. Rymy: `rymy SŁOWO --en`.
 3. Sprawdź, czy akcenty słów funkcyjnych (the, of, to) nie zaburzają rytmu.
 
-### 10.6. Od briefu do zwycięzcy
+### 9.6. Od briefu do zwycięzcy
 
 1. Brief w jednym zdaniu: dla kogo, jaki problem, jaka obietnica, jaki dowód.
 2. Kąty komunikacji (5–8): korzyść, ból, wynik liczbowy, szybkość, emocja, dowód, nowość, przeciwnik, ciekawość, oszczędność.
@@ -347,7 +339,7 @@ Wynik analizy nie podlega licencjom zależności.
 6. Kontrole: `copy-claimy`, `copy-limity`, `copy-ton`.
 7. Test: 2–4 finalistów różnych kątów (`copy-ab`).
 
-### 10.7. Hasło dwuczłonowe z rymem
+### 9.7. Hasło dwuczłonowe z rymem
 
 1. Zbuduj pierwszy człon z obietnicą.
 2. Znajdź rym do jego ostatniego słowa (`rymy`).
@@ -355,21 +347,21 @@ Wynik analizy nie podlega licencjom zależności.
 4. Oceń `rytm` i porównaj symetrię członów.
 5. Skróć lub wydłuż drugi człon, jeśli symetria jest niska.
 
-### 10.8. Sprawdzenie akcentów na głos
+### 9.8. Sprawdzenie akcentów na głos
 
 1. Wypisz sylaby z wyniku `rytm` i przeczytaj hasło na głos.
 2. Sprawdź, czy akcent w czytaniu zgadza się z wielkimi literami.
 3. Jeśli nie, hasło zawiera wyraz obcy lub wyjątek; traktuj wzór orientacyjnie.
 4. Zaufaj uchu, gdy narzędzie się myli co do akcentu.
 
-### 10.9. Porównanie przed i po poprawce
+### 9.9. Porównanie przed i po poprawce
 
 1. Zapisz ocenę wersji pierwszej.
 2. Wprowadź jedną zmianę (słowo, kolejność, sylaby).
 3. Oceń ponownie i zapisz różnicę.
 4. Zatrzymaj zmianę, która poprawia ocenę, bez utraty sensu.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -387,7 +379,7 @@ Wynik analizy nie podlega licencjom zależności.
 | klityka | wyraz bez własnego akcentu |
 | zderzenie akcentów | dwie sąsiednie sylaby akcentowane (XX) |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Skąd bierze się ocena?**
 Z czterech składników: krótkość, rytm, brzmienie, symetria; opcjonalnie marka.
@@ -434,7 +426,7 @@ Tak, ale ocena krótkości będzie niska; nagłówki pod kanał rankinguje `copy
 **Jak zapisać wyniki rankingu?**
 Przekieruj wynik do pliku w katalogu projektu albo użyj `--json`.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Hasło ocenione `rytm` i przeczytane na głos.
 - [ ] Zderzenia akcentów usunięte lub uzasadnione.
@@ -446,7 +438,7 @@ Przekieruj wynik do pliku w katalogu projektu albo użyj `--json`.
 - [ ] Wyniki zapisane w katalogu projektu.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

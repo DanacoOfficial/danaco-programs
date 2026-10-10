@@ -1,0 +1,3 @@
+#!/bin/sh
+# Typesense: wyszukiwarka pelnotekstowa z literowkami i facetami (usluga na zadanie; dane w katalogu projektu).
+exec /danaco-nexus/danaco-programs/serwery/typesense/program/typesense-server "$@"

@@ -1,8 +1,8 @@
 ---
 name: sparqlquery
 description: "sparqlquery (rdflib 7.6): zapytania SPARQL (SELECT, ASK, CONSTRUCT, DESCRIBE) do lokalnych plików RDF, standardowego wejścia albo zdalnych punktów końcowych SPARQL; wynik JSON, CSV, TSV, XML lub Turtle. OBOWIĄZKOWO użyj, gdy trzeba zadać zapytanie SPARQL do pliku Turtle, N-Triples, RDF/XML lub JSON-LD, wyciągnąć z grafu RDF tabelę CSV, sprawdzić regułę jakości danych zapytaniem albo odpytać zdalny punkt końcowy SPARQL. Do samej konwersji formatów służy rdfpipe, do zwykłego JSON bez RDF jq, a do dużych baz trójek (dziesiątki milionów) nie rdflib w pamięci. Zawsze podawaj format wyniku opcją f."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program sparqlquery (rdflib): BSD-3-Clause"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0216
   program: sparqlquery
@@ -41,7 +41,7 @@ Najważniejsze cechy:
 | wyciągnięcie tabeli CSV z grafu RDF | `sparqlquery -f csv` | |
 | reguła jakości danych jako zapytanie | `sparqlquery` | pusty wynik oznacza brak naruszeń |
 | zamiana formatu RDF | `rdfpipe` | nie zapytanie |
-| sprawdzenie, że dwa pliki to ten sam graf | `rdfgraphisomorphism` | kod 0 oznacza zgodność |
+| sprawdzenie, że dwa pliki to ten sam graf | `rdflib.compare.isomorphic` w Pythonie | `rdfgraphisomorphism` z rdflib 7.6.0 kończy się wyjątkiem |
 | diagram całego grafu | `rdf2dot` | z `dot` |
 | diagram schematu RDFS lub OWL | `rdfs2dot` | tylko klasy i właściwości |
 | zwykły JSON bez RDF | `jq` | |
@@ -66,7 +66,7 @@ użyj `rdfpipe`.
 | Polecenie | `sparqlquery` |
 | Ścieżka | `/danaco-nexus/danaco-programs/bin/sparqlquery` |
 | Środowisko | `/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko` (rdflib 7.6 jako zależność) |
-| Pozostałe polecenia rdflib | `rdfpipe`, `rdf2dot`, `rdfs2dot`, `rdfgraphisomorphism` |
+| Pozostałe polecenia rdflib | `rdfpipe`, `rdf2dot`, `rdfs2dot` |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Test działania | zapytanie ASK na jednej trójce ze standardowego wejścia |
 
@@ -172,11 +172,11 @@ SELECT (AVG(?w) AS ?srednia) WHERE { ?s ex:wiek ?w }' "$SKILL_DIR/assets/g.ttl" 
 
 ### Przepis 9: reguła jakości jako zapytanie
 
-Każdy `Pracownik` musi mieć imię. Wynik z samym nagłówkiem (jeden wiersz) oznacza brak naruszeń.
+Każdy `Pracownik` musi mieć imię. Wynik z samym nagłówkiem (jeden niepusty wiersz) oznacza brak naruszeń; CSV kończy się pustym wierszem, więc licz `grep -c .`, nie `wc -l`.
 
 ```bash przepis
 sparqlquery -f csv -q 'PREFIX ex: <http://przyklad.pl/>
-SELECT ?s WHERE { ?s a ex:Pracownik FILTER NOT EXISTS { ?s ex:imie ?i } }' "$SKILL_DIR/assets/g.ttl" 2>/dev/null | wc -l
+SELECT ?s WHERE { ?s a ex:Pracownik FILTER NOT EXISTS { ?s ex:imie ?i } }' "$SKILL_DIR/assets/g.ttl" 2>/dev/null | grep -c .
 # oczekiwane: 1
 ```
 
@@ -231,7 +231,7 @@ python-web skrypt-dataset.py
 
 1. Użyj `CONSTRUCT` i `-f turtle`.
 2. Nadaj czytelne prefiksy: `rdfpipe -i turtle -o turtle --ns=ex=... plik.ttl`.
-3. Sprawdź wynik `rdfgraphisomorphism` względem oczekiwanego grafu.
+3. Porównaj wynik z oczekiwanym grafem przez `rdflib.compare.isomorphic` w Pythonie środowiska (`rdfgraphisomorphism` z rdflib 7.6.0 kończy się wyjątkiem `TypeError`).
 
 ### D. Warunek w skrypcie
 
@@ -285,7 +285,7 @@ python-web skrypt-dataset.py
 
 1. `rdfpipe` zmienia format i nadaje prefiksy wynikom.
 2. `jq` przetwarza wynik JSON, `duckdb` i `qsv` wynik CSV.
-3. `rdfgraphisomorphism` kontroluje zgodność grafów.
+3. Zgodność grafów kontroluje `rdflib.compare.isomorphic` w Pythonie środowiska (`rdfgraphisomorphism` z rdflib 7.6.0 kończy się wyjątkiem `TypeError`).
 4. `rdf2dot`, `rdfs2dot` i `dot` rysują graf lub schemat.
 5. `curl` obsługuje punkty końcowe z własnym User-Agent.
 6. `python-web` pozwala na wiele zapytań do jednego grafu i grafy nazwane.
@@ -434,9 +434,7 @@ Nie dla prostych zapytań; Python jest potrzebny do grafów nazwanych i wielu za
 
 `sparqlquery` odpowiada na zapytania do grafu, ale nie ocenia jakości ani prawdziwości danych. Brak wyniku nie
 znaczy, że informacji nie ma w świecie, tylko że nie ma jej w wczytanym grafie. Przy dużych zbiorach i bazach
-trójek rdflib w pamięci nie wystarcza; zgłoś zamawiającemu potrzebę silnika grafowego. Dane RDF mają własne
-licencje (na przykład Wikidata CC0, DBpedia CC BY-SA), które trzeba sprawdzić przed publikacją połączonych
-zbiorów.
+trójek rdflib w pamięci nie wystarcza; zgłoś zamawiającemu potrzebę silnika grafowego.
 
 ## Pliki paczki
 
@@ -445,11 +443,6 @@ zbiorów.
 - `references/wydajnosc-i-integracje.md`: sięgnij po nią, gdy zapytanie jest wolne lub pamięciożerne, wykonujesz
   wiele zapytań do jednego grafu, używasz N-Triples w potokach albo łączysz wynik z `jq` i `duckdb`.
 - `assets/g.ttl`: użyj go jako przykładowego grafu (22 trójki) do prób i przepisów.
-
-## Licencja programu
-
-rdflib jest wydawany na licencji BSD-3-Clause, bez ograniczeń użycia komercyjnego. Graphviz (`dot`), używany do
-rysunków z poleceniami pokrewnymi, jest na licencji EPL-1.0. Dane RDF mają własne licencje.
 
 ---
 

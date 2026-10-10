@@ -1,4 +1,8 @@
 #!/bin/bash
+# skill: ocr-vlm
+# danaco-id: danaco-id-0422
+# program: ocr-vlm
+# plik: scripts/przetworz-strone.sh
 # przetworz-strone.sh: lancuch OCR dla jednej albo wielu stron (obraz lub PDF):
 #   1. (PDF) pdftoppm -r 300 -png - rozbicie na strony PNG
 #   2. wykrycie i korekta obrotu strony (tesseract --psm 0 + magick -rotate)
@@ -64,3 +68,6 @@ for surowa in "$wyniki"/surowa-*.png; do
   fi
 done
 echo "Gotowe: $wyniki" >&2
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ocr-vlm` · danaco-id-0422 · plik `scripts/przetworz-strone.sh`

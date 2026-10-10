@@ -1,0 +1,36 @@
+{
+  "_plik": {
+    "skill": "meshcentral",
+    "danaco-id": "danaco-id-0304",
+    "program": "meshcentral",
+    "plik": "assets/config-bezpieczny.json"
+  },
+  "settings": {
+    "cert": "127.0.0.1",
+    "port": 28180,
+    "portBind": "127.0.0.1",
+    "redirPort": 0,
+    "mpsPort": 0,
+    "WANonly": true,
+    "selfUpdate": false,
+    "autoBackup": {
+      "backupPath": "KOPIE",
+      "backupIntervalHours": 24,
+      "keepLastDaysBackup": 10
+    }
+  },
+  "domains": {
+    "": {
+      "title": "Pomoc zdalna",
+      "newAccounts": false,
+      "passwordRequirements": {
+        "min": 12,
+        "upper": 1,
+        "lower": 1,
+        "numeric": 1,
+        "force2factor": true
+      }
+    }
+  },
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `meshcentral` · danaco-id-0304 · plik `assets/config-bezpieczny.json`"
+}

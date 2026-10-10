@@ -1,8 +1,8 @@
 ---
 name: benchstat
-description: "benchstat (golang.org/x/perf): statystycznie porównuje wyniki go test -bench z dwóch przebiegów (przed i po zmianie), liczy medianę, przedział i p-wartość, żeby odróżnić realną zmianę wydajności od szumu pomiaru. Sięgaj po benchstat przy „czy zmiana przyspieszyła kod Go”, „porównanie benchmarków Go z p-wartością”, „regresja wydajności w benchmarku Go”. Jeden pomiar nie wystarcza: zbieraj go test -bench=. -count=10 do przed.txt i po.txt na nieobciążonej maszynie, z tym samym count i tymi samymi benchmarkami, potem benchstat przed.txt po.txt. Przyczynę wolnego kodu wskaże pprof, nie benchstat; atrapy interfejsów generuje mockery, graf zależności pakietów goda."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program benchstat (golang.org/x/perf): BSD-3-Clause"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-kod, narzędzie uruchom"
+description: "Statystycznie porównuje wyniki go test -bench (benchstat z golang.org/x/perf): mediana, przedział ufności i p-wartość dla czasu, B/op i allocs/op, znak ~ przy różnicy w granicach szumu, porównanie plików przed i po albo wariantów z jednego pliku (-col /klucz), filtr benchmarków, etykiety kolumn. Używaj zawsze, gdy trzeba ocenić, czy zmiana przyspieszyła albo spowolniła kod Go, przy regresji wydajności w benchmarku, przy raporcie wydajności do przeglądu kodu i przy wyborze szybszego wariantu implementacji. Przyczynę wolnego kodu pokazuje pprof, nie benchstat."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0641
   program: benchstat
@@ -13,438 +13,135 @@ metadata:
 
 # benchstat — statystyczne porównanie benchmarków Go
 
-## Spis treści
+Pojedynczy wynik benchmarku zawiera szum (obciążenie serwera, planista, pamięć podręczna). benchstat bierze
+wiele powtórzeń z każdego pliku, liczy medianę i przedział, a test Manna-Whitneya mówi, czy różnica jest
+istotna. Wniosek „przyspieszyło o 12%” bez p-wartości nie jest wnioskiem.
 
-1. Do czego służy i kiedy go użyć
-2. Kiedy inny program
-3. Instalacja i ścieżki na serwerze
-4. Opcje i wzorce wywołań
-5. Zasady pracy
-6. Przepisy
-7. Najczęstsze pułapki
-8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+## Na tym serwerze
 
-## 1. Do czego służy i kiedy go użyć
-
-`benchstat` porównuje statystycznie wyniki `go test -bench` z dwóch zestawów pomiarów.
-Liczy medianę i przedział oraz p-wartość między zestawami.
-Dzięki temu odróżnisz realną zmianę wydajności od szumu pomiaru.
-
-Jeden pomiar benchmarku nie wystarcza do wniosku.
-`benchstat` wymaga wielu powtórzeń (`-count`) w każdym z dwóch plików.
-
-Program należy do rodziny pracy nad dużymi bazami kodu Go.
-Pozostałe programy rodziny to `goda` i `mockery`.
-
-### Kiedy użyć `benchstat`
-
-- czy zmiana przyspieszyła kod Go (przed i po);
-- porównanie benchmarków Go z p-wartością;
-- raport wydajności dla zmiany;
-- wykrywanie regresji wydajności w benchmarku Go.
-
-### Kiedy nie używać
-
-- Pojedynczy, niestabilny pomiar: najpierw zbierz powtórzenia.
-- Szukanie przyczyny wolnego kodu: `pprof`.
-- Pomiar całego programu z zewnątrz: narzędzia wydajnościowe spoza Go.
-- Benchmarki innych języków: osobne narzędzia.
-
-## 2. Kiedy inny program
-
-| Zadanie | Narzędzie | Uwaga |
-|---|---|---|
-| profilowanie kodu Go | `pprof` | pokazuje, gdzie kod traci czas |
-| zbieranie pomiarów | `go test -bench` | źródło plików dla `benchstat` |
-| graf zależności pakietów Go | `goda` | druga część rodziny |
-| atrapy interfejsów Go | `mockery` | trzecia część rodziny |
-| testy z raportem | `gotestsum` | uruchamianie testów |
-| graf wywołań funkcji | `go-callvis` | inny poziom niż pakiety |
-
-## 3. Instalacja i ścieżki na serwerze
-
-| Co | Wartość |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| Polecenie w `PATH` | `/danaco-nexus/danaco-programs/bin/benchstat` |
-| Wersja | golang.org/x/perf v0.0.0-20260929162123-406019bb8b68 |
-| Opis w rejestrze | `danaco-id-0641`, dział `kod` |
-| Dane próbne paczki | `/danaco-nexus/danaco-programs/katalog/skille/benchstat/assets` |
+| polecenie | `benchstat` → `/danaco-nexus/danaco-programs/bin/benchstat` |
+| wersja | `golang.org/x/perf v0.0.0-20260929162123-406019bb8b68` |
+| kod wyjścia | **0 także przy braku pliku** (`open …: no such file or directory` na stderr) — w skryptach sprawdzaj pliki sam |
+| obciążenie | serwer współdzielony: wyniki mają większy rozrzut; zbieraj `-count=10` i oba przebiegi tuż po sobie |
 
-### Gdzie działa
+## Kiedy benchstat, a kiedy inny program
 
-- Program działa na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-kod`.
-- Czyta pliki z wynikami `go test -bench` i wypisuje porównanie na standardowe wyjście.
-- Pliki pomiarów zapisuj w katalogu projektu lub w `$TMPDIR`.
-- Pomiary zbieraj na maszynie bez dodatkowego obciążenia.
-
-## 4. Opcje i wzorce wywołań
-
-```
-benchstat PRZED.txt PO.txt
-```
-
-| Element | Znaczenie |
+| Zadanie | Program |
 |---|---|
-| `PRZED.txt` | wynik `go test -bench` sprzed zmiany |
-| `PO.txt` | wynik `go test -bench` po zmianie |
-| `-h` | pomoc programu |
+| czy różnica przed/po jest istotna | **benchstat** |
+| zebranie pomiarów | `go test -run '^$' -bench . -benchmem -count=10` |
+| gdzie kod traci czas lub alokuje | `pprof` |
+| pomiar całego polecenia z zewnątrz | `hyperfine` |
 
-Zbieranie pomiarów: `go test -bench=. -count=10 ./pakiet > plik.txt`.
-Interpretację wyniku opisuje `references/pomiary-i-interpretacja.md`.
-Raport i powiązania: `references/raport-wydajnosci-i-powiazania.md`.
+## Opcje
 
-### Wzorce wywołań
-
-Zebranie pomiarów przed zmianą:
-
-```
-go test -bench=. -count=10 ./... > przed.txt
-```
-
-Zebranie pomiarów po zmianie:
-
-```
-go test -bench=. -count=10 ./... > po.txt
-```
-
-Porównanie:
-
-```
-benchstat przed.txt po.txt
-```
-
-### Czytanie wyniku
-
-| Element | Znaczenie |
+| Opcja | Działanie |
 |---|---|
-| mediana z każdego pliku | typowa wartość benchmarku |
-| przedział | rozrzut pomiarów |
-| p-wartość | ocena, czy różnica jest istotna |
-| tylda zamiast zmiany procentowej | różnica nieistotna, w granicach szumu |
+| `etykieta=plik` | nazwa kolumny zamiast ścieżki pliku (`przed=a.txt po=b.txt`) |
+| `-col /klucz` | kolumny według klucza podbenchmarku (`BenchmarkX/metoda=plus`) — porównanie wariantów z jednego pliku |
+| `-row`, `-table` | podział na wiersze i tabele (domyślnie `.fullname`, `.config`) |
+| `-filter 'zapytanie'` | tylko pasujące benchmarki, np. `.name:Suma`, `/metoda:plus` |
+| `-alpha 0.01` | próg istotności (domyślnie 0.05) |
+| `-confidence 0.99` | poziom przedziału (domyślnie 0.95) |
+| `-ignore klucze` | pomija różnice w kluczach konfiguracji (np. `cpu`, `goos`) |
+| `-format csv` | CSV; ostrzeżenia na stderr |
 
-## 5. Zasady pracy
+## Czytanie wyniku
 
-- **Wiele powtórzeń.** `-count=10` w obu przebiegach.
-- **Ten sam `count`.** Porównywalna liczba próbek.
-- **Te same benchmarki.** Benchmark tylko w jednym pliku nie ma pary.
-- **Wolna maszyna.** Obciążenie fałszuje wynik.
-- **Ta sama wersja Go.** Zmiana kompilatora zmienia wydajność.
-- **Wniosek z p-wartości.** Mała p-wartość oznacza różnicę istotną.
-- **Przyczyna to praca dla profilera.** `pprof` pokaże, gdzie kod traci czas.
-- **Pliki w projekcie.** Katalog domowy jest zamknięty do zapisu.
+```
+       │    przed     │                 po                  │
+       │    sec/op    │   sec/op     vs base                │
+Suma-8   1202.5n ± 1%   901.5n ± 0%  -25.03% (p=0.000 n=10)
+```
 
-### Jak działa program
+- `1202.5n ± 1%` — mediana i połowa przedziału ufności względem mediany.
+- `-25.03%` — zmiana względem pierwszej kolumny (bazy); ujemna przy `sec/op` to przyspieszenie.
+- `~` zamiast procentu — różnica w granicach szumu (p ≥ alpha); nie raportuj jej jako zmiany.
+- `n=10` — liczba próbek; przy n < 4 benchstat nie poda istotności.
+- Z `-benchmem` dochodzą tabele `B/op` i `allocs/op`.
 
-1. Program wczytuje oba pliki z wynikami `go test -bench`.
-2. Grupuje pomiary według benchmarków.
-3. Dla każdego benchmarku liczy medianę, przedział i p-wartość.
-4. Wypisuje tabelę porównania.
+## Przepisy
 
-### Warunki rzetelnego porównania
-
-| Warunek | Powód |
-|---|---|
-| maszyna bez dodatkowego obciążenia | obciążenie fałszuje wynik |
-| ten sam `count` | porównywalna liczba próbek |
-| te same benchmarki | para do porównania |
-| ta sama wersja Go | wpływ kompilatora |
-
-## 6. Przepisy
-
-Przepisy używają danych próbnych paczki (`assets/przed.txt`, `assets/po.txt`) i małego modułu Go (`assets/modul-probny`).
-Dane próbne są wejściami sztucznymi, a nie prawdziwym pomiarem.
-
-### 6.1. Próba działania z rejestru
+### Porównanie dwóch plików z etykietami
 
 ```bash przepis
-benchstat -h > /dev/null 2>&1 && echo benchstat-dziala
-# oczekiwane: benchstat-dziala
+benchstat przed="$SKILL_DIR/assets/przed.txt" po="$SKILL_DIR/assets/po.txt" | tail -3
+# oczekiwane: │    przed     │                 po                  │
+# oczekiwane: Suma-8   1202.5n ± 1%   901.5n ± 0%  -25.03% (p=0.000 n=10)
 ```
 
-### 6.2. Porównanie zawiera p-wartość
+Pliki w `assets/` są sztuczne (do ćwiczeń); wiersze zaczynające się od `#` benchstat pomija.
+
+### Brak różnicy i brak pliku
 
 ```bash przepis
-benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/p=/ {print "jest-p-wartosc"; exit}'
-# oczekiwane: jest-p-wartosc
+benchstat a="$SKILL_DIR/assets/przed.txt" b="$SKILL_DIR/assets/przed.txt" | tail -1 | grep -o '~ (p=1.000 n=10)'
+benchstat nie-ma.txt "$SKILL_DIR/assets/po.txt" 2>&1 | head -1
+echo "kod=$?"
+# oczekiwane: ~ (p=1.000 n=10)
+# oczekiwane: open nie-ma.txt: no such file or directory
+# oczekiwane: kod=0
 ```
 
-### 6.3. Porównanie wymienia benchmark
+Kod 0 przy braku pliku oznacza, że skrypt CI musi sam sprawdzić `test -s przed.txt`.
+
+### Warianty z jednego pliku (-col)
 
 ```bash przepis
-benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt 2>&1 | awk '/Suma/ {print "benchmark-porownany"; exit}'
-# oczekiwane: benchmark-porownany
+{ echo 'pkg: przyklad'
+  for i in 1 2 3 4 5 6; do
+    echo "BenchmarkSklej/metoda=plus-8 1000 $((5000+i*10)) ns/op 4096 B/op 20 allocs/op"
+    echo "BenchmarkSklej/metoda=builder-8 1000 $((1200+i*5)) ns/op 512 B/op 3 allocs/op"
+  done; } > wyniki.txt
+benchstat -col /metoda wyniki.txt | grep -E 'Sklej-8' | head -2
+# oczekiwane: -75.82% (p=0.002 n=6)
+# oczekiwane: -87.50% (p=0.002 n=6)
 ```
 
-### 6.4. Plik porównany ze sobą nie daje istotnej różnicy
+Podbenchmarki `b.Run("metoda=plus", …)` dają klucz `/metoda`; jeden przebieg `go test` porównuje wtedy
+warianty bez przełączania gałęzi.
+
+### Pomiar na prawdziwym benchmarku
 
 ```bash przepis
-benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt 2>&1 | awk '/~/ {print "brak-roznicy"; exit}'
-# oczekiwane: brak-roznicy
+# limit: 300
+cp -r "$SKILL_DIR/assets/modul-probny" modul
+(cd modul && GOMAXPROCS=4 go test -run '^$' -bench . -benchmem -count 5 ./domena) > przed.txt
+(cd modul && GOMAXPROCS=4 go test -run '^$' -bench . -benchmem -count 5 ./domena) > po.txt
+grep -c '^BenchmarkSuma' przed.txt
+benchstat przed.txt po.txt | grep -c 'n=5'
+# oczekiwane: 5
+# oczekiwane: 3
 ```
 
-### 6.5. Kod wyjścia porównania
+Dwa przebiegi tego samego kodu zwykle dają `~`. Jeśli wychodzi „istotna” różnica, serwer był obciążony —
+powtórz pomiar, zanim cokolwiek ogłosisz.
 
-```bash przepis
-benchstat /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/przed.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1
-echo "kod: $?"
-# oczekiwane: kod: 0
-```
+## Zasady rzetelnego porównania
 
-### 6.6. Brak pliku kończy się błędem
+- Ten sam `-count` (co najmniej 10 przy wnioskach), te same benchmarki, ta sama wersja Go w obu przebiegach.
+- Oba przebiegi tuż po sobie, z `GOMAXPROCS` ustawionym tak samo; na współdzielonym serwerze najlepiej
+  przeplatane (`-count 1` w pętli na zmianę dla obu wersji, wyniki dopisywane do dwóch plików).
+- Zmiana kodu między przebiegami jedyną zmianą: bez aktualizacji zależności i innych flag.
+- W raporcie podaj tabelę benchstat, polecenie pomiaru, `go version` i liczbę powtórzeń.
 
-```bash przepis
-benchstat nie-ma-takiego-pliku.txt /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/po.txt > /dev/null 2>&1 || echo blad-oczekiwany
-# oczekiwane: blad-oczekiwany
-```
-
-### 6.7. Zebranie pomiarów benchmarku
-
-```bash przepis
-cp -r /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/modul-probny modul
-(cd modul && go test -bench=. -count=5 ./domena) 2>&1 | awk '/^BenchmarkSuma/ {n++} END {print "pomiarow: " n}'
-# oczekiwane: pomiarow: 5
-```
-
-### 6.8. Porównanie dwóch zebranych przebiegów
-
-```bash przepis
-cp -r /danaco-nexus/danaco-programs/katalog/skille/benchstat/assets/modul-probny modul
-(cd modul && go test -bench=. -count=5 ./domena) > przed.txt 2>&1
-(cd modul && go test -bench=. -count=5 ./domena) > po.txt 2>&1
-benchstat przed.txt po.txt 2>&1 | awk '/p=/ {print "jest-p-wartosc"; exit}'
-# oczekiwane: jest-p-wartosc
-```
-
-### 6.9. Porównanie na prawdziwym repozytorium
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga repozytorium Go z benchmarkami i dwóch wersji kodu do porównania
-go test -bench=. -count=10 ./... > przed.txt
-go test -bench=. -count=10 ./... > po.txt
-benchstat przed.txt po.txt
-```
-
-## 7. Najczęstsze pułapki
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| wynik zmienia się między uruchomieniami | maszyna pod obciążeniem | powtórz na wolnej maszynie |
-| brak p-wartości lub szeroki przedział | zbyt mało powtórzeń | zwiększ `count` |
-| benchmark bez pary w porównaniu | inna lista benchmarków | porównuj te same benchmarki |
-| wniosek z jednego pomiaru | brak powtórzeń | `-count=10` |
-| porównanie różnych wersji Go | zmieniony toolchain | ta sama wersja w obu przebiegach |
-| błąd odczytu pliku | zła ścieżka | popraw ścieżkę |
-| plik z innym formatem | to nie jest wynik `go test -bench` | zbierz pomiary poleceniem `go test -bench` |
-| mała zmiana uznana za regresję | różnica w granicach szumu | sprawdź p-wartość i przedział |
+| `~` mimo widocznej różnicy średnich | za mało próbek albo duży rozrzut | `-count 10` lub więcej, spokojniejszy moment |
+| „istotna” różnica dla identycznego kodu | obciążenie serwera między przebiegami | przebiegi przeplatane, powtórzenie |
+| benchmark bez pary | inna lista benchmarków w plikach | ten sam `-bench` w obu przebiegach |
+| kolumny nazwane długimi ścieżkami | brak etykiet | `przed=plik po=plik` |
+| tabele rozbite na kilka | różne `cpu`, `goos` w plikach | `-ignore cpu` albo pomiar na tej samej maszynie |
+| skrypt nie zauważył braku pliku | kod wyjścia 0 | `test -s plik` przed porównaniem |
 
-## 8. Weryfikacja wyniku
+## Pliki paczki
 
-- Oba pliki powstały tym samym poleceniem i z tym samym `count`.
-- Pomiary zebrano na maszynie bez dodatkowego obciążenia.
-- Wynik zawiera p-wartość dla każdego benchmarku.
-- Zmiany bez istotnej różnicy są oznaczone tyldą.
-- Wniosek opiera się na p-wartości i przedziale, a nie na pojedynczej wartości.
-- Wersja Go jest taka sama w obu przebiegach.
-- Pliki pomiarów leżą w katalogu projektu lub w `$TMPDIR`.
-- Raport zawiera wynik porównania.
-
-## 9. Licencja programu
-
-`benchstat` pochodzi z pakietu `golang.org/x/perf` i jest udostępniany na licencji BSD-3-Clause.
-Licencja zezwala na dowolne użycie, w tym komercyjne.
-
-Program nie zawiera modeli ani danych z osobną licencją.
-Pomiary opisują kod projektu, więc dziedziczą jego poufność.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Czy zmiana przyspieszyła kod
-
-1. Zbierz pomiary przed zmianą: `go test -bench=. -count=10 ./pakiet > przed.txt`.
-2. Zastosuj zmianę.
-3. Zbierz pomiary po zmianie tym samym poleceniem do `po.txt`.
-4. Uruchom `benchstat przed.txt po.txt`.
-5. Odczytaj p-wartość i przedział dla każdego benchmarku.
-
-### 10.2. Raport wydajności dla zmiany
-
-1. Wykonaj procedurę 10.1.
-2. Wklej wynik do opisu zmiany.
-3. Opisz zmiany istotne i benchmarki bez istotnej różnicy.
-4. Zapisz wersję Go i warunki pomiaru.
-
-### 10.3. Wykrywanie regresji
-
-1. Zapisz pomiary z gałęzi głównej jako plik odniesienia.
-2. Zbierz pomiary dla zmiany.
-3. Porównaj z plikiem odniesienia.
-4. Zmianę z istotnym pogorszeniem przejrzyj przed scaleniem.
-
-### 10.4. Wynik niestabilny
-
-1. Sprawdź obciążenie maszyny.
-2. Zwiększ `count`.
-3. Powtórz oba przebiegi.
-4. Jeśli przedział nadal jest szeroki, uruchom pomiar na innej maszynie.
-
-### 10.5. Szukanie przyczyny
-
-1. Potwierdź regresję poleceniem `benchstat`.
-2. Uruchom profilowanie `pprof` dla wolnego benchmarku.
-3. Zlokalizuj funkcję, która traci czas.
-4. Popraw kod i powtórz porównanie.
-
-### 10.6. Porównanie kilku wariantów
-
-1. Zbierz pomiary dla każdego wariantu do osobnego pliku.
-2. Porównuj warianty parami.
-3. Wybierz wariant z istotną poprawą.
-4. Zapisz wybór w opisie zmiany.
-
-### 10.7. Ćwiczenie na danych próbnych
-
-1. Uruchom `benchstat assets/przed.txt assets/po.txt`.
-2. Odczytaj p-wartość i różnicę.
-3. Porównaj `przed.txt` samo ze sobą i zobacz tyldę.
-
-### 10.8. Kontrola przed oddaniem
-
-1. Sprawdź, czy oba pliki pochodzą z tego samego polecenia.
-2. Sprawdź p-wartości i przedziały.
-3. Zapisz parametry w raporcie dostawy.
-
-### 10.9. Sprzątanie
-
-1. Usuń pliki pomiarów próbnych poleceniem `rm`.
-2. Zostaw plik odniesienia, jeśli jest używany w CI.
-
-### 10.10. Zebranie pomiarów dla jednego pakietu
-
-1. Przejdź do korzenia modułu Go.
-2. Uruchom `go test -bench=. -count=10 ./pakiet > przed.txt`.
-3. Sprawdź, że plik zawiera dziesięć wierszy dla każdego benchmarku.
-4. Powtórz to samo polecenie po zmianie, zapisując wynik do `po.txt`.
-5. Porównaj pliki poleceniem `benchstat`.
-
-### 10.11. Filtrowanie benchmarków
-
-1. Ogranicz uruchomienie do wybranego benchmarku opcją `-bench=NazwaBenchmarku`.
-2. Zachowaj w obu przebiegach ten sam wzorzec.
-3. Sprawdź, że oba pliki zawierają ten sam benchmark.
-4. Porównaj pliki poleceniem `benchstat`.
-
-### 10.12. Porównanie przed i po scaleniu gałęzi
-
-1. Zbierz pomiary na gałęzi głównej przed scaleniem.
-2. Scal zmianę.
-3. Zbierz pomiary na gałęzi głównej po scaleniu.
-4. Porównaj pliki i zapisz wynik w opisie wydania.
-
-### 10.13. Wynik do dokumentacji projektu
-
-1. Zapisz wynik `benchstat` do pliku tekstowego w katalogu dokumentacji.
-2. Dodaj wersję Go, opis maszyny i polecenie, którym zebrano pomiary.
-3. Dołącz pliki `przed.txt` i `po.txt` jako dane źródłowe.
-4. Przy kolejnej zmianie porównaj nowe pomiary z tym zapisem.
-
-### 10.14. Odrzucenie zmiany z pogorszeniem
-
-1. Odczytaj p-wartość i przedział dla pogorszonego benchmarku.
-2. Zweryfikuj wynik drugim zestawem pomiarów.
-3. Jeśli pogorszenie jest istotne, uruchom `pprof` i popraw kod.
-4. Powtórz porównanie po poprawce.
-
-### 10.15. Sprawdzenie warunków pomiaru
-
-1. Sprawdź, czy na maszynie nie działają inne zadania.
-2. Zapisz wersję Go (`go version`).
-3. Zapisz wartość `count` i polecenie pomiaru.
-4. Dołącz te informacje do raportu wydajności.
-5. Powtórz pomiar, jeśli warunki się zmieniły.
-
-## 11. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| benchmark | test wydajności w pakiecie Go |
-| `-count` | liczba powtórzeń benchmarku |
-| mediana | środkowa wartość pomiarów |
-| przedział | rozrzut pomiarów |
-| p-wartość | miara istotności różnicy |
-| szum | losowa zmienność pomiarów |
-| regresja | pogorszenie wydajności po zmianie |
-| profilowanie | szukanie, gdzie kod traci czas |
-| `ns/op` | czas jednej operacji w nanosekundach |
-| tylda | znak braku istotnej różnicy |
-
-## 12. Najczęstsze pytania
-
-**Do czego służy `benchstat`?**
-Do statystycznego porównania wyników `go test -bench` z dwóch przebiegów.
-
-**Dlaczego jeden pomiar nie wystarcza?**
-Wynik zawiera szum. Potrzebne są powtórzenia.
-
-**Ile powtórzeń zebrać?**
-W przykładach rejestru używa się `-count=10`.
-
-**Co oznacza p-wartość?**
-Ocenę, czy różnica między przebiegami jest istotna.
-
-**Co oznacza tylda w wyniku?**
-Różnicę nieistotną, w granicach szumu.
-
-**Czy wynik zależy od obciążenia maszyny?**
-Tak. Obciążenie fałszuje pomiary.
-
-**Czy mogę porównać różne benchmarki?**
-Nie. Porównuj te same benchmarki w obu plikach.
-
-**Czy `benchstat` wskaże, dlaczego kod jest wolny?**
-Nie. Do tego służy `pprof`.
-
-**Skąd wziąć pliki wejściowe?**
-Z poleceń `go test -bench=. -count=10`.
-
-**Czy dane próbne paczki to prawdziwy pomiar?**
-Nie. To sztuczne wejścia do ćwiczeń.
-
-**Gdzie zapisać pliki?**
-W katalogu projektu lub w `$TMPDIR`.
-
-**Czy program wymaga sieci?**
-Nie.
-
-## 13. Lista kontrolna przed oddaniem
-
-- [ ] Oba pliki zebrano tym samym poleceniem i z tym samym `count`.
-- [ ] Maszyna nie była obciążona.
-- [ ] Wersja Go była taka sama.
-- [ ] Wynik zawiera p-wartości.
-- [ ] Wniosek opiera się na p-wartości i przedziale.
-- [ ] Raport zawiera wynik porównania.
-- [ ] Pliki pomiarów leżą w projekcie lub w `$TMPDIR`.
-- [ ] Parametry zapisano w raporcie dostawy.
-- [ ] Pliki próbne usunięto poleceniem `rm`.
-
-## 14. Pliki paczki
-
-| Plik | Kiedy po niego sięgnąć |
-|---|---|
-| [references/pomiary-i-interpretacja.md](references/pomiary-i-interpretacja.md) | gdy zbierasz pomiary albo interpretujesz medianę, przedział i p-wartość |
-| [references/raport-wydajnosci-i-powiazania.md](references/raport-wydajnosci-i-powiazania.md) | gdy przygotowujesz raport wydajności, bramkę regresji lub szukasz powiązanych narzędzi |
-| [assets/przed.txt](assets/przed.txt) | dane próbne: pomiary przed zmianą |
-| [assets/po.txt](assets/po.txt) | dane próbne: pomiary po zmianie |
-| [assets/modul-probny/go.mod](assets/modul-probny/go.mod) | moduł próbny z benchmarkiem |
-| [assets/modul-probny/domena/suma.go](assets/modul-probny/domena/suma.go) | funkcja mierzona w benchmarku |
-| [assets/modul-probny/domena/suma_test.go](assets/modul-probny/domena/suma_test.go) | benchmark `BenchmarkSuma` |
+- `assets/przed.txt`, `assets/po.txt` — sztuczne wyniki `BenchmarkSuma` (10 próbek) do ćwiczeń i przepisów.
+- `assets/modul-probny/go.mod`, `assets/modul-probny/domena/suma.go`, `assets/modul-probny/domena/suma_test.go` — moduł Go z funkcją `Suma` i benchmarkiem; kopiuj go do prawdziwego pomiaru.
 
 ---
 

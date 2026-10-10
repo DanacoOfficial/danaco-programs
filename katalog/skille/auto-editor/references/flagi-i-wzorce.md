@@ -1,105 +1,87 @@
-# auto-editor — pełna tabela flag i wzorce automatyzacji
+---
+skill: auto-editor
+danaco-id: danaco-id-1127
+program: auto-editor
+plik: references/flagi-i-wzorce.md
+temat: "Pełna lista opcji auto-editor 31.6.0, podkomendy, porównanie z innymi programami i bramka jakości przed renderem"
+---
 
-Materiał uzupełniający do `SKILL.md`. Wersja: 31.6.0.
+# auto-editor — opcje, podkomendy i wzorce
 
-## Tabela flag edycyjnych
+## Kiedy czytać ten plik
 
-| Flaga | Domyślna | Znaczenie |
+Gdy `SKILL.md` nie wystarcza: potrzebujesz opcji osi czasu, kontenera albo kodowania wyniku, pełnej
+listy podkomend albo wzorca, który zatrzymuje render przy podejrzanych statystykach cięć. Wszystkie
+opcje pochodzą z `auto-editor --help` w wersji 31.6.0.
+
+## Opcje edycji
+
+| Opcja | Domyślnie | Znaczenie |
 |---|---|---|
-| `-e`, `--edit` | `audio` | metoda detekcji aktywności: `audio[:threshold=N%]`, `motion[:threshold=N%]`, `none`, kombinacje logiczne (`audio_or_motion`, sprawdź `--edit --help` dla pełnej gramatyki) |
-| `-m`, `--margin` | `0.2s` | bufor wokół segmentów aktywnych; jedna wartość = symetryczny, `PRZED,PO` = asymetryczny |
-| `-s`, `--smooth` | `0.2s,0.1s` | minimalna długość cięcia,minimalna długość klipu — `--smooth 0` wyłącza wygładzanie |
-| `--transition` | brak | `dissolve:CZAS[:MIN-CUT]` — przenikanie na cięciach zamiast twardych cięć |
-| `-w:0`, `--when-silent` | `cut` | akcja dla segmentu cichego: `cut`, `speed:N`, `nil` |
-| `-w:1`, `--when-normal` | `nil` | akcja dla segmentu głośnego (rzadko zmieniane) |
-| `--cut-out` | — | `START,STOP[,START,STOP...]` — wymuszone wycięcie niezależnie od `--edit` |
-| `--add-in`, `--keep` | — | `START,STOP` — wymuszone zachowanie niezależnie od `--edit` |
-| `--set-speed` | — | `PRĘDKOŚĆ,START,STOP` — nadpisanie prędkości dla zakresu |
-| `--set-action` | — | `AKCJA,START,END` — pełna kontrola akcji dla zakresu |
+| `-e`, `--edit` | `audio` | `audio[:threshold=N]`, `motion[:threshold=N]`, `none`; wyrażenia łączące metody opisuje dokumentacja auto-editor.com |
+| `-m`, `--margin` | `0.2s` | bufor wokół aktywnych fragmentów; `PRZED,PO` asymetrycznie |
+| `-s`, `--smooth` | `0.2s,0.1s` | minimalne cięcie, minimalny klip; `0` wyłącza wygładzanie |
+| `--transition dissolve:CZAS[:MIN-CUT]` | — | przenikanie na cięciach i wyciszenie końców; cięcia krótsze niż MIN-CUT (domyślnie 1 s) bez przenikania |
+| `-w:0`, `--when-silent` | `cut` | akcja dla ciszy: `cut`, `nil`, `speed:N`, `varispeed:N` |
+| `-w:1`, `--when-normal` | `nil` | akcja dla fragmentów aktywnych |
+| `--cut-out`, `--cut` | — | `START,STOP` — wymuszone wycięcie |
+| `--add-in`, `--keep` | — | `START,STOP` — wymuszone zachowanie |
+| `--set-speed` | — | `PRĘDKOŚĆ,START,STOP` |
+| `--set-action` | — | `AKCJA,START,END`, np. `--set-action nil,0,5sec` |
 
-## Tabela opcji osi czasu
+## Opcje osi czasu i wyjścia
 
-| Flaga | Znaczenie |
+| Opcja | Znaczenie |
 |---|---|
-| `-ex`, `--export` | `kdenlive`, `resolve`, `premiere`, `v3`, `json` (sprawdź `--export --help` dla pełnej listy w tej wersji) — **każdy tryb narzuca własne rozszerzenie, patrz pułapka w SKILL.md** |
-| `-tb`, `--time-base`, `-r`, `--frame-rate` | liczba klatek/s osi czasu wynikowej |
-| `-ar`, `--sample-rate` | częstotliwość próbkowania audio osi czasu |
-| `-res`, `--resolution` | `SZEROKOŚĆ,WYSOKOŚĆ` osi czasu |
-| `-b`, `-bg`, `--background` | kolor tła (gdy klipy nie wypełniają całej klatki) |
+| `-ex`, `--export` | `kdenlive`, `shotcut`, `resolve`, `premiere`, `v3`; brak = render pliku |
+| `-tb`, `-r`, `--frame-rate` | liczba klatek na sekundę osi czasu |
+| `-ar`, `--sample-rate` | częstotliwość dźwięku osi czasu |
+| `-res`, `--resolution` | `SZEROKOŚĆ,WYSOKOŚĆ` |
+| `-b`, `--background` | kolor tła |
+| `-o`, `--output` | plik wyniku (przy `--export` tylko rdzeń nazwy) |
+| `-vn`, `-an`, `-sn`, `-dn` | bez strumieni obrazu, dźwięku, napisów, danych |
+| `--faststart` / `--no-faststart` | `movflags +faststart` (domyślnie włączone) |
+| `-c:v`, `-b:v`, `-crf`, `-preset`, `-pix_fmt`, `--scale` | kodowanie obrazu |
+| `-c:a`, `-b:a`, `-layout`, `--mix-audio-streams`, `-anorm ebu\|peak` | kodowanie i normalizacja dźwięku |
+| `--progress none`, `-q`, `--debug` | komunikaty |
+| `--no-cache` | bez pamięci podręcznej analizy (`auto-editor cache` pokazuje wpisy) |
 
-## Tabela opcji kontenera i wyjścia
+## Podkomendy
 
-| Flaga | Znaczenie |
+Zawsze przed nazwą pliku.
+
+| Podkomenda | Do czego |
 |---|---|
-| `-o`, `--output` | ścieżka/nazwa pliku wyjściowego (render) lub rdzeń nazwy (eksport osi czasu — patrz pułapka) |
-| `-vn`/`-an`/`-sn`/`-dn` | wyklucz strumień wideo/audio/napisów/danych z wyniku |
-| `--faststart` / `--no-faststart` | `movflags +faststart` (domyślnie włączone) — dobre pod web, metadane MP4 na początku pliku |
-| `--no-open` | nie próbuj otwierać wyniku w domyślnym odtwarzaczu po zakończeniu — **zawsze dodawaj na serwerze bezokiennym** |
-| `--progress` | typ paska postępu (przydatne do wyciszenia w skryptach: `--progress none`) |
-| `-q`, `--quiet` | mniej komunikatów |
-| `--debug` | pełne dane diagnostyczne — do zgłaszania błędów/dokładnej diagnozy |
+| `levels --edit METODA plik` | poziomy 0–1 klatka po klatce |
+| `info plik`, `desc plik` | parametry i opis pliku |
+| `subdump plik` | napisy zapisane w pliku |
+| `waveform plik` | obraz przebiegu |
+| `whisper plik MODEL` | transkrypcja wbudowanym Whisperem (`-f srt`, `-l pl`); wymaga pliku modelu — na serwerze do transkrypcji używaj `whisperx` |
+| `cache` | wpisy pamięci podręcznej analizy |
 
-## Podkomendy — pełna lista
+## Bramka jakości przed renderem
 
-| Podkomenda | Składnia | Do czego |
-|---|---|---|
-| `cache` | `auto-editor cache` | zarządzanie wewnętrznym cache analizy |
-| `desc` | `auto-editor desc plik` | opis/metadane pliku |
-| `info` | `auto-editor info plik` | informacje techniczne o pliku (kodeki, długość, itd.) |
-| `levels` | `auto-editor levels --edit METODA plik` | surowe poziomy aktywności klatka po klatce |
-| `subdump` | `auto-editor subdump plik` | zrzut wewnętrznych danych montażowych |
-| `whisper` | `auto-editor whisper plik` | transkrypcja przez Whisper (jeśli dostępna w tej instalacji — sprawdź osobno, nie testowano w tym przebiegu) |
-| `completion` | `auto-editor completion` | skrypt uzupełniania powłoki |
-| `preview-worker` | wewnętrzne | proces roboczy podglądu, nie do bezpośredniego użycia |
-
-## Wzorzec: bramka jakości przed pełnym renderem
+Procent długości wyniku czytaj ze `--stats` i zatrzymuj render, gdy wypada poza zakres:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-AE=/danaco-nexus/danaco-programs/bin/auto-editor
-IN="$1"
-
-STATS=$("$AE" "$IN" --stats 2>&1)
-echo "$STATS"
-
-# Wyciągnij procent redukcji długości i ostrzeż, jeśli podejrzanie wysoki/niski
-PROCENT=$(echo "$STATS" | grep -oP 'output:.*?\K[0-9.]+(?=%)' | head -1)
-if (( $(echo "$PROCENT < 20" | bc -l) )); then
-  echo "UWAGA: redukcja poniżej 20% — materiał może nie mieć wyraźnych przerw, sprawdź próg." >&2
-fi
-if (( $(echo "$PROCENT > 90" | bc -l) )); then
-  echo "UWAGA: redukcja powyżej 90% — sprawdź, czy próg nie jest zbyt agresywny (może wycinać mowę)." >&2
-fi
+proc=$(auto-editor nagranie.mp4 --progress none --stats | awk '/- output:/ {gsub("%","",$4); print $4}')
+awk -v p="$proc" 'BEGIN { exit !(p >= 60 && p <= 95) }' && auto-editor nagranie.mp4 --progress none -o ciete.mp4
 ```
 
-## Wzorzec: znajdowanie pliku po eksporcie osi czasu (obejście pułapki rozszerzenia)
+Poniżej 60% zostaje przy zwykłej mowie rzadko — sprawdź, czy próg nie wycina słów. Powyżej 95% materiał
+nie ma wyraźnych przerw albo próg leży poniżej szumu tła (`scripts/prog.py`).
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-AE=/danaco-nexus/danaco-programs/bin/auto-editor
-IN="$1"; RDZEN="$2"; TRYB="$3"   # np. TRYB=kdenlive
+## Porównanie z innymi programami
 
-declare -A ROZSZERZENIE=( [kdenlive]=kdenlive [resolve]=fcpxml [premiere]=xml [v3]=v3 )
-
-"$AE" "$IN" --export "$TRYB" -o "$RDZEN" --no-open
-WYNIK="${RDZEN%.*}.${ROZSZERZENIE[$TRYB]}"
-
-if [ -f "$WYNIK" ]; then
-  echo "Zapisano: $WYNIK"
-else
-  echo "BŁĄD: oczekiwano $WYNIK, nie znaleziono" >&2
-  exit 1
-fi
-```
-
-## Porównanie z alternatywami
-
-| Zadanie | Najlepsze narzędzie | Dlaczego nie auto-editor |
+| Zadanie | Program | Dlaczego nie auto-editor |
 |---|---|---|
-| Precyzyjne cięcie ręczne z dokładnością klatkową | `kdenlive`/`shotcut` | auto-editor tnie automatycznie po głośności/ruchu, nie ręcznie |
-| Cięcie po timecode bez rekodowania | `mkvmerge --split` / `ffmpeg9 -ss -t -c copy` | auto-editor zawsze dekoduje/analizuje cały materiał |
-| Stabilizacja obrazu | `gyroflow` | inny wymiar problemu (ruch kamery, nie czas) |
-| Transkrypcja i cięcie po treści | `whisperx` + logika własna | auto-editor nie rozumie treści mowy, tylko głośność/ruch |
-| Finalny render z efektami/przejściami | `melt`/`kdenlive` | auto-editor daje zgrubny montaż, nie finalny produkt |
+| cięcie co do klatki według decyzji montażysty | `kdenlive`, `shotcut` | auto-editor decyduje po głośności |
+| cięcie po timecode bez kodowania | `ffmpeg -ss -t -c copy`, `mkvmerge --split` | auto-editor zawsze analizuje cały plik |
+| stabilizacja obrazu | `gyroflow` | inny problem (ruch kamery) |
+| cięcie po treści wypowiedzi | `whisperx` + `--cut-out` | auto-editor nie rozumie mowy |
+| render z efektami i przejściami | `melt`, `kdenlive` | auto-editor daje zgrubny montaż |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `auto-editor` · danaco-id-1127 · plik `references/flagi-i-wzorce.md`

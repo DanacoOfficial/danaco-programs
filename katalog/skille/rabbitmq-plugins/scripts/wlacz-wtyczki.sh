@@ -12,11 +12,11 @@ if [ "$#" -eq 0 ]; then
   echo "BŁĄD: podaj co najmniej jedną wtyczkę, np. rabbitmq_management" >&2
   exit 2
 fi
-mkdir -p "$(dirname "$plik")"
-plik="$(cd "$(dirname "$plik")" && pwd)/$(basename "$plik")"
+plik="$(realpath -m "$plik")"
 case "$plik" in
   /danaco-nexus/danaco-programs/*) echo "BŁĄD: plik nie może leżeć w /danaco-nexus/danaco-programs" >&2; exit 1 ;;
 esac
+mkdir -p "$(dirname "$plik")" || exit 1
 RABBITMQ_ENABLED_PLUGINS_FILE="$plik" rabbitmq-plugins --offline enable "$@" || exit 1
 echo "plik: ${plik}"
 echo "zawartość: $(cat "$plik")"

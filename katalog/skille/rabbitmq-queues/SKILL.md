@@ -1,7 +1,7 @@
 ---
 name: rabbitmq-queues
 description: "rabbitmq-queues: operacje na kolejkach kworum i strumieniach RabbitMQ 4.3.6: stan kworum i replik (quorum_status), podgląd komunikatu (peek), dodawanie i usuwanie replik, równoważenie liderów, kontrole przed wyłączeniem węzła klastra; węzeł podaj przez -n projekt@localhost. Sięgaj po ten skill przy zleceniach: stan kolejki kworum, kto jest liderem kolejki, podejrzyj komunikat w kolejce kworum, przenieś repliki przed wyłączeniem węzła klastra, Target node is not running przy rabbitmq-queues. Zwykłe kolejki klasyczne i listę kolejek obsługuje rabbitmqctl list_queues, strumienie także rabbitmq-streams."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmq-queues (RabbitMQ): MPL-2.0; Erlang/OTP: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie rabbitmq-queues; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0325
@@ -429,12 +429,7 @@ opóźnieniem; odczekaj kilka sekund albo użyj `quorum_status`.
 5. Sprawdź `quorum_status` po operacji.
 6. Zapisz wyniki w raporcie.
 
-## 23. Licencja programu
-
-- RabbitMQ (w tym `rabbitmq-queues`): Mozilla Public License 2.0; Erlang/OTP: Apache 2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 24. Pliki paczki
+## 23. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

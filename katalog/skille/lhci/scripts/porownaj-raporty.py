@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: lhci
+# danaco-id: danaco-id-1033
+# program: lhci
+# plik: scripts/porownaj-raporty.py
 """Porównanie dwóch przebiegów Lighthouse CI (katalogi upload filesystem z manifest.json):
 kategorie, metryki Core Web Vitals, waga i liczba żądań – dla przebiegu reprezentatywnego (mediana).
 Użycie: porownaj-raporty.py KATALOG_PRZED KATALOG_PO [--markdown]
@@ -57,3 +61,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `lhci` · danaco-id-1033 · plik `scripts/porownaj-raporty.py`

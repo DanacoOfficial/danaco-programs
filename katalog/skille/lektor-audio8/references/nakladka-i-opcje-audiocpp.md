@@ -8,13 +8,13 @@ temat: "Polecenie lektor-audio8 jako nakładka na audiocpp_cli: opcje, zmienna L
 
 # Nakładka lektor-audio8 i opcje audiocpp_cli
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--seed`, `--metrics`, `--request-option`), chcesz ustawić liczbę wątków, sprawdzić, gdzie leży model, albo ocenić czas syntezy. Fakty z rejestru (Audio8 TTS Preview 0.6B, zweryfikowano 2026-10-02) i opisu rodziny `lektor-audiocpp`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz opcji spoza podstawowego zestawu (`--seed`, `--metrics`, `--request-option`), chcesz ustawić liczbę wątków, sprawdzić, gdzie leży model, albo ocenić czas syntezy. Fakty z rejestru (Audio8 TTS Preview 0.6B, zweryfikowano 2026-10-02).
 
 ## Co robi polecenie
 
 - `lektor-audio8` to nakładka na `audiocpp_cli --task tts --backend cpu` z właściwą rodziną i modelem Audio8 TTS Preview 0.6B (pakiet GGUF Q8_0).
 - Zamienia tekst na plik WAV 44,1 kHz mono.
-- Model obsługuje 11 języków, w tym polski, na licencji Apache-2.0, więc nadaje się do prac komercyjnych.
+- Model obsługuje 11 języków, w tym polski.
 - Praca odbywa się na procesorze, lokalnie i bez sieci.
 - Pozostałe opcje `audiocpp_cli` przechodzą bez zmian.
 
@@ -39,7 +39,7 @@ Zmienna `LEKTOR_WATKI` ustawia liczbę wątków; domyślnie 16.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/lektor-audio8` |
 | pakiet modelu GGUF Q8_0 | `/danaco-nexus/danaco-programs/modele/lektor/audio8-tts-0.6b/gguf` |
-| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (skill `audiocpp`) |
+| silnik | `/danaco-nexus/danaco-programs/dzwiek/audio-cpp` (polecenie `audiocpp-audiocpp_cli`) |
 
 ## Zapis wyniku
 

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Bielik Minitron 7B v3.0 Instruct (GGUF Q5_K_M) przez llama.cpp na CPU: szybszy od bielik (11B) polski model do krotkich tekstow.
+#   bielik-minitron "Napisz trzy hasla dla piekarni" [dodatkowe opcje llama-completion, np. --temp 0.9 -n 600]
+# Zmienne: BIELIK_SYSTEM (prompt systemowy), BIELIK_WATKI (16), BIELIK_TOKENY (400), BIELIK_LOG=1 (dziennik na stderr).
+M=/danaco-nexus/danaco-programs/modele/tekst/bielik-minitron-7b-v3-instruct-gguf/minitron-Bielik-7B-v3.0-Instruct-GGUF.Q5_K_M.gguf
+L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+Q="$1"; shift
+SYS="${BIELIK_SYSTEM:-Jestes pomocnym asystentem. Odpowiadasz poprawna polszczyzna, zwiezle i konkretnie.}"
+PROMPT=$(printf '<|im_start|>system\n%s<|im_end|>\n<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n' "$SYS" "$Q")
+if [ -n "$BIELIK_LOG" ]; then
+  exec "$L" -m "$M" -t "${BIELIK_WATKI:-16}" -c 4096 -n "${BIELIK_TOKENY:-400}" --temp 0.7 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null
+fi
+exec "$L" -m "$M" -t "${BIELIK_WATKI:-16}" -c 4096 -n "${BIELIK_TOKENY:-400}" --temp 0.7 -no-cnv --no-display-prompt -p "$PROMPT" "$@" </dev/null 2>/dev/null

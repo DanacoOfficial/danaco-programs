@@ -1,140 +1,159 @@
 ---
 name: meshcentral
-description: MeshCentral 1.2.5 — samodzielnie hostowany portal zdalnego zarządzania komputerami i telefonami (pulpit, terminal, przesyłanie plików, wykonywanie poleceń) przez agenta instalowanego na urządzeniu końcowym. Sięgaj po ten skill, gdy trzeba przygotować dla klienta własną, odizolowaną instancję narzędzia do zdalnej pomocy technicznej/zarządzania flotą urządzeń, zamiast płatnych usług chmurowych (TeamViewer, AnyDesk) — pełna kontrola nad danymi, hostowana na serwerze klienta. W piaskownicy agenta instancja działa WYŁĄCZNIE jako proces tymczasowy do przygotowania/przetestowania konfiguracji (konta, ustawienia, generowanie linków instalacyjnych agenta) — nie ma tu żadnego prawdziwego urządzenia do podłączenia, więc realne zarządzanie zdalnym pulpitem nie jest testowalne w tej piaskownicy.
-license: MeshCentral — licencja Apache License 2.0 — bez ograniczeń użycia komercyjnego, w tym uruchamiania jako usługi dla klienta.
+description: "MeshCentral 1.2.5: samodzielnie hostowany portal zdalnej pomocy i zarządzania komputerami oraz telefonami (pulpit, terminal, pliki, polecenia) przez agenta instalowanego na urządzeniu, z automatyzacją meshctrl (konta, grupy urządzeń, linki instalacyjne agenta). Używaj zawsze, gdy trzeba przygotować dla klienta własną instancję zdalnej pomocy zamiast TeamViewera lub AnyDeska, skonfigurować ją bezpiecznie (nasłuch, polityka haseł, 2FA, kopie), założyć konta i grupy, wygenerować zaproszenie dla urządzenia albo sprawdzić konfigurację przed oddaniem. Serwery Linux bez pulpitu obsługuje ssh, telefon pod ręką adb i scrcpy."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0304
+  program: meshcentral
+  dziedzina: devops
+  plik: SKILL.md
+  wersja-programu: "1.2.5"
 ---
 
-# meshcentral — własny portal zdalnej pomocy (MeshCentral 1.2.5)
+# meshcentral
 
-## 1. Co to jest i kiedy sięgać
+MeshCentral daje pełną kontrolę nad każdym podłączonym komputerem, więc przejęte konto
+administratora to przejęta cała flota klienta. Dlatego instancję zawsze stawiaj z bezpiecznej
+konfiguracji z `assets/`, a dopiero potem zakładaj konta i grupy. Na tym serwerze nie podłączysz
+prawdziwego urządzenia: przygotowujesz i sprawdzasz serwer, konta, grupy i linki instalacyjne,
+a agenta instaluje klient.
 
-Serwer Node.js (`/danaco-nexus/danaco-programs/bin/meshcentral`) + agent na urządzeniach (Windows, Linux,
-macOS, Android): zdalny pulpit, terminal, pliki, polecenia, Intel AMT. Baza domyślnie NeDB (pliki),
-własna PKI (root, HTTPS, agent, podpis kodu, MPS) generowana przy pierwszym starcie; agenty Windows
-podpisywane własnym certyfikatem. Do automatyzacji — `meshctrl.js` (sekcja 4).
+## Na tym serwerze
 
-**Kiedy nie:** jednorazowy dostęp bez instalacji agenta → narzędzie typu „pomoc na kod”;
-serwery Linux bez GUI → `ssh`; telefon z Androidem pod ręką → `adb`/`scrcpy`. Na tym serwerze
-nie podłączysz prawdziwego urządzenia — przygotowujesz i sprawdzasz serwer, konfigurację, grupy,
-konta i linki instalacyjne; urządzenia podłącza klient.
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `meshcentral` → nakładka `/danaco-nexus/danaco-programs/bin/meshcentral` (Node, pakiet w `serwery/meshcentral/srodowisko`) |
+| wersja | `meshcentral --help` → `MeshCentral v1.2.5` |
+| dane instancji | nakładka dopisuje `--datapath ./meshcentral-data` i `--filespath ./meshcentral-files`, gdy ich nie podasz (`MESHCENTRAL_DANE`, `MESHCENTRAL_PLIKI`) |
+| automatyzacja | `meshctrl.js` z pakietu — przez `scripts/meshctrl.sh` |
+| pierwszy start | ok. 25–30 s (certyfikaty PKI i podpis agentów); kolejne ok. 1 s |
 
-**Bezpieczeństwo w jednym zdaniu:** MeshCentral daje pełną kontrolę nad każdym podłączonym
-komputerem — przejęte konto administratora to przejęta cała flota. Konfiguracja z sekcji 3 nie jest
-opcjonalna.
+Kiedy co innego: jednorazowa pomoc bez instalowania agenta — narzędzie typu „pomoc na kod”;
+serwery Linux — `ssh`; sieć prywatna między urządzeniami — `tailscale` z `headscale`;
+publiczny HTTPS przed portalem — `caddy`.
 
-## 2. Uruchomienie i zatrzymanie (sprawdzone 02.10.2026)
+## Przepisy
 
-```bash
-W=$TMPDIR/mesh; mkdir -p $W/dane $W/kopie && cd $W
-# config.json z sekcji 3 zapisz do $W/dane/config.json
-meshcentral --datapath $W/dane --filespath $W/pliki > m.log 2>&1 & echo $! > mesh.pid
-for i in $(seq 1 60); do /usr/bin/grep -q 'HTTPS server running' m.log && break; sleep 1; done
-kill $(cat mesh.pid)        # zatrzymuje oba procesy (sprawdzone: 0 pozostałych)
+### Wersja bez uruchamiania serwera
+
+```bash przepis
+meshcentral --help 2>&1 | head -1
+# oczekiwane: MeshCentral v1.2.5
 ```
-- Pierwszy start z nowym `--datapath`: generacja certyfikatów i podpis agentów, do kilkudziesięciu
-  sekund. Kolejne: ~1 s.
-- **Dwa procesy**: nadzorca (PID z `$!`) i serwer-dziecko. Zabicie samego dziecka (np. po PID z
-  `ss -ltnp`) → nadzorca **uruchamia je ponownie** po kilku sekundach (sprawdzone: instancja
-  „wróciła” na porcie). Zawsze `kill` PID nadzorcy.
-- **Zajęty port → po cichu następny**: przy zajętym 13180 serwer wystartował na **13181**
-  („HTTPS server running on 127.0.0.1:13181”). Port czytaj z logu, nie zakładaj.
-- Bez `portBind` serwer słucha na **wszystkich interfejsach** (`*:13180`), mimo że log pisze
-  „running on 127.0.0.1”; bez `mpsPort: 0` otwiera dodatkowo **`*:4433`** (serwer Intel AMT MPS).
-  Sprawdź `ss -ltnp` po każdym starcie.
-- Operacje na bazie z CLI (`--createaccount`, `--adminaccount`, `--resetaccount`, `--dbexport`)
-  wykonuj przy **zatrzymanym** serwerze („This command will only work if MeshCentral is stopped”).
 
-## 3. Konfiguracja bezpieczna — `dane/config.json` (sprawdzona)
+### Instancja próbna i kontrola konfiguracji
 
-```json
-{
-  "settings": {
-    "cert": "127.0.0.1",
-    "port": 13180,
-    "portBind": "127.0.0.1",
-    "redirPort": 0,
-    "mpsPort": 0,
-    "WANonly": true,
-    "selfUpdate": false,
-    "autoBackup": { "backupPath": "/ścieżka/kopie", "backupIntervalHours": 24, "keepLastDaysBackup": 10 }
-  },
-  "domains": {
-    "": {
-      "title": "Pomoc zdalna Danaco",
-      "newAccounts": false,
-      "passwordRequirements": { "min": 12, "upper": 1, "lower": 1, "numeric": 1, "force2factor": true }
-    }
-  }
-}
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/instancja-prob.sh" start 28181
+bash "$SKILL_DIR/scripts/meshctrl.sh" serverinfo | grep -E '^(port|redirport|mpsport):'
+jq -r '"portBind: " + .settings.portBind' dane/config.json
+bash "$SKILL_DIR/scripts/instancja-prob.sh" stop
+# oczekiwane: meshcentral gotowy na 127.0.0.1:
+# oczekiwane: mpsport: 0
+# oczekiwane: redirport: 0
+# oczekiwane: portBind: 127.0.0.1
 ```
-Wyniki próby: nasłuch tylko `127.0.0.1:13180`, brak 4433; brak ostrzeżenia `EACCES` o kopiach
-(bez `autoBackup.backupPath` domyślny katalog kopii leży w katalogu instalacji, tylko do odczytu —
-serwer działa wtedy **bez kopii zapasowych**, zgłaszając tylko ostrzeżenie); `adduser` z hasłem
-`krotkie1` → **„Invalid password”** (polityka działa).
 
-Decyzje dla wdrożenia u klienta:
-- `newAccounts: false` — konta zakłada tylko administrator; inaczej każdy, kto zna adres, założy konto.
-- `force2factor: true` — wymusza 2FA w interfejsie WWW. Uwaga z próby: konto założone z CLI bez
-  skonfigurowanego 2FA zalogowało się przez `meshctrl` — pierwsze logowanie w przeglądarce
-  wymusi konfigurację; nie zostawiaj kont bez pierwszego logowania.
-- `WANonly: true` — wyłącza wykrywanie agentów w sieci lokalnej (multicast); serwer publiczny.
-- Za odwrotnym proxy (Caddy z prawdziwym certyfikatem): `"tlsOffload": "127.0.0.1"`,
-  `"trustedProxy": "127.0.0.1"`, `"aliasPort": 443`, `"cert": "pomoc.klient.pl"` — certyfikat
-  agenta (`agentserver-cert`) zostaje własny i **musi przetrwać** migracje: agenci rozpoznają
-  serwer po nim (zgubienie katalogu `dane` = ponowna instalacja agentów na wszystkich urządzeniach).
-  Opcje proxy wg kodu `webserver.js` (`args.tlsoffload`, `args.trustedproxy`, `args.aliasport`);
-  pełny scenariusz z Caddy niesprawdzony na tym serwerze.
-- `selfUpdate: false` — aktualizacje kontroluje Operator, nie serwer sam.
+Skrypt zapisuje `dane/config.json` z `assets/config-bezpieczny.json`, zakłada administratora
+(hasło losowe w `admin.haslo`, prawa 0600) przy zatrzymanym serwerze, nadaje mu prawa
+`--adminaccount`, startuje serwer w tle i czyta faktyczny port z dziennika. Zajęty port serwer
+po cichu zamienia na następny, dlatego port bierz z `instancja.env`, nie z polecenia.
 
-## 4. Konta, grupy, zaproszenia — `meshctrl.js` (sprawdzone)
+### Grupa urządzeń, zaproszenie, polityka haseł i eksport bazy
 
-```bash
-MC="/danaco-nexus/danaco-programs/kod/node/bin/node /danaco-nexus/danaco-programs/serwery/meshcentral/srodowisko/node_modules/meshcentral/meshctrl.js"
-meshcentral --datapath $W/dane --createaccount admin --pass "$(< adminhaslo)" --email admin@example.com
-meshcentral --datapath $W/dane --adminaccount admin        # KONIECZNE — patrz niżej
-# start serwera (sekcja 2), potem:
-export NODE_TLS_REJECT_UNAUTHORIZED=0                     # tylko próba z certyfikatem samopodpisanym
-A="--url wss://127.0.0.1:13180 --loginuser admin --loginpass $(< adminhaslo)"
-$MC serverinfo $A
-$MC adddevicegroup $A --name "Biuro klienta" --desc "Komputery biura"   # ok mesh//…
-$MC listdevicegroups $A --json 2>/dev/null                               # JSON (ostrzeżenia idą na stderr)
-$MC generateinvitelink $A --group "Biuro klienta" --hours 24             # https://…/agentinvite?c=…
-$MC adduser $A --user jan --pass "$(< haslo_jana)" --email jan@example.com
-$MC addusertodevicegroup $A --userid user//jan --group "Biuro klienta" --rights 0x08
+```bash przepis
+# limit: 300
+S="$SKILL_DIR/scripts"
+bash "$S/instancja-prob.sh" start 28182 > /dev/null
+bash "$S/meshctrl.sh" adddevicegroup --name "Biuro klienta" --desc "Komputery biura" | cut -c1-7
+bash "$S/meshctrl.sh" generateinvitelink --group "Biuro klienta" --hours 24 | grep -o 'agentinvite?c='
+bash "$S/meshctrl.sh" adduser --user jan --pass krotkie1 --email jan@przyklad.test 2>&1 | head -1
+bash "$S/meshctrl.sh" listusers --json 2>/dev/null | jq -r '.[] | select(.siteadmin) | "administrator: " + .name'
+bash "$S/instancja-prob.sh" stop > /dev/null
+# opcja-spoza-pomocy: --datapath — nakładka bin/meshcentral i pełna pomoc meshcentral --help
+# opcja-spoza-pomocy: --dbexport — pełna pomoc meshcentral --help (Server recovery commands)
+meshcentral --datapath "$PWD/dane" --dbexport 2>&1 | grep -o 'Exported [0-9]* objects'
+# oczekiwane: ok mesh
+# oczekiwane: agentinvite?c=
+# oczekiwane: Invalid password
+# oczekiwane: administrator: admin
+# oczekiwane: Exported
 ```
-Pułapki z próby:
-- `--createaccount` na pustej bazie **nie** dał uprawnień administratora serwera, mimo komunikatu
-  „next new account will be site administrator” — `listusers`/`adduser` zwracały „Access denied” /
-  „Permission denied” do czasu `--adminaccount admin` (przy zatrzymanym serwerze).
-- Hasło w `--loginpass`/`--pass` widać w liście procesów — na serwerze współdzielonym to ryzyko;
-  krótkie sesje, hasła z plików 0600, po pracy zmiana hasła administratora.
-- `--json` + `2>&1` miesza ostrzeżenie Node o TLS z JSON-em — przekierowuj stderr osobno.
 
-Model uprawnień: **grupa urządzeń** (mesh) = jednostka uprawnień i zaproszeń; użytkownik dostaje
-prawa do grupy (`--rights` — maska bitowa: m.in. pulpit, terminal, pliki; `0xFFFFFFFF` = pełne).
-Zasady: osobna grupa per lokalizacja/dział klienta; technicy z prawami tylko do potrzebnych grup;
-pełne prawa wyłącznie administratorowi; link zaproszenia z krótkim terminem (`--hours 24`) i
-wysyłany konkretnej osobie — każdy, kto go ma, może dołączyć urządzenie do grupy.
+Grupa urządzeń jest jednostką uprawnień i zaproszeń. Link zaproszenia pozwala każdemu, kto go
+ma, dołączyć urządzenie do grupy — dawaj krótki termin (`--hours 24`) i wysyłaj konkretnej osobie.
+Słabe hasło odrzuca `passwordRequirements` z konfiguracji. Eksport (`--dbexport`, tylko przy
+zatrzymanym serwerze) zawiera skróty haseł: traktuj plik jak sekret.
 
-## 5. Kopie i odtwarzanie
+### Uprawnienia technika do jednej grupy
 
-- `autoBackup` (sekcja 3) — archiwum bazy i certyfikatów w `backupPath` co `backupIntervalHours`.
-- Ręcznie przy zatrzymanym serwerze: `meshcentral --datapath $W/dane --dbexport` → `Exported 8
-  objects(s) to …/meshcentral.db.json` (zawiera skróty haseł — plik jak sekret, 0600).
-- Kopia **całego** `dane/` (24 MB po próbie: baza + klucze prywatne PKI + podpisane agenty).
-  Klucze prywatne = możliwość podszycia się pod serwer wobec agentów — kopie szyfrowane (`age`,
-  `restic`), poza serwerem.
+```bash przepis-bez-uruchomienia
+# powód: ilustracja nadania praw; maska praw zależy od ustaleń z klientem
+bash "$SKILL_DIR/scripts/meshctrl.sh" adduser --user technik --pass "$(cat technik.haslo)" --email technik@klient.pl
+bash "$SKILL_DIR/scripts/meshctrl.sh" addusertodevicegroup --userid user//technik --group "Biuro klienta" --rights 0x08
+```
 
-## 6. Lista kontrolna przed oddaniem klientowi
+`--rights` to maska bitowa (pulpit, terminal, pliki i inne; `0xFFFFFFFF` = pełne). Technik dostaje
+prawa tylko do potrzebnych grup, pełne prawa ma wyłącznie administrator.
 
-1. `ss -ltnp`: nasłuch tylko na zamierzonym adresie/porcie, brak `*:4433` (chyba że klient używa AMT).
-2. `newAccounts: false`, polityka haseł i `force2factor` aktywne (próba słabego hasła → „Invalid password”).
-3. Administrator z `--adminaccount`, działa `listusers`; konta techników z ograniczonymi prawami.
-4. Grupy urządzeń zgodne z ustaleniami; link zaproszenia z terminem.
-5. `autoBackup` z istniejącą ścieżką; procedura odtworzenia `dane/` opisana.
-6. HTTPS publiczny przez Caddy z prawdziwą domeną; certyfikat agenta zachowany.
-7. Instancja próbna zatrzymana (`kill` nadzorcy), porty wolne, `dane/` usunięte (`rm -r`).
+## Konfiguracja bezpieczna
 
-## 7. Licencja
+`assets/config-bezpieczny.json` (sprawdzona: nasłuch tylko `127.0.0.1`, bez `*:4433`, słabe hasło
+odrzucone):
 
-Apache-2.0 — użycie komercyjne, także jako usługa dla klienta, bez ograniczeń.
+| Ustawienie | Po co |
+|---|---|
+| `portBind: "127.0.0.1"` | bez niego serwer słucha na wszystkich interfejsach, choć dziennik pisze „127.0.0.1” |
+| `redirPort: 0` | bez tego próbuje zająć port 80 (przekierowanie HTTP → HTTPS) |
+| `mpsPort: 0` | bez tego otwiera `*:4433` (serwer Intel AMT) |
+| `newAccounts: false` | inaczej każdy, kto zna adres, założy konto |
+| `passwordRequirements` z `force2factor: true` | min. 12 znaków i 2FA w interfejsie WWW |
+| `WANonly: true` | bez wykrywania agentów w sieci lokalnej |
+| `selfUpdate: false` | aktualizacje kontroluje operator |
+| `autoBackup.backupPath` | domyślny katalog kopii leży w katalogu programu (tylko do odczytu) — serwer działałby bez kopii |
+
+Za odwrotnym proxy (`caddy` z prawdziwym certyfikatem) dodaj `"tlsOffload": "127.0.0.1"`,
+`"trustedProxy": "127.0.0.1"`, `"aliasPort": 443`, `"cert": "pomoc.klient.pl"` (opcje z kodu
+`webserver.js`; pełny scenariusz z Caddy nie był sprawdzany na tym serwerze). Certyfikat agenta
+(`agentserver-cert-*` w katalogu danych) musi przetrwać migracje: agenci rozpoznają serwer po nim,
+a jego utrata oznacza ponowną instalację agentów na wszystkich urządzeniach.
+
+## Pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `Access denied` przy `listusers`/`adduser` | `--createaccount` nie nadaje praw administratora serwera | `--adminaccount admin` przy zatrzymanym serwerze (robi to skrypt) |
+| `This command will only work if MeshCentral is stopped` | operacja na bazie z CLI przy działającym serwerze | zatrzymaj instancję (`instancja-prob.sh stop`) |
+| instancja „wraca” po zabiciu procesu | zabity proces dziecka, nadzorca wznawia serwer | zatrzymuj PID nadzorcy (`mesh.pid`) |
+| inny port niż podany | port był zajęty | czytaj port z `instancja.env` |
+| JSON z `--json` nie parsuje się | ostrzeżenie Node o TLS w tym samym strumieniu | `2>/dev/null`, nie `2>&1` |
+| hasło widoczne w `ps` | `--pass` i `--loginpass` w argumentach | hasła z plików 0600, po pracy zmiana hasła administratora |
+| konto z CLI loguje się przez meshctrl bez 2FA | 2FA wymusza dopiero pierwsze logowanie w przeglądarce | nie zostawiaj kont bez pierwszego logowania |
+
+## Kopie i lista kontrolna przed oddaniem
+
+Kopia całego katalogu danych zawiera bazę, klucze prywatne PKI i podpisane agenty — klucze
+pozwalają podszyć się pod serwer, więc kopie szyfruj (`age`, `restic`) i trzymaj poza serwerem.
+
+1. `ss -ltnp`: nasłuch tylko na zamierzonym adresie, brak `*:4433` (chyba że klient używa AMT).
+2. `newAccounts: false`, polityka haseł i `force2factor` aktywne (słabe hasło → `Invalid password`).
+3. Administrator z `--adminaccount`, technicy z prawami tylko do swoich grup.
+4. Grupy urządzeń zgodne z ustaleniami, link zaproszenia z terminem.
+5. `autoBackup` z istniejącą ścieżką i opisana procedura odtworzenia katalogu danych.
+6. Publiczny HTTPS przez `caddy` z domeną klienta, certyfikat agenta zachowany.
+7. Instancja próbna zatrzymana, porty wolne, katalog danych próby usunięty.
+
+## Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/instancja-prob.sh` | `start PORT` stawia instancję z bezpiecznej konfiguracji w bieżącym katalogu i zakłada administratora; `stop` ją zatrzymuje |
+| `scripts/meshctrl.sh` | każde polecenie `meshctrl` (konta, grupy, zaproszenia, `serverinfo`) — loguje się danymi z `instancja.env` i `admin.haslo` |
+| `assets/config-bezpieczny.json` | wzór `config.json` dla instancji klienta: nasłuch lokalny, bez portów 80 i 4433, polityka haseł, kopie |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `meshcentral` · danaco-id-0304 · plik `SKILL.md`

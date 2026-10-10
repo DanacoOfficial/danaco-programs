@@ -8,7 +8,7 @@ temat: "html-validate 11.16.1: formaty wyjścia tekst json checkstyle codeframe,
 
 # Formaty wyjścia, --fix i integracja z CI
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz wyniku w postaci maszynowej, sprawdzasz cały katalog stron, walidujesz HTML wygenerowany w potoku albo planujesz automatyczną naprawę. Fakty z rejestru (html-validate 11.16.1, zweryfikowano 2026-10-01) i z prób.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy potrzebujesz wyniku w postaci maszynowej, sprawdzasz cały katalog stron, walidujesz HTML wygenerowany w potoku albo planujesz automatyczną naprawę. Fakty z prób html-validate 11.16.1 (2026-10-10).
 
 ## Formaty wyjścia
 
@@ -17,7 +17,7 @@ temat: "html-validate 11.16.1: formaty wyjścia tekst json checkstyle codeframe,
 | domyślny | tekst czytelny dla człowieka z linkami do wyjaśnień reguł |
 | `--formatter codeframe` | zgłoszenia z fragmentem kodu |
 | `--formatter=json` | tablica JSON: `filePath`, `messages` z `ruleId`, `severity`, `message`, `line`, `column`, `ruleUrl` |
-| formatter checkstyle | wynik dla narzędzi CI |
+| `-f checkstyle=wynik.xml` | XML checkstyle do pliku dla narzędzi CI; kilka formatów naraz: `-f text,json=wynik.json` |
 
 Wynik JSON nadaje się do zbiorczego raportu wielu plików; do wydobycia pól użyj `jq`.
 
@@ -37,17 +37,17 @@ Wynik JSON nadaje się do zbiorczego raportu wielu plików; do wydobycia pól u�
 ## Wejście ze standardowego wejścia
 
 ```
-cat strona.html | html-validate --stdin
+generator | html-validate --stdin --stdin-filename strona.html
 ```
 
-- Plik jest zgłaszany jako `/dev/stdin`.
+- Bez `--stdin-filename` raport nie wskazuje pliku; z opcją podaje podaną nazwę.
 - Przydatne przy HTML generowanym w potoku, bez zapisu pliku pośredniego.
 
 ## Zakres --fix
 
 - `--fix` poprawia tylko część reguł i nadpisuje pliki; uruchamiaj go na kopii albo w repozytorium z commitem.
 - Błędy wymagające decyzji (brak `lang`, brak `alt`) nie są naprawiane: w próbie plik pozostał bez zmian, a zgłoszenia zostały.
-- Naprawy mechaniczne, np. dodanie cudzysłowów w regule `attr-quotes`, są dobrymi kandydatami do `--fix`.
+- W 11.16.1 `--fix` poprawił `doctype-style` (`<!doctype html>` na `<!DOCTYPE html>`), a nie poprawił `attr-quotes` ani `attribute-boolean-style`; liczbę poprawialnych zgłoszeń podaje podsumowanie raportu („potentially fixable”).
 - Błędy treści i semantyki rozdziel od mechanicznych w automatycznej naprawie.
 
 ## Brak trybu obserwowania

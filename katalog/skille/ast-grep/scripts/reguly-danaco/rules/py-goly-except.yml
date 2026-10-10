@@ -1,7 +1,0 @@
-id: py-goly-except
-language: Python
-severity: error
-message: "Goły except łapie też KeyboardInterrupt i SystemExit oraz ukrywa błędy – podaj typ (except ValueError:) albo except Exception:"
-rule:
-  kind: except_clause
-  regex: '^except\s*:'

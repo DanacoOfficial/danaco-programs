@@ -1,93 +1,80 @@
-# Opcje specyficzne dla języków i integracja — pogłębienie
+---
+skill: prettier
+danaco-id: danaco-id-0822
+program: prettier
+plik: references/opcje-per-jezyk.md
+temat: "Pełna tabela opcji prettier, zachowanie dla CSS, HTML, Markdown, YAML, overrides w .prettierrc, wspólna konfiguracja, hak lefthook, cache"
+---
 
-## Opcje CSS/SCSS/LESS
+# Opcje, języki i konfiguracja
 
-- `singleQuote` — dotyczy też cudzysłowów w wartościach CSS (`url('...')` vs `url("...")`).
-- Prettier dla CSS zawsze dodaje spację po `:` w deklaracji i normalizuje białe znaki wokół
-  selektorów — to zachowanie nie jest konfigurowalne (część filozofii „opinionated" prettiera: mniej
-  opcji niż np. w stylelint).
-- Prettier **nie** sortuje właściwości CSS, **nie** usuwa nieużywanych selektorów, **nie** sprawdza
-  poprawności wartości (np. literówki w nazwie koloru) — to wszystko zadania dla `stylelint`, nie dla
-  prettiera.
+## Kiedy czytać ten plik
 
-## Opcje HTML
+Czytaj, gdy ustawiasz styl projektu w `.prettierrc`, wynik dla konkretnego języka (CSS, HTML,
+Markdown, YAML) jest inny, niż się spodziewasz, potrzebujesz różnych opcji dla różnych plików
+(`overrides`) albo wpinasz prettier w hak gita.
 
-- `htmlWhitespaceSensitivity`: `css` (domyślne, respektuje CSS `display` przy decyzji łamania linii —
-  ale bez faktycznej analizy arkusza stylów, tylko heurystyka na podstawie nazwy znacznika), `strict`
-  (traktuje białe znaki jako znaczące wszędzie), `ignore` (ignoruje białe znaki przy formatowaniu —
-  może zmienić wygląd renderowanej strony dla elementów inline, używaj ostrożnie).
-- `bracketSameLine` — czy `>` zamykającego znacznika wieloliniowego ma być na tej samej linii co
-  ostatni atrybut, czy na nowej (styl JSX-podobny kontra klasyczny HTML).
-- Prettier dla HTML zachowuje elementy inline (np. `<p>`, `<span>`, `<a>`) w jednej linii, jeśli się
-  mieszczą — zweryfikowane w przepisie 9 głównego pliku: `<div class="a"><p>tekst</p></div>` zostało
-  w jednej linii mimo że `div` i `body` wokół zostały rozbite na osobne linie. To rozróżnienie
-  blok/inline jest wbudowane w reguły formatera HTML, nie konfigurowalne wprost jedną flagą.
+## 1. Opcje (prettier 3.9.9, `prettier --help`)
 
-## Opcje Markdown
+| Opcja | Domyślnie | Działanie |
+|---|---|---|
+| `-c`, `--check` | | sprawdza, nie zmienia; kod 1, gdy coś wymaga formatowania |
+| `-l`, `--list-different` | | sama lista niesformatowanych plików, do skryptów |
+| `-w`, `--write` | | zapisuje w miejscu; wypisuje `plik NNms` albo `(unchanged)` |
+| `--parser NAZWA` | z rozszerzenia | `babel`, `typescript`, `css`, `scss`, `less`, `json`, `json5`, `jsonc`, `yaml`, `markdown`, `mdx`, `html`, `vue`, `angular`, `graphql`, `glimmer` |
+| `--stdin-filepath ŚCIEŻKA` | | parser z rozszerzenia dla stdin; ścieżka decyduje też o ignorowaniu i `overrides` |
+| `--print-width N` | 80 | docelowa szerokość wiersza (cel, nie twardy limit) |
+| `--tab-width N`, `--use-tabs` | 2, spacje | wcięcia |
+| `--single-quote`, `--jsx-single-quote` | podwójne | cudzysłowy |
+| `--no-semi` | ze średnikami | średniki tylko tam, gdzie konieczne |
+| `--trailing-comma all\|es5\|none` | `all` | przecinek końcowy w konstrukcjach wielowierszowych |
+| `--quote-props as-needed\|consistent\|preserve` | `as-needed` | cudzysłowy przy kluczach obiektu |
+| `--arrow-parens always\|avoid` | `always` | nawias wokół jedynego parametru funkcji strzałkowej |
+| `--bracket-same-line`, `--single-attribute-per-line` | | układ atrybutów HTML/JSX |
+| `--prose-wrap always\|never\|preserve` | `preserve` | zawijanie akapitów Markdown |
+| `--html-whitespace-sensitivity css\|strict\|ignore` | `css` | białe znaki w HTML |
+| `--end-of-line lf\|crlf\|cr\|auto` | `lf` | końce wierszy |
+| `--embedded-language-formatting auto\|off` | `auto` | formatowanie kodu osadzonego (CSS w JS, bloki w Markdown) |
+| `--config PLIK`, `--no-config` | szukanie w górę | plik konfiguracji / bez konfiguracji |
+| `--config-precedence cli-override\|file-override\|prefer-file` | `cli-override` | co wygrywa: flagi czy plik |
+| `--find-config-path PLIK` | | ścieżka konfiguracji użytej dla pliku |
+| `--no-editorconfig` | czyta | pomija `.editorconfig` |
+| `--ignore-path PLIK` | `.gitignore`, `.prettierignore` | pliki wzorców ignorowania (można powtarzać) |
+| `--file-info PLIK` | | JSON `{ "ignored": ..., "inferredParser": ... }` |
+| `-u`, `--ignore-unknown` | | pomija pliki bez parsera zamiast kodu 2 |
+| `--no-error-on-unmatched-pattern` | | kod 0, gdy wzorzec nic nie dopasował |
+| `--with-node-modules` | pomija | formatuje także `node_modules` |
+| `--cache`, `--cache-location`, `--cache-strategy metadata\|content` | | pomijanie niezmienionych plików; lokalizację podawaj w `$TMPDIR` |
+| `--plugin ŚCIEŻKA` | | wtyczka (na serwerze żadnej nie ma) |
+| `--support-info` | | JSON z językami i opcjami (23 języki w 3.9.9) |
 
-- `proseWrap`: `preserve` (domyślne, nie zmienia łamania linii tekstu — tylko normalizuje białe
-  znaki), `always` (zawija tekst do `printWidth`), `never` (usuwa łamanie linii, tekst w jednej
-  linii). Dla treści portalu Danaco, gdzie Markdown trafia dalej do generatora HTML, `preserve` jest
-  zwykle bezpieczniejsze — nie zmienia semantyki tam, gdzie łamanie linii było celowe (np. w listach
-  zagnieżdżonych).
-- Prettier normalizuje znaczniki list (`*`, `-`, `+` → jeden spójny znak, domyślnie `-`) i numerację
-  list numerowanych (poprawia błędną kolejność `1. 1. 1.` na `1. 2. 3.`, jeśli lista jest ciągła).
-- Tabele Markdown są automatycznie wyrównywane kolumnowo (spacje dopełniające) — czytelne w źródle,
-  nie tylko po renderowaniu.
+Kody wyjścia: 0 wszystko sformatowane albo pominięte, 1 pliki do formatowania (`--check`, `-l`),
+2 błąd składni, brak parsera, wzorzec bez dopasowań, złe użycie.
 
-## `.editorconfig` a Prettier
+## 2. Zachowanie dla języków
 
-`.editorconfig` to starszy, uniwersalny standard (wspierany przez większość edytorów bez wtyczek)
-kontrolujący podstawy: wcięcia (spacje/taby, szerokość), końcówki linii, kodowanie, białe znaki na
-końcu linii. Prettier **domyślnie czyta `.editorconfig`**, jeśli istnieje w projekcie (od wersji 2+),
-i używa go jako wartości domyślnych dla `tabWidth`/`useTabs`/`endOfLine`, o ile nie są nadpisane w
-`.prettierrc`. W projektach Danaco warto mieć oba pliki spójne — `.editorconfig` dla edytora (dopóki
-plik nie przejdzie przez prettiera) i `.prettierrc` jako źródło prawdy dla właściwego formatowania;
-rozbieżność między nimi bywa myląca dla kogoś edytującego plik ręcznie przed uruchomieniem prettiera.
+- **CSS, SCSS, Less** — jedna deklaracja w wierszu, spacja po `:`, średniki. Nie sortuje
+  właściwości, nie usuwa nieużywanych selektorów, nie sprawdza wartości — to `stylelint`.
+- **HTML** — elementy blokowe rozbija na wiersze, elementy inline zostawia razem, jeśli się mieszczą
+  (`<div class="a"><p>tekst</p></div>` zostaje w jednym wierszu przy `css`). `ignore` może zmienić
+  wygląd strony dla elementów inline — używaj ostrożnie.
+- **Markdown** — znaczniki list ujednolica do `-`, numerację list poprawia, tabele wyrównuje
+  kolumnowo; `--prose-wrap preserve` nie rusza łamania akapitów (bezpieczne dla treści, które idą
+  dalej do generatora HTML).
+- **YAML** — wcięcia 2 spacje; wcięcia w YAML są znaczące, więc po formatowaniu plików CI,
+  `docker-compose` i Ansible przejrzyj `git diff`.
+- **JSON** — krótka struktura zostaje w jednym wierszu, jeśli mieści się w `printWidth`.
+- `.astro`, `.svelte`, sortowanie klas Tailwind, PHP wymagają wtyczek `prettier-plugin-*`, których na
+  serwerze nie ma; instaluj je w projekcie (`npm install -D`) i wskazuj w `.prettierrc` (`"plugins"`).
 
-## Współdzielony `.prettierrc` dla wielu projektów Danaco
-
-Przy ~30 projektach warto mieć jeden config bazowy publikowany jako mały pakiet npm wewnętrzny albo
-kopiowany z jednego źródła prawdy:
+## 3. Konfiguracja z `overrides`
 
 ```json
 {
   "singleQuote": true,
-  "semi": true,
   "printWidth": 100,
-  "tabWidth": 2,
   "trailingComma": "all",
-  "endOfLine": "lf"
-}
-```
-
-`"endOfLine": "lf"` jest ważne przy pracy wyłącznie na Linuksie (ten serwer) — wymusza znak nowej
-linii Unix niezależnie od tego, jak plik trafił do repo (np. sklonowany z systemu Windows z `crlf`);
-zapobiega diffom całego pliku wynikającym tylko ze zmiany końców linii.
-
-## Wykrywanie parsera dla nietypowych rozszerzeń
-
-Prettier domyślnie wykrywa parser po rozszerzeniu pliku. Dla plików bez standardowego rozszerzenia
-(np. skrypt konfiguracyjny `.babelrc` bez `.json`, albo plik `.flowconfig`) użyj `--parser` wprost:
-
-```bash
-prettier --parser json .babelrc
-```
-
-Dla frameworków z własną składnią plików (Vue Single File Components `.vue`, Astro `.astro`,
-Svelte `.svelte`) prettier obsługuje je przez **wbudowane** parsery od pewnej wersji dla części
-formatów, ale niektóre wymagają dodatkowej wtyczki (`prettier-plugin-svelte` itp.) instalowanej per
-projekt — sprawdź `prettier --support-info | grep -A3 nazwa_rozszerzenia`, żeby ustalić, czy dany
-format jest obsługiwany natywnie w zainstalowanej wersji, zanim zgłosisz brak wsparcia jako błąd.
-
-## Format `.prettierrc.js` z logiką warunkową
-
-Dla configu, który ma się różnić zależnie od typu pliku w tym samym repo (rzadki przypadek, np.
-inny `printWidth` dla dokumentacji niż dla kodu), użyj pola `overrides`:
-
-```json
-{
-  "printWidth": 100,
+  "endOfLine": "lf",
   "overrides": [
     { "files": "*.md", "options": { "printWidth": 80, "proseWrap": "always" } },
     { "files": "*.json", "options": { "printWidth": 120 } }
@@ -95,24 +82,36 @@ inny `printWidth` dla dokumentacji niż dla kodu), użyj pola `overrides`:
 }
 ```
 
-`overrides` jest czytelniejsze niż osobne wywołania prettiera z różnymi flagami dla różnych
-katalogów — jeden config, jedna komenda `prettier --write .` dla całego projektu.
+Nazwy plików konfiguracji: `.prettierrc` (JSON albo YAML), `.prettierrc.json`, `.prettierrc.yaml`,
+`.prettierrc.mjs`, `prettier.config.js`, pole `"prettier"` w `package.json`. Prettier szuka ich w górę
+drzewa od formatowanego pliku. Przy wielu projektach trzymaj jedną konfigurację bazową jako mały pakiet
+npm i odwołuj się do niej w `package.json` (`"prettier": "@firma/prettier-config"`).
 
-## Integracja z hookami gita (lefthook)
+`.editorconfig` jest czytany domyślnie i daje wartości `tabWidth`, `useTabs`, `endOfLine`,
+`printWidth`, o ile `.prettierrc` ich nie ustawia — trzymaj oba pliki spójne.
 
-Na serwerze Danaco dostępny jest `lefthook` (`/danaco-nexus/danaco-programs/bin/lefthook`) do uruchamiania
-kontroli przy operacjach gita — typowy wzorzec to `prettier --write` tylko na plikach faktycznie
-zmienianych w commicie (staged), nie na całym repo, żeby hook przed commitem był szybki nawet w
-dużym systemie web:
+## 4. Hak gita (lefthook)
 
 ```yaml
 pre-commit:
   commands:
     prettier:
-      glob: "*.{js,ts,jsx,tsx,css,scss,md,json}"
-      run: prettier --write {staged_files} && git add {staged_files}
+      glob: "*.{js,ts,jsx,tsx,css,scss,md,json,yaml}"
+      run: prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
 ```
 
-Wzorcowa konfiguracja `lefthook.yml` dla projektów Danaco leży w `/danaco-nexus/danaco-programs/zasoby/wzorce/
-lefthook.yml` — warto z niej wystartować zamiast pisać hook od zera, i dopasować listę poleceń
-(prettier, eslint, tsc) do realnych narzędzi używanych w danym projekcie klienta.
+`stage_fixed: true` dodaje poprawione pliki z powrotem do commita. W CI zamiast zapisu: `prettier
+--check .`.
+
+## 5. Wydajność
+
+Narzut startu Node dominuje przy wielu małych plikach — jedno wywołanie z wieloma plikami albo
+wzorcem jest szybsze niż pętla. Pamięć rośnie z rozmiarem pojedynczego pliku (setki MB dla pliku
+kilkuset KB); zbite bundle i zrzuty danych wykluczaj w `.prettierignore`. W dużym repozytorium
+ograniczaj zakres do plików zmienionych i używaj `--cache --cache-location "$TMPDIR/prettier-<projekt>"`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `prettier` · danaco-id-0822 · plik `references/opcje-per-jezyk.md`

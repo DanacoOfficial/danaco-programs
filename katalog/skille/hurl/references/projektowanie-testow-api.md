@@ -1,8 +1,18 @@
+---
+skill: hurl
+danaco-id: danaco-id-1023
+program: hurl
+plik: references/projektowanie-testow-api.md
+temat: "Co testować w endpointcie, równoległość plików, przepływy, zadania asynchroniczne, środowiska, od OpenAPI do testów"
+---
+
 # Projektowanie testów API – co sprawdzać i jak organizować
+
+Kiedy czytać ten plik: gdy projektujesz zestaw testów kontraktu API: listę asercji na endpoint, podział na pliki, przepływy z przechwytywaniem, odpytywanie zadań asynchronicznych, zmienne środowisk i sekrety, szkielet z OpenAPI.
 
 ## 1. Lista kontrolna kontraktu jednego endpointu
 
-| Obszar | Asercje | Przykład w `examples/01-api-klienci` |
+| Obszar | Asercje | Przykład w `assets/testy` |
 |---|---|---|
 | Status | dokładny kod (201 przy tworzeniu, 204 przy usuwaniu, 422 przy walidacji) | `02-klienci-crud.hurl` |
 | Typ treści | `header "Content-Type" startsWith "application/json"`; błędy `application/problem+json` | wszystkie pliki |
@@ -69,13 +79,18 @@ Numeracja plików ułatwia czytanie raportu; podział wg zasobu pozwala uruchomi
 
 ## 6. Od specyfikacji do testów
 
-1. `spectral lint openapi.yaml` – sama specyfikacja poprawna (skill `spectral`).
-2. `scripts/szkielet-z-openapi.py openapi.yaml --wyjscie testy/00-szkielet.hurl` – status, typ, pola wymagane.
-3. Uzupełnij: logowanie i `[Captures]`, wartości biznesowe, przypadki błędów z listy `# TODO`.
-4. Szeroko i automatycznie: `schemathesis` (fuzzing z OpenAPI, `python-jakosc`) – Hurl dla
+1. `spectral lint openapi.yaml` – sama specyfikacja poprawna.
+2. `$SKILL_DIR/scripts/szkielet-z-openapi.py openapi.yaml --wyjscie testy/00-szkielet.hurl` – status, typ, pola wymagane.
+3. Uzupełnij: logowanie i `[Captures]`, wartości biznesowe, przypadki błędów z komentarzy `# DO UZUPEŁNIENIA` w szkielecie.
+4. Szeroko i automatycznie: `schemathesis` (fuzzing z OpenAPI) – Hurl dla
    ścieżek biznesowych, schemathesis dla przypadków brzegowych schematu.
 
 ## 7. Czego Hurl nie robi dobrze
 
 Pętle po danych, warunki, generowanie setek wariantów – pytest + httpx albo vitest + fetch;
 obciążenie – `k6` (Hurl `--repeat`/`--jobs` to nie test wydajności); UI – `playwright`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `hurl` · danaco-id-1023 · plik `references/projektowanie-testow-api.md`

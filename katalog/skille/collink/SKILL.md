@@ -1,8 +1,8 @@
 ---
 name: collink
 description: "collink (ArgyllCMS 3.3.0): łączy dwa profile ICC (źródłowy i docelowy) w jeden profil device link, na przykład RGB do CMYK drukarni, z wyborem intencji renderowania (percepcyjna, względna kolorymetryczna, nasycenie, absolutna), jakości tabeli i opcjonalnym mapowaniem gamutu. Pakiet obejmuje cctiff (konwersja TIFF przez profile lub link), xicclu i icclu (przeliczanie kolorów przez profil), iccgamut (analiza gamutu) i colprof. Użyj, gdy pada: przelicz zdjęcia RGB na CMYK profilem drukarni, zbuduj device link do powtarzalnej konwersji, sprawdź czy kolor marki mieści się w gamucie druku, przelicz kolor przez profil ICC. Prosta konwersja JPEG to jpgicc, TIFF to tificc, pojedynczy kolor to transicc, a konwersja bez profilu to magick."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ArgyllCMS: AGPL wersji 3 (silnik) i GPL (część narzędzi); użycie wewnętrzne, nie jako usługa sieciowa"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-grafika, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0541
   program: collink
@@ -102,7 +102,8 @@ Przepisy uruchamiane używają profili systemowych oraz małego obrazu TIFF wyge
 ### Przepis 1: nagłówek programu
 
 ```bash przepis
-collink 2>&1 | grep -o 'Link ICC profiles' | head -n 1
+collink > pomoc.txt 2>&1 || true
+grep -o 'Link ICC profiles' pomoc.txt | sed -n 1p
 # oczekiwane: Link ICC profiles
 ```
 
@@ -164,7 +165,8 @@ identify -format '%[colorspace]\n' wy-link.tif
 ```bash przepis
 S=/usr/share/color/icc/sRGB-v2-magic.icc
 P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
-sh "$SKILL_DIR/scripts/zbuduj-link-i-sprawdz.sh" "$S" "$P" link.icc p | head -n 1
+sh "$SKILL_DIR/scripts/zbuduj-link-i-sprawdz.sh" "$S" "$P" link.icc p > raport.txt
+sed -n 1p raport.txt
 # oczekiwane: link=OK
 ```
 
@@ -189,17 +191,20 @@ echo "26 43 109" | xicclu -ff -ip "$P" | grep -o '26.000000 43.000000 109.000000
 ```bash przepis
 S=/usr/share/color/icc/sRGB-v2-magic.icc
 P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
-collink -v0 -qm -ip -op -fk "$S" "$P" fk.icc 2>&1 | grep -o "Can't transfer black ink in & out unless the same colorspaces" | head -n 1
+collink -v0 -qm -ip -op -fk "$S" "$P" fk.icc > fk.txt 2>&1 || true
+grep -o "Can't transfer black ink in & out unless the same colorspaces" fk.txt | sed -n 1p
 # oczekiwane: Can't transfer black ink in & out unless the same colorspaces
 ```
 
 ### Przepis 11: analiza gamutu profilu drukarskiego
 
 ```bash przepis
-P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
-iccgamut -v "$P" > /dev/null 2>&1
-echo "kod=$?"
-# oczekiwane: kod=0
+cp /usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC pso.icc
+iccgamut -v pso.icc > gamut.txt 2>&1
+ls pso.gam
+grep -o 'Total volume of gamut' gamut.txt
+# oczekiwane: pso.gam
+# oczekiwane: Total volume of gamut
 ```
 
 ### Przepis 12: mapowanie gamutu jako ciężki proces
@@ -252,7 +257,7 @@ done
 
 ### E. Diagnostyka profilu
 
-1. Uruchom `iccgamut -v` na profilu źródłowym i docelowym.
+1. Skopiuj profil do katalogu roboczego i uruchom na kopii `iccgamut -v` — plik `.gam` powstaje obok profilu, a `/usr/share/color/icc` jest tylko do odczytu (kod 1 bez komunikatu).
 2. Przelicz kilka kolorów kontrolnych `xicclu`.
 3. Zapisz wnioski o szerokości gamutu i wybór intencji.
 
@@ -376,7 +381,6 @@ Nie; `/usr` jest tylko do odczytu, zapisuj w katalogu projektu lub `$TMPDIR`.
 
 - Program działa lokalnie i niczego nie wysyła na zewnątrz.
 - Obrazy klientów trzymaj w katalogu projektu lub w `$TMPDIR` i usuń kopie pośrednie po pracy.
-- Profile drukarni mogą podlegać licencjom dostawców; nie rozpowszechniaj ich poza zlecenie.
 
 ## Granice zastosowania
 
@@ -456,12 +460,6 @@ Odpowiedzi decydują o intencji, trybie i potoku końcowym. Bez profilu maszyny 
 - `references/opcje-i-intencje.md`: sięgnij po nią, gdy dobierasz opcje `collink`, intencje renderowania, jakość tabeli, tryb mapowania gamutu albo analizujesz błąd flagi `-fk`.
 - `references/narzedzia-pakietu.md`: sięgnij po nią, gdy konwertujesz TIFF przez `cctiff`, przeliczasz kolory `xicclu` i `icclu`, analizujesz gamut `iccgamut` albo budujesz potok do druku.
 - `scripts/zbuduj-link-i-sprawdz.sh`: uruchom go z profilem źródłowym i docelowym, żeby zbudować link w trybie Simple i od razu odczytać jego błąd średni.
-
-## Licencja programu
-
-ArgyllCMS jest wydawany na licencji AGPL w wersji 3 (silnik zarządzania barwą), a część narzędzi pomocniczych na GPL, co potwierdza nagłówek pomocy programu. Użycie wewnętrzne, bez
-oferowania programu jako usługi sieciowej stronom trzecim, nie napotyka praktycznych ograniczeń. Profile ICC mają własne licencje; sprawdź je przy redystrybucji samych profili.
-Device linki i przekonwertowane obrazy nie mają dodatkowej licencji.
 
 ---
 

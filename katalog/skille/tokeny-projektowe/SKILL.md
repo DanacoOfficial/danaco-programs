@@ -1,6 +1,7 @@
 ---
 name: tokeny-projektowe
 description: Dwa uzupełniające się narzędzia do tokenów projektowych marki — dembrandt (+ dembrandt-mcp) wyciąga kompletny system projektowy (kolory z rolami, typografię, odstępy, cienie, komponenty) z DZIAŁAJĄCEJ strony przez prawdziwą przeglądarkę, z eksportem do JSON/W3C DTCG/Tailwind v4/shadcn/DESIGN.md i wykrywaniem dryfu wizualnego; python-brand-yml czyta i waliduje jeden plik `_brand.yml` (otwarty standard Posit) jako źródło prawdy o marce klienta. Sięgaj po dembrandt, gdy trzeba poznać/udokumentować identyfikację ISTNIEJĄCEJ strony (audyt, motyw nowej strony na bazie starej, porównanie z konkurencją, wykrycie niezamierzonej zmiany wyglądu); po python-brand-yml, gdy marka jest już OPISANA w jednym pliku `_brand.yml` i trzeba go odczytać/zwalidować/przekształcić w tokeny CSS.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # tokeny-projektowe — dembrandt, dembrandt-mcp, python-brand-yml
@@ -372,15 +373,3 @@ asynchronicznie, odpytuje `get_job_status`, dociąga `export_dtcg`/`generate_des
   porównywania dwóch plików JSON.
 - Otwarcie `podglad.png` (przepis 6) — kontrola, że przeglądarka faktycznie wyrenderowała stronę
   (nie pustą/błędną), zanim zaufa się wyciągniętym z niej tokenom.
-
-## 8. Licencja
-
-- **dembrandt**/**dembrandt-mcp**: narzędzie komercyjne z płatnym poziomem synchronizacji do konta
-  (flaga `--key`/zmienna `DEMBRANDT_KEY`), ale **pełna ekstrakcja lokalna i wszystkie formaty
-  eksportu w tej sesji testowej działały bez żadnego klucza** — funkcja płatna dotyczy wyłącznie
-  zapisu wyników na koncie usługi w chmurze, nie samej ekstrakcji/eksportu lokalnego. Sprawdź
-  aktualny regulamin licencyjny narzędzia przed użyciem w projekcie komercyjnym na dużą skalę
-  (dokładne warunki poza tym skillem — zależą od bieżącej polityki dostawcy, nie licencji
-  otwartoźródłowej).
-- **python-brand-yml** (biblioteka `brand_yml`, projekt Posit/RStudio): licencja **MIT** — wolne
-  użycie komercyjne, sam standard `_brand.yml` jest otwartą specyfikacją bez ograniczeń użycia.

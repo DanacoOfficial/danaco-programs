@@ -1,6 +1,7 @@
 ---
 name: narzedzia-krojow
-description: "Pięć narzędzi inżynierii krojów pisma pokrywających pełny cykl pracy z fontem programowo — fontparts (skryptowa edycja glifów UFO i kompilacja do OTF/TTF przez ufo2ft), fontra i fontra-workflow (edytor krojów w przeglądarce oraz wsadowe operacje na plikach .fontra/.designspace/.ufo z pliku YAML), fontspector (ponad 200 automatycznych kontroli jakości pliku kroju, następca fontbakery) i gftools (budowa rodziny krojów ze źródeł, poprawki tabel i metadanych wg standardu Google Fonts), plus skrypt kontroli pokrycia polskich znaków. Sięgaj po tę paczkę przy ocenie i przygotowaniu kroju marki: czy krój nadaje się do polskiego tekstu i do publikacji, które błędy kontroli mają realne skutki, czy licencja pozwala na zmiany, poprawki metadanych, podzbiór/scalenie glifów, kerning skryptem albo ręczna edycja glifu przez człowieka w przeglądarce."
+description: "Pięć narzędzi inżynierii krojów pisma pokrywających pełny cykl pracy z fontem programowo — fontparts (skryptowa edycja glifów UFO i kompilacja do OTF/TTF przez ufo2ft), fontra i fontra-workflow (edytor krojów w przeglądarce oraz wsadowe operacje na plikach .fontra/.designspace/.ufo z pliku YAML), fontspector (ponad 200 automatycznych kontroli jakości pliku kroju, następca fontbakery) i gftools (budowa rodziny krojów ze źródeł, poprawki tabel i metadanych wg standardu Google Fonts), plus skrypt kontroli pokrycia polskich znaków. Sięgaj po tę paczkę przy ocenie i przygotowaniu kroju marki: czy krój nadaje się do polskiego tekstu i do publikacji, które błędy kontroli mają realne skutki, poprawki metadanych, podzbiór/scalenie glifów, kerning skryptem albo ręczna edycja glifu przez człowieka w przeglądarce."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-krojow — ocena, poprawki i edycja krojów pisma
@@ -18,33 +19,16 @@ description: "Pięć narzędzi inżynierii krojów pisma pokrywających pełny c
 
 Kolejność przy kroju do marki:
 ```
-1. LICENCJA          czy wolno modyfikować/konwertować/osadzać? (sekcja 2) — przed czymkolwiek
-2. pokrycie_pl.py    polskie litery, „”, –, twarda spacja, metryki
-3. fontspector       FAIL/WARN → ocena realnego skutku (sekcja 4)
-4. poprawki          tylko gdy licencja pozwala: gftools fix-font, fontTools, fontparts
-5. hb-shape/hb-view  kontrola kształtowania i wzrokowa (skill hb-view)
-6. pyftsubset → WOFF2 (skill dane) — też tylko gdy licencja pozwala
+1. pokrycie_pl.py    polskie litery, „”, –, twarda spacja, metryki (sekcja 2)
+2. fontspector       FAIL/WARN → ocena realnego skutku (sekcja 3)
+3. poprawki          gftools fix-font, fontTools, fontparts (sekcja 4)
+4. hb-shape/hb-view  kontrola kształtowania i wzrokowa (skill hb-view)
+5. pyftsubset → WOFF2 (skill dane)
 ```
 Kompilacja ze źródeł .glyphs/.designspace: skill `fontc` (fontmake niezainstalowany). Edycja na pliku
 binarnym bez UFO: `fontforge`. Podgląd: `hb-view`.
 
-## 2. Licencja decyduje, co wolno zrobić (sprawdzone 02.10.2026)
-
-Kroje na serwerze: `/danaco-nexus/danaco-programs/zasoby/kroje/` (74 pliki, spis `kroje.txt`, głównie OFL z
-Google Fonts) oraz `zasoby/kroje/fontshare/` (licencja **FFL** Fontshare).
-
-| Licencja | Modyfikacja, podzbiór, konwersja do WOFF2, `fix-font` | Osadzanie w PDF/stronie |
-|---|---|---|
-| OFL-1.1 (Google Fonts) | **tak**; zmieniony krój nie może nosić „Reserved Font Name” (sprawdź `OFL.txt`) | tak |
-| Apache-2.0, MIT | tak | tak |
-| **FFL (Fontshare: Satoshi, General Sans…)** | **NIE** — `FFL.txt`: zakaz modyfikacji, „subsetting, format conversion”, zmiany nazw i metadanych bez pisemnej zgody | tak, przy normalnym użyciu |
-| komercyjne (licencja klienta) | zgodnie z umową — zwykle osobno desktop/web/app | zgodnie z umową |
-
-Wniosek: dla Satoshi z Fontshare **nie wolno** robić `gftools fix-font`, `pyftsubset`, konwersji do
-WOFF2 ani dodawać brakujących glifów — kontrola tak, poprawki nie. Do WWW pobierz oficjalne pliki
-web z Fontshare albo wybierz krój OFL. Zawsze: `ls KATALOG_KROJU/*.txt` i przeczytaj licencję.
-
-## 3. Pokrycie polskich znaków i metryki
+## 2. Pokrycie polskich znaków i metryki
 
 ```bash
 PY=/danaco-nexus/danaco-programs/kod/narzedzia/fonttools/srodowisko/bin/python3
@@ -58,7 +42,7 @@ Wynik dla Satoshi Regular (Fontshare):
   metryki: winAscent 1010 / yMax 1026 … (najwyższe glify mogą być przycinane w Windows)
   cechy GSUB: [… 'case', 'locl', 'ss01'…'ss04', 'tnum' …]
 ```
-Figtree[wght] (OFL): wszystko OK, winAscent 979 ≥ yMax 912.
+Figtree[wght]: wszystko OK, winAscent 979 ≥ yMax 912.
 
 Uzupełnij wzrokowo — ogonki i kreski muszą być zaprojektowane, nie doklejone:
 ```bash
@@ -67,14 +51,14 @@ hb-view kroj.otf "Zażółć gęślą jaźń ĄĘŁŃÓŚŹŻ „cytat” – 12
 Ogonek Ą/ę: przyklejony do prawej dolnej części litery, nie pod środkiem (to cedilla); kreska Ł
 w połowie wysokości trzonu; kreska ź/ś/ń/ó pochylona, mocniejsza niż francuski akcent.
 
-## 4. fontspector — które FAIL-e mają realny skutek
+## 3. fontspector — które FAIL-e mają realny skutek
 
 Pomiar 02.10.2026, profil `universal` (125 kontroli, 0,4–1,1 s):
 
 | Krój | Wynik |
 |---|---|
 | Satoshi Regular (Fontshare) | PASS 61, WARN 8, **FAIL 19** |
-| Figtree[wght] (OFL, Google Fonts) | PASS 94, WARN 4, FAIL 0 |
+| Figtree[wght] (Google Fonts) | PASS 94, WARN 4, FAIL 0 |
 | Oswald zbudowany `fontc` + `gftools fix-font` (skill `fontc`) | PASS 92, WARN 6, FAIL 0 |
 
 Rozbiór 19 FAIL-i Satoshi i sprawdzony skutek:
@@ -98,18 +82,18 @@ fontspector -p universal -c tabular_kerning kroj.otf          # jedna kontrola
 ```
 Logi zawierają kody kolorów ANSI — do `grep` przepuść przez `sed 's/\x1b\[[0-9;]*m//g'`.
 
-## 5. Poprawki (tylko gdy licencja pozwala)
+## 4. Poprawki
 
 **gftools fix-font** — standardowy zestaw poprawek metadanych:
 ```bash
 gftools fix-font kroj.ttf -o kroj-fix.ttf
 ```
 Robi (zależnie od kroju): dodaje `gasp`+`prep` dla krojów bez hintingu, nameID 25 i instancje `fvar`
-w krojach zmiennych, aktualizuje teksty licencji. Na Oswaldzie z `fontc` usunęło 6 FAIL-i
-(`missing-ps-name`); na Figtree (już poprawny) — tylko „Updated license strings”, wynik kontroli bez
+w krojach zmiennych, aktualizuje teksty tabeli `name`. Na Oswaldzie z `fontc` usunęło 6 FAIL-i
+(`missing-ps-name`); na Figtree (już poprawny) — tylko `Updated license strings`, wynik kontroli bez
 zmian. Nie naprawia projektu glifów ani kerningu.
 
-**Dodanie twardej spacji** (krój OFL bez U+00A0) — fontTools:
+**Dodanie twardej spacji** (krój bez U+00A0) — fontTools:
 ```python
 from fontTools.ttLib import TTFont
 f = TTFont("kroj.ttf")
@@ -140,7 +124,7 @@ kerning zapisany w `kerning.plist`. Krój zbudowany tak „na szybko” ma w fon
 (m.in. błędne oznaczenie monospace w PANOSE/`post.isFixedPitch`, bo wszystkie glify mają tę samą
 szerokość) — do produkcji źródła buduj porządnie i kompiluj `fontc`.
 
-## 6. fontra-workflow — operacje wsadowe z YAML
+## 5. fontra-workflow — operacje wsadowe z YAML
 
 Przykłady w instalacji: `/danaco-nexus/danaco-programs/grafika/fontra/program/test-py/data/workflow-sources/*.yaml`
 (źródła `.fontra` w `test-py/data/workflow/`) — kopiuj do katalogu zadania.
@@ -161,7 +145,7 @@ Sprawdzone 01.10.2026: skalowanie (`filter: scale`, `scaleFactor: 0.75`) i podzb
 OTF/TTF prostszy jest `pyftsubset` (skill `dane`); fontra-workflow ma sens na **źródłach**
 (designspace/UFO) przed kompilacją.
 
-## 7. fontra — edytor dla człowieka
+## 6. fontra — edytor dla człowieka
 
 ```bash
 fontra --http-port 12110 --host 127.0.0.1 filesystem katalog_z_krojem > fontra.log 2>&1 &
@@ -173,7 +157,7 @@ Sprawdzone 02.10.2026 (port z zakresu przydzielonego zadaniu). Agent nie edytuje
 uruchamia serwer dla człowieka (adres + tunel SSH) albo robi te same zmiany skryptem (`fontparts`,
 `fontra-workflow`). Nasłuch tylko na 127.0.0.1.
 
-## 8. Kontrola końcowa
+## 7. Kontrola końcowa
 
 ```bash
 fontspector -J 8 -p universal wynik.ttf | tail -1        # FAIL 0 albo każdy FAIL opisany
@@ -182,8 +166,3 @@ hb-shape wynik.ttf "AVATAR To Ty"; hb-shape wynik.ttf "AVATAR" --features=-kern 
 hb-shape wynik.ttf "1234567890" --features=tnum           # cyfry tabelaryczne równej szerokości
 hb-view wynik.ttf "Zażółć gęślą jaźń" -O png -o probka.png
 ```
-
-## 9. Licencje narzędzi
-
-fontParts, defcon, ufo2ft: MIT; Fontra, fontspector, gftools: Apache-2.0. Licencja **kroju** jest
-niezależna od narzędzia i decyduje o dozwolonych operacjach (sekcja 2).

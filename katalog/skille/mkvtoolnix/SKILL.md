@@ -1,6 +1,7 @@
 ---
 name: mkvtoolnix
 description: "MKVToolNix (mkvmerge, mkvextract, mkvinfo, mkvpropedit) do pracy z kontenerem Matroska (.mkv) na serwerze Danaco Nexus — łączenie ścieżek wideo/audio/napisów w jeden plik MKV, wersje językowe z poprawnymi flagami (domyślna, wymuszona, oryginalna, dla niesłyszących), napisy SRT/ASS z właściwym kodowaniem i czcionkami, przesunięcie synchronizacji, rozdziały i okładki, wyciąganie ścieżek, bezstratne cięcie i sklejanie, edycja metadanych bez ponownego kodowania. Sięgaj po ten skill zawsze, gdy trzeba złożyć finalny kontener z gotowych ścieżek, naprawić krzaki w polskich napisach, przesunąć dźwięk względem obrazu, wyciąć fragment bez rekompresji albo poprawić tytuł/flagi bez utraty jakości — to jest narzędzie od kontenera, nie od kodowania obrazu/dźwięku (do tego ffmpeg)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # MKVToolNix — kontener Matroska bez utraty jakości
@@ -114,7 +115,7 @@ F=$(fc-match -f '%{file}' "DejaVu Sans")
 mkvmerge -o film.mkv wideo.mp4 --language 0:pl napisy.ass --attachment-mime-type font/ttf --attach-file "$F"
 ```
 `-J` → `attachments: [('DejaVuSans.ttf', 'font/ttf', 759720)]`. Dołączaj tylko czcionki faktycznie
-użyte w stylach (`grep -i '^Style:' napisy.ass`) – i sprawdź licencję czcionki na redystrybucję.
+użyte w stylach (`grep -i '^Style:' napisy.ass`).
 
 ### 4.5 Zmiana flag i tytułu w gotowym pliku (bez remuksu)
 ```bash
@@ -200,7 +201,3 @@ obsługuje wcale – zostaw MKV albo wypal napisy w obraz (`ffmpeg -vf subtitles
 `ffmpeg`/`ffmpeg9` (kodowanie ścieżek, konwersja do MP4) → **mkvmerge** (złożenie, flagi, napisy) →
 `mkvpropedit` (poprawki) → `ffprobe` (kontrola). Lektor/dubbing z `piper`/`python-lektor-*` jako osobna
 ścieżka audio z `--sync`; napisy z `whisperx` (`--output_format srt`, już w UTF-8).
-
-## 9. Licencja
-
-MKVToolNix – GNU GPL v2. Kodeki w kontenerze mają własne licencje; MKVToolNix ich nie koduje.

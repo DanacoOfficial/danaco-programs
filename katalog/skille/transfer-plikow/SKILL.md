@@ -1,7 +1,7 @@
 ---
 name: transfer-plikow
 description: "Kopiowanie, synchronizacja i szyfrowanie plików między lokalnym systemem plików a ponad 70 chmurami/protokołami (`rclone`) oraz klasyczny transfer FTP/FTPS/SFTP z trybem lustrzanym `mirror -R` (`lftp`). Sięgaj po ten skill, gdy trzeba zsynchronizować katalog z chmurą klienta (Drive, S3, OneDrive, WebDAV), zaszyfrować pliki przed wysłaniem gdziekolwiek, wystawić katalog jako tymczasowy serwer HTTP do podglądu, albo wdrożyć statyczną stronę na tanim hostingu współdzielonym przez FTP. W piaskownicy agenta protokoły inne niż HTTP/HTTPS (FTP, SFTP, natywne API większości chmur poza HTTPS) NIE przejdą przez pośrednik ograniczony do portów 80/443 — sekcja 2 wyjaśnia dokładnie, co realnie działa."
-license: rclone — licencja MIT. lftp — licencja GNU GPLv3. Oba wolne, bez ograniczeń użycia komercyjnego.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # transfer-plikow — rclone (70+ chmur) i lftp (FTP/FTPS/SFTP)
@@ -312,21 +312,6 @@ remote `crypt` ze znanym hasłem.
 `sync` na prawdziwych danych klienta; `bisync` (przepis 12) dla scenariusza, gdzie OBIE strony mogą
 się zmieniać niezależnie, wymaga stanu początkowego (`--resync`) i późniejszej dyscypliny
 regularnych uruchomień, żeby nie zgubić śledzenia zmian.
-
-## 7. Licencja i dalsza dokumentacja (rclone, lftp)
-
-Oba narzędzia rozwijane są aktywnie przez własne, niezależne społeczności open source od wielu lat,
-co przekłada się na szeroką, aktualną dokumentację i stabilność API wiersza poleceń używanego w
-tej sekcji.
-
-Pełna lista opcji: `rclone help flags`, `rclone COMMAND --help` (np. `rclone sync --help` pokazuje
-dziesiątki flag filtrowania: `--exclude`, `--include`, `--max-age`, `--min-size` — przydatne przy
-selektywnej synchronizacji tylko części dużego katalogu), `lftp -c "help POLECENIE"` (dokumentacja
-konkretnego polecenia wewnętrznego `lftp` z linii poleceń, bez opuszczania terminala).
-
-rclone: **licencja MIT** — w pełni wolne oprogramowanie, bez jakichkolwiek ograniczeń użycia komercyjnego w dowolnym projekcie prowadzonym dla klienta agenta. lftp: **GNU General Public License v3.0** — wolne oprogramowanie; używanie do transferu plików klienta (w tym w ramach usługi
-komercyjnej) nie podlega ograniczeniom GPL dotyczącym dystrybucji zmodyfikowanego kodu samego
-`lftp`. Brak modeli AI, brak zależności od danych objętych osobną, dodatkową licencją wymagającą osobnej uwagi.
 
 ## Polecenie aria2c – pobieranie wieloma połączeniami
 

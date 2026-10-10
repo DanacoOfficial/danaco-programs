@@ -1,7 +1,7 @@
 ---
 name: shopware
 description: Shopware 6 — wydanie wzorcowe sklepu internetowego (Symfony + Vue, MariaDB/MySQL) z rozbudowanym panelem administracyjnym, kreatorem reguł cenowych i CMS stron sklepu. Sięgaj po ten skill, gdy klient potrzebuje pełnego sklepu B2C/B2B z panelem administracyjnym, wieloma kanałami sprzedaży i regułami biznesowymi (nie prostego sklepu wizytówkowego) — instalacja i konfiguracja instancji per projekt, test migracji na tymczasowej bazie przed przekazaniem Operatorowi.
-license: Shopware 6 — rdzeń (vendor/shopware/core) MIT, wolna, użycie komercyjne bez ograniczeń; projekt-szablon "shopware/production" jako całość oznaczony "proprietary" (konwencja - patrz sekcja 7). Rozszerzenia (wtyczki) ze sklepu Shopware mogą mieć osobne licencje komercyjne.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # shopware — sklep internetowy Shopware 6 (wydanie wzorcowe)
@@ -323,18 +323,3 @@ powinien trafiać do publicznego repozytorium. Jeśli projekt klienta integruje 
 zewnętrzną (płatności, wysyłka, ERP), klucz do NIEJ przechowuj zgodnie z ogólną zasadą serwera
 (zmienna środowiskowa, plik `<ZMIENNA>_FILE`, `/etc/danaco/klucze/<nazwa>`) — nietestowane w tej
 sesji, bo baseline instalacyjny nie wymaga żadnej takiej integracji.
-
-## 7. Licencja i podsumowanie
-
-**Ważne rozróżnienie potwierdzone bezpośrednio w plikach tej instalacji:** pakiet
-`vendor/shopware/core` (silnik platformy) ma własny plik `LICENSE` i wpis `"license": "MIT"` w
-swoim `composer.json` — **rdzeń Shopware jest MIT**, wolna licencja permisywna, użycie komercyjne
-bez ograniczeń. Natomiast **główny `composer.json` całego projektu** (wydania wzorcowego jako
-całości, tworzonego przez `composer create-project shopware/production`) ma wpis `"license":
-"proprietary"` — to standardowa, celowa konwencja szablonu `shopware/production`: **oznacza, że
-KONKRETNY sklep zbudowany z tego szablonu (Twój projekt dla klienta) nie jest przeznaczony do
-publikacji jako pakiet open source**, nie że sam silnik Shopware jest zamknięty. Nie myl tych
-dwóch poziomów przy odpowiadaniu na pytania klienta o licencję. **Uwaga dodatkowa**: rozszerzenia
-(wtyczki) dostępne w oficjalnym Shopware Store mogą mieć własne, komercyjne licencje wymagające
-zakupu — dotyczy to jednak samych wtyczek, nie rdzenia platformy testowanego w tym skillu (czysta
-instalacja bazowa bez żadnych wtyczek, przepis 7).

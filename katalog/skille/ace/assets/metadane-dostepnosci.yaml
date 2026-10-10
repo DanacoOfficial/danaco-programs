@@ -1,0 +1,13 @@
+# skill: ace
+# danaco-id: danaco-id-0372
+# program: ace
+# plik: assets/metadane-dostepnosci.yaml
+# Metadane dostępności EPUB dla pandoc --metadata-file; streszczenie dopasuj do publikacji.
+accessModes: [textual, visual]
+accessModeSufficient: [textual]
+accessibilityFeatures: [alternativeText, readingOrder, structuralNavigation, tableOfContents]
+accessibilityHazards: [none]
+accessibilitySummary: "Publikacja z nawigacją po nagłówkach i spisem treści; ilustracje mają opisy alternatywne; tabela ma nagłówki kolumn."
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ace` · danaco-id-0372 · plik `assets/metadane-dostepnosci.yaml`

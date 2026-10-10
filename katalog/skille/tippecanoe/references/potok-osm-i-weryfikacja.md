@@ -3,7 +3,7 @@ skill: tippecanoe
 danaco-id: danaco-id-0225
 program: tippecanoe
 plik: references/potok-osm-i-weryfikacja.md
-temat: "Potok od danych OSM do kafelków, wybór między tippecanoe a planetiler, weryfikacja archiwum i atrybucja ODbL"
+temat: "Potok od danych OSM do kafelków, wybór między tippecanoe a planetiler, weryfikacja archiwum i atrybucja"
 ---
 
 # Potok OSM do kafelków i weryfikacja
@@ -76,13 +76,11 @@ pole `tiles`.
 serwer kafli. Bez `--public-url` żądanie `.json` zwraca 501, a z nim 200 z dokumentem TileJSON. Port wybierz
 z puli zadania, a po sprawdzeniu zamknij serwer.
 
-## Atrybucja i licencja danych
+## Atrybucja
 
-Dane OpenStreetMap są na licencji ODbL, która wymaga atrybucji „© OpenStreetMap contributors” przy każdej
-publikacji mapy lub kafelków zbudowanych z tych danych. W `tippecanoe` służy do tego opcja `-A`, a w
-`planetiler` pole `attribution` w schemacie. Obie trafiają do metadanych archiwum (widać je w
-`pmtiles show --tilejson` i w `tippecanoe-decode`). Nie pomijaj tej opcji przy budowie kafelków do
-publikacji. Sama licencja programu `tippecanoe` (BSD-2-Clause) nie zwalnia z atrybucji danych.
+Tekst atrybucji (dla danych OpenStreetMap „© OpenStreetMap contributors”) zapisuje w `tippecanoe` opcja
+`-A`, a w `planetiler` pole `attribution` w schemacie. Obie trafiają do metadanych archiwum (widać je w
+`pmtiles show --tilejson` i w `tippecanoe-decode`).
 
 ## Kolejność kontroli po budowie
 

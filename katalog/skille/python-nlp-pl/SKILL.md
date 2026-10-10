@@ -1,7 +1,7 @@
 ---
 name: python-nlp-pl
 description: "python-nlp-pl: interpreter Pythona ze środowiskiem NLP dla polskiego (spaCy 3.8 z modelem pl_core_news_lg, Stanza PL, textstat, KeyBERT, BERTopic, sentence-transformers z modelem MMLW); to nie jest narzędzie z opcjami tekstowymi, tylko python-nlp-pl skrypt.py albo python-nlp-pl -c z kodem. Sięgaj po ten skill przy zleceniach: lematy, części mowy, encje i składnia polskiego tekstu, drzewo zależności, czytelność zdań, grupowanie wielu tekstów w tematy, podobieństwo semantyczne dwóch tekstów, błąd PermissionError w Stanzie, błąd E030 w spaCy. Frazy kluczowe z jednego dokumentu daje slowa-kluczowe, odmianę przez przypadki python-tekst-pl, trening modelu polecenie spacy."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Biblioteki: spaCy MIT, Stanza Apache-2.0, textstat MIT, KeyBERT MIT, BERTopic MIT, sentence-transformers Apache-2.0; model pl_core_news_lg: GNU GPL 3.0; model MMLW: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-nlp-pl; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0440
@@ -43,8 +43,7 @@ szczegółów. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczk
 | Indeks mglistości dla polskiego jednym poleceniem | `fog-pl` | dedykowany licznik sylab |
 | Odmiana przez przypadki, synonimy | `python-tekst-pl`, `tezaurus` | Morfeusz i Słowosieć |
 | Trening własnego modelu z wiersza poleceń | `spacy` | polecenie z podpoleceniami `init`, `train` |
-| Pisownia i gramatyka | `hunspell`, `aspell`, `languagetool-server` | spaCy i Stanza to analiza, nie korekta |
-| Grafemy i profile ortograficzne | `segments` | osobne polecenie |
+| Pisownia i gramatyka | `hunspell`, `languagetool` | spaCy i Stanza to analiza, nie korekta |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -81,7 +80,7 @@ Wynik zawiera lematy `dom` i `Kraków`. Dłuższą analizę zapisz w pliku skryp
 | `SentenceTransformer(MMLW_MODEL)` | podobieństwo semantyczne | ok. 0,3–1 s |
 | `BERTopic(...)` | tematy z wielu tekstów | kilka do kilkunastu s |
 
-Szczegóły i wybór biblioteki: `references/moduly-i-licencje.md`.
+Szczegóły i wybór biblioteki: `references/moduly.md`.
 
 ## 6. Wywołanie
 
@@ -417,10 +416,6 @@ Stanza: 100 % na zbiorze wzorcowym wobec 73 % spaCy. SpaCy wybierz, gdy liczy si
 
 Nie. Zdania niezwiązane mają 0,6–0,7. Użyj rankingu albo progu skalibrowanego na własnych parach.
 
-### Jaka jest licencja modelu spaCy?
-
-GNU GPL 3.0, a nie MIT jak sama biblioteka.
-
 ## 16. Czego nie robić
 
 1. Nie wołaj `stanza.Pipeline` bez `download_method=None`.
@@ -431,8 +426,7 @@ GNU GPL 3.0, a nie MIT jak sama biblioteka.
 6. Nie używaj progu bezwzględnego podobieństwa semantycznego.
 7. Nie używaj zwykłego `python3` zamiast `python-nlp-pl`.
 8. Nie zapisuj wyników w katalogu domowym ani w `/danaco-nexus/danaco-programs`.
-9. Nie podawaj licencji MIT dla modelu `pl_core_news_lg`.
-10. Nie wymyślaj opcji: `python-nlp-pl` ich nie ma.
+9. Nie wymyślaj opcji: `python-nlp-pl` ich nie ma.
 
 ## 18. Lista kontrolna przed oddaniem wyniku
 
@@ -461,16 +455,9 @@ GNU GPL 3.0, a nie MIT jak sama biblioteka.
 Raport dla właściciela zawiera: skrypt i dane wejściowe, użyty silnik (spaCy, Stanza, MMLW), wyniki, zmierzone czasy,
 napotkane pułapki oraz rekomendowany następny krok.
 
-## 22. Licencje
-
-- spaCy, textstat, KeyBERT, BERTopic: MIT. Stanza, sentence-transformers, model MMLW: Apache-2.0.
-- Model `pl_core_news_lg`: GNU GPL 3.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
 ## 23. Powiązane polecenia
 
-Polecenia `spacy` (trening i obsługa potoków) oraz `segments` (grafemy i profile) mają własne skille w katalogu
-skilli. Polski model uruchamiasz przez to środowisko: `python-nlp-pl -m spacy ...`.
+Polecenie `spacy` (trening i obsługa potoków) ma własny skill w katalogu skilli. Polski model uruchamiasz przez to środowisko: `python-nlp-pl -m spacy ...`.
 
 ## 24. Pliki paczki
 
@@ -478,7 +465,7 @@ skilli. Polski model uruchamiasz przez to środowisko: `python-nlp-pl -m spacy .
 |---|---|
 | [references/piaskownica-i-pulapki.md](references/piaskownica-i-pulapki.md) | gdy skrypt kończy się błędem uprawnień, `LookupError`, `E030` albo wisi w BERTopic |
 | [references/jakosc-zmierzona.md](references/jakosc-zmierzona.md) | gdy wybierasz silnik do lematów, oceniasz encje albo progi podobieństwa |
-| [references/moduly-i-licencje.md](references/moduly-i-licencje.md) | gdy wybierasz bibliotekę, planujesz łańcuch narzędzi albo odpowiadasz o licencję |
+| [references/moduly.md](references/moduly.md) | gdy wybierasz bibliotekę, albo planujesz łańcuch narzędzi |
 | [scripts/analiza-spacy.py](scripts/analiza-spacy.py) | gdy chcesz lematy, POS, zależności i encje spaCy |
 | [scripts/drzewo-stanza.py](scripts/drzewo-stanza.py) | gdy chcesz drzewo UD ze Stanzy |
 | [scripts/czytelnosc-zdan.py](scripts/czytelnosc-zdan.py) | gdy szukasz najtrudniejszego zdania |

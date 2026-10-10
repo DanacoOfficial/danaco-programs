@@ -1,0 +1,13 @@
+# skill: frictionless · danaco-id-0135 · plik: assets/ludzie.yaml
+name: ludzie
+path: ludzie.csv
+schema:
+  fields:
+    - {name: id, type: integer, constraints: {required: true, unique: true}}
+    - {name: imie, type: string, constraints: {required: true}}
+    - {name: wiek, type: integer, constraints: {required: true, minimum: 0, maximum: 130}}
+    - {name: email, type: string, constraints: {pattern: '[^@]+@[^@]+\.[a-z]{2,}'}}
+  primaryKey: [id]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `frictionless` · danaco-id-0135 · plik `assets/ludzie.yaml`

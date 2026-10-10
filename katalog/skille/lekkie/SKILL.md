@@ -1,6 +1,7 @@
 ---
 name: lekkie
 description: Szybka, lekka synteza mowy (TTS) na CPU przez modele ONNX — środowisko `python-lektor-lekkie` z biblioteką Supertonic 3 (31 języków, w tym polski) i sherpa-onnx. Sięgaj po ten skill, gdy potrzebny jest szkic/próbka lektora znacznie szybciej niż w czasie rzeczywistym (potwierdzony współczynnik RTF ok. 0,13 — 8× szybciej niż długość nagrania), np. do szybkiej iteracji nad tekstem przed finalnym nagraniem droższym silnikiem (`chatterbox`/`python-lektor-f5`/`moss-tts`), do podglądu tempa/brzmienia, albo gdy jakość „szkicowa" (nie studyjna) wystarcza. NIE do finalnego, wysokiej jakości nagrania lektorskiego z klonem głosu z próbki — do tego wolniejsze, ale dokładniejsze silniki tej samej rodziny lektorskiej serwera.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # lekkie — szybka synteza mowy ONNX (Supertonic 3 / sherpa-onnx)
@@ -322,12 +323,3 @@ fragmentów lub publikacją zawsze normalizacja (podcast/wideo -16 LUFS).
 
 Zasada: lekki TTS służy do szkiców, komunikatów systemowych, powiadomień i podglądów lektora dla klienta – wynik dla klienta zawsze odsłuchuje człowiek, a tekst
 weryfikuje transkrypcja.
-
-## Licencja
-
-Supertonic — sprawdź aktualną licencję modelu na karcie HuggingFace repozytorium (modele TTS tego
-typu bywają publikowane na licencjach z ograniczeniami użycia komercyjnego lub wymogiem uznania
-autorstwa) — przed użyciem w produkcie dostarczanym klientowi zweryfikuj plik `LICENSE` dołączony do
-modelu w `/danaco-nexus/danaco-programs/modele/lektor/supertonic-3/`. Sam pakiet Python `supertonic`
-(kod klienta) i `sherpa-onnx` — licencje open source (odpowiednio sprawdź `supertonic-1.3.1.dist-info`
-i dokumentację sherpa-onnx dla dokładnych warunków).

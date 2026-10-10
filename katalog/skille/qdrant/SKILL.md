@@ -1,7 +1,7 @@
 ---
 name: qdrant
 description: "qdrant: Qdrant 1.19.1, wektorowa baza danych do wyszukiwania semantycznego i RAG: kolekcje osadzeń (embeddingów) z payloadem, filtry, snapshoty, REST (domyślnie 6333) i gRPC (6334). Instancja per projekt z własnym plikiem config (storage_path, porty, host 127.0.0.1), nie stała usługa. Sięgaj po ten skill przy zleceniach: indeks wektorowy dokumentów do RAG, wyszukiwanie po podobieństwie znaczenia, rekomendacje podobnych produktów po wektorach, RAG per klient z filtrem, kopia kolekcji, dlaczego indexed_vectors_count wynosi 0. Dla małego zbioru wektorów obok danych relacyjnych wystarczy pgvector w postgres, dla tekstu z literówkami typesense-server lub meilisearch."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qdrant: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie qdrant; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0202
@@ -67,8 +67,10 @@ zapisu, a `/danaco-nexus/danaco-programs` służy tylko do odczytu.
 
 1. **Zawsze własny config albo zmienne `QDRANT__*`.** Bez `--config-path` Qdrant szuka
    `config/config.yaml` i zapisuje dane w `./storage` oraz `./snapshots` bieżącego katalogu.
-2. **Własne porty, host `127.0.0.1`, `--disable-telemetry`.** Porty 6333 i 6334 mogą być zajęte przez
-   instancję innego projektu. Nigdy nie łącz się testowo z instancją, której sam nie uruchomiłeś.
+2. **Własne porty, host `127.0.0.1`, `--disable-telemetry`.** Na danaco-nexus działają produkcyjne
+   instancje Qdrant usług Nexusa (sprawdzone 2026-10-10: `127.0.0.1:6335`/`6336` i staging
+   `6345`/`6346`), a porty domyślne 6333 i 6334 może zająć inny projekt. Nigdy nie łącz się testowo
+   z instancją, której sam nie uruchomiłeś, i nie zapisuj do jej katalogu danych.
 3. **Uruchom na czas pracy i zatrzymaj po niej.** Zatrzymuj po PID. Ostrzeżenie o braku `./static`
    (panel WWW) jest nieszkodliwe; zarządzanie odbywa się przez API.
 
@@ -79,13 +81,14 @@ Szczegóły konfiguracji, zmiennych środowiska i porządku po pracy:
 
 ```bash
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 instancja
-bash $S/api.sh 25353 GET /collections
+bash $S/uruchom-qdrant.sh 17490 17491 instancja
+bash $S/api.sh 17490 GET /collections
 bash $S/zatrzymaj-qdrant.sh instancja
 ```
 
-Pierwszy wiersz ustawia katalog skryptów. Drugi uruchamia własną instancję na portach 25353 i 25354 w
-katalogu `instancja`. Trzeci wysyła żądanie REST, czwarty zatrzymuje instancję po PID.
+Pierwszy wiersz ustawia katalog skryptów. Drugi uruchamia własną instancję na portach 17490 i 17491 w
+katalogu `instancja`. Trzeci wysyła żądanie REST, czwarty zatrzymuje instancję po PID. W projekcie użyj
+portów przydzielonych projektowi; przed startem sprawdź `ss -ltn`, czy są wolne.
 
 ## 6. Skrypty paczki
 
@@ -124,13 +127,15 @@ Pełne kształty żądań, filtry (`must`, `should`, `must_not`), metryki i bł�
    `indexing_threshold`); dla małych kolekcji to norma.
 5. **Filtr bez indeksu pola** jest wolniejszy (3,7 ms wobec 0,5 ms na 50 000 punktów); dla RAG per klient
    indeks pola jest obowiązkowy.
-6. **Porty 6333 i 6334** mogą należeć do innego projektu.
+6. **Cudza instancja.** Porty 6333 i 6334 mogą należeć do innego projektu, a 6335/6336 i 6345/6346 to
+   produkcja usług Nexusa; odpowiedź na porcie nie znaczy, że to Twoja instancja.
 
 ## 9. Przepisy
 
-Przepisy uruchamiają własną instancję na portach 25353 i 25354 w katalogu `inst`, wykonują żądania i
-zatrzymują instancję. Wszystkie działają w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej
-paczki.
+Każdy przepis uruchamia własną instancję w katalogu `inst` na własnej parze portów (REST i gRPC, od
+17460 do 17485), żeby przepisy uruchamiane równolegle się nie zderzały. `trap ... EXIT` zatrzymuje
+instancję także wtedy, gdy któreś żądanie się nie powiedzie. Przepisy działają w pustym katalogu;
+zmienna `SKILL_DIR` wskazuje katalog tej paczki.
 
 ### Przepis 1: wersja
 
@@ -145,8 +150,9 @@ Instancja jest gotowa po ok. 2 sekundach.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 GET /
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17460 17461 inst
+bash $S/api.sh 17460 GET /
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: qdrant - vector search engine
 # oczekiwane: 1.19.1
@@ -157,8 +163,9 @@ bash $S/zatrzymaj-qdrant.sh inst
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17462 17463 inst
+bash $S/api.sh 17462 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "result":true
 ```
@@ -169,9 +176,10 @@ Z `wait=true` odpowiedź ma status `completed`.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17464 17465 inst
+bash $S/api.sh 17464 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}'
+bash $S/api.sh 17464 PUT '/collections/dokumenty/points?wait=true' '{"points":[
   {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu","jezyk":"pl"}},
   {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT","jezyk":"pl"}},
   {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy","jezyk":"pl"}}]}'
@@ -186,13 +194,14 @@ odległy i pominięty przez `limit: 2`.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17466 17467 inst
+bash $S/api.sh 17466 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17466 PUT '/collections/dokumenty/points?wait=true' '{"points":[
   {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu","jezyk":"pl"}},
   {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT","jezyk":"pl"}},
   {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy","jezyk":"pl"}}]}' > /dev/null
-bash $S/api.sh 25353 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":2,"with_payload":true}'
+bash $S/api.sh 17466 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":2,"with_payload":true}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "id":1
 # oczekiwane: Aneks do umowy
@@ -205,13 +214,14 @@ Wszystkie trzy punkty mają `jezyk` równe `pl`.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17468 17469 inst
+bash $S/api.sh 17468 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17468 PUT '/collections/dokumenty/points?wait=true' '{"points":[
   {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"jezyk":"pl"}},
   {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"jezyk":"pl"}},
   {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"jezyk":"pl"}}]}' > /dev/null
-bash $S/api.sh 25353 POST /collections/dokumenty/points/scroll '{"filter":{"must":[{"key":"jezyk","match":{"value":"pl"}}]},"limit":10}' \
+bash $S/api.sh 17468 POST /collections/dokumenty/points/scroll '{"filter":{"must":[{"key":"jezyk","match":{"value":"pl"}}]},"limit":10}' \
   | python3 -c "import json,sys; print('punkty:', len(json.load(sys.stdin)['result']['points']))"
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: punkty: 3
@@ -223,13 +233,14 @@ Punkt 3 jest najbliższy punktowi 1 i zwracany bez podawania wektora zapytania.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17470 17471 inst
+bash $S/api.sh 17470 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17470 PUT '/collections/dokumenty/points?wait=true' '{"points":[
   {"id":1,"vector":[0.1,0.2,0.3,0.4],"payload":{"tytul":"Umowa najmu"}},
   {"id":2,"vector":[0.9,0.8,0.1,0.0],"payload":{"tytul":"Faktura VAT"}},
   {"id":3,"vector":[0.15,0.25,0.28,0.42],"payload":{"tytul":"Aneks do umowy"}}]}' > /dev/null
-bash $S/api.sh 25353 POST /collections/dokumenty/points/recommend '{"positive":[1],"limit":1,"with_payload":true}'
+bash $S/api.sh 17470 POST /collections/dokumenty/points/recommend '{"positive":[1],"limit":1,"with_payload":true}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "id":3
 ```
@@ -238,12 +249,13 @@ bash $S/zatrzymaj-qdrant.sh inst
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17472 17473 inst
+bash $S/api.sh 17472 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17472 PUT '/collections/dokumenty/points?wait=true' '{"points":[
   {"id":1,"vector":[0.1,0.2,0.3,0.4]},{"id":2,"vector":[0.9,0.8,0.1,0.0]},{"id":3,"vector":[0.15,0.25,0.28,0.42]}]}' > /dev/null
-bash $S/api.sh 25353 POST '/collections/dokumenty/points/delete?wait=true' '{"points":[2]}' > /dev/null
-bash $S/api.sh 25353 GET /collections/dokumenty | python3 -c "import json,sys; print('punkty po usunięciu:', json.load(sys.stdin)['result']['points_count'])"
+bash $S/api.sh 17472 POST '/collections/dokumenty/points/delete?wait=true' '{"points":[2]}' > /dev/null
+bash $S/api.sh 17472 GET /collections/dokumenty | python3 -c "import json,sys; print('punkty po usunięciu:', json.load(sys.stdin)['result']['points_count'])"
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: punkty po usunięciu: 2
 ```
@@ -254,9 +266,10 @@ Wektor trzywymiarowy w kolekcji czterowymiarowej kończy się błędem.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3]}]}'
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17474 17475 inst
+bash $S/api.sh 17474 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17474 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3]}]}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: Wrong input
 ```
@@ -265,9 +278,10 @@ bash $S/zatrzymaj-qdrant.sh inst
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/index?wait=true' '{"field_name":"jezyk","field_schema":"keyword"}'
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17476 17477 inst
+bash $S/api.sh 17476 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17476 PUT '/collections/dokumenty/index?wait=true' '{"field_name":"jezyk","field_schema":"keyword"}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "status":"ok"
 ```
@@ -278,10 +292,11 @@ Odpowiedź zawiera nazwę pliku `.snapshot`, rozmiar i sumę kontrolną.
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
-bash $S/api.sh 25353 POST /collections/dokumenty/snapshots
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17478 17479 inst
+bash $S/api.sh 17478 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17478 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
+bash $S/api.sh 17478 POST /collections/dokumenty/snapshots
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: .snapshot
 # oczekiwane: checksum
@@ -293,9 +308,10 @@ bash $S/zatrzymaj-qdrant.sh inst
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 GET /collections/dokumenty
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17480 17481 inst
+bash $S/api.sh 17480 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17480 GET /collections/dokumenty
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "status":"green"
 ```
@@ -306,10 +322,11 @@ Parametr `exact` wymusza pełne przeszukiwanie i służy jako wzorzec trafności
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-bash $S/api.sh 25353 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
-bash $S/api.sh 25353 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
-bash $S/api.sh 25353 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":1,"params":{"exact":true}}'
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17482 17483 inst
+bash $S/api.sh 17482 PUT /collections/dokumenty '{"vectors":{"size":4,"distance":"Cosine"}}' > /dev/null
+bash $S/api.sh 17482 PUT '/collections/dokumenty/points?wait=true' '{"points":[{"id":1,"vector":[0.1,0.2,0.3,0.4]}]}' > /dev/null
+bash $S/api.sh 17482 POST /collections/dokumenty/points/search '{"vector":[0.1,0.2,0.3,0.4],"limit":1,"params":{"exact":true}}'
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: "score"
 ```
@@ -320,8 +337,9 @@ Tysiąc wektorów 32-wymiarowych: skrypt wypisuje liczbę, czas, średni czas za
 
 ```bash przepis
 S=$SKILL_DIR/scripts
-bash $S/uruchom-qdrant.sh 25353 25354 inst
-python3 $S/obciazenie-qdrant.py --port 25353 --punkty 1000 --wymiar 32 --zapytania 10
+trap 'bash $S/zatrzymaj-qdrant.sh inst > /dev/null 2>&1' EXIT
+bash $S/uruchom-qdrant.sh 17484 17485 inst
+python3 $S/obciazenie-qdrant.py --port 17484 --punkty 1000 --wymiar 32 --zapytania 10
 bash $S/zatrzymaj-qdrant.sh inst
 # oczekiwane: zaimportowano: 1000
 # oczekiwane: recall@10:
@@ -396,16 +414,9 @@ projektu payloadu, izolacji danych klientów, cache (`valkey`) i bazy relacyjnej
 | „Zapytania są wolne” | `indexed_vectors_count`, indeks pola, `hnsw_ef`, pomiar `obciazenie-qdrant.py` |
 | „Zrób kopię kolekcji” | `POST .../snapshots`, sprawdzenie pliku |
 | „Czy wystarczy pgvector?” | mały zbiór obok danych relacyjnych: tak, w `postgres` |
-| „Port 6333 odpowiada” | to nie Twoja instancja; uruchom własną na innych portach |
+| „Port 6333 albo 6335 odpowiada” | to nie Twoja instancja; uruchom własną na innych portach |
 
-## 15. Raport z użycia
-
-Raport dla właściciela zawiera: wersję (1.19.1), porty i katalog instancji, kolekcje (nazwa, wymiar,
-metryka, liczba punktów), model osadzeń użyty do wektorów, wykonane indeksy pól, wyniki kontroli
-(wyszukiwanie, filtr, recall), ścieżki migawek, stan po pracy (zatrzymana instancja, wolny port) i
-zastrzeżenia (model osadzeń, niepełny indeks, porty domyślne).
-
-## 16. Pytania i odpowiedzi
+## 15. Pytania i odpowiedzi
 
 **Czy Qdrant liczy osadzenia z tekstu?** Nie. Potrzebny jest osobny model osadzeń; Qdrant przechowuje
 i przeszukuje gotowe wektory.
@@ -427,24 +438,7 @@ odtworzenie `POST .../snapshots/recover` na docelowej instancji.
 **Jak ograniczyć wyniki do jednego klienta?** Pole `klient` w payloadzie, indeks pola i filtr
 `must` w każdym zapytaniu.
 
-## 17. Lista kontrolna przed oddaniem
-
-1. Instancja ma własny config, własne porty, host `127.0.0.1` i wyłączoną telemetrię.
-2. Wymiar kolekcji zgadza się z modelem osadzeń; ten sam model dla zapytań i dokumentów.
-3. Zapisy i usunięcia w skryptach mają `?wait=true`.
-4. Pola używane w filtrach mają indeks.
-5. Trafność (recall) zmierzona na własnych danych.
-6. Zapytania per klient mają filtr budowany w jednym miejscu kodu.
-7. Instancja zatrzymana po pracy, port wolny, dane prób usunięte.
-8. Raport opisuje kolekcje, model osadzeń, wyniki kontroli i zastrzeżenia.
-
-## 18. Licencja programu
-
-- Qdrant: Apache License 2.0 dla silnika uruchamianego samodzielnie (self-hosted), jak na danaco-nexus.
-  Usługa w chmurze ma osobne warunki, które nie dotyczą tego skilla.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 19. Pliki paczki
+## 16. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

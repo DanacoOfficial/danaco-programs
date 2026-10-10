@@ -1,8 +1,8 @@
 ---
 name: blenderproc
 description: "BlenderProc 2.8 (własny Blender 4.2.1 LTS, Cycles CPU, bez okna) buduje i renderuje sceny ze skryptu Pythona (import blenderproc as bproc): sceny produktowe i mockupy, wiele ujęć w jednym przebiegu, mapy głębi, normalnych i segmentacji (dane syntetyczne w HDF5). Sięgaj po ten skill, gdy zadanie to własna scena produktowa z kodu, seria renderów z różnymi grafikami lub kolorami, zestaw danych do uczenia modelu wizji albo kolor marki wierny w renderze. Gotowy mockup wizytówki to program mockup, pojedynczy render pliku .blend to blender -b, materiał spektralny to python-mitsuba."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program blenderproc: GPL-3.0; Blender 4.2.1: GPL-2.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0011
   program: blenderproc
@@ -73,7 +73,7 @@ wariantami, to jest `blenderproc`. Jeśli scena już istnieje w pliku `.blend` a
 Gdzie działa:
 
 - na `danaco-nexus` polecenie `blenderproc` uruchamiasz po nazwie w powłoce,
-- na innych serwerach przez serwer MCP `danaco-3d` i narzędzie `uruchom`.
+- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
 
 Ograniczenia instalacji:
 
@@ -200,14 +200,14 @@ emisji. Płaszczyzny emisyjne zbudowane węzłami `ShaderNodeEmission` działał
 
 Źródła modeli i tekstur na serwerze:
 
-| Zasób | Ścieżka lub wywołanie | Licencja |
-|---|---|---|
-| modele glTF | `zasoby/3d/gltf-sample-assets`; import przez `bpy.ops.import_scene.gltf` | zależna od modelu |
-| modele Poly Haven | `zasoby/3d/polyhaven` | CC0 |
-| modele Kenney | `zasoby/3d/kenney` | zgodnie z zasobem |
-| tekstury ambientCG | `zasoby/3d/ambientcg`; `bproc.loader.load_ccmaterials` lub węzły | CC0 |
-| pliki OBJ | `bproc.loader.load_obj` | zależna od pliku |
-| pliki Blendera | `bproc.loader.load_blend` | zależna od pliku |
+| Zasób | Ścieżka lub wywołanie |
+|---|---|
+| modele glTF | `zasoby/3d/gltf-sample-assets`; import przez `bpy.ops.import_scene.gltf` |
+| modele Poly Haven | `zasoby/3d/polyhaven` |
+| modele Kenney | `zasoby/3d/kenney` |
+| tekstury ambientCG | `zasoby/3d/ambientcg`; `bproc.loader.load_ccmaterials` lub węzły |
+| pliki OBJ | `bproc.loader.load_obj` |
+| pliki Blendera | `bproc.loader.load_blend` |
 
 Przed użyciem nazwy tekstury sprawdź, że katalog o tej nazwie istnieje w `zasoby/3d/ambientcg`.
 
@@ -409,16 +409,7 @@ Po renderze sprawdź kolejno:
 - Packshot z rigami światła na Blenderze 5.2: `blender-produkt`.
 - Materiał spektralny: `python-mitsuba`.
 
-## 15. Licencja programu
-
-- `blenderproc` (BlenderProc): GPL-3.0.
-- Blender 4.2.1: GPL-2.0-or-later.
-
-Licencje dotyczą kodu programów, nie wyrenderowanych obrazów. Sceny biblioteki `mockup` są własnością
-Danaco. Zasoby ambientCG i Poly Haven mają licencję CC0. Grafika klienta pozostaje własnością
-klienta; mockup do prezentacji klientowi nie ma ograniczeń.
-
-## 16. Biblioteka scen mockupów na tym samym silniku
+## 15. Biblioteka scen mockupów na tym samym silniku
 
 Program `mockup` używa tego samego silnika co `blenderproc` (własny Blender 4.2.1, Cycles na procesorze)
 i zawiera gotowe sceny z grafiką klienta. Na razie istnieje jedna scena, wizytówka z folią i
@@ -446,7 +437,7 @@ Przy `mockup` obowiązują te same zasady startu, co przy `blenderproc run`:
 - render sceny wizytówki przy 64 próbkach i 1600x1067 trwa około 7 s,
 - wywołuj z `env -u DISPLAY`, a ciężkie rendery z `nice -n 19`.
 
-## 17. Pliki paczki
+## 16. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|

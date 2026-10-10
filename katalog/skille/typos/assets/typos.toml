@@ -1,0 +1,20 @@
+# skill: typos
+# danaco-id: danaco-id-0904
+# program: typos
+# plik: assets/typos.toml
+# Konfiguracja projektu: skopiuj do korzenia repozytorium jako _typos.toml i dopisz własne wyjątki.
+[files]
+extend-exclude = ["*.lock", "package-lock.json", "node_modules/", "dist/", "*.min.js"]
+
+[default]
+# Długie ciągi szesnastkowe i base64 (skróty, tokeny) nie są sprawdzane.
+extend-ignore-re = ["[0-9a-fA-F]{32,}", "[A-Za-z0-9+/]{40,}={0,2}"]
+
+[default.extend-words]
+# Wyjątek: słowo zgłaszane przez typos, które w projekcie jest poprawne (skrót, nazwa własna).
+ND = "ND"
+
+[default.extend-identifiers]
+# Wyjątek dla całego identyfikatora (np. pole zewnętrznego API), bez wyciszania słowa w całym repozytorium.
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `typos` · danaco-id-0904 · plik `assets/typos.toml`

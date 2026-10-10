@@ -1,140 +1,147 @@
 ---
 name: bun
-description: "Bun 1.4 (JavaScriptCore, Zig): uruchamianie TypeScriptu bez kompilacji, szybki menedżer pakietów (bun install 0,3 s vs npm 1,4 s w próbie), bun test z pokryciem i progiem w bunfig.toml, bun build --compile (samodzielna binarka), Bun.serve, bun:sqlite. Uczy decyzji bun czy node, zgodności z Node (importy bez rozszerzeń, moduły natywne), bramki jakości (tsc --noEmit, --frozen-lockfile). Sięgaj przy „uruchom ten skrypt .ts”, „szybkie testy TS”, „zrób z tego jeden plik wykonywalny”, „bun czy node”, „bun install / bun.lock”."
+description: "Uruchamia TypeScript i JavaScript w Bun 1.4.2 (JavaScriptCore, Zig) bez kompilacji i konfiguracji, także z enum i importami bez rozszerzeń; menedżer pakietów bun install z bun.lock i --frozen-lockfile, runner bun test z pokryciem i progami w bunfig.toml, bundler bun build z --compile do samodzielnej binarki, Bun.serve i bun:sqlite bez zależności. Używaj zawsze, gdy trzeba szybko uruchomić skrypt .ts, napisać szybkie testy TS, zrobić z narzędzia jeden plik wykonywalny, prowadzić projekt z bun.lock albo rozstrzygnąć „bun czy node”, także gdy użytkownik nie wymienia Bun. Jednorazowe narzędzia z npm uruchamia bunx."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0646
+  program: bun
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "1.4.2"
 ---
 
-# bun — TypeScript bez konfiguracji: uruchamianie, pakiety, testy, binarki
+# bun
 
-## 1. bun czy node (i co jeszcze)
+Środowisko JavaScript i TypeScript w jednym pliku: uruchamianie, pakiety, testy, bundler i binarki.
+Bun **nie sprawdza typów** — usuwa adnotacje i uruchamia; typy zawsze osobno `tsc --noEmit`.
 
-| Sytuacja | Wybór | Uzasadnienie |
-|---|---|---|
-| Skrypt pomocniczy w TS, narzędzie CLI, mały serwis | **bun** | start bez kompilacji, wbudowane testy, sqlite, serwer HTTP |
-| Projekt ma `package-lock.json`/`pnpm-lock.yaml` i zespół zostaje przy npm/pnpm | `node` + `npm`/`pnpm` (skille `node`, `pnpm`) | jeden menedżer pakietów na projekt |
-| Moduły natywne (`.node`, np. `sharp`, `better-sqlite3`, `canvas`) | `node` | ABI V8; pod Bunem część nie działa |
-| Aplikacja frontowa z dev-serwerem i wtyczkami | `vite` | `bun build` to prosty bundler |
-| Testy jednostkowe w projekcie Vite/Vitest | `vitest` | zgodność z resztą łańcucha |
-| Uruchomienie dla klienta bez instalowania czegokolwiek | `bun build --compile` | jedna binarka |
-| Bezpieczne uruchamianie obcego kodu z uprawnieniami | `deno` | model uprawnień |
+## Na tym serwerze
 
-Bun **nie sprawdza typów** — usuwa adnotacje i uruchamia. Kontrola typów zawsze osobno:
-`tsc --noEmit --strict` (0,37 s na module próbnym).
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `/danaco-nexus/danaco-programs/bin/bun` → `kod/bun/aktualna/bun` → `kod/bun/1.4.2/bun` |
+| wersja | 1.4.2; `bunx` to ten sam plik wywołany pod inną nazwą |
+| pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/bun/install/cache` (wspólna) |
+| pamięć transpilacji | `BUN_RUNTIME_TRANSPILER_CACHE_PATH=/danaco-nexus/danaco-cache/bun/transpiler`, `BUN_INSTALL=/danaco-nexus/danaco-cache/bun` |
+| zmienne | z `/etc/profile.d/51-danaco-cache.sh`; sesja bez nich pisze do `~/.bun` i dostaje `Permission denied` — wczytaj ten plik |
 
-Wersja (02.10.2026): `bun 1.4.2`, `bunx` — ten sam plik (`/danaco-nexus/danaco-programs/bin/bun` →
-`/danaco-nexus/danaco-programs/kod/bun/aktualna/bun`). Sieć bezpośrednia. Pamięć pakietów jest wspólna:
-`BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/bun/install/cache` (z profile.d; gdy sesja nie ma zmiennych —
-`. /etc/profile.d/51-danaco-cache.sh`), więc nic nie trafia do zamkniętego `~`.
+## Kiedy bun, a kiedy inny program
 
-## 2. Zgodność z Node — co sprawdzić przed przeniesieniem kodu
+| Sytuacja | Wybór |
+|---|---|
+| skrypt pomocniczy w TS, narzędzie CLI, mały serwis, szybkie testy TS | `bun` |
+| TS z `enum` albo `namespace` bez kompilacji | `bun` (Node 26 je odrzuca) |
+| jedna binarka dla odbiorcy bez Node | `bun build --compile` |
+| projekt z `package-lock.json` albo `pnpm-lock.yaml` | `npm` albo `pnpm`, uruchamianie `node` |
+| moduły natywne (`sharp`, `better-sqlite3`, `canvas`) | `node` — addony pod V8 bywają niezgodne |
+| front z dev-serwerem i wtyczkami, testy Vitest | `vite`, `vitest` |
+| obcy kod z ograniczonymi uprawnieniami | `deno` |
+| jednorazowe narzędzie z rejestru npm | `bunx` |
 
-- **Importy bez rozszerzenia:** `import { brutto } from "./kwota"` działa w Bunie; `node cli.ts`
-  (Node 26 z usuwaniem typów) kończy się `ERR_MODULE_NOT_FOUND` — Node wymaga `./kwota.ts`. Kod
-  pisany pod oba środowiska: pełne rozszerzenia i `"allowImportingTsExtensions": true` w tsconfig.
-- Silnik JavaScriptCore zamiast V8: drobne różnice (`Error.stack`, część `Intl`, `Date`); przy
-  migracji uruchom pełny zestaw testów pod Bunem.
-- API Node (`fs`, `path`, `http`, `child_process`) — w większości zgodne; `node:worker_threads`,
-  `vm`, inspector — sprawdzaj.
-- `bun.lock` to własny format — nie mieszaj z `package-lock.json` w jednym repozytorium.
+## Zasady pracy
 
-## 3. Przepisy (sprawdzone 02.10.2026)
+1. Jeden menedżer pakietów na projekt: `bun install` zapisuje `bun.lock`, nie `package-lock.json`.
+2. W CI i na serwerze `bun install --frozen-lockfile` — kończy się kodem 1, gdy `package.json`
+   ma zależność spoza lockfile.
+3. Kod pisany pod Bun i Node: importy z rozszerzeniem `./kwota.ts`, bo Node bez rozszerzenia daje
+   `ERR_MODULE_NOT_FOUND`; zamiast `enum` obiekt `as const`.
+4. Progi pokrycia ustaw na funkcjach i liniach razem: nieprzetestowana funkcja jednowierszowa ma
+   100 % linii przy 50 % funkcji.
+5. Bun sam wczytuje `.env` z katalogu roboczego — w katalogu z sekretami nie wypisuj `process.env`.
+6. Serwer w testach: `port: 0` i `hostname: "127.0.0.1"`, nigdy stały port na serwerze współdzielonym.
 
-### 3.1 Moduł, testy, pokrycie i próg
+## Przepisy
 
-```ts
-// kwota.ts
-export function brutto(netto: number, vat = 0.23): number {
-  if (netto < 0) throw new Error("ujemna kwota");
-  return Math.round(netto * (1 + vat) * 100) / 100;
-}
-export function slownie(n: number): string { return n === 0 ? "zero" : n > 0 ? "dodatnia" : "ujemna"; }
+### TypeScript bez kompilacji i bez kontroli typów
+
+```bash przepis
+printf 'enum Stawka { Podstawowa = 23 }\nconsole.log(Stawka.Podstawowa);\n' > stawka.ts
+bun stawka.ts
+printf 'const x: number = "nie liczba";\nconsole.log(x);\n' > typ.ts
+bun typ.ts
+# oczekiwane: 23
+# oczekiwane: nie liczba
 ```
 
-```ts
-// kwota.test.ts
-import { expect, test } from "bun:test";
-import { brutto } from "./kwota";
-test("brutto 23%", () => { expect(brutto(100)).toBe(123); });
-test("ujemna", () => { expect(() => brutto(-1)).toThrow("ujemna kwota"); });
-```
+`enum` działa (w Node 26 to `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), a błąd typu przechodzi bez słowa.
 
-```bash
-bun test --coverage                 # 2 pass, 0 fail, 17 ms; kwota.ts: funkcje 50 %, linie 100 %
+### Testy z pokryciem i progiem
+
+```bash przepis
+printf 'export const brutto = (n: number) => Math.round(n * 123) / 100;\nexport const slownie = (n: number) => (n > 0 ? "dodatnia" : "inna");\n' > kwota.ts
+printf 'import { expect, test } from "bun:test";\nimport { brutto } from "./kwota";\ntest("brutto", () => { expect(brutto(100)).toBe(123); });\n' > kwota.test.ts
+bun test --coverage 2>&1 | grep -E '^ *kwota.ts|1 pass'
 printf '[test]\ncoverageThreshold = { lines = 0.9, functions = 0.9 }\n' > bunfig.toml
-bun test --coverage; echo $?        # 1 — próg funkcji niespełniony (slownie bez testu)
+bun test --coverage > wynik.txt 2>&1 || echo "kod=$?"
+# oczekiwane: kwota.ts  |   50.00 |  100.00
+# oczekiwane: 1 pass
+# oczekiwane: kod=1
 ```
 
-Linie 100 % przy funkcjach 50 % — nieprzetestowana funkcja jednowierszowa „chowa się” w pokryciu
-linii. Progi ustawiaj na funkcjach i liniach razem. Test, który nic nie sprawdza, też pokrywa
-kod — patrz skill `bramka` (wydmuszki).
+### Samodzielna binarka
 
-### 3.2 Samodzielna binarka dla odbiorcy
-
-```bash
-bun build cli.ts --compile --outfile cli     # 0,13 s; plik 81 MB (zawiera runtime)
-./cli 50                                     # 61.5
+```bash przepis
+printf 'export const brutto = (n: number) => Math.round(n * 123) / 100;\n' > kwota.ts
+printf 'import { brutto } from "./kwota";\nconsole.log(brutto(Number(process.argv[2])));\n' > cli.ts
+bun build cli.ts --compile --outfile cli > /dev/null
+./cli 50
+test "$(stat -c %s cli)" -gt 50000000 && echo "plik ponad 50 MB"
+# oczekiwane: 61.5
+# oczekiwane: plik ponad 50 MB
 ```
 
-81 MB to cena wbudowanego Buna; do dystrybucji kompresuj (`zstd`), a dla innych systemów użyj
-`--target=bun-linux-arm64`, `bun-windows-x64`, `bun-darwin-arm64`. Binarka nie wymaga Buna ani
-Node u odbiorcy; zgodność glibc jak przy każdym ELF (skill `appimage-budowanie`, sekcja o glibc).
+Binarka (ok. 81 MB, zawiera runtime) nie wymaga Buna ani Node u odbiorcy. Inne systemy:
+`--target=bun-linux-arm64`, `bun-windows-x64`, `bun-darwin-arm64`. Do dystrybucji kompresuj `zstd`.
 
-### 3.3 Instalacja pakietów i lockfile
+### Lockfile zamrożony w CI
 
-```bash
-bun install                          # projekt z zod, date-fns, lodash: 0,32 s (npm install: 1,43 s), node_modules 38 MB w obu
-bun install --frozen-lockfile        # CI: kod 1, gdy package.json ma zależność spoza bun.lock
-bunx cowsay hej                      # narzędzie z npm bez instalacji (pierwszy raz pobiera)
+```bash przepis
+mkdir -p lib lib2
+printf '{"name":"lib","version":"1.0.0","main":"i.js"}\n' > lib/package.json
+echo 'module.exports = 1;' > lib/i.js
+printf '{"name":"lib2","version":"1.0.0"}\n' > lib2/package.json
+printf '{"name":"app","dependencies":{"lib":"file:./lib"}}\n' > package.json
+bun install > /dev/null 2>&1
+bun install --frozen-lockfile 2>&1 | tail -1
+printf '{"name":"app","dependencies":{"lib":"file:./lib","lib2":"file:./lib2"}}\n' > package.json
+bun install --frozen-lockfile > wynik.txt 2>&1 || grep -o 'lockfile had changes, but lockfile is frozen' wynik.txt
+# oczekiwane: 1 package installed
+# oczekiwane: lockfile had changes, but lockfile is frozen
 ```
 
-Sprawdzone: zmiana zakresu wersji, którą nadal spełnia zablokowana wersja (`^3.23.0` → `^3.22.0`),
-**nie** psuje `--frozen-lockfile` (kod 0); dodanie nowej zależności — tak (kod 1, „try re-running
-without --frozen-lockfile and commit the updated lockfile”).
+Zmiana zakresu wersji, którą nadal spełnia zablokowana wersja, nie psuje `--frozen-lockfile`;
+nowa zależność — tak.
 
-### 3.4 Serwer HTTP i SQLite bez zależności
+### Serwer HTTP i SQLite bez zależności
 
-```ts
-const s = Bun.serve({ port: 0, fetch() { return new Response("ok"); } });   // port 0 = wolny port od systemu
-const r = await fetch(`http://127.0.0.1:${s.port}/`);
-console.log(s.port > 0, await r.text());   // true ok
-s.stop();
+```bash przepis
+bun -e 'const s = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("ok") }); console.log(await (await fetch(`http://127.0.0.1:${s.port}/`)).text()); s.stop();'
+bun -e 'import { Database } from "bun:sqlite"; const db = new Database(":memory:"); console.log(db.query("select 2 + 3 as w").get().w);'
+# oczekiwane: ok
+# oczekiwane: 5
 ```
 
-Na współdzielonym serwerze nigdy stały port w testach — `port: 0` albo port z zakresu
-przydzielonego zadaniu; nasłuch `hostname: "127.0.0.1"`. `import { Database } from "bun:sqlite"`
-daje SQLite bez pakietu npm (`new Database(":memory:")`, `db.query(…).all()`).
-
-`.env` z katalogu roboczego Bun wczytuje sam — w katalogu z sekretami uważaj na `console.log(process.env)`.
-
-## 4. Bramka jakości projektu na Bunie
+## Bramka jakości projektu na Bunie
 
 1. `bun install --frozen-lockfile` — kod 0.
-2. `tsc --noEmit --strict` — 0 błędów (Bun typów nie sprawdzi).
-3. Linter/formatter: `biome check` albo `eslint` + `prettier` (Bun nie ma `bun fmt`:
-   „error: Script not found "fmt"”).
+2. `tsc --noEmit --strict` — 0 błędów.
+3. `biome check` albo `eslint` z `prettier` — Bun nie ma formatera (`bun fmt` daje `Script not found "fmt"`).
 4. `bun test --coverage` z progiem w `bunfig.toml` — kod 0.
-5. Artefakt: `bun build … --compile` lub `--target=node` i uruchomienie wyniku na danych testowych.
+5. Artefakt `bun build --compile` albo `--target=node` uruchomiony na danych testowych.
 
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | kod z błędem typu „działa” | Bun nie sprawdza typów | `tsc --noEmit` |
-| `ERR_MODULE_NOT_FOUND` po przeniesieniu do Node | import bez `.ts` | pełne rozszerzenia |
-| `Cannot find module '….node'` / błąd ABI | moduł natywny pod V8 | node, albo zamiennik czysto JS |
-| CI instaluje inne wersje niż lokalnie | brak `--frozen-lockfile` lub dwa lockfile | `--frozen-lockfile`, jeden menedżer |
+| `ERR_MODULE_NOT_FOUND` po przeniesieniu do Node | import bez `.ts` | pełne rozszerzenia, `allowImportingTsExtensions` |
+| błąd ABI albo `Cannot find module '….node'` | addon natywny pod V8 | `node` albo zamiennik w czystym JS |
+| `Permission denied` na `~/.bun` | sesja bez zmiennych `BUN_*` | `. /etc/profile.d/51-danaco-cache.sh` |
+| CI instaluje inne wersje | brak `--frozen-lockfile` albo dwa lockfile | `--frozen-lockfile`, jeden menedżer |
 | `EADDRINUSE` w testach | stały port | `port: 0` |
-| test przechodzi, pokrycie funkcji niskie | brak progu funkcji | `coverageThreshold` dla `functions` |
-| binarka 80+ MB | wbudowany runtime | to normalne; kompresja przy dystrybucji |
 
-Sprzątanie po próbach: `rm -r node_modules dist` (trafia do kosza — nie używaj `/usr/bin/rm`; kosz
-opróżnia się sam po dobie).
+---
 
-## 6. Łączenie z innymi programami
-
-- `tsc`, `biome`/`eslint`, `prettier` — typy i styl.
-- `node`, `pnpm`, `deno` — alternatywne środowiska (sekcja 1).
-- `vite`, `vitest` — front i testy w ekosystemie Vite.
-- `playwright` — testy E2E w przeglądarce.
-- `knip` — nieużywane pliki i zależności (`knip-bun`).
-
-Licencja: Bun — MIT; pakiety npm mają własne licencje.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `bun` · danaco-id-0646 · plik `SKILL.md`

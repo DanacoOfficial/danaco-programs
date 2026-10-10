@@ -1,3 +1,4 @@
 #!/bin/sh
 # extruct: dane strukturalne ze strony (JSON-LD, microdata, RDFa, Open Graph, microformats).
-exec /danaco-nexus/danaco-programs/web/python-web/srodowisko/bin/extruct "$@"
+# extruct.tool.main zwraca JSON zamiast go wypisac; skrypt pakietu (sys.exit(main())) wysylal go na stderr z kodem 1.
+exec /danaco-nexus/danaco-programs/web/python-web/srodowisko/bin/python -c 'import sys; from extruct.tool import main; print(main())' "$@"

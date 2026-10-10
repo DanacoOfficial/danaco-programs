@@ -53,8 +53,9 @@ W szablonach z wieloma zmiennymi zawsze licz klasę liczebnika raz i używaj jej
 
 ## 3. Ułamki i liczby dziesiętne
 
-Po liczbie ułamkowej rzeczownik stoi w dopełniaczu liczby pojedynczej: „2,5 litra”, „1,5 kg”. Program: `odmiana "litr" --liczba 2,5`
-zwraca `2,5 litra`. Skrypt `forma-liczebnika.py` wymaga dla ułamków opcji `--ulamek`, żeby nie zgadywać formy.
+Po liczbie ułamkowej rzeczownik stoi w dopełniaczu liczby pojedynczej: „2,5 litra”, „1,5 kg”. Program przyjmuje ułamek tylko z kropką:
+`odmiana "litr" --liczba 2.5` zwraca `2.5 litra` (kropkę zamień na przecinek w tekście), a `--liczba 2,5`
+czyta przecinek jako separator listy i wypisuje osobno „2 litry” i „5 litrów”. Skrypt `forma-liczebnika.py` wymaga dla ułamków opcji `--ulamek`, żeby nie zgadywać formy.
 
 ## 4. Wołacz i zwroty grzecznościowe
 

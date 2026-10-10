@@ -1,3 +1,12 @@
 #!/bin/sh
 # Nakladka: codeql
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
+# Pamiec CodeQL (pakiety QL, plany zapytan) w katalogu konta: domyslne ~/.codeql nie powstanie, bo dom jest
+# zamkniety do zapisu - bez tego query run i pack install koncza sie AccessDeniedException. Wlasny CODEQL_CONFIG_FILE
+# ma pierwszenstwo. (2026-10-10)
+if [ -z "${CODEQL_CONFIG_FILE:-}" ]; then
+  _cq="$DANACO_KONTO/codeql"; mkdir -p "$_cq" 2>/dev/null
+  [ -f "$_cq/config" ] || printf -- '--common-caches %s\n' "$_cq/pamiec" > "$_cq/config" 2>/dev/null
+  CODEQL_CONFIG_FILE="$_cq/config"; export CODEQL_CONFIG_FILE
+fi
 exec /danaco-nexus/danaco-programs/bezpieczenstwo/codeql/program/codeql/codeql "$@"

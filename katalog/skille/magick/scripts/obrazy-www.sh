@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# skill: magick · danaco-id: danaco-id-0976 · program: magick · plik: scripts/obrazy-www.sh
 # Zestaw responsywnych obrazów na stronę z jednego wzorca: szerokości × formaty (AVIF, WebP, JPEG),
 # jakość dobierana wyszukiwaniem binarnym do PROGU percepcyjnego SSIMULACRA2 (zamiast „q=80 na oko”),
 # najmniejszy plik spełniający próg; na końcu gotowy znacznik <picture> z srcset.
@@ -39,16 +40,19 @@ for w in $SZER; do
     SRC[$f]="${SRC[$f]:+${SRC[$f]}, }$b-$w.$f ${w}w"
   done
 done
-H=$(( H0 * ${SZER%% *} / W0 ))
+ZAPAS=jpg; case " $FORMATY " in *" jpg "*) ;; *) ZAPAS=${FORMATY##* };; esac   # format znacznika <img>
+SR=$(echo $SZER | awk '{print ($2 != "") ? $2 : $1}')
 {
   echo "<picture>"
   for f in $FORMATY; do
-    [ "$f" = jpg ] && continue
-    echo "  <source type=\"image/$f\" srcset=\"${SRC[$f]}\" sizes=\"${ROZMIAR_CSS:-100vw}\">"
+    [ "$f" = "$ZAPAS" ] && continue
+    echo "  <source type=\"image/$f\" srcset=\"${SRC[$f]:-}\" sizes=\"${ROZMIAR_CSS:-100vw}\">"
   done
-  echo "  <img src=\"$b-$(echo $SZER | awk '{print $2}').jpg\" srcset=\"${SRC[jpg]:-}\" sizes=\"${ROZMIAR_CSS:-100vw}\""
+  echo "  <img src=\"$b-$SR.$ZAPAS\" srcset=\"${SRC[$ZAPAS]:-}\" sizes=\"${ROZMIAR_CSS:-100vw}\""
   echo "       width=\"$W0\" height=\"$H0\" loading=\"lazy\" decoding=\"async\" alt=\"${ALT:-}\">"
   echo "</picture>"
 } > "$OUT/$b.html"
 echo "znacznik: $OUT/$b.html (width/height = proporcje → brak przeskoku układu, CLS)"
 rm -r "$T" >/dev/null 2>&1
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `magick` · danaco-id-0976 · plik `scripts/obrazy-www.sh`

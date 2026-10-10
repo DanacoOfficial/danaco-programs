@@ -1,7 +1,7 @@
 ---
 name: colmap
 description: "colmap: fotogrametria Structure-from-Motion na CPU (wersja 3.12.6, build bez CUDA). Z serii zdjęć tego samego obiektu albo wnętrza liczy położenia kamer i rzadką chmurę punktów 3D. OBOWIĄZKOWO użyj, gdy trzeba zrobić model 3D ze zdjęć (pierwszy etap), ocenić, czy seria zdjęć nadaje się do fotogrametrii, odtworzyć pozycje kamer, wyeksportować chmurę do PLY albo przygotować zdjęcia bez dystorsji pod OpenMVS (image_undistorter). Nie liczy gęstej chmury, siatki ani tekstury: te etapy robi OpenMVS. Nie tworzy geometrii z niczego (do tego Blender), a wynik jest w nieznanej skali."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program colmap: BSD"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0012
@@ -65,8 +65,9 @@ Nie używaj `colmap`, gdy:
 1. **Zawsze CPU.** Dla `colmap automatic_reconstructor` podawaj `--use_gpu 0` i `--dense 0`; dla
    poszczególnych etapów `--SiftExtraction.use_gpu 0` i `--SiftMatching.use_gpu 0`. Bez nich program
    próbuje użyć GPU albo fazy gęstej, których tu nie ma.
-2. **To program ciężki.** SIFT jest wielowątkowy z natury: dopasowanie 13 małych obrazów zajęło 2,4 s czasu
-   rzeczywistego i 42,7 s czasu procesora. Uruchamiaj z `nice -n 19 ionice -c3` i `timeout 900`, na
+2. **To program ciężki.** SIFT jest wielowątkowy z natury: `exhaustive_matcher` dla 36 zdjęć 480×360
+   trwał 106 s przy 4 wątkach na obciążonym serwerze. Podawaj `--SiftExtraction.num_threads 4` i
+   `--SiftMatching.num_threads 4`. Uruchamiaj z `nice -n 19 ionice -c3` i `timeout 900`, na
    możliwie niskiej jakości w pierwszej próbie (`--quality low`) i najwyżej jeden proces `colmap` naraz.
 3. **Jedno uruchomienie, jeden katalog roboczy.** Nie przenoś zdjęć po założeniu bazy: baza zapamiętuje
    nazwy plików.
@@ -92,73 +93,77 @@ szybciej niż liczba zdjęć.
 
 ## Przepisy sprawdzalne
 
-Przepisy uruchamiane korzystają z zestawu dołączonego do paczki (`$SKILL_DIR/assets`) i same tworzą
-dane wejściowe w pustym katalogu. Opis zestawu: `assets/zestaw-przykladowy.txt`.
+Przepisy korzystają z zestawu `/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba`
+(tylko do odczytu): `zdjecia/` — 36 zdjęć 480×360 posągu kota z trzech pierścieni wysokości,
+`colmap/sparse/0` — gotowy model rzadki tych zdjęć. Dzięki gotowemu modelowi przepisy oceny,
+eksportu i przygotowania danych dla OpenMVS trwają sekundy; pełną rekonstrukcję liczy przepis ostatni.
 
-Sprawdzenie, że program jest dostępny i jaka to wersja:
+Wersja programu:
 
 ```bash przepis
-colmap help 2>&1 | grep -m1 "COLMAP 3.12.6"
+colmap help > pomoc.txt 2>&1; head -n 2 pomoc.txt
 # oczekiwane: COLMAP 3.12.6
+# oczekiwane: without CUDA
 ```
 
-Ekstrakcja cech SIFT z trzech zdjęć przykładowych (test, czy `colmap feature_extractor` tworzy bazę):
+Ekstrakcja cech SIFT z serii zdjęć (sprawdzenie, czy seria ma dość faktury):
 
 ```bash przepis
-mkdir -p praca zdjecia
-cp "$SKILL_DIR"/assets/zdjecia/*.png zdjecia/
-colmap feature_extractor --database_path praca/db.db --image_path zdjecia \
-  --ImageReader.single_camera 1 --SiftExtraction.use_gpu 0
-test -s praca/db.db && echo baza-cech-utworzona
-# oczekiwane: baza-cech-utworzona
+Z=/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba/zdjecia
+colmap feature_extractor --database_path db.db --image_path "$Z" --ImageReader.single_camera 1 \
+  --SiftExtraction.use_gpu 0 --SiftExtraction.num_threads 4 > cechy.log 2>&1
+grep -c 'Features:' cechy.log
+# oczekiwane: 36
 ```
 
-Ekstrakcja i dopasowanie wszystkich par z tych samych zdjęć:
+W logu każde zdjęcie ma wiersz `Features: N`; tu 2–3 tysiące na zdjęcie. Kilkaset cech na
+gładkim obiekcie zapowiada porażkę rekonstrukcji.
+
+Ocena gotowego modelu rzadkiego:
 
 ```bash przepis
-mkdir -p praca zdjecia
-cp "$SKILL_DIR"/assets/zdjecia/*.png zdjecia/
-colmap feature_extractor --database_path praca/db.db --image_path zdjecia \
-  --ImageReader.single_camera 1 --SiftExtraction.use_gpu 0
-colmap exhaustive_matcher --database_path praca/db.db --SiftMatching.use_gpu 0
-test -s praca/db.db && echo dopasowanie-zakonczone
-# oczekiwane: dopasowanie-zakonczone
+M=/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba/colmap/sparse/0
+colmap model_analyzer --path "$M" > ocena.log 2>&1
+grep -E 'Registered images|Points:|reprojection' ocena.log
+# oczekiwane: Registered images: 36
+# oczekiwane: Points: 1779
 ```
 
-Cały potok ręczny na trzech zdjęciach i statystyki modelu (skrypt woła kolejno `colmap feature_extractor`,
-`colmap exhaustive_matcher` i `colmap mapper`, a `scripts/ocena-modeli.sh` woła `colmap model_analyzer`):
+Eksport chmury do PLY i modelu do plików tekstowych:
 
 ```bash przepis
-# limit: 300
-mkdir -p zdjecia
-cp "$SKILL_DIR"/assets/zdjecia/*.png zdjecia/
-bash "$SKILL_DIR/scripts/rekonstrukcja-sparse.sh" zdjecia praca exhaustive
-bash "$SKILL_DIR/scripts/ocena-modeli.sh" praca/sparse
-# oczekiwane: Registered images
-```
-
-Ten sam potok i eksport chmury punktów do PLY z kontrolą nagłówka:
-
-```bash przepis
-# limit: 300
-mkdir -p zdjecia
-cp "$SKILL_DIR"/assets/zdjecia/*.png zdjecia/
-bash "$SKILL_DIR/scripts/rekonstrukcja-sparse.sh" zdjecia praca exhaustive
-colmap model_converter --input_path praca/sparse/0 --output_path chmura.ply --output_type PLY
-head -c 3 chmura.ply
+M=/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba/colmap/sparse/0
+colmap model_converter --input_path "$M" --output_path chmura.ply --output_type PLY > /dev/null 2>&1
+mkdir -p tekst
+colmap model_converter --input_path "$M" --output_path tekst --output_type TXT > /dev/null 2>&1
+head -c 3 chmura.ply; echo
+grep -c '^1 ' tekst/cameras.txt
 # oczekiwane: ply
+# oczekiwane: 1
 ```
 
-Ten sam potok i eksport modelu do plików tekstowych (kamery, obrazy, punkty), np. do własnej obróbki:
+Zdjęcia bez dystorsji dla OpenMVS:
 
 ```bash przepis
-# limit: 300
-mkdir -p zdjecia model-tekst
-cp "$SKILL_DIR"/assets/zdjecia/*.png zdjecia/
-bash "$SKILL_DIR/scripts/rekonstrukcja-sparse.sh" zdjecia praca exhaustive
-colmap model_converter --input_path praca/sparse/0 --output_path model-tekst --output_type TXT
-test -s model-tekst/cameras.txt && echo kamery-tekst-utworzone
-# oczekiwane: kamery-tekst-utworzone
+F=/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba
+colmap image_undistorter --image_path "$F/zdjecia" --input_path "$F/colmap/sparse/0" --output_path undist > und.log 2>&1
+ls undist/images | wc -l
+ls undist/stereo
+# oczekiwane: 36
+# oczekiwane: patch-match.cfg
+```
+
+Katalog `undist` (z `images/`, `sparse/`, `stereo/`) jest wejściem `InterfaceCOLMAP`.
+
+Pełny potok ręczny na 36 zdjęciach i statystyki modelu (ok. 2 min na 4 wątkach):
+
+```bash przepis
+# limit: 900
+Z=/danaco-nexus/danaco-programs/zasoby/3d/fotogrametria-proba/zdjecia
+LICZBA_WATKOW=4 bash "$SKILL_DIR/scripts/rekonstrukcja-sparse.sh" "$Z" praca exhaustive > potok.log 2>&1
+bash "$SKILL_DIR/scripts/ocena-modeli.sh" praca/sparse > ocena.log
+grep 'Registered images' ocena.log
+# oczekiwane: Registered images: 36
 ```
 
 Potok automatyczny na własnych zdjęciach (pierwsza próba na nowej serii):
@@ -169,13 +174,17 @@ nice -n 19 ionice -c3 timeout 900 colmap automatic_reconstructor \
   --workspace_path praca --image_path zdjecia --use_gpu 0 --dense 0 --quality low
 ```
 
-Potok ręczny z dopasowaniem sąsiednich zdjęć dla długiej serii (ograniczenia zasobów wbudowane w skrypt):
+Potok ręczny z dopasowaniem sąsiednich zdjęć dla długiej serii:
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga prawdziwej, uporządkowanej serii zdjęć, a obliczenia są ciężkie
 bash "$SKILL_DIR/scripts/rekonstrukcja-sparse.sh" zdjecia praca sequential
 bash "$SKILL_DIR/scripts/ocena-modeli.sh" praca/sparse
 ```
+
+Trzy zdjęcia co 30° z jednej wysokości nie wystarczają: mapper kończy się
+`No good initial image pair found` (sprawdzone 10.10.2026). 24 zdjęcia 320×240 z dwóch pierścieni
+dały model z 8 zdjęciami; 36 zdjęć 480×360 z trzech pierścieni — 36/36.
 
 ## Jak czytać wynik
 
@@ -449,18 +458,6 @@ Kolejność i kontrole: `references/lancuch-openmvs.md`.
 - `scripts/rekonstrukcja-sparse.sh`: uruchom go, gdy chcesz wykonać cały potok ręczny z ograniczeniami
   zasobów jednym poleceniem.
 - `scripts/ocena-modeli.sh`: uruchom go po mapperze, żeby zobaczyć statystyki wszystkich modeli naraz.
-- `assets/zestaw-przykladowy.txt`: przeczytaj, żeby wiedzieć, co zawiera zestaw przykładowy.
-- `assets/zdjecia/widok_000.png`: pierwszy z trzech widoków PNG; użyj go w przepisach sprawdzających
-  polecenia.
-- `assets/zdjecia/widok_030.png`: drugi widok (30 stopni azymutu), potrzebny razem z pozostałymi.
-- `assets/zdjecia/widok_060.png`: trzeci widok (60 stopni azymutu), potrzebny razem z pozostałymi.
-
-## Licencja programu
-
-`colmap` jest wydawany na licencji BSD. Użycie komercyjne jest dozwolone. Część bibliotek, na których
-program się opiera, ma własne licencje zgodne z BSD, a wariant GPU biblioteki SIFT ma odmienne warunki,
-lecz nie jest używany w tej instalacji, bo build jest bez CUDA. Zestaw przykładowy w `assets/` to widoki
-wyrenderowane z modelu 3D; służą tylko do sprawdzenia poleceń.
 
 ---
 

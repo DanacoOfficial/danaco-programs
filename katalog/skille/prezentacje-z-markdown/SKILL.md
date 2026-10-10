@@ -1,7 +1,7 @@
 ---
 name: prezentacje-z-markdown
 description: "Paczka dwóch generatorów prezentacji z Markdown — marp (prosty, szybki, eksport PDF/PPTX/PNG/HTML z motywem CSS marki) i slidev (bogatszy silnik z komponentami Vue, animacjami krokowymi, notatkami prowadzącego, eksportem PDF i statyczną stroną SPA). Sięgaj po ten skill, gdy pada „zrób prezentację z tego tekstu\", „slajdy do PDF/PowerPoint z Markdown\", „prosta prezentacja z motywem marki\", „prezentacja z animacjami/komponentami interaktywnymi\" — czyli tworzenie materiału prezentacyjnego z tekstu zamiast ręcznego składania w PowerPoincie/Keynote."
-license: marp (Marp CLI/Core/Marpit) — MIT. slidev — MIT. Obie licencje dopuszczają użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Prezentacje z Markdown: marp, slidev
@@ -296,17 +296,3 @@ edytowana bezpośrednio przez agenta przez MCP — `slidev`.
 - **Prezentacja jako część większego dokumentu:** eksport `marp --images png` per slajd → osadzenie
   wybranych slajdów jako ilustracji w dłuższym dokumencie `quarto`/`vivliostyle` (raport z case study
   zawierający fragmenty prezentacji jako obrazy).
-
-## 6. Licencje
-
-- **Marp** (`@marp-team/marp-cli`, `marp-core`, `marpit`): licencja **MIT** — użycie komercyjne bez
-  ograniczeń, dowolna liczba prezentacji, brak znaku wodnego czy ograniczeń eksportu.
-- **Slidev**: licencja **MIT** — użycie komercyjne bez ograniczeń; motywy społecznościowe (poza
-  `@slidev/theme-default` wbudowanym) mogą mieć własne, niezależne licencje — sprawdź konkretny motyw przy
-  instalacji dodatkowego pakietu spoza domyślnego zestawu serwera.
-
-Żaden z dwóch programów nie zawiera modeli AI ani danych z osobną licencją. Fonty osadzane przez motywy
-(domyślne motywy obu narzędzi używają fontów systemowych/webowych z własnymi, niezależnymi licencjami) —
-jeśli motyw marki wymusza niestandardowy krój pisma przez `@font-face`, upewnij się, że licencja tego kroju
-pozwala na osadzenie w dokumencie dystrybuowanym do klienta (patrz `/danaco-nexus/danaco-programs/zasoby/kroje` — manifest z
-jawnymi warunkami użycia każdego kroju dostępnego na serwerze).

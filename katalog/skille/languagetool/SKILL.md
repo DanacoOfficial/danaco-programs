@@ -1,129 +1,143 @@
 ---
 name: languagetool
-description: "LanguageTool 6.6 na serwerze Danaco (`languagetool-commandline.jar` do jednorazowej kontroli plików i stdin, `languagetool-server.jar` jako usługa HTTP na 127.0.0.1:8010 do integracji i pracy hurtowej) — sprawdzanie pisowni, gramatyki, interpunkcji i stylu polskiego tekstu (literówki, brak przecinków, powtórzenia, odmiana, false friends), z możliwością automatycznego zastosowania poprawek. Sięgaj po ten skill, gdy trzeba sprawdzić poprawność językową polskiego tekstu przed publikacją (treść strony, e-mail, dokument), zbudować bramkę korekty w potoku redakcyjnym, albo gdy pada „sprawdź pisownię\", „korekta\", „błędy językowe\", „languagetool\"."
+description: "Sprawdza pisownię, gramatykę, interpunkcję i styl tekstu polskiego (LanguageTool 6.6): brak przecinków przed czy, bo, który, literówki, niezalecane zwroty, powtórzenia, liczby z jednostkami; usługa HTTP na 127.0.0.1:8010 do pracy hurtowej i integracji oraz CLI do pojedynczych plików, raport ze słownikiem projektu. Używaj zawsze, gdy pada: sprawdź pisownię, korekta tekstu, błędy językowe, interpunkcja, bramka korekty przed publikacją, sprawdź e-mail, ofertę albo treść strony po polsku. Tekst angielski sprawdza harper-cli, typografię typograf i typografia-pl, zrozumiałość fog-pl, sam słownik hunspell."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (JDK 21) oraz usługa HTTP 127.0.0.1:8010; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0410
+  program: languagetool
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "6.6"
 ---
 
-# LanguageTool — korekta polskiego tekstu: co wykrywa, czego nie, jak nie zepsuć tekstu
+# languagetool
 
-LanguageTool 6.6 (`/danaco-nexus/danaco-programs/serwery/languagetool`): usługa HTTP działa stale na
-**127.0.0.1:8010** (60 języków) — to pierwszy wybór; CLI `languagetool` (nakładka na
-`languagetool-commandline.jar`, JDK 21) — do pojedynczych plików bez usługi. Sprawdzone 02.10.2026
-na danaco-nexus na 20 zdaniach z typowymi błędami (pliki próbne w `$TMPDIR`).
+LanguageTool 6.6 (`/danaco-nexus/danaco-programs/serwery/languagetool`) działa na serwerze na dwa
+sposoby. Usługa HTTP `danaco-nexus-languagetool` na **127.0.0.1:8010** (60 języków) odpowiada
+w ułamku sekundy i jest pierwszym wyborem. Polecenie `languagetool` (nakładka na
+`languagetool-commandline.jar`, JDK 21) startuje JVM przy każdym wywołaniu — 2–10 s i kilka rdzeni,
+więc nadaje się do pojedynczych plików, gdy usługa nie działa.
 
-## 1. Co wykrywa — zmierzone
-
-20 zdań, każde z jednym typowym błędem; usługa `pl-PL`, 0,7 s:
+## Co wykrywa, a czego nie (pomiar na 20 zdaniach z typowymi błędami)
 
 | Błąd | Wykryty | Reguła (kategoria) | Propozycja |
 |---|---|---|---|
-| „Nie wiem czy przyjdzie” | tak | BRAK_PRZECINKA_CZY (PUNCTUATION) | „wiem, czy” |
-| „kurtkę bo było zimno” | tak | BRAK_PRZECINKA_SPOJNIK_PROSTY | „kurtkę, bo” |
-| „zespołu którzy pracowali” | tak (tylko przecinek) | BRAK_PRZECINKA_KTORY | „zespołu, którzy” — **niezgodność „zespołu… którzy” zostaje** |
-| poszłem, wziąść, klijenta, na codzień | tak | PL_SIMPLE_REPLACE, MORFOLOGIK (TYPOS) | poprawne |
-| **wogóle** | tak | MORFOLOGIK | **„Ogóle”** — zła propozycja (poprawnie: „w ogóle”) |
-| **przyszłem** | tak | MORFOLOGIK | **„Przyszłej”** — zła propozycja (poprawnie: „przyszedłem”) |
-| w każdym bądź razie, w dniu dzisiejszym, w temacie, odnośnie umowy | tak | STYLE, REDUNDANCY | poprawne |
-| „w Środę” | tak | DNI_TYGODNIA (CASING) | „środę” |
-| „Mi się wydaje” | tak | ZAIMKI_KROTKIE | „Mnie” |
-| „bardzo bardzo” | tak | WORD_REPEAT_RULE | „bardzo” |
-| „100zł” | tak | JEDNOSTKA_LICZBA (NUMBERS) | „100 zł” |
-| „w nawiązaniu do rozmowy” | **zgłoszone** | W_NAWIAZANIU_DO (STYLE) | to poprawny zwrot urzędowy — fałszywe zgłoszenie w pismach |
-| „zrobiłem to na szybko” (potoczne) | nie | — | — |
-| „Dzwoniłem do Pana Nowaka” (wielka litera poza zwrotem do adresata) | nie | — | — |
+| „Nie wiem czy przyjdzie”, „kurtkę bo było zimno” | tak | BRAK_PRZECINKA_CZY, BRAK_PRZECINKA_SPOJNIK_PROSTY (PUNCTUATION) | przecinek |
+| „zespołu którzy pracowali” | tylko przecinek | BRAK_PRZECINKA_KTORY | niezgodność „zespołu… którzy” zostaje |
+| poszłem, wziąść, klijenta, na codzień | tak | PL_SIMPLE_REPLACE, MORFOLOGIK_RULE_PL_PL (TYPOS) | poprawne |
+| wogóle, przyszłem | tak | MORFOLOGIK_RULE_PL_PL | **złe**: „Ogóle”, „Przyszłej” |
+| w każdym bądź razie, w temacie, odnośnie umowy | tak | STYLE, REDUNDANCY | poprawne |
+| „w Środę”, „Mi się wydaje”, „bardzo bardzo”, „100zł” | tak | DNI_TYGODNIA, ZAIMKI_KROTKIE, WORD_REPEAT_RULE, JEDNOSTKA_LICZBA | poprawne |
+| „w nawiązaniu do rozmowy” | zgłoszone | W_NAWIAZANIU_DO (STYLE) | fałszywe w pismach urzędowych |
+| rejestr potoczny, wielka litera w „Pana Nowaka” | nie | — | — |
 
-Wynik: 18 z 20 zdań. Wnioski:
-- **Interpunkcja, ortografia, zwroty niezalecane** — mocna strona; przecinki przed „czy”, „bo”,
-  „który” to najczęstsze błędy w tekstach firmowych.
-- **Propozycje bywają złe** (wogóle → Ogóle, przyszłem → Przyszłej). Zgłoszenie jest trafne,
-  poprawkę wybiera człowiek.
-- Nie ocenia rejestru (potoczność), składni zdań złożonych ani zasad grzecznościowych.
-- Nazwy własne spoza słownika (Danaco, Nexus) są zgłaszane jako literówki — filtruj słownikiem
-  projektu (sekcja 3).
-- `motherTongue=pl` dla tekstu angielskiego (false friends: eventually, actual, fabric, receipt) —
-  sprawdzone: **0 zgłoszeń**; kalek polsko-angielskich LT tu nie wykrywa.
+Wnioski: interpunkcja, ortografia i zwroty niezalecane to mocna strona. Zgłoszenie jest zwykle
+trafne, ale propozycję wybiera człowiek. Nazwy własne spoza słownika (Danaco, Nexus) wracają jako
+literówki — filtruj je słownikiem projektu. Program nie ocenia rejestru ani składni zdań złożonych;
+dla tekstu angielskiego z `motherTongue=pl` nie wykrywa kalek (eventually, actual).
 
-**Tryb `picky`** (`level=picky` / `--level PICKY`) dodaje reguły typograficzne, m.in.
-CUDZYSLOW_DRUKARSKI (`"tak"` → `„tak”`); na zdaniach testowych bez cudzysłowów — ta sama liczba
-zgłoszeń. Wielokropka `...` ani dywizu zamiast półpauzy nie zgłasza — to `typograf` i
-`typografia_pl.py` (skill `narzedzia-tekstu-pl`).
+Tryb `picky` (`level=picky`, w CLI `--level PICKY`) dodaje m.in. CUDZYSLOW_DRUKARSKI (`"tak"` →
+`„tak”`). Wielokropka `...` ani dywizu zamiast półpauzy nie zgłasza — to robią `typograf`
+i `typografia-pl`.
 
-## 2. Automatyczne poprawki (`-a`) psują tekst
+## Przepisy
 
-```bash
-languagetool -l pl-PL -a tekst.txt > poprawiony.txt     # sprawdzone — wynik niżej
+### Raport z usługi ze słownikiem projektu
+
+```bash przepis
+printf 'Nie wiem czy przyjdzie. Poszłem do domu.\nFirma Danaco ma 100zł.\n' > tekst.txt
+printf 'Danaco\n' > slownik.txt
+python3 "$SKILL_DIR/scripts/lt_sprawdz.py" tekst.txt --slownik slownik.txt || echo "kod=$?"
+# oczekiwane: 1:5	PUNCTUATION	BRAK_PRZECINKA_CZY	wiem czy -> wiem, czy
+# oczekiwane: PL_SIMPLE_REPLACE	Poszłem -> Poszedłem
+# oczekiwane: JEDNOSTKA_LICZBA	100zł -> 100 zł
+# oczekiwane: zgloszen: 3
+# oczekiwane: kod=1
 ```
-Z 20 zdań `-a` zrobił m.in.: „**Ogóle** nie rozumiem tego zapisu”, „**Przyszłej**, zobaczyłem,
-zwyciężyłem”, „Szanowny Panie, **nawiązując do rozmowy przesyłam** umowę” (zamiana stylu
-wprowadziła nowy błąd — brak przecinka po imiesłowie), „zespołu, którzy pracowali” (niezgodność
-została). **Nie używaj `-a` na tekście klienta.** Dopuszczalne wyłącznie z `-eo -e` na wybranych,
-jednoznacznych regułach (np. `-e JEDNOSTKA_LICZBA,WORD_REPEAT_RULE`) i z przeglądem `diff`.
 
-## 3. Przepis główny — korekta pliku z raportem
+Skrypt wysyła plik do usługi częściami po akapitach (do 20 000 znaków), pomija zgłoszenia pisowni
+słów ze słownika, podaje `wiersz:kolumna` w pliku i niczego nie zmienia. Kod 0 — czysto, 1 — są
+zgłoszenia, 2 — usługa niedostępna. Opcje: `--picky`, `--wylacz REG1,REG2`, `--jezyk en-US`,
+`--json`. Plik 80 KB (4000 zdań) — około 3 s.
 
-```bash
-python3 /danaco-nexus/danaco-programs/katalog/skille/languagetool/references/lt_sprawdz.py tekst.txt \
-  --slownik slownik-projektu.txt [--picky] [--wylacz W_NAWIAZANIU_DO,W_TEMACIE] [--json]
+### CLI bez usługi: zgłoszenia i kod wyjścia
+
+```bash przepis
+printf 'To jest tekst z błendem. Poszłem do domu.\n' > t.txt
+languagetool -l pl-PL t.txt 2>/dev/null | grep -o 'Rule ID: [A-Z_]*'
+languagetool -l pl-PL t.txt > /dev/null 2>&1; echo "kod=$?"
+# oczekiwane: Rule ID: MORFOLOGIK_RULE_PL_PL
+# oczekiwane: Rule ID: PL_SIMPLE_REPLACE
+# oczekiwane: kod=0
+# limit: 300
 ```
-Wysyła plik do usługi częściami po akapitach (≤ 20 000 znaków), pomija zgłoszenia pisowni słów ze
-słownika projektu, wypisuje `wiersz:kolumna  KATEGORIA  REGUŁA  fragment -> propozycje | komunikat`,
-nie zmienia pliku. Kod 0 — czysto, 1 — są zgłoszenia, 2 — usługa niedostępna. Sprawdzone: plik
-80 KB (4000 zdań) — 3,2 s; ze słownikiem `Danaco, Nexus` i `--picky` na `Powiedział "tak"… Firma
-Danaco i Nexus.` zostały tylko 2 zgłoszenia cudzysłowów.
 
-Postępowanie ze zgłoszeniami:
-1. TYPOS — popraw albo (nazwa własna) dopisz do słownika projektu.
-2. PUNCTUATION, GRAMMAR, CASING, NUMBERS — zwykle poprawiaj; przeczytaj całe zdanie, bo poprawka
-   bywa częściowa („zespołu, którzy” → „zespołu, który pracował”).
-3. STYLE, REDUNDANCY — decyzja redakcyjna zależna od rodzaju tekstu; w pismach urzędowych wyłącz
-   reguły zwrotów, które klient świadomie stosuje (`--wylacz`), i zapisz listę w projekcie.
-4. Ponów kontrolę do zera zgłoszeń albo listy świadomie pozostawionych.
+CLI kończy się kodem 0 także po znalezieniu błędów. W skryptach licz pozycje `matches` z `--json`
+albo używaj `scripts/lt_sprawdz.py`. Statystyki czasu idą na stderr — bierz tylko stdout.
 
-Format tekstu: Markdown/HTML przed wysłaniem zamień na czysty tekst (`pandoc -t plain --wrap=none`),
-inaczej znaczniki dają fałszywe zgłoszenia, a pozycje nie zgadzają się z plikiem źródłowym.
+### Automatyczna poprawka tylko jednoznacznej reguły
 
-## 4. API usługi i CLI
+```bash przepis
+printf 'Nie wiem czy przyjdzie. Firma ma 100zł.\n' > t.txt
+languagetool -l pl-PL -a -eo -e JEDNOSTKA_LICZBA t.txt 2>/dev/null > poprawiony.txt
+cat poprawiony.txt
+# oczekiwane: Nie wiem czy przyjdzie. Firma ma 100 zł.
+# limit: 300
+```
+
+**Nie używaj `-a` bez `-eo -e`.** Na 20 zdaniach pełne `-a` wpisało „Ogóle nie rozumiem”,
+„Przyszłej, zobaczyłem”, a zamiana zwrotu „w nawiązaniu do” wprowadziła nowy błąd interpunkcyjny.
+Automat dopuszczaj tylko dla reguł jednoznacznych (`JEDNOSTKA_LICZBA`, `WORD_REPEAT_RULE`)
+i zawsze z przeglądem `diff`.
+
+## API usługi
 
 ```bash
 curl -s --data-urlencode "text@plik.txt" -d language=pl-PL [-d level=picky] \
   [-d disabledRules=R1,R2] [-d enabledRules=R3] [-d disabledCategories=STYLE] \
-  http://127.0.0.1:8010/v2/check | jq '.matches[] | {rule: .rule.id, kat: .rule.category.id, msg: .message, poz: .offset, dl: .length, prop: [.replacements[:3][].value]}'
-curl -s http://127.0.0.1:8010/v2/languages | jq length        # 60 — sonda, czy usługa żyje
+  http://127.0.0.1:8010/v2/check | jq '.matches[] | {rule: .rule.id, kat: .rule.category.id, msg: .message, poz: .offset, dl: .length}'
+curl -s http://127.0.0.1:8010/v2/languages | jq length        # 60 — usługa żyje
 ```
-CLI (gdy usługa nie działa): `languagetool -l pl-PL plik.txt`, `--json`, `-d REGUŁY`,
-`-e REGUŁY -eo` (tylko wskazane), `--disablecategories STYLE`, `--level PICKY`, `-u` (lista słów
-nieznanych), `-r KATALOG` (rekurencyjnie), `-adl` (wykrycie języka), `-m JĘZYK` (język ojczysty).
-Uruchomienie CLI to start JVM: 1,6 s i ok. 10 s czasu procesora na plik — przy wielu plikach używaj
-usługi. Własnej instancji usługi nie uruchamiaj bez potrzeby (zajmuje ok. 1 GB RAM); jeśli trzeba,
-na porcie z puli zadania: `java -cp …/languagetool-server.jar org.languagetool.server.HTTPServer --port PORT`.
 
-Własnego słownika usługa nie przyjmuje w zapytaniu — dlatego filtr słownika w skrypcie z sekcji 3.
+Usługa nie przyjmuje własnego słownika w zapytaniu — dlatego filtr w skrypcie. Przydatne opcje CLI:
+`--json`, `-d REGUŁY`, `-e REGUŁY -eo`, `--disablecategories STYLE`, `--level PICKY`, `-u` (słowa
+nieznane), `-r KATALOG`, `-adl` (wykrycie języka), `-m JĘZYK` (język ojczysty). Własnej instancji
+usługi nie uruchamiaj bez potrzeby (około 1 GB RAM); usługi systemowej nie restartuj sam.
 
-## 5. Bramka w potoku redakcyjnym
+## Postępowanie ze zgłoszeniami
 
-```bash
-pandoc artykul.md -t plain --wrap=none -o "$TMPDIR/artykul.txt"
-python3 …/lt_sprawdz.py "$TMPDIR/artykul.txt" --slownik slownik.txt --wylacz "$(cat lt-wylaczone.txt)" \
-  > "$TMPDIR/lt.txt" || { cat "$TMPDIR/lt.txt"; exit 1; }
-```
-Kolejność w redakcji: treść i zrozumiałość (`fog-pl`) → LanguageTool + `hunspell`/`aspell` →
-typografia (`typograf`, `typografia_pl.py`) → lektura. Typografia na końcu, bo LT w trybie picky i
-tak zgłosi tylko cudzysłowy.
+1. TYPOS — popraw albo, gdy to nazwa własna, dopisz do słownika projektu.
+2. PUNCTUATION, GRAMMAR, CASING, NUMBERS — zwykle poprawiaj, ale czytaj całe zdanie, bo poprawka
+   bywa częściowa („zespołu, którzy” wymaga „zespołu, który pracował”).
+3. STYLE, REDUNDANCY — decyzja redakcyjna; w pismach urzędowych wyłącz zwroty świadomie stosowane
+   przez klienta (`--wylacz W_NAWIAZANIU_DO,W_TEMACIE`) i zapisz listę w projekcie.
+4. Markdown i HTML zamień najpierw na czysty tekst (`pandoc -t plain --wrap=none`) — znaczniki
+   dają fałszywe zgłoszenia i przesuwają pozycje.
+5. Ponów kontrolę do zera zgłoszeń albo listy świadomie pozostawionych.
 
-## 6. Typowe błędy
+Kolejność w redakcji: treść i zrozumiałość (`fog-pl`) → `languagetool` i `hunspell` → typografia
+(`typograf`, `typografia-pl`) → lektura.
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| tekst po korekcie gorszy niż przed | `-a` z błędnymi propozycjami | raport + ręczne poprawki (sekcja 3) |
+| tekst po korekcie gorszy niż przed | `-a` z błędnymi propozycjami | raport i ręczne poprawki |
 | setki zgłoszeń nazw własnych | brak słownika projektu | `--slownik` |
-| zgłoszenia w znacznikach HTML/Markdown | wysłany plik źródłowy | `pandoc -t plain` |
-| `Connection refused` na 8010 | usługa nie działa | CLI albo zgłoś administratorowi (nie restartuj usług) |
-| zgłoszenia „w nawiązaniu do” w pismach | reguła stylu niepasująca do rejestru | `--wylacz W_NAWIAZANIU_DO` |
-| zero zgłoszeń, a tekst potoczny | LT nie ocenia rejestru | lektura; `pllum`/redakcja |
-| zła pozycja zgłoszenia po edycji | pozycje liczone dla wysłanego tekstu | ponów kontrolę po zmianach |
+| zgłoszenia w znacznikach | wysłany plik Markdown albo HTML | `pandoc -t plain` |
+| `Connection refused` na 8010, kod 2 skryptu | usługa nie działa | CLI; zgłoś administratorowi |
+| kod 0 mimo błędów | zachowanie CLI | `--json` albo skrypt |
+| zero zgłoszeń w tekście potocznym | program nie ocenia rejestru | lektura, redakcja |
+| zła pozycja po edycji | pozycje liczone dla wysłanego tekstu | ponów kontrolę |
 
-## 7. Łączenie z innymi programami
+## Pliki paczki
 
-`narzedzia-jezykowe-pl` (aspell, hunspell, pllum + kontrola faktów), `narzedzia-tekstu-pl`
-(typografia, FOG-PL, Morfeusz), `harper-cli` (angielski), `pandoc` (konwersja do tekstu), `jq`.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/lt_sprawdz.py` | korekta pliku przez usługę: raport `wiersz:kolumna`, słownik projektu, wyłączone reguły, kod wyjścia do bramki |
 
-Licencja: LanguageTool — LGPL-2.1+; użycie usługi i CLI do korekty tekstów klienta bez ograniczeń.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `languagetool` · danaco-id-0410 · plik `SKILL.md`

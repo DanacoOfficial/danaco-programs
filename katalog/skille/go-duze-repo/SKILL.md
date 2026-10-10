@@ -1,6 +1,7 @@
 ---
 name: go-duze-repo
 description: "Praca nad duzymi bazami kodu Go na danaco-nexus: gopls jako serwer MCP (8 narzedzi go_*: go_symbol_references, go_search, go_file_context, go_package_api, go_diagnostics, go_rename_symbol, go_vulncheck, go_workspace) zamiast grep/gopls CLI - zmierzone 0,07-0,10 s na zapytanie wobec kilku sekund i setek MB CLI; drabina weryfikacji od go_diagnostics przez go build ./zmieniony/... do bramka i gotestsum; testy cache'owalne (zasady testlog, zakaz -count=1); migracje go fix ./... i //go:fix inline; generatory przez dyrektywe tool w go.mod (go tool mockery, go tool stringer); benchstat do porownan benchmarkow (p-wartosc), goda do grafu i wagi zaleznosci (goda cut), mockery do atrap interfejsow; -race tylko w pelnej bramce. Siegaj przy duze repozytorium Go, monorepo Go, powolne go test ./..., gopls MCP, go_symbol_references, benchstat, mockery, goda, go fix, wyscigi -race, wycieki gorutyn."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # go-duze-repo — Go w duzym repozytorium: szybkie pytania, tania weryfikacja
@@ -77,7 +78,7 @@ czas, siec albo pliki spoza modulu. Zasady:
 - **benchstat** (`golang.org/x/perf`, BSD-3): statystyczne porownanie `go test -bench`. Nie wnioskuj z
   jednego pomiaru. `go test -bench=. -count=10 ./... > przed.txt`; po zmianie `> po.txt`;
   `benchstat przed.txt po.txt` (p-wartosc, przedzial).
-- **goda** (`github.com/loov/goda`, MIT): graf i waga zaleznosci pakietow. `goda graph ./...`,
+- **goda** (`github.com/loov/goda`): graf i waga zaleznosci pakietow. `goda graph ./...`,
   `goda tree ./...`, `goda cut ./...` (co odpadnie po usunieciu zaleznosci). Graf pakietow, nie wywolan
   (to `go-callvis`).
 - **mockery** (`github.com/vektra/mockery/v3`, BSD-3): atrapy interfejsow. Konfiguracja `.mockery.yaml`,

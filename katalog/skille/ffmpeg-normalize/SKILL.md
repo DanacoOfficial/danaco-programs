@@ -1,8 +1,8 @@
 ---
 name: ffmpeg-normalize
-description: "ffmpeg-normalize 1.42.0: normalizacja głośności nagrań i ścieżek wideo do wybranej wartości LUFS według EBU R128, dwuprzebiegowo filtrem loudnorm, z limitem szczytów (true peak); zależy od ffmpeg. Sięgaj po ffmpeg-normalize przy „końcowy eksport wideo promo”, „wyrównaj głośność lektora do -16 LUFS”, „znormalizuj dźwięk w filmie”, „podcast do -16/-19 LUFS”. Zawsze podawaj -o albo -ext (bez nich wynik trafia do normalized/ jako .mkv), -ar 48000 (bez niego 192 kHz) i do MP4 -c:a aac. Samą normalizację szczytową zrobi sox, pomiar LUFS w kodzie pyloudnorm w python-dzwiek."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program ffmpeg-normalize: MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+description: "Normalizuje głośność nagrań i ścieżek dźwiękowych filmów do wybranej wartości LUFS według EBU R128, dwuprzebiegowo filtrem loudnorm z ffmpeg, z sufitem true peak (ffmpeg-normalize 1.42.0); obraz kopiuje bez kodowania. Sięgaj po ten skill zawsze przy: końcowy eksport wideo promo, wyrównaj głośność lektora do -16 LUFS, podcast do -16 albo -19 LUFS, seria nagrań o równej głośności, dźwięk filmu pod YouTube -14 LUFS, zmierz głośność bez zapisu. Zawsze podawaj -o albo -ext (bez nich wynik trafia do normalized/ jako .mkv), -ar (w trybie dynamicznym wynik ma 192 kHz) i do MP4 -c:a aac. Normalizację szczytową robi sox, pomiar LUFS w kodzie pyloudnorm w python-dzwiek."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0496
   program: ffmpeg-normalize
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -73,7 +72,7 @@ Wynik zapisuje do nowych plików; oryginały zostają bez zmian.
 ### Gdzie działa
 
 - Program działa wyłącznie na danaco-nexus, lokalnie i bez sieci.
-- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-dzwiek`.
+- Uruchamiasz go po nazwie w Bash albo przez narzędzie `uruchom` serwera MCP `danaco-programy`.
 - Własne środowisko; operacje są lekkie (film 6 s w 0,2 s).
 
 ## 4. Opcje i wzorce wywołań
@@ -127,7 +126,7 @@ ffmpeg-normalize we.wav --print-stats -n
 ## 5. Zasady pracy
 
 - **Zawsze `-o` albo `-ext`.** Bez nich wynik trafia do `normalized/` jako `.mkv`, także dla audio.
-- **Zawsze `-ar`.** Bez niego wynik ma 192 kHz; użyj 48000 dla wideo, 44100 dla muzyki.
+- **Zawsze `-ar`.** Bez niego wynik w trybie dynamicznym ma 192 kHz; użyj 48000 dla wideo, 44100 dla muzyki.
 - **Do MP4 `-c:a aac -b:a 192k`.** Domyślny PCM nie mieści się w MP4.
 - **Cel według przeznaczenia.** −14 (YouTube, Spotify), −16 (podcast, Apple), −19 (lektor mono), −23 (telewizja).
 - **Sufit o 0,5 dB niżej niż wymóg.** Tryb dynamiczny nie trzyma sufitu co do 0,3 dB.
@@ -166,7 +165,7 @@ ffmpeg-normalize we.wav --print-stats -n
 - głośność całkowita zbliża się do celu (w próbie: cel −16 LUFS, wynik −16,2 LUFS);
 - true peak jest ograniczony do sufitu (z tolerancją około 0,3 dB w trybie dynamicznym);
 - zakres głośności może się zmniejszyć w trybie dynamicznym (walc 12,9 LU spadł do 6,5 LU);
-- częstotliwość próbkowania zależy od `-ar` (bez niego 192 kHz);
+- częstotliwość próbkowania zależy od `-ar` (bez niego w trybie dynamicznym 192 kHz, w liniowym jak wejście);
 - kodek i kontener zależą od `-c:a`, `-o` i `-ext`.
 
 ## 6. Przepisy
@@ -189,14 +188,18 @@ ffmpeg -nostats -i wy.wav -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v = $2} END
 # oczekiwane: w-celu
 ```
 
-### 6.3. Bez `-ar` wynik ma 192 kHz
+### 6.3. Tryb dynamiczny bez `-ar` daje 192 kHz
 
 ```bash przepis
-sox -n -r 44100 -b 16 szum.wav synth 5 pinknoise vol -20dB
-ffmpeg-normalize szum.wav -o wy.wav -t -16 -f > /dev/null 2>&1
+sox -n -r 44100 -b 16 glosny.wav synth 5 pinknoise vol -3dB
+ffmpeg-normalize glosny.wav -o wy.wav -t -10 -tp -1 -f 2>&1 | grep -c 'reverted to dynamic'
 echo "czestotliwosc: $(sox --i -r wy.wav)"
 # oczekiwane: czestotliwosc: 192000
 ```
+
+Głośne źródło z wysokim celem nie zmieści się pod sufitem po samym wzmocnieniu, więc `loudnorm`
+przechodzi w tryb dynamiczny, a ten pracuje i zapisuje w 192 kHz. Przy normalizacji liniowej
+częstotliwość zostaje taka jak na wejściu — dlatego wynik bez `-ar` raz ma 44,1 kHz, a raz 192 kHz.
 
 ### 6.4. Z `-ar 48000` wynik ma 48 kHz
 
@@ -266,7 +269,7 @@ ffmpeg-normalize utwor.wav -o utwor_n.wav -t -18 -tp -1.5 -ar 44100 --keep-lra-a
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| wynik 192 kHz albo AAC 96 kHz | brak `-ar` | `-ar 48000` |
+| wynik 192 kHz albo AAC 96 kHz | brak `-ar` przy trybie dynamicznym | `-ar 48000` |
 | wynik w `normalized/*.mkv` | brak `-o` i `-ext` | `-o plik.wav` albo `-ext wav` |
 | błąd kontenera MP4 | domyślny kodek PCM | `-c:a aac -b:a 192k` |
 | dynamiczny utwór „spłaszczony” | tryb dynamiczny loudnorm | niższy cel plus `--keep-lra-above-loudness-range-target` |
@@ -283,84 +286,76 @@ ffmpeg-normalize utwor.wav -o utwor_n.wav -t -18 -tp -1.5 -ar 44100 --keep-lra-a
 - Oryginały zostały bez zmian.
 - W katalogu nie zostały niepotrzebne pliki `normalized/`.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-`ffmpeg-normalize` jest udostępniany na licencji MIT.
-Zależność `ffmpeg` ma własną licencję.
-
-Licencja zezwala na dowolne użycie, w tym komercyjne.
-Nie dotyczy przetwarzanych nagrań.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Lektor do −16 LUFS
+### 9.1. Lektor do −16 LUFS
 
 1. Wykonaj barwę i efekty przed normalizacją.
 2. Uruchom `ffmpeg-normalize lektor.wav -o lektor_n.wav -t -16 -tp -1.5 -ar 48000 -f`.
 3. Zmierz wynik `ebur128` albo raportem audio.
 4. Upewnij się, że true peak nie przekracza −1,5 dBTP.
 
-### 10.2. Film promo
+### 9.2. Film promo
 
 1. Wybierz cel według platformy (−14 YouTube).
 2. Uruchom z `-c:a aac -b:a 192k -ar 48000`.
 3. Sprawdź kodek i częstotliwość: `ffprobe`.
 4. Obraz powinien być skopiowany bez ponownego kodowania.
 
-### 10.3. Seria nagrań o równej głośności
+### 9.3. Seria nagrań o równej głośności
 
 1. Zbierz pliki w jednym katalogu.
 2. Uruchom z `-of` i `-ext`.
 3. Policz wyniki i zmierz losowe pliki.
 4. Dla albumu z celowo cichymi utworami normalizuj całość jednym wzmocnieniem.
 
-### 10.4. Muzyka z dużą dynamiką
+### 9.4. Muzyka z dużą dynamiką
 
 1. Zmierz plik (`--print-stats -n`) i odczytaj `input_lra`.
 2. Obniż cel do −16…−18 LUFS.
 3. Dodaj `--keep-lra-above-loudness-range-target`.
 4. Zmierz wynik; jeśli dynamika nadal ucierpiała, użyj `mastering.py`.
 
-### 10.5. Podkład pod lektora
+### 9.5. Podkład pod lektora
 
 1. Sprawdź true peak utworu przed obróbką.
 2. Normalizuj do −20…−24 LUFS z sufitem −1,5 dBTP.
 3. Dla ruchomego ściszania pod głosem użyj `ffmpeg sidechaincompress`.
 
-### 10.6. Sam pomiar
+### 9.6. Sam pomiar
 
 1. Uruchom `ffmpeg-normalize we.wav --print-stats -n`.
 2. Odczytaj `input_i`, `input_tp`, `input_lra`.
 3. Zdecyduj o celu i trybie na podstawie wyniku.
 
-### 10.7. Kontrola true peak po normalizacji
+### 9.7. Kontrola true peak po normalizacji
 
 1. Zmierz wynik: `ffmpeg -nostats -i wy.wav -af ebur128=peak=true -f null -`.
 2. Odczytaj true peak w podsumowaniu.
 3. Jeśli przekracza sufit, powtórz z `-tp` o 0,5 dB niższym.
 4. Zapisz parametry w raporcie dostawy.
 
-### 10.8. Wyrównanie głośności lektora i podkładu
+### 9.8. Wyrównanie głośności lektora i podkładu
 
 1. Lektor normalizuj do −16 LUFS (stereo) albo −19 LUFS (mono).
 2. Podkład normalizuj do −20…−24 LUFS.
 3. Zmiksuj i zmierz całość.
 4. Całość normalizuj do celu platformy.
 
-### 10.9. Przygotowanie wideo do platformy
+### 9.9. Przygotowanie wideo do platformy
 
 1. Wybierz cel i sufit według platformy.
 2. Zachowaj obraz bez ponownego kodowania.
 3. Zakoduj dźwięk jawnie: `-c:a aac -b:a 192k -ar 48000`.
 4. Sprawdź kodek, częstotliwość i głośność.
 
-### 10.10. Usunięcie pozostałości po wyniku domyślnym
+### 9.10. Usunięcie pozostałości po wyniku domyślnym
 
 1. Jeśli uruchomiono bez `-o` i `-ext`, sprawdź katalog `normalized/`.
 2. Przenieś potrzebne pliki do docelowego katalogu projektu.
 3. Usuń katalog `normalized/` poleceniem `rm`.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -374,10 +369,10 @@ Nie dotyczy przetwarzanych nagrań.
 | kontener | format pliku (MP4, MKV, WAV) |
 | `-ar` | częstotliwość próbkowania wyniku |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Dlaczego wynik ma 192 kHz?**
-Brakuje `-ar`; tryb dynamiczny podnosi częstotliwość.
+Brakuje `-ar`, a normalizacja przeszła w tryb dynamiczny, który pracuje w 192 kHz.
 
 **Dlaczego plik jest w `normalized/` jako `.mkv`?**
 Brakuje `-o` i `-ext`.
@@ -421,7 +416,7 @@ Tak, normalizuje ścieżkę dźwiękową i kopiuje obraz.
 **Czy cel domyślny pasuje do internetu?**
 Nie. Domyślne −23 LUFS jest dla telewizji; dla internetu podaj −14 lub −16.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Podano `-o` albo `-ext` i `-ar`.
 - [ ] Cel i sufit dobrano do platformy.
@@ -439,7 +434,7 @@ Nie. Domyślne −23 LUFS jest dla telewizji; dla internetu podaj −14 lub −1
 - [ ] Wynik przesłuchano w całości lub w próbkach z początku, środka i końca.
 - [ ] Pliki próbne z `$TMPDIR` usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

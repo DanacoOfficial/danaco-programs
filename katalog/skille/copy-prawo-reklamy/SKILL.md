@@ -1,6 +1,7 @@
 ---
 name: copy-prawo-reklamy
 description: "Zgodność prawna treści reklamowych, promocyjnych i produktowych w Polsce i UE — kompetencja copywritera, nie porada prawna. Narzędzie `copy-claimy` (25 reguł: superlatywy i „nr 1”, obniżki cen i najniższa cena z 30 dni (Omnibus), „gratis/darmowy”, presja czasu, gwarancje i prawa ustawowe, właściwości lecznicze, oświadczenia żywieniowe i zdrowotne, tempo utraty wagi, autorytety i badania, kosmetyki, greenwashing (dyrektywa 2024/825; polska ustawa wdrażająca wchodzi w życie dopiero 27.09.2027, ale twierdzenia środowiskowe ocenia już dziś art. 5 UPNPR), reklama porównawcza, alkohol, kredyt i raty (RRSO), loterie, dzieci, opinie, influencerzy, zgody marketingowe, pochodzenie, „nowość”, ceny netto) z podstawą prawną, poprawką i listami kontrolnymi kanałów i branż. Sięgaj po ten skill przy „czy ta reklama jest legalna”, „czy mogę napisać najlepszy/nr 1”, „promocja i przekreślona cena”, „Black Friday”, „gratis”, „opis suplementu”, „claimy kosmetyczne”, „eko i neutralny klimatycznie”, „post influencera”, „reklama rat 0%”, „konkurs na Instagramie”, „zgoda na newsletter i SMS”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # copy-prawo-reklamy — tekst, który sprzedaje i nie ściąga kary

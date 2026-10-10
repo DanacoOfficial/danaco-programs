@@ -1,7 +1,7 @@
 ---
 name: narzedzia-tekst-strumienie
 description: "Paczka 25 podstawowych narzędzi tekstowych i strumieniowych (na serwerze uutils coreutils 0.10 w Rust, wersje GNU jako gnusort, gnutr…; plus GNU xargs i diff) — base64, cat, comm, csplit, cut, diff, expand/unexpand, head, join, nl, numfmt, printf, rev, seq, shuf, sort, split, tac, tail, tee, tr, uniq, wc, xargs. Sięgaj po tę paczkę przy przetwarzaniu logów i TSV, porównywaniu list i plików, raportach „top N”, dzieleniu i łączeniu strumieni, budowaniu bezpiecznych potoków powłoki (pipefail, xargs -0) oraz przy problemach z polskimi znakami, locale i sortowaniem — to codzienny warsztat agenta pracującego z tekstem, uzupełniający jq (JSON), yq (YAML), awk, rg, sd, mlr/qsv/duckdb (CSV)."
-license: uutils coreutils — MIT; GNU coreutils, findutils, diffutils — GPL-3.0-or-later. Wolne, użycie komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-tekst-strumienie — warsztat potoków tekstowych
@@ -232,8 +232,3 @@ numfmt --to=iec --suffix=B 1048576 123456789      # 1,0MB  118MB
 - **Weryfikacja każdego potoku:** liczba rekordów na wejściu i wyjściu (`wc -l`), suma kontrolna
   przy dzieleniu/scalaniu (`cmp`, `sha256sum`), `diff -u` z wynikiem oczekiwanym, `set -o pipefail`
   i sprawdzenie kodu wyjścia, próbka wyrywkowa `shuf -n 20` do ręcznego przeglądu.
-
-## 8. Licencja
-
-uutils coreutils — MIT. GNU coreutils (`gnu*`), findutils (`xargs`), diffutils (`diff`) — GPL-3.0+.
-Licencja narzędzi nie dotyczy przetwarzanych danych.

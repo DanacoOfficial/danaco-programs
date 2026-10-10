@@ -1,7 +1,7 @@
 ---
 name: rabbitmq
 description: "RabbitMQ 4.3.6 (generic-unix, Erlang/OTP 27) na serwerze Danaco – broker AMQP 0-9-1/1.0, MQTT, STOMP uruchamiany per projekt w katalogu projektu (rabbitmq-server -detached z RABBITMQ_MNESIA_BASE/LOG_BASE/NODENAME, porty tylko na 127.0.0.1) i jego polecenia administracyjne: rabbitmqctl (vhosty, użytkownicy, uprawnienia, kolejki, polityki), rabbitmq-diagnostics (ping, kontrole zdrowia, nasłuch, pamięć), rabbitmq-plugins (panel i API zarządzania), rabbitmq-queues (kolejki kworum), rabbitmq-streams, rabbitmq-upgrade. Sprawdzone przepisy: izolowany węzeł z panelem na własnych portach, użytkownik z hasłem z pliku (bez ekranu), kolejka kworum, publikacja i odbiór przez HTTP API oraz klientem pika (potwierdzenia, ack), polityki limitów i DLX, wyjście JSON, zatrzymanie. Użyj, gdy aplikacja projektu potrzebuje kolejki zadań AMQP, trzeba założyć użytkownika i vhost, zdiagnozować kolejkę lub włączyć wtyczkę. Lżejsza szyna pub/sub – nats-server; kolejka w bazie – PostgreSQL (SKIP LOCKED)."
-license: "RabbitMQ – Mozilla Public License 2.0 (serwer) i Apache 2.0/MPL (klienci); Erlang/OTP – Apache 2.0; pika – BSD. Bez ograniczeń użycia komercyjnego."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # rabbitmq – polecenia administracyjne brokera
@@ -259,7 +259,7 @@ Ponowny start z tymi samymi zmiennymi: kolejka `faktury` (kworum), użytkownik i
 - [ ] Klient z potwierdzeniami wydawcy, trwałymi komunikatami i ręcznym ack.
 - [ ] Po pracy `rabbitmqctl shutdown`; porty zwolnione; dane w `baza/` (albo usunięte przez `rm`).
 
-## 10. Ścieżka nauki i licencja
+## 10. Ścieżka nauki
 
 1. Przepis 1 – węzeł projektu (najwięcej pułapek środowiskowych).
 2. Przepisy 2–3 – użytkownicy, uprawnienia, kolejka i komunikaty przez HTTP API.
@@ -268,7 +268,3 @@ Ponowny start z tymi samymi zmiennymi: kolejka `faktury` (kworum), użytkownik i
 
 Zasada: broker tylko na czas zadania, tylko na 127.0.0.1, z danymi w katalogu projektu – i zawsze
 potwierdzenia wydawcy + ack konsumenta, inaczej komunikaty mogą zginąć bez śladu.
-
-Licencje: RabbitMQ – MPL 2.0 (od 4.x; wcześniej także Apache 2.0 dla części), biblioteki klienckie –
-Apache 2.0/MPL/BSD (pika – BSD), Erlang/OTP – Apache 2.0. Użycie komercyjne bez ograniczeń; modyfikacje
-samego kodu brokera rozpowszechniane dalej muszą zachować MPL dla zmienionych plików.

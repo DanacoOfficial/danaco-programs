@@ -1,0 +1,23 @@
+# skill: mise
+# danaco-id: danaco-id-0785
+# program: mise
+# plik: assets/mise.toml
+# Wzór projektu: przypięta wersja narzędzia, zmienna projektu, zadanie z sources/outputs i zależność.
+[tools]
+jq = "1.8.1"
+
+[env]
+NAZWA = "demo"
+
+[tasks.gen]
+description = "Generuje wynik z danych"
+sources = ["dane.json"]
+outputs = ["wynik.txt"]
+run = "jq -r .x dane.json > wynik.txt"
+
+[tasks.test]
+description = "Sprawdza wynik"
+depends = ["gen"]
+run = "test \"$(cat wynik.txt)\" = 7 && echo test OK"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `mise` · danaco-id-0785 · plik `assets/mise.toml`

@@ -88,7 +88,7 @@ warstwę trafiły do metadanych. Dla schematu dwuwarstwowego warstwa `budynki` m
    warstwy.
 3. Ustaw `min_zoom` według gęstości obiektów: gęste warstwy (budynki) wyżej, rzadkie (drogi) niżej.
 4. Atrybuty ogranicz do potrzebnych; każdy dodatkowy zwiększa rozmiar kafelków.
-5. Zawsze wpisz `attribution`: dane OSM wymagają atrybucji (ODbL).
+5. Zawsze wpisz `attribution`: tekst atrybucji trafia do metadanych archiwum.
 6. Zbuduj na małym wycinku i sprawdź `pmtiles show --tilejson` oraz `pmtiles verify`.
 
 ---

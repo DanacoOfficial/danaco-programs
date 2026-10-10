@@ -1,6 +1,7 @@
 ---
 name: postgresql-narzedzia-cli
 description: Dwa uzupełniające się narzędzia wiersza poleceń wokół PostgreSQL — pgcli (interaktywna konsola SQL z podpowiedziami nazw tabel/kolumn i kolorowaniem składni) i pg_prove (uruchamia testy jednostkowe schematu bazy napisane w pgTAP, format TAP, raport zbiorczy). Sięgaj po pg_prove, gdy trzeba sprawdzić, że funkcje/ograniczenia/wyzwalacze bazy danych robią to, co mają robić, przed wdrożeniem migracji. Sięgaj po pgcli do eksploracyjnej pracy z bazą (przegląd schematu, pojedyncze zapytania z wygodnym podglądem) — NIE do zapytań generowanych automatycznie bez nadzoru człowieka, bo zawiera pułapkę bezpieczeństwa opisaną w sekcji 6. Do zapytań ze skryptu/agenta bez nadzoru użyj zwykłego `psql`.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # postgresql-narzedzia-cli — pgcli, pg_prove
@@ -365,12 +366,3 @@ Pułapki sprawdzone:
   szybsze niż `-m smart` przy braku aktywnych połączeń) i `rm -rf pgdata` po zakończeniu pracy —
   w testach do tego skilla pełny katalog projektu po
   sprzątnięciu `pgdata` skurczył się z 48 MB do 56 KB.
-
-## 8. Licencja
-
-Brak modeli AI, brak zależności od sieci poza samym połączeniem do bazy danych.
-
-`pgcli` — BSD-3-Clause — bez ograniczeń użycia komercyjnego. `pg_prove` (część dystrybucji `pgTAP`/
-`TAP::Parser::SourceHandler::pgTAP`) — PostgreSQL License (permisywna, zbliżona do MIT/BSD) — bez
-ograniczeń. Sam plik `pgtap.sql` załadowany ręcznie (sekcja 3) — ta sama licencja PostgreSQL co
-`pg_prove`, mimo że w tej instalacji nie jest opakowany jako formalne rozszerzenie.

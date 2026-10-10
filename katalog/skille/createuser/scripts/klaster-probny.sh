@@ -3,29 +3,29 @@
 # danaco-id: danaco-id-0115
 # program: createuser
 # plik: scripts/klaster-probny.sh
-# Użycie: klaster-probny.sh start KATALOG [PORT]
-#         klaster-probny.sh stop KATALOG
-# Zakłada klaster próbny PostgreSQL z polskim sortowaniem ICU (pl-PL), z gniazdem w KATALOG/sock
-# i bez nasłuchu TCP, albo zatrzymuje go trybem fast. Domyślny port to 17120.
-# Po starcie ustaw: export PGHOST=KATALOG/sock PGPORT=PORT PGUSER=admin
+# Klaster próbny PostgreSQL 18: dane w KATALOG/dane, gniazdo w samym KATALOG (krótka ścieżka),
+# bez TCP, ICU pl-PL, superużytkownik admin z trust. Użycie: start KATALOG PORT | stop KATALOG.
 set -e
 akcja="$1"
 katalog="$2"
-port="${3:-17120}"
+port="$3"
 case "$akcja" in
   start)
-    mkdir -p "$katalog/sock"
-    initdb -D "$katalog/dane" --locale-provider=icu --icu-locale=pl-PL --encoding=UTF8 -U admin \
+    if [ "${#katalog}" -gt 85 ]; then
+      echo "klaster-probny.sh: ścieżka $katalog jest za długa na gniazdo (limit 107 bajtów)" >&2
+      exit 65
+    fi
+    shift 3
+    initdb -D "$katalog/dane" -U admin --auth=trust --locale-provider=icu --icu-locale=pl-PL -E UTF8 "$@" \
       > "$katalog/initdb.log" 2>&1
-    pg_ctl -D "$katalog/dane" -l "$katalog/log.txt" -o "-p $port -k $katalog/sock -h ''" -w start \
-      > "$katalog/pg_ctl.log" 2>&1
+    pg_ctl -D "$katalog/dane" -l "$katalog/serwer.log" -o "-p $port -k $katalog -h ''" -w start > /dev/null
     ;;
   stop)
-    pg_ctl -D "$katalog/dane" stop -m fast
+    pg_ctl -D "$katalog/dane" -m fast -w stop > /dev/null
     ;;
   *)
-    echo "użycie: klaster-probny.sh start|stop KATALOG [PORT]" >&2
-    exit 2
+    echo "użycie: klaster-probny.sh start KATALOG PORT [OPCJE_INITDB...] | stop KATALOG" >&2
+    exit 64
     ;;
 esac
 

@@ -1,8 +1,8 @@
 ---
 name: photon
 description: "Photon 1.3.0, geokoder na danych OpenStreetMap z wbudowanym OpenSearch, uruchamiany poleceniem photon: adres na współrzędne, współrzędne na adres, podpowiedzi z tolerancją literówek, filtry obszaru i typu obiektu, zapytania tekstowe i strukturalne. Indeks trzeba najpierw zaimportować ze zrzutu Nominatim poleceniem import, instancja działa per projekt i nie na stałe. Sięgaj po ten skill, gdy zlecenie brzmi: zamień listę adresów klienta na współrzędne, znajdź adres mimo literówki, podpowiadaj adres w formularzu, ustal adres dla współrzędnych, zgeokoduj wsadowo dane poufne bez wysyłania ich na zewnątrz. Trasy i czasy dojazdu liczy graphhopper, wycinki map osmium."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program photon: Apache-2.0; dane OpenStreetMap: ODbL 1.0"
-compatibility: "danaco-nexus: uruchamianie po nazwie photon; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom; wymaga Javy i zaimportowanego indeksu"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie photon; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; wymaga Javy i zaimportowanego indeksu"
 metadata:
   danaco-id: danaco-id-0188
   program: photon
@@ -237,14 +237,14 @@ uruchamiają serwera z danymi.
 **Przepis 1. Test działania programu**
 
 ```bash przepis
-photon -h 2>&1 | grep -q geocoding && echo dziala
+{ photon -h 2>&1 || true; } | grep -q geocoding && echo dziala
 # oczekiwane: dziala
 ```
 
 **Przepis 2. Podkomendy na liście pomocy**
 
 ```bash przepis
-photon -h 2>&1 | grep -o -E "import|serve" | sort -u
+{ photon -h 2>&1 || true; } | grep -o -E "import|serve" | sort -u
 # oczekiwane: import
 # oczekiwane: serve
 ```
@@ -252,7 +252,7 @@ photon -h 2>&1 | grep -o -E "import|serve" | sort -u
 **Przepis 3. Brak polecenia --version**
 
 ```bash przepis
-photon --version 2>&1 | grep -o "Expected a command"
+{ photon --version 2>&1 || true; } | grep -o "Expected a command"
 # opcja-spoza-pomocy: --version — opcja nie istnieje; przepis sprawdza komunikat błędu
 # oczekiwane: Expected a command
 ```
@@ -263,7 +263,7 @@ Wersja programu wynika z nazwy pliku JAR (1.3.0), nie z polecenia.
 
 ```bash przepis
 mkdir pusty
-timeout 150 photon serve -data-dir pusty -listen-port 25480 2>&1 | grep -o -m 1 "Exception"
+{ timeout 150 photon serve -data-dir pusty -listen-port 25480 2>&1 || true; } | grep -o -m 1 "Exception"
 # oczekiwane: Exception
 # limit: 200
 ```
@@ -435,13 +435,7 @@ Domyślna sterta to 4 GB; dla serwera obsługującego jedno województwo wystarc
 - `nice` i `ionice`: import i strumień zrzutu uruchamiaj z niskim priorytetem na serwerze współdzielonym.
 - `timeout`: ogranicza czas importu i przepisów, które mogłyby zawiesić sesję.
 
-## 13. Licencja programu
-
-Photon i wbudowany OpenSearch: Apache-2.0. Dane OpenStreetMap: ODbL 1.0, co wymaga uznania autorstwa
-„© OpenStreetMap contributors” przy pokazywaniu wyników użytkownikom. Udostępnienie samej bazy pochodnej (na
-przykład tabeli wszystkich zgeokodowanych adresów jako zbioru danych) podlega share-alike. Zaznacz to klientowi.
-
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 - `references/import-i-indeks.md` — sięgnij przy przygotowaniu indeksu: zrzut, rozmiary i czasy, filtr województwa, języki, pamięć, katalog danych i błędy startu serwera.
 - `scripts/filtruj-zrzut.sh` — ogranicza zrzut do jednego województwa z zachowaniem wierszy nagłówkowych.

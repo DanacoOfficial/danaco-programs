@@ -1,7 +1,7 @@
 ---
 name: oleid
-description: "Pokazuje tabelę wskaźników ryzyka pliku Office lub RTF: format i kontener, szyfrowanie, makra VBA i XLM, relacje zewnętrzne, ObjectPool, Flash, z oceną ryzyka (none, info, low, medium, high), bez otwierania pliku w Office. Program oleid z pakietu oletools 0.60.2; to pierwszy krok przed olevba, oleobj i rtfobj. OBOWIĄZKOWO użyj, gdy zlecenie brzmi: oceń ryzyko załącznika Office przed otwarciem, czy plik ma makra, szyfrowanie albo odnośniki zewnętrzne, pierwszy przegląd podejrzanego dokumentu Word, Excel lub PowerPoint, sprawdź załącznik od klienta. Nie wyciąga treści makr ani obiektów: do tego olevba i oleobj; nie rozpoznaje pliku, który nie jest dokumentem Office, więc najpierw sprawdź typ poleceniem file."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program oleid (oletools): BSD-2-Clause"
+description: "Pokazuje tabelę wskaźników ryzyka pliku Office lub RTF bez otwierania go w Office: format i kontener (OLE, OpenXML), szyfrowanie, makra VBA i XLM, relacje zewnętrzne (zdalny szablon), ObjectPool, Flash, z oceną ryzyka none, info, low, Medium, HIGH. Program oleid z oletools 0.60.2, pierwszy krok kontroli załącznika przed olevba, mraptor, oleobj i rtfobj. Używaj zawsze, gdy zlecenie brzmi: oceń ryzyko załącznika Word, Excel lub PowerPoint przed otwarciem, czy plik ma makra, szyfrowanie albo odnośniki zewnętrzne, pierwszy przegląd podejrzanego dokumentu od klienta, także gdy użytkownik nie wymienia oleid."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie oleid; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0077
@@ -11,210 +11,152 @@ metadata:
   wersja-programu: "0.60.2"
 ---
 
-# oleid: szybka tabela wskaźników ryzyka pliku Office
+# oleid
 
-Polecenie `oleid` analizuje plik Office (`.doc`, `.xls`, `.ppt`, `.docm`, `.xlsm`, `.pptm`) albo RTF
-i wypisuje tabelę wskaźników ryzyka: jakiego jest formatu, czy jest zaszyfrowany, czy zawiera
-makra VBA i XLM, relacje zewnętrzne, obiekty w ObjectPool i Flash. Każdy wskaźnik ma ocenę ryzyka.
-Program jest częścią pakietu `oletools` (Philippe Lagadec) i niczego nie uruchamia: plik jest tylko
-czytany, więc nie ma ryzyka wykonania makra.
+`oleid` czyta plik (niczego z niego nie uruchamia) i wypisuje tabelę `Indicator | Value | Risk |
+Description`. Odpowiada na pytanie „czy w tym załączniku w ogóle jest coś do zbadania”. Treść makr,
+werdykt o makrach i osadzone obiekty dają kolejne narzędzia tej samej rodziny.
 
-`oleid` to pierwszy krok kontroli załącznika. Daje szybką, jednoznaczną odpowiedź na pytanie „czy
-w ogóle jest tu coś do zbadania”, a szczegóły wyciągają kolejne narzędzia rodziny: `olevba`,
-`oleobj`, `rtfobj`, `mraptor` i `msodde`.
+## Na tym serwerze
 
-Ten plik jest rdzeniem paczki. Odczyt tabeli wskaźników, katalog fałszywych wskazań i proces
-kontroli załącznika leżą w plikach z sekcji „Pliki paczki”.
-
-## 1. Kiedy oleid, a kiedy inny program
-
-| Zadanie | Wybór |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| szybki przegląd: czy plik ma makra, szyfrowanie, odnośniki zewnętrzne | `oleid` |
-| wyciągnięcie i analiza kodu makra VBA | `olevba` |
-| szybka ocena, czy makra są złośliwe | `mraptor` |
-| łącza DDE i DDEAUTO bez makr | `msodde` |
-| osadzone obiekty OLE w dokumentach OLE2 i OOXML | `oleobj` |
-| obiekty OLE w plikach RTF | `rtfobj` |
-| typ pliku, gdy nie wiadomo, czy to dokument Office | `file` |
+| polecenie | `oleid` → `/danaco-nexus/danaco-programs/bin/oleid` → środowisko `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko` |
+| wersja | pakiet oletools 0.60.2; baner `--help` podaje wersję modułu `oleid 0.60.1` |
+| składnia | `oleid PLIK...` — jedyna opcja to `-h`; wynik zawsze tabela tekstowa |
+| kod wyjścia | 0 po analizie (także pliku podejrzanego), 1 gdy pliku brak (`FileNotFoundError`) |
 
-`oleid` to szybki przegląd. Wykryte ryzyko analizuj dalej `olevba`, `oleobj` i `msodde`.
+Nie instaluj oletools przez `pip` gdzie indziej. Podejrzane pliki trzymaj w `$TMPDIR` albo katalogu
+projektu, nigdy w `~` ani w katalogu programów.
 
-## 2. Uruchamianie na serwerze
+## Kiedy oleid, a kiedy inny program
 
-`oleid` to skrypt powłoki `/danaco-nexus/danaco-programs/bin/oleid` o treści:
-
-```text
-#!/bin/sh
-exec /danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/bin/oleid "$@"
-```
-
-Oletools ma własne środowisko wirtualne `/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/`,
-niezależne od systemowego `python3`. Nie instaluj `oletools` przez `pip` w innym miejscu: wszystko
-jest gotowe pod poleceniami `oleid`, `olevba`, `oleobj`, `mraptor`, `msodde` i `rtfobj`. Praca jest
-bezokienna, tylko na CPU, bez modeli AI.
-
-Wynik `oleid --help` zaczyna się wierszem `oleid 0.60.1 - http://decalage.info/oletools`; wersja
-pakietu to 0.60.2. Podejrzane dokumenty analizuj wyłącznie w katalogu tymczasowym (`$TMPDIR`), nie
-w katalogu domowym.
-
-## 3. Składnia i wynik
-
-```bash
-oleid PLIK...
-```
-
-Program przyjmuje jeden plik albo kilka naraz. Wynik to tabela tekstowa o kolumnach `Indicator`,
-`Value`, `Risk` i `Description`. Wiersze obejmują między innymi:
-
-| Wiersz | Co mówi |
+| Pytanie | Program |
 |---|---|
-| `File format` | rozpoznany format pliku (na przykład „MS Powerpoint 97-2003 Presentation”) |
-| `Container format` | rodzaj kontenera: `OLE`, OpenXML albo `Unknown Container` |
-| `Encrypted` | czy dokument jest zaszyfrowany |
-| `VBA Macros` | czy w pliku są makra VBA |
-| `XLM Macros` | czy w pliku są makra XLM (Excel 4.0) |
-| `External Relationships` | czy dokument ma odnośniki do zasobów zewnętrznych |
+| czy plik ma makra, szyfrowanie, relacje zewnętrzne, ObjectPool | `oleid` |
+| czy makra są złośliwe (kod wyjścia do bramki) | `mraptor` |
+| pełny kod makr, dekodowanie zaciemnienia, JSON do automatu | `olevba` |
+| łącza DDE bez makr | `msodde` |
+| wyciągnięcie osadzonych plików z DOC/DOCX/XLSX | `oleobj` |
+| obiekty w RTF | `rtfobj` |
+| usunięcie metadanych przed wysyłką | `mat2` |
 
-Kolumna `Risk` przyjmuje wartości: `none`, `info`, `low`, `medium`, `high`. Daje szybką,
-jednoznaczną ocenę bez czytania kodu makra. Przykład z oficjalnej próbki `sample_with_vba.ppt`:
-`File format: MS Powerpoint 97-2003 Presentation/Slideshow/Template`, `Container format: OLE`,
-`Encrypted: False`, `VBA Macros: Yes` z ryzykiem `Medium` i opisem „No suspicious keyword was found.
-Use olevba and mraptor for more info.” Czyli `oleid` trafnie stwierdza, że makra są, ale nie widzi
-w nich jeszcze niczego jawnie podejrzanego; to zadanie dla `olevba`.
+## Wskaźniki i ich odczyt
 
-Pełny odczyt tabeli: `references/tabela-wskaznikow.md`.
+| Wskaźnik | Co znaczy | Kiedy działać |
+|---|---|---|
+| `File format`, `Container format` | rozpoznany typ (`MS Word 97-2003`, `MS Word 2007+`) i kontener (`OLE`, `OpenXML`) | `Unknown file type` / `Unknown Container` — plik nie jest dokumentem Office, reszty tabeli nie traktuj poważnie |
+| `Encrypted` | dokument zaszyfrowany hasłem | `True` — makr nie widać; analiza z hasłem w `olevba -p` |
+| `VBA Macros` | `Yes` z ryzykiem `Medium` (bez słów podejrzanych) albo `HIGH` | dalej `mraptor` i `olevba` |
+| `XLM Macros` | makra Excel 4.0 | `Yes` — `olevba` pokaże formuły |
+| `External Relationships` | liczba relacji `TargetMode="External"`, np. `attachedTemplate` | każde `HIGH` — `oleobj` pokaże adres; zdalny szablon to znany wektor ataku |
+| `ObjectPool` | strumień osadzonych obiektów w pliku OLE (`low`) | `oleobj -d` wyciągnie zawartość |
+| `Flash objects` | osadzony SWF | rzadkie; traktuj jak obiekt do analizy |
+| `Application name`, `Author`, `Properties code page` | metadane z właściwości dokumentu (`info`) | do raportu; nie oceniają ryzyka |
 
-## 4. Przepisy
+## Przepisy
 
-Przepisy tworzą dane wejściowe same. Opierają się na zachowaniu `oleid` na plikach, które nie są
-dokumentami Office; takie próby są dobrym testem środowiska i ilustrują opisane niżej fałszywe
-wskazania.
+Przepisy tworzą dane same: `scripts/zbuduj-probki.py` buduje dokumenty OOXML, a
+`assets/probka-z-makrem.ppt` to nieszkodliwa prezentacja z makrem `Action_Click` (MsgBox) z
+oficjalnego zestawu testowego oletools.
 
-**Wersja i pomoc**
+### Prezentacja z makrem VBA
 
 ```bash przepis
-oleid --help > pomoc.txt 2>&1
-head -n 3 pomoc.txt
-# oczekiwane: oletools
+cp "$SKILL_DIR/assets/probka-z-makrem.ppt" .
+oleid probka-z-makrem.ppt > wynik.txt 2>&1
+grep -E '^(Container format|VBA Macros) ' wynik.txt | tr -s ' '
+# oczekiwane: Container format |OLE |info
+# oczekiwane: VBA Macros |Yes |Medium
 ```
 
-**Plik pusty: format nierozpoznany**
+`Medium` znaczy: makra są, ale bez słów kluczowych z listy podejrzanych. O złośliwości rozstrzyga
+dopiero `mraptor` i lektura kodu w `olevba`.
+
+### Dokument z relacją do zdalnego szablonu
 
 ```bash przepis
-truncate -s 0 pusty.xls
-oleid pusty.xls > wynik.txt 2>&1 || true
-/usr/bin/grep -o "Unknown file type" wynik.txt
-# oczekiwane: Unknown file type
+python3 -I "$SKILL_DIR/scripts/zbuduj-probki.py" szablon-zdalny
+oleid szablon-zdalny.docx > wynik.txt 2>&1
+grep -A1 '^External' wynik.txt | tr -s ' '
+# oczekiwane: External |1 |HIGH
+# oczekiwane: found: attachedTemplate
 ```
 
-**Plik pusty: fałszywe wskazanie makr (pole VBA Macros)**
+Dokument bez makr może pobrać szablon z makrami przy otwarciu — dlatego relacja zewnętrzna ma `HIGH`.
+
+### Czysty dokument Word
 
 ```bash przepis
-truncate -s 0 pusty.xls
-oleid pusty.xls > wynik.txt 2>&1 || true
-/usr/bin/grep -o "VBA Macros" wynik.txt
-# oczekiwane: VBA Macros
+python3 -I "$SKILL_DIR/scripts/zbuduj-probki.py" bez-makr
+oleid pismo.docx > wynik.txt 2>&1
+grep -E '^(File format|VBA Macros|External) ' wynik.txt | tr -s ' '
+# oczekiwane: File format |MS Word 2007+ |info
+# oczekiwane: VBA Macros |No |none
+# oczekiwane: External |0 |none
 ```
 
-**Plik tekstowy z komunikatem błędu HTTP zamiast dokumentu**
+### Plik, który nie jest dokumentem Office
 
 ```bash przepis
+: > pusty.xls
 printf '404: Not Found' > strona-bledu.xls
-oleid strona-bledu.xls > wynik.txt 2>&1 || true
-/usr/bin/grep -o "VBA Macros" wynik.txt
-# oczekiwane: VBA Macros
+for p in pusty.xls strona-bledu.xls; do
+  oleid "$p" 2>&1 | grep -E '^(File format|VBA Macros) ' | tr -s ' '
+done
+# oczekiwane: File format |Unknown file type |info
+# oczekiwane: VBA Macros |Yes |Medium
 ```
 
-**Minimalny dokument OpenXML bez makr**
+To fałszywe wskazanie: przy nierozpoznanym formacie pole `VBA Macros` jest odruchowo `Yes`.
+Strona błędu HTTP zapisana jako `.xls` daje ten sam obraz — przed oceną sprawdź typ i rozmiar.
+
+### Brak pliku to kod 1, nie „czysto”
 
 ```bash przepis
-python3 - <<'KOD'
-import zipfile
-with zipfile.ZipFile("prosty.docx", "w") as archiwum:
-    archiwum.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>')
-    archiwum.writestr("word/document.xml", '<?xml version="1.0"?><document/>')
-KOD
-oleid prosty.docx > wynik.txt 2>&1 || true
-/usr/bin/grep -o "File format" wynik.txt
-# oczekiwane: File format
+kod=0
+oleid nie-ma-takiego.doc > wynik.txt 2>&1 || kod=$?
+echo "kod=$kod"; grep -c FileNotFoundError wynik.txt
+# oczekiwane: kod=1
 ```
 
-**Kilka plików w jednym wywołaniu**
+### Kontrola z typem pliku i ostrzeżeniem
 
 ```bash przepis
-truncate -s 0 pierwszy.xls
-printf '404: Not Found' > drugi.xls
-oleid pierwszy.xls drugi.xls > wynik.txt 2>&1 || true
-test -s wynik.txt && echo wynik-zapisany
-# oczekiwane: wynik-zapisany
-```
-
-**Kontrola z ostrzeżeniem o nierozpoznanym formacie (skrypt paczki)**
-
-```bash przepis
-truncate -s 0 pusty.xls
-bash "$SKILL_DIR/scripts/kontrola-pliku.sh" pusty.xls 2>&1
+: > pusty.xls
+bash "$SKILL_DIR/scripts/kontrola-pliku.sh" pusty.xls 2>&1 | grep -E '^(Typ pliku|Uwaga)'
 # oczekiwane: Typ pliku: empty
 # oczekiwane: nie dokument Office
 ```
 
-**Realny dokument z makrem z oficjalnego zestawu testowego oletools**
+## Pułapki
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga pobrania pliku z sieci (repozytorium decalage2/oletools na GitHub)
-curl -sSLf -o sample_with_vba.ppt \
-  "https://raw.githubusercontent.com/decalage2/oletools/master/tests/test-data/olevba/sample_with_vba.ppt"
-file sample_with_vba.ppt
-oleid sample_with_vba.ppt
-```
+| Objaw | Przyczyna | Co zrobić |
+|---|---|---|
+| `VBA Macros: Yes` przy `Unknown file type` | tryb awaryjny dla nierozpoznanego pliku | ignoruj; ustal typ (`file`, rozmiar) |
+| `VBA Macros: No`, a plik zaszyfrowany | makra niewidoczne bez hasła | `olevba -p HASŁO`, hasło od nadawcy innym kanałem |
+| brak makr, a plik i tak podejrzany | zdalny szablon, DDE, obiekt OLE | `External Relationships`, `msodde`, `oleobj` |
+| automat opiera się na tabeli tekstowej | `oleid` nie ma JSON | bramkę buduj na kodzie `mraptor` albo `olevba -j` |
+| ślad błędu Pythona na ekranie | plik nie istnieje albo brak uprawnień | sprawdź kod wyjścia (1), nie uznawaj pliku za czysty |
+| wersja 0.60.1 w banerze | baner modułu | pakiet to 0.60.2 |
 
-## 5. Najczęstsze pułapki
+## Kolejność kontroli załącznika
 
-1. Pole `VBA Macros` jest niewiarygodne dla każdego pliku o formacie `Unknown` (ani OLE, ani
-   OOXML): program zgłasza `Yes` (ryzyko `Medium`) niemal odruchowo, gdy nie potrafi rozpoznać
-   kontenera. Dotyczy to pliku zero bajtów i pliku tekstowego. Najpierw czytaj `File format` i
-   `Container format`.
-2. Strona błędu HTTP zapisana jako `.xls` (na przykład „404: Not Found”) też daje `VBA Macros: Yes`.
-   Przed analizą uruchom `file plik` i sprawdź rozmiar.
-3. `oleid` to przegląd. Wykryte makra analizuj `olevba`, oceniaj `mraptor`; DDE sprawdzaj `msodde`;
-   obiekty wyciągaj `oleobj`.
-4. Plik nieistniejący daje czytelny błąd (`FileNotFoundError` albo `ERROR Given path ... does not
-   exist`); nie mylić z „plik przeanalizowany, czysty”.
-5. Bramek automatycznych nie buduj na tabeli tekstowej `oleid`. Stabilny kontrakt między wersjami
-   to JSON z `olevba -j`.
-
-Szczegóły: `references/falszywe-wskazania-i-pulapki.md`.
-
-## 6. Weryfikacja wyniku
-
-- Zacznij od `file plik`: typ i rozmiar muszą zgadzać się z rozszerzeniem.
-- Sprawdź `File format` i `Container format`; przy `Unknown` ignoruj `VBA Macros`.
-- Przy `VBA Macros: Yes` na rozpoznanym formacie przejdź do `olevba -j`.
-- Przy `Encrypted: True` analizuj z hasłem (`olevba -p HASŁO`).
-- Szybka kontrola jednym poleceniem: `$SKILL_DIR/scripts/kontrola-pliku.sh plik`.
-
-## 7. Łączenie z innymi programami
-
-Kolejność przy załączniku od klienta: `file`, `oleid`, `olevba -j`, `mraptor`, `msodde`, `oleobj`
-lub `rtfobj`. Cały proces od typu pliku do decyzji opisuje `references/proces-kontroli-zalacznika.md`.
-
-## 8. Licencja programu
-
-`oletools`, w tym `oleid` i `olevba`: BSD-2-Clause, w pełni wolne, użycie komercyjne bez
-ograniczeń. Projekt rozwija Philippe Lagadec (decalage.info); baner „WORK IN PROGRESS” oznacza
-ciągły rozwój nowych detekcji, nie niestabilność narzędzia.
+1. Kopia do `$TMPDIR`; nie otwieraj w aplikacji biurowej.
+2. `bash $SKILL_DIR/scripts/kontrola-pliku.sh plik` — typ, rozmiar, tabela `oleid`.
+3. `VBA Macros: Yes` na rozpoznanym formacie → `mraptor -m plik` (werdykt), potem `olevba` (treść).
+4. `External Relationships` > 0 albo `ObjectPool: True` → `oleobj` (adres, wyciągnięte pliki).
+5. RTF → `rtfobj`; brak makr i dalsze podejrzenie → `msodde`.
+6. W raporcie: plik, format, wskaźniki z ryzykiem `Medium`/`HIGH`, decyzja i adnotacja, że analiza
+   była statyczna.
 
 ## Pliki paczki
 
-- [references/tabela-wskaznikow.md](references/tabela-wskaznikow.md): sięgnij, gdy czytasz tabelę
-  wyniku wiersz po wierszu i oceniasz wartości w kolumnie Risk.
-- [references/falszywe-wskazania-i-pulapki.md](references/falszywe-wskazania-i-pulapki.md): sięgnij,
-  gdy wynik wygląda podejrzanie na pliku, który nie jest dokumentem Office.
-- [references/proces-kontroli-zalacznika.md](references/proces-kontroli-zalacznika.md): sięgnij, gdy
-  badasz załącznik od klienta od typu pliku do decyzji o dopuszczeniu.
-- [scripts/kontrola-pliku.sh](scripts/kontrola-pliku.sh): typ pliku, wynik `oleid` i ostrzeżenie o
-  nierozpoznanym formacie w jednym wywołaniu.
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [scripts/kontrola-pliku.sh](scripts/kontrola-pliku.sh) | pierwszy przegląd pliku: typ, rozmiar i tabela `oleid` z ostrzeżeniem o nierozpoznanym formacie |
+| [scripts/zbuduj-probki.py](scripts/zbuduj-probki.py) | gdy potrzebujesz próbnego dokumentu bez makr albo ze zdalnym szablonem do sprawdzenia środowiska |
+| [assets/probka-z-makrem.ppt](assets/probka-z-makrem.ppt) | gdy potrzebujesz prawdziwego, nieszkodliwego pliku OLE z makrem VBA |
 
 ---
 

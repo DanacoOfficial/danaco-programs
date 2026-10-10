@@ -1,4 +1,0 @@
-kwota_stara = 100
-inny_kwota_stara = 200
-# TODO: przelicz kwota_stara na EUR
-lista = [kwota_stara, inny_kwota_stara]

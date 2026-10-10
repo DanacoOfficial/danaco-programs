@@ -26,4 +26,7 @@ warstwa_przed_uruchomieniem() {
   mkdir -p "$XDG_DATA_HOME"
   export GRADLE_OPTS XDG_DATA_HOME
 }
+# Kontrola swiezosci wersji (git fetch w SDK i zapis bin/cache/flutter_version_check.stamp) na SDK tylko do odczytu
+# konczy kazde polecenie bledem, gdy znacznik jest starszy niz doba; SDK aktualizuje administrator (proba 2026-10-10).
+case " $* " in *" --version-check "*|*" --no-version-check "*) ;; *) set -- --no-version-check "$@" ;; esac
 warstwa_zapisu flutter "$F/bin/cache/lockfile" "$F/packages/flutter_tools/gradle" -- "$F/bin/flutter" "$@"

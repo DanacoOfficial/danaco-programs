@@ -53,7 +53,7 @@ znacznik jest na końcu, albo `odpowiedz-uciete` z kodem wyjścia 1.
 
 ```bash przepis
 printf 'Pierwszy punkt.\nDrugi punkt. [end of text]\n' > pelna.txt
-printf '- co może przyczynić się do zwiększenia produktywności i' > uciete.txt
+printf '%s' '- co może przyczynić się do zwiększenia produktywności i' > uciete.txt
 sh $SKILL_DIR/scripts/sprawdz-odpowiedz.sh pelna.txt
 sh $SKILL_DIR/scripts/sprawdz-odpowiedz.sh uciete.txt || echo wykryto-uciecie
 # oczekiwane: odpowiedz-pelna

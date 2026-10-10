@@ -1,7 +1,7 @@
 ---
 name: blender-produkt
 description: "Blender 5.2 z 17 rozszerzeniami do renderu produktowego, uruchamiany poleceniem blender-produkt: packshot produktu na tle bez horyzontu (trzy światła powierzchniowe, kamera 85 mm), przezroczyste tło z cieniem, wierny kolor marki, obrót produktu (turntable), płaskorzeźba i tłoczenie znaku, naklejki i etykiety, materiały z ambientCG, rigi światła i kamery, kontrola modelu do druku 3D. Obowiązkowo sięgnij po ten skill przy zleceniu zdjęcia produktowego, wizualizacji opakowania, packshotu do sklepu, tłoczenia logo ze zdjęcia lub renderu z dodatkami Blendera. Do loga lub napisu 3D w gotowej scenie służy logo3d, do zwykłej sceny bez dodatków blender."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program blender-produkt: Blender GPL-2.0-or-later, 17 rozszerzeń GPL-3.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie blender-produkt; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0008
@@ -44,8 +44,8 @@ GPU i jest normalny.
 | makieta opakowania z grafiką klienta | `mockup` lub `blenderproc` |
 | spektralnie wierny materiał, porównania BRDF | `python-mitsuba` |
 | podgląd pliku GLB bez budowania sceny | `f3d` |
-| szybki obrót modelu do strony WWW | `model-viewer-kadr` (skill `generatory-grafiki-web-marketingowej`) |
-| kontrola jakości obrazu po renderze | `ssimulacra2`, skill `jakosc-obrazu-metryki` |
+| szybki obrót modelu do strony WWW | `model-viewer-kadr` |
+| kontrola jakości obrazu po renderze | `ssimulacra2` |
 | składanie klatek obrotu w wideo | `ffmpeg9` |
 
 Zasada wyboru: gdy zadanie wymaga któregokolwiek z 17 rozszerzeń (rig światła, naklejki, płaskorzeźba,
@@ -166,7 +166,7 @@ Pełna tabela operatorów i sprawdzonych wywołań: `references/dodatki-operator
 | kamera na wózku lub żurawiu | `add_camera_rigs` |
 | prowadnice proporcji kadru | `camera_aspect_ratio_guides` |
 | kamera obrotowa przez panel | `turntable_camera` |
-| materiał PBR z internetu (CC0) | `ambientcg_material_importer` |
+| materiał PBR z ambientcg.com | `ambientcg_material_importer` |
 | płaskorzeźba z obrazu | `bas_relief` |
 | naklejki i etykiety na siatce | `BAM_Decalit` |
 | materiał z kompletu tekstur | `BAM` |
@@ -436,19 +436,9 @@ Przed oddaniem skryptu klientowi uruchom przepis 8, który sprawdza składnię s
 - Materiały: `ambientcg` lokalnie albo dodatek ambientCG przez sieć.
 - HDRI: studyjne pliki `*photostudio*` w zbiorze Poly Haven.
 - Po renderze: `oxipng` i `magick` (kompresja, białe tło, kadr), `ssimulacra2` (szum), `ffmpeg9` (wideo).
-- Druk 3D: po kontroli `print3d_toolbox` modele naprawiaj w `python-3d`, `freecad` albo `openscad`.
+- Druk 3D: po kontroli `print3d_toolbox` modele naprawiaj w `python-3d`, `freecadcmd` albo `openscad`.
 
-## 13. Licencja programu
-
-- Blender: GPL-2.0-or-later.
-- 17 rozszerzeń: GPL-3.0-or-later.
-- Licencja GPL dotyczy kodu, nie renderów: obrazy wynikowe są wolne od zobowiązań GPL.
-- ambientCG i Poly Haven: CC0.
-- Modele z `gltf-sample-assets` mają licencje per model. Licencja CC-BY 4.0 wymaga podpisu autora, więc
-  przed użyciem w materiale klienta przeczytaj `README` albo `LICENSE` modelu.
-- Modele i logo klienta pozostają własnością klienta.
-
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

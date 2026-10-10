@@ -1,0 +1,14 @@
+# skill: kind
+# danaco-id: danaco-id-0291
+# program: kind
+# plik: assets/klaster-z-portem.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - containerPort: 30080
+    hostPort: 28380
+    listenAddress: "127.0.0.1"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `kind` · danaco-id-0291 · plik `assets/klaster-z-portem.yaml`

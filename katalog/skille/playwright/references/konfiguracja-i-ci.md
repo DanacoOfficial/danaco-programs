@@ -1,6 +1,18 @@
+---
+skill: playwright
+danaco-id: danaco-id-1046
+program: playwright
+plik: references/konfiguracja-i-ci.md
+temat: "Konfiguracja playwright.config, projekty przeglądarek, logowanie storageState, fixtures, sharding i CI"
+---
+
 # Konfiguracja, projekty, logowanie, CI
 
-Sprawdzone 01.10.2026 (Playwright 1.63.0): konfiguracja z `examples/01-e2e-sklep/playwright.config.mjs`
+## Kiedy czytać ten plik
+
+Gdy zakładasz lub zmieniasz playwright.config, dodajesz przeglądarki lub profile telefonów, logowanie storageState, dane testowe przez fixtures albo wpinasz testy w CI.
+
+Sprawdzone 01.10.2026 (Playwright 1.63.0): konfiguracja z `assets/sklep/playwright.config.mjs`
 (15/15 w 5,7 s), wzorzec logowania `storageState` (2/2 w 0,9 s).
 
 ## 1. Konfiguracja wzorcowa – co i dlaczego
@@ -135,3 +147,8 @@ Lokalny `@playwright/test` musi mieć tę samą wersję co przeglądarki w
 pakietu w projekcie klienta = inne numery przeglądarek = `Executable doesn't exist`. Wtedy: przypnij
 `@playwright/test@1.63.0` w projekcie na czas pracy na Nexusie albo zgłoś właścicielowi pobranie
 przeglądarek dla nowej wersji (setki MB) – nie uruchamiaj `playwright install` na własną rękę.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `playwright` · danaco-id-1046 · plik `references/konfiguracja-i-ci.md`

@@ -19,7 +19,7 @@ Opcje sprawdzono w pomocy `smartctl -h` wersji 7.5 na danaco-nexus.
 | Opcja | Działanie | Uwagi |
 |---|---|---|
 | `-h`, `--help` | pomoc | bez roota |
-| `-V`, `--version` | wersja, prawa autorskie, licencja | bez roota |
+| `-V`, `--version` | wersja i prawa autorskie | bez roota |
 | `-i`, `--info` | identyfikacja urządzenia | model, numer seryjny, firmware, pojemność |
 | `--identify` | słowa i bity IDENTIFY DEVICE | tylko ATA |
 | `-g NAME`, `--get=NAME` | odczyt ustawienia: `all`, `apm`, `wcache`, `rcache` i inne | głównie ATA |

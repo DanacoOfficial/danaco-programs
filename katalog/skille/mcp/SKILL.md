@@ -1,7 +1,7 @@
 ---
 name: mcp
 description: "mcp: wiersz poleceń pakietu Python MCP (Model Context Protocol) w wersji 1.29.0 ze środowiska semgrep, z podpoleceniami mcp version, run, dev i install, oraz biblioteka FastMCP do pisania serwerów MCP i klient stdio do ich testowania. Sięgaj po ten skill przy zleceniach: napisz własny serwer MCP, uruchom serwer FastMCP z pliku, przetestuj serwer MCP prawdziwym klientem, sprawdź listę narzędzi z opisami i schematami, dopisz serwer do konfiguracji klienta MCP, dlaczego model źle wywołuje moje narzędzie, błąd isError. Gotowe serwery MCP Danaco są w katalogu programów."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program mcp (pakiet Python MCP SDK): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie mcp; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0041
@@ -41,9 +41,7 @@ Mocne strony:
 
 | Zadanie | Program | Dlaczego |
 |---|---|---|
-| Gotowe serwery MCP Danaco | katalog programów (serwery dziedzin) | nie trzeba pisać własnych |
-| Własny serwer od projektu do wdrożenia | skill `mcp-builder` | prowadzi cały proces budowy |
-| Lekki agent z narzędziami MCP | `tiny-agents` | uruchamia model z narzędziami z serwerów MCP |
+| Gotowe serwery MCP Danaco | `playwright-mcp`, `comfyui-mcp`, `inkscape-mcp`, `figma-mcp`, `excalidraw-mcp` | nie trzeba pisać własnych |
 | Uruchamianie narzędzi Pythona w izolacji | `uvx` | osobne środowisko dla programu |
 | Zwykły serwer REST | `python-web` | MCP to protokół dla modeli, nie API REST |
 | Interfejs WWW do funkcji | `gradio` | ekran w przeglądarce zamiast protokołu |
@@ -297,7 +295,7 @@ Zasady:
 - w `args` podaj pełną ścieżkę pliku serwera;
 - jeden wpis to jeden serwer, nazwa wpisu to nazwa widoczna w kliencie;
 - po zmianie pliku serwera uruchom klienta od nowa, bo proces serwera startuje przy połączeniu;
-- plik wzorcowy ma dodatkowe pola opisowe (`skill`, `danaco-id`, `licencja`); do konfiguracji
+- plik wzorcowy ma dodatkowe pola opisowe (`skill`, `danaco-id` i prawa autorskie); do konfiguracji
   klienta przenieś wyłącznie klucz `mcpServers`.
 
 Aplikacja desktopowa działa na komputerze użytkownika, nie na danaco-nexus. Plik serwera
@@ -315,7 +313,6 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 | Model źle wywołuje narzędzie | niejasny opis albo brak adnotacji typów | opis z jednostkami i dopuszczalnymi wartościami, typy w sygnaturze |
 | Klient dostaje zwykły tekst zamiast błędu | błąd zwrócony jako sukces | zgłoś `ValueError` z komunikatem |
 | `mcp install` nie działa na serwerze | katalog domowy zamknięty do zapisu | wpis wykonaj na komputerze użytkownika |
-| `tiny-agents` nie widzi serwera | środowisko `wiedza` nie ma pakietu `mcp` | osobne środowisko dla agenta (skill `tiny-agents`) |
 | Nowe narzędzie niewidoczne | stary proces serwera | uruchom test albo klienta od nowa |
 
 ## 12. Weryfikacja wyniku
@@ -340,7 +337,7 @@ trzeba wtedy dostarczyć na ten komputer razem z interpretera mającego pakiet `
 | „Dodaj serwer do aplikacji z klientem MCP” | wpis według `assets/konfiguracja-klienta.json` na komputerze użytkownika |
 | „Serwer gubi komunikaty” | wyszukaj `print` w kodzie i zamień na `logging` na stderr |
 | „Uruchom serwer na serwerze” | `mcp run` albo klient, nie `mcp dev` |
-| „Potrzebuję agenta z narzędziami MCP” | skill `tiny-agents` |
+| „Potrzebuję gotowego serwera do przeglądarki albo grafiki” | `playwright-mcp`, `comfyui-mcp`, `inkscape-mcp` z katalogu |
 
 ## 14. Własny serwer krok po kroku
 
@@ -384,7 +381,7 @@ wyjścia. Konsekwencje:
 | zmiana pliku serwera podczas pracy klienta | klient widzi starą wersję do ponownego połączenia |
 | wiele klientów naraz | każdy klient uruchamia własny proces serwera |
 
-Klienci lokalni (aplikacja desktopowa, `tiny-agents`, `test-mcp.py`) korzystają z tego trybu.
+Klienci lokalni (aplikacja desktopowa, Claude Code, `test-mcp.py`) korzystają z tego trybu.
 Serwer dostępny przez sieć wymagałby innego transportu i uwierzytelniania; na danaco-nexus
 nie wystawiaj serwerów MCP poza `127.0.0.1` bez decyzji właściciela.
 
@@ -431,12 +428,7 @@ Jeśli odpowiedź na któreś pytanie brzmi „nie”, popraw opis, zanim ruszys
 - Serwer nie zakłada, że wywołania przychodzą w określonej kolejności.
 - Wynik nie zawiera danych, których model nie powinien zobaczyć.
 
-## 20. Licencja programu
-
-- Pakiet Python `mcp` (MCP SDK): licencja MIT.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 21. Pliki paczki
+## 20. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

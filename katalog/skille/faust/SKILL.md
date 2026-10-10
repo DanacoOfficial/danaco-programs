@@ -1,372 +1,192 @@
 ---
 name: faust
-description: "FAUST 2.81 – kompilator języka DSP Faust na serwerze Danaco: efekt, filtr, pogłos, kompresor albo syntezator opisany w pliku .dsp zamienia na C++, C, Rust, WebAssembly i inne; z architekturą sndfile.cpp i g++ buduje program, który przetwarza plik WAV (filtr, korektor, kompresja, ogranicznik, pogłos – parametry z wiersza poleceń) albo generuje dźwięk do pliku; moduł WASM uruchamia się w Node i przeglądarce bez bibliotek; opis JSON, schemat SVG, faust2plot. Użyj, gdy pada: napisz efekt dźwiękowy w Faust, przepuść nagranie przez filtr/kompresor/pogłos własnego projektu, wygeneruj dźwięk z równania, skompiluj .dsp do C++/Rust/WASM, efekt audio do strony WWW. Skrypty faust2sndfile, faust2lv2, faust2ladspa, faust2wasm nie działają – zamienniki w skillu. Gotowe wtyczki LV2 – lv2apply; partytury – scsynth; proste efekty bez programowania – sox."
-license: "FAUST – GNU GPL v2 lub nowsza dla kompilatora; kod wygenerowany z własnego .dsp (także z plikami architektur) można używać bez ograniczeń dzięki wyjątkowi licencyjnemu; biblioteki .lib mają licencje wolne (głównie MIT-STK, LGPL) podane w nagłówkach plików."
+description: "Kompilator języka DSP Faust 2.81: efekt, filtr, korektor, kompresor, pogłos albo syntezator opisany w pliku .dsp zamienia na C++, C, Rust lub WebAssembly; z architekturą sndfile.cpp i g++ buduje program przetwarzający pliki WAV z parametrami z wiersza poleceń albo generujący dźwięk do pliku; opis JSON i schemat SVG. Używaj zawsze, gdy pada „napisz efekt dźwiękowy w Faust”, „przepuść nagranie przez własny filtr, kompresor albo pogłos”, „wygeneruj dźwięk z równania”, „skompiluj .dsp do C++, Rust albo WASM”, „efekt audio na stronę WWW”. Skrypty faust2sndfile, faust2lv2, faust2ladspa i faust2wasm nie działają na serwerze — skill podaje zamienniki. Gotowe wtyczki LV2 obsłuży lv2apply, odsłuch Fausta w Pythonie python-dawdreamer, partytury csound, proste efekty bez programowania sox."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0495
+  program: faust
+  dziedzina: dzwiek
+  plik: SKILL.md
+  wersja-programu: "2.81.10"
 ---
 
-# FAUST – kompilator języka DSP, efekty i generatory do plików
+# faust — efekty i generatory dźwięku z języka DSP
 
-## 1. Do czego służy i kiedy nie
+Jeden plik `.dsp` z równaniem efektu kompiluje się do wydajnego kodu, z którego powstaje program na
+plikach, klasa do własnej aplikacji albo moduł przeglądarki. Faust gwarantuje poprawność składni
+i typów sygnałów, nie brzmienia — każdy efekt sprawdzaj pomiarem (RMS, szczyt, długość) i odsłuchem.
 
-Faust (Functional AUdio STream) to funkcyjny język opisu przetwarzania sygnału. Jeden plik `.dsp`
-z równaniem efektu kompiluje się do wydajnego kodu C++/C/Rust/WebAssembly, z którego powstaje program,
-wtyczka albo moduł przeglądarki. Biblioteki standardowe zawierają gotowe filtry, korektory, kompresory,
-ograniczniki, pogłosy, oscylatory, obwiednie i modele fizyczne.
+## Na tym serwerze
 
-| Zadanie | Narzędzie |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| Własny efekt lub łańcuch (filtr + kompresor + ogranicznik) na plikach WAV | **faust** + `sndfile.cpp` (przepisy 2–5) |
-| Generator dźwięku z równania do pliku (dzwonek, ton, szum) | **faust** (przepis 6) |
-| Efekt audio na stronie WWW (Web Audio, AudioWorklet) | **faust -lang wasm** (przepis 8) |
-| Kod DSP do własnego programu/wtyczki (C++, Rust) | **faust -lang cpp/rust** (przepis 9) |
-| Typowe operacje bez programowania (głośność, cięcie, gotowy pogłos, zmiana tempa) | `sox`, `ffmpeg` |
-| Gotowe wtyczki LV2 na pliku | `lv2apply`, `carla` |
-| Partytura i synteza algorytmiczna | `scsynth`, `csound` |
-| Brzmienia z banków syntezatora | `zynaddsubfx` |
+| polecenie | `faust` → `/usr/bin/faust` (pakiet systemowy), `FAUST Version 2.81.10` |
+| biblioteki | `/usr/share/faust/*.lib` (`stdfaust.lib` łączy wszystkie) |
+| architektury | `/usr/share/faust/sndfile.cpp` (pliki), `minimal.cpp`, `plot.cpp` |
+| budowa programu | `g++ -O2 -DFILE_MODE=… plik.cpp -lsndfile` — ok. 4 s |
+| nie działają | `faust2sndfile`, `faust2lv2`, `faust2ladspa`, `faust2wasm` |
 
-Kiedy **nie** używać: gdy wystarczy jeden filtr `sox` (szybciej), gdy potrzebna jest analiza (widmo,
-głośność – `ffmpeg ebur128`, `sox stat`), gdy efekt ma działać jako wtyczka DAW (`faust2lv2` nie buduje
-się tutaj – kod C++ trzeba opakować samodzielnie).
-
-## 2. Co jest na serwerze
-
-| Element | Ścieżka / wartość |
+| Zadanie | Program |
 |---|---|
-| Kompilator | `faust` → `/usr/bin/faust` (pakiet systemu), `faust --version` → `FAUST Version 2.81.10` |
-| Generatory kodu | C, C++, Cmajor, Codebox, C#, D, FIR, interpreter, Java, JAX, Julia, JSFX, LLVM IR, Rust, SDF3, VHDL, WebAssembly |
-| Biblioteki | `/usr/share/faust/*.lib` – 50 plików: `stdfaust.lib` (wszystko), `filters`, `oscillators`, `reverbs`, `compressors`, `envelopes`, `noises`, `delays`, `misceffects`, `phaflangers`, `analyzers`, `physmodels`, `synths`, `spats`, `vaeffects`, `maths`, `basics`, `routes`, `signals`… |
-| Architektury | `/usr/share/faust/*.cpp` – m.in. `sndfile.cpp` (pliki), `minimal.cpp`, `plot.cpp`, `csvplot.cpp`, `bench.cpp`, `dummy.cpp` |
-| Nagłówki | `/usr/include/faust/` (dsp, gui, audio, midi), `libsndfile` (`/usr/include/sndfile.h`) |
-| Kompilatory C++ | `g++` (`/usr/bin/g++`), `clang++` (`/danaco-nexus/danaco-programs/bin/clang++`) |
-| Skrypty | `faust2*` (ponad sto); działają m.in. `faust2plot`; nie działają `faust2sndfile`, `faust2lv2`, `faust2ladspa`, `faust2wasm` |
+| własny efekt lub łańcuch na plikach WAV | `faust` + `sndfile.cpp` (przepisy 2–3) |
+| dźwięk powiadomienia, ton z równania do pliku | `faust` z `FILE_MODE=OUTPUT_FILE` (przepis 4) |
+| efekt na stronę WWW | `faust -lang wasm` (przepis 5) |
+| odsłuch i strojenie efektu Fausta w Pythonie | `python-dawdreamer` |
+| gotowe wtyczki LV2 na pliku | `lv2apply` |
+| głośność, cięcie, gotowy pogłos bez programowania | `sox`, `ffmpeg` |
+| partytura i synteza algorytmiczna | `csound` |
 
-Przestrzenie nazw po `import("stdfaust.lib");`: `fi.` filtry, `os.` oscylatory, `re.` pogłosy,
-`co.` kompresory, `en.` obwiednie, `no.` szumy, `de.` linie opóźniające, `ef.` efekty różne,
-`pf.` fazery/flangery, `an.` analizatory, `ba.` podstawy, `ma.` matematyka, `ro.` trasowanie,
-`si.` sygnały, `sp.` przestrzeń, `ve.` efekty analogowe, `pm.` modele fizyczne, `sy.` syntezatory.
-Dokumentacja funkcji jest w komentarzach plików (sekcje `#### Usage`): `grep -n -A14 '(co.)compressor_stereo' /usr/share/faust/compressors.lib`.
+## Przepisy
 
-## 3. Składnia w pigułce
+### Przepis 1. Kompilacja do kodu i opis JSON
 
-| Zapis | Znaczenie |
-|---|---|
-| `A : B` | szeregowo (wyjścia A do wejść B) |
-| `A , B` | równolegle |
-| `A <: B` | rozgałęzienie (kopiowanie wyjść A na wejścia B) |
-| `A :> B` | sumowanie (zbieranie wyjść A na mniej wejść B) |
-| `A ~ B` | sprzężenie zwrotne (z opóźnieniem 1 próbki) |
-| `_` | przewód (sygnał bez zmian); `!` – odcięcie |
-| `x'` | `x` opóźnione o 1 próbkę; `@(n)` – o n próbek |
-| `par(i, N, E)`, `seq(…)`, `sum(…)` | N kopii równolegle, szeregowo, z sumą |
-| `hslider("nazwa[unit:Hz]", init, min, max, krok)` | parametr – w programie z `sndfile.cpp` staje się opcją `-nazwa` |
-| `ma.SR` | częstotliwość próbkowania |
-| `process = …;` | definicja główna (wejścia → wyjścia) |
-
-## 4. Przepisy (sprawdzone na serwerze 01.10.2026)
-
-### Przepis 1. Kompilacja do kodu, opis JSON, schemat SVG
-
-```faust
-// efekt.dsp – filtr dolnoprzepustowy 2. rzędu 800 Hz i wzmocnienie 0,8
+```bash przepis
+cat > efekt.dsp <<'EOF2'
 import("stdfaust.lib");
 process = _ : fi.lowpass(2, 800) : *(0.8);
-```
-
-```bash
-faust -lang cpp efekt.dsp -o efekt.cpp        # klasa C++ „mydsp” (ok. 4,8 kB)
-faust -lang c efekt.dsp -o efekt.c
+EOF2
+faust -lang cpp efekt.dsp -o efekt.cpp
 faust -lang rust efekt.dsp -o efekt.rs
-faust -json efekt.dsp > /dev/null             # efekt.dsp.json: wejścia, wyjścia, parametry
-faust -svg efekt.dsp -o /dev/null             # katalog efekt-svg/: process.svg + schematy podbloków
+faust -json efekt.dsp > /dev/null
+grep -c 'class mydsp' efekt.cpp; jq -c '{inputs, outputs}' efekt.dsp.json
+# oczekiwane: 1
+# oczekiwane: {"inputs":1,"outputs":1}
 ```
 
-Próba: `efekt-svg/` zawiera `process.svg` i 12 schematów podbloków (`lowpass-….svg`, `tf2s-….svg`…) –
-dobre do dokumentacji projektu i do sprawdzenia, czy połączenia są takie, jak zamierzone.
+`faust -svg efekt.dsp` rysuje schemat połączeń w katalogu `efekt-svg/` — sprawdzisz, czy sygnał płynie
+tak, jak zamierzono.
 
-### Przepis 2. Program przetwarzający plik WAV (zamiast niedziałającego faust2sndfile)
+### Przepis 2. Program na plikach WAV z parametrami
 
-```bash
-faust -a sndfile.cpp efekt.dsp -o efekt.cpp
-g++ -O2 -DFILE_MODE=INPUT_OUTPUT_FILE efekt.cpp -lsndfile -o efekt     # 1,5 s
-./efekt we-mono.wav wy.wav
-```
-
-Kluczowe jest `-DFILE_MODE=INPUT_OUTPUT_FILE` – bez niego kompilacja kończy się
-`error: 'FILE_MODE' was not declared in this scope` (skrypt `faust2sndfile` ustawia to sam, ale pada
-na `cannot find -lmp3lame`). Liczba kanałów pliku musi pasować do wejść `process` (tu 1 – plik mono:
-`sox we.wav -c 1 we-mono.wav`). Próba: RMS -31,96 dB → -34,19 dB (filtr 800 Hz + 0,8), plik wynikowy ma
-format wejścia (48 kHz, 16 bit). Program ma 131 kB i nie wymaga Fausta do uruchomienia (tylko `libsndfile`).
-
-### Przepis 3. Parametry z wiersza poleceń i stereo
-
-```faust
-// filtr.dsp
+```bash przepis
+cat > filtr.dsp <<'EOF2'
 import("stdfaust.lib");
 fc = hslider("czestotliwosc[unit:Hz]", 800, 50, 15000, 1);
 g  = hslider("wzmocnienie[unit:dB]", 0, -24, 12, 0.1) : ba.db2linear;
-process = par(i, 2, fi.lowpass(2, fc) : *(g));      // stereo: dwa niezależne kanały
+process = par(i, 2, fi.lowpass(2, fc) : *(g));
+EOF2
+faust -a sndfile.cpp filtr.dsp -o filtr.cpp
+g++ -O2 -w -DFILE_MODE=INPUT_OUTPUT_FILE filtr.cpp -lsndfile -o filtr
+sox -n -r 48000 -c 2 -b 16 we.wav synth 2 sine 5000 vol 0.5
+./filtr -czestotliwosc 300 -wzmocnienie -6 we.wav wy.wav
+./filtr -h > pomoc.txt 2>&1 || true; head -1 pomoc.txt
+sox wy.wav -n stats 2>&1 | awk '/RMS lev dB/ {print ($4 < -50) ? "stłumione" : "za głośno"}'
+# oczekiwane: [ -czestotliwosc 50..15000 ] [ -wzmocnienie -24..12 ] infile outfile
+# oczekiwane: stłumione
 ```
 
-```bash
-faust -a sndfile.cpp filtr.dsp -o filtr.cpp && g++ -O2 -DFILE_MODE=INPUT_OUTPUT_FILE filtr.cpp -lsndfile -o filtr
-./filtr -h        # ./filtr [ -czestotliwosc 50..15000 ] [ -wzmocnienie -24..12 ] infile outfile
-./filtr we.wav wy800.wav                                    # wartości domyślne
-./filtr -czestotliwosc 300 -wzmocnienie -6 we.wav wy300.wav
-```
+Bez `-DFILE_MODE=INPUT_OUTPUT_FILE` kompilacja kończy się `'FILE_MODE' was not declared`. Suwaki
+stają się opcjami z **jednym** myślnikiem (`--czestotliwosc` wypisuje tylko pomoc), więc nazywaj je bez
+polskich znaków i spacji. Gotowy program nie wymaga Fausta, tylko `libsndfile`.
 
-Wynik (RMS): wejście -31,23 dB, 800 Hz/0 dB → -31,52 dB, 300 Hz/-6 dB → -41,19 dB. Opcje mają **jeden
-myślnik** (`--czestotliwosc` nie działa – program wypisuje tylko pomoc). Nazwy suwaków bez polskich
-znaków i spacji, bo stają się nazwami opcji. Jeden program obsłuży wiele plików z różnymi ustawieniami.
+### Przepis 3. Pogłos: ogon wymaga ciszy na końcu wejścia
 
-### Przepis 4. Łańcuch „mastering”: górnoprzepustowy, korektor, kompresor, ogranicznik
-
-```faust
-// mastering.dsp
-import("stdfaust.lib");
-hp   = fi.highpass(2, 80);
-eq   = fi.peak_eq(3, 3000, 1000);                 // wzmocnienie dB, częstotliwość, szerokość pasma Hz
-komp = co.compressor_mono(4, -24, 0.01, 0.2);     // stosunek, próg dB, atak s, zwolnienie s
-lim  = co.limiter_1176_R4_mono;
-kanal = hp : eq : komp : *(ba.db2linear(6)) : lim;
-process = kanal, kanal;
-```
-
-```bash
-faust -a sndfile.cpp mastering.dsp -o mastering.cpp && g++ -O2 -DFILE_MODE=INPUT_OUTPUT_FILE mastering.cpp -lsndfile -o mastering
-./mastering we.wav wym.wav
-```
-
-Próba (melodia syntezatora, 5 s): szczyt -16,70 → -9,82 dBFS, RMS -31,23 → -26,43 dB (kompresja + 6 dB
-podbicia, ogranicznik pilnuje szczytów); 0,02 s. Plik 5 min stereo: 1,43 s, 6,4 MB pamięci.
-Docelową głośność (LUFS) ustaw potem `ffmpeg -af loudnorm` – Faust zajmuje się barwą i dynamiką.
-
-### Przepis 5. Pogłos z parametrem mieszania – i ogon pogłosu
-
-```faust
-// poglos.dsp – zita_rev1_stereo(opóźnienie ms, f1 Hz, f2 Hz, T60 niskie s, T60 średnie s, maks. SR)
+```bash przepis
+cat > poglos.dsp <<'EOF2'
 import("stdfaust.lib");
 mix = hslider("mieszanie", 0.3, 0, 1, 0.01);
 process = _, _ <: (_, _), re.zita_rev1_stereo(0, 200, 6000, 2.5, 2.0, 48000) : ro.interleave(2,2)
         : (*(1-mix) + *(mix)), (*(1-mix) + *(mix));
+EOF2
+faust -a sndfile.cpp poglos.dsp -o poglos.cpp && g++ -O2 -w -DFILE_MODE=INPUT_OUTPUT_FILE poglos.cpp -lsndfile -o poglos
+sox -n -r 48000 -c 2 -b 16 klik.wav synth 0.1 sine 1000
+./poglos -mieszanie 0.5 klik.wav bez-ciszy.wav
+sox klik.wav klik-pad.wav pad 0 3
+./poglos -mieszanie 0.5 klik-pad.wav z-cisza.wav
+soxi -D bez-ciszy.wav z-cisza.wav
+# oczekiwane: 0.100000
+# oczekiwane: 3.100000
 ```
 
-```bash
-faust -a sndfile.cpp poglos.dsp -o poglos.cpp && g++ -O2 -DFILE_MODE=INPUT_OUTPUT_FILE poglos.cpp -lsndfile -o poglos
-sox we.wav we-pad.wav pad 0 3                  # 3 s ciszy na końcu – miejsce na ogon pogłosu
-./poglos -mieszanie 0.5 we-pad.wav wy.wav
-```
+Program zapisuje dokładnie tyle próbek, ile wczytał — bez dopisanej ciszy ogon pogłosu jest ucięty.
 
-Program zapisuje **dokładnie tyle próbek, ile wczytał** (5,03 s → 5,03 s) – bez dopisanej ciszy ogon
-pogłosu jest ucięty. Z `pad 0 3`: 8,03 s. Wydajność: plik 5 min stereo w 0,45 s (7 MB pamięci).
-`<:` kopiuje parę wejść na tor suchy i mokry, `ro.interleave(2,2)` układa je w pary (suchyL, mokryL,
-suchyP, mokryP), `A + B` sumuje dwa sygnały.
+### Przepis 4. Generator do pliku: dźwięk powiadomienia
 
-### Przepis 6. Generator do pliku: dźwięk powiadomienia z równania
-
-```faust
-// dzwonek.dsp – dwa tony z obwiednią, wyzwalany raz na starcie
+```bash przepis
+cat > dzwonek.dsp <<'EOF2'
 import("stdfaust.lib");
-trig = 1 - 1';                                  // impuls w pierwszej próbce
-env  = trig : en.ar(0.005, 1.2);                // atak 5 ms, zanikanie 1,2 s
+trig = 1 - 1';
+env  = trig : en.ar(0.005, 1.2);
 process = (os.osc(880) + 0.5*os.osc(1320)) * env * 0.4 <: _, _;
-```
-
-```bash
-faust -a sndfile.cpp dzwonek.dsp -o dzwonek.cpp
-g++ -O2 -DFILE_MODE=OUTPUT_FILE dzwonek.cpp -lsndfile -o dzwonek
-./dzwonek -sr 48000 -s 72000 -bd 24 dz.wav      # 1,5 s, 48 kHz, stereo, 24 bit
+EOF2
+faust -a sndfile.cpp dzwonek.dsp -o dzwonek.cpp && g++ -O2 -w -DFILE_MODE=OUTPUT_FILE dzwonek.cpp -lsndfile -o dzwonek
+./dzwonek -sr 48000 -s 72000 -bd 24 dzwonek.wav
+soxi -D dzwonek.wav; soxi -b dzwonek.wav
+# oczekiwane: 1.500000
+# oczekiwane: 24
 ```
 
 Opcje trybu `OUTPUT_FILE`: `-sr` częstotliwość (domyślnie 44100), `-s` długość w próbkach (domyślnie
-SR×5), `-bd 16|24|32` głębia, `-bs` bufor, `-ct plik` komunikaty sterujące w czasie. `-n` nie istnieje
-(`unrecognized option -n`). Wynik próby: szczyt -4,88 dBFS, RMS -15,72 dB.
+SR×5), `-bd 16|24|32` głębia; `-n` nie istnieje.
 
-### Przepis 7. Sprawdzenie wartości próbek (faust2plot)
+### Przepis 5. WebAssembly sprawdzony w Node
+
+```bash przepis
+cat > filtr.dsp <<'EOF2'
+import("stdfaust.lib");
+fc = hslider("czestotliwosc[unit:Hz]", 800, 50, 15000, 1);
+process = par(i, 2, fi.lowpass(2, fc));
+EOF2
+faust -lang wasm filtr.dsp -o filtr.wasm
+node "$SKILL_DIR/scripts/wasm-rms.mjs" filtr.wasm filtr.json 5000 czestotliwosc=300
+node "$SKILL_DIR/scripts/wasm-rms.mjs" filtr.wasm filtr.json 100 czestotliwosc=300
+# oczekiwane: tłumienie -49.5 dB
+# oczekiwane: tłumienie -0.1 dB
+```
+
+Moduł (ok. 4 kB) nie wymaga bibliotek; `filtr.json` opisuje kanały i parametry. Skrypt podstawia
+importy matematyczne, ustawia parametry i mierzy tłumienie sinusa — tak sprawdzisz efekt przed
+osadzeniem w AudioWorklet.
+
+### Przepis 6. Błąd przestrzeni nazw
+
+```bash przepis
+printf 'process = lowpass(2, 800);\n' > zly.dsp
+faust zly.dsp > blad.txt 2>&1 || true
+grep -o 'undefined symbol : lowpass' blad.txt
+# oczekiwane: undefined symbol : lowpass
+```
+
+Funkcje bibliotek są w przestrzeniach nazw (`fi.lowpass`) i wymagają `import("stdfaust.lib");`.
+
+### Wsad katalogu
 
 ```bash
-printf 'import("stdfaust.lib");\nprocess = os.osc(440) * 0.3;\n' > sinus.dsp
-faust2plot sinus.dsp && ./sinus -n 6
-# faustout = [ ... 0; ... 0.0187694114; ... 0.0374938175; ... 0.0560708717; ...
-```
-
-Działa tylko dla programów **bez wejść** (efekt z wejściem: `no inputs allowed`). Do efektów: przepuść
-sygnał testowy przez program z przepisu 2 i zmierz `sox … stats` albo użyj WASM w Node (przepis 8).
-Wynik to plik Octave/Matlab – wartości łatwo przetworzyć skryptem.
-
-### Przepis 8. WebAssembly w Node lub przeglądarce – bez bibliotek
-
-```bash
-faust -lang wasm filtr.dsp -o filtr.wasm          # filtr.wasm 4,3 kB + filtr.json 3,2 kB
-```
-
-`filtr.json` opisuje kanały i parametry: `name filtr`, wejścia 2, wyjścia 2, `size` struktury dsp (40 B),
-parametry z `index` (przesunięcie w pamięci: `czestotliwosc` 0, `wzmocnienie` 24). Moduł importuje tylko
-potrzebne funkcje matematyczne (tu `env._powf`, `env._tanf`) i eksportuje `init`, `compute`,
-`setParamValue`, `getParamValue`, `getNumInputs`, `getNumOutputs`, `memory`…
-
-```js
-// wasm2.mjs – node wasm2.mjs
-import fs from "fs";
-const opis = JSON.parse(fs.readFileSync("filtr.json", "utf8"));
-const { instance } = await WebAssembly.instantiate(fs.readFileSync("filtr.wasm"), {
-  env: { _powf: Math.pow, _tanf: Math.tan },
-});
-const e = instance.exports, mem = e.memory, N = 1024;
-const DSP = 0, wej = opis.size + 16;                        // struktura dsp na początku pamięci
-const bufor = (i) => wej + 64 + i * N * 4;                  // 4 bufory po N próbek float32
-const tab = new Uint32Array(mem.buffer, wej, 4);            // [wejL, wejP, wyjL, wyjP]
-for (let i = 0; i < 4; i++) tab[i] = bufor(i);
-e.init(DSP, 48000);
-const parametr = Object.fromEntries(opis.ui.flatMap(g => g.items).map(u => [u.label, u.index]));
-e.setParamValue(DSP, parametr.czestotliwosc, 300);
-const L = new Float32Array(mem.buffer, bufor(0), N), P = new Float32Array(mem.buffer, bufor(1), N);
-for (let i = 0; i < N; i++) L[i] = P[i] = Math.sin(2 * Math.PI * 5000 * i / 48000);   // 5 kHz
-e.compute(DSP, N, wej, wej + 8);
-const wy = new Float32Array(mem.buffer, bufor(2), N);
-const rms = (a) => Math.sqrt(a.slice(256).reduce((s, x) => s + x * x, 0) / (a.length - 256));
-console.log("RMS wejścia", rms(L).toFixed(4), "RMS wyjścia", rms(wy).toFixed(4));
-```
-
-Wynik: `RMS wejścia 0.7071 RMS wyjścia 0.0024` – sinus 5 kHz stłumiony o ok. 49 dB przez filtr
-2. rzędu 300 Hz (zgodnie z teorią: 40 dB/dekadę × 1,22 dekady). W przeglądarce ten sam kod działa
-w `AudioWorkletProcessor` (`process(inputs, outputs)` kopiuje bloki 128 próbek do/z pamięci WASM).
-Lista importów do uzupełnienia: `WebAssembly.Module.imports(await WebAssembly.compile(bin))`.
-
-### Przepis 9. Klasa C++ we własnym programie (wtyczka, aplikacja, serwer)
-
-```bash
-faust -lang cpp -cn Filtr -scn dsp filtr.dsp -o filtr.h     # klasa „Filtr” dziedzicząca po „dsp”
-```
-
-```cpp
-// main.cpp – własny program z klasą wygenerowaną przez Fausta
-#include <faust/dsp/dsp.h>
-#include <faust/gui/MapUI.h>
-#include <faust/gui/meta.h>
-#include <cmath>
-#include <cstdio>
-#include <vector>
-#include "filtr.h"
-int main() {
-    Filtr f; f.init(48000);
-    MapUI ui; f.buildUserInterface(&ui);
-    ui.setParamValue("/filtr/czestotliwosc", 300);           // adres z opisu JSON
-    const int N = 4800;
-    std::vector<float> L(N), P(N), oL(N), oP(N);
-    for (int i = 0; i < N; i++) L[i] = P[i] = std::sin(2 * M_PI * 5000 * i / 48000.0);
-    float* we[2] = {L.data(), P.data()}; float* wy[2] = {oL.data(), oP.data()};
-    f.compute(N, we, wy);
-    double s = 0; for (int i = 480; i < N; i++) s += oL[i] * oL[i];
-    std::printf("RMS wyjścia %.4f\n", std::sqrt(s / (N - 480)));
-}
-```
-
-```bash
-g++ -O2 main.cpp -o main && ./main          # RMS wyjścia 0.0024 – identycznie jak w WASM (przepis 8)
-```
-
-`-cn` nadaje nazwę klasie (kilka efektów w jednym programie), `-scn dsp` – klasę bazową z
-`<faust/dsp/dsp.h>`. Parametry ustawiasz przez `MapUI` adresem (`/filtr/czestotliwosc`, z JSON) albo
-krótką nazwą. `compute(n, wejścia, wyjścia)` przetwarza bloki dowolnej długości – w wtyczce wywołuj
-w wywołaniu zwrotnym hosta. Gotowy samodzielny przykład z `main()`: `faust -i -a minimal.cpp …`
-(`-i` wkleja nagłówki architektury do pliku; ok. 3 700 linii). Rust: `faust -lang rust`, struktura
-z metodami `init`, `compute`, `set_param`.
-
-### Przepis 10. Przetwarzanie wsadowe katalogu
-
-```bash
-mkdir -p wsad/wy
-for f in wsad/we/*.wav; do
-  ./mastering "$f" "wsad/wy/$(basename "$f")" || echo "BŁĄD $f"
+mkdir -p wy
+for f in we/*.wav; do
+  test "$(soxi -c "$f")" = "$(jq .inputs filtr.dsp.json)" || { echo "POMINIĘTY (kanały) $f"; continue; }
+  ./filtr -czestotliwosc 300 "$f" "wy/$(basename "$f")" || echo "BŁĄD $f"
 done
 ```
 
-Próba: 3 pliki po 5 s w 0,07 s. Kod wyjścia programu: 1 przy braku pliku (`ERROR : input file not
-found`, `System error.`), 0 przy sukcesie. **Uwaga**: plik stereo podany do programu mono (`efekt` z
-przepisu 2) nie powoduje błędu – wynik jest mono z pierwszego kanału (kod 0). Sprawdzaj liczbę kanałów
-przed przetwarzaniem: `soxi -c plik.wav` i porównaj z `faust -json` (pole `inputs`). Wiele rdzeni:
-`ls wsad/we/*.wav | xargs -P 8 -I{} sh -c './mastering "{}" "wsad/wy/$(basename "{}")"'`.
+Program mono z plikiem stereo kończy się kodem 0 i zapisuje mono z pierwszego kanału — liczbę kanałów
+sprawdzaj przed przetwarzaniem. Brak pliku wejściowego: kod 1 i `ERROR : input file not found`.
 
-### Przepis 11. Typowe klocki – ściąga sprawdzona kompilacją
-
-```faust
-import("stdfaust.lib");
-fc   = hslider("fc", 800, 50, 15000, 1) : si.smoo;   // wygładzony parametr (bez trzasków)
-hp   = fi.highpass(2, 80);                            // górnoprzepustowy (rumble, wiatr)
-lp   = fi.lowpass(2, fc);                             // dolnoprzepustowy
-eq   = fi.peak_eq(3, 3000, 1000);                     // korektor parametryczny: dB, Hz, szerokość Hz
-komp = co.compressor_mono(4, -24, 0.01, 0.2);         // kompresor: stosunek, próg, atak, zwolnienie
-lim  = co.limiter_1176_R4_mono;                       // ogranicznik
-pog  = re.zita_rev1_stereo(0, 200, 6000, 2.5, 2.0, 48000);   // pogłos stereo (2 we, 2 wy)
-ton  = os.osc(440);  pila = os.sawtooth(110);  szum = no.noise;   // źródła
-env  = en.ar(0.005, 1.2);  adsr = en.adsr(0.01, 0.1, 0.7, 0.3);   // obwiednie (wejście: bramka)
-db   = ba.db2linear(-6);                              // dB → współczynnik
-```
-
-Wszystkie klocki sprawdzono kompilacją jednego programu, który ich używa (Faust nie sprawdza
-nieużywanych definicji – testowy `process` musi z nich korzystać). Sygnatury pozostałych
-funkcji: `grep -n -A14 '(fi.)peak_eq' /usr/share/faust/filters.lib` (wzorzec `(przestrzeń.)nazwa`).
-
-## 5. Integracja z innymi programami serwera
-
-- `sox`, `ffmpeg` – przygotowanie wejścia (kanały: `sox we.wav -c 1`, próbkowanie: `-r 48000`, cisza
-  na ogon: `pad 0 3`), pomiary (`sox … stats`, `ebur128`), kodowanie wyniku (MP3/Opus/AAC).
-- `zynaddsubfx`, `lmms`, `fluidsynth` – źródła dźwięku do obróbki efektami Fausta.
-- `node`, `deno` – test modułów WASM bez przeglądarki (przepis 8); `playwright` – test AudioWorklet w Chromium.
-- `lv2apply`, `carla` – gotowe wtyczki, gdy nie trzeba pisać własnego efektu.
-- `clang++`/`g++`, `cmake` – budowa programów z klasą Fausta (przepis 9).
-- `plantuml`/dokumentacja – schematy SVG z `faust -svg` do opisu projektu.
-
-## 6. Wydajność
-
-- Kompilacja: `faust` ułamek sekundy, `g++ -O2` ok. 1,5 s na program.
-- Przetwarzanie: ogranicznik/kompresor/korektor 5 min stereo – 1,43 s; pogłos zita – 0,45 s; wielokrotnie
-  szybciej niż czas rzeczywisty, pamięć kilka MB.
-- Szybszy kod: `faust -vec -vs 32` (wektoryzacja) i `g++ -O3 -march=native` – próba: łańcuch z przepisu 4
-  na 5 min stereo 1,43 s → **0,66 s**. `-march=native` tylko dla programów uruchamianych na tej maszynie.
-- Precyzja: domyślnie `float`; `-double` (próba: 2,15 s zamiast 1,43 s) dla filtrów o bardzo niskich
-  częstotliwościach i długich sprzężeń zwrotnych.
-
-## 7. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `error: 'FILE_MODE' was not declared in this scope` | architektura `sndfile.cpp` bez definicji trybu | `-DFILE_MODE=INPUT_OUTPUT_FILE` (efekt) lub `OUTPUT_FILE` (generator) |
-| `faust2sndfile`: `cannot find -lmp3lame` | skrypt linkuje statycznie z MP3 | ręcznie: przepis 2 |
-| `faust2lv2`: `faust include files not found`; `faust2ladspa`: brak nagłówka LADSPA | brak plików dla skryptów | kod C++ (przepis 9) i własne opakowanie; albo gotowe wtyczki `lv2apply` |
-| `faust2wasm`: `failed to execute process` | brak narzędzi skryptu | `faust -lang wasm` (przepis 8) |
-| `zly.dsp:2 : ERROR : undefined symbol : lowpass` | brak przestrzeni nazw | `fi.lowpass` po `import("stdfaust.lib");` |
-| Program wypisuje tylko pomoc | opcje z dwoma myślnikami | jeden myślnik: `-czestotliwosc 300` |
-| Wynik mono z pliku stereo, kod 0 | program ma 1 wejście | `process = par(i, 2, …)` albo `sox -c 1` świadomie |
-| Ogon pogłosu ucięty | długość wyjścia = długość wejścia | `sox we.wav we-pad.wav pad 0 3` |
-| `faust2plot`: `no inputs allowed` | program z wejściami | przepis 2 lub 8 |
-| `unrecognized option -n` w generatorze | długość podaje `-s` (próbki) | `-s 72000` |
-| Brak dźwięku z WASM | brak importów matematycznych lub złe wskaźniki | `WebAssembly.Module.imports`, układ pamięci z przepisu 8 |
-| Głośny trzask na początku | skokowa zmiana parametru | wygładzanie `: si.smoo` na suwaku |
+| `'FILE_MODE' was not declared` | `sndfile.cpp` bez trybu | `-DFILE_MODE=INPUT_OUTPUT_FILE` albo `OUTPUT_FILE` |
+| `faust2sndfile`: `cannot find -lmp3lame` | skrypt linkuje MP3 | ręcznie: przepis 2 |
+| `undefined symbol : lowpass` | brak przestrzeni nazw | `fi.lowpass` po imporcie |
+| program wypisuje tylko pomoc | dwa myślniki w opcji | `-czestotliwosc 300` |
+| ogon pogłosu ucięty | wyjście ma długość wejścia | `sox … pad 0 3` |
+| wynik mono z pliku stereo, kod 0 | 1 wejście w `process` | `par(i, 2, …)` |
+| trzask przy zmianie parametru | skok wartości | `: si.smoo` na suwaku |
+| `faust2plot`: `no inputs allowed` | program z wejściami | przepis 2 albo 5 |
 
-## 8. Checklista
+Głośność docelową (LUFS) ustawiaj po efektach: `ffmpeg-normalize`; szczyt poniżej −1 dBFS.
 
-- [ ] `.dsp` w repozytorium projektu, parametry jako `hslider` z jednostkami i zakresami.
-- [ ] Liczba wejść/wyjść (`faust -json`) zgodna z plikami (`soxi -c`).
-- [ ] Program zbudowany z `-DFILE_MODE=…`, sprawdzony na krótkim pliku: długość, RMS, szczyt (`sox stats`).
-- [ ] Efekty z ogonem (pogłos, echo) – cisza dopisana na końcu wejścia.
-- [ ] Głośność docelowa ustawiona po efektach (`ffmpeg loudnorm`), szczyt < -1 dBFS.
-- [ ] Wyniki i programy w katalogu projektu, nie w `~`.
+## Pliki paczki
 
-## 9. Ścieżka nauki
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| `scripts/wasm-rms.mjs` | pomiar tłumienia modułu WASM w Node przed osadzeniem na stronie (przepis 5) |
+| `references/klocki-i-biblioteki.md` | pisanie własnego `.dsp`: operatory, przestrzenie nazw, klocki, łańcuch mastering, pogłos, wydajność |
+| `references/cpp-i-wasm.md` | efekt we własnej aplikacji C++ lub Rust, AudioWorklet, zamienniki niedziałających skryptów `faust2*` |
 
-1. Przepisy 1–3 – składnia, kompilacja, program na plikach z parametrami.
-2. Przepisy 4–6 – realne łańcuchy (mastering, pogłos) i generatory.
-3. Przepisy 7–8 – weryfikacja liczbowa i WebAssembly.
-4. Przepisy 9–10 – integracja z własnym kodem i praca wsadowa.
+---
 
-Zasada: Faust gwarantuje poprawność składni i typów sygnałów, nie brzmienia – każdy efekt sprawdzaj
-pomiarem (RMS, szczyt, długość) i odsłuchem przez człowieka przed oddaniem.
-
-## 10. Licencja
-
-Kompilator Faust – GPL v2+; **kod wygenerowany** z Twojego `.dsp` (także z dołączonymi plikami
-architektur Fausta) jest objęty wyjątkiem licencyjnym i można go używać bez ograniczeń, również w
-zamkniętych produktach komercyjnych. Biblioteki `.lib` deklarują licencje funkcji (`declare … license`):
-najczęściej MIT-style STK-4.3 (np. `compressor_mono`), LGPL, BSD – sprawdź `grep -n 'license' plik.lib`
-dla użytych funkcji. `libsndfile` – LGPL (łączenie dynamiczne jak w przepisie 2 jest zgodne).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `faust` · danaco-id-0495 · plik `SKILL.md`

@@ -1,4 +1,0 @@
-rule cc
-  command = clang -o $out $in
-
-build witaj: cc witaj.c

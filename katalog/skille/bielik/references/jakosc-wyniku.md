@@ -13,7 +13,8 @@ temat: "Jak uzyskać dobry wynik z bielik: fakty i kontekst, schemat JSON, korek
 Czytaj ten plik, zanim zlecisz `bielik` zadanie inne niż proste hasło: ekstrakcję danych, korektę tekstu,
 odpowiedź na podstawie dokumentu, listę o ściśle określonej liczbie pozycji albo kilka różnych wariantów
 tego samego tekstu. Plik opisuje, co model robi dobrze, gdzie zawodzi i jak ustawić prompt oraz
-temperaturę. Wyniki pochodzą z prób z 01–02.10.2026 na modelach 11B i `bielik-minitron` 7B.
+temperaturę. Wyniki pochodzą z prób z 01–02.10.2026 na modelach 11B i Bielik-Minitron 7B
+(model 7B usunięto z dysku; jego wyniki zostają jako porównanie).
 
 ## Spis treści
 
@@ -164,8 +165,8 @@ to do jednego zdania.”
 ## 10. Redakcja po generacji
 
 Po wygenerowaniu wariantu dodaj krok redakcji: programy kontroli języka (`languagetool`, `vale`) albo
-redakcja człowieka. Łańcuchy i kontrole wyniku opisuje `references/lancuchy-i-weryfikacja.md`. Licencja
-modelu nie ogranicza użycia komercyjnego, ale odpowiedzialność za faktyczną poprawność i oryginalność
+redakcja człowieka. Łańcuchy i kontrole wyniku opisuje `references/lancuchy-i-weryfikacja.md`.
+Odpowiedzialność za faktyczną poprawność i oryginalność
 treści przed publikacją pozostaje po stronie osoby publikującej.
 
 ---

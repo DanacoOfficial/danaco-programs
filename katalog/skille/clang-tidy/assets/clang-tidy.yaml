@@ -1,0 +1,10 @@
+# skill: clang-tidy · danaco-id-0667 · program: clang-tidy · plik: assets/clang-tidy.yaml
+# Wzorzec .clang-tidy: realne błędy jako bramka, bezpieczeństwo i wydajność jako ostrzeżenia.
+Checks: '-*,clang-analyzer-*,bugprone-*,cert-*,concurrency-*,performance-*,-bugprone-easily-swappable-parameters'
+WarningsAsErrors: 'clang-analyzer-*,bugprone-use-after-move'
+HeaderFilterRegex: '^(src|include)/'
+FormatStyle: file
+CheckOptions:
+  - key: bugprone-assert-side-effect.AssertMacros
+    value: assert
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

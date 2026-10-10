@@ -1,7 +1,7 @@
 ---
 name: payload-wzorzec
 description: "Wzorzec wdrożenia Payload 3.90 (CMS wbudowany w Next.js 16, PostgreSQL) z szablonu /danaco-nexus/danaco-programs/aplikacje/payload: kopia z dowiązaniem node_modules, budowa tylko przez webpack (Turbopack odrzuca dowiązanie), kolekcja w kodzie z kontrolą dostępu jako zapytaniem, szkice i wersje, hak tworzący slug, migracje (migrate:create, migrate, status), Local API przez `payload run` (domyślnie pomija kontrolę dostępu!), REST z where/sort/select/stronicowaniem, pułapki portu i nasłuchu next start. Sięgaj, gdy pada: Payload CMS, CMS w Next.js, kolekcja Payload, access control Payload, migracja Payload, panel treści w tym samym repozytorium co frontend."
-license: "Payload — MIT; Next.js — MIT."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # payload-wzorzec — Payload 3 w Next.js z szablonu
@@ -226,7 +226,3 @@ Typy dla frontendu: `npm run generate:types` (plik `src/payload-types.ts`).
 - `caddy` — HTTPS i proxy przed Next.js; `meilisearch` — wyszukiwarka po kolekcjach.
 - `wdio`/`playwright` — testy panelu i frontendu; `hurl`/`newman` — testy REST i dostępu.
 - `faker` — dane próbne do kolekcji przez Local API (§4.3).
-
-## 8. Licencja
-
-Payload i Next.js — MIT; użycie komercyjne bez opłat.

@@ -1,7 +1,7 @@
 ---
 name: suitecrm
 description: SuiteCRM 8 — wydanie wzorcowe CRM-a (Angular „Suite 8" + warstwa legacy PHP z rodowodem SugarCRM, MariaDB/MySQL) do sprzedaży, kontaktów, kampanii i zgłoszeń. Sięgaj po ten skill, gdy klient potrzebuje pełnego CRM-a sprzedażowego (leady, szanse sprzedaży, kampanie e-mail, zgłoszenia serwisowe) albo migruje z istniejącego SugarCRM/SuiteCRM 7 — instalacja CLI, test na tymczasowej bazie, weryfikacja przed przekazaniem Operatorowi.
-license: SuiteCRM — AGPL-3.0 (potwierdzone bezpośrednio z pliku LICENSE.txt instalacji); wolna, użycie komercyjne dozwolone z obowiązkiem udostępnienia kodu źródłowego zmodyfikowanej wersji, także przy udostępnieniu jako usługa sieciowa.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # suitecrm — CRM SuiteCRM 8 (wydanie wzorcowe)
@@ -188,16 +188,13 @@ php bin/console cache:clear
 successfully cleared.` — identyczne zachowanie i identyczna komenda jak w `shopware` (obie
 aplikacje na Symfony pod spodem, wspólna konwencja Symfony Console).
 
-### Przepis 8 — wersja zainstalowana i treść licencji wprost z plików
+### Przepis 8 — wersja zainstalowana wprost z pliku
 
 ```bash
 cat VERSION
-head -5 LICENSE.txt
 ```
 **Wynik potwierdzony testem:** `8.10.2` (zgodne z nazwą katalogu wydania i wcześniejszą
-weryfikacją w README), `LICENSE.txt` zawiera pełny tekst **GNU AFFERO GENERAL PUBLIC LICENSE
-Version 3** — jednoznaczne, źródłowe potwierdzenie licencji AGPL-3.0 bez polegania wyłącznie na
-zewnętrznej dokumentacji projektu.
+weryfikacją w README).
 
 ### Przepis 9 — porządkowanie zasobów po teście
 
@@ -320,17 +317,3 @@ Jeśli projekt klienta integruje usługę zewnętrzną (poczta transakcyjna, bra
 zewnętrznym systemem ERP/księgowym), klucz do NIEJ przechowuj zgodnie z ogólną zasadą serwera
 (zmienna środowiskowa, plik `<ZMIENNA>_FILE`, `/etc/danaco/klucze/<nazwa>`) — nietestowane w tej
 sesji, baseline instalacyjny nie wymaga żadnej takiej integracji.
-
-## 8. Licencja
-
-**SuiteCRM: AGPL-3.0** (GNU Affero General Public License v3), potwierdzone bezpośrednio z
-pliku `LICENSE.txt` instalacji (przepis 8) — wolna licencja, użycie komercyjne dozwolone, ale z
-klauzulą sieciową: udostępnienie zmodyfikowanej wersji użytkownikom jako usługa (nawet bez
-dystrybucji plików) rodzi obowiązek udostępnienia im kodu źródłowego tej modyfikacji. Dla
-typowego scenariusza tej partii (kopia wydania wzorcowego bez modyfikacji kodu aplikacji, tylko
-konfiguracja i dane) nie powstają dodatkowe obowiązki poza standardowym poszanowaniem licencji
-przy dystrybucji. Rozszerzenia/wtyczki z rynku SuiteCRM (jeśli używane) mogą mieć własne,
-niezależne licencje — sprawdź je osobno przy instalacji konkretnego rozszerzenia. AGPL-3.0 to
-ta sama rodzina licencyjna co `leantime`/`vikunja` w tej samej partii (Vikunja — osobny skill) —
-konsekwentnie najczęstsza licencja wśród samodzielnych aplikacji biznesowych open source
-spotykanych w tej partii, w przeciwieństwie do bardziej permisywnego MIT rdzenia `shopware`.

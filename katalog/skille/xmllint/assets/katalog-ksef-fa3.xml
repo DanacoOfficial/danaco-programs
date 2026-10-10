@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- skill: xmllint · danaco-id: danaco-id-0472 · program: xmllint · plik: assets/katalog-ksef-fa3.xml -->
+<!-- Kieruje importy schematów MF (crd.gov.pl) na pliki lokalne; /SCIEZKA/DO/SCHEMATOW/ podmień na katalog z kopiami XSD. -->
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+  <rewriteURI uriStartString="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" rewritePrefix="file:///SCIEZKA/DO/SCHEMATOW/"/>
+  <rewriteSystem systemIdStartString="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" rewritePrefix="file:///SCIEZKA/DO/SCHEMATOW/"/>
+</catalog>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `xmllint` · danaco-id-0472 · plik `assets/katalog-ksef-fa3.xml` -->

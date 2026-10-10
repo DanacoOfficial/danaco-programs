@@ -114,7 +114,7 @@ Opcje, które zweryfikowano:
 | `--texture-size` | liczba pikseli | ogranicza dłuższy bok tekstur |
 | `--simplify` | `false` | wyłącza upraszczanie |
 
-Co to daje w liczbach, pokazuje `references/pomiary-na-realnym-modelu.md`. Dwie rzeczy do zapamiętania:
+Co to daje w liczbach, pokazuje `references/strategie-i-kolejnosc.md`. Dwie rzeczy do zapamiętania:
 
 - `simplify` domyślnie zmniejsza liczbę wierzchołków niewiele. Na modelu 14 556 wierzchołków dało
   14 175 (minus 2,6 procent); z `--simplify false` zostało 14 356. Silne upraszczanie to osobne
@@ -166,7 +166,7 @@ efekt daje `--texture-size`.
 |---|---|
 | `draco we.glb wy.glb` | sama kompresja geometrii kodekiem Draco, bez innych zmian |
 | `webp we.glb wy.glb` | sama konwersja tekstur do WebP, bez innych zmian |
-| `gzip we.glb wy.glb.gz` | bezstratny gzip całego pliku |
+| `gzip we.glb` | bezstratny gzip całego pliku do `we.glb.gz` (tylko jeden argument; drugi kończy się błędem „Too many argument(s)”) |
 
 Pojedyncze polecenia służą do izolowanego pomiaru wpływu jednego kroku. Na sześcianie z jedną teksturą
 PNG sam `webp` dał 5,96 KB do 5,32 KB (minus 10,7 procent), a po sprawdzeniu `inspect` typ tekstury

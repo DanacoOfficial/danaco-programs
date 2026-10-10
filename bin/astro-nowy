@@ -1,0 +1,11 @@
+#!/bin/sh
+# astro-nowy: nowa witryna treściowa Astro 7 z gotowego szablonu (zależności w komplecie, bez sieci).
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+SZABLON=/danaco-nexus/danaco-programs/web/astro/szablon
+case "${1:-}" in
+  ''|-h|--help) echo "użycie: astro-nowy <katalog>   potem: cd <katalog> && npx astro build (wynik w dist/), npx astro dev --background"; exit 0;;
+  -V|--version) node -e "console.log('astro ' + require('$SZABLON/node_modules/astro/package.json').version)"; exit 0;;
+esac
+[ -e "$1" ] && { echo "istnieje: $1" >&2; exit 1; }
+mkdir -p "$1" && cp -a "$SZABLON/." "$1/" && chmod -R u+w "$1" && echo "gotowe: $1 (treść w src/content/wpisy, strony w src/pages, konfiguracja astro.config.mjs)"

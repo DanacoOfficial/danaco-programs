@@ -1,0 +1,28 @@
+/* @theme marka */
+/* skill: marp · danaco-id: danaco-id-0419 · program: marp · plik: assets/motyw-marki.css */
+/* Wzorcowy motyw marki: podmień kolory i krój na wartości z systemu projektowego klienta. */
+@import "default";
+
+section {
+  background: #0B0D14;
+  color: #E8E6F0;
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 28px;
+  padding: 60px 70px;
+}
+
+h1, h2 {
+  color: #7C5CFF;
+}
+
+section.tytul {
+  justify-content: center;
+  text-align: center;
+}
+
+table td:last-child, table th:last-child {
+  text-align: right;
+}
+
+/* © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. */
+/* Skill `marp` · danaco-id-0419 · plik `assets/motyw-marki.css` */

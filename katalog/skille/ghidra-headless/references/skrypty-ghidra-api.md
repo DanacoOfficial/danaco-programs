@@ -1,10 +1,14 @@
-# ghidra-headless — pełna tabela flag i ściągawka API skryptów
+---
+skill: ghidra-headless
+danaco-id: danaco-id-0061
+program: ghidra-headless
+plik: references/skrypty-ghidra-api.md
+temat: "Pełna składnia analyzeHeadless i ściągawka API GhidraScript do własnych skryptów"
+---
 
-Materiał uzupełniający do `SKILL.md`. Sekcja 4 głównego pliku opisuje flagi używane w
-przepisach; tu jest pełna synopsis z `ghidra-headless -help` (wersja 12.1.4) razem z flagami
-nieużywanymi w przepisach (bo dotyczą scenariuszy poza zasięgiem piaskownicy — repozytorium
-współdzielone Ghidra Server) oraz krótka ściągawka klas/metod API `GhidraScript` faktycznie
-użytych w skryptach `scripts/EksportDekompilacji.java` i `scripts/ListaFunkcji.java`.
+# ghidra-headless — pełna składnia i API skryptów
+
+Kiedy czytać ten plik: gdy piszesz własny skrypt `-postScript` (iteracja po funkcjach, dekompilacja programowa, symbole, zapis wyniku) albo potrzebujesz flagi spoza tabeli w `SKILL.md` (`-cspec`, `-librarySearchPaths`, `-loader-<argument>`, repozytorium `ghidra://`).
 
 ## Pełna synopsis (`ghidra-headless -help`)
 
@@ -23,17 +27,15 @@ analyzeHeadless <project_location> <project_name>[/<folder_path>]
   [-loader <nazwa>] [-loader-<argument> <wartość>]
 ```
 
-### Flagi opisane i przetestowane w SKILL.md (sekcja 4 i przepisy 1–15)
+### Flagi opisane w SKILL.md
 
 `-import`, `-process`, `-postScript`, `-preScript`, `-scriptPath`, `-deleteProject`, `-overwrite`,
 `-readOnly`, `-noanalysis`, `-max-cpu`, `-analysisTimeoutPerFile`, `-processor`, `-loader`, `-log`.
 
-### Flagi dotyczące repozytorium Ghidra Server (`ghidra://...`) — poza zasięgiem piaskownicy
+### Flagi repozytorium Ghidra Server (`ghidra://…`) i rzadziej używane
 
-Piaskownica agenta Nexusa nie ma dostępu do prywatnych portów/usług poza pośrednikiem HTTP(S) na
-80/443 (patrz sekcja 3 `SKILL.md`), więc protokół `ghidra://` (własny port TCP serwera Ghidra,
-zwykle 13100) **nie jest osiągalny** — te flagi mają sens tylko przy współpracy wielu analityków
-nad wspólnym repozytorium Ghidra Server, poza zakresem tego skilla:
+Protokół `ghidra://` (własny port serwera Ghidra, zwykle 13100) ma sens tylko przy wspólnym
+repozytorium kilku analityków; na tym serwerze nie ma takiego repozytorium.
 
 | Flaga | Znaczenie |
 |---|---|
@@ -64,7 +66,7 @@ bazowej) albo przez standardowe importy Ghidry pokazane obok.
 | `monitor` | `TaskMonitor` — przekazuj do długich operacji (np. `decompileFunction(f, timeout, monitor)`), sprawdzaj `monitor.isCancelled()` w pętlach. |
 | `println(String)` | Log widoczny w wyjściu `ghidra-headless` (prefiks `NazwaSkryptu.java>`). |
 | `getScriptArgs()` | `String[]` — argumenty podane po nazwie skryptu w `-postScript`/`-preScript`. |
-| `askFile(String tytuł, String etykietaPrzycisku)` | W GUI: okno wyboru pliku. **W headless: zwraca kolejny argument z `getScriptArgs()`** (przetestowane, `SKILL.md` przepis 9). |
+| `askFile(String tytuł, String etykietaPrzycisku)` | W GUI: okno wyboru pliku. **W headless: zwraca kolejny argument z `getScriptArgs()`**. |
 | `askString`, `askInt`, `askDirectory`, `askChoice`, `askYesNo` | Analogicznie jak `askFile` — w headless konsumują kolejne argumenty pozycyjnie. |
 | `state` | Dostęp do `PluginTool`/env skryptu w trybie GUI — w headless zwykle nieużywane bezpośrednio. |
 
@@ -139,5 +141,10 @@ komentarz opisujący działanie na początku pliku, czytelny bez uruchamiania GU
 formalna API: `analyzeHeadlessREADME.html` w katalogu `support/` instalacji (przykłady wywołań,
 uwagi o `$GHIDRA_HOME`/`$USER_HOME` w ścieżkach skryptów) oraz javadoc API spakowany w dystrybucji:
 `docs/GhidraAPI_javadoc.zip` w katalogu instalacji (potwierdzone: plik obecny w
-`ghidra_12.1.4_PUBLIC/docs/`) — rozpakuj do katalogu roboczego zadania, jeśli potrzebny pełny
+`ghidra_12.1.4_PUBLIC/docs/`) — rozpakuj do katalogu tymczasowego, jeśli potrzebny pełny
 przegląd klas poza tymi użytymi w tej ściągawce.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `ghidra-headless` · danaco-id-0061 · plik `references/skrypty-ghidra-api.md`

@@ -1,6 +1,7 @@
 ---
 name: sops-age
 description: "Paczka dwóch narzędzi do szyfrowania sekretów w repozytorium — age (proste, nowoczesne szyfrowanie plików kluczem publicznym albo hasłem) i sops (szyfruje POJEDYNCZE WARTOŚCI w plikach YAML/JSON/ENV/INI, zostawiając klucze/strukturę jawne, z age jako jednym z obsługiwanych backendów kluczy). Sięgaj po ten skill przy „jak bezpiecznie trzymać hasło/klucz API w repozytorium”, „zaszyfruj ten plik konfiguracyjny”, „odczytaj/zaktualizuj jeden sekret bez odszyfrowywania całego pliku” — standardowy wzorzec „sekrety jako szyfrowane pliki w git” bez zewnętrznego serwera sekretów (Vault itp.)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # age + sops — szyfrowanie plików i sekretów konfiguracyjnych
@@ -369,10 +370,3 @@ wieloliniowa wartość YAML, wiadomość e-mail, komentarz w systemie ticketowym
 bezpiecznie skopiować przez terminal bez ryzyka uszkodzenia przez kodowanie znaków. Format binarny
 (domyślny, bez `--armor`) jest nieco krótszy i wystarczający, gdy zaszyfrowany plik jest po prostu
 plikiem na dysku, nie fragmentem osadzonym w innym dokumencie tekstowym.
-
-## 7. Licencja
-
-`age`: **BSD 3-Clause** — w pełni wolne, użycie komercyjne bez ograniczeń. `sops`: **Mozilla Public
-License 2.0** — wolna licencja typu weak copyleft (dotyczy tylko modyfikacji plików źródłowych
-samego `sops`, nie wpływa na pliki sekretów przetwarzane przez program ani na projekty korzystające
-z niego jako zewnętrznego narzędzia) — użycie komercyjne w procesach Danaco bez ograniczeń.

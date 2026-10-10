@@ -1,7 +1,7 @@
 ---
 name: rabbitmq-diagnostics
 description: "rabbitmq-diagnostics: diagnostyka i kontrole zdrowia węzła RabbitMQ 4.3.6, tylko odczyt: status, ping, check_running, alarmy, porty nasłuchu, pamięć, wersja Erlanga. Węzeł projektu podaj jawnie (-n projekt@localhost), bo domyślny rabbit@danaco-nexus się nie połączy. Sięgaj po ten skill przy zleceniach: czy węzeł RabbitMQ projektu działa, alarmy pamięci albo dysku brokera, na jakich portach nasłuchuje broker, kontrola zdrowia w skrypcie wdrożenia, Target node is not running, ping wisi minutę, check_running zaraz po starcie. Zmiany (użytkownicy, vhosty, kolejki) wykonuje rabbitmqctl, wtyczki rabbitmq-plugins, kolejki kworum rabbitmq-queues."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program rabbitmq-diagnostics (RabbitMQ): MPL-2.0; Erlang/OTP: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie rabbitmq-diagnostics; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0323
@@ -432,12 +432,7 @@ musi być wolny i nasłuchiwać na `127.0.0.1`.
 | katalog domowy konta `~` | zamknięty do zapisu; ciasteczko w `/danaco-nexus/danaco-cache/konta/<konto>/rabbitmq-dom` |
 | `/danaco-nexus/danaco-programs` | tylko odczyt |
 
-## 21. Licencja programu
-
-- RabbitMQ (w tym `rabbitmq-diagnostics`): Mozilla Public License 2.0; Erlang/OTP: Apache 2.0.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

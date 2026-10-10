@@ -1,6 +1,7 @@
 ---
 name: seed-vc
 description: "Seed-VC — zero-shot konwersja głosu (voice conversion): zamienia barwę głosu w ISTNIEJĄCYM nagraniu na inny głos z krótkiej próbki referencyjnej, bez potrzeby treningu i bez zmiany treści/tekstu wypowiedzi. Środowisko `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/srodowisko/bin/python`, kod w `/danaco-nexus/danaco-programs/dzwiek/konwersja-glosu/seed-vc/program/`, modele w `/danaco-nexus/danaco-programs/modele/lektor/seed-vc/`. Użyj, gdy trzeba zmienić barwę już nagranego głosu (np. dubbing, ukrycie tożsamości mówcy za zgodą, dopasowanie barwy narracji do innej postaci) — nie do syntezy mowy z tekstu (od tego `python-lektor-chatterbox`/`python-lektor-voxcpm`/`python-lektor-f5`, które generują audio z tekstu, nie transformują istniejące nagranie). Zawsze za wyraźną zgodą osoby, której głos jest konwertowany lub klonowany."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # seed-vc — zero-shot konwersja głosu (voice conversion)
@@ -238,7 +239,7 @@ odsłuch. Wariant z F0 zużywa ok. 4× więcej czasu procesora.
   wybór do zwykłej mowy konwersacyjnej, przełącz na wariant F0 tylko gdy jakość intonacji/melodii tego
   wymaga.
 - **Zawsze zgoda właściciela głosu** — zarówno głosu źródłowego (którego treść jest zachowywana), jak i
-  głosu docelowego (którego barwa jest klonowana) — to wymóg etyczny niezależny od licencji oprogramowania.
+  głosu docelowego (którego barwa jest klonowana) — to wymóg etyczny.
 - **Ostrzeżenia `Skipped loading some keys due to shape mismatch`** przy ładowaniu checkpointu są normalne
   w tej wersji kodu/checkpointów (dotyczą buforów pozycyjnych/cache, nie głównych wag) — nie traktuj ich
   jako błędu blokującego.
@@ -292,11 +293,3 @@ odsłuch. Wariant z F0 zużywa ok. 4× więcej czasu procesora.
 
 Zasada: konwersja głosu przenosi barwę, nie intonację mówcy docelowego – najlepsze wyniki daje źródło
 nagrane w stylu zbliżonym do osoby docelowej (tempo, emocje), a zawsze wymagana jest jej zgoda.
-
-## 7. Licencja
-
-Seed-VC (kod) jest wydawany na licencji **MIT** — pełne użycie komercyjne bez ograniczeń. Modele pomocnicze
-pobierane przy pierwszym użyciu (CAMPPlus, BigVGAN/HiFT, RMVPE) mają własne licencje poszczególnych
-repozytoriów źródłowych na Hugging Face — sprawdź je indywidualnie przed użyciem produkcyjnym na dużą
-skalę, jeśli wymagana jest pełna pewność prawna łańcucha licencyjnego. Niezależnie od licencji
-oprogramowania, **konwersja/klonowanie głosu konkretnej osoby zawsze wymaga jej zgody**.

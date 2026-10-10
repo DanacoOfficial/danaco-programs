@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// skill: playwright
+// danaco-id: danaco-id-1046
+// program: playwright
+// plik: scripts/pdf-z-strony.mjs
 // PDF ze strony (także SPA po wykonaniu JS) z kontrolą nad drukiem: format, marginesy,
 // stopka z numeracją, CSS @media print, oczekiwanie na fonty i dane. Tylko Chromium.
 // Użycie:
@@ -37,3 +41,6 @@ await page.pdf({
 });
 console.log(`zapisano ${wynik} w ${Date.now() - t0} ms`);
 await browser.close();
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `playwright` · danaco-id-1046 · plik `scripts/pdf-z-strony.mjs`

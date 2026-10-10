@@ -1,189 +1,182 @@
 ---
 name: clang
-description: "Clang/LLVM 21 jako narzędzie wykrywania błędów C/C++: zestaw ostrzeżeń (-Wall -Wextra -Wconversion) i utwardzanie binarki (FORTIFY, stack protector, RELRO — hardening-check), sanitizery ASan/LSan/UBSan/TSan z decyzją, który kiedy, fuzzing libFuzzer (sekundy na magiczne bajty) i AFL++ (pułapka apport: crash liczony jako hang), pokrycie source-based llvm-cov. Sięgaj przy „sprawdź ten kod C/C++ na błędy pamięci”, „wyciek pamięci”, „wyścig wątków”, „sfuzzuj parser C”, „ile kodu pokrywają testy C”, „utwardź binarkę”."
+description: "Clang 21.1.8 kompiluje C i C++ (clang, clang++) i wyłapuje błędy, zanim trafią do klienta: ostrzeżenia -Wall -Wextra -Wconversion, analizator --analyze, sanitizery ASan z LSan (pamięć, wycieki), UBSan (niezdefiniowane zachowanie), TSan (wyścigi wątków), fuzzing libFuzzer, utwardzanie binarki wydania (FORTIFY, stack protector, RELRO, PIE). Używaj zawsze, gdy pada „skompiluj C/C++”, „sprawdź kod na błędy pamięci”, „heap-buffer-overflow”, „wyścig wątków”, „sfuzzuj parser”, „utwardź binarkę”, „raport ASan bez nazw funkcji”. Formatowanie to clang-format, lint clang-tidy, budowa projektu cmake."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0665
+  program: clang
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "21.1.8"
 ---
 
-# clang — ostrzeżenia, sanitizery, fuzzing, pokrycie (C/C++)
+# clang
 
-## 1. Co wybrać do jakiego pytania
+Kompilator C, C++ i Objective-C z rodziny LLVM. Poza samą kompilacją daje instrumentację
+sprawdzającą program w czasie działania (sanitizery), wbudowany fuzzer i analizator statyczny.
+Ten plik skupia się na tym, czego nie da się wyczytać z `--help`: wyborze narzędzia, pułapkach tej
+instalacji i flagach do testów i wydań.
 
-| Pytanie | Narzędzie | Koszt | Uwagi |
-|---|---|---|---|
-| Czy kod ma oczywiste błędy, zanim go uruchomię? | `-Wall -Wextra -Wconversion` + `clang --analyze` / clang-tidy | sekundy | zawsze, przy każdej kompilacji |
-| Odczyt/zapis poza tablicą, use-after-free, double free, wycieki | ASan (+ LSan w zestawie) | ok. 2× wolniej | domyślny wybór do testów |
-| Przepełnienie int ze znakiem, przesunięcia, nieprawidłowe rzutowania, indeks poza tablicą stałej wielkości | UBSan | mały | razem z ASan |
-| Wyścigi danych między wątkami | TSan | 5–15× wolniej, osobna kompilacja | nie łączy się z ASan |
-| Odczyt niezainicjalizowanej pamięci | MSan (tylko clang, cała zależność musi być instrumentowana) | duży | rzadko praktyczny; zamiennik: valgrind |
-| Czy parser wytrzyma dowolne dane? | libFuzzer (funkcja) / AFL++ (cały program) | minuty–godziny | po ASan/UBSan |
-| Których gałęzi testy nie dotykają? | `-fprofile-instr-generate -fcoverage-mapping` + `llvm-cov` | mały | regiony i gałęzie, nie tylko linie |
+## Na tym serwerze
 
-Wersje (01.10.2026): `clang 21.1.8`, `llvm-cov 21.1.8`, AFL++ (`afl-fuzz`, `afl-clang-fast`,
-`afl-cmin`, `afl-tmin`, `afl-showmap`), `hardening-check`. GCC rozumie te same `-fsanitize=`
-(poza MSan i libFuzzerem).
-
-## 2. Ostrzeżenia i utwardzanie — przed jakimkolwiek testem
-
-### Poziomy ostrzeżeń (sprawdzone 01.10.2026)
-
-Plik z niezainicjalizowaną zmienną, `strlen` → `int`, `int` → `unsigned`, `strcpy` do bufora 8 B:
-
-| Flagi | Zgłoszenia |
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| (brak) | 0 |
-| `-Wall -Wextra` | 1 (`-Wuninitialized`) |
-| `-Wall -Wextra -Wconversion -Wshadow` | 3 (dochodzą `-Wshorten-64-to-32`, `-Wsign-conversion`) |
-| `clang --analyze` | „2nd function call argument is an uninitialized value” — ścieżka do błędu |
+| polecenie | `clang`, `clang++` → nakładka (biblioteki LLVM przez `LD_LIBRARY_PATH`) → `kod/clang-llvm/program/usr/bin` |
+| wersja | `Ubuntu clang version 21.1.8`, cel `x86_64-pc-linux-gnu` |
+| symbolizer | runtime sanitizerów szuka `/usr/bin/llvm-symbolizer-21`, którego nie ma — raporty bez nazw funkcji, dopóki nie ustawisz ścieżki (zasady, punkt 1) |
+| aliasy | `clang++`, `clang-cl`, `lld`, `ld.lld`, `llvm-ar`, `llvm-nm`, `llvm-objdump`, `llvm-readelf`, `llvm-symbolizer`, `llvm-profdata`, `opt`, `llc` i inne narzędzia LLVM 21 |
 
-`strcpy(buf, argv[0])` do bufora 8 B nie zgłosiło nic — to praca dla ASan albo FORTIFY.
+Kiedy co innego: formatowanie — `clang-format`; lint i modernizacja — `clang-tidy`; serwer języka —
+`clangd`; budowa projektu — `cmake` z `ninja`; błędy pamięci gotowej binarki bez rekompilacji —
+`valgrind`; pokrycie testami — `llvm-cov`; fuzzing całego programu — `afl-fuzz`; WebAssembly — `emcc`;
+debugowanie — `lldb`, `gdb`.
 
-Zestaw dla nowego kodu: `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`. Dla starego:
-`-Wall -Wextra` bez `-Werror`, liczba ostrzeżeń jako punkt odniesienia, który nie może rosnąć;
-`-Wconversion` włączaj plikami (w starym kodzie daje setki zgłoszeń).
+## Zasady pracy
 
-### Utwardzanie binarki wydania
+1. Przed uruchomieniem programu z sanitizerem ustaw
+   `ASAN_SYMBOLIZER_PATH=/danaco-nexus/danaco-programs/bin/llvm-symbolizer` (ASan, LSan, UBSan),
+   a dla TSan `TSAN_OPTIONS=external_symbolizer_path=/danaco-nexus/danaco-programs/bin/llvm-symbolizer`.
+   Bez tego raport ma tylko adresy i ostrzeżenie `invalid path to external symbolizer!`.
+2. Testy pod ASan i UBSan budują się z `-g -O0` albo `-O1 -fno-omit-frame-pointer`. Przy `-O1`
+   kompilator może usunąć kod z niezdefiniowanym zachowaniem, zanim sanitizer go zobaczy (pętla
+   `i <= n` czytająca za tablicą przeszła bez raportu, przy `-O0` — `heap-buffer-overflow`).
+3. UBSan domyślnie raportuje i działa dalej (kod 0). W testach dodawaj
+   `-fno-sanitize-recover=undefined` — zatrzymuje się na pierwszym błędzie z kodem 1.
+4. TSan buduj osobno: `-fsanitize=address,thread` kończy się błędem kompilacji.
+5. W celach fuzzingu i testach zgłaszaj błąd przez `abort()`, `assert()` albo `__builtin_trap()`,
+   nigdy przez celowe UB (`*(int*)0 = 1`) — optymalizator usuwa taką gałąź.
+6. `$?` po potoku to kod ostatniego polecenia; kod programu z sanitizerem bierz z `${PIPESTATUS[0]}`
+   albo zapisuj wynik do pliku.
+7. Na współdzielonym serwerze ograniczaj równoległość budowy (`-j 4`) i czas fuzzingu
+   (`-max_total_time`).
 
-```bash
-clang -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fcf-protection \
-  -fPIE -pie -Wl,-z,relro,-z,now prog.c -o prog
-hardening-check prog
+## Przepisy
+
+### Ostrzeżenia i analizator statyczny
+
+```bash przepis
+clang --version | head -1
+printf '#include <stdio.h>\n#include <string.h>\nint dl(const char *s) { return strlen(s); }\nint main(int argc, char **argv) {\n  int x; unsigned u = argc;\n  if (argc > 3) x = 1;\n  printf("%%d %%u\\n", x, u - dl(argv[0]));\n  return 0;\n}\n' > ostrz.c
+clang -c ostrz.c -o /dev/null 2>&1 | grep -c warning || true
+clang -Wall -Wextra -Wconversion -c ostrz.c -o /dev/null 2>&1 | grep -o '\[-W[a-z0-9-]*\]' | sort -u
+clang --analyze ostrz.c -o /dev/null 2>&1 | grep -o 'uninitialized value'
+# oczekiwane: clang version 21.1.8
+# oczekiwane: [-Wshorten-64-to-32]
+# oczekiwane: [-Wsometimes-uninitialized]
+# oczekiwane: uninitialized value
 ```
 
-Sprawdzone: bez flag „Stack protected: no”, „Fortify Source functions: no”, „Immediate binding: no”;
-z flagami — wszystkie „yes”. `_FORTIFY_SOURCE` działa tylko z optymalizacją (`-O1` i wyżej).
+Bez flag kompilator nie zgłasza nic. Dla nowego kodu: `-Wall -Wextra -Wpedantic -Wconversion
+-Wshadow -Werror`; w starym kodzie liczba ostrzeżeń jako punkt odniesienia, który nie może rosnąć.
 
-## 3. Sanitizery
+### AddressSanitizer z nazwami funkcji i wierszami
 
-### Przepis: zestaw testowy pod ASan + UBSan
-
-```bash
-CFLAGS="-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined"
-clang $CFLAGS src/*.c tests/test_main.c -o testy
-ASAN_OPTIONS=detect_leaks=1:abort_on_error=0 UBSAN_OPTIONS=print_stacktrace=1 ./testy; echo $?
+```bash przepis
+printf '#include <stdlib.h>\nint suma(int *t, int n) { int s = 0; for (int i = 0; i <= n; i++) s += t[i]; return s; }\nint main(void) { int *t = calloc(9, sizeof(int)); int s = suma(t, 9); free(t); return s; }\n' > asan.c
+clang -g -O0 -fsanitize=address asan.c -o asan
+ASAN_SYMBOLIZER_PATH=/danaco-nexus/danaco-programs/bin/llvm-symbolizer ./asan > raport.txt 2>&1 || echo "kod=$?"
+grep -o -E 'heap-buffer-overflow|in suma .*asan.c:2|located 0 bytes after 36-byte region' raport.txt | sort -u
+# oczekiwane: kod=1
+# oczekiwane: heap-buffer-overflow
+# oczekiwane: asan.c:2
+# oczekiwane: located 0 bytes after 36-byte region
 ```
 
-Wyniki prób (01.10.2026):
+ASan obejmuje też LeakSanitizer: niezwolnione bloki na końcu programu dają `ERROR: LeakSanitizer:
+detected memory leaks` i kod 1 (wyłączenie: `ASAN_OPTIONS=detect_leaks=0`).
 
-- **ASan, odczyt za tablicą:** `heap-buffer-overflow … READ of size 4 … #0 in suma crash.c:5 …
-  located 8 bytes after 36-byte region` — przyczyna i miejsce w jednym raporcie.
-- **LSan (część ASan):** 3 × `malloc` bez `free` → `ERROR: LeakSanitizer: detected memory leaks …
-  SUMMARY: 18 byte(s) leaked in 3 allocation(s)`, kod wyjścia 1. Działa przy `ptrace_scope=1`.
-- **UBSan bez `-fno-sanitize-recover`:** raportuje `index 4 out of bounds for type 'int[4]'`,
-  `signed integer overflow …`, **program działa dalej** i kończy kodem 223 (śmieci). Z flagą —
-  zatrzymuje się na pierwszym błędzie, kod 1. W testach zawsze z flagą.
+### UBSan: raport z kontynuacją i bez
 
-Zasady:
-
-- Do zestawu testów — `-O1` (szybciej niż `-O0`, stosy nadal czytelne), `-fno-omit-frame-pointer`.
-- TSan **osobną** kompilacją (`-fsanitize=thread`), nie z ASan. Raport pokazuje oba konfliktujące
-  dostępy i miejsca utworzenia obu wątków; wyścig istnieje, nawet jeśli wynik programu „wychodzi”.
-- Zależności bez instrumentacji: ASan i UBSan działają (sprawdzają tylko kod skompilowany z flagą),
-  MSan daje wtedy fałszywe alarmy.
-- `$?` po potoku to kod ostatniego polecenia: `./testy 2>&1 | head` zawsze daje 0 — używaj
-  `${PIPESTATUS[0]}` albo zapisu do pliku.
-- Raport sanitizera bez nazw funkcji: brak `llvm-symbolizer` w PATH albo `-g` — oba są na serwerze,
-  więc przyczyną jest zwykle brak `-g`.
-
-## 4. Fuzzing
-
-### libFuzzer — funkcja biblioteczna (sprawdzone 01.10.2026)
-
-```c
-int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
-  if (n >= 4 && d[0]=='F' && d[1]=='U' && d[2]=='Z' && d[3]=='Z') { __builtin_trap(); }
-  return 0;
-}
+```bash przepis
+printf '#include <limits.h>\n#include <stdio.h>\nint main(int argc, char **argv) {\n  int t[4] = {0}; int i = argc + 3; int x = INT_MAX - 1 + argc;\n  printf("%%d %%d\\n", t[i], x + argc);\n  return 0;\n}\n' > ub.c
+clang -g -fsanitize=undefined ub.c -o ub && ./ub > a.txt 2>&1; echo "kod=$?"
+clang -g -fsanitize=undefined -fno-sanitize-recover=undefined ub.c -o ub2 && ./ub2 > b.txt 2>&1 || echo "zatrzymany=$?"
+grep -c 'runtime error' a.txt b.txt
+# oczekiwane: kod=0
+# oczekiwane: zatrzymany=1
+# oczekiwane: a.txt:2
+# oczekiwane: b.txt:1
 ```
 
-```bash
-clang -fsanitize=fuzzer,address -g -O1 fuzz.c -o fz
-mkdir -p korpus && nice -n 19 timeout 120 ./fz -max_total_time=60 -max_len=16 korpus
-# ERROR: libFuzzer: deadly signal … Test unit written to ./crash-1326…   (0,32 s)
+Bez `-fno-sanitize-recover` program zgłasza indeks poza tablicą i przepełnienie `int`, liczy dalej
+śmieci i kończy się kodem 0 — test „przechodzi”.
+
+### ThreadSanitizer
+
+```bash przepis
+printf '#include <pthread.h>\n#include <stdio.h>\nstatic int licznik;\nstatic void *praca(void *a) { (void)a; for (int i = 0; i < 100000; i++) licznik++; return NULL; }\nint main(void) { pthread_t a, b; pthread_create(&a, 0, praca, 0); pthread_create(&b, 0, praca, 0); pthread_join(a, 0); pthread_join(b, 0); printf("%%d\\n", licznik); return 0; }\n' > tsan.c
+clang -g -O1 -fsanitize=thread tsan.c -o tsan
+TSAN_OPTIONS=external_symbolizer_path=/danaco-nexus/danaco-programs/bin/llvm-symbolizer ./tsan > t.txt 2>&1 || echo "kod=$?"
+grep -o 'SUMMARY: ThreadSanitizer: data race .*tsan.c:4' t.txt | sed 's|/.*/||'
+(clang -fsanitize=address,thread tsan.c -o x 2>&1 || true) | grep -o "not allowed with '-fsanitize=thread'"
+# oczekiwane: kod=66
+# oczekiwane: tsan.c:4
+# oczekiwane: not allowed with '-fsanitize=thread'
 ```
 
-**Pułapka, która zmyliła wcześniejszą wersję tego skilla:** ten sam cel z „awarią” zapisaną jako
-`int *c = 0; *c = 1;` przez 60 s i 66,8 mln wykonań nie znalazł niczego (pokrycie 4 krawędzie).
-Zapis pod `NULL` to niezdefiniowane zachowanie — przy `-O1` kompilator usunął całą gałąź. Magiczne
-bajty nie są problemem (libFuzzer śledzi porównania). W celach fuzzingu i testach sygnalizuj błąd
-przez `abort()`, `assert()` albo `__builtin_trap()`, nigdy przez celowe UB.
+TSan kończy program kodem 66 i pokazuje oba konfliktujące dostępy; wyścig istnieje, nawet gdy
+wynik programu „wychodzi” poprawny.
 
-Dobre praktyki: korpus startowy z prawdziwych plików; `-dict=plik` z kluczowymi słowami formatu;
-`-max_len` do realnego rozmiaru; po crashu `./fz -minimize_crash=1 -runs=10000 crash-…`, test
-regresyjny z bajtami crasha, poprawka, ponowny przebieg.
+### Fuzzing libFuzzer
 
-### AFL++ — cały program czytający stdin lub plik
-
-```bash
-afl-clang-fast -g prog.c -o prog_afl
-mkdir -p we && echo abcd > we/1
-AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 AFL_SKIP_CPUFREQ=1 AFL_NO_UI=1 \
-  nice -n 19 timeout 100 afl-fuzz -i we -o wy -V 60 -x slownik.dict -- ./prog_afl
-grep -E 'saved_crashes|saved_hangs|execs_per_sec' wy/default/fuzzer_stats; ls wy/default/crashes
+```bash przepis
+# limit: 180
+printf '#include <stddef.h>\n#include <stdint.h>\nint LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {\n  if (n >= 4 && d[0] == 0x46 && d[1] == 0x55 && d[2] == 0x5a && d[3] == 0x5a) __builtin_trap();\n  return 0;\n}\n' > fz.c
+clang -g -O1 -fsanitize=fuzzer,address fz.c -o fz
+mkdir korpus
+timeout 120 ./fz -max_total_time=60 -max_len=16 korpus > fuzz.log 2>&1 || echo "znaleziono=$?"
+grep -o 'Test unit written to ./crash-' fuzz.log
+# oczekiwane: znaleziono=
+# oczekiwane: Test unit written to ./crash-
 ```
 
-Warunki na danaco-nexus (sprawdzone 01.10.2026):
+libFuzzer śledzi porównania, więc słowo `FUZZ` znajduje w ułamku sekundy. Odtworzenie: `./fz crash-…`;
+minimalizacja: `./fz -minimize_crash=1 -runs=10000 crash-…`; słownik formatu: `-dict=plik`.
 
-1. Bez `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1` afl-fuzz odmawia startu: „Pipe at the beginning of
-   'core_pattern'” (core idzie do apport; zmiana `core_pattern` to decyzja właściciela).
-2. **Crash liczony jako zawieszenie:** zrzut do apport trwa dłużej niż limit czasu AFL, więc wejście
-   `FUZZ…` trafiło do `hangs/`, a `saved_crashes` = 0. Z `-t 5000` crash jest rozpoznany, ale każde
-   kolejne wejście zatrzymuje fuzzing na sekundy (707 wykonań w 40 s).
-3. **Naprawa:** cel nie zrzuca core — na początku `main` `prctl(PR_SET_DUMPABLE, 0);`
-   (`#include <sys/prctl.h>`). Wtedy: crash `sig:06` po 5 ms, 15 651 wykonań/s, `saved_hangs` = 0.
-4. Słownik (`-x`, linia `magia="FUZZ"`) skraca szukanie słów kluczowych formatu z minut do
-   milisekund; bez niego AFL++ (także z `-c` CMPLOG) w 150 s nie zgłosił crasha — przy tej samej
-   pułapce apport z punktu 2.
+### Utwardzenie binarki wydania
 
-Wybór: libFuzzer, gdy da się wydzielić funkcję (setki tysięcy–miliony wykonań/s w procesie); AFL++,
-gdy fuzzujesz gotowy program albo nie chcesz pisać celu. Analiza: `afl-tmin` (minimalizacja
-wejścia), `afl-cmin` (minimalizacja korpusu), `afl-showmap` (co pokrywa jedno wejście).
-
-## 5. Pokrycie source-based
-
-```bash
-clang -fprofile-instr-generate -fcoverage-mapping -O0 -g src.c test.c -o testy
-LLVM_PROFILE_FILE="testy-%p.profraw" ./testy
-llvm-profdata merge -sparse testy-*.profraw -o testy.profdata
-llvm-cov report ./testy -instr-profile=testy.profdata               # regiony, funkcje, linie, gałęzie
-llvm-cov show ./testy -instr-profile=testy.profdata -show-branches=count | grep -B2 '\[True: 0'
-llvm-cov export ./testy -instr-profile=testy.profdata -format=lcov > lcov.info
+```bash przepis
+printf '#include <stdio.h>\n#include <string.h>\nint main(int argc, char **argv) { char b[16]; strcpy(b, argv[0]); printf("%%s %%d\\n", b, argc); return 0; }\n' > prog.c
+clang -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection -fcf-protection -fPIE -pie -Wl,-z,relro,-z,now prog.c -o prog
+readelf -d prog | grep -o 'Flags: NOW PIE'
+readelf -l prog | grep -c GNU_RELRO
+nm -D prog | grep -o -E '__stack_chk_fail|__strcpy_chk' | sort -u
+# oczekiwane: Flags: NOW PIE
+# oczekiwane: 1
+# oczekiwane: __stack_chk_fail
+# oczekiwane: __strcpy_chk
 ```
 
-Sprawdzone 01.10.2026: `klas(x)` z trzema przypadkami, testy tylko dla `5` i `0` — **linie 100 %,
-regiony 87,5 %, gałęzie 75 %**; `-show-branches=count` wskazuje `Branch (1:23): [True: 0, False: 2]`,
-czyli nigdy niesprawdzony warunek `x < 0`. Linie ukryły nieprzetestowany przypadek. Progi
-stawiaj na regionach lub gałęziach. `%p` w `LLVM_PROFILE_FILE` jest konieczne, gdy testy uruchamiają
-wiele procesów — inaczej nadpisują jeden plik. Integracja z CMake/ctest i gcov/gcovr: skill
-`pokrycie-testami-c-cpp`.
+`strcpy` zamienione na `__strcpy_chk` to FORTIFY, `__stack_chk_fail` — ochrona stosu.
+`_FORTIFY_SOURCE` działa tylko z optymalizacją (`-O1` i wyżej). Zbiorczą ocenę daje
+`hardening-check prog`.
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+## Który sanitizer do jakiego pytania
+
+| Pytanie | Flagi | Koszt |
+|---|---|---|
+| odczyt lub zapis poza tablicą, użycie po zwolnieniu, wycieki | `-fsanitize=address` | ok. 2× wolniej |
+| przepełnienie `int`, złe przesunięcia, indeks poza tablicą stałej wielkości | `-fsanitize=undefined -fno-sanitize-recover=undefined` | mały, razem z ASan |
+| wyścigi danych | `-fsanitize=thread` (osobna budowa) | 5–15× wolniej |
+| niezainicjowana pamięć | `-fsanitize=memory` (cały kod i zależności instrumentowane) albo `valgrind` | duży |
+| czy parser wytrzyma dowolne dane | `-fsanitize=fuzzer,address` | minuty–godziny |
+| które gałęzie testy omijają | `-fprofile-instr-generate -fcoverage-mapping`, raport `llvm-cov` | mały |
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| fuzzer „nic nie znajduje”, pokrycie stoi na kilku krawędziach | gałąź z celowym UB usunięta przez kompilator | `abort()`/`__builtin_trap()` |
-| AFL++: „Pipe at the beginning of 'core_pattern'” | core idzie do apport | `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1` |
-| AFL++: crashe w `hangs/`, 0 w `crashes/` | apport spowalnia zakończenie procesu | `prctl(PR_SET_DUMPABLE, 0)` w celu |
-| UBSan wypisuje błąd, a test „przechodzi” | domyślne odzyskiwanie | `-fno-sanitize-recover=undefined` |
-| kod 0 mimo raportu ASan | `$?` z `head`/`tee` w potoku | `${PIPESTATUS[0]}` |
-| `-fsanitize=address,thread` — błąd kompilacji | sanitizery się wykluczają | osobne kompilacje |
-| FORTIFY „no” w hardening-check | brak optymalizacji | `-O2 -D_FORTIFY_SOURCE=3` |
-| pokrycie nadpisane przez równoległe testy | stała nazwa `.profraw` | `LLVM_PROFILE_FILE=…-%p.profraw` |
+| raport ASan z samymi adresami, `invalid path to external symbolizer!` | brak `/usr/bin/llvm-symbolizer-21` | `ASAN_SYMBOLIZER_PATH=…/bin/llvm-symbolizer` |
+| ASan milczy przy oczywistym błędzie | `-O1` usunął kod z UB | `-O0` w testach sanitizerów |
+| UBSan wypisuje błąd, test przechodzi | domyślne odzyskiwanie | `-fno-sanitize-recover=undefined` |
+| `not allowed with '-fsanitize=thread'` | ASan i TSan razem | osobne budowy |
+| fuzzer nic nie znajduje | celowe UB w celu fuzzingu | `__builtin_trap()`, `abort()` |
+| kod 0 mimo raportu | `$?` z `head` albo `tee` | `${PIPESTATUS[0]}` |
+| `FORTIFY` nie działa | brak optymalizacji | `-O2 -D_FORTIFY_SOURCE=3` |
+| binarka skopiowana poza nakładkę nie startuje | brak bibliotek LLVM | wywołuj `clang` z `bin/` |
 
-## 7. Bramka przed oddaniem kodu C/C++
+---
 
-1. Kompilacja `-Wall -Wextra -Wconversion -Werror` (albo liczba ostrzeżeń nie rośnie).
-2. Testy pod ASan+UBSan z `-fno-sanitize-recover=undefined` — kod 0, brak raportów LSan.
-3. Kod wielowątkowy — testy pod TSan.
-4. Parsery — fuzzing ≥ 5 min na cel, crashe zamienione w testy regresyjne.
-5. Pokrycie regionów zmienionych plików ≥ ustalonego progu.
-6. Wydanie — `hardening-check` bez „no”.
-
-## 8. Łączenie z innymi programami
-
-- `clang-narzedzia` — clang-tidy, clang-format, cppcheck, scan-build, bear (compile_commands.json).
-- `debugery-natywne` — gdb na raporcie ASan (`break __asan_report_load4`), zrzuty core.
-- `narzedzia-c-cpp` — ccache, mold, doxygen.
-- `pokrycie-testami-c-cpp` — gcovr, progi pokrycia w CMake.
-- `cargo-narzedzia-jakosci` — te same libFuzzer i llvm-cov dla Rusta.
-- `sledzenie-i-profilowanie` — valgrind dla binarek bez źródeł.
-
-Licencje: LLVM/Clang — Apache-2.0 z wyjątkami LLVM; AFL++ — Apache-2.0.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `clang` · danaco-id-0665 · plik `SKILL.md`

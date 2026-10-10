@@ -43,8 +43,6 @@ DuckDB 1.5.5 (`duckdb -version` wypisuje `v1.5.5`).
 | `spatial` | niezainstalowane |
 | `postgres` | niezainstalowane |
 
-Rozszerzenia mają licencję MIT.
-
 ## 3. Instalacja rozszerzeń
 
 ```sql

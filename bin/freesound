@@ -1,3 +1,3 @@
 #!/bin/sh
-# freesound: wyszukiwanie i pobieranie efektow dzwiekowych CC0 z Freesound z metadanymi licencji. Klucz FREESOUND_API_KEY (darmowy).
+# freesound: wyszukiwanie i pobieranie efektow dzwiekowych z Freesound z metadanymi licencji. Klucz FREESOUND_API_KEY (darmowy).
 exec /danaco-nexus/danaco-programs/kod/python/interpretery/cpython-3.12-linux-x86_64-gnu/bin/python3.12 /danaco-nexus/danaco-programs/dzwiek/freesound/program/freesound.py "$@"

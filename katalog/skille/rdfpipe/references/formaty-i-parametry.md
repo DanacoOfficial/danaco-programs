@@ -62,7 +62,7 @@ daje komunikat błędu i niezerowy kod. To najtańsza kontrola składni pliku RD
 - Komunikaty „Loading ... as turtle” idą na stderr. W potoku używaj `2>/dev/null`; nie kieruj stderr do pliku
   wynikowego.
 - Przy `-o nt` pojawia się ostrzeżenie `UserWarning` o kodowaniu UTF-8 na stderr; jest nieszkodliwe.
-- Kolejność trójek na wyjściu nie jest stała. Do porównań użyj `rdfgraphisomorphism` albo posortowanego
+- Kolejność trójek na wyjściu nie jest stała. Do porównań użyj skryptu `scripts/ten-sam-graf.py` paczki albo posortowanego
   N-Triples (`LC_ALL=C sort`).
 
 ## Dobór formatu do zadania

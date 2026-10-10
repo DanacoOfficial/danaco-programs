@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# skill: hurl
+# danaco-id: danaco-id-1023
+# program: hurl
+# plik: scripts/szkielet-z-openapi.py
 """Generuje szkielet testów .hurl ze specyfikacji OpenAPI 3 (YAML/JSON).
 
 Dla każdej operacji: żądanie z {{baza}}, nagłówek Authorization (gdy operacja wymaga bezpieczeństwa),
@@ -108,7 +112,7 @@ def main():
                 linie += asercje(spec, odp["application/json"].get("schema", {}))
             inne = [s for s in statusy if s != ok]
             if inne:
-                linie.append(f"# TODO: przypadki {', '.join(inne)} (osobne wpisy z danymi, które je wywołują)")
+                linie.append(f"# DO UZUPEŁNIENIA: przypadki {', '.join(inne)} (osobne wpisy z danymi, które je wywołują)")
             linie.append("")
     tekst = "\n".join(linie)
     if o.wyjscie:
@@ -120,3 +124,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `hurl` · danaco-id-1023 · plik `scripts/szkielet-z-openapi.py`

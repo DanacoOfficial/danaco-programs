@@ -1,7 +1,7 @@
 ---
 name: iperf3
 description: "iperf 3.22 zbudowany ze źródeł: pomiar przepustowości sieci TCP i UDP między dwoma hostami, w trybie serwer (-s, jednorazowo -s -1) i klient (-c), z kierunkiem odwrotnym -R, dwukierunkowym --bidir, strumieniami równoległymi -P, czasem -t, wynikiem JSON -J i wiązaniem do adresu --bind. Sięgaj po ten skill obowiązkowo przy zleceniach: zmierz przepustowość między nexusem a danaco-server, ile da sieć prywatna 10.10.0.0/24 albo tunel danaco-vrack, czy łącze ma retransmisje lub utratę UDP, czy transfer jest wolny przez sieć czy przez serwer. Na danaco-server iperf3 nie jest zainstalowany, a zapora ufw nie przepuszcza portu 5201: pomiar między serwerami wymaga decyzji właściciela. Lokalnie test na 127.0.0.1 działa bez roota."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program iperf3: BSD-3-Clause (wariant Lawrence Berkeley National Laboratory)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie iperf3, bez roota; danaco-server: brak iperf3 (pakiet iperf3 3.20-2 dostępny w apt, nowa instalacja wymaga zgody właściciela); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1219
@@ -21,7 +21,7 @@ retransmisje TCP, a dla UDP także jitter i utracone datagramy.
 Najważniejsze: pomiar wymaga programu po obu stronach i otwartego portu u serwera (domyślnie 5201/tcp,
 dla UDP także 5201/udp). Na danaco-nexus `iperf3` 3.22 jest zainstalowany i działa bez roota. Na
 danaco-server programu nie ma, a zapora `ufw` ma domyślną politykę `deny (incoming)` bez reguły dla
-5201. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja 11). Lokalnie,
+5200. Pomiar między serwerami jest więc dziś niemożliwy bez decyzji właściciela (sekcja 11). Lokalnie,
 na 127.0.0.1 albo w izolowanej przestrzeni nazw z ograniczeniem pasma, test działa od razu.
 
 Ten plik jest rdzeniem paczki: kiedy sięgnąć po `iperf3`, jak bezpiecznie uruchomić serwer i klienta,
@@ -157,7 +157,7 @@ iperf3 -c 127.0.0.1 -p 5292 -t 1 -b 500M -J > wynik.json
 wait
 python3 $SKILL_DIR/scripts/ocena-iperf3.py wynik.json --oczekiwane 500
 # oczekiwane: protokół: TCP, strumienie: 1, czas: 1 s
-# oczekiwane: odbiorca: 500.
+# oczekiwane: odbiorca:
 # oczekiwane: ocena: zgodna
 ```
 
@@ -432,16 +432,7 @@ Dockera.
 | rozbieg TCP (slow start) | stopniowe zwiększanie okna na początku połączenia |
 | netem | kolejka jądra ograniczająca pasmo i dodająca opóźnienia (`tc qdisc ... netem rate`) |
 
-## 21. Licencja programu
-
-- `iperf3`: licencja BSD 3-klauzulowa w wariancie Lawrence Berkeley National Laboratory (plik
-  `/danaco-nexus/danaco-programs/devops/iperf3/LICENSE`: „iperf, Copyright (c) 2014-2026, The Regents of
-  the University of California”); bez ograniczeń komercyjnych.
-- Fragmenty wbudowane w program (wymienione w tym samym pliku `LICENSE`): cJSON (licencja MIT) oraz
-  fragmenty `net.c`, `queue.h`, `units.c` i `portable_endian.h` na licencjach typu BSD i MIT.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

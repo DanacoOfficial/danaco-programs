@@ -1,136 +1,88 @@
-# wp-playground — blueprint w praktyce, ograniczenia PHP.wasm, porównanie z frankenphp
+---
+skill: wp-playground
+danaco-id: danaco-id-1119
+program: wp-playground
+plik: references/blueprint-i-ograniczenia.md
+temat: "Kroki blueprintu, demo z wtyczką i treścią, migawka ZIP, diagnoza nieudanego blueprintu, debugowanie wtyczki, ograniczenia PHP-WASM i SQLite"
+---
 
-## Rozszerzony przykład blueprintu z instalacją wtyczki i importem treści
+# Blueprinty, migawki i ograniczenia Playground
 
-Wzorzec do przygotowania demonstracji dla klienta z konkretną wtyczką/motywem i przykładową
-zawartością (schemat kroków zgodny z oficjalną specyfikacją Blueprint API projektu WordPress
-Playground; struktura ogólna — `login`/`setSiteOptions` z tego samego pliku były bezpośrednio
-zweryfikowane w SKILL.md, pozostałe kroki niżej pokazują udokumentowany kształt do zastosowania i
-sprawdzenia na konkretnym materiale klienta):
+Kiedy czytać ten plik: przy pisaniu blueprintu demo dla klienta (wtyczki, motyw, treści), przy
+migawce ZIP, gdy blueprint kończy się błędem i przy ocenie, czy wynik z Playground przeniesie się na
+serwer z MariaDB.
 
-```json
-{
-  "landingPage": "/",
-  "preferredVersions": {"php": "8.3", "wp": "latest"},
-  "steps": [
-    {"step": "login", "username": "admin", "password": "password"},
-    {
-      "step": "installPlugin",
-      "pluginData": {"resource": "url", "url": "https://przyklad.pl/wtyczka.zip"}
-    },
-    {"step": "activatePlugin", "pluginPath": "wtyczka/wtyczka.php"},
-    {
-      "step": "setSiteOptions",
-      "options": {"blogname": "Demo klienta", "blogdescription": "Podglad przed wdrozeniem"}
-    },
-    {
-      "step": "runSql",
-      "sql": "UPDATE wp_options SET option_value = 'pl_PL' WHERE option_name = 'WPLANG'"
-    }
-  ]
-}
-```
+## Kroki blueprintu
 
-Dla wtyczki/motywu, którego kod agent ma LOKALNIE w katalogu roboczym zadania (nie pod publicznym
-URL-em) — kombinacja `--mount` (montowanie katalogu hosta do wirtualnego systemu plików) z krokiem
-blueprintu wskazującym na zamontowaną ścieżkę jest właściwym mechanizmem zamiast próby wystawienia
-pliku przez tymczasowy serwer HTTP tylko po to, żeby `installPlugin` mógł go pobrać przez URL.
+Sprawdzone na serwerze (02.10 i 10.10.2026):
 
-## Ograniczenia PHP skompilowanego do WebAssembly — o czym pamiętać
-
-WordPress Playground uruchamia PHP jako WebAssembly (przez projekt `php-wasm`), nie natywny
-interpreter PHP jak `frankenphp`/php-fpm. Konsekwencje praktyczne:
-- **Rozszerzenia PHP wymagające kodu natywnego/systemowego** (niektóre rozszerzenia graficzne,
-  niskopoziomowe operacje na plikach poza wirtualnym systemem plików) mogą nie być dostępne albo
-  działać inaczej niż na natywnym PHP — sprawdzaj `phpinfo()`/`extension_loaded()` wewnątrz
-  konkretnego środowiska przed założeniem pełnej zgodności z produkcyjnym serwerem klienta.
-- **Wydajność** jest niższa niż natywny PHP (narzut warstwy WASM) — akceptowalna do demonstracji/
-  testów funkcjonalnych, nie do miarodajnego testu wydajnościowego przed wdrożeniem produkcyjnym.
-- **System plików jest wirtualny** (w pamięci procesu Node.js) — zmiany znikają razem z procesem,
-  chyba że jawnie wyeksportowane przez `build-snapshot` (SKILL.md, przepis 5.3) albo zamontowany
-  katalog hosta przez `--mount` jest zapisywalny i faktycznie tam kierowany.
-- **SQLite jako baza** — WordPress domyślnie zakłada MySQL/MariaDB; Playground używa wtyczki
-  integracyjnej SQLite tłumaczącej zapytania. Bardzo nietypowe zapytania SQL wtyczek pisanych pod
-  konkretne rozszerzenia MySQL (np. funkcje specyficzne dla silnika) mogą się zachowywać inaczej —
-  przy podejrzeniu takiego przypadku, testowa migracja na prawdziwy MySQL/MariaDB (np. przez
-  `postgresql`... nie, MySQL nie jest omówiony w innym skillu tego serwera — potraktuj to ograniczenie
-  jako świadomą granicę tego narzędzia, nie jako coś do obejścia w piaskownicy).
-
-## Porównanie z `frankenphp` — kiedy które narzędzie
-
-| Kryterium | `wp-playground` | `frankenphp` |
+| Krok | Przykład | Uwagi |
 |---|---|---|
-| Cel | Demonstracja/test WordPressa konkretnie | Dowolna aplikacja PHP (w tym WordPress, ale bez gotowej integracji blueprint) |
-| Baza danych | SQLite wbudowane, zero konfiguracji | Aplikacja sama zarządza połączeniem (MySQL/PostgreSQL/SQLite przez PDO) |
-| Czas startu | Kilkanaście sekund (kompilacja/inicjalizacja WordPressa) | Poniżej sekundy (zwykły interpreter PHP) |
-| Konfiguracja stanu startowego | Deklaratywny blueprint JSON | Ręczna (skrypty/migracje aplikacji) |
-| Wydajność runtime | Niższa (warstwa WASM) | Natywna (Zend Engine bezpośrednio) |
-| Elastyczność | Ograniczona do tego, co obsługuje Playground | Pełna — dowolna aplikacja PHP, dowolne rozszerzenia zainstalowane w kompilacji |
+| `setSiteOptions` | `{"step":"setSiteOptions","options":{"blogname":"Demo","permalink_structure":"/%postname%/"}}` | opcje `wp_options`; ładne adresy po ustawieniu `permalink_structure` |
+| `activatePlugin` | `{"step":"activatePlugin","pluginPath":"nexus-demo/nexus-demo.php"}` | wtyczka z `--mount`; niespełnione `Requires PHP` kończy blueprint błędem z komunikatem WordPressa |
+| `wp-cli` | `{"step":"wp-cli","command":"wp post create --post_type=page --post_status=publish --post_title='O nas'"}` | pełne WP-CLI w WASM, bez wypisywania wyniku |
+| `runPHP` | `{"step":"runPHP","code":"<?php require '/wordpress/wp-load.php'; update_option('blogdescription','Opis');"}` | bez `wp-load.php` brak funkcji WordPressa |
+| `login` | `{"step":"login","username":"admin"}` | sesja administratora w przeglądarce |
 
-**Zasada wyboru:** potrzebujesz szybko pokazać/przetestować WordPress z konkretnym motywem/wtyczką
-bez zakładania bazy danych → `wp-playground`. Potrzebujesz uruchomić dowolną aplikację PHP klienta
-(Laravel, Symfony, WordPress z prawdziwym MySQL, czysty skrypt) z pełną wydajnością i kontrolą →
-`frankenphp`.
+Kroki ze specyfikacji Blueprint niesprawdzone tutaj: `installPlugin` (z URL albo ZIP), `installTheme`,
+`activateTheme`, `setSiteLanguage`, `writeFile`, `runSql`, `importWxr`. Pole `$schema`
+(`https://playground.wordpress.net/blueprint-schema.json`) daje podpowiedzi w edytorze. Wtyczkę
+z dysku montuj (`--mount`) zamiast wystawiać ją przez serwer HTTP dla `installPlugin`.
 
-## Diagnostyka: serwer nie odpowiada po starcie
+Dobry blueprint: przypięte wersje, kroki od ogólnych do szczegółowych, krok kontrolny na końcu,
+żadnych haseł i kluczy w pliku (wartości przez `--define`).
 
-Jeśli `curl` po `wp-playground server --blueprint=... --port=PORT &` zwraca błąd połączenia zamiast
-kodu HTTP, najpierw sprawdź czas — inicjalizacja WordPressa w WASM trwa rzędu kilkunastu sekund
-(przepis 5.1 SKILL.md, 15 s w teście), nie jest to natychmiastowe jak lżejsze serwery (`caddy`/
-`frankenphp`). Odczekaj co najmniej tyle, ile trwało w teście referencyjnym, zanim uznasz, że coś
-poszło źle, i sprawdź log procesu (przekierowany do pliku, nie tylko stdout widoczny w ograniczonym
-oknie `run_program`) pod kątem błędów pobierania zależności sieciowych przy pierwszym uruchomieniu.
-
-## Wzorzec bezpiecznego zamykania serwera w skrypcie zadania
+## Migawka ZIP
 
 ```bash
-wp-playground server --blueprint=blueprint.json --port=18095 > serwer.log 2>&1 &
-SPID=$!
-sleep 15
-# ... praca z serwerem (curl, zrzut ekranu przegladarka, itp.) ...
-kill $SPID 2>/dev/null
-wait $SPID 2>/dev/null
+wp-playground build-snapshot --blueprint=blueprint.json --outfile=snap.zip --mount="$PWD/nexus-demo:/wordpress/wp-content/plugins/nexus-demo"
+unzip -l snap.zip | grep -E 'nexus-demo|\.ht\.sqlite'
 ```
-Ten sam wzorzec (uruchom w tle, zapamiętaj PID, poczekaj na gotowość, pracuj, `kill`+`wait` na
-koniec) obowiązuje dla każdego serwera HTTP uruchamianego w piaskownicy tego zadania — spójne z
-`caddy`/`frankenphp`/`syncthing` (patrz ich skille).
 
-## Zmienne środowiskowe `$WP_PLAYGROUND_*`
+Próba z 02.10.2026: 16,4 s, 37 MB, 3788 plików — cały WordPress, baza
+`wp-content/database/.ht.sqlite` i zamontowane pliki. Flaga to tylko `--outfile`. To archiwum demo,
+nie kopia do wdrożenia na hostingu z MySQL. Przed przekazaniem migawki dalej zmień hasło
+administratora z kroku `login` na unikalne.
 
-Zgodnie z konwencją widoczną u innych narzędzi Node CLI na tym serwerze (np. `web-ext` z
-`$WEB_EXT_*`), część opcji `wp-playground` bywa też ustawialna przez zmienne środowiskowe zamiast
-flag wiersza poleceń — przydatne przy współdzieleniu tej samej konfiguracji między kilkoma
-wywołaniami w jednym skrypcie zadania bez powtarzania długiej listy flag. Sprawdzaj `--help` danej
-podkomendy pod kątem wzmianek `$ZMIENNA` przy każdej opcji, zamiast zakładać nazwę przez analogię.
+## Diagnoza nieudanego blueprintu
 
-## Podkomenda `php` — uruchomienie samego silnika bez WordPressa
+```bash
+wp-playground run-blueprint --blueprint=b.json --verbosity=debug > d.log 2>&1; echo $?
+grep -nE 'Resolved WordPress|Error when executing|=== Std|not recognized' d.log
+```
 
-`wp-playground php` ma uruchamiać sam interpreter PHP.wasm (bez ładowania WordPressa) z opcjonalnie
-zamontowanymi katalogami (`--mount`/`--mount-dir`) i zdefiniowanymi stałymi (`--define`/
-`--define-bool`/`--define-number`). W tej sesji próba wywołania z samym `--mount` bez dodatkowego
-blueprintu/parametru wskazującego konkretny plik wejściowy **nie dała widocznego wyjścia** — pełna,
-potwierdzona składnia uruchomienia KONKRETNEGO skryptu przez tę podkomendę nie została ustalona w
-dostępnym czasie tej sesji. **Dla prostego uruchomienia skryptu PHP bez WordPressa na tym serwerze
-używaj zamiast tego `frankenphp php-cli skrypt.php`** (patrz jego skill) — to zweryfikowane,
-niezawodne narzędzie do dokładnie tego zadania; wracaj do `wp-playground php` tylko wtedy, gdy
-zależy Ci akurat na środowisku PHP.wasm z rozszerzeniami Playground (np. test zgodności z konkretną,
-niestandardową wersją PHP z listy `--php`, której `frankenphp` nie oferuje).
+Tryb `debug` pokazuje rzeczywiste wydanie WordPressa (`Resolved WordPress release URL`), punkty
+montowania VFS i numer kroku, który zawiódł; nieobsłużony wyjątek daje sekcje `=== Stdout ===`
+i `=== Stderr ===`. `Failed to find stale Playground temp dirs: … ENOENT` jest nieszkodliwe. Błąd
+schematu (`This property is not recognized`) pojawia się przed startem WordPressa.
 
-## Pełna lista wersji PHP dostępnych przez `--php`
+## Debugowanie wtyczki
 
-Potwierdzone bezpośrednio z `--help`: `8.5`, `8.4`, `8.3` (domyślna), `8.2`, `8.1`, `8.0`, `7.4`,
-`5.2`. Rozpiętość od bardzo nowego PHP 8.5 do archaicznego 5.2 czyni to narzędzie użytecznym do
-szybkiego sprawdzenia, czy stary kod wtyczki/motywu klienta (pisany dekadę temu) w ogóle URUCHAMIA
-SIĘ na nowoczesnym PHP, zanim zaplanuje się jego migrację — test niemożliwy do łatwego odtworzenia
-innym narzędziem na tym serwerze bez instalowania osobno każdej z tych ośmiu wersji PHP — realna
-oszczędność czasu przy audycie starszego kodu klienta przed decyzją o modernizacji.
+```bash
+wp-playground server --port=N --blueprint=blueprint.json --define-bool WP_DEBUG true --define-bool WP_DEBUG_DISPLAY true --mount=…
+```
 
-## Bezpieczeństwo materiału demonstracyjnego
+Błędy PHP pojawią się w treści strony. `--xdebug` dołącza Xdebug. Wtyczka bez nagłówka
+`Requires PHP` z kodem PHP 8 na PHP 7.4 aktywuje się, ale wywraca przy wczytaniu — po aktywacji
+zawsze sprawdź stronę. Macierz zgodności: ten sam blueprint z różnymi `preferredVersions.php`
+(7.4, 8.1, 8.3, 8.5).
 
-Domyślne hasło administratora ustawione krokiem `login` w przykładach tego skilla (`password`) jest
-CELOWO trywialne — to środowisko demonstracyjne, efemeryczne, znikające razem z procesem (albo
-eksportowane jawnie przez `build-snapshot`). Jeśli migawka `build-snapshot` ma trafić DALEJ niż do
-jednorazowego podglądu przez zespół Danaco (np. zostać przekazana klientowi jako punkt startowy) —
-zawsze nadpisz hasło w kroku `login` na coś unikalnego przed eksportem, żeby nie rozpowszechniać
-znanego, trywialnego hasła administratora w materiale, który może zostać uruchomiony przez kogoś
-innego.
+## Ograniczenia PHP-WASM i SQLite
+
+- Rozszerzenia wymagające kodu natywnego mogą być niedostępne — sprawdzaj `extension_loaded()`
+  w kroku kontrolnym przed założeniem zgodności z serwerem klienta.
+- Wydajność niższa niż natywny PHP — Playground nie nadaje się do testu wydajności.
+- System plików jest wirtualny; zmiany znikają z procesem, chyba że trafiają do zamontowanego
+  katalogu albo migawki.
+- SQLite przez warstwę tłumaczącą zapytania — wtyczki z SQL specyficznym dla MySQL testuj na MariaDB.
+
+| Kryterium | `wp-playground` | `wp` na MariaDB |
+|---|---|---|
+| start | kilkadziesiąt sekund, bez bazy | instalacja i baza danych |
+| stan | blueprint JSON, świeży przy każdym starcie | trwały |
+| zgodność z produkcją | przybliżona | pełna |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `wp-playground` · danaco-id-1119 · plik `references/blueprint-i-ograniczenia.md`

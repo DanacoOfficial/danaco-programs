@@ -32,11 +32,11 @@ odcieniu albo daje wariant do testu nagłówków. Nie służy do ukrywania puste
 
 ## Procedura dla tekstu z powtórzeniami
 
-1. Znajdź powtarzające się słowa (lematyzacja każdego wystąpienia lemmatyzatorem Morfeusz lub spaCy ze skilla `python-tekst-pl`).
+1. Znajdź powtarzające się słowa (lematyzacja każdego wystąpienia lemmatyzatorem Morfeusz lub spaCy w programie `python-tekst-pl`).
 2. Dla każdego unikatowego lematu wywołaj `tezaurus --json LEMAT` albo `scripts/lista-synonimow.sh LEMAT`.
 3. Wybierz zamiennik ręcznie lub heurystycznie z odpowiedniej grupy, uważając na rejestr stylistyczny.
 4. Podmień słowo w tekście z zachowaniem oryginalnej odmiany (liczba, przypadek, rodzaj). Ten krok wymaga dodatkowej pracy, bo `tezaurus` zwraca formę
-   podstawową synonimu, a nie odmienioną do kontekstu. Odmianę zapewnia `python-tekst-pl`, a łączliwość narzędzie `kolokacje` ze skilla `copy-slowo`.
+   podstawową synonimu, a nie odmienioną do kontekstu. Odmianę zapewnia `python-tekst-pl`, a łączliwość narzędzie `kolokacje` .
 5. Powtórz analizę (`copy-analiza`) i korektę (`copy-sprawdz`).
 
 ## Rejestr stylistyczny
@@ -66,8 +66,7 @@ Wynik zawsze sprawdź w kontekście zdania; tabela jest punktem wyjścia, a nie 
 - Zwraca synonimy w formie podstawowej; odmiana należy do użytkownika.
 - Nie zna kolokacji ani częstości; nie powie, który synonim jest naturalny w danym połączeniu.
 - Nie rozstrzyga sensu; grupy znaczeniowe nie mają opisów (pole `znaczenie` to `-`).
-- Dla synonimów z hierarchią znaczeń i definicjami użyj `python-tekst-pl` (Słowosieć 4.2), a dla rankowanych synonimów z częstością `synonimy` ze skilla
-  `copy-slowo`.
+- Dla synonimów z hierarchią znaczeń i definicjami użyj `python-tekst-pl` (Słowosieć 4.2), a dla rankowanych synonimów z częstością program `synonimy`.
 
 ## Kontrola jakości po podmianie
 

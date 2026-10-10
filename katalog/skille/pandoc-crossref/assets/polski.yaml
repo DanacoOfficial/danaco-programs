@@ -1,0 +1,18 @@
+# skill: pandoc-crossref
+# danaco-id: danaco-id-0428
+# program: pandoc-crossref
+# plik: assets/polski.yaml
+# Polskie podpisy i przedrostki odsyłaczy: pandoc --metadata-file=polski.yaml -F pandoc-crossref …
+lang: pl-PL
+figureTitle: Rysunek
+tableTitle: Tabela
+listingTitle: Listing
+figPrefix: rys.
+tblPrefix: tab.
+eqnPrefix: wzór
+lstPrefix: listing
+secPrefix: rozdz.
+linkReferences: true
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `pandoc-crossref` · danaco-id-0428 · plik `assets/polski.yaml`

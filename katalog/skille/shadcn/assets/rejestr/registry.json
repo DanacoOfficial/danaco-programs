@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "marka",
+  "homepage": "https://ui.marka.example",
+  "_danaco": "skill: shadcn · danaco-id: danaco-id-1102 · plik: assets/rejestr/registry.json",
+  "items": [
+    {
+      "name": "przycisk-zamow",
+      "type": "registry:component",
+      "title": "Przycisk Zamów",
+      "description": "Główna akcja zakupu: duży przycisk z polem dotyku 44 px.",
+      "registryDependencies": ["button"],
+      "files": [{ "path": "registry/marka/przycisk-zamow.tsx", "type": "registry:component" }]
+    }
+  ],
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill shadcn · danaco-id-1102 · plik assets/rejestr/registry.json"
+}

@@ -1,8 +1,8 @@
 ---
 name: python-tekst-pl
 description: "python-tekst-pl to Python z Morfeuszem 2 (SGJP: lematy i odmiana przez przypadki) oraz Słowosiecią 4.2 w pakiecie wn: synonimy, hiperonimy, antonimy i definicje po polsku. Bazę Słowosieci wskazuje nakładka, więc wn działa bez konfiguracji. Sięgaj po ten skill, gdy zlecenie brzmi: synonimy do tekstu reklamowego we własnym skrypcie, odmiana nazwy firmy przez przypadki, lematy fraz kluczowych, kategorie nadrzędne do nawigacji sklepu, znaczenia słowa z definicjami, analiza morfologiczna słów polskich. Szybkie synonimy z wiersza poleceń daje tezaurus lub synonimy, gotową odmianę fraz odmiana, a składnię, encje i tematy python-nlp-pl."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Morfeusz 2 i SGJP: BSD-2-Clause; Słowosieć (plWordNet) 4.2: licencja plWordNet; pakiet wn: MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie python-tekst-pl (nakładka ustawia bazę Słowosieci); pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie python-tekst-pl (nakładka ustawia bazę Słowosieci); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0442
   program: python-tekst-pl
@@ -68,7 +68,7 @@ slowosiec.synsets("dom")[1].lemmas()    # synonimy w drugim znaczeniu: lokum, ch
 
 | Element | Znaczenie |
 |---|---|
-| `x[2][1]` | lemat z wyniku `analyse`; bywa z dopiskiem po dwukropku („mieć:v1”), który odcinasz |
+| `x[2][1]` | lemat z wyniku `analyse`; bywa z dopiskiem po dwukropku („zamek:Sm3~a”), który odcinasz |
 | `x[2][2]` | tag morfologiczny, na przykład `subst:pl:inst:f`; `ign` oznacza słowo nieznane |
 | `generate(lemat)` | wszystkie formy; filtruj po tagu (`subst` to rzeczownik) |
 | `synsets(słowo)` | znaczenia uporządkowane według znaczeń, nie według popularności |
@@ -127,12 +127,12 @@ albo nieodmienną, i trzymaj się jej.
 **Przepis 5. Dopisek po dwukropku w lemacie**
 
 ```bash przepis
-python-tekst-pl -c "import morfeusz2; m=morfeusz2.Morfeusz(); print(any(':' in x[2][1] for x in m.analyse('miał')), sorted({x[2][1].split(':')[0] for x in m.analyse('miał')}))"
-# oczekiwane: True
-# oczekiwane: mieć
+python-tekst-pl -c "import morfeusz2; m=morfeusz2.Morfeusz(); print(sorted({x[2][1] for x in m.analyse('zamek')}), sorted({x[2][1].split(':')[0] for x in m.analyse('zamek')}))"
+# oczekiwane: zamek:Sm3~a
+# oczekiwane: ['zamek']
 ```
 
-Lemat bywa z dopiskiem po dwukropku („mieć:v1”). Dopisek odcinasz poleceniem `split(':')[0]`.
+Lemat bywa z dopiskiem po dwukropku („zamek:Sm3~a”, „rok:Sm3~lata”), który rozróżnia homonimy. Dopisek odcinasz poleceniem `split(':')[0]`.
 
 **Przepis 6. Formy rzeczownika wygenerowane z lematu**
 
@@ -187,7 +187,7 @@ python-tekst-pl $SKILL_DIR/scripts/formy.py dom --przypadek loc
 **Przepis 12. Brak form dla słowa niebędącego rzeczownikiem**
 
 ```bash przepis
-python-tekst-pl $SKILL_DIR/scripts/formy.py szybko 2>&1; echo kod=$?
+python-tekst-pl $SKILL_DIR/scripts/formy.py szybko 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: brak form rzeczownikowych
 # oczekiwane: kod=1
 ```
@@ -224,7 +224,7 @@ Nakładka zawsze ustawia bazę Słowosieci programu. Inną bazę wskażesz wył�
 **Przepis 16. Słowo bez znaczeń w Słowosieci**
 
 ```bash przepis
-python-tekst-pl $SKILL_DIR/scripts/synsety.py qwertyuiop 2>&1; echo kod=$?
+python-tekst-pl $SKILL_DIR/scripts/synsety.py qwertyuiop 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: brak znaczeń w Słowosieci
 # oczekiwane: kod=1
 ```
@@ -232,7 +232,7 @@ python-tekst-pl $SKILL_DIR/scripts/synsety.py qwertyuiop 2>&1; echo kod=$?
 **Przepis 17. Skrypt lematy.py bez słów kończy się błędem**
 
 ```bash przepis
-python-tekst-pl $SKILL_DIR/scripts/lematy.py < /dev/null 2>&1; echo kod=$?
+python-tekst-pl $SKILL_DIR/scripts/lematy.py < /dev/null 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: podaj słowa jako argumenty albo na standardowym wejściu
 # oczekiwane: kod=1
 ```
@@ -242,7 +242,7 @@ Pusty strumień wejścia nie jest cichym sukcesem: skrypt zwraca kod 1 i komunik
 **Przepis 18. Przypadek spoza listy jest odrzucany**
 
 ```bash przepis
-python-tekst-pl $SKILL_DIR/scripts/formy.py dom --przypadek xyz 2>&1; echo kod=$?
+python-tekst-pl $SKILL_DIR/scripts/formy.py dom --przypadek xyz 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # opcja-spoza-pomocy: --przypadek — scripts/formy.py (argparse, wartości nom, gen, dat, acc, inst, loc, voc)
 # oczekiwane: invalid choice
 # oczekiwane: kod=2
@@ -251,7 +251,7 @@ python-tekst-pl $SKILL_DIR/scripts/formy.py dom --przypadek xyz 2>&1; echo kod=$
 **Przepis 19. Limit znaczeń musi być dodatni**
 
 ```bash przepis
-python-tekst-pl $SKILL_DIR/scripts/synsety.py dom --limit 0 2>&1; echo kod=$?
+python-tekst-pl $SKILL_DIR/scripts/synsety.py dom --limit 0 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # opcja-spoza-pomocy: --limit — scripts/synsety.py (argparse, liczba całkowita, domyślnie 10)
 # oczekiwane: --limit musi być dodatni
 # oczekiwane: kod=2
@@ -391,11 +391,10 @@ Przypadki o identycznej formie łączy kropka (`nom.voc`), więc filtr po przypa
 
 - Nie bierz pierwszego synsetu bez sprawdzenia definicji: kolejność wynika ze znaczeń, a nie z częstości użycia.
 - Nie bierz pierwszej interpretacji z `analyse`: Morfeusz zwraca wszystkie, a pierwsza bywa nietypowa.
-- Nie zostawiaj dopisku po dwukropku w lemacie przy zliczaniu: „mieć:v1” i „mieć” policzą się osobno.
+- Nie zostawiaj dopisku po dwukropku w lemacie przy zliczaniu: „zamek:Sm3~a” i „zamek:Sm3~u” policzą się osobno.
 - Nie ustawiaj `WN_DATA_DIR`, żeby zmienić bazę: nakładka ją zignoruje, użyj `TEKST_PL_WN_DATA_DIR`.
 - Nie odmieniaj całych fraz funkcją `generate`: odmienia pojedyncze słowa, a zgodę wyrazów w frazie robi `odmiana`.
 - Nie zakładaj odmiany nazwy firmy: słowo z tagiem `ign` odmieniasz według ustaleń z klientem.
-- Nie cytuj definicji ze Słowosieci bez podania źródła.
 - Nie uruchamiaj `pip install` ani nie buduj własnego środowiska: program ma je gotowe.
 
 ## 11. Lista kontrolna przed oddaniem tekstu
@@ -416,7 +415,7 @@ Zlecenie: „Dobierz synonim słowa dom do nagłówka oferty i odmień go w dope
 3. Synonimy tego znaczenia to między innymi „lokum” i „chata”; wybierasz „lokum”.
 4. `python-tekst-pl $SKILL_DIR/scripts/formy.py lokum --przypadek gen` podaje formę dopełniacza.
 5. Sprawdzasz wybrany synonim programem `synonimy` pod kątem rejestru: „chata” jest potoczna, więc w ofercie nie pasuje.
-6. W raporcie zapisujesz wybrane znaczenie, synonim, formę oraz źródło definicji.
+6. W raporcie zapisujesz wybrane znaczenie, synonim i formę.
 
 Indeksy znaczeń w tym przykładzie pochodzą z przepisów 3 i 14. Przy innym słowie wyznacz je od nowa, bo kolejność zależy od słowa.
 
@@ -445,7 +444,7 @@ Nie edytuj ich w katalogu skilla. Skopiuj do katalogu projektu i zmieniaj tam.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| lemat „mieć:v1” zamiast „mieć” | dopisek po dwukropku | `lemat.split(":")[0]` |
+| lemat „zamek:Sm3~a” zamiast „zamek” | dopisek po dwukropku | `lemat.split(":")[0]` |
 | dziwny pierwszy wynik `analyse` | Morfeusz zwraca wszystkie interpretacje | przejrzyj wszystkie, nie tylko `[0]` |
 | synonimy nie pasują do znaczenia | `synsets(słowo)[0]` nie jest głównym sensem | sprawdź `definition()` i `lemmas()` |
 | `ign` przy nazwie firmy | słowo nieznane słownikowi | ustal z klientem formę odmienną lub nieodmienną |
@@ -472,7 +471,6 @@ Nie edytuj ich w katalogu skilla. Skopiuj do katalogu projektu i zmieniaj tam.
 3. Nazwy własne (`ign`): ustalona z klientem forma odmienna lub nieodmienna.
 4. Odmienione formy zgodne z przypadkiem (tag).
 5. Wybrane synonimy przeszły kontrolę częstości i rejestru (`synonimy`).
-6. Przy cytowaniu definicji podane źródło (Słowosieć).
 
 ## 17. Łączenie z innymi programami
 
@@ -482,14 +480,9 @@ Nie edytuj ich w katalogu skilla. Skopiuj do katalogu projektu i zmieniaj tam.
 - `python-nlp-pl`: składnia, encje i tematy.
 - `typograf`, `hunspell`: typografia i pisownia.
 
-## 18. Licencja programu
-
-Morfeusz 2 (SGJP): licencja BSD-podobna z zachowaniem informacji o autorach. Słowosieć (plWordNet) 4.2: licencja plWordNet, która dopuszcza
-użycie komercyjne; cytując definicje w materiale, podaj źródło. Pakiet `wn`: MIT. Dobór słowa bez cytowania nie rodzi obowiązków.
-
 ## 19. Pliki paczki
 
-- `references/morfeusz-i-slowosiec.md` — sięgnij przy własnych skryptach: struktura wyników `analyse` i `generate`, tagi, nazwy nieznane, API `wn`, zmienne środowiska, licencje.
+- `references/morfeusz-i-slowosiec.md` — sięgnij przy własnych skryptach: struktura wyników `analyse` i `generate`, tagi, nazwy nieznane, API `wn`, zmienne środowiska.
 - `scripts/lematy.py` — lematy słów Morfeuszem 2 (argumenty lub standardowe wejście).
 - `scripts/formy.py` — formy rzeczownika wygenerowane z lematu, z filtrem przypadka.
 - `scripts/synsety.py` — znaczenia słowa w Słowosieci z synonimami i definicjami.

@@ -1,9 +1,7 @@
 ---
 name: dekompilacja-android
 description: "Dekompilacja i inspekcja artefaktów Androida/JVM dwoma narzędziami o różnej głębi: `apktool` (APK ↔ zasoby/AndroidManifest.xml/smali — do modyfikacji i ponownego złożenia APK) oraz `jadx` (APK/DEX/JAR/.class → czytelny kod źródłowy Java). Sięgaj po ten skill, gdy zadanie brzmi „rozpakuj ten APK i pokaż manifest/zasoby\", „podmień zasób w aplikacji i złóż ją ponownie\", „zdekompiluj ten JAR/APK do czytelnej Javy\", „co robi ta biblioteka bez źródeł\", „sprawdź, czy w aplikacji klienta jest ślad konkretnej funkcji/uprawnienia\" — czyli inżynieria odwrotna kodu Java/Kotlin/Android, różna od dekompilacji binarek natywnych C/C++/Rust (do tego `ghidra-headless`, skill osobny)."
-license: >
-  apktool — Apache License 2.0 (potwierdzone banerem `apktool --version`). jadx — Apache License
-  2.0 (potwierdzone plikiem LICENSE w katalogu instalacji). Obie wolne, komercyjne bez ograniczeń.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # dekompilacja-android — apktool i jadx
@@ -420,17 +418,7 @@ rozpakowany do wskazanego katalogu i będzie reużyty przy kolejnych wywołaniac
   potwierdzaniu klientowi, że oryginalny plik nie został zmieniony podczas samej inspekcji
   (`apktool d`/`jadx -d` nie modyfikują pliku wejściowego).
 
-## 9. Licencja
-
-- **apktool**: Apache License 2.0 (baner `apktool --version`: „Apache License 2.0
-  (https://www.apache.org/licenses/LICENSE-2.0)"), autorzy Ryszard Wiśniewski i Connor Tumbleson.
-- **jadx**: Apache License 2.0 (plik `LICENSE` w `/danaco-nexus/danaco-programs/kod/jadx/program/`).
-
-Obie wolne, komercyjne bez ograniczeń. Żadne modele AI ani dane zewnętrzne z osobną licencją nie
-są zaangażowane — framework zastępczy `apktool` (sekcja 3) jest częścią tego samego pliku JAR na
-tej samej licencji Apache 2.0.
-
-## 10. Materiały uzupełniające
+## 9. Materiały uzupełniające
 
 - `scripts/buduj-apk.sh` — gotowy skrypt budujący minimalny, testowy APK narzędziami
   `aapt2`/`d8`/`zip` z Android SDK, dokładnie wg przepisu w sekcji 5 — gotowy do uruchomienia wprost

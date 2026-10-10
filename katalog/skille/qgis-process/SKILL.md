@@ -1,8 +1,8 @@
 ---
 name: qgis-process
 description: "qgis_process (QGIS 3.40.15 LTR): algorytmy QGIS, GDAL i GRASS uruchamiane z wiersza poleceń, bez okna: bufory, centroidy, przecięcia, reprojekcja, operacje na rastrach. OBOWIĄZKOWO użyj, gdy trzeba wykonać analizę przestrzenną warstwy, policzyć bufor wokół obiektów, przeciąć dwie warstwy, przeliczyć układ współrzędnych albo przetworzyć shapefile lub GeoJSON konkretnym algorytmem Processing. Na serwerze wymaga zmiennej QT_QPA_PLATFORM=offscreen, a dla algorytmów gdal i grass także ścieżki PYTHONPATH. Do prostych konwersji formatów wystarczy ogr2ogr, a do wieloetapowej analizy w kodzie python-geo."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program qgis_process (QGIS): GPL-2.0-or-later"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dane, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0203
   program: qgis_process
@@ -439,14 +439,6 @@ Tak, czyta formaty obsługiwane przez GDAL.
 - `scripts/qgis.sh`: uruchom nim `qgis_process`, żeby mieć ustawioną platformę offscreen, `--no-python` albo
   (z opcją `--gdal`) ścieżkę Pythona dla algorytmów GDAL.
 - `scripts/dane-probne.sh`: uruchom go, żeby zapisać trzy małe warstwy GeoJSON do prób i przepisów.
-
-## Licencja programu
-
-`qgis_process` należy do QGIS wydawanego na licencji GPL-2.0 lub nowszej (według pliku
-`/usr/share/doc/qgis/copyright` dla głównego kodu). Plik copyright dokumentuje także licencje dołączonych
-zasobów kartograficznych i przykładowych; dotyczą one konkretnych plików danych w dystrybucji, a nie silnika
-Processing używanego w tym skillu. Wyniki analizy nie dziedziczą licencji programu; licencję danych wejściowych
-(na przykład ODbL dla OpenStreetMap, z obowiązkiem atrybucji) trzeba zachować w publikacji.
 
 ---
 

@@ -25,7 +25,6 @@ lub zwraca zepsuty JSON.
 7. Piaskownica agenta
 8. Pomiary
 9. Pułapki
-10. Licencja
 
 ## 1. Co wyciąga dembrandt
 
@@ -133,12 +132,6 @@ Strona python.org: 9,3 s. Lokalna strona testowa: 8 s w jednym pomiarze. Dla `--
 | niepełna paleta na wolnej stronie | strona nie zdążyła się wyrenderować | `--slow` |
 | brak ciemnych kolorów | domyślny przebieg jasny | `--dark-mode` |
 | kod 2 z `--compare` | nieczytelny plik bazowy | odtwórz bazę |
-
-## 10. Licencja
-
-Narzędzie ma płatny poziom synchronizacji z kontem usługi (`--key`, zmienna `DEMBRANDT_KEY`), ale pełna ekstrakcja
-lokalna i wszystkie formaty eksportu działają bez klucza; płatna funkcja dotyczy tylko zapisu wyników w chmurze.
-Przed użyciem w projekcie komercyjnym na dużą skalę sprawdź aktualny regulamin dostawcy.
 
 ---
 

@@ -1,0 +1,19 @@
+# skill: zizmor · danaco-id-0092 · program: zizmor · plik: assets/workflow-podatny.yml
+# Workflow z czterema typowymi lukami: pull_request_target z checkoutem kodu PR, write-all,
+# tytuł PR wstawiony w run:, akcja bez przypięcia do hasha i poświadczenia w workspace.
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions: write-all
+jobs:
+  komentarz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          echo "Nowy PR: ${{ github.event.pull_request.title }}"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zizmor` · danaco-id-0092 · plik `assets/workflow-podatny.yml`

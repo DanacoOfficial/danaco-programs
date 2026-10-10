@@ -1,9 +1,7 @@
 ---
 name: profilery-wydajnosci
 description: "Pakiet kompetencji wydajności kodu: metoda (cel w liczbach, linia bazowa, badanie skalowania O(n)/O(n²), profil, prawo Amdahla, pomiar przed/po z niepewnością) i profilery na serwerze – py-spy, scalene i memray (Python, CPU na linie i pamięć), V8 --cpu-prof i 0x (Node.js, także serwer pod obciążeniem autocannon), pprof (Go, CPU i alokacje z benchmarków), perf przez sudo i valgrind callgrind (natywne), hyperfine; gotowe skrypty z czytelną tabelą SELF/TOTAL w terminalu, porównaniem czasów z testem istotności i kontrolą identyczności wyniku oraz dopasowaniem wykładnika złożoności. Sięgaj po ten skill przy „dlaczego to jest wolne”, „co zjada CPU”, „zrób flame graph”, „profil linia po linii”, „gdzie program alokuje pamięć”, „czy ta optymalizacja coś dała”, „jak to się skaluje dla większych danych”, „serwer nie wyrabia pod obciążeniem”, przed optymalizacją kodu klienta i gdy trzeba dowieść liczbami, który fragment warto przepisać."
-license: >
-  0x — MIT. scalene — Apache-2.0. py-spy — MIT. memray — Apache-2.0. hyperfine — MIT/Apache-2.0.
-  Go pprof — BSD-3-Clause. valgrind — GPL-2.0. perf — GPL-2.0.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # Profilery wydajności – pakiet inżyniera wydajności

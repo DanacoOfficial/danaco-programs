@@ -1,7 +1,7 @@
 ---
 name: klienci-zewnetrznych-api-obrazu
 description: "Dwa bezpłatne klienty zewnętrznych API obrazu: `colormind` (domyka paletę 5 barw z 1–2 kolorów marki, bez klucza; JSON, próbnik PNG, modele tematyczne) i `europeana` (wyszukiwanie i pobieranie dzieł z otwartą licencją — PD, CC0, CC-BY, CC-BY-SA — z europejskich muzeów i bibliotek cyfrowych, z metadanymi licencji do cytowania; bez klucza działa na publicznym kluczu demonstracyjnym). Sięgaj po ten skill przy: propozycji palety barw do identyfikacji lub interfejsu z koloru marki, materiale ilustracyjnym z domeny publicznej z muzeów europejskich (plakaty, grafiki, malarstwo, fotografia archiwalna) z pewną licencją."
-license: "Skrypty własne (Python, napisane na serwerze). Usługi: Colormind (publiczne, bezpłatne API), Europeana (bezpłatne API; licencja każdego materiału w jego metadanych)."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # klienci-zewnetrznych-api-obrazu — colormind i europeana
@@ -236,8 +236,3 @@ pochodzenia.
 - [ ] Paleta: role przypisane, pary tekstowe ≥ 4,5 (UI ≥ 3), dokładne kolory marki podmienione.
 - [ ] Europeana: licencja obiektu sprawdzona w JSON, rozdzielczość pasuje do celu, źródło zapisane.
 - [ ] Pobieranie zawsze z `timeout`; brak sekretów w poleceniach i logach.
-
-## Licencja
-
-Skrypty własne serwera. Colormind – publiczne bezpłatne API. Europeana – bezpłatne API; licencja
-każdego materiału jest w jego metadanych (PD, CC0, CC-BY, CC-BY-SA) i to ona rozstrzyga o użyciu.

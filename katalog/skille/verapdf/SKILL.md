@@ -1,104 +1,121 @@
 ---
 name: verapdf
-description: "veraPDF — referencyjny walidator PDF/A (profile 1–4, warianty a/b/u/f/e) i PDF/UA (dostępność, profile ua1/ua2) oraz WTPDF, z raportem tekstowym, XML, JSON albo HTML i trybem wsadowym/rekurencyjnym. Sięgaj po ten skill, gdy pada „sprawdź, czy ten PDF spełnia PDF/A\", „zwaliduj dostępność PDF (PDF/UA) przed publikacją\", „przygotuj dowód zgodności archiwalnej przed wysyłką do drukarni/urzędu\", „zbuduj raport walidacji wielu plików PDF naraz\", „jak wygenerować PDF/A, który przejdzie walidację\" — czyli formalna kontrola zgodności ISO gotowego pliku PDF, w odróżnieniu od ogólnej kontroli strukturalnej/naprawy (`pdfcpu`, `qpdf`) czy tworzenia PDF od zera."
-license: veraPDF — podwójna licencja GNU General Public License v3 oraz Mozilla Public License v2 (lub późniejsza), do wyboru. Użycie komercyjne dozwolone pod warunkami jednej z tych licencji (MPL 2.0 jest zwykle wygodniejsza dla integracji z oprogramowaniem własnościowym niż GPL).
+description: "verapdf 1.30.2 to referencyjny walidator PDF/A (profile 1–4, warianty a, b, u, e, f) i PDF/UA (ua1, ua2) oraz WTPDF, z raportem tekstowym, XML, JSON albo HTML, trybem wsadowym i rekurencyjnym dla katalogów. Sam niczego nie naprawia — wskazuje klauzule ISO, które plik łamie. Używaj zawsze, gdy pada: sprawdź, czy PDF spełnia PDF/A przed archiwum, urzędem albo sądem, zwaliduj dostępność PDF (PDF/UA), raport zgodności dla klienta, bramka jakości partii plików PDF, dlaczego PDF/A nie przechodzi. Ogólna poprawność struktury PDF to qpdf --check lub pdfcpu validate, wytworzenie PDF/A typst, weasyprint, unoconvert albo ocrmypdf."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0469
+  program: verapdf
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "1.30.2"
 ---
 
-# veraPDF — walidacja PDF/A i PDF/UA oraz droga do zgodnego pliku
+# verapdf
 
-veraPDF 1.30.2 (`/danaco-nexus/danaco-programs/bin/verapdf`, Java) — walidator wzorcowy (używany przez archiwa
-i urzędy). Sam niczego nie naprawia: mówi, które klauzule ISO plik łamie. Ten skill łączy walidację
-z wiedzą, **jak wygenerować plik zgodny** w narzędziach serwera. Sprawdzone 02.10.2026 na
-danaco-nexus (pliki próbne w `$TMPDIR`); walidacja jednej strony 0,8 s.
+Walidator wzorcowy używany przez archiwa i urzędy. Każde uruchomienie to start Javy (1–3 s); wiele
+plików podawaj naraz albo katalogiem z `-r`. PDF/A i PDF/UA to niezależne zestawy reguł — plik może
+spełniać jeden, a drugi nie.
 
-## 1. Który standard i profil
+## Na tym serwerze
 
-| Potrzeba | Profil (`--flavour`) | Co wymusza |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `verapdf` → nakładka na JDK 21 (konfiguracja poza katalogiem domowym) |
+| wersja | veraPDF 1.30.2 |
+| kody wyjścia | 0 zgodny; 1 niezgodny; 4 brak pliku; 7 plik nie jest poprawnym PDF |
+| bez `--flavour` | profil z deklaracji w XMP pliku; brak deklaracji → 1b |
+
+Kiedy co innego: struktura i naprawa PDF — `qpdf --check`, `pdfcpu validate`; preflight drukarni
+(spad, CMYK, rozdzielczość) — `danaco-preflight`; wytworzenie PDF/A — `typst --pdf-standard a-2b`,
+`weasyprint --pdf-variant pdf/a-2b`, `unoconvert --filter-option SelectPdfVersion=2`, `ocrmypdf`.
+
+## Profile
+
+| Potrzeba | `--flavour` |
+|---|---|
+| archiwum, e-urząd, sąd, „PDF/A” bez szczegółów | `2b` |
+| starszy system żąda PDF/A-1 (bez przezroczystości) | `1b` |
+| PDF z załącznikiem (XML e-faktury, arkusz) | `3b` |
+| tekst wyszukiwalny i kopiowalny z gwarancją | `2u` |
+| dostępność (EAA, administracja) | `ua1` (`ua2` dla PDF 2.0) |
+| wszystkie profile | `verapdf -l` |
+
+## Przepisy
+
+### Zgodny, niezgodny i podsumowanie reguł
+
+```bash przepis
+printf '#set document(title: "Umowa")\n#set text(lang: "pl")\n= Umowa\nTreść.\n' > d.typ
+typst compile --ignore-system-fonts --pdf-standard a-2b d.typ archiwum.pdf
+typst compile --ignore-system-fonts d.typ zwykly.pdf
+verapdf --flavour 2b --format text archiwum.pdf | cut -c1-4
+verapdf --flavour 2b zwykly.pdf > raport.xml 2>/dev/null || echo kod=$?
+python3 $SKILL_DIR/scripts/podsumuj-raport.py < raport.xml | sed "s#$PWD/##" || true
+# oczekiwane: PASS
+# oczekiwane: kod=1
+# oczekiwane: zwykly.pdf: NIEZGODNY z PDF/A-2b validation profile
+# oczekiwane: 6.6.4-1 [1x] The PDF/A version and conformance level
+# limit: 300
+```
+
+Raport tekstowy podaje tylko PASS albo FAIL. `scripts/podsumuj-raport.py` czyta raport XML
+(domyślny format) i wypisuje niezaliczone klauzule z liczbą wystąpień i opisem; kod skryptu:
+0 wszystkie zgodne, 1 są niezgodne, 2 błąd parsowania.
+
+### PDF/UA i raport HTML dla klienta
+
+```bash przepis
+printf '#set document(title: "Umowa")\n#set text(lang: "pl")\n= Umowa\nTreść.\n' > d.typ
+typst compile --ignore-system-fonts --pdf-standard ua-1 d.typ dostepny.pdf
+verapdf --flavour ua1 --format text dostepny.pdf | cut -c1-4
+verapdf --flavour ua1 --format html dostepny.pdf > raport.html 2>/dev/null; grep -c -i '<html' raport.html
+# oczekiwane: PASS
+# oczekiwane: 1
+# limit: 300
+```
+
+### Partia plików i kody błędów
+
+```bash przepis
+printf '= A\n' > a.typ; mkdir -p partia
+typst compile --ignore-system-fonts --pdf-standard a-2b a.typ partia/a.pdf
+typst compile --ignore-system-fonts a.typ partia/b.pdf
+verapdf --flavour 2b -r partia 2>/dev/null > partia.xml || true
+python3 $SKILL_DIR/scripts/podsumuj-raport.py < partia.xml | sed 's#.*/partia/##' | cut -c1-14 || true
+verapdf brak.pdf > /dev/null 2>&1 || echo kod-brak=$?
+printf 'to nie pdf' > x.pdf; verapdf x.pdf > /dev/null 2>&1 || echo kod-zly=$?
+verapdf -f text a.pdf 2>&1 | grep -o 'Illegal --flavour argument:text' || true
+# oczekiwane: a.pdf: ZGODNY
+# oczekiwane: b.pdf: NIEZGOD
+# oczekiwane: kod-brak=4
+# oczekiwane: kod-zly=7
+# oczekiwane: Illegal --flavour argument:text
+# limit: 300
+```
+
+`-f` to `--flavour` (profil), nie format; format raportu tylko długo: `--format text|xml|json|html`.
+`-o` to `--off` (wyłącza walidację), nie plik wyjściowy — raport zapisuj przekierowaniem. W potoku
+`verapdf … | grep` kod wyjścia dotyczy `grep`; kod veraPDF bierz z przekierowania do pliku.
+
+## Najczęstsze niezgodności
+
+| Klauzula | Znaczenie | Naprawa |
 |---|---|---|
-| archiwum, e-urząd, sąd, „PDF/A” bez szczegółów — nowy dokument | **`2b`** | osadzone kroje, profil kolorów (OutputIntent), metadane XMP zgodne z Info, brak szyfrowania, JS, treści zewnętrznych; dopuszcza przezroczystość i JPEG2000 |
-| instytucja żąda „PDF/A-1” (starsze systemy) | `1b` | jak 2b, ale **bez przezroczystości** |
-| dokument z załączonym plikiem źródłowym (XML e-faktury, arkusz) | `3b` | jak 2b + dowolne załączniki |
-| archiwum z wyszukiwaniem i kopiowaniem tekstu | `2u` | 2b + mapa Unicode dla każdego znaku |
-| archiwum dostępne (tagowanie, kolejność czytania) | `2a` | 2u + pełna struktura tagów |
-| dostępność dokumentu publikowanego (EAA, administracja) | **`ua1`** (`ua2` dla PDF 2.0) | tagi, alternatywny tekst, język, tytuł wyświetlany |
-| nie wiadomo | bez `--flavour` | veraPDF czyta deklarację z XMP; plik bez deklaracji → `1b` |
+| 6.6.4-1 (PDF/A-2) | brak identyfikacji PDF/A w XMP | wytwarzaj od razu w wariancie PDF/A |
+| 6.7.2 / 6.6.2 | brak metadanych XMP | jw. albo konwersja `gs` |
+| 6.1.3 | brak `ID` w trailerze albo szyfrowanie | wariant PDF/A; `qpdf --decrypt` za zgodą właściciela |
+| 6.2.3 / 6.2.4 | DeviceRGB bez OutputIntent | wariant PDF/A albo `gs` z profilem sRGB |
+| 6.2.8-3 | obraz z `Interpolate true` | WeasyPrint: CSS `image-rendering: crisp-edges` |
+| 6.3.x | krój nieosadzony | osadzanie w generatorze (`pdffonts`: `emb yes`) |
+| PDF/UA 7.1-9 | brak tytułu dokumentu | tytuł w źródle, wariant UA |
+| PDF/UA 7.3 | obraz bez tekstu alternatywnego | `alt` w źródle |
 
-PDF/A i PDF/UA to **niezależne** zestawy reguł — plik może spełniać jeden, nie spełniać drugiego
-(sprawdzone niżej). Gdy klient wymaga obu: generuj wariant łączony (`pdf/a-2a` lub `ua-1` + konwersja)
-i waliduj **dwa razy**.
+## Pliki paczki
 
-## 2. Jak uzyskać zgodny plik — zmierzone
+- `scripts/podsumuj-raport.py` — podsumowanie raportu XML (wynik, profil, niezaliczone klauzule z liczbą wystąpień); użyj w bramce jakości przed wysyłką i przy diagnozie, dlaczego plik nie przechodzi.
 
-| Źródło | Polecenie | Wynik veraPDF |
-|---|---|---|
-| WeasyPrint bez wariantu | `weasyprint a.html a.pdf` | FAIL 1b (8 reguł: brak XMP, ID, OutputIntent…) |
-| WeasyPrint PDF/A-2b, HTML z obrazem | `weasyprint --pdf-variant pdf/a-2b a.html a.pdf` | **FAIL 2b**: 6.2.8-3 — obraz z `Interpolate true` |
-| to samo + CSS `img{image-rendering:pixelated}` | | **PASS 2b** |
-| WeasyPrint PDF/UA-1 | `weasyprint --pdf-variant pdf/ua-1 a.html a.pdf` | **PASS ua1**, FAIL 2b |
-| Typst | `typst compile --pdf-standard a-2b d.typ` | **PASS 2b** |
-| Typst PDF/UA | `typst compile --pdf-standard ua-1 d.typ` | **PASS ua1** |
-| LibreOffice / carbone | `soffice --convert-to 'pdf:writer_pdf_Export:{"SelectPdfVersion":{"type":"long","value":"2"}}'` | **PASS 2b** (skill `carbone-render`) |
-| LaTeX (tectonic) | `pdfx` nie działa → konwersja `gs` (skill `gs`, przepis PDF/A) | PASS 2b po konwersji, FAIL przed |
-| dowolny PDF | `gs -dPDFA=2 …` z `PDFA_def.ps` i profilem sRGB (skill `gs`) | PASS 2b; gs przy braku profilu kończy się kodem 0 mimo porażki — zawsze waliduj |
+---
 
-Wniosek: **generuj od razu w wariancie PDF/A** (WeasyPrint, Typst, LibreOffice), a gs traktuj jako
-konwersję ratunkową — przelicza kolory i przekodowuje obrazy (możliwa utrata jakości zdjęć).
-
-## 3. Walidacja i raport
-
-```bash
-verapdf plik.pdf                                   # profil z deklaracji w pliku (lub 1b)
-verapdf --flavour 2b plik.pdf                      # wskazany profil
-verapdf --flavour 2b plik.pdf 2>/dev/null | python3 /danaco-nexus/danaco-programs/katalog/skille/verapdf/references/podsumuj_raport.py
-verapdf --flavour ua1 --format html plik.pdf > raport.html     # raport dla klienta/audytora
-verapdf --flavour 2b -r katalog/ 2>/dev/null | python3 …/podsumuj_raport.py   # wiele plików
-verapdf --password HASLO plik.pdf                  # PDF z hasłem użytkownika
-verapdf -l                                         # wszystkie profile (1a…4e, ua1, ua2, wt1r, wt1a)
-```
-`references/podsumuj_raport.py` zamienia raport XML na: plik, wynik, profil, liczba reguł i lista
-niezaliczonych klauzul z liczbą wystąpień i opisem. Przykład (sprawdzony):
-```
-a2b.pdf: NIEZGODNY z PDF/A-2b validation profile (reguly: 143 OK, 1 bledne; kontrole bledne: 1)
-  - ISO 19005-2:2011 6.2.8-3 [1x] If an Image dictionary contains the Interpolate key, its value shall be false…
-```
-Kod skryptu: 0 — wszystkie zgodne, 1 — niezgodne, 2 — błąd parsowania/szyfrowanie.
-
-**Kody wyjścia veraPDF** (sprawdzone): 0 — zgodny, 1 — niezgodny, 4 — brak pliku, 7 — plik nie jest
-poprawnym PDF. Przy potoku `verapdf … | grep` `$?` dotyczy `grep` — kod bierz z `> plik; echo $?`.
-
-**Pułapki flag:** `-f` to `--flavour` (profil), nie format (`-f text` → `Illegal --flavour
-argument:text`); format raportu tylko długo: `--format text|xml|json|html`. `-o` to `--off`
-(wyłącza walidację), nie plik wyjściowy — raport zapisuj przekierowaniem `>`.
-
-## 4. Najczęstsze niezgodności i naprawa
-
-| Klauzula (PDF/A-1/2) | Znaczenie | Naprawa |
-|---|---|---|
-| 6.7.2 / 6.6.2 brak `Metadata` | brak XMP | generuj w wariancie PDF/A; gs z `PDFA_def.ps` |
-| 6.7.3 Title/Producer ≠ XMP | Info i XMP rozbieżne | jw. — nie edytuj metadanych ręcznie po fakcie |
-| 6.1.3 brak `ID` w trailerze | generator bez identyfikatora | jw.; `qpdf` nie wystarczy |
-| 6.2.3 / 6.2.4 DeviceRGB bez OutputIntent | brak profilu kolorów | wariant PDF/A albo gs z sRGB |
-| 6.3.x krój nieosadzony | `pdffonts` → `emb no` | osadzanie w generatorze; zamiana kroju |
-| 6.2.8-3 `Interpolate` | wygładzanie obrazu | WeasyPrint: `image-rendering: pixelated` |
-| 6.4 przezroczystość (tylko PDF/A-1) | cienie, półprzezroczyste obrazy | profil 2b albo spłaszczenie |
-| 6.1.3 (Encrypt w trailerze) | PDF/A zabrania szyfrowania | `qpdf --decrypt` (za zgodą właściciela) |
-| PDF/UA 7.1 `DisplayDocTitle` | tytuł nie wyświetlany | `<title>`/`set document(title:)` w źródle, wariant UA |
-| PDF/UA 7.3 obraz bez `Alt` | brak tekstu alternatywnego | `alt` w HTML, opis obrazu w źródle |
-
-## 5. Bramka przed wysyłką
-
-```bash
-for f in wyniki/*.pdf; do
-  verapdf --flavour 2b "$f" > "$TMPDIR/v.xml" 2>/dev/null
-  python3 /danaco-nexus/danaco-programs/katalog/skille/verapdf/references/podsumuj_raport.py < "$TMPDIR/v.xml" || echo "DO POPRAWY: $f"
-done
-```
-Do dokumentacji dla klienta dołącz raport HTML i datę walidacji z wersją veraPDF (`verapdf --version`).
-
-## 6. Łączenie z innymi programami
-
-`weasyprint`, `typst`, `quarto` (format typst), `carbone-render`/`soffice`, `tectonic` + `gs` —
-generowanie; `pdffonts`, `pdfinfo` (skill `pdftotext`) — szybka wstępna kontrola krojów i wersji;
-`qpdf`/`pdfcpu` — naprawa struktury; `pa11y`/`axe` — dostępność HTML przed eksportem do PDF/UA.
-
-Licencja: veraPDF — GPL-3.0+ lub MPL-2.0 (do wyboru); raporty i walidowane pliki nie podlegają licencji.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `verapdf` · danaco-id-0469 · plik `SKILL.md`

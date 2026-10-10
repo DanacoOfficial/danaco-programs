@@ -1,0 +1,18 @@
+# skill: hledger · danaco-id-0142 · plik: assets/bank.rules
+# Reguły importu wyciągu CSV z polskiego banku: średnik, przecinek dziesiętny, waluta po kwocie.
+skip 1
+separator ;
+fields date, description, kwota
+decimal-mark ,
+amount %kwota zł
+account1 Aktywa:Bank
+account2 Nieprzypisane
+
+if Biedronka|Lidl|Żabka
+  account2 Koszty:Żywność
+
+if Wpłata
+  account2 Przychody:Usługi
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `hledger` · danaco-id-0142 · plik `assets/bank.rules`

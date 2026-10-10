@@ -1,8 +1,8 @@
 ---
 name: copy-szablon
-description: "copy-szablon: szkielety polskich tekstów reklamowych według modeli AIDA, PAS, FAB, 4U i BAB, a także opis produktu, hero strony, e-mail, Google Ads i Meta Ads, wraz z limitami znaków platform; wynik na standardowym wyjściu, z polami w nawiasach kwadratowych do uzupełnienia. OBOWIĄZKOWO użyj na początku pisania tekstu sprzedażowego według formuły, przy nowym opisie produktu, landingu lub reklamie oraz do sprawdzenia limitów znaków reklam i meta tagów. Narzędzie daje tylko szkielet, a nie gotową treść; do oceny gotowego tekstu służy copy-analiza, a do poprawności językowej copy-sprawdz."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program copy-szablon: narzędzie wewnętrzne Danaco"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+description: "Wypisuje szkielety polskich tekstów reklamowych według modeli AIDA, PAS, FAB, 4U i BAB, a także opis produktu, hero strony, e-mail, Google Ads i Meta Ads, wraz z limitami znaków platform; wynik na standardowym wyjściu, z polami w nawiasach kwadratowych do uzupełnienia. OBOWIĄZKOWO użyj na początku pisania tekstu sprzedażowego według formuły, przy nowym opisie produktu, landingu lub reklamie oraz do sprawdzenia limitów znaków reklam i meta tagów. Narzędzie daje tylko szkielet, a nie gotową treść; do oceny gotowego tekstu służy copy-analiza, a do poprawności językowej copy-sprawdz."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0385
   program: copy-szablon
@@ -443,11 +443,6 @@ branżach regulowanych zgłoś zamawiającemu potrzebę przeglądu prawnego, bo 
   oceniasz nagłówek testem 4U albo ustalasz ton marki.
 - `references/limity-i-formaty.md`: sięgnij po nią, gdy piszesz na konkretną platformę, musisz zmieścić się w limicie znaków albo układasz
   opis produktu, hero, stronę usługi, reklamę Google lub Meta, e-mail.
-
-## Licencja programu
-
-`copy-szablon` jest narzędziem wewnętrznym Danaco napisanym w Pythonie i korzystającym wyłącznie z biblioteki standardowej. Teksty
-napisane z użyciem szkieletów należą do zamawiającego; odpowiedzialność za ich zgodność z prawem ponosi autor.
 
 ---
 

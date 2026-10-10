@@ -1,7 +1,7 @@
 ---
 name: gltf-waliduj
 description: "Walidator modeli glTF 2.0 i GLB według specyfikacji Khronos: liczy błędy, ostrzeżenia, informacje i podpowiedzi, podaje statystyki modelu (trójkąty, wierzchołki, materiały, rozszerzenia) i zapisuje raport JSON. Przy błędach kończy się kodem 1, więc nadaje się na bramkę w potoku. OBOWIĄZKOWO użyj go, gdy dostajesz model 3D od klienta przed wstawieniem na stronę, po każdej obróbce gltf-transform albo gltfpack, gdy trzeba sprawdzić, czy plik GLB nie jest ucięty lub uszkodzony, albo gdy potrzebujesz liczby trójkątów, materiałów i użytych rozszerzeń modelu. Nie optymalizuje i nie naprawia plików."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gltf-waliduj: Apache-2.0 (walidator Khronos glTF-Validator)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0018
@@ -148,10 +148,6 @@ Typowy łańcuch kontroli modelu od klienta: model dostarczony, `gltf-waliduj` (
 - `scripts/zbuduj-model.sh` — buduje najmniejszy poprawny model (trójkąt) w `.gltf` i `.glb`; używany przez wszystkie przepisy do wytworzenia danych wejściowych.
 - `scripts/czytaj-raport.py` — czyta raport JSON, wypisuje komunikaty i liczby, zwraca kod 1 przy błędach.
 - `scripts/bramka-modelu.sh` — gotowa bramka: wywołuje `gltf-waliduj`, decyduje po kodzie wyjścia, wypisuje `model-przyjety` albo `model-odrzucony`.
-
-## Licencja programu
-
-Polecenie `gltf-waliduj` opiera się na walidatorze Khronos glTF-Validator, udostępnianym na licencji Apache License 2.0. Licencja pozwala na użycie komercyjne. Polecenie nie zawiera modeli AI i nie wymaga kluczy API. Treść tego skilla jest własnością Danaco Holding Group Sp. z o.o.
 
 ---
 

@@ -1,0 +1,28 @@
+# Wzorcowy justfile projektu (skill just, danaco-id-0762).
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set dotenv-load
+
+wersja := `git describe --tags --always 2>/dev/null || echo brak`
+
+# lista zadań
+default:
+    @just --list
+
+# testy (argumenty przekazywane dalej)
+test *args:
+    echo "testy {{args}}"
+
+# budowa z parametrem domyślnym
+buduj tryb="dev":
+    echo "buduje tryb={{tryb}}"
+
+# wydanie: najpierw testy i budowa
+wydanie: test (buduj "prod")
+    echo "wydanie {{wersja}}"
+
+# zadanie niszczące wymaga potwierdzenia
+[confirm]
+usun:
+    echo "usunieto"
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `just` · danaco-id-0762 · plik `assets/justfile`

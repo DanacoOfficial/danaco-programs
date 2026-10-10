@@ -1,186 +1,128 @@
 ---
 name: python-notatniki
-description: "Notatniki Jupyter bez okna (`jupyter`, `papermill`, `python-notatniki`: nbconvert 7.17, nbformat 5.11, papermill 2.7, JupyterLab 4.6, IPython 9.17): wykonanie notatnika od zera, parametryzacja i raporty wsadowe, konwersja do HTML (z kodem, bez kodu, bez komórek technicznych po tagach), PDF przez weasyprint, czyszczenie wyników przed commitem. Uczy powtarzalności (kontrola kolejności wykonania, ukryty stan), obsługi błędów i limitów czasu papermill (plik wynikowy z zaznaczoną komórką błędu, kod 1) oraz podpięcia jądra z bibliotekami `python-dane` (pandas, polars, duckdb) — samo środowisko notatników nie ma pandas. Sięgaj, gdy pada: notatnik Jupyter, ipynb, papermill, nbconvert, raport z notatnika, wykonaj notatnik, parametry notatnika."
-license: "Jupyter (nbconvert, nbformat, jupyter_core, ipykernel, JupyterLab) — BSD-3-Clause; papermill — BSD-3-Clause."
+description: "Python 3.13.15 środowiska notatników Jupyter (ipykernel 7.3.0, nbformat 5.11.1, nbconvert 7.17.1, nbclient 0.11.0, papermill 2.7.0, JupyterLab 4.6.4, PyYAML) wywoływany poleceniem python-notatniki: budowa i edycja plików .ipynb w kodzie (nbformat), walidacja struktury, wykonanie modułów -m papermill i -m nbconvert, kontrola kolejności wykonania, jądro z bibliotekami danych. Używaj zawsze, gdy trzeba programowo utworzyć, przerobić albo sprawdzić notatnik, dopisać tagi komórek, wydobyć wyniki z .ipynb albo uruchomić narzędzia Jupytera z własnego skryptu. Gotowe polecenia to jupyter i papermill; analizy danych bez notatnika robi python-dane."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0200
+  program: python-notatniki
+  dziedzina: dane
+  plik: SKILL.md
+  wersja-programu: "Python 3.13.15"
 ---
 
-# python-notatniki — Jupyter i papermill bez okna
+# python-notatniki
 
-## 1. Do czego służy i kiedy sięgać
+Interpreter środowiska notatników. Służy do pracy **na plikach** `.ipynb` z kodu: tworzenie, tagowanie,
+walidacja, odczyt wyników. Do samego wykonania i konwersji są gotowe polecenia `papermill` i `jupyter`.
 
-| Zadanie | Wybór |
+## Na tym serwerze
+
+| Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| wykonać istniejący `.ipynb` (np. od klienta) i oddać wynik | `papermill` / `jupyter nbconvert --execute` |
-| ten sam raport dla wielu wariantów (miasto, miesiąc, klient) | `papermill -p …` w pętli |
-| raport HTML/PDF z notatnika | `nbconvert --to html [--no-input]`, potem `weasyprint` |
-| nowy materiał analityczny tworzony przez agenta | zwykły skrypt `python-dane` albo `marimo` (notatnik jako plik `.py`, reaktywny) |
-| aplikacja interaktywna | `python-analiza` (Streamlit) |
+| polecenie | `python-notatniki` → `/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python` (nakładka ustawia `IPYTHONDIR` i `JUPYTER_CONFIG_DIR` w katalogu konta) |
+| Python | 3.13.15 |
+| pakiety | ipykernel 7.3.0, ipython 9.17.1, jupyterlab 4.6.4, nbclient 0.11.0, nbconvert 7.17.1, nbformat 5.11.1, papermill 2.7.0, pyyaml 6.0.3 (95 pakietów razem) |
+| brak | pandas, numpy, matplotlib — `ModuleNotFoundError`; biblioteki danych daje jądro `dane` (`scripts/jadro-dane.sh`) |
+| jądro | `python3` to ten sam interpreter |
 
-Notatnik jest dobry jako **dokument z wynikami** (kod + wykresy + komentarz). Słaby jako
-program: ukryty stan, kolejność wykonania, trudne przeglądy różnic. Logikę wielokrotnego użytku
-trzymaj w modułach `.py`, notatnik niech ją wywołuje.
+Kiedy co innego: wykonanie z parametrami — `papermill`; konwersja do HTML, Markdown, czyszczenie —
+`jupyter nbconvert`; analiza danych w skrypcie — `python-dane`; notatnik reaktywny jako plik `.py` — `marimo`.
 
-## 2. Na serwerze (sprawdzone 02.10.2026)
+## Przepisy
 
-- `jupyter --version`: jupyter_core 5.9.1, nbconvert 7.17.1, nbformat 5.11.1, IPython 9.17.1,
-  JupyterLab 4.6.4; `papermill --version` 2.7.0 (nbclient 0.11.0); Python 3.13.15.
-- Jedno jądro: `python3` → `/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko`. **To środowisko
-  nie ma pandas, numpy, matplotlib** (`ModuleNotFoundError: No module named 'pandas'`), a
-  `python-dane` nie ma `ipykernel` — notatnik analityczny potrzebuje jądra z §4.1.
-- `--to pdf` nie działa (`OSError: xelatex not found on PATH`), `--to webpdf` też nie
-  (`Playwright is not installed`) — PDF przez HTML + `weasyprint` (§4.5).
+### Notatnik zbudowany w kodzie i sprawdzony
 
-## 3. Co odróżnia wiarygodny notatnik
-
-1. **Wykonany od zera, w kolejności**: liczniki wykonania `1, 2, 3…` bez luk i powtórzeń. Wynik
-   z ręcznie klikanego notatnika z licznikami `[7, 3, 3]` może zależeć od komórek, które już nie
-   istnieją (ukryty stan).
-2. **Parametry w jednej komórce z tagiem `parameters`**, żadnych ścieżek i wartości zaszytych
-   w dalszych komórkach.
-3. **Deterministyczny**: ziarno losowania, stałe dane wejściowe (ścieżka w parametrze), wersje
-   bibliotek wypisane w pierwszej komórce.
-4. **Raport dla odbiorcy bez kodu technicznego** (`--no-input` albo usuwanie komórek po tagach),
-   z tekstem interpretacji w komórkach Markdown.
-5. **W repozytorium bez wyników** (`--clear-output`) — wyniki to artefakt wykonania, nie źródło.
-
-## 4. Przepisy (sprawdzone 02.10.2026)
-
-Notatnik próbny `raport.ipynb`: komórka `parameters` (`miasto = 'Łódź'`, `prog = 100`),
-obliczenie, komórka techniczna z tagiem `ukryj` (dzieli przez zero, gdy `prog < 0`),
-`time.sleep(prog/1000)`.
-
-### 4.1 Jądro z bibliotekami danych
-
-```bash
-NB=/danaco-nexus/danaco-programs/kod/python-notatniki/srodowisko/bin/python
-mkdir -p jp/kernels/dane
-cat > jp/kernels/dane/kernel.json <<EOF
-{"argv": ["$NB", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
- "display_name": "Python 3 (dane: pandas, polars, duckdb)", "language": "python",
- "env": {"PYTHONPATH": "/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/lib/python3.13/site-packages"}}
-EOF
-export JUPYTER_PATH=$PWD/jp
-jupyter kernelspec list                   # dane …/jp/kernels/dane ; python3 …
-papermill -k dane analiza.ipynb wynik.ipynb
+```bash przepis
+# opcja-spoza-pomocy: --no-progress-bar — papermill --help (moduł -m papermill)
+python-notatniki - <<'PY'
+import nbformat as nbf
+nb = nbf.v4.new_notebook()
+nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+kom = nbf.v4.new_code_cell("prog = 10")
+kom.metadata["tags"] = ["parameters"]
+nb.cells = [nbf.v4.new_markdown_cell("# Raport"), kom, nbf.v4.new_code_cell("print(sum(range(prog)))")]
+nbf.validate(nb)
+nbf.write(nb, "nowy.ipynb")
+print("zapisano", len(nb.cells), "komórki")
+PY
+python-notatniki -m papermill nowy.ipynb wynik.ipynb -p prog 5 --no-progress-bar 2>/dev/null && grep -c '"10\\n"' wynik.ipynb
+# oczekiwane: zapisano 3 komórki
+# oczekiwane: 1
 ```
 
-Sprawdzone: komórka `import pandas, polars, duckdb` wypisała `3.0.5 1.44.2 1.5.5` (2,4 s). Działa,
-bo oba środowiska mają ten sam Python 3.13.15. Notatnik może też wskazać jądro w metadanych
-(`"kernelspec": {"name": "dane"}`) — wtedy `-k` niepotrzebne. Kernelspec trzymaj w katalogu
-roboczym (`JUPYTER_PATH`), nie w domu konta.
+Bez `kernelspec` w metadanych papermill kończy się błędem `No kernel name found in notebook`, a samo
+`-k python3` daje `No language found` — ustaw metadane jak wyżej albo podaj `-k python3 -l python`. `nbformat.v4.new_*_cell` nadaje komórkom pole `id`; ręcznie składany JSON bez `id` daje ostrzeżenie
+`MissingIDFieldWarning`, które usuwa `nbformat.validator.normalize`.
 
-### 4.2 Wykonanie z parametrami
+### Wyniki wyciągnięte z wykonanego notatnika
 
-```bash
-papermill raport.ipynb ok.ipynb -p miasto Kraków -p prog 100     # Kraków: 4950
-papermill raport.ipynb wynik.ipynb -f parametry.yaml              # wiele parametrów z pliku
-for m in Warszawa Kraków Gdańsk; do papermill raport.ipynb "raport_$m.ipynb" -p miasto "$m"; done
+```bash przepis
+# opcja-spoza-pomocy: --no-progress-bar — papermill --help (moduł -m papermill)
+$SKILL_DIR/scripts/notatnik-probny.py raport.ipynb
+python-notatniki -m papermill raport.ipynb ok.ipynb -p miasto Opole --no-progress-bar 2>/dev/null
+python-notatniki - <<'PY'
+import nbformat
+nb = nbformat.read("ok.ipynb", as_version=4)
+for c in nb.cells:
+    for w in c.get("outputs", []):
+        if w.get("output_type") == "stream":
+            print(w["text"].strip())
+PY
+$SKILL_DIR/scripts/kolejnosc.py ok.ipynb
+# oczekiwane: Opole: 4950
+# oczekiwane: OK
 ```
 
-papermill dopisuje po komórce `parameters` komórkę `injected-parameters` z użytymi wartościami
-(ślad audytowy w pliku wynikowym), wejściowego pliku nie zmienia, a typ wartości `-p` zgaduje
-(`-p prog 100` → int; tekst wymuszony: `-r nazwa wartość`). Czas małego notatnika: 2–4 s, głównie
-start jądra — przy setkach wariantów rozważ jeden notatnik z pętlą lub skrypt.
+### Tag dodany wielu komórkom naraz
 
-### 4.3 Błąd i limit czasu
-
-```bash
-papermill raport.ipynb blad.ipynb -p prog -1           # kod wyjścia 1, ZeroDivisionError
-papermill raport.ipynb wolny.ipynb -p prog 3000 --execution-timeout 2   # kod 1, CellTimeoutError
+```bash przepis
+$SKILL_DIR/scripts/notatnik-probny.py raport.ipynb
+python-notatniki - <<'PY'
+import nbformat
+nb = nbformat.read("raport.ipynb", as_version=4)
+for c in nb.cells:
+    if c.cell_type == "code" and "import time" in c.source:
+        c.metadata.setdefault("tags", []).append("ukryj")
+nbformat.write(nb, "raport.ipynb")
+print(sum("ukryj" in c.metadata.get("tags", []) for c in nb.cells), "komórki z tagiem ukryj")
+PY
+# oczekiwane: 2 komórki z tagiem ukryj
 ```
 
-Sprawdzone: **plik wynikowy powstaje mimo błędu** (6 015 B): na górze komórka Markdown z tagiem
-`papermill-error-cell-tag` i odnośnikiem, komórka z błędem ma `metadata.papermill.status =
-"failed"` i wyjście `ZeroDivisionError`, kolejne — `pending`. To odróżnia papermill od
-`jupyter nbconvert --execute`, które przy wyjątku kończy się kodem 1 **bez** pliku wynikowego
-(sprawdzone: brak `ae3.ipynb`), a z `--allow-errors` wykonuje do końca i kończy się **kodem 0**
-mimo `ZeroDivisionError` i `ValueError` w wynikach — błąd łatwo przeoczyć. `papermill --prepare-only`
-wstawia parametry bez wykonywania (do przeglądu lub wykonania innym narzędziem).
-W automatyzacji: papermill, sprawdzaj kod wyjścia, a przy porażce oddaj plik wynikowy do diagnozy.
+Tagi sterują papermill (`parameters`) i usuwaniem komórek w `jupyter nbconvert` (`TagRemovePreprocessor`).
 
-### 4.4 Raport HTML dla odbiorcy
+### Brak pandas i jądro z bibliotekami danych
 
-```bash
-jupyter nbconvert --to html ok.ipynb --output pelny.html          # 282 KB, kod widoczny
-jupyter nbconvert --to html --no-input ok.ipynb --output bez_kodu.html   # 278 KB, tylko wyniki i Markdown
-jupyter nbconvert --to html ok.ipynb --output bez_tech.html \
-  --TagRemovePreprocessor.enabled=True \
-  --TagRemovePreprocessor.remove_cell_tags ukryj \
-  --TagRemovePreprocessor.remove_cell_tags injected-parameters        # wybrane komórki usunięte
+```bash przepis
+python-notatniki -c 'import pandas' 2>&1 | tail -1 || true
+. $SKILL_DIR/scripts/jadro-dane.sh
+python-notatniki -m jupyter kernelspec list | grep -o '^ *dane'
+# oczekiwane: No module named 'pandas'
+# oczekiwane: dane
 ```
 
-Sprawdzone `grep`: w `bez_kodu.html` brak kodu `suma = sum…` i komentarza technicznego; w
-`bez_tech.html` kod obliczenia jest, komórki `ukryj` nie ma. Inne tagi: `remove_input_tags`
-(ukryj kod, zostaw wynik), `remove_all_outputs_tags`. Obrazy są osadzone w HTML (plik
-samowystarczalny). Konwersja bez `--execute` używa wyników zapisanych w pliku — konwertuj plik
-wynikowy papermill, nie źródło.
+Jądro `dane` uruchamia ten sam Python z `PYTHONPATH` bibliotek środowiska `python-dane` (oba mają
+Python 3.13), więc notatnik z `import pandas` wykonasz przez `papermill -k dane`.
 
-### 4.5 PDF
-
-```bash
-weasyprint bez_kodu.html raport.pdf          # 0,5 s, 7 KB; pdftotext: „Raport sprzedaży / Kraków: 4950”
-```
-
-### 4.6 Powtarzalność: kontrola kolejności wykonania
-
-```python
-# kolejnosc.py — kod 0: notatnik wykonany od zera; kod 1: niepewny stan
-import sys, nbformat
-nb = nbformat.read(sys.argv[1], as_version=4)
-n = [c.execution_count for c in nb.cells if c.cell_type == 'code' and c.source.strip()]
-ok = n == list(range(1, len(n) + 1))
-print('kolejność wykonania:', n, '→', 'OK' if ok else 'NIEPEWNY STAN: wykonaj od nowa')
-sys.exit(0 if ok else 1)
-```
-
-Sprawdzone: plik z papermill → `[1, 2, 3, 4, 5] OK`; ten sam po ręcznej zmianie liczników →
-`[7, 3, 3, 4, 5] NIEPEWNY STAN`, kod 1. Notatnik od klienta z nieciągłymi licznikami najpierw
-wykonaj od nowa, dopiero potem ufaj jego wynikom.
-
-### 4.7 Czyszczenie przed zapisem w repozytorium
-
-```bash
-jupyter nbconvert --clear-output --inplace analiza.ipynb     # outputs 0, execution_count None
-```
-
-Usuwa wyniki i liczniki (5 135 B → 4 696 B na próbce; przy wykresach różnica to megabajty).
-Metadane `papermill` zostają — przy potrzebie usuń je w skrypcie `nbformat`
-(`nb.metadata.pop('papermill', None)`).
-
-### 4.8 Konwersja do skryptu i Markdown
-
-```bash
-jupyter nbconvert --to script analiza.ipynb       # analiza.py — sam kod (Markdown jako komentarze)
-jupyter nbconvert --to markdown ok.ipynb          # do dokumentacji; wyniki tekstowe jako bloki
-```
-
-Skrypt z notatnika to dobry punkt startu do przeniesienia logiki do modułu.
-
-## 5. Typowe błędy: objaw → przyczyna → naprawa
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'pandas'` w notatniku | jądro `python3` bez bibliotek danych | jądro `dane` (§4.1) |
-| `No such kernel named …` | brak kernelspec w `JUPYTER_PATH` | `jupyter kernelspec list`, ustaw `JUPYTER_PATH` |
-| `OSError: xelatex not found` | `--to pdf` wymaga LaTeX | HTML + `weasyprint` |
-| `Playwright is not installed` | `--to webpdf` | jak wyżej |
-| brak pliku wynikowego po błędzie | `nbconvert --execute` bez `--allow-errors` | papermill (zapisuje wynik z błędem) |
-| automat „przeszedł”, a w raporcie traceback | `--allow-errors` (kod 0) | papermill, kontrola kodu wyjścia |
-| zadanie wisi na jednej komórce | brak limitu | `--execution-timeout N` |
-| parametry nie działają | brak tagu `parameters` | otaguj komórkę z przypisaniami |
-| inne wyniki niż u klienta | ukryty stan, inna kolejność | §4.6, wykonanie od zera |
-| ogromne diffy w git | wyniki i obrazy w `.ipynb` | `--clear-output` przed commitem |
+| `ModuleNotFoundError: pandas` w skrypcie | to środowisko nie ma bibliotek danych | analiza w `python-dane`; w notatniku jądro `dane` |
+| `No kernel name found in notebook and no override provided` | brak `kernelspec` w metadanych | `nb.metadata["kernelspec"]` albo `-k python3 -l python` |
+| `MissingIDFieldWarning` | komórki bez pola `id` | buduj komórki przez `nbformat.v4.new_*_cell` |
+| `nbformat.write` niszczy plik klienta | zapis w miejscu | pisz do nowego pliku, oryginał zostaw |
+| ostrzeżenie o `~/.ipython` | wywołanie interpretera z pominięciem nakładki | używaj `python-notatniki`, nie pełnej ścieżki do `bin/python` |
+| różne wyniki przy kolejnych uruchomieniach | ukryty stan, ręczna kolejność | `scripts/kolejnosc.py`, wykonanie od zera przez `papermill` |
 
-## 6. Weryfikacja przed oddaniem
+## Pliki paczki
 
-- [ ] Notatnik wykonany od zera (papermill), `kolejnosc.py` → OK, kod wyjścia 0.
-- [ ] Parametry użyte w tym przebiegu widoczne w komórce `injected-parameters`.
-- [ ] Raport HTML/PDF bez komórek technicznych, z interpretacją w Markdown; obejrzany.
-- [ ] Źródło w repozytorium bez wyników; jądro i wersje bibliotek opisane.
+- `scripts/notatnik-probny.py` — tworzy notatnik próbny z komórką `parameters` i komórką techniczną; do prób.
+- `scripts/kolejnosc.py` — sprawdza, czy notatnik wykonano od zera w kolejności; uruchom przed oddaniem wyniku.
+- `scripts/jadro-dane.sh` — zakłada jądro `dane` z pandas, polars i duckdb; czytaj (`.`), gdy notatnik potrzebuje bibliotek danych.
 
-## 7. Łączenie z innymi programami
+---
 
-- `python-dane` — biblioteki dla jądra (§4.1) i skrypty wydzielone z notatnika.
-- `marimo` — notatniki reaktywne jako pliki `.py` (bez ukrytego stanu); `marimo convert` z `.ipynb`.
-- `weasyprint` — PDF z HTML; `pandoc` — Markdown z notatnika do DOCX.
-- `watchexec` — ponowne wykonanie raportu po zmianie danych wejściowych.
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-notatniki` · danaco-id-0200 · plik `SKILL.md`

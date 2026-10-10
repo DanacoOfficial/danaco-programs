@@ -1,0 +1,26 @@
+# skill: golangci-lint · danaco-id-0723 · program: golangci-lint · plik: assets/golangci.yml
+# Wzorcowa konfiguracja v2: lintery poprawności i bezpieczeństwa, luźniejsze reguły w testach, formatery.
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard
+  enable:
+    - gosec
+    - revive
+    - gocritic
+    - bodyclose
+    - errorlint
+  settings:
+    gosec:
+      excludes: [G104]
+  exclusions:
+    paths:
+      - ".*_gen\\.go$"
+      - "vendor/"
+    rules:
+      - path: "_test\\.go"
+        linters: [errcheck, gosec]
+formatters:
+  enable: [gofumpt, goimports]
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

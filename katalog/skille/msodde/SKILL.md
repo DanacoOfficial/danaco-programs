@@ -1,7 +1,7 @@
 ---
 name: msodde
 description: "msodde (oletools 0.60.2): wykrywa i wyciąga łącza DDE oraz DDEAUTO, którymi dokument uruchamia polecenia bez użycia makr, z plików Word, Excel (także XLSB i CSV), RTF i OpenXML; wynik tekstowy albo JSON (opcja j), hasło do zaszyfrowanych plików (opcja p). OBOWIĄZKOWO użyj, gdy trzeba sprawdzić, czy dokument ma łącza DDE uruchamiające polecenia, gdy podejrzany załącznik Word lub Excel nie ma makr, albo gdy w pliku RTF lub CSV mogą być pola DDEAUTO. Makra VBA bada olevba i mraptor, a osadzone obiekty oleobj i rtfobj."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program msodde (oletools): BSD 2-Clause"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0075
@@ -442,13 +442,6 @@ co do zachowania dokumentu, zgłoś zamawiającemu, że statyczna analiza jej ni
   kolejność narzędzi i macierz decyzji albo przygotowujesz raport.
 - `scripts/przesiew-dde.sh`: uruchom go na liście plików, żeby dostać wiersz werdyktu na plik i kod
   wyjścia 20, gdy którykolwiek ma łącza.
-
-## Licencja programu
-
-`msodde` należy do pakietu oletools wydawanego na licencji BSD 2-Clause (autor Philippe Lagadec,
-decalage.info). Licencja jest wolna, a użycie komercyjne dozwolone bez ograniczeń. Projekt jest
-rozwijany, a baner programów oznacza go jako „work in progress”, co dotyczy rozwoju wykrywania, a nie
-stabilności interfejsu.
 
 ---
 

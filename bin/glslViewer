@@ -4,6 +4,14 @@
 # Bez terminala (agent, skrypt) dopisuje --noncurses, bo konsola ncurses nie wystartuje.
 PROG=/danaco-nexus/danaco-programs/grafika/glslviewer/program/glslViewer
 export LIBGL_ALWAYS_SOFTWARE=1
+# Po wypisaniu pomocy albo wersji program czeka dalej na polecenia konsoli; limit czasu kończy go kodem 0,
+# żeby --help i --version działały w skryptach i przy kontroli opcji (2026-10-10).
+case "$*" in
+  --help|--version|-v)
+    timeout -k 2 6 "$0" "$@" --noncurses </dev/null
+    kod=$?; [ "$kod" -eq 124 ] && kod=0
+    exit "$kod" ;;
+esac
 DOD=""
 if [ ! -t 0 ]; then
   case " $* " in *" --noncurses "*) ;; *) DOD="--noncurses" ;; esac

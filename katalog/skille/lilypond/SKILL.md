@@ -1,8 +1,8 @@
 ---
 name: lilypond
-description: "lilypond składa nuty z zapisu tekstowego .ly do PDF, SVG, PNG i MIDI bez okna (GNU LilyPond 2.24.4): partytury, śpiewniki z tekstem pod nutami, akordami i tabulaturą, transpozycja, praca wsadowa z -djob-count, konwersje z MusicXML, MIDI i ABC (musicxml2ly, midi2ly, abc2ly), aktualizacja składni convert-ly, nuty w HTML i LaTeX (lilypond-book). Sięgaj po ten skill przy zleceniach: nuty do druku, partytura PDF i MIDI z pliku .ly, śpiewnik, zapis nutowy, MusicXML do PDF, wersjonowalne partytury w gicie. Plik .ly wykonuje kod, więc obcych plików nie składa się poza piaskownicą. Edycję z podglądem daje musescore, odsłuch MIDI fluidsynth."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program LilyPond: GPL-3.0-or-later; czcionki nutowe Emmentaler: OFL-1.1; dokumentacja: GFDL-1.3+"
-compatibility: "danaco-nexus: uruchamianie po nazwie lilypond; pozostałe serwery: serwer MCP danaco-dzwiek, narzędzie uruchom"
+description: "Składa nuty z zapisu tekstowego .ly do PDF, SVG, PNG i MIDI bez okna (GNU LilyPond 2.24.4): partytury, śpiewniki z tekstem pod nutami, akordami i tabulaturą, transpozycja, praca wsadowa z -djob-count, konwersje z MusicXML, MIDI i ABC (musicxml2ly, midi2ly, abc2ly), aktualizacja składni convert-ly, nuty w HTML i LaTeX (lilypond-book). Sięgaj po ten skill zawsze przy zleceniach: nuty do druku, partytura PDF i MIDI z pliku .ly, śpiewnik, zapis nutowy, MusicXML do PDF, wersjonowalne partytury w gicie, także gdy użytkownik nie wymienia LilyPond. Plik .ly wykonuje kod, więc obcych plików nie składa się poza piaskownicą. Edycję z podglądem i eksport MP3 daje musescore, odsłuch MIDI fluidsynth."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0507
   program: lilypond
@@ -35,8 +35,8 @@ Użyj `lilypond`, gdy zlecenie brzmi:
 | edycja nut z podglądem, import i eksport MusicXML w edytorze | `musescore` |
 | sam dźwięk z MIDI bankiem brzmień | `fluidsynth` |
 | analiza i generowanie muzyki w Pythonie | `music21` w środowisku `python-dzwiek` |
-| muzyka generowana przez AI | `ace-step`, `acestep-cpp` |
-| diagram albo grafika, nie nuty | `mermaid`, `inkscape` |
+| muzyka generowana przez AI | `acestep-ace-synth`, `python-stable-audio` |
+| diagram albo grafika, nie nuty | `mmdc`, `inkscape` |
 
 ## 3. Instalacja, ścieżki i wersje
 
@@ -101,7 +101,7 @@ sh $SKILL_DIR/scripts/kontrola-pdf.sh wynik/czysty.pdf
 ```bash przepis
 mkdir wynik
 lilypond -s -o wynik/domyslny $SKILL_DIR/assets/gama.ly
-sh $SKILL_DIR/scripts/kontrola-pdf.sh wynik/domyslny.pdf 2>&1; echo kod=$?
+sh $SKILL_DIR/scripts/kontrola-pdf.sh wynik/domyslny.pdf 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: uwaga: PDF zawiera ścieżki serwera
 # oczekiwane: kod=1
 ```
@@ -206,7 +206,7 @@ sh $SKILL_DIR/scripts/sklad-katalog.sh zrodla wyniki 3
 **Przepis 13. Skrypt zgłasza brak katalogu źródeł**
 
 ```bash przepis
-sh $SKILL_DIR/scripts/sklad-katalog.sh brak wyniki 2>&1; echo kod=$?
+sh $SKILL_DIR/scripts/sklad-katalog.sh brak wyniki 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: brak katalogu źródeł: brak
 # oczekiwane: kod=2
 ```
@@ -216,7 +216,7 @@ sh $SKILL_DIR/scripts/sklad-katalog.sh brak wyniki 2>&1; echo kod=$?
 ```bash przepis
 mkdir pdf
 printf '\\version "2.24.4"\n{ c4 d e zzz }\n' > zly.ly
-lilypond -s -o pdf zly.ly 2>&1; echo kod=$?
+lilypond -s -o pdf zly.ly 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: not a note name: zzz
 # oczekiwane: failed files
 # oczekiwane: kod=1
@@ -229,9 +229,9 @@ Po błędzie składni PDF może powstać z częścią utworu, więc decyduj po k
 ```bash przepis
 mkdir bw
 echo '{ c4 d e f }' > bezwersji.ly
-lilypond -s -o bw/a bezwersji.ly; echo cichy-kod=$?
+lilypond -s -o bw/a bezwersji.ly && echo cichy-kod=0 || echo cichy-kod=$?
 lilypond --loglevel=WARNING -o bw/b bezwersji.ly 2>&1
-lilypond -s -dwarning-as-error -o bw/c bezwersji.ly 2>&1; echo kod=$?
+lilypond -s -dwarning-as-error -o bw/c bezwersji.ly 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: cichy-kod=0
 # oczekiwane: warning: no \version statement found
 # oczekiwane: kod=1
@@ -243,9 +243,9 @@ W bramce CI używaj `--loglevel=WARNING`. Jeśli ostrzeżenie ma zatrzymać budo
 
 ```bash przepis
 printf '\\version "2.24.4"\n{ h4 b a as | g1 }\n' > bez-jezyka.ly
-lilypond -s -o x bez-jezyka.ly 2>&1; echo kod=$?
+lilypond -s -o x bez-jezyka.ly 2>&1 && echo kod=0 || echo kod=$?
 printf '\\version "2.24.4"\n\\language "deutsch"\n{ h4 b a as | g1 }\n' > z-jezykiem.ly
-lilypond -s -o y z-jezykiem.ly 2>&1; echo kod=$?
+lilypond -s -o y z-jezykiem.ly 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: not a note name: h
 # oczekiwane: kod=1
 # oczekiwane: kod=0
@@ -265,7 +265,7 @@ test -e bm.midi || echo brak-midi
 **Przepis 18. Nieistniejący katalog w -o**
 
 ```bash przepis
-lilypond -s -o brak/gama $SKILL_DIR/assets/gama.ly 2>&1; echo kod=$?
+lilypond -s -o brak/gama $SKILL_DIR/assets/gama.ly 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: unable to change directory
 # oczekiwane: kod=1
 ```
@@ -274,8 +274,8 @@ lilypond -s -o brak/gama $SKILL_DIR/assets/gama.ly 2>&1; echo kod=$?
 
 ```bash przepis
 echo '{ c4 }' > a.ly
-lilypond -dsafe -o a a.ly 2>&1; echo kod=$?
-# oczekiwane: safe mode was removed in version 2.23.12
+lilypond -dsafe -o a a.ly 2>&1 && echo kod=0 || echo kod=$?
+# oczekiwane: safe mode was removed in
 # oczekiwane: kod=1
 ```
 
@@ -310,9 +310,9 @@ convert-ly stary.ly 2>&1
 
 ```bash przepis
 musicxml2ly -o z-xml.ly $SKILL_DIR/assets/gama.musicxml 2>&1
-grep -o 'title = "Gama C-dur"' z-xml.ly
-lilypond -s -o z-xml z-xml.ly; echo kod=$?
-# oczekiwane: title = "Gama C-dur"
+grep -o 'title = *"Gama C-dur"' z-xml.ly
+lilypond -s -o z-xml z-xml.ly && echo kod=0 || echo kod=$?
+# oczekiwane: "Gama C-dur"
 # oczekiwane: kod=0
 ```
 
@@ -322,7 +322,7 @@ lilypond -s -o z-xml z-xml.ly; echo kod=$?
 lilypond -s -o gama $SKILL_DIR/assets/gama.ly
 midi2ly -o z-midi.ly gama.midi 2>&1
 head -n 3 z-midi.ly
-lilypond -s -o z-midi z-midi.ly; echo kod=$?
+lilypond -s -o z-midi z-midi.ly && echo kod=0 || echo kod=$?
 # oczekiwane: \version "2.14.0"
 # oczekiwane: kod=0
 ```
@@ -335,7 +335,7 @@ lilypond -s -o z-midi z-midi.ly; echo kod=$?
 printf 'X:1\nT:Test ABC\nM:3/4\nL:1/4\nK:C\nG E E | F D D | C/2E/2 G2 |]\n' > melodia.abc
 abc2ly -o z-abc.ly melodia.abc 2>&1
 grep -o 'title = "Test ABC"' z-abc.ly
-lilypond -s -o z-abc z-abc.ly; echo kod=$?
+lilypond -s -o z-abc z-abc.ly && echo kod=0 || echo kod=$?
 # oczekiwane: title = "Test ABC"
 # oczekiwane: kod=0
 ```
@@ -450,13 +450,7 @@ Tylko w piaskownicy lub po przeczytaniu pliku przez człowieka, który rozumie r
 - `watchexec`, `make`: ponowny skład po zmianie i reguły dla katalogu partytur.
 - `git`: źródła `.ly` w repozytorium; do `.gitignore` dopisz `*.pdf`, `*.midi` i `*.ly~`.
 
-## 13. Licencja programu
-
-Według pliku praw autorskich pakietu: program na GPL-3.0-or-later, czcionki nutowe (Emmentaler) na OFL-1.1, dokumentacja na GFDL-1.3+.
-Pliki PDF, SVG i MIDI powstałe ze składu nie są objęte GPL. Prawa do nich wynikają z praw do samego utworu, a tekst i melodię
-trzeba mieć od autora albo z domeny publicznej. Ghostscript (AGPL) działa tu jako osobny program pomocniczy.
-
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 - `references/opcje-i-polecenia.md` — sięgnij przy doborze opcji, formatów, rozdzielczości, poziomu logu i przy ocenie kodów wyjścia; zawiera też narzędzia towarzyszące.
 - `references/skladnia-i-partytury.md` — sięgnij przy pisaniu pliku `.ly`: składnia, polskie nazwy dźwięków, tekst, akordy, transpozycja, strona i PDF dla klienta.

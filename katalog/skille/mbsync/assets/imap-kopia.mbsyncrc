@@ -1,0 +1,32 @@
+# skill: mbsync
+# danaco-id: danaco-id-0302
+# program: mbsync
+# plik: assets/imap-kopia.mbsyncrc
+# Kopia skrzynki IMAP klienta do Maildir w projekcie (tylko pobieranie, bez kasowania na serwerze).
+# Podmień KATALOG, HOST, LOGIN; hasło w pliku KATALOG/haslo z prawami 600.
+IMAPAccount klient
+Host HOST
+Port 993
+User LOGIN
+PassCmd "cat KATALOG/haslo"
+TLSType IMAPS
+Timeout 60
+
+IMAPStore klient-zdalne
+Account klient
+
+MaildirStore klient-lokalne
+SubFolders Verbatim
+Path KATALOG/poczta/
+Inbox KATALOG/poczta/INBOX
+
+Channel klient
+Far :klient-zdalne:
+Near :klient-lokalne:
+Patterns *
+Create Near
+Sync Pull
+Expunge None
+SyncState *
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `mbsync` · danaco-id-0302 · plik `assets/imap-kopia.mbsyncrc`

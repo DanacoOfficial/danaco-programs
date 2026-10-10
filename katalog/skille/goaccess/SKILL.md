@@ -1,7 +1,7 @@
 ---
 name: goaccess
 description: "goaccess: analizator dzienników dostępu serwerów WWW (GoAccess 1.12, zbudowany ze źródeł, bez GeoIP i TLS) tworzący raporty HTML, JSON i CSV z dzienników Caddy w formacie JSON (--log-format=CADDY) oraz COMBINED: ruch według dni, adresów, kodów odpowiedzi, błędów 404, klientów, przeglądarek i robotów, z filtrem okna dat, wykluczaniem robotów (--ignore-crawlers) i anonimizacją adresów IP. Sięgaj po ten skill przy zleceniach: raport ruchu witryny z dziennika Caddy, ile było żądań i błędów 5xx wczoraj, które adresy dają 404, kto skanuje serwer, ile ruchu to roboty, wolne odpowiedzi według adresu, raport HTML dla Właściciela. Dzienniki zawierają adresy IP (dane osobowe) — raporty są poufne; na danaco-server programu nie ma, dziennik czyta się przez SSH."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program goaccess (GoAccess): MIT"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie goaccess (bez roota; dzienniki Caddy czyta się przez sudo cat); danaco-server: brak programu, dziennik przesyła się przez ssh na wejście goaccess; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1218
@@ -432,12 +432,7 @@ bez nagłówka robota trafiają do `Others`.
 **Czy raport HTML działa bez internetu?** Tak, style i skrypty są w pliku (opcja `--external-assets`
 wydziela je do osobnych plików).
 
-## 21. Licencja programu
-
-- GoAccess: licencja MIT (`/danaco-nexus/danaco-programs/devops/goaccess/LICENSE`), © Gerardo Orellana.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 22. Pliki paczki
+## 21. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

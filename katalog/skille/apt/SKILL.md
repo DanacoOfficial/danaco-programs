@@ -1,7 +1,7 @@
 ---
 name: apt
 description: "apt 3.2.0 (Ubuntu 26.04) w trybie diagnostyki serwera: lista aktualizacji do zainstalowania (apt list --upgradable), symulacja bez zmian (apt-get -s upgrade) z rozpoznaniem poprawek bezpieczeństwa, pakietów odroczonych (phasing) i wstrzymanych, wersje i źródła (apt-cache policy, madison), wstrzymane pakiety (apt-mark showhold), historia zmian (apt history-list, /var/log/apt/history.log), powód instalacji (apt why). Wszystko to działa bez sudo; apt update i apt-get check bez roota kończą się kodem 100. Nowe instalacje blokuje straż pakietów (/etc/danaco/pakiety-dozwolone) — skill opisuje ją i nie instaluje. Sięgaj po ten skill przy zleceniach: jakie aktualizacje czekają, czy są poprawki bezpieczeństwa, kiedy zaktualizowano pakiet, dlaczego pakiet się nie aktualizuje, wersja pakietu na danaco-nexus i danaco-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program apt: GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie apt (apt-get, apt-cache, apt-mark w /usr/bin), odczyt bez sudo; danaco-server: /usr/bin/apt 3.2.0 przez ssh danaco-server; na obu serwerach nowe instalacje blokuje straż pakietów"
 metadata:
   danaco-id: danaco-id-1215
@@ -434,13 +434,7 @@ nowe polecenia (`history-list`, `why`), `apt-get` i `apt-cache` mają stabilny f
 | hold | ręczne wstrzymanie pakietu (`apt-mark hold`) |
 | straż pakietów | mechanizm Danaco blokujący nowe instalacje spoza listy dozwolonych |
 
-## 22. Licencja programu
-
-- `apt`: według `/usr/share/doc/apt/copyright` licencja `Files: *` to GPL-2+ (GPL-2.0-or-later);
-  pojedyncze pliki źródłowe mają licencje dodatkowe (Expat, BSD-3-clause).
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 23. Pliki paczki
+## 22. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

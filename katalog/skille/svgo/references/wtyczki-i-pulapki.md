@@ -1,4 +1,15 @@
-# Wtyczki preset-default i pułapki agresywnej optymalizacji — pogłębienie
+---
+skill: svgo
+danaco-id: danaco-id-0613
+program: svgo
+plik: references/wtyczki-i-pulapki.md
+temat: "Wtyczki preset-default SVGO 4.1.0: kategorie, ryzyko wizualne, szukanie wtyczki, która zepsuła plik"
+---
+
+# Wtyczki preset-default i pułapki agresywnej optymalizacji
+
+Kiedy czytać ten plik: gdy zoptymalizowany SVG wygląda inaczej niż oryginał, gdy piszesz własny
+`svgo.config.mjs` albo musisz uzasadnić, którą wtyczkę wyłączyć dla danego rodzaju grafiki.
 
 ## Kategorie wtyczek w `preset-default`
 
@@ -42,7 +53,7 @@
 | Wtyczka | Ryzyko | Kiedy wyłączyć |
 |---|---|---|
 | `cleanupIds` | Może usunąć/przemianować ID używane przez `<use href="#id">` z INNEGO pliku, przez JS (`document.getElementById`), albo przez animacje SMIL/CSS odwołujące się po nazwie | Sprite'y ikon (`<symbol>`/`<use>`), pliki z animacjami, SVG manipulowane przez JS w runtime |
-| `removeViewBox` (poza domyślnym presetem w tej wersji, patrz główny plik) | Usuwa `viewBox`, jeśli `width`/`height` są ustawione — łamie responsywne skalowanie SVG w CSS (`width: 100%` bez `viewBox` nie przeskaluje proporcjonalnie) | Ikony/logo, które mają być skalowane przez CSS zamiast mieć sztywny rozmiar w pikselach |
+| `removeViewBox` (poza `preset-default` w 4.1.0; działa tylko dopisana jawnie) | Usuwa `viewBox`, jeśli `width`/`height` są ustawione — łamie responsywne skalowanie SVG w CSS (`width: 100%` bez `viewBox` nie przeskaluje proporcjonalnie) | Ikony/logo, które mają być skalowane przez CSS zamiast mieć sztywny rozmiar w pikselach |
 | `convertPathData` z bardzo niską `--precision` | Widoczne artefakty na szczegółowych krzywych (mapy, portrety wektorowe, precyzyjne ilustracje) | Precyzyjna grafika — zostaw domyślną precyzję albo podnieś ją zamiast obniżać |
 | `removeUnknownsAndDefaults` | Może usunąć atrybut, który wygląda na „domyślny", ale jest celowo nadpisany przez CSS zewnętrzny w sposób niewidoczny dla svgo analizującego tylko dany plik | SVG, których wygląd zależy od arkusza stylów strony hosta, nie tylko od własnej zawartości pliku |
 | `inlineStyles` | Przenosi reguły z `<style>` bezpośrednio jako atrybuty — może kolidować, gdy strona hosta ma własne reguły CSS celujące w te same selektory wewnątrz SVG | SVG osadzane inline w HTML, gdzie strona ma zewnętrzne style celujące w klasy wewnątrz SVG |
@@ -59,7 +70,6 @@ export default {
       params: {
         overrides: {
           cleanupIds: false,       // ID muszą przetrwać dla <use href="#id">
-          removeViewBox: false,    // jeśli w tej wersji jest częścią presetu — sprawdź --show-plugins
         },
       },
     },
@@ -97,3 +107,8 @@ mieć możliwość porównania przed automatycznym nadpisaniem oryginałów w re
    zewnętrznym arkuszu CSS strony (nie w samym pliku SVG) celujących w klasy/ID, które svgo
    przemianowało lub usunęło — to jedyny przypadek, gdzie sam plik SVG „wygląda poprawnie" w
    izolacji, ale przestaje działać poprawnie w kontekście strony.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `svgo` · danaco-id-0613 · plik `references/wtyczki-i-pulapki.md`

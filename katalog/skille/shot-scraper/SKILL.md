@@ -1,202 +1,157 @@
 ---
 name: shot-scraper
-description: "shot-scraper 1.12 (Playwright/Chromium) — zrzuty stron i elementów (PNG/JPEG/WebP, retina, całe strony), serie z pliku YAML (`multi`, z własnym serwerem), PDF (A4, tło, orientacja), HTML po renderze JS, wynik wyrażenia JavaScript (także Promise), drzewo dostępności, HAR. Uczy zrzutów powtarzalnych co do piksela (wyłączone animacje, ukryte banery i dane zmienne, czekanie na stan zamiast na czas) i regresji wizualnej z `odiff`/`dssim` z dobranym progiem. Sięgaj po ten skill przy „zrzut strony/komponentu”, „zrzuty w trzech szerokościach”, „porównaj wygląd przed i po zmianie”, „strona do PDF”, „wyciągnij dane z wyrenderowanej strony”. Interakcja krok po kroku → `playwright-mcp`; poprawność HTML → `vnu`; wydajność → `lighthouse`."
-license: shot-scraper — Apache-2.0; Playwright — Apache-2.0.
+description: "Robi zrzuty stron i ich fragmentów po selektorze CSS w Chromium (shot-scraper 1.12, Playwright): PNG i JPEG, retina, cała strona albo zadana wysokość, serie wielu zrzutów z pliku YAML, PDF strony, HTML po renderze JavaScript, wynik wyrażenia JS i drzewo dostępności. Używaj zawsze, gdy zadanie brzmi: zrób zrzut strony albo sekcji, zrzuty w kilku szerokościach, porównaj wygląd przed i po zmianie, zapisz stronę do PDF, wyciągnij wartość z wyrenderowanej strony, także gdy użytkownik nie wymienia shot-scraper."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1103
+  program: shot-scraper
+  dziedzina: web
+  plik: SKILL.md
+  wersja-programu: "1.12"
 ---
 
 # shot-scraper — zrzuty, PDF i dane ze stron
 
-## 1. Do czego służy
+shot-scraper (Simon Willison) to jedno polecenie na typowe zadania przeglądarki bez pisania skryptu
+Playwright. Nakładka `/danaco-nexus/danaco-programs/bin/shot-scraper` uruchamia środowisko
+`web/shot-scraper` i ustawia `PLAYWRIGHT_BROWSERS_PATH` na przeglądarki z `web/playwright`.
+Zrzut lokalnej strony z uruchomieniem Chromium trwa poniżej sekundy.
 
-`shot-scraper` (Simon Willison) to jedno polecenie na typowe zadania przeglądarki bez pisania
-skryptu Playwright: zrzut strony lub elementu, seria zrzutów z YAML, PDF, wyrenderowany HTML,
-wartość z JavaScriptu, drzewo dostępności, zapis ruchu (HAR).
-
-| Zadanie | Narzędzie |
+| Podpolecenie | Działanie |
 |---|---|
-| zrzut, seria zrzutów, PDF, wartość z JS | `shot-scraper` |
-| scenariusz z warunkami (zaloguj, kliknij, sprawdź) | `playwright-mcp` |
-| porównanie zrzutów | `odiff`, `dssim`, `reg-cli`, `backstop` |
-| audyt wydajności i dostępności z wynikiem | `lighthouse`, `pa11y`, `achecker` |
+| `shot URL` (domyślne) | zrzut całej strony albo elementu `-s` |
+| `multi plik.yml` | seria zrzutów w jednej przeglądarce, z własnym serwerem |
+| `pdf URL` | PDF ze stylami druku |
+| `javascript URL WYRAŻENIE` | wynik wyrażenia jako JSON (czeka na Promise) |
+| `html URL` | HTML po wykonaniu skryptów |
+| `accessibility URL`, `har URL` | drzewo dostępności, zapis ruchu sieciowego |
+| `video plik.yml` | nagranie WebM według scenariusza YAML |
 
-Na serwerze: `/danaco-nexus/danaco-programs/bin/shot-scraper` (środowisko `/danaco-nexus/danaco-programs/web/shot-scraper`,
-przeglądarki z `PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright` ustawia nakładka),
-wersja 1.12. Zrzut lokalnej strony z uruchomieniem Chromium: 0,6 s.
+## Kiedy shot-scraper, a kiedy inny program
 
-## 2. Kryteria dobrego zrzutu
+- **shot-scraper** — zrzut, seria zrzutów, PDF, pojedyncza wartość z wyrenderowanej strony.
+- **playwright-mcp**, **puppeteer-node** — scenariusz z warunkami (zaloguj, kliknij, sprawdź).
+- **chrome** — szybki zrzut albo PDF bez Pythona, `--dump-dom`; mniej opcji kadrowania.
+- **single-file** — zapis całej strony do jednego pliku HTML.
+- **odiff**, **backstop** — porównanie zrzutów i raport regresji wizualnej.
 
-1. **Powtarzalny**: dwa zrzuty tej samej wersji strony są identyczne (`odiff` → `Images are
-   identical`). Bez tego porównania „przed/po” pokazują szum, nie zmiany.
-2. **Pokazuje stan docelowy**: dociągnięte treści, załadowane fonty i obrazy leniwe, zamknięte
-   banery, bez kursora i animacji w połowie.
-3. **Właściwy kadr**: cała strona (domyślnie — wysokość = wysokość strony), konkretny element
-   (`-s`, `--padding`), albo zadana wysokość okna (`-h`) dla widoku „nad zgięciem”.
-4. **Właściwe szerokości**: telefon 390, tablet 768, komputer 1280–1440; `--retina` do materiałów
-   na ekrany o dużej gęstości i druku.
-5. **Nazwa pliku mówi, co jest na zrzucie** (`oferta-390.png`, `oferta-1440@2x.png`).
+## Zasady pracy
 
-## 3. Przepisy (sprawdzone 02.10.2026, strona próbna 127.0.0.1:18080)
+1. **Zrzut ma być powtarzalny.** Czas, animacje i treść dociągana skryptem sprawiają, że dwa zrzuty
+   tej samej wersji strony się różnią. Do porównań wstrzyknij `--js-file assets/stabilizuj.js`
+   i czekaj na stan (`--wait-for "wyrażenie"`), nie na liczbę milisekund (`--wait`).
+2. **Elementy: `-s SELEKTOR`, opcjonalnie `--padding`.** Selektor, który nic nie znajduje, kończy
+   się błędem `getBoundingClientRect` i kodem 1 — sprawdź go najpierw w `shot-scraper javascript`.
+3. **Serie zawsze z `--fail` albo `--skip`.** Bez tego strona 404 trafia na obrazek jak każda inna.
+4. **Więcej niż dwa, trzy zrzuty: `multi`.** Jedna przeglądarka zamiast startu przy każdym
+   adresie; serwer w pliku YAML zawsze z `exec`, inaczej zostaje po serii i trzyma port.
+5. **Szerokości:** telefon 390, tablet 768, komputer 1280–1440; `--retina` podwaja rozdzielczość.
 
-Strona próbna: nagłówek z bieżącym czasem, animowany pasek, 12 kart z obrazami `loading=lazy`,
-baner cookie `position:fixed`, akapit dopisywany skryptem po 1,5 s.
+## Przepisy
 
-### Przepis 1. Problem: dwa zrzuty tej samej strony się różnią
+Wszystkie przepisy serwują stronę próbną `assets/strona-proba.html` lokalnym serwerem.
 
-```bash
-shot-scraper http://127.0.0.1:18080/ -o a1.png --silent
-shot-scraper http://127.0.0.1:18080/ -o a2.png --silent
-odiff a1.png a2.png roznica.png          # Found 279 different pixels (0.02%) — kod 22
+Zrzut sekcji w zwykłej i podwójnej gęstości, błąd HTTP z `--fail`:
+
+```bash przepis
+# opcja-spoza-pomocy: --silent — shot-scraper shot --help i shot-scraper multi --help
+# opcja-spoza-pomocy: --retina — shot-scraper shot --help i shot-scraper multi --help
+# opcja-spoza-pomocy: --fail — shot-scraper shot --help i shot-scraper multi --help
+mkdir www && cp "$SKILL_DIR/assets/strona-proba.html" www/index.html
+P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+python3 -m http.server "$P" --bind 127.0.0.1 --directory www >/dev/null 2>&1 & SERWER=$!
+trap 'kill $SERWER' EXIT; sleep 1
+shot-scraper "http://127.0.0.1:$P/" -s .hero -o hero.png --silent
+shot-scraper "http://127.0.0.1:$P/" -s .hero --retina -o hero-2x.png --silent
+python3 -c 'import struct; [print(p, *struct.unpack(">II", open(p, "rb").read(24)[16:24])) for p in ("hero.png", "hero-2x.png")]'
+shot-scraper "http://127.0.0.1:$P/nie-ma.html" -o x.png --fail 2>&1 || echo "kod $?"
+# oczekiwane: hero.png 1280 301
+# oczekiwane: hero-2x.png 2560 602
+# oczekiwane: 404 error for
+# oczekiwane: kod 1
 ```
 
-Przyczyny: czas w nagłówku, animacja w innej klatce, treść dopisana później lub jeszcze nie.
+Zrzut powtarzalny: bez stabilizacji pliki się różnią, ze skryptem i czekaniem na stan są identyczne:
 
-### Przepis 2. Zrzut powtarzalny: skrypt stabilizujący + czekanie na stan
-
-```js
-// stabilizuj.js
-const s = document.createElement('style');
-s.textContent = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}
-#cookie,[id*="cookie" i],[class*="cookie" i]{display:none!important}
-[data-zmienne],#czas{visibility:hidden!important}`;
-document.head.appendChild(s);
-document.querySelectorAll('img[loading="lazy"]').forEach(i => i.loading = 'eager');
-window.scrollTo(0, 0);
+```bash przepis
+# opcja-spoza-pomocy: --silent — shot-scraper shot --help i shot-scraper multi --help
+mkdir www && cp "$SKILL_DIR/assets/strona-proba.html" www/index.html
+P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+python3 -m http.server "$P" --bind 127.0.0.1 --directory www >/dev/null 2>&1 & SERWER=$!
+trap 'kill $SERWER' EXIT; sleep 1
+shot-scraper "http://127.0.0.1:$P/" -o a1.png --silent; shot-scraper "http://127.0.0.1:$P/" -o a2.png --silent
+cmp -s a1.png a2.png && echo "surowe: identyczne" || echo "surowe: różne"
+for n in 1 2; do shot-scraper "http://127.0.0.1:$P/" -o b$n.png --silent --js-file "$SKILL_DIR/assets/stabilizuj.js" --wait-for "document.querySelector('#pozno')"; done
+cmp -s b1.png b2.png && echo "stabilne: identyczne"
+# oczekiwane: surowe: różne
+# oczekiwane: stabilne: identyczne
 ```
 
-```bash
-shot-scraper http://127.0.0.1:18080/ -o b1.png --silent --js-file stabilizuj.js \
-  --wait-for "document.querySelector('#pozno') && document.fonts.status === 'loaded'" --timeout 10000
-# drugi raz → b2.png; odiff b1.png b2.png → Images are identical (kod 0); compare -metric AE → 0
+Seria z YAML (`assets/zestaw.yml`) z własnym serwerem `exec`, PDF A4 i wartość z JavaScriptu:
+
+```bash przepis
+# opcja-spoza-pomocy: --silent — shot-scraper shot --help i shot-scraper multi --help
+# limit: 240
+mkdir www && cp "$SKILL_DIR/assets/strona-proba.html" www/index.html
+P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+sed "s/PORT/$P/g" "$SKILL_DIR/assets/zestaw.yml" > zestaw.yml
+shot-scraper multi zestaw.yml --silent < /dev/null
+ls telefon.png tablet.png karta.png
+python3 -m http.server "$P" --bind 127.0.0.1 --directory www >/dev/null 2>&1 & SERWER=$!
+trap 'kill $SERWER' EXIT; sleep 1
+shot-scraper pdf "http://127.0.0.1:$P/" -o strona.pdf --format a4 --silent && head -c 5 strona.pdf; echo
+shot-scraper javascript "http://127.0.0.1:$P/" "({tytul: document.title, karty: document.querySelectorAll('.karta').length})" > dane.json
+python3 -c 'import json; d=json.load(open("dane.json")); print(d["tytul"], d["karty"])'
+# oczekiwane: telefon.png
+# oczekiwane: karta.png
+# oczekiwane: %PDF-
+# oczekiwane: Kawa i Spółka 2
 ```
 
-Zasady: ukrywaj dane zmienne (`visibility:hidden` zachowuje układ, `display:none` go zmienia),
-banery chowaj tylko na zrzutach do porównań — na zrzutach „jak widzi klient” zostaw je;
-`--wait-for` z wyrażeniem stanu zamiast `--wait` z liczbą milisekund. Niespełnione `--wait-for`
-kończy się po `--timeout`: `Error: Page.wait_for_function: Timeout 3000ms exceeded.`, kod 1.
-`--reduced-motion` pomaga tylko stronom, które obsługują `prefers-reduced-motion` w CSS.
+## Opcje używane na co dzień
 
-### Przepis 3. Seria w kilku szerokościach z własnym serwerem (`multi`)
-
-```yaml
-# zestaw.yml
-- server: exec python3 -m http.server 18082 --bind 127.0.0.1 --directory www
-- output: telefon.png
-  url: http://127.0.0.1:18082/
-  width: 390
-  wait_for: document.querySelector('#pozno')
-  javascript: |
-    const s = document.createElement('style');
-    s.textContent = '*{animation:none!important;transition:none!important} #cookie{display:none!important} #czas{visibility:hidden!important}';
-    document.head.appendChild(s);
-- output: tablet.png
-  url: http://127.0.0.1:18082/
-  width: 768
-- output: karta.png
-  url: http://127.0.0.1:18082/
-  selector: .siatka .karta
-  padding: 8
-- output: karty-wszystkie.png
-  url: http://127.0.0.1:18082/
-  selector_all: .karta
-```
-
-```bash
-shot-scraper multi zestaw.yml --retina --silent </dev/null     # 5,7 s, kod 0
-# telefon 780×6128, tablet 1536×2976, karta 506×394, karty-wszystkie 2496×1150 (wymiary ×2 przez --retina)
-```
-
-**Pułapka sprawdzona:** wpis `server:` bez `exec` zostawia działający serwer (shot-scraper kończy
-powłokę, a `python3` żyje dalej i trzyma port; w potoku polecenie czekało 2 min, aż serwer zabito
-ręcznie). Z `exec` serwer kończy się razem z serią i port jest wolny. `-n/--no-clobber` pomija
-istniejące pliki, `-o plik.png` robi tylko wskazane pozycje. `selector_all` składa jeden obraz
-obejmujący wszystkie pasujące elementy.
-
-### Przepis 4. Regresja wizualna: przed/po i dobór progu
-
-```bash
-shot-scraper http://127.0.0.1:18080/v2.html -o v2.png --silent --js-file stabilizuj.js --wait-for "document.querySelector('#pozno')"
-odiff b1.png v2.png diff.png --threshold 0.1      # Found 480 different pixels (0.03%)
-odiff b1.png v2.png diff.png --threshold 0.02     # Found 424172 different pixels (25.67%)
-odiff b1.png v2.png diff.png --threshold 0.005 --ignore 0:70-1280:570   # 615 px po wyłączeniu banera hero
-dssim b1.png v2.png                               # 0.00118619
-```
-
-Zmiana w wersji 2: odcień gradientu w banerze (subtelny) i dopisek „NOWOŚĆ” na jednej karcie.
-Domyślny próg `0.1` widzi tylko dopisek — **subtelne zmiany kolorów są poniżej progu**. Próg
-`0.02` wychwytuje zmianę gradientu (¼ obrazu). Dobór: do wykrywania błędów układu i treści —
-domyślny `0.1` z `--antialiasing`; do kontroli kolorów marki — `0.01–0.02`; obszary celowo
-zmienne wyłączaj `--ignore x1:y1-x2:y2`. `--fail-on-layout` przerywa przy innych wymiarach
-(kod 21). `dssim` daje jedną liczbę podobieństwa (0 = identyczne) — do progów w bramce.
-Plik `diff.png` (z `--diff-mask` tylko zmienione piksele) dołącz do raportu dla człowieka.
-
-### Przepis 5. PDF
-
-```bash
-shot-scraper pdf http://127.0.0.1:18080/ -o strona.pdf --format a4 --silent
-shot-scraper pdf http://127.0.0.1:18080/ -o strona-tlo.pdf --format a4 --print-background --js-file stabilizuj.js
-pdfinfo strona.pdf | grep -E 'Pages|Page size'      # Pages: 2, Page size: 595.92 x 842.88 pts (A4)
-```
-
-PDF używa stylów **druku** (`@media print`); `--media-screen` — stylów ekranowych.
-Bez `--print-background` tła i kolorowe sekcje znikają. `--landscape`, `--scale`, `--width/--height`
-(`10cm`) dla nietypowych formatów. Dokument do druku dla klienta lepiej złożyć z HTML+CSS stron
-(skill `pagedjs-cli`) niż drukować stronę WWW.
-
-### Przepis 6. Dane z wyrenderowanej strony
-
-```bash
-shot-scraper javascript http://127.0.0.1:18080/ \
-  "({tytul: document.title, karty: document.querySelectorAll('.karta').length, h1: document.querySelectorAll('h1').length})"
-# {"tytul": "Kawa i Spółka", "karty": 12, "h1": 0}    ← brak H1 to ustalenie
-shot-scraper javascript http://127.0.0.1:18080/ "new Promise(r => setTimeout(() => r(document.querySelector('#pozno')?.textContent), 2000))"
-shot-scraper javascript http://127.0.0.1:18080/ "document.title" | jq -r .        # Kawa i Spółka
-shot-scraper html http://127.0.0.1:18080/ --wait 2000 > po-renderze.html
-shot-scraper accessibility http://127.0.0.1:18080/ > drzewo.json
-```
-
-Wynik jest JSON-em z ucieczką polskich znaków (`ó`) — dekoduj `jq -r`. Wyrażenie może zwrócić
-Promise (czeka na wynik). `return` na najwyższym poziomie to błąd składni — owiń w
-`(() => { …; return x; })()`. `html` nie ma `--wait-for` — użyj `--wait` albo `-j`. `--log-console`
-przepisuje `console.log` strony na stderr.
-
-### Przepis 7. Strony za logowaniem i bramka HTTP
-
-```bash
-shot-scraper http://127.0.0.1:18080/nie-ma.html -o x.png --fail     # Error: 404 error for …, kod 1
-shot-scraper auth https://panel.klient.pl/login stan.json            # logowanie przez człowieka (okno), zapis ciasteczek
-shot-scraper https://panel.klient.pl/raport -o raport.png -a stan.json
-```
-
-`--fail` (kod 1 przy błędzie HTTP) albo `--skip` (pomija) — zawsze w seriach do raportu, inaczej
-na obrazku ląduje strona błędu. `stan.json` to sesja klienta: prawa 600, usunąć po pracy.
-`--auth-username/--auth-password` dla Basic Auth.
-
-## 4. Typowe błędy
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| zrzuty tej samej strony się różnią | animacje, czas, treść dociągana | przepis 2 |
-| pusty kadr, brak obrazów w dole strony | `loading=lazy` | skrypt stabilizujący (eager) |
-| baner cookie zasłania stopkę | `position:fixed` | ukryj w JS (do porównań) |
-| `TypeError: … reading 'getBoundingClientRect'` | selektor nic nie znalazł | sprawdź `-s` w `shot-scraper javascript` |
-| `Timeout … exceeded` | `--wait-for` nigdy prawdziwe | popraw wyrażenie, zwiększ `--timeout` |
-| port zajęty po `multi` | `server:` bez `exec` | `server: exec …` |
-| porównanie „bez różnic”, a kolor się zmienił | próg `odiff` 0.1 | `--threshold 0.02` |
-| na zrzucie strona 404 | brak `--fail` | `--fail` / `--skip` |
-| PDF bez tła | domyślnie bez grafiki tła | `--print-background` |
-| `ą` w wyniku | JSON | `jq -r` |
-
-## 5. Łączenie z innymi programami
-
-| Program | Rola |
+| Opcja | Działanie |
 |---|---|
-| `odiff`, `dssim`, `reg-cli`, `backstop` | porównania zrzutów, raport regresji |
-| `oxipng`, `cwebp`, `magick` | optymalizacja i obróbka zrzutów do dokumentacji |
-| `vite preview`, `astro preview`, `storybook build` | źródło stron do serii zrzutów |
-| `playwright-mcp` | gdy przed zrzutem potrzebna logika (warunki, formularze) |
-| `vnu`, `achecker` | poprawność i dostępność tych samych stron |
+| `-o PLIK` | plik wyniku (`.png`, `.jpg` z `--quality`) |
+| `-w/--width`, `-h/--height` | szerokość okna; wysokość zamiast całej strony |
+| `-s SELEKTOR`, `--selector-all`, `--padding N` | kadr elementu, wszystkich pasujących, margines |
+| `--retina` | podwójna gęstość pikseli |
+| `-j KOD`, `--js-file PLIK` | JavaScript przed zrzutem |
+| `--wait MS`, `--wait-for WYRAŻENIE`, `--timeout MS` | czekanie na czas albo stan |
+| `--fail`, `--skip` | błąd HTTP: kod 1 albo pominięcie |
+| `--silent`, `--log-console` | bez komunikatów; konsola strony na stderr |
+| `-a stan.json`, `--auth-username`, `--auth-password` | sesja zapisana `shot-scraper auth`, Basic Auth |
 
-## 6. Licencja
+Regresja wizualna z progami, PDF (tło, orientacja, style ekranowe), `html`, `accessibility`,
+logowanie: `references/regresja-pdf-dane.md`.
 
-shot-scraper — Apache-2.0; Playwright — Apache-2.0. Zrzuty cudzych stron niosą prawa autorskie
-ich właścicieli — do analizy i dokumentacji, nie do publikacji bez zgody.
+## Pułapki
+
+- Wynik `javascript` to JSON z ucieczką polskich znaków (`ó`); dekoduj go `json.load` albo `jq -r`.
+- `return` na najwyższym poziomie wyrażenia to błąd składni — owiń kod w `(() => { …; return x; })()`.
+- Niespełnione `--wait-for` kończy się po `--timeout` błędem `Timeout … exceeded` i kodem 1.
+- `--reduced-motion` pomaga tylko stronom obsługującym `prefers-reduced-motion`; pewniejszy jest
+  skrypt stabilizujący.
+- `stan.json` z `shot-scraper auth` to sesja klienta: prawa 600 i usunięcie po pracy.
+
+## Weryfikacja wyniku
+
+Wymiary pliku zgodne z szerokością (×2 przy `--retina`), dwa zrzuty tej samej wersji identyczne
+(`cmp` albo `odiff` z wynikiem `Images are identical`), seria bez błędów HTTP dzięki `--fail`.
+
+## Pliki paczki
+
+- `assets/stabilizuj.js` — skrypt wyłączający animacje, banery cookie i dane zmienne; podawaj go
+  w `--js-file` przy każdym zrzucie do porównań.
+- `assets/zestaw.yml` — wzór serii `multi` (telefon, tablet, element) z serwerem `exec`; skopiuj
+  i zamień `PORT` oraz adresy.
+- `assets/strona-proba.html` — strona próbna z animacją, czasem i treścią dopisywaną po 1,5 s;
+  użyj do sprawdzania opcji przed pracą na stronie klienta.
+- `references/regresja-pdf-dane.md` — czytaj, gdy porównujesz wersje strony (progi `odiff`),
+  tworzysz PDF, wyciągasz dane albo drzewo dostępności, pracujesz za logowaniem.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `shot-scraper` · danaco-id-1103 · plik `SKILL.md`

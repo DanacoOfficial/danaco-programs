@@ -1,2 +1,0 @@
-(klucz) @property
-(wartosc) @string

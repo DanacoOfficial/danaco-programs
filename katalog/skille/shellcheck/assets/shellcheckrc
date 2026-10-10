@@ -1,0 +1,12 @@
+# skill: shellcheck
+# danaco-id: danaco-id-0881
+# program: shellcheck
+# plik: assets/shellcheckrc
+# Wzorcowy .shellcheckrc projektu: skopiuj do korzenia repozytorium jako .shellcheckrc.
+# Pliki dołączane przez source są czytane względem katalogu skryptu.
+source-path=SCRIPTDIR
+external-sources=true
+# Reguły opcjonalne zalecane dla nowych skryptów.
+enable=deprecate-which,useless-use-of-cat,add-default-case,check-set-e-suppressed
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `shellcheck` · danaco-id-0881 · plik `assets/shellcheckrc`

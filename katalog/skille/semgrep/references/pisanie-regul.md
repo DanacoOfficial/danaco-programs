@@ -1,14 +1,24 @@
+---
+skill: semgrep
+danaco-id: danaco-id-0086
+program: semgrep
+plik: references/pisanie-regul.md
+temat: "Własne reguły: wzorce, taint, autopoprawki, testy --test"
+---
+
 # Pisanie własnych reguł – wzorce, taint, testy, autopoprawki
 
-Wszystkie konstrukcje sprawdzone 02.10.2026 (semgrep 1.177.0) w `scripts/reguly-danaco/`
-(`semgrep scan --test scripts/reguly-danaco/` → `4/4: ✓ All tests passed`, `1/1: ✓ All fix tests passed`).
+Kiedy czytać ten plik: gdy piszesz albo poprawiasz własną regułę semgrep (konwencja projektu, regresja jako reguła, przepływ danych od źródła do ujścia) i chcesz ją przetestować przed dołączeniem do bramki.
+
+Wszystkie konstrukcje sprawdzone 02.10.2026 i 10.10.2026 (semgrep 1.177.0) w `assets/reguly-danaco/` (`python.yaml`, `javascript.yaml`)
+(`semgrep scan --test assets/reguly-danaco/` → „4/4 All tests passed”, „1/1 All fix tests passed”).
 
 ## 1. Kiedy pisać własną regułę
 
 - Konwencja projektu klienta (np. „zapytania tylko przez `repo.query()`”, „żadnych `print` w API”).
 - Błąd, który już raz wystąpił – reguła zapobiega powtórce (regresja jako reguła).
 - Luka w gotowych regułach: `python/lang/security` nie łapie sekretu w `app.secret_key = "..."`;
-  własna `danaco-sekret-w-kodzie` łapie (przykład 01, linia 7).
+  własna `danaco-sekret-w-kodzie` łapie.
 - Biblioteka/ramy aplikacji niepokryte przez rejestr.
 
 ## 2. Składnia – najważniejsze klocki
@@ -80,8 +90,8 @@ requests.get("https://api.example.pl/status", timeout=5)
 ```
 oraz – dla reguł z `fix` – `reguła.fixed.py` z oczekiwanym kodem po poprawce.
 ```bash
-semgrep scan --test scripts/reguly-danaco/          # 4/4 testy reguł, 1/1 testy poprawek, kod 0/1
-semgrep scan --validate --config scripts/reguly-danaco/ --metrics off   # składnia i schemat
+semgrep scan --test assets/reguly-danaco/          # 4/4 testy reguł, 1/1 testy poprawek, kod 0/1
+semgrep scan --validate --config assets/reguly-danaco/ --metrics off   # składnia i schemat
 ```
 Test łapie dwa rodzaje błędów: regułę za szeroką (trafienie w linii `ok`) i za wąską (brak w `ruleid`).
 Każdy znaleziony fałszywy alarm z produkcji → nowy przypadek `ok` w pliku testowym.
@@ -102,3 +112,8 @@ semgrep scan --metrics off --no-git-ignore -e 'requests.$M(...)' --lang python k
 semgrep scan --metrics off --no-git-ignore --config reguła.yaml kod/                   # pełna reguła
 semgrep scan --experimental --metrics off --config reguła.yaml kod/ > wynik.json        # szybciej (0,08 s), tylko do iteracji
 ```
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `semgrep` · danaco-id-0086 · plik `references/pisanie-regul.md`

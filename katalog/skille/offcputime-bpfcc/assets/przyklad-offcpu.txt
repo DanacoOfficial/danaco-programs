@@ -1,0 +1,22 @@
+# skill: offcputime-bpfcc
+# danaco-id: danaco-id-1239
+# program: offcputime-bpfcc
+# plik: assets/przyklad-offcpu.txt
+Tracing off-CPU time (us) of all threads for 2 secs.
+    schedule
+    do_nanosleep
+    -                sleep            (100)
+        2000000
+
+    schedule
+    io_schedule
+    -                postgres         (200)
+        1500
+
+    schedule
+    io_schedule
+    -                postgres         (200)
+        500
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `offcputime-bpfcc` · danaco-id-1239 · plik `assets/przyklad-offcpu.txt`

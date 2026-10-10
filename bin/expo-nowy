@@ -1,0 +1,15 @@
+#!/bin/sh
+# expo-nowy: nowa aplikacja Expo SDK 57 (React Native, TypeScript, web) z gotowego szablonu - zależności w komplecie, bez sieci.
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+SZABLON=/danaco-nexus/danaco-programs/kod/expo/szablon
+case "${1:-}" in
+  ''|-h|--help) echo "użycie: expo-nowy <katalog>   potem: cd <katalog> && npx expo export --platform web, npx expo prebuild --platform android, eas build"; exit 0;;
+  -V|--version) node -e "console.log('expo ' + require('$SZABLON/node_modules/expo/package.json').version)"; exit 0;;
+esac
+[ -e "$1" ] && { echo "istnieje: $1" >&2; exit 1; }
+nazwa=$(basename "$1" | tr 'A-Z_ ' 'a-z--')
+mkdir -p "$1" && cp -a "$SZABLON/." "$1/" && chmod -R u+w "$1" || exit 1
+sed -i "s/\"name\": \"aplikacja\"/\"name\": \"$nazwa\"/; s/\"slug\": \"aplikacja\"/\"slug\": \"$nazwa\"/" "$1/app.json"
+sed -i "s/\"name\": \"aplikacja\"/\"name\": \"$nazwa\"/" "$1/package.json"
+echo "gotowe: $1 (ekran w App.tsx, konfiguracja app.json; npx expo potrzebuje zapisywalnego katalogu stanu: __UNSAFE_EXPO_HOME_DIRECTORY, gdy dom jest tylko do odczytu)"

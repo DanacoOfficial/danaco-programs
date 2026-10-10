@@ -8,7 +8,7 @@ temat: "Klon głosu w lektor-omnivoice: próbka i transkrypcja, zgoda właścici
 
 # Klon głosu i dostawa lektora
 
-**Kiedy czytać ten plik.** Sięgnij po niego, gdy klonujesz głos z próbki, wybierasz między trzema lektorami audio.cpp albo przygotowujesz gotowy plik lektora do dostawy. Fakty z rejestru (zweryfikowano 2026-10-02) i opisu rodziny `lektor-audiocpp`.
+**Kiedy czytać ten plik.** Sięgnij po niego, gdy klonujesz głos z próbki, wybierasz między trzema lektorami audio.cpp albo przygotowujesz gotowy plik lektora do dostawy. Fakty z rejestru (zweryfikowano 2026-10-02).
 
 ## Klon głosu
 
@@ -48,14 +48,14 @@ Wynik syntezy ma 24 kHz, więc do wideo normalizuj z `-ar 48000`; bez tej opcji 
 
 | Program | Zastosowanie |
 |---|---|
-| `lektor-audio8` | lektor komercyjny z klonem, WAV 44,1 kHz |
+| `lektor-audio8` | lektor polski z klonem, WAV 44,1 kHz |
 | `lektor-moss-nano` | najlżejszy klon głosu |
-| `python-lektor-f5` | inny silnik lektora |
+| `python-lektor-chatterbox` | inny silnik lektora z klonem |
 | `ffmpeg-normalize` | głośność dostawy |
 | `airwindows` | barwa i pogłos |
-| `python-lektor-openvoice` | zmiana barwy gotowego nagrania |
+| `python-glos-konwersja` | zmiana barwy gotowego nagrania |
 | `piper` | najszybszy lektor PL bez klonu |
-| skill `awatary-portretowe` | mówiąca głowa z nagrania lektora |
+| `python-awatar-ditto` | mówiąca głowa z nagrania lektora |
 
 ## Typowe błędy
 

@@ -1,115 +1,141 @@
-# D2 — pełna lista motywów i kształtów (materiał uzupełniający)
+---
+skill: d2
+danaco-id: danaco-id-0543
+program: d2
+plik: references/motywy-i-ksztalty.md
+temat: "Motywy d2 z numerami, kształty węzłów, pola stylu, warstwy, scenariusze i kroki, ikony lokalne"
+---
 
-Czytaj ten plik, gdy trzeba dobrać konkretny motyw kolorystyczny pod materiał albo przypomnieć sobie pełny
-zestaw dostępnych kształtów węzłów. SKILL.md pokazuje jak renderować; ten plik jest słownikiem odniesienia.
+# d2 — motywy, kształty i style
 
-## Pełna lista motywów (`d2 themes`)
+Kiedy czytać ten plik: gdy trzeba dobrać motyw pod materiał (jasny, ciemny, dostępny dla daltonistów,
+C4), wybrać kształt węzła o właściwym znaczeniu, nadpisać styl pojedynczego elementu, zbudować kilka
+plansz w jednym pliku albo wstawić ikonę bez dostępu do sieci. `SKILL.md` mówi, jak renderować; ten
+plik jest słownikiem odniesienia. Lista motywów pochodzi z `d2 themes` (d2 0.9.0, sprawdzone 10.10.2026).
 
-**Jasne** (ID):
-- 0 — Neutral Default (domyślny; bezpieczny wybór do dokumentacji technicznej czytanej na jasnym tle)
-- 1 — Neutral Grey
-- 3 — Flagship Terrastruct
-- 4 — Cool Classics
-- 5 — Mixed Berry Blue
-- 6 — Grape Soda
-- 7 — Aubergine (fioletowe akcenty — blisko akcentu Iris marki Nexusa, dobry punkt startowy do dostrojenia)
-- 8 — Colorblind Clear (wysoki kontrast, bezpieczny dla osób z daltonizmem — używaj w materiałach publicznych/
-  dostępnościowych)
-- 100 — Vanilla Nitro Cola
-- 101 — Orange Creamsicle
-- 102 — Shirley Temple
-- 103 — Earth Tones
-- 104 — Everglade Green
-- 105 — Buttered Toast
-- 300 — Terminal (styl konsoli — dobry do diagramów procesów CI/CD, poleceń)
-- 301 — Terminal Grayscale
-- 302 — Origami
-- 303 — C4 (styl notacji C4 architektury oprogramowania — jeśli diagram ma naśladować konwencję C4)
+## Motywy (`--theme`, `--dark-theme`, `theme-id` w `vars.d2-config`)
 
-**Ciemne** (ID):
-- 200 — Dark Mauve (użyty w przepisie 2 SKILL.md — dobry punkt startowy pod markę dark-first Nexusa)
-- 201 — Dark Flagship Terrastruct
+| Numer | Nazwa | Kiedy wybrać |
+|---|---|---|
+| 0 | Neutral Default | dokumentacja techniczna na jasnym tle, wybór domyślny |
+| 1 | Neutral Grey | dokument czarno-biały, druk |
+| 3 | Flagship Terrastruct | materiał z wyraźnym akcentem niebieskim |
+| 4, 5, 6 | Cool Classics, Mixed Berry Blue, Grape Soda | prezentacje z mocniejszym kolorem |
+| 7 | Aubergine | fioletowe akcenty, punkt wyjścia do dostrojenia pod fiolet marki |
+| 8 | Colorblind Clear | materiały publiczne: barwy rozróżnialne przy daltonizmie |
+| 100–105 | Vanilla Nitro Cola, Orange Creamsicle, Shirley Temple, Earth Tones, Everglade Green, Buttered Toast | ciepłe palety do ofert i materiałów marketingowych |
+| 300, 301 | Terminal, Terminal Grayscale | procesy CI/CD, polecenia, styl konsoli |
+| 302 | Origami | lekki styl papierowy |
+| 303 | C4 | diagram w konwencji modelu C4 |
+| 200 | Dark Mauve (ciemny) | baza pod markę ciemną |
+| 201 | Dark Flagship Terrastruct (ciemny) | ciemny z akcentem niebieskim |
 
-**Rekomendacja dla marki Nexus**: motyw 200 (Dark Mauve) jako baza, z lokalnymi nadpisaniami `style.fill`/
-`style.stroke` na węzłach/krawędziach kluczowych dla akcentu Iris (`#6C5CE7`) — patrz przepis 4 w SKILL.md.
-Dla materiałów, które muszą działać zarówno w jasnym, jak i ciemnym trybie przeglądania (SVG osadzony na
-stronie WWW), użyj `--theme <jasny> --dark-theme <ciemny>` jednocześnie — D2 doda oba warianty do jednego
-pliku SVG i przełącza je przez `prefers-color-scheme` w CSS.
+`--theme 0 --dark-theme 200` zapisuje w jednym SVG oba warianty; przeglądarka przełącza je według
+`prefers-color-scheme`. Działa tylko w SVG oglądanym w przeglądarce — PNG i PDF dostają motyw jasny.
+Gotowy motyw nie odda palety marki: nadpisz barwy przez `theme-overrides` (wzorzec w
+`assets/motyw-ciemny-marki.d2`). Klucze palety: `N1`–`N7` (neutralne; `N1` tekst, `N7` tło),
+`B1`–`B6` (podstawowe; `B1`, `B2` obrysy i linie), `AA2`, `AA4`, `AA5`, `AB4`, `AB5` (akcenty).
 
 ## Kształty węzłów (`shape:`)
 
-| Kształt | Zastosowanie |
+| Kształt | Znaczenie w diagramie |
 |---|---|
-| `rectangle` (domyślny) | ogólny węzeł, komponent, proces |
-| `square` | jak rectangle, wymuszone proporcje 1:1 |
-| `circle` / `oval` | stan w automacie, punkt startowy/końcowy |
-| `diamond` | decyzja w diagramie przepływu |
-| `cylinder` | baza danych, magazyn danych |
-| `cloud` | usługa zewnętrzna, internet, „gdzieś w chmurze" |
-| `queue` | kolejka komunikatów (np. Redis/Valkey, RabbitMQ) |
-| `package` | moduł/paczka kodu |
-| `step` | krok w procesie liniowym |
-| `callout` | dymek z komentarzem/adnotacją |
-| `stored_data` | dane trwałe inne niż klasyczna baza (np. plik, S3) |
-| `person` | aktor/użytkownik w diagramie sekwencji lub przepływu |
-| `hierarchy` | drzewo/hierarchia (np. struktura organizacyjna, drzewo katalogów) |
-| `sql_table` | tabela bazy danych z kolumnami i typami (przepis 8 w SKILL.md) |
-| `class` | klasa UML z metodami/polami (uproszczone UML) |
-| `sequence_diagram` | typ CAŁEGO diagramu (nie pojedynczego węzła) — zamienia cały plik w diagram sekwencji |
-| `text` / `code` | blok tekstu/kodu jako węzeł (np. fragment configu obok diagramu) |
-| `image` | osadzenie obrazu jako węzła (lokalny plik lub — jeśli sieć dostępna — URL) |
+| `rectangle` (domyślny) | komponent, usługa, czynność |
+| `square` | jak `rectangle`, proporcje 1:1 |
+| `circle`, `oval` | stan, początek albo koniec procesu |
+| `diamond` | decyzja |
+| `cylinder` | baza danych |
+| `queue` | kolejka komunikatów |
+| `cloud` | usługa zewnętrzna, internet |
+| `package` | moduł, pakiet kodu |
+| `step` | krok procesu liniowego |
+| `callout` | dymek z adnotacją |
+| `stored_data` | dane trwałe inne niż baza (plik, magazyn obiektów) |
+| `person` | aktor, użytkownik |
+| `hierarchy` | drzewo, struktura organizacyjna |
+| `page`, `document` | dokument, strona |
+| `parallelogram`, `hexagon` | wejście i wyjście danych, element wyróżniony |
+| `sql_table` | tabela z kolumnami i typami (`constraint: primary_key`, `foreign_key`, `unique`) |
+| `class` | klasa z polami i metodami (uproszczony UML) |
+| `sequence_diagram` | typ całego kontenera albo pliku: diagram sekwencji |
+| `text`, `code` | blok tekstu lub kodu jako węzeł (`|md ... |`, `|go ... |`) |
+| `image` | sam obraz jako węzeł (z `icon:`) |
 
-## Styl per-węzeł/krawędź — pełny zestaw pól `style:`
+Kształt niesie znaczenie: ten sam kształt dla różnych rodzajów elementów myli odbiorcę.
 
-```
-style: {
-  fill: "#kolor"
-  stroke: "#kolor"
-  stroke-width: liczba
-  stroke-dash: liczba          # przerywana linia
-  border-radius: liczba
-  shadow: true|false
-  opacity: 0.0–1.0
-  font-color: "#kolor"
-  font-size: liczba
-  font: mono|regular            # rodzina fontu
-  bold: true|false
-  italic: true|false
-  underline: true|false
-  3d: true|false                 # efekt bryły 3D dla prostokątów/walców
-  multiple: true|false           # rysuje "stos" kilku kopii kształtu (np. wiele instancji serwera)
-  double-border: true|false
-  animated: true|false           # animuje przepływ wzdłuż krawędzi (tylko krawędzie, tylko SVG)
-}
-```
-
-`multiple: true` na węźle typu „serwer" czytelnie pokazuje skalowanie poziome (kilka instancji) bez rysowania
-osobnych kopii ręcznie — przydatne przy diagramach infrastruktury z load balancerem i wieloma workerami.
-
-## Warstwy, sceny i kroki (dokumentacja różnic między trzema mechanizmami)
-
-- **`layers.<nazwa>: {...}`** — alternatywna wersja CAŁEGO diagramu (np. „przed" i „po"), renderowana jako
-  osobna plansza dostępna przez `--target layers.nazwa` albo złożona w animację (`--animate-interval`).
-- **`scenarios.<nazwa>: {...}`** — jak warstwa, ale dziedziczy WSZYSTKO z bazowego diagramu i tylko nadpisuje
-  wybrane elementy — lżejsza składniowo, gdy różnica między wariantami jest mała (np. podświetlenie innej
-  ścieżki w tym samym diagramie).
-- **`steps.<numer>: {...}`** — sekwencja kroków tego samego diagramu, do pokazania procesu narastająco
-  (np. krok 1: tylko klient i serwer; krok 2: dochodzi baza danych) — dobre do slajdów wyjaśniających
-  architekturę stopniowo.
-
-## Ikony lokalne bez internetu
-
-Zamiast zdalnego URL (zablokowanego w piaskownicy, patrz SKILL.md rozdz. 5), wskaż lokalny plik SVG:
+## Pola stylu (`style:` węzła albo krawędzi)
 
 ```d2
 serwer: Serwer {
-  icon: ./server.svg   # np. danaco-ikona svg tabler:server --wyjscie server.svg
+  style: {
+    fill: "#EEF2FF"
+    stroke: "#4F46E5"
+    stroke-width: 2
+    stroke-dash: 3
+    border-radius: 8
+    shadow: true
+    opacity: 0.9
+    font-color: "#111827"
+    font-size: 16
+    bold: true
+    italic: false
+    underline: false
+    3d: false
+    multiple: true
+    double-border: false
+  }
+}
+a -> serwer: {style.animated: true}
+```
+
+- `multiple: true` rysuje stos kopii kształtu — czytelny znak skalowania poziomego (kilka instancji).
+- `animated: true` działa tylko na krawędziach i tylko w SVG.
+- Styl lokalny wygrywa z motywem, więc wyróżnienie jednego elementu nie wymaga własnego motywu.
+- Kolor ma nieść znaczenie (nowy element, system zewnętrzny, błąd); dodaj legendę jako osobny
+  kontener, a w druku czarno-białym rozróżniaj też obrysem (`stroke-dash`).
+
+## Kontenery, klasy i odwołania
+
+- Kontener to węzeł z blokiem `{ }`; elementy wewnątrz adresujesz kropką: `serwer.api -> serwer.baza`.
+- Najwyżej dwa poziomy zagnieżdżenia — głębsze kontenery zjadają miejsce i utrudniają układ.
+- Wspólny styl wielu węzłów: `classes: { zewn: { style.stroke-dash: 3 } }`, potem `crm.class: zewn`.
+- `direction: right` w pliku albo kontenerze zmienia kierunek układu (domyślnie z góry na dół).
+- `near: top-center` przypina tytuł (`tytul: |md # Architektura | {near: top-center}`).
+
+## Warstwy, scenariusze i kroki
+
+| Mechanizm | Zapis | Dziedziczenie | Zastosowanie |
+|---|---|---|---|
+| warstwa | `layers: { po: { ... } }` | nie dziedziczy niczego | zupełnie inna plansza (przed i po) |
+| scenariusz | `scenarios: { awaria: { ... } }` | dziedziczy całość, nadpisuje elementy | ten sam diagram z inną ścieżką wyróżnioną |
+| kroki | `steps: { 1: { ... }; 2: { ... } }` | każdy krok dziedziczy z poprzedniego | architektura pokazywana narastająco na slajdach |
+
+Plik z planszami renderowany do `wynik.svg` nie daje jednego pliku, tylko katalog `wynik/`
+(`index.svg`, `scenarios/awaria.svg`, `steps/1.svg` — sprawdzone 10.10.2026). Jedna plansza:
+`--target='scenarios.awaria'`; wszystkie w jednym animowanym SVG albo GIF: `--animate-interval 1500`.
+PDF i PPTX dostają po jednej stronie lub slajdzie na planszę (plik z 3 planszami pochodnymi → PDF
+z 4 stronami).
+
+## Ikony bez sieci
+
+Ikony z adresów URL (`icons.terrastruct.com`) wymagają sieci; w piaskownicy agenta pobranie kończy
+się błędem 403, a d2 zapisuje częściowy render. Wskaż plik lokalny:
+
+```d2
+serwer: Serwer {
+  icon: ./server.svg
+}
+logo: {
   shape: image
+  icon: ./logo.svg
 }
 ```
 
-Zbiór ikon: `/danaco-nexus/danaco-programs/zasoby/web/ikony/` (238 zestawów Iconify + ikony 3D) — przeszukaj przez
-`danaco-ikona` albo `danaco-zasoby szukaj <fraza>`, znajdź konkretny plik `.svg` i podaj ścieżkę bezwzględną
-z prefiksem `file://`. Uwaga: węzeł z `icon:` zwykle chce też `shape: image` albo pozostaje przy domyślnym
-kształcie z ikoną w rogu — zależnie od potrzeby wizualnej sprawdź oba warianty na małym przykładzie przed
-finalnym renderem.
+Ikona w węźle zwykłym ląduje w rogu kształtu; z `shape: image` węzłem jest sam obraz. Pliki ikon
+znajdziesz w zasobach serwera (`danaco-ikona`, `danaco-zasoby szukaj <fraza>`); skopiuj potrzebny SVG
+do katalogu diagramu, żeby źródło `.d2` pozostało przenośne.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `d2` · danaco-id-0543 · plik `references/motywy-i-ksztalty.md`

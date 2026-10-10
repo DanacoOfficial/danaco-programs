@@ -1,7 +1,7 @@
 ---
 name: dotenv
 description: "dotenv: python-dotenv 1.2.3 (środowisko narzedzia) uruchamia polecenie ze zmiennymi z pliku .env (run) oraz czyta, zapisuje i usuwa wpisy tego pliku (list, get, set, unset); opcja -f przed podpoleceniem wskazuje inny plik niż domyślny .env. Sięgaj po ten skill przy zleceniach: uruchom program ze zmiennymi z .env, dopisz albo zmień klucz w .env ze skryptu, usuń klucz z pliku, sprawdź czy w .env brakuje wymaganych kluczy, dlaczego zmienna z pliku nadpisała zmienną ze środowiska, jak załadować .env w Pythonie. Automatyczne ładowanie przy wejściu do katalogu daje direnv, szyfrowane sekrety sops, wersje narzędzi mise."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dotenv (python-dotenv): BSD-3-Clause"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie dotenv; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0694
@@ -449,12 +449,7 @@ Raport dla właściciela zawiera: polecenie i plik `.env`, wykonane podpolecenia
 kompletności kluczy, informację, czy jakiekolwiek wartości zostały wypisane, oraz rekomendowany następny krok.
 Wartości sekretów w raporcie nie występują.
 
-## 25. Licencja programu
-
-- python-dotenv (polecenie `dotenv`): licencja BSD-3-Clause.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 26. Pliki paczki
+## 25. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

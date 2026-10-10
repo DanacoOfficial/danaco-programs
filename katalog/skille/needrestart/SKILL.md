@@ -1,7 +1,7 @@
 ---
 name: needrestart
 description: "needrestart 3.11: sprawdza po aktualizacji pakietów, czy serwer Linux wymaga restartu usług, sesji, kontenerów albo całego systemu (nowe jądro, mikrokod). Tryb wsadowy -b daje wiersze NEEDRESTART-KSTA (stan jądra), NEEDRESTART-UCSTA (mikrokod) i NEEDRESTART-SVC (usługi do restartu); -r l tylko wypisuje, nie restartuje; -p daje wynik w stylu Nagios, -o OpenMetrics. Pełny wynik wymaga sudo: bez roota -b pokazuje tylko wersję, a -k podaje fałszywy stan jądra, bo pliki /boot/vmlinuz-* są nieczytelne. Sięgaj po ten skill przy zleceniach: czy po aktualizacji trzeba restartować usługi, czy serwer wymaga rebootu, które usługi działają na starych bibliotekach, czy jądro jest aktualne, stan po unattended-upgrades na danaco-nexus i danaco-server."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program needrestart: GPL-2.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie needrestart, pełny wynik przez sudo; danaco-server: /usr/sbin/needrestart 3.11 przez ssh danaco-server i sudo -n"
 metadata:
   danaco-id: danaco-id-1206
@@ -65,7 +65,7 @@ Ten plik jest rdzeniem paczki. Szczegóły w plikach z sekcji „Pliki paczki”
 
 | Wywołanie (konto admin) | Wynik |
 |---|---|
-| `needrestart --version` | wersja i licencja, kod 0 |
+| `needrestart --version` | wersja, kod 0 |
 | `needrestart -b` | `NEEDRESTART-VER: 3.11`, ewentualnie `NEEDRESTART-PID` własnych procesów; usług i jądra brak |
 | `needrestart -b -k` | `NEEDRESTART-KSTA: 2` mimo aktualnego jądra (z `sudo`: 1) — wynik niewiarygodny |
 | `needrestart -b -w` | mikrokod poprawnie: `NEEDRESTART-UCSTA: 1` |
@@ -202,8 +202,11 @@ bash $SKILL_DIR/scripts/podsumuj-wynik.sh < wynik.txt
 
 ### Przepis 7: wynik bez roota rozpoznany jako brak danych
 
+Bez roota program może dopisać wiersze `NEEDRESTART-PID` własnych procesów konta (np. po aktualizacji
+programu, który właśnie działa); bez nich wynik nie ma żadnych danych o jądrze i usługach.
+
 ```bash przepis
-needrestart -b | bash $SKILL_DIR/scripts/podsumuj-wynik.sh || echo "kod=$?"
+needrestart -b | grep -v '^NEEDRESTART-PID' | bash $SKILL_DIR/scripts/podsumuj-wynik.sh || echo "kod=$?"
 # oczekiwane: kod=3
 ```
 
@@ -231,10 +234,10 @@ grep -oP 'qr\(\^\K[^)]*(?=\) => 0)' /etc/needrestart/needrestart.conf | grep -E 
 # oczekiwane: unattended-upgrades
 ```
 
-### Przepis 11: licencja w wyniku --version
+### Przepis 11: wersja w wyniku --version
 
 ```bash przepis
-needrestart --version | grep -c 'GNU General Public License'
+needrestart --version | grep -c 'needrestart 3.11'
 # oczekiwane: 1
 ```
 
@@ -438,13 +441,7 @@ Godziny ostatnich aktualizacji: `apt history-list` (danaco-nexus 09.10.2026: 06:
 | `override_rc` | lista usług wyłączonych z automatycznego restartu w konfiguracji |
 | tryb wsadowy | `-b`: wynik do skryptów, bez pytań i restartów |
 
-## 23. Licencja programu
-
-- `needrestart`: według `/usr/share/doc/needrestart/copyright` licencja GPL-2 z klauzulą „or (at your
-  option) any later version”, czyli GPL-2.0-or-later.
-- Treść tego skilla: © 2025–2026 Danaco Holding Group Sp. z o.o.
-
-## 24. Pliki paczki
+## 23. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

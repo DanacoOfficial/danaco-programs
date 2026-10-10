@@ -6,7 +6,7 @@
 
 Zmienne środowiskowe (wartości domyślne): PROMIEN (15) i DLUGOSC (50), w milimetrach.
 Zapisuje uchwyt.step w katalogu bieżącym i drukuje poprawność oraz objętość.
-Uruchomienie: freecadcmd $SKILL_DIR/scripts/wyciagniecie_walca.py
+Uruchomienie: bash $SKILL_DIR/scripts/uruchom.sh $SKILL_DIR/scripts/wyciagniecie_walca.py
 Przed zakończeniem opróżnia stdout, bo freecadcmd gubi wydruki z nieopróżnionego bufora.
 """
 import os

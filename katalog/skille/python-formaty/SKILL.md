@@ -1,209 +1,194 @@
 ---
 name: python-formaty
-description: "Środowisko Pythona do formatów dokumentów biurowych i podpisów XML: signxml 5.1 (XML-DSig i XAdES-BES – podpis, weryfikacja z certyfikatem, wykrycie zmian), openpyxl 3.1.5 (XLSX z formułami, formatami złotówek i dat, duże arkusze), python-redlines (porównanie dwóch DOCX → dokument ze śledzonymi zmianami), odfdo 3.26 (ODS/ODT), lxml. Polecenie python-formaty. Sięgaj po ten skill przy „podpisz XML (XAdES/XML-DSig)”, „sprawdź podpis dokumentu XML”, „wygeneruj Excel z formułami dla klienta”, „porównaj dwie wersje umowy i pokaż zmiany”, „arkusz ODS/dokument ODT z Pythona”. Podpis PDF (PAdES) – pyhanko; walidacja XSD – xmllint."
+description: "Środowisko Pythona 3.13 do formatów dokumentów i podpisów XML: signxml (XML-DSig i XAdES-BES: podpis, weryfikacja, wykrycie zmian), openpyxl (XLSX z formułami i formatami złotówek), formulas (przeliczenie formuł Excela bez Excela), python-calamine (szybki odczyt XLSX, ODS, XLS), python-redlines (porównanie dwóch DOCX jako śledzone zmiany), odfdo (ODT i ODS), zxing-cpp (tworzenie i odczyt QR i kodów kreskowych). Używaj zawsze, gdy pada: podpisz albo zweryfikuj XML, XAdES, Excel z formułami dla klienta, przelicz arkusz bez Excela, porównaj dwie wersje umowy i pokaż zmiany, arkusz ODS lub dokument ODT z Pythona, QR w skrypcie. Podpis PDF robi pyhanko, walidację XSD xmllint, konwersje formatów unoconvert."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie python-formaty (interpreter środowiska, bez sieci); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0439
+  program: python-formaty
+  dziedzina: dokumenty
+  plik: SKILL.md
+  wersja-programu: "Python 3.13.15"
 ---
 
-# python-formaty — podpis XML, Excel z formułami, porównanie DOCX, ODF
+# python-formaty
 
-## 1. Co jest w środowisku i do czego
+`python-formaty` to interpreter środowiska `dokumenty/python-formaty/srodowisko` — wywołujesz go jak
+`python3` (`python-formaty skrypt.py`, `python-formaty -c …`). Środowisko zbiera biblioteki do
+formatów biurowych i podpisu XML, których nie ma w innych środowiskach.
 
-`python-formaty` → `/danaco-nexus/danaco-programs/dokumenty/python-formaty/srodowisko/bin/python` (Python 3.13).
-Sprawdzone 01.10.2026: `signxml 5.1.0`, `lxml 6.1.3`, `cryptography 50.0.1`, `openpyxl 3.1.5`,
-`odfdo 3.26.3`, `python-redlines 1.0.0` (silnik `DocxodusEngine`). Nie ma: `pandas`, `xlsxwriter`,
-`xmlschema`, `pyhanko`, bibliotek QR.
-
-| Zadanie | Narzędzie | Gdzie indziej |
+| Pakiet (sprawdzone 10.10.2026) | Do czego | Gdzie indziej |
 |---|---|---|
-| podpis XML (JPK, e-faktura, dokument B2B), weryfikacja podpisu | `signxml` (XML-DSig, XAdES-BES) | walidacja kwalifikowana z listami zaufania: `dss-webapp` |
-| podpis PDF (PAdES) | – | `pyhanko` (skill `dokumenty-markdown-i-podpis`) |
-| Excel z formułami i formatowaniem | `openpyxl` | analiza danych: `python-dane`, `qsv`, `duckdb` |
-| „co się zmieniło w umowie” jako DOCX ze zmianami | `python_redlines` | odczyt zmian: `pandoc --track-changes` |
-| ODS/ODT programowo | `odfdo` | konwersje formatów: `unoserver`/`soffice` |
-| walidacja XML wobec XSD | `lxml.etree.XMLSchema` | `xmllint --schema` |
+| `signxml 5.1.0`, `lxml 6.1.3`, `cryptography 50.0.1` | podpis i weryfikacja XML-DSig, XAdES-BES | walidacja kwalifikowana z listami zaufania: `dss-webapp`; podpis PDF: `pyhanko` |
+| `openpyxl 3.1.5` | XLSX z formułami, formatami, zamrożonym nagłówkiem | analiza danych: `python-dane`, `duckdb` |
+| `formulas 1.3.4` | przeliczenie formuł Excela w Pythonie | — |
+| `python-calamine 0.8.2` | szybki odczyt XLSX, XLS, ODS (tylko wartości) | — |
+| `python-redlines 1.0.0` | porównanie dwóch DOCX → DOCX ze śledzonymi zmianami | odczyt zmian: `pandoc --track-changes` |
+| `odfdo 3.26.3` | tworzenie i odczyt ODT i ODS | konwersje formatów: `unoconvert` |
+| `zxing-cpp 3.1.1`, `pillow 12.3.0` | tworzenie i odczyt QR oraz kodów kreskowych | wiersz poleceń: `zbarimg`, `qrencode`, `segno` |
 
-## 2. Podpis XML: wiedza, bez której podpis bywa bezwartościowy
+Nie ma tu `pandas`, `xlsxwriter`, `xmlschema` ani `python-docx` — są w `python-dane` i `python-biuro`.
+Pakiet `formulas` przy każdym starcie wypisuje `SyntaxWarning` z własnego kodu (katalog programów
+jest tylko do odczytu, więc kompilacja się powtarza) — uruchamiaj z `-W ignore`.
 
-- **Enveloped** (podpis wewnątrz dokumentu – typowy dla e-faktur, JPK), **enveloping** (dokument
-  wewnątrz podpisu), **detached** (podpis w osobnym pliku). Wybór narzuca odbiorca – sprawdź jego
-  specyfikację.
-- **XAdES-BES** = XML-DSig + podpisane właściwości: czas podpisu, skrót certyfikatu podpisującego,
-  rola, format danych. Polskie systemy administracji oczekują XAdES; sam XML-DSig to za mało, gdy
-  specyfikacja mówi „XAdES”.
-- Algorytmy: **RSA-SHA256** lub ECDSA-SHA256, skrót SHA-256. SHA-1 jest odrzucany.
+## Podpis XML
+
+- **Enveloped** (podpis wewnątrz dokumentu, typowy dla e-faktur i JPK), **enveloping** (dokument
+  wewnątrz podpisu), **detached** (osobny plik). Wybór narzuca specyfikacja odbiorcy.
+- **XAdES-BES** to XML-DSig z podpisanymi właściwościami: czas podpisu, skrót certyfikatu, rola,
+  format danych. Gdy specyfikacja mówi „XAdES”, sam XML-DSig nie wystarczy.
+- Algorytmy RSA-SHA256 albo ECDSA-SHA256; SHA-1 jest odrzucany.
 - **Podpis obejmuje bajty po kanonikalizacji**: każda zmiana treści i każde przeformatowanie
-  (wcięcia, `pretty_print`) po podpisie unieważnia podpis. Podpisuj **ostatnią** wersję pliku i
-  zapisuj ją bez zmian.
-- Weryfikacja techniczna (skrót i podpis zgodne) ≠ ważność prawna. Kwalifikowany podpis wymaga
-  certyfikatu kwalifikowanego z listy zaufania UE i sprawdzenia unieważnienia – to robi `dss-webapp`.
-  Certyfikat testowy (samopodpisany) nadaje się tylko do prób.
+  (wcięcia, `pretty_print`) po podpisie go unieważnia. Podpisuj ostatnią wersję i zapisuj bajty bez
+  zmian; waliduj XSD (`xmllint --schema`) przed podpisem, nie po.
+- Weryfikuj zawsze z jawnie podanym certyfikatem (`x509_cert=`) i przetwarzaj dalej tylko
+  `signed_xml` z wyniku — chroni to przed podpięciem poprawnego podpisu pod inny fragment
+  (XML Signature Wrapping).
+- Zgodność techniczna to nie ważność prawna: podpis kwalifikowany wymaga certyfikatu z listy
+  zaufania UE i kontroli unieważnienia (`dss-webapp`). Certyfikat testowy służy tylko do prób.
 
-### Przepis 1. XML-DSig i XAdES-BES: podpis, weryfikacja, wykrycie manipulacji
+### Podpis, weryfikacja i wykrycie zmiany kwoty
 
-Certyfikat testowy (klucz w pliku 600, nigdy na ekran):
-```bash
-umask 077
-openssl req -x509 -newkey rsa:2048 -keyout klucz.pem -out cert.pem -days 365 -nodes \
-  -set_serial 1001 -subj "/CN=Danaco Test/O=Danaco/C=PL"
+```bash przepis
+P="python-formaty -W ignore $SKILL_DIR/scripts/podpis_xml.py"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<Faktura><Nabywca>Zakład Usług Łódź</Nabywca><Kwota>1234.56</Kwota></Faktura>\n' > faktura.xml
+$P cert klucz.pem cert.pem
+$P podpisz faktura.xml faktura-dsig.xml klucz.pem cert.pem
+$P weryfikuj faktura-dsig.xml cert.pem
+sed 's/1234.56/9234.56/' faktura-dsig.xml > zmieniona.xml
+$P weryfikuj zmieniona.xml cert.pem || echo "kod=$?"
+# oczekiwane: podpis zgodny; podpisany element: Faktura
+# oczekiwane: InvalidDigest: Digest mismatch for reference 0
+# oczekiwane: kod=2
 ```
-```python
-from lxml import etree
-from signxml import XMLSigner, XMLVerifier, methods
-from signxml.xades import XAdESSigner, XAdESVerifier, XAdESDataObjectFormat
-from signxml.exceptions import InvalidSignature, InvalidDigest
-klucz, cert = open("klucz.pem", "rb").read(), open("cert.pem", "rb").read()
-dok = etree.parse("faktura.xml").getroot()
 
-# XML-DSig enveloped
-podp = XMLSigner(method=methods.enveloped, signature_algorithm="rsa-sha256",
-                 digest_algorithm="sha256").sign(dok, key=klucz, cert=cert)
-open("faktura-dsig.xml", "wb").write(etree.tostring(podp, xml_declaration=True, encoding="UTF-8"))
-XMLVerifier().verify(etree.parse("faktura-dsig.xml"), x509_cert=cert)
+### XAdES-BES
 
-# XAdES-BES
-xs = XAdESSigner(claimed_roles=["Wystawca"],
-                 data_object_format=XAdESDataObjectFormat(Description="Faktura", MimeType="text/xml"))
-xpodp = xs.sign(etree.parse("faktura.xml").getroot(), key=klucz, cert=cert)
-open("faktura-xades.xml", "wb").write(etree.tostring(xpodp, xml_declaration=True, encoding="UTF-8"))
-XAdESVerifier().verify(etree.parse("faktura-xades.xml"), x509_cert=cert, expect_references=3)
+```bash przepis
+P="python-formaty -W ignore $SKILL_DIR/scripts/podpis_xml.py"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<JPK><Pozycja>Usługa doradcza</Pozycja></JPK>\n' > jpk.xml
+$P cert klucz.pem cert.pem
+$P podpisz jpk.xml jpk-xades.xml klucz.pem cert.pem --xades
+$P weryfikuj jpk-xades.xml cert.pem --xades
+grep -o 'xades:SigningTime\|xades:SignerRole' jpk-xades.xml | sort -u
+# oczekiwane: XAdES-BES
+# oczekiwane: podpis zgodny
+# oczekiwane: xades:SigningTime
+# oczekiwane: xades:SignerRole
 ```
-Sprawdzone 01.10.2026 (faktura z polskimi znakami): podpis 0,02 s; weryfikacja DSig OK; XAdES –
-3 referencje (dokument, SignedProperties, certyfikat), elementy `xades:SigningTime`,
-`xades:SigningCertificateV2`, `xades:SignerRole`, `xades:DataObjectFormat`. Skutki zmian po podpisie:
 
-| Zmiana | Wynik weryfikacji |
-|---|---|
-| kwota `1234.56` → `9234.56` | `InvalidDigest: Digest mismatch for reference 0` |
-| tylko `pretty_print` (wcięcia) | `InvalidSignature` |
-| weryfikacja bez `x509_cert=` przy certyfikacie samopodpisanym | `InvalidCertificate … missing required extension` |
+Klucz prywatny powstaje z prawami 600; nie wypisuj go na ekran ani nie zapisuj w repozytorium.
+Weryfikacja XAdES oczekuje trzech referencji (dokument, SignedProperties, certyfikat).
 
-Zawsze weryfikuj z jawnie podanym certyfikatem (lub łańcuchem zaufania) i sprawdzaj, **co** zostało
-podpisane: `wynik.signed_xml` (element) – atakujący może podpiąć poprawny podpis pod inny fragment
-(XML Signature Wrapping). Przetwarzaj dalej tylko `signed_xml`, nie oryginalny plik. Bez
-`-set_serial` OpenSSL może wygenerować numer seryjny, na który `cryptography` ostrzega
-(`serial number which wasn't positive`).
-
-### Przepis 2. Walidacja XML wobec schematu przed podpisem
-```python
-from lxml import etree
-schemat = etree.XMLSchema(etree.parse("Schemat_JPK.xsd"))
-dok = etree.parse("jpk.xml")
-if not schemat.validate(dok):
-    for b in schemat.error_log: print(b.line, b.message)
-```
-Podpisuj dopiero plik zgodny ze schematem – poprawka po podpisie wymaga nowego podpisu.
-
-## 3. Excel (openpyxl): co decyduje o jakości arkusza dla klienta
+## Excel: formuły, formaty, przeliczenie
 
 - **Formuły zapisuj w składni angielskiej z przecinkiem**: `=ROUND(C2*0.23,2)`. Polski Excel
-  wyświetla `ZAOKR(…;…)`, ale w pliku zawsze jest składnia angielska. Sprawdzone 01.10.2026:
-  `=ROUND(C2*0.23;2)` (średnik) po przeliczeniu w LibreOffice → `#VALUE!` we wszystkich zależnych
-  komórkach; z przecinkiem → `230.12`, `1230.62`, suma `7381.86`.
-- **openpyxl nie liczy formuł.** Plik zapisany przez openpyxl nie ma wyników: `load_workbook(…,
-  data_only=True)` zwraca `None` (sprawdzone). Excel i LibreOffice przeliczą przy otwarciu; programy
-  czytające tylko wartości (pandas, podglądy w poczcie) zobaczą puste komórki. Gdy odbiorca to nie
-  człowiek z Excelem – zapisz wartości wyliczone w Pythonie.
-- **Kontrola wyników formuł**: eksport do CSV z wartościami sformatowanymi (przepis 4). **Nie
-  oddawaj pliku „przeliczonego” przez `soffice --convert-to xlsx`**: sprawdzone 01.10.2026 – format
-  `#,##0.00 "zł"` po tej konwersji (locale pl) zamienił się na `#,##0.00,"zł"` i kwota `1000,50` była
-  wyświetlana jako `1,00zł` (dzielenie przez 1000).
-- Formaty: kwoty `'#,##0.00 "zł"'` (wyświetla `1 000,50 zł` w polskim Excelu), daty – wartość
-  `datetime.date` + format `DD.MM.YYYY` (nie tekst!), procenty `0.0%` z wartością ułamkową (0.23).
-- Czytelność: pogrubiony nagłówek, `ws.freeze_panes = "A2"`, szerokości kolumn, `ws.auto_filter.ref =
-  ws.dimensions`.
-- Wydajność (sprawdzone): 100 000 wierszy × 4 kolumny z formułą – zapis 1,7 s (zwykły) / 1,3 s
-  (`write_only=True`), plik 2,76 MB; odczyt `read_only=True` 1,8 s. `write_only` przy > 50 tys. wierszy
-  lub ograniczonej pamięci; nie pozwala wracać do zapisanych komórek.
+  wyświetla `ZAOKR(…;…)`, ale w pliku zawsze jest składnia angielska; średnik daje `#VALUE!` w całym
+  łańcuchu zależnych komórek.
+- **openpyxl nie liczy formuł.** Plik ma formuły bez wyników: `python-calamine`, pandas i podglądy
+  poczty widzą puste komórki, a Excel i LibreOffice przeliczą dopiero przy otwarciu. Gdy odbiorcą
+  jest program, policz wartości w Pythonie albo przelicz plik pakietem `formulas`.
+- Kwoty: format `'#,##0.00 "zł"'` (w polskim Excelu `1 000,50 zł`); daty jako `datetime.date`
+  z formatem `DD.MM.YYYY`, nigdy tekst; procenty jako ułamek (0.23) z formatem `0.0%`.
+- Nie oddawaj pliku „przeliczonego” konwersją XLSX→XLSX w LibreOffice: przy polskich ustawieniach
+  format `#,##0.00 "zł"` zamienia się na `#,##0.00,"zł"`, a kwoty wyświetlają się 1000 razy mniejsze.
+- Wydajność: 100 000 wierszy × 4 kolumny z formułą — zapis około 1,5 s, z `write_only=True` przy
+  dużych plikach mniej pamięci (bez powrotu do zapisanych komórek); odczyt wartości: calamine.
 
-### Przepis 3. Zestawienie faktur z formułami
-```python
-import datetime
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
-wb = Workbook(); ws = wb.active; ws.title = "Faktury"
-ws.append(["Nr", "Data", "Netto", "VAT 23%", "Brutto"])
-for i, (nr, data, netto) in enumerate(dane, start=2):
-    ws.append([nr, data, netto, f"=ROUND(C{i}*0.23,2)", f"=C{i}+D{i}"])
-ws.append(["Razem", None, f"=SUM(C2:C{i})", f"=SUM(D2:D{i})", f"=SUM(E2:E{i})"])
-for c in ws[1]:
-    c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1F3A5F")
-for w in ws.iter_rows(min_row=2, min_col=3, max_col=5):
-    for c in w: c.number_format = '#,##0.00 "zł"'
-for w in ws.iter_rows(min_row=2, min_col=2, max_col=2):
-    for c in w: c.number_format = "DD.MM.YYYY"
-ws.freeze_panes = "A2"
-wb.save("faktury.xlsx")
+### Zestawienie faktur z formułami i kontrola wyników
+
+```bash przepis
+A="python-formaty -W ignore $SKILL_DIR/scripts/arkusz.py"
+$A utworz faktury.xlsx
+python-formaty -W ignore -c "from python_calamine import CalamineWorkbook as W; print(W.from_path('faktury.xlsx').get_sheet_by_index(0).to_python()[1])"
+$A przelicz faktury.xlsx D2 E5 2>/dev/null
+# oczekiwane: 1000.5, '', '']
+# oczekiwane: D2 = 230.12
+# oczekiwane: E5 = 7382.29
 ```
 
-### Przepis 4. Sprawdzenie, co zobaczy klient (wartości po przeliczeniu, sformatowane)
-```bash
-timeout -k 3 90 soffice --headless \
-  --convert-to 'csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true' --outdir kontrola faktury.xlsx
-cat kontrola/faktury.csv
-```
-Sprawdzone: `FV/1/10/2026,01.10.2026,"1 000,50 zł","230,12 zł","1 230,62 zł"`, suma `"7 381,86 zł"`.
-Kryteria: brak `#VALUE!`, `#REF!`, `#NAME?`, `#DIV/0!`; sumy zgodne z wyliczeniem w Pythonie; daty i
-kwoty w polskim formacie. CSV eksportuje pierwszy arkusz – pozostałe sprawdzaj osobno.
+Drugi wiersz pokazuje problem: calamine czyta formuły zapisane przez openpyxl jako puste. `formulas`
+liczy je jak Excel (około 4 s na start pakietu) — porównaj sumy z wyliczeniem w Pythonie, zanim
+oddasz plik klientowi.
 
-## 4. Porównanie dwóch wersji DOCX (redlines)
+## Porównanie dwóch wersji DOCX
 
-```python
+```bash przepis
+D="python-formaty -W ignore $SKILL_DIR/scripts/docx_proba.py"
+$D umowa-v1.docx "Termin płatności: 14 dni." "Cena: 1000 zł netto."
+$D umowa-v2.docx "Termin płatności: 30 dni." "Cena: 1200 zł netto." "Kara umowna: 0,5% dziennie."
+python-formaty -W ignore -c "
 from python_redlines.engines import DocxodusEngine
-wynik, stdout, stderr = DocxodusEngine().run_redline(
-    "Danaco", open("umowa-v1.docx", "rb").read(), open("umowa-v2.docx", "rb").read())
-open("umowa-zmiany.docx", "wb").write(wynik)
+wynik, info, _ = DocxodusEngine().run_redline('Danaco', open('umowa-v1.docx','rb').read(), open('umowa-v2.docx','rb').read())
+open('umowa-zmiany.docx','wb').write(wynik); print(info)"
+unzip -p umowa-zmiany.docx word/document.xml | grep -c '<w:ins '
+# oczekiwane: Redline complete: 5 revision(s) found
 ```
-Sprawdzone 01.10.2026 (umowa: zmiana daty, ceny, nowy akapit kar umownych): `Redline complete: 5
-revision(s) found`; zmiany na poziomie słów (`1000` usunięte, `1200` wstawione). Kontrola poprawności
-dokumentu ze zmianami pandoc-iem:
-```bash
-diff <(pandoc umowa-zmiany.docx --track-changes=reject -t plain) <(pandoc umowa-v1.docx -t plain)   # musi być pusto
-diff <(pandoc umowa-zmiany.docx --track-changes=accept -t plain) <(pandoc umowa-v2.docx -t plain)   # musi być pusto
+
+Zmiany są na poziomie słów (`14` usunięte, `30` wstawione). Pierwszy argument to autor poprawek
+widoczny w Wordzie — podaj firmę albo osobę. Działa tylko silnik `DocxodusEngine`;
+`XmlPowerToolsEngine` kończy się `EngineNotInstalledError`. Wierność wyniku sprawdzisz `pandoc`:
+`pandoc umowa-zmiany.docx --track-changes=reject -t plain` ma być równy wersji pierwszej, a z
+`accept` — drugiej.
+
+## ODS i ODT
+
+```bash przepis
+python-formaty -W ignore -c "
+from odfdo import Document, Table
+ods = Document('spreadsheet'); t = Table('Klienci')
+t.set_values([['Imię', 'Miasto'], ['Jan', 'Łódź'], ['Anna', 'Kraków']])
+ods.body.append(t); ods.save('klienci.ods')
+print(Document('klienci.ods').body.get_table(name='Klienci').get_values())"
+# oczekiwane: ['Jan', 'Łódź']
 ```
-Oba porównania puste (sprawdzone) = dokument ze zmianami wiernie odtwarza obie wersje. Silnik
-`XmlPowerToolsEngine` nie działa (`EngineNotInstalledError … python_redlines_ooxmlpowertools`).
-Autor zmian (pierwszy argument) pojawia się w Wordzie przy każdej poprawce – podaj nazwę firmy lub
-osoby, nie „Author”.
 
-## 5. ODS i ODT (odfdo)
+W nowym dokumencie tekstowym (`Document('text')`) `body.paragraphs[0]` to pusty akapit szablonu —
+szukaj akapitów po treści albo od końca. Styl akapitu: `odt.insert_style(Style('text',
+name='Wyróżnienie', bold=True), automatic=True)`, potem `p.style = 'Wyróżnienie'`. Raport z
+rozbudowanym składem lepiej zrobić `pandoc -o raport.odt --reference-doc szablon.odt`.
 
-```python
-from odfdo import Document, Table, Header, Paragraph, Style
-ods = Document("spreadsheet"); t = Table("Klienci")
-t.set_values([["Imię", "Miasto"], ["Jan", "Warszawa"], ["Anna", "Kraków"]])
-ods.body.append(t); ods.save("klienci.ods")
-print(Document("klienci.ods").body.get_table(name="Klienci").get_values())
+## Kody QR i kreskowe
 
-odt = Document("text")
-odt.insert_style(Style("text", name="Wyróżnienie", bold=True, color="#1a2b6d"), automatic=True)
-odt.body.append(Header(1, "Raport"))
-p = Paragraph("Ważny tekst"); p.style = "Wyróżnienie"; odt.body.append(p)
-odt.save("raport.odt")
+```bash przepis
+python-formaty -W ignore -c "
+import zxingcpp
+from PIL import Image
+kod = zxingcpp.create_barcode('Zażółć gęślą jaźń 123', zxingcpp.BarcodeFormat.QRCode)
+Image.fromarray(kod.to_image(scale=4)).save('qr.png')
+for r in zxingcpp.read_barcodes(Image.open('qr.png')): print(r.format, r.text)"
+# oczekiwane: QR Code Zażółć gęślą jaźń 123
 ```
-Sprawdzone wcześniej: zapis i odczyt bez strat; w nowym dokumencie tekstowym `body.paragraphs[0]` to
-pusty akapit szablonu – szukaj akapitów po treści albo od końca (`paragraphs[-1]`). Do raportów z
-rozbudowanym składem lepiej `pandoc -o raport.odt --reference-doc szablon.odt`.
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+`read_barcodes` przyjmuje obraz PIL albo tablicę numpy, nie ścieżkę. Polskie znaki przechodzą bez
+zmian. Gotowy QR z wiersza poleceń daje `qrencode`, odczyt skanu — `zbarimg`.
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `#VALUE!` w całej kolumnie | średnik w formule zapisanej z Pythona | `,` jako separator argumentów |
-| puste wartości przy odczycie wyników | openpyxl nie liczy formuł | wartości z Pythona albo kontrola przez CSV (przepis 4) |
-| kwoty 1000× za małe po „przeliczeniu” | konwersja xlsx→xlsx przez `soffice` zmieniła format | nie oddawaj tak przetworzonego pliku |
-| daty jako tekst, nie sortują się | zapisano `"01.10.2026"` zamiast `date` | `datetime.date` + `number_format` |
-| `InvalidSignature` po drobnej edycji | zmiana treści lub formatowania po podpisie | podpis jako ostatni krok, zapis bajtów bez przeformatowania |
-| `InvalidCertificate … missing required extension` | weryfikacja certyfikatu testowego wobec magazynu zaufania | `x509_cert=` z oczekiwanym certyfikatem |
+| `#VALUE!` w całej kolumnie | średnik w formule zapisanej z Pythona | przecinek jako separator argumentów |
+| puste wartości formuł przy odczycie | openpyxl nie zapisuje wyników | `scripts/arkusz.py przelicz` albo wartości z Pythona |
+| kwoty 1000 razy za małe | plik przepuszczony przez konwersję XLSX→XLSX w LibreOffice | oddawaj plik z openpyxl |
+| daty nie sortują się | zapisane jako tekst | `datetime.date` i `number_format` |
+| `InvalidSignature` po drobnej edycji | zmiana treści lub wcięć po podpisie | podpis jako ostatni krok |
+| `InvalidCertificate … missing required extension` | weryfikacja bez `x509_cert=` | podaj oczekiwany certyfikat |
 | `EngineNotInstalledError` | `XmlPowerToolsEngine` | `DocxodusEngine` |
-| `ModuleNotFoundError: pandas/xlsxwriter` | brak w tym środowisku | `python-dane` / `python-biuro` |
+| `SyntaxWarning` z `formulas/functions/stat.py` | kod pakietu, katalog tylko do odczytu | `-W ignore` |
+| `ModuleNotFoundError: pandas` | brak w tym środowisku | `python-dane`, `python-biuro` |
 
-## 7. Łączenie z innymi programami
+## Pliki paczki
 
-- `xmllint --schema` lub przepis 2 → `signxml` (podpis) → `dss-webapp` (walidacja kwalifikowana).
-- `docling`/`pandoc` (treść) → `openpyxl` (arkusz dla klienta) → przepis 4 (kontrola).
-- `pandoc` (DOCX z Markdownu) → `python_redlines` (porównanie wersji) → klient akceptuje zmiany w Wordzie.
-- `ksef-narzedzia waliduj` – walidacja e-faktury KSeF przed wysyłką (skill `ksef`).
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `scripts/podpis_xml.py` | certyfikat testowy, podpis XML-DSig lub XAdES-BES i weryfikacja z kodem wyjścia |
+| `scripts/arkusz.py` | wzorcowe zestawienie XLSX z formułami i przeliczenie formuł bez Excela |
+| `scripts/docx_proba.py` | gdy do próby porównania wersji potrzebny jest prosty DOCX bez Worda |
 
-## 8. Licencje
+Łańcuchy: `xmllint --schema` → `scripts/podpis_xml.py` → `dss-webapp`; e-faktura KSeF przed
+wysyłką — `ksef-narzedzia`; DOCX z Markdownu — `pandoc`, porównanie wersji — `python-redlines`.
 
-signxml – Apache-2.0; openpyxl – MIT; odfdo – Apache-2.0; python-redlines – MIT; lxml – BSD;
-cryptography – Apache-2.0/BSD.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-formaty` · danaco-id-0439 · plik `SKILL.md`

@@ -1,9 +1,0 @@
-shape: sequence_diagram
-uzytkownik: Użytkownik
-agent: Agent AI
-serwer: Serwer
-
-uzytkownik -> agent: polecenie w czacie
-agent -> serwer: run_program(ffmpeg, ...)
-serwer -> agent: wynik (kod 0, plik)
-agent -> uzytkownik: podsumowanie + plik

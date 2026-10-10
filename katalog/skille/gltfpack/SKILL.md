@@ -2,7 +2,7 @@
 name: gltfpack
 description: "Kompresuje i optymalizuje modele glTF, GLB i OBJ pod publikację w przeglądarce: geometria meshopt, tekstury KTX2 (BasisU) albo WebP, uproszczenie siatki, kwantyzacja wierzchołków i animacji, raport JSON z liczbami trójkątów i rozmiarem buforów. Jedyna droga do tekstur KTX2 na serwerze. OBOWIĄZKOWO użyj, gdy model 3D produktu, sceny, skanu albo awatara ma trafić na stronę lub do aplikacji, a plik GLB jest za duży, ma za dużo trójkątów albo zbyt ciężkie tekstury; przy zleceniach „zmniejsz model 3D”, „skompresuj GLB”, „tekstury do KTX2”, „uprość siatkę”, „zamień OBJ na GLB”, „model na landing page”. Kompresję Draco i edycję struktury modelu robi gltf-transform, geometrię i materiały edytuje blender."
 license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program gltfpack (część meshoptimizer): MIT"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-3d, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0019
   program: gltfpack

@@ -1,0 +1,20 @@
+<!-- skill: electron · danaco-id: danaco-id-0698 · program: electron · plik: assets/most-ipc/index.html -->
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'">
+<title>Most IPC</title>
+</head>
+<body>
+<h1 id="w">czekam</h1>
+<script>
+window.danaco.wersjaAplikacji().then((w) => {
+  const el = document.getElementById('w');
+  el.textContent = 'wersja: ' + w;
+  el.dataset.gotowe = '1';
+});
+</script>
+</body>
+</html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `electron` · danaco-id-0698 · plik `assets/most-ipc/index.html` -->

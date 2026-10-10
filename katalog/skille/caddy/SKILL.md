@@ -1,7 +1,7 @@
 ---
 name: caddy
 description: "Caddy 2.11.4: serwer WWW i odwrotne proxy z automatycznym HTTPS. Produkcyjną bramę danaco-nexus obsługuje usługa danaco-caddy (/etc/caddy/Caddyfile, porty 80 i 443); agent sprawdza konfigurację (validate, adapt, fmt), przygotowuje treść pliku witryny albo stawia własną instancję próbną na porcie powyżej 1024. Sięgaj po caddy przy „pokaż wygenerowaną stronę”, „postaw lokalny serwer”, „napisz lub sprawdź Caddyfile”, „reverse proxy do aplikacji”, „nagłówki bezpieczeństwa i cache”, „dlaczego strona nie działa za Caddy”. Nie zmieniaj /etc/caddy i nie restartuj danaco-caddy; aplikacje PHP obsługuje frankenphp."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program caddy: Apache-2.0"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0254
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Do czego służy i kiedy go użyć
 
@@ -209,9 +208,12 @@ caddy validate --config "$SKILL_DIR/assets/witryna.Caddyfile" --adapter caddyfil
 
 ```bash przepis
 printf ':18082{\nroot * www\nfile_server\n}\n' > brzydki.Caddyfile
-caddy fmt brzydki.Caddyfile
+caddy fmt brzydki.Caddyfile || echo "kod 1: plik wymagał formatowania"
 # oczekiwane: :18082 {
+# oczekiwane: kod 1: plik wymagał formatowania
 ```
+
+`caddy fmt` wypisuje poprawioną treść, ale kończy się kodem 1, gdy plik nie był sformatowany; zapis w miejscu daje `--overwrite`.
 
 ### 6.5. Adaptacja Caddyfile do JSON
 
@@ -320,19 +322,9 @@ Pełne omówienie: `references/witryna-naglowki-i-zaplecze.md` i `references/ins
 - Dziennik JSON przejrzany w `lnav`.
 - Serwery próbne zatrzymano, porty zwolniono.
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-Caddy jest udostępniany na licencji Apache-2.0.
-
-Licencja zezwala na:
-
-- swobodne użycie komercyjne, także jako brama produkcyjna;
-- modyfikację;
-- redystrybucję.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Podgląd wygenerowanej strony
+### 9.1. Podgląd wygenerowanej strony
 
 1. Wygeneruj stronę do katalogu (np. `www`).
 2. Uruchom `caddy file-server --root www --listen 127.0.0.1:PORT &`.
@@ -340,7 +332,7 @@ Licencja zezwala na:
 4. Sprawdź `curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://127.0.0.1:PORT/`.
 5. Zatrzymaj serwer po numerze procesu.
 
-### 10.2. Plik nowej witryny dla bramy
+### 9.2. Plik nowej witryny dla bramy
 
 1. Wzorzec weź z `assets/witryna.Caddyfile`.
 2. Dostosuj adres, katalog `root` i zaplecze.
@@ -348,7 +340,7 @@ Licencja zezwala na:
 4. Uruchom na własnej instancji i sprawdź reguły `curl`.
 5. Przekaż właścicielowi treść pliku i dowód; nie edytuj `/etc/caddy`.
 
-### 10.3. Odwrotne proxy do aplikacji
+### 9.3. Odwrotne proxy do aplikacji
 
 1. Uruchom aplikację na `127.0.0.1:PORT_ZAPLECZA`.
 2. W Caddyfile użyj `reverse_proxy 127.0.0.1:PORT_ZAPLECZA` w bloku `handle`.
@@ -356,7 +348,7 @@ Licencja zezwala na:
 4. Zamknij ścieżki wewnętrzne (`respond … 404`).
 5. Dla strumieni dodaj `flush_interval -1`.
 
-### 10.4. Przeładowanie konfiguracji bez przerwy
+### 9.4. Przeładowanie konfiguracji bez przerwy
 
 1. Zmień Caddyfile.
 2. Wykonaj `caddy validate`.
@@ -364,14 +356,14 @@ Licencja zezwala na:
 4. Sprawdź nową regułę `curl`.
 5. Błędny plik zostanie odrzucony, a stara konfiguracja zostanie.
 
-### 10.5. Hasło przed stroną
+### 9.5. Hasło przed stroną
 
 1. Wygeneruj hash: `caddy hash-password --plaintext "$HASLO"`.
 2. Wpisz użytkownika i hash w `basic_auth`.
 3. Samo hasło nie trafia do plików ani dzienników.
 4. Sprawdź `curl` bez hasła (401) i z hasłem (200).
 
-### 10.6. Diagnoza „strona nie działa za Caddy”
+### 9.6. Diagnoza „strona nie działa za Caddy”
 
 1. Sprawdź zaplecze wprost: `curl` na adres zaplecza.
 2. Sprawdź nasłuch: `ss -ltnp`.
@@ -379,7 +371,7 @@ Licencja zezwala na:
 4. Przejrzyj dziennik (`lnav`).
 5. Dla błędu `permission denied` na :80 użyj `http://` albo `auto_https off`.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -393,7 +385,7 @@ Licencja zezwala na:
 | `trusted_proxies` | adresy, którym Caddy ufa w sprawie `X-Forwarded-*` |
 | brama | produkcyjna instancja `danaco-caddy` |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy mogę zmienić `/etc/caddy`?**
 Nie. To decyzja właściciela; przygotuj treść pliku i dowód.
@@ -419,7 +411,7 @@ Do `$XDG_DATA_HOME/caddy`; ustaw go na katalog próby.
 **Jak chronić stronę hasłem?**
 `caddy hash-password` i `basic_auth` z hashem.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Nie zmieniono `/etc/caddy` i nie restartowano `danaco-caddy`.
 - [ ] `caddy fmt` i `caddy validate` przeszły.
@@ -435,7 +427,7 @@ Do `$XDG_DATA_HOME/caddy`; ustaw go na katalog próby.
 - [ ] Treść pliku witryny przekazano właścicielowi razem z dowodem działania.
 - [ ] Pliki próbne z katalogu roboczego usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

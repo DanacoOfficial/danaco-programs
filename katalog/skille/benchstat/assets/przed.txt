@@ -1,9 +1,9 @@
-skill: benchstat
-danaco-id: danaco-id-0641
+# skill: benchstat · danaco-id-0641 · program: benchstat · plik: assets/przed.txt
+# Sztuczne wyniki go test -bench do ćwiczeń; wiersze z # benchstat pomija.
 goos: linux
 goarch: amd64
 pkg: przyklad/domena
-cpu: probka
+cpu: dane próbne
 BenchmarkSuma-8   	 1000000	      1200 ns/op
 BenchmarkSuma-8   	 1000000	      1195 ns/op
 BenchmarkSuma-8   	 1000000	      1210 ns/op
@@ -14,5 +14,4 @@ BenchmarkSuma-8   	 1000000	      1207 ns/op
 BenchmarkSuma-8   	 1000000	      1199 ns/op
 BenchmarkSuma-8   	 1000000	      1211 ns/op
 BenchmarkSuma-8   	 1000000	      1203 ns/op
-PASS
-© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill benchstat · danaco-id-0641 · plik assets/przed.txt
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

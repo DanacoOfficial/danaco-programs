@@ -1,4 +1,17 @@
+---
+skill: audiowaveform
+danaco-id: danaco-id-0487
+program: audiowaveform
+plik: references/format-i-wsad.md
+temat: "Pola formatu JSON i .dat, konwersja między formatami danych, przetwarzanie katalogu, paleta kolorów marki"
+---
+
 # audiowaveform — format danych i przetwarzanie wsadowe
+
+## Kiedy czytać ten plik
+
+Gdy frontend potrzebuje dokładnego opisu pól danych fali, gdy trzeba zamienić `.dat` na `.json` (albo
+odwrotnie) bez ponownego dekodowania dźwięku, przetworzyć cały katalog nagrań albo dobrać kolory marki.
 
 ## Pełny opis pól formatu JSON/`.dat`
 
@@ -89,7 +102,9 @@ półprzezroczystości przy nakładaniu na inne elementy strony.
 ## Ograniczenia formatu wejściowego w praktyce
 
 Testy na ns341156 potwierdziły bezproblemowe wejście MP3 (VBR i CBR), WAV (PCM 16-bit), FLAC i Ogg
-Vorbis. Opus nie był osobno testowany w tej sesji (brak gotowego enkodera Opus w szybkim teście), ale
-jest deklarowany wprost w opisie formatów wejściowych `--help` — przy realnym materiale w Opus
-potraktuj to jako "powinno działać zgodnie z dokumentacją narzędzia", a nie "przetestowane w tym
-skillu"; jeśli zawiedzie, `ffmpeg9 -i plik.opus plik.wav` jest bezpiecznym obejściem.
+Vorbis i Opus (sprawdzone 10.10.2026: plik `.opus` 3 s dał 30 kubełków przy 10 px/s).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `audiowaveform` · danaco-id-0487 · plik `references/format-i-wsad.md`

@@ -1,133 +1,139 @@
 ---
 name: infer
-description: "Infer 1.3 (Meta): międzyproceduralna analiza statyczna C, C++, Objective-C i Javy — dereferencje null, wycieki pamięci i zasobów, przepełnienia buforów (--bufferoverrun), wyścigi danych (RacerD), z przechwyceniem kompilacji (infer run -- clang/javac/make/mvn), raportem JSON i reportdiff do pokazywania tylko NOWYCH błędów. Sięgaj przy „znajdź null i wycieki w kodzie C/Java”, „analiza statyczna przed wydaniem”, „czy ta zmiana wprowadza nowe błędy”, „wyścigi w klasie Javy”."
+description: "Międzyproceduralna analiza statyczna C, C++, Objective-C i Javy (Meta Infer 1.3): dereferencje null przez granice funkcji, wycieki pamięci i zasobów, przepełnienia buforów (--bufferoverrun), wyścigi danych w klasach Javy (RacerD), zakleszczenia (starvation). Przechwytuje kompilację (infer run -- clang, javac, make, mvn, gradle), zapisuje report.json, a infer reportdiff pokazuje tylko nowe błędy. Używaj zawsze, gdy pada „infer”, „znajdź null i wycieki w C albo Javie”, „analiza statyczna przed wydaniem”, „czy ta zmiana wprowadza nowe błędy”, „wyścigi w klasie Javy”, „przepełnienie tablicy w C”."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/infer); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0732
+  program: infer
+  dziedzina: kod
+  plik: SKILL.md
+  wersja-programu: "1.3.0"
 ---
 
-# Infer — błędy wykonania znajdowane statycznie
+# infer — błędy wykonania znajdowane statycznie
 
-## 1. Kiedy Infer
+Infer przechwytuje kompilację projektu i analizuje ścieżki wykonania między funkcjami: skąd przyszła
+wartość `null`, który zasób nie został zamknięty na którejś ścieżce, czy indeks może wyjść poza
+tablicę. Zgłasza tylko to, co umie udowodnić — brak zgłoszeń nie dowodzi poprawności.
 
-| Pytanie | Infer | Inne narzędzia |
-|---|---|---|
-| Null, wycieki (pamięć, pliki, połączenia) przez granice funkcji | **tak** — analiza międzyproceduralna | clang-analyzer (C/C++), SpotBugs (Java) |
-| Przepełnienie tablicy z wartościami przekazywanymi z wywołania | `--bufferoverrun` | ASan (dynamicznie, skill `clang`) |
-| Wyścig danych w klasie Javy | RacerD (domyślnie) | TSan (C/C++), testy obciążeniowe |
-| Styl, konwencje | nie | clang-tidy, PMD, checkstyle, detekt |
-| Kotlin, Go, Rust, Python | nie | detekt, nilaway, clippy, mypy |
+## Na tym serwerze
 
-Infer nie zastępuje testów ani sanitizerów: znajduje błędy na ścieżkach, których testy nie
-przechodzą, ale zgłasza tylko to, co umie udowodnić — brak zgłoszeń nie dowodzi poprawności.
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `infer` → nakładka `bin/infer` → `kod/infer/program/bin/infer` |
+| wersja | Infer v1.3.0 |
+| kompilatory | `clang` (C/C++), `javac` (JDK 21), także `make`, `mvn`, `gradle` i baza `compile_commands.json` |
+| wyniki | katalog `infer-out/` (`report.json`, `report.txt`); inny katalog: `-o KATALOG` |
+| czas | C: ok. 2 s na plik, Java: ok. 15 s (start analizatora Javy) |
 
-Wersja (02.10.2026): `Infer v1.3.0`, w PATH.
+Domyślnie włączone analizatory: `pulse` (null, wycieki), `racerd` (wyścigi), `starvation`
+(zakleszczenia), `liveness`. Pełna lista z informacją o C i Javie: `infer help --list-checkers`.
 
-## 2. Przepis: C — null i wyciek przez dwie funkcje (sprawdzone 02.10.2026)
+**Kod wyjścia `infer run` jest 0 także przy zgłoszeniach.** Do bramki CI dodaj `--fail-on-issue`
+(kod 2, gdy są zgłoszenia) albo czytaj `report.json`.
 
-```c
-struct wpis *nowy(const char *s) {
-  struct wpis *w = malloc(sizeof *w);
-  w->nazwa = strdup(s);          /* brak sprawdzenia malloc */
-  w->n = 0;
-  return w;
-}
-int policz(const char *s) {
-  struct wpis *w = nowy(s);
-  int d = dlugosc(w->nazwa);
-  return d;                      /* wyciek */
-}
+## Przepisy
+
+### C: null i wyciek przez dwie funkcje
+
+```bash przepis
+cp "$SKILL_DIR/assets/wpis.c" k.c
+infer run --no-progress-bar -j 4 -- clang -c k.c > wynik.txt 2>&1
+tail -3 wynik.txt
+# oczekiwane: Null Dereference(NULLPTR_DEREFERENCE): 2
+# oczekiwane: Memory Leak(MEMORY_LEAK_C): 1
 ```
 
-```bash
-infer run --no-progress-bar -- clang -c k.c        # 0,38 s
-```
+`assets/wpis.c`: `malloc` i `strdup` bez sprawdzenia (`w` i `w->nazwa` mogą być `NULL`) oraz wyciek
+struktury w `policz` — wykryty, choć alokacja jest w innej funkcji.
 
-```
-Found 2 issues
-  Null Dereference(NULLPTR_DEREFERENCE): 1   — `w` could be null (null value originating from line 5) and is dereferenced (linia 6)
-  Memory Leak(MEMORY_LEAK_C): 1              — malloc … indirectly via call to `nowy()` on line 12 is not freed (linia 13)
-```
+### Raport JSON i bramka --fail-on-issue
 
-Zwróć uwagę: zgłoszono **jeden** wyciek (struktury), choć wyciekał też `w->nazwa` z `strdup` —
-Infer raportuje pierwszy dowiedziony problem na ścieżce. Po naprawie przeanalizuj ponownie: kolejne
-błędy mogą się ujawnić.
-
-### Raport do dalszej obróbki
-
-```bash
+```bash przepis
+printf '#include <stdlib.h>\nint f(void) {\n  int *p = malloc(4);\n  return 1;\n}\n' > w.c
+infer run --no-progress-bar --fail-on-issue -- clang -c w.c > /dev/null 2>&1 || echo "kod=$?"
 python3 -c "
 import json
 for i in json.load(open('infer-out/report.json')):
-    print(i['bug_type'], i['file'], i['line'], i['severity'], i['qualifier'])"
+    print(i['bug_type'], i['file'], i['line'], i['severity'])"
+# oczekiwane: kod=2
+# oczekiwane: MEMORY_LEAK_C w.c
 ```
 
-Pola: `bug_type`, `severity` (`ERROR`/`WARNING`), `file`, `line`, `qualifier` (opis), `bug_trace`
-(kroki ścieżki — do zrozumienia, skąd przyszła wartość). `infer explore` przegląda zgłoszenia ze
-śladem w terminalu.
+Pola zgłoszenia: `bug_type`, `severity` (`ERROR`, `WARNING`), `file`, `line`, `qualifier` (opis),
+`bug_trace` (kroki ścieżki od źródła wartości do użycia). `infer explore` pokazuje ślady w terminalu.
 
-## 3. Tylko nowe błędy: reportdiff (sprawdzone)
+### Tylko nowe błędy: reportdiff
 
-```bash
-infer run -- clang -c k.c && cp -r infer-out przed        # stan przed zmianą (np. gałąź main)
-# … zmiana kodu (tu: sprawdzenie malloc, free) …
-infer run -- clang -c k.c                                  # „No issues found”
-infer reportdiff --report-current infer-out/report.json --report-previous przed/report.json
-# infer-out/differential/{fixed,introduced,preexisting}.json → fixed 2, introduced 0, preexisting 0
+```bash przepis
+printf '#include <stdlib.h>\nint f(void) {\n  char *p = malloc(4);\n  return p != 0;\n}\n' > w.c
+infer run --no-progress-bar -o przed -- clang -c w.c > /dev/null 2>&1
+printf '#include <stdlib.h>\nint f(void) {\n  char *p = malloc(4);\n  free(p);\n  return *(int *) 0;\n}\n' > w.c
+infer run --no-progress-bar -o po -- clang -c w.c > /dev/null 2>&1
+infer reportdiff --report-current po/report.json --report-previous przed/report.json -o po
+for r in fixed introduced; do
+  python3 -c "import json,sys; print(sys.argv[1], sorted({i['bug_type'] for i in json.load(open('po/differential/'+sys.argv[1]+'.json'))}))" "$r"
+done
+# oczekiwane: fixed ['MEMORY_LEAK_C']
+# oczekiwane: introduced ['NULLPTR_DEREFERENCE']
 ```
 
-W CI na PR: bramką jest **`introduced.json` pusty**. Stary dług (`preexisting`) nie blokuje
-pracy, a naprawy widać w `fixed`. To jedyny realny sposób wprowadzenia Infera do dużego, starego
-projektu.
+W CI na PR bramką jest pusty `introduced.json`: stary dług (`preexisting`) nie blokuje pracy, a
+naprawy widać w `fixed`. Raport „przed” zbuduj z gałęzi głównej.
 
-## 4. Java (sprawdzone)
+### Java: null z Map.get i wyścig danych
 
-```java
-static Map<String, String> m = new HashMap<>();
-static String opis(String k) { return m.get(k); }
-public static int dl(String k) { return opis(k).length(); }
+```bash przepis
+# limit: 300
+cp "$SKILL_DIR/assets/Konto.java" .
+infer run --no-progress-bar -j 4 -- javac -d klasy Konto.java > wynik.txt 2>&1
+grep -o 'NULLPTR_DEREFERENCE\|THREAD_SAFETY_VIOLATION' wynik.txt | sort -u
+# oczekiwane: NULLPTR_DEREFERENCE
+# oczekiwane: THREAD_SAFETY_VIOLATION
 ```
 
-```bash
-infer run --no-progress-bar -o out-j -- javac -d klasy Konto.java     # 1,6 s
-# Konto.java:6: error: Null Dereference(NULLPTR_DEREFERENCE)  — Map.get może zwrócić null
-```
+RacerD ocenia tylko klasy, które wyglądają na wielowątkowe (`synchronized`, `@ThreadSafe`) — klasę
+współdzieloną bez blokad oznacz `@ThreadSafe`, żeby ją objął.
 
-Projekty: `infer run -- mvn clean compile` / `infer run -- ./gradlew clean build` — **zawsze z
-`clean`**, bo Infer analizuje tylko pliki faktycznie kompilowane w przechwyconej budowie (jak
-scan-build). Dla C/C++ z `compile_commands.json`: `infer run --compilation-database compile_commands.json`.
+## Projekty
 
-Wyścigi (RacerD, z poprzedniej wersji skilla, 28.09.2026): metoda `synchronized` i druga bez
-synchronizacji piszące to samo pole → `THREAD_SAFETY_VIOLATION … Unprotected write`; pole nigdzie
-niesynchronizowane — brak zgłoszenia (RacerD ocenia klasy, które deklarują wielowątkowość przez
-`synchronized`/`@ThreadSafe`). Adnotuj klasy współdzielone `@ThreadSafe`, by analiza je objęła.
+| Budowa | Wywołanie |
+|---|---|
+| Make | `make clean && infer run -- make -j4` |
+| Maven | `infer run -- mvn clean compile` |
+| Gradle | `infer run -- ./gradlew clean build` |
+| CMake, Bear | `infer run --compilation-database build/compile_commands.json` |
+| przepełnienia | dodaj `--bufferoverrun` (np. `i <= n` po tablicy dało `BUFFER_OVERRUN_L2`) |
 
-Przepełnienie (`--bufferoverrun`, 28.09.2026): pętla `i <= rozmiar` po tablicy 10 elementów →
-`BUFFER_OVERRUN_L2 … Offset: [0, 10] Size: 10 by call to suma_tablicy` — z wartością przeniesioną
-z wywołania.
+Infer analizuje tylko pliki faktycznie skompilowane w przechwyconej budowie — stąd zawsze `clean`.
 
-## 5. Jak pracować ze zgłoszeniami
+## Pułapki
 
-1. Najpierw `ERROR` (null, wyciek, przepełnienie), potem `WARNING`.
-2. Dla każdego: czytaj `bug_trace` od źródła wartości do użycia; poprawka u źródła (np. funkcja nie
-   zwraca `NULL` bez sygnału błędu) zwykle usuwa kilka zgłoszeń naraz.
-3. Fałszywy alarm (niezmiennik niewidoczny dla analizy): jawne sprawdzenie albo adnotacja
-   `@Nullable`/`@NonNull` (Java) — nie globalne wyłączanie typu błędu.
-4. Po poprawkach — ponowna analiza i `reportdiff` (czy nic nie doszło), potem testy/sanitizery.
+- **„No issues found” po budowie przyrostowej** — `make` nic nie skompilował; najpierw `clean`.
+- **Kolejne `infer run` nadpisuje `infer-out/`** — porównania trzymaj w osobnych katalogach `-o`.
+- **Jedno zgłoszenie na ścieżkę**: po naprawie analizuj ponownie, mogą wyjść kolejne błędy.
+- **`liveness` (`DEAD_STORE`) działa tylko dla C/C++** — w Javie nieużytych zmiennych nie zgłosi;
+  do tego `javac -Xlint`, PMD. W C martwe przypisanie wskaźnika z `malloc` daje i `DEAD_STORE`, i wyciek.
+- **Duży projekt C++** zużywa dużo pamięci i czasu — ogranicz `-j` (na serwerze najwyżej 4) i zakres
+  (`--compilation-database` z wybranymi plikami).
+- **Fałszywy alarm** z niezmiennika niewidocznego dla analizy usuwaj jawnym sprawdzeniem albo adnotacją
+  `@Nullable`/`@NonNull`, nie wyłączaniem całego typu błędu.
 
-## 6. Typowe błędy: objaw → przyczyna → naprawa
+## Kiedy nie infer
 
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| „No issues found” na projekcie, który ma błędy | budowa nic nie skompilowała (sprawdzone: `infer run -- make` po zbudowaniu — „No issues found”, po usunięciu `k.o` — „Found 1 issue”) | `clean` przed `infer run` |
-| analiza nie widzi plików | polecenie budowy nieprzechwytywalne (np. skrypt wołający kompilator pośrednio) | `--compilation-database` albo bezpośrednie wywołanie kompilatora |
-| za mało zgłoszeń przepełnień | `bufferoverrun` nie jest domyślnie włączony | `--bufferoverrun` |
-| brak zgłoszeń wyścigów | klasa nie wygląda na wielowątkową | `@ThreadSafe`, `synchronized` w klasie |
-| setki starych zgłoszeń blokują CI | brak bazy odniesienia | `reportdiff`, bramka na `introduced` |
-| katalog `infer-out` nadpisany | domyślny `-o infer-out` | `-o out-przed`, `-o out-po` |
+- styl i dobre praktyki Javy — `checkstyle`, `pmd`; bajtkod bez źródeł — `spotbugs`;
+- C/C++: ostrzeżenia i konwencje — `clang-tidy`, `cppcheck`; błąd na żywym programie — sanitizery
+  `clang -fsanitize=address,undefined`;
+- reguły bezpieczeństwa w wielu językach — `semgrep`; Kotlin — `detekt`.
 
-## 7. Łączenie z innymi programami
+## Pliki paczki
 
-- `clang`, `clang-narzedzia` — sanitizery, clang-tidy, scan-build dla C/C++.
-- `analiza-statyczna-java-kotlin` — SpotBugs/PMD dla Javy (styl i wzorce błędów); Infer — ścieżki null/wycieki.
-- `debugery-natywne` — potwierdzenie błędu na żywym programie.
-- Tryb reaktywny i analiza liveness: `references/tryb-reaktywny-i-liveness.md`.
+- `assets/wpis.c` — dwie funkcje C z `NULL` z `malloc` i wyciekiem; do próby analizy międzyproceduralnej.
+- `assets/Konto.java` — klasa z `Map.get(...).length()` i niesynchronizowanym zapisem pola; do próby
+  analizy Javy (Pulse i RacerD).
 
-Licencja: Infer — MIT.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `infer` · danaco-id-0732 · plik `SKILL.md`

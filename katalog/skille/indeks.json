@@ -2048,7 +2048,7 @@
   "kosz-fuse": {
    "dziedzina": "danaco",
    "katalog": "danaco/kosz-fuse",
-   "opis": "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-services/trash-fs/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SF",
+   "opis": "Warstwa FUSE kosza serwera Danaco (`danaco-kosz-fuse`, źródło Go `/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/kosz-fuse/main.go`): przepuszcza wszystkie operacje do katalogu źródłowego, a każde `unlink`/`rmdir` zamienia na przeniesienie do kosza projektu — niezależnie od tego, czy kasuje `rm`, `find -delete`, `os.remove` czy SF",
    "polecenia": [
     "kosz-fuse-(zrodlo)"
    ]

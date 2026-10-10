@@ -1,7 +1,7 @@
 ---
 name: radicale-haslo
 description: "radicale-haslo, pomocnik Danaco do Radicale 3.8: dopisuje albo zmienia konto w pliku htpasswd z hasłem bcrypt, czyta hasło ze standardowego wejścia (bez terminala) albo z pytania, nigdy z argumentu, a plik domyślnie ./users zakłada z prawami 600; działa bez apache2-utils. Sięgaj po ten skill, gdy zlecenie brzmi: załóż konto użytkownika kalendarza Radicale w projekcie, zmień hasło konta CalDAV lub CardDAV, przygotuj plik htpasswd z bcrypt, wygeneruj konta dla zespołu z losowymi hasłami. Konta innych usług, na przykład basic_auth w Caddy, zakładaj ich własnymi narzędziami: format pliku pasuje tylko do Radicale i htpasswd z bcrypt."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program radicale-haslo: narzędzie Danaco; współpracuje z Radicale na licencji GPL-3.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie radicale-haslo; pozostałe serwery: serwer MCP danaco-devops, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0331
@@ -191,7 +191,7 @@ Hasła trafiają do `hasla/LOGIN` z prawami 600 i nie pojawiają się w wyniku p
 
 ```bash przepis
 printf '%s\n' 'jan' 'zly login;rm' > loginy.txt
-bash $SKILL_DIR/scripts/dodaj-konta.sh loginy.txt projekt 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/dodaj-konta.sh loginy.txt projekt 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: niedozwolony login: zly login;rm
 # oczekiwane: kod=2
 ```
@@ -213,7 +213,7 @@ Radicale uruchomiono z `--auth-htpasswd-encryption bcrypt`; bez tej opcji konta 
 ```bash przepis
 umask 077
 for konto in jan anna; do printf '%s\n' 'haslo123' | radicale-haslo "$konto" users > /dev/null; done
-bash $SKILL_DIR/scripts/audyt-kont.sh users; echo kod=$?
+bash $SKILL_DIR/scripts/audyt-kont.sh users && echo kod=0 || echo kod=$?
 # oczekiwane: kont=2 niepoprawnych=0 duplikatow=0 prawa=600
 # oczekiwane: kod=0
 ```
@@ -226,7 +226,7 @@ Skrypt wypisuje wyłącznie liczby, nigdy skróty ani hasła.
 umask 077
 printf '%s\n' 'haslo123' | radicale-haslo jan users > /dev/null
 printf '%s\n' 'ola:haslo-jawnym-tekstem' >> users
-bash $SKILL_DIR/scripts/audyt-kont.sh users; echo kod=$?
+bash $SKILL_DIR/scripts/audyt-kont.sh users && echo kod=0 || echo kod=$?
 # oczekiwane: kont=2 niepoprawnych=1
 # oczekiwane: kod=1
 ```
@@ -239,7 +239,7 @@ Hasło zapisane jawnym tekstem zamiast skrótu bcrypt jest wykrywane jako wiersz
 umask 077
 printf '%s\n' 'haslo123' | radicale-haslo jan users > /dev/null
 chmod 644 users
-bash $SKILL_DIR/scripts/audyt-kont.sh users; echo kod=$?
+bash $SKILL_DIR/scripts/audyt-kont.sh users && echo kod=0 || echo kod=$?
 # oczekiwane: prawa=644
 # oczekiwane: kod=1
 ```
@@ -265,7 +265,7 @@ magazynu Radicale.
 ```bash przepis
 umask 077
 printf '%s\n' 'haslo123' | radicale-haslo jan users > /dev/null
-bash $SKILL_DIR/scripts/usun-konto.sh users nie-ma 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/usun-konto.sh users nie-ma 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: konto nie istnieje: nie-ma
 # oczekiwane: kod=3
 ```
@@ -274,7 +274,7 @@ bash $SKILL_DIR/scripts/usun-konto.sh users nie-ma 2>&1; echo kod=$?
 
 ```bash przepis
 bash $SKILL_DIR/scripts/losowe-haslo.sh 32 | awk '{ print length($0) }'
-bash $SKILL_DIR/scripts/losowe-haslo.sh 8 2>&1; echo kod=$?
+bash $SKILL_DIR/scripts/losowe-haslo.sh 8 2>&1 && echo kod=0 || echo kod=$?
 # oczekiwane: 32
 # oczekiwane: co najmniej 12
 # oczekiwane: kod=2
@@ -321,7 +321,7 @@ bash $SKILL_DIR/scripts/dodaj-konta.sh loginy.txt projekt
 umask 077
 printf '%s\n' 'haslo123' | radicale-haslo jan users > /dev/null
 head -n 1 users >> users
-bash $SKILL_DIR/scripts/audyt-kont.sh users; echo kod=$?
+bash $SKILL_DIR/scripts/audyt-kont.sh users && echo kod=0 || echo kod=$?
 # oczekiwane: duplikatow=1
 # oczekiwane: kod=1
 ```
@@ -442,12 +442,7 @@ serwera po zmianie.
 - `keepassxc-cli`: przekazanie haseł użytkownikom bezpiecznym kanałem.
 - `caddy`: HTTPS przed trwałą instancją Radicale.
 
-## 12. Licencja programu
-
-`radicale-haslo` jest narzędziem Danaco współpracującym z Radicale (GNU GPLv3). Plik kont i hasła pozostają własnością
-projektu klienta. Skróty bcrypt nie podlegają licencji programu.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/format-i-bezpieczenstwo.md` — sięgnij, gdy trzeba zrozumieć format pliku kont, zasady przekazywania haseł, prawa plików i zgodność z Radicale.
 - `references/cykl-zycia-kont.md` — sięgnij przy zakładaniu kont dla zespołu, zmianie hasła, wygaszaniu konta, audycie pliku kont i przekazywaniu haseł użytkownikom.

@@ -1,7 +1,7 @@
 ---
 name: narzedzia-pliki-katalogi
 description: "Bezpieczna praca z plikami i katalogami narzędziami GNU coreutils (cp, mv, install, ln, mkdir, mktemp, chmod, stat, du, df, ls, touch, truncate, basename, dirname, readlink, realpath, md5sum, sha256sum): wybór między kopiowaniem a przeniesieniem, zachowanie metadanych i dowiązań, zapis atomowy, uprawnienia i ACL na współdzielonym serwerze, manifest sum kontrolnych, liczenie zajętości bez pułapek (pliki rzadkie, dowiązania twarde). Sięgaj po ten skill przy porządkowaniu wyników zadania, kopiowaniu drzew, „dlaczego kopia zajmuje więcej/mniej”, „po skopiowaniu link wskazuje na stary katalog”, „Permission denied u innego konta”, „sprawdź, czy pliki się nie zmieniły”."
-license: "GNU coreutils — GPL-3.0-or-later; użycie komercyjne bez ograniczeń."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # narzedzia-pliki-katalogi — bezpieczne operacje na plikach
@@ -192,7 +192,3 @@ Po każdej operacji na wielu plikach: liczba plików (`find src -type f | wc -l`
 rozmiar (`du -s --apparent-size`), manifest (przepis 7), martwe linki (`find -xtype l`), prawa
 (`stat`). Powiązane skille: `rsync`, `find`, `tar`, `7z`, `narzedzia-plikow-uzupelniajace` (b3sum,
 zmiana nazw wsadowo), `narzedzia-system-procesy` (diagnoza miejsca), `kosz-fuse` (przywracanie).
-
-## 6. Licencja
-
-GNU coreutils (`GPL-3.0-or-later`); `getfacl`/`setfacl` — pakiet acl (GPL/LGPL); `namei` — util-linux.

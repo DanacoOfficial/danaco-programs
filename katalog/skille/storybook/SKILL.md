@@ -1,167 +1,141 @@
 ---
 name: storybook
-description: "Storybook 10.6 — katalog komponentów UI projektu (React/Vue/Svelte/Angular przez Vite) ze statycznym eksportem do akceptacji przez klienta. Uczy pisania dobrych stories (CSF3: `args`, `argTypes`, macierz wariantów i stanów, motyw ciemny przez `globals` i dekorator, style projektu w `preview.tsx`), a potem automatycznej kontroli każdego wariantu: zrzuty wszystkich stories z `index.json` przez `shot-scraper multi` i audyt dostępności `achecker` na `iframe.html?id=…` z odfiltrowaniem reguł stronowych. Sprawdzone na projekcie shadcn (Vite+React): `init` 8,6 s, `build` 1,9 s. Najważniejsza pułapka: po `init` tylko `npx storybook …`. Sięgaj po ten skill przy „katalog komponentów marki”, „pokaż klientowi warianty”, „zrzuty wszystkich stanów komponentu”, „kontrola dostępności komponentów”. Lżejsze katalogi → `ladle` (React), `histoire` (Vue) w `narzedzia-systemu-projektowego-web`; dodawanie komponentów → `shadcn`."
-license: Storybook i dodatki — MIT.
+description: "Zakłada w projekcie katalog komponentów UI Storybook 10 (React, Vue, Svelte, HTML, Web Components przez Vite) i buduje go jako statyczną stronę do akceptacji przez klienta: stories z wariantami i stanami w formacie CSF, dokumentacja z typów, dodatek dostępności, indeks wszystkich stories do automatycznych zrzutów. Używaj zawsze, gdy zadanie brzmi: katalog komponentów marki, pokaż klientowi warianty przycisków i formularzy, zrzuty wszystkich stanów komponentu, kontrola dostępności komponentów, dokumentacja biblioteki UI, także gdy użytkownik nie wymienia Storybooka."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1108
+  program: storybook
+  dziedzina: web
+  plik: SKILL.md
+  wersja-programu: "10.6.1"
 ---
 
 # storybook — katalog komponentów i kontrola wariantów
 
-## 1. Do czego i kiedy
+Storybook renderuje każdy komponent w izolacji, w zadanych stanach (stories), z panelem kontrolek
+i dokumentacją. `storybook build` daje statyczny katalog z plikiem `index.json` — do wysłania
+klientowi albo do automatycznych zrzutów i audytów. Globalne polecenie `storybook` (10.6.1) służy
+do `init`, `add`, `upgrade`, `doctor`; budowę i serwer uruchamia wersja z projektu (`npx storybook`).
 
-Storybook renderuje każdy komponent w izolacji, w zadanych stanach („stories”), z dokumentacją
-generowaną z typów (`autodocs`), panelem kontrolek i dodatkami (dostępność, testy). `storybook
-build` daje statyczny katalog — do wysłania klientowi albo do automatycznych zrzutów.
+## Kiedy storybook, a kiedy inny program
 
-Kiedy NIE: dodawanie komponentów (`shadcn`); szybki katalog React bez konfiguracji (`ladle`, 0,46 MB
-wyniku zamiast kilku MB); build aplikacji (`vite build`); komponent mocno zależny od routera lub
-globalnego stanu bez dekoratorów — najpierw rozdziel logikę od widoku.
+- **storybook** — katalog komponentów projektu z wariantami, dokumentacją i kontrolą dostępności.
+- **shadcn** — dodawanie komponentów do projektu; Storybook je tylko kataloguje.
+- **vite** — build samej aplikacji; Storybook nie zastępuje strony produkcyjnej.
+- **shot-scraper**, **odiff** — zrzuty i porównanie wariantów z katalogu.
+- **achecker**, **pa11y** — audyt dostępności każdej story pod jej adresem `iframe.html`.
 
-## 2. Na serwerze
+## Zasady pracy
 
-| Element | Wartość (sprawdzone 02.10.2026) |
-|---|---|
-| Polecenie globalne | `/danaco-nexus/danaco-programs/bin/storybook` → `storybook@10.6.0` (tylko do `init`) |
-| Po `init` | **`npx storybook …`** z katalogu projektu (wersja z `node_modules` projektu) |
-| `init` | `storybook init --yes --no-dev --features docs a11y` — 8,6 s, sieć (npm) |
-| `build` | `npx storybook build -o sb --quiet` — 1,9 s |
+1. **`init` zawsze nieinteraktywnie:** `--yes --no-dev --type TYP --builder vite --disable-telemetry`.
+   Bez `--no-dev` po instalacji startuje serwer i polecenie się nie kończy; bez `--type` w katalogu
+   bez rozpoznanego frameworka pojawia się pytanie o typ projektu. `init` instaluje pakiety z npm
+   (sieć, ok. 30 s, ok. 90 MB w `node_modules`).
+2. **Po `init` tylko `npx storybook …` z katalogu projektu.** Globalne `storybook build` szuka
+   frameworka (np. `@storybook/html-vite`) przy instalacji globalnej i kończy się
+   `CriticalPresetLoadError`.
+3. **Story = stan, który ktoś musi zobaczyć:** warianty API, stany (wyłączony, błąd, ładowanie),
+   treść skrajna (długi tekst, puste dane, polskie znaki), motyw ciemny. Wartości w `args`, opcje
+   w `argTypes`, nazwy czytelne dla klienta (`title: "Marka/Przycisk"`, eksport `DlugiTekst`).
+4. **Style i kontekst w `.storybook/preview.*`:** import CSS projektu i dekoratory (motyw, router,
+   i18n); bez tego komponenty wyglądają jak gołe HTML.
+5. **Przykłady z `init` usuń** (`stories/` albo `src/stories/` z Button, Header, Page) — to nie są
+   komponenty projektu.
 
-Globalne `storybook build` po `init` kończy się kodem 1 i `ERR_MODULE_NOT_FOUND` — szuka
-`@storybook/react-vite` przy globalnej instalacji, a `init` zainstalował go w projekcie.
+## Przepisy
 
-## 3. Wiedza: dobre stories
+Pełny cykl na projekcie HTML: `init` z instalacją, własna story, build i lista identyfikatorów:
 
-1. **Story = stan, który ktoś musi zobaczyć**: warianty API (`variant`, `size`), stany (wyłączony,
-   ładowanie, błąd walidacji), treść skrajna (długi tekst, puste dane, polskie znaki), motywy
-   (jasny/ciemny), szerokości (telefon/komputer). Nie dubluj stanów, których produkt nie ma.
-2. **`args` zamiast zakodowanych wartości** — kontrolki w panelu i dokumentacja działają same;
-   `argTypes` z listą opcji zamiast wolnego tekstu.
-3. **Kontekst przez dekoratory**: style projektu (`import "../src/index.css"` w `preview.tsx`),
-   motyw, dostawcy (router, i18n, zapytania) — bez tego komponenty shadcn wyglądają jak gołe HTML.
-4. **Nazwy czytelne dla klienta**: `title: "Marka/Przycisk"`, eksporty `Glowny`, `Wylaczony`,
-   `DlugiTekst` → identyfikatory `marka-przycisk--dlugi-tekst`.
-5. **Każda story przechodzi kontrolę**: zrzut (regresja) i dostępność (rozdz. 4).
-
-## 4. Przepisy (sprawdzone 02.10.2026 na projekcie z `shadcn init -t vite -b base -p nova`)
-
-### Przepis 1. Inicjalizacja i porządek
-
-```bash
-storybook init --yes --no-dev --features docs a11y       # .storybook/main.ts z addon-a11y i addon-docs
-rm -r src/stories                                        # przykłady z init (Button/Header/Page) — nie są komponentami projektu
-```
-
-Komponenty dodane wcześniej (np. przez `shadcn add`) **nie** pojawiają się w katalogu same —
-Storybook pokazuje tylko to, co ma plik `*.stories.tsx`.
-
-### Przepis 2. `preview.tsx`: style projektu, motyw ciemny, dostępność jako błąd
-
-```tsx
-import type { Preview } from "@storybook/react-vite"
-import "../src/index.css"                                  // Tailwind i zmienne motywu projektu
-
-const preview: Preview = {
-  globalTypes: { motyw: { description: "Motyw", toolbar: { title: "Motyw", items: ["jasny", "ciemny"], dynamicTitle: true } } },
-  initialGlobals: { motyw: "jasny" },
-  decorators: [
-    (Story, { globals }) => {
-      document.documentElement.classList.toggle("dark", globals.motyw === "ciemny")
-      return <div className="bg-background p-6 text-foreground"><Story /></div>
-    },
-  ],
-  parameters: { a11y: { test: "error" } },                 // naruszenia a11y oznaczane jako błąd
-}
-export default preview
-```
-
-Sprawdzone: zrzut story z `globals: { motyw: "ciemny" }` ma tło `srgb(10,10,10)`, domyślny —
-`srgb(255,255,255)`.
-
-### Przepis 3. Stories z macierzą wariantów
-
-```tsx
-// src/components/ui/button.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Button } from "./button"
-const meta = {
-  title: "Marka/Przycisk", component: Button, tags: ["autodocs"],
-  args: { children: "Zamów ekspres" },
-  argTypes: {
-    variant: { control: "select", options: ["default", "outline", "secondary", "ghost", "destructive", "link"] },
-    size: { control: "select", options: ["default", "xs", "sm", "lg"] },
-  },
-} satisfies Meta<typeof Button>
-export default meta
-type Story = StoryObj<typeof meta>
-export const Glowny: Story = {}
-export const Obrys: Story = { args: { variant: "outline" } }
-export const Destrukcyjny: Story = { args: { variant: "destructive", children: "Usuń zamówienie" } }
-export const Wylaczony: Story = { args: { disabled: true } }
-export const DlugiTekst: Story = { args: { children: "Zamów ekspres z bezpłatną dostawą jutro do 12:00" } }
-export const Ciemny: Story = { globals: { motyw: "ciemny" } }
-```
-
-```bash
-npx storybook build -o sb --quiet            # 1,9 s, „Storybook build completed successfully”
-jq -r '.entries | to_entries[] | "\(.value.type) \(.key)"' sb/index.json
-# docs marka-przycisk--docs, story marka-przycisk--glowny, …--obrys, …--destrukcyjny, …--wylaczony, …--dlugi-tekst, …--ciemny
-```
-
-### Przepis 4. Zrzuty wszystkich stories
-
-```bash
-(cd sb && python3 -m http.server 18141 --bind 127.0.0.1 &)
-jq -r '.entries[] | select(.type=="story") | .id' sb/index.json > id.txt
-python3 - <<'EOF'
-ids = open('id.txt').read().split()
-with open('zrzuty.yml', 'w') as f:
-    for i in ids:
-        f.write(f"- output: zrzuty/{i}.png\n  url: http://127.0.0.1:18141/iframe.html?id={i}&viewMode=story\n"
-                f"  selector: '#storybook-root'\n  padding: 8\n  wait_for: \"document.querySelector('#storybook-root > *')\"\n")
+```bash przepis
+# limit: 600
+printf '{"name": "katalog", "private": true, "type": "module"}\n' > package.json
+storybook init --yes --no-dev --type html --builder vite --no-features --disable-telemetry --package-manager npm > init.log 2>&1
+grep -o 'Storybook was successfully installed' init.log
+cat > stories/Cena.stories.js <<'EOF'
+export default { title: 'Sklep/Cena', render: ({ kwota }) => `<p class="cena">${kwota} zł</p>`, args: { kwota: '39,99' } };
+export const Zwykla = {};
+export const Promocja = { args: { kwota: '29,99' } };
 EOF
-mkdir -p zrzuty && shot-scraper multi zrzuty.yml --silent </dev/null      # 6 zrzutów w 4,1 s
+npx storybook build -o sb --quiet > build.log 2>&1 && echo "build: kod 0"
+python3 -c 'import json; print(*sorted(k for k, v in json.load(open("sb/index.json"))["entries"].items() if k.startswith("sklep")))'
+# oczekiwane: Storybook was successfully installed
+# oczekiwane: build: kod 0
+# oczekiwane: sklep-cena--promocja sklep-cena--zwykla
 ```
 
-`iframe.html?id=…&viewMode=story` to sama story bez interfejsu Storybooka — właściwy adres do zrzutów
-i audytów. Zrzuty zestaw z poprzednią wersją przez `odiff` (skill `shot-scraper`, przepis regresji).
+`init` bez instalacji pakietów — tylko konfiguracja i zależności w `package.json`:
 
-### Przepis 5. Dostępność każdej story (achecker) i filtr reguł stronowych
+```bash przepis
+# limit: 300
+printf '{"name": "katalog", "private": true, "type": "module"}\n' > package.json
+storybook init --yes --no-dev --type html --builder vite --no-features --disable-telemetry --skip-install > init.log 2>&1
+ls .storybook
+python3 -c 'import json; print(sorted(json.load(open("package.json"))["devDependencies"]))'
+# oczekiwane: main.js
+# oczekiwane: preview.js
+# oczekiwane: '@storybook/html-vite', 'storybook'
+```
+
+Globalne CLI: wersja, polecenia (bez `build` i `dev`) oraz plik serii zrzutów z indeksu stories:
+
+```bash przepis
+storybook --version
+storybook --help | grep -o '^  init\|^  doctor\|^  upgrade' | tr -d ' '
+printf '{"v": 5, "entries": {"sklep-cena--zwykla": {"id": "sklep-cena--zwykla", "type": "story"}, "sklep-cena--docs": {"id": "sklep-cena--docs", "type": "docs"}}}\n' > index.json
+python3 "$SKILL_DIR/scripts/stories-do-yaml.py" index.json http://127.0.0.1:6006 > zrzuty.yml
+head -2 zrzuty.yml
+# oczekiwane: 10.6.1
+# oczekiwane: init
+# oczekiwane: doctor
+# oczekiwane: - output: zrzuty/sklep-cena--zwykla.png
+# oczekiwane: url: http://127.0.0.1:6006/iframe.html?id=sklep-cena--zwykla&viewMode=story
+```
+
+Zrzuty wszystkich stories zbudowanego katalogu (serwer statyczny i `shot-scraper multi`):
 
 ```bash
-for i in $(cat id.txt); do
-  achecker --outputFolder "ach/$i" --outputFormat json --reportLevels violation \
-    "http://127.0.0.1:18141/iframe.html?id=$i&viewMode=story" >/dev/null
-done
+python3 -m http.server 6006 --bind 127.0.0.1 --directory sb >/dev/null 2>&1 & SERWER=$!
+python3 "$SKILL_DIR/scripts/stories-do-yaml.py" sb/index.json http://127.0.0.1:6006 > zrzuty.yml
+mkdir -p zrzuty && shot-scraper multi zrzuty.yml --silent < /dev/null; kill $SERWER
 ```
 
-Wynik dla przycisków: 2 naruszenia na story, zawsze te same — `aria_content_in_landmark`
-i `skip_main_exists` (96–97 testów zaliczonych). To reguły **całej strony** (landmarki, link
-„przejdź do treści”), które w izolowanej ramce story zawsze się odpalą; odfiltruj je przy ocenie
-komponentu i zostaw dla audytu stron aplikacji. Pozostałe naruszenia (kontrast, nazwy dostępne,
-role) dotyczą komponentu — to realne błędy. W przeglądarce te same kontrole pokazuje panel
-„Accessibility” (`addon-a11y`, silnik axe).
+## Polecenia używane na co dzień
 
-## 5. Typowe błędy
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `ERR_MODULE_NOT_FOUND … @storybook/react-vite` | globalny `storybook build` | `npx storybook build` |
-| komponenty bez stylów | brak importu CSS projektu w `preview.tsx` | `import "../src/index.css"` |
-| w katalogu tylko przykłady | brak `*.stories.tsx` dla komponentów projektu | dopisz stories; usuń `src/stories` |
-| motyw ciemny bez efektu | klasa `dark` nie ustawiana | dekorator z `globals` (przepis 2) |
-| każda story ma `skip_main_exists` | reguła stronowa w izolowanej ramce | filtr reguł stronowych |
-| ostrzeżenie Vite o chunkach > 500 kB | silnik Storybooka | nieszkodliwe dla katalogu |
-| `Could not resolve the postinstall hook of @storybook/addon-docs` przy `init` | hak instalacyjny | nieszkodliwe, dodatek działa |
-
-## 6. Łączenie z innymi programami
-
-| Program / skill | Rola |
+| Polecenie | Działanie |
 |---|---|
-| `shadcn` | komponenty, których warianty katalogujesz |
-| `shot-scraper`, `odiff` | zrzuty i regresja wariantów |
-| `achecker` | dostępność każdej story |
-| `narzedzia-systemu-projektowego-web` | `ladle`/`histoire` (lżejsze katalogi), kontrast motywu |
-| `caddy` | publikacja katalogu `sb/` jako strony statycznej |
+| `storybook init --yes --no-dev --type T --builder vite` | konfiguracja i pakiety w projekcie |
+| `npx storybook build -o sb --quiet` | statyczny katalog w `sb/` z `index.json` |
+| `npx storybook dev -p 6006 --host 127.0.0.1 --ci` | serwer z odświeżaniem (w tle, zakończ `kill`) |
+| `storybook add @storybook/addon-a11y` | dodatek (tu: dostępność, silnik axe) |
+| `storybook doctor`, `storybook upgrade` | diagnoza konfiguracji, aktualizacja pakietów |
 
-## 7. Licencja
+Stories dla React i shadcn, `preview` z motywem ciemnym i stylami, audyt dostępności każdej story
+i reguły stronowe do odfiltrowania: `references/stories-i-kontrola.md`.
 
-Storybook 10 i dodatki (`addon-docs`, `addon-a11y`, `react-vite`) — MIT.
+## Pułapki
+
+- `storybook` uruchomione w katalogu z prawem zapisu tworzy w nim `node_modules/.cache`; w katalogu
+  bez zapisu nakładka przenosi pamięć do katalogu konta.
+- Ostrzeżenie `Unable to save global settings file … .storybook/settings.json` wynika z zamkniętego
+  katalogu domowego i nie wpływa na budowę.
+- Komponenty dodane przez `shadcn add` nie pojawiają się w katalogu same — każdy potrzebuje pliku
+  `*.stories.*`.
+- Ostrzeżenie Vite o plikach powyżej 500 kB dotyczy silnika Storybooka i jest nieszkodliwe.
+
+## Weryfikacja wyniku
+
+`npx storybook build` z kodem 0, w `sb/index.json` wszystkie oczekiwane identyfikatory stories,
+zrzut każdej story bez pustego kadru, audyt dostępności bez naruszeń poza regułami stronowymi.
+
+## Pliki paczki
+
+- `scripts/stories-do-yaml.py` — z `index.json` tworzy plik serii zrzutów `shot-scraper multi`
+  (jedna pozycja na story, adres `iframe.html`); użyj po każdym buildzie katalogu.
+- `references/stories-i-kontrola.md` — czytaj, gdy piszesz stories dla React lub shadcn, ustawiasz
+  motyw i style w `preview`, albo audytujesz dostępność każdej story.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `storybook` · danaco-id-1108 · plik `SKILL.md`

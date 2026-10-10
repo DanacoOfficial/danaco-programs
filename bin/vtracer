@@ -1,0 +1,3 @@
+#!/bin/sh
+# vtracer: wektoryzacja kolorowej bitmapy do SVG (biblioteka vtracer 0.6.15 ze srodowiska python-druk).
+exec /danaco-nexus/danaco-programs/grafika/python-druk/srodowisko/bin/python /danaco-nexus/danaco-programs/grafika/vtracer/vtracer-polecenie.py "$@"

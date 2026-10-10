@@ -1,8 +1,8 @@
 ---
 name: fog-pl
 description: "fog-pl liczy wskaźnik mglistości FOG-PL tekstu polskiego (długość zdań i odsetek słów czterosylabowych i dłuższych), który pokazuje, czy tekst jest zrozumiały dla odbiorcy, i pozwala porównać wersje tekstu przed i po redakcji. Czyta plik albo standardowe wejście, zwraca wynik tekstowo lub w JSON (poziom, przykłady słów trudnych). Sięgaj po ten skill, gdy zlecenie brzmi: oceń zrozumiałość tekstu strony lub reklamy, sprawdź czy regulamin da się czytać, porównaj wersję przed i po redakcji, uprość tekst urzędowy, ustal czy tekst mieści się w progu dla odbiorcy. Pełną ocenę tekstu marketingowego daje copy-analiza, poprawność językową languagetool."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program fog-pl: skrypt wewnętrzny Danaco (nlp-pl)"
-compatibility: "danaco-nexus: uruchamianie po nazwie fog-pl; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie fog-pl; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0402
   program: fog-pl
@@ -36,7 +36,7 @@ Wejście: plik tekstowy albo standardowe wejście (`-`). Wyjście: wiersz teksto
 | pełna ocena tekstu marketingowego (FOG, wypełniacze, CTA, SEO) | `copy-analiza` |
 | pełniejsza ocena czytelności z poradami poprawy | `czytelnosc` |
 | poprawność językowa, gramatyka, interpunkcja | `languagetool` |
-| pisownia | `cspell`, `hunspell`, `aspell` |
+| pisownia | `cspell`, `hunspell` |
 | styl marki | `vale` |
 | zamiennik trudnego słowa | `synonimy` |
 | analiza składni i encji | `python-nlp-pl` |
@@ -170,7 +170,7 @@ for slowa in 98 100 120 130 170; do python3 $SKILL_DIR/scripts/ocena-fog.py licz
 **Przepis 9. Wynik w progu dla klienta**
 
 ```bash przepis
-echo '{"fog_pl": 8.5, "poziom": "prosty", "slowa": 120}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient; echo kod=$?
+echo '{"fog_pl": 8.5, "poziom": "prosty", "slowa": 120}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: fog=8.5 poziom=prosty prog=9 wynik=OK
 # oczekiwane: kod=0
 ```
@@ -178,7 +178,7 @@ echo '{"fog_pl": 8.5, "poziom": "prosty", "slowa": 120}' | python3 $SKILL_DIR/sc
 **Przepis 10. Wynik ponad progiem dla oferty B2B**
 
 ```bash przepis
-echo '{"fog_pl": 13.0, "poziom": "trudny", "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca b2b; echo kod=$?
+echo '{"fog_pl": 13.0, "poziom": "trudny", "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca b2b && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: wynik=ZA-TRUDNY
 # oczekiwane: kod=1
 ```
@@ -187,7 +187,7 @@ echo '{"fog_pl": 13.0, "poziom": "trudny", "slowa": 150}' | python3 $SKILL_DIR/s
 
 ```bash przepis
 for odbiorca in klient b2b regulamin; do
-  echo '{"fog_pl": 11.0, "poziom": "średni", "slowa": 200}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca "$odbiorca"
+  echo '{"fog_pl": 11.0, "poziom": "średni", "slowa": 200}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca "$odbiorca" || true
 done
 # oczekiwane: prog=9 wynik=ZA-TRUDNY
 # oczekiwane: prog=12 wynik=OK
@@ -204,7 +204,7 @@ echo '{"fog_pl": 9.0, "poziom": "prosty", "slowa": 40}' | python3 $SKILL_DIR/scr
 **Przepis 13. Wejście, które nie jest wynikiem fog-pl**
 
 ```bash przepis
-echo 'to nie jest json' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient 2>&1; echo kod=$?
+echo 'to nie jest json' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: wejście nie jest wynikiem fog-pl
 # oczekiwane: kod=1
 ```
@@ -214,7 +214,7 @@ Błąd zakończony komunikatem ma kod 1 (wyjście z komunikatem tekstowym), a ni
 **Przepis 14. Liczba zdań musi być dodatnia**
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/ocena-fog.py licz 10 0 2 2>&1; echo kod=$?
+python3 $SKILL_DIR/scripts/ocena-fog.py licz 10 0 2 2>&1 && kod=0 || kod=$?; echo kod=$kod
 # oczekiwane: liczba słów i zdań musi być dodatnia
 # oczekiwane: kod=1
 ```
@@ -223,7 +223,7 @@ python3 $SKILL_DIR/scripts/ocena-fog.py licz 10 0 2 2>&1; echo kod=$?
 
 ```bash przepis
 echo '{"fog_pl": 9.0, "poziom": "prosty", "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient
-echo '{"fog_pl": 9.1, "poziom": "prosty", "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient
+echo '{"fog_pl": 9.1, "poziom": "prosty", "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca klient || true
 # oczekiwane: fog=9.0 poziom=prosty prog=9 wynik=OK
 # oczekiwane: fog=9.1 poziom=prosty prog=9 wynik=ZA-TRUDNY
 ```
@@ -242,7 +242,7 @@ printf '{"fog_pl": %s, "poziom": "x", "slowa": 120}\n' "$fog" | python3 $SKILL_D
 **Przepis 17. Nieznany odbiorca to błąd użycia**
 
 ```bash przepis
-echo '{"fog_pl": 5.0, "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca nieznany 2>&1 | head -n 3; true
+echo '{"fog_pl": 5.0, "slowa": 150}' | python3 $SKILL_DIR/scripts/ocena-fog.py ocena --odbiorca nieznany 2>&1 | head -n 3 || true
 # oczekiwane: invalid choice
 ```
 
@@ -439,12 +439,7 @@ Nie. Program działa lokalnie, bez sieci.
 - `synonimy`: krótsze zamienniki trudnych słów.
 - `typograf`: typografia jako ostatni krok.
 
-## 12. Licencja programu
-
-`fog-pl` jest skryptem wewnętrznym Danaco bez osobnej licencji otwartoźródłowej. Wskaźnik FOG opiera się na publicznie znanej
-formule mglistości. Wyniki są zwykłymi liczbami bez ograniczeń licencyjnych.
-
-## 13. Pliki paczki
+## 12. Pliki paczki
 
 - `references/prosty-jezyk-i-progi.md` — sięgnij przy interpretacji wyniku, ustalaniu progu dla odbiorcy, upraszczaniu tekstu i wyjaśnianiu ograniczeń wskaźnika.
 - `scripts/ocena-fog.py` — porównuje wynik z progiem odbiorcy i przelicza wzór z liczb; użyj po `fog-pl --json`.

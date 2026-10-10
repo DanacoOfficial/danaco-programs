@@ -1,8 +1,8 @@
 ---
 name: dziel-wyrazy
 description: "dziel-wyrazy (hyphenopoly 6.1): wstawia miękkie dzielenie polskich wyrazów (U+00AD) w tekście i HTML z pominięciem kodu i atrybutów, żeby wyjustowane akapity nie miały dziur, a wąskie kolumny i widoki mobilne łamały się poprawnie. OBOWIĄZKOWO użyj do wyjustowanego tekstu strony lub PDF składanego w przeglądarce oraz do wąskich kolumn na telefonie. Nie używaj przy składzie PDF w typst lub weasyprint, które dzielą same z hyphens auto i lang pl. Dzieli także adresy, e-maile i marki, więc po dzieleniu uruchom scripts/popraw-dzielenie.py. Obsługuje tylko język polski; opcja widoczne służy wyłącznie do podglądu."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program dziel-wyrazy: narzędzie wewnętrzne Danaco oparte na bibliotece Hyphenopoly 6.1 i polskich wzorcach dzielenia"
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-dokumenty, narzędzie uruchom"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0396
   program: dziel-wyrazy
@@ -44,7 +44,7 @@ Pomiar z 01.10.2026: `echo '<p lang="pl">Przedsiębiorstwo zrealizowało…</p>'
 | korekta pisowni | `copy-sprawdz` | przed dzieleniem |
 | typografia polska (spacje, cudzysłowy) | `typograf`, `typografia-pl` | przed dzieleniem |
 | synonimy | `tezaurus` | przed dzieleniem |
-| skład HTML do PDF | `vivliostyle`, `pagedjs-cli` | Chromium nie dzieli polskich wyrazów samo |
+| skład HTML do PDF | `vivliostyle` | Chromium nie dzieli polskich wyrazów samo |
 
 Zasada rozstrzygania: `dziel-wyrazy` jest ostatnim krokiem redakcji tekstu przeznaczonego do wyświetlenia w przeglądarce. Jeśli tekst ma
 trafić do `typst` lub `weasyprint`, tam dzielenie zrobi silnik składu.
@@ -104,8 +104,8 @@ adresów i marek.
 ### Przepis 1: kod wyjścia dla krótkiego wejścia
 
 ```bash przepis
-echo test | dziel-wyrazy - > /dev/null
-echo "kod=$?"
+echo test | dziel-wyrazy - > /dev/null && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=0
 ```
 
@@ -159,8 +159,8 @@ echo '<p lang="pl" title="Przedsiębiorstwo">Przedsiębiorstwo zrealizowało zam
 ### Przepis 8: puste wejście
 
 ```bash przepis
-printf '' | dziel-wyrazy - --widoczne
-echo "kod=$?"
+printf '' | dziel-wyrazy - --widoczne && kod=0 || kod=$?
+echo "kod=$kod"
 # oczekiwane: kod=0
 ```
 
@@ -223,7 +223,7 @@ python3 "$SKILL_DIR/scripts/popraw-dzielenie.py" strona-dz.html Danaco Nexus > s
 ### D. Skład PDF
 
 1. Dla `typst` i `weasyprint` nie wstawiaj łączników; użyj `hyphens: auto` z `lang="pl"`.
-2. Dla PDF składanego w przeglądarce (`vivliostyle`, `pagedjs-cli`) użyj `dziel-wyrazy`.
+2. Dla PDF składanego w przeglądarce (`vivliostyle`) użyj `dziel-wyrazy`.
 
 ### E. Tekst z adresami i markami
 
@@ -353,7 +353,7 @@ poleceniem `rm`, gdy przestaną być potrzebne.
 1. `copy-sprawdz`, `tezaurus`, `typograf` przygotowują tekst przed dzieleniem.
 2. `dziel-wyrazy` jest ostatnim krokiem redakcji.
 3. `scripts/popraw-dzielenie.py` naprawia adresy, e-maile i marki.
-4. `vivliostyle`, `pagedjs-cli` składają HTML w PDF, honorując U+00AD.
+4. `vivliostyle` składa HTML w PDF, honorując U+00AD.
 5. `typst` i `weasyprint` dzielą same z `hyphens: auto`.
 
 ## Listy kontrolne
@@ -439,11 +439,6 @@ zlecenie wymaga pełnej kontroli nad podziałami, zgłoś zamawiającemu, że po
 - `references/sklad-i-poprawki.md`: sięgnij po nią, gdy dzielisz tekst do przeglądarki lub PDF, adresy i marki psują się po dzieleniu albo ustalasz
   kolejność kroków przed publikacją.
 - `scripts/popraw-dzielenie.py`: uruchom go po `dziel-wyrazy`, żeby usunąć miękkie dywizy z adresów WWW, e-maili i nazw marek.
-
-## Licencja programu
-
-`dziel-wyrazy` jest narzędziem wewnętrznym Danaco opartym na bibliotece Hyphenopoly 6.1 i polskich wzorcach dzielenia; sam skrypt nie ma formalnej
-licencji redystrybucyjnej. Wyniki dzielenia nie niosą zobowiązań licencyjnych.
 
 ---
 

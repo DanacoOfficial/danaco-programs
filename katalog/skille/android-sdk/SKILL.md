@@ -1,6 +1,7 @@
 ---
 name: android-sdk
 description: Android SDK w /danaco-nexus/danaco-programs/kod/android/sdk — build-tools 35.0.0/36.0.0 (aapt2, d8, aidl, apksigner, zipalign), platforms/android-36, NDK 28.2.13676358, CMake 3.22.1 (budowa natywna React Native/Expo, NDK), cmdline-tools (avdmanager, apkanalyzer, lint, sdkmanager). To SDK do BUDOWY aplikacji; emulator strefy android ma osobne SDK (/danaco-nexus/danaco-programs/kod/android-emulator/program/sdk). Sięgaj po ten skill, gdy trzeba skompilować interfejs AIDL do Javy (`aidl`), przekompilować bajtkod .class do .dex (`d8`), przeanalizować rozmiar/zawartość APK (`apkanalyzer`), sprawdzić jakość kodu Android (`lint`), albo ustalić poprawne `ANDROID_HOME`/wersje zainstalowanych komponentów dla `gradle`/`flutter`/`fastlane`. Do `adb`, `apksigner`, `zipalign`, `aapt2 dump badging` i podpisywania/diagnostyki APK sięgaj po skill **`sdk`** — ten skill go NIE powtarza, tylko wskazuje.
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # android-sdk — Android SDK: build-tools, platforms, cmdline-tools (bez adb — patrz `sdk`)
@@ -320,9 +321,3 @@ Gradle sięga do `~/.android` (np. po `debug.keystore`), a dom konta jest zamkni
 
 Zasada: APK jest gotowe dopiero po `zipalign` + `apksigner verify` – niepodpisanego pliku żaden telefon
 nie zainstaluje, a podpisanego przed wyrównaniem – Google Play odrzuci.
-
-## 8. Licencja
-
-Android SDK (Google) — warunki licencji Android SDK (`licenses/android-sdk-license` w katalogu SDK) —
-darmowe do użycia deweloperskiego i w produktach komercyjnych; ograniczenia dotyczą głównie
-redystrybucji samego SDK jako osobnego produktu, nie użycia do budowy własnej aplikacji.

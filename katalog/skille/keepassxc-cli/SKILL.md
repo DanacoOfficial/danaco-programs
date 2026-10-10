@@ -1,7 +1,7 @@
 ---
 name: keepassxc-cli
 description: "Wiersz poleceń KeePassXC (keepassxc-cli 2.7.10) do pracy z bazami haseł w formacie KDBX: tworzenie baz, dodawanie, odczyt, edycja i usuwanie wpisów, generator haseł z polityką znaków, grupy, wyszukiwanie, eksport do CSV, XML i HTML, scalanie baz, ocena jakości i statystyki haseł (powtórzone, słabe, krótkie). Sięgaj po keepassxc-cli, gdy zadanie wymaga zarządzania hasłami bez interfejsu graficznego: migracja haseł z arkusza CSV do bazy KDBX, audyt jakości haseł, wygenerowanie silnych haseł według polityki, odczyt pojedynczego sekretu do innego polecenia, baza startowa dla klienta. Słowa zlecenia: baza haseł, KeePass, KDBX, menedżer haseł z linii poleceń, wygeneruj silne hasło, audyt haseł."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program keepassxc-cli (KeePassXC 2.7.10): GPL-2.0-or-later lub GPL-3.0-or-later"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (alias keepassxc); pozostałe serwery: serwer MCP danaco-bezpieczenstwo, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0069
@@ -23,12 +23,11 @@ metadata:
 6. Przepisy
 7. Najczęstsze pułapki
 8. Weryfikacja wyniku
-9. Licencja programu
-10. Procedury krok po kroku
-11. Słownik pojęć
-12. Najczęstsze pytania
-13. Lista kontrolna przed oddaniem
-14. Pliki paczki
+9. Procedury krok po kroku
+10. Słownik pojęć
+11. Najczęstsze pytania
+12. Lista kontrolna przed oddaniem
+13. Pliki paczki
 
 ## 1. Co to jest i kiedy sięgać
 
@@ -317,21 +316,9 @@ keepassxc-cli analyze -H skroty-hibp.txt klient.kdbx < glowne
 - Przy przekazaniu klientowi: plik `.kdbx` jednym kanałem, hasło główne drugim.
 - Opcjonalnie dodatkowe szyfrowanie pliku (`gpg --symmetric` albo `age`).
 
-## 9. Licencja programu
+## 9. Procedury krok po kroku
 
-KeePassXC jest udostępniany na licencji GNU General Public License w wersji 2 lub 3 (GPL-2.0-or-later i GPL-3.0-or-later).
-Pakiet systemowy: `keepassxc-minimal` 2.7.10+dfsg1.
-
-Co z tego wynika:
-
-- licencja copyleft dotyczy rozpowszechniania zmodyfikowanych binarek programu;
-- nie dotyczy zwykłego korzystania z gotowego programu ani baz danych, które tworzy;
-- bazy są własnością użytkownika, a format KDBX jest otwarty;
-- nie rozprowadzaj zmodyfikowanej binarki `keepassxc-cli` bez zachowania warunków GPL.
-
-## 10. Procedury krok po kroku
-
-### 10.1. Baza startowa dla klienta
+### 9.1. Baza startowa dla klienta
 
 1. Przygotuj pliki `glowne` i `glowne2` z uprawnieniami 0600.
 2. Utwórz bazę: `keepassxc-cli db-create -p -q -t 1000 klient.kdbx < glowne2`.
@@ -340,7 +327,7 @@ Co z tego wynika:
 5. Sprawdź strukturę (`ls -R`) i statystyki (`db-info`).
 6. Przekaż bazę i hasło główne różnymi kanałami.
 
-### 10.2. Migracja haseł z arkusza CSV
+### 9.2. Migracja haseł z arkusza CSV
 
 1. Oczyść CSV i potwierdź kodowanie UTF-8 oraz kolumny `grupa,tytul,login,haslo,url,notatki`.
 2. Utwórz pliki z hasłem głównym.
@@ -349,34 +336,34 @@ Co z tego wynika:
 5. Porównaj kilka wpisów polami, bez wyświetlania haseł.
 6. Zadbaj o usunięcie CSV z hasłami (kosz opróżnia się po dobie).
 
-### 10.3. Audyt jakości haseł
+### 9.3. Audyt jakości haseł
 
 1. Uruchom `keepassxc-cli db-info -q baza.kdbx < glowne`.
 2. Odczytaj powtarzalne, krótkie i słabe hasła oraz KDF.
 3. Zestaw raport: liczby, lista wpisów do zmiany (tytuły, nie hasła), zalecenie KDF.
 4. Sprawdzenie wycieków (`analyze`) tylko z plikiem HIBP dostarczonym przez właściciela.
 
-### 10.4. Zestaw silnych haseł według polityki
+### 9.4. Zestaw silnych haseł według polityki
 
 1. Dla systemów: `generate -L 20 -l -U -n -s --every-group`.
 2. Dla haseł dyktowanych: `--exclude-similar` albo diceware.
 3. Dla hasła głównego bazy: diceware, co najmniej 6 słów.
 4. Wyniki kieruj do pliku 0600, nie na ekran.
 
-### 10.5. Sekret do innego polecenia
+### 9.5. Sekret do innego polecenia
 
 1. Odczytaj hasło w podstawieniu: `$(keepassxc-cli show -q -s -a Password baza.kdbx "Wpis" < glowne)`.
 2. Użyj go wprost w poleceniu, na przykład w `curl -u`.
 3. Nie zapisuj go w historii ani w pliku jawnym.
 
-### 10.6. Scalanie dwóch baz
+### 9.6. Scalanie dwóch baz
 
 1. Upewnij się, że bazy są spokrewnione (kopia tej samej bazy).
 2. Uruchom podgląd: `keepassxc-cli merge -s -d baza.kdbx kopia.kdbx < glowne`.
 3. Dopiero po ocenie podglądu scal bez `-d`.
 4. Bazy z różnych źródeł łącz ręcznie przez eksport XML, deduplikację i import.
 
-### 10.7. Szukanie i odczyt wpisu
+### 9.7. Szukanie i odczyt wpisu
 
 1. Wyszukaj wpis: `keepassxc-cli search baza.kdbx "fraza" < glowne`.
 2. Pokaż go bez ujawniania hasła: `keepassxc-cli show baza.kdbx "Grupa/Wpis" < glowne`.
@@ -384,7 +371,7 @@ Co z tego wynika:
 4. Gdy potrzebne hasło, użyj go tylko w podstawieniu `$(…)` (procedura 10.5).
 5. Kod TOTP, jeśli wpis go ma: `keepassxc-cli show -t baza.kdbx "Grupa/Wpis" < glowne`.
 
-### 10.8. Porządkowanie bazy
+### 9.8. Porządkowanie bazy
 
 1. Grupy zakładaj poleceniem `mkdir`, a usuwaj `rmdir`.
 2. Wpis przenoś poleceniem `mv`, podając jako cel samą grupę.
@@ -392,14 +379,14 @@ Co z tego wynika:
 4. Trwałe usunięcie to drugi `rm` na `Kosz/<nazwa>`.
 5. Po zmianach uruchom `ls -R` i `db-info`.
 
-### 10.9. Eksport bazy
+### 9.9. Eksport bazy
 
 1. Uzyskaj wyraźne polecenie właściciela: eksport ujawnia hasła jawnym tekstem.
 2. Przygotuj plik wyjściowy z prawami 0600 (`umask 077`).
 3. Uruchom `keepassxc-cli export -f csv baza.kdbx < glowne > eksport.csv`.
 4. Po użyciu usuń plik poleceniem `rm` i pamiętaj, że kosz opróżnia się po dobie.
 
-## 11. Słownik pojęć
+## 10. Słownik pojęć
 
 | Pojęcie | Znaczenie |
 |---|---|
@@ -413,7 +400,7 @@ Co z tego wynika:
 | UUID | identyfikator wpisu używany przy scalaniu |
 | TOTP | jednorazowy kod czasowy zapisany we wpisie |
 
-## 12. Najczęstsze pytania
+## 11. Najczęstsze pytania
 
 **Czy można podać hasło główne jako argument?**
 Nie. Argumenty widać w `ps`. Podawaj hasło z pliku 0600 przez przekierowanie.
@@ -454,7 +441,7 @@ Tak. Bazy tworzone przez program są własnością użytkownika.
 **Jak sprawdzić, czy plik jest bazą KDBX?**
 `file baza.kdbx` powinno pokazać `Keepass password database 2.x KDBX`.
 
-## 13. Lista kontrolna przed oddaniem
+## 12. Lista kontrolna przed oddaniem
 
 - [ ] Hasło główne podawane z pliku 0600, nie w argumentach.
 - [ ] Baza utworzona z `-t 1000`.
@@ -465,7 +452,7 @@ Tak. Bazy tworzone przez program są własnością użytkownika.
 - [ ] Baza i hasło główne przekazane różnymi kanałami.
 - [ ] Pliki próbne usunięto poleceniem `rm`.
 
-## 14. Pliki paczki
+## 13. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|

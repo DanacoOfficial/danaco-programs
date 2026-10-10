@@ -1,7 +1,7 @@
 ---
 name: raporty-danych-statyczne
 description: "Statyczne raporty i pulpity danych z Markdown: Evidence 40 (SQL na DuckDB + komponenty BarChart, LineChart, DataTable, Value, Dropdown) i Observable Framework 1.13 (Markdown + JavaScript, Plot/D3, ładowarki danych w Pythonie). Wynik to katalog HTML do hostowania bez serwera aplikacji. Zawiera naprawę z 02.10.2026: Evidence nie ładował danych (DuckDB-WASM pisał rozszerzenia do zamkniętego katalogu domowego — każda kwerenda „Table … does not exist”); szablon ustawia teraz HOME w skryptach npm. Uczy wykrywać ciche błędy zapytań (build i build:strict kończą się kodem 0), kontrolować wynik w przeglądarce, formatować liczby po polsku. Sięgaj, gdy pada: raport statyczny, pulpit z wykresami z CSV, Evidence, Observable Framework, strona z danymi bez serwera."
-license: "Evidence — MIT; Observable Framework — ISC; DuckDB-WASM — MIT; Observable Plot, D3 — ISC."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # raporty-danych-statyczne — Evidence i Observable Framework

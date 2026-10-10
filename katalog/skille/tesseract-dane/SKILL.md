@@ -1,6 +1,7 @@
 ---
 name: tesseract-dane
 description: "Modele językowe (.traineddata) silnika OCR Tesseract na serwerze — tylko polski (pol), angielski (eng) i orientacja strony (osd), wariant fast (sam LSTM, bez silnika legacy). To zasób danych, nie program. Sięgaj po ten skill, gdy trzeba ustalić, jakie języki OCR są dostępne, zdiagnozować „Error opening data file”, niedziałające --oem 0 albo brak polskich ogonków w wyniku, podpiąć własny katalog tessdata (--tessdata-dir, TESSDATA_PREFIX) lub użyć białej listy znaków, słownika użytkownika i konfiguracji hocr/tsv/digits. Samo OCR opisuje skill tesseract, przeszukiwalne PDF — ocrmypdf."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 ---
 
 # tesseract-dane — modele językowe silnika OCR Tesseract
@@ -11,7 +12,7 @@ To nie jest polecenie do uruchomienia, tylko katalog plików danych (`.trainedda
 program `tesseract` (rozpoznawanie tekstu z obrazu/skanu) oraz wszystko, co go wywołuje pod spodem —
 przede wszystkim `ocrmypdf`. Pozycja jest wydzielona w rejestrze programów serwera
 (pozycja `tesseract-dane` w katalogu programów), bo dane
-mają własne pochodzenie, wersję, licencję i ograniczenia niezależne od wersji samego silnika. Silnik
+mają własne pochodzenie, wersję i ograniczenia niezależne od wersji samego silnika. Silnik
 jest w wersji 5.5.0, a dane — z roku 2017 (Tesseract 4.00 alpha); to rozróżnienie wyjaśnia kilka
 nieoczywistych zachowań opisanych niżej.
 
@@ -276,7 +277,7 @@ tesseract --tessdata-dir "$TMPDIR/tessdata" skan.png - -l deu
 ```
 Dowiązania do `configs` i `pdf.ttf` są potrzebne, bo w innym katalogu przestałyby działać
 konfiguracje `pdf`, `tsv` itp. Pobieranie danych z sieci (repozytoria `tesseract-ocr/tessdata_fast`,
-`tessdata_best` na GitHubie, licencja Apache 2.0) wykonuj tylko, gdy zadanie tego wymaga, a
+`tessdata_best` na GitHubie) wykonuj tylko, gdy zadanie tego wymaga, a
 trwałe dołożenie języka zgłoś operatorowi — to nie jest stan serwera, tylko obejście na jedno zadanie.
 
 ### Przepis 10. `ocrmypdf` z tymi samymi danymi
@@ -382,12 +383,3 @@ innych zadań.
 8. **Zaawansowane:** własny katalog danych (przepis 9), porównanie modeli na próbce klienta,
    douczanie (`text2image`, `lstmtraining` — dostępne w `/usr/bin`, ale to praca na dni i wymaga
    danych treningowych; najpierw rozważ inny silnik z sekcji 1).
-
-## 13. Licencja i pochodzenie
-
-Pliki `.traineddata` projektu Tesseract są udostępnione na licencji **Apache License 2.0** (wolna,
-permisywna, bez ograniczeń komercyjnych) — tak samo jak sam silnik. Bezpieczne do użycia
-produkcyjnego w materiałach klientów Danaco. Dane pochodzą z oficjalnych pakietów dystrybucji
-(`tesseract-ocr-pol`, `tesseract-ocr-eng`, `tesseract-ocr-osd`, wersja 1:4.1.0-2build1), znacznik
-treningu `synth20170629`. Dodatkowe modele z repozytoriów `tesseract-ocr/tessdata*` mają tę samą
-licencję; modele społeczności (np. do pisma Fraktur) sprawdzaj osobno.
