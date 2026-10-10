@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- skill: browser-use · danaco-id: danaco-id-1064 · program: browser-use · plik: assets/ramka-i-plik.html -->
+<html lang="pl"><head><meta charset="utf-8"><title>Ramka i plik</title></head><body>
+<h1>Ramka i plik</h1>
+<iframe id="ramka" src="ramka-wnetrze.html" width="320" height="120" title="Formularz w ramce"></iframe>
+<p><label for="plik">Załącznik</label> <input id="plik" type="file"></p>
+<p id="nazwa-pliku"></p>
+<script>
+document.getElementById("plik").addEventListener("change", function (zdarzenie) {
+  var plik = zdarzenie.target.files[0];
+  document.getElementById("nazwa-pliku").textContent = plik ? plik.name + " (" + plik.size + " B)" : "";
+});
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `browser-use` · danaco-id-1064 · plik `assets/ramka-i-plik.html` -->

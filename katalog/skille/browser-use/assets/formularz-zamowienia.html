@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- skill: browser-use · danaco-id: danaco-id-1064 · program: browser-use · plik: assets/formularz-zamowienia.html -->
+<html lang="pl"><head><meta charset="utf-8"><title>Zamówienie próbki</title>
+<style>
+body{font:16px/1.5 sans-serif;margin:32px;max-width:480px}
+label{display:block;margin-top:16px}
+input,select,button{font:inherit;padding:8px;margin-top:4px;width:100%;box-sizing:border-box}
+button{margin-top:24px;cursor:pointer}
+#wynik{margin-top:24px;font-weight:bold}
+</style></head><body>
+<h1>Zamówienie próbki</h1>
+<form id="zamowienie">
+<label for="imie">Imię i nazwisko</label><input id="imie" name="imie" required>
+<label for="ilosc">Liczba sztuk</label><input id="ilosc" name="ilosc" type="number" value="1" min="1">
+<label for="dostawa">Dostawa</label>
+<select id="dostawa" name="dostawa"><option value="kurier">Kurier</option><option value="paczkomat">Paczkomat</option></select>
+<button id="wyslij" type="submit">Wyślij zamówienie</button>
+</form>
+<p id="wynik" aria-live="polite"></p>
+<script>
+document.getElementById("zamowienie").addEventListener("submit", function (zdarzenie) {
+  zdarzenie.preventDefault();
+  var dane = new FormData(zdarzenie.target);
+  setTimeout(function () {
+    document.getElementById("wynik").textContent =
+      "Dziękujemy, " + dane.get("imie") + " – " + dane.get("ilosc") + " szt., " + dane.get("dostawa");
+  }, 400);
+});
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `browser-use` · danaco-id-1064 · plik `assets/formularz-zamowienia.html` -->

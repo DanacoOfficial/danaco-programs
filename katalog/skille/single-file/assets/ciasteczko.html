@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- skill: single-file · danaco-id: danaco-id-1104 · program: single-file · plik: assets/ciasteczko.html -->
+<html lang="pl"><head><meta charset="utf-8"><title>Panel klienta</title></head><body>
+<h1>Panel klienta</h1>
+<p id="stan">Brak sesji.</p>
+<script>
+var ciasteczka = document.cookie.split("; ");
+for (var i = 0; i < ciasteczka.length; i++) {
+  if (ciasteczka[i].indexOf("sesja=") === 0) {
+    document.getElementById("stan").textContent = "Zalogowano jako " + ciasteczka[i].slice(6);
+  }
+}
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `single-file` · danaco-id-1104 · plik `assets/ciasteczko.html` -->

@@ -1,0 +1,13 @@
+# skill: swaks
+# danaco-id: danaco-id-1276
+# program: swaks
+# plik: assets/swaksrc-lokalny
+# Opcje domyślne dla prób na lokalnym serwerze próbnym; użycie: swaks --config swaksrc-lokalny --to u1@example.test
+--server 127.0.0.1:19025
+--from jan@example.test
+--helo klient.example.test
+--timeout 10
+--hide-informational
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `swaks` · danaco-id-1276 · plik `assets/swaksrc-lokalny`

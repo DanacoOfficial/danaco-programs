@@ -1,0 +1,22 @@
+# skill: ghost
+# danaco-id: danaco-id-1081
+# program: ghost
+# plik: assets/wpisy-przyklad.json.szablon
+[
+  {
+    "title": "Zażółć gęślą jaźń: pierwszy wpis",
+    "html": "<p>Pierwszy wpis na blogu <strong>Pracowni Lipowej</strong>.</p><h2>O pracowni</h2><p>Meble z drewna lipowego robimy na zamówienie.</p>",
+    "tags": ["pracownia", "aktualności"],
+    "custom_excerpt": "Pierwszy wpis na blogu Pracowni Lipowej.",
+    "status": "published"
+  },
+  {
+    "title": "Szkic: cennik",
+    "html": "<p>Cennik w przygotowaniu.</p>",
+    "tags": ["cennik"],
+    "status": "draft"
+  }
+]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ghost` · danaco-id-1081 · plik `assets/wpisy-przyklad.json.szablon`

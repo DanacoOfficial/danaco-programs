@@ -1,5 +1,8 @@
 #!/bin/sh
-# skill: chrome-debug · danaco-id: danaco-id-1066 · program: chrome-debug · plik: scripts/cdp-chrome.sh
+# skill: chrome-debug
+# danaco-id: danaco-id-1066
+# program: chrome-debug
+# plik: scripts/cdp-chrome.sh
 # start [flagi Chrome]: chrome-debug w tle bez okna, czeka na port CDP i wypisuje go.
 # stop PORT: zamyka ten Chrome i usuwa jego profil tymczasowy $TMPDIR/lighthouse.*.
 # Zabicie samego chrome-debug zostawia Chrome, a bez --port w wierszu Chrome jest tylko port 0, dlatego
@@ -51,4 +54,6 @@ stop)
   exit 2
   ;;
 esac
+
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `chrome-debug` · danaco-id-1066 · plik `scripts/cdp-chrome.sh`

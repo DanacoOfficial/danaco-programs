@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- skill: chrome-debug · danaco-id: danaco-id-1066 · program: chrome-debug · plik: assets/strona-probna.html -->
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Strona próbna do sprawdzania połączenia z przeglądarką przez DevTools Protocol.">
+<title>Strona próbna</title>
+<style>
+body{font:16px/1.5 sans-serif;margin:24px;color:#1b1f24;background:#fff}
+h1{font-size:28px;margin:0 0 8px}
+.pole{border:1px solid #d0d7de;border-radius:8px;padding:16px;margin-top:16px}
+@media (max-width:500px){h1{font-size:22px}}
+</style></head><body>
+<main>
+<h1>Strona próbna</h1>
+<p>Szerokość okna: <span id="szerokosc"></span> px</p>
+<div class="pole" id="pole">Zawartość dodana skryptem po załadowaniu.</div>
+</main>
+<script>
+document.getElementById("szerokosc").textContent = window.innerWidth;
+window.addEventListener("resize", function () { document.getElementById("szerokosc").textContent = window.innerWidth; });
+</script>
+</body></html>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `chrome-debug` · danaco-id-1066 · plik `assets/strona-probna.html` -->

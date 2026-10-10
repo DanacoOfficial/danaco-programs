@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1277,
+  "nastepny": 1278,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7651,14 +7651,14 @@
       "typ": "program",
       "nazwa": "ltx-video",
       "dzial": "wideo",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "ltx-video"
     },
     "danaco-id-1272": {
       "typ": "program",
       "nazwa": "hunyuan3d",
       "dzial": "3d",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "hunyuan3d"
     },
     "danaco-id-1273": {
@@ -7686,8 +7686,15 @@
       "typ": "program",
       "nazwa": "swaks",
       "dzial": "testy",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "swaks"
+    },
+    "danaco-id-1277": {
+      "typ": "program",
+      "nazwa": "sf3d",
+      "dzial": "3d",
+      "stan": "aktywny",
+      "zrodlo_skilla": "sf3d"
     }
   }
 }

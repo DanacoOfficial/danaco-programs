@@ -1,0 +1,20 @@
+X-Skill: swaks
+X-Danaco-Id: danaco-id-1276
+X-Program: swaks
+X-Plik: assets/wiadomosc-polska.eml
+Date: %DATE%
+To: %TO_ADDRESS%
+From: %FROM_ADDRESS%
+Subject: =?UTF-8?B?WmHFvMOzxYLEhyBnxJnFm2zEhSBqYcW6xYQ=?=
+Message-ID: <%MESSAGEID%>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+X-Zlecenie: wzorzec
+
+Zażółć gęślą jaźń: wiadomość z polskimi znakami wysłana z szablonu.
+Drugi wiersz sprawdza, że serwer nie zmienia kodowania treści.
+
+-- 
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `swaks` · danaco-id-1276 · plik `assets/wiadomosc-polska.eml`

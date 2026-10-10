@@ -1233,6 +1233,28 @@
       "standard": 2
     },
     {
+      "polecenie": "swaks",
+      "id": "danaco-id-1276",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/swaks",
+      "dzial": "testy",
+      "do_czego": "swaks 20240103.0: testy wysyłki SMTP z pełnym zapisem rozmowy — STARTTLS i TLS od połączenia, AUTH (PLAIN, LOGIN, CRAM-MD5, DIGEST-MD5, NTLM), własne nagłówki, załączniki MIME, zatrzymanie po wybranym etapie i kod wyjścia wskazujący, gdzie wiadomość odpadła.",
+      "kiedy_uzywac": [
+        "przetestuj serwer poczty wychodzącej (SMTP)",
+        "sprawdź, na którym etapie wiadomość jest odrzucana",
+        "zweryfikuj konfigurację SMTP aplikacji klienta",
+        "potok wysyłka SMTP do skrzynki i odbiór IMAP"
+      ],
+      "wywolanie": "swaks --server 127.0.0.1:19100 --tls --auth PLAIN --auth-user jan --auth-password tajne --to u1@example.test --from jan@example.test --header \"X-Zlecenie: 42\"",
+      "proba": "swaks --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "swaks",
+      "wersja": "20240103.0",
+      "krotki_opis": "Wysyła wiadomość SMTP krok po kroku i wypisuje całą rozmowę z serwerem: STARTTLS i TLS od połączenia, AUTH PLAIN, LOGIN, CRAM-MD5, własne nagłówki, załączniki MIME, zatrzymanie po wybranym etapie, a kod wyjścia wskazuje, gdzie wiadomość odpadła. Wybierz go do testów serwera poczty wychodzącej i diagnozy odrzuceń. Paczka ma lokalny serwer SMTP do prób; odbiór IMAP testuje imaptest, wysyłkę aplikacji przechwytuje mailpit, DNS domeny bada checkdmarc.",
+      "opis_szczegolowy": "Do czego: swaks 20240103.0 łączy się z serwerem SMTP, wykonuje kolejne kroki (EHLO, STARTTLS lub TLS od połączenia, AUTH, MAIL FROM, RCPT TO, DATA) i pokazuje każdą odpowiedź; kod wyjścia wskazuje etap błędu (2 połączenie, 23 nadawca, 24 adresat, 26 treść, 28 AUTH, 29 TLS). Obsługuje własne nagłówki, załączniki MIME, szablony wiadomości i zatrzymanie po etapie (--quit-after).\nKiedy używać: test serwera poczty wychodzącej; ustalenie, na którym etapie wiadomość odpada (relay, nieznany adresat, greylisting, rozmiar, logowanie, TLS); sprawdzenie konfiguracji SMTP aplikacji klienta; potok wysyłka SMTP, skrzynka, odbiór IMAP.\nKiedy nie używać: przechwycenie poczty aplikacji i podgląd treści — mailpit; prawdziwa wysyłka z systemu — msmtp; odbiór i obciążenie IMAP — imaptest; audyt szyfrów TLS — testssl.sh; SPF, DMARC, MX domeny — checkdmarc.\nWejście i wyjście: opcje w wierszu poleceń, szablon przez --data @plik; wypis rozmowy na ekran, kod wyjścia według etapu.\nWywołanie (przykład): swaks --server 127.0.0.1:19100 --tls --auth PLAIN --auth-user jan --auth-password tajne --to u1@example.test --from jan@example.test --header \"X-Zlecenie: 42\"\nTest działania: `swaks --version` oraz wysyłka do serwera próbnego z paczki — wynik weryfikacji 2026-10-10: działa; STARTTLS, TLS od połączenia, AUTH PLAIN i LOGIN, załącznik i nagłówek odebrane przez IMAP, kody 550, 452, 451, 554, 553 i 530 rozpoznane, potok z imaptest i testssl.sh przechodzi.\nPułapki:\n- swaks --help wypisuje tylko „Brak podręcznika”; podręcznik daje pod2text na pliku programu.\n- Bez --server swaks szuka MX w DNS, a w piaskownicy DNS nie przechodzi.\n- Domyślny nadawca to użytkownik@danaco-nexus; podawaj --from.\n- --attach-type i --attach-name stoją przed --attach; polskie znaki w temacie wymagają kodowania RFC 2047.\n- Certyfikatu domyślnie nie weryfikuje: potrzebne --tls-verify z --tls-ca-path; --tls na porcie 465 nie działa, tam --tls-on-connect.\n- Swaks wysyła prawdziwą wiadomość: na serwerach klientów adresy kontrolne i --quit-after rcpt.\nPowiązane programy: imaptest, mailpit, testssl.sh, checkdmarc, openssl, msmtp.\nPełna instrukcja: skill swaks — /danaco-nexus/danaco-programs/katalog/skille/swaks/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "tauri-driver",
       "id": "danaco-id-1056",
       "sciezka": "/danaco-nexus/danaco-programs/bin/tauri-driver",
