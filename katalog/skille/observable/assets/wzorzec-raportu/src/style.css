@@ -1,0 +1,40 @@
+/*
+ * skill: observable
+ * danaco-id: danaco-id-0156
+ * program: observable
+ * plik: assets/wzorzec-raportu/src/style.css
+ */
+@import url("observablehq:default.css");
+@import url("observablehq:theme-air.css");
+
+:root {
+  --akcent: #0072b2;
+  --tusz: #1b2430;
+  --tlo-karty: #f6f7f9;
+  --linia: #d9dee5;
+  --przygaszony: #5b6573;
+}
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--tusz); font-feature-settings: "tnum" 1; }
+h1 { font-size: 2rem; font-weight: 650; letter-spacing: -0.01em; max-width: none; margin-bottom: 0.25rem; }
+.lead { font-size: 1.1rem; color: var(--przygaszony); max-width: 46rem; margin: 0 0 1.5rem; }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.kpi > div { background: var(--tlo-karty); border-radius: 6px; padding: 0.9rem 1.1rem; border-left: 3px solid var(--akcent); }
+.kpi .etykieta { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--przygaszony); }
+.kpi .wartosc { font-size: 1.9rem; font-weight: 650; line-height: 1.2; }
+.kpi .zmiana { font-size: 0.85rem; color: var(--przygaszony); }
+.karta-wykresu { border: 1px solid var(--linia); border-radius: 6px; padding: 1rem 1.2rem 0.6rem; background: #fff; }
+.karta-wykresu h2 { margin: 0 0 0.2rem; font-size: 1.05rem; font-weight: 650; max-width: none; }
+.karta-wykresu p.opis { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--przygaszony); max-width: none; }
+figure { margin: 0; max-width: none; }
+@media (max-width: 640px) { h1 { font-size: 1.6rem; } .kpi .wartosc { font-size: 1.5rem; } }
+h1, h2, h3, p { font-family: inherit; }
+.nawigacja { display: flex; gap: 1.5rem; align-items: baseline; padding: 0.9rem 0; margin-bottom: 1rem; border-bottom: 1px solid var(--linia); font-size: 0.95rem; }
+.nawigacja strong { margin-right: auto; }
+.nawigacja a { color: var(--akcent); padding: 0.4rem 0; }
+#observablehq-header { max-width: none; }
+.observablehq-header-anchor { display: inline-block; min-width: 24px; min-height: 24px; text-align: left; }
+main svg text { font-size: 13px; }
+/*
+ * © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+ * Skill `observable` · danaco-id-0156 · plik `assets/wzorzec-raportu/src/style.css`
+ */

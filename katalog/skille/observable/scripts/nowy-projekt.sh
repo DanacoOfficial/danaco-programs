@@ -47,8 +47,8 @@ const dane = FileAttachment("data/miasta.csv").csv({typed: true});
 ```
 
 ```js
-Plot.plot({marginLeft: 80, x: {label: "Przychód (zł)"},
-  marks: [Plot.barX(dane, {y: "miasto", x: "przychod", sort: {y: "-x"}})]})
+resize((width) => Plot.plot({width, marginLeft: 80, x: {label: "Przychód (zł)"},
+  marks: [Plot.barX(dane, {y: "miasto", x: "przychod", sort: {y: "-x"}})]}))
 ```
 
 Razem: ${d3.format(",.2f")(d3.sum(dane, d => d.przychod)).replace(/,/g, " ").replace(".", ",")} zł

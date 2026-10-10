@@ -3,7 +3,7 @@ skill: observable
 danaco-id: danaco-id-0156
 program: observable
 plik: references/konfiguracja-i-hostowanie.md
-temat: "Ładowarki danych w różnych językach, importy z sieci i pamięć podręczna, podgląd na żywo, polecenia wysyłające dane do chmury"
+temat: "Opcje konfiguracji, ładowarki w różnych językach, sieć i pamięć podręczna importów, podgląd, hostowanie, polecenia wysyłające dane do chmury"
 ---
 
 # Ładowarki, sieć i podgląd Observable Framework
@@ -72,6 +72,37 @@ zbuduj go poleceniem `observable build`, bo podgląd nie dowodzi, że budowa prz
 właściciela raportu i klienta: dane z raportu opuszczają wtedy serwer. `observable create` jest interaktywny i bez
 terminala kończy się komunikatem „TTY initialization failed”, dlatego projekt zakłada się ręcznie
 (`scripts/nowy-projekt.sh`).
+
+## 5. Plik observablehq.config.js
+
+Opcje i wartości domyślne (Framework 1.13.4, sprawdzone w kodzie `dist/config.js` i na budowach):
+
+| Opcja | Znaczenie | Domyślnie |
+|---|---|---|
+| `title` | tytuł w pasku bocznym i tytułach stron | brak |
+| `pages` | strony i sekcje paska bocznego | wszystkie strony alfabetycznie |
+| `head` | HTML dodawany do nagłówka (ikona, `lang`) | brak |
+| `root` | katalog źródeł | `src` |
+| `theme` | motyw: `air`, `cotton`, `glacier`, `light`, `dark`, `slate`… (lista lub tablica) | `default` |
+| `style` | własny plik stylów; **zastępuje `theme`** (importuj motyw w pliku) | brak |
+| `globalStylesheets` | arkusze dokładane do każdej strony; domyślnie czcionka Google | Google Fonts; `[]` wyłącza |
+| `header`, `footer` | HTML nagłówka i stopki | pusty; „Built with Observable.” |
+| `sidebar`, `toc`, `pager`, `search` | elementy nawigacji | `true` |
+| `output` | katalog wyjściowy | `dist` |
+| `base` | ścieżka bazowa pod podkatalogiem | `/` |
+| `preserveExtension`, `preserveIndex`, `linkify`, `typographer` | adresy i Markdown | `false`, `false`, `true`, `false` |
+
+Raport dla klienta ustawia `title`, `footer` (źródło, okres), `globalStylesheets: []`, `lang` w `head`, a przy kilku
+stronach własny `header` z nawigacją zamiast paska bocznego (`uklad-i-wyglad.md`).
+
+## 6. Hostowanie i aktualizacja
+
+- `dist/` wystaw na dowolnym serwerze statycznym (`caddy file-server`). Lokalny podgląd gotowego wyniku:
+  `python3 -m http.server PORT --bind 127.0.0.1 --directory dist` w tle, zatrzymanie po PID.
+- Pod podkatalogiem (`/raporty/`) ustaw `base: "/raporty/"`; bez tego linki i dane się nie załadują.
+- Odświeżanie: w harmonogramie najpierw usuń cache ładowarek (`ladowacze-danych.md`, sekcja 6), potem
+  `observable build` do nowego katalogu i atomowa podmiana dowiązania. Zapisuj log i kod wyjścia, sprawdzaj
+  `dist/index.html`.
 
 ---
 
