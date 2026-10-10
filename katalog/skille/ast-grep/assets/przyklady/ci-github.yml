@@ -1,0 +1,22 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/przyklady/ci-github.yml
+name: ast-grep
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  reguly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @ast-grep/cli@0.45.3
+      - name: Testy reguł
+        run: ast-grep test -c .ast-grep/sgconfig.yml --skip-snapshot-tests
+      - name: Skan kodu
+        run: ast-grep scan -c .ast-grep/sgconfig.yml --format github .
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/przyklady/ci-github.yml`

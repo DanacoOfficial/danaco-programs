@@ -1,0 +1,276 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rules/go.yml
+id: go-defer-w-petli
+language: Go
+severity: warning
+message: "defer w pętli wykona się dopiero przy wyjściu z funkcji - pliki i połączenia zostają otwarte do końca pętli; wydziel ciało pętli do funkcji"
+rule:
+  kind: defer_statement
+  inside:
+    kind: for_statement
+    stopBy:
+      any:
+        - kind: func_literal
+        - kind: function_declaration
+---
+id: go-errorf-v-zamiast-w
+language: Go
+severity: warning
+message: "fmt.Errorf opakowuje błąd przez %v - gubi łańcuch, errors.Is i errors.As nie znajdą przyczyny. Użyj %w"
+note: "Reguła łapie tylko wzorzec końcowy '...: %v' z błędem jako ostatnim argumentem. Przy kilku czasownikach w formacie sprawdź ręcznie, który argument jest błędem."
+rule:
+  pattern:
+    context: "func _() { fmt.Errorf($F, $$$A) }"
+    selector: call_expression
+  has:
+    field: arguments
+    has:
+      nthChild:
+        position: 1
+        reverse: true
+      regex: '(^err$|Err$|^e$)'
+constraints:
+  F:
+    regex: ': %v["`]$'
+transform:
+  NOWY_FORMAT:
+    replace:
+      source: $F
+      replace: '%v(?P<koniec>["`])$'
+      by: '%w$koniec'
+fix: fmt.Errorf($NOWY_FORMAT, $$$A)
+---
+id: go-errors-new-sprintf
+language: Go
+severity: warning
+message: "errors.New(fmt.Sprintf(...)) to fmt.Errorf(...) - jedno wywołanie, a go vet sprawdza format"
+rule:
+  pattern:
+    context: "func _() { errors.New(fmt.Sprintf($$$A)) }"
+    selector: call_expression
+fix: fmt.Errorf($$$A)
+---
+id: go-http-domyslny-klient
+language: Go
+severity: warning
+message: "http.Get/Post/Head używają klienta bez limitu czasu - zawieszony serwer zawiesza gorutynę na zawsze. Użyj &http.Client{Timeout: ...} albo żądania z kontekstem"
+rule:
+  any:
+    - pattern:
+        context: "func _() { http.Get($U) }"
+        selector: call_expression
+    - pattern:
+        context: "func _() { http.Head($U) }"
+        selector: call_expression
+    - pattern: http.Post($U, $T, $B)
+    - pattern: http.PostForm($U, $D)
+---
+id: go-http-klient-bez-timeoutu
+language: Go
+severity: warning
+message: "http.Client bez pola Timeout czeka bez końca na wolny serwer - ustaw Timeout"
+rule:
+  kind: composite_literal
+  pattern: http.Client{$$$F}
+  not:
+    has:
+      kind: literal_element
+      regex: '^Timeout\b'
+      stopBy: end
+---
+id: go-interface-pusty
+language: Go
+severity: hint
+message: "interface{} zapisuje się od Go 1.18 jako any - ten sam typ, krótszy zapis"
+rule:
+  pattern: interface{}
+fix: any
+---
+id: go-ioutil-readall
+language: Go
+severity: warning
+message: "ioutil.ReadAll jest przestarzałe od Go 1.16 - użyj io.ReadAll (to samo zachowanie)"
+rule:
+  pattern:
+    context: "func _() { ioutil.ReadAll($R) }"
+    selector: call_expression
+fix: io.ReadAll($R)
+---
+id: go-ioutil-readfile
+language: Go
+severity: warning
+message: "ioutil.ReadFile jest przestarzałe od Go 1.16 - użyj os.ReadFile (to samo zachowanie)"
+rule:
+  pattern:
+    context: "func _() { ioutil.ReadFile($P) }"
+    selector: call_expression
+fix: os.ReadFile($P)
+---
+id: go-ioutil-writefile
+language: Go
+severity: warning
+message: "ioutil.WriteFile jest przestarzałe od Go 1.16 - użyj os.WriteFile (to samo zachowanie)"
+rule:
+  pattern:
+    context: "func _() { ioutil.WriteFile($P, $D, $M) }"
+    selector: call_expression
+fix: os.WriteFile($P, $D, $M)
+---
+id: go-ioutil-nopcloser
+language: Go
+severity: warning
+message: "ioutil.NopCloser jest przestarzałe od Go 1.16 - użyj io.NopCloser"
+rule:
+  pattern:
+    context: "func _() { ioutil.NopCloser($R) }"
+    selector: call_expression
+fix: io.NopCloser($R)
+---
+id: go-ioutil-tempdir
+language: Go
+severity: warning
+message: "ioutil.TempDir jest przestarzałe od Go 1.17 - użyj os.MkdirTemp (te same argumenty)"
+rule:
+  pattern: ioutil.TempDir($D, $P)
+fix: os.MkdirTemp($D, $P)
+---
+id: go-ioutil-discard
+language: Go
+severity: warning
+message: "ioutil.Discard jest przestarzałe od Go 1.16 - użyj io.Discard"
+rule:
+  pattern:
+    context: "func _() { _ = ioutil.Discard }"
+    selector: selector_expression
+fix: io.Discard
+---
+id: go-ioutil-tempfile
+language: Go
+severity: warning
+message: "ioutil.TempFile jest przestarzałe od Go 1.17 - użyj os.CreateTemp (te same argumenty)"
+rule:
+  pattern: ioutil.TempFile($D, $P)
+fix: os.CreateTemp($D, $P)
+---
+id: go-polecenie-powloki
+language: Go
+severity: error
+message: "exec.Command(\"sh\", \"-c\", <zmienna>) wykonuje tekst jako polecenie powłoki - wstrzyknięcie poleceń. Przekaż program i argumenty osobno: exec.Command(prog, arg1, arg2)"
+rule:
+  pattern: exec.Command($SH, "-c", $CMD)
+constraints:
+  SH:
+    regex: '^"(sh|bash|zsh)"$'
+  CMD:
+    not:
+      kind: interpreted_string_literal
+---
+id: go-pusty-blok-bledu
+language: Go
+severity: warning
+message: "Pusty blok po sprawdzeniu błędu - błąd jest połknięty. Obsłuż go, zwróć albo zapisz w dzienniku z uzasadnieniem"
+rule:
+  pattern: if $E != nil {}
+constraints:
+  E:
+    regex: '(^err$|Err$|^e$)'
+---
+id: go-sklejanie-sprintf
+language: Go
+severity: warning
+message: "s += fmt.Sprintf(...) w pętli - każde dopisanie kopiuje cały napis (O(n^2) bajtów); użyj strings.Builder albo strconv.Append*"
+rule:
+  pattern: $S += fmt.Sprintf($$$)
+  inside:
+    kind: for_statement
+    stopBy: end
+---
+id: go-skrot-md5-sha1
+language: Go
+severity: warning
+message: "MD5 i SHA-1 nie nadają się do haseł, podpisów ani tokenów (kolizje). Do haseł bcrypt/argon2, do skrótów sha256. Do sum kontrolnych bez znaczenia dla bezpieczeństwa dopisz komentarz uzasadniający"
+rule:
+  any:
+    - pattern: md5.New()
+    - pattern: sha1.New()
+    - pattern:
+        context: "func _() { md5.Sum($D) }"
+        selector: call_expression
+    - pattern:
+        context: "func _() { sha1.Sum($D) }"
+        selector: call_expression
+---
+id: go-sql-z-konkatenacji
+language: Go
+severity: error
+message: "Zapytanie SQL sklejane z napisów (+ albo fmt.Sprintf) - wstrzyknięcie SQL. Użyj parametrów: db.Query(\"... WHERE id = ?\", id)"
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        kind: selector_expression
+        has:
+          field: field
+          regex: '^(Query|QueryRow|Exec|Prepare)$'
+    - has:
+        field: arguments
+        has:
+          nthChild: 1
+          any:
+            - kind: binary_expression
+              has:
+                stopBy: end
+                any:
+                  - kind: identifier
+                  - kind: selector_expression
+                  - kind: call_expression
+            - all:
+                - kind: call_expression
+                - regex: '^fmt\.Sprintf\('
+---
+id: go-sql-z-konkatenacji-kontekst
+language: Go
+severity: error
+message: "Zapytanie SQL sklejane z napisów (+ albo fmt.Sprintf) - wstrzyknięcie SQL. Użyj parametrów: db.QueryContext(ctx, \"... WHERE id = ?\", id)"
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        kind: selector_expression
+        has:
+          field: field
+          regex: '^(QueryContext|QueryRowContext|ExecContext|PrepareContext)$'
+    - has:
+        field: arguments
+        has:
+          nthChild: 2
+          any:
+            - kind: binary_expression
+              has:
+                stopBy: end
+                any:
+                  - kind: identifier
+                  - kind: selector_expression
+                  - kind: call_expression
+            - all:
+                - kind: call_expression
+                - regex: '^fmt\.Sprintf\('
+---
+id: go-wg-add-w-gorutynie
+language: Go
+severity: error
+message: "WaitGroup.Add wewnątrz gorutyny - Wait może wrócić, zanim Add się wykona. Wywołaj Add przed instrukcją go"
+rule:
+  pattern:
+    context: "func _() { $WG.Add($N) }"
+    selector: call_expression
+  inside:
+    kind: go_statement
+    stopBy: end
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rules/go.yml`

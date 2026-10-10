@@ -1,0 +1,11 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/sgconfig.yml
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: rule-tests
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/sgconfig.yml`

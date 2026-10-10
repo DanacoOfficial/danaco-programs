@@ -1,0 +1,29 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rule-tests/react-test.yml
+id: tsx-react-useeffect-bez-zaleznosci
+valid:
+  - "useEffect(() => { f(); }, []);"
+  - "useEffect(inc, [inc]);"
+invalid:
+  - "useEffect(() => { document.title = 'x'; });"
+---
+id: tsx-react-key-indeks
+valid:
+  - "const l = items.map((it) => <li key={it.id}>{it.nazwa}</li>);"
+  - "const l = items.map((it, i) => <li key={it.id} data-i={i}>{it.nazwa}</li>);"
+  - "const l = items.map((it, i) => <li key={it}>{i}</li>);"
+invalid:
+  - "const l = items.map((it, i) => <li key={i}>{it}</li>);"
+  - "const l = items.map((it, i) => { return <li key={i}>{it}</li>; });"
+---
+id: tsx-react-dangerously-html
+valid:
+  - "const a = <div dangerouslySetInnerHTML={{ __html: '<b>stale</b>' }} />;"
+  - "const a = <div>{html}</div>;"
+invalid:
+  - "const a = <div dangerouslySetInnerHTML={{ __html: html }} />;"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rule-tests/react-test.yml`

@@ -1,0 +1,116 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rule-tests/typescript-test.yml
+id: ts-any-jawny
+valid:
+  - "const a: unknown = 1;"
+  - "const anyKey = 1;"
+  - "const s = 'x: any';"
+invalid:
+  - "const a: any = 1;"
+  - "function f(x: number): any { return x; }"
+  - "const v = items as any;"
+---
+id: ts-await-w-petli
+valid:
+  - "async function f() { let i = 0; while (i < 3) { await g(i); i++; } }"
+  - "async function f(l: number[]) { await Promise.all(l.map(async (x) => { await g(x); })); }"
+  - "async function f() { await g(); }"
+invalid:
+  - "async function f(l: number[]) { for (const x of l) { await g(x); } }"
+  - "async function f(m: Map<string, number>) { for (const k in m) { await g(k); } }"
+---
+id: ts-console
+valid:
+  - "logger.debug('x');"
+  - "// console.log('x')\nconst a = 1;"
+  - "const s = 'console.log(1)';"
+  - "console.error('blad');"
+  - "try { f(); } catch (e) { console.log(e); }"
+invalid:
+  - "console.log('x');"
+  - "function f() { console.debug(a, b); }"
+---
+id: ts-eval
+valid:
+  - "const x = JSON.parse(s);"
+  - "// eval(s)\nconst a = 1;"
+  - "const t = 'eval(x)';"
+invalid:
+  - "eval(userInput);"
+  - "const f = new Function('a', 'return a');"
+---
+id: ts-foreach-async
+valid:
+  - "items.forEach((i) => { g(i); });"
+  - "await Promise.all(items.map(async (i) => { await g(i); }));"
+invalid:
+  - "items.forEach(async (i) => { await g(i); });"
+  - "items.forEach(async function (i) { await g(i); });"
+---
+id: ts-ignore-komentarz
+valid:
+  - "// @ts-expect-error biblioteka bez typow\nconst a: number = 'x';"
+invalid:
+  - "// @ts-ignore\nconst a: number = 'x';"
+---
+id: ts-innerhtml
+valid:
+  - "el.textContent = userInput;"
+  - "el.innerHTML = '<b>stale</b>';"
+  - "el.innerHTML = `<b>stale</b>`;"
+invalid:
+  - "el.innerHTML = userInput;"
+  - "el.innerHTML = `<b>${userInput}</b>`;"
+---
+id: ts-luzna-rownosc
+valid:
+  - "if (a === 1) {}"
+  - "if (a == null) {}"
+  - "if (undefined == a) {}"
+  - "// a == b w komentarzu\nconst x = 1;"
+  - "const s = 'a == b';"
+invalid:
+  - "if (a == 1) {}"
+  - "const ok = a.status == 200;"
+---
+id: ts-luzna-nierownosc
+valid:
+  - "if (a !== 1) {}"
+  - "if (a != null) {}"
+invalid:
+  - "if (a != 1) {}"
+---
+id: ts-new-buffer
+valid:
+  - "const b = Buffer.from(s);"
+  - "const b = new Buffer(10);"
+invalid:
+  - "const b = new Buffer(s);"
+---
+id: ts-promise-async-executor
+valid:
+  - "new Promise((resolve) => { setTimeout(resolve, 10); });"
+invalid:
+  - "new Promise(async (resolve) => { resolve(await g()); });"
+---
+id: ts-puste-catch
+valid:
+  - "try { f(); } catch (e) { log(e); }"
+  - "try { f(); } catch (e) { /* plik opcjonalny */ }"
+invalid:
+  - "try { f(); } catch (e) {}"
+  - "try { f(); } catch {}"
+---
+id: ts-sql-w-szablonie
+valid:
+  - "db.query('select * from t where id = $1', [id]);"
+  - "db.query(`select 1`);"
+  - "log.query(`wynik ${x}`, 1, 2);"
+invalid:
+  - "db.query(`select * from t where id = ${id}`);"
+  - "client.execute(`delete from t where id = ${id}`);"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rule-tests/typescript-test.yml`

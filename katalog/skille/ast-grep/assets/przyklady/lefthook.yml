@@ -1,0 +1,12 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/przyklady/lefthook.yml
+pre-commit:
+  commands:
+    ast-grep:
+      glob: "*.{go,ts,tsx,py,rs}"
+      run: ast-grep scan -c .ast-grep/sgconfig.yml --error {staged_files}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/przyklady/lefthook.yml`

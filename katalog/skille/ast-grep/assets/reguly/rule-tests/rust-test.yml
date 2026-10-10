@@ -1,0 +1,43 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rule-tests/rust-test.yml
+id: rs-unwrap-poza-testami
+valid:
+  - "fn f(x: Option<u32>) -> u32 { x.unwrap_or(0) }"
+  - "#[cfg(test)]\nmod tests {\n    fn t() { Some(1).unwrap(); }\n}"
+  - "// x.unwrap()\nfn f() {}"
+invalid:
+  - "fn f(x: Option<u32>) -> u32 { x.unwrap() }"
+  - "fn f(r: Result<u32, String>) -> u32 { r.unwrap() }"
+---
+id: rs-dbg
+valid:
+  - "fn f(v: u32) { println!(\"{}\", v); }"
+invalid:
+  - "fn f(v: u32) { dbg!(v); }"
+---
+id: rs-niedokonczone-makro
+valid:
+  - "fn f() -> u32 { 1 }"
+invalid:
+  - "fn f() -> u32 { todo!() }"
+  - "fn f() -> u32 { unimplemented!(\"jeszcze nie\") }"
+---
+id: rs-sleep-w-async
+valid:
+  - "fn f() { std::thread::sleep(d); }"
+  - "async fn f() { tokio::time::sleep(d).await; }"
+invalid:
+  - "async fn f() { std::thread::sleep(d); }"
+  - "async fn f() { thread::sleep(d); }"
+---
+id: rs-format-w-println
+valid:
+  - "fn f(v: u32) { println!(\"a {}\", v); }"
+  - "fn f(v: u32) { let s = format!(\"a {}\", v); println!(\"{}\", s); }"
+invalid:
+  - "fn f(v: u32) { println!(\"{}\", format!(\"a {}\", v)); }"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rule-tests/rust-test.yml`

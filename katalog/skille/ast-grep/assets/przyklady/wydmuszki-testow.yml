@@ -1,7 +1,7 @@
 # skill: ast-grep
 # danaco-id: danaco-id-0631
 # program: ast-grep
-# plik: assets/wydmuszki-testow.yml
+# plik: assets/przyklady/wydmuszki-testow.yml
 # Reguły wykrywające testy-wydmuszki w TypeScript: test bez asercji i asercja tautologiczna.
 id: bez-asercji
 language: typescript
@@ -22,4 +22,4 @@ rule:
   pattern: expect($A).toBe($A)
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `ast-grep` · danaco-id-0631 · plik `assets/wydmuszki-testow.yml`
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/przyklady/wydmuszki-testow.yml`

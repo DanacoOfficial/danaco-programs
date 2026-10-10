@@ -1,0 +1,63 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rules/rust.yml
+id: rs-dbg
+language: Rust
+severity: error
+message: "dbg! to pozostałość po debugowaniu - wypisuje na stderr i zwraca wartość. Usuń przed commitem"
+rule:
+  pattern: dbg!($$$A)
+---
+id: rs-format-w-println
+language: Rust
+severity: hint
+message: "println!(\"{}\", format!(...)) alokuje napis tylko po to, by go wypisać - przekaż format i argumenty wprost do println!"
+rule:
+  pattern: println!("{}", format!($$$A))
+fix: println!($$$A)
+---
+id: rs-sleep-w-async
+language: Rust
+severity: error
+message: "thread::sleep w funkcji async blokuje wątek wykonawcy i wstrzymuje inne zadania. Użyj tokio::time::sleep(...).await (albo odpowiednika runtime'u)"
+rule:
+  any:
+    - pattern: std::thread::sleep($D)
+    - pattern: thread::sleep($D)
+  inside:
+    kind: function_item
+    stopBy: end
+    has:
+      kind: function_modifiers
+      regex: 'async'
+---
+id: rs-niedokonczone-makro
+language: Rust
+severity: error
+message: "Makra niedokończenia kodu panikują w czasie działania - funkcja jest niedokończona. Zaimplementuj ją albo zwróć błąd"
+rule:
+  any:
+    - pattern: todo!($$$A)
+    - pattern: unimplemented!($$$A)
+---
+id: rs-unwrap-poza-testami
+language: Rust
+severity: warning
+message: "unwrap() panikuje przy None/Err - w kodzie bibliotecznym zwróć błąd operatorem ? albo użyj expect z uzasadnieniem niezmiennika"
+ignores:
+  - "**/tests/**"
+  - "**/benches/**"
+  - "**/examples/**"
+rule:
+  pattern: $X.unwrap()
+  not:
+    inside:
+      kind: mod_item
+      stopBy: end
+      has:
+        field: name
+        regex: '^tests?$'
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rules/rust.yml`

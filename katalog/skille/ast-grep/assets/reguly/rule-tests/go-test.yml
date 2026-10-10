@@ -1,0 +1,148 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rule-tests/go-test.yml
+id: go-defer-w-petli
+valid:
+  - "func f() { defer a.Close() }"
+  - "func f(l []string) { for _, x := range l { func() { defer g(x) }() } }"
+invalid:
+  - "func f(l []string) { for _, x := range l { defer g(x) } }"
+  - "func f() { for i := 0; i < 3; i++ { defer g(i) } }"
+---
+id: go-errorf-v-zamiast-w
+valid:
+  - "func f(err error) error { return fmt.Errorf(\"odczyt: %w\", err) }"
+  - "func f(n int) error { return fmt.Errorf(\"liczba: %v\", n) }"
+  - "func f(err error) error { return fmt.Errorf(\"%v odczyt\", err) }"
+invalid:
+  - "func f(err error) error { return fmt.Errorf(\"odczyt: %v\", err) }"
+  - "func f(p string, err error) error { return fmt.Errorf(\"plik %s: %v\", p, err) }"
+---
+id: go-errors-new-sprintf
+valid:
+  - "func f(n int) error { return fmt.Errorf(\"zly %d\", n) }"
+  - "func f() error { return errors.New(\"stale\") }"
+invalid:
+  - "func f(n int) error { return errors.New(fmt.Sprintf(\"zly %d\", n)) }"
+---
+id: go-http-domyslny-klient
+valid:
+  - "func f(c *http.Client) { c.Get(\"http://x\") }"
+invalid:
+  - "func f() { http.Get(\"http://x\") }"
+  - "func f() { http.Post(\"http://x\", \"text/plain\", nil) }"
+---
+id: go-http-klient-bez-timeoutu
+valid:
+  - "var c = &http.Client{Timeout: 5 * time.Second}"
+invalid:
+  - "var c = &http.Client{}"
+  - "var c = &http.Client{Transport: t}"
+---
+id: go-interface-pusty
+valid:
+  - "var m map[string]any"
+  - "type Czytnik interface{ Czytaj() }"
+  - "// map[string]interface{} w komentarzu\nvar x int"
+  - "var s = \"interface{}\""
+invalid:
+  - "var m map[string]interface{}"
+  - "func f(x interface{}) {}"
+---
+id: go-ioutil-readall
+valid:
+  - "func f() { b, _ := io.ReadAll(r); _ = b }"
+  - "// ioutil.ReadAll(r)\nfunc f() {}"
+  - "func f() { s := \"ioutil.ReadAll(r)\"; _ = s }"
+invalid:
+  - "func f() { b, _ := ioutil.ReadAll(r); _ = b }"
+---
+id: go-ioutil-readfile
+valid:
+  - "func f() { b, _ := os.ReadFile(\"a\"); _ = b }"
+invalid:
+  - "func f() { b, _ := ioutil.ReadFile(\"a\"); _ = b }"
+---
+id: go-ioutil-writefile
+valid:
+  - "func f() { _ = os.WriteFile(\"a\", d, 0o644) }"
+invalid:
+  - "func f() { _ = ioutil.WriteFile(\"a\", d, 0644) }"
+---
+id: go-ioutil-nopcloser
+valid:
+  - "func f() { _ = io.NopCloser(r) }"
+invalid:
+  - "func f() { _ = ioutil.NopCloser(r) }"
+---
+id: go-ioutil-tempdir
+valid:
+  - "func f() { _, _ = os.MkdirTemp(\"\", \"x\") }"
+invalid:
+  - "func f() { _, _ = ioutil.TempDir(\"\", \"x\") }"
+---
+id: go-ioutil-discard
+valid:
+  - "func f() { _ = io.Discard }"
+invalid:
+  - "func f() { _ = ioutil.Discard }"
+---
+id: go-ioutil-tempfile
+valid:
+  - "func f() { _, _ = os.CreateTemp(\"\", \"x\") }"
+invalid:
+  - "func f() { _, _ = ioutil.TempFile(\"\", \"x\") }"
+---
+id: go-polecenie-powloki
+valid:
+  - "func f() { exec.Command(\"sh\", \"-c\", \"ls -la\") }"
+  - "func f(a string) { exec.Command(\"ls\", a) }"
+invalid:
+  - "func f(a string) { exec.Command(\"sh\", \"-c\", a) }"
+  - "func f(a string) { exec.Command(\"bash\", \"-c\", \"ls \" + a) }"
+---
+id: go-pusty-blok-bledu
+valid:
+  - "func f(err error) { if err != nil { return } }"
+  - "func f(n *int) { if n != nil {} }"
+invalid:
+  - "func f(err error) { if err != nil {} }"
+---
+id: go-sklejanie-sprintf
+valid:
+  - "func f() string { s := \"\"; s += fmt.Sprintf(\"%d\", 1); return s }"
+  - "func f() string { var b strings.Builder; for i := 0; i < 3; i++ { fmt.Fprintf(&b, \"%d\", i) }; return b.String() }"
+invalid:
+  - "func f() string { s := \"\"; for i := 0; i < 3; i++ { s += fmt.Sprintf(\"%d\", i) }; return s }"
+---
+id: go-skrot-md5-sha1
+valid:
+  - "func f(d []byte) { _ = sha256.Sum256(d) }"
+invalid:
+  - "func f(d []byte) { _ = md5.Sum(d) }"
+  - "func f() { h := sha1.New(); _ = h }"
+---
+id: go-sql-z-konkatenacji
+valid:
+  - "func f(db *sql.DB, id string) { db.Query(\"select 1 where id = ?\", id) }"
+  - "func f(db *sql.DB) { db.Query(\"select \" + \"1\") }"
+  - "func f(db *sql.DB, id string) { db.Exec(\"insert into t values (?)\", \"x\" + id) }"
+invalid:
+  - "func f(db *sql.DB, id string) { db.Query(\"select * from t where id = \" + id) }"
+  - "func f(db *sql.DB, id string) { db.Exec(fmt.Sprintf(\"delete from t where id = %s\", id)) }"
+---
+id: go-sql-z-konkatenacji-kontekst
+valid:
+  - "func f(ctx context.Context, db *sql.DB, id string) { db.QueryContext(ctx, \"select 1 where id = ?\", id) }"
+invalid:
+  - "func f(ctx context.Context, db *sql.DB, id string) { db.QueryContext(ctx, \"select * from t where id = \" + id) }"
+---
+id: go-wg-add-w-gorutynie
+valid:
+  - "func f(wg *sync.WaitGroup) { wg.Add(1); go func() { defer wg.Done() }() }"
+invalid:
+  - "func f(wg *sync.WaitGroup) { go func() { wg.Add(1); defer wg.Done() }() }"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rule-tests/go-test.yml`

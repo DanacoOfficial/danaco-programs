@@ -1,0 +1,187 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rule-tests/python-test.yml
+id: py-assert-krotka
+valid:
+  - "assert x, 'komunikat'"
+  - "assert x == (1, 2)"
+invalid:
+  - "assert (x, 'komunikat')"
+---
+id: py-eval-exec
+valid:
+  - "ast.literal_eval(s)"
+  - "eval('1 + 1')"
+invalid:
+  - "eval(dane)"
+  - "exec(kod)"
+---
+id: py-goly-except
+valid:
+  - "try:\n    f()\nexcept ValueError:\n    pass"
+  - "try:\n    f()\nexcept Exception:\n    pass"
+invalid:
+  - "try:\n    f()\nexcept:\n    pass"
+---
+id: py-mutowalny-domyslny
+valid:
+  - "def f(x, l=None):\n    pass"
+  - "def f(x, t=()):\n    pass"
+invalid:
+  - "def f(x, l=[]):\n    pass"
+  - "def f(x, d: dict = {}):\n    pass"
+  - "def f(x, s=set()):\n    pass"
+---
+id: py-porownanie-z-none
+valid:
+  - "if x is None:\n    pass"
+  - "# x == None w komentarzu\ny = 1"
+  - "s = 'x == None'"
+invalid:
+  - "if x == None:\n    pass"
+---
+id: py-rozne-od-none
+valid:
+  - "if x is not None:\n    pass"
+invalid:
+  - "if x != None:\n    pass"
+---
+id: py-open-bez-with
+valid:
+  - "with open('a') as f:\n    d = f.read()"
+invalid:
+  - "f = open('a')"
+---
+id: py-os-system
+valid:
+  - "os.system('clear')"
+  - "subprocess.run(['ls', n])"
+invalid:
+  - "os.system('ls ' + n)"
+  - "os.system(cmd)"
+  - "os.system(f'ls {n}')"
+---
+id: py-pickle
+valid:
+  - "json.loads(s)"
+  - "pickle.dumps(o)"
+invalid:
+  - "pickle.loads(d)"
+  - "pickle.load(f)"
+---
+id: py-requests-bez-timeout
+valid:
+  - "requests.get(url, timeout=10)"
+  - "requests.post(url, data=d, timeout=(3, 10))"
+  - "session.get(url)"
+invalid:
+  - "requests.get(url)"
+  - "requests.post(url, json=d)"
+---
+id: py-skrot-md5-sha1
+valid:
+  - "hashlib.sha256(d)"
+  - "hashlib.md5(d, usedforsecurity=False)"
+invalid:
+  - "hashlib.md5(d)"
+  - "hashlib.sha1(d).hexdigest()"
+---
+id: py-sql-z-formatowania
+valid:
+  - "cur.execute('select * from t where id = %s', (n,))"
+  - "cur.execute('select 1')"
+  - "cur.execute(ZAPYTANIE)"
+invalid:
+  - "cur.execute(f'select * from t where id = {n}')"
+  - "cur.execute('select * from t where id = %s' % n)"
+  - "cur.execute('select * from t where id = {}'.format(n))"
+  - "cur.execute('select ' + n)"
+---
+id: py-subprocess-shell
+valid:
+  - "subprocess.run(['ls', n], check=True)"
+  - "subprocess.run('ls', shell=False)"
+invalid:
+  - "subprocess.run('ls ' + n, shell=True)"
+  - "subprocess.Popen(cmd, shell=True, stdout=PIPE)"
+---
+id: py-tempfile-mktemp
+valid:
+  - "tempfile.mkstemp()"
+invalid:
+  - "n = tempfile.mktemp()"
+---
+id: py-typing-optional
+valid:
+  - "def f(x: str | None = None):\n    pass"
+  - "def f(x: Optional['Wezel'] = None):\n    pass"
+invalid:
+  - "def f(x: Optional[str] = None):\n    pass"
+  - "def f() -> Optional[int]:\n    pass"
+  - "y = cast(Optional[int], z)"
+  - "def f(x: typing.Optional[str] = None):\n    pass"
+  - "T = typing.Optional[int]"
+---
+id: py-typing-kolekcje
+valid:
+  - "def f(x: list[int]):\n    pass"
+  - "ListaX = 5\ny = ListaX[1]"
+invalid:
+  - "def f(x: List[int]):\n    pass"
+  - "def f() -> Dict[str, int]:\n    pass"
+  - "z = cast(Tuple[int, str], v)"
+---
+id: py-typing-kolekcje-kwalifikowane
+valid:
+  - "def f(x: dict[str, int]):\n    pass"
+  - "A = typing.Sequence[int]"
+invalid:
+  - "def f(x: typing.Dict[str, int]):\n    pass"
+  - "A = typing.List[int]"
+---
+id: py-unittest-assertequals
+valid:
+  - "self.assertEqual(a, b)"
+invalid:
+  - "self.assertEquals(a, b)"
+---
+id: py-unittest-assertnotequals
+valid:
+  - "self.assertNotEqual(a, b)"
+invalid:
+  - "self.assertNotEquals(a, b)"
+---
+id: py-unittest-assert-podkreslnik
+valid:
+  - "self.assertTrue(a)"
+invalid:
+  - "self.assert_(a)"
+---
+id: py-unittest-assertregexpmatches
+valid:
+  - "self.assertRegex(a, r'x')"
+invalid:
+  - "self.assertRegexpMatches(a, r'x')"
+---
+id: py-unittest-assertraisesregexp
+valid:
+  - "self.assertRaisesRegex(E, r'x')"
+invalid:
+  - "self.assertRaisesRegexp(E, r'x')"
+---
+id: py-utcnow
+valid:
+  - "datetime.datetime.now(datetime.UTC)"
+invalid:
+  - "t = datetime.datetime.utcnow()"
+---
+id: py-yaml-load
+valid:
+  - "yaml.safe_load(f)"
+  - "yaml.load(f, Loader=yaml.SafeLoader)"
+invalid:
+  - "yaml.load(f)"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rule-tests/python-test.yml`

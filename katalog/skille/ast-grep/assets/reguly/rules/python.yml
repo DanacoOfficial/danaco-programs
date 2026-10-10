@@ -1,0 +1,306 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rules/python.yml
+id: py-assert-krotka
+language: Python
+severity: error
+message: "assert (warunek, komunikat) sprawdza niepustą krotkę, która jest zawsze prawdziwa - asercja nigdy nie zawiedzie. Zapisz: assert warunek, komunikat"
+rule:
+  kind: assert_statement
+  has:
+    kind: tuple
+---
+id: py-eval-exec
+language: Python
+severity: error
+message: "eval i exec wykonują tekst jako kod. Do literałów użyj ast.literal_eval, do danych json.loads"
+rule:
+  any:
+    - pattern: eval($X)
+    - pattern: exec($X)
+constraints:
+  X:
+    not:
+      kind: string
+---
+id: py-goly-except
+language: Python
+severity: error
+message: "Goły except łapie też KeyboardInterrupt i SystemExit oraz ukrywa błędy - podaj typ (except ValueError:) albo except Exception:"
+rule:
+  kind: except_clause
+  regex: '^except\s*:'
+---
+id: py-mutowalny-domyslny
+language: Python
+severity: error
+message: "Mutowalna wartość domyślna ([] / {} / set()) jest współdzielona między wywołaniami - użyj None i utwórz obiekt w ciele funkcji"
+rule:
+  any:
+    - kind: default_parameter
+    - kind: typed_default_parameter
+  has:
+    field: value
+    any:
+      - kind: list
+      - kind: dictionary
+      - kind: set
+      - pattern: set()
+      - pattern: dict()
+      - pattern: list()
+---
+id: py-porownanie-z-none
+language: Python
+severity: error
+message: "Porównanie z None przez == wywołuje __eq__ (w numpy i pandas zwraca tablicę) - użyj is"
+rule:
+  pattern: $A == None
+fix: $A is None
+---
+id: py-rozne-od-none
+language: Python
+severity: error
+message: "Porównanie z None przez != - użyj is not"
+rule:
+  pattern: $A != None
+fix: $A is not None
+---
+id: py-open-bez-with
+language: Python
+severity: warning
+message: "open() poza blokiem with - plik pozostaje otwarty po wyjątku. Użyj: with open(...) as f:"
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+rule:
+  pattern: open($$$A)
+  not:
+    inside:
+      kind: with_statement
+      stopBy: end
+---
+id: py-os-system
+language: Python
+severity: error
+message: "os.system z tekstem zbudowanym ze zmiennych - wstrzyknięcie poleceń. Użyj subprocess.run([program, argument], check=True)"
+rule:
+  pattern: os.system($X)
+constraints:
+  X:
+    not:
+      kind: string
+      not:
+        has:
+          kind: interpolation
+---
+id: py-pickle
+language: Python
+severity: warning
+message: "pickle.load/loads wykonuje kod zawarty w danych. Nie używaj na danych z sieci ani od użytkownika; do wymiany danych json albo format ze schematem"
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+rule:
+  any:
+    - pattern: pickle.load($X)
+    - pattern: pickle.loads($X)
+---
+id: py-requests-bez-timeout
+language: Python
+severity: warning
+message: "requests bez timeout czeka bez końca na zawieszony serwer. Dopisz timeout=(połączenie, odczyt), np. timeout=10"
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+rule:
+  pattern: requests.$M($$$A)
+  not:
+    has:
+      field: arguments
+      has:
+        kind: keyword_argument
+        regex: '^timeout\s*='
+constraints:
+  M:
+    regex: '^(get|post|put|patch|delete|head|options|request)$'
+---
+id: py-skrot-md5-sha1
+language: Python
+severity: warning
+message: "MD5 i SHA-1 nie nadają się do haseł, podpisów ani tokenów (kolizje). Do haseł hashlib.scrypt/argon2, do skrótów sha256. Do sum kontrolnych dopisz usedforsecurity=False i komentarz"
+rule:
+  any:
+    - pattern: hashlib.md5($$$A)
+    - pattern: hashlib.sha1($$$A)
+  not:
+    has:
+      field: arguments
+      has:
+        kind: keyword_argument
+        regex: 'usedforsecurity\s*=\s*False'
+---
+id: py-sql-z-formatowania
+language: Python
+severity: error
+message: "Zapytanie SQL budowane przez f-string, %, format albo + - wstrzyknięcie SQL. Użyj parametrów: cur.execute('... WHERE id = %s', (id,))"
+rule:
+  pattern: $C.execute($Q)
+constraints:
+  Q:
+    any:
+      - kind: string
+        has:
+          kind: interpolation
+      - kind: binary_operator
+        has:
+          stopBy: end
+          any:
+            - kind: identifier
+            - kind: attribute
+            - kind: call
+      - pattern: $S.format($$$A)
+---
+id: py-subprocess-shell
+language: Python
+severity: error
+message: "subprocess z shell=True wykonuje tekst przez powłokę - wstrzyknięcie poleceń. Przekaż listę argumentów i shell=False"
+rule:
+  pattern: subprocess.$M($$$A)
+  has:
+    field: arguments
+    has:
+      kind: keyword_argument
+      regex: '^shell\s*=\s*True$'
+---
+id: py-tempfile-mktemp
+language: Python
+severity: error
+message: "tempfile.mktemp zwraca nazwę, nie tworząc pliku - wyścig i podstawienie dowiązania. Użyj tempfile.mkstemp, NamedTemporaryFile albo TemporaryDirectory"
+rule:
+  pattern: tempfile.mktemp($$$A)
+---
+id: py-typing-kolekcje
+language: Python
+severity: hint
+message: "List, Dict, Set, FrozenSet, Tuple i Type z typing zapisuje się od Pythona 3.9 małymi literami: list[int], dict[str, int]"
+note: "Wymaga requires-python >= 3.9. Po zmianie usuń nieużywane importy: ruff check --select F401 --fix."
+rule:
+  any:
+    - pattern:
+        context: "x: $N[$$$T] = 1"
+        selector: generic_type
+    - pattern: $N[$$$T]
+constraints:
+  N:
+    regex: '^(List|Dict|Set|FrozenSet|Tuple|Type)$'
+transform:
+  MALE:
+    convert:
+      source: $N
+      toCase: lowerCase
+fix: $MALE[$$$T]
+---
+id: py-typing-kolekcje-kwalifikowane
+language: Python
+severity: hint
+message: "typing.List, typing.Dict, typing.Set, typing.FrozenSet, typing.Tuple i typing.Type zapisuje się od Pythona 3.9 małymi literami bez przedrostka: list[int], dict[str, int]"
+note: "Wymaga requires-python >= 3.9. Po zmianie usuń nieużywany import typing, jeśli przestał być potrzebny: ruff check --select F401 --fix."
+rule:
+  pattern: typing.$N[$$$T]
+constraints:
+  N:
+    regex: '^(List|Dict|Set|FrozenSet|Tuple|Type)$'
+transform:
+  MALE:
+    convert:
+      source: $N
+      toCase: lowerCase
+fix: $MALE[$$$T]
+---
+id: py-typing-optional
+language: Python
+severity: hint
+message: "Optional[X] zapisuje się od Pythona 3.10 jako X | None"
+note: "Wymaga requires-python >= 3.10 (albo from __future__ import annotations w adnotacjach). Po zmianie usuń nieużywany import: ruff check --select F401 --fix."
+rule:
+  any:
+    - pattern:
+        context: "x: Optional[$T] = 1"
+        selector: generic_type
+    - pattern: Optional[$T]
+    - pattern: typing.Optional[$T]
+constraints:
+  T:
+    not:
+      any:
+        - kind: string
+        - has:
+            kind: string
+            stopBy: end
+fix: $T | None
+---
+id: py-unittest-assertequals
+language: Python
+severity: error
+message: "assertEquals usunięto w Pythonie 3.12 - użyj assertEqual"
+rule:
+  pattern: $T.assertEquals($$$A)
+fix: $T.assertEqual($$$A)
+---
+id: py-unittest-assertnotequals
+language: Python
+severity: error
+message: "assertNotEquals usunięto w Pythonie 3.12 - użyj assertNotEqual"
+rule:
+  pattern: $T.assertNotEquals($$$A)
+fix: $T.assertNotEqual($$$A)
+---
+id: py-unittest-assert-podkreslnik
+language: Python
+severity: error
+message: "assert_ usunięto w Pythonie 3.12 - użyj assertTrue"
+rule:
+  pattern: $T.assert_($$$A)
+fix: $T.assertTrue($$$A)
+---
+id: py-unittest-assertregexpmatches
+language: Python
+severity: error
+message: "assertRegexpMatches usunięto w Pythonie 3.12 - użyj assertRegex"
+rule:
+  pattern: $T.assertRegexpMatches($$$A)
+fix: $T.assertRegex($$$A)
+---
+id: py-unittest-assertraisesregexp
+language: Python
+severity: error
+message: "assertRaisesRegexp usunięto w Pythonie 3.12 - użyj assertRaisesRegex"
+rule:
+  pattern: $T.assertRaisesRegexp($$$A)
+fix: $T.assertRaisesRegex($$$A)
+---
+id: py-utcnow
+language: Python
+severity: warning
+message: "datetime.utcnow() jest przestarzałe od Pythona 3.12 i zwraca czas bez strefy. Użyj datetime.now(datetime.UTC) (Python 3.11 lub nowszy)"
+rule:
+  pattern: datetime.datetime.utcnow()
+fix: datetime.datetime.now(datetime.UTC)
+---
+id: py-yaml-load
+language: Python
+severity: error
+message: "yaml.load bez Loadera może tworzyć dowolne obiekty Pythona - wykonanie kodu z pliku. Użyj yaml.safe_load"
+rule:
+  pattern: yaml.load($X)
+fix: yaml.safe_load($X)
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rules/python.yml`

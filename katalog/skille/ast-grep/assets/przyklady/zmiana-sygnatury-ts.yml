@@ -1,0 +1,28 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/przyklady/zmiana-sygnatury-ts.yml
+id: serwer-z-kontekstem-i-opcjami
+language: TypeScript
+severity: warning
+message: "utworzSerwer(t, opcje) zmieniono na utworzSerwer({t, ...opcje})"
+rule:
+  pattern: utworzSerwer($T, {$$$O})
+constraints:
+  T:
+    regex: '^t$'
+fix: utworzSerwer({$T, $$$O})
+---
+id: serwer-z-kontekstem
+language: TypeScript
+severity: warning
+message: "utworzSerwer(t) zmieniono na utworzSerwer({t})"
+rule:
+  pattern: utworzSerwer($T)
+constraints:
+  T:
+    regex: '^t$'
+fix: utworzSerwer({$T})
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/przyklady/zmiana-sygnatury-ts.yml`

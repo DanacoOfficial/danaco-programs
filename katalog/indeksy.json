@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1267,
+  "nastepny": 1271,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7618,6 +7618,34 @@
       "nazwa": "imaptest",
       "dzial": "testy",
       "stan": "aktywny"
+    },
+    "danaco-id-1267": {
+      "typ": "program",
+      "nazwa": "pdftoppm",
+      "dzial": "dokumenty",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "pdftoppm"
+    },
+    "danaco-id-1268": {
+      "typ": "program",
+      "nazwa": "unpaper",
+      "dzial": "dokumenty",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "unpaper"
+    },
+    "danaco-id-1269": {
+      "typ": "program",
+      "nazwa": "optipng",
+      "dzial": "obraz",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "optipng"
+    },
+    "danaco-id-1270": {
+      "typ": "program",
+      "nazwa": "dupl",
+      "dzial": "kod",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "dupl"
     }
   }
 }

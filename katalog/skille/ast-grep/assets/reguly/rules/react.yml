@@ -1,0 +1,45 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rules/react.yml
+id: tsx-react-dangerously-html
+language: Tsx
+severity: error
+message: "dangerouslySetInnerHTML z wartości innej niż literał - XSS. Wyrenderuj treść jako elementy albo oczyść ją (DOMPurify) przed wstawieniem"
+rule:
+  pattern:
+    context: '<div dangerouslySetInnerHTML={{ __html: $V }} />'
+    selector: jsx_attribute
+constraints:
+  V:
+    not:
+      kind: string
+---
+id: tsx-react-key-indeks
+language: Tsx
+severity: warning
+message: "key={indeks} w liście, która zmienia kolejność lub długość, myli stan elementów po przestawieniu. Użyj stabilnego identyfikatora z danych"
+rule:
+  kind: jsx_attribute
+  all:
+    - has:
+        kind: property_identifier
+        regex: '^key$'
+    - has:
+        kind: jsx_expression
+        has:
+          kind: identifier
+          pattern: $I
+  inside:
+    stopBy: end
+    pattern: $A.map(($X, $I) => $B)
+---
+id: tsx-react-useeffect-bez-zaleznosci
+language: Tsx
+severity: warning
+message: "useEffect bez tablicy zależności wykonuje się po każdym renderze. Dopisz [] (raz) albo listę zależności; celowe uruchamianie po każdym renderze opisz komentarzem"
+rule:
+  pattern: useEffect($F)
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rules/react.yml`

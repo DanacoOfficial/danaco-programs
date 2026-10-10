@@ -121,6 +121,14 @@
         "advertools"
       ]
     },
+    "afl-fuzz": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "AFL++ 4.33c: afl-fuzz to fuzzer sterowany pokryciem dla programów C i C++ zbudowanych kompilatorem afl-cc (także harness LLVMFuzzerTestOneInput i tryb persistent), z narzędziami afl-cmin, afl-tmin, afl-showmap, afl-plot i afl-whatsup do korpusu, minimalizacji i raportów. Używaj zawsze, gdy parser pl",
+      "polecenia": [
+        "afl-fuzz"
+      ]
+    },
     "age": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
@@ -151,14 +159,6 @@
       "opis": "Wyrównuje serię zdjęć tej samej sceny zrobionych z ręki (align_image_stack z Hugina 2025.0.1): sam znajduje punkty kontrolne między klatkami o różnej ekspozycji lub ostrości, dopasowuje obrót, przesunięcie i opcjonalnie pole widzenia, a potem zapisuje wyrównane TIFF-y do fuzji, plik projektu Hugina ",
       "polecenia": [
         "align_image_stack"
-      ]
-    },
-    "analiza-tresci-i-stron-www": {
-      "dziedzina": "web",
-      "katalog": "kod/node",
-      "opis": "Trzy narzędzia analizy gotowej strony i tekstu — wykrywanie zepsutych odnośników rekurencyjnie w katalogu lub pod adresem (`linkinator`), drugi, niezależny od axe audyt dostępności WCAG 2.2 regułami IBM Equal Access (`achecker`), i statystyczna ekstrakcja fraz kluczowych z tekstu bez modelu, także p",
-      "polecenia": [
-        "linkinator"
       ]
     },
     "android-emulator": {
@@ -257,14 +257,6 @@
         "apktool"
       ]
     },
-    "aplikacje-referencyjne": {
-      "dziedzina": "web",
-      "katalog": "web/bagisto",
-      "opis": "Sześć gotowych aplikacji biznesowych do skopiowania per projekt (`/danaco-nexus/danaco-programs/aplikacje/<nazwa>/program`): sklep Bagisto, rezerwacje Easy!Appointments, faktury InvoiceShelf, CRM Krayin, projekty OpenProject (`openproject-run`) i zbieranie błędów GlitchTip (`glitchtip-manage`). Uczy",
-      "polecenia": [
-        "openproject-run"
-      ]
-    },
     "appimagetool": {
       "dziedzina": "kod",
       "katalog": "",
@@ -276,7 +268,7 @@
     "appium": {
       "dziedzina": "testy",
       "katalog": "kod/appium",
-      "opis": "",
+      "opis": "Appium 3.8.0 z sterownikiem UiAutomator2 8.7.0 to serwer WebDriver do automatyzacji i testów E2E aplikacji Android: sesje z capabilities, selektory accessibility id i UiSelector, klient webdriverio lub Python, diagnostyka doctor. Używaj zawsze, gdy aplikacja Android ma być testowana kodem (kliknięci",
       "polecenia": [
         "appium"
       ]
@@ -308,7 +300,7 @@
     "ast-grep": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Wyszukuje i przepisuje kod po drzewie składni (tree-sitter), nie po tekście (ast-grep 0.45.3): wzorce z metazmiennymi $X i $$$ARGS w 28 językach, przepisywanie -r z zapisem -U, reguły YAML z komunikatem, wagą, fix i testami, raporty JSON, SARIF i adnotacje GitHub, mapa symboli outline; w paczce skry",
+      "opis": "Uczy robić kod narzędziem zamiast z głowy: masowe, poprawne zmiany po drzewie składni (ast-grep 0.45.3, tree-sitter, Go, TypeScript i Tsx, Python, Rust i 28 języków): refaktoryzacje, migracje API, zmiany sygnatur w setkach plików, reguły YAML wykrywające klasy błędów z autopoprawką i testami (ast-gr",
       "polecenia": [
         "ast-grep"
       ]
@@ -464,17 +456,6 @@
       "opis": "Generuje offline awatary SVG i PNG z dowolnego tekstu (identyfikator, e-mail, imię): 31 stylów DiceBear 9.4.3 (inicjały, notionists, lorelei, identicon, pixel-art i inne), 6 wariantów Boring Avatars w palecie marki i Multiavatar; ten sam tekst daje zawsze ten sam obraz, bez sieci i bez przechowywani",
       "polecenia": [
         "awatar"
-      ]
-    },
-    "awatary-portretowe": {
-      "dziedzina": "wideo",
-      "katalog": "wideo/awatary",
-      "opis": "Awatary z portretu na CPU: mówiąca głowa ze zdjęcia i nagrania głosu (python-awatar-ditto, python-awatar-sadtalker), synchronizacja ust filmu albo zdjęcia z nowym lektorem (python-awatar-wav2lip) oraz mimika i ruch głowy przeniesione z nagrania wzorcowego na zdjęcie (python-awatar-liveportrait). Się",
-      "polecenia": [
-        "python-awatar-ditto",
-        "python-awatar-liveportrait",
-        "python-awatar-sadtalker",
-        "python-awatar-wav2lip"
       ]
     },
     "awk": {
@@ -728,7 +709,7 @@
     "bloki-ui": {
       "dziedzina": "web",
       "katalog": "",
-      "opis": "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 17 605 pozycji w 51 aktualnych bibliotekach (shadcn, Tailark, Chakra, Origin UI, Magic UI, Mantine UI, Tremor i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Pięć przestarzałych bibliotek (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks) jest wycofanych i nie zwraca wyników. Używaj zawsze, gdy zadanie brzmi: potrzebna sekcja hero, cennik, FAQ, stopka, nawigacja, formularz logowania, karta produktu, koszyk, dashboard, opinie albo pusty stan, znajdź gotowy blok do strony albo aplikacji, także gdy użytkownik nie wymienia bloki-ui.",
+      "opis": "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 17 605 pozycji w 51 aktualnych bibliotekach (shadcn, Tailark, Chakra, Origin UI, Magic UI, Mantine UI, Tremor i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Pięć przestarzał",
       "polecenia": [
         "bloki-ui"
       ]
@@ -760,7 +741,7 @@
     "bubblewrap": {
       "dziedzina": "mobilne",
       "katalog": "web/bubblewrap-cli",
-      "opis": "Bubblewrap CLI 1.25 (Google) – PWA jako aplikacja Android w Trusted Web Activity: projekt Gradle z twa-manifest.json, podpisany APK i pakiet AAB do Google Play, plik Digital Asset Links (assetlinks.json), wszystko bez interakcji (update --skipVersionUpgrade + build z hasłami w zmiennych). Sięgaj po ",
+      "opis": "Bubblewrap CLI 1.25 (Google) pakuje PWA jako aplikację Android w Trusted Web Activity: projekt Gradle z twa-manifest.json, podpisany APK i pakiet AAB do Google Play, plik Digital Asset Links (assetlinks.json), wszystko bez interakcji. Używaj zawsze, gdy ze strony lub PWA ma powstać aplikacja na Skle",
       "polecenia": [
         "bubblewrap"
       ]
@@ -795,6 +776,14 @@
       "opis": "Instaluje zależności projektu Ruby z Gemfile i zamraża wersje w Gemfile.lock (Bundler 2.6.9, Ruby 3.4.11), uruchamia polecenia w tych wersjach przez bundle exec, pracuje bez sieci z gemami lokalnymi (--local, vendor/cache, gemy z path:). Używaj zawsze, gdy pada „bundle install”, „Gemfile”, „Gemfile.",
       "polecenia": [
         "bundle"
+      ]
+    },
+    "bundletool": {
+      "dziedzina": "mobilne",
+      "katalog": "",
+      "opis": "bundletool 1.18.3 (Google, JDK 21) pracuje z pakietami Android App Bundle: waliduje AAB, pokazuje manifest i konfigurację, buduje z niego zestaw APK (.apks) albo podpisany uniwersalny APK do instalacji, liczy rozmiar pobrania, a z modułów składa AAB (build-bundle). Używaj zawsze, gdy AAB trzeba spra",
+      "polecenia": [
+        "bundletool"
       ]
     },
     "bunx": {
@@ -1069,6 +1058,14 @@
         "cf-wrangler"
       ]
     },
+    "cffi-gen-src": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "cffi-gen-src (cffi 2.1.1, środowisko narzedzia) generuje plik źródłowy C modułu rozszerzenia CFFI bez jego kompilacji: ze skryptu Pythona z obiektem ffibuilder (exec-python) albo z gotowych plików cdef i prologu C (read-sources), co nadaje się do budowy przez meson lub setuptools. Sięgaj po ten skil",
+      "polecenia": [
+        "cffi-gen-src"
+      ]
+    },
     "chardetect": {
       "dziedzina": "dane",
       "katalog": "",
@@ -1162,9 +1159,7 @@
       "katalog": "system/dodatki-web-kod-a",
       "opis": "Clang 21.1.8 kompiluje C i C++ (clang, clang++) i wyłapuje błędy, zanim trafią do klienta: ostrzeżenia -Wall -Wextra -Wconversion, analizator --analyze, sanitizery ASan z LSan (pamięć, wycieki), UBSan (niezdefiniowane zachowanie), TSan (wyścigi wątków), fuzzing libFuzzer, utwardzanie binarki wydania",
       "polecenia": [
-        "clang",
-        "afl-fuzz",
-        "llvm-cov"
+        "clang"
       ]
     },
     "clang-format": {
@@ -1266,7 +1261,7 @@
     "comfyui": {
       "dziedzina": "obraz",
       "katalog": "obraz/comfyui",
-      "opis": "Pakiet kompetencji generowania grafiki modelami dyfuzyjnymi lokalnie: ComfyUI 0.37.0 na CPU sterowany REST API (graf węzłów jako JSON) – Z-Image Turbo w GGUF (najszybszy na CPU), SDXL RealVisXL, Qwen-Image i Qwen-Image-Edit, img2img, ControlNet, IP-Adapter; gotowy klient: start serwera z limitem wąt",
+      "opis": "ComfyUI 0.37.0 generuje obrazy lokalnie na CPU: graf węzłów w JSON wysyłasz przez REST API, a model Z-Image Turbo robi szkic w kilka minut. Paczka uczy pracy od koncepcji: kierunki o różnych ideach, prompt z kadrem i wolnym miejscem na tekst, plansza szkiców, powiększenie img2img, kontrola obrazu i ",
       "polecenia": [
         "comfyui"
       ]
@@ -1455,6 +1450,14 @@
       "opis": "crwl (Crawl4AI 0.9.4, środowisko python-przegladarka) otwiera stronę WWW w bezgłowym Chromium, wykonuje jej JavaScript i zwraca treść jako czysty Markdown dla modeli językowych; czyta też pliki lokalne (file://) i surowy HTML (raw:), przechodzi kilka podstron (--deep-crawl bfs) i oddaje pełny wynik ",
       "polecenia": [
         "crwl"
+      ]
+    },
+    "csharp-ls": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "csharp-ls 0.28 to serwer języka C# oparty na Roslyn (LSP przez stdio): definicja symbolu, wszystkie odwołania, podpowiedź z sygnaturą, diagnostyka kompilatora (CS*) bez pełnego dotnet build, zmiana nazwy i akcje kodu w projektach .csproj i rozwiązaniach .sln na .NET 10. Sięgaj po ten skill przy zlec",
+      "polecenia": [
+        "csharp-ls"
       ]
     },
     "csound": {
@@ -1708,7 +1711,7 @@
     "danaco-web-katalog": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (976 aktualnych szablonów, 15 527 bloków z 49 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks i szablony Bootstrapa są wycofane) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby.",
+      "opis": "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (976 aktualnych szablonów, 15 527 bloków z 49 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe daisyUI, Flowbite, HyperUI, Meraki UI,",
       "polecenia": [
         "danaco-web-katalog"
       ]
@@ -1791,16 +1794,6 @@
       "opis": "Wskazuje funkcje i metody Go nieosiągalne z main() w całym programie (deadcode z golang.org/x/tools 0.50.0, graf wywołań Rapid Type Analysis): martwy kod przechodni, nieużywane funkcje eksportowane, metody typów, które nigdy nie powstają; -test pokazuje API używane tylko przez testy, -whylive wyjaśn",
       "polecenia": [
         "deadcode"
-      ]
-    },
-    "debugery-natywne": {
-      "dziedzina": "kod",
-      "katalog": "system/dodatki-web-kod-a",
-      "opis": "GDB 17 i LLDB 21 w trybie wsadowym dla C, C++, Rust i innych programów natywnych: stos wywołań w chwili awarii, pułapki warunkowe, punkty obserwacji („kto zmienia tę zmienną”), analiza zrzutów core z apport (/var/lib/apport/coredump), dołączanie do działającego procesu (sudo przy ptrace_scope=1), sk",
-      "polecenia": [
-        "gdb",
-        "gdbserver",
-        "lldb"
       ]
     },
     "decap-server": {
@@ -2108,12 +2101,12 @@
         "synfig"
       ]
     },
-    "dokumenty-narzedzia": {
-      "dziedzina": "obraz",
-      "katalog": "dokumenty/python-dokumenty",
-      "opis": "Pięć bibliotek Pythona ze środowiska „dokumenty\\\" (`srodowisko-dokumenty`), każda z małym, jednofunkcyjnym poleceniem CLI obok głównego użycia jako biblioteka — `filetype` (rozpoznanie typu pliku po sygnaturze bajtowej, nie po rozszerzeniu), `latex2mathml`/`latex2text` (LaTeX na MathML albo na czyst",
+    "dokumentacja-offline": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Szuka i czyta lokalną dokumentację 117 języków i bibliotek (Go, TypeScript, JavaScript, DOM, HTML, CSS, HTTP, Node, React, Vite, Tailwind, Python 3.13 i 3.14, Rust, PostgreSQL 18, SQLite, Docker, Bash, Git i inne z DevDocs), 39 RFC (IMAP, SMTP, JMAP, HTTP, WebSocket, DKIM, DMARC, QUIC), Tauri 2, sha",
       "polecenia": [
-        "tifffile"
+        "dokumentacja-offline"
       ]
     },
     "dot": {
@@ -2135,11 +2128,16 @@
     "dotnet": {
       "dziedzina": "kod",
       "katalog": "kod/dotnet-maui",
-      "opis": "Pakiet .NET 10 do pracy z kodem C#/.NET na serwerze Nexusa: `dotnet-maui` (SDK 10 z obciążeniem MAUI Android — szkielet, budowa i pakowanie APK aplikacji mobilnych .NET na Androida), `csharp-ls` (serwer języka C# oparty na Roslyn — definicje, odwołania, hover, diagnostyka przez LSP) i `netcoredbg` (",
+      "opis": "Polecenie dotnet (.NET SDK 10.0.401) do projektów C# i F#: tworzenie z szablonów (konsola, biblioteka, ASP.NET Core, xUnit), restore z NuGet, build, run, test, publish, format, F# Interactive. Sięgaj po ten skill przy zleceniach: załóż projekt C#, zbuduj i uruchom aplikację .NET, dodaj pakiet NuGet,",
       "polecenia": [
-        "csharp-ls",
-        "dotnet",
-        "netcoredbg",
+        "dotnet"
+      ]
+    },
+    "dotnet-maui": {
+      "dziedzina": "mobilne",
+      "katalog": "",
+      "opis": "dotnet-maui to .NET SDK 10.0.401 z obciążeniem maui-android: zakłada projekt .NET MAUI (XAML, C#) i buduje go do podpisanego APK lub AAB na Androida, z własnym kluczem i numerem wersji. Używaj zawsze, gdy aplikacja mobilna ma być napisana w .NET MAUI, gdy trzeba zbudować APK lub AAB z projektu MAUI,",
+      "polecenia": [
         "dotnet-maui"
       ]
     },
@@ -2189,6 +2187,14 @@
       "opis": "Uruchamia tymczasową instancję EU DSS 6.5 (Komisja Europejska, Tomcat 11 na 127.0.0.1) i waliduje podpisy elektroniczne PAdES, XAdES, CAdES, JAdES i ASiC według list zaufania UE przez REST, z raportem Indication, poziomu kwalifikacji i formatu. Używaj zawsze, gdy trzeba sprawdzić, czy podpis kwalifi",
       "polecenia": [
         "dss-webapp"
+      ]
+    },
+    "dssim": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "dssim 3.4.0 mierzy percepcyjną różnicę dwóch obrazów (SSIM w przestrzeni Lab, wieloskalowo): 0 oznacza identyczne, większa liczba gorszą zgodność, a opcja -o zapisuje mapy miejsc różnic. Używaj zawsze, gdy trzeba ocenić, czy kompresja JPEG, WebP lub AVIF albo skalowanie nie zepsuły obrazu, dobrać na",
+      "polecenia": [
+        "dssim"
       ]
     },
     "du": {
@@ -2293,6 +2299,14 @@
       "opis": "Wyszukuje, kopiuje i kompiluje szablony wiadomości e-mail: 335 szablonów (10 własnych MJML Danaco po polsku, Colorlib, Postmark, Cerberus, Foundation, React Email, Mailchimp, Mailgun i inne); kompilacja MJML 5.4 do HTML z wersją tekstową, podstawianie danych testowych, walidacja i podgląd PNG. Używa",
       "polecenia": [
         "email-szablon"
+      ]
+    },
+    "emcc": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Emscripten 3.1.69: kompiluje C i C++ do WebAssembly (samodzielny moduł WASI albo para .js i .wasm dla Node i przeglądarki), eksportuje wybrane funkcje, buduje porty zlib i SDL2. Używaj zawsze, gdy kod C lub C++ ma działać na stronie WWW, w Node albo w wasmtime, gdy trzeba zrobić bibliotekę WASM do w",
+      "polecenia": [
+        "emcc"
       ]
     },
     "enblend": {
@@ -2479,6 +2493,14 @@
         "fantasticon"
       ]
     },
+    "fastboot": {
+      "dziedzina": "mobilne",
+      "katalog": "",
+      "opis": "fastboot z Android SDK platform-tools 37.0.1 obsługuje telefon Android w trybie bootloadera przez USB lub sieć: lista urządzeń, odczyt zmiennych (getvar), wgrywanie obrazów partycji (flash, update, flashall), sloty A/B, odblokowanie bootloadera i restart. Używaj, gdy przy serwerze jest urządzenie te",
+      "polecenia": [
+        "fastboot"
+      ]
+    },
     "fastlane": {
       "dziedzina": "mobilne",
       "katalog": "kod/fastlane",
@@ -2591,6 +2613,14 @@
         "flamegraph"
       ]
     },
+    "flask": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "flask: Flask 3.1.3 (Werkzeug 3.1.7) w środowisku Serena na danaco-nexus, do małych aplikacji i punktów końcowych WWW w Pythonie: fabryka aplikacji create_app, trasy, szablony Jinja, konfiguracja ze zmiennych APP_*, własne polecenia flask, serwer deweloperski, testy przez test_client bez pytest. Używ",
+      "polecenia": [
+        "flask"
+      ]
+    },
     "flatpak-builder": {
       "dziedzina": "kod",
       "katalog": "",
@@ -2621,6 +2651,14 @@
       "opis": "Tworzy, sprawdza i buduje aplikacje Flutter 3.47.5 (Dart 3.13.4) na Androida i web z jednego kodu Dart: nowy projekt bez sieci, flutter analyze, testy widżetów i golden, pokrycie lcov, budowa web (JavaScript lub Wasm, --base-href) z oceną realnej wagi pobierania, APK i AAB z podpisem kluczem przesył",
       "polecenia": [
         "flutter"
+      ]
+    },
+    "flutter-rust-bridge-codegen": {
+      "dziedzina": "mobilne",
+      "katalog": "",
+      "opis": "flutter_rust_bridge_codegen 2.13.0 generuje wiązania Dart i Rust dla aplikacji Flutter z rdzeniem w Rust: generate tworzy kod mostu z funkcji pub fn, create zakłada projekt Flutter z Rustem, integrate dodaje Rust do istniejącej aplikacji. Używaj zawsze, gdy funkcje Rust mają być wywoływane z Darta, ",
+      "polecenia": [
+        "flutter_rust_bridge_codegen"
       ]
     },
     "flux-kontext": {
@@ -2783,6 +2821,22 @@
         "gdalwarp"
       ]
     },
+    "gdb": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "GDB 17.1 w trybie wsadowym dla programów natywnych (C, C++, Rust, kod po gcc i clang): stos wywołań w chwili SIGSEGV i SIGABRT, wartości w ramkach, pułapki warunkowe, punkty obserwacji (kto zmienia zmienną), analiza zrzutów core z apport, dołączanie do działającego procesu, skrypty Pythona w gdb. Si",
+      "polecenia": [
+        "gdb"
+      ]
+    },
+    "gdbserver": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "gdbserver 17.1 uruchamia program pod kontrolą i udostępnia go debuggerowi gdb przez TCP albo stdio (target remote), także w trybie wielu sesji (--multi) i z dołączeniem do procesu (--attach). Sięgaj po ten skill przy zleceniach: debuguj program w kontenerze albo na innym koncie lub maszynie, zdalne ",
+      "polecenia": [
+        "gdbserver"
+      ]
+    },
     "geckodriver": {
       "dziedzina": "testy",
       "katalog": "",
@@ -2797,14 +2851,6 @@
       "opis": "Instaluje, buduje i sprawdza gemy Ruby (RubyGems 3.6.9 z Ruby 3.4.11): gem install do katalogu konta albo wskazanego --install-dir, gem build z pliku .gemspec, metadane i zawartość gemów, gem which i gem env. Używaj zawsze, gdy pada „zainstaluj gem”, „zbuduj gem”, „gdzie jest zainstalowany gem”, „Lo",
       "polecenia": [
         "gem"
-      ]
-    },
-    "generatory-kodu": {
-      "dziedzina": "mobilne",
-      "katalog": "kod/kiota",
-      "opis": "Generatory kodu z kontraktu: kiota 1.35 (klient API z OpenAPI dla Pythona, TypeScript, C#, Go, Javy… — z działającym wywołaniem przez kiota-bundle), sqlc 1.31 (typowany kod Go z SQL: zapytania sprawdzane względem schematu w czasie generowania, sqlc diff w CI) i flutter_rust_bridge_codegen 2.13 (most",
-      "polecenia": [
-        "flutter_rust_bridge_codegen"
       ]
     },
     "gftools": {
@@ -2925,6 +2971,14 @@
       "opis": "Zarządza instancją GlitchTip 6.2.6 — samodzielnie utrzymywanym zbieraniem błędów aplikacji zgodnym z SDK Sentry i monitoringiem dostępności — przez manage.py backendu Django: migracje, tabela cache, pliki statyczne, konto administratora, powłoka (projekt i klucz DSN bez kreatora), pracownik zadań z ",
       "polecenia": [
         "glitchtip-manage"
+      ]
+    },
+    "global": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "GNU GLOBAL 6.6.14 (global i gtags) buduje lokalny indeks symboli kodu i odpowiada w milisekundach: gdzie jest zdefiniowana funkcja, kto ją wywołuje, jakie symbole zaczynają się od prefiksu, co jest w danym pliku. Obsługuje C, C++, Javę i PHP wbudowanym parserem, a Pythona, Go i inne języki przez Uni",
+      "polecenia": [
+        "global"
       ]
     },
     "glom": {
@@ -3319,6 +3373,38 @@
         "hf"
       ]
     },
+    "hfuzz-clang": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "hfuzz-clang to nakładka honggfuzz 2.6 na clang 21: kompiluje kod C z instrumentacją pokrycia i biblioteką libhfuzz, dzięki czemu honggfuzz kieruje mutacje do nowych gałęzi i wykrywa błędy pamięci razem z AddressSanitizerem. Sięgaj po ten skill, gdy trzeba zbudować cel fuzzingu z kodu C, napisać harn",
+      "polecenia": [
+        "hfuzz-clang"
+      ]
+    },
+    "hfuzz-clangplusplus": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "hfuzz-clang++ to nakładka honggfuzz 2.6 na clang++ 21: kompiluje kod C++ z instrumentacją pokrycia i biblioteką libhfuzz, dzięki czemu honggfuzz kieruje mutacje do nowych gałęzi i wykrywa błędy pamięci razem z AddressSanitizerem. Sięgaj po ten skill, gdy trzeba zbudować cel fuzzingu z kodu C++, napi",
+      "polecenia": [
+        "hfuzz-clang++"
+      ]
+    },
+    "hfuzz-gcc": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "hfuzz-gcc to nakładka honggfuzz 2.6 na gcc 15: kompiluje kod C z instrumentacją pokrycia i biblioteką libhfuzz, dzięki czemu honggfuzz kieruje mutacje do nowych gałęzi i wykrywa błędy pamięci razem z AddressSanitizerem. Sięgaj po ten skill, gdy trzeba zbudować cel fuzzingu z kodu C, napisać harness ",
+      "polecenia": [
+        "hfuzz-gcc"
+      ]
+    },
+    "hfuzz-gplusplus": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "hfuzz-g++ to nakładka honggfuzz 2.6 na g++ 15: kompiluje kod C++ z instrumentacją pokrycia i biblioteką libhfuzz, dzięki czemu honggfuzz kieruje mutacje do nowych gałęzi i wykrywa błędy pamięci razem z AddressSanitizerem. Sięgaj po ten skill, gdy trzeba zbudować cel fuzzingu z kodu C++, napisać harn",
+      "polecenia": [
+        "hfuzz-g++"
+      ]
+    },
     "himalaya": {
       "dziedzina": "devops",
       "katalog": "",
@@ -3333,6 +3419,14 @@
       "opis": "Księgowość podwójnego zapisu w zwykłych plikach tekstowych (hledger 1.50.3): dziennik .journal, salda i rejestry kont, bilans, rachunek zysków i strat, przepływy pieniężne, budżet plan kontra wykonanie, asercje sald z wyciągu, import wyciągów CSV z regułami (średnik, przecinek dziesiętny, kategoryza",
       "polecenia": [
         "hledger"
+      ]
+    },
+    "honggfuzz": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "honggfuzz 2.6 to fuzzer C i C++ sterowany pokryciem: kompilujesz cel nakładką hfuzz-clang albo hfuzz-gcc (najlepiej z AddressSanitizer), a honggfuzz mutuje wejścia, zapamiętuje te, które odkrywają nowe gałęzie, i zapisuje pliki awarii z raportem. Sięgaj po ten skill, gdy trzeba sprawdzić odporność p",
+      "polecenia": [
+        "honggfuzz"
       ]
     },
     "hostname": {
@@ -3423,6 +3517,14 @@
         "hyperframes"
       ]
     },
+    "hypothesis": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "Hypothesis 6.168 to biblioteka Pythona do testów właściwościowych: zamiast kilku przykładów opisujesz regułę prawdziwą dla wszystkich danych, a Hypothesis generuje setki wejść, szuka kontrprzykładu i zmniejsza go do najprostszej postaci (shrinking). Sięgaj po ten skill, gdy testujesz parser, seriali",
+      "polecenia": [
+        "hypothesis"
+      ]
+    },
     "i18next-cli": {
       "dziedzina": "kod",
       "katalog": "",
@@ -3455,10 +3557,10 @@
         "id"
       ]
     },
-    "idevice_id": {
+    "idevice-id": {
       "dziedzina": "mobilne",
-      "katalog": "system/dodatki-web-kod-p3b",
-      "opis": "Rodzina narzędzi libimobiledevice do obsługi iPhone'a/iPada przez USB — idevice_id (lista podłączonych urządzeń), ideviceinfo (informacje o urządzeniu), idevicepair (parowanie), idevicebackup2 (kopia zapasowa/przywracanie), idevicesyslog (dziennik na żywo), ifuse (montowanie systemu plików urządzeni",
+      "katalog": "",
+      "opis": "libimobiledevice 1.4.0: idevice_id wypisuje UDID iPhone'ów i iPadów podłączonych przez USB lub sieć, a narzędzia rodziny (ideviceinfo, idevicepair, idevicebackup2, idevicesyslog, idevicecrashreport, ifuse, idevicediagnostics, idevicedate) czytają informacje, tworzą kopię zapasową, zbierają dziennik,",
       "polecenia": [
         "idevice_id"
       ]
@@ -3477,6 +3579,14 @@
       "opis": "imapsync 2.314 przenosi i synchronizuje pocztę między dwoma serwerami IMAP, folder po folderze, bez duplikatów przy ponownym przebiegu: migracja skrzynki klienta na nowy serwer, druga synchronizacja po przełączeniu MX, inwentaryzacja folderów (--justfoldersizes), próba bez zmian (--dry), sprawdzenie",
       "polecenia": [
         "imapsync"
+      ]
+    },
+    "imaptest": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "imaptest sprawdza zgodność i wydajność serwera IMAP: wiele równoległych klientów wykonuje losowe sesje (LIST, SELECT, FETCH, STORE, APPEND, EXPUNGE) i porównuje odpowiedzi z własnym modelem skrzynki, więc łapie błędy protokołu, których nie wykryje ręczny test. OBOWIĄZKOWO użyj przy budowie albo zmia",
+      "polecenia": [
+        "imaptest"
       ]
     },
     "imgproxy": {
@@ -3735,15 +3845,6 @@
         "jwebserver"
       ]
     },
-    "jdk-narzedzia-diagnostyczne": {
-      "dziedzina": "kod",
-      "katalog": "kod/java",
-      "opis": "Rzadziej używane narzędzia JDK 21: jdeprscan (audyt użycia API przestarzałego i przeznaczonego do usunięcia przed migracją Javy, także w cudzych JAR-ach), jhsdb (agent serwisowy: stos, sterta i zakleszczenia z żywej JVM przez sudo albo z pliku core), jstatd i rmiregistry (zdalne statystyki JVM), jmo",
-      "polecenia": [
-        "jstatd",
-        "rmiregistry"
-      ]
-    },
     "jdtls": {
       "dziedzina": "kod",
       "katalog": "",
@@ -3944,6 +4045,14 @@
         "jstat"
       ]
     },
+    "jstatd": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "jstatd z JDK 21 (Temurin 21.0.12.1) to demon RMI, który udostępnia dane monitorowania lokalnych JVM zdalnym klientom jps, jstat i VisualVM. Sięgaj po ten skill przy zleceniach: zdalne statystyki GC aplikacji Java, pokaż JVM innego serwera przez RMI, podłącz VisualVM do JVM bez agenta JMX, zbierz jst",
+      "polecenia": [
+        "jstatd"
+      ]
+    },
     "jupyter": {
       "dziedzina": "dane",
       "katalog": "",
@@ -4088,22 +4197,6 @@
         "koloryzuj"
       ]
     },
-    "kompresja-obrazow": {
-      "dziedzina": "obraz",
-      "katalog": "grafika/libjxl",
-      "opis": "Nowoczesne kodery obrazu z projektu libjxl (cjxl — JPEG XL, cjpegli — jpegli/JPEG nowej generacji) i wsadowy koder wieloformatowy rimage (MozJPEG, WebP, AVIF, OxiPNG, JPEG XL, QOI) do przygotowania zdjęć i grafiki pod stronę WWW, e-mail albo archiwum bez utraty jakości. Sięgaj po ten skill, gdy trze",
-      "polecenia": [
-        "rimage"
-      ]
-    },
-    "kompresja-obrazu-maksymalna": {
-      "dziedzina": "obraz",
-      "katalog": "grafika/mozjpeg",
-      "opis": "Maksymalna, wolniejsza kompresja obrazów wykraczająca poza standardowe narzędzia serwera — koder JPEG mozjpeg (`mozjpeg-cjpeg`, `mozjpeg-jpegtran`: trellis, lepsza kwantyzacja, 5–15% mniejszy plik niż zwykły libjpeg przy tej samej jakości) i najmocniejsza bezstratna kompresja PNG/gzip Google (`zopfl",
-      "polecenia": [
-        "zopflipng"
-      ]
-    },
     "kotlin": {
       "dziedzina": "kod",
       "katalog": "",
@@ -4232,14 +4325,6 @@
         "laravel"
       ]
     },
-    "latentsync": {
-      "dziedzina": "wideo",
-      "katalog": "wideo/awatary/latentsync",
-      "opis": "LatentSync 1.6 na serwerze Danaco (polecenie `python-awatar-latentsync`) — najdokładniejsza synchronizacja ruchu ust z nagraniem głosu metodą dyfuzyjną, na CPU. Sięgaj po ten skill, gdy trzeba dopasować ruch ust na filmie z twarzą do nowej ścieżki dźwiękowej (dubbing, lektor pod istniejące nagranie,",
-      "polecenia": [
-        "python-awatar-latentsync"
-      ]
-    },
     "latex2mathml": {
       "dziedzina": "dokumenty",
       "katalog": "",
@@ -4259,7 +4344,7 @@
     "lazygit": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "lazygit 0.65.1 — terminalowy interfejs git dla człowieka: dodawanie wybranych linii i fragmentów zmian, interaktywny rebase (squash, fixup, zmiana kolejności), cherry-pick, rozwiązywanie konfliktów, cofanie operacji (z/Z), własne polecenia pod klawiszami, diffy przez deltę. Użyj, gdy człowiek pracuj",
+      "opis": "lazygit 0.65.1 to terminalowy interfejs git dla człowieka: dodawanie wybranych linii i fragmentów zmian, interaktywny rebase (squash, fixup, kolejność), cherry-pick, konflikty scalania, cofanie przez reflog, własne polecenia pod klawiszami i diffy przez deltę. Sięgaj po ten skill przy zleceniach: ja",
       "polecenia": [
         "lazygit"
       ]
@@ -4353,6 +4438,14 @@
         "linkicc"
       ]
     },
+    "linkinator": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "linkinator 8.1 wykrywa zepsute odnośniki (404, 5xx, błędy połączenia), brakujące obrazy, nieistniejące kotwice, zepsute adresy w CSS i pętle przekierowań w zbudowanej stronie na dysku, pod adresem URL albo w mapie witryny, rekurencyjnie, z wyjściem CSV lub JSON i kodem 1 przy zepsutych linkach. Sięg",
+      "polecenia": [
+        "linkinator"
+      ]
+    },
     "lint-imports": {
       "dziedzina": "kod",
       "katalog": "",
@@ -4409,6 +4502,22 @@
         "llama-server"
       ]
     },
+    "lldb": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "LLDB 21.1.8 (LLVM) w trybie wsadowym dla programów C, C++, Rust i Swift: stos wywołań po SIGSEGV i SIGABRT, zmienne w ramkach, pułapki warunkowe, punkty obserwacji, zrzuty core, dołączanie do procesu, skrypty Pythona, zdalny cel przez lldb-server i serwer DAP lldb-dap. Sięgaj po ten skill przy zlece",
+      "polecenia": [
+        "lldb"
+      ]
+    },
+    "llvm-cov": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "llvm-cov 21.1.8 z llvm-profdata tworzy raporty pokrycia source-based dla programów C i C++ budowanych clangiem z -fprofile-instr-generate -fcoverage-mapping: podsumowanie (report), kod z licznikami wykonań i gałęziami (show, HTML), eksport lcov i JSON oraz tryb gcov dla clang --coverage. Używaj zaws",
+      "polecenia": [
+        "llvm-cov"
+      ]
+    },
     "lmms": {
       "dziedzina": "dzwiek",
       "katalog": "dzwiek/lmms",
@@ -4436,7 +4545,7 @@
     "locust": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Testy obciążeniowe HTTP opisane w Pythonie (locustfile): scenariusze użytkowników z dowolną logiką, zadania z wagami, narastanie obciążenia, tryb bez interfejsu --headless do CI, raporty CSV i HTML (Locust 2.46.6). Używaj, gdy pada: test wydajności API pod obciążeniem, scenariusze użytkowników z log",
+      "opis": "Locust 2.46.6 wykonuje testy obciążeniowe HTTP opisane w Pythonie (locustfile): użytkownicy z zadaniami o wagach, logowanie, sekwencje, własne kryteria sukcesu, narastanie obciążenia, tryb --headless do CI, raporty CSV, JSON i HTML oraz kod wyjścia przy błędach. Używaj zawsze, gdy trzeba sprawdzić, ",
       "polecenia": [
         "locust"
       ]
@@ -4596,7 +4705,7 @@
     "maestro": {
       "dziedzina": "testy",
       "katalog": "web/maestro",
-      "opis": "Maestro 2.10.0 — testy interfejsu (E2E) aplikacji Android, iOS i stron web z prostych plików YAML (bez kodu): stukanie, wpisywanie tekstu, asercje widoczności, przewijanie, zrzuty ekranu, nagrywanie wideo z przebiegu testu. Sięgaj po ten skill, gdy zadanie brzmi „sprawdź przepływ logowania w aplikac",
+      "opis": "Maestro 2.10.0 wykonuje testy interfejsu aplikacji Android i iOS z prostych plików YAML (przepływy Flow): stuknięcia, wpisywanie, asercje widoczności, przewijanie, zrzuty ekranu, nagranie wideo, raporty JUnit i HTML; check-syntax sprawdza składnię bez urządzenia. Używaj zawsze, gdy trzeba napisać lu",
       "polecenia": [
         "maestro"
       ]
@@ -4953,6 +5062,14 @@
         "model-viewer-kadr"
       ]
     },
+    "mold": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "mold 2.42.1 to wielowątkowy linker ELF zgodny z GNU ld dla C, C++ i Rust, który skraca linkowanie dużych projektów. Sięgaj po ten skill przy zleceniach: przyspiesz linkowanie, długa budowa C++ lub Rusta, włącz mold w CMake, Makefile albo cargo, sprawdź czym zlinkowano binarkę, porównaj linkery ld, l",
+      "polecenia": [
+        "mold"
+      ]
+    },
     "motyw-shadcn": {
       "dziedzina": "web",
       "katalog": "",
@@ -5041,14 +5158,6 @@
         "musescore"
       ]
     },
-    "musetalk": {
-      "dziedzina": "wideo",
-      "katalog": "wideo/awatary/musetalk",
-      "opis": "MuseTalk 1.5 na CPU (polecenie python-awatar-musetalk, Python 3.10, torch 2.2.2+cpu) — synchronizacja ust z nowym nagraniem głosu na filmie albo na zdjęciu twarzy: dubbing prezentera, poprawka tekstu bez ponownego nagrania, mówiąca głowa ze zdjęcia czytająca tekst lektora (piper, python-lektor-chatt",
-      "polecenia": [
-        "python-awatar-musetalk"
-      ]
-    },
     "mutmut": {
       "dziedzina": "testy",
       "katalog": "",
@@ -5113,23 +5222,6 @@
         "nanoemoji"
       ]
     },
-    "narzedzia-c-cpp": {
-      "dziedzina": "kod",
-      "katalog": "system/dodatki-web-kod-p2a",
-      "opis": "Trzy narzędzia budowy C/C++/Rust: doxygen 1.18 (dokumentacja API z komentarzy i bramka „brak nieopisanych funkcji i parametrów”), ccache 4.12 (pamięć podręczna kompilacji, trafienia między katalogami budowy) i mold 2.42 (szybki linker, także dla cargo). Sięgaj przy „wygeneruj dokumentację z komentar",
-      "polecenia": [
-        "mold"
-      ]
-    },
-    "narzedzia-java-android": {
-      "dziedzina": "mobilne",
-      "katalog": "kod/java",
-      "opis": "",
-      "polecenia": [
-        "bundletool",
-        "scrcpy"
-      ]
-    },
     "narzedzia-systemu-projektowego-web": {
       "dziedzina": "web",
       "katalog": "web/prototypy-ui",
@@ -5180,6 +5272,14 @@
         "needrestart"
       ]
     },
+    "netcoredbg": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "netcoredbg 3.2.0 to debugger zarządzanego kodu .NET (C#, F#) z trzema interfejsami: wiersz poleceń (cli), protokół GDB/MI i Debug Adapter Protocol (vscode). Ustawia pułapki w skompilowanej aplikacji, zatrzymuje ją, pokazuje stos wywołań i wartości zmiennych bez dopisywania Console.WriteLine do cudze",
+      "polecenia": [
+        "netcoredbg"
+      ]
+    },
     "nethogs": {
       "dziedzina": "diagnostyka",
       "katalog": "",
@@ -5199,7 +5299,7 @@
     "newman": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "newman 6.2.2 — uruchamianie kolekcji Postmana z wiersza poleceń: żądania z testami pm.test, zmienne kolekcji i środowiska (-e, --env-var), iteracje sterowane danymi CSV/JSON (-d), foldery (--folder), skrypty przed żądaniem, raporty cli, junit i json, kod wyjścia 1 przy nieudanych asercjach. Użyj, gd",
+      "opis": "newman 6.2.2 uruchamia kolekcje Postmana z wiersza poleceń: żądania z asercjami pm.test, zmienne środowiska i kolekcji, iteracje z CSV lub JSON (-d), foldery (--folder), skrypty prerequest, raporty cli, junit i json, kod wyjścia 1 przy porażce. Sięgaj po ten skill, gdy projekt albo klient ma kolekcj",
       "polecenia": [
         "newman"
       ]
@@ -5354,6 +5454,14 @@
       "opis": "Zamienia liczby na jednostki czytelne dla człowieka (--to=iec: 1,0M, --to=si: 1,5M, --to=iec-i: 1,0Mi) i z powrotem (--from=iec), grupuje tysiące (--grouping), formatuje wybrane pole wiersza (--field, -d) i nagłówek (--header) — uutils coreutils 0.10 na danaco-nexus. Sięgaj po ten skill, gdy w rapor",
       "polecenia": [
         "numfmt"
+      ]
+    },
+    "numpy-config": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "numpy-config (NumPy 2.5.3, środowisko python-wiedza) wypisuje flagę kompilatora z ścieżką do nagłówków C NumPy (--cflags) oraz katalog pkg-config z plikiem numpy.pc (--pkgconfigdir), potrzebne do budowy własnych rozszerzeń C, Cython i projektów meson korzystających z tablic NumPy. Sięgaj po ten skil",
+      "polecenia": [
+        "numpy-config"
       ]
     },
     "nvme": {
@@ -5538,6 +5646,22 @@
       "opis": "Skanuje kod regułami wzorców składni i przepływu danych zgodnymi z Semgrep (Opengrep 1.30.0, otwarta odmiana Semgrep, pojedyncza binarka bez telemetrii): reguły YAML z pattern, pattern-not, metavariable-regex, trybem taint i pattern-regex, testy reguł opengrep test, bramka CI (--error, --baseline-co",
       "polecenia": [
         "opengrep"
+      ]
+    },
+    "opengrok-indexer": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "opengrok-indexer (OpenGrok 1.14.19, Java 21, Lucene) buduje indeks bardzo dużych drzew kodu: pełny tekst, definicje i odwołania z Universal Ctags, historię VCS oraz xref HTML dla przeglądarki kodu i REST API w Tomcat 10. Sięgaj po ten skill przy zleceniach: zaindeksuj repozytorium dla wyszukiwarki O",
+      "polecenia": [
+        "opengrok-indexer"
+      ]
+    },
+    "openproject-run": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "openproject-run uruchamia polecenia bundle exec (rake, rails, runner, good_job) w kopii OpenProject 17.8 z Ruby 4.0.6 z paczki: migracje, dane startowe, serwer Puma, konsola rails i token API. OpenProject to rozbudowane zarządzanie projektami: wykres Gantta, pakiety prac, tablice agile i Scrum, czas",
+      "polecenia": [
+        "openproject-run"
       ]
     },
     "openrewrite": {
@@ -6308,15 +6432,6 @@
         "protoc"
       ]
     },
-    "przeszukiwanie-kodu-zrodlowego": {
-      "dziedzina": "kod",
-      "katalog": "kod/java",
-      "opis": "Budowanie indeksu kodu źródłowego do szybkiego wyszukiwania definicji, odwołań i pełnego tekstu dwoma narzędziami o różnej skali: `global`/`gtags` (GNU GLOBAL — lekki, w pełni lokalny indeks symboli C/C++/Java/PHP i — przez wtyczkę Pygments — praktycznie dowolnego języka, wynik w milisekundach, zero",
-      "polecenia": [
-        "global",
-        "opengrok-indexer"
-      ]
-    },
     "ps": {
       "dziedzina": "diagnostyka",
       "katalog": "",
@@ -6589,6 +6704,14 @@
         "python-automatyzacja"
       ]
     },
+    "python-awatar-ditto": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-ditto: Ditto na ONNX Runtime (CPU) robi mówiącą głowę ze zdjęcia albo filmu twarzy i nagrania głosu: ruch ust, mimika i kołysanie głowy zsynchronizowane z dźwiękiem, wynik MP4 z dźwiękiem w rozdzielczości zdjęcia. Używaj, gdy zlecenie brzmi: awatar prezentera ze zdjęcia, ożyw portret g",
+      "polecenia": [
+        "python-awatar-ditto"
+      ]
+    },
     "python-awatar-facefusion": {
       "dziedzina": "wideo",
       "katalog": "",
@@ -6600,9 +6723,49 @@
     "python-awatar-fasterlp": {
       "dziedzina": "wideo",
       "katalog": "",
-      "opis": "FasterLivePortrait (ONNX Runtime 1.23.2 na CPU, Python 3.10, polecenie python-awatar-fasterlp) — przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie twarzy: ożywiony portret, prezenter ze zdjęcia ruszający się jak aktor, uśmiech/mrugnięcie/obrót głowy z filmu na obraz. W rejestrze „nie-dzi",
+      "opis": "python-awatar-fasterlp: FasterLivePortrait na ONNX Runtime (CPU, Python 3.10) przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie: ożywiony portret, postać marki poruszająca się jak aktor, ta sama animacja na serii zdjęć. Run.py wymaga obejść CPU, które załatwia skrypt paczki fasterlp.sh. ",
       "polecenia": [
         "python-awatar-fasterlp"
+      ]
+    },
+    "python-awatar-latentsync": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-latentsync: LatentSync 1.6 synchronizuje ruch ust na filmie z nowym nagraniem głosu metodą dyfuzji (CPU, torch 2.5.1), ostrzejsze usta niż MuseTalk kosztem czasu: ok. 4 minuty na 1 sekundę filmu przy 5 krokach. Używaj do krótkich ujęć (1-5 s), w których liczy się jakość ust: dubbing zb",
+      "polecenia": [
+        "python-awatar-latentsync"
+      ]
+    },
+    "python-awatar-liveportrait": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-liveportrait: LivePortrait na PyTorch (CPU) przenosi mimikę, mruganie i ruch głowy z krótkiego nagrania wzorcowego na zdjęcie portretu albo film z twarzą: ożywiony portret, postać marki poruszająca się jak aktor, ta sama animacja na serii zdjęć (szablon .pkl). Używaj, gdy zlecenie brzm",
+      "polecenia": [
+        "python-awatar-liveportrait"
+      ]
+    },
+    "python-awatar-musetalk": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-musetalk: MuseTalk 1.5 (CPU, Python 3.10, torch 2.2) synchronizuje usta na filmie albo zdjęciu twarzy z nowym nagraniem lektora: dubbing prezentera na inny język, poprawka tekstu bez ponownego nagrania, mówiąca głowa ze zdjęcia czytająca tekst z Pipera lub lektorów neuronowych, wsad wi",
+      "polecenia": [
+        "python-awatar-musetalk"
+      ]
+    },
+    "python-awatar-sadtalker": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-sadtalker: SadTalker na PyTorch (CPU) robi ze zdjęcia twarzy i nagrania głosu mówiącą głowę z naturalnym ruchem głowy, mruganiem i mimiką, w rozdzielczości 256 lub 512 px (szybko, ok. 1 minuta na sekundę nagrania). Używaj do szybkiego awatara prezentera, wideo roboczego, prototypu i mi",
+      "polecenia": [
+        "python-awatar-sadtalker"
+      ]
+    },
+    "python-awatar-wav2lip": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "python-awatar-wav2lip: Wav2Lip na PyTorch (CPU) synchronizuje usta na filmie albo zdjęciu twarzy z nagraniem głosu, bardzo szybko (zdjęcie i 0,6 s nagrania w ok. 6 s), z wagami wav2lip_gan i wav2lip. Używaj do szybkiego dubbingu roboczego, prototypu, sprawdzenia zgrania tekstu z ujęciem i mówiącego ",
+      "polecenia": [
+        "python-awatar-wav2lip"
       ]
     },
     "python-biuro": {
@@ -6854,15 +7017,6 @@
         "python-rembg"
       ]
     },
-    "python-rozszerzenia-natywne": {
-      "dziedzina": "kod",
-      "katalog": "kod/python",
-      "opis": "Cztery narzędzia do łączenia Pythona z kodem natywnym (C/Fortran) i przyspieszania go kompilacją — `f2py` (owija podprogramy Fortranu jako moduł Pythona, kompiluje przez gfortran), `mypyc` (kompiluje otypowany kod Pythona do rozszerzenia C, realne przyspieszenie bez zmiany ani jednej linii logiki), ",
-      "polecenia": [
-        "cffi-gen-src",
-        "numpy-config"
-      ]
-    },
     "python-stable-audio": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -6887,20 +7041,11 @@
         "python-twarze"
       ]
     },
-    "python-typowanie-formatowanie": {
-      "dziedzina": "kod",
-      "katalog": "kod/python",
-      "opis": "Cztery narzędzia jakości kodu Python uzupełniające `mypy`/`pytest`/`coverage` (skill `narzedzia`) — `dmypy` (mypy jako demon w tle, drugie i kolejne sprawdzenie tego samego projektu nawet dziesięciokrotnie szybsze), `stubgen` (generuje szkielet plików `.pyi` z adnotacjami typów z istniejącego kodu a",
-      "polecenia": [
-        "yapf"
-      ]
-    },
     "python-web": {
       "dziedzina": "web",
       "katalog": "web/python-web",
-      "opis": "Aplikacje webowe w Pythonie na serwerze Danaco: środowisko `python-web` (Python 3.13, Django 6.1, Wagtail 8, DRF 3.18, django-ninja, django-allauth, django-unfold, WhiteNoise, psycopg 3, Celery 5.6, gunicorn 26, granian 2.8, extruct) oraz osobny `flask`. Uczy budowy aplikacji Django gotowej do produ",
+      "opis": "python-web: środowisko Python 3.13 z Django 6.1, Wagtail 8, DRF, django-ninja, Celery, gunicorn, granian, WhiteNoise, psycopg i extruct do aplikacji WWW na danaco-nexus. Uczy budowy aplikacji Django gotowej do produkcji: ustawienia ze zmiennych środowiska, model z ograniczeniami, panel, API bez N+1,",
       "polecenia": [
-        "flask",
         "python-web"
       ]
     },
@@ -6947,7 +7092,7 @@
     "qmake6": {
       "dziedzina": "kod",
       "katalog": "system/dodatki-web-kod-p3a",
-      "opis": "Generator plików Makefile dla projektów Qt 6.10 (`qmake6`, QMake 3.1) — z plików `.pro` (klasyczne podejście Qt) albo jako cel `find_package(Qt6)` w nowoczesnym CMake. Użyj tego skilla, gdy zadanie klienta wymaga zbudowania aplikacji C++/Qt (konsolowej albo z interfejsem QtWidgets) na serwerze: komp",
+      "opis": "qmake6 (QMake 3.1, Qt 6.10.2) generuje Makefile z pliku .pro projektu Qt w C++ (Core, Widgets, QtTest, zasoby, tłumaczenia) do budowy przez make; -project tworzy szkielet .pro, -query podaje ścieżki i wersję Qt. Sięgaj po ten skill przy zleceniach: zbuduj projekt Qt z pliku .pro, aplikacja C++ z okn",
       "polecenia": [
         "qmake6"
       ]
@@ -7139,7 +7284,7 @@
     "rcodesign": {
       "dziedzina": "mobilne",
       "katalog": "kod/rcodesign",
-      "opis": "Podpisywanie i notaryzacja aplikacji macOS/iOS z poziomu Linuksa (`rcodesign`, apple-codesign 0.29.0) — bez potrzeby posiadania Maca. Generowanie certyfikatów testowych i żądań podpisania (CSR), podpisywanie binarek Mach-O/bundle/.dmg/.pkg, weryfikacja i porównywanie podpisów, inspekcja struktury Ma",
+      "opis": "rcodesign 0.29.0 (apple-codesign) podpisuje i notaryzuje aplikacje macOS i iOS z Linuksa bez komputera Apple: podpis binarek Mach-O, pakietów .app, .dmg i .pkg, binarki uniwersalne, certyfikaty testowe i CSR, kontrola i porównanie podpisów, wysyłka do notaryzacji i zszycie biletu. Używaj zawsze, gdy",
       "polecenia": [
         "rcodesign"
       ]
@@ -7232,20 +7377,12 @@
         "RefineMesh"
       ]
     },
-    "regresja-wizualna": {
+    "reg-cli": {
       "dziedzina": "testy",
-      "katalog": "kod/node",
-      "opis": "Pakiet kompetencji: wykrywanie niezamierzonych zmian wyglądu stron, komponentów i dokumentów przez porównanie zrzutów na serwerze Danaco Nexus – BackstopJS 6.3 (scenariusze, viewporty, selektory, raport JUnit/JSON), Playwright toHaveScreenshot (wzorce per silnik, maski, stały czas, stany hover/focus",
+      "katalog": "",
+      "opis": "reg-cli 0.19 porównuje dwa katalogi zrzutów (aktualny i oczekiwany) i zapisuje obrazy różnic, raport HTML, JSON i JUnit; kod wyjścia 1 przy zmianie. Sięgaj po ten skill przy regresji wizualnej całego serwisu: po zmianie CSS, motywu lub szablonu, przy przeglądzie zmian wyglądu przed scaleniem, przy p",
       "polecenia": [
         "reg-cli"
-      ]
-    },
-    "regresja-wizualna-obrazow": {
-      "dziedzina": "obraz",
-      "katalog": "web/odiff",
-      "opis": "",
-      "polecenia": [
-        "dssim"
       ]
     },
     "reindexdb": {
@@ -7312,12 +7449,28 @@
         "rg"
       ]
     },
+    "rimage": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "rimage 0.14.0 optymalizuje i skaluje zdjęcia wsadowo jednym poleceniem koderami MozJPEG, WebP, AVIF, JPEG XL i OxiPNG: zmiana rozmiaru, kwantyzacja palety, usuwanie metadanych, katalog wynikowy, przyrostki nazw i kopia @backup oryginału. Używaj zawsze, gdy zdjęcia klienta mają trafić na stronę w mni",
+      "polecenia": [
+        "rimage"
+      ]
+    },
     "rm": {
       "dziedzina": "devops",
       "katalog": "bin/rm",
       "opis": "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco-nexus/danaco-trash z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, katalogach tmp kont i /danaco-nexus/danaco-mail/server, odmawia usunięcia punktu montowa",
       "polecenia": [
         "rm"
+      ]
+    },
+    "rmiregistry": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "rmiregistry z JDK 21 (Temurin 21.0.12.1) uruchamia rejestr nazw Java RMI: serwery zapisują w nim nazwane zdalne obiekty, a klienci je wyszukują i wywołują. Sięgaj po ten skill przy zleceniach: uruchom rejestr RMI, przetestuj aplikację Java opartą na RMI, rejestracja zdalnego obiektu kończy się Class",
+      "polecenia": [
+        "rmiregistry"
       ]
     },
     "rozpoznaj-kroj": {
@@ -7640,6 +7793,14 @@
         "scrapy"
       ]
     },
+    "scrcpy": {
+      "dziedzina": "mobilne",
+      "katalog": "",
+      "opis": "scrcpy 3.3.4 pokazuje, steruje i nagrywa ekran oraz dźwięk telefonu Android przez adb, także bez okna (--no-window --record plik.mp4 --time-limit N), przez USB albo sieć (--tcpip). Używaj zawsze, gdy trzeba nagrać test aplikacji na prawdziwym urządzeniu, sfilmować zachowanie błędu, podejrzeć lub zda",
+      "polecenia": [
+        "scrcpy"
+      ]
+    },
     "scribus": {
       "dziedzina": "grafika",
       "katalog": "grafika/scribus",
@@ -7679,14 +7840,6 @@
       "opis": "sd-cpp-serwer to serwer HTTP stable-diffusion.cpp (master-908) na CPU: model GGUF (Z-Image-Turbo, FLUX.2 klein, Chroma, Qwen-Image) wczytany raz i trzymany w pamięci, generowanie obrazów przez API zgodne z OpenAI (images/generations, edits), AUTOMATIC1111 (sdapi txt2img, img2img) i natywne zadania a",
       "polecenia": [
         "sd-cpp-serwer"
-      ]
-    },
-    "sdk": {
-      "dziedzina": "mobilne",
-      "katalog": "kod/android",
-      "opis": "Android SDK — build-tools (aapt2, d8, apksigner, zipalign, aidl), platform-tools (adb, fastboot) i cmdline-tools. Sięgaj po ten skill zawsze, gdy trzeba zdiagnozować/zainstalować APK na urządzeniu Android (`adb`), podpisać albo zweryfikować podpis APK (`apksigner`), sprawdzić wyrównanie/metadane APK",
-      "polecenia": [
-        "fastboot"
       ]
     },
     "sed": {
@@ -7788,7 +7941,7 @@
     "shadcn": {
       "dziedzina": "web",
       "katalog": "kod/node",
-      "opis": "Wstawia komponenty shadcn/ui jako kod do projektu React z Tailwind 4 (CLI shadcn 4.21, styl base-nova na Base UI): init projektu bez pytań, add z podglądem różnic przed aktualizacją, przegląd i wyszukiwanie rejestrów, własny rejestr komponentów marki budowany offline (shadcn build), info o konfigura",
+      "opis": "Buduje ekrany aplikacji React z komponentów shadcn/ui (CLI shadcn 4.21, Tailwind 4, baza Radix lub Base UI) tak, by nie wyglądały jak domyślny szablon: koncepcja przed komponentami, dobór komponentów, motyw z tokenów (@theme inline, tryb ciemny, kontrast mierzony skryptem), układ panelu z sidebarem,",
       "polecenia": [
         "shadcn"
       ]
@@ -7906,12 +8059,19 @@
         "smartctl"
       ]
     },
+    "sonar-scanner": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "SonarScanner CLI 8.1.0 skanuje projekt lokalnie i wysyła wynik analizy do serwera SonarQube, a z opcją qualitygate.wait czeka na bramkę jakości i zwraca kod 3, gdy bramka nie przeszła. Sięgaj po ten skill przy zleceniach: wyślij analizę projektu do SonarQube, bramka jakości w CI, skonfiguruj sonar-p",
+      "polecenia": [
+        "sonar-scanner"
+      ]
+    },
     "sonarqube": {
       "dziedzina": "kod",
       "katalog": "serwery/sonarqube",
-      "opis": "SonarQube Community Build 26.9.0 (instancja na żądanie w katalogu projektu) i SonarScanner CLI 8.1.0 — analiza jakości i utrzymywalności kodu (20+ języków), bramka jakości nowego kodu (wymaga historii git), dług techniczny, import pokrycia testami; w edycji Community bez analizy przepływu danych (ws",
+      "opis": "SonarQube Community Build 26.9 uruchamiany na żądanie w katalogu tymczasowym: analiza jakości i utrzymywalności kodu w ponad 20 językach, dług techniczny, duplikaty, bramka jakości dla nowego kodu i API REST z wynikami. Sięgaj po ten skill przy zleceniach: pełny audyt jakości większego repozytorium,",
       "polecenia": [
-        "sonar-scanner",
         "sonarqube"
       ]
     },
@@ -8419,26 +8579,6 @@
         "testssl.sh"
       ]
     },
-    "testy-fuzzingowe": {
-      "dziedzina": "testy",
-      "katalog": "kod/honggfuzz",
-      "opis": "Fuzzing sterowany pokryciem i generowanie zniekształconych danych wejściowych — honggfuzz (programy natywne C/C++ kompilowane z instrumentacją, wykrywanie awarii pamięci razem z ASan/UBSan), jazzer (kod JVM: Java, Kotlin — coverage-guided fuzzing metod i parserów) i radamsa (uniwersalny mutator plik",
-      "polecenia": [
-        "hfuzz-clang",
-        "hfuzz-clang++",
-        "hfuzz-g++",
-        "hfuzz-gcc",
-        "honggfuzz"
-      ]
-    },
-    "testy-mutacyjne-i-wlasciwosciowe": {
-      "dziedzina": "testy",
-      "katalog": "testy/testy-mutacyjne",
-      "opis": "Ocena i wzmacnianie testów ponad pokrycie linii: testy mutacyjne (cargo-mutants 27.1 dla Rust, StrykerJS 10 z vitest dla JS/TS) i testy właściwościowe (fast-check w JS/TS, Hypothesis 6.168 w Pythonie). Uczy czytać przeżyłe mutanty i dopisywać brakujące asercje, odróżniać mutanty równoważne, ustawiać",
-      "polecenia": [
-        "hypothesis"
-      ]
-    },
     "texturemesh": {
       "dziedzina": "3d",
       "katalog": "",
@@ -8453,6 +8593,14 @@
       "opis": "tezaurus (mythes-pl 1.5): synonimy polskich słów z tezaurusa OpenOffice.org, pogrupowane według znaczeń, z pojęciami nadrzędnymi i podrzędnymi oraz kwalifikatorami rejestru; działa offline, bez sieci i modeli, wynik tekstowy albo JSON (opcja json). OBOWIĄZKOWO użyj do znalezienia zamiennika powtarza",
       "polecenia": [
         "tezaurus"
+      ]
+    },
+    "tifffile": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "tifffile 2026.9.15 (środowisko python-dokumenty) wypisuje strukturę i znaczniki plików TIFF, BigTIFF i OME-TIFF: strony, serie, kompresję, głębię bitową, rozdzielczość, opisy; w Pythonie czyta też metadane bez dekodowania pikseli. Używaj, gdy trzeba sprawdzić skan lub obraz techniczny (DPI, kompresj",
+      "polecenia": [
+        "tifffile"
       ]
     },
     "tificc": {
@@ -8610,7 +8758,7 @@
     "transparent-background": {
       "dziedzina": "obraz",
       "katalog": "obraz/transparent-background",
-      "opis": "transparent-background 1.3.4 (model InSPyReNet, CPU) — wycinanie tła ze zdjęć, katalogów i filmów z miękką maską alfa (włosy, futro, półprzezroczyste krawędzie); wyjścia: PNG z przezroczystością, maska, tło białe, zielone, rozmyte albo w dowolnym kolorze (API Pythona). Użyj, gdy pada „wytnij tło ze ",
+      "opis": "transparent-background 1.3.4 (model InSPyReNet, CPU) wycina tło ze zdjęć, katalogów i filmów z miękką maską alfa (włosy, futro, szkło, półprzezroczyste krawędzie): wynik RGBA, maska, tło białe, zielone, rozmyte lub dowolny kolor, a API Pythona ładuje model raz na wiele zdjęć. Używaj zawsze, gdy pada",
       "polecenia": [
         "transparent-background"
       ]
@@ -9103,6 +9251,30 @@
         "wails"
       ]
     },
+    "wasm-objdump": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "wabt 1.0.42: wasm-objdump pokazuje budowę modułu WebAssembly (sekcje, importy, eksporty, nazwy, deasemblacja), a wasm2wat, wat2wasm, wasm-validate, wasm-strip, wasm-stats i wasm-interp zamieniają format binarny na tekstowy WAT, walidują i czyszczą moduł. Używaj zawsze, gdy trzeba sprawdzić, co ekspo",
+      "polecenia": [
+        "wasm-objdump"
+      ]
+    },
+    "wasm-opt": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Binaryen 133: wasm-opt optymalizuje i zmniejsza gotowy moduł WebAssembly (-O3 szybkość, -Oz rozmiar), usuwa nazwy i dane debug, robi asyncify, a polecenia pakietu (wasm-dis, wasm-as, wasm-metadce, wasm-ctor-eval, wasm-split, wasm-merge, wasm2js) edytują moduły dalej. Używaj zawsze, gdy plik .wasm po",
+      "polecenia": [
+        "wasm-opt"
+      ]
+    },
+    "wasmtime": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "wasmtime 49.0.1 uruchamia moduły WebAssembly i WASI poza przeglądarką: run z argumentami, zmiennymi (--env) i katalogami (--dir), wywołanie dowolnej eksportowanej funkcji (--invoke), limity paliwa, czasu i pamięci (-W fuel, timeout, max-memory-size), kompilacja wstępna i uruchamianie niezaufanego ko",
+      "polecenia": [
+        "wasmtime"
+      ]
+    },
     "watchexec": {
       "dziedzina": "kod",
       "katalog": "kod/narzedzia/watchexec",
@@ -9157,17 +9329,6 @@
       "opis": "Sprawdza, pakuje i podpisuje rozszerzenia przeglądarki WebExtension dla Firefoksa i Chrome z jednego kodu (web-ext 10.7, Mozilla): lint tym samym silnikiem co recenzja AMO (manifest V3 i V2, uprawnienia, niebezpieczne wzorce innerHTML, eval, zdalne skrypty), wynik JSON do bramki CI, budowa ZIP z kon",
       "polecenia": [
         "web-ext"
-      ]
-    },
-    "webassembly": {
-      "dziedzina": "kod",
-      "katalog": "kod/wasmtime",
-      "opis": "Pełny łańcuch narzędzi WebAssembly na serwerze: `emcc` (Emscripten 3.1.69 — kompiluje C/C++ do WASM/JS), `wasm-opt` (Binaryen 133 — optymalizuje gotowy moduł .wasm), `wasm-objdump`/`wasm2wat` (wabt 1.0.42 — pokazują budowę modułu, disasembler, konwersja do postaci tekstowej WAT), `wasmtime` (49.0.1 ",
-      "polecenia": [
-        "emcc",
-        "wasm-objdump",
-        "wasm-opt",
-        "wasmtime"
       ]
     },
     "websockify": {
@@ -9257,6 +9418,14 @@
       "opis": "Uruchamia pełny WordPress w PHP-WASM z SQLite, bez serwera WWW i bazy (WordPress Playground CLI 3.1): serwer podglądu, wykonanie blueprintu JSON (opcje, wtyczki, treści, WP-CLI, PHP) z kodem wyjścia do CI, test wtyczki albo motywu klienta zamontowanego z dysku, test zgodności z PHP 5.2–8.5, migawka ",
       "polecenia": [
         "wp-playground"
+      ]
+    },
+    "wpt": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "Web Platform Tests: ponad 160 tysięcy plików testów standardów sieci (DOM, CSS, HTML, Fetch, WebSocket, Streams, a11y) uruchamianych w Chrome 153 bez okna przez runner wptrunner, bez zmian w /etc/hosts; wynik jako log albo raport JSON zliczany po katalogach. OBOWIĄZKOWO użyj przy budowie lub zmianie",
+      "polecenia": [
+        "wpt"
       ]
     },
     "wrangler": {
@@ -9353,6 +9522,14 @@
       "opis": "Sprawdza składnię i styl plików YAML (yamllint 1.38.0): duplikaty kluczy, które parsery przepuszczają po cichu, wartości yes/no/on w przebraniu, ukryte liczby ósemkowe, wcięcia, spacje w nawiasach, długość linii, brak ---, tabulatory, kotwice i aliasy; konfiguracja .yamllint (extends default lub rel",
       "polecenia": [
         "yamllint"
+      ]
+    },
+    "yapf": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "YAPF 0.43.0 (Google) formatuje kod Pythona według stylów pep8, google, facebook i yapf lub własnej konfiguracji z .style.yapf, setup.cfg albo sekcji tool.yapf w pyproject.toml; pokazuje różnicę (-d), zapisuje zmiany (-i), działa rekurencyjnie (-r), na zakresie wierszy (-l) i zwraca kod 1, gdy plik w",
+      "polecenia": [
+        "yapf"
       ]
     },
     "yq": {
@@ -9483,6 +9660,14 @@
         "zola"
       ]
     },
+    "zopflipng": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "zopflipng 1.0.3 dociska bezstratnie pliki PNG algorytmem Zopfli (opcje -m, --iterations, --filters, --lossy_transparent, --keepchunks), a zopfli tworzy najmniejsze pliki gzip i zlib do prekompresji CSS, JS, SVG i JSON. Używaj, gdy trzeba wycisnąć ostatnie procenty z kilku kluczowych plików PNG (favi",
+      "polecenia": [
+        "zopflipng"
+      ]
+    },
     "zynaddsubfx": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -9524,36 +9709,36 @@
     "actionlint": "actionlint",
     "adb": "adb",
     "advertools": "advertools",
-    "afl-addseeds": "clang",
-    "afl-analyze": "clang",
-    "afl-c++": "clang",
-    "afl-cc": "clang",
-    "afl-clang": "clang",
-    "afl-clang++": "clang",
-    "afl-clang-fast": "clang",
-    "afl-clang-fast++": "clang",
-    "afl-clang-lto": "clang",
-    "afl-clang-lto++": "clang",
-    "afl-cmin": "clang",
-    "afl-cmin.bash": "clang",
-    "afl-cmin.py": "clang",
-    "afl-fuzz": "clang",
-    "afl-g++": "clang",
-    "afl-g++-fast": "clang",
-    "afl-gcc": "clang",
-    "afl-gcc-fast": "clang",
-    "afl-gotcpu": "clang",
-    "afl-ld-lto": "clang",
-    "afl-lto": "clang",
-    "afl-lto++": "clang",
-    "afl-network-client": "clang",
-    "afl-network-server": "clang",
-    "afl-persistent-config": "clang",
-    "afl-plot": "clang",
-    "afl-showmap": "clang",
-    "afl-system-config": "clang",
-    "afl-tmin": "clang",
-    "afl-whatsup": "clang",
+    "afl-addseeds": "afl-fuzz",
+    "afl-analyze": "afl-fuzz",
+    "afl-c++": "afl-fuzz",
+    "afl-cc": "afl-fuzz",
+    "afl-clang": "afl-fuzz",
+    "afl-clang++": "afl-fuzz",
+    "afl-clang-fast": "afl-fuzz",
+    "afl-clang-fast++": "afl-fuzz",
+    "afl-clang-lto": "afl-fuzz",
+    "afl-clang-lto++": "afl-fuzz",
+    "afl-cmin": "afl-fuzz",
+    "afl-cmin.bash": "afl-fuzz",
+    "afl-cmin.py": "afl-fuzz",
+    "afl-fuzz": "afl-fuzz",
+    "afl-g++": "afl-fuzz",
+    "afl-g++-fast": "afl-fuzz",
+    "afl-gcc": "afl-fuzz",
+    "afl-gcc-fast": "afl-fuzz",
+    "afl-gotcpu": "afl-fuzz",
+    "afl-ld-lto": "afl-fuzz",
+    "afl-lto": "afl-fuzz",
+    "afl-lto++": "afl-fuzz",
+    "afl-network-client": "afl-fuzz",
+    "afl-network-server": "afl-fuzz",
+    "afl-persistent-config": "afl-fuzz",
+    "afl-plot": "afl-fuzz",
+    "afl-showmap": "afl-fuzz",
+    "afl-system-config": "afl-fuzz",
+    "afl-tmin": "afl-fuzz",
+    "afl-whatsup": "afl-fuzz",
     "age": "age",
     "age-keygen": "age",
     "airscan-discover": "airscan-discover",
@@ -9635,7 +9820,7 @@
     "benchstat": "benchstat",
     "biala-lista-vat": "biala-lista-vat",
     "bielik": "bielik",
-    "binaryen-unittests": "webassembly",
+    "binaryen-unittests": "wasm-opt",
     "biolatency-bpfcc": "biolatency-bpfcc",
     "biolatency.bt": "bpftrace",
     "biome": "biome",
@@ -9661,7 +9846,7 @@
     "buildah": "buildah",
     "bun": "bun",
     "bundle": "bundle",
-    "bundletool": "narzedzia-java-android",
+    "bundletool": "bundletool",
     "bunx": "bunx",
     "busctl": "systemctl",
     "butteraugli": "butteraugli",
@@ -9703,7 +9888,7 @@
     "cctiff": "collink",
     "celery": "celery",
     "cf-wrangler": "cf-wrangler",
-    "cffi-gen-src": "python-rozszerzenia-natywne",
+    "cffi-gen-src": "cffi-gen-src",
     "cg_annotate": "valgrind",
     "cg_diff": "valgrind",
     "cg_merge": "valgrind",
@@ -9814,7 +9999,7 @@
     "createuser": "createuser",
     "croc": "croc",
     "crwl": "crwl",
-    "csharp-ls": "dotnet",
+    "csharp-ls": "csharp-ls",
     "csound": "csound",
     "cspell": "cspell",
     "cspell-esm": "cspell",
@@ -9912,17 +10097,18 @@
     "docling-tools": "docling",
     "docling-view": "docling",
     "docxcompose": "docxcompose",
+    "dokumentacja-offline": "dokumentacja-offline",
     "dot": "dot",
     "dotenv": "dotenv",
     "dotnet": "dotnet",
-    "dotnet-maui": "dotnet",
+    "dotnet-maui": "dotnet-maui",
     "doxygen": "doxygen",
     "dpkg": "dpkg",
     "drawio": "drawio",
     "dropdb": "dropdb",
     "dropuser": "dropuser",
     "dss-webapp": "dss-webapp",
-    "dssim": "regresja-wizualna-obrazow",
+    "dssim": "dssim",
     "dsymutil": "clang",
     "dsymutil-21": "clang",
     "du": "du",
@@ -9937,19 +10123,19 @@
     "eglinfo": "eglinfo",
     "electron": "electron",
     "elixir": "elixir",
-    "em++": "webassembly",
-    "em-config": "webassembly",
+    "em++": "emcc",
+    "em-config": "emcc",
     "email-szablon": "email-szablon",
-    "emar": "webassembly",
-    "embuilder": "webassembly",
-    "emcc": "webassembly",
-    "emcmake": "webassembly",
-    "emconfigure": "webassembly",
-    "emmake": "webassembly",
-    "emranlib": "webassembly",
-    "emrun": "webassembly",
-    "emsize": "webassembly",
-    "emstrip": "webassembly",
+    "emar": "emcc",
+    "embuilder": "emcc",
+    "emcc": "emcc",
+    "emcmake": "emcc",
+    "emconfigure": "emcc",
+    "emmake": "emcc",
+    "emranlib": "emcc",
+    "emrun": "emcc",
+    "emsize": "emcc",
+    "emstrip": "emcc",
     "enblend": "enblend",
     "enfuse": "enfuse",
     "env_parallel": "parallel",
@@ -9985,7 +10171,7 @@
     "f3d": "f3d",
     "faker": "faker",
     "fantasticon": "fantasticon",
-    "fastboot": "sdk",
+    "fastboot": "fastboot",
     "fastlane": "fastlane",
     "fastwan": "sd-cpp",
     "faust": "faust",
@@ -10007,12 +10193,12 @@
     "fix_include": "include-what-you-use",
     "flac": "flac",
     "flamegraph": "flamegraph",
-    "flask": "python-web",
+    "flask": "flask",
     "flatpak-builder": "flatpak-builder",
     "florence2": "florence2",
     "fluidsynth": "fluidsynth",
     "flutter": "flutter",
-    "flutter_rust_bridge_codegen": "generatory-kodu",
+    "flutter_rust_bridge_codegen": "flutter-rust-bridge-codegen",
     "flux-kontext": "flux-kontext",
     "fog-pl": "fog-pl",
     "fontc": "fontc",
@@ -10032,13 +10218,13 @@
     "function_grep.pl": "wine",
     "fyne": "fyne",
     "fzf": "fzf",
-    "gcore": "debugery-natywne",
+    "gcore": "gdb",
     "gcovr": "gcovr",
     "gdalwarp": "gdalwarp",
-    "gdb": "debugery-natywne",
-    "gdb-add-index": "debugery-natywne",
-    "gdbserver": "debugery-natywne",
-    "gdbtui": "debugery-natywne",
+    "gdb": "gdb",
+    "gdb-add-index": "gdb",
+    "gdbserver": "gdbserver",
+    "gdbtui": "gdb",
     "geckodriver": "geckodriver",
     "gem": "gem",
     "gendiff": "rpm",
@@ -10062,8 +10248,8 @@
     "glaxnimate": "glaxnimate",
     "glebia": "glebia",
     "glitchtip-manage": "glitchtip-manage",
-    "global": "przeszukiwanie-kodu-zrodlowego",
-    "globash": "przeszukiwanie-kodu-zrodlowego",
+    "global": "global",
+    "globash": "global",
     "glom": "glom",
     "glslViewer": "glslviewer",
     "gltf-transform": "gltf-transform",
@@ -10084,7 +10270,7 @@
     "goreleaser": "goreleaser",
     "gotestsum": "gotestsum",
     "govulncheck": "govulncheck",
-    "gozilla": "przeszukiwanie-kodu-zrodlowego",
+    "gozilla": "global",
     "gpac": "gpac",
     "gpg": "gpg",
     "gradio": "gradio",
@@ -10098,9 +10284,9 @@
     "grpcurl": "grpcurl",
     "gs": "gs",
     "gsc": "gsc",
-    "gstack": "debugery-natywne",
-    "gtags": "przeszukiwanie-kodu-zrodlowego",
-    "gtags-cscope": "przeszukiwanie-kodu-zrodlowego",
+    "gstack": "gdb",
+    "gtags": "global",
+    "gtags-cscope": "global",
     "gunicorn": "gunicorn",
     "gunzip": "gunzip",
     "gus-regon": "gus-regon",
@@ -10118,20 +10304,20 @@
     "heif-dec": "heif-dec",
     "helm": "helm",
     "hf": "hf",
-    "hfuzz-clang": "testy-fuzzingowe",
-    "hfuzz-clang++": "testy-fuzzingowe",
-    "hfuzz-g++": "testy-fuzzingowe",
-    "hfuzz-gcc": "testy-fuzzingowe",
+    "hfuzz-clang": "hfuzz-clang",
+    "hfuzz-clang++": "hfuzz-clangplusplus",
+    "hfuzz-g++": "hfuzz-gplusplus",
+    "hfuzz-gcc": "hfuzz-gcc",
     "himalaya": "himalaya",
     "histoire": "narzedzia-systemu-projektowego-web",
     "hledger": "hledger",
     "hmaptool": "clang",
     "hmaptool-21": "clang",
-    "honggfuzz": "testy-fuzzingowe",
+    "honggfuzz": "honggfuzz",
     "host": "dig",
     "hostname": "hostname",
-    "htags": "przeszukiwanie-kodu-zrodlowego",
-    "htags-server": "przeszukiwanie-kodu-zrodlowego",
+    "htags": "global",
+    "htags-server": "global",
     "html-validate": "html-validate",
     "htop": "htop",
     "httpx": "httpx",
@@ -10144,7 +10330,7 @@
     "hwasan_symbolize-21": "clang",
     "hyperfine": "hyperfine",
     "hyperframes": "hyperframes",
-    "hypothesis": "testy-mutacyjne-i-wlasciwosciowe",
+    "hypothesis": "hypothesis",
     "i18next-cli": "i18next-cli",
     "i686-w64-mingw32-addr2line": "x86-64-w64-mingw32-gcc",
     "i686-w64-mingw32-ar": "x86-64-w64-mingw32-gcc",
@@ -10189,11 +10375,12 @@
     "iccgamut": "collink",
     "iconify-api": "iconify-api",
     "id": "id",
-    "idevice_id": "idevice_id",
+    "idevice_id": "idevice-id",
     "idna": "idna",
     "iex": "elixir",
     "ikhal": "khal",
     "imapsync": "imapsync",
+    "imaptest": "imaptest",
     "img2pdf": "python-druk",
     "imgproxy": "imgproxy",
     "include-what-you-use": "include-what-you-use",
@@ -10257,7 +10444,7 @@
     "jsonschema": "jsonschema",
     "jstack": "jstack",
     "jstat": "jstat",
-    "jstatd": "jdk-narzedzia-diagnostyczne",
+    "jstatd": "jstatd",
     "jupyter": "jupyter",
     "just": "just",
     "jwebserver": "jdk-21",
@@ -10303,7 +10490,7 @@
     "lcov": "lcov",
     "ld.lld": "clang",
     "ld.lld-21": "clang",
-    "ld.mold": "narzedzia-c-cpp",
+    "ld.mold": "mold",
     "ld64.lld": "clang",
     "ld64.lld-21": "clang",
     "lefthook": "lefthook",
@@ -10317,7 +10504,7 @@
     "lighthouse": "lighthouse",
     "lilypond": "lilypond",
     "linkicc": "linkicc",
-    "linkinator": "analiza-tresci-i-stron-www",
+    "linkinator": "linkinator",
     "lint-imports": "lint-imports",
     "linuxdeploy": "linuxdeploy",
     "listmonk": "listmonk",
@@ -10331,16 +10518,16 @@
     "lld-21": "clang",
     "lld-link": "clang",
     "lld-link-21": "clang",
-    "lldb": "debugery-natywne",
-    "lldb-21": "debugery-natywne",
-    "lldb-argdumper": "debugery-natywne",
-    "lldb-argdumper-21": "debugery-natywne",
-    "lldb-dap": "debugery-natywne",
-    "lldb-dap-21": "debugery-natywne",
-    "lldb-instr": "debugery-natywne",
-    "lldb-instr-21": "debugery-natywne",
-    "lldb-server": "debugery-natywne",
-    "lldb-server-21": "debugery-natywne",
+    "lldb": "lldb",
+    "lldb-21": "lldb",
+    "lldb-argdumper": "lldb",
+    "lldb-argdumper-21": "lldb",
+    "lldb-dap": "lldb",
+    "lldb-dap-21": "lldb",
+    "lldb-instr": "lldb",
+    "lldb-instr-21": "lldb",
+    "lldb-server": "lldb",
+    "lldb-server-21": "lldb",
     "llvm-PerfectShuffle": "clang",
     "llvm-PerfectShuffle-21": "clang",
     "llvm-addr2line": "clang",
@@ -10363,8 +10550,8 @@
     "llvm-cgdata-21": "clang",
     "llvm-config": "clang",
     "llvm-config-21": "clang",
-    "llvm-cov": "clang",
-    "llvm-cov-21": "clang",
+    "llvm-cov": "llvm-cov",
+    "llvm-cov-21": "llvm-cov",
     "llvm-cvtres": "clang",
     "llvm-cvtres-21": "clang",
     "llvm-cxxdump": "clang",
@@ -10567,7 +10754,7 @@
     "model-viewer-kadr": "model-viewer-kadr",
     "modularize": "clang",
     "modularize-21": "clang",
-    "mold": "narzedzia-c-cpp",
+    "mold": "mold",
     "motyw-shadcn": "motyw-shadcn",
     "mount": "mount",
     "mozjpeg-cjpeg": "mozjpeg-cjpeg",
@@ -10598,7 +10785,7 @@
     "nats-server": "nats-server",
     "nbp-kursy": "nbp-kursy",
     "needrestart": "needrestart",
-    "netcoredbg": "dotnet",
+    "netcoredbg": "netcoredbg",
     "nethogs": "nethogs",
     "netlify": "netlify",
     "networkctl": "systemctl",
@@ -10626,7 +10813,7 @@
     "num2words": "num2words",
     "numastat": "numastat",
     "numfmt": "numfmt",
-    "numpy-config": "python-rozszerzenia-natywne",
+    "numpy-config": "numpy-config",
     "nvme": "nvme",
     "nvptx-arch": "clang",
     "nvptx-arch-21": "clang",
@@ -10658,8 +10845,8 @@
     "open-screenshot-generator": "open-screenshot-generator",
     "openapi-generator": "openapi-generator",
     "opengrep": "opengrep",
-    "opengrok-indexer": "przeszukiwanie-kodu-zrodlowego",
-    "openproject-run": "aplikacje-referencyjne",
+    "opengrok-indexer": "opengrok-indexer",
+    "openproject-run": "openproject-run",
     "openrewrite": "openrewrite",
     "openscad": "openscad",
     "opensnoop.bt": "bpftrace",
@@ -10819,14 +11006,14 @@
     "python-api-pl": "python-api-pl",
     "python-aplikacje": "python-aplikacje",
     "python-automatyzacja": "python-automatyzacja",
-    "python-awatar-ditto": "awatary-portretowe",
+    "python-awatar-ditto": "python-awatar-ditto",
     "python-awatar-facefusion": "python-awatar-facefusion",
     "python-awatar-fasterlp": "python-awatar-fasterlp",
-    "python-awatar-latentsync": "latentsync",
-    "python-awatar-liveportrait": "awatary-portretowe",
-    "python-awatar-musetalk": "musetalk",
-    "python-awatar-sadtalker": "awatary-portretowe",
-    "python-awatar-wav2lip": "awatary-portretowe",
+    "python-awatar-latentsync": "python-awatar-latentsync",
+    "python-awatar-liveportrait": "python-awatar-liveportrait",
+    "python-awatar-musetalk": "python-awatar-musetalk",
+    "python-awatar-sadtalker": "python-awatar-sadtalker",
+    "python-awatar-wav2lip": "python-awatar-wav2lip",
     "python-biuro": "python-biuro",
     "python-bpy": "python-bpy",
     "python-brand-yml": "python-brand-yml",
@@ -10907,7 +11094,7 @@
     "rector": "rector",
     "reduce-chunk-list": "clang",
     "reduce-chunk-list-21": "clang",
-    "reg-cli": "regresja-wizualna",
+    "reg-cli": "reg-cli",
     "regedit": "wine",
     "regsvr32": "wine",
     "reindexdb": "reindexdb",
@@ -10920,9 +11107,9 @@
     "reuse": "reuse",
     "rev": "rev",
     "rg": "rg",
-    "rimage": "kompresja-obrazow",
+    "rimage": "rimage",
     "rm": "rm",
-    "rmiregistry": "jdk-narzedzia-diagnostyczne",
+    "rmiregistry": "rmiregistry",
     "rozpoznaj-kroj": "rozpoznaj-kroj",
     "rpm": "rpm",
     "rpmbuild": "rpm",
@@ -10993,7 +11180,7 @@
     "scip-python": "scip-python",
     "scip-typescript": "scip-typescript",
     "scrapy": "scrapy",
-    "scrcpy": "narzedzia-java-android",
+    "scrcpy": "scrcpy",
     "scribus": "scribus",
     "scsynth": "scsynth",
     "sd": "sd",
@@ -11035,7 +11222,7 @@
     "smartctl": "smartctl",
     "smokehouse": "lighthouse",
     "soffice": "libreoffice",
-    "sonar-scanner": "sonarqube",
+    "sonar-scanner": "sonar-scanner",
     "sonarqube": "sonarqube",
     "sops": "sops",
     "sort": "sort",
@@ -11043,7 +11230,7 @@
     "sox": "sox",
     "spacy": "spacy",
     "sparqlquery": "sparqlquery",
-    "spectest-interp": "webassembly",
+    "spectest-interp": "wasm-objdump",
     "spectral": "spectral",
     "split": "split",
     "spotbugs": "spotbugs",
@@ -11129,7 +11316,7 @@
     "testssl": "testssl-sh",
     "testssl.sh": "testssl-sh",
     "tezaurus": "tezaurus",
-    "tifffile": "dokumenty-narzedzia",
+    "tifffile": "tifffile",
     "tificc": "tificc",
     "tika": "tika",
     "tile-join": "tippecanoe",
@@ -11230,32 +11417,32 @@
     "vulture": "vulture",
     "wagtail": "wagtail",
     "wails": "wails",
-    "wasm-as": "webassembly",
-    "wasm-ctor-eval": "webassembly",
-    "wasm-dis": "webassembly",
-    "wasm-emscripten-finalize": "webassembly",
-    "wasm-fuzz-lattices": "webassembly",
-    "wasm-fuzz-types": "webassembly",
-    "wasm-interp": "webassembly",
+    "wasm-as": "wasm-opt",
+    "wasm-ctor-eval": "wasm-opt",
+    "wasm-dis": "wasm-opt",
+    "wasm-emscripten-finalize": "emcc",
+    "wasm-fuzz-lattices": "wasm-opt",
+    "wasm-fuzz-types": "wasm-opt",
+    "wasm-interp": "wasm-objdump",
     "wasm-ld": "clang",
     "wasm-ld-21": "clang",
-    "wasm-merge": "webassembly",
-    "wasm-metadce": "webassembly",
-    "wasm-objdump": "webassembly",
-    "wasm-opt": "webassembly",
-    "wasm-reduce": "webassembly",
-    "wasm-shell": "webassembly",
-    "wasm-split": "webassembly",
-    "wasm-stats": "webassembly",
-    "wasm-strip": "webassembly",
-    "wasm-validate": "webassembly",
-    "wasm2c": "webassembly",
-    "wasm2js": "webassembly",
-    "wasm2wat": "webassembly",
-    "wasmtime": "webassembly",
-    "wast2json": "webassembly",
-    "wat-desugar": "webassembly",
-    "wat2wasm": "webassembly",
+    "wasm-merge": "wasm-opt",
+    "wasm-metadce": "wasm-opt",
+    "wasm-objdump": "wasm-objdump",
+    "wasm-opt": "wasm-opt",
+    "wasm-reduce": "wasm-opt",
+    "wasm-shell": "wasm-opt",
+    "wasm-split": "wasm-opt",
+    "wasm-stats": "wasm-objdump",
+    "wasm-strip": "wasm-objdump",
+    "wasm-validate": "wasm-objdump",
+    "wasm2c": "wasm-objdump",
+    "wasm2js": "wasm-opt",
+    "wasm2wat": "wasm-objdump",
+    "wasmtime": "wasmtime",
+    "wast2json": "wasm-objdump",
+    "wat-desugar": "wasm-objdump",
+    "wat2wasm": "wasm-objdump",
     "watchexec": "watchexec",
     "watchmedo": "watchmedo",
     "wc": "wc",
@@ -11291,6 +11478,7 @@
     "wp": "wp",
     "wp-playground": "wp-playground",
     "wp-playground-cli": "wp-playground",
+    "wpt": "wpt",
     "wrangler": "wrangler",
     "wrangler2": "wrangler",
     "wrc": "wine",
@@ -11348,7 +11536,7 @@
     "yaml2obj": "clang",
     "yaml2obj-21": "clang",
     "yamllint": "yamllint",
-    "yapf": "python-typowanie-formatowanie",
+    "yapf": "yapf",
     "yq": "yq",
     "yt-dlp": "yt-dlp",
     "zap": "zap",
@@ -11367,8 +11555,8 @@
     "zoekt-merge-index": "zoekt-merge-index",
     "zoekt-webserver": "zoekt-webserver",
     "zola": "zola",
-    "zopfli": "kompresja-obrazu-maksymalna",
-    "zopflipng": "kompresja-obrazu-maksymalna",
+    "zopfli": "zopflipng",
+    "zopflipng": "zopflipng",
     "zynaddsubfx": "zynaddsubfx"
   }
 }

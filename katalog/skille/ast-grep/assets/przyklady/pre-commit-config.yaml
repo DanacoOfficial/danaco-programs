@@ -1,0 +1,15 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/przyklady/pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: ast-grep
+        name: ast-grep scan
+        entry: ast-grep scan -c .ast-grep/sgconfig.yml --error
+        language: system
+        types_or: [go, ts, tsx, python, rust]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/przyklady/pre-commit-config.yaml`

@@ -1,0 +1,186 @@
+# skill: ast-grep
+# danaco-id: danaco-id-0631
+# program: ast-grep
+# plik: assets/reguly/rules/tsx.yml
+# Plik wygenerowany z wersji TypeScript przez scripts/generuj-reguly-tsx.py - nie edytuj ręcznie.
+id: tsx-any-jawny
+language: Tsx
+severity: hint
+message: "any wyłącza kontrolę typów w tym miejscu. Użyj unknown z zawężeniem, typu generycznego albo konkretnego typu"
+ignores:
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+rule:
+  kind: predefined_type
+  regex: '^any$'
+---
+id: tsx-await-w-petli
+language: Tsx
+severity: warning
+message: "await w pętli for - żądania idą jedno po drugim; jeśli są niezależne: await Promise.all(lista.map(...)). Pętle while (strumienie, ponawianie) pomija reguła, bo tam kolejność bywa konieczna"
+ignores:
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+rule:
+  pattern: await $X
+  inside:
+    any:
+      - kind: for_statement
+      - kind: for_in_statement
+    stopBy:
+      any:
+        - kind: function_declaration
+        - kind: arrow_function
+        - kind: method_definition
+        - kind: function_expression
+---
+id: tsx-console
+language: Tsx
+severity: warning
+message: "console.log/debug w kodzie produkcyjnym - użyj loggera (poziom, kontekst, wyłączanie w produkcji)"
+ignores:
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+rule:
+  pattern: console.$M($$$ARGS)
+  not:
+    inside:
+      kind: catch_clause
+      stopBy: end
+constraints:
+  M:
+    regex: '^(log|debug)$'
+---
+id: tsx-eval
+language: Tsx
+severity: error
+message: "eval i new Function wykonują tekst jako kod - wstrzyknięcie kodu. Użyj JSON.parse, tablicy funkcji albo jawnego parsera"
+rule:
+  any:
+    - pattern: eval($X)
+    - pattern: new Function($$$A)
+---
+id: tsx-foreach-async
+language: Tsx
+severity: error
+message: "forEach nie czeka na async callback - błędy znikają, kolejność jest przypadkowa, a kod po pętli biegnie dalej. Użyj for...of z await albo Promise.all(lista.map(...))"
+rule:
+  any:
+    - pattern: $A.forEach(async ($$$P) => $B)
+    - pattern: $A.forEach(async function ($$$P) { $$$B })
+---
+id: tsx-ignore-komentarz
+language: Tsx
+severity: warning
+message: "@ts-ignore wycisza każdy błąd w następnym wierszu, także przyszły. Użyj @ts-expect-error z opisem - kompilator zgłosi, gdy wyciszenie przestanie być potrzebne"
+rule:
+  kind: comment
+  regex: '@ts-ignore'
+---
+id: tsx-innerhtml
+language: Tsx
+severity: error
+message: "innerHTML z wartości innej niż literał - XSS. Użyj textContent albo oczyść wejście (DOMPurify)"
+ignores:
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+rule:
+  pattern: $E.innerHTML = $V
+constraints:
+  V:
+    not:
+      any:
+        - kind: string
+        - kind: template_string
+          not:
+            has:
+              kind: template_substitution
+---
+id: tsx-luzna-rownosc
+language: Tsx
+severity: error
+message: "== z niejawną konwersją typów ('' == 0 jest true) - użyj ==="
+note: "Wyjątek dozwolony: x == null sprawdza jednocześnie null i undefined."
+rule:
+  pattern: $A == $B
+constraints:
+  A:
+    not:
+      regex: '^(null|undefined)$'
+  B:
+    not:
+      regex: '^(null|undefined)$'
+fix: $A === $B
+---
+id: tsx-luzna-nierownosc
+language: Tsx
+severity: error
+message: "!= z niejawną konwersją typów - użyj !=="
+note: "Wyjątek dozwolony: x != null sprawdza jednocześnie null i undefined."
+rule:
+  pattern: $A != $B
+constraints:
+  A:
+    not:
+      regex: '^(null|undefined)$'
+  B:
+    not:
+      regex: '^(null|undefined)$'
+fix: $A !== $B
+---
+id: tsx-new-buffer
+language: Tsx
+severity: warning
+message: "new Buffer() jest przestarzałe i niebezpieczne (niezainicjowana pamięć) - użyj Buffer.from(...); do alokacji rozmiaru Buffer.alloc(n)"
+rule:
+  pattern: new Buffer($X)
+constraints:
+  X:
+    not:
+      kind: number
+fix: Buffer.from($X)
+---
+id: tsx-promise-async-executor
+language: Tsx
+severity: error
+message: "async w wykonawcy new Promise - wyjątek z callbacku nie odrzuca obietnicy, tylko znika. Zwróć obietnicę z async funkcji albo użyj .then"
+rule:
+  any:
+    - pattern: new Promise(async ($$$P) => $B)
+    - pattern: new Promise(async function ($$$P) { $$$B })
+---
+id: tsx-puste-catch
+language: Tsx
+severity: warning
+message: "Pusty catch połyka błąd. Obsłuż go, zapisz w dzienniku albo dopisz komentarz wyjaśniający, dlaczego można go zignorować"
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    kind: statement_block
+    regex: '^\{\s*\}$'
+---
+id: tsx-sql-w-szablonie
+language: Tsx
+severity: error
+message: "Zapytanie SQL z interpolacją ${...} - wstrzyknięcie SQL. Użyj parametrów: db.query('... WHERE id = $1', [id])"
+rule:
+  pattern: $DB.$M($T)
+constraints:
+  M:
+    regex: '^(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe)$'
+  T:
+    kind: template_string
+    has:
+      kind: template_substitution
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ast-grep` · danaco-id-0631 · plik `assets/reguly/rules/tsx.yml`
