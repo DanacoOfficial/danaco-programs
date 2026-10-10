@@ -48,6 +48,26 @@ Banały do ominięcia: „calm, subtle motion” bez nazwanego ruchu (klatki wyg
 klip jako najazd na twarz, portret w studiu z rozmytym tłem, prośba o napis lub logo w ujęciu (model nie pisze
 tekstu — napis dodaj `ffmpeg`), ręce i szybkie ruchy.
 
+## Pętla pracy: warianty, ocena, wybór, powiększenie
+
+Pierwszy wynik modelu to losowanie. Zamiast niego uczciwa kolejność jest taka:
+
+1. karta ujęcia (`assets/karta-ujecia.yaml`): jedno zdarzenie, dlaczego niesie sens, trzy kierunki;
+2. opis po angielsku, a przy konkretnej osobie lub produkcie zdjęcie startowe (najlepiej obraz wybrany wcześniej w `sd-cpp` lub `comfyui`);
+3. **trzy warianty w małej rozdzielczości** (ziarna 1 2 3, 352×640, 5 klatek) jednym poleceniem `scripts/warianty.sh`;
+4. ocena: `miary.tsv` odsiewa wariant statyczny, rozpadnięty i uszkodzony, a `porownanie.png` obejrzyj narzędziem Read;
+5. wybór jednego ziarna z uzasadnieniem w jednym zdaniu;
+6. **to samo ziarno i opis** w 17 klatkach i, jeśli zlecenie tego wymaga, w większej rozdzielczości;
+7. obróbka (`ffmpeg`: napis, płynność, MP4) i kontrola końcowa.
+
+```bash
+bash $SKILL_DIR/scripts/warianty.sh "a ceramic cup on a dark wooden table, thin steam rises slowly, the camera pushes in slightly, warm soft window light from the left" ujecia/kubek - 352 640 5 "1 2 3"
+OCENA=1 bash $SKILL_DIR/scripts/warianty.sh "..." ujecia/kubek - 352 640 5 "1 2 3"   # z oceną estetyki środkowej klatki
+```
+
+Najmniejsze sensowne wejście to 352×640 (pion) lub 384×384 i 5 klatek: ok. 90 s na wariant. Trzy warianty to kilka minut,
+które oszczędzają kilkanaście minut powiększania złego losowania. Reguły oceny: `references/kryteria-jakosci.md`.
+
 ## Szybki start
 
 ```bash
@@ -94,6 +114,13 @@ w obu wymiarach nie oceniaj jakości.
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `references/przeplyw-pracy.md` | kolejność kroków od zlecenia do ujęcia, budżet czasu, decyzje na rozwidleniach |
+| `references/kryteria-jakosci.md` | miary i progi odsiewu wariantów, co ocenia wzrok, lista kontrolna przed oddaniem |
+| `references/bledy-typowe-agenta.md` | czego agent zwykle nie robi (warianty, miara, ruch w opisie) i jak to naprawić |
+| `references/przyklady.md` | rozpracowane próby z tego serwera: opis, warianty, miary, wybór |
+| `references/integracje.md` | potok z `sd-cpp`, `comfyui`, `ocena-estetyki`, `python-ocena`, `depthflow`, `ffmpeg`, `hyperframes` |
+| `assets/karta-ujecia.yaml` | karta koncepcji ujęcia do wypełnienia przed generowaniem |
+| `scripts/warianty.sh` | kilka ziaren w małej rozdzielczości, miary, siatka porównawcza |
 | `references/opis-ujecia.md` | pisanie opisu ujęcia po angielsku, ruch kamery, zdjęcie startowe, powtarzalność ziarna, sklejanie ujęć |
 | `references/opcje-i-zasoby.md` | opcje `sd-cli` ważne dla wideo, wątki, pamięć, rozmiary, czas, pomiary |
 | `references/diagnoza.md` | objaw → przyczyna → naprawa, lista kontrolna przed i po generowaniu |
@@ -133,6 +160,18 @@ bash $SKILL_DIR/scripts/ujecie.sh "a red ball rolling on a table" proba.webm - 1
 bash $SKILL_DIR/scripts/siatka-klatek.sh proba.webm siatka.png 5
 # oczekiwane: vp8,128,128,5
 # oczekiwane: klatek 5, w siatce 5
+```
+
+### Warianty: jedno ziarno, miary i siatka porównawcza
+
+```bash przepis
+# limit: 900
+bash $SKILL_DIR/scripts/warianty.sh "a red ball rolling on a table" w - 128 128 5 "1" 2>/dev/null | head -1
+test -s w/porownanie.png && echo porownanie-gotowe
+awk -F'\t' 'NR>1' w/miary.tsv | wc -l
+# oczekiwane: ziarno
+# oczekiwane: porownanie-gotowe
+# oczekiwane: 1
 ```
 
 ### Siatka klatek z gotowego filmu

@@ -1,0 +1,25 @@
+# skill: fastwan
+# danaco-id: danaco-id-1129
+# program: fastwan
+# plik: assets/karta-ujecia.yaml
+# Karta ujęcia: wypełnij przed pierwszym generowaniem (references/przeplyw-pracy.md, krok 1).
+projekt: ""                 # do czego służy ujęcie (intro strony, tło, klip, ożywione zdjęcie)
+rdzen: ""                   # jedno zdanie: o czym jest projekt i co ma poczuć widz
+co_sie_zmienia: ""          # jedno zdarzenie w ciągu sekundy (nie dwa)
+dlaczego_ten_ruch: ""       # dlaczego ruch niesie sens projektu, a nie tylko wypełnia czas
+kierunki:                   # trzy kierunki różniące się ideą, po jednym zdaniu angielskim
+  - ""
+  - ""
+  - ""
+wybrany_kierunek: 0
+zdjecie_startowe: ""        # ścieżka albo puste; przycięte do proporcji wyniku
+wymiary: "352x640"          # boki wielokrotnością 32; poniżej 320 px nie oceniaj
+klatki_proby: 5
+klatki_docelowe: 17
+ziarna_proby: "1 2 3"
+opis_en: ""                 # podmiot i kadr, ruch, światło
+wybrane_ziarno: null
+powod_wyboru: ""            # jedno zdanie po obejrzeniu porównania
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `fastwan` · danaco-id-1129 · plik `assets/karta-ujecia.yaml`
