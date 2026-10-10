@@ -1,0 +1,44 @@
+{
+  "_danaco": "skill: bloki-ui · danaco-id: danaco-id-1063 · program: bloki-ui · plik: assets/mapa-tokenow.json",
+  "opis": "Mapa klas z domyślnej palety Tailwind na role z tokeny.css (paper, paper-2, ink, ink-2, line, accent, accent-2, night, night-2, night-text, ok). Klucze: rodzina koloru, odcień (50-950) i grupa właściwości. Rodziny spoza mapy (czerwień, żółć, pomarańcz) zostają i trafiają do raportu: to kolory stanów, które wybierasz świadomie.",
+  "rodziny": {
+    "neutralne": ["slate", "gray", "zinc", "neutral", "stone"],
+    "akcent": ["blue", "indigo", "violet", "purple", "fuchsia", "pink", "sky", "cyan", "teal"],
+    "powodzenie": ["green", "emerald", "lime"]
+  },
+  "wlasciwosci": {
+    "tlo": ["bg", "from", "via", "to"],
+    "tekst": ["text", "decoration", "caret", "placeholder", "accent"],
+    "obrys": ["border", "ring", "divide", "outline"],
+    "wypelnienie": ["fill", "stroke"]
+  },
+  "mapa": {
+    "neutralne": {
+      "tlo": {"50": "paper", "100": "paper-2", "200": "paper-2", "300": "line", "400": "line", "500": "ink-2", "600": "ink-2", "700": "night-2", "800": "night-2", "900": "night", "950": "night"},
+      "tekst": {"50": "paper", "100": "paper", "200": "night-text", "300": "night-text", "400": "ink-2", "500": "ink-2", "600": "ink-2", "700": "ink", "800": "ink", "900": "ink", "950": "ink"},
+      "obrys": {"50": "line", "100": "line", "200": "line", "300": "line", "400": "ink-2", "500": "ink-2", "600": "ink-2", "700": "ink", "800": "ink", "900": "ink", "950": "ink"},
+      "wypelnienie": {"50": "paper", "100": "paper", "200": "line", "300": "line", "400": "ink-2", "500": "ink-2", "600": "ink-2", "700": "ink", "800": "ink", "900": "ink", "950": "ink"}
+    },
+    "akcent": {
+      "tlo": {"50": "paper-2", "100": "paper-2", "200": "paper-2", "300": "accent", "400": "accent", "500": "accent", "600": "accent", "700": "accent-2", "800": "accent-2", "900": "accent-2", "950": "night"},
+      "tekst": {"50": "accent", "100": "accent", "200": "accent", "300": "accent", "400": "accent-2", "500": "accent-2", "600": "accent-2", "700": "accent-2", "800": "accent-2", "900": "accent-2", "950": "ink"},
+      "obrys": {"50": "line", "100": "line", "200": "line", "300": "accent", "400": "accent", "500": "accent", "600": "accent", "700": "accent-2", "800": "accent-2", "900": "accent-2", "950": "accent-2"},
+      "wypelnienie": {"50": "accent", "100": "accent", "200": "accent", "300": "accent", "400": "accent", "500": "accent", "600": "accent", "700": "accent-2", "800": "accent-2", "900": "accent-2", "950": "accent-2"}
+    },
+    "powodzenie": {
+      "tlo": {"50": "paper-2", "100": "paper-2", "200": "paper-2", "300": "ok", "400": "ok", "500": "ok", "600": "ok", "700": "ok", "800": "ok", "900": "ok", "950": "ok"},
+      "tekst": {"50": "ok-night", "100": "ok-night", "200": "ok-night", "300": "ok-night", "400": "ok", "500": "ok", "600": "ok", "700": "ok", "800": "ok", "900": "ok", "950": "ok"},
+      "obrys": {"50": "line", "100": "line", "200": "line", "300": "ok", "400": "ok", "500": "ok", "600": "ok", "700": "ok", "800": "ok", "900": "ok", "950": "ok"},
+      "wypelnienie": {"50": "ok", "100": "ok", "200": "ok", "300": "ok", "400": "ok", "500": "ok", "600": "ok", "700": "ok", "800": "ok", "900": "ok", "950": "ok"}
+    }
+  },
+  "bez_odcienia": {
+    "bg-white": "bg-paper",
+    "bg-black": "bg-ink",
+    "text-white": "text-paper",
+    "text-black": "text-ink",
+    "border-white": "border-paper",
+    "border-black": "border-ink"
+  },
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill bloki-ui · danaco-id-1063 · plik assets/mapa-tokenow.json"
+}

@@ -1,0 +1,56 @@
+/*
+ * skill: bloki-ui
+ * danaco-id: danaco-id-1063
+ * program: bloki-ui
+ * plik: assets/przyklad-ceramika/tokeny-ceramika.css
+ * Tokeny marki pracowni ceramicznej: kość słoniowa, tlenek kobaltu i terakota; Bricolage Grotesque i Figtree.
+ * Różnią się od assets/tokeny.css tylko wartościami ról, nazwy ról zostają, więc blok nie wymaga zmian klas.
+ */
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-paper: oklch(0.965 0.02 80);
+  --color-paper-2: oklch(0.925 0.03 70);
+  --color-ink: oklch(0.25 0.07 265);
+  --color-ink-2: oklch(0.37 0.05 265);
+  --color-line: oklch(0.84 0.03 70);
+  --color-accent: oklch(0.55 0.15 45);
+  --color-accent-2: oklch(0.47 0.14 45);
+  --color-on-accent: oklch(0.985 0.005 85);
+  --color-night: oklch(0.175 0.03 255);
+  --color-night-2: oklch(0.225 0.03 255);
+  --color-night-line: oklch(0.33 0.03 255);
+  --color-night-text: oklch(0.88 0.012 255);
+  --color-ok: oklch(0.44 0.13 155);
+  --color-ok-night: oklch(0.8 0.15 155);
+  --color-accent-night: oklch(0.74 0.16 40);
+
+  --text-display: clamp(2.75rem, 1.2rem + 6.2vw, 6.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+  --text-headline--line-height: 1.04;
+  --text-headline--letter-spacing: -0.025em;
+  --text-price: clamp(3rem, 2rem + 4vw, 5rem);
+  --text-price--line-height: 1;
+  --text-price--letter-spacing: -0.04em;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a, button, summary, label[for] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
+  .on-night :focus-visible { outline-color: var(--color-paper); }
+}
+
+/*
+ * © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+ * Skill `bloki-ui` · danaco-id-1063 · plik `assets/przyklad-ceramika/tokeny-ceramika.css`
+ */

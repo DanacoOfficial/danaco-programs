@@ -17,8 +17,8 @@ treść i poprawki z pomiaru, a nie wymyślanie od nowa siatki cennika.
 
 | Potrzeba | Program | Skala | Co dostajesz |
 |---|---|---|---|
-| pojedyncza sekcja lub komponent w HTML + Tailwind, React, Vue, Svelte | `bloki-ui` | 19 727 bloków, 56 bibliotek, bez sieci | kod do skopiowania (`szukaj`, `pokaz`, `kopiuj`) |
-| sekcje spójne w jednym systemie, motywy, presety branżowe, typy podstron, szablony | `danaco-web-katalog` | Kit: 261 sekcji, 51 motywów, 12 presetów, 65 typów podstron; kolekcja: 1029 szablonów, 17 649 bloków | opisy, `props`, **zrzuty ekranu** w trybach jasny i ciemny, na komputerze i telefonie |
+| pojedyncza sekcja lub komponent w HTML + Tailwind, React, Vue, Svelte | `bloki-ui` | 13 405 bloków, 45 bibliotek, bez sieci | kod do skopiowania (`szukaj`, `pokaz`, `kopiuj`) |
+| sekcje spójne w jednym systemie, motywy, presety branżowe, typy podstron, szablony | `danaco-web-katalog` | Kit: 261 sekcji, 51 motywów, 12 presetów, 65 typów podstron; kolekcja: 816 szablonów, 11 327 bloków | opisy, `props`, **zrzuty ekranu** w trybach jasny i ciemny, na komputerze i telefonie |
 | komponenty React (przyciski, formularze, okna) | `shadcn` | rejestr shadcn/ui | kod w `src/components/ui` projektu |
 | motyw kolorystyczny komponentów | `motyw-shadcn` | 42 presety | zmienne CSS jasne i ciemne w `@theme inline` |
 | system projektowy istniejącej strony wzorcowej lub klienta | `dembrandt`, `designlang` | dowolny adres | tokeny (kolory z rolami, typografia, odstępy, cienie) do `@theme` |
@@ -42,8 +42,8 @@ Kolejność zapytania: **Kit** (`danaco-web-katalog`, spójny system z motywami)
 ```bash
 bloki-ui szukaj cennik --framework html --limit 6        # lista: id, framework, nazwa, ścieżka
 bloki-ui szukaj pricing --framework react --limit 3      # nazwa angielska też działa
-bloki-ui pokaz mamba-ui/pricing/pricing1 > blok.html     # kod z nagłówkiem
-bloki-ui kopiuj mamba-ui/pricing/pricing1 ./sekcje       # plik do projektu
+bloki-ui pokaz bloki-html-tailwind-4/pricing/pricing-trzy-plany > blok.html     # kod z nagłówkiem
+bloki-ui kopiuj bloki-html-tailwind-4/pricing/pricing-trzy-plany ./sekcje       # plik do projektu
 bloki-ui kategorie --framework html                      # kategorie z liczbą bloków
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: bloki-ui
-description: "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 17 605 pozycji w 51 aktualnych bibliotekach (shadcn, Tailark, Chakra, Origin UI, Magic UI, Mantine UI, Tremor i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Pięć przestarzałych bibliotek (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks) jest wycofanych i nie zwraca wyników. Używaj zawsze, gdy zadanie brzmi: potrzebna sekcja hero, cennik, FAQ, stopka, nawigacja, formularz logowania, karta produktu, koszyk, dashboard, opinie albo pusty stan, znajdź gotowy blok do strony albo aplikacji, także gdy użytkownik nie wymienia bloki-ui."
+description: "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 13 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy doboru bloku do koncepcji marki, przerabiania gotowca na tokeny marki, pętli wzroku ze zrzutami w trzech szerokościach i progów jakości. Używaj zawsze, gdy zadanie dotyczy sekcji strony, cennika, hero, stopki, szablonu albo komponentu z gotowego kodu, także gdy użytkownik nie wymienia bloki-ui."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -8,127 +8,198 @@ metadata:
   program: bloki-ui
   dziedzina: web
   plik: SKILL.md
-  wersja-programu: "indeks 2026-09-29"
+  wersja-programu: "indeks 2026-10-10"
 ---
 
-# bloki-ui — gotowe bloki stron i komponenty
+# bloki-ui — gotowce zamiast pustej kartki
 
-`bloki-ui` przeszukuje `/danaco-nexus/danaco-programs/zasoby/web/bloki-ui/indeks.tsv` (19 727 wierszy, z czego
-17 605 aktualnych; kolumny m.in. biblioteka, kategoria, framework, ścieżka, id, kategoria źródłowa, nazwa, ciemny, stan)
-i wypisuje albo kopiuje kod bloku. Pliki leżą w kolekcji `zasoby/web/kolekcja/bloki` oraz
-w `zasoby/web/bloki-ui/{chakra-ui,originui-mit}`. Działa bez sieci.
+`bloki-ui` przeszukuje indeks `zasoby/web/bloki-ui/indeks.tsv` (13 405 bloków i komponentów w 45 bibliotekach, w tym 15 bloków HTML
+Danaco i miniatury kilkuset bloków) i kopiuje wybrany plik do projektu. Ta paczka uczy więcej niż obsługi: **jak z gotowca zrobić
+stronę z ideą**. Model zwykle kopiuje pierwszy wynik, zostawia angielski tekst i cudze kolory, a efekt ogłasza gotowym. Gotowiec jest
+półproduktem: daje rytm odstępów, proporcje i stany; koncepcję, treść, tokeny marki i pomiar dokładasz Ty.
+
+## Jak myśleć o zadaniu
+
+1. **Koncepcja przed blokiem.** Rdzeń marki, trzy kierunki, wybór, pole „Dowód” (`references/dobor-blokow.md`). Blok pasuje, gdy
+   jego układ niesie przekaz z karty, a nie dlatego, że jest ładny.
+2. **Obejrzyj, zanim skopiujesz.** `bloki-ui arkusz hero --limit 12` składa miniatury z różnych bibliotek; Read na arkuszu.
+   Wybieraj 3 kandydatów na sekcję i oceniaj rubryką 0–2.
+3. **Tokeny przed klasami.** Blok czyta role (`paper`, `ink`, `accent`), nie kolory. Przeróbka na markę to zmiana tokenów, treści
+   i jednego motywu przewodniego, nie podmiana barw (`references/adaptacja-na-marke.md`).
+4. **Pętla zamiast pierwszego strzału.** 2–3 warianty, zrzuty w 375, 768 i 1280 px, pomiar, oglądanie, poprawa
+   (`references/petla-wzroku.md`).
+5. **Progi, nie przymiotniki.** Skala ≥ 2,5 × treść, kontrast ≥ 4,5:1 i Lc ≥ 75, akcent < 5% powierzchni, 3 promienie na stronie,
+   cele dotyku ≥ 44 px (`references/kryteria-jakosci.md`).
+6. **Ślad źródła.** Przy oddaniu wypisz id bloków, z których powstała każda sekcja.
+
+## Kiedy bloki-ui, a kiedy inny program
+
+| Zadanie | Program |
+|---|---|
+| pojedyncza sekcja albo komponent z gotowego kodu | **bloki-ui** |
+| arkusz CSS z klas Tailwind i szkoła wyglądu | `tailwindcss` |
+| komponenty React z rejestru, projekt z shadcn | `shadcn` (motywy: `motyw-shadcn`) |
+| całe sekcje i motywy Danaco Web Kit, szablony stron | `danaco-web-katalog` |
+| szablony wiadomości e-mail | `email-szablon` |
+| przegląd poziomu wykonania przed pracą wizualną | `wzorce-przegladaj` |
+
+## Przepływ w skrócie
+
+| # | Krok | Plik |
+|---|---|---|
+| 1 | karta koncepcji, archetyp sekcji, macierz doboru | `references/dobor-blokow.md` |
+| 2 | plan sekcji, kandydaci z arkuszy, wybór formatu | `references/przeplyw-pracy.md` |
+| 3 | biblioteki, framework, zależności, usunięte i ich powody | `references/katalog-bibliotek.md` |
+| 4 | tokeny, treść po polsku, motyw przewodni, React do HTML | `references/adaptacja-na-marke.md` |
+| 5 | zrzuty, pomiar, osiem pytań, kryterium zatrzymania | `references/petla-wzroku.md` |
+| 6 | progi i lista kontrolna przed oddaniem | `references/kryteria-jakosci.md` |
+
+## Polecenia
 
 | Polecenie | Działanie |
 |---|---|
-| `szukaj <kategoria\|fraza> [opcje]` | lista: id, framework, nazwa, ścieżka; kod 1 przy braku wyników |
-| `pokaz <id>` | kod bloku na stdout z nagłówkiem (id, framework) |
+| `szukaj <kategoria\|fraza> [opcje]` | lista: id, framework, rodzaj, nazwa, ścieżka; kod 1 przy braku wyników |
+| `arkusz <kategoria\|fraza> [opcje]` | arkusz miniatur PNG z numerami i legendą id; obejrzyj narzędziem Read |
+| `miniatura <id>` | ścieżka miniatury bloku (kod 1, gdy blok nie ma podglądu) |
+| `pokaz <id>` | kod bloku z nagłówkiem |
 | `kopiuj <id> <katalog>` | plik bloku do projektu (nazwa z id) |
-| `kategorie [--framework F]` | liczba bloków w każdej kategorii |
-| `biblioteki` | biblioteki z liczbą bloków i frameworkiem |
+| `kategorie [--framework F]`, `biblioteki` | liczby; w `biblioteki` ostatnia kolumna to liczba miniatur |
+| `indeksuj` | przebudowa indeksu po dodaniu biblioteki (zapis w katalogu programów: administrator) |
 
-Wycofane (stan `wycofany`, od 10.10.2026, decyzja właściciela): daisyUI, Flowbite, HyperUI, Meraki UI i Tailblocks —
-przestarzały język wizualny (2 122 bloki). Pliki leżą na dysku, ale wyszukiwanie ich nie zwraca. Gotowce mają być
-na współczesnym poziomie: po bloki HTML z Tailwindem sięgnij do Preline, Mamba UI lub Pines, a po React do
-shadcn v4, Tailark i Launch UI. Opcja `--wycofane` odsłania wycofane pozycje (tylko do porównań).
-## Kiedy bloki-ui, a kiedy inny program
-
-- **bloki-ui** — pojedyncza sekcja albo komponent do strony lub aplikacji z gotowego kodu.
-- **shadcn** — komponenty shadcn/ui instalowane do projektu React z rejestru (z zależnościami).
-- **email-szablon** — szablony wiadomości e-mail (MJML, HTML); bloki stron nie nadają się do poczty.
-- **astro-nowy**, **starlight-nowy** — cała witryna z szablonu zamiast składania z bloków.
-- **motyw-shadcn** — gotowe motywy kolorystyczne do bloków shadcn i Tailwind.
-
-## Zasady pracy
-
-1. **Framework docelowy w `--framework`.** Blok HTML z Tailwind nie wejdzie do projektu React bez
-   przepisania, blok React bez jego zależności (`@radix-ui`, `@mantine/core`, `@chakra-ui/react`)
-   się nie zbuduje. Wynik jest sortowany: najpierw dojrzałe biblioteki.
-2. **Bloki Tailwind wymagają Tailwinda w projekcie** — skopiowany HTML bez arkusza wygląda jak surowy
-   tekst. Na stronie bez Node zbuduj CSS programem `tailwindcss`.
-3. **Kategorie po polsku albo angielsku** (`cennik` i `pricing` to ta sama kategoria); fraza spoza
-   listy kategorii szuka w id i nazwie (`bento`, `testimonial`).
-4. **Po skopiowaniu dostosuj blok:** kolory na tokeny marki, teksty po polsku, `lang="pl"`,
-   kontrast 4,5:1, ceny w złotych.
+Opcje `szukaj` i `arkusz`: `--framework html\|react\|vue\|svelte\|astro`, `--biblioteka NAZWA`, `--ciemny`, `--z-miniatura`,
+`--miniatury` (dopisuje ścieżkę miniatury), `--limit N`, `--kolumny N`, `--losowo`, `--sciezki`, `--wycofane`.
+Kategorie po polsku albo angielsku (`cennik` i `pricing` to jedno). Przestarzałe biblioteki usunięto z kolekcji 10.10.2026
+(`references/katalog-bibliotek.md`).
 
 ## Przepisy
 
-Wyszukanie cennika HTML i kopia do projektu:
+Arkusz miniatur dla cenników HTML: plik PNG istnieje, a w legendzie jest pięć bloków:
 
 ```bash przepis
-bloki-ui szukaj cennik --framework html --limit 2
-bloki-ui kopiuj mamba-ui/pricing/pricing1 ./sekcje
-ls sekcje
-# oczekiwane: (2 z 5; kategoria: cennik)
-# oczekiwane: mamba-ui/pricing/pricing1	HTML+Tailwind
-# oczekiwane: mamba-ui-pricing-pricing1.html
+bloki-ui arkusz cennik --framework html --limit 5 > arkusz.txt 2> komunikat.txt
+test -s "$(head -n 1 arkusz.txt)" && echo "arkusz-istnieje"
+grep -c '^[0-9]' arkusz.txt
+bloki-ui miniatura bloki-html-tailwind-4/pricing/pricing-progi > miniatura.txt
+grep -c 'pricing-progi.webp' miniatura.txt
+# oczekiwane: arkusz-istnieje
+# oczekiwane: 5
+# oczekiwane: 1
 ```
 
-Ten sam cel w React i fraza spoza kategorii; brak wyników kończy się kodem 1:
+Blok z miniaturą, kopia do projektu, arkusz stylów z tokenów i pomiar w trzech szerokościach (0 błędów):
 
 ```bash przepis
-bloki-ui szukaj pricing --framework react --limit 1
-bloki-ui szukaj bento --limit 1
-bloki-ui szukaj nieistniejaca-fraza-xyz || echo "kod $?"
-# oczekiwane: tailark/pricing/dusk-one	React
-# oczekiwane: magicui/components/bento-grid	React
-# oczekiwane: (0 z 0; kategoria: nieistniejaca-fraza-xyz)
-# oczekiwane: kod 1
+# limit: 240
+# opcja-spoza-pomocy: --tokeny — scripts/podglad-bloku.sh
+# opcja-spoza-pomocy: --katalog — scripts/podglad-bloku.sh
+bloki-ui kopiuj bloki-html-tailwind-4/pricing/pricing-lista-pakietow sekcje > kopia.txt 2>&1
+bash "$SKILL_DIR/scripts/podglad-bloku.sh" sekcje/bloki-html-tailwind-4-pricing-pricing-lista-pakietow.html --katalog wynik > pomiar.txt
+tail -n 1 pomiar.txt
+ls wynik | grep -c 'png$'
+# oczekiwane: Razem błędów: 0
+# oczekiwane: 3
 ```
 
-Kod bloku z nagłówkiem i liczba bloków HTML w kategoriach:
+Kontrola gotowca wskazuje tekst zastępczy, `lang="en"`, składnię Tailwind 3 i obraz bez `alt` (kod 1 przy błędach):
 
 ```bash przepis
-bloki-ui pokaz mamba-ui/pricing/pricing1 > blok.html
-head -1 blok.html | cut -d'|' -f1,2
-bloki-ui kategorie --framework html > kategorie.tsv
-grep -E '^(przycisk|formularz)' kategorie.tsv | cut -f1
-# oczekiwane: # mamba-ui/pricing/pricing1 | HTML+Tailwind
-# oczekiwane: przycisk
-# oczekiwane: formularz
+A=Lorem; B=ipsum
+printf '<html lang="en"><body><h1>%s</h1><div class="bg-gradient-to-r from-indigo-500 to-purple-600">Get started</div><img src="x.png"></body></html>\n' "$(printf '%s %s dolor sit amet' "$A" "$B")" > zly.html
+python3 "$SKILL_DIR/scripts/kontrola-gotowca.py" zly.html > kontrola.txt || echo "kod=$?"
+grep -o 'img-bez-alt\|lang-en\|tailwind-3\|tekst-zastepczy' kontrola.txt | sort -u
+# oczekiwane: img-bez-alt
+# oczekiwane: lang-en
+# oczekiwane: tailwind-3
+# oczekiwane: tekst-zastepczy
+# oczekiwane: kod=1
 ```
 
-Wycofana biblioteka nie zwraca wyników, dopóki nie podasz `--wycofane`:
+Zamiana klas z palety na role marki i lista zależności bloku React:
 
 ```bash przepis
-bloki-ui szukaj cennik --biblioteka hyperui --limit 1 || echo "kod $?"
-bloki-ui szukaj cennik --biblioteka hyperui --wycofane --limit 1 > wycofane.tsv
-cut -f1 wycofane.tsv
-# oczekiwane: (0 z 0; kategoria: cennik)
-# oczekiwane: kod 1
-# oczekiwane: hyperui/marketing-pricing/1
+printf '<a class="bg-blue-600 hover:bg-blue-700 text-white border border-gray-200 text-red-500" href="#">Kup</a>\n' > a.html
+python3 "$SKILL_DIR/scripts/zamien-na-tokeny.py" a.html > b.html 2> raport.txt
+cat b.html
+grep -c 'zostaje 1 × text-red-500' raport.txt
+bloki-ui kopiuj shadcn-ui-blocks/pricing/pricing-01 . > /dev/null 2>&1
+python3 "$SKILL_DIR/scripts/zaleznosci-bloku.py" shadcn-ui-blocks-pricing-pricing-01.tsx > zaleznosci.txt
+grep -c 'shadcn add button' zaleznosci.txt
+# oczekiwane: bg-accent hover:bg-accent-2 text-paper border border-line text-red-500
+# oczekiwane: 1
 ```
 
-## Opcje `szukaj`
+Blok HTML w projekcie: tokeny marki, `@source`, budowa arkusza jedną binarką:
 
-| Opcja | Działanie |
+```bash przepis
+mkdir -p css sekcje
+cp "$SKILL_DIR/assets/tokeny.css" css/wejscie.css
+bloki-ui kopiuj bloki-html-tailwind-4/hero/hero-typograficzny sekcje > /dev/null 2>&1
+printf '@source "../sekcje";\n' >> css/wejscie.css
+tailwindcss -i css/wejscie.css -o css/style.css 2> /dev/null
+grep -c 'text-display' css/style.css
+grep -o -- '--color-accent: oklch' css/style.css | sort -u
+# oczekiwane: --color-accent: oklch
+```
+
+## Najważniejsze progi (pełne w `references/kryteria-jakosci.md`)
+
+| Cecha | Próg |
 |---|---|
-| `--framework html\|react\|vue\|svelte\|astro\|solid\|qwik` | framework bloku |
-| `--biblioteka NAZWA` | jedna biblioteka (np. `tailark`, `preline`, `mantine-ui`) |
-| `--wycofane` | dołącza wycofane biblioteki (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks) |
-| `--ciemny` | bloki z wariantem ciemnym |
-| `--limit N` | liczba wyników (domyślnie 40) |
-| `--sciezki` | tylko ścieżki plików (do skryptów) |
-
-Kategorie, biblioteki i ich zależności oraz dostosowanie cennika do polskich wymogów:
-`references/biblioteki-i-dostosowanie.md`.
+| skala | największy element ≥ 2,5 × treść; strona marki ≥ 8 × |
+| kontrast | WCAG ≥ 4,5:1, APCA \|Lc\| ≥ 75 dla treści |
+| akcent | 1–3 elementy na ekran, < 5% powierzchni |
+| promienie, cienie | 3 i 2 na całej stronie |
+| cena w cenniku | ≥ 48 px, jednostka w drugim wierszu, jeden plan wyróżniony |
+| stopka | linki ≥ 40 px, dane prawne w ostatnim wierszu |
+| pomiar | 0 błędów w 375, 768 i 1280 px; zrzuty obejrzane |
+| treść | po polsku, bez lorem, `lang="pl"`, `&nbsp;` przy kwotach |
 
 ## Pułapki
 
-- Bloków HTML z Tailwindem jest po wycofaniu mało (cennik 5, hero 5, stopka 5); szerszy wybór mają React
-  i Vue. Gdy potrzebny jest układ HTML, rozważ blok React jako wzór i przepisz go.
-- Preline wymaga `preline.js`, Pines — Alpine.js; bez nich blok działa tylko częściowo.
-- Kolekcja jest stanem z 2026-09-29; po dodaniu biblioteki indeks przebudowuje `bloki-ui indeksuj`
-  (zapis w katalogu programów — tylko administrator).
+- Biblioteki z pamięci (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks, Pines, Mamba UI) są usunięte z kolekcji: wynik pusty, kod 1.
+  Zastępstwa: `references/katalog-bibliotek.md`.
+- Bloki HTML wymagają arkusza z `tailwindcss` (tokeny + `@source` katalogu z blokiem); skopiowany fragment bez arkusza to surowy tekst.
+- Bloki React wymagają komponentów, pakietów i funkcji projektu: `scripts/zaleznosci-bloku.py` policzy je przed wyborem.
+- Miniatur nie mają wszystkie biblioteki (`bloki-ui biblioteki`, ostatnia kolumna); brak miniatury nie dyskwalifikuje bloku.
+- Skanowanie `tailwindcss` zaczyna się od katalogu roboczego; uruchamiaj je w katalogu projektu, nie wyżej.
+- Zapis w katalogu programów (`indeksuj`, nowe biblioteki) wykonuje administrator.
 
 ## Weryfikacja wyniku
 
-Blok zbudowany w projekcie (Tailwind albo zależności React obecne), zrzut `shot-scraper` w szerokości
-telefonu i komputera, kontrast i nawigacja klawiaturą sprawdzone (`pa11y`).
+Zrzuty w 375, 768 i 1280 px obejrzane narzędziem Read; `podglad-bloku.sh` z kodem 0; `kontrola-gotowca.py` bez błędów; osiem pytań
+wzrokowych odpowiedzianych; id bloków źródłowych w raporcie; dla całej strony `pa11y` i `lighthouse`.
 
 ## Pliki paczki
 
-- `references/biblioteki-i-dostosowanie.md` — czytaj, gdy wybierasz bibliotekę i framework albo
-  dostosowujesz cennik, formularz lub stopkę do polskiego klienta.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/przeplyw-pracy.md` | na początku zlecenia: kolejność kroków, bramki, format bloku, domyślne zestawy sekcji |
+| `references/dobor-blokow.md` | przed wyborem bloku: karta koncepcji, archetypy hero, cennika i stopki, macierz doboru, rubryka 0–2 |
+| `references/katalog-bibliotek.md` | gdy wybierasz bibliotekę, framework albo szukasz zastępstwa usuniętego kitu; jak rozpoznać blok przestarzały |
+| `references/adaptacja-na-marke.md` | po wyborze bloku: pięć dźwigni, tokeny, polska treść, obce zasoby, React do HTML |
+| `references/petla-wzroku.md` | gdy oceniasz warianty: zrzuty, pomiar, osiem pytań, progi, kryterium zatrzymania |
+| `references/kryteria-jakosci.md` | przed oddaniem: progi dla hero, cennika i stopki, lista kontrolna |
+| `references/bledy-typowe-agenta.md` | przed wyborem i po pierwszym zrzucie: piętnaście błędów z naprawami |
+| `references/anatomia-hero.md` | gdy robisz hero: elementy, skala, pięć archetypów, usterki |
+| `references/anatomia-cennika.md` | gdy robisz cennik: elementy, pięć archetypów, przełącznik okresu, zasady ceny |
+| `references/anatomia-stopki.md` | gdy robisz stopkę: elementy, dane prawne, pięć archetypów, cele dotyku |
+| `references/bloki-html-tailwind-4.md` | gdy projekt jest statyczny: wykaz 15 bloków HTML, użycie, zmiana tokenów, dodawanie własnych |
+| `references/przyklad-ceramika.md` | gdy chcesz zobaczyć pełną przeróbkę z liczbami: biuro rachunkowe na pracownię ceramiczną |
+| `references/podglad-react.md` | gdy blok React nie ma miniatury albo ma trafić do projektu: zależności, podmiany Next, błędy budowy |
+| `references/diagnoza.md` | gdy wyszukiwanie, blok, pomiar albo skrypt zgłasza problem: objaw, przyczyna, naprawa |
+| `references/integracje.md` | gdy blok trafia do potoku z tailwindcss, shadcn, motywem, Web Kit, audytem |
+| `scripts/podglad-bloku.sh` | budowa arkusza z tokenów, zrzuty w 375, 768, 1280 px i pomiar bloku HTML |
+| `scripts/porownaj-bloki.sh` | porównanie 2–3 wariantów sekcji: tabela błędów i arkusze obok siebie |
+| `scripts/pomiar-strony.mjs` | pomiar strony pod adresem: kontrast WCAG i APCA, przepełnienia, cele dotyku, fokus (używa go `podglad-bloku.sh`) |
+| `scripts/kontrola-gotowca.py` | kontrola kodu bloku: tekst zastępczy, angielski, Tailwind 3, zasoby zewnętrzne, kolory, dostępność |
+| `scripts/zamien-na-tokeny.py` | zamiana klas z palety na role marki według mapy |
+| `scripts/zaleznosci-bloku.py` | lista komponentów, pakietów i plików, których potrzebuje blok React, Vue albo Svelte |
+| `scripts/kolumny.py` | zrzuty obok siebie w jednym arkuszu (używa go `porownaj-bloki.sh`; także test mrużenia) |
+| `assets/tokeny.css` | punkt wyjścia tokenów dla bloków HTML: role, kroje, trzy rozmiary wyświetlne |
+| `assets/mapa-tokenow.json` | mapa klas palety Tailwind na role tokenów dla `zamien-na-tokeny.py` |
+| `assets/przyklad-ceramika/przed.html` | blok wyjściowy przeróbki z przykładu |
+| `assets/przyklad-ceramika/po.html` | blok po przeróbce na markę pracowni ceramicznej |
+| `assets/przyklad-ceramika/tokeny-ceramika.css` | tokeny marki z przykładu: kość słoniowa, tlenek kobaltu, terakota |
 
 ---
 

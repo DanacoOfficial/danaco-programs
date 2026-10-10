@@ -1,6 +1,6 @@
 ---
 name: danaco-web-katalog
-description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (976 aktualnych szablonów, 15 527 bloków z 49 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks i szablony Bootstrapa są wycofane) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
+description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (816 szablonów, 11 327 bloków z 43 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe zestawy (Tailwind 3 i starsze, Bootstrap) usunięto 10.10.2026) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -23,7 +23,7 @@ przykładowymi `props` i zrzutami ekranu.
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 976 aktualnych szablonów stron i 15 527 bloków z 49 bibliotek; wycofane: 53 szablony i 2 122 bloki z 5 bibliotek |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 816 szablonów stron i 11 327 bloków z 43 bibliotek; przestarzałe zestawy usunięto z kolekcji 10.10.2026 |
 
 Cechy sekcji Kitu: nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po polsku,
 działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -101,7 +101,7 @@ danaco-web-katalog sciezka
 | `--limit N` | liczba wyników |
 | `--json` | wynik JSON z pełnymi ścieżkami i zrzutami |
 | `--wszystkie`, `--tier` | pokazuje także szablony archiwalne |
-| `--wycofane` | pokazuje także pozycje wycofane (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks, szablony Bootstrapa i Flowbite) |
+| `--wycofane` | pokazuje także pozycje wycofane (po modernizacji 10.10.2026 brak takich: przestarzałe usunięto z kolekcji) |
 
 ## 5. Zasady działania
 
@@ -195,13 +195,13 @@ test -s biblioteki.txt && echo lista-bibliotek
 # oczekiwane: lista-bibliotek
 ```
 
-### Przepis 8: pozycje wycofane
+### Przepis 8: usunięta biblioteka
 
 ```bash przepis
 danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka hyperui --json --limit 3 > aktualne.json
 danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka hyperui --wycofane --json --limit 3 > z-wycofanymi.json
 python3 -c 'import json; print(json.load(open("aktualne.json"))["liczba"], json.load(open("z-wycofanymi.json"))["liczba"])'
-# oczekiwane: 0 2
+# oczekiwane: 0 0
 ```
 
 ### Przepis 9: złożenie witryny z presetu
@@ -249,7 +249,7 @@ Po złożeniu:
 | `pnpm install --offline` kończy się błędem | brak metadanych w pamięci podręcznej | `--prefer-offline` |
 | budowa nie widzi sekcji albo motywu | niepoprawione ścieżki | `scripts/zloz-witryne.sh` |
 | strona wygląda jak kilka różnych stron | bloki z kolekcji wklejone bez zmian | przepisz na tokeny Kitu |
-| znany blok daisyUI, Flowbite albo HyperUI nie istnieje w wynikach | pozycja wycofana (przestarzały język wizualny) | wybierz aktualny odpowiednik; `--wycofane` tylko do porównań |
+| znany blok daisyUI, Flowbite albo HyperUI nie istnieje w wynikach | biblioteka przestarzała, usunięta 10.10.2026 | wybierz aktualny odpowiednik (`bloki-ui biblioteki`) |
 | w witrynie klienta nazwa „Planora” | treść presetu nie podmieniona | `grep -ri planora content site.yaml` |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtr `CSS:` |
 | indeks się zmienił po `odswiez` | przebudowa danych | tylko na zlecenie koordynatora |

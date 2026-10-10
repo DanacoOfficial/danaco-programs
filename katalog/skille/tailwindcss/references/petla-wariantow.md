@@ -44,9 +44,9 @@ metoda dotyczy dowolnych wariantów):
 
 | Wariant | Błędy | Ostrzeżenia | Min. WCAG | Wysokość 375 | Lighthouse dostępność | wydajność |
 |---|---|---|---|---|---|---|
-| `hyperui/marketing-pricing/1` | 0 | 0 | 6,46 | 832 px | 1 | 1 |
-| `hyperui/marketing-pricing/2` | 0 | 0 | 6,46 | 1623 px | 1 | 1 |
-| `merakiui/pricing/centered` | 12 | 4 | 2,53 | 1352 px | 0,92 | 1 |
+| `wariant A (blok usunięty z kolekcji)` | 0 | 0 | 6,46 | 832 px | 1 | 1 |
+| `wariant B (blok usunięty z kolekcji)` | 0 | 0 | 6,46 | 1623 px | 1 | 1 |
+| `wariant C (blok usunięty z kolekcji)` | 12 | 4 | 2,53 | 1352 px | 0,92 | 1 |
 
 Wnioski z liczb: wariant 3 odpada (tytuły planów 2,53:1, przyciski 3,76:1: kontrast poniżej progu);
 warianty 1 i 2 przechodzą bramkę; o wyborze decyduje wzrok i koncepcja (wariant 2 jest dłuższy na
