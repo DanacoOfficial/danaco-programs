@@ -3,67 +3,67 @@ skill: penpot-mcp
 danaco-id: danaco-id-0589
 program: penpot-mcp
 plik: references/kod-plugin-api.md
-temat: "Kod JavaScript dla execute_code: Plugin API Penpota, układy flex, teksty, biblioteki, tokeny, dobra praktyka"
+temat: "Kod JavaScript dla execute_code: sprawdzone na żywym Penpocie 2.17.0, pułapki, tokeny, komponenty, warianty"
 ---
 
 # Kod Plugin API dla penpot-mcp
 
-Kiedy czytać ten plik: zanim wyślesz pierwsze `execute_code` do podłączonego projektu Penpot — opisuje
-model obiektów, pułapki zapisu właściwości i szkielet typowego zadania.
+Kiedy czytać ten plik: przed pierwszym `execute_code` i za każdym razem, gdy kod kończy się komunikatem „Value not valid”.
+Wszystko poniżej uruchomiono 10.10.2026 na Penpocie 2.17.0; wzorzec całego ekranu: `assets/ekran-rejestr-spraw.js`.
 
-## Zasady kodu dla `execute_code`
+## Reguły podstawowe
 
-Poniższe wzorce pochodzą z dokumentacji zwracanej przez serwer (`high_level_overview`, odczyt
-02.10.2026); bez podłączonej wtyczki nie zostały uruchomione na żywym projekcie — przed masową zmianą
-wykonaj je na jednym elemencie i obejrzyj (`export_shape`).
+- Kod to ciało funkcji asynchronicznej: `return` zwraca wynik. Obiekty: `penpot`, `penpotUtils`, `storage` (trwałe między wywołaniami).
+  Nie loguj tego, co zwracasz.
+- `x`, `y` zapisywalne (współrzędne strony); `width`/`height` tylko do odczytu: `resize(w, h)`.
+- `fills`, `strokes`, `shadows`: przypisuj całą tablicę; kolory HEX wielkimi literami.
+- Układ flex: `board.addFlexLayout()`, potem `dir`, `rowGap`, `columnGap`, `topPadding`/`rightPadding`/`bottomPadding`/`leftPadding`,
+  `alignItems`, `justifyContent`, `horizontalSizing`/`verticalSizing` (`fix`, `auto`, `fill`). Dziecko w układzie: `layoutChild.horizontalSizing`.
+  Kontener, który ma rosnąć z treścią: `auto`; dziecko wypełniające rodzica: `layoutChild.* = "fill"`.
+- Kolejność dzieci w flex = kolejność `appendChild`. Wołaj `appendChild` w kolejności wizualnej.
 
-- Kod to ciało funkcji asynchronicznej: `return` zwraca wynik; **nie loguj tego, co zwracasz**
-  (dublowanie). Obiekty: `penpot` (API), `penpotUtils` (pomocnicze), `storage` (trwałe między
-  wywołaniami — trzymaj tam funkcje pomocnicze i wyniki pośrednie).
-- Zmiany są asynchroniczne: odczyt po zmianie w tym samym wywołaniu — `await penpot.waitForLayoutUpdate();`.
-- Pozycja: `x`, `y` zapisywalne (współrzędne strony); `width`/`height`/`bounds` **tylko do odczytu** —
-  `shape.resize(w, h)`; względem rodzica: `penpotUtils.setParentXY(shape, px, py)`.
-- `fills`/`strokes`/`shadows` to tablice **niemodyfikowalne element po elemencie** — zawsze przypisz
-  całą tablicę: `shape.fills = [{ fillColor: "#7C5CFF", fillOpacity: 1 }]`; kolory HEX wielkimi literami.
-- Tekst: treść w `characters`; wielkość przez `fontSize` (nie `resize` — on tylko zmienia ramkę i
-  ustawia `growType="fixed"`; po `resize` przywróć `growType = "auto-width"`/`"auto-height"`).
-  Kroje: `penpot.fonts.findByName("Inter").variants`, `font.applyToText(text, wariant)`.
-- Układy: `board.addFlexLayout()` → `board.flex.dir/rowGap/columnGap/…`; **na planszy, która ma już
-  dzieci, użyj `penpotUtils.addFlexLayout(board, "column")`** (inaczej kolejność dzieci się pomiesza).
-  Dzieci w układzie pozycjonuje układ — zmieniaj odstępy (`rowGap`, padding), nie `x/y`;
-  `horizontalSizing/verticalSizing = "auto"` gdy kontener ma rosnąć z treścią.
-- Biblioteka: `penpot.library.local.colors/typographies/components`, `createColor()`; zewnętrzne:
-  `penpot.library.connected`.
-- Tokeny: `const t = penpot.library.local.tokens; const s = t.addSet({name: "marka"});
-  if (!s.active) s.toggleActive(); s.addToken({type: "color", name: "color.primary", value: "#7C5CFF"});`
-  potem `shape.applyToken(token, ["fill"])` (asynchronicznie). Referencje: `value: "{color.primary}"`.
-- Zaznaczenie użytkownika: `penpot.selection`; bieżąca strona: `penpot.currentPage`, korzeń `page.root`.
+## Pułapki sprawdzone w 2.17.0 (dokumentacja serwera bywa nieaktualna)
 
-Szkielet typowego zadania („zbuduj kartę produktu w układzie flex”):
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| `penpot.waitForLayoutUpdate is not a function` | funkcji nie ma, choć `high_level_overview` ją opisuje | `await new Promise(r => setTimeout(r, 600))` przed odczytem wymiarów |
+| `Cannot set properties of null (setting 'fontFamily')` | `createText("")` zwraca `null` dla pustego napisu | nie twórz tekstu z pustego napisu; sprawdzaj wynik |
+| `Value not valid. Code: :applyToText` | `font.applyToText(text, wariant)` odrzucone dla części wywołań | ustaw wprost `t.fontFamily`, `t.fontWeight = "600"`, `t.fontStyle = "normal"`, `t.fontSize = "16"` (łańcuchy) |
+| `A set with the same name already exists` | ponowne uruchomienie skryptu, który dodaje zestaw tokenów | `kat.sets.find(s => s.name === "x") ?? kat.addSet(...)`; pisz skrypty powtarzalne |
+| komponent znika z biblioteki, instancje „wiszą” | `remove()` na kształcie wzorca (main) kasuje komponent | trzymaj wzorce na planszy poza ekranem (np. y = 900), nigdy ich nie usuwaj |
+| `c.name` komponentu nie zawiera całej nazwy | nazwa ze „/” to ścieżka: `path` = „Znacznik statusu”, `name` = „Pilna” | filtruj biblioteki po `c.path`; planszy źródłowej nie nazywaj ścieżką |
+| `createVariantFromComponents` → `Value not valid. Code: :shapes` | podano komponenty zamiast kształtów | `penpot.createVariantFromComponents(komponenty.map(c => c.mainInstance()))` zwraca planszę wariantów |
+| wymiary po budowie inne niż oczekiwane | odczyt przed przeliczeniem układu | odczyt po `setTimeout` i `export_shape` (oko jest ostatecznym pomiarem) |
+
+## Tokeny i biblioteka
+
 ```js
-const b = penpot.createBoard(); b.name = "Karta produktu"; b.resize(360, 10);
-b.fills = [{ fillColor: "#FFFFFF", fillOpacity: 1 }];
-const f = b.addFlexLayout(); f.dir = "column"; f.rowGap = 12;
-f.verticalPadding = 24; f.horizontalPadding = 24; f.verticalSizing = "auto";
-const tytul = penpot.createText("Nazwa produktu"); tytul.fontSize = 24; b.appendChild(tytul);
-await penpot.waitForLayoutUpdate();
-return { id: b.id, wys: b.height };
+const kat = penpot.library.local.tokens;
+const zestaw = kat.sets.find(s => s.name === "marka") ?? kat.addSet({ name: "marka" });
+if (!zestaw.active) zestaw.toggleActive();
+zestaw.addToken({ type: "color", name: "kolor.tusz", value: "#16213A" });      // także "spacing", "sizing", "borderRadius"...
+const t = zestaw.tokens.find(x => x.name === "kolor.tusz");
+ksztalt.applyToken(t, ["fill"]);   // po ok. 0,5 s ksztalt.fills ma wartość tokenu, a ksztalt.tokens = { fill: "kolor.tusz" }
 ```
-Sygnatury potwierdzone w `penpot_api_info` (02.10.2026): `createBoard(): Board`, `createText(text): Text | null`
-(sprawdzaj `null`), `FlexLayout.verticalSizing: "fill" | "auto" | "fix"`, `rowGap`, `verticalPadding`.
-`waitForLayoutUpdate` opisuje `high_level_overview` (nie ma go w typie `Penpot` — jest dodawane przez środowisko wtyczki).
+
+`applyToken` jest asynchroniczne. Kolory biblioteki (panel zasobów): `penpot.library.local.createColor()` z `name` i `color`.
+Nazwy tokenów z kropką tworzą grupy (`kolor.tusz`, `odstep.m`); referencje `{kolor.tusz}` w wartościach innych tokenów.
+
+## Komponenty i warianty
+
+```js
+const komp = penpot.library.local.createComponent([plansza]);   // plansza staje się wzorcem (main)
+komp.name = "Znacznik statusu/Pilna";                           // ścieżka/nazwa
+const egzemplarz = komp.instance();                             // wstaw do układu: rodzic.appendChild(egzemplarz)
+const kontenerWariantow = penpot.createVariantFromComponents(trzyKomponenty.map(c => c.mainInstance()));
+```
 
 ## Praca w cudzym projekcie
 
-1. Najpierw **czytaj**: struktura strony, nazwy plansz, biblioteka kolorów/typografii, tokeny
-   (`penpotUtils.tokenOverview()`). Zwracaj zwięzłe podsumowania, nie całe drzewa.
-2. Zmieniaj **na kopii lub nowej planszy**, dopóki człowiek nie zaakceptuje; nazywaj elementy
-   semantycznie („Przycisk/Główny”, nie „Rectangle 12”).
-3. Używaj kolorów i typografii **z biblioteki/tokenów** projektu, nie wpisanych na sztywno —
-   inaczej projekt traci spójność. Brakuje wartości → zapytaj, nie zgaduj (zasada z dokumentacji serwera).
-4. Po każdej zmianie **obejrzyj wynik**: `export_shape` (PNG) i porównaj z intencją; sprawdź kontrast
-   tekstu (`apca-kontrast`).
-5. Duże operacje dziel na kroki i zapisuj stan w `storage` — jedno wywołanie ma limit czasu.
+1. Najpierw czytaj: strony, nazwy plansz, biblioteka kolorów i typografii, tokeny (`penpotUtils.tokenOverview()`); zwracaj streszczenia, nie drzewa.
+2. Zmieniaj na nowej planszy, dopóki człowiek nie zaakceptuje; nazywaj semantycznie („Przycisk/Główny”, nie „Rectangle 12”).
+3. Używaj kolorów i typografii z biblioteki i tokenów projektu, nie wartości wpisanych na sztywno. Brakuje wartości: zapytaj.
+4. Po każdej zmianie `export_shape` i obejrzyj PNG; długie operacje dziel na kroki (limit czasu jednego wywołania).
 
 ---
 

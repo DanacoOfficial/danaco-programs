@@ -4,10 +4,12 @@
 # program: penpot-mcp
 # plik: scripts/mcp-klient.py
 """Minimalny klient MCP (Streamable HTTP, odpowiedzi SSE) — diagnostyka i wywołania narzędzi bez klienta AI.
-Użycie: python3 mcp_klient.py URL lista
-        python3 mcp_klient.py URL wywolaj NARZEDZIE '{"arg": "wartość"}'
-URL np. http://127.0.0.1:4401/mcp. Sprawdzone 02.10.2026 z penpot-mcp."""
-import json, sys, urllib.request
+Użycie: mcp-klient.py URL lista
+        mcp-klient.py URL wywolaj NARZEDZIE '{"arg": "wartość"}'
+        mcp-klient.py URL kod PLIK.js            (execute_code z pliku)
+        mcp-klient.py URL eksport ID PLIK.png    (export_shape do pliku; ID także 'page' albo 'selection')
+URL np. http://127.0.0.1:12130/mcp. Sprawdzone 10.10.2026 z penpot-mcp 2.17."""
+import json, os, sys, urllib.request
 url, cmd = sys.argv[1], sys.argv[2]
 sesja = {}
 def rpc(method, params, id_=1):
@@ -25,7 +27,13 @@ if cmd == "lista":
     for t in rpc("tools/list", {}, 2)["result"]["tools"]:
         print(t["name"], "-", list(t.get("inputSchema", {}).get("properties", {}).keys()))
 else:
-    w = rpc("tools/call", {"name": sys.argv[3], "arguments": json.loads(sys.argv[4] if len(sys.argv) > 4 else "{}")}, 3)
+    if cmd == "kod":
+        nazwa, arg = "execute_code", {"code": open(sys.argv[3], encoding="utf-8").read()}
+    elif cmd == "eksport":
+        nazwa, arg = "export_shape", {"shapeId": sys.argv[3], "format": sys.argv[4].rsplit(".", 1)[-1], "filePath": os.path.abspath(sys.argv[4])}
+    else:
+        nazwa, arg = sys.argv[3], json.loads(sys.argv[4] if len(sys.argv) > 4 else "{}")
+    w = rpc("tools/call", {"name": nazwa, "arguments": arg}, 3)
     if "error" in w: print("BŁĄD:", w["error"]); sys.exit(1)
     for c in w["result"]["content"]:
         print(c.get("text", c))
