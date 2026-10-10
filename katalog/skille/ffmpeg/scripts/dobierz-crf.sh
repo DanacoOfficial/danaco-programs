@@ -12,7 +12,7 @@ we="$1"; kodek="$2"; cel="$3"; dlugosc="${4:-8}"; watki="${5:-4}"
 case "$kodek" in
   x264) nisko=16; wysoko=34 ;;
   x265) nisko=18; wysoko=38 ;;
-  av1)  nisko=20; wysoko=50 ;;
+  av1)  nisko=20; wysoko=63 ;;
   *) echo "kodek: x264, x265 albo av1" >&2; exit 2 ;;
 esac
 kat=$(mktemp -d "${TMPDIR:-/tmp}/dobierz-crf.XXXXXX")

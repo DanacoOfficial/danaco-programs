@@ -1,6 +1,6 @@
 ---
 name: ffmpeg
-description: "Koduje, tnie, skaluje, filtruje i łączy wideo oraz dźwięk na serwerze Danaco (FFmpeg 9.0.2: H.264, H.265, AV1 przez SVT-AV1 4.2, VVC, VP9, Opus, AAC, VMAF, drawtext, napisy libass, loudnorm). Używaj zawsze, gdy zadanie dotyczy konwersji formatu, kompresji filmu na stronę albo do sieci społecznościowych, wycięcia fragmentu, zmiany rozdzielczości, wersji pionowej 9:16, wypalenia napisu lub tekstu w obraz, wyciągnięcia dźwięku, normalizacji głośności, sklejenia klipów, klatki podglądu albo pomiaru jakości VMAF — także gdy użytkownik nie wymienia FFmpeg, tylko mówi o filmie, nagraniu, MP4 czy webm."
+description: "Montaż i wykończenie filmu z wiersza poleceń (FFmpeg 9.0.2: H.264, H.265, AV1/SVT-AV1, VMAF, SSIM, xfade, libass, loudnorm, lut3d). Używaj zawsze, gdy zadanie dotyczy filmu, nagrania, MP4 lub webm: cięcie z rekompresją i bez, sklejanie klipów, przejścia, napisy wypalone i miękkie z polskimi znakami, głośność EBU R128, kolor i LUT, kodowanie do sieci z doborem CRF przez pomiar VMAF (najmniejszy plik przy zadanej jakości), wersje 9:16, 1:1 i 4:5 pod media społecznościowe, miniatury i arkusze klatek do oceny wzrokiem — także gdy użytkownik nie wymienia FFmpeg."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,59 +11,58 @@ metadata:
   wersja-programu: "n9.0.2-3-ga5923073bf-20260923"
 ---
 
-# ffmpeg
+# ffmpeg — montaż i wykończenie filmu
 
-FFmpeg to podstawowe narzędzie serwera do każdej pracy na treści wideo i audio: dekoduje prawie
-każdy format, przepuszcza obraz i dźwięk przez graf filtrów i koduje wynik wybranym koderem. Ten
-plik jest rdzeniem paczki; szczegóły kodeków i filtrów leżą w `references/` (sekcja „Pliki paczki”).
+FFmpeg 9.0.2 (build BtbN) jest jedynym programem serwera, który dekoduje i koduje próbki: każdy film
+przechodzi przez niego przed dostawą. Ta paczka uczy kolejności pracy i pętli „zakoduj próbkę, zmierz,
+obejrzyj, popraw”, bo agent bez niej zwykle: zgaduje CRF, nie sprawdza klatek, przycina pion na środek
+i wypala napisy w rozmiarze, który w pionie zasłania pół ekranu.
 
-## 1. Kiedy ffmpeg, a kiedy inny program
+## 1. Jak myśleć o zadaniu
+
+1. **Wynik ma odbiorcę.** Strona z `<video>`, Reels, mail do klienta i archiwum to cztery różne zlecenia
+   (kodek, rozmiar, GOP). Ustal odbiorcę, zanim wybierzesz CRF.
+2. **Kolejność jest stała** i każdy etap kodujesz raz: cięcie → montaż i przejścia → kolor → napisy →
+   głośność → kodowanie końcowe. Każde pośrednie kodowanie traci jakość; wynik pośredni trzymaj w FFV1,
+   `-c:v libx264 -crf 14` albo ProRes, a końcowe kodowanie robisz jedno (`references/przeplyw-pracy.md`).
+3. **Mierz, nie zgaduj.** Rozmiar, czas kodowania i VMAF/SSIM wypisuje `scripts/dobierz-crf.sh`;
+   próg jakości wynika z odbiorcy (`references/kodowanie-do-sieci.md`).
+4. **Obejrzyj wynik.** Kod wyjścia 0 niczego nie gwarantuje. Arkusz klatek (`scripts/arkusz-klatek.sh`)
+   oglądasz narzędziem Read: ucięty napis, czarna klatka, przepalenie, złe proporcje widać od razu.
+
+## 2. Kiedy ffmpeg, a kiedy inny program
 
 | Zadanie | Program | Dlaczego |
 |---|---|---|
-| konwersja, kompresja, cięcie z dokładnością do klatki, skalowanie, filtry, tekst w obrazie | `ffmpeg` | jedyny program, który dekoduje i koduje próbki |
-| odczyt parametrów pliku (kodek, czas, ścieżki) | `ffprobe` | szybszy i daje JSON |
-| najmniejszy plik AV1 przy zadanym VMAF | `ab-av1` | sam szuka CRF na próbkach |
-| długi film AV1 kodowany po scenach na wielu rdzeniach | `av1an` | dzieli na sceny i koduje równolegle |
-| liczby VMAF/PSNR/SSIM klatka po klatce do JSON/CSV | `ffmpeg-quality-metrics` | gotowe statystyki i percentyle |
-| ścieżki, flagi, rozdziały w MKV bez przekodowania | `mkvmerge`, `mkvpropedit` | bezstratnie, poprawne flagi |
-| napisy jako ścieżka w MP4, DASH z MP4 | `MP4Box` | pełna kontrola kontenera ISOBMFF |
-| HLS/DASH z wieloma jakościami i szyfrowaniem | `shaka-packager` | pakowanie, manifesty, CENC |
-| przesunięcie, scalanie, czyszczenie plików SRT | `srt` | operacje na tekście napisów |
-| głośność wielu plików jednym poleceniem | `ffmpeg-normalize` | dwuprzebiegowy loudnorm wsadowo |
-| transkrypcja mowy | `whisperx` | filtr `whisper` jest w tym buildzie wyłączony |
+| cięcie, sklejanie, filtry, kolor, napisy, kodowanie | `ffmpeg` | cały potok w jednym grafie filtrów |
+| parametry pliku (kodek, czas, ścieżki, GOP) | `ffprobe` | JSON i filtry `-show_entries` |
+| automatyczny dobór CRF AV1 pod próg VMAF na całym filmie | `ab-av1` | własna pętla; do krótkiej próbki wystarcza `scripts/dobierz-crf.sh` |
+| długi film AV1 kodowany po scenach na wielu rdzeniach | `av1an` | dzieli na sceny |
+| VMAF klatka po klatce, percentyle, CSV | `ffmpeg-quality-metrics` | gotowe statystyki |
+| ścieżki, rozdziały, flagi w MKV bez przekodowania | `mkvmerge`, `mkvpropedit` | bezstratnie |
+| napisy w MP4 z pełną kontrolą flag, DASH z MP4 | `MP4Box` | ISOBMFF |
+| HLS/DASH z wieloma jakościami i szyfrowaniem | `shaka-packager` | pakowanie, manifesty |
+| głośność wielu plików wsadowo | `ffmpeg-normalize` | dwuprzebiegowy loudnorm |
+| ruchoma grafika, tytuły, zwiastun z kodu | `hyperframes` | to on renderuje kompozycję; ffmpeg kończy potok (`references/integracje.md`) |
+| film generowany modelem | `fastwan`, `depthflow` | wynik wchodzi do ffmpeg jako klip źródłowy |
+| transkrypcja | `whisperx` | filtr `whisper` jest wyłączony w buildzie |
 
-## 2. Instalacja i wersja
+## 3. Zasady, które oszczędzają błędów
 
-| Element | Wartość |
-|---|---|
-| polecenie | `ffmpeg` → `/danaco-nexus/danaco-programs/wideo/ffmpeg-9/program/bin/ffmpeg` |
-| alias | `ffmpeg9` (ten sam plik, nazwa z czasów dwóch wersji) |
-| wersja | `n9.0.2-3-ga5923073bf-20260923` (build BtbN) |
-| kodery wideo | `libx264`, `libx265`, `libsvtav1` (SVT-AV1 4.2), `libaom-av1`, `librav1e`, `libvpx-vp9`, `libvvenc` (H.266) |
-| kodery audio | `aac`, `libopus`, `libmp3lame`, `flac`, `libvorbis` |
-| filtry ważne w praktyce | `libvmaf`, `xpsnr`, `drawtext`, `subtitles`/`ass`, `loudnorm`, `zscale`, `libplacebo`, `vidstab`, `frei0r` |
-| brak | filtr `whisper` (`--disable-whisper`) |
-| druga kopia | `/usr/bin/ffmpeg` 8.0.1 (Ubuntu) bez `libvmaf` i `libvvenc` — wywoływana tylko pełną ścieżką |
-
-Dostępność filtra lub kodera sprawdzaj zawsze na serwerze, nie w dokumentacji ogólnej:
-`ffmpeg -hide_banner -filters | grep NAZWA`, `ffmpeg -hide_banner -encoders | grep NAZWA`.
-
-## 3. Zasady pracy, które oszczędzają błędów
-
-1. W skryptach zawsze `-nostdin` — bez tego ffmpeg w pętli `while read` zjada wejście pętli.
-2. `-v error` (albo `-loglevel error`) i `-y` w automatyzacji; baner i postęp tylko przy pracy ręcznej.
-3. Najpierw 5–10 s próby (`-t 10`) i pomiar, potem całość — liczby z tabel są punktem startu.
-4. Długie kodowania: `nice -n 10`, ograniczone wątki (`-threads 8`, SVT `-svtav1-params lp=6`,
-   x265 `-x265-params pools=8`), bo serwer jest współdzielony przez wielu agentów.
-5. Film na stronę i telefon: `-pix_fmt yuv420p` (AV1: `yuv420p10le`), `-movflags +faststart`,
-   dźwięk 48 kHz. Bez `yuv420p` materiał 4:2:2/4:4:4 nie odtworzy się w przeglądarce.
-6. Plik wynikowy zawsze sprawdź `ffprobe` (kodek, czas, liczba ścieżek), a obraz — klatką PNG
-   (przepis 7), bo kod wyjścia 0 nie gwarantuje poprawnej treści.
+1. W skryptach `-nostdin`, `-v error`, `-y`; baner i postęp tylko przy pracy ręcznej.
+2. Próbka 5–10 s ze środka filmu zanim ruszysz całość; liczby z tej paczki są punktem startu, nie wyrokiem
+   — zależą od materiału (ziarno i szum potrafią zjeść całą przewagę AV1, tabela w `kodowanie-do-sieci.md`).
+3. Długie kodowania: `nice -n 10`, najwyżej 8 wątków (`-threads 8`, SVT `lp=8`, x265 `pools=8`); serwer jest
+   współdzielony. Wynik 10-minutowy i dłuższy przez `nohup … -progress postep.txt` (`references/przeplyw-pracy.md`).
+4. Do sieci: `-pix_fmt yuv420p` (AV1 i HEVC 10 bit: `yuv420p10le`), `-movflags +faststart`, dźwięk 48 kHz,
+   `setsar=1`, klatka kluczowa co 2 s (`-g` = 2 × kl./s).
+5. Opcje wejściowe (`-ss`, `-t`) przed `-i` przewijają szybko; po `-i` dekodują do punktu (wolno, ale dokładnie).
+6. FFmpeg 9 nie ma opcji `-vsync` (jest `-fps_mode`). Dostępność filtra: `ffmpeg -hide_banner -filters | grep NAZWA`.
+7. Obraz, który ocenia człowiek, ma przechodzić przez `references/kryteria-jakosci.md` przed oddaniem.
 
 ## 4. Przepisy
 
-Każdy przepis tworzy sobie materiał generatorem `lavfi` i działa w pustym katalogu.
+Każdy przepis tworzy sobie materiał generatorem `lavfi` i działa w pustym katalogu; `SKILL_DIR` to katalog paczki.
 
 ### Przepis 1. Uniwersalny MP4 (H.264 + AAC) na stronę i dla klienta
 
@@ -76,10 +75,9 @@ ffprobe -v error -show_entries stream=codec_name,pix_fmt -of csv=p=0 wynik.mp4
 # oczekiwane: aac
 ```
 
-`-g 50` przy 25 kl./s daje klatkę kluczową co 2 s (przewijanie, platformy). CRF 23 to bezpieczne
-ustawienie domyślne; CRF 18 kosztuje ok. 70% więcej bitów za 1,6 pkt VMAF (references/kodeki-i-jakosc.md).
+`-g 50` przy 25 kl./s to klatka kluczowa co 2 s. CRF 23 to ustawienie domyślne; progi i koszty: `references/kodowanie-do-sieci.md`.
 
-### Przepis 2. AV1 (SVT-AV1) do MP4 z dźwiękiem Opus
+### Przepis 2. AV1 (SVT-AV1) z dźwiękiem Opus
 
 ```bash przepis
 ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=640x360:r=25:d=3 -f lavfi -i sine=f=440:d=3 \
@@ -90,25 +88,35 @@ ffprobe -v error -show_entries stream=codec_name,pix_fmt -of csv=p=0 av1.mp4
 # oczekiwane: opus
 ```
 
-Biblioteka SVT-AV1 4.2 wypisuje kilkanaście wierszy `Svt[info]` mimo `-v error` — wycisza je
-zmienna `SVT_LOG=1`. Preset 8 to rozsądny kompromis; 10 i więcej tylko do podglądów.
+SVT-AV1 wypisuje wiersze `Svt[info]` mimo `-v error`; wycisza je zmienna `SVT_LOG=1`.
 
-### Przepis 3. Pomiar jakości VMAF względem wzorca
+### Przepis 3. Pomiar VMAF i SSIM względem wzorca
 
 ```bash przepis
 ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=320x240:r=25:d=2 -c:v ffv1 wzorzec.mkv
 ffmpeg -nostdin -v error -y -i wzorzec.mkv -c:v libx264 -crf 30 -pix_fmt yuv420p proba.mp4
 ffmpeg -nostdin -hide_banner -nostats -i proba.mp4 -i wzorzec.mkv -lavfi \
- "[0:v]format=yuv420p,setpts=PTS-STARTPTS[a];[1:v]format=yuv420p,setpts=PTS-STARTPTS[b];[a][b]libvmaf=n_threads=4" \
- -f null - 2>&1 | grep 'VMAF score'
+ "[0:v]format=yuv420p,setpts=PTS-STARTPTS[a];[1:v]format=yuv420p,setpts=PTS-STARTPTS[b];[a][b]libvmaf=n_threads=4:feature=name=float_ssim" \
+ -f null - 2>&1 | grep -E 'VMAF score|SSIM'
 # oczekiwane: VMAF score:
 ```
 
-Pierwsze wejście to plik badany, drugie wzorzec; rozdzielczość i liczba klatek muszą się zgadzać
-(inaczej najpierw `scale`). `format=yuv420p` po obu stronach jest konieczne przy porównaniu AV1
-10-bit z 8-bitowym wzorcem. Statystyki klatek i percentyle daje `ffmpeg-quality-metrics`.
+Pierwsze wejście to plik badany, drugie wzorzec; rozdzielczość i liczba klatek muszą się zgadzać (inaczej
+najpierw `scale`). `format=yuv420p` po obu stronach jest konieczne przy AV1 10-bit wobec wzorca 8-bit.
 
-### Przepis 4. Tekst w obrazie z polskimi znakami (drawtext z pliku)
+### Przepis 4. Dobór CRF pod próg VMAF (najmniejszy plik przy zadanej jakości)
+
+```bash przepis
+# limit: 240
+ffmpeg -nostdin -v error -y -f lavfi -i "mandelbrot=s=640x360:r=25:end_scale=0.3" -t 4 -c:v libx264 -crf 14 -pix_fmt yuv420p zrodlo.mp4
+"$SKILL_DIR/scripts/dobierz-crf.sh" zrodlo.mp4 x264 94 3 4
+# oczekiwane: WYBRANE crf=
+```
+
+Skrypt tnie próbkę ze środka, szuka połówkowo najwyższego CRF z VMAF ≥ cel i wypisuje tabelę: rozmiar,
+czas, VMAF średni, VMAF najgorszej klatki, SSIM. Na prawdziwy film daj próbkę 6–10 s (`references/kodowanie-do-sieci.md`).
+
+### Przepis 5. Tekst w obrazie z polskimi znakami (drawtext z pliku)
 
 ```bash przepis
 F=/danaco-nexus/danaco-programs/zasoby/kroje/IBMPlexMono-Bold.ttf
@@ -120,66 +128,70 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 tekst.mp4
 # oczekiwane: 2.0
 ```
 
-Treść z pliku (`textfile=…:expansion=none`) nie wymaga cytowania dwukropków, procentów
-i apostrofów. Rozmiar podawaj względem wysokości (`h*0.06`), żeby filtr działał w każdej
-rozdzielczości. Bez `fontfile=` filtr bierze domyślny krój z fontconfig — zawsze wskazuj krój
-z polskimi znakami z `/danaco-nexus/danaco-programs/zasoby/kroje`.
+Treść z pliku (`textfile=…:expansion=none`) nie wymaga cytowania `:`, `%` i apostrofów. Rozmiar względem
+wysokości (`h*0.06`) działa w każdej rozdzielczości. Zawsze `fontfile=` z `zasoby/kroje`.
 
-### Przepis 5. Wypalenie napisów SRT (libass)
+### Przepis 6. Napisy wypalone w pionie 9:16, rozmiar w pikselach
+
+```bash przepis
+K=/danaco-nexus/danaco-programs/zasoby/kroje
+printf '1\n00:00:00,200 --> 00:00:01,800\nZażółć gęślą jaźń —\nkażdy znak na miejscu\n' > napisy.srt
+ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=540x960:r=25:d=2 -vf \
+ "subtitles=napisy.srt:fontsdir=$K:force_style='FontName=Figtree,Bold=1,FontSize=29,Outline=2,Shadow=0,MarginV=210,MarginL=45,MarginR=45,PlayResX=540,PlayResY=960'" \
+ -c:v libx264 -pix_fmt yuv420p pion-napisy.mp4
+ffmpeg -nostdin -v error -y -ss 1 -i pion-napisy.mp4 -frames:v 1 -update 1 klatka.png
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 klatka.png
+# oczekiwane: 540,960
+```
+
+`PlayResX/Y` równe wymiarom filmu zamieniają `FontSize` i marginesy na piksele (bez tego obowiązuje
+wysokość wirtualna 288 linii i napis wychodzi kilka razy za duży). Wzór: rozmiar ≈ 3% wysokości, dolny
+margines ≈ 22% wysokości w pionie (poniżej zasłania go interfejs aplikacji). Obejrzyj `klatka.png`.
+
+### Przepis 7. Napisy miękkie: MP4 (mov_text) i WebVTT
 
 ```bash przepis
 printf '1\n00:00:00,200 --> 00:00:01,800\nZażółć gęślą jaźń\n' > napisy.srt
-ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=640x360:r=25:d=2 \
- -vf "subtitles=napisy.srt:fontsdir=/danaco-nexus/danaco-programs/zasoby/kroje:force_style='FontName=IBM Plex Mono,FontSize=18,Outline=2'" \
- -c:v libx264 -pix_fmt yuv420p z-napisami.mp4
-ffprobe -v error -select_streams v -show_entries stream=codec_name -of csv=p=0 z-napisami.mp4
-# oczekiwane: h264
+ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=320x240:r=25:d=2 -c:v libx264 -pix_fmt yuv420p film.mp4
+ffmpeg -nostdin -v error -y -i film.mp4 -i napisy.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=pol miekkie.mp4
+ffmpeg -nostdin -v error -y -i napisy.srt napisy.vtt
+ffprobe -v error -show_entries stream=codec_name -of csv=p=0 miekkie.mp4
+head -1 napisy.vtt
+# oczekiwane: mov_text
+# oczekiwane: WEBVTT
 ```
 
-`FontSize` i `MarginV` są w jednostkach wysokości wirtualnej 288 linii, nie w pikselach — w pionie
-9:16 ten sam styl daje napis znacznie większy względem szerokości. Napisy jako ścieżkę (bez
-wypalania) dodaje `mkvmerge` albo `MP4Box`.
+Muxer MP4 oznacza napisy `default=1` i `-disposition` tego nie cofa; opcjonalne napisy to osobny `.vtt` albo `MP4Box`.
 
-### Przepis 6. Pion 9:16 z rozmytym tłem (bez ucinania treści)
+### Przepis 8. Cięcie: bez rekompresji i dokładne
 
 ```bash przepis
-ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=640x360:r=25:d=2 -filter_complex \
- "[0:v]split[a][b];[a]scale=360:640:force_original_aspect_ratio=increase,crop=360:640,gblur=sigma=20[tlo];[b]scale=360:-2[fg];[tlo][fg]overlay=(W-w)/2:(H-h)/2,setsar=1" \
- -c:v libx264 -crf 21 -pix_fmt yuv420p pion.mp4
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 pion.mp4
-# oczekiwane: 360,640
+ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=320x240:r=25:d=10 -f lavfi -i sine=d=10 -c:v libx264 -g 100 -pix_fmt yuv420p -c:a aac dlugi.mp4
+ffmpeg -nostdin -v error -y -ss 3 -i dlugi.mp4 -t 2 -c copy kopia.mp4
+ffmpeg -nostdin -v error -y -ss 3 -i dlugi.mp4 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac dokladny.mp4
+ffprobe -v error -show_entries format=duration -of csv=p=0 dokladny.mp4
+ffprobe -v error -select_streams v -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 dlugi.mp4 | tr '\n' ' '
+# oczekiwane: 2.0
+# oczekiwane: 4.000000
 ```
 
-Docelowo 1080×1920. Przycięcie do środka (`crop=ih*9/16:ih`) tylko wtedy, gdy obiekt jest w centrum
-kadru przez cały czas; `setsar=1` zapobiega rozciągnięciu obrazu na platformach.
+`-c copy` tnie na klatkach kluczowych (tu co 4 s): wynik `kopia.mp4` ma 2,16 s i zaczyna się przed
+żądanym punktem. Dokładny początek i koniec wymaga ponownego kodowania. Szczegóły: `references/ciecie-i-laczenie.md`.
 
-### Przepis 7. Klatka podglądu i siatka klatek do kontroli
-
-```bash przepis
-ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=640x360:r=25:d=4 -c:v libx264 -pix_fmt yuv420p film.mp4
-ffmpeg -nostdin -v error -y -ss 1.5 -i film.mp4 -frames:v 1 -update 1 klatka.png
-ffmpeg -nostdin -v error -y -i film.mp4 -vf "select='not(mod(n,10))',scale=213:-1,tile=3x3" -frames:v 1 -update 1 siatka.png
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 siatka.png
-# oczekiwane: 639,360
-```
-
-Obejrzyj PNG narzędziem Read: ucięty tekst, czarne klatki, napis na jasnym tle. `-ss` przed `-i`
-przewija szybko do najbliższej klatki kluczowej, a potem dekoduje do żądanego czasu.
-
-### Przepis 8. Sklejenie klipów o tych samych parametrach
+### Przepis 9. Sklejenie klipów z przejściami xfade i płynnym dźwiękiem
 
 ```bash przepis
-for n in 1 2; do ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=320x240:r=25:d=2 -c:v libx264 -pix_fmt yuv420p klip$n.mp4; done
-printf "file '%s'\n" klip1.mp4 klip2.mp4 > lista.txt
-ffmpeg -nostdin -v error -y -f concat -safe 0 -i lista.txt -c copy sklejone.mp4
+ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=1280x720:r=30:d=4 -f lavfi -i sine=f=330:d=4 -c:v libx264 -pix_fmt yuv420p -c:a aac a.mp4
+ffmpeg -nostdin -v error -y -f lavfi -i smptebars=s=640x480:r=25:d=4 -c:v libx264 -pix_fmt yuv420p b.mp4
+"$SKILL_DIR/scripts/zlacz-z-przejsciami.sh" sklejone.mp4 slideleft 0.8 a.mp4 b.mp4
 ffprobe -v error -show_entries format=duration -of csv=p=0 sklejone.mp4
-# oczekiwane: 4.0
+# oczekiwane: 7.2
 ```
 
-`concat` z `-c copy` działa tylko dla identycznych parametrów (kodek, rozdzielczość, kl./s,
-częstotliwość dźwięku). Klipy z różnych źródeł łącz filtrem `concat` z ponownym kodowaniem.
+Skrypt wyrównuje rozdzielczość, kl./s i format, dorabia ciszę klipom bez dźwięku i liczy przesunięcia
+(`offset` = suma długości − suma przejść). Dwa klipy po 4 s i przejście 0,8 s dają 7,2 s.
 
-### Przepis 9. Głośność EBU R128 w dwóch przebiegach
+### Przepis 10. Głośność EBU R128 w dwóch przebiegach
 
 ```bash przepis
 ffmpeg -nostdin -v error -y -f lavfi -i "sine=f=440:d=3,volume=0.1" -f lavfi -i testsrc2=s=320x240:r=25:d=3 \
@@ -189,59 +201,70 @@ ffmpeg -nostdin -hide_banner -i glosny.mp4 -af ebur128 -f null - 2>&1 | grep -A1
 # oczekiwane: -16.0 LUFS
 ```
 
-Zmierzone: ton −41,8 LUFS → −16,0 LUFS w 0,9 s. Bez `aresample=48000` loudnorm w trybie
-dynamicznym oddaje 192 kHz. Wsadowo wygodniej `ffmpeg-normalize`.
+Ton −41,8 LUFS → −16,0 LUFS w 0,9 s. Cele i pułapki (jeden przebieg zmienia dynamikę): `references/glosnosc-i-kolor.md`.
 
-### Przepis 10. Wycięcie dokładnego fragmentu z dźwiękiem
+### Przepis 11. Kolor: tablica LUT i porównanie przed/po
 
 ```bash przepis
-ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=320x240:r=25:d=6 -f lavfi -i sine=d=6 -c:v libx264 -g 100 -pix_fmt yuv420p -c:a aac dlugi.mp4
-ffmpeg -nostdin -v error -y -ss 1.5 -i dlugi.mp4 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac fragment.mp4
-ffprobe -v error -show_entries format=duration -of csv=p=0 fragment.mp4
-# oczekiwane: 2.0
+ffmpeg -nostdin -v error -y -f lavfi -i "mandelbrot=s=640x360:r=25:end_scale=0.3" -t 2 -c:v libx264 -pix_fmt yuv420p zrodlo.mp4
+"$SKILL_DIR/scripts/generuj-lut.py" cieple cieple.cube
+ffmpeg -nostdin -v error -y -i zrodlo.mp4 -vf "split[a][b];[b]lut3d=cieple.cube:interp=tetrahedral[c];[a][c]hstack" -frames:v 1 -update 1 przed-po.png
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 przed-po.png
+# oczekiwane: 1280,360
 ```
 
-Cięcie z `-c copy` jest natychmiastowe, ale zaczyna się od poprzedniej klatki kluczowej (przy GOP
-4 s fragment zaczyna się nawet 4 s wcześniej). Dokładny początek wymaga ponownego kodowania.
+Obejrzyj `przed-po.png`. Własną tablicę `.cube` z kolorysty wczytuje ten sam filtr `lut3d`.
 
-## 5. Zmierzone czasy (danaco-nexus, 10.10.2026, obciążenie serwera 60–250)
+### Przepis 12. Wersje pod media społecznościowe i arkusz klatek
 
-Materiał: 10 s `testsrc2` 1280×720 25 kl./s, wzorzec FFV1 (14 MB).
+```bash przepis
+ffmpeg -nostdin -v error -y -f lavfi -i testsrc2=s=1280x720:r=25:d=3 -f lavfi -i sine=d=3 -c:v libx264 -pix_fmt yuv420p -c:a aac zrodlo.mp4
+"$SKILL_DIR/scripts/format-spolecznosciowy.sh" zrodlo.mp4 pion.mp4 9x16 tlo
+"$SKILL_DIR/scripts/format-spolecznosciowy.sh" zrodlo.mp4 kwadrat.mp4 1x1 kadr
+"$SKILL_DIR/scripts/arkusz-klatek.sh" pion.mp4 arkusz.png 4 4 270
+for f in pion.mp4 kwadrat.mp4; do ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$f"; done
+# oczekiwane: 1080,1920
+# oczekiwane: 1080,1080
+```
 
-| Ustawienia | Czas | Rozmiar | VMAF |
-|---|---:|---:|---:|
-| x264 medium CRF 23 | 8,4 s | 3,67 MB | 98,1 |
-| SVT-AV1 preset 8 CRF 35, 10 bit, `lp=8` | 7,6 s | 3,31 MB | 97,1 |
-| x265 medium CRF 26, 10 bit | 16,5 s | 3,13 MB | 96,8 |
-| VMAF jednego wariantu (`n_threads=8`) | 4,8–14,8 s | — | — |
-
-Na bezczynnym serwerze te same operacje są 2–4 razy szybsze. Materiał z kamery (szum, ziarno)
-potrzebuje przy tym samym CRF ok. 1,5–2 razy więcej bitów niż obraz syntetyczny.
-
-## 6. Pułapki
+## 5. Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | pętla `while read` kończy się po pierwszym pliku | ffmpeg czyta stdin | `-nostdin` |
 | plik nie gra w przeglądarce lub telefonie | 4:2:2/4:4:4 albo RGB | `-pix_fmt yuv420p` |
-| odtwarzanie startuje dopiero po pobraniu całości | indeks `moov` na końcu | `-movflags +faststart` |
-| `No option name near …` w drawtext | `:` `'` `%` w treści `text=` | `textfile=…:expansion=none` (przepis 4) |
+| odtwarzanie startuje dopiero po pobraniu całości | `moov` na końcu | `-movflags +faststart` |
+| `No option name near …` w drawtext | `:` `'` `%` w `text=` | `textfile=…:expansion=none` |
 | prostokąty zamiast polskich liter | krój bez glifów | `fontfile=` z `zasoby/kroje`, kontrola klatką |
-| `libvmaf` bez wyniku | różne formaty pikseli lub rozdzielczości | `format=yuv420p`, `scale` (przepis 3) |
-| `error code: -22` przy `vstack`/`hstack` | różne wymiary łączonych strumieni | wyrównaj `scale=W:H` |
+| napisy kilka razy za duże w pionie | wysokość wirtualna 288 linii | `PlayResX/Y` = wymiary filmu (przepis 6) |
+| `libvmaf` bez wyniku | różne formaty lub rozdzielczości | `format=yuv420p`, `scale` (przepis 3) |
+| `error code: -22` przy `xfade`, `vstack` | różne wymiary, kl./s albo SAR strumieni | wyrównaj `scale`, `fps`, `setsar=1` (skrypt montażu) |
+| `xfade`: przejście „ucina” film | `offset` liczony w czasie klipu zamiast w czasie wyniku poprzedniego etapu | `offset` = długość poprzedniego wyniku − czas przejścia |
 | dźwięk 192 kHz po loudnorm | tryb dynamiczny | `aresample=48000` |
-| obraz rozciągnięty na platformie | SAR różny od 1 | `setsar=1` |
-| `No such filter: 'whisper'` | build z `--disable-whisper` | `whisperx` |
-| dziesiątki wierszy `Svt[info]` | dziennik biblioteki SVT-AV1 | `SVT_LOG=1` |
-| fragment zaczyna się za wcześnie po `-c copy` | cięcie na klatce kluczowej | ponowne kodowanie (przepis 10) |
+| fragment zaczyna się za wcześnie po `-c copy` | cięcie na klatce kluczowej | ponowne kodowanie (przepis 8) |
+| AV1 wychodzi większy niż H.264 | ziarno i szum nie kompresują się | zmierz (przepis 4), przy szumie zostań przy H.264 |
+| dziesiątki wierszy `Svt[info]` | dziennik biblioteki | `SVT_LOG=1` |
+| `No such filter: 'whisper'` | build bez whisper | `whisperx` |
 
-## 7. Pliki paczki
+## 6. Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/kodeki-i-jakosc.md` | wybór kodeka, CRF, presetu i progu VMAF; porównanie H.264, H.265 i AV1; ciąg `codecs` do HTML; kodowanie w tle z postępem |
-| `references/filtry-i-formaty.md` | zasady dobrego napisu, formaty platform społecznościowych, monitory obrazu (waveform, vectorscope), napisy jako ścieżka w MP4, diagnostyka komunikatów |
-| `scripts/loudnorm-dwuprzebiegowy.sh` | normalizacja głośności pojedynczego pliku do zadanego LUFS i szczytu (przepis 9) |
+| `references/przeplyw-pracy.md` | od zlecenia do pliku: kolejność etapów, formaty pośrednie, kodowanie w tle, lista decyzji |
+| `references/ciecie-i-laczenie.md` | cięcie z rekompresją i bez, klatki kluczowe, concat, przejścia xfade (lista nazw, czasy, dźwięk) |
+| `references/napisy.md` | napisy wypalone i miękkie, polskie znaki, krój, styl ASS, rozmiary w pionie i poziomie, WebVTT |
+| `references/glosnosc-i-kolor.md` | loudnorm i cele platform, pomiar ebur128; korekta barw, LUT, waveform i vectorscope |
+| `references/kodowanie-do-sieci.md` | wybór kodeka i CRF pomiarem VMAF/SSIM: zmierzone tabele, progi jakości, ciąg `codecs`, GOP pod HLS |
+| `references/formaty-spolecznosciowe.md` | 9:16, 1:1, 4:5: pola bezpieczne, tło, kadr, napisy, limity |
+| `references/kryteria-jakosci.md` | po czym poznać film dobry i słaby; progi liczbowe; lista kontrolna przed oddaniem |
+| `references/bledy-typowe-agenta.md` | czego agent nie robi albo robi źle, złe → dobre |
+| `references/integracje.md` | współpraca z hyperframes, fastwan, depthflow, shaka-packager, python-ocena, ab-av1 |
+| `scripts/dobierz-crf.sh` | najwyższy CRF spełniający VMAF; tabela rozmiar/czas/VMAF/SSIM (przepis 4) |
+| `scripts/arkusz-klatek.sh` | siatka klatek z czasami do oceny wzrokiem (przepis 12) |
+| `scripts/zlacz-z-przejsciami.sh` | klipy → jeden film z przejściami xfade i acrossfade (przepis 9) |
+| `scripts/format-spolecznosciowy.sh` | wersje 9x16, 1x1, 4x5 z tłem rozmytym albo kadrem (przepis 12) |
+| `scripts/generuj-lut.py` | tablice `.cube` cieple, chlodne, kontrast, wyblakle (przepis 11) |
+| `scripts/loudnorm-dwuprzebiegowy.sh` | normalizacja pliku do LUFS i szczytu (przepis 10) |
 
 ---
 
