@@ -21,8 +21,10 @@ przed zrzutem, albo gdy ustalasz, kiedy i jak zatwierdzać nowe wzorce.
 | kursor w polu tekstowym | migający pasek | `caret-color: transparent` w tym samym stylu |
 | fonty ładowane asynchronicznie | inna szerokość tekstu | `await page.evaluate(() => document.fonts.ready)` w `onReady.js`; fonty lokalne zamiast CDN |
 | obrazy `loading=lazy`, treść doładowywana | puste miejsca | `readySelector`, `readyEvent`, `delay`, przewinięcie strony w `onReady.js` |
-| reklamy, analityka, widżety | losowe treści | `onBeforeScript` z `page.setRequestInterception(true)` i odrzuceniem żądań |
+| reklamy, analityka, widżety | losowe treści | `onBeforeScript` z `page.setRequestInterception(true)` i odrzuceniem żądań (gotowy: `assets/onBefore-stabilizacja.js`, zamraża też `Date` i `Math.random`) |
 | inny system, przeglądarka, fonty systemowe | różnice w całym tekście | wzorce generowane w tym samym środowisku co test (ten sam serwer albo obraz CI) |
+
+Gotowe haki: `assets/onBefore-stabilizacja.js` i `assets/onReady-stabilizacja.js`, kopiowane przez `scripts/generuj-konfiguracje.py`. Pomiar stabilności: `scripts/stabilnosc.sh backstop.json 3`.
 
 Zasada: test bez zmian w kodzie musi być zielony 3 razy pod rząd, zanim uznasz konfigurację za gotową.
 Niestabilny test uczy zatwierdzać różnice bez patrzenia — wtedy nie łapie żadnej regresji.
@@ -37,7 +39,7 @@ Niestabilny test uczy zatwierdzać różnice bez patrzenia — wtedy nie łapie 
 
 Granulacja decyduje o czułości: zmiana promienia przycisku 6 → 10 px dała w zrzucie sekcji `.karty`
 0,12–0,15% różnicy (błąd przy progu 0), a w zrzucie całej strony mieściła się w progu 0,1%
-(sprawdzone 10.10.2026, przepis „Regresja promienia”). Komponenty zrzucaj osobno.
+(sprawdzone 10.10.2026, przepis „Regresja promienia”). Komponenty zrzucaj osobno. Bez `resembleOutputOptions.usePreciseMatching` backstop widzi różnice dopiero od 0,01%; pełne progi i klasy: `references/kryteria-jakosci.md`.
 
 ## 3. Haki
 
