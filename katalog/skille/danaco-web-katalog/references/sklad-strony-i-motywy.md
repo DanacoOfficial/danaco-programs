@@ -19,7 +19,7 @@ motyw do branży i marki klienta albo przygotowujesz witrynę z presetu do oddan
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | własny system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 976 aktualnych szablonów stron i 15 527 bloków z 49 bibliotek (pozycje wycofane są ukryte) |
 
 Cechy sekcji Kitu: sekcje nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po
 polsku, działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -31,7 +31,7 @@ polsku, działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KON
    zamiast pisać nową.
 2. **Kolekcja, gdy Kit nie ma odpowiednika.** Blok z kolekcji traktuj jako wzór: przepisz go na kontrakt
    Kitu (tokeny zamiast kolorów, `props` ze schematem, bez zewnętrznych skryptów). Wklejony bez zmian blok
-   daisyUI lub flowbite w witrynie z Kitu to drugi system stylów.
+   Mantine UI lub Chakra w witrynie z Kitu to drugi system stylów.
 3. **Od zera dopiero, gdy nic nie pasuje.** Nowa sekcja według `KONTRAKT.md` (pliki `Section.astro`,
    `schema.ts`, `example.json`, `meta.json`), żeby dało się ją dodać do Kitu.
 

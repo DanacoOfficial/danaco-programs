@@ -1,0 +1,27 @@
+# skill: maestro
+# danaco-id: danaco-id-1037
+# program: maestro
+# plik: assets/logowanie.yaml
+appId: pl.danaco.demo
+name: Logowanie i panel
+tags:
+  - dym
+env:
+  LOGIN: demo@example.pl
+  HASLO: zmien-przy-uruchomieniu
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Zaloguj się"
+- runFlow:
+    file: podprzeplyw-logowania.yaml
+    env:
+      LOGIN: ${LOGIN}
+      HASLO: ${HASLO}
+- extendedWaitUntil:
+    visible: "Panel główny"
+    timeout: 10000
+- takeScreenshot: panel-glowny
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `maestro` · danaco-id-1037 · plik `assets/logowanie.yaml`

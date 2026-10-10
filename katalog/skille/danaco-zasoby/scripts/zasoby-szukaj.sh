@@ -25,7 +25,7 @@ for wpis in \
   plik="${reszta%%:*}"
   klucz="${reszta##*:}"
   jq -r --arg f "$FRAZA" --arg r "$rodzaj" \
-    "$klucz[]? | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.sciezka // \"\")" \
+    "$klucz[]? | select((.wycofany // false) | not) | select(((.nazwa // \"\")+\" \"+(.opis // \"\")+\" \"+(.id // \"\")) | test(\$f; \"i\")) | \$r + \"\t\" + (.id // .nazwa) + \"\t\" + (.sciezka // \"\")" \
     "$plik" 2>/dev/null
 done
 

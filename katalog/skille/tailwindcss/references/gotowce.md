@@ -42,23 +42,23 @@ Kolejność zapytania: **Kit** (`danaco-web-katalog`, spójny system z motywami)
 ```bash
 bloki-ui szukaj cennik --framework html --limit 6        # lista: id, framework, nazwa, ścieżka
 bloki-ui szukaj pricing --framework react --limit 3      # nazwa angielska też działa
-bloki-ui pokaz hyperui/marketing-pricing/1 > blok.html   # kod z nagłówkiem
-bloki-ui kopiuj hyperui/marketing-pricing/1 ./sekcje     # plik do projektu
+bloki-ui pokaz mamba-ui/pricing/pricing1 > blok.html     # kod z nagłówkiem
+bloki-ui kopiuj mamba-ui/pricing/pricing1 ./sekcje       # plik do projektu
 bloki-ui kategorie --framework html                      # kategorie z liczbą bloków
 ```
 
 Wynik `szukaj` ma kolumny: id, framework, nazwa, ścieżka (oraz kolumnę metadanych). Brak wyników daje
 kod 1: spróbuj nazwy angielskiej albo frazy (`bento`, `testimonial`). Bloki Tailwind wymagają
-Tailwinda w projekcie — zbuduj CSS `tailwindcss` (skanuje skopiowane pliki). Bloki z biblioteki
-HyperUI to pełne dokumenty (`<html lang="en" class="dark">`): bierz samą sekcję.
+Tailwinda w projekcie — zbuduj CSS `tailwindcss` (skanuje skopiowane pliki). Bloki HTML
+z części bibliotek to pełne dokumenty z `lang="en"`: bierz samą sekcję.
 
-**Sprawdzone na serwerze** (`szukaj cennik --framework html`: 19 pozycji; porównanie trzech w pętli
-wariantów: `petla-wariantow.md`).
+**Sprawdzone na serwerze** (10.10.2026, po wycofaniu przestarzałych bibliotek: `szukaj cennik --framework html`
+zwraca 5 pozycji; porównanie trzech wariantów w pętli: `petla-wariantow.md`).
 
 ## `danaco-web-katalog`
 
 ```bash
-danaco-web-katalog statystyki                                  # Kit: 261 sekcji, 51 motywów; kolekcja: 17 649 bloków
+danaco-web-katalog statystyki                                  # Kit: 261 sekcji, 51 motywów; kolekcja: 15 527 bloków
 danaco-web-katalog szukaj cennik --json --limit 5               # tylko Kit; --kolekcja dodaje bloki zewnętrzne
 danaco-web-katalog szukaj formularz --kategoria contact --tryb dark --urzadzenie phone --json
 danaco-web-katalog pokaz pricing/billing-toggle --json          # pliki, schemat, przyklad_props, zrzuty

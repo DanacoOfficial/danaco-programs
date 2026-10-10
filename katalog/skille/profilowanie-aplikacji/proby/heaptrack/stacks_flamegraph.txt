@@ -1,2 +1,0 @@
-_dl_start_user;_dl_init::call_init (dl-init.c);_dl_init (dl-init.c);call_init (dl-init.c);0x717387abf8f6; 1
-main (wyciek.c); 1000

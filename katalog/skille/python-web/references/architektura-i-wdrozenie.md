@@ -1,8 +1,20 @@
-# python-web — architektura Wagtail, DRF, wdrożenie produkcyjne
+---
+skill: python-web
+danaco-id: danaco-id-1100
+program: python-web
+plik: references/architektura-i-wdrozenie.md
+temat: "Wagtail, DRF, różnice próby i produkcji, Celery, gunicorn kontra granian"
+---
+
+# Architektura Wagtail, DRF i wdrożenie produkcyjne
+
+## Kiedy czytać ten plik
+
+Sięgnij po ten plik, gdy projekt wymaga CMS (Wagtail), API obok widoków HTML (DRF), przejścia z próby na produkcję, wyboru brokera Celery albo wyboru gunicorn lub granian.
 
 ## Model stron Wagtail — dziedziczenie zamiast płaskich tabel
 
-Wagtail (SKILL.md przepisy 4.7/4.8) buduje CMS na modelu **stron jako drzewa** (nie płaskich
+Wagtail (sekcja 3 głównego pliku) buduje CMS na modelu **stron jako drzewa** (nie płaskich
 rekordów tabeli jak typowy CRUD) — każdy typ treści (artykuł, strona produktowa, strona kontaktowa)
 to KLASA Django dziedzicząca po `wagtail.models.Page`:
 
@@ -24,7 +36,7 @@ w projekcie z przepisu 4.5 przez przekierowanie 302 na `/admin/`).
 
 ## Django REST Framework — API programowe obok stron HTML
 
-Potwierdzony w środowisku (SKILL.md przepis 4.1b, DRF 3.18.1) pozwala wystawić te same dane co
+Potwierdzony w środowisku (sekcja 3 głównego pliku) pozwala wystawić te same dane co
 zwykłe widoki Django jako API JSON, bez przepisywania logiki biznesowej:
 
 ```python
@@ -60,7 +72,7 @@ prawdziwego wdrożenia u klienta różni się to w kilku miejscach:
 
 ## Celery na produkcji — od `filesystem://` do prawdziwego brokera
 
-Broker `filesystem://` potwierdzony jako w pełni działający w SKILL.md (przepisy 4.10/4.11) jest
+Broker `filesystem://` potwierdzony jako w pełni działający (sekcja 5.3 głównego pliku) jest
 WYSTARCZAJĄCY do testowania logiki zadań i małych, jednomaszynowych wdrożeń o niskim obciążeniu, ale
 ma realne ograniczenia względem Redis/Valkey/RabbitMQ: brak natywnego wsparcia rozproszenia na wiele
 maszyn, wydajność zależna od systemu plików (odczyt/zapis pliku per wiadomość, wolniejsze niż pamięć
@@ -80,9 +92,14 @@ używane tu do demonstracji i szybkich testów.
 | Protokoły | Tylko WSGI | WSGI, ASGI, RSGI (natywny protokół Rust) — potwierdzone oba pierwsze w tej sesji |
 | Wydajność | Dobra, referencyjna | Zwykle wyższa przepustowość dzięki implementacji w Rust, szczególnie przy dużej współbieżności |
 | Ekosystem/dokumentacja | Bardzo szeroki, długa historia rozwiązanych problemów | Mniejszy, nowszy — mniej gotowych odpowiedzi na nietypowe problemy |
-| Wsparcie async natywnie | Ograniczone (wymaga workera `uvicorn.workers.UvicornWorker` dla ASGI) | Natywne, jeden binarny serwer dla obu trybów (potwierdzone przełączeniem samej flagi `--interface`, przepisy 4.6/4.6b) |
+| Wsparcie async natywnie | Ograniczone (wymaga workera `uvicorn.workers.UvicornWorker` dla ASGI) | Natywne, jeden binarny serwer dla obu trybów (potwierdzone przełączeniem samej flagi `--interface`, sekcja 4 głównego pliku) |
 
 Dla klienta z istniejącym, stabilnie działającym wdrożeniem na `gunicorn` — brak pilnego powodu
 migracji. Dla NOWEGO projektu z wymogiem wysokiej współbieżności/funkcji asynchronicznych Django,
 `granian` daje prostszą ścieżkę (jeden serwer, jedna flaga zmiany trybu) niż tradycyjny stos
 `gunicorn` + osobny worker ASGI.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-web` · danaco-id-1100 · plik `references/architektura-i-wdrozenie.md`

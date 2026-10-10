@@ -1,9 +1,0 @@
-{
-  // grupy ludzi, właściciele tagów, reguły - domyślnie wszystko zabronione
-  "groups": { "group:admini": ["admin@"] },
-  "tagOwners": { "tag:serwer": ["group:admini"] },
-  "acls": [
-    { "action": "accept", "src": ["group:admini"], "dst": ["tag:serwer:13166"] },
-    { "action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"] }
-  ]
-}

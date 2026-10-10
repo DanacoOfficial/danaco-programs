@@ -1,5 +1,0 @@
-appId: chromium
----
-- launchApp:
-    arguments:
-      url: "https://example.com"

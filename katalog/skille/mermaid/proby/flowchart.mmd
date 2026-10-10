@@ -1,7 +1,0 @@
-flowchart TD
-    A[Klient PWA] -->|WebSocket| B[Serwer Nexus]
-    B --> C{Zadanie?}
-    C -->|grafika| D[run_program: ffmpeg/gimp]
-    C -->|agent| E[Orkiestracja modeli]
-    D --> F[Wynik]
-    E --> F

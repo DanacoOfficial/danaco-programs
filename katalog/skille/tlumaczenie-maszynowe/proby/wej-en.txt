@@ -1,3 +1,0 @@
-Our new application helps small businesses track expenses.
-It automatically sends reminders before the due date.
-Please contact support if you notice any discrepancy.

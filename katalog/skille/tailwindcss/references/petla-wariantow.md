@@ -39,7 +39,8 @@ Dla każdego wariantu: strona próbna (sam `<body>` bloku w `<main>`, `lang="pl"
 wydajności. `--css wejscie.css` dołącza tokeny projektu, żeby warianty były oceniane w kolorach
 projektu, nie w domyślnych. `--sekcja` jest włączone automatycznie (brak wymagania jednego `h1`).
 
-Przykład z serwera (cennik, trzy bloki HTML z `bloki-ui`):
+Przykład z serwera (cennik, trzy bloki HTML z `bloki-ui`; pomiar sprzed wycofania bibliotek HyperUI i Meraki UI,
+metoda dotyczy dowolnych wariantów):
 
 | Wariant | Błędy | Ostrzeżenia | Min. WCAG | Wysokość 375 | Lighthouse dostępność | wydajność |
 |---|---|---|---|---|---|---|

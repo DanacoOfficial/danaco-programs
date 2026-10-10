@@ -1,169 +1,154 @@
 ---
 name: rcodesign
-description: "Podpisywanie i notaryzacja aplikacji macOS/iOS z poziomu Linuksa (`rcodesign`, apple-codesign 0.29.0) — bez potrzeby posiadania Maca. Generowanie certyfikatów testowych i żądań podpisania (CSR), podpisywanie binarek Mach-O/bundle/.dmg/.pkg, weryfikacja i porównywanie podpisów, inspekcja struktury Mach-O, przesyłanie do notaryzacji Apple (wymaga konta Apple Developer). Sięgaj po ten skill, gdy zadanie klienta dotyczy przygotowania/weryfikacji podpisu kodu dla aplikacji macOS/iOS, gdy pada „code signing\", „notarization\", „CSR dla Apple\", „certyfikat Apple Developer\", albo gdy trzeba zbadać podpis cudzej aplikacji `.app`/`.pkg`/`.dmg` bez dostępu do macOS."
-license: >
-  apple-codesign (`rcodesign`) — Mozilla Public License 2.0 (MPL-2.0). Licencja typu "weak copyleft"
-  na poziomie pliku — pozwala łączyć z kodem zamkniętym, modyfikacje PLIKÓW samej biblioteki wymagają
-  udostępnienia zmian, nie dotyczy to jednak aplikacji klienta PODPISYWANYCH tym narzędziem (te nie są
-  „dziełem pochodnym" w rozumieniu MPL). Certyfikaty i klucze Apple Developer, z którymi program
-  współpracuje, podlegają osobno warunkom umowy Apple Developer Program.
+description: "rcodesign 0.29.0 (apple-codesign) podpisuje i notaryzuje aplikacje macOS i iOS z Linuksa bez komputera Apple: podpis binarek Mach-O, pakietów .app, .dmg i .pkg, binarki uniwersalne, certyfikaty testowe i CSR, kontrola i porównanie podpisów, wysyłka do notaryzacji i zszycie biletu. Używaj zawsze, gdy trzeba podpisać lub sprawdzić podpis kodu Apple, przygotować CSR dla Apple Developer, zbadać cudzą aplikację .app, pkg lub dmg, albo gdy pada code signing, notarization, hardened runtime, Developer ID. Android podpisuje apksigner, listę iPhone'ów daje idevice_id."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-0944
+  program: rcodesign
+  dziedzina: mobilne
+  plik: SKILL.md
+  wersja-programu: "0.29.0"
 ---
 
-# rcodesign — podpis kodu Apple i notaryzacja z Linuksa
+# rcodesign
 
-`rcodesign` (apple-codesign 0.29.0, MPL-2.0) zastępuje na Linuksie `codesign`, `notarytool` i
-`stapler`. Sprawdzone 02.10.2026 na danaco-nexus na prawdziwych binarkach Mach-O zbudowanych
-krzyżowo przez Go (`GOOS=darwin GOARCH=arm64|amd64 go build`, 2,5 MB, 7 s) i bundlu `.app`.
+`rcodesign` zastępuje na Linuksie `codesign`, `notarytool` i `stapler`. Samo podpisanie to kilka sekund
+pracy; trudność leży w wiedzy, jaki certyfikat i jakie flagi akceptuje Apple, oraz w tym, że wynik
+`rcodesign verify` nie jest dowodem zgodności ze standardem Apple. Ten plik podaje te decyzje.
 
-## 1. Wiedza: co Apple sprawdza i jaki certyfikat do czego
+## Na tym serwerze
 
-| Cel dystrybucji | Certyfikat | Wymagania podpisu | Dalej |
-|---|---|---|---|
-| macOS poza App Store (strona, DMG, PKG) | **Developer ID Application** (pliki .app, .dmg), **Developer ID Installer** (.pkg) | hardened runtime (`runtime`), bezpieczny znacznik czasu Apple, wszystkie zagnieżdżone binarki podpisane, bez uprawnienia `get-task-allow` | notaryzacja + zszycie biletu (`staple`) |
-| Mac App Store / App Store iOS | Apple Distribution + profil (provisioning profile) | uprawnienia zgodne z profilem | wysyłka przez App Store Connect, bez notaryzacji |
-| testy na własnych urządzeniach | Apple Development + profil deweloperski | `get-task-allow` dozwolone | — |
-| lokalnie, bez dystrybucji | podpis ad-hoc (bez certyfikatu) | binarki arm64 **muszą** mieć co najmniej ad-hoc, inaczej macOS ich nie uruchomi | — |
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `rcodesign` 0.29.0 → `/danaco-nexus/danaco-programs/bin/rcodesign` |
+| znacznik czasu | `sign` łączy się z serwerem czasu Apple (domyślny `--timestamp-url`), więc wymaga sieci |
+| pliki wejściowe | binarki Mach-O, pakiety `.app`, `.dmg`, `.pkg`; `.ipa` i `.zip` najpierw `unzip` |
+| Mach-O bez Maca | `clang --target=arm64-apple-macos11` i `ld64.lld` (patrz `scripts/probny-macho.sh`) |
+| certyfikat Apple i konto | brak; notaryzacja wymaga klucza App Store Connect klienta |
 
-Gatekeeper na macOS uruchomi pobraną aplikację bez ostrzeżeń tylko wtedy, gdy jest podpisana
-certyfikatem Developer ID **i** notaryzowana. Certyfikat samopodpisany (`Signed by Apple?: false`)
-nadaje się wyłącznie do ćwiczenia łańcucha poleceń. Notaryzacja wymaga konta Apple Developer
-(99 USD/rok) i klucza App Store Connect API (Issuer ID, Key ID, plik `AuthKey_<ID>.p8`) — agent go
-nie ma; bez klucza zadanie kończy się na podpisie.
+## Jaki certyfikat do jakiego celu
 
-**Struktura podpisu Mach-O** (widoczna w `print-signature-info`): CodeDirectory (skróty stron kodu
-i „slotów specjalnych”: Info (1) = skrót Info.plist, Resources (3) = skrót `CodeResources`,
-Entitlements (5/7)), RequirementSet (wymaganie „designated”: identyfikator + kotwica certyfikatu),
-CMS Signature (podpis, Team ID, znacznik czasu). Flagi: `ADHOC`, `LINKER_SIGNED` (podpis linkera —
-sprawdzone: Go sam podpisuje binarki arm64 ad-hoc, amd64 zostawia bez podpisu), `RUNTIME`
-(hardened runtime).
+| Cel dystrybucji | Certyfikat | Warunki podpisu |
+|---|---|---|
+| macOS poza App Store (strona, DMG, PKG) | Developer ID Application (.app, .dmg), Developer ID Installer (.pkg) | hardened runtime (`runtime`), znacznik czasu Apple, wszystkie zagnieżdżone binarki podpisane, bez `get-task-allow`; potem notaryzacja |
+| App Store | Apple Distribution + profil | uprawnienia zgodne z profilem; bez notaryzacji |
+| testy na własnych urządzeniach | Apple Development + profil | `get-task-allow` dozwolone |
+| lokalnie | podpis ad-hoc | binarki arm64 muszą mieć co najmniej ad-hoc, inaczej macOS ich nie uruchomi |
 
-## 2. Przepisy
+Gatekeeper przepuszcza pobraną aplikację bez ostrzeżeń tylko z Developer ID i notaryzacją. Certyfikat
+samopodpisany (`Signed by Apple?: false`) sprawdza łańcuch poleceń, ale nie spełnia wymagań Apple.
 
-### Przepis 1 — podpis binarki i kontrola
+## Kolejność pracy
 
-```bash
+1. `analyze-certificate` na certyfikacie: profil (`DeveloperIdApplication`), Team ID i data ważności muszą pasować do celu.
+2. `sign` z `--code-signature-flags runtime` na kopii artefaktu (podpis zastępuje istniejący w miejscu).
+3. `print-signature-info` oraz `scripts/sprawdz-bundle.sh` dla pakietów `.app`.
+4. Notaryzacja (`references/notaryzacja.md`) tylko z kluczem klienta; bez niego raportuj „podpisano, notaryzacja wymaga klucza”.
+
+## Przepisy
+
+### Wersja
+
+```bash przepis
+rcodesign --version
+# oczekiwane: apple-codesign 0.29.0
+```
+
+### Podpis binarki certyfikatem testowym i kontrola
+
+```bash przepis
+bash "$SKILL_DIR/scripts/probny-macho.sh" aplikacja arm64
 rcodesign generate-self-signed-certificate --person-name "Danaco Test" --algorithm ecdsa \
-  --team-id DANACO01 --profile developer-id-application --pem-filename cert   # tylko do prób
-rcodesign analyze-certificate --pem-source cert.crt     # Subject CN, Team ID, Guessed Certificate Profile, Signed by Apple?
-rcodesign sign --pem-source cert.crt --pem-source cert.key \
-  --code-signature-flags runtime --binary-identifier pl.danaco.czesc aplikacja
-rcodesign print-signature-info aplikacja | grep -E 'flags: Code|identifier:|apple_team_id|signing_time'
-rcodesign verify aplikacja; echo $?                     # 0 = „no problems detected!”
-```
-Sprawdzone: podpis 0,25 s; wynik ma sloty CodeDirectory, RequirementSet, CMS, flagę `RUNTIME`,
-identyfikator `pl.danaco.czesc` i **znacznik czasu z serwera Apple** (`time_stamp_token: apple_team_id:
-Apple Certification Authority` — domyślny `--timestamp-url` działa przez sieć serwera).
-Podpis zastępuje istniejący (ad-hoc linkera) w miejscu — pracuj na kopii.
-
-Przed podpisem realnym certyfikatem zawsze `analyze-certificate`: profil musi pasować do celu z
-tabeli (np. `DeveloperIdApplication`), Team ID — do konta klienta, data ważności — przyszła.
-
-### Przepis 2 — bundle .app z uprawnieniami
-
-```bash
+  --team-id DANACO01 --profile developer-id-application --pem-filename cert > /dev/null 2>&1
+rcodesign analyze-certificate --pem-source cert.crt | grep -E 'Team ID|Guessed Certificate Profile'
 rcodesign sign --pem-source cert.crt --pem-source cert.key --code-signature-flags runtime \
-  --entitlements-xml-file uprawnienia.plist Aplikacja.app
-/danaco-nexus/danaco-programs/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app; echo $?
+  --binary-identifier pl.danaco.czesc aplikacja > /dev/null 2>&1
+rcodesign verify aplikacja 2>&1 | grep -o 'no problems detected'
+rcodesign print-signature-info aplikacja | grep -E 'identifier: pl.danaco.czesc|CodeSignatureFlags\(RUNTIME\)'
+# oczekiwane: Team ID:                     DANACO01
+# oczekiwane: DeveloperIdApplication
+# oczekiwane: no problems detected
+# oczekiwane: identifier: pl.danaco.czesc
+# oczekiwane: CodeSignatureFlags(RUNTIME)
 ```
-`sign` na katalogu podpisuje zagnieżdżone binarki od środka, potem główną, i tworzy
-`Contents/_CodeSignature/CodeResources` (skróty zasobów). Sprawdzone 0,43 s dla bundla z binarką
-uniwersalną.
 
-**`rcodesign verify` przyjmuje tylko Mach-O** (na bundlu: `verify command only works on Mach-O
-binaries`) i **nie sprawdza Info.plist** — po dopisaniu komentarza do Info.plist `verify` na
-binarce dalej mówi „no problems detected!”. Dlatego `references/sprawdz_bundle.sh`: weryfikuje
-każdą binarkę w bundlu, porównuje skrót Info.plist ze slotem „Info (1)”, sprawdza `CodeResources`
-i wypisuje flagi, identyfikator, Team ID, czas podpisu. Sprawdzone: podpisany bundle → kod 0;
-po zmianie Info.plist → `BLAD: Info.plist zmieniony po podpisaniu`, kod 1.
+### Pakiet .app z kontrolą Info.plist
 
-Uprawnienia (entitlements) — tylko te, których aplikacja potrzebuje; każde dodatkowe Apple bada przy
-notaryzacji/recenzji. Typowe dla aplikacji Electron/Tauri z hardened runtime:
-`com.apple.security.cs.allow-jit`, `…allow-unsigned-executable-memory` (Electron),
-`com.apple.security.network.client`. Nigdy `com.apple.security.get-task-allow` w wersji do
-dystrybucji.
-
-### Przepis 3 — binarka uniwersalna (arm64 + x86_64)
-
-```bash
-rcodesign macho-universal-create -o aplikacja aplikacja-arm64 aplikacja-amd64
-rcodesign sign --pem-source cert.crt --pem-source cert.key --code-signature-flags runtime aplikacja
+```bash przepis
+bash "$SKILL_DIR/scripts/probny-macho.sh" aplikacja arm64
+rcodesign generate-self-signed-certificate --person-name "Danaco Test" --algorithm ecdsa \
+  --team-id DANACO01 --profile developer-id-application --pem-filename cert > /dev/null 2>&1
+mkdir -p Apka.app/Contents/MacOS
+cp aplikacja Apka.app/Contents/MacOS/Apka
+cat > Apka.app/Contents/Info.plist <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Apka</string>
+<key>CFBundleIdentifier</key><string>pl.danaco.apka</string>
+<key>CFBundleName</key><string>Apka</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+</dict></plist>
+EOF
+rcodesign sign --pem-source cert.crt --pem-source cert.key --code-signature-flags runtime Apka.app > /dev/null 2>&1
+bash "$SKILL_DIR/scripts/sprawdz-bundle.sh" Apka.app | grep -E '^OK'
+printf '<!-- zmiana -->' >> Apka.app/Contents/Info.plist
+bash "$SKILL_DIR/scripts/sprawdz-bundle.sh" Apka.app | grep -o 'Info.plist zmieniony po podpisaniu' || true
+# oczekiwane: OK    Info.plist zgodny z podpisem
+# oczekiwane: Info.plist zmieniony po podpisaniu
 ```
-Sprawdzone: `file` → `Mach-O universal binary with 2 architectures`, podpis obejmuje oba plastry,
-`verify` — bez problemów.
 
-### Przepis 4 — wykrycie zmiany po podpisie
+`rcodesign verify` przyjmuje tylko Mach-O i nie widzi zmiany `Info.plist`; dlatego pakiety kontroluje skrypt paczki.
 
-```bash
-rcodesign verify zmieniona; echo $?
-# code digest mismatch for entry 1; recorded digest d17e…, actual 9560…  → kod 1
-rcodesign diff-signatures przed after      # porównanie dwóch podpisów (identyfikator, sloty, CMS)
+### Binarka uniwersalna arm64 i x86_64
+
+```bash przepis
+bash "$SKILL_DIR/scripts/probny-macho.sh" a-arm64 arm64
+bash "$SKILL_DIR/scripts/probny-macho.sh" a-amd64 x86_64
+rcodesign macho-universal-create -o uni a-arm64 a-amd64 > /dev/null 2>&1
+file uni | grep -o 'universal binary with 2 architectures'
+# oczekiwane: universal binary with 2 architectures
 ```
-Sprawdzone: zmiana 1 bajtu w kodzie → `code digest mismatch`, kod 1. Binarka bez podpisu (Go amd64)
-też daje kod 1. Program sam ostrzega: „the verify command is known to be buggy… we highly recommend
-using Apple's tooling” — `verify` OK nie jest dowodem, że Apple zaakceptuje podpis; brak OK jest
-pewnym sygnałem problemu.
 
-### Przepis 5 — przygotowanie do notaryzacji i notaryzacja (z kluczem klienta)
+### Notaryzacja odrzuca niewłaściwy certyfikat jeszcze przed wysłaniem
 
-```bash
-rcodesign sign --for-notarization --p12-file "$P12" --p12-password-file "$HASLO_PLIK" \
-  --entitlements-xml-file uprawnienia.plist Aplikacja.app
-rcodesign encode-app-store-connect-api-key -o "$TMPDIR/asc.json" "$ISSUER_ID" "$KEY_ID" "$KLUCZ_P8"
-rcodesign notary-submit --api-key-file "$TMPDIR/asc.json" --staple Aplikacja.dmg   # wysyła, czeka, zszywa bilet (--api-key-path to alias)
-rcodesign notary-log --api-key-file "$TMPDIR/asc.json" ID_ZGLOSZENIA               # przy odrzuceniu — powody
+```bash przepis
+bash "$SKILL_DIR/scripts/probny-macho.sh" aplikacja arm64
+rcodesign generate-self-signed-certificate --person-name "Danaco Test" --algorithm ecdsa \
+  --team-id DANACO01 --profile developer-id-application --pem-filename cert > /dev/null 2>&1
+rcodesign sign --for-notarization aplikacja 2>&1 | head -1 || true
+rcodesign sign --for-notarization --pem-source cert.crt --pem-source cert.key aplikacja 2>&1 | grep -o 'issued by Apple' | head -1 || true
+# oczekiwane: --for-notarization requires use of a Developer ID signing certificate
+# oczekiwane: issued by Apple
 ```
-`--for-notarization` sprawdza wymagania przed podpisem. Sprawdzone komunikaty:
-- bez certyfikatu: `--for-notarization requires use of a Developer ID signing certificate`;
-- certyfikat samopodpisany: `requires use of an Apple-issued signing certificate; current certificate is not signed by Apple`;
-- certyfikat Apple Development: `hint: use a Developer ID Application, Developer ID Installer, or Developer ID Kernel certificate`.
 
-Klucze: plik `.p8` i hasło P12 tylko ze ścieżek wskazanych przez klienta, nigdy w poleceniu ani w
-odpowiedzi; plik `asc.json` usuń po pracy. Bez klucza — raportuj: „podpisano; notaryzacja wymaga
-klucza App Store Connect klienta” (krok niewykonany, nie „błąd”).
-
-### Przepis 6 — CSR dla prawdziwego certyfikatu
-
-```bash
-rcodesign generate-certificate-signing-request --pem-source klucz.pem --csr-pem-file zadanie.csr
-```
-Klient wgrywa `zadanie.csr` w developer.apple.com → Certificates i pobiera certyfikat `.cer`;
-klucz prywatny zostaje u klienta (lub w `/etc/danaco/klucze`). Certyfikat i klucz w PKCS#12 —
-`references/p12-i-narzedzia-dodatkowe.md`.
-
-## 3. Ocena cudzej aplikacji (audyt podpisu)
-
-```bash
-rcodesign print-signature-info Aplikacja.app/Contents/MacOS/Aplikacja > podpis.yaml
-rcodesign extract cms-info Aplikacja.app/Contents/MacOS/Aplikacja      # łańcuch certyfikatów, czas
-rcodesign extract requirements Aplikacja.app/Contents/MacOS/Aplikacja
-/danaco-nexus/danaco-programs/katalog/skille/rcodesign/references/sprawdz_bundle.sh Aplikacja.app
-```
-Na co patrzeć: `flags` zawiera `RUNTIME` (bez tego notaryzacja niemożliwa); Team ID zgodny z
-deklarowanym wydawcą; znacznik czasu obecny (bez niego podpis wygasa razem z certyfikatem);
-`ADHOC` w aplikacji „do dystrybucji” = niepodpisana w praktyce; wszystkie binarki w bundlu
-(frameworki, helpery Electron) podpisane tym samym Team ID. `.ipa` i `.zip` najpierw rozpakuj
-(`unzip`), `.dmg` — `7z x`.
-
-## 4. Typowe błędy
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `specified path is not of a recognized type` | plik nie jest Mach-O/bundle/DMG/PKG (np. `.ipa` = ZIP) | rozpakuj, podpisuj `.app` |
-| `Invalid magic number` | to nie Mach-O | `file plik` |
-| `verify command only works on Mach-O binaries` | podano bundle | `sprawdz_bundle.sh` |
-| zmiana Info.plist niewykryta | `verify` nie sprawdza slotu Info | `sprawdz_bundle.sh` |
-| notaryzacja: „The executable does not have the hardened runtime enabled” | brak `--code-signature-flags runtime` | podpisz ponownie z `runtime` lub `--for-notarization` |
-| notaryzacja: „The signature does not include a secure timestamp” | `--timestamp-url none` albo brak sieci przy podpisie | podpis z domyślnym serwerem Apple |
-| aplikacja arm64 „uszkodzona” na Macu | brak jakiegokolwiek podpisu | co najmniej ad-hoc (`rcodesign sign plik`) |
-| `macOS Keychain integration supported on macOS` | `keychain-*` na Linuksie | certyfikaty jako pliki PEM/P12 |
+| `verify` OK, a Apple odrzuca | `verify` jest uproszczony (program sam to ostrzega) | traktuj brak OK jako sygnał błędu, nie OK jako dowód |
+| `verify command only works on Mach-O binaries` | podano pakiet | `scripts/sprawdz-bundle.sh` |
+| zmiana `Info.plist` niewykryta | `verify` nie sprawdza slotu Info | `scripts/sprawdz-bundle.sh` |
+| `Invalid magic number`, `not of a recognized type` | plik to nie Mach-O (np. `.ipa`) | `file plik`, rozpakuj |
+| notaryzacja: brak hardened runtime | podpis bez `runtime` | `--code-signature-flags runtime` lub `--for-notarization` |
+| notaryzacja: brak znacznika czasu | `--timestamp-url none` albo brak sieci | domyślny serwer Apple |
+| aplikacja arm64 „uszkodzona” na Macu | brak jakiegokolwiek podpisu | co najmniej ad-hoc: `rcodesign sign plik` |
+| `keychain-*` nie działa | polecenia dla macOS | certyfikaty jako PEM lub P12 |
+| hasło P12 widoczne w procesach | `--p12-password` w wierszu | `--p12-password-file` z prawami 0600 |
 
-## 5. Łączenie z innymi programami
+## Pliki paczki
 
-- `go`, `zig`, `cargo` — budowa binarek Mach-O krzyżowo (np. do testów łańcucha podpisu);
-  `tauri`, `flutter`, `electron` — bundle aplikacji, które podpisuje się na końcu.
-- `openssl x509 -in cert.crt -text -noout` — niezależny odczyt certyfikatu.
-- `apksigner`, `jarsigner` — podpis Androida i Javy; `osslsigncode` — Authenticode (Windows).
-- `7z`, `unzip` — rozpakowanie `.dmg`, `.ipa`, `.zip` do audytu.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/certyfikaty-i-profile.md` | CSR, PEM i P12, profile certyfikatów, uprawnienia (entitlements), tożsamość podpisu |
+| `references/bundle-i-audyt.md` | podpis pakietów, aplikacji Electron i Tauri, audyt cudzej aplikacji, struktura podpisu |
+| `references/notaryzacja.md` | `--for-notarization`, klucz App Store Connect, wysyłka, zszycie biletu, log odrzucenia |
+| `scripts/sprawdz-bundle.sh` | kontrola pakietu `.app`: każdy Mach-O, `Info.plist`, `CodeResources`, flagi, Team ID |
+| `scripts/probny-macho.sh` | próbny Mach-O z clang i lld bez komputera Apple (arm64 lub x86_64) |
 
-Licencja: MPL-2.0 (dotyczy kodu `rcodesign`, nie podpisywanych aplikacji). Certyfikaty i
-notaryzacja — warunki Apple Developer Program.
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `rcodesign` · danaco-id-0944 · plik `SKILL.md`

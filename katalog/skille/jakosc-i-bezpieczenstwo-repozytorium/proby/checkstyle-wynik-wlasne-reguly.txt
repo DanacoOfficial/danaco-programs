@@ -1,5 +1,0 @@
-Starting audit...
-[ERROR] /danaco-nexus/danaco-user/admin/tmp/skille-proby/jakosc-i-bezpieczenstwo-repozytorium/checkstyle/src/Faktura.java:4:16: Name 'Numer_Faktury' must match pattern '^[a-z][a-zA-Z0-9]*$'. [MemberName]
-[ERROR] /danaco-nexus/danaco-user/admin/tmp/skille-proby/jakosc-i-bezpieczenstwo-repozytorium/checkstyle/src/Faktura.java:5:5: 'VARIABLE_DEF' should be separated from previous line. [EmptyLineSeparator]
-Audit done.
-Checkstyle ends with 2 errors.

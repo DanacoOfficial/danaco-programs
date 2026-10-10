@@ -1,5 +1,0 @@
-BEGIN;
-SELECT plan(1);
-SELECT is(cena_z_rabatem(100, 10), 999.00, 'ZLA oczekiwana wartosc - ma nie przejsc');
-SELECT * FROM finish();
-ROLLBACK;

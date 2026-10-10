@@ -52,10 +52,10 @@ W poleceniu ujętym w apostrofy powłoka nie rozwija zmiennych; rozwija je dopie
 ## Podgląd zdarzeń: `watchmedo log`
 
 ```
-watchmedo log --patterns="*.txt" katalog
+watchmedo log -v --patterns="*.txt" katalog
 ```
 
-Polecenie tylko wypisuje zdarzenia (utworzenie, zmiana, usunięcie, przeniesienie) na standardowe wyjście, bez uruchamiania czegokolwiek. Służy do diagnozy, co dokładnie generuje system plików.
+Opcja `-v` jest obowiązkowa: bez niej polecenie nic nie wypisuje, bo domyślny poziom pomija zdarzenia. Polecenie tylko wypisuje zdarzenia (utworzenie, zmiana, usunięcie, przeniesienie) na standardowe wyjście, bez uruchamiania czegokolwiek. Służy do diagnozy, co dokładnie generuje system plików.
 
 ## Proces obserwatora
 

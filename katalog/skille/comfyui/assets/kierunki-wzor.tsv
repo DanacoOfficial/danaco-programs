@@ -1,0 +1,13 @@
+# skill: comfyui
+# danaco-id: danaco-id-0954
+# program: comfyui
+# plik: assets/kierunki-wzor.tsv
+# Wzór pliku kierunków dla scripts/szkice.py: nazwa<TAB>prompt. Nazwa bez spacji i znaków specjalnych (trafia do nazwy pliku).
+# Każdy kierunek to inna idea, nie inny styl tego samego obrazu.
+cisza	A single birch dining chair in an almost empty room, low morning sun from the left casting a long soft shadow across a plastered wall, large calm empty wall on the right left free for a headline, the whole chair fully visible in the lower left third of the frame with empty floor below it, muted warm greys and pale wood, 35mm photograph, shallow depth of field, quiet minimal mood
+skala	A tiny birch stool in the centre of a huge bright empty hall with tall windows, long diagonal light across a pale concrete floor, the stool small and exact in the lower middle of the frame, vast empty space above it for a headline, soft overcast daylight, wide angle photograph
+dom	A calm living room corner after furniture was delivered, a pale birch chair next to a window with sheer curtains and a linen throw over its back, warm afternoon light, an open book on the seat, empty wall on the left for a headline, natural colours, documentary photograph
+zaskoczenie	A single birch chair standing alone on a quiet shallow lake shore at dawn, still water reflecting it, mist, large empty sky above for a headline, soft blue-grey light, the whole chair visible on the left third, cinematic wide photograph
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `comfyui` · danaco-id-0954 · plik `assets/kierunki-wzor.tsv`

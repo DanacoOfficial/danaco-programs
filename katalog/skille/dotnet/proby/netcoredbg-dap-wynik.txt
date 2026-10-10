@@ -1,6 +1,0 @@
-$ python3 test_dap.py $PWD/bin/Debug/net10.0/Kalkulator $PWD/Program.cs
-
-initialize success: True
-setBreakpoints: {"breakpoints": [{"id": 1, "line": 10, "message": "The breakpoint is pending and will be resolved when debugging starts.", "verified": false}]}
-stopped: {"body": {"allThreadsStopped": true, "reason": "breakpoint", "threadId": 2374164}, "event": "stopped", "seq": 14, "type": "event"}
-variables: {"variables": [{"evaluateName": "brutto", "name": "brutto", "type": "decimal", "value": "123.00", "variablesReference": 0}, {"evaluateName": "stawkaVat", "name": "stawkaVat", "type": "decimal", "value": "0.23", "variablesReference": 0}, {"evaluateName": "netto", "name": "netto", "type": "decimal", "value": "100", "variablesReference": 0}]}

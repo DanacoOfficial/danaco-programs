@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1263,
+  "nastepny": 1264,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7593,6 +7593,12 @@
       "typ": "program",
       "nazwa": "uvq",
       "dzial": "wideo",
+      "stan": "aktywny"
+    },
+    "danaco-id-1263": {
+      "typ": "program",
+      "nazwa": "wzorce-przegladaj",
+      "dzial": "grafika",
       "stan": "aktywny"
     }
   }

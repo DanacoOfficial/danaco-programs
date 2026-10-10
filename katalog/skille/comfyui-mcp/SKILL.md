@@ -67,6 +67,7 @@ grep -o 'CONNECTION_ERROR' zdrowie.txt; grep -o 'expected one of "stats"|"logs"|
 
 ```bash przepis
 # limit: 900
+trap 'bash "$SKILL_DIR/scripts/comfyui-w-tle.sh" stop "$PWD/comfy" > /dev/null' EXIT
 bash "$SKILL_DIR/scripts/comfyui-w-tle.sh" start "$PWD/comfy" 19182
 export COMFYUI_URL=http://127.0.0.1:19182
 A=$(python3 "$SKILL_DIR/scripts/graf-z-image.py" "a red ceramic coffee mug on a wooden table, product photo" --rozmiar 256 --kroki 4 --prefiks kubek)

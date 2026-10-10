@@ -1,0 +1,35 @@
+# skill: comfyui
+# danaco-id: danaco-id-0954
+# program: comfyui
+# plik: assets/karta-koncepcji.yaml
+# Karta koncepcji obrazu: wypełnij po wyborze kierunku, przed finałem; przekaż klientowi razem z obrazem.
+projekt: "Baner strony pracowni stolarskiej Brzoza"
+odbiorca: "osoby szukające mebli na zamówienie, które cenią ciszę i rzemiosło"
+rdzen: "Pracownia robiąca meble dla ludzi, którzy wolą pauzę od hałasu."
+kierunki_odrzucone:
+  - nazwa: "warsztat w działaniu"
+    powod: "banał branży (stół warsztatowy, wióry), nie wyróżnia pracowni"
+  - nazwa: "szczegół słoi drewna"
+    powod: "piękny, ale nie niesie myśli o ciszy i nie zostawia miejsca na nagłówek"
+kierunek_wybrany:
+  nazwa: "krzesło jako pauza"
+  idea_w_jednym_zdaniu: "Jedno brzozowe krzesło w pustym pokoju i światło, które wypełnia ciszę."
+  zrodlo_znaczenia: "nazwa Brzoza (jasne drewno), obietnica ciszy i prostoty"
+  uzasadnienie_koloru: "stonowane ciepłe szarości i jasne drewno, bez nasyconych akcentów"
+  uzasadnienie_formy: "jeden podmiot, duża wolna ściana na nagłówek, długi cień jako ruch"
+  czego_unika: "narzędzi, wiórów, rąk z heblem, ostrych kontrastów"
+test_koncepcji:
+  jedno_zdanie: true
+  forma_niesie_przekaz: true
+  odroznia_od_banalu: true
+  dziala_w_malej_skali: true
+  zostawia_miejsce_na_tekst: true
+realizacja:
+  model: "Z-Image Turbo Q8_0"
+  rozmiar: "576x320"
+  ziarno: 1
+  prompt: "ścieżka do wiersza w receptury.jsonl"
+uwagi_dla_klienta: "Wizualizacja koncepcyjna wygenerowana modelem; nie jest zdjęciem produktu."
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `comfyui` · danaco-id-0954 · plik `assets/karta-koncepcji.yaml`

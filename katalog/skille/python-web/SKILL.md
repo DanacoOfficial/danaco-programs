@@ -1,10 +1,18 @@
 ---
 name: python-web
-description: "Aplikacje webowe w Pythonie na serwerze Danaco: środowisko `python-web` (Python 3.13, Django 6.1, Wagtail 8, DRF 3.18, django-ninja, django-allauth, django-unfold, WhiteNoise, psycopg 3, Celery 5.6, gunicorn 26, granian 2.8, extruct) oraz osobny `flask`. Uczy budowy aplikacji Django gotowej do produkcji: ustawienia ze zmiennych środowiskowych, model z ograniczeniami, panel, API bez N+1, testy z `assertNumQueries`, zadania w tle (`django.tasks` w Django 6), pliki statyczne przez WhiteNoise, PostgreSQL w klastrze próbnym, `check --deploy` do zera błędów, serwowanie gunicorn/granian za Caddy. Sięgaj po ten skill przy „aplikacja Django/Wagtail dla klienta”, „API w Pythonie”, „panel administracyjny”, „wdrożenie Django”, „zadania w tle”, „dane strukturalne strony (extruct)”. Statyczna strona → `hugo`/`starlight-nowy`; PHP → `frankenphp`, `symfony`; gotowy backend bez kodu → `pocketbase`."
-license: Django, Wagtail, Celery, DRF (BSD-3-Clause); gunicorn, granian, WhiteNoise, django-ninja (MIT); extruct (BSD). Bez ograniczeń komercyjnych.
+description: "python-web: środowisko Python 3.13 z Django 6.1, Wagtail 8, DRF, django-ninja, Celery, gunicorn, granian, WhiteNoise, psycopg i extruct do aplikacji WWW na danaco-nexus. Uczy budowy aplikacji Django gotowej do produkcji: ustawienia ze zmiennych środowiska, model z ograniczeniami, panel, API bez N+1, testy z assertNumQueries, zadania w tle, pliki statyczne, check --deploy bez błędów. Używaj przy zleceniach: aplikacja Django lub Wagtail, API w Pythonie, panel administracyjny, wdrożenie Django, dane strukturalne strony. Mały serwis bez bazy to flask, strona statyczna to hugo, backend bez kodu to pocketbase."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie python-web (manage.py, -m, skrypty); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1100
+  program: python-web
+  dziedzina: web
+  plik: SKILL.md
+  wersja-programu: "3.13.15"
 ---
 
-# python-web — aplikacje Django i pokrewne
+
+# python-web — aplikacje Django, Wagtail i pokrewne
 
 ## 1. Co jest na serwerze i kiedy po co sięgać
 
@@ -55,7 +63,7 @@ requirements.txt`, cache uv w `/danaco-nexus/danaco-cache`) — nie instaluj nic
 
 ## 3. Przepis główny: aplikacja od zera do `check --deploy` (sprawdzone 02.10.2026)
 
-Katalog próby: `$TMPDIR/grupa-8/dj`. Czasy z obciążonego serwera.
+Katalog próby: `$TMPDIR/dj`. Czasy z obciążonego serwera.
 
 ### 3.1 Szkielet
 
@@ -173,7 +181,7 @@ def powiadom(produkt_id: int) -> str:
 Backend `ImmediateBackend` wykonuje zadanie od razu (testy, rozwój). W produkcji backend z kolejką
 w bazie z pakietu `django-tasks` (jest w środowisku; własny proces pracownika). Celery wybieraj przy
 zadaniach cyklicznych, wielu kolejkach i dużym ruchu — z brokerem Valkey wymaga pakietu `redis`
-w środowisku projektu (przepis 5.3).
+w środowisku projektu (sekcja 5.3).
 
 ### 3.6 Tryb produkcyjny: `check --deploy`, statyczne, serwer
 
@@ -332,7 +340,57 @@ Do tego: `vnu` na wyrenderowanych stronach, `playwright-mcp` na formularzach, `l
 | `vnu`, `playwright-mcp`, `lychee` | kontrola wygenerowanych stron |
 | `seo-tresc`, `extruct` | dane strukturalne i treść |
 
-## 9. Licencja
+## 9. Pliki paczki
 
-Django, Wagtail, Celery, DRF — BSD-3-Clause; gunicorn, granian, WhiteNoise, django-ninja — MIT;
-extruct — BSD. Licencje dodatkowych pakietów projektu sprawdzaj osobno.
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/architektura-i-wdrozenie.md` | model stron Wagtail, DRF obok widoków HTML, różnice próby i produkcji, Celery, gunicorn kontra granian |
+| `scripts/szkielet-django.sh` | nowa aplikacja Django: sklep z modelem, panelem, API i testami w jednym uruchomieniu |
+| `scripts/kontrola-wdrozenia.sh` | przed oddaniem: check, migracje, testy i liczba ostrzeżeń `check --deploy` |
+
+## 10. Przepisy uruchamiane
+
+### Wersje środowiska
+
+```bash przepis
+python-web --version
+python-web -m django --version
+# oczekiwane: Python 3.13
+# oczekiwane: 6.1
+```
+
+### Szkielet aplikacji ze sprawdzeniem testów i migracji
+
+```bash przepis
+export DJANGO_SECRET_KEY=$(python3 -c "import secrets;print(secrets.token_urlsafe(50))") DJANGO_DEBUG=1
+bash $SKILL_DIR/scripts/szkielet-django.sh >/dev/null 2>&1
+python-web manage.py test 2>&1 | grep -E '^(OK|FAILED)'
+python-web manage.py makemigrations --check --dry-run
+# oczekiwane: OK
+# oczekiwane: No changes detected
+# limit: 240
+```
+
+### Kontrola wdrożenia: tylko świadome ostrzeżenia
+
+```bash przepis
+bash $SKILL_DIR/scripts/szkielet-django.sh >/dev/null 2>&1
+DJANGO_SECRET_KEY=$(python3 -c "import secrets;print(secrets.token_urlsafe(50))") bash $SKILL_DIR/scripts/kontrola-wdrozenia.sh . | tail -1
+# oczekiwane: ostrzeżenia deploy:
+# limit: 240
+```
+
+### extruct na lokalnej stronie z danymi JSON-LD
+
+```bash przepis
+cat > s.html <<'EOF'
+<html><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Kawa","offers":{"@type":"Offer","price":"29.90","priceCurrency":"PLN"}}</script></head><body>x</body></html>
+EOF
+python-web -c 'import extruct; print(extruct.extract(open("s.html").read(), syntaxes=["json-ld"])["json-ld"][0]["offers"]["price"])'
+# oczekiwane: 29.90
+```
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `python-web` · danaco-id-1100 · plik `SKILL.md`

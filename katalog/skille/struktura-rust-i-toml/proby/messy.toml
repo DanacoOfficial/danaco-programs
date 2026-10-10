@@ -1,8 +1,0 @@
-[package]
-name="nexus-demo"
-version = "1.0.0"
-  authors=["Danaco"]
-
-[dependencies]
-serde={version="1.0",features=["derive"]}
-   tokio = "1"

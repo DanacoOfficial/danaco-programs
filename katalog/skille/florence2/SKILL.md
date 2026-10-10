@@ -39,7 +39,7 @@ Kiedy nie używać:
 | Zadanie | Wybór |
 |---|---|
 | polski tekst z dokumentu lub skanu | `paddleocr`, `tesseract -l pol`, `ocr-vlm` |
-| odpowiedź na pytanie o obraz („jaki kolor ma…”) | `moondream` |
+| odpowiedź na pytanie o obraz („jaki kolor ma…”) | `llama-mtmd-cli` (Qwen2.5-VL, Qwen3-VL) |
 | opis po polsku wprost | `florence2` i tłumaczenie (`translateLocally`, `madlad`) |
 | rozpoznanie marki, logo, osoby, miejsca | żaden: model zmyśla nazwy własne |
 | dokładne maski piksel po pikselu | `sam3` (ramka z florence2 jako podpowiedź), `rembg`, `transparent-background` |

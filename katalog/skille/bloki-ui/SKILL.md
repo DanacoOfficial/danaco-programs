@@ -1,6 +1,6 @@
 ---
 name: bloki-ui
-description: "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 19 727 pozycji w 56 bibliotekach (shadcn, Tailark, HyperUI, Flowbite, Meraki UI, daisyUI, Chakra, Origin UI, Magic UI i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Używaj zawsze, gdy zadanie brzmi: potrzebna sekcja hero, cennik, FAQ, stopka, nawigacja, formularz logowania, karta produktu, koszyk, dashboard, opinie albo pusty stan, znajdź gotowy blok do strony albo aplikacji, także gdy użytkownik nie wymienia bloki-ui."
+description: "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 17 605 pozycji w 51 aktualnych bibliotekach (shadcn, Tailark, Chakra, Origin UI, Magic UI, Mantine UI, Tremor i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Pięć przestarzałych bibliotek (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks) jest wycofanych i nie zwraca wyników. Używaj zawsze, gdy zadanie brzmi: potrzebna sekcja hero, cennik, FAQ, stopka, nawigacja, formularz logowania, karta produktu, koszyk, dashboard, opinie albo pusty stan, znajdź gotowy blok do strony albo aplikacji, także gdy użytkownik nie wymienia bloki-ui."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,8 +13,8 @@ metadata:
 
 # bloki-ui — gotowe bloki stron i komponenty
 
-`bloki-ui` przeszukuje `/danaco-nexus/danaco-programs/zasoby/web/bloki-ui/indeks.tsv` (19 727 bloków;
-kolumny m.in. biblioteka, kategoria, framework, ścieżka, id, kategoria źródłowa, nazwa, ciemny)
+`bloki-ui` przeszukuje `/danaco-nexus/danaco-programs/zasoby/web/bloki-ui/indeks.tsv` (19 727 wierszy, z czego
+17 605 aktualnych; kolumny m.in. biblioteka, kategoria, framework, ścieżka, id, kategoria źródłowa, nazwa, ciemny, stan)
 i wypisuje albo kopiuje kod bloku. Pliki leżą w kolekcji `zasoby/web/kolekcja/bloki` oraz
 w `zasoby/web/bloki-ui/{chakra-ui,originui-mit}`. Działa bez sieci.
 
@@ -26,6 +26,10 @@ w `zasoby/web/bloki-ui/{chakra-ui,originui-mit}`. Działa bez sieci.
 | `kategorie [--framework F]` | liczba bloków w każdej kategorii |
 | `biblioteki` | biblioteki z liczbą bloków i frameworkiem |
 
+Wycofane (stan `wycofany`, od 10.10.2026, decyzja właściciela): daisyUI, Flowbite, HyperUI, Meraki UI i Tailblocks —
+przestarzały język wizualny (2 122 bloki). Pliki leżą na dysku, ale wyszukiwanie ich nie zwraca. Gotowce mają być
+na współczesnym poziomie: po bloki HTML z Tailwindem sięgnij do Preline, Mamba UI lub Pines, a po React do
+shadcn v4, Tailark i Launch UI. Opcja `--wycofane` odsłania wycofane pozycje (tylko do porównań).
 ## Kiedy bloki-ui, a kiedy inny program
 
 - **bloki-ui** — pojedyncza sekcja albo komponent do strony lub aplikacji z gotowego kodu.
@@ -52,11 +56,11 @@ Wyszukanie cennika HTML i kopia do projektu:
 
 ```bash przepis
 bloki-ui szukaj cennik --framework html --limit 2
-bloki-ui kopiuj hyperui/marketing-pricing/1 ./sekcje
+bloki-ui kopiuj mamba-ui/pricing/pricing1 ./sekcje
 ls sekcje
-# oczekiwane: (2 z 19; kategoria: cennik)
-# oczekiwane: hyperui/marketing-pricing/1	HTML+Tailwind
-# oczekiwane: hyperui-marketing-pricing-1.html
+# oczekiwane: (2 z 5; kategoria: cennik)
+# oczekiwane: mamba-ui/pricing/pricing1	HTML+Tailwind
+# oczekiwane: mamba-ui-pricing-pricing1.html
 ```
 
 Ten sam cel w React i fraza spoza kategorii; brak wyników kończy się kodem 1:
@@ -74,13 +78,24 @@ bloki-ui szukaj nieistniejaca-fraza-xyz || echo "kod $?"
 Kod bloku z nagłówkiem i liczba bloków HTML w kategoriach:
 
 ```bash przepis
-bloki-ui pokaz hyperui/marketing-pricing/1 > blok.html
+bloki-ui pokaz mamba-ui/pricing/pricing1 > blok.html
 head -1 blok.html | cut -d'|' -f1,2
 bloki-ui kategorie --framework html > kategorie.tsv
 grep -E '^(przycisk|formularz)' kategorie.tsv | cut -f1
-# oczekiwane: # hyperui/marketing-pricing/1 | HTML+Tailwind
+# oczekiwane: # mamba-ui/pricing/pricing1 | HTML+Tailwind
 # oczekiwane: przycisk
 # oczekiwane: formularz
+```
+
+Wycofana biblioteka nie zwraca wyników, dopóki nie podasz `--wycofane`:
+
+```bash przepis
+bloki-ui szukaj cennik --biblioteka hyperui --limit 1 || echo "kod $?"
+bloki-ui szukaj cennik --biblioteka hyperui --wycofane --limit 1 > wycofane.tsv
+cut -f1 wycofane.tsv
+# oczekiwane: (0 z 0; kategoria: cennik)
+# oczekiwane: kod 1
+# oczekiwane: hyperui/marketing-pricing/1
 ```
 
 ## Opcje `szukaj`
@@ -88,7 +103,8 @@ grep -E '^(przycisk|formularz)' kategorie.tsv | cut -f1
 | Opcja | Działanie |
 |---|---|
 | `--framework html\|react\|vue\|svelte\|astro\|solid\|qwik` | framework bloku |
-| `--biblioteka NAZWA` | jedna biblioteka (np. `hyperui`, `flowbite`, `tailark`) |
+| `--biblioteka NAZWA` | jedna biblioteka (np. `tailark`, `preline`, `mantine-ui`) |
+| `--wycofane` | dołącza wycofane biblioteki (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks) |
 | `--ciemny` | bloki z wariantem ciemnym |
 | `--limit N` | liczba wyników (domyślnie 40) |
 | `--sciezki` | tylko ścieżki plików (do skryptów) |
@@ -98,10 +114,9 @@ Kategorie, biblioteki i ich zależności oraz dostosowanie cennika do polskich w
 
 ## Pułapki
 
-- Bloki HyperUI mają w pliku pełny dokument HTML (`<html lang="en" class="dark">`); do projektu
-  bierz tylko sekcję z `<body>` i popraw `lang`.
-- daisyUI wymaga wtyczki `@plugin "daisyui"`, Preline — `preline.js`, Pines — Alpine.js, Tailblocks —
-  klas Tailwind 3; bez nich blok działa tylko częściowo.
+- Bloków HTML z Tailwindem jest po wycofaniu mało (cennik 5, hero 5, stopka 5); szerszy wybór mają React
+  i Vue. Gdy potrzebny jest układ HTML, rozważ blok React jako wzór i przepisz go.
+- Preline wymaga `preline.js`, Pines — Alpine.js; bez nich blok działa tylko częściowo.
 - Kolekcja jest stanem z 2026-09-29; po dodaniu biblioteki indeks przebudowuje `bloki-ui indeksuj`
   (zapis w katalogu programów — tylko administrator).
 

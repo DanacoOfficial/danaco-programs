@@ -1,9 +1,0 @@
-g++ -c -pipe -O2 -fPIC -std=gnu++1z ... -o matematyka.o matematyka.cpp
-rm -f libmatematyka.a
-ar cqs libmatematyka.a matematyka.o
-(rozmiar: 1364 B)
-
-Z DESTDIR = wyjscie:
-rm -f wyjscie/libmatematyka.a
-ar cqs wyjscie/libmatematyka.a matematyka.o
-total 12 w wyjscie/: libmatematyka.a (1364 B)

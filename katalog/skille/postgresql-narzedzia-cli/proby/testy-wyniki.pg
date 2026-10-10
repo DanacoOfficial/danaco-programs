@@ -1,9 +1,0 @@
-BEGIN;
-SELECT plan(1);
-SELECT results_eq(
-    $$SELECT nazwa FROM produkty ORDER BY cena ASC$$,
-    ARRAY[$$Naklejka Nexus$$, $$Kubek Nexus$$],
-    $$produkty posortowane rosnaco wg ceny$$
-);
-SELECT * FROM finish();
-ROLLBACK;

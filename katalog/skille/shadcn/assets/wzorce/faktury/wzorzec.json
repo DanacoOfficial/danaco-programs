@@ -1,0 +1,115 @@
+{
+  "_danaco": "skill: shadcn · danaco-id: danaco-id-1102 · program: shadcn · plik: assets/wzorce/faktury/wzorzec.json",
+  "tytul": "Faktury kosztowe",
+  "komponenty": [
+    "alert",
+    "alert-dialog",
+    "avatar",
+    "button",
+    "checkbox",
+    "dialog",
+    "dropdown-menu",
+    "empty",
+    "field",
+    "input",
+    "input-group",
+    "select",
+    "separator",
+    "sheet",
+    "sidebar",
+    "skeleton",
+    "sonner",
+    "switch",
+    "table",
+    "tabs",
+    "textarea",
+    "tooltip"
+  ],
+  "zaleznosci": [
+    "@fontsource-variable/source-sans-3@5.3.0",
+    "@fontsource-variable/source-serif-4@5.3.0"
+  ],
+  "scenariusze": [
+    {
+      "nazwa": "lista",
+      "adres": "/",
+      "akcje": ""
+    },
+    {
+      "nazwa": "szczegoly",
+      "adres": "/",
+      "akcje": "klik:button:has-text(\"FV/2026/10/0412\")"
+    },
+    {
+      "nazwa": "odrzucenie",
+      "adres": "/",
+      "akcje": "klik:button:has-text(\"FV/2026/10/0412\")|klik:button:has-text(\"Odrzuć\")|klik:button:has-text(\"Odrzuć fakturę\")"
+    },
+    {
+      "nazwa": "menu-dzialan",
+      "adres": "/",
+      "akcje": "klik:button[aria-label^=\"Więcej działań\"]"
+    },
+    {
+      "nazwa": "brak-wynikow",
+      "adres": "/",
+      "akcje": "wpisz:input[type=search]::zzz"
+    },
+    {
+      "nazwa": "ustawienia",
+      "adres": "/?ekran=ustawienia",
+      "akcje": ""
+    },
+    {
+      "nazwa": "usuniecie-archiwum",
+      "adres": "/?ekran=ustawienia",
+      "akcje": "klik:button:has-text(\"Usuń archiwum\")"
+    },
+    {
+      "nazwa": "pusty",
+      "adres": "/?stan=pusty",
+      "akcje": ""
+    },
+    {
+      "nazwa": "ladowanie",
+      "adres": "/?stan=ladowanie",
+      "akcje": ""
+    },
+    {
+      "nazwa": "blad",
+      "adres": "/?stan=blad",
+      "akcje": ""
+    }
+  ],
+  "dostepnosc": [
+    {
+      "nazwa": "arkusz szczegółów faktury",
+      "adres": "/",
+      "otworz": "button:has-text(\"FV/2026/10/0412\")",
+      "rola": "dialog",
+      "modalne": true
+    },
+    {
+      "nazwa": "menu działań wiersza",
+      "adres": "/",
+      "otworz": "button[aria-label^=\"Więcej działań\"]",
+      "rola": "menu",
+      "strzalki": "menuitem"
+    },
+    {
+      "nazwa": "lista wyboru przypomnienia",
+      "adres": "/?ekran=ustawienia",
+      "otworz": "#przypomnienie",
+      "rola": "listbox",
+      "strzalki": "option"
+    },
+    {
+      "nazwa": "potwierdzenie usunięcia",
+      "adres": "/?ekran=ustawienia",
+      "otworz": "button:has-text(\"Usuń archiwum\")",
+      "rola": "alertdialog",
+      "modalne": true
+    }
+  ],
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill shadcn · danaco-id-1102 · plik assets/wzorce/faktury/wzorzec.json"
+}

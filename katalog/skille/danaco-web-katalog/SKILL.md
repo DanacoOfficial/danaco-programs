@@ -1,6 +1,6 @@
 ---
 name: danaco-web-katalog
-description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (1029 szablonów, 17 649 bloków z 54 bibliotek jak shadcn/ui, daisyUI, flowbite, hyperui) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
+description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (976 aktualnych szablonów, 15 527 bloków z 49 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks i szablony Bootstrapa są wycofane) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -23,7 +23,7 @@ przykładowymi `props` i zrzutami ekranu.
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 1029 szablonów stron i 17 649 bloków z 54 bibliotek |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 976 aktualnych szablonów stron i 15 527 bloków z 49 bibliotek; wycofane: 53 szablony i 2 122 bloki z 5 bibliotek |
 
 Cechy sekcji Kitu: nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po polsku,
 działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -37,7 +37,7 @@ gotowy komponent już istnieje. Pisanie duplikatu marnuje czas i rozbija spójno
 |---|---|
 | gotowa sekcja hero, cennik albo stopka do strony | `danaco-web-katalog` |
 | szablon strony dla branży zamiast pisania od zera | `danaco-web-katalog` (preset lub szablon z kolekcji) |
-| bloki shadcn/ui albo daisyUI | `danaco-web-katalog --kolekcja` |
+| bloki shadcn/ui albo Tailark | `danaco-web-katalog --kolekcja` |
 | motyw i zrzuty sekcji w trybie ciemnym | `danaco-web-katalog` z `--tryb dark` |
 | ikony, kroje, ilustracje, zasoby 3D | `danaco-zasoby` |
 | pojedyncze bloki z kodem do skopiowania | `bloki-ui` |
@@ -101,6 +101,7 @@ danaco-web-katalog sciezka
 | `--limit N` | liczba wyników |
 | `--json` | wynik JSON z pełnymi ścieżkami i zrzutami |
 | `--wszystkie`, `--tier` | pokazuje także szablony archiwalne |
+| `--wycofane` | pokazuje także pozycje wycofane (daisyUI, Flowbite, HyperUI, Meraki UI, Tailblocks, szablony Bootstrapa i Flowbite) |
 
 ## 5. Zasady działania
 
@@ -108,6 +109,8 @@ danaco-web-katalog sciezka
    nie znaczy, że nic nie ma.
 2. Wynik tekstowy skraca opisy. Dla agenta i skryptu zawsze `--json`: zawiera ścieżki bezwzględne i zrzuty.
 3. Szablony archiwalne są ukryte. Odsłaniają je `--wszystkie` i `--tier`.
+   Pozycje wycofane (przestarzały język wizualny, decyzja właściciela z 10.10.2026) są ukryte także przy `--wszystkie`;
+   zostają w indeksie ze znacznikiem `wycofany` i odsłania je tylko `--wycofane`.
 4. `odswiez` przebudowuje dane i miniatury w katalogu programu. Nie uruchamiaj go przy zwykłym
    wyszukiwaniu.
 5. Wynik `szukaj` ma pole `uzycie` z gotowym fragmentem `{use: ..., props: {...}}` do `site.yaml`.
@@ -192,14 +195,23 @@ test -s biblioteki.txt && echo lista-bibliotek
 # oczekiwane: lista-bibliotek
 ```
 
-### Przepis 8: złożenie witryny z presetu
+### Przepis 8: pozycje wycofane
+
+```bash przepis
+danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka hyperui --json --limit 3 > aktualne.json
+danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka hyperui --wycofane --json --limit 3 > z-wycofanymi.json
+python3 -c 'import json; print(json.load(open("aktualne.json"))["liczba"], json.load(open("z-wycofanymi.json"))["liczba"])'
+# oczekiwane: 0 2
+```
+
+### Przepis 9: złożenie witryny z presetu
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga Kitu w zasobach serwera, instalacji zależności przez pnpm i budowy 96 stron
 sh $SKILL_DIR/scripts/zloz-witryne.sh "$PWD/klient-www" saas-bright saas
 ```
 
-### Przepis 9: przebudowa indeksu
+### Przepis 10: przebudowa indeksu
 
 ```bash przepis-bez-uruchomienia
 # powód: przebudowuje dane i miniatury w katalogu programu, tylko na zlecenie koordynatora
@@ -237,6 +249,7 @@ Po złożeniu:
 | `pnpm install --offline` kończy się błędem | brak metadanych w pamięci podręcznej | `--prefer-offline` |
 | budowa nie widzi sekcji albo motywu | niepoprawione ścieżki | `scripts/zloz-witryne.sh` |
 | strona wygląda jak kilka różnych stron | bloki z kolekcji wklejone bez zmian | przepisz na tokeny Kitu |
+| znany blok daisyUI, Flowbite albo HyperUI nie istnieje w wynikach | pozycja wycofana (przestarzały język wizualny) | wybierz aktualny odpowiednik; `--wycofane` tylko do porównań |
 | w witrynie klienta nazwa „Planora” | treść presetu nie podmieniona | `grep -ri planora content site.yaml` |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtr `CSS:` |
 | indeks się zmienił po `odswiez` | przebudowa danych | tylko na zlecenie koordynatora |

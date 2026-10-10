@@ -188,7 +188,8 @@ typer "$SKILL_DIR/assets/raport.py" run 2026-09
 ### 6.4. Pomoc wynikająca z sygnatury
 
 ```bash przepis
-typer "$SKILL_DIR/assets/raport.py" run --help 2>&1 | awk '/--n/ {print "opcja-n"; exit}'
+typer "$SKILL_DIR/assets/raport.py" run --help > pomoc.txt 2>&1
+awk '/--n/ {print "opcja-n"; exit}' pomoc.txt
 # oczekiwane: opcja-n
 ```
 
@@ -211,6 +212,7 @@ typer "$SKILL_DIR/assets/aplikacja.py" run powitaj Danaco --razy 2 | awk 'END {p
 
 ```bash przepis
 typer "$SKILL_DIR/assets/aplikacja.py" run dodaj 2 3
+# opcja-spoza-pomocy: --mnoznik — źródło: opcja komendy pomnoz w assets/aplikacja.py
 typer "$SKILL_DIR/assets/aplikacja.py" run pomnoz 2 3 --mnoznik 4
 typer "$SKILL_DIR/assets/aplikacja.py" run podziel 7 2
 # oczekiwane: 5
@@ -221,6 +223,8 @@ typer "$SKILL_DIR/assets/aplikacja.py" run podziel 7 2
 ### 6.8. Dokumentacja Markdown
 
 ```bash przepis
+# opcja-spoza-pomocy: --name — źródło: pomoc podpolecenia typer PLIK.py utils docs --help
+# opcja-spoza-pomocy: --output — źródło: pomoc podpolecenia typer PLIK.py utils docs --help
 typer "$SKILL_DIR/assets/aplikacja.py" utils docs --name moja-appka --output dokumentacja.md
 test -s dokumentacja.md && echo dokumentacja-gotowa
 awk '/Usage/ {print "jest-usage"; exit}' dokumentacja.md
@@ -233,21 +237,24 @@ awk '/moja-appka powitaj/ {print "jest-komenda"; exit}' dokumentacja.md
 ### 6.9. Błędna flaga zapisu
 
 ```bash przepis
-typer "$SKILL_DIR/assets/aplikacja.py" utils docs -o dokumentacja.md 2>&1 | awk '/No such option/ {print "zla-flaga"; exit}'
+typer "$SKILL_DIR/assets/aplikacja.py" utils docs -o dokumentacja.md > blad.txt 2>&1 || echo "kod: $?"
+awk '/No such option/ {print "zla-flaga"; exit}' blad.txt
+# oczekiwane: kod: 2
 # oczekiwane: zla-flaga
 ```
 
 ### 6.10. Błąd walidacji kończy się kodem 2
 
 ```bash przepis
-typer "$SKILL_DIR/assets/aplikacja.py" run podziel 1 0 > /dev/null 2>&1; echo "kod: $?"
+typer "$SKILL_DIR/assets/aplikacja.py" run podziel 1 0 > /dev/null 2>&1 || echo "kod: $?"
 # oczekiwane: kod: 2
 ```
 
 ### 6.11. Lista komend aplikacji
 
 ```bash przepis
-typer "$SKILL_DIR/assets/aplikacja.py" run --help 2>&1 | awk '/powitaj|zegnaj|dodaj|pomnoz|odejmij|podziel/ {n++} END {if (n >= 6) print "komendy-sa"}'
+typer "$SKILL_DIR/assets/aplikacja.py" run --help > pomoc.txt 2>&1
+awk '/powitaj|zegnaj|dodaj|pomnoz|odejmij|podziel/ {n++} END {if (n >= 6) print "komendy-sa"}' pomoc.txt
 # oczekiwane: komendy-sa
 ```
 
@@ -255,6 +262,7 @@ typer "$SKILL_DIR/assets/aplikacja.py" run --help 2>&1 | awk '/powitaj|zegnaj|do
 
 ```bash przepis
 typer "$SKILL_DIR/assets/aplikacja.py" run odejmij 10 4
+# opcja-spoza-pomocy: --miejsca — źródło: opcja komendy podziel w assets/aplikacja.py
 typer "$SKILL_DIR/assets/aplikacja.py" run podziel 1 3 --miejsca 4
 # oczekiwane: 6
 # oczekiwane: 0.3333

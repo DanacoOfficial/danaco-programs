@@ -17,7 +17,8 @@ kontakt, opinie, cta, funkcje, zespol, galeria, 404, statystyki, newsletter, log
 wykres, tabela, kalendarz, okno-modalne, powiadomienie, baner, pusty-stan, tlo-efekty,
 tekst-animowany, przycisk, karta, zakladki, akordeon, awatar, odznaka, postep-ladowanie,
 kroki-os-czasu, karuzela, menu-rozwijane, mockup, typografia, czat-ai, uklad-strony, inne`.
-Najliczniejsze (2026-09-29): formularz 4421, przycisk 1933, nawigacja 1201, efekty tła 1139.
+Najliczniejsze (stan po wycofaniu pięciu bibliotek, 10.10.2026): formularz, przycisk, karta, nawigacja, efekty tła;
+bloków HTML z Tailwindem jest mało (cennik 5, hero 5, stopka 5), a w React kilkadziesiąt.
 Nazwy angielskie (pricing, footer, navbar, login, testimonials, features, team, gallery, product,
 cart, contact) są mapowane na polskie.
 
@@ -25,12 +26,14 @@ cart, contact) są mapowane na polskie.
 
 | Framework | Biblioteki | Czego wymaga blok |
 |---|---|---|
-| HTML z Tailwind | HyperUI, Flowbite, Meraki UI, Tailblocks, daisyUI, Preline, Pines | Tailwind (Tailblocks — v3), daisyUI — wtyczka, Preline — `preline.js`, Pines — Alpine.js |
+| HTML z Tailwind | Mamba UI, Preline, Pines, Tailgrids | Tailwind, Preline — `preline.js`, Pines — Alpine.js |
 | React | shadcn v4, Tailark, Launch UI, Magic UI, Origin UI, Mantine UI, Chakra, Park UI | komponenty shadcn i Radix, `@mantine/core`, `@chakra-ui/react`, Ark UI z Panda CSS |
 | Vue | Nuxt UI, shadcn-vue, Inspira UI, UI Thing | Vue 3, Nuxt UI — Nuxt |
 | Svelte, Astro, Solid, Qwik | biblioteki z tymi frameworkami | odpowiedni projekt |
 
-Najmniej zależności mają bloki HTML z Tailwindem (HyperUI, Meraki UI): wystarczy arkusz Tailwinda.
+Najmniej zależności mają bloki HTML z Tailwindem (Mamba UI): wystarczy arkusz Tailwinda.
+Biblioteki daisyUI, Flowbite, HyperUI, Meraki UI i Tailblocks są wycofane (przestarzały język wizualny) i nie
+występują w wynikach; `--wycofane` odsłania je wyłącznie do porównań.
 Blok React z biblioteki, której pakietów nie ma w projekcie, wymaga ich doinstalowania przed budową —
 sprawdź importy na początku pliku, zanim wybierzesz blok.
 

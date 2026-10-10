@@ -47,6 +47,31 @@ WYJATKI=(
   /danaco-nexus/danaco-mail/server
 )
 
+# przenies_do_kosza <katalog bazowy kosza> <sciezka wzgledna> <zrodlo> <nazwa w koszu>
+# Kody: 0 przeniesione, 3 nie da sie zalozyc/otworzyc katalogu, 4 dowiazanie albo nie-katalog w sciezce,
+# inne - mv odmowil.
+przenies_do_kosza() {
+  /usr/bin/python3 -I -c '
+import errno, os, subprocess, sys
+baza, wzgl, zrodlo, nazwa = sys.argv[1:5]
+TYLKO_KATALOG = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+try:
+    fd = os.open(baza, TYLKO_KATALOG)
+    for czlon in [c for c in wzgl.split("/") if c]:
+        try:
+            os.mkdir(czlon, 0o777, dir_fd=fd)
+        except FileExistsError:
+            pass
+        nowy = os.open(czlon, TYLKO_KATALOG, dir_fd=fd)
+        os.close(fd)
+        fd = nowy
+except OSError as blad:
+    sys.exit(4 if blad.errno in (errno.ELOOP, errno.ENOTDIR) else 3)
+sys.exit(subprocess.call(["/usr/bin/mv", "--", zrodlo, "/proc/self/fd/%d/%s" % (fd, nazwa)],
+                         pass_fds=(fd,), stderr=subprocess.DEVNULL))
+' "$1" "$2" "$3" "$4"
+}
+
 if grep -q ' /danaco-nexus/danaco-projects fuse.danaco-kosz ' /proc/self/mounts 2>/dev/null; then
   exec /bin/rm "$@"
 fi
@@ -117,11 +142,15 @@ for arg in "$@"; do
   # plik tam, skad znikl, i zeby nazwy z roznych miejsc sie nie zderzaly.
   GALAZ="$(dirname -- "$PELNA")"
   CEL="$KOSZ${GALAZ}"
+  BAZA="$KOSZ"
+  WZGL="$GALAZ"
   if [ "$(stat -L -c %d -- "$GALAZ")" != "$(stat -L -c %d -- "$KOSZ")" ]; then
     PUNKT="$(stat -L -c %m -- "$GALAZ")"
     PUNKT="${PUNKT%/}"
     if [ -d "$PUNKT/.danaco-kosz" ]; then
       CEL="$PUNKT/.danaco-kosz${GALAZ#"$PUNKT"}"
+      BAZA="$PUNKT/.danaco-kosz"
+      WZGL="${GALAZ#"$PUNKT"}"
     else
       ROZMIAR="$(du -sxm -- "$PELNA" 2>/dev/null | cut -f1)"
       WOLNE="$(df --output=avail -m -- "$KOSZ" | tail -1 | tr -d ' ')"
@@ -132,20 +161,20 @@ for arg in "$@"; do
       fi
     fi
   fi
-  if ! mkdir -p "$CEL" 2>/dev/null; then
-    echo "rm: nie mozna usunac '$arg': kosz niedostepny do zapisu" >&2
-    STATUS=1
-    continue
-  fi
-
   NAZWA="$(basename -- "$PELNA")"
   ZNACZNIK="$(date +%Y-%m-%dT%H-%M-%S)-$$-$RANDOM"
 
-  if mv -- "$PELNA" "$CEL/${ZNACZNIK}_${NAZWA}" 2>/dev/null; then
-    continue
-  fi
-
-  echo "rm: nie mozna usunac '$arg': kosz odmowil przyjecia" >&2
+  # Katalogi kosza sa zapisywalne dla grupy, wiec ich czlony moglby w trakcie podmienic na dowiazanie
+  # inny uzytkownik grupy: mkdir -p i mv po sciezce tekstowej poszlyby wtedy za dowiazaniem (np. jako
+  # root poza kosz). Dlatego sciezke celu otwiera sie czlon po czlonie bez podazania za dowiazaniami,
+  # a mv dostaje cel przez deskryptor otwartego katalogu.
+  przenies_do_kosza "$BAZA" "$WZGL" "$PELNA" "${ZNACZNIK}_${NAZWA}"
+  case $? in
+    0) continue ;;
+    3) echo "rm: nie mozna usunac '$arg': kosz niedostepny do zapisu" >&2 ;;
+    4) echo "rm: nie mozna usunac '$arg': w sciezce kosza jest dowiazanie albo nie-katalog ($CEL)" >&2 ;;
+    *) echo "rm: nie mozna usunac '$arg': kosz odmowil przyjecia" >&2 ;;
+  esac
   STATUS=1
 done
 

@@ -98,7 +98,7 @@ ramka obejmowała kota, co potwierdził podgląd. Liczbę obiektów daje także 
 
 - Wyjście wyłącznie po angielsku.
 - Brak dowolnych pytań o obraz: tylko zadania z listy. Pytania typu „czy tekst jest czytelny?” to
-  zadanie dla `moondream`.
+  zadanie dla `llama-mtmd-cli` z modelem Qwen2.5-VL.
 - Brak segmentacji pikselowej: do dokładnych masek `sam3` z ramką z `florence2` jako podpowiedzią,
   albo `rembg` i `transparent-background`.
 - Najwyżej 1024 tokeny na odpowiedź.

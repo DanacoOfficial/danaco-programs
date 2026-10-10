@@ -1,0 +1,21 @@
+{
+  "_danaco": "skill: shadcn · danaco-id: danaco-id-1102 · program: shadcn · plik: assets/wzorce/faktury-domyslne/wzorzec.json",
+  "tytul": "Panel faktur",
+  "komponenty": [
+    "badge",
+    "button",
+    "card",
+    "input",
+    "table"
+  ],
+  "zaleznosci": [],
+  "scenariusze": [
+    {
+      "nazwa": "strona",
+      "adres": "/",
+      "akcje": ""
+    }
+  ],
+  "dostepnosc": [],
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill shadcn · danaco-id-1102 · plik assets/wzorce/faktury-domyslne/wzorzec.json"
+}

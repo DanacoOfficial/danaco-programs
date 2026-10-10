@@ -1,0 +1,128 @@
+---
+name: hfuzz-gplusplus
+description: "hfuzz-g++ to nakładka honggfuzz 2.6 na g++ 15: kompiluje kod C++ z instrumentacją pokrycia i biblioteką libhfuzz, dzięki czemu honggfuzz kieruje mutacje do nowych gałęzi i wykrywa błędy pamięci razem z AddressSanitizerem. Sięgaj po ten skill, gdy trzeba zbudować cel fuzzingu z kodu C++, napisać harness LLVMFuzzerTestOneInput, ustawić sanitizery, zbudować bibliotekę albo projekt przez CC i CXX nakładki, odtworzyć awarię z numerem linii albo gdy fuzzer nic nie pokrywa, także gdy użytkownik mówi tylko o fuzzingu parsera w C++. Kod C buduje hfuzz-gcc; sam fuzzer to honggfuzz."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1020
+  program: hfuzz-g++
+  dziedzina: testy
+  plik: SKILL.md
+  wersja-programu: "2.6"
+---
+
+# hfuzz-g++
+
+Nakładka zachowuje się jak g++: przyjmuje te same flagi, ale dodaje instrumentację pokrycia i linkuje libhfuzz. Cel zbudowany nią jest rozpoznawany przez honggfuzz automatycznie (`Persistent signature found`) i uruchamiany w pętli w jednym procesie, więc fuzzing jest o rzędy wielkości szybszy niż uruchamianie programu na każde wejście. Nakładka nie uruchamia fuzzera: robi to `honggfuzz -i we -o korpus -W wy --run_time N -- ./cel`.
+
+## Na tym serwerze
+
+| Element | Wartość (sprawdzone 10.10.2026) |
+|---|---|
+| polecenie | `hfuzz-g++` → `/danaco-nexus/danaco-programs/bin/hfuzz-g++` |
+| kompilator pod spodem | `g++` 15.2.0 z PATH (pośrednik podmienia ścieżki nagłówków honggfuzza) |
+| fuzzer | `honggfuzz` 2.6 |
+| wynik próby | cel próbny z błędem za czterema warunkami: awaria w 1 do 4 s, ok. 100 tys. iteracji na sekundę przy 2 wątkach |
+
+Kiedy co innego: projekt buduje się clangiem — hfuzz-clang++; kod C — hfuzz-gcc.
+
+## Przepływ pracy
+
+1. Napisz harness (`references/harness-i-flagi.md`) z jedną funkcją `extern "C" int LLVMFuzzerTestOneInput(const uint8_t *dane, size_t rozmiar)`, bez własnego `main`.
+2. Zbuduj: `hfuzz-g++ -O1 -g -fsanitize=address,undefined pliki.cc -o cel`. Flagi sanitizerów podaj przy kompilacji i linkowaniu każdego pliku.
+3. Dla biblioteki albo projektu z systemem budowania ustaw `CC` i `CXX` na nakładki i zbuduj tylko bibliotekę z instrumentacją, a harness linkuj z nią (szczegóły w `references/harness-i-flagi.md`).
+4. Uruchom `scripts/zbuduj-i-fuzzuj.sh` albo samego honggfuzza z `--run_time`, `--threads 2`, osobnym `-o` i `nice -n 10`.
+5. Awarię odtwórz poza fuzzerem: `./cel plik.fuzz`. Raport AddressSanitizera z celu zbudowanego gcc ma funkcje i numery linii bez dodatkowych ustawień.
+
+## Przepisy
+
+### Budowa i rozpoznanie trybu
+
+```bash przepis
+cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
+hfuzz-g++ -O1 -g -fsanitize=address cel.cc -o cel
+nm -C cel | grep -c " T LLVMFuzzerTestOneInput"
+mkdir we && printf 'ABCDEFGHIJKL' > we/z
+timeout 40 honggfuzz -i we -o korpus -W wy --run_time 3 -n 2 -v -- ./cel 2>&1 | grep -c "Persistent signature found"
+# oczekiwane: 1
+# oczekiwane: 1
+```
+
+### Sesja z limitami i kod wyjścia awarii
+
+```bash przepis
+cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
+mkdir we && printf 'ABCDEFGHIJKL' > we/z
+bash "$SKILL_DIR/scripts/zbuduj-i-fuzzuj.sh" cel.cc we wyniki 30 > raport.txt || echo "kod=$?"
+grep -c "crashes_count:1" raport.txt
+ls wyniki/awarie | grep -c SIGABRT
+# oczekiwane: kod=3
+# oczekiwane: 1
+# oczekiwane: 1
+```
+
+Kod 3 pochodzi z `--exit_code_upon_crash`. Nowe wejścia trafiają do `wyniki/korpus`, więc katalog ziaren zostaje nietknięty.
+
+### Odtworzenie awarii z numerem linii
+
+```bash przepis
+cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
+hfuzz-g++ -O1 -g -fsanitize=address cel.cc -o cel
+printf 'DANACO\xbe\xef\0\0\0\0\0\0AAAA' > awaria.fuzz
+ASAN_SYMBOLIZER_PATH=$(command -v llvm-symbolizer) ASAN_OPTIONS=detect_leaks=0 ./cel awaria.fuzz > raport.txt 2>&1 || true
+grep -c "ERROR: AddressSanitizer: stack-buffer-overflow" raport.txt
+grep -c "cel.cc:1[0-9]" raport.txt
+# oczekiwane: 1
+# oczekiwane: 2
+```
+
+### Pułapka: brak `extern "C"` przy harnessie
+
+```bash przepis
+cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
+sed 's/^extern "C" //' cel.cc > bez-extern.cc
+hfuzz-g++ -O1 -g bez-extern.cc -o bez-extern > kompilacja.txt 2>&1; echo "kompilacja: kod=$?"
+mkdir we && printf 'ABCDEFGHIJKL' > we/z
+timeout 40 honggfuzz -i we -o korpus -W wy --run_time 4 -n 2 -v -- ./bez-extern > log.txt 2>&1 || true
+grep -c "exit code: 1" log.txt | awk '{ print ($1 > 0) ? "zaślepka: proces kończy się kodem 1" : "brak objawu" }'
+# oczekiwane: kompilacja: kod=0
+# oczekiwane: zaślepka: proces kończy się kodem 1
+```
+
+Plik kompiluje się i linkuje bez ostrzeżenia, ale libhfuzz wiąże zaślepkę zamiast funkcji z zamanglowaną nazwą. Objaw widać dopiero w logu honggfuzza: proces w pętli kończy się kodem 1, a pokrycie nie rośnie.
+
+### Pułapka: okrojony PATH
+
+```bash przepis
+cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
+env -i /danaco-nexus/danaco-programs/bin/hfuzz-g++ -O1 cel.cc -o cel > blad.txt 2>&1 || echo "kod=$?"
+grep -c "cannot find 'ld'" blad.txt
+# oczekiwane: kod=1
+# oczekiwane: 1
+```
+
+Nakładka szuka kompilatora w PATH: w środowisku bez PATH kończy się komunikatem `collect2: fatal error: cannot find 'ld'` i kod 1. W skryptach i CI zachowaj PATH z `/danaco-nexus/danaco-programs/bin`.
+
+## Pułapki
+
+| Objaw | Przyczyna | Naprawa |
+|---|---|---|
+| honggfuzz pokazuje `branch_coverage_percent:0` | harness niewołany albo własny `main` w plikach celu | usuń `main`, sprawdź `nm -C cel \| grep LLVMFuzzer` |
+| błąd pamięci nie powoduje awarii | brak `-fsanitize=address` | dodaj przy kompilacji i linkowaniu |
+| sanitizer podany tylko przy części plików | niespójne flagi | te same flagi dla wszystkich plików celu |
+| raport bez linii | brak `-g` | `-g` |
+| `-O2` i wyżej gubi błąd albo utrudnia odczyt stosu | agresywne optymalizacje | `-O1 -g` do fuzzingu, `-O2` dopiero do pomiaru tempa |
+| fuzzing bez końca | brak `--run_time` | zawsze limit, `timeout`, `--threads` 1 do 4 |
+| kod 127 albo błąd linkera `ld` | okrojony PATH | PATH z `/danaco-nexus/danaco-programs/bin` |
+
+## Pliki paczki
+
+- `references/harness-i-flagi.md` — pisanie harnessu w C++, flagi i sanitizery, budowa biblioteki przez CC i CXX; sięgnij przed pierwszym celem albo gdy projekt ma system budowania.
+- `references/roznice-kompilatorow.md` — czym g++ różni się od drugiego kompilatora w fuzzingu i kiedy wybrać hfuzz-clang++; sięgnij, gdy wybierasz kompilator albo kod nie buduje się jednym z nich.
+- `scripts/zbuduj-i-fuzzuj.sh` — budowa celu i krótka sesja honggfuzza z limitami, kod 3 przy awarii.
+- `assets/cel-probny.cc` — cel próbny z błędem za warunkiem w czterech krokach.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `hfuzz-gplusplus` · danaco-id-1020 · plik `SKILL.md`

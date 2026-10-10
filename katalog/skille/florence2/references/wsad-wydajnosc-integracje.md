@@ -99,7 +99,7 @@ powstaje na przykład opis plakatu z pełną treścią napisów.
 
 ### Pytania szczegółowe o obraz
 
-Gdy trzeba zapytać o konkretny szczegół („Is the text readable?”), użyj `moondream`.
+Gdy trzeba zapytać o konkretny szczegół („Is the text readable?”), użyj `llama-mtmd-cli` z modelem Qwen2.5-VL albo Qwen3-VL.
 
 ## Sprawdzanie wyniku w potoku
 

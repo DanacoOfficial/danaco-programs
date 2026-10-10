@@ -198,7 +198,9 @@ weasel --help 2>&1 | awk '/clone|assets|run|document|dvc|pull|push/ {n++} END {i
 
 ```bash przepis
 mkdir pusty && cd pusty
-weasel run all 2>&1 | awk '/project.yml/ {print "brak-project-yml"; exit}'
+weasel run all > blad.txt 2>&1 || echo "kod: $?"
+awk '/project.yml/ {print "brak-project-yml"; exit}' blad.txt
+# oczekiwane: kod: 1
 # oczekiwane: brak-project-yml
 ```
 
@@ -236,10 +238,11 @@ echo "po wymuszeniu: $(wc -l < licznik.txt)"
 # oczekiwane: po wymuszeniu: 2
 ```
 
-### 6.7. Pomoc podpolecenia run
+### 6.7. Pomoc podpolecenia run (wymaga project.yml)
 
 ```bash przepis
-weasel run --help > /dev/null 2>&1 && echo pomoc-run
+cp "$SKILL_DIR/assets/project-probny.yml" project.yml
+weasel run --help > pomoc.txt 2>&1 && awk '/krok/ {print "pomoc-run"; exit}' pomoc.txt
 # oczekiwane: pomoc-run
 ```
 
@@ -264,7 +267,7 @@ weasel clone nazwa-szablonu projekt-szablonowy
 | `Skipping 'krok': nothing changed` | krok bez zmian w `deps` i `outputs` | `weasel run krok --force` albo dodaj skrypt do `deps` |
 | import w skrypcie kroku nie działa | `python` to interpreter środowiska `dzwiek/glos` | pełna ścieżka interpretera projektu |
 | `weasel assets` kończy się błędem sieci | brak dostępu do sieci | przygotuj zasoby lokalnie |
-| brak pliku `project.yml` | zły katalog | przejdź do katalogu projektu |
+| brak pliku `project.yml` (także dla `run --help`) | zły katalog | przejdź do katalogu projektu; kod wyjścia 1 |
 | `spacy` nie ma polskiego modelu | polecenie z innego środowiska | `python-nlp-pl -m spacy …` |
 | polecenie zniknęło z `PATH` | zależność środowiska | uruchom ze środowiska projektu |
 

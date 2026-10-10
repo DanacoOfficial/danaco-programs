@@ -1,3 +1,0 @@
-DATABASE_URL=postgresql://postgres@127.0.0.1:15432/payload_db
-PAYLOAD_SECRET=67eeafd21da56bdd8d8de7a8ae124276983d4589f5b5b3da
-PORT=18300

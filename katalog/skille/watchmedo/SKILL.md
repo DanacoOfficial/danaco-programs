@@ -98,6 +98,7 @@ Obsługuje wzorce plików (`-p`) i rekurencję (`-R`).
 | `-c`, `--command 'POLECENIE'` | polecenie powłoki dla `shell-command` |
 | `-d KATALOG` | katalog obserwowany w `auto-restart` |
 | `-R`, `--recursive` | obserwuje także podkatalogi |
+| `-v`, `--verbose` | w `log` obowiązkowa: bez niej nic nie jest wypisywane |
 | `--drop` | pomija zdarzenia nadchodzące w trakcie wykonywania polecenia |
 | `--version` | wersja programu |
 
@@ -122,7 +123,7 @@ timeout 60 watchmedo shell-command -p "*.txt" -c 'echo "${watch_event_type} ${wa
 Podgląd zdarzeń:
 
 ```
-timeout 30 watchmedo log --patterns="*.txt" katalog
+timeout 30 watchmedo log -v --patterns="*.txt" katalog
 ```
 
 Przebudowa stylów po zmianie:
@@ -138,10 +139,11 @@ watchmedo shell-command --patterns="*.scss" --command='sass styl.scss styl.css' 
 | `created` | utworzenie pliku lub katalogu |
 | `modified` | zmiana zawartości pliku |
 | `closed` | zamknięcie pliku po zapisie |
+| `opened` | otwarcie pliku |
 | `deleted` | usunięcie pliku |
 | `moved` | przeniesienie lub zmiana nazwy |
 
-Jeden zapis `echo tekst > plik` zgłasza kilka z nich (w próbie created, modified i closed).
+Jeden zapis `echo tekst > plik` zgłasza kilka z nich (w próbie created, opened, modified i closed).
 
 ### Scenariusze użycia
 
@@ -195,7 +197,7 @@ watchmedo --version > /dev/null 2>&1 && echo watchmedo-dziala
 
 ```bash przepis
 mkdir obserwowany
-timeout 5 watchmedo log --patterns="*.txt" obserwowany > zdarzenia.txt 2>&1 &
+timeout 5 watchmedo log -v --patterns="*.txt" obserwowany > zdarzenia.txt 2>&1 &
 P=$!
 sleep 1
 echo pierwsza > obserwowany/plik.txt
@@ -297,6 +299,7 @@ watchmedo auto-restart -d src -p '*.py' -R -- python serwer.py
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
+| `log` nic nie wypisuje | domyślny poziom wypisywania pomija zdarzenia | `watchmedo log -v` |
 | polecenie uruchamia się kilka razy na zapis | osobne zdarzenia created, modified, closed | `--drop`, filtr po `${watch_event_type}` |
 | brak reakcji na zmianę w podkatalogu | brak `-R` | dodaj `-R` |
 | polecenie wykonuje się z błędną zmienną | zmienne rozwinięte przez powłokę | polecenie w apostrofach |
@@ -317,7 +320,7 @@ watchmedo auto-restart -d src -p '*.py' -R -- python serwer.py
 ### 9.1. Diagnoza zdarzeń
 
 1. Utwórz katalog obserwowany.
-2. Uruchom `timeout 30 watchmedo log --patterns="*.txt" katalog > zdarzenia.txt &`.
+2. Uruchom `timeout 30 watchmedo log -v --patterns="*.txt" katalog > zdarzenia.txt &`.
 3. Wykonaj operację na pliku (zapis, usunięcie, przeniesienie).
 4. Odczytaj, jakie zdarzenia zgłosił system plików.
 
@@ -419,7 +422,7 @@ Nie, tylko wypisuje zdarzenia.
 `${watch_src_path}` i `${watch_event_type}` ustawia `watchmedo`.
 
 **Jak sprawdzić, jakie zdarzenia generuje mój program?**
-`timeout 30 watchmedo log --patterns="*" katalog` i wykonaj operację w innym oknie.
+`timeout 30 watchmedo log -v --patterns="*" katalog` i wykonaj operację w innym oknie.
 
 **Czy `watchmedo` zobaczy usunięcie pliku?**
 Tak, jako zdarzenie `deleted`.

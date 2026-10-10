@@ -1,16 +1,143 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "marka",
-  "homepage": "https://ui.marka.example",
-  "_danaco": "skill: shadcn · danaco-id: danaco-id-1102 · plik: assets/rejestr/registry.json",
+  "_danaco": "skill: shadcn · danaco-id: danaco-id-1102 · program: shadcn · plik: assets/rejestr/registry.json",
+  "name": "biuro",
+  "homepage": "https://ui.biuro.example",
   "items": [
     {
-      "name": "przycisk-zamow",
+      "name": "motyw-papier-i-tusz",
+      "type": "registry:theme",
+      "title": "Motyw papier i tusz",
+      "description": "Ciepły papier i granat tuszu pieczątki w trybie jasnym i ciemnym, z tokenami stanu: sukces, ostrzeżenie, informacja.",
+      "cssVars": {
+        "theme": {
+          "font-sans": "'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif",
+          "font-heading": "'Source Serif 4 Variable', ui-serif, Georgia, serif"
+        },
+        "light": {
+          "radius": "0.375rem",
+          "background": "oklch(0.982 0.006 85)",
+          "foreground": "oklch(0.24 0.025 265)",
+          "card": "oklch(0.995 0.003 85)",
+          "card-foreground": "oklch(0.24 0.025 265)",
+          "popover": "oklch(0.995 0.003 85)",
+          "popover-foreground": "oklch(0.24 0.025 265)",
+          "primary": "oklch(0.4 0.15 265)",
+          "primary-foreground": "oklch(0.985 0.005 85)",
+          "secondary": "oklch(0.94 0.01 85)",
+          "secondary-foreground": "oklch(0.28 0.025 265)",
+          "muted": "oklch(0.94 0.01 85)",
+          "muted-foreground": "oklch(0.43 0.02 265)",
+          "accent": "oklch(0.93 0.012 85)",
+          "accent-foreground": "oklch(0.24 0.025 265)",
+          "destructive": "oklch(0.46 0.19 27)",
+          "destructive-soft": "oklch(0.95 0.03 27)",
+          "destructive-soft-foreground": "oklch(0.42 0.17 27)",
+          "success": "oklch(0.55 0.12 155)",
+          "success-soft": "oklch(0.95 0.04 155)",
+          "success-soft-foreground": "oklch(0.38 0.09 155)",
+          "warning": "oklch(0.68 0.14 70)",
+          "warning-soft": "oklch(0.95 0.05 85)",
+          "warning-soft-foreground": "oklch(0.42 0.09 65)",
+          "info": "oklch(0.4 0.15 265)",
+          "info-soft": "oklch(0.94 0.03 265)",
+          "info-soft-foreground": "oklch(0.36 0.14 265)",
+          "border": "oklch(0.89 0.01 85)",
+          "input": "oklch(0.6 0.015 265)",
+          "ring": "oklch(0.5 0.16 265)",
+          "chart-1": "oklch(0.4 0.15 265)",
+          "chart-2": "oklch(0.55 0.12 155)",
+          "chart-3": "oklch(0.68 0.14 70)",
+          "chart-4": "oklch(0.5 0.19 27)",
+          "chart-5": "oklch(0.5 0.02 265)",
+          "sidebar": "oklch(0.955 0.01 85)",
+          "sidebar-foreground": "oklch(0.2 0.025 265)",
+          "sidebar-primary": "oklch(0.4 0.15 265)",
+          "sidebar-primary-foreground": "oklch(0.985 0.005 85)",
+          "sidebar-accent": "oklch(0.915 0.016 85)",
+          "sidebar-accent-foreground": "oklch(0.24 0.025 265)",
+          "sidebar-border": "oklch(0.88 0.012 85)",
+          "sidebar-ring": "oklch(0.5 0.16 265)"
+        },
+        "dark": {
+          "background": "oklch(0.19 0.018 265)",
+          "foreground": "oklch(0.94 0.01 85)",
+          "card": "oklch(0.225 0.02 265)",
+          "card-foreground": "oklch(0.94 0.01 85)",
+          "popover": "oklch(0.25 0.022 265)",
+          "popover-foreground": "oklch(0.94 0.01 85)",
+          "primary": "oklch(0.76 0.11 265)",
+          "primary-foreground": "oklch(0.2 0.03 265)",
+          "secondary": "oklch(0.29 0.022 265)",
+          "secondary-foreground": "oklch(0.94 0.01 85)",
+          "muted": "oklch(0.26 0.02 265)",
+          "muted-foreground": "oklch(0.78 0.015 265)",
+          "accent": "oklch(0.3 0.024 265)",
+          "accent-foreground": "oklch(0.94 0.01 85)",
+          "destructive": "oklch(0.72 0.16 25)",
+          "destructive-soft": "oklch(0.3 0.07 27)",
+          "destructive-soft-foreground": "oklch(0.85 0.09 25)",
+          "success": "oklch(0.72 0.14 155)",
+          "success-soft": "oklch(0.3 0.05 155)",
+          "success-soft-foreground": "oklch(0.85 0.1 155)",
+          "warning": "oklch(0.8 0.14 80)",
+          "warning-soft": "oklch(0.32 0.06 75)",
+          "warning-soft-foreground": "oklch(0.88 0.1 85)",
+          "info": "oklch(0.76 0.11 265)",
+          "info-soft": "oklch(0.3 0.06 265)",
+          "info-soft-foreground": "oklch(0.86 0.07 265)",
+          "border": "oklch(1 0 0 / 11%)",
+          "input": "oklch(0.62 0.02 265)",
+          "ring": "oklch(0.7 0.13 265)",
+          "chart-1": "oklch(0.76 0.11 265)",
+          "chart-2": "oklch(0.72 0.14 155)",
+          "chart-3": "oklch(0.8 0.14 80)",
+          "chart-4": "oklch(0.72 0.16 25)",
+          "chart-5": "oklch(0.7 0.02 265)",
+          "sidebar": "oklch(0.165 0.018 265)",
+          "sidebar-foreground": "oklch(0.9 0.01 85)",
+          "sidebar-primary": "oklch(0.76 0.11 265)",
+          "sidebar-primary-foreground": "oklch(0.2 0.03 265)",
+          "sidebar-accent": "oklch(0.26 0.022 265)",
+          "sidebar-accent-foreground": "oklch(0.94 0.01 85)",
+          "sidebar-border": "oklch(1 0 0 / 9%)",
+          "sidebar-ring": "oklch(0.7 0.13 265)"
+        }
+      }
+    },
+    {
+      "name": "znacznik-statusu",
       "type": "registry:component",
-      "title": "Przycisk Zamów",
-      "description": "Główna akcja zakupu: duży przycisk z polem dotyku 44 px.",
-      "registryDependencies": ["button"],
-      "files": [{ "path": "registry/marka/przycisk-zamow.tsx", "type": "registry:component" }]
+      "title": "Znacznik statusu",
+      "description": "Pigułka ze statusem dokumentu: kropka i tekst, pięć tonów z tokenów motywu; kolor nigdy nie jest jedynym nośnikiem znaczenia.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "registry/biuro/znacznik-statusu.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "pusty-stan",
+      "type": "registry:component",
+      "title": "Pusty stan",
+      "description": "Pusty stan listy: ikona, tytuł, jedno zdanie wyjaśnienia i opcjonalna akcja, zbudowany z komponentów empty i button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "registry/biuro/pusty-stan.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ],
   "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill shadcn · danaco-id-1102 · plik assets/rejestr/registry.json"

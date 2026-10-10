@@ -1,8 +1,8 @@
 ---
 name: shadcn
-description: "Wstawia komponenty shadcn/ui jako kod do projektu React z Tailwind 4 (CLI shadcn 4.21, styl base-nova na Base UI): init projektu bez pytań, add z podglądem różnic przed aktualizacją, przegląd i wyszukiwanie rejestrów, własny rejestr komponentów marki budowany offline (shadcn build), info o konfiguracji cudzego projektu. Używaj zawsze, gdy zadanie brzmi: nowy projekt React lub Vite z shadcn, dodaj komponent shadcn (button, card, dialog, formularz), zaktualizuj komponenty bez utraty zmian, rejestr komponentów marki, także gdy użytkownik nie wymienia shadcn."
+description: "Buduje ekrany aplikacji React z komponentów shadcn/ui (CLI shadcn 4.21, Tailwind 4, baza Radix lub Base UI) tak, by nie wyglądały jak domyślny szablon: koncepcja przed komponentami, dobór komponentów, motyw z tokenów (@theme inline, tryb ciemny, kontrast mierzony skryptem), układ panelu z sidebarem, tabeli danych, formularza, ustawień, okien dialogowych, stanów pustych, ładowania i błędu, dostępność Radix (fokus, klawiatura, ARIA), rejestry bloków z kontrolą jakości oraz pętla zrzut–pomiar–poprawa. Używaj zawsze, gdy zadanie dotyczy shadcn, komponentów React z Tailwind, panelu, tabeli, formularza, okna dialogowego, motywu aplikacji lub rejestru komponentów, także gdy użytkownik nie wymienia shadcn."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; init, add, view i search wymagają sieci"
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom; init, add i skrypty z przeglądarką wymagają sieci i Node"
 metadata:
   danaco-id: danaco-id-1102
   program: shadcn
@@ -11,109 +11,211 @@ metadata:
   wersja-programu: "4.21.1"
 ---
 
-# shadcn — komponenty jako kod w projekcie
+# shadcn — ekrany aplikacji, które nie wyglądają jak szablon
 
-shadcn/ui nie jest biblioteką w `node_modules`: `shadcn add button` **kopiuje kod** komponentu do
-`src/components/ui/button.tsx`. Masz pełną kontrolę nad kodem, a aktualizacja to ponowne `add`
-z nadpisaniem. Styl `base-nova` (`-b base -p nova`) opiera się na `@base-ui/react`, warianty na
-`class-variance-authority`, kolory na zmiennych CSS (`--primary`, `--ring`…) w `src/index.css`.
-CLI to pakiet `shadcn` 4.21.1 w `kod/node`.
+`shadcn add button` **kopiuje kod** komponentu do `src/components/ui/button.tsx`; masz pełną kontrolę
+i pełną odpowiedzialność za wygląd. Biblioteka daje poprawne klocki, a model Claude zwykle składa z nich
+ekran domyślny: szare tło, Geist, wszystko w kartach, sześć wariantów przycisków, cztery kafelki statystyk
+ze zmyślonym „+12%”, brak stanów pustych i błędów. Taki ekran kompiluje się, wygląda „czysto” i nie ma
+charakteru, a pomiar wskazuje wady dostępności, których oko nie widzi. Ta paczka uczy, co jest specyficzne
+dla komponentów: **koncepcja, dobór, tokeny, układ, stany, dostępność Radix i pętla pomiaru**.
+
+Ogólną wiedzę o wyglądzie (skala pisma, siatka, kolor APCA, ruch) ma paczka `tailwindcss`; metodę
+koncepcji — skill `myslenie-koncepcyjne`. Nie powtarzam ich tutaj.
+
+## Jak myśleć o zadaniu
+
+1. **Najpierw koncepcja, potem `add`.** Rdzeń produktu w jednym zdaniu → złoża → 3 kierunki różniące się
+   ideą → test → karta w pięciu wierszach (`references/koncepcja-ekranu.md`). Domyślny wygląd shadcn
+   jest decyzją biblioteki, nie Twoją.
+2. **Tokeny przed komponentami.** Wygląd to `src/index.css` (`:root`, `.dark`, `@theme inline`), nie edycje
+   w `ui/*`. Kontrast tokenów mierz skryptem, zanim zbudujesz ekran
+   (`references/motywy-i-tokeny.md`).
+3. **Mało komponentów, jeden akcent.** 20 komponentów wystarcza na panel; jeden przycisk główny na ekran;
+   karty tylko dla obiektów wybieranych i przesuwanych; akcent w 1–3 miejscach
+   (`references/dobor-komponentow.md`).
+4. **Hierarchia z kroju i odstępu, nie z ramek.** Tytuł strony, linia podsumowania, akcja główna, tabela
+   na tle strony; punkty łamania od szerokości treści (`@container`), nie okna
+   (`references/kompozycja-ekranow.md`).
+5. **Stany są połową ekranu.** Dane, pusty, brak wyników, ładowanie, błąd — każdy ze zrzutem
+   (`references/stany-puste-ladowanie-bledy.md`).
+6. **Radix daje klawiaturę, jeśli złożysz poprawnie.** Tytuł okna, etykiety pól, nazwy ikon, powrót fokusu
+   przy oknach z kodu (`references/dostepnosc-komponentow.md`).
+7. **Pętla zamiast pierwszego strzału.** 2–3 warianty → kontrola kodu, tokenów i przeglądarki → obejrzenie
+   zrzutów (Read na PNG) → poprawa → wybór (`references/petla-wariantow.md`).
 
 ## Kiedy shadcn, a kiedy inny program
 
-- **shadcn** — projekt React (Vite, Next, React Router, Astro, Laravel) na komponentach shadcn/ui.
-- **motyw-shadcn** — zmienne CSS motywu w kolorach marki z kontrolą kontrastu.
-- **bloki-ui** — gotowe sekcje stron; **storybook** — katalog wariantów komponentów.
-- Projekt bez Reacta albo gotowa biblioteka do `npm install` (MUI, Ant) — inny model pracy.
+| Zadanie | Program |
+|---|---|
+| ekran, panel, tabela, formularz, okna, motyw w projekcie React z Tailwind 4 | **shadcn** (ta paczka) |
+| strona statyczna, szablon, CSS z klas bez Reacta | `tailwindcss` |
+| gotowa sekcja strony (hero, cennik, FAQ) | `bloki-ui`, `danaco-web-katalog` |
+| komplet zmiennych motywu z presetu albo koloru marki | `motyw-shadcn` (potem `kontrast-tokenow.py`) |
+| tokeny z istniejącej strony klienta | `dembrandt`, `designlang` |
+| katalog wariantów komponentów dla zespołu | `storybook` |
+| klient Danaco Console (Tauri) | skill zarządzany `ui-ux-pro`; narzędzia kontroli stąd |
 
-## Zasady pracy
+## Przepływ w skrócie
 
-1. **Marka w zmiennych CSS i opakowaniach, nie w `ui/*`.** `add --overwrite` przywraca plik
-   z rejestru i kasuje lokalne zmiany (próba: dopisane `ring-2` w `button.tsx` zniknęło). Własne
-   komponenty buduj jako opakowania (`PrzyciskZamow` używa `Button`).
-2. **`init` i `add` bez pełnych odpowiedzi kończą się kodem 0, nic nie tworząc.** `-y` pomija tylko
-   pytania tak/nie, nie wybory z listy: `init` bez `-t -b -p --no-monorepo` i `add` poza projektem
-   z `components.json` czekają na wybór i po EOF wychodzą z sukcesem. Zawsze sprawdzaj
-   `components.json` i utworzone pliki.
-3. **Przed aktualizacją `add … --dry-run --diff`.** Bez `--overwrite` zmieniony plik wywołuje pytanie
-   o nadpisanie: w terminalu proces wisi, z `</dev/null` kończy się kodem 0 bez zmiany pliku.
-   W automatyzacji zawsze `timeout` i `</dev/null`.
-4. **`shadcn info` jako pierwszy krok na cudzym projekcie** — framework, wersja Tailwind, styl,
-   aliasy, rejestry; brak `components.json` widać od razu.
-5. **Sieć jest potrzebna** dla `init` (npm, ok. 30 s i 295 MB `node_modules`), `add`, `view`,
-   `search`; `build` rejestru działa offline.
-6. **Pola dotyku:** domyślny przycisk ma `h-8` (32 px), `lg` — `h-9`; główne akcje na ekranach
-   dotykowych celuj w 44 px (`min-h-11`).
+| # | Krok | Plik |
+|---|---|---|
+| 0 | `shadcn info` albo `scripts/szkielet-aplikacji.sh` | `references/polecenia-cli.md` |
+| 1 | zlecenie na jedno zdanie, karta koncepcji | `references/koncepcja-ekranu.md` |
+| 2 | przegląd wzorców (`wzorce-przegladaj`), 3 cechy i 3 banały | `references/integracje.md` |
+| 3 | motyw: `src/index.css`, `scripts/kontrast-tokenow.py` | `references/motywy-i-tokeny.md` |
+| 4 | dobór i `add` komponentów | `references/dobor-komponentow.md` |
+| 5 | układ: powłoka, lista, tabela, ustawienia | `references/kompozycja-ekranow.md` |
+| 6 | stany i okna | `references/stany-puste-ladowanie-bledy.md`, `references/okna-i-nakladki.md` |
+| 7 | kontrola kodu: `scripts/kontrola-kodu-ui.py` | `references/kryteria-jakosci.md` |
+| 8 | zrzuty, pomiar, oglądanie: `scripts/zrzuty-projektu.sh` | `references/petla-wariantow.md` |
+| 9 | klawiatura: `scripts/dostepnosc-klawiatury.mjs` | `references/dostepnosc-komponentow.md` |
+| 10 | oddanie: karta, liczby z uruchomień, zrzuty obejrzane | `references/kryteria-jakosci.md` |
+
+## Szybki start
+
+```bash
+$SKILL_DIR/scripts/szkielet-aplikacji.sh $TMPDIR/k3-app                  # wzorzec faktury: init + 22 komponenty + kroje + tsc + build
+python3 -I $SKILL_DIR/scripts/kontrast-tokenow.py $TMPDIR/k3-app/src/index.css
+python3 -I $SKILL_DIR/scripts/kontrola-kodu-ui.py $TMPDIR/k3-app/src
+$SKILL_DIR/scripts/zrzuty-projektu.sh $TMPDIR/k3-app $TMPDIR/k3-wyniki   # 10 scenariuszy × 375/768/1280 px
+```
+
+Obejrzyj `k3-wyniki/lista-1280.png`, `szczegoly-375.png`, `pusty-1280.png` (narzędzie Read). Wzór ma zero
+błędów we wszystkich trzech kontrolach i służy jako poziom odniesienia oraz materiał do przeróbki:
+własny motyw i własne ekrany buduj od karty koncepcji, nie od podmiany tekstów.
 
 ## Przepisy
 
-Rejestr komponentów marki zbudowany offline: plik elementu z kodem i zależnością od `button`:
+Rejestr komponentów marki: kontrola jakości, budowa offline i wykrycie złego elementu (schemat
+`shadcn registry validate` przepuszcza zły rejestr, kontrola paczki nie):
 
 ```bash przepis
-cp -r "$SKILL_DIR/assets/rejestr" rejestr && cd rejestr
-shadcn build > build.log 2>&1
-ls public/r
-python3 -c "import json; d=json.load(open('public/r/przycisk-zamow.json')); print(d['registryDependencies'], 'min-h-11' in d['files'][0]['content'])"
-# oczekiwane: przycisk-zamow.json
-# oczekiwane: registry.json
-# oczekiwane: ['button'] True
+cp -r "$SKILL_DIR/assets/rejestr" rejestr
+python3 -I "$SKILL_DIR/scripts/kontrola-rejestru.py" rejestr
+(cd rejestr && shadcn build > build.log 2>&1; ls public/r | tr '\n' ' '; echo)
+mkdir -p zly/registry
+printf '{"name":"zly","homepage":"https://x.example","items":[{"name":"przycisk-v2","type":"registry:component","title":"P","description":"krótki","files":[{"path":"registry/p.tsx","type":"registry:component"}]}]}\n' > zly/registry.json
+printf 'import { Button } from "@/components/ui/button"\nexport const P = () => <Button className="bg-blue-500">x</Button>\n' > zly/registry/p.tsx
+python3 -I "$SKILL_DIR/scripts/kontrola-rejestru.py" zly || echo "kod $?"
+# oczekiwane: Elementów: 3, błędów: 0
+# oczekiwane: motyw-papier-i-tusz.json pusty-stan.json registry.json znacznik-statusu.json
+# oczekiwane: nazwa z przyrostkiem wersji lub kopii
+# oczekiwane: kolor spoza tokenów motywu
+# oczekiwane: kod 1
 ```
 
-Przegląd rejestru `@shadcn` bez projektu i cichy sukces `add` poza projektem:
+Kontrast tokenów motywu: wzór przechodzi, osłabiony akcent w trybie jasnym odpada z liczbą:
 
 ```bash przepis
-timeout 60 shadcn view button > button.json
-python3 -c "import json; d=json.load(open('button.json'))[0]; print(d['name'], d['files'][0]['path'].endswith('button.tsx'))"
-timeout 60 shadcn search @shadcn -q card | grep -m1 -o '@shadcn/card (ui)'
-timeout 60 shadcn add button -y < /dev/null > add.log 2>&1 && echo "add: kod $?"
-ls src 2> /dev/null || echo "add: brak plików"
-# oczekiwane: button True
-# oczekiwane: @shadcn/card (ui)
-# oczekiwane: add: kod 0
-# oczekiwane: add: brak plików
+cp "$SKILL_DIR/assets/wzorce/faktury/src/index.css" motyw.css
+python3 -I "$SKILL_DIR/scripts/kontrast-tokenow.py" motyw.css | tail -n 1
+sed -i '0,/--primary: oklch(0.4 0.15 265);/s//--primary: oklch(0.7 0.15 265);/' motyw.css
+python3 -I "$SKILL_DIR/scripts/kontrast-tokenow.py" motyw.css --tryb jasny > wynik.txt || echo "kod $?"
+grep -m1 'ŹLE tekst primary-foreground' wynik.txt
+# oczekiwane: Razem par poniżej progu: 0
+# oczekiwane: kod 1
+# oczekiwane: ŹLE tekst primary-foreground na primary
 ```
 
-Projekt Vite bez pytań, nowe komponenty i podgląd różnic przed nadpisaniem zmienionego pliku:
+Kontrola kodu ekranów: wzór czysty, ekran „po agentowemu” z konkretnymi błędami:
 
 ```bash przepis
-# limit: 600
-timeout 500 nice -n 10 shadcn init -t vite -b base -p nova -n app --no-monorepo -y < /dev/null > init.log 2>&1
-cd app && grep -o '"style": "base-nova"' components.json
-timeout 120 shadcn add card input -y < /dev/null > add.log 2>&1 && ls src/components/ui | tr '\n' ' '; echo
-sed -i 's|bg-primary text-primary-foreground|bg-primary text-primary-foreground ring-2|' src/components/ui/button.tsx
-timeout 60 shadcn add button --dry-run --diff < /dev/null 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -c -- '-.*ring-2'
-# oczekiwane: "style": "base-nova"
-# oczekiwane: button.tsx card.tsx input.tsx
-# oczekiwane: 1
+python3 -I "$SKILL_DIR/scripts/kontrola-kodu-ui.py" "$SKILL_DIR/assets/wzorce/faktury/src" | tail -n 1
+python3 -I "$SKILL_DIR/scripts/kontrola-kodu-ui.py" "$SKILL_DIR/assets/wzorce/faktury-domyslne/src" > slaby.txt || echo "kod $?"
+grep -o '\[kolor-poza-tokenami\]\|\[pole-bez-etykiety\]\|\[wymyslona-metryka\]\|\[za-wiele-wariantow-przyciskow\]' slaby.txt | sort -u | tr '\n' ' '; echo
+# oczekiwane: Razem błędów: 0, ostrzeżeń: 0
+# oczekiwane: kod 1
+# oczekiwane: [kolor-poza-tokenami] [pole-bez-etykiety] [wymyslona-metryka] [za-wiele-wariantow-przyciskow]
 ```
 
-## Polecenia
+Pełny przebieg z siecią: dwa warianty tego samego ekranu zbudowane w projektach Vite, zmierzone w
+przeglądarce w trzech szerokościach, porównane tabelą; potem klawiatura okien i menu we wzorcu:
+
+```bash przepis
+# limit: 900
+$SKILL_DIR/scripts/szkielet-aplikacji.sh proby/dobry > /dev/null
+$SKILL_DIR/scripts/szkielet-aplikacji.sh proby/slaby --wzorzec faktury-domyslne > /dev/null
+$SKILL_DIR/scripts/porownaj-warianty.sh wyniki proby/dobry proby/slaby | sed -n 2,3p | tr -s ' ' | cut -d' ' -f1-4
+ls wyniki/dobry | grep -c '^lista-.*png$'
+$SKILL_DIR/scripts/zrzuty-projektu.sh proby/dobry wyniki-klawiatura --tylko-klawiatura --bez-budowy | tail -n 2
+# oczekiwane: dobry 0 0 0
+# oczekiwane: slaby 2 6 12
+# oczekiwane: 3
+# oczekiwane: Razem błędów: 0
+# oczekiwane: Razem błędów we wszystkich scenariuszach: 0
+```
+
+## Polecenia CLI (skrót)
 
 | Polecenie | Działanie |
 |---|---|
-| `init -t vite\|next\|start\|react-router\|laravel\|astro -b base -p nova -n NAZWA --no-monorepo -y` | nowy projekt bez pytań |
-| `add KOMPONENT… [-y] [--overwrite] [--dry-run --diff]` | kod komponentów do `src/components/ui` |
-| `view NAZWA`, `search @rejestr -q fraza`, `docs NAZWA` | przegląd rejestru bez projektu |
-| `info` | wykryta konfiguracja projektu |
-| `build` | `registry.json` → `public/r/*.json` (rejestr marki, offline) |
+| `init -t vite -b radix -p nova -n NAZWA --no-monorepo -y </dev/null` | nowy projekt bez pytań |
+| `add KOMPONENT… -y [--overwrite] [--dry-run --diff] </dev/null` | kod komponentów; podgląd różnic |
+| `info`, `view`, `search`, `docs`, `apply`, `migrate`, `eject`, `build`, `registry validate` | `references/polecenia-cli.md` |
 
-Rejestr marki publikuje się jako statyczne pliki `public/r/*.json`; w projektach klientów
-`"registries": {"@marka": "https://ui.marka.example/r/{name}.json"}` w `components.json`
-i `shadcn add @marka/przycisk-zamow`. Kolory marki dopisz na końcu `src/index.css` (motyw z
-`motyw-shadcn`, kontrast sprawdzony).
+## Pułapki serwera
 
-## Weryfikacja wyniku
-
-`npx tsc -b` bez błędów, `npx vite build` z rozmiarem JS i CSS porównanym z poprzednim, audyt
-dostępności podglądu (`achecker` albo `pa11y` na `vite preview`: 0 naruszeń — formularz z `Label
-htmlFor` i `Input id` przechodzi), `vnu` na DOM po renderze, zrzuty jasny i ciemny (`shot-scraper`).
+- `init` i `add` bez pełnych odpowiedzi kończą się kodem 0 bez plików; po `add` sprawdź pliki.
+- Zmieniony plik: `add` pyta o nadpisanie (wisi); zawsze `timeout` i `</dev/null`.
+- `--overwrite` kasuje lokalne zmiany w `ui/*`; marka w tokenach i opakowaniach.
+- Projekty zakładaj w `$TMPDIR` (ok. 280 MB `node_modules` na projekt), po pracy usuwaj przez `rm`.
+- `init`, `add`, `view`, `search`, `docs` wymagają sieci; `build` i `registry validate` działają offline.
+- Skrypty z przeglądarką korzystają z Playwright serwera; hook sesji wymaga przeglądu wzorców
+  (`wzorce-przegladaj`) przed zapisem plików wizualnych.
 
 ## Pliki paczki
 
-- `assets/rejestr/registry.json` — wzór rejestru marki z jednym komponentem zależnym od `button`;
-  skopiuj do repozytorium biblioteki komponentów klienta.
-- `assets/rejestr/registry/marka/przycisk-zamow.tsx` — komponent marki jako opakowanie `Button`
-  z polem dotyku 44 px.
+### references/
+
+- `references/przeplyw-pracy.md` — sięgnij na początku zlecenia: kolejność kroków i bramki z progami.
+- `references/koncepcja-ekranu.md` — sięgnij przed pierwszym `add`: rdzeń, złoża, kierunki, karta.
+- `references/dobor-komponentow.md` — sięgnij, gdy wybierasz komponent albo wariant przycisku; pułapki komponentów.
+- `references/kompozycja-ekranow.md` — sięgnij przy układaniu powłoki, listy, tabeli, ustawień i gęstości.
+- `references/motywy-i-tokeny.md` — sięgnij przy `index.css`, trybie ciemnym, tokenach stanu i `motyw-shadcn`.
+- `references/okna-i-nakladki.md` — sięgnij przy Dialog, AlertDialog, Sheet, menu i toastach.
+- `references/stany-puste-ladowanie-bledy.md` — sięgnij przy każdym ekranie z danymi z zewnątrz.
+- `references/dostepnosc-komponentow.md` — sięgnij przy fokusie, klawiaturze, ARIA i kontroli klawiatury.
+- `references/rejestry-blokow.md` — sięgnij przy budowie rejestru marki albo ocenie cudzego bloku.
+- `references/kryteria-jakosci.md` — sięgnij przed oddaniem: progi i lista kontrolna.
+- `references/bledy-typowe-agenta.md` — sięgnij, gdy wynik jest poprawny, ale płaski; złe i dobre przykłady.
+- `references/petla-wariantow.md` — sięgnij przy porównaniu wariantów i czytaniu zrzutów.
+- `references/przyklad-panel-faktur.md` — sięgnij po rozpracowany przykład od zlecenia do oceny.
+- `references/diagnoza.md` — sięgnij, gdy coś nie działa: objaw, przyczyna, naprawa.
+- `references/polecenia-cli.md` — sięgnij przy automatyzacji CLI i aktualizacji komponentów.
+- `references/radix-czy-base.md` — sięgnij przy wyborze bazy i przenoszeniu kodu między bazami.
+- `references/integracje.md` — sięgnij, gdy potok obejmuje inne programy serwera.
+
+### scripts/
+
+- `scripts/szkielet-aplikacji.sh` — zakłada projekt Vite z wzorcem i sprawdza typy oraz budowę.
+- `scripts/zrzuty-projektu.sh` — buduje projekt i mierzy wszystkie scenariusze w trzech szerokościach.
+- `scripts/zrzuty-i-pomiar.mjs` — zrzuty i pomiary jednego adresu z akcjami otwierającymi nakładki.
+- `scripts/porownaj-warianty.sh` — tabela błędów kilku wariantów tego samego ekranu.
+- `scripts/dostepnosc-klawiatury.mjs` — kontrola klawiatury okien, menu i list (Enter, strzałki, Escape, fokus).
+- `scripts/kontrast-tokenow.py` — kontrast par tokenów motywu w trybie jasnym i ciemnym z zapisu `oklch`.
+- `scripts/kontrola-kodu-ui.py` — kontrola statyczna ekranów: kolory spoza tokenów, etykiety, tytuły okien, karty, warianty.
+- `scripts/kontrola-rejestru.py` — kontrola jakości rejestru komponentów przed `shadcn build`.
+
+### assets/
+
+- `assets/wzorce/faktury/wzorzec.json` — opis wzoru: tytuł, lista komponentów, zależności, scenariusze zrzutów, scenariusze klawiatury.
+- `assets/wzorce/faktury/src/index.css` — motyw „papier i tusz”: tokeny jasne i ciemne, tokeny stanu, kroje, dotyk, reduced-motion; punkt wyjścia własnego motywu.
+- `assets/wzorce/faktury/src/main.tsx` — wejście aplikacji: `ThemeProvider`, `TooltipProvider`, `Toaster`.
+- `assets/wzorce/faktury/src/App.tsx` — stan ekranów i przełączanie stanów po adresie (`?stan=`, `?ekran=`).
+- `assets/wzorce/faktury/src/dane/faktury.ts` — dane z dziedziny i formatowanie kwot i dat po polsku.
+- `assets/wzorce/faktury/src/komponenty/powloka.tsx` — powłoka z sidebarem, arkuszem na telefonie i licznikiem.
+- `assets/wzorce/faktury/src/komponenty/znacznik-statusu.tsx` — znacznik statusu: kropka i tekst z tokenów.
+- `assets/wzorce/faktury/src/komponenty/stany-listy.tsx` — szkielet, pusty stan, brak wyników, błąd wczytania.
+- `assets/wzorce/faktury/src/ekrany/lista-faktur.tsx` — lista: nagłówek, karty widoku, wyszukiwanie, tabela, zaznaczanie, container queries.
+- `assets/wzorce/faktury/src/ekrany/szczegoly-faktury.tsx` — arkusz szczegółów i okno odrzucenia z walidacją i powrotem fokusu.
+- `assets/wzorce/faktury/src/ekrany/ustawienia.tsx` — ustawienia: sekcje, pola, przełączniki, potwierdzenie usunięcia.
+- `assets/wzorce/faktury-domyslne/wzorzec.json` — opis kontrprzykładu do porównań.
+- `assets/wzorce/faktury-domyslne/src/App.tsx` — ten sam ekran w stylu domyślnym: karty, statystyki, sześć wariantów przycisków.
+- `assets/wzorce/faktury-domyslne/src/dane/faktury.ts` — dane kontrprzykładu (te same co we wzorze).
+- `assets/rejestr/registry.json` — wzór rejestru marki: motyw i dwa komponenty z zależnościami.
+- `assets/rejestr/registry/biuro/znacznik-statusu.tsx` — komponent rejestru: znacznik statusu z pięcioma tonami.
+- `assets/rejestr/registry/biuro/pusty-stan.tsx` — komponent rejestru: pusty stan zbudowany z `empty` i `button`.
 
 ---
 

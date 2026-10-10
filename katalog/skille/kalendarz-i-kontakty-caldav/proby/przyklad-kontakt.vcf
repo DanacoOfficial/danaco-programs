@@ -1,7 +1,0 @@
-BEGIN:VCARD
-VERSION:3.0
-UID:test-001
-FN:Jan Kowalski
-EMAIL:jan.kowalski@example.com
-TEL;TYPE=CELL:+48123456789
-END:VCARD

@@ -155,6 +155,8 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 wynik.mp4
   przepis tworzy sam (generator, heredoc, plik z `assets/`). Limit 180 s, `# limit: <s>` do 900 s.
 - Zakazane w przepisie uruchamianym: `sudo`, `systemctl`, `git push`, zapis do `/etc`, `/usr`
   i katalogu programów, usuwanie poza katalogiem przepisu, uruchamianie maszyn wirtualnych.
+- Proces uruchomiony w tle (serwer podglądu, usługa próbna) ma `timeout` albo zamknięcie w `trap … EXIT`;
+  proces, który przeżyje przepis i trzyma jego wyjście, zawiesza `danaco-skill-test`.
 - Polecenie niesprawdzalne na serwerze oznacza się i uzasadnia:
 
 ````markdown

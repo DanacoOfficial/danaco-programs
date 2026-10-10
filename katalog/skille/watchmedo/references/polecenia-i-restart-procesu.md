@@ -44,7 +44,7 @@ watchmedo auto-restart -d src -p '*.py' -R -- python serwer.py
 ## `log`
 
 ```
-watchmedo log --patterns="*.txt" katalog
+watchmedo log -v --patterns="*.txt" katalog
 ```
 
 Wypisuje zdarzenia (utworzenie, zmiana, usunięcie, przeniesienie) na standardowe wyjście. Dobry pierwszy krok, gdy nie wiadomo, jakie zdarzenia generuje system plików.

@@ -1,3 +1,0 @@
-Nasza nowa aplikacja pomaga małym firmom śledzić wydatki.
-Automatycznie wysyła przypomnienia przed terminem.
-Skontaktuj się z obsługą pomocy technicznej, jeśli zauważysz jakąkolwiek rozbieżność.

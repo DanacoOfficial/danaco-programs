@@ -1,8 +1,0 @@
-23c23
-< 156000
----
-> 180000
-25c25
-< Zgodnie z tab. 1 laczna wartosc faktur wyniosla 374 000 PLN.
----
-> Zgodnie z tab. 1 laczna wartosc faktur wyniosla 398 000 PLN.

@@ -1,0 +1,11 @@
+# skill: yapf
+# danaco-id: danaco-id-0921
+# program: yapf
+# plik: assets/style.yapf
+[style]
+based_on_style = pep8
+column_limit = 60
+indent_width = 2
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `yapf` · danaco-id-0921 · plik `assets/style.yapf`

@@ -1,3 +1,0 @@
-entity,coupled,degree,average-revs
-a.py,b.py,75,4
-a.py,c.md,33,3

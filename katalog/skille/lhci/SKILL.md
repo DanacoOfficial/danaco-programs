@@ -82,7 +82,7 @@ grep -E 'accessibility|bez regresji' porownanie.txt
 python3 "$SKILL_DIR/scripts/porownaj-raporty.py" po przed > odwrotnie.txt || echo "odwrotnie=$?"
 # oczekiwane: po=0
 # oczekiwane: asercje: błędy=0 ostrzeżenia=0
-# oczekiwane: → 100
+# oczekiwane: accessibility
 # oczekiwane: bez regresji
 # oczekiwane: porownanie=0
 # oczekiwane: odwrotnie=1

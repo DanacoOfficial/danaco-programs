@@ -1,6 +1,0 @@
-[build]
-  publish = "public"
-  command = "echo build-lokalny-ok"
-
-[functions]
-  directory = "netlify/functions"

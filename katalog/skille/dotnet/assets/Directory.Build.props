@@ -1,0 +1,17 @@
+<!-- skill: dotnet -->
+<!-- danaco-id: danaco-id-0695 -->
+<!-- program: dotnet -->
+<!-- plik: assets/Directory.Build.props -->
+<Project>
+  <!-- Wspólne ustawienia kompilatora dla wszystkich projektów w drzewie: błędy zamiast cichych ostrzeżeń. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>
+
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `dotnet` · danaco-id-0695 · plik `assets/Directory.Build.props` -->

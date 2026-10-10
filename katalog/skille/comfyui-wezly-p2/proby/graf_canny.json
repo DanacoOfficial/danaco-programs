@@ -1,9 +1,0 @@
-{
-  "prompt": {
-    "1": {"class_type": "LoadImage", "inputs": {"image": "bg.png"}},
-    "2": {"class_type": "CannyEdgePreprocessor", "inputs": {
-      "image": ["1", 0], "low_threshold": 100, "high_threshold": 200, "resolution": 256
-    }},
-    "3": {"class_type": "SaveImage", "inputs": {"images": ["2", 0], "filename_prefix": "canny"}}
-  }
-}

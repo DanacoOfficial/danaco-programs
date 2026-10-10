@@ -1,0 +1,17 @@
+# skill: maestro
+# danaco-id: danaco-id-1037
+# program: maestro
+# plik: assets/podprzeplyw-logowania.yaml
+appId: pl.danaco.demo
+---
+- tapOn:
+    id: "pole-login"
+- inputText: ${LOGIN}
+- tapOn:
+    id: "pole-haslo"
+- inputText: ${HASLO}
+- hideKeyboard
+- tapOn: "Zaloguj"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `maestro` · danaco-id-1037 · plik `assets/podprzeplyw-logowania.yaml`
