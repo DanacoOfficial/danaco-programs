@@ -27,6 +27,8 @@ Czytaj, gdy generowanie trwa za długo, kończy się błędem albo zabiera pami�
 | Wan 2.2, 640x352, 9 klatek, 20 kroków | 531,7 s | 23,4 GB |
 | 256 px z `-t 32` / `-t 8` (domyślnie 16: 24,1 s) | 56,7 s / 35,6 s | 11,3 GB |
 
+- **Serwer współdzielony:** przy obciążeniu 100–240 (wielu agentów naraz) ten sam obraz trwa kilka razy dłużej niż na pustym serwerze: Z-Image 512 × 288 po 61–176 s,
+  FLUX.2 klein 269–663 s, Qwen-Image 2512 z Lightning 1316 s, ESRGAN 512 → 2048 px przy `-t 4` 259 s. Planuj budżet z pomiarem własnego obciążenia (`uptime`), nie z tabeli.
 - **Rozdzielczość:** podwojenie boku wydłużyło próbkowanie z około 19 s do 74 s, czyli prawie
   czterokrotnie. Przed pracą w 1024 px licz się z kilkoma minutami na obraz przy 4 krokach. Planuj od
   256 px, a finalną wersję wygeneruj z tym samym ziarnem albo powiększ.

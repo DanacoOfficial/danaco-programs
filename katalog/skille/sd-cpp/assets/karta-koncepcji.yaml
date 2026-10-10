@@ -1,0 +1,37 @@
+# skill: sd-cpp
+# danaco-id: danaco-id-0047
+# program: sd-cpp
+# plik: assets/karta-koncepcji.yaml
+# Karta koncepcji obrazu: wypełnij po wyborze kierunku, przed finałem; przekaż klientowi razem z obrazem i receptury.tsv.
+projekt: "Baner strony Pasieki Lipowej"
+odbiorca: "osoby kupujące miód od lokalnego producenta, które lubią robić rzeczy powoli"
+rdzen: "Miód to lato zamknięte w słoiku, dla ludzi, którzy lubią powoli."
+kierunki_odrzucone:
+  - nazwa: "pszczoła w makro"
+    powod: "banał branży miodowej, każda pasieka ma to samo zdjęcie"
+  - nazwa: "kapelusz pszczelarza na palu"
+    powod: "model narysował zwykły słomkowy kapelusz bez siatki, więc myśl o nieobecności się nie czyta"
+  - nazwa: "cień lipy na stole"
+    powod: "stół wypełnił cały kadr, brak pustej strony pod nagłówek (spokoj_L 6,6–8,8)"
+kierunek_wybrany:
+  nazwa: "miód jako światło"
+  idea_w_jednym_zdaniu: "Słoik z miodem świeci w słońcu jak lampa i zostawia na ścianie plamę letniego światła."
+  zrodlo_znaczenia: "nazwa Lipowa (jasny, słodki kwiat), obietnica lata zamkniętego w słoiku"
+  uzasadnienie_koloru: "kremowa biel i bursztyn; jedyny nasycony kolor to sam miód, więc oko trafia tam, gdzie produkt"
+  uzasadnienie_formy: "jeden podmiot w prawej trzeciej, duża gładka ściana po lewej na nagłówek"
+  czego_unika: "pszczół, plastrów, kapiącego miodu, drewnianych łyżek"
+test_koncepcji:
+  jedno_zdanie: true
+  forma_niesie_przekaz: true
+  odroznia_od_banalu: true
+  dziala_w_malej_skali: true
+  zostawia_miejsce_na_tekst: true
+realizacja:
+  model: "Z-Image-Turbo Q8_0"
+  rozmiar: "512x288"
+  ziarno: 1
+  receptura: "wiersz w receptury.tsv, parametry w metadanych PNG (scripts/parametry-png.sh)"
+uwagi_dla_klienta: "Wizualizacja koncepcyjna wygenerowana modelem; nie jest zdjęciem produktu."
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `sd-cpp` · danaco-id-0047 · plik `assets/karta-koncepcji.yaml`

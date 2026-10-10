@@ -1,0 +1,14 @@
+# skill: sd-cpp
+# danaco-id: danaco-id-0047
+# program: sd-cpp
+# plik: assets/kierunki-wzor.tsv
+# Wzór pliku kierunków dla scripts/seria-wariantow.sh: nazwa<TAB>prompt[<TAB>prompt negatywny]. Nazwa bez spacji (trafia do nazwy pliku).
+# Brief wzorcowy: baner strony Pasieki Lipowej (miód lipowy), kadr 16:9, nagłówek po jednej stronie. Cztery kierunki to cztery różne idee:
+# światło zamknięte w słoiku, skala, pauza, nieobecność. Opis idei i wyniki: references/przyklady-pasieka.md.
+lato_w_sloiku	A single jar of linden honey on a white windowsill, late afternoon sun passing through the jar so the honey glows deep amber and throws a warm golden patch onto a plastered wall, the whole jar fully visible in the right third of the frame, large calm empty plaster wall on the left left free for a headline, warm cream and amber palette, 50mm photograph, shallow depth of field, quiet mood
+ul_w_skali	One small white wooden beehive standing alone in a vast flowering meadow at dawn, a big linden tree beside it, low mist over the grass, the whole beehive visible in the lower right third of the frame, enormous calm pale sky above and to the left left empty for a headline, soft green and pale gold palette, wide angle photograph, soft overcast light
+cien_lipy	Dappled shadow of linden leaves falling across an old wooden garden table, a cup of tea and a wooden honey dipper resting on it in the left third of the frame, the right half of the table and the ground left empty and calm for a headline, warm afternoon light, muted greens and honey tones, 35mm photograph, shallow depth of field
+kapelusz	A beekeeper's white veiled hat hanging on a weathered fence post at the edge of a golden linden meadow at dusk, nobody in sight, the hat fully visible in the left third of the frame, wide empty glowing sky on the right left free for a headline, warm low light, soft haze, cinematic photograph, quiet story
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `sd-cpp` · danaco-id-0047 · plik `assets/kierunki-wzor.tsv`

@@ -35,7 +35,7 @@ czyli 0,5 s filmu, mimo domyślnego `--fps 24`. W logu pojawiają się linie `[E
 
 Wniosek: model trenowano w 1280x704, a w rozdzielczości poniżej około 640 px wynik jest bezużyteczny.
 Pół sekundy filmu w 640x352 zajęło prawie 9 minut i 23 GB RAM. Ruch ze zdjęcia daje też paralaksa
-(`wideo-proceduralne`), animację — `remotion`/`hyperframes`. Uruchamiaj go w `tmux` z `timeout`.
+(`depthflow`), animację — `remotion`/`hyperframes`. Uruchamiaj go w `tmux` z `timeout`.
 
 **Szybsza droga: FastWan 2.2 (polecenie `fastwan`, skill `fastwan`).** Ta sama architektura po destylacji
 DMD: 3 kroki, CFG 1, sigmy `1.0,0.757,0.522,0.0`. Sprawdzone 02.10.2026 (konto `agent` i piaskownica
