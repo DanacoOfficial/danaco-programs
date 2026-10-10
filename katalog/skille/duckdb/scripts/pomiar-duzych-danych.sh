@@ -31,5 +31,5 @@ printf 'Parquet, grupowanie:  '; mierz duckdb -c "$ustaw $(printf "$zapytanie" p
 printf 'Parquet, filtr:       '; mierz duckdb -c "$ustaw SELECT count(*) FROM 'pomiar.parquet' WHERE data = '2025-03-01' AND miasto = 'Lodz'"
 printf 'Parquet, okno:        '; mierz duckdb -c "$ustaw SELECT count(*) FROM (SELECT sum(kwota) OVER (PARTITION BY produkt ORDER BY id) FROM 'pomiar.parquet')"
 
-# Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `duckdb` · danaco-id-0130 · plik `scripts/pomiar-duzych-danych.sh`

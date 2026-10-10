@@ -26,5 +26,5 @@ SELECT
       WHERE "Kwota brutto" IS NOT NULL AND "Kwota brutto" NOT SIMILAR TO '[0-9 ]+,[0-9]{2} zł') AS kwoty_do_poprawy,
     (SELECT sum(brutto) FROM faktury) AS suma_brutto;
 
--- Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 -- Skill `duckdb` · danaco-id-0130 · plik `scripts/czysc-polskie-faktury.sql`

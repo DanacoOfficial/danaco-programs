@@ -64,6 +64,43 @@ COPY (SELECT ...) TO 'wynik.xlsx' (FORMAT xlsx, HEADER true, SHEET 'Raport');
   to praca innego programu (`libreoffice`, `xlsx`); `duckdb` dostarcza liczby.
 - Odczyt wielu plików XLSX nie ma wzorca: pętla po plikach w powłoce i `UNION ALL BY NAME` w jednym `.sql`.
 
+## Przepisy
+
+Cztery pliki, ostatni z innym układem kolumn i dodatkową kolumną; wynik ma 4 wiersze i kolumnę `nowa`.
+
+```bash przepis
+mkdir dane
+for m in 01 02 03; do printf 'data;kwota\n05.%s.2026;1,5\n' $m > dane/s-$m.csv; done
+printf 'kwota;data;nowa\n2,5;05.04.2026;x\n' > dane/s-04.csv
+duckdb -csv -c "SELECT filename, data, kwota, nowa FROM read_csv('dane/*.csv', delim=';', decimal_separator=',', dateformat='%d.%m.%Y', union_by_name=true, filename=true) ORDER BY filename"
+# oczekiwane: dane/s-04.csv,2026-04-05,2.5,x
+# oczekiwane: dane/s-01.csv,2026-01-05,1.5,NULL
+```
+
+Zapis i odczyt XLSX z polskimi literami:
+
+```bash przepis
+duckdb -csv -c "LOAD excel; COPY (SELECT 'Łódź' AS miasto, 1234.5 AS kwota, DATE '2026-03-05' AS data) TO 'w.xlsx' (FORMAT xlsx, HEADER true, SHEET 'Raport'); SELECT * FROM read_xlsx('w.xlsx', sheet='Raport')"
+# oczekiwane: "Łódź",1234.5,2026-03-05
+```
+
+Partycje w stylu Hive: `rok` i `m` pochodzą z nazw katalogów.
+
+```bash przepis
+mkdir -p hp/rok=2026/m=1 hp/rok=2026/m=2
+duckdb -c "COPY (SELECT 1 AS a) TO 'hp/rok=2026/m=1/x.parquet'; COPY (SELECT 2 AS a) TO 'hp/rok=2026/m=2/x.parquet'"
+duckdb -csv -c "SELECT a, m, rok FROM read_parquet('hp/**/*.parquet', hive_partitioning=true) ORDER BY a"
+# oczekiwane: 2,2,2026
+```
+
+`unnest` rozmnaża wiersze nadrzędnego obiektu:
+
+```bash przepis
+printf '{"id":1,"k":{"n":"A","t":[1,2]}}\n{"id":2,"k":{"n":"B","t":[]}}\n' > j.ndjson
+duckdb -csv -c "SELECT id, k.n AS n, unnest(k.t) AS t FROM read_json('j.ndjson')"
+# oczekiwane: 1,A,2
+```
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

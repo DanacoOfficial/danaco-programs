@@ -20,5 +20,5 @@ SELECT count(*) AS wiersze FROM $zrodlo;
 DESCRIBE SELECT * FROM $zrodlo;
 SELECT column_name, column_type, null_percentage, approx_unique, min, max FROM (SUMMARIZE SELECT * FROM $zrodlo);"
 
-# Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 # Skill `duckdb` · danaco-id-0130 · plik `scripts/profil-pliku.sh`

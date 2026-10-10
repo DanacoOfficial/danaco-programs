@@ -1,6 +1,6 @@
 ---
 name: duckdb
-description: "duckdb: DuckDB 1.5.5 z wiersza poleceń, analityczny SQL wprost na plikach CSV, Parquet, JSON, Excel i bazach SQLite oraz PostgreSQL bez importu: agregacje, złączenia między formatami, funkcje okienkowe, PIVOT, SUMMARIZE, zapis do Parquet, eksport bazy. Uczy wczytywać brudne dane (polski CSV, daty, odrzucone wiersze), pilnować poprawności wyniku (rozmnożenie wierszy po JOIN, NULL w NOT IN) i dobierać format oraz zasoby. Sięgaj, gdy pada: analiza dużego pliku CSV lub Parquet, raport z danych klienta, zapytanie SQL na pliku, konwersja CSV do Parquet, złączenie plików."
+description: "duckdb: DuckDB 1.5.5, analityczny SQL wprost na plikach CSV, JSON, Parquet, Excel i bazach SQLite bez ładowania do bazy, zamiast pętli w Pythonie: wiele plików wzorcem, schemat i typy, polskie dane (średnik, przecinek dziesiętny, CP1250, daty dd.mm.rrrr, zł), złączenia, okna, agregacje, ASOF, eksport do Parquet, CSV i XLSX, pomiar czasu i pamięci na gigabajtach. Uczy pilnować poprawności (rozmnożenie wierszy po JOIN, NULL, rozliczenie odrzuconych wierszy). Sięgaj przy: analiza pliku CSV lub Excela, raport z danych klienta, złączenie plików, konwersja do Parquet, wolny skrypt na dużym pliku."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie duckdb; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,39 +11,58 @@ metadata:
   wersja-programu: "1.5.5"
 ---
 
-# duckdb — SQL analityczny na plikach
+# duckdb: SQL na plikach zamiast pętli w Pythonie
 
 `duckdb` to wbudowana, kolumnowa baza analityczna. Jedno polecenie czyta pliki jak tabele
-(`FROM 'sprzedaz.csv'`, `FROM 'dane/*.parquet'`), liczy wielowątkowo i zapisuje wynik do pliku. Nie
-ma serwera ani importu danych. Polecenie `duckdb` wykonuje SQL z wiersza poleceń, z pliku `.sql` albo
-w interaktywnej powłoce.
+(`FROM 'sprzedaz.csv'`, `FROM 'dane/*.parquet'`, `read_xlsx(...)`), liczy wielowątkowo i zapisuje wynik do
+pliku. Nie ma serwera ani importu.
 
-Ten plik jest rdzeniem paczki: mówi, kiedy użyć `duckdb`, jak go uruchamiać, jak pilnować
-poprawności wyniku, jakie są pułapki i gdzie szukać szczegółów. Pliki tematyczne i skrypty są
-wymienione w sekcji „Pliki paczki” na końcu.
+Model zwykle robi z plikiem trzy rzeczy: pisze pętlę w Pythonie, ufa autodetekcji typów i oddaje liczbę bez
+rozliczenia z wejściem. Wynik wygląda wiarygodnie, a bywa zły o rozmnożone wiersze, zgubione zero z NIP,
+zamienione dni z miesiącami albo kwoty w `DOUBLE`. Ta paczka uczy pętli: **obejrzyj plik, wczytaj jawnie, policz
+w SQL, rozlicz z wejściem, zapisz do pliku, pokaż człowiekowi**.
 
-## 1. Do czego służy `duckdb`
+Zmierzone na serwerze (10.10.2026, `references/duze-dane.md`):
 
-- Analiza dużego pliku CSV albo Parquet (agregacje, okna, złączenia).
-- Raport z danych klienta: wynik do `-markdown`, `-csv`, `-json` albo `COPY` do pliku.
-- Zapytanie SQL wprost na pliku, bez importu do bazy.
-- Złączenie plików różnych formatów w jednym zapytaniu (CSV z JSON, Parquet z SQLite).
-- Konwersja CSV do Parquet i eksport całej bazy.
-- Wczytanie brudnych danych z kontrolą tego, co odrzucono.
+| Pomiar | Wynik |
+|---|---|
+| grupowanie 5 mln wierszy: pętla Python `csv` wobec `duckdb` | 8,75 s wobec 0,45 s |
+| 60 mln wierszy, 5,5 GB CSV, `GROUP BY` (4 wątki) | 5,4 s, 0,28 GB pamięci |
+| ten sam plik po konwersji do Parquet (25 s, 628 MB) | 0,37 s; filtr 0,11 s |
+| okno z sumą narastającą na 60 mln wierszy | 9,7 s, 4,9 GB pamięci |
+| polski eksport CP1250 z `zł`, datami i `brak` | 4 wiersze wejścia, 4 wyniku, 1 data i 1 kwota rozliczone |
 
-## 2. Kiedy inny program zamiast `duckdb`
+## 1. Kiedy duckdb, a kiedy inny program
 
-| Zadanie | Program | Dlaczego |
-|---|---|---|
-| Szybkie filtrowanie i podgląd CSV w potoku powłoki | `qsv`, `mlr` | lżejsze i prostsze |
-| Przekształcenia rekord po rekordzie w potoku bez SQL | `mlr` | inny model pracy |
-| Baza aplikacji z wieloma zapisami równocześnie | PostgreSQL (`initdb`, `psql`) | DuckDB ma jednego pisarza |
-| Plik bazy jednej aplikacji | `sqlite3` | natywna baza aplikacji |
-| Analiza w Pythonie z wykresami i modelami | `python-dane` | ten sam silnik: `import duckdb` |
-| Testy statystyczne | `rscript` na wyniku z `duckdb` | specjalistyczne metody |
-| Raporty WWW na zapytaniach | narzędzie Evidence | gotowa warstwa raportowa |
+| Zadanie | Program |
+|---|---|
+| Agregacja, złączenie, okno, wiele plików, polskie dane, Parquet, XLSX | **`duckdb`** |
+| Zliczenie, podgląd, wybór kolumn, walidacja układu CSV | `qsv` |
+| Przekształcenie rekord po rekordzie w potoku | `mlr` |
+| Głębokie drzewa JSON, wybór pól z odpowiedzi API | `jq` |
+| Baza aplikacji z wieloma zapisami | `psql` (PostgreSQL) |
+| Plik bazy jednej aplikacji | `sqlite3` |
+| Wykresy, modele, testy statystyczne | `python-dane`, `Rscript` na wyniku z `duckdb` |
+| Raport jako strona z wykresami | `observable`, `evidence-nowy` |
 
-Wybierz `duckdb`, gdy dane leżą w plikach, a zadanie wymaga agregacji, złączeń lub okien.
+Zasada: bez agregacji i złączeń wystarcza `qsv`/`mlr`; z agregacją, złączeniem lub oknem `duckdb`.
+Uzasadnienie i pomiary: `references/dobor-narzedzia.md`.
+
+## 2. Jak myśleć o zadaniu
+
+1. **Jednostka wiersza i pytanie.** Zanim napiszesz SQL, powiedz, czym jest wiersz (faktura, pozycja,
+   zdarzenie) i co liczysz. Od tego zależy, czy `JOIN` rozmnaża.
+2. **Plik oglądasz, zanim go wczytasz**: `head -c 600`, `file -i`, `wc -l`; potem `scripts/profil-pliku.sh`
+   (wiersze, typy, statystyki kolumn).
+3. **Wczytanie jest jawne.** `read_csv` z `delim`, `decimal_separator`, `dateformat`, `encoding`, `types`;
+   dla brudnych danych `all_varchar=true` i czyszczenie funkcjami `try_*` **z rozliczeniem** (ile wartości
+   stało się NULL).
+4. **Liczność i suma po każdym kroku.** Wejście = wynik + odrzucone; po `JOIN` liczba wierszy i suma jak przed.
+5. **Wynik trafia do pliku** (`COPY`), zapytanie do pliku `.sql`; człowiek dostaje tabelę, XLSX albo wykres.
+6. **Zasoby są ustawione**: `SET threads=4; SET memory_limit='6GB';` na serwerze współdzielonym.
+
+Pełny przepływ: `references/przeplyw-pracy.md`. Progi i lista przed oddaniem: `references/kryteria-jakosci.md`.
+Błędy, które model popełnia najczęściej: `references/bledy-typowe-agenta.md`.
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -51,80 +70,76 @@ Wybierz `duckdb`, gdy dane leżą w plikach, a zadanie wymaga agregacji, złącz
 |---|---|
 | Polecenie | `duckdb`, nakładka `/danaco-nexus/danaco-programs/bin/duckdb` |
 | Wersja | 1.5.5 (`duckdb -version` wypisuje `v1.5.5`) |
-| Katalog rozszerzeń | `$XDG_CACHE_HOME/duckdb/extensions` (ustawia nakładka) |
-| Dział | dane |
-| Wywołanie | `duckdb -json -c "select * from 'plik.csv'"` |
-| Sprawdzenie działania | `duckdb -version` |
-| Powiązane | `mlr`, `qsv`, `sqlite3`, `psql` |
+| Rozszerzenia | wbudowane: `parquet`, `json`, `icu`; zainstalowane: `excel` (`LOAD excel;`), `encodings`, `httpfs`, `sqlite_scanner`; `spatial`, `postgres` przez `INSTALL` z siecią |
+| Katalog rozszerzeń | `$XDG_CACHE_HOME/duckdb/extensions` (ustawia nakładka; katalog domowy jest zamknięty do zapisu) |
 | Serwer | tylko danaco-nexus |
 
-Katalog domowy konta jest zamknięty do zapisu, dlatego nakładka przenosi rozszerzenia do pamięci
-podręcznej. Wyniki i pliki baz zapisuj w katalogu projektu albo w `$TMPDIR`. Rozszerzenia
-`parquet`, `json`, `icu` są wbudowane; `httpfs` i `sqlite_scanner` zainstalowane; `excel`, `spatial`
-i `postgres` nie są zainstalowane (`INSTALL` wymaga sieci). Szczegóły:
-`references/srodowisko-i-rozszerzenia.md`.
+Wyniki i bazy zapisuj w katalogu projektu albo w `$TMPDIR`. Szczegóły: `references/srodowisko-i-rozszerzenia.md`.
 
-## 4. Szybki start
-
-```bash
-bash $SKILL_DIR/scripts/dane-przykladowe.sh
-duckdb -csv -c "SELECT miasto, sum(kwota) AS suma FROM 'sprzedaz.csv' GROUP BY ALL ORDER BY suma DESC"
-duckdb -markdown -c "SELECT * FROM 'sprzedaz.csv'"
-```
-
-Pierwszy wiersz tworzy pliki przykładowe. Drugi liczy sumy po miastach, trzeci wypisuje tabelę do
-raportu.
-
-## 5. Tryby uruchamiania i formaty wyjścia
+## 4. Tryby uruchamiania i formaty wyjścia
 
 | Wywołanie | Zastosowanie |
 |---|---|
 | `duckdb -c "SQL"` | baza w pamięci, nic nie zapisuje |
 | `duckdb baza.duckdb -c "SQL"` | trwała baza w pliku |
 | `duckdb -readonly baza.duckdb -c "SQL"` | odczyt bazy otwartej przez inny proces |
-| `duckdb -f skrypt.sql` | wykonanie zapytań z pliku |
+| `duckdb -f skrypt.sql` | zapytania z pliku |
 | `-csv`, `-json`, `-markdown`, `-line`, `-noheader` | formaty wyjścia |
 
-Wyjście tabelaryczne (domyślne) zawiera kody ANSI nawet w potoku. W skryptach używaj `-csv` albo
-`-json`. Błąd SQL kończy polecenie kodem 1.
+Wyjście domyślne zawiera kody ANSI nawet w potoku; w skryptach `-csv` albo `-json`. Błąd SQL daje kod 1.
 
-## 6. Co odróżnia poprawny wynik od przypadkowego
+## 5. Szybki start
 
-1. Typy sprawdzone przed liczeniem (`DESCRIBE`, `SUMMARIZE`).
-2. Liczność kontrolowana na każdym etapie (przed i po `JOIN`, filtrze, deduplikacji).
-3. Świadoma obsługa NULL i odrzuconych wierszy: ich liczba w raporcie.
-4. Sumy kontrolne: suma po grupach równa sumie całości; zgodność z niezależnym źródłem.
-5. Powtarzalność: zapytanie w pliku `.sql`, dane wejściowe nienadpisane, wynik do pliku.
+```bash
+bash $SKILL_DIR/scripts/dane-przykladowe.sh
+duckdb -csv -c "SELECT miasto, sum(kwota) AS suma FROM 'sprzedaz.csv' GROUP BY ALL ORDER BY suma DESC"
+bash $SKILL_DIR/scripts/profil-pliku.sh sprzedaz.csv
+```
 
-Szczegóły i przykłady: `references/analiza-i-poprawnosc.md`.
+Dane próbne: sumy po miastach to Warszawa 33600, Krakow 12000, Wroclaw 9500, Gdansk 3800 (razem 58900).
 
-## 7. Wczytywanie danych w skrócie
+## 6. Ściągawka SQL
 
-- Autodetekcja typów z próbki pliku: sprawdź `DESCRIBE` i `SUMMARIZE`.
-- Tekst w kolumnie liczbowej: `CREATE TABLE t AS FROM read_csv(..., types={...}, store_rejects=true)` i
-  odczyt `reject_errors` w tej samej sesji.
-- Polski CSV: `delim=';'`, `decimal_separator=','`, `dateformat='%d.%m.%Y'`.
-- Daty niejednoznaczne są zgadywane po cichu; zawsze podawaj `dateformat`.
-- Kodowanie: `encoding='CP1250'` w `read_csv` (nie `windows-1250`, nie `latin-1`).
-- Wiele plików: wzorzec `'dir/*.csv'`, kolumna `filename`, `UNION ALL BY NAME`.
-- SQLite: `ATTACH ... (TYPE sqlite, READ_ONLY)`; kolumna bez typu przychodzi jako BLOB, naprawa
-  `SET sqlite_all_varchar=true`.
-
-Szczegóły: `references/wczytywanie-danych.md`.
-
-## 8. Dane przykładowe i skrypty paczki
-
-| Skrypt | Działanie |
+| Potrzeba | Zapis |
 |---|---|
-| `scripts/dane-przykladowe.sh` | tworzy `sprzedaz.csv` (6 wierszy), `klienci.json`, `opiekunowie.csv` (dwóch opiekunów Warszawy) |
-| `scripts/brudny-csv.sh LICZBA [PLIK]` | tworzy plik z `LICZBA` poprawnych wierszy i jednym błędnym na końcu |
-| `scripts/kontrola-joinu.sql` | powtórzony klucz słownika, suma przed i po `JOIN`, liczba wierszy |
-| `scripts/szereg-czasowy.sql` | sprzedaż miesięczna bez luk i zmiana miesiąc do miesiąca |
+| typy i statystyki kolumn | `DESCRIBE SELECT * FROM 'p.csv'`, `SUMMARIZE SELECT * FROM 'p.csv'` |
+| grupowanie po wszystkim niezagregowanym | `GROUP BY ALL` |
+| filtr po funkcji okna | `QUALIFY row_number() OVER (...) = 1` |
+| kolumny z wartości | `PIVOT (SELECT k, kwota FROM 'p.csv') ON k USING sum(kwota)` |
+| wiele plików, skąd wiersz | `read_csv('dane/*.csv', union_by_name=true, filename=true)` |
+| polski CSV | `read_csv(f, encoding='CP1250', delim=';', decimal_separator=',', dateformat='%d.%m.%Y')` |
+| bezpieczna konwersja | `try_cast(x AS DECIMAL(12,2))`, `try_strptime(x, '%d.%m.%Y')::DATE` |
+| kurs lub cennik z dnia zdarzenia | `ASOF LEFT JOIN kursy k ON z.ts >= k.od` |
+| brak odpowiednika | `ANTI JOIN b USING (klucz)` |
+| kalendarz miesięcy | `generate_series(DATE '2026-01-01', DATE '2026-12-01', INTERVAL 1 MONTH)` |
+| zapis | `COPY (SELECT ...) TO 'x.parquet' (FORMAT parquet, COMPRESSION zstd)`; `TO 'x.xlsx' (FORMAT xlsx)` po `LOAD excel` |
+| plan z czasami | `EXPLAIN ANALYZE SELECT ...` |
 
-Dane z `dane-przykladowe.sh`: sumy po miastach to Warszawa 33600, Krakow 12000, Wroclaw 9500,
-Gdansk 3800 (razem 58900).
+## 7. Najgroźniejsze pułapki w skrócie
 
-## 9. Przepisy
+| Pułapka | Naprawa |
+|---|---|
+| autodetekcja zgaduje daty, typy, gubi zero z NIP | jawne opcje, `types={'NIP':'VARCHAR'}`, `DESCRIBE` |
+| `encoding='windows-1250'`, `latin-1` na CP1250 | `encoding='CP1250'` |
+| `strptime` przerywa na złej dacie, `try_*` ukrywa błąd | `try_*` i policzone NULL-e |
+| suma po złączeniu za duża | kontrola unikalności klucza, `kontrola-joinu.sql` |
+| `NOT IN` z NULL | `ANTI JOIN` |
+| sumy jako napisy w `-json` | `::BIGINT` / `::DECIMAL(18,2)` |
+| `count(*)` nie wykrywa złych wierszy | wczytaj pełne wiersze z `store_rejects` |
+| 32 wątki i 100 GiB domyślnie | `SET threads`, `SET memory_limit` |
+
+Pełna tabela objawów: `references/diagnoza.md`.
+
+## 8. Raport z analizy
+
+1. dane wejściowe (pliki, wiersze, kodowanie, typy); 2. wiersze odrzucone i przyczyny; 3. zapytania (pliki `.sql`)
+i polecenia powtórzenia; 4. wynik: ścieżka i format; 5. kontrole (liczności po `JOIN`, sumy kontrolne,
+niezależne źródło); 6. założenia (formaty dat, obsługa NULL); 7. wersja `duckdb` 1.5.5; 8. następny krok.
+
+Wynik dla człowieka jako strona z wykresem: `references/raport-i-wykres.md` (dane gotowe dla `observable` i
+`evidence-nowy`).
+
+## 9. Przepisy podstawowe
 
 Wszystkie przepisy działają w pustym katalogu i same tworzą dane wejściowe. Zmienna `SKILL_DIR`
 wskazuje katalog tej paczki.
@@ -302,149 +317,41 @@ test -s eksport/schema.sql && test -s eksport/load.sql && echo eksport-zapisany
 # oczekiwane: eksport-zapisany
 ```
 
-### Przepis 17: rozszerzenie Excel
+### Przepis 17: rozszerzenie spatial
 
 ```bash przepis-bez-uruchomienia
 # powód: INSTALL pobiera rozszerzenie z sieci do katalogu pamięci podręcznej
-duckdb -c "INSTALL excel; LOAD excel;"
+duckdb -c "INSTALL spatial; LOAD spatial;"
 ```
 
-## 10. Wydajność w skrócie
 
-- Plik czytany więcej niż raz zamień na Parquet (około 10 razy szybciej niż CSV; 8,6 razy mniejszy).
-- Na serwerze współdzielonym ustaw `SET threads=8;` i `SET memory_limit='4GB';`; domyślnie DuckDB
-  bierze wszystkie rdzenie (zmierzono 32) i 80% pamięci.
-- Przy dużych sortowaniach i złączeniach ustaw `SET temp_directory='...';` w katalogu roboczym.
-- `EXPLAIN ANALYZE` pokazuje czas i liczbę wierszy na operatorze.
-- Plik `.duckdb` ma stały narzut ok. 800 KB; do małych wyników używaj zwykłych plików.
-
-Pomiary i szczegóły: `references/wydajnosc-i-zasoby.md`. Zapis wyników: `references/zapis-i-formaty-wyjscia.md`.
-
-## 11. Najczęstsze pułapki
-
-| Objaw | Przyczyna | Naprawa |
-|---|---|---|
-| `Conversion Error: CSV Error on Line: N` | tekst w kolumnie wykrytej jako liczba | `types=` i `store_rejects` |
-| `reject_errors` pusta, a błędny wiersz policzony | `count(*)` nie czyta kolumn, konwersja się nie wykonuje | wczytaj całe wiersze: `CREATE TABLE t AS FROM read_csv(...)` |
-| `not possible to automatically detect the CSV parsing dialect` | wiersze o różnej liczbie pól | `delim`, `quote`, `header` jawnie; `ignore_errors` |
-| Jedna kolumna zamiast kilku, liczby jako tekst | polski CSV | `delim=';'`, `decimal_separator=','` |
-| Zamienione dni i miesiące | zgadnięty format daty | `dateformat='%d.%m.%Y'` |
-| Suma po złączeniu za duża | powtórzony klucz w słowniku | `kontrola-joinu.sql` |
-| `NOT IN` nic nie zwraca | NULL na liście | `NOT EXISTS` albo `ANTI JOIN` |
-| Liczby jako napisy w JSON | `HUGEINT` z `sum()` | `::BIGINT` albo `::DOUBLE` |
-| `\xC5\xBB...` zamiast polskich liter z SQLite | kolumna bez typu jako BLOB | `SET sqlite_all_varchar=true` |
-| Kolumny pomieszane po `UNION ALL` | łączenie po pozycji | `UNION ALL BY NAME` |
-| Kody `^[[90m` w pliku wyniku | tryb tabelaryczny | `-csv` albo `-json` |
-| `Out of Memory Error` | duże złączenie bez limitu | `memory_limit`, `temp_directory`, mniej kolumn |
-| Drugi proces nie otwiera pliku bazy | blokada jednego pisarza | `-readonly` |
-| `INSTALL` kończy się błędem | brak sieci | instalacja z siecią albo inne rozwiązanie |
-| `Catalog Error: Table ... does not exist` | literówka w nazwie | podpowiedź w komunikacie, kod wyjścia 1 |
-| Polskie litery zniekształcone przy `encoding='latin-1'` | CP1250 nie jest obsługiwane | `iconv -f CP1250 -t UTF-8` |
-
-## 12. Weryfikacja przed oddaniem
-
-- `DESCRIBE` po wczytaniu: każda kolumna ma oczekiwany typ (daty `DATE`, kwoty `DECIMAL` lub `DOUBLE`).
-- Liczba wierszy wejścia, odrzuconych i wyniku zapisana w raporcie.
-- Po każdym `JOIN` porównane liczba wierszy i suma kontrolna ze stanem sprzed.
-- Suma po grupach równa sumie całości; wynik porównany z niezależnym źródłem, jeśli istnieje.
-- Zapytanie w pliku `.sql`, wynik w pliku (`COPY`), kod wyjścia sprawdzony.
-- Dane wejściowe nienadpisane; pliki pośrednie usunięte przez `rm`; nic w `~` ani w `/danaco-nexus/danaco-programs`.
-
-## 13. Scenariusze zleceń
-
-| Zlecenie | Co zrobić |
-|---|---|
-| „Policz sprzedaż po miastach z tego CSV” | `duckdb -csv` z `GROUP BY ALL`, sprawdzenie typów |
-| „Plik jest brudny, część wierszy ma błędy” | `store_rejects`, liczba odrzuconych w raporcie |
-| „Połącz eksport z systemu z listą klientów” | `JOIN`, wcześniej kontrola unikalności klucza |
-| „Zrób raport miesięczny” | `szereg-czasowy.sql` jako wzór, kalendarz bez luk |
-| „Dane z Excela po polsku” | `delim`, `decimal_separator`, `dateformat`, kodowanie |
-| „Zmniejsz i przyspiesz dane” | `COPY ... TO 'x.parquet' (FORMAT PARQUET, COMPRESSION zstd)` |
-| „Wynik dla programu” | `-json` z rzutowaniem sum |
-| „Wynik dla Excela” | `COPY` z `DELIMITER ';'` i przecinkiem w kolumnie tekstowej |
-| „Zapytanie jest wolne” | Parquet, `threads`, `memory_limit`, `EXPLAIN ANALYZE` |
-
-## 14. Raport z analizy
-
-Raport dla właściciela zawiera:
-
-1. dane wejściowe (pliki, liczba wierszy, kodowanie, wykryte typy);
-2. wiersze odrzucone i ich przyczyny;
-3. zapytania (pliki `.sql`) i polecenia, którymi wynik można powtórzyć;
-4. wynik z ścieżką pliku i formatem;
-5. kontrole: liczności po `JOIN`, sumy kontrolne, zgodność z niezależnym źródłem;
-6. zastrzeżenia: założenia o formatach dat, obsługa NULL, pominięte dane;
-7. wersję `duckdb` (1.5.5);
-8. następny krok.
-
-## 15. Ściągawka SQL
-
-| Potrzeba | Zapis |
-|---|---|
-| typy kolumn pliku | `DESCRIBE SELECT * FROM 'plik.csv'` |
-| statystyki kolumn | `SUMMARIZE SELECT * FROM 'plik.csv'` |
-| grupowanie po wszystkim, co niezagregowane | `GROUP BY ALL` |
-| filtr po funkcji okna | `QUALIFY row_number() OVER (...) = 1` |
-| kolumny z wartości | `PIVOT (SELECT kolumna, kwota FROM 'plik.csv') ON kolumna USING sum(kwota)` |
-| wiele plików jako jedna tabela | `FROM 'dane/*.csv'` |
-| skąd pochodzi wiersz | `read_csv('dane/*.csv', filename=true)` |
-| łączenie po nazwach kolumn | `UNION ALL BY NAME` |
-| odrzucenie wierszy z NULL w anty-złączeniu | `ANTI JOIN b USING (klucz)` |
-| kalendarz miesięcy | `generate_series(DATE '2026-01-01', DATE '2026-12-01', INTERVAL 1 MONTH)` |
-| kwota z przecinkiem jako tekst | `replace(replace(x, ' ', ''), ',', '.')::DECIMAL(12,2)` |
-| zapis do Parquet | `COPY (SELECT ...) TO 'x.parquet' (FORMAT PARQUET, COMPRESSION zstd)` |
-| zapis do CSV po polsku | `COPY (SELECT ...) TO 'x.csv' (HEADER, DELIMITER ';')` |
-| plan z czasami | `EXPLAIN ANALYZE SELECT ...` |
-
-## 16. Przykładowy przebieg zlecenia
-
-Zlecenie: „policz sprzedaż miesięczną z eksportu klienta i oddaj plik do Excela”.
-
-1. Wczytaj próbkę i sprawdź typy: `DESCRIBE` i `SUMMARIZE`.
-2. Sprawdź format dat i separatory; dla polskiego pliku podaj `delim`, `decimal_separator`,
-   `dateformat`.
-3. Wczytaj z `store_rejects` i zapisz liczbę odrzuconych wierszy.
-4. Policz sumy miesięczne z kalendarzem bez luk (`szereg-czasowy.sql` jako wzór).
-5. Sprawdź sumę kontrolną: suma miesięcy równa sumie całości.
-6. Zapisz wynik: `COPY ... TO 'wynik.csv' (HEADER, DELIMITER ';')`, a kwoty sformatuj z przecinkiem
-   dziesiętnym w ostatnim kroku zapytania.
-7. W raporcie podaj ścieżkę wyniku, liczbę wierszy, liczbę odrzuconych i zapytanie.
-
-## 17. Pytania i odpowiedzi
-
-**Czy `duckdb` zmienia pliki wejściowe?** Nie. Czyta je jak tabele, a wynik zapisuje do nowego pliku
-poleceniem `COPY`.
-
-**Czy trzeba importować CSV do bazy?** Nie. Zapytanie działa wprost na pliku; import ma sens dla
-danych wielokrotnie odczytywanych, najlepiej do Parquet.
-
-**Dlaczego suma po złączeniu jest za duża?** Klucz w słowniku się powtarza. Sprawdź unikalność
-klucza (`kontrola-joinu.sql`).
-
-**Dlaczego `NOT IN` nic nie zwraca?** Na liście jest NULL. Użyj `NOT EXISTS` albo `ANTI JOIN`.
-
-**Czy mogę użyć bazy `.duckdb` z dwóch procesów?** Zapisywać może jeden proces; drugi otwiera plik z
-`-readonly`.
-
-**Czy `duckdb` czyta Excela?** Przez rozszerzenie `excel`, które nie jest zainstalowane; instalacja
-wymaga sieci. Prościej wyeksportować arkusz do CSV.
-
-**Skąd wiem, że wynik jest dobry?** Z kontroli w sekcji 12: typy, liczności, sumy kontrolne,
-niezależne źródło.
-
-## 18. Pliki paczki
+## 10. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/wczytywanie-danych.md](references/wczytywanie-danych.md) | gdy dane są brudne lub nietypowe: polski CSV, daty, kodowanie, SQLite, wiele plików |
-| [references/analiza-i-poprawnosc.md](references/analiza-i-poprawnosc.md) | gdy piszesz zapytania analityczne i musisz mieć pewność, że wynik jest poprawny |
-| [references/zapis-i-formaty-wyjscia.md](references/zapis-i-formaty-wyjscia.md) | gdy zapisujesz wynik do CSV, Parquet, JSON albo eksportujesz bazę |
-| [references/wydajnosc-i-zasoby.md](references/wydajnosc-i-zasoby.md) | gdy zapytanie jest wolne, brakuje pamięci albo ustawiasz limity |
-| [references/srodowisko-i-rozszerzenia.md](references/srodowisko-i-rozszerzenia.md) | gdy potrzebujesz rozszerzenia, trybu uruchamiania albo łączysz się z inną bazą |
-| [scripts/dane-przykladowe.sh](scripts/dane-przykladowe.sh) | gdy potrzebujesz danych do próby zapytań |
-| [scripts/brudny-csv.sh](scripts/brudny-csv.sh) | gdy chcesz sprawdzić odrzucanie błędnych wierszy |
-| [scripts/kontrola-joinu.sql](scripts/kontrola-joinu.sql) | gdy kontrolujesz złączenie ze słownikiem |
-| [scripts/szereg-czasowy.sql](scripts/szereg-czasowy.sql) | gdy budujesz szereg czasowy bez luk |
+| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | na początku każdej analizy: kolejność kroków i decyzje |
+| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | przed oddaniem wyniku: progi i lista kontrolna |
+| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | zanim napiszesz zapytanie: czego model zwykle nie robi, wzory złe i dobre |
+| [references/polskie-dane.md](references/polskie-dane.md) | dane z polskiego eksportu: CP1250, kwoty z zł, daty, NIP, czyszczenie z rozliczeniem |
+| [references/wiele-plikow-i-xlsx.md](references/wiele-plikow-i-xlsx.md) | katalog plików, zmienny układ kolumn, JSON zagnieżdżony, odczyt i zapis XLSX |
+| [references/okna-i-zlaczenia.md](references/okna-i-zlaczenia.md) | ranking, narastająco, ASOF, anty-złączenie, ROLLUP, deduplikacja |
+| [references/analiza-i-poprawnosc.md](references/analiza-i-poprawnosc.md) | rozmnożenie JOIN, NULL, szereg czasowy, duplikaty, zapytania w plikach |
+| [references/wczytywanie-danych.md](references/wczytywanie-danych.md) | opcje `read_csv`, odrzucone wiersze, daty, SQLite |
+| [references/zapis-i-formaty-wyjscia.md](references/zapis-i-formaty-wyjscia.md) | zapis do CSV, Parquet, JSON, XLSX, eksport bazy |
+| [references/duze-dane.md](references/duze-dane.md) | pliki w gigabajtach: pomiary czasu i pamięci, limity, `EXPLAIN ANALYZE` |
+| [references/wydajnosc-i-zasoby.md](references/wydajnosc-i-zasoby.md) | zapytanie wolne, brak pamięci, katalog tymczasowy |
+| [references/raport-i-wykres.md](references/raport-i-wykres.md) | wynik dla człowieka: tabela, Excel, dane dla `observable` i `evidence-nowy` |
+| [references/dobor-narzedzia.md](references/dobor-narzedzia.md) | wybór między `duckdb`, `qsv`, `mlr`, `jq`, `sqlite3`, `psql` |
+| [references/srodowisko-i-rozszerzenia.md](references/srodowisko-i-rozszerzenia.md) | rozszerzenia, tryby uruchamiania, inne bazy |
+| [references/diagnoza.md](references/diagnoza.md) | błąd lub dziwny wynik: objaw, przyczyna, naprawa |
+| [scripts/dane-przykladowe.sh](scripts/dane-przykladowe.sh) | dane do prób zapytań |
+| [scripts/profil-pliku.sh](scripts/profil-pliku.sh) | pierwszy kontakt z plikiem: wiersze, typy, statystyki |
+| [scripts/polski-eksport.sh](scripts/polski-eksport.sh) | wzorcowy polski eksport CP1250 do prób |
+| [scripts/czysc-polskie-faktury.sql](scripts/czysc-polskie-faktury.sql) | czyszczenie z rozliczeniem NULL-i |
+| [scripts/brudny-csv.sh](scripts/brudny-csv.sh) | próba odrzucania błędnych wierszy |
+| [scripts/kontrola-joinu.sql](scripts/kontrola-joinu.sql) | kontrola złączenia ze słownikiem |
+| [scripts/szereg-czasowy.sql](scripts/szereg-czasowy.sql) | szereg miesięczny bez luk |
+| [scripts/pomiar-duzych-danych.sh](scripts/pomiar-duzych-danych.sh) | pomiar czasu i pamięci CSV wobec Parquet |
 
 ---
 

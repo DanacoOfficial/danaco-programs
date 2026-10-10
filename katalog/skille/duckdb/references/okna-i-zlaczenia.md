@@ -79,6 +79,33 @@ Najpierw policz duplikaty i opisz w raporcie, który wiersz zostaje i dlaczego; 
 `FROM 'duzy.parquet' USING SAMPLE 1000 ROWS` albo `USING SAMPLE 1%` daje losową próbkę do kształtu danych;
 nie do sum, które zgłaszasz jako wynik.
 
+## Przepisy
+
+Kurs z dnia zdarzenia (`ASOF`) i różnica czasu do poprzedniego zdarzenia:
+
+```bash przepis
+cat > t.sql <<'SQL'
+CREATE TABLE zdarzenia AS SELECT * FROM (VALUES (1, TIMESTAMP '2026-03-05 10:00'), (2, TIMESTAMP '2026-03-20 12:00')) t(id, ts);
+CREATE TABLE kursy AS SELECT * FROM (VALUES (TIMESTAMP '2026-03-01', 4.30), (TIMESTAMP '2026-03-10', 4.25)) t(od, kurs);
+SELECT z.id, k.kurs FROM zdarzenia z ASOF LEFT JOIN kursy k ON z.ts >= k.od ORDER BY 1;
+SQL
+duckdb -csv -f t.sql
+# oczekiwane: 1,4.30
+# oczekiwane: 2,4.25
+```
+
+Anty-złączenie, `ROLLUP` z sumą ogółem i ranking z oknem nazwanym:
+
+```bash przepis
+bash $SKILL_DIR/scripts/dane-przykladowe.sh
+duckdb -csv -c "SELECT s.miasto, s.kwota FROM 'sprzedaz.csv' s ANTI JOIN read_json_auto('klienci.json') k USING (miasto)"
+duckdb -csv -c "SELECT coalesce(miasto, 'RAZEM') AS miasto, sum(kwota) AS suma FROM 'sprzedaz.csv' GROUP BY ROLLUP (miasto) ORDER BY suma DESC LIMIT 1"
+duckdb -csv -c "SELECT produkt, kwota, rank() OVER w AS miejsce FROM 'sprzedaz.csv' WINDOW w AS (PARTITION BY produkt ORDER BY kwota DESC) QUALIFY miejsce = 1 ORDER BY produkt"
+# oczekiwane: Wroclaw,9500
+# oczekiwane: RAZEM,58900
+# oczekiwane: System AI,25000,1
+```
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

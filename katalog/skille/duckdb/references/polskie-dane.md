@@ -40,12 +40,13 @@ brutto 3333,50.
 |---|---|
 | UTF-8 (z BOM lub bez) | nic; BOM jest usuwany |
 | CP1250 (Windows, starsze programy księgowe) | `encoding='CP1250'` |
-| ISO-8859-2 | `encoding='ISO-8859-2'`, a gdy nazwa nie jest rozpoznana, `iconv -f ISO-8859-2 -t UTF-8` |
+| ISO-8859-2 | `encoding='8859_2'` (zmierzone: poprawne litery); `ISO-8859-2` nie jest rozpoznane, a `ISO8859_2` zniekształciło `d` w „Łódź” |
 | `windows-1250` | **nie działa**: „does not support the encoding” |
 | `latin-1` na pliku CP1250 | błąd „File is not latin-1 encoded” albo zniekształcone litery |
 
-Rozpoznanie kodowania: `file -i plik.csv` (zwykle `charset=unknown-8bit` lub `iso-8859-2` dla CP1250);
-sprawdź wynik `SELECT ... WHERE nabywca LIKE '%ł%'`, czy litery są poprawne. Gdy `encoding=` nie działa,
+Rozpoznanie kodowania: `file -i plik.csv` (CP1250 daje zwykle `charset=unknown-8bit`, ISO-8859-2 bywa
+zgłaszane jako `iso-8859-1`). Po każdej zmianie kodowania obejrzyj wiersze z `ł`, `ó`, `ź`: nazwa kodowania,
+która jest przyjęta, nie gwarantuje poprawnych liter. Gdy `encoding=` nie działa,
 `iconv -f CP1250 -t UTF-8` zawsze zadziała.
 
 ## Liczby
@@ -80,6 +81,34 @@ Długość kontroluj zapytaniem: `SELECT count(*) FROM t WHERE length(nip) <> 10
 | Excel dla człowieka | XLSX: `LOAD excel; COPY (...) TO 'raport.xlsx' (FORMAT xlsx, HEADER true, SHEET 'Raport')` |
 | Starszy program wymagający średnika i przecinka | CSV: `COPY (...) TO 'x.csv' (HEADER, DELIMITER ';')`, kwoty `replace(kwota::VARCHAR, '.', ',')` w ostatnim kroku, ewentualnie `iconv -f UTF-8 -t CP1250` |
 | Inny program, potok | Parquet albo `-json` z rzutowaniem sum |
+
+## Przepisy
+
+Eksport CP1250 z kwotami i brakami: czyszczenie z rozliczeniem. Kolumny wyniku: wejście, wynik, daty do
+poprawy, kwoty do poprawy, suma brutto.
+
+```bash przepis
+bash $SKILL_DIR/scripts/polski-eksport.sh
+duckdb -csv -f $SKILL_DIR/scripts/czysc-polskie-faktury.sql
+# oczekiwane: 4,4,1,1,3333.50
+```
+
+Litery po zmianie kodowania i NIP z zerem wiodącym:
+
+```bash przepis
+bash $SKILL_DIR/scripts/polski-eksport.sh
+duckdb -csv -c "SELECT \"Nabywca\", \"NIP nabywcy\" FROM read_csv('faktury.csv', encoding='CP1250', delim=';', all_varchar=true) LIMIT 1"
+# oczekiwane: Zażółć Sp. z o.o.
+# oczekiwane: 0123456789
+```
+
+Błędna nazwa kodowania daje czytelny błąd, nie zniekształcone litery:
+
+```bash przepis
+bash $SKILL_DIR/scripts/polski-eksport.sh
+duckdb -csv -c "SELECT * FROM read_csv('faktury.csv', encoding='windows-1250', delim=';')" 2>&1 || true
+# oczekiwane: does not support the encoding
+```
 
 ---
 
