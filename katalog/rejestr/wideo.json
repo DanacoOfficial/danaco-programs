@@ -29,19 +29,22 @@
       "id": "danaco-id-1123",
       "sciezka": "/danaco-nexus/danaco-programs/bin/NatronRenderer",
       "dzial": "wideo",
-      "do_czego": "Kompozycja wezlowa (Natron, OpenFX: maski, kluczowanie, sledzenie, korekcja) renderowana bez okna z projektu .ntp albo skryptu Pythona.",
+      "do_czego": "Natron 2.5.0 bez okna: kompozycja węzłowa OpenFX (maski, keying zielonego tła PIK, CImg, korekcja koloru) renderowana ze skryptu Pythona z createInstance albo z projektu .ntp do sekwencji PNG, EXR i wideo MP4.",
       "kiedy_uzywac": [
-        "kompozycja warstw z maskami i efektami OpenFX",
-        "powtarzalna seria klatek ze skryptu"
+        "keying zielonego tła i maska z oceną jakości",
+        "kompozycja warstw z efektami OpenFX",
+        "powtarzalna seria klatek ze skryptu grafu"
       ],
       "wywolanie": "NatronRenderer -w Write1 1-150 projekt.ntp",
       "proba": "NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "natronrenderer",
       "wersja": "Natron 2.5.0",
-      "krotki_opis": "Renderuje bez okna kompozycje węzłowe OpenFX (maski, kluczowanie) z projektu .ntp lub skryptu.",
-      "opis_szczegolowy": "Do czego: Kompozycja wezlowa (Natron, OpenFX: maski, kluczowanie, sledzenie, korekcja) renderowana bez okna z projektu .ntp albo skryptu Pythona.\nKiedy używać: kompozycja warstw z maskami i efektami OpenFX; powtarzalna seria klatek ze skryptu.\nKiedy nie używać: Pojedyncza operacja na obrazie — magick albo vips; montaż osi czasu z cięciami i przejściami — melt albo ffmpeg9; usuwanie tła z filmu z osobą — python-wideo (RVM).\nWywołanie (przykład): NatronRenderer -w Write1 1-150 projekt.ntp\nTest działania: `NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: NatronRenderer -w Write1 s.py 1-2 (Constant → WriteOIIO, square_256) → 2 klatki PNG w ok. 1 s; jako agent 1 klatka, kod 0.\nPułapki:\n- Węzeł fr.inria.built-in.Write renderuje bez błędu, ale nie zapisuje pliku — twórz wprost fr.inria.openfx.WriteOIIO (obrazy) albo WriteFFmpeg (wideo).\n- Rozdzielczość wyniku to format projektu (domyślnie 1920×1080), nie rozmiar generatora — ustaw app.outputFormat.set(\"square_512\") itp.\n- WriteFFmpeg domyślnie koduje ProRes, którego MP4 nie przyjmie (brak pliku) — ustaw format mp4 i codec libx264; zawsze podawaj -w Writer i zakres klatek.\n- Komunikat „Error while loading OpenGL: X11: Failed to open display” jest nieszkodliwy — render idzie na CPU.\nPowiązane programy: ffmpeg9, magick, melt, python-wideo.\nWersja: Natron 2.5.0.\nPełna instrukcja: skill „natronrenderer” — /danaco-nexus/danaco-programs/katalog/skille/natronrenderer/SKILL.md."
+      "krotki_opis": "Składa obraz z grafu węzłów OpenFX bez okna: keying zielonego tła węzłem PIK, maski, rozmycie i korekcja koloru, render ze skryptu Pythona lub projektu .ntp do sekwencji PNG, EXR albo MP4. Kod wyjścia 0 nie dowodzi sukcesu, bo błąd renderu stoi w dzienniku, a węzeł Write nie zapisuje pliku; paczka ma skrypt renderu z kontrolą dziennika, wzorce grafów i pomiar jakości maski keyingu. Jedną operację na obrazie wykona magick, a montaż osi czasu melt albo kdenlive.",
+      "opis_szczegolowy": "Do czego: Natron 2.5.0 (NatronRenderer) renderuje bez okna graf węzłów OpenFX zbudowany skryptem Pythona z createInstance albo wczytany z projektu .ntp: keying PIK, maski, CImg (rozmycie, korekcje), Merge, odczyt i zapis obrazów oraz wideo; wynik to sekwencja PNG, EXR albo MP4.\nKiedy używać: keying zielonego tła z oceną maski; kompozycja warstw 2D z efektami; seria klatek z parametrycznego grafu; wtopienie postaci w nowe tło.\nKiedy nie używać: jedna operacja na jednym obrazie — magick, vips; montaż osi czasu — melt, kdenlive, ffmpeg; matting bez zielonego ekranu — rvm, transparent-background; render 3D — python-bpy, pbrt.\nWejście i wyjście: skrypt .py lub .ntp, obrazy albo sekwencja k_####.png; wynik PNG, EXR lub MP4 pod ścieżką z węzła zapisu.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/render-skryptu.sh graf_obraz.py Write1 1-8:2` (to samo: NatronRenderer -w Write1 graf_obraz.py 1-8:2 z HOME w katalogu roboczym)\nTest działania: `NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'` — wynik weryfikacji 2026-10-10: działa; 8 klatek 256x256 w 2,1 s, MP4 H.264 512x512 w 1,2 s, keying kadru 1080p w 2,6 s.\nPułapki:\n- Błąd renderu kończy się kodem 0; sprawdzaj dziennik (Error while rendering, Persistent message) — robi to render-skryptu.sh.\n- fr.inria.built-in.Write nie zapisuje pliku: używaj WriteOIIO albo WriteFFmpeg (format mp4, kodek libx264, ścieżka bezwzględna).\n- Odczyt tylko ReadMisc: ReadFFmpeg daje czarny obraz, ReadPNG ściemnia (RMSE 63).\n- Rozdzielczość to app.outputFormat; zakres klatek po skrypcie (1-8:2); bez -w renderują się wszystkie writery.\nPowiązane programy: ffmpeg, ffprobe, magick, melt, rvm, python-dane.\nPełna instrukcja: skill natronrenderer — /danaco-nexus/danaco-programs/katalog/skille/natronrenderer/SKILL.md",
+      "kiedy_NIE_uzywac": "Jedna operacja na obrazie — magick albo vips; montaż osi czasu — melt, kdenlive albo ffmpeg; matting bez zielonego ekranu — rvm albo transparent-background.",
+      "standard": 2
     },
     {
       "polecenie": "SvtAv1EncApp",
@@ -156,37 +159,39 @@
         "ozywienie zdjecia do wideo promo",
         "tlo wideo na strone"
       ],
-      "wywolanie": "depthflow input -i foto.jpg -d glebia.png h264 main -o ruch.mp4 -w 1920 -h 1080 -t 6",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/depthflow/scripts/paralaksa.sh foto.jpg okrag 0.3 ruch.mp4 6 1920 1080 30",
       "proba": "depthflow --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "wideo-proceduralne",
+      "zweryfikowano": "2026-10-10",
+      "skill": "depthflow",
       "kiedy_NIE_uzywac": "bez mapy glebi z polecenia glebia (-d)",
       "wersja": "1.0.1",
       "zaleznosci": [
         "glebia",
         "ffmpeg"
       ],
-      "krotki_opis": "Tworzy wideo z ruchem kamery 2.5D (paralaksa) ze zdjęcia i mapy głębi, renderując OpenGL na CPU.",
-      "opis_szczegolowy": "Do czego: DepthFlow: paralaksa 2.5D ze zdjecia i mapy glebi -> wideo (ruch kamery), OpenGL przez Mesa llvmpipe bez okna.\nKiedy używać: ozywienie zdjecia do wideo promo; tlo wideo na strone.\nKiedy nie używać: bez mapy glebi z polecenia glebia (-d)\nWywołanie (przykład): depthflow input -i foto.jpg -d glebia.png h264 main -o ruch.mp4 -w 1920 -h 1080 -t 6\nTest działania: `depthflow --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: depthflow input -i foto.jpg -d glebia.png h264 main -o ruch.mp4 -w 320 -h 240 -t 1 → MP4 320×240, 1,0 s w 0,4 s (admin i agent).\nPułapki:\n- Bez -d (mapa głębi z polecenia glebia) próbuje pobrać model z sieci, co blokuje HF_HUB_OFFLINE=1 — najpierw glebia, potem depthflow -d.\n- Podawaj oba wymiary -w i -h; --ratio z samym -w potrafi wymusić ogromną rozdzielczość i bardzo długi render.\n- Render idzie przez Mesa llvmpipe (nakładka ustawia WINDOW_BACKEND=headless) — 320×240 to ok. 140 kl./s, pełne HD jest wielokrotnie wolniejsze; próbuj na -t 1.\n- CLI 1.0.1 renderuje obraz nieruchomy (kamera się nie porusza) — ruch kamery skryptem z skilla wideo-proceduralne.\nPowiązane programy: glebia, ffmpeg, scena-wideo, hyperframes.\nZależności: glebia, ffmpeg.\nWersja: 1.0.1.\nPełna instrukcja: skill „wideo-proceduralne” — /danaco-nexus/danaco-programs/katalog/skille/wideo-proceduralne/SKILL.md."
+      "krotki_opis": "Robi wideo z ruchem kamery 2.5D (paralaksa) ze zdjęcia i mapy głębi, renderując OpenGL na CPU (DepthFlow 1.0.1). Samo polecenie renderuje obraz nieruchomy; ruchy (okrąg, poziomo, dolly, najazd) i kontrolę pętli dają skrypty skilla. Wybierz do krótkiego ożywienia zdjęcia produktu, tła pętli pod tekst i ujęć z jednego zdjęcia z wyraźnymi planami. Mapę głębi robi glebia (16 bit), ruch postaci fastwan, prawdziwe 3D blender, animację tekstu hyperframes.",
+      "opis_szczegolowy": "Do czego: DepthFlow 1.0.1 buduje z zdjęcia i mapy głębi siatkę 3D, przesuwa kamerę i renderuje klatki w OpenGL przez Mesa llvmpipe, bez okna i bez GPU; koduje H.264, H.265 albo AV1.\nKiedy używać: ożywienie zdjęcia produktu, portretu lub wnętrza; animowane tło marki i pętla do strony; ujęcie otwierające z jednego zdjęcia.\nKiedy nie używać: ruch postaci i mimika — fastwan, python-awatar-liveportrait; model 3D — blender; animacja tekstu i danych — hyperframes; abstrakcyjne tło z kodu — scena-wideo; płaska grafika i zrzuty ekranu.\nWejście i wyjście: zdjęcie i mapa głębi PNG (glebia --16bit); wynik MP4 bez dźwięku, rozmiar -w i -h, czas -t.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/depthflow/scripts/paralaksa.sh foto.jpg okrag 0.3 ruch.mp4 6 1920 1080 30\nTest działania: `depthflow --version` — wynik weryfikacji 2026-10-10: 1.0.1; 4 przepisy skilla, w tym porównanie filmu nieruchomego z filmem z ruchem (pomiar ruchu 0,06 wobec ok. 20).\nPułapki:\n- Samo depthflow nie rusza kamerą (pusta metoda update); ruch daje scripts/ruch-paralaksy.py, a kontrola scripts/kontrola-ruchu.py wykrywa film nieruchomy.\n- Mapa z glebia obowiązkowa (-d); bez niej DepthFlow próbuje pobrać model z sieci.\n- Podawaj oba -w i -h; --ratio z jednym wymiarem wymusza render 1920×1080.\n- Zakresy state są sprawdzane: --vignette.intensity 0–1, --blur.intensity 0–2, --color.saturation 0–200 (100 bez zmiany).\n- Inne proporcje zdjęcia niż wyniku dają smugi po bokach kadru; przytnij zdjęcie wcześniej.\n- Siła ruchu 0,2–0,4; wyżej krawędzie pierwszego planu się rozmazują.\nPowiązane programy: glebia, ffmpeg, fastwan, scena-wideo, hyperframes, blender.\nPełna instrukcja: skill depthflow — /danaco-nexus/danaco-programs/katalog/skille/depthflow/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "fastwan",
       "id": "danaco-id-1129",
       "sciezka": "/danaco-nexus/danaco-programs/bin/fastwan",
       "dzial": "wideo",
-      "do_czego": "FastWan 2.2 TI2V 5B (FastVideo, Apache-2.0; destylacja DMD, 3 kroki, CFG 1; GGUF Q6_K) przez sd-cpp na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).",
+      "do_czego": "FastWan 2.2 TI2V 5B (destylacja DMD: 3 kroki, CFG 1; GGUF Q6_K) przez sd-cli vid_gen na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).",
       "kiedy_uzywac": [
         "krótkie ujęcie wideo z opisu po angielsku",
         "ożywienie zdjęcia startowego w kilka sekund wideo"
       ],
-      "wywolanie": "fastwan -p \"a calm studio portrait, soft light, subtle motion\" -o film.webm -W 352 -H 640 --video-frames 17 --seed 42",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/fastwan/scripts/ujecie.sh \"the girl smiles and turns her head slightly\" ruch.webm zdjecie.png 384 384 5",
       "proba": "fastwan -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-02",
-      "skill": "sd-cpp",
-      "krotki_opis": "Robi krótkie wideo z opisu lub ze zdjęcia startowego (FastWan 2.2) na CPU.",
-      "opis_szczegolowy": "Do czego: FastWan 2.2 TI2V 5B (FastVideo, Apache-2.0; destylacja DMD: 3 kroki, CFG 1; GGUF Q6_K) przez sd-cpp (sd-cli vid_gen) na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).\nKiedy używać: krótkie ujęcie wideo z opisu; ożywienie zdjęcia startowego.\nKiedy nie używać: mówiąca głowa/awatar — python-awatar-sadtalker/-ditto/-liveportrait; dłuższy film montowany — hyperframes, ffmpeg.\nWywołanie (przykład): fastwan -p \"a calm studio portrait, soft light, subtle motion\" -o film.webm -W 352 -H 640 --video-frames 17 --seed 42\nTest działania: `fastwan -h >/dev/null 2>&1` — wynik weryfikacji 2026-10-02: działa. Sprawdzone w praktyce: opis → WEBM 192×320, 5 klatek; model i enkoder ładują się na kontach agent i danaco-nexus.\nPułapki:\n- Domyślnie 352×640 (pion), 17 klatek ≈ 1 s przy 16 kl./s; boki wielokrotnością 32, liczba klatek 4n+1.\n- Na CPU czas rośnie z rozdzielczością i liczbą klatek — do próby dawaj małą rozdzielczość i 5 klatek.\n- FASTWAN_WATKI ustawia liczbę wątków (domyślnie 16). Każda opcja sd-cpp po poleceniu zastępuje domyślną.\nPowiązane programy: sd-cpp, sd-cpp-serwer, rife.\nPełna instrukcja: skill „sd-cpp”."
+      "zweryfikowano": "2026-10-10",
+      "skill": "fastwan",
+      "krotki_opis": "Generuje krótkie ujęcie wideo (do ok. 1–2 s, WebM 16 kl./s, bez dźwięku) z opisu po angielsku albo ze zdjęcia startowego modelem FastWan 2.2 TI2V 5B na CPU bez GPU: 3 kroki, CFG 1. Boki wielokrotnością 32, klatki 4n+1. Zmierzone: 5 klatek 352×640 w 91 s, 384×384 ze zdjęcia w 78 s. Wybierz do ożywienia zdjęcia, ilustracji i ruchu w klipie; mówiąca głowa to python-awatar-*, paralaksa depthflow, obraz nieruchomy sd-cpp, dłuższy film hyperframes z ffmpeg.",
+      "opis_szczegolowy": "Do czego: FastWan 2.2 TI2V 5B (destylacja DMD, 3 kroki, CFG 1, GGUF Q6_K) przez sd-cli w trybie vid_gen na CPU: krótkie wideo z opisu po angielsku albo ze zdjęcia startowego (-i).\nKiedy używać: krótkie ujęcie z jednym ruchem kamery lub postaci; ożywienie zdjęcia, obrazu albo ilustracji; klip do intro lub tła.\nKiedy nie używać: mówiąca głowa i usta pod lektor — python-awatar-musetalk, -latentsync, -ditto; ruch kamery ze zdjęcia z mapą głębi — depthflow; obraz nieruchomy — sd-cpp; film dłuższy niż kilka sekund — hyperframes i ffmpeg.\nWejście i wyjście: opis po angielsku, opcjonalnie zdjęcie; wynik WebM VP8, 16 kl./s, bez dźwięku.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/fastwan/scripts/ujecie.sh \"the girl smiles and turns her head slightly\" ruch.webm zdjecie.png 384 384 5\nTest działania: `fastwan -h` — wynik weryfikacji 2026-10-10: działa; ujęcie 352×640 5 klatek 91 s (VAE 66 s), zdjęcie 384×384 78 s, 17 klatek 185 s i 23,5 GB RAM.\nPułapki:\n- Boki wielokrotnością 32, klatki 4n+1; poniżej 320 px postać jest zniekształcona.\n- Opis tylko po angielsku, z nazwanym ruchem; „subtle motion” bez czasownika daje klatki jak zdjęcie.\n- Twarz ze zdjęcia z czasem odpływa; portret zostaw na 17 klatkach, dłuższą scenę sklej z krótkich ujęć.\n- Czas rośnie z klatkami i pikselami (dekodowanie VAE), próbę rób na 5 klatkach.\n- Jeden proces naraz (ok. 23,5 GB RAM); FASTWAN_WATKI ustawia wątki (domyślnie 16).\nPowiązane programy: sd-cpp, depthflow, ffmpeg, hyperframes, python-wideo.\nPełna instrukcja: skill fastwan — /danaco-nexus/danaco-programs/katalog/skille/fastwan/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "ffmpeg",
@@ -352,7 +357,7 @@
       "id": "danaco-id-1139",
       "sciezka": "/danaco-nexus/danaco-programs/bin/hyperframes",
       "dzial": "wideo",
-      "do_czego": "HyperFrames 0.8.72: wideo z kompozycji HTML/CSS/JS (GSAP) renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS albo klatek PNG; plansze, napisy, grafika ruchoma, warianty z danych (--variables, --batch). Bez licencji Remotion.",
+      "do_czego": "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS albo klatek PNG; plansze, napisy, grafika ruchoma, warianty z danych (--variables, --batch).",
       "kiedy_uzywac": [
         "film z grafiką ruchomą z HTML i GSAP",
         "plansza tytułowa albo napisy animowane do mp4",
@@ -362,11 +367,12 @@
       "wywolanie": "hyperframes render projekt -o renders/promo.mp4 -q delivery --quiet",
       "proba": "hyperframes --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "hyperframes",
-      "kiedy_NIE_uzywac": "Projekt już napisany w React — remotion.",
-      "krotki_opis": "Renderuje wideo z kompozycji HTML, CSS i GSAP w Chrome bez okna do MP4, WebM, MOV z alfą i GIF.",
-      "opis_szczegolowy": "Do czego: HyperFrames 0.8.72: wideo z kompozycji HTML/CSS/JS (GSAP) renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS albo klatek PNG; plansze, napisy, grafika ruchoma, warianty z danych (--variables, --batch). Bez licencji Remotion.\nKiedy używać: film z grafiką ruchomą z HTML i GSAP; plansza tytułowa albo napisy animowane do mp4; seria filmów z danych (warianty); animacja z przezroczystym tłem (webm, mov).\nKiedy nie używać: Projekt już napisany w React — remotion.\nWywołanie (przykład): hyperframes render projekt -o renders/promo.mp4 -q delivery --quiet\nTest działania: `hyperframes --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: hyperframes init hfproj && hyperframes render . -o renders/promo.mp4 -q draft --quiet → MP4 1920×1080, 10 s (300 klatek) w 7 s; jako agent też działa.\nPułapki:\n- hyperframes init na koncie bez zapisu w ~ zgłasza EACCES przy instalacji skilli (~/.agents) — to nieszkodliwe, projekt powstaje i renderuje się.\n- Nie używaj npm run render/dev z package.json projektu — wołają npx --yes hyperframes@…, czyli pobieranie z sieci; wołaj hyperframes render.\n- --resolution musi mieć te same proporcje co kompozycja (inaczej „does not match the aspect ratio” i brak pliku); przy --batch -o musi zawierać {index}.\n- --quiet nie wycisza logów [Render:trace] w JSON — wynik sprawdzaj kodem wyjścia i ffprobe.\nPowiązane programy: remotion, scena-wideo, ffmpeg, chrome, ffprobe.\nPełna instrukcja: skill „hyperframes” — /danaco-nexus/danaco-programs/katalog/skille/hyperframes/SKILL.md."
+      "kiedy_NIE_uzywac": "Projekt już napisany w React — remotion; montaż gotowego materiału — kdenlive, melt, ffmpeg; animacja 3D — blender.",
+      "krotki_opis": "Renderuje wideo z kompozycji HTML, CSS i GSAP w Chrome bez okna: plansze tytułowe, napisy animowane, grafikę ruchomą i serie filmów z danych (--variables, --batch) do MP4, WebM i MOV z przezroczystością, GIF, HLS albo klatek PNG. Na serwerze skrypty i czcionki muszą leżeć w projekcie, bo render bez sieci nie pobierze ich z CDN; lektor, napisy i muzykę dają programy katalogu. Projekt w React renderuje remotion, montaż gotowego materiału kdenlive i ffmpeg.",
+      "opis_szczegolowy": "Do czego: HyperFrames 0.8.72 przewija kompozycję HTML (czas w atrybutach data-*, jedna zatrzymana oś GSAP) klatka po klatce w Chrome bez okna i koduje FFmpegiem MP4, WebM i MOV z alfą, GIF, HLS albo klatki PNG; warianty z danych daje --variables i --batch.\nKiedy używać: plansza tytułowa; napisy animowane słowo po słowie; grafika ruchoma z HTML i GSAP; seria filmów z jednego szablonu; animacja z przezroczystym tłem do nałożenia w montażu.\nKiedy nie używać: projekt już w React — remotion; montaż gotowego materiału — kdenlive, melt, ffmpeg; tekst na istniejącym filmie bez Chrome — ffmpeg drawtext; animacja 3D — blender.\nWejście i wyjście: katalog projektu z index.html i lokalnym gsap.min.js; wynik w renders/ albo pod ścieżką z -o.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (to samo: hyperframes render projekt -o renders/film.mp4 -q delivery -w 2 --quiet)\nTest działania: `hyperframes --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; plansza 1920x1080, 4 s, 120 klatek, h264 yuv420p w 2,5 s (draft, -w 2); WebM z alfą (ALPHA_MODE=1) i MOV ProRes 4444 ok. 15 s.\nPułapki:\n- Skrypt lub czcionka z CDN działa u konta z siecią, a pada bez sieci (sub_timeline_script_failure); lint tego nie zgłasza — użyj scripts/kontrola-projektu.sh.\n- `<audio>` bez id daje film bez dźwięku przy kodzie 0; --resolution musi mieć proporcje płótna.\n- Nie używaj npm run render z package.json projektu — pobiera pakiet z sieci; wołaj hyperframes render, -w 2 i nice.\n- Brak whisper-cpp, tts i muzyki lokalnej; JSON z whisperx wymaga konwersji (scripts/napisy-z-whisperx.py).\nPowiązane programy: remotion, scena-wideo, ffmpeg, ffprobe, chrome, whisperx, piper.\nPełna instrukcja: skill hyperframes — /danaco-nexus/danaco-programs/katalog/skille/hyperframes/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "kdenlive",
@@ -587,72 +593,81 @@
         "animacja poklatkowa do GIF",
         "eksport klatek projektu Pencil2D"
       ],
-      "wywolanie": "QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1920 --height 1080",
+      "wywolanie": "QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1280 --height 720",
       "proba": "QT_QPA_PLATFORM=offscreen pencil2d --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dodatki-graficzne-systemowe",
+      "zweryfikowano": "2026-10-10",
+      "skill": "pencil2d",
       "wersja": "0.7.0",
-      "krotki_opis": "Eksportuje projekty animacji poklatkowej Pencil2D (.pclx) do PNG, GIF i MP4 bez okna.",
-      "opis_szczegolowy": "Do czego: Eksport projektow animacji poklatkowej Pencil2D (.pclx) do PNG, GIF i MP4 bez okna (QT_QPA_PLATFORM=offscreen).\nKiedy używać: projekt pclx od ilustratora do wideo; animacja poklatkowa do GIF; eksport klatek projektu Pencil2D.\nKiedy nie używać: Animacja wektorowa z interpolacją — synfig; animacje Lottie — glaxnimate albo lottie-convert; sklejenie gotowych klatek PNG w film — ffmpeg.\nWywołanie (przykład): QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1920 --height 1080\nTest działania: `QT_QPA_PLATFORM=offscreen pencil2d --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: QT_QPA_PLATFORM=offscreen pencil2d proj.pclx (2 klatki, 12 kl./s) -o p.mp4 --width 320 --height 240 → MP4 320×240, 2 klatki; -o pk.png → pk0001.png i pk0002.png; GIF 1,7 KB.\nPułapki:\n- Bez QT_QPA_PLATFORM=offscreen łączy się z DISPLAY=:99 — konto agent kończy się wtedy abortem (134, „could not connect to display :99”).\n- Eksport PNG zapisuje serię klatek z numerem doklejonym do nazwy (pk.png → pk0001.png, pk0002.png…).\n- Bez --width/--height bierze rozmiar warstwy kamery projektu; zakres klatek filmu ustawiają --start i --end.\nPowiązane programy: synfig, ffmpeg, gifski, glaxnimate.\nWersja: 0.7.0.\nPełna instrukcja: skill „dodatki-graficzne-systemowe” — /danaco-nexus/danaco-programs/katalog/skille/dodatki-graficzne-systemowe/SKILL.md."
+      "krotki_opis": "Eksportuje projekty animacji poklatkowej Pencil2D (.pclx) do MP4, GIF, APNG, AVI i serii PNG bez okna, a skill składa projekt z klatek PNG z płynnym ruchem kamery (najazd, obrót). Ręcznie rysowana animacja z kodu: klatki, projekt i film w 2 s. Wybierz do projektu od ilustratora i do klatek zamienianych w wideo; animację wektorową z interpolacją robi synfig, sklejenie PNG w film ffmpeg. Eksport webm w programie jest zepsuty, skill daje obejście przez ffmpeg.",
+      "opis_szczegolowy": "Do czego: Pencil2D 0.7.0 wczytuje projekt .pclx (archiwum ZIP z main.xml i klatkami PNG), renderuje go przez warstwę kamery i zapisuje film, GIF albo serię klatek; QT_QPA_PLATFORM=offscreen, bez okna.\nKiedy używać: projekt .pclx od ilustratora do wideo lub GIF; klatki narysowane programem (Python, Inkscape, Blender) zamienione w animację z ruchem kamery; nakładka webm z alfą.\nKiedy nie używać: animacja wektorowa z interpolacją i sceny .sif — synfig; sklejenie gotowych klatek PNG w film bez projektu — ffmpeg; animacje Lottie — glaxnimate; ruch ze zdjęcia — depthflow.\nWejście i wyjście: projekt .pclx albo katalog klatek PNG (zbuduj-pclx.py); wynik mp4, gif, apng, avi lub seria png, jpg, webp, bmp, tiff.\nWywołanie (przykład): QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1280 --height 720\nTest działania: `pencil2d --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla; 16 klatek 480×270 do MP4 w 2 s; kamera interpoluje skalę, przesunięcie i obrót.\nPułapki:\n- Bez -o program otwiera interfejs i wisi; bez QT_QPA_PLATFORM=offscreen szuka ekranu X.\n- Eksport webm daje plik 0 bajtów, mov zapisuje serię PNG; webm robi scripts/eksport.sh przez ffmpeg.\n- Wymiary parzyste; nieparzyste dają uszkodzony MP4.\n- Domyślne PNG ma białe tło, alfa tylko z --transparency.\n- Kamera nie widzi poza obrazem: przy ruchu klatki większe od kadru (--widok).\nPowiązane programy: synfig, ffmpeg, glaxnimate, gifski, depthflow.\nPełna instrukcja: skill pencil2d — /danaco-nexus/danaco-programs/katalog/skille/pencil2d/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "pyav",
       "id": "danaco-id-1152",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pyav",
       "dzial": "wideo",
-      "do_czego": "PyAV 18.1 ze środowiska mowa (własne biblioteki FFmpeg 8): polecenie tylko wypisuje wersję, listę kodeków (--codecs) i urządzeń sprzętowych. Samą bibliotekę av (dekodowanie klatek i próbek w skrypcie) używa się z python-mowa albo python-animacja.",
+      "do_czego": "PyAV 18.1 (biblioteka av z własnymi bibliotekami FFmpeg, libavcodec 62) i polecenie pyav do wersji, listy kodeków (--codecs) i urządzeń sprzętowych; sama biblioteka dekoduje klatki i próbki, koduje, robi remux i filtruje w skrypcie Pythona (python-animacja, python-mowa).",
       "kiedy_uzywac": [
         "czy PyAV obsługuje dany kodek (pyav --codecs)",
-        "klatki filmu w skrypcie Pythona bez wywołania ffmpeg"
+        "klatki filmu w numpy i miniatury w skrypcie bez wywołania ffmpeg",
+        "dźwięk z pliku do 16 kHz mono dla modeli mowy",
+        "wideo z klatek numpy i remux bez kodowania"
       ],
       "wywolanie": "pyav --codecs | grep -i av1",
       "proba": "pyav --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "python-mowa",
-      "kiedy_NIE_uzywac": "Konwersja, cięcie i filtry plików — ffmpeg; pyav nie przetwarza plików.",
-      "krotki_opis": "Wypisuje wersję PyAV, listę kodeków oraz urządzeń sprzętowych dostępnych dla biblioteki av.",
-      "opis_szczegolowy": "Do czego: PyAV 18.1 ze środowiska mowa (własne biblioteki FFmpeg 8): polecenie tylko wypisuje wersję, listę kodeków (--codecs) i urządzeń sprzętowych. Samą bibliotekę av (dekodowanie klatek i próbek w skrypcie) używa się z python-mowa albo python-animacja.\nKiedy używać: czy PyAV obsługuje dany kodek (pyav --codecs); klatki filmu w skrypcie Pythona bez wywołania ffmpeg.\nKiedy nie używać: Konwersja, cięcie i filtry plików — ffmpeg; pyav nie przetwarza plików.\nWywołanie (przykład): pyav --codecs | grep -i av1\nTest działania: `pyav --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pyav --version → PyAV v18.1.0 (libavcodec 62); pyav --codecs | grep -ciE 'av1|svt' → 8 wierszy.\nPułapki:\n- Polecenie nie przetwarza plików — ma tylko --codecs, --hwdevices, --hwconfigs i --version; dekodowanie klatek robi się w skrypcie (python-animacja, python-mowa).\n- Pokazuje kodeki własnego FFmpeg 8 z koła PyAV (m.in. libsvtav1, dav1d), nie zestaw polecenia ffmpeg — nie wnioskuj z niego o możliwościach poleceń ffmpeg.\nPowiązane programy: python-animacja, python-mowa, ffmpeg, ffprobe.\nUwaga katalogowa: polecenie przyszło jako zależność innego środowiska (true — skrypt wejściowy pakietu av instalowany w środowisku mowy (/danaco-nexus/danaco-programs/dzwiek/mowa/srodowisko/bin/pyav); to narzędzie diagnostyczne biblioteki, nie program do pracy na plikach) — może zniknąć przy jego przebudowie.\nPełna instrukcja: skill „python-mowa” — /danaco-nexus/danaco-programs/katalog/skille/python-mowa/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "pyav",
+      "kiedy_NIE_uzywac": "Konwersja, cięcie i filtry plików — ffmpeg; parametry pliku z wiersza poleceń — ffprobe; polecenie pyav nie przetwarza plików.",
+      "krotki_opis": "Polecenie pyav diagnozuje bibliotekę PyAV 18.1: wypisuje wersję, 567 wierszy kodeków i wkompilowane urządzenia sprzętowe, których serwer bez GPU nie użyje. Pracę na plikach robi biblioteka av w skrypcie Pythona (python-animacja, python-mowa): klatki do numpy, seek, miniatury, dźwięk 16 kHz dla modeli mowy, kodowanie z tablic i remux. Ma własne biblioteki FFmpeg, więc nie odzwierciedla ffmpeg serwera; konwersje i filtry plików wykona polecenie ffmpeg.",
+      "opis_szczegolowy": "Do czego: PyAV 18.1.0 to dowiązania Pythona do bibliotek FFmpeg (libavcodec 62, libavfilter 11) dołączonych do pakietu. Polecenie pyav wypisuje wersję, kodeki (--codecs) i urządzenia sprzętowe (--hwdevices, --hwconfigs); biblioteka av w python-animacja i python-mowa czyta klatki i próbki, koduje, przepisuje strumienie (remux) i buduje grafy filtrów.\nKiedy używać: sprawdzenie kodeka w PyAV; klatki do numpy, miniatury przez seek; dźwięk z pliku do 16 kHz mono; wideo z tablic; remux bez kodowania; generowanie klatek w pętli Pythona.\nKiedy nie używać: konwersja, cięcie, filtry i napisy wypalane — ffmpeg; parametry pliku z wiersza poleceń — ffprobe; montaż sterowany kodem z MoviePy — python-wideo; sceny Manim — python-animacja.\nWejście i wyjście: pliki audio i wideo albo tablice numpy; klatki, próbki, MP4, MKV, WAV, PNG.\nWywołanie (przykład): `python-animacja $SKILL_DIR/scripts/info-pliku.py film.mp4` (diagnostyka: pyav --codecs | grep -i svtav1)\nTest działania: `pyav --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; wideo z dźwiękiem zapisane i odczytane, 3 miniatury przez seek, remux MP4 do MKV, WAV 16 kHz z 6 s dźwięku.\nPułapki:\n- Polecenie pyav nie otwiera plików; lista kodeków dotyczy bibliotek PyAV, nie ffmpeg (brak libaom-av1 i filtra drawtext).\n- Koder i resampler trzeba opróżnić, inaczej końcówka przepada; wymiary parzyste dla yuv420p.\n- Seek ląduje na klatce kluczowej przed czasem; remux z cięciem zaczyna się od klatki kluczowej.\n- Modele mowy wymagają 16 kHz mono; inna częstotliwość daje gorszy tekst bez błędu.\nPowiązane programy: python-animacja, python-mowa, python-wideo, ffmpeg, ffprobe.\nPełna instrukcja: skill pyav — /danaco-nexus/danaco-programs/katalog/skille/pyav/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "pycaps",
       "id": "danaco-id-1153",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pycaps",
       "dzial": "wideo",
-      "do_czego": "Napisy CSS na film (slowo po slowie, animacje) z transkrypcja Whisper turbo i czasami slow; szablony minimalist, neo-minimal i inne.",
+      "do_czego": "pycaps 0.2.1: animowane napisy CSS słowo po słowie wypalane na filmie z transkrypcji Whisper turbo albo z własnych czasów słów; 12 szablonów, własny szablon marki, układ i nadpisanie stylu.",
       "kiedy_uzywac": [
-        "napisy do rolki lub reklamy z lektorem PL",
-        "napisy w stylu marki (wlasny CSS)"
+        "napisy do rolki lub reklamy z lektorem po polsku",
+        "napisy w stylu marki (własny szablon CSS)",
+        "warianty stylu napisów z jednej transkrypcji"
       ],
       "wywolanie": "pycaps render --input film.mp4 --output napisy.mp4 --template minimalist --lang pl",
       "proba": "pycaps --help >/dev/null",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "pycaps",
-      "kiedy_NIE_uzywac": "szablon hype - bez polskich znakow w kroju",
+      "kiedy_NIE_uzywac": "Napisy statyczne SRT bez animacji — ffmpeg (filtr subtitles) albo srt; sama transkrypcja — whisperx; napisy jako część kompozycji ruchu — hyperframes.",
       "wersja": "0.2.1",
-      "krotki_opis": "Wypala na filmie animowane napisy CSS słowo po słowie z transkrypcji Whisper turbo.",
-      "opis_szczegolowy": "Do czego: Napisy CSS na film (slowo po slowie, animacje) z transkrypcja Whisper turbo i czasami slow; szablony minimalist, neo-minimal i inne.\nKiedy używać: napisy do rolki lub reklamy z lektorem PL; napisy w stylu marki (wlasny CSS).\nKiedy nie używać: szablon hype - bez polskich znakow w kroju\nWywołanie (przykład): pycaps render --input film.mp4 --output napisy.mp4 --template minimalist --lang pl\nTest działania: `pycaps --help >/dev/null` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: pycaps render --input lektor.mp4 (piper, 4,4 s PL) --output napisy-pc.mp4 --template minimalist --lang pl → 20 s, napisy „Dzień dobry, to jest krótki test…” z polskimi znakami; agent też.\nPułapki:\n- Zawsze --lang pl — bez niego Whisper zgaduje język; szablon hype nie ma polskich znaków w kroju (minimalist działa poprawnie).\n- Obok filmu zapisuje plik JSON z transkrypcją i czasami słów (napisy.mp4 → napisy.json) — sprzątaj go albo wykorzystaj do poprawek.\n- Podgląd stylu (preview) nie działa bez GUI (WebViewException) — styl sprawdzaj renderem krótkiego fragmentu i klatką z ffmpeg.\n- Transkrypcja turbo na CPU: 4,4 s nagrania to ok. 20 s pracy — dłuższe filmy testuj na wycinku.\nPowiązane programy: whisperx, ffmpeg, hyperframes, srt.\nWersja: 0.2.1.\nPełna instrukcja: skill „pycaps” — /danaco-nexus/danaco-programs/katalog/skille/pycaps/SKILL.md."
+      "krotki_opis": "Wypala na filmie animowane napisy CSS słowo po słowie z transkrypcji Whisper turbo albo z własnych czasów słów: rolki, reklamy, wideo z lektorem, własny szablon marki, układ na dole kadru. Szablon hype nie ma polskich znaków w kroju, a word-focus ma; zmiana rozmiaru czcionki wymaga ponownego układu z --transcript. Pierwszy render z Whisperem trwa ok. 80 s, kolejne z gotowymi słowami 8–10 s. Napisy statyczne SRT wypali ffmpeg, a transkrypcję wykona whisperx.",
+      "opis_szczegolowy": "Do czego: pycaps 0.2.1 transkrybuje mowę Whisperem turbo (albo przyjmuje gotowe czasy słów: whisper_json, SRT, VTT) i rysuje przeglądarką bezokienkową animowane napisy CSS słowo po słowie według szablonu; wynik ma rozdzielczość wejścia. Dwanaście szablonów, własny szablon przez pycaps template create.\nKiedy używać: napisy do rolek i reklam z lektorem po polsku; napisy w stylu marki; kilka wariantów stylu z jednej transkrypcji; poprawa treści napisów przed renderem.\nKiedy nie używać: napisy statyczne SRT bez animacji — ffmpeg (filtr subtitles), srt; sama transkrypcja i diaryzacja — whisperx; napisy w kompozycji ruchu HTML — hyperframes.\nWejście i wyjście: film MP4 plus opcjonalnie plik słów; wynik MP4 z napisami i plik <wynik>.json z transkrypcją.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/napisy.sh film.mp4 wynik.mp4 word-focus --transcript slowa.json --transcript-format whisper_json --layout-align bottom`\nTest działania: `pycaps template list` — wynik weryfikacji 2026-10-10: działa; klip 6,9 s z Whisperem w 79 s (ładowanie modelu), z gotowymi słowami w 7–10 s; ocena klatek 9:16 dla hype, word-focus, classic i minimalist.\nPułapki:\n- Szablon hype nie ma polskich znaków w kroju (ń, ł); word-focus ma, ale leży na środku — ustaw --layout-align bottom.\n- Po zmianie font-size lub kroju stary --subtitle-data daje napis poza kadrem; podaj --transcript.\n- Zawsze --lang pl; --whisper-prompt poprawia nazwy własne; modele inne niż turbo nie są pobrane.\n- --preview-time wstawia tekst zastępczy; preview-styles wymaga okna i zawodzi.\nPowiązane programy: whisperx, ffmpeg, hyperframes, srt, piper, auto-editor.\nPełna instrukcja: skill pycaps — /danaco-nexus/danaco-programs/katalog/skille/pycaps/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "python-animacja",
       "id": "danaco-id-1154",
       "sciezka": "/danaco-nexus/danaco-programs/bin/python-animacja",
       "dzial": "wideo",
-      "do_czego": "Python 3.13 środowiska animacja (to samo co manim): manim 0.21 jako biblioteka, PyAV, numpy, Pillow, pycairo, pydub, scipy, moderngl, srt — własne skrypty animacji i obróbki klatek zamiast CLI manim.",
+      "do_czego": "Python 3.13 środowiska animacja (to samo co manim): manim 0.21 jako biblioteka, PyAV, numpy, Pillow, moderngl, pycairo, pydub, srt, skia-pathops — własne skrypty animacji, wariantów scen i obróbki klatek zamiast CLI manim.",
       "kiedy_uzywac": [
-        "własny skrypt Pythona z biblioteką manim",
-        "klatki wideo w numpy przez PyAV",
-        "animacja proceduralna zapisywana do mp4"
+        "własny skrypt Pythona z biblioteką manim, warianty sceny z danych",
+        "wideo klatka po klatce z tablic numpy przez PyAV",
+        "render OpenGL bez ekranu do PNG, geometria ścieżek SVG",
+        "napisy .srt budowane z danych"
       ],
       "wywolanie": "python-animacja -c \"import av; c=av.open('film.mp4'); print(c.duration/1e6, c.streams.video[0].average_rate)\"",
       "proba": "python-animacja -c 'import manim, av, pydub' >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "python-animacja",
-      "krotki_opis": "Uruchamia Pythona 3.13 z manim, PyAV, numpy, Pillow, pycairo, pydub i moderngl do skryptów animacji.",
-      "opis_szczegolowy": "Do czego: Python 3.13 środowiska animacja (to samo co manim): manim 0.21 jako biblioteka, PyAV, numpy, Pillow, pycairo, pydub, scipy, moderngl, srt — własne skrypty animacji i obróbki klatek zamiast CLI manim.\nKiedy używać: własny skrypt Pythona z biblioteką manim; klatki wideo w numpy przez PyAV; animacja proceduralna zapisywana do mp4.\nKiedy nie używać: Gotowa scena manim z wiersza poleceń — manim; montaż i obróbka filmów w Pythonie (MoviePy, RIFE, RVM) — python-wideo; same konwersje plików — ffmpeg.\nWywołanie (przykład): python-animacja -c \"import av; c=av.open('film.mp4'); print(c.duration/1e6, c.streams.video[0].average_rate)\"\nTest działania: `python-animacja -c 'import manim, av, pydub' >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: python-animacja -c \"import av; c=av.open('test.mp4'); print(c.duration/1e6, c.streams.video[0].average_rate)\" → 4.0 25; import manim 0.21.0, av 18.1.0, PIL, cairo, scipy, moderngl, srt — bez błędów.\nPułapki:\n- Wołaj przez python-animacja, nie przez dowiązanie do srodowisko/bin/python — inaczej startuje bazowy interpreter bez pakietów.\n- To samo środowisko co manim i srt-*: wzory LaTeX (MathTex) nie działają, a manim jako biblioteka też zapisuje media/ w bieżącym katalogu.\n- pydub woła ffmpeg z PATH (od 02.10.2026 wersja 9.0.2 z drawtext i SVT-AV1).\nPowiązane programy: manim, pyav, python-wideo, ffmpeg, srt.\nPełna instrukcja: skill „python-animacja” — /danaco-nexus/danaco-programs/katalog/skille/python-animacja/SKILL.md."
+      "krotki_opis": "Uruchamia Pythona 3.13 ze środowiska manim do własnych skryptów animacji: warianty sceny z danych w jednym procesie, GIF i kadr z przezroczystym tłem, wideo kodowane klatka po klatce z numpy przez PyAV, render OpenGL bez ekranu, geometria ścieżek SVG i napisy z danych. Wzór MathTex działa tylko z szablonem article, bo brakuje klasy standalone. Pojedynczą scenę z wiersza poleceń renderuje manim, a montaż wideo, RIFE i matting tła robi python-wideo.",
+      "opis_szczegolowy": "Do czego: python-animacja uruchamia interpreter Pythona 3.13 środowiska manim (33 pakiety): manim 0.21.0, PyAV 18.1.0, numpy, Pillow, moderngl 5.12.0, pycairo, pydub, srt, skia-pathops, svgelements. Służy do własnych skryptów, gdy potrzeba więcej kontroli niż manim render plik.py Klasa.\nKiedy używać: warianty tej samej sceny Manim z danych w jednym procesie; GIF i kadr z przezroczystym tłem; wideo z klatek numpy kodowane PyAV; render OpenGL bez ekranu do PNG; geometria ścieżek SVG; napisy .srt z danych.\nKiedy nie używać: pojedyncza scena z wiersza poleceń — manim; montaż, RIFE, RVM — python-wideo; konwersje plików — ffmpeg; szersze użycie PyAV — pyav; obróbka gotowych napisów — srt; wykresy — python-dane.\nWejście i wyjście: skrypt .py; wynik MP4, GIF, PNG, SRT w katalogu mediów ustawionym w skrypcie.\nWywołanie (przykład): `python-animacja $SKILL_DIR/scripts/warianty-sceny.py \"$TMPDIR/anim\" 12500 98000`\nTest działania: `python-animacja -c 'import manim, av, pydub'` — wynik weryfikacji 2026-10-10: działa; scena 480p w 2,9 s, warianty z GIF-em i kadrem przezroczystym, 50 klatek numpy przez PyAV, OpenGL llvmpipe 4.5.\nPułapki:\n- Wzór MathTex z domyślnym szablonem kończy się błędem LaTeX-a (brak standalone.cls); użyj szablonu article (scripts/scena-tytul.py).\n- Manim zapisuje do ./media; ustaw media_dir w $TMPDIR. moderngl wymaga backend=\"egl\".\n- PyAV: parzyste wymiary dla yuv420p i opróżnienie kodera; import skia-pathops to pathops.\n- Brak pip, matplotlib, pandas, requests; wołaj przez python-animacja, nie dowiązanie do interpretera.\nPowiązane programy: manim, python-wideo, pyav, ffmpeg, srt, python-dane.\nPełna instrukcja: skill python-animacja — /danaco-nexus/danaco-programs/katalog/skille/python-animacja/SKILL.md",
+      "kiedy_NIE_uzywac": "Gotowa scena manim z wiersza poleceń — manim; montaż, RIFE i RVM — python-wideo; konwersje plików — ffmpeg; PyAV jako taki — pyav; obróbka gotowych napisów — srt.",
+      "standard": 2
     },
     {
       "polecenie": "python-awatar-ditto",
@@ -846,40 +861,44 @@
       "id": "danaco-id-1164",
       "sciezka": "/danaco-nexus/danaco-programs/bin/python-wideo",
       "dzial": "wideo",
-      "do_czego": "Python 3.12 do wideo w skryptach: MoviePy, PySceneDetect, OpenTimelineIO, stable-ts i ffsubsync (napisy), VapourSynth. Działa nim też RIFE — interpolacja klatek (wywołanie niżej) i RVM — usuwanie tła z filmu z osobą bez green screenu: /danaco-nexus/danaco-programs/wideo/rvm/program/inference.py.",
+      "do_czego": "Python 3.12 środowiska wideo: MoviePy 2.1, PySceneDetect, OpenTimelineIO, VapourSynth, stable-ts i ffsubsync; tym interpreterem działają też RIFE (interpolacja klatek) i RVM (usuwanie tła z filmu z osobą), wszystko na CPU.",
       "kiedy_uzywac": [
-        "interpolacja klatek — płynniejszy ruch albo 50 fps (RIFE)",
-        "usuń tło z filmu z osobą bez green screenu (RVM)",
-        "montaż programowy w MoviePy, wykrywanie scen",
-        "synchronizacja napisów z dźwiękiem (ffsubsync, stable-ts)"
+        "montaż i analiza wideo sterowane skryptem, wsad katalogu filmów",
+        "interpolacja klatek do 50 kl./s albo zwolnione tempo (RIFE)",
+        "usunięcie tła z filmu z osobą bez green screenu (RVM)",
+        "wykrycie scen, napisy z czasami słów, synchronizacja napisów"
       ],
       "wywolanie": "python-wideo /danaco-nexus/danaco-programs/wideo/rife/program/inference_video.py --video film.mp4 --output film-50fps.mp4 --multi 2",
       "proba": "python-wideo -c 'import moviepy, scenedetect, torch' >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/wideo/rife/program/train_log/flownet.pkl && test -s /danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "python-wideo",
-      "kiedy_NIE_uzywac": "Tło ze zdjęć (nie filmu) — rembg. RVM: python-wideo /danaco-nexus/danaco-programs/wideo/rvm/program/inference.py --variant mobilenetv3 --checkpoint /danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth --device cpu --input-source film.mp4 --output-type video --output-composition wynik.mp4 --output-alpha alfa.mp4.",
-      "krotki_opis": "Uruchamia Pythona 3.12 z MoviePy, PySceneDetect, stable-ts i ffsubsync oraz modelami RIFE i RVM.",
-      "opis_szczegolowy": "Do czego: Python 3.12 do wideo w skryptach: MoviePy, PySceneDetect, OpenTimelineIO, stable-ts i ffsubsync (napisy), VapourSynth. Tym interpreterem działa też RIFE — interpolacja klatek (wywołanie niżej) i RVM — usuwanie tła z filmu z osobą bez green screenu: /danaco-nexus/danaco-programs/wideo/rvm/program/inference.py.\nKiedy używać: interpolacja klatek — płynniejszy ruch albo 50 fps (RIFE); usuń tło z filmu z osobą bez green screenu (RVM); montaż programowy w MoviePy, wykrywanie scen; synchronizacja napisów z dźwiękiem (ffsubsync, stable-ts).\nKiedy nie używać: Tło ze zdjęć (nie filmu) — rembg. RVM: python-wideo /danaco-nexus/danaco-programs/wideo/rvm/program/inference.py --variant mobilenetv3 --checkpoint /danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth --device cpu --input-source film.mp4 --output-type video --output-composition wynik.mp4 --output-alpha alfa.mp4.\nWywołanie (przykład): python-wideo /danaco-nexus/danaco-programs/wideo/rife/program/inference_video.py --video film.mp4 --output film-50fps.mp4 --multi 2\nTest działania: `python-wideo -c 'import moviepy, scenedetect, torch' >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/wideo/rife/program/train_log/flownet.pkl && test -s /danaco-nexus/danaco-programs/modele/wideo/rvm/rvm_mobilenetv3.pth` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: RIFE: inference_video.py --video krotki.mp4 (1 s, 320 px) --multi 2 → 50 kl./s w 4 s; RVM mobilenetv3 --device cpu → composition i alpha MP4 w 4 s; scenedetect → test-Scenes.csv.\nPułapki:\n- RVM z --output-type video składa wynik na zielonym tle (RGB 120,255,155) — przezroczystość daje --output-alpha jako maska albo --output-type png_sequence.\n- RIFE (--multi 2) zapisuje film bez dźwięku, gdy źródło go nie ma; czas skryptu RIFE rośnie z rozdzielczością — testuj na wycinku.\n- python-wideo -m scenedetect zapisuje CSV i obrazy w bieżącym katalogu — uruchamiaj w katalogu projektu albo podaj -o.\nPowiązane programy: ffmpeg, auto-editor, python-rembg, whisperx, melt.\nPełna instrukcja: skill „python-wideo” — /danaco-nexus/danaco-programs/katalog/skille/python-wideo/SKILL.md."
+      "kiedy_NIE_uzywac": "Jedna prosta operacja na jednym pliku — ffmpeg; montaż wielościeżkowy — melt albo kdenlive; wycinanie ciszy — auto-editor; tło ze zdjęcia — rembg; keying zielonego ekranu — NatronRenderer.",
+      "krotki_opis": "Uruchamia Pythona 3.12 z MoviePy 2.1, PySceneDetect, OpenTimelineIO, stable-ts i ffsubsync do wideo sterowanego kodem: cięcia scen, plan montażu, wsad katalogu, napisy z czasami słów. Tym samym interpreterem działają RIFE (50 klatek, zwolnione tempo) i RVM (osoba bez tła, bez zielonego ekranu), na CPU, więc każdy ciężki krok zaczyna się od krótkiego wycinka i kontroli obrazu. Pojedynczą operację na jednym pliku wykona ffmpeg, a montaż wielościeżkowy melt albo kdenlive.",
+      "opis_szczegolowy": "Do czego: python-wideo uruchamia interpreter Pythona 3.12 środowiska wideo: MoviePy 2.1.2 (cięcie, skalowanie, sklejanie, dźwięk), PySceneDetect 0.7.1, OpenTimelineIO 0.18.1, VapourSynth R80, stable-ts i ffsubsync (napisy). Tym interpreterem działają też RIFE 4.25 (interpolacja klatek) i RVM mobilenetv3 (matting tła), na CPU (torch 2.14).\nKiedy używać: montaż zależny od treści lub danych; wsad katalogu filmów; wykrycie i podział scen; wygładzenie ruchu do 50 kl./s i zwolnione tempo; osoba bez tła z filmu bez zielonego ekranu; czasy słów z lokalnym Whisperem; dopasowanie napisów do mowy.\nKiedy nie używać: jedna prosta operacja na jednym pliku — ffmpeg; montaż wielościeżkowy z przejściami — melt, kdenlive; wycinanie ciszy — auto-editor; tło ze zdjęcia — rembg; keying zielonego ekranu — NatronRenderer; napisy animowane — pycaps.\nWejście i wyjście: pliki wideo i dźwięku, skrypt Pythona; wynik MP4, PNG, SRT, OTIO.\nWywołanie (przykład): `bash $SKILL_DIR/scripts/rife.sh film.mp4 wynik.mp4 2` (to samo: python-wideo .../rife/program/inference_video.py --video=… --multi=2 --model=…/v4.25/train_log)\nTest działania: `python-wideo -c 'import moviepy, scenedetect, torch'` — wynik weryfikacji 2026-10-10: działa; 1 s 320x180 przez RIFE (25 do 49 klatek), RVM 25 klatek w ok. 20 s, stable-ts 6,9 s mowy w ok. 60 s, ffsubsync 0,6 s.\nPułapki:\n- MoviePy 2.x: subclipped, resized, with_audio; stare nazwy subclip i resize dają AttributeError.\n- RIFE: --model wskazuje katalog z flownet.pkl (v4.25/train_log); RVM składa MP4 na zielonym tle — przezroczystość daje maska alfa.\n- Poprawne wywołanie: python-wideo -m ffsubsync.ffsubsync; python-wideo -m ffsubsync i -m auto_editor zawodzą.\n- stable-ts bez dowiązania modelu w $XDG_CACHE_HOME/whisper próbuje pobierać z sieci (robi to slowa-stable-ts.sh).\nPowiązane programy: ffmpeg, ffprobe, auto-editor, pycaps, whisperx, melt, NatronRenderer, piper.\nPełna instrukcja: skill python-wideo — /danaco-nexus/danaco-programs/katalog/skille/python-wideo/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "qt-faststart",
       "id": "danaco-id-1165",
       "sciezka": "/danaco-nexus/danaco-programs/bin/qt-faststart",
       "dzial": "wideo",
-      "do_czego": "qt-faststart (nakładka na FFmpeg 9: -movflags +faststart): przenosi indeks moov na początek pliku MP4/MOV bez ponownego kodowania, żeby film w przeglądarce startował przed pobraniem całości (fast start). To samo daje ffmpeg -movflags +faststart.",
+      "do_czego": "qt-faststart (nakładka na ffmpeg 9: -map 0 -c copy -movflags +faststart): przenosi indeks moov na początek pliku MP4 lub MOV bez ponownego kodowania, żeby film w przeglądarce startował przed pobraniem całości (fast start).",
       "kiedy_uzywac": [
-        "fast start mp4 do odtwarzania na stronie",
-        "film mp4 długo startuje w przeglądarce"
+        "fast start dla istniejącego pliku mp4 na stronę lub do poczty",
+        "film mp4 długo startuje w przeglądarce",
+        "sprawdzenie, czy plik ma moov przed mdat"
       ],
       "wywolanie": "qt-faststart film.mp4 film-web.mp4",
       "proba": "qt-faststart 2>&1 | grep -q uzycie",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "kiedy_NIE_uzywac": "Przy nowym kodowaniu dodaj od razu -movflags +faststart do ffmpeg; fragmentacja i streaming — MP4Box.",
-      "skill": "wideo-metryki-i-pakowanie",
-      "krotki_opis": "Przenosi indeks moov na początek pliku MP4 lub MOV bez kodowania, by film startował w przeglądarce.",
-      "opis_szczegolowy": "Do czego: qt-faststart (nakładka na FFmpeg 9: -movflags +faststart): przenosi indeks moov na początek pliku MP4/MOV bez ponownego kodowania, żeby film w przeglądarce startował przed pobraniem całości (fast start). To samo daje ffmpeg -movflags +faststart.\nKiedy używać: fast start mp4 do odtwarzania na stronie; film mp4 długo startuje w przeglądarce.\nKiedy nie używać: Przy nowym kodowaniu dodaj od razu -movflags +faststart do ffmpeg; fragmentacja i streaming — MP4Box.\nWywołanie (przykład): qt-faststart film.mp4 film-web.mp4\nTest działania: `qt-faststart 2>&1 | grep -q uzycie` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: qt-faststart test.mp4 fs.mp4 → „writing moov atom…”, plik 430 KB; ponownie na fs.mp4 → brak pliku wyjściowego przy kodzie 0.\nPułapki:\n- To nakładka na `ffmpeg -c copy -movflags +faststart` (stary qt-faststart usunięty z ffmpeg 7): dokładnie dwa argumenty, inaczej kod 2.\n- Wejście i wyjście muszą być różnymi plikami — ten sam plik kończy się „Output … same as Input”, kod 234.\n- Przy nowym kodowaniu dodaj -movflags +faststart od razu w ffmpeg — osobny przebieg niepotrzebny.\nPowiązane programy: ffmpeg, MP4Box, ffprobe.\nPełna instrukcja: skill „wideo-metryki-i-pakowanie” — /danaco-nexus/danaco-programs/katalog/skille/wideo-metryki-i-pakowanie/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "kiedy_NIE_uzywac": "Przy nowym kodowaniu dodaj od razu -movflags +faststart do ffmpeg; fragmentacja, DASH i HLS — MP4Box.",
+      "skill": "qt-faststart",
+      "krotki_opis": "Przenosi indeks moov na początek pliku MP4 lub MOV bez ponownego kodowania, więc film startuje w przeglądarce i na telefonie przed pobraniem całości, a jakość się nie zmienia. Wymaga dokładnie dwóch argumentów i różnych plików wejścia i wyjścia, wyjście nadpisuje bez pytania; błąd ffmpeg widać w komunikacie, nie w kodzie 0. Przy nowym kodowaniu dodaj -movflags +faststart do polecenia ffmpeg, a fragmentację, DASH, HLS i ścieżki napisów w MP4 wykona MP4Box.",
+      "opis_szczegolowy": "Do czego: qt-faststart WEJŚCIE WYJŚCIE to nakładka (bin/qt-faststart) na ffmpeg 9.0.2: ffmpeg -hide_banner -loglevel error -y -i WEJŚCIE -map 0 -c copy -movflags +faststart WYJŚCIE. Przepisuje kontener z indeksem moov przed danymi mdat, bez ponownego kodowania i bez straty jakości, w ułamku sekundy.\nKiedy używać: gotowy MP4 lub MOV na stronę, do poczty albo do streamingu progresywnego startuje dopiero po pobraniu całości; trzeba przygotować istniejący plik; trzeba sprawdzić kolejność atomów (scripts/kolejnosc-atomow.py w paczce).\nKiedy nie używać: nowe kodowanie — ffmpeg z -movflags +faststart w tym samym poleceniu; fragmentacja, DASH, HLS, ścieżki napisów w MP4 — MP4Box; parametry pliku — ffprobe.\nWejście i wyjście: plik MP4 lub MOV; plik MP4 lub MOV z moov na początku (ftyp moov free mdat).\nWywołanie (przykład): qt-faststart film.mp4 film-web.mp4\nTest działania: `qt-faststart 2>&1 | grep -q uzycie` — wynik weryfikacji 2026-10-10: działa; kolejność atomów przed: ftyp free mdat moov, po: ftyp moov free mdat; ten sam plik jako wejście i wyjście daje kod 234.\nPułapki:\n- Dokładnie dwa argumenty, inaczej komunikat uzycie i kod 2.\n- Wejście i wyjście muszą być różnymi plikami (inaczej „same as Input”, kod 234); wyjście jest nadpisywane bez pytania.\n- Błąd ffmpeg (brak pliku, kod 254) stoi w komunikacie; sukces rozpoznaj po pliku i kolejności atomów.\n- Kopiuje wszystkie strumienie bez zmian (-map 0): nie konwertuje kodeków; plik z już obecnym fast startem wychodzi identyczny.\nPowiązane programy: ffmpeg, ffprobe, MP4Box.\nPełna instrukcja: skill qt-faststart — /danaco-nexus/danaco-programs/katalog/skille/qt-faststart/SKILL.md",
+      "skill_opcjonalny": true,
+      "standard": 2
     },
     {
       "polecenie": "remotion",
@@ -912,19 +931,22 @@
       "id": "danaco-id-1167",
       "sciezka": "/danaco-nexus/danaco-programs/bin/sam3",
       "dzial": "wideo",
-      "do_czego": "sam3.cpp (EdgeTAM, SAM 2.1) na CPU: maska obiektu na zdjęciu i śledzenie go przez cały film od punktu albo ramki na 1. klatce; maski PNG i podgląd MP4. Modele: /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml albo sam2.1_hiera_tiny_f16.ggml.",
+      "do_czego": "sam3.cpp (EdgeTAM i SAM 2.1 Tiny) na CPU: maska jednego obiektu na zdjęciu i śledzenie go przez film od punktu, kilku punktów, punktu ujemnego albo ramki na klatce 0; maski PNG 0/255, podgląd PNG lub MP4, ocena iou.",
       "kiedy_uzywac": [
         "maska obiektu na filmie do montażu albo efektu",
-        "śledzenie obiektu na filmie od punktu na 1. klatce",
-        "wytnij obiekt ze zdjęcia maską (segmentacja)"
+        "śledzenie obiektu od punktu na pierwszej klatce",
+        "wycięcie obiektu ze zdjęcia maską (segmentacja)",
+        "rozmyte tło za wskazanym obiektem albo obiekt z alfą"
       ],
       "wywolanie": "sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --video film.mp4 --out maski/ --point 320,180 --overlay podglad.mp4",
       "proba": "sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --image /danaco-nexus/danaco-programs/wideo/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600 >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "sam3",
-      "krotki_opis": "Wyznacza maskę obiektu na zdjęciu i śledzi go przez film od wskazanego punktu lub ramki (CPU).",
-      "opis_szczegolowy": "Do czego: sam3.cpp (EdgeTAM, SAM 2.1) na CPU: maska obiektu na zdjęciu i śledzenie go przez cały film od punktu albo ramki na 1. klatce; maski PNG i podgląd MP4. Modele: /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml albo sam2.1_hiera_tiny_f16.ggml.\nKiedy używać: maska obiektu na filmie do montażu albo efektu; śledzenie obiektu na filmie od punktu na 1. klatce; wytnij obiekt ze zdjęcia maską (segmentacja).\nKiedy nie używać: Usunięcie tła za osobą na filmie — python-wideo (RVM, bez wskazywania punktu); tło ze zdjęć — rembg.\nWywołanie (przykład): sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --video film.mp4 --out maski/ --point 320,180 --overlay podglad.mp4\nTest działania: `sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --image /danaco-nexus/danaco-programs/wideo/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600 >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: sam3 --model edgetam_f16.ggml --video krotki.mp4 (25 klatek 320×180) --point 160,90 --overlay podglad.mp4 → 25 masek PNG w 71 s; tryb --image jako agent → kod 0.\nPułapki:\n- Każda klatka filmu kosztuje ok. 3 s niezależnie od rozdzielczości (model skaluje do 1024 px) — zaczynaj od --frames 5, potem pełny film.\n- Punkty --point/--box podaje się w pikselach oryginalnej klatki; kod wyjścia 2 oznacza brak maski — zmień punkt albo dodaj --neg.\n- Model zawsze ścieżką z /danaco-nexus/danaco-programs/modele/wideo/sam3/ (edgetam_f16.ggml szybszy, sam2.1_hiera_tiny_f16.ggml dokładniejszy).\nPowiązane programy: python-wideo, rembg, ffmpeg, NatronRenderer.\nPełna instrukcja: skill „sam3” — /danaco-nexus/danaco-programs/katalog/skille/sam3/SKILL.md."
+      "krotki_opis": "Wyznacza maskę jednego wskazanego obiektu na zdjęciu i śledzi go przez film od punktu lub ramki na klatce 0, na CPU i bez sieci: maski PNG, podgląd MP4, ocena iou. Dwa modele: EdgeTAM szybszy, SAM 2.1 Tiny dokładniejszy na krawędziach. Klatka filmu kosztuje 1,3–9 s zależnie od obciążenia, więc zaczynaj od 5 klatek; punkt ujemny na obiekcie niszczy maskę. Osobę bez tła na filmie, bez wskazywania punktu, wytnie RVM w python-wideo, tło ze zdjęcia rembg.",
+      "opis_szczegolowy": "Do czego: sam3 (sam3.cpp, C++/GGML) liczy na CPU maskę jednego obiektu wskazanego punktami dodatnimi i ujemnymi albo ramką; na filmie śledzi go od klatki 0 i zapisuje maskę każdej klatki. Modele: EdgeTAM f16 (29 MB) i SAM 2.1 Hiera Tiny f16 (79 MB) w /danaco-nexus/danaco-programs/modele/wideo/sam3/.\nKiedy używać: maska obiektu do efektu lub montażu; rotoskopia i śledzenie obiektu; wycięcie obiektu ze zdjęcia; rozmyte tło za wskazanym obiektem; obiekt z kanałem alfa w WebM.\nKiedy nie używać: osoba bez tła na filmie, bez wskazywania — python-wideo (RVM); tło ze zdjęcia automatycznie — rembg, transparent-background; keying zielonego ekranu — NatronRenderer; wiele obiektów z opisu tekstowego — modelu SAM 3 nie ma na serwerze.\nWejście i wyjście: zdjęcie JPG lub PNG albo film; mask.png lub 00000.png… (0/255, rozmiar źródła), opcjonalnie podgląd; stdout z iou i area.\nWywołanie (przykład): `sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --image zdjecie.jpg --out wyn --point 600,600 --overlay wyn/podglad.png -t 4` (film: scripts/sledz.sh)\nTest działania: `sam3 --model /danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml --image /danaco-nexus/danaco-programs/wideo/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600` — wynik weryfikacji 2026-10-10: działa; iou=0.784 (jeden punkt) i 0.973 (dwa punkty); film 20 klatek 320x240 w 75 s przy obciążonym serwerze.\nPułapki:\n- Punkt ujemny na obiekcie niszczy maskę (iou=0.079); ramka przecinająca obiekt daje fragment.\n- Współrzędne w pikselach oryginału; punkt poza kadrem daje maskę i kod 0, kod 2 to brak maski.\n- Domyślnie wszystkie rdzenie: -t 4 i nice -n 10; zaczynaj od FRAMES=5 w scripts/sledz.sh.\n- Maski filmu składaj w ffmpeg z klatkażem źródła, inaczej rozjadą się w czasie.\nPowiązane programy: python-wideo, rembg, ffmpeg, NatronRenderer, python-dane.\nPełna instrukcja: skill sam3 — /danaco-nexus/danaco-programs/katalog/skille/sam3/SKILL.md",
+      "kiedy_NIE_uzywac": "Usunięcie tła za osobą na filmie bez wskazywania — python-wideo (RVM); tło ze zdjęć automatycznie — rembg; keying zielonego ekranu — NatronRenderer; wiele obiektów z opisu tekstowego — brak modelu SAM 3.",
+      "standard": 2
     },
     {
       "polecenie": "scena-wideo",
@@ -940,14 +962,15 @@
       "wywolanie": "scena-wideo scena.html -o wynik/ -p '{\"sekundy\": 6}'",
       "proba": "scena-wideo --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "wideo-proceduralne",
+      "zweryfikowano": "2026-10-10",
+      "skill": "scena-wideo",
       "wersja": "postprocessing 6.39.5, mediabunny 1.60.0",
       "zaleznosci": [
         "chrome"
       ],
-      "krotki_opis": "Renderuje stronę ze sceną three.js i postprocessingiem w Chrome bez okna wprost do MP4 H.264.",
-      "opis_szczegolowy": "Do czego: Scena three.js + postprocessing (bloom, LUT, winieta) w Chrome bez okna -> MP4 H.264 przez mediabunny (WebCodecs), bez klatek PNG.\nKiedy używać: animowane tlo marki; petla logo 3D; intro wideo promo.\nKiedy nie używać: Animacja tekstu i grafiki 2D z HTML/GSAP — hyperframes; kompozycja React — remotion; ruch kamery ze zdjęcia — depthflow.\nWywołanie (przykład): scena-wideo scena.html -o wynik/ -p '{\"sekundy\": 6}'\nTest działania: `scena-wideo --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: scena-wideo …/szablon/scena.html -o sw/ -p '{\"sekundy\": 2}' → sw/scena.mp4 H.264 1280×720, 2 s (60 klatek) i kadr.png w 3 s; jako agent też.\nPułapki:\n- Strona musi ustawić window.gotowe = true i udostępnić async window.uruchom(parametry) — zacznij od szablonu …/biblioteki-scen/program/szablon/scena.html.\n- Wynik ma stałe nazwy scena.mp4 i kadr.png w katalogu -o — kolejne rendery do tego samego katalogu nadpisują poprzednie.\n- Biblioteki ładuj z /node_modules/… (importmap z szablonu); katalog strony jest korzeniem serwera, więc zasoby podawaj względnie do niego.\nPowiązane programy: hyperframes, remotion, depthflow, ffmpeg, chrome.\nZależności: chrome.\nWersja: postprocessing 6.39.5, mediabunny 1.60.0.\nPełna instrukcja: skill „wideo-proceduralne” — /danaco-nexus/danaco-programs/katalog/skille/wideo-proceduralne/SKILL.md."
+      "krotki_opis": "Renderuje scenę three.js z poświatą, winietą i aberracją w Chrome bez okna wprost do MP4 H.264 (WebCodecs, bez klatek PNG). Skill dostarcza trzy gotowe sceny z pętlą bez szwu (węzeł, rój cząstek, falująca siatka) z parametrami rozmiaru, czasu i barw oraz kontrolę zapętlenia. Czas: HD 4 s w ok. 30 s na CPU. Wybierz do tła marki, pętli na stronę i intro z kodu; animację tekstu robi hyperframes, ruch ze zdjęcia depthflow, model z materiałami blender.",
+      "opis_szczegolowy": "Do czego: scena-wideo otwiera stronę z three.js i postprocessingiem w Chrome (WebGL przez Mesa llvmpipe), woła window.uruchom(parametry) i zapisuje scena.mp4 oraz kadr.png; kodowanie H.264 robi mediabunny przez WebCodecs.\nKiedy używać: animowane tło marki; pętla do odtwarzania w kółko na stronie; abstrakcyjne intro; tło pod napisy.\nKiedy nie używać: animacja tekstu i grafiki z HTML i GSAP — hyperframes; kompozycja z komponentów React — remotion; ruch kamery ze zdjęcia — depthflow; model z materiałami fotorealistycznymi — blender.\nWejście i wyjście: strona HTML ze sceną (gotowe: torus, czastki, fale) i parametry -p JSON; wynik scena.mp4 i kadr.png w katalogu -o, bez dźwięku.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/scena-wideo/scripts/scena.sh czastki wynik '{\"sekundy\":6,\"szerokosc\":1920,\"wysokosc\":1080}'\nTest działania: `scena-wideo --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla, 1920×1080 4 s w 31 s, 3840×2160 1 s w 18 s (4 rdzenie).\nPułapki:\n- Strona musi ustawić window.gotowe = true i zdefiniować async window.uruchom; bez tego program czeka do --limit.\n- Uruchamiaj z env -u DISPLAY; z ekranem Chrome nie tworzy kontekstu WebGL.\n- Nazwy wyniku stałe (scena.mp4, kadr.png): każdy render do osobnego katalogu -o.\n- Szablon serwera ma rozmiar w canvas i obrót bez pętli; sceny skilla mają rozmiar w parametrach i pętlę bez szwu.\n- Pętla wymaga całkowitej liczby okresów ruchu w czasie filmu; kontrola: scripts/kontrola-petli.sh.\nPowiązane programy: hyperframes, remotion, depthflow, ffmpeg, chrome, blender.\nPełna instrukcja: skill scena-wideo — /danaco-nexus/danaco-programs/katalog/skille/scena-wideo/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "shaka-mpd-generator",
@@ -959,13 +982,14 @@
         "manifest mpd z osobno spakowanych ścieżek",
         "ponowne złożenie manifestu DASH bez pakowania od nowa"
       ],
-      "wywolanie": "shaka-mpd-generator --input=v.mp4.media_info,a.mp4.media_info --output=film.mpd",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/shaka-mpd-generator/scripts/zloz-mpd.sh wyj film.mpd v720.mp4:video v360.mp4:video lektor.mp4:audio:pl",
       "proba": "shaka-mpd-generator --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "shaka-packager",
-      "krotki_opis": "Składa manifest DASH (MPD) z plików .media_info zapisanych przez shaka-packager.",
-      "opis_szczegolowy": "Do czego: Shaka Packager v3.9.3 — mpd_generator: składa manifest DASH (MPD, VOD) z plików .media_info zapisanych przez shaka-packager z --output_media_info; najwyżej po jednej ścieżce wideo, audio i napisów. Zwykle wystarczy sam shaka-packager z --mpd_output.\nKiedy używać: manifest mpd z osobno spakowanych ścieżek; ponowne złożenie manifestu DASH bez pakowania od nowa.\nKiedy nie używać: Zwykłe pakowanie — shaka-packager z --mpd_output od razu daje manifest; DASH z jednego MP4 — MP4Box -dash albo gpac.\nWywołanie (przykład): shaka-mpd-generator --input=v.mp4.media_info,a.mp4.media_info --output=film.mpd\nTest działania: `shaka-mpd-generator --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: shaka-mpd-generator --input=v.mp4.media_info,a.mp4.media_info --output=gen.mpd → MPD z ścieżką wideo i audio (4 wystąpienia Representation).\nPułapki:\n- Brakujący lub błędny plik .media_info tylko ostrzega („MpdWriter failed to read …, skipping”) i i tak zapisuje MPD bez tej ścieżki — sprawdzaj liczbę Representation.\n- Pliki .media_info powstają tylko z globalną opcją --output_media_info w shaka-packager (nie jako pole deskryptora strumienia).\nPowiązane programy: shaka-packager, MP4Box, gpac.\nPełna instrukcja: skill „shaka-packager” — /danaco-nexus/danaco-programs/katalog/skille/shaka-packager/SKILL.md."
+      "zweryfikowano": "2026-10-10",
+      "skill": "shaka-mpd-generator",
+      "krotki_opis": "Składa manifest DASH (MPD, profil on-demand) z plików .media_info zapisanych przez shaka-packager, więc warianty jakości, języki audio i napisy pakuje się osobno i łączy na końcu. Skill ma skrypt pakujący źródła i budujący manifest oraz kontrolę zakresów bajtów, ftyp i sidx. Wybierz do dokładania wariantu lub języka bez pakowania reszty od nowa, także gdy pakują różne maszyny; zwykłe pakowanie z segmentami i HLS robi shaka-packager, DASH z jednego pliku MP4Box.",
+      "opis_szczegolowy": "Do czego: mpd_generator z Shaka Packager v3.9.3 czyta opisy .media_info (bandwidth, kodek, zakresy init i sidx, media_file_name) i pisze statyczny manifest MPD z SegmentBase; nie dotyka mediów.\nKiedy używać: manifest z osobno spakowanych ścieżek; dołożenie wariantu lub języka do istniejącego manifestu; odtworzenie manifestu bez ponownego pakowania.\nKiedy nie używać: pakowanie w segmenty, HLS, szyfrowanie i manifest od razu — shaka-packager z --mpd_output; DASH z jednego pliku — MP4Box -dash; transmisja na żywo i SegmentTemplate.\nWejście i wyjście: pliki .media_info (shaka-packager --output_media_info, tylko pakowanie on-demand z output=plik.mp4); wynik plik .mpd.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/shaka-mpd-generator/scripts/zloz-mpd.sh wyj film.mpd v720.mp4:video v360.mp4:video lektor.mp4:audio:pl\nTest działania: `shaka-mpd-generator --version` — wynik weryfikacji 2026-10-10: v3.9.3; 4 przepisy skilla: manifest z dwiema jakościami, audio i napisami (3 zestawy, 4 reprezentacje, mpd-ok).\nPułapki:\n- .media_info powstaje tylko przy pakowaniu on-demand; z segment_template shaka-packager odmawia.\n- Brakujący .media_info tylko ostrzega, kod 0, manifest bez ścieżki; kontroluj liczbę Representation.\n- BaseURL to media_file_name: pakuj w katalogu wyjścia z output=nazwa.mp4, inaczej ukośnik jest zakodowany (%2F).\n- --base_urls koduje adres (%3A, %2F); popraw sed albo serwuj manifest obok plików.\n- Wersje jakości z równym GOP, inaczej odtwarzacz przeskakuje.\nPowiązane programy: shaka-packager, MP4Box, ffmpeg, ffprobe.\nPełna instrukcja: skill shaka-mpd-generator — /danaco-nexus/danaco-programs/katalog/skille/shaka-mpd-generator/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "shaka-packager",
@@ -1049,15 +1073,16 @@
         "render sceny z Synfig Studio od grafika",
         "prosta animacja objasniajaca 2D"
       ],
-      "wywolanie": "synfig scena.sif -t ffmpeg --video-codec=libx264 --video-bitrate=4000 -o animacja.mp4",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/synfig/scripts/render.sh scena.sif wynik.mp4",
       "proba": "synfig --version 2>&1 | grep -q 'synfig 1'",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
-      "skill": "dodatki-graficzne-systemowe",
+      "zweryfikowano": "2026-10-10",
+      "skill": "synfig",
       "kiedy_NIE_uzywac": "Animacja w HTML/React - hyperframes albo remotion; Lottie - biblioteki lottie.",
       "wersja": "1.5.3",
-      "krotki_opis": "Renderuje animacje wektorowe 2D ze scen Synfig (.sif, .sifz) do klatek PNG, GIF i wideo.",
-      "opis_szczegolowy": "Do czego: Render animacji wektorowej 2D ze scen .sif/.sifz (Synfig): warstwy, gradienty, klatki kluczowe -> PNG, GIF, wideo.\nKiedy używać: animowany znak lub ikona 2D z interpolacja; render sceny z Synfig Studio od grafika; prosta animacja objasniajaca 2D.\nKiedy nie używać: Animacja w HTML/React - hyperframes albo remotion; Lottie - biblioteki lottie.\nWywołanie (przykład): synfig scena.sif -t ffmpeg --video-codec=libx264 --video-bitrate=4000 -o animacja.mp4\nTest działania: `synfig --version 2>&1 | grep -q 'synfig 1'` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: synfig scena.sif (1 s, 24 kl./s) -t png -o sk/k.png → 25 PNG; -o syn.mp4 → mpeg1video; -t ffmpeg --video-codec=libx264 → H.264; -t gif → 36,9 KB; agent --time 0 → 1 PNG.\nPułapki:\n- Czas końcowy jest włączny: scena 1 s przy 24 kl./s daje 25 klatek; seria PNG ma numer w nazwie (k.png → k.0000.png…k.0024.png).\n- Wideo (po rozszerzeniu .mp4 albo -t ffmpeg) domyślnie koduje przestarzałym mpeg1video — dla H.264 dodaj -t ffmpeg --video-codec=libx264 --video-bitrate=2000.\n- Pojedynczą klatkę wybierz --time 0, inaczej renderuje całą sekwencję; na stderr wypisuje dużo „Informacje:” nawet przy sukcesie — oceniaj kod wyjścia.\nPowiązane programy: pencil2d, glaxnimate, ffmpeg, gifski.\nWersja: 1.5.3.\nPełna instrukcja: skill „dodatki-graficzne-systemowe” — /danaco-nexus/danaco-programs/katalog/skille/dodatki-graficzne-systemowe/SKILL.md."
+      "krotki_opis": "Renderuje animacje wektorowe 2D ze scen Synfig (.sif, .sifz) do MP4 H.264, WebM z alfą, GIF-a i serii PNG bez okna; skill generuje sceny z kodu: animowany wykres słupkowy z liczb, znak wchodzący, pętla ładowania, wszystko na CPU w kilka sekund. Ma obejście błędu 1.5.3, który psuje napisy przy powtórzonej czcionce. Wybierz do znaku, ikony i prostej animacji objaśniającej z płynną interpolacją ruchu; ręcznie rysowaną animację robi pencil2d, animację tekstu hyperframes.",
+      "opis_szczegolowy": "Do czego: Synfig 1.5.3 wczytuje scenę XML (warstwy, grupy, punkty zwrotne z interpolacją) i renderuje klatki PNG; scripts/render.sh składa z nich film H.264 yuv420p, WebM VP9, GIF albo zostawia serię.\nKiedy używać: animowany znak lub ikona 2D; animacja objaśniająca i wykres z danych; pętla ładowania; scena z Synfig Studio od grafika do wideo.\nKiedy nie używać: animacja rysowana klatka po klatce — pencil2d; animacja tekstu i danych w HTML — hyperframes, remotion; Lottie — glaxnimate; ruch ze zdjęcia — depthflow.\nWejście i wyjście: plik .sif lub .sifz albo dane do generatora; wynik mp4, webm, gif lub seria png.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/synfig/scripts/render.sh scena.sif wynik.mp4\nTest działania: `synfig --version` — wynik weryfikacji 2026-10-10: 1.5.3; 5 przepisów skilla, w tym wykres z polskimi napisami i pętla bez zacięcia.\nPułapki:\n- Druga warstwa text z tą samą czcionką renderuje nieczytelne znaki; napisy rób jako PNG z ffmpeg i warstwą import.\n- Domyślna gamma 2.2 rozjaśnia kolory; ustaw gamma 1.0 i podawaj ułamki sRGB.\n- Interpolacje: halt, linear, constant, clamped, auto; ease jest błędne.\n- Czas końcowy włączny (2 s przy 24 kl./s to 49 klatek); pętla wymaga pominięcia ostatniej klatki (PETLA=1).\n- Zawsze -T 4 i nice; domyślnie program bierze wszystkie rdzenie.\nPowiązane programy: pencil2d, ffmpeg, glaxnimate, hyperframes, remotion.\nPełna instrukcja: skill synfig — /danaco-nexus/danaco-programs/katalog/skille/synfig/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "uvq",
@@ -1091,13 +1116,14 @@
         "rolka na Reels, TikTok albo Shorts z nagrania 16:9",
         "kadrowanie na mówiącą osobę w pionie"
       ],
-      "wywolanie": "verthor wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20",
+      "wywolanie": "bash /danaco-nexus/danaco-programs/katalog/skille/verthor/scripts/rolka.sh wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20",
       "proba": "verthor --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-10-01",
+      "zweryfikowano": "2026-10-10",
       "skill": "verthor",
-      "krotki_opis": "Przerabia film poziomy na pionowy 9:16, automatycznie kadrując na śledzoną osobę lub obiekt.",
-      "opis_szczegolowy": "Do czego: verthor 0.1 (Auto Vertical Reframe): film poziomy na pionowy 9:16 (Reels, TikTok, Shorts) z automatycznym kadrowaniem — śledzi osobę lub obiekt (YOLO11-seg, ByteTrack, MediaPipe), dzieli na sceny, tryb dwóch osób; presety talking_head, sports, pets, cars; CPU.\nKiedy używać: film poziomy na pionowy 9:16; rolka na Reels, TikTok albo Shorts z nagrania 16:9; kadrowanie na mówiącą osobę w pionie.\nKiedy nie używać: Stały kadr środka bez śledzenia — ffmpeg -vf crop=ih*9/16:ih; maska konkretnego obiektu — sam3.\nWywołanie (przykład): verthor wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20\nTest działania: `verthor --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-01: działa. Sprawdzone w praktyce: verthor test.mp4 test-9x16.mp4 --preset talking_head --crf 28 (4 s, 640×360) → H.264 1080×1920 z dźwiękiem w 8 s; jako agent też.\nPułapki:\n- Zawsze zapisuje 1080×1920 (także z materiału 360p — skaluje w górę); inny rozmiar ustaw --output-width i --output-height.\n- Bez osoby w kadrze (frames_with_subject: 0 w podsumowaniu) kadruje środkiem według mapy ważności — sprawdzaj podsumowanie JSON na końcu logu.\n- Na CPU film kilkuminutowy liczy się kilkanaście minut — próbę zrób na 10–20 s wycinku.\nPowiązane programy: ffmpeg, sam3, auto-editor, pycaps.\nPełna instrukcja: skill „verthor” — /danaco-nexus/danaco-programs/katalog/skille/verthor/SKILL.md."
+      "krotki_opis": "Przerabia film poziomy na pionowy 9:16, 4:5 lub 1:1, automatycznie kadrując na śledzoną osobę lub obiekt (YOLO11, ByteTrack, sceny, kadr dla dwóch osób) na CPU. Skill ocenia jakość śledzenia, kontroluje rolkę i daje drogi bez śledzenia: rozmyte tło i dzielony ekran. Wybierz do rolek i Shorts z wywiadów, webinarów, sportu; stały kadr to ffmpeg crop, napisy whisperx. Zmierzone: 1,5 s materiału w 18 s, domyślny próg wykrycia 0,30 warto obniżyć do 0,2.",
+      "opis_szczegolowy": "Do czego: verthor 0.1 dzieli film na sceny, wykrywa i śledzi obiekty, wylicza okno kadru o zadanych proporcjach, wygładza ruch i koduje wynik H.264 z oryginalnym dźwiękiem; presety talking_head, sports, pets, cars.\nKiedy używać: rolka 9:16 z nagrania 16:9; wersja 4:5 lub 1:1 do posta; kadr śledzący mówcę, zwierzę, pojazd.\nKiedy nie używać: statyczna kamera i bohater w jednym miejscu — ffmpeg crop=ih*9/16:ih; slajdy i tekst na całą szerokość — rozmyte-tlo.sh ze skilla; maska obiektu — sam3; napisy — whisperx i ffmpeg.\nWejście i wyjście: film poziomy; wynik MP4 H.264 z dźwiękiem, domyślnie 1080×1920; opcjonalnie film diagnostyczny.\nWywołanie (przykład): bash /danaco-nexus/danaco-programs/katalog/skille/verthor/scripts/rolka.sh wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20\nTest działania: `verthor --help` — wynik weryfikacji 2026-10-10: działa; 5 przepisów skilla, klip 2 s w 480×270: 50 z 50 klatek z obiektem, rolka-ok; dzielony ekran, stały kadr i rozmyte tło.\nPułapki:\n- Domyślne --conf 0.30 gubi osoby w szerokich ujęciach; rolka.sh dokłada 0.2.\n- Oceniaj podsumowanie: frames_with_subject bliskie frames_processed; inaczej kadr idzie za mapą uwagi.\n- Domyślnie zawsze 1080×1920; do prób --output-width i --output-height.\n- Przetwarzany jest cały film: długi materiał tnij wcześniej, godzina to godziny CPU.\n- Slajdy i tekst śledzenie ucina; użyj rozmytego tła.\nPowiązane programy: ffmpeg, whisperx, sam3, auto-editor, pycaps, hyperframes.\nPełna instrukcja: skill verthor — /danaco-nexus/danaco-programs/katalog/skille/verthor/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "yt-dlp",

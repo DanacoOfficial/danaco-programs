@@ -1,0 +1,11 @@
+# skill: quicktype
+# danaco-id: danaco-id-0843
+# program: quicktype
+# plik: assets/ast-grep/sgconfig.yml
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: rule-tests
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `quicktype` · danaco-id-0843 · plik `assets/ast-grep/sgconfig.yml`

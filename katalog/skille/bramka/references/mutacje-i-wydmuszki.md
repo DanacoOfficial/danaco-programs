@@ -98,6 +98,22 @@ Analizowane są tylko testy zmienione lub dodane w diffie. Waga `blad` oblewa br
 
 Świadomy wyjątek (test dymny): `# bramka: wydmuszka-ok — <powód>` w linii `def test_…`.
 
+## Granice miernika
+
+Wynik mutacyjny mówi, czy testy zauważają drobne zmiany w kodzie, i nic ponadto. Nie wykryje:
+
+- testu-lustra, którego oczekiwana wartość wynika z tego samego wzoru co kod (`testy-ktore-lapia-bledy.md`);
+- błędu wymagania, który kod i test powtarzają zgodnie;
+- błędów poza zmienionymi liniami (dlatego `--od "$BAZA"` obejmuje całe zadanie, a audyt starego modułu wymaga
+  `scripts/audyt-modulu.sh`);
+- zachowań, których nie widać w testach jednostkowych: wyścigi, wydajność, integracja z zewnętrznym systemem, układ
+  w przeglądarce;
+- w Ruście wydmuszek (test bez asercji i `#[ignore]` przechodzą) oraz pokrycia linii;
+- w JS/TS na tym serwerze: pomiaru mutacji i pokrycia (`jezyki.md`).
+
+Mutant zakończony limitem czasu liczy się jako zabity, więc test z długim oczekiwaniem lub z pętlą aktywnego czekania
+zawyża wynik. Testy ze `sleep` zastąp wstrzykniętym zegarem.
+
 ## Propozycje testów własności
 
 `bramka --jakosc --propozycje` uruchamia `hypothesis write` dla zmienionych funkcji czystych

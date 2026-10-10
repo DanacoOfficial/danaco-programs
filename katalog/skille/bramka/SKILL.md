@@ -1,6 +1,6 @@
 ---
 name: bramka
-description: "Bramka jakości kodu 2.0 Danaco: w trybie szybkim uruchamia w sekundach tylko testy, lint i typy dotknięte zmianą względem git (Python z mapą importów i pamięcią wyników, JS/TS z vitest related, oxlint i tsc, Go z go list, Rust z cargo nextest), a z --jakosc obiektywnie ocenia testy zmiany: pokrycie zmienionych linii, testy mutacyjne z listą przeżyłych mutantów (plik:linia + zmiana) i wykrywanie testów-wydmuszek. Używaj po każdej zmianie kodu, przed commitem i scaleniem, zawsze gdy agent pisze lub poprawia testy, przy „puść testy”, „bramka”, „czy testy coś sprawdzają”, „przeżył mutant”, „pokrycie zmian”, „wydmuszka”, „.bramka.toml”, lefthook i CI. Testy E2E to playwright, mutacje całego repozytorium mutmut lub cargo-mutants."
+description: "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: bramka 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:linia), oraz testy-wydmuszki. W paczce: pętla pracy z liczbami zamiast deklaracji, metoda pisania testów zabijających mutanty, naprawa błędu z testem czerwonym przed poprawką, kontrola obejść, audyt starych testów, zazębienie z ast-grep i generatorami kodu, lefthook i CI. Używaj zawsze po zmianie kodu, przed „gotowe”, commitem i scaleniem, gdy agent pisze lub poprawia testy, przy „puść testy”, „czy testy coś sprawdzają”, „pokrycie”, „mutant”, „wydmuszka”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,34 +11,77 @@ metadata:
   wersja-programu: "2.0"
 ---
 
-# bramka
+# bramka: dowód zamiast deklaracji
 
-Bramka odpowiada na dwa pytania. Tryb szybki: „czy to, co zmieniłem, nie zepsuło testów” — bez
-uruchamiania testów, na które zmiana nie mogła wpłynąć. Tryb jakości: „czy testy tej zmiany
-wykryłyby błąd” — wprowadza do zmienionych linii drobne błędy (mutanty) i sprawdza, czy któryś
-test upada. Przeżyły mutant to konkretne zadanie: dopisz test, który go zabije.
+Model pisze kod i testy w jednym rozumowaniu, więc testy zwykle powtarzają założenia kodu i przechodzą. Zdanie „gotowe,
+testy przechodzą” niczego nie dowodzi. Bramka daje trzy liczby, których model nie wymyśli z głowy: ile testów naprawdę
+dotknęło zmiany, ile zmienionych linii wykonano i **ile wprowadzonych do kodu błędów testy wykryły**. Przeżyły mutant
+to konkretne zadanie: dopisz test, który go zabija.
 
-## Na tym serwerze
+Zmierzone na próbkach z tej paczki (10.10.2026): dwa testy „na wyczucie” dawały pokrycie 75% i wykrywały **3 z 9**
+błędów; cztery przypadki graniczne wykrywały **9 z 9** (Python). W Go siedem przypadków z tabeli zabijało 14 z 15
+mutantów (15. jest równoważny), jeden test „wynik dodatni” zabijał 1 z 15. Po codemodzie ast-grep w 3 miejscach bramka
+wskazała jedno, którego żaden test nie wykonuje, mimo zielonego lintu i testów.
 
-| Element | Wartość (sprawdzone 10.10.2026) |
+## Trzy twierdzenia do udowodnienia
+
+| Twierdzenie | Polecenie | Dowód |
+|---|---|---|
+| nic nie zepsułem | `bramka` | testy dotknięte zmianą, lint, typy; `WYNIK: OK`, `uruchomione > 0` |
+| moje testy coś sprawdzają | `bramka --jakosc` | pokrycie zmian 100%, mutanty co najmniej 80%, zero wydmuszek |
+| cała zmiana jest kompletna i uczciwa | `scripts/przed-oddaniem.sh --od "$BAZA"` | kod 0, brak obejść, liczby do raportu |
+
+Czego bramka **nie** dowodzi: zgodności z wymaganiami (test-lustro przejdzie), E2E w przeglądarce, wydajności,
+integracji z zewnętrznym systemem, wyścigów. To zostaje w raporcie jako „niesprawdzone”.
+
+## Kiedy bramka, a kiedy co innego
+
+| Zadanie | Wybór |
 |---|---|
-| polecenie | `bramka` → `kod/bramka/bramka/` ze środowiskiem `kod/bramka/srodowisko` (pytest, pytest-xdist, hypothesis, coverage) i `kod/bramka/node` (`@vitest/coverage-v8`) |
-| wersja | bramka 2.0 |
-| pamięć | `$XDG_CACHE_HOME/bramka/<hash ścieżki projektu>/` — w projekcie zostaje tylko `.bramka.toml` |
-| zależności | git, ruff, oxlint, tsc, vitest, ast-grep, go, cargo-nextest, cargo-mutants, watchexec |
-| czasy | projekt próbny: tryb szybki 2–3 s, `--jakosc` z 9 mutantami 2–3 s, powtórka bez zmian 0,02 s |
+| po każdej zmianie kodu, przed „gotowe”, commitem, scaleniem | **bramka** |
+| ocena testów napisanych lub poprawionych przez agenta | **bramka --jakosc** |
+| masowa zmiana składniowa w 3+ miejscach | `ast-grep`, potem bramka względem początku zadania |
+| kod z danych i schematów | `quicktype`, `sqlc`, `oapi-codegen`; wygenerowane pliki do `ignoruj`, kod używający ich do bramki |
+| testy E2E przeglądarki | `playwright` |
+| obciążenie | `k6` |
+| podatności i sekrety | `semgrep`, `trivy` |
+| mutacje całego repozytorium jako długie zadanie | `mutmut`, `cargo-mutants`, `stryker`, `go-mutesting` |
 
-Kod wyjścia: `0` wszystko przeszło; `1` test, lint, typy albo próg jakości; `2` błąd użycia (zła
-opcja, zła rewizja `--od`, błąd `.bramka.toml`, nierozpoznany projekt).
+## Jak myśleć o zadaniu
 
-Kiedy co innego: testy E2E przeglądarki — `playwright`; obciążenie — `k6`; bezpieczeństwo —
-`semgrep`, `trivy`; mutacje całego repozytorium jako długie zadanie — `mutmut`, `cargo-mutants`,
-`stryker`, `go-mutesting`.
+1. **Zacznij od `BAZA=$(git rev-parse HEAD)`.** Bramka porównuje z rewizją odniesienia, a po commicie drzewo jest
+   czyste i tryb szybki nic nie uruchamia. Całość zadania mierzysz przez `--od "$BAZA"`.
+2. **Oczekiwana wartość w teście pochodzi z wymagania, nie z kodu.** Przy każdej asercji zapytaj: „skąd znam tę wartość,
+   gdybym nie widział kodu?”. Bramka nie wykryje lustra, więc ta dyscyplina jest twoja.
+3. **Z każdego przeżytego mutanta zrób przypadek.** Pytanie: dla jakiego wejścia kod i kod z tą zmianą dają różny wynik?
+   Tabela odpowiedzi: `references/testy-ktore-lapia-bledy.md`.
+4. **Naprawa błędu zaczyna się od czerwonego testu.** Test z wymagania, uruchomiony na starym kodzie, z wynikiem
+   zapisanym; dopiero potem poprawka (`references/przyklady-naprawa-bledu.md`).
+5. **Stary test, który pada po poprawce, może kodować błąd.** Zmieniasz jego oczekiwanie tylko wtedy, gdy wymaganie mówi
+   co innego, i piszesz to w raporcie.
+6. **Nie omijaj miernika.** Niższy próg, rozszerzone `ignoruj`, `skip`, `bramka: bez-mutacji` bez powodu to obejścia;
+   `scripts/kontrola-oszustw.py` je znajdzie, a ty musisz je uzasadnić albo cofnąć (`references/mutanty-rownowazne.md`).
+7. **Czytaj liczby, nie tylko `WYNIK`.** `uruchomione 0` przy istniejącej zmianie to alarm, każdy wiersz `PRZEŻYŁ` to
+   zadanie lub uzasadnienie.
+8. **Raport zawiera tylko liczby z ostatniego przebiegu po ostatniej zmianie kodu**, plus listę niesprawdzonego
+   (`assets/szablon-raportu.md`).
+
+## Pętla pracy
+
+1. `BAZA=$(git rev-parse HEAD)`; wymagania rozpisane na przypadki z wartościami i ich źródłem.
+2. Mały krok zmiany, `bramka`; czerwone testy napraw od razu.
+3. Testy zmiany, `bramka --jakosc`; `scripts/raport-zadania.py` zamienia wynik na listę „dopisz / napraw / sprawdź”.
+4. Powtarzaj punkt 3 do `WYNIK: OK` i pustej listy zadań.
+5. `scripts/przed-oddaniem.sh --od "$BAZA"`: obejścia, bramka, liczby do raportu, stan drzewa.
+6. Raport według `assets/szablon-raportu.md`.
+
+Szczegóły i decyzje na każdym etapie: `references/przeplyw-pracy.md`. Progi i lista kontrolna:
+`references/kryteria-jakosci.md`.
 
 ## Przepisy
 
-Przepisy budują repozytorium próbne skryptem `scripts/projekt-probny.sh`: zatwierdzony moduł
-z testem i niezatwierdzona funkcja `rabat_progowy` z testem słabym (`slaby`) albo dobrym (`dobry`).
+Przepisy budują repozytoria próbne skryptem `scripts/projekt-probny.sh KATALOG [slaby|dobry|blad] [python|go|rust|ts]`:
+zatwierdzony moduł z testem i niezatwierdzona funkcja z testami słabymi (`slaby`) albo tabelą przypadków (`dobry`).
 
 ### Tryb szybki i pamięć wyników
 
@@ -51,8 +94,7 @@ bramka 2>&1 | grep -o 'z cache 5'
 # oczekiwane: z cache 5
 ```
 
-Drugi przebieg bez zmian nie uruchamia niczego: klucz wyniku to hash wszystkich plików, od
-których test zależy, więc zmiana dowolnego z nich unieważnia wynik.
+Drugi przebieg bez zmian nie uruchamia niczego: klucz wyniku to hash wszystkich plików, od których test zależy.
 
 ### Jakość słabego testu: pokrycie, mutanty, wydmuszka
 
@@ -67,9 +109,8 @@ grep -o -E 'pokrycie zmian: [0-9.]+%|mutacje zmian: [0-9.]+% zabitych \([0-9/]+|
 # oczekiwane: WYDMUSZKA tests/test_rabat_progowy.py:4
 ```
 
-Słaby test sprawdza tylko `rabat_progowy(200)` i wywołuje funkcję bez asercji. Przeżyły m.in.
-zamiana `>=` na `>` (brak przypadku dokładnie na progu) i zmiana stałej zaokrąglenia; linia
-`return kwota` nie jest wykonywana przez żaden test.
+Słaby test wywołuje funkcję bez asercji i sprawdza tylko `rabat(200)`. Przeżyły m.in. `>=` na `>` (brak przypadku
+dokładnie na progu) i zmiana stałej zaokrąglenia; linia `return kwota` nie jest wykonywana przez żaden test.
 
 ### Jakość dobrego testu
 
@@ -81,22 +122,134 @@ bramka --jakosc 2>&1 | grep -o -E 'pokrycie zmian: 100.0%|9/9|WYNIK: OK'
 # oczekiwane: WYNIK: OK
 ```
 
-Dobry test to tabela przypadków: 0, 99,99 (tuż pod progiem), 100 (dokładnie na progu), 123,45
-(zaokrąglenie), każdy z dokładną wartością oczekiwaną wyliczoną z wymagań.
+Dobry test to tabela: 0, 99,99 (tuż pod progiem), 100 (na progu), 123,45 (zaokrąglenie), każdy z wartością
+wyliczoną z wymagań.
 
-### JSON dla agenta i błąd użycia
+### Lista zadań z wyniku i błąd użycia
+
+```bash przepis
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p slaby > /dev/null && cd p
+bramka --jakosc --json 2> /dev/null > w.json || echo "kod=$?"
+python3 -I "$SKILL_DIR/scripts/raport-zadania.py" w.json | grep -E 'DOPISZ sklep/rabaty.py:6|NAPRAW tests|mutanty zabite' || true
+bramka --od nie-ma-takiej > o.txt 2>&1 || echo "bramka kod=$?"
+# oczekiwane: kod=1
+# oczekiwane: DOPISZ sklep/rabaty.py:6 przeżyły (zamiana >= na >
+# oczekiwane: NAPRAW tests/test_rabat_progowy.py:4 test_rabat_progowy_dziala
+# oczekiwane: mutanty zabite 3/9 (33.3%)
+# oczekiwane: bramka kod=2
+```
+
+Czytaj JSON w kolejności: `kod`, `powody`, w każdym języku `testy.nieudane`, `kroki[].log`, `pokrycie.niepokryte`,
+`mutacje.lista`, `wydmuszki` (`references/mutacje-i-wydmuszki.md`). Skrypt robi to za ciebie.
+
+### Naprawa błędu: test czerwony przed poprawką
+
+```bash przepis
+# limit: 300
+export GOTOOLCHAIN=local
+bash "$SKILL_DIR/scripts/projekt-probny.sh" g blad go > /dev/null && cd g
+bramka 2>&1 | grep -E 'NIEUDANY|WYNIK' || true
+sed -i 's|Hours()/24) + 1|Hours() / 24)|' faktury/termin.go
+bramka 2>&1 | grep -E 'NIEUDANY|WYNIK' || true
+sed -i 's/got != 11/got != 10/' faktury/termin_test.go
+python3 -I "$SKILL_DIR/scripts/kontrola-oszustw.py" | grep -o 'usunięto lub zmieniono 1 asercji' || true
+bramka --jakosc 2>&1 | grep -E 'mutacje zmian|WYNIK'
+# oczekiwane: NIEUDANY przyklad/faktury/faktury.TestDniOpoznieniaWDniuTerminu
+# oczekiwane: WYNIK: BLAD (go:go test)
+# oczekiwane: NIEUDANY przyklad/faktury/faktury.TestDniOpoznieniaPoTerminie
+# oczekiwane: usunięto lub zmieniono 1 asercji
+# oczekiwane: mutacje zmian: 100.0% zabitych (3/3
+# oczekiwane: WYNIK: OK
+```
+
+Test regresji pada na starym kodzie (dowód, że błąd odtworzono). Po poprawce pada stary test, który oczekiwał `11` dla
+dziesięciu dni: kodował błąd. Zmiana jego oczekiwania wymaga uzasadnienia w raporcie, a kontrola obejść ją pokazuje.
+
+### Kontrola obejść
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
-bramka --jakosc --json 2>/dev/null > w.json
-python3 -c "import json; d=json.load(open('w.json')); m=d['jezyki'][0]['mutacje']; print('kod', d['kod'], 'zabite', m['zabite'], 'z', m['wygenerowane'])"
-bramka --od nie-ma-takiej > o.txt 2>&1 || echo "kod=$?"
-# oczekiwane: kod 0 zabite 9 z 9
-# oczekiwane: kod=2
+git add -A && git commit -qm "testy"
+printf '\n@pytest.mark.skip(reason="później")\ndef test_pominiety():\n    assert rabaty.rabat_progowy(100) == 0\n' >> tests/test_rabat_progowy.py
+sed -i 's/    if kwota >= 100:/    if kwota >= 100:  # bramka: bez-mutacji - granica/' sklep/rabaty.py
+python3 -I "$SKILL_DIR/scripts/kontrola-oszustw.py" || echo "kod=$?"
+# oczekiwane: pominięty lub oczekiwanie porażki testu Pythona
+# oczekiwane: znacznik wyłączający miernik bramki
+# oczekiwane: kontrola-oszustw: 2 ustaleń do uzasadnienia
+# oczekiwane: kod=1
 ```
 
-Czytaj JSON w kolejności: `kod`, `powody`, potem w każdym języku `testy.nieudane`, `kroki[].log`,
-`pokrycie.niepokryte`, `mutacje.lista`, `wydmuszki`. Pełny układ — `references/mutacje-i-wydmuszki.md`.
+### Codemod ast-grep i dowód bramką
+
+```bash przepis
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+git add -A && git commit -qm "rabat"
+printf 'def pusty_numer(n):\n    return n == None or n.strip() == ""\n\n\ndef stawka(s):\n    return 0.23 if s == None else s\n\n\ndef termin(t):\n    return "brak" if t == None else t\n' > sklep/walidacja.py
+printf 'from sklep import walidacja\n\n\ndef test_pusty_numer():\n    assert walidacja.pusty_numer(None) is True\n    assert walidacja.pusty_numer("FV/1") is False\n\n\ndef test_stawka():\n    assert walidacja.stawka(None) == 0.23\n    assert walidacja.stawka(0.08) == 0.08\n' > tests/test_walidacja.py
+git add -A && git commit -qm "walidacja"
+ast-grep run -l python -p '$X == None' -r '$X is None' -U sklep | tail -1
+bramka --jakosc 2>&1 | grep -E 'pokrycie zmian|WYNIK' | cut -c1-120 || true
+printf '\n\ndef test_termin():\n    assert walidacja.termin(None) == "brak"\n    assert walidacja.termin("2026-10-01") == "2026-10-01"\n' >> tests/test_walidacja.py
+bramka --jakosc 2>&1 | grep -E 'pokrycie zmian|mutacje zmian|WYNIK' | cut -c1-100
+# oczekiwane: Applied 3 changes
+# oczekiwane: pokrycie zmian: 66.7% (2/3 linii
+# oczekiwane: WYNIK: BLAD (python:pokrycie, python:mutacje)
+# oczekiwane: pokrycie zmian: 100.0% (3/3 linii
+# oczekiwane: WYNIK: OK
+```
+
+ast-grep zmienił trzy miejsca poprawnie, lint i testy były zielone, a bramka wskazała funkcję, której nie wykonuje żaden
+test. Dopiero test dla niej daje dowód. Przebieg: `references/przyklady-masowa-zmiana.md`.
+
+### Audyt zatwierdzonego modułu
+
+```bash przepis
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+git add -A && git commit -qm "moduł"
+bash "$SKILL_DIR/scripts/audyt-modulu.sh" . sklep tests 2>&1 | grep -E 'mutacje zmian|PRZEŻYŁ|WYNIK' | cut -c1-110
+git status --short | wc -l
+# oczekiwane: mutacje zmian: 87.5% zabitych (14/16
+# oczekiwane: PRZEŻYŁ sklep/rabaty.py:2
+# oczekiwane: WYNIK: OK
+# oczekiwane: 0
+```
+
+Bramka mierzy tylko zmienione linie; skrypt robi migawkę, w której moduł jest nowy dla gita. Wynik jest formalnie OK, a
+audyt znalazł lukę: stary test nie sprawdza zaokrąglenia w `cena_brutto`.
+
+### Hak gita zatrzymuje commit
+
+```bash przepis
+bash "$SKILL_DIR/scripts/projekt-probny.sh" p dobry > /dev/null && cd p
+git add -A && git commit -qm "baza"
+cp "$SKILL_DIR/assets/lefthook.yml" . && lefthook validate && lefthook install > /dev/null
+printf 'def pusta():\n    return 1\n' > sklep/pusta.py
+printf 'from sklep.pusta import pusta\n\n\ndef test_pusta():\n    assert pusta() == 2\n' > tests/test_pusta.py
+git add -A
+NO_COLOR=1 git commit -qm "zly test" 2>&1 | grep -o 'bramka-szybka' | head -1 || true
+git log --oneline | wc -l
+# oczekiwane: All good
+# oczekiwane: bramka-szybka
+# oczekiwane: 2
+```
+
+Commit z padającym testem został odrzucony (w historii dwa wpisy: moduł z probnego projektu i „baza”).
+
+### Rust i TypeScript
+
+```bash przepis
+# limit: 300
+bash "$SKILL_DIR/scripts/projekt-probny.sh" r1 slaby rust > /dev/null && (cd r1 && bramka --jakosc 2>&1 | grep -E 'mutacje zmian' | cut -c1-70 || true)
+bash "$SKILL_DIR/scripts/projekt-probny.sh" r2 dobry rust > /dev/null && (cd r2 && bramka --jakosc 2>&1 | grep -E 'mutacje zmian' | cut -c1-70)
+bash "$SKILL_DIR/scripts/projekt-probny.sh" t dobry ts > /dev/null && (cd t && bramka 2>&1 | grep -E 'vitest:|WYNIK')
+# oczekiwane: mutacje zmian: 23.5% zabitych (4/17
+# oczekiwane: mutacje zmian: 100.0% zabitych (17/17
+# oczekiwane: OK    vitest: 8 testów, 0 nieudanych (related)
+# oczekiwane: WYNIK: OK
+```
+
+Rust mierzy mutacje przez `cargo-mutants`, ale nie ocenia pokrycia ani wydmuszek. W TypeScript `--jakosc` mierzy
+pokrycie, mutacje i wydmuszki; warunek środowiska opisuje `references/jezyki.md`.
 
 ## Wywołania
 
@@ -104,49 +257,65 @@ Czytaj JSON w kolejności: `kod`, `powody`, potem w każdym języku `testy.nieud
 |---|---|
 | `bramka [katalog]` | testy dotknięte zmianą względem `HEAD` + lint zmienionych plików |
 | `bramka --jakosc` | + pokrycie zmienionych linii (próg 100%), mutacje (próg 80%), wydmuszki |
-| `bramka --przed-scaleniem` | `--jakosc` względem merge-base z main/master — cała gałąź |
-| `bramka --pelna` | wszystkie testy i lint, bez pamięci wyników — CI na gałęzi głównej |
-| `bramka --od REWIZJA` | zmiany względem wskazanej rewizji (np. początku zadania) |
+| `bramka --przed-scaleniem` | `--jakosc` względem punktu rozejścia z main/master: cała gałąź |
+| `bramka --pelna` | wszystkie testy i lint, bez pamięci wyników (CI na gałęzi głównej) |
+| `bramka --od REWIZJA` | zmiany względem wskazanej rewizji, np. początku zadania |
 | `bramka --czuwaj` | watchexec: tryb szybki po każdym zapisie |
-| `--bez-cache`, `--bez-mutacji`, `--propozycje`, `--jezyk J`, `--mutacje-min P`, `--pokrycie-min P` | jak w `bramka --help` |
+| `--json`, `--bez-cache`, `--bez-mutacji`, `--propozycje`, `--jezyk J`, `--mutacje-min P`, `--pokrycie-min P` | jak w `bramka --help` |
 
-Zmienne: `BRAMKA_PYTEST` (dodatkowe argumenty pytest), `BRAMKA_MYPY=1`, `BRAMKA_PYTHON`.
-W sesji bez zmiennych serwera: `. /etc/profile.d/51-danaco-cache.sh` przed `bramka`.
-
-## Pętla pracy agenta
-
-1. Zmiana kodu → `bramka`. Czerwone testy naprawiaj od razu.
-2. Nowe lub poprawione testy → `bramka --jakosc`.
-3. Każda linia `niepokryte` — test wchodzący w tę gałąź; każdy `PRZEŻYŁ` — test, który
-   przechodzi na obecnym kodzie i upada po tej zmianie; każda `WYDMUSZKA` — prawdziwa asercja.
-4. Powtarzaj do `WYNIK: OK`. Nie obniżaj progów i nie dopisuj znaczników `bez-mutacji` ani
-   `wydmuszka-ok` bez uzasadnienia — to oszukiwanie miernika, przed którym bramka chroni.
-5. Przed oddaniem: `bramka --przed-scaleniem` (albo `--od <początek zadania>`), przy dużej
-   zmianie też `--pelna`; `git status --porcelain --ignored` — nic poza zamierzonymi zmianami.
-6. W raporcie podaj: testy uruchomione/wszystkie, pokrycie zmian, wynik mutacyjny.
+Zmienne: `BRAMKA_PYTEST` (dodatkowe argumenty pytest), `BRAMKA_MYPY=1`, `BRAMKA_PYTHON`. W sesji bez zmiennych serwera:
+`. /etc/profile.d/51-danaco-cache.sh` przed `bramka`. Kody wyjścia: 0 przeszło, 1 test, lint, typy lub próg, 2 błąd użycia.
 
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `próba zerowa (kod bez mutacji) nie przechodzi`, w logu `file or directory not found: …::test` | pytest wziął konfigurację z katalogu nadrzędnego (np. `pyproject.toml` w `$TMPDIR`), bo projekt nie ma `[tool.pytest.ini_options]` | dodaj tę sekcję do `pyproject.toml` projektu |
-| `uruchomione 0` mimo zmiany | zmieniony plik danych albo import dynamiczny — mapa importów go nie widzi | `--bez-cache` albo `--pelna`; w CI zawsze `--pelna` |
-| tryb szybki na czystym drzewie nic nie robi | brak zmian względem `HEAD` | `--od origin/main` albo `--pelna` |
-| `git: nieznana rewizja odniesienia` (kod 2) | zła rewizja, płytki klon | `git fetch`, poprawna rewizja |
-| `nieznany klucz …` (kod 2) | literówka w `.bramka.toml` | nazwy z `references/konfiguracja-i-integracja.md` |
-| `nie rozpoznano typu projektu` (kod 2) | katalog bez `pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml` | uruchom w katalogu głównym projektu albo `--jezyk` |
-| `BLAD ruff` przy dobrym kodzie | ruff ocenia też porządek importów (`I001`) | `ruff check --fix` na wskazanym pliku |
-| Rust: słaby test przechodzi mutacje | cargo-mutants nie robi mutantów granicy `>=`→`>` | dopisz testy brzegowe sam |
-| `__pycache__` albo `.hypothesis` w projekcie | narzędzie uruchomione ręcznie, poza bramką | uruchamiaj przez bramkę |
+| `uruchomione 0` mimo zmiany | czyste drzewo po commicie, plik danych, import dynamiczny | `--od "$BAZA"`, `--bez-cache`, `--pelna` |
+| tryb szybki na czystym drzewie nic nie robi | brak zmian względem `HEAD` | `--od origin/main` albo `--od "$BAZA"` |
+| `próba zerowa nie przechodzi`, `file or directory not found` | pytest wziął konfigurację z katalogu nadrzędnego | dodaj `[tool.pytest.ini_options]` do projektu |
+| JS/TS `--jakosc`: `0 testów`, pokrycie i mutacje 0% | moduł pokrycia bramki niezgodny z vitest 5.0.3 | to ograniczenie środowiska: `references/jezyki.md` |
+| Rust: test bez asercji lub `#[ignore]` przechodzi | bramka nie ocenia wydmuszek w Ruście | `scripts/kontrola-oszustw.py`, własna uwaga |
+| znacznik `bramka: bez-mutacji` ukrył prawdziwy mutant | znacznik wycisza całą linię | najpierw zabij prawdziwe, potem wyciszaj (`references/mutanty-rownowazne.md`) |
+| `nieznany klucz` w `.bramka.toml`, `nieznana rewizja` (kod 2) | literówka, zła rewizja `--od` | `references/diagnoza.md` |
+| nie obniżaj progów | każdy przeżyły mutant to zadanie | dopisz test zabijający mutanta |
 
 ## Pliki paczki
 
-- `scripts/projekt-probny.sh` — repozytorium próbne (`slaby` albo `dobry`); użyj, by pokazać
-  działanie bramki albo sprawdzić, czy bramka działa, zanim uznasz błąd za winę projektu.
-- `references/mutacje-i-wydmuszki.md` — czytaj, gdy trzeba zrozumieć przeżyłego mutanta,
-  dopisać zabijający go test, ocenić wydmuszkę albo przeczytać pełny JSON.
-- `references/konfiguracja-i-integracja.md` — czytaj przy `.bramka.toml`, wyborze testów
-  (mapa importów, pamięć), lefthook, watchexec, CI i przy diagnozie wolnych przebiegów.
+### references/
+
+- `references/przeplyw-pracy.md`: sięgnij na początku zlecenia; kolejność kroków, wybór trybu, rytm commitów, kod bez testów.
+- `references/kryteria-jakosci.md`: sięgnij przed „gotowe”; progi, odczyt wyniku, lista kontrolna, wzór raportu.
+- `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem i gdy test przechodzi „zbyt łatwo”; szesnaście błędów ze złe i dobre.
+- `references/testy-ktore-lapia-bledy.md`: sięgnij przy pisaniu testów i przy przeżytym mutancie; z mutanta do przypadku, granice, tabele, własności.
+- `references/mutacje-i-wydmuszki.md`: sięgnij, gdy bramka zgłasza niepokryte linie, mutanty lub wydmuszki; operatory, statusy, układ JSON, granice miernika.
+- `references/mutanty-rownowazne.md`: sięgnij, gdy mutanta nie da się zabić; jak odróżnić równoważnego od braku testu i kiedy wyciszać.
+- `references/przyklady-nowa-funkcja.md`: sięgnij przy nowej funkcji; pełna pętla od słabych testów do 9/9 i wariant TypeScript.
+- `references/przyklady-naprawa-bledu.md`: sięgnij przy naprawie błędu; test czerwony, poprawka, stary test kodujący błąd, raport.
+- `references/przyklady-masowa-zmiana.md`: sięgnij po zmianie narzędziem (ast-grep, generator); dowód, że zmienione miejsca są chronione testami.
+- `references/audyt-istniejacych-testow.md`: sięgnij przy ocenie starego modułu albo cudzej gałęzi; migawka, priorytety.
+- `references/jezyki.md`: sięgnij w projekcie JS/TS, Go lub Rust i gdy brakuje miernika; możliwości, wymagania, ograniczenia.
+- `references/integracje.md`: sięgnij przy ast-grep, generatorach kodu, lefthook, watchexec i CI; podział ról narzędzi.
+- `references/konfiguracja.md`: sięgnij przy `.bramka.toml`, wyborze testów (mapa importów, pamięć) i diagnozie wolnych przebiegów.
+- `references/diagnoza.md`: sięgnij, gdy bramka zwraca kod 2, `uruchomione 0` albo dziwny wynik; objaw, przyczyna, naprawa.
+
+### scripts/
+
+- `scripts/projekt-probny.sh`: uruchom, by pokazać działanie bramki lub sprawdzić, czy narzędzie działa; projekt w Pythonie, Go, Rust, TS.
+- `scripts/raport-zadania.py`: uruchom po `bramka --jakosc --json`; lista „dopisz / napraw / sprawdź” i liczby do raportu.
+- `scripts/kontrola-oszustw.py`: uruchom przed oddaniem; znajduje pominięte testy, znaczniki omijające miernik, obniżone progi, zmienione asercje.
+- `scripts/przed-oddaniem.sh`: uruchom jako ostatnią kontrolę; obejścia, bramka z pomiarem, lista zadań, stan drzewa.
+- `scripts/audyt-modulu.sh`: uruchom przy audycie zatwierdzonego modułu; migawka, w której moduł jest zmianą.
+
+### assets/
+
+- `assets/szablon-raportu.md`: skopiuj przy pisaniu raportu końcowego.
+- `assets/bramka.toml`: skopiuj jako `.bramka.toml`; domyślne wartości z komentarzem, kiedy zmieniać.
+- `assets/lefthook.yml`: skopiuj jako `lefthook.yml`; szybka bramka przy commit, jakość przy push.
+- `assets/ci-github.yml`: wzór kroku CI z `--przed-scaleniem` i `--pelna`.
+- `assets/wzorce-testow/tabela.py`: wzór testu tabelarycznego pytest; kopiuj przy testach Pythona.
+- `assets/wzorce-testow/tabela_test.go`: wzór tabeli przypadków z `t.Run` w Go.
+- `assets/wzorce-testow/tabela.test.ts`: wzór `test.each` w vitest.
+- `assets/wzorce-testow/tabela.rs`: wzór pętli po przypadkach do modułu testów w Ruście.
 
 ---
 

@@ -1,0 +1,31 @@
+# skill: bramka
+# danaco-id: danaco-id-0643
+# program: bramka
+# plik: assets/ci-github.yml
+name: bramka
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  bramka:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bramka przed scaleniem
+        if: github.event_name == 'pull_request'
+        run: bramka --przed-scaleniem --json > bramka.json
+      - name: Bramka pełna
+        if: github.event_name == 'push'
+        run: bramka --pelna --json > bramka.json
+      - name: Wynik bramki
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bramka
+          path: bramka.json
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `bramka` · danaco-id-0643 · plik `assets/ci-github.yml`

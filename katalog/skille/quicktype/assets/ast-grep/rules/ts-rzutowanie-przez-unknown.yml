@@ -1,0 +1,15 @@
+# skill: quicktype
+# danaco-id: danaco-id-0843
+# program: quicktype
+# plik: assets/ast-grep/rules/ts-rzutowanie-przez-unknown.yml
+id: ts-rzutowanie-przez-unknown
+language: TypeScript
+severity: error
+message: Rzutowanie przez unknown omija typy wygenerowane z kontraktu; popraw schemat albo kod, nie typ
+rule:
+  pattern: $WYR as unknown as $TYP
+  not:
+    pattern: JSON.parse($_) as unknown as $TYP
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `quicktype` · danaco-id-0843 · plik `assets/ast-grep/rules/ts-rzutowanie-przez-unknown.yml`

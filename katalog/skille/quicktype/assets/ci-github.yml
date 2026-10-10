@@ -1,0 +1,30 @@
+# skill: quicktype
+# danaco-id: danaco-id-0843
+# program: quicktype
+# plik: assets/ci-github.yml
+# Krok kontroli kontraktu w CI. Polecenia sprawdzone lokalnie; przebieg w GitHub Actions nie był uruchamiany.
+name: kontrakt
+on:
+  pull_request:
+jobs:
+  wygenerowane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Wygenerowane pliki zgodne z próbkami i poprawkami
+        run: bash narzedzia/zbuduj-typy.sh -p kontrakt/probki -t Faktura -o src/wygenerowane -d kontrakt/poprawki.json -l ts --sprawdz
+      - name: Schemat bez zmian względem głównej gałęzi
+        run: |
+          git show origin/main:src/wygenerowane/schemat.json > schemat-main.json
+          python3 narzedzia/roznica-schematow.py schemat-main.json src/wygenerowane/schemat.json
+      - name: Reguły ast-grep
+        run: ast-grep scan -c .ast-grep/sgconfig.yml --error src
+      - name: Typy i testy
+        run: |
+          tsc --noEmit -p .
+          bramka --przed-scaleniem
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `quicktype` · danaco-id-0843 · plik `assets/ci-github.yml`

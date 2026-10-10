@@ -1,0 +1,91 @@
+---
+skill: bramka
+danaco-id: danaco-id-0643
+program: bramka
+plik: references/jezyki.md
+temat: "Co bramka robi w Pythonie, JS/TS, Go i Ruście, czego wymaga od projektu i jakie ma ograniczenia (pomiar z 10.10.2026)"
+---
+
+# Języki: możliwości i ograniczenia
+
+Kiedy czytać ten plik: przy pierwszym uruchomieniu bramki w projekcie danego języka, gdy brakuje któregoś z mierników
+(np. pokrycia w Ruście) i gdy bramka zachowuje się inaczej, niż opisuje `SKILL.md`. Tabele pochodzą z przebiegów na
+projektach próbnych z `scripts/projekt-probny.sh` (każdy język, warianty `slaby` i `dobry`).
+
+## Zestawienie
+
+| | Python | JS/TS | Go | Rust |
+|---|---|---|---|---|
+| wykrycie projektu | `pyproject.toml`, `setup.py`, `setup.cfg`, `pytest.ini` albo pliki `*.py` | `package.json` | `go.mod` | `Cargo.toml` |
+| wybór testów | mapa importów (także względnych i `importlib`) | `vitest related` | `go list`, pakiety zmienione i ich odbiorcy | `cargo metadata`, pakiety zmienione i odbiorcy |
+| uruchomienie testów | pytest (xdist przy długich) | vitest | `go test` | `cargo nextest` |
+| lint | `ruff` (z porządkiem importów `I001`) | `oxlint`, `tsc` | `go vet` | brak osobnego kroku |
+| pamięć wyników niezmienionych testów | tak | nie | pamięć Go (`1 pakietów z cache Go`) | nie |
+| pokrycie zmienionych linii | tak (`sys.monitoring`) | tak, v8 (patrz ograniczenie) | tak (`-coverprofile`) | nie |
+| mutacje | AST (`bramka-ast`) | tekstowe plus podmiana przez vite | tekstowe plus `go test -overlay` | `cargo-mutants --in-diff` |
+| wydmuszki | tak | tak (reguły ast-grep) | tak | nie |
+| próbka `slaby`: mutanty zabite | 3/9 | 0/19 (patrz ograniczenie) | 1/15 | 4/17 |
+| próbka `dobry`: mutanty zabite | 9/9 | 0/19 (patrz ograniczenie) | 14/15 (jeden równoważny) | 17/17 |
+
+## Python
+
+- Interpreter: `[python] interpreter` w `.bramka.toml`, zmienna `BRAMKA_PYTHON`, `.venv/bin/python` projektu, na końcu
+  środowisko bramki (pytest, xdist, hypothesis, coverage). Zależności projektu musi mieć wybrany interpreter.
+- `pyproject.toml` bez `[tool.pytest.ini_options]` może pobrać konfigurację z katalogu nadrzędnego, a wtedy próba
+  zerowa mutacji pada (`file or directory not found`). Dodaj sekcję `testpaths`.
+- `ruff` ocenia także kolejność importów: nowy plik testów z `from hypothesis import given, strategies as st`
+  przed `from sklep import rabaty` dostał `I001`; napraw `ruff check --fix <plik>` i uruchom bramkę ponownie.
+- Wydmuszki Pythona są najbogatsze: test bez asercji, tautologia, `assert (warunek, "komunikat")`, mock testowanej
+  funkcji, dodane `skip`/`xfail`, połknięty wyjątek, hurtowe snapshoty; ostrzeżenie dla samych słabych asercji
+  (`is not None`, `isinstance`).
+- Operatory mutacji to najszerszy zestaw (granice, negacje, arytmetyka, logika, stałe, `if`, `return`, instrukcje,
+  pętle): `mutacje-i-wydmuszki.md`.
+
+## JavaScript i TypeScript
+
+- Projekt musi mieć `vitest` w `dependencies` albo `devDependencies`, inaczej bramka nie uruchomi testów. Na tym serwerze
+  vitest jest globalny; projekt dostaje go przez `node_modules/vitest` jako dowiązanie do instalacji globalnej
+  (`/danaco-nexus/danaco-programs/kod/node/lib/node_modules/vitest`), co zapewnia też typy dla `tsc`. Szkielet:
+  `scripts/projekt-probny.sh KATALOG dobry ts`.
+- `tsc --noEmit --incremental` działa, gdy jest `tsconfig.json`; błąd `TS2307: Cannot find module 'vitest'` oznacza
+  brak dowiązania.
+- Tryb szybki działa w pełni: `vitest related`, oxlint, tsc (0,5–1,9 s na próbce).
+- Wydmuszki działają niezależnie od vitest: test bez asercji, `expect(true).toBe(true)`, `test.skip` zostały wykryte.
+- `--jakosc` w JS/TS mierzy pokrycie i mutacje zmienionych linii. Vitest 5 ładuje moduł pokrycia po nazwie pakietu
+  z własnej instalacji, dlatego `@vitest/coverage-v8` leży obok globalnego vitest (`kod/node/lib/node_modules`) w tej
+  samej wersji co vitest (5.0.3). Objaw rozjazdu wersji albo braku modułu: `vitest: 0 testów, 0 nieudanych (related)`,
+  `pokrycie zmian: 0.0%`, `mutacje zmian: 0.0% zabitych (0/N)`, w logu `Cannot find package '@vitest/coverage-v8'`
+  albo `Running mixed versions is not supported`; te 0% nie mówią nic o testach — zgłoś to właścicielowi serwera.
+  Sprawdzone 10.10.2026: próbka `projekt-probny.sh KAT slaby ts` daje pokrycie 100% (3/3) i mutacje 2/19.
+
+## Go
+
+- Wymagany `go.mod`. Testy wybierane na poziomie pakietu: zmiana pliku wybiera jego pakiet i pakiety zależne.
+  Zmiana `go.mod` wybiera wszystko.
+- `go vet` zamiast osobnego lintera. Pamięć wyników dają samo Go (`1 pakietów z cache Go`).
+- Pokrycie i mutacje (`go test -overlay`) działają; każdy mutant uruchamia testy pakietu.
+- Wydmuszki: test bez asercji (brak `t.Error`, `t.Fatal`, `assert`, `require`) i `t.Skip` zostały wykryte.
+- Tabela przypadków z `t.Run` to naturalny wzór (`assets/wzorce-testow/tabela_test.go`).
+
+## Rust
+
+- Wymagany `Cargo.toml`; testy przez `cargo nextest`, mutacje przez `cargo-mutants --in-diff` (3 s na próbce, kompilacja
+  w pamięci bramki, nie w projekcie).
+- **Brak pokrycia zmienionych linii i brak wykrywania wydmuszek.** Test bez asercji i test z `#[ignore]` przeszły
+  próbę z `WYNIK: OK`. Pomiar mutacji jest jedyną miarą mocy testów, więc czytaj go uważniej niż w innych językach, a
+  obejścia (`#[ignore]`, `#[allow(`) wyłapuje `scripts/kontrola-oszustw.py`.
+- `cargo-mutants` nie tworzy mutantów granicy `>=` na `>` (zmienia `>` na `<`, `==`, `>=`); testy brzegowe dopisz sam
+  z `testy-ktore-lapia-bledy.md`, nie czekaj na przeżyłego mutanta.
+- Mutanty obejmują funkcje całe: `replace odsetki -> f64 with 1.0` oznacza, że żaden test nie sprawdza wartości zwracanej.
+
+## Projekty wielojęzyczne
+
+Bramka wykrywa wszystkie języki w katalogu i uruchamia je jedno po drugim, a w wyniku każdy ma własną sekcję. Ogranicz
+do jednego: `--jezyk go`. Wymuś zestaw w `.bramka.toml`: `[bramka] jezyki = ["python", "js"]`. W monorepo uruchamiaj
+bramkę w katalogu pakietu (`bramka usluga-faktur/`), nie w korzeniu: mapa importów i `go list` działają na jednym
+projekcie.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `bramka` · danaco-id-0643 · plik `references/jezyki.md`

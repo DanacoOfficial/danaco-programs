@@ -1308,6 +1308,33 @@
       "standard": 2
     },
     {
+      "polecenie": "pdftoppm",
+      "id": "danaco-id-1267",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pdftoppm",
+      "dzial": "dokumenty",
+      "do_czego": "pdftoppm 26.01.0 (Poppler): strony PDF do obrazów PNG, JPEG, TIFF i PGM; zakres stron, DPI albo wymiar w pikselach, wycinek strony, hasło do pliku; wynik jako przedrostek-N.png z zerami wiodącymi.",
+      "kiedy_uzywac": [
+        "zamień strony PDF na PNG przed OCR",
+        "miniatura albo podgląd pierwszej strony dokumentu",
+        "zrzut strony PDF do raportu lub porównania wizualnego",
+        "przygotuj skan z PDF do czyszczenia unpaper"
+      ],
+      "wywolanie": "pdftoppm -r 300 -png -f 1 -l 3 skan.pdf strona",
+      "proba": "pdftoppm -v >/dev/null 2>&1",
+      "proba_zapisu": "printf '= Proba\\n' > t.typ && typst compile --ignore-system-fonts t.typ t.pdf && pdftoppm -r 50 -png t.pdf w && test -s w-1.png",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "pdftoppm",
+      "kiedy_NIE_uzywac": "Tekst z PDF z warstwą tekstu - pdftotext; osadzone zdjęcia w oryginalnej jakości - pdfimages; przeszukiwalny PDF ze skanu - ocrmypdf.",
+      "krotki_opis": "Renderuje strony PDF do obrazów rastrowych silnikiem Poppler: PNG, JPEG, TIFF i PGM, wybrany zakres stron, rozdzielczość w DPI albo wymiar w pikselach, wycinek strony i hasło do pliku. Pierwszy wybór, gdy OCR, model wizyjny, podgląd, miniatura albo porównanie wyglądu potrzebują obrazu strony, także skanu. Tekst z PDF wyciąga pdftotext, osadzone zdjęcia bez ponownego renderu pdfimages, a przeszukiwalny PDF ze skanu ocrmypdf. Czyszczenie skanu robi unpaper.",
+      "opis_szczegolowy": "Do czego: pdftoppm 26.01.0 (pakiet systemowy poppler-utils, /usr/bin/pdftoppm) renderuje strony PDF do obrazów: -png, -jpeg, -tiff albo domyślnie PPM; -r DPI (domyślnie 150) lub -scale-to N w pikselach; -f, -l, -o, -e wybierają strony; -x -y -W -H wycinek; -gray i -mono dają PGM i PBM; -upw i -opw podają hasło. Wynik to przedrostek-N.png, z zerami wiodącymi do szerokości liczby stron pliku.\nKiedy używać: obraz strony do OCR (tesseract przyjmuje tylko obrazy), podgląd i miniatura dokumentu, zrzut strony do raportu, porównanie wyglądu dwóch PDF, przygotowanie skanu do unpaper.\nKiedy nie używać: tekst z warstwą tekstu - pdftotext; zdjęcia osadzone w PDF bez utraty jakości - pdfimages; przeszukiwalny PDF ze skanu w jednym kroku - ocrmypdf; render z adnotacjami formularza lub PDF/A, gdy Poppler rysuje błędnie - mutool draw.\nWejście i wyjście: plik PDF i przedrostek nazwy wyników (może zawierać katalog, który musi istnieć); wyjście to jeden plik na stronę.\nWywołanie (przykład): pdftoppm -r 300 -png -f 1 -l 3 skan.pdf strona\nTest działania: `pdftoppm -v` - wynik weryfikacji 2026-10-10: działa (26.01.0); 7 przepisów skilla przechodzi, A4 przy 100 DPI daje 827 x 1170 pikseli, kody wyjścia 1 (brak pliku, uszkodzony PDF) i 99 (zły zakres stron).\nPułapki:\n- Zera wiodące zależą od liczby stron pliku: dwanaście stron daje s-01.png, dwie - s-1.png; w skryptach używaj globa albo -forcenum.\n- -gray z -png nadal daje PNG RGB; szary obraz to samo -gray (PGM) albo konwersja magick.\n- Katalog w przedrostku musi istnieć, inaczej brak wyniku; załóż go mkdir -p.\n- A4 przy 600 DPI to 35 MP na stronę, plan A0 przy 300 DPI około 140 MP - dla dużych formatów użyj -scale-to.\n- Skan renderuj w jego rozdzielczości (pdfimages -list, kolumna x-ppi); wyższe DPI tylko powiększa piksele.\nPowiązane programy: pdftotext, pdfimages, pdfinfo, unpaper, tesseract, ocrmypdf, magick, typst.\nPełna instrukcja: skill pdftoppm — /danaco-nexus/danaco-programs/katalog/skille/pdftoppm/SKILL.md",
+      "standard": 2,
+      "wersja": "26.01.0"
+    },
+    {
       "polecenie": "pdftotext",
       "id": "danaco-id-0432",
       "sciezka": "/danaco-nexus/danaco-programs/bin/pdftotext",
@@ -2069,6 +2096,33 @@
       "krotki_opis": "Uruchamia LibreOffice 26.2 jako usługę konwersji na czas pracy, dzięki czemu każda konwersja zlecona przez unoconvert trwa ułamek sekundy zamiast kilkusekundowego startu soffice. Ma własny profil, limit czasu konwersji, zatrzymanie po N żądaniach i plik PID. Wybierz go do serii dokumentów biurowych do PDF, PDF/A i PDF/UA oraz konwersji w pętli skryptu. Pojedynczy plik skonwertuje soffice --headless, szablon z danymi carbone-render, Markdown pandoc.",
       "opis_szczegolowy": "Do czego: unoserver 3.7 z LibreOffice 26.2.6.3: serwer XML-RPC (--interface, --port) i port UNO (--uno-port), własny profil (--user-installation), --libreoffice-pid-file, --conversion-timeout, --stop-after, dziennik -f. Klientem jest unoconvert. Paczka ma skrypt serwer-uno.sh: start na wolnych portach z czekaniem na gotowość i zatrzymanie po PID z dobiciem zawieszonego oosplash.\nKiedy używać: seria DOCX, PPTX, XLSX, ODT do PDF; PDF/A i PDF/UA z dokumentów Word; konwersje w pętli skryptu; kilka równoległych serwerów z osobnymi profilami dla dużych partii.\nKiedy nie używać: pojedynczy plik — soffice --headless --convert-to; dokument z szablonu i danych — carbone-render; Markdown do DOCX lub PDF — pandoc; PDF do edytowalnego dokumentu — docling, pdftotext.\nWywołanie (przykład): P=$(sh /danaco-nexus/danaco-programs/katalog/skille/unoserver/scripts/serwer-uno.sh start \"$TMPDIR/uno\")\nTest działania: `unoserver --version` — wynik weryfikacji 2026-10-10: działa, unoserver 3.7; start 5–8 s, pięć konwersji DOCX → PDF w 1 s, zatrzymanie skryptem bez pozostałych procesów; 3 przepisy paczki przechodzą.\nPułapki:\n- --user-installation wymaga ścieżki bezwzględnej (względna: „relative paths can't be expressed as file URIs”).\n- SIGTERM dla unoserver nie zawsze kończy pracę: oosplash potrafi zawisnąć z martwym soffice.bin — dobij go po PID (skrypt robi to sam).\n- Domyślne porty 2003 i 2002 bywają zajęte przez inne konta — używaj wolnych portów.\n- Równoległe konwersje do jednego serwera są wolniejsze niż kolejne.\n- unoconvert bez serwera nie zgłasza błędu, tylko czeka — zawsze timeout.\nPowiązane programy: unoconvert, libreoffice, carbone-render, pandoc, verapdf.\nPełna instrukcja: skill unoserver — /danaco-nexus/danaco-programs/katalog/skille/unoserver/SKILL.md",
       "standard": 2
+    },
+    {
+      "polecenie": "unpaper",
+      "id": "danaco-id-1268",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/unpaper",
+      "dzial": "dokumenty",
+      "do_czego": "unpaper 7.0.0: czyszczenie skanów stron przed OCR i archiwizacją - prostowanie skosu, usuwanie czarnych krawędzi, plam i szumu, centrowanie, podział rozkładówki, wsad numerowanych plików; wyjście zawsze w formacie PNM.",
+      "kiedy_uzywac": [
+        "wyprostuj skan, który krzywo wchodzi do OCR",
+        "usuń czarne brzegi i cień grzbietu ze skanu",
+        "podziel skan rozkładówki na dwie strony",
+        "wyczyść wsad zeskanowanych stron przed archiwizacją"
+      ],
+      "wywolanie": "unpaper -v --overwrite -dv 3.5 skan.png wynik.pgm",
+      "proba": "unpaper --version >/dev/null 2>&1",
+      "proba_zapisu": "printf 'P2\\n4 4\\n255\\n255 255 255 255\\n255 0 0 255\\n255 0 0 255\\n255 255 255 255\\n' > s.pgm && unpaper --overwrite s.pgm w.pgm >/dev/null && test -s w.pgm",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "unpaper",
+      "kiedy_NIE_uzywac": "Tekst ze skanu - tesseract; przeszukiwalny PDF - ocrmypdf; strony z PDF do obrazów - pdftoppm; prosty obrót o znany kąt - magick.",
+      "krotki_opis": "Czyści zeskanowane strony przed OCR i archiwizacją: prostuje skos, usuwa czarne krawędzie skanera, plamy i szum, centruje stronę, dzieli rozkładówkę na pojedyncze strony i przetwarza wsad numerowanych plików. Pierwszy wybór dla skanów z krzywą stroną, czarnymi brzegami i cieniem grzbietu; poprawkę kąta pokazuje opcja -v. Zapisuje tylko format PNM, więc PNG robi magick. Strony PDF renderuje najpierw pdftoppm, tekst czyta tesseract, a przeszukiwalny PDF składa ocrmypdf.",
+      "opis_szczegolowy": "Do czego: unpaper 7.0.0 (pakiet systemowy, /usr/bin/unpaper) poprawia obrazy zeskanowanych stron: prostowanie skosu (deskew), usuwanie czarnych krawędzi (blackfilter), filtry szumu i szarości, wykrywanie ramki, centrowanie, podział rozkładówki (--layout double, --output-pages 2), wsad ze wzorcem nazwy scan%03d.pgm. Opcje: -v pokazuje wykryty kąt, --overwrite, -dv (zakres skosu w stopniach), --dpi, --sheet-size, --pre-rotate, --no-deskew i pozostałe --no-*.\nKiedy używać: skan z krzywą stroną, czarnymi brzegami, cieniem grzbietu lub szumem przed OCR albo archiwizacją; podział skanu dwóch stron; czyszczenie wsadu numerowanych skanów.\nKiedy nie używać: OCR - tesseract; przeszukiwalny PDF ze skanu - ocrmypdf; strony z PDF do obrazów - pdftoppm; obrót o znany kąt, kadr i kontrast - magick; zdjęcie dokumentu z perspektywą - magick -distort.\nWejście i wyjście: obraz PNG, PGM, PBM lub PPM; wyjście zawsze PNM, także dla pliku nazwanego .png.\nWywołanie (przykład): unpaper -v --overwrite -dv 3.5 skan.png wynik.pgm\nTest działania: `unpaper --version` - wynik weryfikacji 2026-10-10: działa (7.0.0); 6 przepisów skilla przechodzi (skos 1,5 stopnia wykryty jako 0,019 rad, kod 1 przy istniejącym pliku wyjściowym, odrzucenie skosu 3 stopnie bez -dv, wsad trzech stron, PDF do czystych PNG).\nPułapki:\n- Wynik jest zawsze PNM; plik .png zapisany przez unpaper ma w środku PGM - zapisuj .pgm i konwertuj magick.\n- Istniejący plik wyjściowy daje błąd i kod 1 bez --overwrite.\n- Skos większy niż 1 stopień kończy się out of deviation range - NO ROTATING; użyj -dv 3.5.\n- Kąt wykrywany z krawędzi bywa mylący przy szumie i kompresji stratnej; sprawdź linię rotation average z -v i obejrzyj wynik.\n- Wzorzec %03d musi stać zarówno na wejściu, jak i na wyjściu.\nPowiązane programy: pdftoppm, magick, tesseract, ocrmypdf, pdfimages, pdftotext.\nPełna instrukcja: skill unpaper — /danaco-nexus/danaco-programs/katalog/skille/unpaper/SKILL.md",
+      "standard": 2,
+      "wersja": "7.0.0"
     },
     {
       "polecenie": "vale",

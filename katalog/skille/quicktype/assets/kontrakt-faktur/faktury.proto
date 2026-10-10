@@ -1,0 +1,77 @@
+// skill: quicktype
+// danaco-id: danaco-id-0843
+// program: quicktype
+// plik: assets/kontrakt-faktur/faktury.proto
+syntax = "proto3";
+
+package faktury.v1;
+
+enum Status {
+  STATUS_NIEOKRESLONY = 0;
+  STATUS_NOWA = 1;
+  STATUS_WYSLANA = 2;
+  STATUS_OPLACONA = 3;
+  STATUS_ANULOWANA = 4;
+  STATUS_KOREKTA = 5;
+}
+
+message Adres {
+  string ulica = 1;
+  string kod = 2;
+  string miasto = 3;
+  optional string kraj = 4;
+}
+
+message Podmiot {
+  string nazwa = 1;
+  optional string nip = 2;
+  optional string email = 3;
+  Adres adres = 4;
+}
+
+message Pozycja {
+  int32 lp = 1;
+  string nazwa = 2;
+  double ilosc = 3;
+  double cena_netto = 4;
+  string vat = 5;
+}
+
+message Faktura {
+  int64 id = 1;
+  string numer = 2;
+  Status status = 3;
+  string data_wystawienia = 4;
+  optional string termin_platnosci = 5;
+  Podmiot sprzedawca = 6;
+  Podmiot nabywca = 7;
+  repeated Pozycja pozycje = 8;
+  optional string uwagi = 9;
+  optional double rabat_procent = 10;
+  double kwota_brutto = 11;
+}
+
+message PobierzFaktureRequest {
+  int64 id = 1;
+}
+
+message PobierzFaktureResponse {
+  Faktura faktura = 1;
+}
+
+message ListaFakturRequest {
+  Status status = 1;
+  int32 limit = 2;
+}
+
+message ListaFakturResponse {
+  repeated Faktura faktury = 1;
+}
+
+service FakturyService {
+  rpc PobierzFakture(PobierzFaktureRequest) returns (PobierzFaktureResponse);
+  rpc ListaFaktur(ListaFakturRequest) returns (ListaFakturResponse);
+}
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `quicktype` · danaco-id-0843 · plik `assets/kontrakt-faktur/faktury.proto`

@@ -1,0 +1,16 @@
+{
+  "_skill": "quicktype · danaco-id-0843 · plik assets/poprawki-faktura.json",
+  "nazwy": {"Wca": "Podmiot", "Pozycje": "Pozycja", "Platnosci": "Platnosc"},
+  "ustaw": {
+    "Faktura.status": {"type": "string", "enum": ["nowa", "wyslana", "oplacona", "anulowana", "korekta"]},
+    "Faktura.metadane": {"type": "object", "additionalProperties": {"type": "string"}},
+    "Faktura.numer": {"type": "string", "pattern": "^FV/[0-9]{4}/[0-9]{4}$"},
+    "Faktura.data_wystawienia": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "Faktura.termin_platnosci": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "Podmiot.nip": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9]{10}$"}]},
+    "Adres.kod": {"type": "string", "pattern": "^[0-9]{2}-[0-9]{3}$"},
+    "Pozycja.vat": {"type": "string", "enum": ["23", "8", "5", "zw"]}
+  },
+  "wymagane": {},
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill quicktype · danaco-id-0843 · plik `assets/poprawki-faktura.json`"
+}

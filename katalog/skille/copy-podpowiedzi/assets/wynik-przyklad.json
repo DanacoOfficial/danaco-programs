@@ -1,0 +1,931 @@
+{
+ "_plik": {
+  "skill": "copy-podpowiedzi",
+  "danaco-id": "danaco-id-1069",
+  "program": "copy-podpowiedzi",
+  "plik": "assets/wynik-przyklad.json"
+ },
+ "fraza": "ekspres do kawy",
+ "zapytan": 12,
+ "fraz": 83,
+ "frazy": [
+  {
+   "fraza": "co ekspres do kawy saeco",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy delonghi jest dobry",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy krups jest dobry",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy mozna wziac na firme",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy można odkamienić kwaskiem cytrynowym",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy można odkamienić octem",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy musi być podłączony do wody",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy philips jest dobry",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy pobiera dużo prądu",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy robi kawe mrozona",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "czy ekspres do kawy z lidla jest dobry",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy cieknie",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy delonghi magnifica evo nie spienia mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy delonghi nie spienia mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy głośno pracuje",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy krups nie spienia mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy nie chce się włączyć",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy nie pobiera mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy nie pobiera wody",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy nie spienia mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "dlaczego ekspres do kawy philips nie spienia mleka",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ekspres do kawy delonghi",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy jura",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy kolbowy",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy krups",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy media expert",
+   "intencje": [
+    "nawigacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy na kapsułki",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy philips",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy saeco",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy siemens",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "ekspres do kawy z młynkiem",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "gdzie ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie ekspres do kawy w kuchni",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie kupić ekspres do kawy",
+   "intencje": [
+    "transakcyjna",
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie naprawić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie naprawić ekspres do kawy delonghi",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie naprawić ekspres do kawy krups",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie postawić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie postawić ekspres do kawy w małej kuchni",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie smarować ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "gdzie wyrzucić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile barów ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile ekspres do kawy ma wat",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile ekspres do kawy powinien mieć barów",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile ekspres do kawy zużywa prądu",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile kosztuje ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile kosztuje ekspres do kawy delonghi",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile kosztuje ekspres do kawy philips",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile kosztuje ekspres do kawy siemens",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "ile waży ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak czyścić ekspres do kawy delonghi",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak ekspres do kawy robi kawę mrożoną",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak ekspres do kawy wybrać",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak odkamienić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak odkamienić ekspres do kawy delonghi",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak odkamienić ekspres do kawy philips",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak rozebrać ekspres do kawy siemens eq6",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak uruchomić ekspres do kawy delonghi youtube",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak wyczyścić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jak wyczyścić ekspres do kawy philips",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy do 2000",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy do 3000",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy do domu",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy polecacie",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "jaki ekspres do kawy wybrać",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy czyścić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy ekspres do kawy w biedronce",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy najlepiej kupic ekspres do kawy",
+   "intencje": [
+    "transakcyjna",
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy najlepiej kupować ekspres do kawy",
+   "intencje": [
+    "transakcyjna",
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy odkamienić ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy odkamienić ekspres do kawy philips",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy powstał pierwszy ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy promocja na ekspres do kawy w biedronce",
+   "intencje": [
+    "transakcyjna",
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy wymienic ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "kiedy wynaleziono ekspres do kawy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "który ekspres do kawy jest cichy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "który ekspres do kawy jest najcichszy",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "który ekspres do kawy lepszy delonghi czy philips",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "który ekspres do kawy wybrać",
+   "intencje": [
+    "informacyjna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": true
+  },
+  {
+   "fraza": "po angielsku ekspres do kawy",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  },
+  {
+   "fraza": "po niemiecku ekspres do kawy",
+   "intencje": [
+    "ogólna"
+   ],
+   "zrodla": [
+    "google"
+   ],
+   "ile_zrodel": 1,
+   "pytanie": false
+  }
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `copy-podpowiedzi` · danaco-id-1069 · plik `assets/wynik-przyklad.json`"
+}

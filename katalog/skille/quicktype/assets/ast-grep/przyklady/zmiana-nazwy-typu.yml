@@ -1,0 +1,18 @@
+# skill: quicktype
+# danaco-id: danaco-id-0843
+# program: quicktype
+# plik: assets/ast-grep/przyklady/zmiana-nazwy-typu.yml
+# Zmiana nazwy typu w kodzie konsumentów po zmianie nazwy w poprawkach (Wca na Podmiot):
+#   ast-grep scan -r zmiana-nazwy-typu.yml -U src/
+# Importy i użycia w typach zmienia, komentarze i napisy zostawia. Zmień nazwy w regex i fix.
+id: zmiana-nazwy-typu
+language: TypeScript
+rule:
+  any:
+    - kind: identifier
+    - kind: type_identifier
+  regex: ^Wca$
+fix: Podmiot
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `quicktype` · danaco-id-0843 · plik `assets/ast-grep/przyklady/zmiana-nazwy-typu.yml`

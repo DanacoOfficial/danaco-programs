@@ -800,6 +800,33 @@
       "standard": 2
     },
     {
+      "polecenie": "optipng",
+      "id": "danaco-id-1269",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/optipng",
+      "dzial": "obraz",
+      "do_czego": "optipng 7.9.1: bezstratna optymalizacja PNG - dobór filtrów i kompresji DEFLATE, redukcja RGB do palety, głębi bitowej i alfa, naprawa uszkodzonych plików (-fix), zapis na sucho (-simulate), odczyt BMP, GIF, PNM i TIFF.",
+      "kiedy_uzywac": [
+        "odchudź PNG bez zmiany ani jednego piksela",
+        "zrzuty ekranu, ikony i grafiki UI do repozytorium lub na stronę",
+        "napraw uszkodzony albo ucięty plik PNG",
+        "sprawdź na sucho, ile PNG da się zmniejszyć"
+      ],
+      "wywolanie": "optipng -o2 -out wynik.png zrzut.png",
+      "proba": "optipng -v >/dev/null 2>&1",
+      "proba_zapisu": "printf 'P1\\n2 2\\n0 1\\n1 0\\n' > t.pbm && optipng -quiet -out t.png t.pbm && test -s t.png",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "optipng",
+      "kiedy_NIE_uzywac": "Stratnie i kilka razy mniejszy PNG - pngquant; duży wsad w wielu wątkach - oxipng; zdjęcia - mozjpeg-cjpeg, cwebp, avifenc.",
+      "krotki_opis": "Bezstratnie zmniejsza pliki PNG: dobiera filtry i kompresję DEFLATE, zamienia RGB z niewielką liczbą barw na paletę, usuwa zbędną alfa i nadmiar bitów, naprawia uszkodzone strumienie i odczytuje BMP, GIF, PNM oraz TIFF. Pierwszy wybór, gdy grafika płaska, zrzut ekranu lub ikona ma zostać piksel w piksel, a ważyć mniej. Domyślnie nadpisuje wejście. Stratną paletę robi pngquant, wielowątkowy odpowiednik to oxipng, a zdjęcia zapisuj w JPEG, WebP lub AVIF.",
+      "opis_szczegolowy": "Do czego: optipng 7.9.1 (pakiet systemowy, /usr/bin/optipng) przepakowuje PNG bez straty: próbuje filtrów wierszy i ustawień DEFLATE (-o0 do -o7, domyślnie -o2), redukuje RGB do palety, głębię bitową i alfa (wyłączane przez -nx, -nc, -np, -nb), naprawia odzyskiwalne błędy (-fix), pokazuje wynik bez zapisu (-simulate), zapisuje do pliku (-out) lub katalogu (-dir), czyta BMP, GIF, PNM i TIFF.\nKiedy używać: grafika płaska, zrzut ekranu, ikona, logo lub interfejs ma zostać piksel w piksel, a ważyć mniej; ucięty lub uszkodzony PNG; ocena potencjału zysku przed zapisem.\nKiedy nie używać: PNG może stracić kolory - pngquant, potem optipng; duży wsad w wielu wątkach - oxipng; zdjęcia - mozjpeg-cjpeg, cwebp, avifenc; zmiana wymiarów lub koloru - magick.\nWejście i wyjście: plik PNG albo BMP, GIF, PNM, TIFF; wyjście PNG w tym samym pliku (nadpisanie), w pliku -out lub w katalogu -dir.\nWywołanie (przykład): optipng -o2 -out wynik.png zrzut.png\nTest działania: `optipng -v` - wynik weryfikacji 2026-10-10: działa (7.9.1); 7 przepisów skilla przechodzi (grafika RGB z 54 kolorami 6071 -> 2665 B, bez redukcji 4501 B, -o7 bez zysku nad -o2, kod 1 dla ściętego pliku i naprawa -fix, wsad do katalogu).\nPułapki:\n- Domyślnie nadpisuje plik wejściowy bez kopii; użyj -out lub -dir.\n- -out przyjmuje jedno wejście; dla wielu plików -dir (katalog musi istnieć).\n- -fix daje poprawny, ale okrojony obraz (ucięty plik 5000 B dał 353 B z jednym kolorem) - obejrzyj wynik.\n- Wyższe poziomy niż -o2 rzadko coś dają, a wydłużają pracę kilkukrotnie; zmierz z -simulate.\n- Komunikat is already optimized i kod 0 oznaczają brak zysku, nie błąd; błąd pliku daje kod 1.\nPowiązane programy: oxipng, pngquant, magick, cwebp, avifenc, mozjpeg-cjpeg, ssimulacra2.\nPełna instrukcja: skill optipng — /danaco-nexus/danaco-programs/katalog/skille/optipng/SKILL.md",
+      "standard": 2,
+      "wersja": "7.9.1"
+    },
+    {
       "polecenie": "oxipng",
       "id": "danaco-id-0982",
       "sciezka": "/danaco-nexus/danaco-programs/bin/oxipng",

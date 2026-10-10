@@ -1,0 +1,35 @@
+# skill: bramka
+# danaco-id: danaco-id-0643
+# program: bramka
+# plik: assets/bramka.toml
+# Plik .bramka.toml w korzeniu projektu. Wszystkie klucze są opcjonalne; nieznany klucz kończy bramkę kodem 2.
+# Wartości poniżej to domyślne, poza oznaczonymi przykładami. Zmianę progu zatwierdzaj osobnym commitem z powodem.
+[bramka]
+od = "HEAD"
+# Kod wygenerowany narzędziem (nagłówek "generated"), którego nie piszesz ręcznie i nie testujesz jednostkowo.
+# Przykład: ignoruj = ["*_gen.py", "*.gen.go", "*_pb2.py", "*.generated.ts"]
+ignoruj = []
+
+[python]
+zrodla = []
+xdist_od_s = 2.0
+lint = true
+
+[js]
+lint = true
+tsc = true
+
+[go]
+vet = true
+
+[rust]
+nextest = true
+
+[jakosc]
+pokrycie_min = 100.0
+mutacje_min = 80.0
+mutacje_max = 400
+wydmuszki = "blad"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `bramka` · danaco-id-0643 · plik `assets/bramka.toml`

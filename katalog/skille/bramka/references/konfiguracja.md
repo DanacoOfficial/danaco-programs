@@ -2,14 +2,14 @@
 skill: bramka
 danaco-id: danaco-id-0643
 program: bramka
-plik: references/konfiguracja-i-integracja.md
-temat: "Wybór testów dotkniętych zmianą, pamięć podręczna, .bramka.toml, lefthook, watchexec i CI"
+plik: references/konfiguracja.md
+temat: "Wybór testów dotkniętych zmianą, pamięć podręczna i konfiguracja .bramka.toml"
 ---
 
 # Wybór testów, konfiguracja i integracja
 
 Kiedy czytać ten plik: przy pisaniu lub poprawianiu `.bramka.toml`, gdy bramka wybrała za mało
-albo za dużo testów, przy wpinaniu bramki w lefthook, watchexec albo CI i przy sprzątaniu pamięci.
+albo za dużo testów i przy sprzątaniu pamięci.
 
 ## Jak tryb szybki wybiera testy
 
@@ -99,39 +99,16 @@ hypothesis_propozycje = false
 
 Próg zmienia się w osobnym commicie z komentarzem, dlaczego (moduł generowany, kod testowany
 w E2E). Pliki wyłączone z oceny idą do `ignoruj`, nie do progów. Agent nie obniża progów, żeby
-przejść bramkę.
+przejść bramkę. Gotowy plik z komentarzami: `assets/bramka.toml`. Kod wygenerowany narzędziem (`ignoruj`):
+`integracje.md`.
 
-## lefthook
+## Haki, watchexec i CI
 
-```yaml
-pre-commit:
-  commands:
-    bramka:
-      run: bramka
-pre-push:
-  commands:
-    bramka-jakosc:
-      run: bramka --przed-scaleniem
-```
-
-Nie przekazuj `{staged_files}` — bramka sama czyta git i uwzględnia też drzewo robocze.
-
-## watchexec
-
-`bramka --czuwaj` uruchamia `watchexec -w <katalog> --restart --clear --debounce 200ms
--e py,ts,tsx,js,jsx,mjs,go,rs,toml,json -- bramka`. W trakcie pracy wystarcza tryb szybki;
-`--jakosc` uruchamiaj przed commitem.
-
-## CI
-
-```bash
-. /etc/profile.d/51-danaco-cache.sh
-bramka --pelna --json > bramka.json            # gałąź główna
-bramka --przed-scaleniem --json > bramka.json  # zgłoszenie scalenia
-```
-
-CI potrzebuje historii do merge-base (pełny klon albo `git fetch --depth=…`). Kod wyjścia
-bramki jest kodem kroku.
+Gotowe pliki: `assets/lefthook.yml` (szybka bramka przy `pre-commit`, `--przed-scaleniem` przy `pre-push`) i
+`assets/ci-github.yml`. Zasady wpięcia, w tym sprawdzony przebieg zatrzymanego commitu i uwagi o `--pelna` w CI:
+`integracje.md`. Nie przekazuj `{staged_files}`: bramka sama czyta git i uwzględnia także drzewo robocze.
+`bramka --czuwaj` uruchamia `watchexec -w <katalog> --restart --clear --debounce 200ms -e py,ts,tsx,js,jsx,mjs,go,rs,toml,json -- bramka`;
+w trakcie pracy wystarcza tryb szybki, `--jakosc` uruchamiaj przed commitem.
 
 ## Zmierzone czasy (projekt z 1200 testami po 10 ms, 32 rdzenie, 29.09.2026)
 
@@ -146,4 +123,4 @@ bramki jest kodem kroku.
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-Skill `bramka` · danaco-id-0643 · plik `references/konfiguracja-i-integracja.md`
+Skill `bramka` · danaco-id-0643 · plik `references/konfiguracja.md`

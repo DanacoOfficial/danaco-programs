@@ -1,0 +1,19 @@
+# skill: quicktype
+# danaco-id: danaco-id-0843
+# program: quicktype
+# plik: assets/lefthook.yml
+# Układ projektu: kontrakt/probki/*.json, kontrakt/poprawki.json, narzedzia/zbuduj-typy.sh i
+# narzedzia/dopracuj-schemat.py (kopie ze skilla), src/wygenerowane/ (wynik generatora, nigdy ręcznie).
+pre-commit:
+  jobs:
+    - name: wygenerowane-zgodne-z-kontraktem
+      glob:
+        - "kontrakt/**"
+        - "src/wygenerowane/**"
+      run: bash narzedzia/zbuduj-typy.sh -p kontrakt/probki -t Faktura -o src/wygenerowane -d kontrakt/poprawki.json -l ts --sprawdz
+    - name: reguly-ast-grep
+      glob: "*.ts"
+      run: ast-grep scan -c .ast-grep/sgconfig.yml --error {staged_files}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `quicktype` · danaco-id-0843 · plik `assets/lefthook.yml`

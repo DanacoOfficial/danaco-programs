@@ -1,0 +1,36 @@
+---
+skill: copy-konkurencja
+danaco-id: danaco-id-1068
+program: copy-konkurencja
+plik: assets/szablon-briefu.md
+temat: "Szablon briefu SEO-copy wypełniany po analizie konkurencji"
+---
+
+# Brief SEO-copy
+
+Kiedy używać: po analizie konkurencji i podpowiedzi klientów, przed napisaniem strony. Wypełnij każde pole, a przy polu bez dowodu wpisz „brak dowodu” zamiast zgadywać.
+
+```
+Strona: …                      Odbiorca: …                    Intencja: …
+Fraza główna: …                Frazy poboczne: …
+Stół kategorii (nie wyróżnia): …
+Wyróżniki konkurentów (z dowodami): …
+Wolne miejsce: …
+Co klient ma i potrafi udowodnić: …
+Obietnica główna: …
+Bóle i pytania klientów: …
+H1: …        Title (do 580 px): …        Meta (CTA przed 680 px): …
+Dowody (liczby, opinie, certyfikaty, źródła): …
+CTA: …       Ton: …       Cel czytelności (FOG-PL): …
+```
+
+## Kontrola po napisaniu
+
+- Czytelność: `copy-analiza` i `copy-styl`; cel nie wyższy niż u konkurencji.
+- Claimy: `copy-claimy` dla każdego superlatywu i gwarancji.
+- Title i opis: `copy-serp` dla każdego wariantu.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `copy-konkurencja` · danaco-id-1068 · plik `assets/szablon-briefu.md`

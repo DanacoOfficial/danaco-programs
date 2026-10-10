@@ -59,7 +59,7 @@ Zasada: wyłączaj kontrolę lokalnie, w teście, który tego wymaga, z komentar
 - Profil `ci`: `derandomize=True`, `deadline=None` (maszyny CI bywają wolne), `print_blob=True`; błąd w CI jest powtarzalny lokalnie.
 - Długie przebiegi (`noc`) uruchamiaj z `nice -n 10`, `timeout` i `-n` najwyżej 4; zapisuj bazę kontrprzykładów w trwałym katalogu.
 - Własny `pytest.ini` w katalogu testów (albo `pyproject.toml`): pytest bierze konfigurację z najbliższego katalogu nadrzędnego i ostrzega o opcjach, których środowisko nie zna.
-- Wersje: biblioteka w środowisku `narzedzia` to 6.168.3, a polecenie `hypothesis` pochodzi z systemowego Pythona (6.151.5): blob `reproduce_failure` z jednej wersji nie zadziała w drugiej.
+- Wersje: biblioteka i polecenie `hypothesis` pochodzą z tego samego środowiska `narzedzia` (6.168.3); blob `reproduce_failure` działa tylko w tej samej wersji Hypothesis, w której powstał.
 
 ---
 

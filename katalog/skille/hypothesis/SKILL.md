@@ -22,7 +22,7 @@ Test przykładowy sprawdza to, co autor przewidział. Test właściwościowy opi
 | biblioteka | Hypothesis 6.168.3 w środowisku `narzedzia` (`/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python`, Python 3.13) |
 | uruchomienie | `$P -m pytest -q`; w środowisku są pytest 9.1.1 i pytest-xdist |
 | baza kontrprzykładów | `HYPOTHESIS_STORAGE_DIRECTORY` = `/danaco-nexus/danaco-cache/konta/<konto>/xdg/hypothesis`, nie katalog projektu |
-| polecenie `hypothesis` | CLI z pakietu systemowego Pythona w wersji 6.151.5; `hypothesis write` (ghostwriter) wymaga pakietu `black`, którego nie ma, więc kończy się instrukcją instalacji |
+| polecenie `hypothesis` | nakładka `bin/hypothesis` uruchamia CLI ze środowiska `narzedzia` (6.168.3, ta sama wersja co biblioteka); `hypothesis write` (ghostwriter) działa — `black` jest w środowisku |
 | dodatki | `hypothesis.extra.numpy` i `pytz` nie działają (brak numpy i pytz w środowisku) |
 
 Zależności projektu muszą być w środowisku `narzedzia` albo w PYTHONPATH; projekt z własnym venv uruchamiaj jego `python -m pytest` (Hypothesis musi być w nim zainstalowany).
@@ -231,7 +231,7 @@ python3 "$SKILL_DIR/scripts/propozycja-testu.py" modul.py zlicz | grep -c "@give
 | właściwość zawsze zielona, a błąd jest | generator nie trafia w wąskie okno przy progu | okno wokół stałych z kodu, `st.one_of` z przykładami granicznymi |
 | kontrprzykład nieczytelny | wejście zbyt ogólne | węższa strategia, `@example` z rozpoznanym przypadkiem |
 | katalog `.hypothesis` w projekcie | domyślna baza | `settings(database=...)` albo `HYPOTHESIS_STORAGE_DIRECTORY`, wpis w `.gitignore` |
-| `hypothesis write` kończy się prośbą o `black` | brak pakietu w środowisku | pisz testy ręcznie, szkielet daje `scripts/propozycja-testu.py` |
+| test z `hypothesis write` przechodzi, a błąd jest | ghostwriter daje fuzz bez asercji (sprawdza tylko brak wyjątku) | dopisz właściwość z wymagań i zawęź strategie (np. `st.floats()` daje `nan` i `inf`) |
 | `PytestConfigWarning` o nieznanych opcjach | pytest.ini z katalogu nadrzędnego | własny `pytest.ini` w katalogu testów |
 
 ## Pliki paczki
@@ -240,7 +240,7 @@ python3 "$SKILL_DIR/scripts/propozycja-testu.py" modul.py zlicz | grep -c "@give
 - `references/wzorce-wlasciwosci.md` — round-trip, niezmiennik, idempotentność, wyrocznia, metamorfizm, testy stanowe z przykładami błędów, które znajdują; sięgnij, gdy nie wiesz, jaką właściwość napisać.
 - `references/ustawienia-i-diagnoza.md` — settings, profile, health checks, deadline, baza, seed, `reproduce_failure`, statystyki, ścieżka CI; sięgnij, gdy test jest niestabilny, wolny albo wpinasz go w potok.
 - `scripts/uruchom-wlasciwosci.sh` — uruchomienie z profilem, statystykami i limitami serwera.
-- `scripts/propozycja-testu.py` — szkielet testu z sygnatury funkcji (zamiennik ghostwritera).
+- `scripts/propozycja-testu.py` — szkielet testu z sygnatury funkcji z polskimi nazwami właściwości; `hypothesis write modul.funkcja` daje szkielet ghostwritera (fuzz, round-trip, idempotentność).
 - `assets/test_wzorzec.py` — wzorcowy plik testów: round-trip, niezmiennik, wyrocznia, strategia złożona, `assume`.
 - `assets/conftest.py` — profile `dev`, `szybki`, `ci`, `noc`.
 

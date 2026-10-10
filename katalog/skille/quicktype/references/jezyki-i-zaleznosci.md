@@ -3,64 +3,110 @@ skill: quicktype
 danaco-id: danaco-id-0843
 program: quicktype
 plik: references/jezyki-i-zaleznosci.md
-temat: "Języki docelowe quicktype, zależności wygenerowanego kodu, Zod i Python, strategia próbek"
+temat: "Języki docelowe quicktype: zależności wygenerowanego kodu, opcje według języka, zachowanie typów, rozmiar wyniku"
 ---
 
-# Języki docelowe i zależności wygenerowanego kodu
+# Języki docelowe: zależności, opcje i zachowanie typów
 
-Kiedy czytać ten plik: gdy generujesz kod dla języka innego niż TypeScript, gdy wygenerowany kod
-nie kompiluje się albo nie importuje, i gdy dobierasz próbki danych do wnioskowania typów.
+Kiedy czytać ten plik: gdy generujesz kod dla języka innego niż TypeScript, gdy wygenerowany kod nie
+kompiluje się albo nie importuje, gdy ten sam kontrakt ma działać w dwóch językach, i gdy dobierasz
+konwerter ścisły albo tolerancyjny.
 
 ## Zależności według języka
 
-Pierwsze wiersze wygenerowanego pliku mówią, czego potrzebuje — przeczytaj je przed przekazaniem
-kodu do projektu.
+Pierwsze wiersze wygenerowanego pliku mówią, czego potrzebuje. Przeczytaj je przed oddaniem kodu.
 
 | Język (`-l`) | Zależność | Uwaga |
 |---|---|---|
-| `ts` | brak | klasa `Convert` z walidacją `cast`/`transform`; `--just-types` — same interfejsy |
+| `ts` | brak | klasa `Convert` z walidacją w czasie działania; `--just-types` daje same interfejsy |
 | `typescript-zod` | pakiet `zod` 3 | schematy `z.object`, typ przez `z.infer`; w Deno import `npm:zod@3` |
+| `typescript-effect-schema` | pakiet `effect` | schematy Effect |
 | `python` | `python-dateutil`, gdy są daty | sprawdzanie typów przez `assert` (znika przy `python -O`); `--no-date-times` usuwa zależność |
-| `go` | brak (`encoding/json`) | funkcja `Unmarshal<Typ>` |
+| `go` | brak (`encoding/json`) | funkcja `Unmarshal<Typ>` i metoda `Marshal` |
 | `rust` | `serde`, `serde_json` z `derive` | `cargo add serde serde_json --features serde/derive` |
 | `kotlin` | Jackson (`jackson-module-kotlin`) | inne: `--framework klaxon` albo `kotlinx` |
-| `csharp` | brak — domyślnie System.Text.Json | `--framework NewtonSoft` wymaga pakietu Newtonsoft.Json |
+| `csharp` | brak, domyślnie System.Text.Json | `--framework NewtonSoft` wymaga pakietu Newtonsoft.Json |
 | `swift` | brak (`Codable`) | |
 | `java` | Jackson (importy w `Converter.java`) | wiele plików: klasa na plik i `Converter.java` |
-| `ruby` | gemy `dry-struct`, `dry-types` | bez nich kod się nie uruchomi |
-| `cplusplus` | nagłówek `nlohmann/json` (`json.hpp`) | biblioteka nagłówkowa |
-| `schema` | — | JSON Schema draft-06 z `definitions` |
+| `cplusplus` | nagłówek `nlohmann/json` | biblioteka nagłówkowa |
+| `schema` | brak | JSON Schema draft-06 z `definitions` |
 
-Pełna lista języków: `quicktype --help` (sekcja języków docelowych).
+Pełna lista języków (27): `quicktype --help`, sekcje „Options for ...”.
 
-## Strategia próbek
+## Rozmiar wyniku z jednego schematu
 
-1. Zbierz kilka prawdziwych odpowiedzi, nie jedną — pole zawsze `null` w jedynej próbce daje typ
-   najogólniejszy (`interface{}` w Go, `Option<serde_json::Value>` w Rust, `unknown` w TS) i
-   komunikat `Issue in line N: The only value for this in the input is null`.
-2. Pole obecne tylko w części próbek staje się opcjonalne (`telefon?: string`, w schemacie poza
-   `required`).
-3. Wartości różnego typu w różnych próbkach dają unię (`number | null`) — sprawdź, czy to cecha
-   danych, czy błąd dostawcy (np. liczba podana jako napis).
-4. Wyliczenia (`status: "nowe" | "wyslane"`) quicktype zgaduje tylko przy powtarzających się
-   wartościach; reguły biznesowe dopisz w JSON Schema i generuj z niej (`-s schema`).
+Ten sam schemat dopracowany (6 typów, 34 pola), wiersze wyniku:
 
-## Wykrywanie zmian kontraktu
+| Język | Wiersze |
+|---|---|
+| Zod | 70 |
+| Go | 85 |
+| Rust | 119 |
+| Kotlin (Jackson) | 172 |
+| TypeScript z konwerterami | 277 |
+| Python | 244 |
+| Swift | 359 |
+| C# | 368 |
+| Java | 372 (8 plików) |
+| C++ | 584 |
 
-```bash
-quicktype -l schema stare/*.json --top-level Zamowienie -o stary.schema.json
-quicktype -l schema stare/*.json nowe/*.json --top-level Zamowienie -o nowy.schema.json
-diff <(jq -S . stary.schema.json) <(jq -S . nowy.schema.json)
-```
+Wygenerowano wszystkie bez błędów; kompilację sprawdzono dla TypeScript, Go, Pythona i Rusta
+(`references/pomiary.md`). Pozostałe języki generują się poprawnie, ale ich kompilator i biblioteki
+dodatkowe sprawdź przed oddaniem.
 
-Nowe `anyOf` (np. `integer | string`) albo pole znikające z `required` oznacza zmianę formatu
-po stronie dostawcy — zdecyduj, czy to błąd API, zanim wygenerujesz typy z nowych próbek.
+## Opcje według języka (z `quicktype --help`)
 
-## GraphQL
+| Język | Opcje, które zmieniają kod na lepszy |
+|---|---|
+| TypeScript | `--nice-property-names` (camelCase w typie, nazwy drutu w JSON zostają; sprawdzone w obie strony), `--runtime-typecheck-ignore-unknown-properties` (tolerancja na nowe pola), `--converters all-objects` (`Convert.toPodmiot` dla każdego typu), `--prefer-types`, `--readonly`, `--acronym-style` |
+| Go | `--package NAZWA` (inaczej `main`), `--omit-empty`, `--field-tags` (np. dla `db`, `yaml`), `--multi-file-output`, `--just-types-and-package` |
+| Rust | `--visibility public`, `--derive-partial-eq`, `--skip-serializing-none`, `--density dense`, `--integer-type` |
+| Python | `--python-version`, `--pydantic-base-model` (klasy `BaseModel`, wymaga pakietu pydantic; sprawdzono generowanie), `--no-nice-property-names` |
+| C# | `--number-type decimal` (kwoty), `--framework`, `--check-required`, `--namespace`, `--array-type list` |
+| Kotlin | `--framework`, `--package` |
+| ogólne | `--top-level`, `--no-enums`, `--no-date-times`, `--no-integer-strings`, `--no-boolean-strings`, `--no-uuids`, `--alphabetize-properties` |
 
-`quicktype -s graphql --graphql-schema schemat-introspekcji.json zapytanie.graphql -l ts` generuje
-typy wyniku zapytania. Schemat introspekcji można pobrać `--graphql-introspect URL` (wymaga sieci
-i zwykle nagłówka autoryzacji `--http-header`).
+## Zachowanie tych samych danych w różnych językach
+
+Ten sam kontrakt nie zachowuje się w każdym języku tak samo. Zmierzone na trzech odpowiedziach
+(bez pola `numer`, z nowym polem, z `kwota_brutto` jako napisem) oraz na typach pól:
+
+| Zagadnienie | TypeScript | Zod | Go | Python | Rust |
+|---|---|---|---|---|---|
+| brak pola wymaganego | odrzucone | odrzucone | **przyjęte** | odrzucone (`assert`) | odrzucone |
+| nowe pole w odpowiedzi | odrzucone (tryb tolerancyjny przyjmuje) | przyjęte | przyjęte | przyjęte | przyjęte |
+| zły typ pola | odrzucone | odrzucone | odrzucone | odrzucone (`assert`) | odrzucone |
+| napis `"12"` (próbka) | `string` | `string` | `string` | `int`, jeśli nie `--no-integer-strings` | `String` |
+| data `RRRR-MM-DD` (format `date`) | `Date` | `string` | `string` | `datetime` | `String` |
+| data i godzina (`date-time`) | `Date` | `Date` | `time.Time` | `datetime` | `String` |
+
+Wnioski: (1) kontrakt, który ma działać w dwóch językach, generuj z **jednego schematu** dopracowanego
+poprawkami, nie z próbek osobno dla każdego; (2) Go przyjmuje odpowiedź bez pola wymaganego (pole dostaje wartość zerową), więc
+`jsonschema` w testach zostaje tam jedynym egzekutorem `required`; (3) pole daty
+bez godziny opisz napisem ze wzorcem w poprawkach, a nie formatem `date`.
+
+## Konwerter ścisły czy tolerancyjny (TypeScript)
+
+| Tryb | Opcja | Kiedy |
+|---|---|---|
+| ścisły (domyślny) | brak | testy kontraktu, monitoring zmian dostawcy: każde nowe pole ma być widoczne |
+| tolerancyjny | `--runtime-typecheck-ignore-unknown-properties` | produkcja: dostawca dodaje pole, program ma działać |
+| bez walidacji | `--no-runtime-typecheck` | tylko wewnątrz systemu po wcześniejszej walidacji; nie na granicy |
+
+Zmierzone: odpowiedź z jednym nowym polem została odrzucona przez konwerter ścisły i przyjęta przez
+tolerancyjny.
+
+## Rust: zależności w pamięci konta
+
+`cargo build --offline` powiódł się w pamięci konta, w której były `serde` i `serde_json` (z `derive`).
+Gdy ich brak, `cargo add` wymaga sieci; zapisz wtedy w raporcie „kompilacji Rusta nie sprawdzono”
+zamiast oddawać kod bez próby.
+
+## Kotlin, Java, C#, Swift, C++
+
+Generują się bez ostrzeżeń z dopracowanego schematu. Przed oddaniem uruchom kompilator docelowego
+projektu i dopisz brakującą zależność z nagłówka pliku. Pola z `pattern` nie są egzekwowane w żadnym z
+tych języków; egzekwuje je `jsonschema` w testach.
 
 ---
 
