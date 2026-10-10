@@ -1,6 +1,6 @@
 ---
 name: evidence-nowy
-description: "Evidence 40, generator raportów danych w SQL i Markdown (polecenie evidence-nowy zakłada projekt z szablonu serwera): zapytania na DuckDB, CSV albo PostgreSQL i komponenty BarChart, LineChart, DataTable, Value, Dropdown budują statyczną stronę z wykresami do wystawienia bez serwera aplikacji. Sięgaj po ten skill, gdy zlecenie brzmi: zrób raport sprzedaży jako stronę, pulpit danych z SQL, statyczny raport do wysłania klientowi, strona z wykresami z CSV, Evidence. Uczy wykrywać ciche błędy zapytań (build kończy się kodem 0 mimo błędów) i formatować liczby po polsku. Raport z JavaScriptem i Observable Plot to observable, interaktywny pulpit z logowaniem to metabase."
+description: "Evidence 40, raport dla klienta lub zarządu z zapytań SQL na DuckDB, CSV albo PostgreSQL, zbudowany do statycznej strony (polecenie evidence-nowy zakłada projekt z szablonu serwera). Uczy struktury raportu (wniosek najpierw, potem dowód), komponentów (tabele, wykresy, wartości w tekście, filtr), polskich formatów liczb, kwot i miesięcy (fmt w Evidence daje angielski zapis), pułapek zmierzonych na zbudowanej stronie (sort osi, comparison w BigValue, ciche błędy zapytań przy kodzie 0 budowy) oraz oceny wyglądu zrzutem w 375 i 1280 px. Sięgaj, gdy zlecenie brzmi: raport sprzedaży jako strona, raport z SQL dla klienta, pulpit danych bez serwera, strona z wykresami z CSV, Evidence. Raport z liczbami w zdaniach i SQL to evidence-nowy; pulpit z własnymi wykresami w JavaScripcie (Plot, D3) to observable; przygotowanie danych to duckdb; pulpit z logowaniem to metabase."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie evidence-nowy, budowa przez npm w katalogu projektu; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -34,13 +34,31 @@ kolumn: używaj agregatów zamiast surowych rekordów.
 
 | Potrzeba | Program |
 |---|---|
-| raport z SQL, typowe wykresy i tabele, filtr rozwijany | `evidence-nowy` |
-| nietypowe wizualizacje, pełna kontrola w JS (Plot, D3), dane z ładowarek | `observable` |
+| raport tekstowy: wniosek i liczby w zdaniach, zapytania SQL, typowe wykresy i tabele, filtr rozwijany | `evidence-nowy` |
+| pulpit z własnymi wykresami, nietypowa wizualizacja, pełna kontrola w JS (Plot, D3), dane z ładowarek | `observable` (paczka wiodąca dziedziny `dane`: dobór formy, paleta, układ, zrzut) |
+| przygotowanie, czyszczenie i agregacja danych przed raportem | `duckdb` (nie powtarzaj jego wiedzy: SQL, okna, CSV, Parquet, polskie dane) |
 | pulpit z logowaniem, uprawnieniami, dane na żywo z bazy | `metabase` |
 | aplikacja z interakcją w Pythonie | `python-analiza` (Streamlit), `marimo` |
 | jednorazowy wykres do dokumentu | `python-dane` (matplotlib) |
 | raport z tekstem i kodem w formacie dokumentu | `quarto` |
-| przygotowanie i agregacja danych przed raportem | `duckdb` |
+
+Reguła rozstrzygająca: czy odbiorca ma przeczytać zdania z liczbami (Evidence), czy oglądać wykresy, które wymagają
+własnego układu i interakcji (`observable`)? Mieszanka: dane agreguj w `duckdb`, wnioski i tabele zrób w Evidence, a
+zaawansowany wykres w osobnym raporcie `observable`. Zasady koloru, doboru formy wykresu i ocenę zrzutu w pełnej wersji masz w
+`observable/references/` (`kolor-i-dostepnosc.md`, `dobor-formy-wykresu.md`); tu są tylko te elementy, które zmierzono w Evidence.
+
+## 2a. Jak myśleć o zadaniu i pętla pracy
+
+Model zwykle zaczyna od zapytań i tabeli, a wniosek dopisuje na końcu; angielskie `fmt` zostawia bez sprawdzenia, ufa kodowi 0
+budowy i nie ogląda wyniku. Pętla w tej paczce:
+
+1. **Wniosek** (`references/struktura-raportu.md`): odpowiedź na pytanie ze zlecenia w jednym zdaniu z liczbą z danych.
+2. **Dane i zapytania:** wskaźniki w jednym wierszu, agregaty w SQL (`duckdb` do przygotowania).
+3. **Szkielet:** `bash $SKILL_DIR/scripts/nowy-raport.sh KATALOG [dane.csv]` zakłada projekt ze wzorcem (wniosek, kafelki, wykres, filtr, tabela, paleta Okabe-Ito).
+4. **Formaty po polsku** (`references/polskie-formaty.md`): `fmt` jest angielski; używaj `{zl(...)}`, kolumn tekstowych i `echartsOptions`.
+5. **Komponenty i pułapki** (`references/komponenty-i-pulpit.md`): sort osi, `comparison`, `swapXY`, margines osi, filtr.
+6. **Bramka i zrzut:** `bash $SKILL_DIR/scripts/zbuduj-i-sprawdz.sh KATALOG`, obejrzyj PNG w 375 i 1280 px (Read), popraw (`references/kryteria-i-bledy.md`).
+7. **Oddanie:** `build/` z datą danych; serwery podglądu zatrzymane po PID.
 
 ## 3. Instalacja, ścieżki i rozmiar
 
@@ -349,6 +367,20 @@ test -s build/index.html && echo budowa-ok
 Przebieg odtwarza sprawdzoną ścieżkę: założenie projektu w kilku sekundach, `npm run sources` w około sekundę i
 `npm run build` w kilkadziesiąt sekund. Strona zastępuje stronę główną szablonu.
 
+**Przepis 17. Wzorzec raportu: szkielet, budowa, bramka i zrzuty**
+
+```bash przepis
+bash $SKILL_DIR/scripts/nowy-raport.sh wzorzec-ev
+bash $SKILL_DIR/scripts/zbuduj-i-sprawdz.sh wzorzec-ev zrzuty
+ls wzorzec-ev/zrzuty
+# oczekiwane: razem błędów: 0
+# oczekiwane: index-1280.png
+# limit: 900
+```
+
+Dane przykładowe pochodzą z paczki `observable`; skrypt kończy się kodem 1 przy błędzie zapytania, angielskim separatorze
+w treści, `NaN`, pustym wykresie albo przewijaniu poziomym. Zrzuty obejrzyj narzędziem Read.
+
 **Przepis 14. Budowa z trybem strict**
 
 ```bash przepis-bez-uruchomienia
@@ -380,6 +412,7 @@ cd raport-ev && npm run sources
 | każda strona: `Table with name … does not exist!` | źródła nie zapisały Parquet | punkt wyżej; `npm run sources` przed `build` |
 | build kończy się kodem 0, a w raporcie czerwone ramki | błędy zapytań nie przerywają budowy | `scripts/sprawdz-log-budowy.sh` i przegląd w przeglądarce |
 | `SELECT clause without selection list` w logu | zapytanie zależne od filtra | oczekiwane; sprawdź w przeglądarce |
+| `(parse-error) Unexpected token` w budowie, strona z kluczem `danaco-id:` w front matter | Evidence zamienia klucze front matter na zmienne JS, a myślnik w nazwie jest błędem | w front matter tylko klucze z liter, cyfr i `_` (`title`, `sidebar`, `hide_toc`) |
 | liczby `775,954.54` | format angielski w `fmt` | formatowanie w SQL (`format-pl.py`) |
 | katalog docelowy już istnieje | `evidence-nowy` wymaga nieistniejącego katalogu | podaj nową nazwę |
 | 700 MB w `$TMPDIR` | projekt założony w katalogu tymczasowym | zakładaj w katalogu projektu |
@@ -436,9 +469,19 @@ Evidence ma gotowe komponenty. Pełną kontrolę w JS daje `observable`.
 
 ## 11. Pliki paczki
 
+- `references/struktura-raportu.md` — sięgnij przed pierwszym zapytaniem: układ strony (wniosek, kontekst, wskaźniki, dowód, źródło), decyzje wyglądu.
+- `references/polskie-formaty.md` — sięgnij przy każdej liczbie i dacie: pomiar `fmt`, gotowe funkcje, oś czasu i oś liczbowa po polsku.
+- `references/komponenty-i-pulpit.md` — sięgnij przy doborze komponentu, filtrze, kolorze i gdy wykres pokazuje co innego niż zapytanie.
+- `references/kryteria-i-bledy.md` — sięgnij po budowie i przed oddaniem: progi, lista kontrolna, błędy typowe agenta.
 - `references/zrodla-i-polecenia-npm.md` — sięgnij przy dodawaniu źródła danych, wyborze skryptu npm, naprawie katalogu HOME dla DuckDB, hostowaniu i aktualizacji danych.
-- `scripts/sprawdz-log-budowy.sh` — liczy błędy zapytań i brakujące tabele w logu budowy; użyj po każdym `npm run build`.
+- `scripts/nowy-raport.sh` — zakłada projekt i nakłada wzorzec raportu z danymi własnymi albo przykładowymi.
+- `scripts/zbuduj-i-sprawdz.sh` — jedna bramka: źródła, budowa, log, `lang="pl"`, zrzuty i pomiar; użyj po każdej edycji stron.
+- `scripts/kontrola-raportu.mjs` — zrzuty w 375 i 1280 px i pomiary na zbudowanej stronie (separatory, `NaN`, puste wykresy, przewijanie).
+- `scripts/sprawdz-log-budowy.sh` — liczy błędy zapytań i brakujące tabele w logu budowy.
 - `scripts/format-pl.py` — formatuje liczby po polsku; użyj do wzorca zapisu kwot i do kontroli wyniku.
+- `assets/wzorzec-raportu/pages/index.md` — sięgnij przy pisaniu strony: wniosek z liczbami z danych, kafelki, wykres z filtrem, ranking, tabela po polsku, źródło.
+- `assets/wzorzec-raportu/evidence.config.yaml` — sięgnij przy motywie: paleta Okabe-Ito, kolor główny, jasny wariant bez przełącznika.
+- `assets/wzorzec-raportu/sources/faktury/connection.yaml` — sięgnij przy nowym źródle CSV: opis źródła, do którego trafia `zamowienia.csv`.
 
 ---
 

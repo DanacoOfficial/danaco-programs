@@ -1,0 +1,76 @@
+# skill: evidence-nowy
+# danaco-id: danaco-id-0131
+# program: evidence-nowy
+# plik: assets/wzorzec-raportu/evidence.config.yaml
+appearance:
+  default: light
+  switcher: false
+
+theme:
+  colorPalettes:
+    default:
+      light:
+        - "#0072B2"
+        - "#E69F00"
+        - "#009E73"
+        - "#CC79A7"
+        - "#56B4E9"
+        - "#D55E00"
+        - "#F0E442"
+        - "#8a8f98"
+      dark:
+        - "#0072B2"
+        - "#E69F00"
+        - "#009E73"
+        - "#CC79A7"
+        - "#56B4E9"
+        - "#D55E00"
+        - "#F0E442"
+        - "#8a8f98"
+  colorScales:
+    default:
+      light:
+        - "#ADD8E6"
+        - "#00008B"
+      dark:
+        - "#ADD8E6"
+        - "#00008B"
+  colors:
+    primary:
+      light: "#0072B2"
+      dark: "#3b82f6"
+    accent:
+      light: "#c2410c"
+      dark: "#fdba74"
+    base:
+      light: "#ffffff"
+      dark: "#09090b"
+    info:
+      light: "#0284c7"
+      dark: "#38bdf8"
+    positive:
+      light: "#16a34a"
+      dark: "#4ade80"
+    warning:
+      light: "#f8c900"
+      dark: "#fbbf24"
+    negative:
+      light: "#dc2626"
+      dark: "#f87171"
+
+plugins:
+  components:
+    # This loads all of evidence's core charts and UI components
+    # You probably don't want to edit this dependency unless you know what you are doing
+    "@evidence-dev/core-components": {}
+
+  datasources:
+    # You can add additional datasources here by adding npm packages. 
+    # Make to also add them to `package.json`.
+    "@evidence-dev/csv": { }
+    "@evidence-dev/duckdb": { }
+    "@evidence-dev/postgres": { }
+    "@evidence-dev/sqlite": { }
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `evidence-nowy` · danaco-id-0131 · plik `assets/wzorzec-raportu/evidence.config.yaml`
