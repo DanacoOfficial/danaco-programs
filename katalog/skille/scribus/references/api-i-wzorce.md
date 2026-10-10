@@ -10,9 +10,12 @@ temat: "API modułu scribus: stałe papieru i jednostek, kolory, ramki, tekst, o
 
 ## Kiedy czytać ten plik
 
-Sięgnij tu, gdy piszesz własny skrypt składu (nie wystarcza wzór `scripts/ulotka.py`): potrzebujesz
+Sięgnij tu, gdy piszesz własny skrypt składu (nie wystarczają wzory z `scripts/`, opisane w `wzory-dokumentow.md`): potrzebujesz
 stałych papieru, funkcji ramek i tekstu, kolumn i przepływu tekstu, warstw, ustawień `PDFfile` albo
 pętli katalogu z danych. Opisy funkcji zgadzają się z `__doc__` Scribusa 1.6.6 na serwerze.
+
+Gotowe funkcje na tym API (dokument w mm ze spadem, style, ramki z polską typografią, kontrola przepełnienia, eksport PDF/X)
+są w `scripts/skladlib.py`; surowe API poniżej służy, gdy trzeba zrobić coś, czego biblioteka nie obejmuje.
 
 ## Dokument i jednostki
 
@@ -55,6 +58,9 @@ Wartości CMYK dla koloru RGB marki i ocenę, czy mieści się w gamucie druku, 
 | `createRect(x, y, w, h)`, `createText(…)`, `createImage(…)` | nowe ramki, zwracają nazwę obiektu |
 | `setText(tekst, r)`, `setFontSize(pt, r)`, `setFont(nazwa, r)` | treść i krój; nazwa kroju z `getFontNames()` (np. `Inter Bold`) |
 | `setLineSpacing(pt, r)`, `setTextAlignment(scribus.ALIGN_BLOCK, r)` | interlinia, wyrównanie |
+| `createCharStyle`, `createParagraphStyle`, `setParagraphStyle(nazwa, r)` | style znaków i akapitu (wzór: `skladlib.styl_akapitu`) |
+| `textOverflows(r)`, `getTextLines(r)`, `hyphenateText(r)` | przepełnienie ramki, liczba wierszy, dzielenie wyrazów |
+| `setBleeds(l, p, g, d)` | spad dokumentu w jednostce dokumentu |
 | `setColumns(n, r)`, `setColumnGap(mm, r)` | kolumny w ramce |
 | `linkTextFrames(r1, r2)` | przepływ długiego tekstu przez ramki i strony |
 | `loadImage(sciezka, r)`, `setScaleImageToFrame(True, True, r)` | obraz dopasowany proporcjonalnie do ramki |

@@ -1,0 +1,52 @@
+{
+  "skill": "scribus",
+  "danaco-id": "danaco-id-0607",
+  "program": "scribus",
+  "plik": "assets/papier-firmowy.json",
+  "firma": "Kalina",
+  "nadawca": "Pracownia Ceramiki Kalina · ul. Rynek 12/3 · 24-120 Kazimierz Dolny",
+  "adresat": [
+    "Gminny Ośrodek Kultury",
+    "Pani Maria Wrona",
+    "ul. Lubelska 4",
+    "24-120 Kazimierz Dolny"
+  ],
+  "miejscowosc_data": "Kazimierz Dolny, 12 października 2026",
+  "temat": "Oferta warsztatów ceramicznych na rok szkolny 2026/2027",
+  "tresc": [
+    "Szanowna Pani,",
+    "w nawiązaniu do rozmowy z 3 października przesyłam ofertę cyklu warsztatów ceramicznych dla dzieci i młodzieży. Zajęcia odbywają się w pracowni, w grupach do ośmiu osób, a cena obejmuje glinę, szkliwa i wypał.",
+    "Chętnie przyjadę do Ośrodka, żeby pokazać próbki prac i omówić harmonogram. Proszę o wskazanie dogodnego terminu w ciągu dwóch tygodni."
+  ],
+  "podpis": "Z poważaniem\nAnna Zielińska",
+  "stopka": [
+    [
+      "Pracownia Ceramiki Kalina",
+      "ul. Rynek 12/3",
+      "24-120 Kazimierz Dolny"
+    ],
+    [
+      "NIP 000-000-00-00",
+      "REGON 000000000"
+    ],
+    [
+      "anna@kalina-ceramika.example",
+      "+48 600 100 200",
+      "kalina-ceramika.example"
+    ]
+  ],
+  "kolor_znaku": [
+    0,
+    78,
+    70,
+    8
+  ],
+  "kolor_tekstu": [
+    0,
+    0,
+    0,
+    90
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `scribus` · danaco-id-0607 · plik `assets/papier-firmowy.json`"
+}

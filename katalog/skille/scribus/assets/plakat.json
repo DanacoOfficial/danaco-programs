@@ -1,0 +1,35 @@
+{
+  "skill": "scribus",
+  "danaco-id": "danaco-id-0607",
+  "program": "scribus",
+  "plik": "assets/plakat.json",
+  "tytul": "Żniwa\nsłów",
+  "podtytul": "Festiwal literatury i rzemiosła książki",
+  "termin": "12–14 września 2027",
+  "miejsce": "Kazimierz Dolny, Rynek i Spichlerz",
+  "szczegoly": [
+    "Trzy dni spotkań z autorami, warsztaty introligatorskie i drukarskie, targ małych wydawnictw.",
+    "Wstęp na wydarzenia plenerowe wolny. Warsztaty: zapisy do 1 września."
+  ],
+  "adres_www": "zniwaslow.example",
+  "kolor_tla": [
+    90,
+    70,
+    0,
+    65
+  ],
+  "kolor_tytulu": [
+    0,
+    0,
+    3,
+    0
+  ],
+  "kolor_akcentu": [
+    0,
+    30,
+    95,
+    0
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `scribus` · danaco-id-0607 · plik `assets/plakat.json`"
+}

@@ -1,0 +1,34 @@
+{
+  "skill": "scribus",
+  "danaco-id": "danaco-id-0607",
+  "program": "scribus",
+  "plik": "assets/wizytowka.json",
+  "firma": "Pracownia\nCeramiki Kalina",
+  "litera": "K",
+  "osoba": "Anna Zielińska",
+  "funkcja": "Ceramiczka, prowadząca pracownię",
+  "telefon": "+48 600 100 200",
+  "email": "anna@kalina-ceramika.example",
+  "www": "kalina-ceramika.example",
+  "adres": "ul. Rynek 12/3, 24-120 Kazimierz Dolny",
+  "kolor_tla": [
+    0,
+    78,
+    70,
+    8
+  ],
+  "kolor_znaku": [
+    0,
+    12,
+    45,
+    0
+  ],
+  "kolor_tekstu": [
+    0,
+    0,
+    0,
+    100
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `scribus` · danaco-id-0607 · plik `assets/wizytowka.json`"
+}

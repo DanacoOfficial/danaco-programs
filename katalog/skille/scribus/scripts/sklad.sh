@@ -8,6 +8,7 @@
 # odfiltrowany szum Qt i czcionek oraz kod wyjścia 1 przy wyjątku w skrypcie (Scribus kończy się wtedy kodem 0).
 # Użycie: sklad.sh skrypt.py [argumenty skryptu...]
 set -euo pipefail
+export SKLAD_BIBLIOTEKA=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 [ $# -ge 1 ] || { echo "użycie: $0 skrypt.py [argumenty...]" >&2; exit 2; }
 skrypt=$(realpath "$1"); shift
 export SKLAD_KATALOG=$PWD

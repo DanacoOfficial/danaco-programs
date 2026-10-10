@@ -1,0 +1,57 @@
+{
+  "skill": "scribus",
+  "danaco-id": "danaco-id-0607",
+  "program": "scribus",
+  "plik": "assets/katalog.json",
+  "tytul": "Naczynia\njesień 2026",
+  "podtytul": "Katalog serii toczonych ręcznie\nPracownia Ceramiki Kalina",
+  "kolor_tla": [
+    90,
+    70,
+    0,
+    60
+  ],
+  "kolor_tytulu": [
+    0,
+    0,
+    3,
+    0
+  ],
+  "kolor_akcentu": [
+    0,
+    30,
+    95,
+    0
+  ],
+  "kolor_tekstu": [
+    0,
+    0,
+    0,
+    90
+  ],
+  "produkty": [
+    {
+      "nazwa": "Kubek Wiśla",
+      "numer": "KB-01",
+      "opis": "Kubek o pojemności 300 ml toczony z gliny szamotowej, szkliwiony od środka i na zewnątrz. Nadaje się do zmywarki i mikrofalówki.",
+      "cena": "89 zł",
+      "obraz": "p1.png"
+    },
+    {
+      "nazwa": "Misa Spichlerz",
+      "numer": "MS-02",
+      "opis": "Głęboka misa o średnicy 22 cm na zupę lub sałatkę, z matowym szkliwem w kolorze lnu. Każda sztuka jest nieco inna.",
+      "cena": "149 zł",
+      "obraz": "p2.png"
+    },
+    {
+      "nazwa": "Talerz Rynek",
+      "numer": "TL-03",
+      "opis": "Płaski talerz obiadowy o średnicy 27 cm z ciemnym obrzeżem. Sprzedawany w zestawach po cztery sztuki.",
+      "cena": "119 zł",
+      "obraz": "p3.png"
+    }
+  ],
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `scribus` · danaco-id-0607 · plik `assets/katalog.json`"
+}

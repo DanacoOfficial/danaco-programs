@@ -1,0 +1,52 @@
+{
+  "skill": "scribus",
+  "danaco-id": "danaco-id-0607",
+  "program": "scribus",
+  "plik": "assets/ulotka.json",
+  "haslo": "Glina pamięta\ndłonie",
+  "lead": "Warsztaty ceramiki w pracowni nad Wisłą: od pierwszej bryły gliny do własnej filiżanki w sześć wieczorów.",
+  "akapity": [
+    "Spotykamy się we wtorki o 18:00. Grupa liczy najwyżej osiem osób, więc każdy dostaje czas przy kole i pomoc w nauce toczenia.",
+    "Pierwszy wieczór poświęcamy centrowaniu gliny i prostym formom. Potem toczymy kubki i misy, szkliwimy i wypalamy je w piecu pracowni.",
+    "Gotowe naczynia odbierasz tydzień po ostatnich zajęciach. Glina, szkliwo i wypał są w cenie, a fartuch pożyczamy."
+  ],
+  "punkty": [
+    "6 spotkań po 2,5 godziny",
+    "Do 8 osób w grupie",
+    "Glina, szkliwa i wypał w cenie",
+    "Start: 4 listopada"
+  ],
+  "cena_lub_oferta": "480 zł\nza cały kurs",
+  "kontakt": [
+    "anna@kalina-ceramika.example",
+    "+48 600 100 200",
+    "kalina-ceramika.example"
+  ],
+  "kolor_tla": [
+    90,
+    70,
+    0,
+    60
+  ],
+  "kolor_hasla": [
+    0,
+    0,
+    3,
+    0
+  ],
+  "kolor_akcentu": [
+    0,
+    30,
+    95,
+    0
+  ],
+  "kolor_tekstu": [
+    0,
+    0,
+    0,
+    90
+  ],
+  "obraz": "ul.png",
+  "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+  "indeks": "Skill `scribus` · danaco-id-0607 · plik `assets/ulotka.json`"
+}
