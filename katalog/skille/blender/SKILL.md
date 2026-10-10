@@ -1,6 +1,6 @@
 ---
 name: blender
-description: "Blender 5.2.1 LTS bez okna na serwerze: render sceny 3D (Cycles na CPU, EEVEE przez llvmpipe, Workbench) z pliku .blend albo skryptu Pythona bpy, packshot produktu z modelu glb, obj, stl lub fbx w gotowym studiu, obrót 360° do MP4 i WebM, szacunek czasu renderu, mockupy identyfikacji, eksport glTF, GLB, STL i OBJ, animacja kluczami w API 5.x. Sięgnij po ten skill zawsze, gdy zlecenie dotyczy renderu 3D, sceny budowanej kodem, zdjęcia produktu z modelu, turntable, mockupu wizytówki lub opakowania, konwersji modelu 3D albo pytania, ile potrwa render, nawet jeśli nie pada nazwa Blender. Logo 3D robi logo3d, sam moduł bpy to python-bpy."
+description: "Blender 5.2.1 LTS bez okna na serwerze: sceny i rendery na poziomie studyjnym z Pythona bpy. Wizualizacja produktu i opakowania (puszka, butelka, pudełko, model glb), mockup identyfikacji, logo 3D z SVG, światło trójpunktowe, twarde i okno z HDRI, materiały PBR z tekstur ambientCG, kamera z ogniskową i głębią ostrości, Cycles na CPU z odszumianiem OIDN i budżetem próbek mierzonym czasem i błędem, obrót produktu 360° do MP4 i WebM, konwersja i eksport glTF, GLB, STL, OBJ. Pętla pracy: koncepcja ujęcia, kilka wariantów w małej rozdzielczości, obejrzenie każdego renderu i pomiar, wybór, finał. Sięgaj po ten skill zawsze, gdy zlecenie dotyczy renderu 3D, zdjęcia produktu z modelu, mockupu, turntable, sceny budowanej kodem albo pytania, ile potrwa render, nawet bez słowa Blender. Model ze zdjęcia to hunyuan3d i sf3d, sam bpy to python-bpy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -30,10 +30,13 @@ Kiedy sięgnąć po inny program serwera:
 
 - szybki podgląd modelu bez sceny i świateł: `f3d`,
 - fotorealistyczne szkło i metale referencyjnie: `python-mitsuba` lub `pbrt`,
-- logo jako bryła 3D z dopracowanym studiem pod metal: `logo3d`,
+- logo jako bryła 3D z dopracowanym studiem pod metal: `logo3d` (proste logo z SVG w scenie z ideą robi
+  `scripts/ujecie.py --bryla logo`),
+- model 3D ze zdjęcia lub opisu, zanim trafi do sceny: `hunyuan3d`, `sf3d`; skrypty siatek w czystym Pythonie: `python-3d`,
+- odchudzenie i kompresja glTF dla strony: `gltf-transform`, `gltfpack`,
 - sam moduł `bpy` w zwykłym Pythonie: `python-bpy`,
 - dodatki do renderu produktów: `blender-produkt`, sceny biblioteczne mockupów: `blenderproc`,
-- grafika 2D: `magick`, `inkscape`; wideo z klatek: `ffmpeg`.
+- grafika 2D, arkusze porównawcze i kadrowanie renderu: `magick`, `inkscape`; wideo z klatek PNG: `ffmpeg`.
 
 Polecenia `blender-launcher`, `blender-system-info.sh` i `blender-thumbnailer` w `bin/` pochodzą
 z paczki Blendera i nie są potrzebne do pracy bez okna; render i skrypty idą przez `blender`.
@@ -81,6 +84,28 @@ Pełna tabela opcji, sprawdzone fakty o silnikach i operatorach API 5.x:
    Jeden ciężki render naraz.
 5. **Weryfikuj obraz, nie log.** `blender` potrafi po cichu wziąć zły silnik lub złą scenę i
    zakończyć się kodem 0 mimo błędu skryptu; sprawdzaj plik wynikowy i oglądaj obraz.
+
+## Pętla pracy: koncepcja, szkice, ocena, finał
+
+Render poprawny technicznie, ale bez idei, jest typowym błędem agenta: domyślne światło, szare tło, produkt
+na środku. Kolejność jest stała i każdy krok ma plik z wiedzą:
+
+1. **Koncepcja ujęcia** (10 minut, bez renderu): rdzeń w zdaniu, cztery idee różne co do światła, tła albo
+   kompozycji, test banału, karta ujęcia (`assets/karta-ujecia.yaml`) → `references/koncepcja-ujecia.md`.
+2. **Szkice**: jeden wiersz `kierunki.tsv` na ideę, seria w 480 x 600 przy 32 próbkach, 3-5 s na wariant →
+   `scripts/warianty-ujec.sh` (wzór wiersza: `assets/kierunki-wzor.tsv`), budżet: `references/budzet-probek.md`.
+3. **Oglądanie każdego renderu** narzędziem Read na PNG i pomiar techniczny (`scripts/pomiar-ujecia.py` przez
+   `python-ocena`): przepalenia, zaczernienia, rozstęp jasności, szum tła, dotyk brzegu →
+   `references/ocena-i-wybor.md`. Pomiar mówi, czego oko nie policzy; ideę ocenia oko.
+4. **Wybór i poprawa jednej wady**, ponowny szkic; trzecia iteracja bez poprawy to powrót do koncepcji.
+5. **Finał** w docelowej rozdzielczości po policzeniu czasu, ponowne oglądanie w 100% i w detalu.
+
+Co zmierzono i zobaczono na serii puszki (10.10.2026): światło trzypunktowe na neutralnym tle dało obraz
+poprawny, ale płaski (rozstęp jasności 0,42-0,44, poniżej progu 0,45); twarde światło na tle w barwie etykiety
+dało rozstęp 0,61 i mocny cień, czyli ideę plakatu; światło okna na deskach dało naturalną scenę, ale
+produkt zmalał do połowy kadru. Różnice wynikają z koncepcji, nie z liczby próbek. Pełny parametryczny
+generator ujęcia (`scripts/ujecie.py`): bryła (puszka, butelka, pudełko, model, logo z SVG), tło w barwie
+marki albo powierzchnia PBR, trzy rodziny światła, kamera z ogniskową i przysłoną, obrót, zapis `.blend`.
 
 ## Uruchamianie na serwerze współdzielonym
 
@@ -180,6 +205,62 @@ Nazwa `BLENDER_EEVEE_NEXT` z Blendera 4.2 w wersji 5.2.1 nie istnieje: w Pythoni
 Lista `RenderSettings.bl_rna.properties['engine'].enum_items` pokazuje tylko silniki wbudowane
 (bez `CYCLES`, który rejestruje się jako dodatek) — nie sprawdzaj nią dostępności Cycles.
 
+### Ujęcie puszki z nadrukiem, pomiar techniczny
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla puszka --etykieta $S/assets/etykieta-puszka.png --swiatlo twarde --tlo "#e9572b" --ogniskowa 100 --hdri-energia 0.15 --rozdzielczosc 320x400 --probki 16 -o "$PWD/puszka.png" > ujecie.log 2>&1
+magick identify -format '%wx%h\n' puszka.png
+python-ocena $S/scripts/pomiar-ujecia.py puszka.png | awk -F'\t' 'NR == 2 { print "miar:", NF }'
+# oczekiwane: 320x400
+# oczekiwane: miar: 7
+```
+
+Nadruk ma proporcję obwodu do wysokości, ok. 1,7:1, a nazwa leży w środkowych 30% szerokości, bo kamera widzi
+jedną trzecią obwodu (`references/materialy-pbr.md`).
+
+### Seria wariantów z planszą
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WSPOLNE="--bryla puszka --etykieta $S/assets/etykieta-puszka.png" bash $S/scripts/warianty-ujec.sh $S/assets/kierunki-wzor.tsv seria 320x400 16 > seria.log 2>&1
+cut -f1 seria/czasy.tsv | paste -sd' '
+test -s seria/plansza.jpg && echo plansza-gotowa
+# oczekiwane: a-studio-apteczne b-plakat c-poranek
+# oczekiwane: plansza-gotowa
+```
+
+Potem `Read` na `seria/plansza.jpg` i na każdy PNG osobno, wybór wariantu według `references/ocena-i-wybor.md`.
+
+### Logo z SVG jako złota bryła
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla logo --logo $S/assets/znak-luk.svg --material zloto --tlo "#1d3b34" --swiatlo twarde --rozdzielczosc 320x320 --probki 16 -o "$PWD/logo.png" > logo.log 2>&1
+magick identify -format '%wx%h\n' logo.png
+# oczekiwane: 320x320
+```
+
+Głębokość wyciągnięcia liczy skrypt z rozmiaru znaku (9% boku), bo skala importu SVG zależy od pliku.
+
+### Budżet próbek: czas i błąd na poziom
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla puszka --etykieta $S/assets/etykieta-puszka.png --rozdzielczosc 240x300 --blend "$PWD/scena.blend" --tylko-scena > scena.log 2>&1
+mkdir -p probki
+WATKI=4 bash $S/scripts/b8.sh "$PWD/scena.blend" -P $S/scripts/poziomy-probek.py -- "$PWD/probki" 4,8,16 > poziomy.log 2>&1
+python-ocena $S/scripts/porownaj-probki.py probki | awk -F'\t' 'NR > 1 && $2 == "odszum"' | wc -l
+# oczekiwane: 3
+```
+
+Zmierzone liczby (czas i błąd względem wzorca 128 próbek) są w `references/budzet-probek.md`; odszumianie
+OIDN przy 8 próbkach daje mniejszy błąd niż obraz surowy przy 32.
+
 ### Packshot produktu z modelu glb
 
 ```bash przepis-bez-uruchomienia
@@ -228,8 +309,19 @@ Brak błędu nie dowodzi, że wynik jest dobry. Po każdym renderze:
 | `references/packshot.md` | zdjęcie produktu: światło, tło, HDRI, kadry, wymagania sklepów, pomiary ekspozycji |
 | `references/animacja-i-wideo.md` | obrót 360°, klucze i interpolacja w API 5.x, render sekwencji, wideo z klatek |
 | `references/mockupy.md` | mockup identyfikacji: skala, światło, kamera, materiały, grafika na UV, gotowa scena wizytówki |
+| `references/koncepcja-ujecia.md` | przed pierwszym renderem: rdzeń, cztery idee, test banału, karta ujęcia, banały branży |
+| `references/swiatlo-i-kamera.md` | dobór światła (trzypunktowe, twarde, okno), HDRI, ogniskowa, kadr, głębia ostrości z liczbami |
+| `references/materialy-pbr.md` | tekstury ambientCG, skala w metrach, nadruk na walcu, metal, szkło, fazowanie |
+| `references/budzet-probek.md` | ile próbek i jaka rozdzielczość na etapie, czas i błąd OIDN, szacunek finału |
+| `references/ocena-i-wybor.md` | po serii szkiców: oglądanie, pomiar, python-ocena, wybór, finał |
 | `references/bledy.md` | coś nie działa: objaw, przyczyna, naprawa |
 | `references/przyklady-pomiarow.md` | liczby z przebiegów: packshot butelki, tło przezroczyste, turntable, mockup wizytówki |
+| `scripts/ujecie.py` | parametryczne ujęcie: puszka, butelka, pudełko, model, logo z SVG; światło, tło, kamera, obrót |
+| `scripts/warianty-ujec.sh` | seria wariantów z `kierunki.tsv`: PNG, czasy, plansza, pomiary |
+| `scripts/pomiar-ujecia.py` | miary techniczne renderu (przez `python-ocena`) z werdyktem |
+| `scripts/poziomy-probek.py`, `scripts/porownaj-probki.py` | pomiar czasu i błędu poziomów próbek jednej sceny |
+| `assets/karta-ujecia.yaml`, `assets/kierunki-wzor.tsv` | wzór karty ujęcia i wiersze serii |
+| `assets/etykieta-puszka.png`, `assets/znak-luk.svg` | nadruk i znak do prób |
 | `scripts/b8.sh` | każde uruchomienie `blender` na serwerze współdzielonym (wątki, nice, timeout) |
 | `scripts/studio-produkt.py` | packshot, tło przezroczyste i obrót 360° z modelu 3D |
 | `scripts/turntable.sh` | obrót 360° do MP4 i WebM z kontrolą szwu pętli |

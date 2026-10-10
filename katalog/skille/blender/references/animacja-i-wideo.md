@@ -12,6 +12,16 @@ temat: "Animacja w Blenderze 5.2: obrót 360°, klucze i interpolacja, render se
 scenie budowanej kodem albo z klatek PNG trzeba złożyć MP4 lub WebM. Zawiera też zmianę API
 akcji w wersji 5.x, która łamie kod z samouczków do 4.x.
 
+## Obrót ujęcia z koncepcją (puszka, pudełko, logo)
+
+`scripts/ujecie.py --obrot N` obraca produkt wokół osi pionowej o 360° w N klatkach; światła i kamera stoją, więc
+odbicia przesuwają się po bryle jak w studiu. Klatki idą do `-o wzor_####`, a wideo składa `ffmpeg`
+(`-framerate 24 -i wzor_%04d.png -c:v libx264 -pix_fmt yuv420p`). Zasady: idea i światło wybrane na szkicu
+pojedynczym (`references/ocena-i-wybor.md`), 24-48 próbek z odszumianiem (`references/budzet-probek.md`),
+nadruk z jednym szwem: przy obrocie widać miejsce, gdzie brzegi grafiki się stykają, więc ułóż je na tyle
+puszki (kolor tła etykiety po obu stronach szwu musi być ten sam). Pierwsza klatka musi różnić się od ostatniej
+o jeden krok obrotu, inaczej pętla zacina się na dwóch identycznych klatkach.
+
 ## Obrót produktu 360° (najczęstszy przypadek)
 
 ```bash przepis-bez-uruchomienia

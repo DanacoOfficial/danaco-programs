@@ -1,0 +1,29 @@
+# Karta ujęcia: wypełnij przed pierwszym renderem (references/koncepcja-ujecia.md).
+# skill: blender · danaco-id-0006 · plik assets/karta-ujecia.yaml
+produkt: puszka soku 330 ml, etykieta czerwień i krem
+rdzen: "świeżość zamknięta w jednym owocu, nic zbędnego"
+idee:
+  - nazwa: studio-apteczne
+    zdanie: "czyste światło, neutralne tło, front czytelny jak w katalogu"
+    swiatlo: trzypunktowe
+    tlo: "#d6d2cb"
+  - nazwa: plakat
+    zdanie: "tło barwy etykiety, ostry cień, produkt jak na okładce"
+    swiatlo: twarde
+    tlo: "#e9572b"
+  - nazwa: poranek
+    zdanie: "pasy okna na drewnie, płytka głębia, kuchnia o świcie"
+    swiatlo: okno
+    tlo: "#cfc8bd"
+    powierzchnia: WoodFloor040
+kadr:
+  proporcje: "4:5"
+  ogniskowa_mm: 85
+  przyslona: 8
+  miejsce_na_tekst: "góra, 25% wysokości"
+materialy: [aluminium, nadruk satynowy]
+ryzyka: ["odbicie nadruku w pokrywie", "cień poza kadrem"]
+kryteria: "przepalone < 0,5%; produkt 55-75% wysokości; szum tła < 1,5%"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `blender` · danaco-id-0006 · plik `assets/karta-ujecia.yaml`

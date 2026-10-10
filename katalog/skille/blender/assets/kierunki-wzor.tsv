@@ -1,0 +1,8 @@
+# skill: blender · danaco-id-0006 · plik assets/kierunki-wzor.tsv
+# nazwa	opcje ujecie.py (wspólne: --bryla puszka --etykieta etykieta.png)
+a-studio-apteczne	--swiatlo trzypunktowe --tlo #d6d2cb --kat 20 --elewacja 10
+b-plakat	--swiatlo twarde --tlo #e9572b --kat 25 --elewacja 8 --ogniskowa 100 --przyslona 11 --hdri-energia 0.15
+c-poranek	--swiatlo okno --powierzchnia WoodFloor040 --kafel 0.6 --tlo #cfc8bd --kat 15 --elewacja 18 --ogniskowa 70 --przyslona 4 --margines 2.0
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `blender` · danaco-id-0006 · plik `assets/kierunki-wzor.tsv`
