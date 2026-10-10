@@ -1712,6 +1712,27 @@
       "standard": 2
     },
     {
+      "polecenie": "dokumentacja-offline",
+      "id": "danaco-id-1264",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/dokumentacja-offline",
+      "dzial": "kod",
+      "do_czego": "dokumentacja-offline 1.0: lokalny indeks SQLite z dokumentacją 117 języków i bibliotek (DevDocs), 39 RFC, Tauri 2, shadcn/ui i Zod; szuka nazw symboli i pełnego tekstu, czyta pojedynczą sekcję jako Markdown, pobiera i dodaje źródła.",
+      "kiedy_uzywac": [
+        "sprawdź sygnaturę funkcji, metody albo opcji przed użyciem",
+        "sekcja RFC (IMAP, SMTP, JMAP, HTTP, WebSocket) z numerem sekcji",
+        "dokumentacja Tauri, shadcn/ui, Zod, Go, TypeScript, Rust, Pythona bez sieci"
+      ],
+      "wywolanie": "dokumentacja-offline szukaj \"http.Client.Do\" -d go; dokumentacja-offline czytaj \"go/net/http/index#Client.Do\"",
+      "proba": "dokumentacja-offline lista >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "dokumentacja-offline",
+      "wersja": "1.0",
+      "krotki_opis": "Przeszukuje lokalną dokumentację 117 języków i bibliotek z DevDocs (Go, TypeScript, DOM, CSS, Node, React, Python, Rust, PostgreSQL), 39 RFC (IMAP, SMTP, JMAP, HTTP, WebSocket), Tauri 2, shadcn/ui i Zod: najpierw nazwy symboli, potem pełny tekst, a wskazaną sekcję wypisuje jako Markdown. Użyj przed każdym wywołaniem API, którego nie jesteś pewien, żeby nie zmyślać sygnatur. Sam kod w repozytorium szuka rg, a strony WWW spoza zbioru pobiera trafilatura.",
+      "opis_szczegolowy": "Do czego: dokumentacja-offline 1.0 trzyma w indeksie SQLite (zasoby/dokumentacja-offline/indeks.sqlite, 0,8 GB) strony DevDocs przekonwertowane na Markdown z kotwicami sekcji, 39 RFC z kotwicami section-N.N, Tauri 2, shadcn/ui i Zod. szukaj zwraca hasła (symbole, funkcje) i trafienia pełnotekstowe FTS5, czytaj wypisuje stronę albo samą sekcję, pobierz, rfc i dodaj-markdown dodają źródła, aktualizuj odświeża wydania.\nKiedy używać: przed użyciem funkcji, metody, flagi lub pola konfiguracji, którego nie znasz na pewno; implementacja protokołu z RFC; sprawdzenie zachowania API w wersji serwera (python~3.13, node~24_lts, postgresql~18).\nKiedy nie używać: kod w repozytorium — rg, zoekt; strona WWW spoza zbioru — trafilatura, crwl; pomoc polecenia powłoki — man i opcja --help.\nWejście i wyjście: zapytanie tekstowe albo odnośnik slug/sciezka#kotwica; wynik w tekście, Markdown na stdout.\nWywołanie (przykład): dokumentacja-offline szukaj \"http.Client.Do\" -d go; dokumentacja-offline czytaj \"go/net/http/index#Client.Do\"\nTest działania: `dokumentacja-offline czytaj \"rfc/rfc9051#section-6.3.2\" --maks 300` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla zaliczone (symbol JavaScript, sekcja Go, sekcja RFC 9051, szukanie w Tauri).\nPułapki:\n- Ścieżki pakietów kończą się na /index (go/net/http/index); czytaj dopisuje to sam.\n- Pełny tekst traktuje znaki niealfanumeryczne jako separatory; nazwę symbolu szukaj w pierwszej części wyniku.\n- Indeks jest tylko do odczytu dla kont; pobierz i dodaj wymagają sudo z pełną ścieżką nakładki albo własnego katalogu w DOKUMENTACJA_OFFLINE_DANE.\n- Wersje mają tyldę w slugu (python~3.13).\nPowiązane programy: rg, zoekt, trafilatura, man.\nPełna instrukcja: skill dokumentacja-offline — /danaco-nexus/danaco-programs/katalog/skille/dokumentacja-offline/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "dotenv",
       "id": "danaco-id-0694",
       "sciezka": "/danaco-nexus/danaco-programs/bin/dotenv",

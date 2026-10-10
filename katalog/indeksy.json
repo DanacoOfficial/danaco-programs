@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1264,
+  "nastepny": 1267,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7599,6 +7599,24 @@
       "typ": "program",
       "nazwa": "wzorce-przegladaj",
       "dzial": "grafika",
+      "stan": "aktywny"
+    },
+    "danaco-id-1264": {
+      "typ": "program",
+      "nazwa": "dokumentacja-offline",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1265": {
+      "typ": "program",
+      "nazwa": "wpt",
+      "dzial": "testy",
+      "stan": "aktywny"
+    },
+    "danaco-id-1266": {
+      "typ": "program",
+      "nazwa": "imaptest",
+      "dzial": "testy",
       "stan": "aktywny"
     }
   }
