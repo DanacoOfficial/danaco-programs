@@ -1,0 +1,61 @@
+# skill: scena-wideo
+# danaco-id: danaco-id-1168
+# program: scena-wideo
+# plik: assets/scena-czastki.html
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Scena: pole cząstek krążących wokół osi</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "postprocessing": "/node_modules/postprocessing/build/index.js",
+  "mediabunny": "/node_modules/mediabunny/dist/bundles/mediabunny.mjs"
+} }
+</script></head>
+<body style="margin:0;background:#000">
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { przygotuj, nagraj } from "./nagranie.js";
+
+// Parametry (-p): wspólne oraz kolor, kolor2 (gradient cząstek), ilosc (liczba cząstek), wielkosc (rozmiar punktu).
+// Cząstki obiegają oś całkowitą liczbę razy w całym filmie, więc film zapętla się bez szwu.
+window.uruchom = async (par = {}) => {
+  const s = przygotuj(par), { THREE } = s;
+  const ilosc = par.ilosc ?? 2500;
+  const a = new THREE.Color(par.kolor ?? "#8b7cf6"), b = new THREE.Color(par.kolor2 ?? "#36e0c8");
+  s.kamera.position.set(0, 1.2, 7);
+  s.kamera.lookAt(0, 0, 0);
+  let ziarno = 12345;
+  const los = () => { ziarno = (ziarno * 1664525 + 1013904223) % 4294967296; return ziarno / 4294967296; };
+  const promien = new Float32Array(ilosc), kat0 = new Float32Array(ilosc), wys = new Float32Array(ilosc);
+  const obiegi = new Int8Array(ilosc), kolory = new Float32Array(ilosc * 3);
+  for (let i = 0; i < ilosc; i++) {
+    promien[i] = 1.2 + 3.2 * Math.sqrt(los());
+    kat0[i] = 2 * Math.PI * los();
+    wys[i] = (los() - 0.5) * 2.4;
+    obiegi[i] = 1 + Math.floor(los() * 3);
+    new THREE.Color().lerpColors(a, b, los()).toArray(kolory, i * 3);
+  }
+  const polozenia = new Float32Array(ilosc * 3);
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute("position", new THREE.BufferAttribute(polozenia, 3));
+  geometria.setAttribute("color", new THREE.BufferAttribute(kolory, 3));
+  s.scena.add(new THREE.Points(geometria, new THREE.PointsMaterial({
+    size: par.wielkosc ?? 0.05, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const klatka = (t) => {
+    const cykl = (2 * Math.PI * t) / s.sekundy;
+    for (let i = 0; i < ilosc; i++) {
+      const kat = kat0[i] + obiegi[i] * cykl;
+      polozenia[3 * i] = promien[i] * Math.cos(kat);
+      polozenia[3 * i + 1] = wys[i] + 0.25 * Math.sin(kat0[i] + cykl);
+      polozenia[3 * i + 2] = promien[i] * Math.sin(kat);
+    }
+    geometria.attributes.position.needsUpdate = true;
+    s.kompozytor.render(1 / s.fps);
+  };
+  return nagraj({ canvas: s.canvas, klatka, sekundy: s.sekundy, fps: s.fps });
+};
+window.gotowe = true;
+</script></body></html>
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `scena-wideo` · danaco-id-1168 · plik `assets/scena-czastki.html`

@@ -1,0 +1,41 @@
+# skill: scena-wideo
+# danaco-id: danaco-id-1168
+# program: scena-wideo
+# plik: assets/scena-torus.html
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Scena: węzeł torusowy z poświatą</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "postprocessing": "/node_modules/postprocessing/build/index.js",
+  "mediabunny": "/node_modules/mediabunny/dist/bundles/mediabunny.mjs"
+} }
+</script></head>
+<body style="margin:0;background:#000">
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { przygotuj, nagraj } from "./nagranie.js";
+
+// Parametry (-p): wspólne oraz kolor, obroty (całkowita liczba obrotów w całym filmie, pętla bez szwu).
+window.uruchom = async (par = {}) => {
+  const s = przygotuj(par), { THREE } = s;
+  const obroty = par.obroty ?? 1;
+  const kolor = new THREE.Color(par.kolor ?? "#8b7cf6");
+  s.kamera.position.set(0, 0, 6);
+  const wezel = new THREE.Mesh(new THREE.TorusKnotGeometry(1.2, 0.35, 200, 32),
+    new THREE.MeshStandardMaterial({ color: kolor, emissive: kolor, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.35 }));
+  const swiatlo = new THREE.PointLight("#ffffff", 60);
+  swiatlo.position.set(3, 3, 4);
+  s.scena.add(wezel, swiatlo, new THREE.AmbientLight("#ffffff", 0.4));
+  const faza = (t) => (2 * Math.PI * obroty * t) / s.sekundy;
+  const klatka = (t) => {
+    wezel.rotation.set(faza(t), 2 * faza(t), 0);
+    s.kompozytor.render(1 / s.fps);
+  };
+  return nagraj({ canvas: s.canvas, klatka, sekundy: s.sekundy, fps: s.fps });
+};
+window.gotowe = true;
+</script></body></html>
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `scena-wideo` · danaco-id-1168 · plik `assets/scena-torus.html`

@@ -1,0 +1,47 @@
+# skill: scena-wideo
+# danaco-id: danaco-id-1168
+# program: scena-wideo
+# plik: assets/scena-fale.html
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Scena: falująca siatka punktów</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "postprocessing": "/node_modules/postprocessing/build/index.js",
+  "mediabunny": "/node_modules/mediabunny/dist/bundles/mediabunny.mjs"
+} }
+</script></head>
+<body style="margin:0;background:#000">
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { przygotuj, nagraj } from "./nagranie.js";
+
+// Parametry (-p): wspólne oraz kolor, gestosc (liczba punktów na bok siatki), amplituda (wysokość fal), fale (liczba grzbietów).
+// Fala przesuwa się o całkowitą liczbę okresów w całym filmie, więc film zapętla się bez szwu.
+window.uruchom = async (par = {}) => {
+  const s = przygotuj(par), { THREE } = s;
+  const n = par.gestosc ?? 140, amplituda = par.amplituda ?? 0.5, fale = par.fale ?? 3;
+  s.kamera.position.set(0, 3.2, 7.5);
+  s.kamera.lookAt(0, 0, 0);
+  const siatka = new THREE.PlaneGeometry(14, 14, n, n);
+  siatka.rotateX(-Math.PI / 2);
+  const polozenia = siatka.attributes.position;
+  const x0 = Float32Array.from(polozenia.array.filter((_, i) => i % 3 === 0));
+  const z0 = Float32Array.from(polozenia.array.filter((_, i) => i % 3 === 2));
+  s.scena.add(new THREE.Points(siatka, new THREE.PointsMaterial({
+    size: par.wielkosc ?? 0.045, color: par.kolor ?? "#36e0c8", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const klatka = (t) => {
+    const cykl = (2 * Math.PI * t) / s.sekundy, k = (2 * Math.PI * fale) / 14;
+    for (let i = 0; i < x0.length; i++) {
+      polozenia.setY(i, amplituda * Math.sin(k * x0[i] + cykl) * Math.cos(k * 0.8 * z0[i] - cykl));
+    }
+    polozenia.needsUpdate = true;
+    s.kompozytor.render(1 / s.fps);
+  };
+  return nagraj({ canvas: s.canvas, klatka, sekundy: s.sekundy, fps: s.fps });
+};
+window.gotowe = true;
+</script></body></html>
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `scena-wideo` · danaco-id-1168 · plik `assets/scena-fale.html`

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- skill: synfig -->
+<!-- danaco-id: danaco-id-1173 -->
+<!-- program: synfig -->
+<!-- plik: assets/znak-wchodzi.sif -->
+<canvas version="1.4" width="640" height="360" xres="2834.645669" yres="2834.645669" gamma-r="1.0" gamma-g="1.0" gamma-b="1.0" view-box="-8.0 4.5 8.0 -4.5" antialias="1" fps="24" begin-time="0s" end-time="2s" bgcolor="0.5 0.5 0.5 1.0">
+  <name>Znak wchodzi</name>
+  <layer type="solid_color" active="true" version="0.1" desc="Tło">
+    <param name="color"><color><r>0.0706</r><g>0.0902</g><b>0.2000</b><a>1.0</a></color></param>
+  </layer>
+  <layer type="group" active="true" version="0.3" desc="Znak">
+    <param name="amount">
+      <animated type="real">
+        <waypoint time="0s" before="halt" after="halt"><real value="0.0"/></waypoint>
+        <waypoint time="0.5s" before="halt" after="halt"><real value="1.0"/></waypoint>
+      </animated>
+    </param>
+    <param name="transformation">
+      <composite type="transformation">
+        <offset><vector><x>0.0</x><y>0.0</y></vector></offset>
+        <angle>
+          <animated type="angle">
+            <waypoint time="0s" before="halt" after="halt"><angle value="-90.0"/></waypoint>
+            <waypoint time="1.5s" before="halt" after="halt"><angle value="0.0"/></waypoint>
+          </animated>
+        </angle>
+        <skew_angle><angle value="0.0"/></skew_angle>
+        <scale>
+          <animated type="vector">
+            <waypoint time="0s" before="halt" after="halt"><vector><x>0.2</x><y>0.2</y></vector></waypoint>
+            <waypoint time="1.5s" before="halt" after="halt"><vector><x>1.0</x><y>1.0</y></vector></waypoint>
+          </animated>
+        </scale>
+      </composite>
+    </param>
+    <param name="canvas">
+      <canvas>
+        <layer type="star" active="true" version="0.1" desc="Gwiazda">
+          <param name="color"><color><r>1.0000</r><g>0.7725</g><b>0.2000</b><a>1.0</a></color></param>
+          <param name="radius1"><real value="2.5"/></param>
+          <param name="radius2"><real value="1.1"/></param>
+          <param name="points"><integer value="5"/></param>
+        </layer>
+        <layer type="circle" active="true" version="0.2" desc="Otwór">
+          <param name="color"><color><r>0.0706</r><g>0.0902</g><b>0.2000</b><a>1.0</a></color></param>
+          <param name="radius"><real value="0.7"/></param>
+        </layer>
+      </canvas>
+    </param>
+  </layer>
+</canvas>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `synfig` · danaco-id-1173 · plik `assets/znak-wchodzi.sif` -->
