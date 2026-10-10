@@ -1,6 +1,6 @@
 ---
 name: playwright
-description: "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, przegląd responsywności w trzech silnikach oraz zrzuty i PDF stron generowanych przez JavaScript. Używaj zawsze, gdy trzeba przetestować stronę jak użytkownik, sprawdzić ją w Safari/WebKit albo na telefonie, zrobić zrzut lub PDF strony, zeskrobać SPA, naprawić test, który czasem nie przechodzi, albo błąd Executable doesn't exist, także gdy użytkownik nie wymienia Playwrighta."
+description: "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, maszynowa ocena wyniku wizualnego (zrzuty w 3 szerokościach, kontrast, przepełnienia, nawigacja klawiaturą, porównanie z wzorcem) w pętli „zbuduj, zrzut, oceń, popraw”, przegląd responsywności w trzech silnikach oraz zrzuty i PDF stron generowanych przez JavaScript. Używaj zawsze, gdy zbudowałeś lub zmieniłeś stronę, ekran albo komponent i trzeba sprawdzić, jak wygląda i działa na telefonie i komputerze, a także gdy trzeba przetestować stronę jak użytkownik, sprawdzić ją w Safari/WebKit albo na telefonie, zrobić zrzut lub PDF strony, zeskrobać SPA, naprawić test, który czasem nie przechodzi, albo błąd Executable doesn't exist, także gdy użytkownik nie wymienia Playwrighta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -141,6 +141,59 @@ wymiarów, cele dotyku mniejsze niż 24 px. Zrzuty obejrzyj (Read na PNG) — au
 estetyki ani uciętych tekstów. Firefox nie loguje 404 obrazka w konsoli, dlatego skrypt patrzy na
 odpowiedzi HTTP.
 
+## Pętla wzroku: ocena wyniku wizualnego
+
+Każdą zbudowaną stronę, ekran lub komponent przepuszczasz przez pętlę „zbuduj → zrzut → oceń → popraw”,
+zanim ją oddasz. Maszyna mierzy to, co mierzalne (kontrast, przepełnienie, fokus, cele dotyku), a Ty oglądasz
+zrzuty (Read na PNG) i odpowiadasz na osiem pytań o hierarchię, rytm i charakter. Samo „zero błędów” nie
+oznacza dobrej strony: potrafi przejść pomiary i być goła (przykład w `references/przyklad-petla-na-stronie.md`).
+Cały obrót to jedno polecenie (`scripts/petla-wzroku.sh`); budowę stylu i komponentów prowadzą `tailwindcss`
+i `shadcn` (mają własne skrypty zrzutów — nie dubluj ich, odsyłaj), regresję dużych zestawów `backstop`,
+wydajność `lighthouse`, kod `bramka`.
+
+```bash przepis
+cp $SKILL_DIR/assets/responsywna/*.html .
+$SKILL_DIR/scripts/petla-wzroku.sh . strona.html przed > przed.log || true
+$SKILL_DIR/scripts/petla-wzroku.sh . strona-poprawiona.html po > po.log
+grep -m1 'poziomy overflow' przed.log
+grep -m1 'razem błędów' po.log
+ls po/chromium-375.png po/chromium-768.png po/chromium-1280.png
+# oczekiwane: poziomy overflow: 916 px > 375 px
+# oczekiwane: razem błędów: 0
+# oczekiwane: po/chromium-1280.png
+```
+
+Kod wyjścia oceny: 0 czysto, 1 są błędy (wypisane z nazwą winnego elementu). Obejrzyj `po/*.png` — raport
+nie ocenia estetyki. Pełna tabela progów: `references/progi-oceny.md`.
+
+### Wzorzec i regresja
+
+```bash przepis
+cp $SKILL_DIR/assets/responsywna/strona-poprawiona.html .
+PORT=$((20000 + RANDOM % 20000))
+python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1 & SRV=$!
+trap "kill $SRV" EXIT; sleep 1
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
+OCENA="node $SKILL_DIR/scripts/ocena-wizualna.mjs http://127.0.0.1:$PORT/strona-poprawiona.html"
+$OCENA --katalog a --wzorzec wz --zatwierdz | tail -n 1
+$OCENA --katalog b --wzorzec wz --prog-roznicy 0.5 | tail -n 1
+ls wz
+# oczekiwane: razem błędów: 0
+# oczekiwane: chromium-1280.png
+```
+
+Wzorzec zatwierdzasz po obejrzeniu zrzutów; przy różnicy ponad próg powstaje `roznica-*.png` do obejrzenia
+(`references/regresja-wizualna.md`).
+
+### Wykrywanie usterek kontrastu, fokusu i obcięcia
+
+```bash przepis
+export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
+node $SKILL_DIR/scripts/ocena-wizualna.mjs 'data:text/html;charset=utf-8,<html lang=pl><h1 style="color:%23bbb">Tytuł</h1><p style="color:%23999;font-size:10px">Szary</p><a href="%23" style="outline:none;font-size:16px;padding:10px;display:inline-block">Link</a>' --katalog k --szerokosci 375 | grep -E 'kontrast|fokus' || true
+# oczekiwane: kontrast poniżej progu WCAG AA
+# oczekiwane: fokus klawiatury niewidoczny
+```
+
 ## Zasady dobrego testu e2e
 
 1. Test opisuje zachowanie („klient zamawia, widzi numer”), nie implementację. Lokatory: rola →
@@ -163,6 +216,17 @@ odpowiedzi HTTP.
 | konfiguracja, projekty i telefony, `storageState`, fixtures, sharding, CI | `references/konfiguracja-i-ci.md` |
 | test czerwony lub niestabilny, silnik nie startuje, ślad bez GUI | `references/diagnoza-i-stabilnosc.md` |
 | zrzut i PDF z CLI, skrypt Node z biblioteką, skrobanie SPA, kontrola PDF | `references/cli-i-skrypty.md` |
+| pętla „zbuduj → zrzut → oceń → popraw”, osiem pytań do zrzutu, warunki zakończenia | `references/petla-wzroku.md` |
+| progi liczbowe pomiarów (kontrast, overflow, cele dotyku, fokus) i naprawy | `references/progi-oceny.md` |
+| przejście Tab, fokus, okna modalne, scenariusz samą klawiaturą | `references/klawiatura-i-dostepnosc.md` |
+| wzorzec, `odiff`, `toHaveScreenshot`, stabilność zrzutu | `references/regresja-wizualna.md` |
+| E2E ścieżek krytycznych ze stanami (pusty, ładowanie, błąd) i zrzutami w 3 szerokościach | `references/e2e-sciezki-krytyczne.md` |
+| czego agent zwykle nie robi przy ocenie wizualnej | `references/bledy-typowe-agenta.md` |
+| zazębienie z `tailwindcss`, `shadcn`, `bramka`, `backstop`, `lighthouse` | `references/integracje.md` |
+| jak czytać raport na wzorcowej stronie (artefakty a realne usterki) | `references/kalibracja-na-wzorcu.md` |
+| rozpracowany obrót pętli na stronie z usterkami | `references/przyklad-petla-na-stronie.md` |
+| jeden obrót pętli (serwer, ocena w 3 szerokościach, lista zrzutów) | `scripts/petla-wzroku.sh KATALOG [PLIK] [WYNIKI] [opcje oceny]` |
+| ocena wizualna: zrzuty, kontrast, overflow, klawiatura, wzorzec | `node scripts/ocena-wizualna.mjs URL [--katalog D] [--szerokosci …] [--silnik …] [--ciemny] [--wzorzec D [--zatwierdz]] [--prog-roznicy 0.5]` |
 | nowy projekt testów z lokalnym `@playwright/test` 1.63.0 | `scripts/przygotuj-projekt.sh KATALOG [--bez-szablonu]` |
 | uruchomienie z werdyktem dla CI | `scripts/bramka-e2e.sh KATALOG [--flaky-blokuje] [argumenty playwright test]` |
 | przegląd responsywności | `node scripts/przeglad-responsywny.mjs URL [--katalog D] [--szerokosci …] [--przegladarki …] [--pelna]` |
