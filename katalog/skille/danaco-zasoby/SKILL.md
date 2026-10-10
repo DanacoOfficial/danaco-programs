@@ -42,6 +42,8 @@ krój „bo popularny”, zdjęcie o przypadkowym nastroju.
 | 7 | ocena arkuszy wzrokiem | `references/ocena-arkusza.md` |
 | 8 | kontrola zestawu przed oddaniem | `scripts/sprawdz-zestaw.py` |
 
+Przed wyszukiwaniem obejrzyj drzewo kategorii (`danaco-zasoby kategorie [rodzaj] [kategoria]`), potem wybierz kategorię i podkategorię i dopiero wtedy szukaj z `--kategoria` i `--podkategoria`: wynik zawężony do tematu jest trafniejszy niż szeroka fraza.
+
 Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.md`; rozpracowany przykład:
 `references/przyklad-pracownia-ceramiki.md`; lista błędów: `references/bledy-typowe-agenta.md`.
 
@@ -65,7 +67,8 @@ Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.
 ## Polecenie i opcje
 
 ```
-danaco-zasoby szukaj FRAZA... [--rodzaj R] [--limit N] [--wszystkie] [--json]
+danaco-zasoby szukaj [FRAZA...] [--rodzaj R] [--kategoria K] [--podkategoria P] [--limit N] [--wszystkie] [--json]
+danaco-zasoby kategorie [rodzaj] [kategoria] [--json]
 danaco-zasoby statystyki [--json]
 ```
 
@@ -73,6 +76,7 @@ danaco-zasoby statystyki [--json]
 |---|---|
 | `--rodzaj R` | `biblioteka`, `szablon`, `bloki`, `ikony`, `kroj`, `grafika`, `3d`, `animacja`, `ruch`, `dzwiek` |
 | `--limit N` | liczba wyników; `0` oznacza wszystko (zapisuj do pliku) |
+| `--kategoria K`, `--podkategoria P` | zawężają szukanie do pojedynczych zasobów z `zasoby/kategorie/*.json` (fraza opcjonalna); drzewo: `kategorie` |
 | `--wszystkie` | dołącza szablony archiwalne |
 | `--json` | `{"liczba": N, "wyniki": [{rodzaj, id, nazwa, kategoria, opis, sciezka, zrodlo, ...}]}` |
 
@@ -216,6 +220,17 @@ bash "$SKILL_DIR/scripts/arkusz-zdjec.sh" zdjecia.png Tq4YjCa2BSc 5HRCkrSs9Dk uk
 mkdir -p "$PROJEKT" && cd "$PROJEKT" && pnpm init
 V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco-nexus/danaco-programs/zasoby/web-biblioteki/manifest.json)
 pnpm add "recharts@$V" react@19.3.0 react-dom@19.3.0 --prefer-offline
+```
+
+### Przepis 13: szukaj po kategorii
+
+Najpierw drzewo, potem wąskie wyszukiwanie w jednej podkategorii.
+
+```bash przepis
+danaco-zasoby kategorie ikony biznes-i-finanse | grep -o 'pieniadze' | sort -u
+danaco-zasoby szukaj bank --rodzaj ikony --kategoria biznes-i-finanse --podkategoria pieniadze --json | jq -e '.liczba > 0' > /dev/null && echo znaleziono-w-kategorii
+# oczekiwane: pieniadze
+# oczekiwane: znaleziono-w-kategorii
 ```
 
 ## Biblioteki, szablony i multimedia

@@ -54,6 +54,8 @@ półproduktem: daje rytm odstępów, proporcje i stany; koncepcję, treść, to
 | 5 | zrzuty, pomiar, osiem pytań, kryterium zatrzymania | `references/petla-wzroku.md` |
 | 6 | progi i lista kontrolna przed oddaniem | `references/kryteria-jakosci.md` |
 
+Przed wyborem bloku obejrzyj drzewo kategorii (`bloki-ui drzewo [kategoria]`), potem zawęź szukanie do kategorii i podkategorii (`--kategoria`, `--podkategoria`, np. framework) i dopiero wtedy oglądaj arkusz miniatur.
+
 ## Polecenia
 
 | Polecenie | Działanie |
@@ -139,6 +141,15 @@ tailwindcss -i css/wejscie.css -o css/style.css 2> /dev/null
 grep -c 'text-display' css/style.css
 grep -o -- '--color-accent: oklch' css/style.css | sort -u
 # oczekiwane: --color-accent: oklch
+```
+
+Szukanie po kategorii: drzewo z liczbami, potem blok z jednej podkategorii:
+
+```bash przepis
+bloki-ui drzewo 404 | head -n 1 | cut -f1
+bloki-ui szukaj --kategoria 404 --podkategoria React --limit 1 2> /dev/null | cut -f2
+# oczekiwane: 404
+# oczekiwane: React
 ```
 
 ## Najważniejsze progi (pełne w `references/kryteria-jakosci.md`)
