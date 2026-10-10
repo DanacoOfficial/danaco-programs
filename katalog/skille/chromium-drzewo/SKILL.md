@@ -25,6 +25,7 @@ i wyniki `out/`, nie własną kopię źródeł.
 | źródła | `kod/chromium/154.0.8037.57/` — `.gclient`, `src/` bez `out/`, commit `73c14f6228`, właściciel root |
 | narzędzia | `kod/chromium/depot_tools` (gclient, gn, autoninja, siso); `src/buildtools/linux64/gn` = gn 2540 |
 | tworzenie | `sudo cp -al` (twarde dowiązania do plików roota wymagają roota), katalogi i pliki `.git/index`, `config`, `HEAD` przejmuje konto; ok. 75 s |
+| pomoc | `chromium-drzewo --help` (także `-h`, `help`); argument zaczynający się od `-` jako katalog docelowy jest odrzucany (kod 2) |
 | ograniczenie | drzewo musi leżeć na tym samym systemie plików co `/danaco-nexus/danaco-programs` (`/dev/md5`, cały `/danaco-nexus`) |
 
 ## Kiedy chromium-drzewo, a kiedy inny program
@@ -55,7 +56,6 @@ i wyniki `out/`, nie własną kopię źródeł.
 ### Dostępne wersje i wersja źródeł
 
 ```bash przepis
-# opcja-spoza-pomocy: --lista — nagłówek skryptu kod/chromium/chromium-drzewo (program nie ma --help)
 chromium-drzewo --lista
 grep -E '^(MAJOR|PATCH)=' /danaco-nexus/danaco-programs/kod/chromium/154.0.8037.57/src/chrome/VERSION
 # oczekiwane: 154.0.8037.57
@@ -77,7 +77,6 @@ zgłasza `Unable to find gn in your $PATH`.
 ### Kontrola argumentów przed utworzeniem
 
 ```bash przepis
-# opcja-spoza-pomocy: --wersja — nagłówek skryptu kod/chromium/chromium-drzewo (program nie ma --help)
 chromium-drzewo --wersja 1.0 nowe > wynik.txt 2>&1 || echo "kod=$?"
 cat wynik.txt
 mkdir -p istniejace/src
