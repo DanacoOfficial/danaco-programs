@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1278,
+  "nastepny": 1280,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7695,6 +7695,20 @@
       "dzial": "3d",
       "stan": "aktywny",
       "zrodlo_skilla": "sf3d"
+    },
+    "danaco-id-1278": {
+      "typ": "program",
+      "nazwa": "qwen-image-edit",
+      "dzial": "ai",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "qwen-image-edit"
+    },
+    "danaco-id-1279": {
+      "typ": "program",
+      "nazwa": "powieksz-spandrel",
+      "dzial": "obraz",
+      "stan": "aktywny",
+      "zrodlo_skilla": "powieksz-spandrel"
     }
   }
 }

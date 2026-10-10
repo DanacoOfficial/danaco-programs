@@ -1,0 +1,28 @@
+# skill: ltx-video
+# danaco-id: danaco-id-1271
+# program: ltx-video
+# plik: assets/karta-ujecia.yaml
+# Karta ujęcia: wypełnij po wyborze kierunku, przed finałem; przekaż klientowi razem z klipem.
+projekt: "Tło sekcji O nas pracowni Brzoza"
+miejsce_uzycia: "pętla pod nagłówkiem strony, proporcja 8:5, 2 s"
+rdzen: "Pracownia robiąca rzeczy dla ludzi, którzy wolą ciszę od hałasu."
+kierunki_odrzucone:
+  - nazwa: "przelot nad lasem"
+    powod: "banał klipów AI, bez czynności i bez miejsca na tekst"
+kierunek_wybrany:
+  nazwa: "lis w śniegu"
+  idea_w_jednym_zdaniu: "Las przesuwa się obok jak taśma, a w kadrze jest jedna spokojna czynność."
+  zmiana_w_czasie: "kamera sunie wzdłuż brzóz, lis przechodzi przez kadr"
+  stale_miejsce_na_tekst: "górna trzecia część kadru, niebo"
+test_koncepcji:
+  zdanie_o_zmianie: true
+  widoczna_w_2_sekundach: true
+  jedna_czynnosc: true
+  zostawia_miejsce_na_tekst: true
+realizacja:
+  polecenie: 'ltx-video -p "A red fox walks slowly through a snowy birch forest at dawn, soft golden light, snow falling, camera tracks sideways, realistic film footage" -o lis.mp4 --seed 1'
+  rozmiar: "512x320, 49 klatek, 25 kl./s"
+  czas_generowania_s: 142
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `ltx-video` · danaco-id-1271 · plik `assets/karta-ujecia.yaml`
