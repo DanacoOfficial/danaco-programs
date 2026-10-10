@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl" data-composition-variables='[{"id":"tekst","type":"string","label":"Tekst","default":"Scena"},{"id":"kolor","type":"color","label":"Kolor","default":"#ffffff"}]'>
+<head><meta charset="UTF-8"/>
+<!-- skill: hyperframes -->
+<!-- danaco-id: danaco-id-1139 -->
+<!-- program: hyperframes -->
+<!-- plik: assets/sceny-scena.html -->
+<!-- Scena do zamontowania przez data-composition-src: styl, znaczniki i skrypt wewnątrz template; tekst i kolor ze zmiennych. Skopiuj jako compositions/scena.html. --></head>
+<body>
+<template>
+  <style>
+    #scena { position: absolute; inset: 0; display: grid; place-items: center; font: 700 120px Inter, sans-serif; }
+  </style>
+  <div id="scena" data-composition-id="scena" data-width="1920" data-height="1080">
+    <h1 id="scena-tytul" style="margin:0">Scena</h1>
+  </div>
+  <script>
+    const zmienne = window.__hyperframes.getVariables();
+    const tytul = document.getElementById("scena-tytul");
+    tytul.textContent = zmienne.tekst;
+    tytul.style.color = zmienne.kolor;
+    const tl = gsap.timeline({ paused: true });
+    tl.from(tytul, { y: 60, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+    window.__timelines["scena"] = tl;
+  </script>
+</template>
+</body></html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `hyperframes` · danaco-id-1139 · plik `assets/sceny-scena.html` -->

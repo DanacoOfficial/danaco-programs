@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"/>
+<!-- skill: hyperframes -->
+<!-- danaco-id: danaco-id-1139 -->
+<!-- program: hyperframes -->
+<!-- plik: assets/sceny-glowny.html -->
+<!-- Projekt z dwiema scenami z tego samego pliku sceny i różnymi zmiennymi. Skopiuj jako index.html; scenę jako compositions/scena.html; dodaj gsap.min.js. --><meta name="viewport" content="width=1920, height=1080"/>
+<script src="gsap.min.js"></script>
+<style>html,body{margin:0;width:1920px;height:1080px;background:#101418;overflow:hidden}#root{position:relative;width:100%;height:100%}</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="6">
+  <div id="scena-1" data-composition-id="scena-1" data-composition-src="compositions/scena.html" data-start="0" data-duration="3" data-track-index="0" data-width="1920" data-height="1080" data-variable-values='{"tekst":"Pierwsza scena","kolor":"#7dd3fc"}'></div>
+  <div id="scena-2" data-composition-id="scena-2" data-composition-src="compositions/scena.html" data-start="3" data-duration="3" data-track-index="0" data-width="1920" data-height="1080" data-variable-values='{"tekst":"Druga scena","kolor":"#fca5a5"}'></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+window.__timelines["main"] = tl;
+</script>
+</body></html>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `hyperframes` · danaco-id-1139 · plik `assets/sceny-glowny.html` -->

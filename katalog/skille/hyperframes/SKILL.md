@@ -1,161 +1,157 @@
 ---
 name: hyperframes
-description: "HyperFrames v0.8.72 na serwerze Nexusa — to, co specyficzne dla tego serwera: instalacja i pamięci podręczne, praca offline (lokalny GSAP, czcionki), limity CPU, zmierzone czasy renderu, brakujące moduły (whisper-cpp, Kokoro) i ich zamienniki z katalogu (whisperx, piper, kokoro), import transkrypcji z whisperx do napisów, kontrola wyniku. Sięgaj po ten skill razem ze skillami pluginu (`hyperframes`, `hyperframes-core`, `hyperframes-cli`, `hyperframes-animation`), gdy kompozycja HTML/GSAP ma być wyrenderowana na tym serwerze do MP4/WebM/MOV/GIF, gdy render nie działa bez sieci, gdy potrzebne są napisy lub lektor z programów Danaco, albo gdy pada „hyperframes”, „animacja z HTML”, „render kompozycji”, „intro wideo”."
+description: "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS i klatek PNG; plansze tytułowe, napisy słowo po słowie, grafika ruchoma, serie filmów z danych (--variables, --batch). Używaj zawsze, gdy zlecenie dotyczy animacji z HTML, intro, planszy, napisów animowanych, filmu z grafiką ruchomą albo renderu kompozycji, także bez słowa HyperFrames. Paczka podaje kontrakt kompozycji, pracę bez sieci (GSAP i czcionki lokalnie), czasy renderu, zamienniki brakujących modułów i bramkę kontroli wyniku."
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie hyperframes (Node 26, Chrome headless-shell, FFmpeg 9); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1139
+  program: hyperframes
+  dziedzina: wideo
+  plik: SKILL.md
+  wersja-programu: "0.8.72"
 ---
 
-# HyperFrames na serwerze Nexusa
+# hyperframes — wideo z kompozycji HTML
 
-## 1. Źródła wiedzy o HyperFrames
+Kompozycja to plik HTML z czasem zapisanym w atrybutach `data-*` i jedną zatrzymaną osią czasu GSAP.
+HyperFrames przewija ją klatka po klatce w Chrome bez okna i koduje wynik FFmpegiem. Dzięki temu film ma
+teksty, układ i ruch z CSS, a serię wariantów (inne teksty, inne wymiary) daje jedno polecenie.
 
-Skille pluginu HyperFrames (`hyperframes`, `hyperframes-core`, `-animation`, `-creative`, `-cli`,
-`-registry`, `-keyframes`, `-audio`, `media-use`) usunięto z kont 04.10.2026 na polecenie właściciela.
-Kontrakt kompozycji (`data-start`, `class="clip"`, ścieżki), animację, rejestr bloków i pełną listę
-poleceń opisuje sam program: `hyperframes --help`, `hyperframes <polecenie> --help` i dokumentacja
-w `/danaco-nexus/danaco-programs/wideo/hyperframes`. Ten skill opisuje to, co dotyczy tego serwera: gdzie co leży, co działa bez sieci, czego brakuje i czym to zastąpić, ile co
-trwa i jak sprawdzić wynik tutejszymi narzędziami.
+## 1. Kiedy hyperframes, a kiedy inny program
 
-**Kiedy NIE HyperFrames na tym serwerze:** montaż gotowego materiału (`kdenlive`, `melt`, `ffmpeg`),
-napis na istniejącym wideo (`ffmpeg drawtext` – bez uruchamiania Chrome), animacja 3D (`blender`),
-animacja wektorowa do aplikacji (Lottie: `lottie-narzedzia`), wideo z komponentów React (`remotion`).
+| Zadanie | Program |
+|---|---|
+| plansza, napisy animowane, grafika ruchoma, seria filmów z danych, przezroczysty ruch (WebM, MOV) | `hyperframes` |
+| projekt już napisany w React | `remotion` |
+| montaż gotowego materiału | `kdenlive`, `melt`, `ffmpeg` |
+| tekst na istniejącym wideo bez uruchamiania Chrome | `ffmpeg` (`drawtext`) |
+| animacja 3D | `blender` |
+| animacja wektorowa do aplikacji (Lottie) | `lottie-convert`, `lottie-pakuj` |
 
-## 2. Instalacja i ścieżki
+## 2. Przebieg pracy
 
-```
-hyperframes --version     # 0.8.72 (doctor: „latest” 02.10.2026)
-hyperframes doctor        # stan zależności – wynik niżej
-```
-- Polecenie: `/danaco-nexus/danaco-programs/bin/hyperframes`, pakiet npm w `/danaco-nexus/danaco-programs/wideo/hyperframes/program/`.
-  Używaj zawsze `hyperframes <komenda>`; **nie** `npm run render`/`npx hyperframes@…` z
-  wygenerowanego `package.json` – to sięga do rejestru npm przy każdym wywołaniu.
-- Chrome headless-shell 152 i czcionki: `~/.cache/hyperframes/` → dowiązanie do
-  `/danaco-nexus/danaco-cache/konta/<konto>/xdg/hyperframes/{chrome,fonts}` (osobno dla admin i agent – oba konta
-  mają je już pobrane).
-- Klatki tymczasowe: `$TMPDIR/hyperframes-extract-cache-<uid>`; `/dev/shm` 64 GB.
-- FFmpeg/FFprobe: `/danaco-nexus/danaco-programs/bin/ffmpeg` → ffmpeg 9.0.2 (od 02.10.2026; 7.0.2 static usunięto).
-- `hyperframes init` próbuje doinstalować skille agentowe przez `npx skills` i kończy komunikatem
-  „HyperFrames skills skipped” – nieszkodliwe; skilli pluginu na serwerze nie ma (usunięte 04.10.2026), opis daje ten skill i `hyperframes --help`.
+1. **Koncepcja** (`references/koncepcja-ruchu.md`): przekaz po 5 sekundach, bohater ruchu, rytm, trzy kierunki
+   różniące się ideą, szkic klatek przed animacją.
+2. **Projekt**: katalog z `index.html` i lokalnym `gsap.min.js`. Start z `assets/plansza-tytulowa.html`
+   (jedna plansza ze zmiennymi) albo `assets/sceny-glowny.html` z `assets/sceny-scena.html` (sceny w osobnych plikach).
+   Kontrakt: `references/kontrakt-kompozycji.md`.
+3. **Bramka przed renderem**: `bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt` (zasoby z sieci, lint, check).
+4. **Podgląd klatek**: `hyperframes snapshot projekt -o snap --at 0.5,2,3.9`, obejrzenie `snap/contact-sheet.jpg`.
+5. **Render**: `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (niski priorytet, 2 procesy,
+   kontrola wyniku `ffprobe`). Formaty i opcje: `references/render-i-formaty.md`.
+6. **Kontrola wyniku** (`references/kontrola-wyniku.md`): parametry pliku, arkusz ruchu, dźwięk, alfa.
 
-**`hyperframes doctor` 02.10.2026:** Node 26.8.2, Chrome, FFmpeg, Docker ✓; **✗ whisper-cpp,
-✗ TTS (Kokoro), ✗ MusicGen** – nie instaluj ich (`pip install …` w środowisku programu to zmiana
-instalacji współdzielonej); zamienniki w sekcji 5.
+## 3. Najważniejsze zasady serwera
 
-## 3. Praca bez sieci – najważniejsza pułapka tego serwera
+- Każda biblioteka JS i czcionka leży w projekcie. Skrypt z CDN działa na koncie z siecią, a pada tam, gdzie
+  sieci nie ma (`sub_timeline_script_failure`); lint tego nie zgłasza, więc użyj skryptu kontroli.
+  GSAP: `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js`.
+- Wołaj `hyperframes render`, nigdy `npm run render` z wygenerowanego `package.json` (pobiera pakiet z sieci).
+- Serwer jest współdzielony: `nice -n 10`, `-w 2` (krótkie sceny są tak samo szybkie jak `auto`), jeden render naraz.
+- `publish`, `cloud`, `lambda`, `cloudrun`, `auth` i `--describe` wysyłają materiał na zewnątrz; tylko na polecenie właściciela.
+- Brak `whisper-cpp`, `tts` (Kokoro) i muzyki lokalnej: lektor, napisy i muzyka z programów katalogu
+  (`references/napisy-lektor-muzyka.md`).
 
-Szablony i przykłady ładują GSAP z CDN (`https://cdn.jsdelivr.net/npm/gsap@…`). Konto admin ma sieć,
-ale środowiska agentów i zadania bez sieci – nie. Sprawdzone 02.10.2026 (`unshare -n`, tylko
-pętla zwrotna): kompozycja z GSAP z CDN **nie renderuje się** – błąd
-`sub_timeline_script_failure: A sub-composition timeline script failed to load (https://cdn.jsdelivr…)`.
-Ta sama kompozycja z lokalną kopią GSAP – render poprawny, klatki identyczne z wersją CDN (RMSE 0).
+## 4. Pułapki
 
-**Zasada: każda biblioteka JS lokalnie w katalogu projektu.**
-```bash
+- `<audio>` bez `id` daje film bez dźwięku, a render kończy się sukcesem (lint: `media_missing_id`).
+- Klucz `window.__timelines["..."]` musi równać się `data-composition-id` korzenia; osie zawsze `paused: true`.
+- CSS `transform` i tween GSAP na tej samej właściwości kłócą się (`gsap_css_transform_conflict`); stan początkowy
+  ustaw w `fromTo`.
+- W podkompozycji styl i skrypt muszą leżeć wewnątrz `<template>`, inaczej scena jest bez stylu.
+- `--resolution` wymaga tych samych proporcji co płótno; pion 9:16 buduj jako płótno 1080x1920.
+- Import SRT gubi czasy słów, a JSON z whisperx nie jest rozpoznawany wprost: użyj `scripts/napisy-z-whisperx.py`.
+- Błąd lintu wyłącza audyty układu i kontrastu; `0 text checks` nie znaczy „czysto”.
+- `--quiet` nie wycisza wierszy `[Render:trace]`; wynik oceniaj kodem wyjścia i `ffprobe`.
+- `hyperframes init` zgłasza `EACCES` przy instalacji skilli agentowych: nieszkodliwe.
+- WebM z alfą sprawdzaj dekoderem `libvpx-vp9`; domyślny dekoder FFmpeg gubi alfę.
+
+## 5. Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/kontrakt-kompozycji.md` | przed napisaniem HTML: korzeń, atrybuty, oś czasu, zmienne, podkompozycje, błędy lintu |
+| `references/render-i-formaty.md` | wybór formatu, jakości, wymiarów, wariantów `--batch`, czasy renderu, diagnoza |
+| `references/tryb-offline-i-serwer.md` | instalacja, ścieżki, praca bez sieci, brakujące moduły, usługi zewnętrzne |
+| `references/napisy-lektor-muzyka.md` | napisy słowo po słowie, lektor, podkład, głośność |
+| `references/koncepcja-ruchu.md` | etap koncepcji: pytania, kierunki, test klatkami, banały |
+| `references/kontrola-wyniku.md` | bramka przed oddaniem: check, klatki, ffprobe, arkusz ruchu, alfa |
+| `scripts/render.sh` | render z ustawieniami serwera i kontrolą pliku wynikowego |
+| `scripts/kontrola-projektu.sh` | zasoby z sieci, lint i check przed renderem |
+| `scripts/napisy-z-whisperx.py` | JSON z whisperx na listę słów dla `hyperframes transcribe`, poprawa nazw własnych |
+| `assets/plansza-tytulowa.html` | gotowa plansza 4 s ze zmiennymi `title` i `sub` |
+| `assets/sceny-glowny.html` | `index.html` z dwiema scenami z jednego pliku |
+| `assets/sceny-scena.html` | scena do `compositions/scena.html` (styl i skrypt w `<template>`) |
+| `assets/projekt-z-bledami.html` | celowo błędna kompozycja do sprawdzenia, że kontrola ją odrzuca |
+
+## 6. Przepisy
+
+### Przepis 1: projekt ze wzorcowej planszy przechodzi kontrolę i renderuje się
+
+```bash przepis
+# limit: 600
+mkdir projekt
+cp $SKILL_DIR/assets/plansza-tytulowa.html projekt/index.html
 cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js projekt/
-# w index.html: <script src="gsap.min.js"></script>
+bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt
+bash $SKILL_DIR/scripts/render.sh projekt wyniki/plansza.mp4 -q draft
+# oczekiwane: kontrola projektu: zgodny
+# oczekiwane: codec_name=h264|width=1920|height=1080|pix_fmt=yuv420p|nb_frames=120
 ```
-Inne biblioteki (Lottie, Three.js, Anime.js) szukaj w `/danaco-nexus/danaco-programs/zasoby/web-biblioteki/`
-(`find … -name '*.min.js'`). `hyperframes add` (rejestr 386 elementów) wymaga sieci – instaluj bloki
-na koncie z siecią, a do projektu offline kopiuj gotowy katalog.
 
-**Czcionki:** Inter jest w systemie (`fc-list : family | grep -i inter`) i w cache HyperFrames;
-polskie znaki renderują się poprawnie (sprawdzone: „Przestrzeń”, „pamięta”, „Tobą”). Inne czcionki
-Google pobierane są przy pierwszym renderze – bez sieci render użyje zastępczej bez błędu. Przed
-renderem offline sprawdź czcionkę: `fc-list | grep -i NAZWA` albo dołącz plik `.woff2` do projektu
-(`@font-face` ze ścieżką względną).
+### Przepis 2: serie z danych
 
-## 4. Wydajność na tym serwerze (zmierzone 02.10.2026)
-
-Plansza 1920×1080, 4 s, 30 fps (`references/plansza-przykladowa.html`), jakość domyślna:
-
-| Ustawienie | Czas ścienny | CPU (user) |
-|---|---|---|
-| pierwszy render po dłuższej przerwie (rozgrzewka Chrome) | 8,6 s | 8,8 s |
-| `-w auto` | 2,6 s | 7,3 s |
-| `-w 2` | 2,5 s | 5,9 s |
-| `-w 1` | 3,4 s | 5,5 s |
-| `hyperframes snapshot` (5 klatek + arkusz) | 3,6 s | 1,5 s |
-| `hyperframes check` (lint + runtime + układ + kontrast WCAG) | 4,6 s | 1,2 s |
-
-Wynik: h264, yuv420p, 1920×1080, 120 klatek, 432 KB. Wnioski: przy krótkich planszach dominuje start
-Chrome; **`-w 2` jest równie szybkie jak `auto`, a zużywa mniej CPU** – na serwerze współdzielonym
-używaj `-w 2` (dłuższe kompozycje: `-w 4`), uruchamiaj przez `nice -n 19`, jeden render naraz.
-Każdy worker to osobny Chrome (~256 MB RAM).
-
-## 5. Lektor, napisy i muzyka – programy katalogu zamiast brakujących modułów
-
-| Potrzeba | Moduł HyperFrames (brak) | Na tym serwerze |
-|---|---|---|
-| lektor PL | `hyperframes tts` (Kokoro) | `piper` (szybki, głosy pl_PL), `python-lektor-*` (wyższa jakość, klonowanie), `kokoro` |
-| transkrypcja / napisy | `hyperframes transcribe` (whisper-cpp) | `whisperx` + import (5.1) |
-| muzyka w tle | MusicGen (modelu MusicGen na serwerze nie ma — wycofany 02.10.2026, CC-BY-NC) | `acestep-ace-lm` + `acestep-ace-synth` (skill `acestep-cpp`), `python-stable-audio` |
-
-### 5.1 Napisy słowo po słowie z whisperx (sprawdzone)
-```bash
-echo 'Dzień dobry. Przestrzeń pracy Danaco Nexus pamięta kontekst i działa razem z Tobą.' \
-  | piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f glos.wav       # 5,5 s audio
-OMP_NUM_THREADS=8 nice -n 19 whisperx glos.wav --model turbo --language pl --compute_type int8 \
-  --threads 8 --output_dir tr --output_format json                                       # 17,5 s
-python3 -c "
-import json; d=json.load(open('tr/glos.json'))
-w=[{'text':x['word'],'start':x['start'],'end':x['end']} for s in d['segments'] for x in s.get('words',[]) if 'start' in x]
-json.dump(w, open('slowa.json','w'), ensure_ascii=False)"
-hyperframes transcribe slowa.json        # Imported 15 words from words-json format → transcript.json
+```bash przepis
+# limit: 900
+mkdir projekt
+cp $SKILL_DIR/assets/plansza-tytulowa.html projekt/index.html
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js projekt/
+echo '[{"title":"Raport pierwszy"},{"title":"Raport drugi"}]' > wiersze.json
+OMP_NUM_THREADS=4 nice -n 10 hyperframes render projekt --batch wiersze.json -o 'wyniki/film-{index}.mp4' -q draft -w 2 --quiet > dziennik.txt 2>&1
+ls wyniki
+# oczekiwane: film-0.mp4
+# oczekiwane: film-1.mp4
 ```
-Pułapki sprawdzone 02.10.2026:
-- **JSON whisperx nie jest rozpoznawany wprost** (`Unrecognized JSON transcript format. Expected
-  whisper.cpp…, OpenAI API (words[]), or normalized ([{text, start, end}])`) – konwersja jak wyżej.
-- **Import SRT traci czasy słów** – `glos.srt` dał „Imported 2 words” (całe frazy jako jedno „słowo”).
-  Do napisów karaoke/podświetlania słów zawsze JSON ze słowami.
-- **ASR myli nazwy własne**: „Danaco” → „da na co”. Przejrzyj `transcript.json` i popraw pola `text`
-  (czasy zostaw) przed budową napisów.
 
-Budowę warstwy napisów z `transcript.json` opisuje `hyperframes transcribe --help` i dokumentacja programu.
+### Przepis 3: kontrola odrzuca projekt z trzema błędami
 
-## 6. Kontrola wyniku – bramka przed oddaniem
+```bash przepis
+mkdir zly
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js zly/
+ffmpeg -nostdin -v error -y -f lavfi -i sine=d=3 zly/s.wav
+cp $SKILL_DIR/assets/projekt-z-bledami.html zly/index.html
+hyperframes lint zly > lint.txt 2>&1 || echo "kod=$?"
+grep -c -E 'media_missing_id|gsap_animates_clip_element|gsap_css_transform_conflict' lint.txt
+# oczekiwane: kod=1
+# oczekiwane: 3
+```
 
-1. `hyperframes lint .` i `hyperframes check .` – 0 błędów; `check` sprawdza też kontrast tekstu
-   (próba: „13/13 text checks pass WCAG AA”).
-2. `hyperframes snapshot . -o snap` – obejrzyj `contact-sheet.jpg` i 1–2 klatki w pełnej
-   rozdzielczości (polskie znaki, ucięte teksty, kolejność warstw). Komunikat
-   `--describe: GEMINI_API_KEY not set, skipping` jest oczekiwany – opis AI jest wyłączony.
-3. Po renderze:
-   ```bash
-   ffprobe -v error -show_entries stream=codec_name,pix_fmt,width,height,nb_frames,r_frame_rate \
-     -show_entries format=duration -of compact wynik.mp4
-   ```
-   Oczekuj: `h264`, `yuv420p`, wymiary i fps zgodne ze zleceniem, `nb_frames` = fps × czas.
-4. Ruch zamiast klatek: arkusz co pół sekundy
-   `ffmpeg -i wynik.mp4 -vf "fps=2,scale=480:-1,tile=4x2" -frames:v 1 arkusz.png` – szarpnięcia, elementy
-   „wskakujące” bez animacji, puste końcówki.
-5. Przezroczystość (tło `html, body` w kompozycji `transparent`), sprawdzone 02.10.2026:
-   - WebM: `ffprobe -show_entries stream=codec_name,pix_fmt:stream_tags=alpha_mode` →
-     `vp9|yuv420p|tag:ALPHA_MODE=1` – alfa jest w osobnym strumieniu VP9, sam `pix_fmt` jej nie pokazuje;
-     decyduje znacznik `ALPHA_MODE=1`. Render 10,5 s (zamiast 2,5 s dla MP4 – tryb zrzutów ekranu);
-   - MOV: `prores|profile=4444|pix_fmt=yuva444p12le` (8,2 s) – dla DaVinci/Premiere.
+### Przepis 4: słowa z whisperx do importu
 
-## 7. Pułapki specyficzne dla serwera
+```bash przepis
+cat > wx.json <<'EOF'
+{"segments":[{"words":[{"word":"Dzień","start":0.0,"end":0.5},{"word":"da","start":0.6,"end":0.8},{"word":"na","start":0.8,"end":0.9},{"word":"co","start":0.9,"end":1.2},{"word":"2026"}]}]}
+EOF
+python3 $SKILL_DIR/scripts/napisy-z-whisperx.py wx.json slowa.json --popraw "da na co=Danaco"
+hyperframes transcribe slowa.json > import.txt 2>&1
+grep -o 'Imported [0-9]* words' import.txt
+# oczekiwane: zapisano 2 słów, pominięto bez czasów: 1
+# oczekiwane: Imported 2 words
+```
 
-- **CDN w kompozycji** = render działa u admina, pada u agenta bez sieci (sekcja 3). Przed oddaniem
-  projektu: `grep -n 'https://' index.html` – żadnych skryptów ani czcionek z sieci.
-- **Pierwszy render wolniejszy** (rozgrzewka Chrome) – nie wyciągaj wniosków o wydajności z jednego
-  pomiaru.
-- **`publish`, `cloud`, `lambda`, `cloudrun`, `auth`, `--describe`** – wysyłają materiał do usług
-  zewnętrznych (HeyGen, AWS, GCP, Google). Tylko za zgodą właściciela.
-- **`hyperframes add` bez sieci** – nie zadziała; bloki kopiuj z projektu, w którym je zainstalowano.
-- **Docker jest dostępny** (`--docker` w podpowiedziach błędów) – nie jest potrzebny do lokalnego
-  renderu; nie używaj go jako obejścia błędów sieci (obraz też trzeba pobrać).
+### Przepis 5: WebM z przezroczystością
 
-## 8. Łączenie z innymi programami
+```bash przepis
+# limit: 900
+mkdir projekt
+sed 's/background: #0b0d12;/background: transparent;/' $SKILL_DIR/assets/plansza-tytulowa.html > projekt/index.html
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js projekt/
+bash $SKILL_DIR/scripts/render.sh projekt wyniki/alfa.webm --format webm -q draft > /dev/null
+ffprobe -v error -select_streams v:0 -show_entries stream=codec_name:stream_tags=alpha_mode -of compact wyniki/alfa.webm
+# oczekiwane: codec_name=vp9|tag:ALPHA_MODE=1
+```
 
-- Lektor → `piper`/`python-lektor-*` → `<audio>` w kompozycji; miks i ducking: skill `hyperframes-audio`.
-- Materiał filmowy w kompozycji: przytnij i ustabilizuj wcześniej (`ffmpeg`, `gyroflow`), osadź jako
-  `<video>`; HyperFrames go nie edytuje.
-- Gotowy MP4 → `kdenlive`/`melt`/`ffmpeg concat` (intro/outro); WebM z alfą → `ffmpeg overlay`.
-- Materiały marki Danaco Nexus: `/danaco/nexus/repozytorium/marka/` (`motion`, `design-tokens`, `logo`) –
-  tylko do odczytu; przykładowa plansza w `references/` używa tła `#0b0d12`, akcentu `#635bff`/`#8b85ff`
-  i Inter.
+---
 
-## 9. Licencja
-
-Silnik i CLI HyperFrames (HeyGen) – lokalny render bez logowania. Funkcje chmurowe wymagają konta
-HeyGen. Przed produkcją komercyjną dla klienta sprawdź aktualne warunki HeyGen dla CLI. GSAP 3.x –
-od 2025 r. bezpłatny także do użytku komercyjnego (licencja „no charge” Webflow).
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `hyperframes` · danaco-id-1139 · plik `SKILL.md`

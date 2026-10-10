@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"/>
+<!-- skill: hyperframes -->
+<!-- danaco-id: danaco-id-1139 -->
+<!-- program: hyperframes -->
+<!-- plik: assets/projekt-z-bledami.html -->
+<!-- Kompozycja celowo błędna (audio bez id, tween autoAlpha na klipie, transform w CSS i w GSAP); służy do sprawdzenia, że kontrola ją odrzuca. -->
+<script src="gsap.min.js"></script>
+<style>#t{transform:translateX(-40px)}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="3">
+<section id="a" class="clip" data-start="0" data-duration="3"><h1 id="t">Test</h1></section>
+<audio src="s.wav" data-start="0" data-duration="3"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.to("#t", { x: 0, duration: 1 }, 0);
+tl.to("#a", { autoAlpha: 0, duration: 1 }, 2);
+window.__timelines["main"] = tl;
+</script>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `hyperframes` · danaco-id-1139 · plik `assets/projekt-z-bledami.html` -->
+</body></html>
