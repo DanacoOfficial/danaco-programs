@@ -24,6 +24,7 @@ i kończy się błędem uprawnień.
 | polecenie | `python-twarze` → `/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python` (Python 3.13.15) |
 | pakiety | gfpgan 1.3.8, facexlib 0.3.0, basicsr, realesrgan, torch 2.14.0+cpu, OpenCV 5.0.0, scikit-image, numba, matplotlib, filterpy, timm |
 | wagi | `GFPGANv1.4.pth`, `detection_Resnet50_Final.pth`, `parsing_parsenet.pth`, `codeformer.pth` w `/danaco-nexus/danaco-programs/modele/twarze` |
+| wagi segmentacji | `mobile_sam.pt` (MobileSAM, 40 MB) w `/danaco-nexus/danaco-programs/modele/obraz/mobilesam` |
 | drugi uruchamiacz | `danaco-twarze` — ustawia ścieżki modeli twarzy i cache numby w `$TMPDIR` |
 | wątki | `OMP_NUM_THREADS=4` na wspólnym serwerze |
 
@@ -31,7 +32,8 @@ i kończy się błędem uprawnień.
 |---|---|
 | wykrycie, wycinki, rozmycie, poprawa twarzy | `python-twarze` |
 | powiększenie całego zdjęcia | `realesrgan` |
-| segmentacja obiektów maską | `sam3` |
+| segmentacja obiektu wskazanego punktem, na CPU | `python-twarze` (MobileSAM, przepis 6) |
+| segmentacja obiektów maską, GPU lub duże zdjęcia | `sam3` |
 | usunięcie tła | `rembg` |
 | koloryzacja | `koloryzuj` |
 | skalowanie i konwersja | `vips`, `magick` |
@@ -116,6 +118,28 @@ echo "kod=$kod"; grep -o 'nie wykryto twarzy' wynik.txt; test -e x.png || echo "
 Sam `GFPGANer.enhance` zwraca wtedy pustą listę twarzy bez błędu — skrypt to wykrywa, żeby wsad nie
 „przechodził” z niepoprawionymi plikami.
 
+### Przepis 6. Wycięcie obiektu wskazanego punktem (MobileSAM)
+
+```bash przepis
+# limit: 300
+python-twarze -c "
+import cv2, numpy as np
+obraz = np.full((256, 256, 3), 200, np.uint8)
+obraz[64:192, 64:192] = (40, 40, 220)
+cv2.imwrite('kwadrat.png', obraz)"
+OMP_NUM_THREADS=4 python-twarze "$SKILL_DIR/scripts/wytnij-obiekt.py" kwadrat.png 128 128 wyciety.png 2> /dev/null
+python-twarze -c "
+import cv2
+alfa = cv2.imread('wyciety.png', cv2.IMREAD_UNCHANGED)[:, :, 3]
+print('alfa w obiekcie', int(alfa[128, 128]), 'poza obiektem', int(alfa[10, 10]))"
+# oczekiwane: piksele maski: 16380
+# oczekiwane: alfa w obiekcie 255 poza obiektem 0
+```
+
+Kwadrat 128 × 128 ma 16 384 piksele, maska 16 380. Model ładuje się z `mobile_sam.pt` w kilka sekund; ostrzeżenia
+`Overwriting tiny_vit_… in registry` przy imporcie są niegroźne. Punkt musi leżeć wewnątrz obiektu; dla obiektów
+złożonych z części podaj kilka punktów albo ramkę (`predict(box=…)`).
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -133,6 +157,7 @@ Sam `GFPGANer.enhance` zwraca wtedy pustą listę twarzy bez błędu — skrypt 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | `scripts/wykryj-twarze.py` | ramki i pewność twarzy, wycinki z marginesem, kopia z rozmytymi twarzami |
+| `scripts/wytnij-obiekt.py` | maska i wycinek z alfa obiektu wskazanego punktem modelem MobileSAM (przepis 6) |
 | `scripts/popraw-twarze.py` | poprawa rozmytych twarzy GFPGAN z wklejeniem w zdjęcie, błąd przy braku twarzy |
 | `references/srodowisko-i-api.md` | własny skrypt: pakiety, dwa uruchamiacze, OpenCV bez GUI, wideo z klatek, filtr Kalmana, numba, timm, wydajność |
 

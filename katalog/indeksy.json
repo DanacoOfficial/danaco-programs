@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1271,
+  "nastepny": 1277,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7623,29 +7623,71 @@
       "typ": "program",
       "nazwa": "pdftoppm",
       "dzial": "dokumenty",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "pdftoppm"
     },
     "danaco-id-1268": {
       "typ": "program",
       "nazwa": "unpaper",
       "dzial": "dokumenty",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "unpaper"
     },
     "danaco-id-1269": {
       "typ": "program",
       "nazwa": "optipng",
       "dzial": "obraz",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "optipng"
     },
     "danaco-id-1270": {
       "typ": "program",
       "nazwa": "dupl",
       "dzial": "kod",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "dupl"
+    },
+    "danaco-id-1271": {
+      "typ": "program",
+      "nazwa": "ltx-video",
+      "dzial": "wideo",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "ltx-video"
+    },
+    "danaco-id-1272": {
+      "typ": "program",
+      "nazwa": "hunyuan3d",
+      "dzial": "3d",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "hunyuan3d"
+    },
+    "danaco-id-1273": {
+      "typ": "maszyna",
+      "nazwa": "studio-projektowe-grafika",
+      "dzial": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "maszyna-studio-projektowe"
+    },
+    "danaco-id-1274": {
+      "typ": "maszyna",
+      "nazwa": "studio-projektowe-3d",
+      "dzial": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "maszyna-studio-projektowe"
+    },
+    "danaco-id-1275": {
+      "typ": "maszyna",
+      "nazwa": "studio-projektowe-film",
+      "dzial": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "maszyna-studio-projektowe"
+    },
+    "danaco-id-1276": {
+      "typ": "program",
+      "nazwa": "swaks",
+      "dzial": "testy",
+      "stan": "do-rejestracji",
+      "zrodlo_skilla": "swaks"
     }
   }
 }

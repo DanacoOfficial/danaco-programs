@@ -1,7 +1,7 @@
 ---
 name: python-wiedza
 description: "Interpreter Pythona 3.13 środowiska wiedza (CPU, offline): osadzenia tekstu sentence-transformers z polskimi modelami MMLW i bge-m3 na dysku, reranker bge-reranker-v2-m3, baza wektorowa qdrant-client w trybie :memory:, transformers i torch, scikit-learn, sympy, psycopg, fastembed. Używaj zawsze, gdy trzeba napisać własny skrypt wyszukiwania semantycznego lub prototypu RAG po polsku, ocenić modele wyszukiwania na danych klienta, wytrenować prosty klasyfikator tekstu, policzyć coś symbolicznie albo zapisać wektory do PostgreSQL z Pythona. Gotowe grupowanie fraz i ranking bez pisania kodu to osadzenia-pl, serwer API modelu to transformers serve, pobieranie modeli to hf."
-license: "Treść skilla: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone. Program python-wiedza: Python (PSF-2.0) z bibliotekami torch (BSD-3-Clause), transformers, sentence-transformers, qdrant-client, fastembed (Apache-2.0), scikit-learn (BSD-3-Clause), sympy (BSD), psycopg (LGPL-3.0)"
+license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-wiedza; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0046
@@ -46,6 +46,12 @@ Modele w `/danaco-nexus/danaco-programs/modele/tekst/`:
 | `mmlw-retrieval-roberta-large` | 846 MB, 1024 wym., do 512 tokenów | wyszukiwanie po polsku; zapytanie z przedrostkiem `zapytanie: ` |
 | `bge-m3` (także `onnx/`) | 4,3 GB, 1024 wym., do 8192 tokenów | teksty wielojęzyczne i długie |
 | `bge-reranker-v2-m3` | 2,2 GB | ponowne ustawienie 5–20 kandydatów (`CrossEncoder`) |
+
+Model obrazu w `/danaco-nexus/danaco-programs/modele/obraz/`:
+
+| Model | Rozmiar | Do czego |
+|---|---|---|
+| `clip-vit-large-patch14` (Hugging Face, `model.safetensors`) | 1,7 GB, wektor 768 wym. | oś obrazu: zdanie i obraz w jednej przestrzeni (wyszukiwanie obrazów opisem, dopasowanie obrazu do opisu); `CLIPModel` i `CLIPProcessor` z `local_files_only=True`; ładowanie ok. 5 s |
 
 ## Zasady i pułapki
 
@@ -163,6 +169,25 @@ onnxruntime_test --help | grep -o 'Simple ONNX Runtime Test Tool'
 # oczekiwane: Simple ONNX Runtime Test Tool
 ```
 
+### Przepis 6: oś obrazu CLIP, dopasowanie obrazu do opisu
+
+```bash przepis
+# limit: 300
+# opcja-spoza-pomocy: --obrazy — scripts/dopasuj-obraz-do-opisu.py
+# opcja-spoza-pomocy: --opisy — scripts/dopasuj-obraz-do-opisu.py
+python-wiedza -c "
+from PIL import Image
+for kolor in ('red', 'blue'):
+    Image.new('RGB', (224, 224), kolor).save(kolor + '.png')
+"
+OMP_NUM_THREADS=8 python-wiedza "$SKILL_DIR/scripts/dopasuj-obraz-do-opisu.py" --obrazy red.png blue.png --opisy "a red square" "a blue square" 2> /dev/null
+# oczekiwane: red.png	a red square
+# oczekiwane: blue.png	a blue square
+```
+
+Model leży w katalogu modeli, więc skrypt ładuje go z dysku w trybie offline. Wektory obrazu i tekstu
+(`get_image_features`, `get_text_features`) wolno porównywać iloczynem skalarnym po normalizacji.
+
 ## Aliasy
 
 | Polecenie | Co to jest |
@@ -176,6 +201,7 @@ onnxruntime_test --help | grep -o 'Simple ONNX Runtime Test Tool'
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/wyszukaj.py` | gdy potrzebujesz działającego wyszukiwania po polsku z Qdrant w pamięci i filtrem kategorii (przepisy 1–2) |
+| `scripts/dopasuj-obraz-do-opisu.py` | gdy trzeba dopasować obrazy do opisów tekstowych modelem CLIP (przepis 6) albo wyszukiwać obrazy zdaniem |
 | `scripts/ocena-wyszukiwania.py` | gdy wybierasz model do RAG: trafienie@1 i MRR dla bge-m3, MMLW i rerankera na własnych parach pytanie–fragment |
 
 ---
