@@ -35,8 +35,8 @@ frictionless). Tabele są leniwe: dane czyta dopiero wydruk albo zapis, więc du
   albo `.tocsv()` na stdout.
 - `tocsv` pisze końce wierszy CRLF — dla narzędzi uniksowych dodaj `lineterminator='\n'`.
 - `tojson` daje `Ł` — dodaj `ensure_ascii=False`.
-- `sort` porządkuje po kodach znaków: `Łódź` ląduje za `Zabrze`. Polskie sortowanie rób `sort` pod
-  `LC_ALL=pl_PL.UTF-8` albo w `duckdb` z kolacją.
+- `sort` porządkuje po kodach znaków: `Łódź` ląduje za `Zabrze`. Polskie sortowanie: klucz `locale.strxfrm`
+  w dodatkowej kolumnie (`--sortuj` skryptu `normalizuj-csv.py`, `references/polskie-dane.md`).
 - Wyrażenie idzie przez `eval` — nigdy nie wklejaj do niego tekstu od klienta ani z pliku.
 
 ## Przepisy
@@ -85,6 +85,24 @@ petl "fromcsv('f.csv', delimiter=';').convert('data', lambda v: '-'.join(reverse
 Konwersja tekstowa nie sprawdza daty (`01.13.2026` przejdzie jako `2026-13-01`); po normalizacji
 zwaliduj plik ze schematem (`frictionless validate`).
 
+### Normalizacja pliku z Excela jednym skryptem
+
+```bash przepis
+printf 'id;klient;kwota;data\n1;Śląsk;1 299,90;31.12.2026\n2;Łódź;12,50;01.02.2026\n3;Alfa;;15.03.2026\n' | iconv -f utf-8 -t cp1250 > excel.csv
+/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python "$SKILL_DIR/scripts/normalizuj-csv.py" excel.csv czysty.csv --kwoty kwota --daty data --sortuj klient
+cat czysty.csv
+# oczekiwane: kodowanie=cp1250 separator=';' wiersze=3 wiersze_z_bledem=0
+# oczekiwane: 3,Alfa,,2026-03-15
+# oczekiwane: 2,Łódź,12.5,2026-02-01
+# oczekiwane: 1,Śląsk,1299.9,2026-12-31
+```
+
+## Pliki paczki
+
+- `references/przeksztalcenia.md` — duplikaty, kolumny, agregacja, pivot, formaty odczytu i zapisu, ciche błędy konwersji; sięgnij, gdy przepisy z tego pliku nie wystarczają.
+- `references/polskie-dane.md` — CP1250, BOM, kwoty i daty, sortowanie po polsku; sięgnij przy każdym pliku od polskiego klienta.
+- `scripts/normalizuj-csv.py` — wykrywa kodowanie i separator, zamienia kwoty i daty, sortuje po polsku, zapisuje UTF-8.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -93,7 +111,8 @@ zwaliduj plik ze schematem (`frictionless validate`).
 | `'12,50' > 10` błąd typu | wartości to napisy | `convert` z zamianą przecinka |
 | `diff`, `comm` widzą różnice w każdym wierszu | CRLF z `tocsv` | `lineterminator='\n'` |
 | `Ś` w JSON | domyślne `ensure_ascii` | `ensure_ascii=False` |
-| `Łódź` za `Zabrze` | sortowanie po kodach znaków | `sort` z `pl_PL.UTF-8` albo `duckdb` |
+| `Łódź` za `Zabrze` | sortowanie po kodach znaków | `--sortuj` w `normalizuj-csv.py` (kolacja `pl_PL.UTF-8`) |
+| pole puste po `convert` bez komunikatu | błąd konwersji jest domyślnie cichy (puste pole) | `failonerror=True` albo `errorvalue='BŁĄD'` |
 | `ModuleNotFoundError: openpyxl` przy `fromxlsx` | brak biblioteki w środowisku | najpierw XLSX do CSV (`python-biuro`, `soffice`) |
 
 ---

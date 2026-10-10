@@ -81,6 +81,27 @@ tail -1 blad.txt
 Istniejący plik SQLite pwiz rozpoznaje bez `-e`; literówka w nazwie pliku przełącza go na domyślny
 PostgreSQL i kończy się błędem sterownika, który myli trop. Pisz zawsze `-e sqlite`.
 
+### Modele bez zaszytej ścieżki bazy
+
+```bash przepis
+python3 -c "
+import sqlite3; c = sqlite3.connect('sklep.db')
+c.executescript('create table klienci(id integer primary key, nazwa text); create table zam(id integer primary key, klient_id integer references klienci(id)); insert into klienci(nazwa) values (\'Łódzka\');')"
+bash "$SKILL_DIR/scripts/generuj-modele.sh" sklep.db modele.py
+grep -c 'SqliteDatabase(None)' modele.py
+/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python -c "
+import modele
+modele.database.init('sklep.db', pragmas={'foreign_keys': 1})
+print(modele.Klienci.select().count())"
+# oczekiwane: zapisano modele.py
+# oczekiwane: 1
+```
+
+## Pliki paczki
+
+- `references/praca-z-modelami.md` — ścieżka bazy w modelach, mapowanie typów i kluczy, zapytania, ponowne generowanie; sięgnij, gdy modele trafiają do kodu projektu.
+- `scripts/generuj-modele.sh` — generuje modele i podmienia zaszytą ścieżkę bazy na odroczoną (`SqliteDatabase(None)`).
+
 ## Weryfikacja wyniku
 
 Zaimportuj modele Pythonem środowiska i policz wiersze:

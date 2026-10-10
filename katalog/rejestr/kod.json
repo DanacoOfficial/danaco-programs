@@ -5039,28 +5039,6 @@
       "standard": 2
     },
     {
-      "polecenie": "reuse",
-      "id": "danaco-id-0848",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/reuse",
-      "dzial": "kod",
-      "do_czego": "Zgodność projektu ze specyfikacją REUSE 3.3: nagłówki SPDX-FileCopyrightText i SPDX-License-Identifier (annotate), pliki .license i REUSE.toml dla plików bez komentarzy, teksty licencji w LICENSES/, kontrola lint, raport SPDX.",
-      "kiedy_uzywac": [
-        "nagłówki licencji i praw autorskich w plikach projektu",
-        "przygotowanie repozytorium do publikacji albo dostawy klientowi",
-        "bramka licencyjna w CI (reuse lint)",
-        "oznaczenie kodu własnościowego LicenseRef"
-      ],
-      "wywolanie": "reuse lint --lines",
-      "proba": "reuse supported-licenses | grep -q '^MIT'",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-10",
-      "skill": "reuse",
-      "wersja": "6.2.0",
-      "krotki_opis": "Oznacza i sprawdza prawa autorskie oraz licencję każdego pliku projektu według specyfikacji REUSE: wstawia nagłówki SPDX, tworzy pliki .license dla formatów bez komentarzy, obsługuje REUSE.toml dla obrazów i danych, pilnuje tekstów licencji w LICENSES/ i generuje raport SPDX. Pierwszy wybór przy porządkowaniu własnego kodu przed publikacją albo dostawą i jako bramka w CI. Licencji w cudzym, nieoznaczonym kodzie i zależnościach nie wykrywa — do tego scancode.",
-      "opis_szczegolowy": "Do czego: narzędzie FSFE do specyfikacji REUSE 3.3 — annotate dopisuje nagłówki SPDX-FileCopyrightText i SPDX-License-Identifier w składni komentarza pliku (JSON i formaty bez komentarzy dostają PLIK.license), REUSE.toml oznacza zbiorczo obrazy i dane, download pobiera teksty licencji SPDX do LICENSES/, lint i lint-file sprawdzają kompletność, spdx tworzy dokument SPDX 2.1 dla dostawy.\nKiedy używać: nowy projekt Danaco albo klienta (nagłówki przy każdym pliku); przed publikacją repozytorium jako open source; dostawa z wymogiem wykazu licencji; kod własnościowy klienta z identyfikatorem LicenseRef i własnym tekstem; bramka w haku i CI.\nKiedy nie używać: wykrywanie licencji i praw autorskich w cudzym albo nieoznaczonym kodzie i w zależnościach — scancode; sekrety — gitleaks; podatności i SBOM obrazów — trivy, syft.\nWejście i wyjście: drzewo projektu (korzeń: katalog bieżący albo --root, w git z pominięciem .gitignore); lint jako tekst, --lines, --json albo -q (kod 0 zgodny, 1 niezgodny); annotate zmienia pliki w miejscu.\nWywołanie (przykład): reuse lint --lines\nTest działania: `reuse annotate` z LicenseRef-Danaco-Wlasnosciowa na pliku .py i package.json, potem `reuse lint` — wynik weryfikacji 2026-10-10: działa, nagłówek w .py, plik package.json.license, lint zgłosił brak tekstu licencji (kod 1), po dodaniu LICENSES/LicenseRef-Danaco-Wlasnosciowa.txt projekt zgodny (kod 0); reuse spdx utworzył raport SPDX 2.1.\nPułapki:\n- Nagłówki to połowa zgodności — bez tekstu w LICENSES/ lint dalej zwraca 1.\n- reuse download wymaga sieci; LicenseRef pomija — tekst piszesz sam.\n- annotate na nierozpoznanym rozszerzeniu kończy się kodem 2 — --style albo --fallback-dot-license.\n- lint-file przy sukcesie nic nie wypisuje — sprawdzaj kod wyjścia.\n- DataLicense: CC0-1.0 w raporcie SPDX to licencja dokumentu, nie projektu.\nPowiązane programy: scancode, git, gitleaks, trivy, syft, lefthook, pre-commit.\nPełna instrukcja: skill reuse — /danaco-nexus/danaco-programs/katalog/skille/reuse/SKILL.md",
-      "standard": 2
-    },
-    {
       "polecenie": "rg",
       "id": "danaco-id-0849",
       "sciezka": "/danaco-nexus/danaco-programs/bin/rg",
@@ -5483,27 +5461,6 @@
       "krotki_opis": "Analizuje całą budowę C i C++ analizatorem Clang Static Analyzer: opakowuje make albo cmake --build, podmienia kompilator przez CC i CXX i śledzi ścieżki wykonania między funkcjami (zmienne niezainicjalizowane, wycieki, use-after-free, null), z raportem HTML ścieżki błędu i kodem 1 przy --status-bugs. Pierwszy wybór do głębokiej analizy projektu budowanego make i raportu dla recenzenta. Plik po pliku z bazą kompilacji sprawdza clang-tidy, bez budowania cppcheck.",
       "opis_szczegolowy": "Do czego: scan-build 21 (LLVM 21.1.8) uruchamia budowę z CC i CXX ustawionymi na ccc-analyzer i analizuje każdą kompilowaną jednostkę Clang Static Analyzerem: -o katalog raportu HTML, --status-bugs, -enable-checker, -disable-checker, --use-cc, --keep-empty, -plist, -analyze-headers, -h z listą kontroli; aliasy scan-build-py, analyze-build, intercept-build, scan-view.\nKiedy używać: głęboka analiza projektu C/C++ budowanego make; raport HTML ścieżki błędu dla recenzenta; bramka CI z --status-bugs; dodatkowe kontrole (security.insecureAPI).\nKiedy nie używać: kontrole plik po pliku z bazy kompilacji i --fix — clang-tidy; analiza bez budowania — cppcheck; błędy w czasie działania — clang z sanitizerami, valgrind.\nWywołanie (przykład): make clean && scan-build -o raport-analizy --status-bugs make -j4\nTest działania: `scan-build -o raport --status-bugs make` — wynik weryfikacji 2026-10-10: na projekcie próbnym 2 błędy (UndefinedBinaryOperatorResult, unix.Malloc) i kod 1; zbudowany projekt i gcc wpisany w Makefile dały No bugs found; security.insecureAPI.strcpy dodał trzecie zgłoszenie.\nPułapki:\n- Zbudowany projekt nie jest analizowany — najpierw make clean.\n- Kompilator wpisany na sztywno w Makefile omija analizę po cichu.\n- Bez --status-bugs kod wyjścia 0.\n- Pusty raport jest usuwany; scan-view uruchamia serwer HTTP.\nPowiązane programy: clang-tidy, cppcheck, bear, make, valgrind.\nAliasy: analyze-build, intercept-build, scan-build-21, scan-build-py, scan-view (także z sufiksem -21).\nPełna instrukcja: skill scan-build — /danaco-nexus/danaco-programs/katalog/skille/scan-build/SKILL.md",
       "wersja": "21.1.8",
-      "standard": 2
-    },
-    {
-      "polecenie": "scancode",
-      "id": "danaco-id-0867",
-      "sciezka": "/danaco-nexus/danaco-programs/bin/scancode",
-      "dzial": "kod",
-      "do_czego": "Wykrywanie licencji, praw autorskich i pakietów w istniejącym kodzie i zależnościach: dopasowanie tekstu do lokalnej bazy licencji, deklaracje z manifestów, polityka licencji, raporty JSON, HTML, SPDX i CycloneDX.",
-      "kiedy_uzywac": [
-        "audyt licencji zależności i kodu przed oddaniem klientowi",
-        "prawa autorskie i licencje w cudzym, nieoznaczonym kodzie",
-        "SBOM z licencjami (SPDX, CycloneDX)"
-      ],
-      "wywolanie": "scancode -clp -n 8 -q --json-pp wynik.json katalog",
-      "proba": "scancode --version",
-      "status": "dziala",
-      "zweryfikowano": "2026-10-10",
-      "skill": "scancode",
-      "wersja": "32.5.0",
-      "krotki_opis": "Wykrywa licencje, prawa autorskie i pakiety w istniejącym kodzie — także cudzym i bez nagłówków — przez dopasowanie tekstu do lokalnej bazy tysięcy licencji i odczyt manifestów (package.json, pyproject.toml, Cargo.toml); stosuje politykę licencji i tworzy raporty JSON, HTML, SPDX, CycloneDX. Pierwszy wybór przy audycie licencji przed dostawą i przejęciem projektu. Własny kod oznacza nagłówkami reuse, podatności bada trivy. Wolny: około 8 s startu, duże drzewa minutami.",
-      "opis_szczegolowy": "Do czego: ScanCode Toolkit — wykrywanie licencji (-l) przez dopasowanie tekstu do lokalnej bazy licencji (lista SPDX 3.27), praw autorskich (-c), pakietów i deklaracji z manifestów (-p), informacji o plikach (-i); filtrowanie pewności (--license-score), polityka licencji (--license-policy), podsumowanie projektu (--classify --summary), zliczenia (--tallies); raporty --json-pp, --html, --spdx-tv, --cyclonedx.\nKiedy używać: audyt licencji przed oddaniem kodu klientowi albo publikacją; przejęcie cudzego projektu bez nagłówków; licencje zależności w node_modules, vendor, site-packages; SBOM z licencjami do dokumentacji dostawy.\nKiedy nie używać: oznaczanie własnego kodu nagłówkami SPDX i bramka kompletności — reuse; podatności zależności i obrazów — trivy, osv-scanner; sam wykaz składników obrazu — syft; szybki spis licencji npm — pole license w package.json.\nWejście i wyjście: pliki i katalogi; wynik JSON z polami files[].detected_license_expression_spdx, copyrights, package_data[].declared_license_expression_spdx, packages[].purl, headers[0].errors.\nWywołanie (przykład): scancode -clp -n 8 -q --json-pp wynik.json katalog\nTest działania: `scancode -clp -n 2 -q --json-pp wynik.json p` na katalogu z plikiem .py z nagłówkiem MIT i package.json z licencją Apache-2.0 — wynik weryfikacji 2026-10-10: działa, MIT i Copyright (c) 2024 Jan Kowalski w a.py, pakiet pkg:npm/demo@1.0.0 z Apache-2.0, około 10 s; zdanie o GPL v3 or later rozpoznane jako GPL-3.0-or-later z wynikiem 100.\nPułapki:\n- Bardzo wolny start (około 8 s); ogranicz procesy -n i wyklucz .git oraz katalogi budowy.\n- --ignore \"node_modules/*\" przy skanie katalogu nadrzędnego nie działa — użyj --ignore node_modules.\n- --summary wymaga --classify (inaczej kod 2); --spdx-tv bez -i daje dokument bez sum SHA1.\n- Własne raporty w skanowanym drzewie dostają licencję (CC0-1.0 dokumentu SPDX) — zapisuj je poza nim.\n- Wyrażenie MIT OR GPL to wybór, nie naruszenie polityki.\nPowiązane programy: reuse, trivy, syft, osv-scanner, git.\nPełna instrukcja: skill scancode — /danaco-nexus/danaco-programs/katalog/skille/scancode/SKILL.md",
       "standard": 2
     },
     {

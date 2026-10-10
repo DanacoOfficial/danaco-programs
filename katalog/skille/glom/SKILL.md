@@ -96,6 +96,38 @@ echo '{"a":{"b":1}}' | glom --scalar a.b; echo
 # oczekiwane: 1
 ```
 
+### Mapowanie z pliku i filtr elementów
+
+```bash przepis
+cat > d.json <<'JSON'
+{"zamowienie":{"id":7,"pozycje":[{"sku":"A1","ilosc":2},{"sku":"B2","ilosc":0},{"sku":"C3","ilosc":5}]}}
+JSON
+cat > mapowanie.py <<'PY'
+{"id": "zamowienie.id", "telefon": Coalesce("zamowienie.telefon", default=None),
+ "aktywne": ("zamowienie.pozycje", [lambda p: p if p["ilosc"] > 0 else SKIP], ["sku"])}
+PY
+glom --spec-format python-full --spec-file mapowanie.py --target-file d.json --indent 0 | jq -c .
+# oczekiwane: {"aktywne":["A1","C3"],"id":7,"telefon":null}
+```
+
+### Wszystkie błędne pola naraz
+
+```bash przepis
+echo '{"zamowienie":{"id":7,"klient":{"nazwa":"Alfa"}}}' > k.json
+echo '{"id": "zamowienie.id", "tel": "zamowienie.klient.telefon", "nazwa": "zamowienie.klient.nazwa", "nip": "zamowienie.klient.nip"}' > s.py
+/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python $SKILL_DIR/scripts/pola-bledow.py s.py k.json || echo "kod=$?"
+# oczekiwane: OK     id = 7
+# oczekiwane: BŁĄD   tel
+# oczekiwane: BŁĄD   nip
+# oczekiwane: kod=1
+```
+
+## Pliki paczki
+
+- `references/skladnia-specyfikacji.md` — pełna składnia: `T`, `Coalesce`, `SKIP`, `Iter`, `Flatten`, `Merge`, `Match`, `Check`, `Assign`; sięgnij, gdy ścieżki i `[…]` nie wystarczają.
+- `references/mapowanie-api-i-diagnoza.md` — mapowanie API jako plik specyfikacji, odczyt komunikatów błędów, granice glom; sięgnij przy długim mapowaniu albo błędzie ścieżki.
+- `scripts/pola-bledow.py` — sprawdza każde pole specyfikacji osobno i wypisuje wszystkie błędne naraz (glom zatrzymuje się na pierwszym).
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -105,6 +137,7 @@ echo '{"a":{"b":1}}' | glom --scalar a.b; echo
 | `PathAccessError … 'Coalesce(…)'` | domyślny `--spec-format python` traktuje wyrażenie jak ścieżkę | `--spec-format python-full` |
 | `Ł` zamiast `Ł` | wyjście JSON w ASCII | `\| jq .` albo `--scalar` |
 | wartości sklejone w jednym wierszu | `--scalar` bez końca wiersza | `; echo` po wywołaniu |
+| wynik filtra to `true` zamiast elementu | `lambda p: warunek or SKIP` zwraca `bool` | `lambda p: p if warunek else SKIP` |
 | `No YAML package found` | brak PyYAML w środowisku | najpierw `yq -o json` |
 
 Pola obowiązkowe zostaw bez `default`, żeby brak dał błąd z dokładną ścieżką; `Coalesce(…, default=None)`

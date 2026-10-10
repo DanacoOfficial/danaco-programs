@@ -5088,7 +5088,7 @@
       "typ": "program",
       "nazwa": "reuse",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0849": {
       "typ": "program",
@@ -5202,7 +5202,7 @@
       "typ": "program",
       "nazwa": "scancode",
       "dzial": "kod",
-      "stan": "aktywny"
+      "stan": "wycofany"
     },
     "danaco-id-0868": {
       "typ": "program",

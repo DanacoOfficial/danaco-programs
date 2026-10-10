@@ -104,12 +104,32 @@ pwmigrate sqlite:///nowa.db up 2>&1 || echo "kod=$?"
 Kolumna obowiązkowa w tabeli z danymi: `default='PL'` albo trzy kroki — dodaj z `null=True`,
 uzupełnij dane, `migrator.add_not_null('klienci', 'kraj')`.
 
+### Próba cyklu up-down-up na kopii
+
+```bash przepis
+python3 -c "import sqlite3; c=sqlite3.connect('s.db'); c.execute('create table klienci(id integer primary key, nazwa text)'); c.execute(\"insert into klienci(nazwa) values ('Łódzka')\"); c.commit()"
+mkdir migrations
+cat > migrations/0001_kraj.py <<'PY'
+from peewee import *
+def up(migrator, db):
+    migrator.migrate(migrator.add_column('klienci', 'kraj', CharField(max_length=2, default='PL')))
+def down(migrator, db):
+    migrator.migrate(migrator.drop_column('klienci', 'kraj'))
+PY
+bash "$SKILL_DIR/scripts/proba-migracji.sh" s.db
+pwmigrate s.db status || echo "oryginał bez zmian, kod=$?"
+# oczekiwane: cykl up-down-up zgodny
+# oczekiwane: oryginał bez zmian, kod=1
+```
+
 ## Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `assets/modele-klienci.py` | wzór modułu modeli z `SqliteDatabase(None)` do `diff` i `generate` |
 | `assets/migracja-z-bledem.py` | wzór ręcznej migracji z `up` i `down`; pokazuje wycofanie całości przy błędzie |
+| `references/operacje-migratora.md` | wszystkie operacje migratora, migracje danych, ograniczenia `down` i `alter_column_type` na SQLite |
+| `scripts/proba-migracji.sh` | cykl up-down-up na tymczasowej kopii bazy z porównaniem liczby wierszy |
 
 ## Pułapki
 

@@ -120,10 +120,31 @@ echo "ms=$(( ($(date +%s%N) - start) / 1000000 ))" | awk -F= '{ print ($2 < 1200
 
 Na tym serwerze pracuje wielu agentów: ciężkie programy uruchamiaj z `nice -n 10` i małym `-P`.
 
+### Szkielet skryptu: tryb na sucho, blokada, brak pliku
+
+```bash przepis
+printf 'a\n' > "plik ze spacja.txt"
+bash "$SKILL_DIR/scripts/szkielet-skryptu.sh" -n "plik ze spacja.txt" 2>&1
+bash "$SKILL_DIR/scripts/szkielet-skryptu.sh" 2>&1 || echo "kod=$?"
+exec 8> "${TMPDIR:-/tmp}/szkielet-skryptu.blokada"; flock -n 8
+bash "$SKILL_DIR/scripts/szkielet-skryptu.sh" "plik ze spacja.txt" 2>&1 || echo "kod=$?"
+# oczekiwane: na sucho: sha256sum -- plik ze spacja.txt
+# oczekiwane: podaj co najmniej jeden plik
+# oczekiwane: kod=2
+# oczekiwane: inna kopia skryptu już działa
+# oczekiwane: kod=3
+```
+
+Blokada `flock -n` odmawia drugiej kopii, a kody 2 (zły sposób wywołania) i 3 (zajęte) pozwalają
+harmonogramowi odróżnić błąd od zwykłego pominięcia.
+
 ## Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `scripts/szkielet-skryptu.sh` | punkt wyjścia skryptu operacyjnego: opcje, tryb na sucho, dziennik, blokada `flock`, sprzątanie |
+| `references/wzorce-skryptow.md` | blokada, tryb na sucho, tablice asocjacyjne, rozwinięcia parametrów, pętle a podpowłoki, równoległość z `wait -n` |
+| `references/diagnoza-i-pulapki.md` | ślad `set -x`, maskowanie kodu przez `local`, SIGPIPE, wyjątki od `set -e`, CRLF, środowisko harmonogramu |
 | `scripts/getopts-wzor.sh` | wzór skryptu z opcjami (`getopts`, opcja wymagana przez `${x:?}`, reszta argumentów) do skopiowania i przerobienia |
 
 ## Pułapki

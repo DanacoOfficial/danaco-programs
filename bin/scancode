@@ -1,3 +1,0 @@
-#!/bin/sh
-# ScanCode Toolkit: licencje, prawa autorskie i pakiety w kodzie (raport JSON/HTML/SPDX).
-exec /danaco-nexus/danaco-programs/kod/scancode/srodowisko/bin/scancode "$@"
