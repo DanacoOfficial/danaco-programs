@@ -1,0 +1,7 @@
+# skill: llama-server
+# danaco-id: danaco-id-0040
+# plik: assets/klasyfikacja.gbnf
+root ::= "reklamacja" | "faktura" | "zamowienie" | "pytanie" | "inne"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `llama-server` · danaco-id-0040 · plik `assets/klasyfikacja.gbnf`

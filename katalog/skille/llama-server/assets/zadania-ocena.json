@@ -1,0 +1,154 @@
+{
+ "_skill": "llama-server · danaco-id-0040 · plik assets/zadania-ocena.json",
+ "ekstrakcja": {
+  "schemat": {
+   "type": "object",
+   "properties": {
+    "numer": {
+     "type": "string"
+    },
+    "data_wystawienia": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "nip_sprzedawcy": {
+     "type": "string",
+     "pattern": "^[0-9]{10}$"
+    },
+    "netto": {
+     "type": "number"
+    },
+    "brutto": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "numer",
+    "data_wystawienia",
+    "nip_sprzedawcy",
+    "netto",
+    "brutto"
+   ],
+   "additionalProperties": false
+  },
+  "instrukcja": "Wyciągnij dane z faktury. Data w formacie RRRR-MM-DD, NIP same cyfry, kwoty jako liczby z kropką dziesiętną. Odpowiedz wyłącznie obiektem JSON.",
+  "przypadki": [
+   {
+    "tekst": "FAKTURA VAT nr FV/2026/03/0142\nData wystawienia: 5 marca 2026\nSprzedawca: Piekarnia Kowalski Sp. z o.o., NIP 525-123-45-67\nNabywca: Hotel Pod Różą\nWartość netto: 12 345,67 zł\nVAT 8%: 987,65 zł\nDo zapłaty (brutto): 13 333,32 zł",
+    "oczekiwane": {
+     "numer": "FV/2026/03/0142",
+     "data_wystawienia": "2026-03-05",
+     "nip_sprzedawcy": "5251234567",
+     "netto": 12345.67,
+     "brutto": 13333.32
+    }
+   },
+   {
+    "tekst": "Faktura nr 77/B/2026\nWystawiono dnia 21.11.2025 w Gdańsku\nSprzedawca: Stolarnia Nowak, NIP: 5842001122\nNabywca: Gmina Sopot\nRazem netto 800,00 PLN, podatek VAT 23% 184,00 PLN, razem brutto 984,00 PLN",
+    "oczekiwane": {
+     "numer": "77/B/2026",
+     "data_wystawienia": "2025-11-21",
+     "nip_sprzedawcy": "5842001122",
+     "netto": 800.0,
+     "brutto": 984.0
+    }
+   },
+   {
+    "tekst": "Rachunek-faktura FS 2026/00918 z dnia 2026-01-30.\nSprzedawca: Kancelaria Wiśniewski i Wspólnicy, NIP PL 701 000 20 30.\nUsługi prawne za styczeń. Netto: 4 500 zł. VAT 23%: 1 035 zł. Brutto: 5 535 zł.",
+    "oczekiwane": {
+     "numer": "FS 2026/00918",
+     "data_wystawienia": "2026-01-30",
+     "nip_sprzedawcy": "7010002030",
+     "netto": 4500.0,
+     "brutto": 5535.0
+    }
+   },
+   {
+    "tekst": "FV 3/2026\nData sprzedaży: 28.02.2026, data wystawienia: 2 marca 2026\nSprzedawca: Auto-Serwis Zieliński, NIP 9511800099\nCzęści i robocizna: netto 1 250,40 zł, VAT 23% 287,59 zł, do zapłaty 1 537,99 zł",
+    "oczekiwane": {
+     "numer": "FV 3/2026",
+     "data_wystawienia": "2026-03-02",
+     "nip_sprzedawcy": "9511800099",
+     "netto": 1250.4,
+     "brutto": 1537.99
+    }
+   }
+  ]
+ },
+ "klasyfikacja": {
+  "kategorie": [
+   "reklamacja",
+   "faktura",
+   "zamowienie",
+   "pytanie",
+   "inne"
+  ],
+  "instrukcja": "Przypisz wiadomość klienta do jednej kategorii: reklamacja (wada, uszkodzenie, zwrot), faktura (dokumenty księgowe, płatności), zamowienie (chęć zakupu, zmiana zamówienia), pytanie (informacja o produkcie lub usłudze), inne. Odpowiedz samą nazwą kategorii.",
+  "przypadki": [
+   {
+    "tekst": "Odebrałem wczoraj ekspres do kawy i jest pęknięty zbiornik na wodę. Proszę o wymianę.",
+    "oczekiwane": "reklamacja"
+   },
+   {
+    "tekst": "Proszę o przesłanie duplikatu faktury za październik, nasz dział księgowości jej nie otrzymał.",
+    "oczekiwane": "faktura"
+   },
+   {
+    "tekst": "Chciałbym zamówić 20 sztuk krzeseł biurowych model Alfa z dostawą do Poznania.",
+    "oczekiwane": "zamowienie"
+   },
+   {
+    "tekst": "Czy ten laptop ma podświetlaną klawiaturę i ile waży?",
+    "oczekiwane": "pytanie"
+   },
+   {
+    "tekst": "Towar przyszedł niezgodny z opisem, odsyłam i żądam zwrotu pieniędzy.",
+    "oczekiwane": "reklamacja"
+   },
+   {
+    "tekst": "Na fakturze 112/2026 jest błędny numer NIP nabywcy, proszę o korektę.",
+    "oczekiwane": "faktura"
+   },
+   {
+    "tekst": "Proszę dodać do mojego zamówienia numer 8841 jeszcze dwa kartony papieru A4.",
+    "oczekiwane": "zamowienie"
+   },
+   {
+    "tekst": "Do kiedy obowiązuje promocja na pakiet serwisowy i czy obejmuje drukarki laserowe?",
+    "oczekiwane": "pytanie"
+   },
+   {
+    "tekst": "Dziękuję za miłą obsługę podczas wizyty w salonie.",
+    "oczekiwane": "inne"
+   },
+   {
+    "tekst": "Zapłaciłem przelewem 3 dni temu, a w systemie nadal widnieje zaległość na fakturze.",
+    "oczekiwane": "faktura"
+   }
+  ]
+ },
+ "streszczenie": {
+  "limit_slow": 45,
+  "instrukcja": "Streść tekst w dwóch zdaniach, najwyżej 40 słów. Zachowaj daty, liczby i nazwy własne.",
+  "przypadki": [
+   {
+    "tekst": "Zarząd spółdzielni mieszkaniowej Zielone Tarasy poinformował, że od 15 listopada 2026 roku opłata za wywóz odpadów wzrośnie z 32 zł do 41 zł miesięcznie od osoby. Powodem jest podwyżka stawek w miejskim zakładzie gospodarki odpadami, który od października płaci więcej za zagospodarowanie odpadów zmieszanych. Mieszkańcy mogą obniżyć opłatę o 4 zł, jeśli złożą deklarację o kompostowaniu bioodpadów w przydomowym kompostowniku. Deklaracje przyjmuje biuro zarządu do 10 listopada.",
+    "wymagane": [
+     "15 listopada",
+     "41",
+     "10 listopada"
+    ]
+   },
+   {
+    "tekst": "Biblioteka Miejska w Toruniu zamknie czytelnię główną na czas remontu od 3 do 21 grudnia. W tym okresie książki będzie można odbierać i zwracać w filii przy ulicy Szerokiej, która wydłuży godziny pracy do 19:00. Termin zwrotu wypożyczeń przypadających w czasie remontu przesunięto automatycznie na 28 grudnia. Po remoncie czytelnia zyska 40 nowych stanowisk z dostępem do baz naukowych.",
+    "wymagane": [
+     "3",
+     "21 grudnia",
+     "Szerokiej",
+     "28 grudnia"
+    ]
+   }
+  ]
+ },
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill llama-server · danaco-id-0040 · plik `assets/zadania-ocena.json`"
+}
