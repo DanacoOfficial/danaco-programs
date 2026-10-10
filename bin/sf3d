@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stable Fast 3D na CPU: model 3D z jednego zdjęcia obiektu - siatka z UV, tekstura kolorów i materiał PBR w GLB.
+#   sf3d obiekt.png -o obiekt.glb   (PNG z alfa: tło wycina rembg i -m isnet-general-use)
+#   opcje: --tekstura 1024 --remesh none|triangle|quad --wierzcholki N --watki 16 (zmienna SF3D_WATKI)
+H=/danaco-nexus/danaco-programs/3d/sf3d
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  exec "$H/srodowisko/bin/python" -I "$H/sf3d.py" --help
+fi
+exec "$H/srodowisko/bin/python" -I "$H/sf3d.py" "$@"

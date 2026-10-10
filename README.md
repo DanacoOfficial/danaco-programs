@@ -83,3 +83,44 @@ Nie usuwaj ich: środowiska Pythona i Ruby w przeniesionych katalogach mają zap
 (shebangi, `pyvenv.cfg`, `rbconfig.rb`), a z pamięci podręcznej `zasoby/pnpm/cache` korzysta budowa witryny Nexusa.
 Dowiązanie można usunąć dopiero po przebudowie środowiska i zmianie konfiguracji, które z niego korzystają.
 Nowe odwołania zawsze do nowej ścieżki.
+
+## Cel
+Katalog programów serwera danaco-nexus: programy przenośne pogrupowane w dziedziny, rejestr programów, polecenia w `bin/` i zasoby wspólne.
+
+## Kto korzysta
+Agenci i konta serwera przez polecenia z `bin/` oraz serwer MCP danaco-programy; zapis tylko przy instalacji programu (root).
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `.git/` | Repozytorium git katalogu programów. | git | tak |
+| `.gitignore` | Reguły ignorowania plików repozytorium. | instalacja | tak |
+| `3d/` | Modelowanie, rendering i konwersja 3D (Blender i pokrewne). | instalacja | tak |
+| `INDEKS.md` | Indeks programów do wyszukiwania po temacie (generowany przez zbuduj_indeks.py). | zbuduj_indeks.py | tak |
+| `README.md` | Ten plik | instalacja | tak |
+| `agenci/` | Programy agentów AI (Claude Code, wersja w pliku `WERSJA`) i własne narzędzia Danaco wywoływane przez agentów (`narzedzia-danaco`). | instalacja | tak |
+| `ai/` | NIEZNANE - do decyzji | instalacja | tak |
+| `aplikacje/` | Kopie wzorcowe aplikacji biznesowych (CMS, CRM, ERP, sklepy, analityka) do zakładania instancji w projekcie klienta; nie działają stale. | instalacja | tak |
+| `bezpieczenstwo/` | Skanery podatności, sekretów i zależności oraz testy bezpieczeństwa. | instalacja | tak |
+| `bin/` | Polecenia uruchamiane po nazwie: dowiązania i nakładki do programów z pozostałych katalogów (pierwszy katalog PATH). | instalacja | tak |
+| `danaco/` | NIEZNANE - do decyzji | instalacja | tak |
+| `devops/` | NIEZNANE - do decyzji | instalacja | tak |
+| `diagnostyka/` | Programy przenośne diagnostyki serwera (fio, stress-ng) zbudowane ze źródeł; narzędzia systemowe diagnostyki są w `bin/` jako dowiązania. | instalacja | tak |
+| `dokumenty/` | Formaty dokumentów: konwersja, PDF, OCR, EPUB, prezentacje i skład. | instalacja | tak |
+| `dzwiek/` | Nagrania, mowa, lektor i muzyka: przetwarzanie i synteza dźwięku. | instalacja | tak |
+| `grafika/` | Grafika wektorowa, projekt, kroje pisma, kolor i diagramy. | instalacja | tak |
+| `katalog/` | Rejestr programów (`rejestr/*.json`), skille, `zbuduj_indeks.py`, `sciezki.sh` i serwer MCP katalogu. | instalacja | tak |
+| `kod/` | Języki, SDK, kompilatory, frameworki (także Ruby, Rails, Electron, Godot), serwery języka (LSP), analiza, testy i pakowanie kodu. | instalacja | tak |
+| `modele/` | Wagi modeli AI na dysku, pogrupowane według dziedzin; bez pamięci podręcznych pobierania. | instalacja | tak |
+| `narzedzia-systemowe/` | Ogólne narzędzia systemowe: przesył i synchronizacja plików, SSH, pulpit zdalny, sumy kontrolne, duplikaty, księgowość. | instalacja | tak |
+| `obraz/` | Przetwarzanie obrazu rastrowego i AI obrazu (skalowanie, usuwanie tła, twarze, generowanie). | instalacja | tak |
+| `poczta/` | Poczta, kalendarze i kontakty z wiersza poleceń: IMAP/SMTP, synchronizacja, indeks, migracja skrzynek. | instalacja | tak |
+| `serwery/` | Serwery uruchamiane na żądanie (bazy, wyszukiwarki, kolejki) i kopie usług produkcyjnych. | instalacja | tak |
+| `testy/` | NIEZNANE - do decyzji | instalacja | tak |
+| `tresci/` | Pisanie i redakcja tekstu: copywriting, pisownia, gramatyka, synonimy, analiza i tłumaczenie tekstu. | instalacja | tak |
+| `web/` | Budowa, testy, SEO i publikacja stron: przeglądarki testowe, walidatory, generatory, wdrożenia. | instalacja | tak |
+| `wideo/` | Montaż, kodowanie, animacja i generowanie wideo. | instalacja | tak |
+| `zasoby/` | Materiały do projektów: kroje, ikony, grafika, dźwięki, szablony, biblioteki npm (magazyn pnpm `zasoby/pnpm/store`). | instalacja | tak |
+
+## Sprzątanie
+Katalog tylko do odczytu przy pracy. Próby i pliki robocze trafiają do `$TMPDIR` albo katalogu projektu; nowy program dostaje wpis w rejestrze i wiersz w wykazie.

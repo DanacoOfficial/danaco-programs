@@ -1,6 +1,6 @@
 #!/bin/sh
 # EuroLLM-22B-Instruct-2512 (GGUF Q4_K_M) przez llama.cpp na CPU: jedno polecenie -> odpowiedz na stdout.
-# Wielojezyczny model UE (Apache-2.0), mocny w tlumaczeniu na polski; dlugi kontekst.
+# Wielojezyczny model UE, mocny w tlumaczeniu na polski; dlugi kontekst.
 #   eurollm "Przetlumacz na polski: ..." [opcje llama-completion, np. --temp 0.3 -n 800]
 # Zmienne: EUROLLM_SYSTEM (prompt systemowy), EUROLLM_WATKI (16), EUROLLM_TOKENY (512),
 #          EUROLLM_KONTEKST (8192), EUROLLM_LOG=1 (dziennik llama.cpp na stderr).

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Interpreter OpenVoice V2 (MyShell, MIT; zmiana barwy glosu nagrania na barwe z probki, jezyk bez znaczenia): Python 3.12
+# Interpreter OpenVoice V2 (MyShell; zmiana barwy glosu nagrania na barwe z probki, jezyk bez znaczenia): Python 3.12
 # srodowiska konwersji glosu (seed-vc: torch 2.14+cpu, librosa 0.10.2) z kodem OpenVoice (dzwiek/lektor/openvoice/program)
 # i bibliotekami tekstowymi (dzwiek/lektor/openvoice/biblioteki) w PYTHONPATH.
 #   python-lektor-openvoice /danaco-nexus/danaco-programs/katalog/skille/python-lektor-openvoice/references/openvoice_barwa.py \

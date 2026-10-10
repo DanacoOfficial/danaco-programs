@@ -1,6 +1,6 @@
 ---
 name: inkscape
-description: "Inkscape 1.4.3 bez okna plus gotowe skrypty grafika wektorowego: komplet plików logo z jednego SVG (tekst na krzywe, SVG na WWW, PDF, PNG 1x/2x/3x, favicony i .ico z kontrolą jakości), warianty kolorystyczne z kontrolą kontrastu WCAG, wektoryzacja logo z PNG (potrace, paleta marki), PDF do druku w CMYK ze spadem i pomiarem TAC, audyt SVG, eksport obiektów po id. Używaj zawsze, gdy zadanie dotyczy grafiki wektorowej: logo, sygnet, favicon, ikony, plansze SVG, wizytówki i druk z SVG, czyszczenie SVG pod stronę, zamiana tekstu na krzywe, odtworzenie wektora z rastra; samo słowo SVG, logo, favicon albo wektor wystarczy. Szybki render SVG do PNG robi resvg, optymalizację SVG na WWW svgo."
+description: "Trening projektanta znaków i grafiki wektorowej: koncepcja przed rysowaniem (rdzeń, idee, test), konstrukcja geometryczna z relacjami i progami, warianty z planszą i pomiarem w 16 px, potem Inkscape 1.4.3 bez okna i gotowe skrypty: komplet plików logo z jednego SVG (tekst na krzywe, SVG na WWW, PDF, PNG 1x/2x/3x, favicony i .ico z kontrolą jakości), warianty kolorystyczne z kontrolą kontrastu WCAG, wektoryzacja logo z PNG (potrace, paleta marki), PDF do druku w CMYK ze spadem i pomiarem TAC, audyt SVG, eksport obiektów po id. Używaj zawsze, gdy zadanie dotyczy grafiki wektorowej: logo, sygnet, favicon, ikony, plansze SVG, wizytówki i druk z SVG, czyszczenie SVG pod stronę, zamiana tekstu na krzywe, odtworzenie wektora z rastra; samo słowo SVG, logo, favicon albo wektor wystarczy. Szybki render SVG do PNG robi resvg, optymalizację SVG na WWW svgo."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -20,6 +20,19 @@ wektorowy, favicony, warianty barwne, druk CMYK, odtworzenie wektora z rastra.
 Nie używaj Inkscape, gdy wystarczy sam render SVG do PNG (`resvg`, 5 razy szybszy: 0,03 s wobec 0,14 s), optymalizacja
 SVG na WWW (`svgo`, po Inkscape), retusz rastrów (`magick`, `gimp`), logo 3D i animacja (`blender`, `lottie-narzedzia`),
 wieloetapowa edycja SVG przez agenta (`inkscape-mcp`).
+
+## Zacznij od koncepcji, nie od ścieżki
+
+Model rysuje znak poprawny technicznie i pusty. Przy każdym znaku, sygnecie, ikonie aplikacji i logo przejdź kolejność:
+**rdzeń (1 zdanie) → złoża znaczeń → 3-5 idei → test koncepcji → konstrukcja z relacji → 3-4 warianty zmieniające jedną relację →
+plansza i pomiar → wybór z uzasadnieniem → potok wydania**. Pierwszy krok pracy wizualnej: `wzorce-przegladaj arkusz -k znak`
+(obejrzyj arkusze, nazwij 3 cechy dobrych i 3 banały). Metoda ogólna: skille `myslenie-koncepcyjne`, `budowanie-marki`.
+Wzorzec jakości: znak Danaco Nexus (łuk jako „n” i drzwi do Twojej przestrzeni, punkt = Twoja AI w środku okręgu łuku), rozpracowany
+w `references/koncepcja-znaku.md` i `references/konstrukcja-i-progi.md`.
+
+Miar znaku nie powtarzamy tutaj: `python-ocena` ma `test-znaku.py` (16 i 32 px, minimalna kreska, kontrast, liczba elementów) i `paleta-cvd.py`
+(daltonizm, ΔE); wywołuj je. Zmierzone wnioski zmieniające postępowanie: rysunek 16 px **przerysowuje się na siatce pikseli**, nie pogrubia
+(iou_16 0,78 → 0,86); różnice między dobrymi wariantami w pomiarze to szum, wybiera koncepcja.
 
 ## Model pracy specjalisty
 
@@ -56,6 +69,31 @@ Kroje bierze fontconfig (3284 pliki z `/danaco-nexus/danaco-programs/zasoby/kroj
 ## Przepisy
 
 Pliki wzorcowe leżą w `assets/`: `logo-wzor.svg` (tekst Figtree, gradient, id `sygnet`) i `wizytowka.svg` (85×55 mm, tło do krawędzi).
+
+### Konstrukcja znaku z relacji i kontrola geometrii
+
+```bash przepis
+python3 $SKILL_DIR/scripts/konstrukcja-luku.py wy --grubosc 12 --punkt 6.5
+inkscape wy/wariant-2-srodek.svg --query-all 2>/dev/null | grep -E '^(path|circle)1'
+# oczekiwane: OK
+# oczekiwane: path1,23,22,50,53
+# oczekiwane: zapisano: wariant-1-prog.svg
+```
+
+Relacje (średnica punktu = promień światła łuku, odstęp = promień punktu, noga = oś + 3) dają kod 1, gdy wymiar wyszedł poza 8%.
+Wymień figury w skrypcie na własną konstrukcję, relacje zostaw: `references/konstrukcja-i-progi.md`.
+
+### Plansza wariantów z pomiarem w 16 px
+
+```bash przepis
+python3 $SKILL_DIR/scripts/konstrukcja-luku.py wy > /dev/null
+python-ocena $SKILL_DIR/scripts/plansza-wariantow.py wy/plansza.png $SKILL_DIR/assets/luk-16-na-siatce.svg wy/wariant-2-srodek.svg
+# oczekiwane: luk-16-na-siatce.svg	1.91	zalicza
+# oczekiwane: wariant-2-srodek.svg	1.88	zalicza
+# oczekiwane: plansza: wy/plansza.png
+```
+
+Obejrzyj `wy/plansza.png` (Read), potem uruchom `test-znaku.py` z paczki `python-ocena` na tych samych plikach: rysunek 16 px na siatce ma iou_16 0,86 i zalicza, pomniejszony sygnet 0,78 i odpada. Wtedy przerysuj, nie pogrubiaj (`references/warianty-i-ocena.md`).
 
 ### Komplet plików logo (najczęstsze zlecenie)
 
@@ -172,6 +210,8 @@ logo rozbitego na warstwy po id), `blender` (makiety).
 
 | Plik | Kiedy sięgnąć |
 |---|---|
+| `scripts/konstrukcja-luku.py` | szkielet konstrukcji znaku z relacjami i trzema wariantami położenia punktu |
+| `scripts/plansza-wariantow.py` | plansza wariantów 128/64/32/16 px na dwóch tłach i pomiar najcieńszej kreski |
 | `scripts/zestaw-logo.sh` | komplet plików logo z jednego SVG z kontrolą |
 | `scripts/warianty-logo.py` | warianty barwne logo i kontrast WCAG |
 | `scripts/druk-cmyk.sh` | PDF do druku w CMYK ze spadem i pomiarem TAC |
@@ -180,6 +220,15 @@ logo rozbitego na warstwy po id), `blender` (makiety).
 | `scripts/wektoryzuj.sh` | wektoryzacja rastra w jednej barwie |
 | `scripts/wektoryzuj-kolory.sh` | wektoryzacja rastra z paletą marki |
 | `assets/logo-wzor.svg`, `assets/wizytowka.svg` | pliki wzorcowe do prób i przepisów |
+| `assets/luk-wariant-1-prog.svg` | wariant 1: punkt na linii stóp, do porównań na planszy |
+| `assets/luk-wariant-2-srodek.svg` | wariant 2: punkt w środku okręgu łuku, wzór konstrukcji z relacji |
+| `assets/luk-wariant-3-domkniecie.svg` | wariant 3: punkt zastępuje stopę, przykład wariantu odrzuconego z powodem |
+| `assets/luk-16-na-siatce.svg` | rysunek 16 px na siatce pikseli jako wzór przerysowania |
+| `references/koncepcja-znaku.md` | przed rysowaniem: rdzeń, złoża, idee, test; rozpracowany znak Nexusa i wnioski z galerii |
+| `references/konstrukcja-i-progi.md` | siatka, relacje wymiarów, korekta optyczna, rysunek 16 px, tabela progów |
+| `references/warianty-i-ocena.md` | jak robić warianty, co oglądać na planszy, tabela decyzji, zmierzone wyniki |
+| `references/bledy-typowe-agenta.md` | 14 błędów typowych i lista przed oddaniem |
+| `references/potok-wydania.md` | query-all, akcje, krzywe, svgo, PNG/PDF/EPS, odesłania do druku CMYK |
 | `references/rzemioslo-logo.md` | projektowanie i ocena logo, paczka dla klienta, favicony |
 | `references/druk.md` | CMYK, spady, TAC, profile ICC, pułapki Ghostscripta |
 | `references/akcje-i-zaawansowane.md` | łańcuchy `--actions`, PDF wielostronicowe, wybór silnika |

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Powiekszanie obrazu 4x modelami HAT, SwinIR, Real-ESRGAN i DAT2 (spandrel, CPU), kafelkami z zakladka.
+#   powieksz-spandrel -i maly.png -o duzy.png [--model hat-real-gan|swinir-realsr-gan|realesrgan-x4plus|dat2-nomos2] [--kafel 128]
+#   domyslnie hat-real-gan; zmienna POWIEKSZ_WATKI - liczba watkow (domyslnie 8).
+exec /danaco-nexus/danaco-programs/obraz/comfyui/program/.venv/bin/python /danaco-nexus/danaco-programs/obraz/powieksz-spandrel/powieksz.py "$@"

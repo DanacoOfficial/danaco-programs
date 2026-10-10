@@ -1,5 +1,5 @@
 #!/bin/sh
-# skill-creator (Anthropic, Apache-2.0): budowa i kontrola skilli Claude.
+# skill-creator (Anthropic): budowa i kontrola skilli Claude.
 # skill-creator waliduj <katalog-skilla>       - quick_validate.py (frontmatter, nazwa, opis)
 # skill-creator pakuj <katalog-skilla> [wyj]   - package_skill.py (plik .skill)
 # skill-creator sciezka                        - katalog programu (SKILL.md z metodą budowy skilli)

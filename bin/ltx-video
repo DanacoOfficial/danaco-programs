@@ -1,0 +1,6 @@
+#!/bin/sh
+# LTX-Video 2B distilled (ComfyUI, CPU): wideo z opisu po angielsku albo ze zdjecia startowego (-i), MP4.
+#   ltx-video -p "opis ujecia" -o klip.mp4 [-i start.png] [-W 512 -H 320] [--klatki 49] [--fps 25] [--seed 42]
+#   boki wielokrotnosc 32, klatki 8n+1; 512x320 i 49 klatek (2 s) trwa ok. 2-3 min, 768x512 i 97 klatek ok. 14 min.
+# Zmienna LTX_WATKI - liczba watkow (domyslnie 16). Uruchamia wlasny serwer ComfyUI i zatrzymuje go po zadaniu.
+exec /danaco-nexus/danaco-programs/obraz/comfyui/program/.venv/bin/python /danaco-nexus/danaco-programs/wideo/ltx-video/ltx-video.py "$@"

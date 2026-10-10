@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lektor MOSS-TTS-Nano 100M (OpenMOSS, Apache-2.0; 19 jezykow z polskim) przez audio.cpp na CPU: tekst -> WAV 48 kHz.
+# Lektor MOSS-TTS-Nano 100M (OpenMOSS; 19 jezykow z polskim) przez audio.cpp na CPU: tekst -> WAV 48 kHz.
 #   lektor-moss-nano --text "Dzien dobry." --out lektor.wav [--voice-ref probka.wav --reference-text "tresc probki"]
 #   najlzejszy lektor z klonem glosu (ok. 1 GB RAM); bez --voice-ref glos jest losowy - podawaj probke.
 #   pozostale opcje audiocpp_cli (--seed, --max-tokens, --temperature): skill lektor-audiocpp.

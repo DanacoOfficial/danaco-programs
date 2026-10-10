@@ -1,5 +1,5 @@
 #!/bin/sh
-# cosign 3.1.3: podpisywanie i weryfikacja obrazow OCI oraz artefaktow (Sigstore, Apache-2.0). Pamiec TUF w koncie.
+# cosign 3.1.3: podpisywanie i weryfikacja obrazow OCI oraz artefaktow (Sigstore). Pamiec TUF w koncie.
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
 K="$DANACO_KONTO"
 export TUF_ROOT="${TUF_ROOT:-$K/sigstore/tuf}"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# kubectl 1.37.1: zarzadzanie klastrami Kubernetes (Apache-2.0). Konfiguracja i pamiec w koncie (dom tylko do odczytu).
+# kubectl 1.37.1: zarzadzanie klastrami Kubernetes. Konfiguracja i pamiec w koncie (dom tylko do odczytu).
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy
 K="$DANACO_KONTO"
 export KUBECONFIG="${KUBECONFIG:-$K/kube/config}"

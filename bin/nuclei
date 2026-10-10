@@ -1,6 +1,6 @@
 #!/bin/sh
 # Nuclei: skaner podatnosci stron wedlug szablonow YAML (tylko wlasne cele).
-# Szablony spolecznosci (MIT) leza we wspolnej pamieci /danaco-nexus/danaco-cache/nuclei-templates
+# Szablony spolecznosci leza we wspolnej pamieci /danaco-nexus/danaco-cache/nuclei-templates
 # (aktualizacja: git -C ... pull); konfiguracja konta poza zamknietym katalogiem domowym.
 : "${NUCLEI_TEMPLATES_DIR:=/danaco-nexus/danaco-cache/nuclei-templates}"
 : "${NUCLEI_CONFIG_DIR:=/danaco-nexus/danaco-cache/konta/$(id -un)/nuclei}"

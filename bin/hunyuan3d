@@ -1,0 +1,9 @@
+#!/bin/sh
+# Hunyuan3D-2 mini Turbo (PyTorch, bfloat16) na CPU: siatka 3D (sam kształt, bez tekstury) z jednego zdjęcia obiektu.
+#   hunyuan3d obiekt.png -o obiekt.glb   (PNG z alfa: tło wycina rembg i -m isnet-general-use)
+#   opcje: --kroki 5 --oktree 256 --sciany N --ziarno 1 --watki 16 (zmienna HUNYUAN3D_WATKI)
+H=/danaco-nexus/danaco-programs/3d/hunyuan3d
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  exec "$H/srodowisko/bin/python" -I "$H/hunyuan3d.py" --help
+fi
+exec "$H/srodowisko/bin/python" -I "$H/hunyuan3d.py" "$@"
