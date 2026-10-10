@@ -30,6 +30,7 @@ wyrażają, potem porównanie 3–4 kandydatów, potem jeden wybór z uzasadnien
 | 3. Karta zestawu | z idei wyprowadź: charakter pisma, styl ikon, nastrój zdjęć, paletę, fakturę (`dobor-do-koncepcji.md`) | 5 wierszy decyzji |
 | 4. Co już mamy | `danaco-zasoby statystyki`, potem po jednym wyszukiwaniu na potrzebę, w obu językach | lista kandydatów z serwera |
 | 5. Wąskie wyszukiwanie | `kroje-szukaj`, `danaco-ikona`, `zdjecia-szukaj` z filtrami z karty zestawu | 3–4 kandydaci na potrzebę |
+| 5a. Arkusz z numerami | najpierw arkusz, potem kod: `danaco-zasoby arkusz <rodzaj> <kategoria>`, Read na `.webp`, numer -> id z `.json` (`arkusz-z-numerami.md`) | wybór wzrokiem przed pobraniem gotowca |
 | 6. Arkusz i ocena wzrokiem | arkusz porównawczy PNG, Read, `ocena-arkusza.md` | jeden wybór na potrzebę |
 | 7. Przygotowanie i kontrola | podzbiór WOFF2, SVG, zdjęcia w rozmiarach; `scripts/sprawdz-zestaw.py` | zestaw w katalogu projektu |
 

@@ -44,6 +44,8 @@ krój „bo popularny”, zdjęcie o przypadkowym nastroju.
 
 Przed wyszukiwaniem obejrzyj drzewo kategorii (`danaco-zasoby kategorie [rodzaj] [kategoria]`), potem wybierz kategorię i podkategorię i dopiero wtedy szukaj z `--kategoria` i `--podkategoria`: wynik zawężony do tematu jest trafniejszy niż szeroka fraza.
 
+**Najpierw arkusz, potem kod.** Gotowiec, którego wygląd decyduje o wyborze (ikony, emoji 3D, kroje, ilustracje, tła, wzory, tekstury, szablony e-maili), wybierasz z arkusza z numerami: `danaco-zasoby arkusz <rodzaj> <kategoria> [podkategoria]`, obejrzanego narzędziem Read. Dopiero numer z arkusza zamieniasz na identyfikator i ścieżkę z pliku `.json` obok i dopiero wtedy bierzesz kod albo plik (`references/arkusz-z-numerami.md`).
+
 Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.md`; rozpracowany przykład:
 `references/przyklad-pracownia-ceramiki.md`; lista błędów: `references/bledy-typowe-agenta.md`.
 
@@ -69,6 +71,7 @@ Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.
 ```
 danaco-zasoby szukaj [FRAZA...] [--rodzaj R] [--kategoria K] [--podkategoria P] [--limit N] [--wszystkie] [--json]
 danaco-zasoby kategorie [rodzaj] [kategoria] [--json]
+danaco-zasoby arkusz RODZAJ KATEGORIA [PODKATEGORIA] [--strona N] [--na-strone N] [--przebuduj]
 danaco-zasoby statystyki [--json]
 ```
 
@@ -77,6 +80,8 @@ danaco-zasoby statystyki [--json]
 | `--rodzaj R` | `biblioteka`, `szablon`, `bloki`, `ikony`, `kroj`, `grafika`, `3d`, `animacja`, `ruch`, `dzwiek` |
 | `--limit N` | liczba wyników; `0` oznacza wszystko (zapisuj do pliku) |
 | `--kategoria K`, `--podkategoria P` | zawężają szukanie do pojedynczych zasobów z `zasoby/kategorie/*.json` (fraza opcjonalna); drzewo: `kategorie` |
+| `arkusz`: `--strona N`, `--na-strone N` | numer planszy (bez niego wszystkie) i liczba pozycji na planszy (domyślnie 100; kroje i szablony e-mail 24) |
+| `arkusz`: `--przebuduj` | pomija zapamiętany arkusz; domyślnie odbudowa następuje tylko po zmianie listy albo podglądów |
 | `--wszystkie` | dołącza szablony archiwalne |
 | `--json` | `{"liczba": N, "wyniki": [{rodzaj, id, nazwa, kategoria, opis, sciezka, zrodlo, ...}]}` |
 
@@ -233,6 +238,20 @@ danaco-zasoby szukaj bank --rodzaj ikony --kategoria biznes-i-finanse --podkateg
 # oczekiwane: znaleziono-w-kategorii
 ```
 
+### Przepis 14: arkusz z numerami
+
+Arkusz gradientów z numerami: plik `.webp` do obejrzenia narzędziem Read i plik `.json` z listą numer, identyfikator, ścieżka.
+Gotowy arkusz leży w `zasoby/kategorie/arkusze/`; bez prawa zapisu nowy powstaje w `$TMPDIR/arkusze-zasobow/`.
+
+```bash przepis
+danaco-zasoby arkusz tla-i-wzory gradienty chlodne --strona 1 > wynik.txt
+grep -o 'arkusz-gradienty-chlodne-1.webp' wynik.txt | head -1
+J=$(grep -o '/[^ ]*chlodne-1\.webp' wynik.txt | head -1 | sed 's/webp$/json/')
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['pozycje']), d['pozycje'][0]['numer'])" "$J"
+# oczekiwane: arkusz-gradienty-chlodne-1.webp
+# oczekiwane: 100 1
+```
+
 ## Biblioteki, szablony i multimedia
 
 Ocena biblioteki npm (peerDependencies, ciężar, typy, spójność, instalacja bez sieci):
@@ -272,6 +291,8 @@ Ocena biblioteki npm (peerDependencies, ciężar, typy, spójność, instalacja 
   idei, test jednego głosu.
 - `references/zdjecia-ilustracje-tekstury.md`: sięgnij przy zdjęciach, ilustracjach, tłach, 3D i Lottie;
   kryteria wyboru, pomiary AVIF/WebP, podmiana koloru w SVG.
+- `references/arkusz-z-numerami.md`: sięgnij przed wyborem ikony, emoji 3D, kroju, ilustracji, tła, wzoru, tekstury
+  albo szablonu e-maila z kategorii; jak czytać arkusz i plik `.json`, co znaczy „brak podglądu”.
 - `references/ocena-arkusza.md`: sięgnij po zbudowaniu arkusza; pytania i progi odrzucenia.
 - `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem lub gdy wynik jest „jakiś zwykły”.
 - `references/przyklad-pracownia-ceramiki.md`: sięgnij, gdy chcesz zobaczyć cały przepływ z liczbami.
