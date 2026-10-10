@@ -115,6 +115,10 @@ Wzorzec harnessu bez kompilacji: w pętli generuj wariant z kolejnym ziarnem, po
 2. To samo ziarno daje bajtowo identyczny wynik; różne wejście daje różne warianty.
 3. W teście odporności liczy się kod wyjścia celu, nie sama liczba wygenerowanych plików.
 
+## Pliki paczki
+
+- `references/mutowanie-a-pokrycie.md` — gdy wybierasz między radamsa a fuzzerem z pokryciem dla parsera z głębokim błędem.
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

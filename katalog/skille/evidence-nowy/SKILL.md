@@ -429,7 +429,7 @@ Evidence ma gotowe komponenty. Pełną kontrolę w JS daje `observable`.
 ## 10. Łączenie z innymi programami
 
 - `duckdb`, `python-dane`: przygotowanie i agregacja danych przed raportem.
-- `wdio`: zrzuty stron do kontroli i porównań (skill `regresja-wizualna-obrazow`).
+- `wdio`: zrzuty stron do kontroli i porównań (skille `odiff` i `reg-cli`).
 - `metabase`: gdy potrzebne logowanie i dane na żywo.
 - `caddy`: hostowanie statyczne z HTTPS.
 - `observable`: gdy potrzebna jest pełna kontrola w JavaScripcie.

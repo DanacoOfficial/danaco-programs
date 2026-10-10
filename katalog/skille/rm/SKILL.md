@@ -187,7 +187,7 @@ rm -r katalog_bez_r && echo usunieto-z-r
 # powód: poza $TMPDIR rm zapisuje do /danaco-nexus/danaco-trash, czyli poza katalogiem przepisu
 echo wazne > /danaco-nexus/danaco-projects/sklep/notatka.txt
 rm /danaco-nexus/danaco-projects/sklep/notatka.txt
-ls -d /danaco-nexus/danaco-trash/danaco/projekty/sklep/*_notatka.txt
+ls -d /danaco-nexus/danaco-trash/danaco-nexus/danaco-projects/sklep/*_notatka.txt
 sh scripts/przywroc-z-kosza.sh /danaco-nexus/danaco-projects/sklep/notatka.txt
 ```
 

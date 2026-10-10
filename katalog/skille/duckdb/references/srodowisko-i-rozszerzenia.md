@@ -39,15 +39,16 @@ DuckDB 1.5.5 (`duckdb -version` wypisuje `v1.5.5`).
 | `icu` | wbudowane i załadowane |
 | `httpfs` | zainstalowane, ładuje się samo przy użyciu |
 | `sqlite_scanner` | zainstalowane, ładuje się samo przy użyciu |
-| `excel` | niezainstalowane |
+| `excel` | zainstalowane; wymaga `LOAD excel;` (`read_xlsx`, zapis `FORMAT xlsx`) |
+| `encodings` | zainstalowane, ładuje się przy `encoding=` (CP1250 i inne) |
 | `spatial` | niezainstalowane |
 | `postgres` | niezainstalowane |
 
 ## 3. Instalacja rozszerzeń
 
 ```sql
-INSTALL excel;
-LOAD excel;
+INSTALL spatial;
+LOAD spatial;
 ```
 
 `INSTALL` pobiera rozszerzenie z sieci do katalogu z nakładki (`XDG_CACHE_HOME/duckdb/extensions`).

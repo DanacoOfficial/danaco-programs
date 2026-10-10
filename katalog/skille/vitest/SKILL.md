@@ -123,6 +123,11 @@ grep -q '1 passed' rap.txt && echo wybrano-jeden
    tylko przy wszystkich przechodzących.
 3. W CI używaj `vitest run` z raportem JUnit; pokrycie dodatkowo weryfikuj progiem.
 
+## Pliki paczki
+
+- `references/testy-wlasciwosciowe-fast-check.md` — gdy testy przykładowe nie wystarczają i chcesz sprawdzić regułę losowymi wejściami (fast-check).
+- `scripts/wlasciwosci-probne.sh` — zakłada projekt próbny z fast-check (rabat z progiem i dwa testy właściwościowe); potem vitest run.
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

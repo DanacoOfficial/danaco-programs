@@ -51,7 +51,7 @@ Sprawdzone 01.10.2026 na danaco-nexus (Playwright 1.63.0).
 | `Target page, context or browser has been closed` | test nie czeka na `await`, albo silnik się wywrócił | brakujący `await`; przy starcie – §4 |
 | Przechodzi lokalnie, pada w WebKit | różnica silnika (daty `new Date('2026-10-01 10:00')`, `structuredClone`, CSS) | odtwórz `--project=webkit`, napraw kod aplikacji, nie test |
 | Losowe `net::ERR_CONNECTION_REFUSED` na starcie | testy ruszyły przed serwerem | `webServer.url` (Playwright czeka na 2xx/3xx) zamiast `sleep` |
-| Zrzuty różnią się o kilka pikseli | fonty, antyaliasing, animacje, kursor | skill `regresja-wizualna` (maski, `animations: 'disabled'`, progi) |
+| Zrzuty różnią się o kilka pikseli | fonty, antyaliasing, animacje, kursor | `references/regresja-wizualna.md` (maski, `animations: 'disabled'`, progi) i skill `reg-cli` |
 
 `retries` w CI wykrywają niestabilność (status `flaky`), ale jej nie naprawiają. Polityka Danaco:
 `flaky` w raporcie = zadanie naprawy w tym samym cyklu; `scripts/bramka-e2e.sh --flaky-blokuje`

@@ -401,15 +401,6 @@
         "autocannon"
       ]
     },
-    "automatyzacja-przegladarki-i-pulpitu": {
-      "dziedzina": "web",
-      "katalog": "web/chrome",
-      "opis": "",
-      "polecenia": [
-        "browser-use",
-        "single-file"
-      ]
-    },
     "autossh": {
       "dziedzina": "devops",
       "katalog": "",
@@ -485,7 +476,7 @@
     "backstop": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Wykrywa regresje wizualne stron (BackstopJS 6.3.25): zrzuty całych stron i wybranych sekcji w wielu szerokościach w Chrome bez okna, porównanie z zatwierdzonym wzorcem z progiem procentu różnych pikseli i kontrolą wymiarów, obrazy różnic, raport JUnit (xunit.xml), JSON i HTML, zatwierdzanie nowych w",
+      "opis": "Uczy robić regresję wizualną stron tak, żeby zatrzymać zmianę psującą wygląd (BackstopJS 6.3.25): scenariusze stron i komponentów w kilku szerokościach, zrzuty sekcji z progiem 0, stany hover i klik, zamrożenie daty i losowości, test stabilności przed wzorcem, trójpanel wzorzec-nowy-różnica do obejr",
       "polecenia": [
         "backstop"
       ]
@@ -709,7 +700,7 @@
     "bloki-ui": {
       "dziedzina": "web",
       "katalog": "",
-      "opis": "Wyszukuje i kopiuje gotowe bloki stron i komponenty z indeksu 17 605 pozycji w 51 aktualnych bibliotekach (shadcn, Tailark, Chakra, Origin UI, Magic UI, Mantine UI, Tremor i inne) po kategorii, frameworku (HTML z Tailwind, React, Vue, Svelte, Astro) i bibliotece, lokalnie bez sieci. Pięć przestarzał",
+      "opis": "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 13 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy doboru ",
       "polecenia": [
         "bloki-ui"
       ]
@@ -725,7 +716,7 @@
     "bramka": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Bramka jakości kodu 2.0 Danaco: w trybie szybkim uruchamia w sekundach tylko testy, lint i typy dotknięte zmianą względem git (Python z mapą importów i pamięcią wyników, JS/TS z vitest related, oxlint i tsc, Go z go list, Rust z cargo nextest), a z --jakosc obiektywnie ocenia testy zmiany: pokrycie ",
+      "opis": "Uczy sprawdzać kod maszynowo przed ogłoszeniem gotowości: bramka 2.0 w sekundy uruchamia testy, lint i typy dotknięte zmianą w git (Python, JS i TS, Go, Rust), a z --jakosc mierzy pokrycie zmienionych linii, wprowadza błędy do kodu i wypisuje te, których testy nie wykryły (przeżyłe mutanty plik:lini",
       "polecenia": [
         "bramka"
       ]
@@ -736,6 +727,14 @@
       "opis": "Pakuje aplikację Pythona do natywnego instalatora (BeeWare Briefcase 0.4.5): na tym serwerze realnie pakiet .deb (linux system) dla aplikacji konsolowej i aplikacji Toga z GTK, z binarką startową, stroną man i metadanymi z pyproject.toml; szkielet projektu briefcase new bez pytań (-Q). AppImage, Fla",
       "polecenia": [
         "briefcase"
+      ]
+    },
+    "browser-use": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "browser-use wykonuje kod Pythona ze standardowego wejścia w działającym Chrome przez DevTools Protocol, z gotowymi pomocnikami (new_tab, js, fill_input, click_at_xy, wait_for_element, capture_screenshot, cdp): klikanie, formularze, odczyt strony po JavaScript, drzewo dostępności, zrzuty, wiele kart.",
+      "polecenia": [
+        "browser-use"
       ]
     },
     "bubblewrap": {
@@ -901,7 +900,7 @@
     "cargo-deny": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "",
-      "opis": "Egzekwuje politykę zależności projektu Rust z pliku deny.toml (cargo-deny 0.20.2): licencje z listą dozwolonych, porady RustSec (podatności, porzucone i wycofane paczki), zakazane crate'y i zdublowane wersje, dozwolone źródła (rejestry, repozytoria git); kod wyjścia to suma bitów nieudanych kontroli",
+      "opis": "Egzekwuje politykę zależności projektu Rust z pliku deny.toml (cargo-deny 0.20.2): porady RustSec (podatności, porzucone i wycofane paczki), zakazane crate'y, zdublowane wersje i wieloznaczne wersje zależności, dozwolone źródła (rejestry, repozytoria git); kod wyjścia to suma bitów nieudanych kontro",
       "polecenia": [
         "cargo-deny"
       ]
@@ -1114,6 +1113,14 @@
         "chrome"
       ]
     },
+    "chrome-debug": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "chrome-debug uruchamia czysty Chrome for Testing 153 z portem zdalnego debugowania DevTools Protocol i zostawia go działającego, aby kilka narzędzi korzystało z jednej przeglądarki: lighthouse --port, puppeteer-core (connect), browser-use (BU_CDP_URL), własne skrypty CDP. Paczka daje skrypt startu i",
+      "polecenia": [
+        "chrome-debug"
+      ]
+    },
     "chrome-webstore-upload": {
       "dziedzina": "web",
       "katalog": "",
@@ -1322,6 +1329,14 @@
         "copy-claimy"
       ]
     },
+    "copy-konkurencja": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "copy-konkurencja rozbiera strony konkurencji pod kątem copywritingu: title, meta description, H1 i hasło pod nim, H2 i H3, przyciski wezwania do działania, treść główną (liczba słów, czytelność FOG-PL, perspektywa my kontra Ty), obietnice z liczbami, claimy, ceny, dowody społeczne i typy JSON-LD, a ",
+      "polecenia": [
+        "copy-konkurencja"
+      ]
+    },
     "copy-limity": {
       "dziedzina": "dokumenty",
       "katalog": "",
@@ -1338,13 +1353,19 @@
         "copy-naglowki"
       ]
     },
-    "copy-seo-badanie": {
+    "copy-podpowiedzi": {
       "dziedzina": "web",
-      "katalog": "tresci/warsztat-copy",
-      "opis": "Research i SEO copywritera na serwerze Danaco — zanim powstanie tekst i zanim trafi do Google: `copy-podpowiedzi` (o co klienci naprawdę pytają: podpowiedzi Google, Bing, YouTube i DuckDuckGo rozwinięte pytaniami, modyfikatorami i alfabetem, z podziałem na intencje i listą pytań do FAQ, bez kluczy A",
+      "katalog": "",
+      "opis": "copy-podpowiedzi zbiera frazy i pytania, o które ludzie naprawdę pytają, z podpowiedzi wyszukiwarek Google, YouTube, Bing i DuckDuckGo bez kluczy API i kont: rozwija frazę bazową pytaniami (jak, czy, dlaczego), modyfikatorami (cena, opinie, vs, ranking) i alfabetem, dzieli wynik na intencje (transak",
       "polecenia": [
-        "copy-konkurencja",
-        "copy-podpowiedzi",
+        "copy-podpowiedzi"
+      ]
+    },
+    "copy-serp": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "copy-serp mierzy title i meta description w pikselach tak jak wynik wyszukiwania Google (metryki Arial, limity 600 i 580 px dla title, 920 i 680 px dla opisu), pokazuje miejsce obcięcia na komputerze i telefonie, kontroluje frazę kluczową, długość, wezwanie do działania i duplikaty oraz zapisuje pod",
+      "polecenia": [
         "copy-serp"
       ]
     },
@@ -1711,7 +1732,7 @@
     "danaco-web-katalog": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (976 aktualnych szablonów, 15 527 bloków z 49 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe daisyUI, Flowbite, HyperUI, Meraki UI,",
+      "opis": "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (816 szablonów, 11 327 bloków z 43 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe zestawy (Tailwind 3 i starsze, Bootstrap) usunięt",
       "polecenia": [
         "danaco-web-katalog"
       ]
@@ -1892,6 +1913,14 @@
         "depcruise-fmt"
       ]
     },
+    "depthflow": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Zamienia zdjęcie i jego mapę głębi w wideo z ruchem kamery 2.5D (paralaksa) bez GPU: DepthFlow 1.0.1, OpenGL przez Mesa llvmpipe, enkodery H.264, H.265, AV1. Ważne: polecenie samo renderuje obraz nieruchomy, ruch dają skrypty paczki (poziomo, pionowo, okrąg, orbita, dolly, najazd, odjazd, siła 0,2–0",
+      "polecenia": [
+        "depthflow"
+      ]
+    },
     "deptry": {
       "dziedzina": "kod",
       "katalog": "",
@@ -1903,7 +1932,7 @@
     "designlang": {
       "dziedzina": "web",
       "katalog": "kod/node",
-      "opis": "designlang 13.3 — wyciąga system projektowy z żywej strony (Playwright/Chromium): kolory z rampami OKLCH, typografię, odstępy, promienie, cienie, ruch, kontrast WCAG, i zapisuje 35 plików (tokeny DTCG, Tailwind 3/4, motyw shadcn, zmienne Figma, theme.json WordPressa, DESIGN.md/AGENT.md); ocenia (`st",
+      "opis": "designlang odczytuje system projektowy z żywej strony w Chromium: kolory z rampami, typografię, odstępy, promienie, cienie, ruch, kontrast WCAG, i zapisuje 35 plików (tokeny DTCG, Tailwind 3 i 4, motyw shadcn, zmienne Figmy, motyw WordPressa, DESIGN.md dla agentów). Ocenia (stats, score, lint), poró",
       "polecenia": [
         "designlang"
       ]
@@ -2055,7 +2084,7 @@
     "docker": {
       "dziedzina": "devops",
       "katalog": "",
-      "opis": "docker: klient demona Docker 29.1.3 (docker.io) do diagnozy kontenerów na hoście danaco-nexus i przez SSH na danaco-server: lista i stan kontenerów (ps -a --format), inspect (State, RestartCount, Health, OOMKilled, kod wyjścia), dzienniki kontenera (logs --since --tail), zużycie zasobów (stats --no-",
+      "opis": "docker 29.1.3 (demon, Compose 2.40.3): trening budowy obrazów i stosów oraz diagnoza kontenerów. Uczy wykonać pracę, której agent nie zrobi z głowy: Dockerfile wieloetapowy do małego obrazu (zmierzone: 1,44 GB i 8505 podatności przed, 8,7 MB i 13 po), compose z zależnościami na zdrowie i kontrolą zd",
       "polecenia": [
         "docker"
       ]
@@ -2090,15 +2119,6 @@
       "opis": "Łączy kilka plików DOCX w jeden (docxcompose 2.2 na python-docx): pierwszy plik jest wzorcem stylów, marginesów, nagłówków i stopek, kolejne są dołączane z obrazami, tabelami i numeracją list. Używaj zawsze, gdy zadanie brzmi: połącz umowę z załącznikami w jeden plik Worda, scal rozdziały DOCX, dołą",
       "polecenia": [
         "docxcompose"
-      ]
-    },
-    "dodatki-graficzne-systemowe": {
-      "dziedzina": "wideo",
-      "katalog": "system/dodatki-grafika-p3",
-      "opis": "Cztery programy graficzne instalowane systemowo (poza `/danaco-nexus/danaco-programs`), każdy do odrębnej, wąskiej funkcji — metadane Exif/IPTC/XMP zdjęć (`exiv2`), sklejanie panoram z serii zdjęć (`hugin_executor` z `pto_gen`/`cpfind`/`autooptimiser`), render animacji wektorowej 2D ze scen Synfig (",
-      "polecenia": [
-        "pencil2d",
-        "synfig"
       ]
     },
     "dokumentacja-offline": {
@@ -2211,6 +2231,14 @@
       "opis": "duckdb: DuckDB 1.5.5 z wiersza poleceń, analityczny SQL wprost na plikach CSV, Parquet, JSON, Excel i bazach SQLite oraz PostgreSQL bez importu: agregacje, złączenia między formatami, funkcje okienkowe, PIVOT, SUMMARIZE, zapis do Parquet, eksport bazy. Uczy wczytywać brudne dane (polski CSV, daty, o",
       "polecenia": [
         "duckdb"
+      ]
+    },
+    "dupl": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Wykrywa powielony kod w projektach Go (dupl 1.1.0): porównuje drzewa składni, więc znajduje klony różniące się nazwami zmiennych i literałami, raportuje zakresy wierszy w tekście, w formacie maszynowym -plumbing albo jako raport HTML, czyta listę plików ze stdin. Używaj zawsze, gdy zlecenie dotyczy ",
+      "polecenia": [
+        "dupl"
       ]
     },
     "dust": {
@@ -2509,6 +2537,14 @@
         "fastlane"
       ]
     },
+    "fastwan": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Generuje krótkie ujęcie wideo (do ok. 1–2 s) z opisu po angielsku albo ze zdjęcia startowego modelem FastWan 2.2 TI2V 5B na CPU, bez GPU: 3 kroki próbkowania, CFG 1, wynik WebM 16 kl./s. Zmierzone: 5 klatek 352×640 w 91 s, 384×384 ze zdjęcia w 78 s, 17 klatek ok. 3 min i 23,5 GB RAM. Używaj, gdy zad",
+      "polecenia": [
+        "fastwan"
+      ]
+    },
     "faust": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -2664,7 +2700,7 @@
     "flux-kontext": {
       "dziedzina": "ai",
       "katalog": "",
-      "opis": "flux-kontext edytuje istniejące zdjęcie poleceniem po angielsku modelem FLUX.1 Kontext dev (GGUF Q4_K_M) przez stable-diffusion.cpp na CPU: zmiana koloru, ubioru, tła, stylu albo napisu i dodanie obiektu z zachowaniem twarzy, kompozycji i reszty kadru. Gotowe polecenie z kompletem modeli (-r zdjęcie",
+      "opis": "flux-kontext edytuje istniejące zdjęcie poleceniem po angielsku modelem FLUX.1 Kontext dev (GGUF Q4_K_M) przez stable-diffusion.cpp na CPU: zmiana tła, pory dnia, koloru, ubioru, stylu, napisu i dodanie obiektu z zachowaniem tożsamości i kompozycji. Paczka uczy pracy od koncepcji zmiany (co zostaje,",
       "polecenia": [
         "flux-kontext"
       ]
@@ -2688,7 +2724,7 @@
     "fontforge": {
       "dziedzina": "grafika",
       "katalog": "grafika/fontforge",
-      "opis": "FontForge 20251009 edytuje kroje pisma skryptami Pythona bez okna (moduł fontforge, polecenie fontforge -lang=py -script): kontrola pokrycia polskich znaków i metryk, dobudowanie brakujących liter z bazy i akcentu, konwersje OTF, TTF, WOFF2, SVG i UFO, eksport konturu litery jako bazy logotypu, auto",
+      "opis": "FontForge 20251009 edytuje kroje pisma skryptami Pythona bez okna (moduł fontforge, polecenie fontforge -lang=py -script): kontrola pokrycia polskich znaków i metryk, dobudowanie brakujących liter z bazy i akcentu, konwersje OTF, TTF, WOFF2, SVG i UFO, wariant kroju (pochylenie, zwężenie), znak mark",
       "polecenia": [
         "fontforge"
       ]
@@ -2875,6 +2911,14 @@
       "opis": "Analizuje i dekompiluje binarki bez kodu źródłowego Ghidrą bez okna (Ghidra 12.1.4, analyzeHeadless): pliki ELF, PE, Mach-O, biblioteki .so i .dll, firmware, wiele architektur (x86-64, ARM, MIPS, RISC-V); wykrywanie funkcji, dekompilacja do pseudo-C, odczyt nazw z DWARF, skrypty Java (GhidraScript) ",
       "polecenia": [
         "ghidra-headless"
+      ]
+    },
+    "ghost": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "ghost obsługuje Ghost-CLI 1.32 i blog z newsletterem oraz płatnymi członkostwami Ghost 6.65 uruchamiany na Node 24: instancja lokalna z archiwum wzorcowego (SQLite) w 30 s, adres publiczny i przekierowanie na https, właściciel, wpisy, eksport treści i klucz Content API przez Admin API bez przeglądar",
+      "polecenia": [
+        "ghost"
       ]
     },
     "gifsicle": {
@@ -3413,6 +3457,14 @@
         "himalaya"
       ]
     },
+    "histoire": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "histoire 1.0.0-beta.1 buduje katalog komponentów Vue 3 z plików .story.vue (wtyczka plugin-vue na Vite): macierz wariantów i stanów, kontrolki do zmiany właściwości, presety szerokości i tła, motyw marki, serwer podglądu i statyczna strona do pokazania klientowi (.histoire/dist). Używaj zawsze, gdy ",
+      "polecenia": [
+        "histoire"
+      ]
+    },
     "hledger": {
       "dziedzina": "dane",
       "katalog": "system/dodatki-web-kod-p3a",
@@ -3485,6 +3537,14 @@
         "hunspell"
       ]
     },
+    "hunyuan3d": {
+      "dziedzina": "3d",
+      "katalog": "",
+      "opis": "Robi siatkę 3D ze zdjęcia jednego obiektu modelem Hunyuan3D-2 mini Turbo na CPU: bogaty, szczelny kształt (140 tys. wierzchołków krzesła z guzikami i nogami, 237 tys. robota) w 4–5 minut na 4 wątkach, bez tekstury. Używaj, gdy ze zdjęcia, ilustracji lub obrazu z generatora ma powstać model do druku ",
+      "polecenia": [
+        "hunyuan3d"
+      ]
+    },
     "hurl": {
       "dziedzina": "testy",
       "katalog": "web/hurl",
@@ -3512,7 +3572,7 @@
     "hyperframes": {
       "dziedzina": "wideo",
       "katalog": "wideo/hyperframes",
-      "opis": "HyperFrames v0.8.72 na serwerze Nexusa — to, co specyficzne dla tego serwera: instalacja i pamięci podręczne, praca offline (lokalny GSAP, czcionki), limity CPU, zmierzone czasy renderu, brakujące moduły (whisper-cpp, Kokoro) i ich zamienniki z katalogu (whisperx, piper, kokoro), import transkrypcji",
+      "opis": "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS i klatek PNG; zwiastun kinowy, plansza tytułowa, napisy słowo po słowie, grafika ruchoma, serie z danych (--variables, --batch). Paczka uczy pętli: koncepcja ruchu przed kodem, k",
       "polecenia": [
         "hyperframes"
       ]
@@ -3632,7 +3692,7 @@
     "inkscape": {
       "dziedzina": "grafika",
       "katalog": "",
-      "opis": "Inkscape 1.4.3 bez okna plus gotowe skrypty grafika wektorowego: komplet plików logo z jednego SVG (tekst na krzywe, SVG na WWW, PDF, PNG 1x/2x/3x, favicony i .ico z kontrolą jakości), warianty kolorystyczne z kontrolą kontrastu WCAG, wektoryzacja logo z PNG (potrace, paleta marki), PDF do druku w C",
+      "opis": "Trening projektanta znaków i grafiki wektorowej: koncepcja przed rysowaniem (rdzeń, idee, test), konstrukcja geometryczna z relacjami i progami, warianty z planszą i pomiarem w 16 px, potem Inkscape 1.4.3 bez okna i gotowe skrypty: komplet plików logo z jednego SVG (tekst na krzywe, SVG na WWW, PDF,",
       "polecenia": [
         "inkscape"
       ]
@@ -3835,14 +3895,6 @@
       "opis": "Analizuje zależności skompilowanych klas i archiwów JAR: od jakich pakietów, bibliotek i modułów JDK zależą, których modułów potrzebuje okrojony runtime jlink (--print-module-deps), czy używają wewnętrznego API JDK zagrożonego przy migracji (--jdk-internals), generuje module-info.java i grafy DOT (j",
       "polecenia": [
         "jdeps"
-      ]
-    },
-    "jdk-21": {
-      "dziedzina": "web",
-      "katalog": "kod/java/jdk-21",
-      "opis": "Zestaw narzędzi Java Development Kit 21.0.12.1 (Eclipse Temurin LTS) — kompilacja (javac), uruchamianie (java, w tym pojedynczego pliku .java bez kompilacji, jshell), pakowanie (jar, jlink, jpackage, jmod), podpisywanie i klucze (keytool, jarsigner), analiza (javap, jdeps, javadoc, jdeprscan) oraz d",
-      "polecenia": [
-        "jwebserver"
       ]
     },
     "jdtls": {
@@ -4067,6 +4119,14 @@
       "opis": "Uruchamia nazwane zadania projektu z pliku justfile: parametry z wartościami domyślnymi i zmienną liczbą argumentów, zależności między zadaniami, zmienne i polecenia w odwrotnych apostrofach, wczytywanie .env, bezpieczna powłoka (set shell z -euo pipefail), zadania z shebangiem, potwierdzenie zadań ",
       "polecenia": [
         "just"
+      ]
+    },
+    "jwebserver": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "jwebserver 21.0.12.1 (Simple Web Server z JDK 21) serwuje katalog plików statycznych przez HTTP, tylko GET i HEAD, z listą katalogu i dziennikiem żądań (-o info|verbose|none), bez HTTPS i bez konfiguracji. Używaj do podglądu zbudowanej strony (dist, build, out), prób pobierania plików, sprawdzania, ",
+      "polecenia": [
+        "jwebserver"
       ]
     },
     "jxlinfo": {
@@ -4301,6 +4361,14 @@
         "kubectl"
       ]
     },
+    "ladle": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "ladle 5.1.1 buduje lekki katalog komponentów React z plików .stories.tsx na Vite: nazwane historie z argumentami i kontrolkami, dekoratory, motyw jasny i ciemny, presety szerokości, dodatek dostępności (axe), dokumenty MDX, build w kilka sekund i stały adres każdej historii do zrzutów (?story=…&mode",
+      "polecenia": [
+        "ladle"
+      ]
+    },
     "lame": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -4408,7 +4476,7 @@
     "libreoffice": {
       "dziedzina": "dokumenty",
       "katalog": "",
-      "opis": "Konwertuje dokumenty biurowe bez okna pełnym silnikiem LibreOffice 26.2 (--headless --convert-to): DOCX, DOC, ODT, RTF, HTML do PDF i PDF/A-2b z tagami, XLSX i ODS do CSV albo PDF, CSV z polskim separatorem do XLSX, PPTX i ODP do PDF, także wsadowo; wierny układ Worda, Calca i Impressa. Używaj zawsz",
+      "opis": "Codzienna praca z gotowymi plikami DOCX, XLSX, PPTX i ODT silnikiem LibreOffice 26.2 bez okna: edycja tekstu, stylów, pól i formuł z zachowaniem formatowania, szablony i seria pism z danych, łączenie, porównanie wersji ze zmianami śledzonymi, konwersje, PDF/A i PDF/UA z walidacją, a przy tym dokumen",
       "polecenia": [
         "libreoffice"
       ]
@@ -4416,10 +4484,9 @@
     "lighthouse": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Audytuje jedną stronę w Chrome for Testing bez okna (Lighthouse 13.4.1): wydajność i Core Web Vitals (LCP, FCP, TBT, CLS, Speed Index), dostępność, dobre praktyki, SEO i agentic-browsing; raporty HTML, JSON i CSV, profile telefonu i komputera, raport po polsku, zbieranie artefaktów raz i ocena wiele",
+      "opis": "Mierzy i poprawia jakość strony maszynowo (Lighthouse 13.4.1 w Chrome for Testing, bez okna): Core Web Vitals (LCP, CLS, TBT jako zastępnik INP, FCP, Speed Index), dostępność, SEO, dobre praktyki, agentic-browsing. Uczy pętli zmierz, popraw, zmierz: budżet z progami, mediana 3–5 przebiegów na obciąż",
       "polecenia": [
-        "lighthouse",
-        "chrome-debug"
+        "lighthouse"
       ]
     },
     "lilypond": {
@@ -4638,6 +4705,14 @@
         "ltrace"
       ]
     },
+    "ltx-video": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Generuje krótkie wideo z opisu po angielsku modelem LTX-Video 2B distilled na CPU, przez ComfyUI: klip 2 s w 512 × 320 powstaje w 2,5 minuty na spokojnym serwerze (do 25 minut przy obciążeniu 100–300), a 3,9 s w 768 × 512 w ok. 14 minut, w MP4 bez dźwięku. Używaj do tła sekcji strony, pętli pod nagł",
+      "polecenia": [
+        "ltx-video"
+      ]
+    },
     "lua-language-server": {
       "dziedzina": "kod",
       "katalog": "",
@@ -4825,7 +4900,7 @@
     "maszyna-windows": {
       "dziedzina": "testy",
       "katalog": "kod/maszyna-windows",
-      "opis": "Windows 11 strefy środowisk Danaco (dockurr/windows, QEMU/KVM; vCPU = wszystkie wątki serwera z niską wagą, pamięć do 32 GB z balonem) do budowy i testów aplikacji: każda sesja startuje z czystego obrazu wzorcowego w ok. 20 s i po końcu znika cała; dwie maszyny na jednym wzorcu, kolejka z prioryteta",
+      "opis": "Windows 11 strefy środowisk Danaco (QEMU/KVM, jednorazowa sesja z czystego wzorca w ok. 20 s, dwie maszyny, kolejka z priorytetami) do budowy i testów aplikacji na prawdziwym Windows: .NET SDK 8 i 10 (konsola, WPF, WinForms, WinUI 3, MAUI-Windows), Flutter, Tauri 2, Electron, C i C++ (MSVC), Rust, G",
       "polecenia": [
         "maszyna-windows"
       ]
@@ -4956,6 +5031,14 @@
       "opis": "mitmweb 12.2.3 to pośrednik HTTP(S) z panelem w przeglądarce (domyślnie 127.0.0.1:8081, dostęp z tokenem): lista przepływów, podgląd, edycja i ponawianie żądań, eksport żądania jako curl, tryb zwykły i odwrotny, odszyfrowanie HTTPS własnym CA. Sięgaj po ten skill przy zleceniach: pokaż człowiekowi w",
       "polecenia": [
         "mitmweb"
+      ]
+    },
+    "mitosis": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "mitosis 0.14.0 (Builder.io) kompiluje jeden komponent napisany w podzbiorze JSX (plik .lite.tsx) do React, Vue, Svelte, Angular, Solid, Qwik, Lit, Alpine, HTML i innych celów, żeby biblioteka komponentów marki istniała raz i działała w kilku stosach. Używaj zawsze, gdy ten sam komponent ma trafić do",
+      "polecenia": [
+        "mitosis"
       ]
     },
     "mix": {
@@ -5222,28 +5305,10 @@
         "nanoemoji"
       ]
     },
-    "narzedzia-systemu-projektowego-web": {
-      "dziedzina": "web",
-      "katalog": "web/prototypy-ui",
-      "opis": "Pięć narzędzi systemu projektowego frontendu: katalogi komponentów `ladle` (React, bez konfiguracji) i `histoire` (Vue/Svelte), kompilator jednego komponentu do wielu frameworków `mitosis`, motyw shadcn/ui z koloru marki `motyw-shadcn` (z kontrolą kontrastu `references/kontrast_motywu.py`) i reguła ",
-      "polecenia": [
-        "histoire",
-        "ladle",
-        "mitosis"
-      ]
-    },
-    "narzedzia-web-pomocnicze": {
-      "dziedzina": "web",
-      "katalog": "web/pwabuilder",
-      "opis": "Pięć niezależnych narzędzi pomocniczych do wytwarzania stron/aplikacji webowych — pwabuilder (szkielet i budowa Progresywnej Aplikacji Webowej z manifestem i Service Workerem), chrome-webstore-upload (publikacja rozszerzenia w Chrome Web Store), decap-server (lokalne zaplecze API dla panelu treści D",
-      "polecenia": [
-        "pwabuilder"
-      ]
-    },
     "natronrenderer": {
       "dziedzina": "wideo",
       "katalog": "wideo/natron",
-      "opis": "NatronRenderer — kompozycja węzłowa (Natron 2.5, silnik OpenFX/CImg, ten sam ekosystem wtyczek co Nuke) uruchamiana bez okna: buduje graf efektów (generatory, blur, korekcja koloru, keying) z projektu `.ntp` albo ze skryptu Pythona i renderuje klatki/wideo. Sięgaj po ten skill przy „skomponuj/przetw",
+      "opis": "NatronRenderer 2.5.0: kompozycja węzłowa OpenFX (Natron, wtyczki CImg, PIK, Merge, Read i Write) uruchamiana bez okna ze skryptu Pythona z createInstance albo z projektu .ntp; renderuje sekwencje PNG i EXR oraz wideo MP4. Używaj zawsze, gdy zlecenie dotyczy keyingu zielonego tła, maski, kluczowania,",
       "polecenia": [
         "NatronRenderer"
       ]
@@ -5358,14 +5423,6 @@
       "opis": "Uruchamia JavaScript na Node.js 24.21 LTS zainstalowanym obok domyślnego Node 26 (node24 zamiast node): dla platform i bibliotek, które nie wspierają Node 26 — Ghost 6, Vendure 3, Umami, Cal.com, moduły natywne zbudowane dla ABI 137. Używaj zawsze, gdy package.json ma engines.node ograniczone do 22 ",
       "polecenia": [
         "node24"
-      ]
-    },
-    "node24-i-ghost": {
-      "dziedzina": "web",
-      "katalog": "kod/node24",
-      "opis": "Paczka alternatywnego środowiska Node.js 24 LTS (node24/npm24/npx24, obok domyślnego Node 26 na serwerze) oraz Ghost-CLI — instalatora i menedżera bloga/newslettera Ghost, który wymaga akurat tej starszej wersji Node. Sięgaj po tę paczkę, gdy zadanie klienta wymaga narzędzia niezgodnego z najnowszym",
-      "polecenia": [
-        "ghost"
       ]
     },
     "notmuch": {
@@ -5523,7 +5580,7 @@
     "ocrmypdf": {
       "dziedzina": "dokumenty",
       "katalog": "system/dodatki-web-kod-a",
-      "opis": "Dokłada do zeskanowanego PDF albo obrazu niewidoczną warstwę tekstu OCR (OCRmyPDF 16.13, Tesseract pol+eng) i zapisuje wynik od razu jako PDF/A-2b: strona wygląda jak skan, ale tekst da się wyszukać, zaznaczyć i skopiować; opcjonalnie sam tekst do pliku (--sidecar), prostowanie i obracanie stron. Uż",
+      "opis": "Szybki OCR setek stron słabych skanów po polsku (OCRmyPDF 16.13): przeszukiwalny PDF/A-2b z niewidoczną warstwą tekstu, tekst do pliku (--sidecar), potok szybkiego przebiegu całości Tesseractem i ponownego OCR najtrudniejszych stron silnikiem mocniejszym (paddleocr jako wtyczka), z pomiarem błędu zn",
       "polecenia": [
         "ocrmypdf"
       ]
@@ -5547,7 +5604,7 @@
     "odoo": {
       "dziedzina": "web",
       "katalog": "web/odoo",
-      "opis": "Odoo 19 Community (odoo-bin, Python 3.12, 638 modułów) na serwerze Danaco — ERP: kontakty, CRM, sprzedaż, zakupy, magazyn, księgowość z polską lokalizacją (l10n_pl, faktury XML FA(3) i klient API KSeF v2 w l10n_pl_edi, weryfikacja rachunków z białą listą), strona i sklep, POS, kadry oraz moduły OCA ",
+      "opis": "odoo uruchamia Odoo 19 Community, ERP z modułami CRM, sprzedaż, zakupy, magazyn, księgowość z polską lokalizacją (l10n_pl, faktury XML FA(3), KSeF), strona i sklep, POS, kadry, w instancji w katalogu projektu z własną bazą PostgreSQL. Paczka daje skrypty: klaster próbny bez gniazda Unix, instancja z",
       "polecenia": [
         "odoo"
       ]
@@ -5702,6 +5759,14 @@
       "opis": "Uruchamia program Pythona z automatycznym śledzeniem OpenTelemetry (opentelemetry-instrument 0.58b0 ze środowiska semgrep): ślady trafiają przez OTLP do kolektora albo na konsolę, bez zmian w kodzie aplikacji. Sięgaj po opentelemetry-instrument przy „ślady OpenTelemetry aplikacji Pythona”, „tracing ",
       "polecenia": [
         "opentelemetry-instrument"
+      ]
+    },
+    "optipng": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "Bezstratnie zmniejsza pliki PNG (optipng 7.9.1): dobiera filtry i parametry kompresji DEFLATE, redukuje RGB do palety, głębię bitową i kanał alfa, gdy obraz na to pozwala, odczytuje też BMP, GIF, PNM i TIFF, naprawia uszkodzone strumienie (-fix), próbuje zapis na sucho (-simulate). Używaj zawsze, gd",
+      "polecenia": [
+        "optipng"
       ]
     },
     "opusdec": {
@@ -5875,7 +5940,7 @@
     "pbrt-imgtool": {
       "dziedzina": "3d",
       "katalog": "",
-      "opis": "pbrt-imgtool (imgtool z pbrt-v4) obrabia obrazy HDR z renderu bez ponownego liczenia sceny: EXR do PNG z krzywą ACES albo mapowaniem Reinharda, usuwanie świetlików (--despike), przestrzenie barw sRGB, DCI-P3, Rec2020, ACES, kadrowanie, różnica z wzorcem w metrykach MAE, MSE, MRSE i FLIP z kodem wyjś",
+      "opis": "pbrt-imgtool (imgtool z pbrt-v4) obrabia obrazy HDR z renderu bez ponownego liczenia sceny: EXR do PNG z krzywą ACES albo mapowaniem Reinharda, usuwanie świetlików (--despike), przestrzenie barw, kadrowanie, różnica z wzorcem w metrykach MAE, MSE, MRSE i FLIP, średnia serii renderów, statystyki, map",
       "polecenia": [
         "pbrt-imgtool"
       ]
@@ -5883,7 +5948,7 @@
     "pdfcpu": {
       "dziedzina": "dokumenty",
       "katalog": "dokumenty/pdfcpu",
-      "opis": "pdfcpu 0.15 (Go) wykonuje szybkie operacje na gotowych PDF: walidacja relaxed i strict, scalanie i dzielenie, znaki wodne i stemple z numeracją stron (polskie znaki tylko z fontem TrueType, np. Roboto-Regular), ramki druku TrimBox i BleedBox w mm, n-up i broszura na A4, szyfrowanie AES-256 z uprawni",
+      "opis": "pdfcpu 0.15 (Go) do codziennej pracy z gotowymi plikami PDF: formularze interaktywne AcroForm (lista pól, eksport i wypełnianie z JSON i CSV, seria z jednego wzorca, blokowanie, wypalenie wartości z polskimi znakami), edycja stron (usuń, wstaw, zbierz w nowej kolejności, obróć, przytnij), łączenie z",
       "polecenia": [
         "pdfcpu"
       ]
@@ -5904,12 +5969,28 @@
         "pdftk"
       ]
     },
+    "pdftoppm": {
+      "dziedzina": "dokumenty",
+      "katalog": "",
+      "opis": "Zamienia strony PDF na obrazy rastrowe (pdftoppm z Poppler 26.01): PNG, JPEG, TIFF, PPM/PGM/PBM, wybrany zakres stron, rozdzielczość w DPI albo wymiar w pikselach, wycinek strony, hasło do pliku. Używaj zawsze, gdy zlecenie wymaga obrazu strony PDF: skan do OCR (tesseract, ocr-vlm przyjmują tylko ob",
+      "polecenia": [
+        "pdftoppm"
+      ]
+    },
     "pdftotext": {
       "dziedzina": "dokumenty",
       "katalog": "",
       "opis": "Wyciąga tekst z PDF z warstwą tekstu (Poppler 26.01): tekst ciągły, układ kolumn i tabel (-layout), kolejność strumienia (-raw), zakres stron, wycinek strony i pozycje słów (-tsv, -bbox-layout), a obok pdfinfo, pdffonts, pdfimages i pdftoppm do diagnozy pliku. Używaj zawsze, gdy trzeba wydobyć tekst",
       "polecenia": [
         "pdftotext"
+      ]
+    },
+    "pencil2d": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Eksportuje projekty animacji poklatkowej Pencil2D (.pclx) do MP4, GIF, APNG, AVI i serii PNG bez okna, a paczka dodatkowo składa projekt z klatek PNG z płynnym ruchem kamery (najazd, przesunięcie, obrót), czyli pozwala zrobić animację ręcznie rysowaną z kodu. Zmierzone: 16 klatek 480×270 do MP4 w 2 ",
+      "polecenia": [
+        "pencil2d"
       ]
     },
     "penpot-mcp": {
@@ -6275,7 +6356,7 @@
     "playwright": {
       "dziedzina": "testy",
       "katalog": "",
-      "opis": "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, prz",
+      "opis": "Testuje strony i aplikacje web end-to-end w Chromium, Firefoksie i WebKicie (Playwright 1.63, bez okna): lokatory po roli, asercje web-first, mock sieci, logowanie storageState, profile telefonów, bramka CI z kodami wyjścia, diagnoza testów niestabilnych przez playwright trace w wierszu poleceń, mas",
       "polecenia": [
         "playwright"
       ]
@@ -6374,6 +6455,14 @@
       "opis": "Wektoryzuje czarno-białą bitmapę gładkimi krzywymi Béziera (Potrace 1.16 z mkbitmap): logo jednokolorowe ze skanu lub PNG, znak z wariantu wygenerowanego modelem, podpis, pieczątka, rysunek kreskowy; wyjście SVG, PDF, EPS, DXF dla plotera i lasera, GeoJSON. Skrypt warstw daje logo wielokolorowe w do",
       "polecenia": [
         "potrace"
+      ]
+    },
+    "powieksz-spandrel": {
+      "dziedzina": "obraz",
+      "katalog": "",
+      "opis": "Powiększa obraz 4 razy sieciami HAT, SwinIR, Real-ESRGAN albo DAT2 przez bibliotekę spandrel na CPU, kafelkami, więc rozmiar wejścia nie ogranicza pamięci. Domyślny model to Real HAT GAN: na zdjęciu zdegradowanym kompresją JPEG dał ostrzejsze krawędzie i wyższe PSNR i SSIM niż Real-ESRGAN, w ok. 22 ",
+      "polecenia": [
+        "powieksz-spandrel"
       ]
     },
     "pprof": {
@@ -6496,6 +6585,14 @@
         "pwa-asset-generator"
       ]
     },
+    "pwabuilder": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "pwabuilder (polecenie pwa) zakłada, buduje i uruchamia projekt Progresywnej Aplikacji Webowej z szablonu PWA Starter: Vite 8, TypeScript 7, Lit 3, service worker Workbox, manifest, ikony. Paczka daje skrypt, który tworzy projekt i sprawdza, że powstał (create kończy się kodem 0 także przy błędzie), ",
+      "polecenia": [
+        "pwabuilder"
+      ]
+    },
     "pwiz": {
       "dziedzina": "dane",
       "katalog": "",
@@ -6528,6 +6625,14 @@
         "py-spy"
       ]
     },
+    "pyav": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "PyAV 18.1 (biblioteka av z własnymi bibliotekami FFmpeg, libavcodec 62) i polecenie pyav do sprawdzania wersji, kodeków i urządzeń: dekodowanie klatek wideo do numpy i próbek dźwięku w skrypcie Pythona bez podprocesu ffmpeg, seek i miniatury, resampling dźwięku do 16 kHz mono dla modeli mowy, kodowa",
+      "polecenia": [
+        "pyav"
+      ]
+    },
     "pybabel": {
       "dziedzina": "kod",
       "katalog": "",
@@ -6539,7 +6644,7 @@
     "pycaps": {
       "dziedzina": "wideo",
       "katalog": "wideo/pycaps",
-      "opis": "pycaps — automatyczne napisy na filmie w stylu popularnym w social media (słowo po słowie, animacje, emoji, motywy CSS): transkrypcja Whisper, gotowe szablony (hype, minimalist, neo-minimal, retro-gaming...) albo własny CSS. Sięgaj po ten skill przy „dodaj napisy do filmu/rolki\\\", „zrób podpisy słow",
+      "opis": "pycaps 0.2.1: wypala na filmie animowane napisy stylizowane CSS słowo po słowie (rolki, reklamy, wideo z lektorem) z transkrypcji Whisper turbo albo z własnych czasów słów; 12 szablonów, nadpisywanie stylu, układ napisów, własny szablon marki. Używaj zawsze, gdy zlecenie dotyczy napisów animowanych ",
       "polecenia": [
         "pycaps"
       ]
@@ -6675,7 +6780,7 @@
     "python-animacja": {
       "dziedzina": "wideo",
       "katalog": "kod/python",
-      "opis": "Interpreter Pythona 3.13 środowiska „animacja” (polecenie python-animacja) — to samo środowisko co manim 0.21. Ma numpy, Pillow, PyAV (kodowanie i dekodowanie wideo oraz dźwięku w procesie), moderngl (OpenGL bez ekranu przez EGL), pycairo, pydub, srt z poleceniami srt-*, svgelements, skia-pathops. S",
+      "opis": "Interpreter Pythona 3.13 środowiska animacja (to samo co manim 0.21): Manim jako biblioteka, PyAV, numpy, Pillow, moderngl (OpenGL bez ekranu), pycairo, pydub, srt, svgelements, skia-pathops. Używaj zawsze, gdy zlecenie wymaga własnego skryptu animacji: sceny Manim w wariantach z danych, GIF i kadry",
       "polecenia": [
         "python-animacja"
       ]
@@ -6957,8 +7062,7 @@
       "katalog": "dzwiek/mowa",
       "opis": "Python 3.13 ze środowiskiem rozpoznawania mowy: faster-whisper 1.2.1 (CTranslate2 4.8.2) z dwoma modelami Whisper na dysku — szybkim small i dokładnym large-v3-turbo — znaczniki czasu i pewność każdego słowa, filtr ciszy VAD, podpowiedź słownictwa, tłumaczenie mowy na angielski, odczyt audio i wideo",
       "polecenia": [
-        "python-mowa",
-        "pyav"
+        "python-mowa"
       ]
     },
     "python-nlp-pl": {
@@ -6988,7 +7092,7 @@
     "python-ocena": {
       "dziedzina": "obraz",
       "katalog": "",
-      "opis": "Python 3.12 ze środowiskiem do mierzalnej oceny grafiki na CPU: metryki jakości bez wzorca pyiqa (NIQE, BRISQUE, MUSIQ, CLIP-IQA, LAION), zgodność obrazu z opisem (ImageReward, HPSv2.1, CLIP), symulacja daltonizmu (daltonlens), różnice barw i kontrast (colour-science, scikit-image) oraz mapa uwagi w",
+      "opis": "Maszynowa ocena wyniku wizualnego na procesorze: agent iteruje obrazy, grafiki, strony, zrzuty ekranu, znaki i palety do progu jakości zamiast zgadywać. Metryki bez wzorca (NIQE, MUSIQ, CLIP-IQA, estetyka), zgodność obrazu z opisem (ImageReward, HPSv2, CLIP), ocena zrzutu strony (kontrast, kolory, h",
       "polecenia": [
         "python-ocena"
       ]
@@ -7052,7 +7156,7 @@
     "python-wideo": {
       "dziedzina": "wideo",
       "katalog": "",
-      "opis": "Środowisko Pythona „wideo\\\" na serwerze Danaco (Python 3.12.14, MoviePy 2.1.2, PySceneDetect 0.7.1, OpenTimelineIO 0.18.1, auto-editor 31.6.0 (program katalogowy), stable-ts 2.19.1, ffsubsync 0.5.1, VapourSynth R80, torch 2.14.0+cpu) razem z Practical-RIFE (interpolacja klatek) i RobustVideoMatting/",
+      "opis": "Środowisko Pythona 3.12 do wideo sterowanego kodem: MoviePy 2.1 (cięcie, skalowanie, sklejanie, podmiana dźwięku), PySceneDetect (cięcia scen), OpenTimelineIO (oś czasu), VapourSynth, stable-ts i ffsubsync (napisy), a tym samym interpreterem RIFE (interpolacja klatek, zwolnione tempo) i RVM (usuwani",
       "polecenia": [
         "python-wideo"
       ]
@@ -7129,6 +7233,14 @@
         "qsv"
       ]
     },
+    "qt-faststart": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "qt-faststart: przenosi indeks moov na początek pliku MP4 lub MOV bez ponownego kodowania, dzięki czemu film w przeglądarce i na telefonie startuje przed pobraniem całości (fast start). Na serwerze to nakładka na ffmpeg -map 0 -c copy -movflags +faststart, bo FFmpeg 9 nie ma osobnej binarki. Używaj z",
+      "polecenia": [
+        "qt-faststart"
+      ]
+    },
     "quarto": {
       "dziedzina": "dokumenty",
       "katalog": "dokumenty/quarto",
@@ -7140,7 +7252,7 @@
     "quicktype": {
       "dziedzina": "kod",
       "katalog": "kod/node",
-      "opis": "Generuje typy i kod parsujący z przykładowego JSON, JSON Schema albo zapytania GraphQL (quicktype 26): interfejsy TypeScript, schematy Zod, dataclasses Pythona, struktury Go i Rust z serde, klasy Kotlin, C#, Java, Swift, C++, a także JSON Schema z próbek danych. Łączy kilka próbek w jeden trafniejsz",
+      "opis": "Uczy robić kod narzędziem zamiast z głowy: generuje setki wierszy poprawnego kodu z danych i schematów (quicktype 26): typy TypeScript, Zod, Go, Python, Rust i inne z odpowiedzi API, JSON Schema, typów TypeScript i GraphQL, schemat z próbek, konwertery z wyjątkiem z nazwą pola, wykrywanie zmian form",
       "polecenia": [
         "quicktype"
       ]
@@ -7372,7 +7484,7 @@
     "refinemesh": {
       "dziedzina": "3d",
       "katalog": "",
-      "opis": "Dopasowuje siatkę z ReconstructMesh do zdjęć źródłowych optymalizacją fotometryczną w kilku skalach (OpenMVS RefineMesh): ostrzejsze krawędzie i drobne detale, przy okazji decymacja siatki. Czwarty, opcjonalny etap gęstej fotogrametrii na CPU, najdłuższy obok DensifyPointCloud, przed TextureMesh. Uż",
+      "opis": "Dopasowuje siatkę z ReconstructMesh do zdjęć źródłowych optymalizacją fotometryczną w kilku skalach (OpenMVS RefineMesh), czwarty, opcjonalny etap gęstej fotogrametrii na CPU przed TextureMesh. Używaj, gdy model ze zdjęć ma być oglądany z bliska albo drukowany, gdy siatka po ReconstructMesh jest roz",
       "polecenia": [
         "RefineMesh"
       ]
@@ -7423,14 +7535,6 @@
       "opis": "Renderuje SVG do PNG wiernie wobec specyfikacji (resvg 0.48, Rust): gradienty, maski, filtry, tekst krojami z fontconfig, wymiar w pikselach, skali albo DPI, przezroczyste tło lub kolor, wycięcie elementu po id, lista elementów z ramkami (--query-all). Używaj zawsze, gdy trzeba zobaczyć SVG jako obr",
       "polecenia": [
         "resvg"
-      ]
-    },
-    "reuse": {
-      "dziedzina": "kod",
-      "katalog": "",
-      "opis": "Oznacza i sprawdza licencje oraz prawa autorskie każdego pliku projektu według specyfikacji REUSE 3.3 (reuse 6.2.0, FSFE): nagłówki SPDX-FileCopyrightText i SPDX-License-Identifier wstawiane przez annotate, pliki .license dla formatów bez komentarzy, REUSE.toml dla obrazów i danych, teksty licencji ",
-      "polecenia": [
-        "reuse"
       ]
     },
     "rev": {
@@ -7652,7 +7756,7 @@
     "sam3": {
       "dziedzina": "wideo",
       "katalog": "wideo/sam3",
-      "opis": "sam3.cpp (EdgeTAM, SAM 2.1) na serwerze Danaco — maska pojedynczego obiektu na zdjęciu i śledzenie go przez cały film od kliknięcia (punkt), kilku punktów, punktu ujemnego albo ramki na pierwszej klatce, w pełni na CPU i bez sieci. Zwraca maski PNG 0/255 w rozmiarze źródła, podgląd PNG/MP4 z maską n",
+      "opis": "sam3.cpp (EdgeTAM i SAM 2.1 Hiera Tiny) na CPU: maska jednego obiektu na zdjęciu i śledzenie go przez cały film od kliknięcia (punkt), kilku punktów, punktu ujemnego albo ramki na pierwszej klatce; maski PNG 0/255 w rozmiarze źródła, podgląd PNG lub MP4 i ocena iou. Używaj zawsze, gdy zlecenie dotyc",
       "polecenia": [
         "sam3"
       ]
@@ -7705,14 +7809,6 @@
         "scan-build"
       ]
     },
-    "scancode": {
-      "dziedzina": "kod",
-      "katalog": "",
-      "opis": "Wykrywa licencje, prawa autorskie i pakiety w istniejącym kodzie — własnym, cudzym, nieoznaczonym, w zależnościach i manifestach (ScanCode Toolkit 32.5.0, lista SPDX 3.27): dopasowanie tekstu do bazy tysięcy licencji, deklaracje z package.json, pyproject.toml, Cargo.toml, polityka licencji dozwolony",
-      "polecenia": [
-        "scancode"
-      ]
-    },
     "scanimage": {
       "dziedzina": "dokumenty",
       "katalog": "",
@@ -7727,6 +7823,14 @@
       "opis": "Liczy pliki, wiersze kodu, komentarzy i puste oraz złożoność cyklomatyczną w podziale na języki (ponad 300) albo na pliki (scc 4.1.0), szacuje koszt COCOMO, liczy unikalne wiersze (ULOC, DRYness), a w repozytorium git robi raporty hotspotów, sprzężeń plików i autorów (bus factor); wynik w tabeli, JS",
       "polecenia": [
         "scc"
+      ]
+    },
+    "scena-wideo": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Renderuje scenę three.js z poświatą (bloom), winietą i aberracją w Chrome bez okna wprost do MP4 H.264 przez WebCodecs, bez GPU i bez klatek PNG. Paczka ma gotowe sceny z pętlą bez szwu (węzeł torusowy, pole cząstek, falująca siatka), parametry w wierszu poleceń (rozmiar, czas, kolory) i kontrolę za",
+      "polecenia": [
+        "scena-wideo"
       ]
     },
     "schemathesis": {
@@ -7828,10 +7932,9 @@
     "sd-cpp": {
       "dziedzina": "ai",
       "katalog": "obraz/sd-cpp",
-      "opis": "stable-diffusion.cpp (sd-cpp, master-908) generuje obrazy z opisu na CPU bez GPU z modeli GGUF: Z-Image-Turbo (domyślny, 256 px w kilkadziesiąt sekund), FLUX.2 klein, Chroma1-HD, Qwen-Image, SDXL; serie wariantów, img2img, edycja zdjęcia poleceniem (FLUX.1 Kontext, Qwen-Image-Edit), krótkie wideo Wa",
+      "opis": "Generuje i edytuje obrazy na CPU modelami najwyższej jakości przez stable-diffusion.cpp: Z-Image-Turbo (domyślny, szybki), FLUX.2 klein, Qwen-Image 2512 z Lightning (napisy i złożone sceny), Chroma1-HD, SDXL RealVisXL; edycja poleceniem -r, img2img, --hires, ESRGAN, krótkie wideo Wan 2.2. Paczka ucz",
       "polecenia": [
-        "sd-cpp",
-        "fastwan"
+        "sd-cpp"
       ]
     },
     "sd-cpp-serwer": {
@@ -7914,6 +8017,14 @@
         "serialver"
       ]
     },
+    "sf3d": {
+      "dziedzina": "3d",
+      "katalog": "",
+      "opis": "Robi z jednego zdjęcia obiektu lekki model 3D z UV, teksturą koloru i materiałem PBR w GLB, modelem Stable Fast 3D na CPU (10 tys. wierzchołków, szczelna siatka, tekstura 1024 × 1024, ok. 10 GB RAM). Używaj, gdy model ma od razu wyglądać jak zdjęcie: mockup, konfigurator, scena w Blenderze, model na",
+      "polecenia": [
+        "sf3d"
+      ]
+    },
     "sfizz-render": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -7946,12 +8057,19 @@
         "shadcn"
       ]
     },
+    "shaka-mpd-generator": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Składa manifest DASH (MPD, profil on-demand) z plików .media_info zapisanych wcześniej przez shaka-packager, więc warianty jakości, audio w kilku językach i napisy można pakować osobno (na różnych maszynach, w różnym czasie) i łączyć dopiero na końcu (mpd_generator z Shaka Packager 3.9.3). Paczka ma",
+      "polecenia": [
+        "shaka-mpd-generator"
+      ]
+    },
     "shaka-packager": {
       "dziedzina": "wideo",
       "katalog": "wideo/shaka-packager",
       "opis": "Pakuje gotowe pliki MP4 do strumieniowania adaptacyjnego DASH i HLS (segmenty fMP4 albo CMAF, manifesty MPD i M3U8, grupy audio, języki, trick play) i szyfruje strumienie CENC lub CBCS kluczem podanym wprost albo pod DRM (Shaka Packager v3.9.3), bez ponownego kodowania. Używaj zawsze, gdy trzeba prz",
       "polecenia": [
-        "shaka-mpd-generator",
         "shaka-packager"
       ]
     },
@@ -8001,6 +8119,14 @@
       "opis": "Losowo miesza wiersze albo wybiera N losowych (-n), także z zakresu liczb (-i 1-100), z listy argumentów (-e) i ze zwracaniem (-r); --random-seed daje powtarzalny wynik (uutils coreutils 0.10 na danaco-nexus). Sięgaj po ten skill, gdy trzeba pobrać losową próbkę wierszy z dużego pliku do kontroli ja",
       "polecenia": [
         "shuf"
+      ]
+    },
+    "single-file": {
+      "dziedzina": "web",
+      "katalog": "",
+      "opis": "single-file zapisuje stronę WWW do jednego pliku HTML z osadzonymi obrazami, stylami i czcionkami (SingleFile 2.16 na Chrome for Testing 153): archiwum strony klienta przed zmianami, kopia strony z sesją zalogowanego użytkownika, seria adresów z pliku, archiwum ZIP całego serwisu z linkami wewnętrzn",
+      "polecenia": [
+        "single-file"
       ]
     },
     "sitespeed-io": {
@@ -8363,6 +8489,14 @@
         "SvtAv1EncApp"
       ]
     },
+    "swaks": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "Swaks wysyła wiadomość SMTP krok po kroku i pokazuje całą rozmowę z serwerem: STARTTLS i TLS od połączenia, AUTH PLAIN, LOGIN, CRAM-MD5, własne nagłówki, załączniki MIME, kody odrzucenia, zatrzymanie po wybranym etapie. Używaj zawsze, gdy trzeba przetestować serwer poczty wychodzącej, sprawdzić, dla",
+      "polecenia": [
+        "swaks"
+      ]
+    },
     "swift": {
       "dziedzina": "kod",
       "katalog": "system/dodatki-web-kod-p3b",
@@ -8401,6 +8535,14 @@
       "opis": "Syncthing 2.1.5: synchronizacja katalogów peer-to-peer między urządzeniami bez chmury pośredniczącej (TLS 1.3, Device ID), konfiguracja przez REST API i syncthing cli, wzorce .stignore, wersjonowanie, konflikty, test pary instancji na pętli 127.0.0.1. Używaj zawsze, gdy klient chce synchronizować pl",
       "polecenia": [
         "syncthing"
+      ]
+    },
+    "synfig": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Renderuje animacje wektorowe 2D ze scen Synfig (.sif, .sifz) do MP4 H.264 yuv420p, WebM z alfą, GIF-a i serii PNG bez okna, a paczka generuje sceny z kodu: animowany wykres słupkowy z danych i gotowe szablony (znak wchodzący, pętla obrotowa). Zawiera sprawdzone obejście błędu Synfig 1.5.3, który psu",
+      "polecenia": [
+        "synfig"
       ]
     },
     "synonimy": {
@@ -8987,6 +9129,14 @@
         "unoserver"
       ]
     },
+    "unpaper": {
+      "dziedzina": "dokumenty",
+      "katalog": "",
+      "opis": "Czyści zeskanowane strony (unpaper 7.0.0): prostuje skos, wykrywa i usuwa czarne krawędzie skanera, plamy i szum, centruje stronę, dzieli skan dwóch stron na pojedyncze i przetwarza wsad z numerowanych plików. Używaj zawsze przed OCR i archiwizacją, gdy zlecenie dotyczy skanu z krzywą stroną, czarny",
+      "polecenia": [
+        "unpaper"
+      ]
+    },
     "unzip": {
       "dziedzina": "devops",
       "katalog": "",
@@ -9142,7 +9292,7 @@
     "verthor": {
       "dziedzina": "wideo",
       "katalog": "",
-      "opis": "verthor 0.1 (Auto Vertical Reframe, CPU) na serwerze Danaco — zamienia film poziomy 16:9 na pionowy 9:16 (Reels, TikTok, Shorts) albo 4:5 z automatycznym kadrem śledzącym osobę lub obiekt (segmentacja YOLO11, śledzenie ByteTrack, mapa uwagi), z podziałem na sceny, kadrem dla dwóch osób, wygładzaniem",
+      "opis": "Zamienia film poziomy 16:9 na pionowy 9:16, 4:5 lub 1:1 (Reels, TikTok, Shorts, posty) z automatycznym kadrem, który śledzi osobę lub obiekt (verthor 0.1: segmentacja YOLO11, śledzenie ByteTrack, mapa uwagi, podział na sceny, kadr dla dwóch osób, wygładzanie ruchu) na CPU bez GPU. Paczka ma skrypt z",
       "polecenia": [
         "verthor"
       ]
@@ -9361,23 +9511,6 @@
       "opis": "Transkrybuje nagrania na CPU bez sieci (WhisperX 3.8.6: faster-whisper 1.2.1, wyrównanie słów wav2vec2 dla polskiego, diaryzacja pyannote 4) do TXT, SRT, VTT, TSV i JSON z czasami słów i podziałem na mówców, tłumaczy mowę na angielski; skrypty paczki mierzą WER i budują napisy według norm czytelnośc",
       "polecenia": [
         "whisperx"
-      ]
-    },
-    "wideo-metryki-i-pakowanie": {
-      "dziedzina": "wideo",
-      "katalog": "wideo/ffmpeg-quality-metrics",
-      "opis": "Dwa narzędzia post-produkcji technicznej wideo uzupełniające `ffmpeg9` — obiektywne metryki jakości VMAF/PSNR/SSIM/VIF/MSAD nagrania względem wzorca do doboru CRF/bitrate i porównania koderów (`ffmpeg-quality-metrics`), oraz pełne pakowanie/przygotowanie kontenera MP4 przez GPAC — napisy jako ścieżk",
-      "polecenia": [
-        "qt-faststart"
-      ]
-    },
-    "wideo-proceduralne": {
-      "dziedzina": "wideo",
-      "katalog": "wideo/ffmpeg",
-      "opis": "Krótkie wideo bez kamery: glebia (mapa głębi ze zdjęcia, Depth Anything V2 Small, CPU), depthflow 1.0.1 (paralaksa 2.5D: zdjęcie + mapa głębi → MP4, OpenGL llvmpipe) i scena-wideo (scena three.js z bloomem i winietą renderowana w Chrome wprost do MP4). Ważne: polecenie depthflow renderuje obraz NIER",
-      "polecenia": [
-        "depthflow",
-        "scena-wideo"
       ]
     },
     "wine": {
@@ -9838,7 +9971,7 @@
     "bpftrace": "bpftrace",
     "bramka": "bramka",
     "briefcase": "briefcase",
-    "browser-use": "automatyzacja-przegladarki-i-pulpitu",
+    "browser-use": "browser-use",
     "bubblewrap": "bubblewrap",
     "buf": "buf",
     "bugpoint": "clang",
@@ -9898,7 +10031,7 @@
     "checkstyle": "checkstyle",
     "chmod": "chmod",
     "chrome": "chrome",
-    "chrome-debug": "lighthouse",
+    "chrome-debug": "chrome-debug",
     "chrome-webstore-upload": "chrome-webstore-upload",
     "chromium-drzewo": "chromium-drzewo",
     "chronyc": "chronyc",
@@ -9979,11 +10112,11 @@
     "copy-ab": "copy-ab",
     "copy-analiza": "copy-analiza",
     "copy-claimy": "copy-claimy",
-    "copy-konkurencja": "copy-seo-badanie",
+    "copy-konkurencja": "copy-konkurencja",
     "copy-limity": "copy-limity",
     "copy-naglowki": "copy-naglowki",
-    "copy-podpowiedzi": "copy-seo-badanie",
-    "copy-serp": "copy-seo-badanie",
+    "copy-podpowiedzi": "copy-podpowiedzi",
+    "copy-serp": "copy-serp",
     "copy-sprawdz": "copy-sprawdz",
     "copy-styl": "copy-styl",
     "copy-szablon": "copy-szablon",
@@ -10065,7 +10198,7 @@
     "depcruise-wrap-stream-in-html": "depcruise",
     "dependency-cruise": "depcruise",
     "dependency-cruiser": "depcruise",
-    "depthflow": "wideo-proceduralne",
+    "depthflow": "depthflow",
     "deptry": "deptry",
     "designlang": "designlang",
     "detekt": "detekt",
@@ -10113,6 +10246,7 @@
     "dsymutil-21": "clang",
     "du": "du",
     "duckdb": "duckdb",
+    "dupl": "dupl",
     "dust": "dust",
     "dx": "dx",
     "dziel-wyrazy": "dziel-wyrazy",
@@ -10173,7 +10307,7 @@
     "fantasticon": "fantasticon",
     "fastboot": "fastboot",
     "fastlane": "fastlane",
-    "fastwan": "sd-cpp",
+    "fastwan": "fastwan",
     "faust": "faust",
     "favicons": "favicons",
     "fd": "fd",
@@ -10233,7 +10367,7 @@
     "gftools": "gftools",
     "gh": "gh",
     "ghidra-headless": "ghidra-headless",
-    "ghost": "node24-i-ghost",
+    "ghost": "ghost",
     "gifsicle": "gifsicle",
     "gifski": "gifski",
     "gimp": "gimp",
@@ -10309,7 +10443,7 @@
     "hfuzz-g++": "hfuzz-gplusplus",
     "hfuzz-gcc": "hfuzz-gcc",
     "himalaya": "himalaya",
-    "histoire": "narzedzia-systemu-projektowego-web",
+    "histoire": "histoire",
     "hledger": "hledger",
     "hmaptool": "clang",
     "hmaptool-21": "clang",
@@ -10324,6 +10458,7 @@
     "hugin_executor": "hugin-executor",
     "hugo": "hugo",
     "hunspell": "hunspell",
+    "hunyuan3d": "hunyuan3d",
     "hurl": "hurl",
     "hurlfmt": "hurlfmt",
     "hwasan_symbolize": "clang",
@@ -10447,7 +10582,7 @@
     "jstatd": "jstatd",
     "jupyter": "jupyter",
     "just": "just",
-    "jwebserver": "jdk-21",
+    "jwebserver": "jwebserver",
     "jxlinfo": "jxlinfo",
     "k6": "k6",
     "kcov": "kcov",
@@ -10480,7 +10615,7 @@
     "ksef-narzedzia": "ksef-narzedzia",
     "ktlint": "ktlint",
     "kubectl": "kubectl",
-    "ladle": "narzedzia-systemu-projektowego-web",
+    "ladle": "ladle",
     "lame": "lame",
     "languagetool": "languagetool",
     "laravel": "laravel",
@@ -10695,6 +10830,7 @@
     "lspst": "readpst",
     "lsusb": "lshw",
     "ltrace": "ltrace",
+    "ltx-video": "ltx-video",
     "lua-language-server": "lua-language-server",
     "lutgen": "lutgen",
     "lv2apply": "lv2apply",
@@ -10738,7 +10874,7 @@
     "mitmdump": "mitmdump",
     "mitmproxy": "mitmproxy",
     "mitmweb": "mitmweb",
-    "mitosis": "narzedzia-systemu-projektowego-web",
+    "mitosis": "mitosis",
     "mix": "mix",
     "mkdir": "mkdir",
     "mktemp": "mktemp",
@@ -10855,6 +10991,7 @@
     "opentelemetry-instrument": "opentelemetry-instrument",
     "opt": "clang",
     "opt-21": "clang",
+    "optipng": "optipng",
     "opusdec": "opusdec",
     "opusenc": "opusenc",
     "osadzenia-pl": "osadzenia-pl",
@@ -10885,8 +11022,9 @@
     "pdfcpu": "pdfcpu",
     "pdfimpose": "pdfimpose",
     "pdftk": "pdftk",
+    "pdftoppm": "pdftoppm",
     "pdftotext": "pdftotext",
-    "pencil2d": "dodatki-graficzne-systemowe",
+    "pencil2d": "pencil2d",
     "penpot-mcp": "penpot-mcp",
     "perf": "perf",
     "petl": "petl",
@@ -10955,6 +11093,7 @@
     "postgres": "postgres",
     "postgrest": "postgrest",
     "potrace": "potrace",
+    "powieksz-spandrel": "powieksz-spandrel",
     "pp-trace": "clang",
     "pp-trace-21": "clang",
     "pprof": "pprof",
@@ -10974,13 +11113,13 @@
     "puppeteer-node": "puppeteer-node",
     "pv": "pv",
     "pwa-asset-generator": "pwa-asset-generator",
-    "pwabuilder": "narzedzia-web-pomocnicze",
+    "pwabuilder": "pwabuilder",
     "pwiz": "pwiz",
     "pwmigrate": "pwmigrate",
     "pwsh": "pwsh",
     "py-spy": "py-spy",
     "py.test": "pytest",
-    "pyav": "python-mowa",
+    "pyav": "pyav",
     "pybabel": "pybabel",
     "pycaps": "pycaps",
     "pydeps": "pydeps",
@@ -11061,7 +11200,7 @@
     "qr-marka": "qr-marka",
     "qrencode": "qrencode",
     "qsv": "qsv",
-    "qt-faststart": "wideo-metryki-i-pakowanie",
+    "qt-faststart": "qt-faststart",
     "quarto": "quarto",
     "quicktype": "quicktype",
     "rabbitmq-diagnostics": "rabbitmq-diagnostics",
@@ -11104,7 +11243,6 @@
     "repomix": "repomix",
     "resolvectl": "systemctl",
     "resvg": "resvg",
-    "reuse": "reuse",
     "rev": "rev",
     "rg": "rg",
     "rimage": "rimage",
@@ -11168,10 +11306,9 @@
     "scan-build-py-21": "scan-build",
     "scan-view": "scan-build",
     "scan-view-21": "scan-build",
-    "scancode": "scancode",
     "scanimage": "scanimage",
     "scc": "scc",
-    "scena-wideo": "wideo-proceduralne",
+    "scena-wideo": "scena-wideo",
     "schemathesis": "schemathesis",
     "scip": "scip",
     "scip-clang": "scip-clang",
@@ -11198,11 +11335,12 @@
     "serena-agent": "serena",
     "serena-hooks": "serena-hooks",
     "serialver": "serialver",
+    "sf3d": "sf3d",
     "sfizz_render": "sfizz-render",
     "sg": "sg",
     "sha256sum": "sha256sum",
     "shadcn": "shadcn",
-    "shaka-mpd-generator": "shaka-packager",
+    "shaka-mpd-generator": "shaka-mpd-generator",
     "shaka-packager": "shaka-packager",
     "sharp": "sharp",
     "shellcheck": "shellcheck",
@@ -11211,7 +11349,7 @@
     "shotcut": "shotcut",
     "shuf": "shuf",
     "signal-rr-recording": "rr",
-    "single-file": "automatyzacja-przegladarki-i-pulpitu",
+    "single-file": "single-file",
     "sitespeed.io": "sitespeed-io",
     "skill-creator": "skill-creator",
     "slabtop": "free",
@@ -11272,6 +11410,7 @@
     "svglint": "svglint",
     "svgo": "svgo",
     "svgr": "svgr",
+    "swaks": "swaks",
     "swapin.bt": "bpftrace",
     "swift": "swift",
     "swift-build": "swift",
@@ -11284,7 +11423,7 @@
     "sync": "sync",
     "syncsnoop.bt": "bpftrace",
     "syncthing": "syncthing",
-    "synfig": "dodatki-graficzne-systemowe",
+    "synfig": "synfig",
     "synonimy": "synonimy",
     "syscount.bt": "bpftrace",
     "systemctl": "systemctl",
@@ -11374,6 +11513,7 @@
     "unlighthouse-ci": "unlighthouse-ci",
     "unoconvert": "unoconvert",
     "unoserver": "unoserver",
+    "unpaper": "unpaper",
     "unzip": "unzip",
     "uptime": "uptime",
     "usql": "usql",

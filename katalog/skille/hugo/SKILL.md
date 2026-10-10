@@ -153,7 +153,7 @@ kill "$pid"; wait "$pid" 2>/dev/null || true
 - Przestarzałe w 0.166: `.Site.Data` (zamiast niego `hugo.Data`), `.Language.LanguageCode`
   (zamiast `.Language.Locale`). Działają, ale dają ostrzeżenia, które z `--panicOnWarning` przerwą
   budowę — poprawiaj szablony ze starych poradników.
-- Szablony w podkatalogu `layouts/_default/` to stary układ; nowy (od 0.146) kładzie `baseof.html`,
+- Szablony w podkatalogu `layouts/_default/` to układ sprzed Hugo 0.146; obecny kładzie `baseof.html`,
   `home.html`, `list.html`, `page.html` wprost w `layouts/`, a częściowe w `layouts/_partials/`.
 - Obrazy przetworzone lądują w `resources/_gen/`; zachowaj ten katalog w repozytorium albo pamięci
   CI, bo pierwsze przetworzenie dużej galerii trwa wielokrotnie dłużej niż sama budowa.

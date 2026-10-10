@@ -105,15 +105,11 @@ wynik byłby błędny. Zasada: gdy żaden dzień w danych nie przekracza 12, pod
 
 ## 5. Kodowanie
 
-DuckDB oczekuje UTF-8. CP1250 z Excela przekoduj przed wczytaniem:
-
-```
-iconv -f CP1250 -t UTF-8 wejscie.csv > wyjscie.csv
-```
-
-Zmierzone: plik CP1250 trafia do `reject_errors` z błędem `INVALID ENCODING`, a `encoding='latin-1'`
-wczytuje plik, ale psuje polskie litery (`Za¿ó³æ`). CP1250 nie jest obsługiwane przez opcję
-`encoding`.
+Bez opcji `encoding` DuckDB oczekuje UTF-8. Plik CP1250 (eksport ze starszych programów księgowych i
+Excela) wczytaj z `encoding='CP1250'` (rozszerzenie `encodings`, zainstalowane na serwerze); nazwa
+`windows-1250` nie jest rozpoznawana, `latin-1` kończy się błędem `File is not latin-1 encoded`. Bez opcji
+plik CP1250 trafia do `reject_errors` z błędem `INVALID ENCODING`. Pełny przepis z kwotami i datami:
+`references/polskie-dane.md`.
 
 ## 6. Kwoty z separatorem tysięcy
 

@@ -93,7 +93,7 @@ wyników używaj zwykłych plików.
 
 ## 7. Polski Excel
 
-Dla polskiego Excela użyj średnika jako separatora: `(HEADER, DELIMITER ';')`. Zapis nie obsługuje
+Dla Excela najlepszy jest zapis wprost do XLSX (`LOAD excel; COPY (...) TO 'raport.xlsx' (FORMAT xlsx, HEADER true, SHEET 'Raport')`): typy liczb i dat zostają, polskie litery nie wymagają BOM. Zapis CSV dla polskiego Excela: użyj średnika jako separatora: `(HEADER, DELIMITER ';')`. Zapis nie obsługuje
 przecinka dziesiętnego (`Option "DECIMAL_SEPARATOR" is not supported for writing - only for reading`),
 więc sformatuj kolumnę w zapytaniu:
 

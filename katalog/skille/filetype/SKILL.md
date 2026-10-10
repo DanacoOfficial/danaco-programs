@@ -78,6 +78,10 @@ W skryptach oceniaj treść wyjścia: nierozpoznany typ nie zmienia kodu wyjści
 | ślad stosu `FileNotFoundError` | błędna ścieżka | sprawdź ścieżkę; kod 1 |
 | ten sam typ dla pliku uszkodzonego | sprawdzana jest tylko sygnatura | otwórz plik właściwym programem (np. `qpdf --check` dla PDF) |
 
+## Pliki paczki
+
+- `references/kontrola-uploadu.md` — gdy filetype bramkuje upload lub załącznik albo trzeba znać granice sygnatury (poliglota, formaty tekstowe).
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

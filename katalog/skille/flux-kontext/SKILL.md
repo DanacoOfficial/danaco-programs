@@ -1,8 +1,8 @@
 ---
 name: flux-kontext
-description: "flux-kontext edytuje istniejące zdjęcie poleceniem po angielsku modelem FLUX.1 Kontext dev (GGUF Q4_K_M) przez stable-diffusion.cpp na CPU: zmiana koloru, ubioru, tła, stylu albo napisu i dodanie obiektu z zachowaniem twarzy, kompozycji i reszty kadru. Gotowe polecenie z kompletem modeli (-r zdjęcie, -p polecenie, -o wynik; domyślnie 512×512, 8 kroków, CFG 1, guidance 2,5) i skrypt porównania oryginału z wynikiem. Użyj zawsze, gdy pada: edytuj zdjęcie opisem, zmień ubranie, tło, kolor albo styl na zdjęciu, dodaj obiekt zachowując twarz, popraw napis na zdjęciu, FLUX Kontext. Generowanie obrazu od zera to sd-cpp, usuwanie obiektu maską iopaint, wycięcie tła rembg."
+description: "flux-kontext edytuje istniejące zdjęcie poleceniem po angielsku modelem FLUX.1 Kontext dev (GGUF Q4_K_M) przez stable-diffusion.cpp na CPU: zmiana tła, pory dnia, koloru, ubioru, stylu, napisu i dodanie obiektu z zachowaniem tożsamości i kompozycji. Paczka uczy pracy od koncepcji zmiany (co zostaje, co się zmienia i co to znaczy), 2–3 wariantów szkicu w małej rozdzielczości, oceny okiem i miarą (udział zmienionych pikseli, stałość obszaru, ImageReward, CLIP) oraz finału z wybranego ziarna. Rozstrzyga, kiedy flux-kontext, kiedy sd-cpp (obraz od zera, Qwen-Image-Edit), a kiedy comfyui lub maska. Użyj zawsze, gdy pada: edytuj zdjęcie opisem, zmień tło, ubranie, kolor, pory dnia lub styl na zdjęciu, dodaj obiekt zachowując twarz, FLUX Kontext."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (CPU, 13–14 GB RAM); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (CPU, 13–14 GB RAM na proces); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0035
   program: flux-kontext
@@ -11,11 +11,20 @@ metadata:
   wersja-programu: "FLUX.1 Kontext dev Q4_K_M, sd-cpp master-908"
 ---
 
-# flux-kontext — edycja zdjęcia poleceniem
+# flux-kontext: edycja zdjęcia opisem, od koncepcji do wyboru
 
-Model dostaje zdjęcie (`-r`) i polecenie po angielsku (`-p`) i zwraca to samo zdjęcie z wprowadzoną
-zmianą. Twarz, kadr i tło zostają, jeśli polecenie każe je zachować. Działa na CPU przez
-`sd-cli` (stable-diffusion.cpp), bez sieci.
+Model dostaje zdjęcie (`-r`) i polecenie po angielsku (`-p`) i zwraca to samo zdjęcie ze zmianą. To daje to, czego agent nie zrobi z głowy: zmianę światła, tła i stylu z zachowaniem
+tożsamości. Ale model wykona każde polecenie, także banalne, i nie powie, że zmienił za dużo. Wynik jest tak dobry, jak koncepcja zmiany i jak oglądanie po generowaniu.
+Pomiar na tej paczce: polecenie „zmień porę dnia na wieczór” w wersji ogólnej przefarbowało **cały kadr na granat i zgasiło blask obiektu** we wszystkich trzech ziarnach
+(`references/przyklad-zmiana-pory-dnia.md`). To najczęstszy błąd: edycja „zadziałała”, a wynik jest bezużyteczny.
+
+## Jak myśleć o zadaniu
+
+1. **Co zostaje, zanim co się zmienia.** Tożsamość (twarz, produkt, kadr, światło główne) wypisz konkretnie; trafia do drugiego zdania polecenia.
+2. **Jedna zmiana z ideą.** „Ładniej” nie jest zmianą. Zmiana ma znaczenie (słoik zostaje jedynym ciepłym światłem, gdy dzień gaśnie), a nie tylko kolor (`references/koncepcja-zmiany.md`).
+3. **Najpierw szkice.** Dwa lub trzy ziarna w 256 px i 4 krokach; wybór oglądasz, nie zgadujesz. Finał dopiero z wybranego ziarna.
+4. **Oko przed miarą.** Read na planszy i na każdym wariancie; miara pokazuje, czy wariant ruszył resztę kadru, i rozstrzyga remis.
+5. **Właściwy program.** Gdy reszta ma zostać co do piksela, potrzebna jest maska, nie opis (`references/wybor-programu.md`).
 
 ## Na tym serwerze
 
@@ -24,19 +33,27 @@ zmianą. Twarz, kadr i tło zostają, jeśli polecenie każe je zachować. Dzia�
 | polecenie | `/danaco-nexus/danaco-programs/bin/flux-kontext` → `obraz/sd-cpp/program/src/build/bin/sd-cli` z kompletem modeli |
 | model | `modele/obraz/flux1-kontext-dev-gguf/flux1-kontext-dev-Q4_K_M.gguf` (6,93 GB) + VAE `ae.safetensors`, CLIP-L, T5-XXL Q8_0 |
 | domyślne | 512×512, 8 kroków, CFG 1, guidance 2,5, euler, `--diffusion-fa`, 16 wątków (`KONTEXT_WATKI`) |
-| czas i pamięć | 256 px, 4 kroki, 8 wątków: 2 min 15 s, 12,7 GB; 512 px, 8 kroków: około 4 min, 14,1 GB |
-| pomoc | `flux-kontext -h` albo bez argumentów — krótka pomoc, kod 0 |
+| czas i pamięć | 256×144, 4 kroki, 8 wątków: 66–150 s przy obciążeniu; 512 px, 8 kroków: około 4 min; 12,7–14,1 GB RAM |
+| pomoc | `flux-kontext -h` albo bez argumentów, kod 0 |
 
 ## Kiedy flux-kontext, a kiedy inny program
 
 | Zadanie | Program |
 |---|---|
-| zmiana koloru, ubioru, tła, stylu, napisu z zachowaniem reszty | `flux-kontext` |
-| obraz od zera z opisu | `sd-cpp`, `python-obrazy` (szkice SDXL-Turbo) |
-| edycja w grafie z maskami i ControlNet | `comfyui`, `comfyui-mcp` |
-| usunięcie obiektu według maski | `iopaint` |
-| wycięcie tła, maska obiektu | `rembg`, `sam3` |
-| retusz, kadrowanie, napis typograficzny | `magick`, `gimp` |
+| zmiana koloru, ubioru, tła, pory dnia, stylu, napisu, dodanie obiektu, reszta ma zostać rozpoznawalna | `flux-kontext` |
+| obraz od zera z opisu, banery, ilustracje, serie z koncepcją kierunków | `sd-cpp` |
+| edycja z długim dokładnym tekstem na obrazie (Qwen-Image-Edit 2511) | `sd-cpp` (przepis w `references/edycja-i-wideo.md` tej paczki) |
+| maski, ControlNet, IP-Adapter, kilka modeli w łańcuchu, partie zdjęć | `comfyui`, `comfyui-mcp` |
+| usunięcie obiektu, reszta co do piksela | `iopaint` |
+| wycięcie tła, maska przedmiotu | `rembg`, `sam3` |
+| kadr, krzywe, retusz, napis typograficzny (sekundy) | `magick`, `gimp` |
+
+Szczegółowe drzewo decyzji i tabela zmian, w których opis jest złym wyborem: `references/wybor-programu.md`.
+
+## Przepływ
+
+Koncepcja zmiany (`karta-zmiany.yaml`) → polecenie z trzech zdań → `scripts/warianty.sh` (2–3 ziarna, plansza) → oglądanie → `scripts/ocena-edycji.sh` → jedna poprawka polecenia
+→ finał 384–512 px, 8 kroków → `scripts/porownanie.sh` i karta zmiany. Szczegóły, czasy i budżet: `references/przeplyw-pracy.md`.
 
 ## Przepisy
 
@@ -62,6 +79,15 @@ test -x /danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/build/bin/sd-cli 
 # oczekiwane: silnik-jest
 ```
 
+### Ocena wariantów gotowej serii (bez generowania)
+
+```bash przepis
+bash "$SKILL_DIR/scripts/ocena-edycji.sh" "$SKILL_DIR/assets/przyklady/zrodlo-256.png" "a glass jar of honey on a windowsill, deep blue evening outside the window" \
+  "$SKILL_DIR/assets/przyklady/szkic-ogolny-ziarno-2.png" --stale 30%x100%+0+0 --bez-zgodnosci
+# oczekiwane: stale_zmienione%
+# oczekiwane: szkic-ogolny-ziarno-2.png
+```
+
 ### Edycja: zmiana koloru obiektu z zachowaniem tła
 
 ```bash przepis
@@ -74,43 +100,54 @@ bash "$SKILL_DIR/scripts/porownanie.sh" kolo.png wynik.png
 # oczekiwane: zmienione piksele:
 ```
 
-Zmieniło się 31,5% pikseli — dokładnie obszar koła. Szkic edycji w 256 px i 4 krokach, finał
-w 512 px i 8 krokach z tym samym ziarnem (`references/parametry-i-czasy.md`).
+Zmieniło się 31,5% pikseli, dokładnie obszar koła. Zmiana lokalna ma więc mały udział; zmiana globalna (pora dnia, styl) obejmuje cały kadr i jest oceniana okiem.
 
-### Edycja zdjęcia w jakości finalnej
+### Seria wariantów i finał
 
 ```bash przepis-bez-uruchomienia
-# powód: około 4 min i 14 GB RAM na 512×512 oraz zdjęcie klienta jako wejście
-flux-kontext -r zdjecie.png -p "make the man wear a red cap, keep his face, glasses and the background unchanged" -o wynik.png --seed 42
+# powód: kilka generowań po 2–4 min, 13 GB RAM każde; na serwerze obciążonym uruchamiaj z nice -n 10
+bash "$SKILL_DIR/scripts/warianty.sh" zdjecie.png "make the man wear a red cap, keep his face, glasses and the background unchanged" szkice --ziarna "1 2 3"
+flux-kontext -r zdjecie.png -p "make the man wear a red cap, keep his face, glasses and the background unchanged" -o wynik.png --seed 2
 bash "$SKILL_DIR/scripts/porownanie.sh" zdjecie.png wynik.png zestawienie.png
 ```
-
-## Jak pisać polecenie
-
-1. Po angielsku: zmiana jednym zdaniem i drugie zdanie o tym, co zostaje bez zmian.
-2. Jedna zmiana na edycję; kolejne na wyniku poprzedniej.
-3. `--cfg-scale` zostaw 1 — model prowadzi `--guidance`; negatywny prompt przy CFG 1 nie działa.
-
-Przykłady zmian i ocena wyniku: `references/polecenia-edycji.md`.
 
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| zmienił się cały kadr | polecenie nie mówi, co zostaje | dopisz `keep … unchanged` |
+| cały kadr w jednym kolorze, obiekt zgaszony | polecenie o nastroju, bez wskazania, co zostaje | „co się dzieje” i „co zostaje” w dwóch zdaniach, `--guidance 2` |
+| zmienił się cały kadr | polecenie nie mówi, co zostaje | dopisz `keep … unchanged` z konkretami |
 | zmiana nie zaszła | polecenie po polsku albo zbyt ogólne | po angielsku, konkretny obiekt i cecha |
-| wynik zawsze ten sam | domyślne ziarno 42 w sd-cli | inne `--seed`, a wybrany wariant zapisz |
+| wynik zawsze ten sam | domyślne ziarno 42 | inne `--seed`, wybrany zapisz |
 | proces zabity, brak pamięci | kilka procesów dyfuzyjnych naraz | jeden naraz, `free -g` przed startem |
 | edycja trwa bardzo długo | 16 wątków na zajętym serwerze, 512 px przy szkicu | `KONTEXT_WATKI=8`, szkic 256 px i 4 kroki |
 | więcej kroków nie poprawia | model zbiega w 8 krokach | 8 kroków w finale |
+
+Więcej objawów: `references/diagnoza.md`; błędy agenta z przykładami: `references/bledy-typowe-agenta.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/polecenia-edycji.md` | formułowanie polecenia, przykłady typowych zmian, ocena wyniku |
-| `references/parametry-i-czasy.md` | parametry nakładki, czasy i pamięć, drugi silnik i ComfyUI |
-| `scripts/porownanie.sh` | zestawienie oryginału z wynikiem i udział zmienionych pikseli |
+| `references/wybor-programu.md` | zlecenie niejasne: flux-kontext, sd-cpp, comfyui, maska, magick |
+| `references/koncepcja-zmiany.md` | przed pierwszym generowaniem: listy zostaje/zmienia się, kierunki, test, banały |
+| `references/przeplyw-pracy.md` | kolejność kroków, czasy, budżet, seria edycji |
+| `references/polecenia-edycji.md` | formułowanie i poprawianie polecenia, słownik, guidance |
+| `references/kryteria-jakosci.md` | oglądanie wyniku, miary i progi, lista przed oddaniem |
+| `references/przyklad-zmiana-pory-dnia.md` | rozpracowany przypadek z planszami i pomiarami |
+| `references/bledy-typowe-agenta.md` | przed oddaniem; 15 błędów złe → dobre |
+| `references/diagnoza.md` | wynik zły lub proces nie kończy się poprawnie |
+| `references/integracje.md` | potok z maską, powiększeniem, napisem, kontrolą koloru |
+| `references/parametry-i-czasy.md` | parametry nakładki, czasy i pamięć, ComfyUI |
+| `scripts/warianty.sh` | seria ziaren jednej edycji z planszą |
+| `scripts/ocena-edycji.sh` | udział zmian, stałość obszaru, ImageReward i CLIP wariantów |
+| `scripts/porownanie.sh` | zestawienie oryginału z wynikiem |
+| `assets/karta-zmiany.yaml` | karta koncepcji zmiany do wypełnienia |
+| `scripts/zgodnosc.py` | liczy ImageReward, HPS i CLIP; wołany przez `ocena-edycji.sh` |
+| `assets/przyklady/plansza-szkicow-ogolnych.jpg` | zobaczyć, jak wygląda polecenie ogólne, które przemalowuje kadr (oryginał i 3 ziarna) |
+| `assets/przyklady/plansza-poprawka-ziarno-2.png` | porównać oryginał z poprawionym poleceniem (384×224, guidance 2) |
+| `assets/przyklady/poprawka-ziarno-2-384.png` | sam wynik poprawki w pełnym rozmiarze do oglądania szczegółów |
+| `assets/przyklady/zrodlo-256.png`, `szkic-ogolny-ziarno-2.png` | wejście przepisu oceny wariantów |
 
 ---
 

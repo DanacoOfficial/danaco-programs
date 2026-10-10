@@ -135,6 +135,7 @@ python-wiedza -c "import numpy; print('python-wiedza ma numpy', numpy.__version_
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
 | [assets/suma_numpy.c](assets/suma_numpy.c) | gdy potrzebujesz wzoru rozszerzenia C używającego tablic NumPy |
+| [references/f2py-fortran.md](references/f2py-fortran.md) | gdy trzeba wywołać podprogram Fortranu z Pythona poleceniem f2py (przepisy, zasady, diagnoza błędów) |
 
 ---
 

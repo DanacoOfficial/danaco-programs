@@ -167,6 +167,8 @@ po setkach plików uruchamiaj kilka procesów naraz z `nice -n 10`.
   butteraugli i 3-normy.
 - `references/kalibracja-progow.md` — czytaj przy ustalaniu progu dla nowego rodzaju materiału:
   pomiary JPEG mozjpeg i magick na siedmiu zdjęciach, zależność ssimulacra2 od butteraugli.
+- `references/porownanie-koderow.md` — gdy wybierasz koder lub format zdjęć według rozmiaru przy tej samej jakości (tabela pomiaru i wnioski).
+- `scripts/rozmiar-przy-rownej-jakosci.py` — powtórzenie pomiaru z tabeli na własnych zdjęciach: `PROG obraz.png ...`, bisekcja jakości dla sześciu koderów.
 
 ## Powiązane programy
 

@@ -56,8 +56,8 @@ Pomiar w `assets/niestabilny`: wzorzec z lewej kolumny – 12/40 porażek (30 %)
 
 Najczęściej używane: `toBeVisible`, `toBeHidden`, `toBeEnabled/Disabled`, `toBeChecked`,
 `toHaveText` (dokładny/regex), `toContainText`, `toHaveValue`, `toHaveAttribute`, `toHaveClass`,
-`toHaveCount`, `toHaveURL`, `toHaveTitle`, `toHaveScreenshot` (regresja wizualna – skill
-`regresja-wizualna`), `toMatchAriaSnapshot`.
+`toHaveCount`, `toHaveURL`, `toHaveTitle`, `toHaveScreenshot` (regresja wizualna –
+`references/regresja-wizualna.md`), `toMatchAriaSnapshot`.
 
 **Asercje miękkie** – zbierają kilka niezgodności w jednym przebiegu (test i tak kończy się porażką):
 ```js

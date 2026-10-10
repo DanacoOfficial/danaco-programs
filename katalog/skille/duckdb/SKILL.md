@@ -105,7 +105,7 @@ Szczegóły i przykłady: `references/analiza-i-poprawnosc.md`.
   odczyt `reject_errors` w tej samej sesji.
 - Polski CSV: `delim=';'`, `decimal_separator=','`, `dateformat='%d.%m.%Y'`.
 - Daty niejednoznaczne są zgadywane po cichu; zawsze podawaj `dateformat`.
-- Kodowanie: tylko UTF-8; CP1250 przekoduj `iconv -f CP1250 -t UTF-8`.
+- Kodowanie: `encoding='CP1250'` w `read_csv` (nie `windows-1250`, nie `latin-1`).
 - Wiele plików: wzorzec `'dir/*.csv'`, kolumna `filename`, `UNION ALL BY NAME`.
 - SQLite: `ATTACH ... (TYPE sqlite, READ_ONLY)`; kolumna bez typu przychodzi jako BLOB, naprawa
   `SET sqlite_all_varchar=true`.

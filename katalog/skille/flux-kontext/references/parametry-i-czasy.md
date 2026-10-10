@@ -28,10 +28,11 @@ Opcje podane w wywołaniu trafiają za domyślnymi i je zastępują (`-W`, `-H`,
 | Ustawienie | Czas | RAM | Wynik |
 |---|---|---|---|
 | 256×256, 4 kroki, 8 wątków (10.10.2026, serwer obciążony) | 2 min 15 s | 12,7 GB | koło zmienione z niebieskiego na czerwone, tło białe |
+| 256×144, 4 kroki, 8 wątków, ziarna 1–3 (10.10.2026, obciążenie 20–30, 3 procesy naraz) | 66–150 s | około 13 GB każdy | zmiana pory dnia: patrz `przyklad-zmiana-pory-dnia.md` |
 | 512×512, 8 kroków, 16 wątków (02.10.2026) | 236–247 s | 14,1 GB | czerwona czapka, twarz i tło bez zmian |
 | 512×512, 16 kroków (02.10.2026) | 456 s | 14,1 GB | praktycznie ten sam obraz co przy 8 krokach |
 
-Wnioski: powyżej 8 kroków jakość nie rośnie; szkic edycji rób w 256 px i 4 krokach, finał w 512 px
+Wnioski: rozmiary po obu bokach wielokrotność 16 (256×144, 384×224, 512×512); powyżej 8 kroków jakość nie rośnie; szkic edycji rób w 256 px i 4 krokach, finał w 512 px
 i 8 krokach z tym samym ziarnem. Jeden proces dyfuzyjny naraz — każdy zajmuje kilkanaście GB.
 
 ## Drugi silnik i ComfyUI

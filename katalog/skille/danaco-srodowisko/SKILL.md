@@ -1,6 +1,6 @@
 ---
 name: danaco-srodowisko
-description: "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z kont admin i agent: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (ssh, shell, operacje Androida), pobiera wyniki i kończy sesję. Używaj zawsze, gdy zadanie wymaga innego systemu niż serwer, roota, apt, usług systemowych albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada: zbuduj na Windows, przetestuj APK, czysty Debian, strefa zajęta, brak Twojej sesji, brak dostępu do gniazda."
+description: "Steruje jednorazowymi maszynami wirtualnymi stref środowisk Danaco z kont admin i agent: windows (Windows 11), android (Android 15) i linux (Debian 13), każda sesja z czystego wzorca. Pokazuje strefy, stan, gniazda i kolejkę, uruchamia sesję, przesyła projekt i programy serwera, wykonuje polecenia (ssh, shell, operacje Androida), pobiera wyniki i kończy sesję. Używaj zawsze, gdy zadanie wymaga innego systemu niż serwer, roota, apt, usług systemowych albo przeróbki programu z /danaco-nexus/danaco-programs, i do pracy wizualnej w studiu projektowym (strefa studio-projektowe), i gdy pada: zbuduj na Windows, przetestuj APK, czysty Debian, strefa zajęta, brak Twojej sesji, brak dostępu do gniazda."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: konta admin i agent (grupa srodowiska-klienci albo ACL gniazda /run/danaco-srodowiska/api.sock); Nexus: narzędzie srodowisko; uruchamianie maszyn tylko przez to polecenie"
 metadata:
@@ -13,11 +13,14 @@ metadata:
 # danaco-srodowisko — klient stref środowisk
 
 `danaco-srodowisko` łączy się z usługą `danaco-srodowiska` przez gniazdo `/run/danaco-srodowiska/api.sock`
-i obsługuje sesje w strefach. Strefa ma jeden wzorzec (obraz tylko do odczytu) i dwa gniazda — maszyny na
-warstwach różnicowych nad wzorcem. Sesja startuje z czystego wzorca i po `stop` znika cała.
+i obsługuje sesje w strefach. Strefa maszyn (`windows`, `android`, `linux`) ma jeden wzorzec (obraz tylko do odczytu)
+i dwa gniazda — maszyny na warstwach różnicowych nad wzorcem. Sesja startuje z czystego wzorca i po `stop` znika cała.
+Trzy strefy studia projektowego (`studio-projektowe-grafika`, `-3d`, `-film`, wspólna nazwa `studio-projektowe`) to
+piaskownice z ekranem do pracy wizualnej, bez wzorca maszyny; opisuje je skill `maszyna-studio-projektowe`.
 
 Zasady stref, wybór maszyny i dostęp do usługi opisuje wspólna paczka `maszyny-wirtualne`, a pracę w konkretnej
-maszynie skille `maszyna-windows`, `android-emulator` i `maszyna-linux`. **Przed każdą operacją poza `stan`,
+maszynie skille `maszyna-windows`, `android-emulator` i `maszyna-linux`; w studiu projektowym `maszyna-studio-projektowe`
+(metoda pracy wizualnej: skill zarządzany `studio-projektowe`). **Przed każdą operacją poza `stan`,
 `kolejka` i `strefy` przeczytaj skill maszyny** (narzędzie `maszyna` serwera `danaco-programy` albo `opis`);
 bez tego hook odrzuca polecenie.
 
@@ -28,6 +31,7 @@ bez tego hook odrzuca polecenie.
 | aplikacja Windows (.NET, WPF, WinUI, MAUI, Tauri, MSVC, instalatory MSI, NSIS, MSIX) | `windows` |
 | instalacja i test APK albo AAB, zrzuty, dotyk, logcat | `android` |
 | root, apt, usługi systemowe, kontenery, pakiety `.deb`, przeróbka programu serwera | `linux` |
+| praca wizualna: znak, ilustracja, makieta, scena 3D, animacja, montaż (hook odrzuca ją poza studiem) | `studio-projektowe` |
 | zwykła kompilacja i testy bez roota | żadna — programy serwera |
 
 Nie stawiaj maszyn obok stref (Docker z Windows, QEMU, AVD, obrazy `.qcow2`): kontrola
@@ -47,6 +51,8 @@ danaco-srodowisko [--zadanie ID] <strefa> stop
 danaco-srodowisko windows ssh 'polecenie PowerShell' [--czas S] [--pulpit]
 danaco-srodowisko linux shell 'polecenie bash' [--czas S]
 danaco-srodowisko android shell | instaluj | uruchom | logcat | ui | dotknij | przesun | pisz | klawisz
+danaco-srodowisko [--zadanie ID] studio-projektowe start --profil grafika|strony|3d|animacja|wideo --projekt <katalog>
+danaco-srodowisko [--zadanie ID] studio-projektowe shell '<bash>' | przeslij | ekran | vnc | arkusz | zmien-profil | podglad | pobierz | stop [--profil P]
 ```
 
 - Wynik `strefy` i `stan` to JSON (gniazda, sesje, kolejka, wzorzec, wolne miejsce wolumenu).
@@ -91,7 +97,7 @@ Przepisy nie uruchamiają maszyn: czytają stan usługi i sprawdzają komunikaty
 
 ```bash przepis
 danaco-srodowisko strefy | jq -r 'keys | join(" ")'
-# oczekiwane: android linux windows
+# oczekiwane: android linux studio-projektowe-3d studio-projektowe-film studio-projektowe-grafika windows
 ```
 
 ### Stan strefy linux i jej wzorzec
@@ -120,7 +126,22 @@ danaco-srodowisko --zadanie "przepis-$$" linux pobierz wynik.txt --do . 2>&1 || 
 
 ```bash przepis
 danaco-srodowisko macos stan 2>&1 || echo "kod=$?"
-# oczekiwane: dostępne: android, linux, windows
+# oczekiwane: dostępne: android, linux, studio-projektowe-3d, studio-projektowe-film, studio-projektowe-grafika, windows
+# oczekiwane: kod=1
+```
+
+### Studio projektowe: rodzaje piaskownic i profile
+
+```bash przepis
+danaco-srodowisko --zadanie "przepis-$$" studio-projektowe stan | jq -r '.["studio-projektowe-3d"] | "gniazda=\(.gniazda) profile=\(.profile | join(","))"'
+# oczekiwane: gniazda=2 profile=3d,animacja
+```
+
+### Studio projektowe: pobranie bez piaskownicy
+
+```bash przepis
+danaco-srodowisko --zadanie "przepis-$$" studio-projektowe pobierz wynik.png --do . 2>&1 || echo "kod=$?"
+# oczekiwane: nie masz otwartej piaskownicy studia
 # oczekiwane: kod=1
 ```
 
@@ -142,6 +163,17 @@ danaco-srodowisko --zadanie budowa-1 linux pobierz projekt/wyniki --do ./wyniki-
 danaco-srodowisko --zadanie budowa-1 linux stop
 ```
 
+### Sesja w studiu projektowym
+
+```bash przepis-bez-uruchomienia
+# powód: uruchamia piaskownicę studia (zakazane w przepisach uruchamianych) i wymaga skilla maszyny-studio-projektowe
+danaco-srodowisko --zadanie znak-1 studio-projektowe start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
+danaco-srodowisko --zadanie znak-1 studio-projektowe shell 'ls /projekt'
+danaco-srodowisko --zadanie znak-1 studio-projektowe arkusz --do "$TMPDIR/arkusze"
+danaco-srodowisko --zadanie znak-1 studio-projektowe pobierz znak.svg --do /danaco-nexus/danaco-projects/marka/wyniki
+danaco-srodowisko --zadanie znak-1 studio-projektowe stop
+```
+
 ## Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
@@ -150,6 +182,8 @@ danaco-srodowisko --zadanie budowa-1 linux stop
 | `brak dostępu do gniazda usługi` | proces bez grupy `srodowiska-klienci` i bez ACL | `getfacl /run/danaco-srodowiska/api.sock`, `id -nG`; restart usługi tylko przez administratora przy pustych strefach |
 | `usługa danaco-srodowiska nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-srodowiska --no-pager` |
 | `brak Twojej sesji w strefie …` | brak `start`, sesja wygasła albo inna praca konta zrobiła `stop` | `start` od nowa (czysty system); na przyszłość `--zadanie` |
+| `nie masz otwartej piaskownicy studia` albo `masz kilka piaskownic studia` | brak `start` w studiu albo kilka piaskownic z tym samym `--zadanie` | `start --profil … --projekt …`; przy kilku `--profil` w każdym poleceniu |
+| odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” albo „Przed `pobierz` obejrzyj bieżący arkusz” | zapis pliku wizualnego poza piaskownicą; arkusz nieobejrzany | skill `maszyna-studio-projektowe` i `studio-projektowe` |
 | `strefa … jest zajęta` | gniazda zajęte albo limit roli | `start --czekaj S` albo później |
 | wyniki zniknęły | `stop` albo wygaśnięcie przed `pobierz` | pobieraj po każdym ważnym kroku |
 

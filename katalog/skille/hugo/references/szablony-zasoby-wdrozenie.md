@@ -25,7 +25,7 @@ przygotować publikację `public/` za Caddy. Wszystkie fragmenty sprawdzone na H
 | `_partials/nazwa.html` | fragment wstawiany `{{ partial "nazwa.html" . }}` |
 | `_shortcodes/nazwa.html` | skrót w treści `{{< nazwa >}}…{{< /nazwa >}}` (`.Inner` to zawartość) |
 
-Stary układ (`layouts/_default/single.html`, `partials/`, `shortcodes/`) nadal działa, ale nie
+Układ sprzed Hugo 0.146 (`layouts/_default/single.html`, `partials/`, `shortcodes/`) nadal działa, ale nie
 mieszaj obu w jednym projekcie — przy kolizji trudno ustalić, który plik wygrał. Lista użytych
 szablonów: `hugo --printUnusedTemplates` pokazuje te, których nic nie wywołało.
 

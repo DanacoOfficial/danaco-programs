@@ -145,6 +145,7 @@ Signing, gdzie traci się tylko klucz przesyłania). Ważność klucza co najmni
   przed każdą wysyłką do sklepu albo klientowi.
 - `scripts/apk-minimalny.sh` — niepodpisany APK z samego manifestu; użyj do prób podpisu i kontroli,
   gdy nie masz zbudowanej aplikacji.
+- `references/wydanie-i-rozmiar.md` — gdy przygotowujesz APK do sklepu lub klienta: schemat podpisu, biblioteki natywne 16 KB, APK czy AAB, odcisk certyfikatu.
 
 ---
 

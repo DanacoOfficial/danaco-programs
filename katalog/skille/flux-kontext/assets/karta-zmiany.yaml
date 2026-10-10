@@ -1,0 +1,38 @@
+# skill: flux-kontext
+# danaco-id: danaco-id-0035
+# program: flux-kontext
+# plik: assets/karta-zmiany.yaml
+# Karta zmiany: wypełnij przed generowaniem (rdzeń, listy, kierunki), uzupełnij po wyborze (polecenie, ziarno); przekaż klientowi z oryginałem i wynikiem.
+projekt: "Strona Pasieki Lipowej, zdjęcie słoika na parapecie"
+odbiorca: "osoby kupujące miód od lokalnego producenta, które lubią robić rzeczy powoli"
+rdzen: "Miód to lato zamknięte w słoiku; zdjęcie ma mówić, że światło miodu zostaje, gdy dzień się kończy."
+zostaje:
+  - "szklany słoik z miodem i jego ciepły blask"
+  - "parapet i okno w prawej części kadru"
+  - "gładka ściana po lewej (miejsce na nagłówek)"
+zmienia_sie: "pora dnia: za oknem wieczór"
+kierunki_odrzucone:
+  - nazwa: "akwarela"
+    powod: "produkt traci wiarygodność fotografii"
+  - nazwa: "filtr zachodu słońca"
+    powod: "banał, zmienia cały kadr i gasi blask miodu"
+kierunek_wybrany:
+  idea_w_jednym_zdaniu: "Dzień gaśnie za oknem, a słoik z miodem zostaje jedynym ciepłym źródłem światła w pokoju."
+  uzasadnienie_koloru: "zimny granat tła podkreśla bursztyn miodu; jedyny ciepły akcent to produkt"
+test_zmiany:
+  jedno_zdanie: true
+  produkt_rozpoznawalny: true
+  dodaje_znaczenie: true
+  uczciwa: true
+  dziala_w_miniaturze: true
+realizacja:
+  oryginal: "zrodlo.png"
+  polecenie: "wpisz po wyborze"
+  ziarno: 0
+  rozmiar: "384x224"
+  kroki: 4
+  guidance: 2.0
+oznaczenie: "Wizualizacja przygotowana edycją modelem; nie jest fotografią produktu."
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `flux-kontext` · danaco-id-0035 · plik `assets/karta-zmiany.yaml`

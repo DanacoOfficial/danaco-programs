@@ -124,6 +124,8 @@ Raport HTML ma osadzone podglądy, więc jest jednym plikiem do dołączenia do 
 - `references/przeglad-roznic.md` — jak ocenić obraz różnicy, rozróżnić zmianę celową od błędu i zatwierdzić wzorzec; sięgnij po otrzymaniu raportu.
 - `scripts/zrzuty-probne.sh` — zestaw próbny: oczekiwane i aktualne z każdym rodzajem różnicy.
 - `scripts/porownaj-zrzuty.sh` — porównanie ze stałą konwencją nazw, podsumowaniem i zablokowanym `-U`.
+- `scripts/porownaj-katalogi.sh` — porównanie dwóch katalogów z odiff: liczba i odsetek pikseli, wiersze zmiany, rodzaj różnicy (realna albo samo wygładzanie), tryb ścisły; użycie: WZORZEC AKTUALNE [--wyniki W] [--prog-procent P] [--prog-piksela T] [--scisle].
+- `references/miary-i-wygladzanie.md` — gdy potrzebna jest liczba różnicy albo drobna zmiana kształtu umknęła reg-cli (wygładzanie krawędzi).
 
 ---
 
