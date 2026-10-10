@@ -1,6 +1,6 @@
 ---
 name: danaco-zasoby
-description: "danaco-zasoby: jedno wyszukiwanie po wszystkich gotowych zasobach serwera naraz: biblioteki npm (React, Vue, Astro), szablony stron, bloki, ikony, kroje, ilustracje i grafika, modele 3D, animacje ruchu i dźwięki. OBOWIĄZKOWO użyj przy budowie strony lub aplikacji, gdy trzeba sprawdzić, czy potrzebny gotowiec (biblioteka wykresów, szablon portfolio, model 3D, animacja Lottie, dźwięk interfejsu) już jest na serwerze, zamiast pobierać go z internetu albo budować od zera, oraz na początku większego zadania jako szybkie statystyki zasobów. Skill prowadzi też przez ocenę zgodności wersji i ciężaru znalezionego gotowca."
+description: "danaco-zasoby: jedno wyszukiwanie po gotowych zasobach serwera (biblioteki npm, szablony stron, bloki, zestawy ikon, kroje spoza Google Fonts, ilustracje, tekstury, modele 3D, animacje Lottie, dźwięki) oraz metoda doboru zasobów do projektu: najpierw koncepcja i karta zestawu, potem wąskie wyszukiwanie, arkusz porównawczy obejrzany wzrokiem, spójny zestaw (jeden styl ikon, para krojów z kompletem ą ę ł ś ż ź ć ń ó, zdjęcia w rozmiarach) i kontrola przed oddaniem. OBOWIĄZKOWO użyj przy każdej stronie, aplikacji, identyfikacji lub prezentacji, która potrzebuje ikon, kroju, zdjęć, ilustracji, tekstur albo gotowca, zamiast brać pierwsze trafienie, krój z pamięci albo pobierać z internetu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,76 +11,56 @@ metadata:
   wersja-programu: "narzędzie wewnętrzne"
 ---
 
-# danaco-zasoby
+# danaco-zasoby: dobór zasobów do projektu
 
-Skill opisuje polecenie `danaco-zasoby`, wspólną wyszukiwarkę zasobów serwera danaco-nexus. Znalezienie
-kandydata to połowa pracy. Druga połowa to ocena: zgodność wersji z resztą projektu, ciężar
-zależności i spójność. Ten skill prowadzi przez obie.
+Program `danaco-zasoby` odpowiada na pytanie „co już mamy na serwerze”. Ta paczka uczy drugiej połowy
+pracy, w której agenci zwykle zawodzą: **co z tego wybrać i jak zbudować zestaw, który ma jeden głos**.
+Zasoby pasujące osobno, ale dobrane bez koncepcji, dają wynik poprawny i płaski: ikony z trzech zestawów,
+krój „bo popularny”, zdjęcie o przypadkowym nastroju.
 
-## Do czego służy
+## Jak myśleć o zadaniu
 
-`danaco-zasoby` przeszukuje jednym poleceniem manifesty wszystkich zasobów serwera i zwraca dla każdej
-pozycji nazwę, opis i ścieżkę na dysku. Dzięki temu przed dodaniem zależności albo pobraniem
-czegokolwiek z internetu można sprawdzić, czy gotowiec już jest na serwerze.
+1. **Koncepcja przed wyszukiwaniem.** Z idei projektu (skill `myslenie-koncepcyjne`) wyprowadź kartę
+   zestawu: pismo, ikony, zdjęcia, kolor, faktura. Wyszukiwanie wyraża te decyzje filtrami.
+2. **Wąsko, nie szeroko.** Trzech do czterech kandydatów na potrzebę, z filtrami z karty. Nie dwadzieścia.
+3. **Oczy, nie opisy.** Wybór rozstrzyga arkusz PNG obejrzany narzędziem Read. Opis w katalogu mówi, czym
+   zasób jest, nie jak wygląda: `pottery` w indeksie zdjęć daje sukulenta i miskę z kokosem.
+4. **Zestaw, nie zbiór.** Jeden zestaw ikon, jedna para krojów, zdjęcia z jednego światła. Test: zamiana
+   nazwy marki, zdanie idei, jeden głos (`references/dobor-do-koncepcji.md`).
+5. **Zapis decyzji** w projekcie: potrzeba, wybór, powód, polecenie.
 
-Zasoby, które przeszukuje polecenie:
+## Przepływ w skrócie
 
-| Rodzaj (`--rodzaj`) | Co zawiera |
+| Krok | Działanie | Plik |
+|---|---|---|
+| 1 | przegląd wzorców (`wzorce-przegladaj`, hook wymaga 3 arkuszy) | skill `wzorce-przegladaj` |
+| 2 | koncepcja i karta zestawu | `references/dobor-do-koncepcji.md` |
+| 3 | `danaco-zasoby statystyki`, po jednym wyszukiwaniu na potrzebę | ten plik, niżej |
+| 4 | krój: `kroje-szukaj`, pokrycie glifów, arkusz pary | `references/kroje-pary-i-glify.md` |
+| 5 | ikony: `danaco-ikona`, arkusz w 16/24/48 px | `references/ikony-jeden-styl.md` |
+| 6 | zdjęcia, ilustracje, tekstury, 3D, ruch | `references/zdjecia-ilustracje-tekstury.md` |
+| 7 | ocena arkuszy wzrokiem | `references/ocena-arkusza.md` |
+| 8 | kontrola zestawu przed oddaniem | `scripts/sprawdz-zestaw.py` |
+
+Całość krok po kroku z decyzjami na krawędziach: `references/przeplyw-pracy.md`; rozpracowany przykład:
+`references/przyklad-pracownia-ceramiki.md`; lista błędów: `references/bledy-typowe-agenta.md`.
+
+## Kiedy ten program, a kiedy sąsiad
+
+`danaco-zasoby` nie dubluje wyspecjalizowanych programów, tylko wskazuje zasób i odsyła.
+
+| Potrzeba | Narzędzie |
 |---|---|
-| `biblioteka` | biblioteki npm (React, Vue, Astro i inne) w półce pnpm |
-| `szablon` | szablony całych stron z kolekcji |
-| `bloki` | biblioteki bloków i sekcji stron |
-| `ikony` | zestawy ikon (Iconify i ikony 3D) |
-| `kroj` | kroje pisma spoza Google Fonts |
-| `grafika` | ilustracje i grafika |
-| `3d` | modele 3D |
-| `animacja` | animacje Lottie |
-| `ruch` | zasoby ruchu |
-| `dzwiek` | dźwięki, w tym dźwięki interfejsu |
-
-Pomiar z 02.10.2026 na danaco-nexus: polecenie `statystyki` pokazało razem 3362 pozycji (biblioteka 1053,
-szablon 1029, animacja 459, ikony 265, 3d 208, kroj 190, bloki 54, ruch 43, grafika 41, dzwiek 20). Wywołanie
-trwa poniżej 40 ms. Instalacja z półki do nowego projektu trwała 0,47 s bez sieci.
-
-## Kiedy użyć, a kiedy innego programu
-
-| Potrzeba | Polecenie |
-|---|---|
-| czy jest biblioteka do X (wykresy, tabele, edytor, mapy) | `danaco-zasoby szukaj X --rodzaj biblioteka`, potem ocena |
-| szablon całej strony | `--rodzaj szablon`, potem `danaco-web-katalog` (Kit czy kolekcja) |
-| pojedyncze bloki z biblioteki bloków | `--rodzaj bloki` wskazuje bibliotekę; bloki pojedynczo: `danaco-web-katalog` i `bloki-ui` |
-| konkretna ikona jako SVG | `danaco-ikona` (render, kolor, rozmiar); `danaco-zasoby` wskaże tylko zestaw |
-| kroje Google Fonts | `danaco-kroj` i `kroje-szukaj`; tu tylko kroje spoza Google Fonts |
-| zdjęcia | `zdjecia-szukaj` |
+| czy mamy bibliotekę npm, szablon, ilustrację, model 3D, Lottie, dźwięk | **`danaco-zasoby`** |
+| konkretna ikona jako SVG, arkusz ikon | `danaco-ikona` |
+| krój z polskimi znakami, osie, ścieżki plików | `kroje-szukaj` (Google Fonts przez `danaco-kroj`) |
+| plansza porównania krojów, napis logo w krzywych, podzbiór WOFF2 | `hb-view`, `fonttools`, `glyphhanger` |
+| zdjęcie na stronę (plik opisu w zestawie) | `zdjecia-szukaj` (ludzie i biznes `pixabay`, dzieła dawne `muzea-cc0`) |
+| bloki i sekcje stron do skopiowania | `bloki-ui`, `danaco-web-katalog` |
 | logotypy marek | `logo-marki` |
-| model 3D, animacja Lottie, dźwięk, ilustracja | `--rodzaj 3d`, `animacja`, `dzwiek`, `grafika`; konwersja: `gltf-transform`, `f3d`, `ffmpeg` |
-
-Zasada rozstrzygania: `danaco-zasoby` odpowiada na pytanie „co już mamy”. Gdy potrzebny jest render ikony,
-konkretny krój Google Fonts, zdjęcie albo logo marki, użyj wyspecjalizowanego programu z tabeli.
-
-### Czego danaco-zasoby nie robi
-
-- Nie renderuje ikon ani nie konwertuje zasobów. Wskazuje ścieżkę, a przetwarzanie robią inne programy.
-- Nie indeksuje Google Fonts. Te kroje wyszukuje `kroje-szukaj`.
-- Nie waliduje wartości `--rodzaj`. Błędna nazwa rodzaju daje wynik „Brak wynikow.” z kodem 0.
-- Nie pokazuje szablonów archiwalnych bez opcji `--wszystkie`.
-
-## Instalacja i ścieżki na serwerze
-
-| Element | Wartość |
-|---|---|
-| Polecenie | `danaco-zasoby` |
-| Ścieżka | `/danaco-nexus/danaco-programs/bin/danaco-zasoby` |
-| Zasoby | `/danaco-nexus/danaco-programs/zasoby` (tylko do odczytu) |
-| Manifesty | `/danaco-nexus/danaco-programs/zasoby/*/manifest.json` |
-| Półka bibliotek npm | `/danaco-nexus/danaco-programs/zasoby/web-biblioteki`, instrukcja w `README.md` tego katalogu |
-| Magazyn pnpm | `/danaco-nexus/danaco-programs/zasoby/pnpm/store/v11` |
-| Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
-| Test działania | `danaco-zasoby statystyki` |
-
-`/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Zasoby kopiuj do katalogu projektu i pracuj na kopii.
-Nigdy nie edytuj plików w półce, bo są twardymi dowiązaniami do wspólnego magazynu i zmiana trafiłaby do
-każdego projektu.
+| SVG: czyszczenie, składanie logo | `svgo`, skill `inkscape` |
+| klasy i tokeny stylów | skill `tailwindcss` |
+| ocena i metryki wyniku w Pythonie | skill `python-ocena`; ocena estetyki `ocena-estetyki` |
 
 ## Polecenie i opcje
 
@@ -91,52 +71,49 @@ danaco-zasoby statystyki [--json]
 
 | Opcja | Znaczenie |
 |---|---|
-| `--rodzaj R` | zawęża do rodzaju: `biblioteka`, `szablon`, `bloki`, `ikony`, `kroj`, `grafika`, `3d`, `animacja`, `ruch`, `dzwiek` |
-| `--limit N` | liczba wyników; `--limit 0` oznacza wszystko; domyślnie ostatni wiersz to `... i N wiecej` |
-| `--wszystkie` | dołącza szablony oznaczone jako archiwalne |
-| `--json` | wynik jako obiekt z polami `liczba` i `wyniki` |
+| `--rodzaj R` | `biblioteka`, `szablon`, `bloki`, `ikony`, `kroj`, `grafika`, `3d`, `animacja`, `ruch`, `dzwiek` |
+| `--limit N` | liczba wyników; `0` oznacza wszystko (zapisuj do pliku) |
+| `--wszystkie` | dołącza szablony archiwalne |
+| `--json` | `{"liczba": N, "wyniki": [{rodzaj, id, nazwa, kategoria, opis, sciezka, zrodlo, ...}]}` |
 
-Wynik `--json` ma kształt `{"liczba": N, "wyniki": [{rodzaj, id, nazwa, kategoria, opis,
-sciezka, zrodlo, ...}]}`. Szablony mają dodatkowo pole `tier`.
+Zasoby leżą w `/danaco-nexus/danaco-programs/zasoby` (tylko do odczytu; pliki biblioteczne to twarde dowiązania
+do magazynu pnpm, więc zmiana trafiłaby do każdego projektu). Zawsze kopiuj do katalogu projektu.
 
 ### Jak działa wyszukiwanie
 
-- Słowa frazy łączy operator AND: każde musi trafić w nazwę, id, kategorię albo opis.
-- Ranking: trafienie w nazwę ma wagę 3, w id lub kategorię 2, w opis 1.
-- Opis zasobów jest w języku mieszanym. Pomiar: `szukaj postac --rodzaj 3d` dało 0 trafień, a `character`
-  modele Kenney. `szukaj klik --rodzaj dzwiek` dało 2 trafienia, a `click` 0.
-- Brak wyników i błędny rodzaj dają ten sam komunikat i kod 0. Przy zerze sprawdź pisownię rodzaju i
-  spróbuj frazy w drugim języku, a potem pojedynczego słowa.
+- Słowa frazy łączy AND; trafienie w nazwę waży 3, w id lub kategorię 2, w opis 1.
+- Opisy są w języku mieszanym: `postac --rodzaj 3d` daje 0, `character` modele Kenney; `klik --rodzaj dzwiek`
+  daje 2, `click` 0. Przy zerze: drugi język, jedno słowo, poluzowanie rodzaju.
+- Błędny `--rodzaj` i brak wyników dają ten sam komunikat „Brak wynikow.” z kodem 0.
+- Zestawy ikon są tu opisane, ale nie rozbite na pojedyncze ikony: konkretną ikonę znajdzie `danaco-ikona`.
 
-## Zasady uruchamiania
+## Wzory zapytań (obie postacie frazy)
 
-1. **Rodzaj zawsze zawężaj.** Szeroka fraza w rodzaju dowolnym zwraca setki pozycji ze wszystkich źródeł.
-2. **Przy zerze sprawdź język i rodzaj.** Fraza po polsku i po angielsku, jedno słowo zamiast frazy.
-3. **Zasoby tylko kopiuj.** Przetwarzaj kopię w projekcie, nie oryginał w półce.
-4. **Wersje z manifestu.** Przy instalacji bibliotek podawaj wersje z manifestu, bo bez wersji pnpm pyta
-   rejestr o `latest`.
-5. **`--prefer-offline`, nie `--offline`.** Druga opcja kończy się błędem o brakującym lustrze pakietu.
-6. **Jedna biblioteka na zadanie.** Sprawdź `package.json` projektu przed dodaniem nowej.
+| Potrzeba | Polska | Angielska | Rodzaj |
+|---|---|---|---|
+| wykresy | `wykres` | `chart` | `biblioteka` |
+| tabele danych | `tabela` | `table` | `biblioteka` |
+| strona portfolio | `portfolio` | `portfolio` | `szablon` |
+| postać 3D | `postac` | `character` | `3d` |
+| dźwięk kliknięcia | `klik` | `click` | `dzwiek` |
+| animacja ładowania | `ladowanie` | `loading` | `animacja` |
+| ilustracja | `ilustracja` | `illustration` | `grafika` |
+| ikony animowane, 3D | `animowane` | `animated`, `3d` | `ikony` |
 
-## Ocena znalezionego gotowca
+## Narzędzia paczki
 
-Szczegółowa ocena bibliotek npm i szablonów jest w plikach `references/`. Skrót:
-
-| Pytanie | Odpowiedź dobra | Sygnał ostrzegawczy |
+| Skrypt | Co robi | Kiedy |
 |---|---|---|
-| peerDependencies | zakres obejmuje wersję frameworka projektu | zakres starszy niż framework na półce |
-| ciężar | mało zależności | drugi system komponentów wciągany za biblioteką |
-| typy i ESM | są | brak typów, tylko CJS |
-| spójność | jedna biblioteka na zadanie | dwie biblioteki wykresów w projekcie |
-
-Opis oceny:
-`references/ocena-biblioteki-npm.md` i `references/szablony-i-multimedia.md`.
+| `scripts/pokrycie-glifow.py` | 18 polskich liter, znaki typograficzne, osie i cechy OpenType; kod 1 przy braku | każdy krój przed wyborem |
+| `scripts/arkusz-pary.sh` | arkusz pary krojów z ogonkami na tle i tuszu projektu; osie nagłówka | wybór pary |
+| `scripts/arkusz-zdjec.sh` | arkusz miniatur kandydatów (ID z `zdjecia-szukaj`) | wybór zdjęć |
+| `scripts/sprawdz-zestaw.py` | kroje 18/18, ikony jedna grubość i siatka, zdjęcia do 350 KB z plikiem opisu obok | przed oddaniem |
+| `scripts/ocen-pakiet.sh` | karta biblioteki npm: wersja, ESM, peer, typy | wybór biblioteki |
+| `scripts/zasoby-szukaj.sh` | obejście przez manifesty, gdy program nie działa | awaria |
 
 ## Przepisy
 
-Przepisy uruchamiane nie zmieniają zasobów ani nie instalują pakietów. Odczytują manifesty i wyniki
-wyszukiwania. Wyniki zależą od zawartości półki z daty weryfikacji, dlatego oczekiwane wartości dotyczą
-stabilnych pozycji (`react:recharts`) i stałych komunikatów.
+Przepisy nie zmieniają zasobów serwera; wyniki zależą od stabilnych pozycji i stałych komunikatów.
 
 ### Przepis 1: statystyki zasobów
 
@@ -152,68 +129,87 @@ danaco-zasoby szukaj postac --rodzaj 3d
 # oczekiwane: Brak wynikow.
 ```
 
-### Przepis 3: błędny rodzaj nie jest zgłaszany jako błąd
-
-```bash przepis
-danaco-zasoby szukaj ikony --rodzaj ikona
-echo "kod=$?"
-# oczekiwane: Brak wynikow.
-```
-
-### Przepis 4: ta sama fraza po angielsku daje modele
+### Przepis 3: ta sama fraza po angielsku daje modele
 
 ```bash przepis
 danaco-zasoby szukaj character --rodzaj 3d --json | jq -e '.liczba > 0' > /dev/null && echo znaleziono-modele
 # oczekiwane: znaleziono-modele
 ```
 
-### Przepis 5: „czy to już mamy” przed dodaniem zależności
+### Przepis 4: „czy to już mamy” przed dodaniem zależności
 
 ```bash przepis
 danaco-zasoby szukaj wykres --rodzaj biblioteka --limit 0 | grep -E '^biblioteka +react:' | grep -o 'react:recharts' | sort -u
 # oczekiwane: react:recharts
 ```
 
-### Przepis 6: ścieżka pozycji z pola json
+### Przepis 5: karta pakietu i niezgodność peerDependencies
 
-```bash przepis
-danaco-zasoby szukaj recharts --rodzaj biblioteka --json | jq -r '.wyniki[] | select(.id=="react:recharts") | .sciezka'
-# oczekiwane: recharts
-```
-
-### Przepis 7: karta pakietu
-
-```bash przepis
-bash "$SKILL_DIR/scripts/ocen-pakiet.sh" react:recharts | grep '^esm:'
-# oczekiwane: tak
-```
-
-### Przepis 8: niezgodność peerDependencies
-
-`@tremor/react` deklaruje `react@^18.0.0`, a półka ma React 19. Karta pakietu pokazuje to przed instalacją.
+`@tremor/react` deklaruje `react@^18.0.0`, a półka ma React 19.
 
 ```bash przepis
 bash "$SKILL_DIR/scripts/ocen-pakiet.sh" react:@tremor/react | grep '^peer:'
 # oczekiwane: react@^18.0.0
 ```
 
-### Przepis 9: pozycja, której nie ma w półce
-
-```bash przepis
-bash "$SKILL_DIR/scripts/ocen-pakiet.sh" inne:pakiet-ktorego-nie-ma
-# oczekiwane: brak w polce
-```
-
-### Przepis 10: obejście przez manifesty
-
-Skrypt `scripts/zasoby-szukaj.sh` szuka bezpośrednio w manifestach, gdy `danaco-zasoby` nie działa.
+### Przepis 6: obejście przez manifesty
 
 ```bash przepis
 sh "$SKILL_DIR/scripts/zasoby-szukaj.sh" recharts | grep -o 'react:recharts' | sort -u
 # oczekiwane: react:recharts
 ```
 
-### Przepis 11: instalacja biblioteki z półki do własnego projektu
+### Przepis 7: pokrycie polskich liter w kroju
+
+```bash przepis
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+"$SKILL_DIR/scripts/pokrycie-glifow.py" "$B/spacegrotesk/SpaceGrotesk[wght].ttf" --tekst "Zażółć Nexus" | grep -E 'polskie litery'
+# oczekiwane: polskie litery: 18/18  komplet
+```
+
+### Przepis 8: krój bez polskich liter jest odrzucany kodem 1
+
+```bash przepis
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+"$SKILL_DIR/scripts/pokrycie-glifow.py" "$B/42dotsans/42dotSans[wght].ttf" > wynik.txt || echo "kod: $?"
+grep -E 'polskie litery' wynik.txt
+# oczekiwane: kod: 1
+# oczekiwane: polskie litery: 0/18
+```
+
+### Przepis 9: arkusz pary krojów z osiami nagłówka
+
+```bash przepis
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+bash "$SKILL_DIR/scripts/arkusz-pary.sh" para.png "$B/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf" "$B/instrumentsans/InstrumentSans[wdth,wght].ttf" "Pracownia Ceramiki" '#efe6d8' '#2b1d16' "wght=600,opsz=96,SOFT=100,WONK=0"
+magick identify para.png | grep -o '1600x860'
+# oczekiwane: arkusz: para.png
+# oczekiwane: 1600x860
+```
+
+Po uruchomieniu obejrzyj `para.png` narzędziem Read: ogonki, cudzysłów, wysokość x, długość wiersza.
+
+### Przepis 10: kontrola zestawu wykrywa mieszanie ikon
+
+```bash przepis
+mkdir -p proj/ikony
+danaco-ikona svg lucide:house --rozmiar 24 --wyjscie proj/ikony/dom.svg
+danaco-ikona svg lucide:bell --rozmiar 24 --wyjscie proj/ikony/dzwonek.svg
+{ "$SKILL_DIR/scripts/sprawdz-zestaw.py" proj || true; } | tail -1
+danaco-ikona svg mdi:home --rozmiar 24 --wyjscie proj/ikony/mdi.svg
+{ "$SKILL_DIR/scripts/sprawdz-zestaw.py" proj || true; } | tail -1
+# oczekiwane: ZGODNY
+# oczekiwane: NIEZGODNY (2)
+```
+
+### Przepis 11: arkusz zdjęć kandydatów
+
+```bash przepis
+bash "$SKILL_DIR/scripts/arkusz-zdjec.sh" zdjecia.png Tq4YjCa2BSc 5HRCkrSs9Dk uk6s_niKhmE
+# oczekiwane: arkusz: zdjecia.png (3 zdjęć)
+```
+
+### Przepis 12: instalacja biblioteki z półki do własnego projektu
 
 ```bash przepis-bez-uruchomienia
 # powód: instaluje pakiety w katalogu projektu wskazanym zmienną PROJEKT i korzysta z magazynu pnpm
@@ -222,192 +218,53 @@ V=$(jq -r '.pozycje[]|select(.id=="react:recharts").wersja' /danaco-nexus/danaco
 pnpm add "recharts@$V" react@19.3.0 react-dom@19.3.0 --prefer-offline
 ```
 
-### Przepis 12: kopiowanie modelu 3D do projektu
+## Biblioteki, szablony i multimedia
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga katalogu projektu w zmiennej PROJEKT i ścieżki wybranego modelu w zmiennej MODEL
-danaco-zasoby szukaj character --rodzaj 3d --json | jq -r '.wyniki[] | "\(.id)\t\(.sciezka)"'
-mkdir -p "$PROJEKT/public/modele" && cp "$MODEL" "$PROJEKT/public/modele/"
-```
+Ocena biblioteki npm (peerDependencies, ciężar, typy, spójność, instalacja bez sieci):
+`references/ocena-biblioteki-npm.md`. Ocena szablonu i kopiowanie 3D, Lottie, dźwięku:
+`references/szablony-i-multimedia.md`. Zasady: jedna biblioteka na zadanie, `--prefer-offline` (nie
+`--offline`), wersje z manifestu, po szablonie usuń treści demo.
 
-## Scenariusze zleceń
-
-### A. Czy mamy bibliotekę do X
-
-1. Wyszukaj `danaco-zasoby szukaj X --rodzaj biblioteka --limit 0`.
-2. Zawęź wynik do stosu projektu (na przykład wiersze `biblioteka react:`).
-3. Wybierz 2 do 3 kandydatów i przepuść przez `scripts/ocen-pakiet.sh`.
-4. Odrzuć niezgodne peerDependencies i pakiety ciągnące drugi system UI.
-5. Zapisz w notatce projektu, dlaczego wybrano daną bibliotekę.
-
-Pomiar: dla frazy „wykres” jest 39 bibliotek, z czego 18 dla React (między innymi `@mantine/charts`,
-`@mui/x-charts`, `recharts`, `@visx/visx`).
-
-### B. Szablon strony dla klienta
-
-1. Wyszukaj `--rodzaj szablon` z hasłem tematycznym (na przykład `portfolio`).
-2. Odczytaj stos każdego kandydata.
-3. Wybierz szablon w stosie projektu.
-4. Po skopiowaniu usuń treści demo.
-5. Rozstrzygnięcie Kit czy kolekcja: skill `danaco-web-katalog`.
-
-### C. Zasoby multimedialne do projektu
-
-1. Wyszukaj `--rodzaj 3d`, `animacja`, `dzwiek` lub `grafika`, a przy zerze zmień język frazy.
-2. Skopiuj plik do projektu i przetwarzaj kopię (`gltf-transform optimize`, `ffmpeg`).
-3. Zapisz pochodzenie zasobu (pole `zrodlo`) w notatce projektu.
-
-### D. Przegląd zasobów na początku większego zadania
-
-1. Uruchom `danaco-zasoby statystyki`.
-2. Dla każdej potrzeby projektu wykonaj jedno wyszukiwanie z `--rodzaj`.
-3. Zapisz listę kandydatów, zanim cokolwiek zostanie pobrane z internetu.
-
-### E. Awaria wyszukiwarki
-
-1. Jeśli `statystyki` pokazuje `razem 0`, sprawdź, czy katalog `/danaco-nexus/danaco-programs/zasoby` ma poprawną
-   strukturę (zdarzał się rozjazd ścieżek manifestów).
-2. Awaryjnie użyj `scripts/zasoby-szukaj.sh FRAZA`, który odpytuje manifesty przez `jq`.
-3. Zgłoś awarię koordynatorowi zasobów w raporcie.
-
-## Wzory zapytań
-
-Opisy zasobów są w języku mieszanym, więc dla każdej potrzeby wypróbuj obie postacie frazy. Przykłady
-punktów wyjścia (wyniki zależą od zawartości półki):
-
-| Potrzeba | Fraza polska | Fraza angielska | Rodzaj |
-|---|---|---|---|
-| wykresy | `wykres` | `chart` | `biblioteka` |
-| tabele danych | `tabela` | `table` | `biblioteka` |
-| edytor tekstu | `edytor` | `editor` | `biblioteka` |
-| mapa | `mapa` | `map` | `biblioteka` |
-| strona portfolio | `portfolio` | `portfolio` | `szablon` |
-| sklep internetowy | `sklep` | `shop` | `szablon` |
-| postać 3D | `postac` | `character` | `3d` |
-| dźwięk kliknięcia | `klik` | `click` | `dzwiek` |
-| animacja ładowania | `ladowanie` | `loading` | `animacja` |
-| ilustracja | `ilustracja` | `illustration` | `grafika` |
-
-Zasady budowania frazy:
-
-1. Zacznij od jednego słowa. Kolejne słowa zawężają wynik operatorem AND.
-2. Przy zerze wyników zmień język, a potem usuń rodzaj, żeby sprawdzić, czy zasób jest w innej kategorii.
-3. Przy setkach wyników dodaj słowo zawężające (stos, kategoria) albo ustaw `--rodzaj`.
-4. Przy zasobach graficznych używaj `--limit` z rozsądną liczbą, a pełną listę (`--limit 0`) zapisuj do
-   pliku, nie wypisuj na ekran.
-
-## Wzór raportu z wyszukiwania
-
-Raport dla zamawiającego jest krótki i oparty na wynikach polecenia:
-
-| Pole | Treść |
-|---|---|
-| Zapytanie | fraza, rodzaj i opcje, w obu językach |
-| Liczba wyników | z pola `liczba` lub z końcowego wiersza `... i N wiecej` |
-| Kandydaci | identyfikatory 2 do 3 pozycji |
-| Ocena | wynik karty pakietu albo oceny szablonu |
-| Wybór | jedna pozycja i uzasadnienie |
-| Ryzyka | peerDependencies, ciężar, treści demo |
-
-Raport nie zawiera pozycji, których nie potwierdziło polecenie. Jeśli zasobu nie znaleziono, napisz to
-wprost i podaj, jakie frazy i rodzaje sprawdzono.
-
-## Typowe błędy i jak je rozpoznać
+## Typowe błędy narzędzia
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| „Brak wynikow.” | rodzaj w złej formie (`ikona`, `kroje`), język frazy, fraza zbyt długa (AND) | rodzaj z tabeli, drugi język, jedno słowo |
-| `[WARN] Issues with peer dependencies found` | biblioteka nie wspiera React 19 | inny kandydat albo świadoma decyzja z testem |
-| `Failed to resolve ... in package mirror` | opcja `--offline` albo brak wersji | `pnpm add pakiet@WERSJA --prefer-offline` |
-| projekt ma dwa systemy UI | biblioteka ciągnie własny ekosystem | sprawdzaj `peer` przed dodaniem |
-| `statystyki` pokazuje `razem 0` | rozjazd ścieżek manifestów | awaryjnie `scripts/zasoby-szukaj.sh` |
-| zmieniony plik w półce | edycja zasobu na miejscu | kopia do projektu i zgłoszenie koordynatorowi |
-| setki wyników | fraza ogólna bez `--rodzaj` | zawęź rodzaj, dodaj słowo |
+| „Brak wynikow.” | zła forma rodzaju (`ikona`, `kroje`), język, zbyt długa fraza | rodzaj z tabeli, drugi język, jedno słowo |
+| `statystyki` pokazuje `razem 0` | rozjazd ścieżek manifestów | `scripts/zasoby-szukaj.sh`, zgłoś w raporcie |
+| `[WARN] Issues with peer dependencies` | biblioteka bez wsparcia dla React 19 | inny kandydat albo test |
+| `Failed to resolve ... in package mirror` | `--offline` albo brak wersji | `pnpm add pakiet@WERSJA --prefer-offline` |
+| szablony „znikły” | archiwalne ukryte | `--wszystkie` |
 
-## Najczęstsze pułapki
+## Lista kontrolna przed oddaniem zestawu
 
-1. **Błędny rodzaj bez ostrzeżenia.** Literówka daje „Brak wynikow.” i kod 0, jak brak zasobu.
-2. **Język opisów.** Zero wyników nie znaczy braku zasobu; spróbuj drugiego języka.
-3. **Pierwsze trafienie to nie wybór.** Sprawdź peerDependencies i ciężar.
-4. **Ostrzeżenie pnpm łatwe do przeoczenia.** Jeden wiersz `WARN` może oznaczać niezgodny framework.
-5. **Rozmiar katalogu to nie rozmiar w bundlu.** Służy tylko do porównań.
-6. **Edycja w półce.** Zmiana w twardym dowiązaniu trafia do każdego projektu.
-7. **Treści demo w szablonie.** Usuń przed oddaniem klientowi.
-8. **Szablony archiwalne.** Są ukryte bez `--wszystkie`.
-
-## Kontrola jakości wyboru
-
-Przed oddaniem projektu, w którym użyto gotowców:
-
-1. `pnpm peers check` nie zgłasza problemów, a `pnpm ls --depth 0` pokazuje jedną bibliotekę na zadanie.
-2. Z szablonu usunięto treści demo.
-3. Nic nie zmieniono w `/danaco-nexus/danaco-programs/zasoby`; w projekcie są tylko kopie.
-
-## Łączenie z innymi programami
-
-`danaco-ikona` renderuje ikony, `danaco-kroj` i `kroje-szukaj` obsługują Google Fonts, `danaco-web-katalog`
-i `bloki-ui` oceniają bloki i szablony, `pnpm` instaluje z magazynu, `jq` czyta manifesty
-(`/danaco-nexus/danaco-programs/zasoby/*/manifest.json`), `gltf-transform` i `f3d` przetwarzają i podglądają modele 3D,
-`ffmpeg` obsługuje dźwięk, a animacje Lottie opisuje skill animacji.
-
-## Listy kontrolne
-
-### Przed wyszukiwaniem
-
-- [ ] Wiadomo, jakiego rodzaju zasobu szukamy.
-- [ ] Wiadomo, w jakim stosie pracuje projekt.
-- [ ] Fraza przygotowana w dwóch językach.
-
-### Przed użyciem znaleziska
-
-- [ ] Dla bibliotek sprawdzono peerDependencies i ciężar.
-- [ ] Dla szablonów sprawdzono stos.
-- [ ] Zasób skopiowano do projektu, a nie edytowano w półce.
-
-## Notatka decyzyjna
-
-Wybór gotowca zapisz w notatce projektu w kilku wierszach:
-
-| Pole | Treść |
-|---|---|
-| Potrzeba | do czego zasób jest potrzebny |
-| Kandydaci | 2 do 3 pozycji z identyfikatorami |
-| Kryteria | peer, ciężar, typy, spójność |
-| Wybór | jedna pozycja i uzasadnienie |
-
-## Najczęstsze pytania
-
-**Czy mogę pobrać bibliotekę z internetu, skoro jest na półce?**
-Nie bez powodu. Najpierw użyj półki z `--prefer-offline`; pobranie z sieci jest decyzją wyjątkową.
-
-**Czy mogę zmienić plik w półce?**
-Nie. Skopiuj do projektu i zmieniaj kopię.
-
-**Co zrobić, gdy potrzebnej biblioteki nie ma?**
-Zgłoś brak w raporcie i dopiero wtedy rozważ dodanie do półki przez koordynatora zasobów.
-
-**Czy wynik jest zawsze aktualny?**
-Pomiary w tym skillu pochodzą z 02.10.2026. Liczby pozycji mogą się zmienić, dlatego w przepisach
-oczekiwane wartości dotyczą stałych komunikatów i stabilnych pozycji.
-
-## Słownik pojęć
-
-- **Półka:** katalog zasobów serwera w trybie tylko do odczytu.
-- **Manifest:** plik JSON opisujący pozycje zasobu (id, nazwa, ścieżka).
-- **peerDependencies:** zakresy wersji pakietów, które biblioteka oczekuje od projektu.
-- **Magazyn pnpm:** wspólne repozytorium pakietów, do którego prowadzą twarde dowiązania.
-- **Tier:** pole szablonu używane przy wyborze między kolekcją a Kit.
+- [ ] Karta zestawu wyprowadzona z idei; trzy pytania (zamiana nazwy, zdanie idei, jeden głos) zaliczone.
+- [ ] Każdy arkusz obejrzany narzędziem Read; wybór ma powód w jednym zdaniu.
+- [ ] Krój: 18/18 polskich liter na pliku z projektu; para, nie pojedynczy krój; WOFF2 po instancji i podzbiorze.
+- [ ] Ikony z jednego zestawu, jedna grubość i siatka (`sprawdz-zestaw.py` = ZGODNY).
+- [ ] Zdjęcia w wariantach AVIF/WebP/JPG, hero do 200 KB, plik opisu `.txt` obok.
+- [ ] W projekcie tylko kopie; nic nie zmieniono w `/danaco-nexus/danaco-programs/zasoby`.
+- [ ] Wybory zapisane w `docs/zasoby.md`; pliki próbne z `$TMPDIR` usunięte.
 
 ## Pliki paczki
 
-- `references/ocena-biblioteki-npm.md`: sięgnij po nią, gdy wybierasz bibliotekę spośród kandydatów,
-  instalacja zgłasza ostrzeżenie o peerDependencies albo trzeba zainstalować pakiet z półki bez sieci.
-- `references/szablony-i-multimedia.md`: sięgnij po nią, gdy oceniasz szablon strony, kopiujesz model 3D,
-  animację lub dźwięk do projektu.
-- `scripts/ocen-pakiet.sh`: uruchom go na identyfikatorach z `danaco-zasoby`, żeby dostać kartę pakietu
-  (wersja, ESM, zależności, peer, typy, rozmiar).
-- `scripts/zasoby-szukaj.sh`: uruchom go jako obejście, gdy `danaco-zasoby` nie działa, żeby przeszukać
-  manifesty bezpośrednio przez `jq`.
+- `references/przeplyw-pracy.md`: sięgnij na początku zadania z obrazami, ikonami lub pismem; kolejność
+  siedmiu kroków i decyzje na krawędziach.
+- `references/dobor-do-koncepcji.md`: sięgnij po sformułowaniu idei; karta zestawu, tabela charakteru marki
+  i filtrów, test koncepcji zestawu.
+- `references/kroje-pary-i-glify.md`: sięgnij przy wyborze pisma; para krojów, pokrycie glifów, skala,
+  pomiary podzbiorów WOFF2.
+- `references/ikony-jeden-styl.md`: sięgnij przy wyborze ikon; pomiar zestawów (grubość, siatka), dobór do
+  idei, test jednego głosu.
+- `references/zdjecia-ilustracje-tekstury.md`: sięgnij przy zdjęciach, ilustracjach, tłach, 3D i Lottie;
+  kryteria wyboru, pomiary AVIF/WebP, podmiana koloru w SVG.
+- `references/ocena-arkusza.md`: sięgnij po zbudowaniu arkusza; pytania i progi odrzucenia.
+- `references/bledy-typowe-agenta.md`: sięgnij przed oddaniem lub gdy wynik jest „jakiś zwykły”.
+- `references/przyklad-pracownia-ceramiki.md`: sięgnij, gdy chcesz zobaczyć cały przepływ z liczbami.
+- `references/ocena-biblioteki-npm.md`: sięgnij przy wyborze biblioteki npm z półki.
+- `references/szablony-i-multimedia.md`: sięgnij przy szablonie strony, modelu 3D, animacji lub dźwięku.
+- `scripts/pokrycie-glifow.py`, `scripts/arkusz-pary.sh`, `scripts/arkusz-zdjec.sh`,
+  `scripts/sprawdz-zestaw.py`: narzędzia z tabeli „Narzędzia paczki”.
+- `scripts/ocen-pakiet.sh`, `scripts/zasoby-szukaj.sh`: karta biblioteki i obejście przez manifesty.
 
 ---
 
