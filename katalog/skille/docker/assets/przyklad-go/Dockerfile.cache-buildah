@@ -1,0 +1,20 @@
+# skill: docker
+# danaco-id: danaco-id-1211
+# program: docker
+# plik: assets/przyklad-go/Dockerfile.cache-buildah
+# Wariant z pamięcią kompilatora (--mount=type=cache): działa w buildah, NIE w docker build bez buildx.
+# Budowa: buildah build --layers -t localhost/NAZWA -f Dockerfile.cache-buildah .
+FROM docker.io/library/golang:1.25-alpine AS budowa
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /usluga .
+
+FROM scratch
+COPY --from=budowa /usluga /usluga
+USER 10001
+ENTRYPOINT ["/usluga"]
+
+# Skill `docker` · danaco-id-1211 · plik `assets/przyklad-go/Dockerfile.cache-buildah`
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/przyklad-go/Dockerfile.cache-buildah`

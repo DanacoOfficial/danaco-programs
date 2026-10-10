@@ -19,7 +19,8 @@ if [ -z "$zdarzenia" ]; then
   exit 0
 fi
 
-najstarsze=$(printf '%s\n' "$zdarzenia" | head -n 1 | cut -d'|' -f1)
+pierwszy_wiersz=${zdarzenia%%$'\n'*}
+najstarsze=${pierwszy_wiersz%%|*}
 echo "zdarzeń kontenerów w oknie: $(printf '%s\n' "$zdarzenia" | wc -l)"
 echo "najstarsze dostępne zdarzenie (czas uniksowy): $najstarsze"
 echo "zdarzeń exec (np. kontrole zdrowia): $(printf '%s\n' "$zdarzenia" | cut -d'|' -f2 | grep -c '^exec_' || true)"

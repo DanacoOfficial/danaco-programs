@@ -1,0 +1,53 @@
+# skill: docker
+# danaco-id: danaco-id-1211
+# program: docker
+# plik: assets/compose-wzorzec.yaml
+# Wzorzec stosu: usługa + pamięć podręczna (valkey), zależność na zdrowie, sekret z pliku, sieć wewnętrzna, wolumen.
+# Sprawdzenie: OBRAZ_USLUGI=obraz docker compose -f compose-wzorzec.yaml config --quiet
+# Uruchomienie próbne: docker compose -p k4-proba -f compose-wzorzec.yaml up -d --wait (plik sekretu 0444, patrz references/compose-stos.md)
+services:
+  usluga:
+    image: ${OBRAZ_USLUGI:?podaj nazwę obrazu usługi}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    environment:
+      HASLO_PLIK: /run/secrets/haslo_bazy
+    secrets: [haslo_bazy]
+    ports:
+      - "127.0.0.1:18081:8080"
+    networks: [frontend, backend]
+    depends_on:
+      pamiec:
+        condition: service_healthy
+  pamiec:
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - dane-pamieci:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+secrets:
+  haslo_bazy:
+    file: ./sekrety/haslo_bazy.txt
+networks:
+  frontend: {}
+  backend:
+    internal: true
+volumes:
+  dane-pamieci: {}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/compose-wzorzec.yaml`
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/compose-wzorzec.yaml`

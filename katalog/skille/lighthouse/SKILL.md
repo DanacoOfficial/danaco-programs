@@ -1,6 +1,6 @@
 ---
 name: lighthouse
-description: "Audytuje jedną stronę w Chrome for Testing bez okna (Lighthouse 13.4.1): wydajność i Core Web Vitals (LCP, FCP, TBT, CLS, Speed Index), dostępność, dobre praktyki, SEO i agentic-browsing; raporty HTML, JSON i CSV, profile telefonu i komputera, raport po polsku, zbieranie artefaktów raz i ocena wiele razy (-G, -A), nagłówki sesji, blokowanie skryptów, podłączenie do działającego Chrome. Używaj zawsze, gdy pada: audyt strony, Core Web Vitals, wynik Lighthouse, dlaczego strona wolno się ładuje, SEO i dostępność strony przed oddaniem klientowi — także gdy użytkownik nie wymienia Lighthouse. Cały serwis zbada unlighthouse, progi i historię w CI lhci."
+description: "Mierzy i poprawia jakość strony maszynowo (Lighthouse 13.4.1 w Chrome for Testing, bez okna): Core Web Vitals (LCP, CLS, TBT jako zastępnik INP, FCP, Speed Index), dostępność, SEO, dobre praktyki, agentic-browsing. Uczy pętli zmierz, popraw, zmierz: budżet z progami, mediana 3–5 przebiegów na obciążonym serwerze, ranking napraw wg punktów do zdobycia, różnica przed i po z bramką, zrzut oglądany oczami. Raporty HTML, JSON, CSV, profile telefonu i komputera, ocena z artefaktów (-G, -A). Używaj zawsze, gdy pada: audyt strony, Core Web Vitals, wynik Lighthouse, strona wolna, popraw wydajność, SEO i dostępność przed oddaniem — także bez nazwy Lighthouse. Cały serwis: unlighthouse; bramka i progi w CI: lhci."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie lighthouse; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,11 +11,41 @@ metadata:
   wersja-programu: "13.4.1"
 ---
 
-# lighthouse — audyt jednej strony
+# lighthouse — mierz stronę zamiast zgadywać
 
 Lighthouse otwiera stronę w Chrome bez okna i ocenia ją w pięciu kategoriach (wynik 0–1 z listą
 audytów i zaleceń): wydajność, dostępność (podzbiór reguł axe), dobre praktyki, SEO i
 agentic-browsing. Raport HTML jest dowodem dla klienta, JSON — danymi do porównań i bramek.
+
+Ta paczka uczy to, czego agent sam nie robi: nie poprawiać wydajności „z głowy”, tylko mierzyć, brać
+poprawki z rankingu punktów, mierzyć ponownie i pokazać różnicę. Agent bez metody minifikuje CSS i
+dodaje `loading="lazy"` do wszystkich obrazów; z metodą najpierw widzi, że 27 punktów leży w jednym zadaniu
+JavaScript, 25 w zdjęciu głównym, 17 w pasku wstawianym skryptem (przykład: `references/przyklad-petli-sklep.md`,
+wynik 31 → 100 w trzech poprawkach).
+
+## Jak myśleć o zadaniu
+
+1. **Cel to liczby, nie „szybciej”.** Budżet: wydajność ≥ 90, LCP ≤ 2500 ms, CLS ≤ 0,1, TBT ≤ 200 ms
+   (`assets/budzet.json`, uzasadnienie w `references/kryteria-jakosci.md`).
+2. **Jedna liczba to nie pomiar.** Na obciążonym serwerze ta sama strona dała 31–48. Decyduje mediana
+   z 3–5 przebiegów i widoczny rozrzut.
+3. **Poprawka ma hipotezę z audytu.** Bez wskazanego audytu to zgadywanie, które psuje inne metryki.
+4. **Wygląd to część wyniku.** Szybka strona, która straciła zdjęcie lub układ, jest regresją, której
+   Lighthouse nie zobaczy: zrzut po zmianach oglądasz oczami (`playwright`, `backstop`).
+
+## Przepływ pracy (pełny opis: `references/przeplyw-pracy.md`)
+
+```bash
+scripts/mediana.py URL przed.json --przebiegi 5      # pomiar bazowy: mediana, min, max
+lighthouse URL --output=json --output-path=r.json --chrome-flags="--headless --no-sandbox" --quiet
+scripts/przyczyny.py r.json                           # ranking: punkty do zdobycia i sprawcy
+#   ...jedna poprawka (rodzina przyczyn), potem:
+scripts/mediana.py URL po.json --przebiegi 5
+scripts/roznica.py przed.json po.json --budzet assets/budzet.json   # kod 1: próg lub regresja
+```
+
+Powtarzaj od rankingu, aż budżet jest spełniony albo żadna pozycja nie ma więcej niż 2 punkty.
+Oddajesz tabelę przed i po, raport HTML telefonu i komputera, zrzut oglądany oczami.
 
 ## Na tym serwerze
 
@@ -52,7 +82,7 @@ agentic-browsing. Raport HTML jest dowodem dla klienta, JSON — danymi do poró
 
 `scripts/strony-probne.py KATALOG` zakłada `zla.html` (skrypt blokujący, obraz 1 MB bez `alt`, brak
 `lang`, `charset` i opisu, słaby kontrast) i poprawioną `dobra.html`; `scripts/serwer-stron.sh`
-serwuje je na 127.0.0.1. Wydajność na wspólnym serwerze waha się o kilka punktów — przepisy
+serwuje je na 127.0.0.1. Wydajność na wspólnym serwerze waha się nawet o kilkanaście punktów — przepisy
 sprawdzają kategorie stabilne.
 
 ### Audyt i nieudane audyty z JSON
@@ -139,6 +169,50 @@ python3 -c 'import json; d=json.load(open("pl.json")); print(d["categories"]["ac
 Z `--ignore-status-code` Lighthouse oceni samą stronę błędu (kod 0). Skrypty opieraj na
 identyfikatorach audytów, nie na przetłumaczonych tytułach.
 
+### Pętla: różnica przed i po z budżetem
+
+```bash przepis
+# limit: 300
+python3 "$SKILL_DIR/scripts/sklep-wydajnosc.py" s > /dev/null
+P=$(sh "$SKILL_DIR/scripts/serwer-stron.sh" s); trap 'kill "$(cat s/serwer.pid)"' EXIT
+python3 "$SKILL_DIR/scripts/mediana.py" "http://127.0.0.1:$P/przed/index.html" przed.json --przebiegi 3 > /dev/null
+python3 "$SKILL_DIR/scripts/mediana.py" "http://127.0.0.1:$P/po/index.html" po.json --przebiegi 3 > /dev/null
+python3 "$SKILL_DIR/scripts/roznica.py" przed.json po.json --budzet "$SKILL_DIR/assets/budzet.json" > r.txt; echo "kod=$?"
+python3 "$SKILL_DIR/scripts/roznica.py" po.json przed.json --budzet "$SKILL_DIR/assets/budzet.json" > odwrotna.txt || echo "odwrotna=$?"
+grep -q 'BŁĄD' odwrotna.txt && echo "odwrotna z bledami"
+python3 -c '
+import json
+a=json.load(open("przed.json"))["metryki"]; b=json.load(open("po.json"))["metryki"]
+print("lcp przed ponad 5 s:", a["lcp_ms"]["mediana"] > 5000)
+print("lcp po w budzecie:", b["lcp_ms"]["mediana"] <= 2500, "cls po w budzecie:", b["cls"]["mediana"] <= 0.1, "tbt po w budzecie:", b["tbt_ms"]["mediana"] <= 200)'
+# oczekiwane: kod=0
+# oczekiwane: odwrotna=1
+# oczekiwane: odwrotna z bledami
+# oczekiwane: lcp przed ponad 5 s: True
+# oczekiwane: lcp po w budzecie: True cls po w budzecie: True tbt po w budzecie: True
+```
+
+Odwrócona kolejność (po jako baza, przed jako wynik) musi dać kod 1 i błędy: bramka reaguje na
+regresję i przekroczony budżet, nie tylko przepuszcza. Pierwszy plik to mediana, nie pojedynczy pomiar.
+
+### Ranking napraw z jednego raportu
+
+```bash przepis
+# limit: 300
+python3 "$SKILL_DIR/scripts/sklep-wydajnosc.py" s > /dev/null
+P=$(sh "$SKILL_DIR/scripts/serwer-stron.sh" s); trap 'kill "$(cat s/serwer.pid)"' EXIT
+nice -n 10 lighthouse "http://127.0.0.1:$P/przed/index.html" --only-categories=performance --output=json --output-path=./r.json --chrome-flags="--headless --no-sandbox" --quiet
+python3 "$SKILL_DIR/scripts/przyczyny.py" r.json
+# oczekiwane: DO ZDOBYCIA
+# oczekiwane: total-blocking-time
+# oczekiwane: ELEMENT LCP: body > main > img.glowne
+# oczekiwane: PRZESUNIĘCIE
+# oczekiwane: DŁUGIE ZADANIE
+```
+
+Sprawcy z selektorami, nie ogólniki: element LCP, obraz do odchudzenia, element przesuwający układ,
+długie zadanie z czasem startu.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Co zrobić |
@@ -158,10 +232,25 @@ Audytuj wersję produkcyjną (`vite build` i `vite preview`), nie serwer dewelop
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [scripts/strony-probne.py](scripts/strony-probne.py) | gdy potrzebujesz strony z typowymi błędami i jej poprawionej wersji do prób |
-| [scripts/serwer-stron.sh](scripts/serwer-stron.sh) | gdy serwujesz pliki lokalne do audytu na 127.0.0.1 |
-| [scripts/nieudane-audyty.py](scripts/nieudane-audyty.py) | gdy z raportu JSON chcesz listę nieudanych audytów z wagą i bramkę progową |
-| [references/pomiar-i-zaawansowane.md](references/pomiar-i-zaawansowane.md) | gdy chodzi o Core Web Vitals, profile, rozrzut, sesje, blokowanie skryptów, wspólny Chrome, Node API, agentic-browsing, SEO |
+| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | od zlecenia do tabeli przed i po: kroki, pomiar na obciążonym serwerze |
+| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | progi metryk i wagi, budżet, lista kontrolna oddania, wynik dobry mimo słabej treści |
+| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | przed pierwszym audytem i gdy wynik „nie ma sensu”: 17 błędów z poprawkami |
+| [references/diagnoza.md](references/diagnoza.md) | metryka wskazana w rankingu, a nie wiadomo co zrobić: objaw, przyczyna, naprawa |
+| [references/przyklad-petli-sklep.md](references/przyklad-petli-sklep.md) | zobaczyć pętlę na liczbach: sklep, wynik 31 → 100 |
+| [references/integracje.md](references/integracje.md) | CI z lhci, odesłania do playwright, backstop, tailwindcss, bramka, python-ocena, unlighthouse, sitespeed.io |
+| [references/pomiar-i-zaawansowane.md](references/pomiar-i-zaawansowane.md) | Core Web Vitals, profile, sesje, blokowanie skryptów, wspólny Chrome, Node API, agentic-browsing, SEO |
+| [scripts/mediana.py](scripts/mediana.py) | pomiar: N przebiegów po kolei, mediana, min, max do JSON |
+| [scripts/roznica.py](scripts/roznica.py) | porównanie przed i po z budżetem; kod 1 przy regresji lub przekroczeniu |
+| [scripts/przyczyny.py](scripts/przyczyny.py) | ranking napraw z raportu JSON: punkty do zdobycia i konkretni sprawcy |
+| [scripts/sklep-wydajnosc.py](scripts/sklep-wydajnosc.py) | strona sklepu w wersji przed i po do ćwiczenia pętli |
+| [scripts/strony-probne.py](scripts/strony-probne.py) | strona z błędami dostępności i SEO oraz poprawiona |
+| [scripts/serwer-stron.sh](scripts/serwer-stron.sh) | serwowanie plików lokalnych do audytu na 127.0.0.1 |
+| [scripts/nieudane-audyty.py](scripts/nieudane-audyty.py) | lista nieudanych audytów z raportu JSON i bramka progowa kategorii |
+| [assets/budzet.json](assets/budzet.json) | wzorcowy budżet wydajności dla `roznica.py` |
+
+Zazębienia: `playwright` (zrzut i interakcje), `backstop` (regresja wizualna po poprawkach),
+`tailwindcss` (poprawki kontrastu i odstępów), `bramka` (gotowość kodu), `lhci` (CI), `unlighthouse`
+(cały serwis), `sitespeed.io` (wodospad i wideo) — opis w `references/integracje.md`.
 
 ---
 

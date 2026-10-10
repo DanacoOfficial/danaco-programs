@@ -1,0 +1,12 @@
+{
+  "_danaco": "skill: lighthouse · danaco-id: danaco-id-1034 · program: lighthouse · plik: assets/budzet.json",
+  "opis": "Budżet wydajności dla scripts/roznica.py (mediany z scripts/mediana.py): wydajnosc to minimum, pozostałe klucze to maksima; lcp_ms, fcp_ms, tbt_ms, si_ms w milisekundach, waga_b w bajtach.",
+  "wydajnosc": 90,
+  "lcp_ms": 2500,
+  "fcp_ms": 1800,
+  "cls": 0.1,
+  "tbt_ms": 200,
+  "si_ms": 3400,
+  "waga_b": 500000,
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill lighthouse · danaco-id-1034 · plik assets/budzet.json"
+}

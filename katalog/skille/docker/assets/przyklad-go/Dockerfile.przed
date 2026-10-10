@@ -1,0 +1,16 @@
+# skill: docker
+# danaco-id: danaco-id-1211
+# program: docker
+# plik: assets/przyklad-go/Dockerfile.przed
+# Punkt odniesienia "przed": jednoetapowy obraz z kompilatorem (1,44 GB, 8505 podatności) — do porównań pomiarowych.
+FROM golang:1.24
+WORKDIR /src
+COPY . .
+RUN go build -o /usr/local/bin/usluga .
+EXPOSE 8080
+CMD /usr/local/bin/usluga
+
+# Skill `docker` · danaco-id-1211 · plik `assets/przyklad-go/Dockerfile.przed`
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/przyklad-go/Dockerfile.przed`

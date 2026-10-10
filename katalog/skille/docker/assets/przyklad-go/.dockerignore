@@ -1,0 +1,12 @@
+# skill: docker
+# danaco-id: danaco-id-1211
+# program: docker
+# plik: assets/przyklad-go/.dockerignore
+.git
+*.md
+Dockerfile*
+*.env
+sekrety
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `docker` · danaco-id-1211 · plik `assets/przyklad-go/.dockerignore`

@@ -1,8 +1,8 @@
 ---
 name: docker
-description: "docker: klient demona Docker 29.1.3 (docker.io) do diagnozy kontenerów na hoście danaco-nexus i przez SSH na danaco-server: lista i stan kontenerów (ps -a --format), inspect (State, RestartCount, Health, OOMKilled, kod wyjścia), dzienniki kontenera (logs --since --tail), zużycie zasobów (stats --no-stream), zajętość dysku (system df), zdarzenia (events --since --until) i projekty Compose (compose ls, compose ps, compose config). Sięgaj po ten skill przy zleceniach: dlaczego kontener się restartuje, kontener niezdrowy albo zabity przez OOM, co zajmuje miejsce w dockerze, pokaż logi kontenera, które projekty compose działają, sprawdź plik compose. Operacje zmieniające (rm, prune, restart, stop, compose down) wolno tylko opisać jako ostrzeżenie, nie wykonywać; kontenery rootless bez demona to osobny program podman."
+description: "docker 29.1.3 (demon, Compose 2.40.3): trening budowy obrazów i stosów oraz diagnoza kontenerów. Uczy wykonać pracę, której agent nie zrobi z głowy: Dockerfile wieloetapowy do małego obrazu (zmierzone: 1,44 GB i 8505 podatności przed, 8,7 MB i 13 po), compose z zależnościami na zdrowie i kontrolą zdrowia, sekrety poza obrazem, wolumeny i sieci wewnętrzne, pamięć budowy (buildah z pamięcią kompilatora, bo docker build nie ma tu buildx), pomiar rozmiaru, czasu i podatności przed i po, kontrola hadolint i skan trivy. Diagnozuje też kontenery: restarty, kod wyjścia, OOM, zdrowie, dzienniki, zasoby, system df, projekty compose, danaco-server przez SSH. Używaj przy „zrób Dockerfile”, „dockeryzuj”, „stos compose”, „zmniejsz obraz”, „dlaczego kontener pada”. Proxy i TLS to caddy, wdrożenie na maszyny ansible-playbook, skan trivy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie docker, konto admin w grupie docker (bez sudo); danaco-server: ssh danaco-server docker (ta sama wersja 29.1.3); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie docker, konto admin w grupie docker (bez sudo); budowa i pomiary wymagają hadolint, trivy, jq, bc; danaco-server: ssh danaco-server docker (ta sama wersja 29.1.3); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-1211
   program: docker
@@ -11,21 +11,117 @@ metadata:
   wersja-programu: "29.1.3"
 ---
 
-# docker — diagnoza kontenerów na hoście
+# docker — budowa obrazów i stosów, diagnoza kontenerów
 
-Polecenie `docker` to klient demona `dockerd`. Na serwerach Danaco służy asystentowi diagnostyki do
-odpowiedzi na pytania: które kontenery działają, które padły i dlaczego, czy kontener jest zdrowy, czy
-zabił go brak pamięci (OOM), co pisze w dziennikach, ile zasobów zużywa i co zajmuje miejsce na dysku.
+Model piszący Dockerfile z głowy oddaje jednoetapowy obraz z kompilatorem, działający jako root, bez kontroli zdrowia,
+z sekretem w `ENV` i bez żadnego pomiaru. Na usłudze testowej w Go taki obraz miał **1,44 GB i 8505 podatności**; ten sam
+program zbudowany według tej paczki ma **8,7 MB i 13 podatności** (165 razy mniej, 650 razy mniej), działa jako
+użytkownik 10001 i ma kontrolę zdrowia. Różnicę robi metoda: zbuduj, zmierz, popraw, wybierz — z progami liczbowymi,
+a nie z przekonania, że „jest dobrze”.
 
-Najważniejsza wiedza: na tym hoście kontenery należą do projektów produkcyjnych i przedsionkowych
-(Compose), więc diagnoza jest **wyłącznie odczytem**. Polecenia zmieniające stan (`docker rm`, `docker
-stop`, `docker restart`, `docker system prune`, `docker compose down`) opisujesz Właścicielowi jako
-ostrzeżenie z przewidywanym skutkiem, ale ich nie wykonujesz. Druga rzecz: `docker events` sięga tylko do
-bufora demona (około 256 ostatnich zdarzeń), który kontrole zdrowia zapełniają w ciągu minut; historię
-awarii czytasz z `docker inspect` (`FinishedAt`, `ExitCode`) i z dziennika usługi `docker` w journalu.
+Paczka ma dwie części. **Część A (poniżej)** uczy budować obrazy i stosy: Dockerfile wieloetapowy, compose z zależnościami,
+sekrety, wolumeny, sieci, pamięć budowy, pomiar, skan i kontrola. **Część B (od rozdziału 1)** uczy diagnozować kontenery,
+które już działają: stan, restarty, OOM, dzienniki, dysk. Ta część jest wyłącznie odczytem.
 
-Ten plik jest rdzeniem paczki: mówi, kiedy użyć `docker`, jak czytać stan, jakie są pułapki i gdzie są
-szczegóły. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczki” na końcu.
+# Część A: budowa i wdrożenie
+
+## A1. Zasady pracy na tym serwerze
+
+- Demon `docker` obsługuje usługi i produkty. Wszystko próbne nazywaj z prefiksem (`k4-`, `proba-`) i sprzątaj:
+  `docker compose -p NAZWA down -v`, `docker rm -f`, `docker rmi` własnych obrazów. Cudzych obiektów nie ruszasz.
+- Budowa to ciężka próba: kompilacja, pobieranie, skan. Jedna naraz, nie równolegle z innymi.
+- `docker build` ma tu starszy silnik (brak `buildx`): `RUN --mount` i `# syntax=` nie działają. Pamięć kompilatora i
+  sekrety budowy daje `buildah build --layers` (`references/budowa-i-pamiec.md`).
+- Maszyny innych systemów to `danaco-srodowisko`, nie Docker. Jednorazowy kontener bez demona: `podman run --rm`.
+- Sekrety (hasła, klucze) nie trafiają do obrazu, historii warstw ani odpowiedzi; sprawdzasz obecność, nie wartość.
+
+## A2. Pętla pracy
+
+1. Rozpoznaj: język, port, ścieżka zdrowia, miejsca zapisu, zależności, nazwy sekretów (`references/przeplyw-pracy.md`).
+2. Zmierz punkt „przed”: `scripts/pomiar-obrazu.sh KONTEKST DOCKERFILE k4-przed --bez-pamieci`.
+3. Napisz Dockerfile ze wzorca `assets/przyklad-go/Dockerfile` i `.dockerignore`; `hadolint --no-color`.
+4. Zmierz „po”; porównaj z progami `references/kryteria-jakosci.md`; popraw to, co ich nie spełnia.
+5. `scripts/kontrola-obrazu.sh Dockerfile OBRAZ`: hadolint, trivy config, użytkownik, zdrowie, HIGH i CRITICAL z poprawką.
+6. Stos: `assets/compose-wzorzec.yaml`, `docker compose -p k4-proba up -d --wait`, dowód zdrowia i odpowiedzi usługi, `down -v`.
+7. Raport: tabela przed/po, wynik bramki, co niesprawdzone, lista usuniętych obiektów próby.
+
+## A3. Pięć decyzji, które zmieniają wynik
+
+| Decyzja | Dobry wybór | Zmierzony efekt |
+|---|---|---|
+| obraz końcowy | `scratch` lub `distroless` dla statycznego binarium, `alpine` gdy potrzebna powłoka | 1,44 GB → 8,7 MB |
+| kolejność warstw | manifest zależności, instalacja, dopiero kod | budowa bez zmian 0,1 s |
+| kompilator | najnowsza łatka języka (podatności `stdlib` wchodzą do binarium) | 42 → 13 podatności po zmianie 1.24 na 1.25 |
+| pamięć kompilatora | `buildah build --layers` z `--mount=type=cache` | zmiana kodu: 8–14 s → 2 s |
+| sekrety | `secrets:` z pliku i zmienna `NAZWA_PLIK` | zero trafień w `docker history` i `trivy --scanners secret` |
+
+## A5. Przepisy części A
+
+Pierwsze trzy przepisy tylko czytają pliki paczki i nie zmieniają demona. Dwa ostatnie budują i uruchamiają obiekty próby, więc
+są opisane bez uruchamiania w teście paczki; wykonywane na żądanie zlecenia.
+
+```bash przepis
+hadolint --no-color $SKILL_DIR/assets/przyklad-go/Dockerfile && echo "dockerfile: czysto"
+hadolint --no-color $SKILL_DIR/assets/przyklad-go/Dockerfile.przed || echo "przed: uwagi kod=$?"
+# oczekiwane: dockerfile: czysto
+# oczekiwane: DL3025
+# oczekiwane: przed: uwagi kod=1
+```
+
+```bash przepis
+# opcja-spoza-pomocy: --quiet — pomoc podpolecenia: docker compose config --help
+OBRAZ_USLUGI=k4-po docker compose -f $SKILL_DIR/assets/compose-wzorzec.yaml config --quiet && echo "compose poprawny"
+OBRAZ_USLUGI=k4-po docker compose -f $SKILL_DIR/assets/compose-wzorzec.yaml config | grep -E 'host_ip|internal|condition'
+# oczekiwane: compose poprawny
+# oczekiwane: host_ip: 127.0.0.1
+# oczekiwane: condition: service_healthy
+```
+
+```bash przepis
+bash $SKILL_DIR/scripts/kontrola-obrazu.sh $SKILL_DIR/assets/przyklad-go/Dockerfile
+# oczekiwane: hadolint: czysto
+# oczekiwane: trivy config HIGH/CRITICAL: 0
+# oczekiwane: bramka obrazu: uwag 0
+```
+
+```bash przepis-bez-uruchomienia
+# powód: ciężka próba — buduje dwa obrazy w demonie i skanuje je trivy (około minuty, pobiera obrazy bazowe)
+cd $SKILL_DIR/assets/przyklad-go
+bash $SKILL_DIR/scripts/pomiar-obrazu.sh . Dockerfile.przed k4-przed --bez-pamieci
+bash $SKILL_DIR/scripts/pomiar-obrazu.sh . Dockerfile k4-po --bez-pamieci
+docker rmi k4-przed k4-po
+```
+
+```bash przepis-bez-uruchomienia
+# powód: uruchamia kontenery, sieci i wolumeny projektu próby w demonie
+# opcja-spoza-pomocy: --wait — pomoc podpolecenia: docker compose up --help
+cd $TMPDIR/k4-stos && mkdir -p sekrety && printf 'haslo-proby' > sekrety/haslo_bazy.txt && chmod 0444 sekrety/haslo_bazy.txt
+OBRAZ_USLUGI=k4-po docker compose -p k4-proba -f $SKILL_DIR/assets/compose-wzorzec.yaml up -d --wait
+curl -s 127.0.0.1:18081/
+OBRAZ_USLUGI=k4-po docker compose -p k4-proba -f $SKILL_DIR/assets/compose-wzorzec.yaml down -v
+```
+
+## A6. Pliki części A
+
+| Plik | Kiedy po niego sięgnąć |
+|---|---|
+| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | na początku zlecenia: kolejność kroków, gdzie wolno budować, rozwidlenia decyzji |
+| [references/dockerfile-wieloetapowy.md](references/dockerfile-wieloetapowy.md) | przy pisaniu Dockerfile: etapy, obraz końcowy, warstwy, użytkownik, zdrowie, tabela przed/po |
+| [references/compose-stos.md](references/compose-stos.md) | przy stosie compose: zależności ze zdrowiem, ograniczenia, uruchomienie próbne, pułapki |
+| [references/sekrety-i-siec.md](references/sekrety-i-siec.md) | gdy usługa ma hasła, dane na dysku albo łączy się z inną usługą |
+| [references/budowa-i-pamiec.md](references/budowa-i-pamiec.md) | gdy budowa jest wolna albo `--mount` zgłasza błąd; buildah z pamięcią kompilatora |
+| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | przed oddaniem: progi liczbowe i lista kontrolna |
+| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | po napisaniu pliku: 13 wzorców złych zapisów i kolejność diagnozy stosu |
+| [references/integracje.md](references/integracje.md) | gdy zlecenie dotyka kontroli, skanu, proxy, wdrożenia na maszyny (hadolint, trivy, bramka, caddy, ansible-playbook) |
+| [scripts/pomiar-obrazu.sh](scripts/pomiar-obrazu.sh) | gdy potrzebny wiersz przed/po: rozmiar, czas budowy, podatności |
+| [scripts/kontrola-obrazu.sh](scripts/kontrola-obrazu.sh) | jako bramka przed oddaniem obrazu |
+| [assets/przyklad-go/Dockerfile](assets/przyklad-go/Dockerfile), [Dockerfile.przed](assets/przyklad-go/Dockerfile.przed) | wzorzec wieloetapowy i punkt odniesienia „przed” do pomiarów |
+| [assets/przyklad-go/Dockerfile.cache-buildah](assets/przyklad-go/Dockerfile.cache-buildah) | gdy potrzebna pamięć kompilatora (buildah, nie docker build) |
+| [assets/przyklad-go/.dockerignore](assets/przyklad-go/.dockerignore) | przy każdym nowym Dockerfile: co wykluczyć z kontekstu |
+| [assets/przyklad-go/main.go](assets/przyklad-go/main.go), [go.mod](assets/przyklad-go/go.mod) | gdy potrzebna próbna usługa do pomiarów (podkomenda zdrowie, sekret z pliku) |
+| [assets/compose-wzorzec.yaml](assets/compose-wzorzec.yaml) | wzorzec stosu z zależnością na zdrowie, sekretem i siecią wewnętrzną |
+
+# Część B: diagnoza kontenerów
 
 ## 1. Do czego służy `docker` w diagnostyce
 
@@ -49,7 +145,8 @@ szczegóły. Pliki tematyczne i skrypty są wymienione w sekcji „Pliki paczki�
 | Reguły zapory, które tworzy docker | `nft`, `iptables` (sudo) | docker tylko je zakłada, nie pokazuje |
 | Zajętość katalogu danych dockera na dysku | `dust`, `du` (sudo) | `system df` liczy logicznie, nie bloki |
 | Podatności obrazu | `trivy` | docker nie skanuje obrazów |
-| Uruchomienie własnej próby w kontenerze | `podman` | nie zakładaj kontenerów w demonie produkcyjnym |
+| Jednorazowy kontener rootless, bez demona | `podman` | bez wpisu w demonie usług |
+| Budowa obrazu z pamięcią kompilatora | `buildah` | `RUN --mount=type=cache`, brak `buildx` w docker (część A) |
 
 ## 3. Instalacja i ścieżki na serwerze
 
@@ -158,7 +255,7 @@ Tabela kodów wyjścia, sygnałów i przyczyn: `references/diagnoza-kontenerow.m
    `0.0.0.0` w pliku Compose wystawia usługę na świat mimo zapory.
 8. **`docker system df` nie mówi, ile zajmuje katalog na dysku** — warstwy współdzielone liczy raz,
    dzienniki kontenerów pomija. Do bloków dyskowych: `sudo dust /danaco-nexus/danaco-cache/docker`.
-9. **Nie zakładaj kontenerów prób w demonie produkcyjnym.** Do prób służy `podman` (rootless).
+9. **Obiekty próby z prefiksem i sprzątaniem.** Próby budowy z części A nazywaj `k4-` lub `proba-` i usuwaj; jednorazowe kontenery rootless to `podman`.
 
 Więcej pułapek z objawami: `references/diagnoza-kontenerow.md` i `references/zajetosc-i-operacje.md`.
 
@@ -362,20 +459,7 @@ skutkiem; szczegóły w `references/zajetosc-i-operacje.md`.
 6. Okno czasu zdarzeń porównano z faktycznym początkiem bufora (`zdarzenia-okno.sh`).
 7. Żadne polecenie zmieniające nie zostało wykonane; zalecenia są w raporcie.
 
-## 15. Scenariusze zleceń
-
-| Zlecenie | Co zrobić |
-|---|---|
-| „Dlaczego kontener się restartuje?” | `inspect` (`RestartCount`, `ExitCode`), `logs --tail 100`, polityka restartu |
-| „Kontener zabity przez OOM?” | `inspect` (`OOMKilled`, `HostConfig.Memory`), `stats --no-stream`, `sudo journalctl -k` |
-| „Co zajmuje miejsce w dockerze?” | `system df`, `system df -v`, lista obrazów bez kontenerów; zalecenie, bez `prune` |
-| „Pokaż logi kontenera X z rana” | `logs --since … --until … -t X` |
-| „Które projekty compose działają?” | `compose ls -a`, `compose -p P ps -a` |
-| „Czy ten plik compose jest poprawny?” | `compose -f plik config --quiet`, `config --services` |
-| „Czy usługa jest wystawiona na świat?” | `docker port`, `compose config` (`host_ip`), reguły w skillu `nft` |
-| „To samo na danaco-server” | te same polecenia przez `ssh danaco-server` |
-
-## 16. Praca na danaco-server
+## 15. Praca na danaco-server
 
 Na danaco-server jest ten sam `docker` 29.1.3 i Compose 2.40.3; konto `admin` należy tam do grupy
 `docker`, więc polecenia odczytu działają przez SSH bez sudo:
@@ -384,67 +468,17 @@ dziennika `json-file` (10m × 3), `live-restore` włączone (restart demona nie 
 katalog danych `/danaco-server/danaco-cache/containers/docker`. Szczegóły i zestaw poleceń:
 `references/compose-i-danaco-server.md`.
 
-## 17. Raport z diagnozy
-
-Raport dla Właściciela zawiera: host, czas odczytu (UTC), liczbę kontenerów (razem, działające, z
-problemem), dla każdego problemu nazwę, projekt Compose, stan, kod wyjścia, OOM, liczbę restartów, czas
-zakończenia, fragment dziennika i wniosek; zajętość dysku; zalecenia z opisem skutku i ryzyka oraz
-wyraźną informację, że żadna operacja zmieniająca nie została wykonana.
-
-## 18. Czego nie robić
+## 16. Czego nie robić
 
 - Nie wykonuj `docker rm`, `stop`, `restart`, `kill`, `prune`, `compose down`, `compose up`.
-- Nie uruchamiaj kontenerów prób w demonie produkcyjnym (`docker run`); do prób jest `podman`.
+- W diagnozie nie uruchamiaj `docker run` ani nie zakładaj obiektów; obiekty próby z części A mają prefiks i są sprzątane.
 - Nie uruchamiaj `docker events` ani `docker logs -f` bez warunku końca.
 - Nie czytaj `docker inspect` całego kontenera do raportu bez filtra: zawiera zmienne środowiska, w
   tym hasła i tokeny. Wybieraj pola szablonem i nie przepisuj wartości `Config.Env`.
 - Nie zmieniaj `/etc/docker/daemon.json` ani grup kont.
 - Nie wnioskuj o awarii z samego `unhealthy` zatrzymanego kontenera.
 
-## 19. Kolejność działań przy każdym zleceniu
-
-1. Ustal host (danaco-nexus lokalnie, danaco-server przez SSH) i okno czasu problemu.
-2. `przeglad-kontenerow.sh --tylko-problemy` — lista kandydatów.
-3. Dla każdego kandydata `inspect` wybranych pól i `logs --tail`.
-4. Przy podejrzeniu pamięci `stats --no-stream` i limit z `HostConfig.Memory`.
-5. Przy pytaniu o historię dziennik usługi `docker` (sudo), nie `events`.
-6. Zajętość dysku `system df`, przy potrzebie `-v`.
-7. Raport z wnioskami i zaleceniami bez wykonywania zmian.
-
-## 20. Dane i miejsca zapisu
-
-| Rzecz | Gdzie |
-|---|---|
-| raporty i zrzuty pól `inspect` | katalog projektu albo `$TMPDIR` |
-| skrypty robocze | katalog sesji `$DANACO_SESJA/robocze` |
-| dane demona | `/danaco-nexus/danaco-cache/docker` — tylko odczyt, przez polecenia `docker` |
-| katalog domowy konta `~` | zamknięty do zapisu |
-| `/danaco-nexus/danaco-programs` | tylko odczyt |
-
-## 21. Pytania i odpowiedzi
-
-**Czy `docker ps` bez `-a` wystarczy?** Nie. Pokazuje tylko działające kontenery, a diagnoza zwykle
-dotyczy tych, które się zatrzymały.
-
-**Skąd wiem, kiedy kontener padł?** Z `.State.FinishedAt` w `docker inspect` (czas UTC). Bufor
-`docker events` zwykle już tego nie pamięta.
-
-**Czy `docker logs` czyta dziennik zatrzymanego kontenera?** Tak, dopóki kontener istnieje. Po
-`docker rm` dziennik znika razem z nim.
-
-**Czy `docker stats` obciąża serwer?** Jedna próbka `--no-stream` jest lekka. Bez tej opcji polecenie
-odświeża wynik bez końca i zawiesza sesję.
-
-**Czy mogę zrobić `docker system prune`, skoro jest 16 GB do odzyskania?** Nie samodzielnie. Opisz w
-raporcie, co zostanie usunięte, i zostaw decyzję Właścicielowi.
-
-**Czy `podman ps` pokaże te same kontenery?** Nie. `podman` ma własny magazyn per konto i nie widzi
-kontenerów demona `docker`.
-
-**Jak sprawdzić, który plik Compose uruchomił projekt?** `docker compose ls -a --format json`, pole
-`ConfigFiles`; po kilku wdrożeniach lista może zawierać pliki kilku wersji.
-
-## 22. Pliki paczki
+## 17. Pliki diagnozy
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
