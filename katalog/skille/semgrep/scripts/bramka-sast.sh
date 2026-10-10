@@ -7,7 +7,8 @@
 # wykrytych w katalogu, dokłada generic/secrets i reguły własne Danaco, skanuje także pliki
 # nieśledzone przez git, scala trafienia wielu reguł w tej samej linii, wypisuje podsumowanie.
 # Użycie: bramka-sast.sh KATALOG [--blokuj ERROR|WARNING|INFO] [--wlasne KATALOG_REGUŁ|--bez-wlasnych]
-#                        [--baseline REF_GIT] [--sarif plik.sarif] [--wyniki wyniki/semgrep] [--pokaz]
+#                        [--wyklucz-reguly a,b] [--baseline REF_GIT] [--sarif plik.sarif] [--wyniki wyniki/semgrep] [--pokaz]
+#   --wyklucz-reguly a,b: usuń z wyniku (JSON, SARIF, kod wyjścia) reguły o tych sufiksach identyfikatora (strojenie po pomiarze: references/falszywe-trafienia.md)
 #   --baseline REF: tylko NOWE trafienia względem rewizji (tryb PR; wymaga repozytorium git)
 #   --pokaz: wypisz zestawy reguł i zakończ
 # Kody: 0 brak trafień o wadze >= --blokuj (domyślnie ERROR), 1 są, 3 błąd uruchomienia.
@@ -15,11 +16,11 @@ set -uo pipefail
 KAT="${1:?podaj katalog}"; shift
 R=/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/reguly
 TU="$(dirname "$(realpath "$0")")"
-BLOKUJ=ERROR; WLASNE="$TU/../assets/reguly-danaco"; BASE=""; SARIF=""; WYN="wyniki/semgrep"; POKAZ=0
+BLOKUJ=ERROR; WLASNE="$TU/../assets/reguly-danaco"; BASE=""; WYKLR=""; SARIF=""; WYN="wyniki/semgrep"; POKAZ=0
 while [ $# -gt 0 ]; do case "$1" in
   --blokuj) BLOKUJ="$2"; shift 2;; --wlasne) WLASNE="$2"; shift 2;; --bez-wlasnych) WLASNE=""; shift;;
   --baseline) BASE="$2"; shift 2;; --sarif) SARIF="$2"; shift 2;; --wyniki) WYN="$2"; shift 2;;
-  --pokaz) POKAZ=1; shift;; *) echo "nieznana opcja $1"; exit 3;; esac; done
+  --wyklucz-reguly) WYKLR="$2"; shift 2;; --pokaz) POKAZ=1; shift;; *) echo "nieznana opcja $1"; exit 3;; esac; done
 [ -d "$KAT" ] || { echo "brak katalogu $KAT"; exit 3; }
 WYKL=(--exclude node_modules --exclude .venv --exclude venv --exclude dist --exclude build --exclude vendor --exclude '*.min.js')
 ma() { find "$KAT" \( -name node_modules -o -name .venv -o -name venv -o -name vendor -o -name .git -o -name dist \) -prune -o -type f \( "$@" \) -print -quit | grep -q .; }
@@ -32,7 +33,8 @@ if ma -name '*.py'; then CFG+=("$R/python/lang" "$R/python/requests" "$R/python/
   zawiera '*.py' '^\s*(from|import) sqlalchemy' && CFG+=("$R/python/sqlalchemy"); fi
 if ma -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.jsx'; then CFG+=("$R/javascript/lang" "$R/javascript/browser")
   zawiera '*.js' "require\(['\"]express|from ['\"]express" && CFG+=("$R/javascript/express"); fi
-if ma -name '*.ts' -o -name '*.tsx'; then CFG+=("$R/typescript/lang")
+if ma -name '*.ts' -o -name '*.tsx'; then CFG+=("$R/typescript/lang" "$R/javascript/lang")
+  zawiera '*.ts' "from ['\"]express|require\(['\"]express" && CFG+=("$R/javascript/express")
   ma -name '*.tsx' -o -name '*.jsx' && CFG+=("$R/typescript/react"); fi
 ma -name '*.php' && CFG+=("$R/php/lang") && { zawiera '*.php' 'Illuminate\\' && CFG+=("$R/php/laravel"); zawiera '*.php' 'Symfony\\' && CFG+=("$R/php/symfony"); true; }
 ma -name '*.go' && CFG+=("$R/go/lang")
@@ -54,11 +56,23 @@ if [ -n "$BASE" ]; then ARGS+=(--baseline-commit "$BASE"); else ARGS+=(--no-git-
 ( cd "$KAT" && nice -n 10 semgrep "${ARGS[@]}" . ) > "$WYN/semgrep.log" 2>&1
 KOD=$?
 [ "$KOD" -le 1 ] || { echo "BŁĄD semgrep (kod $KOD):"; grep -vE '^\s*$' "$WYN/semgrep.log" | tail -8; exit 3; }
-python3 - "$WYN/semgrep.json" "$BLOKUJ" "${#CFG[@]}" <<'PY'
+WYKLR="$WYKLR" SARIF="$SARIF" python3 - "$WYN/semgrep.json" "$BLOKUJ" "${#CFG[@]}" <<'PY'
 import json, sys, collections
 plik, blokuj, nzest = sys.argv[1], sys.argv[2], sys.argv[3]
 WAGA = {"INFO": 0, "WARNING": 1, "ERROR": 2}
+import os
 d = json.load(open(plik))
+wykl = {r for r in os.environ.get("WYKLR", "").split(",") if r}
+if wykl:
+    d["results"] = [r for r in d["results"] if r["check_id"].split(".")[-1] not in wykl]
+    json.dump(d, open(plik, "w"))
+    sarif = os.environ.get("SARIF")
+    if sarif and os.path.exists(sarif):
+        sa = json.load(open(sarif))
+        for run in sa["runs"]:
+            run["results"] = [x for x in run["results"] if x["ruleId"].split(".")[-1] not in wykl]
+            run["tool"]["driver"]["rules"] = [x for x in run["tool"]["driver"]["rules"] if x["id"].split(".")[-1] not in wykl]
+        json.dump(sa, open(sarif, "w"))
 miejsca = collections.OrderedDict()
 for r in sorted(d["results"], key=lambda r: (r["path"], r["start"]["line"])):
     k = (r["path"], r["start"]["line"])

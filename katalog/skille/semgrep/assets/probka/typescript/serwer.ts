@@ -1,3 +1,4 @@
+// skill: semgrep · danaco-id-0086 · program: semgrep · plik: assets/probka/typescript/serwer.ts
 import express from "express";
 import { exec, execFile } from "child_process";
 import fs from "fs";
@@ -56,3 +57,6 @@ app.get("/token", (req, res) => {
 app.get("/losowy", (_req, res) => {
   res.send(String(Math.random())); // [S:losowosc]
 });
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `semgrep` · danaco-id-0086 · plik `assets/probka/typescript/serwer.ts`

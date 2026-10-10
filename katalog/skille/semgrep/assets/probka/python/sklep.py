@@ -1,3 +1,4 @@
+# skill: semgrep · danaco-id-0086 · program: semgrep · plik: assets/probka/python/sklep.py
 import hashlib
 import os
 import pickle
@@ -57,13 +58,21 @@ def wczytaj():
 def powitanie():
     imie = request.args.get("imie", "")
     return render_template_string("<h1>Witaj " + imie + "</h1>")  # [V:ssti]
-    return render_template("powitanie.html", imie=imie)  # [S:ssti]
+
+
+@app.route("/powitanie-plik")
+def powitanie_plik():
+    return render_template("powitanie.html", imie=request.args.get("imie", ""))  # [S:ssti]
 
 
 @app.route("/wyjscie")
 def wyjscie():
-    cel = request.args.get("dalej", "/")
-    return redirect(cel)  # [V:przekierowanie]
+    cel = request.args.get("dalej", "/")  # [V:przekierowanie]
+    return redirect(cel)
+
+
+@app.route("/panel-wejscie")
+def panel_wejscie():
     return redirect("/panel")  # [S:przekierowanie]
 
 
@@ -82,3 +91,6 @@ def etag(tresc):
 
 def zewnetrzne():
     return requests.get("https://wewnetrzny.example.pl/zdrowie", verify=False, timeout=5)  # [V:tls]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `semgrep` · danaco-id-0086 · plik `assets/probka/python/sklep.py`

@@ -1,0 +1,57 @@
+# skill: semgrep · danaco-id: danaco-id-0086 · program: semgrep · plik: assets/reguly-danaco/typescript.yaml
+rules:
+  - id: danaco-ts-ssrf
+    languages: [typescript, javascript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Adres z żądania HTTP trafia do zapytania wychodzącego (SSRF). Zezwól tylko na adresy z listy
+      dozwolonych hostów: new URL(adres).hostname musi należeć do stałego zbioru.
+    metadata: {cwe: ["CWE-918"], category: security, owasp: ["A10:2021"]}
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.query.$X
+          - pattern: $REQ.body.$X
+          - pattern: $REQ.params.$X
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($U, ...)
+              - pattern: axios.$M($U, ...)
+              - pattern: got($U, ...)
+          - focus-metavariable: $U
+  - id: danaco-ts-przekierowanie
+    languages: [typescript, javascript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Adres docelowy przekierowania pochodzi z żądania (open redirect). Przyjmuj tylko ścieżki
+      lokalne zaczynające się od pojedynczego "/" albo klucz z mapy dozwolonych celów.
+    metadata: {cwe: ["CWE-601"], category: security, owasp: ["A01:2021"]}
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.query.$X
+          - pattern: $REQ.body.$X
+          - pattern: $REQ.params.$X
+    pattern-sinks:
+      - patterns:
+          - pattern: $RES.redirect($U)
+          - focus-metavariable: $U
+  - id: danaco-ts-sekret-w-kodzie
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Sekret zapisany wprost w kodzie. Czytaj go z process.env lub menedżera sekretów i unieważnij
+      ujawnioną wartość (historia gita – gitleaks).
+    metadata: {cwe: ["CWE-798"], category: security, owasp: ["A07:2021"]}
+    patterns:
+      - pattern: const $NAZWA = "$WART"
+      - metavariable-regex:
+          metavariable: $NAZWA
+          regex: (?i).*(haslo|password|passwd|secret|sekret|token|api_?key|klucz).*
+      - metavariable-regex:
+          metavariable: $WART
+          regex: ^.{12,}$
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `semgrep` · danaco-id-0086 · plik `assets/reguly-danaco/typescript.yaml`

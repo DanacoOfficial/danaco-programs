@@ -75,6 +75,22 @@ semgrep scan … --severity ERROR   # tylko reguły o wadze ERROR
 - Kolejność bramek bezpieczeństwa: `gitleaks` (historia) → **semgrep** (kod) → `osv-scanner`/`trivy`
   (zależności, obrazy) → `zap` (działająca aplikacja).
 
+## 5a. Tryb diff i SARIF: pomiar na próbce wielojęzycznej
+
+Próbka `assets/probka` skopiowana do repozytorium git, po commicie bazowym dopisana jedna funkcja Go z
+`os.Open("/srv/eksport/" + r.URL.Query().Get("plik"))`:
+
+| Skan | Plików | Miejsca | Czas |
+|---|---|---|---|
+| pełny (`bramka-sast.sh assets/probka --wyklucz-reguly …`) | 3 | 28 (21 ERROR, 7 WARNING) | ok. 70 s |
+| diff (`--baseline HEAD~1`) | 1 | 1: `danaco-go-sciezka-z-danych-zadania` | ok. 16 s |
+
+Diff skanuje tylko zmienione pliki, więc jest też wielokrotnie szybszy. Stary dług (27 miejsc) nie blokuje PR.
+
+SARIF sprawdź, zanim wpniesz w CI: `jq '.version, (.runs[0].results|length)' semgrep.sarif` → `"2.1.0"` i liczba
+miejsc-trafień. Gdy bramka ma `--wyklucz-reguly`, usuwa je także z SARIF; przy gołym `semgrep scan` użyj
+`--exclude-rule` z **pełnym** identyfikatorem (z prefiksem ścieżki) — sam sufiks nie działa w `--exclude-rule`.
+
 ## 6. Wydajność na dużym repo
 
 - `--jobs 4` na Nexusie (domyślnie wszystkie rdzenie: user 1 min 43 s przy 10 s czasu ściennego).

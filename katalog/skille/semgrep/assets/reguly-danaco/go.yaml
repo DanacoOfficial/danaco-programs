@@ -1,0 +1,62 @@
+# skill: semgrep · danaco-id: danaco-id-0086 · program: semgrep · plik: assets/reguly-danaco/go.yaml
+rules:
+  - id: danaco-go-ssrf
+    languages: [go]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Adres z żądania HTTP trafia do zapytania wychodzącego (SSRF). Zezwól tylko na hosty ze stałej
+      listy: sprawdź url.Parse(adres).Hostname() przed wywołaniem.
+    metadata: {cwe: ["CWE-918"], category: security, owasp: ["A10:2021"]}
+    pattern-sources:
+      - pattern-either:
+          - pattern: $R.URL.Query().Get(...)
+          - pattern: $R.FormValue(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: http.Get($U)
+              - pattern: http.Post($U, ...)
+              - pattern: http.NewRequest($M, $U, ...)
+          - focus-metavariable: $U
+  - id: danaco-go-sciezka-z-danych-zadania
+    languages: [go]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Nazwa pliku z żądania HTTP trafia do systemu plików (path traversal). Zawęź do filepath.Base(nazwa)
+      i dołącz do stałego katalogu.
+    metadata: {cwe: ["CWE-22"], category: security, owasp: ["A01:2021"]}
+    pattern-sources:
+      - pattern-either:
+          - pattern: $R.URL.Query().Get(...)
+          - pattern: $R.FormValue(...)
+    pattern-sanitizers:
+      - pattern: filepath.Base(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: os.Open($P)
+              - pattern: os.ReadFile($P)
+              - pattern: os.Create($P)
+          - focus-metavariable: $P
+  - id: danaco-go-sekret-w-kodzie
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Sekret zapisany wprost w kodzie. Czytaj go z os.Getenv lub menedżera sekretów i unieważnij
+      ujawnioną wartość (historia gita – gitleaks).
+    metadata: {cwe: ["CWE-798"], category: security, owasp: ["A07:2021"]}
+    patterns:
+      - pattern-either:
+          - pattern: const $NAZWA = "$WART"
+          - pattern: $NAZWA := "$WART"
+      - metavariable-regex:
+          metavariable: $NAZWA
+          regex: (?i).*(haslo|password|passwd|secret|sekret|token|api_?key|klucz).*
+      - metavariable-regex:
+          metavariable: $WART
+          regex: ^.{12,}$
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `semgrep` · danaco-id-0086 · plik `assets/reguly-danaco/go.yaml`

@@ -1,3 +1,4 @@
+// skill: semgrep · danaco-id-0086 · program: semgrep · plik: assets/probka/go/main.go
 package main
 
 import (
@@ -61,3 +62,6 @@ func main() {
 	http.HandleFunc("/plik", plik)
 	http.ListenAndServe(":8080", nil)
 }
+
+// © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+// Skill `semgrep` · danaco-id-0086 · plik `assets/probka/go/main.go`

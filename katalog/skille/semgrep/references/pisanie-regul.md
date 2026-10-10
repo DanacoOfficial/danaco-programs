@@ -11,7 +11,7 @@ temat: "Własne reguły: wzorce, taint, autopoprawki, testy --test"
 Kiedy czytać ten plik: gdy piszesz albo poprawiasz własną regułę semgrep (konwencja projektu, regresja jako reguła, przepływ danych od źródła do ujścia) i chcesz ją przetestować przed dołączeniem do bramki.
 
 Wszystkie konstrukcje sprawdzone 02.10.2026 i 10.10.2026 (semgrep 1.177.0) w `assets/reguly-danaco/` (`python.yaml`, `javascript.yaml`)
-(`semgrep scan --test assets/reguly-danaco/` → „4/4 All tests passed”, „1/1 All fix tests passed”).
+(`semgrep scan --test assets/reguly-danaco/` → „10/10 All tests passed”, „1/1 All fix tests passed”).
 
 ## 1. Kiedy pisać własną regułę
 
@@ -95,6 +95,32 @@ semgrep scan --validate --config assets/reguly-danaco/ --metrics off   # składn
 ```
 Test łapie dwa rodzaje błędów: regułę za szeroką (trafienie w linii `ok`) i za wąską (brak w `ruleid`).
 Każdy znaleziony fałszywy alarm z produkcji → nowy przypadek `ok` w pliku testowym.
+
+### Źródła i ujścia w TypeScript i Go
+
+Reguły z `assets/reguly-danaco/typescript.yaml` i `go.yaml` pokazują wzór dla dwóch języków, w których rejestr ma luki:
+
+| Język | Źródło danych | Ujście | Oczyszczacz |
+|---|---|---|---|
+| TypeScript/Express | `$REQ.query.$X`, `$REQ.body.$X`, `$REQ.params.$X` | `fetch($U, ...)`, `axios.$M($U, ...)`, `$RES.redirect($U)` | brak (lista dozwolonych sprawdzana w kodzie nie jest rozpoznawana — komunikat uczy poprawki) |
+| Go `net/http` | `$R.URL.Query().Get(...)`, `$R.FormValue(...)` | `http.Get($U)`, `http.NewRequest($M, $U, ...)`, `os.Open($P)` | `filepath.Base(...)` |
+
+Trzy rzeczy sprawdzone na próbce:
+
+- `String(req.query.url)` nie przerywa taint: konwersja typu przenosi skażenie dalej, więc źródło nie wymaga dopasowania opakowania.
+- `focus-metavariable: $U` w ujściu jest konieczne, gdy wywołanie ma kolejne argumenty (`fetch(url, opcje)`); bez niego skażone `opcje` też są ujściem.
+- Konkatenacja `"/srv/pliki/" + nazwa` w Go jest skażona, `"/srv/pliki/" + filepath.Base(nazwa)` nie jest (oczyszczacz) — oba przypadki w `go.go`.
+
+### Szkielet nowej reguły w 5 krokach
+
+1. Znajdź kod podatny i bezpieczny sobowtór w próbce albo napisz oba (2–4 linie).
+2. Wzorzec ad hoc: `semgrep scan -e 'WZORZEC' --lang go --no-git-ignore plik` — trafia w podatny, nie trafia w bezpieczny.
+3. Przenieś do YAML: `pattern`, `pattern-not`, albo `mode: taint`; komunikat naprawczy po polsku; `metadata.cwe`.
+4. Test: plik o tej samej nazwie bazowej co YAML, `# ruleid:` nad podatną linią (w Go `// ruleid:`), `# ok:` nad sobowtórem, `semgrep scan --test`.
+5. Pomiar na próbce `assets/probka` (`falszywe-trafienia.md`): precyzja 1,00 dla ERROR, inaczej dopisz `pattern-not` i przypadek `ok`.
+
+Autopoprawka bez zapisu: `semgrep scan --config reguła.yaml --autofix --dryrun kod/` wypisuje różnicę, nic nie zmienia.
+Zapis dopiero po obejrzeniu różnicy: `--autofix`.
 
 ## 5. Dobre reguły – kryteria
 
