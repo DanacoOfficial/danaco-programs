@@ -14,6 +14,25 @@ Czytaj przed zbudowaniem każdej kompozycji, w której o jakości decyduje pomys
 produktowe, wyjaśnienie, napisy, animowane dane. Ogólna metoda leży w skillu zarządzanym
 `myslenie-koncepcyjne`; ten plik dopasowuje ją do ruchu w HTML.
 
+## 0. Rdzeń, złoża, idee, test (zanim wybierzesz kierunek)
+
+1. **Rdzeń:** jedno zdanie o tym, co marka albo projekt obiecuje, bez przymiotników. („Nic nie ginie między
+   rozmowami” zamiast „inteligentna przestrzeń pracy”.)
+2. **Złoża znaczeń:** wypisz 5–8 obrazów i zjawisk związanych z rdzeniem (pamięć: ślad, wyrysowana linia,
+   kartka, która się zapełnia; cisza przed decyzją; odcisk). Z jednego złoża powstaje jedna idea.
+3. **Idee w jednym zdaniu każda,** trzy różne: „tytuł zbiera się z rozproszonych liter” (kolaps), „tytuł jest
+   jednym uderzeniem po ciszy” (cios), „światło przesuwa się przez nazwę jak przez metal” (przesuw). Idea ma
+   być związana z projektem nieoczywiście, ale z podłożem: tytuł zbierający się z liter ma sens dla produktu
+   o pamięci i kontekście, a dla banku nie ma.
+4. **Test koncepcji:** czy idea działa bez dźwięku? Czy kolor i forma mówią to samo co nazwa? Czy dałoby się
+   ją podstawić pod konkurenta? Jeśli tak, odrzuć.
+
+Typowy błąd agenta: film poprawny technicznie, ale płaski, bez idei. Cechą wspólną dobrych wzorców (zwiastuny,
+plansze premier) jest jeden bohater kadru, jeden kolor akcentu użyty do jednej rzeczy, skok skali między
+napisem głównym a pomocniczym i rytm z pauzą.
+
+Po wyborze kierunku porównaj go na krótkich próbkach (`przeplyw-zwiastunu.md`, `ocena-klatek.md`).
+
 ## 1. Cztery pytania przed pierwszym wierszem HTML
 
 1. **Co widz ma zapamiętać po 5 sekundach?** Jedno zdanie albo jedna liczba. Wszystko, co mu nie służy, wypada.

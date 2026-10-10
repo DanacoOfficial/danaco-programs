@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <!-- skill: hyperframes -->
+    <!-- danaco-id: danaco-id-1139 -->
+    <!-- program: hyperframes -->
+    <!-- plik: assets/warianty-tytulu.html -->
+    <!-- Próbka 3 s do porównania kierunków odsłonięcia tytułu: --batch z wierszami {"wariant":"a"|"b"|"c"}. Potrzebne w projekcie: gsap.min.js, ruch-tytulu.js, Archivo.ttf. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="gsap.min.js"></script>
+    <script src="ruch-tytulu.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("Archivo.ttf"); font-weight: 100 900; font-stretch: 62% 125%; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050506; }
+      #root { position: relative; width: 100%; height: 100%; background: #050506; overflow: hidden; }
+      #kamera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #tytul { display: flex; flex-direction: column; align-items: center; gap: 44px; }
+      #tytul-tekst { font-family: "Archivo", sans-serif; font-weight: 800; font-stretch: 112%; font-size: 118px; line-height: 1;
+        text-transform: uppercase; letter-spacing: 0.1em; color: #f1f0ec; white-space: nowrap; padding-left: 0.1em; }
+      #tytul-tekst.metal { color: transparent; -webkit-background-clip: text; background-clip: text;
+        background-image: linear-gradient(100deg, #f1f0ec 0%, #f1f0ec 30%, #ffffff 36%, #f1f0ec 42%, #6c6e78 55%, #6c6e78 100%); background-size: 300% 100%; }
+      .slowo { display: inline-block; }
+      .linia { width: 640px; height: 2px; background: #e9b44c; transform-origin: center; }
+      #blysk { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+      .pas { position: absolute; left: 0; width: 100%; height: 138px; background: #000; }
+      #pas-g { top: 0; } #pas-d { bottom: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="3"
+      data-composition-variables='[{"id":"wariant","type":"string","label":"Kierunek (a, b, c)","default":"a"}]'>
+      <div id="kamera">
+        <div id="tytul">
+          <div id="linia-g" class="linia"></div>
+          <div id="tytul-tekst">Przestrzeń pracy</div>
+          <div id="linia-d" class="linia"></div>
+        </div>
+      </div>
+      <div id="blysk"></div>
+      <div id="pas-g" class="pas"></div><div id="pas-d" class="pas"></div>
+    </div>
+    <script>
+      const zm = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const tl = gsap.timeline({ paused: true });
+      window.budujTytul(tl, 0.1, zm.wariant || "a");
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+    <!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+    <!-- Skill `hyperframes` · danaco-id-1139 · plik `assets/warianty-tytulu.html` -->
+  </body>
+</html>

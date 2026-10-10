@@ -1,6 +1,6 @@
 ---
 name: hyperframes
-description: "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS i klatek PNG; plansze tytułowe, napisy słowo po słowie, grafika ruchoma, serie filmów z danych (--variables, --batch). Używaj zawsze, gdy zlecenie dotyczy animacji z HTML, intro, planszy, napisów animowanych, filmu z grafiką ruchomą albo renderu kompozycji, także bez słowa HyperFrames. Paczka podaje kontrakt kompozycji, pracę bez sieci (GSAP i czcionki lokalnie), czasy renderu, zamienniki brakujących modułów i bramkę kontroli wyniku."
+description: "HyperFrames 0.8.72: wideo z kompozycji HTML, CSS i GSAP renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS i klatek PNG; zwiastun kinowy, plansza tytułowa, napisy słowo po słowie, grafika ruchoma, serie z danych (--variables, --batch). Paczka uczy pętli: koncepcja ruchu przed kodem, kilka wariantów 2–3 s, ocena klatek wzrokiem i pomiarem rytmu (python-ocena), wybór, render pełny; ma gotowy szablon zwiastuna 30 s, trzy kierunki odsłonięcia tytułu i receptury GSAP. Używaj zawsze, gdy zlecenie dotyczy animacji z HTML, zwiastuna, intro, planszy, napisów animowanych albo renderu kompozycji, także bez słowa HyperFrames."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie hyperframes (Node 26, Chrome headless-shell, FFmpeg 9); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -28,18 +28,27 @@ teksty, układ i ruch z CSS, a serię wariantów (inne teksty, inne wymiary) daj
 | animacja 3D | `blender` |
 | animacja wektorowa do aplikacji (Lottie) | `lottie-convert`, `lottie-pakuj` |
 
-## 2. Przebieg pracy
+## 2. Przebieg pracy (pętla: koncepcja, warianty, ocena, wybór, render)
 
-1. **Koncepcja** (`references/koncepcja-ruchu.md`): przekaz po 5 sekundach, bohater ruchu, rytm, trzy kierunki
-   różniące się ideą, szkic klatek przed animacją.
-2. **Projekt**: katalog z `index.html` i lokalnym `gsap.min.js`. Start z `assets/plansza-tytulowa.html`
-   (jedna plansza ze zmiennymi) albo `assets/sceny-glowny.html` z `assets/sceny-scena.html` (sceny w osobnych plikach).
-   Kontrakt: `references/kontrakt-kompozycji.md`.
-3. **Bramka przed renderem**: `bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt` (zasoby z sieci, lint, check).
-4. **Podgląd klatek**: `hyperframes snapshot projekt -o snap --at 0.5,2,3.9`, obejrzenie `snap/contact-sheet.jpg`.
-5. **Render**: `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (niski priorytet, 2 procesy,
-   kontrola wyniku `ffprobe`). Formaty i opcje: `references/render-i-formaty.md`.
-6. **Kontrola wyniku** (`references/kontrola-wyniku.md`): parametry pliku, arkusz ruchu, dźwięk, alfa.
+Film, w którym liczy się pomysł (zwiastun, plansza marki, wideo produktowe), prowadzisz tą pętlą; plan i budżet
+czasu w `references/przeplyw-zwiastunu.md`. Seria z danych i prosta plansza mogą pominąć kroki 3–5.
+
+1. **Koncepcja** (`references/koncepcja-ruchu.md`): rdzeń przekazu, złoża znaczeń, trzy idee różniące się
+   pomysłem, test bez dźwięku; potem rytm w sekundach (`references/jezyk-zwiastunu.md`).
+2. **Projekt**: katalog z `index.html`, lokalnym `gsap.min.js`, czcionką i `ruch-tytulu.js`. Start z
+   `assets/zwiastun-30s.html` (zwiastun) albo `assets/plansza-tytulowa.html` (plansza ze zmiennymi) lub
+   `assets/sceny-glowny.html` z `assets/sceny-scena.html` (sceny w plikach). Kontrakt: `references/kontrakt-kompozycji.md`,
+   ruch: `references/receptury-gsap.md`.
+3. **Warianty 2–3 s** kluczowego momentu: `bash $SKILL_DIR/scripts/warianty.sh projekt wiersze.json warianty`
+   (render `draft`, arkusz klatek, ocena rytmu). Wzór: `assets/warianty-tytulu.html`, trzy kierunki tytułu.
+4. **Ocena**: obejrzyj każdy `arkusz-N.png` narzędziem Read, potem pomiar (`references/ocena-klatek.md`:
+   `ocena-ruchu.py`, `python-ocena` na klatce kluczowej). Wybór kierunku uzasadnij przekazem.
+5. **Bramka przed renderem**: `bash $SKILL_DIR/scripts/kontrola-projektu.sh projekt` (zasoby z sieci, lint, check).
+6. **Render pełny**: `bash $SKILL_DIR/scripts/render.sh projekt renders/film.mp4 -q delivery` (niski priorytet,
+   2 procesy, kontrola `ffprobe`); formaty w `references/render-i-formaty.md`. Zwiastun 30 s w `draft` trwał
+   ok. 2,5 min przy obciążeniu serwera powyżej 80.
+7. **Kontrola wyniku** (`references/kontrola-wyniku.md`): parametry pliku, arkusz co 2 s, krzywa rytmu, dźwięk, alfa.
+   Dźwięk (lektor, muzyka) planujesz przed kompozycją: `references/integracje.md`.
 
 ## 3. Najważniejsze zasady serwera
 
@@ -76,12 +85,23 @@ teksty, układ i ruch z CSS, a serię wariantów (inne teksty, inne wymiary) daj
 | `references/napisy-lektor-muzyka.md` | napisy słowo po słowie, lektor, podkład, głośność |
 | `references/koncepcja-ruchu.md` | etap koncepcji: pytania, kierunki, test klatkami, banały |
 | `references/kontrola-wyniku.md` | bramka przed oddaniem: check, klatki, ffprobe, arkusz ruchu, alfa |
+| `references/przeplyw-zwiastunu.md` | plan i budżet czasu pętli od zlecenia do renderu, decyzje na etapach |
+| `references/jezyk-zwiastunu.md` | anatomia zwiastuna 30 s, rytm, hierarchia, kamera, światło i ziarno z liczbami |
+| `references/receptury-gsap.md` | gotowe ruchy (wejścia tekstu, kamera, błysk, ziarno, liczba, maska) i zasady bezpieczne dla renderu |
+| `references/ocena-klatek.md` | oglądanie arkusza, progi `ocena-ruchu.py`, `python-ocena` na klatce, wybór wariantu |
+| `references/bledy-typowe-agenta.md` | dwanaście błędów agenta z objawem i naprawą |
+| `references/integracje.md` | lektor, muzyka, ruch zdjęć, b-roll, `ffmpeg`: gdzie wynik wchodzi do kompozycji |
 | `scripts/render.sh` | render z ustawieniami serwera i kontrolą pliku wynikowego |
 | `scripts/kontrola-projektu.sh` | zasoby z sieci, lint i check przed renderem |
+| `scripts/warianty.sh` | render kilku krótkich wariantów (`--batch`), arkusze klatek i ocena rytmu |
+| `scripts/ocena-ruchu.py` | pomiar rytmu, martwych odcinków, pustych klatek i kontrastu filmu (`python-ocena`) |
 | `scripts/napisy-z-whisperx.py` | JSON z whisperx na listę słów dla `hyperframes transcribe`, poprawa nazw własnych |
 | `assets/plansza-tytulowa.html` | gotowa plansza 4 s ze zmiennymi `title` i `sub` |
 | `assets/sceny-glowny.html` | `index.html` z dwiema scenami z jednego pliku |
 | `assets/sceny-scena.html` | scena do `compositions/scena.html` (styl i skrypt w `<template>`) |
+| `assets/zwiastun-30s.html` | zwiastun kinowy 30 s: otwarcie, zdania, uderzenia, pauza, tytuł, plansza końcowa; zmienne tekstów |
+| `assets/ruch-tytulu.js` | trzy kierunki odsłonięcia tytułu (a przesuw światła, b kolaps, c uderzenie) |
+| `assets/warianty-tytulu.html` | próbka 3 s do porównania kierunków tytułu przez `--batch` |
 | `assets/projekt-z-bledami.html` | celowo błędna kompozycja do sprawdzenia, że kontrola ją odrzuca |
 
 ## 6. Przepisy
@@ -149,6 +169,44 @@ cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/g
 bash $SKILL_DIR/scripts/render.sh projekt wyniki/alfa.webm --format webm -q draft > /dev/null
 ffprobe -v error -select_streams v:0 -show_entries stream=codec_name:stream_tags=alpha_mode -of compact wyniki/alfa.webm
 # oczekiwane: codec_name=vp9|tag:ALPHA_MODE=1
+```
+
+### Przepis 6: zwiastun 30 s przechodzi kontrolę projektu
+
+```bash przepis
+# limit: 900
+mkdir zwiastun
+cp $SKILL_DIR/assets/zwiastun-30s.html zwiastun/index.html
+cp $SKILL_DIR/assets/ruch-tytulu.js zwiastun/
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js zwiastun/
+cp '/danaco-nexus/danaco-programs/zasoby/kroje/Archivo[wdth,wght].ttf' zwiastun/Archivo.ttf
+bash $SKILL_DIR/scripts/kontrola-projektu.sh zwiastun | tail -1
+# oczekiwane: kontrola projektu: zgodny
+```
+
+### Przepis 7: trzy kierunki tytułu, arkusze i ocena rytmu
+
+```bash przepis
+# limit: 1500
+mkdir warianty
+cp $SKILL_DIR/assets/warianty-tytulu.html warianty/index.html
+cp $SKILL_DIR/assets/ruch-tytulu.js warianty/
+cp /danaco-nexus/danaco-programs/zasoby/web-biblioteki/inne/node_modules/.pnpm/gsap@3.15.0/node_modules/gsap/dist/gsap.min.js warianty/
+cp '/danaco-nexus/danaco-programs/zasoby/kroje/Archivo[wdth,wght].ttf' warianty/Archivo.ttf
+echo '[{"wariant":"a"},{"wariant":"b"},{"wariant":"c"}]' > wiersze.json
+bash $SKILL_DIR/scripts/warianty.sh warianty wiersze.json wyniki | cut -f1,8
+ls wyniki | grep -c arkusz
+# oczekiwane: w-0.mp4	ok
+# oczekiwane: w-2.mp4	ok
+# oczekiwane: 3
+```
+
+### Przepis 8: ocena rytmu odrzuca film bez ruchu
+
+```bash przepis
+ffmpeg -nostdin -v error -y -f lavfi -i color=c=0x202020:s=640x360:d=10:r=15 -pix_fmt yuv420p stala.mp4
+python-ocena $SKILL_DIR/scripts/ocena-ruchu.py stala.mp4 | cut -f1,8 || true
+# oczekiwane: stala.mp4	popraw:rytm,martwy-odcinek,kontrast
 ```
 
 ---
