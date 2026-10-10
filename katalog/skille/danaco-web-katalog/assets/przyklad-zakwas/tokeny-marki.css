@@ -1,0 +1,33 @@
+/*
+ * skill: danaco-web-katalog
+ * danaco-id: danaco-id-0099
+ * program: danaco-web-katalog
+ * plik: assets/przyklad-zakwas/tokeny-marki.css
+ */
+/* @danaco:marka — kolor wejściowy #8A4B1F (odcień 52°), wygenerowany skryptem blok-marki.py */
+:root {
+  --brand-50: oklch(0.975 0.010 52.3);
+  --brand-100: oklch(0.945 0.020 52.3);
+  --brand-200: oklch(0.890 0.039 52.3);
+  --brand-300: oklch(0.820 0.061 52.3);
+  --brand-400: oklch(0.720 0.086 52.3);
+  --brand-500: oklch(0.620 0.102 52.3);
+  --brand-600: oklch(0.540 0.097 52.3);
+  --brand-700: oklch(0.460 0.087 52.3);
+  --brand-800: oklch(0.380 0.074 52.3);
+  --brand-900: oklch(0.320 0.061 52.3);
+  --brand-950: oklch(0.260 0.051 52.3);
+  --color-primary: #7E4926;
+  --color-primary-fg: #FFFFFF;
+  --color-primary-soft: oklch(0.975 0.010 52.3);
+}
+[data-theme="dark"] {
+  --color-primary: #D09672;
+  --color-primary-fg: #0A0A0A;
+  --color-primary-soft: oklch(0.270 0.061 52.3);
+}
+/* @danaco:marka-koniec */
+/*
+ * © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+ * Skill `danaco-web-katalog` · danaco-id-0099 · plik `assets/przyklad-zakwas/tokeny-marki.css`
+ */

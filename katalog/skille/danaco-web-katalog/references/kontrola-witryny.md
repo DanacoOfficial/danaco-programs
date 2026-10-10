@@ -14,6 +14,10 @@ Czytaj go po złożeniu witryny skryptem `scripts/zloz-witryne.sh` albo ręcznym
 witryny klientowi, gdy `pnpm build` albo kontrola HTML zgłasza błędy oraz gdy trzeba rozstrzygnąć, czy błąd
 leży w projekcie czy w samym Kicie.
 
+## Pomiar skryptem paczki
+
+`scripts/kontrola-witryny.cjs` robi zrzuty w trzech szerokościach i mierzy przepełnienie, h1, `alt`, kontrast, zakazane napisy i konsolę w trybie jasnym i ciemnym; progi i sposób czytania wyniku: `references/kryteria-jakosci.md`. Poniższa tabela to kontrole dodatkowe na całej witrynie.
+
 ## Pomiar na witrynie testowej
 
 Sprawdzone 02.10.2026 na `danaco-nexus`: preset `saas` z motywem `saas-bright`. Wyszukiwanie natychmiastowe,

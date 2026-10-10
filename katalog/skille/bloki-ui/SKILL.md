@@ -13,7 +13,7 @@ metadata:
 
 # bloki-ui — gotowce zamiast pustej kartki
 
-`bloki-ui` przeszukuje indeks `zasoby/web/bloki-ui/indeks.tsv` (13 405 bloków i komponentów w 45 bibliotekach, w tym 15 bloków HTML
+`bloki-ui` przeszukuje indeks `zasoby/web/bloki-ui/indeks.tsv` (13 391 bloków i komponentów w 45 bibliotekach, w tym 15 bloków HTML
 Danaco i miniatury kilkuset bloków) i kopiuje wybrany plik do projektu. Ta paczka uczy więcej niż obsługi: **jak z gotowca zrobić
 stronę z ideą**. Model zwykle kopiuje pierwszy wynik, zostawia angielski tekst i cudze kolory, a efekt ogłasza gotowym. Gotowiec jest
 półproduktem: daje rytm odstępów, proporcje i stany; koncepcję, treść, tokeny marki i pomiar dokładasz Ty.

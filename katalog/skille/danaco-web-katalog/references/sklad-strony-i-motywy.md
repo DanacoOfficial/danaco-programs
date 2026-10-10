@@ -19,7 +19,7 @@ motyw do branży i marki klienta albo przygotowujesz witrynę z presetu do oddan
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | własny system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 976 aktualnych szablonów stron i 15 527 bloków z 49 bibliotek (pozycje wycofane są ukryte) |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 900 szablonów stron i 11 313 bloków z 43 bibliotek (przestarzałe zestawy usunięto 10.10.2026) |
 
 Cechy sekcji Kitu: sekcje nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po
 polsku, działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
@@ -54,6 +54,8 @@ Zasady:
 - jedna sekcja `hero` z jednym `h1` na stronę (sekcje `hero` mają pole `headingLevel`).
 
 ## Dobór motywu
+
+Macierz branża–preset–motyw, rubryka oceny i porównanie trzech motywów: `references/dobor-do-koncepcji.md`. Poniżej zasady podstawowe.
 
 - Wybieraj według branży i charakteru marki klienta, nie według ulubionego koloru. Pomagają polecenia
   `danaco-web-katalog motywy` i `presety` oraz pole `recommendedThemes` w `meta.json` presetu.

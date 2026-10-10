@@ -7,6 +7,7 @@
 # Składa witrynę z Danaco Web Kit według przepisu Kitu z poprawką instalacji:
 # kopiuje rdzeń, sekcje, jeden motyw i preset, poprawia ścieżki, instaluje zależności
 # (pnpm install --prefer-offline) i buduje witrynę do katalogu dist.
+# Ustawia też site.theme w site.yaml na wybrany motyw (preset wskazuje własny).
 # Kit jest tylko do odczytu, dlatego wszystko kopiujemy do projektu.
 set -e
 W="$1"
@@ -22,6 +23,7 @@ cp -r "$K/themes/$M" "$W/themes/$M"
 cp "$K/presets/$P/site.yaml" "$W/"
 cp -r "$K/presets/$P/content" "$W/content"
 cd "$W"
+sed -i "0,/^  theme: .*/s//  theme: $M/" site.yaml
 cat > danaco.config.mjs <<EOF
 export default { sectionsDir: "./sections", themesDir: "./themes", contentDir: "./content",
   siteFile: "./site.yaml", defaultTheme: "$M", themes: ["$M"], preview: false };

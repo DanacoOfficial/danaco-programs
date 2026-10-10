@@ -1,6 +1,6 @@
 ---
 name: danaco-web-katalog
-description: "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (816 szablonów, 11 327 bloków z 43 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe zestawy (Tailwind 3 i starsze, Bootstrap) usunięto 10.10.2026) ze zrzutami ekranu, wynik tekstowy lub JSON dla agentów. Sięgaj po ten skill ZAWSZE przed napisaniem od zera sekcji strony (hero, cennik, stopka, formularz, siatka produktów), przy doborze motywu do projektu, wyborze presetu branżowego, składaniu witryny z Kitu i szukaniu bloku UI. Ikony, kroje, ilustracje i zasoby 3D to danaco-zasoby."
+description: "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (900 szablonów, 11 313 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, składania witryny z presetu, koloru marki z kontrolą kontrastu, podmiany fikcyjnej marki, strony głównej z własnych sekcji i pomiaru wyniku w trzech szerokościach w trybie jasnym i ciemnym. Używaj ZAWSZE przed napisaniem od zera sekcji, strony lub witryny, przy wyborze motywu, presetu, szablonu i bloku, także gdy użytkownik nie wymienia katalogu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -10,66 +10,66 @@ metadata:
   plik: SKILL.md
 ---
 
-# danaco-web-katalog
+# danaco-web-katalog: gotowce Danaco jako start, nie jako wynik
 
-Skill programu `danaco-web-katalog`: wybór klocków i złożenie witryny z Danaco Web Kit. Ten plik jest rdzeniem i
-mapą paczki; szczegóły tematyczne leżą w plikach `references/` i `scripts/`, opisanych w sekcji „Pliki paczki”.
-
-## 1. Do czego służy `danaco-web-katalog`
-
-`danaco-web-katalog` przeszukuje dwa zbiory gotowych składników stron i zwraca je z opisem, tagami, plikami,
-przykładowymi `props` i zrzutami ekranu.
+`danaco-web-katalog` przeszukuje dwa zbiory gotowych składników stron i zwraca je z opisem, tagami, plikami, przykładowymi `props`
+i zrzutami. Model zwykle bierze pierwszy wynik, składa preset i oddaje: strona jest poprawna technicznie i wygląda jak preset, z tekstem
+domyślnym i cudzą marką w stopce. Ta paczka uczy, jak z gotowca zrobić stronę z ideą: **koncepcja, dobór, przeróbka na markę, pomiar i
+oglądanie zrzutów**. Gotowiec daje strukturę, dostępność (WCAG 2.2 AA), tokeny i stany; ideę, treść, kolor marki i weryfikację dokładasz Ty.
 
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
-| Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 816 szablonów stron i 11 327 bloków z 43 bibliotek; przestarzałe zestawy usunięto z kolekcji 10.10.2026 |
+| Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | Astro 7 i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 900 szablonów stron i 11 313 bloków z 43 bibliotek; przestarzałe zestawy usunięto 10.10.2026 |
 
-Cechy sekcji Kitu: nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po polsku,
-działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).
+Kit i kolekcja są tylko do odczytu: zawsze kopiuj wybrane pliki do projektu.
 
-Reguła podstawowa: przed napisaniem od zera jakiejkolwiek sekcji strony sprawdź przez `danaco-web-katalog`, czy
-gotowy komponent już istnieje. Pisanie duplikatu marnuje czas i rozbija spójność witryny.
+## Jak myśleć o zadaniu
 
-## 2. Kiedy użyć `danaco-web-katalog`, a kiedy innego programu
+1. **Koncepcja przed katalogiem.** Rdzeń marki, trzy kierunki różne ideą, wybór, dowód, zdanie na pierwszy ekran
+   (`references/koncepcja-strony.md`, wzór karty: `assets/karta-koncepcji-strony.md`). Katalog ogranicza wybór do swoich pozycji;
+   bez idei strona staje się średnią presetu.
+2. **Przegląd poziomu wykonania.** `wzorce-przegladaj`, 3 arkusze kategorii `web`: trzy cechy najlepszych i trzy banały do ominięcia.
+3. **Obejrzyj, zanim wybierzesz.** `szukaj --json`, arkusz kandydatów (`scripts/arkusz-kandydatow.py`), rubryka 0–2, próg 7 z 10
+   (`references/dobor-do-koncepcji.md`). Motyw wybierz z trzech na zrzutach, w tym jednego spoza listy presetu.
+4. **Przeróbka to sześć dźwigni, nie jedna**: kolor marki z kontrolą kontrastu, krój, treść i podmiana marki, własna strona główna,
+   obrazy, ruch i gęstość (`references/przerabianie-na-marke.md`).
+5. **Pętla wzroku z liczbami.** `scripts/kontrola-witryny.cjs` w trybie jasnym i ciemnym, zrzuty w 375, 768 i 1280 px obejrzane
+   (Read na PNG), poprawki, ponowny pomiar (`references/kryteria-jakosci.md`).
+6. **Ślad źródła.** Przy oddaniu: karta koncepcji, identyfikatory sekcji, motyw, preset, wynik pomiaru, lista zmian względem presetu.
 
-| Zadanie | Wybór |
-|---|---|
-| gotowa sekcja hero, cennik albo stopka do strony | `danaco-web-katalog` |
-| szablon strony dla branży zamiast pisania od zera | `danaco-web-katalog` (preset lub szablon z kolekcji) |
-| bloki shadcn/ui albo Tailark | `danaco-web-katalog --kolekcja` |
-| motyw i zrzuty sekcji w trybie ciemnym | `danaco-web-katalog` z `--tryb dark` |
-| ikony, kroje, ilustracje, zasoby 3D | `danaco-zasoby` |
-| pojedyncze bloki z kodem do skopiowania | `bloki-ui` |
-| ikony do sekcji | `danaco-ikona` |
-| krój z Google Fonts | `danaco-kroj` |
-| konfiguracja motywu shadcn | `motyw-shadcn`, `shadcn` |
+## Cztery ścieżki
 
-## 3. Instalacja i ścieżki
+| Ścieżka | Kiedy | Start |
+|---|---|---|
+| A. preset z Kitu | witryna wielostronicowa dla jednej z 12 branż | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` |
+| B. sekcje Kitu na własnej mapie | branża spoza presetów, nietypowa struktura | najbliższy preset jako szkielet, `site.yaml` od nowa |
+| C. szablon z kolekcji | klient wskazał wygląd albo potrzebny panel | `szukaj --kolekcja --rodzaj szablon`, `references/szablony-z-kolekcji.md` |
+| D. bloki z kodem | sekcja do istniejącego projektu | paczka `bloki-ui` (HTML, React), komponenty: paczka `shadcn` |
 
-| Element | Wartość |
-|---|---|
-| polecenie | `danaco-web-katalog` |
-| ścieżka | `/danaco-nexus/danaco-programs/bin/danaco-web-katalog` |
-| dziedzina w rejestrze | danaco |
-| stan w rejestrze | działa, zweryfikowano 2026-10-10 |
-| test działania | `danaco-web-katalog statystyki` |
-| Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` (tylko do odczytu) |
-| kolekcja | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` (tylko do odczytu) |
-| powiązane programy | `bloki-ui`, `danaco-zasoby`, `shadcn`, `motyw-shadcn` |
+Odsyłanie zamiast powielania: klasy Tailwind, skala pisma i kolor to paczka `tailwindcss`; komponenty shadcn i panele to paczka
+`shadcn`; archetypy hero, cennika i stopki z kodu HTML to paczka `bloki-ui`; koncepcja to skill `myslenie-koncepcyjne`
+(`references/integracje.md`).
 
-Gdzie działa:
+## Przepływ w skrócie
 
-- na `danaco-nexus` polecenie `danaco-web-katalog` uruchamiasz po nazwie,
-- na innych serwerach przez serwer MCP `danaco-programy` i narzędzie `uruchom`.
+| # | Krok | Plik |
+|---|---|---|
+| 1 | wybór ścieżki, kolejność, bramki | `references/przeplyw-pracy.md` |
+| 2 | karta koncepcji, banały katalogu | `references/koncepcja-strony.md` |
+| 3 | preset, motyw, sekcje, rubryka | `references/dobor-do-koncepcji.md` |
+| 4 | skład strony głównej, źródło sekcji | `references/sklad-strony-i-motywy.md` |
+| 5 | kolor, krój, treść, marka | `references/przerabianie-na-marke.md` |
+| 6 | pomiar i oglądanie | `references/kryteria-jakosci.md` |
+| 7 | kontrola końcowa witryny | `references/kontrola-witryny.md` |
 
-Kit i kolekcja są tylko do odczytu. Zawsze kopiuj wybrane pliki do projektu.
+Szablony wybieraj od drzewa kategorii (`danaco-web-katalog kategorie --rodzaj szablon`: rodzaj strony lub aplikacji i branża albo technologia), potem zawęź `szukaj` przez `--kategoria` i `--podkategoria`.
 
-## 4. Polecenia
+## Polecenia
 
 ```text
 danaco-web-katalog szukaj FRAZA... [--kolekcja] [--rodzaj sekcja|motyw|preset|typ|szablon|blok]
-                   [--kategoria K] [--tag T] [--motyw M] [--tryb light|dark] [--urzadzenie desktop|phone]
+                   [--kategoria K] [--podkategoria P] [--tag T] [--motyw M] [--tryb light|dark] [--urzadzenie desktop|phone]
                    [--biblioteka B] [--limit N] [--json]
 danaco-web-katalog pokaz ID [--json]
 danaco-web-katalog sekcje|motywy|presety|typy|szablony|bloki|biblioteki|kategorie|statystyki
@@ -79,59 +79,28 @@ danaco-web-katalog sciezka
 | Polecenie | Działanie |
 |---|---|
 | `szukaj FRAZA` | wyszukiwanie; bez `--kolekcja` przeszukuje tylko Kit |
-| `pokaz ID` | szczegóły pozycji: id, nazwa, opis, kategoria, warianty, tagi, pliki, przyklad_props, uzycie, zrzuty |
-| `sekcje`, `motywy`, `presety`, `typy` | listy zasobów Kitu |
-| `szablony`, `bloki`, `biblioteki`, `kategorie` | listy zasobów kolekcji i kategorii |
-| `statystyki` | liczba zasobów (test działania) |
-| `sciezka` | przeglądarka HTML katalogu ze zrzutami wszystkich sekcji |
-| `odswiez` | przebudowuje indeks i miniatury w katalogu programów; tylko na zlecenie koordynatora |
+| `pokaz ID` | szczegóły: id, opis, kategoria, warianty, tagi, pliki, `przyklad_props`, `uzycie`, zrzuty |
+| `sekcje`, `motywy`, `presety`, `typy` | listy zasobów Kitu (domyślnie 20 pozycji, `--limit 0` pokazuje wszystko) |
+| `szablony`, `bloki`, `biblioteki`, `kategorie` | listy kolekcji i kategorii |
+| `statystyki` | liczby zasobów (test działania) |
+| `sciezka` | przeglądarka HTML katalogu ze zrzutami sekcji |
+| `odswiez` | przebudowa indeksu i miniatur w katalogu programów; tylko na zlecenie koordynatora |
 
-### Opcje `szukaj`
+Opcje `szukaj`: `--kolekcja` dołącza kolekcję zewnętrzną; `--rodzaj` zawęża rodzaj; `--kategoria` kategorię sekcji albo rodzaj szablonu (nazwy:
+`kategorie`, szablony: `kategorie --rodzaj szablon`); `--podkategoria` branżę lub technologię szablonu; `--tag`; `--motyw` i `--tryb` dobierają zrzuty; `--urzadzenie desktop|phone`; `--biblioteka`; `--limit N`; `--json`
+(ścieżki bezwzględne i zrzuty); `--wszystkie`, `--tier` odsłaniają szablony archiwalne; `--wycofane` pozycje wycofane (po modernizacji
+10.10.2026 brak takich: przestarzałe usunięto z kolekcji).
 
-| Opcja | Znaczenie |
-|---|---|
-| `--kolekcja` | dołącza kolekcję zewnętrzną |
-| `--rodzaj` | zawęża rodzaj: sekcja, motyw, preset, typ, szablon, blok |
-| `--kategoria K` | kategoria sekcji |
-| `--tag T` | tag |
-| `--motyw M` | motyw, do którego dobierane są zrzuty |
-| `--tryb light\|dark` | tryb jasny lub ciemny zrzutów |
-| `--urzadzenie desktop\|phone` | urządzenie zrzutów |
-| `--biblioteka B` | biblioteka bloków kolekcji |
-| `--limit N` | liczba wyników |
-| `--json` | wynik JSON z pełnymi ścieżkami i zrzutami |
-| `--wszystkie`, `--tier` | pokazuje także szablony archiwalne |
-| `--wycofane` | pokazuje także pozycje wycofane (po modernizacji 10.10.2026 brak takich: przestarzałe usunięto z kolekcji) |
+## Zasady działania
 
-## 5. Zasady działania
+1. `szukaj` bez `--kolekcja` i bez `--rodzaj blok` albo `szablon` przeszukuje tylko Kit. Pusty wynik nie znaczy, że nic nie ma.
+2. Wynik tekstowy skraca opisy. Dla agenta zawsze `--json`: ścieżki bezwzględne i zrzuty.
+3. `odswiez` przebudowuje dane w katalogu programu; nie uruchamiaj go przy zwykłym wyszukiwaniu.
+4. Pole `uzycie` ma gotowy fragment `{use: ..., props: {...}}` do `site.yaml`; pełne `props` w `pokaz ID --json`, pole `przyklad_props`.
+5. Decyzja o źródle: Kit pierwszy (jeden system tokenów), kolekcja gdy Kit nie ma odpowiednika (blok przepisany na tokeny), od zera
+   dopiero gdy nic nie pasuje, według `kit/KONTRAKT.md` (`references/sklad-strony-i-motywy.md`).
 
-1. `szukaj` bez `--kolekcja` i bez `--rodzaj blok` albo `--rodzaj szablon` przeszukuje tylko Kit. Pusty wynik
-   nie znaczy, że nic nie ma.
-2. Wynik tekstowy skraca opisy. Dla agenta i skryptu zawsze `--json`: zawiera ścieżki bezwzględne i zrzuty.
-3. Szablony archiwalne są ukryte. Odsłaniają je `--wszystkie` i `--tier`.
-   Pozycje wycofane (przestarzały język wizualny, decyzja właściciela z 10.10.2026) są ukryte także przy `--wszystkie`;
-   zostają w indeksie ze znacznikiem `wycofany` i odsłania je tylko `--wycofane`.
-4. `odswiez` przebudowuje dane i miniatury w katalogu programu. Nie uruchamiaj go przy zwykłym
-   wyszukiwaniu.
-5. Wynik `szukaj` ma pole `uzycie` z gotowym fragmentem `{use: ..., props: {...}}` do `site.yaml`.
-6. Pełne `props` bierz z `pokaz ID --json`, pole `przyklad_props`.
-
-Przykład: `danaco-web-katalog szukaj cennik --limit 4` zwraca `pricing/billing-toggle` (przełącznik
-miesięcznie i rocznie bez JavaScriptu, `:has()`), `pricing/legal-fees` (widełki kancelarii),
-`pricing/tiers` i `pricing/price-list`. Zapytanie `danaco-web-katalog szukaj cennik --json --limit 1` zwróciło
-169 trafień, z pierwszą sekcją `pricing/billing-toggle`.
-
-## 6. Decyzja: Kit, kolekcja czy od zera
-
-1. Kit pierwszy: sekcje są spójne, a gdy sekcja ma kilka wariantów (`warianty`), wybierz wariant zamiast pisać
-   nową.
-2. Kolekcja, gdy Kit nie ma odpowiednika: blok przepisz na kontrakt Kitu (tokeny, `props` ze schematem, bez
-   zewnętrznych skryptów).
-3. Od zera dopiero, gdy nic nie pasuje, według `KONTRAKT.md`.
-
-Szczegóły, skład strony głównej i dobór motywu: `references/sklad-strony-i-motywy.md`.
-
-## 7. Przepisy
+## Przepisy
 
 Wszystkie przepisy uruchamiaj w pustym katalogu. Zmienna `SKILL_DIR` wskazuje katalog tej paczki.
 
@@ -151,8 +120,6 @@ jq -r '.wyniki[0].id' wynik.json
 # oczekiwane: wynik-niepusty
 # oczekiwane: pricing/billing-toggle
 ```
-
-Wynik JSON ma pełne ścieżki i zrzuty. Pierwszą sekcją cennika jest `pricing/billing-toggle`.
 
 ### Przepis 3: wynik tekstowy z limitem
 
@@ -204,253 +171,180 @@ python3 -c 'import json; print(json.load(open("aktualne.json"))["liczba"], json.
 # oczekiwane: 0 0
 ```
 
-### Przepis 9: złożenie witryny z presetu
+### Przepis 9: kolor marki z kontrolą kontrastu
 
-```bash przepis-bez-uruchomienia
-# powód: wymaga Kitu w zasobach serwera, instalacji zależności przez pnpm i budowy 96 stron
-sh $SKILL_DIR/scripts/zloz-witryne.sh "$PWD/klient-www" saas-bright saas
+Skrypt zamienia kolor na skalę `--brand-50…950` i dobiera stopień główny z kontrastem 4,5:1 na tłach; za jasny kolor na szarym tle
+kończy się kodem 1.
+
+```bash przepis
+python3 -I "$SKILL_DIR/scripts/blok-marki.py" '#8A4B1F' > blok.css 2> raport.txt
+grep -c -- '--brand-' blok.css
+grep -o 'jasny: brand-[0-9]*' raport.txt
+python3 -I "$SKILL_DIR/scripts/blok-marki.py" '#8A4B1F' --tlo-jasne '#808080' > /dev/null 2> zly.txt || echo "kod=$?"
+cat zly.txt
+# oczekiwane: 11
+# oczekiwane: jasny: brand-600
+# oczekiwane: kod=1
+# oczekiwane: żaden stopień skali
 ```
 
-### Przepis 10: przebudowa indeksu
+### Przepis 10: podmiana fikcyjnej marki
+
+Zamiana nazwy, wariantu bez polskich znaków i domeny; odmieniona forma „bistro Sóli” zostaje na liście do ręcznej poprawki (kod 1).
+
+```bash przepis
+mkdir -p witryna/content witryna/public
+printf 'site:\n  name: Bistro Sól\n  url: https://bistrosol-przyklad.pl\n  locale: pl\n' > witryna/site.yaml
+printf 'Bistro Sól zaprasza. Pisz: rezerwacje@bistrosol-przyklad.pl\nRano w bistro Sóli pachnie chlebem.\n' > witryna/content/o-nas.md
+python3 -I "$SKILL_DIR/scripts/podmien-marke.py" witryna --nowa Zakwas --domena zakwas.pl > wynik.txt || echo "kod=$?"
+grep -c 'zmienionych plików: 2' wynik.txt
+grep -o 'pozostało: content/o-nas.md:2' wynik.txt
+head -n 1 witryna/content/o-nas.md
+# oczekiwane: kod=1
+# oczekiwane: 1
+# oczekiwane: pozostało: content/o-nas.md:2
+# oczekiwane: Zakwas zaprasza. Pisz: rezerwacje@zakwas.pl
+```
+
+### Przepis 11: pomiar witryny w trzech szerokościach
+
+Dwie strony statyczne: poprawna (0 błędów) i zła (obraz bez `alt`, nazwa fikcyjnej marki, brak `lang`); pomiar uruchamia zrzuty w
+Chromium i kończy się kodem 1 dla złej.
+
+```bash przepis
+# limit: 240
+export NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules
+mkdir -p dobra zla
+printf '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Piekarnia</title></head><body style="margin:0;font:16px sans-serif;background:#faf6f0;color:#1a1208"><main><h1 style="font-size:48px">Chleb na zakwasie</h1><p>Pieczemy od wtorku do soboty.</p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Bochenek"></main></body></html>\n' > dobra/index.html
+printf '<!doctype html><html><head><meta charset="utf-8"><title>Zla</title></head><body><h1>Planora</h1><p>Plan</p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></body></html>\n' > zla/index.html
+node "$SKILL_DIR/scripts/kontrola-witryny.cjs" dobra wyniki-dobra --zakazane Planora | tail -n 1
+node "$SKILL_DIR/scripts/kontrola-witryny.cjs" zla wyniki-zla --zakazane Planora > zla.txt || echo "kod=$?"
+grep -m1 -o 'alt-brak=1' zla.txt
+grep -m1 -o 'zakazane napisy: Planora' zla.txt
+ls wyniki-dobra | grep -c 'png$'
+# oczekiwane: Razem błędów: 0
+# oczekiwane: kod=1
+# oczekiwane: alt-brak=1
+# oczekiwane: zakazane napisy: Planora
+# oczekiwane: 3
+```
+
+### Przepis 12: arkusz kandydatów ze zrzutów
+
+```bash przepis
+PY=/danaco-nexus/danaco-programs/kod/python/srodowiska/dane/bin/python
+$PY -I -c "
+from PIL import Image
+for i, k in enumerate(['#cc3333', '#3366cc', '#33aa66']): Image.new('RGB', (640, 400), k).save(f'z{i}.png')"
+printf '{"liczba":3,"wyniki":[{"id":"hero/a","zrzuty":[{"plik":"z0.png","tryb":"light","urzadzenie":"desktop"}]},{"id":"hero/b","zrzuty":[{"plik":"z1.png","tryb":"light","urzadzenie":"desktop"}]},{"id":"hero/c","zrzuty":[{"plik":"z2.png","tryb":"light","urzadzenie":"phone"}]}]}' > wynik.json
+$PY -I "$SKILL_DIR/scripts/arkusz-kandydatow.py" arkusz.png --kolumny 3 < wynik.json > legenda.txt
+cat legenda.txt
+$PY -I -c "from PIL import Image; print(Image.open('arkusz.png').size)"
+# oczekiwane: 3	hero/c
+# oczekiwane: arkusz.png
+# oczekiwane: (1440, 334)
+```
+
+### Przepis 13: złożenie witryny z presetu
+
+```bash przepis-bez-uruchomienia
+# powód: instalacja zależności przez pnpm i budowa 53 do 96 stron, ponad 15 s i zapis ok. 280 MB
+sh $SKILL_DIR/scripts/zloz-witryne.sh "$PWD/klient-www" warm-earth restaurant
+```
+
+### Przepis 14: przebudowa indeksu
 
 ```bash przepis-bez-uruchomienia
 # powód: przebudowuje dane i miniatury w katalogu programu, tylko na zlecenie koordynatora
 danaco-web-katalog odswiez
 ```
 
-## 8. Złożenie witryny z Kitu
+### Przepis 15: szukaj po kategorii
 
-Skrypt `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` wykonuje przepis Kitu z jedną poprawką instalacji:
+```bash przepis
+danaco-web-katalog kategorie --rodzaj szablon | grep -c '^blog '
+danaco-web-katalog szukaj --rodzaj szablon --kategoria blog --podkategoria technologia --json --limit 1 | jq -r '.wyniki[0].rodzaj'
+# oczekiwane: 1
+# oczekiwane: szablon
+```
 
-1. kopiuje rdzeń Kitu (`core`) bez `node_modules`, `demo` i podglądów,
-2. kopiuje wszystkie sekcje, jeden motyw i preset (`site.yaml` oraz `content`),
-3. tworzy `danaco.config.mjs` z ustawieniami katalogów i motywu,
-4. poprawia ścieżki w `src/styles/global.css` i `tsconfig.json`,
-5. instaluje zależności: `pnpm install --prefer-offline`,
-6. buduje: `pnpm build`, wynik w `dist`.
+## Złożenie witryny z Kitu
 
-Poprawka instalacji: `README` Kitu podaje `--offline`, co kończy się komunikatem „Failed to resolve ... package
-mirror”. Działa `--prefer-offline` (3,2 s). Budowa trwa 9,8 s i daje 96 stron dla presetu `saas`.
+`scripts/zloz-witryne.sh KATALOG MOTYW PRESET` kopiuje rdzeń (`core`) bez `node_modules`, `demo` i podglądów, wszystkie sekcje, jeden
+motyw i preset (`site.yaml` oraz `content`), ustawia `site.theme`, tworzy `danaco.config.mjs`, poprawia ścieżki w
+`src/styles/global.css` i `tsconfig.json`, instaluje (`pnpm install --prefer-offline`) i buduje (`pnpm build`, wynik w `dist`).
+Zmierzone 10.10.2026: preset `restaurant` z motywem `warm-earth`, 16 s łącznie, 53 strony. `README` Kitu podaje `--offline`, co
+kończy się błędem „package mirror”; działa `--prefer-offline`.
 
-Po złożeniu:
+Po złożeniu: `site.yaml` (nazwa, adres, kontakt), `package.json` (`name`), treść w `content/`, strona główna z własnych sekcji
+(`replace: true`), podgląd `pnpm dev --host 127.0.0.1 --port PORT` (proces zakończ po teście).
 
-- uzupełnij `site.yaml` (nazwa, adres, kontakt, `site.theme`) i `package.json` (`name`),
-- podmień treść w `content/`,
-- podgląd: `pnpm dev --host 127.0.0.1 --port PORT` z portu przydzielonego zadaniu, a po teście zatrzymaj proces,
-- sprawdź jakość według `references/kontrola-witryny.md`.
+## Najważniejsze progi (pełne w `references/kryteria-jakosci.md`)
 
-## 9. Najczęstsze pułapki
+| Cecha | Próg |
+|---|---|
+| przepełnienie poziome | 0 w 375, 768 i 1280 px |
+| h1, `alt`, `lang` | dokładnie 1 h1; 0 obrazów bez `alt`; `lang="pl"` |
+| kontrast tekstu | ≥ 4,5:1 (duży tekst ≥ 3:1), w trybie jasnym i ciemnym |
+| kolor główny | ≥ 4,5:1 na `--color-bg`, `--color-surface` i `--color-surface-2` motywu |
+| skala pierwszego ekranu | największy element ≥ 6 × treść na 1280 px, ≥ 2,5 × na 375 px |
+| akcent | 1–3 elementy na ekran, poniżej 5% powierzchni |
+| treść | po polsku, bez fikcyjnej marki presetu, bez tekstu domyślnego `home` |
+| pomiar i zrzuty | `kontrola-witryny.cjs` kod 0 w obu trybach; zrzuty obejrzane |
+
+## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `szukaj` nic nie znajduje | przeszukuje tylko Kit | `--kolekcja` lub `--rodzaj blok` |
-| lista motywów kończy się na 20 pozycjach | listy i `szukaj` mają domyślny limit 20 | `--limit 0` pokazuje wszystko (51 motywów) |
+| lista kończy się na 20 pozycjach | domyślny limit | `--limit 0` |
 | wynik tekstowy bez ścieżek | opisy skrócone | `--json` |
-| `pnpm install --offline` kończy się błędem | brak metadanych w pamięci podręcznej | `--prefer-offline` |
-| budowa nie widzi sekcji albo motywu | niepoprawione ścieżki | `scripts/zloz-witryne.sh` |
-| strona wygląda jak kilka różnych stron | bloki z kolekcji wklejone bez zmian | przepisz na tokeny Kitu |
-| znany blok daisyUI, Flowbite albo HyperUI nie istnieje w wynikach | biblioteka przestarzała, usunięta 10.10.2026 | wybierz aktualny odpowiednik (`bloki-ui biblioteki`) |
-| w witrynie klienta nazwa „Planora” | treść presetu nie podmieniona | `grep -ri planora content site.yaml` |
+| `pnpm install --offline` błąd | brak metadanych w pamięci | `--prefer-offline` |
+| strona wygląda jak preset | tekst domyślny, atrapa okna, cudza marka | własna strona główna, `podmien-marke.py` |
+| link w kolorze marki słabo czytelny | kolor wpisany ręcznie | `blok-marki.py --motyw` |
+| tryb ciemny niezmierzony | przełącznik czyta `localStorage` `danaco-mode` | `kontrola-witryny.cjs --tryb dark` |
+| strona wygląda jak kilka stron | blok z kolekcji bez przepisania | tokeny Kitu |
+| zmiany w Kicie znikają | Kit jest tylko do odczytu | praca na kopii w projekcie |
+| zrzut szablonu Next z pustymi wykresami | serwer deweloperski | `scripts/podglad-szablonu.sh` (wersja produkcyjna) |
 | setki błędów CSS w `vnu` | nowoczesne właściwości CSS | filtr `CSS:` |
-| indeks się zmienił po `odswiez` | przebudowa danych | tylko na zlecenie koordynatora |
-| zmiany w Kicie znikają | Kit jest tylko do odczytu | pracuj na kopii w projekcie |
 
-## 10. Weryfikacja wyniku
+Pełna diagnoza: `references/diagnoza.md`.
 
-1. `danaco-web-katalog statystyki` kończy się bez błędu.
-2. Wynik `szukaj --json` jest poprawnym JSON i zawiera ścieżki bezwzględne.
-3. Po złożeniu witryny: `pnpm build` zwraca 0, a liczba stron zgadza się z oczekiwaną.
-4. Brak nazwy fikcyjnej firmy presetu w `content`, `site.yaml` i `dist`.
-5. Kontrola HTML, linków, dostępności i wyglądu według `references/kontrola-witryny.md`.
+## Weryfikacja wyniku
 
-## 11. Scenariusze zleceń
+1. `pnpm build` kod 0, liczba stron zgodna z `site.yaml`.
+2. `kontrola-witryny.cjs` kod 0 w trybach jasnym i ciemnym, z `--zakazane` (stara marka presetu, „lorem”).
+3. Zrzuty 375, 768 i 1280 px obejrzane (Read), osiem pytań z `references/kryteria-jakosci.md` odpowiedzianych.
+4. `vnu`, `lychee`, `pa11y`, `lighthouse` według `references/kontrola-witryny.md`.
+5. Karta koncepcji, identyfikatory sekcji i motyw w raporcie.
 
-### Scenariusz A: gotowa sekcja do strony
-
-1. `danaco-web-katalog szukaj FRAZA --json --limit 5`.
-2. Wybierz sekcję i wariant; `danaco-web-katalog pokaz ID --json`.
-3. Skopiuj plik sekcji lub użyj wpisu `{use: ..., props: {...}}` w `site.yaml`.
-4. Sprawdź kontrast i działanie bez JavaScriptu.
-
-### Scenariusz B: szablon strony dla branży
-
-1. `danaco-web-katalog presety`, wybierz preset zgodny z branżą.
-2. Sprawdź `recommendedThemes` w `meta.json` presetu.
-3. `scripts/zloz-witryne.sh` z presetem i motywem.
-4. Podmień treść i dane kontaktowe, sprawdź witrynę.
-
-### Scenariusz C: motyw do nowego projektu
-
-1. `danaco-web-katalog motywy`, wybierz 2 do 3 motywów według branży.
-2. Zbuduj witrynę, zmień `site.theme`, porównaj na zrzutach (`sciezka`, `shot-scraper`).
-3. Kolory marki: skopiuj motyw i zmień `tokens.css`, sprawdź kontrast.
-
-### Scenariusz D: blok z konkretnej biblioteki
-
-1. `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj blok --biblioteka shadcn --json`.
-2. Zapisz źródło bloku w dokumentacji projektu.
-3. Przepisz blok na tokeny Kitu, jeśli witryna korzysta z Kitu.
-
-### Scenariusz E: brak odpowiednika
-
-Jeśli ani Kit, ani kolekcja nie mają sekcji, napisz ją według `KONTRAKT.md` (`Section.astro`, `schema.ts`,
-`example.json`, `meta.json`), żeby dało się ją dodać do Kitu.
-
-## 12. Lista kontrolna
-
-Przed użyciem składnika:
-
-- [ ] sprawdzono Kit przed kolekcją, kolekcję przed pisaniem od zera,
-- [ ] użyto `--json` przy pracy agenta,
-- [ ] składnik skopiowany do projektu (Kit i kolekcja są tylko do odczytu),
-- [ ] blok z kolekcji przepisany na tokeny Kitu.
-
-Przed oddaniem witryny:
-
-- [ ] `pnpm build` bez błędów,
-- [ ] treść presetu podmieniona,
-- [ ] kontrola HTML, linków, dostępności i wyglądu przeprowadzona,
-- [ ] proces podglądu zatrzymany.
-
-## 13. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| Kit | Danaco Web Kit, własny system sekcji i motywów |
-| sekcja | gotowy komponent strony, na przykład `pricing/tiers` |
-| motyw | zestaw tokenów kolorów, krojów, promieni i ruchu |
-| preset | mapa całej witryny dla branży z treścią przykładową |
-| typ podstrony | gotowy układ podstrony, na przykład integracje |
-| kolekcja | zewnętrzny zbiór szablonów i bloków |
-| `props` | parametry sekcji zgodne ze schematem Zod |
-| token | zmienna projektowa zamiast stałego koloru lub wymiaru |
-| wariant | odmiana tej samej sekcji |
-
-## 14. Łączenie z innymi programami
-
-- `danaco-zasoby`: biblioteki npm, kroje, ilustracje, 3D, Lottie.
-- `danaco-ikona`: ikony do sekcji; `danaco-kroj`: kroje z Google Fonts.
-- `vnu`, `lychee`, `pa11y`, `axe`, `lighthouse`: kontrola jakości witryny.
-- `shot-scraper`: zrzuty ekranu.
-- `pagefind`: wyszukiwarka, w Kicie wbudowana.
-- `bloki-ui`, `shadcn`, `motyw-shadcn`: bloki i motywy shadcn.
-
-## 15. Mapa: cel i polecenie
-
-| Cel | Polecenie |
-|---|---|
-| sprawdzić, że program działa | `danaco-web-katalog statystyki` |
-| znaleźć sekcję Kitu | `danaco-web-katalog szukaj FRAZA --json` |
-| znaleźć blok z kolekcji | `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj blok --json` |
-| znaleźć szablon strony | `danaco-web-katalog szukaj FRAZA --kolekcja --rodzaj szablon --json` |
-| ograniczyć do jednej biblioteki | `--biblioteka shadcn` |
-| zobaczyć sekcję w trybie ciemnym | `--tryb dark` |
-| zobaczyć sekcję na telefonie | `--urzadzenie phone` |
-| zobaczyć szczegóły pozycji | `danaco-web-katalog pokaz ID --json` |
-| pobrać przykładowe `props` | `pokaz ID --json`, pole `przyklad_props` |
-| przejrzeć listę motywów | `danaco-web-katalog motywy` |
-| przejrzeć listę presetów | `danaco-web-katalog presety` |
-| przejrzeć typy podstron | `danaco-web-katalog typy` |
-| przejrzeć biblioteki | `danaco-web-katalog biblioteki` |
-| przejrzeć kategorie | `danaco-web-katalog kategorie` |
-| obejrzeć zrzuty wszystkich sekcji | `danaco-web-katalog sciezka` |
-| złożyć witrynę | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` |
-
-## 16. Wzorce wywołań
-
-Sekcja po frazie, kilka wyników, ścieżki dla agenta:
-
-```bash
-danaco-web-katalog szukaj hero --json --limit 5
-```
-
-Sekcja z kategorii, w trybie ciemnym na telefonie:
-
-```bash
-danaco-web-katalog szukaj formularz --kategoria contact --tryb dark --urzadzenie phone --json --limit 3
-```
-
-Blok shadcn z kolekcji:
-
-```bash
-danaco-web-katalog szukaj cennik --kolekcja --rodzaj blok --biblioteka shadcn --json --limit 5
-```
-
-Wywołanie z rejestru (kolekcja, JSON, pięć wyników):
-
-```bash
-danaco-web-katalog szukaj cennik --kolekcja --json --limit 5
-```
-
-Szczegóły pozycji z przykładowymi `props`:
-
-```bash
-danaco-web-katalog pokaz pricing/tiers --json
-```
-
-Wszystkie szablony archiwalne w wynikach:
-
-```bash
-danaco-web-katalog szukaj sklep --kolekcja --rodzaj szablon --wszystkie --json --limit 10
-```
-
-W przykładach zmień frazę i kategorię na właściwe dla zlecenia. Nazwy kategorii sprawdź poleceniem
-`danaco-web-katalog kategorie`, zanim użyjesz `--kategoria`.
-
-## 17. Szablon wpisu o wyborze składnika
-
-Dla każdego wybranego składnika zapisz w dokumentacji projektu wpis w tej samej kolejności pól:
-
-1. Identyfikator (na przykład `pricing/tiers`) albo nazwa bloku z kolekcji.
-2. Zbiór: Kit czy kolekcja, a w kolekcji nazwa biblioteki.
-3. Wariant i `props` użyte w `site.yaml`.
-4. Zmiany względem wzoru: przepisanie na tokeny, usunięte skrypty zewnętrzne.
-5. Kontrola: kontrast, działanie bez JavaScriptu, wynik `pa11y`.
-
-Zasady wpisu:
-
-- jedna pozycja katalogu to jeden wpis.
-
-## 18. Pomiary
-
-Sprawdzone 02.10.2026 na `danaco-nexus`:
-
-| Element | Wynik |
-|---|---|
-| wyszukiwanie | natychmiastowe |
-| `szukaj cennik --json --limit 1` | 169 trafień, pierwsza sekcja `pricing/billing-toggle` |
-| złożenie witryny z presetu `saas` i motywu `saas-bright` | 96 stron |
-| instalacja zależności | 3,2 s |
-| budowa | 9,8 s |
-| linki wewnętrzne | 9024 linki, 0 błędów, 0,2 s (`lychee`) |
-| dostępność | `pa11y`: „No issues found!” |
-
-## 19. Decyzje przy niejednoznacznej sytuacji
-
-| Sytuacja | Decyzja |
-|---|---|
-| Kit ma sekcję w kilku wariantach | wybierz wariant, nie pisz nowej |
-| Kit nie ma odpowiednika, kolekcja ma | blok jako wzór, przepisz na tokeny Kitu |
-| nic nie pasuje | napisz sekcję według `KONTRAKT.md` |
-| klient ma własne kolory marki | skopiuj motyw i zmień `tokens.css` |
-| wątpliwości co do kontrastu | `pa11y` w trybie jasnym i ciemnym |
-| błąd w samym Kicie | zgłoś koordynatorowi, popraw kopię w projekcie |
-
-## 20. Czego nie robić
-
-- Nie edytuj plików w Kicie ani w kolekcji: są tylko do odczytu.
-- Nie uruchamiaj `odswiez` przy zwykłym wyszukiwaniu.
-- Nie wklejaj bloku z kolekcji bez przepisania na tokeny Kitu.
-- Nie zostawiaj w witrynie klienta nazwy fikcyjnej firmy z presetu.
-- Nie zostawiaj uruchomionego `pnpm dev` po teście.
-
-## 21. Pliki paczki
+## Pliki paczki
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/sklad-strony-i-motywy.md` | gdy decydujesz o źródle sekcji, układasz stronę główną, dobierasz motyw albo podmieniasz treść presetu |
-| `references/kontrola-witryny.md` | gdy sprawdzasz złożoną witrynę przed oddaniem albo diagnozujesz błąd budowy |
-| `scripts/zloz-witryne.sh` | gdy składasz witrynę z presetu i motywu Kitu (przepis 8) |
+| `references/przeplyw-pracy.md` | na początku zlecenia: cztery ścieżki, kolejność kroków, bramki, kryterium zatrzymania |
+| `references/koncepcja-strony.md` | przed wyborem gotowca: karta, kierunki różne ideą, banały katalogu, test koncepcji |
+| `references/dobor-do-koncepcji.md` | gdy wybierasz preset, motyw i sekcje: macierz branża–preset–motyw, archetypy strony głównej, rubryka |
+| `references/sklad-strony-i-motywy.md` | gdy decydujesz o źródle sekcji (Kit, kolekcja, od zera), układasz kolejność sekcji, podmieniasz treść presetu |
+| `references/przerabianie-na-marke.md` | po złożeniu witryny: sześć dźwigni, kolor marki, krój, treść, strona główna, obrazy |
+| `references/szablony-z-kolekcji.md` | gdy klient wskazuje wygląd albo potrzebny panel: wybór po zrzutach, uruchomienie Next i Vite, pułapki |
+| `references/kryteria-jakosci.md` | przed oddaniem i po zrzucie: progi pomiaru i wzroku, osiem pytań, lista kontrolna |
+| `references/bledy-typowe-agenta.md` | przed wyborem i po pierwszym zrzucie: piętnaście błędów z poprawkami |
+| `references/przyklad-piekarnia.md` | gdy chcesz zobaczyć cały przebieg z liczbami: piekarnia z presetu restauracji |
+| `references/kontrola-witryny.md` | po złożeniu witryny: budowa, HTML, linki, dostępność, wydajność, wygląd |
+| `references/integracje.md` | gdy zadanie dotyka kilku programów: podział z `bloki-ui`, `tailwindcss`, `shadcn`, potok witryny |
+| `references/diagnoza.md` | gdy coś nie działa: objaw, przyczyna, naprawa |
+| `scripts/zloz-witryne.sh` | składa witrynę z Kitu: rdzeń, sekcje, motyw, preset, budowa |
+| `scripts/kontrola-witryny.cjs` | zrzuty w trzech szerokościach i pomiar witryny (przepełnienie, h1, `alt`, kontrast, zakazane napisy), tryb jasny i ciemny |
+| `scripts/blok-marki.py` | kolor marki na skalę `--brand-*` z kontrolą kontrastu na tłach motywu |
+| `scripts/podmien-marke.py` | podmiana fikcyjnej marki presetu i lista pozostałych wystąpień |
+| `scripts/arkusz-kandydatow.py` | arkusz zrzutów z wyniku `szukaj --json` do oglądania kandydatów |
+| `scripts/podglad-szablonu.sh` | instalacja, budowa produkcyjna i zrzuty szablonu Next lub Vite z kolekcji |
+| `scripts/zrzut-strony.cjs` | zrzuty desktop i telefon strony pod adresem (używa go `podglad-szablonu.sh`) |
+| `assets/karta-koncepcji-strony.md` | wzór karty koncepcji do wypełnienia przed wyborem gotowca |
+| `assets/przyklad-zakwas/home-sekcje.yaml` | sekcje strony głównej piekarni: wzór własnej strony głównej z `replace: true` |
+| `assets/przyklad-zakwas/tokeny-marki.css` | blok `@danaco:marka` wygenerowany dla koloru piekarni |
+| `assets/przyklad-zakwas/start-1280.webp` | zrzut strony głównej po przeróbce: poziom odniesienia do porównania |
 
 ---
 

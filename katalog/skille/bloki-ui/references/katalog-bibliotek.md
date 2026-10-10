@@ -10,7 +10,7 @@ temat: "Aktualne biblioteki bloków po modernizacji z 10.10.2026: co daje która
 
 Kiedy czytać ten plik: gdy wybierasz bibliotekę albo framework, gdy blok z pamięci („flowbite”, „daisyUI”, „hyperui”) nie
 zwraca wyników, i gdy trzeba ocenić, czy znaleziony blok nie jest przestarzały. Stan po modernizacji z 10.10.2026:
-13 405 pozycji w 45 bibliotekach (w tym 20 bloków HTML z Tailwind 4); w sekcjach głównych: 105 hero, 52 cenniki, 83 stopki.
+13 391 pozycji w 45 bibliotekach (w tym 20 bloków HTML z Tailwind 4); w sekcjach głównych: 105 hero, 52 cenniki, 83 stopki.
 Aktualny wykaz z liczbami: `bloki-ui biblioteki` (ostatnia kolumna to liczba bloków z miniaturą).
 
 ## Biblioteki pierwszego wyboru (obejrzane na miniaturach)
@@ -20,9 +20,9 @@ Aktualny wykaz z liczbami: `bloki-ui biblioteki` (ostatnia kolumna to liczba blo
 | `bloki-html-tailwind-4` | HTML + Tailwind 4 | 15 bloków Danaco: 5 hero, 5 cenników, 5 stopek, polskie teksty, tokeny ról | tak | strona statyczna, szybki start (`bloki-html-tailwind-4.md`) |
 | `shadcn-space` | React, shadcn, base-ui | duża typografia i fotografia: hero z foto, cenniki, stopki, CTA, panel, tabele, sklep | tak | marka z fotografią, wyrazisty charakter |
 | `shadcn-ui-blocks` | React, shadcn, Radix | czyste, spokojne układy: 8 hero, 10 cenników, 7 stopek, FAQ, opinie, logowanie, puste stany, strony błędów | tak | aplikacja i strona w stylu shadcn, mało ozdób |
-| `tailark` | React, shadcn | sekcje marketingowe w trzech motywach: hero, cenniki, stopki, strony | częściowo (po modernizacji dla kategorii głównych) | strona produktu SaaS |
-| `launch-ui` | React, shadcn | kompaktowy zestaw sekcji strony produktu | częściowo | prototyp strony SaaS |
-| `shadcn-studio` | React, shadcn | wersje komponentów (formularz, tabela, data) i 37 bloków marketingowych i panelowych | część | szukasz wariantu komponentu |
+| `tailark` | React, shadcn | sekcje marketingowe w trzech motywach: hero, cenniki, stopki, strony | każdy blok | strona produktu SaaS |
+| `launch-ui` | React, shadcn | kompaktowy zestaw sekcji strony produktu | każdy blok | prototyp strony SaaS |
+| `shadcn-studio` | React, shadcn | wersje komponentów (formularz, tabela, data) i 37 bloków marketingowych i panelowych | każdy blok | szukasz wariantu komponentu |
 | `ephraimduncan-blocks` | React, shadcn, base-ui | bloki aplikacji: czat i AI, okna dialogowe, formularze, tabele, logowanie, onboarding, wgrywanie plików | tak | ekran aplikacji, nie strona marketingowa |
 | `shadcn-ui-v4`, `shadcn-ui` | React, Radix | oficjalne bloki shadcn: logowanie, panele, paski boczne | część | aplikacja z shadcn |
 | `kibo-ui`, `originui-mit`, `heroui`, `mantine-ui`, `chakra-ui`, `park-ui` | React | komponenty i przykłady systemów | zwykle brak | gdy projekt już używa tego systemu |
