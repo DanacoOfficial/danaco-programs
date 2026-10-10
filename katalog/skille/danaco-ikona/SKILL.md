@@ -259,6 +259,17 @@ test -s dom-512.png && echo png-gotowy
 svg-sprite --symbol --symbol-dest . --symbol-sprite ikony.svg src/ikony/*.svg -D public
 ```
 
+### 6.10. Szukanie po kategorii
+
+Drzewo tematów z liczbami ikon, potem zestawy z ikonami jednej podkategorii:
+
+```bash przepis
+danaco-ikona kategorie biznes-i-finanse | awk 'NR==1{print $1}'
+danaco-ikona zestawy --kategoria biznes-i-finanse --podkategoria pieniadze 2> /dev/null | awk 'NR==1{print $1}'
+# oczekiwane: biznes-i-finanse
+# oczekiwane: prefiks
+```
+
 ## 7. Najczęstsze pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -282,6 +293,8 @@ svg-sprite --symbol --symbol-dest . --symbol-sprite ikony.svg src/ikony/*.svg -D
 ## 9. Procedury krok po kroku
 
 ### 9.1. Zestaw ikon dla nowego projektu
+
+Najpierw drzewo tematów (`danaco-ikona kategorie`), potem wybór tematu i zestawu: `danaco-ikona zestawy --kategoria TEMAT [--podkategoria PODTEMAT]` pokazuje zestawy z liczbą ikon tego tematu i stylem.
 
 1. Wypisz funkcje interfejsu wymagające ikon: nawigacja, akcje, statusy.
 2. Uruchom `danaco-ikona zestawy --kategoria "UI 24px"` i wybierz zestaw.

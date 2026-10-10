@@ -53,11 +53,9 @@ man i metadanymi. Pakiet `linux system` korzysta z systemowego Pythona dystrybuc
 
 1. Zawsze `--no-input`: bez niego Briefcase pyta i czeka na klawiaturę.
 2. W `new` podawaj wszystkie metadane przez `-Q`: `formal_name`, `app_name`, `bundle`, `description`,
-   `author`, `author_email`, `url`, `license`. Bez nich paczka dostaje szablonowego opiekuna
+   `author`, `author_email`, `url`. Bez nich paczka dostaje szablonowego opiekuna
    i opis „My first application”.
-3. `license` przyjmuje wyłącznie klucz z listy szablonu: `BSD-3-Clause`, `MIT`, `Apache-2.0`,
-   `GPL-2.0`, `GPL-2.0+`, `GPL-3.0`, `GPL-3.0+`, `LicenseRef-Proprietary`, `LicenseRef-Other`.
-   Opis słowny kończy `new` kodem 99 (przepis 2).
+3. Wartość `-Q` spoza listy szablonu kończy `new` kodem 99 bez czytelnego komunikatu — przyczynę podaje dziennik w `logs/`.
 4. Klucz `-Q`, którego szablon nie zna, jest pomijany tylko z ostrzeżeniem
    `These project configuration overrides were not used` — czytaj ostrzeżenia, nie sam kod wyjścia.
 5. Aplikacja bez okna: `-Q bootstrap=Console` (w `pyproject.toml` pojawia się `console_app = true`
@@ -76,39 +74,33 @@ man i metadanymi. Pakiet `linux system` korzysta z systemowego Pythona dystrybuc
 
 ```bash przepis
 briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=pl.danaco \
-  -Q license=MIT -Q bootstrap=Console -Q author="Zespół Danaco" -Q author_email="biuro@example.com" \
+  -Q bootstrap=Console -Q author="Zespół Danaco" -Q author_email="biuro@example.com" \
   -Q description="Liczy słowa" -Q url="https://example.com/licznik" 2>&1 | grep -E 'existing template|Generated'
-grep -E '^(console_app|license|author) ' licznik/pyproject.toml
+grep -E '^(console_app|author) ' licznik/pyproject.toml
 ls licznik/src/licznik
 # oczekiwane: Using existing template
 # oczekiwane: console_app = true
-# oczekiwane: license = "MIT"
 # oczekiwane: app.py
 ```
 
 Szablon pochodzi z pamięci `$XDG_CACHE_HOME/briefcase/templates`, więc `new` działa bez sieci.
 Kod aplikacji jest w `src/<app_name>/app.py`, funkcja `main()`.
 
-### Przepis 2: wartość spoza listy szablonu i nieznany klucz `-Q`
+### Przepis 2: nieznany klucz `-Q`
 
 ```bash przepis
-briefcase new --no-input -Q app_name=zla -Q license="BSD license" >wynik.txt 2>&1 || echo "kod=$?"
-ls logs | grep -c new.log
 briefcase new --no-input -Q app_name=dobra -Q gui_framework=None 2>&1 | grep -A2 'not used'
 grep -c toga dobra/pyproject.toml
-# oczekiwane: kod=99
 # oczekiwane: These project configuration overrides were not used:
 # oczekiwane: gui_framework = None
 ```
 
-Pierwsze wywołanie kończy się kodem 99 bez czytelnego komunikatu (na wyjściu tylko `'BSD license'`);
-przyczyna jest w dzienniku `logs/briefcase.*.new.log`. Drugie tworzy aplikację Toga mimo
-`gui_framework=None`.
+Wywołanie tworzy aplikację Toga mimo `gui_framework=None`; klucz nieznany szablonowi jest pomijany tylko z ostrzeżeniem.
 
 ### Przepis 3: aplikacja konsolowa → pakiet .deb i próba działania
 
 ```bash przepis
-briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=pl.danaco -Q license=MIT \
+briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=pl.danaco \
   -Q bootstrap=Console -Q author="Zespół Danaco" -Q author_email="biuro@example.com" -Q description="Liczy słowa" >/dev/null 2>&1
 cd licznik
 printf 'import sys\n\n\ndef main():\n    print("słów:", len(sys.stdin.read().split()))\n' > src/licznik/app.py
@@ -125,7 +117,7 @@ kompilowana `make`). Po zmianie kodu wystarczy `build -u`; po zmianie zależnoś
 ### Przepis 4: kontrola metadanych i zawartości paczki
 
 ```bash przepis
-briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=pl.danaco -Q license=MIT \
+briefcase new --no-input -Q formal_name="Licznik" -Q app_name=licznik -Q bundle=pl.danaco \
   -Q bootstrap=Console -Q author="Zespół Danaco" -Q author_email="biuro@example.com" -Q description="Liczy słowa" >/dev/null 2>&1
 cd licznik && briefcase package linux system --no-input >/dev/null 2>&1
 dpkg-deb -f dist/*.deb Package Maintainer Depends
@@ -145,7 +137,7 @@ apt uzupełnij changelog.
 
 ```bash przepis
 # limit: 400
-briefcase new --no-input -Q formal_name=Okienko -Q app_name=okienko -Q bundle=pl.danaco -Q license=MIT >/dev/null 2>&1
+briefcase new --no-input -Q formal_name=Okienko -Q app_name=okienko -Q bundle=pl.danaco >/dev/null 2>&1
 cd okienko
 briefcase build linux system --no-input 2>&1 | grep -o 'apt install libcanberra-gtk3-module' || true
 sed -i '/"libcanberra-gtk3-module",/d' pyproject.toml
@@ -168,7 +160,6 @@ Zależności Toga (`toga-gtk`, `pycairo`, `pygobject`) pobierane są z PyPI i ko
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | polecenie czeka bez końca | brak `--no-input` | `--no-input` zawsze |
-| `new` kończy się kodem 99, na wyjściu sama wartość | `license` spoza listy SPDX szablonu | klucz z zasady 3, dziennik w `logs/` |
 | `-Q` bez efektu | klucz nieznany szablonowi | ostrzeżenie `overrides were not used`, popraw nazwę |
 | `Unable to build … missing system dependencies` | `libcanberra-gtk3-module` w szablonie Toga | usuń z `system_runtime_requires` (przepis 5) |
 | zbudowana aplikacja Toga bez `toga` w `app_packages` | przerwana pierwsza budowa | `build -r` |

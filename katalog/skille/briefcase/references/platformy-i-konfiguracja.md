@@ -22,7 +22,7 @@ trzy poziomy. Ustawienie z poziomu niższego nadpisuje wyższy, a listy `require
 
 | Sekcja | Zawartość |
 |---|---|
-| `[tool.briefcase]` | projekt: `project_name`, `bundle`, `version`, `url`, `license`, `license-files`, `author`, `author_email` |
+| `[tool.briefcase]` | projekt: `project_name`, `bundle`, `version`, `url`, `author`, `author_email` |
 | `[tool.briefcase.app.<app>]` | aplikacja: `formal_name`, `description`, `long_description`, `sources`, `test_sources`, `requires`, `test_requires`, `console_app` |
 | `[tool.briefcase.app.<app>.linux]` | zależności Pythona tylko dla Linuksa (np. `toga-gtk~=0.5.0`) |
 | `[tool.briefcase.app.<app>.linux.system.debian]` | `system_requires` (pakiety do budowy, np. `libcairo2-dev`), `system_runtime_requires` (trafiają do `Depends` paczki) |

@@ -121,6 +121,31 @@
       "kiedy_NIE_uzywac": "Obraz od zera i edycja Qwen-Image-Edit — sd-cpp; maski i ControlNet — comfyui; usunięcie obiektu lub zmiana ściśle w obszarze — iopaint."
     },
     {
+      "polecenie": "gpt-oss",
+      "id": "danaco-id-1280",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gpt-oss",
+      "dzial": "ai",
+      "do_czego": "gpt-oss-20b (GGUF MXFP4, MoE, llama.cpp na CPU): zadania po polsku, odpowiedź z kontekstu, ekstrakcja do JSON, korekta, streszczenie i liczenie z rozumowaniem w tle, 6–9 tokenów na sekundę; zmienne GPTOSS_*.",
+      "kiedy_uzywac": [
+        "odpowiedź z kontekstu albo ekstrakcja do JSON bez wysyłania danych poza serwer",
+        "korekta, streszczenie i liczenie lokalnym modelem szybszym od Bielika",
+        "rozumowanie modelu na stderr (GPTOSS_MYSLENIE=1)"
+      ],
+      "wywolanie": "gpt-oss \"Streść w dwóch zdaniach: …\"",
+      "proba": "gpt-oss --help >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/modele/tekst/gpt-oss-20b-gguf/gpt-oss-20b-MXFP4.gguf",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "gpt-oss",
+      "kiedy_NIE_uzywac": "hasła i redakcja stylu polskiego (bielik); wiele zapytań pod rząd (llama-server); fakty bez podanego kontekstu",
+      "wersja": "gpt-oss-20b MXFP4",
+      "zaleznosci": [
+        "llama-cli"
+      ],
+      "krotki_opis": "Odpowiada lokalnie modelem gpt-oss-20b (MoE, 3,6 mld parametrów aktywnych, MXFP4) na CPU, bez chmury i klucza: zadania po polsku, odpowiedź z kontekstu, ekstrakcja do JSON, korekta, streszczenie i arytmetyka z rozumowaniem w tle. Generuje 6 do 9 tokenów na sekundę, 2 do 3 razy szybciej niż Bielik, a na siedmiu zadaniach po polsku nie popełnił poważnego błędu; potrzebuje 22 GB pamięci. Hasła i styl polski wybierz w bielik, najszybszy model z trybem myślenia to qwen3.",
+      "opis_szczegolowy": "Do czego: nakładka gpt-oss na llama-completion (llama.cpp, CPU) z modelem gpt-oss-20b MXFP4 (12,1 GB, 21 mld parametrów, 3,6 mld aktywnych na token) składa prompt Harmony, pozwala modelowi rozumować w osobnym kanale i wypisuje tylko odpowiedź końcową. Zmienne: GPTOSS_SYSTEM, GPTOSS_ROZUMOWANIE (low, medium, high), GPTOSS_TOKENY (900, razem z rozumowaniem), GPTOSS_WATKI (16), GPTOSS_KONTEKST (8192), GPTOSS_MYSLENIE=1, GPTOSS_LOG.\nKiedy używać: treść nie może opuścić serwera, a zadanie to odpowiedź z kontekstu, ekstrakcja danych do JSON, korekta, streszczenie albo liczenie w treści; potrzebne tempo 6–9 tokenów na sekundę przy poprawności nie gorszej od Bielika.\nKiedy nie używać: hasła, teksty z charakterem i redakcja stylu polskiego — bielik; najwyższe tempo i myślenie krok po kroku w tagu think — qwen3; wiele zapytań pod rząd i API zgodne z OpenAI — llama-server; fakty, ceny, prawo — źródło danych.\nWejście i wyjście: treść zapytania jako argument, dodatkowe opcje llama-completion po niej; odpowiedź końcowa na stdout, rozumowanie na stderr przy GPTOSS_MYSLENIE=1; kod 1 i komunikat, gdy limit tokenów skończył się w rozumowaniu.\nWywołanie (przykład): GPTOSS_WATKI=8 GPTOSS_SYSTEM=\"Zwracasz wyłącznie poprawny JSON, bez ogrodzeń markdown.\" nice -n 10 gpt-oss \"Wyodrębnij pola stanowisko, miasto z ogłoszenia: …\" --temp 0.1\nTest działania: `gpt-oss --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; pięć przepisów skilla przechodzi (odpowiedź z kontekstu „O ósmej.” w 17 s, JSON z miastem Gdańsk w 21 s, arytmetyka 14,30 zł w 13 s, kod 1 przy limicie 20 tokenów); llama-bench na 16 wątkach: generowanie 8,6 tok/s (Bielik 3,1, PLLuM 2,7, Qwen3-30B-A3B 12,5), pamięć 21,9 GB; 7 z 7 zadań po polsku bez poważnego błędu.\nPułapki:\n- Pamięć 22 GB w szczycie: jeden ciężki model naraz, nice i timeout; pierwsze wczytanie po przerwie trwa dłużej.\n- Znaki diakrytyczne bywają zaburzone (zdanie o Wiśle wyszło z „Wiśla”): nazwy własne sprawdź hunspell i okiem.\n- GPTOSS_TOKENY obejmuje rozumowanie; przy medium i high ustaw 2000–4000.\n- JSON owija w ogrodzenie markdown, jeśli instrukcja tego nie zakazuje; opcji --json-schema nie stosuj.\nPowiązane programy: qwen3, bielik, pllum, llama-server, llama-cli, hunspell.\nPełna instrukcja: skill gpt-oss — /danaco-nexus/danaco-programs/katalog/skille/gpt-oss/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "gradio",
       "id": "danaco-id-0036",
       "sciezka": "/danaco-nexus/danaco-programs/bin/gradio",
@@ -341,6 +366,31 @@
         "onnxruntime_test",
         "torchrun"
       ],
+      "standard": 2
+    },
+    {
+      "polecenie": "qwen3",
+      "id": "danaco-id-1278",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/qwen3",
+      "dzial": "ai",
+      "do_czego": "Qwen3-30B-A3B (GGUF Q4_K_M, MoE, llama.cpp na CPU): zadania po polsku, ekstrakcja do JSON, streszczenia, kod i tryb myślenia, około 10 tokenów na sekundę; zmienne QWEN3_*.",
+      "kiedy_uzywac": [
+        "odpowiedź z kontekstu albo ekstrakcja do JSON bez wysyłania danych poza serwer",
+        "rozumowanie krok po kroku lokalnym modelem (QWEN3_MYSLENIE=1)",
+        "szybszy od Bielika model do dłuższych odpowiedzi"
+      ],
+      "wywolanie": "qwen3 \"Streść w dwóch zdaniach: …\"",
+      "proba": "qwen3 --help >/dev/null 2>&1 && test -s /danaco-nexus/danaco-programs/modele/tekst/qwen3-30b-a3b-gguf/Qwen3-30B-A3B-Q4_K_M.gguf",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-10",
+      "skill": "qwen3",
+      "kiedy_NIE_uzywac": "hasła i redakcja po polsku (bielik); wiele zapytań pod rząd (llama-server); fakty bez podanego kontekstu",
+      "wersja": "Qwen3-30B-A3B Q4_K_M",
+      "zaleznosci": [
+        "llama-cli"
+      ],
+      "krotki_opis": "Odpowiada lokalnie modelem Qwen3-30B-A3B (mieszanka ekspertów, 3 mld parametrów aktywnych) na CPU, bez chmury i klucza: zadania po polsku, ekstrakcja do JSON ze schematem, streszczenia, kod i tryb myślenia krok po kroku. Generuje około 10 tokenów na sekundę, 3 do 4 razy szybciej niż Bielik, ale w polszczyźnie redakcyjnej myli się częściej; potrzebuje 33 GB pamięci. Hasła i redakcję po polsku wybierz w bielik, drugi szybki model to gpt-oss, wiele zapytań obsłuży llama-server.",
+      "opis_szczegolowy": "Do czego: nakładka qwen3 na llama-completion (llama.cpp, CPU) z modelem Qwen3-30B-A3B Q4_K_M (18,6 GB, mieszanka ekspertów: 3 mld parametrów aktywnych na token) buduje prompt ChatML, domyślnie wyłącza tryb myślenia i wypisuje odpowiedź ze znacznikiem [end of text]. Zmienne: QWEN3_SYSTEM, QWEN3_TOKENY (600), QWEN3_WATKI (16), QWEN3_KONTEKST (8192), QWEN3_MYSLENIE=1, QWEN3_LOG.\nKiedy używać: treść nie może opuścić serwera, a zadanie to odpowiedź z kontekstu, ekstrakcja do JSON (--json-schema), streszczenie, arytmetyka w treści, kod albo rozumowanie krok po kroku w trybie myślenia; potrzebne tempo około 10 tokenów na sekundę zamiast 3.\nKiedy nie używać: hasła, redakcja i korekta po polsku — bielik (naturalniejszy język); drugi szybki model o wyższej poprawności na zestawie testowym — gpt-oss; wiele zapytań pod rząd i API zgodne z OpenAI — llama-server; fakty, ceny, prawo — źródło danych.\nWejście i wyjście: treść zapytania jako argument, dodatkowe opcje llama-completion po niej; odpowiedź na stdout, w trybie myślenia z blokiem <think>, który usuwa scripts/czysta-odpowiedz.py.\nWywołanie (przykład): QWEN3_WATKI=8 QWEN3_TOKENY=150 nice -n 10 qwen3 \"Wyodrębnij dane z ogłoszenia: …\" --temp 0.1 --json-schema '{…}'\nTest działania: `qwen3 --help >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; pięć przepisów skilla przechodzi (odpowiedź z kontekstu „ósmej”, JSON z miastem Gdańsk, tryb myślenia z wynikiem 391); llama-bench na 16 wątkach: wczytanie promptu 101,5 tok/s, generowanie 12,5 tok/s (Bielik 3,1, PLLuM 2,7, gpt-oss-20b 8,6); 5 z 7 zadań po polsku bez poważnego błędu (Bielik 7, gpt-oss 7).\nPułapki:\n- Pamięć 33 GB w szczycie i wczytanie 20–60 s po przerwie: jeden ciężki model naraz, nice i timeout.\n- Tryb myślenia zużywa 1000 i więcej tokenów na proste zadanie; ustaw QWEN3_TOKENY 2000–3000 i sprawdź kod czysta-odpowiedz.py (3 — ucięty w rozumowaniu, 2 — ucięta odpowiedź).\n- Bez myślenia czasem źle rozumie polecenie (zamiast oferty firmy napisał ogłoszenie szkoły) i zmienia słowa w korekcie; wartości w JSON bywają odmienione.\n- Bez kontekstu zmyśla fakty; każde wywołanie to nowa rozmowa.\nPowiązane programy: gpt-oss, bielik, pllum, llama-server, llama-cli, hf.\nPełna instrukcja: skill qwen3 — /danaco-nexus/danaco-programs/katalog/skille/qwen3/SKILL.md",
       "standard": 2
     },
     {

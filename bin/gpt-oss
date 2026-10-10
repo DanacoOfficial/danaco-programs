@@ -1,0 +1,40 @@
+#!/bin/sh
+# gpt-oss-20b (GGUF MXFP4, MoE: 3,6 mld parametrow aktywnych) przez llama.cpp na CPU: jedno polecenie -> sama odpowiedz koncowa na stdout.
+#   gpt-oss "Wyjasnij roznice miedzy leasingiem a kredytem." [dodatkowe opcje llama-completion, np. --temp 0.3]
+# Zmienne: GPTOSS_SYSTEM (instrukcje dla modelu), GPTOSS_ROZUMOWANIE (low|medium|high, domyslnie low), GPTOSS_WATKI (16), GPTOSS_TOKENY (900, razem z rozumowaniem), GPTOSS_KONTEKST (8192), GPTOSS_MYSLENIE=1 (rozumowanie na stderr), GPTOSS_LOG=1 (dziennik llama.cpp na stderr).
+M=/danaco-nexus/danaco-programs/modele/tekst/gpt-oss-20b-gguf/gpt-oss-20b-MXFP4.gguf
+L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+Q="$1"; shift
+SYS="${GPTOSS_SYSTEM:-Odpowiadasz poprawna polszczyzna, zwiezle i konkretnie.}"
+PROMPT=$(printf '<|start|>system<|message|>You are a helpful assistant. Reasoning: %s<|end|><|start|>developer<|message|># Instructions\n\n%s<|end|><|start|>user<|message|>%s<|end|><|start|>assistant' "${GPTOSS_ROZUMOWANIE:-low}" "$SYS" "$Q")
+WYJSCIE=$(mktemp)
+trap 'rm -f "$WYJSCIE"' EXIT
+if [ -n "$GPTOSS_LOG" ]; then
+  "$L" -m "$M" -t "${GPTOSS_WATKI:-16}" -c "${GPTOSS_KONTEKST:-8192}" -n "${GPTOSS_TOKENY:-900}" --temp 0.7 -no-cnv --no-display-prompt --special -p "$PROMPT" "$@" </dev/null > "$WYJSCIE"
+else
+  "$L" -m "$M" -t "${GPTOSS_WATKI:-16}" -c "${GPTOSS_KONTEKST:-8192}" -n "${GPTOSS_TOKENY:-900}" --temp 0.7 -no-cnv --no-display-prompt --special -p "$PROMPT" "$@" </dev/null > "$WYJSCIE" 2>/dev/null
+fi
+GPTOSS_MYSLENIE="$GPTOSS_MYSLENIE" awk 'BEGIN { RS = "\001"; ZNACZNIK = "<|channel|>final<|message|>" }
+{
+  i = index($0, ZNACZNIK)
+  if (i == 0) {
+    print "gpt-oss: brak odpowiedzi koncowej (limit tokenow wyczerpany w rozumowaniu); zwieksz GPTOSS_TOKENY" > "/dev/stderr"
+    exit 1
+  }
+  if (ENVIRON["GPTOSS_MYSLENIE"] != "") {
+    analiza = substr($0, 1, i - 1)
+    sub(/^[ \n]*<\|channel\|>analysis<\|message\|>/, "", analiza)
+    sub(/<\|end\|><\|start\|>assistant[ \n]*$/, "", analiza)
+    print analiza > "/dev/stderr"
+  }
+  odp = substr($0, i + length(ZNACZNIK))
+  j = index(odp, "<|return|>")
+  if (j == 0) j = index(odp, "<|end|>")
+  if (j == 0) { j = index(odp, "[end of text]"); if (j > 0) odp = substr(odp, 1, j - 1); else { print odp; exit 0 } }
+  else odp = substr(odp, 1, j - 1)
+  print odp
+}' "$WYJSCIE"
