@@ -13,7 +13,7 @@ export __UNSAFE_EXPO_HOME_DIRECTORY="${__UNSAFE_EXPO_HOME_DIRECTORY:-$DANACO_KON
 export EXPO_NO_TELEMETRY=1 CI=1 NODE_ENV=production
 mkdir -p "$__UNSAFE_EXPO_HOME_DIRECTORY"
 cd "$projekt"
-[ -d android ] || ./node_modules/.bin/expo prebuild --platform android --no-install
+[ -d android ] || ./node_modules/.bin/expo prebuild --platform android --no-install >&2
 ndk=$(ls "$SDK/ndk" | sort -V | tail -1)
 grep -q '^ndkVersion=' android/gradle.properties || printf '\nndkVersion=%s\n' "$ndk" >> android/gradle.properties
 cd android
@@ -24,3 +24,4 @@ fi
 apk=app/build/outputs/apk/release/app-release.apk
 echo "$(pwd)/$apk"
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `expo-nowy` · danaco-id-1250 · plik `scripts/expo-apk.sh`
