@@ -28,7 +28,7 @@ Biblioteka leży w `/danaco-nexus/danaco-programs/zasoby` i jest tylko do odczyt
 
 | Biblioteka | Ścieżka | Zawartość |
 |---|---|---|
-| Google Fonts, pełne repozytorium | `web/kroje/google/{ofl,apache,ufl}/<rodzina>` | 2058 rodzin (katalogi `ofl`, `apache`, `ufl`); pliki TTF zmienne i statyczne oraz `METADATA.pb` z kategorią, projektantem, osiami i podzbiorami |
+| Google Fonts, pełne repozytorium | `web/kroje/google/<rodzina>` | 2055 rodzin; pliki TTF zmienne i statyczne oraz `METADATA.pb` z kategorią, projektantem, osiami i podzbiorami |
 | Fontshare (Indian Type Foundry) | `kroje/fontshare`, `web/kroje/fontshare` | 65 pozycji, między innymi Satoshi, Clash Display, General Sans, Switzer, Cabinet Grotesk, Gambarino |
 | Velvetyne | `kroje/velvetyne` | 41 krojów eksperymentalnych i display |
 | Collletttivo | `kroje/collletttivo` | 16 krojów, między innymi Absans, Mattone, Ronzino |
@@ -40,7 +40,7 @@ Biblioteka leży w `/danaco-nexus/danaco-programs/zasoby` i jest tylko do odczyt
 | systemowe | `kroje/systemowe/{opentype,truetype,...}` | 242 pliki krojów zainstalowanych w systemie (Cascadia Code, Hack, Inter, DejaVu) |
 | lista Fontsource | `kroje/fontsource/fontsource-meta.json` | metadane wszystkich 2100 rodzin Fontsource (1980 z Google Fonts i 120 innych) |
 
-Szczegóły rodziny Google Fonts: `web/kroje/google/ofl/<rodzina>/METADATA.pb` (projektant, osie, podzbiory, data
+Szczegóły rodziny Google Fonts: `web/kroje/google/<rodzina>/METADATA.pb` (projektant, osie, podzbiory, data
 dodania) i `DESCRIPTION.en_us.html`.
 
 ## 2. Indeks wyszukiwalny

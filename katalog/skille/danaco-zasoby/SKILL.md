@@ -171,7 +171,7 @@ sh "$SKILL_DIR/scripts/zasoby-szukaj.sh" recharts | grep -o 'react:recharts' | s
 ### Przepis 7: pokrycie polskich liter w kroju
 
 ```bash przepis
-B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google
 "$SKILL_DIR/scripts/pokrycie-glifow.py" "$B/spacegrotesk/SpaceGrotesk[wght].ttf" --tekst "Zażółć Nexus" | grep -E 'polskie litery'
 # oczekiwane: polskie litery: 18/18  komplet
 ```
@@ -179,7 +179,7 @@ B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
 ### Przepis 8: krój bez polskich liter jest odrzucany kodem 1
 
 ```bash przepis
-B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google
 "$SKILL_DIR/scripts/pokrycie-glifow.py" "$B/42dotsans/42dotSans[wght].ttf" > wynik.txt || echo "kod: $?"
 grep -E 'polskie litery' wynik.txt
 # oczekiwane: kod: 1
@@ -189,7 +189,7 @@ grep -E 'polskie litery' wynik.txt
 ### Przepis 9: arkusz pary krojów z osiami nagłówka
 
 ```bash przepis
-B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+B=/danaco-nexus/danaco-programs/zasoby/web/kroje/google
 bash "$SKILL_DIR/scripts/arkusz-pary.sh" para.png "$B/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf" "$B/instrumentsans/InstrumentSans[wdth,wght].ttf" "Pracownia Ceramiki" '#efe6d8' '#2b1d16' "wght=600,opsz=96,SOFT=100,WONK=0"
 magick identify para.png | grep -o '1600x860'
 # oczekiwane: arkusz: para.png

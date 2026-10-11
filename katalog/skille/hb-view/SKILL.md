@@ -66,7 +66,7 @@ Kohinoor Zerone One (Fontshare, niepełne polskie znaki).
 ### 1. Plansza porównania kandydatów
 
 ```bash przepis
-G=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl
+G=/danaco-nexus/danaco-programs/zasoby/web/kroje/google
 magick -size 300x80 xc:white -fill black -draw "rectangle 20,20 280,60" wzor.png
 OSIE=wght=700 WZOR=wzor.png "$SKILL_DIR/scripts/porownaj-kroje.sh" plansza.png "Zażółć Nexus" \
   "$G/spacegrotesk/SpaceGrotesk[wght].ttf" "$G/inter/Inter[opsz,wght].ttf"
@@ -82,7 +82,7 @@ nie samą grubość. Planszę obejrzyj (Read na PNG) przed decyzją; liczby z pr
 ```bash przepis
 # opcja-spoza-pomocy: --font-size — hb-view --help-all
 # opcja-spoza-pomocy: --features — hb-view --help-all
-I=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
+I=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/inter/'Inter[opsz,wght].ttf'
 hb-view --font-size=120 -o a.png "$I" "Raga"
 hb-view --font-size=120 --features=cv11 -o a-cv11.png "$I" "Raga"
 roznica=$(magick compare -metric AE a.png a-cv11.png null: 2>&1 | cut -d' ' -f1 || true)
@@ -101,7 +101,7 @@ sprawdź listę cech kroju, zanim zaczniesz rysować własne litery.
 # opcja-spoza-pomocy: --margin — hb-view --help-all
 # opcja-spoza-pomocy: --font-size — hb-view --help-all
 # opcja-spoza-pomocy: --variations — hb-view --help-all
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 hb-view -O svg --background=00000000 --margin=0 --font-size=100 --variations=wght=700 -o napis.svg "$S" "Nexus"
 echo "use=$(grep -c '<use' napis.svg) rect=$(grep -c '<rect' napis.svg) text=$(grep -c '<text' napis.svg)"
 # oczekiwane: use=5 rect=0 text=0
@@ -116,7 +116,7 @@ dostaje biały prostokąt pod napisem.
 
 ```bash przepis
 Z=/danaco-nexus/danaco-programs/zasoby
-"$SKILL_DIR/scripts/porownaj-kroje-liczby.py" "$Z/web/kroje/google/ofl/spacegrotesk/SpaceGrotesk[wght].ttf" \
+"$SKILL_DIR/scripts/porownaj-kroje-liczby.py" "$Z/web/kroje/google/spacegrotesk/SpaceGrotesk[wght].ttf" \
   "$Z/kroje/fontshare/kohinoor-zerone/KohinoorZerone-One.otf" | tee liczby.tsv
 # oczekiwane: SpaceGrotesk[wght].ttf	18	0	0	0
 # oczekiwane: KohinoorZerone-One.otf	6	12	0	0
@@ -133,7 +133,7 @@ klienta tylko 18/18. Kerning par krytycznych równy 0 oznacza dziury w wersalika
 # opcja-spoza-pomocy: --font-size — hb-view --help-all
 # opcja-spoza-pomocy: --background — hb-view --help-all
 # opcja-spoza-pomocy: --foreground — hb-view --help-all
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 hb-view --font-size=64 --background=0B0D14 --foreground=E8E6F0 -o ciemne.png "$S" "Zażółć gęślą jaźń"
 magick ciemne.png -format '%[hex:p{0,0}] %wx%h\n' info:
 # oczekiwane: 0B0D14
@@ -145,7 +145,7 @@ cienkie kroje (Light, Hairline) w małym stopniu znikają. Kontrast pary koloró
 ### 6. Format wyjścia spoza listy
 
 ```bash przepis
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 hb-view -O webp -o x.webp "$S" Nexus 2>&1 || true
 # oczekiwane: Unknown output format
 ```

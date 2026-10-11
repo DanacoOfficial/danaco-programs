@@ -59,7 +59,7 @@ Przepisy używają kroju zmiennego Space Grotesk (oś `wght` 300–700) z biblio
 ### 1. Logotyp słowny w krzywych
 
 ```bash przepis
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 "$SKILL_DIR/scripts/napis-na-krzywe.py" "$K" "Zażółć Nexus" -o napis.svg --osie wght=700 --tracking 20 --kolor '#0f172a'
 echo "text: $(grep -c '<text' napis.svg), ścieżek: $(grep -c '<path' napis.svg)"
 # oczekiwane: kształtowanie uharfbuzz
@@ -74,7 +74,7 @@ Bez `--osie` krój zmienny daje instancję domyślną — w Space Grotesk jest t
 ### 2. Kerning robi różnicę — sprawdź go liczbą
 
 ```bash przepis
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 "$SKILL_DIR/scripts/napis-na-krzywe.py" "$K" AV -o z-kern.svg
 "$SKILL_DIR/scripts/napis-na-krzywe.py" "$K" AV -o bez-kern.svg --cechy=-kern
 grep -o 'width="[0-9.]*"' z-kern.svg bez-kern.svg
@@ -88,7 +88,7 @@ wklejone obok siebie) gubią właśnie tę korektę — logotyp wygląda wtedy a
 ### 3. Brak znaku w kroju zatrzymuje pracę
 
 ```bash przepis
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 "$SKILL_DIR/scripts/napis-na-krzywe.py" "$K" "Łódź 日本" -o napis.svg || echo "kod: $?"
 # oczekiwane: krój nie ma znaków: 日本
 # oczekiwane: kod: 1
@@ -99,7 +99,7 @@ Bez tej kontroli w logo trafiłby pusty prostokąt `.notdef`. Polskie litery spr
 ### 4. Statyczna grubość z kroju zmiennego
 
 ```bash przepis
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 fonttools ttx -q -t fvar -o - "$K" | grep -A3 '<AxisTag>wght' | tr -d ' \n'; echo
 fonttools varLib.instancer "$K" wght=650 -o sg-650.ttf 2>&1 | grep usWeightClass
 echo "osi po instancji: $(fonttools ttx -q -t fvar -o - sg-650.ttf | grep -c AxisTag)"
@@ -114,7 +114,7 @@ jest po cichu przycinana, dlatego najpierw czytaj `fvar`.
 ### 5. Webfont WOFF2 z polskim podzbiorem
 
 ```bash przepis
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 printf 'AaĄąBbCcĆćDdEeĘęFfGgHhIiJjKkLlŁłMmNnŃńOoÓóPpQqRrSsŚśTtUuVvWwXxYyZzŹźŻż0123456789 .,:;!?-–—„”()%%' > pl.txt
 fonttools subset "$K" --text-file=pl.txt --flavor=woff2 --output-file=sg-pl.woff2  # opcja-spoza-pomocy: --text-file, --flavor, --output-file — fonttools subset --help
 echo "glifów: $(fonttools ttx -q -t maxp -o - sg-pl.woff2 | grep -o 'numGlyphs value="[0-9]*"')"; head -c 4 sg-pl.woff2; echo

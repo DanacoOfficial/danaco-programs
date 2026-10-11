@@ -58,7 +58,7 @@ nierówno: litery „pływają”, kreski mają różną grubość.
 ### 1. Statyczna grubość kroju zmiennego z hintingiem
 
 ```bash przepis
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 fonttools varLib.instancer "$S" wght=400 -o Marka-Regular.ttf > /dev/null 2>&1
 ttfautohint -W -x 14 Marka-Regular.ttf Marka-Regular-h.ttf
 fonttools ttx -q -l Marka-Regular-h.ttf | grep -oE 'fpgm|prep|cvt ' | tr '\n' ' '; echo
@@ -73,7 +73,7 @@ instancji domyślnej, a pakiety biurowe i tak go nie obsługują dobrze.
 ### 2. Mniejszy plik: hinty tylko do 30 px i usuwanie hintów
 
 ```bash przepis
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 fonttools varLib.instancer "$S" wght=400 -o k.ttf > /dev/null 2>&1
 ttfautohint k.ttf pelny.ttf
 ttfautohint -r 30 -G 40 k.ttf maly.ttf
@@ -87,7 +87,7 @@ echo "po -d: $(fonttools ttx -q -l bez.ttf | grep -cE 'fpgm|cvt ') tabel hintów
 ### 3. Krój CFF nie przejdzie
 
 ```bash przepis
-O=$(grep -m1 -P '\totf\t' /danaco-nexus/danaco-programs/zasoby/kroje/indeks.tsv | cut -f10)
+O=$(grep -m1 -P '\totf\t' /danaco-nexus/danaco-programs/zasoby/kroje/indeks.tsv | cut -f9)
 ttfautohint "$O" wynik.ttf 2>&1 || echo "kod=$?"
 # oczekiwane: CFF outlines are not supported
 # oczekiwane: kod=1

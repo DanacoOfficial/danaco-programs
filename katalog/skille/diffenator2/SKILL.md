@@ -61,7 +61,7 @@ varLib.instancer` (grubszy rysunek).
 ```bash przepis
 # limit: 300
 mkdir -p przed po
-cp /danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf przed/Kroj-Regular.ttf
+cp /danaco-nexus/danaco-programs/zasoby/web/kroje/google/ibmplexserif/IBMPlexSerif-Regular.ttf przed/Kroj-Regular.ttf
 pyftfeatfreeze -f zero przed/Kroj-Regular.ttf po/Kroj-Regular.ttf
 diffenator2 diff -fb przed/Kroj-Regular.ttf -fa po/Kroj-Regular.ttf -o raport --no-diffbrowsers --no-words > d2.log 2>&1
 "$SKILL_DIR/scripts/podsumuj-raport.py" raport || echo "kod=$?"
@@ -78,7 +78,7 @@ poza `head` (data, suma kontrolna) się nie zmieniły.
 ```bash przepis
 # limit: 300
 mkdir -p przed po
-cp /danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf przed/Kroj-Regular.ttf
+cp /danaco-nexus/danaco-programs/zasoby/web/kroje/google/ibmplexserif/IBMPlexSerif-Regular.ttf przed/Kroj-Regular.ttf
 cp przed/Kroj-Regular.ttf po/Kroj-Regular.ttf
 diffenator2 diff -fb przed/Kroj-Regular.ttf -fa po/Kroj-Regular.ttf -o raport --no-diffbrowsers --no-words > d2.log 2>&1
 "$SKILL_DIR/scripts/podsumuj-raport.py" raport && echo "bez zmian"
@@ -93,7 +93,7 @@ raportu. Tak wpinasz porównanie w skrypt wydania kroju.
 
 ```bash przepis
 # limit: 600
-K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+K=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 mkdir -p a b
 fonttools varLib.instancer "$K" wght=400 -o a/SG-Regular.ttf > /dev/null 2>&1
 fonttools varLib.instancer "$K" wght=430 -o b/SG-Regular.ttf > /dev/null 2>&1

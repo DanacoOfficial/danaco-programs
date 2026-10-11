@@ -58,7 +58,7 @@ z biblioteką `brotli`) zapisuje WOFF2 wprost, bez `uvx` i bez sieci. Skrypt `sc
 wykonuje całość razem z plikiem CSS. Ręcznie:
 
 ```bash
-F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/inter/'Inter[opsz,wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/inter/'Inter[opsz,wght].ttf'
 pyftsubset "$F" --unicodes="U+0000-00FF,U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C,U+2010-2027,U+2030-203A,U+20AC,U+2122" --layout-features='*' --flavor=woff2 --output-file=inter-pl.woff2
 ```
 

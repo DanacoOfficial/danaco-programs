@@ -117,7 +117,7 @@ po jednym.
 ### 6. Webfont WOFF2 z polskim podzbiorem
 
 ```bash przepis
-F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 sh "$SKILL_DIR/scripts/podzbior-polski-woff2.sh" "$F" webfonty "Space Grotesk"
 ls webfonty
 # oczekiwane: space-grotesk-pl.woff2

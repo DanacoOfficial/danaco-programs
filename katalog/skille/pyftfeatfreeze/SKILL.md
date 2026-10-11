@@ -45,7 +45,7 @@ z oryginałem po instalacji.
 ### 1. Lista cech i zamrożenie przekreślonego zera
 
 ```bash przepis
-P=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf
+P=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ibmplexserif/IBMPlexSerif-Regular.ttf
 pyftfeatfreeze -r "$P" | grep '^-f'
 pyftfeatfreeze -f zero -S -U Biuro "$P" Plex-Biuro-Regular.ttf
 hb-shape --no-positions Plex-Biuro-Regular.ttf "0"
@@ -61,7 +61,7 @@ program biurowy też go zobaczy.
 ### 2. Nieistniejąca cecha nie daje błędu
 
 ```bash przepis
-P=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf
+P=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ibmplexserif/IBMPlexSerif-Regular.ttf
 pyftfeatfreeze -f smcp "$P" kapitaliki.ttf && echo "kod=$?"
 hb-shape --no-positions kapitaliki.ttf "a"
 # oczekiwane: kod=0
@@ -74,7 +74,7 @@ przed i `hb-shape` po.
 ### 3. Krój zmienny marki pod nową nazwą rodziny
 
 ```bash przepis
-S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/spacegrotesk/'SpaceGrotesk[wght].ttf'
+S=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/spacegrotesk/'SpaceGrotesk[wght].ttf'
 pyftfeatfreeze -f ss01 -S -U Marka -R 'Space Grotesk/Kanciasty' -n "$S" Kanciasty-Marka.ttf | tr ' ' '\n' | grep -c ss01
 hb-shape --no-positions Kanciasty-Marka.ttf "ą"
 echo "osi: $(fonttools ttx -q -t fvar -o - Kanciasty-Marka.ttf | grep -c AxisTag)"

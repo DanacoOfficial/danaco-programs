@@ -9,7 +9,7 @@
 # Rozmiar 120 x 40 mm przy 200 dpi; rendering weasyprint i pdftoppm.
 set -euo pipefail
 wynik=$1; styl=$2; shift 2
-kroj=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/caveat/Caveat%5Bwght%5D.ttf
+kroj=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/caveat/Caveat%5Bwght%5D.ttf
 rodzina='"DejaVu Sans"'; [ "$styl" = reka ] && rodzina=Reka
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/obraz.XXXXXX")
 trap 'rm -r "$tmp" >/dev/null 2>&1 || true' EXIT

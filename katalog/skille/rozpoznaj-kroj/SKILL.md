@@ -83,7 +83,7 @@ rozpoznaj-kroj napis.png -t "Pracownia Szkła" -k "Lato,Inter,Roboto,Open Sans,S
 
 ```bash przepis
 # limit: 300
-F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/ofl/fraunces/'Fraunces[SOFT,WONK,opsz,wght].ttf'
+F=/danaco-nexus/danaco-programs/zasoby/web/kroje/google/fraunces/'Fraunces[SOFT,WONK,opsz,wght].ttf'
 hb-view --font-size=90 --variations=wght=600 -o w.png "$F" "Żuraw Ceramika"
 magick w.png -rotate 1 -blur 0x0.6 -resize 70% skan.png
 rozpoznaj-kroj skan.png -t "Żuraw Ceramika" --kategoria serif --pl -n 3 --montaz plansza.png
