@@ -1,0 +1,87 @@
+; skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: assets/gra-szablon/motyw.tres
+[gd_resource type="Theme" load_steps=7 format=3]
+
+[ext_resource type="FontFile" path="res://czcionki/sora.ttf" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.078, 0.106, 0.188, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.243, 0.322, 0.502, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 40.0
+content_margin_top = 32.0
+content_margin_right = 40.0
+content_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxFlat" id="przycisk"]
+bg_color = Color(1, 0.702, 0.278, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="przycisk_najechany"]
+bg_color = Color(1, 0.808, 0.463, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="przycisk_fokus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.961, 0.969, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="przycisk_wcisniety"]
+bg_color = Color(0.89, 0.58, 0.16, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 22
+Label/colors/font_color = Color(0.929, 0.941, 0.988, 1)
+PanelContainer/styles/panel = SubResource("panel")
+Button/colors/font_color = Color(0.055, 0.075, 0.13, 1)
+Button/colors/font_hover_color = Color(0.055, 0.075, 0.13, 1)
+Button/colors/font_pressed_color = Color(0.055, 0.075, 0.13, 1)
+Button/colors/font_focus_color = Color(0.055, 0.075, 0.13, 1)
+Button/font_sizes/font_size = 24
+Button/styles/normal = SubResource("przycisk")
+Button/styles/hover = SubResource("przycisk_najechany")
+Button/styles/pressed = SubResource("przycisk_wcisniety")
+Button/styles/focus = SubResource("przycisk_fokus")
+
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+; Skill `godot` · danaco-id-0020 · plik `assets/gra-szablon/motyw.tres`

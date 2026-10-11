@@ -1,0 +1,119 @@
+; skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: assets/gra-szablon/sceny/hud.tscn
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://skrypty/hud.gd" id="1"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Korzen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margines" type="MarginContainer" parent="Korzen"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 60
+
+[node name="Pasek" type="HBoxContainer" parent="Korzen/Margines"]
+layout_mode = 2
+
+[node name="Lewa" type="VBoxContainer" parent="Korzen/Margines/Pasek"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = -4
+
+[node name="Podpis" type="Label" parent="Korzen/Margines/Pasek/Lewa"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.62, 0.788, 1)
+theme_override_font_sizes/font_size = 15
+text = "ISKRY"
+
+[node name="Wynik" type="Label" parent="Korzen/Margines/Pasek/Lewa"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.702, 0.278, 1)
+theme_override_font_sizes/font_size = 52
+text = "0"
+
+[node name="Srodek" type="VBoxContainer" parent="Korzen/Margines/Pasek"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Mnoznik" type="Label" parent="Korzen/Margines/Pasek/Srodek"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.82, 0.773, 1)
+theme_override_font_sizes/font_size = 40
+text = "x1"
+horizontal_alignment = 1
+
+[node name="Prawa" type="VBoxContainer" parent="Korzen/Margines/Pasek"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = -4
+
+[node name="Podpis" type="Label" parent="Korzen/Margines/Pasek/Prawa"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.62, 0.788, 1)
+theme_override_font_sizes/font_size = 15
+text = "CZAS"
+horizontal_alignment = 2
+
+[node name="Czas" type="Label" parent="Korzen/Margines/Pasek/Prawa"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "45 s"
+horizontal_alignment = 2
+
+[node name="Srodkowanie" type="CenterContainer" parent="Korzen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelKonca" type="PanelContainer" parent="Korzen/Srodkowanie"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Kolumna" type="VBoxContainer" parent="Korzen/Srodkowanie/PanelKonca"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Tytul" type="Label" parent="Korzen/Srodkowanie/PanelKonca/Kolumna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Latarnia zgasła"
+horizontal_alignment = 1
+
+[node name="WynikKoncowy" type="Label" parent="Korzen/Srodkowanie/PanelKonca/Kolumna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.702, 0.278, 1)
+theme_override_font_sizes/font_size = 28
+text = "Wynik: 0"
+horizontal_alignment = 1
+
+[node name="Ponow" type="Button" parent="Korzen/Srodkowanie/PanelKonca/Kolumna"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zagraj ponownie"
+
+; © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+; Skill `godot` · danaco-id-0020 · plik `assets/gra-szablon/sceny/hud.tscn`

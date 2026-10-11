@@ -1,0 +1,14 @@
+# skill: godot · danaco-id: danaco-id-0020 · program: godot · plik: assets/Caddyfile.web
+http://127.0.0.1:21420 {
+	bind 127.0.0.1
+	root * build/web-watki
+	file_server
+	encode zstd gzip
+	header {
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Embedder-Policy "require-corp"
+	}
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `godot` · danaco-id-0020 · plik `assets/Caddyfile.web`

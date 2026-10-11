@@ -166,6 +166,36 @@ danaco-srodowisko windows przeslij build/windows/gra.exe
 danaco-srodowisko windows ssh "gra.exe --headless --quit-after 30"
 ```
 
+
+## Wariant Web: serwowanie, nagłówki, kontrola w przeglądarce
+
+Dwa presety Web w `assets/gra-szablon/export_presets.cfg`: `Web` (`variant/thread_support=false`, działa na każdym
+hostingu statycznym) i `Web-watki` (`variant/thread_support=true`, wymaga nagłówków). Opcje `html/canvas_resize_policy=2`
+(płótno dopasowuje się do okna) i `html/focus_canvas_on_start=true` (klawiatura działa od razu).
+
+Bez nagłówków `Cross-Origin-Opener-Policy: same-origin` i `Cross-Origin-Embedder-Policy: require-corp` wariant z wątkami
+nie startuje: ekran pokazuje logo silnika i napis o braku `Cross-Origin Isolation` oraz `SharedArrayBuffer`
+(zweryfikowano zrzutem z Chromium 10.10.2026). Rozwiązania:
+
+1. próba lokalna: `python3 $SKILL_DIR/scripts/serwer-web.py build/web-watki 8080` (nagłówki, typ `application/wasm`,
+   nasłuch tylko na 127.0.0.1; zatrzymaj po PID);
+2. wdrożenie: `assets/Caddyfile.web` (`file_server` z nagłówkami i kompresją `zstd`/`gzip`; plik `index.wasm` ma 39 MB,
+   więc kompresja ma znaczenie); sprawdź `caddy validate --config Caddyfile --adapter caddyfile`;
+3. kontrola: `bash $SKILL_DIR/scripts/kontrola-web.sh build/web-watki zrzut.png`, potem Read na zrzucie.
+
+Katalog wyniku wewnątrz projektu (`build/`) ma mieć pusty plik `.gdignore`, bo inaczej silnik traktuje wynik eksportu jak
+zasoby projektu i zostawia obok pliki `.import`. W `exclude_filter` wpisz `build/*, testy/*, zrzuty/*, *.md`.
+
+Pełną grę (cztery presety) eksportujesz w pętli po nazwach presetów; katalogi docelowe utwórz przed eksportem:
+
+```bash
+mkdir -p build/linux build/web build/web-watki build/windows
+for preset in "Linux build/linux/latarnik.x86_64" "Web build/web/index.html" "Web-watki build/web-watki/index.html" "Windows build/windows/latarnik.exe"; do
+  set -- $preset
+  timeout -k 3 180 godot --headless --no-header --path . --export-release "$1" "$2" > /dev/null 2>&1 || echo "eksport $1 nieudany"
+done
+```
+
 ---
 
 © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
