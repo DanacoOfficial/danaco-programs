@@ -1,8 +1,46 @@
-# Katalog programów serwera
+# /danaco-nexus/danaco-programs/katalog — rejestr programów i skille
+
+## Cel
 
 Jedno źródło prawdy o programach w `/danaco-nexus/danaco-programs`: każde polecenie z PATH ma tu wpis.
 Czyta go serwer MCP `danaco-programy` (narzędzia `szukaj`, `opis`, `dzialy`, `lista`); z rejestru powstaje
 też indeks na dysku — nie trafia do żadnego `CLAUDE.md` ani kontekstu sesji.
+
+## Kto korzysta
+
+Serwer MCP `danaco-programy`, hook obowiązku opisu programu, Nexus (`programy_serwera.py`, `indeks-skilli.py`),
+usługa `danaco-zapis-kontrola` (czyta `proby-zapisu.tsv`, pisze `kontrola-zapisu.md`), usługa `danaco-programs-index`
+(przebudowa indeksu). Zapis rejestru: admin i agent rejestru programów, wyłącznie przez `danaco-rejestr`.
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `rejestr/` | wpisy programów według działów (`<dział>.json`) | admin, agent rejestru (`danaco-rejestr`) | tak |
+| `skille/` | paczki skilli programów (`<polecenie>/SKILL.md`, `references/`, `scripts/`) oraz `indeks.json`, `lista.tsv` i `stan-*.tsv` czytane przez Nexusa | admin, agent rejestru | tak |
+| `aliasy.json` | nakładki `bin/` będące aliasem, wersją albo poleceniem pomocniczym pozycji głównej | admin, agent rejestru | tak |
+| `dzialy.json` | opis każdej dziedziny pokazywany w definicji narzędzia MCP | admin | tak |
+| `indeksy.json` | indeksy `danaco-id-NNNN` programów i maszyn | `indeksy.py` | tak |
+| `indeksy.py` | nadawanie, rezerwacja i kontrola indeksów | admin | tak |
+| `schemat-rejestru.json` | schemat walidacji wpisów rejestru | admin | tak |
+| `standard-skilli.md` | wiążący wzór skilli i opisów | admin | tak |
+| `wpis.py` | zapis do rejestru pod blokadą (polecenie `danaco-rejestr`) | admin | tak |
+| `zbuduj_indeks.py` | walidacja rejestru i generowanie plików pochodnych | admin | tak |
+| `INDEKS.md` | pełny indeks programów z opisami, dowiązany jako `../INDEKS.md`. Plik generowany, poza gitem. | `zbuduj_indeks.py` | tak |
+| `sciezki.sh` | PATH programów dla sesji. Plik generowany, poza gitem. | `zbuduj_indeks.py` | tak |
+| `maszyny.json` | maszyny stref środowisk dla serwera MCP. Plik generowany, poza gitem. | `zbuduj_indeks.py` | tak |
+| `proby-zapisu.tsv` | lista prób zapisu programów z pola `proba_zapisu`. Plik generowany, poza gitem. | `zbuduj_indeks.py` | tak |
+| `kontrola-zapisu.md` | raport ostatniej kontroli zapisu programów. Plik generowany, poza gitem. | `danaco-zapis-kontrola` | tak |
+| `.blokada-rejestru`, `.blokada-git` | pliki blokad zapisu rejestru i równoległych commitów, puste | `flock` | tak |
+| `__pycache__/` | pamięć podręczna bajtkodu Pythona. Zawartość zarządzana przez Pythona. | python | nie |
+| `opisy/` | NIEZNANE — do decyzji: pusty katalog bez odwołań w skryptach katalogu | NIEZNANE | NIEZNANE |
+
+## Sprzątanie
+
+Pliki generowane odtwarza `zbuduj_indeks.py`; nic nie jest czyszczone automatycznie. Skille i wpisy usuwa administrator
+razem z programem (stara wersja do kosza przez `rm`). `opisy/` zgłoszono do decyzji właściciela.
+
+## Opis rejestru
 
 ```
 rejestr/<dział>.json   wpisy: polecenie, sciezka, dzial, do_czego, kiedy_uzywac, wywolanie, proba, status, skill,
