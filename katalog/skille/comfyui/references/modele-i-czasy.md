@@ -26,10 +26,11 @@ Sięgnij po ten plik, gdy wybierasz model do zadania albo planujesz budżet czas
 | `checkpoints` | `RealVisXL_V5.0_fp16.safetensors` | SDXL, fotorealizm; bardzo wolny na CPU |
 | `controlnet` | `diffusion_pytorch_model_promax.safetensors` (SDXL) | sterowanie kompozycją obrazem odniesienia |
 | `ipadapter` | `ip-adapter-plus_sdxl_vit-h.safetensors` (SDXL) | styl lub podobieństwo z obrazu odniesienia |
-| `upscale_models`, `loras`, `rmbg` | puste | brak; powiększanie przez `img2img`, tło przez `rembg` |
+| `upscale_models`, `loras` | puste w instalacji; po dodaniu ścieżek (`assets/extra-model-paths-wzor.yaml`) sześć sieci powiększających i cztery LoRA Lightning | `references/powiekszanie-modelem.md`, `references/edycja-qwen.md` |
+| `rmbg` | puste | tło przez `rembg` |
 
-Z modeli powyżej w tej paczce sprawdzono generowanie Z-Image Turbo (tekst na obraz i img2img) oraz SDXL RealVisXL (dane z 02.10.2026). Pozostałe modele
-(Qwen-Image, edycja, wideo, ControlNet, IP-Adapter) są dostępne, ale ich czasy i jakość nie były mierzone w tej paczce; zaplanuj dla nich próbę z jednym
+Z modeli powyżej w tej paczce sprawdzono generowanie Z-Image Turbo (tekst na obraz i img2img) oraz SDXL RealVisXL (dane z 02.10.2026). Edycję Qwen-Image-Edit i powiększanie siecią zwalidowano 11.10.2026 (`references/edycja-qwen.md`, `references/powiekszanie-modelem.md`). Pozostałe modele
+(Qwen-Image, wideo, ControlNet, IP-Adapter) są dostępne, ale ich czasy i jakość nie były mierzone w tej paczce; zaplanuj dla nich próbę z jednym
 szkicem i osobny budżet czasu (godziny dla największych modeli).
 
 Wycofane z instalacji (02.10.2026): FLUX.1 schnell, Qwen-Image-Layered i modele animacji twarzy.

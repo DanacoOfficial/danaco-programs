@@ -47,7 +47,7 @@ z `scripts/ocena-wariantow.sh`: strona, na której ma stać tekst, ma mieć wyra
 | FLUX.2 klein | Qwen3-4B | naturalne zdania; bardziej fotograficzny od Z-Image; wrażliwy na geometrię obiektów (w audycie 02.10.2026 kubek z dwoma uchami), sprawdzaj każdy wariant | brak przy `--cfg-scale 1` |
 | Qwen-Image 2512 | Qwen2.5-VL 7B | długie, szczegółowe zdania; najbogatszy obraz (szkło, odbicia, faktura) i poprawny napis w scenie w próbie | brak przy `--cfg-scale 1` (Lightning) |
 | Chroma1-HD | T5-XXL | zdania i fragmenty; `--cfg-scale 4`, 12 kroków (zestaw `$CHROMA`) | przy CFG powyżej 1 tak (`-n`), czas kroku rośnie dwukrotnie |
-| SDXL RealVisXL | CLIP-L i CLIP-G | krótkie frazy z przecinkami; w tej paczce nie mierzony | przy CFG powyżej 1 tak (`-n "blurry, deformed, text, watermark"`) |
+| SDXL RealVisXL | CLIP-L i CLIP-G | krótkie frazy z przecinkami; zmierzony 11.10.2026 (`references/modele.md`), napisów nie odtwarza wiernie | przy CFG powyżej 1 tak (`-n "blurry, deformed, text, watermark"`) |
 
 Wniosek praktyczny: prompt napisany jak do rozmowy działa w pierwszych trzech modelach, a w SDXL zamień go na frazy. Nie przenoś negatywów z SDXL do modeli
 destylowanych: nie zadziałają, a model i tak je zignoruje.

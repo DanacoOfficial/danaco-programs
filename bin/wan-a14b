@@ -1,0 +1,31 @@
+#!/bin/bash
+# Wan 2.2 T2V A14B (dwa modele GGUF Q4_K_M: wysoki i niski szum, 4-krokowa destylacja lightx2v, CFG 1) przez sd-cpp na CPU: wideo z opisu po angielsku.
+#   wan-a14b -p "opis ujecia po angielsku" -o film.webm [-W 512 -H 320] [--video-frames 33] [--fps 16] [--seed 1]
+#   domyslnie 512x320 i 33 klatki (ok. 2 s przy 16 kl./s); boki wielokrotnosc 16, klatki 4n+1; kazda opcja sd-cli podana po poleceniu zastepuje domyslna.
+# Zmienna WAN_WATKI - liczba watkow (domyslnie 16). Model ladowany jest z dysku przy kazdym wywolaniu: jeden klip naraz, ok. 30 GB pamieci.
+V=/danaco-nexus/danaco-programs/modele/wideo
+M=$V/wan2.2-t2v-a14b
+SD=/danaco-nexus/danaco-programs/obraz/sd-cpp/program/src/build/bin/sd-cli
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+PROMPT=""
+RESZTA=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p|--prompt) PROMPT="$2"; shift 2 ;;
+    *) RESZTA+=("$1"); shift ;;
+  esac
+done
+if [ -z "$PROMPT" ]; then
+  echo "wan-a14b: podaj opis ujecia opcja -p" >&2
+  exit 2
+fi
+PROMPT="$PROMPT<lora:wan2.2_t2v_A14b_low_noise_lora_rank64_lightx2v_4step_1217:1><lora:|high_noise|wan2.2_t2v_A14b_high_noise_lora_rank64_lightx2v_4step_1217:1>"
+exec "$SD" -M vid_gen \
+  --diffusion-model "$M/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf" --high-noise-diffusion-model "$M/Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf" \
+  --vae "$M/wan_2.1_vae.safetensors" --t5xxl "$V/enkodery/umt5-xxl-encoder-Q8_0.gguf" --lora-model-dir "$M/loras" \
+  --cfg-scale 1.0 --sampling-method euler --steps 4 --high-noise-cfg-scale 1.0 --high-noise-sampling-method euler --high-noise-steps 4 \
+  --flow-shift 3.0 --diffusion-fa -W 512 -H 320 --video-frames 33 --fps 16 -t "${WAN_WATKI:-16}" \
+  -p "$PROMPT" "${RESZTA[@]}"

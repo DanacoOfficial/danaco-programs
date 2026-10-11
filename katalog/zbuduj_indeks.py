@@ -20,9 +20,7 @@ Wpis trafia do indeksu tylko wtedy, gdy jego sciezka istnieje na dysku.
 Nic z tego nie trafia do CLAUDE.md.
 Uruchomienie (pod blokada rejestru, zapis atomowy):
   flock /danaco-nexus/danaco-programs/katalog/.blokada-rejestru python3 /danaco-nexus/danaco-programs/katalog/zbuduj_indeks.py [--sprawdz]
-  --sprawdz  tylko walidacja i liczby, bez zapisu INDEKS.md i sciezki.sh; liczy tez trafienia reguly licencji
-             (okres przejsciowy czyszczenia katalogu: bez wplywu na kod wyjscia, wiec przebudowa indeksu nie staje)
-  --licencje jak --sprawdz, a kazde trafienie reguly licencji jest bledem (pelna lista, kod wyjscia 1)
+  --sprawdz  tylko walidacja i liczby, bez zapisu INDEKS.md i sciezki.sh
 Proba na kopii: DANACO_KATALOG=<kopia katalogu> DANACO_INDEKS=<plik> python3 zbuduj_indeks.py
 (sciezki.sh trafia wtedy do <kopia katalogu>/sciezki.sh).
 """
@@ -50,9 +48,6 @@ SKILL_MASZYN = "maszyny-wirtualne"
 POLECENIE_MASZYN = "danaco-srodowisko"
 # Pola strefy z konfiguracji uslugi, ktore trafiaja do wykazu maszyny; reszta (sciezki, klucze, porty) zostaje w /etc.
 POLA_LIMITOW = ("polecenie_maks_s", "przeslanie_maks_mb", "wyniki_maks_mb", "program_maks_mb", "rezerwa")
-# Regula licencji katalogu (regula nr 1 wlasciciela): wzorce, wyjatki i zakres plikow w jednym module konfiguracji
-# Claude Code (danaco-claude-code-config/hooks/reguly_licencji.py), ktory wskazuje to dowiazanie.
-MODUL_LICENCJI = os.environ.get("DANACO_REGULY_LICENCJI", "/usr/local/bin/danaco-licencje-kontrola")
 
 # Dzialy wedlug funkcji programu (kolejnosc sekcji w INDEKS.md); opisy w dzialy.json.
 NAZWY_DZIALOW = {
@@ -371,15 +366,23 @@ def zbuduj_maszyny(wpisy):
     except OSError as e:
         narzedzia = {}
         bledy.append(f"maszyny: nie wczytano {SRODOWISKA_NARZEDZIA}: {e}")
+    nazwy_stref = list((konf.get("strefy") or {}))
     skille_stref = {}
+    grupy = {}
     for d in sorted(os.listdir(SKILLE)) if os.path.isdir(SKILLE) else []:
         sciezka = os.path.join(SKILLE, d, "SKILL.md")
         if os.path.isfile(sciezka):
             fm = frontmatter_skilla(sciezka)
             if fm.get("strefa"):
-                if fm["strefa"] in skille_stref:
-                    bledy.append(f"maszyny: strefa {fm['strefa']} ma dwa skille: {skille_stref[fm['strefa']][0]} i {d}")
-                skille_stref[fm["strefa"]] = (d, fm)
+                # Wspolna nazwa (np. studio-projektowe) obejmuje strefy o nazwie zaczynajacej sie od niej i myslnika;
+                # jeden skill obsluguje wtedy cala grupe.
+                cele = [s for s in nazwy_stref if s == fm["strefa"] or s.startswith(fm["strefa"] + "-")] or [fm["strefa"]]
+                if fm["strefa"] not in nazwy_stref and cele != [fm["strefa"]]:
+                    grupy[fm["strefa"]] = cele
+                for cel in cele:
+                    if cel in skille_stref:
+                        bledy.append(f"maszyny: strefa {cel} ma dwa skille: {skille_stref[cel][0]} i {d}")
+                    skille_stref[cel] = (d, fm)
     if not os.path.isfile(os.path.join(SKILLE, SKILL_MASZYN, "SKILL.md")):
         bledy.append(f"maszyny: brak skilla ogolnego skille/{SKILL_MASZYN}/SKILL.md")
     polecenia = {w["polecenie"] for w in wpisy}
@@ -395,9 +398,10 @@ def zbuduj_maszyny(wpisy):
                 bledy.append(f"maszyny: skille/{skill}/SKILL.md: brak pola {pole}")
         if fm.get("nakladka") and fm["nakladka"] not in polecenia:
             bledy.append(f"maszyny: skille/{skill}/SKILL.md: nakladka {fm['nakladka']!r} nie jest pozycja rejestru")
-        naglowek, tresc = narzedzia.get(strefa, ("", ""))
+        wspolna = fm.get("strefa") if fm.get("strefa") in grupy else strefa
+        naglowek, tresc = narzedzia.get(strefa) or narzedzia.get(wspolna, ("", ""))
         if not tresc:
-            bledy.append(f"maszyny: WZORZEC-NARZEDZIA.md nie ma sekcji `## {strefa.capitalize()} …`")
+            bledy.append(f"maszyny: WZORZEC-NARZEDZIA.md nie ma sekcji `## {wspolna.capitalize()} …`")
         limity_rol = {}
         for n in kolejnosc:
             r = role[n]
@@ -407,9 +411,10 @@ def zbuduj_maszyny(wpisy):
                 "sesja_maks_s": min(x for x in (r.get("sesja_maks_s"), u.get("sesja_maks_s")) if x),
                 "bezczynnosc_s": min(x for x in (r.get("bezczynnosc_s"), u.get("bezczynnosc_s")) if x),
             }
-        uprawnienia = wiersz_tabeli(narzedzia.get("uprawnienia", ("", ""))[1], strefa)
+        uprawnienia = (wiersz_tabeli(narzedzia.get("uprawnienia", ("", ""))[1], strefa)
+                       or wiersz_tabeli(narzedzia.get("uprawnienia", ("", ""))[1], wspolna))
         if not uprawnienia:
-            bledy.append(f"maszyny: WZORZEC-NARZEDZIA.md nie ma wiersza strefy {strefa} w sekcji `## Uprawnienia …`")
+            bledy.append(f"maszyny: WZORZEC-NARZEDZIA.md nie ma wiersza strefy {wspolna} w sekcji `## Uprawnienia …`")
         ram = u.get("ram") or (f"{u['ram_mb'] // 1024}G" if u.get("ram_mb") else None)
         maszyny[strefa] = {
             "system": fm.get("system", ""),
@@ -423,6 +428,9 @@ def zbuduj_maszyny(wpisy):
             "uprawnienia": uprawnienia,
             "wzorzec": {"naglowek": naglowek, "narzedzia": tresc},
         }
+        if u.get("profile"):
+            maszyny[strefa]["rodzaj"] = u.get("rodzaj", "")
+            maszyny[strefa]["profile"] = list(u["profile"])
     for strefa, (skill, _) in skille_stref.items():
         bledy.append(f"maszyny: skille/{skill}/SKILL.md wskazuje strefe {strefa!r}, ktorej nie ma w {SRODOWISKA_KONF}")
     dane = {
@@ -433,6 +441,8 @@ def zbuduj_maszyny(wpisy):
         "kolejka": kolejnosc,
         "maszyny": maszyny,
     }
+    if grupy:
+        dane["grupy"] = grupy
     return dane, bledy
 
 
@@ -487,7 +497,7 @@ def zbuduj(wpisy, aliasy=None):
 
 def katalogi_polecen(wpisy):
     """Katalogi polecen do PATH: katalogi /danaco z PATH w /etc/environment w tej samej kolejnosci co przy
-    logowaniu przez PAM (/danaco-nexus/danaco-services/claude-code/bin i /danaco-nexus/danaco-programs/bin), /danaco-nexus/danaco-programs/bin
+    logowaniu przez PAM (/danaco-nexus/danaco-services/code-cli/bin i /danaco-nexus/danaco-programs/bin), /danaco-nexus/danaco-programs/bin
     zawsze obecny, potem katalogi programow z rejestru, ktorych polecenia nie ma w zadnym z nich (gdy kazdy
     program ma polecenie w bin/, nie ma takich). Srodowiska Pythona (srodowiska/*/bin, */srodowisko/bin)
     tylko te z /etc/environment - kazde ma wlasne python i pip."""
@@ -554,36 +564,8 @@ def zapisz(sciezka, tresc):
     os.replace(tymczasowy, sciezka)
 
 
-def sprawdz_licencje():
-    """Trafienia reguly licencji w calym zakresie katalogu (opisy gotowe do wypisania); None bez modulu reguly."""
-    sciezka = os.path.realpath(MODUL_LICENCJI)
-    if not os.path.isfile(sciezka):
-        return None
-    sys.path.insert(0, os.path.dirname(sciezka))
-    import reguly_licencji
-    reguly_licencji.PROGRAMY = os.path.dirname(os.path.abspath(KATALOG))
-    return [f"{os.path.relpath(p, reguly_licencji.PROGRAMY)}: {t.opis()}"
-            for p in reguly_licencji.pliki_zakresu() for t in reguly_licencji.trafienia_pliku(p)]
-
-
-def raport_licencji(bledy):
-    """--licencje: trafienia jako bledy; --sprawdz: liczba i pierwsze trafienia bez wplywu na kod wyjscia."""
-    licencje = sprawdz_licencje()
-    if licencje is None:
-        print(f"regula licencji: brak modulu {MODUL_LICENCJI}, kontrola pominieta")
-    elif "--licencje" in sys.argv:
-        bledy += [f"licencja: {t}" for t in licencje]
-    elif licencje:
-        print(f"UWAGA: regula licencji: {len(licencje)} trafien (okres przejsciowy, bez wplywu na kod wyjscia; "
-              "pelna lista: zbuduj_indeks.py --licencje albo danaco-licencje-kontrola)")
-        for t in licencje[:20]:
-            print(f"  {t}")
-    else:
-        print("regula licencji: bez trafien")
-
-
 def main():
-    tylko_sprawdz = "--sprawdz" in sys.argv or "--licencje" in sys.argv
+    tylko_sprawdz = "--sprawdz" in sys.argv
     wpisy, pominiete, bledy = wczytaj()
     aliasy, bledy_aliasow = wczytaj_aliasy(wpisy)
     bledy += bledy_aliasow
@@ -592,9 +574,7 @@ def main():
     maszyny, bledy_maszyn = zbuduj_maszyny(wpisy)
     bledy += bledy_maszyn
     tresc = zbuduj(wpisy, aliasy)
-    if tylko_sprawdz:
-        raport_licencji(bledy)
-    else:
+    if not tylko_sprawdz:
         zapisz(INDEKS, tresc)
         print(f"{INDEKS}: zapisano")
         katalogi = katalogi_polecen(wpisy)

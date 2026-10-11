@@ -1,0 +1,30 @@
+# skill: python-stable-audio
+# danaco-id: danaco-id-0528
+# program: python-stable-audio
+# plik: assets/karta-brzmienia.yaml
+# Karta brzmienia: wypełnij przed pierwszym generowaniem (references/koncepcja-brzmienia.md), po wyborze dopisz ziarno i miary.
+zlecenie: ""            # gdzie i dla kogo gra dźwięk: podkład pod lektora, pętla w aplikacji, dżingiel, efekt interfejsu
+rdzen: ""               # jedno zdanie: co słuchacz ma poczuć i w którym momencie, czego dźwięk nie może zrobić
+zastosowanie: podklad   # podklad, petla, dzingiel, efekt-ui
+zloza:                  # 5-8 skojarzeń marki lub sceny i ich przełożenie na brzmienie
+  - skojarzenie: ""
+    brzmienie: ""       # instrument, rejestr, rytm, przestrzeń
+kierunki:               # trzy kierunki o różnych ideach, po jednym zdaniu, każdy z opisem po angielsku
+  - nazwa: ""
+    idea: ""
+    opis_modelu: ""     # gatunek, instrumenty, nastrój, tempo, produkcja
+tempo_bpm: 0            # dla pętli i podkładu pod montaż: wiąże długość z taktami
+tonacja: ""             # dla muzyki: jedna tonacja w całym dźwięku; dla marki z kilkoma dźwiękami wspólna
+dlugosc_s: 0            # pętla: pełne takty; dżingiel 2-6 s; efekt interfejsu 0,1-1,0 s
+struktura_s:            # dramaturgia w sekundach, np. 0-2 wejście, 2-14 trzon, 14-16 wybrzmienie
+  - ""
+cel_dostawy: podklad    # siec, podklad, film, dzingiel, efekt-ui albo LUFS,SUFIT
+ryzyka: []              # np. szew pętli, pasmo mowy zajęte, urwany koniec, trzask na początku efektu
+wybor:                  # po ocenie
+  wariant: ""
+  model: ""             # small-music albo small-sfx
+  ziarno: 0
+  powod: ""             # jedno zdanie z liczbami: Audiobox, CLAP, tempo, szew, cisza na końcu
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-stable-audio` · danaco-id-0528 · plik `assets/karta-brzmienia.yaml`

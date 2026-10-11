@@ -56,6 +56,33 @@ Zasady tekstu po polsku:
   polskiego tekstu — ocena Audiobox nie widzi treści śpiewu. Gdy słowa nie przechodzą: skróć wers, zmień ziarno (`seed` i
   `lm_seed`), przedłuż `duration`, a po dwóch próbach zmień kierunek na instrumentalny z lektorem. Wymowę i akcent odsłuchuje człowiek.
 
+## Polski wokal: co ustalono, czego nie
+
+Ustalone z kodu silnika (`acestep.cpp`, `metadata-fsm.h`, `pipeline-synth-ops.cpp`):
+
+- `pl` należy do 51 kodów `vocal_language` (obok `en`, `de`, `ja`, `unknown`); pole trafia do kodera tekstu jako nagłówek `# Languages` przed `# Lyric`.
+- Tekst idzie do kodera Qwen3 surowy: bez zamiany na fonemy i bez specjalnej obsługi polskich znaków. Znaczniki `[verse]` i `[chorus]` nie są parsowane przez silnik, to zwykły tekst widziany przez model.
+- Pomiar z 10.10.2026 (`references/pomiary.md`) miał już `vocal_language: pl`, więc „S. Sun you push it.” nie wynikało z braku tego pola; jego transkrypcja szła bez wskazania języka.
+
+Pomiar z 11.10.2026: 3 ziarna, `pl`, tekst „Złote słońce, ciepły dzień / Cicho płynie nasza rzeka” w `[chorus]`, 15 s, `bpm` 100, C major, caption „polish indie pop, female vocal, acoustic guitar, warm, light drums”, turbo Q8 (LM 8–13 s, synteza 19–24 s przy lekkim obciążeniu). Transkrypcja `whisperx` (turbo, int8, `--no_align`), CER po normalizacji (małe litery, bez interpunkcji i spacji):
+
+| Ziarno | CER z `--language pl` | CER bez wskazania języka | CE |
+|---|---|---|---|
+| 1 | 34,9% („Złotę słowań za ciepły cien, ci szoku nie na szaszekar.”) | 100% (wykryty zh) | 7,79 |
+| 2 | 0,0% (tekst dosłownie) | 0,0% (język wykryty poprawnie) | 7,71 |
+| 3 | 69,8% („So this one, zai zai, czy pojętnie? …”) | 100% (wykryty zh) | 7,94 |
+
+Wniosek: model potrafi zaśpiewać polski tekst zrozumiale (ziarno 2 w całości), ale tylko część ziaren: 1 z 3 poniżej 5% CER, 2 z 3 powyżej progu 30%. Ocena Audiobox nie rozróżnia ziaren (CE 7,7–7,9 dla wszystkich), więc o wariancie z wokalem decyduje transkrypcja. Próba jest mała (jeden tekst, jeden opis) i nie dowodzi poprawnej wymowy ani akcentu — to odsłuch człowieka.
+
+Decyzja: polski wokal z ACE-Step przyjmuj warunkowo. Generuj co najmniej 3 ziarna krótkiego refrenu (15 s, 2 wersy), transkrybuj każde `whisperx --language pl` i dalej bierz wariant z CER poniżej 30% (dobry: poniżej 10%); gdy żadne nie przejdzie, zmień wers albo ziarna. Dla tekstu, który musi być zrozumiały bez wyjątku (dżingiel z hasłem, lektor w filmie), zostaje podkład `[Instrumental]` i lektor `python-lektor-voxcpm`.
+
+Przepis powtórzenia (każde generowanie osobno, to ciężka próba):
+
+```bash
+bash "$SKILL_DIR/scripts/seria-wariantow.sh" warianty.tsv w
+whisperx w/*.wav --model turbo --language pl --compute_type int8 --device cpu --threads 4 --model_cache_only True --no_align -o pl -f txt
+```
+
 ## Wokal czy podkład
 
 Wokal wybierz, gdy marka ma mówić głosem (dżingiel, piosenka w filmie). Gdy pod filmem gra lektor, podkład jest

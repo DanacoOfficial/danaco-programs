@@ -1,0 +1,13 @@
+#!/bin/sh
+# StarVector 1B im2svg (CLIP + StarCoder 1B, float32) na CPU: obraz rastrowy (ikona, logo, piktogram) na SVG z kodu modelu.
+#   starvector -i znak.png -o znak.svg [--tokeny 1800] [--losowanie] [--ziarno 1]
+#   kilka obrazow: starvector -i a.png -o a.svg -i b.png -o b.svg (model wczytywany raz)
+# Zmienna STARVECTOR_WATKI - liczba watkow (domyslnie 16). Obraz jest skalowany do 224x224 px: dziala dla prostych znakow, nie dla zdjec.
+# Kod 1, gdy model nie dal poprawnego SVG (ucieta odpowiedz): zwieksz --tokeny.
+S=/danaco-nexus/danaco-programs/grafika/starvector
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+export OMP_NUM_THREADS="${STARVECTOR_WATKI:-16}" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+exec "$S/srodowisko/bin/python" -I "$S/obraz-na-svg.py" "$@"

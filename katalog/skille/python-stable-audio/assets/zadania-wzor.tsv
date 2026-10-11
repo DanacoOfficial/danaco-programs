@@ -1,0 +1,16 @@
+# skill: python-stable-audio
+# danaco-id: danaco-id-0528
+# program: python-stable-audio
+# plik: assets/zadania-wzor.tsv
+# Wzór pliku zadań dla scripts/generuj.py i scripts/seria-wariantow.sh (kolumny rozdzielone tabulatorami).
+# nazwa	opis	opis_negatywny	sekundy	kroki	cfg	ziarno	tryb	zrodlo	a	b
+# Trzy kierunki o różnych ideach, po jednym ziarnie; opis_negatywny pusty (przy cfg 1 jest ignorowany); tryb pusty = z tekstu.
+cieplo-wnetrza	solo felt piano, soft warm pad, intimate close-mic room sound, slow, calm, 72 BPM, C major, sparse and quiet		8	8	1	1
+ruch-lata	bright acoustic guitar, light brushed drums, upright bass, sunny, optimistic, 96 BPM, G major, clean mix		8	8	1	1
+cisza-przed-otwarciem	slow evolving ambient pad, single soft bell tones, wide stereo, gentle rise, 60 BPM, D major, airy		8	8	1	1
+# Przeróbka nagrania: tryb init, źródło, a = poziom szumu. Wypełnienie i przedłużenie: tryb inpaint, źródło, a = początek, b = koniec okna w s.
+# przerobka	solo jazz piano trio, upright bass, brushes, 80 BPM		6	8	1	3	init	zrodlo.wav	0.7
+# dluzszy	ten sam opis co w źródle		12	8	1	1	inpaint	zrodlo.wav	8	12
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-stable-audio` · danaco-id-0528 · plik `assets/zadania-wzor.tsv`

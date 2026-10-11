@@ -6,7 +6,7 @@
 """Klient ComfyUI do pracy wsadowej bez przeglądarki: serwer z limitem wątków, graf z podmianą parametrów, serie ziaren.
 
 Użycie:
-  comfy.py start KATALOG [--port 19070] [--watki 8]
+  comfy.py start KATALOG [--port 19070] [--watki 8] [--modele-dodatkowe extra-model-paths.yaml]
   comfy.py uruchom GRAF.json [--port 19070] [--ustaw ID.pole=wartość]... [--ziarna 1,2,3] [--wejscie plik.png]
                              [--katalog-serwera KATALOG] [--limit 1800] [--receptura PLIK] [--sucho]
   comfy.py stop KATALOG
@@ -84,9 +84,10 @@ def start(argumenty):
     for zmienna in WATKI_ZMIENNE:
         srodowisko[zmienna] = str(argumenty.watki)
     srodowisko["COMFYUI_KATALOG"] = katalog
+    dodatkowe = ["--extra-model-paths-config", os.path.abspath(argumenty.modele_dodatkowe)] if argumenty.modele_dodatkowe else []
     with open(os.path.join(katalog, "server.log"), "w", encoding="utf-8") as dziennik:
         proces = subprocess.Popen(
-            ["nice", "-n", "19", NAKLADKA, "--port", str(argumenty.port)],
+            ["nice", "-n", "19", NAKLADKA, "--port", str(argumenty.port), *dodatkowe],
             cwd=katalog, env=srodowisko, stdout=dziennik, stderr=subprocess.STDOUT, start_new_session=True,
         )
     with open(os.path.join(katalog, "server.pid"), "w", encoding="utf-8") as plik:
@@ -219,6 +220,7 @@ def zbuduj_parser():
     p.add_argument("katalog")
     p.add_argument("--port", type=int, default=19070)
     p.add_argument("--watki", type=int, default=8)
+    p.add_argument("--modele-dodatkowe")
     p = podkomendy.add_parser("stop")
     p.add_argument("katalog")
     p = podkomendy.add_parser("uruchom")

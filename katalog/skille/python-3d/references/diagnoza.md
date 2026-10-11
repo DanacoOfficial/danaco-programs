@@ -22,7 +22,9 @@ Gdy skrypt rzuca wyjątek, wynik wygląda źle albo wydruk się nie udaje. Najpi
 | operacja nie działa na wyniku `union` | selektor łapie więcej krawędzi niż oczekiwano | zaokrąglaj każdy element przed `union` |
 | wynik pusty po `cut` | bryła do wycięcia poza częścią | sprawdź `bounding box` obu brył |
 | `Unknown extensions, specify export type` | eksport `.glb` w CadQuery | STL, potem trimesh → GLB |
-| `bd.IsoThread` nie istnieje | brak biblioteki gwintów w 0.12.0 | gwint jako otwór (`obudowy-i-pasowania.md`) |
+| `bd.IsoThread` nie istnieje | gwint jest w osobnej bibliotece | `from bd_warehouse.thread import IsoThread` (`gwinty-iso.md`) |
+| śruba z gwintem ma objętość 0, brył 0 | rdzeń o promieniu równym dnu bruzdy: styczne ściany, boolean pusty | rdzeń mniejszy o 0,05 mm (`gwinty-iso.md`) |
+| `Null TopoDS_Shape object` przy nakrętce | otwór korpusu równy podstawie gwintu wewnętrznego | otwór mniejszy o 0,05 mm (`gwinty-iso.md`) |
 | pogłębienie na wylot | głębokość pogłębienia równa grubości ścianki | głębokość ≤ grubość − 2 mm |
 | wymiary nie zgadzają się z parametrami | zaokrąglenie lub nakładka zmieniły obrys | `pomiar-bryly.py`, nakładka w głąb, nie na zewnątrz |
 

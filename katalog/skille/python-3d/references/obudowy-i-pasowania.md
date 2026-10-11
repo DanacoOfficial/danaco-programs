@@ -36,8 +36,9 @@ ten luz do parametrów części. Pół godziny wydruku oszczędza kilka nieudany
 
 ## Otwory pod wkręty: gwint jako otwór
 
-Gwint śrubowy M3 nie wydrukuje się z dokładnością potrzebną do pracy, a biblioteki gwintów nie są w środowisku.
-Rozwiązania w kolejności od najtrwalszego:
+Gwint śrubowy M3 w FDM nie wydrukuje się z dokładnością potrzebną do pracy; prawdziwy gwint (śruba i nakrętka
+M3–M6, także do żywicy i SLS) opisuje `gwinty-iso.md`. Do obudowy FDM wybierz jedno z rozwiązań w kolejności od
+najtrwalszego:
 
 | Rozwiązanie | Kiedy | Uwaga |
 |---|---|---|

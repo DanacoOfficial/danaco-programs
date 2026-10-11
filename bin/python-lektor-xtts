@@ -1,0 +1,4 @@
+#!/bin/sh
+# Uruchamiacz srodowiska python-lektor-xtts (XTTS-v2, coqui-tts). Wywolanie przez pelna sciezke srodowiska, nie dowiazanie:
+# Python szuka pyvenv.cfg obok pliku wywolanego, wiec dowiazanie z bin/ uruchamialo bazowy interpreter bez pakietow srodowiska.
+exec /danaco-nexus/danaco-programs/dzwiek/lektor/xtts/srodowisko/bin/python "$@"

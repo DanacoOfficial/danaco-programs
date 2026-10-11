@@ -1,6 +1,6 @@
 ---
 name: python-3d
-description: "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gniazda wkrętów i nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, boolean, glTF), kontrola przed drukiem (grubość ścianek, nawisy, pole robocze), PyMeshLab (dekymacja z pomiarem Hausdorffa), xatlas (UV), Open3D (chmury punktów), VTK (podgląd PNG w czterech widokach, który oglądasz przed oddaniem) i TripoSR (model z jednego zdjęcia, porównany z hunyuan3d i sf3d). Pętla: koncepcja części, model, pomiar objętości, wymiarów i szczelności, podgląd, poprawka. Sięgaj po ten skill przy zleceniach: zaprojektuj część, obudowę, uchwyt z wymiarów, STL do druku, sprawdź czy siatka jest szczelna, uprość siatkę, przekrój do DXF, model ze zdjęcia. Skrypty FreeCAD to freecadcmd, render blender, kompresja glTF gltfpack."
+description: "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gwinty ISO M3–M6, gniazda nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, boolean, glTF), kontrola przed drukiem (grubość ścianek, nawisy, pole robocze), PyMeshLab (dekymacja z pomiarem Hausdorffa), xatlas (UV), Open3D (chmury punktów), VTK (podgląd PNG w czterech widokach, który oglądasz przed oddaniem) i TripoSR (model z jednego zdjęcia, porównany z hunyuan3d i sf3d). Pętla: koncepcja części, model, pomiar objętości, wymiarów i szczelności, podgląd, poprawka. Sięgaj po ten skill przy zleceniach: zaprojektuj część, obudowę, uchwyt z wymiarów, STL do druku, sprawdź czy siatka jest szczelna, uprość siatkę, przekrój do DXF, model ze zdjęcia. Skrypty FreeCAD to freecadcmd, render blender, kompresja glTF gltfpack."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-3d (CPU, bez okna); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -24,7 +24,7 @@ nie myśli o tym, jak część będzie wytworzona, nie mierzy wyniku i nie oglą
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/python-3d` → `3d/python-3d/srodowisko/bin/python` (Python 3.12.14) |
-| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 (obie w jednym procesie; bez bibliotek gwintów — gwint to otwór, `references/obudowy-i-pasowania.md`) |
+| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 (obie w jednym procesie), bd_warehouse 0.4.0 (prawdziwe gwinty ISO: `references/gwinty-iso.md`; gwint jako otwór w obudowie FDM: `references/obudowy-i-pasowania.md`) |
 | siatki | trimesh 5.1.0 (bez rtree i embree: promienie liczy Open3D), open3d 0.20.0, pymeshlab 2025.7, xatlas 0.0.11, scikit-image 0.26.0, pygltflib 1.16.5 |
 | 2D i podgląd | ezdxf 1.4.4, vtk 9.6.2 (bez `DISPLAY` renderuje przez EGL), Pillow 12.2 |
 | TripoSR | kod `3d/triposr/program/run.py`, wagi `modele/3d/triposr`, torch 2.14 CPU |
@@ -168,6 +168,26 @@ python-3d "$SKILL_DIR/scripts/kontrola-druku.py" pr-plytka.stl | tail -n 1
 # oczekiwane: wynik: nadaje sie do druku
 ```
 
+### Śruba i nakrętka z prawdziwym gwintem ISO: STEP, STL, szczelność i pasowanie
+
+```bash przepis
+# opcja-spoza-pomocy: --gwint — opcja skryptu paczki gwint-sruba-nakretka.py
+# opcja-spoza-pomocy: --pasowanie — opcja skryptu paczki gwint-sruba-nakretka.py
+# opcja-spoza-pomocy: --wyjscie — opcja skryptu paczki gwint-sruba-nakretka.py
+OMP_NUM_THREADS=4 nice -n 10 taskset -c 0-3 python-3d "$SKILL_DIR/assets/gwint-sruba-nakretka.py" --gwint M3 --pasowanie --wyjscie m3
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" m3-srubka.stl | tail -n 1
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" m3-nakretka.stl | tail -n 1
+test -s m3-srubka.step && test -s m3-nakretka.step && echo step-zapisany
+# oczekiwane: srubka: objetosc 150.8 mm3, brył 1
+# oczekiwane: objetosc wspolna sruby i nakretki: najmniejsza 0.00
+# oczekiwane: wynik: nadaje sie do druku
+# oczekiwane: step-zapisany
+```
+
+Gwint w tym środowisku daje `bd_warehouse.thread.IsoThread`, nie `build123d`. Rdzeń śruby i otwór nakrętki muszą
+nachodzić na gwint o 0,05 mm (przy równych promieniach boolean zwraca bryłę pustą), a pasowanie sprawdza się
+przesuwając nakrętkę o ułamki skoku. Reguły, M4–M6, kompensacja pod FDM i czasy: `references/gwinty-iso.md`.
+
 ### Dekymacja z pomiarem odległości Hausdorffa
 
 ```bash przepis
@@ -260,6 +280,7 @@ katalog `<wyjście>/0` musi istnieć przed uruchomieniem. Wyniki trzech modeli n
 | dekymacja zatrzymuje się na połowie | siatka z glTF pocięta na szwach UV | scalenie wierzchołków (niszczy UV) albo `gltfpack -si` |
 | `pymeshlab.__version__` daje `AttributeError` | atrybutu nie ma | `importlib.metadata.version("pymeshlab")` |
 | STL nieszczelny, choć CAD pokazuje bryłę poprawną | bryły styczne bez nakładania | zakładka kilku dziesiątych milimetra przy `union` |
+| śruba z gwintem ma objętość 0 i zero brył, bez błędu | rdzeń o promieniu równym dnu bruzdy gwintu: styczne ściany | rdzeń mniejszy o 0,05 mm (`references/gwinty-iso.md`) |
 | boolean daje nieszczelny wynik | wejście nieszczelne | `kontrola-siatki.py --napraw`, kontrola `is_watertight` |
 | `trimesh` ray: `No module named rtree` | brak rtree i embree | pomiar grubości przez Open3D (`scripts/kontrola-druku.py`) |
 
@@ -273,6 +294,7 @@ Pełna tabela objawów: `references/diagnoza.md`.
 | `references/kryteria-jakosci.md` | oceniasz wynik: progi liczbowe, lista kontrolna przed oddaniem |
 | `references/bledy-typowe-agenta.md` | piszesz kod CAD: błędy, które model robi najczęściej, złe i dobre zapisy |
 | `references/cad-z-kodu.md` | modelujesz: CadQuery i build123d, kolejność operacji, selektory, parametryzacja |
+| `references/gwinty-iso.md` | potrzebna śruba, nakrętka albo gwint M3–M6 jako bryła: przepis, kompensacja druku, pomiar szczelności, objętości i pasowania, czasy |
 | `references/obudowy-i-pasowania.md` | część ma się złożyć: luzy druku, otwory pod wkręty i wkładki, gniazda nakrętek, gwinty jako otwory, zatrzaski |
 | `references/druk-3d-kontrola.md` | przed wydrukiem: ścianki, nawisy, orientacja, mostki, kolejność kontroli |
 | `references/siatki-naprawa-i-kontrola.md` | masz cudzą siatkę: naprawa, boolean, uproszczenie z miarą, UV, chmury punktów, glTF |
@@ -289,6 +311,7 @@ Pełna tabela objawów: `references/diagnoza.md`.
 | `assets/obudowa-parametryczna.py` | wzorzec obudowy płytki: podstawki, słupki, wycięcie, wentylacja, pokrywa |
 | `assets/wspornik-build123d.py` | wzorzec w build123d: profil, żebro, owale, pogłębienia, DXF |
 | `assets/probnik-pasowan.py` | próbnik luzów do wydruku, zanim ustalisz tolerancje części |
+| `assets/gwint-sruba-nakretka.py` | śruba z łbem walcowym i nakrętka sześciokątna z gwintem ISO M3–M6: STEP, STL, pomiar pasowania |
 | `assets/otwory-wkretow.tsv` | średnice otworów pod wkręty M2–M6: gwintowany, przelotowy, pogłębienie, nakrętka, wkładka |
 | `assets/porownanie-krzeslo-triposr-hunyuan3d-sf3d.png` | trzy modele z jednego zdjęcia obok siebie |
 

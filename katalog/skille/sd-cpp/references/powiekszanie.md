@@ -19,7 +19,7 @@ ziarno w innym rozmiarze daje inną scenę. Powiększasz wybrany obraz.
 |---|---|---|---|
 | ESRGAN | `sd-cpp -M upscale --upscale-model "$ESRGAN_X4" -i szkic.png -t 8 -o duzy.png` | 4× większy plik, ostre krawędzie, nowych szczegółów nie dodaje | błędów geometrii i kompozycji |
 | img2img po powiększeniu | `magick szkic.png -resize 200% duzy.png`, potem `sd-cpp $Z_IMAGE -i duzy.png --strength 0.3 …` | ma dorysować fakturę przy tej samej kompozycji; zmierzony tylko w 256 px (przepis w `SKILL.md`), dla większych plików obejrzyj wynik | koloru (niskie `--strength`), geometrii |
-| `--hires` | `--hires --hires-scale 2 --hires-steps 4 --hires-denoising-strength 0.5` | drugi przebieg w większym rozmiarze w jednym wywołaniu | opcja z pomocy programu; w tej paczce nie mierzona, przed użyciem obejrzyj wynik |
+| `--hires` | `--hires --hires-scale 2 --hires-steps 4 --hires-denoising-strength 0.5` | drugi przebieg w większym rozmiarze w jednym wywołaniu | zmierzone 11.10.2026 (Z-Image-Turbo, 512 → 1024, 8 wątków, load 16–40): 14 min 22 s, 17,7 GB RAM; bezpośrednie 1024 tym samym ziarnem 11 min 06 s, 17,7 GB; 512 bez `--hires` 2 min 08 s, 12,5 GB. Obraz ostry, kompozycja szkicu 512 zachowana, napis czytelny |
 
 ## Zmierzone: ESRGAN x4plus
 

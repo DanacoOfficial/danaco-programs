@@ -19,12 +19,12 @@ Kod, węzły i modele są w instalacji tylko do odczytu; wszystko, co serwer zap
 kończy się przy starcie (`PermissionError … program/temp`) albo działa bez bazy (`Failed to initialize database`).
 
 ```bash
-python3 $SKILL_DIR/scripts/comfy.py start . --port 19070 --watki 8     # gotowy po 12 s, PID w server.pid
+python3 $SKILL_DIR/scripts/comfy.py start . --port 20418 --watki 8     # gotowy po 12 s, PID w server.pid
 python3 $SKILL_DIR/scripts/comfy.py stop .                             # po pracy
 ```
 
 `start` ustawia `OMP_NUM_THREADS`, `MKL_NUM_THREADS` i `OPENBLAS_NUM_THREADS` na liczbę wątków (domyślnie 8) i uruchamia serwer z `nice -n 19`.
-Wybierz port z puli zadania (19000–19999) i uruchamiaj jeden serwer naraz: modele zajmują pamięć w całości (Z-Image ok. 11 GB,
+Wybierz port powyżej 20000 i uruchamiaj jeden serwer naraz: modele zajmują pamięć w całości (Z-Image ok. 11 GB,
 SDXL 9,8 GB, Qwen-Image kilkadziesiąt GB). Serwer zatrzymuj po numerze procesu z `server.pid`, nie przez `pkill -f` (wzorzec trafia w powłokę).
 
 ## Punkty końcowe
@@ -47,7 +47,7 @@ wymaganego wejścia pokazuje się po sekundach. Błędy wykonania widać dopiero
 
 | Polecenie | Działanie |
 |---|---|
-| `start KATALOG --port P --watki N` | serwer w tle z katalogami zadania, czeka na gotowość |
+| `start KATALOG --port P --watki N [--modele-dodatkowe PLIK.yaml]` | serwer w tle z katalogami zadania, czeka na gotowość; plik dodaje ścieżki modeli (powiększanie, LoRA, enkoder Qwen) |
 | `uruchom GRAF.json --ustaw ID.pole=wartość … --ziarna 1,2,3` | podmiana pól grafu i seria ziaren; plik wynikowy dostaje przyrostek `_sZIARNO` |
 | `uruchom … --wejscie plik.png --katalog-serwera .` | kopiuje obraz do `input/` i wpisuje go w węzły `LoadImage` |
 | `uruchom … --sucho` | wypisuje graf po podmianach, bez serwera (sprawdzenie parametrów) |
@@ -57,6 +57,8 @@ wymaganego wejścia pokazuje się po sekundach. Błędy wykonania widać dopiero
 
 Podmiana `ID.pole=wartość` rozpoznaje liczby; tekst zawierający `=` zostaje w całości (dzieli pierwsze `=`). Graf z pliku może mieć klucz
 `_plik` i nadrzędny klucz `prompt`: klient pomija pola zaczynające się od podkreślnika.
+
+Port wybieraj powyżej 20000 (pula zadań równoległych sesji); protokół, websocket i kolejkę wielu zadań opisują `references/rest-i-websocket.md` i `references/parametryzacja-i-kolejka.md`.
 
 ## Własny graf
 

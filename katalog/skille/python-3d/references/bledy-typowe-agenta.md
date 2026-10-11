@@ -40,9 +40,11 @@ w plastiku 2,7), pasowania z `obudowy-i-pasowania.md`, pewność z próbnika (`a
 
 ## 5. Gwint modelowany jako spirala
 
-Złe: próba generowania gwintu śrubowego w CadQuery. Biblioteki gwintów (`bd_warehouse`, `cq_warehouse`) nie są
-w środowisku, a gwint M3 w druku FDM i tak się nie wydrukuje. Dobre: gwint jako otwór pod wkręt samogwintujący,
-wkładkę wtapianą albo gniazdo nakrętki sześciokątnej (`obudowy-i-pasowania.md`).
+Złe: własna spirala gwintu w CadQuery (wolna, zwykle nieszczelna) albo `bd.IsoThread` (w build123d nie istnieje).
+Dobre: gdy ma być prawdziwy gwint, `bd_warehouse.thread.IsoThread` ze skryptem `assets/gwint-sruba-nakretka.py`
+(`gwinty-iso.md`); gdy to obudowa FDM, gwint jako otwór pod wkręt samogwintujący, wkładkę wtapianą albo gniazdo
+nakrętki (`obudowy-i-pasowania.md`). Nie łącz gwintu z rdzeniem o promieniu równym promieniowi dna bruzdy: wynik
+jest pustą bryłą (objętość 0) bez błędu.
 
 ## 6. Brak pomiaru i oględzin
 

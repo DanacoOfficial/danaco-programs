@@ -1148,6 +1148,27 @@
       "standard": 2
     },
     {
+      "polecenie": "wan-a14b",
+      "id": "danaco-id-1304",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/wan-a14b",
+      "dzial": "wideo",
+      "do_czego": "Wan 2.2 T2V A14B (GGUF Q4_K_M, lightx2v 4 kroki) przez sd-cpp na CPU: wideo z opisu po angielsku, WebM 16 kl./s; zainstalowany bez pomiaru, czas klipu to prognoza 1–1,5 h przy 30–40 GB RAM.",
+      "kiedy_uzywac": [
+        "wideo z opisu, gdy liczy się jakość ruchu i jest godzina na klip",
+        "kilka ujęć w tle z różnymi ziarnami"
+      ],
+      "wywolanie": "WAN_WATKI=16 nohup nice -n 10 timeout 28800 wan-a14b -p \"A red fox walks slowly through a snowy birch forest at dawn\" -o lis.webm --seed 1 -v",
+      "proba": "wan-a14b --help >/dev/null && test -s /danaco-nexus/danaco-programs/modele/wideo/wan2.2-t2v-a14b/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "wan-a14b",
+      "kiedy_NIE_uzywac": "szybka próba, pion i zdjęcie startowe (fastwan); klip poziomy w minutach (ltx-video); mówiąca głowa; zdjęcie nieruchome (sd-cpp)",
+      "wersja": "Wan 2.2 T2V A14B Q4_K_M",
+      "krotki_opis": "Generuje wideo z opisu po angielsku modelem Wan 2.2 T2V A14B na CPU, bez GPU i bez sieci: dwaj eksperci GGUF Q4_K_M, 4-krokowa destylacja lightx2v, CFG 1, sd-cpp w trybie vid_gen, WebM 16 kl./s. Zainstalowany bez pomiaru generowania (decyzja właściciela 11.10.2026): czas klipu to prognoza z audytu, 1–1,5 h i 30–40 GB RAM. Używaj, gdy liczy się jakość ruchu ponad czas; szybkie ujęcia i zdjęcie startowe daje fastwan, klipy poziome w minutach ltx-video.",
+      "opis_szczegolowy": "Do czego: nakładka wan-a14b uruchamia sd-cli w trybie vid_gen z modelem Wan 2.2 T2V A14B: dwa modele GGUF Q4_K_M po 9,6 GB (wysoki i niski szum), VAE Wan 2.1, enkoder umt5-xxl Q8_0 i dwie LoRA lightx2v rank 64 (4 kroki na eksperta, CFG 1). Domyślnie 512 × 320, 33 klatki, 16 kl./s; opcje: -p, -o, -W, -H, --video-frames, --fps, --seed i każda opcja sd-cli; zmienna WAN_WATKI.\nKiedy używać: wideo z opisu po angielsku, gdy liczy się jakość ruchu i szczegółu, a na klip jest godzina; kilka ujęć w tle z różnymi ziarnami.\nKiedy nie używać: szybka próba, pion i ujęcie ze zdjęcia startowego — fastwan; klip poziomy w minutach — ltx-video; mówiąca głowa — python-awatar-musetalk; zdjęcie nieruchome — sd-cpp.\nWejście i wyjście: opis ujęcia po angielsku (-p); plik WebM VP8 pod -o; kod 2 przy braku -p.\nWywołanie (przykład): WAN_WATKI=16 nohup nice -n 10 timeout 28800 wan-a14b -p \"A red fox walks slowly through a snowy birch forest at dawn\" -o lis.webm --seed 1 -v\nTest działania: `wan-a14b --help >/dev/null && test -s /danaco-nexus/danaco-programs/modele/wideo/wan2.2-t2v-a14b/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf` — wynik weryfikacji 2026-10-11: działa statycznie (pomoc, komplet plików, kod 2 bez -p); generowania nie mierzono, czas i pamięć to prognoza z audytu (1–1,5 h, 30–40 GB RAM).\nPułapki:\n- Czas i pamięć niezmierzone: przy pierwszym klipie zapisz je w references/prognoza-i-porownanie.md.\n- Opis tylko po angielsku; z CFG 1 ujemny opis nic nie zmienia.\n- Model ładuje się przy każdym wywołaniu; jeden klip naraz, free -g przed startem.\n- Boki wielokrotność 16, klatki w postaci 4n+1.\nPowiązane programy: fastwan, ltx-video, sd-cpp, ffmpeg, ffprobe.\nPełna instrukcja: skill wan-a14b — /danaco-nexus/danaco-programs/katalog/skille/wan-a14b/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "yt-dlp",
       "id": "danaco-id-1175",
       "sciezka": "/danaco-nexus/danaco-programs/bin/yt-dlp",

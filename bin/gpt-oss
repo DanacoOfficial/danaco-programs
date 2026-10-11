@@ -1,8 +1,18 @@
 #!/bin/sh
-# gpt-oss-20b (GGUF MXFP4, MoE: 3,6 mld parametrow aktywnych) przez llama.cpp na CPU: jedno polecenie -> sama odpowiedz koncowa na stdout.
+# gpt-oss (GGUF MXFP4, MoE) przez llama.cpp na CPU: domyslnie 20b (3,6 mld parametrow aktywnych), GPTOSS_MODEL=120b wybiera 120b (plik 59 GB, RSS do 99 GB). Sama odpowiedz koncowa na stdout.
 #   gpt-oss "Wyjasnij roznice miedzy leasingiem a kredytem." [dodatkowe opcje llama-completion, np. --temp 0.3]
-# Zmienne: GPTOSS_SYSTEM (instrukcje dla modelu), GPTOSS_ROZUMOWANIE (low|medium|high, domyslnie low), GPTOSS_WATKI (16), GPTOSS_TOKENY (900, razem z rozumowaniem), GPTOSS_KONTEKST (8192), GPTOSS_MYSLENIE=1 (rozumowanie na stderr), GPTOSS_LOG=1 (dziennik llama.cpp na stderr).
-M=/danaco-nexus/danaco-programs/modele/tekst/gpt-oss-20b-gguf/gpt-oss-20b-MXFP4.gguf
+# Zmienne: GPTOSS_MODEL (20b|120b, domyslnie 20b), GPTOSS_SYSTEM (instrukcje dla modelu), GPTOSS_ROZUMOWANIE (low|medium|high, domyslnie low), GPTOSS_WATKI (16), GPTOSS_TOKENY (900, razem z rozumowaniem), GPTOSS_KONTEKST (8192), GPTOSS_MYSLENIE=1 (rozumowanie na stderr), GPTOSS_LOG=1 (dziennik llama.cpp na stderr).
+case "${GPTOSS_MODEL:-20b}" in
+  20b) M=/danaco-nexus/danaco-programs/modele/tekst/gpt-oss-20b-gguf/gpt-oss-20b-MXFP4.gguf ;;
+  120b)
+    M=/danaco-nexus/danaco-programs/modele/tekst/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf
+    DOSTEPNA_GB=$(awk '/^MemAvailable:/ { printf "%d", $2 / 1048576 }' /proc/meminfo)
+    if [ "$DOSTEPNA_GB" -lt 70 ]; then
+      echo "gpt-oss: model 120b potrzebuje 70 GB dostepnej pamieci, jest $DOSTEPNA_GB GB; zakoncz inne ciezkie procesy albo uzyj GPTOSS_MODEL=20b" >&2
+      exit 2
+    fi ;;
+  *) echo "gpt-oss: GPTOSS_MODEL przyjmuje 20b albo 120b" >&2; exit 2 ;;
+esac
 L=/danaco-nexus/danaco-programs/kod/llama-cpp/program/src/build/bin/llama-completion
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'

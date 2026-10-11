@@ -1,0 +1,170 @@
+{
+  "_plik": {
+    "skill": "comfyui",
+    "danaco-id": "danaco-id-0954",
+    "program": "comfyui",
+    "plik": "assets/graf-qwen-image-edit.json",
+    "opis": "Edycja poleceniem Qwen-Image-Edit 2511 z LoRA Lightning (4 kroki): węzły 7 obraz, 8 rozmiar w megapikselach, 9 polecenie (angielski), 12 próbnik. Wymaga enkodera z mmproj pod nazwą dopasowaną do enkodera (zob. references/edycja-qwen.md)"
+  },
+  "prompt": {
+    "1": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+      }
+    },
+    "2": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "strength_model": 1.0
+      }
+    },
+    "3": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "shift": 3.0
+      }
+    },
+    "4": {
+      "class_type": "CFGNorm",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "strength": 1.0
+      }
+    },
+    "5": {
+      "class_type": "CLIPLoaderGGUF",
+      "inputs": {
+        "clip_name": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "type": "qwen_image"
+      }
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      }
+    },
+    "7": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "podstawa.png"
+      }
+    },
+    "8": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": {
+        "image": [
+          "7",
+          0
+        ],
+        "upscale_method": "lanczos",
+        "megapixels": 0.15,
+        "resolution_steps": 16
+      }
+    },
+    "9": {
+      "class_type": "TextEncodeQwenImageEditPlus",
+      "inputs": {
+        "clip": [
+          "5",
+          0
+        ],
+        "prompt": "Change the mug glaze to deep red. Keep everything else unchanged.",
+        "vae": [
+          "6",
+          0
+        ],
+        "image1": [
+          "8",
+          0
+        ]
+      }
+    },
+    "10": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "9",
+          0
+        ]
+      }
+    },
+    "11": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": [
+          "8",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "12": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "4",
+          0
+        ],
+        "positive": [
+          "9",
+          0
+        ],
+        "negative": [
+          "10",
+          0
+        ],
+        "latent_image": [
+          "11",
+          0
+        ],
+        "seed": 42,
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0
+      }
+    },
+    "13": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "12",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "14": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "13",
+          0
+        ],
+        "filename_prefix": "edycja"
+      }
+    }
+  },
+  "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `comfyui` · danaco-id-0954 · plik `assets/graf-qwen-image-edit.json`"
+}

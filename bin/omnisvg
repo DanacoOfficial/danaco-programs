@@ -1,0 +1,68 @@
+#!/bin/sh
+# OmniSVG 1.1 4B (dekoder SVG na Qwen2.5-VL-3B, bfloat16) na CPU: opis po angielsku na SVG (-t) albo obraz na SVG (-i).
+#   omnisvg -t "a simple flat icon of a house with a red roof" -o dom.svg [--kandydaci 3] [--tokeny 1500] [--png]
+#   omnisvg -i znak.png -o znak.svg [--kandydaci 3] [--tokeny 1500] [--png]
+# Powstaje kilka kandydatow: dom-1.svg, dom-2.svg ... (z --png takze .png). Wynik dom.svg: dla -i kandydat najblizszy obrazowi,
+# dla -t pierwszy poprawny; kandydatow oglada sie okiem, bo model losuje i bywa, ze jeden z trzech jest zepsuty.
+# Zmienna OMNISVG_WATKI - liczba watkow (domyslnie 16). Kod 1, gdy model nie dal poprawnego SVG.
+O=/danaco-nexus/danaco-programs/grafika/omnisvg
+M=/danaco-nexus/danaco-programs/modele/obraz/omnisvg
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+WEJSCIE=""; OPIS=""; WYJSCIE=""; KANDYDACI=3; TOKENY=1500; PNG=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -i) WEJSCIE="$2"; shift 2 ;;
+    -t) OPIS="$2"; shift 2 ;;
+    -o) WYJSCIE="$2"; shift 2 ;;
+    --kandydaci) KANDYDACI="$2"; shift 2 ;;
+    --tokeny) TOKENY="$2"; shift 2 ;;
+    --png) PNG="--save-png"; shift ;;
+    *) echo "omnisvg: nieznana opcja $1" >&2; exit 2 ;;
+  esac
+done
+if [ -z "$WYJSCIE" ] || { [ -z "$WEJSCIE" ] && [ -z "$OPIS" ]; } || { [ -n "$WEJSCIE" ] && [ -n "$OPIS" ]; }; then
+  echo "omnisvg: podaj dokladnie jedno z -i albo -t oraz -o" >&2
+  exit 2
+fi
+case "$WYJSCIE" in /*) ;; *) WYJSCIE="$PWD/$WYJSCIE" ;; esac
+case "$WEJSCIE" in ""|/*) ;; *) WEJSCIE="$PWD/$WEJSCIE" ;; esac
+ROBOCZY=$(mktemp -d "${TMPDIR:-/tmp}/omnisvg.XXXXXX")
+trap 'rm -rf "$ROBOCZY"' EXIT
+mkdir "$ROBOCZY/wejscie" "$ROBOCZY/wyjscie"
+if [ -n "$WEJSCIE" ]; then
+  [ -f "$WEJSCIE" ] || { echo "omnisvg: brak pliku $WEJSCIE" >&2; exit 2; }
+  cp "$WEJSCIE" "$ROBOCZY/wejscie/obraz.png"
+  ZADANIE=image-to-svg; ARGUMENT="$ROBOCZY/wejscie"
+else
+  printf '%s\n' "$OPIS" > "$ROBOCZY/wejscie/opis.txt"
+  ZADANIE=text-to-svg; ARGUMENT="$ROBOCZY/wejscie/opis.txt"
+fi
+cd "$O/kod" || exit 1
+OMP_NUM_THREADS="${OMNISVG_WATKI:-16}" "$O/srodowisko/bin/python" -u inference.py --task "$ZADANIE" --input "$ARGUMENT" --output "$ROBOCZY/wyjscie" \
+  --model-size 4B --model-path "$M/Qwen2.5-VL-3B-Instruct" --weight-path "$M/OmniSVG1.1_4B" \
+  --num-candidates "$KANDYDACI" --save-all-candidates --max-length "$TOKENY" $PNG > "$ROBOCZY/dziennik.txt" 2>&1
+find "$ROBOCZY/wyjscie" -name '*_candidate_*.svg' | sort -V > "$ROBOCZY/lista.txt"
+if [ ! -s "$ROBOCZY/lista.txt" ]; then
+  tail -n 5 "$ROBOCZY/dziennik.txt" >&2
+  echo "omnisvg: model nie dal poprawnego SVG (obraz bez ksztaltu, np. jednolity kolor, daje puste kandydaty); zwieksz --tokeny albo --kandydaci" >&2
+  exit 1
+fi
+BAZA="${WYJSCIE%.svg}"
+N=0
+while IFS= read -r PLIK; do
+  N=$((N + 1))
+  cp "$PLIK" "$BAZA-$N.svg"
+  [ -n "$PNG" ] && cp "${PLIK%.svg}.png" "$BAZA-$N.png"
+done < "$ROBOCZY/lista.txt"
+if [ -n "$WEJSCIE" ]; then
+  NAJLEPSZY=$("$O/srodowisko/bin/python" -I "$O/wybierz-kandydata.py" "$WEJSCIE" "$BAZA" "$N")
+else
+  NAJLEPSZY=1
+fi
+cp "$BAZA-$NAJLEPSZY.svg" "$WYJSCIE"
+[ -n "$PNG" ] && cp "$BAZA-$NAJLEPSZY.png" "${BAZA}.png"
+echo "omnisvg: $N kandydatow ($BAZA-1.svg ... $BAZA-$N.svg), wynik $WYJSCIE = kandydat $NAJLEPSZY" >&2
+exit 0

@@ -1,0 +1,10 @@
+# skill: comfyui
+# danaco-id: danaco-id-0954
+# program: comfyui
+# plik: assets/plan-kolejki-wzor.jsonl
+# Wzór planu zadań dla scripts/przeplyw.py kolejka; ścieżki grafów względem katalogu paczki, obrazy podajesz własne.
+{"graf": "assets/graf-z-image-turbo-gguf.json", "nazwa": "kubek-a", "ziarno": 1, "ustaw": {"5.text": "a single blue-glazed ceramic mug on a wooden windowsill in the right third of the frame, low morning sun, empty plaster wall on the left", "7.width": 512, "7.height": 320}}
+{"graf": "assets/graf-z-image-turbo-gguf.json", "nazwa": "kubek-a", "ziarno": 2, "ustaw": {"5.text": "a single blue-glazed ceramic mug on a wooden windowsill in the right third of the frame, low morning sun, empty plaster wall on the left", "7.width": 512, "7.height": 320}}
+{"graf": "assets/graf-z-image-inpaint.json", "nazwa": "kubek-maska", "ziarno": 1, "ustaw": {"5.text": "a small green plant in a clay pot on the windowsill"}, "obrazy": {"11.image": "podstawa.png", "12.image": "maska.png"}}
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `comfyui` · danaco-id-0954 · plik `assets/plan-kolejki-wzor.jsonl`

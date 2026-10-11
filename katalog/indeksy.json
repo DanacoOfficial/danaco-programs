@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1302,
+  "nastepny": 1305,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7841,6 +7841,24 @@
       "typ": "program",
       "nazwa": "publint",
       "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1302": {
+      "typ": "program",
+      "nazwa": "starvector",
+      "dzial": "grafika",
+      "stan": "aktywny"
+    },
+    "danaco-id-1303": {
+      "typ": "program",
+      "nazwa": "omnisvg",
+      "dzial": "grafika",
+      "stan": "aktywny"
+    },
+    "danaco-id-1304": {
+      "typ": "program",
+      "nazwa": "wan-a14b",
+      "dzial": "wideo",
       "stan": "aktywny"
     }
   }

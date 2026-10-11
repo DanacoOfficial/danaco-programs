@@ -1,0 +1,47 @@
+{
+ "_plik": {
+  "skill": "qwen3",
+  "danaco-id": "danaco-id-1278",
+  "program": "qwen3",
+  "plik": "assets/zadania-polskie.json"
+ },
+ "opis": "Siedem zadań po polsku do porównania modeli: hasła, odpowiedź z kontekstu z pułapką braku informacji, ekstrakcja do JSON, korekta, arytmetyka w treści, formalny akapit oferty, streszczenie.",
+ "zadania": [
+  {
+   "id": "hasla",
+   "max": 200,
+   "q": "Napisz trzy hasła reklamowe dla piekarni rzemieślniczej z Krakowa. Każde w osobnym wierszu, do ośmiu słów."
+  },
+  {
+   "id": "kontekst",
+   "max": 150,
+   "q": "Odpowiadasz wyłącznie na podstawie kontekstu. Jeśli odpowiedzi w kontekście nie ma, napisz dokładnie: brak informacji.\n\nKontekst: Umowa najmu lokalu przy ul. Długiej 12 w Gdańsku obowiązuje od 1 marca 2026 r. na czas oznaczony 24 miesięcy. Czynsz wynosi 4 800 zł netto miesięcznie, płatny do 10. dnia miesiąca. Kaucja wynosi trzykrotność czynszu. Wynajmujący odpowiada za naprawy dachu i instalacji elektrycznej.\n\nPytania:\n1. Do którego dnia miesiąca płaci się czynsz?\n2. Jaka jest wysokość kaucji w złotych?\n3. Czy najemca może podnająć lokal osobom trzecim?"
+  },
+  {
+   "id": "json",
+   "max": 300,
+   "q": "Wyodrębnij dane z ogłoszenia i zwróć wyłącznie poprawny JSON z polami: stanowisko, miasto, wynagrodzenie_od, wynagrodzenie_do (liczby), tryb_pracy, wymagany_jezyk.\n\nOgłoszenie: Szukamy Starszego Specjalisty ds. Księgowości do biura w Poznaniu. Oferujemy 9 500–12 000 zł brutto, pracę hybrydową (dwa dni w biurze). Wymagana jest znajomość języka niemieckiego na poziomie B2."
+  },
+  {
+   "id": "korekta",
+   "max": 250,
+   "q": "Popraw pisownię, interpunkcję i styl poniższego tekstu. Nie dodawaj nowych zdań. Zwróć sam poprawiony tekst.\n\nW zeszłym tygodniu odbyło sie spotkanie zarządu na którym ustalono ze nowy magazyn zostanie otwarty w czerwcu. Pan Kowalski który odpowiada za logistyke zapewnił ze wszystkie formalności zostały dopełnione, jednak dyrektor finansowy zwrócił uwage iż budżet nie uwzgłędnia kosztów ubezpieczenia."
+  },
+  {
+   "id": "rozumowanie",
+   "max": 500,
+   "q": "Sklep sprzedaje długopisy po 3,50 zł za sztukę, a przy zakupie co najmniej 10 sztuk daje 15% rabatu na całość. Ania kupiła 12 długopisów i zapłaciła banknotem 50 zł. Ile reszty dostała? Podaj obliczenia krok po kroku i wynik."
+  },
+  {
+   "id": "oferta",
+   "max": 260,
+   "q": "Napisz formalny akapit (około 80 słów) oferty współpracy dla firmy transportowej z Łodzi, która proponuje spółce z o.o. stałą obsługę dostaw chłodniczych na terenie województwa łódzkiego."
+  },
+  {
+   "id": "streszczenie",
+   "max": 150,
+   "q": "Streść w dokładnie dwóch zdaniach:\n\nZmiana klimatu sprawia, że w Polsce coraz częściej występują susze hydrologiczne, które obniżają poziom wód w rzekach i zbiornikach. Rolnicy zgłaszają mniejsze plony zbóż i warzyw, a gminy wprowadzają ograniczenia w podlewaniu ogrodów. Eksperci zalecają budowę małej retencji, czyli zbiorników i zastoin, które zatrzymują wodę z roztopów i opadów, oraz ponowne wykorzystanie wody szarej w gospodarstwach domowych."
+  }
+ ],
+ "_stopka": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Skill `qwen3` · danaco-id-1278 · plik `assets/zadania-polskie.json`"
+}

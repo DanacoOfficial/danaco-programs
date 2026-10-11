@@ -1138,6 +1138,28 @@
       "standard": 2
     },
     {
+      "polecenie": "omnisvg",
+      "id": "danaco-id-1303",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/omnisvg",
+      "dzial": "grafika",
+      "do_czego": "OmniSVG 1.1 4B na CPU: SVG z opisu po angielsku albo z prostego obrazu; trzech kandydatów z jednego wywołania, dla obrazu wybór najbliższego wzorcowi; 21–120 s plus 35 s wczytania, 16 GB pamięci.",
+      "kiedy_uzywac": [
+        "ikona lub proste logo z opisu tekstowego",
+        "prosty znak z obrazu na mały SVG z kilkoma ścieżkami",
+        "kilku kandydatów do wyboru okiem z jednego wywołania"
+      ],
+      "wywolanie": "OMNISVG_WATKI=8 omnisvg -t \"a minimal logo of a blue gear\" -o zebatka.svg --png",
+      "proba": "omnisvg --help >/dev/null && test -s /danaco-nexus/danaco-programs/modele/obraz/omnisvg/OmniSVG1.1_4B/pytorch_model.bin",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "omnisvg",
+      "kiedy_NIE_uzywac": "dokładny obrys i logo w kolorze z PNG (vtracer); znak jednokolorowy (potrace); mało pamięci (starvector); napisy i zdjęcia",
+      "wersja": "OmniSVG 1.1 4B",
+      "krotki_opis": "Zamienia opis po angielsku albo prosty obraz na SVG pisany przez model OmniSVG 1.1 4B na CPU, bez GPU i bez sieci: z jednego wywołania powstaje trzech kandydatów z krzywymi i kolorami, a dla obrazu wybierany jest najbliższy wzorcowi. Trzy opisy ikon dały czytelne SVG w 4 min 18 s i 16 GB pamięci, łuk z obrazu SSIM 0,999 w 42 s wobec 0,937 z vtracer. Dokładny obrys i logo w kolorze robi vtracer, jednokolorowy znak potrace, lżejszy wektoryzator obrazu starvector.",
+      "opis_szczegolowy": "Do czego: nakładka omnisvg uruchamia OmniSVG 1.1 4B (dekoder SVG na Qwen2.5-VL-3B, bfloat16, 16 GB RAM) na CPU: opis po angielsku (-t) albo obraz (-i) zamienia na SVG z krzywymi i kolorami. Zbiera kilku kandydatów (--kandydaci, domyślnie 3) do plików wynik-1.svg, wynik-2.svg; dla obrazu wskazuje najbliższego wzorcowi. Opcje: --tokeny (1500), --png; zmienna OMNISVG_WATKI.\nKiedy używać: ikona lub proste logo z opisu tekstowego; prosty znak z obrazu na mały SVG z kilkoma ścieżkami; kilka wariantów do wyboru okiem; czas 21–120 s na wywołanie plus 35 s wczytania modelu.\nKiedy nie używać: dokładny obrys i logo w kolorze z PNG — vtracer; znak jednokolorowy z najmniejszą liczbą węzłów — potrace; mniej pamięci (7 GB) przy prostym znaku z obrazu — starvector; napisy i zdjęcia — model rysuje kształty, nie litery.\nWejście i wyjście: opis w cudzysłowie albo obraz PNG lub JPG; plik SVG, kandydaci wynik-N.svg i z --png renderowane wynik-N.png; podsumowanie na stderr; kod 1 bez poprawnego SVG, kod 2 przy błędnym wywołaniu.\nWywołanie (przykład): OMNISVG_WATKI=8 omnisvg -t \"a minimal logo of a blue gear\" -o zebatka.svg --png\nTest działania: `omnisvg --help >/dev/null && test -s /danaco-nexus/danaco-programs/modele/obraz/omnisvg/OmniSVG1.1_4B/pytorch_model.bin` — wynik weryfikacji 2026-10-11: działa; dom z czerwonym dachem 117 s, niebieska zębatka 93 s, znacznik w kole 21 s (3 kandydatów, w każdej serii 2–3 użyteczni); łuk z obrazu SSIM 0,999 w 42 s (vtracer 0,937, starvector 0,991).\nPułapki:\n- Model losuje: jeden kandydat bywa zepsuty (przy --kandydaci 1 dom wyszedł jako szary kształt V); zawsze obejrzyj wszystkich.\n- Obraz z kilkoma kształtami bywa gorszy: łuk z blokiem dał SSIM 0,60–0,69 w 452 s (starvector 1,000, vtracer 0,985); pełny jednolity kolor daje puste kandydaty.\n- Opis tylko po angielsku; słowa icon i logo wybierają model ikon, scene i house model ilustracji.\n- Wczytanie 35 s przy każdym wywołaniu i 16 GB pamięci: jedno wywołanie naraz.\n- Kolory dobiera model; dokładne kolory marki ustaw w SVG po fakcie.\nPowiązane programy: starvector, vtracer, potrace, inkscape, rsvg-convert.\nPełna instrukcja: skill omnisvg — /danaco-nexus/danaco-programs/katalog/skille/omnisvg/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "oslllo-svg-fixer",
       "id": "danaco-id-0587",
       "sciezka": "/danaco-nexus/danaco-programs/bin/oslllo-svg-fixer",
@@ -1624,6 +1646,28 @@
       "krotki_opis": "Generuje kody QR i Micro QR do SVG, PDF, EPS i PNG z osobnym kolorem modułów danych, wzorców pozycjonujących, tła i marginesu; API Pythona składa treści Wi-Fi, MeCard, vCard i przelew EPC oraz tworzy setki kodów w jednym procesie. Pierwszy wybór dla wektorowego QR do drukarni w kolorach marki, Micro QR na małą etykietę i wsadów z listy. Logo w środku i zaokrąglone moduły daje qr-marka, prosty kod w terminalu qrencode, EAN i DataMatrix zint; nie odczytuje kodów (to zbarimg).",
       "opis_szczegolowy": "Do czego: Segno 1.6.6 (czysty Python) generuje kody QR wersji 1–40 i Micro QR M1–M4 do SVG, PDF, EPS, PNG i tekstu; każdą warstwę symbolu (moduły danych, wzorce pozycjonujące, wyrównujące, taktujące, margines, tło) koloruje osobno; API Pythona (segno.helpers) składa treści Wi-Fi, MeCard, vCard i EPC.\nKiedy używać: wektorowy QR do drukarni (PDF, EPS) w kolorach marki; ciemne wzorce i markowy kolor danych; Micro QR na małą etykietę przy znanym czytniku; kod Wi-Fi dla gości i wizytówka; setki kodów z listy w jednym procesie Pythona.\nKiedy nie używać: logo w środku, zaokrąglone moduły i gradient – qr-marka; zwykły czarno-biały kod i podgląd w terminalu – qrencode; EAN-13, Code 128, DataMatrix, GS1 – zint; odczyt kodu – zbarimg.\nWejście i wyjście: treść w argumencie (albo w Pythonie); plik o formacie z rozszerzenia -o, bez -o rysunek w terminalu.\nWywołanie (przykład): segno 'https://danaco.pl' --dark '#7C5CFF' --finder-dark '#0B0D14' --scale 10 -o qr.svg\nTest działania: `segno 'https://danaco.pl/oferta' --dark '#1a2b6d' --scale 8 -o qr.png && zbarimg -q --raw qr.png` — wynik weryfikacji 2026-10-10: działa; PNG 264×264 odczytany, SVG z dwoma kolorami warstw, Micro QR 75 px przy skali 5, Wi-Fi i MeCard z API odczytane przez zbarimg, wsad trzech PDF.\nPułapki:\n- Domyślna skala 1 daje PNG 29×29 px – zawsze podawaj --scale albo zapisuj SVG/PDF.\n- --version i -v to wersja symbolu, nie programu (wersja programu: --ver); -m to --mode, nie --micro.\n- --quiet-zone ustawia kolor marginesu, szerokość to --border; liczba w --quiet-zone kończy się „Unsupported color”.\n- segno.make() w Pythonie sam wybiera Micro QR dla krótkiej treści – podaj micro=False; zbarimg i wiele aparatów nie czyta Micro QR.\n- Jasne moduły na bieli zbarimg jeszcze odczyta, telefon w słabym świetle już nie – kontrast co najmniej 4,5:1 i próba telefonem przed drukiem.\n- EPC to przelew SEPA w euro; polskie aplikacje bankowe dla złotych używają formatu ZBP.\nPowiązane programy: qr-marka, qrencode, zint, zbarimg, magick.\nPełna instrukcja: skill segno — /danaco-nexus/danaco-programs/katalog/skille/segno/SKILL.md",
       "kiedy_NIE_uzywac": "Logo w środku i zaokrąglone moduły – qr-marka; zwykły kod w terminalu – qrencode; EAN i DataMatrix – zint.",
+      "standard": 2
+    },
+    {
+      "polecenie": "starvector",
+      "id": "danaco-id-1302",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/starvector",
+      "dzial": "grafika",
+      "do_czego": "StarVector 1B im2svg na CPU: prosta ikona lub piktogram z obrazu rastrowego na kod SVG z prymitywami i łukami, bez GPU; 26–130 s na obraz, 7 GB pamięci; opcje --tokeny, --losowanie, --ziarno.",
+      "kiedy_uzywac": [
+        "prosta ikona z jednym lub dwoma kształtami na mały, czytelny SVG",
+        "porównanie z obrysem vtracer przy ikonie jednobarwnej",
+        "SVG z prymitywami zamiast setek węzłów do ręcznej edycji"
+      ],
+      "wywolanie": "STARVECTOR_WATKI=8 starvector -i znak.png -o znak.svg",
+      "proba": "starvector --help >/dev/null && test -s /danaco-nexus/danaco-programs/grafika/starvector/wagi/starvector-1b-im2svg/model-00001-of-00002.safetensors",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "starvector",
+      "kiedy_NIE_uzywac": "logo w kolorze i obrazy z wieloma kształtami (vtracer); znak jednokolorowy (potrace); wektor z opisu (omnisvg); zdjęcia",
+      "wersja": "StarVector 1B im2svg",
+      "krotki_opis": "Zamienia prosty obraz rastrowy (ikonę, piktogram, znak z jednym lub dwoma kształtami) na SVG pisany przez model StarVector 1B na CPU, bez GPU i bez sieci: wynik składa się z kilku prymitywów i łuków, nie z obrysu pikseli. Łuk z kropką dał 2 elementy i 416 bajtów w 73 s wobec 3 elementów i 2225 bajtów z vtracer, przy SSIM 0,991 wobec 0,937. Obrazy z kilkoma kształtami i kolorami bywają zepsute: wektoryzuj je vtracer, jednokolorowe potrace, wektor z opisu tekstu daje omnisvg.",
+      "opis_szczegolowy": "Do czego: nakładka starvector uruchamia model StarVector 1B im2svg (koder CLIP i dekoder StarCoder 1B, float32, 7 GB RAM) na CPU: obraz skalowany do 224 px zamienia na kod SVG z prymitywami i łukami. Opcje: -i i -o (pary), --tokeny (1800), --losowanie, --ziarno; zmienna STARVECTOR_WATKI.\nKiedy używać: prosta ikona albo piktogram z jednym lub dwoma kształtami ma stać się małym, czytelnym SVG do dalszej edycji; porównanie z obrysem vtracer; czas 26–130 s na obraz, bez GPU.\nKiedy nie używać: logo w kolorze z wiernością co do piksela albo wiele kształtów — vtracer; znak jednokolorowy z najmniejszą liczbą węzłów — potrace; wektor z opisu tekstowego — omnisvg; zdjęcia — zostaw raster.\nWejście i wyjście: obraz PNG lub JPG; plik SVG, czas i liczba znaków na stderr; kod 1, gdy model nie dokończył SVG w limicie tokenów, kod 2 przy błędnym wywołaniu.\nWywołanie (przykład): STARVECTOR_WATKI=8 starvector -i znak.png -o znak.svg\nTest działania: `starvector --help >/dev/null && test -s /danaco-nexus/danaco-programs/grafika/starvector/wagi/starvector-1b-im2svg/model-00001-of-00002.safetensors` — wynik weryfikacji 2026-10-11: działa; pięć obrazów: łuk z blokiem SSIM 1,000 w 76 s, łuk z kropką 0,991 w 73 s, kwadrat 1,000 w 26 s, znacznik wyboru 0,945 w 129 s, lista zepsuta (vtracer 0,965).\nPułapki:\n- Domyślnie wynik jest powtarzalny; --losowanie z --ziarno daje inne warianty tego samego obrazu.\n- Obraz z kilkoma kształtami potrafi dać SVG z osadzonym base64 zamiast kształtów (522 s): zawsze obejrzyj render i policz SSIM skryptem paczki.\n- Kolory są zgadywane (#1f599e zamiast #1d4ed8): dokładne ustaw w SVG.\n- Wagi leżą obok programu w grafika/starvector/wagi, bo katalog modele nie przyjął plików.\nPowiązane programy: vtracer, potrace, omnisvg, inkscape, rsvg-convert.\nPełna instrukcja: skill starvector — /danaco-nexus/danaco-programs/katalog/skille/starvector/SKILL.md",
       "standard": 2
     },
     {

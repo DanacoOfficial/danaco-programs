@@ -90,7 +90,7 @@ Zasady build123d, które trzeba znać, żeby nie zgadywać:
 | wybór krawędzi/wierzchołków | `.filter_by(Axis.Z)`, `.filter_by_position(Axis.Y, min, max)`, `.sort_by(...)` |
 | eksport | `bd.export_step(czesc, "x.step")`, `bd.export_stl(czesc, "x.stl", tolerance=0.02, angular_tolerance=0.1)` |
 | rzut do DXF | `widoczne, ukryte = czesc.project_to_viewport((0, 0, 100))`, potem `ExportDXF` (`eksport-i-formaty.md`) |
-| biblioteki gwintów | brak w środowisku (0.12.0: `IsoThread` nie istnieje); gwint to otwór |
+| gwinty | `from bd_warehouse.thread import IsoThread` (nie `bd.IsoThread`); przepis w `gwinty-iso.md` |
 
 Wybór: CadQuery dla łańcuchów operacji na ścianach, build123d dla profili ze szkiców, składania brył z
 pozycjonowaniem i rzutów do DXF.
