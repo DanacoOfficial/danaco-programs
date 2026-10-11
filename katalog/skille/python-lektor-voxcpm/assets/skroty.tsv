@@ -1,0 +1,33 @@
+# skill: python-lektor-voxcpm
+# danaco-id: danaco-id-0526
+# program: python-lektor-voxcpm
+# plik: assets/skroty.tsv
+# wzorzec (wyrażenie regularne)	zapis do syntezy; wzorce dłuższe stoją przed krótszymi
+\bsp\. z o\.o\.	spółka z ograniczoną odpowiedzialnością
+\bS\.A\.	spółka akcyjna
+\bm\.in\.	między innymi
+\bitd\.	i tak dalej
+\bitp\.	i tym podobne
+\bnp\.	na przykład
+\btzw\.	tak zwany
+\btj\.	to jest
+\bws\.	w sprawie
+\bwg\b	według
+\bok\.	około
+\bo godz\.	o godzinie
+\bgodz\.	godzina
+\bul\.	ulicy
+\bal\.	alei
+\bpl\.	placu
+\bos\.	osiedla
+\bnr\b	numer
+\btel\.	telefon
+\bdr\b	doktor
+\bprof\.	profesor
+\bmgr\b	magister
+\binż\.	inżynier
+\bpt\.	pod tytułem
+\bpkt\b	punkt
+\bśr\.	średnio
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-lektor-voxcpm` · danaco-id-0526 · plik `assets/skroty.tsv`

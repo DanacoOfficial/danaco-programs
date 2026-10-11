@@ -1,0 +1,23 @@
+# skill: python-lektor-voxcpm
+# danaco-id: danaco-id-0526
+# program: python-lektor-voxcpm
+# plik: assets/wymowa.tsv
+# wzorzec (bez odmiany; końcówka polska zostaje)	zapis fonetyczny według reguł polskiej wymowy	status: regula (transkrypcja nie dowodzi wymowy nazwy, sprawdza ją odsłuch)
+Danaco	Danako	regula
+Nexus	Neksus	regula
+Müller	Miuler	regula
+Wi-Fi	Łajfaj	regula
+e-mail	imejl	regula
+YouTube	Jutub	regula
+Google	Gugl	regula
+WhatsApp	Łotsap	regula
+iPhone	Ajfon	regula
+Excel	Eksel	regula
+PDF	pe de ef	regula
+USB	u es be	regula
+SMS	es em es	regula
+GPS	dżi pi es	regula
+LUFS	elufes	regula
+CEO	si i oł	regula
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-lektor-voxcpm` · danaco-id-0526 · plik `assets/wymowa.tsv`

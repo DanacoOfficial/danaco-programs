@@ -1,0 +1,28 @@
+# skill: python-lektor-voxcpm
+# danaco-id: danaco-id-0526
+# program: python-lektor-voxcpm
+# plik: assets/karta-glosu.yaml
+# Karta głosu: wypełnij przed pierwszym generowaniem (references/koncepcja-glosu.md), po wyborze dopisz ziarno i parametry.
+zlecenie: ""            # film, marka, miejsce użycia (sieć, nadawanie, pod muzykę)
+rdzen: ""               # jedno zdanie: kto mówi, do kogo, w jakim momencie i po co
+sluchacz: ""            # kto słucha, gdzie, z jaką uwagą (słuchawki w pociągu, głośnik w sklepie, ekran w biurze)
+zloza:                  # 5-8 skojarzeń marki lub filmu i ich przełożenie na cechę głosu
+  - skojarzenie: ""
+    cecha_glosu: ""
+kierunki:               # trzy kierunki o różnych ideach, po jednym zdaniu
+  - nazwa: ""
+    idea: ""
+    opis_glosu: ""      # tekst w nawiasie doklejany do każdego zdania: płeć, wiek, barwa, tempo, emocja
+tempo_znakow_na_s: 0    # cel; zmierzone znaki_na_s z miary wariantu porównujesz z tym celem
+emocja: ""              # jedna dominująca i jedna zmiana w przebiegu tekstu (np. spokój, a w ostatnim zdaniu ciepło)
+cel_dostawy: siec       # siec (-16 LUFS), nadawanie (-23 LUFS) albo LUFS;SUFIT
+polskie_znaki_krytyczne: []   # nazwy i słowa z ą ę ó ł ś ć ź ż ń, które muszą zabrzmieć poprawnie
+tekst_przygotowany: ""  # ścieżka do tekstu po przygotuj_tekst.py
+ryzyka: []              # co może pójść źle (nazwa obca, długie zdanie, głos przy muzyce w paśmie mowy)
+wybor:                  # po ocenie
+  wariant: ""
+  ziarno: 0
+  powod: ""             # jedno zdanie z miarami: WER, CER, znaki_pl, CE/PQ i tym, co wymaga odsłuchu
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-lektor-voxcpm` · danaco-id-0526 · plik `assets/karta-glosu.yaml`
