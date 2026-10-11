@@ -52,7 +52,10 @@ powierzchnię kadrem i głębią ostrości.
   napis na całą szerokość ucina się na bokach (zmierzone w próbie 10.10.2026: „ŻURAWINA” na 100% szerokości
   było widoczne jako „RAWIN”). Trzymaj nazwę i znak w środkowych 30% szerokości, reszta to tło, wzór
   i teksty tylne. `ujecie.py` obraca puszkę o azymut kamery, żeby środek grafiki (u = 0,5) patrzył w obiektyw.
-- **Pudełko:** grafika frontu o proporcjach ścianki; pozostałe ścianki dostają materiał korpusu.
+- **Pudełko:** grafika frontu o proporcjach ścianki (szerokość do wysokości 0,62:1 przy domyślnych wymiarach);
+  pozostałe ścianki dostają materiał korpusu. Sześcian z prymitywu ma rozkład UV w kształcie krzyża, w którym
+  front dostaje wycinek 0,25 x 0,25 obrazu (sprawdzone 11.10.2026: u 0,375–0,625, v 0,75–1); `ujecie.py`
+  resetuje UV (`bpy.ops.uv.reset`), więc front pokazuje cały nadruk. Grafika o proporcjach puszki zostaje ściśnięta.
 - **Gęstość:** 8 px/mm w nadruku dla całości, 20 px/mm dla makro (`references/mockupy.md`, sekcja 6).
 - **Satyna zamiast matu:** nadruk `Roughness 0,38`, `Coat Weight 0,5`, `Coat Roughness 0,12` daje
   lakierowany pas światła na barwie; sam mat wygląda jak papier naklejony na metal.

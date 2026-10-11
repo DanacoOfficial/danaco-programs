@@ -186,8 +186,19 @@ elif a.bryla == "pudelko":
     bryla = bpy.context.object
     bryla.scale = (szer, gl, H)
     bpy.ops.object.transform_apply(scale=True)
+    # Sześcian z prymitywu ma rozkład UV w kształcie krzyża: przednia ścianka dostaje wycinek 0,25 x 0,25
+    # obrazu. Reset UV daje każdej ściance cały nadruk.
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.reset()
+    bpy.ops.object.mode_set(mode="OBJECT")
     fazuj(bryla, 0.0012)
     bryla.data.materials.append(materialu_z_obrazem(a.etykieta, 0.62, 0.0) if a.etykieta else materialy_korpusu())
+    if a.etykieta:
+        # Nadruk tylko na froncie (ścianka -Y, w stronę kamery); pozostałe ścianki w materiale korpusu.
+        bryla.data.materials.append(materialy_korpusu())
+        for p in bryla.data.polygons:
+            p.material_index = 0 if p.normal.y < -0.9 else 1
 elif a.bryla == "model":
     przed = set(bpy.data.objects)
     ext = os.path.splitext(a.model)[1].lower()
