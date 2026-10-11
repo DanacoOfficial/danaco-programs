@@ -49,7 +49,7 @@ albo bez `--zadanie` jest odrzucany, a komunikat odmowy podaje przedrostek.
 | `ekran PLIK.png [--profil P]` | zrzut ekranu piaskownicy (1920×1080); obejrzyj go narzędziem Read |
 | `vnc move X Y click 1 type TEKST key enter pause 1 … [--profil P]` | mysz i klawiatura na ekranie; polecenia `move`, `click` (1 lewy, 3 prawy), `type`, `paste`, `key`, `pause` |
 | `arkusz --do KATALOG\|PLIK.png [--plik ŚCIEŻKA] [--czekaj S] [--profil P]` | bieżący arkusz podglądu profilu jako `studio-arkusz-<arkusz_id>.png` i JSON z polami `arkusz_id`, `czas`, `profil`, `zrodlo`, `ocena`, `plik`; `arkusz --stan` wypisuje sam JSON (kod 1, gdy arkusza nie ma); `--plik` (ścieżka względna wobec `/praca`) wymusza arkusz wskazanego pliku i czeka na niego (domyślnie 90 s; plik, którego jeszcze nie ma, jest oczekiwany); `--czekaj S` czeka na budowę arkusza zamiast `sleep` na hoście |
-| `renderuj PLIK\|KATALOG [opcje] [--profil P]` | render finalny poza gniazdem (rozdz. 3a); `renderuj --lista [--wszystkie] [--pelne] [--czekaj S]` pokazuje rendery konta z postępem, `renderuj --anuluj ID` przerywa |
+| `renderuj PLIK\|KATALOG [opcje] [--profil P]` | render finalny poza gniazdem (rozdz. 3a); `renderuj --lista [--wszystkie] [--pelne] [--czekaj S]` pokazuje rendery konta z postępem, `renderuj --anuluj ID` przerywa, `renderuj --pobierz ID --do KATALOG` odbiera wynik czekający w strefie (rozdz. 3a) |
 | `zmien-profil P [--profil BIEZACY]` | inne narzędzie główne i arkusz w obrębie rodzaju piaskownicy; pliki w `/praca` zostają |
 | `podglad [--profil P]` | tunel SSH i adres noVNC dla właściciela (rozdz. 5) |
 | `pobierz ŚCIEŻKA… --do KATALOG [--profil P]` | pliki i katalogi z `/praca` (ścieżki względne wobec `/praca`) do katalogu projektu; `--do` jest zakładany; brak wskazanych plików to błąd; `__pycache__` i `*.pyc` są pomijane |
@@ -82,7 +82,7 @@ danaco-srodowisko --zadanie <sesja>-znak studio-projektowe stop
 ## 3a. Render finalny i konwencje z prób
 
 `renderuj` zgłasza pracę z `/praca` do kolejki strefy: gniazdo zostaje wolne, sesję można zakończyć, a wynik trafia do
-`<projekt>/renders/render-<id>/`. Opcje zależą od wejścia, a opcja spoza zestawu jest odrzucana z listą dozwolonych:
+`<projekt>/renders/render-<id>/` albo — gdy usługa nie może pisać w projekcie — czeka w strefie na pobranie (niżej). Opcje zależą od wejścia, a opcja spoza zestawu jest odrzucana z listą dozwolonych:
 
 | Wejście | Opcje |
 |---|---|
@@ -95,6 +95,24 @@ priorytetem (`nice 19`, `ionice` bezczynny); render przerwany z zewnątrz kończ
 Wpis renderu (`stan`, `renderuj --lista`): `stan` (`w kolejce`, `trwa`, `gotowe`, `blad`, `anulowane`, `przerwane`),
 `pozycja_w_kolejce`, `postep` (`zrobione_klatki`, `z_klatek`, `procent`, `pozostalo_s` jako szacowany czas do końca), `trwa_s`,
 `zakonczono` i `zakonczono_s_temu`; zakończone wpisy znikają po godzinie, `--wszystkie` pokazuje starsze, `--pelne` pełne listy klatek.
+
+Wynik w projekcie albo do pobrania: klient po zgłoszeniu zakłada `<projekt>/renders` i nadaje kontu usługi ACL zapisu. W zwykłej
+sesji (`ssh danaco-nexus`) to działa, a wynik trafia do `<projekt>/renders/render-<id>/`. W sesji Code CLI proces działa w przestrzeni
+nazw użytkownika, w której zmapowany jest tylko własny uid (`cat /proc/self/uid_map` → `1001 1001 1`), więc `setfacl` zapisuje
+`user:4294967295` i usługa może nie mieć zapisu (zależy od ACL odziedziczonych po katalogu projektu). Klient sprawdza to przez `getfacl`:
+bez potwierdzenia odpowiedź `renderuj` ma `"dostarczenie": "projekt albo pobranie"` i ostrzeżenie na stderr (po potwierdzeniu: `"projekt"`).
+Gdy usługa nie zapisze w projekcie, render kończy się stanem `gotowe` z polami
+`do_pobrania: true`, `wygasa` i komunikatem z poleceniem; wynik leży w strefie (`render/<id>/do-pobrania`, tylko konto usługi) przez
+72 h (`render_wynik_przechowanie_s`). Odbiór:
+
+```bash
+danaco-srodowisko --zadanie <sesja>-znak studio-projektowe renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
+# → /danaco-nexus/danaco-projects/marka/renders/render-<id>/ (pliki należą do Twojego konta)
+```
+
+`--do` jest zakładany, a w nim powstaje `render-<id>/`; wynik można pobrać wielokrotnie do wygaśnięcia; pobiera tylko właściciel
+renderu (to samo konto, dla klientów Nexusa ten sam klient). Render, którego wynik leży w projekcie, nie ma czego pobierać (komunikat
+„nie czekają na pobranie”). Wpis z wynikiem do pobrania nie znika z `renderuj --lista` po godzinie, tylko po wygaśnięciu wyniku.
 
 Czekanie bez `sleep` na hoście: `renderuj --lista --czekaj S` (do S sekund, do końca renderów konta), `arkusz --czekaj S`
 (do końca budowy arkusza), `arkusz --plik P` (arkusz wskazanego pliku). Odpowiedź `arkusz` z `w_budowie: true`
@@ -205,6 +223,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | arkusz dotyczy innego pliku niż ten, o który chodzi | arkusz powstaje z ostatnio zapisanej pracy profilu (obok leżą inne kompozycje, generator zapisuje inny plik) | `arkusz --plik <ścieżka względna wobec /praca>`; samo `touch` też odświeża arkusz |
 | `arkusz` zwraca stary arkusz, w odpowiedzi `w_budowie: true` | nowa praca jest zapisywana albo rysowana (arkusz powstaje od 1 do 30 s po zapisie) | `arkusz --czekaj S`, obejrzyj nowy arkusz przed `pobierz` |
 | `renderuj` odrzuca opcję | opcja spoza zestawu wejścia (rozdz. 3a) | dopasuj opcje do wejścia (`.blend`, HyperFrames, `.mlt`) |
+| render `gotowe`, ale w `<projekt>/renders` brak `render-<id>`; w opisie `do_pobrania: true` | w sesji Code CLI usługa nie ma ACL zapisu w projekcie (rozdz. 3a), wynik czeka w strefie | `renderuj --pobierz <id> --do <katalog>` przed `wygasa` (72 h) |
 | render stoi w kolejce | strefa liczy 1 render naraz (`render_rownolegle`) | `renderuj --lista` (pozycja, `pozostalo_s`), `--czekaj S`, `--anuluj ID` |
 | `Executable doesn't exist` w Playwright | w piaskownicach sprzed poprawki brak zmiennych Playwrighta | nowa sesja (`stop`, `start`); ręcznie `PLAYWRIGHT_BROWSERS_PATH` i `NODE_PATH` z rozdz. 4 |
 | czarny ekran po starcie | narzędzie główne jeszcze się rysuje | zrzut `ekran` po 30 s; log w `/tmp/dzienniki/narzedzie-<profil>.log` |
