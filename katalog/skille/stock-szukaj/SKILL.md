@@ -26,7 +26,7 @@ Zapytanie trwa 1–2 s.
 | zdjęcie z licencją CC i gotowym podpisem, temat polski (miejsca), oryginał do druku | `szukaj-zdjec` | Openverse i Wikimedia z filtrem orientacji i rozmiaru, pole `uznanie`, pobieranie z `.json` |
 | współczesne zdjęcie stockowe z ludźmi i biznesem, ilustracja, wektor, film | `pixabay` | wektory i filmy MP4; licencja bez obowiązku podpisu |
 | **dźwięk i efekt, materiał NASA, muzyka Jamendo** | **`stock-szukaj`** | jedyny z audio i NASA; jeden JSON dla wszystkich źródeł |
-| dzieło sztuki, ornament, plakat, grafika dawna z pewnym CC0 | `muzea-cc0` | Met, AIC, Smithsonian; tylko CC0 |
+| dzieło sztuki, ornament, plakat, grafika dawna z muzeów amerykańskich | `muzea-cc0` | Met, AIC, Smithsonian; wyłącznie domena publiczna |
 | dzieło z europejskich zbiorów: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki | `europeana` | filtry kraju i instytucji |
 | pozycja archive.org: film archiwalny, nagranie, skan książki, oryginał WAV | `ia` | pliki źródłowe pozycji |
 
@@ -136,7 +136,7 @@ JAMENDO_CLIENT_ID="$(cat "$PLIK_Z_KLUCZEM")" stock-szukaj jamendo "piano calm" -
 
 ## Licencje zdjęć — szybka ocena
 
-| Skrót w `licencja` | Komercyjnie | Przeróbka | Podpis |
+| Skrót w `licencja` | W projekcie klienta | Przeróbka | Podpis |
 |---|---|---|---|
 | `cc0`, `pdm` | tak | tak | zalecany |
 | `by` | tak | tak | obowiązkowy |

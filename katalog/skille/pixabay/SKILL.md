@@ -28,8 +28,8 @@ Siedem programów dziedziny grafika szuka gotowych zasobów. Wybierz według pot
 | zdjęcie z licencją CC i gotowym podpisem, temat polski (miejsca), oryginał do druku | `szukaj-zdjec` | Openverse i Wikimedia Commons, pole `uznanie`, `--duze` |
 | **współczesne zdjęcie stockowe z ludźmi i biznesem, ilustracja, wektor, film** | **`pixabay`** | jedyne źródło wektorów i filmów MP4; licencja bez obowiązku podpisu |
 | dźwięk i efekt CC, materiał NASA, muzyka Jamendo | `stock-szukaj` | jedyny z audio i NASA; zwraca JSON z adresami, nie pobiera |
-| dzieło sztuki, ornament, plakat, grafika dawna z pewnym CC0 | `muzea-cc0` | Met, AIC, Smithsonian; tylko CC0 |
-| dzieło z europejskich zbiorów: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki | `europeana` | filtry kraju i instytucji; licencje otwarte, także CC BY i BY-SA |
+| dzieło sztuki, ornament, plakat, grafika dawna z muzeów amerykańskich | `muzea-cc0` | Met, AIC, Smithsonian; wyłącznie domena publiczna |
+| dzieło z europejskich zbiorów: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki | `europeana` | filtry kraju i instytucji; zbiory europejskie o różnych warunkach użycia |
 | pozycja archive.org: film archiwalny, nagranie, skan książki | `ia` | pobiera pliki źródłowe pozycji z metadanymi licencji |
 
 Pixabay nie nadaje się do druku wielkoformatowego (pobranie 1280 px) ani do logo i znaku towarowego
@@ -138,7 +138,7 @@ ffprobe -v error -show_entries stream=width,height,duration -of csv=p=0 "$PROJEK
 
 ## Licencja Pixabay Content License
 
-- Wolno: użycie komercyjne i niekomercyjne, modyfikacja, bez obowiązku podpisu (podpis zalecany).
+- Wolno: modyfikacja zdjęć i filmów oraz publikacja w projektach klientów, bez obowiązku podpisu (podpis zalecany).
 - Nie wolno: sprzedawać ani rozdawać pliku niezmienionego (np. jako tapety, nadruk bez przeróbki),
   używać jako znaku towarowego lub części logo, sugerować poparcia przez osoby lub marki na zdjęciu.
 - Osoby, logotypy i budynki na zdjęciu mogą mieć własne prawa — do reklamy wybieraj kadry bez nich.

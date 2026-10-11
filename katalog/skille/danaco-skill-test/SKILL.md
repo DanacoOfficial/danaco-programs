@@ -100,11 +100,11 @@ danaco-skill-test --bez-uruchamiania "$PWD/kopia/danaco-skill-test" || echo "kod
 ```bash przepis
 mkdir -p kopia
 cp -r "$SKILL_DIR" kopia/danaco-skill-test
-sed -i 's/^license: .*/license: "Program: MIT"/' kopia/danaco-skill-test/SKILL.md
-sed -i '/^## 6\. /i Released under the MIT License.' kopia/danaco-skill-test/SKILL.md
+sed -i 's/^license: .*/license: "inna treść"/' kopia/danaco-skill-test/SKILL.md
+sed -i '/^## 6\. /i Program jest copyleft.' kopia/danaco-skill-test/SKILL.md
 danaco-skill-test --bez-uruchamiania "$PWD/kopia/danaco-skill-test" || echo "kod=$?"
 # oczekiwane: pole license w niedozwolonej postaci
-# oczekiwane: zakazany zapis „License”
+# oczekiwane: zakazany zapis „copyleft”
 # oczekiwane: kod=1
 ```
 

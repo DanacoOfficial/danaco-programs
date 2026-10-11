@@ -28,7 +28,6 @@ cargo-deb 3.8.0 buduje projekt w profilu release i składa pakiet w `target/debi
 
 ```toml
 [package]
-license = "MIT"
 description = "Licznik przykładowy"
 
 [package.metadata.deb]
@@ -51,7 +50,7 @@ conf-files = ["/etc/licz/licz.conf"]
 
 ## Przepisy
 
-Plik `assets/Cargo-deb.toml` zawiera sekcje metadanych z przykładu powyżej.
+Plik `assets/Cargo-deb.toml` zawiera sekcje metadanych z przykładu powyżej oraz pole `license` w `[package]`, którego cargo-deb wymaga do uzupełnienia metadanych pakietu.
 
 ### 1. Pakiet z metadanymi i plikiem konfiguracji
 

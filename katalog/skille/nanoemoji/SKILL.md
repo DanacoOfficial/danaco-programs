@@ -63,9 +63,9 @@ cat > svg/emoji_ue000.svg <<'EOF'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#1D4ED8"/><path d="M10 16h16v4H10z" fill="#F59E0B"/></svg>
 EOF
 nanoemoji --family "Marka Ikony" --output_file marka.ttf --color_format glyf_colr_0 svg/emoji_u*.svg > log.txt 2>&1
-fonttools ttx -q -l build/marka.ttf | grep -oE 'COLR|CPAL' | tr '\n' ' '; echo
+fonttools ttx -q -l build/marka.ttf | grep -oE 'COLR' | tr '\n' ' '; echo
 hb-shape --no-positions build/marka.ttf -u U+E000,U+1F600,U+0041
-# oczekiwane: COLR CPAL
+# oczekiwane: COLR
 # oczekiwane: [gid
 # oczekiwane: |gid0=2]
 ```

@@ -13,7 +13,6 @@ description: |-
   Opis rozszerzony w drugim wierszu.
 vendor: Danaco
 homepage: https://example.com/demo
-license: MIT
 depends:
   - curl
 contents:

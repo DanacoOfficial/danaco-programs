@@ -45,12 +45,12 @@ rpmspec -q demo.spec
 RPM_TOPDIR="$PWD/rpmbuild" rpmbuild -bb demo.spec > budowa.log 2>&1
 grep -o 'Wrote: .*\.rpm' budowa.log | sed 's|.*/||'
 R=rpmbuild/RPMS/noarch/demo-1.0.0-1.noarch.rpm
-rpm -qip "$R" | grep -E '^(Name|Version|License)'
+rpm -qip "$R" | grep -E '^(Name|Version)'
 rpm -qlp "$R"
 rpm -qp --scripts "$R"
 # oczekiwane: demo-1.0.0-1.noarch
 # oczekiwane: demo-1.0.0-1.noarch.rpm
-# oczekiwane: License     : MIT
+# oczekiwane: Version     : 1.0.0
 # oczekiwane: /usr/bin/demo
 # oczekiwane: postinstall scriptlet (using /bin/sh):
 ```

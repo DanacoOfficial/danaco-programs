@@ -41,7 +41,7 @@ Rust z polityką licencji — `cargo-deny`; sekrety — `gitleaks`.
 | `--output-file PLIK` | zapis do pliku (nie `-o`) |
 | `--config PLIK` | wyjątki; domyślnie `osv-scanner.toml` obok skanowanego pliku |
 | `--all-vulns`, `--all-packages` | bez filtrów, pełna lista |
-| `--licenses=MIT,Apache-2.0` | dodatkowo kontrola licencji względem listy dozwolonych |
+| `--licenses=LISTA` | dodatkowo kontrola licencji względem listy dozwolonych |
 | `--experimental-exclude g:WZORZEC` | wykluczenie katalogów (np. `g:**/testdata/**`) |
 | `--download-offline-databases`, `--offline-vulnerabilities`, `--offline` | baza lokalna i praca bez sieci |
 
@@ -67,7 +67,7 @@ to ta sama luka pod różnymi identyfikatorami.
 mkdir -p api web
 echo 'requests==2.19.0' > api/requirements.txt
 cat > web/package-lock.json <<'EOF'
-{"name":"x","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"x","version":"1.0.0","dependencies":{"lodash":"4.17.15"}},"node_modules/lodash":{"version":"4.17.15","license":"MIT"}}}
+{"name":"x","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"x","version":"1.0.0","dependencies":{"lodash":"4.17.15"}},"node_modules/lodash":{"version":"4.17.15"}}}
 EOF
 osv-scanner scan source -r . --format markdown --output-file raport.md 2>/dev/null || true
 grep -oE '\| (PyPI|npm) +\| (requests|urllib3|lodash)' raport.md | sort -u | tr -s ' ' | head -3

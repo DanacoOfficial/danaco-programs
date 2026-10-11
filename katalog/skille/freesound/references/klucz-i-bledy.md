@@ -26,9 +26,9 @@ temat: "Freesound: klucz API i jego źródła, opcja wyszukiwania --licencja, ko
 
 Klucz rejestruje się za darmo na stronie Freesound (adres wypisuje sam program przy braku klucza).
 
-## Opcja `--licencja`
+## Kryterium zbioru w wyszukiwaniu
 
-Wartości `cc0`, `cc-by` i `wszystkie` (domyślnie `wszystkie`) to kryterium wyszukiwania w API serwisu.
+Opcja `--licencja` przyjmuje wartości `cc0`, `cc-by` i `wszystkie` (domyślnie `wszystkie`) to kryterium wyszukiwania w API serwisu.
 Autora, nazwę dźwięku i adres strony przepisuj z pliku `.json` obok pobranego dźwięku, nie z pamięci.
 
 ## Wybór źródła efektu

@@ -36,7 +36,7 @@ instalatora Windows — `osslsigncode`.
 Wzór: `assets/nfpm-wzor.yaml`. Najważniejsze pola:
 
 - `name`, `version`, `release`, `arch` (`amd64`; nfpm sam tłumaczy na `x86_64` dla rpm, apk, arch),
-  `maintainer` (bez niego ostrzeżenie o wycofaniu), `description` wielowierszowy (`|-`), `license`.
+  `maintainer` (bez niego ostrzeżenie o wycofaniu), `description` wielowierszowy (`|-`).
 - `contents`: `src` → `dst`, `file_info.mode`; `type: config|noreplace` oznacza plik konfiguracji,
   którego zmian użytkownika aktualizacja nie nadpisze; `type: dir`, `type: symlink`.
 - `scripts`: `preinstall`, `postinstall`, `preremove`, `postremove` — zawsze z `set -e`;

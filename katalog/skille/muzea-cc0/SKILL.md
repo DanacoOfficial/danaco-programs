@@ -1,6 +1,6 @@
 ---
 name: muzea-cc0
-description: "Wyszukuje i pobiera dzieła z domeny publicznej na licencji CC0 z The Met, Art Institute of Chicago i Smithsonian: plakaty, ornamenty, ryciny, grafiki japońskie, ilustracje botaniczne, fotografie dawne; obok obrazu zapisuje .json z tytułem, autorem, datą, adresem i licencją (klient API Danaco). Używaj zawsze, gdy projekt potrzebuje materiału historycznego lub artystycznego bez żadnego ryzyka licencyjnego, moodboardu z dawnych dzieł, tekstury, wzoru albo plakatu retro, także gdy użytkownik nie wymienia muzeów. Frazy wyłącznie po angielsku. Zbiory europejskie i polskie biblioteki cyfrowe: europeana; współczesne zdjęcia: zdjecia-szukaj, szukaj-zdjec, pixabay; audio i NASA: stock-szukaj; filmy i skany archive.org: ia."
+description: "Wyszukuje i pobiera dzieła z domeny publicznej z The Met, Art Institute of Chicago i Smithsonian: plakaty, ornamenty, ryciny, grafiki japońskie, ilustracje botaniczne, fotografie dawne; obok obrazu zapisuje .json z tytułem, autorem, datą, adresem i źródłem (klient API Danaco). Używaj zawsze, gdy projekt potrzebuje materiału historycznego lub artystycznego bez sprawdzania pojedynczych obiektów, moodboardu z dawnych dzieł, tekstury, wzoru albo plakatu retro, także gdy użytkownik nie wymienia muzeów. Frazy wyłącznie po angielsku. Zbiory europejskie i polskie biblioteki cyfrowe: europeana; współczesne zdjęcia: zdjecia-szukaj, szukaj-zdjec, pixabay; audio i NASA: stock-szukaj; filmy i skany archive.org: ia."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie, wymaga sieci (API Met, AIC, Smithsonian); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,27 +11,27 @@ metadata:
   wersja-programu: "klient API Danaco (Met v1.1, AIC v1, Smithsonian Open Access v1.0)"
 ---
 
-# muzea-cc0 — dzieła CC0 z trzech muzeów amerykańskich
+# muzea-cc0 — dzieła z trzech muzeów amerykańskich
 
 `muzea-cc0` (`/danaco-nexus/danaco-programs/grafika/muzea-cc0/program/muzea.py`) pyta otwarte API
 The Metropolitan Museum of Art, Art Institute of Chicago i Smithsonian Open Access. Przepuszcza tylko
-obiekty oznaczone przez muzeum jako domena publiczna z obrazem, więc każdy wynik wolno użyć
-komercyjnie, przerabiać i drukować bez podpisu. `pobierz` zapisuje `<muzeum>-<id>.jpg` i `.json`.
+obiekty oznaczone przez muzeum jako domena publiczna z obrazem, więc wyniki nie wymagają
+sprawdzania obiekt po obiekcie. `pobierz` zapisuje `<muzeum>-<id>.jpg` i `.json`.
 
 ## Który program do czego
 
 | Potrzeba | Pierwszy wybór | Dlaczego ten |
 |---|---|---|
 | zdjęcie na stronę (hero, tło, wpis): krajobraz, miasto, jedzenie; bez sieci, natychmiast | `zdjecia-szukaj` | lokalny indeks 25 000 zdjęć Unsplash Lite, plik 1920 px bez sieci |
-| zdjęcie z licencją CC i gotowym podpisem, temat polski (miejsca), oryginał do druku | `szukaj-zdjec` | Openverse i Wikimedia Commons, pole `uznanie`, `--duze` |
-| współczesne zdjęcie stockowe z ludźmi i biznesem, ilustracja, wektor, film | `pixabay` | wektory i filmy MP4; licencja bez obowiązku podpisu |
+| zdjęcie z gotowym podpisem, temat polski (miejsca), oryginał do druku | `szukaj-zdjec` | Openverse i Wikimedia Commons, pole `uznanie`, `--duze` |
+| współczesne zdjęcie stockowe z ludźmi i biznesem, ilustracja, wektor, film | `pixabay` | wektory i filmy MP4 |
 | dźwięk i efekt CC, materiał NASA, muzyka Jamendo | `stock-szukaj` | jedyny z audio i NASA; JSON z adresami |
-| **dzieło sztuki, ornament, plakat, grafika dawna z pewnym CC0** | **`muzea-cc0`** | tylko CC0, oryginały Met do kilku tysięcy pikseli |
-| dzieło z europejskich zbiorów: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki | `europeana` | filtry kraju i instytucji; licencje otwarte, także CC BY i BY-SA |
-| pozycja archive.org: film archiwalny, nagranie, skan książki | `ia` | pliki źródłowe pozycji z metadanymi licencji |
+| **dzieło sztuki, ornament, plakat, grafika dawna z muzeów amerykańskich** | **`muzea-cc0`** | wyłącznie domena publiczna, oryginały Met do kilku tysięcy pikseli |
+| dzieło z europejskich zbiorów: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki | `europeana` | filtry kraju i instytucji; zbiory europejskie o różnych warunkach użycia |
+| pozycja archive.org: film archiwalny, nagranie, skan książki | `ia` | pliki źródłowe pozycji z metadanymi |
 
-Różnica wobec `europeana`: tu licencja jest zawsze CC0 i nie trzeba jej sprawdzać obiekt po obiekcie;
-Europeana ma więcej zbiorów europejskich i polskich, ale miesza CC0, „Public Domain Mark”, CC BY i BY-SA.
+Różnica wobec `europeana`: tu każdy wynik pochodzi z domeny publicznej i nie trzeba go sprawdzać obiekt po obiekcie;
+Europeana ma więcej zbiorów europejskich i polskich, ale obiekty różnią się warunkami użycia.
 
 ## Opcje
 
@@ -81,9 +81,9 @@ head -1 aic.tsv | cut -f3
 ```bash przepis
 muzea-cc0 pobierz aic:27992 -o pobrane --szer 600 > /dev/null
 file pobrane/aic-27992.jpg | grep -o '600x[0-9]*'
-grep -E '"(licencja|strona)"' pobrane/aic-27992.json
+grep -o '"strona": "[^"]*"' pobrane/aic-27992.json
 # oczekiwane: 600x
-# oczekiwane: "licencja": "CC0 (domena publiczna)"
+# oczekiwane: "strona": "https://www.artic.edu/artworks/27992"
 ```
 
 ### 3. Met zawsze daje oryginał
@@ -132,16 +132,14 @@ muzea-cc0 pobierz smithsonian:ld1-1643409295870-1643409362198-0 -o pobrane
 - Obiekt, który muzeum zdjęło z domeny publicznej, `pobierz` pomija komunikatem „pominieto” na stderr
   i kończy kodem 0 — przy wsadzie sprawdzaj, czy plik `.jpg` powstał.
 - `-z wszystkie` z dużym `-n` trwa długo przez Met; najpierw zawęź muzeum.
-- Smithsonian bywa pusty dla tematów spoza nauk przyrodniczych — filtr przepuszcza tylko media CC0.
+- Smithsonian bywa pusty dla tematów spoza nauk przyrodniczych — filtr przepuszcza tylko media z domeny publicznej.
 - `autor` dla Smithsonian w `szukaj` to kod jednostki; w `.json` po pobraniu autora nie ma — opisz go
   ze strony (`strona`).
-- CC0 dotyczy praw autorskich do dzieła; znaki towarowe i wizerunki na dawnych plakatach reklamowych
-  (np. marka produktu) mogą nadal być chronione.
 
 ## Po pobraniu
 
-- Zachowaj `.json` w dokumentacji projektu: to dowód źródła i licencji z dnia pobrania.
-- Podpis nie jest wymagany, ale przyjęty: „Tytuł, autor, data — The Metropolitan Museum of Art, CC0”.
+- Zachowaj `.json` w dokumentacji projektu: to dowód źródła z dnia pobrania.
+- Przyjęty zapis źródła: „Tytuł, autor, data — The Metropolitan Museum of Art”.
 - Wektoryzacja ornamentu: próg do czarno-białego i `potrace`; stylizacja: `gmic`, `didder`.
 
 ---
