@@ -1,6 +1,6 @@
 ---
 name: journalctl
-description: "journalctl (systemd 259): odczyt dziennika systemd na serwerach Linux: błędy od rozruchu (-p err -b), dziennik jednej usługi (-u), okno czasowe (--since, --until), komunikaty jądra (-k), wynik JSON do jq (-o json), filtry po polach (_SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), poprzednie rozruchy (--list-boots, -b -1) i miejsce zajęte przez dziennik (--disk-usage). Bez sudo konto widzi tylko własne wpisy (komunikat Hint o grupach adm i systemd-journal). Sięgaj po ten skill przy zleceniach: co się psuło od restartu, dlaczego usługa nie wstaje, logi usługi z ostatniej godziny, co było przed awarią i restartem serwera, ile miejsca zajmują logi, błędy na danaco-server."
+description: "journalctl (systemd 259): dziennik systemd jako narzędzie diagnozy awarii, od objawu do przyczyny. Okno czasu wokół zdarzenia (--since, --until, kursory), usługa i jej łańcuch zależności (-u, _SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), priorytety, jądro (-k: OOM killer, dysk, sieć), poprzednie rozruchy i przyczyna restartu (--list-boots, -b -1), wyjście JSON do liczenia błędów na usługę i godzinę (jq, duckdb), pierwszy błąd w łańcuchu, --grep z polskim tekstem, śledzenie na żywo, rozmiar i rotacja dziennika (tylko pomiar), maskowanie sekretów, raport objaw, dowód, przyczyna, naprawa, potwierdzenie. Sięgaj przy: dlaczego usługa pada, co się stało przed restartem, kto zabił proces, co psuło się od rozruchu, skąd tyle błędów w logach."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie journalctl, pełny dziennik przez sudo; danaco-server: /usr/bin/journalctl przez ssh danaco-server (konto admin w grupach adm i systemd-journal widzi cały dziennik bez sudo)"
 metadata:
@@ -11,116 +11,97 @@ metadata:
   wersja-programu: "259"
 ---
 
-# journalctl — odczyt dziennika systemd
+# journalctl: od objawu do przyczyny
 
-`journalctl` czyta dziennik `systemd-journald`: komunikaty usług, jądra, sesji SSH, zadań cron i programów
-piszących na standardowe wyjście. Każdy wpis ma pola (`MESSAGE`, `PRIORITY`, `_SYSTEMD_UNIT`, `_PID`,
-`_BOOT_ID` i inne), więc da się filtrować dokładnie: po usłudze, procesie, priorytecie, czasie i rozruchu.
-To pierwsze narzędzie asystenta diagnostyki serwerów, gdy pytanie brzmi „co się stało i kiedy”.
+Dziennik systemd to zapis zdarzeń w czasie z polami (`_SYSTEMD_UNIT`, `_PID`, `PRIORITY`, `_BOOT_ID`), a nie
+plik tekstowy. Diagnoza z niego to rozumowanie, nie wyszukiwanie: **objaw, okno czasu, sprawca, pierwszy błąd
+w łańcuchu, przyczyna, naprawa, potwierdzenie**. Model, zapytany „dlaczego usługa padła", zwykle uruchamia
+`journalctl -u X -n 100`, czyta ostatnie wiersze i zgaduje. Ostatnie wiersze to skutki, a przyczyna leży
+wcześniej, często w innej jednostce albo w jądrze. Ta paczka uczy trzech rzeczy, których model nie robi sam:
 
-Najważniejsza wiedza: bez `sudo` konto `admin` na danaco-nexus widzi **tylko własne wpisy** i dostaje
-wskazówkę `Hint: You are currently not seeing messages from other users and the system.` Pusty wynik bez
-`sudo` nie znaczy więc „brak błędów”. Pełny dziennik czyta się przez `sudo journalctl`. Na danaco-server
-konto `admin` należy do grup `adm` i `systemd-journal`, więc widzi wszystko bez `sudo`.
+1. **Wokół zdarzenia, nie na końcu.** Okno czasu od minut przed pierwszym objawem, bez filtra usługi, potem zawężanie.
+2. **Liczyć, nie czytać.** 61 514 wpisów `err` jednego programu (`austin`) w 15 minut to szum, nie awaria usługi; ranking źródeł
+   i rozkład godzinowy (`scripts/statystyka-bledow.sh`) mówią, gdzie patrzeć. Czytanie surowych wierszy tego nie pokaże.
+3. **Dowód w wierszach.** Każde twierdzenie o przyczynie ma cytat z dziennika (czas, jednostka, treść, po masce
+   sekretów), a naprawa ma potwierdzenie z dziennika po zmianie.
 
-Ten plik jest rdzeniem paczki: kiedy użyć `journalctl`, jak go wywołać, jakie są pułapki, jak sprawdzić
-wynik. Szczegóły leżą w plikach tematycznych wymienionych w sekcji „Pliki paczki”.
+Wszystko ćwiczono 11.10.2026 na prawdziwym dzienniku danaco-nexus tylko w trybie odczytu, a awarie odtwarzano
+na własnych jednostkach przejściowych (`systemd-run --user`, nazwy `danaco-proba-*`, opcja `--collect`).
 
-## 1. Do czego służy `journalctl`
+## 1. Kiedy ta paczka, kiedy inny program
 
-- Błędy od ostatniego rozruchu: `sudo journalctl -p err -b`.
-- Dziennik jednej usługi: `sudo journalctl -u caddy.service --since "-1h"`.
-- Komunikaty jądra z dziennika (także z poprzednich rozruchów, w przeciwieństwie do `dmesg`): `-k`.
-- Co działo się przed restartem serwera: `--list-boots`, potem `-b -1 -n 200`.
-- Wynik maszynowy do dalszej obróbki: `-o json` i `jq`.
-- Miejsce zajmowane przez dziennik: `--disk-usage`.
-- Wpisy jednego procesu albo programu: `_PID=1234`, `-t sshd-session`.
-
-## 2. Kiedy inny program zamiast `journalctl`
-
-| Pytanie | Program | Dlaczego |
-|---|---|---|
-| bufor jądra bieżącego rozruchu z dokładnymi znacznikami | `dmesg` | czyta bezpośrednio bufor jądra (też wymaga roota) |
-| czy usługi trzeba zrestartować po aktualizacji | `needrestart` | dziennik tego nie pokazuje |
-| stan usługi teraz (aktywna, nieudana) | `systemctl status`, `systemctl --failed` | stan, nie historia |
-| logi aplikacji zapisywane do plików | `tail`, `lnav`, `grep` | tych wpisów nie ma w dzienniku |
-| statystyki obciążenia z przeszłości | `sar` | dziennik nie przechowuje metryk |
-| ruch sieciowy | `tcpdump`, `ss` | dziennik ma tylko komunikaty |
-| historia aktualizacji pakietów | `apt history-list`, `/var/log/apt/history.log` | pełniejszy zapis niż dziennik |
-
-## 3. Instalacja i ścieżki
-
-| Rzecz | danaco-nexus | danaco-server |
-|---|---|---|
-| polecenie | `/danaco-nexus/danaco-programs/bin/journalctl` (dowiązanie do `/usr/bin/journalctl`) | `/usr/bin/journalctl` |
-| wersja | systemd 259 (259.5-0ubuntu3.4) | systemd 259 (259.5-0ubuntu3.4) |
-| system | Ubuntu 26.04.1 LTS, jądro 7.0.0-38-generic | Ubuntu 26.04.1 LTS, jądro 7.0.0-38-generic |
-| konto admin bez sudo | tylko własne wpisy, wskazówka `Hint` | cały dziennik (grupy `adm`, `systemd-journal`) |
-| miejsce dziennika | `/var/log/journal` (trwały), limit `SystemMaxUse=1G` w `/etc/systemd/journald.conf.d/50-danaco-limit.conf` | `/var/log/journal` |
-| rozmiar (09.10.2026) | `sudo journalctl --disk-usage`: 1G; bez sudo widać tylko 440.6M | 402.7M |
-
-Strefa czasowa obu serwerów to UTC. Domyślny format daty zależy od języka (`LANG=pl_PL.UTF-8` daje
-`paź 09 18:24:16`), dlatego w raportach i skryptach używaj `-o short-iso`.
-
-## 4. Uprawnienia: co działa bez sudo
-
-| Wywołanie (konto admin, danaco-nexus) | Wynik |
+| Pytanie | Program |
 |---|---|
-| `journalctl -n 3` | ostatnie własne wpisy i wskazówka `Hint` na stderr |
-| `journalctl -p err -b` | tylko własne błędy (np. programu `danaco-diagnostic` z sesji) |
-| `journalctl -k` | `-- No entries --` (jądro jest w dzienniku systemowym) |
-| `journalctl -u ssh` | `-- No entries --` |
-| `journalctl --list-boots` | działa: lista rozruchów z identyfikatorami |
-| `journalctl --disk-usage` | działa, ale liczy tylko pliki dostępne dla konta (440.6M zamiast 1G) |
-| `sudo journalctl ...` | pełny dziennik systemu i wszystkich kont |
+| dlaczego padło, co było przed, kto zabił, ile błędów, od kiedy | **`journalctl`** (ta paczka) |
+| zbiorczy stan serwera na start diagnozy | `danaco-diagnostic` |
+| stan usługi teraz, czy `failed`, timery | `systemctl` |
+| plik logu aplikacji, interaktywne przeglądanie, wiele formatów | `lnav` |
+| bufor jądra bieżącego rozruchu, tylko jądro | `dmesg` |
+| liczenie i zapytania SQL na wyniku `-o json` | `jq`, `duckdb` |
+| obciążenie z przeszłości (procesor, pamięć, dysk) | `sar` |
+| jądro w czasie rzeczywistym, kto alokuje pamięć, kto czeka na dysk | `perf`, `bpftrace` |
 
-Kod wyjścia przy braku wpisów to 0, a z `-q` nie ma nawet napisu `-- No entries --`. Brak wyniku trzeba
-więc odróżnić od braku uprawnień: sprawdź, czy wywołanie miało `sudo`, albo policz wpisy jądra
-(`sudo journalctl -k -b | wc -l`), które zawsze istnieją. Szczegóły: `references/uprawnienia-rozruchy-i-miejsce.md`.
+Dziennik nie zawiera metryk, ruchu sieciowego ani plików logów aplikacji, które piszą do własnych plików.
+Odsyłacze i granice: `references/integracje.md`.
 
-## 5. Najważniejsze opcje
+## 2. Pierwsze trzy minuty
 
-| Opcja | Znaczenie |
-|---|---|
-| `-b`, `-b -1`, `-b <ID>` | bieżący rozruch, poprzedni, wskazany z `--list-boots` |
-| `-p err`, `-p warning..err` | priorytet i wyższe (0 emerg … 7 debug), albo zakres |
-| `-u JEDNOSTKA` | wpisy usługi, także komunikaty systemd o jej starcie i awarii |
-| `-k` | tylko jądro (`_TRANSPORT=kernel`) |
-| `-t IDENTYFIKATOR` | pole `SYSLOG_IDENTIFIER`, np. `sshd-session`, `CRON` |
-| `-g WZORZEC` | wyrażenie regularne PCRE na polu `MESSAGE` |
-| `--since`, `--until` | okno czasowe: `"2026-10-09 06:00"`, `"-1h"`, `today`, `yesterday` |
-| `-n N`, `-r` | ostatnie N wpisów; od najnowszego |
-| `-o short-iso`, `-o json`, `-o cat`, `-o verbose` | format wyjścia |
-| `--output-fields=` | wybór pól w `json`, `verbose` i `export` |
-| `-F POLE`, `-N` | wartości pola, lista nazw pól |
-| `-q`, `--no-pager` | bez wskazówek i bez stronicowania (zawsze u agenta) |
-| `--list-boots`, `--disk-usage` | lista rozruchów (z `-q` bez wiersza nagłówka), miejsce dziennika |
-| `POLE=WARTOŚĆ` | dopasowanie pola, np. `_PID=1234`, `_SYSTEMD_UNIT=cron.service` |
-
-Pełny opis filtrów, pól i formatów: `references/filtry-pola-i-formaty.md`.
-
-## 6. Szybki start dla agenta
-
-Zawsze `--no-pager` (bez terminala pager i tak się wyłącza, ale jawnie jest pewniej) i `-q` w skryptach:
+1. **Uprawnienia.** Na danaco-nexus pełny dziennik tylko `sudo journalctl`; bez niego pusty wynik to nie brak
+   błędów (`references/uprawnienia-rozruchy-i-miejsce.md`). Na danaco-server konto `admin` czyta wszystko bez `sudo`.
+2. **Ustal czas objawu** w UTC (serwery są w UTC) i rozruch (`--list-boots`).
+3. **Przegląd liczbowy** zamiast czytania:
 
 ```bash
-sudo journalctl -q --no-pager -p err -b -o short-iso | tail -n 50
-sudo journalctl -q --no-pager -u caddy.service --since "-1h" -o short-iso
-sudo journalctl -q --no-pager -k -p warning -b -o short-iso | tail -n 30
-sudo journalctl --disk-usage
+sudo journalctl -q --no-pager -b -p err -o json | bash $SKILL_DIR/scripts/statystyka-bledow.sh - 8
 ```
 
-Na danaco-server to samo przez SSH, bez `sudo`:
+4. **Pierwszy błąd w oknie**, nie najczęstszy:
 
 ```bash
-ssh -o BatchMode=yes danaco-server 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 50'
+sudo journalctl -q --no-pager --since "2026-10-10 21:00" --until "2026-10-10 21:30" -o json \
+  | bash $SKILL_DIR/scripts/pierwszy-blad.sh 4 10
 ```
 
-## 7. Przepisy sprawdzalne
+5. **Wiersze dowodowe** wokół pierwszego błędu: `scripts/okno-wokol.sh "RRRR-MM-DD GG:MM:SS" 20`.
 
-Przepisy działają bez `sudo`: zapisują własne wpisy próbne poleceniem `systemd-cat` (skrypt
-`scripts/wpis-probny.sh` czeka, aż wpisy będą widoczne) i czytają je z dziennika konta. Identyfikator
-zawiera numer procesu, więc przebiegi się nie mieszają. Zmienna `SKILL_DIR` wskazuje katalog paczki.
+Pełny przepływ i decyzje na każdym kroku: `references/przeplyw-pracy.md`.
+
+## 3. Mapa narzędzi do pytań
+
+| Chcę | Zapis |
+|---|---|
+| okno czasu | `--since "2026-10-10 21:00" --until "2026-10-10 21:30" --utc` albo `--since -30min` |
+| wznowić odczyt od miejsca | `--show-cursor`, `--after-cursor=KURSOR`, `--cursor-file=PLIK` |
+| usługa (także komunikaty systemd o niej) | `-u nazwa.service` |
+| wiele usług wzorcem | `-u 'danaco-nexus-*'` (brak dopasowania: `Failed to add filter`, kod 1) |
+| tylko to, co proces sam napisał | `_SYSTEMD_UNIT=nazwa.service` |
+| jeden proces, jeden program | `_PID=1234`, `-t identyfikator` albo `SYSLOG_IDENTIFIER=` |
+| priorytet i wyżej, zakres | `-p err`, `-p warning..err` |
+| jądro | `-k` (z poprzednich rozruchów też: `-k -b -1`) |
+| poprzedni rozruch | `--list-boots`, `-b -1`, `-b ID` |
+| JSON do analizy | `-o json` i `jq` albo `duckdb` |
+| wzorzec w treści | `-g 'wzorzec'` (polskie litery: `references/grep-i-polskie-znaki.md`) |
+| na żywo z filtrem | `timeout 60 journalctl -f -n 0 -u nazwa -p warning` |
+| rozmiar | `journalctl --disk-usage` (pomiar; bez `--vacuum-*`) |
+
+## 4. Zasady pracy
+
+1. **Tylko odczyt na produkcji.** Nie restartuj, nie zatrzymuj, nie zmieniaj usług serwera, nie czyść dziennika.
+   Awarię do nauki lub dowodu odtwarzasz na własnej jednostce: `scripts/jednostka-probna.sh`.
+2. **Sekrety nigdy na ekran.** Wszystko, co wklejasz do raportu lub pliku, przechodzi przez
+   `scripts/maskuj-sekrety.sh`; dziennik bywa pełen haseł z wierszy poleceń i adresów URL
+   (`references/sekrety-w-dzienniku.md`).
+3. **Okno jawne, w UTC, w raporcie.** Bez `--since`/`-b` wynik obejmuje tygodnie i nie da się go powtórzyć.
+4. **Format `-o short-iso` albo `-o json`**, nigdy domyślny z nazwą miesiąca (zależy od języka).
+5. **Liczba i dowód.** „Dużo błędów" nie jest wynikiem; „61 514 wpisów programu `austin` między 03:08 a 03:23, bez skutków w usługach" jest.
+6. **Skutek nie jest przyczyną.** Proces, który „invoked oom-killer", i usługa, która zgłosiła błąd jako
+   ostatnia, to zwykle świadkowie; sprawcę wskazuje kolejność czasu i pole `UNIT`/`cpuset`/`constraint`.
+7. **Naprawa kończy się potwierdzeniem w dzienniku** (brak nowych wpisów w oknie po zmianie), nie słowem „gotowe".
+
+## 5. Przepisy sprawdzalne
+
+Przepisy działają bez `sudo` na własnych wpisach i własnych jednostkach przejściowych użytkownika; nic nie
+dotyka usług serwera. Zmienna `SKILL_DIR` wskazuje katalog paczki.
 
 ### Przepis 1: wersja programu
 
@@ -129,315 +110,185 @@ journalctl --version | sed -n 1p
 # oczekiwane: systemd 259
 ```
 
-### Przepis 2: wpisy próbne i filtr priorytetu
+### Przepis 2: awaria z kodem wyjścia na jednostce próbnej
 
-Filtr `-p err` pokazuje błędy i wyższe priorytety, ale nie ostrzeżenia.
+Jednostka próbna kończy się kodem 2 i zostawia w dzienniku wiersz o przyczynie oraz wiersz o wyniku.
+
+```bash przepis
+bash $SKILL_DIR/scripts/jednostka-probna.sh exit
+# oczekiwane: brak pliku konfiguracji
+# oczekiwane: status=2/INVALIDARGUMENT
+# oczekiwane: Failed with result 'exit-code'
+```
+
+### Przepis 3: zabicie przez OOM killera po przekroczeniu limitu pamięci
+
+Wynik `oom-kill` w jednostce pochodzi z jądra, nie z aplikacji; tak wygląda w dzienniku.
+
+```bash przepis
+bash $SKILL_DIR/scripts/jednostka-probna.sh oom
+# oczekiwane: The kernel OOM killer killed some processes in this unit
+# oczekiwane: Failed with result 'oom-kill'
+```
+
+### Przepis 4: pętla restartów kończy się „Start request repeated too quickly"
+
+```bash przepis
+# limit: 60
+bash $SKILL_DIR/scripts/jednostka-probna.sh restart
+# oczekiwane: Scheduled restart job, restart counter is at 3
+# oczekiwane: Start request repeated too quickly
+```
+
+### Przepis 5: pierwszy błąd w łańcuchu zdarzeń
+
+Trzy źródła zgłaszają błąd w odstępach; ranking według liczby wskazałby ostatnie, kolejność czasu wskazuje
+pierwsze (`baza`), a pozostałe to skutki.
 
 ```bash przepis
 i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" err "awaria testowa"
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" warning "ostrzezenie testowe"
-journalctl -q --no-pager -t "$i" -p err -o cat
-echo "wszystkich: $(journalctl -q --no-pager -t "$i" -o cat | wc -l)"
-# oczekiwane: awaria testowa
-# oczekiwane: wszystkich: 2
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i-baza" err "brak pliku konfiguracji" > /dev/null
+sleep 1
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i-kolejka" err "kolejka niedostępna" "kolejka niedostępna ponownie" > /dev/null
+sleep 1
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i-klient" err "klient bez połączenia" "klient bez połączenia" "klient bez połączenia" > /dev/null
+journalctl -q --no-pager -t "$i-baza" -t "$i-kolejka" -t "$i-klient" -o json | bash $SKILL_DIR/scripts/pierwszy-blad.sh 3 5
+# oczekiwane: baza,brak pliku konfiguracji
 ```
 
-### Przepis 3: wynik JSON i jq
+### Przepis 6: ranking źródeł i rozkład godzinowy w duckdb
 
 ```bash przepis
 i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" crit "dysk pelny"
-journalctl -q --no-pager -t "$i" -o json | jq -r '"priorytet=\(.PRIORITY) tekst=\(.MESSAGE)"'
-# oczekiwane: priorytet=2 tekst=dysk pelny
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i" err "blad A" "blad B" "blad C" > /dev/null
+journalctl -q --no-pager -t "$i" -o json | bash $SKILL_DIR/scripts/statystyka-bledow.sh - 3
+# oczekiwane: danaco-skill-test
+# oczekiwane: razem
 ```
 
-### Przepis 4: podsumowanie błędów według źródła
+### Przepis 7: kursor, czyli czytanie tylko tego, co nowe
 
 ```bash przepis
 i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" err "blad A" "blad B" "blad C"
-journalctl -q --no-pager -t "$i" -o json | bash $SKILL_DIR/scripts/podsumuj-bledy.sh 5
-# oczekiwane: 3  err
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "stary 1" "stary 2" > /dev/null
+kursor=$(journalctl -q --no-pager -t "$i" -n 1 -o json | jq -r .__CURSOR)
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "nowy 1" > /dev/null
+journalctl -q --no-pager -t "$i" --after-cursor="$kursor" -o cat
+# oczekiwane: nowy 1
 ```
 
-### Przepis 5: wyszukiwanie w treści (-g)
+### Przepis 8: polskie litery w --grep
+
+Wzorzec z małych liter ignoruje wielkość tylko dla znaków ASCII; polskie litery wielkie trzeba podać jawnie.
 
 ```bash przepis
 i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "polaczenie odrzucone port 5432" "polaczenie przyjete port 443"
-journalctl -q --no-pager -t "$i" -g 'odrzucone.*5432' -o cat
-# oczekiwane: polaczenie odrzucone port 5432
+bash $SKILL_DIR/scripts/wpis-probny.sh "$i" err "Połączenie z bazą przerwane" > /dev/null
+echo "jawnie: $(journalctl -q --no-pager -t "$i" -g 'po(ł|Ł)(ą|Ą)czenie z baz' -o cat | wc -l)"
+echo "wielkie litery: $(journalctl -q --no-pager -t "$i" -g 'POŁĄCZENIE' -o cat | wc -l)"
+# oczekiwane: jawnie: 1
+# oczekiwane: wielkie litery: 0
 ```
 
-### Przepis 6: okno czasowe i format ISO w UTC
+### Przepis 9: maskowanie sekretów przed raportem
+
+```bash przepis
+printf '%s\n' 'curl https://jan:Tajne123@host/api --password mojehaslo' 'Authorization: Bearer abcDEF1234567890xyz' \
+  | bash $SKILL_DIR/scripts/maskuj-sekrety.sh
+# oczekiwane: jan:***@host
+# oczekiwane: Bearer ***
+```
+
+### Przepis 10: okno czasu i śledzenie na żywo z limitem
 
 ```bash przepis
 i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" notice "wpis w oknie"
-journalctl -q --no-pager -t "$i" --since "-5min" --until now --utc -o short-iso
-# oczekiwane: +00:00
-# oczekiwane: wpis w oknie
+( sleep 1; bash $SKILL_DIR/scripts/wpis-probny.sh "$i" warning "zdarzenie na żywo" > /dev/null ) &
+timeout 5 journalctl -q --no-pager -f -n 0 -t "$i" -p warning -o cat || echo "kod=$?"
+wait
+journalctl -q --no-pager -t "$i" --since "-1min" --until now -o cat
+# oczekiwane: zdarzenie na żywo
+# oczekiwane: kod=124
 ```
 
-### Przepis 7: filtr po polu _PID
-
-Numer procesu wyjęty z JSON pozwala pokazać wszystkie wpisy tego procesu, niezależnie od identyfikatora.
-
-```bash przepis
-i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "wpis procesu"
-pid=$(journalctl -q --no-pager -t "$i" -o json -n 1 | jq -r '._PID')
-journalctl -q --no-pager "_PID=$pid" -o cat
-# oczekiwane: wpis procesu
-```
-
-### Przepis 8: lista rozruchów działa bez sudo
-
-```bash przepis
-LC_ALL=C journalctl --no-pager --list-boots 2>/dev/null | sed -n 1p
-echo "rozruchow widocznych dla konta: $(journalctl -q --no-pager --list-boots | wc -l)"
-# oczekiwane: BOOT ID
-```
-
-### Przepis 9: miejsce dziennika widoczne dla konta
-
-```bash przepis
-LC_ALL=C journalctl -q --disk-usage
-# oczekiwane: take up
-```
-
-### Przepis 10: wybrane pola i najnowszy wpis
-
-```bash przepis
-i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "pierwszy" "drugi"
-journalctl -q --no-pager -t "$i" -r -n 1 -o json --output-fields=MESSAGE,PRIORITY | jq -r .MESSAGE
-# oczekiwane: drugi
-```
-
-### Przepis 11: wartości pola (-F)
-
-```bash przepis
-i=danaco-skill-test-$$
-bash $SKILL_DIR/scripts/wpis-probny.sh "$i" info "wpis do listy pol"
-journalctl -F SYSLOG_IDENTIFIER | grep -cx "$i"
-# oczekiwane: 1
-```
-
-### Przepis 12: brak wpisów to kod 0, nie błąd
-
-```bash przepis
-journalctl -q --no-pager -t "brak-takiego-identyfikatora-$$" -o cat
-echo "kod=$? wierszy=$(journalctl -q --no-pager -t "brak-takiego-identyfikatora-$$" | wc -l)"
-# oczekiwane: kod=0 wierszy=0
-```
-
-### Przepisy wymagające roota
+### Przepisy wymagające roota lub drugiego serwera
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo); bez niego konto widzi tylko własne wpisy
-sudo journalctl -q --no-pager -p err -b -o short-iso | tail -n 50
+# powód: wymaga roota (sudo); pełny dziennik, komunikaty jądra o OOM bez śladu stosu
+sudo journalctl -q --no-pager -k -b -g 'invoked oom-killer|Out of memory: Killed|oom-kill:constraint' -o short-iso | cut -c1-200
 ```
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo)
-sudo journalctl -q --no-pager -u ssh.service --since "-1h" -o short-iso
+# powód: wymaga roota (sudo); przyczyna restartu serwera z poprzedniego rozruchu
+bash $SKILL_DIR/scripts/przyczyna-restartu.sh -1
 ```
 
 ```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo); komunikaty jądra są w dzienniku systemowym
-sudo journalctl -q --no-pager -k -b -1 -p warning -o short-iso | tail -n 40
-```
-
-```bash przepis-bez-uruchomienia
-# powód: wymaga roota (sudo) i skryptu paczki
-sudo journalctl -q --no-pager -p err -b -o json | bash $SKILL_DIR/scripts/podsumuj-bledy.sh 15
+# powód: wymaga roota (sudo); błędy od rozruchu policzone według źródła i godziny
+sudo journalctl -q --no-pager -b -p err -o json | bash $SKILL_DIR/scripts/statystyka-bledow.sh - 10
 ```
 
 ```bash przepis-bez-uruchomienia
 # powód: wymaga połączenia SSH z danaco-server
-ssh -o BatchMode=yes danaco-server 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 50'
+ssh -o BatchMode=yes danaco-server 'journalctl -q --no-pager -p err -b -o short-iso | tail -n 30'
 ```
 
-## 8. Wzorce użycia
+## 6. Granice bezpieczeństwa
 
-| Chcę | Zapis |
+Zmieniają system i wykonuje je wyłącznie właściciel: `journalctl --vacuum-size|--vacuum-time|--vacuum-files`,
+`--rotate`, `--flush`, `--sync`, zmiany w `journald.conf`, restart `systemd-journald`, restart i zatrzymanie
+usług serwera. Agent opisuje te polecenia i mierzy (`--disk-usage`, rozmiary plików, tempo przyrostu), ale ich
+nie uruchamia (`references/rozmiar-i-rotacja.md`). Własne jednostki próbne tworzysz tylko `systemd-run --user`
+albo `sudo systemd-run --unit=danaco-proba-...` i usuwasz po próbie; skrypt `jednostka-probna.sh` robi to sam.
+
+## 7. Czego model zwykle nie robi (skrót)
+
+| Błąd | Skutek |
 |---|---|
-| błędy od rozruchu | `sudo journalctl -q -p err -b -o short-iso --no-pager` |
-| błędy poprzedniego rozruchu | `sudo journalctl -q -p err -b -1 -o short-iso --no-pager` |
-| ostatnie 100 wpisów usługi | `sudo journalctl -q -u nginx.service -n 100 --no-pager` |
-| usługa w oknie czasu | `sudo journalctl -q -u cron.service --since "2026-10-09 06:00" --until "2026-10-09 07:00"` |
-| jądro, ostrzeżenia i wyżej | `sudo journalctl -q -k -p warning -b --no-pager` |
-| treść pasująca do wzorca | `sudo journalctl -q -b -g 'Out of memory\|oom-kill' --no-pager` |
-| wpisy procesu | `sudo journalctl -q _PID=1234 --no-pager` |
-| wpisy programu | `sudo journalctl -q -t sshd-session --since today --no-pager` |
-| JSON do jq | `sudo journalctl -q -u ssh.service -n 20 -o json --no-pager \| jq -r .MESSAGE` |
-| ranking źródeł błędów | `sudo journalctl -q -p err -b -o json --no-pager \| bash $SKILL_DIR/scripts/podsumuj-bledy.sh` |
-| lista rozruchów | `journalctl --list-boots --no-pager` |
-| miejsce dziennika | `sudo journalctl --disk-usage` |
-| jednostki występujące w dzienniku | `sudo journalctl -F _SYSTEMD_UNIT` |
+| czyta koniec dziennika usługi zamiast okna wokół pierwszego objawu | opisuje skutek jako przyczynę |
+| sortuje po liczbie wpisów i bierze pierwszy wiersz za sprawcę | wskazuje szum, nie awarię |
+| `-p err` i wniosek „ostrzeżeń nie było" | gubi `warning`, w tym ostrzeżenia jądra o dysku |
+| wkleja sekrety z wiersza poleceń do raportu | wyciek |
+| pisze `--since wczoraj` | `Failed to parse timestamp`; potrzebne `yesterday` |
+| szuka `POŁĄCZENIE` przez `-g` | 0 trafień; wielkie polskie litery się nie składają |
+| bez `sudo` wnioskuje o braku błędów | pusty wynik to brak uprawnień |
+| „naprawione" bez sprawdzenia dziennika po zmianie | brak potwierdzenia |
 
-## 9. Pułapki
+Wzory złe i dobre: `references/bledy-typowe-agenta.md`. Progi i lista kontrolna: `references/kryteria-jakosci.md`.
 
-1. **Pusty wynik bez sudo.** Konto widzi tylko własne wpisy; `-k`, `-u ssh` i błędy usług wracają puste z
-   kodem 0. Diagnozę serwera zawsze przez `sudo` (danaco-nexus) albo z konta w grupie `adm` (danaco-server).
-2. **Wskazówka `Hint` na stderr.** Przy przekierowaniu `2>&1` miesza się z wynikiem; dodaj `-q`.
-3. **`-p err` to „err i wyżej”.** Ostrzeżeń nie zobaczysz; zakres podaje się `-p warning..err`.
-4. **Format daty zależy od języka.** `paź 09` po polsku, `Oct 09` po angielsku; w raportach `-o short-iso`.
-5. **`-u` dopasowuje jednostkę, nie program.** Komunikaty procesu uruchomionego ręcznie poza usługą
-   nie należą do jednostki; użyj `-t` albo `_COMM=`.
-6. **`-g` szuka tylko w `MESSAGE`** i domyślnie bez rozróżniania wielkości liter, gdy wzorzec ma tylko
-   małe litery. Gdy nic nie pasuje, kod wyjścia to 1 (inaczej niż przy pustym wyniku filtrów pól).
-7. **`--since` po polsku nie działa.** `--since wczoraj` kończy się `Failed to parse timestamp`; używaj
-   `yesterday`, `today`, `-1h` albo daty `"RRRR-MM-DD GG:MM"`.
-8. **Bez `--no-pager` w terminalu** `journalctl` otwiera `less` i czeka; w sesji agenta zawsze `--no-pager`.
-9. **`-f` nie kończy się sam.** Śledzenie tylko z `timeout`: `timeout 30 sudo journalctl -f -u x`.
-10. **`-b -7` dla nieistniejącego rozruchu** daje `No journal boot entry found` i kod 1.
-11. **Rotacja kasuje stare wpisy.** 09.10.2026 dziennik danaco-nexus sięgał pierwszego rozruchu
-    (28.09.2026) i zajmował 1G, czyli cały limit `SystemMaxUse=1G`; nowe wpisy wypierają najstarsze.
-    Najstarszy dostępny wpis pokazuje pierwszy wiersz `sudo journalctl --list-boots`.
-12. **`--vacuum-*` usuwa pliki dziennika.** To zmiana systemu: tylko na polecenie właściciela.
-
-## 10. Odczyt priorytetów
-
-| Liczba | Nazwa | Typowe przykłady na serwerze |
-|---|---|---|
-| 0 | emerg | panika jądra, system nieużywalny |
-| 1 | alert | natychmiastowa interwencja |
-| 2 | crit | awaria sprzętu, krytyczny błąd usługi |
-| 3 | err | `Failed to start ...`, błąd programu, nieudany start usługi |
-| 4 | warning | `[UFW BLOCK]` (jądro), ostrzeżenia usług |
-| 5 | notice | zdarzenia ważne, ale normalne |
-| 6 | info | logowania SSH, start i stop usług |
-| 7 | debug | szczegóły dla programistów |
-
-Na danaco-nexus 09.10.2026 `sudo journalctl -p err -b` dał 1388 wierszy; najczęstsze źródła według
-`podsumuj-bledy.sh`: `danaco-diagnostic`, `danaco-nexus-chmura-cron.service`,
-`danaco-nexus-chmura-cron-przedsionek.service`. Taka lista od razu wskazuje, od czego zacząć.
-
-## 11. Pola, po których filtrujesz najczęściej
-
-| Pole | Znaczenie | Przykład |
-|---|---|---|
-| `_SYSTEMD_UNIT` | jednostka procesu, który napisał wpis | `_SYSTEMD_UNIT=ssh.service` |
-| `UNIT` | jednostka, której dotyczy komunikat systemd (start, awaria) | w wynikach `-u` |
-| `SYSLOG_IDENTIFIER` | nazwa programu (`-t`) | `CRON`, `sshd-session`, `kernel` |
-| `_PID`, `_COMM`, `_EXE` | proces, nazwa polecenia, ścieżka programu | `_COMM=python3` |
-| `_UID` | konto procesu | `_UID=1001` |
-| `PRIORITY` | priorytet 0–7 | w JSON jako tekst `"3"` |
-| `_BOOT_ID` | rozruch | z `--list-boots` |
-| `_TRANSPORT` | źródło: `kernel`, `stdout`, `syslog`, `journal` | `_TRANSPORT=kernel` |
-
-Dwa różne pola łączy się iloczynem (oba muszą pasować), to samo pole podane dwa razy — sumą. Znak `+`
-między grupami daje alternatywę grup. Przykłady i formaty: `references/filtry-pola-i-formaty.md`.
-
-## 12. Weryfikacja wyniku
-
-1. Wywołanie miało `sudo` (danaco-nexus) albo konto w grupie `adm` (danaco-server); bez tego wynik dotyczy
-   tylko konta.
-2. Okno czasu jest jawne (`-b`, `--since`, `--until`) i podane w raporcie w UTC.
-3. Format `-o short-iso` albo `-o json`, nie domyślny z nazwą miesiąca.
-4. Liczba wpisów i najczęstsze źródła policzone (`wc -l`, `podsumuj-bledy.sh`), nie oszacowane z ekranu.
-5. Przy usłudze sprawdzono także komunikaty systemd o niej (`-u` je obejmuje) i stan bieżący
-   (`systemctl status`).
-6. Przy restarcie serwera porównano bieżący i poprzedni rozruch (`-b`, `-b -1`).
-
-## 13. Scenariusze zleceń
-
-| Zlecenie | Co zrobić |
-|---|---|
-| „Co się psuło od restartu?” | `sudo journalctl -q -p err -b -o json \| podsumuj-bledy.sh`, potem szczegóły najczęstszych źródeł |
-| „Usługa nie wstaje” | `sudo journalctl -q -u X.service -b -n 100 -o short-iso`; szukaj `Failed`, `exit-code`, `status=` |
-| „Co było przed awarią serwera?” | `journalctl --list-boots`, potem `sudo journalctl -q -b -1 -n 200 -o short-iso` |
-| „Czy jądro zgłaszało błędy dysku?” | `sudo journalctl -q -k -p warning -b -g 'I/O error\|ata[0-9]\|nvme'` |
-| „Kto logował się przez SSH?” | `sudo journalctl -q -t sshd-session -g Accepted --since today -o short-iso` |
-| „Ile miejsca zajmują logi?” | `sudo journalctl --disk-usage` i limit z `/etc/systemd/journald.conf.d/` |
-| „Sprawdź też drugi serwer” | te same polecenia przez `ssh -o BatchMode=yes danaco-server '...'` bez `sudo` |
-
-Pełne scenariusze krok po kroku: `references/scenariusze-diagnostyczne.md`.
-
-## 14. Polecenia zmieniające dziennik (tylko ilustracja)
-
-Poniższe polecenia zmieniają system. Asystent diagnostyki ich nie uruchamia z własnej inicjatywy; podaje
-je właścicielowi z wyjaśnieniem, co usuną.
-
-```bash
-sudo journalctl --vacuum-time=14d
-sudo journalctl --vacuum-size=500M
-sudo journalctl --rotate
-```
-
-`--vacuum-*` kasuje zarchiwizowane pliki dziennika trwale (z pominięciem kosza serwera). Zamiast
-ręcznego czyszczenia lepszy jest limit w `journald.conf.d`, który na danaco-nexus już działa.
-
-## 15. Raport z użycia
-
-Raport dla właściciela zawiera: serwer, polecenie (z `sudo` albo bez), okno czasu w UTC, liczbę wpisów,
-trzy do pięciu najczęstszych źródeł z liczbami, przykładowy pełny wpis dla każdego źródła, wniosek
-(przyczyna albo hipoteza) i następny krok (np. `systemctl status`, restart na polecenie właściciela).
-Jeśli wynik pochodzi z konta bez uprawnień, raport mówi to wprost.
-
-## 16. Czego nie robić
-
-- Nie wnioskuj o braku błędów z pustego wyniku bez `sudo`.
-- Nie uruchamiaj `journalctl -f` bez `timeout`.
-- Nie wklejaj do kontekstu tysięcy wierszy; zawęź `-n`, `-p`, `-u`, `--since` albo policz.
-- Nie czyść dziennika (`--vacuum-*`) bez polecenia właściciela.
-- Nie zmieniaj `journald.conf` ani grup kont w ramach diagnozy.
-- Nie parsuj domyślnego formatu z nazwą miesiąca; używaj `-o json` albo `-o short-iso`.
-
-## 17. Kolejność działań przy diagnozie
-
-1. Ustal serwer i okno czasu (od rozruchu, ostatnia godzina, przed awarią).
-2. Sprawdź uprawnienia: `sudo` na danaco-nexus, konto `admin` na danaco-server.
-3. Zacznij od przeglądu: `-p err -b -o json | podsumuj-bledy.sh`.
-4. Zawęź do źródła: `-u`, `-t`, `_PID=`.
-5. Zobacz kontekst przed błędem: `--since` kilka minut wcześniej, bez filtra priorytetu.
-6. Porównaj z rozruchem poprzednim, jeśli był restart.
-7. Zapisz wynik w raporcie z poleceniami, które go dały.
-
-## 18. Pytania i odpowiedzi
-
-**Dlaczego bez `sudo` widzę błędy programu `danaco-diagnostic`, a nie widzę usług?** Program działał na
-koncie `admin`, więc jego wpisy trafiły do dziennika tego konta. Usługi systemowe piszą do dziennika
-systemowego, który bez `sudo` jest niedostępny.
-
-**Czy `journalctl -k` zastępuje `dmesg`?** Prawie: pokazuje te same komunikaty jądra, a do tego z
-poprzednich rozruchów (`-k -b -1`). Bufor jądra czytany przez `dmesg` jest mały i nadpisywany, na
-danaco-nexus wypierają go wpisy `[UFW BLOCK]`, więc stare komunikaty zostają tylko w dzienniku.
-
-**Jak sprawdzić, czy usługa padła, czy została zatrzymana?** `sudo journalctl -q -u X.service -n 50`:
-awaria to wiersze `Main process exited, code=exited, status=1/FAILURE` i `Failed with result`, a
-zatrzymanie — `Stopping` i `Stopped` bez błędu.
-
-**Czy wpisy próbne z przepisów zostają w dzienniku?** Tak, do rotacji. Mają identyfikator
-`danaco-skill-test-<pid>` i priorytet podany w przepisie, więc łatwo je odfiltrować (`-T danaco-skill-test-...`
-wyklucza identyfikator).
-
-**Czy konto w przyszłości może czytać cały dziennik bez `sudo`?** Tak, po dodaniu do grupy `adm` albo
-`systemd-journal` (tak jest na danaco-server). To decyzja właściciela; asystent jej nie wprowadza.
-
-## 19. Słownik pojęć
-
-| Pojęcie | Znaczenie |
-|---|---|
-| dziennik (journal) | binarne pliki `systemd-journald` w `/var/log/journal` |
-| rozruch (boot) | okres od startu do zamknięcia systemu, identyfikowany `_BOOT_ID` |
-| jednostka (unit) | usługa, gniazdo, zegar albo zakres sesji systemd, np. `ssh.service` |
-| priorytet | poziom wpisu 0–7, jak w syslog |
-| pole | para `NAZWA=wartość` we wpisie; pola z `_` na początku nadaje journald |
-| kursor | położenie wpisu w dzienniku (`__CURSOR`), do wznawiania odczytu |
-
-## 20. Pliki paczki
+## 8. Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| [references/filtry-pola-i-formaty.md](references/filtry-pola-i-formaty.md) | gdy budujesz filtr po polach, oknie czasu albo potrzebujesz formatu JSON i `jq` |
-| [references/uprawnienia-rozruchy-i-miejsce.md](references/uprawnienia-rozruchy-i-miejsce.md) | gdy wynik jest pusty, pojawia się `Hint`, szukasz poprzedniego rozruchu albo sprawdzasz miejsce dziennika |
-| [references/scenariusze-diagnostyczne.md](references/scenariusze-diagnostyczne.md) | gdy prowadzisz diagnozę krok po kroku: usługa, restart, jądro, SSH, danaco-server |
-| [scripts/wpis-probny.sh](scripts/wpis-probny.sh) | gdy potrzebujesz własnych wpisów próbnych do sprawdzenia filtra bez `sudo` |
-| [scripts/podsumuj-bledy.sh](scripts/podsumuj-bledy.sh) | gdy chcesz ranking źródeł błędów z wyjścia `journalctl -o json` |
+| [references/przeplyw-pracy.md](references/przeplyw-pracy.md) | na początku każdej diagnozy: kolejność kroków, decyzje, kiedy zawęzić a kiedy poszerzyć |
+| [references/kryteria-jakosci.md](references/kryteria-jakosci.md) | przed oddaniem raportu: progi liczbowe i lista kontrolna |
+| [references/bledy-typowe-agenta.md](references/bledy-typowe-agenta.md) | zanim napiszesz polecenie: złe i dobre wzory z dziennika |
+| [references/okno-czasu-i-kursory.md](references/okno-czasu-i-kursory.md) | gdy dobierasz okno wokół zdarzenia, czytasz przyrostowo albo porównujesz godziny |
+| [references/usluga-i-zaleznosci.md](references/usluga-i-zaleznosci.md) | gdy usługa pada: wyniki `exit-code`, `signal`, `timeout`, `oom-kill`, `start-limit-hit`, łańcuch zależności |
+| [references/jadro-oom-dysk-siec.md](references/jadro-oom-dysk-siec.md) | gdy trzeba rozpoznać OOM killer, błędy dysku, sieci, sterowników w komunikatach jądra |
+| [references/przyczyna-restartu.md](references/przyczyna-restartu.md) | gdy serwer się zrestartował: czyste zamknięcie czy awaria, kto zlecił |
+| [references/json-i-analiza.md](references/json-i-analiza.md) | gdy liczysz błędy na usługę i godzinę albo szukasz pierwszego błędu w `jq` i `duckdb` |
+| [references/grep-i-polskie-znaki.md](references/grep-i-polskie-znaki.md) | gdy szukasz tekstu z polskimi literami lub wzorca regularnego |
+| [references/sledzenie-na-zywo.md](references/sledzenie-na-zywo.md) | gdy obserwujesz dziennik w czasie awarii z filtrem i limitem czasu |
+| [references/rozmiar-i-rotacja.md](references/rozmiar-i-rotacja.md) | gdy pytanie dotyczy rozmiaru, tempa przyrostu, limitów i rotacji dziennika |
+| [references/sekrety-w-dzienniku.md](references/sekrety-w-dzienniku.md) | zawsze przed wklejeniem wyniku do raportu: co maskować i jak |
+| [references/raport-diagnozy.md](references/raport-diagnozy.md) | gdy piszesz raport: objaw, dowód, przyczyna, naprawa, potwierdzenie |
+| [references/przyklady-rozpracowane.md](references/przyklady-rozpracowane.md) | gdy chcesz zobaczyć całą diagnozę od zlecenia do raportu na prawdziwych danych |
+| [references/diagnoza.md](references/diagnoza.md) | gdy narzędzie zwraca pusty wynik, błąd albo mylący wynik |
+| [references/integracje.md](references/integracje.md) | gdy diagnoza wymaga innego programu: `danaco-diagnostic`, `lnav`, `dmesg`, `systemctl`, `jq`, `duckdb`, `perf`, `bpftrace` |
+| [references/filtry-pola-i-formaty.md](references/filtry-pola-i-formaty.md) | gdy budujesz filtr po polach albo wybierasz format wyjścia |
+| [references/uprawnienia-rozruchy-i-miejsce.md](references/uprawnienia-rozruchy-i-miejsce.md) | gdy wynik jest pusty, pojawia się `Hint` albo trzeba policzyć rozruchy i miejsce |
+| [references/scenariusze-diagnostyczne.md](references/scenariusze-diagnostyczne.md) | gdy zlecenie jest krótkie („co się psuło od restartu") i potrzebujesz gotowej ścieżki |
+| [assets/szablon-raportu-diagnozy.md](assets/szablon-raportu-diagnozy.md) | gdy zaczynasz raport z diagnozy |
+| [scripts/statystyka-bledow.sh](scripts/statystyka-bledow.sh) | ranking źródeł i rozkład godzinowy z `-o json` |
+| [scripts/pierwszy-blad.sh](scripts/pierwszy-blad.sh) | najwcześniejszy błąd z każdego źródła w kolejności czasu |
+| [scripts/okno-wokol.sh](scripts/okno-wokol.sh) | wiersze dowodowe wokół zdarzenia, z maską sekretów |
+| [scripts/oom-jadro.sh](scripts/oom-jadro.sh) | istotne wiersze OOM killera bez śladu stosu |
+| [scripts/przyczyna-restartu.sh](scripts/przyczyna-restartu.sh) | dowody przyczyny restartu z poprzedniego rozruchu |
+| [scripts/jednostka-probna.sh](scripts/jednostka-probna.sh) | odtworzenie awarii (exit, oom, timeout, restart, lancuch) na własnej jednostce |
+| [scripts/maskuj-sekrety.sh](scripts/maskuj-sekrety.sh) | zamazanie sekretów w tekście z dziennika |
+| [scripts/podsumuj-bledy.sh](scripts/podsumuj-bledy.sh) | szybki ranking źródeł i priorytetów bez duckdb |
+| [scripts/wpis-probny.sh](scripts/wpis-probny.sh) | własne wpisy próbne do sprawdzenia filtra bez `sudo` |
 
 ---
 
