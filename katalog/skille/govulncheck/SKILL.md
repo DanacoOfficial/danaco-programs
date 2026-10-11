@@ -36,7 +36,7 @@ pusty — skupiasz się na podatnościach naprawdę istotnych.
   nic nie zwraca” sprawdź najpierw dostęp do sieci.
 - Tryb źródłowy wymaga poprawnego modułu Go (`go.mod`); `govulncheck` sam woła wewnętrznie `go
   build`/`go list`, więc kompilator Go musi być w PATH.
-- Wspólna pamięć modułów `/danaco-nexus/danaco-cache/go-mod` jest tylko do odczytu — nowe moduły
+- Wspólna pamięć modułów `/danaco-nexus/danaco-cache/packages/go-mod` jest tylko do odczytu — nowe moduły
   pobierz z własnym `GOMODCACHE` ustawionym na katalog zapisywalny (projekt lub `$TMPDIR`).
 - Kod wyjścia: 0 — brak wywoływanych podatności; 3 — są podatności wywoływane z kodu (bramka CI ma
   odpadać na 3); inny — błąd (sieć, moduł się nie buduje).

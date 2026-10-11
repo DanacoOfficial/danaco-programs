@@ -24,7 +24,7 @@ stałych ścieżek. Zanim cokolwiek pobierzesz, sprawdź oba miejsca, w których
 | polecenie | `hf` → `/danaco-nexus/danaco-programs/bin/hf` (środowisko Pythona `wiedza`) |
 | wersja | `hf version` → `version=1.31.0` |
 | tryb offline | `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` ustawione dla wszystkich kont |
-| wspólny cache | `HF_HOME=/danaco-nexus/danaco-cache/huggingface`, repozytoria w `hub/` (11 repozytoriów, 5,6 GB) |
+| wspólny cache | `HF_HOME=/danaco-nexus/danaco-cache/models/huggingface`, repozytoria w `hub/` (11 repozytoriów, 5,6 GB) |
 | modele operatora | `/danaco-nexus/danaco-programs/modele/<dziedzina>/` — `hf cache list` ich nie widzi |
 | `huggingface-cli` | wycofane, kończy się błędem; używaj tylko `hf` |
 
@@ -113,7 +113,7 @@ bash "$SKILL_DIR/scripts/sprawdz-blobs.sh" r || echo "kod=$?"
 
 `hf cache verify` porównuje z manifestem zdalnym, więc offline nie działa. Nazwy blobów są skrótami
 treści (64 znaki — sha256 wag, 40 znaków — git sha1 małych plików), dlatego sprawdzenie lokalne
-wystarcza. Dla wspólnego cache: `sprawdz-blobs.sh /danaco-nexus/danaco-cache/huggingface/hub/models--ORG--NAZWA`.
+wystarcza. Dla wspólnego cache: `sprawdz-blobs.sh /danaco-nexus/danaco-cache/models/huggingface/hub/models--ORG--NAZWA`.
 
 ### Rozmiar kwantyzacji przed pobraniem (sieć)
 

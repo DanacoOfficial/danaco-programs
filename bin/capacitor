@@ -1,7 +1,7 @@
 #!/bin/sh
 # capacitor: Capacitor CLI 8 (cap) - aplikacja web jako natywna aplikacja Android; Gradle i npm piszą do katalogu konta.
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
-export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+export npm_config_cache="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/packages/npm}}"
 export ANDROID_HOME="${ANDROID_HOME:-/danaco-nexus/danaco-programs/kod/android/sdk}"
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
 export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"

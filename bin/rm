@@ -1,5 +1,5 @@
 #!/bin/bash
-# Podstawienie rm. Wszystko, co usuwane, trafia do kosza /danaco/kosz.
+# Podstawienie rm. Wszystko, co usuwane, trafia do kosza /danaco-nexus/danaco-trash.
 # Wersja serwera danaco-nexus (ns341156): dodatkowe wyjatki ponizej (RODO, katalogi robocze).
 #
 # Chronione jest cale drzewo systemu plikow. Wyjatki nizej obejmuja wylacznie
@@ -34,16 +34,16 @@ WYJATKI=(
   /srv/dane/kopie                     # kopie zapasowe - kosz dla kopii nie ma sensu
   # ns341156 (danaco-nexus): dane kont i poczta znikaja od razu (RODO), katalogi robocze tez
   # (projekt Nexus 1.0 od 07.10.2026: /danaco-nexus/danaco-projects = podpięcie /danaco-nexus/danaco-projects, obie ścieżki)
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/uzytkownicy
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/praca
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/tmp
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/produkcja/dane/run
-  /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/kod/.tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/praca
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/praca
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run
+  /danaco-nexus/danaco-projects/danaco-nexus-1.0/repositories/nexus/.tmp
   /danaco-nexus/danaco-mail/server
 )
 
@@ -118,6 +118,8 @@ for arg in "$@"; do
     /danaco-nexus/danaco-user/*/tmp | /danaco-nexus/danaco-user/*/tmp/*) POMIN=1 ;;
     /home/*/tmp | /home/*/tmp/*) POMIN=1 ;;
     # TMPDIR kont - od 29.09.2026 takze pliki sesji Claude Code (~/tmp jest tu dowiazaniem)
+    /danaco-nexus/danaco-cache/accounts/*/tmp | /danaco-nexus/danaco-cache/accounts/*/tmp/*) POMIN=1 ;;
+    # dawna nazwa katalogu kont (dowiazanie przejsciowe konta -> accounts, do usuniecia 13.10.2026): sesje z TMPDIR sprzed zmiany
     /danaco-nexus/danaco-cache/konta/*/tmp | /danaco-nexus/danaco-cache/konta/*/tmp/*) POMIN=1 ;;
     # kosze na innych dyskach - jak /danaco-nexus/danaco-trash, inaczej nie da sie ich oproznic
     */.danaco-kosz | */.danaco-kosz/*) POMIN=1 ;;

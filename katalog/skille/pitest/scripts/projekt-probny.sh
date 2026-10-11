@@ -6,11 +6,11 @@
 # Zakłada w KATALOG projekt Java do prób pitest: pakiet pl.przyklad z klasą Kwoty (brutto, rabat od 1000,
 # czyDodatnia, netto) i testem JUnit 5 KwotyTest ze słabymi asercjami (bez wartości granicznych,
 # bez testu netto). Kompiluje JDK 21 do klasy/ i zapisuje w KATALOG/cp.txt ścieżkę klas: klasy/
-# oraz jary JUnit 5.11 z pamięci Maven serwera (/danaco-nexus/danaco-cache/maven) — do PITEST_CP.
+# oraz jary JUnit 5.11 z pamięci Maven serwera (/danaco-nexus/danaco-cache/packages/maven) — do PITEST_CP.
 # Użycie: projekt-probny.sh KATALOG
 set -eu
 K="${1:?podaj katalog}"
-M=/danaco-nexus/danaco-cache/maven
+M=/danaco-nexus/danaco-cache/packages/maven
 JAVAC=/danaco-nexus/danaco-programs/kod/java/jdk-21/bin/javac
 mkdir -p "$K/src/main/java/pl/przyklad" "$K/src/test/java/pl/przyklad"
 cat > "$K/src/main/java/pl/przyklad/Kwoty.java" <<'JAVA'

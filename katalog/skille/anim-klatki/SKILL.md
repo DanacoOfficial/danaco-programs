@@ -46,7 +46,7 @@ Wywołuj z `env -u DISPLAY`: odziedziczony `DISPLAY=:99` potrafi zawiesić Chrom
 ### Metadane i klatki Lottie
 
 ```bash przepis
-L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples/0.json
+L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/compottie-samples/polystar.json
 env -u DISPLAY anim-klatki "$L" -o klatki -r 256x256 -t 0,0.5,1.5
 ls klatki | wc -l
 ffprobe -v error -show_entries stream=width,height,pix_fmt -of csv=p=0 klatki/klatka_0001.png
@@ -58,7 +58,7 @@ ffprobe -v error -show_entries stream=width,height,pix_fmt -of csv=p=0 klatki/kl
 ### Czas poza animacją powtarza ostatnią klatkę
 
 ```bash przepis
-L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples/0.json
+L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/compottie-samples/polystar.json
 env -u DISPLAY anim-klatki "$L" -o koniec -r 128x128 -t 3,5 >/dev/null
 cmp -s koniec/klatka_0000.png koniec/klatka_0001.png && echo "klatki identyczne"
 # oczekiwane: klatki identyczne
@@ -79,7 +79,7 @@ ls rive
 ### Sekwencja do wideo na białym tle
 
 ```bash przepis
-L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples/0.json
+L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/compottie-samples/polystar.json
 T=$(awk 'BEGIN{for(i=0;i<30;i++) printf "%s%.4f", (i?",":""), i/30}')
 env -u DISPLAY anim-klatki "$L" -o seq -r 256x256 -t "$T" >/dev/null
 ffmpeg -nostdin -v error -framerate 30 -i seq/klatka_%04d.png \

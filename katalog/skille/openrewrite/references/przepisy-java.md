@@ -24,7 +24,7 @@ zainstalowanych katalogach (`rewrite-static-analysis`, `rewrite-migrate-java` 3.
 ## Jak działa nakładka
 
 `openrewrite` to nakładka na `mvn … org.openrewrite.maven:rewrite-maven-plugin:6.46.1:<cel>`. Pierwszy argument to cel wtyczki (`dryRun` domyślnie, `run`, `discover`, `help`), reszta trafia do Mavena.
-`--version` i `--help` nie działają (Maven bierze je za nazwę celu); pomoc daje `openrewrite help`. Repozytorium Mavena to wspólne `/danaco-nexus/danaco-cache/maven`, pamięć POM leży w
+`--version` i `--help` nie działają (Maven bierze je za nazwę celu); pomoc daje `openrewrite help`. Repozytorium Mavena to wspólne `/danaco-nexus/danaco-cache/packages/maven`, pamięć POM leży w
 `/danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache`. Sieć działa bezpośrednio. Przepisy dołączone: analiza statyczna, migracje Javy, Spring, testowanie, GitHub Actions.
 
 ## Wybór przepisu

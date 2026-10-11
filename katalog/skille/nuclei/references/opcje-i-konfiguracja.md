@@ -17,11 +17,11 @@ wyjścia, szukasz pola w wyniku `-jsonl` albo diagnozujesz brak trafień. Skład
 ## Szablony społeczności i opcja -duc
 
 Szablony społeczności (13 622 pliki YAML, około 100 MB) leżą w
-`/danaco-nexus/danaco-cache/nuclei-templates` jako płytki klon git. Nakładka `bin/nuclei` ustawia:
+`/danaco-nexus/danaco-cache/packages/nuclei-templates` jako płytki klon git. Nakładka `bin/nuclei` ustawia:
 
 | Zmienna | Wartość | Skutek |
 |---|---|---|
-| `NUCLEI_TEMPLATES_DIR` | `/danaco-nexus/danaco-cache/nuclei-templates` | `-id`, `-tags`, `-severity` i skan bez `-t` korzystają z tych szablonów |
+| `NUCLEI_TEMPLATES_DIR` | `/danaco-nexus/danaco-cache/packages/nuclei-templates` | `-id`, `-tags`, `-severity` i skan bez `-t` korzystają z tych szablonów |
 | `NUCLEI_CONFIG_DIR` | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | konfiguracja konta poza zamkniętym katalogiem domowym |
 
 Obie zmienne można nadpisać przed wywołaniem (np. własny katalog szablonów projektu). Plik
@@ -32,7 +32,7 @@ Bez `-duc` program przy każdym starcie łączy się z serwerami ProjectDiscover
 szablony. Wspólny katalog aktualizuje wyłącznie administrator:
 
 ```bash
-git -C /danaco-nexus/danaco-cache/nuclei-templates pull --depth 1
+git -C /danaco-nexus/danaco-cache/packages/nuclei-templates pull --depth 1
 ```
 
 Dlatego zawsze zaczynaj od `nuclei -duc`. Nagłówek `Listing available nuclei templates for …` przy `-tl`
@@ -44,7 +44,7 @@ pokazuje katalog, z którego program czyta szablony.
 |---|---|---|
 | konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` | ustawia nakładka |
 | pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` | log podaje ją jako „Nuclei Cache Directory” |
-| szablony społeczności | `/danaco-nexus/danaco-cache/nuclei-templates` | aktualizacja `git pull`, nie przez program |
+| szablony społeczności | `/danaco-nexus/danaco-cache/packages/nuclei-templates` | aktualizacja `git pull`, nie przez program |
 | `.pdcp` | integracja z chmurą ProjectDiscovery | nieużywana lokalnie, można ją ignorować |
 
 Praca odbywa się na CPU, a sieć służy wyłącznie do kontaktu z celem skanowania. Z opcją `-duc` nie ma

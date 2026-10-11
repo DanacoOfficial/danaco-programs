@@ -23,8 +23,8 @@ Deno jest pierwszym wyborem do uruchamiania obcego albo wygenerowanego kodu.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/deno` → `kod/deno/aktualna/deno` |
 | wersja | deno 2.9.7, v8 15.0.245.2-rusty, typescript 6.0.3 |
-| pamięć modułów | `DENO_DIR=/danaco-nexus/danaco-cache/deno` (wspólna: `remote`, `npm`, `gen`) |
-| `deno install -g` | `DENO_INSTALL_ROOT=/danaco-nexus/danaco-cache/deno/zainstalowane` |
+| pamięć modułów | `DENO_DIR=/danaco-nexus/danaco-cache/packages/deno` (wspólna: `remote`, `npm`, `gen`) |
+| `deno install -g` | `DENO_INSTALL_ROOT=/danaco-nexus/danaco-cache/packages/deno/zainstalowane` |
 | aktualizacje | `DENO_NO_UPDATE_CHECK=1`; `deno upgrade` podmieniłby binarkę serwera — nie uruchamiaj |
 
 Zmienne pochodzą z `/etc/profile.d/51-danaco-cache.sh`; sesja bez nich pisze do `~/.cache/deno`

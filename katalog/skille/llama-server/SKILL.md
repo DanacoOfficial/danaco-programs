@@ -1,6 +1,6 @@
 ---
 name: llama-server
-description: "Uczy używać lokalnego modelu językowego jako serwera zgodnego z API OpenAI (llama-server 0.5.0-dev, CPU, Bielik 11B, PLLuM 12B, EuroLLM 22B) tylko tam, gdzie ma sens: dane, które nie mogą opuścić serwera, i praca masowa po zmierzeniu trafności. W paczce decyzja Claude w sesji czy model lokalny, dobór modelu i kwantyzacji do zadania po polsku, kontekst, sloty i wątki na CPU, wyjście ustrukturyzowane (schemat JSON, gramatyka GBNF, pułapka błędu 400 w rozmowie) oraz ocena na zadaniach: ekstrakcja z faktury, klasyfikacja, streszczenie z pomiarem trafności i tokenów na sekundę. Używaj zawsze, gdy aplikacja albo skrypt ma wysyłać wiele zapytań do lokalnego modelu bez wysyłania danych poza serwer, przy „Bielik”, „PLLuM”, „lokalny model”, „endpoint OpenAI na serwerze”, „tok/s”, „GBNF”. Do pisania i analizy jawnego tekstu pierwszym wyborem jest Claude w sesji."
+description: "Uczy używać lokalnego modelu językowego jako serwera zgodnego z API OpenAI (llama-server 0.5.0-dev, CPU, Bielik 11B, PLLuM 12B, EuroLLM 22B) tylko tam, gdzie ma sens: dane, które nie mogą opuścić serwera, i praca masowa po zmierzeniu trafności. W paczce decyzja model sesji czy model lokalny, dobór modelu i kwantyzacji do zadania po polsku, kontekst, sloty i wątki na CPU, wyjście ustrukturyzowane (schemat JSON, gramatyka GBNF, pułapka błędu 400 w rozmowie) oraz ocena na zadaniach: ekstrakcja z faktury, klasyfikacja, streszczenie z pomiarem trafności i tokenów na sekundę. Używaj zawsze, gdy aplikacja albo skrypt ma wysyłać wiele zapytań do lokalnego modelu bez wysyłania danych poza serwer, przy „Bielik”, „PLLuM”, „lokalny model”, „endpoint OpenAI na serwerze”, „tok/s”, „GBNF”. Do pisania i analizy jawnego tekstu pierwszym wyborem jest model sesji."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie llama-server; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,13 +15,13 @@ metadata:
 
 `llama-server` trzyma model GGUF w pamięci i odpowiada na żądania HTTP w formacie OpenAI, więc aplikacja rozmawia z
 lokalnym Bielikiem tym samym klientem co z API w chmurze. Ta paczka uczy czterech rzeczy, których agent sam nie
-zrobi dobrze: **nie uruchamiać modelu lokalnego, gdy lepszy jest Claude w sesji**; **wybrać model i opcje
+zrobi dobrze: **nie uruchamiać modelu lokalnego, gdy lepszy jest model sesji**; **wybrać model i opcje
 na podstawie pomiaru**, nie wrażenia; **wymusić kształt odpowiedzi** schematem albo gramatyką; **ocenić wynik
 na własnych przykładach** (trafność pól, tok/s) przed ogłoszeniem, że potok działa.
 
 ## Pierwsza decyzja
 
-Pisanie, streszczanie jawnych tekstów, tłumaczenie, kod i plan robi **Claude w bieżącej sesji**: jest dokładniejszy
+Pisanie, streszczanie jawnych tekstów, tłumaczenie, kod i plan robi **model bieżącej sesji**: jest dokładniejszy
 i szybszy niż model 11B na CPU (kilka tokenów na sekundę). Lokalny model uruchamiasz, gdy (1) dane nie mogą
 opuścić serwera, albo (2) trzeba przerobić tysiące rekordów w potoku bez agenta, albo (3) aplikacja potrzebuje
 stałego punktu końcowego bez chmury. Zadania lokalnego modelu mają być **wąskie i sprawdzalne maszynowo**
@@ -29,7 +29,7 @@ stałego punktu końcowego bez chmury. Zadania lokalnego modelu mają być **wą
 
 ## Przepływ w skrócie
 
-1. Decyzja lokalny/Claude, potem zadanie wąskie ze schematem lub gramatyką.
+1. Decyzja lokalny/model sesji, potem zadanie wąskie ze schematem lub gramatyką.
 2. 10–20 dokumentów ze wzorcową odpowiedzią; model: Bielik, PLLuM dla tekstów urzędowych.
 3. Serwer `127.0.0.1`, klucz w pliku 600, `-t 8`, `-np 1`, kontekst z `/tokenize`.
 4. `scripts/ocena-zadan.py PORT` na własnych zadaniach; porównanie modeli na tych samych przykładach.
@@ -176,7 +176,7 @@ llama-server -m /danaco-nexus/danaco-programs/modele/tekst/pllum-12b-chat-2512-g
 
 | Plik | Kiedy sięgnąć |
 |---|---|
-| `references/kiedy-lokalny-model.md` | przed uruchomieniem serwera: Claude w sesji czy model lokalny, pytania kontrolne |
+| `references/kiedy-lokalny-model.md` | przed uruchomieniem serwera: model sesji czy model lokalny, pytania kontrolne |
 | `references/dobor-modelu-i-kwantyzacji.md` | wybór między Bielikiem, PLLuM i EuroLLM; po co (nie) inna kwantyzacja |
 | `references/kontekst-i-watki.md` | serwer wolny, kontekst za mały, ustawienie `-t`, `-c`, `-np` |
 | `references/wyjscie-ustrukturyzowane.md` | odpowiedź ma być JSON-em lub etykietą; schemat, GBNF, obejście błędu 400 |

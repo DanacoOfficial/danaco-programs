@@ -70,7 +70,7 @@ pobiera z sieci.
 
 ## 5. textstat i NLTK_DATA
 
-Zmienna `NLTK_DATA=/danaco-nexus/danaco-cache/nltk` jest ustawiona w `/etc/environment`, a ten katalog zawiera już
+Zmienna `NLTK_DATA=/danaco-nexus/danaco-cache/models/nltk` jest ustawiona w `/etc/environment`, a ten katalog zawiera już
 `corpora/cmudict`. Dlatego pierwsze wywołanie `textstat` w domyślnym trybie angielskim działa od razu, bez sieci i bez
 zapisu. Nie ustawiaj `NLTK_DATA` na katalog roboczy zadania: ukrywa to wypełniony wspólny katalog i kończy się błędem
 `LookupError: Resource 'cmudict' not found`.

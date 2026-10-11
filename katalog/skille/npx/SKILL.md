@@ -1,6 +1,6 @@
 ---
 name: npx
-description: "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, --package z poleceniem o innej nazwie, -c z kilkoma poleceniami. Używaj zawsze, gdy trzeba jednorazowo uruchomić narzędzie z rejestru npm, kreator nowego projektu, polecenie z node_modules/.bin projektu albo gdy npx zawiesza się na pytaniu „Ok to proceed?”, także gdy użytkownik nie wymienia npx. W projektach pnpm używaj pnpx, a narzędzi już obecnych w PATH serwera wołaj wprost."
+description: "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, --package z poleceniem o innej nazwie, -c z kilkoma poleceniami. Używaj zawsze, gdy trzeba jednorazowo uruchomić narzędzie z rejestru npm, kreator nowego projektu, polecenie z node_modules/.bin projektu albo gdy npx zawiesza się na pytaniu „Ok to proceed?”, także gdy użytkownik nie wymienia npx. W projektach pnpm używaj pnpx, a narzędzi już obecnych w PATH serwera wołaj wprost."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,7 +22,7 @@ znajdzie, pobiera pakiet do pamięci podręcznej npm i uruchamia go stamtąd —
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/npx` — nakładka `sh` jak `npm`, ustawia `npm_config_cache` i wykonuje `kod/node/bin/npx` |
 | wersja | 11.19.1 (wersja npm), Node v26.8.2 |
-| pobrane pakiety | `/danaco-nexus/danaco-cache/npm/_npx/<skrót>/` — wspólne dla kont, sprzątane z pamięcią npm |
+| pobrane pakiety | `/danaco-nexus/danaco-cache/packages/npm/_npx/<skrót>/` — wspólne dla kont, sprzątane z pamięcią npm |
 | narzędzia JS serwera | eslint, tsc, prettier, vite, knip i inne są już w PATH (`kod/node/lib/node_modules`) — wołaj je wprost |
 
 ## Kiedy npx, a kiedy inny program

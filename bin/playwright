@@ -1,6 +1,6 @@
 #!/bin/sh
 # Playwright 1.63: pelny zestaw przegladarek (Chromium, Firefox, WebKit, ffmpeg) jest w /danaco-nexus/danaco-programs/web/playwright.
-# pam_env i profile.d ustawiaja PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-cache/playwright, gdzie jest tylko Chromium:
+# pam_env i profile.d ustawiaja PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-cache/browsers/playwright, gdzie jest tylko Chromium:
 # gdy w wskazanym katalogu nie ma Firefoksa, wrapper wskazuje pelny zestaw (2026-10-01, weryfikacja testy).
 P="${PLAYWRIGHT_BROWSERS_PATH:-}"
 if [ -z "$P" ] || ! ls -d "$P"/firefox-* >/dev/null 2>&1; then

@@ -22,7 +22,7 @@ Najważniejsza wiedza:
 
 - Bez `--zakres` przegląda `/danaco-nexus`, `/etc/danaco`, `/usr/local/sbin`, `/usr/local/bin`
   i `/etc/systemd/system/danaco-*`. Bez `--bez-raportu` i bez `--raport` próbuje nadpisać raport dzienny
-  `/danaco-nexus/danaco-cache/porzadek/raport.md` (należy do roota). Dla własnej kontroli zawsze
+  `/danaco-nexus/danaco-cache/system/order-check/raport.md` (należy do roota). Dla własnej kontroli zawsze
   `--zakres KATALOG --bez-raportu` albo `--raport "$TMPDIR/porzadek.md"`.
 - Wpis wykazu z `Trwały: nie` nie jest zgłaszany, gdy pliku brak; z `tak` — jest („wpisy bez pliku”).
 - Kontrolę uruchamia codziennie `danaco-porzadek-kontrola.timer`; raport z 09.10.2026 dla całego serwera:
@@ -104,7 +104,7 @@ grep -o 'przyrostek kopii lub pliku tymczasowego' porzadek.md | head -1
 ### Przepis 4: ostatni raport dzienny
 
 ```bash przepis
-head -3 /danaco-nexus/danaco-cache/porzadek/raport.md
+head -3 /danaco-nexus/danaco-cache/system/order-check/raport.md
 # oczekiwane: Raport porządku katalogów
 ```
 

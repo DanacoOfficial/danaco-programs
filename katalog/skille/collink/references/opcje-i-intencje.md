@@ -62,7 +62,7 @@ Wybór intencji jest decyzją jakościową. Przepisy w skillu budują link w obu
 Tryb `-G` liczy pełne dwukierunkowe mapowanie gamutu z warunkami oglądania, więc na większych profilach może zbliżyć się do limitów czasu. Uruchamiaj go zawsze jako ciężki proces:
 
 ```bash
-flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G zrodlo.icc cel.icc link-gamut.icc
+flock /danaco-nexus/danaco-cache/system/locks/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G zrodlo.icc cel.icc link-gamut.icc
 ```
 
 Tryb Simple nie wymaga takiej ostrożności. Zacznij od Simple do szybkich iteracji, a po `-G` sięgaj dopiero, gdy Simple nie daje wystarczającej jakości mapowania.

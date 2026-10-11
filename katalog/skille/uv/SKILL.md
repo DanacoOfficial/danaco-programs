@@ -34,9 +34,9 @@ samo przy `uv run` i `uv sync`.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/uv` → `kod/python/uv/uv` |
 | wersja | `uv 0.12.13` |
-| `UV_CACHE_DIR` | `/danaco-nexus/danaco-cache/uv` — wspólna pamięć wszystkich kont (ok. 20 GB) |
+| `UV_CACHE_DIR` | `/danaco-nexus/danaco-cache/packages/uv` — wspólna pamięć wszystkich kont (ok. 20 GB) |
 | `UV_PYTHON_INSTALL_DIR` | `/danaco-nexus/danaco-programs/kod/python/uv/wersje` (root, tylko do odczytu) |
-| `UV_TOOL_DIR` | `/danaco-nexus/danaco-cache/uv-narzedzia` |
+| `UV_TOOL_DIR` | `/danaco-nexus/danaco-cache/packages/uv-tools` |
 | interpretery | CPython 3.13.15, 3.12.14, 3.10.21 (zarządzane) i systemowy 3.14.4 |
 
 `uv python install` z konta innego niż root kończy się `Permission denied … uv/wersje/.tmp…` —

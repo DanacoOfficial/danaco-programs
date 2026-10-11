@@ -18,7 +18,7 @@ Nakładka `/danaco-nexus/danaco-programs/bin/gradle` uruchamia Gradle 9.8.0 na J
 
 - `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/konta/<konto>/gradle` — prywatna dla konta
   (demony, dystrybucje, pobrane zależności), z `/etc/profile.d`;
-- `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches` — wspólne zależności tylko do
+- `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` — wspólne zależności tylko do
   odczytu (głównie biblioteki AndroidX i Android Gradle Plugin).
 
 ## Zadania i opcje

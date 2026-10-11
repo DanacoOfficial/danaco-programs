@@ -5,7 +5,7 @@
 # plik: scripts/projekt-przykladowy.sh
 # Tworzy w bieżącym katalogu projekt Maven kalkulator: pom.xml (Java 21, JUnit 5.11.0, surefire 3.3.0),
 # klasę pl.danaco.Kalkulator i test KalkulatorTest. Zależności i wtyczki są we wspólnym repozytorium
-# /danaco-nexus/danaco-cache/maven, więc projekt buduje się offline (mvn -o).
+# /danaco-nexus/danaco-cache/packages/maven, więc projekt buduje się offline (mvn -o).
 set -eu
 mkdir -p src/main/java/pl/danaco src/test/java/pl/danaco
 cat > pom.xml <<'XML'

@@ -23,7 +23,7 @@ Miary nie zastępują idei ani oka: najpierw koncepcja, potem wykonanie, potem p
 |---|---|
 | polecenie | `python-ocena` → `/danaco-nexus/danaco-programs/obraz/ocena/srodowisko/bin/python` (skrypt uruchamiający) |
 | pakiety | pyiqa 0.1.16, torch 2.14.0+cpu, ImageReward, hpsv2, clip, daltonlens, colour, scikit-image, scipy, Pillow, numpy |
-| wagi | `/danaco-nexus/danaco-programs/modele/ocena/`; pyiqa w `/danaco-nexus/danaco-cache/torch/hub/pyiqa` |
+| wagi | `/danaco-nexus/danaco-programs/modele/ocena/`; pyiqa w `/danaco-nexus/danaco-cache/models/torch/hub/pyiqa` |
 | mapa uwagi | `/danaco-nexus/danaco-programs/obraz/unisal/program/run.py` (skrypty paczki wywołują ją same) |
 | zrzuty stron | `scripts/zrzut-ramki.mjs` (Node i Playwright serwera) |
 | zasady | `device='cpu'`, opisy po angielsku, `HF_HUB_OFFLINE=1`, `OMP_NUM_THREADS=4`, `nice -n 10`, jedna rodzina modeli na raz (ImageReward, HPS i LAION razem to ok. 12 GB) |

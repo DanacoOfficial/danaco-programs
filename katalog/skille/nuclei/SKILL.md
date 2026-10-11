@@ -24,7 +24,7 @@ w szablonach YAML. Szablon opisuje, czego szukać (ścieżka, metoda, nagłówki
 
 - **Szablony społeczności** (`nuclei-templates`): 13 622 gotowe reguły na znane CVE, domyślne
   poświadczenia, ujawnione pliki i panele. Leżą we wspólnej pamięci
-  `/danaco-nexus/danaco-cache/nuclei-templates` (klon git z 10.10.2026); nakładka `nuclei` wskazuje je
+  `/danaco-nexus/danaco-cache/packages/nuclei-templates` (klon git z 10.10.2026); nakładka `nuclei` wskazuje je
   zmienną `NUCLEI_TEMPLATES_DIR`, więc `-id`, `-tags` i `-severity` działają bez `-t`.
 - **Własne szablony**: reguły napisane pod konkretną aplikację klienta, na przykład sprawdzenie, czy plik
   `.env`, kopia bazy lub panel deweloperski nie wyciekły do publicznego dostępu po wdrożeniu. To
@@ -82,13 +82,13 @@ wybierz inny program.
 | Wersja | Nuclei Engine v3.11.1 |
 | Serwer | danaco-nexus (programy Danaco działają wyłącznie tu) |
 | Konfiguracja | `/danaco-nexus/danaco-cache/konta/<konto>/nuclei` (zmienna `NUCLEI_CONFIG_DIR` z nakładki) |
-| Szablony społeczności | `/danaco-nexus/danaco-cache/nuclei-templates` (zmienna `NUCLEI_TEMPLATES_DIR`) |
+| Szablony społeczności | `/danaco-nexus/danaco-cache/packages/nuclei-templates` (zmienna `NUCLEI_TEMPLATES_DIR`) |
 | Pamięć podręczna | `/danaco-nexus/danaco-cache/konta/<konto>/xdg/nuclei` |
 | Test działania | `nuclei -version` |
 
 `/danaco-nexus/danaco-programs` jest szafką tylko do odczytu. Własne szablony i wyniki trzymaj w katalogu projektu
 albo w `$TMPDIR`. Szablony społeczności aktualizuje administrator poleceniem
-`git -C /danaco-nexus/danaco-cache/nuclei-templates pull`, nie sam program.
+`git -C /danaco-nexus/danaco-cache/packages/nuclei-templates pull`, nie sam program.
 
 ## Krytyczna pułapka: opcja duc
 
@@ -430,7 +430,7 @@ jest krytyczny niezależnie od `severity` w szablonie.
 ## Najczęstsze pytania
 
 **Czy mogę użyć szablonów społeczności?**
-Tak. Leżą w `/danaco-nexus/danaco-cache/nuclei-templates` i są widoczne bez `-t`. Zawężaj je `-tags`,
+Tak. Leżą w `/danaco-nexus/danaco-cache/packages/nuclei-templates` i są widoczne bez `-t`. Zawężaj je `-tags`,
 `-severity` albo `-id`, bo pełny zestaw to tysiące żądań do celu.
 
 **Dlaczego skan nie zgłasza nic, a wiem, że plik jest dostępny?**

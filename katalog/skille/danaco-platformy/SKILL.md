@@ -23,7 +23,7 @@ i nie twierdź, że czegoś nie da się zbudować, zanim nie uruchomisz `danaco-
 |---|---|
 | polecenie | `danaco-platformy` → `kod/platformy-budowy/danaco-platformy` (bash) |
 | wywołania | bez opcji: mapa (kolumna STAN = `?`); `--sprawdz`: próby + mapa ze stanem (~27 s); `--pelny`: także `.NET win-x64` (pobiera pakiety); `--json`: ostatni zapis |
-| zapis stanu | `/danaco-nexus/danaco-cache/platformy-budowy/stan-<konto>.json` (data, konto, host, platformy) |
+| zapis stanu | `/danaco-nexus/danaco-cache/build/platforms/stan-<konto>.json` (data, konto, host, platformy) |
 | kody wyjścia | 0; `--json` bez zapisu — 1; nieznana opcja — 2 |
 | wynik 10.10.2026 | wszystko „tak” poza: Rust Windows i Tauri/RN Android „warunkowo”, iOS i aplikacje macOS „zdalnie” |
 
@@ -50,7 +50,7 @@ nice -n 10 danaco-platformy --sprawdz > stan.txt 2>&1
 grep -E 'Go windows/amd64: OK|Go darwin/arm64: OK|Stan zapisany' stan.txt
 # oczekiwane: Go windows/amd64: OK
 # oczekiwane: Go darwin/arm64: OK
-# oczekiwane: Stan zapisany: /danaco-nexus/danaco-cache/platformy-budowy/stan-
+# oczekiwane: Stan zapisany: /danaco-nexus/danaco-cache/build/platforms/stan-
 ```
 
 Próby idą w `$TMPDIR`: budowy krzyżowe Go dla windows/amd64, windows/arm64, darwin/arm64,

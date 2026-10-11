@@ -23,7 +23,7 @@ Advisory, bazy dystrybucji) i sprawdza pliki konfiguracyjne regułami Rego. Cele
 |---|---|
 | polecenie | `trivy` → `/danaco-nexus/danaco-programs/bezpieczenstwo/trivy` |
 | baza CVE | `$XDG_CACHE_HOME/trivy/db` konta (1,4 GB), aktualizowana z `mirror.gcr.io`, gdy minie `NextUpdate`; stan: `trivy --version` (`UpdatedAt`) |
-| wspólna kopia | `/danaco-nexus/danaco-cache/trivy` — tylko do odczytu i nieaktualna (30.09.2026); używaj jej wyłącznie bez sieci: `--cache-dir /danaco-nexus/danaco-cache/trivy --skip-db-update`, przy `image` także `--cache-backend memory` |
+| wspólna kopia | `/danaco-nexus/danaco-cache/packages/trivy` — tylko do odczytu i nieaktualna (30.09.2026); używaj jej wyłącznie bez sieci: `--cache-dir /danaco-nexus/danaco-cache/packages/trivy --skip-db-update`, przy `image` także `--cache-backend memory` |
 | czas | `fs` 0,2 s, `config` 1,9 s, obraz Debiana 1,2 s (baza już pobrana) |
 | kody wyjścia | domyślnie **zawsze 0**; `--exit-code 1` daje 1, gdy po filtrach coś zostało |
 

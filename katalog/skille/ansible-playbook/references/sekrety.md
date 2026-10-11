@@ -14,7 +14,7 @@ temat: "Sekrety w Ansible: Vault, plik 0600, no_log, diff false; co ujawnia wyni
 
 | Źródło | Kiedy | Zapis |
 |---|---|---|
-| plik 0600 na maszynie sterującej | sekret serwera Danaco (`/<serwer>/danaco-config/secrets/...`) | `lookup('ansible.builtin.file', ścieżka)` z `no_log` |
+| plik 0600 na maszynie sterującej | sekret serwera Danaco (`/etc/danaco/secrets/...`) | `lookup('ansible.builtin.file', ścieżka)` z `no_log` |
 | zmienna z `ansible-vault` | sekret wersjonowany razem z projektem | `encrypt_string` do `group_vars/<grupa>/sekrety.yml` |
 | plik zaszyfrowany całościowo | klucz prywatny, certyfikat | `ansible-vault encrypt`, `copy` odszyfrowuje przy wdrożeniu |
 

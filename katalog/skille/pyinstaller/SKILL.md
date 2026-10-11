@@ -173,7 +173,7 @@ printf 'import tomli_w\nprint(tomli_w.dumps({"wersja": 2}).strip())\n' > konfig.
 # oczekiwane: wersja = 2
 ```
 
-Pakiety pobierane są z PyPI albo ze wspólnej pamięci `/danaco-nexus/danaco-cache/uv`. W projekcie
+Pakiety pobierane są z PyPI albo ze wspólnej pamięci `/danaco-nexus/danaco-cache/packages/uv`. W projekcie
 z `pyproject.toml`: `uv add --dev pyinstaller` i `uv run pyinstaller …` — wersje z `uv.lock` dają
 powtarzalną budowę, a interpreter 3.13 z uv utrzymuje niski wymóg glibc.
 

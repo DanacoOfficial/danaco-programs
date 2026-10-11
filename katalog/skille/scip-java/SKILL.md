@@ -2,7 +2,7 @@
 name: scip-java
 description: "Buduje indeks SCIP projektów Java, Kotlin i Scala przez kompilację z wtyczką semanticdb: Maven, Gradle, sbt albo sam javac według pliku scip-java.json; definicje, odwołania, nadpisania metod i dokumentacja zapisane w index.scip do odczytu poleceniem scip albo przez Sourcegraph. Używaj zawsze, gdy pada „zbuduj indeks kodu Javy albo Kotlina”, „gdzie jest używana ta klasa w całym repozytorium”, „mapa odwołań projektu Maven lub Gradle przed refaktoryzacją”, także przy zasilaniu narzędzi analizy kodu. Nawigację na żywo daje jdtls, kompilację mvn i gradle, odczyt indeksu scip, szukanie tekstu rg."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/scip-java, JDK 21); projekty Maven i Gradle pobierają zależności i wtyczkę przez sieć do /danaco-nexus/danaco-cache/maven; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/scip-java, JDK 21); projekty Maven i Gradle pobierają zależności i wtyczkę przez sieć do /danaco-nexus/danaco-cache/packages/maven; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0872
   program: scip-java
@@ -24,7 +24,7 @@ Kod, który się nie kompiluje, nie trafi do indeksu.
 | wydanie | scip-java 0.13.1; `--version` wypisuje `0.0.0-SNAPSHOT` (tak zbudowana binarka, nie usterka) |
 | JDK | 21 (`/danaco-nexus/danaco-programs/kod/java/jdk-21`) |
 | narzędzia budowania | rozpoznaje `pom.xml`, `build.gradle(.kts)`, `build.sbt`, `scip-java.json`; wymusza `--build-tool` |
-| repozytorium Maven | wspólne `/danaco-nexus/danaco-cache/maven` (zapis dla kont admin i agent) |
+| repozytorium Maven | wspólne `/danaco-nexus/danaco-cache/packages/maven` (zapis dla kont admin i agent) |
 | czas | `scip-java.json` około 3 s, mały projekt Maven około 14 s |
 
 Kiedy co innego: nawigacja na żywo — `jdtls`; sama kompilacja i testy — `mvn`, `gradle`; odczyt
@@ -64,10 +64,10 @@ scip stats --from index.scip 2>/dev/null | grep '"documents"'
 # oczekiwane: "documents": 1
 ```
 
-Maven pobiera wtyczki i zależności do `/danaco-nexus/danaco-cache/maven`. Dla izolacji wydania
+Maven pobiera wtyczki i zależności do `/danaco-nexus/danaco-cache/packages/maven`. Dla izolacji wydania
 klienta albo w piaskownicy Nexusa (repozytorium tylko do odczytu) ustaw własne repozytorium z
 wspólnym jako ogonem tylko do odczytu:
-`MAVEN_OPTS="-Dmaven.repo.local=$PWD/.m2repo -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven"`.
+`MAVEN_OPTS="-Dmaven.repo.local=$PWD/.m2repo -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/packages/maven"`.
 
 ### Pośrednie pliki semanticdb
 
@@ -88,7 +88,7 @@ przy diagnozie, którego pliku brakuje w indeksie.
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | brak indeksu, `BUILD FAILURE` | błąd kompilacji projektu | najpierw `mvn -q compile` / `gradle compileJava` i naprawa |
-| `AccessDeniedException: …/danaco-cache/maven` | repozytorium bez prawa zapisu (piaskownica, obce konto) | `MAVEN_OPTS` z własnym `maven.repo.local` |
+| `AccessDeniedException: …/danaco-cache/packages/maven` | repozytorium bez prawa zapisu (piaskownica, obce konto) | `MAVEN_OPTS` z własnym `maven.repo.local` |
 | pierwsze uruchomienie długie albo pada bez sieci | pobieranie wtyczki semanticdb i zależności | uruchom raz z siecią; potem działa z pamięci |
 | `--version` 0.0.0-SNAPSHOT | sposób zbudowania binarki | wersja wydania to 0.13.1 |
 | wiele modułów Gradle, indeks niepełny | moduły bez kompilacji w zadaniu | `--build-tool gradle`, sprawdź `scip stats` |

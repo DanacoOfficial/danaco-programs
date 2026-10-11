@@ -24,7 +24,7 @@ przelicza je na nowo — w istniejącym projekcie zawsze `install`.
 | polecenie | `composer` → nakładka `bin/composer` → `kod/php/program/usr/bin/composer` uruchamiany przez `bin/php` |
 | wersja | Composer 2.9.5, PHP 8.5.4 (ten sam interpreter i rozszerzenia co `php`) |
 | `COMPOSER_HOME` | `/danaco-nexus/danaco-cache/konta/<konto>/composer` (konfiguracja globalna) |
-| pamięć pakietów | `/danaco-nexus/danaco-cache/composer` (wspólna dla kont) |
+| pamięć pakietów | `/danaco-nexus/danaco-cache/packages/composer` (wspólna dla kont) |
 | sieć | `install`/`require`/`update`/`audit` łączą się z repo.packagist.org; repozytoria `path` działają offline |
 
 ## Przepisy

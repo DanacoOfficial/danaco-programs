@@ -3,5 +3,5 @@
 # Bazelisk: uruchamia wersje Bazel zapisana w projekcie (.bazelversion).
 export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"; export PATH="$JAVA_HOME/bin:$PATH"
 # Wspolna pamiec pobranych wersji Bazela (w piaskownicy run_program tylko do odczytu, bez sieci).
-export BAZELISK_HOME="${BAZELISK_HOME:-/danaco-nexus/danaco-cache/bazelisk}"
+export BAZELISK_HOME="${BAZELISK_HOME:-/danaco-nexus/danaco-cache/build/bazelisk}"
 exec /danaco-nexus/danaco-programs/kod/bazelisk/program/bazelisk "$@"

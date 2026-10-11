@@ -36,7 +36,7 @@ TypeScript wprost, ale typów nie sprawdza — to robi `tsc --noEmit`.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/node` → `kod/node/bin/node` (dowiązanie, plik 150 MB) |
 | wersja | `v26.8.2`, `process.release.lts` puste (gałąź Current), ABI modułów `147` |
-| pamięć kompilacji V8 | `NODE_COMPILE_CACHE=/danaco-nexus/danaco-cache/node` z `/etc/profile.d/51-danaco-cache.sh` |
+| pamięć kompilacji V8 | `NODE_COMPILE_CACHE=/danaco-nexus/danaco-cache/build/node` z `/etc/profile.d/51-danaco-cache.sh` |
 | pakiety globalne | `kod/node/lib/node_modules` (eslint, vite, pnpm, typescript i inne) — tylko do odczytu, `root:root` |
 | rdzenie | `os.availableParallelism()` = 32, bez GPU |
 

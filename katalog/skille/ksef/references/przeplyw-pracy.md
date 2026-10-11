@@ -50,7 +50,7 @@ na każdą z osobna.
 
 `HOME` na katalog zadania, `KSEF_CLI_TOKEN_STORE_KEY` ustawiony, token tylko w zmiennej `KSEF_TOKEN`
 (SKILL.md, rozdział „Przygotowanie sesji”). Token TEST: `ksef-narzedzia test-token --zapisz plik`. Tokenów
-produkcyjnych klienta nie ma w `/danaco-nexus/danaco-config/secrets/api/` (brak pliku poświadczeń KSeF w wykazie
+produkcyjnych klienta nie ma w `/etc/danaco/secrets/api/` (brak pliku poświadczeń KSeF w wykazie
 sekretów); klient podaje własny, a Ty czytasz go z pliku 0600, nigdy z argumentu.
 
 ## Odpowiedź KSeF: co czytać

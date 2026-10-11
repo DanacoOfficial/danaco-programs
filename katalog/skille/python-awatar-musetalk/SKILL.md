@@ -27,7 +27,7 @@ także na zmianę treści wypowiedzi.
 | polecenie | `python-awatar-musetalk` = Python 3.10 środowiska MuseTalk (torch 2.2.2+cpu, mmpose 1.3.2, diffusers 0.30.2) |
 | program | `/danaco-nexus/danaco-programs/wideo/awatary/musetalk/program` (tylko do odczytu; uruchamianie z tego katalogu) |
 | modele | `program/models` → `/danaco-nexus/danaco-programs/modele/wideo/musetalk` (`musetalkV15`, `sd-vae`, `whisper`, `dwpose`, `face-parse-bisent`) |
-| detektor twarzy | `s3fd-619a316812.pth` w `/danaco-nexus/danaco-cache/torch/hub/checkpoints` (pobierany przy pierwszym użyciu) |
+| detektor twarzy | `s3fd-619a316812.pth` w `/danaco-nexus/danaco-cache/models/torch/hub/checkpoints` (pobierany przy pierwszym użyciu) |
 | wejście | film (`.mp4 .mov .avi .mkv`), zdjęcie (`.jpg .png .bmp .tif`) albo katalog klatek `0.png, 1.png…`; nagranie dowolne dla librosa |
 | wynik | `wyniki/v15/<nazwa>.mp4`, rozdzielczość wejścia, dźwięk z nagrania |
 

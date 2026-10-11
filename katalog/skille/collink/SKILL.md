@@ -213,7 +213,7 @@ grep -o 'Total volume of gamut' gamut.txt
 # powód: trwa około 91 s na małych profilach i może zbliżyć się do limitów czasu na większych; uruchamiaj tylko świadomie
 S=/usr/share/color/icc/sRGB-v2-magic.icc
 P=/usr/share/color/icc/PSO_Uncoated_ISO12647_bas.ICC
-flock /danaco-nexus/danaco-cache/blokady/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G "$S" "$P" link-gamut.icc
+flock /danaco-nexus/danaco-cache/system/locks/ciezki-proces.lock nice -n 19 ionice -c3 timeout 900 collink -v0 -qm -ip -G "$S" "$P" link-gamut.icc
 ```
 
 ### Przepis 13: wiele obrazów jednym linkiem

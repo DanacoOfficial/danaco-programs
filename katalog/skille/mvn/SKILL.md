@@ -2,7 +2,7 @@
 name: mvn
 description: "Buduje, testuje i pakuje projekty Java opisane plikiem pom.xml (Apache Maven 3.9.12 na JDK 21): cykl validate–compile–test–package–verify–install, testy JUnit przez surefire, drzewo zależności, praca offline ze wspólnego repozytorium serwera. Używaj zawsze, gdy projekt ma pom.xml albo pada „zbuduj projekt Maven”, „mvn test”, „dlaczego testy nie przechodzą”, „drzewo zależności”, „konflikt wersji bibliotek”, „zbuduj JAR albo WAR aplikacji Spring”, także gdy użytkownik nie wymienia mvn."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/mvn, Maven w /danaco-nexus/danaco-programs/kod/maven/program, JDK 21); repozytorium lokalne /danaco-nexus/danaco-cache/maven; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/mvn, Maven w /danaco-nexus/danaco-programs/kod/maven/program, JDK 21); repozytorium lokalne /danaco-nexus/danaco-cache/packages/maven; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
   danaco-id: danaco-id-0790
   program: mvn
@@ -14,7 +14,7 @@ metadata:
 # mvn — Apache Maven
 
 Nakładka `/danaco-nexus/danaco-programs/bin/mvn` uruchamia Maven 3.9.12 na JDK 21 i pilnuje
-repozytorium lokalnego: `MAVEN_OPTS=-Dmaven.repo.local=/danaco-nexus/danaco-cache/maven`
+repozytorium lokalnego: `MAVEN_OPTS=-Dmaven.repo.local=/danaco-nexus/danaco-cache/packages/maven`
 (z `/etc/profile.d`, zapasowo w nakładce). To wspólne repozytorium serwera — są w nim już
 m.in. JUnit 5.11.0, surefire 3.3.0, compiler 3.13.0, jar 3.4.x, dependency 3.7.0, więc typowy
 projekt buduje się **offline** (`-o`). Domyślne `~/.m2` jest niedostępne (`~` zamknięty do zapisu).

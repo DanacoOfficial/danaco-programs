@@ -37,7 +37,7 @@ ale tylko on uruchomi reguły z informacją o typach, reguły wtyczek projektu i
 | polecenie | `/danaco-nexus/danaco-programs/bin/eslint` → `kod/node/lib/node_modules/eslint/bin/eslint.js` |
 | wersja | `v10.12.0` (Node v26.8.2) |
 | wtyczki obok | **brak**: globalnie nie ma `@eslint/js`, `globals`, `typescript-eslint` ani wtyczek React |
-| instalacja wtyczek | w projekcie: `scripts/przygotuj-eslint.sh` (npm, sieć działa, ok. 5–9 s); pamięć npm `/danaco-nexus/danaco-cache/npm` |
+| instalacja wtyczek | w projekcie: `scripts/przygotuj-eslint.sh` (npm, sieć działa, ok. 5–9 s); pamięć npm `/danaco-nexus/danaco-cache/packages/npm` |
 | rejestr | dział `kod`, `obowiazkowy_dla: kod, web`, `w_bramce: true` |
 
 Konfiguracja importuje moduły względem własnego położenia, więc wtyczki muszą być w `node_modules`

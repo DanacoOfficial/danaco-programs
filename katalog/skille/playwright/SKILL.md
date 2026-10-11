@@ -24,7 +24,7 @@ implementację.
 |---|---|
 | polecenie | `playwright` → `/danaco-nexus/danaco-programs/bin/playwright` → `kod/node/bin/playwright` (globalny pakiet `playwright` i `@playwright/test` 1.63.0) |
 | silniki | `/danaco-nexus/danaco-programs/web/playwright`: `chromium-1243`, `chromium_headless_shell-1243`, `firefox-1543`, `webkit-2359`, `ffmpeg-1011` |
-| `PLAYWRIGHT_BROWSERS_PATH` | z pam_env `/danaco-nexus/danaco-cache/playwright` (tylko Chromium); nakładka przestawia ją na pełny zestaw, lokalne `node_modules/.bin/playwright` — nie |
+| `PLAYWRIGHT_BROWSERS_PATH` | z pam_env `/danaco-nexus/danaco-cache/browsers/playwright` (tylko Chromium); nakładka przestawia ją na pełny zestaw, lokalne `node_modules/.bin/playwright` — nie |
 | moduł w testach | globalny przez `NODE_PATH=/danaco-nexus/danaco-programs/kod/node/lib/node_modules` (CommonJS) albo lokalny `@playwright/test@1.63.0` (`scripts/przygotuj-projekt.sh`) |
 | bez ekranu | `codegen`, `--headed`, `--ui`, `show-trace` nie mają sensu; ślad czytaj `playwright trace …` |
 

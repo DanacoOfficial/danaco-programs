@@ -7701,7 +7701,7 @@
       "nazwa": "qwen3",
       "dzial": "ai",
       "stan": "aktywny",
-      "zrodlo_skilla": "qwen-image-edit"
+      "zrodlo_skilla": "qwen3"
     },
     "danaco-id-1279": {
       "typ": "program",

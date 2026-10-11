@@ -22,7 +22,7 @@ rozwiązanymi typami i zapisuje każde wystąpienie symbolu z rolą, a dla typó
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | wersja | scip-go 0.2.7 |
-| toolchain | `go version go1.26.0`; `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod`, `GOPROXY=https://proxy.golang.org,direct` |
+| toolchain | `go version go1.26.0`; `GOMODCACHE=/danaco-nexus/danaco-cache/packages/go-mod`, `GOPROXY=https://proxy.golang.org,direct` |
 | podpolecenia | `index` (domyślne), `packages`, `missing` |
 | wynik | `index.scip` w bieżącym katalogu (`-o PLIK`, `-o -` na stdout) |
 

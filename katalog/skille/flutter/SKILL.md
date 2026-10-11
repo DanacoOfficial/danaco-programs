@@ -47,7 +47,7 @@ Ogólną wiedzę o wyglądzie (typografia, siatka, kolor APCA, ruch) ma `tailwin
 | polecenie | `flutter` → nakładka na SDK `/danaco-nexus/danaco-programs/kod/flutter` (stable 3.47.5, Dart 3.13.4) |
 | Android | SDK `kod/android/sdk` (build-tools 35/36, android-36, NDK 28.2), JDK 21 |
 | zapis | SDK tylko do odczytu; nakładka zakłada warstwę zapisu konta (`references/android-wydanie.md`) |
-| pamięć pub | `PUB_CACHE=/danaco-nexus/danaco-cache/pub`; `create --offline`, nowe pakiety wymagają sieci |
+| pamięć pub | `PUB_CACHE=/danaco-nexus/danaco-cache/packages/pub`; `create --offline`, nowe pakiety wymagają sieci |
 | kroje | `/danaco-nexus/danaco-programs/zasoby/kroje` (np. `Figtree[wght].ttf`, 62 KB, polskie znaki) |
 | urządzenia | brak; zrzuty ekranu aplikacji: złote zrzuty, emulator przez `android-emulator`; web: `-d web-server` |
 | czasy szablonu | `create` 4 s, `analyze` 5–30 s, 14 testów ze zrzutami 4 s |

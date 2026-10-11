@@ -1,6 +1,6 @@
 ---
 name: npx24
-description: "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powłoce z Node 24 w PATH. Używaj zawsze, gdy kreator albo narzędzie npm wymaga Node 22 lub 24 (npx24 @vendure/create, gscan dla motywów Ghost), w projektach prowadzonych przez npm24 i gdy npx na Node 26 odmawia pracy."
+description: "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powłoce z Node 24 w PATH. Używaj zawsze, gdy kreator albo narzędzie npm wymaga Node 22 lub 24 (npx24 @vendure/create, gscan dla motywów Ghost), w projektach prowadzonych przez npm24 i gdy npx na Node 26 odmawia pracy."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -32,7 +32,7 @@ narzędzie i każde `node` wywołane w jego wnętrzu działa na Node 24.21 (ABI 
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/npx24` (nakładka) → `kod/node24/program/bin/npx` |
 | wersja | `11.19.0`, Node `v24.21.0` |
-| pamięć | `/danaco-nexus/danaco-cache/npm`, pakiety jednorazowe w `_npx/` (wspólne z `npx`) |
+| pamięć | `/danaco-nexus/danaco-cache/packages/npm`, pakiety jednorazowe w `_npx/` (wspólne z `npx`) |
 
 ## 3. Zasady pracy
 

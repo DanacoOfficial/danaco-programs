@@ -5,7 +5,7 @@
 # plik: scripts/sprawdz-blobs.sh
 # Sprawdzenie integralności repozytorium w cache Hugging Face BEZ sieci.
 # Nazwa pliku w blobs/ to jego skrót: 64 znaki = sha256 (pliki LFS, wagi), 40 znaków = git sha1
-# (małe pliki tekstowe). Użycie: sprawdz-blobs.sh /danaco-nexus/danaco-cache/huggingface/hub/models--ORG--NAZWA
+# (małe pliki tekstowe). Użycie: sprawdz-blobs.sh /danaco-nexus/danaco-cache/models/huggingface/hub/models--ORG--NAZWA
 set -u
 kat="${1:?podaj katalog models--ORG--NAZWA}"; zle=0; ok=0
 for b in "$kat"/blobs/*; do

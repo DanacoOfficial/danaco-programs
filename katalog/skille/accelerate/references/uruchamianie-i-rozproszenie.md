@@ -44,7 +44,7 @@ Każdy proces bierze domyślnie wszystkie rdzenie dla obliczeń torch. Przy N pr
 
 - `accelerate config default --config_file plik.yaml` zapisuje konfigurację do wskazanego pliku.
   Bez `--config_file` plik trafia do `$HF_HOME/accelerate/default_config.yaml`, czyli do wspólnej
-  pamięci podręcznej `/danaco-nexus/danaco-cache/huggingface` i zmienia zachowanie `accelerate` innym
+  pamięci podręcznej `/danaco-nexus/danaco-cache/models/huggingface` i zmienia zachowanie `accelerate` innym
   kontom — zawsze podawaj własną ścieżkę.
 - `accelerate config` bez argumentów zadaje pytania interaktywne — w zadaniu agenta nie używaj.
 - Wzorzec dla CPU: `assets/konfiguracja-cpu.yaml` (`distributed_type: 'NO'`, `use_cpu: true`,

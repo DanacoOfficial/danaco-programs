@@ -1,6 +1,6 @@
 ---
 name: uvx
-description: "Uruchamia polecenie z pakietu Pythona z PyPI w tymczasowym, izolowanym środowisku bez instalowania go w projekcie ani globalnie (uvx = uv tool run, uv 0.12.13): przypięta wersja pakiet@wersja, --from gdy polecenie ma inną nazwę niż pakiet, --with i --with-requirements dla dodatków, --python 3.10, 3.12 albo 3.13, --offline z samej pamięci /danaco-nexus/danaco-cache/uv, --isolated z pominięciem narzędzi zainstalowanych trwale. Używaj zawsze, gdy trzeba jednorazowo uruchomić narzędzie CLI napisane w Pythonie, którego nie ma w katalogu programów (pip-audit, csvkit, sqlite-utils), sprawdzić inną wersję narzędzia albo Pythona, a także przy błędzie „Failed to spawn” albo „requirements are unsatisfiable”, nawet gdy użytkownik nie wymienia uvx. Projekty i skrypty z zależnościami prowadzi uv, narzędzia npm uruchamia npx."
+description: "Uruchamia polecenie z pakietu Pythona z PyPI w tymczasowym, izolowanym środowisku bez instalowania go w projekcie ani globalnie (uvx = uv tool run, uv 0.12.13): przypięta wersja pakiet@wersja, --from gdy polecenie ma inną nazwę niż pakiet, --with i --with-requirements dla dodatków, --python 3.10, 3.12 albo 3.13, --offline z samej pamięci /danaco-nexus/danaco-cache/packages/uv, --isolated z pominięciem narzędzi zainstalowanych trwale. Używaj zawsze, gdy trzeba jednorazowo uruchomić narzędzie CLI napisane w Pythonie, którego nie ma w katalogu programów (pip-audit, csvkit, sqlite-utils), sprawdzić inną wersję narzędzia albo Pythona, a także przy błędzie „Failed to spawn” albo „requirements are unsatisfiable”, nawet gdy użytkownik nie wymienia uvx. Projekty i skrypty z zależnościami prowadzi uv, narzędzia npm uruchamia npx."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -22,8 +22,8 @@ jednorazowych — narzędzie potrzebne stale trafia do katalogu programów z nak
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/uvx` → `kod/python/uv/uvx`, uvx 0.12.13 |
-| pamięć pakietów | `UV_CACHE_DIR=/danaco-nexus/danaco-cache/uv` — wspólna dla kont i usług, kilkanaście GB |
-| narzędzia trwałe | `UV_TOOL_DIR=/danaco-nexus/danaco-cache/uv-narzedzia` (`uv tool install`) |
+| pamięć pakietów | `UV_CACHE_DIR=/danaco-nexus/danaco-cache/packages/uv` — wspólna dla kont i usług, kilkanaście GB |
+| narzędzia trwałe | `UV_TOOL_DIR=/danaco-nexus/danaco-cache/packages/uv-tools` (`uv tool install`) |
 | interpretery | 3.13.15, 3.12.14, 3.10.21 w `kod/python/uv/wersje` i systemowy 3.14.4; innych z kont nie doinstalujesz (`Permission denied … uv/wersje/.tmp…`) |
 | sieć | PyPI dostępne; `--offline` czyta tylko pamięć podręczną |
 

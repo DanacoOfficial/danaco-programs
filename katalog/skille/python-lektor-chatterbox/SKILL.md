@@ -24,7 +24,7 @@ Każde nagranie dostaje niesłyszalny znak wodny Perth. Głos osoby trzeciej klo
 | polecenie | `python-lektor-chatterbox` → nakładka → `/danaco-nexus/danaco-programs/dzwiek/lektor/chatterbox/srodowisko/bin/python` (Python 3.11) |
 | pakiety | `chatterbox-tts` 0.1.7, `perth` (znak wodny), `spacy_pkuseg`, `num2words`, torch CPU |
 | modele | `/danaco-nexus/danaco-programs/modele/lektor/chatterbox` (13 GB; `conds.pt` to głos domyślny) |
-| nakładka | ustawia `PKUSEG_HOME=/danaco-nexus/danaco-cache/pkuseg` — bez tego `spacy_pkuseg` pisze do zamkniętego `~/.pkuseg` i kończy się `PermissionError` |
+| nakładka | ustawia `PKUSEG_HOME=/danaco-nexus/danaco-cache/models/pkuseg` — bez tego `spacy_pkuseg` pisze do zamkniętego `~/.pkuseg` i kończy się `PermissionError` |
 | języki | `ar da de el en es fi fr he hi it ja ko ms nl no pl pt ru sv sw tr zh` |
 | wynik | WAV 24 kHz mono, ok. −19 dB średnio |
 
@@ -65,7 +65,7 @@ wav = m.generate(tekst, language_id='pl', exaggeration=0.5, cfg_weight=0.5, temp
 
 ```bash przepis
 python-lektor-chatterbox -c "import importlib.metadata as m; print('chatterbox-tts', m.version('chatterbox-tts'))"
-test -s "${PKUSEG_HOME:-/danaco-nexus/danaco-cache/pkuseg}/spacy_ontonotes.zip" && echo pkuseg-gotowy
+test -s "${PKUSEG_HOME:-/danaco-nexus/danaco-cache/models/pkuseg}/spacy_ontonotes.zip" && echo pkuseg-gotowy
 python-lektor-chatterbox -c "from chatterbox.mtl_tts import SUPPORTED_LANGUAGES as L; print('pl' in L, len(L))" 2>/dev/null
 # oczekiwane: chatterbox-tts 0.1.7
 # oczekiwane: pkuseg-gotowy

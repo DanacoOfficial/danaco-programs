@@ -38,7 +38,7 @@ Płaski kontrast (obraz bez głębi tonalnej) wychwytuje rozstęp jasności (`oc
 | mapa uwagi UNISAL | ok. 6 s na proces, ułamek sekundy na obraz |
 
 Czasy z serwera bez dużego obciążenia. Przy obciążonym serwerze kilka razy dłużej: 12 obrazów przez `ocena-obrazu.py` zajęło 4 min, a `zgodnosc.py` z trzema modelami dla trzech par ponad 5 min.
-Wagi pyiqa są we wspólnej pamięci `torch.hub` (`/danaco-nexus/danaco-cache/torch/hub/pyiqa`); wagi pozostałych modeli w `/danaco-nexus/danaco-programs/modele/ocena/`.
+Wagi pyiqa są we wspólnej pamięci `torch.hub` (`/danaco-nexus/danaco-cache/models/torch/hub/pyiqa`); wagi pozostałych modeli w `/danaco-nexus/danaco-programs/modele/ocena/`.
 
 ## API w Pythonie
 

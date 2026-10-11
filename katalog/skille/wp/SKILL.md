@@ -14,7 +14,7 @@ metadata:
 # wp — WordPress i WooCommerce przez WP-CLI
 
 `wp` to WP-CLI 2.12.0 (`wp-cli.phar` na `/usr/bin/php8.5`, pamięć podręczna w
-`/danaco-nexus/danaco-cache/wp-cli`). Szablon `aplikacje/woocommerce/program/wordpress` to gotowy
+`/danaco-nexus/danaco-cache/packages/wp-cli`). Szablon `aplikacje/woocommerce/program/wordpress` to gotowy
 rdzeń WordPress 7.1.2 po polsku z pobraną, nieaktywną wtyczką WooCommerce i bez `wp-config.php` —
 stan „gotowe do postawienia”. Całą resztę (konfiguracja, instalacja, wtyczki, produkty) robi WP-CLI,
 bez kreatora w przeglądarce.

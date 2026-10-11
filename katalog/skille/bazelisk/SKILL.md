@@ -21,7 +21,7 @@ działają bez zmian. Ten plik opisuje Bazel 9 tak, jak zachowuje się tutaj.
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `bazelisk` i `bazel` → nakładka z JDK 21 i `BAZELISK_HOME=/danaco-nexus/danaco-cache/bazelisk` (wspólne pobrane wersje) |
+| polecenie | `bazelisk` i `bazel` → nakładka z JDK 21 i `BAZELISK_HOME=/danaco-nexus/danaco-cache/build/bazelisk` (wspólne pobrane wersje) |
 | wersje | Bazelisk v1.29.0, Bazel 9.2.0 (w pamięci; inne wersje pobiera z `releases.bazel.build`) |
 | wyniki budowy | `output_base` w `/danaco-nexus/danaco-cache/konta/<konto>/xdg/bazel/_bazel_<konto>/<skrót katalogu>` |
 | czasy | pierwsza budowa projektu próbnego 6–7 s (17 akcji), ponowna — ułamek sekundy |

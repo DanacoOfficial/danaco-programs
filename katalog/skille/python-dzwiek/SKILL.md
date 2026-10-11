@@ -29,7 +29,7 @@ metadata:
 
 Lekkie operacje trwają sekundy. Modele (separacja, beat_this) uruchamiaj pojedynczo z
 `OMP_NUM_THREADS=4 nice -n 10 timeout …`. Punkt kontrolny beat_this leży w
-`/danaco-nexus/danaco-cache/torch/hub/checkpoints/beat_this-final0.ckpt` (`TORCH_HOME` ustawione).
+`/danaco-nexus/danaco-cache/models/torch/hub/checkpoints/beat_this-final0.ckpt` (`TORCH_HOME` ustawione).
 
 ## Kiedy `python-dzwiek`, a kiedy inny program
 

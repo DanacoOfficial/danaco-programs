@@ -24,7 +24,7 @@ asercja; NO_COVERAGE to kod, którego żaden test nie wykonuje.
 | polecenie | `pitest` → nakładka: `java -cp kod/pitest/program/lib/*:$PITEST_CP …MutationCoverageReport` |
 | wersja | PIT 1.30.0, pitest-junit5-plugin 1.2.3, JDK 21 (`JAVA_HOME` nakładki) |
 | ścieżka klas | **zmienna `PITEST_CP`**: klasy projektu, klasy testów i jary JUnit 5 (dwukropkami) |
-| JUnit 5 | brak w pitest — jary z pamięci Maven: `/danaco-nexus/danaco-cache/maven/org/junit/…` (5.11.0, platform 1.11.0, opentest4j 1.3.0, apiguardian 1.1.2) |
+| JUnit 5 | brak w pitest — jary z pamięci Maven: `/danaco-nexus/danaco-cache/packages/maven/org/junit/…` (5.11.0, platform 1.11.0, opentest4j 1.3.0, apiguardian 1.1.2) |
 | kody wyjścia | 0; 1 wynik poniżej progu (`RuntimeException: Mutation score of N is below threshold`) |
 | czas | klasa z 16 mutantami ok. 4 s |
 

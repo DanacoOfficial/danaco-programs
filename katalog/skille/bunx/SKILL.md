@@ -1,6 +1,6 @@
 ---
 name: bunx
-description: "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje pakiet, gdy polecenie ma inną nazwę, --no-install zabrania pobierania. Używaj zawsze, gdy w projekcie Bun trzeba jednorazowo uruchomić narzędzie albo kreator z npm, przyspieszyć narzędzie CLI uruchomieniem pod Bun albo gdy bunx uruchamia Node zamiast Bun, także gdy użytkownik nie wymienia bunx. W projektach npm używaj npx, w pnpm pnpx, narzędzi Pythona uvx."
+description: "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/packages/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje pakiet, gdy polecenie ma inną nazwę, --no-install zabrania pobierania. Używaj zawsze, gdy w projekcie Bun trzeba jednorazowo uruchomić narzędzie albo kreator z npm, przyspieszyć narzędzie CLI uruchomieniem pod Bun albo gdy bunx uruchamia Node zamiast Bun, także gdy użytkownik nie wymienia bunx. W projektach npm używaj npx, w pnpm pnpx, narzędzi Pythona uvx."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -21,7 +21,7 @@ a gdy go tam nie ma — pobiera pakiet do wspólnej pamięci Bun i uruchamia go 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/bunx` → `kod/bun/aktualna/bun` (Bun 1.4.2) |
-| pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/bun/install/cache` z `/etc/profile.d/51-danaco-cache.sh` |
+| pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/packages/bun/install/cache` z `/etc/profile.d/51-danaco-cache.sh` |
 | sieć | rejestr npmjs.org dostępny |
 | opcje | `--bun`, `-p/--package`, `--no-install`, `--verbose`, `--silent` (pomoc `bunx --help`) |
 

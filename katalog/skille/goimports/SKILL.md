@@ -24,7 +24,7 @@ zgadywaniem po nazwie pakietu — ten plik mówi, gdzie zgadywanie zawodzi.
 | polecenie | `goimports` → `/danaco-nexus/danaco-programs/kod/go/narzedzia/goimports` |
 | wersja | brak `--version`; `go version -m $(readlink -f $(command -v goimports))` → `golang.org/x/tools v0.50.0`, go1.26.0 |
 | kody wyjścia | 0 sukces, **także gdy `-l` lub `-d` coś wypisały**; 2 błąd składni albo nieistniejąca ścieżka |
-| pamięć modułów | wspólna `/danaco-nexus/danaco-cache/go-mod` — goimports widzi w niej moduły, których projekt nie używa |
+| pamięć modułów | wspólna `/danaco-nexus/danaco-cache/packages/go-mod` — goimports widzi w niej moduły, których projekt nie używa |
 
 ## Kiedy goimports, a kiedy inny program
 

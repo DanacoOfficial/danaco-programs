@@ -22,7 +22,7 @@ pakietów z logiką wspólną dla aplikacji Flutter oraz do kontroli kodu (forma
 |---|---|
 | polecenie | `dart` → `/danaco-nexus/danaco-programs/kod/flutter/bin/dart` (Dart 3.13.4 stable, linux_x64) |
 | stan narzędzi | nakładka przenosi `HOME` do `$DANACO_KONTO/flutter-dom`, gdy dom jest zamknięty |
-| pakiety | `PUB_CACHE=/danaco-nexus/danaco-cache/pub`; `dart pub get --offline` rozwiązuje pakiety z tej pamięci |
+| pakiety | `PUB_CACHE=/danaco-nexus/danaco-cache/packages/pub`; `dart pub get --offline` rozwiązuje pakiety z tej pamięci |
 | kompilacja | `compile exe` tylko dla Linux x86_64 (bez kompilacji skrośnej), plik ok. 6 MB |
 
 ## Kiedy dart, a kiedy inny program

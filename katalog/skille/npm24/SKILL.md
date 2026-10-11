@@ -1,6 +1,6 @@
 ---
 name: npm24
-description: "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/npm i przeglądem skryptów instalacyjnych zależności (install-scripts ls, approve). Używaj zawsze, gdy projekt wymaga Node 22 albo 24 (engines.node, Ghost, Vendure, Umami, Cal.com, Plane), gdy npm zgłasza EBADENGINE albo moduły natywne mają zły NODE_MODULE_VERSION."
+description: "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/packages/npm i przeglądem skryptów instalacyjnych zależności (install-scripts ls, approve). Używaj zawsze, gdy projekt wymaga Node 22 albo 24 (engines.node, Ghost, Vendure, Umami, Cal.com, Plane), gdy npm zgłasza EBADENGINE albo moduły natywne mają zły NODE_MODULE_VERSION."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -33,7 +33,7 @@ a nie domyślny Node 26.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/npm24` (nakładka) → `kod/node24/program/bin/npm` |
 | wersja | `11.19.0`, Node `v24.21.0` |
-| pamięć | `npm_config_cache=/danaco-nexus/danaco-cache/npm` — wspólna z `npm` (zamierzone, bez dublowania pobrań) |
+| pamięć | `npm_config_cache=/danaco-nexus/danaco-cache/packages/npm` — wspólna z `npm` (zamierzone, bez dublowania pobrań) |
 | `PATH` skryptów | `kod/node24/program/bin` na początku |
 
 ## 3. Zasady pracy
@@ -45,7 +45,7 @@ a nie domyślny Node 26.
    (`npm warn install-scripts`). Przejrzyj je `npm24 install-scripts ls`, zatwierdź
    `npm24 install-scripts approve P` (wpis `allowScripts` w `package.json`) albo odrzuć `deny P`.
 4. `EBADENGINE` przy `npm install` to sygnał, że projekt należy prowadzić przez `npm24`.
-5. Nie ustawiaj osobnej pamięci dla `npm24` i nie czyść `/danaco-nexus/danaco-cache/npm` w całości —
+5. Nie ustawiaj osobnej pamięci dla `npm24` i nie czyść `/danaco-nexus/danaco-cache/packages/npm` w całości —
    korzystają z niej wszystkie konta.
 
 ## 4. Przepisy
@@ -62,7 +62,7 @@ npm24 config get cache
 # oczekiwane: 11.19.0
 # oczekiwane: v24.21.0
 # oczekiwane: 137
-# oczekiwane: /danaco-nexus/danaco-cache/npm
+# oczekiwane: /danaco-nexus/danaco-cache/packages/npm
 ```
 
 ### Przepis 2: `EBADENGINE` przy zwykłym npm, czysta instalacja przez npm24

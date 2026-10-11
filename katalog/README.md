@@ -17,7 +17,7 @@ skille/<nazwa>/        pełne instrukcje programu (SKILL.md) - wpis wskazuje je 
         |  zbuduj_indeks.py
         v
 katalog/INDEKS.md           pełny indeks z opisami (dowiązanie /danaco-nexus/danaco-programs/INDEKS.md)
-katalog/sciezki.sh          PATH programów: /danaco-nexus/danaco-services/claude-code/bin i /danaco-nexus/danaco-programs/bin (+ wyjątek python)
+katalog/sciezki.sh          PATH programów: /danaco-nexus/danaco-services/code-cli/bin i /danaco-nexus/danaco-programs/bin (+ wyjątek python)
 ```
 
 ## Działy

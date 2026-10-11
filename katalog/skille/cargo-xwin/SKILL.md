@@ -13,11 +13,13 @@ metadata:
 
 # cargo-xwin — Rust dla Windows MSVC z Linuksa
 
-cargo-xwin 0.23.1 ustawia dla celu `x86_64-pc-windows-msvc` linker `lld-link`, nagłówki i biblioteki SDK oraz runner `wine`. Cel `rust-std` dla MSVC jest zainstalowany w toolchainie serwera. SDK leży w `$XDG_CACHE_HOME/cargo-xwin` konta (na koncie admin: `/danaco-nexus/danaco-cache/konta/admin/xdg/cargo-xwin`, ok. 1,1 GB); każde konto pobiera je osobno przy pierwszym buildzie.
+cargo-xwin 0.23.1 ustawia dla celu `x86_64-pc-windows-msvc` linker `lld-link`, nagłówki i biblioteki SDK oraz program uruchamiający `wine`. Cel `rust-std` dla MSVC jest już zainstalowany w łańcuchu narzędzi serwera, więc nie trzeba go dociągać osobno. Pobrany zestaw bibliotek leży w pamięci podręcznej konta, w katalogu `$XDG_CACHE_HOME/cargo-xwin` (na koncie admin: `/danaco-nexus/danaco-cache/konta/admin/xdg/cargo-xwin`, około 1,1 GB); każde konto pobiera go osobno przy pierwszej budowie, a później korzysta z gotowej kopii.
+
+Dzięki temu całą pracę związaną z wydaniem programu dla Windows wykonujesz na Linuksie, bez przełączania się na odrębną maszynę. Pamiętaj jednak, że zbudowanie pliku to nie to samo co pewność, że zadziała on u odbiorcy — tę pewność daje dopiero próba na docelowym systemie oraz świadomy wybór sposobu dołączenia bibliotek środowiska uruchomieniowego.
 
 ## Jak to działa i czego się spodziewać
 
-Rust sam potrafi wygenerować kod dla Windows, ale do zlinkowania pliku wykonywalnego potrzebuje bibliotek środowiska uruchomieniowego Microsoftu i nagłówków systemu. cargo-xwin pobiera je jednorazowo z oficjalnych pakietów, rozkłada w pamięci podręcznej konta i podstawia zgodny z MSVC linker z LLVM. Dzięki temu nie trzeba ani maszyny z Windows, ani instalacji Visual Studio. Uruchomienie gotowego pliku na serwerze zapewnia wine — warstwa zgodności, która wykonuje program Windows bez emulacji procesora. To wystarcza do sprawdzenia logiki i testów jednostkowych, ale nie zastępuje próby na docelowym komputerze klienta.
+Rust sam potrafi wygenerować kod dla Windows, ale do połączenia pliku wykonywalnego potrzebuje bibliotek środowiska uruchomieniowego Microsoftu oraz nagłówków systemowych. cargo-xwin pobiera je jednorazowo z oficjalnych pakietów, rozkłada w pamięci podręcznej konta i podstawia zgodny z MSVC program łączący z projektu LLVM. Dzięki temu nie jest potrzebna ani osobna maszyna z Windows, ani instalacja środowiska Visual Studio, co bardzo skraca drogę od kodu źródłowego do gotowego pliku. Uruchomienie takiego pliku na serwerze zapewnia `wine` — warstwa zgodności, która wykonuje program napisany dla Windows bez udawania procesora, więc działa szybko. To w zupełności wystarcza do sprawdzenia logiki działania oraz testów jednostkowych, lecz nie zastępuje rzetelnej próby na docelowym komputerze klienta, bo różnice w ścieżkach, rejestrze i sterownikach bywają widoczne dopiero tam.
 
 ## Kiedy cargo-xwin, a kiedy inny program
 
@@ -30,6 +32,8 @@ Rust sam potrafi wygenerować kod dla Windows, ale do zlinkowania pliku wykonywa
 | test na prawdziwym Windows | strefa `windows` (`danaco-srodowisko windows …`) |
 
 ## Zasady
+
+Poniższe zasady wynikają z różnicy między samym zbudowaniem kodu a jego poprawnym uruchomieniem u odbiorcy. Pierwsza dotyczy świadomego wskazania celu, kolejne — środowiska uruchomieniowego oraz bibliotek, których brak na komputerze klienta najczęściej kończy się odmową uruchomienia programu.
 
 - `cargo xwin build|run|test --target x86_64-pc-windows-msvc` — bez `--target` cargo buduje dla Linuksa.
 - `run` i `test` uruchamiają `.exe` przez `wine`: wystarcza do logiki i większości API, ale ścieżki, rejestr, usługi i GUI sprawdzaj na prawdziwym Windows przed wydaniem.
@@ -76,12 +80,16 @@ objdump -p target/x86_64-pc-windows-msvc/release/xw.exe | grep -c 'VCRUNTIME140'
 
 ## Kontrola wyniku przed wydaniem
 
+Przed przekazaniem pliku klientowi sprawdź po kolei, czy rzeczywiście powstał program dla Windows, czy nie ciągnie za sobą bibliotek niedostępnych na docelowym komputerze oraz czy poprawnie działa na danych zbliżonych do rzeczywistych. Dopiero zgodność wszystkich tych punktów pozwala uznać wynik za gotowy do wydania.
+
 1. `file app.exe` — PE32+, x86-64.
 2. `objdump -p app.exe | grep 'DLL Name'` — tylko biblioteki dostępne u klienta.
 3. `cargo xwin test` i uruchomienie na danych testowych pod wine.
 4. Próba na prawdziwym Windows (strefa `windows`), suma `sha256sum`, nazwa z celem (`app-1.0-x86_64-windows.exe`).
 
 ## Pułapki
+
+Najczęstsze kłopoty biorą się z pamięci podręcznej pobranego zestawu bibliotek oraz z różnic między warstwą zgodności a prawdziwym systemem docelowym. Poniższa tabela zbiera typowe objawy wraz z ich przyczyną i sprawdzonym sposobem naprawy.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|

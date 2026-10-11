@@ -78,7 +78,7 @@ pnpm add "recharts@$V" react@19.3.0 react-dom@19.3.0 --prefer-offline
 ```
 
 Pomiar z 02.10.2026: 0,47 s i 51 MB w `node_modules` (twarde dowiązania do magazynu
-`/danaco-nexus/danaco-programs/zasoby/pnpm/store/v11`). Zasady:
+`/danaco-nexus/danaco-cache/accounts/<konto>/pnpm/store/v11`). Zasady:
 
 1. Podawaj wersje z manifestu. Bez wersji pnpm pyta rejestr o `latest`.
 2. Używaj `--prefer-offline`. Opcja `--offline` kończy się błędem `Failed to resolve ... in package mirror`,

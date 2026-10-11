@@ -30,7 +30,7 @@ Pełna lista: `python-twarze -c "import importlib.metadata as m; print(sorted((d
 
 ## Dwa uruchamiacze
 
-`python-twarze` wykonuje interpreter bez zmian (`TORCH_HOME=/danaco-nexus/danaco-cache/torch`, zapisywalny).
+`python-twarze` wykonuje interpreter bez zmian (`TORCH_HOME=/danaco-nexus/danaco-cache/models/torch`, zapisywalny).
 `danaco-twarze` ustawia dodatkowo `TORCH_HOME` i `FACEXLIB_CACHE_DIR` na `/danaco-nexus/danaco-programs/modele/twarze`
 (tylko do odczytu) oraz `NUMBA_CACHE_DIR=$TMPDIR/numba`. Pod `danaco-twarze` każde pobieranie wag kończy
 się błędem zapisu — do pobierania używaj `python-twarze` albo `weights=None`.

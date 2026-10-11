@@ -34,7 +34,7 @@ Zasady sprzętowe serwera (warstwa zapisu SDK, pamięć Gradle) są w `android-w
 | `flutter analyze` kod 1 przy samych `info` | każda uwaga fatalna | `--no-fatal-infos` |
 | `pub get` wisi lub `Failed host lookup` | brak sieci, pakiet spoza pamięci | `--offline`; zależność z dostępem do sieci |
 | `dart pub get` w projekcie Flutter: brak SDK | projekt zależy od `flutter` | `flutter pub get` |
-| `Because … depends on … which doesn't exist` | wersji nie ma w pamięci pub | wersja z pamięci (`ls /danaco-nexus/danaco-cache/pub/hosted/pub.dev`) |
+| `Because … depends on … which doesn't exist` | wersji nie ma w pamięci pub | wersja z pamięci (`ls /danaco-nexus/danaco-cache/packages/pub/hosted/pub.dev`) |
 | `Permission denied` w `~/.dart*` | nakładka nie użyta | wołaj `flutter` z `bin` (PATH) |
 
 ## Budowa Androida

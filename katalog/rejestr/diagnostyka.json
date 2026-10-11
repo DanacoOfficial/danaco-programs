@@ -204,7 +204,7 @@
       "id": "danaco-id-1222",
       "sciezka": "/danaco-nexus/danaco-programs/bin/danaco-porzadek-kontrola",
       "dzial": "diagnostyka",
-      "do_czego": "Kontrola standardu katalogów (README.md z sekcjami Cel, Kto korzysta, Wykaz, Sprzątanie): bez opisu, spoza wykazu, wpisy bez pliku, nazwy, opisy niepełne. Tylko odczyt; --zakres, --bez-raportu, --raport PLIK; raport dzienny w /danaco-nexus/danaco-cache/porzadek/raport.md.",
+      "do_czego": "Kontrola standardu katalogów (README.md z sekcjami Cel, Kto korzysta, Wykaz, Sprzątanie): bez opisu, spoza wykazu, wpisy bez pliku, nazwy, opisy niepełne. Tylko odczyt; --zakres, --bez-raportu, --raport PLIK; raport dzienny w /danaco-nexus/danaco-cache/system/order-check/raport.md.",
       "kiedy_uzywac": [
         "czy w katalogu są narośle spoza wykazu README.md",
         "kontrola porządku po założeniu plików",

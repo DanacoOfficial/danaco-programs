@@ -22,7 +22,7 @@ LaTeX bez instalacji TeX Live. Pierwsza kompilacja nowego zestawu pakietów trwa
 |---|---|
 | polecenie | `tectonic` → `/danaco-nexus/danaco-programs/bin/tectonic` (plik binarny) |
 | wersja | Tectonic 0.17.0, silnik XeTeX, `fontspec` i kroje OpenType z systemu |
-| pamięć pakietów | `TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic` (wspólna, zapisywalna) |
+| pamięć pakietów | `TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/packages/tectonic` (wspólna, zapisywalna) |
 | bibliografia | `bibtex` jest; `biber` nie ma — `biblatex` tylko z `backend=bibtex` |
 | kody wyjścia | 0 sukces; 1 błąd składni, brak pakietu, brak zasobu przy `-C` |
 
@@ -123,7 +123,7 @@ uruchom raz bez `-C`, żeby pobrać brakujące pliki do wspólnej pamięci.
 |---|---|---|
 | strona 612 × 792 | brak `a4paper` | opcja klasy, `geometry` albo `-Z paper-size=a4` |
 | `Running external tool biber` | brak biber | `\usepackage[backend=bibtex]{biblatex}` |
-| `Permission denied (os error 13)` przy każdym pliku | `TECTONIC_CACHE_DIR` wskazuje stary katalog | `export TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic` |
+| `Permission denied (os error 13)` przy każdym pliku | `TECTONIC_CACHE_DIR` wskazuje stary katalog | `export TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/packages/tectonic` |
 | `Package pdfx Error: CreationDate is not properly supported` | `pdfx` niezgodny z tectonic | PDF/A konwersją `gs` (references) |
 | `TFM file … not found` przy `-C` | zasób spoza pamięci | jedno uruchomienie bez `-C` |
 | kwadraty zamiast ogonków | krój bez polskich glifów | `fontspec` + TeX Gyre, Libertinus |

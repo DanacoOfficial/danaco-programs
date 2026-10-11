@@ -23,7 +23,7 @@ w katalogu programów tylko do odczytu.
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/npm` — nakładka `sh`, wczytuje `.zapis-konta.sh`, ustawia `npm_config_cache` i wykonuje `kod/node/bin/npm` |
 | wersja | npm 11.19.1, Node v26.8.2 |
-| pamięć podręczna | `/danaco-nexus/danaco-cache/npm` (wspólna); gdy nie przyjmuje zapisu (piaskownica), nakładka daje prywatną w katalogu konta |
+| pamięć podręczna | `/danaco-nexus/danaco-cache/packages/npm` (wspólna); gdy nie przyjmuje zapisu (piaskownica), nakładka daje prywatną w katalogu konta |
 | prefiks globalny | `/danaco-nexus/danaco-programs/kod/node` — `npm install -g` kończy się `EACCES` |
 | sieć | rejestr npmjs.org dostępny |
 
@@ -133,7 +133,7 @@ wszystkie zainstalowane kopie (zdublowane wersje to częsta przyczyna podwójneg
 npm config get prefix
 npm config get cache
 # oczekiwane: /danaco-nexus/danaco-programs/kod/node
-# oczekiwane: /danaco-nexus/danaco-cache/npm
+# oczekiwane: /danaco-nexus/danaco-cache/packages/npm
 ```
 
 `npm install -g pakiet` kończy się `EACCES` na tym prefiksie. Narzędzie dla projektu instaluj

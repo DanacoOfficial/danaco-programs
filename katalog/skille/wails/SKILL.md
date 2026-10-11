@@ -24,7 +24,7 @@ do binarki dla Linuksa i Windows na tym serwerze oraz miejsca, w których budowa
 | polecenie | `wails` → nakładka dodaje do PATH Go i Node z katalogu programów |
 | wersja | Wails CLI v2.16.0 |
 | WebKitGTK | tylko 4.1 — każde `wails build` na Linuksa z `-tags webkit2_41` |
-| pamięć modułów Go | wspólna `GOMODCACHE=/danaco-nexus/danaco-cache/go-mod`, zapisywalna; w sesji bez zmiennych: `. /etc/profile.d/51-danaco-cache.sh` |
+| pamięć modułów Go | wspólna `GOMODCACHE=/danaco-nexus/danaco-cache/packages/go-mod`, zapisywalna; w sesji bez zmiennych: `. /etc/profile.d/51-danaco-cache.sh` |
 | czasy | `wails build` szablonu vanilla z `npm install` 34 s; budowa dla Windows bez frontendu 14–20 s |
 | ekran | brak — okno uruchamiaj `xvfb-run -a` z `timeout` |
 

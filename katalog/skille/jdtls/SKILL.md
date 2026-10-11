@@ -88,7 +88,7 @@ na wejście bez końca. Każde eksperymentalne wywołanie owijaj w `timeout`.
 
 Otwierając plik w katalogu z `pom.xml` albo `build.gradle(.kts)`, jdtls importuje projekt: uruchamia
 Maven albo Gradle i pobiera zależności — pierwsza odpowiedź może trwać minuty i wymaga sieci (albo
-zależności w pamięci `/danaco-nexus/danaco-cache/maven`, `GRADLE_USER_HOME`). Ustawienia importu
+zależności w pamięci `/danaco-nexus/danaco-cache/packages/maven`, `GRADLE_USER_HOME`). Ustawienia importu
 przekazuje klient w `initializationOptions.settings.java` (np. `import.gradle.offline.enabled`).
 
 ## Pułapki

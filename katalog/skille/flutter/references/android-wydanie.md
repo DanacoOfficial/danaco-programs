@@ -33,11 +33,11 @@ a bez nich na stderr pojawia się `warstwa zapisu (flutter): bwrap niedostepny �
 | Co | Gdzie | Zapis |
 |---|---|---|
 | `GRADLE_USER_HOME` (demony, dystrybucje wrappera, transformacje) | `/danaco-nexus/danaco-cache/konta/<konto>/gradle` | tak, prywatnie dla konta |
-| zależności Maven i Google (`modules-2`) | `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches` | nie; brakujące artefakty trafiają do pamięci konta |
+| zależności Maven i Google (`modules-2`) | `GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` | nie; brakujące artefakty trafiają do pamięci konta |
 | wyniki | `build/app/outputs/…` w projekcie | tak |
 
 Pierwsza budowa na nowym koncie zajmuje około 1,9 GB (dystrybucja Gradle i transformacje), kolejne
-nic nie pobierają. Nie ustawiaj `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle`: Gradle zakłada
+nic nie pobierają. Nie ustawiaj `GRADLE_USER_HOME=/danaco-nexus/danaco-cache/packages/gradle`: Gradle zakłada
 tam katalog demonów z prawami 0700 i drugie konto dostaje `Permission denied`.
 
 NDK `28.2.13676358` jest zainstalowany i spełnia `flutter.ndkVersion`; nie zmieniaj `ndkVersion`

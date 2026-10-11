@@ -54,8 +54,8 @@ skrypt; `uv add --script raport.py polars` dopisuje zależność, `uv lock --scr
 
 | Zmienna | Znaczenie |
 |---|---|
-| `UV_CACHE_DIR` | pamięć podręczna, na serwerze `/danaco-nexus/danaco-cache/uv` (wspólna) |
-| `UV_TOOL_DIR` | narzędzia trwałe, na serwerze `/danaco-nexus/danaco-cache/uv-narzedzia` |
+| `UV_CACHE_DIR` | pamięć podręczna, na serwerze `/danaco-nexus/danaco-cache/packages/uv` (wspólna) |
+| `UV_TOOL_DIR` | narzędzia trwałe, na serwerze `/danaco-nexus/danaco-cache/packages/uv-tools` |
 | `UV_PYTHON_INSTALL_DIR` | interpretery zarządzane, `kod/python/uv/wersje` (tylko do odczytu dla kont) |
 | `UV_OFFLINE` | jak `--offline` dla każdego wywołania |
 | `UV_NO_CACHE` | jak `--no-cache` — tylko do diagnozy uszkodzonej pamięci |

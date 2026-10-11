@@ -22,8 +22,8 @@ Bun **nie sprawdza typów** — usuwa adnotacje i uruchamia; typy zawsze osobno 
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/bun` → `kod/bun/aktualna/bun` → `kod/bun/1.4.2/bun` |
 | wersja | 1.4.2; `bunx` to ten sam plik wywołany pod inną nazwą |
-| pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/bun/install/cache` (wspólna) |
-| pamięć transpilacji | `BUN_RUNTIME_TRANSPILER_CACHE_PATH=/danaco-nexus/danaco-cache/bun/transpiler`, `BUN_INSTALL=/danaco-nexus/danaco-cache/bun` |
+| pamięć pakietów | `BUN_INSTALL_CACHE_DIR=/danaco-nexus/danaco-cache/packages/bun/install/cache` (wspólna) |
+| pamięć transpilacji | `BUN_RUNTIME_TRANSPILER_CACHE_PATH=/danaco-nexus/danaco-cache/packages/bun/transpiler`, `BUN_INSTALL=/danaco-nexus/danaco-cache/packages/bun` |
 | zmienne | z `/etc/profile.d/51-danaco-cache.sh`; sesja bez nich pisze do `~/.bun` i dostaje `Permission denied` — wczytaj ten plik |
 
 ## Kiedy bun, a kiedy inny program

@@ -46,7 +46,7 @@ projektu, a program piszący we własnym katalogu dostaje przekierowanie zmienn�
 | `--lista PLIK.tsv` | inna lista prób (`nazwa<TAB>dział<TAB>polecenie`) |
 | `--raport PLIK` | raport do innego pliku (domyślnie `katalog/kontrola-zapisu.md`) |
 
-Katalog przebiegu: `/danaco-nexus/danaco-cache/kontrola-zapisu/<data-godzina>/` (`wyniki.tsv`,
+Katalog przebiegu: `/danaco-nexus/danaco-cache/system/write-audit/<data-godzina>/` (`wyniki.tsv`,
 `zmiany-w-programach.txt`, `statyczne.txt`), czyszczony po dniu.
 
 ## 4. Szybki start

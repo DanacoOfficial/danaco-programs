@@ -36,7 +36,7 @@ man i metadanymi. Pakiet `linux system` korzysta z systemowego Pythona dystrybuc
 | polecenie | `/danaco-nexus/danaco-programs/bin/briefcase` → `kod/briefcase/srodowisko/bin/briefcase` |
 | wersja | `0.4.5`, środowisko na Pythonie 3.14 |
 | pamięć | `$XDG_CACHE_HOME/briefcase` (szablony `briefcase-template`, `linux-system`, `linux-appimage`; narzędzia `linuxdeploy`, `java17`, `android_sdk`) |
-| pip | pobrane koła w `PIP_CACHE_DIR=/danaco-nexus/danaco-cache/pip` |
+| pip | pobrane koła w `PIP_CACHE_DIR=/danaco-nexus/danaco-cache/packages/pip` |
 
 | Format | Wynik na serwerze |
 |---|---|

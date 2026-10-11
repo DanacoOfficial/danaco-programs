@@ -120,7 +120,7 @@ Plik powstaje (ok. 3,6 s), ale wymowa jest angielska i niezrozumiała. Polski le
 | głos „po angielsku” w innym języku | `-l` niezgodny z prefiksem głosu | `-l` = pierwsza litera głosu |
 | głosy `bf_`/`bm_` brzmią amerykańsko | potok `lang_code='a'` w API | osobny `KPipeline(lang_code='b')` |
 | nazwa, skrót, kod źle czytane | domyślna fonemizacja | `scripts/przeglad-wymowy.py`, fonemy IPA przy słowie, zapis słowny |
-| `LocalEntryNotFoundError` | inny `HF_HOME` albo brak trybu offline | `HF_HOME=/danaco-nexus/danaco-cache/huggingface`, `HF_HUB_OFFLINE=1` |
+| `LocalEntryNotFoundError` | inny `HF_HOME` albo brak trybu offline | `HF_HOME=/danaco-nexus/danaco-cache/models/huggingface`, `HF_HUB_OFFLINE=1` |
 | 1,3 GB × N procesów | równoległe polecenia `kokoro` | jeden proces API (`scripts/lektor.py`) |
 | lektor i film rozjeżdżają się | 24 kHz mono vs 48 kHz | `ffmpeg -ar 48000 -ac 2`, tempo `-s` zamiast rozciągania |
 
