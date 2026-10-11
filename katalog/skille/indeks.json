@@ -796,7 +796,7 @@
     "bunx": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje pakiet, g",
+      "opis": "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/packages/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje pakiet, g",
       "polecenia": [
         "bunx"
       ]
@@ -5548,7 +5548,7 @@
     "npm24": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/npm i przeglądem skryptów instalacyjnych zależności (instal",
+      "opis": "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/packages/npm i przeglądem skryptów instalacyjnych zależności (instal",
       "polecenia": [
         "npm24"
       ]
@@ -5556,7 +5556,7 @@
     "npx": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, --package",
+      "opis": "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, --package",
       "polecenia": [
         "npx"
       ]
@@ -5564,7 +5564,7 @@
     "npx24": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powłoce z Nod",
+      "opis": "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powłoce z Nod",
       "polecenia": [
         "npx24"
       ]
