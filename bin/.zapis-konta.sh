@@ -19,28 +19,28 @@ if ! _dz_zapisywalny "$DANACO_KONTO"; then
 fi
 export DANACO_KONTO
 # npm (npm, npx, storybook, shadcn, evidence-nowy, starlight-nowy): pamiec npm.
-_dz_c="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/npm}}"
+_dz_c="${npm_config_cache:-${NPM_CONFIG_CACHE:-/danaco-nexus/danaco-cache/packages/npm}}"
 _dz_zapisywalny "$_dz_c" || { npm_config_cache="$DANACO_KONTO/npm"; NPM_CONFIG_CACHE="$npm_config_cache"; export npm_config_cache NPM_CONFIG_CACHE; }
 # pnpm: magazyn pakietow i metadane. /danaco-nexus/danaco-programs jest tylko do odczytu (zasada wlasciciela 2026-10-02),
 # wiec magazyn wskazany w programach (dawny zasoby/pnpm/store) zawsze zastepuje magazyn konta.
 case "${PNPM_CONFIG_STORE_DIR:-}" in ''|/danaco-nexus/danaco-programs/*) PNPM_CONFIG_STORE_DIR="$DANACO_KONTO/pnpm/store";; esac
 _dz_zapisywalny "$PNPM_CONFIG_STORE_DIR" || mkdir -p "$PNPM_CONFIG_STORE_DIR" 2>/dev/null || PNPM_CONFIG_STORE_DIR="$DANACO_KONTO/pnpm/store"
 export PNPM_CONFIG_STORE_DIR
-_dz_c="${PNPM_CONFIG_CACHE_DIR:-/danaco-nexus/danaco-cache/pnpm-zasoby}"
+_dz_c="${PNPM_CONFIG_CACHE_DIR:-/danaco-nexus/danaco-cache/packages/pnpm-metadata}"
 _dz_zapisywalny "$_dz_c" || { PNPM_CONFIG_CACHE_DIR="$DANACO_KONTO/pnpm/cache"; export PNPM_CONFIG_CACHE_DIR; }
-# Maven: prywatne repozytorium lokalne, wspolne /danaco-nexus/danaco-cache/maven jako ogon tylko do odczytu (Maven >= 3.9).
+# Maven: prywatne repozytorium lokalne, wspolne /danaco-nexus/danaco-cache/packages/maven jako ogon tylko do odczytu (Maven >= 3.9).
 case "${MAVEN_OPTS:-}" in
-  ''|*/danaco-nexus/danaco-cache/maven*) _dz_zapisywalny /danaco-nexus/danaco-cache/maven || { MAVEN_OPTS="-Dmaven.repo.local=$DANACO_KONTO/maven -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven"; export MAVEN_OPTS; };;
+  ''|*/danaco-nexus/danaco-cache/maven*|*/danaco-nexus/danaco-cache/packages/maven*) _dz_zapisywalny /danaco-nexus/danaco-cache/packages/maven || { MAVEN_OPTS="-Dmaven.repo.local=$DANACO_KONTO/maven -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/packages/maven"; export MAVEN_OPTS; };;
 esac
 # Gradle: GRADLE_USER_HOME zawsze na konto (rejestr demonow Gradle ma prawa 0700 wlasciciela, wspolny
 # katalog nie dziala dla drugiego konta); wspolne zaleznosci jako GRADLE_RO_DEP_CACHE.
-case "${GRADLE_USER_HOME:-}" in ''|/danaco-nexus/danaco-cache/gradle) GRADLE_USER_HOME="$DANACO_KONTO/gradle"; export GRADLE_USER_HOME;; esac
+case "${GRADLE_USER_HOME:-}" in ''|/danaco-nexus/danaco-cache/gradle|/danaco-nexus/danaco-cache/packages/gradle) GRADLE_USER_HOME="$DANACO_KONTO/gradle"; export GRADLE_USER_HOME;; esac
 _dz_zapisywalny "$GRADLE_USER_HOME" || mkdir -p "$GRADLE_USER_HOME" 2>/dev/null || { GRADLE_USER_HOME="$DANACO_KONTO/gradle"; export GRADLE_USER_HOME; }
-[ -n "${GRADLE_RO_DEP_CACHE:-}" ] || { [ -d /danaco-nexus/danaco-cache/gradle/caches/modules-2 ] && GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches && export GRADLE_RO_DEP_CACHE; }
+[ -n "${GRADLE_RO_DEP_CACHE:-}" ] || { [ -d /danaco-nexus/danaco-cache/packages/gradle/caches/modules-2 ] && GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches && export GRADLE_RO_DEP_CACHE; }
 # Rust: CARGO_HOME (rejestr crates, git, advisory-db, cargo install) zawsze poza programami; lancuch narzedzi
 # (RUSTUP_HOME, proxy w kod/rust/cargo/bin) zostaje w programach tylko do odczytu (2026-10-02).
 case "${CARGO_HOME:-}" in ''|/danaco-nexus/danaco-programs/*) CARGO_HOME="$DANACO_KONTO/cargo"; export CARGO_HOME;; esac
 # Bazelisk: pobrane wersje Bazela.
-_dz_c="${BAZELISK_HOME:-/danaco-nexus/danaco-cache/bazelisk}"
+_dz_c="${BAZELISK_HOME:-/danaco-nexus/danaco-cache/build/bazelisk}"
 _dz_zapisywalny "$_dz_c" || { BAZELISK_HOME="$DANACO_KONTO/bazelisk"; export BAZELISK_HOME; }
 unset _dz_c _dz_baza
