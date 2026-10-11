@@ -412,6 +412,29 @@
       "standard": 2
     },
     {
+      "polecenie": "h2spec",
+      "id": "danaco-id-1282",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/h2spec",
+      "dzial": "testy",
+      "do_czego": "h2spec 2.6.0: testy zgodności serwera HTTP/2 z RFC 9113 i HPACK (RFC 7541), 147 przypadków; h2c i TLS, tryb ostry -S, zawężenie do rozdziału i raport JUnit.",
+      "kiedy_uzywac": [
+        "zgodność serwera lub proxy HTTP/2 z RFC",
+        "diagnoza GOAWAY, RST_STREAM i błędów HPACK",
+        "raport zgodności HTTP/2 w CI (JUnit)",
+        "wybór przypadków do przebiegu bez serwera (--dryrun)"
+      ],
+      "wywolanie": "h2spec -p 23580 -S -o 3 -j junit.xml",
+      "proba": "h2spec --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "h2spec",
+      "kiedy_NIE_uzywac": "Zgodność WebSocket — wstest; wydajność i opóźnienia — k6, locust; TLS i nagłówki domeny — testssl.sh, lighthouse; pojedyncze żądanie — curl --http2-prior-knowledge.",
+      "wersja": "2.6.0",
+      "krotki_opis": "Wysyła do serwera HTTP/2 celowo wadliwe ramki i sprawdza reakcję względem RFC 9113 i HPACK z RFC 7541: 147 przypadków strumieni, przepływu, nagłówków i błędów połączenia, po h2c albo przez TLS, z raportem JUnit i zawężeniem do rozdziału. Wybierz go do oceny serwera lub proxy HTTP/2 (Caddy, nginx, własny serwer) i diagnozy GOAWAY oraz RST_STREAM. Zgodność WebSocket sprawdza wstest, wydajność k6, pojedyncze żądanie curl. Zakres zawęża identyfikator rozdziału.",
+      "opis_szczegolowy": "Do czego: h2spec 2.6.0: testy zgodności serwera HTTP/2 z RFC 9113 i HPACK (RFC 7541), 147 przypadków; h2c i TLS, tryb ostry -S, zawężenie do rozdziału i raport JUnit. h2spec wysyła do serwera celowo wadliwe i skrajne ramki HTTP/2 i porównuje reakcję z wymaganiami RFC 9113 (rozdziały 3–8) oraz RFC 7541 (HPACK). Wynik to lista przypadków z oczekiwaną i rzeczywistą odpowiedzią (GOAWAY, RST_STREAM, zamknięcie połączenia) — nie ocena wydajności. Program jest jedną binarką Go bez zależności.\nKiedy używać: zgodność serwera lub proxy HTTP/2 z RFC; diagnoza GOAWAY, RST_STREAM i błędów HPACK; raport zgodności HTTP/2 w CI (JUnit); wybór przypadków do przebiegu bez serwera (--dryrun).\nKiedy nie używać: Zgodność WebSocket — wstest; wydajność i opóźnienia — k6, locust; TLS i nagłówki domeny — testssl.sh, lighthouse; pojedyncze żądanie — curl --http2-prior-knowledge.\nWywołanie (przykład): h2spec -p 23580 -S -o 3 -j junit.xml\nTest działania: `h2spec -h 127.0.0.1 -p 23080 -S -o 3` — wynik weryfikacji 2026-10-11: działa; wobec Caddy 2.11.4 po h2c 147 przypadków w 13 s, 142 zaliczone, 5 niezaliczonych (zbyt łagodna obsługa preambuły, ramki powyżej limitu, powtórzonego SETTINGS_INITIAL_WINDOW_SIZE, nagłówków connection-specific i TE); trzy przepisy paczki przechodzą.\nPułapki:\n- `-h` to host, nie pomoc; pomoc to `--help`.\n- Domyślnie h2spec łączy się po h2c (bez TLS); serwer z TLS wymaga `-t`, a certyfikat próbny `-k`.\n- Domyślny limit przypadku to 2 s (`-o`); za proxy ustaw 3 s i więcej.\n- Bez `-S` pomijane są przypadki ostre; z `-S` serwer mocno tolerancyjny kończy się kodem 1.\nPowiązane programy: wstest, caddy, curl, k6, testssl.sh.\nPełna instrukcja: skill h2spec — /danaco-nexus/danaco-programs/katalog/skille/h2spec/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "hfuzz-clang",
       "id": "danaco-id-1018",
       "sciezka": "/danaco-nexus/danaco-programs/bin/hfuzz-clang",
@@ -1381,6 +1404,29 @@
       "wersja": "master 2026-10-10",
       "krotki_opis": "Uruchamia Web Platform Tests, czyli ponad 160 tysięcy plików testów standardów sieci (DOM, CSS, HTML, Fetch, WebSocket, a11y), w Chrome 153 bez okna i bez zmian w /etc/hosts. Wynik trafia do logu tbpl albo raportu JSON, który skrypt paczki zlicza po katalogach. Użyj do mierzenia zgodności zbudowanej przeglądarki (chromium-drzewo) i regresji po poprawkach, bo to jedyna miara, którą zna cały świat przeglądarek; stronę aplikacji testuje playwright, a zgodność HTML vnu.",
       "opis_szczegolowy": "Do czego: wpt uruchamia repozytorium Web Platform Tests (zasoby/wpt/repozytorium, 1,1 GB) przez runner wptrunner z Chrome 153 (web/chrome) i chromedriverem 153 (testy/wpt/chromedriver). Środowisko Pythona, manifest i pliki pomocnicze powstają w $DANACO_WPT_ROBOCZY (domyślnie $TMPDIR/wpt-robocze); drzewo testów nie jest zmieniane. Chrome sam mapuje domeny *.web-platform.test, więc /etc/hosts zostaje.\nKiedy używać: miara zgodności przeglądarki lub silnika ze standardami; regresja po zmianie w drzewie Chromium; ustalenie, który podkatalog testów pada.\nKiedy nie używać: test aplikacji lub strony klienta — playwright; poprawność HTML — vnu, html-validate; wydajność — lighthouse.\nWejście i wyjście: ścieżki testów względem korzenia (dom/nodes, css/css-grid); --log-tbpl - na ekran, --log-wptreport plik.json; kod wyjścia 0 także przy niezaliczonych testach, więc wynik czytaj z raportu.\nWywołanie (przykład): wpt run --log-wptreport raport.json chrome css/css-grid/grid-definition\nTest działania: `wpt run chrome dom/nodes/Node-appendChild.html` — wynik weryfikacji 2026-10-10: działa; 85 testów css-grid/grid-definition w 54 s, 1235 podtestów zaliczonych i 72 niezaliczone w Chrome 153.\nPułapki:\n- Pierwsze uruchomienie tworzy środowisko Pythona (kilkadziesiąt sekund) i manifest testów (minuty); powtórki są szybkie.\n- Porty 8000–9000 są stałe; dwa równoległe przebiegi kolidują, uruchamiaj jeden.\n- Własna przeglądarka: --binary ścieżka/chrome i chromedriver tej samej wersji głównej.\n- Nie używaj pakietów dostępności (PyGObject), nie są potrzebne do testów DOM i CSS.\nPowiązane programy: chrome, chromium-drzewo, playwright, vnu, lighthouse.\nPełna instrukcja: skill wpt — /danaco-nexus/danaco-programs/katalog/skille/wpt/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "wstest",
+      "id": "danaco-id-1283",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/wstest",
+      "dzial": "testy",
+      "do_czego": "wstest 25.10.1 (Autobahn Testsuite): testy zgodności WebSocket z RFC 6455; tryby fuzzingclient, fuzzingserver i echoserver, raport HTML i JSON; PyPy 2.7 w katalogu programu, bez Dockera.",
+      "kiedy_uzywac": [
+        "zgodność serwera WebSocket z RFC 6455",
+        "błędy zamykania połączenia i walidacji UTF-8",
+        "raport zgodności kanału WebSocket",
+        "serwer odniesienia dla klienta WebSocket (echoserver)"
+      ],
+      "wywolanie": "wstest -m fuzzingclient -s spec.json",
+      "proba": "wstest --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "wstest",
+      "kiedy_NIE_uzywac": "Zgodność HTTP/2 — h2spec; zachowanie w przeglądarce — playwright, wpt; ręczne połączenie — websocat; obciążenie — k6, locust; adresy wss:// bez terminatora TLS.",
+      "wersja": "25.10.1",
+      "krotki_opis": "Uruchamia Autobahn Testsuite i sprawdza zgodność serwera lub klienta WebSocket z RFC 6455: ponad 500 przypadków ramek, fragmentacji, walidacji UTF-8, zamykania połączenia i kompresji, z raportem HTML i JSON oraz serwerem odniesienia echoserver. Działa bez Dockera, na PyPy 2.7 w katalogu programu, po ws:// bez TLS. Wybierz go do oceny kanału WebSocket i błędów zamykania połączeń. Zgodność HTTP/2 sprawdza h2spec, zachowanie w przeglądarce playwright.",
+      "opis_szczegolowy": "Do czego: wstest 25.10.1 (Autobahn Testsuite): testy zgodności WebSocket z RFC 6455; tryby fuzzingclient, fuzzingserver i echoserver, raport HTML i JSON; PyPy 2.7 w katalogu programu, bez Dockera. wstest to polecenie Autobahn Testsuite — standardowego zestawu zgodności RFC 6455. W trybie `fuzzingclient` łączy się z badanym serwerem i uruchamia przypadki, w trybie `fuzzingserver` czeka na badanego klienta, a `echoserver` daje serwer odniesienia. Zestaw jest napisany w Pythonie 2.7, więc działa na odizolowanym PyPy 2.7 w katalogu programu; nakładka `wstest` ukrywa tę różnicę. Bez Dockera i bez dostępu do TLS (adresy `wss://` nie są obsługiwane).\nKiedy używać: zgodność serwera WebSocket z RFC 6455; błędy zamykania połączenia i walidacji UTF-8; raport zgodności kanału WebSocket; serwer odniesienia dla klienta WebSocket (echoserver).\nKiedy nie używać: Zgodność HTTP/2 — h2spec; zachowanie w przeglądarce — playwright, wpt; ręczne połączenie — websocat; obciążenie — k6, locust; adresy wss:// bez terminatora TLS.\nWywołanie (przykład): wstest -m fuzzingclient -s spec.json\nTest działania: `wstest -m fuzzingclient -s spec.json` — wynik weryfikacji 2026-10-11: działa; 247 przypadków grup 1–7 i 10 wobec serwera Pythona websockets w 12,9 s: 232 OK, 11 NON-STRICT, 3 INFORMATIONAL, 1 FAILED (7.1.5); wobec echoservera zestawu 11 z 11 OK w 1 s; trzy przepisy paczki przechodzą.\nPułapki:\n- Zestaw to Python 2.7 na PyPy w `testy/autobahn-testsuite/pypy2`; pyOpenSSL jest nieobecny, więc tylko `ws://` (moduł TLS ładowany leniwie).\n- Serwer musi nasłuchiwać przed startem `fuzzingclient`; adres w `servers[].url` bez ukośnika końcowego.\n- Grupy 9, 12 i 13 trwają długo; wyłączaj `exclude-cases`.\n- Zalicza się `OK`, `NON-STRICT` i `INFORMATIONAL`; `FAILED` to naruszenie RFC.\n- Raport jest w `outdir` (index.html, index.json, plik na przypadek).\nPowiązane programy: h2spec, playwright, websocat, k6.\nPełna instrukcja: skill wstest — /danaco-nexus/danaco-programs/katalog/skille/wstest/SKILL.md",
       "standard": 2
     }
   ]

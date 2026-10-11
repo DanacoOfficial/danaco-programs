@@ -1,0 +1,4 @@
+#!/bin/sh
+# orval (Node, srodowisko w kod/orval/srodowisko).
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/orval/srodowisko/bin/orval "$@"

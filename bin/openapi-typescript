@@ -1,0 +1,4 @@
+#!/bin/sh
+# openapi-typescript (Node, srodowisko w kod/openapi-typescript/srodowisko).
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/openapi-typescript/srodowisko/bin/openapi-typescript "$@"

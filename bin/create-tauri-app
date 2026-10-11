@@ -1,0 +1,4 @@
+#!/bin/sh
+# create-tauri-app (Node, srodowisko w kod/create-tauri-app/srodowisko).
+export PATH="/danaco-nexus/danaco-programs/kod/node/bin:$PATH"
+exec /danaco-nexus/danaco-programs/kod/create-tauri-app/srodowisko/bin/create-tauri-app "$@"

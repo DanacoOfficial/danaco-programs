@@ -1,0 +1,4 @@
+#!/bin/sh
+# wstest: Autobahn Testsuite - testy zgodnosci WebSocket (RFC 6455); PyPy 2.7 w testy/autobahn-testsuite.
+export PYTHONDONTWRITEBYTECODE=1
+exec /danaco-nexus/danaco-programs/testy/autobahn-testsuite/pypy2/bin/wstest "$@"

@@ -1,0 +1,8 @@
+#!/bin/sh
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+# cargo-udeps: nieuzywane zaleznosci Rust (cargo udeps); wymaga opcji nightly, na stable przez RUSTC_BOOTSTRAP=1.
+export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
+export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
+export RUSTC_BOOTSTRAP="${RUSTC_BOOTSTRAP:-1}"
+if [ ! -w "${CARGO_HOME:-/danaco-nexus/danaco-programs/kod/rust/cargo}/registry" ]; then export CARGO_HOME="$DANACO_KONTO/cargo"; mkdir -p "$CARGO_HOME"; fi
+exec /danaco-nexus/danaco-programs/kod/cargo-udeps/program/cargo-udeps "$@"

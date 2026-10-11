@@ -111,6 +111,29 @@
       "standard": 2
     },
     {
+      "polecenie": "atlas",
+      "id": "danaco-id-1290",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/atlas",
+      "dzial": "kod",
+      "do_czego": "atlas 1.3.1 (community): schemat bazy jako kod: schema inspect, diff i apply dla SQLite, PostgreSQL i MariaDB; wejście SQL lub HCL, baza pomocnicza --dev-url.",
+      "kiedy_uzywac": [
+        "różnica między bazą a plikiem schematu",
+        "polecenia ALTER dla zmiany schematu",
+        "wykrycie dryfu schematu bazy",
+        "zastosowanie schematu z pliku SQL do bazy"
+      ],
+      "wywolanie": "atlas schema diff --from sqlite://baza.db --to file://schemat.sql --dev-url 'sqlite://dev?mode=memory'",
+      "proba": "atlas version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "atlas",
+      "kiedy_NIE_uzywac": "Pliki migracji w górę i w dół — dbmate; kod Go z zapytań SQL — sqlc; kopia i odtworzenie danych — pg_dump, sqlite3; modele ORM w Pythonie — alembic.",
+      "wersja": "1.3.1",
+      "krotki_opis": "Porównuje schemat bazy z plikiem SQL lub HCL i zarządza nim deklaratywnie: inspekcja bazy, różnica między stanami z gotowymi poleceniami ALTER oraz zastosowanie schematu do SQLite, PostgreSQL i MariaDB, z bazą pomocniczą dev-url do planowania. Wybierz go do wykrywania dryfu i generowania różnic. Wersja community nie ma migracji w dół, widoków ani wyzwalaczy. Migracje w plikach robi dbmate, kod Go z zapytań sqlc. Plan liczy na bazie pomocniczej, w SQLite w pamięci.",
+      "opis_szczegolowy": "Do czego: atlas 1.3.1 (community): schemat bazy jako kod: schema inspect, diff i apply dla SQLite, PostgreSQL i MariaDB; wejście SQL lub HCL, baza pomocnicza --dev-url. Atlas porównuje dwa opisy schematu — bazę (`sqlite://plik.db`, `postgres://...`) i plik (`file://schemat.sql`) — i wylicza różnicę. Do planowania potrzebuje bazy pomocniczej (`--dev-url`): dla SQLite wystarczy `sqlite://dev?mode=memory`. Ta wersja (community) nie ma migracji w dół, widoków i wyzwalaczy; przy każdym uruchomieniu wypisuje na stderr uwagę o tym.\nKiedy używać: różnica między bazą a plikiem schematu; polecenia ALTER dla zmiany schematu; wykrycie dryfu schematu bazy; zastosowanie schematu z pliku SQL do bazy.\nKiedy nie używać: Pliki migracji w górę i w dół — dbmate; kod Go z zapytań SQL — sqlc; kopia i odtworzenie danych — pg_dump, sqlite3; modele ORM w Pythonie — alembic.\nWywołanie (przykład): atlas schema diff --from sqlite://baza.db --to file://schemat.sql --dev-url 'sqlite://dev?mode=memory'\nTest działania: `atlas schema apply --url sqlite://probna.db --to file://schemat.sql --dev-url 'sqlite://dev?mode=memory' --auto-approve` — wynik weryfikacji 2026-10-11: działa; schemat faktur (5 tabel) zastosowany do SQLite w 0,12 s, ponowny diff „Schemas are synced”, dodana kolumna dała ALTER TABLE ADD COLUMN; trzy przepisy paczki przechodzą.\nPułapki:\n- `--dev-url` jest wymagany; dla SQLite `sqlite://dev?mode=memory`.\n- `apply` bez `--auto-approve` czeka na potwierdzenie — w skryptach najpierw `diff`.\n- Wersja community nie ma migracji w dół, widoków i wyzwalaczy; uwaga o tym idzie na stderr.\n- SQLite przebudowuje tabelę przy części zmian — czytaj plan przed zastosowaniem.\nPowiązane programy: dbmate, sqlc, sqlite3, pg_dump, alembic.\nPełna instrukcja: skill atlas — /danaco-nexus/danaco-programs/katalog/skille/atlas/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "austin",
       "id": "danaco-id-0632",
       "sciezka": "/danaco-nexus/danaco-programs/bin/austin",
@@ -715,6 +738,52 @@
       "standard": 2
     },
     {
+      "polecenie": "cargo-semver-checks",
+      "id": "danaco-id-1300",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/cargo-semver-checks",
+      "dzial": "kod",
+      "do_czego": "cargo-semver-checks 0.51.0: lamiące zmiany API biblioteki Rust względem wydania, rewizji git lub katalogu; ponad 200 kontroli major i minor, kod 100, stable.",
+      "kiedy_uzywac": [
+        "czy zmiana API wymaga wersji głównej",
+        "kontrola lamiących zmian przed publikacją crate'u",
+        "bramka CI w repozytorium biblioteki Rust",
+        "porównanie bieżącego kodu z rewizją git"
+      ],
+      "wywolanie": "cargo-semver-checks semver-checks --baseline-rev origin/main",
+      "proba": "cargo-semver-checks --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "cargo-semver-checks",
+      "kiedy_NIE_uzywac": "Nieużywane zależności — cargo-udeps, cargo-machete; podatności i zakazane zależności — cargo-audit, cargo-deny; budowa i testy — cargo.",
+      "wersja": "0.51.0",
+      "krotki_opis": "Porównuje publiczne API biblioteki Rust z poprzednią wersją i wykrywa zmiany łamiące zgodność semantyczną: usunięte lub zmienione funkcje, pola, typy i cechy, inną liczbę parametrów, utracone implementacje, w ponad 200 kontrolach typu major i minor. Bazą jest wydanie z crates.io, rewizja git albo katalog. Kod 100 przy łamiących zmianach, działa na stabilnym kompilatorze. Wybierz go przed publikacją crate'u i w CI biblioteki. Zależności sprawdza cargo-deny, nieużywane cargo-udeps.",
+      "opis_szczegolowy": "Do czego: cargo-semver-checks 0.51.0: lamiące zmiany API biblioteki Rust względem wydania, rewizji git lub katalogu; ponad 200 kontroli major i minor, kod 100, stable. cargo-semver-checks buduje dokumentację rustdoc w JSON dla wersji bazowej i bieżącej, po czym uruchamia zapytania (lints), każde z typem `major` albo `minor`. Wynik kończy podsumowanie, jaka zmiana numeru wersji jest wymagana. Kod wyjścia 0 oznacza brak łamiących zmian, 100 ich obecność. Działa na stabilnym kompilatorze.\nKiedy używać: czy zmiana API wymaga wersji głównej; kontrola lamiących zmian przed publikacją crate'u; bramka CI w repozytorium biblioteki Rust; porównanie bieżącego kodu z rewizją git.\nKiedy nie używać: Nieużywane zależności — cargo-udeps, cargo-machete; podatności i zakazane zależności — cargo-audit, cargo-deny; budowa i testy — cargo.\nWywołanie (przykład): cargo-semver-checks semver-checks --baseline-rev origin/main\nTest działania: `cargo-semver-checks semver-checks --baseline-root ../stara` — wynik weryfikacji 2026-10-11: działa; zmiana liczby parametrów i usunięte pole dały dwie kontrole major i kod 100 w 6 s, dodana funkcja daje wynik bez błędów; trzy przepisy paczki przechodzą.\nPułapki:\n- Porównywane crate'y muszą mieć tę samą nazwę w Cargo.toml (`--baseline-root`).\n- Dla crate'u nieopublikowanego bazą jest `--baseline-rev` albo `--baseline-root`.\n- Kod 100 oznacza łamiące zmiany; dla wersji 0.x numer minor jest łamiący (`--release-type`).\n- Domyślnie sprawdzane są cechy domyślne; inne przez `--all-features` albo `--features`.\nPowiązane programy: cargo, cargo-udeps, cargo-deny, cargo-audit, git.\nPełna instrukcja: skill cargo-semver-checks — /danaco-nexus/danaco-programs/katalog/skille/cargo-semver-checks/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "cargo-udeps",
+      "id": "danaco-id-1299",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/cargo-udeps",
+      "dzial": "kod",
+      "do_czego": "cargo-udeps 0.1.61: nieużywane zależności Rust (normalne, dev, build) z informacji kompilatora; kod 1, --output json, ignorowanie w Cargo.toml; na stable przez RUSTC_BOOTSTRAP.",
+      "kiedy_uzywac": [
+        "porządki w zależnościach projektu Rust",
+        "kontrola nieużywanych zależności przed publikacją crate'u",
+        "nieużywane dev-dependencies w workspace",
+        "bramka CI na zbędne zależności"
+      ],
+      "wywolanie": "cargo-udeps udeps --all-targets",
+      "proba": "cargo-udeps udeps --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "cargo-udeps",
+      "kiedy_NIE_uzywac": "Szybki przegląd bez kompilacji — cargo-machete; podatności zależności — cargo-audit, cargo-deny; lamiące zmiany API — cargo-semver-checks; kompilacja i testy — cargo.",
+      "wersja": "0.1.61",
+      "krotki_opis": "Znajduje w projekcie Rust zależności zadeklarowane w Cargo.toml i nieużywane w kodzie: normalne, deweloperskie i budowania, także w całym workspace, na podstawie informacji kompilatora, więc dokładniej niż heurystyka cargo-machete (wyłapuje też nieużyte dev-dependencies). Nakładka włącza opcje nightly na stabilnym toolchainie. Kod 1 przy trafieniach, wyjście JSON, ignorowanie fałszywych trafień. Wybierz go przed publikacją crate'u; szybki przegląd robi cargo-machete.",
+      "opis_szczegolowy": "Do czego: cargo-udeps 0.1.61: nieużywane zależności Rust (normalne, dev, build) z informacji kompilatora; kod 1, --output json, ignorowanie w Cargo.toml; na stable przez RUSTC_BOOTSTRAP. `cargo udeps` kompiluje projekt (`cargo check`) z dodatkowym raportem zależności i porównuje go z `Cargo.toml`. Wynik wymienia nieużywane zależności w sekcjach `dependencies`, `dev-dependencies` i `build-dependencies`; kod wyjścia 1 oznacza ich obecność. Fałszywe trafienia (użycie tylko w doc-testach, makrach, cechach opcjonalnych) wyłącza `[package.metadata.cargo-udeps.ignore]`.\nKiedy używać: porządki w zależnościach projektu Rust; kontrola nieużywanych zależności przed publikacją crate'u; nieużywane dev-dependencies w workspace; bramka CI na zbędne zależności.\nKiedy nie używać: Szybki przegląd bez kompilacji — cargo-machete; podatności zależności — cargo-audit, cargo-deny; lamiące zmiany API — cargo-semver-checks; kompilacja i testy — cargo.\nWywołanie (przykład): cargo-udeps udeps --all-targets\nTest działania: `cargo-udeps udeps --all-targets` — wynik weryfikacji 2026-10-11: działa; projekt z nieużytą zależnością normalną i deweloperską dał wynik z oboma w 1,1 s i kod 1, a cargo-machete wskazał tylko normalną; trzy przepisy paczki przechodzą.\nPułapki:\n- Narzędzie wymaga opcji nightly; nakładka włącza je na stabilnym toolchainie przez `RUSTC_BOOTSTRAP=1`.\n- Bez `--all-targets` dev-dependencies nie są sprawdzane.\n- Użycie tylko w doc-testach, makrach lub cechach opcjonalnych daje fałszywe trafienia — `[package.metadata.cargo-udeps.ignore]`.\n- Kod wyjścia 1 oznacza nieużywane zależności.\nPowiązane programy: cargo, cargo-machete, cargo-audit, cargo-deny, cargo-semver-checks.\nPełna instrukcja: skill cargo-udeps — /danaco-nexus/danaco-programs/katalog/skille/cargo-udeps/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "cargo-xwin",
       "id": "danaco-id-0659",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cargo-xwin",
@@ -1315,6 +1384,53 @@
       "standard": 2
     },
     {
+      "polecenie": "cookiecutter",
+      "id": "danaco-id-1295",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/cookiecutter",
+      "dzial": "kod",
+      "do_czego": "cookiecutter 2.7.1: jednorazowy projekt z szablonu Jinja: cookiecutter.json, listy wyboru, hooki pre_gen i post_gen, --no-input, szablony z git; katalog powtórek na pamięci konta.",
+      "kiedy_uzywac": [
+        "jednorazowy szkielet projektu lub paczki z szablonu",
+        "nieinteraktywne generowanie z --no-input",
+        "szablon projektu z repozytorium git",
+        "hooki po generowaniu projektu"
+      ],
+      "wywolanie": "cookiecutter --no-input szablon -o wynik nazwa=raporty",
+      "proba": "cookiecutter --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "cookiecutter",
+      "kiedy_NIE_uzywac": "Aktualizacja projektów do nowej wersji szablonu — copier; aplikacja Tauri — create-tauri-app; projekt Pythona — uv init; projekt Rust — cargo new.",
+      "wersja": "2.7.1",
+      "krotki_opis": "Tworzy jednorazowo projekt z katalogu szablonu Jinja: pytania z cookiecutter.json, nazwy plików i katalogów ze znacznikami, listy wyboru, hooki przed i po generowaniu, szablony także z repozytoriów git. Tryb nieinteraktywny przez --no-input i nadpisanie wartości w wierszu poleceń. Nakładka przenosi katalog powtórek z zamkniętego ~ na pamięć konta. Wybierz go dla prostych szkieletów. Aktualizacje szablonu daje copier, aplikację Tauri create-tauri-app.",
+      "opis_szczegolowy": "Do czego: cookiecutter 2.7.1: jednorazowy projekt z szablonu Jinja: cookiecutter.json, listy wyboru, hooki pre_gen i post_gen, --no-input, szablony z git; katalog powtórek na pamięci konta. cookiecutter renderuje katalog szablonu: nazwa katalogu `{{ cookiecutter.nazwa }}`, pliki z tymi samymi znacznikami i wartości z `cookiecutter.json`. Lista w pliku to wybór (pierwszy element jest domyślny). Tryb nieinteraktywny: `--no-input`, wartości nadpisujesz argumentami `klucz=wartość`. Nakładka `cookiecutter` przenosi katalog powtórek (replay) z zamkniętego `~` na pamięć konta.\nKiedy używać: jednorazowy szkielet projektu lub paczki z szablonu; nieinteraktywne generowanie z --no-input; szablon projektu z repozytorium git; hooki po generowaniu projektu.\nKiedy nie używać: Aktualizacja projektów do nowej wersji szablonu — copier; aplikacja Tauri — create-tauri-app; projekt Pythona — uv init; projekt Rust — cargo new.\nWywołanie (przykład): cookiecutter --no-input szablon -o wynik nazwa=raporty\nTest działania: `cookiecutter --no-input szablon -o wynik nazwa=raporty` — wynik weryfikacji 2026-10-11: działa; szablon z listą wyboru i filtrem upper dał wynik/raporty/README.md w 0,9 s, po naprawie katalogu powtórek w nakładce; trzy przepisy paczki przechodzą.\nPułapki:\n- Katalog powtórek (replay) w `~` jest niezapisywalny — nakładka ustawia `COOKIECUTTER_CONFIG` na pamięć konta; wywołanie z pominięciem nakładki kończy się `Unable to create directory`.\n- Istniejący katalog wyjściowy nie jest nadpisywany bez `--overwrite-if-exists`.\n- Pierwszy element listy w `cookiecutter.json` jest wartością domyślną.\n- Błąd hooka (kod różny od 0) usuwa projekt; `--keep-project-on-failure` zostawia go do diagnozy.\nPowiązane programy: copier, create-tauri-app, uv, cargo, git.\nPełna instrukcja: skill cookiecutter — /danaco-nexus/danaco-programs/katalog/skille/cookiecutter/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
+    },
+    {
+      "polecenie": "copier",
+      "id": "danaco-id-1294",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/copier",
+      "dzial": "kod",
+      "do_czego": "copier 9.18.2: projekty z szablonów Jinja z pytaniami (copier.yml): copy, update, recopy, .copier-answers.yml, _exclude, when, zadania po kopiowaniu; tryb --defaults i --data.",
+      "kiedy_uzywac": [
+        "szkielet projektu z powtarzalnego szablonu",
+        "aktualizacja projektów do nowej wersji szablonu",
+        "pytania o parametry projektu w copier.yml",
+        "nieinteraktywne generowanie z --defaults i --data"
+      ],
+      "wywolanie": "copier copy --defaults --data nazwa=raporty szablon wynik",
+      "proba": "copier --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "copier",
+      "kiedy_NIE_uzywac": "Jednorazowy szkielet bez aktualizacji — cookiecutter; aplikacja Tauri — create-tauri-app; projekt Pythona — uv init; projekt Rust — cargo new.",
+      "wersja": "9.18.2",
+      "krotki_opis": "Tworzy projekty z szablonów Jinja z pytaniami w copier.yml, nazwami plików ze znacznikami i zadaniami po kopiowaniu, a później aktualizuje projekt do nowej wersji szablonu z zachowaniem zmian użytkownika dzięki zapisanym odpowiedziom. Tryb nieinteraktywny przez --defaults i --data. Wybierz go dla powtarzalnych szkieletów, które trzeba utrzymywać. Jednorazowy szkielet bez aktualizacji daje cookiecutter, aplikację Tauri create-tauri-app, projekt Pythona uv.",
+      "opis_szczegolowy": "Do czego: copier 9.18.2: projekty z szablonów Jinja z pytaniami (copier.yml): copy, update, recopy, .copier-answers.yml, _exclude, when, zadania po kopiowaniu; tryb --defaults i --data. copier kopiuje katalog szablonu do celu, wypełniając pytania z `copier.yml` (typ, domyślna wartość, `when`, `choices`) i renderując pliki `*.jinja` oraz nazwy ze znacznikami `{{ ... }}`. Zapisuje odpowiedzi w `.copier-answers.yml`, dzięki czemu `copier update` ponawia generowanie dla nowej wersji szablonu (z git) i scala zmiany. Tryb nieinteraktywny: `--defaults` i `--data klucz=wartość`.\nKiedy używać: szkielet projektu z powtarzalnego szablonu; aktualizacja projektów do nowej wersji szablonu; pytania o parametry projektu w copier.yml; nieinteraktywne generowanie z --defaults i --data.\nKiedy nie używać: Jednorazowy szkielet bez aktualizacji — cookiecutter; aplikacja Tauri — create-tauri-app; projekt Pythona — uv init; projekt Rust — cargo new.\nWywołanie (przykład): copier copy --defaults --data nazwa=raporty szablon wynik\nTest działania: `copier copy --defaults --data nazwa=raporty --data autor=Danaco szablon wynik` — wynik weryfikacji 2026-10-11: działa; szablon z plikiem README.md.jinja dał wynik/raporty/README.md z podstawionymi odpowiedziami w 2,2 s; trzy przepisy paczki przechodzą.\nPułapki:\n- Aktualizacja (`copier update`) wymaga szablonu w git z tagami wersji i projektu z zatwierdzonymi zmianami.\n- Tryb nieinteraktywny: `--defaults` i `--data klucz=wartość`; inaczej polecenie czeka na odpowiedzi.\n- Rozszerzenie `.jinja` jest zdejmowane z plików renderowanych (`README.md.jinja`).\n- Odpowiedzi trafiają do `.copier-answers.yml` tylko, gdy szablon ma plik `{{ _copier_conf.answers_file }}.jinja`.\nPowiązane programy: cookiecutter, create-tauri-app, uv, cargo, git.\nPełna instrukcja: skill copier — /danaco-nexus/danaco-programs/katalog/skille/copier/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "cppcheck",
       "id": "danaco-id-0676",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cppcheck",
@@ -1333,6 +1449,29 @@
       "krotki_opis": "Analizuje statycznie kod C i C++ bez kompilacji: wycieki pamięci, przepełnienia tablic, zmienne niezainicjalizowane, dereferencje null, brak sprawdzenia malloc, przenośność i wydajność; działa na katalogu albo na compile_commands.json, z własnym szablonem wyniku, XML i wyjątkami w kodzie. Pierwszy wybór do szybkiego przeglądu bez budowania i jako drugi silnik obok clang-tidy. Raport HTML ścieżki daje scan-build, błędy w czasie działania valgrind lub ASan.",
       "opis_szczegolowy": "Do czego: Cppcheck 2.19.0 (pakiet systemowy) parsuje kod C/C++ własnym parserem i zgłasza błędy (memleak, arrayIndexOutOfBounds, uninitvar, nullPointerOutOfMemory) oraz z --enable ostrzeżenia, wydajność, przenośność i styl; --project=compile_commands.json, --suppress, --inline-suppr, --template, --xml, --error-exitcode, -j, --errorlist.\nKiedy używać: szybki przegląd kodu C/C++ bez budowania; drugi, niezależny analizator obok clang-tidy; wycieki i przepełnienia bufora w C; bramka CI.\nKiedy nie używać: kontrole z flagami projektu i --fix — clang-tidy; raport HTML ścieżki błędu — scan-build; błędy pamięci w czasie działania — clang z ASan, valgrind; zgodność MISRA — dodatek misra na tym serwerze nie działa.\nWywołanie (przykład): cppcheck -q --enable=warning,performance,portability --error-exitcode=1 --project=compile_commands.json\nTest działania: `cppcheck --enable=warning main.c` — wynik weryfikacji 2026-10-10: na projekcie próbnym memleak, 3 × nullPointerOutOfMemory i uninitvar z kodem 0, z --error-exitcode=1 kod 1; --project z bazy bear, --enable=all (staticFunction), --inline-suppr i --xml sprawdzone przepisami.\nPułapki:\n- Kod wyjścia 0 przy znaleziskach bez --error-exitcode.\n- Domyślnie tylko błędy; ostrzeżenia włącza --enable.\n- Zgłoszenia idą na stderr.\n- Katalogu dodatków (MISRA, CERT) brak — --addon nic nie zgłasza.\nPowiązane programy: clang-tidy, scan-build, bear, valgrind, clang.\nPełna instrukcja: skill cppcheck — /danaco-nexus/danaco-programs/katalog/skille/cppcheck/SKILL.md",
       "wersja": "2.19.0",
+      "standard": 2
+    },
+    {
+      "polecenie": "create-tauri-app",
+      "id": "danaco-id-1296",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/create-tauri-app",
+      "dzial": "kod",
+      "do_czego": "create-tauri-app 4.8.0: szkielet aplikacji Tauri 2: szablony interfejsu (vanilla, react, vue, svelte, solid i inne), src-tauri w Rust, menedżer pakietów, identyfikator; tryb -y.",
+      "kiedy_uzywac": [
+        "nowa aplikacja desktopowa lub mobilna w Tauri",
+        "szkielet Tauri z interfejsem React, Vue, Svelte lub Solid",
+        "nieinteraktywne zakładanie projektu Tauri",
+        "projekt Tauri z Rust w interfejsie (leptos, yew, dioxus)"
+      ],
+      "wywolanie": "create-tauri-app probna -m npm -t vanilla-ts --identifier pl.danaco.probna -y",
+      "proba": "create-tauri-app --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "create-tauri-app",
+      "kiedy_NIE_uzywac": "Budowa, uruchomienie i pakowanie — tauri; wspólne typy Rust i TypeScript — typeshare; własny szablon projektu — copier, cookiecutter; aplikacja Electron — electron.",
+      "wersja": "4.8.0",
+      "krotki_opis": "Zakłada projekt aplikacji Tauri 2: interfejs z wybranego szablonu (vanilla, react, vue, svelte, solid, angular, leptos, yew i inne, także w TypeScript), katalog src-tauri z Rustem, menedżer pakietów (npm, pnpm, yarn, bun, cargo) i identyfikator aplikacji, bez pytań dzięki -y. Nie instaluje zależności ani nie buduje. Wybierz go na początek aplikacji desktopowej lub mobilnej. Wspólne typy Rust i TypeScript daje typeshare, własne szablony copier i cookiecutter.",
+      "opis_szczegolowy": "Do czego: create-tauri-app 4.8.0: szkielet aplikacji Tauri 2: szablony interfejsu (vanilla, react, vue, svelte, solid i inne), src-tauri w Rust, menedżer pakietów, identyfikator; tryb -y. create-tauri-app generuje strukturę projektu: `package.json`, katalog interfejsu (`src`, `index.html`, `vite.config.ts`), `src-tauri` z `Cargo.toml`, `tauri.conf.json` i kodem Rust. Z `-y` pomija pytania; wymagane są nazwa, szablon (`-t`), menedżer (`-m`) i identyfikator (`--identifier`). Nie instaluje zależności ani nie buduje — kolejne kroki (`npm install`, `npm run tauri dev`) wykonujesz sam. Wybór szablonu interfejsu nie wpływa na część napisaną w Rust, więc szkielet można później przenieść na inną bibliotekę interfejsu bez zmiany poleceń w `src-tauri`.\nKiedy używać: nowa aplikacja desktopowa lub mobilna w Tauri; szkielet Tauri z interfejsem React, Vue, Svelte lub Solid; nieinteraktywne zakładanie projektu Tauri; projekt Tauri z Rust w interfejsie (leptos, yew, dioxus).\nKiedy nie używać: Budowa, uruchomienie i pakowanie — tauri; wspólne typy Rust i TypeScript — typeshare; własny szablon projektu — copier, cookiecutter; aplikacja Electron — electron.\nWywołanie (przykład): create-tauri-app probna -m npm -t vanilla-ts --identifier pl.danaco.probna -y\nTest działania: `create-tauri-app probna -m npm -t vanilla-ts --identifier pl.danaco.probna -y` — wynik weryfikacji 2026-10-11: działa; projekt z package.json, src-tauri/Cargo.toml i tauri.conf.json (identyfikator pl.danaco.probna) utworzony w 0,2 s; trzy przepisy paczki przechodzą.\nPułapki:\n- Program tylko tworzy pliki: `npm install` i budowę Rust wykonujesz osobno.\n- Tryb bez pytań wymaga `-y` razem z `-m`, `-t` i `--identifier`.\n- W niepustym katalogu potrzebne `-f`.\n- Kroki `tauri android init` z komunikatu wymagają SDK Androida.\nPowiązane programy: tauri, typeshare, copier, cookiecutter, cargo.\nPełna instrukcja: skill create-tauri-app — /danaco-nexus/danaco-programs/katalog/skille/create-tauri-app/SKILL.md",
       "standard": 2
     },
     {
@@ -1423,6 +1562,29 @@
       "opis_szczegolowy": "Do czego: danaco-platformy (/danaco-nexus/danaco-programs/bin/danaco-platformy, skrypt bash w kod/platformy-budowy) drukuje 20 wierszy mapy platforma, technologia, polecenie; --sprawdz wykonuje próby w $TMPDIR i zapisuje /danaco-nexus/danaco-cache/platformy-budowy/stan-<konto>.json, --json zwraca ten zapis, --pelny dokłada publikację .NET win-x64.\nKiedy używać: przed budową na platformę inną niż Linux; gdy trzeba ustalić, co powstanie z Linuksa, a co przez strefę maszyna-windows albo zdalny macOS; zanim powiesz, że brak środowiska; w skrypcie decyzja na podstawie --json.\nKiedy nie używać: gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter, gradle, maszyna-windows; podpis i wysyłka iOS — rcodesign i App Store Connect.\nWywołanie (przykład): danaco-platformy --sprawdz && danaco-platformy --json\nTest działania: `danaco-platformy >/dev/null` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (--sprawdz w 27 s: Go windows/amd64 i darwin/arm64 OK, stan zapisany, dotnet windows: tak); poprawiony wiersz strefy maszyna-windows (wypisywał „{” z JSON).\nPułapki:\n- Bez --sprawdz kolumna STAN zawiera ? — to nie jest fakt z dnia; ostatni wynik daje --json z polem zweryfikowano.\n- --json bez wcześniejszego --sprawdz kończy się kodem 1.\n- Rust na Windows i Tauri lub React Native na Androida są warunkowe: sysroot xwin przy pierwszej budowie, brak celów Rust *-linux-android.\n- iOS z interfejsem wymaga macOS; z Linuksa tylko podpis, notaryzacja i wysyłka.\n- Program nie czyta .danaco/platformy.toml — to zapis decyzji projektu dla agenta.\nPowiązane programy: go, dotnet, cargo-xwin, flutter, maszyna-windows, wine, rcodesign, zig.\nPełna instrukcja: skill danaco-platformy — /danaco-nexus/danaco-programs/katalog/skille/danaco-platformy/SKILL.md",
       "standard": 2,
       "kiedy_NIE_uzywac": "Gdy platforma i narzędzie są ustalone — od razu go, dotnet, cargo-xwin, flutter albo maszyna-windows."
+    },
+    {
+      "polecenie": "datamodel-codegen",
+      "id": "danaco-id-1287",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/datamodel-codegen",
+      "dzial": "kod",
+      "do_czego": "datamodel-code-generator 0.83.0 (polecenie datamodel-codegen): modele Pythona z OpenAPI, JSON Schema, JSON, YAML, CSV, GraphQL: pydantic v2 i v1, dataclasses, TypedDict, msgspec.",
+      "kiedy_uzywac": [
+        "modele pydantic z OpenAPI lub JSON Schema",
+        "dataclasses albo TypedDict ze schematu",
+        "klasy z przykładowego JSON jako szkic",
+        "modele dla FastAPI i klientów HTTP w Pythonie"
+      ],
+      "wywolanie": "datamodel-codegen --input openapi.yaml --input-file-type openapi --output-model-type pydantic_v2.BaseModel --output modele.py",
+      "proba": "datamodel-codegen --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "datamodel-codegen",
+      "kiedy_NIE_uzywac": "Typy TypeScript — openapi-typescript, json2ts; typy w wielu językach z próbek — quicktype; kod Go — ogen, oapi-codegen; walidacja danych względem schematu — jsonschema.",
+      "wersja": "0.83.0",
+      "krotki_opis": "Generuje modele Pythona z OpenAPI, JSON Schema, przykładowego JSON, YAML, CSV i GraphQL: klasy pydantic v2 lub v1, dataclasses, TypedDict i msgspec z wyliczeniami, polami opcjonalnymi i odwołaniami. Wybierz go, gdy projekt Python (FastAPI, klient HTTP) ma mieć modele zgodne z kontraktem. Typy TypeScript tworzą openapi-typescript i json2ts, wiele języków z próbek quicktype, kod Go ogen i oapi-codegen. Rodzaj modelu wybiera --output-model-type; szkic z jednej próbki ma tylko pola widoczne w niej.",
+      "opis_szczegolowy": "Do czego: datamodel-code-generator 0.83.0 (polecenie datamodel-codegen): modele Pythona z OpenAPI, JSON Schema, JSON, YAML, CSV, GraphQL: pydantic v2 i v1, dataclasses, TypedDict, msgspec. datamodel-codegen czyta schemat (`--input`, `--input-file-type openapi|jsonschema|json|yaml|csv|graphql`) i zapisuje moduł Pythona z klasami wybranego rodzaju (`--output-model-type`). Dostępne rodzaje: `pydantic_v2.BaseModel`, `pydantic.BaseModel`, `dataclasses.dataclass`, `typing.TypedDict`, `msgspec.Struct`. Program działa w odizolowanym środowisku Pythona 3.13 razem z black i isort. Wynik jest zwykłym modułem, który importujesz w kodzie; generator nie zmienia schematu i nie waliduje danych, więc kształt kontraktu ustalasz w pliku wejściowym, a modele odświeżasz po każdej jego zmianie.\nKiedy używać: modele pydantic z OpenAPI lub JSON Schema; dataclasses albo TypedDict ze schematu; klasy z przykładowego JSON jako szkic; modele dla FastAPI i klientów HTTP w Pythonie.\nKiedy nie używać: Typy TypeScript — openapi-typescript, json2ts; typy w wielu językach z próbek — quicktype; kod Go — ogen, oapi-codegen; walidacja danych względem schematu — jsonschema.\nWywołanie (przykład): datamodel-codegen --input openapi.yaml --input-file-type openapi --output-model-type pydantic_v2.BaseModel --output modele.py\nTest działania: `datamodel-codegen --input openapi.yaml --input-file-type openapi --output modele.py` — wynik weryfikacji 2026-10-11: działa; specyfikacja faktur dała osiem klas pydantic v2 w 1,9 s, schemat JSON również TypedDict i dataclasses; trzy przepisy paczki przechodzą.\nPułapki:\n- Na stderr pojawia się FutureWarning o formaterach — nie wpływa na wynik (`--formatters black isort` go usuwa).\n- Model z jednej próbki JSON nie ma pól opcjonalnych; do kontraktu używaj schematu.\n- Domyślny rodzaj to pydantic v2; v1 wymaga `--output-model-type pydantic.BaseModel`.\n- Nagłówek z datą zmienia plik w każdym przebiegu; `--disable-timestamp` dla repozytorium.\nPowiązane programy: json2ts, openapi-typescript, quicktype, ogen, oapi-codegen.\nPełna instrukcja: skill datamodel-codegen — /danaco-nexus/danaco-programs/katalog/skille/datamodel-codegen/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "deadcode",
@@ -2499,6 +2661,29 @@
       "standard": 2
     },
     {
+      "polecenie": "gqlgen",
+      "id": "danaco-id-1288",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/gqlgen",
+      "dzial": "kod",
+      "do_czego": "gqlgen 0.17.95: serwer GraphQL w Go ze schematu SDL: modele, generated.go i szkielety resolverów; gqlgen.yml, układ follow-schema, init i generate.",
+      "kiedy_uzywac": [
+        "serwer GraphQL w Go ze schematu",
+        "nowe pole lub typ w schemacie i odświeżenie kodu",
+        "resolver niezgodny ze schematem",
+        "szkielet projektu GraphQL (gqlgen init)"
+      ],
+      "wywolanie": "gqlgen generate",
+      "proba": "gqlgen version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "gqlgen",
+      "kiedy_NIE_uzywac": "API REST z OpenAPI — ogen, oapi-codegen; typy klienta GraphQL — quicktype; zapytania SQL — sqlc; atrapy w testach — mockgen.",
+      "wersja": "0.17.95",
+      "krotki_opis": "Generuje serwer GraphQL w Go ze schematu SDL: modele, wykonawcę zapytań i szkielety resolverów z sygnaturami pilnowanymi przez kompilator, według gqlgen.yml i układu plików follow-schema. Wybierz go, gdy w Go ma powstać lub urosnąć API GraphQL: zmieniasz schemat, odświeżasz kod, dopisujesz logikę resolverów. API REST z OpenAPI robi ogen, typy klienta quicktype, zapytania SQL sqlc, atrapy testowe mockgen. Schemat zmieniasz, kod odświeża gqlgen generate; wymaga zależności gqlgen w go.mod.",
+      "opis_szczegolowy": "Do czego: gqlgen 0.17.95: serwer GraphQL w Go ze schematu SDL: modele, generated.go i szkielety resolverów; gqlgen.yml, układ follow-schema, init i generate. gqlgen jest podejściem schema-first: zmieniasz schemat `.graphqls`, uruchamiasz `gqlgen generate` i dostajesz modele, kod wykonawczy (`generated.go`) oraz szkielety resolverów, w które wpisujesz logikę. Ręcznie piszesz tylko resolvery; wygenerowane pliki (`generated.go`, `models_gen.go`) są nadpisywane. Program wymaga modułu Go z zależnością gqlgen.\nKiedy używać: serwer GraphQL w Go ze schematu; nowe pole lub typ w schemacie i odświeżenie kodu; resolver niezgodny ze schematem; szkielet projektu GraphQL (gqlgen init).\nKiedy nie używać: API REST z OpenAPI — ogen, oapi-codegen; typy klienta GraphQL — quicktype; zapytania SQL — sqlc; atrapy w testach — mockgen.\nWywołanie (przykład): gqlgen generate\nTest działania: `gqlgen generate` — wynik weryfikacji 2026-10-11: działa; schemat z typem Faktura i zapytaniem faktury dał generated.go, models_gen.go i szkielet resolvera w 9 s, pakiet zbudowany; trzy przepisy paczki przechodzą.\nPułapki:\n- Moduł musi mieć zależność gqlgen (`go get github.com/99designs/gqlgen@v0.17.95`), inaczej generowanie kończy się błędem pakietu.\n- Pliki `generated.go` i `models_gen.go` są nadpisywane — logika wyłącznie w resolverach.\n- Istniejące resolvery nie są przepisywane po zmianie schematu; sygnatury poprawia się według błędów kompilatora.\n- Na serwerze `GOTOOLCHAIN=local`, inaczej Go może pobierać inny toolchain z sieci.\nPowiązane programy: ogen, quicktype, sqlc, mockgen, go.\nPełna instrukcja: skill gqlgen — /danaco-nexus/danaco-programs/katalog/skille/gqlgen/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "gradle",
       "id": "danaco-id-0726",
       "sciezka": "/danaco-nexus/danaco-programs/bin/gradle",
@@ -3195,6 +3380,30 @@
       "standard": 2
     },
     {
+      "polecenie": "json2ts",
+      "id": "danaco-id-1286",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/json2ts",
+      "dzial": "kod",
+      "do_czego": "json2ts (json-schema-to-typescript 16.0.0): interfejsy TypeScript z JSON Schema: $ref, enum, allOf, oneOf, tablice z ograniczeniami; stdin lub plik, opcja --no-additionalProperties, enum z tsEnumNames.",
+      "kiedy_uzywac": [
+        "typy TypeScript z pliku JSON Schema",
+        "modele klienta zgodne ze schematem publikowanym przez backend",
+        "wyliczenia TypeScript ze schematu",
+        "typy ze schematu przekazanego przez stdin"
+      ],
+      "wywolanie": "json2ts -i schemat.json -o typy.d.ts --bannerComment ''",
+      "proba": "json2ts --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "json2ts",
+      "kiedy_NIE_uzywac": "Typy z OpenAPI — openapi-typescript; z próbek JSON — quicktype; modele Pythona — datamodel-codegen; walidacja danych względem schematu — jsonschema.",
+      "wersja": "16.0.0",
+      "krotki_opis": "Zamienia plik JSON Schema na interfejsy i aliasy TypeScript: pola wymagane i opcjonalne, wyliczenia, odwołania $ref do plików, allOf i oneOf, tablice z ograniczeniami oraz komentarze z opisów, z czytnikiem stdin i opcją prawdziwych enum. Wybierz go, gdy backend publikuje schemat danych, a klient TypeScript ma mieć zgodne typy. Typy z OpenAPI daje openapi-typescript, z próbek JSON quicktype, modele Pythona datamodel-codegen. Wejście z pliku lub stdin, opcje formatu.",
+      "opis_szczegolowy": "Do czego: json2ts (json-schema-to-typescript 16.0.0): interfejsy TypeScript z JSON Schema: $ref, enum, allOf, oneOf, tablice z ograniczeniami; stdin lub plik, opcja --no-additionalProperties, enum z tsEnumNames. json2ts (pakiet json-schema-to-typescript) czyta JSON Schema i zapisuje plik `.d.ts` z interfejsami. Obsługuje odwołania `$ref` do plików, `definitions` i `$defs`, `enum`, `oneOf`, `allOf`. Domyślnie dopisuje do każdego obiektu indeks `[k: string]: unknown`, gdy schemat nie zabrania pól dodatkowych — dlatego `additionalProperties: false` jest istotne dla czytelnych typów.\nKiedy używać: typy TypeScript z pliku JSON Schema; modele klienta zgodne ze schematem publikowanym przez backend; wyliczenia TypeScript ze schematu; typy ze schematu przekazanego przez stdin.\nKiedy nie używać: Typy z OpenAPI — openapi-typescript; z próbek JSON — quicktype; modele Pythona — datamodel-codegen; walidacja danych względem schematu — jsonschema.\nWywołanie (przykład): json2ts -i schemat.json -o typy.d.ts --bannerComment ''\nTest działania: `json2ts -i faktura.schema.json -o faktura.d.ts` — wynik weryfikacji 2026-10-11: działa; schemat z definicją Pozycja dał interfejsy Faktura i Pozycja w 0,4 s; trzy przepisy paczki przechodzą.\nPułapki:\n- `--version` jest traktowane jak plik wejściowy i kończy się błędem JSON; używaj `--help`.\n- Obiekty bez `additionalProperties: false` dostają indeks `[k: string]: unknown`; `--no-additionalProperties` go usuwa.\n- Baner generatora usuwa `--bannerComment ''`.\n- Definicje, do których nic się nie odwołuje, pomijane są bez `--unreachableDefinitions`.\nPowiązane programy: openapi-typescript, quicktype, datamodel-codegen, jsonschema.\nPełna instrukcja: skill json2ts — /danaco-nexus/danaco-programs/katalog/skille/json2ts/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
+    },
+    {
       "polecenie": "jsonschema",
       "id": "danaco-id-0758",
       "sciezka": "/danaco-nexus/danaco-programs/bin/jsonschema",
@@ -3612,6 +3821,30 @@
       "standard": 2
     },
     {
+      "polecenie": "luacheck",
+      "id": "danaco-id-1298",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/luacheck",
+      "dzial": "kod",
+      "do_czego": "luacheck 1.2.0: analiza statyczna Lua 5.1-5.4 i LuaJIT: nieużywane i globalne zmienne, niezdefiniowane nazwy, błędy składni; .luacheckrc, std, formaty plain, JUnit, TAP.",
+      "kiedy_uzywac": [
+        "lint kodu Lua przed commitem i w CI",
+        "wykrycie niezamierzonych zmiennych globalnych",
+        "nieużywane zmienne i argumenty w Lua",
+        "konfiguracja środowiska hosta (Neovim, Roblox) w .luacheckrc"
+      ],
+      "wywolanie": "luacheck --no-color --codes src/",
+      "proba": "luacheck --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "luacheck",
+      "kiedy_NIE_uzywac": "Formatowanie Lua — stylua; lint Go — golangci-lint; lint JavaScript — eslint, biome; bramka przed scaleniem — bramka.",
+      "wersja": "1.2.0",
+      "krotki_opis": "Wykrywa w kodzie Lua nieużywane zmienne i argumenty, globalne zmienne ustawiane przez pomyłkę, odwołania do niezdefiniowanych nazw, cienie zmiennych, nieosiągalny kod, zbyt długie wiersze i błędy składni, dla Lua 5.1–5.4 i LuaJIT, z konfiguracją .luacheckrc, bibliotekami std (Neovim, Roblox) oraz raportami plain, JUnit i TAP. Kody wyjścia 0, 1, 2, 3. Wybierz go do przeglądu i CI kodu Lua. Formatowanie robi stylua, lint Go golangci-lint. Pomoc: --no-color w CI.",
+      "opis_szczegolowy": "Do czego: luacheck 1.2.0: analiza statyczna Lua 5.1-5.4 i LuaJIT: nieużywane i globalne zmienne, niezdefiniowane nazwy, błędy składni; .luacheckrc, std, formaty plain, JUnit, TAP. luacheck czyta pliki Lua i raportuje ostrzeżenia z kodami (W111 ustawienie globalnej, W113 dostęp do niezdefiniowanej, W211 nieużywana zmienna lokalna i inne) oraz błędy składni (E011). Kod wyjścia: 0 brak ostrzeżeń, 1 są ostrzeżenia, 2 są błędy składni, 3 błąd uruchomienia. Środowisko (`std`, `globals`) ustawia `.luacheckrc`, aby nie zgłaszać zmiennych hosta (np. `vim`).\nKiedy używać: lint kodu Lua przed commitem i w CI; wykrycie niezamierzonych zmiennych globalnych; nieużywane zmienne i argumenty w Lua; konfiguracja środowiska hosta (Neovim, Roblox) w .luacheckrc.\nKiedy nie używać: Formatowanie Lua — stylua; lint Go — golangci-lint; lint JavaScript — eslint, biome; bramka przed scaleniem — bramka.\nWywołanie (przykład): luacheck --no-color --codes src/\nTest działania: `luacheck --no-color --codes zle.lua` — wynik weryfikacji 2026-10-11: działa; plik z nieużywaną zmienną, globalną i niezdefiniowaną nazwą dał 4 ostrzeżenia w 0,12 s i kod 1; .luacheckrc z globals zmniejszył wynik do 1; trzy przepisy paczki przechodzą.\nPułapki:\n- Bez `--no-color` wynik ma sekwencje kolorów także po przekierowaniu.\n- Kod hosta (Neovim `vim`, Roblox) wymaga `std` albo `globals` w `.luacheckrc`.\n- Kody wyjścia: 0 brak ostrzeżeń, 1 ostrzeżenia, 2 błędy składni, 3 błąd uruchomienia.\n- Katalogi zewnętrzne wyłącz `exclude_files`.\nPowiązane programy: stylua, golangci-lint, eslint, bramka.\nPełna instrukcja: skill luacheck — /danaco-nexus/danaco-programs/katalog/skille/luacheck/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
+    },
+    {
       "polecenie": "madge",
       "id": "danaco-id-0778",
       "sciezka": "/danaco-nexus/danaco-programs/bin/madge",
@@ -3823,6 +4056,29 @@
       "wersja": "v3.8.0",
       "krotki_opis": "Generuje atrapy (mocki) interfejsów Go do testów według pliku .mockery.yaml w składni v3: szablon testify z metodami EXPECT() i automatyczną kontrolą oczekiwań albo szablon matryer, atrapy obok interfejsu lub w osobnym pakiecie, init tworzący konfigurację i migrate z v2. Pierwszy wybór, gdy test jednostkowy potrzebuje atrapy współpracownika. Atrapę serwera HTTP daje httptest, klienta OpenAPI oapi-codegen, prostą atrapę z jedną metodą lepiej napisać ręcznie.",
       "opis_szczegolowy": "Do czego: mockery 3.8.0 czyta interfejsy z pakietów wymienionych w .mockery.yaml (all, dir, filename, pkgname, structname, template testify albo matryer, packages.<ścieżka>.interfaces) i generuje kod atrap; podpolecenia init (konfiguracja startowa .mockery.yml), migrate (v2 do .mockery_v3.yml), showconfig, version; flagi --config, --log-level.\nKiedy używać: testy jednostkowe Go z atrapami współpracowników (bramka płatności, repozytorium, klient); kontrola liczby i argumentów wywołań; przejście z mockery v2 na v3; przypięcie generatora dyrektywą tool w go.mod.\nKiedy nie używać: interfejs z jedną metodą w jednym teście — ręczna atrapa; atrapa serwera HTTP — net/http/httptest; generowanie klientów i serwerów OpenAPI — oapi-codegen.\nWywołanie (przykład): mockery --log-level warn && go test ./...\nTest działania: `mockery version` — wynik weryfikacji 2026-10-10: v3.8.0; atrapa MockBramka wygenerowana z konfiguracji v3, test z EXPECT() przeszedł bez sieci, Times(2) przy jednym wywołaniu oblał test komunikatem 1 out of 2 expectation(s) were met, init i migrate sprawdzone.\nPułapki:\n- Konfiguracja i flagi v2 nie działają; przenosi je mockery migrate.\n- Atrapa w mocks_test.go jest widoczna tylko w testach tego samego pakietu.\n- Po zmianie interfejsu trzeba uruchomić mockery ponownie.\n- Test z atrapą testify wymaga go get github.com/stretchr/testify i go mod tidy.\nPowiązane programy: go, gopls, oapi-codegen.\nPełna instrukcja: skill mockery — /danaco-nexus/danaco-programs/katalog/skille/mockery/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "mockgen",
+      "id": "danaco-id-1292",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/mockgen",
+      "dzial": "kod",
+      "do_czego": "mockgen 0.6.0 (go.uber.org/mock): atrapy interfejsów Go dla gomock, tryby source, package i archive, oczekiwania EXPECT(), dyrektywa go:generate.",
+      "kiedy_uzywac": [
+        "atrapa zależności w teście jednostkowym Go",
+        "sprawdzenie, jak kod wywołał interfejs",
+        "odświeżenie atrap po zmianie interfejsu",
+        "atrapa interfejsu z innego pakietu (tryb package)"
+      ],
+      "wywolanie": "mockgen -source=magazyn.go -destination=mock_magazyn_test.go -package=fakturowanie",
+      "proba": "mockgen -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "mockgen",
+      "kiedy_NIE_uzywac": "Testy z prawdziwą bazą — docker, testcontainers; uruchamianie testów i pokrycie — go test, gotestsum; testy mutacyjne — gremlins; kod z OpenAPI — ogen.",
+      "wersja": "0.6.0",
+      "krotki_opis": "Generuje atrapy interfejsów Go dla testów z biblioteką gomock: typ MockNazwa, konstruktor i rejestrator EXPECT() z argumentami, wartościami zwracanymi, liczbą i kolejnością wywołań, w trybie source z pliku albo package z importu. Niespełnione oczekiwanie kończy test błędem. Wybierz go, gdy test Go ma podstawić zależność (baza, klient HTTP, kolejka) i sprawdzić jej użycie. Prawdziwą bazę dają kontenery docker, uruchamianie testów go test. Wymaga zależności go.uber.org/mock.",
+      "opis_szczegolowy": "Do czego: mockgen 0.6.0 (go.uber.org/mock): atrapy interfejsów Go dla gomock, tryby source, package i archive, oczekiwania EXPECT(), dyrektywa go:generate. mockgen czyta interfejs Go (z pliku `-source=plik.go` albo z pakietu: `mockgen . NazwaInterfejsu`) i zapisuje plik z typem `MockNazwa`, konstruktorem `NewMockNazwa(ctrl)` i rejestratorem oczekiwań `EXPECT()`. Test tworzy kontroler `gomock.NewController(t)`, deklaruje oczekiwania i wywołuje kod; niespełnione oczekiwanie kończy test błędem. Moduł potrzebuje zależności `go.uber.org/mock`.\nKiedy używać: atrapa zależności w teście jednostkowym Go; sprawdzenie, jak kod wywołał interfejs; odświeżenie atrap po zmianie interfejsu; atrapa interfejsu z innego pakietu (tryb package).\nKiedy nie używać: Testy z prawdziwą bazą — docker, testcontainers; uruchamianie testów i pokrycie — go test, gotestsum; testy mutacyjne — gremlins; kod z OpenAPI — ogen.\nWywołanie (przykład): mockgen -source=magazyn.go -destination=mock_magazyn_test.go -package=fakturowanie\nTest działania: `mockgen -source=magazyn.go -destination=mock_magazyn_test.go -package=fakturowanie` — wynik weryfikacji 2026-10-11: działa; interfejs z dwiema metodami dał atrapę w 50 ms, test z oczekiwaniem zaliczony (go test 1,5 s), brak wywołania zgłoszony jako missing call; trzy przepisy paczki przechodzą.\nPułapki:\n- Biblioteka to `go.uber.org/mock/gomock`, nie dawny `github.com/golang/mock`.\n- Moduł musi mieć zależność (`go get go.uber.org/mock@v0.6.0`), inaczej test kończy się brakiem go.sum.\n- Atrapa jest generowana — po zmianie interfejsu regeneruj (`//go:generate`).\n- Tryb source działa dla lokalnego pliku; interfejs z innego pakietu wymaga trybu package.\nPowiązane programy: go, golangci-lint, ogen, gotestsum, bramka.\nPełna instrukcja: skill mockgen — /danaco-nexus/danaco-programs/katalog/skille/mockgen/SKILL.md",
       "standard": 2
     },
     {
@@ -4234,6 +4490,29 @@
       "standard": 2
     },
     {
+      "polecenie": "ogen",
+      "id": "danaco-id-1289",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ogen",
+      "dzial": "kod",
+      "do_czego": "ogen 1.24.0: klient i serwer Go z OpenAPI 3 bez refleksji: modele z kodowaniem JSON, walidacja, router, interfejs Handler, OpenTelemetry; opcje -target, -package, -clean, -config.",
+      "kiedy_uzywac": [
+        "klient Go z kontraktu OpenAPI",
+        "serwer Go z interfejsem Handler z OpenAPI",
+        "szybkie kodowanie JSON bez refleksji w Go",
+        "odświeżenie kodu po zmianie specyfikacji"
+      ],
+      "wywolanie": "ogen -target api -package api -clean openapi.yaml",
+      "proba": "ogen -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "ogen",
+      "kiedy_NIE_uzywac": "Szablony i wiele routerów w Go — oapi-codegen; typy TypeScript — openapi-typescript, orval; inne języki — openapi-generator; zapytania SQL — sqlc.",
+      "wersja": "1.24.0",
+      "krotki_opis": "Generuje z OpenAPI 3 typowanego klienta i serwer w Go bez refleksji: modele z szybkim kodowaniem JSON, walidatory, router, interfejs Handler z atrapą UnimplementedHandler oraz metryki OpenTelemetry, z plikiem konfiguracji i czyszczeniem starych plików. Wybierz go, gdy w Go ma powstać klient lub serwer z kontraktu. Wariant z szablonami i wieloma routerami to oapi-codegen, TypeScript openapi-typescript i orval, inne języki openapi-generator. Wymaga modułu Go.",
+      "opis_szczegolowy": "Do czego: ogen 1.24.0: klient i serwer Go z OpenAPI 3 bez refleksji: modele z kodowaniem JSON, walidacja, router, interfejs Handler, OpenTelemetry; opcje -target, -package, -clean, -config. ogen zapisuje pakiet Go z plikami `oas_*_gen.go`: schematy z kodowaniem JSON bez refleksji, klienta, serwer z routerem i interfejsem `Handler`, walidatory oraz atrapę `UnimplementedHandler`. Serwer implementujesz, pisząc metody interfejsu; kontrakt zmienia się tylko przez specyfikację. Wymaga modułu Go; zależności (go-faster, OpenTelemetry) pobiera `go mod tidy`.\nKiedy używać: klient Go z kontraktu OpenAPI; serwer Go z interfejsem Handler z OpenAPI; szybkie kodowanie JSON bez refleksji w Go; odświeżenie kodu po zmianie specyfikacji.\nKiedy nie używać: Szablony i wiele routerów w Go — oapi-codegen; typy TypeScript — openapi-typescript, orval; inne języki — openapi-generator; zapytania SQL — sqlc.\nWywołanie (przykład): ogen -target api -package api -clean openapi.yaml\nTest działania: `ogen -target api -package api -clean openapi.yaml` — wynik weryfikacji 2026-10-11: działa; specyfikacja faktur (150 wierszy) dała 18 plików Go w 0,14 s, a pakiet zbudował się w 7,5 s; trzy przepisy paczki przechodzą.\nPułapki:\n- Moduł Go jest wymagany; zależności pobiera `go mod tidy` po generowaniu.\n- `-clean` usuwa stare pliki generowane; bez niego po zmianach zostają pozostałości.\n- Metody serwera wynikają z `operationId` — nadaj je każdej operacji.\n- Rzadkie konstrukcje OpenAPI są odrzucane (`unsupported`); wtedy upraszczaj schemat albo użyj `-config`.\nPowiązane programy: oapi-codegen, openapi-typescript, orval, openapi-generator, gqlgen.\nPełna instrukcja: skill ogen — /danaco-nexus/danaco-programs/katalog/skille/ogen/SKILL.md",
+      "standard": 2
+    },
+    {
       "polecenie": "openapi-generator",
       "id": "danaco-id-0807",
       "sciezka": "/danaco-nexus/danaco-programs/bin/openapi-generator",
@@ -4253,6 +4532,30 @@
       "krotki_opis": "Generuje z opisu OpenAPI 2.0, 3.0 i 3.1 klientów API z modelami, szkielety serwerów, same modele albo dokumentację — około 150 generatorów: Python, TypeScript, Go, Java, Kotlin, C#, PHP, Dart, FastAPI, Spring, ASP.NET Core; validate sprawdza samą specyfikację. Pierwszy wybór do SDK i szkieletu serwera z kontraktu API, regenerowanych po każdej zmianie. Jednolitych klientów Microsoftu daje kiota, lint stylu spectral, zmiany łamiące oasdiff, typy z przykładu quicktype.",
       "opis_szczegolowy": "Do czego: OpenAPI Generator 7.11.0 (nakładka: java -jar openapi-generator-cli.jar na JDK 21) tworzy z jednej specyfikacji kod w wybranym generatorze (-g python, typescript-fetch, go, java, kotlin, csharp, php, dart, python-fastapi, spring, aspnetcore, html2… — 155 pozycji w list). Podpolecenia: validate, generate, list, config-help, version. Domyślnie przed generowaniem waliduje specyfikację.\nKiedy używać: SDK dla usługi opisanej w OpenAPI; szkielet serwera w podejściu API-first; same modele (--global-property models); kontrola poprawności specyfikacji; regeneracja w CI z git diff --exit-code.\nKiedy nie używać: klienci w jednolitym stylu Microsoft Kiota — kiota; lint stylu specyfikacji — spectral; zmiany łamiące między wersjami — oasdiff; typy z przykładowego JSON — quicktype; test działającego API — schemathesis; jednorazowe wywołanie — curl.\nWejście i wyjście: -i specyfikacja YAML/JSON; -o katalog z kodem (nadpisywany; ochrona w .openapi-generator-ignore).\nWywołanie (przykład): openapi-generator generate -i openapi.yaml -g typescript-fetch -o klient-ts\nTest działania: `openapi-generator validate -i a.yaml` — wynik weryfikacji 2026-10-10: działa, „No validation issues detected.”; klient Python zaimportowany w python-dane (Produkt id=7 nazwa='Kubek', ValidationError dla id 'abc'); specyfikacja bez info.version: validate i generate kod 1, katalog nie powstał; README w .openapi-generator-ignore przetrwał regenerację.\nPułapki:\n- Błędna specyfikacja blokuje generate; --skip-validate-spec tylko na czas pracy.\n- generate nadpisuje pliki bez pytania — chroń je .openapi-generator-ignore.\n- Każde wywołanie startuje JVM.\n- Kod wyjścia po potoku jest kodem ostatniego polecenia potoku.\n- Klient Python wymaga pydantic 2, urllib3, python-dateutil (są w python-dane).\nPowiązane programy: kiota, spectral, oasdiff, quicktype, schemathesis, python-dane, java.\nPełna instrukcja: skill openapi-generator — /danaco-nexus/danaco-programs/katalog/skille/openapi-generator/SKILL.md",
       "standard": 2
+    },
+    {
+      "polecenie": "openapi-typescript",
+      "id": "danaco-id-1284",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/openapi-typescript",
+      "dzial": "kod",
+      "do_czego": "openapi-typescript 7.13.0: typy TypeScript (.d.ts) z OpenAPI 3.0 i 3.1 (YAML, JSON): paths, components, operations; --enum, --check, -t; wynik deterministyczny.",
+      "kiedy_uzywac": [
+        "typy TypeScript z kontraktu OpenAPI",
+        "kontrola rozjazdu kontraktu w CI (--check)",
+        "typy dla klienta fetch lub openapi-fetch",
+        "wyliczenia TypeScript ze schematu (--enum)"
+      ],
+      "wywolanie": "openapi-typescript openapi.yaml -o src/api.d.ts",
+      "proba": "openapi-typescript --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "openapi-typescript",
+      "kiedy_NIE_uzywac": "Gotowy klient z funkcjami i hookami — orval; kod Go — ogen, oapi-codegen; inne języki — openapi-generator; typy z próbek JSON — quicktype; z JSON Schema — json2ts.",
+      "wersja": "7.13.0",
+      "krotki_opis": "Zamienia specyfikację OpenAPI 3.0 i 3.1 (YAML lub JSON) na plik typów TypeScript z interfejsami ścieżek, parametrów, treści i schematów, w kilka sekund i bez kodu wykonywalnego. Wybierz go, gdy klient TypeScript ma dostać typy zgodne z kontraktem, także jako bramkę CI (--check). Gotowy klient z funkcjami i hookami tworzy orval, kod Go ogen, inne języki openapi-generator, typy z próbek JSON quicktype, z JSON Schema json2ts. Wyliczenia jako enum daje --enum.",
+      "opis_szczegolowy": "Do czego: openapi-typescript 7.13.0: typy TypeScript (.d.ts) z OpenAPI 3.0 i 3.1 (YAML, JSON): paths, components, operations; --enum, --check, -t; wynik deterministyczny. openapi-typescript czyta specyfikację OpenAPI i zapisuje jeden plik `.d.ts` z interfejsami `paths`, `components` i `operations`. Nie tworzy klienta ani walidatora — typy opisują kształt danych, a wywołania pisze się własnym fetch albo biblioteką (`openapi-fetch`). Wynik jest deterministyczny, więc nadaje się do kontroli w CI.\nKiedy używać: typy TypeScript z kontraktu OpenAPI; kontrola rozjazdu kontraktu w CI (--check); typy dla klienta fetch lub openapi-fetch; wyliczenia TypeScript ze schematu (--enum).\nKiedy nie używać: Gotowy klient z funkcjami i hookami — orval; kod Go — ogen, oapi-codegen; inne języki — openapi-generator; typy z próbek JSON — quicktype; z JSON Schema — json2ts.\nWywołanie (przykład): openapi-typescript openapi.yaml -o src/api.d.ts\nTest działania: `openapi-typescript openapi.yaml -o api.d.ts` — wynik weryfikacji 2026-10-11: działa; specyfikacja faktur (150 wierszy) dała 191 wierszy typów w 1,2 s, w tym interfejsy paths i components; trzy przepisy paczki przechodzą.\nPułapki:\n- Domyślnie wyliczenia stają się unią napisów; prawdziwe `enum` daje `--enum`.\n- Program generuje tylko typy; klienta nie tworzy (do tego orval albo openapi-fetch).\n- `--check` kończy się kodem 1 przy rozjeździe pliku z kontraktem.\n- Odwołania `$ref` do plików liczone są od katalogu pliku wejściowego.\nPowiązane programy: orval, quicktype, json2ts, ogen, oapi-codegen, openapi-generator.\nPełna instrukcja: skill openapi-typescript — /danaco-nexus/danaco-programs/katalog/skille/openapi-typescript/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
     },
     {
       "polecenie": "opengrok-indexer",
@@ -4297,6 +4600,29 @@
       "krotki_opis": "Refaktoryzuje i migruje projekty Maven gotowymi przepisami OpenRewrite (rewrite-maven-plugin 6.46.1, Java 21): Java 8 do 11, 17 i 21, Spring Boot 3.x, JUnit 4 do 5, porządki analizy statycznej i własne zestawy w rewrite.yml. dryRun pokazuje łatkę, run zapisuje zmiany. Skrypt paczki pilnuje czystego gita, kompilacji przed i po oraz idempotencji. Proste wzorce w wielu językach to ast-grep i comby, samą analizę bez zmian pmd i spotbugs, projekty Gradle wymagają wtyczki.",
       "opis_szczegolowy": "Do czego: Automatyczne refaktoryzacje i migracje Javy receptami OpenRewrite (Java 21, Spring Boot 3, JUnit 5) w projekcie Maven; łatka w target/rewrite/rewrite.patch.\nKiedy używać: migracja projektu na Java 21; aktualizacja Spring Boot po jednej wersji; migracja JUnit 4 do 5; masowe poprawki analizy statycznej w Javie.\nKiedy nie używać: Proste wyszukiwanie i zamiana wzorców w kodzie wielu języków — ast-grep albo comby; rename jednego symbolu — jdtls; sama analiza bez zmian — pmd albo spotbugs; projekt Gradle — wtyczka rewrite w build.gradle.\nWejście i wyjście: wejście: katalog z pom.xml (Maven) w repozytorium git i nazwa przepisu lub rewrite.yml; wyjście: łatka target/rewrite/rewrite.patch i (run) zmienione pliki źródłowe oraz pom.xml.\nWywołanie (przykład): openrewrite dryRun -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava21\nTest działania: `/danaco-nexus/danaco-programs/katalog/skille/openrewrite/scripts/refaktor-java.sh org.openrewrite.staticanalysis.CommonStaticAnalysis` — wynik weryfikacji 2026-10-10: działa; na projekcie próbnym łatka 1 plik +5 −8 wierszy, kompilacja przed i po OK, drugie uruchomienie bez zmian (idempotencja), całość w 42 s; discover wypisuje ponad 3000 wierszy z nazwami; 4 przepisy skilla przechodzą.\nPułapki:\n- Pierwszy argument to cel wtyczki (dryRun, run, discover, help); openrewrite --help traktowane jest jak cel i kończy się BUILD FAILURE — pomoc daje openrewrite help.\n- Działa tylko w katalogu z pom.xml; projekty Gradle wymagają wtyczki rewrite w build.gradle. Stary pakiet org.openrewrite.java.cleanup.* nie istnieje — org.openrewrite.staticanalysis.*.\n- run zmienia pliki w miejscu — zaczynaj od dryRun, przeglądaj target/rewrite/rewrite.patch (zmiany semantyczne: s.equals(\"\") na \"\".equals(s), final na polach) i zatwierdź jako osobny commit.\n- Duże migracje etapami (Java 8 do 11, 17, potem 21; Spring Boot po jednej wersji poprzecznej); po zmianie kompilacja, testy i sprawdzenie idempotencji.\n- Pamięć POM idzie do /danaco-nexus/danaco-cache/konta/<konto>/rewrite-cache (nakładka); wcześniej próbowała ~/.rewrite-cache.\nPowiązane programy: mvn, ast-grep, comby, pmd, spotbugs, jscodeshift.\nPełna instrukcja: skill openrewrite — /danaco-nexus/danaco-programs/katalog/skille/openrewrite/SKILL.md",
       "kiedy_NIE_uzywac": "Proste wyszukiwanie i zamiana wzorców w kodzie wielu języków — ast-grep albo comby; rename jednego symbolu — jdtls; sama analiza bez zmian — pmd albo spotbugs; projekt Gradle — wtyczka rewrite w build.gradle.",
+      "standard": 2
+    },
+    {
+      "polecenie": "orval",
+      "id": "danaco-id-1285",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/orval",
+      "dzial": "kod",
+      "do_czego": "orval 8.41.0: klient TypeScript z OpenAPI: fetch, axios, hooki react-query, vue-query, swr, schematy zod, atrapy msw i faker; konfiguracja orval.config.mjs, tryby single i tags-split.",
+      "kiedy_uzywac": [
+        "klient API w TypeScript z kontraktu OpenAPI",
+        "hooki react-query, vue-query albo swr z OpenAPI",
+        "schematy zod ze specyfikacji",
+        "atrapy msw z danymi faker do testów interfejsu"
+      ],
+      "wywolanie": "orval --config orval.config.mjs",
+      "proba": "orval --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "orval",
+      "kiedy_NIE_uzywac": "Same typy bez klienta — openapi-typescript; kod Go — ogen, oapi-codegen; inne języki — openapi-generator, kiota; typy z JSON Schema — json2ts.",
+      "wersja": "8.41.0",
+      "krotki_opis": "Generuje z OpenAPI klienta TypeScript: funkcje wywołań (fetch, axios), hooki react-query, vue-query, svelte-query i swr, schematy zod, atrapy msw z danymi faker oraz serwer MCP, z podziałem plików według tagów i wieloma specyfikacjami w jednej konfiguracji. Wybierz go, gdy aplikacja ma wołać API z kontraktu. Same typy daje openapi-typescript, kod Go ogen, inne języki openapi-generator, typy z JSON Schema json2ts. Konfiguracja w orval.config.mjs, wiele projektów naraz.",
+      "opis_szczegolowy": "Do czego: orval 8.41.0: klient TypeScript z OpenAPI: fetch, axios, hooki react-query, vue-query, swr, schematy zod, atrapy msw i faker; konfiguracja orval.config.mjs, tryby single i tags-split. orval czyta specyfikację OpenAPI i zapisuje funkcje wywołań wraz z typami; konfiguracja w `orval.config.mjs` wybiera klienta (`client`), układ plików (`mode`) i generowanie atrap (`mock`). W jednej konfiguracji można mieć kilka projektów (kilka specyfikacji). Program działa w Node, bez dodatkowych zależności w projekcie.\nKiedy używać: klient API w TypeScript z kontraktu OpenAPI; hooki react-query, vue-query albo swr z OpenAPI; schematy zod ze specyfikacji; atrapy msw z danymi faker do testów interfejsu.\nKiedy nie używać: Same typy bez klienta — openapi-typescript; kod Go — ogen, oapi-codegen; inne języki — openapi-generator, kiota; typy z JSON Schema — json2ts.\nWywołanie (przykład): orval --config orval.config.mjs\nTest działania: `orval --config orval.config.mjs` — wynik weryfikacji 2026-10-11: działa; specyfikacja faktur (150 wierszy) dała klienta fetch na 252 wiersze w 1,3 s; trzy przepisy paczki (fetch, react-query z tags-split, zod) przechodzą.\nPułapki:\n- Wynik importuje bibliotekę wybraną w `client` (zod, react-query, axios) — projekt musi ją mieć.\n- Konfiguracja `orval.config.mjs` musi być podana `--config` albo leżeć w katalogu uruchomienia.\n- Wygenerowanych plików nie edytuj; ręczne funkcje wpinaj przez `override.mutator`.\n- Domyślny `mode: single` daje jeden duży plik; `tags-split` rozdziela go według tagów.\nPowiązane programy: openapi-typescript, json2ts, quicktype, ogen, openapi-generator.\nPełna instrukcja: skill orval — /danaco-nexus/danaco-programs/katalog/skille/orval/SKILL.md",
       "standard": 2
     },
     {
@@ -4623,6 +4949,30 @@
       "krotki_opis": "Analizuje statycznie kod PHP bez uruchamiania: błędy typów i null, nieużywany kod, poziomy surowości 1–8 i plik bazowy dla starego długu, a w trybie taint śledzi dane od $_GET i $_POST do SQL, HTML, include i powłoki, wykrywając XSS, SQL injection i wstrzyknięcie poleceń. Raporty json, checkstyle i sarif, kod 2 przy błędach. Pierwszy wybór do audytu bezpieczeństwa przepływu danych w PHP. Szybką kontrolę typów z wtyczkami frameworków daje phpstan, formatowanie php-cs-fixer.",
       "opis_szczegolowy": "Do czego: Psalm 6.18.1 (psalm.phar na PHP 8.5.4) wnioskuje typy w projekcie PHP i zgłasza m.in. PossiblyNullArrayAccess, PossiblyInvalidOperand, PossiblyNullArgument, UnusedClass; --taint-analysis śledzi dane od źródeł użytkownika do SQL, echo, include i shell_exec. Konfiguracja psalm.xml (psalm --init KATALOG POZIOM); w projekcie z composer.json obowiązkowy vendor/autoload.php.\nKiedy używać: audyt bezpieczeństwa przepływu danych (XSS, SQL, polecenia powłoki); kontrola typów przed wdrożeniem; wdrożenie w starym kodzie przez --set-baseline; miara typowania --stats; poprawki automatyczne --alter --dry-run.\nKiedy nie używać: szybka kontrola typów z rozszerzeniami Laravel i Symfony — phpstan; formatowanie — php-cs-fixer; modernizacja składni — rector; wzorce bezpieczeństwa w wielu językach — semgrep; działająca aplikacja — zap.\nWejście i wyjście: katalog projektu z psalm.xml; raport --output-format compact|json|checkstyle, --report PLIK.sarif; kod 0, 1, 2.\nWywołanie (przykład): psalm --no-cache --threads=4 --taint-analysis --report=psalm.sarif\nTest działania: `psalm --no-cache --threads=1` na funkcji strlen(?string) — wynik weryfikacji 2026-10-10: działa, PossiblyNullArgument; klasa z $_GET dała PossiblyNullArrayAccess, PossiblyInvalidOperand i w trybie taint TaintedHtml; po --set-baseline kod 0, nowy błąd zatrzymany; bez vendor/autoload.php kod 1 „Could not find any composer autoloaders”.\nPułapki:\n- Bez psalm.xml — „Could not locate a config XML file”; najpierw psalm --init.\n- composer.json bez vendor/autoload.php — kod 1; composer dump-autoload.\n- Ogranicz wątki --threads=4 na współdzielonym serwerze.\n- Brak zgłoszenia taint nie dowodzi bezpieczeństwa (np. PDO::query przez właściwość).\n- Pamięć ~/.cache/psalm — po zmianie zależności --no-cache.\nPowiązane programy: phpstan, php-cs-fixer, rector, phpactor, composer, semgrep.\nPełna instrukcja: skill psalm — /danaco-nexus/danaco-programs/katalog/skille/psalm/SKILL.md",
       "standard": 2
+    },
+    {
+      "polecenie": "publint",
+      "id": "danaco-id-1301",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/publint",
+      "dzial": "kod",
+      "do_czego": "publint 0.3.25: poprawność paczki npm przed publikacją: exports, main, module, types, bin, pole type, zawartość tarballa; poziomy suggestion, warning, error, --strict.",
+      "kiedy_uzywac": [
+        "kontrola paczki npm przed npm publish",
+        "błędy importu biblioteki u odbiorców (exports, ESM i CJS)",
+        "bramka CI dla biblioteki TypeScript lub JavaScript",
+        "sprawdzenie, czy pliki z package.json istnieją w paczce"
+      ],
+      "wywolanie": "publint --strict",
+      "proba": "publint --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "publint",
+      "kiedy_NIE_uzywac": "Zawartość tarballa i rozmiar — npm pack --dry-run; deklaracje typów — tsc, attw; lint kodu — eslint, biome; podatności — npm audit, osv-scanner.",
+      "wersja": "0.3.25",
+      "krotki_opis": "Sprawdza paczkę npm przed publikacją: czy pola exports, main, module, types i bin wskazują istniejące pliki, czy warunki exports mają właściwą kolejność, czy pole type i rozszerzenia zgadzają się z ESM lub CJS i czy tarball zawiera potrzebne pliki. Poziomy suggestion, warning, error i tryb --strict, kod 1 przy błędach. Wybierz go przed npm publish i przy błędach importu paczki u odbiorców. Zawartość tarballa pokazuje npm pack, typy tsc, kod eslint i biome.",
+      "opis_szczegolowy": "Do czego: publint 0.3.25: poprawność paczki npm przed publikacją: exports, main, module, types, bin, pole type, zawartość tarballa; poziomy suggestion, warning, error, --strict. publint pakuje projekt (`npm pack`) i analizuje wynik oraz `package.json`: wskazane pliki istnieją, `exports` i `main` są spójne, typy ESM i CJS odpowiadają rozszerzeniom, warunek `types` stoi pierwszy, `files` nie pomija potrzebnych plików. Zgłasza błędy, ostrzeżenia i sugestie. Kod wyjścia 1 przy błędach (z `--strict` także przy ostrzeżeniach).\nKiedy używać: kontrola paczki npm przed npm publish; błędy importu biblioteki u odbiorców (exports, ESM i CJS); bramka CI dla biblioteki TypeScript lub JavaScript; sprawdzenie, czy pliki z package.json istnieją w paczce.\nKiedy nie używać: Zawartość tarballa i rozmiar — npm pack --dry-run; deklaracje typów — tsc, attw; lint kodu — eslint, biome; podatności — npm audit, osv-scanner.\nWywołanie (przykład): publint --strict\nTest działania: `publint` — wynik weryfikacji 2026-10-11: działa; paczka z exports wskazującym brakujący plik dała błąd i kod 1 w 0,5 s, po dodaniu pliku komunikat All good i kod 0; trzy przepisy paczki przechodzą.\nPułapki:\n- Analizuje wynik `npm pack` — uruchamiaj po budowie, z katalogu z `package.json`.\n- Kod wyjścia 1 przy błędach; ostrzeżenia wymagają `--strict`.\n- Warunek `types` w `exports` musi stać pierwszy.\n- Poprawność deklaracji typów u odbiorców sprawdza osobno attw albo tsc.\nPowiązane programy: npm, tsc, eslint, biome, osv-scanner.\nPełna instrukcja: skill publint — /danaco-nexus/danaco-programs/katalog/skille/publint/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
     },
     {
       "polecenie": "py-spy",
@@ -5985,6 +6335,30 @@
       "standard": 2
     },
     {
+      "polecenie": "stylua",
+      "id": "danaco-id-1297",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/stylua",
+      "dzial": "kod",
+      "do_czego": "stylua 2.6.0: formatowanie Lua 5.1-5.4, LuaJIT i Luau; stylua.toml, --check z kodem 1 i różnicą, .styluaignore, --syntax Luau.",
+      "kiedy_uzywac": [
+        "formatowanie kodu Lua i Luau",
+        "kontrola stylu Lua w CI (--check)",
+        "ujednolicenie stylu w projekcie Neovim lub Roblox",
+        "formatowanie plików Lua przed commitem"
+      ],
+      "wywolanie": "stylua --check src/",
+      "proba": "stylua --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "stylua",
+      "kiedy_NIE_uzywac": "Błędy, nieużywane i globalne zmienne — luacheck; formatowanie Go — gofmt; wiele języków naraz — prettier, dprint; bramka przed scaleniem — bramka.",
+      "wersja": "2.6.0",
+      "krotki_opis": "Formatuje kod Lua 5.1–5.4, LuaJIT i Luau jednym deterministycznym stylem: odstępy, wcięcia, łamanie długich wierszy, cudzysłowy i nawiasy wywołań, z konfiguracją stylua.toml i plikiem .styluaignore. Tryb --check kończy się kodem 1 z różnicą, więc nadaje się do CI. Nie zmienia logiki. Wybierz go dla skryptów Neovim, gier, Roblox i osadzonej Lua. Błędy i nieużywane zmienne znajduje luacheck, wiele języków naraz prettier. Domyślnie wcięcia tabulatorem.",
+      "opis_szczegolowy": "Do czego: stylua 2.6.0: formatowanie Lua 5.1-5.4, LuaJIT i Luau; stylua.toml, --check z kodem 1 i różnicą, .styluaignore, --syntax Luau. StyLua przepisuje plik według własnego stylu (`stylua.toml` lub `.stylua.toml`: `indent_type`, `indent_width`, `column_width`, `quote_style`, `call_parentheses`). Domyślnie wcięcie tabulatorem, 120 kolumn, podwójne cudzysłowy. Nie zmienia znaczenia kodu, więc można go uruchamiać bez obaw o logikę; nie wykrywa też błędów — od tego jest luacheck.\nKiedy używać: formatowanie kodu Lua i Luau; kontrola stylu Lua w CI (--check); ujednolicenie stylu w projekcie Neovim lub Roblox; formatowanie plików Lua przed commitem.\nKiedy nie używać: Błędy, nieużywane i globalne zmienne — luacheck; formatowanie Go — gofmt; wiele języków naraz — prettier, dprint; bramka przed scaleniem — bramka.\nWywołanie (przykład): stylua --check src/\nTest działania: `stylua --check zle.lua` — wynik weryfikacji 2026-10-11: działa; plik z brakiem spacji i złym łamaniem dał kod 1 i różnicę w 8 ms, po stylua kod 0, a konfiguracja stylua.toml zmieniła wcięcia na spacje; trzy przepisy paczki przechodzą.\nPułapki:\n- Domyślnie wcięcie tabulatorem; spacje daje `stylua.toml` (`indent_type = \"Spaces\"`).\n- `--check` kończy się kodem 1 przy każdej różnicy względem stylu — dopasuj konfigurację do konwencji projektu.\n- Luau wymaga `syntax = \"Luau\"` w konfiguracji.\n- Katalogi zewnętrzne wyłącz plikiem `.styluaignore`.\nPowiązane programy: luacheck, prettier, dprint, bramka.\nPełna instrukcja: skill stylua — /danaco-nexus/danaco-programs/katalog/skille/stylua/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
+    },
+    {
       "polecenie": "swift",
       "id": "danaco-id-0894",
       "sciezka": "/danaco-nexus/danaco-programs/bin/swift",
@@ -6077,6 +6451,29 @@
       "opis_szczegolowy": "Do czego: tauri 2.11.5 (/danaco-nexus/danaco-programs/bin/tauri, CLI z @tauri-apps/cli uruchamiany przez Node) zakłada src-tauri nad frontendem (tauri init --ci), generuje ikony (tauri icon), klucze aktualizacji (tauri signer generate), wypisuje uprawnienia (tauri permission ls) i środowisko (tauri info), buduje aplikację i paczki (tauri build).\nKiedy używać: lekka aplikacja desktopowa z frontendem React, Vue albo czystym HTML i rdzeniem Rust; komplet ikon aplikacji z jednego logo; podpis aktualizacji; przegląd CSP i uprawnień przed wydaniem; paczka deb, rpm albo AppImage.\nKiedy nie używać: identyczny silnik renderowania wszędzie albo Node w procesie głównym — electron; logika w Go — wails; interfejs pisany w Ruście — dx; C# — avalonia-nowy; zwykła strona bez okna — serwer WWW.\nWywołanie (przykład): CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=$TMPDIR/tauri-target nice -n 10 tauri build --debug --no-bundle\nTest działania: `tauri --version >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (szkielet z csp null i core:default, ikony ico, icns, android i ios z PNG 1024, klucze .key i .key.pub, permission ls przed budową); pełna budowa debug szablonu w 104 s (target 3,2 GB) i okno pod xvfb-run żyło do timeout.\nPułapki:\n- tauri init bez --ci czeka na odpowiedzi; flaga katalogu frontendu to --frontend-dist (-D), nie --dist-dir.\n- Domyślnie identifier com.tauri.dev i csp null — zmień przed pierwszym wydaniem.\n- Funkcja bez uprawnienia w capabilities działa w dev, a po budowie nie.\n- Pierwsza budowa: kilkaset crate'ów i ponad 3 GB w target/ — CARGO_TARGET_DIR w $TMPDIR, CARGO_BUILD_JOBS=4, sprzątanie.\n- Okno tylko pod xvfb-run -a z timeout.\nPowiązane programy: electron, wails, dx, cargo, npm, danaco-platformy.\nPełna instrukcja: skill tauri — /danaco-nexus/danaco-programs/katalog/skille/tauri/SKILL.md",
       "standard": 2,
       "kiedy_NIE_uzywac": "Wbudowany Chromium i Node w procesie głównym — electron; backend w Go — wails; interfejs w Ruście — dx; C# z XAML — avalonia-nowy."
+    },
+    {
+      "polecenie": "templ",
+      "id": "danaco-id-1291",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/templ",
+      "dzial": "kod",
+      "do_czego": "templ 0.3.1070: pliki .templ do kodu Go: komponenty HTML z typowanymi parametrami, escapowanie, generate, fmt; render do io.Writer, współpraca z net/http.",
+      "kiedy_uzywac": [
+        "widoki HTML w Go z kontrolą typów",
+        "komponent .templ z parametrami i kompozycją",
+        "formatowanie i kontrola składni plików .templ",
+        "zamiana html/template na komponenty"
+      ],
+      "wywolanie": "templ generate && go run .",
+      "proba": "templ version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "templ",
+      "kiedy_NIE_uzywac": "Szablony tekstowe biblioteki standardowej — html/template; częściowe odświeżanie strony — htmx; kod Go z OpenAPI — ogen; formatowanie czystego Go — gofmt.",
+      "wersja": "0.3.1070",
+      "krotki_opis": "Kompiluje pliki .templ do kodu Go: komponenty HTML z parametrami o typach, automatycznym escapowaniem, pętlami, warunkami i kompozycją, które renderują się do io.Writer w net/http, chi, echo i gin. Błędy składni i typów wychodzą przy generowaniu, nie w czasie działania. Wybierz go do widoków HTML w Go zamiast html/template, z formatowaniem templ fmt. Częściowe odświeżanie dodaje htmx, klienta API z OpenAPI daje ogen. Wymaga zależności a-h/templ w go.mod.",
+      "opis_szczegolowy": "Do czego: templ 0.3.1070: pliki .templ do kodu Go: komponenty HTML z typowanymi parametrami, escapowanie, generate, fmt; render do io.Writer, współpraca z net/http. templ to język szablonów, który zamienia `plik.templ` na `plik_templ.go`: każdy komponent to funkcja zwracająca `templ.Component` z metodą `Render(ctx, w)`. Błędy składni i typów wychodzą przy generowaniu i kompilacji, a nie w czasie działania. Treść wstawiana przez `{ zmienna }` jest escapowana. Moduł potrzebuje zależności `github.com/a-h/templ`.\nKiedy używać: widoki HTML w Go z kontrolą typów; komponent .templ z parametrami i kompozycją; formatowanie i kontrola składni plików .templ; zamiana html/template na komponenty.\nKiedy nie używać: Szablony tekstowe biblioteki standardowej — html/template; częściowe odświeżanie strony — htmx; kod Go z OpenAPI — ogen; formatowanie czystego Go — gofmt.\nWywołanie (przykład): templ generate && go run .\nTest działania: `templ generate && go run .` — wynik weryfikacji 2026-10-11: działa; komponent Faktura wygenerowany w 6 ms i wyrenderowany przez go run w 5,4 s, treść z danych escapowana; trzy przepisy paczki przechodzą.\nPułapki:\n- Moduł musi zależeć od `github.com/a-h/templ` (`go get ...@v0.3.1070`), inaczej generowanie ostrzega o braku w go.mod.\n- Pliki `*_templ.go` są generowane — w repozytorium kontroluj je przez `templ generate` i różnicę.\n- `{ zmienna }` escapuje treść; `templ.Raw` ją omija.\n- Plik `.templ` ma deklarację `package` jak plik Go.\nPowiązane programy: go, golangci-lint, ogen, gqlgen, htmx.\nPełna instrukcja: skill templ — /danaco-nexus/danaco-programs/katalog/skille/templ/SKILL.md",
+      "standard": 2
     },
     {
       "polecenie": "tqdm",
@@ -6209,6 +6606,30 @@
       "krotki_opis": "Udostępnia serwer języka (LSP) dla TypeScript i JavaScript przez stdio: definicje, wszystkie odwołania w projekcie, typ pod kursorem, diagnostykę błędów typów i zmianę nazwy jako gotowe edycje. Pierwszy wybór dla agentów i edytorów nawigujących po kodzie TS. Na serwerze wymaga tsserver.path do TypeScript 6 (globalny TS 7 nie ma tsserver.js). Jednorazowe zapytania skryptem obsłuży tsserver, sprawdzenie typów projektu tsc --noEmit, indeks bez sesji scip-typescript.",
       "opis_szczegolowy": "Do czego: typescript-language-server 6.0.1 (/danaco-nexus/danaco-programs/kod/node/lib/node_modules/typescript-language-server) implementuje LSP nad tsserver: textDocument/definition, references, hover, rename (WorkspaceEdit), completion, documentSymbol, workspace/symbol i notyfikacja publishDiagnostics; tylko tryb --stdio z ramkowaniem Content-Length; --log-level 1–4.\nKiedy używać: agent albo edytor nawiguje po kodzie TS; zasięg zmiany symbolu; bezpieczna zmiana nazwy; diagnostyka pliku na żywo; błąd Could not find a valid TypeScript installation.\nKiedy nie używać: jednorazowe zapytanie skryptem — tsserver; typy całego projektu z kodem wyjścia — tsc --noEmit; styl — eslint, oxlint; indeks bez sesji — scip-typescript, zoekt; graf modułów — madge.\nWywołanie (przykład): typescript-language-server --stdio (initializationOptions.tsserver.path = /danaco-nexus/danaco-programs/kod/narzedzia/ts-lsp/node_modules/typescript/lib/tsserver.js)\nTest działania: klient paczki lsp-klient.py z tsserver.path na projekcie próbnym — wynik weryfikacji 2026-10-10: działa; 4 przepisy skilla przechodzą (bez tsserver.path błąd -32603, hover const a: number, definition i 4 odwołania, rename 3+1 edycji bez zmiany plików, diagnostyka TS2322 z kodem 1).\nPułapki:\n- Globalny TypeScript 7.0.2 nie ma tsserver.js — initialize kończy się -32603 bez tsserver.path albo typescript ≤6 w projekcie.\n- Content-Length liczy bajty UTF-8, nie znaki.\n- Bez didOpen definicje i hover są puste; pozycje od 0.\n- rename zwraca edycje, nie zapisuje plików.\nPowiązane programy: tsserver, tsc, eslint, scip-typescript, madge.\nPełna instrukcja: skill typescript-language-server — /danaco-nexus/danaco-programs/katalog/skille/typescript-language-server/SKILL.md",
       "standard": 2
+    },
+    {
+      "polecenie": "typeshare",
+      "id": "danaco-id-1293",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/typeshare",
+      "dzial": "kod",
+      "do_czego": "typeshare 1.13.4: typy z Rust (#[typeshare]) do TypeScript, Swift, Kotlin, Scala, Go i Pythona; zgodność z serde, opcjonalne pola, typeshare.toml.",
+      "kiedy_uzywac": [
+        "wspólne modele Rust i TypeScript w Tauri",
+        "typy z Rust do aplikacji mobilnej Swift lub Kotlin",
+        "typy zdarzeń i poleceń Rust w interfejsie",
+        "ten sam model danych w kilku językach z jednego źródła"
+      ],
+      "wywolanie": "typeshare . --lang=typescript --output-file=types.ts",
+      "proba": "typeshare --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-11",
+      "skill": "typeshare",
+      "kiedy_NIE_uzywac": "Typy z próbek JSON — quicktype; z OpenAPI — openapi-typescript; z JSON Schema — json2ts; szkielet aplikacji Tauri — create-tauri-app.",
+      "wersja": "1.13.4",
+      "krotki_opis": "Generuje z typów Rust oznaczonych #[typeshare] odpowiedniki w TypeScript, Swift, Kotlin, Scala, Go i Pythonie: struktury, wyliczenia, aliasy, opcjonalne pola i atrybuty serde (rename, tag, content), więc kształt JSON jest wspólny. Wybierz go, gdy rdzeń w Rust (Tauri, serwer) ma dzielić modele z interfejsem TypeScript lub aplikacją mobilną. Typy z próbek JSON daje quicktype, z OpenAPI openapi-typescript, szkielet Tauri create-tauri-app. Atrybut #[typeshare] oznacza typy.",
+      "opis_szczegolowy": "Do czego: typeshare 1.13.4: typy z Rust (#[typeshare]) do TypeScript, Swift, Kotlin, Scala, Go i Pythona; zgodność z serde, opcjonalne pola, typeshare.toml. typeshare czyta źródła Rust (`typeshare . --lang=typescript --output-file=types.ts`), znajduje elementy z atrybutem `#[typeshare]` i zapisuje je w wybranym języku. Zgodność z serde (`rename`, `tag`, `content`) jest zachowana, więc kształt JSON po obu stronach jest ten sam. W Tauri typy poleceń i zdarzeń trafiają do interfejsu bez ręcznego przepisywania.\nKiedy używać: wspólne modele Rust i TypeScript w Tauri; typy z Rust do aplikacji mobilnej Swift lub Kotlin; typy zdarzeń i poleceń Rust w interfejsie; ten sam model danych w kilku językach z jednego źródła.\nKiedy nie używać: Typy z próbek JSON — quicktype; z OpenAPI — openapi-typescript; z JSON Schema — json2ts; szkielet aplikacji Tauri — create-tauri-app.\nWywołanie (przykład): typeshare . --lang=typescript --output-file=types.ts\nTest działania: `typeshare . --lang=typescript --output-file=types.ts` — wynik weryfikacji 2026-10-11: działa; struktura i wyliczenie Rust dały interfejs i enum TypeScript w 10 ms, ten sam model w Kotlinie; trzy przepisy paczki przechodzą.\nPułapki:\n- Tylko typy z `#[typeshare]` trafiają do wyniku; typy, do których się odwołują, też muszą go mieć.\n- `i64` i `u64` stają się `number` w TypeScript — duże wartości wymagają `serialized_as` albo `bigint`.\n- Na stderr idą komunikaty INFO z długą ścieżką — w skryptach `2>/dev/null`.\n- Wynik jest plikiem generowanym; kontroluj go w CI przez regenerację i różnicę.\nPowiązane programy: create-tauri-app, quicktype, openapi-typescript, json2ts, cargo.\nPełna instrukcja: skill typeshare — /danaco-nexus/danaco-programs/katalog/skille/typeshare/SKILL.md",
+      "standard": 2,
+      "skill_opcjonalny": true
     },
     {
       "polecenie": "typos",

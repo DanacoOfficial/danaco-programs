@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1280,
+  "nastepny": 1302,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7698,9 +7698,9 @@
     },
     "danaco-id-1278": {
       "typ": "program",
-      "nazwa": "qwen-image-edit",
+      "nazwa": "qwen3",
       "dzial": "ai",
-      "stan": "do-rejestracji",
+      "stan": "aktywny",
       "zrodlo_skilla": "qwen-image-edit"
     },
     "danaco-id-1279": {
@@ -7709,6 +7709,139 @@
       "dzial": "obraz",
       "stan": "aktywny",
       "zrodlo_skilla": "powieksz-spandrel"
+    },
+    "danaco-id-1280": {
+      "typ": "program",
+      "nazwa": "gpt-oss",
+      "dzial": "ai",
+      "stan": "aktywny",
+      "zrodlo_skilla": "gpt-oss"
+    },
+    "danaco-id-1281": {
+      "typ": "program",
+      "nazwa": "python-lektor-xtts",
+      "dzial": "dzwiek",
+      "stan": "aktywny"
+    },
+    "danaco-id-1282": {
+      "typ": "program",
+      "nazwa": "h2spec",
+      "dzial": "testy",
+      "stan": "aktywny"
+    },
+    "danaco-id-1283": {
+      "typ": "program",
+      "nazwa": "wstest",
+      "dzial": "testy",
+      "stan": "aktywny"
+    },
+    "danaco-id-1284": {
+      "typ": "program",
+      "nazwa": "openapi-typescript",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1285": {
+      "typ": "program",
+      "nazwa": "orval",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1286": {
+      "typ": "program",
+      "nazwa": "json2ts",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1287": {
+      "typ": "program",
+      "nazwa": "datamodel-codegen",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1288": {
+      "typ": "program",
+      "nazwa": "gqlgen",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1289": {
+      "typ": "program",
+      "nazwa": "ogen",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1290": {
+      "typ": "program",
+      "nazwa": "atlas",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1291": {
+      "typ": "program",
+      "nazwa": "templ",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1292": {
+      "typ": "program",
+      "nazwa": "mockgen",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1293": {
+      "typ": "program",
+      "nazwa": "typeshare",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1294": {
+      "typ": "program",
+      "nazwa": "copier",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1295": {
+      "typ": "program",
+      "nazwa": "cookiecutter",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1296": {
+      "typ": "program",
+      "nazwa": "create-tauri-app",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1297": {
+      "typ": "program",
+      "nazwa": "stylua",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1298": {
+      "typ": "program",
+      "nazwa": "luacheck",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1299": {
+      "typ": "program",
+      "nazwa": "cargo-udeps",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1300": {
+      "typ": "program",
+      "nazwa": "cargo-semver-checks",
+      "dzial": "kod",
+      "stan": "aktywny"
+    },
+    "danaco-id-1301": {
+      "typ": "program",
+      "nazwa": "publint",
+      "dzial": "kod",
+      "stan": "aktywny"
     }
   }
 }

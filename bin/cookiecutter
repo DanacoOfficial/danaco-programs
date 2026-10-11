@@ -1,0 +1,11 @@
+#!/bin/sh
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+# cookiecutter: projekt z szablonu; katalog powtorek (replay) przeniesiony z ~ na pamiec konta, bo ~ jest zamkniete do zapisu.
+export PYTHONDONTWRITEBYTECODE=1
+katalog="$DANACO_KONTO/cookiecutter"
+mkdir -p "$katalog/replay" "$katalog/szablony"
+if [ -z "$COOKIECUTTER_CONFIG" ]; then
+  printf "cookiecutters_dir: %s/szablony\nreplay_dir: %s/replay\n" "$katalog" "$katalog" > "$katalog/konfiguracja.yaml"
+  export COOKIECUTTER_CONFIG="$katalog/konfiguracja.yaml"
+fi
+exec /danaco-nexus/danaco-programs/kod/cookiecutter/srodowisko/bin/cookiecutter "$@"

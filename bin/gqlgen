@@ -1,0 +1,5 @@
+#!/bin/sh
+# gqlgen: serwer GraphQL w Go ze schematu (.graphqls).
+export PATH=/danaco-nexus/danaco-programs/kod/go/go/bin:$PATH
+export GOTOOLCHAIN=${GOTOOLCHAIN:-local}
+exec /danaco-nexus/danaco-programs/kod/gqlgen/program/gqlgen "$@"

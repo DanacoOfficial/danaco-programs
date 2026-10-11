@@ -1,0 +1,3 @@
+#!/bin/sh
+# luacheck: lint Lua (nieuzywane i globalne zmienne, bledy skladni).
+exec /danaco-nexus/danaco-programs/kod/luacheck/program/luacheck "$@"

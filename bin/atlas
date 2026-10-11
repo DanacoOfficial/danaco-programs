@@ -1,0 +1,3 @@
+#!/bin/sh
+# atlas: schemat bazy jako kod - inspekcja, roznice i migracje (wersja community).
+exec /danaco-nexus/danaco-programs/kod/atlas/program/atlas "$@"

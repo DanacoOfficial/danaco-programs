@@ -1,0 +1,3 @@
+#!/bin/sh
+# h2spec: testy zgodnosci serwerow HTTP/2 (RFC 9113) i HPACK (RFC 7541).
+exec /danaco-nexus/danaco-programs/testy/h2spec/program/h2spec "$@"

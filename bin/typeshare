@@ -1,0 +1,3 @@
+#!/bin/sh
+# typeshare: wspolne typy Rust -> TypeScript, Swift, Kotlin, Go, Scala, Python.
+exec /danaco-nexus/danaco-programs/kod/typeshare/program/typeshare "$@"
