@@ -1,0 +1,15 @@
+# skill: codeql | danaco-id: danaco-id-0059 | program: codeql | plik: assets/modele/modele/ramy-wewnetrzne.yml
+extensions:
+  - addsTo:
+      pack: codeql/python-all
+      extensible: sourceModel
+    data:
+      - ["wewnetrzne_ramy", "Member[pobierz_parametr].ReturnValue", "remote"]
+  - addsTo:
+      pack: codeql/python-all
+      extensible: sinkModel
+    data:
+      - ["wewnetrzne_ramy", "Member[surowe_sql].Argument[0]", "sql-injection"]
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `codeql` · danaco-id-0059 · plik `assets/modele/modele/ramy-wewnetrzne.yml`

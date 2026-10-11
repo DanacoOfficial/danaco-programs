@@ -1,0 +1,10 @@
+# skill: codeql | danaco-id: danaco-id-0059 | program: codeql | plik: assets/zestaw-bez-szumu.qls
+- description: security-extended bez zapytań jakościowych o limit żądań (JavaScript)
+- import: codeql-suites/javascript-security-extended.qls
+  from: codeql/javascript-queries
+- exclude:
+    id:
+      - js/missing-rate-limiting
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `codeql` · danaco-id-0059 · plik `assets/zestaw-bez-szumu.qls`

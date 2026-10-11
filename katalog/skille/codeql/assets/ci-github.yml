@@ -1,0 +1,46 @@
+# skill: codeql
+# danaco-id: danaco-id-0059
+# program: codeql
+# plik: assets/ci-github.yml
+name: codeql
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  analiza:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - jezyk: python
+            tryb: none
+          - jezyk: javascript-typescript
+            tryb: none
+          - jezyk: java-kotlin
+            tryb: none
+          - jezyk: go
+            tryb: autobuild
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.jezyk }}
+          build-mode: ${{ matrix.tryb }}
+          queries: security-extended
+          config-file: ./.github/codeql/codeql-config.yml
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/jezyk:${{ matrix.jezyk }}"
+          upload: always
+      # Bramka serwera Danaco zamiast wyniku na karcie bezpieczenstwa: ten sam zestaw, kod wyjscia 1 przy wyniku error.
+      # - run: bramka-codeql.sh python . --blokuj error --sarif codeql.sarif
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `codeql` · danaco-id-0059 · plik `assets/ci-github.yml`

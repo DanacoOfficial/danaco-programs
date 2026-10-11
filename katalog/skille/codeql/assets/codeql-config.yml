@@ -1,0 +1,18 @@
+# skill: codeql
+# danaco-id: danaco-id-0059
+# program: codeql
+# plik: assets/codeql-config.yml
+# Zamiast ./.github/codeql/codeql-config.yml: wyklucza szum jakosciowy i dolacza wlasne zapytania.
+name: konfiguracja-codeql
+queries:
+  - uses: security-extended
+  - uses: ./zapytania
+query-filters:
+  - exclude:
+      id: js/missing-rate-limiting
+paths-ignore:
+  - "**/testy/**"
+  - "**/node_modules/**"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `codeql` · danaco-id-0059 · plik `assets/codeql-config.yml`

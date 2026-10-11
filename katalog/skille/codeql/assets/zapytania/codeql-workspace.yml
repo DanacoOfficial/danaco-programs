@@ -1,0 +1,7 @@
+# skill: codeql | danaco-id: danaco-id-0059 | program: codeql | plik: assets/zapytania/codeql-workspace.yml
+provide:
+  - "*/qlpack.yml"
+  - "qlpack.yml"
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `codeql` · danaco-id-0059 · plik `assets/zapytania/codeql-workspace.yml`
