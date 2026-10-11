@@ -1,6 +1,6 @@
 ---
 name: python-3d
-description: "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 z eksportem STEP, STL i DXF, siatki w trimesh (walidacja szczelności, operacje logiczne, glTF), Open3D (chmury punktów), PyMeshLab (dekymacja z pomiarem odległości Hausdorffa), xatlas (rozkładanie UV), scikit-image (marching cubes), VTK (podgląd PNG bez ekranu), ezdxf (rysunki 2D) oraz TripoSR, czyli model 3D z jednego zdjęcia. Sięgaj po ten skill przy zleceniach: zaprojektuj część albo opakowanie z wymiarów w kodzie, CAD w Pythonie, sprawdź czy STL jest szczelny, uprość siatkę, chmura punktów, UV do tekstury, przekrój do DXF, miniatura modelu, zrób model 3D ze zdjęcia produktu. CAD w oknie to freecad, skrypty FreeCAD freecadcmd, kompresja glTF gltfpack, render blender."
+description: "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gniazda wkrętów i nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, boolean, glTF), kontrola przed drukiem (grubość ścianek, nawisy, pole robocze), PyMeshLab (dekymacja z pomiarem Hausdorffa), xatlas (UV), Open3D (chmury punktów), VTK (podgląd PNG w czterech widokach, który oglądasz przed oddaniem) i TripoSR (model z jednego zdjęcia, porównany z hunyuan3d i sf3d). Pętla: koncepcja części, model, pomiar objętości, wymiarów i szczelności, podgląd, poprawka. Sięgaj po ten skill przy zleceniach: zaprojektuj część, obudowę, uchwyt z wymiarów, STL do druku, sprawdź czy siatka jest szczelna, uprość siatkę, przekrój do DXF, model ze zdjęcia. Skrypty FreeCAD to freecadcmd, render blender, kompresja glTF gltfpack."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-3d (CPU, bez okna); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -11,46 +11,55 @@ metadata:
   wersja-programu: "Python 3.12.14"
 ---
 
-# python-3d — CAD z kodu i przetwarzanie siatek
+# python-3d — część z wymiarów, siatka do druku, model ze zdjęcia
 
-`python-3d` uruchamia Pythona środowiska `3d/python-3d/srodowisko`: CAD parametryczny (geometria
-z parametrów w kodzie, zmiana wymiaru przelicza całość), pełny stos siatek i chmur punktów oraz
-TripoSR do rekonstrukcji modelu z jednego zdjęcia. Wszystko na CPU, bez okna.
+`python-3d` to Python środowiska `3d/python-3d/srodowisko`. Daje to, czego agent nie zrobi z głowy: bryłę o
+dokładnej geometrii (B-rep) z parametrów, pomiar tej bryły w milimetrach i gramach, kontrolę, czy wydruk się uda,
+i obraz, na którym widać błąd, którego tabela liczb nie pokaże. Model Claude pisze poprawny kod CAD, ale zwykle:
+nie myśli o tym, jak część będzie wytworzona, nie mierzy wyniku i nie ogląda go. Ta paczka uczy trzech nawyków:
+**koncepcja przed kodem, pomiar po kodzie, oględziny przed oddaniem.**
 
 ## Na tym serwerze
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/python-3d` → `3d/python-3d/srodowisko/bin/python` (Python 3.12.14) |
-| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 — obie biblioteki działają w jednym procesie |
-| siatki | trimesh 5.1.0, open3d 0.20.0, pymeshlab 2025.7.post1, xatlas 0.0.11, scikit-image 0.26.0, pygltflib 1.16.5 |
-| 2D i podgląd | ezdxf 1.4.4, vtk 9.6.2 (bez `DISPLAY` przechodzi na EGL i renderuje poprawnie) |
-| TripoSR | kod `3d/triposr/program/run.py`, wagi `modele/3d/triposr`, torch 2.14 CPU, transformers 4.57.6 |
+| CAD | cadquery 2.8.0, cadquery-ocp 7.9.3.1.1, build123d 0.12.0 (obie w jednym procesie; bez bibliotek gwintów — gwint to otwór, `references/obudowy-i-pasowania.md`) |
+| siatki | trimesh 5.1.0 (bez rtree i embree: promienie liczy Open3D), open3d 0.20.0, pymeshlab 2025.7, xatlas 0.0.11, scikit-image 0.26.0, pygltflib 1.16.5 |
+| 2D i podgląd | ezdxf 1.4.4, vtk 9.6.2 (bez `DISPLAY` renderuje przez EGL), Pillow 12.2 |
+| TripoSR | kod `3d/triposr/program/run.py`, wagi `modele/3d/triposr`, torch 2.14 CPU |
+| CPU | próby lekkie z `nice -n 10` i `OMP_NUM_THREADS=4`; TripoSR przy 4 wątkach 59 s (siatka 128) i 93 s (256) |
 
-## Koncepcja przed modelowaniem
+## Pętla pracy (każde zlecenie na część)
 
-Model 3D z kodu ma sens, gdy wymiary się zmieniają albo część trzeba odtworzyć. Przed pierwszą linią kodu:
+1. **Koncepcja** (`references/przeplyw-pracy.md`): do czego służy część, jak będzie wytworzona (druk FDM, żywica, CNC),
+   które wymiary są sztywne, jaki ma być wynik (STEP, STL, DXF). Napisz to w kilku zdaniach, zanim powstanie kod.
+2. **Model**: parametry w słowniku na górze skryptu, geometria z parametrów, zaokrąglenia przed wnęką, bryły łączone z nakładką.
+3. **Pomiar**: `scripts/pomiar-bryly.py` (objętość, wymiary, masa), `scripts/kontrola-druku.py` (szczelność, ścianki, nawisy).
+4. **Podgląd**: `scripts/podglad-vtk.py -o podglad.png`, potem **Read na PNG**. Cztery widoki, wymiary w podpisie.
+5. **Poprawka**: nazwij, co zobaczyłeś źle (wnęka od złej strony, otwór w złym miejscu), popraw parametr, powtórz od pomiaru.
+6. **Oddanie**: STEP dla CAD, STL dla druku, rzut DXF dla rysunku, plus jedno zdanie o pasowaniu i kierunku druku.
 
-1. Zapisz funkcję części i wymiary sztywne (rozstaw otworów, wymiar płytki) oddzielnie od swobodnych; sztywne trafiają do parametrów.
-2. Zdecyduj, czy wynikiem jest STEP (dalsza obróbka w CAD), STL (druk) czy GLB (strona); od tego zależą tolerancje i eksport.
-3. Zbuduj, wygeneruj podgląd PNG i obejrzyj go, zanim policzysz objętości; sprawdź szczelność STL.
-
-Banały do ominięcia: bryła bez zaokrągleń i zakładek, wymiary rozsiane po kodzie, eksport bez oględzin.
-Szczegóły i wzorzec obudowy: `references/cad-z-kodu.md`, `assets/obudowa-parametryczna.py`.
+Progi, po których wynik jest dobry, i lista kontrolna: `references/kryteria-jakosci.md`.
 
 ## Kiedy python-3d, a kiedy inny program
 
 | Zadanie | Program |
 |---|---|
-| część, obudowa, opakowanie z wymiarów w Pythonie | `python-3d` (cadquery, build123d) |
-| szczelność, objętość, boolean, konwersja siatek, glTF | `python-3d` (trimesh) |
+| część, obudowa, uchwyt z wymiarów w Pythonie | `python-3d` (cadquery, build123d) |
+| szczelność, kontrola przed drukiem, boolean, konwersja siatek | `python-3d` (trimesh, kontrola-druku) |
 | dekymacja z miarą jakości, chmury punktów, UV | `python-3d` (pymeshlab, open3d, xatlas) |
-| model 3D z jednego zdjęcia produktu | `python-3d` z TripoSR |
-| skrypty FreeCAD, PartDesign, kontrola przed drukiem | `freecadcmd`; okno i MES — `freecad` |
+| model 3D z jednego zdjęcia: szkic z kolorem wierzchołków | `python-3d` z TripoSR |
+| model ze zdjęcia: czysta geometria z detalem, druk | `hunyuan3d` |
+| model ze zdjęcia: lekki GLB z UV, teksturą i PBR | `sf3d` |
+| skrypty FreeCAD, PartDesign, okno, MES | `freecadcmd`, `freecad` |
 | proste bryły w języku OpenSCAD | `openscad` |
 | kompresja glTF pod stronę | `gltfpack`, `gltf-transform` |
-| render produktu, scena | `blender`, `blender-produkt`; podgląd — `f3d` |
-| rekonstrukcja z serii zdjęć | `colmap`, OpenMVS (`RefineMesh`, `TextureMesh`) |
+| render produktu, scena, mockup | `blender` |
+| szybki podgląd modelu w oknie lub PNG z oświetleniem studyjnym | `f3d` |
+| rekonstrukcja z serii zdjęć | `colmap`, OpenMVS |
+
+Odesłania i potoki: `references/integracje.md`.
 
 ## Przepisy
 
@@ -69,8 +78,8 @@ test -s czesc.step && echo step-zapisany
 # oczekiwane: step-zapisany
 ```
 
-Selektory `>Z` (najwyżej położona ściana) i `|Z` (krawędzie równoległe do Z) wskazują, gdzie działa
-kolejna operacja. Zawsze sprawdzaj `is_watertight` przed drukiem i operacjami logicznymi.
+Selektory `>Z` (najwyżej położona ściana) i `|Z` (krawędzie równoległe do Z) wskazują, gdzie działa kolejna
+operacja. Zawsze sprawdzaj `is_watertight` przed drukiem i operacjami logicznymi.
 
 ### build123d i trimesh: ta sama bryła dwiema drogami
 
@@ -86,8 +95,78 @@ PY
 # oczekiwane: trimesh szczelna True
 ```
 
-build123d liczy na dokładnej geometrii B-rep; trimesh na siatce (walec przybliżony 256 bokami),
-więc objętości różnią się o ułamek procenta.
+build123d liczy na dokładnej geometrii B-rep, trimesh na siatce (walec przybliżony 256 bokami), więc objętości
+różnią się o ułamek procenta. Dokładne wymiary i STEP rób w CAD, na siatce tylko to, co jest siatką.
+
+### Obudowa płytki z jej wymiarów, kontrola druku i podgląd czterech widoków
+
+```bash przepis
+# opcja-spoza-pomocy: --plytka-dl — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --plytka-szer — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --otwor-plytki-srednica — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --nad-plytka — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --wyciecie-szer — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --wyciecie-przesuniecie — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --wyjscie — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --gestosc — opcja skryptu paczki obudowa-parametryczna.py albo pomiar-bryly.py
+python-3d "$SKILL_DIR/assets/obudowa-parametryczna.py" --plytka-dl 65 --plytka-szer 30 --otwor-plytki-srednica 2.75 --nad-plytka 8 --wyciecie-szer 10 --wyciecie-przesuniecie -10 --wyjscie pz
+python-3d "$SKILL_DIR/scripts/kontrola-druku.py" pz-korpus.stl
+python-3d "$SKILL_DIR/scripts/pomiar-bryly.py" pz-korpus.step --gestosc 1.24
+env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" pz-korpus.stl pz-pokrywa.stl -o pz.png --rozmiar 480x360
+# oczekiwane: obrys 85.8 x 36.8 x 17.0 mm
+# oczekiwane: wymiary 85.8 x 36.8 x 17.0 mm
+# oczekiwane: wynik: nadaje sie do druku
+# oczekiwane: masa przy 1.24 g/cm3: 21.2 g
+# oczekiwane: zapisano pz.png 960x360
+```
+
+Wymiary korpusu wynikają z płytki (65 × 30 mm, Raspberry Pi Zero), a nie z domysłu. Po przepisie zrób
+`Read pz.png` i sprawdź: wycięcie na złącze nad płytką, dwa słupki pod wkręty pokrywy, pokrywa z zakładką.
+
+### Wspornik w build123d: STEP, STL i rzut z góry do DXF
+
+```bash przepis
+# opcja-spoza-pomocy: --wyjscie — opcja skryptu paczki wspornik-build123d.py albo pomiar-bryly.py
+# opcja-spoza-pomocy: --gestosc — opcja skryptu paczki wspornik-build123d.py albo pomiar-bryly.py
+python-3d "$SKILL_DIR/assets/wspornik-build123d.py" --wyjscie ws
+python-3d "$SKILL_DIR/scripts/pomiar-bryly.py" ws.step --gestosc 2.70 | head -n 2
+python-3d -c "import ezdxf; print('encje dxf', len(ezdxf.readfile('ws.dxf').modelspace()))"
+env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" ws.stl -o ws.png --widok front --rozmiar 480x300
+# oczekiwane: wspornik 50.0 x 45.0 x 35.0 mm
+# oczekiwane: brył 1, poprawna topologia True
+# oczekiwane: encje dxf
+# oczekiwane: zapisano ws.png 480x300
+```
+
+### Styczność brył daje nieszczelny STL; nakładka go naprawia
+
+```bash przepis
+python-3d - <<'PY'
+import cadquery as cq
+podstawa = cq.Workplane("XY").box(20, 20, 10)
+cq.exporters.export(podstawa.union(cq.Workplane("XY").box(10, 10, 10).translate((15, 0, 10))), "styk.stl")
+cq.exporters.export(podstawa.union(cq.Workplane("XY").box(10, 10, 10).translate((14.5, 0, 9.5))), "nakladka.stl")
+PY
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" styk.stl | tail -n 1 || echo "kod=$?"
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" nakladka.stl | tail -n 1
+# oczekiwane: wynik: nie nadaje sie do druku: siatka nieszczelna
+# oczekiwane: kod=1
+# oczekiwane: wynik: nadaje sie do druku
+```
+
+Bryły stykające się tylko krawędzią (bez nakładania) dają w STL krawędź wspólną dla czterech ścianek. CAD pokazuje
+bryłę poprawną, drukarka dostaje siatkę nieszczelną. Zakładka 0,5 mm rozwiązuje to u źródła.
+
+### Próbnik pasowań: najpierw wydruk testowy, potem luz w parametrach
+
+```bash przepis
+# opcja-spoza-pomocy: --srednica — opcja skryptu paczki probnik-pasowan.py
+# opcja-spoza-pomocy: --wyjscie — opcja skryptu paczki probnik-pasowan.py
+python-3d "$SKILL_DIR/assets/probnik-pasowan.py" --srednica 8 --wyjscie pr
+python-3d "$SKILL_DIR/scripts/kontrola-druku.py" pr-plytka.stl | tail -n 1
+# oczekiwane: plytka 6 otworow, srednice 8.00, 8.10, 8.20, 8.30, 8.40, 8.50 mm
+# oczekiwane: wynik: nadaje sie do druku
+```
 
 ### Dekymacja z pomiarem odległości Hausdorffa
 
@@ -102,10 +181,9 @@ test -s helm-20.ply && echo zapisano
 # oczekiwane: zapisano
 ```
 
-Liczba trójkątów nic nie mówi o kształcie — miarą jest Hausdorff w % przekątnej: poniżej 0,5%
-różnica niewidoczna, do 1% miniatury i podgląd, powyżej 2% widoczna zmiana sylwetki. Skrypt
-domyślnie scala bliskie wierzchołki (inaczej siatka z glTF „utyka” na szwach UV), co niszczy UV —
-modele z teksturą upraszczaj `gltfpack -si`.
+Liczba trójkątów nic nie mówi o kształcie, miarą jest Hausdorff w % przekątnej: poniżej 0,5% różnica niewidoczna,
+do 1% miniatury i podgląd, powyżej 2% widoczna zmiana sylwetki. Skrypt domyślnie scala bliskie wierzchołki
+(inaczej siatka z glTF „utyka” na szwach UV), co niszczy UV — modele z teksturą upraszczaj `gltfpack -si`.
 
 ### Chmura punktów, UV i siatka z pola skalarnego
 
@@ -127,57 +205,29 @@ PY
 # oczekiwane: uv w zakresie True
 ```
 
-### Podgląd PNG przez VTK i przekrój do DXF
-
-```bash przepis
-python-3d - <<'PY'
-import cadquery as cq, ezdxf
-czesc = cq.Workplane("XY").box(60, 40, 10).faces(">Z").workplane().hole(12)
-cq.exporters.export(czesc, "czesc.stl"); cq.exporters.export(czesc.section(), "przekroj.dxf")
-print("encje dxf", len(ezdxf.readfile("przekroj.dxf").modelspace()))
-PY
-env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" czesc.stl podglad.png --rozmiar 400x300 2>/dev/null
-# oczekiwane: encje dxf
-# oczekiwane: zapisano podglad.png 400x300
-```
-
-### Obudowa parametryczna ze wzorca, kontrola druku i podgląd
-
-```bash przepis
-python-3d $SKILL_DIR/assets/obudowa-parametryczna.py --dlugosc 90 --szerokosc 55 --wyjscie ob
-python-3d $SKILL_DIR/scripts/kontrola-siatki.py ob-korpus.stl
-python-3d $SKILL_DIR/scripts/kontrola-siatki.py ob-pokrywa.stl | tail -n 1
-env -u DISPLAY python-3d $SKILL_DIR/scripts/podglad-vtk.py ob-korpus.stl ob.png --rozmiar 400x300 2>/dev/null
-# oczekiwane: korpus
-# oczekiwane: wymiary 90.0 x 55.0 x 25.0
-# oczekiwane: wynik: nadaje sie do druku
-# oczekiwane: zapisano ob.png 400x300
-```
-
-Słupki śrub wnikają w ściankę o 0,5 mm: styczność bez nakładania dawała siatkę nieszczelną.
-
 ### Kontrola wykrywa nieszczelną siatkę i naprawia dziurę
 
 ```bash przepis
+# opcja-spoza-pomocy: --napraw — opcja skryptu paczki kontrola-siatki.py
 python-3d - <<'PY'
 import trimesh
 m = trimesh.creation.box((10, 10, 10))
 m.faces = m.faces[:-2]
 m.export("dziura.stl")
 PY
-python-3d $SKILL_DIR/scripts/kontrola-siatki.py dziura.stl || echo "kod=$?"
-python-3d $SKILL_DIR/scripts/kontrola-siatki.py dziura.stl --napraw naprawiona.stl | tail -n 1
-python-3d $SKILL_DIR/scripts/kontrola-siatki.py naprawiona.stl | tail -n 1
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" dziura.stl || echo "kod=$?"
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" dziura.stl --napraw naprawiona.stl | tail -n 1
+python-3d "$SKILL_DIR/scripts/kontrola-siatki.py" naprawiona.stl | tail -n 1
 # oczekiwane: siatka nieszczelna
 # oczekiwane: kod=1
 # oczekiwane: wynik: nie nadaje sie do druku
 # oczekiwane: wynik: nadaje sie do druku
 ```
 
-### Model 3D z jednego zdjęcia (TripoSR)
+### Model 3D z jednego zdjęcia (TripoSR) i porównanie z hunyuan3d i sf3d
 
 ```bash przepis
-# limit: 400
+# limit: 500
 # opcja-spoza-pomocy: --no-remove-bg — pomoc run.py TripoSR (python-3d run.py --help)
 # opcja-spoza-pomocy: --device — pomoc run.py TripoSR (python-3d run.py --help)
 # opcja-spoza-pomocy: --pretrained-model-name-or-path — pomoc run.py TripoSR (python-3d run.py --help)
@@ -186,17 +236,18 @@ python-3d $SKILL_DIR/scripts/kontrola-siatki.py naprawiona.stl | tail -n 1
 # opcja-spoza-pomocy: --output-dir — pomoc run.py TripoSR (python-3d run.py --help)
 T=/danaco-nexus/danaco-programs/3d/triposr/program
 mkdir -p tsr/0
-OMP_NUM_THREADS=8 python-3d "$T/run.py" "$T/examples/chair.png" --no-remove-bg --device cpu \
+OMP_NUM_THREADS=4 nice -n 10 python-3d "$T/run.py" "$T/examples/chair.png" --no-remove-bg --device cpu \
   --pretrained-model-name-or-path /danaco-nexus/danaco-programs/modele/3d/triposr \
   --mc-resolution 128 --model-save-format glb --output-dir tsr > tsr.log 2>&1
 python-3d -c 'import trimesh; m = trimesh.load("tsr/0/mesh.glb", force="mesh"); print("trojkatow powyzej 1000", len(m.faces) > 1000)'
+env -u DISPLAY python-3d "$SKILL_DIR/scripts/podglad-vtk.py" tsr/0/mesh.glb -o tsr.png --widok izometria
 # oczekiwane: trojkatow powyzej 1000
+# oczekiwane: zapisano tsr.png 480x360
 ```
 
-Pod `nice` z 8 wątkami: około 33 s przy `--mc-resolution 128`, około 80 s przy domyślnym 256.
-Zdjęcie własne przygotuj: produkt na jednolitym szarym tle, wycięty (`rembg`), wyśrodkowany;
-z `--no-remove-bg` katalog `<wyjście>/0` musi istnieć przed uruchomieniem. `--bake-texture` daje
-atlas tekstury zamiast kolorów wierzchołków.
+Zdjęcie własne przygotuj: produkt na jednolitym szarym tle, wycięty (`rembg`), wyśrodkowany; z `--no-remove-bg`
+katalog `<wyjście>/0` musi istnieć przed uruchomieniem. Wyniki trzech modeli na tym samym zdjęciu i wybór:
+`references/model-ze-zdjecia.md`.
 
 ## Pułapki
 
@@ -204,25 +255,42 @@ atlas tekstury zamiast kolorów wierzchołków.
 |---|---|---|
 | `FileNotFoundError` przy eksporcie TripoSR | brak katalogu `<wyjście>/0` przy `--no-remove-bg` | `mkdir -p wyjscie/0` przed uruchomieniem |
 | TripoSR próbuje pobierać z Hugging Face | nie podano lokalnych wag | `--pretrained-model-name-or-path /danaco-nexus/danaco-programs/modele/3d/triposr` |
+| model z glTF leży na boku w podglądzie | glTF ma oś Y do góry, CAD i STL oś Z | `podglad-vtk.py model.glb:y` |
+| `cq.exporters.export(..., "x.glb")` rzuca `Unknown extensions` | CadQuery nie eksportuje GLB | STL, potem `trimesh.load(...).export("x.glb")` |
 | dekymacja zatrzymuje się na połowie | siatka z glTF pocięta na szwach UV | scalenie wierzchołków (niszczy UV) albo `gltfpack -si` |
 | `pymeshlab.__version__` daje `AttributeError` | atrybutu nie ma | `importlib.metadata.version("pymeshlab")` |
-| ostrzeżenie VTK „bad X server connection” | brak `DISPLAY` | informacja: VTK przechodzi na EGL i renderuje poprawnie |
-| obraz VTK z obciętymi narożnikami | zakres odcinania kamery po obrocie | `ResetCamera()` po `Azimuth`/`Elevation` (robi to skrypt paczki) |
-| xatlas zwiększa liczbę wierzchołków | duplikaty na szwach UV | zachowanie poprawne |
-| STL nieszczelny, choć CAD pokazuje bryłę poprawną | bryły styczne bez nakładania | zakładka kilku dziesiątych milimetra przy `union` (`references/cad-z-kodu.md`) |
-| boolean daje nieszczelny wynik | wejście nieszczelne | `trimesh.repair.fill_holes`, kontrola `is_watertight` |
+| STL nieszczelny, choć CAD pokazuje bryłę poprawną | bryły styczne bez nakładania | zakładka kilku dziesiątych milimetra przy `union` |
+| boolean daje nieszczelny wynik | wejście nieszczelne | `kontrola-siatki.py --napraw`, kontrola `is_watertight` |
+| `trimesh` ray: `No module named rtree` | brak rtree i embree | pomiar grubości przez Open3D (`scripts/kontrola-druku.py`) |
+
+Pełna tabela objawów: `references/diagnoza.md`.
 
 ## Pliki paczki
 
 | Plik | Kiedy po niego sięgnąć |
 |---|---|
-| `references/cad-z-kodu.md` | modelujesz część albo obudowę: kolejność operacji, selektory, tolerancje druku, błędy CadQuery |
-| `references/siatki-naprawa-i-kontrola.md` | masz cudzą siatkę: kontrola, naprawa, operacje logiczne, uproszczenie z miarą, UV, chmury punktów |
-| `references/model-ze-zdjecia.md` | robisz model z jednego zdjęcia: przygotowanie, ocena, wady i poprawki TripoSR |
-| `scripts/kontrola-siatki.py` | przed drukiem i operacją logiczną: szczelność, części, objętość, opcjonalna naprawa |
+| `references/przeplyw-pracy.md` | zaczynasz zlecenie na część: koncepcja, kolejność kroków, decyzje na każdym etapie |
+| `references/kryteria-jakosci.md` | oceniasz wynik: progi liczbowe, lista kontrolna przed oddaniem |
+| `references/bledy-typowe-agenta.md` | piszesz kod CAD: błędy, które model robi najczęściej, złe i dobre zapisy |
+| `references/cad-z-kodu.md` | modelujesz: CadQuery i build123d, kolejność operacji, selektory, parametryzacja |
+| `references/obudowy-i-pasowania.md` | część ma się złożyć: luzy druku, otwory pod wkręty i wkładki, gniazda nakrętek, gwinty jako otwory, zatrzaski |
+| `references/druk-3d-kontrola.md` | przed wydrukiem: ścianki, nawisy, orientacja, mostki, kolejność kontroli |
+| `references/siatki-naprawa-i-kontrola.md` | masz cudzą siatkę: naprawa, boolean, uproszczenie z miarą, UV, chmury punktów, glTF |
+| `references/eksport-i-formaty.md` | wybierasz format i tolerancję eksportu: STEP, STL, DXF, GLB, jednostki, osie |
+| `references/model-ze-zdjecia.md` | model ze zdjęcia: przygotowanie, TripoSR wobec hunyuan3d i sf3d (pomiar), ocena, wady |
+| `references/przyklady-czesci.md` | potrzebujesz rozpracowanych zleceń: obudowa płytki, wspornik, pasowanie, nieszczelna siatka |
+| `references/diagnoza.md` | coś nie działa: objaw, przyczyna, naprawa |
+| `references/integracje.md` | potok z innymi programami: freecadcmd, openscad, blender, f3d, gltfpack, gltf-transform, hunyuan3d, sf3d |
+| `scripts/kontrola-siatki.py` | szczelność, części, objętość, opcjonalna naprawa (kod 1 przy usterce) |
+| `scripts/kontrola-druku.py` | grubość ścianek, nawisy w sześciu orientacjach, pole robocze, werdykt |
+| `scripts/pomiar-bryly.py` | objętość, wymiary, środek i masa ze STEP albo siatki |
 | `scripts/dekymacja-hausdorff.py` | upraszczasz siatkę i musisz wiedzieć, ile kształtu tracisz |
-| `scripts/podglad-vtk.py` | potrzebujesz miniatury PNG siatki STL, OBJ, PLY albo GLB bez Blendera |
-| `assets/obudowa-parametryczna.py` | wzorzec obudowy z pokrywą do zmiany parametrów (korpus STEP i STL, pokrywa STL) |
+| `scripts/podglad-vtk.py` | PNG z czterech widoków albo rząd wariantów do porównania; zawsze obejrzyj Read |
+| `assets/obudowa-parametryczna.py` | wzorzec obudowy płytki: podstawki, słupki, wycięcie, wentylacja, pokrywa |
+| `assets/wspornik-build123d.py` | wzorzec w build123d: profil, żebro, owale, pogłębienia, DXF |
+| `assets/probnik-pasowan.py` | próbnik luzów do wydruku, zanim ustalisz tolerancje części |
+| `assets/otwory-wkretow.tsv` | średnice otworów pod wkręty M2–M6: gwintowany, przelotowy, pogłębienie, nakrętka, wkładka |
+| `assets/porownanie-krzeslo-triposr-hunyuan3d-sf3d.png` | trzy modele z jednego zdjęcia obok siebie |
 
 ---
 

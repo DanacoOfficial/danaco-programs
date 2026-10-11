@@ -1,0 +1,28 @@
+# skill: python-3d · danaco-id-0027 · plik assets/otwory-wkretow.tsv
+gwint	typ_otworu	srednica_mm	glebokosc_mm	uwagi
+M2	gwintowany w plastiku	1.7	6	wkret samogwintujący do PLA i PETG
+M2	przelotowy	2.4	-	średnica z luzem 0,2
+M2	pogłębienie pod łeb	4.2	2.0	łeb walcowy
+M2	wkładka wtapiana	3.2	4.0	długość wkładki plus 1 mm na wypływkę
+M2.5	gwintowany w plastiku	2.1	6	
+M2.5	przelotowy	2.9	-	
+M2.5	wkładka wtapiana	3.6	5.0	
+M3	gwintowany w plastiku	2.7	8	2,5 w PLA twardym; 2,8 w PETG
+M3	przelotowy	3.4	-	3,2 dla otworu poziomego po zaokrągleniu
+M3	pogłębienie pod łeb	6.2	3.0	łeb walcowy 5,5
+M3	gniazdo nakrętki sześciokątnej	5.9	2.6	szerokość klucza 5,5 plus 0,4; otwór wchodzi z boku
+M3	wkładka wtapiana	4.2	5.5	wkładka M3x5,7 o średnicy zewnętrznej 4,6
+M4	gwintowany w plastiku	3.4	10	
+M4	przelotowy	4.5	-	
+M4	pogłębienie pod łeb	8.4	4.0	
+M4	gniazdo nakrętki sześciokątnej	7.4	3.4	szerokość klucza 7 plus 0,4
+M4	wkładka wtapiana	5.6	7.0	
+M5	przelotowy	5.5	-	
+M5	pogłębienie pod łeb	10.4	5.0	
+M5	gniazdo nakrętki sześciokątnej	8.4	4.2	szerokość klucza 8 plus 0,4
+M6	przelotowy	6.6	-	
+M6	pogłębienie pod łeb	12.4	6.0	
+M6	gniazdo nakrętki sześciokątnej	10.4	5.2	szerokość klucza 10 plus 0,4
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `python-3d` · danaco-id-0027 · plik `assets/otwory-wkretow.tsv`

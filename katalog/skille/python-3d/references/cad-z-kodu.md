@@ -3,97 +3,120 @@ skill: python-3d
 danaco-id: danaco-id-0027
 program: python-3d
 plik: references/cad-z-kodu.md
-temat: "CAD parametryczny w CadQuery i build123d: kolejność operacji, selektory, wzorce otworów, obudowa z pokrywą, tolerancje druku, błędy"
+temat: "CAD parametryczny w CadQuery i build123d: parametryzacja, kolejność operacji, selektory, wzorce otworów, profile i żebra, eksport"
 ---
 
 # CAD z kodu: CadQuery i build123d
 
 ## Kiedy czytać ten plik
 
-Sięgnij po ten plik, gdy modelujesz część, obudowę albo opakowanie z wymiarów: tu jest kolejność
-operacji, która nie psuje geometrii, selektory, wzorzec obudowy z `assets/obudowa-parametryczna.py`
-i tolerancje, które decydują, czy wydruk się złoży.
+Gdy modelujesz część i potrzebujesz konkretnego zapisu: otwór w ścianie, wzór otworów, zaokrąglenie, wydrążenie,
+profil wyciągnięty ze szkicu, żebro. Koncepcję i kolejność kroków opisuje `przeplyw-pracy.md`, luzy i otwory pod
+wkręty `obudowy-i-pasowania.md`.
 
-## Koncepcja przed modelowaniem
+## Parametryzacja
 
-1. **Funkcja i wymiary krytyczne.** Zapisz, co część ma robić i które wymiary są sztywne (rozstaw śrub,
-   wymiar płytki, grubość ścianki), a które swobodne. Sztywne trafiają do słownika parametrów na górze skryptu.
-2. **Jedna rodzina, nie jedna sztuka.** Skrypt ma przyjąć inne wymiary bez edycji geometrii; jeśli zmiana
-   szerokości wymaga poprawki w trzech miejscach, parametr jest źle użyty.
-3. **Podgląd przed eksportem.** Wygeneruj PNG (`scripts/podglad-vtk.py`) i obejrzyj: błędy kształtu
-   (wnęka od złej strony, słupek poza korpusem) widać od razu, a w tabeli objętości nie.
-4. **Kontrola szczelności** (`scripts/kontrola-siatki.py`) dla STL przed drukiem.
+Słownik na górze skryptu, nazwy opisowe po polsku, jednostka mm. Wartości pochodne liczone raz:
 
-Banały do ominięcia: pudełko bez zaokrągleń i bez zakładek, wymiary wpisane w kilkunastu miejscach,
-eksport bez obejrzenia.
+```python
+P = {"plytka_dl": 65.0, "plytka_szer": 30.0, "scianka": 2.4, "luz_plytki": 1.0, "slupek": 7.0}
+dl_wew = P["plytka_dl"] + 2 * P["luz_plytki"] + 2 * P["slupek"]
+```
+
+Test parametryzacji: zmień jedną liczbę i uruchom ponownie. Jeśli geometria nie przelicza się poprawnie bez
+edycji kodu, parametr jest źle użyty. Argumenty wiersza poleceń (`argparse`) wystawiają te same parametry bez
+edycji pliku; tak działają wzorce w `assets/`.
 
 ## Kolejność operacji w CadQuery
 
-Zaokrąglaj krawędzie wtedy, gdy są jeszcze proste do wskazania (`edges("|Z").fillet(r)`), przed wycięciem
-wnęki i dodaniem słupków; po złożeniu wielu brył selektor krawędzi łapie nadmiarowe krawędzie i fillet
-kończy się błędem. Operacje otworów wykonuj na ścianie wskazanej selektorem, a nie przez przesuwanie
-w osi.
+Zaokrąglaj krawędzie, gdy są jeszcze proste do wskazania (`edges("|Z").fillet(r)`), przed wnęką i dodaniem
+słupków; po złożeniu wielu brył selektor łapie nadmiarowe krawędzie i fillet kończy się błędem. Otwory
+wykonuj na ścianie wskazanej selektorem, nie przez przesuwanie w osi.
 
 | Zamiar | Zapis |
 |---|---|
 | otwór w górnej ścianie | `.faces(">Z").workplane().hole(d, glebokosc)` |
-| otwory w siatce lub na okręgu | `.pushPoints([(x, y), ...])`, `.polarArray(promien, 0, 360, n)` |
+| otwory w siatce lub w punktach | `.pushPoints([(x, y), ...]).circle(r).extrude(h)` (do wycięcia: `cut`) |
+| otwory na okręgu | `.polarArray(promien, 0, 360, n)` |
 | otwór z pogłębieniem walcowym | `.cboreHole(d, d_poglebienia, glebokosc_poglebienia)` |
-| wydrążenie bryły | `.faces(">Z").shell(-grubosc)` (ujemna wartość: do wnętrza) |
-| zaokrąglenie krawędzi pionowych | `.edges("|Z").fillet(r)` |
+| otwór ze stożkowym pogłębieniem | `.cskHole(d, d_stozka, kat)` |
+| wydrążenie bryły | `.faces(">Z").shell(-grubosc)` (ujemna: do wnętrza) |
+| zaokrąglenie krawędzi pionowych | `.edges("\|Z").fillet(r)` |
 | ukosowanie | `.edges(">Z").chamfer(c)` |
 | operacje logiczne | `.union(b)`, `.cut(b)`, `.intersect(b)` |
+| bryła od zera w wybranym miejscu | `cq.Workplane("XY").workplane(offset=z).center(x, y)` |
+| przekrój do DXF | `cq.exporters.export(bryla.section(), "przekroj.dxf")` |
 
 Selektory: `>Z` najwyższa ściana, `<Z` najniższa, `|Z` krawędzie równoległe do osi, `#Z` prostopadłe.
-Promień zaokrąglenia musi być mniejszy od połowy najkrótszej sąsiedniej ścianki; po wydrążeniu
-promień wnęki wynosi promień zewnętrzny minus grubość ścianki (wzór użyty we wzorcu obudowy).
+Promień zaokrąglenia musi być mniejszy od połowy najkrótszej sąsiedniej ścianki; po wydrążeniu promień wnęki
+to promień zewnętrzny minus grubość ścianki (wzór użyty we wzorcu obudowy).
 
-## Pułapka styczności
+Uwaga na `faces("<Z").workplane()`: płaszczyzna robocza ma normalną na zewnątrz ściany, więc ujemne
+wyciągnięcie wchodzi do bryły. Gdy otwór ląduje w złym miejscu, powodem jest zwykle `workplane()` wyznaczone
+od innej ściany niż zamierzona; wskaż ścianę selektorem tuż przed `workplane()`. Dla pewności buduj otwory
+jako osobne bryły (`circle().extrude()`) i wycinaj `cut` — położenie jest jawne.
 
-Bryły, które stykają się powierzchnią bez nakładania, dają po eksporcie do STL krawędzie wspólne dla czterech
-ścianek i siatkę nieszczelną, choć CAD pokazuje bryłę poprawną. Zmierzone na obudowie wzorcowej: słupki
-śrub styczne do ścianki dawały `is_watertight == False`; zakładka 0,5 mm wnikająca w ściankę naprawiła siatkę.
-Zawsze nakładaj bryły łączone przez `union` na kilka dziesiątych milimetra.
+## Nakładka
+
+Każde `union` brył, które mają się zrosnąć, nakładaj na 0,5 mm (zmienna `nakladanie`). Bryły dotykające
+się samą powierzchnią albo krawędzią dają w STL siatkę nieszczelną; zmierzone: dwa prostopadłościany
+stykające się krawędzią → dwie składowe, `is_watertight False`; po przesunięciu o 0,5 mm w obu osiach → jedna
+składowa, szczelna.
 
 ## build123d
 
-Ta sama geometria zapisem imperatywnym w kontekście: `with BuildPart() as b:`, `Box(...)`,
-`with Locations((x, y, z)): Hole(radius=r)`, wynik w `b.part`. Operatory `+`, `-`, `&` składają bryły
-(`bd.Box(20, 20, 20) - bd.Cylinder(8, 30)`). Wybór: CadQuery dla łańcuchów operacji na ścianach,
-build123d dla składania wielu brył z pozycjonowaniem; obie dają bryły B-rep i eksportują STEP.
+Zapis imperatywny w kontekście: `with BuildPart() as b:`, `Box(...)`, `with Locations((x, y, z)): Hole(radius=r)`.
+Operatory `+`, `-`, `&` składają bryły (`bd.Box(20, 20, 20) - bd.Cylinder(8, 30)`). Wynik w `b.part`.
 
-## Tolerancje druku i montażu
+Profil ze szkicu wyciągnięty na szerokość (sprawdzone we wzorcu `assets/wspornik-build123d.py`):
 
-| Połączenie | Luz na stronę |
-|---|---|
-| pokrywa wpuszczana w korpus (druk FDM) | 0,2–0,4 mm; wzorzec używa 0,3 |
-| otwór pod śrubę M3 gwintującą w plastiku | 2,5–2,8 mm |
-| otwór przelotowy M3 | 3,2–3,4 mm |
-| otwór pionowy mały (poniżej 5 mm) | zmniejsza się przy druku; dodaj 0,1–0,2 mm |
-| ścianka nośna | co najmniej dwukrotna średnica dyszy (1,2 mm przy dyszy 0,4) |
-
-Wartości są punktem wyjścia dla drukarki FDM; potwierdź je wydrukiem testowej próbki.
-
-## Wzorzec obudowy
-
-```bash
-python-3d $SKILL_DIR/assets/obudowa-parametryczna.py --dlugosc 100 --szerokosc 60 --wysokosc 30 --wyjscie moja
+```python
+with bd.BuildPart() as wspornik:
+    with bd.BuildSketch(bd.Plane.YZ) as profil:
+        bd.Polygon((0, 0), (45, 0), (45, 4), (4, 4), (4, 35), (0, 35), align=None)
+        bd.fillet(profil.vertices().filter_by_position(bd.Axis.Y, 3.99, 4.01).filter_by_position(bd.Axis.Z, 3.99, 4.01), radius=5)
+    bd.extrude(amount=25, both=True)          # 50 mm szerokości, symetrycznie względem X = 0
 ```
 
-Zapisuje `moja-korpus.step`, `moja-korpus.stl`, `moja-pokrywa.stl` i wypisuje objętości. Parametry:
-`--dlugosc`, `--szerokosc`, `--wysokosc`, `--scianka`, `--promien`, `--otwor-sruby`, `--slupek`, `--luz-pokrywy`.
-Rozstaw słupków wynika z wymiarów zewnętrznych; dla płytki o danym rozstawie otworów zmień
-listę punktów słupków na jej wymiary.
+Zasady build123d, które trzeba znać, żeby nie zgadywać:
+
+| Zagadnienie | Zasada |
+|---|---|
+| płaszczyzny | `Plane.XY` normalna +Z, `Plane.YZ` normalna +X, `Plane.XZ` normalna −Y (lokalne y = +Z) |
+| przesunięcie płaszczyzny | `Plane.XZ.offset(-g)` leży na y = +g, bo przesunięcie idzie wzdłuż normalnej (−Y) |
+| wyciągnięcie | `extrude(amount=h)` wzdłuż normalnej szkicu; ujemne `amount` w drugą stronę; `both=True` symetrycznie |
+| wycięcie | `extrude(..., mode=bd.Mode.SUBTRACT)` |
+| otwór owalny | `SlotOverall(dlugosc, szerokosc, rotation=90)` w szkicu, potem wycięcie |
+| wybór krawędzi/wierzchołków | `.filter_by(Axis.Z)`, `.filter_by_position(Axis.Y, min, max)`, `.sort_by(...)` |
+| eksport | `bd.export_step(czesc, "x.step")`, `bd.export_stl(czesc, "x.stl", tolerance=0.02, angular_tolerance=0.1)` |
+| rzut do DXF | `widoczne, ukryte = czesc.project_to_viewport((0, 0, 100))`, potem `ExportDXF` (`eksport-i-formaty.md`) |
+| biblioteki gwintów | brak w środowisku (0.12.0: `IsoThread` nie istnieje); gwint to otwór |
+
+Wybór: CadQuery dla łańcuchów operacji na ścianach, build123d dla profili ze szkiców, składania brył z
+pozycjonowaniem i rzutów do DXF.
+
+## Wzorce w paczce
+
+```bash
+python-3d $SKILL_DIR/assets/obudowa-parametryczna.py --plytka-dl 65 --plytka-szer 30 --wyjscie pz
+python-3d $SKILL_DIR/assets/wspornik-build123d.py --szerokosc 60 --wyjscie ws
+```
+
+`obudowa-parametryczna.py`: korpus, pokrywa, podstawki z kołkami, słupki, wycięcie, wentylacja; parametry w
+`PARAMETRY` i jako opcje (`--scianka`, `--luz-plytki`, `--wyciecie-szer`, `--wentylacja` i inne; pełna lista
+w `--help`). `wspornik-build123d.py`: profil L, żebro, owale, pogłębienia, STEP, STL i DXF.
 
 ## Błędy i objawy
 
 | Objaw | Przyczyna | Poprawka |
 |---|---|---|
 | `StdFail_NotDone` przy `fillet` | promień za duży względem ścianki | zmniejsz promień albo zaokrąglaj przed wydrążeniem |
-| otwór w złym miejscu | `workplane()` wyznaczone od innej ściany niż zamierzona | selektor ściany tuż przed `workplane()` |
-| STL nieszczelny, STEP poprawny | styczność brył | zakładka, `union` z nakładaniem |
-| bardzo duży STL z gładkich walców | domyślna tolerancja eksportu | `cq.exporters.export(b, "x.stl", tolerance=0.05, angularTolerance=0.1)` |
-| `edges("|Z")` łapie za dużo krawędzi | selektor po złożeniu wielu brył | zaokrąglaj każdy element osobno przed `union` |
+| `ValueError: Failed creating a fillet` (build123d) | jw. | mniejszy promień, `max_fillet()` |
+| otwór w złym miejscu | `workplane()` od innej ściany | selektor ściany tuż przed `workplane()` albo jawny `cut` osobnej bryły |
+| STL nieszczelny, STEP poprawny | styczność brył | nakładka 0,5 mm |
+| bardzo duży STL z gładkich walców | domyślna tolerancja eksportu | `tolerance=0.02, angularTolerance=0.1` |
+| `edges("\|Z")` łapie za dużo krawędzi | selektor po złożeniu wielu brył | zaokrąglaj każdy element osobno przed `union` |
+| pogłębienie przecina całą ściankę | głębokość pogłębienia równa grubości ścianki | pogłębienie ≤ grubość − 2 mm |
 
 ---
 

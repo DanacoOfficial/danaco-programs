@@ -18,13 +18,16 @@ a = p.parse_args()
 
 m = trimesh.load(a.wejscie, force="mesh")
 if a.napraw:
-    m.merge_vertices()
+    m.merge_vertices(merge_tex=True, merge_norm=True)
     m.update_faces(m.nondegenerate_faces())
     trimesh.repair.fix_normals(m)
     trimesh.repair.fill_holes(m)
     m.export(a.napraw)
     print(f"zapisano {a.napraw}")
 
+# szwy UV i normalnych dublują wierzchołki, więc analizujemy kopię ze scalonymi wierzchołkami; plik zostaje nietknięty
+m = m.copy()
+m.merge_vertices(merge_tex=True, merge_norm=True)
 czesci = m.split(only_watertight=False)
 zdegenerowane = int((~m.nondegenerate_faces()).sum())
 wymiary = np.round(m.extents, 2)
