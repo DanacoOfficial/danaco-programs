@@ -1,6 +1,6 @@
-# skill: zap · danaco-id-0091 · program: zap · plik: assets/plan-pasywny.yaml
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-pasywny.yaml
 # Plan Automation Framework: pająk, skan pasywny, raporty JSON i Markdown, kod wyjścia (bez ataków).
-# Przed użyciem podmień ADRES_CELU i KATALOG_RAPORTU (ścieżka bezwzględna).
+# Przed użyciem podmień ADRES_CELU i KATALOG_RAPORTU (ścieżka bezwzględna) albo użyj scripts/bramka-zap.sh.
 env:
   contexts:
     - name: cel

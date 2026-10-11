@@ -1,0 +1,12 @@
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/schemat.graphql
+# Schemat GraphQL aplikacji próbnej (scripts/aplikacja-podatna.py, POST /graphql) dla plan-graphql.yaml.
+type Produkt {
+  nazwa: String
+}
+
+type Query {
+  produkty(kategoria: String): [Produkt]
+}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/schemat.graphql`

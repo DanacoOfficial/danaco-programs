@@ -1,0 +1,56 @@
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-logowanie.yaml
+# Skan za logowaniem formularzem: kontekst z uwierzytelnianiem, weryfikacja sesji po treści odpowiedzi,
+# pająk i skan aktywny jako użytkownik "jan". Hasło z zmiennej środowiska HASLO_ZAP, nigdy w pliku.
+# Podmień ADRES_CELU i KATALOG_RAPORTU. Dopasuj loggedInRegex i loggedOutRegex do treści aplikacji.
+env:
+  contexts:
+    - name: cel
+      urls: ["ADRES_CELU"]
+      excludePaths: [".*/wyloguj.*"]
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: "ADRES_CELU/logowanie"
+          loginRequestUrl: "ADRES_CELU/logowanie"
+          loginRequestBody: "uzytkownik={%username%}&haslo={%password%}"
+        verification:
+          method: response
+          loggedInRegex: "Wyloguj"
+          loggedOutRegex: "action=\"/logowanie\""
+      sessionManagement:
+        method: cookie
+      users:
+        - name: jan
+          credentials: {username: jan, password: "${HASLO_ZAP}"}
+  parameters:
+    failOnError: true
+    progressToStdout: false
+    maxDuration: 900
+jobs:
+  - type: requestor
+    parameters: {user: jan}
+    requests:
+      - {url: "ADRES_CELU/panel", method: GET, responseStatusCode: 200}
+  - type: spider
+    parameters: {context: cel, user: jan, maxDuration: 2, logoutAvoidance: true}
+    tests:
+      - {name: "pająk dotarł do zamówień", type: stats, statistic: automation.spider.urls.added, operator: ">=", value: 5, onFail: error}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 3}
+  - type: activeScan
+    parameters: {context: cel, user: jan, policy: Default Policy, maxScanDurationInMins: 8, maxRuleDurationInMins: 2}
+    policyDefinition:
+      defaultStrength: Medium
+      defaultThreshold: "Off"
+      rules:
+        - {id: 40018, name: "SQL injection", threshold: Medium}
+        - {id: 40012, name: "XSS odbity", threshold: Medium}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 3}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: exitStatus
+    parameters: {errorLevel: High, warnLevel: Medium}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/plan-logowanie.yaml`

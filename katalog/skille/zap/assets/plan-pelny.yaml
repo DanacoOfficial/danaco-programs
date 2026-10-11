@@ -1,0 +1,44 @@
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-pelny.yaml
+# Plan pełny dla środowiska testowego: pająk, skan pasywny, skan aktywny z własną polityką,
+# raporty HTML, JSON i SARIF (każdy pod inną nazwą pliku: szablony JSON i SARIF mają to samo rozszerzenie), bramka z kodem wyjścia. Skan aktywny wysyła ataki — tylko cel lokalny
+# albo za zgodą. Podmień ADRES_CELU i KATALOG_RAPORTU (bezwzględna).
+env:
+  contexts:
+    - name: cel
+      urls: ["ADRES_CELU"]
+      excludePaths: [".*/wyloguj.*"]
+  parameters:
+    failOnError: true
+    progressToStdout: false
+    maxDuration: 900
+jobs:
+  - type: spider
+    parameters: {context: cel, maxDuration: 2, maxDepth: 5, parseRobotsTxt: true, parseSitemapXml: true}
+    tests:
+      - {name: "pająk znalazł co najmniej 4 adresy", type: stats, statistic: automation.spider.urls.added, operator: ">=", value: 4, onFail: error}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 3}
+  - type: activeScan-policy
+    parameters: {name: wstrzykniecia}
+    policyDefinition:
+      defaultStrength: Medium
+      defaultThreshold: "Off"
+      rules:
+        - {id: 40012, name: "XSS odbity", strength: Medium, threshold: Medium}
+        - {id: 40018, name: "SQL injection", strength: Medium, threshold: Medium}
+        - {id: 6, name: "Path traversal", strength: Low, threshold: Medium}
+  - type: activeScan
+    parameters: {context: cel, policy: wstrzykniecia, maxScanDurationInMins: 8, maxRuleDurationInMins: 3, threadPerHost: 4, delayInMs: 0}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 3}
+  - type: report
+    parameters: {template: traditional-html, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: report
+    parameters: {template: sarif-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-sarif}
+  - type: exitStatus
+    parameters: {errorLevel: High, warnLevel: Medium}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/plan-pelny.yaml`

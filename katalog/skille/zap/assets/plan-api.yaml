@@ -1,0 +1,41 @@
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-api.yaml
+# Skan API: import opisu OpenAPI (ADRES_OPENAPI), nagłówek Authorization dokładany do każdego żądania
+# regułą replacer (token ze zmiennej TOKEN_API), skan pasywny i aktywny na adresach z opisu.
+# Podmień ADRES_CELU, ADRES_OPENAPI i KATALOG_RAPORTU.
+env:
+  contexts:
+    - name: cel
+      urls: ["ADRES_CELU"]
+  parameters:
+    failOnError: true
+    progressToStdout: false
+    maxDuration: 900
+jobs:
+  - type: replacer
+    parameters: {deleteAllRules: true}
+    rules:
+      - description: "token API"
+        matchType: req_header
+        matchString: Authorization
+        replacementString: "Bearer ${TOKEN_API}"
+        initiators: []
+  - type: openapi
+    parameters: {apiUrl: "ADRES_OPENAPI", context: cel, targetUrl: "ADRES_CELU"}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: activeScan
+    parameters: {context: cel, policy: Default Policy, maxScanDurationInMins: 8, maxRuleDurationInMins: 2}
+    policyDefinition:
+      defaultStrength: Medium
+      defaultThreshold: "Off"
+      rules:
+        - {id: 40018, name: "SQL injection", threshold: Medium}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: exitStatus
+    parameters: {errorLevel: High, warnLevel: Medium}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/plan-api.yaml`

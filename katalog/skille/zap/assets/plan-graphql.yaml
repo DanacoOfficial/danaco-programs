@@ -1,0 +1,32 @@
+# skill: zap · danaco-id: danaco-id-0091 · program: zap · plik: assets/plan-graphql.yaml
+# Skan GraphQL: import schematu z pliku (schemaFile) albo introspekcją (schemaUrl), potem skan pasywny
+# i aktywny na wygenerowanych zapytaniach. Podmień ADRES_CELU, SCHEMAT_GRAPHQL (bezwzględna) i KATALOG_RAPORTU.
+env:
+  contexts:
+    - name: cel
+      urls: ["ADRES_CELU"]
+  parameters:
+    failOnError: true
+    progressToStdout: false
+    maxDuration: 900
+jobs:
+  - type: graphql
+    parameters: {endpoint: "ADRES_CELU/graphql", schemaFile: "SCHEMAT_GRAPHQL", maxQueryDepth: 3, requestMethod: post_json}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: activeScan
+    parameters: {context: cel, policy: Default Policy, maxScanDurationInMins: 6}
+    policyDefinition:
+      defaultStrength: Medium
+      defaultThreshold: "Off"
+      rules:
+        - {id: 40018, name: "SQL injection", threshold: Medium}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: report
+    parameters: {template: traditional-json, reportDir: "KATALOG_RAPORTU", reportFile: zap-raport}
+  - type: exitStatus
+    parameters: {errorLevel: High, warnLevel: Medium}
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `zap` · danaco-id-0091 · plik `assets/plan-graphql.yaml`
