@@ -27,7 +27,7 @@ ap = argparse.ArgumentParser(prog="ujecie")
 ap.add_argument("--bryla", default="puszka", choices=["puszka", "pudelko", "butelka", "model", "logo"])
 ap.add_argument("--model", help="plik glb, gltf, obj, stl dla --bryla model")
 ap.add_argument("--logo", help="plik SVG dla --bryla logo")
-ap.add_argument("--etykieta", help="PNG nadruku: puszka i butelka (obwód x wysokość), pudełko (front)")
+ap.add_argument("--etykieta", help="PNG nadruku: puszka i butelka (obwód x wysokość), pudełko (front, 0,62:1)")
 ap.add_argument("--wysokosc", type=float, help="rzeczywista wysokość w m (domyślnie z typu bryły)")
 ap.add_argument("--material", default="aluminium", choices=["aluminium", "karton", "szklo", "zloto", "chrom", "satyna"],
                 help="materiał korpusu bez nadruku lub logo")
@@ -81,7 +81,7 @@ def materialy_korpusu():
     if k == "aluminium":
         return material("aluminium", (0.91, 0.92, 0.93), 1.0, 0.28)
     if k == "karton":
-        return material("karton", (0.78, 0.74, 0.66), 0.0, 0.8)
+        return material("karton", (0.50, 0.34, 0.19), 0.0, 0.85)
     if k == "zloto":
         return material("zloto", (0.95, 0.68, 0.30), 1.0, 0.22)
     if k == "chrom":
@@ -156,18 +156,34 @@ if a.bryla == "puszka":
 elif a.bryla == "butelka":
     H = H or 0.30
     r = 0.04 * H / 0.30
-    prof = [(0, 0), (r * 0.92, 0), (r, r * 0.12), (r, H * 0.58), (r * 0.8, H * 0.7), (r * 0.36, H * 0.82),
-            (r * 0.32, H * 0.97), (r * 0.36, H), (0, H)]
+    z_dol, z_gora = r * 0.12, H * 0.58
+    prof = [(0, 0), (r * 0.92, 0), (r, z_dol)]
+    wys_etykiety = 0
+    if a.etykieta:
+        # Etykieta ma proporcję obrazu przy pełnym obwodzie i leży pośrodku walcowej części butelki.
+        obraz = bpy.data.images.load(os.path.abspath(a.etykieta))
+        wys_etykiety = min(2 * math.pi * r * obraz.size[1] / obraz.size[0], (z_gora - z_dol) * 0.95)
+        srodek = (z_dol + z_gora) / 2
+        z_et0, z_et1 = srodek - wys_etykiety / 2, srodek + wys_etykiety / 2
+        prof += [(r, z_et0), (r, z_et1)]
+    prof += [(r, z_gora), (r * 0.8, H * 0.7), (r * 0.36, H * 0.82), (r * 0.32, H * 0.97), (r * 0.36, H), (0, H)]
     me = bpy.data.meshes.new("butelka")
     bm = bmesh.new()
+    uv_warstwa = bm.loops.layers.uv.new("UVMap")
     pierscienie = []
     for i in range(96):
-        kat = 2 * math.pi * i / 96
+        # Pierścień 48 leży na osi -Y (w stronę kamery), kąt rośnie w prawo patrząc od frontu: u = i / 96.
+        kat = -math.pi / 2 + 2 * math.pi * (i - 48) / 96
         pierscienie.append([bm.verts.new((rr * math.cos(kat), rr * math.sin(kat), z)) for rr, z in prof[1:-1]])
     for i in range(96):
         s, d = pierscienie[i], pierscienie[(i + 1) % 96]
         for j in range(len(s) - 1):
-            bm.faces.new((s[j], d[j], d[j + 1], s[j + 1]))
+            f = bm.faces.new((s[j], d[j], d[j + 1], s[j + 1]))
+            if a.etykieta and abs(prof[j + 1][0] - r) < 1e-9 and z_et0 - 1e-9 <= prof[j + 1][1] < z_et1 - 1e-9:
+                f.material_index = 1
+                v0, v1 = (prof[j + 1][1] - z_et0) / wys_etykiety, (prof[j + 2][1] - z_et0) / wys_etykiety
+                for petla, (u, v) in zip(f.loops, ((i / 96, v0), ((i + 1) / 96, v0), ((i + 1) / 96, v1), (i / 96, v1))):
+                    petla[uv_warstwa].uv = (u, v)
         bm.faces.new((s[-1], d[-1], bm.verts.new((0, 0, H))))
         bm.faces.new((d[0], s[0], bm.verts.new((0, 0, 0))))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
@@ -179,6 +195,9 @@ elif a.bryla == "butelka":
     bpy.context.view_layer.objects.active = bryla
     gladko(bryla)
     bryla.data.materials.append(materialy_korpusu())
+    if a.etykieta:
+        bryla.data.materials.append(materialu_z_obrazem(a.etykieta))
+        bryla.rotation_euler.z = math.radians(a.kat)
 elif a.bryla == "pudelko":
     H = H or 0.16
     szer, gl = H * 0.62, H * 0.28
@@ -186,12 +205,13 @@ elif a.bryla == "pudelko":
     bryla = bpy.context.object
     bryla.scale = (szer, gl, H)
     bpy.ops.object.transform_apply(scale=True)
-    # Sześcian z prymitywu ma rozkład UV w kształcie krzyża: przednia ścianka dostaje wycinek 0,25 x 0,25
-    # obrazu. Reset UV daje każdej ściance cały nadruk.
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.reset()
-    bpy.ops.object.mode_set(mode="OBJECT")
+    # Sześcian z prymitywu ma rozkład UV w kształcie krzyża (front dostaje wycinek 0,25 x 0,25 obrazu), a reset UV
+    # obraca ścianki dowolnie. UV liczę więc z położenia wierzchołków: u po szerokości, v po wysokości.
+    uv = bryla.data.uv_layers.active.data
+    for p in bryla.data.polygons:
+        for i in p.loop_indices:
+            co = bryla.data.vertices[bryla.data.loops[i].vertex_index].co
+            uv[i].uv = (co.x / szer + 0.5, co.z / H)
     fazuj(bryla, 0.0012)
     bryla.data.materials.append(materialu_z_obrazem(a.etykieta, 0.62, 0.0) if a.etykieta else materialy_korpusu())
     if a.etykieta:

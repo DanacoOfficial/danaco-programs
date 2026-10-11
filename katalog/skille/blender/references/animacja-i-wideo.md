@@ -22,6 +22,24 @@ nadruk z jednym szwem: przy obrocie widać miejsce, gdzie brzegi grafiki się st
 puszki (kolor tła etykiety po obu stronach szwu musi być ten sam). Pierwsza klatka musi różnić się od ostatniej
 o jeden krok obrotu, inaczej pętla zacina się na dwóch identycznych klatkach.
 
+Zmierzone na puszce z aktualną etykietą `assets/etykieta-puszka.png` (11.10.2026: 6 klatek, 320 x 400, 16 próbek,
+światło twarde, tło `#e9572b`, ogniskowa 100 mm, `--hdri-energia 0.15`, 4 wątki): render trwa około 30 s, czyli 5 s na
+klatkę. Środek nadruku („100%”) patrzy w obiektyw w klatce 1; w klatkach 3-4 kamera widzi ciemnoczerwone pole
+boczne i tył, a skraje grafiki mają ten sam kolor po obu stronach szwu, więc szwu nie widać nawet przy
+czterokrotnym powiększeniu klatki 4. Różnica sąsiednich klatek (RMSE) mieści się w 6,9-11,1%, a szew pętli
+(klatka 6 do 1) wynosi 6,3%, czyli nie przekracza różnicy sąsiednich klatek. Przy 6 klatkach krok to 60°, więc
+ruch jest skokowy; do wideo użyj 48-72 klatek, a 6 wystarcza do kontroli szwu i nadruku.
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla puszka --etykieta $S/assets/etykieta-puszka.png --swiatlo twarde --tlo "#e9572b" --ogniskowa 100 --hdri-energia 0.15 --rozdzielczosc 320x400 --probki 16 --obrot 6 -o "$PWD/k_" > obrot.log 2>&1
+ls k_*.png | wc -l
+magick identify -format '%wx%h\n' k_0001.png
+# oczekiwane: 6
+# oczekiwane: 320x400
+```
+
 ## Obrót produktu 360° (najczęstszy przypadek)
 
 ```bash przepis-bez-uruchomienia

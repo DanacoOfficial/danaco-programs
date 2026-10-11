@@ -54,8 +54,12 @@ powierzchnię kadrem i głębią ostrości.
   i teksty tylne. `ujecie.py` obraca puszkę o azymut kamery, żeby środek grafiki (u = 0,5) patrzył w obiektyw.
 - **Pudełko:** grafika frontu o proporcjach ścianki (szerokość do wysokości 0,62:1 przy domyślnych wymiarach);
   pozostałe ścianki dostają materiał korpusu. Sześcian z prymitywu ma rozkład UV w kształcie krzyża, w którym
-  front dostaje wycinek 0,25 x 0,25 obrazu (sprawdzone 11.10.2026: u 0,375–0,625, v 0,75–1); `ujecie.py`
-  resetuje UV (`bpy.ops.uv.reset`), więc front pokazuje cały nadruk. Grafika o proporcjach puszki zostaje ściśnięta.
+  front dostaje wycinek 0,25 x 0,25 obrazu (sprawdzone 11.10.2026: u 0,375–0,625, v 0,75–1), a `bpy.ops.uv.reset`
+  obraca front o 90° (tekst pionowo, obraz ściśnięty). `ujecie.py` liczy więc UV z położenia wierzchołków (u po
+  szerokości, v po wysokości), dzięki czemu front pokazuje cały nadruk we właściwym kierunku. Wzór: `assets/etykieta-pudelko.png`
+  (620 x 1000 px). Grafika o proporcjach puszki zostaje ściśnięta.
+- **Butelka:** siatka obrotowa z `ujecie.py` nie ma UV; z `--etykieta` skrypt dodaje współrzędne walcowe i pas
+  etykiety (pełny obwód, wysokość z proporcji obrazu) pośrodku części walcowej, środek grafiki patrzy w obiektyw.
 - **Gęstość:** 8 px/mm w nadruku dla całości, 20 px/mm dla makro (`references/mockupy.md`, sekcja 6).
 - **Satyna zamiast matu:** nadruk `Roughness 0,38`, `Coat Weight 0,5`, `Coat Roughness 0,12` daje
   lakierowany pas światła na barwie; sam mat wygląda jak papier naklejony na metal.
@@ -69,7 +73,7 @@ powierzchnię kadrem i głębią ostrości.
 | chrom | Metallic 1, Roughness 0,06 | odbija wszystko; wymaga czystego, jasnego otoczenia |
 | złoto | Metallic 1, kolor (0,95; 0,68; 0,30), Roughness 0,22 | AgX przygasza i blednie żółcień; porównaj próbkę |
 | szkło | Transmission 1, IOR 1,5, Roughness 0 | `transmission_bounces` 10–12, bez tego czarne wnętrza; płyn jako osobna bryła |
-| karton | Roughness 0,8, kolor ciepła szarość | dodaj fazowanie 1 mm i teksturę Paper |
+| karton | Roughness 0,85, kolor kraft (brąz 0,50 / 0,34 / 0,19 liniowo; jaśniejsza „szarość” wychodzi na bokach pudełka na biało) | dodaj fazowanie 1 mm i teksturę Paper |
 
 **Fazowanie to połowa realizmu.** Ostre krawędzie nie istnieją w produkcji; modyfikator Bevel
 0,0012–0,0016 m z trzema segmentami łapie światło i daje cienką jasną linię na brzegu bryły. Bez niego

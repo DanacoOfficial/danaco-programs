@@ -220,6 +220,35 @@ python-ocena $S/scripts/pomiar-ujecia.py puszka.png | awk -F'\t' 'NR == 2 { prin
 Nadruk ma proporcję obwodu do wysokości, ok. 1,7:1, a nazwa leży w środkowych 30% szerokości, bo kamera widzi
 jedną trzecią obwodu (`references/materialy-pbr.md`).
 
+### Pudełko z nadrukiem frontu
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla pudelko --etykieta $S/assets/etykieta-pudelko.png --material karton --tlo "#cfc6b8" --rozdzielczosc 240x300 --probki 16 -o "$PWD/pudelko.png" > pudelko.log 2>&1
+magick identify -format '%wx%h\n' pudelko.png
+# oczekiwane: 240x300
+```
+
+Etykieta frontu `assets/etykieta-pudelko.png` ma 620 x 1000 px, czyli proporcję ścianki 0,62:1 przy domyślnych
+wymiarach pudełka (szerokość 0,62 wysokości, głębokość 0,28). Skrypt liczy UV frontu z położenia wierzchołków, więc
+cały nadruk leży na froncie w poprawnym kierunku; pozostałe ścianki mają materiał `karton` (kraft). Etykieta o innych
+proporcjach zostanie rozciągnięta na ściankę. Render trwa kilka sekund.
+
+### Butelka z etykietą
+
+```bash przepis
+# limit: 300
+S="$SKILL_DIR"
+WATKI=4 bash $S/scripts/b8.sh -P $S/scripts/ujecie.py -- --bryla butelka --etykieta $S/assets/etykieta-puszka.png --material szklo --tlo "#d8d2c4" --rozdzielczosc 320x400 --probki 16 -o "$PWD/butelka.png" > butelka.log 2>&1
+magick identify -format '%wx%h\n' butelka.png
+# oczekiwane: 320x400
+```
+
+Butelka ma własną siatkę obrotową bez UV; z `--etykieta` skrypt dodaje do niej współrzędne walcowe i pas etykiety
+pośrodku części walcowej (pełny obwód, wysokość z proporcji obrazu, najwyżej 95% części walcowej). Reszta butelki
+dostaje materiał z `--material`. Bez `--etykieta` butelka jest gładka.
+
 ### Seria wariantów z planszą
 
 ```bash przepis
