@@ -2,7 +2,7 @@
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # cargo-binstall: instaluje gotowe binarki narzedzi cargo zamiast kompilowac.
 # Wspolny CARGO_HOME (/danaco-nexus/danaco-programs/kod/rust/cargo) jest tylko do odczytu, a binstall zaklada w nim
-# pliki tymczasowe i manifesty - wtedy uzywa CARGO_HOME konta (domyslny cel: /danaco-nexus/danaco-cache/konta/<konto>/cargo/bin).
+# pliki tymczasowe i manifesty - wtedy uzywa CARGO_HOME konta (domyslny cel: /danaco-nexus/danaco-cache/accounts/<konto>/cargo/bin).
 export RUSTUP_HOME="${RUSTUP_HOME:-/danaco-nexus/danaco-programs/kod/rust/rustup}"
 export PATH="$PATH:/danaco-nexus/danaco-programs/kod/rust/cargo/bin"
 if [ ! -w "${CARGO_HOME:-/danaco-nexus/danaco-programs/kod/rust/cargo}" ]; then

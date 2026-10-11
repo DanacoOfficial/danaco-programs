@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # OWASP ZAP 2.17 (Zed Attack Proxy): skaner bezpieczenstwa aplikacji WWW (bez okna: -cmd, -daemon). JDK 21.
-# Katalog roboczy ZAP: /danaco-nexus/danaco-cache/konta/<konto>/zap (albo -dir KATALOG) - nie w katalogu domowym. Skanowac tylko wlasne serwisy albo klienta za jego zgoda.
+# Katalog roboczy ZAP: /danaco-nexus/danaco-cache/accounts/<konto>/zap (albo -dir KATALOG) - nie w katalogu domowym. Skanowac tylko wlasne serwisy albo klienta za jego zgoda.
 export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 case " $* " in *" -dir "*) ;; *) set -- -dir "${ZAP_DIR:-$DANACO_KONTO/zap}" "$@" ;; esac

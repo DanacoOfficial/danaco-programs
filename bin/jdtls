@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # Eclipse JDT Language Server 1.61: serwer jezyka Java (LSP). Dane obszaru roboczego: -data KATALOG (domyslnie ~/.cache/jdtls).
-# Obszar konfiguracji OSGi domyslnie w ~/.eclipse (dom zamkniety do zapisu) - przestawiony na /danaco-nexus/danaco-cache/konta/<konto>/jdtls/config (etap2, 2026-10-01).
+# Obszar konfiguracji OSGi domyslnie w ~/.eclipse (dom zamkniety do zapisu) - przestawiony na /danaco-nexus/danaco-cache/accounts/<konto>/jdtls/config (etap2, 2026-10-01).
 export JAVA_HOME="${JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 case " $* " in

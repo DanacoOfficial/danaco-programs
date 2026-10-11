@@ -1,13 +1,13 @@
 # shellcheck shell=sh
 # /danaco-nexus/danaco-programs/bin/.zapis-konta.sh - wczytywany (.) przez nakladki bin/, ktore zapisuja dane programu poza domem.
-# Ustala DANACO_KONTO: katalog zapisu konta. Zwykle /danaco-nexus/danaco-cache/konta/<konto>; gdy go nie ma albo jest tylko
+# Ustala DANACO_KONTO: katalog zapisu konta. Zwykle /danaco-nexus/danaco-cache/accounts/<konto>; gdy go nie ma albo jest tylko
 # do odczytu (piaskownica run_program Nexusa montuje /danaco-nexus/danaco-cache read-only, terminal modulu Kod nie montuje go
 # wcale), zapis idzie do katalogu domowego procesu (w piaskownicy: katalog zadania). Tak samo wspolne pamieci
 # podreczne (npm, Maven, Gradle, pnpm, Bazelisk): gdy wspolny katalog nie przyjmuje zapisu, nakladka dostaje
 # prywatny, a tam, gdzie program to umie, wspolny zostaje zrodlem tylko do odczytu.
 # Opis: /danaco-nexus/danaco-programs/README.md, rozdz. „Zapis przy pracy”.
 _dz_zapisywalny() { [ -d "$1" ] && [ -w "$1" ]; }
-DANACO_KONTO="/danaco-nexus/danaco-cache/konta/$(id -un)"
+DANACO_KONTO="/danaco-nexus/danaco-cache/accounts/$(id -un)"
 if ! _dz_zapisywalny "$DANACO_KONTO"; then
   _dz_baza="${XDG_CACHE_HOME:-}"
   case "$_dz_baza" in ''|/danaco-nexus/danaco-cache/*) _dz_baza="${HOME:-/tmp}/.cache";; esac

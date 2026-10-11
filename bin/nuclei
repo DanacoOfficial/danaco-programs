@@ -3,7 +3,7 @@
 # Szablony spolecznosci leza we wspolnej pamieci /danaco-nexus/danaco-cache/nuclei-templates
 # (aktualizacja: git -C ... pull); konfiguracja konta poza zamknietym katalogiem domowym.
 : "${NUCLEI_TEMPLATES_DIR:=/danaco-nexus/danaco-cache/nuclei-templates}"
-: "${NUCLEI_CONFIG_DIR:=/danaco-nexus/danaco-cache/konta/$(id -un)/nuclei}"
+: "${NUCLEI_CONFIG_DIR:=/danaco-nexus/danaco-cache/accounts/$(id -un)/nuclei}"
 export NUCLEI_TEMPLATES_DIR NUCLEI_CONFIG_DIR
 mkdir -p "$NUCLEI_CONFIG_DIR" 2>/dev/null
 exec /danaco-nexus/danaco-programs/bezpieczenstwo/nuclei/program/nuclei "$@"

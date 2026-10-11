@@ -1,7 +1,7 @@
 #!/bin/sh
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # fontspector 1.8: kontrola jakosci plikow krojow (nastepca fontbakery). Raport --html/--ghmarkdown zapisuje szablony
-# w $HOME/.fontspector - dom jest zamkniety do zapisu, wiec HOME procesu wskazuje katalog konta w /danaco-nexus/danaco-cache/konta.
+# w $HOME/.fontspector - dom jest zamkniety do zapisu, wiec HOME procesu wskazuje katalog konta w /danaco-nexus/danaco-cache/accounts.
 # Zmiana 2026-10-01 (weryfikacja katalogu): wczesniej dowiazanie do programu, --html konczylo sie Permission denied.
 H="${FONTSPECTOR_HOME:-$DANACO_KONTO/fontspector}"
 mkdir -p "$H" 2>/dev/null
