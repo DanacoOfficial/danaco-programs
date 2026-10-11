@@ -60,7 +60,7 @@
     "acestep-ace-synth": {
       "dziedzina": "dzwiek",
       "katalog": "",
-      "opis": "Drugi etap generowania muzyki ACE-Step 1.5 w silniku C++ acestep.cpp (GGUF, CPU, bez sieci): z wzbogaconego żądania z kodami audio (wynik acestep-ace-lm) renderuje dźwięk modelem DiT i dekoderem VAE do WAV 16/24/32 bit albo MP3; z --src-audio robi cover (nowa aranżacja) i repaint (przegenerowanie wy",
+      "opis": "Muzyka i piosenki z tekstem po polsku na CPU, od koncepcji do utworu w celu dostawy: ACE-Step 1.5 (acestep.cpp, GGUF) — etap 2 renderuje kody audio modelem DiT i VAE do WAV 48 kHz, z --src-audio robi repaint odcinka i cover. Paczka uczy pętli: koncepcja brzmienia (nastrój, tempo, instrumentarium, st",
       "polecenia": [
         "acestep-ace-synth"
       ]
@@ -220,7 +220,7 @@
     "ansible-playbook": {
       "dziedzina": "devops",
       "katalog": "",
-      "opis": "Wykonuje playbooki Ansible (ansible-core 2.21.4): powtarzalna konfiguracja serwerów i wdrożenia na wielu hostach przez SSH, z suchą próbą --check --diff, kontrolą składni, tagami, ograniczeniem do hostów, handlerami i sekretami z ansible-vault. Używaj zawsze, gdy zadanie mówi o playbooku, roli, wdro",
+      "opis": "Trening pracy z Ansible (ansible-core 2.21.4): playbooki i role, które są powtarzalne, sprawdzone przed zmianą i bez wycieku sekretów. Uczy pętli: cel próbny, ansible-lint, --check --diff, pomiar idempotencji (drugi przebieg changed=0), wdrożenie od jednego hosta. Używaj zawsze, gdy zadanie mówi o p",
       "polecenia": [
         "ansible-playbook"
       ]
@@ -311,6 +311,14 @@
       "opis": "Zakłada nową witrynę treściową na Astro 7 z gotowego szablonu z kompletem zależności (bez sieci i bez npm install): kolekcja wpisów Markdown i MDX ze schematem, układ po polsku, mapa witryny, optymalizacja obrazów sharp, budowa do dist/ i podgląd w tle. Używaj zawsze, gdy zadanie brzmi: postaw stron",
       "polecenia": [
         "astro-nowy"
+      ]
+    },
+    "atlas": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Zarządza schematem bazy danych deklaratywnie: inspekcja istniejącej bazy (schema inspect), różnica między stanami (schema diff), zastosowanie schematu z pliku SQL lub HCL (schema apply) dla SQLite, PostgreSQL i MariaDB (Atlas 1.3, wersja community). Używaj zawsze, gdy trzeba porównać schemat z bazą,",
+      "polecenia": [
+        "atlas"
       ]
     },
     "atop": {
@@ -652,7 +660,7 @@
     "blender": {
       "dziedzina": "3d",
       "katalog": "3d/blender",
-      "opis": "Blender 5.2.1 LTS bez okna na serwerze: render sceny 3D (Cycles na CPU, EEVEE przez llvmpipe, Workbench) z pliku .blend albo skryptu Pythona bpy, packshot produktu z modelu glb, obj, stl lub fbx w gotowym studiu, obrót 360° do MP4 i WebM, szacunek czasu renderu, mockupy identyfikacji, eksport glTF, ",
+      "opis": "Blender 5.2.1 LTS bez okna na serwerze: sceny i rendery na poziomie studyjnym z Pythona bpy. Wizualizacja produktu i opakowania (puszka, butelka, pudełko, model glb), mockup identyfikacji, logo 3D z SVG, światło trójpunktowe, twarde i okno z HDRI, materiały PBR z tekstur ambientCG, kamera z ogniskow",
       "polecenia": [
         "blender"
       ]
@@ -812,7 +820,7 @@
     "caddy": {
       "dziedzina": "devops",
       "katalog": "uslugi/caddy",
-      "opis": "Caddy 2.11.4: serwer WWW i odwrotne proxy z automatycznym HTTPS. Produkcyjną bramę danaco-nexus obsługuje usługa danaco-caddy (/etc/caddy/Caddyfile, porty 80 i 443); agent sprawdza konfigurację (validate, adapt, fmt), przygotowuje treść pliku witryny albo stawia własną instancję próbną na porcie pow",
+      "opis": "Caddy 2.11.4: trening wdrożenia strony i usług za serwerem WWW. Uczy zrobić to, czego model nie zrobi z głowy: Caddyfile ze ścisłym CSP wyliczonym ze strony, HSTS i siedmioma nagłówkami (kontrola 7 z 7), pliki pre-kompresowane brotli, zstd i gzip (330 kB JS: 29 kB), cache z odciskami i 304, przekier",
       "polecenia": [
         "caddy"
       ]
@@ -836,7 +844,7 @@
     "capacitor": {
       "dziedzina": "mobilne",
       "katalog": "",
-      "opis": "Pakuje gotową aplikację web (HTML i JS, zbudowany Vite, Astro, React, Vue, Svelte) jako natywną aplikację Android Capacitor 8: capacitor.config.json, projekt android/ dla Gradle, kopiowanie zbudowanej strony do aplikacji, wtyczki natywne, budowa APK i AAB, podpis wydania. Używaj zawsze, gdy zadanie ",
+      "opis": "Prowadzi istniejącą aplikację web (Vite, React, Vue, Svelte, statyczna PWA) do natywnej aplikacji Android w Capacitor 8 tak, by nie wyglądała jak strona w ramce: decyzja Capacitor, expo-nowy, flutter albo bubblewrap, capacitor.config, cap add android i sync, wtyczki oficjalne (kamera, pliki, powiado",
       "polecenia": [
         "capacitor"
       ]
@@ -983,6 +991,22 @@
       "opis": "Tworzy instalatory i pakiety aplikacji Rust w wielu formatach z jednej konfiguracji w Cargo.toml (cargo-packager 0.11.8): deb, AppImage i pacman na tym serwerze, a NSIS, WiX i dmg w konfiguracji dla systemów docelowych; podpis aktualizacji (signer). Używaj, gdy trzeba zrobić AppImage albo kilka form",
       "polecenia": [
         "cargo-packager"
+      ]
+    },
+    "cargo-semver-checks": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Porównuje publiczne API biblioteki Rust z poprzednią wersją i wykrywa zmiany łamiące zgodność semantyczną: usunięte lub zmienione funkcje, pola, typy, cechy, zmiana liczby parametrów, utracone implementacje (cargo-semver-checks 0.51, ponad 200 kontroli). Baza porównania: wydanie z crates.io, rewizja",
+      "polecenia": [
+        "cargo-semver-checks"
+      ]
+    },
+    "cargo-udeps": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Znajduje w projekcie Rust zależności zadeklarowane w Cargo.toml, których kod nie używa: normalne, dev i build, w całym workspace, po kompilacji projektu (cargo-udeps 0.1.61, polecenie cargo udeps). Dokładniejszy od cargo-machete, bo korzysta z informacji kompilatora; wymaga opcji nightly, którą nakł",
+      "polecenia": [
+        "cargo-udeps"
       ]
     },
     "cargo-xwin": {
@@ -1228,7 +1252,7 @@
     "codeql": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "bezpieczenstwo/codeql",
-      "opis": "Buduje bazę kodu i szuka podatności zapytaniami QL o przepływ danych od źródła do ujścia (CodeQL 2.27.1): Python, JavaScript/TypeScript, Java/Kotlin, C#, Go, C/C++, Ruby, Rust, Swift, GitHub Actions; gotowe pakiety zapytań bezpieczeństwa z numerami CWE (wstrzyknięcie poleceń i SQL, XSS, deserializac",
+      "opis": "Głęboki audyt bezpieczeństwa kodu przepływem danych (CodeQL 2.27.1): kiedy CodeQL, a kiedy semgrep (pomiar czasu i trafień na tym samym projekcie), budowa bazy dla Pythona, JavaScript/TypeScript, Go i Javy z czasem i rozmiarem, zestawy security-extended i code-scanning, czytanie SARIF ze ścieżką źró",
       "polecenia": [
         "codeql"
       ]
@@ -1303,6 +1327,22 @@
       "opis": "Menedżer zależności PHP (Composer 2.9.5 na PHP 8.5.4): instaluje pakiety z composer.json i composer.lock, generuje autoload PSR-4, uruchamia skrypty projektu, sprawdza wymagania platformy i podatności (audit, blokada wersji z lukami), zakłada projekty Laravel i Symfony (create-project). Używaj zawsz",
       "polecenia": [
         "composer"
+      ]
+    },
+    "cookiecutter": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Tworzy projekt z katalogu szablonu Jinja: pytania z cookiecutter.json, nazwy plików i katalogów ze znacznikami, listy wyboru, hooki przed i po generowaniu (cookiecutter 2.7). Używaj zawsze, gdy trzeba jednorazowo założyć szkielet projektu, paczki lub usługi z gotowego szablonu, także z repozytorium ",
+      "polecenia": [
+        "cookiecutter"
+      ]
+    },
+    "copier": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Tworzy projekty i pliki z szablonów Jinja z pytaniami w copier.yml i potrafi później zaktualizować projekt do nowej wersji szablonu z zachowaniem zmian użytkownika (copier 9.18): copy, update, recopy, pliki odpowiedzi .copier-answers.yml, nazwy plików z Jinja, zadania po kopiowaniu. Używaj zawsze, g",
+      "polecenia": [
+        "copier"
       ]
     },
     "copy-ab": {
@@ -1439,6 +1479,14 @@
       "opis": "cpupower 7.0.14 (linux-tools): odczyt zarządzania częstotliwością i energią procesora: sterownik (amd-pstate-epp), regulator (powersave, performance), preferencja energetyczna EPP, granice i bieżące taktowanie, stan boost, limity amd-pstate (frequency-info), stany bezczynności (idle-info) i liczniki",
       "polecenia": [
         "cpupower"
+      ]
+    },
+    "create-tauri-app": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Zakłada nowy projekt aplikacji Tauri 2: katalog src-tauri (Rust), interfejs z wybranego szablonu (vanilla, react, vue, svelte, solid, preact, angular, leptos, yew, dioxus i inne, także w TypeScript), menedżer pakietów (npm, pnpm, yarn, bun, cargo), identyfikator aplikacji, tryb nieinteraktywny (-y).",
+      "polecenia": [
+        "create-tauri-app"
       ]
     },
     "createdb": {
@@ -1732,7 +1780,7 @@
     "danaco-web-katalog": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "danaco-web-katalog to wyszukiwarka gotowych składników stron: Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów, 65 typów podstron) i kolekcji zewnętrznej (816 szablonów, 11 327 bloków z 43 bibliotek jak shadcn/ui, Tailark, Mantine UI; przestarzałe zestawy (Tailwind 3 i starsze, Bootstrap) usunięt",
+      "opis": "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (900 szablonów, 11 313 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, skład",
       "polecenia": [
         "danaco-web-katalog"
       ]
@@ -1748,7 +1796,7 @@
     "danaco-zasoby": {
       "dziedzina": "danaco",
       "katalog": "danaco/narzedzia",
-      "opis": "danaco-zasoby: jedno wyszukiwanie po wszystkich gotowych zasobach serwera naraz: biblioteki npm (React, Vue, Astro), szablony stron, bloki, ikony, kroje, ilustracje i grafika, modele 3D, animacje ruchu i dźwięki. OBOWIĄZKOWO użyj przy budowie strony lub aplikacji, gdy trzeba sprawdzić, czy potrzebny",
+      "opis": "danaco-zasoby: jedno wyszukiwanie po gotowych zasobach serwera (biblioteki npm, szablony stron, bloki, zestawy ikon, kroje spoza Google Fonts, ilustracje, tekstury, modele 3D, animacje Lottie, dźwięki) oraz metoda doboru zasobów do projektu: najpierw koncepcja i karta zestawu, potem wąskie wyszukiwa",
       "polecenia": [
         "danaco-zasoby"
       ]
@@ -1783,6 +1831,14 @@
       "opis": "Uruchamia, formatuje, analizuje, testuje i kompiluje programy w Dart 3.13.4 (SDK z Fluttera): dart run, dart format, dart analyze z kodem wyjścia dla CI, dart test, dart compile exe (jeden plik wykonywalny Linux x86_64) i compile js, projekty dart create, pakiety pub bez sieci z pamięci serwera. Uży",
       "polecenia": [
         "dart"
+      ]
+    },
+    "datamodel-codegen": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje modele Pythona ze specyfikacji OpenAPI, JSON Schema, JSON, YAML, CSV i GraphQL: klasy pydantic v2, dataclasses, TypedDict i msgspec, z wyliczeniami, polami opcjonalnymi i odwołaniami (datamodel-code-generator 0.83). Używaj zawsze, gdy w projekcie Python trzeba modeli danych zgodnych z kontr",
+      "polecenia": [
+        "datamodel-codegen"
       ]
     },
     "datasette": {
@@ -2228,7 +2284,7 @@
     "duckdb": {
       "dziedzina": "dane",
       "katalog": "kod/duckdb",
-      "opis": "duckdb: DuckDB 1.5.5 z wiersza poleceń, analityczny SQL wprost na plikach CSV, Parquet, JSON, Excel i bazach SQLite oraz PostgreSQL bez importu: agregacje, złączenia między formatami, funkcje okienkowe, PIVOT, SUMMARIZE, zapis do Parquet, eksport bazy. Uczy wczytywać brudne dane (polski CSV, daty, o",
+      "opis": "duckdb: DuckDB 1.5.5, analityczny SQL wprost na plikach CSV, JSON, Parquet, Excel i bazach SQLite bez ładowania do bazy, zamiast pętli w Pythonie: wiele plików wzorcem, schemat i typy, polskie dane (średnik, przecinek dziesiętny, CP1250, daty dd.mm.rrrr, zł), złączenia, okna, agregacje, ASOF, ekspor",
       "polecenia": [
         "duckdb"
       ]
@@ -2404,7 +2460,7 @@
     "evidence-nowy": {
       "dziedzina": "dane",
       "katalog": "",
-      "opis": "Evidence 40, generator raportów danych w SQL i Markdown (polecenie evidence-nowy zakłada projekt z szablonu serwera): zapytania na DuckDB, CSV albo PostgreSQL i komponenty BarChart, LineChart, DataTable, Value, Dropdown budują statyczną stronę z wykresami do wystawienia bez serwera aplikacji. Sięgaj",
+      "opis": "Evidence 40, raport dla klienta lub zarządu z zapytań SQL na DuckDB, CSV albo PostgreSQL, zbudowany do statycznej strony (polecenie evidence-nowy zakłada projekt z szablonu serwera). Uczy struktury raportu (wniosek najpierw, potem dowód), komponentów (tabele, wykresy, wartości w tekście, filtr), pol",
       "polecenia": [
         "evidence-nowy"
       ]
@@ -2476,7 +2532,7 @@
     "expo-nowy": {
       "dziedzina": "mobilne",
       "katalog": "",
-      "opis": "Zakłada nową aplikację mobilną Expo SDK 57 (React Native 0.86, TypeScript, obsługa web przez react-native-web) z gotowego szablonu z kompletem zależności, bez sieci, i prowadzi lokalną pracę w projekcie: eksport wersji web, prebuild projektu Android, budowa APK przez Gradle, konfiguracja app.json. U",
+      "opis": "Prowadzi aplikację mobilną Expo SDK 57 (React Native 0.86, TypeScript, expo-router) od koncepcji do zmierzonego APK tak, by nie wyglądała jak szablon: przegląd wzorców i karta koncepcji przed kodem, ekrany i nawigacja plikowa, motyw jasny i ciemny z tokenów z liczonym kontrastem, formularze z walida",
       "polecenia": [
         "expo-nowy"
       ]
@@ -2572,7 +2628,7 @@
     "ffmpeg": {
       "dziedzina": "wideo",
       "katalog": "",
-      "opis": "Koduje, tnie, skaluje, filtruje i łączy wideo oraz dźwięk na serwerze Danaco (FFmpeg 9.0.2: H.264, H.265, AV1 przez SVT-AV1 4.2, VVC, VP9, Opus, AAC, VMAF, drawtext, napisy libass, loudnorm). Używaj zawsze, gdy zadanie dotyczy konwersji formatu, kompresji filmu na stronę albo do sieci społecznościow",
+      "opis": "Montaż i wykończenie filmu z wiersza poleceń (FFmpeg 9.0.2: H.264, H.265, AV1/SVT-AV1, VMAF, SSIM, xfade, libass, loudnorm, lut3d). Używaj zawsze, gdy zadanie dotyczy filmu, nagrania, MP4 lub webm: cięcie z rekompresją i bez, sklejanie klipów, przejścia, napisy wypalone i miękkie z polskimi znakami,",
       "polecenia": [
         "ffmpeg"
       ]
@@ -2684,7 +2740,7 @@
     "flutter": {
       "dziedzina": "mobilne",
       "katalog": "kod/flutter",
-      "opis": "Tworzy, sprawdza i buduje aplikacje Flutter 3.47.5 (Dart 3.13.4) na Androida i web z jednego kodu Dart: nowy projekt bez sieci, flutter analyze, testy widżetów i golden, pokrycie lcov, budowa web (JavaScript lub Wasm, --base-href) z oceną realnej wagi pobierania, APK i AAB z podpisem kluczem przesył",
+      "opis": "Prowadzi aplikację mobilną we Flutterze 3.47.5 (Dart 3.13.4) od koncepcji ekranu do podpisanego APK i AAB tak, by nie wyglądała jak szablon: koncepcja przed kodem, motyw Material 3 z tokenami i kolorem marki, tryb ciemny, komponenty i stany (ładowanie, pusty, błąd), dostępność (semantyka, cele dotyk",
       "polecenia": [
         "flutter"
       ]
@@ -3124,7 +3180,7 @@
     "godot": {
       "dziedzina": "3d",
       "katalog": "web/godot",
-      "opis": "Uruchamia silnik gier Godot 4.7.2 bez okna: logikę i narzędzia w GDScript (--headless, --script), testy mechanik z kodem wyjścia dla CI, kontrolę składni, import zasobów, wczytanie modeli glTF i GLB, zrzuty scen i krótkie filmy pod Xvfb z rendererem OpenGL oraz eksport gier dla Linuksa, Windows i pr",
+      "opis": "Godot 4.7.2 bez okna: projekt gry lub interaktywnej wizualizacji z kodu. Uczy pętli koncepcja, prototyp, zrzut, ocena, poprawka: mechanika i kadr z ideą przed kodem, struktura projektu i sceny .tscn pisane tekstowo, GDScript z typowaniem, sygnały, zasoby, mapa wejścia, motyw interfejsu, testy logiki",
       "polecenia": [
         "godot"
       ]
@@ -3199,6 +3255,22 @@
       "opis": "Szyfruje pliki hasłem albo kluczem publicznym odbiorcy, podpisuje i weryfikuje podpisy (odłączone, jawne, manifest SHA256SUMS), generuje i przenosi klucze OpenPGP bez interakcji (GnuPG 2.4.8, ed25519 i cv25519). Używaj zawsze, gdy trzeba zaszyfrować plik przed wysyłką klientowi, zaszyfrować dane dla",
       "polecenia": [
         "gpg"
+      ]
+    },
+    "gpt-oss": {
+      "dziedzina": "ai",
+      "katalog": "",
+      "opis": "Odpowiada lokalnie modelem gpt-oss-20b albo gpt-oss-120b (MXFP4, llama.cpp na CPU, bez chmury i klucza): zadania po polsku, odpowiedź z kontekstu, ekstrakcja do JSON, korekta, streszczenie, arytmetyka z rozumowaniem w tle. Model MoE (3,6 mld parametrów aktywnych) generuje 6 do 9 tokenów na sekundę, ",
+      "polecenia": [
+        "gpt-oss"
+      ]
+    },
+    "gqlgen": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje serwer GraphQL w Go ze schematu SDL (.graphqls): modele, wykonawcę zapytań i szkielety resolverów z sygnaturami sprawdzanymi przez kompilator (gqlgen 0.17.95), z konfiguracją gqlgen.yml i układem plików według schematu. Używaj zawsze, gdy w Go trzeba zbudować lub rozszerzyć API GraphQL, dod",
+      "polecenia": [
+        "gqlgen"
       ]
     },
     "gradio": {
@@ -3327,6 +3399,14 @@
       "opis": "Kompresuje pojedyncze pliki i strumienie do formatu .gz (gzip 1.14): -1 szybko do -9 najmocniej, -k zostawia oryginał, -c na standardowe wyjście, -t test integralności, -l stopień kompresji, -n bez nazwy i czasu (archiwa odtwarzalne), -d rozpakowanie. Używaj przy kompresji zrzutu bazy albo dużego dz",
       "polecenia": [
         "gzip"
+      ]
+    },
+    "h2spec": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "Sprawdza, czy serwer HTTP/2 zachowuje się zgodnie ze specyfikacją: 147 przypadków z RFC 9113 (ramki, strumienie, przepływ, błędy połączenia) i RFC 7541 (kompresja nagłówków HPACK), po h2c bez TLS albo przez TLS (-t, -k). Używaj zawsze, gdy trzeba ocenić serwer lub odwrotne proxy HTTP/2 (Caddy, nginx",
+      "polecenia": [
+        "h2spec"
       ]
     },
     "hadolint": {
@@ -4004,7 +4084,7 @@
     "journalctl": {
       "dziedzina": "diagnostyka",
       "katalog": "",
-      "opis": "journalctl (systemd 259): odczyt dziennika systemd na serwerach Linux: błędy od rozruchu (-p err -b), dziennik jednej usługi (-u), okno czasowe (--since, --until), komunikaty jądra (-k), wynik JSON do jq (-o json), filtry po polach (_SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), poprzednie rozruchy (--lis",
+      "opis": "journalctl (systemd 259): dziennik systemd jako narzędzie diagnozy awarii, od objawu do przyczyny. Okno czasu wokół zdarzenia (--since, --until, kursory), usługa i jej łańcuch zależności (-u, _SYSTEMD_UNIT, _PID, SYSLOG_IDENTIFIER), priorytety, jądro (-k: OOM killer, dysk, sieć), poprzednie rozruchy",
       "polecenia": [
         "journalctl"
       ]
@@ -4071,6 +4151,14 @@
       "opis": "REPL Javy 21 (JShell z JDK 21.0.12.1 Temurin): wykonuje wyrażenia, deklaracje i fragmenty kodu bez klasy i metody main — ze standardowego wejścia, z pliku skryptu .jsh albo interaktywnie — także z bibliotekami JAR na --class-path. Używaj zawsze, gdy trzeba szybko sprawdzić wyrażenie albo API Javy, p",
       "polecenia": [
         "jshell"
+      ]
+    },
+    "json2ts": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Zamienia schemat JSON Schema (draft 4–2020-12) na interfejsy i aliasy TypeScript: wymagane i opcjonalne pola, wyliczenia, odwołania $ref, allOf, oneOf, tablice z ograniczeniami, komentarze z opisów (json-schema-to-typescript 16, polecenie json2ts). Używaj zawsze, gdy z pliku schematu trzeba wygenero",
+      "polecenia": [
+        "json2ts"
       ]
     },
     "jsonschema": {
@@ -4332,7 +4420,7 @@
     "ksef": {
       "dziedzina": "danaco",
       "katalog": "dokumenty/api-pl",
-      "opis": "Obsługuje Krajowy System e-Faktur KSeF 2.0 z wiersza poleceń (ksef-client 0.17.1): profile środowisk TEST, DEMO i PROD, logowanie tokenem albo podpisem XAdES, wysyłka faktur FA(3) online i wsadowo z czekaniem na status i UPO, lista i pobieranie faktur, sesje wznawialne, eksport, status awarii w Lata",
+      "opis": "Prowadzi e-fakturę w KSeF 2.0 od danych do UPO (ksef-client 0.17.1): budowa faktury FA(3) z JSON skryptem zamiast ręcznego XML, kontrola sum i schematu przed wysyłką, wysyłka online i wsadowa na TEST z UPO, kody odrzucenia z naprawą, korekty, pobieranie faktur zakupowych, faktury z polskimi znakami,",
       "polecenia": [
         "ksef"
       ]
@@ -4564,7 +4652,7 @@
     "llama-server": {
       "dziedzina": "ai",
       "katalog": "",
-      "opis": "Serwer HTTP llama.cpp (0.5.0-dev) dla lokalnych modeli GGUF na CPU z API zgodnym z OpenAI: /v1/chat/completions, /v1/completions, /v1/embeddings (z --embedding), /v1/rerank (z --reranking), /tokenize, /health, /v1/models, klucz API (--api-key) i czat w przeglądarce. Model wczytuje się raz i obsługuj",
+      "opis": "Uczy używać lokalnego modelu językowego jako serwera zgodnego z API OpenAI (llama-server 0.5.0-dev, CPU, Bielik 11B, PLLuM 12B, EuroLLM 22B) tylko tam, gdzie ma sens: dane, które nie mogą opuścić serwera, i praca masowa po zmierzeniu trafności. W paczce decyzja Claude w sesji czy model lokalny, dobó",
       "polecenia": [
         "llama-server"
       ]
@@ -4721,6 +4809,14 @@
         "lua-language-server"
       ]
     },
+    "luacheck": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Wykrywa w kodzie Lua nieużywane zmienne i argumenty, zmienne globalne ustawiane przypadkiem, odwołania do niezdefiniowanych nazw, cienie zmiennych, nieosiągalny kod, zbyt długie wiersze i błędy składni (luacheck 1.2, Lua 5.1–5.4, LuaJIT). Konfiguracja .luacheckrc, biblioteki standardowe dla Neovim, ",
+      "polecenia": [
+        "luacheck"
+      ]
+    },
     "lutgen": {
       "dziedzina": "grafika",
       "katalog": "",
@@ -4788,7 +4884,7 @@
     "magick": {
       "dziedzina": "obraz",
       "katalog": "",
-      "opis": "Obrabia obrazy rastrowe ImageMagick 7: konwersja formatów, skalowanie, kadrowanie, tekst i znaki wodne, kompozycje warstw, mogrify do wsadów, montage, compare, CMYK przez profile ICC, a z delegatem z paczki także JPEG XL; gotowe skrypty do responsywnych obrazów na stronę z jakością dobieraną metryką",
+      "opis": "Przygotowuje obrazy do publikacji i druku ImageMagickiem 7 z kontrolą wzrokiem i miarą: skalowanie z właściwym filtrem i wyostrzeniem, przycięcie do kompozycji (trójpodział, punkt zainteresowania), profile kolorów sRGB i CMYK (ICC) z symulacją wydruku, napisy z polskimi znakami, znaki wodne i ramki,",
       "polecenia": [
         "magick"
       ]
@@ -5127,6 +5223,14 @@
       "opis": "Generuje atrapy (mocki) interfejsów Go do testów według pliku .mockery.yaml (mockery 3.8.0): szablon testify z metodami EXPECT() i automatyczną kontrolą oczekiwań, atrapy w pliku testowym obok interfejsu albo w osobnym pakiecie, init tworzący konfigurację, migrate przenoszący konfigurację v2 do v3. ",
       "polecenia": [
         "mockery"
+      ]
+    },
+    "mockgen": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje atrapy interfejsów Go dla testów jednostkowych z biblioteką gomock (go.uber.org/mock 0.6): tryb source z pliku .go i tryb package z importu, oczekiwania EXPECT().Metoda(...).Return(...), kolejność wywołań, liczba wywołań. Używaj zawsze, gdy w teście Go trzeba podstawić zależność (baza, klie",
+      "polecenia": [
+        "mockgen"
       ]
     },
     "mockup": {
@@ -5548,7 +5652,7 @@
     "observable": {
       "dziedzina": "dane",
       "katalog": "",
-      "opis": "Observable Framework 1.13.4, generator statycznych raportów i pulpitów danych z Markdown i JavaScriptu (Observable Plot, D3, DuckDB-WASM, ładowarki danych w Pythonie, R, SQL), uruchamiany poleceniem observable: build zamienia katalog src na statyczną stronę w dist bez serwera aplikacji. Sięgaj po te",
+      "opis": "observable: Observable Framework 1.13.4, raport i pulpit danych jako statyczna strona (Markdown i JavaScript, wykresy Observable Plot i D3, ładowarki danych w DuckDB, SQL i Pythonie, DuckDB-WASM w przeglądarce); observable build zamienia src na dist bez serwera aplikacji. Uczy decyzji, które model z",
       "polecenia": [
         "observable"
       ]
@@ -5615,6 +5719,14 @@
       "opis": "offcputime-bpfcc (libbpf-tools z bcc 0.35.0, eBPF CO-RE): sumuje czas, który wątki spędzają poza procesorem (blokady, oczekiwanie na dysk i sieć, sen), według stosów wywołań jądra i programu, dla wybranych procesów (-p), wątków (-t), tylko wątków użytkownika (-u) albo jądra (-k), z progiem czasu blo",
       "polecenia": [
         "offcputime-bpfcc"
+      ]
+    },
+    "ogen": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje z OpenAPI 3 typowanego klienta i serwer w Go bez refleksji: modele z własnym kodowaniem JSON, walidację, router, interfejs Handler i metryki OpenTelemetry (ogen 1.24). Używaj zawsze, gdy w Go trzeba zbudować klienta lub serwer HTTP z kontraktu OpenAPI, przy „klient go z openapi”, „serwer go",
+      "polecenia": [
+        "ogen"
       ]
     },
     "oggenc": {
@@ -5695,6 +5807,14 @@
       "opis": "Generuje klientów API, szkielety serwerów, modele i dokumentację z opisu OpenAPI 2.0, 3.0 i 3.1 (OpenAPI Generator 7.11, ok. 150 generatorów: python, typescript-fetch, go, java, kotlin, csharp, php, dart, python-fastapi, spring, aspnetcore, html2) oraz sprawdza samą specyfikację (validate). Używaj z",
       "polecenia": [
         "openapi-generator"
+      ]
+    },
+    "openapi-typescript": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje typy TypeScript (plik .d.ts) ze specyfikacji OpenAPI 3.0 i 3.1 w YAML lub JSON: ścieżki, parametry, treści żądań i odpowiedzi, schematy komponentów, w kilka sekund, bez kodu wykonywalnego (openapi-typescript 7.13). Używaj zawsze, gdy klient TypeScript ma dostać typy zgodne z kontraktem API,",
+      "polecenia": [
+        "openapi-typescript"
       ]
     },
     "opengrep": {
@@ -5783,6 +5903,14 @@
       "opis": "Koduje WAV, FLAC i surowy PCM do Opus (opusenc z opus-tools 0.2, libopus 1.6.1): najmniejsze pliki przy dobrej jakości, mowa od 16–32 kb/s z --speech, muzyka 96–128 kb/s, tryby VBR, CVBR i CBR, mono, znaczniki z polskimi literami i okładka, przeniesienie znaczników i okładki z FLAC. Używaj zawsze, g",
       "polecenia": [
         "opusenc"
+      ]
+    },
+    "orval": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje z OpenAPI gotowego klienta TypeScript: funkcje wywołań (fetch, axios), hooki react-query, vue-query, svelte-query, swr, schematy zod, atrapy msw z danymi faker i serwer MCP (orval 8.41), z podziałem na pliki według tagów. Używaj zawsze, gdy z kontraktu OpenAPI ma powstać kod wywołujący API ",
+      "polecenia": [
+        "orval"
       ]
     },
     "osadzenia-pl": {
@@ -5996,7 +6124,7 @@
     "penpot-mcp": {
       "dziedzina": "grafika",
       "katalog": "web/penpot-mcp",
-      "opis": "Uruchamia oficjalny serwer MCP Penpota 2.17 (penpot-mcp): agent czyta i zmienia żywy projekt Penpot — plansze, układy flex i grid, teksty, biblioteki kolorów i typografii, tokeny, komponenty, eksport kształtów — kodem Plugin API wykonywanym przez wtyczkę w przeglądarce człowieka, połączoną z serwere",
+      "opis": "Prowadzi projektowanie interfejsów i makiet w Penpocie sterowanym przez MCP (penpot-mcp 2.17): koncepcja ekranu przed kształtami, siatka 8 i tokeny, komponenty i warianty, układy flex, eksport PNG obejrzany narzędziem Read, ocena maszynowa i przekazanie do kodu (shadcn, tailwindcss). Stawia jednoraz",
       "polecenia": [
         "penpot-mcp"
       ]
@@ -6004,7 +6132,7 @@
     "perf": {
       "dziedzina": "diagnostyka",
       "katalog": "",
-      "opis": "Profiler systemowy Linuksa (perf 7.0.14) dla programów w każdym języku: próbkowanie CPU ze stosem (perf record -g, perf report), liczniki sprzętowe cykli, instrukcji i chybień pamięci podręcznej (perf stat), profil na żywo całego systemu (perf top), dane do wykresu płomieniowego (perf script), testy",
+      "opis": "Profilowanie wydajności od objawu do przyczyny z perf 7.0.14: najpierw pomiar (perf stat: cykle, instrukcje, IPC, chybienia pamięci podręcznej, przełączenia kontekstu) i hipoteza — procesor, pamięć czy czekanie; potem perf record -g (ramka albo DWARF), perf report od najgorętszych ścieżek, wykres pł",
       "polecenia": [
         "perf"
       ]
@@ -6561,6 +6689,14 @@
         "psql"
       ]
     },
+    "publint": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Sprawdza, czy paczka npm jest poprawnie przygotowana do publikacji i użycia: pola exports, main, module, types, bin wskazują istniejące pliki, warunki exports mają właściwą kolejność, rozszerzenia i pole type zgadzają się z formatem ESM lub CJS, paczka zawiera potrzebne pliki (publint 0.3). Poziomy ",
+      "polecenia": [
+        "publint"
+      ]
+    },
     "puppeteer-node": {
       "dziedzina": "web",
       "katalog": "",
@@ -6764,7 +6900,7 @@
     "python-3d": {
       "dziedzina": "3d",
       "katalog": "3d/python-3d",
-      "opis": "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 z eksportem STEP, STL i DXF, siatki w trimesh (walidacja szczelności, operacje logiczne, glTF), Open3D (chmury punktów), PyMeshLab (dekymacja z pomiarem odległości Hausdorffa), xatlas (rozkładanie U",
+      "opis": "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gniazda wkrętów i nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, boolean, g",
       "polecenia": [
         "python-3d"
       ]
@@ -7036,9 +7172,17 @@
     "python-lektor-voxcpm": {
       "dziedzina": "dzwiek",
       "katalog": "",
-      "opis": "Lektor 48 kHz w 30 językach z polskim modelem VoxCPM2 (2B) na CPU, w trzech trybach: nowy głos z opisu w nawiasie bez żadnej próbki (Voice Design, np. „(Spokojny męski głos)Dzień dobry.”), klon z próbki z kontrolą stylu i klon z próbki i jej transkrypcji dla najwyższej wierności; powtarzalność przez",
+      "opis": "Lektor po polsku w 48 kHz modelem VoxCPM2 na CPU, od koncepcji głosu do dostarczonego pliku: kto mówi i do kogo, przygotowanie tekstu pod mowę (liczby, daty, skróty, nazwy obce zapisane fonetycznie, interpunkcja i pauzy), głos z opisu słownego (Voice Design) albo klon z próbki z transkrypcją, seria ",
       "polecenia": [
         "python-lektor-voxcpm"
+      ]
+    },
+    "python-lektor-xtts": {
+      "dziedzina": "dzwiek",
+      "katalog": "",
+      "opis": "Lektor po polsku modelem XTTS-v2 (coqui-tts 0.27.5) na CPU: 24 kHz, gotowe głosy modelu albo klon głosu z próbki 6–10 s, długi tekst składany zdanie po zdaniu w jeden plik z pauzami, powtarzalność przez ziarno. Z lektorów neuronowych na serwerze najlżejszy (4,3 GB pamięci) i najszybszy (17,8 s mowy ",
+      "polecenia": [
+        "python-lektor-xtts"
       ]
     },
     "python-lottie": {
@@ -7255,6 +7399,14 @@
       "opis": "Uczy robić kod narzędziem zamiast z głowy: generuje setki wierszy poprawnego kodu z danych i schematów (quicktype 26): typy TypeScript, Zod, Go, Python, Rust i inne z odpowiedzi API, JSON Schema, typów TypeScript i GraphQL, schemat z próbek, konwertery z wyjątkiem z nazwą pola, wykrywanie zmian form",
       "polecenia": [
         "quicktype"
+      ]
+    },
+    "qwen3": {
+      "dziedzina": "ai",
+      "katalog": "",
+      "opis": "Odpowiada lokalnie modelem Qwen3-30B-A3B (GGUF Q4_K_M, llama.cpp na CPU, bez chmury i klucza): zadania po polsku, ekstrakcja do JSON ze schematem, streszczenia, kod, rozumowanie w trybie myślenia. Model MoE aktywuje 3 mld parametrów na token, więc generuje około 10 tokenów na sekundę, czyli 3 do 4 r",
+      "polecenia": [
+        "qwen3"
       ]
     },
     "rabbitmq-diagnostics": {
@@ -7908,7 +8060,7 @@
     "scribus": {
       "dziedzina": "grafika",
       "katalog": "grafika/scribus",
-      "opis": "Składa dokumenty DTP w Scribusie 1.6.6 sterowanym skryptem Pythona bez ekranu: ulotki, broszury, katalogi z danych, wizytówki, z kolorami CMYK, krojami marki, obrazami, spadami i znacznikami cięcia, eksport do prawdziwego PDF/X-3 z OutputIntent albo PDF/X-4. Zawiera uruchamiacz pilnujący xvfb-run, ś",
+      "opis": "Trening składu do druku w Scribusie 1.6.6 sterowanym skryptem Pythona bez okna: koncepcja układu przed składem, siatka i spady 3 mm, style akapitu i znaków, polska typografia (twarde spacje, dzielenie wyrazów, wdowy i sieroty), kolory CMYK i profil ISO Coated v2 (FOGRA39), eksport PDF/X-4, PDF/X-3 a",
       "polecenia": [
         "scribus"
       ]
@@ -7972,7 +8124,7 @@
     "semgrep": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "bezpieczenstwo/semgrep",
-      "opis": "Statyczna analiza bezpieczeństwa kodu (SAST) Semgrep 1.177.0 w pełni offline: wzorce składni i przepływ danych od źródła do ujścia w ponad 30 językach (Python, JS/TS, PHP, Go, Java, Ruby, Rust, C#, Dockerfile, Terraform), lokalne lustro reguł, własne reguły YAML z testami i autopoprawką, tryb PR (ty",
+      "opis": "Analiza bezpieczeństwa kodu przed oddaniem — Semgrep 1.177.0 offline: dobór zestawów reguł do języka i ryzyka (OWASP, sekrety, wstrzyknięcia SQL i poleceń, SSRF, XSS, deserializacja, ścieżki plików, kryptografia), własne reguły z testami (--test) i autopoprawką, pomiar prawdziwych i fałszywych trafi",
       "polecenia": [
         "semgrep"
       ]
@@ -8441,6 +8593,14 @@
         "stylelint"
       ]
     },
+    "stylua": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Formatuje kod Lua 5.1–5.4, LuaJIT i Luau jednym deterministycznym stylem: odstępy, wcięcia, łamanie długich wierszy, cudzysłowy, nawiasy wywołań (StyLua 2.6). Tryb --check zwraca kod 1 i różnicę, gdy plik wymaga formatowania. Używaj zawsze przy pracy z Lua (Neovim, Roblox, gry, skrypty osadzone, wty",
+      "polecenia": [
+        "stylua"
+      ]
+    },
     "sveltia-cms": {
       "dziedzina": "web",
       "katalog": "",
@@ -8695,6 +8855,14 @@
       "opis": "Kopiuje strumień jednocześnie dalej w potoku i do jednego lub kilku plików; -a dopisuje zamiast nadpisywać (uutils coreutils 0.10 na danaco-nexus). Sięgaj po ten skill, gdy trzeba zapisać wynik budowy, migracji albo testu do logu i jednocześnie go widzieć, dopisać wynik do istniejącego pliku, rozgał",
       "polecenia": [
         "tee"
+      ]
+    },
+    "templ": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Kompiluje pliki .templ do kodu Go: komponenty HTML z parametrami o typach, automatycznym escapowaniem, pętlami, warunkami i kompozycją (templ 0.3). Wynik renderuje się do io.Writer, więc współpracuje z net/http, chi, echo, gin. Używaj zawsze, gdy w Go trzeba zbudować widoki HTML bez html/template, p",
+      "polecenia": [
+        "templ"
       ]
     },
     "terrazzo": {
@@ -9015,6 +9183,14 @@
       "opis": "Uruchamia wyszukiwarkę pełnotekstową Typesense 30.2 jako tymczasową usługę na 127.0.0.1: kolekcje ze schematem, import JSONL, wyszukiwanie z tolerancją literówek i prefiksem, facety, filtry, sortowanie, synonimy w zestawach, wyszukiwanie wektorowe, klucze API z ograniczeniem do wyszukiwania, kopia s",
       "polecenia": [
         "typesense-server"
+      ]
+    },
+    "typeshare": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Generuje z typów Rust oznaczonych #[typeshare] odpowiedniki w TypeScript, Swift, Kotlin, Scala, Go i Pythonie (typeshare 1.13): struktury, wyliczenia, aliasy, opcjonalne pola, nazwy pól z serde. Używaj zawsze, gdy rdzeń w Rust (Tauri, serwer) ma dzielić modele danych z interfejsem w TypeScript albo ",
+      "polecenia": [
+        "typeshare"
       ]
     },
     "typograf": {
@@ -9569,6 +9745,14 @@
         "wrangler"
       ]
     },
+    "wstest": {
+      "dziedzina": "testy",
+      "katalog": "",
+      "opis": "Sprawdza zgodność serwera lub klienta WebSocket z RFC 6455 zestawem Autobahn Testsuite (wstest 25.10.1): ponad 500 przypadków ramek, fragmentacji, UTF-8, zamykania połączenia i kompresji, tryby fuzzingclient, fuzzingserver i echoserver, raport HTML i JSON. Używaj zawsze, gdy trzeba ocenić poprawność",
+      "polecenia": [
+        "wstest"
+      ]
+    },
     "wzorce-przegladaj": {
       "dziedzina": "grafika",
       "katalog": "",
@@ -9684,7 +9868,7 @@
     "zap": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "bezpieczenstwo/zap",
-      "opis": "Dynamicznie skanuje działające strony i API pod kątem bezpieczeństwa (DAST) bez okna (ZAP 2.17.0): pająk, skan pasywny (brakujące nagłówki CSP, X-Frame-Options, nosniff, HSTS, flagi ciasteczek, wersja serwera), skan aktywny z ładunkami testowymi (XSS, SQL injection), plan Automation Framework w YAML",
+      "opis": "Dynamiczny skan bezpieczeństwa działających stron i API (DAST, ZAP 2.17) bez okna, do pętli skan, poprawka, skan potwierdzający: kiedy skan pasywny, a kiedy aktywny z polityką reguł; plan Automation Framework (pająk klasyczny i AJAX, raporty HTML, JSON, SARIF, progi i kod wyjścia do CI); skan za log",
       "polecenia": [
         "zap"
       ]
@@ -9903,6 +10087,7 @@
     "asprof": "asprof",
     "ast-grep": "ast-grep",
     "astro-nowy": "astro-nowy",
+    "atlas": "atlas",
     "atop": "atop",
     "aubio": "aubio",
     "aubiocut": "aubio",
@@ -10011,6 +10196,8 @@
     "cargo-mutants": "cargo-mutants",
     "cargo-nextest": "cargo-nextest",
     "cargo-packager": "cargo-packager",
+    "cargo-semver-checks": "cargo-semver-checks",
+    "cargo-udeps": "cargo-udeps",
     "cargo-xwin": "cargo-xwin",
     "cargo-zigbuild": "cargo-zigbuild",
     "carla": "carla",
@@ -10109,6 +10296,8 @@
     "comm": "comm",
     "commitlint": "commitlint",
     "composer": "composer",
+    "cookiecutter": "cookiecutter",
+    "copier": "copier",
     "copy-ab": "copy-ab",
     "copy-analiza": "copy-analiza",
     "copy-claimy": "copy-claimy",
@@ -10128,6 +10317,7 @@
     "cp": "cp",
     "cppcheck": "cppcheck",
     "cpupower": "cpupower",
+    "create-tauri-app": "create-tauri-app",
     "createdb": "createdb",
     "createuser": "createuser",
     "croc": "croc",
@@ -10180,6 +10370,7 @@
     "darktable-cli": "darktable-cli",
     "darktable-mcp": "darktable-mcp",
     "dart": "dart",
+    "datamodel-codegen": "datamodel-codegen",
     "datasette": "datasette",
     "date": "date",
     "dbmate": "dbmate",
@@ -10407,6 +10598,8 @@
     "gozilla": "global",
     "gpac": "gpac",
     "gpg": "gpg",
+    "gpt-oss": "gpt-oss",
+    "gqlgen": "gqlgen",
     "gradio": "gradio",
     "gradle": "gradle",
     "grafana": "grafana",
@@ -10426,6 +10619,7 @@
     "gus-regon": "gus-regon",
     "gyroflow": "gyroflow",
     "gzip": "gzip",
+    "h2spec": "h2spec",
     "hadolint": "hadolint",
     "harper-cli": "harper-cli",
     "hb-shape": "hb-shape",
@@ -10576,6 +10770,7 @@
     "jscodeshift": "jscodeshift",
     "jscpd": "jscpd",
     "jshell": "jshell",
+    "json2ts": "json2ts",
     "jsonschema": "jsonschema",
     "jstack": "jstack",
     "jstat": "jstat",
@@ -10832,6 +11027,7 @@
     "ltrace": "ltrace",
     "ltx-video": "ltx-video",
     "lua-language-server": "lua-language-server",
+    "luacheck": "luacheck",
     "lutgen": "lutgen",
     "lv2apply": "lv2apply",
     "lv2info": "lv2info",
@@ -10886,6 +11082,7 @@
     "mlr": "mlr",
     "mmdc": "mmdc",
     "mockery": "mockery",
+    "mockgen": "mockgen",
     "mockup": "mockup",
     "model-viewer-kadr": "model-viewer-kadr",
     "modularize": "clang",
@@ -10968,6 +11165,7 @@
     "offcputime-bpfcc": "offcputime-bpfcc",
     "offload-arch": "clang",
     "offload-arch-21": "clang",
+    "ogen": "ogen",
     "oggenc": "oggenc",
     "ogr2ogr": "ogr2ogr",
     "oid2name": "oid2name",
@@ -10980,6 +11178,7 @@
     "oomkill.bt": "bpftrace",
     "open-screenshot-generator": "open-screenshot-generator",
     "openapi-generator": "openapi-generator",
+    "openapi-typescript": "openapi-typescript",
     "opengrep": "opengrep",
     "opengrok-indexer": "opengrok-indexer",
     "openproject-run": "openproject-run",
@@ -10994,6 +11193,7 @@
     "optipng": "optipng",
     "opusdec": "opusdec",
     "opusenc": "opusenc",
+    "orval": "orval",
     "osadzenia-pl": "osadzenia-pl",
     "oslllo-svg-fixer": "oslllo-svg-fixer",
     "osmium": "osmium",
@@ -11110,6 +11310,7 @@
     "psql": "psql",
     "pst2dii": "readpst",
     "pst2ldif": "readpst",
+    "publint": "publint",
     "puppeteer-node": "puppeteer-node",
     "pv": "pv",
     "pwa-asset-generator": "pwa-asset-generator",
@@ -11174,6 +11375,7 @@
     "python-lektor-lekkie": "python-lektor-lekkie",
     "python-lektor-openvoice": "python-lektor-openvoice",
     "python-lektor-voxcpm": "python-lektor-voxcpm",
+    "python-lektor-xtts": "python-lektor-xtts",
     "python-lottie": "python-lottie",
     "python-mitsuba": "python-mitsuba",
     "python-mowa": "python-mowa",
@@ -11203,6 +11405,7 @@
     "qt-faststart": "qt-faststart",
     "quarto": "quarto",
     "quicktype": "quicktype",
+    "qwen3": "qwen3",
     "rabbitmq-diagnostics": "rabbitmq-diagnostics",
     "rabbitmq-plugins": "rabbitmq-plugins",
     "rabbitmq-queues": "rabbitmq-queues",
@@ -11405,6 +11608,7 @@
     "stubtest": "stubtest",
     "style-dictionary": "style-dictionary",
     "stylelint": "stylelint",
+    "stylua": "stylua",
     "sveltia-cms": "sveltia-cms",
     "svg-sprite": "svg-sprite",
     "svglint": "svglint",
@@ -11450,6 +11654,7 @@
     "tcpretrans.bt": "bpftrace",
     "tectonic": "tectonic",
     "tee": "tee",
+    "templ": "templ",
     "terrazzo": "terrazzo",
     "tesseract": "tesseract",
     "testssl": "testssl-sh",
@@ -11499,6 +11704,7 @@
     "typer": "typer",
     "typescript-language-server": "typescript-language-server",
     "typesense-server": "typesense-server",
+    "typeshare": "typeshare",
     "typograf": "typograf",
     "typografia-pl": "typografia-pl",
     "typos": "typos",
@@ -11623,6 +11829,7 @@
     "wrangler2": "wrangler",
     "wrc": "wine",
     "writeback.bt": "bpftrace",
+    "wstest": "wstest",
     "wzorce-przegladaj": "wzorce-przegladaj",
     "x11vnc": "x11vnc",
     "x86_64-w64-mingw32-addr2line": "x86-64-w64-mingw32-gcc",
