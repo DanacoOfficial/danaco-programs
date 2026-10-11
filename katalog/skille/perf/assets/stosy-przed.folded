@@ -1,0 +1,25 @@
+# skill: perf
+# danaco-id: danaco-id-0812
+# program: perf
+# plik: assets/stosy-przed.folded
+macierz;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 58351
+macierz;_start;__libc_start_main;[libc.so.6];main 64625652
+macierz;_start;__libc_start_main;[libc.so.6];main;[libc.so.6];__munmap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 12749496
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown] 4110602
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown] 4035835
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 7681736
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 14560255
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 9785723
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 9598384
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 16304438
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4247615
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_kolumnami 2128790944
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_kolumnami;[unknown];[unknown];[unknown] 3507
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_kolumnami;[unknown];[unknown];[unknown];[unknown];[unknown] 4339992
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_kolumnami;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 3945888
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_kolumnami;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 432
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 1849
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 432
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `perf` · danaco-id-0812 · plik `assets/stosy-przed.folded`

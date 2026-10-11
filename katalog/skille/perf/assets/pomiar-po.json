@@ -1,0 +1,63 @@
+{
+ "skill": "perf",
+ "danaco-id": "danaco-id-0812",
+ "program": "perf",
+ "plik": "assets/pomiar-po.json",
+ "opis": "",
+ "polecenie": [
+  "./macierz",
+  "szybki"
+ ],
+ "powtorzenia": 5,
+ "metryki": {
+  "duration_time": {
+   "srednia": 199248749.0,
+   "blad_proc": 28.13,
+   "czas_liczenia_proc": 100.0
+  },
+  "task-clock": {
+   "srednia": 67.6,
+   "blad_proc": 2.64,
+   "czas_liczenia_proc": 100.0
+  },
+  "cycles": {
+   "srednia": 307172653.0,
+   "blad_proc": 2.31,
+   "czas_liczenia_proc": 100.0
+  },
+  "instructions": {
+   "srednia": 854136662.0,
+   "blad_proc": 0.47,
+   "czas_liczenia_proc": 100.0
+  },
+  "cache-misses": {
+   "srednia": 927081.0,
+   "blad_proc": 16.76,
+   "czas_liczenia_proc": 100.0
+  },
+  "context-switches": {
+   "srednia": 37.0,
+   "blad_proc": 34.31,
+   "czas_liczenia_proc": 100.0
+  },
+  "cpu-migrations": {
+   "srednia": 0.0,
+   "blad_proc": 0.0,
+   "czas_liczenia_proc": 100.0
+  },
+  "page-faults": {
+   "srednia": 16451.0,
+   "blad_proc": 0.0,
+   "czas_liczenia_proc": 100.0
+  }
+ },
+ "pochodne": {
+  "czas_ms": 199.248749,
+  "procesor_ms": 67.6,
+  "wykorzystanie": 0.3392744011657508,
+  "ipc": 2.780640313055472,
+  "chybienia_na_tysiac_instrukcji": 1.085401249290948
+ },
+ "licencja": "© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.",
+ "stopka": "Skill `perf` · danaco-id-0812 · plik `assets/pomiar-po.json`"
+}

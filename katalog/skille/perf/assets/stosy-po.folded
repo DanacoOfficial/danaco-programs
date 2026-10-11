@@ -1,0 +1,22 @@
+# skill: perf
+# danaco-id: danaco-id-0812
+# program: perf
+# plik: assets/stosy-po.folded
+macierz;[unknown];[unknown];[unknown];[unknown] 8169376
+macierz;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 69491
+macierz;_start;__libc_start_main;[libc.so.6];main 39014158
+macierz;_start;__libc_start_main;[libc.so.6];main;[libc.so.6];__munmap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4382439
+macierz;_start;__libc_start_main;[libc.so.6];main;[libc.so.6];__munmap;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4367961
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown] 5858965
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 21792161
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 7350751
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 20175500
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4839840
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 13919421
+macierz;_start;__libc_start_main;[libc.so.6];main;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4463181
+macierz;_start;__libc_start_main;[libc.so.6];main;suma_wierszami 137539832
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 1864
+perf-exec;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 432
+
+# © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+# Skill `perf` · danaco-id-0812 · plik `assets/stosy-po.folded`
