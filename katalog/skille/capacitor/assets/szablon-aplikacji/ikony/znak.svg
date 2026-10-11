@@ -1,0 +1,11 @@
+<!-- skill: capacitor · danaco-id: danaco-id-1248 · program: capacitor · plik: assets/szablon-aplikacji/ikony/znak.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="270 270 480 480">
+  <circle cx="372" cy="396" r="52" fill="#e2570f"/>
+  <rect x="456" y="368" width="224" height="56" rx="28" fill="currentColor"/>
+  <circle cx="372" cy="512" r="30" fill="currentColor" opacity=".55"/>
+  <rect x="456" y="490" width="168" height="44" rx="22" fill="currentColor" opacity=".55"/>
+  <circle cx="372" cy="628" r="30" fill="currentColor" opacity=".55"/>
+  <rect x="456" y="606" width="120" height="44" rx="22" fill="currentColor" opacity=".55"/>
+</svg>
+<!-- © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. -->
+<!-- Skill `capacitor` · danaco-id-1248 · plik `assets/szablon-aplikacji/ikony/znak.svg` -->

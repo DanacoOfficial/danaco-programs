@@ -1,0 +1,96 @@
+/* skill: capacitor · danaco-id: danaco-id-1248 · program: capacitor · plik: assets/szablon-aplikacji/www/styl.css */
+@font-face {
+  font-family: "Figtree";
+  src: url("czcionki/figtree.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --papier: #f4efe6;
+  --karta: #fffcf6;
+  --atrament: #1b1a16;
+  --przygaszony: #6b665b;
+  --linia: #ddd5c4;
+  --sygnal: #c2410c;
+  --na-sygnale: #ffffff;
+  --gora: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --dol: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --lewo: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --prawo: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --pasek-wysokosc: 64px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #14130f;
+    --karta: #1e1c17;
+    --atrament: #f1ece0;
+    --przygaszony: #a59f90;
+    --linia: #353229;
+    --sygnal: #ff7a3d;
+    --na-sygnale: #1b1a16;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--papier); -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--papier);
+  color: var(--atrament);
+  font: 400 1rem/1.45 "Figtree", system-ui, sans-serif;
+  padding: var(--gora) var(--prawo) calc(var(--pasek-wysokosc) + var(--dol)) var(--lewo);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+main { padding: 28px 20px 24px; max-width: 34rem; margin-inline: auto; }
+
+.data { margin: 0; font-size: .875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--przygaszony); }
+h1 { margin: 6px 0 28px; font-size: clamp(2.5rem, 11vw, 3.5rem); line-height: .98; font-weight: 800; letter-spacing: -.035em; }
+h1 em { font-style: normal; color: var(--sygnal); }
+
+.os { list-style: none; margin: 0; padding: 0; position: relative; }
+.os::before { content: ""; position: absolute; left: calc(3.75rem + .875rem - 1px); top: 8px; bottom: 8px; width: 2px; background: var(--linia); }
+.wizyta { display: grid; grid-template-columns: 3.75rem 1fr; column-gap: 1.75rem; padding: 14px 0; position: relative; }
+.wizyta::before { content: ""; position: absolute; left: calc(3.75rem + .875rem - 6px); top: 24px; width: 12px; height: 12px; border-radius: 50%; background: var(--papier); border: 2px solid var(--przygaszony); }
+.wizyta.nastepna::before { background: var(--sygnal); border-color: var(--sygnal); }
+.godzina { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; padding-top: 6px; }
+.wizyta.zrobiona .godzina, .wizyta.zrobiona h2 { color: var(--przygaszony); }
+.wizyta h2 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.wizyta p { margin: 2px 0 0; color: var(--przygaszony); font-size: .9375rem; }
+.wizyta.nastepna .tresc { background: var(--karta); border: 1px solid var(--linia); border-left: 4px solid var(--sygnal); border-radius: 12px; padding: 14px 16px 16px; margin-left: 0; }
+.akcje { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.przycisk { min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 700; background: var(--sygnal); color: var(--na-sygnale); }
+.przycisk.drugi { background: transparent; color: var(--atrament); border: 1.5px solid var(--linia); }
+.przycisk:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--atrament); outline-offset: 2px; }
+
+.pasek { position: fixed; inset: auto 0 0 0; display: flex; padding: 0 var(--prawo) var(--dol) var(--lewo); background: var(--karta); border-top: 1px solid var(--linia); }
+.pasek button { flex: 1; min-height: var(--pasek-wysokosc); display: grid; place-items: center; align-content: center; gap: 2px; color: var(--przygaszony); font-size: .75rem; font-weight: 600; }
+.pasek button[aria-current="page"] { color: var(--sygnal); }
+.pasek svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.pusty { padding: 0 0 24px; color: var(--przygaszony); }
+.siatka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.siatka img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--linia); }
+
+#komunikat { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--pasek-wysokosc) + var(--dol) + 14px); margin: 0; max-width: calc(100vw - 40px); padding: 12px 18px; border-radius: 12px; background: var(--atrament); color: var(--papier); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizyta { animation: wejscie .35s both; }
+  .wizyta:nth-child(2) { animation-delay: .05s; }
+  .wizyta:nth-child(3) { animation-delay: .1s; }
+  .wizyta:nth-child(4) { animation-delay: .15s; }
+}
+@keyframes wejscie { from { opacity: 0; transform: translateY(8px); } }
+/* © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. */
+/* Skill `capacitor` · danaco-id-1248 · plik `assets/szablon-aplikacji/www/styl.css` */
