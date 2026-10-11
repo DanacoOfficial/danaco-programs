@@ -1,0 +1,82 @@
+#!/bin/bash
+# Rejestruje serwery MCP z serwery.tsv w zakresie user kont Claude Code (wpis w ~/.claude.json) i porównuje je z wzorcem.
+#
+#   sudo deploy/danaco-mcp-wdroz                    rejestracja różniących się wpisów na bieżącym serwerze
+#   deploy/danaco-mcp-wdroz --sprawdz               tylko porównanie (kod 1, gdy są różnice)
+# Opcje:
+#   --serwer NAZWA          danaco-nexus | danaco-server (domyślnie nazwa hosta); wyznacza katalog z programem claude
+#   --konta "K1 K2"         konta, którym zakres user dostaje serwery (domyślnie: admin agent)
+#   --konfiguracja-konta D  zamiast kont: katalog CLAUDE_CONFIG_DIR konta próbnego (bez roota)
+#
+# Dlaczego zakres user, a nie ustawienia zarządzane: managed-mcp.json przejmuje wyłączną kontrolę nad MCP, a
+# managedMcpServers przyjmuje tylko serwery http/sse (danaco-code-cli-config/docs/zarzadzana/architektura.md, rozdz. 5).
+# Rejestracja idzie przez program claude konta, który sam zapisuje ~/.claude.json bez naruszania pozostałych wpisów.
+set -euo pipefail
+REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+SERWER=$(hostname); SPRAWDZ=0; KONTA="admin agent"; KONFIGURACJA_KONTA=""
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--serwer) SERWER="$2"; shift 2 ;;
+	--sprawdz) SPRAWDZ=1; shift ;;
+	--konta) KONTA="$2"; shift 2 ;;
+	--konfiguracja-konta) KONFIGURACJA_KONTA="$2"; shift 2 ;;
+	-h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+	*) echo "Nieznana opcja: $1" >&2; exit 64 ;;
+	esac
+done
+case "$SERWER" in danaco-nexus|danaco-server) KORZEN=/$SERWER ;; *) echo "Nieobsługiwany serwer: $SERWER" >&2; exit 64 ;; esac
+if [ "$SPRAWDZ" = 0 ] && [ -z "$KONFIGURACJA_KONTA" ] && [ "$(id -u)" != 0 ]; then
+	echo "Rejestracja na kontach wymaga roota (sudo) albo --konfiguracja-konta KATALOG." >&2; exit 1
+fi
+
+MCP_NAZWY=(); MCP_WZORY=()
+while IFS=$'\t' read -r nazwa plik; do
+	case "$nazwa" in ''|\#*) continue ;; esac
+	[ -f "$REPO/$plik" ] || { echo "Brak programu serwera MCP $nazwa: $REPO/$plik" >&2; exit 1; }
+	MCP_NAZWY+=("$nazwa")
+	MCP_WZORY+=("$(python3 -c 'import json,sys; print(json.dumps({"type": "stdio", "command": "/usr/bin/python3", "args": [sys.argv[1]], "alwaysLoad": True}, sort_keys=True))' "$REPO/$plik")")
+done <"$REPO/serwery.tsv"
+CLAUDE_BIN=$KORZEN/danaco-services/code-cli/bin/claude-produkcja
+MCP_KONTA=()
+if [ -n "$KONFIGURACJA_KONTA" ]; then MCP_KONTA=(":$KONFIGURACJA_KONTA"); else for k in $KONTA; do MCP_KONTA+=("$k:"); done; fi
+
+mcp_plik() { # mcp_plik KONTO KONFIGURACJA: plik ~/.claude.json konta albo konta próbnego
+	if [ -n "$2" ]; then echo "$2/.claude.json"; else echo "$(getent passwd "$1" | cut -d: -f6)/.claude.json"; fi
+}
+mcp_obecny() { # mcp_obecny KONTO KONFIGURACJA NAZWA: wpis (JSON, klucze posortowane), "null" gdy brak, "nieczytelny" bez praw
+	local plik czytaj=()
+	plik=$(mcp_plik "$1" "$2")
+	[ -n "$2" ] || [ "$(id -u)" = 0 ] || czytaj=(sudo -n)
+	"${czytaj[@]}" python3 -c 'import json,sys
+try: print(json.dumps(json.load(open(sys.argv[1])).get("mcpServers",{}).get(sys.argv[2]),sort_keys=True))
+except FileNotFoundError: print("null")' "$plik" "$3" 2>/dev/null || echo nieczytelny
+}
+
+ROZNICE=()  # wpisy KONTO:KONFIGURACJA:NUMER_SERWERA
+for k in "${MCP_KONTA[@]}"; do
+	for i in "${!MCP_NAZWY[@]}"; do
+		[ "$(mcp_obecny "${k%%:*}" "${k#*:}" "${MCP_NAZWY[$i]}")" = "${MCP_WZORY[$i]}" ] || ROZNICE+=("$k:$i")
+	done
+done
+echo "Serwer: $SERWER; repozytorium: $REPO"
+for k in "${ROZNICE[@]}"; do
+	IFS=: read -r konto konf i <<<"$k"
+	echo "  zmiana (mcp): ${MCP_NAZWY[$i]} w $(mcp_plik "$konto" "$konf") ($(mcp_obecny "$konto" "$konf" "${MCP_NAZWY[$i]}")) <- ${MCP_WZORY[$i]}"
+done
+if [ "$SPRAWDZ" = 1 ]; then
+	echo "Różnic: ${#ROZNICE[@]}."
+	[ ${#ROZNICE[@]} = 0 ]; exit
+fi
+
+for k in "${ROZNICE[@]}"; do
+	IFS=: read -r konto konf i <<<"$k"
+	nazwa=${MCP_NAZWY[$i]}
+	if [ -n "$konf" ]; then uruchom=(env "CLAUDE_CONFIG_DIR=$konf"); else uruchom=(sudo -u "$konto" -H); fi
+	[ "$(mcp_obecny "$konto" "$konf" "$nazwa")" != null ] && "${uruchom[@]}" "$CLAUDE_BIN" mcp remove -s user "$nazwa" >/dev/null
+	"${uruchom[@]}" "$CLAUDE_BIN" mcp add-json -s user "$nazwa" "${MCP_WZORY[$i]}" >/dev/null
+	echo "MCP $nazwa: ${konto:-$konf} zarejestrowany"
+done
+
+bash "$0" --serwer "$SERWER" ${KONFIGURACJA_KONTA:+--konfiguracja-konta "$KONFIGURACJA_KONTA"} --konta "$KONTA" --sprawdz >/dev/null \
+	|| { echo "BŁĄD: po rejestracji zostały różnice." >&2; exit 1; }
+echo "Wpisy MCP zgodne z serwery.tsv. Zmiana działa w nowych sesjach."
