@@ -3,12 +3,12 @@
 ## Cel
 
 Jedno źródło prawdy o programach w `/danaco-nexus/danaco-programs`: każde polecenie z PATH ma tu wpis.
-Czyta go serwer MCP `danaco-programy` (narzędzia `szukaj`, `opis`, `dzialy`, `lista`); z rejestru powstaje
+Czyta go serwer MCP `danaco-programs` (narzędzia `szukaj`, `opis`, `dzialy`, `lista`); z rejestru powstaje
 też indeks na dysku — nie trafia do żadnego `CLAUDE.md` ani kontekstu sesji.
 
 ## Kto korzysta
 
-Serwer MCP `danaco-programy`, hook obowiązku opisu programu, Nexus (`programy_serwera.py`, `indeks-skilli.py`),
+Serwer MCP `danaco-programs`, hook obowiązku opisu programu, Nexus (`programy_serwera.py`, `indeks-skilli.py`),
 usługa `danaco-zapis-kontrola` (czyta `proby-zapisu.tsv`, pisze `kontrola-zapisu.md`), usługa `danaco-programs-index`
 (przebudowa indeksu). Zapis rejestru: admin i agent rejestru programów, wyłącznie przez `danaco-rejestr`.
 
@@ -126,7 +126,7 @@ pole `kategoria` zastąpiło pole `dzial`, dopisano brakujące polecenia i usuni
 ## Skille — frontmatter
 
 Każdy `skille/<id>/SKILL.md` zaczyna się poprawnym YAML-em: `name`, `description` jako **jednowierszowy**
-napis w cudzysłowie (`description: "…"`) — serwer MCP `danaco-programy` czyta frontmatter wierszami i bloku
+napis w cudzysłowie (`description: "…"`) — serwer MCP `danaco-programs` czyta frontmatter wierszami i bloku
 `>-` nie rozumie — oraz opcjonalnie `license`. `zbuduj_indeks.py` sprawdza to dla wszystkich skilli.
 Pełny wzór paczki skilla (skill-creator, jedna paczka na program, nagłówek z `danaco-id`, stopka licencyjna,
 przepisy): `standard-skilli.md`. Pliki `skille/indeks.json`, `skille/lista.tsv` i `skille/stan-*.tsv` czyta Nexus
