@@ -72,6 +72,20 @@ csvw2json firmy.csv-metadata.json | jq -r '.tables[0].row[0].describes[0].nip'
 Szkic zgaduje typy z danych: NIP, PESEL, kody i numery z zerem na początku popraw na `string`,
 bo inaczej konwersje zgubią zera wiodące.
 
+### Szkic dwóch powiązanych plików doprowadzony do postaci kompletnej
+
+```bash przepis
+printf 'id,nazwa\n1,Alfa\n2,Beta\n' > klienci.csv
+printf 'nr,klient,kwota\nZ1,1,120.50\nZ2,2,99.99\n' > zamowienia.csv
+csvwdescribe klienci.csv zamowienia.csv > szkic.json
+python3 -I "$SKILL_DIR/scripts/popraw-szkic.py" szkic.json zbior-metadata.json --typ zamowienia.csv.kwota=decimal --klucz klienci.csv=id --obcy zamowienia.csv.klient=klienci.csv.id
+csvwvalidate zbior-metadata.json
+jq -r '.tables[1].tableSchema.foreignKeys[0].reference.resource' zbior-metadata.json
+# oczekiwane: zapisano zbior-metadata.json: tabel 2
+# oczekiwane: OK
+# oczekiwane: klienci.csv
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -80,6 +94,13 @@ bo inaczej konwersje zgubią zera wiodące.
 | narzędzia nie widzą pliku | `url` w metadanych jest względny wobec pliku JSON | trzymaj metadane obok CSV albo popraw `url` |
 | typ `integer` dla identyfikatora | zgadywanie z próbki | `datatype: string` |
 | brak reguł (`minimum`, `required`) | szkic opisuje tylko typy | dopisz ograniczenia w `datatype` i `required` |
+
+## Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/metadane-do-uzupelnienia.md` | gdy szkic ma trafić do walidacji lub konwersji: braki szkicu, skutki typu `number`, zapisy ograniczeń i kluczy, diagnoza błędów |
+| `scripts/popraw-szkic.py` | gdy trzeba jednym poleceniem usunąć pola Data Package, dopisać `dialect`, zmienić typy, ustawić klucz główny, klucze obce i `required` |
 
 ---
 

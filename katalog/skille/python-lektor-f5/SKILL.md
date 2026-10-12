@@ -138,6 +138,23 @@ bash $SKILL_DIR/scripts/ocena-dzwieku.sh ton.wav mowa || echo "kod=$?"
 
 Przepis sprawdza sam skrypt oceny na sztucznym, zbyt głośnym nagraniu; przy lektorze użyj go na pliku z syntezy.
 
+### Kontrola nagrania wobec tekstu
+
+```bash przepis
+printf 'Dzień dobry, zamówienie numer sto dwadzieścia trzy zostało wysłane dwudziestego września.\n' > tekst.txt
+printf 'Dzień dobry. Zamówienie numer 123 zostało wysłane 20 września.\n' > asr.txt
+python3 $SKILL_DIR/scripts/przygotuj-tekst.py asr.txt asr-slownie.txt 2>&1
+python3 -I $SKILL_DIR/scripts/kontrola-asr.py tekst.txt asr-slownie.txt
+printf 'Zamówienie numer sto zostało wysłane.\n' > zle.txt
+python3 -I $SKILL_DIR/scripts/kontrola-asr.py tekst.txt zle.txt || echo "kod=$?"
+# oczekiwane: WER: 0.000
+# oczekiwane: brak w ASR: ['dzień', 'dobry'
+# oczekiwane: kod=1
+```
+
+`asr.txt` pochodzi z `whisperx` (polecenie w `references/kontrola-i-porownanie.md`); skrypt nie ładuje modeli,
+więc kontrola trwa ułamek sekundy.
+
 ## Typowe błędy
 
 | Objaw | Przyczyna | Naprawa |
@@ -163,6 +180,7 @@ zamiast wag „Marek”, gdy potrzebny jest klon głosu w innym języku (RTF oko
 | `references/przygotowanie-tekstu-i-ocena.md` | rodzaje nagrań (tempo, pauza), zakres skryptu przygotowania tekstu, ocena nagrania miarami |
 | `scripts/ocena-dzwieku.sh` | po syntezie: poziom, przesterowanie, cisza na początku i końcu (rodzaj `mowa`) |
 | `scripts/lektor_f5.py` | każda synteza: zdanie, wsad akapitów, własna próbka; opcje `--tekst`, `--plik`, `-o`, `--ref`, `--ref-text`, `--speed`, `--nfe`, `--seed`, `--pauza` |
+| `scripts/kontrola-asr.py` | po kontroli ASR: słowa brakujące i nadmiarowe oraz WER tekstu wobec transkrypcji (kod 1 po przekroczeniu progu) |
 | `references/kontrola-i-porownanie.md` | kontrola ASR i pomiar F0 wyniku, wybór liczby kroków, porównanie silników na jednym tekście |
 
 ---

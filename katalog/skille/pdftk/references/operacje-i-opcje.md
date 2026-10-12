@@ -26,7 +26,7 @@ szyfrowaniu.
 | `update_info_utf8 PLIK` | nowe metadane i zakładki z pliku w formacie `dump_data` |
 | `dump_data_fields_utf8` | pola formularza: nazwa, typ, wartość, `FieldStateOption` |
 | `generate_fdf` | szkielet FDF z pustymi wartościami pól |
-| `fill_form PLIK.fdf|xfdf` | wartości pól (wygląd bez polskich liter — patrz SKILL.md) |
+| `fill_form PLIK.fdf|xfdf` | wartości pól (nakładka dopisuje `replacement_font` DejaVu Sans, więc polskie litery działają — patrz SKILL.md) |
 | `drop_xfa` | usuwa warstwę XFA, zostawia AcroForm |
 | `attach_files PLIKI [to_page N]` | załączniki dokumentu albo strony |
 | `unpack_files` | wypakowuje załączniki do katalogu `output` |

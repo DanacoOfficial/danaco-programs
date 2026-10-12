@@ -111,7 +111,7 @@ z samym SFTP: `sftp://` w adresie (klucze z `~/.ssh`).
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `corrupted size vs. prev_size`, kod 134 | błąd lftp 4.9.3: `--delete` razem z `--verbose` albo `--dry-run` | `--delete` bez `--verbose`; plan: `--dry-run` bez `--delete` |
+| `corrupted size vs. prev_size`, kod 134 | błąd lftp 4.9.3 widziany 10.10.2026: `--delete` razem z `--verbose` albo `--dry-run`; próba 12.10.2026 na `file://` nie odtworzyła awarii (bez awarii w 20 przebiegach z `--verbose` i w 3 z `--dry-run`) | nadal ostrożnie: `--delete` bez `--verbose`; plan: `--dry-run` bez `--delete`; sprawdź kod wyjścia |
 | zniknęły pliki na serwerze | `mirror -R --delete` przy niepełnym katalogu lokalnym | `--dry-run` przed wdrożeniem |
 | skrypt „wisi” minutami | domyślne ponawianie połączenia | `set net:max-retries 2; set net:timeout 20`, `timeout` |
 | `pget: … Nie ma takiego pliku ani katalogu` | katalog `-O` nie istnieje | `mkdir -p` przed `pget` |

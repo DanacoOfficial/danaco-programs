@@ -1,3 +1,39 @@
-#!/bin/sh
-# oleobj (oletools): analiza dokumentow Office/RTF pod katem makr i zlosliwych obiektow.
-exec /danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/bin/oleobj "$@"
+#!/bin/bash
+# oleobj (oletools): analiza dokumentów Office i RTF pod kątem makr i złośliwych obiektów.
+# Opcja -r w 0.60.2 nie działa: argparse wymaga, by każdy argument był istniejącym plikiem, więc katalog ani wzorzec
+# (nawet z -r) nie przechodzą (kod 2). Nakładka rozwija przy -r katalogi (rekurencyjnie) i wzorce (z **, katalogi
+# z wzorca także rekurencyjnie) na pliki i przekazuje do programu same pliki, bez -r (2026-10-12).
+exe=/danaco-nexus/danaco-programs/bezpieczenstwo/oletools/srodowisko/bin/oleobj
+rek=
+for a in "$@"; do [ "$a" = -r ] && rek=1; done
+[ -z "$rek" ] && exec "$exe" "$@"
+shopt -s globstar nullglob dotglob
+wyj=() poz=() pomin=
+for a in "$@"; do
+  if [ -n "$pomin" ]; then wyj+=("$a"); pomin=; continue; fi
+  case "$a" in
+    -r) ;;
+    -d | -z | -f | -l | -i) wyj+=("$a"); pomin=1 ;;
+    -*) wyj+=("$a") ;;
+    *)
+      if [ -d "$a" ]; then
+        while IFS= read -r -d '' f; do poz+=("$f"); done < <(find "$a" -type f -print0 | sort -z)
+      elif [ -f "$a" ]; then
+        poz+=("$a")
+      else
+        # wzorzec: rozwinięcie z globstar; tylko pliki
+        for f in $a; do
+          if [ -f "$f" ]; then poz+=("$f")
+          elif [ -d "$f" ]; then
+            while IFS= read -r -d '' g; do poz+=("$g"); done < <(find "$f" -type f -print0 | sort -z)
+          fi
+        done
+      fi
+      ;;
+  esac
+done
+if [ "${#poz[@]}" -eq 0 ]; then
+  echo "oleobj: -r nie znalazło żadnego pliku dla podanych argumentów" >&2
+  exit 2
+fi
+exec "$exe" "${wyj[@]}" "${poz[@]}"

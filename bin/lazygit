@@ -1,1 +1,10 @@
-/danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit
+#!/bin/sh
+# lazygit: bez -ucd program zakłada pusty ~/.config/lazygit, a ~ jest zamknięty do zapisu; nakładka podaje katalog konfiguracji konta.
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+for a in "$@"; do
+  case "$a" in
+    -ucd|--use-config-dir|-ucd=*|--use-config-dir=*) exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit "$@" ;;
+  esac
+done
+mkdir -p "$DANACO_KONTO/lazygit" 2> /dev/null
+exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit -ucd "$DANACO_KONTO/lazygit" "$@"

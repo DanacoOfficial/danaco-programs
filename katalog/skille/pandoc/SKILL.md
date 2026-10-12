@@ -29,7 +29,7 @@ Wygląd wyniku pochodzi z szablonu formatu docelowego: `--reference-doc` (DOCX, 
 |---|---|
 | polecenie | `/danaco-nexus/danaco-programs/bin/pandoc` → `dokumenty/pandoc/program/bin/pandoc` |
 | wersja | pandoc 3.9, Lua 5.4; 51 formatów wejścia, 75 wyjścia (`--list-input-formats`, `--list-output-formats`) |
-| polecenia pakietu | `pandoc-lua` (interpreter skryptów Lua z modułem `pandoc`), `pandoc-server` (nie działa, niżej) |
+| polecenia pakietu | `pandoc-lua` (interpreter skryptów Lua z modułem `pandoc`), `pandoc-server` (zastępnik w Pythonie, niżej) |
 | silniki PDF | `typst` 0,2–0,6 s (pierwszy wybór), `weasyprint` (wygląd z CSS), `tectonic` (dużo matematyki, pierwsze użycie pakietu około 10 s) |
 
 ## Kiedy nie pandoc
@@ -60,9 +60,13 @@ Wygląd wyniku pochodzi z szablonu formatu docelowego: `--reference-doc` (DOCX, 
    surowy HTML (`<table>`, `<figure>`); czysty Markdown z tabelą siatkową daje `-t markdown`.
 6. **Ostrzeżenie to nie błąd.** Brakujący obraz to `[WARNING] Could not fetch resource` i kod 0;
    w skryptach `--fail-if-warnings` (kod 3).
-7. **`pandoc-server` nie działa**: każde zapytanie HTTP kończy się zerwaniem połączenia, a w logu
-   „TimerManager requires linking against the threaded runtime” (sprawdzone 10.10.2026). Każdą
-   konwersję uruchamiaj jako proces `pandoc`.
+7. **`pandoc-server` z pakietu 3.9 zrywa połączenia** („TimerManager requires linking against the threaded
+   runtime”, binarka bez środowiska wątkowego). Naprawa 2026-10-12:
+   `bin/pandoc-server` to zastępnik w Pythonie z tym samym protokołem HTTP/JSON na `127.0.0.1` (domyślnie port 3030,
+   `--port N`): `POST /` z polami `text`, `from`, `to`, `standalone`, `variables`, `metadata`, `citeproc`, `wrap`,
+   `toc`…, `POST /batch`, `GET /version`. Każda konwersja to osobny proces `pandoc --sandbox` (bez filtrów i dostępu do
+   plików); z `Accept: application/json` odpowiedź to `{"output","base64","messages"}`, formaty binarne (docx, epub,
+   pptx) przychodzą jako base64. Porty wybieraj powyżej 20000 i dodaj `NO_PROXY=127.0.0.1` dla `curl`.
 
 Dialekt wejścia wybieraj świadomie (`-f`): `markdown` (pandocowy: YAML, przypisy `[^1]`, atrybuty
 `{#id .klasa}`, bloki `:::`, cytowania `[@klucz]`), `gfm` (Markdown GitHuba — czytaj tak pliki

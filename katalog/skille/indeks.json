@@ -9844,7 +9844,7 @@
     "wzorce-przegladaj": {
       "dziedzina": "grafika",
       "katalog": "",
-      "opis": "Przegląd galerii wzorców wizualnych: arkusze miniatur pięknych, współczesnych wykonań (strony i sekcje, interfejsy aplikacji, logotypy, wizytówki, plakaty, opakowania, wzory_podglad, ilustracje) z opisem, co w każdym jest dobre; wyszukiwanie po kategorii, tagu, branży i kolorze, tryb losowy i „podobne",
+      "opis": "Przegląd galerii wzorców wizualnych: arkusze miniatur pięknych, współczesnych wykonań (strony i sekcje, interfejsy aplikacji, logotypy, wizytówki, plakaty, opakowania, wzory_podglad, ilustracje) z opisem, co w każdym jest dobre; wyszukiwanie po kategorii, tagu, branży i kolorze, tryb losowy i „podob",
       "polecenia": [
         "wzorce-przegladaj"
       ]
@@ -10168,6 +10168,7 @@
     "ansible-doc": "ansible-doc",
     "ansible-galaxy": "ansible-galaxy",
     "ansible-inventory": "ansible-inventory",
+    "ansible-lint": "ansible-playbook",
     "ansible-playbook": "ansible-playbook",
     "ansible-vault": "ansible-vault",
     "apca-kontrast": "apca-kontrast",

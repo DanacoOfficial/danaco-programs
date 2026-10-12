@@ -27,7 +27,7 @@ metadata:
 
 ## Przepływ pracy
 
-1. **Projekt**: `bash $SKILL_DIR/scripts/nowy-projekt.sh nazwa` zakłada `nazwa/` z szablonu `default`, usuwa podatności (`npm audit fix`) i buduje. Skrypt sprawdza nazwę i istnienie katalogu, a po `create` obecność `package.json`, bo samo CLI w obu błędnych przypadkach milczy i kończy się kodem 0.
+1. **Projekt**: `bash $SKILL_DIR/scripts/nowy-projekt.sh nazwa` zakłada `nazwa/` z szablonu `default`, usuwa podatności (`npm audit fix`) i buduje. Skrypt sprawdza nazwę i istnienie katalogu, a po `create` obecność `package.json`, bo samo CLI w obu błędnych przypadkach milczy i kończy się kodem 0 (nakładka `bin/pwabuilder` zwraca wtedy kod 1).
 2. **Marka**: `python3 $SKILL_DIR/scripts/ustaw-manifest.py nazwa --nazwa "Pełna Nazwa" --krotka Krótka --opis "…" --motyw '#hex' --tlo '#hex' --jezyk pl --bez-przykladow`. Szablon ma przykładowe kolory, skróty i widżety.
 3. **Ikony i treść**: własne ikony w `public/assets/icons` (program `pwa-asset-generator`), treść w `src/pages`.
 4. **Budowa**: `cd nazwa && pwabuilder build`.
@@ -38,7 +38,7 @@ Wybór szablonu i wersje: `references/szablony-i-wersje.md`. Pola manifestu i b�
 
 ## Przepisy
 
-### Błędy CLI przechodzą z kodem 0 i bez komunikatu
+### Błędy `create` kończą się teraz kodem 1 (nakładka)
 
 ```bash przepis
 pwabuilder create 'zła nazwa' -t default > wynik.txt 2>&1; echo "kod=$?"
@@ -46,7 +46,7 @@ ls | grep -c 'nazwa' || true
 pwabuilder create projekt -t vanilla > szablon.txt 2>&1; echo "kod=$?"
 grep -c "basic - Simplified PWA Starter" szablon.txt
 bash "$SKILL_DIR/scripts/nowy-projekt.sh" 'zła nazwa' || echo "skrypt kod=$?"
-# oczekiwane: kod=0
+# oczekiwane: kod=1
 # oczekiwane: nazwa projektu może mieć tylko litery
 # oczekiwane: skrypt kod=2
 ```
@@ -100,7 +100,7 @@ grep -E "BRAK (manifest|sw.js)" wynik.txt
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `create` bez komunikatu i bez projektu | nazwa z odstępem lub polskim znakiem, albo katalog już istnieje; kod wyjścia 0 | `scripts/nowy-projekt.sh`, który sprawdza oba przypadki |
+| `create` bez projektu | nazwa z odstępem lub polskim znakiem, nieznany szablon (np. `vanilla`) albo katalog już istnieje; samo CLI milczy i zwraca 0, nakładka `bin/pwabuilder` (od 12.10.2026) sprawdza `package.json` i zwraca kod 1 z komunikatem | popraw nazwę lub szablon (`-t default`); `scripts/nowy-projekt.sh` robi to samo dla całego przepływu |
 | stare wersje, ostrzeżenia `npm audit` | wybrany szablon `basic` (Vite 2.9, TypeScript 4.6, Lit 2) | `-t default`; po `create` `npm audit fix` |
 | `tsc` zgłasza `moduleResolution=node10` | stary `tsconfig.json` przy nowym TypeScript | użyj szablonu `default`, który ma `bundler` |
 | aplikacja nie jest instalowalna lokalnie | brak ikon 192/512 jako plików, brak `register` w `index.html` albo adres inny niż HTTPS i localhost | `instalowalnosc.mjs` wypisuje identyfikatory błędów |

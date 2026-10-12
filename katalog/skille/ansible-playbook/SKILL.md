@@ -36,8 +36,8 @@ ansible-core 2.21.4 w środowisku `/danaco-nexus/danaco-programs/web/python-prze
 nakładka `/danaco-nexus/danaco-programs/bin/ansible-playbook` ustawia `ANSIBLE_HOME` w
 `/danaco-nexus/danaco-cache/konta/<konto>/ansible` i `remote_tmp` w `/tmp/.ansible-<użytkownik>`
 (`~` jest zamknięty do zapisu). Kolekcje: `community.general` 13.4.0, `ansible.windows` 3.8.0 (bez
-`pywinrm` hostów Windows nie obsłużysz). `ansible-lint` nie jest w katalogu: `scripts/lint.sh`
-zakłada jednorazowe środowisko w `$TMPDIR` (`references/ansible-lint.md`).
+`pywinrm` hostów Windows nie obsłużysz). `ansible-lint` jest poleceniem katalogu (nakładka `bin/ansible-lint`, od 12.10.2026); `scripts/lint.sh`
+woła go z profilem `production` (`references/ansible-lint.md`).
 
 ## 3. Myślenie o zadaniu: pętla jakości
 

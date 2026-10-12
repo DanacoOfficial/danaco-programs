@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # PWABuilder CLI: pakiety PWA (MSIX, manifest).
 # create zapisuje plik ~/.pwabuilder (campaignUtil, os.homedir()); przy zamknietym domu blad EACCES byl
@@ -8,4 +8,29 @@ if [ -e "$HOME/.pwabuilder" ] && [ -w "$HOME/.pwabuilder" ] || [ -w "$HOME" ]; t
   mkdir -p "$D" 2>/dev/null || D="${TMPDIR:-/tmp}/pwabuilder-dom-$(id -u)"
   mkdir -p "$D" && HOME="$D" && export HOME
 fi
-exec /danaco-nexus/danaco-programs/web/pwabuilder/srodowisko/node_modules/.bin/pwa "$@"
+PWA=/danaco-nexus/danaco-programs/web/pwabuilder/srodowisko/node_modules/.bin/pwa
+# create: CLI kończy się kodem 0 także przy błędnej nazwie czy szablonie (2026-10-12): nakładka sprawdza, czy powstał
+# package.json projektu, i przy braku zwraca kod 1 z komunikatem.
+if [ "${1:-}" = create ]; then
+  nazwa= pomin=
+  for a in "${@:2}"; do
+    if [ -n "$pomin" ]; then pomin=; continue; fi
+    case "$a" in
+      -t | --template | -d | --directory) pomin=1 ;;
+      -*) ;;
+      *) [ -z "$nazwa" ] && nazwa=$a ;;
+    esac
+  done
+  if [ -n "$nazwa" ] && [ -e "$nazwa" ]; then
+    echo "pwabuilder: katalog '$nazwa' już istnieje - create nic by nie zrobił (CLI zwraca wtedy kod 0)" >&2
+    exit 1
+  fi
+  "$PWA" "$@"
+  kod=$?
+  if [ "$kod" -eq 0 ] && [ -n "$nazwa" ] && [ ! -f "$nazwa/package.json" ]; then
+    echo "pwabuilder: create nie utworzył projektu '$nazwa' (brak $nazwa/package.json); CLI zwraca kod 0 przy błędach - sprawdź nazwę i szablon (-t default)" >&2
+    exit 1
+  fi
+  exit "$kod"
+fi
+exec "$PWA" "$@"

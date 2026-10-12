@@ -1,0 +1,12 @@
+#!/bin/bash
+# ansible-lint 26.10 (ansible-core 2.21) ze środowiska devops/ansible-lint/srodowisko. Dom konta jest zamknięty do zapisu:
+# stan Ansible i pamięć podręczna idą do katalogu konta. Ostrzeżenie "PATH altered" jest nieszkodliwe i filtrowane.
+. /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+S=/danaco-nexus/danaco-programs/devops/ansible-lint/srodowisko
+export ANSIBLE_HOME="${ANSIBLE_HOME:-$DANACO_KONTO/ansible-lint/ansible}" XDG_CACHE_HOME="${XDG_CACHE_HOME:-$DANACO_KONTO/ansible-lint/cache}"
+export ANSIBLE_DEPRECATION_WARNINGS="${ANSIBLE_DEPRECATION_WARNINGS:-False}"
+mkdir -p "$ANSIBLE_HOME" "$XDG_CACHE_HOME" 2> /dev/null
+PATH="$S/bin:$PATH" "$S/bin/ansible-lint" "$@" 2> >(grep -v '^WARNING: PATH altered' >&2)
+kod=$?
+wait
+exit "$kod"

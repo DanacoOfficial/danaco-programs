@@ -22,7 +22,7 @@ skrypt, `-c` albo `-` z heredoc. Biblioteki nie ma w systemowym `python3`.
 |---|---|
 | polecenie | `python-kolor` → `/danaco-nexus/danaco-programs/bin/python-kolor` → `grafika/python-kolor/srodowisko/bin/python` |
 | wersje | Python 3.12.14, colour 0.4.7, inkex 1.4.1, numpy 2.5.3; także scipy, Pillow, fontTools, scour, lxml, matplotlib |
-| brak | `networkx` — `colour.convert()` (automatyczny graf konwersji) kończy się `ImportError`; używaj funkcji bezpośrednich |
+| `networkx` | doinstalowany 2026-10-12: `colour.convert()` działa (nazwy przestrzeni jak `'sRGB'`, `'CIE Lab'`; `'Linear sRGB'` nie jest nazwą grafu); funkcje bezpośrednie nadal są szybsze |
 
 Kiedy co innego: konwersje i gradienty w terminalu — `pastel`; paleta ze zdjęcia — `okolors`; profile
 ICC i CMYK — `transicc`, `collink`; kontrast APCA — `apca-kontrast`; render SVG i zapytania o geometrię
@@ -82,7 +82,7 @@ KONIEC
 # oczekiwane: OKLCH: 0.5991 0.2300 286.2092
 # oczekiwane: sRGB: [124, 92, 255]
 # oczekiwane: CAM16 J C h: 41.9 74.3 294.0
-# oczekiwane: networkx: False
+# oczekiwane: networkx: True
 ```
 
 ### 3. Kontrola palety
@@ -121,7 +121,7 @@ Po zmianie obejrzyj wynik (`resvg ikona-marka.svg podglad.png`).
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `ImportError: "NetworkX" related API features` | `colour.convert()` bez networkx | funkcje bezpośrednie z tabeli wyżej |
+| `NodeNotFound: Source … is not in G` | nazwa przestrzeni spoza grafu `colour.convert()` | nazwy z `colour.graph.describe_conversion_path` albo funkcje bezpośrednie z tabeli wyżej |
 | ΔE rzędu setek | podane sRGB albo HEX zamiast Lab 0–100 | `sRGB_to_XYZ` → `XYZ_to_Lab` |
 | `ColorIdError` w inkex | `fill="url(#gradient)"` | pomiń `url(`; zmieniaj `<stop>` (skrypt paczki) |
 | kolor nie zmieniony | zapis w `style` albo nazwa koloru | porównuj `inkex.Color`, sprawdzaj też `element.style` |

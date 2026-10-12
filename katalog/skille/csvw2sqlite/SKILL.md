@@ -64,6 +64,17 @@ python3 -c "import sqlite3; print(sqlite3.connect('l.sqlite').execute('select co
 Plik docelowy jest tworzony od nowa — tabel dopisanych ręcznie do tej bazy nie będzie. Do istniejącej
 bazy dokładaj dane przez `sqlite-utils`.
 
+### Podsumowanie bazy po konwersji
+
+```bash przepis
+bash "$SKILL_DIR/scripts/dane-wzorcowe.sh"
+csvw2sqlite sklep-metadata.json sklep.sqlite
+python3 -I "$SKILL_DIR/scripts/podsumowanie-bazy.py" sklep.sqlite
+# oczekiwane: "ludzie.csv": liczba wierszy 3; id INTEGER PK
+# oczekiwane: "zamowienia.csv": liczba wierszy 2
+# oczekiwane: klucz obcy klient -> "ludzie.csv".id (usuwanie: CASCADE)
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -78,6 +89,8 @@ bazy dokładaj dane przez `sqlite-utils`.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
+| `references/typy-i-wiezy.md` | gdy typy w bazie nie zgadzają się z oczekiwaniem, ładowanie kończy się błędem albo planujesz zapytania: mapowanie typów, więzy, komunikaty, praca na tabelach z kropką |
+| `scripts/podsumowanie-bazy.py` | po konwersji: tabele, kolumny z typami, klucze, liczby wierszy; kod 1 przy pustej bazie |
 
 ---
 

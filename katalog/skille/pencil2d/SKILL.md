@@ -25,7 +25,7 @@ pliku. Format `.pclx` to archiwum ZIP z `main.xml` i obrazami PNG, więc skrypt 
 | polecenie | `pencil2d` 0.7.0 (pakiet systemowy `/usr/bin/pencil2d`), zawsze `QT_QPA_PLATFORM=offscreen` |
 | wywołanie | `pencil2d PROJEKT.pclx -o WYNIK.EXT [--width W --height H] [--start N --end N\|last] [--camera NAZWA] [--transparency]` |
 | formaty | `mp4` (H.264 yuv420p), `gif`, `apng`, `avi` (mpeg4) jako jeden plik; `png`, `jpg`, `webp`, `bmp`, `tiff` jako seria `wynik0001.ext`, `wynik0002.ext`… |
-| nie działa | `webm` (plik 0 bajtów, kod 0); `mov` (zapisuje serię PNG `wynik.mov0001.png`) |
+| nie działa | `mov` (zapisuje serię PNG `wynik.mov0001.png`); `webm` działa od 12.10.2026 dzięki nakładce `bin/pencil2d` (wynik VP9 yuva420p) |
 | rozmiar | bez `--width/--height` rozmiar warstwy kamery projektu; wymiary parzyste (nieparzyste psują MP4) |
 | skrypty paczki | `zbuduj-pclx.py` (klatki → projekt), `eksport.sh` (eksport z kontrolą, także webm), `klatki-pilki.py` (klatki próbne) |
 
@@ -34,7 +34,7 @@ pliku. Format `.pclx` to archiwum ZIP z `main.xml` i obrazami PNG, więc skrypt 
 - `pencil2d projekt.pclx --width 160` bez `-o` otwiera interfejs i wisi bez końca; zawsze podawaj `-o`.
 - Błędny albo nieistniejący projekt kończy się kodem 1 i wypisuje tylko informacje o systemie; sprawdzaj kod i plik wyniku.
 - Domyślne PNG ma białe tło także tam, gdzie warstwa jest przezroczysta; alfę zachowuje `--transparency`.
-- Eksport `webm` programu jest zepsuty; `scripts/eksport.sh … wynik.webm` robi serię PNG i koduje ją `ffmpeg` (VP9, z alfą `yuva420p` przy `PRZEZROCZYSTOSC=1`).
+- Eksport `webm` dawał plik 0 bajtów (program woła `ffmpeg` bez kodeka i `-pix_fmt`, a FFmpeg 9 wybiera nieobsługiwany `gbrap`); nakładka `bin/pencil2d` dokłada krótki `ffmpeg` z `-pix_fmt yuva420p` dla wyjścia `.webm`, więc `pencil2d p.pclx -o w.webm` działa. `scripts/eksport.sh … wynik.webm` nadal jest dobry do alfy (`PRZEZROCZYSTOSC=1`) i kontroli wyniku.
 
 ## Koncepcja przed wykonaniem
 

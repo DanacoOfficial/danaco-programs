@@ -166,8 +166,8 @@ bash "$SKILL_DIR/scripts/szukaj-symbolu.sh" /nie/ma/takiego/katalogu x > /dev/nu
 ```bash przepis
 mkdir drzewo && cp "$SKILL_DIR"/assets/* drzewo/ && cd drzewo
 gtags
-htags > htags.log 2>&1 || true
-test -f HTML/index.html && echo "przeglądarka gotowa"
+htags > htags.log 2>&1
+test -f HTML/index.html && test -f HTML/style.css && echo "przeglądarka gotowa"
 ls HTML | grep -c html
 # oczekiwane: przeglądarka gotowa
 ```
@@ -180,7 +180,7 @@ ls HTML | grep -c html
 | `gtags` kończy się błędem zapisu | źródła tylko do odczytu | `gtags -C źródła baza` plus `GTAGSROOT`, `GTAGSDBPATH` |
 | `global -u` nie widzi nowej funkcji | zmiana w tej samej sekundzie co indeks | odczekaj sekundę albo przebuduj indeks |
 | `-rx` w C pokazuje też deklarację | deklaracja w nagłówku jest odwołaniem | odfiltruj plik `.h` albo traktuj jako deklarację |
-| `htags` ostrzega o `style.css` | brak pliku stylów w ścieżce zaszytej w programie | HTML powstaje, bez arkusza stylów |
+| `htags` kończy się kodem 1 z komunikatem o `style.css` | program ma zaszytą ścieżkę `/usr/share/global/gtags/style.css`, której tu nie ma | nakładka `bin/htags` dokłada `style.css` z programu do `HTML/` (lub katalogu z argumentu) i zwraca 0; wołaj nakładkę, nie `kod/gnu-global/program/usr/bin/htags` |
 | zapytanie z innego katalogu nic nie zwraca | brak `GTAGSROOT` i `GTAGSDBPATH` | ustaw obie zmienne albo `cd` do korzenia |
 | etykiety `pygments` nie działają | brak skryptu parsera w zaszytej ścieżce | `native-ctags` |
 | `global -x main` w Go zwraca też `package main` | wyjątek w etykiecie ctags: słowo kluczowe w deklaracji pakietu traktowane jak symbol | odfiltruj wynik po rodzaju symbolu albo po pliku |

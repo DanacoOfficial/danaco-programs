@@ -144,8 +144,22 @@ harmonogramowi odróżnić błąd od zwykłego pominięcia.
 |---|---|
 | `scripts/szkielet-skryptu.sh` | punkt wyjścia skryptu operacyjnego: opcje, tryb na sucho, dziennik, blokada `flock`, sprzątanie |
 | `references/wzorce-skryptow.md` | blokada, tryb na sucho, tablice asocjacyjne, rozwinięcia parametrów, pętle a podpowłoki, równoległość z `wait -n` |
+| `references/polskie-znaki-i-locale.md` | gdy skrypt liczy, sortuje, wyrównuje lub zmienia wielkość polskiego tekstu albo działa w środowisku bez `LANG` |
 | `references/diagnoza-i-pulapki.md` | ślad `set -x`, maskowanie kodu przez `local`, SIGPIPE, wyjątki od `set -e`, CRLF, środowisko harmonogramu |
 | `scripts/getopts-wzor.sh` | wzór skryptu z opcjami (`getopts`, opcja wymagana przez `${x:?}`, reszta argumentów) do skopiowania i przerobienia |
+
+### Polskie litery: długość, wielkość liter i sortowanie zależą od LC_ALL
+
+```bash przepis
+LC_ALL=pl_PL.UTF-8 bash -c 's=Łódź; echo "dl=${#s} duze=${s^^}"'
+LC_ALL=C bash -c 's=Łódź; echo "dl=${#s}"'
+printf 'Zabrze\nŁódź\nalfa\n' | LC_ALL=pl_PL.UTF-8 sort | paste -sd,
+printf 'Zabrze\nŁódź\nalfa\n' | LC_ALL=C sort | paste -sd,
+# oczekiwane: dl=4 duze=ŁÓDŹ
+# oczekiwane: dl=7
+# oczekiwane: alfa,Łódź,Zabrze
+# oczekiwane: Zabrze,alfa,Łódź
+```
 
 ## Pułapki
 

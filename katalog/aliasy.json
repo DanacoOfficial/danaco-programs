@@ -200,6 +200,11 @@
       "sciezka": "/danaco-nexus/danaco-programs/bin/analyze-build-21",
       "rodzaj": "wersja"
     },
+    "ansible-lint": {
+      "alias_of": "ansible-playbook",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/ansible-lint",
+      "rodzaj": "polecenie-pakietu"
+    },
     "apksigner": {
       "alias_of": "adb",
       "sciezka": "/danaco-nexus/danaco-programs/bin/apksigner",

@@ -74,7 +74,7 @@ W potokach zatrzymujące `failonerror=True` jest bezpieczniejsze; znacznik daje 
 | JSON (lista obiektów) | `fromjson('x.json')` | `tojson('w.json', ensure_ascii=False)` | brakujące klucze dają puste pola |
 | słowniki w pamięci | `fromdicts([{'a':1},{'a':2,'b':3}])` | | kolumny to suma kluczy |
 | tablica numpy | | `toarray()` | `.dtype.names` zwraca nazwy kolumn |
-| XLSX | `fromxlsx` | `toxlsx` | brak `openpyxl` — najpierw przez CSV |
+| XLSX | `fromxlsx` | `toxlsx` | wymaga `openpyxl` (w środowisku jest) |
 | baza SQL | `fromdb`, `todb` | | wymaga połączenia i sterownika; na SQLite `sqlite3.connect()` |
 
 Kodowanie błędnie wskazane kończy się `UnicodeDecodeError` na pierwszym znaku spoza zakresu —

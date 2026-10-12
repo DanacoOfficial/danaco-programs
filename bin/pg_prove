@@ -1,1 +1,6 @@
-/usr/bin/pg_prove
+#!/bin/sh
+# pg_prove (pgTAP): -a (archiwum TAP) wymaga TAP::Harness::Archive, którego pakiet systemowy nie jest zainstalowany (straż pakietów);
+# moduły (TAP::Harness::Archive, YAML::Tiny) leżą w testy/pg-prove-moduly/perl5 i trafiają do PERL5LIB.
+PERL5LIB="/danaco-nexus/danaco-programs/testy/pg-prove-moduly/perl5${PERL5LIB:+:$PERL5LIB}"
+export PERL5LIB
+exec /usr/bin/pg_prove "$@"

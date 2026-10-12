@@ -126,7 +126,21 @@ echo '{"id": "zamowienie.id", "tel": "zamowienie.klient.telefon", "nazwa": "zamo
 
 - `references/skladnia-specyfikacji.md` — pełna składnia: `T`, `Coalesce`, `SKIP`, `Iter`, `Flatten`, `Merge`, `Match`, `Check`, `Assign`; sięgnij, gdy ścieżki i `[…]` nie wystarczają.
 - `references/mapowanie-api-i-diagnoza.md` — mapowanie API jako plik specyfikacji, odczyt komunikatów błędów, granice glom; sięgnij przy długim mapowaniu albo błędzie ścieżki.
+- `references/diagnostyka-i-formaty.md` — `--debug`, `--inspect` (debugger), `--target-format python`, indeksy w specyfikacji, lista na wejściu, błędy wejścia; sięgnij, gdy ścieżka z indeksem lub wejście nie działa.
 - `scripts/pola-bledow.py` — sprawdza każde pole specyfikacji osobno i wypisuje wszystkie błędne naraz (glom zatrzymuje się na pierwszym).
+
+- `scripts/ndjson-glom.py` — to samo mapowanie dla każdego wiersza pliku JSON Lines, z numerem błędnego wiersza i kodem wyjścia.
+### Mapowanie dla każdego wiersza JSON Lines
+
+```bash przepis
+printf '{"k":{"n":"Łódź"}}\n{"k":{}}\n{"k":{"n":"Gdańsk"}}\n' > z.jsonl
+/danaco-nexus/danaco-programs/bezpieczenstwo/semgrep/srodowisko/bin/python -I "$SKILL_DIR/scripts/ndjson-glom.py" '{"miasto":"k.n"}' z.jsonl --pomijaj-bledy 2> blad.txt || echo "kod=$?"
+cat blad.txt
+# oczekiwane: {"miasto": "Łódź"}
+# oczekiwane: {"miasto": "Gdańsk"}
+# oczekiwane: kod=1
+# oczekiwane: wiersz 2
+```
 
 ## Pułapki
 

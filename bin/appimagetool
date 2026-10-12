@@ -1,3 +1,19 @@
-#!/bin/sh
-# Nakladka: appimagetool
+#!/bin/bash
+# Nakładka: appimagetool
+# -l / --list w tej wersji kończy się "To be implemented": nakładka liczy początek obrazu SquashFS z nagłówka ELF
+# (koniec tablicy sekcji = e_shoff + e_shentsize*e_shnum) i wypisuje zawartość przez unsquashfs -l, bez uruchamiania AppImage.
+if [ "${1:-}" = -l ] || [ "${1:-}" = --list ]; then
+  plik=${2:-}
+  [ -f "$plik" ] || { echo "appimagetool -l: podaj istniejący plik AppImage" >&2; exit 2; }
+  off=$(python3 -I -c '
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    h = f.read(64)
+if h[:4] != b"\x7fELF":
+    sys.exit(3)
+shoff, = struct.unpack_from("<Q", h, 0x28)
+shentsize, shnum = struct.unpack_from("<HH", h, 0x3A)
+print(shoff + shentsize * shnum)' "$plik") || { echo "appimagetool -l: to nie jest plik ELF z obrazem AppImage typu 2" >&2; exit 3; }
+  exec unsquashfs -o "$off" -l "$plik"
+fi
 exec /danaco-nexus/danaco-programs/kod/appimage/program/appimagetool/AppRun "$@"

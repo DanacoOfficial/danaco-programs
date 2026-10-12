@@ -35,7 +35,7 @@ zewnętrznych, którymi dokument bez makr potrafi pobrać szablon lub obiekt prz
 | `-z HASŁO`, `-f WZORZEC` | archiwum zip z hasłem i wybór plików w nim |
 | `-l debug` / `-v` | poziom dziennika; `-v` pokazuje każdy przeglądany strumień |
 | `-i PLIK` | dodatkowy plik (jak argument pozycyjny) |
-| `-r` | w wersji 0.60.2 nie przetwarza niczego (ani z katalogiem, ani ze wzorcem) — zamiast niej `find … -exec oleobj -d wy {} +` |
+| `-r` | sam program 0.60.2 odrzuca katalogi i wzorce (argparse wymaga istniejącego pliku, kod 2); od 12.10.2026 nakładka `bin/oleobj` rozwija przy `-r` katalogi (rekurencyjnie) i wzorce (także `**`) na pliki i woła program bez `-r`; bez nakładki: `find … -exec oleobj -d wy {} +` |
 
 Nazwa zapisanego pliku to `<dokument>_<nazwa z pakietu>`, np. `faktura.docx_simple-text-file.txt`.
 
@@ -95,7 +95,7 @@ oleobj -r -d z-opcja-r 'poczta/*' > /dev/null 2>&1 || true
 echo "opcja -r zapisała: $(ls z-opcja-r 2>/dev/null | wc -l)"
 # oczekiwane: a.docx_simple-text-file.txt
 # oczekiwane: b.docx_simple-text-file.txt
-# oczekiwane: opcja -r zapisała: 0
+# oczekiwane: opcja -r zapisała: 2
 ```
 
 ### Brak pliku
@@ -113,7 +113,7 @@ echo "kod=$kod"
 |---|---|---|
 | wyciągnięte pliki w katalogu projektu | brak `-d` | zawsze `-d $TMPDIR/…/obiekty` |
 | kod 1 w skrypcie z `set -e` przerywa potok | 1 znaczy „znaleziono”, nie błąd | czytaj kod jawnie (`|| kod=$?`) |
-| `-r` nic nie robi | usterka 0.60.2 | `find … -exec oleobj -d wy {} +` |
+| `-r` z katalogiem lub wzorcem kończy się kodem 2 (`is not a file`) | usterka 0.60.2 (walidacja argumentów); naprawiona nakładką od 12.10.2026 | `oleobj -r -d wy katalog` albo `'katalog/**/*.docx'`; bez nakładki `find … -exec oleobj -d wy {} +` |
 | RTF: „neither zip nor OLE” | RTF to inny format | `rtfobj` |
 | nazwa `.txt`, a w środku program | nazwa pochodzi z pakietu, nie z treści | `file` na wyciągniętym pliku, nie uruchamiaj go |
 | brak obiektów, a `oleid` pokazał makra | makra to nie obiekty OLE | `mraptor`, `olevba` |

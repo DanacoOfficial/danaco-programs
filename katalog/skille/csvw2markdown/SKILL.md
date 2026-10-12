@@ -62,6 +62,16 @@ jq '.tables[].dialect = {"delimiter": ",", "header": true}' bez.json > z.json &&
 
 `csvwdescribe` dla separatora przecinek nie zapisuje `dialect` — dopisz ją jak wyżej.
 
+### Słownik danych z metadanych bez sekcji dialect
+
+```bash przepis
+bash "$SKILL_DIR/scripts/dane-wzorcowe.sh"
+jq 'del(.tables[].dialect)' sklep-metadata.json > bez.json
+bash "$SKILL_DIR/scripts/slownik-danych.sh" bez.json | grep -E 'Described by|References'
+# oczekiwane: Described by [bez.json](bez.json)
+# oczekiwane: References [ludzie.csv::id]
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -76,6 +86,8 @@ jq '.tables[].dialect = {"delimiter": ",", "header": true}' bez.json > z.json &&
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
+| `references/zawartosc-opisu.md` | gdy słownik ma trafić do klienta: struktura wyniku, kolumna opisu, czego opis nie pokazuje, uzupełnianie metadanych, błędy |
+| `scripts/slownik-danych.sh` | gdy tabelom brakuje `dialect`: tymczasowo go dopisuje i tworzy słownik |
 
 ---
 

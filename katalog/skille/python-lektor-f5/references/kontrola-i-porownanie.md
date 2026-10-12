@@ -25,6 +25,20 @@ python-dzwiek -c "import librosa,numpy as np; y,sr=librosa.load('wynik.wav',sr=2
   f0,_,_=librosa.pyin(y,fmin=60,fmax=400,sr=sr); print('F0', np.nanmedian(f0))"
 ```
 
+Porównanie tekstu z transkrypcją ma gotowy skrypt. ASR zapisuje liczby cyframi, więc najpierw rozwiń je tym samym
+skryptem, który przygotował tekst, potem porównaj:
+
+```bash
+python3 $SKILL_DIR/scripts/przygotuj-tekst.py asr/wynik.txt asr-slownie.txt
+python3 -I $SKILL_DIR/scripts/kontrola-asr.py tekst.txt asr-slownie.txt 0.10
+```
+
+Skrypt wypisuje słowa brakujące i nadmiarowe oraz WER; kod 1 oznacza przekroczenie progu. Próba z 12.10.2026: zdanie
+„Dzień dobry, zamówienie numer sto dwadzieścia trzy zostało wysłane dwudziestego września.” przy `--nfe 8` powstało w
+32,5 s (audio 4,99 s, model wczytany w 4,7 s), `whisperx --model turbo` rozpoznał „Dzień dobry. Zamówienie numer 123
+zostało wysłane 20 września.”, a po rozwinięciu liczb WER wyniósł 0,000. Do `whisperx` dodaj `--model_cache_only True`
+i `--threads 4`, żeby nie sięgał do sieci i nie zajmował całego procesora.
+
 Co sprawdzać:
 
 - Kompletność treści. Brak pierwszego lub ostatniego słowa oznacza za niskie `--speed` (obniż do 0,8);

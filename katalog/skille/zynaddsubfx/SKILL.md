@@ -111,6 +111,22 @@ bash $SKILL_DIR/scripts/ocena-dzwieku.sh ping.wav efekt || true
 
 Domyślny ogon (`--wybrzmienie 1.0`) zostawia w pliku nawet 1,4 s ciszy; dla powiadomienia ustaw krótszy i przytnij `sox`.
 
+### Pogłos z syntezatora
+
+```bash przepis
+# limit: 120
+B="/usr/share/zynaddsubfx/banks/Plucked/0001-Plucked 1.xiz"
+python3 $SKILL_DIR/scripts/renderuj.py --xiz "$B" --nuty 72 --czas 0.3 --wybrzmienie 2 --wyjscie sucho.wav --port 47404 > /dev/null
+python3 $SKILL_DIR/scripts/renderuj.py --xiz "$B" --nuty 72 --czas 0.3 --wybrzmienie 2 --osc /sysefx0/efftype=1 --osc /Psysefxvol0/part0=127 --wyjscie pogl.wav --port 47405 > /dev/null
+sox sucho.wav -n trim 1.5 stat 2>&1 | grep -c 'RMS     amplitude:     0.000000'
+sox pogl.wav -n trim 1.5 stat 2>&1 | grep -c 'RMS     amplitude:     0.0[1-9]'
+# oczekiwane: 1
+# oczekiwane: 1
+```
+
+Efekt systemowy słychać dopiero po ustawieniu wysyłki `/Psysefxvol0/part0`; szczegóły i inne efekty:
+`references/efekty-i-wysylki.md`.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -121,6 +137,7 @@ Domyślny ogon (`--wybrzmienie 1.0`) zostawia w pliku nawet 1,4 s ciszy; dla pow
 | cisza w ogóle | zła ścieżka `.xiz` (odstępy) albo za krótkie czekanie po starcie | cudzysłowy, `sleep 2` |
 | głośność nie zmienia się | liczba całkowita wysłana do parametru `f` | `-20.0` zamiast `-20` |
 | drugi egzemplarz nie startuje | ten sam `-P` | inny port; `ss -ulpn` pokazuje zajęte |
+| efekt systemowy niesłyszalny | ustawiony typ, ale nie wysyłka z części | `/Psysefxvol0/part0` = 127 |
 | nuty wiszą | brak `/noteOff` po przerwaniu skryptu | wyślij `noteOff` albo zakończ proces |
 | `Can not lock memory`, `AcquireSelfRealTime error` | brak uprawnień czasu rzeczywistego | nieszkodliwe |
 
@@ -137,6 +154,7 @@ Kilka renderów naraz to osobne procesy na różnych portach; proces bez nut zaj
 | `scripts/przeglad-banku.py` | próbka każdego brzmienia banku do odsłuchu |
 | `scripts/osc.py` | własne skrypty OSC: `from osc import Zyn` |
 | `references/osc-i-parametry.md` | opcje wiersza poleceń, części i zestawy `.xmz`, głośność, dokumentacja OSC, edycja `.xiz`, JACK |
+| `references/efekty-i-wysylki.md` | pogłos, echo i inne efekty wbudowane: efekt instrumentu, efekt systemowy z wysyłką, `--osc` w `renderuj.py` |
 | `references/obrobka-wyniku.md` | cisza, pogłos, normalizacja, Opus i AAC, przegląd banków, dźwięk powiadomienia |
 
 ---

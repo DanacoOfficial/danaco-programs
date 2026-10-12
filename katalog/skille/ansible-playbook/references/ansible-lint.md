@@ -8,7 +8,7 @@ temat: "ansible-lint: uruchomienie bez instalacji w systemie, profile, najczęst
 
 # ansible-lint
 
-**Kiedy czytać ten plik.** Przed oddaniem każdego playbooka i roli. `ansible-lint` nie jest programem katalogu Danaco, więc `scripts/lint.sh` zakłada jednorazowe środowisko `uv` w `$TMPDIR/ansible-lint-srodowisko` (pierwsze użycie kilkadziesiąt sekund, pobiera pakiet z sieci; wersja zmierzona: 26.9.0 z ansible-core 2.21.5). Nic nie jest instalowane w systemie. Do ciągłego użycia zgłoś właścicielowi potrzebę programu w katalogu.
+**Kiedy czytać ten plik.** Przed oddaniem każdego playbooka i roli. `ansible-lint` 26.10.0 (z ansible-core 2.21.5) jest od 12.10.2026 poleceniem katalogu: nakładka `bin/ansible-lint` woła środowisko `devops/ansible-lint/srodowisko`, a `scripts/lint.sh` tylko dodaje `--offline` i profil. Nic nie jest pobierane przy użyciu ani instalowane w systemie.
 
 ```bash
 bash "$SKILL_DIR"/scripts/lint.sh .                  # profil production (domyślnie)

@@ -31,9 +31,10 @@ wyjściowego z identyfikatora (bez `/` — zamień na `-`).
 | XFDF (XML, UTF-8) | czytelny, łatwy do wygenerowania, polskie znaki w wartościach | — |
 | FDF (`generate_fdf`) | szkielet ze wszystkimi polami | kodowanie wartości (`\376\377` UTF-16) uciążliwe przy ręcznej edycji |
 
-W obu przypadkach `fill_form` rysuje wygląd pól bez polskich liter — format danych tego nie zmienia.
-Wyjątek: formularz, którego pola mają osadzony krój z polskimi znakami (Word, LibreOffice), wtedy
-`need_appearances` zostawia rysowanie przeglądarce.
+Format danych nie wpływa na glify: o polskich literach w wyglądzie pól decyduje krój. Nakładka `bin/pdftk` dopisuje
+do `fill_form` opcję `replacement_font` z DejaVu Sans, więc pola mają polskie litery (z `flatten` i bez). Przy własnym
+kroju podaj `replacement_font plik.ttf` sam; `need_appearances` zostawia rysowanie przeglądarce i działa tylko, gdy
+formularz ma osadzony krój z polskimi znakami (Word, LibreOffice).
 
 ## Pismo na papierze firmowym do podpisu
 

@@ -101,7 +101,19 @@ cat czysty.csv
 
 - `references/przeksztalcenia.md` — duplikaty, kolumny, agregacja, pivot, formaty odczytu i zapisu, ciche błędy konwersji; sięgnij, gdy przepisy z tego pliku nie wystarczają.
 - `references/polskie-dane.md` — CP1250, BOM, kwoty i daty, sortowanie po polsku; sięgnij przy każdym pliku od polskiego klienta.
+- `references/zlecenia-typowe.md` — porównanie dwóch eksportów, łączenie plików, kontrola reguł (`assertion`, nie `test`), SQLite, XLSX, statystyki kolumny; sięgnij przy zleceniach uzgadniania i kontroli danych.
 - `scripts/normalizuj-csv.py` — wykrywa kodowanie i separator, zamienia kwoty i daty, sortuje po polsku, zapisuje UTF-8.
+
+### Porównanie eksportów i kontrola reguły
+
+```bash przepis
+printf 'id,kwota\n1,10\n2,20\n3,30\n' > a.csv
+printf 'id,kwota\n1,10\n2,25\n4,40\n' > b.csv
+petl "diff(fromcsv('a.csv'), fromcsv('b.csv'))[1].tocsv(lineterminator='\n')"
+petl "fromcsv('a.csv').validate(constraints=[dict(name='x', field='kwota', assertion=lambda v: int(v) <= 20)])"
+# oczekiwane: 3,30
+# oczekiwane: AssertionError
+```
 
 ## Pułapki
 
@@ -113,7 +125,7 @@ cat czysty.csv
 | `Ś` w JSON | domyślne `ensure_ascii` | `ensure_ascii=False` |
 | `Łódź` za `Zabrze` | sortowanie po kodach znaków | `--sortuj` w `normalizuj-csv.py` (kolacja `pl_PL.UTF-8`) |
 | pole puste po `convert` bez komunikatu | błąd konwersji jest domyślnie cichy (puste pole) | `failonerror=True` albo `errorvalue='BŁĄD'` |
-| `ModuleNotFoundError: openpyxl` przy `fromxlsx` | brak biblioteki w środowisku | najpierw XLSX do CSV (`python-biuro`, `soffice`) |
+| `ModuleNotFoundError: openpyxl` przy `fromxlsx` | środowisko bez biblioteki (doinstalowano 2026-10-12 openpyxl 3.1.5 w `dzwiek/glos/srodowisko`) | inne środowisko: najpierw XLSX do CSV (`python-biuro`, `soffice`) |
 
 ---
 

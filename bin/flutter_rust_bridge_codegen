@@ -10,4 +10,6 @@ if [ ! -w "$C" ]; then
   mkdir -p "$CARGO_HOME/bin" 2>/dev/null || { export CARGO_HOME="${TMPDIR:-/tmp}/cargo-$(id -u)"; mkdir -p "$CARGO_HOME/bin"; }
   export PATH="$CARGO_HOME/bin:$PATH"
 fi
+# build-web: wasm-pack (cargo install) laduje sie do cargo/bin konta - zawsze w PATH; toolchain nightly jest we wspolnym rustup (2026-10-12).
+[ -d "$DANACO_KONTO/cargo/bin" ] && case ":$PATH:" in *":$DANACO_KONTO/cargo/bin:"*) ;; *) PATH="$DANACO_KONTO/cargo/bin:$PATH"; export PATH ;; esac
 exec /danaco-nexus/danaco-programs/kod/flutter-rust-bridge/program/bin/flutter_rust_bridge_codegen "$@"

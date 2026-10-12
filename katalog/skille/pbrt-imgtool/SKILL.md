@@ -148,6 +148,18 @@ python3 -c 'import re; w = [float(x) for x in re.findall(r"^\s+\d+\s+([0-9.]+)",
 # oczekiwane: blad maleje
 ```
 
+### Poświata z progiem liczonym z obrazu
+
+```bash przepis
+cp "$SKILL_DIR/assets/scena-kula.pbrt" .
+pbrt --nthreads 4 --outfile kula.exr scena-kula.pbrt > /dev/null 2>&1
+pbrt-imgtool bloom --outfile bez.exr kula.exr > /dev/null 2>&1 || true
+test -e bez.exr && echo "powstał" || echo "bez poświaty nie powstał"
+bash $SKILL_DIR/scripts/bloom-z-progiem.sh kula.exr poswiata.exr
+# oczekiwane: bez poświaty nie powstał
+# oczekiwane: zapisano poswiata.exr
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -161,6 +173,8 @@ python3 -c 'import re; w = [float(x) for x in re.findall(r"^\s+\d+\s+([0-9.]+)",
 | tło nad horyzontem czarne po `makesky` | mapa nieba ma oś Y, scena oś Z | `Rotate -90 1 0 0` w bloku światła `infinite` |
 | scena z niebem bardzo ciemna | maksimum mapy poniżej 1 | `"float scale" [12]` w świetle `infinite` |
 | `--despike` nic nie zmienia | szum rozproszony, nie pojedyncze świetliki | więcej próbek albo średnia serii |
+| `bloom` nie zapisuje pliku, następny krok nie widzi obrazu | próg (`--level`) wyższy od maksimum obrazu albo domyślny nieskończony | `scripts/bloom-z-progiem.sh` |
+| `cat --list` kończy się `FATAL Check failed` | polecenie obsługuje tylko obrazy jednokanałowe | `cat --csv` |
 
 ## Pliki paczki
 
@@ -168,9 +182,11 @@ python3 -c 'import re; w = [float(x) for x in re.findall(r"^\s+\d+\s+([0-9.]+)",
 |---|---|
 | `references/mapowanie-tonow-i-barwa.md` | wybór mapowania tonów, ekspozycja, przestrzenie barw, świetliki, zmierzone warianty |
 | `references/seria-niebo-i-porownanie.md` | dobór spp miarą, średnia serii, porównanie MSE i FLIP, niebo z `makesky` i jego pułapki |
+| `references/polecenia-uzupelniajace.md` | gdy potrzebne są `falsecolor`, `bloom`, `error`, `cat`, `info` lub `assemble`: opcje, błędy, sprawdzone zachowania |
 | `scripts/ocena-renderu.sh` | przed konwersją: maksimum, przepalenia, ryzyko świetlików, zalecane opcje |
 | `scripts/arkusz-tonow.sh` | cztery warianty obróbki jednego renderu na jednym obrazie do wyboru wzrokiem |
 | `scripts/dobor-spp.sh` | tabela MSE i czasu dla kolejnych liczb próbek względem wzorca |
+| `scripts/bloom-z-progiem.sh` | gdy do renderu ma dojść poświata: próg liczony jako ułamek maksimum, kod 1 przy braku wyniku |
 | `assets/scena-kula.pbrt` | szybki render do prób obróbki, porównań i średniej |
 | `assets/scena-niebo.pbrt` | scena z niebem z `makesky`, matową, metalową i szklaną kulą; wymaga `niebo.exr` w tym samym katalogu |
 

@@ -63,6 +63,16 @@ csvw2json sklep-metadata.json | jq -c '.tables[1].row[0].describes[0]'
 Typ `decimal` wychodzi jako liczba JSON (`120.50` → `120.5`). Kwoty, w których liczą się zera po
 przecinku, albo numery z zerem wiodącym opisz w metadanych jako `string`.
 
+### Płaskie rekordy z nazwą tabeli
+
+```bash przepis
+bash "$SKILL_DIR/scripts/dane-wzorcowe.sh"
+bash "$SKILL_DIR/scripts/rekordy-jsonl.sh" sklep-metadata.json | tail -n 1
+bash "$SKILL_DIR/scripts/rekordy-jsonl.sh" sklep-metadata.json | wc -l
+# oczekiwane: {"tabela":"zamowienia.csv","id":11,"klient":2,"kwota":99.9}
+# oczekiwane: 5
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -77,6 +87,8 @@ przecinku, albo numery z zerem wiodącym opisz w metadanych jako `string`.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
+| `references/ksztalt-wyniku.md` | gdy wynik zasila inny program: struktura dokumentu, mapowanie typów i wartości pustych, zachowanie przy błędach, wzorce `jq` |
+| `scripts/rekordy-jsonl.sh` | gdy potrzebne płaskie rekordy JSON Lines z nazwą tabeli zamiast struktury CSVW |
 
 ---
 

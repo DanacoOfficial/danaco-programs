@@ -27,7 +27,7 @@ zwykłą funkcję Darta, bez ręcznego FFI. Poniżej decyzje, które trzeba podj
 | `cargo-expand` | `/danaco-nexus/danaco-programs/bin/cargo-expand` jest na serwerze, `generate` nie próbuje go instalować |
 | pamięci | `CARGO_HOME` i pamięć pub w pamięci konta; pierwsze `create` i `cargo build` pobierają zależności (sieć) |
 | czas | `generate` 4 s (mały crate), `create` 15 s, `cargo build --release` 21 s po pobraniu crate'ów |
-| `build-web` | nie działa: wymaga toolchainu nightly i wasm-pack, a katalog rustup jest tylko do odczytu |
+| `build-web` | działa (próba 2026-10-12: projekt z `create`, 11 s po pobraniu crate'ów, `web/pkg` z plikiem `.wasm`); wymaga toolchainu nightly z `rust-src` i celem wasm32 (zainstalowany we wspólnym rustup) oraz `wasm-pack` (przy pierwszym uruchomieniu instaluje się do `cargo/bin` konta); uruchamiaj w pakiecie z `pubspec.yaml` i zależnością `flutter_rust_bridge` (projekt z `create`), w samym szkielecie z `nowy-most.sh` kończy się błędem o brakującym pakiecie |
 | komunikat `Has .fvmrc but no fvm binary` | informacyjny, fvm nie jest potrzebny |
 | komunikat `Fail to auto_upgrade` | informacyjny: `flutter pub add` nie ma zapisu we wspólnej instalacji, dodaj zależności ręcznie |
 
@@ -111,7 +111,7 @@ ls most/target/release/libmost.so
 | `Fail to auto_upgrade, but continue` | wspólna instalacja Fluttera bez zapisu | dopisz `flutter_rust_bridge` do Dart i Rust ręcznie |
 | duplikat `[dependencies]` w `Cargo.toml` | ręczne dopisanie do pliku z pustą sekcją | `cargo add flutter_rust_bridge@=2.13.0` |
 | błędy kompilacji `frb_generated.rs` | wersja biblioteki różna od generatora | `=2.13.0` w Cargo.toml |
-| `build-web` kończy błędem o nightly | brak toolchainu nightly i zapisu do rustup | budowa WASM poza tym serwerem |
+| `build-web`: `Could not find package flutter_rust_bridge` albo `Fail to detect dart package` | szkielet `nowy-most.sh` nie jest pakietem Fluttera z zależnością | uruchom w projekcie z `create` albo podaj `--dart-root` pakietu po `flutter pub add flutter_rust_bridge` |
 | generowane pliki w repozytorium się zmieniają | brak przypiętej wersji generatora | zapisz wersję i generuj w CI (`git diff --exit-code`) |
 
 ## Pliki paczki

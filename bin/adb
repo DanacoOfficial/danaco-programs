@@ -1,9 +1,27 @@
-#!/bin/sh
+#!/bin/bash
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh  # katalog zapisu konta albo piaskownicy (audyt 2026-10-02)
 # adb (Android SDK platform-tools): klucze i stan trzyma w $HOME/.android i nie zna innej zmiennej
 # (ANDROID_USER_HOME/ANDROID_SDK_HOME ignoruje). Dom konta jest zamkniety do zapisu (29.09.2026),
 # wiec HOME tylko dla adb wskazuje katalog konta w /danaco-nexus/danaco-cache/accounts. (weryfikacja 2026-10-01)
+# Demon adb (port 5037) po poleceniu zostawał w tle: jeśli to wywołanie go uruchomiło, nakładka zatrzymuje go po
+# poleceniu, chyba że polecenie wymaga trwałego demona (connect, pair, forward, reverse, start-server, mdns, tcpip)
+# albo ustawiono ADB_ZOSTAW_DEMONA=1.
 K="$DANACO_KONTO"
 D="${ANDROID_USER_HOME:-$K/android}/adb-dom"
 mkdir -p "$D" 2>/dev/null || D="${TMPDIR:-/tmp}/adb-dom-$(id -u)" && mkdir -p "$D"
-HOME="$D" exec /danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb "$@"
+ADB=/danaco-nexus/danaco-programs/kod/android/sdk/platform-tools/adb
+port="${ANDROID_ADB_SERVER_PORT:-5037}"
+dzialal() { (exec 3<> "/dev/tcp/127.0.0.1/$port") 2> /dev/null; }
+trwaly="${ADB_ZOSTAW_DEMONA:-}"
+for a in "$@"; do
+  case "$a" in
+    connect|pair|forward|reverse|start-server|mdns|tcpip|usb|-a|nodaemon) trwaly=1 ;;
+  esac
+done
+if [ -z "$trwaly" ] && ! dzialal; then
+  HOME="$D" "$ADB" "$@"
+  kod=$?
+  dzialal && HOME="$D" "$ADB" kill-server > /dev/null 2>&1
+  exit "$kod"
+fi
+HOME="$D" exec "$ADB" "$@"

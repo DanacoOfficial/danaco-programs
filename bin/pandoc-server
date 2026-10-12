@@ -1,1 +1,131 @@
-/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc-server
+#!/usr/bin/env python3
+"""pandoc-server (zastępnik): oficjalny pandoc-server z pakietu 3.9 zrywa połączenia, bo binarka nie ma środowiska
+wątkowego ("TimerManager requires linking against the threaded runtime"). Ten program wystawia ten sam protokół
+HTTP/JSON na 127.0.0.1 i wykonuje każdą konwersję procesem `pandoc --sandbox` (bez dostępu do plików).
+
+Obsługiwane: POST / (JSON: text, from, to, standalone, variables, metadata, citeproc, wrap, columns, toc,
+number-sections, table-of-contents, tab-stop, highlight-style, eol, reference-links, ascii, strip-comments,
+html-q-tags, preserve-tabs, toc-depth, top-level-division), POST /batch (lista takich żądań), GET /version.
+Pole template, filtry i pliki zewnętrzne nie są obsługiwane; GET /extensions/... zwraca 404.
+Odpowiedź: gdy nagłówek Accept zawiera application/json -> {"output": ..., "base64": bool, "messages": [...]},
+w przeciwnym razie sam tekst (formaty binarne: base64 w treści).
+Użycie: pandoc-server [--port N] [--timeout S]   (domyślnie port 3030 i limit 30 s na żądanie; w oryginale limit to 2 s)
+"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PANDOC = "/danaco-nexus/danaco-programs/dokumenty/pandoc/program/bin/pandoc"
+BINARNE = {"docx", "odt", "epub", "epub2", "epub3", "pptx", "pdf", "xlsx"}
+LOGICZNE = {
+    "standalone": "--standalone", "citeproc": "--citeproc", "toc": "--toc", "table-of-contents": "--toc",
+    "number-sections": "--number-sections", "reference-links": "--reference-links", "ascii": "--ascii",
+    "strip-comments": "--strip-comments", "html-q-tags": "--html-q-tags", "preserve-tabs": "--preserve-tabs",
+}
+TEKSTOWE = {
+    "wrap": "--wrap", "columns": "--columns", "tab-stop": "--tab-stop", "eol": "--eol",
+    "highlight-style": "--highlight-style", "toc-depth": "--toc-depth", "top-level-division": "--top-level-division",
+}
+LIMIT_S = 30
+
+
+def konwertuj(zad):
+    if not isinstance(zad, dict) or "text" not in zad:
+        raise ValueError("brak pola text")
+    z = str(zad.get("from", "markdown"))
+    do = str(zad.get("to", "html5"))
+    arg = [PANDOC, "--sandbox", "-f", z, "-t", do]
+    for k, f in LOGICZNE.items():
+        if zad.get(k):
+            arg.append(f)
+    for k, f in TEKSTOWE.items():
+        if k in zad and zad[k] is not None:
+            arg += [f, str(zad[k])]
+    for k, v in (zad.get("variables") or {}).items():
+        arg += ["-V", f"{k}={v}"]
+    for k, v in (zad.get("metadata") or {}).items():
+        arg += ["-M", f"{k}={v}"]
+    for f in arg:
+        if f.startswith("--") and f.split("=")[0] in ("--lua-filter", "--filter", "--extract-media", "--reference-doc"):
+            raise ValueError("opcja niedozwolona w trybie serwera")
+    binarne = do.split("+")[0].split("-")[0] in BINARNE
+    tmp = None
+    try:
+        if binarne:
+            tmp = tempfile.NamedTemporaryFile(delete=False, suffix="." + do.split("+")[0])
+            tmp.close()
+            arg += ["-o", tmp.name]
+        p = subprocess.run(arg, input=str(zad["text"]).encode(), capture_output=True, timeout=LIMIT_S)
+        if p.returncode != 0:
+            raise RuntimeError(p.stderr.decode(errors="replace").strip() or f"pandoc kod {p.returncode}")
+        komunikaty = [{"verbosity": "WARNING", "message": w} for w in p.stderr.decode(errors="replace").splitlines() if w.strip()]
+        if binarne:
+            return base64.b64encode(open(tmp.name, "rb").read()).decode(), True, komunikaty
+        return p.stdout.decode(), False, komunikaty
+    finally:
+        if tmp and os.path.exists(tmp.name):
+            os.unlink(tmp.name)
+
+
+class Obsluga(BaseHTTPRequestHandler):
+    def odp(self, kod, tresc, typ="text/plain; charset=utf-8"):
+        b = tresc.encode() if isinstance(tresc, str) else tresc
+        self.send_response(kod)
+        self.send_header("Content-Type", typ)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path.rstrip("/") == "/version":
+            v = subprocess.run([PANDOC, "--version"], capture_output=True, text=True).stdout.split()[1]
+            return self.odp(200, v)
+        self.odp(404, "nie obsługiwane w zastępniku pandoc-server")
+
+    def do_POST(self):
+        try:
+            dl = int(self.headers.get("Content-Length", "0"))
+            dane = json.loads(self.rfile.read(dl) or b"{}")
+            json_chce = "application/json" in self.headers.get("Accept", "")
+            if self.path.rstrip("/") == "/batch":
+                wyn = []
+                for z in dane:
+                    try:
+                        o, b, m = konwertuj(z)
+                        wyn.append({"output": o, "base64": b, "messages": m})
+                    except Exception as e:
+                        wyn.append({"error": str(e)})
+                return self.odp(200, json.dumps(wyn, ensure_ascii=False), "application/json")
+            o, b, m = konwertuj(dane)
+            if json_chce:
+                return self.odp(200, json.dumps({"output": o, "base64": b, "messages": m}, ensure_ascii=False), "application/json")
+            return self.odp(200, o)
+        except subprocess.TimeoutExpired:
+            self.odp(503, "przekroczono limit czasu konwersji")
+        except Exception as e:
+            self.odp(400, str(e))
+
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    global LIMIT_S
+    port = 3030
+    a = sys.argv[1:]
+    while a:
+        if a[0] == "--port" and len(a) > 1:
+            port = int(a[1]); a = a[2:]
+        elif a[0] == "--timeout" and len(a) > 1:
+            LIMIT_S = float(a[1]); a = a[2:]
+        else:
+            print(__doc__); sys.exit(0 if a[0] in ("-h", "--help") else 2)
+    print(f"Starting server on port {port}...", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), Obsluga).serve_forever()
+
+
+main()

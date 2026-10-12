@@ -68,6 +68,17 @@ tail -1 blad.txt
 # oczekiwane: unable to open database file
 ```
 
+### Katalog wynikowy z kontrolą istniejącej bazy
+
+```bash przepis
+bash "$SKILL_DIR/scripts/dane-wzorcowe.sh"
+bash "$SKILL_DIR/scripts/przygotuj-katalog.sh" sklep-metadata.json wyniki-ds
+bash "$SKILL_DIR/scripts/przygotuj-katalog.sh" sklep-metadata.json wyniki-ds || echo "kod=$?"
+# oczekiwane: tabela "ludzie.csv": liczba wierszy 3
+# oczekiwane: nie nadpisze
+# oczekiwane: kod=1
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -75,6 +86,7 @@ tail -1 blad.txt
 | 404 pod `/datasette/ludzie.csv` | kropka w nazwie tabeli | adres `ludzie~2Ecsv` |
 | pusty opis w przeglądarce | brak `dc:title`/`dc:description` w grupie | dopisz przez `jq` |
 | `unable to open database file` | katalog `-o` nie istnieje | `mkdir -p` |
+| `ValueError: db file already exists` | `datasette.db` w katalogu `-o` już jest; polecenie go nie nadpisuje | nowy katalog `-o` albo usunięcie starej bazy przez kosz |
 | serwer nie działa | polecenie tylko przygotowuje pliki | `datasette … -p <port>` na czas pokazu, nie na stałe |
 
 ## Pliki paczki
@@ -82,6 +94,8 @@ tail -1 blad.txt
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
+| `references/przygotowanie-i-sprawdzenie.md` | gdy konwersja kończy się błędem, typy lub `rowid` w bazie zaskakują albo trzeba sprawdzić wynik trybem `--get` przed publikacją |
+| `scripts/przygotuj-katalog.sh` | gdy trzeba bezpiecznie utworzyć katalog wynikowy: odmawia nadpisania bazy i wypisuje tabele z liczbami wierszy |
 
 ---
 

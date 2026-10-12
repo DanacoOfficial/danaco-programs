@@ -97,8 +97,9 @@ sdkmanager --list_installed 2>/dev/null | grep -oE 'ndk/[0-9.]+|platforms/androi
 # oczekiwane: platforms/android-36
 ```
 
-Pierwsze polecenie `adb` uruchamia demona na porcie 5037; po pracy `adb kill-server`, żeby nie
-blokował innych sesji. `sdkmanager` wypisuje ostrzeżenia Javy o preferencjach i propozycję
+Nakładka `bin/adb` zatrzymuje demona (port 5037) po poleceniu, jeśli to właśnie to wywołanie go uruchomiło;
+demon zostaje przy `connect`, `pair`, `forward`, `reverse`, `start-server`, `mdns`, `tcpip` i z `ADB_ZOSTAW_DEMONA=1` —
+w takim razie po pracy `adb kill-server`, żeby nie blokował innych sesji. `sdkmanager` wypisuje ostrzeżenia Javy o preferencjach i propozycję
 aktualizacji Android CLI — ignoruj je.
 
 ## Praca z urządzeniem

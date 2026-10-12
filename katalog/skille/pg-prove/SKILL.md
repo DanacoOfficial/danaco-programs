@@ -22,7 +22,7 @@ wiersze, czy migracja dała właściwe typy i indeksy.
 
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
-| polecenie | `pg_prove` → `/danaco-nexus/danaco-programs/bin/pg_prove` (Perl, App::Prove) |
+| polecenie | `pg_prove` → `/danaco-nexus/danaco-programs/bin/pg_prove` (nakładka na `/usr/bin/pg_prove`, Perl, App::Prove) |
 | wersja | pg_prove 3.37, pgTAP 1.3 (`SELECT pgtap_version()`), PostgreSQL 18.6 (`initdb`, `pg_ctl`, `psql`, `createdb`) |
 | pgTAP | **nie** jako rozszerzenie: `CREATE EXTENSION pgtap` zawiedzie; funkcje ładuje się plikiem `/danaco-nexus/danaco-programs/kod/pgtap/program/sql/pgtap.sql` raz na bazę |
 | połączenie | opcje `-h -p -U -d` albo zmienne `PGHOST PGPORT PGUSER PGDATABASE` |
@@ -101,8 +101,8 @@ pg_prove -Q -r --ext .sql testy/
 ```
 
 Bez `--ext .sql` pliki `.sql` są pomijane (`Result: NOTESTS`), a bez `-r` podkatalogi.
-`--dry` wypisuje pliki, które by się uruchomiły. `-a` (archiwum TAP) nie działa na tym serwerze:
-brak modułu Perla TAP::Harness::Archive; surowe TAP do CI zapisuj `pg_prove -v … > wynik.tap`.
+`--dry` wypisuje pliki, które by się uruchomiły. `-a wynik.tgz` (archiwum TAP dla CI) działa: nakładka
+`bin/pg_prove` dodaje do `PERL5LIB` moduły z `testy/pg-prove-moduly/perl5` (TAP::Harness::Archive, YAML::Tiny).
 
 ### Testy xUnit w bazie: `runtests()`
 

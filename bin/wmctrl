@@ -1,1 +1,32 @@
-/usr/bin/wmctrl
+#!/bin/bash
+# wmctrl 1.07: -l i -L padają (kod 139), gdy żadne okno nie ma WM_CLIENT_MACHINE (okna Tk, część Javy i Electrona);
+# wtedy nakładka wypisuje listę w tym samym układzie z _NET_CLIENT_LIST (xprop, xdotool), a hosta zastępuje „N/A”.
+blad=$(mktemp)
+trap 'rm -f "$blad"' EXIT
+wyjscie=$(/usr/bin/wmctrl "$@" 2> "$blad")
+kod=$?
+if [ "$kod" -ne 139 ]; then
+  [ -n "$wyjscie" ] && printf '%s\n' "$wyjscie"
+  cat "$blad" >&2
+  exit "$kod"
+fi
+lista=0 geometria=0 inne=0
+for a in "$@"; do
+  case "$a" in
+    -l) lista=1 ;;
+    -G) geometria=1 ;;
+    -x | -p | -L) inne=1 ;;
+  esac
+done
+# tryb awaryjny obsługuje tylko -l i -l -G; z -x, -p lub -L zwracamy błąd programu zamiast listy bez żądanych kolumn
+{ [ "$lista" -eq 1 ] && [ "$inne" -eq 0 ]; } || { echo "wmctrl: zakończony naruszeniem ochrony pamięci" >&2; exit "$kod"; }
+for id in $(xprop -root _NET_CLIENT_LIST | sed -n 's/.*# //p' | tr -d ','); do
+  pulpit=$(xprop -id "$id" _NET_WM_DESKTOP 2> /dev/null | sed -n 's/.* = //p')
+  tytul=$(xdotool getwindowname "$id" 2> /dev/null)
+  if [ "$geometria" -eq 1 ]; then
+    eval "$(xdotool getwindowgeometry --shell "$id")"
+    printf '0x%08x %2s %-5s %-5s %-5s %-5s N/A %s\n' "$id" "${pulpit:--1}" "$X" "$Y" "$WIDTH" "$HEIGHT" "$tytul"
+  else
+    printf '0x%08x %2s N/A %s\n' "$id" "${pulpit:--1}" "$tytul"
+  fi
+done

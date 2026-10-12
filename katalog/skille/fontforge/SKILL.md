@@ -129,6 +129,18 @@ bash $SKILL_DIR/scripts/podglad-kroju.sh marka.otf probka.png 64
 Pochylenie i zwężenie nie psują konturów (kontrola nie zgłasza samoprzecięć); zmiana grubości `--grubosc` tak,
 dlatego przepis jej nie używa. Obejrzyj `probka.png`: skos wspólny dla liter i cyfr, akcenty nad literami.
 
+### Pary kerningu dopisane do kroju i sprawdzone hb-shape
+
+```bash przepis
+K=/danaco-nexus/danaco-programs/zasoby/kroje/fontshare/satoshi/Satoshi-Regular.otf
+fontforge -lang=py -script $SKILL_DIR/scripts/dodaj-pary-kerningu.py $K pary.otf T,y,-70 V,a,-30 2>/dev/null
+hb-shape $K "Ty"
+hb-shape pary.otf "Ty"
+# oczekiwane: zapisano pary.otf: par 2
+# oczekiwane: [T=0+503|y=1+471]
+# oczekiwane: [T=0+433|y=1+471]
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -157,6 +169,8 @@ glifu do SVG → `inkscape` (znak marki); `hb-view` przed i po edycji.
 | `scripts/konwertuj_wsadowo.py` | konwersja całego katalogu OTF i TTF do WOFF2, TTF albo OTF |
 | `references/edycja-i-naprawa.md` | tabela API, dodanie glifu, autohinting, eksport glifu, naprawa konturów, odczyt bitów walidacji i metryk |
 | `references/kroje-pochodne-i-glify-wlasne.md` | krój marki z wariantu i znak firmowy jako glif: koncepcja, granice zmian, ocena obrazem |
+| `references/kerning-i-ligatury.md` | gdy trzeba poprawić pary liter w logotypie, dodać ligaturę albo naprawić luki po zwężeniu kroju |
+| `scripts/dodaj-pary-kerningu.py` | dopisanie par kerningu w nowej tabeli GPOS jednym poleceniem |
 | `scripts/wariant-kroju.py` | pochylenie, zwężenie i nowa nazwa rodziny z czyszczeniem konturów |
 | `scripts/glif-z-svg.py` | kontur z SVG jako nowy glif w obszarze prywatnym Unicode |
 | `scripts/podglad-kroju.sh` | próbka kroju z polskimi znakami i znakiem własnym do PNG, do oględzin |

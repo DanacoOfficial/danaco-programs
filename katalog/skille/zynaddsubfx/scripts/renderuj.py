@@ -6,6 +6,8 @@ Akord: renderuj.py --xiz BRZMIENIE.xiz --nuty 60,64,67 --czas 2 --wyjscie akord.
 Sekwencja: renderuj.py --xiz BRZMIENIE.xiz --plik nuty.json --wyjscie melodia.wav
 Plik nuty.json to lista [start_s, czas_s, kanał, nuta, głośność]. Dodatkowe części: --czesc 1=BRZMIENIE.xiz
 (część N słucha kanału N). Render trwa tyle, ile nagranie.
+Efekty i dowolne parametry OSC przed nagraniem: --osc /sysefx0/efftype=1 --osc /Psysefxvol0/part0=127
+(wartość bez kropki to liczba całkowita, z kropką zmiennoprzecinkowa, True/False logiczna, reszta tekst).
 """
 import argparse
 import json
@@ -25,6 +27,19 @@ def zdarzenia(nuty):
     return sorted(wlaczenia + wylaczenia, key=lambda z: (z[0], z[1]))
 
 
+def wartosc_osc(tekst):
+    if tekst in ("True", "False"):
+        return tekst == "True"
+    try:
+        return int(tekst)
+    except ValueError:
+        pass
+    try:
+        return float(tekst)
+    except ValueError:
+        return tekst
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--xiz", required=True, help="brzmienie części 0")
@@ -32,6 +47,7 @@ def main():
     a.add_argument("--nuty", help="akord: numery MIDI po przecinku")
     a.add_argument("--czas", type=float, default=2.0, help="czas trzymania akordu w sekundach")
     a.add_argument("--plik", help="JSON z listą [start, czas, kanał, nuta, głośność]")
+    a.add_argument("--osc", action="append", default=[], help="ŚCIEŻKA=WARTOŚĆ wysłane przed nagraniem (powtarzalne)")
     a.add_argument("--glosnosc", type=int, default=100)
     a.add_argument("--wyjscie", required=True)
     a.add_argument("--port", type=int, default=47312)
@@ -57,6 +73,9 @@ def main():
             z("/load_xiz", int(numer), os.path.abspath(sciezka))
             z(f"/part{numer}/Penabled", True)
             z(f"/part{numer}/Prcvchn", int(numer))
+        for wpis in a.osc:
+            sciezka, wartosc = wpis.split("=", 1)
+            z(sciezka, wartosc_osc(wartosc))
         time.sleep(1)
         z("/HDDRecorder/preparefile", wyj)
         z("/HDDRecorder/start")

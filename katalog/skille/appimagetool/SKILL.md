@@ -25,7 +25,7 @@ i dokleja przed nim runtime — mały statyczny program, który przy starcie mon
 | wersja | `appimagetool, continuous build (git version 8c8c91f), build 295` |
 | runtime | bez `--runtime-file` pobierany przy **każdej** budowie z gałęzi `continuous` GitHuba |
 | FUSE | brak dla kont (`fusermount: mount failed: Permission denied`) — wynik uruchamiaj z `--appimage-extract-and-run` |
-| `-l` / `--list` | nie działa w tej wersji („To be implemented”) — zawartość sprawdzaj przez `--appimage-extract` |
+| `-l` / `--list` | sam program: „To be implemented”; nakładka `bin/appimagetool` (12.10.2026) liczy początek obrazu z nagłówka ELF i wypisuje listę przez `unsquashfs -l`, bez uruchamiania AppImage |
 
 Kiedy co innego: zebranie bibliotek ELF, `.desktop`, ikony i `RUNPATH` do AppDir — `linuxdeploy`
 (ma też wyjście `--output appimage`); pakiety systemowe `.deb`, `.rpm`, `.apk` — `nfpm`; Flatpak —
@@ -97,14 +97,16 @@ ARCH=x86_64 appimagetool -n --runtime-file rt --exclude-file wykluczenia.txt D.A
 ./D.AppImage --appimage-offset
 ./D.AppImage --appimage-extract >/dev/null && ls squashfs-root
 ls squashfs-root/usr/bin | grep -c log || true
+appimagetool -l D.AppImage | grep -x 'squashfs-root/AppRun'
 # oczekiwane: 944632
 # oczekiwane: AppRun
 # oczekiwane: demo.desktop
 # oczekiwane: 0
+# oczekiwane: squashfs-root/AppRun
 ```
 
 `--appimage-extract [wzorzec]` rozpakowuje obraz do `squashfs-root/` w bieżącym katalogu —
-to jedyny sposób przejrzenia zawartości na tym serwerze. `--exclude-file` wyklucza pliki wzorcami
+to sposób na wyciągnięcie plików; samą listę daje `appimagetool -l PLIK.AppImage`. `--exclude-file` wyklucza pliki wzorcami
 mksquashfs względnymi wobec AppDir (`usr/bin/*.log`; sam `*.log` nie działa w podkatalogach).
 Plik `.appimageignore` jest czytany z **bieżącego katalogu**, nie z AppDir.
 
@@ -140,7 +142,7 @@ ARCH=x86_64 appimagetool -n --runtime-file runtime-x86_64 --comp xz AppDir A.App
 | `Downloading runtime file from …/continuous/…`, budowa wisi lub pada | brak `--runtime-file` | `scripts/runtime-lokalny.sh` i `--runtime-file` |
 | u klienta `GLIBC_2.xx not found` | binarki i biblioteki z nowszego systemu | zbuduj AppDir na najstarszej wspieranej dystrybucji (`linuxdeploy` w kontenerze) |
 | aplikacja bierze biblioteki systemowe zamiast dołączonych | AppDir składany ręcznie, bez `RUNPATH` | `linuxdeploy` ustawia `RUNPATH $ORIGIN/../lib` |
-| `-l` wypisuje „To be implemented” | funkcja niezaimplementowana w tej wersji | `--appimage-extract` i `ls squashfs-root` |
+| `-l` wypisywało „To be implemented” | funkcja niezaimplementowana w programie; od 12.10.2026 obsługuje ją nakładka (ELF + `unsquashfs`) | `appimagetool -l PLIK.AppImage`; wyciągnięcie plików: `--appimage-extract` |
 
 ## Pliki paczki
 

@@ -115,7 +115,7 @@ trafia do domyślnego Node 26.
 | `NODE_MODULE_VERSION 147 … requires 137` | `node_modules` z `npm` (Node 26) uruchomione w `node24` | usuń `node_modules`, `npm24 ci` |
 | `EBADENGINE` przy instalacji | `npm` (Node 26) zamiast `npm24` | `npm24` |
 | skrypt z `#!/usr/bin/env node` działa na 26 | `PATH` bez Node 24 | `node24 plik.js` albo `npm24 exec` |
-| aplikacja Ghost nie wstaje | Node 26 albo brak `HOME` dla Ghost-CLI | `ghost` z `HOME="$TMPDIR/ghost-home"` (paczka `ghost`) |
+| aplikacja Ghost nie wstaje | Node 26 albo zamknięty `HOME` dla Ghost-CLI | nakładka `ghost` sama przestawia `HOME` na katalog konta (`ghost-dom`); wołaj `ghost` po nazwie (paczka `ghost`) |
 
 ---
 

@@ -70,7 +70,7 @@ Z konfiguracji (`skip=`) pomijane są m.in. katalogi `HTML/`, pliki tymczasowe i
 `htags` generuje z indeksu statyczny serwis HTML w katalogu `HTML/` (`index.html`, `files.html`, `defines.html`,
 strony źródeł z odnośnikami do definicji i odwołań). Nie potrzebuje serwera: otwierasz `HTML/index.html`. Opcje:
 `-a` (alfabetyczny wykaz), `-f` (wyszukiwanie przez CGI, wymaga serwera WWW), `-F` (przeglądanie plików), `--tree-view`.
-Na tym serwerze program ostrzega, że nie znajduje `style.css` w zaszytej ścieżce `/usr/share/global/gtags`; HTML mimo to powstaje.
+Program ma zaszytą ścieżkę `/usr/share/global/gtags/style.css`, której na serwerze nie ma, i bez poprawki kończy się kodem 1; nakładka `bin/htags` dokłada `style.css` z katalogu programu do wyniku.
 
 ## 5. Dobór narzędzia
 

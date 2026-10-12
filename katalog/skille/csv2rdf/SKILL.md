@@ -78,6 +78,15 @@ import rdflib; g = rdflib.Graph().parse('o.nt'); print(g.query(open('typy.rq').r
 # oczekiwane: "31"^^<http://www.w3.org/2001/XMLSchema#integer>
 ```
 
+### Turtle zamiast N-Triples dla danych z wielowierszowymi komórkami
+
+```bash przepis
+printf 'id,uwagi\n1,"linia 1\nlinia 2"\n' > u.csv
+bash "$SKILL_DIR/scripts/csv-do-turtle.sh" u.csv http://p.pl/o/ http://p.pl/w/ http://p.pl/Osoba | grep -E '^<http|ns1:id'
+# oczekiwane: <http://p.pl/o/0> a <http://p.pl/Osoba>
+# oczekiwane: ns1:id "1"
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -86,6 +95,13 @@ import rdflib; g = rdflib.Graph().parse('o.nt'); print(g.query(open('typy.rq').r
 | wszystkie wartości `"31"` jako napisy | csv2rdf nie typuje | `CONSTRUCT` z `xsd:integer`, albo CSVW (`csvw2json`) |
 | `TypeError` przy `-i` lub `-l` | usterka tej wersji | numeracja automatyczna, etykiety przez SPARQL |
 | właściwość `aB` z nagłówka `a b` | nagłówek zamieniany na camelCase | nagłówki bez spacji i polskich znaków przed konwersją |
+
+## Pliki paczki
+
+| Plik | Kiedy sięgnąć |
+|---|---|
+| `references/zachowanie-i-bledy.md` | gdy nagłówki, puste lub wielowierszowe komórki, ustawienia domyślne albo błędy wejścia wymagają wyjaśnienia |
+| `scripts/csv-do-turtle.sh` | gdy dane mogą mieć znaki nowego wiersza w komórkach i potrzebny jest poprawny Turtle |
 
 ---
 

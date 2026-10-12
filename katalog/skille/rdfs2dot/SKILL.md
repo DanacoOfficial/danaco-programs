@@ -92,6 +92,16 @@ rdfs2dot rdfs.ttl 2>/dev/null | grep -o 'label="pracujeW"'
 
 Właściwość `imie` nadal nie ma krawędzi ani pola, bo nie ma `rdfs:range`.
 
+### Lista braków w schemacie
+
+```bash przepis
+PY=/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python
+$PY -I "$SKILL_DIR/scripts/braki-w-schemacie.py" "$SKILL_DIR/assets/g.ttl" || echo "kod=$?"
+# oczekiwane: owl:Class bez rdfs:Class (2)
+# oczekiwane: właściwości bez rdfs:range (1)
+# oczekiwane: kod=1
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -107,6 +117,8 @@ Właściwość `imie` nadal nie ma krawędzi ani pola, bo nie ma `rdfs:range`.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `assets/g.ttl` | mała ontologia OWL z instancjami — pokazuje, co rdfs2dot pomija |
+| `references/diagnoza-schematu.md` | gdy diagram jest pusty lub niepełny albo przed rysowaniem trzeba sprawdzić kompletność deklaracji RDFS |
+| `scripts/braki-w-schemacie.py` | gdy trzeba wypisać deklaracje OWL bez RDFS oraz właściwości bez domeny lub zakresu |
 
 ---
 

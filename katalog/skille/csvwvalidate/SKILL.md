@@ -75,6 +75,17 @@ csvwvalidate -l sklep-metadata.json
 # oczekiwane: OK
 ```
 
+### Skrócony raport błędów
+
+```bash przepis
+bash "$SKILL_DIR/scripts/dane-wzorcowe.sh"
+printf 'id,imie,wiek,miasto\n4,Ewa,-5,Łódź\n' > ludzie.csv
+bash "$SKILL_DIR/scripts/raport-bledow.sh" ludzie-metadata.json || echo "kod=$?"
+# oczekiwane: value must be >= 0
+# oczekiwane: wynik: błąd wartości
+# oczekiwane: kod=1
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -92,6 +103,8 @@ wiersza i regułę, nie cały komunikat.
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `scripts/dane-wzorcowe.sh` | gdy potrzebny wzór: tworzy w bieżącym katalogu `ludzie.csv`, `zamowienia.csv`, `ludzie-metadata.json` (jedna tabela z `minimum` i `primaryKey`) i `sklep-metadata.json` (grupa z kluczem obcym `klient` → `ludzie.id`) |
+| `references/diagnoza-wynikow.md` | gdy `FAIL` wymaga wyjaśnienia, wynik `OK` budzi wątpliwość albo trzeba opisać błąd klientowi: komunikaty, kody, przypadki przepuszczone |
+| `scripts/raport-bledow.sh` | gdy potrzebny skrócony raport: `csvwvalidate -v` bez opisu `Datatype(…)`, z klasą błędu i zachowanym kodem wyjścia |
 
 ---
 

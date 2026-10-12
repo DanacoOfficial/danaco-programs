@@ -15,8 +15,8 @@ metadata:
 
 pdftk składa operację z jednego wywołania: wejścia (z uchwytami i hasłami), jedna operacja,
 `output` i opcje wyjścia. Każde wywołanie przepisuje plik — rób wszystkie operacje przed podpisem
-cyfrowym. Najważniejsza pułapka: `fill_form` gubi polskie litery w wyglądzie pól, więc formularze
-z polskimi danymi wypełniaj skryptem paczki.
+cyfrowym. Nakładka `bin/pdftk` przy `fill_form` dopisuje `replacement_font` z osadzonym krojem DejaVu Sans,
+dzięki czemu pola mają polskie litery; opcję wyłączysz zmienną `PDFTK_BEZ_CZCIONKI=1` albo własnym `replacement_font`.
 
 ## Na tym serwerze
 
@@ -104,19 +104,19 @@ z dwóch przebiegów podajnika: `pdftk A=nieparzyste.pdf B=parzyste.pdf shuffle 
 pdftk f.pdf dump_data_fields_utf8 | grep -E 'FieldName|FieldStateOption'
 cp "$SKILL_DIR/assets/dane.xfdf" .
 pdftk f.pdf fill_form dane.xfdf output pdftk.pdf flatten
-pdftotext pdftk.pdf - | grep -E 'aneta|Gda' | sed 's/^/pdftk: /'
+pdftotext pdftk.pdf - | grep -E 'Żaneta|Gdańsk' | sed 's/^/pdftk: /'
 printf '{"imie": "Żaneta Łęcka", "miasto": "Gdańsk", "zgoda": "/Yes"}' > dane.json
 python-dokumenty-2 "$SKILL_DIR/scripts/wypelnij-formularz.py" f.pdf dane.json dobry.pdf --plaski
 pdftotext dobry.pdf - | grep -E 'Żaneta|Gdańsk' | sed 's/^/skrypt: /'
 # oczekiwane: FieldName: zgoda
 # oczekiwane: FieldStateOption: Yes
-# oczekiwane: pdftk: Gdask
+# oczekiwane: pdftk: Żaneta Łęcka
+# oczekiwane: pdftk: Gdańsk
 # oczekiwane: skrypt: Żaneta Łęcka
 # oczekiwane: skrypt: Gdańsk
 ```
 
-`fill_form` zapisuje poprawne wartości, ale rysuje je krojem bez polskich liter („Gdask”, „aneta
-Łcka”). Skrypt ustawia wartości przez pypdf, a wygląd tworzy `pdftk … flatten`. Wartość pola wyboru
+Formularz zwykle używa kroju Helvetica (WinAnsi) bez polskich glifów: sam `fill_form` zapisywał wartości, ale rysował je jako „Gdask”, „aneta Łcka”, a `need_appearances` nie pomagało (poppler: „couldn't find a font for character”). Nakładka `bin/pdftk` dopisuje więc do `fill_form` opcję `replacement_font` z `zasoby/kroje/systemowe/truetype/dejavu/DejaVuSans.ttf` i `pdftotext` daje „Żółć gęślą jaźń” (naprawione 2026-10-12, działa z `flatten` i bez). Skrypt `wypelnij-formularz.py` zostaje dla formularzy wymagających kontroli nazw pól i dla innego kroju: ustawia wartości przez pypdf, a wygląd tworzy `pdftk … flatten`. Wartość pola wyboru
 odczytaj z `FieldStateOption` (`Yes`, `On`, `1`, `Tak` zależnie od formularza). `flatten` zamienia pola
 w treść — wersja do wysyłki i archiwum.
 
@@ -138,7 +138,7 @@ albo zmienna z pliku 600. Do AES-256 użyj `qpdf --encrypt … 256`.
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| brak ż, ł, ś, ń w wypełnionym formularzu | wygląd pól rysowany krojem bez polskich liter | `scripts/wypelnij-formularz.py --plaski` |
+| brak ż, ł, ś, ń w wypełnionym formularzu | wywołanie z `PDFTK_BEZ_CZCIONKI=1` albo własnym `replacement_font`, bez kroju z polskimi glifami | zwykłe `fill_form` przez nakładkę (DejaVu Sans) albo `scripts/wypelnij-formularz.py --plaski` |
 | polskie znaki zepsute w metadanych | `update_info`, `dump_data` bez `_utf8` | warianty `_utf8` |
 | pole wyboru się nie zaznacza | wartość inna niż `FieldStateOption` | odczytaj dopuszczalne wartości |
 | `expecting "output" keyword` | `dump_data fields` ze spacją, brak `output` | `dump_data_fields_utf8`, kolejność argumentów |

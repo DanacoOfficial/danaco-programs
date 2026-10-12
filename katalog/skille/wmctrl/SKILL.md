@@ -25,7 +25,7 @@ wmctrl.
 | polecenie | `wmctrl` → `bin/wmctrl` → `/usr/bin/wmctrl` (pakiet `wmctrl` 1.07+git20240228) |
 | menedżer okien | `openbox` 3.6.1: 4 pulpity, ramki okien, gotowy po ok. 0,3 s |
 | ekran | własny Xvfb (`scripts/ekran.sh`); wspólny `:99` wymaga grupy `ekran` |
-| błąd wersji | `-l` i `-L` padają (kod 139), gdy żadne okno nie ma `WM_CLIENT_MACHINE` — okna Tk go nie mają; obejście `scripts/lista-okien.sh` |
+| błąd wersji | `-l` pada w programie (kod 139), gdy żadne okno nie ma `WM_CLIENT_MACHINE` (okna Tk); nakładka `bin/wmctrl` łapie awarię i wypisuje listę z `_NET_CLIENT_LIST` w tym samym układzie (host „N/A”) |
 | komunikaty | po polsku (`opcja musi mieć argument`) przy `LANG=pl_PL.UTF-8` |
 
 Kiedy co innego: klik, tekst i skróty w oknie — `xdotool`; zrzut i nagranie — `import`, `ffmpeg -f
@@ -76,18 +76,20 @@ ustawia ramkę. `-1` w `-e` zostawia daną wartość bez zmian.
 . "$SKILL_DIR/scripts/ekran.sh" 1024x768x24 > /dev/null; . "$SKILL_DIR/scripts/menedzer.sh" > /dev/null
 (timeout 30 python3 "$SKILL_DIR/scripts/formularz.py" w.txt) &
 timeout 10 xdotool search --sync --name "Formularz testowy" > /dev/null
-wmctrl -l > l.txt 2>&1 || echo "wmctrl -l: kod=$?"
+wmctrl -l; echo "wmctrl -l: kod=$?"
+wmctrl -l -G
 bash "$SKILL_DIR/scripts/lista-okien.sh"
 wmctrl -r "Formularz" -e 0,100,100,-1,-1 && echo "przesunięcie działa"
 menedzer_stop; ekran_stop
-# oczekiwane: wmctrl -l: kod=139
+# oczekiwane: wmctrl -l: kod=0
 # oczekiwane: Formularz testowy
 # oczekiwane: przesunięcie działa
 ```
 
-wmctrl 1.07 pada przy wypisywaniu listy (`-l`, `-L`), gdy żadne okno nie ma właściwości
-`WM_CLIENT_MACHINE` (Tk, część aplikacji Java i Electron). Działania na oknie (`-r`, `-a`, `-c`)
-działają. `lista-okien.sh` czyta listę z `_NET_CLIENT_LIST` przez `xprop` i `xdotool`.
+wmctrl 1.07 pada przy wypisywaniu listy (`-l`), gdy żadne okno nie ma właściwości
+`WM_CLIENT_MACHINE` (Tk, część aplikacji Java i Electron). Nakładka `bin/wmctrl` wykrywa tę awarię
+(kod 139) i wypisuje listę z `_NET_CLIENT_LIST` przez `xprop` i `xdotool`, także z `-G`; kolumna hosta
+ma wtedy „N/A”. `-x`, `-p` i `-L` w trybie awaryjnym nie są obsługiwane — użyj `lista-okien.sh`.
 
 ### Maksymalizacja, tytuł, pulpit i zamknięcie
 
@@ -116,7 +118,7 @@ albo odmówić, więc skutek sprawdzaj. Pulpity liczone są od zera (`-d` pokazu
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | `Cannot get client list properties`, kod 1 | brak menedżera okien | `. scripts/menedzer.sh` |
-| `Naruszenie ochrony pamięci`, kod 139 przy `-l`/`-L` | żadne okno nie ma `WM_CLIENT_MACHINE` | `scripts/lista-okien.sh`; działania `-r` działają |
+| `Naruszenie ochrony pamięci`, kod 139 przy `-L`, `-x`, `-p` | żadne okno nie ma `WM_CLIENT_MACHINE`; nakładka naprawia tylko `-l` i `-l -G` | `scripts/lista-okien.sh`; działania `-r` działają |
 | zmienione nie to okno | dopasowanie fragmentu tytułu, pierwsze trafienie | `-F` albo `-i -r 0xID` |
 | pozycja inna niż w `-e` | ramka menedżera | licz przesunięcie ramki albo czytaj `-G` po zmianie |
 | tytuł `N/A` na liście | aplikacja zapisała tytuł z polskimi literami tylko w starym `WM_NAME` (np. `xmessage`) | wskazuj okno `-x` klasą albo `-i` identyfikatorem |

@@ -36,7 +36,7 @@ Szablon `whisper` (transformers.js i Whisper w przeglądarce) wymaga pobierania 
 
 ## Zachowanie CLI, które trzeba znać
 
-- `create` kończy się kodem 0 także wtedy, gdy nic nie zrobił: przy nazwie z odstępem lub polskim znakiem, przy istniejącym katalogu i przy nieznanym szablonie (ten ostatni drukuje listę szablonów, dwa pierwsze nie wypisują niczego). Zawsze sprawdzaj, czy powstał `NAZWA/package.json`. `scripts/nowy-projekt.sh` robi to za Ciebie.
+- `create` kończy się kodem 0 także wtedy, gdy nic nie zrobił: przy nazwie z odstępem lub polskim znakiem, przy istniejącym katalogu i przy nieznanym szablonie (ten ostatni drukuje listę szablonów, dwa pierwsze nie wypisują niczego). Zawsze sprawdzaj, czy powstał `NAZWA/package.json`. `scripts/nowy-projekt.sh` robi to za Ciebie. Od 12.10.2026 nakładka `bin/pwabuilder` zwraca w tych przypadkach kod 1 z komunikatem (sprawdza `package.json` projektu); samo CLI `pwa` nadal milczy.
 - Nazwa projektu to litery, cyfry, `-` i `_`.
 - `build` poza katalogiem projektu drukuje `Cannot execute build because the current working directory is not a valid PWA Starter template`, także z kodem 0.
 - `create` zapisuje plik konfiguracji w katalogu domowym; nakładka serwera przestawia go na katalog konta, więc zamknięty `~` nie przeszkadza.

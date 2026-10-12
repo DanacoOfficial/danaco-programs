@@ -97,10 +97,24 @@ print(modele.Klienci.select().count())"
 # oczekiwane: 1
 ```
 
+### Kontrola modeli przed użyciem
+
+```bash przepis
+python3 -c "
+import sqlite3; c = sqlite3.connect('k.db')
+c.executescript('create table a(id integer primary key autoincrement, x double); create table b(x text);')"
+bash "$SKILL_DIR/scripts/kontrola-modeli.sh" k.db
+# oczekiwane: modele: 3
+# oczekiwane: A x = UnknownField(null=True)  # double
+# oczekiwane: sqlite_sequence
+```
+
 ## Pliki paczki
 
 - `references/praca-z-modelami.md` — ścieżka bazy w modelach, mapowanie typów i kluczy, zapytania, ponowne generowanie; sięgnij, gdy modele trafiają do kodu projektu.
 - `scripts/generuj-modele.sh` — generuje modele i podmienia zaszytą ścieżkę bazy na odroczoną (`SqliteDatabase(None)`).
+- `references/mapowanie-typow-i-nazw.md` — mapowanie typów SQLite na pola Peewee, nazwy klas i pól, tabele bez klucza, `sqlite_sequence`, wartości domyślne; sięgnij, gdy baza ma nietypowe typy lub nazwy.
+- `scripts/kontrola-modeli.sh` — wypisuje pola o nieznanym typie, tabele bez klucza głównego i ostrzeżenie o `sqlite_sequence`.
 
 ## Weryfikacja wyniku
 

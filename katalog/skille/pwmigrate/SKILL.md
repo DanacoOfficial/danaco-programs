@@ -130,6 +130,20 @@ pwmigrate s.db status || echo "oryginał bez zmian, kod=$?"
 | `assets/migracja-z-bledem.py` | wzór ręcznej migracji z `up` i `down`; pokazuje wycofanie całości przy błędzie |
 | `references/operacje-migratora.md` | wszystkie operacje migratora, migracje danych, ograniczenia `down` i `alter_column_type` na SQLite |
 | `scripts/proba-migracji.sh` | cykl up-down-up na tymczasowej kopii bazy z porównaniem liczby wierszy |
+| `references/istniejaca-baza.md` | gdy projekt przejmuje bazę z danymi: migracja początkowa i `fake`, skutki `up` i `down`, indeks na kluczu obcym, bramka w CI |
+| `scripts/punkt-startowy.sh` | gdy trzeba jednym poleceniem wprowadzić pwmigrate do istniejącej bazy SQLite (modele, `initial`, `fake`, status, `diff`) |
+
+### Punkt startowy w istniejącej bazie
+
+```bash przepis
+python3 -c "import sqlite3; c=sqlite3.connect('stara.db'); c.executescript('create table klienci(id integer primary key, nazwa text not null); insert into klienci(nazwa) values (\'A\');')"
+bash "$SKILL_DIR/scripts/punkt-startowy.sh" stara.db
+bash "$SKILL_DIR/scripts/punkt-startowy.sh" stara.db || echo "kod=$?"
+# oczekiwane: faked: 0001_initial
+# oczekiwane: [x] 0001_initial
+# oczekiwane: modele.py już istnieje
+# oczekiwane: kod=1
+```
 
 ## Pułapki
 

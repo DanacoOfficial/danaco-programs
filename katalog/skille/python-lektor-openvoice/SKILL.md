@@ -25,7 +25,8 @@ zgodą osoby, do której głos należy.
 | polecenie | `python-lektor-openvoice` → `/danaco-nexus/danaco-programs/bin/python-lektor-openvoice` (interpreter Python 3.12 z torch 2.14 CPU) |
 | model | `/danaco-nexus/danaco-programs/modele/lektor/openvoice-v2/converter` |
 | kod OpenVoice | `/danaco-nexus/danaco-programs/dzwiek/lektor/openvoice/program` (w `PYTHONPATH` nakładki) |
-| skrypt | `scripts/openvoice_barwa.py` |
+| skrypt | `scripts/porownaj-barwe.py` | po konwersji: różnica długości źródła i wyniku oraz mediana F0 źródła, wzorca i wyniku (uruchamiany przez `python-dzwiek`) |
+| `scripts/openvoice_barwa.py` |
 | czas | nagranie 8 s w około 3 s (ładowanie modelu liczone osobno) |
 | zapis | WAV 22,05 kHz mono |
 
@@ -117,6 +118,22 @@ bash $SKILL_DIR/scripts/ocena-dzwieku.sh wzorzec.wav mowa || echo "kod=$?"
 Przepis sprawdza skrypt oceny na sztucznej, zbyt cichej próbce; przy prawdziwym wzorcu uwagi oznaczają, że próbkę trzeba poprawić
 przed konwersją.
 
+### Pomiar zmiany barwy
+
+```bash przepis
+# limit: 600
+Z=/danaco-nexus/danaco-programs/modele/lektor/kokoro-82m/samples/af_heart_0.wav
+W=/danaco-nexus/danaco-programs/modele/lektor/f5tts-pl-marek/samples/sample_szymborska.wav
+OMP_NUM_THREADS=4 nice -n 19 python-lektor-openvoice $SKILL_DIR/scripts/openvoice_barwa.py --zrodlo $Z --wzor $W --wyjscie wynik.wav 2>/dev/null | tail -n 1 | cut -c1-5
+OMP_NUM_THREADS=4 nice -n 19 python-dzwiek $SKILL_DIR/scripts/porownaj-barwe.py $Z $W wynik.wav 2>/dev/null
+# oczekiwane: czas
+# oczekiwane: roznica dlugosci: 0.004 s
+# oczekiwane: odleglosc F0 wyniku od wzorca
+```
+
+Kobiecy głos z próbek Kokoro (F0 około 197 Hz) po konwersji na wzorzec męski ma F0 około 132–135 Hz (kolejne konwersje różnią się o kilka herców). Tabela pomiarów:
+`references/wzorzec-i-ocena.md`.
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -137,6 +154,7 @@ nagranie wejściowe (kontrola ASR `whisperx`), potem zmieniaj barwę.
 |---|---|
 | `references/wzorzec-i-ocena.md` | dobór próbki wzorca, kontrola wyniku miarami i długością, dobór `--tau` |
 | `scripts/ocena-dzwieku.sh` | kontrola próbki wzorca, źródła i wyniku: poziom, przesterowanie, cisza (rodzaj `mowa`) |
+| `scripts/porownaj-barwe.py` | po konwersji: różnica długości źródła i wyniku oraz mediana F0 źródła, wzorca i wyniku (uruchamiany przez `python-dzwiek`) |
 | `scripts/openvoice_barwa.py` | każda zmiana barwy: jedno nagranie, seria, zapisany wektor barwy |
 
 ---

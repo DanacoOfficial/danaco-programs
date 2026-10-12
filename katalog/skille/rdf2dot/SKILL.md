@@ -89,6 +89,17 @@ rdf2dot fragment.ttl 2>/dev/null | grep -c -- '->'
 Duży graf (setki węzłów) jest nieczytelny i `dot` liczy go minutami — rysuj fragment wybrany
 `CONSTRUCT`-em i zapisz zapytanie razem z obrazem.
 
+### Otoczenie zasobu jako obraz
+
+```bash przepis
+PY=/danaco-nexus/danaco-programs/dzwiek/glos/srodowisko/bin/python
+$PY -I "$SKILL_DIR/scripts/fragment-grafu.py" "$SKILL_DIR/assets/g.ttl" http://przyklad.pl/anna 1 > f1.ttl 2> log.txt
+cat log.txt
+bash "$SKILL_DIR/scripts/rdf-do-obrazu.sh" f1.ttl f1.svg turtle LR
+# oczekiwane: # trójek: 4 z 22
+# oczekiwane: zapisano f1.svg (krawędzi: 2)
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -105,6 +116,9 @@ Duży graf (setki węzłów) jest nieczytelny i `dot` liczy go minutami — rysu
 | Plik | Kiedy sięgnąć |
 |---|---|
 | `assets/g.ttl` | mały graf do prób (22 trójki: klasy, dwie osoby, firma z adresem w węźle pustym) |
+| `references/czytelnosc-i-fragmenty.md` | gdy graf ma więcej niż kilkadziesiąt zasobów: struktura DOT, pomiary czasu i rozmiaru, wycinanie fragmentu, potok do obrazu |
+| `scripts/fragment-grafu.py` | gdy trzeba narysować tylko otoczenie jednego zasobu do zadanej głębokości |
+| `scripts/rdf-do-obrazu.sh` | gdy potrzebny jest powtarzalny potok od pliku RDF do SVG lub PNG z krojem i kierunkiem układu |
 
 ---
 

@@ -1,1 +1,27 @@
-/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/AppRun
+#!/bin/bash
+# LMMS 1.2.2 (AppImage): po zakończeniu renderu proces bywa przerywany przy zamykaniu (kod 134 albo 139),
+# choć plik wyniku jest zapisany. Nakładka przy takim kodzie i -o wskazującym plik (lub katalog) zapisany w czasie
+# tego wywołania zwraca 0 z ostrzeżeniem na stderr; w innych przypadkach kod bez zmian.
+znacznik=$(mktemp)
+trap 'rm -f "$znacznik"' EXIT
+wyjscie=
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    -o | --output) wyjscie=${args[i + 1]:-} ;;
+    --output=*) wyjscie=${args[i]#--output=} ;;
+  esac
+done
+/danaco-nexus/danaco-programs/dzwiek/lmms/program/app/AppRun "$@"
+kod=$?
+if { [ "$kod" -eq 134 ] || [ "$kod" -eq 139 ]; } && [ -n "$wyjscie" ]; then
+  if [ -f "$wyjscie" ] && [ -s "$wyjscie" ] && [ "$wyjscie" -nt "$znacznik" -o ! "$wyjscie" -ot "$znacznik" ]; then
+    echo "lmms: przerwany przy zamykaniu (kod $kod), plik $wyjscie zapisany - zwracam 0" >&2
+    exit 0
+  fi
+  if [ -d "$wyjscie" ] && [ -n "$(find "$wyjscie" -type f -size +0 -newer "$znacznik" -print -quit)" ]; then
+    echo "lmms: przerwany przy zamykaniu (kod $kod), pliki w $wyjscie zapisane - zwracam 0" >&2
+    exit 0
+  fi
+fi
+exit "$kod"

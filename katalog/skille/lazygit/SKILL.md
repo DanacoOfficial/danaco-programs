@@ -25,7 +25,7 @@ napisania i sprawdzenia pliku konfiguracji oraz przełożenia operacji na polece
 |---|---|
 | polecenie | `lazygit` → `/danaco-nexus/danaco-programs/bin/lazygit`, wersja 0.65.1, git 2.53.0 |
 | domyślny katalog konfiguracji | `~/.config/lazygit` (`lazygit --print-config-dir`); katalog domowy konta jest zamknięty do zapisu |
-| własna konfiguracja | `-ucd KATALOG` (katalog) i `-ucf PLIK[,PLIK]` (pliki, późniejsze nadpisują); bez `-ucd` start zakłada pusty katalog w `~/.config` |
+| własna konfiguracja | `-ucd KATALOG` (katalog) i `-ucf PLIK[,PLIK]` (pliki, późniejsze nadpisują); nakładka `bin/lazygit` bez `-ucd` sama podaje `$DANACO_KONTO/lazygit` (`~/.config` nie powstaje) |
 | stan programu | `XDG_STATE_HOME` w pamięci konta (`…/danaco-cache/konta/<konto>/local/state`) |
 | pliki tymczasowe | `TMPDIR` konta |
 | bez terminala | start kończy się błędem `open /dev/tty: no such device or address` i kodem 1 |
@@ -35,7 +35,7 @@ napisania i sprawdzenia pliku konfiguracji oraz przełożenia operacji na polece
 1. **Nie uruchamiaj lazygit do pracy agenta.** Bez terminala kończy się błędem, w pseudoterminalu czeka na odpowiedzi
    terminala. Wynik daje `git` (`references/odpowiedniki-git.md`).
 2. **Konfigurację trzymaj poza `~`:** w repozytorium (np. `narzedzia/lazygit.yml`) i wołaj z `-ucd KATALOG_W_TMPDIR
-   -ucf PLIK` (ścieżka bezwzględna, bo `-p` przechodzi do repozytorium przed wczytaniem pliku). Bez `-ucd` lazygit zakłada pusty `~/.config/lazygit`.
+   -ucf PLIK` (ścieżka bezwzględna, bo `-p` przechodzi do repozytorium przed wczytaniem pliku). Bez `-ucd` nakładka podaje katalog konta (`/danaco-nexus/danaco-cache/accounts/<konto>/lazygit`), więc `~` zostaje nietknięty.
 3. **Plik konfiguracji sprawdzisz bez terminala:** błędny plik daje komunikat `The config at … has a validation error`
    z opisem klucza, poprawny dochodzi do błędu terminala (przepisy 3 i 4). Komunikat walidacji pojawia się
    przed jakąkolwiek zmianą w repozytorium.
@@ -190,7 +190,7 @@ lazygit -ucd "$PWD/konf" -ucf narzedzia/lazygit.yml -p /sciezka/repo
 | proces wisi w pseudoterminalu | program czeka na odpowiedzi terminala | przerwij, użyj `git` |
 | `The config at … has a validation error` | zły klucz lub wartość w YAML | popraw według treści komunikatu |
 | delta nie działa po aktualizacji | stary klucz `git.paging.*` | `git.diffRenderers` z `type: stdinFilter` |
-| powstaje `~/.config/lazygit` | start bez `-ucd` | `-ucd KATALOG_W_TMPDIR`; pusty katalog można usunąć przez `rm` |
+| `~/.config/lazygit` nie powstaje, a konfiguracja leży w katalogu konta | nakładka dodaje `-ucd` | własny katalog: `-ucd KATALOG_W_TMPDIR` (ma pierwszeństwo przed nakładką) |
 | commit bez haków niechcący | klawisz `w` zamiast `c` | `z` albo `git reset --soft HEAD~1` |
 | pytanie o aktualizację | `update.method: prompt` | `update: {method: never}` |
 

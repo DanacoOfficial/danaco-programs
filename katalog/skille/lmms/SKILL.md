@@ -328,7 +328,7 @@ Bez ekranu użyj akcji `upgrade` (przepis 9).
 | `--import plik.mid -e` wisi | import wymaga okna | `fluidsynth` dla pliku MIDI |
 | `dump` kończy się błędem ekranu | `dump` wymaga X | `upgrade` |
 | melodia o oktawę za wysoko lub nisko | numeracja klawiszy LMMS nie jest numeracją MIDI | klawisz LMMS = nuta MIDI minus 12 |
-| kod 134 albo 139 po `render`, plik zapisany | LMMS 1.2.2 bywa przerywany przy zamykaniu (10.10.2026 losowo w kilku przepisach) | nie ufaj samemu kodowi: sprawdź długość (`soxi -D`) i poziom (`scripts/pomiar-wyniku.sh`); przy braku pliku powtórz render |
+| kod 134 albo 139 po `render`, plik zapisany | LMMS 1.2.2 bywa przerywany przy zamykaniu (10.10.2026 losowo w kilku przepisach) | od 12.10.2026 nakładka `bin/lmms` przy takim kodzie i zapisanym pliku z `-o` zwraca 0 z ostrzeżeniem na stderr; mimo to sprawdź długość (`soxi -D`) i poziom (`scripts/pomiar-wyniku.sh`); przy braku pliku kod zostaje 134/139 — powtórz render |
 
 ## 10. Mapa: cel i polecenie
 

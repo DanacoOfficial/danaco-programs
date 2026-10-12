@@ -137,11 +137,21 @@ bash $SKILL_DIR/scripts/ocena-dzwieku.sh swish.wav efekt || true
 Skrypt oznacza ciszę na początku „swish” jako uwagę, bo narastanie obwiedni trwa 0,1 s; dla przejść jest to zamierzone,
 dla kliknięcia — błąd. Rodzaje: `efekt`, `muzyka`, `mowa` (inne progi poziomu i ciszy).
 
+### Próba generatora spoza biblioteki
+
+```bash przepis
+python3 -I "$SKILL_DIR/scripts/probuj-ugen.py" BPF ar SZUM 1000 0.3
+python3 -I "$SKILL_DIR/scripts/probuj-ugen.py" NieIstnieje ar 1 || echo "kod=$?"
+# oczekiwane: dźwięk: tak
+# oczekiwane: CISZA
+# oczekiwane: kod=3
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| cisza w całym pliku, brak komunikatów | efekt przed źródłem albo zły numer szyny | źródła `akcja=0`, efekty `akcja=1`; mierz `renderuj.sh` |
+| cisza w całym pliku, brak komunikatów | efekt przed źródłem, zły numer szyny albo nieistniejąca nazwa generatora | źródła `akcja=0`, efekty `akcja=1`; mierz `renderuj.sh` |
 | `SynthDef … not found` | inna nazwa w `/s_new` niż w definicji albo brak `/d_recv` przed nutą | `pt.definicja(sd)` przed nutami |
 | efekt na pliku nic nie słyszy | wejście nie na szynie, którą czyta `In` | `-i 2 -o 2` i `In(2, 2)`; przy innym `-o` użyj `In(o, i)` |
 | nuta nie kończy się | obwiednia z `release_node` bez `/n_set gate 0` | dodaj puszczenie albo użyj `perc` |
@@ -161,6 +171,8 @@ Gęste partytury (tysiące nakładających się nut) wymagają `-n 8192`; nuty z
 | `scripts/ocena-dzwieku.sh` | po renderze: szczyt, RMS, przesterowanie, DC, cisza na początku i końcu z uwagami |
 | `scripts/scsyndef.py` | zawsze przy budowie definicji i partytur; `python3 scsyndef.py demo.osc` zapisuje przykład |
 | `scripts/przyklad-swish.py`, `scripts/przyklad-kolejnosc.py`, `scripts/przyklad-poglos.py` | wzorce do przepisów w tym pliku; kopiuj i przerabiaj |
+| `references/ugeny-spoza-biblioteki.md` | gdy potrzebny jest generator spoza API albo dźwięk wychodzi cichy lub niespodziewanie głośny: sprawdzone wejścia, ciche błędy |
+| `scripts/probuj-ugen.py` | próba jednego generatora z podanymi wejściami: render, RMS, kod 3 przy ciszy |
 | `scripts/renderuj.sh` | render partytury i pomiar wyniku (długość, szczyt, RMS, wykrycie ciszy) |
 | `references/przepisy-rozszerzone.md` | nuty trzymane z puszczeniem klawisza, sonifikacja danych, próbki z bufora, komplet dźwięków interfejsu, UGeny spoza biblioteki |
 

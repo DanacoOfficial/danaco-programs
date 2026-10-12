@@ -158,6 +158,21 @@ ekran_stop
 uruchomiony z `-forever` żyje do zabicia — zatrzymuj go po PID (`vnc.sh stop`), nigdy
 `pkill x11vnc`, bo na koncie działają serwery innych agentów.
 
+### Współrzędne myszy przy -clip
+
+```bash przepis
+# limit: 120
+export PYTHONWARNINGS=ignore
+. "$SKILL_DIR/scripts/ekran.sh" 800x600x24 > /dev/null
+bash "$SKILL_DIR/scripts/vnc.sh" start -clip 400x300+100+100 > /dev/null; . ./vnc.env
+timeout 30 vncdo -s "$VNC_SERWER" -p "$(cat vnc.haslo)" capture z.png move 50 40
+python3 -c "import struct; print(*struct.unpack('>II', open('z.png','rb').read(24)[16:24]))"
+xdotool getmouselocation | cut -d' ' -f1,2
+bash "$SKILL_DIR/scripts/vnc.sh" stop > /dev/null; ekran_stop
+# oczekiwane: 400 300
+# oczekiwane: x:150 y:140
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -178,6 +193,7 @@ uruchomiony z `-forever` żyje do zabicia — zatrzymuj go po PID (`vnc.sh stop`
 |---|---|
 | `references/opcje-pokazu-i-wydajnosci.md` | pokaz klientowi (tylko oglądanie, wycinek ekranu, ograniczenie wejścia) i strojenie wolnego obrazu |
 | `scripts/ekran.sh` | własny ekran Xvfb z ciasteczkiem (wczytaj `.`), sprzątanie `ekran_stop` |
+| `references/clip-scale-wspolrzedne.md` | gdy klient steruje ekranem udostępnionym z `-clip` lub `-scale`: rozmiar obrazu i przeliczanie współrzędnych |
 | `scripts/vnc.sh` | serwer VNC z hasłem losowym na wolnym porcie 127.0.0.1 i zatrzymanie po PID |
 | `scripts/rfb.py` | sprawdzenie, czy na porcie odpowiada serwer VNC i czy wymaga hasła |
 | `scripts/formularz.py` | okno próbne Tk do sprawdzenia, czy zdarzenia z VNC docierają do aplikacji |

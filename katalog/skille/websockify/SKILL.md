@@ -181,6 +181,24 @@ kill $P; wait $P 2>/dev/null
 # oczekiwane: odebrano: ABC
 ```
 
+### Nagranie sesji mostu
+
+```bash przepis
+# limit: 120
+python3 "$SKILL_DIR/scripts/echo-tcp.py" cel.port 30 &
+sleep 0.5
+W=$(python3 "$SKILL_DIR/scripts/wolny-port.py")
+websockify --idle-timeout 20 --record=nagr "127.0.0.1:$W" "127.0.0.1:$(cat cel.port)" > ws.log 2>&1 &
+sleep 1.5
+/usr/bin/python3 "$SKILL_DIR/scripts/klient-ws.py" "ws://127.0.0.1:$W/" "abc" --protokol binary
+sleep 0.5
+cat nagr.1
+kill %1 %2 2>/dev/null
+# oczekiwane: odebrano: ABC
+# oczekiwane: var VNC_frame_data
+# oczekiwane: EOF
+```
+
 ## Pułapki
 
 | Objaw | Przyczyna | Naprawa |
@@ -192,6 +210,7 @@ kill $P; wait $P 2>/dev/null
 | `ModuleNotFoundError: websockify` | domyślny `python3` to środowisko katalogu programów | moduł jest tylko w `/usr/bin/python3` |
 | połączenia z tokenem zrywane | `--web` razem z `--token-plugin` | osobny proces bez `--web` |
 | hasło w adresie `password=` | wygodne w próbie, widoczne w historii przeglądarki | w linkach dla ludzi bez hasła; hasło przekazuj osobno |
+| strona noVNC dostępna bez hasła mimo `--auth-plugin` | wtyczka chroni tylko uzgodnienie WebSocket | dodaj `--web-auth` albo Caddy przed mostem |
 | procesy zostały po przerwanym skrypcie | brak listy PID | `podglad.sh` zapisuje PID-y do `pids`, `stop` je zabija |
 
 ## Pliki paczki
@@ -205,6 +224,7 @@ kill $P; wait $P 2>/dev/null
 | `references/diagnoza-lancucha.md` | objawy w przeglądarce, przyczyny, logi i kolejność działań przy diagnozie |
 | `references/dostep-przez-siec.md` | tunel SSH, Caddy pod prefiksem ścieżki, hasło we fragmencie adresu, tokeny, czas życia procesów |
 | `references/parametry-novnc.md` | parametry adresu noVNC (skalowanie, jakość, tylko oglądanie, ponowne łączenie) z wartościami domyślnymi |
+| `references/nagrywanie-i-uwierzytelnianie.md` | gdy trzeba nagrać ruch mostu (`--record`) albo wymagać logowania (`--auth-plugin`, `--web-auth`): format pliku, zakres ochrony, odpowiedzi HTTP |
 | `scripts/echo-tcp.py` | usługa TCP do prób mostu i tokenów |
 | `scripts/wolny-port.py` | wolny port na 127.0.0.1 bez zderzeń z innymi agentami |
 
