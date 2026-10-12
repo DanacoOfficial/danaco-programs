@@ -20,7 +20,7 @@ piaskownice z ekranem do pracy wizualnej, bez wzorca maszyny; opisuje je skill `
 
 Zasady stref, wybór maszyny i dostęp do usługi opisuje wspólna paczka `maszyny-wirtualne`, a pracę w konkretnej
 maszynie skille `maszyna-windows`, `android-emulator` i `maszyna-linux`; w studiu projektowym `maszyna-studio-projektowe`
-(metoda pracy wizualnej: skill zarządzany `studio-projektowe`). **Przed każdą operacją poza `stan`,
+(metoda pracy wizualnej w plikach `references/` tego skilla). **Przed każdą operacją poza `stan`,
 `kolejka` i `strefy` przeczytaj skill maszyny** (narzędzie `maszyna` serwera `danaco-programy` albo `opis`);
 bez tego hook odrzuca polecenie.
 

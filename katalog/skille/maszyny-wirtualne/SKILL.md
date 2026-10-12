@@ -44,7 +44,7 @@ zalicza ją narzędziem `maszyna` albo `opis` z dowolną strefą grupy. `zbuduj_
 | Budowa albo test aplikacji Windows (.NET, WPF, WinUI, MAUI, Flutter-Windows, Tauri, C/C++ MSVC, Electron, instalatory MSI/NSIS/MSIX) | `windows` | `maszyna-windows` |
 | Instalacja i test APK/AAB, zrzuty, dotyk, logcat | `android` | `android-emulator` |
 | Root, apt, usługi systemowe, kontenery, pakiety `.deb`/Flatpak/AppImage, przeróbka programu serwera | `linux` | `maszyna-linux` |
-| Praca wizualna: znak, ilustracja, makieta, scena 3D, animacja, montaż (hook odrzuca ją poza studiem) | `studio-projektowe` (strefy `studio-projektowe-grafika`, `-3d`, `-film`) | `maszyna-studio-projektowe`, metoda: skill zarządzany `studio-projektowe` |
+| Praca wizualna: znak, ilustracja, makieta, scena 3D, animacja, montaż (hook odrzuca ją poza studiem) | `studio-projektowe` (strefy `studio-projektowe-grafika`, `-3d`, `-film`) | `maszyna-studio-projektowe` (metoda pracy w `references/` tej paczki) |
 | Zwykła kompilacja i testy bez roota | żadna — programy serwera | — |
 
 Nie stawiasz maszyn obok stref (własny Docker z Windows, QEMU, AVD, obrazy `.qcow2`): kontrola
