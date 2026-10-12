@@ -183,7 +183,7 @@ danaco-srodowisko --zadanie znak-1 studio-projektowe stop
 | `usługa danaco-srodowiska nie działa` | usługa zatrzymana albo startuje | `systemctl status danaco-srodowiska --no-pager` |
 | `brak Twojej sesji w strefie …` | brak `start`, sesja wygasła albo inna praca konta zrobiła `stop` | `start` od nowa (czysty system); na przyszłość `--zadanie` |
 | `nie masz otwartej piaskownicy studia` albo `masz kilka piaskownic studia` | brak `start` w studiu albo kilka piaskownic z tym samym `--zadanie` | `start --profil … --projekt …`; przy kilku `--profil` w każdym poleceniu |
-| odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” albo „Przed `pobierz` obejrzyj bieżący arkusz” | zapis pliku wizualnego poza piaskownicą; arkusz nieobejrzany | skill `maszyna-studio-projektowe` i `studio-projektowe` |
+| odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” albo „Przed `pobierz` obejrzyj bieżący arkusz” | zapis pliku wizualnego poza piaskownicą; arkusz nieobejrzany | skill `maszyna-studio-projektowe` (rozdz. 8 i `references/podglad-i-arkusz.md`) |
 | `strefa … jest zajęta` | gniazda zajęte albo limit roli | `start --czekaj S` albo później |
 | wyniki zniknęły | `stop` albo wygaśnięcie przed `pobierz` | pobieraj po każdym ważnym kroku |
 
