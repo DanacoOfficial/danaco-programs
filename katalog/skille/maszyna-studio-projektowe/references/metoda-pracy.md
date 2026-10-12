@@ -103,7 +103,7 @@ siatką i odstępami potrzebny jest pomysł). Obowiązują, zależnie od pracy:
 | nowa marka, rebranding, logo, znak, sygnet, ikona produktu | `budowanie-marki` |
 | tokeny, system projektowy, księga projektowa, identyfikacja | `design-systemowy` |
 | strona i interfejs (wykonanie po akceptacji makiety) | `ui-ux-pro`, `standard-interfejsu` |
-| film, animacja, motion (HyperFrames) | `hyperframes` (wejście obowiązkowe), `hyperframes-core`, `hyperframes-animation`, `hyperframes-creative`, `hyperframes-audio`, `media-use` |
+| film, animacja, motion (HyperFrames) | `hyperframes` z katalogu programów (`opis hyperframes`, obowiązkowo przed pierwszą kompozycją) |
 | program z katalogu | `opis` programu z pełnym skillem przed pierwszym użyciem (Blender: `opis blender`) |
 
 Wzorce przeglądasz programem `wzorce-przegladaj` (kategorie według pracy); kierunki prezentujesz właścicielowi jako różne

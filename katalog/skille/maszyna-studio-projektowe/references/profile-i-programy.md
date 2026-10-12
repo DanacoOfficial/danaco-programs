@@ -73,7 +73,7 @@ Ruch 2D i 3D, motion design, animacja logo, Lottie.
 |---|---|
 | narzędzie główne | HyperFrames Studio (`hyperframes preview` w `chrome` sesji; wczytuje kompozycję HyperFrames z `/praca` i z projektu przy `start`); Blender dla ruchu 3D |
 | programy domyślne | `hyperframes`, `remotion`, `manim`, `synfig`, `glaxnimate`, `python-lottie`, `tvg-lottie2gif`, `anim-klatki`, `scena-wideo`, `glslViewer`, `depthflow`, `gifski` |
-| skille | skille HyperFrames (`hyperframes` jako wejście obowiązkowe, `hyperframes-core`, `-animation`, `-creative`, `-keyframes`, `-registry`, `-studio`), `myslenie-koncepcyjne` |
+| skille | `hyperframes` z katalogu programów (`opis hyperframes`), `myslenie-koncepcyjne` |
 | wzorce | `logotypy`, `ikony-aplikacji`, plakaty, banery, wzory_podglad, ilustracje (`wzorce-przegladaj arkusz -k znak`, `-k druk`, `-k obraz`); zapis kompozycji HTML w tej piaskownicy zalicza każdy z tych przeglądów, wzorce stron nie są wymagane |
 | arkusz | klatki co 0,5 s, krzywe ruchu kluczowych elementów, podgląd MP4 w niskiej rozdzielczości, pierwsza i ostatnia klatka |
 | ocena maszynowa | płynność (klatki na sekundę, skoki), czytelność tekstu w ruchu, długość i rytm względem muzyki |
@@ -86,7 +86,7 @@ Montaż, zwiastuny, filmy, napisy, dźwięk.
 |---|---|
 | narzędzie główne | Kdenlive z oknem (oś czasu; projekt `.kdenlive` z projektu wczytywany przy `start`); render `melt` |
 | programy domyślne | `ffmpeg`, `auto-editor`, `python-wideo` (z RIFE), `whisperx`, `pycaps`, `fastwan`, `sd-cpp` (Wan 2.2), `realesrgan`, `python-stable-audio`, `acestep-ace-synth`, `python-lektor-voxcpm`, `ffmpeg-normalize`, `uvq`, `ffmpeg-quality-metrics`, `audiobox-aesthetics` |
-| skille | skille HyperFrames (`hyperframes-audio`, `media-use`), `myslenie-koncepcyjne` |
+| skille | `opis kdenlive`, `hyperframes` dla kompozycji, `myslenie-koncepcyjne` |
 | wzorce | plakaty, banery, wzory_podglad, ilustracje, obrazy, `logotypy` (`wzorce-przegladaj arkusz -k druk`, `-k obraz`, `-k znak`); hook zalicza je zamiast wzorców stron przy zapisie planszy tytułowej w HTML |
 | arkusz | scenorys (klatka z każdego ujęcia), podgląd proxy MP4, fala dźwięku i głośność, napisy na klatkach; plik `referencja.*` (wideo) daje VMAF, PSNR i SSIM |
 | ocena maszynowa | `uvq`, `ffmpeg-quality-metrics` wobec źródła, LUFS i true peak, `audiobox-aesthetics` |
