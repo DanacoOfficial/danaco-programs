@@ -1,6 +1,6 @@
 ---
 name: wzorce-przegladaj
-description: "Przegląd galerii wzorców wizualnych: arkusze miniatur pięknych, współczesnych wykonań (strony i sekcje, interfejsy aplikacji, logotypy, wizytówki, plakaty, opakowania, prezentacje, ilustracje) z opisem, co w każdym jest dobre; wyszukiwanie po kategorii, tagu, branży i kolorze, tryb losowy i „podobne do”. Używaj ZAWSZE przed pierwszym projektem wizualnym w sesji: logo, strona, ekran aplikacji, baner, plakat, wizytówka, prezentacja, ilustracja, ikona; także gdy zadanie nie wspomina o wzorcach, a hook obowiązku przeglądu blokuje zapis pliku. Bez przeglądu agent powtarza przeciętne schematy, z przeglądem odnosi kierunek do poziomu najlepszych prac."
+description: "Przegląd galerii wzorców wizualnych: arkusze miniatur pięknych, współczesnych wykonań (strony i sekcje, interfejsy aplikacji, logotypy, wizytówki, plakaty, opakowania, wzory_podglad, ilustracje) z opisem, co w każdym jest dobre; wyszukiwanie po kategorii, tagu, branży i kolorze, tryb losowy i „podobne do”. Używaj ZAWSZE przed pierwszym projektem wizualnym w sesji: logo, strona, ekran aplikacji, baner, plakat, wizytówka, prezentacja, ilustracja, ikona; także gdy zadanie nie wspomina o wzorcach, a hook obowiązku przeglądu blokuje zapis pliku. Bez przeglądu agent powtarza przeciętne schematy, z przeglądem odnosi kierunek do poziomu najlepszych prac."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,7 +31,7 @@ niewizualnej.
 |---|---|---|
 | `web` | `strony-cale`, `strony-sekcje`, `interfejsy-aplikacji`, `komponenty`, `emaile` | HTML, CSS, TSX, Vue, Svelte, Astro |
 | `znak` | `logotypy`, `ikony-aplikacji`, `ksiegi-znaku` | logo, sygnet, ikona aplikacji, SVG |
-| `druk` | `wizytowki`, `papier-firmowy`, `druki`, `plakaty`, `banery-social`, `opakowania`, `prezentacje` | Scribus, Typst, Inkscape, grafiki do mediów |
+| `druk` | `wizytowki`, `papier-firmowy`, `druki`, `plakaty`, `banery-social`, `opakowania`, `wzory_podglad` | Scribus, Typst, Inkscape, grafiki do mediów |
 | `obraz` | `ilustracje`, `obrazy` | ilustracja, grafika generowana, SVG |
 
 ## Przepływ
@@ -75,7 +75,7 @@ Wyszukiwanie po kolorze i szczegóły wzorca:
 ```bash przepis
 wzorce-przegladaj arkusz -k logotypy --kolor '#2563eb' --arkuszy 1 --kolumny 3 --wiersze 2 --powtorz > niebieskie.txt
 ID=$(wzorce-przegladaj arkusz -k logotypy --losowo --seed 1 --arkuszy 1 --kolumny 2 --wiersze 1 --powtorz >/dev/null; python3 -c "import json,glob,os; p=sorted(glob.glob(os.environ['TMPDIR']+'/wzorce-arkusze/logotypy-*.json'))[-1]; print(json.load(open(p))['ids'][0])")
-wzorce-przegladaj pokaz "$ID" | grep -c '"co_dobre"'
+wzorce-przegladaj pokaz "$ID" | grep -c '"wzory_poprawne"'
 # oczekiwane: 1
 ```
 

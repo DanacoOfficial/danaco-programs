@@ -25,7 +25,7 @@ gdy chcesz znaleźć wzorce o konkretnym kolorze lub podobne do jednego.
 | `ksiegi-znaku` | strony ksiąg znaku i identyfikacji |
 | `wizytowki`, `papier-firmowy`, `druki` | druk firmowy |
 | `plakaty`, `banery-social` | plakaty i grafiki do mediów |
-| `opakowania`, `prezentacje` | opakowania i slajdy |
+| `opakowania`, `wzory_podglad` | opakowania i slajdy |
 | `ilustracje`, `obrazy` | ilustracje i obrazy |
 
 `wzorce-przegladaj kategorie` pokazuje liczby; część kategorii bywa pusta — wtedy hook nie wymaga ich przeglądu.

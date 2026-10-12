@@ -33,8 +33,8 @@ plansze marki Nexus i strona Nexus.
 ## Metadane wzorca
 
 Pola: `id`, `kategoria`, `tytul`, `tagi`, `styl`, `nastroj`, `branza`, `kolory`, `zrodlo` (zbiór, adres, autor,
-element, data), `co_dobre` (konkret: koncepcja, typografia, kolor, rytm, detal), `miniatura`, `podglad`.
-Opis `co_dobre` pisz o tym, co widać, nie o ocenie („jeden akcent #ff4d00 na 90% neutralnym tle”).
+element, data), `wzory_poprawne` (konkret: koncepcja, typografia, kolor, rytm, detal), `miniatura`, `podglad`.
+Opis `wzory_poprawne` pisz o tym, co widać, nie o ocenie („jeden akcent #ff4d00 na 90% neutralnym tle”).
 
 ## Źródła i skrypty
 
