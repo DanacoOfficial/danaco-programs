@@ -24,8 +24,8 @@ bez znaczenia; agent, który „zrobi makietę” od razu sięga po układ, prod
 | `grafika` | `budowanie-marki` (znak, sygnet, identyfikacja) albo `myslenie-koncepcyjne` (ilustracja, druk, obraz) | `design-systemowy` po akceptacji znaku; skille programów (`opis inkscape`, `opis krita`, `opis gimp`) |
 | `strony` | `myslenie-koncepcyjne` (kierunek wizualny) | `design-systemowy` (tokeny), `ui-ux-pro` i `standard-interfejsu` przy wdrożeniu |
 | `3d` | `myslenie-koncepcyjne` (ujęcie, światło, materiał) | `opis blender` (obowiązkowy), skille `python-bpy`, `blenderproc`, `logo3d` |
-| `animacja` | `hyperframes` (wejście obowiązkowe), `myslenie-koncepcyjne` | `hyperframes-core` (struktura kompozycji), `hyperframes-animation` (ruch), `hyperframes-creative` (paleta, typografia, narracja), `hyperframes-keyframes`, `hyperframes-registry`, `hyperframes-studio` |
-| `wideo` | `myslenie-koncepcyjne` (zwiastun, film), `hyperframes` dla kompozycji | `hyperframes-audio` (miks), `media-use` (muzyka, lektor, napisy, grading), `opis kdenlive` |
+| `animacja` | `hyperframes` (wejście obowiązkowe), `myslenie-koncepcyjne` | `opis blender` (ruch 3D), `opis python-lottie` (Lottie) |
+| `wideo` | `myslenie-koncepcyjne` (zwiastun, film), `hyperframes` dla kompozycji | `opis kdenlive`, `opis ffmpeg`; muzyka, lektor i napisy: programy dziedziny dzwiek i wideo (`lista`) |
 
 ## Prezentacja właścicielowi
 
