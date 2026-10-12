@@ -2,10 +2,8 @@
 # danaco-id: danaco-id-1154
 # program: python-animacja
 # plik: scripts/render-egl.py
-# Render OpenGL bez ekranu (moderngl, backend EGL, programowy Mesa llvmpipe na CPU): kolorowy trójkąt do PNG.
-# Bez backend="egl" moderngl szuka serwera X11 i kończy się błędem "cannot open display".
-# Obraz z bufora ma wiersze od dołu, więc przed zapisem jest odwracany w pionie.
-# Użycie: python-animacja render-egl.py WYNIK.png
+# Render OpenGL bez ekranu (moderngl, EGL, Mesa na CPU): trójkąt do PNG; bez backend="egl" moderngl szuka X11 i pada.
+# Użycie: python-animacja render-egl.py WYNIK.png; bufor ma wiersze od dołu, więc obraz jest odwracany w pionie.
 import sys
 
 import moderngl

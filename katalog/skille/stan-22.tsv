@@ -2,7 +2,7 @@ id	znaki SKILL.md	znaki razem	liczba przetestowanych przepisow	uwagi
 testy-fuzzingowe	26563	26563	12	pakiet: honggfuzz + jazzer + radamsa (fuzzing natywny C/C++, JVM, uniwersalny mutator bez kompilacji)
 testy-mutacyjne-i-pokrycie	24854	24854	13	pakiet: go-mutesting (Go) + infection (PHP) + pitest (Java/Kotlin) + kcov (pokrycie bash/binarek bez rekompilacji)
 regresja-wizualna	20533	20533	12	pakiet: backstop (BackstopJS, zrzuty+porownanie) + reg-cli (porownanie dowolnych katalogow obrazow); dopisano uwage o env -u DISPLAY po przypomnieniu koordynatora
-zgodnosc-licencyjna-kodu	20195	20195	14	pakiet: reuse (naglowki SPDX + lint + raport) + scancode (wykrywanie licencji/copyright/pakietow w kodzie)
+zgodnosc-licencyjna-kodu	20195	20195	14	pakiet usuniety z katalogu (decyzja nr 77)
 struktura-rust-i-toml	20065	20065	14	pakiet: cargo-modules (drzewo/graf modulow Rust, orphans) + taplo (format/lint/get/lsp TOML)
 postgresql-narzedzia-cli	20067	20067	12	pakiet: pgcli (konsola interaktywna) + pg_prove (testy pgTAP); wlasny tymczasowy klaster na porcie 5599, produkcja (5433) nietkniete
 automatyzacja-zadan-repo	20086	20086	18	pakiet: git-cliff (dziennik zmian z Conventional Commits, bump semver) + just (runner receptur justfile)

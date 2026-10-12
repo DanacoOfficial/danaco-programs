@@ -1,6 +1,6 @@
 {
   "_opis": "Indeksy zasobów katalogu programów (danaco-id-NNNN). Numer nadaje się raz i nigdy nie używa ponownie. Zmiany wyłącznie przez katalog/indeksy.py.",
-  "nastepny": 1305,
+  "nastepny": 1312,
   "indeksy": {
     "danaco-id-0001": {
       "typ": "program",
@@ -7069,8 +7069,8 @@
     "danaco-id-1178": {
       "typ": "program",
       "nazwa": "easyocr",
-      "dzial": null,
-      "stan": "do-rejestracji",
+      "dzial": "dokumenty",
+      "stan": "aktywny",
       "zrodlo_skilla": "easyocr"
     },
     "danaco-id-1179": {
@@ -7555,20 +7555,20 @@
     "danaco-id-1256": {
       "typ": "program",
       "nazwa": "lynis",
-      "dzial": "diagnostyka",
-      "stan": "do-rejestracji"
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny"
     },
     "danaco-id-1257": {
       "typ": "program",
       "nazwa": "fio",
       "dzial": "diagnostyka",
-      "stan": "do-rejestracji"
+      "stan": "aktywny"
     },
     "danaco-id-1258": {
       "typ": "program",
       "nazwa": "stress-ng",
       "dzial": "diagnostyka",
-      "stan": "do-rejestracji"
+      "stan": "aktywny"
     },
     "danaco-id-1259": {
       "typ": "program",
@@ -7860,6 +7860,54 @@
       "nazwa": "wan-a14b",
       "dzial": "wideo",
       "stan": "aktywny"
+    },
+    "danaco-id-1305": {
+      "typ": "maszyna",
+      "nazwa": "studio-projektowe",
+      "dzial": null,
+      "stan": "aktywny"
+    },
+    "danaco-id-1306": {
+      "typ": "maszyna",
+      "nazwa": "maszyny-wirtualne",
+      "dzial": null,
+      "stan": "aktywny",
+      "zrodlo_skilla": "maszyny-wirtualne"
+    },
+    "danaco-id-1307": {
+      "typ": "program",
+      "nazwa": "capa",
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny",
+      "zrodlo_skilla": "capa"
+    },
+    "danaco-id-1308": {
+      "typ": "program",
+      "nazwa": "yr",
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny",
+      "zrodlo_skilla": "yr"
+    },
+    "danaco-id-1309": {
+      "typ": "program",
+      "nazwa": "mdn-http-observatory-scan",
+      "dzial": "bezpieczenstwo",
+      "stan": "aktywny",
+      "zrodlo_skilla": "mdn-http-observatory-scan"
+    },
+    "danaco-id-1310": {
+      "typ": "program",
+      "nazwa": "tokei",
+      "dzial": "kod",
+      "stan": "aktywny",
+      "zrodlo_skilla": "tokei"
+    },
+    "danaco-id-1311": {
+      "typ": "program",
+      "nazwa": "llama-tts",
+      "dzial": "dzwiek",
+      "stan": "aktywny",
+      "zrodlo_skilla": "llama-tts"
     }
   }
 }

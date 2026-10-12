@@ -2,11 +2,8 @@
 # danaco-id: danaco-id-0006
 # program: blender
 # plik: scripts/porownaj-probki.py
-#
-# Błąd każdego renderu z serii poziomy-probek.py względem wzorca (najwyższy poziom z odszumianiem):
-# RMSE w skali 0-255 i odsetek pikseli różniących się o więcej niż 8 poziomów. Czas bierze z pliku
-# czasy-probek.tsv (kolumny: próbki, tryb, sekundy), jeśli istnieje.
-# Użycie: python-ocena porownaj-probki.py KATALOG [czasy-probek.tsv]
+# Błąd renderów z poziomy-probek.py względem wzorca (RMSE 0-255 i udział pikseli o różnicy powyżej 8); czasy z czasy-probek.tsv.
+# Użycie: python-ocena porownaj-probki.py KATALOG [czasy-probek.tsv]; plik czasów ma kolumny: próbki, tryb, sekundy.
 import glob
 import os
 import sys
@@ -33,4 +30,3 @@ for f in pliki:
     print(f"{int(p)}\t{tryb}\t{czasy.get((int(p), tryb), '-')}\t{r:.2f}\t{gt:.1f}")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `blender` · danaco-id-0006 · plik `scripts/porownaj-probki.py`

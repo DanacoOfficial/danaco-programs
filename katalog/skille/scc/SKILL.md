@@ -29,7 +29,8 @@ albo `--report`.
 - Błędy w kodzie — linter języka (`ruff`, `eslint`, `golangci-lint`, `shellcheck`) albo `bramka`.
 - Rozmiar repozytorium git (obiekty, historia, duże bloby) — `git-sizer`; analiza historii w stylu
   „code as a crime scene” — `code-maat`.
-- `cloc` i `tokei` nie są w katalogu — `scc` daje te same liczby i format `cloc-yaml`.
+- `cloc` nie ma w katalogu — `scc` daje te same liczby i format `cloc-yaml`; `tokei` jest osobnym programem
+  (szybkie liczenie wierszy według języków), `scc` dodaje złożoność i wycenę.
 
 ## Sposób użycia
 

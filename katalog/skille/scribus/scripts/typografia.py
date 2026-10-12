@@ -38,36 +38,31 @@ def zamien_cudzyslowy(tekst: str) -> str:
 
 
 def popraw(tekst: str, wdowa: bool = True) -> str:
-    """Zwraca tekst z twardymi spacjami i właściwymi znakami; wejście w UTF-8, bez znaczników."""
+    """Zwraca tekst z twardymi spacjami i właściwymi znakami (UTF-8, bez znaczników)."""
     t = zamien_cudzyslowy(tekst)
     t = t.replace("...", "…")
-    # pauza: " - " i " -- " -> twarda spacja + półpauza + zwykła spacja (pauza nie zaczyna wiersza)
+    # pauza dostaje twardą spację przed sobą, żeby nie zaczynała wiersza
     t = re.sub(r"\s+(?:-{1,2}|—)\s+", NBSP + PAUZA + " ", t)
-    # zakresy liczbowe 10-12, 1939-1945 -> półpauza bez spacji; kod pocztowy 24-120 i numery
-    # w łańcuchu (600-100-200, 2026-10-10) zostają z łącznikiem
+    # zakresy 10-12 dostają półpauzę; kod pocztowy 24-120 i numery w łańcuchu zostają z łącznikiem
     t = re.sub(r"(?<![\d-])(\d{1,4})-(\d{1,4})(?![\d-])",
                lambda m: m.group(0) if (len(m.group(1)), len(m.group(2))) == (2, 3) else m.group(1) + PAUZA + m.group(2), t)
     # jednoliterowe spójniki i przyimki (także po nawiasie i cudzysłowie, także kolejne: "a w")
     jednolit = "[" + JEDNOLITEROWE + "]"
     for _ in range(2):
         t = re.sub(r"(?<![\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ])(" + jednolit + r") +(?=\S)", lambda m: m.group(1) + NBSP, t)
-    # liczba + jednostka, liczba + skrót
     jedn = "|".join(re.escape(j) for j in sorted(JEDNOSTKI, key=len, reverse=True))
     t = re.sub(r"(\d) +(?=(?:" + jedn + r")(?![\wąćęłńóśźż]))", lambda m: m.group(1) + NBSP, t)
-    # skrót + następne słowo: ul. Długa, nr 5, dr Nowak
     skr = "|".join(SKROTY_PRZED_NAZWA)
     t = re.sub(r"(?<![\wąćęłńóśźż])((?:" + skr + r")\.?) +(?=[\wA-ZĄĆĘŁŃÓŚŹŻ0-9])",
                lambda m: m.group(1) + NBSP, t)
-    # grupy cyfr: 12 500 -> 12 500 ze spacją nierozdzielną
     t = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", NNBSP, t)
-    # numer domu / mieszkania: Długa 12 m. 5, 12/3 — liczba po słowie nie zostaje sama w wierszu
     if wdowa:
         t = ostatnie_slowa_razem(t)
     return t
 
 
 def ostatnie_slowa_razem(tekst: str) -> str:
-    """Sklej dwa ostatnie wyrazy każdego akapitu twardą spacją: ostatni wiersz nie ma jednego słowa (wdowa)."""
+    """Skleja dwa ostatnie wyrazy akapitu twardą spacją (bez wdowy)."""
     akapity = tekst.split("\n")
     wynik = []
     for a in akapity:

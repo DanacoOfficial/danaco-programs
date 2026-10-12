@@ -23,4 +23,3 @@ with open(plik, "wb") as f:
     f.write(b"\x89PNG\r\n\x1a\n" + blok(b"IHDR", naglowek) + blok(b"IDAT", dane) + blok(b"IEND", b""))
 print(f"{plik}: {bok}x{bok}")
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `tauri` · danaco-id-0897 · plik `scripts/logo-probne.py`

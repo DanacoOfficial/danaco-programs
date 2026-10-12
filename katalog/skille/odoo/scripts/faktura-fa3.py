@@ -2,9 +2,8 @@
 # danaco-id: danaco-id-1094
 # program: odoo
 # plik: scripts/faktura-fa3.py
-# Zakłada firmę, nabywcę i fakturę sprzedaży z VAT 23%, księguje ją i zapisuje XML FA(3) do pliku z FA3_PLIK (domyślnie fa3.xml).
-# Użycie: FA3_PLIK=fa3.xml odoo shell -c odoo.conf -d BAZA --no-http < faktura-fa3.py   (baza z modułem l10n_pl i krajem firmy PL)
-# NIP-y w przykładzie mają poprawne cyfry kontrolne; base_vat sprawdza numer przy zapisie partnera. Bez env.cr.commit() zmiany przepadają.
+# Zakłada fakturę sprzedaży z VAT 23% i zapisuje jej XML FA(3) do FA3_PLIK (baza z l10n_pl); bez env.cr.commit() zmiany przepadają.
+# Użycie: FA3_PLIK=fa3.xml odoo shell -c odoo.conf -d BAZA --no-http < faktura-fa3.py (baza z l10n_pl, kraj firmy PL); NIP-y w przykładzie mają poprawne cyfry kontrolne (base_vat).
 import os
 
 firma = env.company

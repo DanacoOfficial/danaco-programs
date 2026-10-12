@@ -3,8 +3,8 @@
 # danaco-id: danaco-id-1040
 # program: newman
 # plik: scripts/serwer-probny.py
-# Lokalne API próbne dla przepisów newmana: GET /api/produkty (20 pozycji), POST /api/koszyk (201, 422 przy ilosc > 5).
-# Użycie: serwer-probny.py PORT   (zatrzymaj przez timeout albo trap)
+# Lokalne API próbne dla przepisów newmana: GET /api/produkty, POST /api/koszyk (422 przy ilosc > 5); argument PORT.
+# Użycie: serwer-probny.py PORT (zatrzymaj przez timeout albo trap).
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer

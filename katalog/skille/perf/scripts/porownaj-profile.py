@@ -3,9 +3,8 @@
 # danaco-id: danaco-id-0812
 # program: perf
 # plik: scripts/porownaj-profile.py
-# Różnica dwóch profili w formacie zwiniętych stosów: waga własna funkcji przed i po, zmiana i funkcje, które zniknęły albo się pojawiły.
-# Użycie: porownaj-profile.py PRZED.folded PO.folded [--ile N]
-# Wagi są porównywalne tylko przy tym samym obciążeniu i częstotliwości próbkowania; udział procentowy liczony jest osobno dla każdego profilu.
+# Różnica dwóch profili ze zwiniętych stosów (waga własna funkcji przed i po); wagi porównuj przy tym samym obciążeniu.
+# Użycie: porownaj-profile.py PRZED.folded PO.folded [--ile N]; udział procentowy liczony osobno dla każdego profilu.
 import argparse
 from collections import defaultdict
 

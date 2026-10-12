@@ -1,6 +1,5 @@
 // skill: penpot-mcp | danaco-id: danaco-id-0589 | plik: scripts/przegladarka-penpot.js
-// Bezokienkowa przeglądarka człowieka: loguje się, otwiera plik, instaluje wtyczkę MCP i łączy ją z serwerem.
-// Po połączeniu zapisuje plik "gotowe" w katalogu roboczym i czeka na pliki krok.js (kod z argumentami p, c) do diagnozy.
+// Bezokienkowa przeglądarka: loguje się, instaluje wtyczkę MCP i po połączeniu zapisuje plik "gotowe", potem czeka na krok.js (kod z argumentami p, c).
 // Użycie: NODE_PATH=<moduły globalne> node przegladarka-penpot.js ADRES TEAM FILE PAGE EMAIL HASLO
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -38,6 +37,5 @@ const ramkaWtyczki = p => p.frames().find(f => f.url().startsWith('http://localh
   }
 })().catch(e => { fs.writeFileSync('blad', String(e)); process.exit(1); });
 
-// ---
 // © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
 // Skill `penpot-mcp` · danaco-id-0589 · plik `scripts/przegladarka-penpot.js`

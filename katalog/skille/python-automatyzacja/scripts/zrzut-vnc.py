@@ -32,4 +32,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-automatyzacja` · danaco-id-1050 · plik `scripts/zrzut-vnc.py`

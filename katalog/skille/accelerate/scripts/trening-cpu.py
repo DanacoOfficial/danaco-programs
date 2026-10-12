@@ -25,4 +25,3 @@ acc.save_state("stan")
 acc.print("stan zapisany")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `accelerate` · danaco-id-0030 · plik `scripts/trening-cpu.py`

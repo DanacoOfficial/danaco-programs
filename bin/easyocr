@@ -1,1 +1,4 @@
-/danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/easyocr
+#!/bin/sh
+# easyocr: OCR EasyOCR na CPU. Modele (CRAFT, latin_g2, english_g2) leżą w modele/dokumenty/easyocr; domyślny katalog ~/.EasyOCR jest zamknięty do zapisu.
+export EASYOCR_MODULE_PATH=/danaco-nexus/danaco-programs/modele/dokumenty/easyocr
+exec /danaco-nexus/danaco-programs/dokumenty/python-dokumenty/srodowisko/bin/easyocr "$@"

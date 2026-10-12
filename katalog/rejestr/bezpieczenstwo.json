@@ -48,6 +48,32 @@
       "standard": 2
     },
     {
+      "polecenie": "capa",
+      "id": "danaco-id-1307",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/capa",
+      "dzial": "bezpieczenstwo",
+      "do_czego": "capa 9.4.0 (Mandiant): statyczne rozpoznanie możliwości plików wykonywalnych ELF, PE, .NET i shellcode według wbudowanych reguł, bez uruchamiania; tabela z przestrzeniami nazw i mapowaniem na ATT&CK oraz MBC, adresy dopasowań (-v, -vv), JSON (-j), własne reguły (-r).",
+      "kiedy_uzywac": [
+        "co robi nieznany plik wykonywalny: zapis plików, sieć, procesy, szyfrowanie",
+        "triage podejrzanej próbki przed głębszą analizą",
+        "mapowanie zachowań programu na ATT&CK i MBC",
+        "reverse engineering: które funkcje realizują dane zachowanie"
+      ],
+      "wywolanie": "capa -j program > wynik.json",
+      "proba": "capa --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "capa",
+      "kiedy_NIE_uzywac": "Dopasowanie wzorców YARA w plikach — yr; makra w dokumentach Office — olevba; podatności pakietów i obrazów — trivy, osv-scanner; skrypty i pliki tekstowe — capa ich nie obsługuje.",
+      "wersja": "9.4.0",
+      "krotki_opis": "Rozpoznaje, co potrafi nieznany plik wykonywalny, bez jego uruchamiania: analizuje statycznie ELF, PE, .NET i shellcode, dopasowuje wbudowane reguły i wypisuje możliwości (zapis plików, sieć, procesy, szyfrowanie) z przestrzenią nazw, mapowaniem na MITRE ATT&CK i MBC oraz adresami. Pierwszy wybór przy triage próbki i pytaniu, co robi dany program; mały plik liczy się w kilka sekund. Wzorce YARA dopasowuje yr, makra Office olevba, a podatności pakietów i obrazów trivy.",
+      "opis_szczegolowy": "Do czego: capa 9.4.0 (samodzielna binarka bezpieczenstwo/capa/program/capa, reguły i sygnatury wbudowane) rozbiera plik na funkcje silnikiem vivisect, zbiera cechy (API, ciągi, stałe, importy) i dopasowuje reguły zachowań. Wynik: tabela Capability i Namespace, mapowanie ATT&CK oraz MBC, a z -v i -vv adresy i cechy dopasowań; -j daje JSON, -r własne reguły, -f format wejścia.\nKiedy używać: co robi nieznany ELF, PE albo .NET; triage podejrzanej próbki; mapowanie zachowań na ATT&CK i MBC; wskazanie funkcji realizujących dane zachowanie.\nKiedy nie używać: wzorce YARA w plikach — yr; makra Office — olevba; podatności pakietów i obrazów — trivy, osv-scanner; skrypty, dokumenty i archiwa — capa kończy się błędem.\nWejście i wyjście: plik wykonywalny lub shellcode (-f sc32, sc64); tabela na stdout, JSON z -j, logi na stderr.\nWywołanie (przykład): capa -j program > wynik.json\nTest działania: `capa --version` — wynik weryfikacji 2026-10-12: działa (9.4.0); program w C zapisujący plik skompilowany lokalnie daje write file on Linux i terminate process w ok. 3 s, -vv pokazuje api: fopen i exit, własna reguła w -r działa, skrypt powłoki kończy się kodem 16.\nPułapki:\n- Analiza jest statyczna; spakowany lub zaciemniony plik daje mało dopasowań — najpierw rozpakuj.\n- Duże pliki liczą się minutami; zawęź do funkcji przez --restrict-to-functions.\n- Binarka rozpakowuje się do katalogu _MEI w $TMPDIR, który musi być zapisywalny.\n- Możliwość nie znaczy złośliwość: write file ma każdy edytor; wniosek wymaga kontekstu.\n- Reguły własne w składni capa 9 wymagają bloku scopes (static, dynamic); stary zapis scope kończy się błędem.\nPowiązane programy: yr, olevba, trivy, osv-scanner, strings.\nPełna instrukcja: skill capa — /danaco-nexus/danaco-programs/katalog/skille/capa/SKILL.md",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
       "polecenie": "cargo-audit",
       "id": "danaco-id-0055",
       "sciezka": "/danaco-nexus/danaco-programs/bin/cargo-audit",
@@ -381,6 +407,32 @@
       "standard": 2
     },
     {
+      "polecenie": "lynis",
+      "id": "danaco-id-1256",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/lynis",
+      "dzial": "bezpieczenstwo",
+      "do_czego": "Lynis 3.1.6: audyt utwardzenia systemu Linux — jądro, konta, SSH, prawa plików, zapora, usługi, pakiety, dzienniki; indeks utwardzenia 0–100, ostrzeżenia i sugestie z identyfikatorami testów, raport lynis-report.dat; grupy testów (--tests-from-group).",
+      "kiedy_uzywac": [
+        "audyt bezpieczeństwa i utwardzenia serwera Linux",
+        "sprawdzenie konfiguracji SSH, jądra i kont względem dobrych praktyk",
+        "raport przed i po poprawkach konfiguracji hosta",
+        "lista sugestii z identyfikatorami do planu utwardzania"
+      ],
+      "wywolanie": "sudo lynis audit system --quick --no-colors --log-file \"$TMPDIR/lynis.log\" --report-file \"$TMPDIR/lynis-report.dat\"",
+      "proba": "lynis show version 2>/dev/null | grep -q 3.1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "lynis",
+      "kiedy_NIE_uzywac": "Kod aplikacji — semgrep, bandit; podatności pakietów i obrazów — trivy, osv-scanner; strony i usługi sieciowe — nuclei, zap; konfiguracja TLS — testssl; sekrety w repozytorium — gitleaks.",
+      "wersja": "3.1.6",
+      "krotki_opis": "Audytuje utwardzenie systemu Linux setkami testów konfiguracji: jądro, konta i uwierzytelnianie, sshd, prawa plików, zapora, usługi, pakiety, dzienniki. Wystawia indeks utwardzenia 0–100 oraz ostrzeżenia i sugestie z identyfikatorami testów w pliku raportu, a pojedyncze grupy testów działają bez roota. Pierwszy wybór przy audycie bezpieczeństwa serwera i planie utwardzania. Kod aplikacji skanują semgrep i bandit, podatności pakietów trivy, a strony i usługi sieciowe nuclei.",
+      "opis_szczegolowy": "Do czego: Lynis 3.1.6 (pakiet systemowy /usr/sbin/lynis) wykonuje testy konfiguracji hosta i zapisuje wynik w lynis.log oraz lynis-report.dat: hardening_index, warning[] i suggestion[] z identyfikatorami testów (SSH-7440, KRNL-6000). Pełny audyt wymaga roota; bez niego działa tryb ograniczony (Pentest, non-privileged) i grupy testów z --tests-from-group (lynis show groups).\nKiedy używać: audyt bezpieczeństwa i utwardzenia serwera; kontrola SSH, jądra, kont i usług względem dobrych praktyk; raport przed i po poprawkach; plan utwardzania z listy sugestii.\nKiedy nie używać: kod aplikacji — semgrep, bandit; podatności pakietów i obrazów — trivy, osv-scanner; strony i usługi sieciowe — nuclei, zap; konfiguracja TLS — testssl; sekrety w repozytorium — gitleaks.\nWejście i wyjście: audit system z opcjami --quick --no-colors --log-file --report-file; wyjście tekstowe na stdout oraz pliki logu i raportu.\nWywołanie (przykład): sudo lynis audit system --quick --no-colors --log-file \"$TMPDIR/lynis.log\" --report-file \"$TMPDIR/lynis-report.dat\"\nTest działania: `lynis show version` — wynik weryfikacji 2026-10-12: działa (3.1.6); audyt grupy ssh bez roota trwa ok. 35 s, wykonuje 13 testów i kończy raport polem finish=true; lynis show groups wypisuje 42 grupy testów.\nPułapki:\n- Bez --log-file i --report-file zapis idzie do zamkniętego ~ i kończy się Permission denied; podawaj ścieżki w $TMPDIR, a dla poleceń pomocniczych HOME na katalog roboczy.\n- Bez --quick program czeka na Enter po każdej sekcji; zawsze --quick --no-colors.\n- Pełny audyt z sudo obciąża dysk i procesor przez kilka minut; uzgodnij z właścicielem i nie planuj w oknie kopii 21:50–04:00 UTC.\n- Bez roota indeks jest niski i niemiarodajny, a --tests ID pojedynczego testu wykonuje 0 testów.\n- Lynis niczego nie zmienia w systemie; sugestie pakietów (fail2ban i inne) to decyzja właściciela.\nPowiązane programy: semgrep, bandit, trivy, nuclei, testssl, gitleaks.\nPełna instrukcja: skill lynis — /danaco-nexus/danaco-programs/katalog/skille/lynis/SKILL.md",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
       "polecenie": "mat2",
       "id": "danaco-id-0070",
       "sciezka": "/danaco-nexus/danaco-programs/bin/mat2",
@@ -400,6 +452,32 @@
       "wersja": "0.14.0",
       "krotki_opis": "Usuwa ukryte metadane, takie jak autor, GPS, oprogramowanie, komentarze i znaczniki czasu, z ponad 30 formatów: zdjęć, PDF, dokumentów biurowych, audio, wideo i archiwów; pokazuje je przed czyszczeniem i domyślnie zostawia oryginał. Pierwszy wybór przed wysyłką pliku klientowi albo publikacją, gdy trzeba usunąć wszystko naraz. Selektywną edycję pojedynczych pól robi exiftool, a zmiany obrazu czy kompresję inne programy. Czyści binarnie, bez zachowania wybranych pól; zaszyfrowanego PDF nie ruszy.",
       "opis_szczegolowy": "Do czego: anonimizacja plików przed publikacją — usuwa metadane EXIF, XMP, IPTC, Info PDF, właściwości dokumentów OOXML i ODF, znaczniki ID3 i Vorbis, metadane kontenerów wideo i składników archiwów. --show wypisuje, co plik zdradza.\nKiedy używać: przed wysłaniem plików klientowi; publikacja zdjęć bez GPS; dokument nie może zdradzać autora ani oprogramowania; przygotowanie katalogu materiałów do publikacji.\nKiedy nie używać: zmiana lub zachowanie wybranych pól — exiftool; kompresja i zmiana obrazu — oxipng, jpegoptim, magick; PDF zaszyfrowany hasłem — najpierw zdjąć hasło (qpdf); formaty spoza listy mat2 -l — inne narzędzie.\nWejście i wyjście: pliki lub katalogi; wynik plik.cleaned.<rozszerzenie> obok oryginału albo --inplace (nadpisuje).\nWywołanie (przykład): mat2 --show zdjecie.jpg ; mat2 zdjecie.jpg ; mat2 --show zdjecie.cleaned.jpg\nTest działania: `mat2 --version` i przepisy paczki (JPEG z GPS i autorem, PDF, DOCX, katalog, --inplace, --lightweight, format nieobsługiwany) — wynik weryfikacji 2026-10-10: działa, 13 przepisów zaliczonych.\nPułapki:\n- --inplace nadpisuje oryginał bez cofnięcia.\n- Tryb pełny re-koduje obraz i plik bywa większy; kompresja to osobny krok, --lightweight zostawia więcej danych.\n- Powtórne uruchomienie na katalogu tworzy plik.cleaned.cleaned; używaj skryptu paczki czysc-katalog.sh.\n- PDF zaszyfrowany kończy się komunikatem something went wrong bez opisu.\n- Flaga --no-sandbox jest wycofana w 0.14.0 (ostrzeżenie).\n- Wynik zawsze sprawdź mat2 --show albo exiftool na pliku po czyszczeniu.\nPowiązane programy: exiftool, exiv2, qpdf, oxipng, jpegoptim.\nPełna instrukcja: skill mat2 — /danaco-nexus/danaco-programs/katalog/skille/mat2/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "mdn-http-observatory-scan",
+      "id": "danaco-id-1309",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/mdn-http-observatory-scan",
+      "dzial": "bezpieczenstwo",
+      "do_czego": "MDN HTTP Observatory 1.7.1: ocena nagłówków bezpieczeństwa strony — CSP, HSTS, przekierowanie na HTTPS, ciasteczka, X-Frame-Options, Referrer-Policy, SRI, CORS, COOP/COEP/CORP; 12 testów, ocena A+ do F, punkty i wynik JSON.",
+      "kiedy_uzywac": [
+        "ocena zabezpieczeń strony: nagłówki, CSP i HSTS",
+        "audyt strony przed wdrożeniem lub po zmianie konfiguracji serwera",
+        "porównanie oceny Observatory przed i po poprawkach",
+        "lista niezaliczonych testów z kodami przyczyn"
+      ],
+      "wywolanie": "mdn-http-observatory-scan danaco-group.pl > wynik.json",
+      "proba": "mdn-http-observatory-scan --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "mdn-http-observatory-scan",
+      "kiedy_NIE_uzywac": "Szyfry i certyfikat TLS — testssl; luki aplikacji webowej — nuclei, zap; dostępność i wydajność strony — lighthouse, pa11y; sekrety i kod — gitleaks, semgrep.",
+      "wersja": "1.7.1",
+      "krotki_opis": "Ocenia zabezpieczenia strony po nagłówkach i przekierowaniu: dwanaście testów (Content-Security-Policy, HSTS, przekierowanie na HTTPS, ciasteczka, X-Frame-Options, Referrer-Policy, SRI, CORS i polityki cross-origin), ocena literowa od A+ do F, punkty oraz kody przyczyn niezaliczonych testów w JSON. Pierwszy wybór przy audycie nagłówków własnej strony i porównaniu przed i po poprawkach. Szyfry TLS bada testssl, luki aplikacji nuclei i zap, a wydajność lighthouse.",
+      "opis_szczegolowy": "Do czego: mdn-http-observatory-scan (pakiet @mdn/mdn-http-observatory 1.7.1, algorytm 6, Node) wysyła zapytania HTTP i HTTPS do podanego hosta i ocenia 12 zabezpieczeń widocznych w odpowiedziach. Wynik JSON ma sekcje scan (grade, score, testsPassed, testsFailed, testsQuantity, responseHeaders) i tests (dla każdego testu pass, result, scoreModifier). Ocena: 100 i więcej A+, 90 A, 85 A−, 80 B+, 70 B, 65 B−, 60 C+, 50 C, 45 C−, 40 D+, 30 D, 25 D−, niżej F.\nKiedy używać: ocena nagłówków bezpieczeństwa strony; audyt przed wdrożeniem lub po zmianie konfiguracji serwera; porównanie oceny przed i po poprawkach; wskazanie, który nagłówek i jaką wartość ustawić.\nKiedy nie używać: szyfry i certyfikat TLS — testssl; luki aplikacji webowej — nuclei, zap; dostępność i wydajność — pa11y, lighthouse; sekrety w repozytorium — gitleaks.\nWejście i wyjście: sama nazwa hosta (bez schematu), opcjonalnie --headers z obiektem JSON; JSON na stdout.\nWywołanie (przykład): mdn-http-observatory-scan danaco-group.pl > wynik.json\nTest działania: `mdn-http-observatory-scan --help` — wynik weryfikacji 2026-10-12: działa; skan danaco-group.pl zwrócił 12 testów, ocenę B (75 punktów), niezaliczony CSP (tylko Report-Only); host.invalid kończy się komunikatem The site seems to be down i kodem 1.\nPułapki:\n- Argument to nazwa hosta, nie adres URL; schemat i ścieżka powodują błąd.\n- Skanuj tylko hosty własne i klientów po uzgodnieniu; program generuje zapytania do serwera.\n- Nagłówek Content-Security-Policy-Report-Only nie liczy się jako wdrożenie CSP (kara −25).\n- Premie punktowe działają dopiero przy sumie co najmniej 90 punktów.\n- Błąd hosta daje kod 1 i JSON z kluczem error; -V pokazuje wersję interfejsu 1.0.0, nie biblioteki.\nPowiązane programy: testssl, nuclei, zap, lighthouse, pa11y, curl.\nPełna instrukcja: skill mdn-http-observatory-scan — /danaco-nexus/danaco-programs/katalog/skille/mdn-http-observatory-scan/SKILL.md",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
       "standard": 2
     },
     {
@@ -689,7 +767,7 @@
       ],
       "w_bramce": true,
       "krotki_opis": "Sprawdza znane podatności zależności z bazy OSV na podstawie plików blokad i manifestów wielu ekosystemów naraz — npm, PyPI, Go, Maven, Cargo — oraz plików SBOM, jednym przebiegiem po całym monorepo. Raport tabela, JSON, SARIF lub Markdown, wyjątki z powodem i datą ważności, tryb offline z pobraną bazą. Obowiązkowa bramka po zmianie zależności i przed wydaniem. Obrazy kontenerów i pakiety systemowe sprawdza trivy, wywoływanie podatnej funkcji w Go govulncheck.",
-      "opis_szczegolowy": "Do czego: osv-scanner 2.6.0 (binarka Go) czyta dokładne wersje pakietów z plików blokad (package-lock, yarn.lock, pnpm-lock, requirements.txt z rozwiązaniem zależności przechodnich, poetry.lock, go.mod, Cargo.lock, pom.xml) i SBOM, porównuje je z bazą OSV.dev i podaje wersje naprawiające.\nKiedy używać: po zmianie zależności i przed wydaniem; audyt bibliotek projektu albo monorepo z kilkoma ekosystemami; bramka CI z SARIF; zadanie nocne wykrywające nowo opublikowane podatności; SBOM od dostawcy; kontrola licencji (--licenses).\nKiedy nie używać: obraz kontenera, pakiety apt i apk, IaC — trivy; Go z analizą wywołań — govulncheck; samo środowisko Pythona — pip-audit; polityka zależności Rust — cargo-deny; sekrety — gitleaks.\nWejście i wyjście: katalog (-r) albo pliki (-L); tabela, --format json|sarif|markdown z --output-file; kod 0 brak podatności, 1 są podatności, 128 brak plików zależności.\nWywołanie (przykład): osv-scanner scan source -r . --format sarif --output-file osv.sarif\nTest działania: `osv-scanner scan source -r .` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 43 podatności w 1 pakiecie, kod 1; wyjątek z osv-scanner.toml odfiltrował 1; baza offline PyPI 35 MB działa z --offline; 5 przepisów skilla przechodzi.\nPułapki:\n- Plik wyniku to --output-file, nie -o; przy table i markdown log trafia na stdout.\n- JSON ma więcej identyfikatorów (aliasy GHSA, CVE, PYSEC) niż podatności — licz grupy.\n- Samo --offline bez wcześniejszego --download-offline-databases kończy się błędem.\n- Repozytorium bez plików zależności daje kod 128 — w bramce --allow-no-lockfiles.\n- osv-scanner fix może uruchamiać skrypty menedżera pakietów — tylko zaufany kod.\nPowiązane programy: trivy, govulncheck, pip-audit, cargo-deny, gitleaks.\nPełna instrukcja: skill osv-scanner — /danaco-nexus/danaco-programs/katalog/skille/osv-scanner/SKILL.md",
+      "opis_szczegolowy": "Do czego: osv-scanner 2.6.0 (binarka Go) czyta dokładne wersje pakietów z plików blokad (package-lock, yarn.lock, pnpm-lock, requirements.txt z rozwiązaniem zależności przechodnich, poetry.lock, go.mod, Cargo.lock, pom.xml) i SBOM, porównuje je z bazą OSV.dev i podaje wersje naprawiające.\nKiedy używać: po zmianie zależności i przed wydaniem; audyt bibliotek projektu albo monorepo z kilkoma ekosystemami; bramka CI z SARIF; zadanie nocne wykrywające nowo opublikowane podatności; SBOM od dostawcy.\nKiedy nie używać: obraz kontenera, pakiety apt i apk, IaC — trivy; Go z analizą wywołań — govulncheck; samo środowisko Pythona — pip-audit; polityka zależności Rust — cargo-deny; sekrety — gitleaks.\nWejście i wyjście: katalog (-r) albo pliki (-L); tabela, --format json|sarif|markdown z --output-file; kod 0 brak podatności, 1 są podatności, 128 brak plików zależności.\nWywołanie (przykład): osv-scanner scan source -r . --format sarif --output-file osv.sarif\nTest działania: `osv-scanner scan source -r .` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 43 podatności w 1 pakiecie, kod 1; wyjątek z osv-scanner.toml odfiltrował 1; baza offline PyPI 35 MB działa z --offline; 5 przepisów skilla przechodzi.\nPułapki:\n- Plik wyniku to --output-file, nie -o; przy table i markdown log trafia na stdout.\n- JSON ma więcej identyfikatorów (aliasy GHSA, CVE, PYSEC) niż podatności — licz grupy.\n- Samo --offline bez wcześniejszego --download-offline-databases kończy się błędem.\n- Repozytorium bez plików zależności daje kod 128 — w bramce --allow-no-lockfiles.\n- osv-scanner fix może uruchamiać skrypty menedżera pakietów — tylko zaufany kod.\nPowiązane programy: trivy, govulncheck, pip-audit, cargo-deny, gitleaks.\nPełna instrukcja: skill osv-scanner — /danaco-nexus/danaco-programs/katalog/skille/osv-scanner/SKILL.md",
       "standard": 2
     },
     {
@@ -834,7 +912,7 @@
       "id": "danaco-id-0089",
       "sciezka": "/danaco-nexus/danaco-programs/bin/trivy",
       "dzial": "bezpieczenstwo",
-      "do_czego": "Trivy 0.74.0 (Aqua): CVE pakietów systemowych i bibliotek w obrazach kontenerów, katalogach, repozytoriach i SBOM, błędne konfiguracje (Dockerfile, Kubernetes, Terraform), sekrety i licencje, SBOM CycloneDX/SPDX; baza CVE w pamięci konta, aktualizacja raz na dobę.",
+      "do_czego": "Trivy 0.74.0 (Aqua): CVE pakietów systemowych i bibliotek w obrazach kontenerów, katalogach, repozytoriach i SBOM, błędne konfiguracje (Dockerfile, Kubernetes, Terraform), sekrety, SBOM CycloneDX/SPDX; baza CVE w pamięci konta, aktualizacja raz na dobę.",
       "kiedy_uzywac": [
         "podatności obrazu Docker przed wdrożeniem",
         "podatności zależności i błędy konfiguracji w katalogu projektu",
@@ -845,8 +923,8 @@
       "status": "dziala",
       "zweryfikowano": "2026-10-10",
       "skill": "trivy",
-      "krotki_opis": "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych i bibliotek, błędnych konfiguracji Dockerfile, Kubernetes i Terraform, sekretów oraz licencji, a także tworzy SBOM. Pierwszy wybór przed wdrożeniem obrazu i w bramce CI, z wyjątkami z terminem i planem aktualizacji. Same zależności wielu ekosystemów z zależnościami przechodnimi sprawdzi osv-scanner, wywoływanie podatnej funkcji w Go govulncheck, historię git gitleaks.",
-      "opis_szczegolowy": "Do czego: trivy 0.74.0 porównuje wersje pakietów (apt, apk, rpm, pip, npm, Go, Maven) z bazą podatności i sprawdza konfiguracje regułami Rego; cele image, fs, repository, sbom, config; skanery vuln, misconfig, secret, license; formaty JSON, SARIF, tabela, CycloneDX, SPDX.\nKiedy używać: obraz Docker przed wdrożeniem; bramka CI „brak naprawialnych HIGH i CRITICAL”; przegląd Dockerfile i manifestów Kubernetes; SBOM dla klienta albo skan SBOM dostawcy; plan aktualizacji pakietów z raportu.\nKiedy nie używać: zależności z rozwiązaniem przechodnich z requirements.txt i wiele ekosystemów — osv-scanner; dosięgalność w Go — govulncheck; historia git — gitleaks; styl Dockerfile — hadolint; błędy w kodzie — semgrep; działająca aplikacja — zap.\nWejście i wyjście: obraz, katalog, plik SBOM; raport -f json|sarif|table z --output; kod zawsze 0, z --exit-code 1 kod 1 przy trafieniach.\nWywołanie (przykład): trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif .\nTest działania: `trivy fs -q --scanners vuln` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 6 CRITICAL, plan naprawy django 2.2.0 -> 4.2.26, bramka kod 1, Dockerfile z USER root daje DS-0002 i DS-0029; 5 przepisów skilla przechodzi, baza z 10.10.2026.\nPułapki:\n- Domyślny kod wyjścia 0 nawet przy CRITICAL — bramka tylko z --exit-code 1.\n- .trivyignore czytany z bieżącego katalogu, nie z celu skanu — --ignorefile.\n- config nie zna --skip-db-update, ma --skip-check-update; misconfig nie jest domyślny w fs.\n- Wspólna kopia bazy w /danaco-nexus/danaco-cache/packages/trivy jest nieaktualna i tylko do odczytu — przy image dodaj --cache-backend memory.\n- Obraz Debiana ma setki CVE bez poprawki — bramka z --ignore-unfixed, pełna lista do raportu ryzyka.\nPowiązane programy: osv-scanner, govulncheck, gitleaks, hadolint, checkov, semgrep.\nPełna instrukcja: skill trivy — /danaco-nexus/danaco-programs/katalog/skille/trivy/SKILL.md",
+      "krotki_opis": "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych i bibliotek, błędnych konfiguracji Dockerfile, Kubernetes i Terraform, oraz sekretów, a także tworzy SBOM. Pierwszy wybór przed wdrożeniem obrazu i w bramce CI, z wyjątkami z terminem i planem aktualizacji. Same zależności wielu ekosystemów z zależnościami przechodnimi sprawdzi osv-scanner, wywoływanie podatnej funkcji w Go govulncheck, historię git gitleaks.",
+      "opis_szczegolowy": "Do czego: trivy 0.74.0 porównuje wersje pakietów (apt, apk, rpm, pip, npm, Go, Maven) z bazą podatności i sprawdza konfiguracje regułami Rego; cele image, fs, repository, sbom, config; skanery vuln, misconfig, secret; formaty JSON, SARIF, tabela, CycloneDX, SPDX.\nKiedy używać: obraz Docker przed wdrożeniem; bramka CI „brak naprawialnych HIGH i CRITICAL”; przegląd Dockerfile i manifestów Kubernetes; SBOM dla klienta albo skan SBOM dostawcy; plan aktualizacji pakietów z raportu.\nKiedy nie używać: zależności z rozwiązaniem przechodnich z requirements.txt i wiele ekosystemów — osv-scanner; dosięgalność w Go — govulncheck; historia git — gitleaks; styl Dockerfile — hadolint; błędy w kodzie — semgrep; działająca aplikacja — zap.\nWejście i wyjście: obraz, katalog, plik SBOM; raport -f json|sarif|table z --output; kod zawsze 0, z --exit-code 1 kod 1 przy trafieniach.\nWywołanie (przykład): trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 -f sarif --output trivy.sarif .\nTest działania: `trivy fs -q --scanners vuln` na requirements.txt z django==2.2.0 — wynik weryfikacji 2026-10-10: 6 CRITICAL, plan naprawy django 2.2.0 -> 4.2.26, bramka kod 1, Dockerfile z USER root daje DS-0002 i DS-0029; 5 przepisów skilla przechodzi, baza z 10.10.2026.\nPułapki:\n- Domyślny kod wyjścia 0 nawet przy CRITICAL — bramka tylko z --exit-code 1.\n- .trivyignore czytany z bieżącego katalogu, nie z celu skanu — --ignorefile.\n- config nie zna --skip-db-update, ma --skip-check-update; misconfig nie jest domyślny w fs.\n- Wspólna kopia bazy w /danaco-nexus/danaco-cache/packages/trivy jest nieaktualna i tylko do odczytu — przy image dodaj --cache-backend memory.\n- Obraz Debiana ma setki CVE bez poprawki — bramka z --ignore-unfixed, pełna lista do raportu ryzyka.\nPowiązane programy: osv-scanner, govulncheck, gitleaks, hadolint, checkov, semgrep.\nPełna instrukcja: skill trivy — /danaco-nexus/danaco-programs/katalog/skille/trivy/SKILL.md",
       "proba_zapisu": "echo 'requests==2.0.0' > requirements.txt && trivy fs --scanners vuln --format json -o v.json .",
       "zapis_w_instalacji": {
         "zapisuje": false
@@ -896,6 +974,32 @@
       "kiedy_NIE_uzywac": "Nie wykonuj allow, deny, reject, limit, delete, insert, enable, disable, reload, reset, default ani logging — tylko opis w raporcie. Pełny zestaw reguł jądra, liczniki i łańcuchy dockera pokazuje nft (sudo); porty kontenerów omijają reguły ufw. Zablokowane adresy SSH na danaco-server: fail2ban-client.",
       "krotki_opis": "Pokazuje stan zapory Ubuntu w języku reguł ufw: czy jest aktywna, domyślne polityki, poziom logowania, reguły numerowane i dodane, porty nasłuchujące oraz surowe łańcuchy z licznikami; z dziennika ufw.log policzy blokady według adresów i portów i oceni ryzyko odcięcia SSH przed planowaną zmianą. Tylko odczyt, wszelkie zmiany wyłącznie jako zalecenie. Pełne reguły jądra i łańcuchy dockera pokazuje nft, a zablokowane adresy SSH na danaco-server fail2ban-client.",
       "opis_szczegolowy": "Do czego: ufw 0.36.2 — odczyt stanu zapory Ubuntu na danaco-nexus i danaco-server: stan, polityki, poziom logowania, reguły (status verbose, status numbered, show added), porty nasłuchujące (show listening), surowe łańcuchy z licznikami (show raw) i blokady z /var/log/ufw.log lub journalctl -k.\nKiedy używać: czy port jest otwarty w zaporze i dla kogo; jakie reguły ma serwer; kto i na jakie porty się dobija; ocena ryzyka odcięcia SSH przed zmianą zapory; porównanie zapór obu serwerów.\nKiedy nie używać: zmiany (allow, deny, delete, enable, disable, reset, default, logging) — tylko zalecenie z oceną ryzyka; łańcuchy dockera i pełne reguły jądra — nft; blokady SSH fail2ban — fail2ban-client na danaco-server.\nWywołanie (przykład): sudo ufw status verbose; sudo ufw status numbered; sudo ufw show added\nTest działania: `ufw --version` — wynik weryfikacji 2026-10-10: działa (ufw 0.36.2); 12 przepisów skilla zaliczonych: bez sudo ufw status kończy się komunikatem „Skrypt wymaga uprawnień administracyjnych” i kodem 1, skrypty paczki policzyły blokady z próbki dziennika według adresów i portów oraz wykryły brak reguły dopuszczającej SSH.\nPułapki:\n- Każde polecenie poza --version i --help wymaga roota; --dry-run też.\n- Docker publikuje porty z pominięciem reguł ufw (łańcuchy DOCKER w nat i FORWARD).\n- Reguły IPv4 i IPv6 (v6) są osobne; reguła „on INTERFEJS” obejmuje tylko ten interfejs.\n- Dziennik na poziomie low jest próbką (limit wpisów na minutę) — liczbę odrzuconych pakietów daje licznik polityki w show raw.\n- Wynik status jest tłumaczony (pl_PL) — do porównań LANG=C albo show added; numery reguł zmieniają się po każdej zmianie.\n- Zmiana zapory przez SSH grozi odcięciem dostępu.\nPowiązane programy: nft, iptables, docker, journalctl, fail2ban-client (danaco-server), ss.\nPełna instrukcja: skill ufw — /danaco-nexus/danaco-programs/katalog/skille/ufw/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "yr",
+      "id": "danaco-id-1308",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/yr",
+      "dzial": "bezpieczenstwo",
+      "do_czego": "yr (YARA-X 1.21.0): skan plików i katalogów regułami YARA — ciągi, bajty, wyrażenia regularne, moduły elf, pe, dotnet, macho, math, hash; wynik tekstem lub JSON z offsetami (-s, -o json), check, compile, fmt, fix, dump.",
+      "kiedy_uzywac": [
+        "skan plików pod kątem wzorca: ciągu, bajtów, nagłówka formatu",
+        "wykrywanie malware i sekretów po sygnaturach YARA",
+        "sprawdzenie, czy reguła YARA kompiluje się i jak się zachowuje",
+        "podgląd pól modułu formatu w pliku (yr dump)"
+      ],
+      "wywolanie": "yr scan -r -s -m reguly.yar katalog",
+      "proba": "yr --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "yr",
+      "kiedy_NIE_uzywac": "Możliwości nieznanego programu — capa; makra Office — olevba; sekrety w repozytorium i historii gita — gitleaks; zwykłe wyszukiwanie tekstu — rg, grep.",
+      "wersja": "1.21.0",
+      "krotki_opis": "Skanuje pliki i katalogi regułami YARA w implementacji YARA-X: dopasowuje teksty, bajty, wyrażenia regularne i cechy formatów ELF, PE, .NET, Mach-O, pokazuje ciągi z offsetami, meta i tagi, zapisuje wynik w JSON, kompiluje reguły do pliku i sprawdza ich składnię. Pierwszy wybór do polowania na pliki ze znanym wzorcem i testowania reguł; klasycznego polecenia yara nie ma. Możliwości programu bada capa, makra Office olevba, a sekrety w repozytorium gitleaks.",
+      "opis_szczegolowy": "Do czego: yr to klient YARA-X 1.21.0 (bezpieczenstwo/yara-x/program/yr). Podpolecenia: scan (reguły na plikach i katalogach, -r rekurencja, -s ciągi z offsetami, -m meta, -g tagi, -c liczba, -n odwrócenie, -o json|ndjson), check (składnia i typy), compile (-o plik.yarc, potem scan -C), dump (-m moduł: pola widziane w pliku), fmt, fix, deps. Moduły w regułach: elf, pe, dotnet, macho, lnk, crx, dex, math, hash, string, time, console.\nKiedy używać: skan plików pod kątem ciągu, bajtów lub cechy nagłówka; wykrywanie malware i sekretów po sygnaturach; sprawdzenie reguły przed wdrożeniem; podgląd pól modułu przez yr dump.\nKiedy nie używać: możliwości nieznanego programu — capa; makra Office — olevba; sekrety w repozytorium i historii gita — gitleaks; zwykłe wyszukiwanie tekstu — rg, grep.\nWejście i wyjście: plik .yar albo katalog reguł, plik lub katalog celu; wynik na stdout: nazwa reguły i plik, z -s dodatkowo przesunięcie:długość:ciąg, z -o json obiekt matches.\nWywołanie (przykład): yr scan -r -s -m reguly.yar katalog\nTest działania: `yr --version` — wynik weryfikacji 2026-10-12: działa (YARA-X 1.21.0); reguła z tekstem i bajtami trafia w plik, skan rekurencyjny, JSON z offsetem 8, błąd E025 w yr check, kompilacja i scan -C, moduł elf na skompilowanym programie przeszły.\nPułapki:\n- Ciąg zadeklarowany i nieużyty w warunku to błąd E022; użyty i niezadeklarowany to E025.\n- Wyrażenia regularne mają ścisłą składnię (klamra bez zamknięcia to E014); yr scan --relaxed-re-syntax łagodzi to przy skanie.\n- Moduły olecf i vba działają tylko w yr dump; magic nie istnieje.\n- Pole elf.number_of_sections jest przestarzałe: elf.sections.len().\n- Pliki .yarc z yr compile wymagają scan -C i nie są zgodne z klasyczną YARA.\nPowiązane programy: capa, olevba, gitleaks, rg, grep.\nPełna instrukcja: skill yr — /danaco-nexus/danaco-programs/katalog/skille/yr/SKILL.md",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
       "standard": 2
     },
     {

@@ -3,8 +3,7 @@
 # danaco-id: danaco-id-1246
 # program: tailwindcss
 # plik: scripts/plynny-rozmiar.py
-# Wylicza wyrażenie clamp() dla rozmiaru lub odstępu płynnie rosnącego między dwiema szerokościami okna.
-# Użycie: plynny-rozmiar.py MIN_REM MAX_REM [SZEROKOSC_OD_PX SZEROKOSC_DO_PX]
+# Wylicza clamp() płynnego rozmiaru: plynny-rozmiar.py MIN_REM MAX_REM [OD_PX DO_PX].
 import sys
 
 
@@ -27,7 +26,4 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 
-# ---
-#
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `tailwindcss` · danaco-id-1246 · plik `scripts/plynny-rozmiar.py`

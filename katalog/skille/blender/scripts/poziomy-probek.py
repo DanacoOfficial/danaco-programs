@@ -2,9 +2,7 @@
 # danaco-id: danaco-id-0006
 # program: blender
 # plik: scripts/poziomy-probek.py
-#
-# Renderuje wczytaną scenę .blend kilka razy w jednym procesie, z rosnącą liczbą próbek, i mierzy czas
-# każdego poziomu. Ostatni poziom z odszumianiem to wzorzec, a pozostałe porównuje porownaj-probki.py.
+# Renderuje scenę .blend z rosnącą liczbą próbek i mierzy czas poziomów; wzorcem jest ostatni poziom z odszumianiem.
 # Użycie: b8.sh scena.blend -P poziomy-probek.py -- KATALOG 8,16,32,64,128 [bez-odszumiania]
 import sys
 import time
@@ -30,4 +28,3 @@ for p, odszum in zadania:
     print(f"POMIAR\t{p}\t{'odszum' if odszum else 'surowy'}\t{time.time() - t:.1f}")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `blender` · danaco-id-0006 · plik `scripts/poziomy-probek.py`

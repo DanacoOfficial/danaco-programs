@@ -2,8 +2,7 @@
 # danaco-id: danaco-id-1152
 # program: pyav
 # plik: scripts/info-pliku.py
-# Informacje o pliku audio lub wideo przez PyAV bez wywołania ffprobe: kontener, czas, ścieżki z parametrami, liczba klatek.
-# Uruchamiaj interpreterem ze środowiska z biblioteką av: python-animacja (numpy i PIL w komplecie) albo python-mowa.
+# Informacje o pliku audio lub wideo przez PyAV bez ffprobe; interpreter z biblioteką av (python-animacja, python-mowa).
 # Użycie: python-animacja info-pliku.py PLIK
 import sys
 

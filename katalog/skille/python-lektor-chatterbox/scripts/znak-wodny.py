@@ -18,4 +18,3 @@ for plik in sys.argv[1:]:
     print(plik, detektor.get_watermark(dzwiek, sample_rate=sr))
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-lektor-chatterbox` · danaco-id-0522 · plik `scripts/znak-wodny.py`

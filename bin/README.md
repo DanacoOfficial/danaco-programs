@@ -22,7 +22,6 @@ i usługi używające przypiętych programów. Zapis: administrator przy instala
 | `.zapis-konta.sh` | wczytywany przez nakładki; ustala katalog zapisu konta `DANACO_KONTO` (przy braku zapisu — katalog domowy procesu) i przepina dawne wartości pamięci Maven i Gradle | admin | tak |
 | `.warstwa-zapisu.sh` | wczytywany przez nakładki po `.zapis-konta.sh`; warstwa zapisu na czas uruchomienia programu piszącego we własnym katalogu instalacji | admin | tak |
 | `afl-cmin.py`, `clang-tidy-diff-21.py`, `run-clang-tidy-21.py`, `blender-system-info.sh`, `env_parallel.sh`, `testssl.sh` | nakładki powłoki pomocnicze z rozszerzeniem w nazwie (AFL++, LLVM, Blender, GNU parallel, testssl), wywołujące skrypt programu z jego bibliotekami | admin | tak |
-| `build/` | katalog z jednym plikiem `setup.py` (skrypt budowy mypyc, 262 B); przeznaczenie w nakładkach NIEZNANE — do decyzji | NIEZNANE | NIEZNANE |
 
 ## Sprzątanie
 

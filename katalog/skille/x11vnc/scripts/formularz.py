@@ -29,4 +29,3 @@ tk.Button(okno, text="Zapisz", command=zapisz).pack()
 okno.bind("<Return>", zapisz)
 okno.mainloop()
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `x11vnc` · danaco-id-0368 · plik `scripts/formularz.py`

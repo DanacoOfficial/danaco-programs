@@ -3,9 +3,8 @@
 # danaco-id: danaco-id-1139
 # program: hyperframes
 # plik: scripts/napisy-z-whisperx.py
-# Zamienia JSON z whisperx na listę słów [{text, start, end}], którą hyperframes transcribe
-# importuje bez zmian (wprost JSON whisperx nie jest rozpoznawany). Opcjonalnie poprawia nazwy własne.
-# Użycie: napisy-z-whisperx.py WEJSCIE.json WYJSCIE.json [--popraw "da na co=Danaco" ...]
+# Zamienia JSON z whisperx na listę słów, którą importuje hyperframes transcribe (wprost JSON whisperx nie jest rozpoznawany).
+# Użycie: napisy-z-whisperx.py WEJSCIE.json WYJSCIE.json [--popraw "da na co=Danaco" ...]; lista słów ma postać [{text, start, end}].
 import argparse
 import json
 import sys

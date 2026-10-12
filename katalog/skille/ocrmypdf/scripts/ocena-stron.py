@@ -3,11 +3,8 @@
 # danaco-id: danaco-id-0423
 # program: ocrmypdf
 # plik: scripts/ocena-stron.py
-#
-# Wskazuje strony z podejrzanym wynikiem OCR bez wzorca: udział słów nieznanych hunspell pl_PL, liczba znaków strony
-# i udział znaków spoza liter, cyfr i interpunkcji. Wejście: tekst --sidecar ocrmypdf (strony rozdzielone znakiem \f).
-# Użycie: ocena-stron.py SIDECAR.txt --stron N [--prog 30] [--min-znakow 200] [--najgorsze N]
-# Wynik: TSV strona, znaki, slowa, nieznane_proc, smieci_proc, powtorka; ostatni wiersz DO_POWTORKI=3,7 (strony od 1).
+# Wskazuje strony z podejrzanym wynikiem OCR (tekst --sidecar, strony rozdzielone \f); wynik: TSV i wiersz DO_POWTORKI=3,7.
+# Użycie: ocena-stron.py SIDECAR.txt --stron N [--prog 30] [--min-znakow 200] [--najgorsze N]; kolumny: strona, znaki, slowa, nieznane_proc, smieci_proc, powtorka.
 import argparse
 import re
 import subprocess

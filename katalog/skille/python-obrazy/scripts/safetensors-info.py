@@ -21,4 +21,3 @@ for prefiks, liczba in prefiksy.most_common(6):
     print(f"  {prefiks}: {liczba}")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-obrazy` · danaco-id-0045 · plik `scripts/safetensors-info.py`

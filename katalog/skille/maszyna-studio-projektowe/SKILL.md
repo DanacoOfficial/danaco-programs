@@ -1,10 +1,15 @@
 ---
 name: maszyna-studio-projektowe
 description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko studio-projektowe; metoda pracy projektowej: skill studio-projektowe."
-strefa: studio-projektowe
-system: "Piaskownica projektowa (bwrap, ekran :1)"
-opis_maszyny: "Piaskownica z ekranem i narzędziem głównym profilu (Inkscape, Blender, Kdenlive, przeglądarka z Penpotem i HyperFrames) dla jednego projektu wizualnego: grafika, strony, 3D, animacja, wideo; wyniki do projektu przez pobierz."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1305
+  plik: SKILL.md
+  przepisy: bez-uruchomienia
+  strefa: "studio-projektowe"
+  system: "Piaskownica projektowa (bwrap, ekran :1)"
+  opis_maszyny: "Piaskownica z ekranem i narzędziem głównym profilu (Inkscape, Blender, Kdenlive, przeglądarka z Penpotem i HyperFrames) dla jednego projektu wizualnego: grafika, strony, 3D, animacja, wideo; wyniki do projektu przez pobierz."
 ---
 
 # maszyna-studio-projektowe — piaskownica projektowa strefy środowisk
@@ -64,7 +69,10 @@ profil `animacja` wskazuje piaskownicę rodzaju 3D i animacja także wtedy, gdy 
 
 ## 3. Przebieg pracy
 
-```bash
+### Przepis 1. Projekt od startu do pobrania wyniku
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga otwartej piaskownicy studia (start zajmuje gniazdo rodzaju; test paczki nie uruchamia studia)
 danaco-srodowisko --zadanie <sesja>-znak studio-projektowe start --profil grafika --projekt /danaco-nexus/danaco-projects/marka
 danaco-srodowisko --zadanie <sesja>-znak studio-projektowe shell 'ls /projekt; inkscape --version'
 danaco-srodowisko --zadanie <sesja>-znak studio-projektowe shell 'cp /projekt/szkic.svg /praca/znak.svg'
@@ -107,7 +115,10 @@ Gdy usługa nie zapisze w projekcie, render kończy się stanem `gotowe` z polam
 `do_pobrania: true`, `wygasa` i komunikatem z poleceniem; wynik leży w strefie (`render/<id>/do-pobrania`, tylko konto usługi) przez
 72 h (`render_wynik_przechowanie_s`). Odbiór:
 
-```bash
+### Przepis 2. Odbiór renderu czekającego w strefie
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga wcześniej zgłoszonego renderu w strefie studia (wynik czeka do 72 h)
 danaco-srodowisko --zadanie <sesja>-znak studio-projektowe renderuj --pobierz <id> --do /danaco-nexus/danaco-projects/marka/renders
 # → /danaco-nexus/danaco-projects/marka/renders/render-<id>/ (pliki należą do Twojego konta)
 ```
@@ -119,6 +130,14 @@ renderu (to samo konto, dla klientów Nexusa ten sam klient). Render, którego w
 Czekanie bez `sleep` na hoście: `renderuj --lista --czekaj S` (do S sekund, do końca renderów konta), `arkusz --czekaj S`
 (do końca budowy arkusza), `arkusz --plik P` (arkusz wskazanego pliku). Odpowiedź `arkusz` z `w_budowie: true`
 (`w_budowie_zrodlo`, `w_budowie_od`) niesie arkusz nieaktualny: nowa praca jest zapisywana albo rysowana, więc poczekaj i obejrzyj nowy.
+
+### Przepis 3. Czekanie na render i arkusz wskazanego pliku
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga otwartej piaskownicy studia i zgłoszonego renderu
+danaco-srodowisko --zadanie <sesja>-znak studio-projektowe renderuj --lista --czekaj 600
+danaco-srodowisko --zadanie <sesja>-znak studio-projektowe arkusz --plik znak.svg --do $TMPDIR/arkusze
+```
 
 Konwencje z prób:
 
@@ -255,3 +274,8 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 - [ ] Arkusz obejrzany przed każdą kolejną zmianą, przed pokazaniem wyniku i przed `pobierz`.
 - [ ] Wyniki i pliki robocze pobrane przed `stop`, sprawdzone w katalogu projektu.
 - [ ] Na końcu `stop`.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `SKILL.md`

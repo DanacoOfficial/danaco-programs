@@ -27,4 +27,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-ocena` · danaco-id-0985 · plik `scripts/daltonizm.py`

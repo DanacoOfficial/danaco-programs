@@ -31,4 +31,3 @@ def main():
 if __name__ == "__main__":
     main()
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `glitchtip-manage` · danaco-id-0271 · plik `scripts/wyslij-blad.py`

@@ -27,4 +27,3 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `kiota` · danaco-id-0764 · plik `scripts/wywolaj-klienta.py`

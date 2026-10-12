@@ -1,6 +1,6 @@
 ---
 name: python-animacja
-description: "Interpreter Pythona 3.13 środowiska animacja (to samo co manim 0.21): Manim jako biblioteka, PyAV, numpy, Pillow, moderngl (OpenGL bez ekranu), pycairo, pydub, srt, svgelements, skia-pathops. Używaj zawsze, gdy zlecenie wymaga własnego skryptu animacji: sceny Manim w wariantach z danych, GIF i kadry z przezroczystym tłem, wzory MathTex mimo braku klasy standalone, wideo klatka po klatce z tablic numpy, odczyt klatek, render OpenGL do PNG, geometria ścieżek SVG, napisy .srt z danych, także gdy użytkownik nie wymienia Pythona. Pojedynczą scenę z wiersza poleceń renderuje program manim."
+description: "Interpreter Pythona 3.13 środowiska animacja (to samo co manim 0.21): Manim jako biblioteka, PyAV, numpy, Pillow, moderngl (OpenGL bez ekranu), pycairo, pydub, srt, svgelements, skia-pathops. Używaj zawsze, gdy zlecenie wymaga własnego skryptu animacji: sceny Manim w wariantach z danych, GIF i kadry z przezroczystym tłem, wzory MathTex i Tex (pakiety standalone i preview z texmf programu), wideo klatka po klatce z tablic numpy, odczyt klatek, render OpenGL do PNG, geometria ścieżek SVG, napisy .srt z danych, także gdy użytkownik nie wymienia Pythona. Pojedynczą scenę z wiersza poleceń renderuje program manim."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie python-animacja (CPU, bez GPU); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -48,11 +48,11 @@ Banały: wszystko wjeżdża naraz, każdy element z tym samym `FadeIn`, brak pau
 - Manim zapisuje domyślnie do `./media`: ustaw `media_dir` w `$TMPDIR` albo katalogu projektu, nigdy w `~`.
 - Brak `pip`, matplotlib, pandas i `requests` (inne środowiska: `python-dane`, `python-wiedza`).
 - `ffmpeg` w `PATH` (9.0.2) dla pydub; PyAV ma własne biblioteki FFmpeg.
-- LaTeX: `latex` i `dvisvgm` są, ale klas `standalone` i `preview` brak; `MathTex` wymaga szablonu `article`.
+- LaTeX: `latex` i `dvisvgm` są systemowe, a klasy `standalone` i `preview` leżą w `wideo/manim/texmf`; nakładka `python-animacja` ustawia `TEXMFHOME`, więc `MathTex` działa z domyślnym szablonem.
 
 ## 4. Pułapki
 
-- `MathTex` z domyślnym szablonem: `latex error converting to dvi` (brak `standalone.cls`); użyj `scripts/scena-tytul.py`.
+- `MathTex` kończy się `latex error converting to dvi` (brak `standalone.cls`), gdy skrypt uruchomiono wprost z `srodowisko/bin/python`, bez nakładki i `TEXMFHOME`; wołaj `python-animacja`.
 - `moderngl.create_standalone_context()` bez `backend="egl"` szuka X11 i kończy się błędem.
 - Import skia-pathops to `pathops`, nie `skia_pathops`.
 - PyAV: wymiary parzyste dla `yuv420p`, koder opróżniony `encode()` bez argumentu, inaczej brak końcówki klipu.

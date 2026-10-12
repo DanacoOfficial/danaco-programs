@@ -2,9 +2,7 @@
 # danaco-id: danaco-id-1123
 # program: NatronRenderer
 # plik: scripts/rmse-obrazow.py
-# Porównanie dwóch obrazów tej samej wielkości: RMSE i średnie kanałów RGB.
-# Wymaga numpy i Pillow: uruchamiaj przez python-dane. Kod wyjścia 1, gdy rozmiary się różnią.
-# Użycie: python-dane rmse-obrazow.py OBRAZ_A.png OBRAZ_B.png
+# RMSE i średnie RGB dwóch obrazów tej samej wielkości (python-dane rmse-obrazow.py A.png B.png); kod 1 przy różnych rozmiarach.
 import sys
 
 import numpy as np
@@ -26,4 +24,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `natronrenderer` · danaco-id-1123 · plik `scripts/rmse-obrazow.py`

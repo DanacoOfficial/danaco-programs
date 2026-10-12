@@ -2,9 +2,8 @@
 # danaco-id: danaco-id-1152
 # program: pyav
 # plik: scripts/remux.py
-# Przepisanie strumieni do innego kontenera bez ponownego kodowania (remux) i opcjonalne przycięcie do przedziału czasu.
-# Cięcie bez kodowania zaczyna się od klatki kluczowej przed początkiem, więc obraz może zaczynać się wcześniej niż żądano.
-# Użycie: python-animacja remux.py WEJSCIE WYJSCIE [POCZATEK_S] [KONIEC_S]
+# Remux do innego kontenera bez kodowania z opcjonalnym przycięciem; cięcie startuje od klatki kluczowej przed początkiem.
+# Użycie: python-animacja remux.py WEJSCIE WYJSCIE [POCZATEK_S] [KONIEC_S]; obraz może zaczynać się wcześniej niż żądano.
 import sys
 
 import av

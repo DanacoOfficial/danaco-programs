@@ -45,4 +45,3 @@ App.closeDocument(doc.Name)
 Gui.getMainWindow().close()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `freecad` · danaco-id-0015 · plik `scripts/widok_izometryczny.py`

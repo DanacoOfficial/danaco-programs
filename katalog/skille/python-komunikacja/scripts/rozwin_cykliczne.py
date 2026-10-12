@@ -23,4 +23,3 @@ def main():
 if __name__ == "__main__":
     main()
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-komunikacja` · danaco-id-0322 · plik `scripts/rozwin_cykliczne.py`

@@ -22,4 +22,3 @@ with open(sys.argv[2], "w", encoding="utf-8") as f:
 print(f"stron: {len(wiersze)} -> {sys.argv[2]}")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `osadzenia-pl` · danaco-id-0043 · plik `scripts/strony-z-crawla.py`

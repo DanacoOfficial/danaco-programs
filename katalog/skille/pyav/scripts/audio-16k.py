@@ -2,9 +2,8 @@
 # danaco-id: danaco-id-1152
 # program: pyav
 # plik: scripts/audio-16k.py
-# Dźwięk z dowolnego pliku (też z wideo) do mono 16 kHz, 16 bitów: WAV albo tablica numpy float32 gotowa dla modeli mowy.
-# Resampler PyAV zastępuje wywołanie ffmpeg i nie tworzy plików pośrednich.
-# Użycie: python-animacja audio-16k.py WEJSCIE WYJSCIE.wav
+# Dźwięk z pliku (też wideo) do mono 16 kHz, 16 bitów WAV resamplerem PyAV, bez ffmpeg i plików pośrednich.
+# Użycie: python-animacja audio-16k.py WEJSCIE WYJSCIE.wav; tablica float32 dla modeli mowy: probki.astype('float32') / 32768.
 import sys
 import wave
 

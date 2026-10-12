@@ -2,8 +2,7 @@
 # danaco-id: danaco-id-1154
 # program: python-animacja
 # plik: scripts/klatki-numpy.py
-# Wideo generowane klatka po klatce z tablic numpy i kodowane przez PyAV w procesie Pythona (bez podprocesu ffmpeg),
-# potem odczyt klatek z powrotem do numpy. Szerokość i wysokość dla yuv420p muszą być parzyste, a koder trzeba opróżnić.
+# Wideo z tablic numpy kodowane w procesie PyAV (bez ffmpeg) i odczyt klatek z powrotem; wymiary yuv420p parzyste, koder opróżniany.
 # Użycie: python-animacja klatki-numpy.py WYNIK.mp4 [LICZBA_KLATEK=50]
 import sys
 

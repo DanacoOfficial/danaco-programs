@@ -25,4 +25,3 @@ print(f"f0 zrodlo {zrodlo:.0f} cel {cel:.0f} wynik {wynik:.0f}")
 print("blizej-celu" if abs(wynik - cel) < abs(zrodlo - cel) else "blizej-zrodla")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-glos-konwersja` · danaco-id-0521 · plik `scripts/f0.py`

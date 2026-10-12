@@ -2,13 +2,11 @@
 # danaco-id: danaco-id-1123
 # program: NatronRenderer
 # plik: scripts/klucz_pik.py
-# Keying zielonego lub niebieskiego tła w NatronRenderer (węzeł PIK, port IBK z Nuke).
-# Nazwa pliku musi być poprawną nazwą modułu Pythona (podkreślenia, nie myślniki): Natron wczytuje skrypt jako moduł.
-# Zmienne środowiska: WE (wejście: PNG, TIFF, JPG albo sekwencja k_####.png), WY (wyjście RGBA: .png albo .exr),
-#   CP (opcjonalnie: czysta plansza, czyli kadr tła bez postaci), KOLOR="r,g,b" (0–1, kolor tła, gdy brak CP),
-#   CLIP="min,max" (opcjonalnie: przycięcie maski ekranu), EKRAN=green albo blue (domyślnie green),
-#   FORMAT (opcjonalnie: nazwa formatu projektu, np. HD; domyślnie rozdzielczość zostaje z wejścia projektu).
+# Keying zielonego lub niebieskiego tła węzłem PIK; sterowanie zmiennymi WE, WY, CP, KOLOR, CLIP, EKRAN, FORMAT.
+# WE (PNG, TIFF, JPG albo sekwencja k_####.png), WY (RGBA: .png lub .exr), CP (opcjonalnie czysta plansza), KOLOR="r,g,b" (0–1, gdy brak CP),
+# CLIP="min,max" (przycięcie maski), EKRAN=green|blue (domyślnie green), FORMAT (np. HD).
 # Uruchomienie: HOME=$PWD/home NatronRenderer -w Write1 klucz_pik.py 1
+# Nazwa z podkreśleniem, bo Natron wczytuje skrypt jako moduł Pythona.
 import os
 
 
@@ -19,7 +17,6 @@ def createInstance(app, group):
     wejscie = app.createNode("fr.inria.openfx.ReadMisc")
     wejscie.getParam("filename").set(os.environ["WE"])
     klucz = app.createNode("net.sf.openfx.PIK")
-    # Wejścia PIK: 0 Fg, 1 PFg, 2 C (czysta plansza), 3 Bg.
     klucz.connectInput(0, wejscie)
     if os.environ.get("CP"):
         plansza = app.createNode("fr.inria.openfx.ReadMisc")

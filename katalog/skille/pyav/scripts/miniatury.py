@@ -2,8 +2,7 @@
 # danaco-id: danaco-id-1152
 # program: pyav
 # plik: scripts/miniatury.py
-# Miniatury filmu co N sekund: seek do najbliższej klatki kluczowej przed czasem, dekodowanie do żądanej sekundy, zapis PNG.
-# Szybsze niż dekodowanie całego filmu, gdy klatek potrzeba kilka. Wymaga PyAV i Pillow (python-animacja).
+# Miniatury PNG filmu co N sekund: seek do klatki kluczowej i dekodowanie do żądanej sekundy (PyAV, Pillow).
 # Użycie: python-animacja miniatury.py FILM KATALOG [CO_ILE_SEKUND=1] [SZEROKOSC=320]
 import sys
 from pathlib import Path

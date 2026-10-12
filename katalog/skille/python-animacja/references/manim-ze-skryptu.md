@@ -3,7 +3,7 @@ skill: python-animacja
 danaco-id: danaco-id-1154
 program: python-animacja
 plik: references/manim-ze-skryptu.md
-temat: "Manim 0.21 jako biblioteka we własnym skrypcie: tempconfig, katalog mediów, jakości, wzory MathTex bez standalone.cls, warianty, GIF, kadr przezroczysty, ponowny render przy zapisie"
+temat: "Manim 0.21 jako biblioteka we własnym skrypcie: tempconfig, katalog mediów, jakości, wzory MathTex i Tex, warianty, GIF, kadr przezroczysty, ponowny render przy zapisie"
 ---
 
 # Manim ze skryptu
@@ -35,9 +35,10 @@ więc przy długich scenach użyj `DecimalNumber`.
 ## 3. Wzory MathTex i polski tekst
 
 `Text("Zażółć gęślą jaźń")` renderuje polskie znaki poprawnie (Pango). `MathTex` z domyślnym szablonem kończy się
-`ValueError: latex error converting to dvi`, bo szablon zaczyna się od `\documentclass[preview]{standalone}`, a klasy
-`standalone` ani `preview.sty` nie ma w zainstalowanym TeX Live (`kpsewhich standalone.cls` jest puste). Obejście: szablon
-z klasą `article`, jak w `scripts/scena-tytul.py`:
+`ValueError: latex error converting to dvi` tylko wtedy, gdy skrypt uruchomiono bez nakładki `python-animacja`: szablon zaczyna
+się od `\documentclass[preview]{standalone}`, a klasy `standalone` i `preview.sty` nie ma w systemowym TeX Live. Nakładka
+ustawia `TEXMFHOME` na `wideo/manim/texmf`, gdzie te pakiety leżą, więc `MathTex` i `Tex` działają z domyślnym szablonem.
+Własny szablon z klasą `article`, jak w `scripts/scena-tytul.py`, jest potrzebny tylko poza nakładką:
 
 ```python
 szablon = TexTemplate(documentclass=r"\documentclass{article}",

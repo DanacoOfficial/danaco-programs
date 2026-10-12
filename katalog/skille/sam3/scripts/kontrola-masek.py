@@ -2,10 +2,8 @@
 # danaco-id: danaco-id-1167
 # program: sam3
 # plik: scripts/kontrola-masek.py
-# Kontrola sekwencji masek z sam3: dla każdej klatki ramka obiektu i udział maski w kadrze; ostrzega o skokach udziału
-# (zgubienie obiektu albo przeciek na tło) i o klatkach z pustą maską. Wymaga numpy i Pillow: uruchamiaj przez python-dane.
-# Użycie: python-dane kontrola-masek.py KATALOG_MASEK [--skok 0.5]
-#   --skok: największa dopuszczalna zmiana udziału między sąsiednimi klatkami jako ułamek poprzedniego (domyślnie 0,5).
+# Kontrola masek sam3 (python-dane): ramka i udział maski na klatkę, ostrzeżenia o skokach udziału i pustych maskach.
+# Użycie: python-dane kontrola-masek.py KATALOG_MASEK [--skok 0.5]; --skok to największa dopuszczalna zmiana udziału między klatkami (ułamek poprzedniego).
 import argparse
 import sys
 from pathlib import Path

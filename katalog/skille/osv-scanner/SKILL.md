@@ -29,7 +29,7 @@ przebieg obejmuje wszystkie ekosystemy w drzewie katalogów.
 
 Kiedy co innego: obraz kontenera, pakiety apt i apk, pliki IaC — `trivy`; projekt Go, gdy liczy się,
 czy podatna funkcja jest wywoływana — `govulncheck`; tylko Python ze środowiska — `pip-audit`;
-Rust z polityką licencji — `cargo-deny`; sekrety — `gitleaks`.
+Rust z polityką zależności — `cargo-deny`; sekrety — `gitleaks`.
 
 ## Wywołanie
 
@@ -41,7 +41,6 @@ Rust z polityką licencji — `cargo-deny`; sekrety — `gitleaks`.
 | `--output-file PLIK` | zapis do pliku (nie `-o`) |
 | `--config PLIK` | wyjątki; domyślnie `osv-scanner.toml` obok skanowanego pliku |
 | `--all-vulns`, `--all-packages` | bez filtrów, pełna lista |
-| `--licenses=LISTA` | dodatkowo kontrola licencji względem listy dozwolonych |
 | `--experimental-exclude g:WZORZEC` | wykluczenie katalogów (np. `g:**/testdata/**`) |
 | `--download-offline-databases`, `--offline-vulnerabilities`, `--offline` | baza lokalna i praca bez sieci |
 

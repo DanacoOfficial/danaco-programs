@@ -22,7 +22,7 @@ pakowanie trwa ułamki sekundy.
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `shaka-packager` → nakładka na `/danaco-nexus/danaco-programs/wideo/shaka-packager/program/packager` |
-| alias | `shaka-mpd-generator` → `program/mpd_generator` (MPD z plików `.media_info`) |
+| polecenie pokrewne | `shaka-mpd-generator` (osobny wpis i paczka) → `program/mpd_generator` (MPD z plików `.media_info`) |
 | wersja | `packager version v3.9.3-0a8ba4f-release` |
 
 Kiedy inny program: kodowanie wariantów jakości — `ffmpeg` (z równym GOP); MP4 z napisami jako

@@ -28,11 +28,13 @@ mówi, który interpreter faktycznie startuje, co ma pod ręką i jak dołożyć
 | Python systemowy | `/usr/bin/python3` 3.14.4: ma `yaml`, nie ma `peewee` ani `pytest` |
 | `pip` | brak modułu w środowisku (`No module named pip`); nakładka `bin/pip` (i `pip3`) to pip 26.2.1 interpretera `kod/python/interpretery/cpython-3.13.15`, który odmawia instalacji (PEP 668) |
 
-Pakiety środowiska (25): PyYAML 6.0.3 (z libyaml), peewee 4.5.1, cbor2 6.1.4, python-dotenv 1.2.3,
+Pakiety środowiska (26): PyYAML 6.0.3 (z libyaml), peewee 4.5.1, cbor2 6.1.4, python-dotenv 1.2.3,
 packaging 26.3, pathspec 1.1.1, click 8.5.0, sortedcontainers 2.4.0, hypothesis 6.168.3,
 pytest 9.1.1 z pytest-cov i pytest-xdist, mypy 2.3.1, coverage 7.16.1, Pygments 2.21.0, cffi 2.1.1,
-setuptools 84.0.0, typing_extensions 4.16.0 i zależności. W tym samym katalogu `bin/` leżą polecenia
-`pytest`, `mypy`, `dmypy`, `stubgen`, `stubtest`, `coverage`, `pygmentize`, `cbor2`, `dotenv`, `pwiz`.
+black 26.10.1 (formatuje kod, który pisze `hypothesis write`), setuptools 84.0.0,
+typing_extensions 4.16.0 i zależności. W tym samym katalogu `bin/` leżą polecenia
+`pytest`, `mypy`, `dmypy`, `stubgen`, `stubtest`, `coverage`, `pygmentize`, `cbor2`, `dotenv`, `pwiz`,
+`black`, `blackd`.
 
 ## Kiedy python3, a kiedy inny program
 

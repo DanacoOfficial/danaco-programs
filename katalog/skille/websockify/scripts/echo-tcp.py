@@ -36,4 +36,3 @@ try:
 except TimeoutError:
     pass
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `websockify` · danaco-id-0363 · plik `scripts/echo-tcp.py`

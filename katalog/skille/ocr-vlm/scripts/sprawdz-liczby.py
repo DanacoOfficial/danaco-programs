@@ -21,11 +21,7 @@ CYFRY = re.compile(r"\d+")
 
 
 def wyciagnij(tekst: str) -> list[str]:
-    # Celowo NIE laczymy grup cyfr rozdzielonych spacja/kropka/ukosnikiem w jeden
-    # token (np. "600 111 222" zostaje trzema tokenami "600","111","222") -
-    # dzieki temu porownanie dziala niezaleznie od tego, czy dany silnik OCR
-    # zwrocil tabele HTML, tekst rozdzielony spacjami czy CSV: separator inny
-    # niz cyfra zawsze konczy token po obu stronach.
+    # Grup cyfr nie laczymy: separator inny niz cyfra konczy token, wiec porownanie nie zalezy od formatu wyjscia OCR.
     return [t for t in CYFRY.findall(tekst) if t]
 
 

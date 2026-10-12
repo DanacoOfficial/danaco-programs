@@ -2,10 +2,8 @@
 # danaco-id: danaco-id-1154
 # program: python-animacja
 # plik: scripts/scena-tytul.py
-# Scena Manim z polskim tekstem i wzorem MathTex. Domyślny szablon LaTeX Manima wymaga klasy standalone, której nie ma
-# w zainstalowanym TeX Live (błąd "File 'standalone.cls' not found"), więc skrypt używa szablonu z klasą article.
-# Użycie: python-animacja scena-tytul.py KATALOG_MEDIA [TEKST] [WZOR_LATEX]
-# Wynik: KATALOG_MEDIA/videos/480p15/tytul.mp4 (ścieżka wypisana na końcu).
+# Scena Manim z polskim tekstem i wzorem MathTex; klasa article działa bez TEXMFHOME nakładki (standalone jej nie widzi).
+# Użycie: python-animacja scena-tytul.py KATALOG_MEDIA [TEKST] [WZOR_LATEX]; wynik: KATALOG_MEDIA/videos/480p15/tytul.mp4 (ścieżka na końcu).
 import sys
 
 from manim import MathTex, Scene, TexTemplate, Text, Write, FadeIn, DOWN, UP, tempconfig

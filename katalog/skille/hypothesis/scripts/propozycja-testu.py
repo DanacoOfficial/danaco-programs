@@ -3,9 +3,8 @@
 # danaco-id: danaco-id-1026
 # program: hypothesis
 # plik: scripts/propozycja-testu.py
-# Wypisuje szkielet testu właściwościowego dla funkcji z modułu (po sygnaturze), bez zewnętrznych zależności.
-# Użycie: propozycja-testu.py SCIEZKA_MODULU.py NAZWA_FUNKCJI
-# Strategie wynikają z adnotacji typów (int, float, str, bool, bytes, list[...]); brak adnotacji daje st.integers().
+# Szkielet testu właściwościowego dla funkcji z modułu: strategie z adnotacji typów, bez adnotacji st.integers().
+# Użycie: propozycja-testu.py SCIEZKA_MODULU.py NAZWA_FUNKCJI; strategie z adnotacji (int, float, str, bool, bytes, list[...]).
 import ast
 import sys
 

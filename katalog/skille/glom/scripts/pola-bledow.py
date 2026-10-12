@@ -3,8 +3,8 @@
 # danaco-id: danaco-id-0137
 # program: glom
 # plik: scripts/pola-bledow.py
-# Sprawdza każde pole specyfikacji osobno i podaje wszystkie, które zawodzą (glom zatrzymuje się na pierwszym).
-# Użycie: SRODOWISKO_PYTHON pola-bledow.py SPEC.py DANE.json (SPEC.py zawiera słownik specyfikacji, kod zaufany).
+# Sprawdza każde pole specyfikacji osobno i podaje wszystkie zawodzące (glom zatrzymuje się na pierwszym); SPEC.py to kod zaufany.
+# Użycie: SRODOWISKO_PYTHON pola-bledow.py SPEC.py DANE.json (SPEC.py zawiera słownik specyfikacji).
 import json
 import sys
 

@@ -1,6 +1,6 @@
 ---
 name: trivy
-description: "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów i licencji; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze przed wdrożeniem obrazu Docker, w bramce bezpieczeństwa CI, przy przeglądzie Dockerfile i manifestów Kubernetes, przy pytaniu, czy obraz albo zależności mają CVE, oraz gdy potrzebny jest SBOM lub plan aktualizacji pakietów. Same zależności wielu ekosystemów szybciej sprawdzi osv-scanner, dosięgalność w Go govulncheck, sekrety w historii git gitleaks."
+description: "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze przed wdrożeniem obrazu Docker, w bramce bezpieczeństwa CI, przy przeglądzie Dockerfile i manifestów Kubernetes, przy pytaniu, czy obraz albo zależności mają CVE, oraz gdy potrzebny jest SBOM lub plan aktualizacji pakietów. Same zależności wielu ekosystemów szybciej sprawdzi osv-scanner, dosięgalność w Go govulncheck, sekrety w historii git gitleaks."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie trivy (baza CVE w pamięci konta, aktualizacja z sieci raz na dobę); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -15,7 +15,7 @@ metadata:
 
 Trivy (Aqua Security) porównuje wersje zainstalowanych pakietów z bazą podatności (NVD, GitHub
 Advisory, bazy dystrybucji) i sprawdza pliki konfiguracyjne regułami Rego. Cele: `image`, `fs`,
-`repository`, `sbom`, `config`; skanery: `vuln`, `misconfig`, `secret`, `license`.
+`repository`, `sbom`, `config`; skanery: `vuln`, `misconfig`, `secret`.
 
 ## Na tym serwerze
 
@@ -36,7 +36,7 @@ błędy w kodzie — `semgrep`, `opengrep`; działająca aplikacja WWW — `zap`
 
 | Opcja | Znaczenie |
 |---|---|
-| `--scanners vuln,misconfig,secret,license` | domyślnie `fs` i `image` mają `vuln,secret`; `misconfig` dopisz albo użyj `trivy config` |
+| `--scanners vuln,misconfig,secret` | domyślnie `fs` i `image` mają `vuln,secret`; `misconfig` dopisz albo użyj `trivy config` |
 | `-s HIGH,CRITICAL`, `--ignore-unfixed` | filtr wag i tylko podatności z poprawką (działa też na kod wyjścia) |
 | `--ignorefile PLIK` | wyjątki; domyślnie `.trivyignore` z **bieżącego katalogu**, nie z celu skanu |
 | `-f json\|sarif\|table\|cyclonedx\|spdx-json\|github`, `--output PLIK` | format i plik |

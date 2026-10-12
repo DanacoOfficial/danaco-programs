@@ -1,7 +1,6 @@
 # skill: fontforge · danaco-id: danaco-id-0557 · program: fontforge · plik: scripts/kontrola_kroju.py
-# Raport kroju przed użyciem w projekcie: pokrycie polskich znaków, metryki pionowe, walidacja konturów.
+# Raport kroju: pokrycie polskich znaków, metryki, walidacja konturów; kod 1 przy brakach lub błędnych konturach.
 # Użycie: fontforge -lang=py -script /ABS/kontrola_kroju.py /ABS/krój.otf [/ABS/inny.ttf ...]
-# Kod wyjścia 1, gdy brakuje polskich znaków albo są kontury otwarte/odwrócone. Sprawdzone 01.10.2026.
 import fontforge, sys
 PL = "ĄąĆćĘęŁłŃńÓóŚśŹźŻż„”–—…"
 BITY = {0x2: 'kontur otwarty', 0x4: 'samoprzeciecie', 0x8: 'zly kierunek', 0x10: 'odwrocone odwolanie',

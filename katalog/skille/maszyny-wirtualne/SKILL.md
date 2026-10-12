@@ -2,6 +2,11 @@
 name: maszyny-wirtualne
 description: "Jak pracować w maszynach wirtualnych Danaco (strefy środowisk: windows — Windows 11, android — Android 15, linux — Debian 13, a także studio projektowe: piaskownice z ekranem do pracy wizualnej): wybór maszyny, obowiązek wykazu i skilla maszyny przed wejściem, jednorazowe sesje z czystego wzorca, gniazda i kolejka z priorytetami, role i limity, przesyłanie projektu i programów, pobieranie wyników przed stop, dostęp do usługi (grupa srodowiska-klienci, ACL gniazda) i typowe błędy. Polecenie danaco-srodowisko (konta admin i agent) i narzędzie srodowisko Nexusa. Sięgaj, gdy zadanie wymaga innego systemu niż serwer, roota albo przeróbki programu z /danaco-nexus/danaco-programs, i gdy pada „brak dostępu do gniazda”, „strefa zajęta”, „brak Twojej sesji”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1306
+  plik: SKILL.md
+  przepisy: bez-uruchomienia
 ---
 
 # maszyny-wirtualne — zasady pracy w strefach środowisk
@@ -58,6 +63,38 @@ Nie stawiasz maszyn obok stref (własny Docker z Windows, QEMU, AVD, obrazy `.qc
 Nexus: te same kroki operacjami narzędzia `srodowisko` (`start`, `przeslij`, `przeslij_program`,
 `polecenie`, `pobierz`, `koniec`); wyniki trafiają do `wyniki-<strefa>/` w projekcie.
 
+Wszystkie poniższe przepisy wymagają usługi stref środowisk i wolnego gniazda, a test paczki nie uruchamia maszyn.
+
+### Przepis 1. Pełny przebieg w jednej strefie
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga usługi danaco-srodowiska i wolnego gniazda strefy (test paczki nie uruchamia maszyn)
+danaco-srodowisko linux stan
+danaco-srodowisko linux start --czekaj 600
+danaco-srodowisko linux przeslij ./projekt
+danaco-srodowisko linux shell 'make test' --czas 900
+danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux
+danaco-srodowisko linux stop
+```
+
+### Przepis 2. Osobna sesja dla równoległej pracy
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga usługi danaco-srodowiska; to samo --zadanie podajesz w każdym poleceniu tej pracy
+danaco-srodowisko --zadanie raport-17 linux start
+danaco-srodowisko --zadanie raport-17 linux shell 'uname -a'
+danaco-srodowisko --zadanie raport-17 linux stop
+```
+
+### Przepis 3. Diagnoza dostępu do gniazda usługi
+
+```bash przepis-bez-uruchomienia
+# powód: sprawdza gniazdo usługi, które istnieje tylko na serwerze z działającym danaco-srodowiska
+getfacl /run/danaco-srodowiska/api.sock
+id -nG
+systemctl status danaco-srodowiska --no-pager
+```
+
 ## 4. Kolejka, role, limity i uprawnienia
 
 Rolę daje konto procesu (jądro, `SO_PEERCRED`), nie treść żądania. Kolejność w kolejce: produkcja
@@ -109,3 +146,8 @@ grupy, dopóki ten proces nie zostanie uruchomiony od nowa. Sprawdzenie: `id -nG
 - [ ] `stan` przed `start`; przy pracy równoległej osobne `--zadanie`.
 - [ ] Na serwerze niczego nie przerabiam — programy do maszyny przez `przeslij-program`.
 - [ ] Wyniki pobrane i sprawdzone przed `stop`; `stop` na końcu.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyny-wirtualne` · danaco-id-1306 · plik `SKILL.md`

@@ -61,15 +61,16 @@ Przed wyborem bloku obejrzyj drzewo kategorii (`bloki-ui drzewo [kategoria]`), p
 | Polecenie | Działanie |
 |---|---|
 | `szukaj <kategoria\|fraza> [opcje]` | lista: id, framework, rodzaj, nazwa, ścieżka; kod 1 przy braku wyników |
-| `arkusz <kategoria\|fraza> [opcje]` | arkusz miniatur PNG z numerami i legendą id; obejrzyj narzędziem Read |
-| `miniatura <id>` | ścieżka miniatury bloku (kod 1, gdy blok nie ma podglądu) |
+| `arkusz <kategoria\|fraza> [opcje]` | arkusz miniatur PNG z numerami i legendą id (`--motyw ciemny`: miniatury ciemne); obejrzyj narzędziem Read |
+| `miniatura <id> [--motyw jasny\|ciemny\|oba]` | ścieżka miniatury bloku w motywie; kod 1 z powodem na stderr, gdy bloku w tym motywie nie ma (`brak: blok bez ciemnego motywu`, `blad: …`) |
 | `pokaz <id>` | kod bloku z nagłówkiem |
 | `kopiuj <id> <katalog>` | plik bloku do projektu (nazwa z id) |
 | `kategorie [--framework F]`, `biblioteki` | liczby; w `biblioteki` ostatnia kolumna to liczba miniatur |
 | `indeksuj` | przebudowa indeksu po dodaniu biblioteki (zapis w katalogu programów: administrator) |
 
 Opcje `szukaj` i `arkusz`: `--framework html\|react\|vue\|svelte\|astro`, `--biblioteka NAZWA`, `--ciemny`, `--z-miniatura`,
-`--miniatury` (dopisuje ścieżkę miniatury), `--limit N`, `--kolumny N`, `--losowo`, `--sciezki`, `--wycofane`.
+`--miniatury` (dopisuje ścieżkę miniatury), `--limit N`, `--kolumny N`, `--losowo`, `--sciezki`, `--wycofane`, `--motyw jasny|ciemny` (tylko `arkusz`).
+Arkusze po kategorii w obu motywach obok siebie: `danaco-zasoby arkusz bloki <kategoria>` (plik `.webp` i `.json` w `zasoby/kategorie/arkusze/bloki/`).
 Kategorie po polsku albo angielsku (`cennik` i `pricing` to jedno). Przestarzałe biblioteki usunięto z kolekcji 10.10.2026
 (`references/katalog-bibliotek.md`).
 
@@ -152,6 +153,26 @@ bloki-ui szukaj --kategoria 404 --podkategoria React --limit 1 2> /dev/null | cu
 # oczekiwane: React
 ```
 
+Podgląd w obu motywach: indeks podaje miniaturę jasną i ciemną, blok bez ciemnego motywu kończy się kodem 1 i powodem, a skrypt `podglad-motywow.sh`
+robi zrzuty własnej sekcji w obu motywach i składa je obok siebie (`references/podglad-motywow.md`):
+
+```bash przepis
+# limit: 300
+bloki-ui miniatura bloki-html-tailwind-4/footer/footer-wielki-znak --motyw oba > motywy.txt
+cut -f1 motywy.txt | paste -sd' '
+bloki-ui miniatura bloki-html-tailwind-4/pricing/pricing-trzy-plany --motyw ciemny 2> powod.txt || echo "kod=$?"
+grep -c 'brak: blok bez ciemnego motywu' powod.txt
+bloki-ui kopiuj bloki-html-tailwind-4/footer/footer-wielki-znak sekcje > /dev/null
+bash "$SKILL_DIR/scripts/podglad-motywow.sh" sekcje/bloki-html-tailwind-4-footer-footer-wielki-znak.html --katalog wynik > podglad.txt
+grep -c '^ciemny: .*-ciemny.png$' podglad.txt
+test -s wynik/bloki-html-tailwind-4-footer-footer-wielki-znak-motywy.png && echo arkusz-motywow
+# oczekiwane: jasny ciemny
+# oczekiwane: kod=1
+# oczekiwane: 1
+# oczekiwane: 1
+# oczekiwane: arkusz-motywow
+```
+
 ## Najważniejsze progi (pełne w `references/kryteria-jakosci.md`)
 
 | Cecha | Próg |
@@ -172,6 +193,9 @@ bloki-ui szukaj --kategoria 404 --podkategoria React --limit 1 2> /dev/null | cu
 - Bloki HTML wymagają arkusza z `tailwindcss` (tokeny + `@source` katalogu z blokiem); skopiowany fragment bez arkusza to surowy tekst.
 - Bloki React wymagają komponentów, pakietów i funkcji projektu: `scripts/zaleznosci-bloku.py` policzy je przed wyborem.
 - Miniatur nie mają wszystkie biblioteki (`bloki-ui biblioteki`, ostatnia kolumna); brak miniatury nie dyskwalifikuje bloku.
+  Pola `podglad` i `podglad_ciemny` w indeksie podają przyczynę (`blad: …`, `brak: blok bez ciemnego motywu`); bloki Astro, Qwik, Solid,
+  React Native i przykłady Nuxt UI nie mają podglądów, bo harness podglądu ich nie renderuje.
+- Miniatura ciemna to nie dowód kontrastu: blok z `brak: blok bez ciemnego motywu` ma kolory na sztywno, a pomiar robi `podglad-bloku.sh --ciemny`.
 - Skanowanie `tailwindcss` zaczyna się od katalogu roboczego; uruchamiaj je w katalogu projektu, nie wyżej.
 - Zapis w katalogu programów (`indeksuj`, nowe biblioteki) wykonuje administrator.
 
@@ -197,9 +221,11 @@ wzrokowych odpowiedzianych; id bloków źródłowych w raporcie; dla całej stro
 | `references/bloki-html-tailwind-4.md` | gdy projekt jest statyczny: wykaz 15 bloków HTML, użycie, zmiana tokenów, dodawanie własnych |
 | `references/przyklad-ceramika.md` | gdy chcesz zobaczyć pełną przeróbkę z liczbami: biuro rachunkowe na pracownię ceramiczną |
 | `references/podglad-react.md` | gdy blok React nie ma miniatury albo ma trafić do projektu: zależności, podmiany Next, błędy budowy |
+| `references/podglad-motywow.md` | gdy blok ma zagrać w motywie jasnym i ciemnym: pola indeksu, arkusze par, jak powstały miniatury, blok bez ciemnego motywu |
 | `references/diagnoza.md` | gdy wyszukiwanie, blok, pomiar albo skrypt zgłasza problem: objaw, przyczyna, naprawa |
 | `references/integracje.md` | gdy blok trafia do potoku z tailwindcss, shadcn, motywem, Web Kit, audytem |
 | `scripts/podglad-bloku.sh` | budowa arkusza z tokenów, zrzuty w 375, 768, 1280 px i pomiar bloku HTML |
+| `scripts/podglad-motywow.sh` | zrzuty bloku HTML w motywie jasnym i ciemnym, arkusz obok siebie i ocena, czy blok ma ciemny motyw |
 | `scripts/porownaj-bloki.sh` | porównanie 2–3 wariantów sekcji: tabela błędów i arkusze obok siebie |
 | `scripts/pomiar-strony.mjs` | pomiar strony pod adresem: kontrast WCAG i APCA, przepełnienia, cele dotyku, fokus (używa go `podglad-bloku.sh`) |
 | `scripts/kontrola-gotowca.py` | kontrola kodu bloku: tekst zastępczy, angielski, Tailwind 3, zasoby zewnętrzne, kolory, dostępność |

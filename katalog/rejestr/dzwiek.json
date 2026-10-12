@@ -739,6 +739,31 @@
       "standard": 2
     },
     {
+      "polecenie": "llama-tts",
+      "id": "danaco-id-1311",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/llama-tts",
+      "dzial": "dzwiek",
+      "do_czego": "llama-tts (llama.cpp 0.5.0-dev): synteza mowy modelem Qwen3-TTS 12Hz 1.7B Q8_0 na CPU w 10 językach bez polskiego, klon głosu z próbki WAV lub MP3 (--tts-speaker-file), wynik WAV 24 kHz mono; model i projektor domyślne z nakładki.",
+      "kiedy_uzywac": [
+        "lektor lub zapowiedź po angielsku, niemiecku, francusku, hiszpańsku albo w innym z 10 języków",
+        "klon głosu z krótkiej próbki w jednym z tych języków",
+        "synteza mowy z wiersza poleceń bez Pythona i dużych środowisk"
+      ],
+      "wywolanie": "llama-tts -p \"Welcome to Danaco.\" --tts-lang en -t 4 -o powitanie.wav",
+      "proba": "llama-tts --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "llama-tts",
+      "kiedy_NIE_uzywac": "Lektor po polsku — lektor-audio8, python-lektor-voxcpm, piper; transkrypcja mowy — parakeet, whisperx; zmiana barwy istniejącego nagrania — python-glos-konwersja.",
+      "wersja": "0.5.0-dev (build 308883b)",
+      "krotki_opis": "Zamienia tekst na mowę modelem Qwen3-TTS 1.7B uruchamianym przez llama.cpp na CPU, w 10 językach (angielski, niemiecki, francuski, hiszpański, włoski, portugalski, rosyjski, chiński, japoński, koreański), z klonowaniem głosu z krótkiej próbki WAV lub MP3; wynik to WAV 24 kHz. Wybierz do zapowiedzi i lektora w tych językach z wiersza poleceń, bez Pythona. Polski lektor to lektor-audio8, python-lektor-voxcpm albo piper, a transkrypcję mowy robi parakeet.",
+      "opis_szczegolowy": "Do czego: llama-tts z llama.cpp 0.5.0-dev zamienia tekst na mowę modelem GGUF z projektorem dźwięku; na serwerze Qwen3-TTS 12Hz 1.7B Base Q8_0 (modele/lektor/qwen3-tts-12hz-1.7b-gguf), wskazany domyślnie przez nakładkę bin/llama-tts. Języki --tts-lang: en (domyślny), de, fr, es, it, pt, ru, zh, ja, ko; --tts-speaker-file klonuje głos z próbki WAV lub MP3; wynik WAV 24 kHz mono.\nKiedy używać: lektor lub zapowiedź w jednym z tych języków; klon głosu z próbki; synteza mowy z wiersza poleceń bez Pythona; krótkie wstawki do wideo.\nKiedy nie używać: polski — lektor-audio8, python-lektor-voxcpm, piper (model nie zna kodu pl); długa narracja z kontrolą intonacji — python-lektor-voxcpm; transkrypcja — parakeet; zmiana barwy gotowego nagrania — python-glos-konwersja.\nWejście i wyjście: tekst z -p, opcjonalnie próbka głosu; plik WAV z -o (domyślnie output.wav w katalogu bieżącym), log czasów na stderr.\nWywołanie (przykład): llama-tts -p \"Welcome to Danaco.\" --tts-lang en -t 4 -o powitanie.wav\nTest działania: `llama-tts --version` — wynik weryfikacji 2026-10-12: działa; zdanie angielskie 2,5 s mowy w 3,5 s na 4 wątkach, rozpoznane przez parakeet bezbłędnie; klon głosu z próbki, niemiecki i hiszpański działają, pl zwraca unknown language.\nPułapki:\n- Bez -t program zajmuje wszystkie wątki serwera; podawaj -t 4 i nice -n 10.\n- Model nie zna polskiego (pl kończy się błędem); polskie teksty wymawiałby jak obcy język.\n- Bez -s każde wywołanie daje inną realizację; stały głos daje --tts-speaker-file.\n- Jedna wypowiedź to zdanie lub krótki akapit; dłuższe teksty dziel i łącz ffmpeg.\n- Nazwy własne wymagają odsłuchu (parakeet czytał Danaco jako Danico).\nPowiązane programy: lektor-audio8, python-lektor-voxcpm, piper, parakeet, ffmpeg.\nPełna instrukcja: skill llama-tts — /danaco-nexus/danaco-programs/katalog/skille/llama-tts/SKILL.md",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
       "polecenie": "lmms",
       "id": "danaco-id-0508",
       "sciezka": "/danaco-nexus/danaco-programs/bin/lmms",

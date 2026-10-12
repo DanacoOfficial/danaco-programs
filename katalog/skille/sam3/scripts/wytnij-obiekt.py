@@ -2,9 +2,7 @@
 # danaco-id: danaco-id-1167
 # program: sam3
 # plik: scripts/wytnij-obiekt.py
-# Wycina obiekt ze zdjęcia maską sam3: zapisuje PNG z kanałem alfa. Maska sam3 ma twarde krawędzie 0/255,
-# więc skrypt może ją zmiękczyć (piórko) albo zwęzić, gdy maska wychodzi poza obiekt.
-# Wymaga numpy i Pillow: uruchamiaj przez python-dane.
+# Wycina obiekt ze zdjęcia maską sam3 do PNG z alfą; maska ma twarde krawędzie, więc można ją zmiękczyć lub zwęzić (python-dane).
 # Użycie: python-dane wytnij-obiekt.py ZDJECIE MASKA.png WYNIK.png [--piorko 2] [--zwez 0]
 import argparse
 import sys

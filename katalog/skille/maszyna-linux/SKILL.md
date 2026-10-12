@@ -1,10 +1,15 @@
 ---
 name: maszyna-linux
 description: "Maszyna Linux strefy środowisk Danaco: Debian 13 (QEMU/KVM, bez grafiki) na jednorazowej warstwie nad czystym wzorcem, dwa gniazda i kolejka z priorytetami. Konto danaco z sudo bez hasła i internetem: apt, usługi systemowe, moduły, kontenery podman — wszystko, czego nie wolno robić na jądrze serwera. Budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt, Flutter-Linux), przeróbki programów z /danaco-nexus/danaco-programs (przeslij-program), kod klienta wymagający roota. Obowiązkowy przed wejściem na maszynę linux: start, przesyłanie, polecenia bash, pobieranie wyników przed stop, sudo w maszynie, pułapki. Konta serwera: danaco-srodowisko linux; Nexus: narzędzie srodowisko (strefa linux)."
-strefa: linux
-system: "Debian 13"
-opis_maszyny: "Debian 13 bez grafiki, z sudo i internetem: budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt), kontenery podman, przeróbki programów serwera i kod wymagający roota."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
+compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
+metadata:
+  danaco-id: danaco-id-1199
+  plik: SKILL.md
+  przepisy: bez-uruchomienia
+  strefa: "linux"
+  system: "Debian 13"
+  opis_maszyny: "Debian 13 bez grafiki, z sudo i internetem: budowa i pakowanie aplikacji Linux (.deb, Flatpak, AppImage, GTK/Qt), kontenery podman, przeróbki programów serwera i kod wymagający roota."
 ---
 
 # maszyna-linux — Debian 13 strefy środowisk
@@ -48,7 +53,12 @@ Administrator: `danaco-srodowisko linux wzorzec-zbuduj` (nowy wzorzec od zera pr
 
 ## 3. Przebieg pracy
 
-```bash
+Wszystkie poniższe przepisy wymagają sesji maszyny Linux, a test paczki nie uruchamia maszyn.
+
+### Przepis 1. Budowa pakietu `.deb`
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sesji maszyny Linux (start zajmuje gniazdo strefy; test paczki nie uruchamia maszyn)
 danaco-srodowisko linux stan                                   # wolne gniazdo albo świadome czekanie
 danaco-srodowisko linux start
 danaco-srodowisko linux przeslij ./projekt
@@ -56,6 +66,26 @@ danaco-srodowisko linux shell 'sudo apt-get update -qq && sudo apt-get install -
 danaco-srodowisko linux shell 'dpkg-buildpackage -us -uc -b && ls -la ..' --czas 1800
 danaco-srodowisko linux shell 'mkdir -p wyniki && mv ../*.deb wyniki/'
 danaco-srodowisko linux pobierz wyniki --do ./wyniki-linux     # PRZED stop
+danaco-srodowisko linux stop
+```
+
+### Przepis 2. Przeróbka programu z półki programów
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sesji maszyny Linux; program z półki jest kopiowany do maszyny, serwer zostaje nietknięty
+danaco-srodowisko linux start
+danaco-srodowisko linux przeslij-program kod/go
+danaco-srodowisko linux shell 'cd ../programy/go && ls'
+danaco-srodowisko linux pobierz 'programy/go/*' --do ./wyniki-linux
+danaco-srodowisko linux stop
+```
+
+### Przepis 3. Kontener podman w maszynie
+
+```bash przepis-bez-uruchomienia
+# powód: wymaga sesji maszyny Linux z internetem (obrazy pobierane w sesji znikają razem z nią)
+danaco-srodowisko linux start
+danaco-srodowisko linux shell 'sudo apt-get install -y -qq podman && podman run --rm docker.io/library/alpine:3 echo ok' --czas 900
 danaco-srodowisko linux stop
 ```
 
@@ -102,3 +132,8 @@ z repozytorium Debiana (`sudo apt-get install -y nodejs npm`).
 - [ ] Kod wyjścia każdego kroku sprawdzony; logi budowy i testów zapisane w `/home/danaco/praca`.
 - [ ] Wyniki pobrane (`pobierz … --do <katalog projektu>`) i obejrzane **przed** `stop`.
 - [ ] Na końcu `stop` — inni czekają w kolejce, a sesja i tak wygaśnie po bezczynności.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-linux` · danaco-id-1199 · plik `SKILL.md`

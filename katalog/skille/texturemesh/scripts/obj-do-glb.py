@@ -16,4 +16,3 @@ bpy.ops.export_scene.gltf(filepath=argumenty[1], export_format="GLB")
 print("GLB zapisany:", argumenty[1])
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `texturemesh` · danaco-id-0005 · plik `scripts/obj-do-glb.py`

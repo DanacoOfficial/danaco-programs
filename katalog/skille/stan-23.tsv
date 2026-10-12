@@ -8,7 +8,7 @@ shaka-packager	20382	20382	12	-
 stock-szukaj	20393	20393	13	-
 rails	20200	20200	15	pioniereskie znalezisko: bin/rails projektu vs rails z PATH (przepis 2), oraz bundle wymaga osobnego GEM_PATH (przepis 15)
 ruby-narzedzia-jezyka	20007	20007	14	obejmuje rubocop (10 przepisow) i ruby-lsp (4 przepisy, w tym wymog sieci przy pierwszym uzyciu)
-shopware	20010	20010	14	instalacja bez bledow (kontrast z leantime); rozroznienie licencji rdzen MIT vs szablon projektu proprietary
+shopware	20010	20010	14	instalacja bez bledow (kontrast z leantime)
 suitecrm	20012	20012	12	instalacja z 231 tabelami zgodnie z README; demoData=yes daje 200 leadow i 50 kont
 matomo	20956	20956	12	honest: brak instalatora CLI potwierdzony (lista komend, brak core:install), instalator Angular/JS - curl niewystarczajace
 narzedzia-tekst-strumienie	20431	20431	46	25 narzedzi, min 2 przepisy kazde; kluczowe odkrycie: printf wbudowany bash psuje liczby pod locale pl_PL

@@ -20,4 +20,3 @@ okno.update()
 okno.after(int(sekundy * 1000), okno.destroy)
 okno.mainloop()
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `xdotool` · danaco-id-0370 · plik `scripts/schowek.py`

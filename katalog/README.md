@@ -16,8 +16,8 @@ usługa `danaco-zapis-kontrola` (czyta `proby-zapisu.tsv`, pisze `kontrola-zapis
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `rejestr/` | wpisy programów według działów (`<dział>.json`) | admin, agent rejestru (`danaco-rejestr`) | tak |
-| `skille/` | paczki skilli programów (`<polecenie>/SKILL.md`, `references/`, `scripts/`) oraz `indeks.json`, `lista.tsv` i `stan-*.tsv` czytane przez Nexusa | admin, agent rejestru | tak |
+| `rejestr/` | wpisy programów według działów (`<dział>.json`). Zawartość zarządzana przez `danaco-rejestr`. | admin, agent rejestru (`danaco-rejestr`) | tak |
+| `skille/` | paczki skilli programów (`<polecenie>/SKILL.md`, `references/`, `scripts/`) oraz `indeks.json`, `lista.tsv` i `stan-*.tsv` czytane przez Nexusa. Zawartość zarządzana przez `danaco-rejestr` i `zbuduj_indeks.py`. | admin, agent rejestru | tak |
 | `aliasy.json` | nakładki `bin/` będące aliasem, wersją albo poleceniem pomocniczym pozycji głównej | admin, agent rejestru | tak |
 | `dzialy.json` | opis każdej dziedziny pokazywany w definicji narzędzia MCP | admin | tak |
 | `indeksy.json` | indeksy `danaco-id-NNNN` programów i maszyn | `indeksy.py` | tak |

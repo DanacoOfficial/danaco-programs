@@ -2,12 +2,8 @@
 # danaco-id: danaco-id-0006
 # program: blender
 # plik: scripts/pomiar-ujecia.py
-#
-# Miary techniczne renderu produktu (uruchamiane przez python-ocena): przepalenia (luminancja powyżej 0,97; nasycona barwa tła z jednym kanałem na 255 nie jest przepaleniem), zaczernienia, rozstęp
-# jasności, szum w płaskim polu tła oraz spokój krawędzi kadru (udział produktu przy brzegu).
-# Werdykt wg progów z references/ocena-i-wybor.md: przepalone < 0,5%, zaczernione < 3%,
-# rozstęp p1-p99 >= 0,45, szum tła < 1,5%.
-# Użycie: python-ocena pomiar-ujecia.py render1.png render2.png ...
+# Miary techniczne renderu produktu (uruchamiane przez python-ocena); progi werdyktu: references/ocena-i-wybor.md.
+# Użycie: python-ocena pomiar-ujecia.py render1.png render2.png ...; przepalenie to luminancja > 0,97 (nasycone tło z jednym kanałem 255 nim nie jest).
 import sys
 
 import numpy as np
@@ -21,7 +17,7 @@ def miary(sciezka):
     przepalone = float((luma > 0.97).mean() * 100)
     czarne = float((luma < 0.02).mean() * 100)
     h, w = luma.shape
-    # Pole tła: lewy górny róg 6% x 6%; szum to odchylenie po odjęciu gładkiego gradientu (płaszczyzny).
+    # Szum to odchylenie pola tła po odjęciu gładkiego gradientu.
     pole = luma[int(h * 0.02):int(h * 0.02) + int(h * 0.06), int(w * 0.02):int(w * 0.02) + int(w * 0.06)]
     yy, xx = np.mgrid[0:pole.shape[0], 0:pole.shape[1]]
     A = np.c_[xx.ravel(), yy.ravel(), np.ones(pole.size)]

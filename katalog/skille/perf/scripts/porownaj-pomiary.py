@@ -3,9 +3,8 @@
 # danaco-id: danaco-id-0812
 # program: perf
 # plik: scripts/porownaj-pomiary.py
-# Porównuje dwa pomiary z pomiar.py (przed i po poprawce): stosunek, rozrzut i werdykt, czy różnica wykracza poza szum.
-# Użycie: porownaj-pomiary.py PRZED.json PO.json
-# Perf podaje błąd średniej w procentach; różnica jest istotna, gdy przekracza dwukrotność łącznego błędu obu średnich.
+# Porównuje dwa pomiary z pomiar.py; różnica jest istotna, gdy przekracza dwukrotny łączny błąd średnich.
+# Użycie: porownaj-pomiary.py PRZED.json PO.json; perf podaje błąd średniej w procentach.
 import json
 import math
 import sys

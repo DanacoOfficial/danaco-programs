@@ -3,10 +3,8 @@
 # danaco-id: danaco-id-0423
 # program: ocrmypdf
 # plik: scripts/cer.py
-#
-# Błąd znakowy CER = odległość Levenshteina / liczba znaków wzorca, po normalizacji białych znaków
-# i usunięciu znaczników Markdown (#, *, |). Wielkość liter i polskie znaki się liczą.
-# Użycie: cer.py WZORZEC.txt WYNIK.txt   (wypisuje: CER w procentach, liczba błędów, długość wzorca)
+# Błąd znakowy CER (odległość Levenshteina / długość wzorca): cer.py WZORZEC.txt WYNIK.txt. Markdown i białe znaki są normalizowane.
+# Użycie: cer.py WZORZEC.txt WYNIK.txt; wypisuje CER w procentach, liczbę błędów i długość wzorca (wielkość liter i polskie znaki się liczą).
 import re
 import sys
 from pathlib import Path

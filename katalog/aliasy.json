@@ -2408,6 +2408,16 @@
       "pakiet": "sysstat",
       "uwaga": "CPU, pamięć (-r) i dysk (-d) na proces; dysk procesów innych kont przez sudo; skill sar"
     },
+    "pip": {
+      "alias_of": "python3",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pip",
+      "rodzaj": "polecenie-pakietu"
+    },
+    "pip3": {
+      "alias_of": "python3",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/pip3",
+      "rodzaj": "polecenie-pakietu"
+    },
     "piper_phonemize": {
       "alias_of": "piper",
       "sciezka": "/danaco-nexus/danaco-programs/bin/piper_phonemize",

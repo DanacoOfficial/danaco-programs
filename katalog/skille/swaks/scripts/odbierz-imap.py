@@ -3,8 +3,7 @@
 # danaco-id: danaco-id-1276
 # program: swaks
 # plik: scripts/odbierz-imap.py
-# Czyta skrzynkę INBOX przez IMAP i wypisuje po jednym wierszu na wiadomość: temat, nadawca, typ, załączniki
-# oraz wartości wskazanych nagłówków. Kod wyjścia 1, gdy liczba wiadomości różni się od --oczekuj.
+# Czyta INBOX przez IMAP i wypisuje wiersz na wiadomość (temat, nadawca, typ, załączniki, wskazane nagłówki); kod 1, gdy liczba różni się od --oczekuj.
 # Użycie: odbierz-imap.py HOST PORT UŻYTKOWNIK HASŁO [--oczekuj N] [--naglowek NAZWA ...] [--czekaj SEKUNDY]
 import argparse
 import email

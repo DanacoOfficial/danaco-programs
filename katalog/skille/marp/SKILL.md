@@ -118,7 +118,7 @@ serii wariantów oferty z jednego szablonu: jedno uruchomienie Chrome zamiast wi
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
-| `--pptx-editable`: „soffice exited with code 1” | LibreOffice na serwerze nie ma filtra importu PDF (pakiet `libreoffice-pdfimport`) | edytowalny PPTX przez `python-pptx` albo `pandoc --reference-doc` |
+| `--pptx-editable`: „soffice exited with code 1” | LibreOffice 26.2.6 na serwerze nie wczytuje żadnego pliku PDF (`soffice --convert-to odp plik.pdf`: „source file could not be loaded”, także dla PDF wyeksportowanego przez sam LibreOffice); pakietu `libreoffice-pdfimport` nie ma w repozytoriach systemu | edytowalny PPTX przez `python-pptx` albo `pandoc --reference-doc` |
 | cała treść na jednym slajdzie, ucięta | brak separatorów `---` | dziel slajdy wierszem `---` |
 | brak obrazów albo motywu w PDF | eksport bez `--allow-local-files` | dodaj opcję |
 | motyw nie działa | brak `/* @theme nazwa */` albo `theme:` w nagłówku | oba wpisy muszą się zgadzać |

@@ -2,10 +2,7 @@
 # danaco-id: danaco-id-1123
 # program: NatronRenderer
 # plik: scripts/zielone-testowe.py
-# Syntetyczne zielone tło ze znaną maską: postać (elipsa i cienkie włosy), nierówne oświetlenie tła,
-# przelanie zieleni na krawędziach. Zapisuje zielone.png, maska-prawdziwa.png i pusta-plansza.png w bieżącym katalogu.
-# Wymaga numpy i Pillow: uruchamiaj przez python-dane.
-# Użycie: python-dane zielone-testowe.py
+# Syntetyczne zielone tło ze znaną maską (python-dane): zapisuje zielone.png, maska-prawdziwa.png i pusta-plansza.png.
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 

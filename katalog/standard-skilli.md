@@ -128,7 +128,8 @@ temat: "Filtry wideo i audio: graf filtrów, skalowanie, nakładki, normalizacja
 ```
 
 Skrypty mają te same pola (`skill`, `danaco-id`, `program`, `plik`) w komentarzu w pierwszych
-wierszach. Każdy plik `.md` kończy się stopką (skrypty: te same wiersze jako komentarz):
+wierszach. Każdy plik `.md` kończy się stopką; skrypt kończy się jednym wierszem licencji Danaco jako komentarzem
+(identyfikacja skilla jest w nagłówku, a krótkie skrypty inaczej przekraczają limit udziału komentarzy):
 
 ```markdown
 ---
@@ -243,14 +244,12 @@ opisy dziedzin) jest licencja Danaco na treść: pole `license` w `SKILL.md` (ro
   są składnią, nie adnotacją. Komentarz w bloku kodu (`# …`, poza wierszami `# oczekiwane:`) jest prozą:
   bez identyfikatorów licencji. Polskich słów „licencja” i „(nie)komercyjny” nie używasz nigdzie, także w kodzie.
 
-Wyjątki (kontrola ich nie sprawdza):
-
-1. Programy wyszukiwania i pobierania zdjęć stockowych — licencja i atrybucja zdjęcia to dane wyniku:
-   `szukaj-zdjec`, `zdjecia-szukaj`, `stock-szukaj` i `wyszukiwanie-zasobow-cc0-i-stock` (w części zdjęć
-   i obrazów), `pixabay`, `europeana`, `muzea-cc0`, `klienci-zewnetrznych-api-obrazu`.
-2. Programy, których funkcją jest badanie licencji kodu: `scancode`, `zgodnosc-licencyjna-kodu`, `reuse`,
-   `cargo-deny`, `cargo-audyt-zaleznosci`, `trivy`, `osv-scanner` — opis tej funkcji zostaje, bez licencji
-   samego programu.
+Jedyny wyjątek (kontrola go nie sprawdza): programy wyszukiwania i pobierania zdjęć stockowych —
+licencja i atrybucja zdjęcia to dane wyniku (decyzja właściciela: licencja zdjęć stockowych, nie innych
+zasobów): `szukaj-zdjec`, `zdjecia-szukaj`, `stock-szukaj` i `wyszukiwanie-zasobow-cc0-i-stock` (w części
+zdjęć i obrazów), `pixabay`, `klienci-zewnetrznych-api-obrazu`, a także `europeana` i `muzea-cc0` jako
+źródła zdjęć z kolekcji otwartych, traktowane jak zdjęcia stockowe. Programy badające licencje kodu
+nie mają wyjątku.
 
 Kontrola: `danaco-skill-test` (paczka) i `danaco-opisy-test` (wpisy rejestru i opisy dziedzin) według
 wspólnego modułu `/danaco-nexus/danaco-programs/agenci/narzedzia-danaco/licencje_kontrola.py`.

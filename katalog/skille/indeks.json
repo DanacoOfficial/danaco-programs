@@ -796,7 +796,7 @@
     "bunx": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/packages/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje pakiet, g",
+      "opis": "Uruchamia polecenie z pakietu npm przez Bun 1.4.2 bez dopisywania go do projektu (bunx = bun x): najpierw node_modules/.bin projektu, potem pobranie do wspólnej pamięci /danaco-nexus/danaco-cache/packages/bun; --bun wymusza środowisko Bun zamiast Node dla skryptów z #!/usr/bin/env node, -p wskazuje ",
       "polecenia": [
         "bunx"
       ]
@@ -839,6 +839,14 @@
       "opis": "Wyciąga tabele z PDF z warstwą tekstu do CSV, Excela, JSON, Markdown i HTML (Camelot 2.0: tryby lattice dla tabel z liniami, network i stream dla tabel bez linii, hybrid). Używaj zawsze, gdy zadanie brzmi: wyciągnij tabelę z PDF, przenieś zestawienie z raportu PDF do Excela albo CSV, zsumuj kolumnę ",
       "polecenia": [
         "camelot"
+      ]
+    },
+    "capa": {
+      "dziedzina": "bezpieczenstwo",
+      "katalog": "",
+      "opis": "Rozpoznaje możliwości nieznanego pliku wykonywalnego bez jego uruchamiania (capa 9.4.0): analiza statyczna ELF, PE, .NET i shellcode według wbudowanych reguł, wynik jako tabela możliwości z przestrzeniami nazw, mapowaniem na MITRE ATT&CK i MBC oraz adresami dopasowań. Używaj zawsze, gdy pada: co rob",
+      "polecenia": [
+        "capa"
       ]
     },
     "capacitor": {
@@ -1292,7 +1300,7 @@
     "comfyui": {
       "dziedzina": "obraz",
       "katalog": "obraz/comfyui",
-      "opis": "ComfyUI 0.37.0 generuje obrazy lokalnie na CPU: graf węzłów w JSON wysyłasz przez REST API, a model Z-Image Turbo robi szkic w kilka minut. Paczka uczy pracy od koncepcji: kierunki o różnych ideach, prompt z kadrem i wolnym miejscem na tekst, plansza szkiców, powiększenie img2img, kontrola obrazu i ",
+      "opis": "ComfyUI 0.37.0 jako serwer przepływów obrazu na CPU: graf węzłów w JSON wysyłasz przez REST /prompt, wynik i postęp odbierasz z /history i websocketu, bez okna. Paczka uczy pracy od koncepcji: generowanie Z-Image Turbo, edycja poleceniem Qwen-Image-Edit, inpainting z maską, powiększanie siecią, seri",
       "polecenia": [
         "comfyui"
       ]
@@ -1676,7 +1684,7 @@
     "danaco-diagnostic": {
       "dziedzina": "diagnostyka",
       "katalog": "",
-      "opis": "danaco-diagnostic: usługa i polecenie diagnostyki serwerów Danaco. Usługa stale zbiera stan wszystkich serwerów (danaco-nexus, danaco-server, danaco-system, danaco-web, danaco-data): procesor i PSI, pamięć i swap, dyski i inody, usługi, kontenery, procesy, sieć, kosz, kopie Veeam, zadania, aktualiza",
+      "opis": "danaco-diagnostic: stan wszystkich serwerów Danaco jako JSON (API http://127.0.0.1:9180/api/stan, polecenie danaco-diagnostic stan, samokontrola sprawdz) i metoda diagnozy od stanu do przyczyny: odczyt procesora z PSI, pamięci i swapu, dysków, usług, zadań, kopii Veeam i trendu z ostatniej godziny, ",
       "polecenia": [
         "danaco-diagnostic"
       ]
@@ -2329,6 +2337,14 @@
         "eas"
       ]
     },
+    "easyocr": {
+      "dziedzina": "dokumenty",
+      "katalog": "",
+      "opis": "Rozpoznaje tekst na obrazach (EasyOCR: detektor CRAFT i sieć rozpoznająca) lokalnie na CPU, z ramką i pewnością każdej linii, w alfabecie łacińskim z polskim (modele latin_g2 i english_g2). Używaj, gdy trzeba odczytać napisy ze zdjęcia, zrzutu ekranu, tabliczki, etykiety albo krótkiego skanu i potrz",
+      "polecenia": [
+        "easyocr"
+      ]
+    },
     "ebook-convert": {
       "dziedzina": "dokumenty",
       "katalog": "",
@@ -2452,7 +2468,7 @@
     "europeana": {
       "dziedzina": "grafika",
       "katalog": "",
-      "opis": "Wyszukuje i pobiera z Europeany dzieła europejskich muzeów, bibliotek i archiwów na otwartych licencjach (domena publiczna, CC0, CC BY, CC BY-SA): Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki i fotografie miast, plakaty, grafiki, malarstwo; obok obrazu zapisuje .json z instytucją, l",
+      "opis": "Wyszukuje i pobiera z Europeany dzieła europejskich muzeów, bibliotek i archiwów udostępnione do swobodnego użycia: Rijksmuseum, polskie biblioteki cyfrowe, archiwalne widokówki i fotografie miast, plakaty, grafiki, malarstwo; obok obrazu zapisuje .json z instytucją, skrótem warunków użycia i adrese",
       "polecenia": [
         "europeana"
       ]
@@ -2687,6 +2703,14 @@
       "opis": "findsecbugs (Find Security Bugs 1.14.0 na SpotBugs) wykrywa podatności OWASP w skompilowanym kodzie bajtowym Javy i Kotlina: wstrzyknięcia SQL, LDAP i XPath, dostęp do plików ze ścieżki z parametru, słabą kryptografię, przewidywalny Random, XSS; zgłoszenia ogólne SpotBugs dodaje do tego samego rapor",
       "polecenia": [
         "findsecbugs"
+      ]
+    },
+    "fio": {
+      "dziedzina": "diagnostyka",
+      "katalog": "",
+      "opis": "Mierzy wydajność dysków i systemów plików (fio 3.43): przepustowość, IOPS i opóźnienia dla odczytu i zapisu sekwencyjnego, losowego i mieszanego, z wynikiem w JSON, terse albo tekście i z plikami zadań. Używaj zawsze, gdy pada: benchmark dysku, ile IOPS daje dysk, jak szybki jest zapis, opóźnienie p",
+      "polecenia": [
+        "fio"
       ]
     },
     "flac": {
@@ -4652,9 +4676,17 @@
     "llama-server": {
       "dziedzina": "ai",
       "katalog": "",
-      "opis": "Uczy używać lokalnego modelu językowego jako serwera zgodnego z API OpenAI (llama-server 0.5.0-dev, CPU, Bielik 11B, PLLuM 12B, EuroLLM 22B) tylko tam, gdzie ma sens: dane, które nie mogą opuścić serwera, i praca masowa po zmierzeniu trafności. W paczce decyzja Claude w sesji czy model lokalny, dobó",
+      "opis": "Uczy używać lokalnego modelu językowego jako serwera zgodnego z API OpenAI (llama-server 0.5.0-dev, CPU, Bielik 11B, PLLuM 12B, EuroLLM 22B) tylko tam, gdzie ma sens: dane, które nie mogą opuścić serwera, i praca masowa po zmierzeniu trafności. W paczce decyzja model sesji czy model lokalny, dobór m",
       "polecenia": [
         "llama-server"
+      ]
+    },
+    "llama-tts": {
+      "dziedzina": "dzwiek",
+      "katalog": "",
+      "opis": "Zamienia tekst na mowę modelem Qwen3-TTS 1.7B przez llama.cpp na CPU, w 10 językach (angielski, niemiecki, francuski, hiszpański, włoski, portugalski, rosyjski, chiński, japoński, koreański) z klonowaniem głosu z krótkiej próbki WAV lub MP3; wynik WAV 24 kHz mono. Używaj, gdy zlecenie wymaga lektora",
+      "polecenia": [
+        "llama-tts"
       ]
     },
     "lldb": {
@@ -4857,6 +4889,14 @@
         "lychee"
       ]
     },
+    "lynis": {
+      "dziedzina": "bezpieczenstwo",
+      "katalog": "",
+      "opis": "Audytuje utwardzenie systemu Linux (Lynis 3.1.6): sprawdza jądro, uwierzytelnianie, SSH, pliki i prawa, zapory, usługi, pakiety, dzienniki i kontenery, wystawia indeks utwardzenia 0–100 oraz listy ostrzeżeń i sugestii z identyfikatorami testów. Używaj zawsze, gdy pada: audyt bezpieczeństwa serwera, ",
+      "polecenia": [
+        "lynis"
+      ]
+    },
     "madge": {
       "dziedzina": "kod",
       "katalog": "",
@@ -5039,6 +5079,14 @@
       "opis": "mdadm 4.5: odczyt stanu programowych macierzy RAID Linuksa (md): poziom, stan, dyski składowe, uszkodzone i zapasowe dyski, postęp odbudowy i synchronizacji (--detail, /proc/mdstat), superblok partycji (--examine), lista macierzy (--detail --scan). Skrypt paczki ocenia /proc/mdstat bez roota i zwrac",
       "polecenia": [
         "mdadm"
+      ]
+    },
+    "mdn-http-observatory-scan": {
+      "dziedzina": "bezpieczenstwo",
+      "katalog": "",
+      "opis": "Ocenia nagłówki bezpieczeństwa strony (MDN HTTP Observatory 1.7.1): 12 testów, w tym Content-Security-Policy, HSTS, przekierowanie na HTTPS, ciasteczka, X-Frame-Options, X-Content-Type-Options, Referrer-Policy i integralność podzasobów, z oceną literową A+ do F, punktami i wynikiem JSON. Używaj zaws",
+      "polecenia": [
+        "mdn-http-observatory-scan"
       ]
     },
     "meilisearch": {
@@ -5364,7 +5412,7 @@
     "muzea-cc0": {
       "dziedzina": "grafika",
       "katalog": "",
-      "opis": "Wyszukuje i pobiera dzieła z domeny publicznej na licencji CC0 z The Met, Art Institute of Chicago i Smithsonian: plakaty, ornamenty, ryciny, grafiki japońskie, ilustracje botaniczne, fotografie dawne; obok obrazu zapisuje .json z tytułem, autorem, datą, adresem i licencją (klient API Danaco). Używa",
+      "opis": "Wyszukuje i pobiera dzieła z domeny publicznej z The Met, Art Institute of Chicago i Smithsonian: plakaty, ornamenty, ryciny, grafiki japońskie, ilustracje botaniczne, fotografie dawne; obok obrazu zapisuje .json z tytułem, autorem, datą, adresem i źródłem (klient API Danaco). Używaj zawsze, gdy pro",
       "polecenia": [
         "muzea-cc0"
       ]
@@ -5548,7 +5596,7 @@
     "npm24": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/packages/npm i przeglądem skryptów instalacyjnych zależności (instal",
+      "opis": "Instaluje zależności i uruchamia skrypty projektu na Node.js 24 LTS (npm 11.19.0 z Node 24.21, obok domyślnego npm z Node 26): npm24 ci, install, run, exec, z Node 24 w PATH skryptów package.json, wspólną pamięcią /danaco-nexus/danaco-cache/packages/npm i przeglądem skryptów instalacyjnych zależnośc",
       "polecenia": [
         "npm24"
       ]
@@ -5556,7 +5604,7 @@
     "npx": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, --package",
+      "opis": "Uruchamia polecenie z pakietu npm bez instalowania go w projekcie (npx = npm exec, npm 11.19.1 z Node 26.8.2): najpierw node_modules/.bin projektu, potem PATH, na końcu pobranie do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; kreatory projektów npx create-…, wersja przypięta pakiet@wersja, ",
       "polecenia": [
         "npx"
       ]
@@ -5564,7 +5612,7 @@
     "npx24": {
       "dziedzina": "kod",
       "katalog": "",
-      "opis": "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powłoce z Nod",
+      "opis": "Uruchamia polecenie z pakietu npm na Node.js 24 LTS (npx z npm 11.19.0, Node 24.21, obok domyślnego npx z Node 26): binarkę z node_modules/.bin projektu albo pakiet pobrany jednorazowo do pamięci /danaco-nexus/danaco-cache/packages/npm/_npx; --package dla innej nazwy pakietu, -c dla polecenia w powł",
       "polecenia": [
         "npx24"
       ]
@@ -5791,6 +5839,14 @@
       "opis": "Wykrywa, wyciąga i dekoduje makra VBA w dokumentach Office (Word, Excel, PowerPoint; formaty OLE2 .doc .xls .ppt oraz OOXML .docm .xlsm .pptm) bez uruchamiania Office, z automatyczną klasyfikacją słów kluczowych: AutoExec, Suspicious, IOC, oraz dekodowaniem zaciemnienia (Hex, Base64, StrReverse, Dri",
       "polecenia": [
         "olevba"
+      ]
+    },
+    "omnisvg": {
+      "dziedzina": "grafika",
+      "katalog": "",
+      "opis": "Zamienia opis po angielsku albo prosty obraz na SVG pisany przez model OmniSVG 1.1 4B na CPU, bez GPU i bez sieci: z jednego wywołania powstaje kilku kandydatów (domyślnie 3) z prymitywami, krzywymi i kolorami. Trzy opisy ikon (dom z czerwonym dachem, niebieska zębatka, znacznik w kole) dały czyteln",
+      "polecenia": [
+        "omnisvg"
       ]
     },
     "open-screenshot-generator": {
@@ -6900,7 +6956,7 @@
     "python-3d": {
       "dziedzina": "3d",
       "katalog": "3d/python-3d",
-      "opis": "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gniazda wkrętów i nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, boolean, g",
+      "opis": "Środowisko Pythona 3.12 do 3D z kodu na CPU bez okna: CAD parametryczny CadQuery 2.8 i build123d 0.12 (część i obudowa z wymiarów: otwory, zaokrąglenia, fazowania, gwinty ISO M3–M6, gniazda nakrętek, tolerancje pasowania pod druk 3D, eksport STEP, STL, DXF), siatki w trimesh (szczelność, naprawa, bo",
       "polecenia": [
         "python-3d"
       ]
@@ -7268,7 +7324,7 @@
     "python-stable-audio": {
       "dziedzina": "dzwiek",
       "katalog": "",
-      "opis": "Generuje z opisu tekstowego instrumentalną muzykę i efekty dźwiękowe stereo 44,1 kHz modelem Stable Audio 3 small na CPU (small-music do podkładów, pętli i motywów, small-sfx do efektów): do 120 s, restylizacja nagrania (--init-audio), wypełnienie i przedłużenie fragmentu (--inpaint-audio); skrypty ",
+      "opis": "Muzyka instrumentalna i efekty dźwiękowe z opisu na CPU, od koncepcji do pliku w celu dostawy: Stable Audio 3 small (small-music: podkład pod lektora, pętla do aplikacji, dżingiel; small-sfx: efekt interfejsu i narracyjny), stereo 44,1 kHz do 120 s. Paczka uczy pętli: koncepcja brzmienia, opis w jęz",
       "polecenia": [
         "python-stable-audio"
       ]
@@ -8497,6 +8553,14 @@
         "starlight-nowy"
       ]
     },
+    "starvector": {
+      "dziedzina": "grafika",
+      "katalog": "",
+      "opis": "Zamienia prostą ikonę lub piktogram (obraz rastrowy z jednym lub dwoma kształtami) na SVG pisany przez model StarVector 1B im2svg na CPU, bez GPU i bez sieci: model wypisuje kod SVG z prymitywami i łukami, a nie obrys pikseli. Znak z łukiem i kropką dał 2 elementy i 416 bajtów w 73 sekundy (vtracer:",
+      "polecenia": [
+        "starvector"
+      ]
+    },
     "stat": {
       "dziedzina": "devops",
       "katalog": "",
@@ -8543,6 +8607,14 @@
       "opis": "Uruchamia aplikacje danych napisane w Pythonie jako stronę WWW (Streamlit 1.65.0 na środowisku python-dane: pandas 3, polars, duckdb, plotly): suwaki, listy wyboru, formularze, tabele i wykresy przeliczane po każdej zmianie, test aplikacji bez przeglądarki (AppTest), serwer na 127.0.0.1 w tle. Używa",
       "polecenia": [
         "streamlit"
+      ]
+    },
+    "stress-ng": {
+      "dziedzina": "diagnostyka",
+      "katalog": "",
+      "opis": "Obciąża procesor, pamięć, dysk, pamięć podręczną, planistę i jądro systemu kontrolowanym zestawem ponad 300 obciążników (stress-ng 0.22.01) i podaje metryki bogo ops, a opcjonalnie sprawdza poprawność wyników. Używaj zawsze, gdy pada: test obciążeniowy serwera, test stabilności po zmianie sprzętu al",
+      "polecenia": [
+        "stress-ng"
       ]
     },
     "stripe": {
@@ -8969,6 +9041,14 @@
         "tofu"
       ]
     },
+    "tokei": {
+      "dziedzina": "kod",
+      "katalog": "",
+      "opis": "Liczy pliki, wiersze kodu, komentarzy i puste w podziale na języki programowania (tokei 15.0.0, ponad 150 języków, kod osadzony w Markdown liczony osobno), z tabelą, listą plików (--files), sortowaniem i wynikiem JSON. Używaj, gdy pada: ile linii kodu ma projekt, jakie języki są w repozytorium, rozm",
+      "polecenia": [
+        "tokei"
+      ]
+    },
     "tone-render": {
       "dziedzina": "dzwiek",
       "katalog": "",
@@ -9084,7 +9164,7 @@
     "trivy": {
       "dziedzina": "bezpieczenstwo",
       "katalog": "bezpieczenstwo/trivy",
-      "opis": "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów i licencji; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze pr",
+      "opis": "Skanuje obrazy kontenerów, katalogi, repozytoria i SBOM pod kątem podatności CVE pakietów systemowych (apt, apk, rpm) i bibliotek (pip, npm, Go, Maven), błędnych konfiguracji (Dockerfile, Kubernetes, Terraform, Helm), sekretów; tworzy SBOM CycloneDX i SPDX (Trivy 0.74.0). Używaj zawsze przed wdrożen",
       "polecenia": [
         "trivy"
       ]
@@ -9577,6 +9657,14 @@
         "wails"
       ]
     },
+    "wan-a14b": {
+      "dziedzina": "wideo",
+      "katalog": "",
+      "opis": "Generuje wideo z opisu po angielsku modelem Wan 2.2 T2V A14B na CPU, bez GPU i bez sieci: dwaj eksperci GGUF Q4_K_M (wysoki i niski szum), 4-krokowa destylacja lightx2v, CFG 1, sd-cpp w trybie vid_gen. Polecenie jest zainstalowane i opisane na podstawie dokumentacji modelu i nakładki, ale generowani",
+      "polecenia": [
+        "wan-a14b"
+      ]
+    },
     "wasm-objdump": {
       "dziedzina": "kod",
       "katalog": "",
@@ -9855,6 +9943,14 @@
       "opis": "yq v4.53.6 (mikefarah, Go) odczytuje, edytuje w miejscu (-i) z zachowaniem komentarzy i konwertuje YAML, JSON, TOML, XML, CSV, TSV, INI, properties, HCL i zmienne powłoki składnią podobną do jq; obsługuje pliki wielodokumentowe (Kubernetes), scalanie konfiguracji (*, *+), kotwice (explode) i front m",
       "polecenia": [
         "yq"
+      ]
+    },
+    "yr": {
+      "dziedzina": "bezpieczenstwo",
+      "katalog": "",
+      "opis": "Skanuje pliki i katalogi regułami YARA (YARA-X 1.21.0, polecenie yr): dopasowanie tekstów, bajtów, wyrażeń regularnych i cech formatów ELF, PE, .NET, Mach-O, wynik tekstem lub JSON z offsetami, kompilacja reguł do pliku, sprawdzanie i formatowanie źródeł reguł. Używaj zawsze, gdy pada: reguła YARA, ",
+      "polecenia": [
+        "yr"
       ]
     },
     "yt-dlp": {
@@ -10176,6 +10272,7 @@
     "callgrind_annotate": "valgrind",
     "callgrind_control": "valgrind",
     "camelot": "camelot",
+    "capa": "capa",
     "capable.bt": "bpftrace",
     "capacitor": "capacitor",
     "capacitor-assets": "capacitor-assets",
@@ -10442,6 +10539,7 @@
     "dx": "dx",
     "dziel-wyrazy": "dziel-wyrazy",
     "eas": "eas",
+    "easyocr": "easyocr",
     "ebook-convert": "ebook-convert",
     "ebook-meta": "ebook-meta",
     "ect": "ect",
@@ -10515,6 +10613,7 @@
     "find-all-symbols-21": "clang",
     "findmnt": "lsblk",
     "findsecbugs": "findsecbugs",
+    "fio": "fio",
     "fix_include": "include-what-you-use",
     "flac": "flac",
     "flamegraph": "flamegraph",
@@ -10842,6 +10941,7 @@
     "llama-cli": "llama-cli",
     "llama-mtmd-cli": "llama-mtmd-cli",
     "llama-server": "llama-server",
+    "llama-tts": "llama-tts",
     "llc": "clang",
     "llc-21": "clang",
     "lld": "clang",
@@ -11033,6 +11133,7 @@
     "lv2info": "lv2info",
     "lv2ls": "lv2ls",
     "lychee": "lychee",
+    "lynis": "lynis",
     "madge": "madge",
     "madlad": "madlad",
     "maestro": "maestro",
@@ -11059,6 +11160,7 @@
     "md5sum": "md5sum",
     "mdadm": "mdadm",
     "mdconvert": "mbsync",
+    "mdn-http-observatory-scan": "mdn-http-observatory-scan",
     "meilisearch": "meilisearch",
     "melt": "melt",
     "memray": "memray",
@@ -11174,6 +11276,7 @@
     "oleid": "oleid",
     "oleobj": "oleobj",
     "olevba": "olevba",
+    "omnisvg": "omnisvg",
     "onnxruntime_test": "python-wiedza",
     "oomkill.bt": "bpftrace",
     "open-screenshot-generator": "open-screenshot-generator",
@@ -11270,7 +11373,9 @@
     "pidpersec.bt": "bpftrace",
     "pidstat": "sar",
     "ping": "ping",
+    "pip": "python3",
     "pip-audit": "pip-audit",
+    "pip3": "python3",
     "piper": "piper",
     "piper_phonemize": "piper",
     "pitest": "pitest",
@@ -11595,6 +11700,7 @@
     "ssimulacra2": "ssimulacra2",
     "stable-audio": "python-stable-audio",
     "starlight-nowy": "starlight-nowy",
+    "starvector": "starvector",
     "stat": "stat",
     "staticcheck": "staticcheck",
     "statsnoop.bt": "bpftrace",
@@ -11602,6 +11708,7 @@
     "storybook": "storybook",
     "strace": "strace",
     "streamlit": "streamlit",
+    "stress-ng": "stress-ng",
     "stripe": "stripe",
     "stryker": "stryker",
     "stubgen": "stubgen",
@@ -11674,6 +11781,7 @@
     "tlo-svg": "tlo-svg",
     "tmux": "tmux",
     "tofu": "tofu",
+    "tokei": "tokei",
     "tone-render": "tone-render",
     "top": "top",
     "torchfrtrace": "torchfrtrace",
@@ -11763,6 +11871,7 @@
     "vulture": "vulture",
     "wagtail": "wagtail",
     "wails": "wails",
+    "wan-a14b": "wan-a14b",
     "wasm-as": "wasm-opt",
     "wasm-ctor-eval": "wasm-opt",
     "wasm-dis": "wasm-opt",
@@ -11885,6 +11994,7 @@
     "yamllint": "yamllint",
     "yapf": "yapf",
     "yq": "yq",
+    "yr": "yr",
     "yt-dlp": "yt-dlp",
     "zap": "zap",
     "zbarcam": "zbarimg",

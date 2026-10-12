@@ -5,8 +5,7 @@
 import pickle
 import sys
 
-# Zrzuty z backendu gloo (torch 2.14) mają pg_config z pustą nazwą, a wpisy odwołują się do grup
-# po numerze; torchfrtrace kończy się wtedy KeyError. Skrypt dopisuje grupy z wpisów.
+# Zrzuty gloo (torch 2.14) mają pg_config z pustą nazwą i torchfrtrace kończy się KeyError; dopisujemy grupy z wpisów.
 if len(sys.argv) < 3:
     sys.exit('użycie: uzupelnij-pg-config.py "[0, 1]" slad_0 slad_1 ...')
 procesy = sys.argv[1]

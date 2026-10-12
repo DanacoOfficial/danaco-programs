@@ -18,4 +18,3 @@ sys.argv = [PROGRAM + "/run.py"] + sys.argv[1:]
 runpy.run_path(PROGRAM + "/run.py", run_name="__main__")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-awatar-fasterlp` · danaco-id-1157 · plik `scripts/uruchom-cpu.py`

@@ -36,4 +36,3 @@ try:
 except TimeoutError:
     pass
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `xfreerdp3` · danaco-id-0371 · plik `scripts/echo-tcp.py`

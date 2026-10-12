@@ -2,8 +2,8 @@
 # danaco-id: danaco-id-1064
 # program: browser-use
 # plik: scripts/kontrolki.py
-# Wypisuje kontrolki bieżącej karty z drzewa dostępności: rola, nazwa i środek w pikselach widoku (gotowe do click_at_xy).
-# Użycie: browser-use < kontrolki.py   albo przez uruchom.sh. Drzewo ma tysiące węzłów, dlatego filtrujemy role interakcji.
+# Wypisuje kontrolki karty z drzewa dostępności: rola, nazwa i środek w pikselach (dla click_at_xy); filtr ról, bo drzewo ma tysiące węzłów.
+# Użycie: browser-use < kontrolki.py albo przez uruchom.sh.
 ROLE = {"button", "textbox", "spinbutton", "combobox", "checkbox", "radio", "link", "searchbox", "menuitem", "tab", "switch", "slider"}
 wynik = []
 for wezel in cdp("Accessibility.getFullAXTree")["nodes"]:

@@ -2,8 +2,7 @@
 # danaco-id: danaco-id-1154
 # program: python-animacja
 # plik: scripts/warianty-sceny.py
-# Warianty tej samej sceny Manim w jednym procesie: licznik rosnący do kwoty, wynik MP4 dla każdej kwoty, jeden GIF
-# i kadr końcowy z przezroczystym tłem. tempconfig przywraca konfigurację po każdym bloku, więc warianty się nie mieszają.
+# Warianty sceny Manim w jednym procesie (MP4 na kwotę, GIF, kadr z przezroczystym tłem); tempconfig oddziela konfiguracje.
 # Użycie: python-animacja warianty-sceny.py KATALOG_MEDIA KWOTA [KWOTA ...]
 import sys
 

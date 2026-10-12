@@ -2,8 +2,7 @@
 # danaco-id: danaco-id-1165
 # program: qt-faststart
 # plik: scripts/kolejnosc-atomow.py
-# Wypisuje kolejność atomów najwyższego poziomu pliku MP4 lub MOV (ftyp, moov, free, mdat) i ocenia fast start:
-# film startuje przed pobraniem całości, gdy moov stoi przed mdat. Kod wyjścia 0 = fast start, 1 = brak, 2 = błąd pliku.
+# Kolejność atomów MP4/MOV i ocena fast start (moov przed mdat); kod wyjścia 0 = fast start, 1 = brak, 2 = błąd pliku.
 # Użycie: python3 kolejnosc-atomow.py PLIK
 import struct
 import sys

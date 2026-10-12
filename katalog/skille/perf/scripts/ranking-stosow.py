@@ -3,9 +3,8 @@
 # danaco-id: danaco-id-0812
 # program: perf
 # plik: scripts/ranking-stosow.py
-# Ranking funkcji z zwiniętych stosów (jeden wiersz: ramki rozdzielone średnikiem, spacja, waga): udział własny i łączny.
-# Użycie: ranking-stosow.py PLIK.folded [--ile N] [--filtr TEKST] [--pomin REGEX] [--lacznie]
-# Udział własny to czas w samej funkcji (ostatnia ramka stosu); łączny obejmuje także jej wywołania. Sortowanie domyślnie po udziale własnym.
+# Ranking funkcji ze zwiniętych stosów: udział własny (sama funkcja) i łączny (z jej wywołaniami).
+# Użycie: ranking-stosow.py PLIK.folded [--ile N] [--filtr TEKST] [--pomin REGEX] [--lacznie]; domyślnie sortuje po udziale własnym.
 import argparse
 import re
 from collections import defaultdict

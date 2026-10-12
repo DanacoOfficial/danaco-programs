@@ -34,7 +34,7 @@ def main():
     parser.add_argument("--tryb", choices=sorted(WAGI), default="base")
     argumenty = parser.parse_args()
 
-    # Remover zapisuje konfigurację w katalogu domowym, który jest zamknięty do zapisu; nakładka polecenia kieruje ją do pamięci konta.
+    # Katalog domowy jest tylko do odczytu, więc konfigurację Removera kierujemy do pamięci konta.
     os.environ.setdefault("TRANSPARENT_BACKGROUND_FILE_PATH", os.environ.get("DANACO_KONTO") or os.environ.get("TMPDIR") or "/tmp")
     from PIL import Image
     from transparent_background import Remover

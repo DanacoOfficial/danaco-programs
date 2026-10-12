@@ -394,6 +394,33 @@
       "standard": 2
     },
     {
+      "polecenie": "fio",
+      "id": "danaco-id-1257",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/fio",
+      "dzial": "diagnostyka",
+      "do_czego": "fio 3.43: pomiar wydajności dysków i systemów plików — przepustowość, IOPS i opóźnienia z percentylami dla odczytu i zapisu sekwencyjnego, losowego i mieszanego; silniki psync, sync, mmap, posixaio, io_uring; wynik tekstem, JSON albo terse.",
+      "kiedy_uzywac": [
+        "ile IOPS i jakie opóźnienie p99 daje dysk albo macierz",
+        "porównanie dysków lub systemów plików przed i po zmianie",
+        "dobór parametrów bazy danych do dysku",
+        "sprawdzenie, czy dysk osiąga deklarowaną przepustowość"
+      ],
+      "wywolanie": "fio --name=odczyt --filename=plik.dat --size=64m --rw=randread --bs=4k --ioengine=psync --direct=1 --runtime=5 --time_based --output-format=json --output=wynik.json",
+      "proba": "fio --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "fio",
+      "kiedy_NIE_uzywac": "Bieżące obciążenie dysków — iostat, sar, pidstat; zdrowie dysku — smartctl, nvme; obciążenie procesora i pamięci — stress-ng; szybkie przybliżenie jednego strumienia — dd.",
+      "wersja": "3.43",
+      "krotki_opis": "Mierzy wydajność dysków i systemów plików: przepustowość, IOPS i opóźnienia z percentylami p99 dla odczytu i zapisu sekwencyjnego, losowego i mieszanego, z kolejką, kilkoma zadaniami i fsync jak w bazie danych; wynik w JSON do skryptów. Pierwszy wybór przy pytaniach o szybkość dysku, porównaniu macierzy i doborze parametrów bazy. Pomiar robi się na pliku w $TMPDIR, krótko i z nice. Bieżące obciążenie dysków pokazuje iostat, zdrowie dysku smartctl, a obciążenie procesora i pamięci stress-ng.",
+      "opis_szczegolowy": "Do czego: fio 3.43 (diagnostyka/fio, zbudowany bez libaio; silniki psync, sync, mmap, posixaio, io_uring) generuje obciążenie wejścia-wyjścia według opisu zadania i zwraca przepustowość, IOPS oraz opóźnienia z percentylami; wynik tekstem, JSON albo terse, zadania z linii poleceń lub plików INI.\nKiedy używać: ile IOPS i jakie opóźnienie p99 daje dysk albo macierz; porównanie przed i po zmianie sprzętu lub systemu plików; dobór parametrów bazy danych do dysku; sprawdzenie, czy dysk dochodzi do deklarowanej przepustowości.\nKiedy nie używać: bieżące obciążenie dysków i jego sprawca — iostat, sar, pidstat; zdrowie dysku — smartctl, nvme; obciążenie procesora i pamięci — stress-ng; szybkie przybliżenie jednego strumienia — dd.\nWejście i wyjście: opcje zadania w linii poleceń albo plik INI; wynik na stdout lub do pliku z --output, format --output-format=json|terse|normal.\nWywołanie (przykład): fio --name=odczyt --filename=plik.dat --size=64m --rw=randread --bs=4k --ioengine=psync --direct=1 --runtime=5 --time_based --output-format=json --output=wynik.json\nTest działania: `fio --version` — wynik weryfikacji 2026-10-12: działa (fio-3.43); zapis 4 MB sekwencyjnie, losowy odczyt 4 KB przez 1 s (ok. 14 tys. IOPS z direct=1 na pliku w /danaco-nexus, ok. 57 tys. przez io_uring z direct=0 z pamięci podręcznej), plik zadania z dwiema sekcjami i silnik io_uring przeszły.\nPułapki:\n- Mierz na pliku w $TMPDIR, nie na urządzeniu blokowym; zapis na /dev/... niszczy dane.\n- direct=0 na małym pliku mierzy pamięć podręczną (serwer ma ponad 100 GB RAM); do pomiaru dysku direct=1.\n- libaio nie jest wkompilowane: io_uring albo psync.\n- Pomiary krótkie, z nice -n 10; długie i duże uzgodnij z właścicielem, nie w oknie kopii 21:50–04:00 UTC.\n- Plik testowy zostaje po zapisie, usuń go po pomiarze; bez --filename powstaje jobname.0.0 w katalogu bieżącym.\nPowiązane programy: iostat, sar, smartctl, stress-ng, dd.\nPełna instrukcja: skill fio — /danaco-nexus/danaco-programs/katalog/skille/fio/SKILL.md",
+      "proba_zapisu": "fio --name=z --filename=plik.dat --size=1m --rw=write --bs=64k --ioengine=psync --output=/dev/null",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
+      "standard": 2
+    },
+    {
       "polecenie": "free",
       "id": "danaco-id-0270",
       "sciezka": "/danaco-nexus/danaco-programs/bin/free",
@@ -1026,6 +1053,33 @@
       "skill": "strace",
       "krotki_opis": "Śledzi wywołania systemowe procesu i jego potomków: otwierane pliki, połączenia sieciowe, sygnały i nowe procesy, z czasami wywołań, podsumowaniem i filtrem samych błędów. Pierwszy wybór, gdy program wisi, nie znajduje pliku albo konfiguracji, wolno zapisuje lub zawiesza się na połączeniu, a nie ma czasu na czytanie kodu. Wywołania funkcji bibliotek pokaże ltrace, profil CPU perf, zdarzenia całego systemu bpftrace; dołączenie do działającej usługi wymaga sudo.",
       "opis_szczegolowy": "Do czego: śledzi wywołania systemowe procesu (strace 6.19): otwarcia plików, zapisy, połączenia, sygnały, tworzenie procesów. -f obejmuje procesy potomne, -e trace= zawęża do wywołań albo kategorii (%file, %network, %process, %signal), --status=failed zostawia same błędy, -c daje podsumowanie liczby i czasu, -T czas w wywołaniu, -y zamienia deskryptory na ścieżki, -o zapisuje ślad do pliku.\nKiedy używać: program nie widzi pliku lub konfiguracji (ENOENT, EACCES) — lista miejsc, w których szuka; zawieszenie przy połączeniu (connect, poll) albo odczycie; tysiące drobnych zapisów bez bufora; jakie pliki otwiera skrypt i jego procesy potomne.\nKiedy nie używać: funkcje bibliotek — ltrace; profil CPU — perf (sudo) albo valgrind --tool=callgrind; zdarzenia wszystkich procesów — bpftrace, execsnoop-bpfcc; zatrzymanie w miejscu błędu — gdb.\nWywołanie (przykład): strace -f -tt -e trace=%file,%network -o strace.log ./app\nTest działania: `strace -f -e trace=openat -o /dev/null true >/dev/null 2>&1` — wynik weryfikacji 2026-10-10: działa; cat /etc/hostname → 14 wywołań openat, zapis niebuforowany → 2000 write w strace -c, -y pokazał ścieżkę deskryptora, connect na zamknięty port → ECONNREFUSED.\nPułapki:\n- ptrace_scope=1: bez sudo -p PID nie dołączy się do działającego procesu — uruchamiaj program pod strace.\n- Bez -f praca procesów potomnych jest niewidoczna.\n- Bez -o ślad miesza się z wyjściem programu; napisy obcina -s 32.\n- Ślad usługi może zawierać hasła — prawa 600 i usunięcie po analizie.\nPowiązane programy: ltrace, perf, bpftrace, execsnoop-bpfcc, gdb, lsof.\nPełna instrukcja: skill strace — /danaco-nexus/danaco-programs/katalog/skille/strace/SKILL.md",
+      "standard": 2
+    },
+    {
+      "polecenie": "stress-ng",
+      "id": "danaco-id-1258",
+      "sciezka": "/danaco-nexus/danaco-programs/bin/stress-ng",
+      "dzial": "diagnostyka",
+      "do_czego": "stress-ng 0.22.01: ponad 300 obciążników procesora, pamięci, dysku, pamięci podręcznej, planisty i jądra; metryki bogo ops/s w tabeli i YAML, kontrola poprawności danych (--verify), obciążenie częściowe (--cpu-load), limit czasu (--timeout).",
+      "kiedy_uzywac": [
+        "test obciążeniowy i stabilności serwera po zmianie sprzętu lub ustawień",
+        "wywołanie kontrolowanego obciążenia CPU, żeby sprawdzić alarmy i chłodzenie",
+        "sprawdzenie pamięci RAM wzorcami zapisu z kontrolą (--verify)",
+        "porównanie wydajności dwóch maszyn tym samym obciążnikiem"
+      ],
+      "wywolanie": "stress-ng --cpu 1 --cpu-method matrixprod --timeout 10s --metrics --yaml wynik.yaml",
+      "proba": "stress-ng --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-10-12",
+      "skill": "stress-ng",
+      "kiedy_NIE_uzywac": "Wydajność samego dysku, IOPS i opóźnienia — fio; przepustowość sieci — iperf3; bieżące obciążenie i jego sprawcy — top, pidstat, sar.",
+      "wersja": "0.22.01",
+      "krotki_opis": "Obciąża procesor, pamięć, dysk, pamięć podręczną, planistę i jądro kontrolowanym zestawem ponad 300 obciążników, liczy bogo operacje na sekundę, zapisuje wynik w YAML i przy --verify sprawdza poprawność danych. Pierwszy wybór do testu stabilności i obciążenia serwera, sprawdzenia alarmów oraz porównania dwóch maszyn. Zawsze z --timeout i małą liczbą instancji, bo bez limitu czasu pracuje dobę. Wydajność samego dysku mierzy fio, sieci iperf3, a bieżące obciążenie top i sar.",
+      "opis_szczegolowy": "Do czego: stress-ng 0.22.01 (diagnostyka/stress-ng, gcc 15.2.0) uruchamia obciążniki ćwiczące jeden podsystem: procesor (cpu, matrix), pamięć (vm, stream, memcpy), dysk (hdd, fsync), pamięć podręczną (cache), planistę (switch, pipe), jądro (sock, futex). Wynik to bogo ops i bogo ops/s w tabeli (--metrics) oraz w pliku YAML (--yaml); --verify sprawdza poprawność danych, --cpu-load P ogranicza obciążenie do P procent.\nKiedy używać: test stabilności i obciążenia po zmianie sprzętu lub ustawień; kontrolowane obciążenie CPU do sprawdzenia alarmów i chłodzenia; kontrola pamięci RAM wzorcami z --verify; porównanie dwóch maszyn tym samym obciążnikiem i metodą.\nKiedy nie używać: wydajność dysku, IOPS i opóźnienia — fio; przepustowość sieci — iperf3; bieżące obciążenie i jego sprawcy — top, pidstat, sar; zdrowie dysku — smartctl.\nWejście i wyjście: opcje obciążników w linii poleceń; tabela metryk i wiersze passed/failed/skipped na stderr, plik YAML z --yaml.\nWywołanie (przykład): stress-ng --cpu 1 --cpu-method matrixprod --timeout 10s --metrics --yaml wynik.yaml\nTest działania: `stress-ng --version` — wynik weryfikacji 2026-10-12: działa (0.22.01); próby 2 s: cpu matrixprod ok. 1700 bogo ops/s na wątek, vm 64M z --verify oraz hdd 8M w katalogu roboczym kończą się passed 1, failed 0; YAML zawiera system-info i metrics.\nPułapki:\n- Bez --timeout obciążnik pracuje jeden dzień; zawsze podawaj czas (2–30 s).\n- --cpu 0 uruchamia wątek na każdy procesor (32) i głodzi usługi; do pomiaru 1–4 instancje, z nice -n 10.\n- --vm-bytes w megabajtach (64M), nie w procentach pamięci; --maximize, --aggressive i --oom-pipe tylko za zgodą właściciela.\n- --hdd zapisuje w --temp-path; wskaż $TMPDIR, mały --hdd-bytes i --hdd-ops.\n- Bogo ops są względne: porównuj ten sam obciążnik i metodę, a przy metrics untrustworthy: 1 wydłuż próbę.\nPowiązane programy: fio, iperf3, top, sar, smartctl.\nPełna instrukcja: skill stress-ng — /danaco-nexus/danaco-programs/katalog/skille/stress-ng/SKILL.md",
+      "proba_zapisu": "stress-ng --hdd 1 --hdd-bytes 8M --hdd-ops 20 --temp-path . --timeout 5s",
+      "zapis_w_instalacji": {
+        "zapisuje": false
+      },
       "standard": 2
     },
     {

@@ -24,4 +24,3 @@ with open(f"{katalog}/slad_{rank}", "wb") as f:
 print(f"rank {rank}: zrzut zapisany")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `torchfrtrace` · danaco-id-0050 · plik `scripts/proba-zrzutu.py`

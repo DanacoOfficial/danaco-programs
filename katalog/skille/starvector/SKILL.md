@@ -60,7 +60,7 @@ Zmienna `STARVECTOR_WATKI` — liczba wątków (domyślnie 16; na współdzielon
 3. **Kolory model zgaduje:** niebieski `#1f599e` zamiast `#1d4ed8`; dokładne kolory marki ustaw po fakcie w SVG albo użyj `vtracer --paleta`.
 4. **Skala:** model zakłada płótno 100 albo 128 jednostek i bywa przesunięty o kilka procent względem wzorca (SSIM 0,945 przy znaczniku wyboru); dopasuj `viewBox` w `inkscape`.
 5. **Obraz 224 px:** drobne detale i napisy znikają; tekstu model nie czyta.
-6. **Wagi:** `grafika/starvector/wagi/starvector-1b-im2svg` (5,1 GB) i `wagi/szkielet-gptbigcode` (2,3 GB: sama architektura bazowego StarCoder; wagi dekodera są w punkcie kontrolnym StarVector, a oryginalny punkt bazowy `bigcode/starcoderbase-1b` jest niedostępny dla konta serwera). Katalog `modele/` nie przyjął plików, dlatego leżą obok programu.
+6. **Wagi:** `modele/obraz/starvector-1b-im2svg` (5,1 GB) i `modele/obraz/szkielet-gptbigcode` (2,3 GB: sama architektura bazowego StarCoder; wagi dekodera są w punkcie kontrolnym StarVector, a oryginalny punkt bazowy `bigcode/starcoderbase-1b` jest niedostępny dla konta serwera). Inny katalog wag ustawia zmienna `STARVECTOR_WAGI`.
 
 ## Przepisy
 
