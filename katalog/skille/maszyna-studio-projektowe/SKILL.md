@@ -38,12 +38,13 @@ różne `--zadanie`, agent jedno.
 Wszystkie polecenia: `danaco-srodowisko [--zadanie ID] studio-projektowe <operacja> …`. `--zadanie ID` stawiaj zawsze, tak jak
 przy innych strefach: bez niego wszystkie prace konta dzielą sesję `<konto>-cli`, a `stop` jednej kończy pozostałe.
 W sesji Claude Code hook studia zalicza tylko piaskownicę z zadaniem `<sesja>` albo `<sesja>-<nazwa>`, gdzie `<sesja>` to 8
-pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESJA`, `${DANACO_SESJA##*-}`); `start` z innym zadaniem
-albo bez `--zadanie` jest odrzucany, a komunikat odmowy podaje przedrostek.
+pierwszych znaków identyfikatora sesji (koniec nazwy katalogu `$DANACO_SESJA`, `echo "${DANACO_SESJA##*-}"`); `start` z innym zadaniem
+albo bez `--zadanie` jest odrzucany, a komunikat odmowy podaje przedrostek. Zadanie wpisuj w poleceniach dosłownie: hook nie
+rozwija zmiennych powłoki, więc `pobierz` z `--zadanie "$ZMIENNA"` jest odrzucane (nie da się sprawdzić arkusza).
 
 | Operacja | Działanie |
 |---|---|
-| `start --profil P --projekt KATALOG [--czekaj S]` | piaskownica dla jednego projektu z `/danaco-nexus/danaco-projects` (konto admin, agent); start trwa poniżej sekundy, narzędzie główne rysuje się dłużej (Blender ok. 30 s); przy zajętych gniazdach polecenie czeka w kolejce do `--czekaj` sekund (domyślnie 21600) |
+| `start --profil P --projekt KATALOG [--czekaj S]` | piaskownica dla jednego projektu z `/danaco-nexus/danaco-projects` (konto admin, agent); start trwa poniżej sekundy, narzędzie główne rysuje się dłużej (Blender ok. 30 s) i wczytuje pliki projektu (`.penpot`, `.blend`, kompozycja HyperFrames, `.kdenlive`); przy zajętych gniazdach polecenie czeka w kolejce do `--czekaj` sekund (domyślnie 21600) |
 | `przeslij KATALOG [--zastap]` | zawartość katalogu hosta do `/praca` (bez dowiązań; limit w rozdz. 7); `--zastap` robi kopię lustrzaną |
 | `shell 'polecenie bash' [--profil P] [--czas S]` | bash w `/praca`; kod wyjścia polecenia wraca jako kod klienta; stan powłoki (`cd`, zmienne) nie przechodzi między wywołaniami |
 | `ekran PLIK.png [--profil P]` | zrzut ekranu piaskownicy (1920×1080); obejrzyj go narzędziem Read |
@@ -53,7 +54,8 @@ albo bez `--zadanie` jest odrzucany, a komunikat odmowy podaje przedrostek.
 | `zmien-profil P [--profil BIEZACY]` | inne narzędzie główne i arkusz w obrębie rodzaju piaskownicy; pliki w `/praca` zostają |
 | `podglad [--profil P]` | tunel SSH i adres noVNC dla właściciela (rozdz. 5) |
 | `pobierz ŚCIEŻKA… --do KATALOG [--profil P]` | pliki i katalogi z `/praca` (ścieżki względne wobec `/praca`) do katalogu projektu; `--do` jest zakładany; brak wskazanych plików to błąd; `__pycache__` i `*.pyc` są pomijane |
-| `stan [--profil P]` | strefy, gniazda, sesje i rendery (`rendery`, `rendery_obciazenie`) |
+| `programy --profil P [--dzial D] [--wszystkie]` | wykaz programów z rejestru katalogu, bez sesji (każda rola): programy wspólne, domyślne profilu, dziedziny właściwe profilowi z krótkim opisem; `--wszystkie` dodaje pozostałe dziedziny katalogu (do 60 pozycji na dziedzinę), `--dzial D` jedną dziedzinę w całości; odpowiedź podaje też domyślne, których nie ma już w rejestrze. Lista nie jest zamknięta: cały katalog jest w sesji |
+| `stan [--profil P]` | strefy, gniazda, sesje i rendery (`rendery`, `rendery_obciazenie`); role inne niż `admin` widzą tylko własne sesje, kolejkę i rendery |
 | `stop [--profil P]` | koniec piaskownicy; ekran, `/praca` i tmpfs znikają |
 
 `--profil P` wskazuje piaskownicę, gdy masz otwartą więcej niż jedną (klient odmawia z komunikatem „masz kilka piaskownic”);
@@ -75,7 +77,7 @@ danaco-srodowisko --zadanie <sesja>-znak studio-projektowe stop
 1. Skill przeczytany, `stan` sprawdzony (wolne gniazdo rodzaju albo świadome czekanie).
 2. `start`; przy pierwszym oknie programu zamknij kreator (rozdz. 6).
 3. Praca w `/praca` (poleceniem `shell` albo na ekranie przez `vnc`); po każdym zapisie arkusz się odświeża.
-4. Arkusz obejrzyj przed każdą kolejną zmianą, przed pokazaniem wyniku i przed `pobierz`; przed `pobierz` wymusza to hook.
+4. Arkusz obejrzyj przed każdą kolejną zmianą, przed pokazaniem wyniku i przed `pobierz`; tylko przed `pobierz` wymusza to hook (z zadaniem podanym dosłownie), dwa pierwsze momenty to obowiązek metody.
 5. `pobierz` zabiera wynik i edytowalne pliki robocze (`.penpot`, `.blend`, kompozycja, `.kdenlive`) do katalogu projektu.
 6. `stop`, gdy skończysz; inni czekają w kolejce, a sesja i tak wygaśnie po bezczynności.
 
@@ -90,8 +92,8 @@ danaco-srodowisko --zadanie <sesja>-znak studio-projektowe stop
 | kompozycja HyperFrames (katalog z `index.html`) | `--jakosc draft\|looks\|delivery`, `--format mp4\|webm\|mov`, `--fps N` |
 | `.kdenlive`, `.mlt` | `--crf N` |
 
-Strefa liczy naraz `render_rownolegle` renderów (domyślnie 1), każdy z limitem `render_watki` wątków (domyślnie 8) i niskim
-priorytetem (`nice 19`, `ionice` bezczynny); render przerwany z zewnątrz kończy się stanem `przerwane` i nie startuje ponownie.
+W całym studiu liczy się naraz jeden render (limit `render_rownolegle_razem` 1 jest wspólny dla trzech stref; kolejne zlecenia czekają),
+każdy z limitem `render_watki` 8 wątków, najwyżej `render_maks_s` 8 h i niskim priorytetem (`nice 19`, `ionice` bezczynny); render przerwany z zewnątrz kończy się stanem `przerwane` i nie startuje ponownie.
 Wpis renderu (`stan`, `renderuj --lista`): `stan` (`w kolejce`, `trwa`, `gotowe`, `blad`, `anulowane`, `przerwane`),
 `pozycja_w_kolejce`, `postep` (`zrobione_klatki`, `z_klatek`, `procent`, `pozostalo_s` jako szacowany czas do końca), `trwa_s`,
 `zakonczono` i `zakonczono_s_temu`; zakończone wpisy znikają po godzinie, `--wszystkie` pokazuje starsze, `--pelne` pełne listy klatek.
@@ -122,9 +124,10 @@ Konwencje z prób:
 
 - strony: stany widoku deklaruje `<meta name="studio-stany" content="pusty,blad">` w `<head>` (do 6 nazw: małe litery, cyfry, `-`, `_`);
   arkusz rysuje każdy stan pod adresem `?stan=<nazwa>`, więc strona czyta `new URLSearchParams(location.search).get("stan")`;
-- strony: usługa podglądu serwuje `/praca` serwerem statycznym (bez serwera deweloperskiego Vite, z pominięciem `node_modules`), więc
-  projekt Vite wymaga `vite build` w `shell` przed podglądem; arkusz powstaje z najświeższego zapisanego HTML (po buildzie
-  `dist/index.html`, wymusisz go `arkusz --plik dist/index.html`), a ścieżki zasobów w podkatalogu muszą być względne (`base: './'`);
+- strony: `index.html` w katalogu z `vite.config.*` i `node_modules` dostaje serwer deweloperski Vite (port 5173 w piaskownicy), więc
+  arkusz powstaje z działającego projektu bez `vite build`; gdy Vite nie wstanie w 30 s, arkusz idzie z plików statycznych z uwagą.
+  Inne strony serwuje serwer statyczny z korzeniem w `/praca` (bez `node_modules`): ścieżki zasobów w podkatalogu muszą być względne
+  (`base: './'`), a `arkusz --plik <ścieżka>` wymusza arkusz wskazanej strony;
 - `referencja.*` i `referencja-<nazwa>.*` to wzorzec porównania, nie źródło podglądu: w `3d` obraz (`.png`, `.jpg`, `.jpeg`, `.webp`
   w `/praca` albo `/projekt`) daje zgodność struktury i mapę różnic, w `wideo` plik (`.mp4`, `.mov`, `.mkv`, `.webm`) daje VMAF, PSNR i SSIM;
 - `3d`: widoki i obrót kadrują produkt, nie tło. Tłem są obiekty ze słowem tła w nazwie lub kolekcji (`cyklorama`, `tlo`, `background`,
@@ -165,7 +168,7 @@ Hasło sesji podaj wyłącznie właścicielowi w odpowiedzi; nie zapisuj go w pl
 | Kdenlive (`wideo`) | kreator „Witaj w pomocniku szybkiego ustawiania Kdenlive”, okno 1280×720 | `vnc move 985 806 click 1` („Rozpocznij edytowanie”); potem komunikat „Nie można włączyć okna podglądu” — zatwierdź OK, monitor Kdenlive w piaskownicy nie działa, podgląd klatek daje arkusz i render `melt`/`ffmpeg` |
 | Penpot w `chrome` (`grafika`, `strony`) | do ok. 30 s strona „Penpot uruchamia się”, potem otwarty plik projektu z wtyczką `penpot-mcp` | rozdz. 6a; zrzut `ekran` pokazuje to samo, co widzi właściciel |
 | Inkscape (`grafika`) | nie startuje sam (narzędziem głównym jest Penpot); uruchomiony przez `shell 'inkscape plik.svg &'` pokazuje okno z interfejsem po polsku | pracuj w `/praca`; zapis `.svg` odświeża arkusz |
-| `chrome` (`animacja`) | pusta strona `about:blank`, przeglądarka przez pośrednika | otwórz adres serwera podglądu z `/praca` albo kompozycji HyperFrames |
+| HyperFrames Studio w `chrome` (`animacja`) | strona oczekiwania, potem `hyperframes preview` z kompozycją HyperFrames znalezioną w `/praca` (głębokość do 3; przy zmianie kompozycji podgląd się restartuje) | zapisz kompozycję (`index.html` z `data-composition-id`) w `/praca`; bez niej karta czeka |
 
 Gdy `stan` zawiera `penpot_pominiety` (brak obrazów Penpota), na ekranie jest dawne narzędzie profilu: Inkscape (`grafika`) albo pusty `chrome` (`strony`).
 
@@ -203,16 +206,30 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | jedno polecenie `shell` | do 4 h (`--czas`) |
 | przesłanie do piaskownicy | 4096 MB (film 8192 MB) |
 | wyniki `pobierz` | 8192 MB (grafika i strony), 16384 MB (3D, animacja, film) |
-| rendery (`renderuj`) | 3 aktywne na konto w strefie; naraz `render_rownolegle` (domyślnie 1), każdy do `render_watki` wątków (domyślnie 8) |
+| rendery (`renderuj`) | w toku i w kolejce razem najwyżej 4 na właściciela w strefie (`render_na_konto`); naraz jeden render w całym studiu, do 8 wątków, najwyżej 8 h |
 
-`stan` podaje dla sesji `trwa_s`, `bezczynna_s` i `operacji_w_toku`; bezczynność liczy się od ostatniej operacji klienta.
+`stan` podaje dla sesji `trwa_s`, `bezczynna_s` i `operacji_w_toku`; bezczynność liczy się od ostatniej operacji klienta
+(aktywność noVNC i zapisy w `/praca` też ją przedłużają).
+
+## 7a. Z danaco-server i z Nexusa
+
+- **Usługi na danaco-server** (rola `zdalne`, 1 gniazdo w strefie, 1 h / 15 min): to samo polecenie `danaco-srodowisko` na
+  danaco-server przekazuje argumenty przez SSH (konto `danaco-zdalne`). `start --projekt <nazwa>` bierze nazwę projektu, nie
+  ścieżkę (korzeń `/danaco-nexus/danaco-projects/danaco-server-zdalne`); materiały idą `przeslij <katalog>` do `/praca`, wyniki
+  wracają `pobierz … --do <katalog lokalny>`, a wyniki `renderuj` odbiera `pobierz-projekt <nazwa> renders/render-<id> --do`
+  (`renderuj --pobierz` jest tam odrzucane). Hook obowiązku studia na danaco-server nie działa; obowiązek metody (koncepcja,
+  przegląd wzorców, obejrzenie arkusza) obowiązuje tak samo.
+- **Klienci Nexusa** (role `nexus` i `przedsionek`): piaskownicę otwiera narzędzie Nexusa `srodowisko` ze strefą
+  `studio-projektowe`; katalog projektu wskazuje Nexus, nie model. Klient widzi tylko swoje sesje, kolejkę i rendery, a podgląd
+  ekranu w interfejsie Nexusa. Operacje `arkusz`, `renderuj` i odbiór renderu (`dzialanie=pobierz`) są w kodzie Nexusa i
+  czekają na wydanie.
 
 ## 8. Pułapki
 
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | odmowa hooka „Praca wizualna … odbywa się w studiu projektowym” | zapis pliku wizualnego albo program graficzny poza piaskownicą | `start`, praca w `/praca`; wdrożenie makiety w kodzie aplikacji odbywa się w katalogu projektu ze znacznikiem (package.json, go.mod, .git …) |
-| odmowa hooka przed `pobierz` | arkusz bieżący nie został obejrzany narzędziem Read | `arkusz --do`, Read pliku `studio-arkusz-<id>.png`, ponów; po każdej zmianie arkusz jest nowy |
+| odmowa hooka przed `pobierz` | arkusz bieżący nie został obejrzany narzędziem Read; arkusz jest w budowie (`w_budowie`); `--zadanie` podano zmienną powłoki; klient zwrócił błąd (np. „masz kilka piaskownic”) | `arkusz --czekaj 60 --do`, Read pliku `studio-arkusz-<id>.png`, ponów; zadanie wpisz dosłownie; dodaj `--profil`; po każdej zmianie arkusz jest nowy |
 | odmowa hooka przy `start` albo zapisie mimo otwartej piaskownicy | zadanie piaskownicy nie zaczyna się od 8 znaków identyfikatora sesji (np. domyślne `<konto>-cli` albo zadanie innej sesji) | `stop` takiej piaskownicy (jeśli twoja) i `start --zadanie <sesja>-<nazwa>` |
 | `masz kilka piaskownic studia` | otwarte dwie piaskownice konta z tym samym `--zadanie` | dodaj `--profil` do każdego polecenia |
 | `nie masz otwartej piaskownicy studia` | brak `start`, `stop` z innej pracy albo bezczynność | `start` od nowa — `/praca` jest pusta, wyniki przepadły |
@@ -224,7 +241,7 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 | `arkusz` zwraca stary arkusz, w odpowiedzi `w_budowie: true` | nowa praca jest zapisywana albo rysowana (arkusz powstaje od 1 do 30 s po zapisie) | `arkusz --czekaj S`, obejrzyj nowy arkusz przed `pobierz` |
 | `renderuj` odrzuca opcję | opcja spoza zestawu wejścia (rozdz. 3a) | dopasuj opcje do wejścia (`.blend`, HyperFrames, `.mlt`) |
 | render `gotowe`, ale w `<projekt>/renders` brak `render-<id>`; w opisie `do_pobrania: true` | w sesji Code CLI usługa nie ma ACL zapisu w projekcie (rozdz. 3a), wynik czeka w strefie | `renderuj --pobierz <id> --do <katalog>` przed `wygasa` (72 h) |
-| render stoi w kolejce | strefa liczy 1 render naraz (`render_rownolegle`) | `renderuj --lista` (pozycja, `pozostalo_s`), `--czekaj S`, `--anuluj ID` |
+| render stoi w kolejce | w całym studiu liczy się 1 render naraz (`render_rownolegle_razem`), także z innych stref i od innych właścicieli | `renderuj --lista` (pozycja, `pozostalo_s`), `--czekaj S`, `--anuluj ID` |
 | `Executable doesn't exist` w Playwright | w piaskownicach sprzed poprawki brak zmiennych Playwrighta | nowa sesja (`stop`, `start`); ręcznie `PLAYWRIGHT_BROWSERS_PATH` i `NODE_PATH` z rozdz. 4 |
 | czarny ekran po starcie | narzędzie główne jeszcze się rysuje | zrzut `ekran` po 30 s; log w `/tmp/dzienniki/narzedzie-<profil>.log` |
 | `No Penpot plugin instances are currently connected` | wtyczka rozłączona albo jeszcze się łączy (`stan`: etap inny niż gotowy) | `$DANACO_PENPOT stan`, po błędzie `$DANACO_PENPOT wtyczka`; dzienniki `/tmp/dzienniki/penpot*.log` |

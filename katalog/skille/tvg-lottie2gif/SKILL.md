@@ -24,7 +24,7 @@ komunikator i edytor dokumentów. To narzędzie podglądu, nie produkcji: GIF ma
 | polecenie | `tvg-lottie2gif` (ThorVG 1.1.2) |
 | składnia | `tvg-lottie2gif PLIK.json\|KATALOG [-r SZERxWYS] [-f FPS] [-b rrggbb]` |
 | wynik | GIF **obok** pliku JSON pod tą samą nazwą; brak opcji `-o` |
-| czas | animacja 3,2 s (80 klatek przy 25 kl./s) w 256×256 i 12 kl./s: 0,3 s, 39 klatek, 145 KB |
+| czas | animacja 3,1 s (93 klatki przy 30 kl./s) w 256×256 i 12 kl./s: 38 klatek |
 | błędy | nieprawidłowy plik: `Error: "…" is invalid.` **z kodem 0** |
 
 ## Przepisy
@@ -32,12 +32,12 @@ komunikator i edytor dokumentów. To narzędzie podglądu, nie produkcji: GIF ma
 ### 1. Podgląd animacji do wiadomości
 
 ```bash przepis
-cp /danaco-nexus/danaco-programs/zasoby/motion/lottie/lottie-web-demo/data-2.json animacja.json
+cp /danaco-nexus/danaco-programs/zasoby/motion/lottie/lottie-ios-samples/PinJump.json animacja.json
 tvg-lottie2gif animacja.json -r 256x256 -f 12
 echo "klatek: $(magick identify animacja.gif | wc -l)"
 magick identify -format '%wx%h\n' 'animacja.gif[0]'
 # oczekiwane: Generated Gif file
-# oczekiwane: klatek: 39
+# oczekiwane: klatek: 38
 # oczekiwane: 256x256
 ```
 
@@ -48,7 +48,7 @@ mnożą rozmiar pliku (512×512 przy 24 kl./s to ok. 0,6 MB).
 
 ```bash przepis
 mkdir -p ikony
-cp /danaco-nexus/danaco-programs/zasoby/motion/lottie/lottie-web-demo/data-2.json ikony/a.json
+cp /danaco-nexus/danaco-programs/zasoby/motion/lottie/lottie-ios-samples/PinJump.json ikony/a.json
 cp ikony/a.json ikony/b.json
 tvg-lottie2gif ikony -r 128x128 -f 10 > /dev/null
 ls ikony/*.gif | wc -l
