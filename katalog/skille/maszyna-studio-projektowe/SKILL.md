@@ -1,6 +1,6 @@
 ---
 name: maszyna-studio-projektowe
-description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko studio-projektowe; metoda pracy projektowej: skill studio-projektowe."
+description: "Studio projektowe strefy środowisk Danaco: piaskownice z ekranem (Xvfb, openbox, noVNC) dla jednego projektu wizualnego, po jednej na rodzaj (grafika i strony, 3D i animacja, film), po 2 gniazda na rodzaj. Profile grafika, strony, 3d, animacja, wideo; narzędzie główne profilu otwarte na ekranie, cały katalog programów i /projekt tylko do odczytu, zapis w /praca, wyniki do projektu przez pobierz po obejrzeniu arkusza podglądu. Obowiązkowy przed wejściem do studia: start, shell, ekran, vnc, podglad, zmien-profil, arkusz, pobierz, stop; praca wizualna poza studiem jest odrzucana przez hook. Konta serwera: danaco-srodowisko studio-projektowe; metoda pracy projektowej (koncepcja, profile, arkusz, kilka piaskownic) w plikach paczki references/."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -21,10 +21,13 @@ tworzysz: narzędzie główne profilu działa na ekranie, a każdy zapis w `/pra
 sesji odrzuca zapis pliku wizualnego, uruchomienie programu graficznego albo generatora obrazu i wideo, gdy konto nie ma
 otwartej piaskownicy (wyjątki: wdrożenie zaakceptowanej makiety w kodzie aplikacji, testy, poprawka do 3 wierszy).
 
-Studio nie jest maszyną wirtualną: nie ma wzorca, warstwy ani roota. To piaskownica `bwrap` na hoście z natywną szybkością,
-bez sieci poza pośrednikiem HTTP(S). Metoda pracy projektowej (koncepcja, jakość, profile, kilka piaskownic naraz) jest
-w skillu zarządzanym `studio-projektowe`; ten skill opisuje polecenia, środowisko i pułapki. Zasady wspólne maszyn (kolejka,
-jednorazowość): skill `maszyny-wirtualne`.
+Studio jest czwartą maszyną strefy środowisk i używa się go tak jak Windows, Androida i Linuksa: ten sam pośrednik i
+polecenie `danaco-srodowisko`, te same gniazda, kolejka, role i limity, ten sam obowiązek przeczytania skilla maszyny przed
+wejściem (narzędzie `maszyna` albo `opis maszyna-studio-projektowe`), jednorazowe sesje i pobieranie wyników przed `stop`.
+Różni się techniką: zamiast maszyny wirtualnej ze wzorcem to piaskownica `bwrap` na hoście z natywną szybkością, bez roota i
+bez sieci poza pośrednikiem HTTP(S). Ten skill opisuje polecenia, środowisko i pułapki; metoda pracy projektowej (koncepcja,
+jakość, profile, arkusz, kilka piaskownic naraz) jest w plikach paczki (rozdz. 10). Zasady wspólne maszyn: skill
+`maszyny-wirtualne`.
 
 | Strefa pośrednika | Rodzaj piaskownicy | Profile (narzędzie główne na ekranie) |
 |---|---|---|
@@ -274,6 +277,17 @@ Składnia API wtyczki i szkielet zadania: skill `penpot-mcp` (`references/kod-pl
 - [ ] Arkusz obejrzany przed każdą kolejną zmianą, przed pokazaniem wyniku i przed `pobierz`.
 - [ ] Wyniki i pliki robocze pobrane przed `stop`, sprawdzone w katalogu projektu.
 - [ ] Na końcu `stop`.
+
+## 10. Pliki paczki
+
+| Plik | Kiedy czytać |
+|---|---|
+| `references/metoda-pracy.md` | przed pierwszą pracą wizualną w sesji: kiedy wchodzić, wyjątki hooka, wybór profilu, przebieg pracy, jakość, arkusz, kilka piaskownic, checklista |
+| `references/profile-i-programy.md` | wybierasz profil albo narzędzia: narzędzie główne, programy domyślne, skille i pętla podglądu każdego z pięciu profili |
+| `references/podglad-i-arkusz.md` | oglądasz arkusz: co oceniać w każdym profilu, jak czytać ocenę maszynową, jak działa hook obejrzenia |
+| `references/konwencje-budowy.md` | budujesz w piaskownicy: zadanie sesji, Penpot, stany widoku stron i serwer Vite, `referencja.*`, `renderuj`, `arkusz --stan` i `--plik` |
+| `references/kilka-piaskownic.md` | zadanie łączy rodzaje pracy albo deleguje do podagentów: równoległe piaskownice, przekazywanie przez projekt |
+| `references/jakosc-wizualna.md` | zaczynasz projekt albo prezentujesz kierunki: powiązania ze skillami metody, rytm koncepcji i wykonania, błędy typowe |
 
 ---
 
