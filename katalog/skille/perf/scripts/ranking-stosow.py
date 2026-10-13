@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: perf
-# danaco-id: danaco-id-0812
-# program: perf
-# plik: scripts/ranking-stosow.py
-# Ranking funkcji ze zwiniętych stosów: udział własny (sama funkcja) i łączny (z jej wywołaniami).
-# Użycie: ranking-stosow.py PLIK.folded [--ile N] [--filtr TEKST] [--pomin REGEX] [--lacznie]; domyślnie sortuje po udziale własnym.
+# skill: perf | danaco-id: danaco-id-0812 | program: perf | plik: scripts/ranking-stosow.py
+"""Ranking funkcji ze zwiniętych stosów: udział własny (sama funkcja) i łączny (z jej wywołaniami).
+Użycie: ranking-stosow.py PLIK.folded [--ile N] [--filtr TEKST] [--pomin REGEX] [--lacznie]; domyślnie sortuje po udziale własnym.
+"""
 import argparse
 import re
 from collections import defaultdict
@@ -58,4 +56,3 @@ def main():
 main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `perf` · danaco-id-0812 · plik `scripts/ranking-stosow.py`

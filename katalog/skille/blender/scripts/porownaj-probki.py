@@ -1,9 +1,7 @@
-# skill: blender
-# danaco-id: danaco-id-0006
-# program: blender
-# plik: scripts/porownaj-probki.py
-# Błąd renderów z poziomy-probek.py względem wzorca (RMSE 0-255 i udział pikseli o różnicy powyżej 8); czasy z czasy-probek.tsv.
-# Użycie: python-ocena porownaj-probki.py KATALOG [czasy-probek.tsv]; plik czasów ma kolumny: próbki, tryb, sekundy.
+# skill: blender | danaco-id: danaco-id-0006 | program: blender | plik: scripts/porownaj-probki.py
+"""Błąd renderów z poziomy-probek.py względem wzorca (RMSE 0-255 i udział pikseli o różnicy powyżej 8); czasy z czasy-probek.tsv.
+Użycie: python-ocena porownaj-probki.py KATALOG [czasy-probek.tsv]; plik czasów ma kolumny: próbki, tryb, sekundy.
+"""
 import glob
 import os
 import sys

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-# skill: tailwindcss
-# danaco-id: danaco-id-1246
-# program: tailwindcss
-# plik: scripts/plynny-rozmiar.py
-# Wylicza clamp() płynnego rozmiaru: plynny-rozmiar.py MIN_REM MAX_REM [OD_PX DO_PX].
+# skill: tailwindcss | danaco-id: danaco-id-1246 | program: tailwindcss | plik: scripts/plynny-rozmiar.py
+"""Wylicza clamp() płynnego rozmiaru między szerokościami ekranu OD_PX i DO_PX (domyślnie 360 i 1280).
+
+Rozmiar rośnie liniowo od MIN_REM przy OD_PX do MAX_REM przy DO_PX (1 rem = 16 px), a clamp() trzyma go
+w tych granicach poza zakresem. Liczby można podać z przecinkiem dziesiętnym. Kod 2 przy złej liczbie argumentów.
+
+Użycie: plynny-rozmiar.py MIN_REM MAX_REM [OD_PX DO_PX]
+"""
 import sys
 
 

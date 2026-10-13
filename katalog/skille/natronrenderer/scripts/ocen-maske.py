@@ -1,8 +1,6 @@
-# skill: natronrenderer
-# danaco-id: danaco-id-1123
-# program: NatronRenderer
-# plik: scripts/ocen-maske.py
-# Ocena maski z keyingu wobec maski prawdziwej i przelania zieleni (python-dane ocen-maske.py WYNIK_RGBA.png MASKA.png).
+# skill: natronrenderer | danaco-id: danaco-id-1123 | program: NatronRenderer | plik: scripts/ocen-maske.py
+"""Ocena maski z keyingu wobec maski prawdziwej i przelania zieleni (python-dane ocen-maske.py WYNIK_RGBA.png MASKA.png).
+"""
 import sys
 
 import numpy as np
@@ -32,4 +30,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `natronrenderer` · danaco-id-1123 · plik `scripts/ocen-maske.py`

@@ -1,10 +1,11 @@
-# skill: x11vnc
-# danaco-id: danaco-id-0368
-# program: x11vnc
-# plik: scripts/formularz.py
+# skill: x11vnc | danaco-id: danaco-id-0368 | program: x11vnc | plik: scripts/formularz.py
 """Okno próbne Tk: pole tekstowe i przycisk; Enter albo klik zapisuje tekst do pliku i zamyka okno.
 
 Użycie: python3 formularz.py PLIK_WYNIKU
+
+Okno ma tytuł "Formularz testowy" (po nim przepisy szukają okna) i stałą geometrię 400x120 w punkcie
+50,50, więc klik można liczyć od lewego górnego rogu ekranu. Pole ma fokus od startu; plik wyniku
+powstaje dopiero po zatwierdzeniu, a jego brak oznacza, że zdarzenia nie dotarły do okna.
 """
 
 import sys

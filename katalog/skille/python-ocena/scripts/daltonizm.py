@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-# skill: python-ocena
-# danaco-id: danaco-id-0985
-# program: python-ocena
-# plik: scripts/daltonizm.py
-"""Symulacja protanopii, deuteranopii i tritanopii (Viénot 1999) do plików PREFIKS_PROTAN.png itd."""
+# skill: python-ocena | danaco-id: danaco-id-0985 | program: python-ocena | plik: scripts/daltonizm.py
+"""Symulacja protanopii, deuteranopii i tritanopii (Viénot 1999) do plików PREFIKS_PROTAN.png itd.
+
+Użycie: python-ocena daltonizm.py OBRAZ PREFIKS_WYNIKU. Obraz jest zamieniany na RGB (alfa przepada),
+każda wada symulowana w pełnym nasileniu; skrypt wypisuje ścieżki trzech zapisanych plików.
+"""
 import sys
 
 import numpy as np

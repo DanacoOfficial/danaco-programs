@@ -4,6 +4,8 @@
 
 Akcje to te same operacje, które udostępnia krita-mcp (list_brushes, new_canvas, set_color, draw_shape, get_canvas, ...).
 Wypisuje odpowiedź JSON mostu; kod 1, gdy most nie odpowiada.
+
+Most nasłuchuje na 127.0.0.1:5678 i przyjmuje POST z obiektem {"action", "params"}; limit odpowiedzi 30 s.
 """
 import json
 import sys

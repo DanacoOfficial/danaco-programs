@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-# skill: tauri
-# danaco-id: danaco-id-0897
-# program: tauri
-# plik: scripts/logo-probne.py
-"""Zapisuje jednolity PNG RGBA (domyślnie 1024 x 1024) jako źródło do tauri icon."""
+# skill: tauri | danaco-id: danaco-id-0897 | program: tauri | plik: scripts/logo-probne.py
+"""Zapisuje jednolity PNG RGBA (domyślnie 1024 x 1024) jako źródło do tauri icon.
+
+Użycie: logo-probne.py [PLIK.png] [BOK]. Kolor to nieprzezroczysty #6366F1; plik powstaje bez
+zależności (zlib i struct z biblioteki standardowej), więc działa w każdym środowisku Pythona.
+"""
 import struct
 import sys
 import zlib

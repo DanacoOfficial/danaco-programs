@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: hypothesis
-# danaco-id: danaco-id-1026
-# program: hypothesis
-# plik: scripts/propozycja-testu.py
-# Szkielet testu właściwościowego dla funkcji z modułu: strategie z adnotacji typów, bez adnotacji st.integers().
-# Użycie: propozycja-testu.py SCIEZKA_MODULU.py NAZWA_FUNKCJI; strategie z adnotacji (int, float, str, bool, bytes, list[...]).
+# skill: hypothesis | danaco-id: danaco-id-1026 | program: hypothesis | plik: scripts/propozycja-testu.py
+"""Szkielet testu właściwościowego dla funkcji z modułu: strategie z adnotacji typów, bez adnotacji st.integers().
+Użycie: propozycja-testu.py SCIEZKA_MODULU.py NAZWA_FUNKCJI; strategie z adnotacji (int, float, str, bool, bytes, list[...]).
+"""
 import ast
 import sys
 
@@ -49,4 +47,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `hypothesis` · danaco-id-1026 · plik `scripts/propozycja-testu.py`

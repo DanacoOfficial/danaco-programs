@@ -1,9 +1,7 @@
-# skill: python-animacja
-# danaco-id: danaco-id-1154
-# program: python-animacja
-# plik: scripts/warianty-sceny.py
-# Warianty sceny Manim w jednym procesie (MP4 na kwotę, GIF, kadr z przezroczystym tłem); tempconfig oddziela konfiguracje.
-# Użycie: python-animacja warianty-sceny.py KATALOG_MEDIA KWOTA [KWOTA ...]
+# skill: python-animacja | danaco-id: danaco-id-1154 | program: python-animacja | plik: scripts/warianty-sceny.py
+"""Warianty sceny Manim w jednym procesie (MP4 na kwotę, GIF, kadr z przezroczystym tłem); tempconfig oddziela konfiguracje.
+Użycie: python-animacja warianty-sceny.py KATALOG_MEDIA KWOTA [KWOTA ...]
+"""
 import sys
 
 from manim import Scene, Text, ValueTracker, always_redraw, tempconfig
@@ -41,4 +39,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-animacja` · danaco-id-1154 · plik `scripts/warianty-sceny.py`

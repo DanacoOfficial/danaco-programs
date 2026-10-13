@@ -1,7 +1,10 @@
-# skill: torchfrtrace
-# danaco-id: danaco-id-0050
-# program: torchfrtrace
-# plik: scripts/proba-zrzutu.py
+# skill: torchfrtrace | danaco-id: danaco-id-0050 | program: torchfrtrace | plik: scripts/proba-zrzutu.py
+"""Próbny trening rozproszony (gloo) zapisujący zrzut flight recordera każdego procesu do KATALOG_SLADOW/slad_RANK.
+
+Każdy proces wykonuje trzy all_reduce w grupie "trening". Z flagą --niezgodnosc proces 0 wysyła jeszcze
+jedno all_reduce, którego pozostałe nie wykonują, więc torchfrtrace ma niedopasowaną operację do wykrycia.
+Uruchamiany przez torchrun; KATALOG_SLADOW domyślnie "slady".
+"""
 import os
 import sys
 

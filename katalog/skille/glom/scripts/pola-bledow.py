@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: glom
-# danaco-id: danaco-id-0137
-# program: glom
-# plik: scripts/pola-bledow.py
-# Sprawdza każde pole specyfikacji osobno i podaje wszystkie zawodzące (glom zatrzymuje się na pierwszym); SPEC.py to kod zaufany.
-# Użycie: SRODOWISKO_PYTHON pola-bledow.py SPEC.py DANE.json (SPEC.py zawiera słownik specyfikacji).
+# skill: glom | danaco-id: danaco-id-0137 | program: glom | plik: scripts/pola-bledow.py
+"""Sprawdza każde pole specyfikacji osobno i podaje wszystkie zawodzące (glom zatrzymuje się na pierwszym); SPEC.py to kod zaufany.
+Użycie: SRODOWISKO_PYTHON pola-bledow.py SPEC.py DANE.json (SPEC.py zawiera słownik specyfikacji).
+"""
 import json
 import sys
 
@@ -29,4 +27,3 @@ for pole, podspec in spec.items():
 sys.exit(1 if bledy else 0)
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `glom` · danaco-id-0137 · plik `scripts/pola-bledow.py`

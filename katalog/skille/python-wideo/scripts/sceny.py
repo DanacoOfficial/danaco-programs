@@ -1,9 +1,7 @@
-# skill: python-wideo
-# danaco-id: danaco-id-1164
-# program: python-wideo
-# plik: scripts/sceny.py
-# Wykrywa cięcia scen (PySceneDetect), wypisuje „numer początek koniec” w sekundach; opcjonalnie dzieli film z ponownym kodowaniem (dokładne granice).
-# Użycie: python-wideo sceny.py FILM [--prog 27] [--adaptacyjny] [--podziel KATALOG]
+# skill: python-wideo | danaco-id: danaco-id-1164 | program: python-wideo | plik: scripts/sceny.py
+"""Wykrywa cięcia scen (PySceneDetect), wypisuje „numer początek koniec” w sekundach; opcjonalnie dzieli film z ponownym kodowaniem (dokładne granice).
+Użycie: python-wideo sceny.py FILM [--prog 27] [--adaptacyjny] [--podziel KATALOG]
+"""
 import argparse
 import subprocess
 import sys
@@ -46,4 +44,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-wideo` · danaco-id-1164 · plik `scripts/sceny.py`

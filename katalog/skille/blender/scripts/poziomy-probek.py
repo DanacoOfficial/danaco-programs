@@ -1,9 +1,7 @@
-# skill: blender
-# danaco-id: danaco-id-0006
-# program: blender
-# plik: scripts/poziomy-probek.py
-# Renderuje scenę .blend z rosnącą liczbą próbek i mierzy czas poziomów; wzorcem jest ostatni poziom z odszumianiem.
-# Użycie: b8.sh scena.blend -P poziomy-probek.py -- KATALOG 8,16,32,64,128 [bez-odszumiania]
+# skill: blender | danaco-id: danaco-id-0006 | program: blender | plik: scripts/poziomy-probek.py
+"""Renderuje scenę .blend z rosnącą liczbą próbek i mierzy czas poziomów; wzorcem jest ostatni poziom z odszumianiem.
+Użycie: b8.sh scena.blend -P poziomy-probek.py -- KATALOG 8,16,32,64,128 [bez-odszumiania]
+"""
 import sys
 import time
 

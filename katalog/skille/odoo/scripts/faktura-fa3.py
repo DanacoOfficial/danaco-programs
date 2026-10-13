@@ -1,9 +1,7 @@
-# skill: odoo
-# danaco-id: danaco-id-1094
-# program: odoo
-# plik: scripts/faktura-fa3.py
-# Zakłada fakturę sprzedaży z VAT 23% i zapisuje jej XML FA(3) do FA3_PLIK (baza z l10n_pl); bez env.cr.commit() zmiany przepadają.
-# Użycie: FA3_PLIK=fa3.xml odoo shell -c odoo.conf -d BAZA --no-http < faktura-fa3.py (baza z l10n_pl, kraj firmy PL); NIP-y w przykładzie mają poprawne cyfry kontrolne (base_vat).
+# skill: odoo | danaco-id: danaco-id-1094 | program: odoo | plik: scripts/faktura-fa3.py
+__doc__ = """Zakłada fakturę sprzedaży z VAT 23% i zapisuje jej XML FA(3) do FA3_PLIK (baza z l10n_pl); bez env.cr.commit() zmiany przepadają.
+Użycie: FA3_PLIK=fa3.xml odoo shell -c odoo.conf -d BAZA --no-http < faktura-fa3.py (baza z l10n_pl, kraj firmy PL); NIP-y w przykładzie mają poprawne cyfry kontrolne (base_vat).
+"""
 import os
 
 firma = env.company
@@ -35,4 +33,3 @@ env.cr.commit()
 print("FAKTURA", faktura.name, faktura.amount_untaxed, faktura.amount_tax, faktura.amount_total, "braki:", braki)
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `odoo` · danaco-id-1094 · plik `scripts/faktura-fa3.py`

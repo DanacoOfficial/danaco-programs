@@ -1,9 +1,7 @@
-# skill: qt-faststart
-# danaco-id: danaco-id-1165
-# program: qt-faststart
-# plik: scripts/kolejnosc-atomow.py
-# Kolejność atomów MP4/MOV i ocena fast start (moov przed mdat); kod wyjścia 0 = fast start, 1 = brak, 2 = błąd pliku.
-# Użycie: python3 kolejnosc-atomow.py PLIK
+# skill: qt-faststart | danaco-id: danaco-id-1165 | program: qt-faststart | plik: scripts/kolejnosc-atomow.py
+"""Kolejność atomów MP4/MOV i ocena fast start (moov przed mdat); kod wyjścia 0 = fast start, 1 = brak, 2 = błąd pliku.
+Użycie: python3 kolejnosc-atomow.py PLIK
+"""
 import struct
 import sys
 
@@ -48,4 +46,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `qt-faststart` · danaco-id-1165 · plik `scripts/kolejnosc-atomow.py`

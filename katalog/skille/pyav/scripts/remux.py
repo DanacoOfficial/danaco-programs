@@ -1,9 +1,7 @@
-# skill: pyav
-# danaco-id: danaco-id-1152
-# program: pyav
-# plik: scripts/remux.py
-# Remux do innego kontenera bez kodowania z opcjonalnym przycięciem; cięcie startuje od klatki kluczowej przed początkiem.
-# Użycie: python-animacja remux.py WEJSCIE WYJSCIE [POCZATEK_S] [KONIEC_S]; obraz może zaczynać się wcześniej niż żądano.
+# skill: pyav | danaco-id: danaco-id-1152 | program: pyav | plik: scripts/remux.py
+"""Remux do innego kontenera bez kodowania z opcjonalnym przycięciem; cięcie startuje od klatki kluczowej przed początkiem.
+Użycie: python-animacja remux.py WEJSCIE WYJSCIE [POCZATEK_S] [KONIEC_S]; obraz może zaczynać się wcześniej niż żądano.
+"""
 import sys
 
 import av
@@ -36,4 +34,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `pyav` · danaco-id-1152 · plik `scripts/remux.py`

@@ -1,4 +1,4 @@
-// skill: penpot-mcp | danaco-id: danaco-id-0589 | plik: scripts/przegladarka-penpot.js
+// skill: penpot-mcp | danaco-id: danaco-id-0589 | program: penpot-mcp | plik: scripts/przegladarka-penpot.js
 // Przeglądarka bez okna: wtyczka MCP, plik "gotowe", potem kolejne krok.js (argumenty p, c).
 // Użycie: node przegladarka-penpot.js ADRES TEAM FILE PAGE EMAIL HASLO
 const { chromium } = require('playwright');
@@ -6,7 +6,6 @@ const fs = require('fs');
 const [, , adres, team, plik, strona, email, haslo] = process.argv;
 const ramkaWtyczki = p => p.frames().find(f => f.url().startsWith('http://localhost:4400'));
 (async () => {
-  // Domyślna obsługa SIGTERM w Playwright zamyka tylko przeglądarkę, a pętla poniżej trzymałaby proces przy życiu.
   const b = await chromium.launch({ handleSIGTERM: false, handleSIGINT: false });
   const zakoncz = () => b.close().finally(() => process.exit(0));
   process.on('SIGTERM', zakoncz);

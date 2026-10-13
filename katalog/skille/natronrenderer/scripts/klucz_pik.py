@@ -1,12 +1,10 @@
-# skill: natronrenderer
-# danaco-id: danaco-id-1123
-# program: NatronRenderer
-# plik: scripts/klucz_pik.py
-# Keying zielonego lub niebieskiego tła węzłem PIK; sterowanie zmiennymi WE, WY, CP, KOLOR, CLIP, EKRAN, FORMAT.
-# WE (PNG, TIFF, JPG albo sekwencja k_####.png), WY (RGBA: .png lub .exr), CP (opcjonalnie czysta plansza), KOLOR="r,g,b" (0–1, gdy brak CP),
-# CLIP="min,max" (przycięcie maski), EKRAN=green|blue (domyślnie green), FORMAT (np. HD).
-# Uruchomienie: HOME=$PWD/home NatronRenderer -w Write1 klucz_pik.py 1
-# Nazwa z podkreśleniem, bo Natron wczytuje skrypt jako moduł Pythona.
+# skill: natronrenderer | danaco-id: danaco-id-1123 | program: NatronRenderer | plik: scripts/klucz_pik.py
+"""Keying zielonego lub niebieskiego tła węzłem PIK; sterowanie zmiennymi WE, WY, CP, KOLOR, CLIP, EKRAN, FORMAT.
+WE (PNG, TIFF, JPG albo sekwencja k_####.png), WY (RGBA: .png lub .exr), CP (opcjonalnie czysta plansza), KOLOR="r,g,b" (0–1, gdy brak CP),
+CLIP="min,max" (przycięcie maski), EKRAN=green|blue (domyślnie green), FORMAT (np. HD).
+Uruchomienie: HOME=$PWD/home NatronRenderer -w Write1 klucz_pik.py 1
+Nazwa z podkreśleniem, bo Natron wczytuje skrypt jako moduł Pythona.
+"""
 import os
 
 
@@ -39,4 +37,3 @@ def createInstance(app, group):
     zapis.getParam("filename").set(os.environ["WY"])
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `natronrenderer` · danaco-id-1123 · plik `scripts/klucz_pik.py`

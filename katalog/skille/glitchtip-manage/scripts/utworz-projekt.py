@@ -1,9 +1,7 @@
-# skill: glitchtip-manage
-# danaco-id: danaco-id-0271
-# program: glitchtip-manage
-# plik: scripts/utworz-projekt.py
-# Wejście dla `glitchtip-manage shell`: organizacja, projekt i klucz DSN (GT_ORGANIZACJA, GT_PROJEKT) bez kreatora WWW.
-# Wypisuje wiersz „DSN <adres>”.
+# skill: glitchtip-manage | danaco-id: danaco-id-0271 | program: glitchtip-manage | plik: scripts/utworz-projekt.py
+__doc__ = """Wejście dla `glitchtip-manage shell`: organizacja, projekt i klucz DSN (GT_ORGANIZACJA, GT_PROJEKT) bez kreatora WWW.
+Wypisuje wiersz „DSN <adres>”.
+"""
 import os
 from urllib.parse import urlparse
 
@@ -18,4 +16,3 @@ klucz, _ = ProjectKey.objects.get_or_create(project=proj)
 adres = urlparse(os.environ["GLITCHTIP_DOMAIN"])
 print(f"DSN {adres.scheme}://{klucz.public_key.hex}@{adres.netloc}/{proj.id}")
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `glitchtip-manage` · danaco-id-0271 · plik `scripts/utworz-projekt.py`

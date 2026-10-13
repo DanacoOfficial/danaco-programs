@@ -1,9 +1,7 @@
-# skill: python-animacja
-# danaco-id: danaco-id-1154
-# program: python-animacja
-# plik: scripts/scena-tytul.py
-# Scena Manim z polskim tekstem i wzorem MathTex; klasa article działa bez TEXMFHOME nakładki (standalone jej nie widzi).
-# Użycie: python-animacja scena-tytul.py KATALOG_MEDIA [TEKST] [WZOR_LATEX]; wynik: KATALOG_MEDIA/videos/480p15/tytul.mp4 (ścieżka na końcu).
+# skill: python-animacja | danaco-id: danaco-id-1154 | program: python-animacja | plik: scripts/scena-tytul.py
+"""Scena Manim z polskim tekstem i wzorem MathTex; klasa article działa bez TEXMFHOME nakładki (standalone jej nie widzi).
+Użycie: python-animacja scena-tytul.py KATALOG_MEDIA [TEKST] [WZOR_LATEX]; wynik: KATALOG_MEDIA/videos/480p15/tytul.mp4 (ścieżka na końcu).
+"""
 import sys
 
 from manim import MathTex, Scene, TexTemplate, Text, Write, FadeIn, DOWN, UP, tempconfig
@@ -44,4 +42,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-animacja` · danaco-id-1154 · plik `scripts/scena-tytul.py`

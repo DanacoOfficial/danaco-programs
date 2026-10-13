@@ -1,9 +1,7 @@
-# skill: python-animacja
-# danaco-id: danaco-id-1154
-# program: python-animacja
-# plik: scripts/klatki-numpy.py
-# Wideo z tablic numpy kodowane w procesie PyAV (bez ffmpeg) i odczyt klatek z powrotem; wymiary yuv420p parzyste, koder opróżniany.
-# Użycie: python-animacja klatki-numpy.py WYNIK.mp4 [LICZBA_KLATEK=50]
+# skill: python-animacja | danaco-id: danaco-id-1154 | program: python-animacja | plik: scripts/klatki-numpy.py
+"""Wideo z tablic numpy kodowane w procesie PyAV (bez ffmpeg) i odczyt klatek z powrotem; wymiary yuv420p parzyste, koder opróżniany.
+Użycie: python-animacja klatki-numpy.py WYNIK.mp4 [LICZBA_KLATEK=50]
+"""
 import sys
 
 import av
@@ -45,4 +43,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `python-animacja` · danaco-id-1154 · plik `scripts/klatki-numpy.py`

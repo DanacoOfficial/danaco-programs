@@ -1,9 +1,7 @@
-# skill: sam3
-# danaco-id: danaco-id-1167
-# program: sam3
-# plik: scripts/kontrola-masek.py
-# Kontrola masek sam3 (python-dane): ramka i udział maski na klatkę, ostrzeżenia o skokach udziału i pustych maskach.
-# Użycie: python-dane kontrola-masek.py KATALOG_MASEK [--skok 0.5]; --skok to największa dopuszczalna zmiana udziału między klatkami (ułamek poprzedniego).
+# skill: sam3 | danaco-id: danaco-id-1167 | program: sam3 | plik: scripts/kontrola-masek.py
+"""Kontrola masek sam3 (python-dane): ramka i udział maski na klatkę, ostrzeżenia o skokach udziału i pustych maskach.
+Użycie: python-dane kontrola-masek.py KATALOG_MASEK [--skok 0.5]; --skok to największa dopuszczalna zmiana udziału między klatkami (ułamek poprzedniego).
+"""
 import argparse
 import sys
 from pathlib import Path
@@ -48,4 +46,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `sam3` · danaco-id-1167 · plik `scripts/kontrola-masek.py`

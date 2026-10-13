@@ -1,9 +1,7 @@
-# skill: pyav
-# danaco-id: danaco-id-1152
-# program: pyav
-# plik: scripts/info-pliku.py
-# Informacje o pliku audio lub wideo przez PyAV bez ffprobe; interpreter z biblioteką av (python-animacja, python-mowa).
-# Użycie: python-animacja info-pliku.py PLIK
+# skill: pyav | danaco-id: danaco-id-1152 | program: pyav | plik: scripts/info-pliku.py
+"""Informacje o pliku audio lub wideo przez PyAV bez ffprobe; interpreter z biblioteką av (python-animacja, python-mowa).
+Użycie: python-animacja info-pliku.py PLIK
+"""
 import sys
 
 import av
@@ -35,4 +33,3 @@ if __name__ == "__main__":
         sys.exit(1)
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `pyav` · danaco-id-1152 · plik `scripts/info-pliku.py`
