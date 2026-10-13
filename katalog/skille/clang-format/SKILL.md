@@ -48,6 +48,7 @@ metadata:
 ### Bramka CI i zapis
 
 ```bash przepis
+printf 'BasedOnStyle: LLVM\n' > .clang-format
 printf 'int  main( ){return 0;}\n' > a.c
 clang-format --dry-run --Werror a.c 2> kontrola.txt || echo "kod=$?"
 grep -c 'code should be clang-formatted' kontrola.txt
@@ -84,6 +85,7 @@ innej pracy.
 ### Tylko zmienione linie w starym repozytorium
 
 ```bash przepis
+printf 'BasedOnStyle: LLVM\n' > .clang-format
 git init -q . && git config user.email t@t && git config user.name t
 printf 'int  stary( ){return 0;}\n' > b.c && git add . && git commit -qm start
 printf 'int  stary( ){return 0;}\nint   nowy( int a ){return a+1;}\n' > b.c
@@ -100,6 +102,7 @@ Stara linia zostaje bez zmian. `git clang-format --diff` kończy się kodem 1, g
 ### Fragment wyłączony z formatowania i stdin
 
 ```bash przepis
+printf 'BasedOnStyle: LLVM\n' > .clang-format
 printf '// clang-format off\nint macierz[2][2] = { {1,0},\n                     {0,1} };\n// clang-format on\nint  x;\n' > m.c
 clang-format m.c | sed -n '2p;5p'
 printf 'int  main( ){return 0;}' | clang-format --assume-filename=x.cpp
@@ -114,6 +117,7 @@ printf 'int  main( ){return 0;}' | clang-format --assume-filename=x.cpp
 |---|---|---|
 | bramka zawsze przechodzi | brak `--dry-run --Werror` | dodaj obie flagi |
 | inny styl niż w projekcie | brak `.clang-format` w drzewie, domyślnie LLVM | plik w korzeniu repozytorium; `--fallback-style=none` |
+| obcy styl (np. Chromium) w katalogu bez `.clang-format` | plik stylu w katalogu nadrzędnym, np. w `$TMPDIR` | własny `.clang-format` w katalogu pracy; `clang-format --dump-config plik \| grep BasedOnStyle` pokaże użyty styl |
 | plik nadpisany bez możliwości cofnięcia | `-i` bez kopii | najpierw `--dry-run` albo czyste drzewo git |
 | `$?` = 141 przy `clang-format … \| head` | SIGPIPE w potoku | bez potoku albo `${PIPESTATUS[0]}` |
 | ogromny diff w starym repozytorium | formatowanie całości | `git clang-format` na zmienionych liniach |
