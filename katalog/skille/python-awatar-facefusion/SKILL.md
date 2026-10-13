@@ -199,8 +199,8 @@ W=$PWD
 cd /danaco-nexus/danaco-programs/wideo/awatary/facefusion/program
 timeout 120 python-awatar-facefusion facefusion.py headless-run --jobs-path "$W/zadania" --temp-path "$W/zadania" \
   -s "$W/portret.png" -t "$W/portret.png" -o "$W/x.png" --processors face_enhancer \
-  --face-enhancer-model codeformer --execution-providers cpu 2>&1 | tail -1
-echo "kod=${PIPESTATUS[0]}"
+  --face-enhancer-model codeformer --execution-providers cpu > "$W/wynik.txt" 2>&1 || echo "kod=$?"
+tail -1 "$W/wynik.txt"
 # oczekiwane: validating hash for codeformer failed
 # oczekiwane: kod=1
 # limit: 180
