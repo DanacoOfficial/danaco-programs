@@ -72,7 +72,7 @@ grep -E "^ *$P .*sleep 60" ekran.txt | grep -o 'sleep 60'
 
 ```bash przepis
 bash -c 'sleep 61 & sleep 62 & wait' & P=$!
-sleep 0.3
+for _ in $(seq 100); do [ "$(pgrep -c -P "$P")" -ge 2 ] && break; sleep 0.1; done
 bash "$SKILL_DIR/scripts/htop-ekran.sh" -u "$(id -un)" -t -F 'sleep 6' > drzewo.txt
 pkill -P "$P"; wait "$P" 2>/dev/null || true
 grep -c -E '`- sleep 6[12]' drzewo.txt

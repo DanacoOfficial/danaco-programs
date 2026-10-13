@@ -54,14 +54,14 @@ timeout 40 honggfuzz -i we -o korpus -W wy --run_time 3 -n 2 -v -- ./cel 2>&1 | 
 cp "$SKILL_DIR/assets/cel-probny.cc" cel.cc
 mkdir we && printf 'ABCDEFGHIJKL' > we/z
 bash "$SKILL_DIR/scripts/zbuduj-i-fuzzuj.sh" cel.cc we wyniki 30 > raport.txt || echo "kod=$?"
-grep -c "crashes_count:1" raport.txt
+grep -cE "crashes_count:[1-9]" raport.txt
 ls wyniki/awarie | grep -c SIGABRT
 # oczekiwane: kod=3
 # oczekiwane: 1
 # oczekiwane: 1
 ```
 
-Kod 3 pochodzi z `--exit_code_upon_crash`. Nowe wejścia trafiają do `wyniki/korpus`, więc katalog ziaren zostaje nietknięty.
+Kod 3 pochodzi z `--exit_code_upon_crash`. Nowe wejścia trafiają do `wyniki/korpus`, więc katalog ziaren zostaje nietknięty. Przy dwóch wątkach oba mogą trafić tę samą awarię, zanim sesja się zakończy, więc `crashes_count` bywa 1 albo 2; liczbę unikalnych awarii daje katalog `wyniki/awarie`.
 
 ### Odtworzenie awarii z numerem linii
 
