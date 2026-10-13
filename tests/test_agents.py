@@ -137,6 +137,8 @@ class StanAgentowTests(unittest.TestCase):
                 A.uruchom("s6", "nieznany", "zadanie")
             with self.assertRaisesRegex(A.BladAgenta, "niedozwolony"):
                 A.uruchom("s6", "ogolny", "zadanie", model="gpt-x")
+            with self.assertRaisesRegex(A.BladAgenta, "wyłącznie na modelu claude-opus-5-5"):
+                A.uruchom("s6", "weryfikator", "zadanie", model="claude-sonnet-5-5")
             with self.assertRaisesRegex(A.BladAgenta, "puste"):
                 A.uruchom("s6", "ogolny", "  ")
         finally:

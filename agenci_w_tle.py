@@ -248,6 +248,10 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     model = model or konfig["model_domyslny"].get(typ) or konfig["modele"][0]
     if model not in konfig["modele"]:
         raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
+    wymuszony = konfig.get("model_wymuszony", {}).get(typ)
+    if wymuszony and model != wymuszony:
+        # Decyzja Danaco Official: weryfikator pracuje wyłącznie na modelu wymuszonym (punkt 124 listy napraw, 13.10.2026).
+        raise BladAgenta(f"Typ {typ} pracuje wyłącznie na modelu {wymuszony}; podano {model!r}.")
     utworz_katalog(baza())
     zapewnij_opis_katalogu()
     utworz_katalog(katalog_sesji(sesja))
