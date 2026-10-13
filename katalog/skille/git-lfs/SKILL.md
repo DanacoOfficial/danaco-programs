@@ -1,6 +1,6 @@
 ---
 name: git-lfs
-description: "Git LFS 3.8.0: duże pliki binarne (PSD, wideo, modele 3D, próbki audio, zbiory danych) poza historią gita — w repozytorium zostaje trzywierszowy wskaźnik (oid sha256 i rozmiar), treść leży w magazynie LFS (GitHub, GitLab albo repozytorium file://). Używaj zawsze, gdy pada „repozytorium puchnie od dużych plików”, „śledź *.psd i *.mp4 przez LFS”, „po klonie zamiast plików są małe pliki tekstowe”, „przenieś zacommitowane duże pliki do LFS” (migrate import), „wycofaj LFS” (migrate export), „pobierz tylko część plików LFS”. Na tym serwerze git lfs install działa tylko z --local — globalny wariant kończy się błędem, bo katalog domowy jest zamknięty."
+description: "Git LFS 3.8.0: duże pliki binarne (PSD, wideo, modele 3D, próbki audio, zbiory danych) poza historią gita — w repozytorium zostaje trzywierszowy wskaźnik (oid sha256 i rozmiar), treść leży w magazynie LFS (GitHub, GitLab albo repozytorium file://). Używaj zawsze, gdy pada „repozytorium puchnie od dużych plików”, „śledź *.psd i *.mp4 przez LFS”, „po klonie zamiast plików są małe pliki tekstowe”, „przenieś zacommitowane duże pliki do LFS” (migrate import), „wycofaj LFS” (migrate export), „pobierz tylko część plików LFS”. Na tym serwerze git lfs install zawsze z --local — wariant globalny zapisuje filtry dla wszystkich repozytoriów konta."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (git lfs albo /danaco-nexus/danaco-programs/bin/git-lfs, statyczne binarium Go), bez okna; wysyłka do GitHub i GitLab wymaga sieci; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -31,9 +31,10 @@ przenosi ją do magazynu LFS, przy checkout pobiera tylko potrzebne wersje.
 
 ## Warunki na danaco-nexus
 
-- `git lfs install` bez `--local` próbuje zapisać filtry do `~/.gitconfig`, wypisuje „nie można
-  zablokować pliku konfiguracyjnego …/.gitconfig: Brak dostępu” i kończy się kodem 2. Używaj
-  **zawsze** `git lfs install --local` — w każdym repozytorium i w każdym klonie.
+- `git lfs install` bez `--local` zapisuje filtry do globalnej konfiguracji konta
+  (`~/.config/git/config`) i od tej chwili działają one w **każdym** repozytorium konta, także
+  bez LFS (`required = true`). Używaj **zawsze** `git lfs install --local` — w każdym repozytorium
+  i w każdym klonie; przypadkowy wpis globalny usuwa `git config --global --remove-section filter.lfs`.
 - Klon bez filtrów LFS ma w miejscu plików wskaźniki po 131 B; dopiero `install --local` i
   `git lfs pull` dają treść.
 - `/danaco-nexus` to ext4 bez reflinków — `git lfs dedup` jest niedostępne.
@@ -124,15 +125,21 @@ git lfs checkout >/dev/null 2>&1 && echo "plik: $(stat -c %s dane.dat) B"
 # oczekiwane: plik: 300000 B
 ```
 
-Globalna instalacja na tym serwerze — dowód, że trzeba `--local`:
+Instalacja lokalna a globalna — przepis podmienia globalną konfigurację na plik w katalogu próby
+(`GIT_CONFIG_GLOBAL`), żeby nie zmienić prawdziwej konfiguracji konta:
 
 ```bash przepis
+export GIT_CONFIG_GLOBAL="$PWD/globalna.gitconfig"
 git init -q .
-git lfs install >/dev/null 2>&1 || echo "globalnie kod=$?"
 git lfs install --local >/dev/null && git config --local filter.lfs.process
-# oczekiwane: globalnie kod=2
+git config --global filter.lfs.process || echo "globalnie: brak filtra"
+git lfs install >/dev/null && grep -c 'filter "lfs"' "$GIT_CONFIG_GLOBAL"
 # oczekiwane: git-lfs filter-process
+# oczekiwane: globalnie: brak filtra
+# oczekiwane: 1
 ```
+
+Ostatni wiersz pokazuje skutek instalacji bez `--local`: filtr trafia do konfiguracji globalnej.
 
 ## Pułapki
 
