@@ -52,7 +52,7 @@ SKILLS_NAMES = ("skills", "skille")
 VMS_NAMES = ("vms.json", "maszyny.json")  # generuje build_index.py z konfiguracji stref, WZORZEC-NARZEDZIA.md i skilli maszyn
 CATEGORIES_NAMES = ("categories.json", "dzialy.json")
 ALIASES_NAMES = ("aliases.json", "aliasy.json")
-EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cloud/to-owner")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cloud/to-owner/<konto>/<serwer>/<zadanie>/{input,output}
+EXCHANGE = os.environ.get("DANACO_EXCHANGE_DIR", "/danaco-nexus/danaco-cache/system/programs-jobs")  # inna wartość tylko do prób; na nexusie: /danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output} (pliki maszynowe, poza skrzynką danaco-cloud)
 MAX_SKILL = 60000  # znaków SKILL.md zwracanych przez `describe`
 MAX_OUTPUT = 20000  # znaków stdout/stderr zwracanych przez `run`
 # Każdy podproces dostaje stdin=DEVNULL: odziedziczone stdin to kanał JSON-RPC, a ssh czytałby z niego
@@ -453,7 +453,8 @@ def tool_run(arg: dict) -> str:
         return subprocess.run(["bash", "-lc", script], stdin=subprocess.DEVNULL, capture_output=True, text=True,
                               timeout=limit_s, errors="replace")
 
-    prepared = on_nexus(f"mkdir -p {shlex.quote(job_dir)}/input {shlex.quote(job_dir)}/output", 60)
+    # umask 077: katalogi konta i zadania zakłada to konto w wspólnym korzeniu (sticky), bez wglądu dla innych kont.
+    prepared = on_nexus(f"umask 077 && mkdir -p {shlex.quote(job_dir)}/input {shlex.quote(job_dir)}/output", 60)
     if prepared.returncode != 0:
         return f"Nie mogę założyć katalogu zadania na {NEXUS}: {prepared.stderr.strip()[-500:]}"
     if files:

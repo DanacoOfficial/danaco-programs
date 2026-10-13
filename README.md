@@ -58,4 +58,4 @@ Claude Code kont `admin` i `agent` na obu serwerach; miejsca Code CLI (`danaco-c
 | `__pycache__/` | bajtkod modułów serwera MCP (powstaje przy uruchomieniu serwera i testów). Zawartość zarządzana przez Pythona; poza repozytorium (`.gitignore`). | Python | nie |
 
 ## Sprzątanie
-Zadania `run` zostawiają katalogi w `/danaco-nexus/danaco-cloud/to-owner/<konto>/...` (czyszczone po 7 dniach przez tmpfiles). Na danaco-server kopia katalogu programów leży w `~/.cache/danaco-programs` kont i serwer odświeża ją sam. Pamięć podręczna Pythona (`__pycache__/`) jest wyłączona z repozytorium.
+Zadania `run` zostawiają katalogi w `/danaco-nexus/danaco-cache/system/programs-jobs/<konto>/<serwer>/<zadanie>/{input,output}` (pamięć systemowa usługi, poza skrzynką `danaco-cloud`; katalog główny 1777 zakłada tmpfiles, katalogi kont 0700; czyszczone po 7 dniach przez tmpfiles, `cloud/nexus/tmpfiles.d/danaco-wymiana.conf`). Na danaco-server kopia katalogu programów leży w `~/.cache/danaco-programs` kont i serwer odświeża ją sam. Pamięć podręczna Pythona (`__pycache__/`) jest wyłączona z repozytorium.
