@@ -130,6 +130,7 @@ sonarqube /sciezka/instancji 29000
 | bramka zawsze `PASSED` | brak historii git (`sonar.scm.disabled=true`) albo pierwsza analiza | analizuj repozytorium z commitami i powtórz po zmianie |
 | `HTTP 401` przy `qualitygate.wait` | brak tokenu | `SONAR_TOKEN` w środowisku skanera |
 | port zajęty | domyślny 9000 lub zajęty `PORT+1` | wolny port powyżej 20000, para kolejnych portów |
+| druga instancja zaraz po starcie: `Process[Web Server] is stopped` | wbudowana baza H2 domyślnie słucha na stałym 9092 | nakładka dobiera wolny port H2 sama; własny podaj w `SONAR_H2_PORT` |
 | zero podatności w kodzie z SQL i `shell=True` | brak analizy przepływu danych w edycji Community | `semgrep`, `bandit`, `gitleaks` |
 | zostały procesy lub 1,1 GB w katalogu | pominięte sprzątanie | `kill` i `wait` numeru procesu, `rm -r` katalogu instancji |
 | `nice` nie ogranicza zużycia procesora | instancja jest wielowątkowa | uruchamiaj poza godzinami obciążenia, jedna naraz |

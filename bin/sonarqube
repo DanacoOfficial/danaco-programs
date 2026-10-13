@@ -1,6 +1,7 @@
 #!/bin/sh
 # sonarqube: instancja SonarQube Community Build w katalogu projektu (na zadanie, na pierwszym planie; Ctrl+C zatrzymuje).
 # Uzycie: sonarqube KATALOG_INSTANCJI [PORT_WWW]   (domyslnie 9000; Elasticsearch na PORT+1)
+# Wbudowana baza H2 dostaje wolny port (stale 9092 blokuje druga instancje naraz); wlasny: SONAR_H2_PORT.
 set -e
 V=26.9.0.129388
 D=/danaco-nexus/danaco-programs/serwery/sonarqube/program/sonarqube-$V
@@ -24,8 +25,10 @@ if [ ! -d "$I/sq" ]; then
   chmod -R u+w "$I/sq"
   mkdir -p "$I/data" "$I/logs" "$I/temp" "$I/sq/extensions/downloads"
 fi
+H2_PORT=${SONAR_H2_PORT:-$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}
 export JAVA_HOME="${DANACO_JAVA_HOME:-/danaco-nexus/danaco-programs/kod/java/jdk-21}"
 cd "$I"
 exec "$JAVA_HOME/bin/java" -Dsonar.path.data="$I/data" -Dsonar.path.logs="$I/logs" -Dsonar.path.temp="$I/temp" \
   -Dsonar.web.host="${SONAR_WEB_HOST:-127.0.0.1}" -Dsonar.web.port="$PORT" -Dsonar.search.port="$((PORT+1))" \
+  -Dsonar.embeddedDatabase.port="$H2_PORT" \
   -Dsonar.telemetry.enable=false -jar "$I/sq/lib/sonar-application-$V.jar"
