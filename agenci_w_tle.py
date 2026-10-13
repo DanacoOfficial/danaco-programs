@@ -24,6 +24,7 @@ import fcntl
 import json
 import os
 import pwd
+import re
 import signal
 import socket
 import subprocess
@@ -82,7 +83,8 @@ def baza(konto: str | None = None) -> str:
 
 
 def bezpieczna_sesja(sesja: str) -> str:
-    return "".join(z if z.isalnum() or z in "_.-" else "_" for z in str(sesja or ""))[:120].strip(".") or "bez-sesji"
+    """Ta sama normalizacja co `state.bezpieczna_sesja` hooka: katalog stanu agenta zgadza się z sesją hooka."""
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", str(sesja or ""))[:120].strip(".") or "bez-sesji"
 
 
 def katalog_sesji(sesja: str) -> str:
@@ -283,10 +285,18 @@ def czekaj_na_konto(sesja: str, nr: int, limit_s: float) -> dict:
 def wynik(sesja: str, nr: int, czekaj_s: float = 0) -> dict:
     koniec = time.time() + max(float(czekaj_s or 0), 0)
     dane = wczytaj(sesja, nr)
-    while dane["stan"] in STANY_PRACY and time.time() < koniec:
+    while (dane["stan"] in STANY_PRACY or czeka_wiadomosc(sesja, nr)) and time.time() < koniec:
         time.sleep(1)
         dane = wczytaj(sesja, nr)
     return dane
+
+
+def czeka_wiadomosc(sesja: str, nr: int) -> bool:
+    """Czy w skrzynce leży wiadomość, której proces w tle jeszcze nie odebrał (stan „gotowy” bywa wtedy nieaktualny)."""
+    try:
+        return any(n.endswith(".json") for n in os.listdir(os.path.join(katalog_agenta(sesja, nr), "skrzynka")))
+    except OSError:
+        return False
 
 
 def wiadomosc(sesja: str, nr: int, tekst: str, od: str = "Danaco Official") -> dict:
@@ -413,7 +423,7 @@ def powiadomienia(sesja: str) -> str:
             continue
         dane = odswiez(dane, katalog)
         znacznik = os.path.join(katalog, "powiadomiono")
-        if dane["stan"] in STANY_KONCOWE and not os.path.exists(znacznik) and dane.get("koniec"):
+        if dane["stan"] in STANY_KONCOWE and not os.path.exists(znacznik) and dane.get("koniec") and not czeka_wiadomosc(sesja, nr):
             with open(znacznik, "w", encoding="utf-8") as plik:
                 plik.write(teraz())
             tresc = dane.get("wynik") or dane.get("blad") or "(brak treści wyniku)"
@@ -507,6 +517,10 @@ class Przebieg:
             self.wynik_tury = None
             self.ostatnie_zdarzenie = time.time()
         if przekazane:
+            try:
+                os.remove(os.path.join(self.katalog, "powiadomiono"))  # nowa tura = nowe powiadomienie o jej końcu
+            except OSError:
+                pass
             self.zapisz(stan="pracuje", koniec=None)
         return przekazane
 

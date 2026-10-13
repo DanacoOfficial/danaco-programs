@@ -11,6 +11,7 @@ Administrator przed wdrożeniem obszaru `danaco-mcp-programs-config`: `python3 t
 |---|---|---|---|
 | `README.md` | ten opis | admin | tak |
 | `test_server.py` | narzędzia, parametry, przydział, maszyny i `run` w nowym i dawnym układzie nazw | admin | tak |
+| `test_agents.py` | agenci w tle (F2.1): lista narzędzi serwera `danaco-agents`, miejsca podagentów bez narzędzia Agent, stan, lista, podgląd, powiadomienie, wiadomość i wznowienie, limit 8, polecenia `/agent-lista`, `/agent-podglad`, `/agent-napisz` i zakaz kolejnych agentów w hooku (bez uruchamiania Code CLI) | admin | tak |
 | `test_deploy.sh` | rejestracja i kontrola wpisów MCP na koncie próbnym | admin | tak |
 
 ## Sprzątanie
