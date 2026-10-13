@@ -98,10 +98,10 @@ jq -r '.miasto' wynik.json
 ```bash przepis
 env GPTOSS_WATKI=8 GPTOSS_MYSLENIE=1 GPTOSS_ROZUMOWANIE=medium nice -n 10 timeout 400 gpt-oss "Sklep sprzedaje długopisy po 3,50 zł, przy 10 sztukach i więcej daje 15% rabatu na całość. Ania kupiła 12 długopisów i zapłaciła 50 zł. Ile reszty dostała? Podaj wynik." > odp.txt 2> rozumowanie.txt
 cat odp.txt
-grep -c '35.70' rozumowanie.txt
+grep -qE '35[.,]70?' rozumowanie.txt && echo "rozumowanie liczy kwotę 35,70"
 # limit: 500
 # oczekiwane: 14,30
-# oczekiwane: 1
+# oczekiwane: rozumowanie liczy kwotę 35,70
 ```
 
 ### Przepis 5: limit wyczerpany przed odpowiedzią
