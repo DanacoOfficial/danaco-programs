@@ -5,7 +5,9 @@
 # plik: scripts/projekt-probny.sh
 # Zakłada w KATALOG projekt BackstopJS do prób: strona/index.html i styl.css (nagłówek z datą
 # i losowym licznikiem, baner z animacją, trzy karty z przyciskami), engine_scripts/onReady.js
-# (wyłącza animacje, czeka na fonty) i backstop.json: viewporty telefon 375 i desktop 1280,
+# (wyłącza animacje, czeka na fonty), engine_scripts/onBefore.js (zamraża datę i losowość; ukryty
+# licznik zachowuje szerokość, więc inna liczba cyfr przesuwała wyśrodkowaną stopkę)
+# i backstop.json: viewporty telefon 375 i desktop 1280,
 # scenariusz całej strony (próg 0,1%, te same wymiary) i scenariusz sekcji .karty (próg 0),
 # adres file:// (bez serwera), raporty CI i json w katalogu wyniki/, wzorce w wzorce/.
 # Użycie: projekt-probny.sh KATALOG
@@ -53,6 +55,7 @@ module.exports = async (page) => {
   await page.evaluate(() => document.fonts.ready);
 };
 JS
+cp "$(dirname "$0")/../assets/onBefore-stabilizacja.js" "$D/engine_scripts/onBefore.js"
 cat > "$D/backstop.json" <<JSON
 {
   "id": "oferta",
@@ -60,6 +63,7 @@ cat > "$D/backstop.json" <<JSON
     {"label": "telefon", "width": 375, "height": 800},
     {"label": "desktop", "width": 1280, "height": 800}
   ],
+  "onBeforeScript": "onBefore.js",
   "onReadyScript": "onReady.js",
   "scenarios": [
     {"label": "oferta_cala", "url": "file://$D/strona/index.html", "hideSelectors": ["#data", "#licznik"],
