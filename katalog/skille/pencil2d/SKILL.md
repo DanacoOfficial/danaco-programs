@@ -32,6 +32,7 @@ pliku. Format `.pclx` to archiwum ZIP z `main.xml` i obrazami PNG, więc skrypt 
 ## Pułapki, które wyłączają program po cichu
 
 - `pencil2d projekt.pclx --width 160` bez `-o` otwiera interfejs i wisi bez końca; zawsze podawaj `-o`.
+- Program pilnuje jednej instancji (`pencil2d-process.lock` w katalogu danych); drugie uruchomienie, także eksport `-o`, otwiera modalne ostrzeżenie i bez ekranu wisi bez końca. Nakładka `bin/pencil2d` daje trybowi wsadowemu (`-o`, `--help`, `--version`) osobny katalog danych, więc eksporty idą równolegle i obok otwartego programu; bezpośrednie `/usr/bin/pencil2d` tej ochrony nie ma.
 - Błędny albo nieistniejący projekt kończy się kodem 1 i wypisuje tylko informacje o systemie; sprawdzaj kod i plik wyniku.
 - Domyślne PNG ma białe tło także tam, gdzie warstwa jest przezroczysta; alfę zachowuje `--transparency`.
 - Eksport `webm` dawał plik 0 bajtów (program woła `ffmpeg` bez kodeka i `-pix_fmt`, a FFmpeg 9 wybiera nieobsługiwany `gbrap`); nakładka `bin/pencil2d` dokłada krótki `ffmpeg` z `-pix_fmt yuva420p` dla wyjścia `.webm`, więc `pencil2d p.pclx -o w.webm` działa. `scripts/eksport.sh … wynik.webm` nadal jest dobry do alfy (`PRZEZROCZYSTOSC=1`) i kontroli wyniku.

@@ -2,8 +2,16 @@
 # pencil2d 0.7.0 (pakiet systemowy): eksport webm kończył się plikiem 0 bajtów, bo program woła ffmpeg bez kodeka i bez
 # -pix_fmt (wejście bgra, wynik .webm), a FFmpeg 9 nie konwertuje już gbrap automatycznie ("Pixel format 'gbrap' is not widely supported").
 # Nakładka dokłada do PATH krótki ffmpeg, który dla pliku .webm bez -pix_fmt dopisuje -pix_fmt yuva420p (alfa zachowana).
+# Program pilnuje jednej instancji (pencil2d-process.lock w katalogu danych); druga, także eksport -o, otwiera modalne
+# ostrzeżenie i bez ekranu czeka bez końca. Tryb wsadowy dostaje więc własny katalog danych, a "help" znaczy --help.
 kat=$(mktemp -d)
 trap 'rm -rf "$kat"' EXIT
+[ "${1:-}" = help ] && set -- --help "${@:2}"
+for arg in "$@"; do
+  case "$arg" in
+    -o|--export|--export=*|-h|--help|--help-all|-v|--version) export XDG_DATA_HOME="$kat/dane"; break ;;
+  esac
+done
 cat > "$kat/ffmpeg" << 'SH'
 #!/bin/bash
 a=("$@")
