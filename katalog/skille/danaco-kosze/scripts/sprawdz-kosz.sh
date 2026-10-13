@@ -18,8 +18,8 @@ if command -v getfacl >/dev/null 2>&1; then
   acl=$(getfacl -p "$kosz" 2>/dev/null | grep -c '^user:agent:rwx' || true)
   sprawdz "ACL user:agent:rwx" "$acl" "1"
 fi
-stan_timera=$(systemctl is-active danaco-kosze.timer 2>/dev/null || true)
-sprawdz "timer danaco-kosze.timer aktywny" "$stan_timera" "active"
+stan_timera=$(systemctl is-active danaco-trash-permissions.timer 2>/dev/null || true)
+sprawdz "timer danaco-trash-permissions.timer aktywny" "$stan_timera" "active"
 if [ "$bledy" -eq 0 ]; then echo "kosz poprawny"; else echo "kosz wymaga naprawy: sudo danaco-kosze"; exit 1; fi
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.

@@ -26,7 +26,7 @@ swap. Reszta to szum albo skutki.
 | Alarm (id) | Co jest naprawdę | Dowód |
 |---|---|---|
 | `zadanie:danaco-nexus-2-releases-intake.timer:blad` | **fałszywa awaria.** Timer co 15 min sprawdza skrzynkę przyjęć; gdy pusta, `ExecCondition` kończy się niezerowym kodem i systemd pomija usługę | `wynik_systemd: "exec-condition"`, `kod_wyjscia: null`; `systemctl show danaco-nexus-2-releases-intake.service -p Result` daje `exec-condition`; `journalctl -u`: „Skipped due to 'exec-condition'” |
-| `zadanie:danaco-zapis-kontrola.timer:blad` | prawdziwy kod 1, ale nie awaria programu: kontrola kończy się 1, gdy znajdzie naruszenia. Sprawdź treść, nie kod | `wynik_systemd: "exit-code"`, `kod_wyjscia: 1`; dziennik: „Raport: ... naruszenia: 2422” tuż przed „status=1/FAILURE” |
+| `zadanie:danaco-programs-write-check.timer:blad` | prawdziwy kod 1, ale nie awaria programu: kontrola kończy się 1, gdy znajdzie naruszenia. Sprawdź treść, nie kod | `wynik_systemd: "exit-code"`, `kod_wyjscia: 1`; dziennik: „Raport: ... naruszenia: 2422” tuż przed „status=1/FAILURE” |
 | `pamiec:oom:informacja` („62 procesy zamknięte”) | licznik od rozruchu (08.10), nie zdarzenie bieżące | `oom_od_rozruchu: 62`; kiedy ostatnie: `journalctl -k -g 'Out of memory'` |
 | `config:inaczej:*`, `config:poza-rejestrem`, `config:binarka-spoza-code-cli`, `config:kod-*` (12 alarmów na nexusie) | zgodność sposobu uruchamiania Claude z rejestrem miejsc; nie zasoby | obszar `config`; nie ma pola wydajności do sprawdzenia |
 | `strony:https:danaco-core.pl:informacja` | domena wskazuje na serwer bez witryny w Caddy; stan zamierzony do rozstrzygnięcia przez właściciela, poziom informacja | `strony.wyniki[]` dla adresu: `stan`, `powody` |

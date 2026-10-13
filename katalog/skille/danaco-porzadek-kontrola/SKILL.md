@@ -16,16 +16,16 @@ metadata:
 Standard katalogów serwera (`/danaco-nexus/danaco-config/danaco-serwer-config/docs/standard-katalogow.md`)
 wymaga, by każdy katalog miał `README.md` z sekcjami `## Cel`, `## Kto korzysta`, `## Wykaz` (tabela
 `Plik/katalog | Rola | Kto tworzy | Trwały`) i `## Sprzątanie`. Plik spoza wykazu to narośl. Program
-(`/usr/local/sbin/danaco-porzadek-kontrola`) sprawdza to maszynowo i niczego nie zmienia.
+(`/usr/local/sbin/danaco-directory-check`) sprawdza to maszynowo i niczego nie zmienia.
 
 Najważniejsza wiedza:
 
 - Bez `--zakres` przegląda `/danaco-nexus`, `/etc/danaco`, `/usr/local/sbin`, `/usr/local/bin`
   i `/etc/systemd/system/danaco-*`. Bez `--bez-raportu` i bez `--raport` próbuje nadpisać raport dzienny
-  `/danaco-nexus/danaco-cache/system/order-check/raport.md` (należy do roota). Dla własnej kontroli zawsze
+  `/danaco-nexus/danaco-cache/system/directory-check/report.md` (należy do roota). Dla własnej kontroli zawsze
   `--zakres KATALOG --bez-raportu` albo `--raport "$TMPDIR/porzadek.md"`.
 - Wpis wykazu z `Trwały: nie` nie jest zgłaszany, gdy pliku brak; z `tak` — jest („wpisy bez pliku”).
-- Kontrolę uruchamia codziennie `danaco-porzadek-kontrola.timer`; raport z 09.10.2026 dla całego serwera:
+- Kontrolę uruchamia codziennie `danaco-directory-check.timer`; raport z 09.10.2026 dla całego serwera:
   29 katalogów opisanych, 32 pozycje spoza wykazu, 31 wpisów bez pliku, 9 nazw nieopisowych.
 
 ## 1. Kiedy inny program
@@ -104,7 +104,7 @@ grep -o 'przyrostek kopii lub pliku tymczasowego' porzadek.md | head -1
 ### Przepis 4: ostatni raport dzienny
 
 ```bash przepis
-head -3 /danaco-nexus/danaco-cache/system/order-check/raport.md
+head -3 /danaco-nexus/danaco-cache/system/directory-check/report.md
 # oczekiwane: Raport porządku katalogów
 ```
 

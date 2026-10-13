@@ -74,9 +74,9 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 
 ## 3. Cykl życia kosza poza programem
 
-- `danaco-kosze.timer` (co 15 minut) uruchamia `/usr/local/sbin/danaco-kosze`: zakłada `/danaco-nexus/danaco-trash` z prawami
+- `danaco-trash-permissions.timer` (co 15 minut) uruchamia `/usr/local/sbin/danaco-trash-permissions`: zakłada `/danaco-nexus/danaco-trash` z prawami
   `root:admin 3770` (setgid grupy, sticky: nikt nie skasuje cudzego wpisu) oraz katalogi projektów.
-- `danaco-kosz-czysc.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-kosz-czysc`: kasuje wpisy leżące w
+- `danaco-trash-cleanup.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-kosz-czysc`: kasuje wpisy leżące w
   koszu ponad dobę (`find -ctime +0`, decyzja właściciela z 29 września 2026).
 - Program tylko przenosi. Nie ma wbudowanego czyszczenia starych wpisów, więc polityka retencji to osobny
   mechanizm; bez niego `/danaco-nexus/danaco-trash` rośnie bez ograniczeń.
@@ -88,7 +88,7 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 
 Stan sprawdzony 10 października 2026 na danaco-nexus: warstwa FUSE nie jest wdrożona. `/danaco-nexus/danaco-projects`
 to zwykły katalog, nie ma jednostki systemd montującej `danaco-kosz-fuse`, a `/proc/self/mounts` nie pokazuje żadnego
-`fuse.danaco-kosz`. Kasowanie przez SFTP chroni osobno biblioteka `/usr/local/lib/danaco-kosz-sftp.so`. Działają jedynie `danaco-kosz-czysc.timer` i `danaco-kosze.timer`.
+`fuse.danaco-kosz`. Kasowanie przez SFTP chroni osobno biblioteka `/usr/local/lib/danaco-kosz-sftp.so`. Działają jedynie `danaco-trash-cleanup.timer` i `danaco-trash-permissions.timer`.
 
 Dopóki warstwa nie jest zamontowana, ochronę zapewnia tylko nakładka `/danaco-nexus/danaco-programs/bin/rm`, działająca
 wyłącznie dla polecenia `rm` wywołanego przez `PATH`. `find -delete`, `unlink()`, programy kasujące wprost,

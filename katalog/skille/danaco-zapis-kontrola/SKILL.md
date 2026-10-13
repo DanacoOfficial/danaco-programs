@@ -2,7 +2,7 @@
 name: danaco-zapis-kontrola
 description: "danaco-zapis-kontrola: kontrola zasady właściciela, że katalog programów /danaco-nexus/danaco-programs jest tylko do odczytu (poza katalog/ i bin/). Uruchamia próby zapisujące programów z katalog/proby-zapisu.tsv (pole proba_zapisu rejestru) w trybach piaskownica Nexusa, konto danaco-nexus i konto agent, wykrywa zmiany w drzewie programów, błędy EACCES i EROFS w wyjściu prób, złe prawa, ACL i pliki należące do kont, i pisze raport katalog/kontrola-zapisu.md. Wymaga roota; codziennie uruchamia ją timer o 04:30 UTC. Sięgaj po ten skill przy zleceniach: czy program pisze do katalogu instalacji, kontrola po instalacji programu albo zmianie nakładki w bin/, program zgłasza Permission denied albo Read-only file system, co znaczy raport kontroli zapisu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: /usr/local/sbin/danaco-zapis-kontrola przez sudo, raport do odczytu bez roota; pozostałe serwery: nie dotyczy"
+compatibility: "danaco-nexus: /usr/local/sbin/danaco-programs-write-check przez sudo, raport do odczytu bez roota; pozostałe serwery: nie dotyczy"
 metadata:
   danaco-id: danaco-id-1223
   program: danaco-zapis-kontrola
@@ -73,7 +73,7 @@ grep -E 'Zmiany w programach po próbach' /danaco-nexus/danaco-programs/katalog/
 ### Przepis 2: bez roota program odmawia
 
 ```bash przepis
-# opcja-spoza-pomocy: --tylko — nagłówek skryptu /usr/local/sbin/danaco-zapis-kontrola (program nie ma pomocy)
+# opcja-spoza-pomocy: --tylko — nagłówek skryptu /usr/local/sbin/danaco-programs-write-check (program nie ma pomocy)
 danaco-zapis-kontrola --tylko ffmpeg 2>&1 || echo "kod=$?"
 # oczekiwane: Uruchamiaj jako root
 # oczekiwane: kod=2
@@ -92,7 +92,7 @@ danaco-zapis-kontrola --pomoc 2>&1 || echo "kod=$?"
 
 ```bash przepis
 grep -vc '^#' /danaco-nexus/danaco-programs/katalog/proby-zapisu.tsv
-bash -n /usr/local/sbin/danaco-zapis-kontrola && echo "składnia poprawna"
+bash -n /usr/local/sbin/danaco-programs-write-check && echo "składnia poprawna"
 # oczekiwane: składnia poprawna
 ```
 
