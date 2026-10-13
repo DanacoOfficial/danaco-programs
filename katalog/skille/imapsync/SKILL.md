@@ -24,6 +24,7 @@ przełączeniu MX.
 |---|---|
 | polecenie | `imapsync` → wersja 2.314 |
 | dziennik | `LOG_imapsync/<data>_<user1>_<user2>.txt` w bieżącym katalogu — uruchamiaj z katalogu zadania |
+| pliki tymczasowe | nakładka dodaje `--tmpdir "$TMPDIR/imapsync"` (domyślne `~/tmp` w zamkniętym katalogu domowym daje kod 13); własne `--tmpdir` ma pierwszeństwo |
 | serwer próbny | `--testslive` łączy z publicznymi kontami testowymi autora (`test1.lamiral.info:993`) |
 | wynik | ostatni wiersz dziennika: `Exiting with return value N (NAZWA)`; 0 sukces, 101 brak połączenia z host1 |
 | serwer poczty Nexusa | port 993 tego serwera to produkcyjna poczta — nie używaj jej kont do prób |
@@ -106,6 +107,7 @@ dziennikiem na skrzynkę.
 | `LOG_imapsync` w dziwnym miejscu | dziennik powstaje w bieżącym katalogu | `cd` do katalogu zadania; `--logdir` |
 | kod wyjścia „zgubiony” | `imapsync … | tail` podaje kod `tail` | `imapsync … > log 2>&1; echo $?` albo ostatni wiersz dziennika |
 | `EXIT_CONNECTION_FAILURE_HOST1` (101) | zły host, port albo zapora | `--justlogin`, `openssl s_client -connect host:993` |
+| kod 13, `Error creating tmpdir …/tmp : Permission denied` | program uruchomiony z pominięciem nakładki | polecenie `imapsync` z `bin/` albo `--tmpdir "$TMPDIR/imapsync"` |
 | dodatkowe połączenie „Probing imap ssl” | imapsync sonduje SSL na tym samym porcie | `--nosslcheck`, gdy serwer nie ma SSL na tym porcie |
 | wiadomości w złych folderach | różne nazwy folderów specjalnych | `--automap`, `--f1f2` |
 | usunięte wiadomości w celu | `--delete2` | używaj dopiero po weryfikacji |

@@ -22,7 +22,7 @@ stałych ścieżek. Zanim cokolwiek pobierzesz, sprawdź oba miejsca, w których
 | Element | Wartość (sprawdzone 10.10.2026) |
 |---|---|
 | polecenie | `hf` → `/danaco-nexus/danaco-programs/bin/hf` (środowisko Pythona `wiedza`) |
-| wersja | `hf version` → `version=1.31.0` |
+| wersja | `hf version` → 1.31.0 (format wiersza zależy od terminala: `version=1.31.0` albo `version: 1.31.0`) |
 | tryb offline | `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1` ustawione dla wszystkich kont |
 | wspólny cache | `HF_HOME=/danaco-nexus/danaco-cache/models/huggingface`, repozytoria w `hub/` (11 repozytoriów, 5,6 GB) |
 | modele operatora | `/danaco-nexus/danaco-programs/modele/<dziedzina>/` — `hf cache list` ich nie widzi |
@@ -43,7 +43,7 @@ Kiedy co innego: uruchomienie modelu — polecenia dziedzinowe (`bielik`, `pllum
 ```bash przepis
 hf version
 hf models info bert-base-uncased 2>&1 | grep -o 'offline mode is enabled' || true
-# oczekiwane: version=1.31.0
+# oczekiwane: 1.31.0
 # oczekiwane: offline mode is enabled
 ```
 

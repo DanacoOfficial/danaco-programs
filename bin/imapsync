@@ -1,3 +1,8 @@
 #!/bin/sh
 # imapsync 2.314: migracja skrzynek miedzy serwerami IMAP.
-exec /danaco-nexus/danaco-programs/poczta/imapsync/program/imapsync "$@"
+# Katalog tymczasowy domyslnie w $TMPDIR: imapsync zaklada ~/tmp, a katalog domowy jest zamkniety
+# dla nowych wpisow (kod 13 przy kazdym przebiegu). Wlasne --tmpdir wywolujacego ma pierwszenstwo.
+case " $* " in
+  *" --tmpdir "*) exec /danaco-nexus/danaco-programs/poczta/imapsync/program/imapsync "$@" ;;
+esac
+exec /danaco-nexus/danaco-programs/poczta/imapsync/program/imapsync --tmpdir "${TMPDIR:-/tmp}/imapsync" "$@"
