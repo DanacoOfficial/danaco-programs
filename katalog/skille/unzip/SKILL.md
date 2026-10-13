@@ -53,7 +53,7 @@ metadata:
 
 ```bash przepis
 mkdir src && echo a > src/a.txt && echo b > src/b.txt
-zip -qr paczka.zip src
+zip -qrD paczka.zip src
 unzip -l paczka.zip | tail -1
 unzip -tq paczka.zip
 d=$(mktemp -d -p .) && unzip -q paczka.zip -d "$d" && ls "$d/src" | paste -sd' '
