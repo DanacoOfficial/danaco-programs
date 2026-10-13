@@ -70,7 +70,7 @@ Kiedy sięgać:
 |---|---|
 | zwykłe kasowanie pojedynczego pliku z powłoki | `rm` (nakładka przenosi do kosza) |
 | ochrona przed nadpisaniem pliku | `git` albo kopia zapasowa; warstwa kosza przechwytuje tylko `unlink` i `rmdir` |
-| opróżnianie kosza | `danaco-kosz-czysc` (usługa serwera) |
+| opróżnianie kosza | `danaco-trash-cleanup` (usługa serwera) |
 | zakładanie katalogów kosza | `danaco-kosze` (usługa serwera) |
 | ochrona katalogów domowych, `/danaco-nexus/danaco-programs`, samego kosza | ten program ich nie chroni: odmawia montażu nad nimi |
 
@@ -378,7 +378,7 @@ sprawdzaj `mount | grep danaco-kosz`.
 ## 10. Czego warstwa nie robi
 
 - Nie chroni przed nadpisaniem i obcięciem pliku (`write`, `truncate`): stara treść ginie.
-- Nie czyści kosza: bez retencji `/danaco-nexus/danaco-trash` rośnie. Czyszczenie robi `danaco-kosz-czysc`.
+- Nie czyści kosza: bez retencji `/danaco-nexus/danaco-trash` rośnie. Czyszczenie robi `danaco-trash-cleanup`.
 - Nie zakłada katalogów kosza.
 - Nie ma polecenia „przywróć”: przywrócenie to zwykłe `mv` (skrypt `scripts/przywroc-z-kosza.sh`).
 - Nie montuje się nad katalogami domowymi, `/danaco-nexus/danaco-programs` i samym koszem.
@@ -406,7 +406,7 @@ Nie. Przy aktywnej warstwie nakładka wykrywa montaż w `/proc/self/mounts` i od
 który usuwa `fusermount3 -u PUNKT`.
 
 **Jak długo wpis leży w koszu?**
-Dobę: `danaco-kosz-czysc` kasuje wpisy starsze niż doba. Przywracaj od razu po zauważeniu błędu.
+Dobę: `danaco-trash-cleanup` kasuje wpisy starsze niż doba. Przywracaj od razu po zauważeniu błędu.
 
 **Czy kosz zachowuje właściciela pliku?**
 Tak. Przeniesienie to `rename`, więc i-węzeł, właściciel i prawa są te same.
