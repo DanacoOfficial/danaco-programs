@@ -81,7 +81,7 @@ danaco-zasoby statystyki [--json]
 | `--limit N` | liczba wyników; `0` oznacza wszystko (zapisuj do pliku) |
 | `--kategoria K`, `--podkategoria P` | zawężają szukanie do pojedynczych zasobów z `zasoby/kategorie/*.json` (fraza opcjonalna); drzewo: `kategorie` |
 | `arkusz`: `--strona N`, `--na-strone N` | numer planszy (bez niego wszystkie) i liczba pozycji na planszy (domyślnie 100; kroje i szablony e-mail 24) |
-| `arkusz`: `--przebuduj` | pomija zapamiętany arkusz; domyślnie odbudowa następuje tylko po zmianie listy albo podglądów |
+| `arkusz`: `--przebuduj` | pomija zapamiętany arkusz; domyślnie odbudowa następuje tylko po zmianie listy albo podglądów. Budowa wszystkich stron kategorii (bez `--strona`) przenosi do kosza strony o numerach większych niż nowa liczba plansz |
 | `--wszystkie` | dołącza szablony archiwalne |
 | `--json` | `{"liczba": N, "wyniki": [{rodzaj, id, nazwa, kategoria, opis, sciezka, zrodlo, ...}]}` |
 
