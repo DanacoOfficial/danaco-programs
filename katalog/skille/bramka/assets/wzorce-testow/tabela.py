@@ -5,6 +5,7 @@
 # Wzór testu tabelarycznego (pytest). Wartości oczekiwane pochodzą z wymagania, nie z uruchomienia funkcji.
 # Wymaganie: od 100 zł włącznie rabat 10%, wynik do groszy; poniżej 100 zł bez rabatu.
 import pytest
+
 from sklep import rabaty
 
 

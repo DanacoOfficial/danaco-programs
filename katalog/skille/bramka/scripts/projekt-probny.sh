@@ -46,6 +46,7 @@ KOD
   if [ "$wariant" = dobry ]; then
     cat > tests/test_rabat_progowy.py <<'KOD'
 import pytest
+
 from sklep import rabaty
 
 
