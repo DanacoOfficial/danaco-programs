@@ -11,17 +11,28 @@ konf=$(realpath -m "${1:?katalog konfiguracji}"); lua=${2:?skrypt Lua}; wynik=$(
 czas=${4:?limit czasu w sekundach}; shift 4
 mkdir -p "$konf" "$konf/cache"
 cp "$lua" "$konf/luarc"
+# Mostek dostępności GTK (AT-SPI przez D-Bus) przy kilku sesjach naraz kończył darktable błędem ochrony pamięci.
+export NO_AT_BRIDGE=1
 rm -f "$wynik"
-setsid timeout "$czas" xvfb-run -a darktable --configdir "$konf" --cachedir "$konf/cache" "$@" \
-  > "$konf/sesja.log" 2>&1 &
-grupa=$!
-for _ in $(seq "$((czas * 2))"); do
+uruchom() {
+  setsid timeout "$czas" xvfb-run -a darktable --configdir "$konf" --cachedir "$konf/cache" "$@" \
+    > "$konf/sesja.log" 2>&1 &
+  grupa=$!
+  for _ in $(seq "$((czas * 2))"); do
+    [ -s "$wynik" ] && break
+    kill -0 "$grupa" 2>/dev/null || break
+    sleep 0.5
+  done
+  kill -TERM -- "-$grupa" 2>/dev/null || true
+  wait "$grupa" 2>/dev/null || true
+}
+# darktable 5.x sporadycznie pada przy starcie (Segmentation fault po imporcie XMP); wtedy jedna ponowna próba.
+for proba in 1 2; do
+  uruchom "$@"
   [ -s "$wynik" ] && break
-  kill -0 "$grupa" 2>/dev/null || break
-  sleep 0.5
+  grep -q 'Segmentation fault' "$konf/sesja.log" || break
+  [ "$proba" = 1 ] && echo "darktable padł przy starcie (Segmentation fault), ponowna próba" >&2
 done
-kill -TERM -- "-$grupa" 2>/dev/null || true
-wait "$grupa" 2>/dev/null || true
 if [ -s "$wynik" ]; then
   echo "sesja zakonczona, wynik: $wynik"
 else
