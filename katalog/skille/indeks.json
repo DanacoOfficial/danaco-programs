@@ -708,7 +708,7 @@
     "bloki-ui": {
       "dziedzina": "web",
       "katalog": "",
-      "opis": "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 13 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy doboru ",
+      "opis": "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 12,8 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy dobor",
       "polecenia": [
         "bloki-ui"
       ]
@@ -1788,7 +1788,7 @@
     "danaco-web-katalog": {
       "dziedzina": "danaco",
       "katalog": "",
-      "opis": "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (900 szablonów, 11 313 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, skład",
+      "opis": "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (744 szablony, 10 766 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, składa",
       "polecenia": [
         "danaco-web-katalog"
       ]
