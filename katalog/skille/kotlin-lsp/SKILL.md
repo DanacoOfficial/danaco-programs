@@ -1,6 +1,6 @@
 ---
 name: kotlin-lsp
-description: "Oficjalny serwer języka Kotlin od JetBrains (kotlin-lsp 263.6379, silnik IntelliJ z własnym JBR, LSP po stdio): symbole pliku, przejście do definicji, odwołania, opis typów, a w projektach Gradle i Maven także diagnostyka kompilatora Kotlin (push i pull), z indeksem w pamięci konta osobno dla każdego katalogu projektu. Używaj zawsze, gdy pada „kotlin-lsp”, „LSP dla Kotlina”, „gdzie jest zdefiniowana funkcja Kotlin”, „diagnostyka projektu Kotlin w edytorze”, „podłącz agenta albo edytor do kodu Kotlin”, „nawigacja po projekcie Android w Kotlinie”."
+description: "Oficjalny serwer języka Kotlin od JetBrains (kotlin-lsp 263.6379, silnik IntelliJ z własnym JBR, LSP po stdio): symbole pliku, przejście do definicji, opis typów, a w projektach Gradle i Maven także odwołania i diagnostyka kompilatora Kotlin (push i pull), z indeksem w pamięci konta osobno dla każdego katalogu projektu. Używaj zawsze, gdy pada „kotlin-lsp”, „LSP dla Kotlina”, „gdzie jest zdefiniowana funkcja Kotlin”, „diagnostyka projektu Kotlin w edytorze”, „podłącz agenta albo edytor do kodu Kotlin”, „nawigacja po projekcie Android w Kotlinie”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie (/danaco-nexus/danaco-programs/bin/kotlin-lsp); pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,8 +13,8 @@ metadata:
 
 # kotlin-lsp — serwer języka Kotlin
 
-kotlin-lsp to serwer LSP z silnikiem IntelliJ (`intellij-server`). Nawigacja po symbolach działa na
-samych plikach `.kt`; diagnostyka kompilatora pojawia się dopiero, gdy serwer zaimportuje projekt
+kotlin-lsp to serwer LSP z silnikiem IntelliJ (`intellij-server`). Symbole, definicja i opis działają na
+samych plikach `.kt`; odwołania wymagają plików projektu Gradle, a diagnostyka kompilatora pojawia się dopiero, gdy serwer zaimportuje projekt
 Gradle albo Maven (zna wtedy JDK i bibliotekę standardową Kotlina). Do pracy agenta służy
 `scripts/lsp-sesja.py`.
 
@@ -62,11 +62,17 @@ typów — lista diagnostyki zostaje pusta.
 ```bash przepis
 # limit: 600
 mkdir -p src/main/kotlin
+printf 'rootProject.name = "app"\n' > settings.gradle.kts
+printf 'plugins { kotlin("jvm") version "2.2.20" }\nrepositories { mavenCentral() }\n' > build.gradle.kts
 printf 'package app\n\nfun suma(a: Int, b: Int) = a + b\nfun dwa() = suma(1, 1)\nfun cztery() = suma(2, 2)\n' > src/main/kotlin/Liczby.kt
-python3 "$SKILL_DIR/scripts/lsp-sesja.py" src/main/kotlin/Liczby.kt --odwolania 3:5 --czekaj 20 --limit 300 -- kotlin-lsp --stdio
+python3 "$SKILL_DIR/scripts/lsp-sesja.py" src/main/kotlin/Liczby.kt --odwolania 3:5 --czekaj 60 --limit 300 -- kotlin-lsp --stdio
 # oczekiwane: odwołanie: Liczby.kt:4:13
 # oczekiwane: odwołanie: Liczby.kt:5:16
 ```
+
+Wyszukiwanie odwołań wymaga plików projektu (`settings.gradle.kts`, `build.gradle.kts`; samo ich
+istnienie, bez kompilacji). Na luźnych plikach `.kt` serwer zwraca tylko deklarację — sprawdzone
+13.10.2026, także przy 90 s oczekiwania na indeks.
 
 ## Diagnostyka w projekcie Gradle
 
