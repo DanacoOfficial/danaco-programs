@@ -248,6 +248,7 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
     if model not in konfig["modele"]:
         raise BladAgenta(f"Model {model!r} niedozwolony; dostępne: {', '.join(konfig['modele'])}.")
     utworz_katalog(baza())
+    zapewnij_opis_katalogu()
     utworz_katalog(katalog_sesji(sesja))
     with open(os.path.join(katalog_sesji(sesja), ".blokada"), "a", encoding="utf-8") as zamek:
         fcntl.flock(zamek, fcntl.LOCK_EX)
@@ -270,6 +271,35 @@ def uruchom(sesja: str, typ: str, zadanie: str, opis: str = "", model: str = "",
         dane["pid_runnera"] = uruchom_runner(katalog)
         zapisz_json(os.path.join(katalog, "agent.json"), dane)
     return czekaj_na_konto(sesja, nr, 20)
+
+
+OPIS_KATALOGU = """# agenci-w-tle — stan podagentów uruchamianych narzędziem agent_uruchom
+
+## Cel
+Stan agentów w tle konta (F2.1): katalog sesji zlecającej, w nim numer podagenta z plikami stanu, przebiegu i skrzynki wiadomości oraz dziennik uruchomień.
+Tworzy go serwer MCP `danaco-agents` (`danaco-config/danaco-mcp-programs-config/agenci_w_tle.py`); tokenów kont modelu tu nie ma.
+
+## Kto korzysta
+Serwer MCP `danaco-agents`, proces w tle podagenta (`agenci_w_tle.py runner`), hook trybów pracy (`/agent-lista`, `/agent-podglad`, `/agent-napisz`).
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | serwer MCP `danaco-agents` | tak |
+| `dziennik.jsonl` | dziennik uruchomień: czas, sesja, numer, typ, konto systemowe, konto modelu, konto modelu sesji, wznowienie, pid (bez tokenów) | proces w tle | tak |
+| `profil-cli/` | wspólny katalog konfiguracji Code CLI podagentów (transkrypty sesji do `--resume`) | proces w tle | tak |
+| `<sesja>/<nr>/` | `agent.json` (stan), `przebieg.jsonl` (strumień), `skrzynka/` (wiadomości), `runner.log`, `stderr.log`, znaczniki `zatrzymaj` i `powiadomiono` | serwer MCP, proces w tle | nie |
+
+## Sprzątanie
+Katalogi `<sesja>/` starsze niż 14 dni usuwa się przez `rm` (kosz); dziennik i `profil-cli/` zostają.
+"""
+
+
+def zapewnij_opis_katalogu() -> None:
+    sciezka = os.path.join(baza(), "README.md")
+    if not os.path.exists(sciezka):
+        with open(sciezka, "w", encoding="utf-8") as plik:
+            plik.write(OPIS_KATALOGU)
 
 
 def czekaj_na_konto(sesja: str, nr: int, limit_s: float) -> dict:
