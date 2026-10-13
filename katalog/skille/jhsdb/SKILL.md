@@ -36,6 +36,7 @@ nie pętlę. jhsdb musi pochodzić z tej samej wersji JDK co badana JVM.
 
 ```bash przepis
 PID=$(bash "$SKILL_DIR/scripts/jvm-testowa.sh" zakleszczenie 60)
+sleep 1
 jhsdb jstack --pid "$PID" 2>&1 | grep -E 'Found one Java-level deadlock|which is held by'
 kill "$PID"
 # oczekiwane: Found one Java-level deadlock:
