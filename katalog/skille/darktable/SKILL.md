@@ -64,7 +64,8 @@ Opcje silnika: `--conf klucz=wartość` (tylko na tę sesję), `--library PLIK` 
    (`NO_AT_BRIDGE=1`).
 7. **Program sporadycznie pada przy starcie** (`Segmentation fault` w logu, tuż po imporcie XMP;
    w próbie 6 sesji naraz 1 na 12). `scripts/sesja-lua.sh` ponawia wtedy start jeden raz i pisze
-   `darktable padł przy starcie (Segmentation fault), ponowna próba`.
+   `darktable padł przy starcie (Segmentation fault), ponowna próba`; przed ponowieniem usuwa bazę
+   przerwanej sesji i tylko te pliki XMP, które ona utworzyła (bez tego druga próba bywa tak samo zła).
 8. **`darktable --version` kończy się kodem 1**, choć wypisuje wersję — w skryptach z `set -e`
    dopisz `|| true` i sprawdzaj treść, nie kod.
 
