@@ -87,7 +87,7 @@ trap 'dmypy stop > /dev/null 2>&1' EXIT
 printf '[mypy]\n' > mypy.ini
 printf 'def zle(a: int) -> str:\n    return a\n' > typy.py
 dmypy run -- typy.py > /dev/null || true
-printf 'def zle(a: int) -> int:\n    return a\n' > typy.py
+printf 'def zle(a: int) -> str:\n    return str(a)\n' > typy.py
 dmypy recheck
 # oczekiwane: Success: no issues found
 ```
@@ -134,6 +134,7 @@ widzi go mypy, więc nadaje się do wyjaśniania nieoczekiwanych błędów. Pozy
 |---|---|---|
 | `No status file found`, kod 2 | `check`/`recheck` bez demona | `dmypy run -- …` albo `dmypy start` |
 | stare wyniki po zmianie `mypy.ini` | demon trzyma poprzednie opcje | `dmypy restart` |
+| `recheck` nie widzi poprawki pliku | demon porównuje rozmiar i czas zmiany w pełnych sekundach (`mypy/fswatcher.py`), więc zapis tej samej długości w tej samej sekundzie umyka | odczekaj sekundę przed `recheck` albo `dmypy run -- pliki` |
 | proces `dmypy` wisi po pracy | brak `stop` | `dmypy stop`, w ostateczności `dmypy kill` |
 | `Daemon crashed!` z `AssertionError` przy `recheck --update` | `--update`/`--remove` nie działa po `run` | ponów `dmypy run -- pliki` |
 | `No known type available` w `inspect` | demon bez eksportu typów | `dmypy run --export-types -- …` |
