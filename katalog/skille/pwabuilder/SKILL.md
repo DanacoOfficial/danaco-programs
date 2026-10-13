@@ -41,9 +41,9 @@ Wybór szablonu i wersje: `references/szablony-i-wersje.md`. Pola manifestu i b�
 ### Błędy `create` kończą się teraz kodem 1 (nakładka)
 
 ```bash przepis
-pwabuilder create 'zła nazwa' -t default > wynik.txt 2>&1; echo "kod=$?"
+pwabuilder create 'zła nazwa' -t default > wynik.txt 2>&1 || echo "kod=$?"
 ls | grep -c 'nazwa' || true
-pwabuilder create projekt -t vanilla > szablon.txt 2>&1; echo "kod=$?"
+pwabuilder create projekt -t vanilla > szablon.txt 2>&1 || echo "kod=$?"
 grep -c "basic - Simplified PWA Starter" szablon.txt
 bash "$SKILL_DIR/scripts/nowy-projekt.sh" 'zła nazwa' || echo "skrypt kod=$?"
 # oczekiwane: kod=1
