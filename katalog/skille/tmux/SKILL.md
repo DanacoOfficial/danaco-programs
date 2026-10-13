@@ -45,8 +45,8 @@ T="tmux -L proba-$$"; trap '$T kill-server 2>/dev/null' EXIT
 $T new-session -d -s zadanie -x 120 -y 30
 $T send-keys -t zadanie "sleep 1; echo 'import zakonczony'; tmux -L proba-$$ wait-for -S gotowe" Enter
 timeout 30 $T wait-for gotowe
-$T capture-pane -p -t zadanie | grep -c 'import zakonczony'
-# oczekiwane: 2
+$T capture-pane -p -t zadanie | grep -cx 'import zakonczony'
+# oczekiwane: 1
 ```
 
 `wait-for -S` w sesji budzi `wait-for` w skrypcie dokładnie po zakończeniu polecenia. Wynik `2` to
