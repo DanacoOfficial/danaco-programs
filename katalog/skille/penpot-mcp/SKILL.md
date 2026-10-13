@@ -120,13 +120,13 @@ Wymaga sieci przy pierwszym pobraniu obrazów i wolnych portów 4400, 4402, 1213
 ```bash przepis
 # limit: 900
 export PENPOT_ROBOCZY="$PWD/penpot-sesja"
-"$SKILL_DIR/scripts/penpot-jednorazowy.sh" start Przepis > start.log 2>&1 || { cat start.log; "$SKILL_DIR/scripts/penpot-jednorazowy.sh" stop; exit 1; }
+trap '"$SKILL_DIR/scripts/penpot-jednorazowy.sh" stop > /dev/null' EXIT
+"$SKILL_DIR/scripts/penpot-jednorazowy.sh" start Przepis > start.log 2>&1 || { cat start.log; exit 1; }
 K="$SKILL_DIR/scripts/mcp-klient.py http://127.0.0.1:12130/mcp"
 $K kod "$SKILL_DIR/assets/ekran-rejestr-spraw.js" | tr -d ' \n'; echo
 ID=$($K wywolaj execute_code '{"code":"return penpot.root.children.find(c => c.name.startsWith(\"Rejestr\")).id"}' | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["result"])')
 $K eksport "$ID" ekran.png
 "$SKILL_DIR/scripts/penpot-jednorazowy.sh" eksport wynik.penpot
-"$SKILL_DIR/scripts/penpot-jednorazowy.sh" stop
 python3 -I -c 'import struct; d=open("ekran.png","rb").read(24); print("png", struct.unpack(">II", d[16:24]))'
 python3 -I -c 'import zipfile; z=zipfile.ZipFile("wynik.penpot"); print("plik-penpot", any(n.startswith("files/") for n in z.namelist()))'
 # oczekiwane: "dzieci":2
