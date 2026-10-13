@@ -62,7 +62,7 @@ wskazuje zmienna `PARAKEET_MODEL`.
 ### Przepis 1. Tekst nagrania na stdout
 
 ```bash przepis
-echo 'Dzień dobry, zapraszamy do biura w Warszawie.' | piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
+echo 'Dzień dobry, zapraszamy do biura w Warszawie.' | piper -q --noise_scale 0 --noise_w 0 -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
 OMP_NUM_THREADS=4 parakeet --watki 4 mowa.wav 2>czas.txt
 cat czas.txt
 # oczekiwane: Warszawie
@@ -75,7 +75,7 @@ Model sam dodaje interpunkcję i wielkie litery; języka nie trzeba podawać.
 ### Przepis 2. Napisy SRT i JSON z czasami słów
 
 ```bash przepis
-echo 'Pierwsze zdanie lektora. Drugie zdanie jest trochę dłuższe i kończy nagranie.' | piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
+echo 'Pierwsze zdanie lektora. Drugie zdanie jest trochę dłuższe i kończy nagranie.' | piper -q --noise_scale 0 --noise_w 0 -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
 OMP_NUM_THREADS=4 parakeet --watki 4 -o wynik -f srt,json mowa.wav 2>/dev/null
 ls wynik
 head -2 wynik/mowa.srt
@@ -94,8 +94,8 @@ zdania, po `--max-s` sekundach albo po dwóch liniach po `--znaki` znaków.
 
 ```bash przepis
 P=/danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx
-echo 'Nagranie pierwsze.' | piper -q -m "$P" -f a.wav
-echo 'Film z dźwiękiem lektora.' | piper -q -m "$P" -f b.wav
+echo 'Nagranie pierwsze.' | piper -q --noise_scale 0 --noise_w 0 -m "$P" -f a.wav
+echo 'Film z dźwiękiem lektora.' | piper -q --noise_scale 0 --noise_w 0 -m "$P" -f b.wav
 ffmpeg -v error -f lavfi -i testsrc2=s=160x120:r=10 -i b.wav -shortest -c:v libx264 -c:a aac film.mp4
 OMP_NUM_THREADS=4 parakeet --watki 4 -o wynik -f txt a.wav film.mp4 2>log.txt
 cat wynik/film.txt
@@ -111,7 +111,7 @@ a nie w pętli.
 ### Przepis 4. Nagranie z szumem tła
 
 ```bash przepis
-echo 'Prosimy o kontakt mailowy albo telefoniczny.' | piper -q -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
+echo 'Prosimy o kontakt mailowy albo telefoniczny.' | piper -q --noise_scale 0 --noise_w 0 -m /danaco-nexus/danaco-programs/modele/piper/pl_PL-gosia-medium.onnx -f mowa.wav
 sox mowa.wav -p synth pinknoise vol 0.05 | sox -m mowa.wav - szum.wav
 OMP_NUM_THREADS=4 parakeet --watki 4 szum.wav 2>/dev/null
 # oczekiwane: telefoniczny
