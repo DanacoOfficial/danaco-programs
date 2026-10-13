@@ -56,9 +56,11 @@ wstest -m fuzzingclient -s spec.json > /dev/null 2>&1
 python3 -I "$SKILL_DIR/scripts/podsumuj-raport.py" raport/index.json
 # limit: 120
 # oczekiwane: odniesienie: 18 przypadków
-# oczekiwane: OK: 15
 # oczekiwane: niezaliczone: brak
 ```
+
+Podział między `OK` a `NON-STRICT` w grupach 2 i 3 zależy od czasu odpowiedzi serwera i zmienia się między
+przebiegami (np. 15 i 3 albo 16 i 2); o zgodności decyduje brak przypadków niezaliczonych.
 
 ### Wykluczenie przypadku i wybór grupy
 
