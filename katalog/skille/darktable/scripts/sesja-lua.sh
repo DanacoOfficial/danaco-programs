@@ -26,12 +26,24 @@ uruchom() {
   kill -TERM -- "-$grupa" 2>/dev/null || true
   wait "$grupa" 2>/dev/null || true
 }
-# darktable 5.x sporadycznie pada przy starcie (Segmentation fault po imporcie XMP); wtedy jedna ponowna próba.
+xmp_spis() {
+  local a
+  for a in "$@"; do if [ -d "$a" ]; then printf '%s\n' "$a"; else dirname -- "$a"; fi; done | sort -u \
+    | while IFS= read -r k; do find "$k" -maxdepth 1 -name '*.xmp' 2>/dev/null; done | sort
+}
+xmp_przed=$(xmp_spis "$@")
+# darktable 5.x sporadycznie pada przy starcie (Segmentation fault po imporcie XMP). Przerwana sesja zostawia
+# bazę i świeże pliki XMP, które przy ponownym imporcie potrafią wywołać tę samą awarię, dlatego jedna ponowna
+# próba startuje z czystą bazą i bez XMP utworzonych przez przerwaną sesję (wcześniejsze XMP zostają).
 for proba in 1 2; do
   uruchom "$@"
   [ -s "$wynik" ] && break
   grep -q 'Segmentation fault' "$konf/sesja.log" || break
-  [ "$proba" = 1 ] && echo "darktable padł przy starcie (Segmentation fault), ponowna próba" >&2
+  [ "$proba" = 2 ] && break
+  echo "darktable padł przy starcie (Segmentation fault), ponowna próba" >&2
+  rm -f "$konf"/library.db* "$konf"/data.db* "$konf"/darktablerc
+  comm -13 <(printf '%s\n' "$xmp_przed") <(xmp_spis "$@") \
+    | while IFS= read -r x; do [ -n "$x" ] && rm -f "$x"; done
 done
 if [ -s "$wynik" ]; then
   echo "sesja zakonczona, wynik: $wynik"
