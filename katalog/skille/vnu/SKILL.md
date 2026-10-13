@@ -89,8 +89,8 @@ vnu ostrzezenie.html 2> /dev/null && echo "bez --Werror: kod 0"
 vnu --Werror ostrzezenie.html 2> /dev/null || echo "z --Werror: kod $?"
 vnu --errors-only --filterfile "$SKILL_DIR/assets/wyjatki-przyklad.txt" "$SKILL_DIR/assets/bledna.html" 2> f.txt || grep -c ': error: ' f.txt
 P=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
-cp "$SKILL_DIR/assets/bledna.html" . && python3 -m http.server "$P" --bind 127.0.0.1 > /dev/null 2>&1 & SRV=$!
-trap 'kill $SRV' EXIT; sleep 1
+cp "$SKILL_DIR/assets/bledna.html" .
+python3 -m http.server "$P" --bind 127.0.0.1 > /dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null || true' EXIT; sleep 1
 vnu "http://127.0.0.1:$P/bledna.html" 2> u.txt || grep -o 'Forbidden host' u.txt
 curl -s "http://127.0.0.1:$P/bledna.html" > pobrana.html
 vnu --errors-only - < pobrana.html 2> s.txt || grep -c ': error: ' s.txt
