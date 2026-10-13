@@ -63,7 +63,7 @@ o 21:45 UTC.
 ## Przykład 3. „Czy zadania działają?” i fałszywy alarm
 
 **Odczyt.** Dwa alarmy zadań: `danaco-nexus-2-releases-intake.timer` („zakończyło się błędem 10 min temu”) i
-`danaco-zapis-kontrola.timer` („błąd 20 godz. temu, kod 1”).
+`danaco-programs-write-check.timer` („błąd 20 godz. temu, kod 1”).
 
 **Pierwsze zadanie.** `zadania.lista[]`: `wynik: "blad"`, ale `wynik_systemd: "exec-condition"`, `kod_wyjscia: null`.
 `systemctl show danaco-nexus-2-releases-intake.service -p Result` zwraca `Result=exec-condition`; dziennik:

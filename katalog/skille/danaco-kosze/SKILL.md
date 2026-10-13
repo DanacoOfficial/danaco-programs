@@ -1,8 +1,8 @@
 ---
 name: danaco-kosze
-description: "danaco-kosze: skrypt naprawczy kosza serwera danaco-nexus. Zakłada katalog /danaco-nexus/danaco-trash i przywraca mu właściciela root:admin oraz tryb 3770 (setgid utrzymuje grupę wpisów, sticky chroni cudze wpisy), z którego korzysta nakładka rm przenosząca usuwane pliki do kosza. Uruchamia go co 15 minut danaco-kosze.timer; ręcznie tylko jako root. Skrypt paczki sprawdza stan kosza bez roota. Sięgaj po ten skill przy zleceniach: rm zgłasza brak prawa zapisu do kosza, Permission denied przy usuwaniu, sprawdź konfigurację kosza, prawa kosza po zmianie właściciela katalogów, czy kosz jest zapisywalny dla kont admin i agent, kiedy kosz się opróżnia."
+description: "danaco-kosze: skrypt naprawczy kosza serwera danaco-nexus. Zakłada katalog /danaco-nexus/danaco-trash i przywraca mu właściciela root:admin oraz tryb 3770 (setgid utrzymuje grupę wpisów, sticky chroni cudze wpisy), z którego korzysta nakładka rm przenosząca usuwane pliki do kosza. Uruchamia go co 15 minut danaco-trash-permissions.timer; ręcznie tylko jako root. Skrypt paczki sprawdza stan kosza bez roota. Sięgaj po ten skill przy zleceniach: rm zgłasza brak prawa zapisu do kosza, Permission denied przy usuwaniu, sprawdź konfigurację kosza, prawa kosza po zmianie właściciela katalogów, czy kosz jest zapisywalny dla kont admin i agent, kiedy kosz się opróżnia."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
-compatibility: "danaco-nexus: /usr/local/sbin/danaco-kosze (naprawa przez sudo), odczyt stanu bez roota; pozostałe serwery: nie dotyczy"
+compatibility: "danaco-nexus: /usr/local/sbin/danaco-trash-permissions (naprawa przez sudo), odczyt stanu bez roota; pozostałe serwery: nie dotyczy"
 metadata:
   danaco-id: danaco-id-1224
   program: danaco-kosze
@@ -15,7 +15,7 @@ metadata:
 
 Na danaco-nexus `rm` jest nakładką (`/danaco-nexus/danaco-programs/bin/rm`), która nie kasuje plików,
 tylko przenosi je do kosza `/danaco-nexus/danaco-trash`, odwzorowując pełną ścieżkę źródłową. Kosz
-działa tylko wtedy, gdy ma właściwe prawa. `danaco-kosze` (`/usr/local/sbin/danaco-kosze`) to krótki,
+działa tylko wtedy, gdy ma właściwe prawa. `danaco-kosze` (`/usr/local/sbin/danaco-trash-permissions`) to krótki,
 idempotentny skrypt, który je przywraca:
 
 ```text
@@ -29,8 +29,8 @@ chmod 3770 /danaco-nexus/danaco-trash
 | właściciel | `root:admin` | konto człowieka (grupa `admin`) wrzuca wpisy |
 | tryb | `3770` = setgid + sticky + `rwxrwx---` | setgid: wpisy dziedziczą grupę; sticky: nie da się usunąć cudzego wpisu |
 | ACL | `user:agent:rwx` i domyślne ACL dla `agent` | konto `agent` (spoza grupy `admin`) też może wrzucać |
-| uruchamianie | `danaco-kosze.timer`: 2 min po starcie, potem co 15 min | prawa wracają same po przypadkowej zmianie |
-| opróżnianie | `danaco-kosz-czysc.timer` o 21:45 UTC: wpisy starsze niż 24 h | przed nocną kopią OVH o 22:00 |
+| uruchamianie | `danaco-trash-permissions.timer`: 2 min po starcie, potem co 15 min | prawa wracają same po przypadkowej zmianie |
+| opróżnianie | `danaco-trash-cleanup.timer` o 21:45 UTC: wpisy starsze niż 24 h | przed nocną kopią OVH o 22:00 |
 
 Skrypt nie ma opcji: każde wywołanie (także `--help`) wykonuje naprawę. Bez roota kończy się
 `Operation not permitted` i niczego nie zmienia.
@@ -74,7 +74,7 @@ bash $SKILL_DIR/scripts/sprawdz-kosz.sh
 ### Przepis 3: składnia skryptu i brak skutków bez roota
 
 ```bash przepis
-bash -n /usr/local/sbin/danaco-kosze && echo "składnia poprawna"
+bash -n /usr/local/sbin/danaco-trash-permissions && echo "składnia poprawna"
 danaco-kosze 2>&1 || echo "kod=$?"
 # oczekiwane: składnia poprawna
 # oczekiwane: Operation not permitted

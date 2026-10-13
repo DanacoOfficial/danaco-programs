@@ -64,7 +64,7 @@ systemctl is-system-running
 systemctl --failed --legend=no --plain
 ```
 
-Sprawdzone 10.10.2026: `degraded`, failed `danaco-zapis-kontrola.service`. Przyczynę podaje
+Sprawdzone 10.10.2026: `degraded`, failed `danaco-programs-write-check.service`. Przyczynę podaje
 `sudo journalctl -u danaco-zapis-kontrola -n 50 --no-pager`.
 
 ### Przepis 3. Najbliższe uruchomienia timerów

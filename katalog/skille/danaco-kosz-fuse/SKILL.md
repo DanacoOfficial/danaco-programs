@@ -43,7 +43,7 @@ Według sprawdzenia z 10 października 2026 warstwa FUSE nie jest wdrożona:
 - `/danaco-nexus/danaco-projects` to zwykły katalog, bez montażu `fuse.danaco-kosz` w `/proc/self/mounts`;
 - nie ma jednostki systemd montującej `danaco-kosz-fuse`;
 - `mount` nie pokazuje żadnego `fuse.danaco-kosz`;
-- działają tylko `danaco-kosz-czysc.timer` (codzienne czyszczenie) i `danaco-kosze.timer` (uzgadnianie koszy co
+- działają tylko `danaco-trash-cleanup.timer` (codzienne czyszczenie) i `danaco-trash-permissions.timer` (uzgadnianie koszy co
   15 minut).
 
 Wniosek praktyczny: na tym serwerze `find -delete`, `os.remove()` i `/usr/bin/rm` kasują bezpowrotnie. Ochronę
