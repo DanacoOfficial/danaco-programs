@@ -43,7 +43,7 @@ cp "$SKILL_DIR/assets/cel-probny.c" cel.c
 hfuzz-clang -O1 -g -fsanitize=address cel.c -o cel
 mkdir we && printf 'ABCDEFGHIJKL' > we/ziarno
 bash "$SKILL_DIR/scripts/fuzzuj.sh" ./cel we wyniki 30 2 > raport.txt || echo "kod=$?"
-grep -c "crashes_count:1" raport.txt
+grep -cE "crashes_count:[1-9]" raport.txt
 ls wyniki/awarie | grep -c SIGABRT
 ls we | wc -l
 # oczekiwane: kod=3
