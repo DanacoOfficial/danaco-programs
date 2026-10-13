@@ -23,7 +23,8 @@ równie często jak układ: blok z białym tłem na sztywno zepsuje stronę z ci
 | arkusze po kategorii | `zasoby/kategorie/arkusze/bloki/`: w każdej komórce miniatura jasna i ciemna obok siebie |
 
 Wartość `brak: blok bez ciemnego motywu` znaczy, że blok po przełączeniu na motyw ciemny pozostał głównie jasny (średnia jasność zrzutu powyżej 0,70):
-ma kolory wpisane na sztywno albo nie ma wariantów `dark:`. Ciemnej miniatury dla takiego bloku nie ma i nie generuje się jej na siłę.
+ma kolory wpisane na sztywno albo nie ma wariantów `dark:`. Od 13.10.2026 takie bloki (35) mają w indeksie ciemną miniaturę równą jasnej,
+bo w motywie ciemnym wyglądają tak samo; rozpoznasz je po identycznych plikach obu miniatur (`cmp`). Skrypt `podglad-motywow.sh` nadal zgłasza ten stan dla własnych sekcji.
 Wartość `blad: …` podaje przyczynę, dla której blok nie dał się wyrenderować (brak elementów potomnych, zależność, inny framework).
 
 ## Jak wybierać

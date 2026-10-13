@@ -153,22 +153,21 @@ bloki-ui szukaj --kategoria 404 --podkategoria React --limit 1 2> /dev/null | cu
 # oczekiwane: React
 ```
 
-Podgląd w obu motywach: indeks podaje miniaturę jasną i ciemną, blok bez ciemnego motywu kończy się kodem 1 i powodem, a skrypt `podglad-motywow.sh`
+Podgląd w obu motywach: indeks podaje miniaturę jasną i ciemną; blok bez wariantu ciemnego ma ciemną miniaturę równą jasnej, a skrypt `podglad-motywow.sh`
 robi zrzuty własnej sekcji w obu motywach i składa je obok siebie (`references/podglad-motywow.md`):
 
 ```bash przepis
 # limit: 300
 bloki-ui miniatura bloki-html-tailwind-4/footer/footer-wielki-znak --motyw oba > motywy.txt
 cut -f1 motywy.txt | paste -sd' '
-bloki-ui miniatura bloki-html-tailwind-4/pricing/pricing-trzy-plany --motyw ciemny 2> powod.txt || echo "kod=$?"
-grep -c 'brak: blok bez ciemnego motywu' powod.txt
+bloki-ui miniatura bloki-html-tailwind-4/pricing/pricing-trzy-plany --motyw oba > pricing.txt
+cmp -s "$(sed -n 1p pricing.txt | cut -f2)" "$(sed -n 2p pricing.txt | cut -f2)" && echo ciemny-rowny-jasnemu
 bloki-ui kopiuj bloki-html-tailwind-4/footer/footer-wielki-znak sekcje > /dev/null
 bash "$SKILL_DIR/scripts/podglad-motywow.sh" sekcje/bloki-html-tailwind-4-footer-footer-wielki-znak.html --katalog wynik > podglad.txt
 grep -c '^ciemny: .*-ciemny.png$' podglad.txt
 test -s wynik/bloki-html-tailwind-4-footer-footer-wielki-znak-motywy.png && echo arkusz-motywow
 # oczekiwane: jasny ciemny
-# oczekiwane: kod=1
-# oczekiwane: 1
+# oczekiwane: ciemny-rowny-jasnemu
 # oczekiwane: 1
 # oczekiwane: arkusz-motywow
 ```
@@ -192,10 +191,10 @@ test -s wynik/bloki-html-tailwind-4-footer-footer-wielki-znak-motywy.png && echo
   Zastępstwa: `references/katalog-bibliotek.md`.
 - Bloki HTML wymagają arkusza z `tailwindcss` (tokeny + `@source` katalogu z blokiem); skopiowany fragment bez arkusza to surowy tekst.
 - Bloki React wymagają komponentów, pakietów i funkcji projektu: `scripts/zaleznosci-bloku.py` policzy je przed wyborem.
-- Miniatur nie mają wszystkie biblioteki (`bloki-ui biblioteki`, ostatnia kolumna); brak miniatury nie dyskwalifikuje bloku.
-  Pola `podglad` i `podglad_ciemny` w indeksie podają przyczynę (`blad: …`, `brak: blok bez ciemnego motywu`). Od 13.10.2026 podglądy
+- Od 13.10.2026 miniaturę jasną i ciemną ma każdy blok z własnym wyglądem (`bloki-ui biblioteki`, ostatnia kolumna); bloki, których nie dało się
+  wyrenderować, usunięto z indeksu, a 29 opakowań bez własnego wyglądu ma w polach `podglad` i `podglad_ciemny` wartość `brak: nie-dotyczy, …`. Podglądy
   mają także bloki Astro, Qwik, Solid, React Native i przykłady Nuxt UI; komponent bez własnej treści pokazuje miniaturę swojego przykładu użycia.
-- Miniatura ciemna to nie dowód kontrastu: blok z `brak: blok bez ciemnego motywu` ma kolory na sztywno, a pomiar robi `podglad-bloku.sh --ciemny`.
+- Miniatura ciemna to nie dowód kontrastu: 35 bloków bez wariantu ciemnego (kolory na sztywno) ma ciemną miniaturę równą jasnej, a pomiar robi `podglad-bloku.sh --ciemny`.
 - Skanowanie `tailwindcss` zaczyna się od katalogu roboczego; uruchamiaj je w katalogu projektu, nie wyżej.
 - Zapis w katalogu programów (`indeksuj`, nowe biblioteki) wykonuje administrator.
 
