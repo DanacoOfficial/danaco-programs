@@ -58,7 +58,7 @@ metadata:
 ```bash przepis
 mkdir dane && seq 1 1000 > dane/raport.txt
 7z a -tzip -p'Haslo2026' -mem=AES256 paczka.zip dane >/dev/null
-7z l -slt -p'Haslo2026' paczka.zip | grep -m1 'Method'
+7z l -slt -p'Haslo2026' paczka.zip | grep -m1 'Method = AES'
 7z t -p'Haslo2026' paczka.zip | grep -o 'Everything is Ok'
 7z t -p'zle' paczka.zip < /dev/null > /dev/null 2>&1 || echo "zle-haslo-kod=$?"
 # oczekiwane: AES-256
@@ -83,7 +83,7 @@ mkdir tajne && echo umowa > tajne/umowa-klient.txt
 mkdir -p proj/src proj/node_modules && echo x > proj/src/a.js && echo y > proj/node_modules/m.js
 7z a -mx1 -mmt4 p.7z proj '-xr!node_modules' >/dev/null
 7z x p.7z -owynik -y >/dev/null && find wynik -type f
-head -c 300000 /dev/urandom > losowy.bin && 7z a -v100k tomy.7z losowy.bin >/dev/null && ls tomy.7z.* | wc -l
+head -c 400000 /dev/urandom > losowy.bin && 7z a -v100k tomy.7z losowy.bin >/dev/null && ls tomy.7z.* | wc -l
 # oczekiwane: wynik/proj/src/a.js
 # oczekiwane: 4
 ```
