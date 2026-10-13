@@ -69,7 +69,7 @@ printf '#include <cstdio>\n#include <string>\n#include <vector>\n#include <numer
 export VFS_MSVC="$PWD/vfs.yaml"
 bash "$SKILL_DIR/scripts/clang-cl-msvc.sh" /O2 /EHsc /MT witaj.cpp /Fewitaj.exe
 file witaj.exe
-trap 'wineserver -k 2> /dev/null || true' EXIT
+trap 'timeout 60 wineserver -w 2> /dev/null || true' EXIT
 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" timeout 200 env -u DISPLAY wine witaj.exe > wynik.txt 2>&1
 tr -d '\r' < wynik.txt
 # oczekiwane: PE32+ executable for MS Windows 6.00 (console), x86-64
