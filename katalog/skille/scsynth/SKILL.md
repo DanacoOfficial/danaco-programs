@@ -86,7 +86,7 @@ Skrypt demo definiuje piłokształtny syntezator z filtrem i panoramą oraz trzy
 ### Własna definicja: efekt przejścia „swish”
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/przyklad-swish.py
+python3 $SKILL_DIR/scripts/przyklady.py swish
 $SKILL_DIR/scripts/renderuj.sh swish.osc swish.wav
 # oczekiwane: długość: 1.00
 # oczekiwane: dźwięk: tak
@@ -98,7 +98,7 @@ Szum filtrowany przemiatanym filtrem RLPF z obwiednią sinusoidalną i ruchem z 
 ### Pułapka kolejności: efekt przed źródłem daje ciszę
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/przyklad-kolejnosc.py
+python3 $SKILL_DIR/scripts/przyklady.py kolejnosc
 $SKILL_DIR/scripts/renderuj.sh dobrze.osc dobrze.wav | tail -1
 $SKILL_DIR/scripts/renderuj.sh zle.osc zle.wav | tail -1 || true
 # oczekiwane: dźwięk: tak
@@ -113,7 +113,7 @@ za efektem, który czyta pustą szynę.
 ```bash przepis
 sox -n -r 48000 -c 2 we.wav synth 1 sine 440 vol 0.5 fade 0.01 1 0.3
 sox we.wav we-pad.wav pad 0 3
-python3 $SKILL_DIR/scripts/przyklad-poglos.py
+python3 $SKILL_DIR/scripts/przyklady.py poglos
 $SKILL_DIR/scripts/renderuj.sh poglos.osc wy.wav we-pad.wav 48000 2
 # oczekiwane: długość: 4.00
 # oczekiwane: dźwięk: tak
@@ -126,7 +126,7 @@ wysokość) — wcześniej `sox we.wav -r 48000 we48.wav`. `pad 0 3` zostawia mi
 ### Ocena miarami: długość, szczyt, RMS, cisza na początku i końcu
 
 ```bash przepis
-python3 $SKILL_DIR/scripts/przyklad-swish.py
+python3 $SKILL_DIR/scripts/przyklady.py swish
 $SKILL_DIR/scripts/renderuj.sh swish.osc swish.wav > /dev/null
 bash $SKILL_DIR/scripts/ocena-dzwieku.sh swish.wav efekt || true
 # oczekiwane: dlugosc 1.0
@@ -170,7 +170,7 @@ Gęste partytury (tysiące nakładających się nut) wymagają `-n 8192`; nuty z
 | `references/koncepcja-i-ocena-dzwieku.md` | projektujesz dźwięk z kodu: funkcja, kierunki, czasy dźwięków interfejsu, ocena miarą i widmem, poprawki |
 | `scripts/ocena-dzwieku.sh` | po renderze: szczyt, RMS, przesterowanie, DC, cisza na początku i końcu z uwagami |
 | `scripts/scsyndef.py` | zawsze przy budowie definicji i partytur; `python3 scsyndef.py demo.osc` zapisuje przykład |
-| `scripts/przyklad-swish.py`, `scripts/przyklad-kolejnosc.py`, `scripts/przyklad-poglos.py` | wzorce do przepisów w tym pliku; kopiuj i przerabiaj |
+| `scripts/przyklady.py` | wzorce do przepisów w tym pliku (`swish`, `kolejnosc`, `poglos`); kopiuj funkcję i przerabiaj |
 | `references/ugeny-spoza-biblioteki.md` | gdy potrzebny jest generator spoza API albo dźwięk wychodzi cichy lub niespodziewanie głośny: sprawdzone wejścia, ciche błędy |
 | `scripts/probuj-ugen.py` | próba jednego generatora z podanymi wejściami: render, RMS, kod 3 przy ciszy |
 | `scripts/renderuj.sh` | render partytury i pomiar wyniku (długość, szczyt, RMS, wykrycie ciszy) |

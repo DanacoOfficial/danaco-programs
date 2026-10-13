@@ -18,9 +18,10 @@ głównym i obcym.
 ## Struktura wyniku
 
 1. Nagłówek `# <dc:title grupy>` (bez tytułu: `# Dataset`).
-2. Wiersz informacyjny `> [!NOTE]` z tekstem `Described by [plik-metadanych](plik-metadanych)`.
+2. Wiersz informacyjny `> [!NOTE]` z tekstem `Described by` i odnośnikiem do pliku metadanych.
 3. Opis grupy (`dc:description`).
-4. Dla każdej tabeli sekcja `## Table [plik.csv](plik.csv)` z kotwicą `table-<nazwa bez kropki>`.
+4. Dla każdej tabeli sekcja `## Table` z odnośnikiem do pliku CSV tabeli i kotwicą
+   `table-<nazwa bez kropki>`.
    Opis tabeli (`dc:description`) jest akapitem; pozostałe właściwości, np. `dc:title` tabeli, tworzą
    tabelę `property | value` z odnośnikiem do słownika Dublin Core.
 5. Podsekcja `### Columns` z tabelą `Name/Property | Datatype | Description`: nazwa kolumny, typ
@@ -32,7 +33,7 @@ głównym i obcym.
 |---|---|
 | `dc:description` kolumny | tekst opisu (`Kwota brutto w PLN`) |
 | klucz główny | `Primary key` |
-| klucz obcy | `References [klienci.csv::id](#table-kliencicsv)` |
+| klucz obcy | `References` z odnośnikiem `klienci.csv::id` do kotwicy `#table-kliencicsv` |
 | opis i klucz razem | opis, `<br>`, adnotacja klucza (`Identyfikator klienta<br>Primary key`) |
 | brak opisu i kluczy | pusta komórka |
 
@@ -52,8 +53,8 @@ jq '. + {"dc:title": "Sklep", "dc:description": "Klienci i zamówienia"}
 ```
 
 Polecenie czyta tylko metadane i nie otwiera danych: dla `url` wskazującego nieistniejący plik CSV opis
-powstaje, ale nagłówek tabeli ma postać `Table nieistnieje.csv` bez odnośnika (z istniejącym plikiem:
-`Table [klienci.csv](klienci.csv)`).
+powstaje, ale nagłówek tabeli ma postać `Table nieistnieje.csv` bez odnośnika (z istniejącym plikiem
+nazwa w nagłówku jest odnośnikiem do pliku, np. `klienci.csv`).
 
 ## Błędy
 

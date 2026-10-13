@@ -43,7 +43,7 @@ przesunięcie DC oraz ciszę na początku i końcu, z uwagami. Zmierzone w tej p
 
 | Dźwięk | Wynik |
 |---|---|
-| przejście „swish” (`przyklad-swish.py`), 1,0 s | szczyt −5,6 dBFS, RMS −21,4 dBFS; cisza na początku 0,10 s wynika z narastania obwiedni i jest zamierzona |
+| przejście „swish” (`przyklady.py swish`), 1,0 s | szczyt −5,6 dBFS, RMS −21,4 dBFS; cisza na początku 0,10 s wynika z narastania obwiedni i jest zamierzona |
 | akord arpeggio z biblioteki, 2,5 s | szczyt −17,3 dBFS, RMS −34,7 dBFS: uwaga „zbyt cichy”, dźwięk wymaga podniesienia poziomu (parametr `amp`) |
 
 Widmo pokazuje to, czego liczby nie pokazują: `sox wynik.wav -n spectrogram -x 500 -y 200 -o widmo.png` i obejrzyj obraz.
