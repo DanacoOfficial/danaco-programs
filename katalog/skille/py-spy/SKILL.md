@@ -170,7 +170,7 @@ def praca(n):
     return sum(i * i for i in range(n))
 if __name__ == "__main__":
     with Pool(3) as p:
-        print(sum(p.map(praca, [2_000_000] * 6)))
+        print(sum(p.map(praca, [8_000_000] * 6)))
 EOF
 py-spy record -s -f speedscope -o pula.json -- python3 pula.py >/dev/null 2>&1 || true
 python3 -c "import json; d=json.load(open('pula.json')); print(len(d['profiles']), 'profili;', 'praca' in str(d['shared']))"
@@ -178,7 +178,8 @@ python3 -c "import json; d=json.load(open('pula.json')); print(len(d['profiles']
 ```
 
 Z `-s` każdy proces roboczy puli ma własny profil (wątek w speedscope); bez `-s` widać tylko proces
-nadrzędny czekający na wyniki. Plik `.json` otwiera speedscope (aplikacja przeglądarkowa, plik lokalny).
+nadrzędny czekający na wyniki. py-spy wykrywa nowe podprocesy okresowo, więc proces roboczy żyjący
+krócej niż sekundę może nie trafić do profilu (zwłaszcza na obciążonym serwerze). Plik `.json` otwiera speedscope (aplikacja przeglądarkowa, plik lokalny).
 
 ### Przepis 6: co py-spy potrafi w tej wersji
 
