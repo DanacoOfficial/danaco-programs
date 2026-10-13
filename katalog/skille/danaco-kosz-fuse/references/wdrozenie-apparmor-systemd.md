@@ -76,7 +76,7 @@ pusty punkt montażu w `/tmp/**`; źródło i kosz mogą leżeć gdzie indziej, 
 
 - `danaco-trash-permissions.timer` (co 15 minut) uruchamia `/usr/local/sbin/danaco-trash-permissions`: zakłada `/danaco-nexus/danaco-trash` z prawami
   `root:admin 3770` (setgid grupy, sticky: nikt nie skasuje cudzego wpisu) oraz katalogi projektów.
-- `danaco-trash-cleanup.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-kosz-czysc`: kasuje wpisy leżące w
+- `danaco-trash-cleanup.timer` (codziennie) uruchamia `/usr/local/sbin/danaco-trash-cleanup`: kasuje wpisy leżące w
   koszu ponad dobę (`find -ctime +0`, decyzja właściciela z 29 września 2026).
 - Program tylko przenosi. Nie ma wbudowanego czyszczenia starych wpisów, więc polityka retencji to osobny
   mechanizm; bez niego `/danaco-nexus/danaco-trash` rośnie bez ograniczeń.
