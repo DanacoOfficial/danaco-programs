@@ -1,6 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/podglad-i-arkusz.md
+temat: "Podgląd i arkusz"
+---
+
 # Podgląd i arkusz
 
-Kiedy czytać: oglądasz arkusz podglądu po zapisie albo hook odrzucił `pobierz`. Plik opisuje, co usługa podglądu składa dla
+Kiedy czytać ten plik: oglądasz arkusz podglądu po zapisie albo hook odrzucił `pobierz`. Plik opisuje, co usługa podglądu składa dla
 każdego profilu, co na arkuszu oceniać i jak działa obowiązek obejrzenia.
 
 ## Jak działa pętla
@@ -64,3 +72,8 @@ jest wystarczający, podejmujesz według zlecenia i skilla programu (`apca-kontr
 | pokazanie właścicielowi starego arkusza | pokazany stan inny niż zapisany | po każdej zmianie pobierz arkusz ponownie |
 | `pobierz` zaraz po zapisie, zanim arkusz się odświeży | arkusz poprzedniej wersji | poczekaj na nowy `arkusz_id` (`arkusz --stan`) i obejrzyj go |
 | zrzut `ekran` zamiast arkusza | brak oceny maszynowej i wymaganych rozmiarów | `ekran` służy do sterowania i diagnozy okna, arkusz do oceny |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/podglad-i-arkusz.md`
