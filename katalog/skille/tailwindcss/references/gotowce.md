@@ -17,8 +17,8 @@ treść i poprawki z pomiaru, a nie wymyślanie od nowa siatki cennika.
 
 | Potrzeba | Program | Skala | Co dostajesz |
 |---|---|---|---|
-| pojedyncza sekcja lub komponent w HTML + Tailwind, React, Vue, Svelte | `bloki-ui` | 13 405 bloków, 45 bibliotek, bez sieci | kod do skopiowania (`szukaj`, `pokaz`, `kopiuj`) |
-| sekcje spójne w jednym systemie, motywy, presety branżowe, typy podstron, szablony | `danaco-web-katalog` | Kit: 261 sekcji, 51 motywów, 12 presetów, 65 typów podstron; kolekcja: 816 szablonów, 11 327 bloków | opisy, `props`, **zrzuty ekranu** w trybach jasny i ciemny, na komputerze i telefonie |
+| pojedyncza sekcja lub komponent w HTML + Tailwind, React, Vue, Svelte | `bloki-ui` | 12 814 bloków, 45 bibliotek, bez sieci | kod do skopiowania (`szukaj`, `pokaz`, `kopiuj`) |
+| sekcje spójne w jednym systemie, motywy, presety branżowe, typy podstron, szablony | `danaco-web-katalog` | Kit: 261 sekcji, 51 motywów, 12 presetów, 65 typów podstron; kolekcja: 744 szablony, 10 766 bloków | opisy, `props`, **zrzuty ekranu** w trybach jasny i ciemny, na komputerze i telefonie |
 | komponenty React (przyciski, formularze, okna) | `shadcn` | rejestr shadcn/ui | kod w `src/components/ui` projektu |
 | motyw kolorystyczny komponentów | `motyw-shadcn` | 42 presety | zmienne CSS jasne i ciemne w `@theme inline` |
 | system projektowy istniejącej strony wzorcowej lub klienta | `dembrandt`, `designlang` | dowolny adres | tokeny (kolory z rolami, typografia, odstępy, cienie) do `@theme` |

@@ -19,7 +19,7 @@ motyw do branży i marki klienta albo przygotowujesz witrynę z presetu do oddan
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | własny system Astro i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 900 szablonów stron i 11 313 bloków z 43 bibliotek (przestarzałe zestawy usunięto 10.10.2026) |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 744 szablony stron i 10 766 bloków z 43 bibliotek (przestarzałe zestawy usunięto 10.10.2026) |
 
 Cechy sekcji Kitu: sekcje nie znają motywu (znają tylko tokeny), mają schemat Zod, przykładowe dane po
 polsku, działają bez JavaScriptu i spełniają WCAG 2.2 AA (kontrakt: `kit/KONTRAKT.md`).

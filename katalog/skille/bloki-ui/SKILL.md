@@ -1,6 +1,6 @@
 ---
 name: bloki-ui
-description: "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 13 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy doboru bloku do koncepcji marki, przerabiania gotowca na tokeny marki, pętli wzroku ze zrzutami w trzech szerokościach i progów jakości. Używaj zawsze, gdy zadanie dotyczy sekcji strony, cennika, hero, stopki, szablonu albo komponentu z gotowego kodu, także gdy użytkownik nie wymienia bloki-ui."
+description: "Start strony i interfejsu od profesjonalnych gotowców zamiast od zera: wyszukuje, pokazuje na arkuszach miniatur i kopiuje bloki (hero, cennik, FAQ, stopka, logowanie, panel) z 12,8 tys. pozycji w 45 aktualnych bibliotekach (HTML z Tailwind 4, React z shadcn, Vue, Svelte, Astro), a paczka uczy doboru bloku do koncepcji marki, przerabiania gotowca na tokeny marki, pętli wzroku ze zrzutami w trzech szerokościach i progów jakości. Używaj zawsze, gdy zadanie dotyczy sekcji strony, cennika, hero, stopki, szablonu albo komponentu z gotowego kodu, także gdy użytkownik nie wymienia bloki-ui."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -13,8 +13,8 @@ metadata:
 
 # bloki-ui — gotowce zamiast pustej kartki
 
-`bloki-ui` przeszukuje indeks `zasoby/web/bloki-ui/indeks.tsv` (13 391 bloków i komponentów w 45 bibliotekach, w tym 15 bloków HTML
-Danaco i miniatury kilkuset bloków) i kopiuje wybrany plik do projektu. Ta paczka uczy więcej niż obsługi: **jak z gotowca zrobić
+`bloki-ui` przeszukuje indeks `zasoby/web/bloki-ui/indeks.tsv` (12 814 bloków i komponentów w 45 bibliotekach, w tym 15 bloków HTML
+Danaco; miniatury jasne i ciemne ma każdy blok z własnym wyglądem (bez miniatury jest tylko 29 opakowań bez własnego wyglądu), liczby podaje `bloki-ui biblioteki`) i kopiuje wybrany plik do projektu. Ta paczka uczy więcej niż obsługi: **jak z gotowca zrobić
 stronę z ideą**. Model zwykle kopiuje pierwszy wynik, zostawia angielski tekst i cudze kolory, a efekt ogłasza gotowym. Gotowiec jest
 półproduktem: daje rytm odstępów, proporcje i stany; koncepcję, treść, tokeny marki i pomiar dokładasz Ty.
 
@@ -193,8 +193,8 @@ test -s wynik/bloki-html-tailwind-4-footer-footer-wielki-znak-motywy.png && echo
 - Bloki HTML wymagają arkusza z `tailwindcss` (tokeny + `@source` katalogu z blokiem); skopiowany fragment bez arkusza to surowy tekst.
 - Bloki React wymagają komponentów, pakietów i funkcji projektu: `scripts/zaleznosci-bloku.py` policzy je przed wyborem.
 - Miniatur nie mają wszystkie biblioteki (`bloki-ui biblioteki`, ostatnia kolumna); brak miniatury nie dyskwalifikuje bloku.
-  Pola `podglad` i `podglad_ciemny` w indeksie podają przyczynę (`blad: …`, `brak: blok bez ciemnego motywu`); bloki Astro, Qwik, Solid,
-  React Native i przykłady Nuxt UI nie mają podglądów, bo harness podglądu ich nie renderuje.
+  Pola `podglad` i `podglad_ciemny` w indeksie podają przyczynę (`blad: …`, `brak: blok bez ciemnego motywu`). Od 13.10.2026 podglądy
+  mają także bloki Astro, Qwik, Solid, React Native i przykłady Nuxt UI; komponent bez własnej treści pokazuje miniaturę swojego przykładu użycia.
 - Miniatura ciemna to nie dowód kontrastu: blok z `brak: blok bez ciemnego motywu` ma kolory na sztywno, a pomiar robi `podglad-bloku.sh --ciemny`.
 - Skanowanie `tailwindcss` zaczyna się od katalogu roboczego; uruchamiaj je w katalogu projektu, nie wyżej.
 - Zapis w katalogu programów (`indeksuj`, nowe biblioteki) wykonuje administrator.
