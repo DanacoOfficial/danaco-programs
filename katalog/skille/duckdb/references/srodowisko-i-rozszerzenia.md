@@ -52,6 +52,9 @@ LOAD spatial;
 ```
 
 `INSTALL` pobiera rozszerzenie z sieci do katalogu z nakładki (`XDG_CACHE_HOME/duckdb/extensions`).
+Rozszerzenia oznaczone wyżej jako zainstalowane leżą we wspólnym katalogu tylko do odczytu
+`/danaco-nexus/danaco-programs/kod/duckdb/rozszerzenia`; nakładka dokopiowuje brakujące do katalogu
+konta przy każdym uruchomieniu, więc działają bez sieci na każdym koncie.
 Bez dostępu do sieci instalacja się nie uda. Instalację wykonaj raz; potem rozszerzenie ładuje się z
 pamięci podręcznej. Nie instaluj rozszerzeń bez potrzeby zlecenia.
 
