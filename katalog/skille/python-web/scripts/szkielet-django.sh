@@ -13,22 +13,31 @@ python-web manage.py startapp sklep
 mkdir -p static
 python3 - <<'PY'
 import re, pathlib
+
+
+def zamien(tekst, wzor, nowy, plik):
+    wynik, ile = re.subn(wzor, nowy, tekst, count=1, flags=re.M)
+    if not ile:
+        raise SystemExit(f"{plik}: nie znaleziono {wzor!r} (zmieniony szablon Django?)")
+    return wynik
+
+
 p = pathlib.Path("konfig/settings.py")
 t = p.read_text()
-t = re.sub(r"SECRET_KEY = .*", 'SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]', t)
-t = re.sub(r"DEBUG = .*", 'DEBUG = os.environ.get("DJANGO_DEBUG") == "1"', t)
-t = re.sub(r"ALLOWED_HOSTS = .*", 'ALLOWED_HOSTS = os.environ.get("DJANGO_HOSTS", "localhost,127.0.0.1").split(",")', t)
-t = t.replace("from pathlib import Path", "import os\nfrom pathlib import Path", 1)
-t = t.replace("'django.contrib.staticfiles',", "'django.contrib.staticfiles',\n    'sklep',", 1)
-t = t.replace("'django.middleware.security.SecurityMiddleware',", "'django.middleware.security.SecurityMiddleware',\n    'whitenoise.middleware.WhiteNoiseMiddleware',", 1)
-t = re.sub(r"LANGUAGE_CODE = .*", 'LANGUAGE_CODE = "pl"', t)
-t = re.sub(r"TIME_ZONE = .*", 'TIME_ZONE = "Europe/Warsaw"', t)
+t = zamien(t, r"^SECRET_KEY = .*", 'SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]', p)
+t = zamien(t, r"^DEBUG = .*", 'DEBUG = os.environ.get("DJANGO_DEBUG") == "1"', p)
+t = zamien(t, r"^ALLOWED_HOSTS = .*", 'ALLOWED_HOSTS = os.environ.get("DJANGO_HOSTS", "localhost,127.0.0.1").split(",")', p)
+t = zamien(t, r"^from pathlib import Path", "import os\nfrom pathlib import Path", p)
+t = zamien(t, r"^(\s*)([\"'])django\.contrib\.staticfiles\2,", r'\g<0>\n\1"sklep",', p)
+t = zamien(t, r"^(\s*)([\"'])django\.middleware\.security\.SecurityMiddleware\2,", r'\g<0>\n\1"whitenoise.middleware.WhiteNoiseMiddleware",', p)
+t = zamien(t, r"^LANGUAGE_CODE = .*", 'LANGUAGE_CODE = "pl"', p)
+t = zamien(t, r"^TIME_ZONE = .*", 'TIME_ZONE = "Europe/Warsaw"', p)
 t += '\nSTATIC_ROOT = BASE_DIR / "static"\n'
 p.write_text(t)
 u = pathlib.Path("konfig/urls.py")
 t = u.read_text()
-t = t.replace("from django.urls import path", "from django.urls import path\nfrom sklep.api import api", 1)
-t = t.replace("path('admin/', admin.site.urls),", "path('admin/', admin.site.urls),\n    path('api/', api.urls),", 1)
+t = zamien(t, r"^from django\.urls import path$", "from django.urls import path\nfrom sklep.api import api", u)
+t = zamien(t, r"^(\s*)path\(([\"'])admin/\2, admin\.site\.urls\),", r'\g<0>\n\1path("api/", api.urls),', u)
 u.write_text(t)
 PY
 cat > sklep/models.py <<'PY'
