@@ -1,6 +1,10 @@
 #!/bin/sh
 # lazygit: bez -ucd program zakłada pusty ~/.config/lazygit, a ~ jest zamknięty do zapisu; nakładka podaje katalog konfiguracji konta.
+# Podpolecenie (np. completion) musi być pierwszym argumentem, więc wtedy -ucd nie jest dokładane.
 . /danaco-nexus/danaco-programs/bin/.zapis-konta.sh
+case "${1:-}" in
+  completion) exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit "$@" ;;
+esac
 for a in "$@"; do
   case "$a" in
     -ucd|--use-config-dir|-ucd=*|--use-config-dir=*) exec /danaco-nexus/danaco-programs/kod/narzedzia/lazygit/lazygit "$@" ;;

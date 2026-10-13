@@ -29,14 +29,15 @@ i wypisuje rozmiar przed i po. Zysk daje kompresja ZIP — eksport Bodymovin jes
 
 | Wejście | JSON razem | `.lottie` |
 |---|---|---|
-| 2 animacje z `skia-unity-samples` | 483 644 B | 63 909 B |
-| 5 animacji z `skia-unity-samples` | 1 262 420 B | 146 662 B |
+| 2 animacje przycisku z `skia-unity-samples` | 2 023 540 B | 849 258 B |
+| 1 animacja przycisku | 1 012 012 B | 424 843 B |
 | 1 mała animacja (kilkaset bajtów) | 461 B | 512 B — większy |
 
 - Pakuj, gdy animacje trafiają do aplikacji jako pliki albo na serwer bez kompresji HTTP, gdy jest
   ich kilka ładowanych razem, albo gdy Lottie ma obrazy rastrowe.
-- Nie pakuj pojedynczej animacji serwowanej przez WWW z gzip lub brotli — sam `0.json` (302 826 B)
-  po `gzip -9` ma ok. 36 KB, podobnie jak w paczce.
+- Pojedyncza animacja serwowana przez WWW z gzip lub brotli zyskuje na paczce niewiele — animacja
+  przycisku (1 012 012 B) po `gzip -9` ma 525 677 B, w paczce 424 843 B, a odtwarzacz musi wtedy
+  obsługiwać dotLottie.
 - Odtwarzacz musi obsługiwać dotLottie (`@lottiefiles/dotlottie-web`, `dotlottie-player`); samo
   `lottie-web` nie czyta `.lottie`.
 
@@ -46,10 +47,10 @@ i wypisuje rozmiar przed i po. Zysk daje kompresja ZIP — eksport Bodymovin jes
 
 ```bash przepis
 L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples
-cp "$L/0.json" sukces.json; cp "$L/1.json" blad.json
+cp "$L/Button_Check__1_.json" sukces.json; cp "$L/Button_Check__1__1__1.json" blad.json
 lottie-pakuj sukces.json blad.json -o stany.lottie
 unzip -p stany.lottie manifest.json
-# oczekiwane: stany.lottie: 2 animacji, 63909 B (JSON razem 483644 B)
+# oczekiwane: stany.lottie: 2 animacji, 849258 B (JSON razem 2023540 B)
 # oczekiwane: "animations":[{"id":"sukces"},{"id":"blad"}]
 ```
 
@@ -59,8 +60,8 @@ animację (`sukces`, `blad`, `ladowanie`).
 ### Paczka czytana bez strat
 
 ```bash przepis
-L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples
-cp "$L/10.json" ikona.json
+L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/compottie-samples
+cp "$L/checkmark.json" ikona.json
 lottie-pakuj ikona.json -o ikona.lottie >/dev/null
 mkdir rozpakowane && unzip -q ikona.lottie -d rozpakowane
 python3 -c "import json,sys; a=json.load(open('ikona.json')); b=json.load(open('rozpakowane/a/ikona.json')); print('treść zgodna' if a==b else 'różnica')"
@@ -80,11 +81,11 @@ lottie-pakuj kropka.json -o kropka.lottie >/dev/null
 
 ```bash przepis
 L=/danaco-nexus/danaco-programs/zasoby/motion/lottie/skia-unity-samples
-cp "$L/0.json" sukces.json
+cp "$L/Button_Check__1_.json" sukces.json
 lottie-pakuj sukces.json -o p.lottie >/dev/null
 env -u DISPLAY anim-klatki p.lottie -o kontrola -r 128x128 -t 0.5
 ls kontrola
-# oczekiwane: {"klatek":180,"czas_s":3}
+# oczekiwane: {"klatek":91,
 # oczekiwane: klatka_0000.png
 ```
 
@@ -99,6 +100,7 @@ ls kontrola
 | aplikacja nie znajduje animacji | identyfikator = nazwa pliku | nazwij pliki jak identyfikatory w kodzie |
 | SVG lub GIF na wejściu odrzucony | program przyjmuje tylko Lottie JSON | konwersja `lottie-convert` albo `glaxnimate` |
 | pusty plik `.lottie` z glaxnimate | eksport glaxnimate do dotLottie | pakuj tym programem |
+| sekcja `fonts` w `a/ID.json` inna niż w źródle | osadzone kroje trafiają do katalogu `f/` paczki | zamierzone; porównuj animację bez `fonts` albo plik wektorowy bez krojów |
 
 ---
 
