@@ -64,11 +64,11 @@ sh "$SKILL_DIR/scripts/faktura-php.sh" > /dev/null
 phpstan analyse -l 5 --no-progress --error-format=raw src 2>/dev/null > bledy.txt || echo "kod $?"
 sed 's#.*/src/#src/#' bledy.txt
 # oczekiwane: kod 1
-# oczekiwane: src/Faktura.php:21:Method App\Faktura::pozycja() should return array but returns float|null. [identifier=return.type]
-# oczekiwane: src/Faktura.php:26:Call to an undefined method App\Faktura::sumaa(). [identifier=method.notFound]
+# oczekiwane: src/Faktura.php:21:Method App\Faktura::pozycja() should return array but returns float|null.
+# oczekiwane: src/Faktura.php:26:Call to an undefined method App\Faktura::sumaa().
 ```
 
-`raw` daje jeden błąd w wierszu (`plik:wiersz:komunikat [identifier=…]`), `json` — liczby i listę
+`raw` daje jeden błąd w wierszu (`plik:wiersz:komunikat`; identyfikator błędu tylko w `json` jako `identifier`), `json` — liczby i listę
 do raportu, `github` i `checkstyle` — adnotacje w CI.
 
 ### Linia bazowa dla odziedziczonego kodu

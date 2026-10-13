@@ -11,7 +11,7 @@ katalog="$2"
 port="$3"
 case "$akcja" in
   start)
-    if [ "${#katalog}" -gt 85 ]; then
+    if [ "${#katalog}" -gt 92 ]; then
       echo "klaster-probny.sh: ścieżka $katalog jest za długa na gniazdo (limit 107 bajtów)" >&2
       exit 65
     fi
