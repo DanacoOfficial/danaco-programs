@@ -514,7 +514,7 @@ def tool_list(arg: dict) -> str:
 
 
 VMS_INTRO = (
-    "Maszyny wirtualne (strefy, polecenie `{command} <strefa> <operacja>`): każda sesja startuje "
+    "Maszyny wirtualne (pule vm-pool, polecenie `{command} <pula> <operacja>`): każda sesja startuje "
     "z czystego wzorca i po `stop` znika cała — wyniki pobierasz wcześniej; gniazda i kolejka z priorytetami "
     "({queue}). Szczegóły maszyny (programy we wzorcu i braki, dostęp, limity) daje narzędzie `vm`. "
     "Przed wejściem na maszynę (start i każda operacja poza `status`) obowiązkowo przeczytaj w tej sesji jej "
@@ -573,7 +573,7 @@ def group_line(name: str, zones: list[str], machines: dict) -> str:
     m = machines[zones[0]]
     listing = "; ".join(f"{z}" + (f" (profile {', '.join(machines[z]['profile'])})" if machines[z].get("profile") else "")
                         for z in zones)
-    return (f"- {name} — {m.get('system', '')}, strefy: {listing}, po {m.get('gniazda', '?')} gniazda, "
+    return (f"- {name} — {m.get('system', '')}, pule: {listing}, po {m.get('gniazda', '?')} gniazda, "
             f"skill `{m.get('skill')}`: {m.get('opis', '')}")
 
 
@@ -628,7 +628,7 @@ def vm_details(data: dict, zone: str) -> str:
 def tool_vms(arg: dict) -> str:
     INDEX.refresh()
     text = vms_listing(load_vms())
-    return with_warning(text or "Katalog nie ma wykazu maszyn (vms.json) — strefy nie są tu opisane.")
+    return with_warning(text or "Katalog nie ma wykazu maszyn (vms.json) — pule nie są tu opisane.")
 
 
 def zones_named(data: dict, name: str) -> tuple[str, list[str]]:
@@ -647,7 +647,7 @@ def zones_named(data: dict, name: str) -> tuple[str, list[str]]:
 def group_details(data: dict, name: str, zones: list[str]) -> str:
     """Wspólna nazwa stref: wiersz każdej strefy (rodzaj, profile, gniazda), potem pełny wykaz pierwszej z nich."""
     machines = data["maszyny"]
-    lines = [f"Wspólna nazwa `{name}` obejmuje strefy:"]
+    lines = [f"Wspólna nazwa `{name}` obejmuje pule:"]
     lines += [f"- {z}: {machines[z].get('rodzaj') or machines[z].get('system', '')}"
               + (f", profile {', '.join(machines[z]['profile'])}" if machines[z].get("profile") else "")
               + f", {machines[z].get('gniazda', '?')} gniazda" for z in zones]
