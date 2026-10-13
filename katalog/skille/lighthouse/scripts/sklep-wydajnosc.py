@@ -6,7 +6,8 @@
 """Zakłada w KATALOG/przed i KATALOG/po dwie wersje tej samej strony sklepu do pętli
 „zmierz, popraw, zmierz”. Wersja przed ma trzy typowe wady, każda psuje inną metrykę:
   LCP  zdjęcie główne 1100x520 (ok. 1,7 MB, szum) bez wymiarów, priorytetu i formatu skrótowego
-  CLS  pasek informacyjny wstawiany skryptem nad treścią po 3,5 s (po pierwszym malowaniu) bez zarezerwowanego miejsca
+  CLS  pasek informacyjny wstawiany skryptem nad treścią w drugiej klatce po DOMContentLoaded (po pierwszym
+       malowaniu, przed load, więc zawsze w oknie pomiaru) bez zarezerwowanego miejsca
   TBT  obliczenie ok. 450 ms w jednym zadaniu po pierwszym malowaniu
 Wersja po ma te same treść i wygląd: małe zdjęcie z wymiarami i fetchpriority, miejsce na pasek
 zarezerwowane w CSS, praca skryptu pocięta na porcje po 8 ms (przy dławieniu procesora 4x to 32 ms, poniżej progu 50 ms długiego zadania).
@@ -52,8 +53,9 @@ h1{font-size:clamp(1.8rem,5vw,3rem);margin:1.5rem 0 .5rem}
 """
 
 SKRYPT_PRZED = """<script>
-setTimeout(function(){var p=document.createElement('div');p.className='pasek';
-p.textContent='Darmowa dostawa od 200 zł';document.body.insertBefore(p,document.body.firstChild)},3500);
+addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){
+var p=document.createElement('div');p.className='pasek';
+p.textContent='Darmowa dostawa od 200 zł';document.body.insertBefore(p,document.body.firstChild)})})});
 setTimeout(function(){var k=Date.now()+450;while(Date.now()<k){}},1500);
 </script>"""
 
@@ -62,7 +64,7 @@ SKRYPT_PO = """<script defer>
 if(licznik<20){setTimeout(function(){porcja(licznik+1)},0)}})(0);
 </script>"""
 
-CSS_PASEK = ".pasek{background:var(--akcent);color:#fff;padding:.75rem 1rem;text-align:center;font:600 .95rem system-ui,sans-serif}"
+CSS_PASEK = ".pasek{background:var(--akcent);color:#fff;padding:3rem 1rem;text-align:center;font:600 .95rem system-ui,sans-serif}"
 
 
 def zapisz_png(sciezka, szer, wys, szum):
@@ -91,7 +93,7 @@ def zaloz(katalog, wersja):
         wymiary = "" if przed else ' width="160" height="120" loading="lazy"'
         karty.append(f'<div class="karta"><img src="{plik}" alt="{nazwa}"{wymiary}><p>{nazwa}</p></div>')
     html = STRONA % {
-        "miejsce": CSS_PASEK if przed else CSS_PASEK + "\n.rezerwa{min-height:2.9rem}",
+        "miejsce": CSS_PASEK if przed else CSS_PASEK + "\n.rezerwa{min-height:7.5rem}",
         "proporcje": "height:auto" if przed else "aspect-ratio:1100/520;height:auto",
         "skrypt_glowa": SKRYPT_PRZED if przed else "",
         "pasek_stale": "" if przed else '<div class="pasek rezerwa">Darmowa dostawa od 200 zł</div>',
