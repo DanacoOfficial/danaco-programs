@@ -102,16 +102,20 @@ takie wyciszenie to dług; linia bazowa zostawia kod czysty.
 ### Przepis 4: pakiety projektu z jego środowiska
 
 ```bash przepis
-python3 -m venv --without-pip .venv
-SP=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+python3 -m venv --without-pip srodowisko
+SP=$(srodowisko/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
 mkdir -p "$SP/rabaty" && : > "$SP/rabaty/py.typed"
 printf 'def licz(c: float) -> float:\n    return c * 0.9\n' > "$SP/rabaty/__init__.py"
 printf 'from rabaty import licz\n\nwynik: str = licz(10.0)\n' > app.py
 pyrefly check --preset default app.py 2>&1 | grep -E 'ERROR' || true
-pyrefly check --preset default --python-interpreter-path .venv/bin/python app.py 2>&1 | grep -E 'ERROR' || true
+pyrefly check --preset default --python-interpreter-path srodowisko/bin/python app.py 2>&1 | grep -E 'ERROR' || true
 # oczekiwane: Cannot find module `rabaty` [missing-import]
 # oczekiwane: `float` is not assignable to `str` [bad-assignment]
 ```
+
+Środowisko o nazwie `.venv` (albo `venv`) w katalogu projektu pyrefly 1.3 znajduje sam — wtedy oba
+polecenia dają już błąd typu. Środowisko w innym miejscu albo o innej nazwie trzeba wskazać
+`--python-interpreter-path`.
 
 ### Przepis 5: fragment kodu i raport JSON
 
