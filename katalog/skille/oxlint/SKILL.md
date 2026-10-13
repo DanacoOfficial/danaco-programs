@@ -66,11 +66,12 @@ więc nadaje się na pierwszy filtr w haku i bramce.
 printf 'const a = 1;\nif (a == NaN) { debugger; }\nlet u = 2;\n' > a.js
 oxlint a.js; echo "domyslnie kod=$?"
 oxlint --deny-warnings a.js > /dev/null || echo "bramka kod=$?"
-oxlint -A all -D no-debugger a.js || true
+oxlint -A all -D no-debugger a.js || echo "jedna regula kod=$?"
 # oczekiwane: eslint(use-isnan)
 # oczekiwane: domyslnie kod=0
 # oczekiwane: bramka kod=1
-# oczekiwane: error eslint(no-debugger)
+# oczekiwane: Found 0 warnings and 1 error.
+# oczekiwane: jedna regula kod=1
 ```
 
 ### Przepis 2: konfiguracja projektu i wyciszenie
@@ -81,8 +82,8 @@ printf 'debugger;\n' > dist/bundle.js
 printf 'console.log(1);\n// oxlint-disable-next-line no-debugger -- punkt zatrzymania w teście\ndebugger;\nif (x == 1) {}\n' > src/b.js
 printf '{\n "categories": { "correctness": "error" },\n "rules": { "no-console": "warn", "eqeqeq": "error" },\n "ignorePatterns": ["dist/**"]\n}\n' > .oxlintrc.json
 oxlint || echo "kod=$?"
-# oczekiwane: warning eslint(no-console)
-# oczekiwane: error eslint(eqeqeq)
+# oczekiwane: ! eslint(no-console)
+# oczekiwane: x eslint(eqeqeq)
 # oczekiwane: kod=1
 ```
 
