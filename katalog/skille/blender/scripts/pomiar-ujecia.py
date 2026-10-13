@@ -1,9 +1,7 @@
-# skill: blender
-# danaco-id: danaco-id-0006
-# program: blender
-# plik: scripts/pomiar-ujecia.py
-# Miary techniczne renderu produktu (uruchamiane przez python-ocena); progi werdyktu: references/ocena-i-wybor.md.
-# Użycie: python-ocena pomiar-ujecia.py render1.png render2.png ...; przepalenie to luminancja > 0,97 (nasycone tło z jednym kanałem 255 nim nie jest).
+# skill: blender | danaco-id: danaco-id-0006 | program: blender | plik: scripts/pomiar-ujecia.py
+"""Miary techniczne renderu produktu (uruchamiane przez python-ocena); progi werdyktu: references/ocena-i-wybor.md.
+Użycie: python-ocena pomiar-ujecia.py render1.png render2.png ...; przepalenie to luminancja > 0,97 (nasycone tło z jednym kanałem 255 nim nie jest).
+"""
 import sys
 
 import numpy as np
@@ -49,4 +47,3 @@ for p in sys.argv[1:]:
     print("\t".join(miary(p)))
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `blender` · danaco-id-0006 · plik `scripts/pomiar-ujecia.py`

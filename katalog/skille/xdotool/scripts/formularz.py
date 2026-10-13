@@ -1,10 +1,11 @@
-# skill: xdotool
-# danaco-id: danaco-id-0370
-# program: xdotool
-# plik: scripts/formularz.py
+# skill: xdotool | danaco-id: danaco-id-0370 | program: xdotool | plik: scripts/formularz.py
 """Okno próbne Tk: pole tekstowe i przycisk; Enter albo klik zapisuje tekst do pliku i zamyka okno.
 
 Użycie: python3 formularz.py PLIK_WYNIKU
+
+Okno ma tytuł "Formularz testowy" (po nim szuka go `xdotool search --name`) i stałą geometrię
+400x120 w punkcie 50,50, więc przepisy mogą liczyć klik od lewego górnego rogu okna. Pole ma fokus
+od startu; plik wyniku powstaje dopiero po zatwierdzeniu, a jego brak oznacza, że zdarzenia nie dotarły.
 """
 
 import sys

@@ -1,8 +1,10 @@
-# skill: python-awatar-fasterlp
-# danaco-id: danaco-id-1157
-# program: python-awatar-fasterlp
-# plik: scripts/uruchom-cpu.py
-"""Uruchamia run.py FasterLivePortrait na CPU: wyłącza sounddevice i podmienia wywołania torch.cuda."""
+# skill: python-awatar-fasterlp | danaco-id: danaco-id-1157 | program: python-awatar-fasterlp | plik: scripts/uruchom-cpu.py
+"""Uruchamia run.py FasterLivePortrait na CPU: wyłącza sounddevice i podmienia wywołania torch.cuda.
+
+Wpis sys.modules["sounddevice"] = None sprawia, że import tej biblioteki kończy się ImportError zamiast
+szukania urządzeń audio. torch.cuda.current_device zwraca "cpu", a current_stream obiekt z cuda_stream=0.
+Argumenty skryptu trafiają bez zmian do run.py z katalogu programu.
+"""
 import runpy
 import sys
 import types

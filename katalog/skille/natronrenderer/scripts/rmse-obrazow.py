@@ -1,8 +1,9 @@
-# skill: natronrenderer
-# danaco-id: danaco-id-1123
-# program: NatronRenderer
-# plik: scripts/rmse-obrazow.py
-# RMSE i średnie RGB dwóch obrazów tej samej wielkości (python-dane rmse-obrazow.py A.png B.png); kod 1 przy różnych rozmiarach.
+# skill: natronrenderer | danaco-id: danaco-id-1123 | program: NatronRenderer | plik: scripts/rmse-obrazow.py
+"""RMSE i średnie RGB dwóch obrazów tej samej wielkości (python-dane rmse-obrazow.py A.png B.png); kod 1 przy różnych rozmiarach.
+
+Oba obrazy są zamieniane na RGB, więc kanał alfa nie wpływa na wynik. RMSE jest w skali 0-255,
+a średnie RGB pozwalają odróżnić przesunięcie jasności lub koloru od szumu.
+"""
 import sys
 
 import numpy as np

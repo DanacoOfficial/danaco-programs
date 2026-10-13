@@ -4,6 +4,9 @@
 
 Plik może być tablicą elementów albo obiektem z kluczem "elementy" (taki są wzory w assets/, bo nagłówek i stopka
 paczki wymagają obiektu). Polecenie add kanwy przyjmuje wyłącznie tablicę.
+
+Wynik idzie na standardowe wyjście w jednym wierszu, z polskimi znakami bez zamiany na sekwencje \\u.
+Gdy w pliku nie ma tablicy elementów, skrypt kończy się komunikatem i kodem 1.
 """
 import json
 import sys

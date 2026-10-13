@@ -1,6 +1,7 @@
 # skill: fontforge · danaco-id: danaco-id-0557 · program: fontforge · plik: scripts/konwertuj_wsadowo.py
-# Konwersja *.otf/*.ttf z katalogu do woff2, ttf lub otf (ścieżki bezwzględne).
-# Użycie: fontforge -lang=py -script /ABS/konwertuj_wsadowo.py /ABS/wejscie /ABS/wyjscie woff2
+"""Konwersja *.otf/*.ttf z katalogu do woff2, ttf lub otf (ścieżki bezwzględne).
+Użycie: fontforge -lang=py -script /ABS/konwertuj_wsadowo.py /ABS/wejscie /ABS/wyjscie woff2
+"""
 import fontforge, sys, glob, os
 wej, wyj, ext = sys.argv[1], sys.argv[2], sys.argv[3].lstrip('.')
 os.makedirs(wyj, exist_ok=True)

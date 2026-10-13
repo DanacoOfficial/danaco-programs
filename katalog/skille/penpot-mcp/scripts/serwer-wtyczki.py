@@ -1,4 +1,4 @@
-# skill: penpot-mcp | danaco-id: danaco-id-0589 | plik: scripts/serwer-wtyczki.py
+# skill: penpot-mcp | danaco-id: danaco-id-0589 | program: penpot-mcp | plik: scripts/serwer-wtyczki.py
 """Serwer plików wtyczki Penpot MCP z nagłówkami CORS dla przeglądarki z Penpotem.
 
 Użycie: serwer-wtyczki.py KATALOG_DIST [--host 127.0.0.1] [--port 4400]

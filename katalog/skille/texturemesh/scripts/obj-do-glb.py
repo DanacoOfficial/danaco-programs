@@ -1,8 +1,9 @@
-# skill: texturemesh
-# danaco-id: danaco-id-0005
-# program: TextureMesh
-# plik: scripts/obj-do-glb.py
-# OBJ z TextureMesh do GLB z osadzoną teksturą (blender -b --python obj-do-glb.py -- we.obj wy.glb).
+# skill: texturemesh | danaco-id: danaco-id-0005 | program: TextureMesh | plik: scripts/obj-do-glb.py
+"""OBJ z TextureMesh do GLB z osadzoną teksturą (blender -b --python obj-do-glb.py -- we.obj wy.glb).
+
+Scena startuje z ustawień fabrycznych bez obiektów, więc w GLB jest tylko zaimportowany model z teksturą
+wskazaną w pliku MTL. Bez dokładnie dwóch ścieżek po "--" skrypt kończy się komunikatem użycia i kodem 1.
+"""
 import sys
 
 import bpy

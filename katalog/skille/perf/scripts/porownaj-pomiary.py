@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: perf
-# danaco-id: danaco-id-0812
-# program: perf
-# plik: scripts/porownaj-pomiary.py
-# Porównuje dwa pomiary z pomiar.py; różnica jest istotna, gdy przekracza dwukrotny łączny błąd średnich.
-# Użycie: porownaj-pomiary.py PRZED.json PO.json; perf podaje błąd średniej w procentach.
+# skill: perf | danaco-id: danaco-id-0812 | program: perf | plik: scripts/porownaj-pomiary.py
+"""Porównuje dwa pomiary z pomiar.py; różnica jest istotna, gdy przekracza dwukrotny łączny błąd średnich.
+Użycie: porownaj-pomiary.py PRZED.json PO.json; perf podaje błąd średniej w procentach.
+"""
 import json
 import math
 import sys
@@ -50,4 +48,3 @@ def main():
 main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `perf` · danaco-id-0812 · plik `scripts/porownaj-pomiary.py`

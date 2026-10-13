@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: ocrmypdf
-# danaco-id: danaco-id-0423
-# program: ocrmypdf
-# plik: scripts/cer.py
-# Błąd znakowy CER (odległość Levenshteina / długość wzorca): cer.py WZORZEC.txt WYNIK.txt. Markdown i białe znaki są normalizowane.
-# Użycie: cer.py WZORZEC.txt WYNIK.txt; wypisuje CER w procentach, liczbę błędów i długość wzorca (wielkość liter i polskie znaki się liczą).
+# skill: ocrmypdf | danaco-id: danaco-id-0423 | program: ocrmypdf | plik: scripts/cer.py
+"""Błąd znakowy CER (odległość Levenshteina / długość wzorca): cer.py WZORZEC.txt WYNIK.txt. Markdown i białe znaki są normalizowane.
+Użycie: cer.py WZORZEC.txt WYNIK.txt; wypisuje CER w procentach, liczbę błędów i długość wzorca (wielkość liter i polskie znaki się liczą).
+"""
 import re
 import sys
 from pathlib import Path
@@ -37,4 +35,3 @@ if __name__ == "__main__":
     print(f"{procent:.2f}\t{bledy}\t{dlugosc}")
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `ocrmypdf` · danaco-id-0423 · plik `scripts/cer.py`

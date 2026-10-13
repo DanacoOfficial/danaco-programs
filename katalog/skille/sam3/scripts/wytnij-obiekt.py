@@ -1,9 +1,7 @@
-# skill: sam3
-# danaco-id: danaco-id-1167
-# program: sam3
-# plik: scripts/wytnij-obiekt.py
-# Wycina obiekt ze zdjęcia maską sam3 do PNG z alfą; maska ma twarde krawędzie, więc można ją zmiękczyć lub zwęzić (python-dane).
-# Użycie: python-dane wytnij-obiekt.py ZDJECIE MASKA.png WYNIK.png [--piorko 2] [--zwez 0]
+# skill: sam3 | danaco-id: danaco-id-1167 | program: sam3 | plik: scripts/wytnij-obiekt.py
+"""Wycina obiekt ze zdjęcia maską sam3 do PNG z alfą; maska ma twarde krawędzie, więc można ją zmiękczyć lub zwęzić (python-dane).
+Użycie: python-dane wytnij-obiekt.py ZDJECIE MASKA.png WYNIK.png [--piorko 2] [--zwez 0]
+"""
 import argparse
 import sys
 
@@ -40,4 +38,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `sam3` · danaco-id-1167 · plik `scripts/wytnij-obiekt.py`

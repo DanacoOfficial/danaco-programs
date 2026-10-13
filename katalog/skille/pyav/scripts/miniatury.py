@@ -1,9 +1,7 @@
-# skill: pyav
-# danaco-id: danaco-id-1152
-# program: pyav
-# plik: scripts/miniatury.py
-# Miniatury PNG filmu co N sekund: seek do klatki kluczowej i dekodowanie do żądanej sekundy (PyAV, Pillow).
-# Użycie: python-animacja miniatury.py FILM KATALOG [CO_ILE_SEKUND=1] [SZEROKOSC=320]
+# skill: pyav | danaco-id: danaco-id-1152 | program: pyav | plik: scripts/miniatury.py
+"""Miniatury PNG filmu co N sekund: seek do klatki kluczowej i dekodowanie do żądanej sekundy (PyAV, Pillow).
+Użycie: python-animacja miniatury.py FILM KATALOG [CO_ILE_SEKUND=1] [SZEROKOSC=320]
+"""
 import sys
 from pathlib import Path
 
@@ -43,4 +41,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `pyav` · danaco-id-1152 · plik `scripts/miniatury.py`

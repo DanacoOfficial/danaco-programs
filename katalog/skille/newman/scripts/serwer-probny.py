@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: newman
-# danaco-id: danaco-id-1040
-# program: newman
-# plik: scripts/serwer-probny.py
-# Lokalne API próbne dla przepisów newmana: GET /api/produkty, POST /api/koszyk (422 przy ilosc > 5); argument PORT.
-# Użycie: serwer-probny.py PORT (zatrzymaj przez timeout albo trap).
+# skill: newman | danaco-id: danaco-id-1040 | program: newman | plik: scripts/serwer-probny.py
+"""Lokalne API próbne dla przepisów newmana: GET /api/produkty, POST /api/koszyk (422 przy ilosc > 5); argument PORT.
+Użycie: serwer-probny.py PORT (zatrzymaj przez timeout albo trap).
+"""
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -49,4 +47,3 @@ if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1])), Obsluga).serve_forever()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `newman` · danaco-id-1040 · plik `scripts/serwer-probny.py`

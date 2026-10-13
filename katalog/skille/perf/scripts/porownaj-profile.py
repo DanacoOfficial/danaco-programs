@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: perf
-# danaco-id: danaco-id-0812
-# program: perf
-# plik: scripts/porownaj-profile.py
-# Różnica dwóch profili ze zwiniętych stosów (waga własna funkcji przed i po); wagi porównuj przy tym samym obciążeniu.
-# Użycie: porownaj-profile.py PRZED.folded PO.folded [--ile N]; udział procentowy liczony osobno dla każdego profilu.
+# skill: perf | danaco-id: danaco-id-0812 | program: perf | plik: scripts/porownaj-profile.py
+"""Różnica dwóch profili ze zwiniętych stosów (waga własna funkcji przed i po); wagi porównuj przy tym samym obciążeniu.
+Użycie: porownaj-profile.py PRZED.folded PO.folded [--ile N]; udział procentowy liczony osobno dla każdego profilu.
+"""
 import argparse
 from collections import defaultdict
 
@@ -43,4 +41,3 @@ def main():
 main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `perf` · danaco-id-0812 · plik `scripts/porownaj-profile.py`

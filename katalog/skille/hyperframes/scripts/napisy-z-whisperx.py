@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: hyperframes
-# danaco-id: danaco-id-1139
-# program: hyperframes
-# plik: scripts/napisy-z-whisperx.py
-# Zamienia JSON z whisperx na listę słów, którą importuje hyperframes transcribe (wprost JSON whisperx nie jest rozpoznawany).
-# Użycie: napisy-z-whisperx.py WEJSCIE.json WYJSCIE.json [--popraw "da na co=Danaco" ...]; lista słów ma postać [{text, start, end}].
+# skill: hyperframes | danaco-id: danaco-id-1139 | program: hyperframes | plik: scripts/napisy-z-whisperx.py
+"""Zamienia JSON z whisperx na listę słów, którą importuje hyperframes transcribe (wprost JSON whisperx nie jest rozpoznawany).
+Użycie: napisy-z-whisperx.py WEJSCIE.json WYJSCIE.json [--popraw "da na co=Danaco" ...]; lista słów ma postać [{text, start, end}].
+"""
 import argparse
 import json
 import sys
@@ -60,4 +58,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `hyperframes` · danaco-id-1139 · plik `scripts/napisy-z-whisperx.py`

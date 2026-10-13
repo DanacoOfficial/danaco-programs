@@ -1,9 +1,7 @@
-# skill: pyav
-# danaco-id: danaco-id-1152
-# program: pyav
-# plik: scripts/audio-16k.py
-# Dźwięk z pliku (też wideo) do mono 16 kHz, 16 bitów WAV resamplerem PyAV, bez ffmpeg i plików pośrednich.
-# Użycie: python-animacja audio-16k.py WEJSCIE WYJSCIE.wav; tablica float32 dla modeli mowy: probki.astype('float32') / 32768.
+# skill: pyav | danaco-id: danaco-id-1152 | program: pyav | plik: scripts/audio-16k.py
+"""Dźwięk z pliku (też wideo) do mono 16 kHz, 16 bitów WAV resamplerem PyAV, bez ffmpeg i plików pośrednich.
+Użycie: python-animacja audio-16k.py WEJSCIE WYJSCIE.wav; tablica float32 dla modeli mowy: probki.astype('float32') / 32768.
+"""
 import sys
 import wave
 
@@ -39,4 +37,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `pyav` · danaco-id-1152 · plik `scripts/audio-16k.py`

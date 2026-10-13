@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# skill: python-automatyzacja
-# danaco-id: danaco-id-1050
-# program: python-automatyzacja
-# plik: scripts/zrzut-vnc.py
+# skill: python-automatyzacja | danaco-id: danaco-id-1050 | program: python-automatyzacja | plik: scripts/zrzut-vnc.py
 """Łączy się biblioteką vncdotool z serwerem VNC na 127.0.0.1:PORT, przesuwa kursor, klika,
 naciska klawisze i zapisuje zrzut ekranu; wypisuje rozmiar zrzutu.
-Użycie: zrzut-vnc.py PORT [PLIK_PNG]"""
+Użycie: zrzut-vnc.py PORT [PLIK_PNG]
+
+Kursor idzie na 100,100, klik lewym przyciskiem, potem klawisze a, b, c. Połączenie jest bez hasła,
+a po zrzucie (domyślnie ekran.png) klient rozłącza się i zatrzymuje wątek vncdotool także przy błędzie.
+"""
 import sys
 
 from PIL import Image

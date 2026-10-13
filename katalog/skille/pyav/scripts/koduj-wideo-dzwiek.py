@@ -1,9 +1,7 @@
-# skill: pyav
-# danaco-id: danaco-id-1152
-# program: pyav
-# plik: scripts/koduj-wideo-dzwiek.py
-# Zapisuje MP4 z wideo H.264 (klatki numpy) i dźwiękiem AAC przez PyAV; wymiary parzyste dla yuv420p, kodery opróżniane na końcu.
-# Użycie: python-animacja koduj-wideo-dzwiek.py WYNIK.mp4 [SEKUNDY=2]; dźwięk to sinus 440 Hz.
+# skill: pyav | danaco-id: danaco-id-1152 | program: pyav | plik: scripts/koduj-wideo-dzwiek.py
+"""Zapisuje MP4 z wideo H.264 (klatki numpy) i dźwiękiem AAC przez PyAV; wymiary parzyste dla yuv420p, kodery opróżniane na końcu.
+Użycie: python-animacja koduj-wideo-dzwiek.py WYNIK.mp4 [SEKUNDY=2]; dźwięk to sinus 440 Hz.
+"""
 import sys
 
 import av
@@ -40,4 +38,3 @@ if __name__ == "__main__":
     main()
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `pyav` · danaco-id-1152 · plik `scripts/koduj-wideo-dzwiek.py`

@@ -1,6 +1,7 @@
 # skill: fontforge · danaco-id: danaco-id-0557 · program: fontforge · plik: scripts/uzupelnij_pl.py
-# Dobudowuje brakujące polskie litery z bazy i znaku diakrytycznego, czyści kontury i zapisuje wynik.
-# Użycie: fontforge -lang=py -script /ABS/uzupelnij_pl.py /ABS/wejscie.otf /ABS/wyjscie.otf
+"""Dobudowuje brakujące polskie litery z bazy i znaku diakrytycznego, czyści kontury i zapisuje wynik.
+Użycie: fontforge -lang=py -script /ABS/uzupelnij_pl.py /ABS/wejscie.otf /ABS/wyjscie.otf
+"""
 import fontforge, sys
 src, out = sys.argv[1], sys.argv[2]
 f = fontforge.open(src)

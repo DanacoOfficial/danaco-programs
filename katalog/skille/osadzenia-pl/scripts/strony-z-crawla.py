@@ -1,11 +1,14 @@
-# skill: osadzenia-pl
-# danaco-id: danaco-id-0043
-# program: osadzenia-pl
-# plik: scripts/strony-z-crawla.py
+# skill: osadzenia-pl | danaco-id: danaco-id-0043 | program: osadzenia-pl | plik: scripts/strony-z-crawla.py
+"""Z pliku crawla advertools (JSON Lines) buduje wiersz na stronę: „adres | title | H1 | początek treści”.
+
+Bierze tylko strony ze statusem 200. Treść skraca do 300 znaków po złączeniu białych znaków, a kolejne
+nagłówki H1 (advertools łączy je znakami @@) rozdziela ukośnikiem. Wynik to plik tekstowy do osadzeń.
+
+Użycie: strony-z-crawla.py crawl.jl strony.txt
+"""
 import json
 import sys
 
-# Z pliku crawla advertools (JSON Lines) buduje wiersz na stronę: „adres | title | H1 | początek treści”.
 if len(sys.argv) != 3:
     sys.exit("użycie: strony-z-crawla.py crawl.jl strony.txt")
 wiersze = []

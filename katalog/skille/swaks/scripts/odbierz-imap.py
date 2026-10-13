@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-# skill: swaks
-# danaco-id: danaco-id-1276
-# program: swaks
-# plik: scripts/odbierz-imap.py
-# Czyta INBOX przez IMAP i wypisuje wiersz na wiadomość (temat, nadawca, typ, załączniki, wskazane nagłówki); kod 1, gdy liczba różni się od --oczekuj.
-# Użycie: odbierz-imap.py HOST PORT UŻYTKOWNIK HASŁO [--oczekuj N] [--naglowek NAZWA ...] [--czekaj SEKUNDY]
+# skill: swaks | danaco-id: danaco-id-1276 | program: swaks | plik: scripts/odbierz-imap.py
+"""Czyta INBOX przez IMAP i wypisuje wiersz na wiadomość (temat, nadawca, typ, załączniki, wskazane nagłówki); kod 1, gdy liczba różni się od --oczekuj.
+Użycie: odbierz-imap.py HOST PORT UŻYTKOWNIK HASŁO [--oczekuj N] [--naglowek NAZWA ...] [--czekaj SEKUNDY]
+"""
 import argparse
 import email
 import email.header
@@ -63,4 +61,3 @@ if __name__ == "__main__":
     sys.exit(main())
 
 # © 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
-# Skill `swaks` · danaco-id-1276 · plik `scripts/odbierz-imap.py`
