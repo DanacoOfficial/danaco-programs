@@ -77,7 +77,7 @@ SERWER=$!
 P=$(sh "$SKILL_DIR/scripts/cdp-chrome.sh" start --port=20896)
 trap 'sh "$SKILL_DIR/scripts/cdp-chrome.sh" stop 20896 > /dev/null; kill $SERWER 2>/dev/null || true' EXIT
 node "$SKILL_DIR/scripts/cdp.mjs" karta "$P" http://127.0.0.1:20895/strona-probna.html > /dev/null
-node "$SKILL_DIR/scripts/cdp.mjs" seria "$P" '[["Emulation.setDeviceMetricsOverride",{"width":390,"height":844,"deviceScaleFactor":2,"mobile":true}],["Runtime.evaluate",{"expression":"document.querySelector(\"#szerokosc\").textContent","returnByValue":true}]]' | jq -r '.[1].result.value'
+node "$SKILL_DIR/scripts/cdp.mjs" seria "$P" '[["Emulation.setDeviceMetricsOverride",{"width":390,"height":844,"deviceScaleFactor":2,"mobile":true}],["Runtime.evaluate",{"expression":"window.innerWidth","returnByValue":true}]]' | jq -r '.[1].result.value'
 node "$SKILL_DIR/scripts/cdp.mjs" metoda "$P" Nieznana.metoda || echo "kod=$?"
 # oczekiwane: 390
 # oczekiwane: 'Nieznana.metoda' wasn't found
