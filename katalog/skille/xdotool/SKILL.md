@@ -57,12 +57,12 @@ znika. Rozdzielczości nie zmienisz później (`xrandr` ma jeden tryb) — wybie
 ```bash przepis
 . "$SKILL_DIR/scripts/ekran.sh" > /dev/null
 python3 "$SKILL_DIR/scripts/formularz.py" wynik.txt & APP=$!
+trap 'set +e; kill $APP 2> /dev/null; ekran_stop' EXIT
 ID=$(xdotool search --sync --name "Formularz testowy" | head -1)
 xdotool windowfocus --sync "$ID"
 xdotool type 'Jan Kowalski 123'
 xdotool key Return
 wait $APP; cat wynik.txt; echo
-ekran_stop
 # oczekiwane: Jan Kowalski 123
 ```
 
@@ -76,6 +76,7 @@ ekran_stop
 ```bash przepis
 . "$SKILL_DIR/scripts/ekran.sh" > /dev/null
 python3 "$SKILL_DIR/scripts/formularz.py" wynik.txt & APP=$!
+trap 'set +e; kill $APP 2> /dev/null; ekran_stop' EXIT
 W=$(xdotool search --sync --name "Formularz testowy" | head -1)
 eval "$(xdotool getwindowgeometry --shell "$W")"
 echo "okno: $X $Y $WIDTH $HEIGHT"
@@ -83,7 +84,6 @@ xdotool mousemove --sync $((X + WIDTH / 2)) $((Y + 25)) click 1 type 'klik w pol
 xdotool mousemove --sync $((X + WIDTH / 2)) $((Y + 55)) click 1
 wait $APP; cat wynik.txt; echo
 import -window root zrzut.png && echo zrzut-zapisany
-ekran_stop
 # oczekiwane: okno: 50 50 400 120
 # oczekiwane: klik w pole
 # oczekiwane: zrzut-zapisany
@@ -99,6 +99,7 @@ okno: `import -window ID`).
 ```bash przepis
 . "$SKILL_DIR/scripts/ekran.sh" > /dev/null
 python3 "$SKILL_DIR/scripts/formularz.py" a.txt & APP=$!
+trap 'set +e; kill $APP 2> /dev/null; ekran_stop' EXIT
 ID=$(xdotool search --sync --name "Formularz testowy" | head -1)
 xdotool windowfocus --sync "$ID"; xdotool type 'Zażółć'; xdotool key Return
 wait $APP; echo "type: $(cat a.txt)"
@@ -107,7 +108,6 @@ ID=$(xdotool search --sync --name "Formularz testowy" | head -1)
 python3 "$SKILL_DIR/scripts/schowek.py" 'Zażółć gęślą jaźń – Jan' 5 & SCH=$!
 sleep 1.5; xdotool windowfocus --sync "$ID"; xdotool key ctrl+v; sleep 0.5; xdotool key Return
 wait $APP; wait $SCH; echo "schowek: $(cat b.txt)"
-ekran_stop
 # oczekiwane: type: Za
 # oczekiwane: schowek: Zażółć gęślą jaźń – Jan
 ```
