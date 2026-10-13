@@ -5,7 +5,7 @@
 #
 # Konwersja CSV (kolumny: grupa,tytul,login,haslo,url,notatki; UTF-8) do XML KeePass 2
 # dla `keepassxc-cli import`.
-# Użycie: python3 csv2xml.py dane.csv wynik.xml  (albo /dev/stdout w potoku).
+# Użycie: python3 csv2xml.py dane.csv wynik.xml  (albo - w potoku: XML z hasłami nie trafia na dysk).
 import base64
 import csv
 import sys
@@ -60,6 +60,9 @@ def main():
     if len(sys.argv) != 3:
         sys.exit("użycie: csv2xml.py dane.csv wynik.xml")
     xml = zbuduj_xml(wczytaj_grupy(sys.argv[1]))
+    if sys.argv[2] == "-":
+        sys.stdout.write(xml)
+        return
     with open(sys.argv[2], "w", encoding="utf-8") as plik:
         plik.write(xml)
 
