@@ -78,13 +78,13 @@ $SKILL_DIR/scripts/most-krita.sh stop > /dev/null
 
 ```bash przepis
 $SKILL_DIR/scripts/most-krita.sh start wyniki > /dev/null
-$SKILL_DIR/scripts/most-krita.sh start wyniki 2>&1 | grep -o "BŁĄD: port 5678 jest zajęty" || true
+KRITA_MOST_CZEKAJ=0 $SKILL_DIR/scripts/most-krita.sh start wyniki 2>&1 | grep -o "BŁĄD: port 5678 jest zajęty" || true
 $SKILL_DIR/scripts/most-krita.sh stop > /dev/null
 # limit: 300
 # oczekiwane: BŁĄD: port 5678 jest zajęty
 ```
 
-Dwa mosty naraz się wykluczają: drugi start kończy się kodem 2 i nie rusza pierwszego.
+Dwa mosty naraz się wykluczają: drugi start z `KRITA_MOST_CZEKAJ=0` kończy się od razu kodem 2 i nie rusza pierwszego. Domyślnie start czeka do 150 s, aż port się zwolni (starty są szeregowane blokadą), a stop kończy tylko most uruchomiony z tego samego katalogu roboczego.
 
 ## Pułapki
 
