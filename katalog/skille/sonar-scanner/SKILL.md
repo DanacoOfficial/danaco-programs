@@ -118,15 +118,17 @@ grep -m1 -o 'EXECUTION FAILURE' wynik.txt
 ### Przepis 6: analiza wobec tymczasowej instancji
 
 ```bash przepis
-# limit: 400
+# limit: 600
 mkdir projekt && cp "$SKILL_DIR/assets/analizowany.py" "$SKILL_DIR/assets/analizowany.js" projekt/
 port=$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 nice -n 10 sonarqube instancja "$port" > start.log 2>&1 &
 instancja=$!
-for _ in $(seq 1 180); do
-  python3 -I -c "import sys, urllib.request; sys.exit(0 if b'UP' in urllib.request.urlopen('http://127.0.0.1:$port/api/system/status', timeout=3).read() else 1)" 2> /dev/null && break
+gotowy=0
+for _ in $(seq 1 360); do
+  python3 -I -c "import sys, urllib.request; sys.exit(0 if b'UP' in urllib.request.urlopen('http://127.0.0.1:$port/api/system/status', timeout=3).read() else 1)" 2> /dev/null && { gotowy=1; break; }
   sleep 1
 done
+[ "$gotowy" = 1 ] || { echo "SonarQube nie wstał w 360 s:"; tail -5 start.log; exit 1; }
 token=$(python3 -I -c "import base64, json, urllib.request; z = urllib.request.Request('http://127.0.0.1:$port/api/user_tokens/generate', data=b'name=s'); z.add_header('Authorization', 'Basic ' + base64.b64encode(b'admin:admin').decode()); print(json.load(urllib.request.urlopen(z, timeout=10))['token'])")
 SONAR_TOKEN=$token bash "$SKILL_DIR/scripts/skan-projektu.sh" projekt proba "http://127.0.0.1:$port" | cut -c1-60
 kill "$instancja"; wait "$instancja" 2> /dev/null || true; sleep 2; rm -r instancja
