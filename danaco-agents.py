@@ -45,6 +45,8 @@ def tool_uruchom(arg: dict) -> str:
     typ = str(arg.get("typ") or "ogolny")
     dane = A.uruchom(sesja(), typ, str(arg.get("zadanie") or ""), str(arg.get("opis") or ""), str(arg.get("model") or ""),
                      str(arg.get("katalog") or ""))
+    if dane["stan"] not in A.STANY_PRACY:
+        return A.opis_agenta(dane, False)
     return A.opis_agenta(dane, False) + "\nPraca idzie w tle; wynik: agent_wynik, dalsze zlecenie: agent_wiadomosc."
 
 

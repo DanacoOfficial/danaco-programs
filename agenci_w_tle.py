@@ -512,6 +512,10 @@ class Przebieg:
                                ensure_ascii=False)
             self.proces.stdin.write(linia + "\n")
             self.proces.stdin.flush()
+            # Wiadomość w przebiegu: strumień wyjściowy Code CLI nie powtarza wiadomości wejściowych, a podgląd ma je pokazywać.
+            with open(os.path.join(self.katalog, "przebieg.jsonl"), "a", encoding="utf-8") as przebieg:
+                przebieg.write(json.dumps({"type": "user", "zrodlo": "skrzynka", "message": {"role": "user", "content": [
+                    {"type": "text", "text": tekst}]}}, ensure_ascii=False) + "\n")
             os.replace(sciezka, sciezka[: -len(".json")] + ".odebrane")
             przekazane += 1
             self.wynik_tury = None
