@@ -2,5 +2,14 @@
 # Nakladka: duckdb
 # Rozszerzenia DuckDB poza katalogiem domowym (domyslnie ~/.duckdb/extensions): w sesjach kont
 # w XDG_CACHE_HOME (/danaco-nexus/danaco-cache/accounts/<konto>/xdg), w piaskownicy agenta w katalogu zadania.
+# Rozszerzenia standardowe (excel, encodings, httpfs, sqlite_scanner) leza we wspolnym katalogu programu
+# i sa dokopiowywane do katalogu konta, zeby LOAD dzialal bez sieci na kazdym koncie.
 E="${XDG_CACHE_HOME:-$HOME/.cache}/duckdb/extensions"
+W=/danaco-nexus/danaco-programs/kod/duckdb/rozszerzenia
+for z in "$W"/*/*/*.duckdb_extension*; do
+  [ -f "$z" ] || continue
+  c="$E/${z#"$W"/}"
+  [ -e "$c" ] && continue
+  mkdir -p "$(dirname "$c")" 2>/dev/null && cp "$z" "$c" 2>/dev/null
+done
 exec /danaco-nexus/danaco-programs/kod/duckdb/program/duckdb -cmd "SET extension_directory='$E'" "$@"

@@ -71,7 +71,7 @@ Błędy, które model popełnia najczęściej: `references/bledy-typowe-agenta.m
 | Polecenie | `duckdb`, nakładka `/danaco-nexus/danaco-programs/bin/duckdb` |
 | Wersja | 1.5.5 (`duckdb -version` wypisuje `v1.5.5`) |
 | Rozszerzenia | wbudowane: `parquet`, `json`, `icu`; zainstalowane: `excel` (`LOAD excel;`), `encodings`, `httpfs`, `sqlite_scanner`; `spatial`, `postgres` przez `INSTALL` z siecią |
-| Katalog rozszerzeń | `$XDG_CACHE_HOME/duckdb/extensions` (ustawia nakładka; katalog domowy jest zamknięty do zapisu) |
+| Katalog rozszerzeń | `$XDG_CACHE_HOME/duckdb/extensions` (ustawia nakładka; katalog domowy jest zamknięty do zapisu); `excel`, `encodings`, `httpfs`, `sqlite_scanner` nakładka dokopiowuje tam z `kod/duckdb/rozszerzenia` przy każdym uruchomieniu |
 | Serwer | tylko danaco-nexus |
 
 Wyniki i bazy zapisuj w katalogu projektu albo w `$TMPDIR`. Szczegóły: `references/srodowisko-i-rozszerzenia.md`.
