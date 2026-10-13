@@ -42,7 +42,8 @@ Zapis `save` przyjmuje pełną ścieżkę.
 
 ## Zatrzymanie
 
-Zatrzymanie samego procesu `krita` zostawia `Xvfb`. Skrypt uruchamia nakładkę przez `setsid`, zapamiętuje numer grupy procesów i kończy całą grupę (`kill -- -PGID`), po czym czeka, aż port 5678 będzie wolny.
+Zatrzymanie samego procesu `krita` zostawia `Xvfb`. Skrypt uruchamia nakładkę przez `setsid`, zapamiętuje numer grupy procesów osobno dla katalogu roboczego i kończy całą grupę (`kill -- -PGID`), czeka, aż grupa zniknie, a potem sprawdza port 5678. Stop kończy tylko most uruchomiony z tego samego katalogu; most innej sesji zostaje.
+Dwie sesje naraz nie walczą o port: start czeka na wolny port (`KRITA_MOST_CZEKAJ`, domyślnie 150 s; `0` oznacza natychmiastową odmowę), a wspólna blokada `flock` szereguje starty.
 Nie używaj `pkill -f` ze wzorcem zawierającym polecenie, bo potrafi zabić własną powłokę.
 
 ## Diagnoza
