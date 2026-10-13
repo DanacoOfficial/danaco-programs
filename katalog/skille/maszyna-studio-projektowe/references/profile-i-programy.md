@@ -1,6 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/profile-i-programy.md
+temat: "Profile i programy"
+---
+
 # Profile i programy
 
-Kiedy czytać: wybierasz profil piaskownicy, szukasz programu do zadania albo nie wiesz, po co sięgnąć najpierw. Lista programów nie jest
+Kiedy czytać ten plik: wybierasz profil piaskownicy, szukasz programu do zadania albo nie wiesz, po co sięgnąć najpierw. Lista programów nie jest
 zamknięta: w każdej sesji dostępny jest cały katalog `/danaco-nexus/danaco-programs` (tylko do odczytu) razem z serwerem MCP
 `danaco-programs`. Profil wyznacza wyłącznie **narzędzie główne** startujące na ekranie i **programy domyślne**, po które
 sięgasz najpierw.
@@ -99,3 +107,8 @@ fragmencie, zanim uznasz coś za niewykonalne.
 `zmien-profil <profil>` zmienia w otwartej piaskownicy narzędzie główne i arkusz w obrębie jej rodzaju (grafika i strony;
 3D i animacja). Pliki w `/praca` zostają, zakres dostępu się nie zmienia. Profil innego rodzaju wymaga osobnej piaskownicy
 (`kilka-piaskownic.md`).
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/profile-i-programy.md`

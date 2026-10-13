@@ -1,6 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/jakosc-wizualna.md
+temat: "Jakość wizualna w studiu"
+---
+
 # Jakość wizualna w studiu
 
-Kiedy czytać: zaczynasz projekt wizualny, układasz kierunki dla właściciela albo oceniasz, czy wynik jest gotowy do
+Kiedy czytać ten plik: zaczynasz projekt wizualny, układasz kierunki dla właściciela albo oceniasz, czy wynik jest gotowy do
 pokazania. Plik wiąże studio ze skillami metody i wymienia błędy, które psują wynik mimo dobrego narzędzia.
 
 ## Rytm pracy
@@ -56,3 +64,8 @@ Wdrażający agent nie zgaduje wyglądu z opisu — czyta pliki projektu.
 | praca nad całością bez testu małego rozmiaru, jednego koloru i ciemnego tła | arkusz grafiki robi to automatycznie; obejrzyj go |
 | film bez dźwięku i napisów w ocenie | ocena obejmuje ścieżkę audio (LUFS, true peak) i napisy w strefach bezpiecznych |
 | pokazanie wyniku z domyślnym wyglądem programu (szablon, preset, nieedytowany układ) | decyzja wizualna wynika z koncepcji; usuń to, co pochodzi z ustawień domyślnych |
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/jakosc-wizualna.md`

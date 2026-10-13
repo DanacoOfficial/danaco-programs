@@ -1,6 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/konwencje-budowy.md
+temat: "Konwencje budowy w piaskownicy"
+---
+
 # Konwencje budowy w piaskownicy
 
-Kiedy czytać: budujesz stronę, scenę 3D albo film, rysujesz w Penpocie, zlecasz render finalny albo arkusz pokazuje nie to,
+Kiedy czytać ten plik: budujesz stronę, scenę 3D albo film, rysujesz w Penpocie, zlecasz render finalny albo arkusz pokazuje nie to,
 co zapisałeś. Polecenia, limity i pułapki: skill maszyny `maszyna-studio-projektowe`. Tu są konwencje, których usługa podglądu
 i pośrednik wymagają od pracy w `/praca`.
 
@@ -88,3 +96,8 @@ czekania (kod 1, gdy arkusza nie ma). Gdy obok leży kilka prac albo plik się n
 /praca>` wymusza arkusz wskazanego pliku (czeka do 90 s, także na plik, którego jeszcze nie ma). Odpowiedź z `w_budowie: true`
 niesie arkusz nieaktualny: poczekaj (`--czekaj S`) i obejrzyj nowy. Podgląd pomija ukryte nazwy, `node_modules`, `__pycache__`
 i katalogi głębsze niż 8 poziomów.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/konwencje-budowy.md`

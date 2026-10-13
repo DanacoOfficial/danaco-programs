@@ -1,4 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/metoda-pracy.md
+temat: "Metoda pracy w studiu projektowym"
+---
+
 # Metoda pracy w studiu projektowym
+
+Kiedy czytać ten plik: przed pierwszą pracą wizualną w sesji — kiedy wchodzić do studia, wyjątki hooka, wybór profilu, przebieg pracy, jakość, arkusz, kilka piaskownic i checklista końcowa.
 
 ## Kiedy stosować
 
@@ -154,3 +164,8 @@ maszyny `maszyna-studio-projektowe`. Pułapki metody: `jakosc-wizualna.md`.
 - [ ] Wynik i pliki robocze pobrane do projektu, sprawdzone, `stop` wykonany.
 - [ ] Po akceptacji znaku powstaje księga znaku (`budowanie-marki`), a po niej tokeny i księga projektowa (`design-systemowy`).
 - [ ] Wdrożenie w kodzie aplikacji (jeśli zlecone) dopiero po akceptacji i poza studiem.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/metoda-pracy.md`

@@ -1,6 +1,14 @@
+---
+skill: maszyna-studio-projektowe
+danaco-id: danaco-id-1305
+program: maszyna-studio-projektowe
+plik: references/kilka-piaskownic.md
+temat: "Kilka piaskownic naraz"
+---
+
 # Kilka piaskownic naraz
 
-Kiedy czytać: zadanie łączy rodzaje pracy (znak, jego animacja, zwiastun), deleguje część do podagentów albo masz otwartą
+Kiedy czytać ten plik: zadanie łączy rodzaje pracy (znak, jego animacja, zwiastun), deleguje część do podagentów albo masz otwartą
 więcej niż jedną piaskownicę i polecenia odmawiają z komunikatem „masz kilka piaskownic”.
 
 ## Zasady
@@ -50,3 +58,8 @@ Piaskownice dzielą procesor i pamięć serwera z produkcją: przy ciszy sesja m
 (wagi plastra). Rendery finalne idą w jednej kolejce poza gniazdem: w całym studiu liczy się naraz jeden, więc kilka zleceń
 czeka jedno za drugim (`renderuj --lista` pokazuje pozycję). Zlecaj render operacją `renderuj` i oddaj gniazdo
 (`konwencje-budowy.md`), zamiast liczyć Cycles w piaskownicy.
+
+---
+
+© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.
+Skill `maszyna-studio-projektowe` · danaco-id-1305 · plik `references/kilka-piaskownic.md`
