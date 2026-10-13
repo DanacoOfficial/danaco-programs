@@ -103,7 +103,8 @@ bash "$SKILL_DIR/scripts/bramka-backstop.sh" backstop.json
 ```
 
 Nazwa wzorca koduje identyfikator, etykietę scenariusza, selektor (`document` = cała strona)
-i szerokość. Data i licznik nie psują testu dzięki `hideSelectors`, animacja — dzięki `onReady.js`.
+i szerokość. Datę i licznik zamraża `onBefore.js`, animację wyłącza `onReady.js`. Samo `hideSelectors`
+nie wystarcza: ukryty licznik zachowuje szerokość, więc inna liczba cyfr przesuwa wyśrodkowaną stopkę.
 
 ### Regresja promienia przycisku
 
