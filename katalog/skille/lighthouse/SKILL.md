@@ -177,7 +177,7 @@ python3 "$SKILL_DIR/scripts/sklep-wydajnosc.py" s > /dev/null
 P=$(sh "$SKILL_DIR/scripts/serwer-stron.sh" s); trap 'kill "$(cat s/serwer.pid)"' EXIT
 python3 "$SKILL_DIR/scripts/mediana.py" "http://127.0.0.1:$P/przed/index.html" przed.json --przebiegi 3 > /dev/null
 python3 "$SKILL_DIR/scripts/mediana.py" "http://127.0.0.1:$P/po/index.html" po.json --przebiegi 3 > /dev/null
-python3 "$SKILL_DIR/scripts/roznica.py" przed.json po.json --budzet "$SKILL_DIR/assets/budzet.json" > r.txt; echo "kod=$?"
+python3 "$SKILL_DIR/scripts/roznica.py" przed.json po.json --budzet "$SKILL_DIR/assets/budzet.json" > r.txt && echo "kod=0" || { echo "kod=$?"; cat r.txt; }
 python3 "$SKILL_DIR/scripts/roznica.py" po.json przed.json --budzet "$SKILL_DIR/assets/budzet.json" > odwrotna.txt || echo "odwrotna=$?"
 grep -q 'BŁĄD' odwrotna.txt && echo "odwrotna z bledami"
 python3 -c '
