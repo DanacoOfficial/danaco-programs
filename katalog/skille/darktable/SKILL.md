@@ -59,8 +59,13 @@ Opcje silnika: `--conf klucz=wartość` (tylko na tę sesję), `--library PLIK` 
    ale zawiera PID martwego procesu i nie przeszkadza w następnym starcie.
 5. **Import zostawia pliki `.xmp` obok zdjęć** (domyślna ocena 1). Gdy katalog klienta ma zostać
    nietknięty, pracuj na kopii.
-6. **Komunikaty `ALSA … /dev/snd/seq failed` i `atk-bridge`** są nieszkodliwe.
-7. **`darktable --version` kończy się kodem 1**, choć wypisuje wersję — w skryptach z `set -e`
+6. **Komunikat `ALSA … /dev/snd/seq failed`** jest nieszkodliwy. Mostek dostępności `atk-bridge`
+   przy kilku sesjach naraz kończył program błędem ochrony pamięci, więc skrypt sesji wyłącza go
+   (`NO_AT_BRIDGE=1`).
+7. **Program sporadycznie pada przy starcie** (`Segmentation fault` w logu, tuż po imporcie XMP;
+   w próbie 6 sesji naraz 1 na 12). `scripts/sesja-lua.sh` ponawia wtedy start jeden raz i pisze
+   `darktable padł przy starcie (Segmentation fault), ponowna próba`.
+8. **`darktable --version` kończy się kodem 1**, choć wypisuje wersję — w skryptach z `set -e`
    dopisz `|| true` i sprawdzaj treść, nie kod.
 
 ## Przepisy
@@ -88,7 +93,7 @@ magick /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSso
 mkdir -p sesja
 python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm sesja/a.dng >/dev/null
 python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm sesja/b.dng --ev -2 >/dev/null
-DT_WYNIK="$PWD/spis.txt" bash "$SKILL_DIR/scripts/sesja-lua.sh" konf "$SKILL_DIR/assets/spis-biblioteki.lua" spis.txt 120 "$PWD/sesja"
+DT_WYNIK="$PWD/spis.txt" bash "$SKILL_DIR/scripts/sesja-lua.sh" konf "$SKILL_DIR/assets/spis-biblioteki.lua" spis.txt 240 "$PWD/sesja"
 cat spis.txt
 python3 -c "import sqlite3; print('w bazie:', sqlite3.connect('konf/library.db').execute('select count(*) from images').fetchone()[0])"
 # oczekiwane: sesja zakonczona
@@ -105,7 +110,7 @@ magick /danaco-nexus/danaco-programs/zasoby/zdjecia/unsplash-lite/podglad/-3qSso
 mkdir -p sesja
 python3 -I "$SKILL_DIR/scripts/dng-z-obrazu.py" z.ppm sesja/a.dng >/dev/null
 DT_OCENA=4 DT_TAG='klient|wybor' DT_WYNIK="$PWD/oceny.txt" \
-  bash "$SKILL_DIR/scripts/sesja-lua.sh" konf "$SKILL_DIR/assets/ocen-i-otaguj.lua" oceny.txt 120 "$PWD/sesja"
+  bash "$SKILL_DIR/scripts/sesja-lua.sh" konf "$SKILL_DIR/assets/ocen-i-otaguj.lua" oceny.txt 240 "$PWD/sesja"
 cat oceny.txt
 sleep 1
 grep -o 'xmp:Rating="[0-9]"\|klient|wybor' sesja/a.dng.xmp | sort -u
