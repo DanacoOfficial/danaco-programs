@@ -19,7 +19,7 @@ daje rytm, dostępność i stany, a ideę, treść, tokeny marki i pomiar musisz
 |---|---|---|---|
 | A. Preset z Kitu | witryna wielostronicowa dla branży z listy 12 presetów (restauracja, przychodnia, kancelaria, SaaS, szkoła, urząd...) | `scripts/zloz-witryne.sh KATALOG MOTYW PRESET` | ok. 20 s (instalacja 3 s, budowa 4–10 s) |
 | B. Sekcje Kitu na własnej mapie | branża spoza presetów albo strona o nietypowej strukturze | preset najbliższy branży jako szkielet, `site.yaml` przepisany od zera | jak A |
-| C. Szablon z kolekcji | całość ma wyglądać jak konkretny, nowoczesny szablon (panel, landing, portfolio, blog) | `szablony` w kolekcji, zrzuty w `zrzuty/` | od 5 min (instalacja i budowa Next) |
+| C. Szablon z kolekcji | całość ma wyglądać jak konkretny, nowoczesny szablon (panel, landing, portfolio, blog) | `szablony` w kolekcji, zrzuty w `podglad/` (pole `zrzuty` wyniku `szukaj --json`) | od 5 min (instalacja i budowa Next) |
 | D. Bloki z kodem | pojedyncze sekcje do istniejącego projektu React albo HTML | paczka `bloki-ui` (kod do skopiowania), komponenty: paczka `shadcn` | zależy od projektu |
 
 Reguła wyboru: najpierw ścieżka A lub B, bo Kit daje jeden system tokenów i dostępność AA bez pracy; C, gdy klient wskazał wygląd

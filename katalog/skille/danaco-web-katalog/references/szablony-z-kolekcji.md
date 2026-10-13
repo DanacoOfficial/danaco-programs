@@ -9,8 +9,9 @@ temat: "Szablony stron z kolekcji: wybór po zrzutach, nowoczesne zestawy, uruch
 # Szablony z kolekcji zewnętrznej
 
 Kiedy czytać ten plik: gdy klient wskazuje wygląd istniejącego szablonu, gdy potrzebny jest panel administracyjny albo
-aplikacja (Kit ma strony marketingowe, nie panele), albo gdy Kit nie ma odpowiednika układu. Kolekcja ma 900 szablonów; część
-ma zrzuty (`zrzuty/desktop@2x.webp`, `telefon@3x.webp`, `miniatura.webp`), a wiele nie ma, więc wybór po nazwie jest ślepy.
+aplikacja (Kit ma strony marketingowe, nie panele), albo gdy Kit nie ma odpowiednika układu. Kolekcja ma 744 szablony i każdy ma
+zrzuty: `podglad/glowna-1440.webp` i `glowna-390.webp` (komputer i telefon), a część także zrzuty podstron i `zrzuty/desktop@2x.webp`.
+Szablon, którego nie dało się zbudować, usunięto z kolekcji (dowód w projekcie przebudowy katalogu, `szablony-porzadek.tsv`).
 
 ## Wybór
 

@@ -1,6 +1,6 @@
 ---
 name: danaco-web-katalog
-description: "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (900 szablonów, 11 313 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, składania witryny z presetu, koloru marki z kontrolą kontrastu, podmiany fikcyjnej marki, strony głównej z własnych sekcji i pomiaru wyniku w trzech szerokościach w trybie jasnym i ciemnym. Używaj ZAWSZE przed napisaniem od zera sekcji, strony lub witryny, przy wyborze motywu, presetu, szablonu i bloku, także gdy użytkownik nie wymienia katalogu."
+description: "Start strony od gotowców Danaco zamiast od zera i przeróbka ich na markę: wyszukuje w Danaco Web Kit (261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron) i w kolekcji zewnętrznej (744 szablony, 10 766 bloków z 43 bibliotek) ze zrzutami ekranu, a paczka uczy doboru do koncepcji, składania witryny z presetu, koloru marki z kontrolą kontrastu, podmiany fikcyjnej marki, strony głównej z własnych sekcji i pomiaru wyniku w trzech szerokościach w trybie jasnym i ciemnym. Używaj ZAWSZE przed napisaniem od zera sekcji, strony lub witryny, przy wyborze motywu, presetu, szablonu i bloku, także gdy użytkownik nie wymienia katalogu."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -20,7 +20,7 @@ oglądanie zrzutów**. Gotowiec daje strukturę, dostępność (WCAG 2.2 AA), to
 | Zbiór | Położenie | Zawartość |
 |---|---|---|
 | Danaco Web Kit | `/danaco-nexus/danaco-programs/zasoby/web/kit` | Astro 7 i Tailwind 4: 261 sekcji, 51 motywów, 12 presetów branżowych, 65 typów podstron |
-| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 900 szablonów stron i 11 313 bloków z 43 bibliotek; przestarzałe zestawy usunięto 10.10.2026 |
+| kolekcja zewnętrzna | `/danaco-nexus/danaco-programs/zasoby/web/kolekcja` | 744 szablony stron (każdy ze zrzutem w `podglad/`) i 10 766 bloków z 43 bibliotek; przestarzałe i niedziałające usunięto 10–13.10.2026 |
 
 Kit i kolekcja są tylko do odczytu: zawsze kopiuj wybrane pliki do projektu.
 
