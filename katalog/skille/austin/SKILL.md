@@ -1,6 +1,6 @@
 ---
 name: austin
-description: "Próbkuje stosy CPythona z zewnątrz, bez zmian w kodzie i z pomijalnym narzutem (austin 4.0.0, C): czas zegarowy, sam CPU (-c), przyrosty pamięci na wierszach (-m), procesy potomne (-C), ograniczenie czasu (-x), gęste próbkowanie domyślnie co 100 µs, zrzut stosów działającego procesu (-w). Wynik w binarnym formacie MOJO czytają narzędzia austin-python (mojo2austin, austin2speedscope, austin2pprof) uruchamiane offline przez uvx. Używaj, gdy profil ma mieć numery wierszy i tysiące próbek na sekundę, gdy program uruchamia procesy potomne, gdy trzeba porównać czas zegarowy z czasem CPU albo zobaczyć, które wiersze przyrastają pamięcią — „profil wiersz po wierszu”, „profil puli procesów”, „czy to liczenie, czy czekanie”."
+description: "Próbkuje stosy CPythona z zewnątrz, bez zmian w kodzie i z pomijalnym narzutem (austin 4.0.0, C): czas zegarowy, sam CPU (-c), przyrosty pamięci na wierszach (-m), procesy potomne (-C), ograniczenie czasu (-x), gęste próbkowanie domyślnie co 100 µs, zrzut stosów działającego procesu (-w). Wynik w binarnym formacie MOJO czytają narzędzia austin-python (mojo2austin, austin2speedscope, austin2pprof) ze środowiska programu, bez sieci. Używaj, gdy profil ma mieć numery wierszy i tysiące próbek na sekundę, gdy program uruchamia procesy potomne, gdy trzeba porównać czas zegarowy z czasem CPU albo zobaczyć, które wiersze przyrastają pamięcią — „profil wiersz po wierszu”, „profil puli procesów”, „czy to liczenie, czy czekanie”."
 license: "© 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone."
 compatibility: "danaco-nexus: uruchamianie po nazwie; pozostałe serwery: serwer MCP danaco-programy, narzędzie uruchom"
 metadata:
@@ -36,7 +36,7 @@ instrumentowany, więc rozkład czasu odpowiada rzeczywistości.
 | polecenie | `/danaco-nexus/danaco-programs/bin/austin` → nakładka `exec …/kod/narzedzia/python-analiza-kodu/srodowisko/bin/austin` (ELF z pakietu `austin-dist`) |
 | wersja | `austin 4.0.0` |
 | wariant z ramkami natywnymi | `…/srodowisko/bin/austinp` (poza `PATH`; jego plików nie czyta `mojo2austin` 2.3.0) |
-| narzędzia odczytu | `austin-python` 2.3.0 w pamięci podręcznej uv: `uvx --offline --from austin-python mojo2austin …` (ok. 0,5 s, bez sieci) |
+| narzędzia odczytu | `austin-python` 2.3.0 w środowisku programu: `/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/{mojo2austin,austin2speedscope,austin2pprof}` (ok. 0,5 s, bez sieci) |
 | jądro | `kernel.yama.ptrace_scope = 1` |
 
 Zapis `-o` to zawsze binarny MOJO (nagłówek `MOJ`), także gdy plik nazwiesz `.txt`. Bez `-o` dane MOJO
@@ -134,7 +134,7 @@ def praca(n):
     return sum(i * i for i in range(n))
 if __name__ == "__main__":
     with Pool(3) as p:
-        print(sum(p.map(praca, [1_500_000] * 6)))
+        print(sum(p.map(praca, [8_000_000] * 6)))
 EOF
 austin -C -o pula.mojo python3 pula.py >/dev/null 2>&1
 "$SKILL_DIR/scripts/austin-podsumuj.py" pula.mojo --procesy | grep -c '^P'
@@ -186,15 +186,16 @@ działający proces przez czas `-x`.
 ```bash przepis
 printf 'def f():\n    return sum(range(3_000_000))\nfor _ in range(5): f()\n' > s.py
 austin -o s.mojo python3 s.py 2>/dev/null
-uvx --offline --no-progress --from austin-python mojo2austin s.mojo s.txt
-uvx --offline --no-progress --from austin-python austin2speedscope s.txt s.speedscope.json
+A=/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin
+"$A/mojo2austin" s.mojo s.txt
+"$A/austin2speedscope" s.txt s.speedscope.json
 head -c 60 s.speedscope.json; echo
 # oczekiwane: speedscope
 ```
 
 Konwertery `austin2speedscope` i `austin2pprof` przyjmują tekst z `mojo2austin`, nie plik MOJO
-(`UnicodeDecodeError … 0x9b`). Pakiet `austin-python` jest w pamięci podręcznej uv — `--offline` nie
-potrzebuje sieci.
+(`UnicodeDecodeError … 0x9b`). Pakiet `austin-python` leży w środowisku programu `austin`, więc działa bez
+sieci i nie zależy od pamięci podręcznej konta.
 
 ## 6. Pułapki
 
@@ -209,7 +210,7 @@ potrzebuje sieci.
 | `ModuleNotFoundError` w profilowanym programie | podany zły interpreter | `.venv/bin/python` projektu albo właściwe środowisko |
 | `MojoParseError: Invalid byte sequence` | plik z `austinp` | do ramek C użyj `scalene` albo `py-spy record -n` |
 | przy `-P` brak wyjścia `print` programu | w trybie potoku stdout programu nie jest przekazywany | zapisuj do pliku `-o` |
-| `uvx … mojo2austin` zgłasza brak pakietu w trybie offline | pusta pamięć podręczna uv na innej maszynie | jednorazowo bez `--offline` (sieć do PyPI) |
+| `mojo2austin: command not found` | narzędzia odczytu nie są w `PATH` | pełna ścieżka ze środowiska programu (tabela w rozdz. 1) |
 
 ## 7. Pliki paczki
 

@@ -7,7 +7,7 @@
 
 Użycie: austin-podsumuj.py profil.mojo|profil.txt [--n 10] [--filtr tekst] [--procesy]
 Plik MOJO jest najpierw zamieniany na tekst przez mojo2austin z pakietu austin-python
-(uvx --offline z pamięci podręcznej uv). Wartości: µs w trybach wall i cpu, bajty w trybie memory
+(środowisko programu austin). Wartości: µs w trybach wall i cpu, bajty w trybie memory
 (tu liczone są tylko przyrosty pamięci; spadki, czyli wartości ujemne, są pomijane).
 SELF = wartość, gdy ramka była ostatnia na stosie; TOTAL = gdy wystąpiła na stosie.
 """
@@ -18,13 +18,15 @@ import subprocess
 import sys
 import tempfile
 
+MOJO2AUSTIN = "/danaco-nexus/danaco-programs/kod/narzedzia/python-analiza-kodu/srodowisko/bin/mojo2austin"
+
 
 def na_tekst(sciezka):
     with open(sciezka, "rb") as f:
         if f.read(3) != b"MOJ":
             return sciezka
     wyjscie = tempfile.NamedTemporaryFile(prefix="austin-", suffix=".txt", delete=False).name
-    polecenie = ["uvx", "--offline", "--no-progress", "--from", "austin-python", "mojo2austin", sciezka, wyjscie]
+    polecenie = [MOJO2AUSTIN, sciezka, wyjscie]
     wynik = subprocess.run(polecenie, capture_output=True, text=True)
     if wynik.returncode:
         sys.exit(f"mojo2austin nie zadziałał (kod {wynik.returncode}): {wynik.stderr.strip()}")
