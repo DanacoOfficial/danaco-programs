@@ -278,7 +278,7 @@ Serwery,Serwer WWW,admin,Pierwsze-Haslo-1,https://www.example.com,główny serwe
 Serwery,Serwer plików,operator,Drugie-Haslo-2,https://pliki.example.com,
 Poczta,Skrzynka,jan,Trzecie-Haslo-3,https://poczta.example.com,konto "firmowe"
 EOF
-keepassxc-cli import -p -q -t 1000 <(python3 "$SKILL_DIR/scripts/csv2xml.py" dane.csv /dev/stdout) klient.kdbx < glowne2
+keepassxc-cli import -p -q -t 1000 <(python3 "$SKILL_DIR/scripts/csv2xml.py" dane.csv -) klient.kdbx < glowne2
 keepassxc-cli db-info -q klient.kdbx < glowne | awk '/wpisów/'
 # oczekiwane: Liczba wpisów: 3
 ```

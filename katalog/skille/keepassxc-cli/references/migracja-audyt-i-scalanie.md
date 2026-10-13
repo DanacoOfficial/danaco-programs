@@ -18,7 +18,7 @@ Import bez pliku pośredniego, przez podstawienie procesu:
 
 ```
 P="$SKILL_DIR/scripts/csv2xml.py"
-keepassxc-cli import -p -q -t 1000 <(python3 "$P" dane.csv /dev/stdout) klient.kdbx < glowne2
+keepassxc-cli import -p -q -t 1000 <(python3 "$P" dane.csv -) klient.kdbx < glowne2
 keepassxc-cli db-info -q klient.kdbx < glowne
 ```
 
