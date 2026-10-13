@@ -79,11 +79,12 @@ kill "$S"
 ### Kody wyjścia: brak strony i brak domeny
 
 ```bash przepis
-mkdir www && python3 -m http.server 18743 --bind 127.0.0.1 --directory www >/dev/null 2>&1 & S=$!
-for i in $(seq 50); do wget -q -O /dev/null http://127.0.0.1:18743/ && break; sleep 0.1; done
-wget -q --spider http://127.0.0.1:18743/brak || echo "brak-strony=$?"
+mkdir www
+python3 -m http.server 18749 --bind 127.0.0.1 --directory www >/dev/null 2>&1 & S=$!
+trap 'kill "$S" 2>/dev/null || true' EXIT
+for i in $(seq 50); do wget -q -O /dev/null http://127.0.0.1:18749/ && break; sleep 0.1; done
+wget -q --spider http://127.0.0.1:18749/brak || echo "brak-strony=$?"
 wget -q --tries=1 -O x http://nieistnieje.invalid/ || echo "brak-domeny=$?"
-kill "$S"
 # oczekiwane: brak-strony=8
 # oczekiwane: brak-domeny=4
 ```

@@ -76,7 +76,7 @@ extruct http://127.0.0.1:18742/og.html --syntaxes opengraph --uniform True | jq 
 Strona nieistniejąca: kod 0, a o błędzie mówi tylko `status`:
 
 ```bash przepis
-python3 -m http.server 18743 --bind 127.0.0.1 >/dev/null 2>&1 & S=$!; trap 'kill $S' EXIT; sleep 1
+python3 -m http.server 18743 --bind 127.0.0.1 >/dev/null 2>&1 & S=$!; trap 'kill $S 2>/dev/null || true' EXIT; sleep 1
 extruct http://127.0.0.1:18743/nie-ma.html --syntaxes json-ld | jq -r '.status'
 # oczekiwane: 404 File not found
 ```
