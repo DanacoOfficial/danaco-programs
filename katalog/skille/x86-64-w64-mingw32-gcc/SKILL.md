@@ -111,7 +111,7 @@ x86_64-w64-mingw32-strings -e l p.exe | grep -E '^(Danaco|1\.2\.0\.0)$'
 
 ```bash przepis
 # limit: 300
-trap 'wineserver -k 2> /dev/null || true' EXIT
+trap 'timeout 60 wineserver -w 2> /dev/null || true' EXIT
 printf '#include <stdio.h>\nint main(void) { printf("Faktura OK\\n"); return 3; }\n' > a.c
 x86_64-w64-mingw32-gcc -O2 -o a.exe a.c
 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" env -u DISPLAY wine a.exe > wynik.txt 2>&1 || echo "kod=$?"

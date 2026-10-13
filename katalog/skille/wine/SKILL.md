@@ -42,8 +42,9 @@ sterowniki i część usług systemowych różnią się od prawdziwego systemu.
 1. Ustaw `WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="`: wycisza log i wyłącza instalację Mono
    i Gecko, na której zakładanie nowego prefiksu bez ekranu potrafi zawisnąć na ponad 10 minut.
 2. Uruchamiaj bez ekranu (`env -u DISPLAY`) albo przez `xvfb-run -a` dla programów z oknem.
-3. Zawsze kończ `wineserver -k` (w skrypcie `trap`): `wineserver` zostaje w tle i trzyma potoki —
-   `wine x.exe | tail` potrafi czekać bez końca. Wynik zapisuj do pliku.
+3. Zawsze kończ w skrypcie `trap`: `wineserver` zostaje w tle i trzyma potoki — `wine x.exe | tail`
+   potrafi czekać bez końca. Wynik zapisuj do pliku. Na wspólnym prefiksie konta `timeout 60 wineserver -w`
+   (czeka ok. 3 s); `wineserver -k` zabija też Wine innych poleceń konta, więc tylko na własnym prefiksie.
 4. Pierwsze polecenie w sesji trwa 35–55 s (start `wineserver` na obciążonym serwerze, nowy prefiks
    ok. 45 s), kolejne ułamki sekundy. Zadawaj `timeout` 300 s.
 5. Kod wyjścia programu przechodzi do powłoki — `wine test.exe && echo OK` działa jako bramka.
@@ -58,7 +59,7 @@ sterowniki i część usług systemowych różnią się od prawdziwego systemu.
 
 ```bash przepis
 # limit: 300
-trap 'wineserver -k 2> /dev/null || true' EXIT
+trap 'timeout 60 wineserver -w 2> /dev/null || true' EXIT
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 printf '#include <stdio.h>\nint main(void) { printf("Faktura OK\\n"); return 3; }\n' > a.c
 x86_64-w64-mingw32-gcc -O2 -o a.exe a.c
@@ -72,7 +73,7 @@ tr -d '\r' < wynik.txt
 
 ```bash przepis
 # limit: 300
-trap 'wineserver -k 2> /dev/null || true' EXIT
+trap 'timeout 60 wineserver -w 2> /dev/null || true' EXIT
 export WINEDLLOVERRIDES="mscoree,mshtml="
 printf '#include <iostream>\nint main() { std::cout << "OK" << std::endl; }\n' > b.cpp
 x86_64-w64-mingw32-g++ -O2 -o dyn.exe b.cpp
@@ -88,7 +89,7 @@ Naprawa: `x86_64-w64-mingw32-g++ -static` albo dołączenie DLL do instalatora.
 
 ```bash przepis
 # limit: 300
-trap 'wineserver -k 2> /dev/null || true' EXIT
+trap 'timeout 60 wineserver -w 2> /dev/null || true' EXIT
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 env -u DISPLAY wine cmd /c echo test-cmd 2> /dev/null | tr -d '\r'
 env -u DISPLAY winepath -w /danaco-nexus 2> /dev/null
@@ -114,7 +115,8 @@ grep -o 'WINEPREFIX="[^"]*"' "$(command -v wine)"
 | Objaw | Przyczyna | Naprawa |
 |---|---|---|
 | pierwsze uruchomienie wisi kilkanaście minut | instalacja Mono/Gecko czeka na okno | `WINEDLLOVERRIDES="mscoree,mshtml="`, `env -u DISPLAY` |
-| `wine x.exe \| tail` nie kończy się | `wineserver` trzyma potok | wynik do pliku, `wineserver -k` |
+| `wine x.exe \| tail` nie kończy się | `wineserver` trzyma potok | wynik do pliku, `wineserver -w` |
+| polecenie Wine zwraca pusty wynik, osobno działa | inne polecenie konta zrobiło `wineserver -k` na wspólnym prefiksie | `-k` tylko na własnym `WINEPREFIX`, na wspólnym `wineserver -w` |
 | kod 53 bez komunikatu | brak DLL (`libstdc++-6.dll` i in.) | `WINEDEBUG=err+module`, `-static` |
 | `is not owned by you, refusing to create` | prefiks w zamkniętym `~/.wine` | nakładka ustawia prefiks konta; własny przez `WINEPREFIX` |
 | deinstalator NSIS „nic nie usunął” | odinstalowuje asynchronicznie z kopii w TEMP | odczekaj albo sprawdź po `wineserver -w` |
